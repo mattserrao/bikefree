@@ -419,7 +419,14 @@ export class TreeEngine {
     this.impMesh.userData.bake = false;
     if (!on || this.impMesh.customDepthMaterial) return;
     const src = this.impMat;
-    const vs = src.vertexShader.replace(anchor('#include <fog_pars_vertex>'), '').replace(anchor('#include <fog_vertex>'), '');
+    // [tree-shadow-lod 28 Nov] (user: "LOD changes result in changes in shadows trees cast on the road" — chose
+    // option 1): every tree's live shadow is its card's, whichever way the tree is drawn. The near grown models cast
+    // none, so a tree swapping to its model had lost its shadow, and got it back in the card's shape on the way out.
+    // In the shadow pass the card casts whenever the tree stands (iS.y: 1–3 a card, 4 its grown model), in full —
+    // no swap dissolve (the tile's own fade-in kept).
+    const vs = src.vertexShader.replace(anchor('#include <fog_pars_vertex>'), '').replace(anchor('#include <fog_vertex>'), '')
+      .replace(anchor('vKeep = (iS.y > 2.5 ? 1. - k : iS.y > 1.5 ? k : 1.) *'), 'vKeep = 1. *')
+      .replace(anchor('if (iS.y < .5 || iS.y > 3.5 ||'), 'if (iS.y < .5 ||');
     this.impMesh.customDepthMaterial = new THREE.ShaderMaterial({
       uniforms: src.uniforms, vertexShader: vs,
       fragmentShader: /* glsl */`
@@ -570,7 +577,9 @@ export class TreeEngine {
         const fading = now - t.ts < FT;
         // the impostor's state (only written when it changes)
         if (t.ik >= 0 && iS) {
-          const mode = t.tier === 2 ? (fading ? 2 : 1) : fading && t.from === 2 ? 3 : 0;
+          // ([tree-shadow-lod 28 Nov] 4: a grown model shown in the card's place — the card not drawn, but still casting
+          //  the tree's live shadow: castShadows)
+          const mode = t.tier === 2 ? (fading ? 2 : 1) : fading && t.from === 2 ? 3 : t.tier === 0 || t.tier === 1 ? 4 : 0;
           if (iS[t.ik * 2 + 1] !== mode || iS[t.ik * 2] !== t.ts) { iS[t.ik * 2] = t.ts; iS[t.ik * 2 + 1] = mode; impDirty = true; }
         }
         if (fading) anyFade = true;

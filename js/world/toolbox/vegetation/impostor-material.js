@@ -36,7 +36,7 @@ export function impostorMaterial(atlas, rows, W, H, o) {
           // a card the camera is about to pass through (a sapling at the trail's edge, a trunk at a bend): gone in a
           // dither inside ~3 m — a card that close is all magnified blur (Camillus Forest's narrow trails, 24 Nov)
           vKeep *= smoothstep(1.4, 3.4, d);
-          if (iS.y < .5 || vKeep <= 0. || iB.x <= 0.) { gl_Position = vec4(2., 2., 2., 1.); return; }
+          if (iS.y < .5 || iS.y > 3.5 || vKeep <= 0. || iB.x <= 0.) { gl_Position = vec4(2., 2., 2., 1.); return; }   // (4: its grown model drawn instead — tree-engine.js castShadows still casts it)
           vec2 dir = to / max(d, 1e-3);
           vec3 right = normalize(vec3(-dir.y, 0., dir.x));
           // the side it's seen from, in the tree's own frame (its rotation about y), → one of the photos
@@ -137,7 +137,7 @@ export function impostorMaterial(atlas, rows, W, H, o) {
   m.uniforms.uAtlas.value = atlas;
   m.uniforms.uSurf = SURFACE;   // (the shared detail texture: a blank until loaded)
   m.alphaToCoverage = !!o.msaa;
-  m.customProgramCacheKey = () => `tree-engine-impostor-17-${o.ft}-${o.msaa ? 1 : 0}`;
+  m.customProgramCacheKey = () => `tree-engine-impostor-18-${o.ft}-${o.msaa ? 1 : 0}`;
   if (o.normAtlas) { const U = m.uniforms; U.uNorm.value = o.normAtlas.texture; U.uRelight.value = 1; U.uSunBake.value.copy(o.bakeSun); }
   return m;
 }
