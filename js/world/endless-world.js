@@ -688,7 +688,7 @@ export class EndlessWorld {
       if (this.post && this._postAA) { this.post.dispose(); this.post = null; }
       if (!this.post) {
         this.post = new PostFX(this.renderer, { samples: 4 }); this._postAA = false;
-        this.post.setAO({ strength: .75, radiusM: .8 });
+        this.post.setAO({ strength: .75, radiusM: 1.3 });   // ([render wave 2, V5] was .8 m: wide enough now to seat a car or a house)
         const w = this.container?.clientWidth || 1, h = this.container?.clientHeight || 1;
         this.post.setSize(w * this.renderer.getPixelRatio(), h * this.renderer.getPixelRatio());
       }

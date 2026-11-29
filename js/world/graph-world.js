@@ -832,7 +832,7 @@ export class GraphWorld {
     this.post?.dispose(); this.post = null; this._postMode = mode;
     if (!mode) return null;
     this.post = new PostFX(this.renderer, { samples: mode === 'lite' ? 2 : 4 });
-    this.post.setAO(mode === 'full' ? { strength: .7, radiusM: .7 } : mode === 'lite' ? { strength: .55, radiusM: .6 } : null);
+    this.post.setAO(mode === 'full' ? { strength: .7, radiusM: 1.3 } : mode === 'lite' ? { strength: .55, radiusM: 1.1 } : null);
     const w = this.container?.clientWidth || this.renderer.domElement.clientWidth || 1, h = this.container?.clientHeight || this.renderer.domElement.clientHeight || 1;
     this.post.setSize(w * this.renderer.getPixelRatio(), h * this.renderer.getPixelRatio());
     return this.post;

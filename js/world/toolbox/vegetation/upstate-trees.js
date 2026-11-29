@@ -92,9 +92,10 @@ function grow(seed, o, lod, turn, lodScale = 1) {
   for (let s = 0; s < stems; s++) {
     const a = s * 2.4 + rand(), tilt = stems > 1 ? .12 + rand() * .08 : rand() * .04;
     queue.push({ level: 0, p: new THREE.Vector3(stems > 1 ? Math.cos(a) * .45 : 0, 0, stems > 1 ? Math.sin(a) * .45 : 0), d: new THREE.Vector3(Math.cos(a) * Math.sin(tilt), Math.cos(tilt), Math.sin(a) * Math.sin(tilt)),
-      len: H * (o.leader ? .86 : o.fork + .08) * (stems > 1 ? .95 : 1) * snapped, r: o.trunkR * BEEF * (stems > 1 ? .75 : 1) });
+      len: H * (o.leader ? .86 : o.fork + .08) * (stems > 1 ? .95 : 1) * snapped, r: o.trunkR * BEEF * (stems > 1 ? .75 : 1), limb: -1 });
   }
   const L = o.levels;   // per level (1..3): [children, start (0–1 up the parent), angle (rad from the parent), length ratio]
+  let limbs = 0;   // ([leaf colour by limb] each main limb's id, inherited by every branch off it)
   while (queue.length) {
     const br = queue.shift(), lv = br.level;
     const sections = Math.max(2, [8, 5, 3, 2][lv]), seg = lod ? [5, 4, 3, 3][lv] : [8, 6, 4, 3][lv];
@@ -135,7 +136,7 @@ function grow(seed, o, lod, turn, lodScale = 1) {
         const ang = angle * (.8 + rand() * .4);
         const nd = cd.clone().multiplyScalar(Math.cos(ang)).addScaledVector(out, Math.sin(ang)).normalize();
         const len = H * ratio * (1 - (t - start) * .4) * (.8 + rand() * .4);
-        queue.push({ level: lv + 1, p: cp, d: nd, len, r: Math.max(.04, cr * (lv ? .55 : .62)) });
+        queue.push({ level: lv + 1, p: cp, d: nd, len, r: Math.max(.04, cr * (lv ? .55 : .62)), limb: lv === 0 ? limbs++ : br.limb });
       }
     }
     // leaf clusters along the outer branches (and at the tip of every branch at the last level)
@@ -144,14 +145,14 @@ function grow(seed, o, lod, turn, lodScale = 1) {
       const n = 2;
       for (let k = 0; k < n; k++) {
         const i = Math.min(pts.length - 1, Math.round((.5 + .4 * rand()) * (pts.length - 1)));
-        if (rand() < .7) clusters.push({ p: pts[i].clone(), size: .55 + rand() * .2 });
+        if (rand() < .7) clusters.push({ p: pts[i].clone(), size: .55 + rand() * .2, limb: br.limb });
       }
     }
     if (lv >= maxLevel - 1 && lv > 0) {
       const per = 2;
       for (let k = 0; k < per; k++) {
         const t = lv === maxLevel ? .45 + .55 * (k + 1) / per : .55 + .45 * (k + 1) / per, i = Math.min(pts.length - 1, Math.round(t * (pts.length - 1)));
-        clusters.push({ p: pts[i].clone(), size: (lv === maxLevel ? 1 : 1.25) * (.8 + rand() * .4) });
+        clusters.push({ p: pts[i].clone(), size: (lv === maxLevel ? 1 : 1.25) * (.8 + rand() * .4), limb: br.limb });
       }
     }
   }
@@ -167,14 +168,25 @@ function grow(seed, o, lod, turn, lodScale = 1) {
   rad = Math.max(rad, R * .5); radY = Math.max(radY, 1.5);
   // one tree turns one way (a maple orange, its neighbour red), the top and outside first
   const hue = o.fall[Math.floor(rand() * o.fall.length)], hue2 = o.fall[Math.floor(rand() * o.fall.length)];
-  const colourAt = (p) => {
+  const colourAt = (p, limb = -1) => {
     const out = Math.min(1, Math.hypot((p.x - cc.x) / rad, (p.y - cc.y) / radY, (p.z - cc.z) / rad));
     const g = o.greens[Math.floor(rand() * o.greens.length)], u = rand(), top = (p.y - cc.y) / radY;
+    if (LIMB_COLOUR && turn > 0 && turn <= 1) {
+      // [leaf colour by limb] (user, 29 Nov: "the random yellow contrasting mid branch with green is a bit jarring … branches
+      // should have more similarity on the leaf color changing spectrum"; chose by limb, a moderate spread, the fall maps
+      // only): the tree's stage (its variant's turn) with each main limb a little ahead or behind (±.2: about two steps of
+      // a green → fall ramp), the top and outside a touch further on, and only a faint jitter between a limb's clusters —
+      // no cluster jumps from green to full colour beside its neighbour. One green and one fall shade per limb.
+      const h = (k) => { const x = Math.sin((seed * 131 + (limb + 2) * 977 + k * 53) * 12.9898) * 43758.5453; return x - Math.floor(x); };
+      const st = Math.min(1, Math.max(0, turn + (h(1) - .5) * .4 + top * .08 + out * .06 - .04 + (u - .5) * .06));
+      const gl = o.greens[Math.floor(h(2) * o.greens.length)], fl = h(3) < .7 ? hue : mixHex(hue, hue2, .5);
+      return { c: mixHex(gl, fl, st), out };
+    }
     let c = u < turn * (.75 + top * .35 + out * .3) ? (rand() < .7 ? hue : mixHex(hue, hue2, .5)) : u < turn * 1.4 ? mixHex(g, hue, .4) : g;
     return { c, out };
   };
   // every cluster's colour from the full set (so a merged card keeps the colour its part of the crown has near)
-  for (const c of clusters) c.col = colourAt(c.p);
+  for (const c of clusters) c.col = colourAt(c.p, c.limb);
   if (lod === 1) mergeClusters(clusters, rand);
   const leafKind = o.droop ? SHRUB : LEAF, leafScale = Math.min(1, Math.max(.24, H / 12));
   if (lod === 2) {
@@ -792,7 +804,15 @@ function redRock(seed, w, h) {
   return b.build();
 }
 
-export function makeUpstateTrees({ oldGrowth = false, park = false, bushes = false, desert = false, only = null } = {}) {
+/** [leaf colour by limb] on while a kit with `limbColour` is being grown (grow reads it): the fall maps (CNY, SKAN, NYC). */
+let LIMB_COLOUR = false;
+
+export function makeUpstateTrees({ oldGrowth = false, park = false, bushes = false, desert = false, only = null, limbColour = false } = {}) {
+  LIMB_COLOUR = !!limbColour;
+  try { return makeKit({ oldGrowth, park, bushes, desert, only }); } finally { LIMB_COLOUR = false; }
+}
+
+function makeKit({ oldGrowth = false, park = false, bushes = false, desert = false, only = null } = {}) {
   // [plants phase 0, 27 Nov] `only`: the species a map actually plants (its tree mix, its snag). Every species and shrub
   // built is a row of the impostor atlas, whose memory is fixed, so a row nobody sees costs every tree that is seen
   // its sharpness: Out West built 85 rows and drew ~28 (the upstate hardwoods, conifers and understory never appear)

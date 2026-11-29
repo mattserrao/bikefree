@@ -212,6 +212,12 @@ function hasMSAA(renderer) {
   try { const gl = renderer?.getContext(); return !!gl && gl.getParameter(gl.SAMPLES) > 1; } catch { return false; }
 }
 
+/** [render wave 2, V3] canopy light: the fill (linear luminance, in the leaves' own hue) added where a crown is
+ *  darkest, fading out by .2 (impostors and near models alike), and how strongly the sun shines through leaves when
+ *  it's behind them (× the sun's colour). */
+export const CANOPY_LIFT = .03;
+export const CANOPY_TRANS = .4;
+
 function leafMaterial(map, a2c = false, opaque = false) {
   // alpha to coverage: under MSAA the cut-out edges get the multisample's soft coverage, not a stair-stepped cut (only
   // with MSAA on — see hasMSAA; a plain alpha test without it, and in the impostor atlas's bake)
@@ -228,8 +234,21 @@ function leafMaterial(map, a2c = false, opaque = false) {
     // (the impostor atlas: a leaf that passes the test is fully opaque there, so the cards' edges un-premultiply to
     //  the leaf's own colour — a part-alpha texel had come out brightened: a glowing outline on the far trees)
     if (opaque) shader.fragmentShader = shader.fragmentShader.replace(anchor('#include <opaque_fragment>'), 'diffuseColor.a = 1.0;\n#include <opaque_fragment>');
+    // [render wave 2, V3] canopy light on the grown near models (not in the atlas bake: the photos stay neutral, the
+    // impostor shader adds the same at run time)
+    else shader.fragmentShader = shader.fragmentShader.replace(anchor('#include <opaque_fragment>'), `
+      {
+        float teL = dot(outgoingLight, vec3(.2126, .7152, .0722));
+        float teA = max(dot(diffuseColor.rgb, vec3(.2126, .7152, .0722)), 2e-3);
+        outgoingLight += diffuseColor.rgb / teA * (${CANOPY_LIFT.toFixed(3)} * (1. - smoothstep(.0, .2, teL)));
+        #if NUM_DIR_LIGHTS > 0
+          float teB = pow(max(dot(normalize(-vViewPosition), directionalLights[0].direction), 0.), 5.);
+          outgoingLight += diffuseColor.rgb * directionalLights[0].color * RECIPROCAL_PI * (${CANOPY_TRANS.toFixed(2)} * teB * (1. - smoothstep(.06, .4, teL)));
+        #endif
+      }
+      #include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => `tree-engine-leaf-${size}${opaque ? '-opaque' : ''}`;
+  m.customProgramCacheKey = () => `tree-engine-leaf-2-${size}${opaque ? '-opaque' : ''}`;
   return billboardLeaves(m);   // (the cards open to whichever camera draws them: leaf-cards.js)
 }
 
@@ -534,7 +553,11 @@ export class TreeEngine {
   /** Re-sort the trees round the camera when it has moved STEP m or turned ~3.5°; impostors when tiles changed. */
   tick(camera) {
     this.impMat.uniforms.uNow.value = this.uTime.value;
-    const L = this._lights?.sun; if (L && this.normAtlas) this.impMat.uniforms.uSunNow.value.copy(L.position).sub(L.target.position).normalize();
+    // ([render wave 2, V3] the sun's direction every frame, for the leaves' backlight too; its colour × CANOPY_TRANS)
+    const L = this._lights?.sun; if (L) {
+      const u = this.impMat.uniforms; u.uSunNow.value.copy(L.position).sub(L.target.position).normalize();
+      u.uTrans.value.set(L.color.r * L.intensity / Math.PI, L.color.g * L.intensity / Math.PI, L.color.b * L.intensity / Math.PI, CANOPY_TRANS);
+    }
     if (!this._started && this.tiles.size) this._started = true;
     // (tiles arriving while riding: at most one rebuild a second — each one rewrites every card's data, ~30 ms; the new
     //  tile's cards dissolve in anyway)

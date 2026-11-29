@@ -396,6 +396,31 @@ const carMatrix = (m4, c) => (c.pitch || c.roll ? m4.makeRotationFromEuler(_eul.
 
 export class ParkedCars {
   constructor() { this.list = []; }
+  /**
+   * [render wave 2, V5] A soft contact shadow under each car (parked cars have no shadow of their own: they're not in
+   * the bake, and static instances don't cast into the live map): a dark pad the size of the car's footprint fading
+   * out over half a metre, laid in the car's own frame (its pitch and roll on a slope). One geometry for the set:
+   * positions + vertex colour alpha, drawn by contactShadowMaterial().
+   */
+  contactShadowGeometry(alpha = .5) {
+    if (!this.list.length) return null;
+    const P = [], C = [], I = [], m4 = new THREE.Matrix4(), v = new THREE.Vector3();
+    for (const c of this.list) {
+      const S = SPECS[c.kind] || SPECS.sedan, hw = S.W / 2, hl = S.L / 2;
+      carMatrix(m4, c);
+      const b = P.length / 3;
+      for (const [x, z, a] of [[-hw * .8, -hl * .88, alpha], [hw * .8, -hl * .88, alpha], [hw * .8, hl * .88, alpha], [-hw * .8, hl * .88, alpha],
+        [-hw - .45, -hl - .5, 0], [hw + .45, -hl - .5, 0], [hw + .45, hl + .5, 0], [-hw - .45, hl + .5, 0]]) {
+        v.set(x, .03, z).applyMatrix4(m4); P.push(v.x, v.y, v.z); C.push(0, 0, 0, a);
+      }
+      I.push(b, b + 2, b + 1, b, b + 3, b + 2);
+      for (let k = 0; k < 4; k++) { const i0 = b + k, i1 = b + (k + 1) % 4, o0 = b + 4 + k, o1 = b + 4 + (k + 1) % 4; I.push(i0, i1, o1, i0, o1, o0); }
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 4)); g.setIndex(I);
+    g.computeBoundingSphere();
+    return g;
+  }
   add(x, y, z, yaw, spec) { this.list.push({ x, y, z, yaw, ...spec }); return this; }
   get count() { return this.list.length; }
   /** InstancedMeshes for one LOD ('hi' | 'lo' | 'far'), named `${name} ${kind}`. */
@@ -458,6 +483,17 @@ export class ParkedCars {
       allFar() { for (const g of groups) write(g, () => 2); },
     };
   }
+}
+
+/** [render wave 2, V5] the parked cars' contact shadows: black, alpha from the vertex colours, both faces (the
+ *  winding follows the car's frame), over the ground (polygon offset), not writing depth. */
+let contactMat = null;
+export function contactShadowMaterial() {
+  if (contactMat) return contactMat;
+  contactMat = new THREE.MeshBasicMaterial({ color: '#000000', vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4, fog: true });
+  contactMat.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace(anchor('#include <color_fragment>'), '#include <color_fragment>\n diffuseColor = vec4(0., 0., 0., vColor.a);'); };
+  contactMat.customProgramCacheKey = () => 'bf-car-contact-1';
+  return contactMat;
 }
 
 const STATIC = new Map();

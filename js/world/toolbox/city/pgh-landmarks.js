@@ -8,7 +8,10 @@
 import * as THREE from '../../../../vendor/three.js';
 import { litMaterial } from '../materials/lit.js';
 import { withNightGlow } from '../materials/night-glow.js';
-import { MeshBuilder } from '../core/mesh-builder.js';
+import { MeshBuilder, splitGeometryByCell } from '../core/mesh-builder.js';
+
+/** [render wave 2, S4] the cell size the merged landmark meshes are split by (frustum culling). */
+const LANDMARK_CELL_M = 2000;
 import { V, TAU, centroid, scaleRing, orient, prism, cap, block, chamfer, frameOf, makeFrame, lathe, disc, gable } from './hero-geom.js';
 import { buildStadiums } from './bridges.js';
 import { glasshouseFrame } from '../structures/glasshouse.js';
@@ -430,7 +433,15 @@ export function buildPghLandmarks(host, data) {
   let park = null;
   if (data.park) { try { park = nycPark({ S, N, glows, local, L, host }, data.park); made += park.count; } catch (err) { console.warn(`park: ${err.message}`); } }
   // into the scene, as the heroes are
-  const add = (B, mat, name) => { if (!B.count) return; const m = new THREE.Mesh(host.own(B.geometry()), mat); m.name = name; host.group.add(m); };
+  // [render wave 2, S4] each merged set split into 2 km cells: one mesh spanning the whole map (CNY 134k, SKAN 95k
+  // triangles, bounding radius 6.6–9.4 km) was never frustum-culled; the cells behind and beside the camera now are.
+  // Names keep their prefix ("PGH landmarks 3,-2").
+  const add = (B, mat, name) => {
+    if (!B.count) return;
+    const g = B.geometry(), parts = g.index && g.index.count > 3000 ? splitGeometryByCell(g, LANDMARK_CELL_M) : [[null, g]];
+    if (parts.length > 1) g.dispose();
+    for (const [key, pg] of parts) { const m = new THREE.Mesh(host.own(pg), mat); m.name = key ? `${name} ${key}` : name; host.group.add(m); }
+  };
   add(W, host.buildingMaterial, 'PGH landmark towers');
   add(S, host.solidMaterial, 'PGH landmarks');
   if (Wa.count) add(Wa, host.waterMaterial || host.solidMaterial, 'Landmark water');
