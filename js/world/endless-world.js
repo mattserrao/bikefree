@@ -149,7 +149,7 @@ export class EndlessWorld {
       if (this.disposed) return;
       try {
         this.kit = makeEndlessTrees();
-        this.forest = new TreeEngine({ renderer: this.renderer, parent: this.group, quality: this.qualityKey, uTime: this.treeTime, lights: { hemi: this.hemi, sun: this.sun }, kit: this.kit, near: (MOBILE ? .6 : 1) * ENDLESS_NEAR_M });
+        this.forest = new TreeEngine({ renderer: this.renderer, parent: this.group, quality: this.qualityKey, uTime: this.treeTime, lights: { hemi: this.hemi, sun: this.sun }, kit: this.kit, near: (MOBILE ? .6 : 1) * ENDLESS_NEAR_M, scene: this.scene });
         this.city.forest = this.forest;
         this._treesState = 'ok';
         for (const t of this.tiles.values()) t.planted = false;
