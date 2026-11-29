@@ -477,8 +477,18 @@ export function drawCityMap(canvas, { lines, rivers = [], waterAreas = null, lab
     }
   }
   // labels (F101): the rivers along their banks, the areas at their segments, places; over the network, under the route
+  // ([ride test 29 Nov, menus pass] two labels that would overlap — "Camillus Forest" over "Amboy" — the first kept,
+  //  the other left out; rivers, set along their banks, always drawn)
+  const lbBoxes = [];
   if (!thumb) for (const lb of labels) {
     const river = lb.kind === 'river';
+    if (!lb.angle) {
+      ctx.font = labelFont(lb);
+      const tw = ctx.measureText(lb.text).width, x = X(lb.lon), y = Y(lb.lat), hh = parseFloat(/(\d+(\.\d+)?)px/.exec(ctx.font)[1]) / 2 + 2;
+      const b = [x - tw / 2 - 3, y - hh, x + tw / 2 + 3, y + hh];
+      if (lbBoxes.some((o) => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1])) continue;
+      lbBoxes.push(b);
+    }
     ctx.save(); ctx.translate(X(lb.lon), Y(lb.lat)); if (lb.angle) ctx.rotate((lb.angle * Math.PI) / 180);
     ctx.font = labelFont(lb);
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';

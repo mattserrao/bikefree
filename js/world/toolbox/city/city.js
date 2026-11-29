@@ -209,6 +209,13 @@ export class CityScene {
     }
   }
 
+  /** [ride test 29 Nov] A capsule the ground is kept under (Out West's tunnel bore: the coarse ground's triangles had
+   *  risen into it as a green slope): from (ax, az) to (bx, bz), r wide, the ground no higher than y there, easing back
+   *  up over `ease` m (the world's ground height reads groundCuts). */
+  addGroundCut(ax, az, bx, bz, r, y, ease = 6) {
+    (this.groundCuts ||= []).push({ ax, az, bx, bz, r, y, ease, x0: Math.min(ax, bx) - r - ease, x1: Math.max(ax, bx) + r + ease, z0: Math.min(az, bz) - r - ease, z1: Math.max(az, bz) + r + ease });
+  }
+
   /** Is (x, z) inside a building footprint, or within r metres of one? (or of a keep-out place) */
   buildingNear(x, z, r = 0) {
     if (this.keepGrid) for (const o of this.keepGrid.get(`${Math.floor(x / 40)},${Math.floor(z / 40)}`) || []) if (Math.hypot(x - o.x, z - o.z) < o.rad + r) return o;

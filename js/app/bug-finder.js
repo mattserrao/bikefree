@@ -20,8 +20,12 @@ function sampleFps() {
   if (lastT && frames >= lastFrames && now > lastT) fps = (frames - lastFrames) * 1000 / (now - lastT);
   lastFrames = frames; lastT = now;
   if (!on || fps == null) return;
-  const info = world.renderer?.info?.render;
-  el.textContent = `${Math.round(fps)} fps${info ? ` · ${info.calls} calls · ${(info.triangles / 1e6).toFixed(2)}M tris` : ''}`;
+  // ([ride test 29 Nov] "draws and triangles don't work": the renderer's own count resets with every render pass, so
+  //  read between frames it held only the last pass — post-processing's full-screen triangle. The world's frame
+  //  counter (perf.js, made hidden here) sums every pass of a frame; the draw count is dropped from the line.)
+  if (!world.perf && world.togglePerf) world.togglePerf(false);
+  const tris = world.perf?.triangles;
+  el.textContent = `${Math.round(fps)} fps${tris ? ` · ${(tris / 1e6).toFixed(2)}M triangles` : ''}`;
   el.classList.toggle('slow', fps < 45);
 }
 setInterval(sampleFps, 500);
@@ -48,7 +52,7 @@ function where() {
     camera: c ? [c.position.x, c.position.y, c.position.z] : null, heading,
     grade: session.gradePct, speedKph: session.speedMps * 3.6,
     quality: w.qualityKey, time: w.timeKey, weather: w.weatherKey || settings.worldWeather, cameraMode: settings.camera,
-    fps, calls: info?.calls, tris: info?.triangles,
+    fps, calls: w.perf?.calls ?? info?.calls, tris: w.perf?.triangles ?? info?.triangles,
     gfx: `distance ×${g.distance} · trees ×${g.trees} · shadows ${g.shadows ? 'on' : 'off'} · post ${g.post !== false ? 'on' : 'off'} · fps cap ${g.fps || 'none'}`,
   };
 }

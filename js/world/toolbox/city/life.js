@@ -14,7 +14,7 @@ import { LAND } from './landscape.js';
 import { nightGlowShader } from '../materials/night-glow.js';
 import { ROAD_WIDTH, LANE_OFFSET, PACER_LANE, ROAD_LIFT, routePoint, leanTarget, stepLean } from '../core/road-frame.js';
 import { powerRequired } from '../../../physics.js';
-import { cyclists, pedestrians } from '../life/population.js';   // [27 Nov] no pedestrians, half the cyclists
+import { cyclists, pedestrians, OLD_STYLE_CYCLISTS } from '../life/population.js';   // [27 Nov] no pedestrians, half the cyclists
 import { anchor } from '../core/shader-patch.js';   // [review 27 Nov] T8: a missing shader anchor throws
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -24,7 +24,7 @@ const CAR_MIX = [['sedan', .34], ['hatch', .2], ['suv', .22], ['pickup', .07], [
 // max(4, cars / 12) → max(2, cars / 12); 4 oncoming cars → 2); `cyclists` ride the side streets and trails as before,
 // `routeRiders` ride the route's own road with you (ROUTE_RIDE below)
 // [27 Nov] no pedestrians (people: 0), half the cyclists (population.js)
-const COUNTS = { low: { people: pedestrians(35), cars: 20, cyclists: cyclists(6), routeRiders: cyclists(5) }, balanced: { people: pedestrians(80), cars: 42, cyclists: cyclists(12), routeRiders: cyclists(8) }, high: { people: pedestrians(130), cars: 70, cyclists: cyclists(18), routeRiders: cyclists(10) } };
+const COUNTS = { low: { people: pedestrians(35), cars: 20, cyclists: OLD_STYLE_CYCLISTS ? cyclists(6) : 0, routeRiders: cyclists(5) }, balanced: { people: pedestrians(80), cars: 42, cyclists: OLD_STYLE_CYCLISTS ? cyclists(12) : 0, routeRiders: cyclists(8) }, high: { people: pedestrians(130), cars: 70, cyclists: OLD_STYLE_CYCLISTS ? cyclists(18) : 0, routeRiders: cyclists(10) } };
 const ONCOMING = 2;
 export const MOVING_TRAFFIC = false;   // (cars and buses driving the streets: off — parked cars only)
 // [6.10] riders on the route with you (_updateRouteRiders): their lanes (m right of the centre line, riding their way:

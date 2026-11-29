@@ -30,12 +30,27 @@ export function outwestLandmarkModels({ S, glows, local, L, host }) {
       const pts = l.path.map(([a, o]) => local(a, o));
       const R = new RockBuilder();
       const t = R.tunnel(pts, H, H, { hill: l.hill || 1, galleries: l.galleries || [] });
+      if (!t) { keep(R, 'Kanab Creek Tunnel'); return; }
+      // ([ride test 29 Nov] back in a mountain) beyond each portal the massif carries on either side of the road: a
+      // buttress each side, so the road runs into a notch in the cliff, not up to the cut end of a loaf
+      {
+        const fr0 = t.frames, n0 = fr0.length, pal = ROCK.navajo, tmp = new THREE.Color();
+        for (const [f, sg] of [[fr0[0], -1], [fr0[n0 - 1], 1]]) for (const sd of [1, -1]) {
+          const up = sd === 1, Rm = up ? 24 : 16, Hm = up ? 38 : 26, off = 6.4 + 4 + Rm * .85, along = up ? 6 : 12;
+          const cx = f.x + f.tx * sg * along + f.nx * sd * off, cz = f.z + f.tz * sg * along + f.nz * sd * off;
+          const prof = [[Rm * 1.25, -1], [Rm * 1.12, Hm * .07], [Rm * 1.02, Hm * .2], [Rm * .98, Hm * .45], [Rm * .96, Hm * .7], [Rm * .93, Hm * .9], [Rm * .8, Hm * .98], [Rm * .45, Hm * 1.01], [Rm * .1, Hm * 1.02]];   // (a cliffed buttress, its top flat-ish)
+          R.lathe(cx, f.y, cz, prof, 22, { seed: 41 + sd * 3 + sg, rough: .3, freq: .09, ground: H, sink: 2.5, rOf: (a) => 1 + .18 * Math.sin(a * 3 + sd + sg) + .1 * Math.sin(a * 5 + 2.1 * sg),
+            colorAt: (tt, y) => tmp.copy(pal[0]).lerp(pal[1], .5 + .5 * Math.sin(y * .7 + 31) * .6).lerp(pal[2], Math.max(0, tt - .7)).clone() });
+          clear(cx, cz, Rm * 1.1);
+        }
+      }
       keep(R, 'Kanab Creek Tunnel');
-      if (!t) return;
       // the road in the bore's shade: a dark film just over it (the bore keeps out the sky), faded over 14 m at
       // each portal; lighter at each gallery
       const fr = t.frames, n = fr.length, half = 6.2, pos = [], col = [], idx = [];
-      for (let i = 0; i < n; i += 3) { const f = fr[i]; clear(f.x, f.z, 9); clear(f.x + f.nx * 18, f.z + f.nz * 18, 12); clear(f.x - f.nx * 10, f.z - f.nz * 10, 5); }
+      // (the ground kept under the bore, a metre below the road: the coarse ground's triangles had risen into it)
+      for (let i = 2; i + 4 < n; i += 4) { const a = fr[i], b = fr[i + 4]; host.addGroundCut?.(a.x, a.z, b.x, b.z, 13, Math.min(a.y, b.y) - 1.2); }
+      for (let i = 0; i < n; i += 3) { const f = fr[i]; clear(f.x, f.z, 14); clear(f.x + f.nx * 18, f.z + f.nz * 18, 12); clear(f.x - f.nx * 10, f.z - f.nz * 10, 5); }
       // (and 45 m out from each portal: no pole or wire runs into the rock face)
       for (const [f, sg] of [[fr[0], -1], [fr[n - 1], 1]]) for (let m = 0; m <= 45; m += 9) for (const sd of [-1, 1]) clear(f.x + f.tx * sg * m + f.nx * sd * 10, f.z + f.tz * sg * m + f.nz * sd * 10, 6);
       let s = 0;

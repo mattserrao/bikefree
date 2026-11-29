@@ -236,8 +236,10 @@ export class RockBuilder {
     let S = 0; const sAt = fr.map((f, i) => (S += i ? Math.hypot(f.x - fr[i - 1].x, f.z - fr[i - 1].z) : 0));
     const total = S;
     const inGallery = (s) => galleries.some((q) => Math.abs(s - q * total) < galleryM / 2);
-    // the portal taper: the fin's flank shrinks toward each end so it meets the hillside, the bore stays full
-    const taper = (s) => Math.min(1, Math.min(s, total - s) / 26);
+    // the portal taper: the massif narrows a little toward each end, but stays a tall cliff round the portal ([ride test
+    // 29 Nov] "the tunnel no longer lives in a mountain": the old fin shrank to the hillside the real ground gave it —
+    // on today's smoother ground that left a long loaf on the flat, rounded off at each end)
+    const taper = (s) => Math.min(1, Math.min(s, total - s) / 45);
     const wallT = 2.6;   // (the downhill wall's thickness)
     const at = (f, d, u, s, rough = 0) => {
       // d across (+ toward the hill), u up from the road
@@ -258,14 +260,24 @@ export class RockBuilder {
     // (prof[0]: downhill spring at u 4.6 → crown → uphill spring; then down the uphill wall to the floor)
     prof.push({ d: half, u: 0, kind: 'in' }, { d: half + .3, u: -.5, kind: 'out' });
     // the flank and summit (relative; scaled by taper), back to the downhill shoulder
-    const flank = [[14, -1.5], [22, 6], [26, 16], [20, 26], [10, 31], [0, 30], [-half - wallT + .4, 19], [-half - wallT, 11], [-half - wallT, 4.6]];
-    for (const [d, u] of flank) prof.push({ d, u, kind: 'out', flank: true });
+    // the massif ([ride test 29 Nov]): its foot sunk into the ground beside the bore and ~60 m out, a broad flank up to a
+    // summit ~45 m over the road, down to the cliff over the galleries; `foot` points follow the ground, not the road
+    const flank = [[9, -3, 1], [58, -3, 1], [62, 6], [55, 18], [44, 30], [30, 39], [14, 45], [0, 43], [-half - wallT + .4, 25], [-half - wallT, 12], [-half - wallT, 4.6]];
+    for (const [d, u, foot] of flank) prof.push({ d, u, kind: 'out', flank: true, foot: !!foot });
     const P = prof.length;
     const ring = (f, s, p) => {
       const t = p.flank ? taper(s) : 1;
       let d = p.d, u = p.u;
-      if (p.flank && t < 1) { d = half + .3 + (d - half - .3) * t; u = Math.max(-.5, u * t); if (p.d < 0) { d = Math.min(-half - .2, p.d * (.6 + .4 * t)); u = Math.max(4.6, p.u * t); } }
-      const [x, y, z] = at(f, d, u, s, p.kind === 'out' ? 1.6 * Math.max(.4, t) : .12);
+      if (p.flank && t < 1) { const k = .55 + .45 * t, ku = .72 + .28 * t; if (p.d > 0) { d = half + .3 + (d - half - .3) * k; u = p.foot ? u : u * ku; } else u = Math.max(4.6, p.u * ku); }
+      // (the massif's skyline and girth wander along it — a ridge, not an extrusion)
+      if (p.flank && !p.foot) {
+        const hv = 1 + .28 * Math.sin(s / 55 + seed) + .14 * Math.sin(s / 19 + seed * 2.1), wv = 1 + .22 * Math.sin(s / 41 + seed * 1.3);
+        if (u > 6) u = 6 + (u - 6) * hv;
+        if (d > half + .3) d = half + .3 + (d - half - .3) * wv;
+      }
+      let [x, y, z] = at(f, d, u, s, p.kind === 'out' ? (p.foot ? .4 : 2.4) : .12);
+      if (p.foot) y = Math.min(y, ground(x, z) - 1.5);   // (the foot into the ground wherever it stands)
+      else if (p.flank) y = Math.max(y, ground(x, z) + .5);   // (no flank under the ground)
       return [x, y, z, col(u, p.kind)];
     };
     this.grid(n, P, (i, j) => ring(fr[i], sAt[i], prof[j]), true, true);
