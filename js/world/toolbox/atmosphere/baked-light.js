@@ -319,6 +319,10 @@ export class BakedLighting {
     return Math.min(s.x, s.z) > .9 || s.y < 1.2;
   }
 
+  /** [render wave 3, S9] Patch every material in the scene now (the loader's frames and the shader warm-up call this
+   *  first, so no program is compiled unpatched and then again patched: CNY had 63 such stale twins). */
+  patchAll() { this.world.scene.traverse((o) => { if (o.isMesh && o.material) for (const m of [].concat(o.material)) this.patchMaterial(m); }); }
+
   /**
    * Patch new materials, take static meshes out of the live shadow map, and watch the static set for
    * changes (a signature of the occluder meshes and their geometry). Cheap: runs every SWEEP_EVERY frames.
@@ -589,6 +593,7 @@ export class BakedLighting {
 
   /** compileAsync for the bake's programs (as they'll be drawn: into a float target, no lights) and the scene's. */
   _compile() {
+    this.patchAll();   // ([render wave 3, S9] the scene compiled patched, not first plain)
     const w = this.world, R = w.renderer, occMat = this._occMaterial(), fs = this._fullScreen();
     const geo = new THREE.BoxGeometry(1, 1, 1);
     const proxies = new THREE.Scene();
@@ -610,7 +615,7 @@ export class BakedLighting {
     const bake = R.compileAsync(proxies, cam);
     // the scene: as the frame draws it (into the post-processing target where there is one)
     const plain = !(w.heroPost && w.qualityKey !== 'low');
-    R.setRenderTarget(w.post?._target ? w.post._target(!plain) : null);
+    R.setRenderTarget(w._warmTarget ? w._warmTarget() : w.post?._target ? w.post._target(!plain) : null);   // ([render wave 3, S9] the graph worlds say which)
     const scene = R.compileAsync(w.scene, w.camera).catch(() => {});
     R.setRenderTarget(prev);
     return Promise.all([bake, scene]);

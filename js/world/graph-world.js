@@ -26,7 +26,7 @@ import { RoadsideCommerce } from './toolbox/city/roadside-commerce.js';   // [bu
 import { FarTerrain } from './toolbox/landscape/far-terrain.js';   // [evidence 27 Nov] the land beyond the ground, out to ~45 km
 import { makeSkyDome } from './toolbox/atmosphere/sky-dome.js';
 import { PostFX, SHARPEN } from './toolbox/atmosphere/post.js';
-import { createRenderer, pixelRatioFor, QualityGovernor, GpuTimer, snapShadowBox, teardownWorld } from './render-core.js';
+import { createRenderer, pixelRatioFor, QualityGovernor, GpuTimer, snapShadowBox, teardownWorld, msaaFor, cutoutsLast } from './render-core.js';
 import { litMaterial } from './toolbox/materials/lit.js';
 import { GroundCover } from './toolbox/landscape/ground-cover.js';
 import { grassMaterial } from './toolbox/landscape/grass-cards.js';
@@ -411,7 +411,9 @@ export class GraphWorld {
     this.lifeSpots = []; this.tileSpots = new Map();
     this.effects = installEffects(this, this.json.effects);
     // shader programs compiled behind the loader, then again as new things stream in (no first-draw hitches)
-    this.shaders = new ShaderWarmer(this.renderer, this.scene, this.camera);
+    // ([render wave 3, S9] compiled for the target the frame really draws into — the post's HDR target on High, its
+    //  plain one on Balanced — not the canvas: the warm-up had built every program a second time, for a target no frame used)
+    this.shaders = new ShaderWarmer(this.renderer, this.scene, this.camera, { target: () => this._warmTarget(), before: () => this.baked?.patchAll?.() });
     this.water = new THREE.Mesh(new THREE.PlaneGeometry(2 * FAR_M + 4000, 2 * FAR_M + 4000).rotateX(-Math.PI / 2), this.mats.water);
     this.water.position.y = this.waterY;
     this.scene.add(this.water);
@@ -581,6 +583,8 @@ export class GraphWorld {
     if (this.lightTune && !t.night) t = { ...t, sunI: t.sunI * this.lightTune.sun, hemiI: t.hemiI * this.lightTune.sky, exposure: t.exposure * this.lightTune.exposure };
     // (a map's own sun for its fixed time: NYC's early fall afternoon a little higher than upstate's golden hour)
     if (this.profile.sun && key === this.fixedTime) t = { ...t, ...this.profile.sun };
+    // ([render wave 3, V9] the grade's exposure (its Neutral retune) on a map's own sun too: Out West's had replaced it)
+    if (this.profile.sun?.exposure != null && key === this.fixedTime && this.lightTune && !t.night) t = { ...t, exposure: t.exposure * this.lightTune.exposure };
     this.timeKey = key;
     const el = THREE.MathUtils.degToRad(t.elev), az = THREE.MathUtils.degToRad(t.az);
     this.sunDir = new THREE.Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el)).normalize();
@@ -640,6 +644,7 @@ export class GraphWorld {
       // the swept roots), so they cast only into the live map — ~72k triangles a frame at the Point — and threw no
       // shadow at all past its 60 m box. Now baked like the landmarks; the live map keeps only moving things.
       get shoulder() { return self.bridges?.group || null; },
+      _warmTarget: () => self._warmTarget(),   // ([render wave 3, S9] the bake's scene compile: into the frame's own target)
       index: { xs: [-big, big], zs: [-big, big] }, route: { minEle: (self.json.waterLevelM ?? 100) - 5 },
       heroPost: false, post: null, get qualityKey() { return self.qualityKey; },
     };
@@ -772,8 +777,11 @@ export class GraphWorld {
       if ((this._frames % 120) === 7) this._treeShadows();
       if (this.baked.preparing) { this.perf?.end(performance.now()); return; }   // (nothing drawn behind the loader: the bake has the GPU)
     }
+    // ([render wave 3, S9] while loading, every new material patched for the baked light before it's first drawn)
+    if (this.baked && !this.shaders?.ready) this.baked.patchAll();
     this.shaders?.tick(dt, this._warmStart || this._frames > 600);
     if (this._preload && this._frames % 4) return;
+    if ((this._frames % 60) === 31) cutoutsLast(this.scene);   // ([render wave 3, S7])
     this.gpuTimer?.begin('frame');
     this._draw();
     this.gpuTimer?.end();
@@ -831,7 +839,7 @@ export class GraphWorld {
     if (this.post && this._postMode === mode) return this.post;
     this.post?.dispose(); this.post = null; this._postMode = mode;
     if (!mode) return null;
-    this.post = new PostFX(this.renderer, { samples: mode === 'lite' ? 2 : 4 });
+    this.post = new PostFX(this.renderer, { samples: mode === 'lite' ? 2 : mode === 'fxaa' ? 0 : 4 });
     this.post.setAO(mode === 'full' ? { strength: .7, radiusM: 1.3 } : mode === 'lite' ? { strength: .55, radiusM: 1.1 } : null);
     const w = this.container?.clientWidth || this.renderer.domElement.clientWidth || 1, h = this.container?.clientHeight || this.renderer.domElement.clientHeight || 1;
     this.post.setSize(w * this.renderer.getPixelRatio(), h * this.renderer.getPixelRatio());
@@ -842,11 +850,14 @@ export class GraphWorld {
   /** [render wave 1, V4] the final pass's sharpening: gentle at full resolution, more as the governor lowers it
    *  (0.9× → 0.7×), which is where a softer picture shows most. */
   _sharpen() { const k = this.governor?.scale ?? 1; return SHARPEN + (1 - k) * 1.2; }
-  _mode() { return this._postOn() ? 'full' : this._liteOn() ? 'lite' : !MOBILE && this.qualityKey !== 'low' ? 'aa' : null; }
+  /** [render wave 3, S9] The render target the frame draws the scene into (the shader warm-up and the bake compile there). */
+  _warmTarget() { const mode = this._mode(); if (!mode) return null; return this._postFor(mode)?._target(mode === 'full') ?? null; }
+  _mode() { return this._postOn() ? 'full' : this._liteOn() ? 'lite' : !MOBILE && this.qualityKey !== 'low' ? 'aa' : MOBILE && this.qualityKey === 'low' && (this.gfx?.post ?? true) ? 'fxaa' : null; }   // ([render wave 3, V6] 'fxaa': phones on Light — no MSAA there)
   _draw() {
     this._drewOnce = true;
     const mode = this._mode();
     this._postFor(mode);
+    if (mode === 'full' || mode === 'aa') this.post.setSamples(msaaFor(this.renderer.getPixelRatio()));   // ([render wave 3, S10])
     if (mode === 'full') {
       // [sky] aerial perspective and sun shafts in the post pass; the scene's linear fog stands back (the post is the air)
       const A = this._atmo ||= { sunDir: new THREE.Vector3(), sunColor: new THREE.Color(), haze: new THREE.Color() };
@@ -863,6 +874,7 @@ export class GraphWorld {
       // contact shading (the AO's 8 taps, near only) — no HDR, bloom or air; off again the moment the governor steps down
       this.post.render(this.scene, this.camera, { grade: false, sharpen: this._sharpen() });
     } else if (mode === 'aa') this.post.render(this.scene, this.camera, { grade: false, sharpen: this._sharpen() });
+    else if (mode === 'fxaa') this.post.render(this.scene, this.camera, { grade: false, fxaa: true });
     else this.renderer.render(this.scene, this.camera);
   }
   /** Balanced's lite post (AO + MSAA): desktop only, More graphics' post on, the governor at full resolution, and the

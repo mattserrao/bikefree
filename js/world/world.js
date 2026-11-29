@@ -1,7 +1,7 @@
 // The 3D ride view: real terrain + aerial imagery, the road, a pedalling rider, sky and cameras.
 import { cutRouteRibbon, junctionPlan } from './toolbox/city/junction-mesh.js';   // [junctions] (the road's overlay: city.js)
 import * as THREE from '../../vendor/three.js';
-import { createRenderer, pixelRatioFor, QualityGovernor, teardownWorld } from './render-core.js';
+import { createRenderer, pixelRatioFor, QualityGovernor, teardownWorld, msaaFor, cutoutsLast } from './render-core.js';
 import { litMaterial } from './toolbox/materials/lit.js';
 import { resolveMapDefinition } from './toolbox/map-definition.js';
 import { installEffects } from './toolbox/effects/index.js';   // [blocks]
@@ -753,6 +753,7 @@ export class World {
     this._raf = requestAnimationFrame(this._frame);
     this._frames = (this._frames || 0) + 1;
     this.perf?.begin(now);
+    if ((this._frames % 60) === 31) cutoutsLast(this.scene);   // ([render wave 3, S7] the cut-out cards after the solid scenery)
     const dt = Math.min(1.0, (now - this._last) / 1000); // real time (movement must not lag on slow frames)
     this.governor?.sample(dt * 1000, dt, true);   // [render-core] adaptive resolution from the frame interval
     this._last = now;
@@ -972,6 +973,7 @@ export class World {
     this._drewOnce = true;
     // [render wave 1, V4] sharpened in the final pass, except on Light (phones: the copy stays a plain blit)
     const sharpen = this.qualityKey === 'low' ? 0 : SHARPEN;
+    this.post?.setSamples(msaaFor(this.renderer.getPixelRatio(), SCENERY_QUALITY[this.qualityKey]?.samples ?? 4));   // ([render wave 3, S10])
     if (this.post && (!this.heroPost || this.qualityKey === 'low')) this.post.render(this.scene, this.camera, { grade: false, sharpen });
     else if (this.post) {
       const k = this.timeKey, o = this._weatherLight?.overcast || 0;

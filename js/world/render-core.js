@@ -34,6 +34,23 @@ export function pixelRatioFor(key, scale = 1) {
   return Math.min((globalThis.window?.devicePixelRatio) || 1, tierOf(key).pixelRatio) * scale;
 }
 
+/** [render wave 3, S7] The cut-out cards (alpha-tested or alpha-to-coverage: tree impostors and leaf clusters, grass and
+ *  crop cards) drawn after everything solid (renderOrder 1): the solid scenery's depth is down first, so the cards'
+ *  hidden fragments are rejected before their shader runs — a discarding shader otherwise keeps a tile GPU (Apple's)
+ *  from culling what's behind it. Cheap: call every second or so; new meshes are caught on the next call. */
+export function cutoutsLast(scene) {
+  scene.traverse((o) => {
+    if (!o.isMesh || o.renderOrder !== 0) return;
+    const m = Array.isArray(o.material) ? o.material[0] : o.material;
+    if (m && !m.transparent && (m.alphaTest > 0 || m.alphaToCoverage || m.userData?.cutout)) o.renderOrder = 1;
+  });
+}
+
+/** [render wave 3, S10] The post targets' MSAA samples at a pixel ratio: 2× where pixels are already tiny (≥ 2 device
+ *  pixels per CSS pixel — a Retina screen at High): the edges look the same, the 4-sample HDR colour and depth targets
+ *  (~250 MB at 2880 × 1800) halve. */
+export function msaaFor(pixelRatio, base = 4) { return base > 2 && pixelRatio >= 2 ? 2 : base; }
+
 /**
  * A renderer for a world, prepended to its container as the world canvas.
  * opts: { container, quality, antialias?, postMSAA?, reversedDepth?, logDepth? }
