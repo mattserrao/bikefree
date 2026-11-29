@@ -54,6 +54,10 @@ export function makeSkyDome({ radius = 8000 } = {}) {
         }
         gl_FragColor = vec4(col, 1.);
         #include <colorspace_fragment>
+        // [render wave 1, V1] ±1/255 triangular dither: the sky's long gradient without 8-bit steps where it's drawn
+        // straight to an 8-bit target (Balanced, phones); under the HDR path the composite dithers again (harmless)
+        { vec2 p = gl_FragCoord.xy; float a = fract(52.9829189 * fract(dot(p, vec2(.06711056, .00583715)))), b = fract(52.9829189 * fract(dot(p + vec2(5.588, 9.231), vec2(.06711056, .00583715))));
+          gl_FragColor.rgb += (a + b - 1.) / 255.; }
       }`,
   });
   const mesh = new THREE.Mesh(new THREE.SphereGeometry(radius, 32, 16), material);

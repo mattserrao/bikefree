@@ -997,7 +997,7 @@ export class StylizedTerrain {
         }
       }
       if (M.count) {
-        this._vergeMat ||= grassMaterial(this.renderer, this.uniforms.uTime, this.renderer?.getContextAttributes?.()?.antialias || this.qualityKey === 'high' || this.qualityKey === 'ultra');
+        this._vergeMat ||= grassMaterial(this.renderer, this.uniforms.uTime, (this.renderer?.bfMSAA ?? this.renderer?.getContextAttributes?.()?.antialias) || this.qualityKey === 'high' || this.qualityKey === 'ultra');
         cards = new THREE.Mesh(M.geometry(), this._vergeMat); cards.name = `Verge cards ${cx},${cz}`; cards.frustumCulled = true; cards.receiveShadow = true;
         this.group.add(cards);
       }

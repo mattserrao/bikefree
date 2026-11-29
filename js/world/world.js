@@ -8,7 +8,7 @@ import { installEffects } from './toolbox/effects/index.js';   // [blocks]
 import { makeProjection, makeRouteIndex } from './geo.js';
 import { Terrain } from './terrain.js';
 import { Weather } from './toolbox/atmosphere/weather.js';
-import { PostFX } from './toolbox/atmosphere/post.js';
+import { PostFX, SHARPEN } from './toolbox/atmosphere/post.js';
 import { SkyEnvironment } from './toolbox/atmosphere/environment.js';
 import { corridorAlong } from './toolbox/vegetation/tree-engine.js';   // [test ride 28 Nov]   // [one lighting model] the sky as environment light, as on the graph maps
 import { Look, LOOKS } from './toolbox/atmosphere/look.js';
@@ -970,12 +970,14 @@ export class World {
   /** The scene to the canvas (through the post pass where there is one). */
   _draw() {
     this._drewOnce = true;
-    if (this.post && (!this.heroPost || this.qualityKey === 'low')) this.post.render(this.scene, this.camera, { grade: false });
+    // [render wave 1, V4] sharpened in the final pass, except on Light (phones: the copy stays a plain blit)
+    const sharpen = this.qualityKey === 'low' ? 0 : SHARPEN;
+    if (this.post && (!this.heroPost || this.qualityKey === 'low')) this.post.render(this.scene, this.camera, { grade: false, sharpen });
     else if (this.post) {
       const k = this.timeKey, o = this._weatherLight?.overcast || 0;
       this.post.render(this.scene, this.camera, {
         bloom: (k === 'night' ? .38 : k === 'golden' ? .42 : .26) * (1 - o * .5),
-        threshold: k === 'night' ? .7 : 1.15, warm: k === 'golden' || k === 'morning' ? 1 - o : 0 });
+        threshold: k === 'night' ? .7 : 1.15, warm: k === 'golden' || k === 'morning' ? 1 - o : 0, sharpen });
     } else this.renderer.render(this.scene, this.camera);
   }
 

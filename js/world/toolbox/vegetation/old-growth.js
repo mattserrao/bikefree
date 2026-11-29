@@ -784,7 +784,7 @@ export class OldGrowth {
   }
   _bladeMat() {
     if (this.bladeMat) return this.bladeMat;
-    const r = this.world.renderer, msaa = !!(r.getContextAttributes?.()?.antialias);
+    const r = this.world.renderer, msaa = !!((r.bfMSAA ?? r.getContextAttributes?.()?.antialias));
     // (a phone, no MSAA: the same blades, fewer and ~2.3× wider — a blade over a pixel wide doesn't break up and
     //  shimmer as a hair-thin one does; picture cards were tried and read as dark, blotchy clumps up close)
     const m = litMaterial({ vertexColors: true, side: THREE.DoubleSide });
@@ -907,7 +907,7 @@ export class OldGrowth {
   _dropFins(B) { const m = B.fins; if (!m) return; this.group.remove(m); m.geometry?.dispose(); B.fins = null; }
   _grassMat() {
     if (this.grassMat) return this.grassMat;
-    const r = this.world.renderer, msaa = !!(r.getContextAttributes?.()?.antialias);
+    const r = this.world.renderer, msaa = !!((r.bfMSAA ?? r.getContextAttributes?.()?.antialias));
     const m = litMaterial({ vertexColors: true, side: THREE.DoubleSide, map: grassAtlas(r), alphaTest: msaa ? .35 : .5, alphaToCoverage: msaa });
     m.onBeforeCompile = (shader) => {
       shader.uniforms.uTime = this.uTime;

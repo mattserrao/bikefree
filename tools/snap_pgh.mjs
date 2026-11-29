@@ -23,7 +23,8 @@ const software = flag('--software');
 const qc = flag('--qc');   // (tools/qc_map.mjs: the page's QC probes on)
 const [width, height] = opt('--size', '1280x720').split('x').map(Number);
 const view = opt('--view', null);   // "<back>,<up>": an overview camera this far behind and above the rider
-const evalJs = opt('--eval', null);   // run in the page after the frame (the world as `w`, THREE as `T`): its result is printed
+const evalJs = opt('--eval', null);
+const tone = opt('--tone', null);   // [render wave 1, V2] ?tone=aces|agx|neutral (the tone-mapping look test; Neutral is the default)   // run in the page after the frame (the world as `w`, THREE as `T`): its result is printed
 const preJs = opt('--pre', null);   // run in the page before the frame is drawn (the world as `w`)
 const quality = opt('--quality', 'balanced');
 const frozen = flag('--frozen');   // [blocks] seeded Math.random + a frozen clock (the refactor guard: tools/toolbox_guard.mjs)
@@ -65,7 +66,7 @@ for (const spec of args) {
   const [lat, lon, dir] = where.split(',');
   errors.length = 0;
   const t0 = Date.now();
-  await page.goto(`${base}/tools/pgh-preview.html?${new URLSearchParams({ graph, lat, lon, dir: dir || '+', at: at || 40, time, quality, ...(qc ? { qc: 1 } : {}) })}`);
+  await page.goto(`${base}/tools/pgh-preview.html?${new URLSearchParams({ graph, lat, lon, dir: dir || '+', at: at || 40, time, quality, ...(qc ? { qc: 1 } : {}), ...(tone ? { tone } : {}) })}`);
   await page.waitForFunction(() => window.bfWorld && window.bfWorld.readiness().ready, null, { timeout: +(process.env.SNAP_WAIT || 240000), polling: 500 })
     .catch(async (e) => { console.log('  not ready:', await page.evaluate(() => JSON.stringify([window.bfWorld?._frames, window.bfWorld?._nearTiles?.length, window.bfWorld?.tiles?.size, window.bfWorld?.readiness?.()?.steps?.map((s) => s.p)])).catch(() => '?'), errors.slice(0, 3)); throw e; });
   const stats = await page.evaluate(([view, cam, pre, frozen]) => {

@@ -208,6 +208,7 @@ function hasMSAA(renderer) {
   //  foliage", see-through dots all over the near leaves)
   const nav = globalThis.navigator, ios = !!nav && (/iPhone|iPad|iPod/.test(nav.userAgent || '') || (/Macintosh/.test(nav.userAgent || '') && nav.maxTouchPoints > 1));
   if (ios) return false;
+  if (typeof renderer?.bfMSAA === 'boolean') return renderer.bfMSAA;   // [render wave 1, S1] frames through a multisampled post target
   try { const gl = renderer?.getContext(); return !!gl && gl.getParameter(gl.SAMPLES) > 1; } catch { return false; }
 }
 
