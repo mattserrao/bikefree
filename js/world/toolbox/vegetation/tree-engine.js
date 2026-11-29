@@ -226,6 +226,7 @@ function leafMaterial(map, a2c = false, opaque = false) {
   // alpha to coverage: under MSAA the cut-out edges get the multisample's soft coverage, not a stair-stepped cut (only
   // with MSAA on — see hasMSAA; a plain alpha test without it, and in the impostor atlas's bake)
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, map, alphaTest: .45, alphaToCoverage: a2c, side: THREE.DoubleSide, roughness: .9 });
+  m.userData.teCrown = { value: 5 };
   const size = map.image?.width || 512;
   m.onBeforeCompile = (shader) => {
     shader.fragmentShader = shader.fragmentShader.replace(anchor('#include <alphatest_fragment>'), `
@@ -237,7 +238,19 @@ function leafMaterial(map, a2c = false, opaque = false) {
       #include <alphatest_fragment>`);
     // (the impostor atlas: a leaf that passes the test is fully opaque there, so the cards' edges un-premultiply to
     //  the leaf's own colour — a part-alpha texel had come out brightened: a glowing outline on the far trees)
-    if (opaque) shader.fragmentShader = shader.fragmentShader.replace(anchor('#include <opaque_fragment>'), 'diffuseColor.a = 1.0;\n#include <opaque_fragment>');
+    // ([tree detail 29 Nov] and in the bake, the clusters drawn apart: a leaf card's soft edge darkened (each cluster
+    //  outlined by its own shade), and the leaves deeper in the crown — seen through its gaps — darker than the ones on
+    //  its face (teCrown: the crown's half width; the bake camera stands 200 m out). Load time only: the photos carry it)
+    if (opaque) {
+      shader.uniforms.teCrown = m.userData.teCrown;
+      shader.fragmentShader = shader.fragmentShader
+        .replace(anchor('#include <common>'), '#include <common>\nuniform float teCrown; float teEdge = 1.;')
+        .replace(anchor('vec2 teTx = vMapUv'), 'teEdge = diffuseColor.a; vec2 teTx = vMapUv')
+        .replace(anchor('#include <opaque_fragment>'), `
+          outgoingLight *= mix(.42, 1., smoothstep(.5, 1., teEdge)) * mix(1., .55, smoothstep(-.3, .7, (vViewPosition.z - 200.) / max(teCrown, 1.)));
+          diffuseColor.a = 1.0;
+          #include <opaque_fragment>`);
+    }
     // [render wave 2, V3] canopy light on the grown near models (not in the atlas bake: the photos stay neutral, the
     // impostor shader adds the same at run time)
     else shader.fragmentShader = shader.fragmentShader.replace(anchor('#include <opaque_fragment>'), `
@@ -252,7 +265,7 @@ function leafMaterial(map, a2c = false, opaque = false) {
       }
       #include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => `tree-engine-leaf-2-${size}${opaque ? '-opaque' : ''}`;
+  m.customProgramCacheKey = () => `tree-engine-leaf-3-${size}${opaque ? '-opaque' : ''}`;
   return billboardLeaves(m);   // (the cards open to whichever camera draws them: leaf-cards.js)
 }
 
@@ -406,7 +419,7 @@ export class TreeEngine {
       r.setRenderTarget(rowRT); r.setScissorTest(false); r.setViewport(0, 0, RW, cell); r.clear(); r.setScissorTest(true);
       const t = e.pools[0], g = [], b = e.box, half = Math.max(-b.min.x, b.max.x, -b.min.z, b.max.z) * 1.02, top = b.max.y * 1.01;
       for (const im of t) { const m = new THREE.Mesh(im.geometry, im.material.map ? leafM : im.material.userData.orig || woodM); g.push(m); scene.add(m); }
-      e.imp = { row, half, top };
+      e.imp = { row, half, top }; leafM.userData.teCrown.value = half;
       cam.left = -half; cam.right = half; cam.top = top; cam.bottom = 0; cam.updateProjectionMatrix();
       for (let k = 0; k < ANGLES; k++) {
         const a = k / ANGLES * Math.PI * 2, D = 200;

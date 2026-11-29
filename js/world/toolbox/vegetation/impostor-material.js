@@ -88,12 +88,18 @@ export function impostorMaterial(atlas, rows, W, H, o) {
         // a cubic B-spline sample from four bilinear taps: smooth, no blocks, when the card's magnified
         // [review 27 Nov] every mipmapped sample below takes its gradients from outside the branches (textureGrad): the
         // magnified-card branch isn't uniform across a pixel quad, where implicit derivatives are undefined (iPhone)
+        // [tree detail 29 Nov] a Catmull-Rom (5 bilinear taps) rather than the B-spline: the B-spline smooths a magnified
+        // card by another texel or so — the user's "blurry crowns" up close; this one keeps the photo's own leaf edges.
+        // Clamped (its small overshoot) and kept premultiplied (colour ≤ alpha), so no halo at the silhouette
         vec4 cubic(vec2 uv, vec2 gx, vec2 gy) {
-          vec2 st = uv * uAtlasSize - .5, i = floor(st), f = st - i;
-          vec2 w0 = (1. - f) * (1. - f) * (1. - f) / 6., w1 = (4. - 6. * f * f + 3. * f * f * f) / 6., w3 = f * f * f / 6., w2 = 1. - w0 - w1 - w3;
-          vec2 s0 = w0 + w1, s1 = w2 + w3, o0 = i - .5 + w1 / s0, o1 = i + 1.5 + w3 / s1;
-          return (textureGrad(uAtlas, vec2(o0.x, o0.y) / uAtlasSize, gx, gy) * s0.x + textureGrad(uAtlas, vec2(o1.x, o0.y) / uAtlasSize, gx, gy) * s1.x) * s0.y
-               + (textureGrad(uAtlas, vec2(o0.x, o1.y) / uAtlasSize, gx, gy) * s0.x + textureGrad(uAtlas, vec2(o1.x, o1.y) / uAtlasSize, gx, gy) * s1.x) * s1.y;
+          vec2 tx = 1. / uAtlasSize, p = uv * uAtlasSize, c = floor(p - .5) + .5, f = p - c;
+          vec2 w0 = f * (-.5 + f * (1. - .5 * f)), w1 = 1. + f * f * (-2.5 + 1.5 * f), w2 = f * (.5 + f * (2. - 1.5 * f)), w3 = f * f * (-.5 + .5 * f);
+          vec2 w12 = w1 + w2, t0 = (c - 1.) * tx, t3 = (c + 2.) * tx, t12 = (c + w2 / w12) * tx;
+          float a = w12.x * w0.y, b = w0.x * w12.y, m = w12.x * w12.y, d = w3.x * w12.y, e = w12.x * w3.y;
+          vec4 r = (textureGrad(uAtlas, vec2(t12.x, t0.y), gx, gy) * a + textureGrad(uAtlas, vec2(t0.x, t12.y), gx, gy) * b + textureGrad(uAtlas, t12, gx, gy) * m
+                  + textureGrad(uAtlas, vec2(t3.x, t12.y), gx, gy) * d + textureGrad(uAtlas, vec2(t12.x, t3.y), gx, gy) * e) / (a + b + m + d + e);
+          r = clamp(r, 0., 1.); r.rgb = min(r.rgb, vec3(r.a));
+          return r;
         }
         void main() {
           vec2 gx = dFdx(vUv), gy = dFdy(vUv), gx2 = dFdx(vUv2), gy2 = dFdy(vUv2);
@@ -108,10 +114,11 @@ export function impostorMaterial(atlas, rows, W, H, o) {
           float a0 = c.a;
           // a near card, magnified past its photo's texels (user, 24 Nov: "softening the pixelation", trees staying 2D):
           // leaf clusters from the detail texture break up the blocks of colour and roughen the silhouette's staircase
+          float det = 0.;   // ([tree detail 29 Nov] the leaf detail's signed strength: applied below, lit by the sun)
           if (mag > 0.) {
             vec2 k1 = uAtlasSize / 22., k2 = uAtlasSize / 9.;
             float lf = textureGrad(uSurf, vUv * k1, gx * k1, gy * k1).g, lf2 = textureGrad(uSurf, vUv * k2 + .37, gx * k2, gy * k2).g;
-            c.rgb *= 1. + (lf * .6 + lf2 * .4 - .5) * .75 * mag;
+            det = (lf * .6 + lf2 * .4 - .5) * mag;
             c.a = clamp(c.a + (lf2 - .5) * .55 * mag * smoothstep(.15, .85, c.a) * (1. - smoothstep(.85, 1., c.a)) * 2., 0., 1.);
           }
           // the edge's coverage over about a pixel (alpha to coverage under MSAA: soft silhouettes, no sorting)
@@ -146,7 +153,11 @@ export function impostorMaterial(atlas, rows, W, H, o) {
             vec3 sT = vec3(uSunNow.x * vRot.x - uSunNow.z * vRot.y, uSunNow.y, uSunNow.x * vRot.y + uSunNow.z * vRot.x);
             float d0 = max(dot(n, uSunBake), 0.), d1 = max(dot(n, sT), 0.);
             col *= clamp((.6 + d1) / (.6 + d0), .65, 1.5);
+            // ([tree detail 29 Nov] up close the leaf detail is lit: stronger on the clusters facing the sun — their
+            //  leaves catch it and their gaps fall dark — softer on the shaded side, so the crown reads as clusters)
+            det *= mix(.7, 1.35, d1) * mix(1., 1.25, leafK);
           }
+          col *= 1. + det * .95;
           // [render wave 2, V3] canopy light: the photo's deepest shade lifted a little (crowns read near-black on their
           // shaded side), and the sun through the leaves when it's behind the crown (thin, darker parts glow warm);
           // the grown near models do the same (tree-engine.js leafMaterial), so the swap between them stays even
@@ -173,7 +184,7 @@ export function impostorMaterial(atlas, rows, W, H, o) {
   m.uniforms.uGain = { value: gain };   // (the shared detail texture: a blank until loaded)
   m.alphaToCoverage = !!o.msaa;
   m.userData.cutout = true;   // ([render wave 3, S7] it discards: drawn after the solid scenery — render-core cutoutsLast)
-  m.customProgramCacheKey = () => `tree-engine-impostor-22-${o.ft}-${o.msaa ? 1 : 0}`;
+  m.customProgramCacheKey = () => `tree-engine-impostor-23-${o.ft}-${o.msaa ? 1 : 0}`;
   if (o.normAtlas) { const U = m.uniforms; U.uNorm.value = o.normAtlas.texture; U.uRelight.value = 1; U.uSunBake.value.copy(o.bakeSun); }
   return m;
 }
