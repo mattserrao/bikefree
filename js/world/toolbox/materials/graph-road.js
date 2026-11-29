@@ -168,8 +168,18 @@ export function roadSurfaceMaterial(low = false, ny = false, spill = false) {
     shader.uniforms.uPbrA = ROAD_PBR.albedo; shader.uniforms.uPbrN = ROAD_PBR.nra; shader.uniforms.uPbrOn = ROAD_PBR.on;
     shader.vertexShader = patch(shader.vertexShader, ['#include <common>', 'attribute vec4 aRd; varying vec4 vRd; varying vec3 vGW;'],
       ['#include <begin_vertex>', 'vRd = aRd; vGW = (modelMatrix * vec4(transformed, 1.)).xyz;']);
-    shader.fragmentShader = patch(shader.fragmentShader, ['#include <common>', 'varying vec4 vRd; varying vec3 vGW; uniform float uCloudT; uniform vec3 uRoadTone; uniform float uRoadLeaves;\nuniform sampler2D uPbrA, uPbrN; uniform float uPbrOn;\nfloat bfPbrW = 0.; float bfPbrR = .85; vec3 bfPbrN = vec3(0., 0., 1.);\n' + GW_NOISE_GLSL + SURFACE_GLSL + PBR_GLSL + (ny ? NY_ROAD_GLSL : '')],
+    shader.fragmentShader = patch(shader.fragmentShader, ['#include <common>', 'varying vec4 vRd; varying vec3 vGW; uniform float uCloudT; uniform vec3 uRoadTone; uniform float uRoadLeaves;\nuniform sampler2D uPbrA, uPbrN; uniform float uPbrOn;\nfloat bfPbrW = 0.; float bfPbrR = .85; vec3 bfPbrN = vec3(0., 0., 1.); float bfSheen = 0.;\n' + GW_NOISE_GLSL + SURFACE_GLSL + PBR_GLSL + (ny ? NY_ROAD_GLSL : '')],
       ['#include <roughnessmap_fragment>', 'roughnessFactor = mix(roughnessFactor, bfPbrR, bfPbrW);'],
+      // [vivid, 29 Nov] (the Zwift reference's road): dark asphalt that shines toward a low sun — a broad sheen and a
+      // brighter streak where the road reflects it, only where the sun reaches it (not in a shadow)
+      ['#include <lights_fragment_end>', `#if NUM_DIR_LIGHTS > 0
+        if (bfSheen > 0.) {
+          vec3 Vv = normalize(vViewPosition), Rr = reflect(-Vv, normal);
+          float sp = max(dot(Rr, directionalLights[0].direction), 0.), graze = 1. - clamp(dot(normal, Vv), 0., 1.);
+          float lit = smoothstep(.15, .6, dot(reflectedLight.directDiffuse, vec3(.333)) / max(dot(diffuseColor.rgb * directionalLights[0].color, vec3(.333)) * RECIPROCAL_PI * max(dot(normal, directionalLights[0].direction), .05), 1e-4));
+          reflectedLight.directSpecular += directionalLights[0].color * bfSheen * lit * (pow(sp, 40.) * .35 + pow(sp, 6.) * .05) * (.35 + .65 * graze);
+        }
+      #endif`],
       ['#include <normal_fragment_maps>', `        if (bfPbrW > 0.) {   // [surfaces] the set's relief, in a frame laid on the road (u along world x, v along world z)
           vec3 nw = normalize(transpose(mat3(viewMatrix)) * normal), tw = normalize(vec3(1., 0., 0.) - nw * nw.x), bw = -cross(nw, tw);
           vec3 pw = normalize(tw * bfPbrN.x * .8 + bw * bfPbrN.y * .8 + nw * bfPbrN.z);
@@ -349,12 +359,13 @@ export function roadSurfaceMaterial(low = false, ny = false, spill = false) {
           { float sdist = length(vGW - cameraPosition); c *= (bank && bankG < .5) ? surfaceDetail(vGW.xz, bankWoods ? 1 : 2, bankWoods ? 5. : 3., sdist, .8) : (sf == 5 || sf == 6) ? surfaceDetail(vGW.xz, 1, 3.5, sdist, .9) : surfaceDetail(vGW.xz, 0, 5., sdist, .75); }
           #endif
           diffuseColor.rgb = c * (1. - .2 * smoothstep(.55, .75, gwN((vGW.xz + uCloudT * vec2(3., 1.2)) * .0025)));   // (a cloud's shadow drifting over)
+          bfSheen = (bank || sf == 5 || sf == 6) ? 0. : 1.;   // ([vivid] paved: the sheen toward the sun below)
           #ifdef SPILL
           diffuseColor.rgb *= .84;   // (thin over the ground: a shade darker, so it doesn't read as a pale band)
           #endif
         }`]);
   };
-  m.customProgramCacheKey = () => `pgh-road-surface-13${low ? '-low' : ''}${ny ? '-ny1' : ''}${spill ? '-spill' : ''}${Object.keys(m.defines || {}).join('')}`;
+  m.customProgramCacheKey = () => `pgh-road-surface-14${low ? '-low' : ''}${ny ? '-ny1' : ''}${spill ? '-spill' : ''}${Object.keys(m.defines || {}).join('')}`;
   return m;
 }
 

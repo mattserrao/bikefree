@@ -261,11 +261,14 @@ function leafMaterial(map, a2c = false, opaque = false) {
         #if NUM_DIR_LIGHTS > 0
           float teB = pow(max(dot(normalize(-vViewPosition), directionalLights[0].direction), 0.), 5.);
           outgoingLight += diffuseColor.rgb * directionalLights[0].color * RECIPROCAL_PI * (${CANOPY_TRANS.toFixed(2)} * teB * (1. - smoothstep(.06, .4, teL)));
+          // ([vivid] a crown's edge leaves lit round the rim when you look toward the sun, as the cards)
+          float teRim = pow(1. - abs(dot(normalize(normal), normalize(vViewPosition))), 2.) * pow(max(dot(normalize(-vViewPosition), directionalLights[0].direction), 0.), 5.);
+          outgoingLight += (diffuseColor.rgb * 2. + .25) * directionalLights[0].color * RECIPROCAL_PI * .28 * teRim;
         #endif
       }
       #include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => `tree-engine-leaf-3-${size}${opaque ? '-opaque' : ''}`;
+  m.customProgramCacheKey = () => `tree-engine-leaf-4-${size}${opaque ? '-opaque' : ''}`;
   return billboardLeaves(m);   // (the cards open to whichever camera draws them: leaf-cards.js)
 }
 

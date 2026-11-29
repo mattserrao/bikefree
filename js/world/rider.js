@@ -137,11 +137,16 @@ function riderMaterial(map, kit = null) {
           float near = 1. - smoothstep(4., 14., length(vViewPosition));
           diffuseColor.rgb *= 1. + ((knit - .5) * .07 + (dith - .5) * .035) * near;
         }`)
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n{ float rim = pow(1. - clamp(dot(normal, normalize(vViewPosition)), 0., 1.), 3.); totalEmissiveRadiance += uRim * rim * .38 * vShade.x; }')
-      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(.82, .3, smoothstep(.1, .6, vShade.y));')
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+{ float rim = pow(1. - clamp(dot(normal, normalize(vViewPosition)), 0., 1.), 3.); float rimB = .38;
+          #if NUM_DIR_LIGHTS > 0
+            rimB += 1.1 * pow(max(dot(normalize(-vViewPosition), directionalLights[0].direction), 0.), 2.);   // ([vivid] the sun behind the rider: a bright outline)
+          #endif
+          totalEmissiveRadiance += uRim * rim * rimB * vShade.x; }`)
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(.6, .28, smoothstep(.1, .6, vShade.y));')   // ([vivid] the fabric satin, not matte: Zwift kit catches the light)
       .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n#ifdef USE_CLEARCOAT\nmaterial.clearcoat *= smoothstep(.55, .8, vShade.y);\n#endif');
   };
-  m.customProgramCacheKey = () => 'bf-rider-6';
+  m.customProgramCacheKey = () => 'bf-rider-7';
   return m;
 }
 
@@ -151,7 +156,7 @@ function makeShadow() {
   c.width = c.height = 64;
   const ctx = c.getContext('2d');
   const grd = ctx.createRadialGradient(32, 32, 2, 32, 32, 31);
-  grd.addColorStop(0, 'rgba(0,0,0,0.5)');
+  grd.addColorStop(0, 'rgba(0,0,0,0.62)');   // ([vivid] a firmer contact shadow)
   grd.addColorStop(1, 'rgba(0,0,0,0)');
   ctx.fillStyle = grd;
   ctx.fillRect(0, 0, 64, 64);

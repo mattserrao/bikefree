@@ -118,13 +118,23 @@ export function grassMaterial(renderer, uTime, msaa = true) {
         #ifdef USE_INSTANCING
         vMapUv.x += iCell * ${CELL_U.toFixed(6)};   // [plants phase 3] a ground-cover tuft's own card (GroundCover: one mesh, many plants)
         #endif`)
-      .replace(anchor('#include <beginnormal_vertex>'), '#include <beginnormal_vertex>\nvCard = uv.x > .004 ? 1. : 0.;')
-      .replace(anchor('#include <common>'), '#include <common>\nvarying float vCard;\n#ifdef USE_INSTANCING\nattribute float iCell;\n#endif');
+      .replace(anchor('#include <beginnormal_vertex>'), '#include <beginnormal_vertex>\nvCard = uv.x > .004 ? 1. : 0.; vTip = clamp((uv.y - .03) / .96, 0., 1.);')
+      .replace(anchor('#include <common>'), '#include <common>\nvarying float vCard; varying float vTip;\n#ifdef USE_INSTANCING\nattribute float iCell;\n#endif');
     // the cards lit as the ground under them (facing up), whichever side faces the camera
-    shader.fragmentShader = shader.fragmentShader.replace(anchor('#include <common>'), '#include <common>\nvarying float vCard;')
-      .replace(anchor('#include <normal_fragment_begin>'), '#include <normal_fragment_begin>\nif (vCard > .5) normal = normalize((viewMatrix * vec4(0., 1., 0., 0.)).xyz);');
+    shader.fragmentShader = shader.fragmentShader.replace(anchor('#include <common>'), '#include <common>\nvarying float vCard; varying float vTip;')
+      .replace(anchor('#include <normal_fragment_begin>'), '#include <normal_fragment_begin>\nif (vCard > .5) normal = normalize((viewMatrix * vec4(0., 1., 0., 0.)).xyz);')
+      // [vivid, 29 Nov] (the Zwift reference's verge): each blade dark at its root and bright at its tip, and the tips
+      // glowing yellow-green with the sun behind them
+      .replace(anchor('#include <opaque_fragment>'), `if (vCard > .5) {
+        outgoingLight *= mix(.55, 1.12, smoothstep(.0, .75, vTip));
+        #if NUM_DIR_LIGHTS > 0
+          float gB = pow(max(dot(normalize(-vViewPosition), directionalLights[0].direction), 0.), 3.);
+          outgoingLight += diffuseColor.rgb * directionalLights[0].color * RECIPROCAL_PI * (vTip * vTip) * (.12 + gB * .9);
+        #endif
+      }
+      #include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => `grass-cards-4-${msaa}`;
+  m.customProgramCacheKey = () => `grass-cards-5-${msaa}`;
   return m;
 }
 

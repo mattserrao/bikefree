@@ -167,6 +167,11 @@ export function impostorMaterial(atlas, rows, W, H, o) {
             col += col / max(lum, 2e-3) * (${CANOPY_LIFT.toFixed(3)} * leafK * (1. - smoothstep(.0, .2, lum)));
             float back = pow(max(dot(normalize(vWP - cameraPosition), uSunNow), 0.), 5.);
             col += col * uTrans.rgb * (uTrans.w * transK * back * (1. - smoothstep(.06, .4, lum)));
+            // [vivid, 29 Nov] a rim of sunlight round the crown's edge when you look toward the sun (Zwift's backlit trees):
+            // the photo's soft edge (its alpha under 1) glows in the sun's colour
+            // (only toward the sun, and only the outermost fringe: broader, it outlined every gap inside the crown)
+            float rimB = pow(max(dot(normalize(vWP - cameraPosition), uSunNow), 0.), 6.);
+            col += (col / max(lum, .02) * .5 + .5) * uTrans.rgb * (.4 * leafK * rimB * (1. - smoothstep(.3, .75, a0)));
           }
           gl_FragColor = vec4(col * vTint * vHue * vGain, cov);
           #include <tonemapping_fragment>
@@ -184,7 +189,7 @@ export function impostorMaterial(atlas, rows, W, H, o) {
   m.uniforms.uGain = { value: gain };   // (the shared detail texture: a blank until loaded)
   m.alphaToCoverage = !!o.msaa;
   m.userData.cutout = true;   // ([render wave 3, S7] it discards: drawn after the solid scenery — render-core cutoutsLast)
-  m.customProgramCacheKey = () => `tree-engine-impostor-23-${o.ft}-${o.msaa ? 1 : 0}`;
+  m.customProgramCacheKey = () => `tree-engine-impostor-24-${o.ft}-${o.msaa ? 1 : 0}`;
   if (o.normAtlas) { const U = m.uniforms; U.uNorm.value = o.normAtlas.texture; U.uRelight.value = 1; U.uSunBake.value.copy(o.bakeSun); }
   return m;
 }
