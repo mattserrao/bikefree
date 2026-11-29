@@ -14,6 +14,11 @@ import * as THREE from '../../../../vendor/three.js';
 const ORIG = THREE.ShaderChunk.tonemapping_pars_fragment;
 const DEFAULT = 'vec3 CustomToneMapping( vec3 color ) { return color; }';
 const f = (v) => Number(v).toFixed(4);
+// [render wave 1, V2] the curve under the grade: ACES Filmic, or AgX / Khronos PBR Neutral with ?tone=agx|neutral
+// (the look test; render-core.js toneMappingFor reads the same key for the maps without a grade)
+const TONE = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('tone'); } catch { return null; } })();
+const BASE = TONE === 'agx' ? 'AgXToneMapping' : TONE === 'neutral' ? 'NeutralToneMapping' : 'ACESFilmicToneMapping';
+const BASE_ENUM = TONE === 'agx' ? THREE.AgXToneMapping : TONE === 'neutral' ? THREE.NeutralToneMapping : THREE.ACESFilmicToneMapping;
 
 /** The grade's GLSL (a CustomToneMapping that runs ACES first). */
 function gradeChunk({ saturation = 1.15, contrast = .16, warm = .4, lift = .015, shadows = null, highlights = null, split = .5 } = {}) {
@@ -21,7 +26,7 @@ function gradeChunk({ saturation = 1.15, contrast = .16, warm = .4, lift = .015,
   const tone = shadows || highlights ? `{ float sl = smoothstep( .0, ${f(split)}, l ), sh = 1. - sl;
     g *= mix( vec3( 1. ), ${v3(shadows || [1, 1, 1])}, sh * .9 ) * mix( vec3( 1. ), ${v3(highlights || [1, 1, 1])}, sl * smoothstep( ${f(split)}, 1., l + .3 ) ); }` : '';
   return /* glsl */`vec3 CustomToneMapping( vec3 color ) {
-    vec3 c = ACESFilmicToneMapping( color );
+    vec3 c = ${BASE}( color );
     float l = dot( c, vec3( .2126, .7152, .0722 ) );
     c = max( vec3( 0. ), mix( vec3( l ), c, ${f(saturation)} ) );
     vec3 g = pow( c, vec3( 1. / 2.2 ) );
@@ -40,7 +45,7 @@ export const grade = {
     r.toneMapping = THREE.CustomToneMapping;
     world.lightTune = { sun: opts.sun ?? 1.12, sky: opts.sky ?? .9, exposure: opts.exposure ?? 1 };
     return {
-      setVisible(v) { r.toneMapping = v ? THREE.CustomToneMapping : THREE.ACESFilmicToneMapping; },
+      setVisible(v) { r.toneMapping = v ? THREE.CustomToneMapping : BASE_ENUM; },
       dispose() { THREE.ShaderChunk.tonemapping_pars_fragment = ORIG; },
     };
   },

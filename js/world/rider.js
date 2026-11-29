@@ -93,17 +93,40 @@ export const RIDER_RIM = { value: new THREE.Color('#ffcf92') };
  *  [rider] PBR (fidelity plan, step 9): lit by the sky's environment like the scenery; the per-vertex gloss (aShade.y)
  *  sets the roughness — matte fabric and skin, satin shoes and helmet — and a clearcoat on the glossiest parts (the bike's
  *  paint) catches the sky. */
-function riderMaterial(map) {
+function riderMaterial(map, kit = null) {
   const m = new THREE.MeshPhysicalMaterial({ map, roughness: .7, metalness: 0, clearcoat: 1, clearcoatRoughness: .12 });
   m.userData.keepShading = true;
+  // [render wave 1, S2] the kit's colour turned here (x: hue turn 0–1, y: lightness scale, z: on), not in a 16 MB copy
+  // of the atlas per colour (kitAtlas, retired): the same HSL turn on the same sRGB values the canvas loop used
+  const uKit = { value: new THREE.Vector3(kit ? ((kit.hue / 360) % 1 + 1) % 1 : 0, kit?.light ?? 1, kit ? 1 : 0) };
+  m.userData.uKit = uKit;
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uRim = RIDER_RIM;
+    sh.uniforms.uKit = uKit;
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', '#include <common>\nattribute vec2 aShade;\nvarying vec2 vShade;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvShade = aShade;');
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec2 vShade;\nuniform vec3 uRim;')
+      .replace('#include <common>', `#include <common>\nvarying vec2 vShade;\nuniform vec3 uRim;\nuniform vec3 uKit;
+        vec3 bfToSRGB(vec3 c) { return mix(c * 12.92, 1.055 * pow(c, vec3(1. / 2.4)) - .055, step(vec3(.0031308), c)); }
+        vec3 bfToLin(vec3 c) { return mix(c / 12.92, pow((c + .055) / 1.055, vec3(2.4)), step(vec3(.04045), c)); }
+        // the kit turn: saturated colours (chroma ≥ .32, max ≥ .25 in sRGB) get hue + uKit.x and lightness × uKit.y;
+        // greys, blacks and skin stay (a soft edge on both limits, so filtered texels at a seam don't fringe)
+        vec3 bfKit(vec3 lin) {
+          vec3 c = bfToSRGB(clamp(lin, 0., 1.));
+          float mx = max(c.r, max(c.g, c.b)), mn = min(c.r, min(c.g, c.b)), ch = mx - mn;
+          float w = smoothstep(.29, .35, ch) * smoothstep(.22, .28, mx);
+          if (w <= 0.) return lin;
+          float h = mx == c.r ? mod((c.g - c.b) / ch, 6.) : mx == c.g ? (c.b - c.r) / ch + 2. : (c.r - c.g) / ch + 4.;
+          h = fract(h / 6. + uKit.x);
+          float l = (mx + mn) * .5, sat = ch / max(1. - abs(2. * l - 1.), 1e-4);
+          float L = min(1., l * uKit.y), C = (1. - abs(2. * L - 1.)) * sat, X = C * (1. - abs(mod(h * 6., 2.) - 1.)), m0 = L - C * .5;
+          float k = floor(h * 6.);
+          vec3 rgb = k < 1. ? vec3(C, X, 0) : k < 2. ? vec3(X, C, 0) : k < 3. ? vec3(0, C, X) : k < 4. ? vec3(0, X, C) : k < 5. ? vec3(X, 0, C) : vec3(C, 0, X);
+          return mix(lin, bfToLin(clamp(rgb + m0, 0., 1.)), w);
+        }`)
       .replace('#include <map_fragment>', `#include <map_fragment>
+        if (uKit.z > .5) diffuseColor.rgb = bfKit(diffuseColor.rgb);
         diffuseColor.rgb *= vShade.x;
         // (user, 24 Nov — Zwift parity: "higher-resolution kit"): the atlas is 256 colours; fabric (low specular)
         // gets a fine knit and a soft dither that hides the palette's banding, close up only
@@ -118,7 +141,7 @@ function riderMaterial(map) {
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(.82, .3, smoothstep(.1, .6, vShade.y));')
       .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n#ifdef USE_CLEARCOAT\nmaterial.clearcoat *= smoothstep(.55, .8, vShade.y);\n#endif');
   };
-  m.customProgramCacheKey = () => 'bf-rider-5';
+  m.customProgramCacheKey = () => 'bf-rider-6';
   return m;
 }
 
@@ -165,31 +188,9 @@ function loadAtlas(file) {
   });
 }
 
-/** [riders] A kit in another colour (other riders on the road): the atlas with its saturated kit colours (the orange
- *  jersey, the bike's accents) turned by `hue` degrees and `light` scaled; skin, black shorts and grey stay as they are. */
-const kitAtlases = {};
-function kitAtlas(file, hue, light = 1) {
-  const key = `${file}|${hue}|${light}`;
-  return kitAtlases[key] ||= loadAtlas(file).then((base) => {
-    const img = base.image, cv = document.createElement('canvas'); cv.width = img.width; cv.height = img.height;
-    const g = cv.getContext('2d'); g.drawImage(img, 0, 0);
-    const d = g.getImageData(0, 0, cv.width, cv.height), px = d.data, turn = hue / 360;
-    for (let i = 0; i < px.length; i += 4) {
-      const r = px[i] / 255, gg = px[i + 1] / 255, b = px[i + 2] / 255, mx = Math.max(r, gg, b), mn = Math.min(r, gg, b), c = mx - mn;
-      if (c < .32 || mx < .25) continue;   // (greys, blacks, skin: left alone)
-      let h = mx === r ? ((gg - b) / c) % 6 : mx === gg ? (b - r) / c + 2 : (r - gg) / c + 4; h /= 6; if (h < 0) h += 1;
-      const l = (mx + mn) / 2, sat = c / (1 - Math.abs(2 * l - 1) || 1);
-      h = (h + turn) % 1;
-      const L = Math.min(1, l * light), C = (1 - Math.abs(2 * L - 1)) * sat, X = C * (1 - Math.abs((h * 6) % 2 - 1)), m = L - C / 2;
-      const [R, G, B] = h < 1 / 6 ? [C, X, 0] : h < 2 / 6 ? [X, C, 0] : h < 3 / 6 ? [0, C, X] : h < 4 / 6 ? [0, X, C] : h < 5 / 6 ? [X, 0, C] : [C, 0, X];
-      px[i] = (R + m) * 255; px[i + 1] = (G + m) * 255; px[i + 2] = (B + m) * 255;
-    }
-    g.putImageData(d, 0, 0);
-    const t = new THREE.CanvasTexture(cv);
-    t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.anisotropy = 8; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true;
-    LOADED.add(t); return t;
-  });
-}
+/** [riders] A kit in another colour (other riders on the road): the atlas's saturated kit colours (the orange jersey,
+ *  the bike's accents) turned by a hue and a lightness, skin, black shorts and grey left as they are. [render wave 1, S2]
+ *  done in riderMaterial's shader (bfKit) since: one atlas for every rider, not a 16 MB recoloured copy per kit. */
 
 // --------------------------------------------------------------------------------------------- pose maths
 const X = new THREE.Vector3(1, 0, 0);
@@ -232,8 +233,8 @@ export async function loadRider(opts = {}) {
   try { data = await modelData; } catch (err) { modelData = null; throw err; }
   if (data.format !== 'bikefree-model-2') throw new Error('Unknown rider model format');
   const checker = opts.jersey === 'checker';
-  const map = opts.kitHue != null ? await kitAtlas(checker ? data.atlas.pacer : data.atlas.rider, opts.kitHue, opts.kitLight ?? 1)
-    : await loadAtlas(checker ? data.atlas.pacer : data.atlas.rider);
+  const map = await loadAtlas(checker ? data.atlas.pacer : data.atlas.rider);
+  const kit = opts.kitHue != null ? { hue: opts.kitHue, light: opts.kitLight ?? 1 } : null;   // ([render wave 1, S2] turned in the shader)
   geometry ||= buildGeometry(data.mesh);
 
   const R = data.rig;
@@ -247,7 +248,7 @@ export async function loadRider(opts = {}) {
   });
   const B = Object.fromEntries(bones.map((b) => [b.name, b]));
   const inverses = R.bones.map((b) => new THREE.Matrix4().makeTranslation(-b.pivot[0], -b.pivot[1], -b.pivot[2]));
-  const mesh = new THREE.SkinnedMesh(geometry, riderMaterial(map));
+  const mesh = new THREE.SkinnedMesh(geometry, riderMaterial(map, kit));
   mesh.name = checker ? 'pacer-body' : 'rider-body';
   mesh.frustumCulled = false;
   for (const b of bones) mesh.add(b);

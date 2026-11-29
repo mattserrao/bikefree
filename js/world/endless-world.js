@@ -20,7 +20,7 @@ import { resolveMapDefinition } from './toolbox/map-definition.js';
 import { lockedChase, CAMERAS, CHASE, DEFAULT_CAMERA, leanAlong, stepLean } from './pose.js';
 import { loadRider, RIDER_RIM } from './rider.js';
 import { makeSkyDome } from './toolbox/atmosphere/sky-dome.js';
-import { PostFX } from './toolbox/atmosphere/post.js';
+import { PostFX, SHARPEN } from './toolbox/atmosphere/post.js';
 import { installEffects } from './toolbox/effects/index.js';
 import { mapProfile } from './toolbox/map-profile.js';
 import { TreeEngine, corridorAlong } from './toolbox/vegetation/tree-engine.js';
@@ -97,7 +97,9 @@ export class EndlessWorld {
     this.def = resolveMapDefinition({ kind: 'endless' });   // [map-definition]
     this.R = REACH[this.qualityKey];
 
-    this.renderer = createRenderer({ container, quality: this.qualityKey });
+    // [render wave 1, S1] no canvas MSAA on a desktop: High draws through PostFX's 4× HDR target, and Balanced through
+    // its plain 4× target ('aa'), so the canvas buffer would only take one full-screen triangle. Phones keep it.
+    this.renderer = createRenderer({ container, quality: this.qualityKey, antialias: MOBILE ? undefined : false, postMSAA: !MOBILE && this.qualityKey !== 'low' });
     this.renderer.shadowMap.enabled = this.qualityKey !== 'low';
     this.renderer.shadowMap.type = THREE.PCFShadowMap;   // (PCFSoftShadowMap was removed in r186: three fell back to this anyway)
     this.governor = new QualityGovernor({ quality: this.qualityKey, onScale: () => this.setQuality() });
@@ -683,13 +685,23 @@ export class EndlessWorld {
   _draw() {
     this._drewOnce = true;
     if (this._postOn()) {
+      if (this.post && this._postAA) { this.post.dispose(); this.post = null; }
       if (!this.post) {
-        this.post = new PostFX(this.renderer, { samples: 4 });
+        this.post = new PostFX(this.renderer, { samples: 4 }); this._postAA = false;
         this.post.setAO({ strength: .75, radiusM: .8 });
         const w = this.container?.clientWidth || 1, h = this.container?.clientHeight || 1;
         this.post.setSize(w * this.renderer.getPixelRatio(), h * this.renderer.getPixelRatio());
       }
-      this.post.render(this.scene, this.camera, { bloom: .25, threshold: 1.1, warm: this.golden ? 1 : 0 });
+      this.post.render(this.scene, this.camera, { bloom: .25, threshold: 1.1, warm: this.golden ? 1 : 0, sharpen: SHARPEN });   // ([render wave 1, V4])
+    } else if (!MOBILE && this.qualityKey !== 'low') {
+      // [render wave 1, S1] the plain picture through 4× MSAA (what the canvas's own MSAA drew before)
+      if (this.post && this._postAA !== true) { this.post.dispose(); this.post = null; }
+      if (!this.post) {
+        this.post = new PostFX(this.renderer, { samples: 4 }); this._postAA = true;
+        const w = this.container?.clientWidth || 1, h = this.container?.clientHeight || 1;
+        this.post.setSize(w * this.renderer.getPixelRatio(), h * this.renderer.getPixelRatio());
+      }
+      this.post.render(this.scene, this.camera, { grade: false, sharpen: SHARPEN });
     } else {
       if (this.post) { this.post.dispose(); this.post = null; }
       this.renderer.render(this.scene, this.camera);

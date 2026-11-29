@@ -25,7 +25,7 @@ import { RoadRiders } from './toolbox/life/road-riders.js';   // [gap 15] other 
 import { RoadsideCommerce } from './toolbox/city/roadside-commerce.js';   // [business pass] gas stations, fast food, strip malls
 import { FarTerrain } from './toolbox/landscape/far-terrain.js';   // [evidence 27 Nov] the land beyond the ground, out to ~45 km
 import { makeSkyDome } from './toolbox/atmosphere/sky-dome.js';
-import { PostFX } from './toolbox/atmosphere/post.js';
+import { PostFX, SHARPEN } from './toolbox/atmosphere/post.js';
 import { createRenderer, pixelRatioFor, QualityGovernor, GpuTimer, snapShadowBox, teardownWorld } from './render-core.js';
 import { litMaterial } from './toolbox/materials/lit.js';
 import { GroundCover } from './toolbox/landscape/ground-cover.js';
@@ -343,7 +343,10 @@ export class GraphWorld {
     // (no logarithmic depth: it writes gl_FragDepth, which turns off a phone GPU's early depth test and hidden-surface
     // removal — every layer of overdraw shaded in full; the near and far planes below keep plain depth precise enough.
     // No MSAA on Low: phones. Both are fixed for the renderer's life: a quality change applies from the next ride.)
-    this.renderer = createRenderer({ container, quality: this.qualityKey });
+    // [render wave 1, S1] the canvas has no MSAA of its own on a desktop: every frame there goes through a PostFX
+    // target that is multisampled already ('full', 'lite', or 'aa' — plain, 4×), so a 4× canvas buffer only ever took
+    // the post pass's one full-screen triangle (~70–125 MB of GPU memory and a resolve a frame). Phones (no post) keep it.
+    this.renderer = createRenderer({ container, quality: this.qualityKey, antialias: MOBILE ? undefined : false, postMSAA: !MOBILE && this.qualityKey !== 'low' });
     // [render-core] adaptive resolution (then thinner new tiles, then a shorter shadow box) when frames run long
     this.governor = new QualityGovernor({ quality: this.qualityKey, onScale: () => this._pixelRatio(), onLevel: (l) => { this._govLevel = l; this._reach(); } });
     this.gpuTimer = new GpuTimer(this.renderer);
@@ -534,7 +537,7 @@ export class GraphWorld {
     this.governor?.setQuality(this.qualityKey);
     this._pixelRatio();
     if (this.city && this.gfx) this.city.setGfx(this.gfx);
-    if (this._postMode !== (this._postOn() ? 'full' : this.qualityKey === 'balanced' ? 'lite' : null)) this._postFor(null);   // [review 27 Nov] (the next frame makes the new level's)
+    if (this._postMode !== this._mode()) this._postFor(null);   // [review 27 Nov] (the next frame makes the new level's)
   }
   _pixelRatio() {
     this.governor?.setTarget(this._saving ? 30 : (this.gfx?.fps || 0));
@@ -632,7 +635,11 @@ export class GraphWorld {
     return {
       get renderer() { return self.renderer; }, get scene() { return self.scene; }, get camera() { return self.camera; },
       log: (...a) => self.log(...a), area: null, terrain,
-      get road() { return self.heroes?.group || null; }, shoulder: null,
+      get road() { return self.heroes?.group || null; },
+      // [render wave 1, S5] PGH's bridge models in the bake too: they had been left out (added to the scene, outside
+      // the swept roots), so they cast only into the live map — ~72k triangles a frame at the Point — and threw no
+      // shadow at all past its 60 m box. Now baked like the landmarks; the live map keeps only moving things.
+      get shoulder() { return self.bridges?.group || null; },
       index: { xs: [-big, big], zs: [-big, big] }, route: { minEle: (self.json.waterLevelM ?? 100) - 5 },
       heroPost: false, post: null, get qualityKey() { return self.qualityKey; },
     };
@@ -824,15 +831,21 @@ export class GraphWorld {
     if (this.post && this._postMode === mode) return this.post;
     this.post?.dispose(); this.post = null; this._postMode = mode;
     if (!mode) return null;
-    this.post = new PostFX(this.renderer, { samples: mode === 'full' ? 4 : 2 });
-    this.post.setAO(mode === 'full' ? { strength: .7, radiusM: .7 } : { strength: .55, radiusM: .6 });
+    this.post = new PostFX(this.renderer, { samples: mode === 'lite' ? 2 : 4 });
+    this.post.setAO(mode === 'full' ? { strength: .7, radiusM: .7 } : mode === 'lite' ? { strength: .55, radiusM: .6 } : null);
     const w = this.container?.clientWidth || this.renderer.domElement.clientWidth || 1, h = this.container?.clientHeight || this.renderer.domElement.clientHeight || 1;
     this.post.setSize(w * this.renderer.getPixelRatio(), h * this.renderer.getPixelRatio());
     return this.post;
   }
+  /** The frame's post mode: 'full' (High/Ultra), 'lite' (Balanced with headroom), 'aa' (a desktop's other frames: the
+   *  plain picture through 4× MSAA, as the canvas's own MSAA drew it before S1) or null (phones, and Light). */
+  /** [render wave 1, V4] the final pass's sharpening: gentle at full resolution, more as the governor lowers it
+   *  (0.9× → 0.7×), which is where a softer picture shows most. */
+  _sharpen() { const k = this.governor?.scale ?? 1; return SHARPEN + (1 - k) * 1.2; }
+  _mode() { return this._postOn() ? 'full' : this._liteOn() ? 'lite' : !MOBILE && this.qualityKey !== 'low' ? 'aa' : null; }
   _draw() {
     this._drewOnce = true;
-    const mode = this._postOn() ? 'full' : this._liteOn() ? 'lite' : null;
+    const mode = this._mode();
     this._postFor(mode);
     if (mode === 'full') {
       // [sky] aerial perspective and sun shafts in the post pass; the scene's linear fog stands back (the post is the air)
@@ -843,13 +856,14 @@ export class GraphWorld {
       A.sunDir.copy(this.sunDir); A.sunColor.copy(this.sun.color).multiplyScalar(this.sun.intensity * .35); A.haze.copy(this.scene.fog.color).multiplyScalar(.9);
       this.post.setAtmosphere(A);
       const fog = this.scene.fog, near = fog.near, far = fog.far; fog.near = near * 2.2; fog.far = far * 1.6;
-      this.post.render(this.scene, this.camera, { bloom: .22, threshold: 1.15, warm: this.timeKey === 'golden' ? 1 : 0 });
+      this.post.render(this.scene, this.camera, { bloom: .22, threshold: 1.15, warm: this.timeKey === 'golden' ? 1 : 0, sharpen: this._sharpen() });
       fog.near = near; fog.far = far;
     } else if (mode === 'lite') {
       // [fidelity step 4] Balanced on a laptop or desktop, with headroom: the plain picture through 2× MSAA with the
       // contact shading (the AO's 8 taps, near only) — no HDR, bloom or air; off again the moment the governor steps down
-      this.post.render(this.scene, this.camera, { grade: false });
-    } else this.renderer.render(this.scene, this.camera);
+      this.post.render(this.scene, this.camera, { grade: false, sharpen: this._sharpen() });
+    } else if (mode === 'aa') this.post.render(this.scene, this.camera, { grade: false, sharpen: this._sharpen() });
+    else this.renderer.render(this.scene, this.camera);
   }
   /** Balanced's lite post (AO + MSAA): desktop only, More graphics' post on, the governor at full resolution, and the
    *  GPU's measured frame (where the timer exists) under 60 % of the budget (until it passes 80 %). */

@@ -36,19 +36,28 @@ export function pixelRatioFor(key, scale = 1) {
 
 /**
  * A renderer for a world, prepended to its container as the world canvas.
- * opts: { container, quality, antialias?, reversedDepth?, logDepth? }
+ * opts: { container, quality, antialias?, postMSAA?, reversedDepth?, logDepth? }
+ * postMSAA: the canvas has no MSAA but every frame is drawn through a multisampled post target ([render wave 1, S1]).
+ * `renderer.bfMSAA` then says whether frames are multisampled (alpha to coverage reads it, not the canvas's own samples).
  */
-export function createRenderer({ container, quality = 'balanced', antialias, reversedDepth = false, logDepth = false }) {
+export function createRenderer({ container, quality = 'balanced', antialias, postMSAA = false, reversedDepth = false, logDepth = false }) {
   const tier = tierOf(quality);
   const renderer = new THREE.WebGLRenderer({
     antialias: antialias ?? tier.antialias, powerPreference: 'high-performance',
     ...(reversedDepth ? { reversedDepthBuffer: true } : {}), ...(logDepth ? { logarithmicDepthBuffer: true } : {}),
   });
+  renderer.bfMSAA = !!(antialias ?? tier.antialias) || !!postMSAA;
   renderer.setPixelRatio(pixelRatioFor(quality));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMapping = toneMappingFor();
   if (container) { container.prepend(renderer.domElement); renderer.domElement.className = 'world-canvas'; }
   return renderer;
+}
+
+/** [render wave 1, V2] the tone mapping: ACES Filmic by default; `?tone=agx` or `?tone=neutral` in the address tries
+ *  AgX or Khronos PBR Neutral instead (for the side-by-side look test before a default is chosen). */
+export function toneMappingFor(key = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('tone'); } catch { return null; } })()) {
+  return key === 'agx' ? THREE.AgXToneMapping : key === 'neutral' ? THREE.NeutralToneMapping : THREE.ACESFilmicToneMapping;
 }
 
 /** The GPU was reset: fn(event) (the browser restores the context; the caller rebuilds its world). */

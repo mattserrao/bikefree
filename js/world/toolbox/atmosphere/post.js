@@ -83,7 +83,32 @@ const atmoChunk = /* glsl */`
     vec3 inscatter = uHaze + uSunCol * (pow(mu, 8.) * .55 + pow(mu, 48.) * .9);
     return mix(col, inscatter, f);
   }`;
-const inkUniforms = () => ({ uAtmo: { value: new THREE.Vector4() }, uSunDirW: { value: new THREE.Vector3(0, 1, 0) }, uSunCol: { value: new THREE.Color() }, uHaze: { value: new THREE.Color() }, uCamPos: { value: new THREE.Vector3() }, uInvProj: { value: new THREE.Matrix4() }, uCamWorld: { value: new THREE.Matrix4() }, tShaft: { value: null }, uShaft: { value: 0 }, uAO: { value: new THREE.Vector2() }, uFocal: { value: 1 }, tDepth: { value: null }, uInkTexel: { value: new THREE.Vector2() }, uInk: { value: new THREE.Vector4() }, uInkFar: { value: new THREE.Vector3() }, uNearFar: { value: new THREE.Vector2() } });
+// [render wave 1, V4] contrast-adaptive sharpening (after AMD FidelityFX CAS): a 5-tap cross whose negative lobe is
+// scaled by how much headroom the neighbourhood's contrast leaves, so flat areas and hard edges are left alone and
+// textures in between read crisper. Weights from a tone-mapped luminance proxy (x / (1 + x)), so HDR input works;
+// uSharp.x: strength 0–1 (0 = off), uSharp.yz: one texel.
+// [render wave 1, V1] bfDither: ±1/255 triangular noise (interleaved-gradient, two offsets) added to the 8-bit
+// output: breaks the steps in long smooth gradients (sky, fog, aerial perspective) for no visible noise.
+const sharpChunk = /* glsl */`
+  uniform vec3 uSharp;
+  float bfLumP(vec3 c) { float l = dot(c, vec3(.2126, .7152, .0722)); return l / (1. + l); }
+  vec3 casSharpen(sampler2D t, vec2 uv, vec3 e) {
+    if (uSharp.x <= 0.) return e;
+    vec3 a = texture2D(t, uv - vec2(0., uSharp.z)).rgb, b = texture2D(t, uv - vec2(uSharp.y, 0.)).rgb;
+    vec3 d = texture2D(t, uv + vec2(uSharp.y, 0.)).rgb, f = texture2D(t, uv + vec2(0., uSharp.z)).rgb;
+    float la = bfLumP(a), lb = bfLumP(b), ld = bfLumP(d), lf = bfLumP(f), le = bfLumP(e);
+    float mn = min(le, min(min(la, lb), min(ld, lf))), mx = max(le, max(max(la, lb), max(ld, lf)));
+    float amp = sqrt(clamp(min(mn, 1. - mx) / max(mx, 1e-4), 0., 1.));
+    float w = -amp / mix(8., 5., uSharp.x);
+    return max((e + w * (a + b + d + f)) / (1. + 4. * w), 0.);
+  }
+  float bfIgn(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(.06711056, .00583715)))); }
+  vec3 bfDither() { return vec3((bfIgn(gl_FragCoord.xy) + bfIgn(gl_FragCoord.xy + vec2(5.588, 9.231)) - 1.) / 255.); }`;
+
+/** [render wave 1, V4] the default sharpening strength (opts.sharpen) for a world's final pass. */
+export const SHARPEN = .3;
+
+const inkUniforms = () => ({ uAtmo: { value: new THREE.Vector4() }, uSunDirW: { value: new THREE.Vector3(0, 1, 0) }, uSunCol: { value: new THREE.Color() }, uHaze: { value: new THREE.Color() }, uCamPos: { value: new THREE.Vector3() }, uInvProj: { value: new THREE.Matrix4() }, uCamWorld: { value: new THREE.Matrix4() }, tShaft: { value: null }, uShaft: { value: 0 }, uAO: { value: new THREE.Vector2() }, uFocal: { value: 1 }, tDepth: { value: null }, uInkTexel: { value: new THREE.Vector2() }, uInk: { value: new THREE.Vector4() }, uInkFar: { value: new THREE.Vector3() }, uNearFar: { value: new THREE.Vector2() }, uSharp: { value: new THREE.Vector3() }, uDither: { value: 1 } });
 
 const quadVertex = /* glsl */`
   varying vec2 vUv;
@@ -145,9 +170,10 @@ export class PostFX {
         ${inkChunk}
         ${aoChunk}
         ${atmoChunk}
-        uniform sampler2D tShaft; uniform float uShaft;
+        ${sharpChunk}
+        uniform sampler2D tShaft; uniform float uShaft; uniform float uDither;
         void main() {
-          vec3 c = texture2D(tScene, vUv).rgb;
+          vec3 c = casSharpen(tScene, vUv, texture2D(tScene, vUv).rgb);
           if (uAO.x > 0.) c *= contactAO(vUv, inkZ(vUv));
           if (uAtmo.w > 0. && texture2D(tDepth, vUv).x < .99999) c = applyAtmo(c, vUv, inkZ(vUv));
           if (uShaft > 0.) c += texture2D(tShaft, vUv).rgb * uShaft;
@@ -161,6 +187,7 @@ export class PostFX {
           gl_FragColor = vec4(c, 1.);
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
+          gl_FragColor.rgb += bfDither() * uDither;
         }`,
       depthTest: false, depthWrite: false, toneMapped: true,
     });
@@ -172,7 +199,8 @@ export class PostFX {
         uniform sampler2D tSrc; varying vec2 vUv;
         ${inkChunk}
         ${aoChunk}
-        void main() { vec4 c = texture2D(tSrc, vUv); vec3 o = applyInk(c.rgb, vUv); if (uAO.x > 0.) o *= contactAO(vUv, inkZ(vUv)); gl_FragColor = vec4(o, c.a); }`,   // (Balanced's lite pass: the contact shading on the plain picture)
+        ${sharpChunk}
+        void main() { vec4 c = texture2D(tSrc, vUv); vec3 o = applyInk(casSharpen(tSrc, vUv, c.rgb), vUv); if (uAO.x > 0.) o *= contactAO(vUv, inkZ(vUv)); gl_FragColor = vec4(o, c.a); }`,   // (Balanced's lite pass: the contact shading on the plain picture; [V4] sharpened)
       depthTest: false, depthWrite: false, toneMapped: false,
     });
     // sun shafts (step 8): the sky's bright pixels near the sun, smeared toward it (radial blur at a quarter size)
@@ -298,6 +326,9 @@ export class PostFX {
     const r = this.renderer, plain = opts.grade === false, target = this._target(!plain);
     r.setRenderTarget(target);
     r.render(scene, camera);
+    // [render wave 1, V4] sharpening: opts.sharpen (0–1; default 0, off), one texel of the scene target
+    const sh = (plain ? this.copy : this.composite).uniforms.uSharp.value;
+    sh.set(Math.max(0, Math.min(1, opts.sharpen ?? 0)), 1 / this._size[0], 1 / this._size[1]);
     if (plain) {
       this.copy.uniforms.tSrc.value = target.texture;
       this._inkUniforms(this.copy, target, camera);
