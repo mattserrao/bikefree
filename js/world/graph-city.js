@@ -206,9 +206,9 @@ export class GraphCity {
     // [plants phase 0] a desert map builds only what it plants: its tree mix's species and the snag (the rest were
     // atlas rows never drawn)
     const only = this.desert ? new Set([...Object.values(this.profile.treeMix || {}).flat().map(([n]) => n)]) : null;
-    // ([leaf colour by limb] the fall maps only — CNY, SKAN, NYC; not PGH (summer) or Out West (desert))
-    const fallMap = (this.profile.season === 'early-fall' || this.profile.season === 'peak-fall') && !this.desert;
-    this.treeKit = makeUpstateTrees({ oldGrowth: !!world.json?.oldGrowth, park: !!this.profile.parkTrees, bushes: !!this.profile.understory, desert: this.desert, only, limbColour: fallMap });
+    // ([leaf colour by limb] CNY, SKAN, NYC and PGH (user, 29 Nov: PGH added — its early-turning species showed the
+    //  same lone yellow clumps); not Out West's desert kit)
+    this.treeKit = makeUpstateTrees({ oldGrowth: !!world.json?.oldGrowth, park: !!this.profile.parkTrees, bushes: !!this.profile.understory, desert: this.desert, only, limbColour: !this.desert });
     this.fall = this.profile.season === 'early-fall' || this.profile.season === 'peak-fall';
     this.peak = this.profile.season === 'peak-fall';   // (NYC: the canopy at its height — most trees turned)
     this.cars = this.profile.cars !== false;            // (NYC: no parked cars — the streets round the park stay empty)
