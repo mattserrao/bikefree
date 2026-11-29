@@ -16,7 +16,7 @@
 import { PerfMonitor } from './perf.js';   // ([ride test 29 Nov] the FPS counter's triangle count: every pass of a frame)
 import * as THREE from '../../vendor/three.js';
 import { litMaterial } from './toolbox/materials/lit.js';
-import { createRenderer, pixelRatioFor, QualityGovernor, teardownWorld } from './render-core.js';
+import { createRenderer, pixelRatioFor, QualityGovernor, teardownWorld, msaaFor, cutoutsLast } from './render-core.js';
 import { resolveMapDefinition } from './toolbox/map-definition.js';
 import { lockedChase, CAMERAS, CHASE, DEFAULT_CAMERA, leanAlong, stepLean } from './pose.js';
 import { loadRider, RIDER_RIM } from './rider.js';
@@ -669,6 +669,7 @@ export class EndlessWorld {
     this.sun.position.copy(rp).addScaledVector(this.sunDir, 1500); this.sun.target.position.copy(rp); this.sun.target.updateMatrixWorld();
     if ((this._frames % 120) === 7) this.forest?.castShadows(this._postOn() && (this.gfx?.shadows ?? true));
     if (this._preload && this._frames % 4) return;
+    if ((this._frames % 60) === 31) cutoutsLast(this.scene);   // ([render wave 3, S7])
     this._draw();
     this.perf?.end(performance.now());
   }
@@ -699,6 +700,7 @@ export class EndlessWorld {
         const w = this.container?.clientWidth || 1, h = this.container?.clientHeight || 1;
         this.post.setSize(w * this.renderer.getPixelRatio(), h * this.renderer.getPixelRatio());
       }
+      this.post.setSamples(msaaFor(this.renderer.getPixelRatio()));   // ([render wave 3, S10])
       this.post.render(this.scene, this.camera, { bloom: .25, threshold: 1.1, warm: this.golden ? 1 : 0, sharpen: SHARPEN });   // ([render wave 1, V4])
     } else if (!MOBILE && this.qualityKey !== 'low') {
       // [render wave 1, S1] the plain picture through 4× MSAA (what the canvas's own MSAA drew before)
@@ -708,6 +710,7 @@ export class EndlessWorld {
         const w = this.container?.clientWidth || 1, h = this.container?.clientHeight || 1;
         this.post.setSize(w * this.renderer.getPixelRatio(), h * this.renderer.getPixelRatio());
       }
+      this.post.setSamples(msaaFor(this.renderer.getPixelRatio()));
       this.post.render(this.scene, this.camera, { grade: false, sharpen: SHARPEN });
     } else {
       if (this.post) { this.post.dispose(); this.post = null; }

@@ -168,6 +168,7 @@ export function impostorMaterial(atlas, rows, W, H, o) {
   gain.minFilter = gain.magFilter = THREE.NearestFilter; gain.needsUpdate = true;
   m.uniforms.uGain = { value: gain };   // (the shared detail texture: a blank until loaded)
   m.alphaToCoverage = !!o.msaa;
+  m.userData.cutout = true;   // ([render wave 3, S7] it discards: drawn after the solid scenery — render-core cutoutsLast)
   m.customProgramCacheKey = () => `tree-engine-impostor-21-${o.ft}-${o.msaa ? 1 : 0}`;
   if (o.normAtlas) { const U = m.uniforms; U.uNorm.value = o.normAtlas.texture; U.uRelight.value = 1; U.uSunBake.value.copy(o.bakeSun); }
   return m;

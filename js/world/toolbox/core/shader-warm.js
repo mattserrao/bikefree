@@ -19,6 +19,7 @@ export class ShaderWarmer {
     this.renderer = renderer; this.scene = scene; this.camera = camera;
     this.everyS = opt.everyS ?? 1.5;
     this.target = opt.target || (() => null);
+    this.before = opt.before || null;   // ([render wave 3, S9] run before each compile: the baked light's patch of new materials)
     this.ready = false;      // the first full compile finished
     this.busy = false;
     this.runs = 0;           // compiles started (for tests and the bench)
@@ -42,6 +43,7 @@ export class ShaderWarmer {
     const R = this.renderer;
     if (!R?.compileAsync) { this.ready = true; return Promise.resolve(); }
     this.busy = true; this.runs++;
+    try { this.before?.(); } catch { /* (a patch that fails: compile what's there) */ }
     this._sig = this.signature();
     const prev = R.getRenderTarget();
     let p;

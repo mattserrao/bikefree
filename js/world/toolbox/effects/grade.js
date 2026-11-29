@@ -20,6 +20,9 @@ const TONE = (() => { try { return new URLSearchParams(globalThis.location?.sear
 const BASE = TONE === 'agx' ? 'AgXToneMapping' : TONE === 'aces' ? 'ACESFilmicToneMapping' : 'NeutralToneMapping';
 const BASE_ENUM = TONE === 'agx' ? THREE.AgXToneMapping : TONE === 'aces' ? THREE.ACESFilmicToneMapping : THREE.NeutralToneMapping;
 
+/** [render wave 3, V9] Neutral's retune of an ACES-era grade (× the grade's saturation and exposure). */
+export const NEUTRAL_RETUNE = { exposure: 1.22, saturation: .88 };
+
 /** The grade's GLSL (a CustomToneMapping that runs the base curve first). */
 function gradeChunk({ saturation = 1.15, contrast = .16, warm = .4, lift = .015, shadows = null, highlights = null, split = .5 } = {}) {
   const v3 = (a) => `vec3( ${a.map(f).join(', ')} )`;
@@ -41,6 +44,14 @@ function gradeChunk({ saturation = 1.15, contrast = .16, warm = .4, lift = .015,
 export const grade = {
   install(world, opts = {}) {
     const r = world.renderer; if (!r) return {};
+    // [render wave 3, V9] the grades were tuned on ACES, which darkens and desaturates; under Neutral (render wave 1)
+    // the same grade came out ~14 % darker and ~40 % more saturated on every map (measured 29 Nov, CNY, SKAN, NYC, PGH,
+    // Out West). Retuned for Neutral: a little more exposure, the saturation brought back toward what each grade was
+    // tuned to (opts.neutral: a map's own { exposure, saturation } factors — Out West's photo-calibrated grade the most)
+    if (BASE === 'NeutralToneMapping') {
+      const n = { ...NEUTRAL_RETUNE, ...(opts.neutral || {}) };
+      opts = { ...opts, saturation: (opts.saturation ?? 1.15) * n.saturation, exposure: (opts.exposure ?? 1) * n.exposure };
+    }
     THREE.ShaderChunk.tonemapping_pars_fragment = ORIG.replace(DEFAULT, gradeChunk(opts));
     r.toneMapping = THREE.CustomToneMapping;
     world.lightTune = { sun: opts.sun ?? 1.12, sky: opts.sky ?? .9, exposure: opts.exposure ?? 1 };

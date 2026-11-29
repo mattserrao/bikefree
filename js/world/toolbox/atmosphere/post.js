@@ -187,7 +187,7 @@ export class PostFX {
       depthTest: false, depthWrite: false,
     });
     this.composite = new THREE.ShaderMaterial({
-      uniforms: { tScene: { value: null }, tBloom: { value: null }, uBloom: { value: .32 }, uVignette: { value: .22 }, uWarm: { value: 0 }, ...inkUniforms() },
+      uniforms: { tScene: { value: null }, tBloom: { value: null }, uBloom: { value: .32 }, uVignette: { value: .22 }, uWarm: { value: 0 }, tExpo: { value: null }, uExpoOn: { value: 0 }, ...inkUniforms() },
       vertexShader: quadVertex,
       fragmentShader: /* glsl */`
         #include <packing>
@@ -197,12 +197,15 @@ export class PostFX {
         ${atmoChunk}
         ${sharpChunk}
         uniform sampler2D tShaft; uniform float uShaft; uniform float uDither;
+        uniform sampler2D tExpo; uniform float uExpoOn;
         void main() {
           vec3 c = casSharpen(tScene, vUv, texture2D(tScene, vUv).rgb);
           if (uAOOn > 0.) c *= aoUp(vUv, inkZ(vUv));
           if (uAtmo.w > 0. && texture2D(tDepth, vUv).x < .99999) c = applyAtmo(c, vUv, inkZ(vUv));
           if (uShaft > 0.) c += texture2D(tShaft, vUv).rgb * uShaft;
           c = applyInk(c, vUv) + texture2D(tBloom, vUv).rgb * uBloom;
+          // [render wave 3, V8] the eye's adaptation: the quick mean against the slow one, ×0.7, within ±0.5 stop
+          if (uExpoOn > 0.) { vec2 e = texelFetch(tExpo, ivec2(0), 0).rg; c *= exp2(clamp((e.y - e.x) * .7, -.5, .5)); }
           // grade: a touch more contrast and colour, warm highlights in low sun
           float l = dot(c, vec3(.2126, .7152, .0722));
           c = mix(vec3(l), c, 1.08);
@@ -217,15 +220,32 @@ export class PostFX {
       depthTest: false, depthWrite: false, toneMapped: true,
     });
     this.copy = new THREE.ShaderMaterial({
-      uniforms: { tSrc: { value: null }, ...inkUniforms() },
+      uniforms: { tSrc: { value: null }, uFxaa: { value: 0 }, ...inkUniforms() },
       vertexShader: quadVertex,
       fragmentShader: /* glsl */`
         #include <packing>
-        uniform sampler2D tSrc; varying vec2 vUv;
+        uniform sampler2D tSrc; uniform float uFxaa; varying vec2 vUv;
         ${inkChunk}
         ${aoUpChunk}
         ${sharpChunk}
-        void main() { vec4 c = texture2D(tSrc, vUv); vec3 o = applyInk(casSharpen(tSrc, vUv, c.rgb), vUv); if (uAOOn > 0.) o *= aoUp(vUv, inkZ(vUv)); gl_FragColor = vec4(o, c.a); }`,   // (Balanced's lite pass: the contact shading on the plain picture; [V4] sharpened)
+        // [render wave 3, V6] FXAA (the classic console pass: an edge's direction from four corner taps, a short blur
+        // along it, kept only where it stays inside the neighbourhood's range) — phones on Light, which draw no MSAA
+        vec3 fxaa(vec2 uv) {
+          vec2 px = uSharp.yz; vec3 W = vec3(.299, .587, .114);
+          vec3 nw = texture2D(tSrc, uv + vec2(-1., -1.) * px).rgb, ne = texture2D(tSrc, uv + vec2(1., -1.) * px).rgb;
+          vec3 sw = texture2D(tSrc, uv + vec2(-1., 1.) * px).rgb, se = texture2D(tSrc, uv + vec2(1., 1.) * px).rgb, m = texture2D(tSrc, uv).rgb;
+          float lNW = dot(nw, W), lNE = dot(ne, W), lSW = dot(sw, W), lSE = dot(se, W), lM = dot(m, W);
+          float lMin = min(lM, min(min(lNW, lNE), min(lSW, lSE))), lMax = max(lM, max(max(lNW, lNE), max(lSW, lSE)));
+          if (lMax - lMin < max(.0312, lMax * .125)) return m;
+          vec2 dir = vec2(-((lNW + lNE) - (lSW + lSE)), (lNW + lSW) - (lNE + lSE));
+          float red = max((lNW + lNE + lSW + lSE) * .03125, 1. / 128.);
+          dir = clamp(dir / (min(abs(dir.x), abs(dir.y)) + red), -8., 8.) * px;
+          vec3 a = .5 * (texture2D(tSrc, uv + dir * (1. / 3. - .5)).rgb + texture2D(tSrc, uv + dir * (2. / 3. - .5)).rgb);
+          vec3 b = a * .5 + .25 * (texture2D(tSrc, uv - dir * .5).rgb + texture2D(tSrc, uv + dir * .5).rgb);
+          float lB = dot(b, W);
+          return lB < lMin || lB > lMax ? a : b;
+        }
+        void main() { vec4 c = texture2D(tSrc, vUv); vec3 o = uFxaa > .5 ? fxaa(vUv) : applyInk(casSharpen(tSrc, vUv, c.rgb), vUv); if (uAOOn > 0.) o *= aoUp(vUv, inkZ(vUv)); gl_FragColor = vec4(o, c.a); }`,   // (Balanced's lite pass: the contact shading on the plain picture; [V4] sharpened)
       depthTest: false, depthWrite: false, toneMapped: false,
     });
     // sun shafts (step 8): the sky's bright pixels near the sun, smeared toward it (radial blur at a quarter size)
@@ -298,6 +318,35 @@ export class PostFX {
       depthTest: false, depthWrite: false,
     });
     this.atmo = null;
+    // [render wave 3, V8] auto-exposure (user, 29 Nov: "Subtle, ±0.5 stop"): the frame's mean log luminance (a 32 × 32
+    // sample of the scene), then two running means in a 1 × 1 target — a quick one (~1.5 s: the eye adapting) and a slow
+    // one (~40 s: what this map and this light look like) — and the composite scales the picture by how far the quick
+    // one is from the slow one, partly (×0.7) and at most half a stop either way: a tunnel or the woods' shade a little
+    // brighter, riding into the low sun a little darker, the map's own tuned exposure kept on average
+    this.lumMat = new THREE.ShaderMaterial({
+      uniforms: { tSrc: { value: null } }, vertexShader: quadVertex, depthTest: false, depthWrite: false,
+      fragmentShader: /* glsl */`
+        uniform sampler2D tSrc; varying vec2 vUv;
+        void main() {
+          float s = 0.;
+          for (int i = 0; i < 2; i++) for (int j = 0; j < 2; j++) {
+            vec3 c = texture2D(tSrc, vUv + (vec2(float(i), float(j)) - .5) / 64.).rgb;
+            s += log2(max(dot(c, vec3(.2126, .7152, .0722)), 1e-4));
+          }
+          gl_FragColor = vec4(s * .25, 0., 0., 1.);
+        }` });
+    this.adaptMat = new THREE.ShaderMaterial({
+      uniforms: { tLum: { value: null }, tPrev: { value: null }, uK: { value: new THREE.Vector3(1, 1, 1) } }, vertexShader: quadVertex, depthTest: false, depthWrite: false,
+      fragmentShader: /* glsl */`
+        uniform sampler2D tLum, tPrev; uniform vec3 uK;   // quick blend, slow blend, 1: start afresh
+        void main() {
+          float m = 0.;
+          for (int i = 0; i < 32; i++) for (int j = 0; j < 32; j++) m += texelFetch(tLum, ivec2(i, j), 0).r;
+          m /= 1024.;
+          vec2 p = texelFetch(tPrev, ivec2(0), 0).rg;
+          if (uK.z > .5) p = vec2(m);
+          gl_FragColor = vec4(mix(p.x, m, uK.x), mix(p.y, m, uK.y), 0., 1.);
+        }` });
     this.quad = new THREE.Mesh(tri, this.bright);
     this.quad.frustumCulled = false;
     this.quadScene = new THREE.Scene(); this.quadScene.add(this.quad);
@@ -319,6 +368,10 @@ export class PostFX {
   }
   _blKeys() { const out = []; for (let k = 0; k < BLOOM_LEVELS; k++) out.push(`bld${k}`, `blu${k}`); return out; }
   _drop(keys) { for (const key of keys) if (this[key]) { this[key].depthTexture?.dispose(); this[key].dispose(); this[key] = null; } }
+
+  /** [render wave 3, S10] The scene targets' MSAA samples (2 on a Retina screen: render-core msaaFor); the targets are
+   *  made again at the next frame when it changes. */
+  setSamples(n) { if (n === this.samples) return; this.samples = n; this._drop(['scene', 'plain']); }
 
   _target(hdr) {
     const key = hdr ? 'scene' : 'plain';
@@ -429,6 +482,7 @@ export class PostFX {
     sh.set(Math.max(0, Math.min(1, opts.sharpen ?? 0)), 1 / this._size[0], 1 / this._size[1]);
     if (plain) {
       this.copy.uniforms.tSrc.value = target.texture;
+      this.copy.uniforms.uFxaa.value = opts.fxaa ? 1 : 0;
       this._inkUniforms(this.copy, target, camera);
       this._pass(this.copy, null);
       return;
@@ -467,6 +521,7 @@ export class PostFX {
         cu.tShaft.value = D.texture; cu.uShaft.value = this.atmo.shafts * edge;
       }
     }
+    this._adapt(target, opts.autoExposure !== false);
     this.composite.uniforms.tScene.value = target.texture;
     this.composite.uniforms.tBloom.value = A.texture;
     this.composite.uniforms.uBloom.value = opts.bloom ?? .32;
@@ -475,9 +530,27 @@ export class PostFX {
     this._pass(this.composite, null);
   }
 
+  /** [render wave 3, V8] the frame's luminance and the two running means (composite: tExpo, uExpoOn). */
+  _adapt(target, on) {
+    const cu = this.composite.uniforms;
+    cu.uExpoOn.value = on ? 1 : 0;
+    if (!on) { this._expoT = 0; return; }
+    const mk = (n) => new THREE.WebGLRenderTarget(n, n, { type: THREE.HalfFloatType, depthBuffer: false, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
+    this.lumT ||= mk(32); this.exA ||= mk(1); this.exB ||= mk(1);
+    const now = performance.now(), dt = this._expoT ? Math.min(.5, (now - this._expoT) / 1000) : 0;
+    this.lumMat.uniforms.tSrc.value = target.texture; this._pass(this.lumMat, this.lumT);
+    const A = this.adaptMat.uniforms;
+    A.tLum.value = this.lumT.texture; A.tPrev.value = this.exA.texture;
+    A.uK.value.set(1 - Math.exp(-dt / 1.5), 1 - Math.exp(-dt / 40), this._expoT ? 0 : 1);
+    this._pass(this.adaptMat, this.exB);
+    [this.exA, this.exB] = [this.exB, this.exA];
+    cu.tExpo.value = this.exA.texture;
+    this._expoT = now;
+  }
+
   dispose() {
-    this._drop(['scene', 'plain', 'a', 'b', 'c', 'd', 'aoT', ...this._blKeys()]);
-    for (const m of [this.bright, this.blur, this.composite, this.copy, this.shaftMat, this.aoMat, this.bloomDown, this.bloomUp]) m.dispose();
+    this._drop(['scene', 'plain', 'a', 'b', 'c', 'd', 'aoT', 'lumT', 'exA', 'exB', ...this._blKeys()]);
+    for (const m of [this.bright, this.blur, this.composite, this.copy, this.shaftMat, this.aoMat, this.bloomDown, this.bloomUp, this.lumMat, this.adaptMat]) m.dispose();
     this.geometry.dispose();
   }
 }

@@ -135,10 +135,10 @@ function measure(engine, world = false) {
 }
 
 /** The gain that brings a card's mean colour to its model's: luminance within ×0.5–2, the hue within ×0.6–1.8 of that. */
-function gainOf(m, c) {
+function gainOf(m, c, hue = [.6, 1.8]) {
   if (!m || !c || lum(c) < 1e-4) return null;
   const gl = THREE.MathUtils.clamp(lum(m) / lum(c), .5, 2), lr = lum(m) / lum(c);
-  return [0, 1, 2].map((i) => gl * THREE.MathUtils.clamp((m[i] / Math.max(c[i], 1e-4)) / lr, .6, 1.8));
+  return [0, 1, 2].map((i) => gl * THREE.MathUtils.clamp((m[i] / Math.max(c[i], 1e-4)) / lr, hue[0], hue[1]));
 }
 
 /**
@@ -151,7 +151,10 @@ export function calibrateCards(engine, apply = true, world = false) {
   if (apply) { data.fill(1); tex.needsUpdate = true; }
   const res = measure(engine, world), report = [];
   for (const e of res) {
-    const g = [0, 1, 2, 3].map((k) => gainOf(e.model[k], e.card[k]));
+    // ([render wave 3] phones, without the normal atlas: the brightness matched, the hue barely touched — the blue
+    //  gain had greyed the fall crowns there)
+    const hue = engine.normAtlas ? [.6, 1.8] : [.92, 1.08];
+    const g = [0, 1, 2, 3].map((k) => gainOf(e.model[k], e.card[k], hue));
     const side = g[1] && g[3] ? g[1].map((v, i) => (v + g[3][i]) / 2) : g[1] || g[3];
     const set = [g[0], side, g[2]].map((v) => v || side || g[0] || g[2] || [1, 1, 1]);
     if (apply) set.forEach((v, k) => data.set([v[0], v[1], v[2], 1], (e.row * 3 + k) * 4));
