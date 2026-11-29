@@ -135,7 +135,9 @@ function grow(seed, o, lod, turn, lodScale = 1) {
         const out = n1.multiplyScalar(Math.cos(roll)).add(n2.multiplyScalar(Math.sin(roll)));
         const ang = angle * (.8 + rand() * .4);
         const nd = cd.clone().multiplyScalar(Math.cos(ang)).addScaledVector(out, Math.sin(ang)).normalize();
-        const len = H * ratio * (1 - (t - start) * .4) * (.8 + rand() * .4);
+        let len = H * ratio * (1 - (t - start) * .4) * (.8 + rand() * .4);
+        // [tester feedback 29 Nov] a lopsided crown (shapeOf): the main limbs longer toward one side — the light
+        if (lv === 0 && o.lop) len *= 1 + o.lop * Math.cos(roll - (o.lopA || 0));
         queue.push({ level: lv + 1, p: cp, d: nd, len, r: Math.max(.04, cr * (lv ? .55 : .62)), limb: lv === 0 ? limbs++ : br.limb });
       }
     }
@@ -188,7 +190,7 @@ function grow(seed, o, lod, turn, lodScale = 1) {
   // every cluster's colour from the full set (so a merged card keeps the colour its part of the crown has near)
   for (const c of clusters) c.col = colourAt(c.p, c.limb);
   if (lod === 1) mergeClusters(clusters, rand);
-  const leafKind = o.droop ? SHRUB : LEAF, leafScale = Math.min(1, Math.max(.24, H / 12));
+  const leafKind = o.droop ? SHRUB : LEAF, leafScale = Math.min(1, Math.max(.24, H / 12)) * (o.leaf ?? 1);   // ([tester feedback 29 Nov] o.leaf: the species' leaf size — oaks and maples chunkier, ash and birch finer)
   if (lod === 2) {
     // far: crown masses over the clusters' extent
     wood.as(leafKind);
@@ -221,6 +223,17 @@ function grow(seed, o, lod, turn, lodScale = 1) {
       p2.set(c.p.x + Math.cos(a) * d, c.p.y - size * (.1 + rand() * .3), c.p.z + Math.sin(a) * d);
       const k2 = k.clone().multiplyScalar(.82 + rand() * .1);
       pushCard(C, p2, size * (.6 + rand() * .2), size * (o.droop ? .9 : .6 + rand() * .2), rand() * 6.283, !!o.droop, nAt(p2), Math.floor(rand() * 2) * .5, Math.floor(rand() * 2) * .5, k2);
+      // [tester feedback 29 Nov] fine-leaved species: a third small clump, so the finer crown isn't thinner
+      if ((o.leaf ?? 1) < .9) {
+        const a3 = a + 2.1 + rand(), d3 = size * (.5 + rand() * .3);
+        p2.set(c.p.x + Math.cos(a3) * d3, c.p.y + size * (rand() - .4) * .4, c.p.z + Math.sin(a3) * d3);
+        pushCard(C, p2, size * (.7 + rand() * .2), size * (.7 + rand() * .2), rand() * 6.283, false, nAt(p2), Math.floor(rand() * 2) * .5, Math.floor(rand() * 2) * .5, k.clone().multiplyScalar(.9 + rand() * .12));
+      }
+      // an ornamental's fruit (crabapple): a few small dark-red clusters on the outside of the crown
+      if (o.fruit && out > .55 && rand() < .5) {
+        p2.set(c.p.x + (rand() - .5) * size * .6, c.p.y - size * .2, c.p.z + (rand() - .5) * size * .6);
+        pushCard(C, p2, size * .32, size * .32, rand() * 6.283, false, nAt(p2), Math.floor(rand() * 2) * .5, Math.floor(rand() * 2) * .5, new THREE.Color(o.fruit).multiplyScalar(.85 + rand() * .3));
+      }
     }
   }
   // a bush's fluff (user, 24 Nov: "fluff them with 2D vertical sheets over various size to intermediate layers"):
@@ -272,31 +285,31 @@ const shadeHex = (hex, k) => '#' + new THREE.Color(hex).multiplyScalar(k).getHex
 const SPECIES = {
   // levels: per level [children, start (0–1 up the parent), splay (rad from the parent), length (× H)]
   // sugar maple: dense oval crown, a short trunk dividing into several stout ascending limbs; brilliant orange in fall
-  sugarmaple: { H: 22, R: 6.5, fork: .34, trunkR: .45, trunk: '#5e5145', bark: BARK, gnarl: .22, up: .06,
+  sugarmaple: { leaf: 1.1, H: 22, R: 6.5, fork: .34, trunkR: .45, trunk: '#5e5145', bark: BARK, gnarl: .22, up: .06,
     levels: [[6, .7, .62, .46], [4, .3, .65, .24], [3, .35, .6, .12]],
     greens: ['#4e7a37', '#57833c', '#476f33', '#5d8a40'], fall: ['#e07b22', '#d8641f', '#eaa232', '#c94b1d'], turn: [0, .4, .85] },
   // red maple: smaller, rounder, smooth grey bark; scarlet early (wet ground and roadsides)
-  redmaple: { H: 18, R: 5.2, fork: .3, trunkR: .32, trunk: '#7c7a74', bark: BARK, gnarl: .25, up: .05,
+  redmaple: { leaf: 1.0, H: 18, R: 5.2, fork: .3, trunkR: .32, trunk: '#7c7a74', bark: BARK, gnarl: .25, up: .05,
     levels: [[5, .65, .7, .46], [4, .3, .7, .25], [3, .35, .6, .13]],
     greens: ['#55803c', '#4d7737', '#5f8842'], fall: ['#c4321e', '#d84a24', '#a8261b', '#e06a2a'], turn: [0, .45, .9] },
   // red oak: broad, spreading crown on heavy, crooked, near-horizontal limbs off a central leader; turns late, russet
-  redoak: { H: 24, R: 8, fork: .32, trunkR: .55, trunk: '#4f453c', bark: BARK, leader: true, flat: true, gnarl: .4, up: .02,
+  redoak: { leaf: 1.18, H: 24, R: 8, fork: .32, trunkR: .55, trunk: '#4f453c', bark: BARK, leader: true, flat: true, gnarl: .4, up: .02,
     levels: [[7, .32, 1.15, .4], [4, .25, .7, .22], [3, .35, .7, .11]],
     greens: ['#41622f', '#4a6c34', '#3b5a2b'], fall: ['#8e4a22', '#a35a28', '#7a4a2a'], turn: [0, 0, .45] },
   // white ash: tall, open oval crown, a straight leader, opposite-ish ascending branches; purple-bronze and yellow early
-  whiteash: { H: 24, R: 5.5, fork: .42, trunkR: .42, trunk: '#6e675d', bark: BARK, leader: true, gnarl: .15, up: .08,
+  whiteash: { leaf: 0.78, H: 24, R: 5.5, fork: .42, trunkR: .42, trunk: '#6e675d', bark: BARK, leader: true, gnarl: .15, up: .08,
     levels: [[6, .42, .8, .34], [3, .3, .6, .2], [3, .4, .55, .1]],
     greens: ['#567a3a', '#5e8240', '#4f7235'], fall: ['#c8a845', '#8c5a5e', '#b9903f'], turn: [0, .3, .8] },
   // black cherry: tall and narrow, dark scaly bark, an irregular, leaning crown
-  blackcherry: { H: 20, R: 4.6, fork: .45, trunkR: .34, trunk: '#3d3430', bark: PLATED, leader: true, gnarl: .32, up: .05,
+  blackcherry: { leaf: 0.85, H: 20, R: 4.6, fork: .45, trunkR: .34, trunk: '#3d3430', bark: PLATED, leader: true, gnarl: .32, up: .05,
     levels: [[5, .45, .75, .3], [3, .3, .7, .19], [3, .4, .6, .1]],
     greens: ['#4c7233', '#557b38'], fall: ['#d08a33', '#c25f2a', '#d9ac3e'], turn: [0, .3, .7] },
   // American beech: smooth silver-grey trunk, long limbs from low down, a broad low crown; golden-bronze late
-  beech: { H: 21, R: 7, fork: .22, trunkR: .45, trunk: '#86837b', bark: BARK, leader: true, flat: true, gnarl: .2, up: .03,
+  beech: { leaf: 1.05, H: 21, R: 7, fork: .22, trunkR: .45, trunk: '#86837b', bark: BARK, leader: true, flat: true, gnarl: .2, up: .03,
     levels: [[7, .2, 1.05, .4], [4, .3, .65, .22], [3, .35, .6, .11]],
     greens: ['#5a843c', '#628c42', '#527a37'], fall: ['#c9a440', '#b9893a'], turn: [0, .1, .4] },
   // paper birch: white stems (two or three from the base), a light airy crown, yellow in fall
-  birch: { H: 17, R: 3.8, fork: .5, trunkR: .2, trunk: '#e6e2d6', bark: WHITE, leader: true, stems: 2, gnarl: .18, up: .08,
+  birch: { leaf: 0.72, H: 17, R: 3.8, fork: .5, trunkR: .2, trunk: '#e6e2d6', bark: WHITE, leader: true, stems: 2, gnarl: .18, up: .08,
     levels: [[5, .45, .7, .26], [3, .3, .6, .16], [3, .4, .55, .09]],
     greens: ['#6f9a48', '#7ca452', '#668f43'], fall: ['#e2c548', '#d8b13a', '#ecd469'], turn: [0, .45, .9] },
   // willow (black / weeping, by water): a short, leaning trunk, arching limbs, drooping yellow-green curtains
@@ -305,13 +318,33 @@ const SPECIES = {
     greens: ['#8aab52', '#7d9c48', '#96b45c'], fall: ['#c2b347'], turn: [0, .15, .35] },
   // ornamentals for the yards (user, 23 Nov): Japanese maple (small, low and spreading, deep red), flowering crab (a
   // small round crown on a short trunk, rust and red in fall), a clump of white birches
-  jmaple: { H: 5, R: 3.2, fork: .18, trunkR: .12, trunk: '#4d3f36', bark: BARK, stems: 2, flat: true, gnarl: .35, up: .02,
-    levels: [[5, .3, .95, .42], [3, .3, .7, .22], [3, .35, .6, .12]],
-    greens: ['#7a2a24', '#8a3128', '#6a2420'], fall: ['#b0281c', '#c43a22', '#9e2218'], turn: [.55, .9] },
-  crabapple: { H: 6.5, R: 3.6, fork: .3, trunkR: .16, trunk: '#4a3d33', bark: BARK, gnarl: .4, up: .04, flat: true,
-    levels: [[5, .55, .8, .42], [3, .3, .7, .24], [3, .35, .6, .12]],
-    greens: ['#4e7434', '#57803a', '#4a6c31'], fall: ['#b8562a', '#c9722e', '#a83a22'], turn: [.3, .65] },
-  birchclump: { H: 12, R: 3.2, fork: .5, trunkR: .13, trunk: '#e6e2d6', bark: WHITE, leader: true, stems: 3, gnarl: .18, up: .08,
+  // ([tester feedback 29 Nov] reworked: a low, wide, layered dome on a short trunk that splits near the ground, its
+  //  limbs arching out and down at the ends, fine lacy leaves in many small clumps — burgundy to crimson)
+  jmaple: { H: 4.6, R: 3.8, fork: .14, trunkR: .13, trunk: '#4d3f36', bark: BARK, flat: true, gnarl: .3, up: -.03, leaf: .58,
+    levels: [[6, .2, 1.1, .5], [4, .3, .8, .26], [4, .3, .65, .13]],
+    greens: ['#7a2228', '#8a2a2c', '#6a1e24'], fall: ['#c42a1e', '#d8402a', '#b01f1a', '#e05a2c'], turn: [.5, .9] },
+  // (reworked: a dense, rounded crown on a short crooked trunk, low wide limbs; small leaves; dark red fruit)
+  crabapple: { H: 6.4, R: 3.7, fork: .36, trunkR: .17, trunk: '#4a3d33', bark: BARK, gnarl: .5, up: .03, leaf: .8, fruit: '#8e1c24',
+    levels: [[6, .55, .95, .38], [4, .35, .7, .22], [3, .35, .6, .12]],
+    greens: ['#4e7434', '#57803a', '#4a6c31'], fall: ['#c9722e', '#d4902f', '#b8562a'], turn: [.3, .7] },
+  // ([tester feedback 29 Nov] new ornamentals) eastern redbud: a low, spreading vase on two or three stems, a flat
+  // top, big heart-shaped leaves going clear yellow
+  redbud: { H: 6.8, R: 4.2, fork: .34, trunkR: .15, trunk: '#4a3a32', bark: PLATED, flat: true, gnarl: .4, up: .03, leaf: 1.15,
+    levels: [[5, .5, 1.05, .4], [3, .35, .7, .22], [3, .35, .6, .11]],
+    greens: ['#5d8a3e', '#66903f', '#55803a'], fall: ['#d9b844', '#c9a63c', '#e2c652'], turn: [.35, .8] },
+  // flowering dogwood: a small tree with horizontal, tiered limbs and a flat top; deep red-purple in fall
+  fdogwood: { H: 6.2, R: 3.9, fork: .38, trunkR: .13, trunk: '#5a4c44', bark: PLATED, flat: true, gnarl: .3, up: -.01, leaf: .9,
+    levels: [[6, .45, 1.38, .4], [3, .35, .55, .2], [3, .35, .5, .1]],
+    greens: ['#4c7636', '#557d3a'], fall: ['#8e2a2e', '#a8323a', '#7a2230', '#b84a3a'], turn: [.55, .92] },
+  // serviceberry: a multi-stemmed upright clump, smooth grey stems, small leaves going orange and red
+  serviceberry: { H: 7, R: 3.1, fork: .3, trunkR: .09, trunk: '#8a8580', bark: BARK, stems: 4, gnarl: .25, up: .1, leaf: .75,
+    levels: [[4, .4, .55, .36], [3, .3, .6, .2], [3, .35, .55, .1]],
+    greens: ['#567d3a', '#5f853e'], fall: ['#e0622a', '#d84a26', '#e8a03a', '#c93a22'], turn: [.45, .88] },
+  // Callery (Bradford) pear: a dense upright teardrop on tight, steep limbs; glossy dark green, maroon late in fall
+  pear: { H: 11, R: 4.2, fork: .24, trunkR: .2, trunk: '#4f4640', bark: PLATED, leader: true, gnarl: .18, up: .14, leaf: .85,
+    levels: [[8, .25, .45, .44], [4, .3, .5, .22], [3, .35, .5, .11]],
+    greens: ['#3f6a2e', '#467332', '#3a6229'], fall: ['#8a2a2a', '#a8402c', '#6e2428', '#b85a2e'], turn: [.1, .6] },
+  birchclump: { leaf: 0.72, H: 12, R: 3.2, fork: .5, trunkR: .13, trunk: '#e6e2d6', bark: WHITE, leader: true, stems: 3, gnarl: .18, up: .08,
     levels: [[4, .45, .7, .26], [3, .3, .6, .16], [3, .4, .55, .09]],
     greens: ['#6f9a48', '#7ca452', '#668f43'], fall: ['#e2c548', '#d8b13a', '#ecd469'], turn: [.2, .7] },
   // a dead tree (snag; user, 23 Nov: "interspersed dead trees", ~6%, more visible): a grey, barkless trunk and a few
@@ -331,19 +364,19 @@ const SPECIES = {
 // the old stand ~83 % sugar maple and ~13 % beech; bitternut hickory, basswood and white ash in the younger woods.
 const FOREST_FORMS = {
   // sugar maple: a straight grey-brown bole to ~60 % of its height, a tall, rounded crown of ascending limbs
-  sugarmapleF: { H: 29, R: 5.4, fork: .6, trunkR: .5, trunk: '#5a4d42', bark: PLATED, leader: true, gnarl: .15, up: .1,
+  sugarmapleF: { leaf: 1.1, H: 29, R: 5.4, fork: .6, trunkR: .5, trunk: '#5a4d42', bark: PLATED, leader: true, gnarl: .15, up: .1,
     levels: [[7, .58, .6, .25], [4, .3, .62, .15], [3, .35, .6, .085]],
     greens: ['#6b8a34', '#77913a', '#5f7f31'], fall: ['#e2a62a', '#d98c24', '#eab838', '#cf7522'], turn: [.82, .96] },
   // American beech: the smooth elephant-grey bole, longer limbs a little lower, a broad top; bronze late
-  beechF: { H: 26, R: 6.2, fork: .5, trunkR: .48, trunk: '#7f7c75', bark: BARK, leader: true, gnarl: .18, up: .06,
+  beechF: { leaf: 1.05, H: 26, R: 6.2, fork: .5, trunkR: .48, trunk: '#7f7c75', bark: BARK, leader: true, gnarl: .18, up: .06,
     levels: [[7, .5, .82, .29], [4, .3, .65, .17], [3, .35, .6, .095]],
     greens: ['#7a8c3a', '#86923e'], fall: ['#d4a83a', '#c99434', '#e0b848'], turn: [.72, .9] },
   // bitternut hickory: tall and straight, a smallish crown of stout ascending limbs; bright yellow early
-  hickory: { H: 27, R: 4.8, fork: .58, trunkR: .42, trunk: '#6a6259', bark: PLATED, leader: true, gnarl: .2, up: .09,
+  hickory: { leaf: 0.85, H: 27, R: 4.8, fork: .58, trunkR: .42, trunk: '#6a6259', bark: PLATED, leader: true, gnarl: .2, up: .09,
     levels: [[6, .56, .58, .25], [3, .3, .6, .15], [3, .4, .55, .085]],
     greens: ['#7a8a38', '#84923c'], fall: ['#e4c43c', '#d9b42e', '#ecd050'], turn: [.95] },
   // basswood: a tall bole often with sprouts at its foot, a dense, broad crown of big heart-shaped leaves; yellowing
-  basswood: { H: 27, R: 6, fork: .52, trunkR: .46, trunk: '#655c52', bark: BARK, leader: true, gnarl: .17, up: .07,
+  basswood: { leaf: 1.25, H: 27, R: 6, fork: .52, trunkR: .46, trunk: '#655c52', bark: BARK, leader: true, gnarl: .17, up: .07,
     levels: [[7, .52, .72, .27], [4, .3, .65, .16], [3, .35, .6, .09]],
     greens: ['#76903e', '#80983f'], fall: ['#d6c24e', '#c9b048'], turn: [.78] },
 };
@@ -472,6 +505,19 @@ const SHRUBS = {
   buckthorn: { H: 3.4, R: 1.9, fluff: 1, fork: .22, trunkR: .045, trunk: '#4f4339', bark: BARK, stems: 4, gnarl: .35, up: .08,
     levels: [[5, .3, .6, .45], [3, .3, .6, .25], [2, .4, .6, .12]],
     greens: ['#4d7232', '#557a36', '#62843d'], fall: ['#8a9a3c'], turn: [.15] },
+  // ([tester feedback 29 Nov] more understory kinds, in the same atlas and pools) arrowwood viburnum: an upright clump
+  // of straight stems, wine-red to purple in fall
+  viburnum: { H: 2.9, R: 1.6, fluff: 1, fork: .3, trunkR: .035, trunk: '#6b5a4c', bark: BARK, stems: 6, gnarl: .2, up: .14, leaf: 1.05,
+    levels: [[3, .4, .45, .42], [3, .3, .55, .22], [2, .4, .55, .11]],
+    greens: ['#527838', '#5b803c'], fall: ['#7a2a3a', '#8e3444', '#6a3a4a', '#a8443c'], turn: [.7] },
+  // spicebush: a loose, rounded shrub of the damp woods' edge, clear butter-yellow in fall
+  spicebush: { H: 2.5, R: 1.8, fluff: .9, fork: .22, trunkR: .03, trunk: '#5c5248', bark: BARK, stems: 5, gnarl: .3, up: .07, leaf: 1.1,
+    levels: [[4, .3, .7, .44], [3, .3, .6, .24], [2, .4, .6, .12]],
+    greens: ['#62873e', '#6b8f42'], fall: ['#d8c03c', '#e2cc4a', '#c9b034'], turn: [.8] },
+  // American hazelnut: broad and arching, many stems, its leaves going orange-yellow with green left in them
+  hazel: { H: 3.2, R: 2.3, fluff: 1, fork: .2, trunkR: .04, trunk: '#6a5a48', bark: BARK, stems: 7, gnarl: .3, up: .05, leaf: 1.15,
+    levels: [[4, .3, .75, .46], [3, .3, .6, .24], [2, .4, .6, .12]],
+    greens: ['#55793a', '#5e823c'], fall: ['#b89a3a', '#c98a32', '#a8a040'], turn: [.5] },
 };
 // ---- understory: forest-edge and hedgerow shrubs, sumac (scarlet in early fall), saplings, ferns, logs and stumps
 function shrubClump(seed, colors, n, r, h) {
@@ -481,32 +527,50 @@ function shrubClump(seed, colors, n, r, h) {
   for (let k = 0; k < n; k++) { const a = k * 2.4 + rand(), d = rand() * r * .55; b.add(blob(1), M(Math.cos(a) * d, h * (.45 + rand() * .35), Math.sin(a) * d, r * (.4 + rand() * .2), h * (.3 + rand() * .12), r * (.4 + rand() * .2), rand() * 6), colors[k % colors.length], 0, rand); }
   return b.build();
 }
-function sumac(seed) {
-  // staghorn sumac: a clump of bare, leaning stems, each topped by a spray of long pinnate fronds that arch out and
-  // droop, their narrow leaflets in pairs — scarlet and orange in September, a few still green; a dark red seed cone
-  const rand = randomSequence(seed), b = new Builder(), Q = new THREE.Quaternion(), S = new THREE.Vector3(.75, 1, .28);
-  const leaflet = (p, dir, len, col) => { Q.setFromUnitVectors(Y, dir); b.add(cone(.05, len, 3), new THREE.Matrix4().compose(p, Q, S), col, 0, rand); };
-  const stems = 5 + Math.floor(rand() * 3);
-  for (let s = 0; s < stems; s++) {
-    const a = rand() * 6.28, r0 = .2 + rand() * .7, base = new THREE.Vector3(Math.cos(a) * r0, 0, Math.sin(a) * r0), h = 1.6 + rand() * 1.8;
-    const lean = dirOf(a, 1.2 + rand() * .2), top = base.clone().addScaledVector(lean, h);
-    b.as(BARK); limb(b, base, lean, h, .055, .03, 4, '#6a5646');
-    b.as(SHRUB);
-    const hue = rand(), tones = hue < .55 ? ['#c62f1c', '#d8432a', '#b52619'] : hue < .85 ? ['#df6a2a', '#e5862f', '#c9502a'] : ['#8a9a3c', '#a39a3a', '#7d8c38'];
-    const fronds = 5 + Math.floor(rand() * 3);
-    for (let f = 0; f < fronds; f++) {
-      const az = a + f * (6.28 / fronds) + rand() * .5, d0 = dirOf(az, .35 + rand() * .35), L = .7 + rand() * .4;
-      const side = new THREE.Vector3().crossVectors(d0, Y).normalize();
-      const pairs = 6;
-      for (let j = 0; j < pairs; j++) {
-        const t = (j + 1) / (pairs + 1), p = top.clone().addScaledVector(d0, t * L); p.y -= .4 * t * t;
-        const len = .28 * (1 - t * .45), col = tones[(j + f) % 3];
-        for (const sg of [-1, 1]) leaflet(p, side.clone().multiplyScalar(sg).addScaledVector(d0, .45).add(new THREE.Vector3(0, -.3, 0)).normalize(), len, col);
-      }
-      const tip = top.clone().addScaledVector(d0, L); tip.y -= .4;
-      leaflet(tip, d0.clone().add(new THREE.Vector3(0, -.4, 0)).normalize(), .24, tones[f % 3]);
+// [tester feedback 29 Nov] "Small shrubs with red tops — rework": the staghorn sumac as it grows — a rounded clonal
+// clump, the tallest stems in the middle and shorter ones leaning out round them, each forking near the top into stout
+// "antlers" that carry a dense umbrella of long pinnate fronds arching out and down, a few fronds lower down the stems
+// too; the colour mixed through the clump (chose "Fuller, real sumac shape" and "Mixed fall colours"): the outer, upper
+// fronds turned furthest — scarlet, orange — the inner and lower ones yellow or still green. `bias`: the clump's stage
+// (sumac +.25 mostly scarlet, sumac2 0 orange and red, sumac3 −.25 yellow and green with red tops).
+const SUMAC_RAMP = ['#6f8a3a', '#a39a3a', '#d8b03a', '#e5862f', '#df6a2a', '#d8432a', '#c62f1c', '#9e1f18'];
+function sumac(seed, bias = .25) {
+  const rand = randomSequence(seed), b = new Builder(), Q = new THREE.Quaternion(), S = new THREE.Vector3(.95, 1, .28);
+  const leaflet = (p, dir, len, col) => { Q.setFromUnitVectors(Y, dir); b.add(cone(.075, len, 3), new THREE.Matrix4().compose(p, Q, S), col, 0, rand); };   // (broader leaflets than before: a full frond)
+  const ramp = (t) => SUMAC_RAMP[Math.max(0, Math.min(SUMAC_RAMP.length - 1, Math.round(t * (SUMAC_RAMP.length - 1))))];
+  const frond = (base, az, el, L, pairs, stage) => {
+    const d0 = dirOf(az, el), side = new THREE.Vector3().crossVectors(d0, Y).normalize();
+    for (let j = 0; j < pairs; j++) {
+      const t = (j + 1) / (pairs + 1), p = base.clone().addScaledVector(d0, t * L); p.y -= .45 * L * t * t;
+      const len = .34 * (1 - t * .4) * (.9 + rand() * .2), col = ramp(stage + (rand() - .5) * .14 + t * .06);
+      for (const sg of [-1, 1]) leaflet(p, side.clone().multiplyScalar(sg).addScaledVector(d0, .4).add(new THREE.Vector3(0, -.32, 0)).normalize(), len, col);
     }
-    if (rand() < .6) b.add(cone(.07, .32, 4), M(top.x, top.y - .05, top.z), '#7a2418');   // the seed cone
+    const tip = base.clone().addScaledVector(d0, L); tip.y -= .45 * L;
+    leaflet(tip, d0.clone().add(new THREE.Vector3(0, -.45, 0)).normalize(), .26, ramp(stage + .08));
+  };
+  const stems = 7 + Math.floor(rand() * 2);
+  for (let s = 0; s < stems; s++) {
+    // a dome: the middle stems tallest and upright, the outer ones shorter, leaning out
+    const a = s * 2.39996 + rand() * .6, r0 = s ? .25 + Math.sqrt(s / stems) * .8 : .05, outer = r0 / 1.05;
+    const base = new THREE.Vector3(Math.cos(a) * r0, 0, Math.sin(a) * r0), h = (3.1 - outer * 1.3) * (.85 + rand() * .3);
+    const lean = dirOf(a, 1.48 - outer * .3 + (rand() - .5) * .08), fork = base.clone().addScaledVector(lean, h * .66);
+    b.as(BARK); limb(b, base, lean, h * .68, .065, .04, 4, '#6a5646');
+    // the clump's own stage, further on outside and on top; a stem's fronds share it, a little jitter between them
+    const st = .55 + bias + outer * .25 + (rand() - .5) * .3;
+    // the antlers: two or three short, stout forks, each tipped with an umbrella of fronds
+    const forks = 2 + (rand() < .35 ? 1 : 0);
+    for (let f = 0; f < forks; f++) {
+      const fa = a + (f - (forks - 1) / 2) * 1.3 + (rand() - .5) * .5, fd = dirOf(fa, 1.05 + rand() * .25), fl = .45 + rand() * .3;
+      b.as(BARK); limb(b, fork, fd, fl, .04, .025, 3, '#6a5646');
+      const top = fork.clone().addScaledVector(fd, fl);
+      b.as(SHRUB);
+      const n = 4;
+      for (let q = 0; q < n; q++) frond(top, fa + (q - 1.5) * 1.05 + (rand() - .5) * .4, .3 + rand() * .3, .9 + rand() * .35, 7, st + (q === 1 || q === 2 ? .06 : 0));
+      if (rand() < .55) b.add(cone(.07, .3, 4), M(top.x, top.y + .02, top.z), '#7a2418');   // the seed cone
+    }
+    // a frond lower down the stem (leaves all down the upper stem, not just a tuft on top), a stage behind
+    b.as(SHRUB);
+    for (const at of [.38, .52]) { const low = base.clone().addScaledVector(lean, h * (at + rand() * .08)); frond(low, a + (rand() - .5) * 2.2, .2 + rand() * .2, .6 + rand() * .2, 5, st - .2); }
   }
   return b.build();
 }
@@ -618,6 +682,18 @@ const PARK_BUSHES = {
   bushLow: { seed: 6331, R: 1.5, H: .85, wide: 1.25, tones: ['#4f7434', '#5e8240', '#7c8a3a'] },
   bushHedge: { seed: 6341, R: 1.3, H: 1.25, wide: 1.9, cards: 1.5, tones: ['#3f652c', '#4b7232', '#557a38'] },
 };
+// [tester feedback 29 Nov] "Increase tree shape variety": the main hardwoods grown in SHAPES forms, each in every fall
+// stage (the variants were the stages alone, so a green sugar maple always had one shape). Variant v = shape × the
+// species' stages + stage (pickVariant); shape 0 is the species as before (the same seeds).
+const SHAPED = new Set(['sugarmaple', 'redmaple', 'redoak', 'whiteash', 'blackcherry', 'beech']);
+const SHAPES = 3;
+/** A species' form: 0 its own; 1 tall and narrow (limbs steeper, reaching up); 2 wide, flat and lopsided toward the light. */
+function shapeOf(o, sh) {
+  if (!sh) return o;
+  if (sh === 1) return { ...o, H: o.H * 1.12, R: o.R * .78, fork: Math.min(.6, o.fork + .06), up: o.up * 1.6 + .02, levels: o.levels.map(([n, st, a, l], i) => [n, st, a * (i ? .85 : .72), l * (i ? 1 : .9)]) };
+  return { ...o, H: o.H * .88, R: o.R * 1.15, flat: true, up: o.up * .6, lop: .5, lopA: 1.3 + o.H, levels: o.levels.map(([n, st, a, l], i) => [n + (i ? 0 : 1), st, a * (i ? 1.05 : 1.15), l * (i ? 1 : 1.08)]) };
+}
+
 /** The kit: every species' variants in three levels of detail, and the understory pieces. */
 // the city park's trees (NYC's Central Park, user 25 Nov: "Mapped woods + real rows … London planes, elms, oaks, maples,
 // tupelo in peak color"): only for a map that asks (makeUpstateTrees({ park: true })) — each is a row in the impostor atlas
@@ -807,12 +883,13 @@ function redRock(seed, w, h) {
 /** [leaf colour by limb] on while a kit with `limbColour` is being grown (grow reads it): the fall maps (CNY, SKAN, NYC). */
 let LIMB_COLOUR = false;
 
-export function makeUpstateTrees({ oldGrowth = false, park = false, bushes = false, desert = false, only = null, limbColour = false } = {}) {
+export function makeUpstateTrees({ oldGrowth = false, park = false, bushes = false, desert = false, only = null, limbColour = false, shapes = true } = {}) {
   LIMB_COLOUR = !!limbColour;
-  try { return makeKit({ oldGrowth, park, bushes, desert, only }); } finally { LIMB_COLOUR = false; }
+  try { return makeKit({ oldGrowth, park, bushes, desert, only, shapes }); } finally { LIMB_COLOUR = false; }
 }
 
-function makeKit({ oldGrowth = false, park = false, bushes = false, desert = false, only = null } = {}) {
+/** shapes: the main hardwoods in SHAPES forms (false: one each — phones, whose atlas memory is a quarter of a laptop's). */
+function makeKit({ oldGrowth = false, park = false, bushes = false, desert = false, only = null, shapes: manyShapes = true } = {}) {
   // [plants phase 0, 27 Nov] `only`: the species a map actually plants (its tree mix, its snag). Every species and shrub
   // built is a row of the impostor atlas, whose memory is fixed, so a row nobody sees costs every tree that is seen
   // its sharpness: Out West built 85 rows and drew ~28 (the upstate hardwoods, conifers and understory never appear)
@@ -822,8 +899,9 @@ function makeKit({ oldGrowth = false, park = false, bushes = false, desert = fal
     for (const [name, o] of Object.entries(SPECIES)) {
       if (!want(name)) continue;
       const k = Object.keys(SPECIES).indexOf(name);
-      const variants = o.turn.map((turn, v) => [0, 1, 2].map((lod) => grow(4001 + k * 37 + v * 7, o, lod, turn)));
-      species[name] = { h: o.H, r: o.R, variants, turn: o.turn, wet: !!o.droop };
+      const shapes = manyShapes && SHAPED.has(name) ? SHAPES : 1, variants = [];
+      for (let sh = 0; sh < shapes; sh++) { const os = shapeOf(o, sh); o.turn.forEach((turn, v) => variants.push([0, 1, 2].map((lod) => grow(4001 + k * 37 + v * 7 + sh * 1009, os, lod, turn)))); }
+      species[name] = { h: o.H, r: o.R, variants, turn: o.turn, wet: !!o.droop, shapes, stages: o.turn.length };
     }
     // the forest-grown forms: only where a map has old growth (each variant a row in the impostor atlas)
     if (oldGrowth) for (const [name, o] of Object.entries(FOREST_FORMS)) {
@@ -863,10 +941,13 @@ function makeKit({ oldGrowth = false, park = false, bushes = false, desert = fal
     const understory = desert && only ? {} : {
       // the shrubs grown as the trees are (user, 23 Nov: "confirm shrubs are included in the new tree generating"): several
       // thin stems from the ground, short twiggy branching, leaf-cluster cards — not the old solid blobs
-      dogwood: grow(6101, SHRUBS.dogwood, 0, .55),          // red-osier dogwood / honeysuckle: red stems, wine-red turning
+      dogwood: grow(6101, SHRUBS.dogwood, 0, .55),
+      viburnum: grow(6171, SHRUBS.viburnum, 0, .7), spicebush: grow(6181, SHRUBS.spicebush, 0, .8), hazel: grow(6191, SHRUBS.hazel, 0, .5),
+      // (an eastern red cedar: a young dark column of the old fields and fence lines, bronzed a little in fall)
+      redcedar: MOUNTAIN_BUILDERS.conifer(6195, { H: 4.6, R: 1.05, colors: ['#3a5230', '#45603a', '#4c5a32'], trunk: '#5a3e2e', trunkBase: .12, droop: .05, jag: .3, seg: 6, layers: 8, crown: .25, top: 'leader', under: 2 }, 0),          // red-osier dogwood / honeysuckle: red stems, wine-red turning
       buckthorn: grow(6111, SHRUBS.buckthorn, 0, .15),      // buckthorn / honeysuckle thicket: stays green late
       goldenrod: MOUNTAIN_BUILDERS.spikes ? MOUNTAIN_BUILDERS.spikes(6121, 9, .9, '#6f8650', '#e2b931', '#d9a92c', .35) : shrubClump(6121, ['#d9b334'], 3, .6, .9),
-      sumac: sumac(6131), sumac2: sumac(6132),
+      sumac: sumac(6131, .25), sumac2: sumac(6132, 0), sumac3: sumac(6133, -.25),
       fern: fern(6141), fern2: fern(6142),
       rock: rock(6161, .55, .4), rock2: rock(6162, .9, .55),
       sapling: grow(6151, { ...SPECIES.sugarmaple, H: 5, R: 1.6, trunkR: .07, fluff: .6 }, 0, .3),
@@ -1038,8 +1119,14 @@ function lump(rand) {
 
 /** The early-fall pick among a species' variants (green / turning / turned): about a quarter of the trees in colour. */
 export function fallVariant(sp, r, peak = false) {
-  const n = sp.variants.length;
+  const n = sp.stages ?? sp.variants.length;
   if (peak) return n === 2 ? (r < .2 ? 0 : 1) : r < .12 ? 0 : r < .42 ? 1 : 2;   // (peak foliage — NYC: most of the canopy turned)
   if (n === 2) return r < .5 ? 0 : 1;
   return r < .66 ? 0 : r < .86 ? 1 : 2;
+}
+
+/** [tester feedback 29 Nov] A species' variant for a fall stage (fallVariant, or 0) and one of its shapes (r: 0–1). */
+export function pickVariant(sp, stage, r) {
+  const shapes = sp.shapes || 1, stages = sp.stages ?? sp.variants.length;
+  return Math.min(sp.variants.length - 1, Math.floor(r * shapes) * stages + stage);
 }

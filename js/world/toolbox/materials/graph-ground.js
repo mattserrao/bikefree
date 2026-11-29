@@ -12,100 +12,11 @@ import { CLOUD_T, GW_NOISE_GLSL, patch } from './graph-road.js';
 /** [test ride 28 Nov] farm-kit.js cropGrow: how well a crop stands here (~0.7–1.15), the 3D rows and the ground alike. */
 const CROP_GROW_GLSL = 'float cropGrow(vec2 p) { return .62 + .5 * (gwN(p * .025 + 1.3) * .7 + gwN(p * .11 + 5.1) * .3); }\n';
 
-const ROOTS_N = 24;   // a hero area's big trees whose roots the ground draws (uRoots)
-
-/**
- * The ground: its vertex colour (grass, cut slopes, river bed), and over it the city's land cover (aLandW: how much)
- * from a texture of codes (js/world/graph-city.js LAND): paved lots and yards, lawns and parks, the woods' floor,
- * plazas, sand — with a little noise in the edges so they aren't the grid's. low (Light, phones): one noise for the
- * land cover's shading, no wobble on its edges; rural: the upstate grass; soft: the covers' edges only wander;
- * desert: the red-rock covers and layered cliffs. m.userData.land: its land-cover and root uniforms (set per world).
- */
-export function groundMaterial(low = false, rural = false, soft = false, desert = false) {
-  const m = litMaterial({ vertexColors: true }, 'ground');
-  m.defines = {};
-  if (soft) m.defines.SOFTCOVER = '';   // (NYC: the covers' edges only wander — no scatter of grains, read as a blocky stipple)
-  if (low) m.defines.LOWQ = '';
-  if (rural) m.defines.NYGRASS = '';
-  if (desert) m.defines.DESERT = '';   // (Out West: the red-rock covers, 40–42)
-  const blank = new THREE.DataTexture(new Uint8Array([1]), 1, 1, THREE.RedFormat); blank.needsUpdate = true;
-  const U = { uLand: { value: blank }, uLandBox: { value: new THREE.Vector4(0, 0, 1, 1) }, uLandOn: { value: 0 },
-    // a hero area's big trees near the camera (old-growth.js): x, z, trunk radius, seed — their root tops and bare soil
-    uRoots: { value: Array.from({ length: ROOTS_N }, () => new THREE.Vector4()) }, uRootN: { value: 0 } };
-  m.userData.land = U;
-  m.onBeforeCompile = (shader) => {
-    Object.assign(shader.uniforms, U, CANOPY); shader.uniforms.uPbrA = GROUND_PBR.albedo; shader.uniforms.uPbrN = GROUND_PBR.nra; shader.uniforms.uPbrOn = GROUND_PBR.on; shader.uniforms.uLitter = GROUND_LOOK.litter; shader.uniforms.uCloudT = CLOUD_T; shader.uniforms.uSurf = SURFACE; shader.uniforms.uSurfSun = SURFACE_SUN;
-    shader.vertexShader = patch(shader.vertexShader, ['#include <common>', 'attribute float aLandW; attribute float aTread; varying float vLandW; varying vec3 vGW; varying float vTread;'],
-      ['#include <begin_vertex>', 'vLandW = aLandW; vTread = aTread; vGW = (modelMatrix * vec4(transformed, 1.)).xyz;']);
-    shader.fragmentShader = patch(shader.fragmentShader, ['#include <common>', 'uniform sampler2D uLand; uniform vec4 uLandBox; uniform float uLandOn; uniform float uCloudT; uniform vec4 uRoots[24]; uniform float uRootN; varying float vLandW; varying vec3 vGW; varying float vTread;\nuniform sampler2D uPbrA, uPbrN; uniform float uPbrOn;\nfloat bfPbrW = 0.; float bfPbrR = .95; vec3 bfPbrN = vec3(0., 0., 1.);\n' + GW_NOISE_GLSL + CROP_GROW_GLSL + SURFACE_GLSL + PBR_GLSL + (m.defines.LITTER !== undefined ? CANOPY_GLSL + '\nuniform float uLitter;\n' : '')],
-      ['#include <roughnessmap_fragment>', 'roughnessFactor = mix(roughnessFactor, bfPbrR, bfPbrW);'],
-      ['#include <emissivemap_fragment>', `        #if defined(DESERT) && !defined(LOWQ)
-        {
-          // [evidence 27 Nov] the cliffs as layered rock (the photos' buttes are beds of red and pale sandstone, ledges
-          // and overhang shadows, varnish streaks — the 12.8 m ground read as smooth orange hills): per pixel on the steep
-          // ground, beds ~2.6 m deep wandering with the land, each its own shade; a shadow line under each bed; streaks
-          // down the face; the bed tops tilted up in the light. Fades with distance and where the beds get finer than a pixel.
-          vec3 nW = normalize(cross(dFdx(vGW), dFdy(vGW))); if (nW.y < 0.) nW = -nW;
-          float steep = smoothstep(.1, .3, 1. - nW.y);   // (25°–45° and steeper: the 12.8 m ground softens the real faces)
-          if (steep > .001) {
-            float camD = length(vGW - cameraPosition);
-            float y = vGW.y + gwN(vGW.xz * .02) * 6. + gwN(vGW.xz * .11) * 1.2;
-            float yb = y / 2.6, bedI = floor(yb), f = fract(yb);
-            float aa = 1. - smoothstep(.25, .7, fwidth(yb));   // (beds finer than a pixel: their mean)
-            float bed = gwH(vec2(bedI, 3.7));
-            vec3 bc = bed < .62 ? vec3(.39, .125, .068) : bed < .9 ? vec3(.55, .3, .155) : vec3(.63, .53, .38);   // (linear: red sRGB 168/99/74, pale 196/148/110, white 208/192/165)
-            bc *= .86 + .22 * gwH(vec2(bedI, 9.1));
-            float ledge = smoothstep(0., .08, f) * (1. - smoothstep(.86, 1., f));
-            float varn = smoothstep(.55, .85, gwN(vec2(dot(vGW.xz, vec2(.71, .71)) * .35, vGW.y * .025)));
-            vec3 rock = bc * mix(1., mix(.62, 1., ledge), aa) * (1. - .3 * varn);
-            float fade = 1. - smoothstep(1800., 4200., camD);
-            vec3 mean = vec3(.43, .18, .09) * .9;
-            diffuseColor.rgb = mix(diffuseColor.rgb, mix(mean, rock, aa), steep * mix(.5, .85, fade));
-            float dfy = (smoothstep(0., .08, f) - smoothstep(.86, 1., f)) * aa;
-            normal = normalize(normal + (viewMatrix * vec4(0., dfy * .55 * steep * fade, 0., 0.)).xyz);
-          }
-        }
-        #endif`],
-      ['#include <normal_fragment_maps>', `        ${PBR_NORMAL_GLSL}
-        #ifndef LOWQ
-        {
-          // the ground's small relief near the camera (the height grid is 12.8 m: hummocks, ruts and hollows of 1–6 m
-          // in the light alone, no vertices — user, 24 Nov: "finer ground near the road")
-          float rd = 1. - smoothstep(40., 160., length(vGW - cameraPosition));
-          if (rd > 0.) {
-            vec2 p = vGW.xz * .32; float e = .35;
-            float h0 = gwN(p) + gwN(p * 2.7 + 7.) * .45, hx = gwN(p + vec2(e, 0.)) + gwN((p + vec2(e, 0.)) * 2.7 + 7.) * .45, hz = gwN(p + vec2(0., e)) + gwN((p + vec2(0., e)) * 2.7 + 7.) * .45;
-            vec3 g = vec3(h0 - hx, 0., h0 - hz) * .55 * rd;
-            normal = normalize(normal + (viewMatrix * vec4(g, 0.)).xyz);
-          }
-        }
-        #endif`],
-      ['#include <color_fragment>', `        int sdCh = 2;
-        if (uLandOn > .5 && vLandW > .01) {
-          vec2 size = uLandBox.zw - uLandBox.xy;
-          #ifdef LOWQ
-          vec2 uv = (vGW.xz - uLandBox.xy) / size;
-          float k = floor(texture2D(uLand, uv).r * 255. + .5);
-          float n = gwN(vGW.xz * .35);
-          #else
-          // the cover read through a wander (±3.5 m) and a scatter of grains (±3 m, 0.4 m grains): the edge between two
-          // covers a ragged, feathered strip where each creeps into the other, not a 6 m staircase (user, 24 Nov)
-          vec2 gr = floor(vGW.xz * 2.5);
-          vec2 uv0 = (vGW.xz - uLandBox.xy) / size;
-          // (an old-growth hero area's covers — dark litter beside bright hay — read the grains as a checker up close:
-          //  there the edge only wanders, a soft ragged line, no scatter)
-          float kh = floor(texture2D(uLand, uv0).r * 255. + .5), grains = kh > 29.5 && kh < 33.5 ? 0. : 6.;
-          #ifdef SOFTCOVER
-          grains = 0.;
-          #endif
-          vec2 uv = uv0 + ((vec2(gwN(vGW.xz * .21), gwN(vGW.xz * .21 + 19.)) - .5) * 7. + (vec2(gwN(vGW.xz * .9 + 5.), gwN(vGW.xz * .9 + 23.)) - .5) * (6. - grains) * .5 + (vec2(gwH(gr + 3.1), gwH(gr + 8.7)) - .5) * grains * (1. - smoothstep(60., 220., length(vGW - cameraPosition)))) / size;
-          float k = floor(texture2D(uLand, uv).r * 255. + .5);
-          // water isn't wobbled: a canal or a creek is only a few cells wide, and the wobble broke it into pools
-          // (user, 22 Nov: "the water in the canal … is cutting out")
-          float k0 = floor(texture2D(uLand, uv0).r * 255. + .5);
-          if (k0 > 2.5 && k0 < 3.5) k = 3.; else if (k > 2.5 && k < 3.5) k = k0;
-          float n = gwN(vGW.xz * .35) * .6 + gwN(vGW.xz * 2.3) * .4;
-          #endif
+const ROOTS_N = 24;
+// [tester feedback 29 Nov] the covers' colours as a function (bfLand: a cover's code → its colour, or −1: the ground's
+// own), so an edge can blend two of them
+const LAND_FN = `
+vec3 bfLand(float k, float n) {
           vec3 lc = vec3(-1.);
           if (k < .5) lc = mix(vec3(.43, .42, .4), vec3(.52, .5, .47), n);                   // paved: lots, yards of the works
           else if (k < 1.5) lc = mix(vec3(.38, .52, .24), vec3(.47, .6, .3), n) * (1. - .16 * smoothstep(.62, .8, gwN(vGW.xz * .025 + 3.)));   // grass, parks (darker damp hollows)
@@ -230,6 +141,145 @@ export function groundMaterial(low = false, rural = false, soft = false, desert 
             }
             lc *= .9 + .18 * gwN(vec2(dot(vGW.xz, vec2(.7, .7)) * 3.5, dot(vGW.xz, vec2(-.7, .7)) * .6));   // the matted blades' streaks
           }
+          #ifdef NYGRASS
+          // the rural maps in early fall (user, 22 Nov: "grass + farms need to improve"): corn gone tan, soybeans gold,
+          // and the grass close by with blades in it — lawns mown in stripes, pastures and hay tufted, with dry patches
+          if (k > 19.5 && k < 23.5) lc = mix(lc, lc.g > .3 ? vec3(.5, .46, .25) : lc, .55);
+          if (k > 9.5 && k < 10.5) {
+            vec2 fc = floor((vGW.xz + (vec2(gwN(vGW.xz * .004), gwN(vGW.xz * .004 + 9.)) - .5) * 130. + (vec2(gwN(vGW.xz * .013 + 4.), gwN(vGW.xz * .013 + 7.)) - .5) * 26.) / vec2(165., 120.));
+            float f = gwH(fc + 7.3);
+            if (f < .3) lc = mix(lc, vec3(.5, .46, .25), .6); else if (f < .48) lc = mix(lc, vec3(.62, .55, .24), .7);
+          }
+          bool grassy = (k > .5 && k < 1.5) || (k > 6.5 && k < 8.5) || (k > 10.5 && k < 11.5) || (k > 27.5 && k < 28.5);
+          if (lc.x >= 0. && grassy) {
+            float gd = 1. - smoothstep(.02, .16, max(fwidth(vGW.x), fwidth(vGW.z)));   // near: blades; far: their mean
+            float bl = gwN(vGW.xz * 7.3) * .55 + gwN(vGW.xz * 21.) * .45;
+            lc *= 1. + (bl - .5) * .28 * gd;
+            float dry = smoothstep(.62, .8, gwN(vGW.xz * .045 + 13.)) * (k > 7.5 && k < 8.5 ? .35 : 1.);
+            lc = mix(lc, vec3(.6, .57, .34), dry * .45);                                   // dry, gone-over patches
+            if (k > 7.5 && k < 8.5) { vec2 yc = floor(vGW.xz / 30.); float ya = gwH(yc + 3.) * 3.1416; lc *= 1. + .07 * sign(sin(dot(vGW.xz, vec2(cos(ya), sin(ya))) * 3.4)) * gd * step(.25, gwH(yc + 4.)); }   // a lawn's mown stripes, each yard its own way
+            if (k > 10.5 && k < 11.5 || k > 27.5) lc = mix(lc, lc * vec3(1.05, .98, .85), smoothstep(.55, .75, gwN(vGW.xz * .5)) * .5);   // tussocks, seed heads
+          }
+          #endif
+          return lc;
+}
+`;   // a hero area's big trees whose roots the ground draws (uRoots)
+
+/**
+ * The ground: its vertex colour (grass, cut slopes, river bed), and over it the city's land cover (aLandW: how much)
+ * from a texture of codes (js/world/graph-city.js LAND): paved lots and yards, lawns and parks, the woods' floor,
+ * plazas, sand — with a little noise in the edges so they aren't the grid's. low (Light, phones): one noise for the
+ * land cover's shading, no wobble on its edges; rural: the upstate grass; soft: the covers' edges only wander;
+ * desert: the red-rock covers and layered cliffs. m.userData.land: its land-cover and root uniforms (set per world).
+ */
+export function groundMaterial(low = false, rural = false, soft = false, desert = false) {
+  const m = litMaterial({ vertexColors: true }, 'ground');
+  m.defines = {};
+  if (soft) m.defines.SOFTCOVER = '';   // (NYC: the covers' edges only wander — no scatter of grains, read as a blocky stipple)
+  if (low) m.defines.LOWQ = '';
+  if (rural) m.defines.NYGRASS = '';
+  if (desert) m.defines.DESERT = '';   // (Out West: the red-rock covers, 40–42)
+  const blank = new THREE.DataTexture(new Uint8Array([1]), 1, 1, THREE.RedFormat); blank.needsUpdate = true;
+  const U = { uLand: { value: blank }, uLandBox: { value: new THREE.Vector4(0, 0, 1, 1) }, uLandOn: { value: 0 },
+    // a hero area's big trees near the camera (old-growth.js): x, z, trunk radius, seed — their root tops and bare soil
+    uRoots: { value: Array.from({ length: ROOTS_N }, () => new THREE.Vector4()) }, uRootN: { value: 0 } };
+  m.userData.land = U;
+  m.onBeforeCompile = (shader) => {
+    Object.assign(shader.uniforms, U, CANOPY); shader.uniforms.uPbrA = GROUND_PBR.albedo; shader.uniforms.uPbrN = GROUND_PBR.nra; shader.uniforms.uPbrOn = GROUND_PBR.on; shader.uniforms.uLitter = GROUND_LOOK.litter; shader.uniforms.uCloudT = CLOUD_T; shader.uniforms.uSurf = SURFACE; shader.uniforms.uSurfSun = SURFACE_SUN;
+    shader.vertexShader = patch(shader.vertexShader, ['#include <common>', 'attribute float aLandW; attribute float aTread; varying float vLandW; varying vec3 vGW; varying float vTread;'],
+      ['#include <begin_vertex>', 'vLandW = aLandW; vTread = aTread; vGW = (modelMatrix * vec4(transformed, 1.)).xyz;']);
+    shader.fragmentShader = patch(shader.fragmentShader, ['#include <common>', 'uniform sampler2D uLand; uniform vec4 uLandBox; uniform float uLandOn; uniform float uCloudT; uniform vec4 uRoots[24]; uniform float uRootN; varying float vLandW; varying vec3 vGW; varying float vTread;\nuniform sampler2D uPbrA, uPbrN; uniform float uPbrOn;\nfloat bfPbrW = 0.; float bfPbrR = .95; vec3 bfPbrN = vec3(0., 0., 1.);\n' + GW_NOISE_GLSL + CROP_GROW_GLSL + SURFACE_GLSL + PBR_GLSL + (m.defines.LITTER !== undefined ? CANOPY_GLSL + '\nuniform float uLitter;\n' : '') + LAND_FN],
+      ['#include <roughnessmap_fragment>', 'roughnessFactor = mix(roughnessFactor, bfPbrR, bfPbrW);'],
+      ['#include <emissivemap_fragment>', `        #if defined(DESERT) && !defined(LOWQ)
+        {
+          // [evidence 27 Nov] the cliffs as layered rock (the photos' buttes are beds of red and pale sandstone, ledges
+          // and overhang shadows, varnish streaks — the 12.8 m ground read as smooth orange hills): per pixel on the steep
+          // ground, beds ~2.6 m deep wandering with the land, each its own shade; a shadow line under each bed; streaks
+          // down the face; the bed tops tilted up in the light. Fades with distance and where the beds get finer than a pixel.
+          vec3 nW = normalize(cross(dFdx(vGW), dFdy(vGW))); if (nW.y < 0.) nW = -nW;
+          float steep = smoothstep(.1, .3, 1. - nW.y);   // (25°–45° and steeper: the 12.8 m ground softens the real faces)
+          if (steep > .001) {
+            float camD = length(vGW - cameraPosition);
+            float y = vGW.y + gwN(vGW.xz * .02) * 6. + gwN(vGW.xz * .11) * 1.2;
+            float yb = y / 2.6, bedI = floor(yb), f = fract(yb);
+            float aa = 1. - smoothstep(.25, .7, fwidth(yb));   // (beds finer than a pixel: their mean)
+            float bed = gwH(vec2(bedI, 3.7));
+            vec3 bc = bed < .62 ? vec3(.39, .125, .068) : bed < .9 ? vec3(.55, .3, .155) : vec3(.63, .53, .38);   // (linear: red sRGB 168/99/74, pale 196/148/110, white 208/192/165)
+            bc *= .86 + .22 * gwH(vec2(bedI, 9.1));
+            float ledge = smoothstep(0., .08, f) * (1. - smoothstep(.86, 1., f));
+            float varn = smoothstep(.55, .85, gwN(vec2(dot(vGW.xz, vec2(.71, .71)) * .35, vGW.y * .025)));
+            vec3 rock = bc * mix(1., mix(.62, 1., ledge), aa) * (1. - .3 * varn);
+            float fade = 1. - smoothstep(1800., 4200., camD);
+            vec3 mean = vec3(.43, .18, .09) * .9;
+            diffuseColor.rgb = mix(diffuseColor.rgb, mix(mean, rock, aa), steep * mix(.5, .85, fade));
+            float dfy = (smoothstep(0., .08, f) - smoothstep(.86, 1., f)) * aa;
+            normal = normalize(normal + (viewMatrix * vec4(0., dfy * .55 * steep * fade, 0., 0.)).xyz);
+          }
+        }
+        #endif`],
+      ['#include <normal_fragment_maps>', `        ${PBR_NORMAL_GLSL}
+        #ifndef LOWQ
+        {
+          // the ground's small relief near the camera (the height grid is 12.8 m: hummocks, ruts and hollows of 1–6 m
+          // in the light alone, no vertices — user, 24 Nov: "finer ground near the road")
+          float rd = 1. - smoothstep(40., 160., length(vGW - cameraPosition));
+          if (rd > 0.) {
+            vec2 p = vGW.xz * .32; float e = .35;
+            float h0 = gwN(p) + gwN(p * 2.7 + 7.) * .45, hx = gwN(p + vec2(e, 0.)) + gwN((p + vec2(e, 0.)) * 2.7 + 7.) * .45, hz = gwN(p + vec2(0., e)) + gwN((p + vec2(0., e)) * 2.7 + 7.) * .45;
+            vec3 g = vec3(h0 - hx, 0., h0 - hz) * .55 * rd;
+            normal = normalize(normal + (viewMatrix * vec4(g, 0.)).xyz);
+          }
+        }
+        #endif`],
+      ['#include <color_fragment>', `        int sdCh = 2;
+        if (uLandOn > .5 && vLandW > .01) {
+          vec2 size = uLandBox.zw - uLandBox.xy;
+          #ifdef LOWQ
+          vec2 uv = (vGW.xz - uLandBox.xy) / size;
+          float k = floor(texture2D(uLand, uv).r * 255. + .5);
+          float n = gwN(vGW.xz * .35);
+          #else
+          // the cover read through a wander (±3.5 m) and a scatter of grains (±3 m, 0.4 m grains): the edge between two
+          // covers a ragged, feathered strip where each creeps into the other, not a 6 m staircase (user, 24 Nov)
+          vec2 gr = floor(vGW.xz * 2.5);
+          vec2 uv0 = (vGW.xz - uLandBox.xy) / size;
+          // (an old-growth hero area's covers — dark litter beside bright hay — read the grains as a checker up close:
+          //  there the edge only wanders, a soft ragged line, no scatter)
+          float kh = floor(texture2D(uLand, uv0).r * 255. + .5), grains = kh > 29.5 && kh < 33.5 ? 0. : 0.;   // ([tester feedback 29 Nov] the scatter off: the covers blend instead)
+          #ifdef SOFTCOVER
+          grains = 0.;
+          #endif
+          vec2 uv = uv0 + ((vec2(gwN(vGW.xz * .21), gwN(vGW.xz * .21 + 19.)) - .5) * 7. + (vec2(gwN(vGW.xz * .9 + 5.), gwN(vGW.xz * .9 + 23.)) - .5) * (6. - grains) * .5 + (vec2(gwH(gr + 3.1), gwH(gr + 8.7)) - .5) * grains * (1. - smoothstep(60., 220., length(vGW - cameraPosition)))) / size;
+          float k = floor(texture2D(uLand, uv).r * 255. + .5);
+          // water isn't wobbled: a canal or a creek is only a few cells wide, and the wobble broke it into pools
+          // (user, 22 Nov: "the water in the canal … is cutting out")
+          float k0 = floor(texture2D(uLand, uv0).r * 255. + .5);
+          if (k0 > 2.5 && k0 < 3.5) k = 3.; else if (k > 2.5 && k < 3.5) k = k0;
+          float n = gwN(vGW.xz * .35) * .6 + gwN(vGW.xz * 2.3) * .4;
+          #endif
+          vec3 lc = bfLand(k, n);
+          float cw = 1.;
+          #ifndef LOWQ
+          {
+            // [tester feedback 29 Nov] "different patches are rough and have harsh transitions" (the Erie Canal; chose
+            // soft blends at edges): where another cover lies within 3 m (eight taps round the wandered point), this one
+            // blends into it — half and half on the line itself, nothing 3 m in — the blend's edge broken by a little
+            // noise, so a change of cover is a 4–6 m feathered strip, not a hard ragged line (the scatter of grains is off)
+            float kB = -1., cB = 0.;
+            if (k < 2.5 || k > 3.5) for (int q = 0; q < 8; q++) {
+              float ang = float(q) * .7853982 + .39;
+              float kq = floor(texture2D(uLand, uv + vec2(cos(ang), sin(ang)) * 3. / size).r * 255. + .5);
+              if (abs(kq - k) > .5 && abs(kq - 3.) > .5) { if (kB < 0.) kB = kq; if (abs(kq - kB) < .5) cB += 1.; }
+            }
+            if (cB > 0.) {
+              float wB = clamp(cB / 8. + (gwN(vGW.xz * .45 + 3.) - .5) * .3 + (gwN(vGW.xz * 1.9) - .5) * .12, 0., 1.);
+              vec3 lb = bfLand(kB, n);
+              if (lc.x >= 0. && lb.x >= 0.) lc = mix(lc, lb, wB);
+              else if (lb.x >= 0.) { lc = lb; cw = wB; }
+              else if (lc.x >= 0.) cw = 1. - wB;
+            }
+          }
+          #endif
           #ifdef DESERT
           // [out-west] the red-rock covers (tools/pgh_city.py DESERT_LAND): the ground's own sand and sandstone show through
           // (lc stays unset) — pinyon-juniper duff a shade darker with needle litter, sage flats flecked grey-green, the
@@ -259,26 +309,6 @@ export function groundMaterial(low = false, rural = false, soft = false, desert 
             diffuseColor.rgb = mix(diffuseColor.rgb, pow(vec3(.27, .24, .21), vec3(2.2)) * (.8 + .4 * lump), crust * .55 * vLandW);
           }
           #endif
-          #ifdef NYGRASS
-          // the rural maps in early fall (user, 22 Nov: "grass + farms need to improve"): corn gone tan, soybeans gold,
-          // and the grass close by with blades in it — lawns mown in stripes, pastures and hay tufted, with dry patches
-          if (k > 19.5 && k < 23.5) lc = mix(lc, lc.g > .3 ? vec3(.5, .46, .25) : lc, .55);
-          if (k > 9.5 && k < 10.5) {
-            vec2 fc = floor((vGW.xz + (vec2(gwN(vGW.xz * .004), gwN(vGW.xz * .004 + 9.)) - .5) * 130. + (vec2(gwN(vGW.xz * .013 + 4.), gwN(vGW.xz * .013 + 7.)) - .5) * 26.) / vec2(165., 120.));
-            float f = gwH(fc + 7.3);
-            if (f < .3) lc = mix(lc, vec3(.5, .46, .25), .6); else if (f < .48) lc = mix(lc, vec3(.62, .55, .24), .7);
-          }
-          bool grassy = (k > .5 && k < 1.5) || (k > 6.5 && k < 8.5) || (k > 10.5 && k < 11.5) || (k > 27.5 && k < 28.5);
-          if (lc.x >= 0. && grassy) {
-            float gd = 1. - smoothstep(.02, .16, max(fwidth(vGW.x), fwidth(vGW.z)));   // near: blades; far: their mean
-            float bl = gwN(vGW.xz * 7.3) * .55 + gwN(vGW.xz * 21.) * .45;
-            lc *= 1. + (bl - .5) * .28 * gd;
-            float dry = smoothstep(.62, .8, gwN(vGW.xz * .045 + 13.)) * (k > 7.5 && k < 8.5 ? .35 : 1.);
-            lc = mix(lc, vec3(.6, .57, .34), dry * .45);                                   // dry, gone-over patches
-            if (k > 7.5 && k < 8.5) { vec2 yc = floor(vGW.xz / 30.); float ya = gwH(yc + 3.) * 3.1416; lc *= 1. + .07 * sign(sin(dot(vGW.xz, vec2(cos(ya), sin(ya))) * 3.4)) * gd * step(.25, gwH(yc + 4.)); }   // a lawn's mown stripes, each yard its own way
-            if (k > 10.5 && k < 11.5 || k > 27.5) lc = mix(lc, lc * vec3(1.05, .98, .85), smoothstep(.55, .75, gwN(vGW.xz * .5)) * .5);   // tussocks, seed heads
-          }
-          #endif
           if ((k > 1.5 && k < 2.5) || (k > 29.5 && k < 31.5) || (k > 32.5 && k < 33.5)) sdCh = 1;   // (the woods' floor: stone dust and grit, not turf)
           // (the ground's tint carried into the cover is a ratio to the green ground's mean: on the desert's red sand it
           //  came out (1.4, .9, 1.4) — every lot and paved yard in Out West magenta [evidence 27 Nov, pixel probe: code 0,
@@ -287,7 +317,7 @@ export function groundMaterial(low = false, rural = false, soft = false, desert 
           #ifdef DESERT
           tintOff = 1.;
           #endif
-          if (lc.x >= 0.) diffuseColor.rgb = mix(diffuseColor.rgb, pow(lc, vec3(2.2)) * mix(clamp(diffuseColor.rgb / vec3(.25, .39, .14), .6, 1.4), vec3(1.), tintOff), vLandW * (k > 19.5 || (k > 1.5 && k < 2.5) ? .95 : .85));   // (CNY's fields: their own colour, less of the ground's tint)
+          if (lc.x >= 0.) diffuseColor.rgb = mix(diffuseColor.rgb, pow(lc, vec3(2.2)) * mix(clamp(diffuseColor.rgb / vec3(.25, .39, .14), .6, 1.4), vec3(1.), tintOff), vLandW * cw * (k > 19.5 || (k > 1.5 && k < 2.5) ? .95 : .85));   // (CNY's fields: their own colour, less of the ground's tint)
           #ifdef LITTER
           // [zwift-look] fall's leaves on the grass (leafLitter effect): thickest under the crowns (the canopy map near the
           // camera), a light scatter everywhere, drifts here and there; flecks near, their colour's mean farther off
@@ -365,6 +395,6 @@ export function groundMaterial(low = false, rural = false, soft = false, desert 
         diffuseColor.rgb *= 1. - .2 * smoothstep(.55, .75, gwN((vGW.xz + uCloudT * vec2(3., 1.2)) * .0025));   // a cloud's shadow drifting over (user, 23 Nov)
         #endif`]);
   };
-  m.customProgramCacheKey = () => `pgh-ground-land-23${low ? '-low' : ''}${rural ? '-ny2' : ''}${desert ? '-desert' : ''}`;
+  m.customProgramCacheKey = () => `pgh-ground-land-24${low ? '-low' : ''}${rural ? '-ny2' : ''}${desert ? '-desert' : ''}`;
   return m;
 }

@@ -116,11 +116,11 @@ function rowCopier() {
   const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat); quad.frustumCulled = false;
   const scene = new THREE.Scene(); scene.add(quad); const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   let first = true;
-  const copy = (r, tex, atlas, y, h, last) => {
+  const copy = (r, tex, atlas, y, h, last, x = 0, w = atlas.width) => {
     // (the atlas's storage is made with its mip levels on the first copy; the in-between copies skip the rebuild)
     atlas.texture.generateMipmaps = first || last; first = false;
     mat.uniforms.t.value = tex;
-    r.setRenderTarget(atlas); r.setScissorTest(true); r.setViewport(0, y, atlas.width, h); r.setScissor(0, y, atlas.width, h);
+    r.setRenderTarget(atlas); r.setScissorTest(true); r.setViewport(x, y, w, h); r.setScissor(x, y, w, h);
     r.render(scene, cam); r.setScissorTest(false);
     atlas.texture.generateMipmaps = true;
   };
@@ -345,9 +345,14 @@ export class TreeEngine {
     // (user, 23 Nov: "On high, still have the same crashing issues" — High's 256 px cells made a 3072 × 13824 atlas,
     // ~226 MB with its mipmaps, on a phone): the atlas kept to a memory budget, a phone's or tablet's far smaller
     const nav = globalThis.navigator, ua = nav?.userAgent || '', mobile = /iPhone|iPad|iPod|Android|Mobile/.test(ua) || (/Macintosh/.test(ua) && nav.maxTouchPoints > 1);
-    const budgetPx = (mobile ? 56e6 : 140e6) / (4 * 1.34), fit = Math.floor(Math.sqrt(budgetPx / (ANGLES * Math.max(1, list.length))) / 8) * 8;
-    const cell = TREES_2D ? Math.max(64, Math.min(CELL_2D[quality] || 192, fit, Math.floor(max / Math.max(1, list.length)), Math.floor(max / ANGLES))) : quality === 'low' ? 64 : quality === 'ultra' ? 192 : quality === 'high' ? 160 : 128;
-    const W = cell * ANGLES, H = cell * list.length;
+    // ([tester feedback 29 Nov] more shapes and kinds: ~120 rows on CNY — the desktop budget raised a little, and the
+    //  rows laid out in blocks side by side once a single column would pass the GPU's texture height: a row's cell
+    //  had been capped at maxTextureSize ÷ rows, 136 px)
+    const budgetPx = (mobile ? 56e6 : 190e6) / (4 * 1.34), fit = Math.floor(Math.sqrt(budgetPx / (ANGLES * Math.max(1, list.length))) / 8) * 8;
+    const cell = TREES_2D ? Math.max(64, Math.min(CELL_2D[quality] || 192, fit, Math.floor(max / ANGLES))) : quality === 'low' ? 64 : quality === 'ultra' ? 192 : quality === 'high' ? 160 : 128;
+    const cols = Math.max(1, Math.min(Math.floor(max / (cell * ANGLES)), Math.ceil(list.length * cell / max))), per = Math.ceil(list.length / cols);
+    const W = cell * ANGLES * cols, H = cell * per, RW = cell * ANGLES;
+    this.atlasCols = cols; this.atlasPer = per;
     // (laptops and desktops: the photos taken with 4× MSAA — smoother leaf edges in the atlas, so a near card's
     //  crown isn't a staircase of texels: user, 24 Nov)
     // [evidence 27 Nov] the photos are taken a row at a time in a small target (W × cell, with the MSAA and the depth
@@ -355,7 +360,7 @@ export class TreeEngine {
     // at 133 MB with its mipmaps, and behind it a 4-sample colour and depth buffer the size of the whole atlas (~8 B ×
     // 4 samples a texel: ~0.8 GB at High) kept for the life of the map; the mipmaps are built once, not after every photo
     const rt = new THREE.WebGLRenderTarget(W, H, { generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false });
-    const rowRT = new THREE.WebGLRenderTarget(W, cell, { generateMipmaps: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, samples: mobile ? 0 : 4 });
+    const rowRT = new THREE.WebGLRenderTarget(RW, cell, { generateMipmaps: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, samples: mobile ? 0 : 4 });
     const copy = rowCopier();
     this.atlasSize = [W, H];
     const scene = new THREE.Scene();
@@ -369,7 +374,7 @@ export class TreeEngine {
     r.setClearColor(0x000000, 0); r.autoClear = false;
     const cam = new THREE.OrthographicCamera(-1, 1, 1, 0, .1, 400);
     list.forEach((e, row) => {
-      r.setRenderTarget(rowRT); r.setScissorTest(false); r.setViewport(0, 0, W, cell); r.clear(); r.setScissorTest(true);
+      r.setRenderTarget(rowRT); r.setScissorTest(false); r.setViewport(0, 0, RW, cell); r.clear(); r.setScissorTest(true);
       const t = e.pools[0], g = [], b = e.box, half = Math.max(-b.min.x, b.max.x, -b.min.z, b.max.z) * 1.02, top = b.max.y * 1.01;
       for (const im of t) { const m = new THREE.Mesh(im.geometry, im.material.map ? leafM : im.material.userData.orig || woodM); g.push(m); scene.add(m); }
       e.imp = { row, half, top };
@@ -383,7 +388,7 @@ export class TreeEngine {
         r.render(scene, cam);
       }
       for (const m of g) scene.remove(m);
-      copy(r, rowRT.texture, rt, row * cell, cell, row === list.length - 1);
+      copy(r, rowRT.texture, rt, (row % per) * cell, cell, row === list.length - 1, Math.floor(row / per) * RW, RW);
     });
     rowRT.dispose();
     // [fidelity step 6] the impostors' normals (laptops and desktops): every photo again at half size, each texel the
@@ -392,7 +397,7 @@ export class TreeEngine {
     let rtN = null;
     if (!mobile) {
       const cN = Math.max(32, cell >> 1);
-      rtN = new THREE.WebGLRenderTarget(cN * ANGLES, cN * list.length, { generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false });
+      rtN = new THREE.WebGLRenderTarget(cN * ANGLES * cols, cN * per, { generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false });
       const rowN = new THREE.WebGLRenderTarget(cN * ANGLES, cN, { generateMipmaps: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
       const NV = 'varying vec3 vN; varying vec2 vUv; void main() { vN = normalize(mat3(modelMatrix) * normal); vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }';
       const woodN = new THREE.ShaderMaterial({ vertexShader: NV, fragmentShader: 'varying vec3 vN; varying vec2 vUv; void main() { gl_FragColor = vec4(normalize(vN) * .5 + .5, 0.); }' });
@@ -414,7 +419,7 @@ export class TreeEngine {
           r.render(scene, cam);
         }
         for (const m of g) scene.remove(m);
-        copy(r, rowN.texture, rtN, row * cN, cN, row === list.length - 1);
+        copy(r, rowN.texture, rtN, (row % per) * cN, cN, row === list.length - 1, Math.floor(row / per) * cN * ANGLES, cN * ANGLES);
       });
       rowN.dispose(); woodN.dispose(); leafN.dispose();
     }

@@ -19,11 +19,13 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z);
 /** The profile's stations: [m from the road edge, colour]; heights from profileY. */
 const DITCH = [
   [.2, '#9a9479'],    // sandy lip: winter sand and gravel swept off the road
-  [.9, '#7a9d44'],    // mowed shoulder
-  [1.9, '#6f9240'],   // foreslope
-  [2.5, '#5a783a'],   // the bottom: damp, darker
-  [3.1, '#6b8c3e'],   // backslope
-  [3.8, '#82944a'],   // the berm: rougher, unmowed
+  // ([tester feedback 29 Nov] "harsh transitions": the stations closer in tone — the shoulder less lime, the bottom
+  //  less dark — so the strip reads as one gently shaded swale, not bands)
+  [.9, '#74944a'],    // mowed shoulder
+  [1.9, '#6d8e43'],   // foreslope
+  [2.5, '#62813e'],   // the bottom: damp, darker
+  [3.1, '#6a8a41'],   // backslope
+  [3.8, '#788f48'],   // the berm: rougher, unmowed
   [4.8, '#7ea045'],   // back down into the field
 ];
 /** [out-west] The desert's: the same profile in red sand and gravel, the bottom a darker wash (no mown grass). */
@@ -39,6 +41,13 @@ export function profileY(d, rY, base) {
 /** Whether a ditch can be cut here: the ground a shelf under the road (not an embankment, not up at the road). */
 export function ditchFits(rY, base) { const drop = rY - base; return drop > .22 && drop < 1.25; }
 
+const _edge = new THREE.Color();
+/** A smooth value noise (0–1) for the strips' slow shading. */
+function smooth(x, z) {
+  const i = Math.floor(x), j = Math.floor(z), u = x - i, v = z - j, f = (t) => t * t * (3 - 2 * t), H = (a, b) => hash(a * 127.1 + b * 311.7);
+  const a = H(i, j), b = H(i + 1, j), c = H(i, j + 1), d = H(i + 1, j + 1), fu = f(u), fv = f(v);
+  return a + (b - a) * fu + (c - a) * fv + (a - b - c + d) * fu * fv;
+}
 /**
  * The ditch strips: runs of stations along one side of a road. rows: [{ x, z, nx, nz, rY, base }] (nx, nz: outward);
  * consecutive rows join. Returns a BufferGeometry (vertex colours, smooth across the profile) or null.
@@ -58,9 +67,13 @@ export function ditchGeometry(runs, palette = null) {
         const ka = Math.max(0, k - 1), kb = Math.min(S - 1, k + 1), dd = DITCH[kb][0] - DITCH[ka][0], dy = ys[kb] - ys[ka], l = Math.hypot(dd, dy) || 1;
         const no = -dy / l, nu = dd / l;
         nor.push(r.nx * no, nu, r.nz * no);
-        const h = hash(r.x * .37 + r.z * .91 + k * 3.1);
-        c.set(palette ? palette[k] : DITCH[k][1]).multiplyScalar(.9 + h * .2);
-        if (k === 3 && h < .3) c.lerp(new THREE.Color('#5d5a3e'), .5);   // a muddy stretch where the water stands
+        // ([tester feedback 29 Nov] "harsh transitions": the shade drifts along the road in a slow noise, not a new
+        //  random shade every row; a muddy stretch fades in and out; and the strip's outer stations take on the ground
+        //  beyond (r.edge: its cover's colour), so the strip's edge melts into the field instead of a line)
+        const h = smooth(r.x * .11 + k * .7, r.z * .11), mud = smooth(r.x * .05 + 9.1, r.z * .05 - 3.3);
+        c.set(palette ? palette[k] : DITCH[k][1]).multiplyScalar(.92 + h * .16);
+        if (k === 3) c.lerp(new THREE.Color('#5d5a3e'), .35 * Math.max(0, Math.min(1, (mud - .55) / .2)));
+        if (r.edge && k >= 4) c.lerp(_edge.set(r.edge), k === 4 ? .2 : k === 5 ? .5 : .88);
         col.push(c.r, c.g, c.b);
       }
     }

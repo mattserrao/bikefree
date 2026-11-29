@@ -16,13 +16,13 @@ export const ANGLES = 12;
 export function impostorMaterial(atlas, rows, W, H, o) {
   const m = new THREE.ShaderMaterial({
     fog: true,
-    uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { uAtlas: { value: atlas }, uRows: { value: rows }, uNow: { value: 0 }, uAtlasSize: { value: new THREE.Vector2(W, H) }, uNorm: { value: null }, uRelight: { value: 0 }, uSunNow: { value: new THREE.Vector3(0, 1, 0) }, uSunBake: { value: new THREE.Vector3(0, 1, 0) }, uTrans: { value: new THREE.Vector4(1, .85, .55, 0) } }]),
+    uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { uAtlas: { value: atlas }, uRows: { value: o.atlasPer ?? rows }, uCols: { value: o.atlasCols ?? 1 }, uNow: { value: 0 }, uAtlasSize: { value: new THREE.Vector2(W, H) }, uNorm: { value: null }, uRelight: { value: 0 }, uSunNow: { value: new THREE.Vector3(0, 1, 0) }, uSunBake: { value: new THREE.Vector3(0, 1, 0) }, uTrans: { value: new THREE.Vector4(1, .85, .55, 0) } }]),
     vertexShader: /* glsl */`
         attribute vec4 iA; attribute vec4 iB; attribute float iT; attribute vec2 iS;   // iA: x, y, z, rotation; iB: width, height, row, tint; iT: when its tile came; iS: its swap (when, 0 hidden / 1 shown / 2 in / 3 out)
         attribute vec2 iL;    // [zwift-look] the lean: the top's offset per metre up (x, z)
         attribute vec3 iH;    // [plants phase 1] a colour tint (r, g, b): one shrub's shape serves several plants
         attribute float iC;   // a trunk cut (m above the base; 0: none): below it, near the camera, a 3D trunk stands in
-        uniform float uRows; uniform float uNow;
+        uniform float uRows; uniform float uCols; uniform float uNow;
         uniform sampler2D uGain; uniform vec3 uSunNow;   // [tree-match 29 Nov] card-match.js: per row, the gain from the front, the side and the back
         varying vec3 vGain;
         varying vec2 vUv; varying vec2 vUv2; varying float vBlend; varying float vKeep; varying float vOut; varying float vTint; varying vec3 vHue;
@@ -48,8 +48,10 @@ export function impostorMaterial(atlas, rows, W, H, o) {
           // the two photos either side of the view, and how far between (the card blends them)
           float fa = a / 6.2831853 * ${ANGLES}., f0 = mod(floor(fa), ${ANGLES}.), f1 = mod(f0 + 1., ${ANGLES}.);
           vBlend = fract(fa);
-          vUv = vec2((f0 + uv.x) / ${ANGLES}., (iB.z + uv.y) / uRows);
-          vUv2 = vec2((f1 + uv.x) / ${ANGLES}., (iB.z + uv.y) / uRows);
+          // (the rows in blocks of uRows, side by side: tree-engine.js _impostors)
+          float blk = floor((iB.z + .5) / uRows), rr = iB.z - blk * uRows;
+          vUv = vec2((blk * ${ANGLES}. + f0 + uv.x) / (${ANGLES}. * uCols), (rr + uv.y) / uRows);
+          vUv2 = vec2((blk * ${ANGLES}. + f1 + uv.x) / (${ANGLES}. * uCols), (rr + uv.y) / uRows);
           // (iB.w: the tint, plus 10 × a colour grade — 1 a hero woods' tree, 2 its understory: old-growth.js)
           vGrade = floor(iB.w / 10.); vTint = iB.w - vGrade * 10.; vHue = iH;
           vec3 p = o + right * position.x * iB.x + vec3(0., position.y * iB.y, 0.);
@@ -166,7 +168,7 @@ export function impostorMaterial(atlas, rows, W, H, o) {
   gain.minFilter = gain.magFilter = THREE.NearestFilter; gain.needsUpdate = true;
   m.uniforms.uGain = { value: gain };   // (the shared detail texture: a blank until loaded)
   m.alphaToCoverage = !!o.msaa;
-  m.customProgramCacheKey = () => `tree-engine-impostor-20-${o.ft}-${o.msaa ? 1 : 0}`;
+  m.customProgramCacheKey = () => `tree-engine-impostor-21-${o.ft}-${o.msaa ? 1 : 0}`;
   if (o.normAtlas) { const U = m.uniforms; U.uNorm.value = o.normAtlas.texture; U.uRelight.value = 1; U.uSunBake.value.copy(o.bakeSun); }
   return m;
 }
