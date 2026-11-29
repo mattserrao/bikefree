@@ -193,12 +193,7 @@ export function cnyLandmarkModels({ S, N, glows, plan, ground, local, L, Wa = nu
             S.triangle(V(bx + .04, y - .02, bz), V(bx - .04, y - .02, bz), V(bx + Math.cos(an) * .18, y + len, bz + Math.sin(an) * .18));
           }
         }
-        // a bench on the berm every ~300 m, facing the water
-        if (berm && A.length > 4 && B.length > 4 && hsh(i * 13 + 5) < .028) {
-          const p = a, o = wOf(p, sd) + 2.4, y = p.y + H + .02, cx = p.x + p.nx * sd * o, cz = p.z + p.nz * sd * o, yaw = Math.atan2(p.dx, p.dz);
-          S.color('#6b5137'); S.box(cx, y + .42, cz, .42, .06, 1.6, yaw); S.box(cx + p.nx * sd * .2, y + .48, cz + p.nz * sd * .2, .06, .45, 1.6, yaw);
-          S.color('#3f3a34'); for (const e of [-.65, .65]) S.box(cx + p.dx * e, y, cz + p.dz * e, .4, .42, .08, yaw);
-        }
+        // (no benches on the berm: user, 29 Nov, "remove benches instead" — they sat sunk in the bank)
       }
     }
     // lily pads: clusters by the edges, every 50 m or so
@@ -370,7 +365,7 @@ export function cnyLandmarkModels({ S, N, glows, plan, ground, local, L, Wa = nu
         (shared.canals ||= []).push([S2, wOf]);
         if (shared.boats) shared.boats = shared.boats.filter((b) => !mooredBoat(b, S2, wOf));   // (the tour boat, on its canal)
         // the docks (OSM's pier and canoe launches on the canal — Camillus Erie Canal Park by Sims' Store, the aqueduct,
-        // Munro Park and the launches east): a plank dock out from the bank, posts, a ladder, a bench at the root;
+        // Munro Park and the launches east): a plank dock out from the bank, posts, a ladder;
         // people fishing off them (graph-life's locals; user, 23 Nov: "locations where people should be fishing from")
         for (const [la, lo, big] of CANAL_DOCKS) {
           const q = local(la, lo); let best = null, bd = 25;
@@ -384,7 +379,6 @@ export function cnyLandmarkModels({ S, N, glows, plan, ground, local, L, Wa = nu
           S.color('#7f6c55'); for (let a = -.1; a < L0; a += .55) { const p = at(a, 0); S.box(p.x, yD + .002, p.z, W0 - .05, .01, .04, yaw); }
           S.color('#5d5346'); for (const a of [.2, L0 - .2]) for (const b of [-W0 / 2 + .1, W0 / 2 - .1]) { const p = at(a, b); S.cylinder(p.x, best.y - 1.6, p.z, .1, 2.1, 6); }
           { const p = at(L0 - .1, W0 / 2 - .3); S.color('#9aa0a6'); for (const b of [-.2, .2]) { const r = at(L0 - .1, W0 / 2 - .3 + b); S.box(r.x, best.y - .6, r.z, .04, 1.25, .04, yaw); } for (let h = 0; h < 3; h++) S.box(p.x, best.y - .4 + h * .3, p.z, .44, .03, .03, yaw); }
-          if (big) { const p = at(-.9, 0); S.color('#6b5137'); S.box(p.x, yD + .38, p.z, 1.6, .06, .45, yaw); }
           if (L.lifeSpots) for (let k = 0; k < (big ? 2 : 1); k++) { const p = at(L0 - .55, (k - (big ? .5 : 0)) * 1.1); L.lifeSpots.push({ x: p.x, z: p.z, y: yD, yaw: Math.atan2(-n.x, -n.z), kind: 'fish' }); }
         }
       }

@@ -394,6 +394,17 @@ export class GraphCity {
     return best;
   }
   /** Is (x, z) on a way (within `margin` of its edge)? */
+  /** In one of OSM's parking lots (within pad m of it)? (the tile's and its neighbours' lots) */
+  _inLot(x, z, pad = 0) {
+    const i0 = Math.floor(x / TILE), j0 = Math.floor(z / TILE);
+    for (let i = i0 - 1; i <= i0 + 1; i++) for (let j = j0 - 1; j <= j0 + 1; j++) for (const ring of this.lots.get(`${i},${j}`) || []) {
+      let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity; for (const p of ring) { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); z0 = Math.min(z0, p.z); z1 = Math.max(z1, p.z); }
+      if (x < x0 - pad || x > x1 + pad || z < z0 - pad || z > z1 + pad) continue;
+      if (inRing(ring, x, z)) return true;
+      if (pad > 0) for (const [ox, oz] of [[pad, 0], [-pad, 0], [0, pad], [0, -pad]]) if (inRing(ring, x + ox, z + oz)) return true;
+    }
+    return false;
+  }
   onRoad(x, z, margin = 0.5) { const r = this.roadNear(x, z, margin); return !!r && r.d < r.half + margin; }
   /** Rural maps: built up enough for street lamps (a village or a suburban street): houses all round within ~40 m. */
   _suburb(x, z) {
@@ -756,8 +767,18 @@ export class GraphCity {
     //  card within 10 m, where it would be all magnified blur)
     const nearCf = (x, z) => { const r = this.roadNear(x, z, 11); return !!(r && r.e._cf && r.d - r.half < 10); };
     // (extra — [zwift-look] park planting: { lean: [lx, lz] the top's offset per metre up, overhang: may reach over the way })
+    // (a planted tree never on pavement — a parking lot, a plaza — except a street tree on its sidewalk beside the road,
+    //  or a tree OSM maps there: user, 29 Nov, "Sims store has a tree in the parking lot")
+    let mappedNow = false;
+    const offPaving = (x, z, role) => {
+      if (mappedNow) return true;
+      if (this._inLot(x, z, 1.5)) return false;   // (OSM's parking lots: drawn as asphalt over whatever the land cover says)
+      if (this.landAt(x, z) !== LAND.paved) return true;
+      if (role !== 'street') return false;
+      const r = this.roadNear(x, z, 6); return !!r && r.d > r.half + .5;
+    };
     const tree = (x, z, role, seed, age = null, extra = null) => {
-      if (nearCf(x, z)) return false;
+      if (nearCf(x, z) || !offPaving(x, z, role)) return false;
       const r1 = hash(seed * 7.13 + 1), r2 = hash(seed * 3.71 + 2), r3 = hash(seed * 9.17 + 3), r4 = hash(seed * 1.93 + 4);
       // ~6% dead (user, 23 Nov): snags in the woods, wet ground, hedgerows and pastures, a few by the road; none in yards or on streets
       const dead = role !== 'yard' && role !== 'street' && role !== 'osm' && (kit.snag || kit.deadpj) && hash(seed * 5.37 + 9) < (this.desert ? .04 : .06);
@@ -805,7 +826,9 @@ export class GraphCity {
       }
     }
     // OSM's mapped trees
-    for (const p of this.osmTrees.get(t.key) || []) tree(p.x, p.z, MIX.osm ? 'osm' : this.urban(p.x, p.z) ? 'yard' : 'woods', Math.round(p.x * 7 + p.z * 13));   // (a map's own mix for them: NYC's elms and planes)
+    mappedNow = true;
+    for (const p of this.osmTrees.get(t.key) || []) tree(p.x, p.z, MIX.osm ? 'osm' : this.urban(p.x, p.z) ? 'yard' : 'woods', Math.round(p.x * 7 + p.z * 13));
+    mappedNow = false;   // (a map's own mix for them: NYC's elms and planes)
     // street trees in the villages (the urban streets with a sidewalk or a verge)
     for (const piece of W.tiles.get(t.key)?.pieces || []) {
       if (due()) yield;
@@ -1589,13 +1612,21 @@ export class GraphCity {
       const fn = FURNITURE[POINT_FN[p.kind]]; if (!fn) continue;
       let { x, z } = p;
       const r = this.roadNear(x, z, 8);
+      // (no benches by the trails and paths — they read sunk into the verge: user, 29 Nov, "remove benches instead")
+      if (p.kind === 'bench' && (!r || !ROADS.has(r.e.kind))) continue;
       let yaw = 0, y;
       if (r) {
-        const nx = -r.dz, nz = r.dx, side = Math.sign((x - r.px) * nx + (z - r.pz) * nz) || 1;
+        const nx = -r.dz, nz = r.dx; let side = Math.sign((x - r.px) * nx + (z - r.pz) * nz) || 1;
         const edge = r.half + (W.walkOf ? Math.min(W.walkOf(r.e), 1.6) : 0) + 0.7;
         if (r.d < edge) { x = r.px + nx * side * edge; z = r.pz + nz * side * edge; }
+        // (one mapped on the canal's side of the towpath stood in the bank, which is built up over the ground there:
+        //  user, 29 Nov, "benches are sunk into the ground" — it goes on the towpath's other side, facing the water)
+        // (facing the trail, so over it to the canal)
+        if (canalAt(x, z, 2.5)) { side = -side; x = r.px + nx * side * edge; z = r.pz + nz * side * edge; }
         yaw = Math.atan2(-nx * side, -nz * side);   // +z (the piece's front) towards the road
-        y = (W.walkOf && W.walkOf(r.e) && r.d < r.half + W.walkOf(r.e) + 1) ? r.y + 0.15 : W.surfaceH(x, z);
+        // (off the pavement: on the ground as it's drawn — the surface's height eases to the way's level beside it, up to
+        //  ~0.2 m under the ground mesh there)
+        y = (W.walkOf && W.walkOf(r.e) && r.d < r.half + W.walkOf(r.e) + 1) ? r.y + 0.15 : Math.max(W.surfaceH(x, z), W._groundH(x, z));
         if (this.onRoad(x, z, 0.2) && !(r.d >= r.half)) continue;
       } else y = W._groundH(x, z);
       if (this.inWater(x, z) || this.host.buildingNear(x, z, 0.3)) continue;
