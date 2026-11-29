@@ -59,6 +59,8 @@ export function installEffects(world, cfg = {}) {
   }).filter(Boolean);
   return {
     names: on.map((e) => e.name),
+    /** [render wave 4] an installed effect's handle (water: { planar }), or null; off counts as none */
+    handle(name) { const e = on.find((x) => x.name === name && !x.off); return e ? e.h : null; },
     tick(t, dt) { for (const e of on) if (!e.off) e.h.tick?.(t, dt); },
     /** Turn one effect off or on (the graphics menu): it stops ticking and hides what it draws. */
     set(name, v) { for (const e of on) if (e.name === name) { e.off = !v; e.h.setVisible?.(!!v); } },

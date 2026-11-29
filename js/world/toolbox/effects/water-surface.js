@@ -2,7 +2,8 @@
 // in the water at grazing angles (Fresnel) and the sun's glitter path — on the world's own water material, so every
 // water plane (the main level and each pool) gets it. Options: { ripple: 1 (strength), glint: 1, sky: 0.4 (the most of the sky it shows, at grazing angles) }.
 import * as THREE from '../../../../vendor/three.js';
-import { anchor } from '../core/shader-patch.js';   // [review 27 Nov] T8: a missing shader anchor throws
+import { anchor } from '../core/shader-patch.js';
+import { PREV, SSR_GLSL } from '../atmosphere/post.js';   // [render wave 4] screen-space reflections (from the last frame)   // [review 27 Nov] T8: a missing shader anchor throws
 
 export const waterSurface = {
   install(world, opts = {}) {
@@ -38,6 +39,8 @@ export const waterSurface = {
         if (bg?.isColor) { U.uSky.value.copy(bg); if (world.scene.fog) U.uSky.value.lerp(world.scene.fog.color, 0.3); }
       },
       dispose() { R?.dispose(); U.uWaterOn.value = 0; },
+      /** [render wave 4] the planar reflection drawn (High and Ultra on laptops and desktops): the world then needs no SSR */
+      planar: !!R,
     };
   },
 };
@@ -47,7 +50,7 @@ function install(m, H) {
   const prev = m.onBeforeCompile, prevKey = m.customProgramCacheKey();
   m.onBeforeCompile = (shader, renderer) => {
     prev?.call(m, shader, renderer);
-    Object.assign(shader.uniforms, H.U);
+    Object.assign(shader.uniforms, H.U, PREV);
     shader.vertexShader = shader.vertexShader
       .replace(anchor('#include <common>'), '#include <common>\nvarying vec3 bfWaterP;')
       .replace(anchor('#include <project_vertex>'), '#include <project_vertex>\nbfWaterP = (modelMatrix * vec4(transformed, 1.0)).xyz;');
@@ -57,6 +60,7 @@ varying vec3 bfWaterP;
 uniform float uTime, uRipple, uGlint, uSkyMix;
 uniform vec3 uSunDir, uSunCol, uSky;
 uniform sampler2D tReflect; uniform mat4 uReflectMat; uniform float uReflectOn, uWaterOn;
+${SSR_GLSL}
 // a wave train's slope: amplitude a, wave number k (rad/m), along d, at speed c (m/s)
 vec2 bfWave(vec2 p, vec2 d, float k, float a, float c) { return d * (a * k * cos(dot(p, d) * k - uTime * c * k)); }`)
       .replace(anchor('#include <opaque_fragment>'), `if (uWaterOn > .5) {
@@ -84,9 +88,16 @@ vec2 bfWave(vec2 p, vec2 d, float k, float a, float c) { return d * (a * k * cos
     vec4 rs = texture2D(tReflect, clamp(ruv, 0.002, 0.998));
     mirrored = rs.rgb;   // (the target is cleared to the sky's background: alpha-to-coverage leaves read as specks if blended by alpha)
   }
-  outgoingLight = mix(outgoingLight, mirrored, fres * mix(uSkyMix, max(uSkyMix, 0.75), uReflectOn));
   // the sun's glitter: a sharp highlight broken up by the ripples (wider and softer for a low sun)
   vec3 R = reflect(-V, N);
+  float mirrorK = uReflectOn;
+  if (uReflectOn < .5) {
+    // [render wave 4] no planar reflection (Balanced and lower, phones): the last frame's picture along the reflected
+    // ray, the banks and trees where it finds them, the sky where it doesn't
+    vec4 ssr = bfSSR(bfWaterP + vec3(0., .05, 0.), normalize(vec3(R.x, max(R.y, .02), R.z)));
+    mirrored = mix(mirrored, ssr.rgb, ssr.a); mirrorK = ssr.a;
+  }
+  outgoingLight = mix(outgoingLight, mirrored, fres * mix(uSkyMix, max(uSkyMix, 0.75), mirrorK));
   float s = max(dot(R, uSunDir), 0.0);
   float sparkle = smoothstep(0.35, 1.0, sin(p.x * 3.1 + uTime * 2.3) * sin(p.y * 2.7 - uTime * 1.9) + 0.4 * sin(p.x * 7.3 - p.y * 5.9 + uTime * 3.1));
   float glint = pow(s, 600.0) * 9.0 * (0.25 + 1.5 * sparkle * fine + 0.3 * near) + pow(s, 60.0) * 0.07;
@@ -95,7 +106,7 @@ vec2 bfWave(vec2 p, vec2 d, float k, float a, float c) { return d * (a * k * cos
 }
 #include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => `${prevKey}|bf-water-3`;
+  m.customProgramCacheKey = () => `${prevKey}|bf-water-4`;
   m.needsUpdate = true;
 }
 

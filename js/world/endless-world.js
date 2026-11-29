@@ -656,6 +656,7 @@ export class EndlessWorld {
     this.sky.tick(this.camera, now / 1000);
     this.effects.tick(now / 1000, dt);
     this.rider.update(out.pos, out.fwd, this.crank, src.speed || 0, Math.min(dt, .1), src);
+    this._rideSpeed = src.speed || 0;   // ([render wave 4] the motion blur's speed)
     const tmp = this._leanTmp ||= { pos: new THREE.Vector3(), fwd: new THREE.Vector3(), flat: new THREE.Vector3() };
     this._lean = stepLean(this._lean || 0, leanAlong((s) => this._place(s, LANE, tmp), this.p, src.speed || 0, { minS: 0 }), Math.min(dt, .1));
     this.rider.setLean?.(this._lean);
@@ -689,6 +690,10 @@ export class EndlessWorld {
     this.camera.lookAt(this.camTarget);
   }
   /** Post-processing: desktop High (contact shading, bloom, grade), as the free-ride maps; elsewhere straight to the canvas. */
+  /** [render wave 4] TAA (More graphics), the sea's reflections from the last frame (where it has no planar one), the
+   *  motion blur's speed */
+  _wave4() { const w = this.effects?.handle?.('water'); this.post.setTAA(!!this.gfx?.taa); this.post.setReflect(!!w && !w.planar); }
+  _fx() { return { speed: this._rideSpeed || 0, motionBlur: this.gfx?.motionBlur !== false }; }
   _postOn() { return (this.qualityKey === 'high' || this.qualityKey === 'ultra') && !MOBILE && (this.gfx?.post ?? true); }
   _draw() {
     this._drewOnce = true;
@@ -701,7 +706,8 @@ export class EndlessWorld {
         this.post.setSize(w * this.renderer.getPixelRatio(), h * this.renderer.getPixelRatio());
       }
       this.post.setSamples(msaaFor(this.renderer.getPixelRatio()));   // ([render wave 3, S10])
-      this.post.render(this.scene, this.camera, { bloom: .25, threshold: 1.1, warm: this.golden ? 1 : 0, sharpen: SHARPEN });   // ([render wave 1, V4])
+      this._wave4();
+      this.post.render(this.scene, this.camera, { bloom: .25, threshold: 1.1, warm: this.golden ? 1 : 0, sharpen: SHARPEN, ...this._fx() });   // ([render wave 1, V4])
     } else if (!MOBILE && this.qualityKey !== 'low') {
       // [render wave 1, S1] the plain picture through 4× MSAA (what the canvas's own MSAA drew before)
       if (this.post && this._postAA !== true) { this.post.dispose(); this.post = null; }
@@ -711,7 +717,8 @@ export class EndlessWorld {
         this.post.setSize(w * this.renderer.getPixelRatio(), h * this.renderer.getPixelRatio());
       }
       this.post.setSamples(msaaFor(this.renderer.getPixelRatio()));
-      this.post.render(this.scene, this.camera, { grade: false, sharpen: SHARPEN });
+      this._wave4();
+      this.post.render(this.scene, this.camera, { grade: false, sharpen: SHARPEN, ...this._fx() });
     } else {
       if (this.post) { this.post.dispose(); this.post = null; }
       this.renderer.render(this.scene, this.camera);
