@@ -23,6 +23,8 @@ export function impostorMaterial(atlas, rows, W, H, o) {
         attribute vec3 iH;    // [plants phase 1] a colour tint (r, g, b): one shrub's shape serves several plants
         attribute float iC;   // a trunk cut (m above the base; 0: none): below it, near the camera, a 3D trunk stands in
         uniform float uRows; uniform float uNow;
+        uniform sampler2D uGain; uniform vec3 uSunNow;   // [tree-match 29 Nov] card-match.js: per row, the gain from the front, the side and the back
+        varying vec3 vGain;
         varying vec2 vUv; varying vec2 vUv2; varying float vBlend; varying float vKeep; varying float vOut; varying float vTint; varying vec3 vHue;
         varying float vH; varying float vCut; varying float vTrunk; varying float vGrade; varying vec3 vWP; varying vec2 vRot;
         #include <fog_pars_vertex>
@@ -58,13 +60,21 @@ export function impostorMaterial(atlas, rows, W, H, o) {
           // (a negative cut: the whole card gives way, nearer — a fern, a herb: near-trunks.js NearPlants)
           vCut = iC < 0. ? 1e4 : iC;
           vTrunk = iC > 0. ? 1. - smoothstep(${NEAR_TRUNK[0].toFixed(1)}, ${NEAR_TRUNK[1].toFixed(1)}, d) : iC < 0. ? 1. - smoothstep(${NEAR_PLANT[0].toFixed(1)}, ${NEAR_PLANT[1].toFixed(1)}, d) : 0.;
+          // (the colour gain that matches the card to its grown model, by where the sun is: behind the camera, to a side, ahead)
+          {
+            vec2 sh = uSunNow.xz; float sl = length(sh);
+            float s = sl > 1e-3 ? dot(dir, sh / sl) : 0.;
+            int row = int(iB.z + .5);
+            vec3 g1 = texelFetch(uGain, ivec2(1, row), 0).rgb;
+            vGain = s < 0. ? mix(g1, texelFetch(uGain, ivec2(0, row), 0).rgb, -s) : mix(g1, texelFetch(uGain, ivec2(2, row), 0).rgb, s);
+          }
           vec4 mvPosition = viewMatrix * vec4(p, 1.);
           gl_Position = projectionMatrix * mvPosition;
           #include <fog_vertex>
         }`,
     fragmentShader: /* glsl */`
         uniform sampler2D uAtlas; uniform sampler2D uSurf; uniform vec2 uAtlasSize; varying vec2 vUv; varying vec2 vUv2; varying float vBlend; varying float vKeep; varying float vOut; varying float vTint; varying vec3 vHue;
-        varying float vH; varying float vCut; varying float vTrunk; varying float vGrade; varying vec3 vWP; varying vec2 vRot;
+        varying float vH; varying float vCut; varying float vTrunk; varying float vGrade; varying vec3 vWP; varying vec2 vRot; varying vec3 vGain;
         uniform sampler2D uNorm; uniform float uRelight; uniform vec3 uSunNow, uSunBake; uniform vec4 uTrans;
         #include <common>
         #include <fog_pars_fragment>
@@ -118,7 +128,12 @@ export function impostorMaterial(atlas, rows, W, H, o) {
             ${o.msaa ? 'cov *= 1. - up; if (cov <= 0.) discard;' : 'if (up > teDz) discard;'}
             col = treeGrade(col, vGrade, vH);
           }
+          // [tree-match 29 Nov] the leaves' part of the photo (the normal atlas's alpha: leaves and sky 1, wood 0), so the
+          // canopy light below doesn't light the trunks and limbs (they glowed gold on the cards facing the sun); phones,
+          // without the normals: no backlight on the cards (the gain from card-match.js covers it)
+          float leafK = 1., transK = 0.;
           if (uRelight > .5) {
+            leafK = smoothstep(.3, .8, mix(texture2D(uNorm, vUv).a, texture2D(uNorm, vUv2).a, vBlend)); transK = leafK;
             // the photo relit: its normal (the tree's frame) against the sun now (turned into the tree's frame) over the sun
             // it was photographed in — the lit side follows the real sun however the tree is turned
             vec3 n = normalize(mix(texture2D(uNorm, vUv).xyz, texture2D(uNorm, vUv2).xyz, vBlend) * 2. - 1.);
@@ -132,11 +147,11 @@ export function impostorMaterial(atlas, rows, W, H, o) {
           {
             vec3 cc = col * vTint * vHue; float lum = dot(cc, vec3(.2126, .7152, .0722));
             // (a fill in the pixel's own hue, ~CANOPY_LIFT of luminance where the crown is darkest, fading out by .2)
-            col += col / max(lum, 2e-3) * (${CANOPY_LIFT.toFixed(3)} * (1. - smoothstep(.0, .2, lum)));
+            col += col / max(lum, 2e-3) * (${CANOPY_LIFT.toFixed(3)} * leafK * (1. - smoothstep(.0, .2, lum)));
             float back = pow(max(dot(normalize(vWP - cameraPosition), uSunNow), 0.), 5.);
-            col += col * uTrans.rgb * (uTrans.w * back * (1. - smoothstep(.06, .4, lum)));
+            col += col * uTrans.rgb * (uTrans.w * transK * back * (1. - smoothstep(.06, .4, lum)));
           }
-          gl_FragColor = vec4(col * vTint * vHue, cov);
+          gl_FragColor = vec4(col * vTint * vHue * vGain, cov);
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
           #include <fog_fragment>
@@ -145,9 +160,13 @@ export function impostorMaterial(atlas, rows, W, H, o) {
   // (the atlas after the merge: UniformsUtils.merge won't clone a render target's texture — it set uAtlas to null,
   //  and the impostors drew nothing: every tree past the mid band was missing)
   m.uniforms.uAtlas.value = atlas;
-  m.uniforms.uSurf = SURFACE;   // (the shared detail texture: a blank until loaded)
+  m.uniforms.uSurf = SURFACE;
+  // [tree-match 29 Nov] the cards' colour gains (card-match.js), three texels a row: 1 until measured
+  const gain = new THREE.DataTexture(new Float32Array(3 * rows * 4).fill(1), 3, rows, THREE.RGBAFormat, THREE.FloatType);
+  gain.minFilter = gain.magFilter = THREE.NearestFilter; gain.needsUpdate = true;
+  m.uniforms.uGain = { value: gain };   // (the shared detail texture: a blank until loaded)
   m.alphaToCoverage = !!o.msaa;
-  m.customProgramCacheKey = () => `tree-engine-impostor-19-${o.ft}-${o.msaa ? 1 : 0}`;
+  m.customProgramCacheKey = () => `tree-engine-impostor-20-${o.ft}-${o.msaa ? 1 : 0}`;
   if (o.normAtlas) { const U = m.uniforms; U.uNorm.value = o.normAtlas.texture; U.uRelight.value = 1; U.uSunBake.value.copy(o.bakeSun); }
   return m;
 }
