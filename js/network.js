@@ -27,9 +27,18 @@ const STEP = 10;
 export const PROMPT_S = 15;        // the turn prompt shows about this many seconds before a junction…
 export const PROMPT_MIN_M = 120;   // …and never later than this many metres before it
 export const LOCK_M = 30;          // the choice locks this close to the junction
-export const TURN_R = 13;          // a left turn's curve starts this far before the junction and ends this far after
-export const RIGHT_R = 8;          // a right turn's (it stays in the near lane and hugs the kerb: a tighter turn)
+// ([test ride 28 Nov] "turns are slow": 13 / 8 m → 11 / 7 m — a turn through a junction a little quicker at ride speed
+//  (tighter failed the junctions' smoothness check: test/network.test.mjs); _fit still widens a curve that would swing
+//  faster than 20°/m)
+export const TURN_R = 11;          // a left turn's curve starts this far before the junction and ends this far after
+export const RIGHT_R = 7;          // a right turn's (it stays in the near lane and hugs the kerb: a tighter turn)
 export const UTURN_R = 9;          // the same for a U-turn ("back")
+// [test ride 28 Nov] a turn's line (NetRide._swing): out wide over SWING_IN_M before the curve, in to the inside
+// through it, back to the lane over SWING_OUT_M after — [outside, inside] offsets × road width (7 m; the rider rides
+// at +0.22): a right turn swings out across the centre line and finishes by the kerb; a left turn swings out toward
+// the kerb and cuts across the other lane. In full from SWING_FULL_DEG, none under SWING_MIN_DEG.
+export const SWING_IN_M = 30, SWING_OUT_M = 22, SWING_MIN_DEG = 30, SWING_FULL_DEG = 80;
+const SWING_RIGHT = [-.34, .18], SWING_LEFT = [.16, -.42], SWING_STRETCH = 1.15;
 export const PASS_R = 6;           // passing straight through where the base route has a seam (the loop's start)
 const AHEAD_M = 150000;            // the path route always reaches this far beyond the rider (and the planner)
 const REFILL_M = 100000;           // …refilled once less than this is left
@@ -516,7 +525,36 @@ export class NetRide extends EventTarget {
     const here = this._fit(i, index), next = this._fit(i + 1, index);
     if (here && u < here.R) return this._curve(i, here, p, index, lane, area);
     if (next && x.t.e.len - u < next.R) return this._curve(i + 1, next, p, index, lane, area);
-    return this._basePose(x, u, index, lane, area);
+    return this._basePose(x, u, index, lane + this._swing(i, p, index), area);
+  }
+  /**
+   * [test ride 28 Nov] "For turns, have the bike drift outward, then turn into the turn — using the other lane is
+   * fine": a turn's line (outside → inside → back to the lane). Its swing (× road width, + right) for junction J at
+   * path metre p, outside its curve: easing out to the outside over the SWING_IN_M before the curve, and from the
+   * inside back to the lane over the SWING_OUT_M after it — each run no longer than half the straight it shares
+   * with the junction before or after. Through the curve itself the ends sit on that line (_curve). 0: no swing
+   * (a pass, a U-turn, a gentle bend).
+   */
+  _swingOf(J) {
+    if (!J || J.back || Math.abs(J.angle) < SWING_MIN_DEG || Math.abs(J.angle) > 150) return null;
+    const k = Math.min(1, (Math.abs(J.angle) - SWING_MIN_DEG) / (SWING_FULL_DEG - SWING_MIN_DEG)) * (J.sk ?? 1), right = J.angle > 0;
+    if (k <= 0) return null;
+    return { out: k * (right ? SWING_RIGHT[0] : SWING_LEFT[0]), inn: k * (right ? SWING_RIGHT[1] : SWING_LEFT[1]) };
+  }
+  _swing(i, p, index) {
+    let sum = 0;
+    for (let j = Math.max(1, i - 1); j <= i + 2 && j < this.entries.length; j++) {
+      const J = this._fit(j, index), S = this._swingOf(J); if (!S) continue;
+      const a = J.P - J.R, b = J.P + J.R;
+      // the straight before and after (to the neighbouring junctions' curves), half each
+      const prev = this._fit(j - 1, index), nxt = this._fit(j + 1, index);
+      const room0 = prev ? (a - (prev.P + prev.R)) / 2 : SWING_IN_M, room1 = nxt ? ((nxt.P - nxt.R) - b) / 2 : SWING_OUT_M;
+      const L0 = Math.max(0, Math.min(SWING_IN_M, room0)), L1 = Math.max(0, Math.min(SWING_OUT_M, room1));
+      const ease = (t) => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
+      if (p <= a && p > a - L0) sum += S.out * ease((p - (a - L0)) / L0);
+      else if (p >= b && p < b + L1) sum += S.inn * (1 - ease((p - b) / L1));
+    }
+    return sum;
   }
   /**
    * The junction with its curve fitted to the real streets: the turn's own radius, or wider (up to +9 m) where
@@ -529,28 +567,40 @@ export class NetRide extends EventTarget {
     const key = `${travKey(a.t)}>${travKey(b.t)}`;
     const cache = (this.net._fits ||= new Map());
     if (!cache.has(key)) {
-      let R = J.R;
-      for (const r of [J.R, J.R + 3, J.R + 6, J.R + 9]) {
-        R = r;
-        if (r > Math.min(a.t.e.len, b.t.e.len) / 2) break;
-        if (this._turnRate(i, { ...J, R: r }, index) <= 20) break;
+      // ([test ride 28 Nov] with the turn's line, _swing: the full swing if a radius takes it within 20°/m and without
+      //  stretching the curve more than STRETCH (the rider would visibly speed up through it), else less of it)
+      let best = null;
+      for (const sk of this._swingOf(J) ? [1, .6, .3, 0] : [0]) {
+        let R = J.R, ok = false;
+        for (const r of [J.R, J.R + 3, J.R + 6, J.R + 9]) {
+          R = r;
+          if (r > Math.min(a.t.e.len, b.t.e.len) / 2) break;
+          const q = this._turnRate(i, { ...J, R: r, sk }, index, true);
+          if (q.rate <= 20 && q.stretch <= SWING_STRETCH) { ok = true; break; }
+        }
+        best = { R, sk };
+        if (ok) break;
       }
-      cache.set(key, R);
+      // (no swing fits: the curve as it was before the swing, its own radius rule)
+      if (best.sk === 0) { let R = J.R; for (const r of [J.R, J.R + 3, J.R + 6, J.R + 9]) { R = r; if (r > Math.min(a.t.e.len, b.t.e.len) / 2) break; if (this._turnRate(i, { ...J, R: r, sk: 0 }, index) <= 20) break; } best.R = R; }
+      cache.set(key, best);
     }
-    return { ...J, R: cache.get(key) };
+    const f = cache.get(key);
+    return { ...J, R: f.R, sk: f.sk };
   }
-  _turnRate(i, J, index) {
-    let prev = null, worst = 0;
+  _turnRate(i, J, index, both = false) {
+    let prev = null, worst = 0, stretch = 0;
     for (let p = J.P - J.R; p <= J.P + J.R; p += 0.5) {
       const q = this._curve(i, J, p, index, 0.22);
       if (prev) {
         const c = Math.max(-1, Math.min(1, q.flat.x * prev.flat.x + q.flat.z * prev.flat.z));
         const d = Math.hypot(q.pos.x - prev.pos.x, q.pos.z - prev.pos.z) || 0.5;
         worst = Math.max(worst, (Math.acos(c) * 180) / Math.PI / d);
+        stretch = Math.max(stretch, d / 0.5);
       }
       prev = q;
     }
-    return worst;
+    return both ? { rate: worst, stretch } : worst;
   }
   /** A pose on a traversal's line: on area `area`'s line (the area drawn) where it covers the spot, else on its own. `index`: the route index, or a function of the area id. */
   _basePose(x, u, index, lane, area = null) {
@@ -561,7 +611,9 @@ export class NetRide extends EventTarget {
   }
   _curve(i, J, p, index, lane, area = null) {
     const a = this.entries[i - 1], b = this.entries[i];
-    const A = this._basePose(a, a.t.e.len - J.R, index, lane, area), B = this._basePose(b, J.R, index, lane, area);
+    // ([test ride 28 Nov] the turn's line: in from the outside, out on the inside — _swing)
+    const S = this._swingOf(J);
+    const A = this._basePose(a, a.t.e.len - J.R, index, lane + (S ? S.out : 0), area), B = this._basePose(b, J.R, index, lane + (S ? S.inn : 0), area);
     const w = Math.max(0, Math.min(1, (p - (J.P - J.R)) / (2 * J.R)));
     const chord = Math.hypot(B.pos.x - A.pos.x, B.pos.z - A.pos.z);
     const H = Math.max(chord, 1.2 * J.R);

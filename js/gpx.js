@@ -2,7 +2,12 @@
 
 const STEP_M = 10;            // resample spacing
 const ELE_SMOOTH_M = 60;      // ± window for elevation smoothing (a route may ask for its own: `eleSmoothM`)
-const GRADE_SPAN_M = 30;      // ± span for grade calculation
+// ± span for grade calculation ([test ride 28 Nov] "the grade doesn't always match the visuals": 30 → 10 m on the
+// usual smoothing. The rider is drawn on the smoothed elevation itself (road-frame.js routePoint), so a ±30 m chord on
+// top of the smoothing felt a climb start ~30 m before it showed, and let go ~30 m before the top; ±10 m is the slope
+// drawn under the wheels. A route that narrows its smoothing (eleSmoothM < 40: its crests kept sharp) keeps ±30 m, so
+// its grade still changes gently. The route records its span (gradeSpanM: the course QC checks against it).)
+const GRADE_SPAN_M = 10, GRADE_SPAN_NARROW_M = 30;
 const GRADE_LIMIT = 25;
 const CLOSED_LOOP_M = 150;    // start and end this close → treat as a loop you can ride forever
 
@@ -112,7 +117,8 @@ export function buildRoute({ name, points, eleSmoothM = ELE_SMOOTH_M }) {
   if (closed) ele[m] = ele[0];
 
   // Grade
-  const g = Math.round(GRADE_SPAN_M / STEP_M);
+  const smoothM = Number.isFinite(eleSmoothM) ? eleSmoothM : ELE_SMOOTH_M, gradeSpanM = smoothM < 40 ? GRADE_SPAN_NARROW_M : GRADE_SPAN_M;
+  const g = Math.round(gradeSpanM / STEP_M);
   const grade = new Float64Array(dist.length);
   for (let i = 0; i < m; i++) {
     let rise, run;
@@ -133,7 +139,7 @@ export function buildRoute({ name, points, eleSmoothM = ELE_SMOOTH_M }) {
     minEle = Math.min(minEle, ele[i]); maxEle = Math.max(maxEle, ele[i]);
     if (i) { const d = ele[i] - ele[i - 1]; if (d > 0) ascent += d; else descent -= d; }
   }
-  return { name: name || 'Route', total, ascent, descent, minEle, maxEle, dist, ele, lat, lon, grade, hasElevation: anyEle, closed };
+  return { name: name || 'Route', total, ascent, descent, minEle, maxEle, dist, ele, lat, lon, grade, hasElevation: anyEle, closed, gradeSpanM };
 }
 
 /** Position within the route: wraps around on loops, clamps otherwise. */

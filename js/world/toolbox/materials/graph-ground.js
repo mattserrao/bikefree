@@ -9,6 +9,8 @@ import { SURFACE, SURFACE_SUN, SURFACE_GLSL } from './surface-detail.js';
 import { GROUND_LOOK } from './road-look.js';
 import { CANOPY, CANOPY_GLSL } from '../atmosphere/canopy-shade.js';
 import { CLOUD_T, GW_NOISE_GLSL, patch } from './graph-road.js';
+/** [test ride 28 Nov] farm-kit.js cropGrow: how well a crop stands here (~0.7–1.15), the 3D rows and the ground alike. */
+const CROP_GROW_GLSL = 'float cropGrow(vec2 p) { return .62 + .5 * (gwN(p * .025 + 1.3) * .7 + gwN(p * .11 + 5.1) * .3); }\n';
 
 const ROOTS_N = 24;   // a hero area's big trees whose roots the ground draws (uRoots)
 
@@ -35,7 +37,7 @@ export function groundMaterial(low = false, rural = false, soft = false, desert 
     Object.assign(shader.uniforms, U, CANOPY); shader.uniforms.uPbrA = GROUND_PBR.albedo; shader.uniforms.uPbrN = GROUND_PBR.nra; shader.uniforms.uPbrOn = GROUND_PBR.on; shader.uniforms.uLitter = GROUND_LOOK.litter; shader.uniforms.uCloudT = CLOUD_T; shader.uniforms.uSurf = SURFACE; shader.uniforms.uSurfSun = SURFACE_SUN;
     shader.vertexShader = patch(shader.vertexShader, ['#include <common>', 'attribute float aLandW; attribute float aTread; varying float vLandW; varying vec3 vGW; varying float vTread;'],
       ['#include <begin_vertex>', 'vLandW = aLandW; vTread = aTread; vGW = (modelMatrix * vec4(transformed, 1.)).xyz;']);
-    shader.fragmentShader = patch(shader.fragmentShader, ['#include <common>', 'uniform sampler2D uLand; uniform vec4 uLandBox; uniform float uLandOn; uniform float uCloudT; uniform vec4 uRoots[24]; uniform float uRootN; varying float vLandW; varying vec3 vGW; varying float vTread;\nuniform sampler2D uPbrA, uPbrN; uniform float uPbrOn;\nfloat bfPbrW = 0.; float bfPbrR = .95; vec3 bfPbrN = vec3(0., 0., 1.);\n' + GW_NOISE_GLSL + SURFACE_GLSL + PBR_GLSL + (m.defines.LITTER !== undefined ? CANOPY_GLSL + '\nuniform float uLitter;\n' : '')],
+    shader.fragmentShader = patch(shader.fragmentShader, ['#include <common>', 'uniform sampler2D uLand; uniform vec4 uLandBox; uniform float uLandOn; uniform float uCloudT; uniform vec4 uRoots[24]; uniform float uRootN; varying float vLandW; varying vec3 vGW; varying float vTread;\nuniform sampler2D uPbrA, uPbrN; uniform float uPbrOn;\nfloat bfPbrW = 0.; float bfPbrR = .95; vec3 bfPbrN = vec3(0., 0., 1.);\n' + GW_NOISE_GLSL + CROP_GROW_GLSL + SURFACE_GLSL + PBR_GLSL + (m.defines.LITTER !== undefined ? CANOPY_GLSL + '\nuniform float uLitter;\n' : '')],
       ['#include <roughnessmap_fragment>', 'roughnessFactor = mix(roughnessFactor, bfPbrR, bfPbrW);'],
       ['#include <emissivemap_fragment>', `        #if defined(DESERT) && !defined(LOWQ)
         {
@@ -136,14 +138,15 @@ export function groundMaterial(low = false, rural = false, soft = false, desert 
           else if (k > 9.5 && k < 10.5) {
             // crops (a rural map's WorldCover cropland, SKAN): field by field — corn, soybeans, a hay cutting, wheat
             // stubble, a ploughed field — each a ~150 m patch, with its rows
-            vec2 fc = floor((vGW.xz + (vec2(gwN(vGW.xz * .004), gwN(vGW.xz * .004 + 9.)) - .5) * 90.) / vec2(165., 120.));
-            float f = gwH(fc + 7.3), g = step(.5, gwH(fc - 2.7)) * .5;
+            vec2 fc = floor((vGW.xz + (vec2(gwN(vGW.xz * .004), gwN(vGW.xz * .004 + 9.)) - .5) * 130. + (vec2(gwN(vGW.xz * .013 + 4.), gwN(vGW.xz * .013 + 7.)) - .5) * 26.) / vec2(165., 120.));
+            float f = gwH(fc + 7.3), g = gwH(fc - 2.7);   // ([test ride 28 Nov] each field's rows its own way: farm-kit.js skanCrop)
             vec3 c1 = f < .3 ? vec3(.31, .42, .17) : f < .48 ? vec3(.42, .5, .21) : f < .62 ? vec3(.36, .47, .19) : f < .78 ? vec3(.6, .55, .33) : vec3(.47, .4, .28);
             #ifdef LOWQ
             lc = c1 * (.93 + .12 * n);
             #else
-            float a = g * 3.1416, row = sin(dot(vGW.xz, vec2(cos(a), sin(a))) * 2.4);
-            lc = c1 * (.92 + .1 * n) * (1. + row * (f < .62 ? .07 : .04));
+            float a = g * 3.1416, rq = dot(vGW.xz, vec2(cos(a), sin(a))) * 2.4, row = mix(sin(rq), 0., clamp(fwidth(rq) * .5, 0., 1.));
+            float grow = cropGrow(vGW.xz);   // ([test ride 28 Nov] patchy stands, as the 3D rows: farm-kit.js cropGrow)
+            lc = c1 * (.92 + .1 * n) * (1. + row * (f < .62 ? .07 : .04)) * mix(1., .84 + .2 * grow, step(f, .48)) * (.93 + .14 * gwN(vGW.xz * .0035 + fc));
             #endif
           }
           else if (k > 10.5 && k < 11.5) {
@@ -167,7 +170,12 @@ export function groundMaterial(low = false, rural = false, soft = false, desert 
             float swath = mix(.5 + .5 * sin(dot(vGW.xz, rowN) * .785), .5, clamp(fwidth(dot(vGW.xz, rowN) * .125) * 1.6, 0., 1.));
             vec3 leaf = mix(vec3(.2, .38, .1), vec3(.3, .47, .13), field), soil = vec3(.38, .3, .2);
             vec3 stub = mix(vec3(.76, .62, .34), vec3(.84, .72, .42), field), stubD = vec3(.6, .49, .3);
-            lc = corn > .5 ? mix(soil, leaf, .55 + .45 * row) * (.94 + n * .12) : mix(stubD, stub, row * .6 + swath * .4) * (.95 + n * .1);
+            // ([test ride 28 Nov] "too precisely uniform": a patchy stand — thin, soil showing, where it's wet or poor
+            //  (cropGrow, as the 3D rows) — the field's tone drifting across it, and a combine's tramlines in the stubble)
+            float grow = cropGrow(vGW.xz), tone = .9 + .18 * gwN(vGW.xz * .0035 + k * 1.7);
+            float tq = dot(vGW.xz, rowN) / 18., tram = smoothstep(.94, 1., abs(fract(tq) - .5) * 2.) * (1. - clamp(fwidth(tq) * 8., 0., 1.));
+            lc = corn > .5 ? mix(soil, leaf, (.55 + .45 * row) * clamp(grow, .55, 1.05)) * (.94 + n * .12) * tone
+                           : mix(stubD, stub, row * .6 + swath * .4) * (.95 + n * .1) * tone * (1. - .12 * tram) * (.92 + .1 * grow);
           }
           else if (k < 28.5 && k > 27.5) {
             // hay and pasture: mottled grass, mown in broad lighter swaths
@@ -256,7 +264,7 @@ export function groundMaterial(low = false, rural = false, soft = false, desert 
           // and the grass close by with blades in it — lawns mown in stripes, pastures and hay tufted, with dry patches
           if (k > 19.5 && k < 23.5) lc = mix(lc, lc.g > .3 ? vec3(.5, .46, .25) : lc, .55);
           if (k > 9.5 && k < 10.5) {
-            vec2 fc = floor((vGW.xz + (vec2(gwN(vGW.xz * .004), gwN(vGW.xz * .004 + 9.)) - .5) * 90.) / vec2(165., 120.));
+            vec2 fc = floor((vGW.xz + (vec2(gwN(vGW.xz * .004), gwN(vGW.xz * .004 + 9.)) - .5) * 130. + (vec2(gwN(vGW.xz * .013 + 4.), gwN(vGW.xz * .013 + 7.)) - .5) * 26.) / vec2(165., 120.));
             float f = gwH(fc + 7.3);
             if (f < .3) lc = mix(lc, vec3(.5, .46, .25), .6); else if (f < .48) lc = mix(lc, vec3(.62, .55, .24), .7);
           }

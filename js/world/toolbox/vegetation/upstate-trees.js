@@ -405,36 +405,45 @@ function herb(seed) {
 
 /** Eastern white pine: tall, with long horizontal limbs carrying flat, layered sprays; a ragged, often flagged top. */
 function whitePine(v, lod) {
-  // eastern white pine: a tall straight trunk, long near-horizontal limbs in whorls, each carrying a flat, ragged,
-  // layered spray of needles (dark blue-green, lighter at the tips); the crown open and irregular, the top flagged
-  const rand = randomSequence(5101 + v), b = new Builder(), H = 30 + v * 3, lean = rand() * 6.28;
-  b.as(PLATED); limb(b, new THREE.Vector3(), dirOf(lean, Math.PI / 2 - .02), H * .97, .55, .12, lod ? 5 : 7, '#584536');
-  if (!lod) MOUNTAIN_BUILDERS.stubs(b, rand, 6, H * .1, H * .4, 1.2, .45);
+  // eastern white pine: a tall straight trunk, long near-horizontal limbs in whorls, each carrying flat, ragged,
+  // layered sprays of needles (dark blue-green, lighter at the tips); the crown irregular and a little flat-topped.
+  // [test ride 28 Nov] ("pine trees"): it had read as a bare pole with a few discs and a hat on top — now a full,
+  // layered crown: more whorls from a third of the way up, a collar of needles round the trunk at each, four pads
+  // along each limb, a lifted, tufted top instead of the flat cap; the shape still open enough to see light through.
+  const rand = randomSequence(5101 + v), b = new Builder(), H = 28 + v * 3, lean = rand() * 6.28;
+  b.as(PLATED); limb(b, new THREE.Vector3(), dirOf(lean, Math.PI / 2 - .02), H * .97, .6, .12, lod ? 5 : 7, '#584536');
+  if (!lod) MOUNTAIN_BUILDERS.stubs(b, rand, 8, H * .08, H * .32, 1.2, .45);
   b.as(LEAF);
   if (lod === 2) {
-    b.add(blob(0), M(Math.cos(lean) * 1.6, H * .8, Math.sin(lean) * 1.6, 5.6, 3, 4.6, -lean), '#2f4d36');
-    b.add(blob(0), M(-Math.cos(lean), H * .6, -Math.sin(lean), 4.6, 2.4, 4, -lean), '#2a4630');
+    b.add(blob(0), M(Math.cos(lean) * 1.2, H * .78, Math.sin(lean) * 1.2, 6, 4.2, 5.2, -lean), '#2f4d36');
+    b.add(blob(0), M(-Math.cos(lean) * .8, H * .56, -Math.sin(lean) * .8, 5.4, 3, 4.6, -lean), '#2a4630');
+    b.add(blob(0), M(0, H * .93, 0, 2.8, 2, 2.6, -lean), '#33513a');
     return b.build();
   }
-  const whorls = lod ? 5 : 9;
+  const whorls = lod ? 7 : 12, greens = ['#2b4734', '#33523b', '#3d5f43', '#466a4a'];
   for (let t = 0; t < whorls; t++) {
-    const y = H * (.38 + .58 * t / whorls) + (rand() - .5), arms = lod ? 3 : 4 + (rand() < .4 ? 1 : 0);
+    const tf = t / (whorls - 1), y = H * (.32 + .6 * tf) + (rand() - .5) * .8, arms = lod ? 4 : 5 + (rand() < .5 ? 1 : 0);
+    // the crown's outline: broad low down, still wide near the top (the mature pine's flat-topped, ragged look)
+    const R = 7.2 * (1 - tf * .62) * (.85 + rand() * .3);
+    // a collar of needles round the trunk: no bare pole between the limbs
+    b.add(MOUNTAIN_BUILDERS.whorl(R * .42, .5, lod ? 5 : 7, .25, .35, rand), M((rand() - .5) * .4, y + .2, (rand() - .5) * .4, 1, 1, 1, rand() * 6.28), greens[t % 2], 0, rand);
     for (let a = 0; a < arms; a++) {
-      if (rand() < .15) continue;   // a missing limb: the open, irregular crown
-      const az = lean * .4 + a / arms * 6.28 + (rand() - .5) * 1.1 + t * .9, reach = (7 - t * .55) * (.6 + rand() * .55);
+      if (rand() < .08) continue;   // a missing limb now and then: the open, irregular crown
+      const az = lean * .4 + a / arms * 6.28 + (rand() - .5) * .9 + t * .9, reach = R * (.7 + rand() * .45);
       if (reach < 1) continue;
-      b.as(PLATED); limb(b, new THREE.Vector3(0, y - .3, 0), dirOf(az, .1 + rand() * .12), reach, .18, .05, lod ? 3 : 4, '#584536'); b.as(LEAF);
-      // the spray: two or three flat, overlapping pads along the outer limb, the outermost lightest
-      const pads = lod ? 1 : 3;
+      const tilt = .08 + rand() * .14;
+      b.as(PLATED); limb(b, new THREE.Vector3(0, y - .3, 0), dirOf(az, tilt), reach, .2, .05, lod ? 3 : 4, '#584536'); b.as(LEAF);
+      // the spray: flat, overlapping pads along the outer limb, the outermost lightest, each a little lower (the droop)
+      const pads = lod ? 2 : 4;
       for (let k = 0; k < pads; k++) {
-        const f = .45 + k * .25, len = reach * (.5 - k * .07), x = Math.cos(az) * reach * f, z = Math.sin(az) * reach * f;
-        // a jagged, slightly drooping disc of needles (the Going-to-the-Sun conifers' tier), squashed along the limb
-        b.add(MOUNTAIN_BUILDERS.whorl(len, .55, lod ? 5 : 7, .2, .42, rand), M(x, y + .1 + (rand() - .5) * .5 - k * .15, z, 1, 1, .7, -az + (rand() - .5) * .5), ['#2b4734', '#33523b', '#3d5f43'][k], 0, rand);
-        if (!lod) b.add(MOUNTAIN_BUILDERS.underside(len * .95, .2, 7), M(x, y + .08 - k * .15, z, 1, 1, .7, -az), '#1f3528', 0, rand);
+        const f = .3 + k * (.62 / pads), len = reach * (.5 - k * .05), x = Math.cos(az) * reach * f, z = Math.sin(az) * reach * f;
+        b.add(MOUNTAIN_BUILDERS.whorl(len, .6, lod ? 5 : 7, .22, .4, rand), M(x, y + reach * f * tilt + .1 + (rand() - .5) * .5 - k * .2, z, 1, 1.15, .75, -az + (rand() - .5) * .6), greens[Math.min(3, k)], 0, rand);
+        if (!lod && k < 2) b.add(MOUNTAIN_BUILDERS.underside(len * .95, .2, 7), M(x, y + .05 - k * .2, z, 1, 1, .75, -az), '#1f3528', 0, rand);
       }
     }
   }
-  b.add(blob(0), M(Math.cos(lean) * .7, H * .99, Math.sin(lean) * .7, 2.4, .9, 1.8, -lean), '#33513a', 0, rand);
+  // the top: a lifted tuft of short tiers round the leader, leaning with the tree (not a flat cap)
+  for (let k = 0; k < 3; k++) b.add(MOUNTAIN_BUILDERS.whorl(2.4 - k * .65, .5, 6, .3, .35, rand), M(Math.cos(lean) * .5, H * (.93 + k * .025), Math.sin(lean) * .5, 1, 1, 1, rand() * 6.28), greens[2 + (k & 1)], 0, rand);
   return b.build();
 }
 // eastern hemlock and Norway spruce: the Going-to-the-Sun conifer builder (tiers with drooping, jagged rims)
@@ -820,7 +829,7 @@ export function makeUpstateTrees({ oldGrowth = false, park = false, bushes = fal
       if (want('poplar')) species.poplar = { h: 16, r: 1.7, variants: [0, 1].map((v) => [0, 1, 2].map((lod) => MOUNTAIN_BUILDERS.conifer(7281 + v, { H: 14 + v * 3, R: 1.6, colors: v ? ['#c9a838', '#d4b445', '#b8983a'] : ['#a9a43c', '#b8ad45', '#9a9838'], trunk: '#5b5048',
         trunkBase: .25, droop: 0, jag: .35, seg: 6, layers: 9, crown: .06, top: 'leader', under: 2 }, lod))), turn: [0, 0] };
     }
-    if (want('whitepine')) species.whitepine = { h: 30, r: 5.5, variants: [0, 1].map((v) => [0, 1, 2].map((lod) => whitePine(v, lod))), turn: [0, 0] };
+    if (want('whitepine')) species.whitepine = { h: 29, r: 7, variants: [0, 1].map((v) => [0, 1, 2].map((lod) => whitePine(v, lod))), turn: [0, 0] };
     if (want('hemlock')) species.hemlock = { h: 22, r: 4.2, variants: [0, 1].map((v) => [0, 1, 2].map((lod) => hemlock(v, lod))), turn: [0, 0] };
     if (want('spruce')) species.spruce = { h: 20, r: 3.6, variants: [0, 1].map((v) => [0, 1, 2].map((lod) => spruce(v, lod))), turn: [0, 0] };
     // yard evergreens: Colorado blue spruce (a blue-grey cone) and arborvitae (a narrow dark-green column)

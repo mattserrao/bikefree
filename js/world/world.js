@@ -9,7 +9,8 @@ import { makeProjection, makeRouteIndex } from './geo.js';
 import { Terrain } from './terrain.js';
 import { Weather } from './toolbox/atmosphere/weather.js';
 import { PostFX } from './toolbox/atmosphere/post.js';
-import { SkyEnvironment } from './toolbox/atmosphere/environment.js';   // [one lighting model] the sky as environment light, as on the graph maps
+import { SkyEnvironment } from './toolbox/atmosphere/environment.js';
+import { corridorAlong } from './toolbox/vegetation/tree-engine.js';   // [test ride 28 Nov]   // [one lighting model] the sky as environment light, as on the graph maps
 import { Look, LOOKS } from './toolbox/atmosphere/look.js';
 import { StylizedTerrain, SCENERY_QUALITY } from './stylized-terrain.js';
 import { lockedChase, riderPose, routePoint, ROAD_WIDTH, CHASE, CHASE_CLOSE, CAMERAS, DEFAULT_CAMERA, PACER_LANE, leanAlong, stepLean } from './pose.js';
@@ -800,6 +801,10 @@ export class World {
       // [6.10] the pacer where it's drawn: the city's riders on the route keep out of its line too
       if (this.pacer?.group.visible && this._pacerPose) rider.pacer = { x: this._pacerPose.pos.x, z: this._pacerPose.pos.z, speed: this._pacerSpeed ?? src.speed };
       this.terrain.camera = this.camera;   // (the tree engine's per-tree view test)
+      // [test ride 28 Nov] the trees' near band: only along the road ridden (tree-engine.js setCorridor)
+      const te = this.terrain._te;
+      if (te && (this._frames & 7) === 1) te.setCorridor(this.path ? corridorAlong(te, (s, o) => this._placePath(s, 0, o), this.p)
+        : corridorAlong(te, (s, o) => this._place(this.route.closed ? ((s % total) + total) % total : Math.min(s, total), 0, o), this.s));
       this.terrain.tick(this.camera.position, dt, rider);
     }
     if (this.headlight?.intensity > 0) {

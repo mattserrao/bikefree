@@ -12,6 +12,7 @@
 // the ground steps down to just under it and eases back up). Anything below the river level is river bed: one
 // water plane at the pool level shows through there.
 import * as THREE from '../../vendor/three.js';
+import { corridorAlong } from './toolbox/vegetation/tree-engine.js';   // [test ride 28 Nov]
 import { setWind } from './toolbox/atmosphere/wind.js';
 import { makeProjection } from './geo.js';
 import { decodeTerrain } from './toolbox/landscape/real-terrain.js';
@@ -63,6 +64,10 @@ const RIDER_LANE = 0.22;
 const BED_BELOW = 1.2;              // ground this close above the pool (or under it) is pushed down to river bed
 // ([review 27 Nov] the drawing buffer's pixel ratio by quality — 1.5 on a 2× screen with 4× MSAA, the anti-aliasing
 //  review of 23 Nov — lives in render-core.js pixelRatioFor; its constant left this file, its comment stayed)
+// [test ride 28 Nov] "texture pop-in is happening too close to the rider": the grass tufts' reach (m), out from 38 / 48 /
+// 64, their fade-in spread over the outer half (ground-cover.js fadeAt) — they grow in well away from the bike
+const GRID_CELL = TILE / Math.round(TILE / 12.8);   // [test ride 28 Nov] the ground mesh's spacing (graph/tile-builder.js GROUND_CELL)
+const GRASS_REACH = { low: 38, balanced: 50, high: 66, ultra: 88 };
 const WANT_STEP = 50;                // m the camera goes before the wanted tiles are sorted again ([review 27 Nov] _stream)
 const SPILL_IN = 350, SPILL_OUT = 550;   // the ways' spill strips: built within, dropped past (m from a tile's edge)
 const KERB = 0.35;                  // the ground's top this far under the road beside it…
@@ -713,6 +718,8 @@ export class GraphWorld {
     this.sky?.tick(this.camera, now / 1000);
     this.heroes?.tick(now / 1000, dt);
     this.effects.tick(now / 1000, dt);
+    // [test ride 28 Nov] the trees' near band: only along the road ridden (tree-engine.js setCorridor)
+    if (this.city?.forest && (this._frames & 7) === 1) this.city.forest.setCorridor(this.path ? corridorAlong(this.city.forest, (s, o) => this._place(s, RIDER_LANE, o), this.p) : null);
     this.city?.tick(this.camera.position, now / 1000, this.path ? out : null, dt);
     this.commerce?.tick(this.camera);
     if (this.far) this.far.tick(this.camera, { sunDir: this.sunDir, sun: this.sun, fogColor: this.scene.fog?.color, ambient: this._farAmb ||= new THREE.Color() });
@@ -875,10 +882,16 @@ export class GraphWorld {
     return out;
   }
 
-  /** Ground height at (x, z) as drawn (the grid, cut under the roads, river bed under the water), or null before it loads. */
+  /**
+   * Ground height at (x, z) as drawn (the grid, cut under the roads, river bed under the water), or null before it loads.
+   * [test ride 28 Nov] "cars, houses and driveways are sunk into the ground": everything stood on _groundH, the exact
+   * height, but the ground is drawn as a 12.8 m grid of it — and across a road's cut, a pad or a bank the grid's
+   * triangles run up to 1.8 m above the exact height between their corners (CNY: 1 house corner in 25 more than 15 cm
+   * under). Things now stand on the ground as its mesh draws it (surfaceH), built or not yet built.
+   */
   heightAt(x, z) {
     if (!this.ground) return null;
-    return this._groundH(x, z);
+    return this.surfaceH(x, z);
   }
   /** The pool level at (x, z): an upper pool inside its box, else the main one. */
   poolAt(x, z) {
@@ -894,10 +907,20 @@ export class GraphWorld {
     const ti = Math.floor(x / TILE), tj = Math.floor(z / TILE), L = this._shTile;
     let tt = L && L.i === ti && L.j === tj ? L : null;
     if (!tt && (tt = this.tiles.get(`${ti},${tj}`))) this._shTile = tt;
-    if (!tt || !tt.gridH) return this._groundH(x, z);
+    if (!tt || !tt.gridH) return this._gridH(x, z);   // ([test ride 28 Nov] not built yet: the grid it will be built as)
     const c = tt.gridCell, n1 = Math.round(TILE / c) + 1, u = (x - tt.i * TILE) / c, v = (z - tt.j * TILE) / c;
     const i = Math.min(n1 - 2, Math.max(0, Math.floor(u))), j = Math.min(n1 - 2, Math.max(0, Math.floor(v))), fu = u - i, fv = v - j;
     const H = tt.gridH, a0 = H[j * n1 + i], b0 = H[j * n1 + i + 1], c0 = H[(j + 1) * n1 + i], d0 = H[(j + 1) * n1 + i + 1];
+    return fu + fv <= 1 ? a0 + (b0 - a0) * fu + (c0 - a0) * fv : d0 + (c0 - d0) * (1 - fu) + (b0 - d0) * (1 - fv);
+  }
+  /** [test ride 28 Nov] The ground grid's height at (x, z) for a tile not built yet: its corners' _groundH (kept a while), its triangles. */
+  _gridH(x, z) {
+    const c = GRID_CELL, u = x / c, v = z / c, i = Math.floor(u), j = Math.floor(v), fu = u - i, fv = v - j;
+    const C = this._gridHC ||= new Map();
+    if (C.size > 4e5) C.clear();
+    const at = (a, b) => { const k = a * 1048576 + b; let h = C.get(k); if (h === undefined) C.set(k, (h = this._groundH(a * c, b * c))); return h; };
+    // (the tile's local cells: corner (i, j) of a tile at i·TILE; the diagonal from (i+1, j) to (i, j+1), as _groundJob indexes)
+    const a0 = at(i, j), b0 = at(i + 1, j), c0 = at(i, j + 1), d0 = at(i + 1, j + 1);
     return fu + fv <= 1 ? a0 + (b0 - a0) * fu + (c0 - a0) * fv : d0 + (c0 - d0) * (1 - fu) + (b0 - d0) * (1 - fv);
   }
   /** In a ground pad's outline (or its blend)? */
@@ -950,7 +973,12 @@ export class GraphWorld {
     // triangles — and the raised towpath's fill — never show through it as green streaks (user, 23 Nov)
     // (the grid's 12.8 m triangles span the water's edge: the ground rises from under the water gently — 12 cm a metre
     // out to 14 m past the edge — so no triangle from a bank vertex reaches up through the water)
-    if (this._canalCut) { const c = canalAt(x, z, 14); if (c && !c.creek) { const o = (x - c.x) * c.nx + (z - c.z) * c.nz, s = Math.max(0, o > 0 ? o - c.w1 : -o - c.w2); h = Math.min(h, c.y - .45 + s * .12); } }
+    if (this._canalCut) {
+      const c = canalAt(x, z, 14);
+      if (c && !c.creek) { const o = (x - c.x) * c.nx + (z - c.z) * c.nz, s = Math.max(0, o > 0 ? o - c.w1 : -o - c.w2); h = Math.min(h, c.y - .45 + s * .12); }
+      // [test ride 28 Nov] a creek beside a road, running to its culvert: its channel cut through the road's bank
+      else if (c?.cut) { const o = (x - c.x) * c.nx + (z - c.z) * c.nz, s = Math.max(0, o > 0 ? o - c.w1 : -o - c.w2); if (s < 4) h = Math.min(h, c.y - .3 + s * .6); }
+    }
     h = Math.min(h, this.cut.cap(x, z));
     // (a bridge's ground cut beside a pool drawn on its outline: the bank still rises to the water's edge, so the water
     //  plane's rim never hangs over the cut — the deck stands well over the water anyway)
@@ -959,15 +987,17 @@ export class GraphWorld {
   }
   /** The canal's built (the landmarks): cut the ground under it, and again in the tiles already built. */
   _cutCanal() {
-    if (!CANAL.samples.some((p) => !p.creek)) return;
+    const cuts = (p) => !p.creek || p.cut;   // ([test ride 28 Nov] the creeks' cuts at their culverts too)
+    if (!CANAL.samples.some(cuts)) return;
     this._canalCut = true;
+    this._gridHC?.clear();   // ([test ride 28 Nov] the unbuilt tiles' grid heights, taken before the cut)
     // [review 27 Nov] a tile whose ground job is part-way through its grid (groundRows) started again: the rows it had
     // done were sampled uncut (CNY's green streaks in the canal). Nothing of its ground is in the scene before the
     // mesh, so dropping the job is enough; _stream starts it afresh (its roads, built, skipped)
     if (this._tjob?.t.groundRows) { this._tjob.t.groundRows = false; this._tjob = null; }
     for (const t of this.tiles.values()) {
       const m = t.groundMesh; if (!m || !t.gridH) continue;
-      const near = CANAL.samples.some((p) => !p.creek && p.x > t.i * TILE - 40 && p.x < (t.i + 1) * TILE + 40 && p.z > t.j * TILE - 40 && p.z < (t.j + 1) * TILE + 40);
+      const near = CANAL.samples.some((p) => cuts(p) && p.x > t.i * TILE - 40 && p.x < (t.i + 1) * TILE + 40 && p.z > t.j * TILE - 40 && p.z < (t.j + 1) * TILE + 40);
       if (!near) continue;
       const P = m.geometry.attributes.position;
       for (let k = 0; k < P.count; k++) { const y = this._groundH(P.getX(k), P.getZ(k)); P.setY(k, y); t.gridH[k] = y; }
@@ -1074,7 +1104,7 @@ export class GraphWorld {
             // (its own copy of the verge's material: no depth written — the tufts are sorted far to near instead, so the
             //  contact shading doesn't take a tuft's back card for a crease: ground-cover.js)
             const mat = grassMaterial(this.renderer, c.treeTime || { value: 0 }, this.qualityKey !== 'low'); mat.depthWrite = false; mat.side = THREE.FrontSide;
-            this.groundCover = new GroundCover({ parent: this.scene, material: mat, radius: this.qualityKey === 'ultra' ? 64 : this.qualityKey === 'high' ? 48 : 38, density: 3.2,
+            this.groundCover = new GroundCover({ parent: this.scene, material: mat, radius: GRASS_REACH[this.qualityKey] ?? GRASS_REACH.balanced, density: 3.2,
               isGrass: desert ? ((o) => (x, z) => desertTuft(c, x, z, GRASS, o))({}) : (x, z) => { const g = GRASS[c.landAt(x, z)] || 0; return g && !c.onRoad(x, z, 1.2) && !c.inWater?.(x, z) ? g : 0; },
               heightAt: (x, z) => this.surfaceH(x, z), tint: desert ? [1.45, 1.12, 1.05] : null });
           }

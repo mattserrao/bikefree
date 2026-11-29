@@ -20,6 +20,7 @@ import { onUpdateReady } from './app/offline-ui.js';
 import './app/settings-ui.js';
 import './app/pause-graphics.js';
 import './app/hud-layout.js';
+import './app/bug-finder.js';
 
 // ---------- Boot ----------
 renderPacerChoice();

@@ -190,6 +190,7 @@
           </div>
         </div>
         <div class="hud-buttons">
+          <button id="shotBtn" class="hud-btn" title="Screenshot (▼ on a route · C)" aria-label="Screenshot"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
           <button id="pauseBtn" class="hud-btn" title="Pause (A button / Space)" aria-label="Pause"><svg class="ic" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
         </div>
       </div>
@@ -210,6 +211,7 @@
         <canvas id="hudProfile" class="hud-profile"></canvas>
       </div>
 
+      <div class="fps-badge" id="hFps" hidden aria-live="off">-- fps</div>
       <div class="glass minimap" id="hMap" hidden><canvas id="hMapCanvas"></canvas></div>
     </div>
 
@@ -295,11 +297,14 @@
               <label class="gfx-check"><input type="checkbox" id="pAtmos"> Sun beams &amp; mist</label>
               <label class="gfx-check"><input type="checkbox" id="pVerge"> Roadside grass</label>
               <label class="gfx-check"><input type="checkbox" id="pLife"> People &amp; cars</label>
+              <label class="gfx-check"><input type="checkbox" id="pFpsCounter"> FPS counter</label>
+              <label class="gfx-check"><input type="checkbox" id="pBugFinder"> Bug finder (▲ flags an issue)</label>
               <label class="gfx-check" id="pPostWrap"><input type="checkbox" id="pPost"> Post effects (High)</label>
             </div>
             <p class="gfx-hint">Battery saver: 30 fps at 75% resolution. Tree density applies to scenery as it loads. Post effects (contact shading, bloom) run on High on laptops and desktops.</p>
           </details>
           <p class="gfx-note" id="pGfxNote" hidden></p>
+          <p class="gfx-note bug-line" id="pBugLine" hidden></p>
         </section>
         <dl class="controls">
           <dt>Shift</dt><dd>Left / right hood buttons · <kbd>←</kbd> <kbd>→</kbd></dd>
@@ -311,6 +316,8 @@
           <dt>Minimap</dt><dd><kbd>M</kbd></dd>
           <dt>Weather</dt><dd><kbd>W</kbd></dd>
           <dt>Performance overlay</dt><dd><kbd>I</kbd></dd>
+          <dt>Screenshot</dt><dd>▼ on a route · <kbd>C</kbd></dd>
+          <dt>Flag a visual issue</dt><dd>▲ in bug finder mode · <kbd>B</kbd></dd>
         </dl>
         <p class="credit">3D: imagery USGS NAIP · elevation AWS Terrain Tiles · roads © OpenStreetMap contributors, routed with BRouter</p>
       </div>
@@ -496,6 +503,7 @@
       <div class="sum-grid" id="sumGrid"></div>
       <div class="sum-laps" id="sumLaps"></div>
       <div class="ftp-result" id="sumFtp" hidden></div>
+      <div class="sum-extras" id="sumExtras" hidden></div>
       <p class="sum-note">Upload the .fit file at strava.com/upload/select (or Garmin Connect → Import Data).</p>
       <div class="dialog-actions">
         <button value="download" class="primary" id="sumDownload">Save &amp; download .fit</button>

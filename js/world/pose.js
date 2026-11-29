@@ -32,7 +32,8 @@ export const CHASE = CAMERAS[DEFAULT_CAMERA];
  * the lowest the camera may sit there (null: none, as underground).
  */
 export function lockedChase(world, riderPos, pos, look, dt, back, floorAt = null) {
-  const k = 1 - Math.exp(-Math.min(Math.max(dt, 0), 0.1) * 3.5), kl = 1 - Math.exp(-Math.min(Math.max(dt, 0), 0.1) * 5);
+  // ([test ride 28 Nov] "turns are slow": the camera swings round after the rider faster — 3.5 → 5 a second, its aim 5 → 7)
+  const k = 1 - Math.exp(-Math.min(Math.max(dt, 0), 0.1) * 5), kl = 1 - Math.exp(-Math.min(Math.max(dt, 0), 0.1) * 7);
   const O = (world._chaseOff ||= { x: pos.x - riderPos.x, y: pos.y - riderPos.y, z: pos.z - riderPos.z, lx: look.x - riderPos.x, ly: look.y - riderPos.y, lz: look.z - riderPos.z });
   O.x += (pos.x - riderPos.x - O.x) * k; O.y += (pos.y - riderPos.y - O.y) * k; O.z += (pos.z - riderPos.z - O.z) * k;
   O.lx += (look.x - riderPos.x - O.lx) * kl; O.ly += (look.y - riderPos.y - O.ly) * kl; O.lz += (look.z - riderPos.z - O.lz) * kl;
