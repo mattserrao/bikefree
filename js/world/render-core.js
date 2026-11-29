@@ -3,7 +3,7 @@
 //
 //   TIERS                      the one tier table (pixel ratio, MSAA, shadows, shadow map) — Phone (low), Balanced,
 //                              High, Ultra
-//   createRenderer(opts)       a configured renderer on the container (sRGB out, ACES, high-performance GPU)
+//   createRenderer(opts)       a configured renderer on the container (sRGB out, Neutral tone mapping, high-performance GPU)
 //   QualityGovernor            drops render scale 1 → 0.7 when frames run long, then asks the world for less
 //                              vegetation, then a shorter shadow reach; climbs back when there's headroom
 //   GpuTimer                   GPU ms per named pass (EXT_disjoint_timer_query_webgl2 where there is one)
@@ -54,10 +54,10 @@ export function createRenderer({ container, quality = 'balanced', antialias, pos
   return renderer;
 }
 
-/** [render wave 1, V2] the tone mapping: ACES Filmic by default; `?tone=agx` or `?tone=neutral` in the address tries
- *  AgX or Khronos PBR Neutral instead (for the side-by-side look test before a default is chosen). */
+/** [render wave 1, V2] the tone mapping: Khronos PBR Neutral (user, 29 Nov: "Use neutral", from the look test);
+ *  `?tone=aces` or `?tone=agx` in the address tries ACES Filmic (the old default) or AgX for a side-by-side. */
 export function toneMappingFor(key = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('tone'); } catch { return null; } })()) {
-  return key === 'agx' ? THREE.AgXToneMapping : key === 'neutral' ? THREE.NeutralToneMapping : THREE.ACESFilmicToneMapping;
+  return key === 'agx' ? THREE.AgXToneMapping : key === 'aces' ? THREE.ACESFilmicToneMapping : THREE.NeutralToneMapping;
 }
 
 /** The GPU was reset: fn(event) (the browser restores the context; the caller rebuilds its world). */

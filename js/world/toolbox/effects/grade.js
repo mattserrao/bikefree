@@ -1,6 +1,6 @@
 // The colour grade and key light (user, 25 Nov 2026 — the Zwift reference: "saturated warm palette, strong sun/shade
 // contrast, bright sky through gaps, slight glow"):
-//   grade   ACES, then a grade in the tone mapping itself (renderer.toneMapping = CustomToneMapping), so every path
+//   grade   the base curve (Neutral since render wave 1; was ACES), then a grade in the tone mapping itself (renderer.toneMapping = CustomToneMapping), so every path
 //           gets it — the plain canvas (phones, Balanced) and the post pass's composite (desktop High) alike, and the
 //           tree cards' own shader: saturation, an S-curve of contrast in display space, a warm tint, a little lift
 //   light   the sun and the sky light scaled (sun ×, sky ×): a stronger key against a softer fill — the shade reads
@@ -14,13 +14,13 @@ import * as THREE from '../../../../vendor/three.js';
 const ORIG = THREE.ShaderChunk.tonemapping_pars_fragment;
 const DEFAULT = 'vec3 CustomToneMapping( vec3 color ) { return color; }';
 const f = (v) => Number(v).toFixed(4);
-// [render wave 1, V2] the curve under the grade: ACES Filmic, or AgX / Khronos PBR Neutral with ?tone=agx|neutral
-// (the look test; render-core.js toneMappingFor reads the same key for the maps without a grade)
+// [render wave 1, V2] the curve under the grade: Khronos PBR Neutral (user, 29 Nov: "Use neutral"), or ACES Filmic /
+// AgX with ?tone=aces|agx (render-core.js toneMappingFor reads the same key for the maps without a grade)
 const TONE = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('tone'); } catch { return null; } })();
-const BASE = TONE === 'agx' ? 'AgXToneMapping' : TONE === 'neutral' ? 'NeutralToneMapping' : 'ACESFilmicToneMapping';
-const BASE_ENUM = TONE === 'agx' ? THREE.AgXToneMapping : TONE === 'neutral' ? THREE.NeutralToneMapping : THREE.ACESFilmicToneMapping;
+const BASE = TONE === 'agx' ? 'AgXToneMapping' : TONE === 'aces' ? 'ACESFilmicToneMapping' : 'NeutralToneMapping';
+const BASE_ENUM = TONE === 'agx' ? THREE.AgXToneMapping : TONE === 'aces' ? THREE.ACESFilmicToneMapping : THREE.NeutralToneMapping;
 
-/** The grade's GLSL (a CustomToneMapping that runs ACES first). */
+/** The grade's GLSL (a CustomToneMapping that runs the base curve first). */
 function gradeChunk({ saturation = 1.15, contrast = .16, warm = .4, lift = .015, shadows = null, highlights = null, split = .5 } = {}) {
   const v3 = (a) => `vec3( ${a.map(f).join(', ')} )`;
   const tone = shadows || highlights ? `{ float sl = smoothstep( .0, ${f(split)}, l ), sh = 1. - sl;

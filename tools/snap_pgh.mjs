@@ -24,7 +24,7 @@ const qc = flag('--qc');   // (tools/qc_map.mjs: the page's QC probes on)
 const [width, height] = opt('--size', '1280x720').split('x').map(Number);
 const view = opt('--view', null);   // "<back>,<up>": an overview camera this far behind and above the rider
 const evalJs = opt('--eval', null);
-const tone = opt('--tone', null);   // [render wave 1, V2] ?tone=agx|neutral (the tone-mapping look test)   // run in the page after the frame (the world as `w`, THREE as `T`): its result is printed
+const tone = opt('--tone', null);   // [render wave 1, V2] ?tone=aces|agx|neutral (the tone-mapping look test; Neutral is the default)   // run in the page after the frame (the world as `w`, THREE as `T`): its result is printed
 const preJs = opt('--pre', null);   // run in the page before the frame is drawn (the world as `w`)
 const quality = opt('--quality', 'balanced');
 const frozen = flag('--frozen');   // [blocks] seeded Math.random + a frozen clock (the refactor guard: tools/toolbox_guard.mjs)
