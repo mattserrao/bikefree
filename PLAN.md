@@ -2318,3 +2318,12 @@ config (TOOLBOX.md → *Zwift look*). NYC has them all.
 - [x] **3D trunks farther out.** `NEAR_TRUNK` 55–60 → 95–110 m (Camillus's dominants; old-growth `TRUNK_D` follows). Camillus deep forest, High: near bark + flares 90k → 225k triangles (frame 1.12 M → 1.25 M), 276 trunks.
 - Checked (Erie Canal, headless High): a sugar maple's model and card side by side at 60 m in the frame — front-lit sRGB model (55,73,19) / card (56,75,11), was card (65,75,10); backlit model (80,82,38) / card (86,86,35), was (98,94,37). All cards vs all models on the canal view: saturation 61 / 62 (was 70 / 61) facing away from the sun, 72 / 64 (was 79 / 65) facing it. Calibration ~1 s on the headless software GPU (once per time of day). npm test 528/528.
 
+
+### Tester feedback, 29 Nov — open *(user, 29 Nov: "Review the following items users have for feedback … Ask questions to clarify. Once clarified, add items to the open list")*
+- [ ] **Tree shapes apart from colour.** 4–6 branch shapes per species, each in any fall stage (today a species' 3 variants are its 3 colour stages, so a green sugar maple always has one shape).
+- [ ] **Size range and crown shapes.** More young and small trees and a few big old ones; height and spread varied separately (today 0.85–1.17× mostly, height tied to width); some crowns tall and narrow, wide and flat, or lopsided toward the light.
+- [ ] **Leaf cluster size by species.** Maples and oaks chunkier; ash, locust and birch finer.
+- [ ] **Understory interest, same budget.** 3–4 new shrub and small-tree kinds in the existing atlas and pools (no new draws); understory planted in thickets and gaps, not an even scatter. ("Sickly understory" meant: more interest — keep draws and triangles flat.)
+- [ ] **Ornamentals.** New: redbud, flowering dogwood, serviceberry, Bradford pear. Better Japanese maple and crabapple shapes and colour. (Placement unchanged: beside houses.)
+- [ ] **Erie Canal ground: soft blends.** Every surface change (lime verge strips, the dark ditch strip, grey dirt patches, field) feathered over 2–5 m with noise, not a hard line.
+- [ ] **Staghorn sumac.** A fuller, real sumac clump (arching fronds, leaves down the stems) in mixed fall colours (scarlet, orange, yellow, some green).
