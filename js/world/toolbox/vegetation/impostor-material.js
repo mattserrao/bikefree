@@ -157,7 +157,7 @@ export function impostorMaterial(atlas, rows, W, H, o) {
             //  leaves catch it and their gaps fall dark — softer on the shaded side, so the crown reads as clusters)
             det *= mix(.7, 1.35, d1) * mix(1., 1.25, leafK);
           }
-          col *= 1. + det * .95;
+          col *= 1. + det * .75;
           // [render wave 2, V3] canopy light: the photo's deepest shade lifted a little (crowns read near-black on their
           // shaded side), and the sun through the leaves when it's behind the crown (thin, darker parts glow warm);
           // the grown near models do the same (tree-engine.js leafMaterial), so the swap between them stays even

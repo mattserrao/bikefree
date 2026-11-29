@@ -247,7 +247,7 @@ function leafMaterial(map, a2c = false, opaque = false) {
         .replace(anchor('#include <common>'), '#include <common>\nuniform float teCrown; float teEdge = 1.;')
         .replace(anchor('vec2 teTx = vMapUv'), 'teEdge = diffuseColor.a; vec2 teTx = vMapUv')
         .replace(anchor('#include <opaque_fragment>'), `
-          outgoingLight *= mix(.42, 1., smoothstep(.5, 1., teEdge)) * mix(1., .55, smoothstep(-.3, .7, (vViewPosition.z - 200.) / max(teCrown, 1.)));
+          outgoingLight *= mix(.55, 1., smoothstep(.5, 1., teEdge)) * mix(1., .6, smoothstep(-.3, .7, (vViewPosition.z - 200.) / max(teCrown, 1.)));
           diffuseColor.a = 1.0;
           #include <opaque_fragment>`);
     }
@@ -282,8 +282,9 @@ export function corridorAlong(engine, place, p, { back = 30, step = 8 } = {}) {
 }
 
 export class TreeEngine {
-  constructor({ renderer, parent, quality = 'balanced', uTime, lights, kit, shadows = false, near = 0 }) {
-    this.renderer = renderer; this.shadows = shadows; this.parent = parent; this.uTime = uTime; this.kit = kit;
+  // (scene: the world's scene — [tree detail 29 Nov] its environment light, for the atlas's photos)
+  constructor({ renderer, parent, quality = 'balanced', uTime, lights, kit, shadows = false, near = 0, scene = null }) {
+    this.renderer = renderer; this.worldScene = scene; this.shadows = shadows; this.parent = parent; this.uTime = uTime; this.kit = kit;
     // [zwift-look] a near band (m) where a tree is its grown model — the leaf-cluster cards and limbs the card was
     // photographed from — and not the flat card (user, 25 Nov: "crowns built from many leaf-cluster sprites … near the
     // road, impostors beyond"); 0: every tree its card (TREES_2D as before). A map sets it (profile.trees.nearM).
@@ -408,6 +409,11 @@ export class TreeEngine {
     const hemi = new THREE.HemisphereLight(lights?.hemi?.color || 0xffffff, lights?.hemi?.groundColor || 0x666655, lights?.hemi?.intensity ?? 1.2);
     const sun = new THREE.DirectionalLight(lights?.sun?.color || 0xffffff, lights?.sun?.intensity ?? 1.6);
     scene.add(hemi, sun, sun.target);
+    // [tree detail 29 Nov] the world's environment (sky) light in the photos too, as the grown models have it: without
+    // it the photos lacked the sky's blue fill and card-match.js made it up with a ~2× blue gain on every card, which
+    // turned shaded and brown crowns grey-green against the sky (the "grey crowns", e.g. CNY black cherry)
+    const ws = this.worldScene;
+    if (ws?.environment) { scene.environment = ws.environment; scene.environmentIntensity = ws.environmentIntensity ?? 1; }
     const sunDir = lights?.sun ? lights.sun.position.clone().sub(lights.sun.target.position).normalize() : new THREE.Vector3(.3, .8, .4).normalize();
     const woodM = decorateTreeMaterial(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95 }), { uTime: { value: 0 } });
     const leafM = leafMaterial(this.leafTexture, false, true);
