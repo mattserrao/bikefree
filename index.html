@@ -298,7 +298,7 @@
               <label class="gfx-check"><input type="checkbox" id="pVerge"> Roadside grass</label>
               <label class="gfx-check"><input type="checkbox" id="pLife"> People &amp; cars</label>
               <label class="gfx-check"><input type="checkbox" id="pFpsCounter"> FPS counter</label>
-              <label class="gfx-check"><input type="checkbox" id="pBugFinder"> Bug finder (▲ flags an issue)</label>
+              <label class="gfx-check" title="▲ on the handlebars (or B) flags a visual issue"><input type="checkbox" id="pBugFinder"> Bug finder</label>
               <label class="gfx-check" id="pPostWrap"><input type="checkbox" id="pPost"> Post effects (High)</label>
             </div>
             <p class="gfx-hint">Battery saver: 30 fps at 75% resolution. Tree density applies to scenery as it loads. Post effects (contact shading, bloom) run on High on laptops and desktops.</p>
@@ -379,13 +379,15 @@
             <option value="large">Large (original)</option>
           </select>
         </label>
-        <div class="map-set">
-          <label class="check"><input type="checkbox" name="minimapOn"> Minimap</label>
-          <select name="minimap" aria-label="Minimap view">
-            <option value="follow">Zoomed in — follows you</option>
-            <option value="course">Whole course</option>
-          </select>
-        </div>
+        <label>Minimap
+          <span class="map-set">
+            <input type="checkbox" name="minimapOn" aria-label="Minimap on">
+            <select name="minimap" aria-label="Minimap view">
+              <option value="follow">Zoomed in</option>
+              <option value="course">Whole course</option>
+            </select>
+          </span>
+        </label>
       </div>
       <div class="two">
         <label>Hill feel

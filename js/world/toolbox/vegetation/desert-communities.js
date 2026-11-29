@@ -13,16 +13,19 @@
 // reach). desertCommunity picks one from the cover, the height above sea level (the
 // world's y), the slope and which way it faces, the creek and the road, and scales it: steep risers bare, benches and
 // north faces fuller.
+// [ride test 29 Nov] "fewer leafy trees, more cacti, scrubby things": the pinyon-juniper and upper benches' trees
+// about half as thick (and fewer groves), their shrubs thicker with more prickly pear, cholla, barrel and yucca; cacti on
+// the sage and low flats and the verges too
 export const DESERT_COMMUNITIES = {
   riparian: { clump: 1.5, grove: .6, role: 'riparian', trees: .4, shrubs: .3, list: [['rabbitbrush', 30], ['saltbush', 25], ['sage2', 20], ['snakeweed', 15], ['tumbleweed', 10]] },
   dune: { clump: 2.5, role: 'woods', trees: .004, shrubs: .22, list: [['sandsage', 50], ['rabbitbrush', 14], ['ephedra', 14], ['snakeweed2', 10], ['yucca', 8], ['pricklyPear', 4]] },
-  ponderosa: { clump: 1.5, grove: .3, role: 'ponderosa', trees: .3, shrubs: .34, list: [['manzanita', 32], ['bitterbrush', 28], ['sage', 18], ['cliffrose', 8], ['snakeweed', 8], ['yucca', 6]] },
-  upper: { clump: 1.5, grove: .35, role: 'upper', trees: .32, shrubs: .36, list: [['bitterbrush', 22], ['cliffrose', 18], ['sage', 16], ['manzanita', 12], ['snakeweed', 12], ['yucca', 8], ['pricklyPear', 6], ['redrock', 6]] },
-  pj: { clump: 1.5, grove: .35, role: 'woods', trees: .38, shrubs: .4, list: [['sage', 20], ['sage2', 12], ['snakeweed', 14], ['cliffrose', 12], ['yucca', 10], ['yuccaStalk', 3], ['pricklyPear', 12], ['bitterbrush', 6], ['cholla', 4], ['redrock', 7]] },
-  sage: { clump: 3, role: 'woods', trees: .025, shrubs: .56, tumble: .07, list: [['sage', 22], ['sage2', 18], ['rabbitbrush', 16], ['snakeweed', 14], ['ephedra', 7], ['saltbush', 6], ['pricklyPear', 6], ['pricklyPear2', 2], ['yucca', 5], ['yuccaStalk', 2], ['cholla', 1], ['redrock', 1]] },
-  lowflat: { clump: 3, role: 'woods', trees: .01, shrubs: .5, tumble: .06, list: [['saltbush', 24], ['blackbrush', 20], ['snakeweed', 18], ['sage', 14], ['rabbitbrush', 10], ['ephedra', 8], ['pricklyPear', 6]] },
+  ponderosa: { clump: 1.5, grove: .3, role: 'ponderosa', trees: .26, shrubs: .34, list: [['manzanita', 32], ['bitterbrush', 28], ['sage', 18], ['cliffrose', 8], ['snakeweed', 8], ['yucca', 6]] },
+  upper: { clump: 1.5, grove: .2, role: 'upper', trees: .18, shrubs: .44, list: [['bitterbrush', 18], ['cliffrose', 16], ['sage', 14], ['manzanita', 10], ['snakeweed', 10], ['yucca', 12], ['pricklyPear', 12], ['cholla', 4], ['redrock', 6]] },
+  pj: { clump: 1.8, grove: .2, role: 'woods', trees: .2, shrubs: .5, list: [['sage', 16], ['sage2', 10], ['snakeweed', 12], ['cliffrose', 10], ['yucca', 14], ['yuccaStalk', 4], ['pricklyPear', 18], ['pricklyPear2', 6], ['bitterbrush', 5], ['cholla', 8], ['barrel', 4], ['redrock', 7]] },
+  sage: { clump: 3, role: 'woods', trees: .015, shrubs: .6, tumble: .07, list: [['sage', 20], ['sage2', 15], ['rabbitbrush', 14], ['snakeweed', 12], ['ephedra', 7], ['saltbush', 5], ['pricklyPear', 11], ['pricklyPear2', 5], ['yucca', 7], ['yuccaStalk', 3], ['cholla', 5], ['barrel', 2], ['redrock', 1]] },
+  lowflat: { clump: 3, role: 'woods', trees: .005, shrubs: .55, tumble: .06, list: [['saltbush', 22], ['blackbrush', 18], ['snakeweed', 16], ['sage', 12], ['rabbitbrush', 9], ['ephedra', 8], ['pricklyPear', 9], ['cholla', 5], ['barrel', 3]] },
   slick: { clump: 0.5, role: 'woods', trees: .02, shrubs: .13, list: [['redrock', 26], ['redrock2', 14], ['blackbrush', 16], ['sage', 12], ['barrel', 10], ['pricklyPear', 10], ['ephedra', 12]] },
-  verge: { clump: 1, role: 'woods', trees: 0, shrubs: .45, tumble: .03, list: [['snakeweed', 34], ['snakeweed2', 16], ['rabbitbrush', 22], ['tumbleweed', 10], ['saltbush', 8], ['tumbleweed2', 4], ['sage2', 6]] },
+  verge: { clump: 1, role: 'woods', trees: 0, shrubs: .48, tumble: .03, list: [['snakeweed', 30], ['snakeweed2', 14], ['rabbitbrush', 20], ['tumbleweed', 10], ['saltbush', 8], ['tumbleweed2', 4], ['sage2', 6], ['pricklyPear', 5], ['yucca', 3]] },
 };
 export const pickShrub = (list, r) => { let tot = 0; for (const [, w] of list) tot += w; let a = 0; for (const [n, w] of list) { a += w / tot; if (r <= a) return n; } return list[list.length - 1][0]; };
 /** The community at (x, z) on cover c, de m from the road's edge (the land-cover loop's spot), scaled for its ground. */

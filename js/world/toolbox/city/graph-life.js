@@ -16,9 +16,10 @@
 //   const life = new GraphLife(world, parent, { quality, uTime }); life.tick(cam, riderPos, dt); life.dispose()
 import { Crowd, CLIP, randomLook, dogLook, clipRate } from '../life/figures/people.js';
 import { randomSequence } from '../core/random.js';
-import { PEDESTRIANS, cyclists, pedestrians } from '../life/population.js';   // (27 Nov: no pedestrians, half the cyclists)
+import { PEDESTRIANS, OLD_STYLE_CYCLISTS, cyclists, pedestrians } from '../life/population.js';   // (27 Nov: no pedestrians, half the cyclists)
 
-const COUNT = { low: { bikes: cyclists(8), walkers: pedestrians(8) }, balanced: { bikes: cyclists(18), walkers: pedestrians(18) }, high: { bikes: cyclists(26), walkers: pedestrians(26) } };
+const oldBikes = (n) => (OLD_STYLE_CYCLISTS ? cyclists(n) : 0);   // ([ride test 29 Nov] none: the road riders are the company)
+const COUNT = { low: { bikes: oldBikes(8), walkers: pedestrians(8) }, balanced: { bikes: oldBikes(18), walkers: pedestrians(18) }, high: { bikes: oldBikes(26), walkers: pedestrians(26) } };
 const SPAWN_MIN = 160, SPAWN_MAX = 900, DROP_M = 1100, CLEAR_M = 90;
 const ROAD_PATHS = new Set(['primary', 'secondary', 'tertiary', 'residential', 'path']);
 const PARK_PATHS = new Set(['drive', 'path', 'bridle', 'plaza']);

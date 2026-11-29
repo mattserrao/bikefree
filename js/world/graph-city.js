@@ -215,6 +215,9 @@ export class GraphCity {
     this.fall = this.profile.season === 'early-fall' || this.profile.season === 'peak-fall';
     this.peak = this.profile.season === 'peak-fall';   // (NYC: the canopy at its height — most trees turned)
     this.cars = this.profile.cars !== false;            // (NYC: no parked cars — the streets round the park stay empty)
+    // [ride test 29 Nov] "Reduce cars in PGH by 75%": the profile's share of parked cars kept (streets, lots, drives;
+    //  the city preset's .25 — map-profile.js)
+    this.carKeep = this.profile.carShare ?? 1;
     // ([zwift-look] a map's near band: its trees within ~nearM m drawn as their grown leaf-cluster models, not cards)
     this.forest = new TreeEngine({ renderer: world.renderer, parent: host.group, quality: world.qualityKey, uTime: this.treeTime, lights: { hemi: world.hemi, sun: world.sun }, kit: this.treeKit, near: (MOBILE ? .6 : 1) * (this.profile.trees?.nearM || 0) });
   }
@@ -1017,7 +1020,7 @@ export class GraphCity {
     for (const H of t.homes) { drawHomestead(t.kitM, H, g); if (due()) yield; }
     // the homes' parked cars (on the drive by the house; a farm's often a truck)
     const P = new ParkedCars();
-    for (const H of t.homes) if (H.car) { const c = H.car, q = carGroundPose(g, c.x, c.z, c.yaw); P.add(c.x, q.y + 0.05, c.z, c.yaw, { ...pickCar(seeded(c.seed), 'rural', c.setting), pitch: q.pitch, roll: q.roll }); this.stats.cars++; }   // ([test ride 28 Nov] on all four wheels)
+    for (const H of t.homes) if (H.car && hash(H.car.seed * 3.9 + .7) < this.carKeep) { const c = H.car, q = carGroundPose(g, c.x, c.z, c.yaw); P.add(c.x, q.y + 0.05, c.z, c.yaw, { ...pickCar(seeded(c.seed), 'rural', c.setting), pitch: q.pitch, roll: q.roll }); this.stats.cars++; }   // ([test ride 28 Nov] on all four wheels)
     this._parked(t, P);
     // front yards (the "frontYards" effect: toolbox/city/front-yards.js): fences, hedges, foundation shrubs, beds
     if (this.world.frontYards) {
@@ -1220,7 +1223,7 @@ export class GraphCity {
             const base = Math.min(sH(bx, bz), sH(ox, oz));
             const drive = this._drivewayNear(bx, bz, .6);
             const hard = deck || canalAt(bx, bz, 1) || lc === LAND.water || lc === LAND.paved || lc === LAND.building || lc === LAND.plaza || this.inWater(bx, bz) || this._railCovers(bx, bz, 1)
-              || this.onRoad(bx, bz, .2) || this.onRoad(ox, oz, 0) || this.host.buildingNear(ox, oz, .8);
+              || this.onRoad(bx, bz, .2) || this.onRoad(ox, oz, 0) || this.host.buildingNear(ox, oz, .8) || this.host.buildingNear(bx, bz, 0);   // ([ride test 29 Nov] bx too: no verge inside a landmark's rock — the tunnel's bore)
             const ok = !hard && !drive && ditchFits(rY, base);
             const seed = hash(px * .913 + pz * .377 + side * 5.1);
             // the ditch run (and a culvert's ends where a driveway breaks it)
@@ -1632,7 +1635,7 @@ export class GraphCity {
               const yaw = Math.atan2(dx * side, dz * side);
               // (a rural map's village: only along its shop rows — the side with a shop within 14 m)
               if (this.rural && !this._shopNear(x, z, 14)) continue;
-              Mc.add(x, y, z, yaw, pickCar(seeded(h0), this.rural ? 'rural' : 'city', 'street'));
+              if (hash(h0 * 7.77 + 1.3) < this.carKeep) Mc.add(x, y, z, yaw, pickCar(seeded(h0), this.rural ? 'rural' : 'city', 'street'));
               this.stats.cars++;
             }
           }
@@ -1714,7 +1717,7 @@ export class GraphCity {
       const corners = [[1.1, 2.4], [-1.1, 2.4], [1.1, -2.4], [-1.1, -2.4]].map(([s, l]) => [x + ux * s + vx * l, z + uz * s + vz * l]);
       if (!corners.every(([cx, cz]) => pip(cx, cz)) || this.onRoad(x, z, 2) || this.host.buildingNear(x, z, 1.2)) continue;
       const y = W.surfaceH(x, z) + 0.06, yaw = Math.atan2(vx, vz) + (h0 > 0.27 ? Math.PI : 0);
-      Mc.add(x, y, z, yaw, pickCar(seeded(h0 * 1.8 % 1), 'city', 'lot'));
+      if (hash(h0 * 5.31 + 2.7) < this.carKeep) Mc.add(x, y, z, yaw, pickCar(seeded(h0 * 1.8 % 1), 'city', 'lot'));
       this.stats.cars++;
     }
   }

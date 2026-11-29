@@ -994,6 +994,14 @@ export class GraphWorld {
       else if (c?.cut) { const o = (x - c.x) * c.nx + (z - c.z) * c.nz, s = Math.max(0, o > 0 ? o - c.w1 : -o - c.w2); if (s < 4) h = Math.min(h, c.y - .3 + s * .6); }
     }
     h = Math.min(h, this.cut.cap(x, z));
+    // [ride test 29 Nov] a landmark's ground cut (Out West's tunnel bore: city.js addGroundCut)
+    const gcs = this.heroes?.host?.groundCuts;
+    if (gcs) for (const q of gcs) {
+      if (x < q.x0 || x > q.x1 || z < q.z0 || z > q.z1) continue;
+      const dx = q.bx - q.ax, dz = q.bz - q.az, t = Math.max(0, Math.min(1, ((x - q.ax) * dx + (z - q.az) * dz) / (dx * dx + dz * dz || 1)));
+      const d = Math.hypot(q.ax + dx * t - x, q.az + dz * t - z);
+      if (d < q.r + q.ease) h = Math.min(h, q.y + Math.max(0, d - q.r) * 1.5);
+    }
     // (a bridge's ground cut beside a pool drawn on its outline: the bank still rises to the water's edge, so the water
     //  plane's rim never hangs over the cut — the deck stands well over the water anyway)
     if (rb && rb.s > -0.5 && rb.s < 2.5) h = Math.max(h, Math.min(rb.p.level + WATER_ABOVE + (rb.s - 1) * 0.45, rb.p.level + WATER_ABOVE + 0.2));

@@ -13,6 +13,7 @@
 //              shadow map round the rider; on desktop High the post pipeline (contact shading, bloom, grade)
 // The course (js/endless/course.js) is generated ahead of the rider; a terrain change at a mile mark regenerates the road
 // past it, and the tiles out there ease to their new shape over a second and a half.
+import { PerfMonitor } from './perf.js';   // ([ride test 29 Nov] the FPS counter's triangle count: every pass of a frame)
 import * as THREE from '../../vendor/three.js';
 import { litMaterial } from './toolbox/materials/lit.js';
 import { createRenderer, pixelRatioFor, QualityGovernor, teardownWorld } from './render-core.js';
@@ -638,6 +639,7 @@ export class EndlessWorld {
     const cap = this.gfx?.fps || 0;
     if (cap && now - (this._lastDraw || 0) < 1000 / cap - 2) return;
     this._lastDraw = now; this._frames = (this._frames || 0) + 1;
+    this.perf?.begin(now);
     const dt = Math.min(1, (now - this._last) / 1000); this._last = now;
     this.governor?.sample(dt * 1000, dt, true);   // [render-core] adaptive resolution from the frame interval
     const src = this.source ? this.source() : { pos: 0, speed: 0, cadence: 0 };
@@ -668,6 +670,11 @@ export class EndlessWorld {
     if ((this._frames % 120) === 7) this.forest?.castShadows(this._postOn() && (this.gfx?.shadows ?? true));
     if (this._preload && this._frames % 4) return;
     this._draw();
+    this.perf?.end(performance.now());
+  }
+  togglePerf(on, place) {
+    this.perf ||= new PerfMonitor(this.renderer, this.container, () => ({ route: 'Endless', quality: this.qualityKey }), place);
+    return this.perf.toggle(on);
   }
   _updateCamera(riderPos, flat, fwd, dt) {
     const K = CAMERAS[this.camKey] || CHASE, _v = this._cv ||= new THREE.Vector3(), UP = this._up ||= new THREE.Vector3(0, 1, 0);
