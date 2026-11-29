@@ -1137,12 +1137,53 @@ export class GraphCity {
     }
   }
 
+  /**
+   * [meadow, 29 Nov] (user: "flowers and grass along the canal and elsewhere … vary their planting (spaced out), their
+   * height, the species of weeds … appear more natural"): which weed grows at (x, z) — drifts of one kind ~20–40 m
+   * across (a run of asters, then clover, then goldenrod), most of the ground between them plain grass, so the flowers
+   * come in spaced-out patches rather than an even sprinkle. Returns a CARD cell, or -1 for plain grass; and a height
+   * factor for the drift (a tall stand, a short one).
+   */
+  _meadow(x, z, density = 1) {
+    const cx = Math.floor(x / 26), cz = Math.floor(z / 26), d = hash(cx * 7.31 + cz * 3.17);
+    // (half the cells hold no flowers at all; in the others, a patch round a point in the cell, thinning to its edge)
+    if (d > .7 * density) return [-1, 1];
+    const px = (cx + .2 + hash(cx * 1.9 + cz) * .6) * 26, pz = (cz + .2 + hash(cz * 2.3 + cx) * .6) * 26, rr = 7 + hash(d * 91) * 10;
+    const f = 1 - Math.hypot(x - px, z - pz) / rr;
+    if (f <= 0 || hash(x * 3.1 + z * 1.7) > .4 + f * .6) return [-1, 1];
+    const KINDS = [CARD.aster, CARD.aster, CARD.clover, CARD.clover, CARD.goldenrod, CARD.lace, CARD.foxtail, CARD.dock];
+    const kind = KINDS[Math.floor(hash(d * 17.3) * KINDS.length)], mix = hash(x * 5.7 + z * 4.3) < .18;   // (a few of another kind among them)
+    return [mix ? KINDS[Math.floor(hash(x + z * 9.1) * KINDS.length)] : kind, .7 + hash(d * 33) * .7];
+  }
+  /**
+   * [water's edge, 29 Nov] (user: the plants on the water's edge — "vary their planting (spaced out), their height, the
+   * species … appear more natural"; it was an even fringe of one tall grass, a third cattails): stands and gaps along
+   * the bank (a slow noise: a run of reeds, a bare muddy stretch, a clump), each stand mostly one kind — cattails, a
+   * green sedge, rushes going to seed (foxtail), a purple aster or goldenrod clump, dock — and its own height, short
+   * to over a metre, with plants in it varied around that.
+   */
+  _edgePlant(N, x, y, z, h, sc, kind) {
+    const stand = vnoise(x / 9 + 11.3, z / 9 - 4.7), gap = vnoise(x / 4.5 - 2.1, z / 4.5 + 7.9);
+    if (gap < .22 + (1 - stand) * .18) return;   // (the gaps: bare bank, more of them where the stand thins)
+    const sp = hash(Math.floor(x / 7) * 3.7 + Math.floor(z / 7) * 9.1), height = (.55 + stand * .8) * (.8 + hash(h * 13) * .45);
+    const s2 = sc * height, mixIn = kind < .2;   // (a fifth of the plants another kind among the stand)
+    const pick = mixIn ? hash(h * 5.9) : sp;
+    if (pick < .3) cattails(N, x, y - .02, z, h, s2 * 1.1);
+    else if (pick < .52) { this._sedge = true; this._card(N, x, y, z, h, CARD.tall, s2); this._sedge = false; }   // (a green sedge: the tall card, tinted green)
+    else if (pick < .66) this._card(N, x, y, z, h, CARD.foxtail, s2 * .9);
+    else if (pick < .78) this._card(N, x, y, z, h, CARD.aster, s2 * .85);
+    else if (pick < .88) this._card(N, x, y, z, h, CARD.goldenrod, s2 * .8);
+    else if (pick < .95) this._card(N, x, y, z, h, CARD.dock, s2 * .9);
+    else this._card(N, x, y, z, h, CARD.lace, s2 * .8);
+  }
   /** A soft plant card (grass-cards.js): its size by kind and scale, a per-plant tint and turn. */
   _card(N, x, y, z, seed, cell, sc) {
-    const SZ = [[.75, .38], [1.05, .95], [1.15, 1.3], [.95, 1.05], [1.7, 1.25], [.7, .6], [.85, .38], [.75, .62]][cell], k = hash(seed * 7.7 + 3.1);
+    const SZ = [[.75, .38], [1.05, .95], [1.15, 1.3], [.95, 1.05], [1.7, 1.25], [.7, .6], [.85, .38], [.75, .62], [.85, .85], [.8, .45], [.85, .9], [.8, 1.25]][cell], k = hash(seed * 7.7 + 3.1);
     const tint = (this._tint ||= new THREE.Color());
     if (this.desert && cell >= CARD.bunch) tint.setRGB(.95 + k * .12, .93 + hash(seed * 5.3) * .1, .9 + hash(seed * 2.9) * .1);   // (the desert's own cards: drawn in their colours)
     else if (this.desert) tint.setRGB(1.05 + k * .2, .8 + hash(seed * 5.3) * .1, .42 + hash(seed * 2.9) * .1);   // (desert: cured bunchgrass, tan)
+    else if (cell >= CARD.aster) { const v = .88 + k * .18; tint.setRGB(v, v * (.96 + hash(seed * 5.3) * .06), v * (.95 + hash(seed * 2.9) * .06)); }   // ([meadow] the weeds in their own colours)
+    else if (this._sedge) tint.setRGB(.5 + k * .12, .7 + hash(seed * 5.3) * .14, .42 + hash(seed * 2.9) * .1);   // ([water's edge] a sedge: greener)
     else tint.setRGB(.62 + k * .18, .66 + hash(seed * 5.3) * .16, .58 + hash(seed * 2.9) * .14);
     if (cell === CARD.scrub && !this.desert) {   // (scrub: early-fall dogwood and sumac reds, olive and green)
       const SCRUB = [[.52, .62, .3], [.46, .58, .28], [.62, .26, .18], [.72, .42, .2], [.6, .56, .26], [.4, .52, .26]];
@@ -1270,8 +1311,11 @@ export class GraphCity {
             for (let r = 0; r < tufts; r++) {
               const j = (hash(seed * 29 + r) - .5) * 1.9, d = .3 + hash(seed * 13 + r * 5) * 2.1, [x0, z0] = at(d), x = x0 + tx * j, z = z0 + tz * j;
               // (wildflowers sparse and clumped: a few 14 m cells have a clump, most none — user, 23 Nov)
-              const hs = hash(x * 1.3 + z * 2.1), fl = hash(Math.floor(x / 14) * 3 + Math.floor(z / 14)) < .16 && hs < .3;
-              this._card(N, x, yAt(d), z, hs, this.desert ? CARD.tall : fl ? CARD.lace : CARD.turf, (this.desert ? .45 : .6) + tall * .7 + hash(seed * 37 + r) * .35);
+              const hs = hash(x * 1.3 + z * 2.1);
+              // ([meadow] the mowed strip: low clover and the odd aster drift; foxtail where it's grown on)
+              const [mw, mh] = this.desert ? [-1, 1] : this._meadow(x, z, .8), low = mw === CARD.clover || mw === CARD.aster || (mw >= 0 && hs < .3);
+              const cell = this.desert ? CARD.tall : mw >= 0 && low ? (mw === CARD.aster ? CARD.aster : CARD.clover) : hs < .07 ? CARD.foxtail : CARD.turf;
+              this._card(N, x, yAt(d), z, hs, cell, ((this.desert ? .45 : .6) + tall * .7 + hash(seed * 37 + r) * .35) * (cell === CARD.turf ? 1 : mh * .85));
             }
             // the ditch bottom: cattails where it stays wet, else grass
             if (ok && !this.desert && hash(Math.floor((px + pz) / 31) * 7.7 + side) < .14 && seed < .45) { const [x, z] = at(2.5 + (seed - .25) * .6); cattails(N, x, profileY(2.5, rY, base), z, seed, .75 + hash(seed * 41) * .5); }
@@ -1292,9 +1336,15 @@ export class GraphCity {
               const drift = hash(Math.floor(x / 14) * 5.1 + Math.floor(z / 14) * 2.3), scrub = hash(Math.floor(x / 22) * 1.7 + Math.floor(z / 22) * 4.3 + side) < .38;
               if (this.desert) { if (k < .07) sageClump(N, x, y, z, h, sc * .75); else if (k < .4) this._card(N, x, y, z, h, CARD.cheat, sc); else if (k < .55) this._card(N, x, y, z, h, CARD.bunch, sc * .9); else if (k < .62) this._card(N, x, y, z, h, CARD.forb, sc * .9); continue; }   // (desert: sage; cheatgrass, bunchgrass and fall forbs on the disturbed strip — plants phase 3)
               if (scrub && k < .45) { this._card(N, x, y, z, h, CARD.scrub, sc); if (k < .2) this._card(N, x + .5, y, z + .3, h + 1, CARD.scrub, sc * .7); }
-              else if (k < .08 + drift * .22) this._card(N, x, y, z, h, CARD.goldenrod, sc);
-              else if (k < .9) this._card(N, x, y, z, h, CARD.tall, sc);
-              else this._card(N, x, y, z, h, CARD.lace, sc);
+              else {
+                // ([meadow] the weeds in drifts, spaced out; tall grass, foxtail and the old goldenrod between)
+                const [mw, mh] = this._meadow(x, z);
+                if (mw >= 0) this._card(N, x, y, z, h, mw, sc * mh);
+                else if (k < .06 + drift * .18) this._card(N, x, y, z, h, CARD.goldenrod, sc);
+                else if (k < .78) this._card(N, x, y, z, h, CARD.tall, sc);
+                else if (k < .93) this._card(N, x, y, z, h, CARD.foxtail, sc * (.8 + hash(h * 9) * .5));
+                else this._card(N, x, y, z, h, CARD.lace, sc);
+              }
             }
           }
         }
@@ -1365,8 +1415,8 @@ export class GraphCity {
             const x = p.x + p.nx * sd * o + p.dx * along, z = p.z + p.nz * sd * o + p.dz * along;
             if (this.onRoad(x, z, .3) || this._railCovers(x, z)) continue;
             const y = p.y - .05 + Math.max(0, Math.min(1, (o - w + .2) / 1.2)) * top, kind = hash(h * 31 + k), sc = .6 + vnoise(x / 13, z / 13) * .6 + hash(h * 7) * .35;
-            if (o < w + .1) { if (kind < .35) cattails(N, x, p.y - .02, z, h, sc); else if (kind < .7) this._card(N, x, p.y, z, h, CARD.tall, sc); continue; }
-            if (room < 1) { this._card(N, x, y, z, h, CARD.tall, sc); continue; }
+            if (o < w + .1) { this._edgePlant(N, x, p.y, z, h, sc, kind); continue; }
+            if (room < 1) { this._edgePlant(N, x, y, z, h, sc, kind); continue; }
             if (kind < .45) this._card(N, x, y, z, h, CARD.scrub, sc);
             else if (kind < .75) this._card(N, x, y, z, h, CARD.tall, sc);
             else if (kind < .9) this._card(N, x, y, z, h, CARD.goldenrod, sc);
