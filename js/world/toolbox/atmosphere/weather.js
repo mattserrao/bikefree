@@ -7,6 +7,7 @@ import * as THREE from '../../../../vendor/three.js';
 import { randomSequence } from '../core/random.js';
 import { HASH_GLSL } from '../materials/glsl-noise.js';   // [review 27 Nov] the shared sin-free hash and value noise
 import { anchor } from '../core/shader-patch.js';   // [review 27 Nov] T8: a missing shader anchor throws
+import { PREV, SSR_GLSL } from './post.js';   // [render wave 4] the wet road's reflection
 
 export const WEATHER = {
   clear: { label: 'Clear', cloud: .12, shadow: .5, wind: .3, bank: 0, rain: 0, overcast: 0, bankTop: 140 },
@@ -189,21 +190,35 @@ export class Weather {
       const prev = material.onBeforeCompile, prevKey = material.customProgramCacheKey();
       material.onBeforeCompile = (shader, renderer) => {
         prev.call(material, shader, renderer);
-        shader.uniforms.bfWet = this.u.bfWet;
+        shader.uniforms.bfWet = this.u.bfWet; Object.assign(shader.uniforms, PREV);
         shader.uniforms.bfSkyH = this.u.uSkyHorizon || { value: new THREE.Color('#c6d2d8') };
         shader.fragmentShader = shader.fragmentShader
-          .replace(anchor('#include <common>'), `#include <common>\nuniform float bfWet; uniform vec3 bfSkyH;\n${noise}`)
-          .replace(anchor('#include <fog_fragment>'), `
+          .replace(anchor('#include <common>'), `#include <common>\nuniform float bfWet; uniform vec3 bfSkyH;\n${noise}\n${SSR_GLSL}`)
+          // [render wave 4] the wet road's reflection (user, 29 Nov: "wet roads after rain"): the last frame's picture along
+          // the reflected ray (post.js SSR_GLSL) — sharp in the puddles, smeared on the wet asphalt between (the ray
+          // wobbled by the road's grain) — in the light before it's tone-mapped; the sky's tint after, where it found nothing
+          .replace(anchor('#include <opaque_fragment>'), `
             #ifdef USE_MAP
               float puddle = smoothstep(.58, .72, wFbm(vMapUv * vec2(9., 2.2))) * (smoothstep(.2, .02, vMapUv.x) + smoothstep(.8, .98, vMapUv.x) + .35);
             #else
               float puddle = 0.;
             #endif
-            float fr = pow(1. - clamp(dot(normalize(normal), normalize(vViewPosition)), 0., 1.), 4.);
-            gl_FragColor.rgb = mix(gl_FragColor.rgb, bfSkyH * .8, bfWet * clamp(fr * .75 + puddle * .45, 0., .8));
+            float fr = pow(1. - clamp(dot(normalize(normal), normalize(vViewPosition)), 0., 1.), 4.), bfSsrA = 0.;
+            if (bfWet > .02 && bfPrevOn > .5) {
+              vec3 Vv = normalize(vViewPosition), Rv = reflect(-Vv, normalize(normal));
+              vec3 Pw = (vec4(-vViewPosition - viewMatrix[3].xyz, 0.) * viewMatrix).xyz, Rw = normalize((vec4(Rv, 0.) * viewMatrix).xyz);
+              float rough = 1. - clamp(puddle * 1.6, 0., 1.);
+              Rw.xz += (vec2(wFbm(Pw.xz * .9), wFbm(Pw.zx * .8 + 5.)) - .5) * .08 * rough * (1. - smoothstep(15., 45., length(vViewPosition)));   // (a soft wobble, gone by ~45 m: no sparkle)
+              vec4 ssr = bfSSR(Pw + vec3(0., .05, 0.), normalize(vec3(Rw.x, max(Rw.y, .02), Rw.z)));
+              bfSsrA = ssr.a * bfWet;
+              outgoingLight = mix(outgoingLight, ssr.rgb * mix(.7, .9, 1. - rough), bfSsrA * clamp(fr * .8 + puddle * .55 + .08, 0., .85));
+            }
+            #include <opaque_fragment>`)
+          .replace(anchor('#include <fog_fragment>'), `
+            gl_FragColor.rgb = mix(gl_FragColor.rgb, bfSkyH * .8, (1. - bfSsrA) * bfWet * clamp(fr * .75 + puddle * .45, 0., .8));
             #include <fog_fragment>`);
       };
-      material.customProgramCacheKey = () => `${prevKey}|bf-wet-road`;
+      material.customProgramCacheKey = () => `${prevKey}|bf-wet-road-2`;
       material.needsUpdate = true;
     }
   }

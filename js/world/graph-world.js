@@ -557,7 +557,7 @@ export class GraphWorld {
    *   atmosphere  sun beams, mist, leaves, motes;  verge  roadside grass and brush;  life  people, parked cars, animals
    */
   setGfx(g = {}) {
-    this.gfx = { fps: 0, battery: 'off', distance: 1, trees: 1, shadows: true, atmosphere: true, verge: true, life: true, post: true, ...g };
+    this.gfx = { fps: 0, battery: 'off', distance: 1, trees: 1, shadows: true, atmosphere: true, verge: true, life: true, post: true, taa: false, motionBlur: true, ...g };
     this._reach();
     if (this.baked) this.sun.castShadow = this.gfx.shadows && !!this.baked.world.terrain.quality.shadows; else { this._sunCasts ??= this.sun.castShadow; this.sun.castShadow = this.gfx.shadows && this._sunCasts; }
     this.effects?.set?.('atmosphere', this.gfx.atmosphere);
@@ -738,6 +738,7 @@ export class GraphWorld {
     if (this.far) this._farAmb.copy(this.hemi.color).multiplyScalar(this.hemi.intensity * .55);
     if ((this._frames & 15) === 0) this.bridges?.tick(this.camera.position, this.qualityKey === 'low' ? 3000 : 4500);
     this.rider.update(out.pos, out.fwd, this.crank, src.speed || 0, Math.min(dt, 0.1), src);
+    this._rideSpeed = src.speed || 0;   // ([render wave 4] the motion blur's speed)
     this._updatePacer(dt);
     // [gap 15] company on the road: a few riders in other kits on the way you ride (none on Light, or where a map says so)
     if (this.path && !this.roadRiders && this.qualityKey !== 'low' && this.profile.riders !== false && !this.gfx?.noRiders)
@@ -852,12 +853,22 @@ export class GraphWorld {
   _sharpen() { const k = this.governor?.scale ?? 1; return SHARPEN + (1 - k) * 1.2; }
   /** [render wave 3, S9] The render target the frame draws the scene into (the shader warm-up and the bake compile there). */
   _warmTarget() { const mode = this._mode(); if (!mode) return null; return this._postFor(mode)?._target(mode === 'full') ?? null; }
+  /** [render wave 4] Screen-space reflections wanted: water drawn (the map has the effect) without its planar reflection,
+   *  and not a phone on Light (its post is the FXAA pass only). */
+  _wantsSSR(mode) {
+    const w = this.effects?.handle?.('water');
+    return !!w && !w.planar && mode !== 'fxaa' && !(MOBILE && this.qualityKey === 'low');
+  }
   _mode() { return this._postOn() ? 'full' : this._liteOn() ? 'lite' : !MOBILE && this.qualityKey !== 'low' ? 'aa' : MOBILE && this.qualityKey === 'low' && (this.gfx?.post ?? true) ? 'fxaa' : null; }   // ([render wave 3, V6] 'fxaa': phones on Light — no MSAA there)
   _draw() {
     this._drewOnce = true;
     const mode = this._mode();
     this._postFor(mode);
     if (mode === 'full' || mode === 'aa') this.post.setSamples(msaaFor(this.renderer.getPixelRatio()));   // ([render wave 3, S10])
+    // [render wave 4] TAA (More graphics, off by default), the reflections' capture (water on a level without the planar
+    // reflection: Balanced and lower, phones) and the motion blur's speed — every post path
+    const fx = { speed: this._rideSpeed || 0, motionBlur: this.gfx?.motionBlur !== false && mode !== 'fxaa' };
+    if (this.post && mode) { this.post.setTAA(!!this.gfx?.taa && mode !== 'fxaa'); this.post.setReflect(this._wantsSSR(mode)); }
     if (mode === 'full') {
       // [sky] aerial perspective and sun shafts in the post pass; the scene's linear fog stands back (the post is the air)
       const A = this._atmo ||= { sunDir: new THREE.Vector3(), sunColor: new THREE.Color(), haze: new THREE.Color() };
@@ -867,14 +878,14 @@ export class GraphWorld {
       A.sunDir.copy(this.sunDir); A.sunColor.copy(this.sun.color).multiplyScalar(this.sun.intensity * .35); A.haze.copy(this.scene.fog.color).multiplyScalar(.9);
       this.post.setAtmosphere(A);
       const fog = this.scene.fog, near = fog.near, far = fog.far; fog.near = near * 2.2; fog.far = far * 1.6;
-      this.post.render(this.scene, this.camera, { bloom: .22, threshold: 1.15, warm: this.timeKey === 'golden' ? 1 : 0, sharpen: this._sharpen() });
+      this.post.render(this.scene, this.camera, { bloom: .22, threshold: 1.15, warm: this.timeKey === 'golden' ? 1 : 0, sharpen: this._sharpen(), ...fx });
       fog.near = near; fog.far = far;
     } else if (mode === 'lite') {
       // [fidelity step 4] Balanced on a laptop or desktop, with headroom: the plain picture through 2× MSAA with the
       // contact shading (the AO's 8 taps, near only) — no HDR, bloom or air; off again the moment the governor steps down
-      this.post.render(this.scene, this.camera, { grade: false, sharpen: this._sharpen() });
-    } else if (mode === 'aa') this.post.render(this.scene, this.camera, { grade: false, sharpen: this._sharpen() });
-    else if (mode === 'fxaa') this.post.render(this.scene, this.camera, { grade: false, fxaa: true });
+      this.post.render(this.scene, this.camera, { grade: false, sharpen: this._sharpen(), ...fx });
+    } else if (mode === 'aa') this.post.render(this.scene, this.camera, { grade: false, sharpen: this._sharpen(), ...fx });
+    else if (mode === 'fxaa') this.post.render(this.scene, this.camera, { grade: false, fxaa: true, ...fx });
     else this.renderer.render(this.scene, this.camera);
   }
   /** Balanced's lite post (AO + MSAA): desktop only, More graphics' post on, the governor at full resolution, and the

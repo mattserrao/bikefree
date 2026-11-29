@@ -40,6 +40,7 @@ export const TIME_PRESETS = {
   night: { label: 'Night', elev: 40, az: 150, top: '#0a1226', horizon: '#2a3150', hemiSky: '#7d8fbf', hemiGround: '#2b2b35', sun: '#b4c6ea', sunI: 0.3, hemiI: 0.5, exposure: 1.2, night: true },
 };
 
+const MOBILE_UA = /iPhone|iPad|iPod|Android|Mobile/.test(globalThis.navigator?.userAgent || '');   // ([render wave 4])
 const _v1 = new THREE.Vector3(), _v2 = new THREE.Vector3(), _v3 = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
 
 // Stylized foreground → real far terrain hand-off (metres from the camera)
@@ -781,6 +782,7 @@ export class World {
     const { pos: riderPos, fwd, flat } = placed;
     this.crank += (src.cadence / 60) * Math.PI * 2 * dt;
     this.rider.update(riderPos, fwd, this.crank, src.speed, Math.min(dt, 0.1), src);
+    this._rideSpeed = src.speed || 0;   // ([render wave 4] the motion blur's speed)
     // [7.5] the rider and bike lean into the turn (eased; the camera below stays level: it follows riderPos, not the model)
     this._lean = stepLean(this._lean, this._leanTarget(this.path ? this.p : this.s, RIDER_LANE, src.speed || 0, this.path), Math.min(dt, 0.1));
     this.rider.setLean?.(this._lean);   // (not the stand-in before the model loads)
@@ -968,18 +970,28 @@ export class World {
     this._draw();
     this.perf?.end(performance.now());
   }
+  /** [render wave 4] More graphics' settings that reach a route scene: TAA and motion blur (the rest are the free-ride maps'). */
+  setGfx(g = {}) { this.gfx = { ...g }; }
   /** The scene to the canvas (through the post pass where there is one). */
   _draw() {
     this._drewOnce = true;
     // [render wave 1, V4] sharpened in the final pass, except on Light (phones: the copy stays a plain blit)
     const sharpen = this.qualityKey === 'low' ? 0 : SHARPEN;
     this.post?.setSamples(msaaFor(this.renderer.getPixelRatio(), SCENERY_QUALITY[this.qualityKey]?.samples ?? 4));   // ([render wave 3, S10])
-    if (this.post && (!this.heroPost || this.qualityKey === 'low')) this.post.render(this.scene, this.camera, { grade: false, sharpen });
+    // [render wave 4] TAA (More graphics, off by default; not on Light), the reflections' capture (a wet road in the rain,
+    // or water without its planar reflection), the motion blur's speed
+    const fx = { speed: this._rideSpeed || 0, motionBlur: this.gfx?.motionBlur !== false && this.qualityKey !== 'low' };
+    if (this.post) {
+      const w = this.effects?.handle?.('water'), wet = (this.weather?.u?.bfWet?.value ?? 0) > .02;
+      this.post.setTAA(!!this.gfx?.taa && this.qualityKey !== 'low');
+      this.post.setReflect((wet || (!!w && !w.planar)) && !(MOBILE_UA && this.qualityKey === 'low'));
+    }
+    if (this.post && (!this.heroPost || this.qualityKey === 'low')) this.post.render(this.scene, this.camera, { grade: false, sharpen, ...fx });
     else if (this.post) {
       const k = this.timeKey, o = this._weatherLight?.overcast || 0;
       this.post.render(this.scene, this.camera, {
         bloom: (k === 'night' ? .38 : k === 'golden' ? .42 : .26) * (1 - o * .5),
-        threshold: k === 'night' ? .7 : 1.15, warm: k === 'golden' || k === 'morning' ? 1 - o : 0, sharpen });
+        threshold: k === 'night' ? .7 : 1.15, warm: k === 'golden' || k === 'morning' ? 1 - o : 0, sharpen, ...fx });
     } else this.renderer.render(this.scene, this.camera);
   }
 

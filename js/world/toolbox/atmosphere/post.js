@@ -133,7 +133,69 @@ export const SHARPEN = .3;
 /** [render wave 2, V7] the bloom chain's levels (a quarter size, then halved each). */
 const BLOOM_LEVELS = 5;
 
-const inkUniforms = () => ({ uAtmo: { value: new THREE.Vector4() }, uSunDirW: { value: new THREE.Vector3(0, 1, 0) }, uSunCol: { value: new THREE.Color() }, uHaze: { value: new THREE.Color() }, uCamPos: { value: new THREE.Vector3() }, uInvProj: { value: new THREE.Matrix4() }, uCamWorld: { value: new THREE.Matrix4() }, tShaft: { value: null }, uShaft: { value: 0 }, uAO: { value: new THREE.Vector2() }, uFocal: { value: 1 }, tDepth: { value: null }, uInkTexel: { value: new THREE.Vector2() }, uInk: { value: new THREE.Vector4() }, uInkFar: { value: new THREE.Vector3() }, uNearFar: { value: new THREE.Vector2() }, uSharp: { value: new THREE.Vector3() }, uDither: { value: 1 }, tAO: { value: null }, uAOTexel: { value: new THREE.Vector2() }, uAOOn: { value: 0 } });
+// [render wave 4] a pixel's world position from its view depth (z, metres in front of the camera): along the ray through
+// it (uInvProj, uCamWorld — set whenever the reprojecting passes are on); shared by the TAA, the motion blur and the capture
+const worldAtChunk = /* glsl */`
+  vec3 worldAt(vec2 uv, float z) {
+    vec4 v = uInvProj * vec4(uv * 2. - 1., 1., 1.); v.xyz /= v.w;
+    return (uCamWorld * vec4(v.xyz * (z / max(-v.z, 1e-6)), 1.)).xyz;
+  }`;
+// [render wave 4] camera motion blur (user, 29 Nov: "subtle, speed-based"): where a pixel was on the screen a frame ago
+// (its world position through last frame's view-projection, uPrevVP) gives its motion; the picture averaged along a
+// fraction of it (uMB.x: 0 standing still or under ~11 m/s, up to 0.5 — a half-open shutter — by ~20 m/s, scaled to a
+// 60 fps frame), at most uMB.y of the screen. Riding straight ahead the motion is ~0 at the centre and grows to the
+// edges, so the road ahead stays sharp and the verges streak. The rider and anything within ~6 m (moving with the
+// camera, so a camera-only motion is wrong for them) neither blur nor bleed into their neighbours' blur.
+const mblurChunk = /* glsl */`
+  uniform mat4 uPrevVP; uniform vec2 uMB;
+  vec3 mblur(sampler2D t, vec2 uv, vec3 c0) {
+    float z = inkZ(uv);
+    if (uMB.x <= 0. || z < 6.) return c0;
+    vec4 pc = uPrevVP * vec4(worldAt(uv, min(z, 4000.)), 1.);
+    if (pc.w <= 0.) return c0;
+    vec2 v = (uv - (pc.xy / pc.w * .5 + .5)) * uMB.x * smoothstep(6., 14., z);
+    float L = length(v); if (L > uMB.y) v *= uMB.y / L;
+    if (length(v / uSharp.yz) < 1.) return c0;   // (under a pixel: none)
+    vec3 acc = c0; float n = 1.;
+    for (int i = 0; i < 6; i++) {
+      vec2 q = uv + v * ((float(i) + .5) / 6. - .5);
+      if (inkZ(q) < 6.) continue;
+      acc += texture2D(t, q).rgb; n += 1.;
+    }
+    return acc / n;
+  }`;
+/**
+ * [render wave 4] Screen-space reflections from the last frame (user, 29 Nov: water, and wet roads after rain): a
+ * material includes SSR_GLSL with PREV's uniforms and calls bfSSR(world position, reflected direction): the ray marched
+ * in the world (24 steps, each 1.4× the last, out to ~1.4 km), each point placed on last frame's screen (bfPrevVP) and tested
+ * against its view depth there (PostFX's capture: colour, and the depth in alpha); a hit returns (colour, weight),
+ * faded at the screen's edges and the march's end; a miss (0) leaves the material's own sky or planar reflection.
+ * Last frame's picture: a frame late, which the eye doesn't see on water, and free of a second render of the scene.
+ */
+export const PREV = { bfPrevTex: { value: null }, bfPrevVP: { value: new THREE.Matrix4() }, bfPrevV: { value: new THREE.Matrix4() }, bfPrevOn: { value: 0 } };
+export const SSR_GLSL = /* glsl */`
+  uniform sampler2D bfPrevTex; uniform mat4 bfPrevVP, bfPrevV; uniform float bfPrevOn;
+  vec4 bfSSR(vec3 P, vec3 R) {
+    if (bfPrevOn < .5) return vec4(0.);
+    float t = .6;
+    for (int i = 0; i < 24; i++) {
+      vec3 q = P + R * t;
+      vec4 c = bfPrevVP * vec4(q, 1.);
+      if (c.w <= 0.) break;
+      vec2 uv = c.xy / c.w * .5 + .5;
+      if (uv.x < 0. || uv.y < 0. || uv.x > 1. || uv.y > 1.) break;
+      vec4 s = texture2D(bfPrevTex, uv);
+      float dz = -(bfPrevV * vec4(q, 1.)).z - s.a;
+      if (dz > 0. && dz < max(1., t * .4)) {
+        vec2 e = min(uv, 1. - uv);
+        return vec4(s.rgb, smoothstep(0., .08, min(e.x, e.y)) * (1. - smoothstep(18., 23., float(i))));
+      }
+      t *= 1.4;
+    }
+    return vec4(0.);
+  }`;
+
+const inkUniforms = () => ({ uAtmo: { value: new THREE.Vector4() }, uSunDirW: { value: new THREE.Vector3(0, 1, 0) }, uSunCol: { value: new THREE.Color() }, uHaze: { value: new THREE.Color() }, uCamPos: { value: new THREE.Vector3() }, uInvProj: { value: new THREE.Matrix4() }, uCamWorld: { value: new THREE.Matrix4() }, tShaft: { value: null }, uShaft: { value: 0 }, uAO: { value: new THREE.Vector2() }, uFocal: { value: 1 }, tDepth: { value: null }, uInkTexel: { value: new THREE.Vector2() }, uInk: { value: new THREE.Vector4() }, uInkFar: { value: new THREE.Vector3() }, uNearFar: { value: new THREE.Vector2() }, uSharp: { value: new THREE.Vector3() }, uDither: { value: 1 }, tAO: { value: null }, uAOTexel: { value: new THREE.Vector2() }, uAOOn: { value: 0 }, uPrevVP: { value: new THREE.Matrix4() }, uMB: { value: new THREE.Vector2() } });
 
 const quadVertex = /* glsl */`
   varying vec2 vUv;
@@ -196,10 +258,13 @@ export class PostFX {
         ${aoUpChunk}
         ${atmoChunk}
         ${sharpChunk}
+        ${worldAtChunk}
+        ${mblurChunk}
         uniform sampler2D tShaft; uniform float uShaft; uniform float uDither;
         uniform sampler2D tExpo; uniform float uExpoOn;
         void main() {
-          vec3 c = casSharpen(tScene, vUv, texture2D(tScene, vUv).rgb);
+          vec3 c0 = texture2D(tScene, vUv).rgb, c = uMB.x > 0. ? mblur(tScene, vUv, c0) : c0;
+          c = casSharpen(tScene, vUv, c);
           if (uAOOn > 0.) c *= aoUp(vUv, inkZ(vUv));
           if (uAtmo.w > 0. && texture2D(tDepth, vUv).x < .99999) c = applyAtmo(c, vUv, inkZ(vUv));
           if (uShaft > 0.) c += texture2D(tShaft, vUv).rgb * uShaft;
@@ -228,6 +293,9 @@ export class PostFX {
         ${inkChunk}
         ${aoUpChunk}
         ${sharpChunk}
+        uniform mat4 uInvProj, uCamWorld;
+        ${worldAtChunk}
+        ${mblurChunk}
         // [render wave 3, V6] FXAA (the classic console pass: an edge's direction from four corner taps, a short blur
         // along it, kept only where it stays inside the neighbourhood's range) — phones on Light, which draw no MSAA
         vec3 fxaa(vec2 uv) {
@@ -245,7 +313,7 @@ export class PostFX {
           float lB = dot(b, W);
           return lB < lMin || lB > lMax ? a : b;
         }
-        void main() { vec4 c = texture2D(tSrc, vUv); vec3 o = uFxaa > .5 ? fxaa(vUv) : applyInk(casSharpen(tSrc, vUv, c.rgb), vUv); if (uAOOn > 0.) o *= aoUp(vUv, inkZ(vUv)); gl_FragColor = vec4(o, c.a); }`,   // (Balanced's lite pass: the contact shading on the plain picture; [V4] sharpened)
+        void main() { vec4 c = texture2D(tSrc, vUv); vec3 o = uFxaa > .5 ? fxaa(vUv) : applyInk(casSharpen(tSrc, vUv, uMB.x > 0. ? mblur(tSrc, vUv, c.rgb) : c.rgb), vUv); if (uAOOn > 0.) o *= aoUp(vUv, inkZ(vUv)); gl_FragColor = vec4(o, c.a); }`,   // (Balanced's lite pass: the contact shading on the plain picture; [V4] sharpened)
       depthTest: false, depthWrite: false, toneMapped: false,
     });
     // sun shafts (step 8): the sky's bright pixels near the sun, smeared toward it (radial blur at a quarter size)
@@ -347,6 +415,59 @@ export class PostFX {
           if (uK.z > .5) p = vec2(m);
           gl_FragColor = vec4(mix(p.x, m, uK.x), mix(p.y, m, uK.y), 0., 1.);
         }` });
+    // [render wave 4] temporal anti-aliasing (user, 29 Nov: an optional toggle, More graphics, off by default): the camera
+    // jittered by a sub-pixel each frame (Halton 2, 3: 8 places), and this frame's picture blended into the history
+    // reprojected to where each pixel was last frame (90 % history) — the history first clamped to this frame's 3 × 3
+    // neighbourhood, so what moved or appeared doesn't ghost; a pixel off last frame's screen, or within ~8 m (the rider,
+    // who moves with the camera), takes more of this frame
+    this.taaMat = new THREE.ShaderMaterial({
+      uniforms: { tCur: { value: null }, tHist: { value: null }, uReset: { value: 1 }, ...inkUniforms() }, vertexShader: quadVertex, depthTest: false, depthWrite: false,
+      fragmentShader: /* glsl */`
+        #include <packing>
+        uniform sampler2D tCur, tHist; uniform float uReset; uniform mat4 uInvProj, uCamWorld, uPrevVP; varying vec2 vUv;
+        ${inkChunk}
+        ${worldAtChunk}
+        vec3 tm(vec3 c) { return c / (1. + max(c.r, max(c.g, c.b))); }   // (blended in a tone-mapped space: no fireflies)
+        vec3 itm(vec3 c) { return c / max(1. - max(c.r, max(c.g, c.b)), 1e-3); }
+        // (the history read through a Catmull-Rom filter in 5 bilinear taps — a plain bilinear read blurs it a little more
+        //  every frame it's carried)
+        vec3 histAt(vec2 uv) {
+          vec2 sz = 1. / uInkTexel, p = uv * sz, c = floor(p - .5) + .5, f = p - c;
+          vec2 w0 = f * (-.5 + f * (1. - .5 * f)), w1 = 1. + f * f * (-2.5 + 1.5 * f), w2 = f * (.5 + f * (2. - 1.5 * f)), w3 = f * f * (-.5 + .5 * f);
+          vec2 w12 = w1 + w2, t0 = (c - 1.) * uInkTexel, t3 = (c + 2.) * uInkTexel, t12 = (c + w2 / w12) * uInkTexel;
+          vec3 r = texture2D(tHist, vec2(t12.x, t0.y)).rgb * w12.x * w0.y + texture2D(tHist, vec2(t0.x, t12.y)).rgb * w0.x * w12.y
+                 + texture2D(tHist, t12).rgb * w12.x * w12.y + texture2D(tHist, vec2(t3.x, t12.y)).rgb * w3.x * w12.y + texture2D(tHist, vec2(t12.x, t3.y)).rgb * w12.x * w3.y;
+          return max(r / (w12.x * w0.y + w0.x * w12.y + w12.x * w12.y + w3.x * w12.y + w12.x * w3.y), 0.);
+        }
+        void main() {
+          vec2 px = uInkTexel;
+          vec3 c = tm(texture2D(tCur, vUv).rgb), mn = c, mx = c;
+          for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) {
+            if (i == 0 && j == 0) continue;
+            vec3 n = tm(texture2D(tCur, vUv + vec2(float(i), float(j)) * px).rgb); mn = min(mn, n); mx = max(mx, n);
+          }
+          float z = inkZ(vUv);
+          vec4 pc = uPrevVP * vec4(worldAt(vUv, min(z, 4000.)), 1.);
+          vec2 puv = pc.xy / pc.w * .5 + .5;
+          float w = uReset > .5 || pc.w <= 0. || puv.x < 0. || puv.y < 0. || puv.x > 1. || puv.y > 1. ? 1. : mix(.35, .1, smoothstep(5., 9., z));
+          vec3 h = clamp(tm(histAt(puv)), mn, mx);
+          gl_FragColor = vec4(itm(mix(h, c, w)), 1.);
+        }` });
+    // [render wave 4] the reflections' capture: last frame's picture at half size (a quarter on phones) with each pixel's
+    // view depth in alpha — linear colour (the plain path's encoded picture decoded), for SSR_GLSL
+    this.capMat = new THREE.ShaderMaterial({
+      uniforms: { tSrc: { value: null }, uDecode: { value: 0 }, ...inkUniforms() }, vertexShader: quadVertex, depthTest: false, depthWrite: false,
+      fragmentShader: /* glsl */`
+        #include <packing>
+        uniform sampler2D tSrc; uniform float uDecode; varying vec2 vUv;
+        ${inkChunk}
+        void main() {
+          vec3 c = texture2D(tSrc, vUv).rgb;
+          if (uDecode > .5) c = mix(c * .0773993808, pow(c * .9478672986 + .0521327014, vec3(2.4)), step(.04045, c));
+          gl_FragColor = vec4(min(c, vec3(16.)), inkZ(vUv));
+        }` });
+    this.taa = false; this.reflect = false; this._frame = 0;
+    this._prevVP = new THREE.Matrix4(); this._vp = new THREE.Matrix4(); this._prevPos = new THREE.Vector3(); this._hasPrev = false;
     this.quad = new THREE.Mesh(tri, this.bright);
     this.quad.frustumCulled = false;
     this.quadScene = new THREE.Scene(); this.quadScene.add(this.quad);
@@ -383,7 +504,7 @@ export class PostFX {
         type: hdr ? THREE.HalfFloatType : THREE.UnsignedByteType, depthBuffer: true, samples: this.samples,
         // 32-bit float depth: what makes the reversed depth buffer precise out to the horizon
         depthTexture: new THREE.DepthTexture(this._size[0], this._size[1], THREE.FloatType) });
-      t.resolveDepthBuffer = !!this.ink || !!this.ao || !!this.atmo;   // read back only for the cartoon outlines and the contact shading
+      t.resolveDepthBuffer = !!this.ink || !!this.ao || !!this.atmo || this.taa || this.reflect || this._mbOn;   // read back only for the cartoon outlines and the contact shading
       if (!hdr) {
         t.isXRRenderTarget = true; t.texture.colorSpace = THREE.SRGBColorSpace;
         t.texture.internalFormat = 'RGBA8';   // holds the already-encoded values as they are: no decode on the blit
@@ -413,6 +534,26 @@ export class PostFX {
   setAO(ao) {
     if (!!ao !== !!this.ao) this._drop(['scene', 'plain', 'aoT']);
     this.ao = ao || null;
+  }
+
+  /** [render wave 4] Temporal anti-aliasing on or off (More graphics' TAA). */
+  setTAA(on) { on = !!on; if (on === this.taa) return; this.taa = on; this._drop(['scene', 'plain', 'taaA', 'taaB']); this._taaReset = true; }
+  /** [render wave 4] The reflections' capture of each frame (PREV) on or off: a world with water or a wet road on screen. */
+  setReflect(on) {
+    on = !!on; if (on === this.reflect) return; this.reflect = on;
+    if (!on) { this._drop(['capT']); PREV.bfPrevOn.value = 0; PREV.bfPrevTex.value = null; }
+    this._drop(['scene', 'plain']);
+  }
+  /** (the depth read back, and the camera's matrices, for the passes that reproject) */
+  _camUniforms(u, target, camera) {
+    u.tDepth.value = target.depthTexture; u.uNearFar.value.set(camera.near, camera.far);
+    u.uInkTexel.value.set(1 / this._size[0], 1 / this._size[1]);
+    u.uInvProj.value.copy(camera.projectionMatrixInverse); u.uCamWorld.value.copy(camera.matrixWorld);
+    u.uPrevVP.value.copy(this._prevVP);
+  }
+  _histT(key) {
+    if (this[key] && (this[key].width !== this._size[0] || this[key].height !== this._size[1])) this[key].setSize(this._size[0], this._size[1]);
+    return (this[key] ||= new THREE.WebGLRenderTarget(this._size[0], this._size[1], { type: THREE.HalfFloatType, depthBuffer: false }));
   }
 
   _inkUniforms(material, target, camera) {
@@ -447,7 +588,7 @@ export class PostFX {
 
   setSize(width, height) {
     width = Math.max(2, Math.floor(width)); height = Math.max(2, Math.floor(height));
-    this._size = [width, height];
+    this._size = [width, height]; this._taaReset = true;
     this.scene?.setSize(width, height); this.plain?.setSize(width, height);
     const w = Math.max(2, Math.floor(width / 4)), h = Math.max(2, Math.floor(height / 4));
     for (const t of [this.a, this.b, this.c, this.d]) t?.setSize(w, h);
@@ -464,9 +605,48 @@ export class PostFX {
 
   /** opts.grade false: just the scene, exactly as drawn to the canvas (no bloom, grade or vignette). */
   render(scene, camera, opts = {}) {
-    const r = this.renderer, plain = opts.grade === false, target = this._target(!plain);
+    const r = this.renderer, plain = opts.grade === false;
+    // [render wave 4] the motion blur's strength from opts.speed (m/s): none under ~11 m/s (25 mph), half a frame by ~20;
+    // per 60 fps frame (a slower frame moves further, so it takes a shorter part of it)
+    const now = performance.now(), dt = this._t ? Math.min(.25, Math.max(.004, (now - this._t) / 1000)) : 1 / 60; this._t = now;
+    camera.updateMatrixWorld();
+    const jump = !this._hasPrev || this._prevPos.distanceTo(camera.position) > 30;   // (a new place: nothing to reproject)
+    const sp = opts.speed ?? 0, mb = opts.motionBlur === false || jump ? 0 : .5 * Math.min(1, Math.max(0, (sp - 11) / 9)) * Math.min(1, (1 / 60) / dt);
+    if (mb > 0 && !this._mbOn) { this._mbOn = true; this._drop(['scene', 'plain']); }   // (its depth read back from then on)
+    const target = this._target(!plain);
+    // [render wave 4] TAA: this frame's sub-pixel jitter, on the projection only while the scene draws
+    const H = [[.5, .333], [.25, .667], [.75, .111], [.125, .444], [.625, .778], [.375, .222], [.875, .556], [.0625, .889]];
+    const e = camera.projectionMatrix.elements, e8 = e[8], e9 = e[9];
+    if (this.taa) { const [hx, hy] = H[this._frame++ % 8]; e[8] += (hx - .5) * 2 / this._size[0]; e[9] += (hy - .5) * 2 / this._size[1]; camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert(); }
     r.setRenderTarget(target);
     r.render(scene, camera);
+    let src = target.texture;
+    if (this.taa) {
+      const out = this._histT(this._taaPing ? 'taaA' : 'taaB'), hist = this._histT(this._taaPing ? 'taaB' : 'taaA');
+      const u = this.taaMat.uniforms; this._camUniforms(u, target, camera);
+      u.tCur.value = target.texture; u.tHist.value = hist.texture; u.uReset.value = jump || this._taaReset ? 1 : 0;
+      this._pass(this.taaMat, out); this._taaPing = !this._taaPing; this._taaReset = false; src = out.texture;
+      e[8] = e8; e[9] = e9; camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
+    }
+    this._src = src;
+    if (this.reflect) {   // [render wave 4] last frame's picture for the next frame's reflections (PREV)
+      const mobile = /iPhone|iPad|iPod|Android|Mobile/.test(globalThis.navigator?.userAgent || ''), k = mobile ? 4 : 2;
+      const w = Math.max(2, Math.ceil(this._size[0] / k)), h = Math.max(2, Math.ceil(this._size[1] / k));
+      if (this.capT && (this.capT.width !== w || this.capT.height !== h)) this.capT.setSize(w, h);
+      this.capT ||= new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, depthBuffer: false });
+      const u = this.capMat.uniforms; this._camUniforms(u, target, camera);
+      u.tSrc.value = src; u.uDecode.value = plain ? 1 : 0;
+      this._pass(this.capMat, this.capT);
+    }
+    // (motion blur uniforms on the final pass, either path)
+    {
+      const u = (plain ? this.copy : this.composite).uniforms;
+      if (mb > 0) { this._camUniforms(u, target, camera); u.uMB.value.set(mb, .012); } else u.uMB.value.set(0, 0);
+    }
+    // this frame's view-projection: last frame's for the next (TAA, motion blur) and the reflections' (PREV)
+    this._vp.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+    this._prevVP.copy(this._vp); this._prevPos.copy(camera.position); this._hasPrev = true;
+    if (this.reflect) { PREV.bfPrevTex.value = this.capT.texture; PREV.bfPrevVP.value.copy(this._vp); PREV.bfPrevV.value.copy(camera.matrixWorldInverse); PREV.bfPrevOn.value = 1; }
     if (this.ao) {   // [render wave 2, S3] the contact shading's half-size pass
       const T = this._aoT();
       this.aoT = T; this._inkUniforms(this.aoMat, target, camera);
@@ -479,15 +659,15 @@ export class PostFX {
     }
     // [render wave 1, V4] sharpening: opts.sharpen (0–1; default 0, off), one texel of the scene target
     const sh = (plain ? this.copy : this.composite).uniforms.uSharp.value;
-    sh.set(Math.max(0, Math.min(1, opts.sharpen ?? 0)), 1 / this._size[0], 1 / this._size[1]);
+    sh.set(Math.max(0, Math.min(1, (opts.sharpen ?? 0) + (this.taa ? .25 : 0))), 1 / this._size[0], 1 / this._size[1]);   // ([render wave 4] a little more after TAA's softening)
     if (plain) {
-      this.copy.uniforms.tSrc.value = target.texture;
+      this.copy.uniforms.tSrc.value = src;
       this.copy.uniforms.uFxaa.value = opts.fxaa ? 1 : 0;
       this._inkUniforms(this.copy, target, camera);
       this._pass(this.copy, null);
       return;
     }
-    this.bright.uniforms.tSrc.value = target.texture;
+    this.bright.uniforms.tSrc.value = src;
     this.bright.uniforms.uThreshold.value = opts.threshold ?? 1.1;
     // [render wave 2, V7] the mip-chain bloom (was: the bright pass, then two rounds of a separable blur at a quarter size)
     const D0 = this._bl(0, 'd');
@@ -522,7 +702,7 @@ export class PostFX {
       }
     }
     this._adapt(target, opts.autoExposure !== false);
-    this.composite.uniforms.tScene.value = target.texture;
+    this.composite.uniforms.tScene.value = src;
     this.composite.uniforms.tBloom.value = A.texture;
     this.composite.uniforms.uBloom.value = opts.bloom ?? .32;
     this.composite.uniforms.uWarm.value = opts.warm ?? 0;
@@ -538,7 +718,7 @@ export class PostFX {
     const mk = (n) => new THREE.WebGLRenderTarget(n, n, { type: THREE.HalfFloatType, depthBuffer: false, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
     this.lumT ||= mk(32); this.exA ||= mk(1); this.exB ||= mk(1);
     const now = performance.now(), dt = this._expoT ? Math.min(.5, (now - this._expoT) / 1000) : 0;
-    this.lumMat.uniforms.tSrc.value = target.texture; this._pass(this.lumMat, this.lumT);
+    this.lumMat.uniforms.tSrc.value = this._src || target.texture; this._pass(this.lumMat, this.lumT);
     const A = this.adaptMat.uniforms;
     A.tLum.value = this.lumT.texture; A.tPrev.value = this.exA.texture;
     A.uK.value.set(1 - Math.exp(-dt / 1.5), 1 - Math.exp(-dt / 40), this._expoT ? 0 : 1);
@@ -549,8 +729,9 @@ export class PostFX {
   }
 
   dispose() {
-    this._drop(['scene', 'plain', 'a', 'b', 'c', 'd', 'aoT', 'lumT', 'exA', 'exB', ...this._blKeys()]);
-    for (const m of [this.bright, this.blur, this.composite, this.copy, this.shaftMat, this.aoMat, this.bloomDown, this.bloomUp, this.lumMat, this.adaptMat]) m.dispose();
+    this._drop(['scene', 'plain', 'a', 'b', 'c', 'd', 'aoT', 'lumT', 'exA', 'exB', 'taaA', 'taaB', 'capT', ...this._blKeys()]);
+    if (this.reflect) { PREV.bfPrevOn.value = 0; PREV.bfPrevTex.value = null; }
+    for (const m of [this.bright, this.blur, this.composite, this.copy, this.shaftMat, this.aoMat, this.bloomDown, this.bloomUp, this.lumMat, this.adaptMat, this.taaMat, this.capMat]) m.dispose();
     this.geometry.dispose();
   }
 }

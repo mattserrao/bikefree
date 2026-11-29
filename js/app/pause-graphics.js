@@ -34,6 +34,7 @@ function fill() {
   const g = settings.gfx;
   $('pFps').value = String(g.fps); $('pBattery').value = g.battery; $('pDistance').value = String(g.distance); $('pTrees').value = String(g.trees);
   $('pShadows').checked = g.shadows; $('pAtmos').checked = g.atmosphere; $('pVerge').checked = g.verge; $('pLife').checked = g.life; $('pPost').checked = g.post !== false;
+  $('pTaa').checked = !!g.taa; $('pMotionBlur').checked = g.motionBlur !== false;   // ([render wave 4])
   note();
 }
 
@@ -68,10 +69,10 @@ $('pHudSize').addEventListener('change', (e) => { settings.hudSize = e.target.va
 // the finer settings (laptops): applied at once, saved
 const setGfx = () => {
   settings.gfx = { fps: Number($('pFps').value), battery: $('pBattery').value, distance: Number($('pDistance').value), trees: Number($('pTrees').value),
-    shadows: $('pShadows').checked, atmosphere: $('pAtmos').checked, verge: $('pVerge').checked, life: $('pLife').checked, post: $('pPost').checked };
+    shadows: $('pShadows').checked, atmosphere: $('pAtmos').checked, verge: $('pVerge').checked, life: $('pLife').checked, post: $('pPost').checked, taa: $('pTaa').checked, motionBlur: $('pMotionBlur').checked };
   world?.setGfx?.(settings.gfx); save(`graphics ${JSON.stringify(settings.gfx)}`);
 };
-for (const id of ['pFps', 'pBattery', 'pDistance', 'pTrees', 'pShadows', 'pAtmos', 'pVerge', 'pLife', 'pPost']) $(id).addEventListener('change', setGfx);
+for (const id of ['pFps', 'pBattery', 'pDistance', 'pTrees', 'pShadows', 'pAtmos', 'pVerge', 'pLife', 'pPost', 'pTaa', 'pMotionBlur']) $(id).addEventListener('change', setGfx);
 
 // fill it whenever the overlay opens
 const overlay = $('pauseOverlay');
