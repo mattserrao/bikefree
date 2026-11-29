@@ -24,11 +24,16 @@ function gwN(x, y) {
 }
 /** SKAN's WorldCover cropland (code 10): which crop the ground shader draws at (x, z), and its rows' heading. */
 export function skanCrop(x, z) {
-  const ox = (gwN(x * .004, z * .004) - .5) * 90, oz = (gwN(x * .004 + 9, z * .004 + 9) - .5) * 90;
+  // ([test ride 28 Nov] "farmers' fields are too precisely uniform": the fields' edges wander more (a second, finer
+  //  warp), and each field's rows run its own way, not only east-west or north-south — graph-ground.js agrees)
+  const ox = (gwN(x * .004, z * .004) - .5) * 130 + (gwN(x * .013 + 4, z * .013 + 4) - .5) * 26, oz = (gwN(x * .004 + 9, z * .004 + 9) - .5) * 130 + (gwN(x * .013 + 7, z * .013 + 7) - .5) * 26;
   const fx = Math.floor((x + ox) / 165), fz = Math.floor((z + oz) / 120);
-  const f = gwH(fx + 7.3, fz + 7.3), g = gwH(fx - 2.7, fz - 2.7) >= .5 ? .5 : 0;
+  const f = gwH(fx + 7.3, fz + 7.3), g = gwH(fx - 2.7, fz - 2.7);
   return { crop: f < .3 ? 'corn' : f < .48 ? 'soy' : f < .62 ? 'hay' : f < .78 ? 'stubble' : 'plough', heading: g * Math.PI };
 }
+/** [test ride 28 Nov] How well a crop stands at (x, z), ~0.7–1.15: patchy stands — wetter and drier ground, thin
+ *  corners — in the 3D rows and the ground shader alike (graph-ground.js cropGrow). */
+export function cropGrow(x, z) { return .62 + .5 * (gwN(x * .025 + 1.3, z * .025 + 1.3) * .7 + gwN(x * .11 + 5.1, z * .11 + 5.1) * .3); }
 
 // ------------------------------------------------------------------ crops
 /** The row card texture: left half corn (tall stalks, arching leaves, tassels, a few ears), right half soybeans. */
@@ -105,7 +110,11 @@ function* cropCardsGen(x0, z0, size, crop, groundH) {
         const cc = crop(mx, mz); if (!cc || cc.crop !== c.crop) continue;
         seen.set(key, 1);
         const j = (hash(mx * 1.7 + mz * .3) - .5) * .25, ax = ru * ux + rv * vx, az = ru * uz + rv * vz, bx = ax + ux * seg, bz = az + uz * seg;
-        quad(ax + vx * j, az + vz * j, bx + vx * j, bz + vz * j, groundH(ax, az) - .05, groundH(bx, bz) - .05, h * (.9 + hash(mx + mz) * .2), corn ? 0 : .5);
+        // ([test ride 28 Nov] not every row alike: the stand's height follows the ground's patchiness, a run missing now
+        //  and then where it's thin)
+        const grow = cropGrow(mx, mz), hr = hash(mx * .37 + mz * 1.9);
+        if (hr < .03 + Math.max(0, .82 - grow) * .6) continue;
+        quad(ax + vx * j, az + vz * j, bx + vx * j, bz + vz * j, groundH(ax, az) - .05, groundH(bx, bz) - .05, h * grow * (.9 + hash(mx + mz) * .2), corn ? 0 : .5);
       }
     }
   }

@@ -251,6 +251,7 @@ export class Session extends EventTarget {
   }
 
   _changed() { this.dispatchEvent(new Event('change')); }
+  _emit(type) { if (this.settings.haptics) this.ride.vibrate(); this.dispatchEvent(new Event(type)); }
 
   // ---------- Controls ----------
   shift(dir) {
@@ -412,6 +413,10 @@ export class Session extends EventTarget {
   _onPress(name) {
     const dir = shiftDirection(name);
     if (dir) return this.shift(dir);
+    // [test ride 28 Nov] bug-finder mode: the handlebars' Up flags a visual issue (the app writes it to a .txt), Down
+    // saves a screenshot; on a route ride (where Up / Down change nothing) Down always saves a screenshot
+    if (name === 'navUp' && this.settings.bugFinder) return this._emit('flag');
+    if (name === 'navDown' && (this.settings.bugFinder || (this.mode === 'route' && this.workoutTarget == null))) return this._emit('screenshot');
     if (name === 'navUp') return this.upDown(1);
     if (name === 'navDown') return this.upDown(-1);
     if (name === 'A') return this.toggle();

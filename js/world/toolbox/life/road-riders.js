@@ -13,11 +13,17 @@ import { Crowd, CLIP, randomLook, clipRate } from './figures/people.js';   // [t
 
 // past NEAR_M from the camera a rider is the figures kit's cyclist in its kit colour (1,352 / 685 tris in one draw)
 // instead of the full rider model (~65k tris, skinned, casting shadows)
-const NEAR_M = 35;
+// ([test ride 28 Nov] "other bikers are glitchy": the swap from the full model to the far figure — a different look —
+//  happened 35 m ahead, in plain view; now further out, with a few metres of hysteresis so it doesn't flicker)
+const NEAR_M = 70, NEAR_HYST = 6;
+// [test ride 28 Nov] a rider whose place on the path jumps further than this in a frame (the plan ahead changed at a
+// junction, so its path metre now lies on another road) is put back in play out of sight instead of popping across
+const JUMP_M = 6;
 
 // kit colours: the atlas's orange turned by these hues (blue, green, red, purple, teal, yellow) and lightness
 const KITS = [[205, 1], [115, .9], [-28, .95], [255, 1], [160, .95], [30, 1.1], [190, .7], [300, .9]];
-const LANES = [.07, .37];   // (either side of the rider's own line, .22)
+const LANES = [.07, .37];
+const _f = new THREE.Vector3();   // (either side of the rider's own line, .22)
 
 export class RoadRiders {
   constructor(world, { count = 6, seed = 7 } = {}) {
@@ -43,9 +49,11 @@ export class RoadRiders {
 
   /** Put a rider back in play: ahead past ~220 m, or behind out of the camera's view (it then comes past). */
   _place(r, p, ahead) {
-    const d = ahead ? 160 + this.rand() * 260 : -(40 + this.rand() * 120);
+    // ([test ride 28 Nov] ahead: past ~450 m, beyond where a rider appearing reads as a pop; behind: behind the camera)
+    const d = ahead ? 450 + this.rand() * 250 : -(45 + this.rand() * 120);
     r.p = Math.max(0, p + d);
     r.speed = r.base;
+    r.last = null; r.sf = null;
   }
 
   tick(dt, p, speed) {
@@ -59,7 +67,7 @@ export class RoadRiders {
       if (r.p == null) { r.p = Math.max(0, p + (i % 3 !== 2 ? 22 + i * 30 : -(30 + i * 8))); r.speed = r.base; }   // (two in three start ahead, spread along the road)
       // out of range: ahead of a slower rider by 600 m, or dropped 300 m behind → back into play
       const gap = r.p - p;
-      if (gap > 600 || gap < -300) this._place(r, p, gap < 0 || speed > r.base);
+      if (gap > 900 || gap < -300) this._place(r, p, gap < 0 || speed > r.base);
       // pace: their own speed, slower up a grade and quicker down (from the path's slope where they are)
       const pose = W.path.pose(r.p, W.index, r.lane);
       const slope = Math.max(-.12, Math.min(.12, pose.fwd.y || 0));
@@ -68,9 +76,18 @@ export class RoadRiders {
       // keep a wheel's length off the rider in the same lane (no riding through them): ease off behind them
       if (Math.abs(r.lane - .22) < .1 && gap > -3 && gap < 2.5) r.speed = Math.min(r.speed, speed);
       r.p += r.speed * step;
-      r.pose.pos.set(pose.pos.x, pose.pos.y, pose.pos.z); r.pose.fwd.set(pose.fwd.x, pose.fwd.y, pose.fwd.z);
+      // ([test ride 28 Nov] a jump: back in play out of sight, drawn from the next frame)
+      if (r.last && Math.hypot(pose.pos.x - r.last.x, pose.pos.z - r.last.z) > JUMP_M + r.speed * step * 2) { r.model.group.visible = false; this._place(r, p, gap > 0); return; }
+      (r.last ||= new THREE.Vector3()).set(pose.pos.x, pose.pos.y, pose.pos.z);
+      r.pose.pos.set(pose.pos.x, pose.pos.y, pose.pos.z);
+      // (the heading eased, not snapped from one path sample's direction to the next: no twitching through a bend)
+      if (!r.sf) r.sf = new THREE.Vector3(pose.fwd.x, pose.fwd.y, pose.fwd.z);
+      else r.sf.lerp(_f.set(pose.fwd.x, pose.fwd.y, pose.fwd.z), Math.min(1, step * 8)).normalize();
+      r.pose.fwd.copy(r.sf);
       r.crank += (r.cadence / 60) * Math.PI * 2 * step * Math.min(1, r.speed / 6);
-      const shown = Math.abs(gap) < 700, near = !cam || !this.far || r.pose.pos.distanceTo(cam) < NEAR_M;
+      const dCam = cam ? r.pose.pos.distanceTo(cam) : 0;
+      r.near = !cam || !this.far || dCam < NEAR_M + (r.near ? NEAR_HYST : -NEAR_HYST);
+      const shown = Math.abs(gap) < 900, near = r.near;
       r.model.group.visible = shown && near;
       if (shown && near) r.model.update(r.pose.pos, r.pose.fwd, r.crank, r.speed, step, { grade: slope * 100, power: 180 + slope * 1200, ftp: 250, cadence: r.cadence });
       else if (shown) this.far.add(r.look, r.pose.pos.x, r.pose.pos.y, r.pose.pos.z, Math.atan2(r.pose.fwd.x, r.pose.fwd.z), CLIP.cycle, r.phase, clipRate(CLIP.cycle, r.speed), 0);

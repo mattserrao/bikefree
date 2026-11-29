@@ -37,7 +37,8 @@ export async function buildGraphHeroes(world, json) {
   const H = (x, z) => world._groundH(x, z);
   host.landscape = {
     decoded: { proj }, level: pool(), landmarks: [], routeBridges: [],
-    heightAt: H, terrainAt: H,
+    // ([test ride 28 Nov] houses, barns and landmarks stand on the ground as its mesh draws it — graph-world.js heightAt)
+    heightAt: (x, z) => world.surfaceH(x, z), terrainAt: H,
     waterAt: (x, z) => (H(x, z) < world.poolAt(x, z) ? 1 : 0),
     poolAt: (x, z) => world.poolAt(x, z),
     lifeSpots: world.lifeSpots,

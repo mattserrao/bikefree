@@ -27,8 +27,11 @@ const STEP = 10;
 export const PROMPT_S = 15;        // the turn prompt shows about this many seconds before a junction…
 export const PROMPT_MIN_M = 120;   // …and never later than this many metres before it
 export const LOCK_M = 30;          // the choice locks this close to the junction
-export const TURN_R = 13;          // a left turn's curve starts this far before the junction and ends this far after
-export const RIGHT_R = 8;          // a right turn's (it stays in the near lane and hugs the kerb: a tighter turn)
+// ([test ride 28 Nov] "turns are slow": 13 / 8 m → 11 / 7 m — a turn through a junction a little quicker at ride speed
+//  (tighter failed the junctions' smoothness check: test/network.test.mjs); _fit still widens a curve that would swing
+//  faster than 20°/m)
+export const TURN_R = 11;          // a left turn's curve starts this far before the junction and ends this far after
+export const RIGHT_R = 7;          // a right turn's (it stays in the near lane and hugs the kerb: a tighter turn)
 export const UTURN_R = 9;          // the same for a U-turn ("back")
 export const PASS_R = 6;           // passing straight through where the base route has a seam (the loop's start)
 const AHEAD_M = 150000;            // the path route always reaches this far beyond the rider (and the planner)

@@ -39,7 +39,7 @@ export function canalAt(x, z, pad = 0) {
 export function resetCanal() { CANAL.samples.length = 0; CANAL.grid.clear(); }
 function registerCanal(S2, wOf, gap, trailSide, creek = false) {
   for (const p of S2) {
-    const q = { x: p.x, z: p.z, y: p.y, nx: p.nx, nz: p.nz, dx: p.dx, dz: p.dz, w1: wOf(p, 1), w2: wOf(p, -1), trail: trailSide, creek };
+    const q = { x: p.x, z: p.z, y: p.y, nx: p.nx, nz: p.nz, dx: p.dx, dz: p.dz, w1: wOf(p, 1), w2: wOf(p, -1), trail: trailSide, creek, cut: !!p.cut };
     if (!creek) { q.g1 = gap(p, 1, q.w1); q.g2 = gap(p, -1, q.w2); }
     CANAL.samples.push(q);
     const k = cgKey(Math.floor(q.x / CG), Math.floor(q.z / CG)); let a = CANAL.grid.get(k); if (!a) CANAL.grid.set(k, (a = [])); a.push(q);
@@ -80,6 +80,29 @@ ${HASH_GLSL}`)
   };
   m.customProgramCacheKey = () => 'cny-canal-water-1';
   return m;
+}
+
+/**
+ * [test ride 28 Nov] The roads near (x, z) for the creeks' culverts: { d (from the way's centre line), half, y (its
+ * surface), dx, dz (its direction) } of the nearest way within r of its edge, or null. A grid of the ways' segments is
+ * kept on the landscape (L.edges: the graph's ways, their x, z and ele; L.wOf their widths).
+ */
+function roadNearL(L, x, z, r) {
+  if (!L.edges) return null;
+  const G = L._culvertGrid ||= (() => {
+    const g = new Map();
+    for (const e of L.edges) { if (!e.x) continue; const half = (L.wOf ? L.wOf(e) : 7) / 2; for (let i = 0; i + 1 < e.x.length; i++) { const k = `${Math.floor((e.x[i] + e.x[i + 1]) / 40)},${Math.floor((e.z[i] + e.z[i + 1]) / 40)}`; let a = g.get(k); if (!a) g.set(k, (a = [])); a.push([e, i, half]); } }
+    return g;
+  })();
+  let best = null;
+  const gi = Math.floor(x / 20), gj = Math.floor(z / 20);
+  for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) for (const [e, i, half] of G.get(`${gi + a},${gj + b}`) || []) {
+    const ax = e.x[i], az = e.z[i], dx = e.x[i + 1] - ax, dz = e.z[i + 1] - az, l2 = dx * dx + dz * dz || 1;
+    const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / l2)), d = Math.hypot(ax + dx * t - x, az + dz * t - z);
+    if (d - half > r || (best && d - half >= best.d - best.half)) continue;
+    const l = Math.sqrt(l2); best = { d, half, y: e.ele[i] + (e.ele[i + 1] - e.ele[i]) * t, dx: dx / l, dz: dz / l, e, deck: !!(e._deck?.[i] || e._deck?.[i + 1] || e.bridge) };
+  }
+  return best;
 }
 
 export function cnyLandmarkModels({ S, N, glows, plan, ground, local, L, Wa = null, Ca = null }) {
@@ -218,6 +241,51 @@ export function cnyLandmarkModels({ S, N, glows, plan, ground, local, L, Wa = nu
     S.color('#d8cfb8'); for (const e of [-7, 6]) { const h = F.at(e, sd * 0), bk = { x: h.x + p.nx * sd * (wOf(p, sd) - o + .6), z: h.z + p.nz * sd * (wOf(p, sd) - o + .6) }; S.beam(V(h.x + p.nx * sd * BEAM, g + .7, h.z + p.nz * sd * BEAM), V(bk.x, p.y + .75, bk.z), .03, .03); }
     return true;
   };
+  /**
+   * [test ride 28 Nov] A creek's line against the roads: points under a road marked `under` (no water drawn, a gap in
+   * the channel), each end that stops short of a road carried on to it, the level near a road held at the stream's
+   * own (the embankment's fill doesn't lift it) and the samples there marked `cut`. Returns the culverts' mouths:
+   * [{ x, z, y, dx, dz (into the culvert), w (the water's half width) }].
+   */
+  const creekCulverts = (S2, hw) => {
+    const out = [], BANK = 3.5, NEAR = 14;
+    // the ends that stop short of a road: carried on, straight, to under it
+    for (const end of [0, 1]) {
+      const E = end ? S2[S2.length - 1] : S2[0], P = end ? S2[S2.length - 2] : S2[1]; if (!E || !P) continue;
+      const r = roadNearL(L, E.x, E.z, NEAR); if (!r || r.d < r.half || r.deck || r.y - E.y > 3.5) continue;
+      let dx = E.x - P.x, dz = E.z - P.z; const dl = Math.hypot(dx, dz) || 1; dx /= dl; dz /= dl;
+      // (heading for the road: else straight at it)
+      const toward = (r2) => r2 && r2.d < r.d;
+      const probe = roadNearL(L, E.x + dx * 4, E.z + dz * 4, NEAR + 4);
+      if (!toward(probe)) { /* the line runs along the road, not into it: no culvert */ continue; }
+      const add = [];
+      for (let k = 1; k <= 12; k++) {
+        const x = E.x + dx * 2 * k, z = E.z + dz * 2 * k, q = roadNearL(L, x, z, NEAR); if (!q) break;
+        add.push({ x, z, nx: E.nx, nz: E.nz, dx: E.dx, dz: E.dz, y: E.y });
+        if (q.d < q.half - 1) break;
+      }
+      if (end) S2.push(...add); else S2.unshift(...add.reverse());
+    }
+    // (a road on a bridge — a deck, or well over the water — has the creek running under it in the open: no culvert)
+    const culvertRoad = (r, p) => r && !r.deck && r.y - p.y < 3.5;
+    for (const p of S2) { let r = roadNearL(L, p.x, p.z, NEAR); if (!culvertRoad(r, p)) r = null; p.road = r; if (r && r.d < r.half + BANK) p.under = true; }
+    // the level near a road: no higher than the stream's on either side of it (the fill no longer lifts the water)
+    const free = S2.map((p) => !p.road || p.road.d > p.road.half + NEAR - 2);
+    for (let i = 0; i < S2.length; i++) {
+      if (free[i]) continue;
+      let lo = Infinity; for (let k = 1; k < 10; k++) for (const j of [i - k, i + k]) if (S2[j] && free[j]) lo = Math.min(lo, S2[j].y);
+      if (lo < Infinity) S2[i].y = Math.min(S2[i].y, lo); S2[i].cut = true;
+    }
+    // the mouths: where the drawn water meets the culvert
+    for (let i = 0; i + 1 < S2.length; i++) {
+      const a = S2[i], b = S2[i + 1];
+      if (a.under === b.under) continue;
+      const [o, u] = a.under ? [b, a] : [a, b], dx = u.x - o.x, dz = u.z - o.z, l = Math.hypot(dx, dz) || 1;
+      out.push({ x: o.x, z: o.z, y: o.y, dx: dx / l, dz: dz / l, w: hw, top: u.road ? u.road.y : o.y + 2 });
+    }
+    (L.culverts ||= []).push(...out);   // (for the QC tools and snapshots)
+    return out;
+  };
   const up0 = V(0, 1, 0);
   return {
     // the canal's water: a ribbon along OSM's line, just over the ground across its width (the land cover's 6 m cells
@@ -261,6 +329,12 @@ export function cnyLandmarkModels({ S, N, glows, plan, ground, local, L, Wa = nu
       const MURK = ['#121c2e', '#142033', '#101827', '#162236', '#131d30'];
       const up = V(0, 1, 0), wOf = (p, sd = 1) => p.ws?.[sd] ?? p.w ?? hw;
       const trailSide = l.creek ? 1 : canalSides(S2, hw);
+      // [test ride 28 Nov] "rivers intersecting roads end too early — need drainage culverts to go under": OSM leaves a
+      // culvert out of the creek's line, so the water stopped a few metres short of the road (or, crossing it, climbed
+      // the road's embankment). A creek now runs on to the foot of the road's bank, passes under in a culvert (a pipe
+      // mouth in a concrete headwall each side), its level held at the stream's own (not lifted by the fill), and the
+      // ground is cut to it there (registerCanal: `cut` — graph-world.js _groundH).
+      const culverts = l.creek ? creekCulverts(S2, hw) : [];
       // the level over the water's real width (widened toward the towpath, where the ground rises to the trail's fill:
       // it hid the near part of the water), smoothed again; the aqueduct's held level stays
       if (!l.creek) {
@@ -275,6 +349,7 @@ export function cnyLandmarkModels({ S, N, glows, plan, ground, local, L, Wa = nu
       if (l.creek) WB.color('#4b6f6c');
       for (let i = 0; i + 1 < S2.length; i++) {
         const a = S2[i], b = S2[i + 1], wa = wOf(a, 1), wb = wOf(b, 1), va = wOf(a, -1), vb = wOf(b, -1);
+        if (a.under || b.under) continue;   // ([test ride 28 Nov] in the culvert, under the road)
         // (no scum patches: user, 23 Nov — the lighter-green slabs read as flat boards floating on the canal)
         if (!l.creek) WB.color(MURK[((i * 7919) ^ (i >> 2) * 31) % MURK.length]);
         faceOut(WB, [V(a.x + a.nx * wa, a.y, a.z + a.nz * wa), V(b.x + b.nx * wb, b.y, b.z + b.nz * wb), V(b.x - b.nx * vb, b.y, b.z - b.nz * vb), V(a.x - a.nx * va, a.y, a.z - a.nz * va)], up);
@@ -334,7 +409,18 @@ export function cnyLandmarkModels({ S, N, glows, plan, ground, local, L, Wa = nu
       }
       // a creek's channel too, for the planters: no tree or house in its water (user, 23 Nov: "trees spawning in canal
       // water is still an issue" — they stood in Nine Mile Creek, drawn as the canal is); no canal scrub along it
-      if (l.creek) registerCanal(S2, wOf, null, 0, true);
+      if (l.creek) registerCanal(S2.filter((p) => !p.under), wOf, null, 0, true);
+      // [test ride 28 Nov] the culverts' mouths: a concrete headwall across the channel, the pipe's end out of it and
+      // its dark bore, a few stones at its foot (S.box: x, bottom, z, across, height, along, yaw — z along the flow)
+      for (const c of culverts) {
+        const r = Math.min(.7, Math.max(.35, c.w * .3)), yb = c.y - .15, yaw = Math.atan2(c.dx, c.dz), H = Math.max(r * 2 + .35, Math.min(r * 2 + .7, c.top - .1 - (yb - .3)));   // (its top no higher than the road)
+        const wx = c.x + c.dx * .3, wz = c.z + c.dz * .3;
+        S.color('#8f9290'); S.box(wx, yb - .3, wz, c.w * 2 + 1.4, H, .35, yaw);   // the headwall
+        S.color('#7d7a70'); S.box(wx, yb - .3 + H, wz, c.w * 2 + 1.6, .12, .45, yaw);   // its cap
+        S.color('#868884'); S.beam(V(wx, yb + r, wz), V(c.x - c.dx * .25, yb + r, c.z - c.dz * .25), r * 2, r * 2);   // the pipe's end
+        S.color('#121412'); S.box(c.x - c.dx * .28, yb + r * .15, c.z - c.dz * .28, r * 1.7, r * 1.7, .04, yaw);   // its bore
+        S.color('#76736a'); for (let k = 0; k < 5; k++) { const a = hsh(c.x * 3.1 + k) * 6.28, d = .8 + hsh(c.z * 1.7 + k) * 1.4; S.box(c.x - c.dx * d + Math.cos(a) * c.w * .6, yb - .2, c.z - c.dz * d + Math.sin(a) * c.w * .6, .55, .32, .45, a); }
+      }
       // the banks where the water stands over the ground (its level held at the aqueduct)
       S.color('#7b7255');
       for (let i = 0; i + 1 < S2.length; i++) {

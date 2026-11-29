@@ -81,19 +81,26 @@ export class GraphLife {
   }
 
   /** Where agent a is drawn: on its edge at sample f, kept right of its way (by its travel direction). */
-  _pose(a) {
+  _pose(a, ease) {
     const W = this.W, e = a.e, p = W._curvePoint(e, a.f), half = W.wOf(e) / 2, walk = W.walkOf(e) || 0;
     let off;
     if (a.bike) off = e.kind === 'path' ? half * 0.45 : half * a.side;
     else off = walk > 0.8 ? half + walk * 0.5 : half - 0.45;   // (no sidewalk: on the edge of the way, facing traffic — there is none)
     // right of travel: (−dz, dx) along +f, the other way along −f
     const rx = -p.dz * a.dir, rz = p.dx * a.dir;
-    a.x = p.x + rx * off; a.z = p.z + rz * off;
-    a.y = (walk > 0.8 && !a.bike ? p.y + 0.15 : p.y) + LIFT;
+    const x = p.x + rx * off, z = p.z + rz * off, y = (walk > 0.8 && !a.bike ? p.y + 0.15 : p.y) + LIFT;
     const yaw = Math.atan2(p.dx * a.dir, p.dz * a.dir);
+    // [test ride 28 Nov] "other bikers are glitchy": onto a new way at a junction the place right of travel and the
+    // heading both jumped (no curve through the corner). Drawn, they now ease to where the way puts them (`ease`: the
+    // share of the gap closed this frame; 1 when placed afresh)
+    const k = ease ?? 1;
+    if (k >= 1 || Math.hypot(x - a.x, z - a.z) > 12) { a.x = x; a.y = y; a.z = z; }
+    else { a.x += (x - a.x) * k; a.y += (y - a.y) * k; a.z += (z - a.z) * k; }
+    let dy = yaw - a.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
+    const turn = k >= 1 ? dy : dy * Math.min(1, k * 1.2);
     // a cyclist leans into a bend (from the heading's change), eased
-    if (a.bike) { let dy = yaw - a.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); a.roll += (Math.max(-0.35, Math.min(0.35, dy * 6)) - a.roll) * 0.2; }
-    a.yaw = yaw;
+    if (a.bike && k < 1) a.roll += (Math.max(-0.35, Math.min(0.35, turn * 6)) - a.roll) * 0.2;
+    a.yaw += turn;
   }
 
   /** Move agent a dist metres along the graph, turning onto another arm at a junction. */
@@ -115,9 +122,10 @@ export class GraphLife {
     this.bikes.begin(cam); this.walkers.begin(cam);
     for (const a of this.agents) {
       if (!a.e || Math.hypot(a.x - cam.x, a.z - cam.z) > DROP_M) { if (!this._spawn(a, cam, rider, fwd, !this.started)) continue; }
-      if (dt) { this._move(a, a.speed * dt); this._pose(a); }
-      // nobody rides through the rider: a figure about to pass within 1.6 m of the rider waits a moment
-      if (rider && Math.hypot(a.x - rider.x, a.z - rider.z) < 1.6) continue;
+      // nobody rides through the rider: a figure about to pass within 1.6 m of the rider waits a moment ([test ride
+      // 28 Nov] still drawn — it had vanished, then popped back, as it passed)
+      const waits = rider && Math.hypot(a.x - rider.x, a.z - rider.z) < 1.6;
+      if (dt && !waits) { this._move(a, a.speed * dt); this._pose(a, Math.min(1, dt * 7)); }
       (a.bike ? this.bikes : this.walkers).add(a.look, a.x, a.y, a.z, a.yaw, a.clip, a.phase, a.rate, a.bike ? a.roll : 0);
     }
     this.started = true;

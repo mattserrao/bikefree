@@ -379,6 +379,21 @@ export function carMaterial({ dirt = 0.1, rust = 0, night = { value: 0 } } = {})
  * Parked cars as instanced meshes: add() each car, then meshes() gives one InstancedMesh per kind (and rack) for a
  * LOD, paint in instanceColor. The geometries are the kit's (shared: the meshes are flagged userData.shared).
  */
+/**
+ * [test ride 28 Nov] "cars sunk into the ground": a parked car on a slope stood level at its centre's height, its
+ * uphill end in the ground. Its pose on the ground `g(x, z)`: the height under its wheels (front, back, either side),
+ * and the pitch and roll that keep all four on it. → { y, pitch, roll }
+ */
+export function carGroundPose(g, x, z, yaw, half = 1.9, side = .8) {
+  const fx = Math.sin(yaw), fz = Math.cos(yaw), rx = fz, rz = -fx;
+  const f = g(x + fx * half, z + fz * half), b = g(x - fx * half, z - fz * half), l = g(x - rx * side, z - rz * side), r = g(x + rx * side, z + rz * side);
+  const pitch = Math.atan2(b - f, 2 * half), roll = Math.atan2(r - l, 2 * side);
+  return { y: Math.max(g(x, z), (f + b) / 2, (l + r) / 2), pitch: Math.max(-.25, Math.min(.25, pitch)), roll: Math.max(-.2, Math.min(.2, roll)) };
+}
+const _eul = new THREE.Euler();
+/** A car's matrix: turned to yaw, tilted (pitch, roll — carGroundPose) when it has them. */
+const carMatrix = (m4, c) => (c.pitch || c.roll ? m4.makeRotationFromEuler(_eul.set(c.pitch || 0, c.yaw, c.roll || 0, 'YXZ')) : m4.makeRotationY(c.yaw)).setPosition(c.x, c.y, c.z);
+
 export class ParkedCars {
   constructor() { this.list = []; }
   add(x, y, z, yaw, spec) { this.list.push({ x, y, z, yaw, ...spec }); return this; }
@@ -391,7 +406,7 @@ export class ParkedCars {
     for (const [key, list] of by) {
       const [kind, rk] = key.split('|');
       const im = new THREE.InstancedMesh(carGeometry(kind, lod, { rack: rk === '1' }), material, list.length);
-      list.forEach((c, i) => { im.setMatrixAt(i, m4.makeRotationY(c.yaw).setPosition(c.x, c.y, c.z)); im.setColorAt(i, col.set(c.paint)); });
+      list.forEach((c, i) => { im.setMatrixAt(i, carMatrix(m4, c)); im.setColorAt(i, col.set(c.paint)); });
       im.instanceMatrix.needsUpdate = true; im.computeBoundingSphere();
       im.userData.shared = true; im.castShadow = lod !== 'far'; im.receiveShadow = true; im.name = `${name} ${kind}${rk === '1' ? ' rack' : ''}`;
       out.push(im);
@@ -414,7 +429,7 @@ export class ParkedCars {
     const sphere = new THREE.Sphere(new THREE.Vector3(cx, cy, cz), r + 4);
     for (const [key, list] of by) {
       const [kind, rk] = key.split('|'), mats = new Float32Array(list.length * 16), cols = new Float32Array(list.length * 3);
-      list.forEach((c, i) => { m4.makeRotationY(c.yaw).setPosition(c.x, c.y, c.z).toArray(mats, i * 16); col.set(c.paint).toArray(cols, i * 3); });
+      list.forEach((c, i) => { carMatrix(m4, c).toArray(mats, i * 16); col.set(c.paint).toArray(cols, i * 3); });
       const ims = ['hi', 'lo', 'far'].map((lod) => {
         const im = new THREE.InstancedMesh(carGeometry(kind, lod, { rack: rk === '1' && lod !== 'far' }), material, list.length);
         im.setColorAt(0, col);   // (makes the colour buffer)

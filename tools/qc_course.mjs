@@ -189,9 +189,10 @@ export function qcRoute({ id, name, gpxText, item = {}, scene = null, step = 1 }
     else if (Math.abs(dg) > LIMITS.gradeStepWarn) F.add('grade-step', planned ? 'info' : 'warn', s, dg, planned ? 'grade flips at the U-turn (expected)' : 'sharp grade change');
     if (Math.abs(g) >= LIMITS.gradeClamp) F.add('grade-clamp', 'warn', s, g, 'grade pinned at the ±25 % limit');
     if (!planned && Math.abs(g) < LIMITS.gradeClamp) {
-      const a = (i - 3 + n) % n, b = (i + 3) % n;
-      if (route.closed || (i >= 3 && i + 3 < n)) {
-        const slope = ((route.ele[b] - route.ele[a]) / 60) * 100;
+      // (against the route's own grade span: js/gpx.js gradeSpanM, ±30 m before 28 Nov, ±10 m on the usual smoothing since)
+      const h = Math.max(1, Math.round((route.gradeSpanM ?? 30) / 10)), a = (i - h + n) % n, b = (i + h) % n;
+      if (route.closed || (i >= h && i + h < n)) {
+        const slope = ((route.ele[b] - route.ele[a]) / (20 * h)) * 100;
         if (Math.abs(slope - g) > LIMITS.gradeMismatch) F.add('grade-mismatch', 'fail', s, g - slope, 'stored grade disagrees with elevation');
       }
     }

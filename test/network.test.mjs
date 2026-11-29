@@ -375,7 +375,7 @@ test('the West End Overlook: a dead end with only the way back, and a ghost the 
 test('the pacer keeps its way: a turn changed behind it moves it not at all, one ahead of it it takes (F3)', () => {
   const lane = 0.07, at = (f, p) => f.pose(p, worldIndex, lane).pos;
   const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
-  for (const pacerAt of [gAt + 25, gAt + 3, gAt - 12]) {   // past East Carson & 10th, in the turn's curve, entering it
+  for (const pacerAt of [gAt + 25, gAt + 3, gAt - (netMod.TURN_R - 1)]) {   // past East Carson & 10th, in the turn's curve, entering it ([test ride 28 Nov] a metre into the curve, whatever its radius)
     const ride = new NetRide(net, {}, { plan: preset('pgh-three-rivers').path });
     const pacer = new PathFollower(ride).update(pacerAt);
     const before = at(pacer, pacerAt), planned = ride.upcoming(gAt - 200).selected;

@@ -19,8 +19,10 @@ import { grassCard, CARD } from './grass-cards.js';
 import { due, drain, runSlice } from '../core/jobs.js';
 
 const CELL = 12, STRIDE = 12, BANDS = 1024;   // (a tuft: x, y, z, turn, size, shade, card cell, height, r, g, b — r < 0: the default tint — width)
-// (1 − smoothstep(d, .7 R, R), as before: the tufts' fade toward the edge of reach)
-const fadeAt = (d, R) => { const u = (d - R * .7) / (R * .3); return u <= 0 ? 1 : u >= 1 ? 0 : 1 - u * u * (3 - 2 * u); };
+// (1 − smoothstep(d, .55 R, R): the tufts' fade toward the edge of reach — [test ride 28 Nov] spread wider, from .7 R,
+//  so they grow in gradually rather than at a ring)
+const FADE_IN = .55;
+const fadeAt = (d, R) => { const u = (d - R * FADE_IN) / (R * (1 - FADE_IN)); return u <= 0 ? 1 : u >= 1 ? 0 : 1 - u * u * (3 - 2 * u); };
 const hash = (x, z, k) => { const s = Math.sin(x * 127.1 + z * 311.7 + k * 74.7) * 43758.5453; return s - Math.floor(s); };
 
 /** The tuft: three crossed pairs of turf cards round a point (a clump, not a single blade). */

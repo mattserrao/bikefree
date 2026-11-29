@@ -17,7 +17,7 @@
 import * as THREE from '../../vendor/three.js';
 import { litMaterial } from './toolbox/materials/lit.js';
 import { MeshBuilder, hash } from './toolbox/core/mesh-builder.js';
-import { ParkedCars, pickCar, carMaterial } from './toolbox/life/figures/cars.js';
+import { ParkedCars, pickCar, carMaterial, carGroundPose } from './toolbox/life/figures/cars.js';
 import { Herds } from './toolbox/life/figures/animals.js';
 import { cellKey, freezeMatrix } from './graph-world.js';
 import { inRing } from './graph/poly.js';
@@ -729,10 +729,12 @@ export class GraphCity {
       && !this.heroes.heroes?.covers?.(x, z, 3) && !this.host.buildingNear(x, z, crown) && !this.kit.occupied(x, z, Math.min(crown, 3)) && !this._inDressing(x, z)
       && !this._drivewayNear?.(x, z, 2.5) && !this._railCovers(x, z, crown * .6) && !this.landmarkClear?.(x, z, !mapped);
     const pick = (mix, r) => { let a = 0, tot = 0; for (const [, w] of mix) tot += w; for (const [n, w] of mix) { a += w / tot; if (r <= a) return n; } return mix[mix.length - 1][0]; };
+    // ([test ride 28 Nov] "pine trees": more of the woods and hedgerows evergreen — white pine stands and hemlock in the
+    //  upstate woods, a pine in the hedgerows — and the white pine itself fuller: upstate-trees.js whitePine)
     const MIX = {
-      woods: [['sugarmaple', 28], ['redoak', 15], ['beech', 10], ['whiteash', 12], ['blackcherry', 8], ['redmaple', 10], ['whitepine', 8], ['hemlock', 6], ['birch', 3]],
+      woods: [['sugarmaple', 26], ['redoak', 14], ['beech', 9], ['whiteash', 11], ['blackcherry', 7], ['redmaple', 9], ['whitepine', 14], ['hemlock', 10], ['birch', 3]],
       wet: [['redmaple', 40], ['willow', 28], ['whiteash', 20], ['birch', 12]],
-      hedge: [['whiteash', 20], ['blackcherry', 25], ['redmaple', 15], ['sugarmaple', 15], ['redoak', 10], ['hemlock', 5]],
+      hedge: [['whiteash', 20], ['blackcherry', 22], ['redmaple', 15], ['sugarmaple', 15], ['redoak', 10], ['hemlock', 6], ['whitepine', 7]],
       yard: [['sugarmaple', 35], ['redmaple', 20], ['redoak', 10], ['birch', 10], ['whitepine', 10], ['spruce', 10], ['blackcherry', 5]],
       street: [['sugarmaple', 40], ['redmaple', 30], ['whiteash', 10], ['redoak', 20]],
       pasture: [['sugarmaple', 40], ['redoak', 35], ['whiteash', 15], ['willow', 10]],
@@ -766,7 +768,7 @@ export class GraphCity {
       if (sp.r * k > de + 1.5 && !mapped && !over) k = Math.max(.45, (de + 1.5) / sp.r);
       let crown = sp.r * k * .85;
       if (!clearOf(x, z, crown, mapped)) { k *= .6; crown = sp.r * k * .85; if (k < .35 || !clearOf(x, z, crown, mapped)) return false; }
-      const T = { x, z, y: W._groundH(x, z) - .15, sp: name, v: this.fall ? fallVariant(sp, r4, this.peak) : 0, s: k, sy: k * (.94 + r3 * .12), rot: seed * 40 % 6.283, tint: .9 + r3 * .18, deep: de > 30 };
+      const T = { x, z, y: W.surfaceH(x, z) - .15, sp: name, v: this.fall ? fallVariant(sp, r4, this.peak) : 0, s: k, sy: k * (.94 + r3 * .12), rot: seed * 40 % 6.283, tint: .9 + r3 * .18, deep: de > 30 };
       if (extra?.lean && !/pine|hemlock|spruce|arborvitae/.test(name)) T.lean = extra.lean;
       out.push(T);
       return true;
@@ -775,7 +777,7 @@ export class GraphCity {
     const under = (x, z, name, seed, s = 1) => {
       if (!shrubs[name]) return;   // (a shrub this map doesn't build)
       if (edgeOf(x, z) < 2.5 || !clearOf(x, z, 1.5) || (!/fern|rock|stump|log/.test(name) && nearCf(x, z))) return;
-      out.push({ x, z, y: W._groundH(x, z) - .05, sp: name, v: 0, s: s * (.8 + hash(seed) * .5), rot: seed * 23 % 6.283, tint: .9 + hash(seed * 3) * .2 });
+      out.push({ x, z, y: W.surfaceH(x, z) - .05, sp: name, v: 0, s: s * (.8 + hash(seed) * .5), rot: seed * 23 % 6.283, tint: .9 + hash(seed * 3) * .2 });
     };
     // a stand of trees round each rail approach's end: the line runs off into the woods
     for (const R of this._railZones) for (const E of R.ends) {
@@ -993,11 +995,11 @@ export class GraphCity {
   _drivewayNear(x, z, r) { return nearDrive(this._curHomes || [], x, z, r); }
   *_drawHomesteads(t) {
     if (!t.homes?.length) return;
-    const g = (x, z) => this.world._groundH(x, z);
+    const g = (x, z) => this.world.surfaceH(x, z);   // ([test ride 28 Nov] the ground as drawn: driveways and homes no longer sunk)
     for (const H of t.homes) { drawHomestead(t.kitM, H, g); if (due()) yield; }
     // the homes' parked cars (on the drive by the house; a farm's often a truck)
     const P = new ParkedCars();
-    for (const H of t.homes) if (H.car) { const c = H.car; P.add(c.x, g(c.x, c.z) + 0.03, c.z, c.yaw, pickCar(seeded(c.seed), 'rural', c.setting)); this.stats.cars++; }
+    for (const H of t.homes) if (H.car) { const c = H.car, q = carGroundPose(g, c.x, c.z, c.yaw); P.add(c.x, q.y + 0.05, c.z, c.yaw, { ...pickCar(seeded(c.seed), 'rural', c.setting), pitch: q.pitch, roll: q.roll }); this.stats.cars++; }   // ([test ride 28 Nov] on all four wheels)
     this._parked(t, P);
     // front yards (the "frontYards" effect: toolbox/city/front-yards.js): fences, hedges, foundation shrubs, beds
     if (this.world.frontYards) {
@@ -1026,7 +1028,7 @@ export class GraphCity {
     return null;
   }
   *_farmland(t) {
-    const W = this.world, x0 = t.i * TILE, z0 = t.j * TILE, g = (x, z) => W._groundH(x, z), M = t.kitM;
+    const W = this.world, x0 = t.i * TILE, z0 = t.j * TILE, g = (x, z) => W.surfaceH(x, z), M = t.kitM;   // ([test ride 28 Nov] as drawn)
     // standing corn and soybeans: row cards, near the camera only
     this.cropMat ||= cropMaterial(this.treeTime);
     // (the standing crops only near the camera, as the verges: drawn to 300 m, built within VERGE_IN + 80; ~136 MB on
@@ -1127,7 +1129,7 @@ export class GraphCity {
   }
   /** A tile's standing crops (row cards), built when the camera comes near it. */
   *_cropsJob(t) {
-    const W = this.world, x0 = t.i * TILE, z0 = t.j * TILE, g = (x, z) => W._groundH(x, z);
+    const W = this.world, x0 = t.i * TILE, z0 = t.j * TILE, g = (x, z) => W.surfaceH(x, z);   // ([test ride 28 Nov] as drawn)
     t.cropsPending = false;
     const cc = {}; yield* cropCardsJob(x0, z0, TILE, (x, z) => this._cropAt(x, z), g, cc); const geo = cc.geo;
     if (geo) { const m = gpuOnly(new THREE.Mesh(geo, this.cropMat)); m.name = `Crops ${t.key}`; m.userData.lodM = 300; m.userData.bake = false; const d = Math.hypot(t.cx - W.camera.position.x, t.cz - W.camera.position.z) - TILE * .71; m.visible = d < 300; this._add(t, m, 'near'); t.cropsMesh = m; }
@@ -1348,7 +1350,7 @@ export class GraphCity {
     // (the land cover's pasture, and its hay meadows: upstate, hay and pasture are the same grass, grazed by turns)
     const pasture = (x, z) => { const c = this.landAt(x, z); return c === LAND.pasture || c === LAND.hay; };
     let k = 0;
-    const put = (kind, x, z, y, walk, radius) => { H.add(kind, x, y ?? W._groundH(x, z), z, R(k++) * 6.283, { walk, radius, phase: R(k++) }); };
+    const put = (kind, x, z, y, walk, radius) => { H.add(kind, x, y ?? W.surfaceH(x, z), z, R(k++) * 6.283, { walk, radius, phase: R(k++) }); };
     // pastures: a herd seed every so often on a 40 m lattice
     for (let gx = 20; gx < TILE; gx += 40) for (let gz = 20; gz < TILE; gz += 40) {
       if (due()) yield;
@@ -1572,7 +1574,7 @@ export class GraphCity {
         const edge = r.half + (W.walkOf ? Math.min(W.walkOf(r.e), 1.6) : 0) + 0.7;
         if (r.d < edge) { x = r.px + nx * side * edge; z = r.pz + nz * side * edge; }
         yaw = Math.atan2(-nx * side, -nz * side);   // +z (the piece's front) towards the road
-        y = (W.walkOf && W.walkOf(r.e) && r.d < r.half + W.walkOf(r.e) + 1) ? r.y + 0.15 : W._groundH(x, z);
+        y = (W.walkOf && W.walkOf(r.e) && r.d < r.half + W.walkOf(r.e) + 1) ? r.y + 0.15 : W.surfaceH(x, z);
         if (this.onRoad(x, z, 0.2) && !(r.d >= r.half)) continue;
       } else y = W._groundH(x, z);
       if (this.inWater(x, z) || this.host.buildingNear(x, z, 0.3)) continue;
@@ -1688,7 +1690,7 @@ export class GraphCity {
       // the car's whole outline inside the lot, clear of roads and buildings
       const corners = [[1.1, 2.4], [-1.1, 2.4], [1.1, -2.4], [-1.1, -2.4]].map(([s, l]) => [x + ux * s + vx * l, z + uz * s + vz * l]);
       if (!corners.every(([cx, cz]) => pip(cx, cz)) || this.onRoad(x, z, 2) || this.host.buildingNear(x, z, 1.2)) continue;
-      const y = W._groundH(x, z) + 0.06, yaw = Math.atan2(vx, vz) + (h0 > 0.27 ? Math.PI : 0);
+      const y = W.surfaceH(x, z) + 0.06, yaw = Math.atan2(vx, vz) + (h0 > 0.27 ? Math.PI : 0);
       Mc.add(x, y, z, yaw, pickCar(seeded(h0 * 1.8 % 1), 'city', 'lot'));
       this.stats.cars++;
     }
@@ -1699,7 +1701,7 @@ export class GraphCity {
     const list = this.lots.get(t.key); if (!list) return;
     const W = this.world, pos = [], col = [], c1 = new THREE.Color('#5a5b5e'), c2 = new THREE.Color('#e9e6dc');
     const tri = (a, b, c, color) => { for (const p of [a, b, c]) { pos.push(p[0], p[1], p[2]); col.push(color.r, color.g, color.b); } };
-    const surf = (x, z) => Math.min(W._groundH(x, z) + 0.06, W.cut.cap(x, z) + 0.25);
+    const surf = (x, z) => Math.min(W.surfaceH(x, z) + 0.06, W.cut.cap(x, z) + 0.25);
     for (const ring of list) {
       if (due()) yield;
       let tris; try { tris = THREE.ShapeUtils.triangulateShape(ring.map((p) => new THREE.Vector2(p.x, p.z)), []); } catch { continue; }
@@ -1741,7 +1743,7 @@ export class GraphCity {
   *_lines(t) {
     const list = this.lines.get(t.key); if (!list) return;
     const W = this.world, M = t.kitM;
-    const gy = (x, z) => W._groundH(x, z);
+    const gy = (x, z) => W.surfaceH(x, z);
     for (const ln of list) {
       if (due()) yield;
       const pts = ln.pts;

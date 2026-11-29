@@ -21,7 +21,9 @@ export const DEFAULT_SETTINGS = {
   minimapView: 'follow',  // the minimap's view when it's turned back on (Settings: Minimap on/off + its view)
   worldWeather: 'clear',  // 3D weather: clear | marine | clouds | rain
   scenery: 'builtin-park-yosemite', // 3D loop shown behind free rides and workouts
-  mapLandmarks: true,     // the city panel's map shows its landmarks (PLAN 7.9; the toggle at the map's bottom right)
+  mapLandmarks: true,
+  fpsCounter: false,      // [test ride 28 Nov] a small frame-rate readout on the ride screen (More graphics)
+  bugFinder: false,       // [test ride 28 Nov] handlebar Up flags a visual issue (saved for a .txt), Down saves a screenshot     // the city panel's map shows its landmarks (PLAN 7.9; the toggle at the map's bottom right)
   // the graphics menu's finer settings (laptops; user, 23 Nov): fps cap (0 none, 60, 30), battery saver (off | on |
   // auto: while unplugged), draw distance and tree density (×), and on/off for live shadows, atmosphere (sun beams,
   // mist), roadside grass and brush, and people & cars

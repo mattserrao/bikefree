@@ -235,18 +235,25 @@ export function driveStrips(list, groundH) {
       const [ax, az] = d.pts[s], [bx, bz] = d.pts[s + 1], L = Math.hypot(bx - ax, bz - az); if (L < .3) continue;
       const tx = (bx - ax) / L, tz = (bz - az) / L, nx = -tz, nz = tx, n = Math.max(1, Math.ceil(L / 2));
       const last = s + 2 === d.pts.length;
-      const at = (k) => { const t = k / n, x = ax + (bx - ax) * t, z = az + (bz - az) * t; let y = groundH(x, z) + .07; if (last && (1 - t) * L < 1.5) y = Math.max(y, d.roadY + .13); return [x, y, z]; };
+      // ([test ride 28 Nov] "driveways sunk into the ground": each edge stands on the ground under it — on a cross slope
+      //  the strip had taken its centre's height, so its uphill edge went under — never below its centre)
+      const at = (k, side) => { const t = k / n, x = ax + (bx - ax) * t + nx * w * side, z = az + (bz - az) * t + nz * w * side; let y = Math.max(groundH(x, z), groundH(x - nx * w * side, z - nz * w * side)) + .08; if (last && (1 - t) * L < 1.5) y = Math.max(y, d.roadY + .13); return [x, y, z]; };
       for (let k = 0; k < n; k++) {
-        const p = at(k), q = at(k + 1), sh = (hash(p[0] * 1.3 + p[2] * .7) - .5) * .06, kc = base.clone().multiplyScalar(1 + sh);
-        const A = [p[0] + nx * w, p[1], p[2] + nz * w], B = [p[0] - nx * w, p[1], p[2] - nz * w], C = [q[0] - nx * w, q[1], q[2] - nz * w], D = [q[0] + nx * w, q[1], q[2] + nz * w];
+        const p = at(k, 0), sh = (hash(p[0] * 1.3 + p[2] * .7) - .5) * .06, kc = base.clone().multiplyScalar(1 + sh);
+        const A = at(k, 1), B = at(k, -1), C = at(k + 1, -1), D = at(k + 1, 1);
         push(A, C, B, kc); push(A, D, C, kc);
       }
     }
     if (d.pad) {
       const { x, z, yaw, w: pw, l } = d.pad, c = Math.cos(yaw), s = Math.sin(yaw);
-      const P = (a, b) => { const px = x + a * c + b * s, pz = z - a * s + b * c; return [px, groundH(px, pz) + .07, pz]; };
-      const A = P(-pw / 2, -l / 2), B = P(pw / 2, -l / 2), C = P(pw / 2, l / 2), D = P(-pw / 2, l / 2);
-      push(A, C, B, base); push(A, D, C, base);
+      // ([test ride 28 Nov] a 3 × 3 grid of quads, each corner on the ground: a pad on its four corners alone went under
+      //  where the ground rose between them)
+      const P = (a, b) => { const px = x + a * c + b * s, pz = z - a * s + b * c; return [px, groundH(px, pz) + .08, pz]; };
+      for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) {
+        const a0 = -pw / 2 + pw * i / 3, a1 = -pw / 2 + pw * (i + 1) / 3, b0 = -l / 2 + l * j / 3, b1 = -l / 2 + l * (j + 1) / 3;
+        const A = P(a0, b0), B = P(a1, b0), C = P(a1, b1), D = P(a0, b1);
+        push(A, C, B, base); push(A, D, C, base);
+      }
     }
   }
   if (!pos.length) return null;

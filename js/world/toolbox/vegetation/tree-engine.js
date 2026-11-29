@@ -75,10 +75,17 @@ export const NEAR_PLANT = [11, 14];
 /** [zwift-look] The near band per quality, × the map's own (phones: a shorter reach, the cards' memory kept). */
 const NEAR_BAND = { low: .55, balanced: 1, high: 1.2, ultra: 1.4 };
 const CELL_2D = { low: 128, balanced: 192, high: 256, ultra: 256 };   // (low: phones — the atlas 88 → 56 MB with its mipmaps, user 23 Nov)
+/** [test ride 28 Nov] the grown models' albedo scale that matches them to their photo cards (see the constructor). */
+export const NEAR_MATCH = .48;
 const DEEP = [.55, .6];  // band scale for a tree > 30 m from any road (t.deep): seen only through the trees in front
 const FADE = [15, 50];   // m: each tree swaps at its own distance within ± this of the band's edge
 const HYST = 3;          // m: hysteresis at each band's edge
 const FT = .6;           // s: a swap's dissolve
+// [test ride 28 Nov] "LOD should only be high in a narrow band left and right of the current road": with a corridor
+// (the road ridden, setCorridor) only the trees within CORRIDOR_M of it are grown models — every other tree stays its
+// card at any distance — and those swap well ahead (REACH × the near band), where a tree is small on screen; the
+// dissolve then happens far from the rider instead of in the foreground.
+const CORRIDOR_M = 14, REACH = 2.4;
 const STEP = 2.5;        // m: the camera moves this far between re-sorts (or turns ~3.5°)
 /** A tree's swap jitter (0–1) from its position — the same in the shaders (teJ). */
 // (a hash of the position on a 25 cm grid, small numbers only: the GPU's float maths gives the same answer for the
@@ -225,6 +232,18 @@ function leafMaterial(map, a2c = false, opaque = false) {
   return billboardLeaves(m);   // (the cards open to whichever camera draws them: leaf-cards.js)
 }
 
+/**
+ * [test ride 28 Nov] The corridor for setCorridor from a world's path: `place(s, out)` puts out.pos at s metres along
+ * the ridden path; points every `step` m from `back` behind `p` to the engine's near reach ahead.
+ */
+export function corridorAlong(engine, place, p, { back = 30, step = 8 } = {}) {
+  if (!engine?.nearM) return null;
+  const ahead = engine.nearM * REACH + CORRIDOR_M + 20, out = corridorAlong._o ||= { pos: new THREE.Vector3(), fwd: new THREE.Vector3(), flat: new THREE.Vector3() };
+  const pts = [];
+  for (let s = Math.max(0, p - back); s <= p + ahead; s += step) { place(s, out); pts.push(out.pos.x, out.pos.z); }
+  return pts;
+}
+
 export class TreeEngine {
   constructor({ renderer, parent, quality = 'balanced', uTime, lights, kit, shadows = false, near = 0 }) {
     this.renderer = renderer; this.shadows = shadows; this.parent = parent; this.uTime = uTime; this.kit = kit;
@@ -244,6 +263,12 @@ export class TreeEngine {
     const wood = (key) => engineMaterial((this.nearM && key === 'w0' ? withBarkDetail : (m) => m)(decorateTreeMaterial(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95 }), { uTime })), uTime, false, key, this.ft);
     const leaves = (key) => engineMaterial(leafMaterial(this.leafTexture, this.msaa), uTime, true, key, this.ft);
     this.mats = [{ wood: wood('w0'), leaves: leaves('l0') }, { wood: wood('w1'), leaves: leaves('l1') }];
+    // [test ride 28 Nov] "trees redraw as different colours" at the near band's edge: measured on CNY (the same view
+    // drawn all cards, then all grown models), a grown crown came out ~25 % brighter than its own photo card (sRGB,
+    // the same hue) — the live leaves' lighting (environment light, the leaf flutter's open faces) against the
+    // photo's (most of it in the bright end, which the tone curve compresses: an albedo of ~0.5 brings a crown's mean
+    // colour to its card's). The grown models are toned to their cards (NEAR_MATCH), so a tree keeps its colour as it swaps.
+    for (const t of this.mats) for (const m of [t.wood, t.leaves]) { m.envMapIntensity = 0; m.color.setScalar(NEAR_MATCH); }
     // the models: every (species, variant) an entry; the understory near-only entries
     this.entries = []; this.index = new Map(); this._own = new Map();
     for (const [name, sp] of Object.entries(kit.species)) sp.variants.forEach((tiers, v) => this._entry(`${name}:${v}`, [tiers[0], tiers[1]], false));
@@ -476,6 +501,28 @@ export class TreeEngine {
   }
   removeTile(key) { this._born.delete(key); if (this.tiles.delete(key)) { this._dirty = true; this._at = null; } }
 
+  /**
+   * [test ride 28 Nov] The road being ridden, as a polyline of points [x0, z0, x1, z1, …] from a little behind the
+   * rider to past the near band's reach (null: none — the near band is a ring round the camera, as before).
+   */
+  setCorridor(pts) {
+    this.corridor = pts && pts.length >= 4 ? pts : null;
+    if (this.corridor) { let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity; for (let i = 0; i < pts.length; i += 2) { x0 = Math.min(x0, pts[i]); x1 = Math.max(x1, pts[i]); z0 = Math.min(z0, pts[i + 1]); z1 = Math.max(z1, pts[i + 1]); } this._cbb = [x0 - CORRIDOR_M - 4, z0 - CORRIDOR_M - 4, x1 + CORRIDOR_M + 4, z1 + CORRIDOR_M + 4]; }
+  }
+  /** Distance (m, in plan) from (x, z) to the corridor (Infinity outside its box). */
+  _corridorD(x, z) {
+    const P = this.corridor, b = this._cbb;
+    if (x < b[0] || x > b[2] || z < b[1] || z > b[3]) return Infinity;
+    let best = Infinity;
+    for (let i = 0; i + 3 < P.length; i += 2) {
+      const ax = P[i], az = P[i + 1], dx = P[i + 2] - ax, dz = P[i + 3] - az, L = dx * dx + dz * dz;
+      const t = L > 0 ? Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / L)) : 0;
+      const ex = ax + dx * t - x, ez = az + dz * t - z, d = ex * ex + ez * ez;
+      if (d < best) best = d;
+    }
+    return Math.sqrt(best);
+  }
+
   /** Re-sort the trees round the camera when it has moved STEP m or turned ~3.5°; impostors when tiles changed. */
   tick(camera) {
     this.impMat.uniforms.uNow.value = this.uTime.value;
@@ -495,7 +542,8 @@ export class TreeEngine {
     const iS = this.iS;
     // (the stutter, 23 Nov: every re-sort walked every tree on the map — 65–90 k, every 2.5 m of riding: tens of ms.
     //  A tile wholly past the mid band whose trees are all settled cards is skipped: nothing in it can change)
-    const farEdge = Math.max(b1 * (TREES_2D ? 1.6 : 1), this.nearM * 1.3) + FADE[1] + HYST + 10;   // (2D: the shrubs reach past the mid band)
+    const cor = this.corridor && this.nearM > 0, NBR = cor ? this.nearM * REACH : this.nearM;
+    const farEdge = Math.max(b1 * (TREES_2D ? 1.6 : 1), NBR * 1.3) + FADE[1] + HYST + 10;   // (2D: the shrubs reach past the mid band)
     for (const list of this.tiles.values()) {
       const bb = list._bb || (list._bb = tileBounds(list));
       if (list._settled && bb && Math.hypot(Math.max(0, Math.abs(cx - bb.cx) - bb.hx), Math.max(0, Math.abs(cz - bb.cz) - bb.hz)) > farEdge && now > list._settled) continue;
@@ -510,7 +558,11 @@ export class TreeEngine {
         // (2D: the shrubs too, as the trees — user, 23 Nov: "they appear all at once … behaviour and detail mimics trees":
         //  their card out to well past the mid band, each at its own distance, dissolving in and out as a tree's does)
         // ([zwift-look] the near band: inside it the grown model, its own distance jittered ± a fifth of the band)
-        const NB = this.nearM, dn = d - t.j0 * NB / 90, inBand = NB > 0 && dn < (t.e.nearOnly ? NB * .75 : NB) + (cur === 0 ? HYST : -HYST);
+        // ([test ride 28 Nov] with a corridor: only beside the road ridden, out to REACH × the band — see CORRIDOR_M;
+        //  the understory keeps its short ring)
+        const NB = t.e.nearOnly ? this.nearM : NBR, dn = d - t.j0 * NB / 90;
+        let inBand = NB > 0 && dn < (t.e.nearOnly ? NB * .75 : NB) + (cur === 0 ? HYST : -HYST);
+        if (inBand && cor && !t.e.nearOnly) inBand = this._corridorD(t.x, t.z) < CORRIDOR_M + (cur === 0 ? HYST : -HYST);
         const want = hidden ? -1 : inBand ? 0 : t.e.nearOnly ? (TREES_2D ? (d1 < B1 * 1.6 + (cur === 2 ? HYST : -HYST) ? 2 : -1) : d0 < B0 * .8 + (cur === 0 ? HYST : -HYST) ? 0 : -1)
           : TREES_2D ? 2 : d0 < B0 + (cur === 0 ? HYST : -HYST) ? 0 : d1 < B1 + (cur === 1 ? HYST : -HYST) ? 1 : 2;
         if (cur === undefined) { t.tier = want; t.from = -1; t.ts = -1e9; }

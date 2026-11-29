@@ -23,7 +23,7 @@ import { makeSkyDome } from './toolbox/atmosphere/sky-dome.js';
 import { PostFX } from './toolbox/atmosphere/post.js';
 import { installEffects } from './toolbox/effects/index.js';
 import { mapProfile } from './toolbox/map-profile.js';
-import { TreeEngine } from './toolbox/vegetation/tree-engine.js';
+import { TreeEngine, corridorAlong } from './toolbox/vegetation/tree-engine.js';
 import { treeRecord, plantTile } from './toolbox/vegetation/planting.js';
 import { makeEndlessTrees } from './toolbox/vegetation/endless-trees.js';
 import { BIOME_DEFS, pickWeighted } from './toolbox/landscape/biomes.js';
@@ -658,6 +658,7 @@ export class EndlessWorld {
     this._updateCamera(out.pos, out.flat, out.fwd, dt);
     this._stream(this.camera.position, this._preload ? 40 : this.qualityKey === 'low' ? 4 : 7);
     this._tickMorphs(dt);
+    if (this.forest && (this._frames & 7) === 1) this.forest.setCorridor(corridorAlong(this.forest, (s, o) => this._place(Math.min(s, this.course.length - 1), 0, o), this.p));   // [test ride 28 Nov]
     this.forest?.tick(this.camera);
     this.sea.position.x = Math.round(this.camera.position.x / 100) * 100; this.sea.position.z = Math.round(this.camera.position.z / 100) * 100;
     const rp = this.rider.group.position;
