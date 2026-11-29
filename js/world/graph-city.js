@@ -38,7 +38,7 @@ import { TreeEngine } from './toolbox/vegetation/tree-engine.js';
 import { plantTile } from './toolbox/vegetation/planting.js';   // [blocks]
 import { planHomestead, drawHomestead, driveStrips, nearDrive } from './toolbox/city/homesteads.js';
 import { skanCrop, cropMaterial, cropCardsJob, bale, verge, bay, farmStand, hayWagon } from './toolbox/landscape/farm-kit.js';
-import { makeUpstateTrees, fallVariant } from './toolbox/vegetation/upstate-trees.js';
+import { makeUpstateTrees, fallVariant, pickVariant } from './toolbox/vegetation/upstate-trees.js';
 import { OldGrowth } from './toolbox/vegetation/old-growth.js';
 import { planParkPlanting } from './toolbox/vegetation/park-planting.js';
 import { profileY, ditchFits, ditchGeometry, DITCH_DESERT, culvertEnd, goldenrod, laceAndChicory, tallGrass, cattails, utilityPole, wires, scrubClump, sageClump, roadSign, delineator, mileMarker } from './toolbox/landscape/roadside-ny.js';
@@ -64,6 +64,9 @@ const VERGE_IN = 260, VERGE_OUT = 420;
 export { MOBILE };   // ([review 27 Nov] W15: one copy, js/world/graph/device.js)
 const capReach = (q) => (MOBILE ? { ...q, near: Math.min(q.near, 1300), far: Math.min(q.far, 1800) } : q);
 /** Smooth value noise in [0, 1] (the verges' slow patches). */
+/** [tester feedback 29 Nov] A cover's colour as the ground draws it (graph-ground.js bfLand's mid tones, sRGB): the
+ *  ditch strip's outer edge blends into it. */
+const EDGE_TONE = (c) => c === 2 ? '#5a4630' : c === 0 ? '#76736c' : c === 8 ? '#6d8e48' : c === 12 ? '#5b6a3a' : c >= 20 && c <= 23 ? '#7c7342' : c >= 24 && c <= 27 ? '#b49c62' : c === 28 ? '#93a04a' : c === 29 ? '#8e7c60' : c === 11 ? '#6f8c42' : '#6b8a40';
 const vnoise = (x, z) => {
   const i = Math.floor(x), j = Math.floor(z), u = x - i, v = z - j, f = (t) => t * t * (3 - 2 * t), H = (a, b) => hash(a * 127.1 + b * 311.7);
   const a = H(i, j), b = H(i + 1, j), c = H(i, j + 1), d = H(i + 1, j + 1), fu = f(u), fv = f(v);
@@ -208,7 +211,7 @@ export class GraphCity {
     const only = this.desert ? new Set([...Object.values(this.profile.treeMix || {}).flat().map(([n]) => n)]) : null;
     // ([leaf colour by limb] CNY, SKAN, NYC and PGH (user, 29 Nov: PGH added — its early-turning species showed the
     //  same lone yellow clumps); not Out West's desert kit)
-    this.treeKit = makeUpstateTrees({ oldGrowth: !!world.json?.oldGrowth, park: !!this.profile.parkTrees, bushes: !!this.profile.understory, desert: this.desert, only, limbColour: !this.desert });
+    this.treeKit = makeUpstateTrees({ oldGrowth: !!world.json?.oldGrowth, park: !!this.profile.parkTrees, bushes: !!this.profile.understory, desert: this.desert, only, limbColour: !this.desert, shapes: !MOBILE });
     this.fall = this.profile.season === 'early-fall' || this.profile.season === 'peak-fall';
     this.peak = this.profile.season === 'peak-fall';   // (NYC: the canopy at its height — most trees turned)
     this.cars = this.profile.cars !== false;            // (NYC: no parked cars — the streets round the park stay empty)
@@ -740,7 +743,7 @@ export class GraphCity {
       yard: [['sugarmaple', 35], ['redmaple', 20], ['redoak', 10], ['birch', 10], ['whitepine', 10], ['spruce', 10], ['blackcherry', 5]],
       street: [['sugarmaple', 40], ['redmaple', 30], ['whiteash', 10], ['redoak', 20]],
       pasture: [['sugarmaple', 40], ['redoak', 35], ['whiteash', 15], ['willow', 10]],
-      orn: [['jmaple', 22], ['crabapple', 22], ['bluespruce', 18], ['arborvitae', 16], ['birchclump', 22]],
+      orn: [['jmaple', 16], ['crabapple', 15], ['redbud', 14], ['fdogwood', 14], ['serviceberry', 12], ['pear', 9], ['bluespruce', 12], ['arborvitae', 10], ['birchclump', 14]],   // ([tester feedback 29 Nov] + redbud, flowering dogwood, serviceberry, pear)
       arbor: [['arborvitae', 1]],
       ...(this.profile.treeMix || {}),   // (a map's own mix by role: NYC's park — elms, London planes, oaks, tupelo)
     };
@@ -758,24 +761,30 @@ export class GraphCity {
       const name = dead ? (this.desert ? 'deadpj' : 'snag') : pick(MIX[role], r1), sp = kit[name];   // (the desert's dead: silver pinyon and juniper)
       if (!sp) return false;   // (a species this map doesn't build)
       // the age mix: saplings and young trees, mostly mature, a few old giants away from the road
-      let k = age ?? (r2 < .08 ? .3 + r2 * 2.5 : r2 < .22 ? .55 + (r2 - .08) * 1.8 : r2 > .95 ? 1.15 + (r2 - .95) * 3 : .85 + (r2 - .22) * .32);
+      // ([tester feedback 29 Nov] "size of trees": a wider age mix — ~12 % young (0.32–0.6), ~20 % half grown, ~7 % big
+      //  old ones (to 1.4×) — and the height varied apart from the spread)
+      let k = age ?? (r2 < .12 ? .32 + r2 / .12 * .28 : r2 < .32 ? .6 + (r2 - .12) * 1.25 : r2 > .93 ? 1.15 + (r2 - .93) * 3.5 : .85 + (r2 - .32) * .49);
       k *= .92 + r3 * .16;
       const de = edgeOf(x, z);
       const mapped = role === 'osm';   // (a map's own mapped trees — NYC's Mall elms: where OSM puts them, close to the walk, the crowns over it)
       const over = !!extra?.overhang;
       if (de < (mapped ? 1.5 : over ? 3 : 4)) return false;   // trunks ≥ 4 m from the road's edge (3 m: an avenue's)
-      if (k > 1.1 && de < 25) k = 1;
+      if (k > 1.15 && de < 14) k = 1.15;
       // a crown reaching over the road: smaller, so it clears the chase camera (an avenue's: let to arch over, its
       // crown high above the camera)
       if (sp.r * k > de + 1.5 && !mapped && !over) k = Math.max(.45, (de + 1.5) / sp.r);
       let crown = sp.r * k * .85;
       if (!clearOf(x, z, crown, mapped)) { k *= .6; crown = sp.r * k * .85; if (k < .35 || !clearOf(x, z, crown, mapped)) return false; }
-      const T = { x, z, y: W.surfaceH(x, z) - .15, sp: name, v: this.fall ? fallVariant(sp, r4, this.peak) : 0, s: k, sy: k * (.94 + r3 * .12), rot: seed * 40 % 6.283, tint: .9 + r3 * .18, deep: de > 30 };
+      const T = { x, z, y: W.surfaceH(x, z) - .15, sp: name, v: pickVariant(sp, this.fall ? fallVariant(sp, r4, this.peak) : 0, hash(seed * 2.31 + 5)), s: k, sy: k * (.84 + hash(seed * 4.77 + 6) * .3), rot: seed * 40 % 6.283, tint: .9 + r3 * .18, deep: de > 30 };
       if (extra?.lean && !/pine|hemlock|spruce|arborvitae/.test(name)) T.lean = extra.lean;
       out.push(T);
       return true;
     };
     const shrubs = this.treeKit.understory;
+    // [tester feedback 29 Nov] understory families: a thicket is mostly one (sumac's, dogwood's, the hazels' …), picked
+    // by a slow noise so neighbouring thickets differ
+    const THICKETS = [['sumac', 'sumac2', 'sumac3', 'sumac'], ['dogwood', 'viburnum', 'dogwood'], ['buckthorn', 'dogwood'], ['spicebush', 'hazel', 'spicebush'], ['hazel', 'buckthorn', 'viburnum'], ['redcedar', 'buckthorn', 'sumac2']];
+    const familyAt = (x, z) => THICKETS[Math.min(THICKETS.length - 1, Math.floor(hash(Math.floor((x + vnoise(x / 30, z / 30) * 25) / 45) * 7.31 + Math.floor((z + vnoise(x / 30 + 5, z / 30) * 25) / 45) * 3.17) * THICKETS.length))];
     const under = (x, z, name, seed, s = 1) => {
       if (!shrubs[name]) return;   // (a shrub this map doesn't build)
       if (edgeOf(x, z) < 2.5 || !clearOf(x, z, 1.5) || (!/fern|rock|stump|log/.test(name) && nearCf(x, z))) return;
@@ -881,12 +890,17 @@ export class GraphCity {
         let open = 0; for (const [ox, oz] of [[11, 0], [-11, 0], [0, 11], [0, -11]]) if (this.landAt(jx + ox, jz + oz) !== c) open++;
         const de = edgeOf(jx, jz);
         if (open >= 1 && h2 < .45) {
-          // the graded edge: shrubs, sumac (scarlet now), saplings, goldenrod
-          const r = hash(seed * 2.9);
-          if (r < .3) under(jx, jz, r < .15 ? 'dogwood' : 'buckthorn', seed);
-          else if (r < .45) under(jx, jz, r < .38 ? 'sumac' : 'sumac2', seed);
-          else if (r < .65) under(jx, jz, 'sapling', seed, .9);
-          else if (r < .8) tree(jx, jz, 'woods', seed, .4 + r * .3);
+          // the graded edge: shrubs, sumac (scarlet now), saplings, goldenrod — [tester feedback 29 Nov] in thickets
+          // and gaps (a slow patchiness), each thicket one family of shrubs, not an even scatter of singles
+          const r = hash(seed * 2.9), thick = vnoise(jx / 19 + 2.3, jz / 19 - 5.1);
+          if (thick < .3) { if (r < .3) under(jx, jz, 'goldenrod', seed); continue; }   // a gap: grass, a little goldenrod
+          const fam = familyAt(jx, jz);
+          if (r < .62) {
+            under(jx, jz, fam[Math.floor(hash(seed * 3.3) * fam.length)], seed);
+            if (hash(seed * 4.4) < .35) { const a = hash(seed * 5.5) * 6.283, d = 1.6 + hash(seed * 6.6) * 1.4; under(jx + Math.cos(a) * d, jz + Math.sin(a) * d, fam[Math.floor(hash(seed * 7.7) * fam.length)], seed + 1); }
+          }
+          else if (r < .75) under(jx, jz, 'sapling', seed, .9);
+          else if (r < .88) tree(jx, jz, 'woods', seed, .4 + r * .3);
           else under(jx, jz, 'goldenrod', seed);
           continue;
         }
@@ -903,11 +917,11 @@ export class GraphCity {
         // a second fern in a clump, a step off
         if (c === LAND.woods && de < 90 && de > 4 && ferny > .4) for (let q = 0; q < 3; q++) fernAt(jx + (hash(seed * 5.1 + q) - .5) * 6, jz + (hash(seed * 5.5 + q) - .5) * 6, 2 + q);
       } else if (c === LAND.wetland) {
-        if (h1 < .25) tree(jx, jz, 'wet', seed); else if (h1 < .4) under(jx, jz, 'dogwood', seed);
+        if (h1 < .25) tree(jx, jz, 'wet', seed); else if (h1 < .4) under(jx, jz, h1 < .32 ? 'dogwood' : h1 < .36 ? 'spicebush' : 'viburnum', seed);
       } else if (FIELD(c) && c !== LAND.farmyard) {
         // a hedgerow where this field meets another (a different crop, rows, or the woods)
         let edge = false; for (const [ox, oz] of [[6, 0], [-6, 0], [0, 6], [0, -6]]) { const n = this.landAt(jx + ox, jz + oz); if (n !== c && (FIELD(n) || n === LAND.woods)) { edge = true; break; } }
-        if (edge) { if (h1 < .32) tree(jx, jz, 'hedge', seed); else if (h1 < .55) under(jx, jz, h1 < .45 ? 'buckthorn' : 'sumac', seed); }
+        if (edge) { if (h1 < .32) tree(jx, jz, 'hedge', seed); else if (h1 < .55) { const fam = familyAt(jx, jz); under(jx, jz, fam[Math.floor(hash(seed * 3.3) * fam.length)], seed); } }
         else if (c === LAND.pasture && h1 < .006) tree(jx, jz, 'pasture', seed, 1.05 + h2 * .2);
       } else if (c === LAND.yards || c === LAND.grass) {
         // (openLawns — NYC: the lawns stay open, their trees in the margins along the paths and the woods' edges)
@@ -929,10 +943,12 @@ export class GraphCity {
         const lc = this.landAt(e.x[i] + nx * (half + 7), e.z[i] + nz * (half + 7));
         if (lc === LAND.yards || lc === LAND.paved || lc === LAND.building || lc === LAND.plaza) continue;
         const n = 3 + Math.floor(h * 14);
+        // ([tester feedback 29 Nov] each thicket one family: a sumac stand, a dogwood–viburnum one, hazel and spicebush …)
+        const fam = hash(h * 31.7) < .4 ? THICKETS[0] : THICKETS[1 + Math.floor(hash(h * 41.3) * (THICKETS.length - 1))];
         for (let k = 0; k < n; k++) {
           const r = hash(h * 97 + k * 3.3), along = (r - .5) * 9, d = half + 5.8 + hash(h * 13 + k) * 3;
           const x = e.x[i] + dx / l * along + nx * d, z = e.z[i] + dz / l * along + nz * d, seed = Math.round(x * 7 + z * 13) + k;
-          under(x, z, r < .55 ? (r < .3 ? 'sumac' : 'sumac2') : r < .8 ? 'buckthorn' : 'dogwood', seed);
+          under(x, z, fam[Math.floor(hash(seed * 1.9) * fam.length)], seed);
         }
       }
     }
@@ -1210,7 +1226,7 @@ export class GraphCity {
             // the ditch run (and a culvert's ends where a driveway breaks it)
             if (ok) {
               if (prevDrive && last && struct) { culvertEnd(M, bx - tx * .2, base, bz - tz * .2, tx, tz, seed); }
-              const row = { x: px + nx * half, z: pz + nz * half, nx, nz, rY, base, side };
+              const row = { x: px + nx * half, z: pz + nz * half, nx, nz, rY, base, side, edge: this.desert ? null : EDGE_TONE(this.landAt(ox + nx * 1.5, oz + nz * 1.5)) };
               run.push(row); last = row;
             } else {
               if (drive && run.length && struct) { const r = run[run.length - 1]; const cx = r.x + r.nx * 2.5, cz = r.z + r.nz * 2.5; culvertEnd(M, cx + tx * .2, r.base, cz + tz * .2, -tx, -tz, seed); }
