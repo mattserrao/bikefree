@@ -17,7 +17,7 @@
 import * as THREE from '../../vendor/three.js';
 import { litMaterial } from './toolbox/materials/lit.js';
 import { MeshBuilder, hash } from './toolbox/core/mesh-builder.js';
-import { ParkedCars, pickCar, carMaterial, carGroundPose } from './toolbox/life/figures/cars.js';
+import { ParkedCars, pickCar, carMaterial, carGroundPose, contactShadowMaterial } from './toolbox/life/figures/cars.js';
 import { Herds } from './toolbox/life/figures/animals.js';
 import { cellKey, freezeMatrix } from './graph-world.js';
 import { inRing } from './graph/poly.js';
@@ -206,7 +206,9 @@ export class GraphCity {
     // [plants phase 0] a desert map builds only what it plants: its tree mix's species and the snag (the rest were
     // atlas rows never drawn)
     const only = this.desert ? new Set([...Object.values(this.profile.treeMix || {}).flat().map(([n]) => n)]) : null;
-    this.treeKit = makeUpstateTrees({ oldGrowth: !!world.json?.oldGrowth, park: !!this.profile.parkTrees, bushes: !!this.profile.understory, desert: this.desert, only });
+    // ([leaf colour by limb] CNY, SKAN, NYC and PGH (user, 29 Nov: PGH added — its early-turning species showed the
+    //  same lone yellow clumps); not Out West's desert kit)
+    this.treeKit = makeUpstateTrees({ oldGrowth: !!world.json?.oldGrowth, park: !!this.profile.parkTrees, bushes: !!this.profile.understory, desert: this.desert, only, limbColour: !this.desert });
     this.fall = this.profile.season === 'early-fall' || this.profile.season === 'peak-fall';
     this.peak = this.profile.season === 'peak-fall';   // (NYC: the canopy at its height — most trees turned)
     this.cars = this.profile.cars !== false;            // (NYC: no parked cars — the streets round the park stay empty)
@@ -1671,6 +1673,11 @@ export class GraphCity {
     this.carMat ||= carMaterial({ dirt: this.rural ? 0.35 : 0.12, rust: this.rural ? 0.22 : 0.05, night: this.host.night });
     const set = t.cars = P.lodSet(this.carMat, 'Parked cars');
     for (const im of set.meshes) { im.name += ` ${t.key}`; im.userData.bake = false; this._add(t, im); }
+    // [render wave 2, V5] a soft contact shadow under each (near only: past 300 m a car is a few pixels)
+    if (this.world.qualityKey !== 'low') {
+      const g = P.contactShadowGeometry();
+      if (g) { const m = new THREE.Mesh(g, contactShadowMaterial()); m.name = `Car contact shadows ${t.key}`; m.renderOrder = 15; m.userData.lodM = 300; this._add(t, m, 'near'); const cam = this.world.camera.position; m.visible = Math.hypot(t.cx - cam.x, t.cz - cam.z) - TILE * .71 < 300; }
+    }
     const cam = this.world.camera.position;
     if (this.gfx.life) set.update(cam, CAR_HI, CAR_LO); else set.allFar();
   }

@@ -3,7 +3,7 @@
 // dissolving in and out as it swaps tiers, relit by the atlas's normals when the engine baked them.
 // [review 27 Nov] Moved out of tree-engine.js (T14) with its shader unchanged (test/shader-sources.test.mjs).
 import * as THREE from '../../../../vendor/three.js';
-import { TREE_GRADE, NEAR_TRUNK, NEAR_PLANT } from './tree-engine.js';   // (used at call time only: the cycle is safe)
+import { TREE_GRADE, NEAR_TRUNK, NEAR_PLANT, CANOPY_LIFT } from './tree-engine.js';   // (used at call time only: the cycle is safe)
 import { SURFACE } from '../materials/surface-detail.js';
 
 /** Photos round each tree in the atlas (the engine's bake takes this many). */
@@ -16,7 +16,7 @@ export const ANGLES = 12;
 export function impostorMaterial(atlas, rows, W, H, o) {
   const m = new THREE.ShaderMaterial({
     fog: true,
-    uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { uAtlas: { value: atlas }, uRows: { value: rows }, uNow: { value: 0 }, uAtlasSize: { value: new THREE.Vector2(W, H) }, uNorm: { value: null }, uRelight: { value: 0 }, uSunNow: { value: new THREE.Vector3(0, 1, 0) }, uSunBake: { value: new THREE.Vector3(0, 1, 0) } }]),
+    uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { uAtlas: { value: atlas }, uRows: { value: rows }, uNow: { value: 0 }, uAtlasSize: { value: new THREE.Vector2(W, H) }, uNorm: { value: null }, uRelight: { value: 0 }, uSunNow: { value: new THREE.Vector3(0, 1, 0) }, uSunBake: { value: new THREE.Vector3(0, 1, 0) }, uTrans: { value: new THREE.Vector4(1, .85, .55, 0) } }]),
     vertexShader: /* glsl */`
         attribute vec4 iA; attribute vec4 iB; attribute float iT; attribute vec2 iS;   // iA: x, y, z, rotation; iB: width, height, row, tint; iT: when its tile came; iS: its swap (when, 0 hidden / 1 shown / 2 in / 3 out)
         attribute vec2 iL;    // [zwift-look] the lean: the top's offset per metre up (x, z)
@@ -65,7 +65,7 @@ export function impostorMaterial(atlas, rows, W, H, o) {
     fragmentShader: /* glsl */`
         uniform sampler2D uAtlas; uniform sampler2D uSurf; uniform vec2 uAtlasSize; varying vec2 vUv; varying vec2 vUv2; varying float vBlend; varying float vKeep; varying float vOut; varying float vTint; varying vec3 vHue;
         varying float vH; varying float vCut; varying float vTrunk; varying float vGrade; varying vec3 vWP; varying vec2 vRot;
-        uniform sampler2D uNorm; uniform float uRelight; uniform vec3 uSunNow, uSunBake;
+        uniform sampler2D uNorm; uniform float uRelight; uniform vec3 uSunNow, uSunBake; uniform vec4 uTrans;
         #include <common>
         #include <fog_pars_fragment>
         ${TREE_GRADE}
@@ -126,6 +126,16 @@ export function impostorMaterial(atlas, rows, W, H, o) {
             float d0 = max(dot(n, uSunBake), 0.), d1 = max(dot(n, sT), 0.);
             col *= clamp((.6 + d1) / (.6 + d0), .65, 1.5);
           }
+          // [render wave 2, V3] canopy light: the photo's deepest shade lifted a little (crowns read near-black on their
+          // shaded side), and the sun through the leaves when it's behind the crown (thin, darker parts glow warm);
+          // the grown near models do the same (tree-engine.js leafMaterial), so the swap between them stays even
+          {
+            vec3 cc = col * vTint * vHue; float lum = dot(cc, vec3(.2126, .7152, .0722));
+            // (a fill in the pixel's own hue, ~CANOPY_LIFT of luminance where the crown is darkest, fading out by .2)
+            col += col / max(lum, 2e-3) * (${CANOPY_LIFT.toFixed(3)} * (1. - smoothstep(.0, .2, lum)));
+            float back = pow(max(dot(normalize(vWP - cameraPosition), uSunNow), 0.), 5.);
+            col += col * uTrans.rgb * (uTrans.w * back * (1. - smoothstep(.06, .4, lum)));
+          }
           gl_FragColor = vec4(col * vTint * vHue, cov);
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
@@ -137,7 +147,7 @@ export function impostorMaterial(atlas, rows, W, H, o) {
   m.uniforms.uAtlas.value = atlas;
   m.uniforms.uSurf = SURFACE;   // (the shared detail texture: a blank until loaded)
   m.alphaToCoverage = !!o.msaa;
-  m.customProgramCacheKey = () => `tree-engine-impostor-18-${o.ft}-${o.msaa ? 1 : 0}`;
+  m.customProgramCacheKey = () => `tree-engine-impostor-19-${o.ft}-${o.msaa ? 1 : 0}`;
   if (o.normAtlas) { const U = m.uniforms; U.uNorm.value = o.normAtlas.texture; U.uRelight.value = 1; U.uSunBake.value.copy(o.bakeSun); }
   return m;
 }

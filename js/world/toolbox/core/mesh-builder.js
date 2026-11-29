@@ -203,3 +203,36 @@ export function makePath(pts) {
 
 /** Deterministic pseudo-random from an integer seed. */
 export const hash = (n) => { n = (n ^ 61) ^ (n >>> 16); n = n + (n << 3) | 0; n ^= n >>> 4; n = Math.imul(n, 0x27d4eb2d); n ^= n >>> 15; return (n >>> 0) / 4294967296; };
+
+/**
+ * [render wave 2, S4] One indexed geometry split into square cells of `cellM` metres (by each triangle's centre), so a
+ * map-wide merged mesh can be frustum-culled cell by cell instead of drawn whole every frame. Every attribute is
+ * carried over; vertices are re-indexed per cell. Returns [[key, geometry], …] (key "i,j").
+ */
+export function splitGeometryByCell(g, cellM = 600) {
+  const idx = g.index ? g.index.array : null, pos = g.attributes.position.array;
+  const nTri = (idx ? idx.length : pos.length / 3) / 3, vi = (k) => (idx ? idx[k] : k);
+  const cells = new Map();
+  for (let t = 0; t < nTri; t++) {
+    const a = vi(t * 3), b = vi(t * 3 + 1), c = vi(t * 3 + 2);
+    const x = (pos[a * 3] + pos[b * 3] + pos[c * 3]) / 3, z = (pos[a * 3 + 2] + pos[b * 3 + 2] + pos[c * 3 + 2]) / 3;
+    const key = `${Math.floor(x / cellM)},${Math.floor(z / cellM)}`;
+    let list = cells.get(key); if (!list) cells.set(key, list = []); list.push(a, b, c);
+  }
+  const out = [];
+  for (const [key, list] of cells) {
+    const map = new Map(), order = [];
+    const index = list.map((v) => { let n = map.get(v); if (n === undefined) { n = order.length; map.set(v, n); order.push(v); } return n; });
+    const cg = new THREE.BufferGeometry();
+    for (const [name, attr] of Object.entries(g.attributes)) {
+      const sz = attr.itemSize, src = attr.array, arr = new Float32Array(order.length * sz);
+      order.forEach((v, i) => { for (let k = 0; k < sz; k++) arr[i * sz + k] = src[v * sz + k]; });
+      cg.setAttribute(name, new THREE.BufferAttribute(arr, sz, attr.normalized));
+    }
+    cg.setIndex(order.length > 65535 ? new THREE.Uint32BufferAttribute(index, 1) : new THREE.Uint16BufferAttribute(index, 1));
+    cg.computeBoundingSphere();
+    out.push([key, cg]);
+  }
+  return out;
+}
+

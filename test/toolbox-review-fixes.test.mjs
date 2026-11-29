@@ -17,14 +17,15 @@ test('post: only the path in use keeps its full-size target; the quarter-size on
   P.setSize(800, 600);
   P.render(scene, cam, { grade: false });
   assert.ok(P.plain && !P.scene, 'plain path: the 8-bit target only');
-  assert.deepEqual([P.a, P.b, P.c, P.d], [null, null, null, null], 'plain path: no quarter-size targets');
+  assert.deepEqual([P.a, P.b, P.c, P.d, P.bld0, P.blu0], [null, null, null, null, undefined, undefined], 'plain path: no quarter-size targets');
   P.render(scene, cam, {});
   assert.ok(P.scene && !P.plain, 'graded path: the plain target freed');
-  assert.ok(P.a && P.b && !P.c && !P.d, 'bloom targets made, the shafts\' not (no atmosphere)');
-  assert.deepEqual([P.a.width, P.a.height], [200, 150]);
-  P.setSize(400, 300); assert.deepEqual([P.a.width, P.a.height, P.scene.width], [100, 75, 400]);
+  // ([render wave 2, V7] the bloom is a mip chain: bld0 a quarter size, bld1… halved; a, b no longer used)
+  assert.ok(P.bld0 && P.blu0 && P.bld4 && !P.c && !P.d, 'bloom chain made, the shafts\' targets not (no atmosphere)');
+  assert.deepEqual([P.bld0.width, P.bld0.height, P.bld1.width], [200, 150, 100]);
+  P.setSize(400, 300); assert.deepEqual([P.bld0.width, P.bld0.height, P.scene.width], [100, 75, 400]);
   P.render(scene, cam, { grade: false });
-  assert.ok(P.plain && !P.scene && !P.a && !P.b, 'back on the plain path: the HDR and bloom targets freed');
+  assert.ok(P.plain && !P.scene && !P.bld0 && !P.blu0, 'back on the plain path: the HDR and bloom targets freed');
   P.dispose();
 });
 

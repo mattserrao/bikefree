@@ -636,7 +636,7 @@ export class World {
     if (!this.post) return;
     const mobile = /iPhone|iPad|Android/i.test(globalThis.navigator?.userAgent || '');
     const k = this.qualityKey;
-    this.post.setAO(mobile || k === 'low' ? null : k === 'balanced' ? { strength: .55, radiusM: .6 } : { strength: .7, radiusM: .7 });
+    this.post.setAO(mobile || k === 'low' ? null : k === 'balanced' ? { strength: .55, radiusM: 1.1 } : { strength: .7, radiusM: 1.3 });   // ([render wave 2, V5] radius was .6 / .7 m)
   }
 
   setTimeOfDay(key) {

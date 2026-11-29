@@ -38,6 +38,10 @@ const inkChunk = /* glsl */`
 // occlusion from the depth alone — 8 taps in a ring sized to ~0.7 m in the world, a neighbour that stands nearer by
 // 0.1–2 m shades the pixel. Read in the final pass (no extra pass); fades out by 160 m.
 const aoChunk = /* glsl */`${HASH_GLSL}
+  // ([render wave 2, V5] a crease must be 10 cm+ deep to shade, up from 4: with the wider 1.3 m ring a road's gentle
+  //  sags and the small kinks between its pieces had read as dark bands across it)
+  #define AO_DZ0 .1
+  #define AO_DZ1 .4
   uniform vec2 uAO;   // strength, world radius (m)
   uniform float uFocal;   // the projection's y scale (px per unit at 1 m: × half the target height)
   float contactAO(vec2 uv, float z) {
@@ -53,10 +57,29 @@ const aoChunk = /* glsl */`${HASH_GLSL}
         vec2 o = vec2(cos(a), sin(a) * uInkTexel.x / uInkTexel.y) * r * float(j) * .5;
         float wa = 1. / max(inkZ(uv + o), .1), wb = 1. / max(inkZ(uv - o), .1);
         float dz = z - 1. / max((wa + wb) * .5, 1e-4);
-        occ += smoothstep(.04, .3, dz) * (1. - smoothstep(.8, 1.6, dz));
+        occ += smoothstep(AO_DZ0, AO_DZ1, dz) * (1. - smoothstep(.8, 1.6, dz));
       }
     }
     return 1. - uAO.x * min(1., occ / 12. * 1.25) * (1. - smoothstep(120., 220., z));
+  }`;
+// [render wave 2, S3] the contact shading at half resolution: its own pass (aoMat) writes (shade, view z) to a half-size
+// target, and the final pass reads it back through a 4-tap depth-aware upsample — the 2×2 half-size texels round the
+// pixel, bilinear weights times how close each texel's depth is to the pixel's, so a shade never bleeds across a
+// silhouette. A quarter of the pixels run the 24 depth reads; the final pass makes 4 reads (was 24 at full size).
+const aoUpChunk = /* glsl */`
+  uniform sampler2D tAO; uniform vec2 uAOTexel; uniform float uAOOn;
+  float aoUp(vec2 uv, float z) {
+    if (uAOOn <= 0. || z > 220.) return 1.;
+    vec2 p = uv / uAOTexel - .5, f = fract(p), b = (floor(p) + .5) * uAOTexel;
+    float s = 0., ws = 0.;
+    for (int j = 0; j < 2; j++) for (int i = 0; i < 2; i++) {
+      vec2 t = texture2D(tAO, b + vec2(float(i), float(j)) * uAOTexel).rg;
+      float wb = (i == 0 ? 1. - f.x : f.x) * (j == 0 ? 1. - f.y : f.y);
+      float wz = 1. / (1. + abs(t.y - z) / (.02 * z + .05));
+      float w = wb * wz * wz + 1e-4;
+      s += t.x * w; ws += w;
+    }
+    return s / ws;
   }`;
 // Aerial perspective (fidelity plan, step 8): the air between the camera and every pixel, from the depth — thicker
 // low down (height fog: valleys, water, the canyon floor), lit by the sun when you look toward it (in-scatter: the
@@ -107,8 +130,10 @@ const sharpChunk = /* glsl */`
 
 /** [render wave 1, V4] the default sharpening strength (opts.sharpen) for a world's final pass. */
 export const SHARPEN = .3;
+/** [render wave 2, V7] the bloom chain's levels (a quarter size, then halved each). */
+const BLOOM_LEVELS = 5;
 
-const inkUniforms = () => ({ uAtmo: { value: new THREE.Vector4() }, uSunDirW: { value: new THREE.Vector3(0, 1, 0) }, uSunCol: { value: new THREE.Color() }, uHaze: { value: new THREE.Color() }, uCamPos: { value: new THREE.Vector3() }, uInvProj: { value: new THREE.Matrix4() }, uCamWorld: { value: new THREE.Matrix4() }, tShaft: { value: null }, uShaft: { value: 0 }, uAO: { value: new THREE.Vector2() }, uFocal: { value: 1 }, tDepth: { value: null }, uInkTexel: { value: new THREE.Vector2() }, uInk: { value: new THREE.Vector4() }, uInkFar: { value: new THREE.Vector3() }, uNearFar: { value: new THREE.Vector2() }, uSharp: { value: new THREE.Vector3() }, uDither: { value: 1 } });
+const inkUniforms = () => ({ uAtmo: { value: new THREE.Vector4() }, uSunDirW: { value: new THREE.Vector3(0, 1, 0) }, uSunCol: { value: new THREE.Color() }, uHaze: { value: new THREE.Color() }, uCamPos: { value: new THREE.Vector3() }, uInvProj: { value: new THREE.Matrix4() }, uCamWorld: { value: new THREE.Matrix4() }, tShaft: { value: null }, uShaft: { value: 0 }, uAO: { value: new THREE.Vector2() }, uFocal: { value: 1 }, tDepth: { value: null }, uInkTexel: { value: new THREE.Vector2() }, uInk: { value: new THREE.Vector4() }, uInkFar: { value: new THREE.Vector3() }, uNearFar: { value: new THREE.Vector2() }, uSharp: { value: new THREE.Vector3() }, uDither: { value: 1 }, tAO: { value: null }, uAOTexel: { value: new THREE.Vector2() }, uAOOn: { value: 0 } });
 
 const quadVertex = /* glsl */`
   varying vec2 vUv;
@@ -168,13 +193,13 @@ export class PostFX {
         #include <packing>
         uniform sampler2D tScene; uniform sampler2D tBloom; uniform float uBloom; uniform float uVignette; uniform float uWarm; varying vec2 vUv;
         ${inkChunk}
-        ${aoChunk}
+        ${aoUpChunk}
         ${atmoChunk}
         ${sharpChunk}
         uniform sampler2D tShaft; uniform float uShaft; uniform float uDither;
         void main() {
           vec3 c = casSharpen(tScene, vUv, texture2D(tScene, vUv).rgb);
-          if (uAO.x > 0.) c *= contactAO(vUv, inkZ(vUv));
+          if (uAOOn > 0.) c *= aoUp(vUv, inkZ(vUv));
           if (uAtmo.w > 0. && texture2D(tDepth, vUv).x < .99999) c = applyAtmo(c, vUv, inkZ(vUv));
           if (uShaft > 0.) c += texture2D(tShaft, vUv).rgb * uShaft;
           c = applyInk(c, vUv) + texture2D(tBloom, vUv).rgb * uBloom;
@@ -198,9 +223,9 @@ export class PostFX {
         #include <packing>
         uniform sampler2D tSrc; varying vec2 vUv;
         ${inkChunk}
-        ${aoChunk}
+        ${aoUpChunk}
         ${sharpChunk}
-        void main() { vec4 c = texture2D(tSrc, vUv); vec3 o = applyInk(casSharpen(tSrc, vUv, c.rgb), vUv); if (uAO.x > 0.) o *= contactAO(vUv, inkZ(vUv)); gl_FragColor = vec4(o, c.a); }`,   // (Balanced's lite pass: the contact shading on the plain picture; [V4] sharpened)
+        void main() { vec4 c = texture2D(tSrc, vUv); vec3 o = applyInk(casSharpen(tSrc, vUv, c.rgb), vUv); if (uAOOn > 0.) o *= aoUp(vUv, inkZ(vUv)); gl_FragColor = vec4(o, c.a); }`,   // (Balanced's lite pass: the contact shading on the plain picture; [V4] sharpened)
       depthTest: false, depthWrite: false, toneMapped: false,
     });
     // sun shafts (step 8): the sky's bright pixels near the sun, smeared toward it (radial blur at a quarter size)
@@ -224,6 +249,54 @@ export class PostFX {
         }`,
       depthTest: false, depthWrite: false,
     });
+    // [render wave 2, S3] the contact shading's own half-size pass: (shade, view z)
+    this.aoMat = new THREE.ShaderMaterial({
+      uniforms: { ...inkUniforms(), uFullTexel: { value: new THREE.Vector2() } },
+      vertexShader: quadVertex,
+      fragmentShader: /* glsl */`
+        #include <packing>
+        varying vec2 vUv;
+        ${inkChunk}
+        ${aoChunk}
+        uniform vec2 uFullTexel;
+        // (at one full-size texel's centre — the top-left of the 2×2 block — not the block's middle: the depth is read
+        //  nearest, and a sample on the texel boundary picked either row, so the stored depth and the shade disagreed by
+        //  a row at a grazing angle: bands across the road in the upsample)
+        void main() { vec2 uv = (floor(vUv / uFullTexel - .5) + .5) * uFullTexel; float z = inkZ(uv); gl_FragColor = vec4(contactAO(uv, z), z, 0., 1.); }`,
+      depthTest: false, depthWrite: false,
+    });
+    // [render wave 2, V7] the bloom as a mip chain (dual filter): the bright pass at a quarter size, halved four more
+    // times (5 taps each), then added back up the chain (8 taps each, each level mixed with the one below), so the
+    // glow has a wide, soft falloff. Fewer quarter-size passes than the four blurs it replaces.
+    this.bloomDown = new THREE.ShaderMaterial({
+      uniforms: { tSrc: { value: null }, uTexel: { value: new THREE.Vector2() } },
+      vertexShader: quadVertex,
+      fragmentShader: /* glsl */`
+        uniform sampler2D tSrc; uniform vec2 uTexel; varying vec2 vUv;
+        void main() {
+          vec2 h = uTexel * .5;
+          vec3 c = texture2D(tSrc, vUv).rgb * 4.;
+          c += texture2D(tSrc, vUv - h).rgb + texture2D(tSrc, vUv + h).rgb;
+          c += texture2D(tSrc, vUv + vec2(h.x, -h.y)).rgb + texture2D(tSrc, vUv - vec2(h.x, -h.y)).rgb;
+          gl_FragColor = vec4(c / 8., 1.);
+        }`,
+      depthTest: false, depthWrite: false,
+    });
+    this.bloomUp = new THREE.ShaderMaterial({
+      uniforms: { tSrc: { value: null }, tBase: { value: null }, uTexel: { value: new THREE.Vector2() }, uMix: { value: .65 } },
+      vertexShader: quadVertex,
+      fragmentShader: /* glsl */`
+        uniform sampler2D tSrc, tBase; uniform vec2 uTexel; uniform float uMix; varying vec2 vUv;
+        void main() {
+          vec2 h = uTexel * .5;
+          vec3 c = texture2D(tSrc, vUv + vec2(-h.x * 2., 0.)).rgb + texture2D(tSrc, vUv + vec2(h.x * 2., 0.)).rgb
+                 + texture2D(tSrc, vUv + vec2(0., -h.y * 2.)).rgb + texture2D(tSrc, vUv + vec2(0., h.y * 2.)).rgb;
+          c += (texture2D(tSrc, vUv + h).rgb + texture2D(tSrc, vUv - h).rgb
+              + texture2D(tSrc, vUv + vec2(h.x, -h.y)).rgb + texture2D(tSrc, vUv - vec2(h.x, -h.y)).rgb) * 2.;
+          gl_FragColor = vec4(mix(texture2D(tBase, vUv).rgb, c / 12., uMix), 1.);
+        }`,
+      depthTest: false, depthWrite: false,
+    });
     this.atmo = null;
     this.quad = new THREE.Mesh(tri, this.bright);
     this.quad.frustumCulled = false;
@@ -232,6 +305,19 @@ export class PostFX {
 
   /** A quarter-size half-float target (a–d), made the first time it's drawn into. */
   _q(key) { return (this[key] ||= new THREE.WebGLRenderTarget(this._w, this._h, { type: THREE.HalfFloatType, depthBuffer: false })); }
+  /** [render wave 2, S3] the half-size (shade, view z) target of the contact shading. */
+  _aoT() {
+    const w = Math.max(2, Math.ceil(this._size[0] / 2)), h = Math.max(2, Math.ceil(this._size[1] / 2));
+    if (this.aoT && (this.aoT.width !== w || this.aoT.height !== h)) this.aoT.setSize(w, h);
+    return (this.aoT ||= new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, format: THREE.RGFormat, depthBuffer: false, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }));
+  }
+  /** [render wave 2, V7] the bloom chain's level k (0: a quarter size), down ('d') or up ('u'). */
+  _bl(k, kind) {
+    const key = `bl${kind}${k}`, w = Math.max(2, Math.floor(this._w / 2 ** k)), h = Math.max(2, Math.floor(this._h / 2 ** k));
+    if (this[key] && (this[key].width !== w || this[key].height !== h)) this[key].setSize(w, h);
+    return (this[key] ||= new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, depthBuffer: false }));
+  }
+  _blKeys() { const out = []; for (let k = 0; k < BLOOM_LEVELS; k++) out.push(`bld${k}`, `blu${k}`); return out; }
   _drop(keys) { for (const key of keys) if (this[key]) { this[key].depthTexture?.dispose(); this[key].dispose(); this[key] = null; } }
 
   _target(hdr) {
@@ -239,7 +325,7 @@ export class PostFX {
     if (!this[key]) {
       // [review 27 Nov] the path changed (a detail level, a hero scene): the other path's target (full size, MSAA,
       // float depth) freed, and the quarter-size ones with the graded path
-      this._drop([hdr ? 'plain' : 'scene']); if (!hdr) { this._drop(['a', 'b', 'c', 'd']); this.composite.uniforms.tShaft.value = null; }
+      this._drop([hdr ? 'plain' : 'scene']); if (!hdr) { this._drop(['a', 'b', 'c', 'd', ...this._blKeys()]); this.composite.uniforms.tShaft.value = null; }
       const t = new THREE.WebGLRenderTarget(this._size[0], this._size[1], {
         type: hdr ? THREE.HalfFloatType : THREE.UnsignedByteType, depthBuffer: true, samples: this.samples,
         // 32-bit float depth: what makes the reversed depth buffer precise out to the horizon
@@ -272,7 +358,7 @@ export class PostFX {
 
   /** Contact shading: { strength, radiusM }, or null. */
   setAO(ao) {
-    if (!!ao !== !!this.ao) this._drop(['scene', 'plain']);
+    if (!!ao !== !!this.ao) this._drop(['scene', 'plain', 'aoT']);
     this.ao = ao || null;
   }
 
@@ -288,7 +374,8 @@ export class PostFX {
     if (this.ao) {
       u.tDepth.value = target.depthTexture; u.uInkTexel.value.set(1 / this._size[0], 1 / this._size[1]); u.uNearFar.value.set(camera.near, camera.far);
       u.uAO.value.set(this.ao.strength, this.ao.radiusM); u.uFocal.value = camera.projectionMatrix.elements[5] * .5;
-    } else u.uAO.value.set(0, 1);
+      if (u.tAO && this.aoT) { u.tAO.value = this.aoT.texture; u.uAOTexel.value.set(1 / this.aoT.width, 1 / this.aoT.height); u.uAOOn.value = 1; }
+    } else { u.uAO.value.set(0, 1); if (u.uAOOn) u.uAOOn.value = 0; }
     if (!ink) { u.uInk.value.set(0, 0, 1, 1); u.uInkFar.value.set(0, 1, 1); return; }
     const ratio = this.renderer.getPixelRatio();
     u.tDepth.value = target.depthTexture;
@@ -311,6 +398,7 @@ export class PostFX {
     this.scene?.setSize(width, height); this.plain?.setSize(width, height);
     const w = Math.max(2, Math.floor(width / 4)), h = Math.max(2, Math.floor(height / 4));
     for (const t of [this.a, this.b, this.c, this.d]) t?.setSize(w, h);
+    for (let k = 0; k < BLOOM_LEVELS; k++) for (const kind of ['d', 'u']) this[`bl${kind}${k}`]?.setSize(Math.max(2, Math.floor(w / 2 ** k)), Math.max(2, Math.floor(h / 2 ** k)));   // ([render wave 2, V7])
     this.bright.uniforms.uTexel.value.set(1 / width, 1 / height);
     this._w = w; this._h = h;
   }
@@ -326,6 +414,16 @@ export class PostFX {
     const r = this.renderer, plain = opts.grade === false, target = this._target(!plain);
     r.setRenderTarget(target);
     r.render(scene, camera);
+    if (this.ao) {   // [render wave 2, S3] the contact shading's half-size pass
+      const T = this._aoT();
+      this.aoT = T; this._inkUniforms(this.aoMat, target, camera);
+      this.aoMat.uniforms.uAOOn.value = 0;
+      // (the tap rotation's hash per half-size texel: per full-size texel, every other one was sampled and the
+      //  pattern lined up in rows — dark bands across the road)
+      this.aoMat.uniforms.uInkTexel.value.set(1 / T.width, 1 / T.height);
+      this.aoMat.uniforms.uFullTexel.value.set(1 / this._size[0], 1 / this._size[1]);
+      this._pass(this.aoMat, T);
+    }
     // [render wave 1, V4] sharpening: opts.sharpen (0–1; default 0, off), one texel of the scene target
     const sh = (plain ? this.copy : this.composite).uniforms.uSharp.value;
     sh.set(Math.max(0, Math.min(1, opts.sharpen ?? 0)), 1 / this._size[0], 1 / this._size[1]);
@@ -337,12 +435,21 @@ export class PostFX {
     }
     this.bright.uniforms.tSrc.value = target.texture;
     this.bright.uniforms.uThreshold.value = opts.threshold ?? 1.1;
-    const A = this._q('a'), B = this._q('b');
-    this._pass(this.bright, A);
-    for (let k = 0; k < 2; k++) {
-      this.blur.uniforms.tSrc.value = A.texture; this.blur.uniforms.uDir.value.set((1 + k) / this._w, 0); this._pass(this.blur, B);
-      this.blur.uniforms.tSrc.value = B.texture; this.blur.uniforms.uDir.value.set(0, (1 + k) / this._h); this._pass(this.blur, A);
+    // [render wave 2, V7] the mip-chain bloom (was: the bright pass, then two rounds of a separable blur at a quarter size)
+    const D0 = this._bl(0, 'd');
+    this._pass(this.bright, D0);
+    const dn = this.bloomDown.uniforms, upU = this.bloomUp.uniforms;
+    for (let k = 1; k < BLOOM_LEVELS; k++) {
+      const src = this._bl(k - 1, 'd');
+      dn.tSrc.value = src.texture; dn.uTexel.value.set(1 / src.width, 1 / src.height); this._pass(this.bloomDown, this._bl(k, 'd'));
     }
+    let top = this._bl(BLOOM_LEVELS - 1, 'd');
+    for (let k = BLOOM_LEVELS - 2; k >= 0; k--) {
+      const out = this._bl(k, 'u');
+      upU.tSrc.value = top.texture; upU.tBase.value = this._bl(k, 'd').texture; upU.uTexel.value.set(1 / top.width, 1 / top.height);
+      this._pass(this.bloomUp, out); top = out;
+    }
+    const A = top;
     const cu = this.composite.uniforms;
     cu.uShaft.value = 0;
     if (this.atmo?.shafts > 0) {
@@ -369,8 +476,8 @@ export class PostFX {
   }
 
   dispose() {
-    this._drop(['scene', 'plain', 'a', 'b', 'c', 'd']);
-    for (const m of [this.bright, this.blur, this.composite, this.copy, this.shaftMat]) m.dispose();
+    this._drop(['scene', 'plain', 'a', 'b', 'c', 'd', 'aoT', ...this._blKeys()]);
+    for (const m of [this.bright, this.blur, this.composite, this.copy, this.shaftMat, this.aoMat, this.bloomDown, this.bloomUp]) m.dispose();
     this.geometry.dispose();
   }
 }
