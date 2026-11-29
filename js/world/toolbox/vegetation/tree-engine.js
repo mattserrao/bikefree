@@ -220,6 +220,13 @@ function hasMSAA(renderer) {
  *  darkest, fading out by .2 (impostors and near models alike), and how strongly the sun shines through leaves when
  *  it's behind them (× the sun's colour). */
 export const CANOPY_LIFT = .03;
+/**
+ * [leaf ink, 29 Nov] (user: "test leaves on trees with an outline … more pop or contrast from trees. Be ready to roll
+ * back"): a dark line round every leaf cluster's edge, on the cards (their photo's soft alpha edge) and the grown
+ * models (each leaf card's own alpha edge). Strength 0–1; 0 turns it off with no other change (the roll-back).
+ * Cost: a handful of instructions in two shaders, no texture reads, passes or memory.
+ */
+export const LEAF_INK = { value: .6 };
 export const CANOPY_TRANS = .4;
 
 function leafMaterial(map, a2c = false, opaque = false) {
@@ -236,6 +243,9 @@ function leafMaterial(map, a2c = false, opaque = false) {
         diffuseColor.a = min(1., diffuseColor.a * (1. + teLod * .35));
       #endif
       #include <alphatest_fragment>`);
+    if (!opaque) shader.fragmentShader = shader.fragmentShader.replace(anchor('#include <common>'), '#include <common>\nuniform float uLeafInk; float teInkA = 1.;')
+      .replace(anchor('vec2 teTx = vMapUv'), 'teInkA = diffuseColor.a; vec2 teTx = vMapUv');
+    if (!opaque) shader.uniforms.uLeafInk = LEAF_INK;
     // (the impostor atlas: a leaf that passes the test is fully opaque there, so the cards' edges un-premultiply to
     //  the leaf's own colour — a part-alpha texel had come out brightened: a glowing outline on the far trees)
     // ([tree detail 29 Nov] and in the bake, the clusters drawn apart: a leaf card's soft edge darkened (each cluster
@@ -255,6 +265,7 @@ function leafMaterial(map, a2c = false, opaque = false) {
     // impostor shader adds the same at run time)
     else shader.fragmentShader = shader.fragmentShader.replace(anchor('#include <opaque_fragment>'), `
       {
+        outgoingLight *= 1. - uLeafInk * .7 * (1. - smoothstep(.5, .85, teInkA));   // ([leaf ink] the leaf card's edge)
         float teL = dot(outgoingLight, vec3(.2126, .7152, .0722));
         float teA = max(dot(diffuseColor.rgb, vec3(.2126, .7152, .0722)), 2e-3);
         outgoingLight += diffuseColor.rgb / teA * (${CANOPY_LIFT.toFixed(3)} * (1. - smoothstep(.0, .2, teL)));
@@ -268,7 +279,7 @@ function leafMaterial(map, a2c = false, opaque = false) {
       }
       #include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => `tree-engine-leaf-4-${size}${opaque ? '-opaque' : ''}`;
+  m.customProgramCacheKey = () => `tree-engine-leaf-5-${size}${opaque ? '-opaque' : ''}`;
   return billboardLeaves(m);   // (the cards open to whichever camera draws them: leaf-cards.js)
 }
 
