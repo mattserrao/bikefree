@@ -463,8 +463,11 @@ ${HASH_GLSL}
         } else if (vTK < 1.5) {
           float f = vn2(vec2(tA * 6., vTO.y * .7));
           diffuseColor.rgb *= mix(1., .7 + smoothstep(.3, .7, f) * .42, tFine);
-          float moss = (1. - smoothstep(.4, 2., vTO.y)) * smoothstep(.45, .6, vn2(vec2(tA * 3., vTO.y * 2.)));
-          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.24, .3, .14), moss * .4);
+          // (moss: smaller, darker and duller, under 1 m — [vivid, 29 Nov] the user's "tree trunks merged colouring with
+          //  the ground": the olive patches graded to the grass's lime; and the very foot darker, where it meets the soil)
+          float moss = (1. - smoothstep(.2, 1., vTO.y)) * smoothstep(.55, .68, vn2(vec2(tA * 5., vTO.y * 3.)));
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.17, .19, .12), moss * .3);
+          diffuseColor.rgb *= mix(.62, 1., smoothstep(-.1, .55, vTO.y));
         } else if (vTK < 2.5) {
           // red cedar: long stringy strips, mossy buttresses
           float f = vn2(vec2(tA * 16., vTO.y * .2)) * .7 + vn2(vec2(tA * 41., vTO.y * .5)) * .3;
@@ -516,7 +519,7 @@ ${HASH_GLSL}
           #endif
         }`);
   };
-  material.customProgramCacheKey = () => `${prevKey}|bf-glacier-trees-2`;
+  material.customProgramCacheKey = () => `${prevKey}|bf-glacier-trees-3`;
   return material;
 }
 

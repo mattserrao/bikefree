@@ -272,7 +272,7 @@ export class PostFX {
           for (int k = 0; k < 5; k++) { vec2 o = k == 0 ? vec2(0.) : vec2(k == 1 ? .012 : k == 2 ? -.012 : 0., k == 3 ? .012 : k == 4 ? -.012 : 0.); vis += step(.99999, texture2D(tDepth, clamp(sp + o, .001, .999)).x); }
           vis /= 5.; if (vis <= 0.) return vec3(0.);
           float dd = length((uv - sp) * A);
-          vec3 f = vec3(1., .82, .55) * (exp(-dd * 7.) * .22 + exp(-dd * 28.) * .5);
+          vec3 f = vec3(1., .82, .55) * (exp(-dd * 9.) * .1 + exp(-dd * 30.) * .45);
           float g1 = smoothstep(.07, .03, length((uv - (sp + toC * .7)) * A)), g2 = smoothstep(.04, .015, length((uv - (sp + toC * 1.3)) * A));
           float g3 = smoothstep(.12, .09, length((uv - (sp + toC * 1.75)) * A)) - smoothstep(.09, .06, length((uv - (sp + toC * 1.75)) * A));
           f += vec3(.55, .75, 1.) * g1 * .05 + vec3(1., .7, .45) * g2 * .07 + vec3(.6, 1., .7) * max(g3, 0.) * .04;

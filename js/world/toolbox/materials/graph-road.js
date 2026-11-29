@@ -177,7 +177,7 @@ export function roadSurfaceMaterial(low = false, ny = false, spill = false) {
           vec3 Vv = normalize(vViewPosition), Rr = reflect(-Vv, normal);
           float sp = max(dot(Rr, directionalLights[0].direction), 0.), graze = 1. - clamp(dot(normal, Vv), 0., 1.);
           float lit = smoothstep(.15, .6, dot(reflectedLight.directDiffuse, vec3(.333)) / max(dot(diffuseColor.rgb * directionalLights[0].color, vec3(.333)) * RECIPROCAL_PI * max(dot(normal, directionalLights[0].direction), .05), 1e-4));
-          reflectedLight.directSpecular += directionalLights[0].color * bfSheen * lit * (pow(sp, 40.) * .35 + pow(sp, 6.) * .05) * (.35 + .65 * graze);
+          reflectedLight.directSpecular += directionalLights[0].color * bfSheen * lit * (pow(sp, 40.) * .22 + pow(sp, 8.) * .022) * (.25 + .75 * graze);
         }
       #endif`],
       ['#include <normal_fragment_maps>', `        if (bfPbrW > 0.) {   // [surfaces] the set's relief, in a frame laid on the road (u along world x, v along world z)
