@@ -386,6 +386,9 @@ export class TreeEngine {
     // 4 samples a texel: ~0.8 GB at High) kept for the life of the map; the mipmaps are built once, not after every photo
     const rt = new THREE.WebGLRenderTarget(W, H, { generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false });
     const rowRT = new THREE.WebGLRenderTarget(RW, cell, { generateMipmaps: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, samples: mobile ? 0 : 4 });
+    // (both stored sRGB-encoded — the hardware encodes on write and decodes on read, the same 4 bytes a texel: as linear
+    //  8-bit, a crown's shaded leaves had ~10 of 255 levels, blotchy and banded, its blue a handful of steps)
+    rt.texture.colorSpace = rowRT.texture.colorSpace = THREE.SRGBColorSpace;
     const copy = rowCopier();
     this.atlasSize = [W, H];
     const scene = new THREE.Scene();
