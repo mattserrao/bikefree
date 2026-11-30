@@ -184,7 +184,9 @@ export class StylizedTerrain {
       : new Footprints(this.group, this.footprintPlan, this.landscape, this.config, this.uniforms);
     // lifts and power lines, dams (toolbox/structures): from the map, when the scene has a places file
     if (this.config.places && this.config.cables) this.cables = new Cables(this.group, this.config.places, this.landscape, this.proj, this.index, this.config.cables);
-    if (this.config.places?.dams?.length && this.config.dams) this.dams = new Dams(this.group, this.config.places, this.landscape, this.proj, this.config.dams);
+    // ([hetchhetchy] or the scene's own crest lines — dams.lines [{ name, pts: [[lat, lon], …] }] — with no places file)
+    const damPlaces = this.config.places?.dams?.length ? this.config.places : this.config.dams?.lines?.length ? { dams: this.config.dams.lines } : null;
+    if (damPlaces && this.config.dams) this.dams = new Dams(this.group, damPlaces, this.landscape, this.proj, this.config.dams);
     if (this.config.boards?.length) this.boards = new Boards(this.group, this.route, this.index, this.config.boards);   // bend, town and col boards (toolbox/roadside)
     this._makeLandmarks();
     if (this.landscape.real) this.bridges = new ArchBridges(this.group, this.landscape, this.uniforms);

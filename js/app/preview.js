@@ -7,7 +7,8 @@ import { legLength, stopNear } from '../route-plan.js';
 import { PREVIEW_INDEX, previewShots, shotsHtml, prunePreviewCache } from '../route-previews.js';
 import { $, log, settings, imperial, fmtDist, distUnit, fmtElev, elevUnit, fmtTime, escapeHtml } from './core.js';
 import { chosen, renderStart, fmtPlanTime, chosenPlan, renderOptsSummary, renderRouteSelector, lapView } from './route-options.js';
-import { parkItems, netItems, routeOutline, drawThumbs } from './routes-menu.js';
+import { parkItems, netItems, cityScenery, routeOutline, drawThumbs } from './routes-menu.js';
+import { selectedPlace } from './place-map.js';   // [place map]
 import { previewRoute, loadRouteItem } from './route-loading.js';
 import { previewWorkout, workoutStats } from './workouts-ui.js';
 
@@ -41,9 +42,9 @@ function renderPreview() {
         `<div class="fact tag">${r.netOpen ? 'One way · finishes at the end' : 'Loop · choose your turns at junctions'}</div>`
       : ((p2p
       ? fact(`${fmtDist(leg, 1)}`, `${distUnit()} start to finish`) + fact(fmtElev(r.oneWay.ascent).toLocaleString(), `${elevUnit()} climb to the finish`)
-      : fact(`${fmtDist(leg, 1)}`, `${distUnit()} each way`) + fact(fmtElev(r.ascent).toLocaleString(), `${elevUnit()} climb / lap`)) +
+      : fact(`${fmtDist(leg, 1)}`, `${distUnit()} ${r.lapLoop ? 'lap' : 'each way'}`) + fact(fmtElev(r.ascent).toLocaleString(), `${elevUnit()} climb / lap`)) +
       fact(`${Math.round(Math.max(...r.grade))}%`, 'max grade') +
-      `<div class="fact tag">${p2p ? 'Point to point' : r.oneWay?.closedLoop ? 'Loop · each lap turns and rides it back' : 'There &amp; back · turns at each end'}</div>`);
+      `<div class="fact tag">${p2p ? 'Point to point' : r.lapLoop ? 'Loop · lap after lap, the same way round' : r.oneWay?.closedLoop ? 'Loop · each lap turns and rides it back' : 'There &amp; back · turns at each end'}</div>`);
     renderShots(r);
     $('planOpen').hidden = !r.netRide;
     if (r.netRide) $('pvDesc').innerHTML = `${r.note ? `${escapeHtml(r.note)}. ` : ''}At each junction choose left, straight, right or back with ◀ ▶ on the handlebars (or <kbd>A</kbd> <kbd>D</kbd>) — or follow the plan.`;
@@ -145,7 +146,7 @@ $('shotDlg').addEventListener('click', (e) => { if (e.target === $('shotDlg')) $
 $('shotDlg').addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') showShot(shotAt - 1); if (e.key === 'ArrowRight') showShot(shotAt + 1); });
 
 // ---------- Scenery (3D loop behind free rides and workouts) ----------
-const sceneryItem = () => (parkItems || []).find((p) => p.id === settings.scenery) || null;
+const sceneryItem = () => [...cityScenery, ...(parkItems || [])].find((p) => p.id === settings.scenery) || null;   // ([place map] a city too)
 function setScenery(id) {
   settings.scenery = id;
   saveSettings(settings);
@@ -193,7 +194,10 @@ function ideasSection() {
 const watchIdeas = (list) => list.querySelector('details.ideas')?.addEventListener('toggle', (e) => { ideasOpen = e.target.open; });
 
 function renderScenery() {
-  const items = [...(parkItems || []).filter((p) => !p.area), { id: 'none', name: 'None', park: 'Numbers only' }];   // (a city's areas: not choices of their own)
+  // ([place map] the cities too — their free-ride network as the scenery — and, with a place picked, only its own)
+  const all = [...cityScenery, ...(parkItems || []).filter((p) => !p.area), { id: 'none', name: 'None', park: 'Numbers only' }];   // (a city's areas: not choices of their own)
+  const place = selectedPlace();
+  const items = place?.scenery ? all.filter((p) => p.id === place.scenery || p.id === 'none') : all;
   if (!items.some((p) => p.id === settings.scenery)) settings.scenery = items[0].id;
   $('sceneCards').innerHTML = groupedCards(items, (p) => `
     <button class="rcard ${p.id === 'none' ? 'none' : ''} ${p.id === settings.scenery ? 'on' : ''}" data-id="${p.id}">

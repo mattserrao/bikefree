@@ -143,6 +143,16 @@ def main():
         water = rivers(H, LA, LO, scene, cfg)
         finish(rid, cfg, pts, gpx, M, H, north, west, south, east, fnx, fny, mlat, mlon, water)
         return
+    # ([hetchhetchy] a reservoir the elevation tiles flattened at two levels — a seam between two sources, 2.7 m — set to
+    #  one: "lakeLevels": [{ "lat", "lon", "level", "belowM", "aboveM" }], the connected surface round the seed point)
+    for L in cfg.get('lakeLevels', []):
+        band = (H > L['level'] - L.get('belowM', 4)) & (H < L['level'] + L.get('aboveM', .6))
+        lab, _ = ndimage.label(band)
+        sy, sx = int((north - L['lat']) * mlat / fm), int((L['lon'] - west) * mlon / fm)
+        if lab[sy, sx]:
+            comp = lab == lab[sy, sx]
+            H[comp] = L['level']
+            print(f"  lake level {L['level']} m set over {comp.sum() * fm * fm / 1e4:.0f} ha")
     if cfg.get('lakes'):
         del LA, LO
         osm = osm_water(rid, cfg, H.shape, north, west, mlat, mlon, pts) if cfg.get('osmWater') else None

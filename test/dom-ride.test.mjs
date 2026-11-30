@@ -19,6 +19,7 @@ after(() => page.restore());
 const rides = () => idb.stores.get('rides');
 const current = () => idb.stores.get('state')?.get('current');
 async function pick(id) {
+  if (!$('routeCards').querySelector(`.rcard[data-id="${id}"]`)) $('placeBack')?.click();   // ([place map] the list shows one place: back to all)
   $('routeCards').querySelector(`.rcard[data-id="${id}"]`).click();
   await page.until(() => { const r = page.menu.routeCache.get(id); return r && page.loading.previewRoute === r && $('pvTitle').textContent === r.name; }, 8000, id);
 }

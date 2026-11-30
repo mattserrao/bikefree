@@ -10,6 +10,7 @@ import { loadPreviewManifest, groupedCards, watchMore, loadIdeas, watchIdeas, re
 import { drawCityThumb, openCity, renderCity, renderCityMap } from './city-panel.js';
 import { loadRouteItem, previewSelectedRoute } from './route-loading.js';
 import { workoutCache } from './workouts-ui.js';
+import { renderPlaceMap, onPlace, selectedPlace, setSelectedPlace } from './place-map.js';   // [place map]
 
 // ---------- Routes ----------
 // Demo Hills is an invented test loop: its hills don't exist in the real terrain where it's placed,
@@ -26,6 +27,8 @@ let netItems = [];          // network presets (choose your turns): listed as ro
 // bridge. Each city is one card, its routes and free ride in the card's panel. The cities and their card thumbnails come
 // from routes/cities/index.json (tools/build_routes.mjs from graph-cities.json), so adding one needs no code change.
 let graphCities = [];   // [{id, name, park, note, thumb}]
+// [place map] the cities as scenery (workouts and free ride ride their free-ride network: preview.js sceneryFreeItem)
+let cityScenery = [];
 const graphBase = (id) => `builtin-graph-${id}`;
 const graphCityOf = (baseId) => graphCities.find((c) => graphBase(c.id) === baseId);
 const graphItem = (c) => ({ id: graphBase(c.id), routeId: `${c.id}-free`, kind: 'route', name: `${c.name} · Free ride`, park: c.park, baseId: graphBase(c.id),
@@ -48,6 +51,7 @@ async function loadParks() {
     parkItems = [];
   }
   await cities;
+  cityScenery = graphCities.map((c) => ({ id: graphBase(c.id), name: c.name, park: c.park, network: `routes/cities/${c.id}.json`, city: true, ...(c.stage ? { stage: c.stage } : {}) }));
   // the road-graph cities (PGH, CNY, SKAN): their free ride, their routes (tools/pgh_routes.mjs [--city <id>]: a few laid
   // out on the graph itself) and your own (from the map planner, kept in settings by segment names so they survive a
   // rebuilt graph). The graph itself loads only when the city's panel opens or one of its routes is picked.
@@ -143,10 +147,14 @@ const CHEVRON = '<svg class="ic chev" viewBox="0 0 24 24" fill="none" stroke="cu
 function renderRouteCards() {
   renderGoalSeg();
   routeCards = groupCityItems(routeItems);
+  // [place map] the map's pins from the same cards; the list below shows the picked place's
+  renderPlaceMap(routeCards, graphCities, selectedRouteId);
+  const place = selectedPlace();
   const label = Object.fromEntries(GOALS);
   const matches = (it) => goalTags(it).includes(routeGoal);
   // a city shows while any of its routes (or its free ride) suits the goal
-  const shown = routeGoal === 'all' ? routeCards : routeCards.filter((it) => (it.city ? [...it.routes, ...(it.free ? [it.free] : [])].some(matches) : matches(it)));
+  const here = place ? routeCards.filter((it) => place.cards.includes(it)) : routeCards;
+  const shown = routeGoal === 'all' ? here : here.filter((it) => (it.city ? [...it.routes, ...(it.free ? [it.free] : [])].some(matches) : matches(it)));
   // the city (Pittsburgh) at the very top, above every park and outside the stage groups (PLAN 6.9)
   const { top, rest } = cityCardsFirst(shown);
   const card = (it) => {
@@ -164,6 +172,7 @@ function renderRouteCards() {
       ? `${fmtDist(r.turnS, 1)} ${distUnit()} to the finish · ${fmtElev(r.oneWay.ascent).toLocaleString()} ${elevUnit()}`
       : r.free ? `${r.network.nodes.size} junctions · choose every turn`
       : r.netRide ? `${fmtDist(r.lapM, 1)} ${distUnit()} ${r.netOpen ? 'one way' : 'loop'} · ${fmtElev(r.lapClimbM).toLocaleString()} ${elevUnit()} · choose your turns`
+      : r.lapLoop ? `${fmtDist(r.total, 1)} ${distUnit()} lap · ${fmtElev(r.ascent).toLocaleString()} ${elevUnit()}`   // ([hetchhetchy] a loop ridden in laps)
       : `${fmtDist(r.turnS || r.total, 1)} ${distUnit()} each way · ${fmtElev(r.ascent).toLocaleString()} ${elevUnit()}`;
     const tags = goalTags(it);
     return `<button class="rcard ${it.id === selectedRouteId ? 'on' : ''}" data-id="${it.id}"><canvas></canvas>
@@ -181,6 +190,8 @@ function drawThumbs() {
     const cityId = c.closest('.rcard').dataset.city;
     if (cityId) { drawCityThumb(c, routeCards.find((x) => x.city && x.baseId === cityId)); continue; }
     const id = c.closest('.rcard').dataset.id;
+    const cityScene = routeCards.find((x) => x.city && x.baseId === id);   // ([place map] a city as scenery)
+    if (cityScene) { drawCityThumb(c, cityScene); continue; }
     const r = routeOutline(routeItems.find((x) => x.id === id) || parkItems?.find((x) => x.id === id));
     if (r) drawTrace(c, r, 0);
   }
@@ -189,6 +200,17 @@ function drawThumbs() {
     if (w && c.clientWidth) drawWorkout(c, w, 0, settings.ftp, 1, { compact: true });
   }
 }
+// [place map] a place picked on the map: its scenery for workouts and free rides, its first route selected, its list shown
+onPlace((place) => {
+  if (place) {
+    if (place.scenery) { settings.scenery = place.scenery; saveSettings(settings); }
+    const first = place.cards[0];
+    const pick = first?.city ? (first.routes.find((r) => r.id === selectedRouteId) || first.routes[0] || first.free) : first;
+    if (pick && !place.cards.some((c) => c.id === selectedRouteId || c.routes?.some((r) => r.id === selectedRouteId))) selectedRouteId = pick.id;
+  }
+  renderRouteCards(); renderScenery();
+  previewSelectedRoute();
+});
 $('routeCards').addEventListener('click', (e) => {
   const card = e.target.closest('.rcard');
   if (!card) return;
@@ -199,7 +221,7 @@ $('routeCards').addEventListener('click', (e) => {
 });
 
 export {
-  routeItems, parkItems, netItems, graphCityOf, routeCache, selectedRouteId, setSelectedRouteId, resetRouteList,
+  routeItems, parkItems, netItems, cityScenery, graphCityOf, routeCache, selectedRouteId, setSelectedRouteId, resetRouteList,
   refreshRouteList, routesLoaded, routeOutline, GOALS, goalTags, routeGoal, routeCards, renderRouteCards,
   drawThumbs,
 };

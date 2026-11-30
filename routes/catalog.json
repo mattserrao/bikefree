@@ -776,5 +776,45 @@
   },
   "scene": "routes/scenes/alpedhuez.json",
   "stage": "production"
+ },
+ {
+  "id": "hetchhetchy",
+  "name": "Hetch Hetchy · Round the Reservoir",
+  "park": "Hetch Hetchy, Yosemite National Park, California",
+  "file": "routes/parks/hetchhetchy.gpx",
+  "lapLoop": true,
+  "expectedKm": [
+   28,
+   34
+  ],
+  "note": "user, 30 Nov 2026: a single route round the reservoir and over the dam; an invented full loop (Hetch Hetchy Road's last stretch, O'Shaughnessy Dam, the real north-shore trail past Tueeulala and Wapama Falls, then an invented shore path round the head and back along the roadless south shore), ridden in laps. Built by tools/build_hetchhetchy.py",
+  "stops": [
+   {
+    "name": "Hetch Hetchy Road",
+    "atM": 0
+   },
+   {
+    "name": "O'Shaughnessy Dam",
+    "atM": 370
+   },
+   {
+    "name": "Tueeulala Falls",
+    "atM": 3430
+   },
+   {
+    "name": "Wapama Falls",
+    "atM": 3860
+   },
+   {
+    "name": "Head of the reservoir",
+    "atM": 16460
+   },
+   {
+    "name": "South shore",
+    "atM": 22900
+   }
+  ],
+  "scene": "routes/scenes/hetchhetchy.json",
+  "stage": "draft"
  }
 ]

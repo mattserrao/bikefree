@@ -62,6 +62,9 @@ export function buildCatalogRoute(text, item = {}) {
   }
   // named places along the way out (start points in the route selector): the catalog's, or the GPX's <wpt>s
   route.stops = Array.isArray(item.stops) ? item.stops : findStops(route, item.routing?.pois || parsed.waypoints);
+  // [hetchhetchy] a lap loop (catalog "lapLoop"): ridden round and round the same way — every lap a full loop, the
+  // ride wrapping at its start/finish (route.closed); not mirrored into there and back, which alternated direction
+  if (item.lapLoop && route.closed) { route.lapLoop = true; return route; }
   return item.mirror === false ? route : mirrorRoute(route);
 }
 
