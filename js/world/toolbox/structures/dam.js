@@ -2,6 +2,8 @@
 // gorge floor up to a crest a little above the reservoir, battered on the downstream face, with a parapet and a
 // walkway. Built for the Barrage du Sautet (Alpe d'Huez stage); any route with mapped dams can switch it on with
 // "dams": { "crestM": { "Barrage du Sautet": 772 } } (optional crest heights by name; default: the lower abutment).
+// [hetchhetchy] Without a places file: "dams": { "lines": [{ "name", "pts": [[lat, lon], …] }], "centred": true, "crestWidthM": 11 } (the
+// crest line the road takes, the wall either side of it).
 import * as THREE from '../../../../vendor/three.js';
 
 export class Dams {
@@ -17,13 +19,18 @@ export class Dams {
       const ends = [P0[0], P0.at(-1)].map((p) => landscape.heightAt(p.x, p.z));
       const crest = config.crestM?.[dam.name] ?? Math.min(...ends) - .5;
       let floor = crest;
-      for (const p of P0) floor = Math.min(floor, landscape.heightAt(p.x, p.z));
+      if (config.centred) for (let i = 0; i < P0.length - 1; i++) for (let t = 0; t <= 1; t += .1) floor = Math.min(floor, landscape.heightAt(P0[i].x + (P0[i + 1].x - P0[i].x) * t, P0[i].z + (P0[i + 1].z - P0[i].z) * t));   // ([hetchhetchy] along the crest, not just its points)
+      else for (const p of P0) floor = Math.min(floor, landscape.heightAt(p.x, p.z));
       const depth = crest - floor;
       if (depth < 4) continue;   // a weir or a mapped line on flat ground: nothing to build
-      const thick = Math.max(3, depth * .12);
+      const thick = config.crestWidthM ?? Math.max(3, depth * .12);   // ([hetchhetchy] the crest's width when a road runs over it)
       for (let i = 0; i < P0.length - 1; i++) {
-        const a = P0[i], b = P0[i + 1], dx = b.x - a.x, dz = b.z - a.z, L = Math.hypot(dx, dz) || 1;
+        let a = P0[i], b = P0[i + 1];
+        const dx = b.x - a.x, dz = b.z - a.z, L = Math.hypot(dx, dz) || 1;
         const nx = -dz / L, nz = dx / L;   // across the wall
+        // ([hetchhetchy] "centred": the line is the road over the crest — the wall stands either side of it, the road
+        //  on its walkway between the parapets)
+        if (config.centred) { a = { x: a.x - nx * thick / 2, z: a.z - nz * thick / 2 }; b = { x: b.x - nx * thick / 2, z: b.z - nz * thick / 2 }; }
         const ga = landscape.heightAt(a.x, a.z) - 3, gb = landscape.heightAt(b.x, b.z) - 3;
         // upstream face (vertical) and the battered downstream face, both from the ground to the crest
         quad([a.x, ga, a.z], [b.x, gb, b.z], [b.x, crest, b.z], [a.x, crest, a.z], C);

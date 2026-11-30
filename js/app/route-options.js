@@ -208,14 +208,15 @@ function renderRouteSelector(r, cp) {
     const legEnd = startM < leg ? leg : r.total;
     const back = plan.endM - legEnd;
     note = `<b>${fmtDist(plan.distM, 1)} ${distUnit()}</b> · <b>${fmtElev(plan.climbM).toLocaleString()} ${elevUnit()}</b> climb · <b>~${fmtPlanTime(plan.timeS)}</b> at ${planWatts()} W`;
-    if (r.netRide) { if (plan.distM > leg + 50) note += ` · about ${(plan.distM / leg).toFixed(1)} laps`; }
+    if (r.netRide || r.lapLoop) { if (plan.distM > leg + 50) note += ` · about ${(plan.distM / leg).toFixed(1)} laps`; }   // ([hetchhetchy] a lap loop too)
     else if (back > 50 && plan.endM <= r.total + leg) note += ` · turns at the ${startM < leg ? 'far end' : 'start'} and comes back ${fmtDist(back, 1)} ${distUnit()}`;
     else if (back > 50) note += ' · more than there and back';
-    if (end && (back <= 50 || r.netRide)) note += ` · ends ${end.d < 150 ? 'at' : 'near'} ${esc(end.name)}`;
+    if (end && (back <= 50 || r.netRide || r.lapLoop)) note += ` · ends ${end.d < 150 ? 'at' : 'near'} ${esc(end.name)}`;
     if (plan.capped) note += ` <span class="warn">· the stage finishes first</span>`;
     if (cp.goalM != null) note += ' · goal only, the ride keeps going';
   } else {
     note = r.netRide ? 'Rides on until you stop, lap after lap — or wherever your turns take you.'
+      : r.lapLoop ? 'Rides on until you stop, lap after lap round the loop.'
       : p2p ? 'Turns at the finish and rides it back, endlessly.' : 'Rides on until you stop, turning at each end.';
   }
   $('planNote').innerHTML = note;

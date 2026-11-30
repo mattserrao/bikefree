@@ -54,6 +54,10 @@
           </div>
         </section>
 
+        <!-- [place map] the places to ride on a map; picking one opens its panel: the ride type, then its routes -->
+        <section class="place-map" id="placeMap" aria-label="Places to ride"></section>
+        <div class="place-panel" id="placePanel" hidden>
+        <div class="place-head" id="placeHead"></div>
         <div class="seg ride-tabs" role="tablist" aria-label="Ride type">
           <button type="button" role="tab" data-mode="route" class="ride-tab on" aria-selected="true">Routes</button><button type="button" role="tab" data-mode="workout" class="ride-tab" aria-selected="false" title="Trainer holds the watts">Workouts</button><button type="button" role="tab" data-mode="free" class="ride-tab" aria-selected="false" title="No route: you set the grade with ▲ ▼">Free ride</button>
         </div>
@@ -95,6 +99,7 @@
           </div>
           <div class="wlist" id="workoutList"></div>
         </section>
+        </div>
       </div>
 
       <aside class="preview">

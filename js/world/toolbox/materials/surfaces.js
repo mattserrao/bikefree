@@ -11,6 +11,14 @@ ${HASH_GLSL}
   float bfFbm(vec2 p) {
     return vn2(p) * .57 + vn2(p * 2.07 + 17.) * .28 + vn2(p * 4.13 - 9.) * .15;
   }
+  // [hh rock] a near cliff's relief in the face's own plane (f.x across the face, f.y up it, metres): slabs a few
+  // metres across, joints running up the face, the edges of exfoliation sheets across it — a height around 0
+  float bfFaceRelief(vec2 f) {
+    float slab = bfFbm(f * vec2(.17, .11) + 4.) - .5 + (bfFbm(f * vec2(.045, .03) - 2.) - .5) * 1.4;
+    float joint = smoothstep(.8, .96, vn2(vec2(f.x * .14, f.y * .02) + 9.));
+    float sheet = smoothstep(.9, .975, vn2(vec2(f.x * .018, f.y * .16) - 5.));
+    return slab * 1.2 - joint * 1.1 - sheet * .8;
+  }
 `;
 
 export function makeGroundMaterial(palette, config = {}, farUniform = null, canopyUniform = null, uniforms = {}, vista = null, vkAttr = false) {
@@ -56,6 +64,7 @@ export function makeGroundMaterial(palette, config = {}, farUniform = null, cano
     shader.uniforms.bfFar = farUniform || { value: new THREE.Vector4(1500, 400, 0, 0) };
     shader.uniforms.bfRock = { value: new THREE.Color(palette.rock) };
     shader.uniforms.bfSoil = { value: new THREE.Color('#a59370') };
+    shader.uniforms.bfGrassCol = { value: new THREE.Color(palette.grass || '#6f8a4c') };
     shader.uniforms.bfSnowLine = { value: config.snowLineM || 1000000 };
     // Glacier: the cliffs show the park's rock formations — red and green argillite, grey limestone above, the dark sill
     const formations = config.terrain === 'real-mountain' && palette.argillite;
@@ -81,7 +90,7 @@ export function makeGroundMaterial(palette, config = {}, farUniform = null, cano
     shader.fragmentShader = shader.fragmentShader
       .replace(anchor('#include <common>'), `#include <common>
         varying vec3 vBfGround; varying vec3 vBfGroundNormal;
-        uniform vec3 bfRock; uniform vec3 bfSoil; uniform float bfSnowLine; uniform vec4 bfFar;
+        uniform vec3 bfRock; uniform vec3 bfSoil; uniform vec3 bfGrassCol; uniform float bfSnowLine; uniform vec4 bfFar;
         uniform float uTime; uniform vec4 bfCloud; uniform float bfWet;
         uniform vec4 bfHoleA[4]; uniform vec4 bfHoleB[4];
         #ifdef BF_FORMATIONS
@@ -111,9 +120,35 @@ export function makeGroundMaterial(palette, config = {}, farUniform = null, cano
         float bfNear = 1. - smoothstep(180., 1200., bfDistance);
         float bfSlope = 1. - abs(normalize(vBfGroundNormal).y);
         float bfCliff = smoothstep(.12, .48, bfSlope);
-        float bfPatches = bfFbm(bp.xz * .025);
-        float bfFine = bfFbm(bp.xz * .65);
-        float bfGrass = bfFbm(bp.xz * .16 + vec2(0., vn2(bp.xz * .008) * 4.));
+        // [hh rock] on steep ground the plan-view (xz) noise smears into long vertical streaks: sample it in the
+        // face's own plane there (across the face, and up), so cliffs get rock-sized detail, not stretched mush
+        // (two fixed vertical projections, x–up and z–up, blended by which way the face looks: a coordinate turned
+        //  with the normal would shear across the long, thin triangles of a steep face)
+        vec3 bfN = normalize(vBfGroundNormal);
+        vec2 bfW = abs(bfN.xz) + 1e-3; bfW /= bfW.x + bfW.y;   // x: faces looking along ±x (sample z–up), y: along ±z (x–up)
+        vec2 bfFz = vec2(bp.z, bp.y), bfFx = vec2(bp.x, bp.y);
+        #define BF_FACE(F) ((F(bfFz)) * bfW.x + (F(bfFx)) * bfW.y)
+        #define BF_PATCH(q) bfFbm((q) * .025)
+        #define BF_FINE(q) bfFbm((q) * .65)
+        // (steepness of the triangle itself too: the smoothed vertex normals of a sliver up a steep face read far
+        //  gentler than it is)
+        float bfTri = 1. - abs(normalize(cross(dFdx(bp), dFdy(bp))).y);
+        float bfSl2 = max(bfSlope, bfTri * .9);
+        float bfSteep = smoothstep(.15, .4, bfSl2);   // (the projection switches on the slopes; the rock look on the cliffs)
+        // [hh rock] a steep face of the height field is long, thin triangles running up the slope: the vertex colours
+        // (grass here, rock there) smear along them into stripes. On the steep ground near by, the colour is decided
+        // here, per pixel, from the slope and a face-plane noise, instead
+        {
+          #define BF_MOTTLE(q) bfFbm((q) * .06 + 31.)
+          float bfSheer = smoothstep(.3, .5, bfSlope) * (1. - smoothstep(250., 500., bfDistance));
+          float bfMot = bfSheer > .001 ? BF_FACE(BF_MOTTLE) : .5;
+          vec3 bfFaceCol = mix(bfGrassCol * (.82 + bfMot * .3), bfRock, smoothstep(.55, .75, bfSlope + (bfMot - .5) * .35));
+          diffuseColor.rgb = mix(diffuseColor.rgb, bfFaceCol, bfSheer);
+        }
+        float bfPatches = bfFbm(bp.xz * .025); if (bfSteep > .001) bfPatches = mix(bfPatches, BF_FACE(BF_PATCH), bfSteep);   // (the face's samples only where it's steep: the cost stays off the flats)
+        float bfFine = bfFbm(bp.xz * .65); if (bfSteep > .001) bfFine = mix(bfFine, BF_FACE(BF_FINE), bfSteep);
+        #define BF_GRASS(q) bfFbm((q) * .16 + vec2(0., vn2((q) * .008) * 4.))
+        float bfGrass = BF_GRASS(bp.xz); if (bfSteep > .001) bfGrass = mix(bfGrass, BF_FACE(BF_GRASS), bfSteep);
         diffuseColor.rgb *= .72 + bfPatches * .48;
         diffuseColor.rgb = mix(diffuseColor.rgb, bfSoil * (.82 + bfFine * .28), smoothstep(.62, .83, bfPatches) * .38 * (1. - bfCliff));
         diffuseColor.rgb *= 1. + (bfGrass - .5) * .23 * bfNear * (1. - bfCliff);
@@ -122,6 +157,15 @@ export function makeGroundMaterial(palette, config = {}, farUniform = null, cano
         float bfWeather = bfFbm(vec2(bp.x + bp.z, bp.y * 1.7) * .045);
         vec3 bfStone = bfRock * (.68 + bfWeather * .49 + bfStrata * .16);
         bfStone *= 1. - bfSeams * .14;
+        // [hh rock] the face's own structure: exfoliation sheets (broad, lighter and darker slabs), joints (thin dark
+        // fractures running up the face) and water streaks (dark stains down it), all in the face's plane
+        #define BF_SHEET(q) bfFbm((q) * vec2(.011, .026) + 3.)
+        #define BF_JOINT(q) smoothstep(.8, .97, vn2(vec2((q).x * .07, (q).y * .007) + 11.))
+        #define BF_STAIN(q) (smoothstep(.5, .85, vn2(vec2((q).x * .16, (q).y * .0035) - 7.)) * (.6 + .4 * vn2((q) * .05)))
+        if (bfCliff > .001) {
+          float bfSheet = BF_FACE(BF_SHEET), bfJoint = BF_FACE(BF_JOINT), bfStain = BF_FACE(BF_STAIN);
+          bfStone *= (.84 + bfSheet * .32) * (1. - bfJoint * .3) * (1. - bfStain * .2);
+        }
         #ifdef BF_FORMATIONS
           // formation bands follow the (gently warped) elevation, like the layers along the Garden Wall
           float bfF = bp.y + (bfFbm(bp.xz * .0011) - .5) * 160.;
@@ -131,14 +175,15 @@ export function makeGroundMaterial(palette, config = {}, farUniform = null, cano
           bfStone = bfForm * (.7 + bfWeather * .42 + bfStrata * .14) * (1. - bfSeams * .16);
         #endif
         diffuseColor.rgb = mix(diffuseColor.rgb, bfStone, bfCliff * .88);
-        ${sd ? `diffuseColor.rgb *= mix(surfaceDetail(bp.xz, 2, 2.6, bfDistance, 1.), surfaceDetail(bp.xz, 1, 3.4, bfDistance, .8), bfCliff);` : ''}
+        ${sd ? `diffuseColor.rgb *= mix((bfSteep > .001 ? mix(surfaceDetail(bp.xz, 2, 2.6, bfDistance, 1.), surfaceDetail(bfFz, 2, 2.6, bfDistance, 1.) * bfW.x + surfaceDetail(bfFx, 2, 2.6, bfDistance, 1.) * bfW.y, bfSteep) : surfaceDetail(bp.xz, 2, 2.6, bfDistance, 1.)), (bfCliff > .001 ? surfaceDetail(bfFz, 1, 3.4, bfDistance, .8) * bfW.x + surfaceDetail(bfFx, 1, 3.4, bfDistance, .8) * bfW.y : 1.), bfCliff);` : ''}
         // [gap 11] the middle distance (user, 26 Nov — the open hills read as one flat colour): grass clumps and bare
         // patches at 9 m and 3 m, and run-off streaks down the slope, from where the near detail tile stops out to ~2 km
         {
           float bfMid = smoothstep(30., 120., bfDistance) * (1. - smoothstep(900., 2200., bfDistance));
-          float bfClump = bfFbm(bp.xz * .11) * .62 + vn2(bp.xz * .33) * .38;
+          #define BF_CLUMP(q) (bfFbm((q) * .11) * .62 + vn2((q) * .33) * .38)
+          float bfClump = BF_CLUMP(bp.xz); if (bfSteep > .001) bfClump = mix(bfClump, BF_FACE(BF_CLUMP), bfSteep);
           vec2 bfDown = normalize(vBfGroundNormal.xz + 1e-4);
-          float bfStreak = vn2(vec2(dot(bp.xz, vec2(-bfDown.y, bfDown.x)) * .09, dot(bp.xz, bfDown) * .012)) * smoothstep(.08, .3, bfSlope);
+          float bfStreak = vn2(vec2(dot(bp.xz, vec2(-bfDown.y, bfDown.x)) * .09, dot(bp.xz, bfDown) * .012)) * smoothstep(.08, .3, bfSlope) * (1. - bfCliff * .8) * smoothstep(90., 260., bfDistance);   // ([hh rock] near by, a 7:1 streak reads as a smear on a bank)
           diffuseColor.rgb *= 1. + ((bfClump - .5) * .34 + (bfStreak - .5) * .26) * bfMid;
         }
         diffuseColor.rgb *= 1. + (bfFine - .5) * .12 * bfNear;
@@ -152,14 +197,38 @@ export function makeGroundMaterial(palette, config = {}, farUniform = null, cano
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.8, .82, .78), bfSnow);
         #endif
         ${vk ? vk.color : ''}
+        // [hh rock] near cliffs (within ~300 m): the rock's own structure on the face — slabs, joints, sheet
+        // edges and water stains — in colour here and in the light below, so a steep face built from a few long
+        // triangles reads as rock, not as a smooth smeared wall
+        float bfRk = bfCliff * (1. - smoothstep(160., 320., bfDistance));
+        vec4 bfRkG = vec4(0.);   // the relief's slope on each projection: (z, up) and (x, up)
+        if (bfRk > .01) {
+          float bfRz = bfFaceRelief(bfFz), bfRx = bfFaceRelief(bfFx);
+          bfRkG = vec4(bfFaceRelief(bfFz + vec2(.8, 0.)) - bfRz, bfFaceRelief(bfFz + vec2(0., .8)) - bfRz,
+                       bfFaceRelief(bfFx + vec2(.8, 0.)) - bfRx, bfFaceRelief(bfFx + vec2(0., .8)) - bfRx) / .8;
+          float bfRh = bfRz * bfW.x + bfRx * bfW.y;
+          #define BF_STAINR(q) (smoothstep(.55, .85, vn2(vec2((q).x * .25, (q).y * .008) + 21.)) * (.5 + .5 * vn2((q) * .08)))
+          #define BF_GRAIN(q) bfFbm((q) * .3)
+          diffuseColor.rgb *= 1. + (bfRh * .38 - BF_FACE(BF_STAINR) * .25 + (BF_FACE(BF_GRAIN) - .5) * .12) * bfRk;
+        }
         // weather: cloud shadows drifting over the hills, and damp ground in the rain
         float bfCloudN = bfFbm((bp.xz - bfCloud.zw * uTime * 9.) * .0011);
         float bfShadowC = smoothstep(.66 - bfCloud.x * .42, .74 - bfCloud.x * .42, bfCloudN) * bfCloud.y;
         diffuseColor.rgb *= 1. - bfShadowC * .45;
         diffuseColor.rgb *= 1. - bfWet * .2;
       `);
-    if (vk) shader.fragmentShader = shader.fragmentShader.replace(anchor('#include <normal_fragment_maps>'), `#include <normal_fragment_maps>
-      ${vk.normal}`);
+    shader.fragmentShader = shader.fragmentShader.replace(anchor('#include <normal_fragment_maps>'), `#include <normal_fragment_maps>
+      ${vk ? vk.normal : ''}
+      if (bfRk > .01) {
+        // [hh rock] the face relief's slope tilts the normal (across the face and up it)
+        vec3 bfUp = normalize(vec3(0., 1., 0.) - bfN * bfN.y);
+        vec3 bfNw = normalize(bfN - ((vec3(0., 0., 1.) * bfRkG.x + bfUp * bfRkG.y) * bfW.x + (vec3(1., 0., 0.) * bfRkG.z + bfUp * bfRkG.w) * bfW.y) * 2.8 * bfRk);
+        vec3 bfNv = normalize((viewMatrix * vec4(bfNw, 0.)).xyz);
+        #ifdef DOUBLE_SIDED
+          bfNv *= faceDirection;
+        #endif
+        normal = normalize(normal + bfNv - normalize((viewMatrix * vec4(bfN, 0.)).xyz) * (gl_FrontFacing ? 1. : -1.));
+      }`);
     if (vk) {
       // vista kit: object shadows fade on steep faces (vkShadowK, set with the colour)
       const line = 'directLight.color *= ( directLight.visible && receiveShadow ) ? getShadow( directionalShadowMap[ i ], directionalLightShadow.shadowMapSize, directionalLightShadow.shadowIntensity, directionalLightShadow.shadowBias, directionalLightShadow.shadowRadius, vDirectionalShadowCoord[ i ] ) : 1.0;';

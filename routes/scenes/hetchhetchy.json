@@ -1,0 +1,373 @@
+{
+  "format": "bikefree-scene-1",
+  "style": "stylized",
+  "title": "Hetch Hetchy · Round the Reservoir",
+  "region": "sierra-nevada",
+  "description": "Hetch Hetchy Reservoir in late spring (user, 30 Nov 2026): Hetch Hetchy Road's last stretch, O'Shaughnessy Dam, the north-shore trail past Tueeulala and Wapama Falls in full flow, then an invented shore path round the head of the reservoir and back along the roadless south shore — ridden in laps. Real landform and water (AWS Terrain Tiles), stylized materials and vegetation.",
+  "biome": "alpine",
+  "seed": 1913,
+  "terrain": "real-mountain",
+  "terrainGridFile": "routes/scenes/hetchhetchy-terrain.grid.bin.gz",
+  "terrainBuild": {
+    "lakes": true,
+    "padM": 8000,
+    "coarseM": 40,
+    "fineM": 900,
+    "fineCellM": 10,
+    "minLakeHa": 3,
+    "lakeNames": [
+      [
+        "Hetch Hetchy Reservoir",
+        37.946,
+        -119.737
+      ],
+      [
+        "Lake Eleanor",
+        37.975,
+        -119.88
+      ]
+    ],
+    "lakeLevels": [
+      {
+        "lat": 37.952,
+        "lon": -119.775,
+        "level": 1153.0,
+        "belowM": 4,
+        "aboveM": 0.6,
+        "toLine": [
+          [
+            37.946081,
+            -119.788573
+          ],
+          [
+            37.94772,
+            -119.78792
+          ]
+        ],
+        "toLineM": 75,
+        "toLineAboveM": 6
+      }
+    ]
+  },
+  "realHorizon": false,
+  "assets": "models/scenery/coastal.json",
+  "extraAssets": [
+    "models/scenery/regional.json"
+  ],
+  "roadAlign": {
+    "curve": true
+  },
+  "trees": {
+    "nearM": 50,
+    "note": "near grown trees, dappled canopy shade (the maps' look)"
+  },
+  "effects": {
+    "canopyShade": {},
+    "grade": {
+      "saturation": 1.08,
+      "contrast": 0.08,
+      "warm": 0.12,
+      "lift": 0.015,
+      "sun": 1.1,
+      "sky": 0.95
+    }
+  },
+  "palette": {
+    "grass": "#6f8a4c",
+    "meadow": "#93a05c",
+    "rock": "#a8a397",
+    "cliff": "#958f83",
+    "snow": "#eef2f3",
+    "water": "#2f6f7c",
+    "shallowWater": "#4d8784",
+    "forest": "#3a5133",
+    "canopy": "#2e4430",
+    "sand": "#b7ab8e",
+    "farTint": "#8b979a",
+    "farTintAmount": 0.3,
+    "scree": "#b3ad9f",
+    "cutRock": "#a29d91",
+    "shrub": "#4f6a3d"
+  },
+  "snowLineM": 2900,
+  "treelineM": 2700,
+  "vegetation": {
+    "density": 1.0
+  },
+  "suite": {
+    "kit": "common",
+    "note": "Sierra mixed conifer and oak round Hetch Hetchy: ponderosa pine (the desert kit's), sugar pine (white pine), incense cedar (hemlock), California black oak (red oak), canyon live oak (Gambel oak)",
+    "clouds": 0.25,
+    "trees": {
+      "fir0": "ponderosa",
+      "fir1": "whitepine",
+      "pine0": "ponderosa",
+      "pine1": "hemlock",
+      "broadleaf0": "redoak",
+      "broadleaf1": "gambel"
+    },
+    "vergeCards": {
+      "density": 0.75,
+      "outM": 8,
+      "tint": [
+        "#7f9a4e",
+        "#8fa357",
+        "#6f8a45",
+        "#9aa35c"
+      ],
+      "flowers": 0.06
+    }
+  },
+  "timeOfDay": "midday",
+  "lighting": {
+    "baked": "midday",
+    "windowM": 6000
+  },
+  "post": true,
+  "atmosphere": {
+    "fogNearM": 1500,
+    "fogFarM": 18000
+  },
+  "vista": {
+    "rock": {
+      "ribs": 0.9,
+      "ledges": 0.6,
+      "scree": 0.4,
+      "cuts": 0.8
+    },
+    "meadow": {
+      "mottle": 0.6
+    },
+    "forest": {
+      "crowns": 0.8,
+      "boost": 1.4
+    },
+    "haze": {
+      "strength": 0.55,
+      "rangeM": 5000,
+      "falloffM": 900,
+      "blue": 0.3
+    },
+    "ridgeInk": {
+      "strength": 0.3,
+      "thresh": 0.22,
+      "startM": 450
+    },
+    "clouds": {
+      "count": 18,
+      "minM": 6000,
+      "maxM": 15000,
+      "spanM": 1200
+    }
+  },
+  "water": {
+    "lakeReachM": 7000
+  },
+  "road": {
+    "surface": "worn",
+    "centre": 0,
+    "edges": false,
+    "zones": [
+      {
+        "fromM": 70,
+        "toM": 350,
+        "surface": "worn",
+        "centre": 0.4,
+        "edges": true
+      },
+      {
+        "fromM": 350,
+        "toM": 530,
+        "surface": "fresh",
+        "centre": 0,
+        "edges": false
+      },
+      {
+        "fromM": 530,
+        "toM": 28920,
+        "surface": "alpine",
+        "pavedM": 0,
+        "centre": 0,
+        "edges": false,
+        "gravel": 1,
+        "runoff": 0,
+        "patches": 0.25,
+        "cracks": 0.3
+      },
+      {
+        "fromM": 655,
+        "toM": 738,
+        "surface": "tunnel",
+        "pavedM": 0,
+        "centre": 0,
+        "edges": false,
+        "gravel": 1
+      },
+      {
+        "fromM": 28920,
+        "toM": 28980,
+        "surface": "worn",
+        "centre": 0,
+        "edges": false
+      }
+    ]
+  },
+  "bridges": [
+    {
+      "fromM": 350,
+      "toM": 580,
+      "name": "O'Shaughnessy Dam",
+      "style": "dam"
+    },
+    {
+      "fromM": 3650,
+      "toM": 3790,
+      "name": "Wapama Falls bridges",
+      "creek": {
+        "name": "Falls Creek",
+        "widthM": 8
+      }
+    },
+    {
+      "fromM": 10210,
+      "toM": 10470,
+      "name": "Rancheria Creek bridge",
+      "creek": {
+        "name": "Rancheria Creek",
+        "widthM": 6
+      }
+    },
+    {
+      "fromM": 13180,
+      "toM": 13440,
+      "name": "North shore bridge"
+    },
+    {
+      "fromM": 16690,
+      "toM": 16980,
+      "name": "Tuolumne River bridge",
+      "creek": {
+        "name": "Tuolumne River",
+        "widthM": 18
+      }
+    },
+    {
+      "fromM": 27240,
+      "toM": 27630,
+      "name": "South shore bridge"
+    }
+  ],
+  "bridgeColors": {
+    "structure": "#c9c4b8",
+    "rail": "#d6d1c5"
+  },
+  "dams": {
+    "centred": true,
+    "crestM": {
+      "O'Shaughnessy Dam": 1161.8
+    },
+    "lines": [
+      {
+        "name": "O'Shaughnessy Dam",
+        "pts": [
+          [
+            37.946473,
+            -119.788417
+          ],
+          [
+            37.94772,
+            -119.78792
+          ]
+        ]
+      }
+    ],
+    "crestWidthM": 11
+  },
+  "mountainRoad": {
+    "culverts": {
+      "fromM": 810,
+      "toM": 28980,
+      "minDepthM": 3.5,
+      "maxCount": 40
+    },
+    "tunnels": [
+      {
+        "name": "Hetch Hetchy tunnel",
+        "fromM": 655,
+        "toM": 738,
+        "valleySide": -1
+      }
+    ],
+    "waterfalls": [
+      {
+        "name": "Tueeulala Falls",
+        "lat": 37.96417,
+        "lon": -119.77278,
+        "upM": 20,
+        "downM": 380,
+        "widthM": 28,
+        "wetM": 50,
+        "bold": 1,
+        "liftM": 8
+      },
+      {
+        "name": "Wapama Falls",
+        "lat": 37.9663,
+        "lon": -119.7655,
+        "upM": 160,
+        "downM": 300,
+        "widthM": 55,
+        "wetM": 95,
+        "bold": 1,
+        "liftM": 8
+      }
+    ]
+  },
+  "signs": [
+    {
+      "atM": 0,
+      "side": "right",
+      "label": "HETCH HETCHY",
+      "subtitle": "O'SHAUGHNESSY DAM AHEAD",
+      "kind": "dec"
+    },
+    {
+      "atM": 790,
+      "side": "left",
+      "label": "WAPAMA FALLS 2.0",
+      "subtitle": "HEAD OF RESERVOIR 9.7",
+      "kind": "dec"
+    }
+  ],
+  "traffic": {
+    "perMinute": 0
+  },
+  "preview": {
+    "positionM": 440,
+    "camera": "chase",
+    "time": "midday"
+  },
+  "verge": {
+    "debris": [
+      {
+        "fromM": 790,
+        "toM": 28820,
+        "density": 0.8
+      }
+    ],
+    "reachM": 1300
+  },
+  "cliffRocks": {
+    "fromM": 790,
+    "toM": 28860,
+    "everyM": 8,
+    "reachM": 48,
+    "minSlope": 0.9,
+    "density": 0.6,
+    "scale": [
+      0.6,
+      1.6
+    ],
+    "color": "#cdd3df"
+  }
+}

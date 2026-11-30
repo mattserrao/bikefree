@@ -51,6 +51,7 @@ export class RoadsideDetails {
     this.geometries = new Set(); this.materials = new Set(); this.instances = [];
     if (!landscape.city && this.route.scene?.reflectorPosts !== false) this._markers();   // "reflectorPosts": false where the verge kit has the road's own posts
     this._signs(); this._lookouts(); if (!landscape.city) this._coastalRocks(); this._creeks();
+    if (route.scene?.cliffRocks) this._cliffRocks(route.scene.cliffRocks);   // [hh rock]
   }
 
   _material(color, options = {}) {
@@ -216,6 +217,53 @@ export class RoadsideDetails {
     for (const [name, matrices] of Object.entries(groups)) {
       const asset = this.kit.assets[name];
       if (asset) this._instances(asset.geometry, asset.material, matrices, 'Shoreline rocks and sea stacks', false);
+    }
+  }
+
+  /**
+   * [hh rock] Rock on the steep walls beside the road ("cliffRocks": { fromM, toM, everyM, reachM, minSlope, density,
+   * scale }): the ground is a height field, so a sheer face is a few long smooth triangles; real granite there is
+   * buttresses, slabs and blocks standing out of it. Outcrops are set into the face (sunk, leaning in with the
+   * slope) wherever the ground within reach of the road is steeper than minSlope (rise over run), uphill only.
+   */
+  _cliffRocks(cfg) {
+    const L = this.landscape, rand = randomSequence(9157), groups = {};   // (by name and kilometre: each its own mesh, so the ones out of view are culled)
+    const matrix = new THREE.Matrix4(), q = new THREE.Quaternion(), qy = new THREE.Quaternion(), position = new THREE.Vector3(), scale = new THREE.Vector3();
+    const up = new THREE.Vector3(0, 1, 0), n = new THREE.Vector3();
+    const end = Math.min(cfg.toM ?? Infinity, this.route.turnS || this.route.total), every = cfg.everyM || 10, reach = cfg.reachM || 45;
+    const [s0, s1] = cfg.scale || [.6, 1.5];
+    for (let s = cfg.fromM || 0; s < end; s += every) {
+      const { position: p, right } = roadFrame(this.route, this.index, s);
+      for (const side of [-1, 1]) for (let off = 9 + rand() * 4; off < reach; off += 7 + rand() * 6) {
+        if (rand() > (cfg.density ?? .55)) continue;
+        const x = p.x + right.x * side * off, z = p.z + right.z * side * off, y = L.heightAt(x, z);
+        if (y < p.y + 2.5) continue;                                     // uphill faces only
+        const gx = (L.heightAt(x + 3, z) - L.heightAt(x - 3, z)) / 6, gz = (L.heightAt(x, z + 3) - L.heightAt(x, z - 3)) / 6;
+        const slope = Math.hypot(gx, gz);
+        if (slope < (cfg.minSlope ?? .9)) continue;
+        const hit = this.index.nearest(x, z, 10);
+        if (hit && hit.d < 8.5) continue;                               // never on the road
+        if (L.bridgeAt?.(x, z, 12) || L.creekAt?.(x, z) || (L.shoreAt && L.shoreAt(x, z) < 6)) continue;
+        const w = s0 + rand() * (s1 - s0), h = w * (.8 + rand() * .9);
+        // lean in with the face (half way to its normal), turned at random about it, sunk to a third of its height
+        n.set(-gx, 1, -gz).normalize();
+        q.setFromUnitVectors(up, up.clone().lerp(n, .55).normalize());
+        qy.setFromAxisAngle(up, rand() * 6.283);
+        position.set(x, y - h * 5.2 * (.3 + rand() * .15), z);
+        scale.set(w, h, w * (.7 + rand() * .5));
+        (groups[`outcrop${rand() > .5 ? 1 : 0}|${Math.floor(s / 1000)}`] ||= []).push(matrix.compose(position, q.multiply(qy), scale).clone());
+      }
+    }
+    const tinted = {};
+    for (const [key, matrices] of Object.entries(groups)) {
+      const name = key.split('|')[0], asset = this.kit.assets[name];
+      if (!asset || !matrices.length) continue;
+      let material = asset.material;
+      if (cfg.color) {
+        if (!tinted[name]) { tinted[name] = asset.material.clone(); tinted[name].color = new THREE.Color(cfg.color); this.materials.add(tinted[name]); }
+        material = tinted[name];
+      }
+      this._instances(asset.geometry, material, matrices, 'Cliff rock', false);
     }
   }
 

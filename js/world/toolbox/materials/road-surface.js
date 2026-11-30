@@ -91,8 +91,10 @@ export function frenchMarkings(road, route, index, { widthM = 7, boards = [] } =
 export function decorateRoad(material, road, { widthM = 7, repeatM = 24, marks = null } = {}) {
   if (!road) return material;
   const fr = !!marks;
-  const params = (z) => { const k = { ...LOOK, ...(SURFACES[z.surface] || SURFACES.worn) }; for (const key of KEYS) if (z[key] != null) k[key] = z[key]; k.pavedM ??= widthM; return k; };
-  const base = params({ surface: road.surface || 'worn' });
+  // ([hetchhetchy] "edges": false — no edge lines on the stretch: neither the texture's nor the ones repainted inside a
+  //  narrower paving)
+  const params = (z) => { const k = { ...LOOK, ...(SURFACES[z.surface] || SURFACES.worn) }; for (const key of KEYS) if (z[key] != null) k[key] = z[key]; k.pavedM ??= widthM; k.noEdges = z.edges === false ? 1 : 0; return k; };
+  const base = params({ surface: road.surface || 'worn', edges: road.edges, centre: road.centre });
   const zones = (road.zones || []).slice(0, MAX_ZONES).map((z) => ({ ...z, p: params(z) }));
   // (unused slots all zero: w = 0 ends the shader's loop. [F12] THREE.Vector4() is (0, 0, 0, 1): the empty slots
   // read as zones at 0–0 m with every setting 0, blended over the first 20 m — a 0 m paved width there drew a
@@ -102,12 +104,12 @@ export function decorateRoad(material, road, { widthM = 7, repeatM = 24, marks =
     rsBaseA: { value: new THREE.Vector4(base.tone, base.warm, base.wear, base.patches) },
     rsBaseB: { value: new THREE.Vector4(base.cracks, base.edge, base.fade, base.speckle) },
     rsBaseC: { value: new THREE.Vector4(base.runoff, base.grime, base.pavedM, base.centre) },
-    rsBaseD: { value: new THREE.Vector4(base.gravel, base.brick || 0, base.cobble || 0, 0) },
+    rsBaseD: { value: new THREE.Vector4(base.gravel, base.brick || 0, base.cobble || 0, base.noEdges) },
     rsSpan: { value: pack((z) => new THREE.Vector4(z.fromM, z.toM, z.wet || 0, 1)) },
     rsA: { value: pack((z) => new THREE.Vector4(z.p.tone, z.p.warm, z.p.wear, z.p.patches)) },
     rsB: { value: pack((z) => new THREE.Vector4(z.p.cracks, z.p.edge, z.p.fade, z.p.speckle)) },
     rsC: { value: pack((z) => new THREE.Vector4(z.p.runoff, z.p.grime, z.p.pavedM, z.p.centre)) },
-    rsD: { value: pack((z) => new THREE.Vector4(z.p.gravel, z.p.brick || 0, z.p.cobble || 0, 0)) },
+    rsD: { value: pack((z) => new THREE.Vector4(z.p.gravel, z.p.brick || 0, z.p.cobble || 0, z.p.noEdges)) },
     rsDims: { value: new THREE.Vector2(widthM, repeatM) },
   };
   if (fr) { uniforms.rsMarks = { value: marks.texture }; uniforms.rsMarksDims = { value: marks.dims }; }
@@ -153,7 +155,7 @@ ${HASH_GLSL}
           float edgeLine = smoothstep(W0 * .5 - .75, W0 * .5 - .6, abs(xc));
           float paved = C.z * .5;                                              // paved half-width (m)
           float narrowed = smoothstep(.05, .2, W0 * .5 - paved);
-          paint *= mix(1., keepCentre, centreLine) * (1. - edgeLine * narrowed);
+          paint *= mix(1., keepCentre, centreLine) * (1. - edgeLine * max(narrowed, D.w));   // (D.w: the zone has no edge lines)
           ${fr ? `          {
             // the French markings, in metres (frenchMarkings): white paint on a plain road texture
             float bin = floor(max(s, 0.) / rsMarksDims.z);
@@ -287,14 +289,14 @@ ${HASH_GLSL}
           // paint: worn through in the wheel tracks and faded with age
           float paintLeft = paint * (1. - fadeK * (.5 + .5 * vn2(vec2(x * 3., s * .4)))) * (1. - tracks * .4 * wearK) * (1. - damp * .3);
           // the edge lines, repainted just inside the narrower paving
-          float newEdge = rsLine(abs(xc) - (paved - .22), .11, px) * narrowed;
+          float newEdge = rsLine(abs(xc) - (paved - .22), .11, px) * narrowed * (1. - D.w);
           vec3 edgePaint = vec3(.82, .79, .68) * (1. - damp * .25);
           ${fr ? `          newEdge = 0.;   // the French edge lines are drawn above, by the rules` : ''}
           diffuseColor.rgb = mix(mix(asphalt, ${fr ? 'paintCol' : 'col'} * (1. - damp * .25), paintLeft), edgePaint, newEdge * (1. - fadeK * .5 * vn2(vec2(x * 3., s * .4))));
         }
         #endif`);
   };
-  material.customProgramCacheKey = () => `${prevKey}|road-surface-3${fr ? '-fr' : ''}`;
+  material.customProgramCacheKey = () => `${prevKey}|road-surface-4${fr ? '-fr' : ''}`;
   material.needsUpdate = true;
   return material;
 }
