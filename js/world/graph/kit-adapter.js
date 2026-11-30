@@ -82,6 +82,7 @@ export function makeKitAdapter(self, { detailReachM }) {
         const res = buildBuilding(R, w, d, R.house ? closeOf(R) : null, LR);   // [blocks] (closeOf only for the house engine's)
         if (R.dressing?.length) for (const it of R.dressing) dress(d, it, R, L, res);
       }
+      yield;   // ([perf wave A, #2] the merge in a frame of its own: the job's last stretch ran past its slice)
       if (w.n) { const m = gpuOnly(new THREE.Mesh(w.geometry(), material)); m.name = `Homes ${key}`; m.castShadow = m.receiveShadow = true; group.add(m); }
       if (d.n) { const dm = gpuOnly(new THREE.Mesh(d.geometry(), material)); dm.userData.bake = false; dm.name = `Home detail ${key}`; dm.receiveShadow = true; dm.geometry.computeBoundingBox(); dm.userData.box = dm.geometry.boundingBox; group.add(dm); details.push(dm); }
       for (const c of closeCells.values()) if (c.tile === key) c.box.expandByScalar(18);   // (the houses' own size round their centres)
@@ -106,6 +107,8 @@ export function makeKitAdapter(self, { detailReachM }) {
         W.n = W.ni = 0; D.n = D.ni = 0;
         buildBuilding(R, W, D, C, R.floorAbove ? dryLand(L, R.floorAbove) : L);
       }
+      yield;   // ([perf wave A, #2] as above)
+      if (!closeCells.has(`${best.tile}|${Math.floor(best.houses[0].x / 120)},${Math.floor(best.houses[0].z / 120)}`)) { closeJob = null; return true; }
       if (C.n) { const cm = gpuOnly(new THREE.Mesh(C.geometry(), material)); cm.userData.bake = false; cm.name = `House close detail ${best.tile}`; cm.receiveShadow = true; cm.visible = best.box.distanceToPoint(cam) < HOUSE_CLOSE_M; group.add(cm); best.mesh = cm; }
       else best.mesh = new THREE.Object3D();   // (nothing to draw: marked done)
       closeJob = null;

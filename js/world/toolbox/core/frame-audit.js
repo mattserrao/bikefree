@@ -31,6 +31,10 @@ export async function auditFrame(w, { frames = 12, overdrawScale = 4 } = {}) {
   const shadowRender = R.shadowMap.render.bind(R.shadowMap);
   let shadow = { calls: 0, triangles: 0 };
   R.shadowMap.render = (...a) => { const c0 = R.info.render.calls, t0 = R.info.render.triangles; shadowRender(...a); shadow.calls += R.info.render.calls - c0; shadow.triangles += R.info.render.triangles - t0; };
+  // [perf wave A, #10] the passes an effect draws before the frame (the water's planar reflection draws in the frame's
+  // update, not in _draw: the audit had missed ~40 % of a frame near water) — each effect's prepass, as it draws it
+  w.effects?.prepass?.();
+  out.prepassCalls = R.info.render.calls; out.prepassTriangles = R.info.render.triangles;
   w._draw();
   R.render = orig; R.shadowMap.render = shadowRender;
   out.passes = passes;
@@ -66,23 +70,42 @@ export async function auditFrame(w, { frames = 12, overdrawScale = 4 } = {}) {
   out.bigTextures = big.sort((a, b) => b[2] - a[2]).slice(0, 8);
   out.geometryMB = +(gb / 1048576).toFixed(1); out.textureMB = +(tb / 1048576).toFixed(1); out.textures = texs.size;
   // ---- overdraw: every surface of the main view adds 1/255·scale; read back the mean and the 95th percentile
+  // [perf wave A, #10] each material's own shader with its colour replaced at the end (fog_fragment), not one override
+  // material: an override drops the instanced billboards' vertex code (tree cards, leaf clumps, grass) — the biggest
+  // overdraw was missing from the count. Their discards (alpha test, dissolve) still apply, so this is the pixels shaded.
+  // (a material without fog_fragment in its shader is not counted: listed in overdrawMissed)
   {
     const size = R.getDrawingBufferSize(new THREE.Vector2());
     const W = Math.max(64, Math.round(size.x / 4)), H = Math.max(36, Math.round(size.y / 4));
     const rt = new THREE.WebGLRenderTarget(W, H, { type: THREE.UnsignedByteType });
-    const mat = new THREE.MeshBasicMaterial({ color: new THREE.Color(overdrawScale / 255, 0, 0), blending: THREE.AdditiveBlending, depthTest: false, depthWrite: false, transparent: true, side: THREE.DoubleSide });
-    mat.color.r = overdrawScale / 255;   // (linear: the target is linear)
-    const bg = w.scene.background, fog = w.scene.fog, ov = w.scene.overrideMaterial, sa = R.shadowMap.autoUpdate;
-    w.scene.background = null; w.scene.fog = null; w.scene.overrideMaterial = mat; R.shadowMap.autoUpdate = false;
+    const chunk = THREE.ShaderChunk.fog_fragment;
+    if (!chunk.includes('BF_OVERDRAW')) THREE.ShaderChunk.fog_fragment = `${chunk}\n#ifdef BF_OVERDRAW\ngl_FragColor = vec4(BF_OVERDRAW, 0., 0., 1.);\n#endif`;
+    const k = (overdrawScale / 255).toFixed(6);
+    const bg = w.scene.background, fog = w.scene.fog, sa = R.shadowMap.autoUpdate;
+    w.scene.background = null; R.shadowMap.autoUpdate = false;
     const sky = []; w.scene.traverse((o) => { if (o.isMesh && (o.name?.match(/sky|dome|cloud/i) || o.material?.side === THREE.BackSide)) { sky.push([o, o.visible]); o.visible = false; } });
+    const saved = new Map(), missed = new Set();
+    w.scene.traverseVisible((o) => {
+      const ms = Array.isArray(o.material) ? o.material : o.material ? [o.material] : [];
+      for (const m of ms) {
+        if (saved.has(m)) continue;
+        saved.set(m, { defines: m.defines, blending: m.blending, depthTest: m.depthTest, depthWrite: m.depthWrite, transparent: m.transparent, a2c: m.alphaToCoverage, ck: m.customProgramCacheKey });
+        if (m.isShaderMaterial && !/fog_fragment/.test(m.fragmentShader || '')) missed.add(m.name || m.type);
+        m.defines = { ...(m.defines || {}), BF_OVERDRAW: k };
+        m.blending = THREE.AdditiveBlending; m.depthTest = false; m.depthWrite = false; m.transparent = true; m.alphaToCoverage = false;
+        const ck = m.customProgramCacheKey; m.customProgramCacheKey = () => `${ck.call(m)}|bf-overdraw`; m.needsUpdate = true;
+      }
+    });
     R.setRenderTarget(rt); R.setClearColor(0x000000, 1); R.clear(); orig(w.scene, w.camera); R.setRenderTarget(null);
+    for (const [m, v] of saved) { m.defines = v.defines; m.blending = v.blending; m.depthTest = v.depthTest; m.depthWrite = v.depthWrite; m.transparent = v.transparent; m.alphaToCoverage = v.a2c; m.customProgramCacheKey = v.ck; m.needsUpdate = true; }
     const px = new Uint8Array(W * H * 4); R.readRenderTargetPixels(rt, 0, 0, W, H, px);
     const v = []; for (let i = 0; i < W * H; i++) v.push(px[i * 4] / overdrawScale);
     v.sort((a, b) => a - b);
     out.overdraw = { mean: +(v.reduce((s, x) => s + x, 0) / v.length).toFixed(2), p95: +v[Math.floor(v.length * .95)].toFixed(1), max: +v[v.length - 1].toFixed(0), saturatesAt: Math.floor(255 / overdrawScale) };
+    out.overdrawMissed = [...missed];
     for (const [o, vis] of sky) o.visible = vis;
-    w.scene.background = bg; w.scene.fog = fog; w.scene.overrideMaterial = ov; R.shadowMap.autoUpdate = sa;
-    rt.dispose(); mat.dispose();
+    w.scene.background = bg; w.scene.fog = fog; R.shadowMap.autoUpdate = sa;
+    rt.dispose();
   }
   // ---- the update's JavaScript (the frame without its draw)
   {

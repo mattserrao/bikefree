@@ -278,11 +278,11 @@ export class GraphTileBuilder {
       }
     }
     t.roadMesh = R.mesh(this.mats.roadSurface);
-    if (t.roadMesh) this.group.add(t.roadMesh);
+    if (t.roadMesh) { this.group.add(t.roadMesh); this.tileBatch?.add(t.roadMesh); }   // ([perf wave B, #6] graph/tile-batch.js)
     t.paintMesh = P.mesh(this.mats.paint);
-    if (t.paintMesh) this.group.add(t.paintMesh);
+    if (t.paintMesh) { this.group.add(t.paintMesh); this.tileBatch?.add(t.paintMesh); }
     const sm = W.mesh(this.mats.road);
-    if (sm) { this.group.add(sm); (t.extraRoad ||= []).push(sm); }
+    if (sm) { this.group.add(sm); (t.extraRoad ||= []).push(sm); this.tileBatch?.add(sm); }
   }
 
   /** A tile's ground, its river banks and the dressed places in it, as a job (row by row, a shore at a time). */
@@ -325,7 +325,7 @@ export class GraphTileBuilder {
     g.setIndex(new THREE.BufferAttribute(idx, 1));
     g.computeVertexNormals();
     t.groundMesh = new THREE.Mesh(g, this.mats.ground); t.groundRows = false;
-    this.group.add(t.groundMesh);
+    this.group.add(t.groundMesh); this.tileBatch?.add(t.groundMesh);
     this._spillPending(t, !!(t.spills?.length || t.endSpills?.length));   // (built when the camera comes near: _stream)
     yield* this._bankJob(t);
     yield* this.effects.tileJob(t);

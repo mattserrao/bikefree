@@ -38,6 +38,8 @@ export const waterSurface = {
         const bg = world.scene?.background;
         if (bg?.isColor) { U.uSky.value.copy(bg); if (world.scene.fog) U.uSky.value.lerp(world.scene.fog.color, 0.3); }
       },
+      /** [perf wave A, #10] the reflection drawn now, whatever the frame (the frame audit counts it) */
+      prepass() { R?.tick(true); },
       dispose() { R?.dispose(); U.uWaterOn.value = 0; },
       /** [render wave 4] the planar reflection drawn (High and Ultra on laptops and desktops): the world then needs no SSR */
       planar: !!R,
@@ -124,18 +126,55 @@ function planarReflection(world, waterMat, U, opts) {
   const mobile = /iPhone|iPad|iPod|Android|Mobile/.test(ua) || (/Macintosh/.test(ua) && nav?.maxTouchPoints > 1);
   const q = world.qualityKey;
   if (opts.reflect === false || mobile || !(q === 'high' || q === 'ultra') || !world.renderer) return null;
-  const scale = q === 'ultra' ? .5 : .34, every = q === 'ultra' ? 1 : 2;
+  // [perf wave A, #1] High every third frame (was every other), Ultra every other (was every frame): the reflection is
+  // ripple-broken and moves slowly — the frames between reuse the last one
+  const scale = q === 'ultra' ? .5 : .34, every = q === 'ultra' ? 2 : 3;
   const rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: q === 'ultra' ? 4 : 2 });   // (MSAA: the trees' alpha-to-coverage edges resolve smooth)
   rt.texture.generateMipmaps = false;
   const cam = new THREE.PerspectiveCamera(), plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), clip = new THREE.Vector4();
   const P = new THREE.Vector3(), N = new THREE.Vector3(0, 1, 0), view = new THREE.Vector3(), target = new THREE.Vector3(),
     look = new THREE.Vector3(), rot = new THREE.Matrix4(), size = new THREE.Vector2();
   const bias = new THREE.Matrix4().set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1);
-  let frame = 0, waters = [], found = -Infinity, clearCol = new THREE.Color();   // [review 27 Nov] (-1 left the first 60 frames without a water list: no reflection on a ride's first ~2 s, nor in a still)
+  let frame = 0, waters = [], found = -Infinity, clearCol = new THREE.Color(), small = [];
+  // [perf wave A, #1] what the mirror leaves out: the small near detail a ripple-broken reflection never shows (the
+  // ground cover, the verges' plants, yard props, driveways, wires, lamps, parked cars, the life on the roads, the air's
+  // particles). The reflection had drawn ~90 % of the frame again (CNY canal: 191 calls vs 207 for the view itself).
+  const SMALL = /^(Ground cover|Street furniture|Home detail|Driveways|Car contact|Ditches|Wires|Storefronts|Verge|Lamps|Lamp glows|Parked cars|Road riders|Sun beams|Ground mist|Chimney smoke|Birds|Drifting leaves|Spill|Mailbox|Fence|Figures|People|Pedestrians|Weeds|Flowers|Leaf litter|Roadside businesses|Benches|Signs)/i;
+  // [perf wave A, #1] water on screen: a few rays from the camera through the lower part of the view to the water's
+  // level — any landing within 1.5 km on water (the world's own test) turns the mirror on; none: no reflection drawn
+  // (it had been drawn whenever water was within 900 m, seen or not). Worlds without the test: always on.
+  const ray = new THREE.Vector3(), ndc = new THREE.Vector3();
+  const fr = new THREE.Frustum(), pm = new THREE.Matrix4(), wb = new THREE.Box3();
+  const waterSeen = (y) => {
+    const W = world, cam = world.camera, c = cam.position;
+    // a pool, a canal, a park lake (its own mesh): its box in the view, within 1.5 km
+    pm.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); fr.setFromProjectionMatrix(pm);
+    let big = false;
+    for (const w of waters) {
+      if (!w.visible) continue;
+      w.geometry.boundingBox || w.geometry.computeBoundingBox();
+      const b = w.geometry.boundingBox;
+      if (b.max.x - b.min.x > 3000) { big = true; continue; }
+      wb.copy(b).applyMatrix4(w.matrixWorld);
+      if (wb.distanceToPoint(c) < 1500 && fr.intersectsBox(wb)) return true;
+    }
+    if (!big) return false;
+    // the map-wide river plane (under the ground everywhere but the river): rays to it, the world's own water test
+    const test = W.city?.inWater ? (x, z) => W.city.inWater(x, z) : null;
+    if (!test) return true;
+    for (let i = 0; i < 9; i++) for (let j = 0; j < 6; j++) {
+      ndc.set(-1 + (i + .5) / 9 * 2, -1 + (j + .5) / 6 * 1.4, .5).unproject(cam);
+      ray.copy(ndc).sub(c).normalize();
+      if (ray.y > -1e-3) continue;
+      const t = (y - c.y) / ray.y; if (t <= 0 || t > 1500) continue;
+      if (test(c.x + ray.x * t, c.z + ray.z * t)) return true;
+    }
+    return false;
+  };   // [review 27 Nov] (-1 left the first 60 frames without a water list: no reflection on a ride's first ~2 s, nor in a still)
   U.tReflect.value = rt.texture;
   const surfaceY = () => {
     // the water plane the camera is over or nearest (the river level, or a pool's)
-    if (frame - found > 60) { found = frame; waters = []; world.scene.traverse((o) => { if (o.isMesh && o.material === waterMat) waters.push(o); }); }
+    if (frame - found > 60) { found = frame; waters = []; small = []; world.scene.traverse((o) => { if (o.isMesh && o.material === waterMat) waters.push(o); if (o.name && SMALL.test(o.name)) small.push(o); }); }
     const c = world.camera.position; let best = null, bd = Infinity;
     for (const w of waters) {
       if (!w.visible) continue;
@@ -149,12 +188,14 @@ function planarReflection(world, waterMat, U, opts) {
     return bd < 900 ? best : null;
   };
   return {
-    tick() {
+    tick(force = false) {
       frame++;
       const r = world.renderer, camera = world.camera;
-      if (!camera || frame % every) return;
+      if (!camera || (frame % every && !force)) return;
       const y = surfaceY();
       if (y == null) { U.uReflectOn.value = 0; return; }
+      camera.updateMatrixWorld();
+      if (!waterSeen(y)) return;   // (nothing on screen to mirror: the last picture kept for when it shows again)
       r.getDrawingBufferSize(size);
       const w = Math.max(16, Math.round(size.x * scale)), h = Math.max(16, Math.round(size.y * scale));
       if (rt.width !== w || rt.height !== h) rt.setSize(w, h);
@@ -185,8 +226,10 @@ function planarReflection(world, waterMat, U, opts) {
       const prevT = r.getRenderTarget(), prevAuto = r.shadowMap.autoUpdate, prevVis = waterMat.visible;
       r.getClearColor(clearCol); const prevA = r.getClearAlpha();
       waterMat.visible = false; r.shadowMap.autoUpdate = false;
+      const hid = []; for (const o of small) if (o.visible) { o.visible = false; hid.push(o); }
       r.setRenderTarget(rt); r.setClearColor(0x000000, 0); r.clear();
       r.render(world.scene, cam);
+      for (const o of hid) o.visible = true;
       r.setRenderTarget(prevT); r.shadowMap.autoUpdate = prevAuto; waterMat.visible = prevVis;
       r.setClearColor(clearCol, prevA);
       U.uReflectOn.value = 1;

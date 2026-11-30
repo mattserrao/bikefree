@@ -47,7 +47,9 @@ export function impostorMaterial(atlas, rows, W, H, o) {
           float a = atan(vl.x, vl.y); if (a < 0.) a += 6.2831853;
           // the two photos either side of the view, and how far between (the card blends them)
           float fa = a / 6.2831853 * ${ANGLES}., f0 = mod(floor(fa), ${ANGLES}.), f1 = mod(f0 + 1., ${ANGLES}.);
-          vBlend = fract(fa);
+          // ([perf wave B, #4] each photo held for the middle of its sector, the turn to the next over the other half:
+          //  half the cards read one photo instead of two — the fragment skips the other's reads)
+          vBlend = smoothstep(.25, .75, fract(fa));
           // (each row's place in the atlas and its card's outline: tree-engine.js _impostors — [render wave 4] S8 a small
           //  plant's row at half size, S7x the card trimmed to the silhouette at five heights)
           int rowI = int(iB.z + .5), rung = int(position.y * 4. + .5);
@@ -105,9 +107,14 @@ export function impostorMaterial(atlas, rows, W, H, o) {
           vec2 gx = dFdx(vUv), gy = dFdy(vUv), gx2 = dFdx(vUv2), gy2 = dFdy(vUv2);
           vec2 tpx = (abs(gx) + abs(gy)) * uAtlasSize;   // (fwidth(vUv))
           float mag = clamp(1.25 - max(tpx.x, tpx.y) * 1.25, 0., 1.);
-          vec4 c0, c1;
-          if (mag > 0.) { c0 = cubic(vUv, gx, gy); c1 = cubic(vUv2, gx2, gy2); } else { c0 = textureGrad(uAtlas, vUv, gx, gy); c1 = textureGrad(uAtlas, vUv2, gx2, gy2); }
-          vec4 c = mix(c0, c1, vBlend);
+          // [perf wave B, #4] fewer texture reads a pixel: only the photo(s) the card shows (one when it's square to one of
+          // the eight sides — most cards most of the time — both only while it turns between two), and the 5-tap cubic
+          // read only where the card is magnified past ~1.4× (mag > .3), plain bilinear below that
+          bool only0 = vBlend < .02, only1 = vBlend > .98, cub = mag > .3;
+          vec4 c0 = vec4(0.), c1 = vec4(0.);
+          if (!only1) c0 = cub ? cubic(vUv, gx, gy) : textureGrad(uAtlas, vUv, gx, gy);
+          if (!only0) c1 = cub ? cubic(vUv2, gx2, gy2) : textureGrad(uAtlas, vUv2, gx2, gy2);
+          vec4 c = only0 ? c0 : only1 ? c1 : mix(c0, c1, vBlend);
           // (the photo's colour, un-premultiplied from its own alpha before the edge is roughened below: dividing by the
           //  roughened alpha brightened every part-covered texel up to 3× — the washed-out, too-light bushes, user 24 Nov,
           //  whose small, magnified cards are mostly part-covered edge)
@@ -149,10 +156,13 @@ export function impostorMaterial(atlas, rows, W, H, o) {
           // without the normals: no backlight on the cards (the gain from card-match.js covers it)
           float leafK = 1., transK = 0.;
           if (uRelight > .5) {
-            leafK = smoothstep(.3, .8, mix(texture2D(uNorm, vUv).a, texture2D(uNorm, vUv2).a, vBlend)); transK = leafK;
+            // ([perf wave B, #4] the normal atlas read once a photo, not twice; only the photo(s) shown)
+            vec4 nA = only1 ? vec4(0.) : textureGrad(uNorm, vUv, gx, gy), nB = only0 ? vec4(0.) : textureGrad(uNorm, vUv2, gx2, gy2);
+            vec4 nN = only0 ? nA : only1 ? nB : mix(nA, nB, vBlend);
+            leafK = smoothstep(.3, .8, nN.a); transK = leafK;
             // the photo relit: its normal (the tree's frame) against the sun now (turned into the tree's frame) over the sun
             // it was photographed in — the lit side follows the real sun however the tree is turned
-            vec3 n = normalize(mix(texture2D(uNorm, vUv).xyz, texture2D(uNorm, vUv2).xyz, vBlend) * 2. - 1.);
+            vec3 n = normalize(nN.xyz * 2. - 1.);
             vec3 sT = vec3(uSunNow.x * vRot.x - uSunNow.z * vRot.y, uSunNow.y, uSunNow.x * vRot.y + uSunNow.z * vRot.x);
             float d0 = max(dot(n, uSunBake), 0.), d1 = max(dot(n, sT), 0.);
             col *= clamp((.6 + d1) / (.6 + d0), .65, 1.5);
@@ -180,7 +190,8 @@ export function impostorMaterial(atlas, rows, W, H, o) {
           // more covered than its blurred self (a coarser mip: one more read), the cluster's edge — its silhouette and
           // every gap inside the crown (the photo's own soft edge is only ~1 texel: too thin to show)
           if (uLeafInk > 0.) {
-            float aB = mix(textureGrad(uAtlas, vUv, gx * 3.5, gy * 3.5).a, textureGrad(uAtlas, vUv2, gx2 * 3.5, gy2 * 3.5).a, vBlend);
+            float aB0 = only1 ? 0. : textureGrad(uAtlas, vUv, gx * 3.5, gy * 3.5).a, aB1 = only0 ? 0. : textureGrad(uAtlas, vUv2, gx2 * 3.5, gy2 * 3.5).a;
+            float aB = only0 ? aB0 : only1 ? aB1 : mix(aB0, aB1, vBlend);
             // (inside the crown only — round its gaps and clusters — not along the outer silhouette: there it traced the
             //  photo's staircase; the blurred alpha is near 1 inside a crown and ~.5 on its outline)
             float ink = smoothstep(.04, .3, a0 - aB) * smoothstep(.55, .8, aB);
