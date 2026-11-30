@@ -7,8 +7,45 @@
 import * as THREE from '../../../../vendor/three.js';
 
 export class Dams {
-  constructor(parent, places, landscape, proj, config = {}) {
+  constructor(parent, places, landscape, proj, config = {}, kit = null) {
     this.group = new THREE.Group(); this.group.name = 'Dams'; parent.add(this.group);
+    // ([hh dam] "model": a Blender-built dam from the scene's kit (tools/build_dam_assets.py — "dams": { "model":
+    //  "dam-oshaughnessy", "modelLengthM": 146 }), set on the crest line: its X along the line, stretched to its length,
+    //  +Z downstream (the lower side), its crest walkway at crestM. The walls below aren't built for it.)
+    const asset = config.model && kit?.assets?.[config.model];
+    if (asset) {
+      for (const dam of places.dams || []) {
+        if (dam.pts.length < 2) continue;
+        const a = proj.toLocal(...dam.pts[0]), b = proj.toLocal(...dam.pts.at(-1));
+        const dx = b.x - a.x, dz = b.z - a.z, ux = dx / (Math.hypot(dx, dz) || 1), uz = dz / (Math.hypot(dx, dz) || 1);
+        // (its ends run on extendM into the rock shoulders either side — terrainBuild abutments — so no end stands free)
+        const len = Math.hypot(dx, dz) + 2 * (config.extendM || 0);
+        const mx = (a.x + b.x) / 2, mz = (a.z + b.z) / 2;
+        let nx = -uz, nz = ux;   // across; downstream is away from the reservoir (or, with no water known, the lower side)
+        const wet = (x, z) => (landscape.shoreAt ? landscape.shoreAt(x, z) < 0 : false);
+        const upstreamHere = wet(mx + nx * 60, mz + nz * 60) && !wet(mx - nx * 60, mz - nz * 60);
+        const lowerThere = !landscape.shoreAt && landscape.heightAt(mx + nx * 120, mz + nz * 120) > landscape.heightAt(mx - nx * 120, mz - nz * 120);
+        if (upstreamHere || lowerThere) { nx = -nx; nz = -nz; }
+        const crest = config.crestM?.[dam.name] ?? landscape.heightAt(a.x, a.z);
+        const mesh = new THREE.Mesh(asset.geometry, asset.material);
+        // basis: model X → along the line, Y → up, Z → downstream
+        const m = new THREE.Matrix4().makeBasis(new THREE.Vector3(ux, 0, uz), new THREE.Vector3(0, 1, 0), new THREE.Vector3(nx, 0, nz));
+        if (m.determinant() < 0) m.makeBasis(new THREE.Vector3(-ux, 0, -uz), new THREE.Vector3(0, 1, 0), new THREE.Vector3(nx, 0, nz));
+        mesh.quaternion.setFromRotationMatrix(m);
+        mesh.scale.set(len / (config.modelLengthM || len), 1, 1);
+        mesh.position.set(mx, crest, mz);
+        mesh.name = `Dam · ${dam.name}`; mesh.castShadow = mesh.receiveShadow = true;
+        this.group.add(mesh); this.model = mesh;
+        // no trees or plants on its footprint: the crest, and the battered face out to its toe (~100 m downstream)
+        const toe = config.footprintM ?? 110, plant = landscape.canPlant;
+        landscape.canPlant = (x, z) => {
+          const rx = x - mx, rz = z - mz, along = rx * ux + rz * uz, down = rx * nx + rz * nz;
+          if (Math.abs(along) < len / 2 + 6 && down > -10 && down < toe) return false;
+          return !plant || plant(x, z);
+        };
+      }
+      return;
+    }
     const pos = [], col = [], idx = [];
     const C = new THREE.Color('#bdb8ad'), D = new THREE.Color('#a9a499'), P = new THREE.Color('#cfcbc2');
     const add = (v, c) => { pos.push(...v); col.push(c.r, c.g, c.b); return pos.length / 3 - 1; };

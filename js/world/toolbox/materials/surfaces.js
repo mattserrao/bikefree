@@ -4,10 +4,10 @@ import * as THREE from '../../../../vendor/three.js';
 import { patchShader, anchor } from '../core/shader-patch.js';   // [review 27 Nov]
 import { vistaGroundGLSL, vistaCanopyGLSL } from '../atmosphere/vista.js';
 import { SURFACE, SURFACE_SUN, SURFACE_GLSL } from './surface-detail.js';   // [suite]
-import { HASH_GLSL } from './glsl-noise.js';   // [review 27 Nov] the shared sin-free hash and value noise
+import { HASH_GLSL, TEX_NOISE_GLSL, NOISE_TEX } from './glsl-noise.js';
+import { PREV, SSR_GLSL } from '../atmosphere/post.js';   // [hh water] the lakes mirror last frame's picture (no second render)   // [review 27 Nov] the shared sin-free hash and value noise
 
-const noise = /* glsl */`
-${HASH_GLSL}
+const NOISE_FNS = /* glsl */`
   float bfFbm(vec2 p) {
     return vn2(p) * .57 + vn2(p * 2.07 + 17.) * .28 + vn2(p * 4.13 - 9.) * .15;
   }
@@ -20,6 +20,8 @@ ${HASH_GLSL}
     return slab * 1.2 - joint * 1.1 - sheet * .8;
   }
 `;
+const noise = `${HASH_GLSL}${NOISE_FNS}`;
+const groundNoise = `${HASH_GLSL}${TEX_NOISE_GLSL}${NOISE_FNS}`;
 
 export function makeGroundMaterial(palette, config = {}, farUniform = null, canopyUniform = null, uniforms = {}, vista = null, vkAttr = false) {
   const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .98, side: THREE.DoubleSide });
@@ -28,12 +30,12 @@ export function makeGroundMaterial(palette, config = {}, farUniform = null, cano
   const vk = vistaGroundGLSL(vista, palette, vkAttr), vkCanopy = canopy ? vistaCanopyGLSL(vista, vkAttr) : null;
   // [suite] the common scenery suite's ground: the shared surface detail (turf on the grass, stone dust on the rock)
   const sd = config.suite?.kit === 'common';
-  if (vk || vkCanopy || sd) material.customProgramCacheKey = () => `bf-ground-vista-${!!vk}-${!!vkCanopy}-${vkAttr}-${sd}`;
+  if (vk || vkCanopy || sd) material.customProgramCacheKey = () => `bf-ground-vista-${!!vk}-${!!vkCanopy}-${vkAttr}-${sd}-tn`;
   // [subway] holes in the ground (a station's escalator shaft opening): up to 4 rectangles, each {a: (centre x, z,
   // along x, z), b: (half length, half width, on, 0)}, set by the kit that draws what is under them
   const holes = material.userData.holes = { a: { value: Array.from({ length: 4 }, () => new THREE.Vector4()) }, b: { value: Array.from({ length: 4 }, () => new THREE.Vector4()) } };
   material.onBeforeCompile = (shader) => {
-    shader.uniforms.bfHoleA = holes.a; shader.uniforms.bfHoleB = holes.b;
+    shader.uniforms.bfHoleA = holes.a; shader.uniforms.bfHoleB = holes.b; shader.uniforms.bfNoiseTex = { value: NOISE_TEX };
     if (vk) Object.assign(shader.uniforms, vk.uniforms);
     if (vkAttr) {
       // vista kit: road-cut depth (x) and fire scar (y) per vertex
@@ -96,7 +98,7 @@ export function makeGroundMaterial(palette, config = {}, farUniform = null, cano
         #ifdef BF_FORMATIONS
         uniform vec3 bfArgRed; uniform vec3 bfArgGreen; uniform vec3 bfSnowColor;
         #endif
-        ${noise}
+        ${groundNoise}
         ${vk ? vk.pars : ''}`)
       .replace(anchor('#include <clipping_planes_fragment>'), `#include <clipping_planes_fragment>
         for (int i = 0; i < 4; i++) {
@@ -127,7 +129,12 @@ export function makeGroundMaterial(palette, config = {}, farUniform = null, cano
         vec3 bfN = normalize(vBfGroundNormal);
         vec2 bfW = abs(bfN.xz) + 1e-3; bfW /= bfW.x + bfW.y;   // x: faces looking along ±x (sample z–up), y: along ±z (x–up)
         vec2 bfFz = vec2(bp.z, bp.y), bfFx = vec2(bp.x, bp.y);
-        #define BF_FACE(F) ((F(bfFz)) * bfW.x + (F(bfFx)) * bfW.y)
+        // [perf] one projection — the one the face looks along — and both only in a narrow band round 45°, where
+        // they cross-fade (each sample on a steep pixel is a few noise lookups: twice everywhere cost a third of the frame)
+        float bfWz = smoothstep(.4, .6, bfW.x);
+        vec2 bfFd = bfWz > .5 ? bfFz : bfFx;
+        bool bfBoth = bfWz > .001 && bfWz < .999;
+        #define BF_FACE(F) (bfBoth ? mix(F(bfFx), F(bfFz), bfWz) : F(bfFd))
         #define BF_PATCH(q) bfFbm((q) * .025)
         #define BF_FINE(q) bfFbm((q) * .65)
         // (steepness of the triangle itself too: the smoothed vertex normals of a sliver up a steep face read far
@@ -146,9 +153,13 @@ export function makeGroundMaterial(palette, config = {}, farUniform = null, cano
           diffuseColor.rgb = mix(diffuseColor.rgb, bfFaceCol, bfSheer);
         }
         float bfPatches = bfFbm(bp.xz * .025); if (bfSteep > .001) bfPatches = mix(bfPatches, BF_FACE(BF_PATCH), bfSteep);   // (the face's samples only where it's steep: the cost stays off the flats)
-        float bfFine = bfFbm(bp.xz * .65); if (bfSteep > .001) bfFine = mix(bfFine, BF_FACE(BF_FINE), bfSteep);
-        #define BF_GRASS(q) bfFbm((q) * .16 + vec2(0., vn2((q) * .008) * 4.))
-        float bfGrass = BF_GRASS(bp.xz); if (bfSteep > .001) bfGrass = mix(bfGrass, BF_FACE(BF_GRASS), bfSteep);
+        // ([perf] the fine and grass detail only where they show: they're faded out by 1.2 km)
+        float bfFine = .5, bfGrass = .5;
+        if (bfNear > 0.) {
+          bfFine = bfFbm(bp.xz * .65); if (bfSteep > .001) bfFine = mix(bfFine, BF_FACE(BF_FINE), bfSteep);
+          #define BF_GRASS(q) bfFbm((q) * .16 + vec2(0., vn2((q) * .008) * 4.))
+          bfGrass = BF_GRASS(bp.xz); if (bfSteep > .001) bfGrass = mix(bfGrass, BF_FACE(BF_GRASS), bfSteep);
+        }
         diffuseColor.rgb *= .72 + bfPatches * .48;
         diffuseColor.rgb = mix(diffuseColor.rgb, bfSoil * (.82 + bfFine * .28), smoothstep(.62, .83, bfPatches) * .38 * (1. - bfCliff));
         diffuseColor.rgb *= 1. + (bfGrass - .5) * .23 * bfNear * (1. - bfCliff);
@@ -175,7 +186,7 @@ export function makeGroundMaterial(palette, config = {}, farUniform = null, cano
           bfStone = bfForm * (.7 + bfWeather * .42 + bfStrata * .14) * (1. - bfSeams * .16);
         #endif
         diffuseColor.rgb = mix(diffuseColor.rgb, bfStone, bfCliff * .88);
-        ${sd ? `diffuseColor.rgb *= mix((bfSteep > .001 ? mix(surfaceDetail(bp.xz, 2, 2.6, bfDistance, 1.), surfaceDetail(bfFz, 2, 2.6, bfDistance, 1.) * bfW.x + surfaceDetail(bfFx, 2, 2.6, bfDistance, 1.) * bfW.y, bfSteep) : surfaceDetail(bp.xz, 2, 2.6, bfDistance, 1.)), (bfCliff > .001 ? surfaceDetail(bfFz, 1, 3.4, bfDistance, .8) * bfW.x + surfaceDetail(bfFx, 1, 3.4, bfDistance, .8) * bfW.y : 1.), bfCliff);` : ''}
+        ${sd ? `if (bfDistance < 140.) diffuseColor.rgb *= mix(surfaceDetail(bfSteep > .5 ? bfFd : bp.xz, 2, 2.6, bfDistance, 1.), (bfCliff > .001 ? surfaceDetail(bfFd, 1, 3.4, bfDistance, .8) : 1.), bfCliff);   // ([perf] one sample each: the face's or the plan's; none past 140 m, where it has faded out)` : ''}
         // [gap 11] the middle distance (user, 26 Nov — the open hills read as one flat colour): grass clumps and bare
         // patches at 9 m and 3 m, and run-off streaks down the slope, from where the near detail tile stops out to ~2 km
         {
@@ -201,33 +212,33 @@ export function makeGroundMaterial(palette, config = {}, farUniform = null, cano
         // edges and water stains — in colour here and in the light below, so a steep face built from a few long
         // triangles reads as rock, not as a smooth smeared wall
         float bfRk = bfCliff * (1. - smoothstep(160., 320., bfDistance));
-        vec4 bfRkG = vec4(0.);   // the relief's slope on each projection: (z, up) and (x, up)
+        float bfRh = 0.;   // the relief's height (m-ish); its slope comes from the screen-space derivatives below
         if (bfRk > .01) {
-          float bfRz = bfFaceRelief(bfFz), bfRx = bfFaceRelief(bfFx);
-          bfRkG = vec4(bfFaceRelief(bfFz + vec2(.8, 0.)) - bfRz, bfFaceRelief(bfFz + vec2(0., .8)) - bfRz,
-                       bfFaceRelief(bfFx + vec2(.8, 0.)) - bfRx, bfFaceRelief(bfFx + vec2(0., .8)) - bfRx) / .8;
-          float bfRh = bfRz * bfW.x + bfRx * bfW.y;
+          #define BF_RELIEF(q) bfFaceRelief(q)
+          bfRh = BF_FACE(BF_RELIEF);
           #define BF_STAINR(q) (smoothstep(.55, .85, vn2(vec2((q).x * .25, (q).y * .008) + 21.)) * (.5 + .5 * vn2((q) * .08)))
           #define BF_GRAIN(q) bfFbm((q) * .3)
           diffuseColor.rgb *= 1. + (bfRh * .38 - BF_FACE(BF_STAINR) * .25 + (BF_FACE(BF_GRAIN) - .5) * .12) * bfRk;
         }
         // weather: cloud shadows drifting over the hills, and damp ground in the rain
-        float bfCloudN = bfFbm((bp.xz - bfCloud.zw * uTime * 9.) * .0011);
-        float bfShadowC = smoothstep(.66 - bfCloud.x * .42, .74 - bfCloud.x * .42, bfCloudN) * bfCloud.y;
+        float bfShadowC = 0.;
+        if (bfCloud.y > .001) bfShadowC = smoothstep(.66 - bfCloud.x * .42, .74 - bfCloud.x * .42, bfFbm((bp.xz - bfCloud.zw * uTime * 9.) * .0011)) * bfCloud.y;   // ([perf] only with cloud shadows on)
         diffuseColor.rgb *= 1. - bfShadowC * .45;
         diffuseColor.rgb *= 1. - bfWet * .2;
       `);
     shader.fragmentShader = shader.fragmentShader.replace(anchor('#include <normal_fragment_maps>'), `#include <normal_fragment_maps>
       ${vk ? vk.normal : ''}
-      if (bfRk > .01) {
-        // [hh rock] the face relief's slope tilts the normal (across the face and up it)
-        vec3 bfUp = normalize(vec3(0., 1., 0.) - bfN * bfN.y);
-        vec3 bfNw = normalize(bfN - ((vec3(0., 0., 1.) * bfRkG.x + bfUp * bfRkG.y) * bfW.x + (vec3(1., 0., 0.) * bfRkG.z + bfUp * bfRkG.w) * bfW.y) * 2.8 * bfRk);
-        vec3 bfNv = normalize((viewMatrix * vec4(bfNw, 0.)).xyz);
-        #ifdef DOUBLE_SIDED
-          bfNv *= faceDirection;
-        #endif
-        normal = normalize(normal + bfNv - normalize((viewMatrix * vec4(bfN, 0.)).xyz) * (gl_FrontFacing ? 1. : -1.));
+      {
+        // [hh rock] the face relief tilts the normal: a bump from its screen-space derivatives (Mikkelsen's surface
+        // gradient), one relief sample a pixel instead of three a projection
+        vec3 bfPx = dFdx(vBfGround), bfPy = dFdy(vBfGround);
+        float bfHx = dFdx(bfRh * bfRk), bfHy = dFdy(bfRh * bfRk);
+        vec3 bfR1 = cross(bfPy, bfN), bfR2 = cross(bfN, bfPx);
+        float bfDet = dot(bfPx, bfR1);
+        vec3 bfGradW = sign(bfDet) * (bfHx * bfR1 + bfHy * bfR2);
+        vec3 bfNw = normalize(abs(bfDet) * bfN - bfGradW * 2.2);
+        vec3 bfNv = normalize((viewMatrix * vec4(bfNw, 0.)).xyz) * (gl_FrontFacing ? 1. : -1.);
+        normal = normalize(normal + (bfNv - normalize((viewMatrix * vec4(bfN, 0.)).xyz) * (gl_FrontFacing ? 1. : -1.)) * step(.01, bfRk));
       }`);
     if (vk) {
       // vista kit: object shadows fade on steep faces (vkShadowK, set with the colour)
@@ -434,8 +445,14 @@ export function decorateSceneryMaterial(material, category, uniforms) {
 /** Sheltered lake water: tea-dark depths, soft shallows by the shore (aShore = metres to shore,
  * negative on the water), wind ripples, sky and a dark treeline in the reflection. No surf. */
 export function makeLakeWaterMaterial(uniforms, waterColor, shallowColor, treeColor) {
+  // [hh water] (user, 30 Nov: "There do not appear to be reflections on the water — the waves / effect on it currently is
+  // jarring"): the ripples were two layers of value noise sliding at a third of a metre a second — a shimmer over the
+  // whole lake, and the only reflection a painted band of trees. Now a sheltered reservoir: a few long, slow wave trains,
+  // their slopes faint and fading with distance, broken into glassy and ruffled patches by cat's-paws; the banks, cliffs
+  // and trees mirrored from last frame's picture (screen-space, post.js bfSSR), the sky and the painted far treeline
+  // where the march finds nothing.
   return new THREE.ShaderMaterial({
-    uniforms: { ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog), ...uniforms,
+    uniforms: { ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog), ...uniforms, ...PREV,
       bfWater: { value: new THREE.Color(waterColor || '#2f4a4a') }, bfShallow: { value: new THREE.Color(shallowColor || '#6b6a45') },
       bfTrees: { value: new THREE.Color(treeColor || '#1f3326') } },
     vertexShader: /* glsl */`
@@ -459,29 +476,38 @@ export function makeLakeWaterMaterial(uniforms, waterColor, shallowColor, treeCo
       uniform float uTime; uniform vec3 uSunDir; uniform vec3 uSkyTop; uniform vec3 uSkyHorizon;
       uniform vec3 bfWater; uniform vec3 bfShallow; uniform vec3 bfTrees;
       ${noise}
+      ${SSR_GLSL}
+      // a wave train's slope: amplitude a (m), wave number k (rad/m), along d, at speed c (m/s)
+      vec2 bfWave(vec2 p, vec2 d, float k, float a, float c) { return d * (a * k * cos(dot(p, d) * k - uTime * c * k)); }
       void main() {
         #include <logdepthbuf_fragment>
         vec2 p = vBfLake.xz;
-        float dist = length(cameraPosition - vBfLake);
-        float detail = 1. - smoothstep(300., 2500., dist);
-        // cat's-paw wind patches: some water ruffled, some glassy
-        float gust = smoothstep(.35, .75, bfFbm(p * .004 + vec2(uTime * .006, 0.)));
-        float r1 = vn2(p * .55 + vec2(uTime * .35, uTime * .21)) - .5;
-        float r2 = vn2(p * 1.3 - vec2(uTime * .27, -uTime * .31)) - .5;
-        float amp = (.035 + gust * .11) * detail;
-        vec3 N = normalize(vec3(r1 * amp, 1., r2 * amp));
-        vec3 V = normalize(cameraPosition - vBfLake);
+        vec3 V = cameraPosition - vBfLake; float dist = length(V); V /= dist;
+        // cat's-paws: slow patches of ruffled water between glassy ones (most of a sheltered reservoir is glassy)
+        float gust = smoothstep(.45, .8, bfFbm(p * .0035 + vec2(uTime * .004, uTime * .0015)));
+        // the trains: long and slow, their slopes faint, the short ones fading first with distance (no shimmer far off)
+        float near = 1. / (1. + dist / 160.), fine = 1. / (1. + dist / 45.);
+        vec2 g = bfWave(p, vec2(.81, .59), .21, .03, 1.4) * near
+               + bfWave(p, vec2(.28, .96), .52, .014, 1.) * near
+               + bfWave(p, vec2(-.56, .83), 1.2, .006, .7) * fine * (.4 + gust)
+               + bfWave(p, vec2(.7, -.71), 2.1, .003, .5) * fine * (.3 + gust);
+        vec3 N = normalize(vec3(-g.x, 1., -g.y));
         vec3 R = reflect(-V, N);
-        float fresnel = .03 + .6 * pow(1. - max(dot(N, V), 0.), 5.);
-        // reflection: sky above, the dark far-shore treeline in a band just over the horizon
+        float fresnel = .04 + .66 * pow(1. - max(dot(N, V), 0.), 5.);
+        // what it mirrors: the scene from last frame (banks, cliffs, trees), else the sky and the far shore's treeline
         vec3 sky = mix(uSkyHorizon, uSkyTop, sqrt(max(R.y, 0.)));
         float band = 1. - smoothstep(.02, .085 + vn2(vec2(atan(R.z, R.x) * 30., 0.)) * .05, R.y);
         vec3 refl = mix(sky, bfTrees * (.8 + vn2(p * .02) * .3), band * .92);
+        vec4 ssr = bfSSRFar(vBfLake + vec3(0., .05, 0.), normalize(vec3(R.x, max(R.y, .015), R.z)));
+        refl = mix(refl, ssr.rgb, ssr.a);
+        // a mirror where the scene is found (calm water reflects strongly), the Fresnel's share of the sky elsewhere
+        float k = mix(fresnel, mix(.55, .85, 1. - max(dot(N, V), 0.)), ssr.a);
         float depth = smoothstep(0., 28., -vBfShore);
         vec3 body = mix(bfShallow, bfWater * (.85 + bfFbm(p * .01) * .25), depth);
-        vec3 color = mix(body, refl, fresnel);
-        float sun = pow(max(dot(reflect(-normalize(uSunDir), N), V), 0.), 220.);
-        color += vec3(1., .93, .78) * sun * (.35 + gust * .5);
+        vec3 color = mix(body, refl, k);
+        // the sun's glitter: soft, only where the wind has ruffled the water
+        float sun = pow(max(dot(reflect(-normalize(uSunDir), N), V), 0.), 300.);
+        color += vec3(1., .93, .78) * sun * (.15 + gust * .45);
         // a thin, soft wet edge rather than surf
         color = mix(color, bfShallow * 1.15, (1. - smoothstep(0., 2.5, -vBfShore)) * .35);
         gl_FragColor = vec4(color, 1.);

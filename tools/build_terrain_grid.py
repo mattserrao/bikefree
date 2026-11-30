@@ -166,6 +166,30 @@ def main():
             fill = near & (H < L['level'] + L.get('toLineAboveM', 12))
             H[fill] = L['level']
             print(f"  lake brought up to its dam: {fill.sum()} cells")
+            # "gorge": { floorM, halfM, wall, lengthM } — the river's gorge below the dam carved out of the elevation
+            # model, which has the dam itself in it (a ramp of fill where the downstream face stands): a floor halfM
+            # either side of the dam's middle, walls rising `wall` m per m out to the abutments, for lengthM downstream
+            G = L.get('gorge')
+            if G:
+                down = (np.sign(side) == -np.sign(seed)) & (np.abs(side) < G.get('lengthM', 300)) & (along > -5) & (along < ln + 5)
+                g = G['floorM'] + np.maximum(0, np.abs(along - ln / 2) - G.get('halfM', 15)) * G.get('wall', 1.5) + np.abs(side) * G.get('fallM', .01)
+                cut = down & (g < H)
+                H[cut] = g[cut]
+                print(f"  the gorge below the dam carved: {cut.sum()} cells")
+            # "abutments": { crestM, flatM, slope } — rock shoulders the dam's ends are set into: beyond each end of the
+            # crest line the ground is raised to the crest (out to flatM from the end), then falls away `slope` m per m
+            # (the elevation model has the reservoir and the gorge right up to the line's ends: the dam stood free)
+            A = L.get('abutments')
+            if A:
+                crest, flat, sl = A['crestM'], A.get('flatM', 30), A.get('slope', .7)
+                d0 = np.hypot(px, py)                                  # from the south end
+                d1 = np.hypot(px - ux * ln, py - uy * ln)              # from the north end
+                beyond = np.where(along < 0, d0, np.where(along > ln, d1, np.abs(side)))
+                rise = crest - np.maximum(0, beyond - flat) * sl
+                ends = (along < 8) | (along > ln - 8)
+                up = ends & (rise > H) & (beyond < flat + 60)
+                H[up] = rise[up]
+                print(f"  abutments raised: {up.sum()} cells")
     if cfg.get('lakes'):
         del LA, LO
         osm = osm_water(rid, cfg, H.shape, north, west, mlat, mlon, pts) if cfg.get('osmWater') else None

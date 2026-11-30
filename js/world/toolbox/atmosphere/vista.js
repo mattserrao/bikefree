@@ -92,11 +92,22 @@ export function vistaGroundGLSL(v, palette, vkAttr = false) {
     float vkFace = smoothstep(.07, .3, vkSl);                     // a mountain face, not a meadow
     float vkRib = .5, vkDx = 0., vkDz = 0.;                       // 0 gully … 1 spur
     if (vkSl > .07) {   // only on slopes: the meadows and valley floors skip the ribs
-      float vkRibX = vkRibs(vec2(bp.z, bp.y), vkPx), vkRibZ = vkRibs(vec2(bp.x, bp.y), vkPx);
-      vkRib = vkRibX * vkW.x + vkRibZ * vkW.y;
-      // across-slope gradient of the ribs (for the lighting), one metre steps
-      vkDx = vkRibs(vec2(bp.x + 1., bp.y), vkPx) - vkRibZ;
-      vkDz = vkRibs(vec2(bp.z + 1., bp.y), vkPx) - vkRibX;
+      // ([perf] the projection the face looks along, both only in a band round 45°: four rib patterns a pixel had been
+      //  the vista kit's biggest cost)
+      float vkWx = smoothstep(.4, .6, vkW.x);
+      if (vkWx > .999) {
+        float vkRibX = vkRibs(vec2(bp.z, bp.y), vkPx);
+        vkRib = vkRibX; vkDz = (vkRibs(vec2(bp.z + 1., bp.y), vkPx) - vkRibX) / max(vkW.x, .5);
+      } else if (vkWx < .001) {
+        float vkRibZ = vkRibs(vec2(bp.x, bp.y), vkPx);
+        vkRib = vkRibZ; vkDx = (vkRibs(vec2(bp.x + 1., bp.y), vkPx) - vkRibZ) / max(vkW.y, .5);
+      } else {
+        float vkRibX = vkRibs(vec2(bp.z, bp.y), vkPx), vkRibZ = vkRibs(vec2(bp.x, bp.y), vkPx);
+        vkRib = vkRibX * vkW.x + vkRibZ * vkW.y;
+        // across-slope gradient of the ribs (for the lighting), one metre steps
+        vkDx = vkRibs(vec2(bp.x + 1., bp.y), vkPx) - vkRibZ;
+        vkDz = vkRibs(vec2(bp.z + 1., bp.y), vkPx) - vkRibX;
+      }
     }
     // ledges: bands that follow the (warped) contours; the tread holds grass or snow, the riser is rock
     float vkLy = bp.y + (bfFbm(bp.xz * .0045) - .5) * 46. + (vkRib - .5) * 8.;
@@ -104,9 +115,10 @@ export function vistaGroundGLSL(v, palette, vkAttr = false) {
     // a tread is about a fifth of a ledge: draw ledges only while a tread is a few pixels tall
     float vkLedgeFade = smoothstep(1.4, 3., ${f(R.ledgeM)} * .18 / vkPx);
     // narrow treads, each ledge broken up along its length (its own pattern per ledge)
-    float vkBreak = smoothstep(.44, .58, bfFbm(bp.xz * .018 + floor(vkLy / ${f(R.ledgeM)}) * 3.7));
-    float vkTread = smoothstep(.03, .08, vkL) * (1. - smoothstep(.17, .25, vkL)) * vkLedgeFade * vkBreak;
     float vkLedges = ${f(R.ledges)} * smoothstep(.14, .3, vkSl) * (1. - smoothstep(.82, .95, bfSlope));
+    float vkTread = smoothstep(.03, .08, vkL) * (1. - smoothstep(.17, .25, vkL)) * vkLedgeFade;
+    if (vkTread * vkLedges > 0.) vkTread *= smoothstep(.44, .58, bfFbm(bp.xz * .018 + floor(vkLy / ${f(R.ledgeM)}) * 3.7));   // ([perf] the break-up only on a tread)
+    else vkTread = 0.;
     // rock on the spurs and the steep, the gullies stay green (or hold snow, or loose rock) a little longer
     float vkRock = smoothstep(.13, .3, vkSl + (vkRib - .5) * .35 * ${f(R.ribs)}) * vkFace;
     // ([hh rock] up close on a sheer face the ribs, stretched 100+ m down the fall line, read as a vertical smear:
@@ -116,7 +128,8 @@ export function vistaGroundGLSL(v, palette, vkAttr = false) {
     diffuseColor.rgb = mix(diffuseColor.rgb, vkAlpine * (.82 + bfFine * .2), vkRock * vkTread * vkLedges * .55 * (1. - smoothstep(bfSnowLine - 150., bfSnowLine + 200., bp.y)));
     // loose rock: pale aprons in the gullies and on the moderate slopes below the faces, streaked downhill
     float vkScreeMask = ${f(R.scree)} * smoothstep(.1, .2, vkSl) * (1. - smoothstep(.36, .5, vkSl)) * (1. - smoothstep(.36, .5, vkRib))
-      * smoothstep(.5, .54, bfFbm(bp.xz * .006 + 3.)) * smoothstep(bfSnowLine - 700., bfSnowLine - 350., bp.y);
+      * smoothstep(bfSnowLine - 700., bfSnowLine - 350., bp.y);
+    if (vkScreeMask > 0.) vkScreeMask *= smoothstep(.5, .54, bfFbm(bp.xz * .006 + 3.));   // ([perf] its noise only where it can show)
     diffuseColor.rgb = mix(diffuseColor.rgb, vkScree * (.84 + vkRib * .3 + bfFine * .1), vkScreeMask);
     ${M.mottle > 0 ? `
     // open slopes: shrub patches and a slow drift between yellow-green and blue-green
@@ -151,10 +164,13 @@ export function vistaGroundGLSL(v, palette, vkAttr = false) {
     }` : ''}
     // snow held in the gullies and on the ledges below and above the snow line (north faces keep more)
     float vkNorth = max(0., -vkN.z);
-    float vkSnowLvl = smoothstep(bfSnowLine - 320., bfSnowLine + 120., bp.y + vkNorth * 160. + (bfFbm(bp.xz * .002 + 9.) - .5) * 260.);
-    float vkGullySnow = ${f(S.gullies)} * vkSnowLvl * (1. - smoothstep(.28, .36, vkRib + (1. - vkNorth) * .06)) * vkFace * (1. - smoothstep(.8, .95, bfSlope));
-    float vkLedgeSnow = ${f(S.ledges)} * vkSnowLvl * vkTread * vkLedges * smoothstep(.45, .55, bfFbm(bp.xz * .01 + 5.) + vkNorth * .2);
-    float vkSnowAll = max(vkGullySnow, vkLedgeSnow);
+    float vkSnowAll = 0.;
+    if (bp.y > bfSnowLine - 800.) {   // ([perf] nowhere near the snow line: no snow noise)
+      float vkSnowLvl = smoothstep(bfSnowLine - 320., bfSnowLine + 120., bp.y + vkNorth * 160. + (bfFbm(bp.xz * .002 + 9.) - .5) * 260.);
+      float vkGullySnow = ${f(S.gullies)} * vkSnowLvl * (1. - smoothstep(.28, .36, vkRib + (1. - vkNorth) * .06)) * vkFace * (1. - smoothstep(.8, .95, bfSlope));
+      float vkLedgeSnow = ${f(S.ledges)} * vkSnowLvl * vkTread * vkLedges * smoothstep(.45, .55, bfFbm(bp.xz * .01 + 5.) + vkNorth * .2);
+      vkSnowAll = max(vkGullySnow, vkLedgeSnow);
+    }
     diffuseColor.rgb = mix(diffuseColor.rgb, vkSnow * (.9 + vkRib * .1), vkSnowAll);
     float vkBump = ${f(R.reliefM * R.ribs)} * vkFace * (1. - vkSnowAll * .6) * vkRibNear;
     float vkStep = vkLedges * vkRock * (vkTread * 2. - .6);
