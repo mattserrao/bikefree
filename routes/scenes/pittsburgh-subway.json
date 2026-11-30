@@ -29,14 +29,14 @@
  "packs": [
   "alps"
  ],
+ "trees": { "species": { "beech0": "beech", "beech1": "sugarmaple", "oak0": "redoak", "fieldmaple0": "redmaple", "ash0": "blackcherry" }, "note": "user, 29 Nov: western Pennsylvania woods (red oak, sugar and red maple, beech, black cherry); no balsam fir (not native), no ash (emerald ash borer)" },
  "vegetation": {
   "trees": [
    "beech0",
    "oak0",
    "fieldmaple0",
    "ash0",
-   "beech1",
-   "fir0"
+   "beech1"
   ],
   "treeDensity": 0.6,
   "density": 1,

@@ -2384,3 +2384,21 @@ config (TOOLBOX.md → *Zwift look*). NYC has them all.
 - Route-scene tree cards baked under the scene's environment light (TreeEngine `scene`), as on the maps.
 - Already shared with the maps: tree rim/leaf ink and crown shapes, the rider's satin kit and backlight, the verge flower drifts.
 - Not rolled out: the road sun sheen (graph-road only; route roads use a different shader) and the water's-edge plants (canal only).
+
+### One tree kit everywhere (one-tree-kit)
+- Why PGH looked different: the PGH *map* already used CNY's kit; the Pittsburgh *routes* (and Zion, Yosemite, Route 28, demo hills) never switched — they drew their scenery packs' low-poly trees, and their city streets drew faceted "lollipop" street trees. The 25 Nov common-suite change only swapped Big Sur (Alpe d'Huez and Going-to-the-Sun had the suite but no tree mapping, so kept pack trees).
+- Now every route scene's pack trees are drawn as the common (CNY) kit's species by name (`commonFor` in stylized-terrain.js); a scene's `suite.trees` still overrides. Summer foliage, a shape per place. Larches map to summer spruces (the kit's larch is fall gold).
+- City street trees grown by the tree engine (`STREET_TREES`: red/sugar maple, pear, red oak, ash, cherry); the faceted stand-ins only without an engine.
+- Saplings/alders filed as understory become the kit's small trees at the pack model's height.
+- Grown models near the road by default (nearM 50, as CNY; a scene's own nearM still wins — Going-to-the-Sun keeps 0).
+- Main menu: "Force update" at the bottom (unregisters the service worker, clears the app caches — offline tiles and route pictures kept — and reloads).
+
+### Tree species, phase 0 (one-tree-kit; claude/tree-kit-action-plan.md items 1–6)
+- Out West arid (user: "more desert and arid"): the pinyon-juniper, upper-bench and plateau communities plant a scattered juniper at most (trees .02–.025, no groves), shrubs and cacti up; no ponderosa, Gambel oak or mahogany planted (or built); far terrain's woodland tint 0.75 → 0.3. Trees stay along the creek/washes and in town.
+- Zion: Fremont cottonwood and Arizona ash (velvet ash stand-in) on the floor, pinyon, Utah juniper and ponderosa — scene `trees.species`, the desert kit's species built only for the names used.
+- Yosemite: ponderosa, fir, Gambel oak (until California black oak is built).
+- Pittsburgh routes: no balsam fir; woods beech, sugar/red maple, red oak, black cherry (ash0 → cherry); street trees London plane, pin oak, Callery pear, red maple.
+- PGH map: its own treeMix (city preset, parkTrees on): plane/pin oak/pear/red maple streets, oak–maple–cherry woods with tupelo, willow/red maple/birch banks.
+- Emerald ash borer (CNY, SKAN, PGH): live white ash 2–4 %, ash snags in the woods, hedgerows and wet ground, none on streets.
+- Known: summer maps' stage 0 still has a few turned leaves (pear .1, tupelo .3) — red flecks in summer; the desert ponderosa is the faceted Out West style.
+- PGH "orange slabs" fixed: outline-only kit buildings (no rects; L/U/notched OSM outlines) oriented their walls each against the centroid, so a concave outline's inner walls turned inside out and were culled — only the far walls' backs showed, as thin orange slabs. Walls now follow the outline's signed area; a concave outline gets a triangulated flat roof (assemble.js outlineBuilding).

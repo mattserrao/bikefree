@@ -137,5 +137,19 @@
       "widthM": 8,
       "lengthM": 28
     }
-  ]
+  ],
+  "trees": {
+    "species": {
+      "broadleaf0": "cottonwood",
+      "broadleaf1": "aash",
+      "pine0": "pinyon",
+      "pine1": "juniper",
+      "cypress0": "juniper",
+      "cypress1": "juniper",
+      "cypress2": "pinyon",
+      "fir0": "ponderosa",
+      "fir1": "ponderosa"
+    },
+    "note": "user, 29 Nov: native species — the canyon floor's Fremont cottonwood and velvet ash (Arizona ash), pinyon and Utah juniper on the slopes, ponderosa up high"
+  }
 }

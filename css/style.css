@@ -298,6 +298,11 @@ button.start:disabled { background: var(--hover-2); border-color: transparent; c
 .start-note { color: var(--muted); font-size: 13px; text-align: center; line-height: 1.5; }
 .start-note:empty { display: none; }
 
+/* Force update: a quiet link centred under the menu */
+.force-row { display: flex; justify-content: center; padding: 18px 0 28px; }
+.force-update { font-size: 13px; color: var(--muted); }
+.force-update:hover { color: var(--text, inherit); }
+
 /* Version number: faint, bottom right of the menu (like Machine Manager's #ver) */
 .ver { position: fixed; right: 12px; bottom: 8px; font-size: 11px; letter-spacing: .02em; color: var(--muted); opacity: .55; pointer-events: none; font-variant-numeric: tabular-nums; }
 

@@ -44,7 +44,7 @@ ${HASH_GLSL}
       c = mix(c, white, smoothstep(1860., 2050., h) * (.35 + .4 * smoothstep(.1, .4, sl)));
       // pinyon-juniper on the benches and plateaus above ~1,650 m, thinning on the faces
       float wood = smoothstep(1600., 1800., h) * (1. - smoothstep(.25, .5, sl)) * smoothstep(.35, .65, vn2(vW.xz * .0011) * .7 + vn2(vW.xz * .006) * .3);
-      c = mix(c, pj, wood * .75);
+      c = mix(c, pj, wood * .3);   // ([arid, 29 Nov] user: "more desert and arid" — the benches mostly shrub now, a scattered juniper)
     } else {
       vec3 grass = vec3(.12, .2, .06), forest = vec3(.045, .075, .03), rockg = vec3(.25, .24, .21);
       c = mix(grass, forest, smoothstep(.4, .6, vn2(vW.xz * .0012)));

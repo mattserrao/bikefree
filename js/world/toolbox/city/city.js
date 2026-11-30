@@ -19,6 +19,7 @@ import { ROAD_WIDTH } from '../core/road-frame.js';
 import { buildJunctionMeshesJob, drawnPieces } from './junction-mesh.js';   // [junctions]
 import { junctionsNear } from './junctions.js';   // [junctions]
 import { streetSlots } from './road-meets.js';   // [junctions]
+import { pickVariant } from '../vegetation/upstate-trees.js';   // [one tree kit]
 import { decorateTreeMaterial } from '../packs/northern-rockies.js';   // [finish] foliage shader on the street trees
 import { CityBuildingKit } from '../structures/buildings/kit.js';   // [buildings] homes drawn by the building kit
 import { releaseAfterUpload } from '../core/release.js';   // [F399]
@@ -86,6 +87,10 @@ export function streetPaint(st) {
 const PPG_GLASS = [new THREE.Color('#7f97a6'), new THREE.Color('#a9bcc6')];
 
 
+
+/** [one tree kit] The street trees' species (the common kit's): a city scene's tree engine carries these too. */
+// ([species, 29 Nov] Pittsburgh's streets: London plane, pin oak, Callery pear, red maple — no ash, the emerald ash borer's)
+export const STREET_TREES = ['plane', 'pinoak', 'pear', 'redmaple', 'plane', 'redmaple', 'pinoak', 'pear'];
 
 export class CityScene {
   /** `deferred` ([F30]): don't build now — `this.job` builds it (the same steps), for the caller to run in frame slices. */
@@ -1283,7 +1288,26 @@ export class CityScene {
       q.setFromAxisAngle(Y, t.seed * 40);
       if (!lists.has(key)) lists.set(key, []);
       (this.treeTrunks ||= []).push(t.x, t.z);   // [finish] for the street kit: furniture keeps clear of the trunks
-      lists.get(key).push({ m: m.compose(new THREE.Vector3(t.x, t.y ?? this.landscape.heightAt(t.x, t.z) - .1, t.z), q, new THREE.Vector3(w, w * (.85 + t.seed * .3) * (t.sy || 1), w)).clone(), seed: t.seed });   // [street-kit] (sy: kit street trees stand taller)
+      lists.get(key).push({ sy: t.sy, m: m.compose(new THREE.Vector3(t.x, t.y ?? this.landscape.heightAt(t.x, t.z) - .1, t.z), q, new THREE.Vector3(w, w * (.85 + t.seed * .3) * (t.sy || 1), w)).clone(), seed: t.seed });   // [street-kit] (sy: kit street trees stand taller)
+    }
+    // [one tree kit, 29 Nov] (user: "all trees using the same tree kit from CNY") with the scene's tree engine: the
+    // street trees grown by it as CNY's street species, a sector a tile; the faceted stand-ins only without one
+    const STREET = STREET_TREES;
+    const plant = this.kit?.plantTrees, sp0 = plant?.species?.();
+    if (sp0) {
+      for (const [key, list] of lists) {
+        if (due()) yield;
+        const recs = [];
+        for (const t of list) {
+          const pos = new THREE.Vector3().setFromMatrixPosition(t.m), sp = STREET[Math.floor(t.seed * 7919) % STREET.length];
+          const S = sp0[sp]; if (!S) continue;
+          const H = (sp === 'pear' ? 9.5 : sp === 'plane' ? 14 : 12) * (.85 + t.seed * .3) * (t.sy || 1), s = H / (S.h || 15);
+          recs.push({ x: pos.x, y: pos.y, z: pos.z, sp, v: pickVariant(S, 0, (t.seed * 977) % 1), s, rot: t.seed * 40 });
+        }
+        plant(`street:${key}`, recs);
+      }
+      this.treeCount = spots.length;
+      return;
     }
     for (const list of lists.values()) {
       if (due()) yield;

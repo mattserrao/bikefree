@@ -16,12 +16,14 @@
 // [ride test 29 Nov] "fewer leafy trees, more cacti, scrubby things": the pinyon-juniper and upper benches' trees
 // about half as thick (and fewer groves), their shrubs thicker with more prickly pear, cholla, barrel and yucca; cacti on
 // the sage and low flats and the verges too
+// [arid, 29 Nov] (user: "Out West should be more desert and arid") trees only along the creek and washes (riparian) and
+// in town; the benches and the plateau a scattered juniper at most — sage, bitterbrush, cliffrose, cacti instead
 export const DESERT_COMMUNITIES = {
   riparian: { clump: 1.5, grove: .6, role: 'riparian', trees: .4, shrubs: .3, list: [['rabbitbrush', 30], ['saltbush', 25], ['sage2', 20], ['snakeweed', 15], ['tumbleweed', 10]] },
   dune: { clump: 2.5, role: 'woods', trees: .004, shrubs: .22, list: [['sandsage', 50], ['rabbitbrush', 14], ['ephedra', 14], ['snakeweed2', 10], ['yucca', 8], ['pricklyPear', 4]] },
-  ponderosa: { clump: 1.5, grove: .3, role: 'ponderosa', trees: .26, shrubs: .34, list: [['manzanita', 32], ['bitterbrush', 28], ['sage', 18], ['cliffrose', 8], ['snakeweed', 8], ['yucca', 6]] },
-  upper: { clump: 1.5, grove: .2, role: 'upper', trees: .18, shrubs: .44, list: [['bitterbrush', 18], ['cliffrose', 16], ['sage', 14], ['manzanita', 10], ['snakeweed', 10], ['yucca', 12], ['pricklyPear', 12], ['cholla', 4], ['redrock', 6]] },
-  pj: { clump: 1.8, grove: .2, role: 'woods', trees: .2, shrubs: .5, list: [['sage', 16], ['sage2', 10], ['snakeweed', 12], ['cliffrose', 10], ['yucca', 14], ['yuccaStalk', 4], ['pricklyPear', 18], ['pricklyPear2', 6], ['bitterbrush', 5], ['cholla', 8], ['barrel', 4], ['redrock', 7]] },
+  ponderosa: { clump: 1.5, grove: 0, role: 'ponderosa', trees: 0.02, shrubs: 0.39, list: [['manzanita', 32], ['bitterbrush', 28], ['sage', 18], ['cliffrose', 8], ['snakeweed', 8], ['yucca', 6]] },
+  upper: { clump: 1.5, grove: 0, role: 'upper', trees: 0.02, shrubs: 0.51, list: [['bitterbrush', 18], ['cliffrose', 16], ['sage', 14], ['manzanita', 10], ['snakeweed', 10], ['yucca', 12], ['pricklyPear', 12], ['cholla', 4], ['redrock', 6]] },
+  pj: { clump: 1.8, grove: 0, role: 'woods', trees: 0.025, shrubs: 0.57, list: [['sage', 16], ['sage2', 10], ['snakeweed', 12], ['cliffrose', 10], ['yucca', 14], ['yuccaStalk', 4], ['pricklyPear', 18], ['pricklyPear2', 6], ['bitterbrush', 5], ['cholla', 8], ['barrel', 4], ['redrock', 7]] },
   sage: { clump: 3, role: 'woods', trees: .015, shrubs: .6, tumble: .07, list: [['sage', 20], ['sage2', 15], ['rabbitbrush', 14], ['snakeweed', 12], ['ephedra', 7], ['saltbush', 5], ['pricklyPear', 11], ['pricklyPear2', 5], ['yucca', 7], ['yuccaStalk', 3], ['cholla', 5], ['barrel', 2], ['redrock', 1]] },
   lowflat: { clump: 3, role: 'woods', trees: .005, shrubs: .55, tumble: .06, list: [['saltbush', 22], ['blackbrush', 18], ['snakeweed', 16], ['sage', 12], ['rabbitbrush', 9], ['ephedra', 8], ['pricklyPear', 9], ['cholla', 5], ['barrel', 3]] },
   slick: { clump: 0.5, role: 'woods', trees: .02, shrubs: .13, list: [['redrock', 26], ['redrock2', 14], ['blackbrush', 16], ['sage', 12], ['barrel', 10], ['pricklyPear', 10], ['ephedra', 12]] },

@@ -141,5 +141,19 @@
       "widthM": 8,
       "lengthM": 28
     }
-  ]
+  ],
+  "trees": {
+    "species": {
+      "fir0": "ponderosa",
+      "fir1": "fir",
+      "broadleaf0": "ponderosa",
+      "broadleaf1": "gambel",
+      "pine0": "ponderosa",
+      "pine1": "ponderosa",
+      "cypress0": "fir",
+      "cypress1": "fir",
+      "cypress2": "ponderosa"
+    },
+    "note": "user, 29 Nov: native species — ponderosa (the Sierra's yellow pine), fir, a small oak for California black oak until it is built"
+  }
 }
