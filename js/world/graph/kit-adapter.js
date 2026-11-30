@@ -5,7 +5,7 @@
 import * as THREE from '../../../vendor/three.js';
 import { due } from '../toolbox/core/jobs.js';
 import { dress } from '../toolbox/structures/buildings/kit.js';
-import { Writer } from '../toolbox/structures/buildings/assemble.js';
+import { Writer, NullWriter } from '../toolbox/structures/buildings/assemble.js';
 import { buildBuilding } from '../toolbox/structures/building-engine.js';
 import { makeFacadeMaterial } from '../toolbox/structures/buildings/facade-material.js';
 import { canalAt } from '../toolbox/city/cny-landmarks.js';
@@ -70,7 +70,9 @@ export function makeKitAdapter(self, { detailReachM }) {
       const w = new Writer(8192), d = new Writer(4096), L = self.host.landscape;
       // the house engine's close detail (casings, rails, brackets, gutters): one mesh per 120 m cell, drawn to ~160 m,
       // built later when the camera nears the cell (_closeJob); here a writer that's thrown away
-      const scrap = new Writer(4096), closeOf = (R) => {
+      // ([hitch pass 30 Nov] a NullWriter: the close detail drawn here was thrown away — its vertex writes were ~half of
+      //  each house's build time, the tile job's longest steps)
+      const scrap = new NullWriter(), closeOf = (R) => {
         const k = `${key}|${Math.floor(R.x / 120)},${Math.floor(R.z / 120)}`; let c = closeCells.get(k);
         if (!c) closeCells.set(k, (c = { tile: key, houses: [], box: new THREE.Box3(), mesh: null }));
         c.houses.push(R); c.box.expandByPoint(new THREE.Vector3(R.x, (L.heightAt?.(R.x, R.z) ?? 0), R.z)); scrap.n = 0; scrap.ni = 0; return scrap;
@@ -100,11 +102,11 @@ export function makeKitAdapter(self, { detailReachM }) {
       for (const c of closeCells.values()) if (!c.mesh) { const d = c.box.distanceToPoint(cam); if (d < bd) { bd = d; best = c; } }
       if (!best) return false;
       closeJob = { c: best };
-      const W = new Writer(8192), D = new Writer(4096), C = new Writer(4096), L = self.host.landscape;
+      // ([hitch pass 30 Nov] the walls and near detail, drawn again only to reach the close detail, into NullWriters)
+      const W = new NullWriter(), D = new NullWriter(), C = new Writer(4096), L = self.host.landscape;
       for (const R of best.houses) {
         if (due()) yield;
         if (!closeCells.has(`${best.tile}|${Math.floor(R.x / 120)},${Math.floor(R.z / 120)}`)) { closeJob = null; return true; }   // (its tile released meanwhile)
-        W.n = W.ni = 0; D.n = D.ni = 0;
         buildBuilding(R, W, D, C, R.floorAbove ? dryLand(L, R.floorAbove) : L);
       }
       yield;   // ([perf wave A, #2] as above)

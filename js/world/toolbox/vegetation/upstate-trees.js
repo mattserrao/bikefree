@@ -1042,8 +1042,10 @@ export function makeLeafTexture(size = 512) {
     // back layer of leaves in shade first, a little wider and lower, so the lit leaves in front lie over darker ones and
     // the cluster's edge breaks up into leaves at two depths
     for (let k = 0; k < 34; k++) {
-      const r = Math.pow(rand(), .55) * h * .42, a = rand() * 6.28, x = ox + h / 2 + Math.cos(a) * r, y = oy + h / 2 + Math.sin(a) * r * .9 + h * .03;
-      const v = Math.round(255 * (.5 + .12 * rand())), L = h * (.12 + rand() * .06), W = L * (.55 + rand() * .2);
+      // ([crown outline, 30 Nov] inside the front leaves' reach (.42 → .32) and lighter (.5 → .74): wider and darker,
+      //  the back leaves peeked out round every cluster as a dark rim — an outline on the crowns)
+      const r = Math.pow(rand(), .55) * h * .32, a = rand() * 6.28, x = ox + h / 2 + Math.cos(a) * r, y = oy + h / 2 + Math.sin(a) * r * .9 + h * .03;
+      const v = Math.round(255 * (.74 + .1 * rand())), L = h * (.12 + rand() * .06), W = L * (.55 + rand() * .2);
       g.save(); g.translate(x, y); g.rotate(a + (rand() - .5) * 1.2); g.fillStyle = `rgb(${v},${v},${v})`;
       g.beginPath(); g.moveTo(-L * .5, 0); g.quadraticCurveTo(0, -W, L * .5, 0); g.quadraticCurveTo(0, W, -L * .5, 0); g.fill(); g.restore();
     }

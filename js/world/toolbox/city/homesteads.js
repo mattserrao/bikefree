@@ -193,8 +193,11 @@ function drawProp(M, p, groundH) {
 }
 
 /** The mailboxes and outbuildings of a homestead into the street-kit mesh M. groundH(x, z) → y. */
-export function drawHomestead(M, H, groundH) {
-  for (const p of H.props || []) drawProp(M, p, groundH);
+export function drawHomestead(M, H, groundH) { for (const _ of drawHomesteadJob(M, H, groundH, () => false)); }
+/** [hitch pass 30 Nov] drawHomestead as a job: it pauses between the yard's props when the frame's slice is used up
+ *  (`due`: jobs.js due) — a farmstead's props had been one ~10 ms step. */
+export function* drawHomesteadJob(M, H, groundH, due) {
+  for (const p of H.props || []) { drawProp(M, p, groundH); if (due()) yield; }
   const mb = H.mailbox;
   if (mb && Number.isFinite(mb.x)) {
     const y = groundH(mb.x, mb.z), c = Math.cos(mb.yaw), s = Math.sin(mb.yaw);

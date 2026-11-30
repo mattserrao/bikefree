@@ -36,7 +36,7 @@ import { farmBuilding } from './toolbox/city/cny-farms.js';
 import { GraphLife } from './toolbox/city/graph-life.js';
 import { TreeEngine } from './toolbox/vegetation/tree-engine.js';
 import { plantTile } from './toolbox/vegetation/planting.js';   // [blocks]
-import { planHomestead, drawHomestead, driveStrips, nearDrive } from './toolbox/city/homesteads.js';
+import { planHomestead, drawHomestead, drawHomesteadJob, driveStrips, nearDrive } from './toolbox/city/homesteads.js';
 import { skanCrop, cropMaterial, cropCardsJob, bale, verge, bay, farmStand, hayWagon } from './toolbox/landscape/farm-kit.js';
 import { makeUpstateTrees, fallVariant, pickVariant } from './toolbox/vegetation/upstate-trees.js';
 import { OldGrowth } from './toolbox/vegetation/old-growth.js';
@@ -1043,7 +1043,7 @@ export class GraphCity {
   *_drawHomesteads(t) {
     if (!t.homes?.length) return;
     const g = (x, z) => this.world.surfaceH(x, z);   // ([test ride 28 Nov] the ground as drawn: driveways and homes no longer sunk)
-    for (const H of t.homes) { drawHomestead(t.kitM, H, g); if (due()) yield; }
+    for (const H of t.homes) { yield* drawHomesteadJob(t.kitM, H, g, due); if (due()) yield; }   // ([hitch pass 30 Nov] paused between props)
     // the homes' parked cars (on the drive by the house; a farm's often a truck)
     const P = new ParkedCars();
     for (const H of t.homes) if (H.car && hash(H.car.seed * 3.9 + .7) < this.carKeep) { const c = H.car, q = carGroundPose(g, c.x, c.z, c.yaw); P.add(c.x, q.y + 0.05, c.z, c.yaw, { ...pickCar(seeded(c.seed), 'rural', c.setting), pitch: q.pitch, roll: q.roll }); this.stats.cars++; }   // ([test ride 28 Nov] on all four wheels)
