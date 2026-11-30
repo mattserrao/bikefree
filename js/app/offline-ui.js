@@ -3,7 +3,7 @@
 import { saveSettings } from '../settings.js';
 import * as store from '../store.js';
 import { parseGpx, buildRoute } from '../gpx.js';
-import { planRouteTiles, tileKeysToUrls, downloadUrls, offlineStatus, setOfflineStatus, applyUpdate } from '../offline.js';
+import { planRouteTiles, tileKeysToUrls, downloadUrls, offlineStatus, setOfflineStatus, applyUpdate, forceUpdate } from '../offline.js';
 import { $, toast, log, settings, session } from './core.js';
 import { routeItems, routeCache, selectedRouteId, resetRouteList, refreshRouteList } from './routes-menu.js';
 import { previewRoute, closeMenus } from './route-loading.js';
@@ -136,5 +136,16 @@ const update = updatePrompt($('updateBar'), $('updateText'), $('updateBtn'), ses
 for (const ev of ['change', 'routeFinished']) session.addEventListener(ev, update.render);
 document.addEventListener('visibilitychange', () => { if (document.hidden) update.hidden(); });
 const onUpdateReady = (worker) => { log('app', 'A new version is ready: reload to use it', 'info'); update.ready(worker); };
+
+// Force update (main menu, bottom): clear the app's cached files and reload the latest version
+$('forceUpdateBtn')?.addEventListener('click', (e) => {
+  if (session.hasRide) return;
+  e.currentTarget.disabled = true; e.currentTarget.textContent = 'Updating…';
+  forceUpdate();
+});
+try {   // (the cache-busting query a force update left: off the address bar)
+  const u = new URL(location.href);
+  if (u.searchParams.has('fresh')) { u.searchParams.delete('fresh'); history.replaceState(null, '', u.href); log('app', 'Force update: the latest version is loaded', 'info'); }
+} catch { /* no history */ }
 
 export { renderOffline, removeNetRoute, onUpdateReady };

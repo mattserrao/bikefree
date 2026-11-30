@@ -2384,3 +2384,11 @@ config (TOOLBOX.md → *Zwift look*). NYC has them all.
 - Route-scene tree cards baked under the scene's environment light (TreeEngine `scene`), as on the maps.
 - Already shared with the maps: tree rim/leaf ink and crown shapes, the rider's satin kit and backlight, the verge flower drifts.
 - Not rolled out: the road sun sheen (graph-road only; route roads use a different shader) and the water's-edge plants (canal only).
+
+### One tree kit everywhere (one-tree-kit)
+- Why PGH looked different: the PGH *map* already used CNY's kit; the Pittsburgh *routes* (and Zion, Yosemite, Route 28, demo hills) never switched — they drew their scenery packs' low-poly trees, and their city streets drew faceted "lollipop" street trees. The 25 Nov common-suite change only swapped Big Sur (Alpe d'Huez and Going-to-the-Sun had the suite but no tree mapping, so kept pack trees).
+- Now every route scene's pack trees are drawn as the common (CNY) kit's species by name (`commonFor` in stylized-terrain.js); a scene's `suite.trees` still overrides. Summer foliage, a shape per place. Larches map to summer spruces (the kit's larch is fall gold).
+- City street trees grown by the tree engine (`STREET_TREES`: red/sugar maple, pear, red oak, ash, cherry); the faceted stand-ins only without an engine.
+- Saplings/alders filed as understory become the kit's small trees at the pack model's height.
+- Grown models near the road by default (nearM 50, as CNY; a scene's own nearM still wins — Going-to-the-Sun keeps 0).
+- Main menu: "Force update" at the bottom (unregisters the service worker, clears the app caches — offline tiles and route pictures kept — and reloads).

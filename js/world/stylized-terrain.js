@@ -8,6 +8,7 @@ import { normalizeScene, lifeKit } from './toolbox/scene-schema.js';
 import { ForestPlanner, TILE_M, makeClearings } from './toolbox/vegetation/forest.js';
 import { TreeEngine, packKit } from './toolbox/vegetation/tree-engine.js';
 import { makeEndlessTrees } from './toolbox/vegetation/endless-trees.js';   // [suite]
+import { pickVariant } from './toolbox/vegetation/upstate-trees.js';   // [one tree kit]
 import { grassCard, grassMaterial, CARD } from './toolbox/landscape/grass-cards.js';   // [suite]
 import { MeshBuilder } from './toolbox/core/mesh-builder.js';   // [suite]
 import { recordsFromMatrices, plantTile } from './toolbox/vegetation/planting.js';   // [blocks]
@@ -18,7 +19,7 @@ import { planSettlement, Settlement } from './toolbox/structures/settlement.js';
 import { RoadsideDetails, fitBridgeToRoad, roadFrame } from './toolbox/roadside/details.js';
 import { landscapeJobBuilder } from './toolbox/landscape/index.js';
 import { drain, due } from './toolbox/core/jobs.js';   // [F30] built as a job: at once, or in frame slices (an area built on the ride)
-import { CityScene } from './toolbox/city/city.js';
+import { CityScene, STREET_TREES } from './toolbox/city/city.js';
 import { ArchBridges } from './toolbox/structures/arch-bridges.js';
 import { HighwayTraffic } from './toolbox/life/traffic.js';
 import { CoastLife } from './toolbox/life/coast-life.js';
@@ -74,6 +75,24 @@ export const SCENERY_QUALITY = {
 };
 
 /** Bundled style-C coastal scene. No tile/imagery requests, including offline. */
+/** [one tree kit] A pack tree model's name → the common (CNY) kit's species: by the name's stem, its number picking
+ *  between two where the stem has two. */
+const COMMON_FOR = {
+  broadleaf: ['redoak', 'sugarmaple'], beech: ['beech'], oak: ['redoak'], fieldmaple: ['redmaple'], maple: ['sugarmaple', 'redmaple'],
+  ash: ['whiteash'], walnut: ['blackcherry'], birch: ['birch'], aspen: ['birch', 'birchclump'], greenalder: ['serviceberry'],
+  hazel: ['serviceberry'], willow: ['willow'], awillow: ['willow'], sapling: ['redmaple', 'sugarmaple'],
+  fir: ['fir'], subfir: ['fir'], spruce: ['spruce', 'alpspruce'], espruce: ['spruce'], pinmugo: ['blackspruce'],
+  pine: ['shorepine', 'whitepine'], whitepine: ['whitepine'], lodgepole: ['shorepine'], cypress: ['cypress'],
+  hemlock: ['hemlock'], whemlock: ['hemlock'], cedar: ['hemlock', 'whitepine'], snag: ['snag'],
+  // (larches: the summer conifers — the common kit's larch and tamarack are in their fall gold)
+  larch: ['alpspruce', 'spruce'], alarch: ['alpspruce', 'spruce'], aspruce: ['alpspruce', 'spruce'], afir: ['fir'],
+  scots: ['whitepine'], blackpine: ['shorepine'], arolle: ['whitepine', 'shorepine'],
+};
+export function commonFor(name) {
+  const m = /^([a-z]+?)(\d*)$/i.exec(name); if (!m) return null;
+  const list = COMMON_FOR[m[1]]; return list ? list[(+m[2] || 0) % list.length] : null;
+}
+
 export class StylizedTerrain {
   constructor(scene, proj, routeIndex, opts) {
     this.scene = scene;
@@ -208,7 +227,9 @@ export class StylizedTerrain {
     if (this.landscape.city) {
       if (due()) yield;
       const t0 = performance.now();
-      this.city = new CityScene(this.group, this.route, this.index, this.landscape, kit, this.uniforms, this.qualityKey, sliced);
+      // ([one tree kit] the city's street trees grown by the scene's tree engine, as the forest's)
+      const plantTrees = Object.assign((key, recs) => { const te = this._treeEngine(); if (te) plantTile(te, key, recs); }, { species: () => this._treeEngine()?.kit?.species || null });
+      this.city = new CityScene(this.group, this.route, this.index, this.landscape, Object.assign(Object.create(kit), { plantTrees }), this.uniforms, this.qualityKey, sliced);
       if (sliced) yield* this.city.job;   // [F30] (its steps in slices)
       else this.cityMs = Math.round(performance.now() - t0);   // (areas, PLAN 5.4: what building an area costs)
       this.city.setNight(this._night || 0);
@@ -1273,11 +1294,25 @@ export class StylizedTerrain {
     const kit = packKit(this.kit.assets);
     // [suite] the common tree kit (the Endless map's species — grown, not modelled): a scene's suite.trees maps its
     // pack models' names onto them, so the planners keep their names and the engine draws the common species
-    const swap = this.config.suite?.kit === 'common' ? this.config.suite.trees : null;
-    if (swap) { const common = makeEndlessTrees(); for (const [name, sp] of Object.entries(swap)) if (common.species[sp]) kit.species[name] = common.species[sp]; }
+    // [one tree kit, 29 Nov] (user: "Ensure all trees are using the same tree kit from CNY") every scene's pack trees
+    // drawn as the common kit's species — CNY's grown hardwoods and conifers — by the model's name (commonFor), a
+    // scene's suite.trees naming its own; the planners keep their names, sizes and spacing
+    const common = makeEndlessTrees(), named = this.config.suite?.trees || {};
+    for (const name of Object.keys(kit.species)) { const sp = named[name] || commonFor(name); if (common.species[sp]) kit.species[name] = common.species[sp]; }
+    // (the packs' saplings and alders — small trees the packs file as understory: the kit's small trees)
+    // (planted at the pack model's own height: their size is the point)
+    this._sizeFix = {};
+    for (const name of Object.keys(kit.understory)) if (/^(sapling|greenalder)\d*$/.test(name)) {
+      const sp = named[name] || commonFor(name), C = common.species[sp], g = kit.understory[name].wood || kit.understory[name];
+      if (!C) continue;
+      g.computeBoundingBox?.(); const h = g.boundingBox ? g.boundingBox.max.y : 3;
+      kit.species[name] = C; delete kit.understory[name]; this._sizeFix[name] = h / (C.h || 6);
+    }
+    if (this.landscape?.city || this.config.cityData) for (const n of STREET_TREES) if (common.species[n]) kit.species[n] ||= common.species[n];   // (the city's street trees)
+    this._commonKit = common;
     // ([zwift-look] a scene's near band — "trees": { "nearM" } — its trees inside it drawn as their grown models)
     const phone = typeof navigator !== 'undefined' && PHONE_UA.test(navigator.userAgent || '');   // ([review 27 Nov] W15: graph/device.js)
-    this._te = new TreeEngine({ renderer: this.renderer, parent: this.group, quality: this.qualityKey, uTime: this.uniforms.uTime, lights, kit, shadows: !!this.quality.shadows, near: (phone ? .6 : 1) * (this.config.trees?.nearM || 0), scene: this.scene });   // ([vivid routes] the cards baked under the sky's light, as the maps')
+    this._te = new TreeEngine({ renderer: this.renderer, parent: this.group, quality: this.qualityKey, uTime: this.uniforms.uTime, lights, kit, shadows: !!this.quality.shadows, near: (phone ? .6 : 1) * (this.config.trees?.nearM ?? 50), scene: this.scene });   // ([one tree kit] grown models near the road by default, as CNY)   // ([vivid routes] the cards baked under the sky's light, as the maps')
     return this._te;
   }
 
@@ -1286,6 +1321,11 @@ export class StylizedTerrain {
     if (te) {
       // the engine draws every tier itself: the planner's full (near-tier) stand, once per tile
       const trees = recordsFromMatrices(this.forest.tile(w.x, w.z, 0), (name) => !!this.kit.assets[name]);   // [blocks] the planting API
+      // ([one tree kit] the common kit's summer foliage, one of each species' shapes by place — not always the first)
+      const spp = te.kit.species;
+      const fix = this._sizeFix || {};
+      for (const t of trees) { const f = fix[t.sp]; if (f) { t.s *= f; t.sy = (t.sy ?? t.s / f) * f; } }
+      for (const t of trees) { const S = spp[t.sp]; if (S?.shapes > 1) t.v = pickVariant(S, 0, Math.abs(Math.sin(t.x * 12.9898 + t.z * 78.233) * 43758.5453) % 1); }
       plantTile(te, `${w.x}/${w.z}`, trees);
       return { x: w.x * TILE_M, z: w.z * TILE_M, size: TILE_M, tier: w.tier, engine: true, lists: {}, group: new THREE.Group() };
     }

@@ -143,6 +143,17 @@ export function watchForUpdate(reg, container, onReady) {
  * button); without, the tab carries on with its own revision's files (sw.js serves it from its old cache) and the
  * next load is the new one. Only a takeover this tab asked for reloads it: another tab's doesn't (it may be mid-ride).
  */
+/**
+ * Force update (main menu): drop the service workers and every cache of the app's own files (the downloaded offline
+ * tiles and the route pictures are kept), then reload from the network with a cache-busting query.
+ */
+export async function forceUpdate(keep = [TILE_CACHE, 'bikefree-previews-v1']) {
+  try { for (const r of await navigator.serviceWorker?.getRegistrations?.() || []) await r.unregister(); } catch { /* none */ }
+  try { for (const k of await caches.keys()) if (!keep.includes(k)) await caches.delete(k); } catch { /* no Cache API */ }
+  const u = new URL(location.href); u.searchParams.set('fresh', Date.now().toString(36));
+  location.replace(u.href);
+}
+
 export function applyUpdate(worker, container, reload = null) {
   if (reload) {
     if (worker.state === 'activated') { reload(); return; }
