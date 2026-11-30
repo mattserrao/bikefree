@@ -11,6 +11,7 @@ import { makeEndlessTrees } from './toolbox/vegetation/endless-trees.js';   // [
 import { grassCard, grassMaterial, CARD } from './toolbox/landscape/grass-cards.js';   // [suite]
 import { MeshBuilder } from './toolbox/core/mesh-builder.js';   // [suite]
 import { recordsFromMatrices, plantTile } from './toolbox/vegetation/planting.js';   // [blocks]
+import { TREE_RULES, keepTree } from './toolbox/vegetation/tree-rules.js';   // [tree-look 30 Nov]
 import { GroundBlocks, InstancePool, packMatrices, proxyGroup } from './toolbox/core/pools.js';
 import { Subway } from './toolbox/structures/subway.js';   // [subway]
 import { MountainRoad } from './toolbox/structures/mountain-road.js';
@@ -788,11 +789,17 @@ export class StylizedTerrain {
     const matrix = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), scale = new THREE.Vector3();
     // the trees go to the tree engine (one for the game: its tiers, impostors and swaps), the rest to the pools
     const te = coverOnly ? null : this._treeEngine(), engineTrees = te ? [] : null;
+    let dropped = false;   // ([tree-look 30 Nov] the last tree thinned out by the world-wide rules: its shadow decal goes with it)
     const add = (name, x, y, z, width, height = width) => {
       if (!this.kit.assets[name] && name !== 'shadow') return;
       const turn = rand() * Math.PI * 2;
       if (thin && fract(Math.sin(x * 12.9898 + z * 78.233) * 43758.5453) < .5) return;
-      if (te) { const sp = name.replace(/-lod$/, ''); if (te.index.has(`${sp}:0`)) { engineTrees.push({ x, y, z, sp, v: 0, s: width, sy: height, rot: turn }); return; } }
+      if (name === 'shadow' && te) { if (dropped) { dropped = false; return; } width *= TREE_RULES.grow; height *= TREE_RULES.grow; }
+      if (te) {
+        const sp = name.replace(/-lod$/, ''), e = te.index.get(`${sp}:0`);
+        // (the engine applies the rules — tree-rules.js; here only whether this one goes, for its shadow)
+        if (e) { dropped = e.box.max.y * height >= TREE_RULES.smallM && !keepTree(x, z); engineTrees.push({ x, y, z, sp, v: 0, s: width, sy: height, rot: turn }); return; }
+      }
       q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), turn);
       p.set(x, y, z); scale.set(width, height, width);
       (lists[name] ||= []).push(matrix.compose(p, q, scale).clone());

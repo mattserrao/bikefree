@@ -278,16 +278,19 @@ export function flareGeometry(seed = 7) {
   // the roots: round tubes, flattened a little, along a curve out and down
   const rand = (k) => hash(seed * 131 + k * 97 + 13);
   for (let k = 0; k < 6; k++) {
-    const a = k / 6 * Math.PI * 2, L = 1.4 + rand(k) * 1.3, ca = Math.cos(a), sa = Math.sin(a), RS = 8, N = 7;
+    // [tree-look 30 Nov] fix 4 (the Zwift comparison: its trunks flare into knobbly feet; ours ran out as long, thin,
+    // flat roots with sharp tips — planks on the litter): shorter, thicker and rounder roots that swell out of the foot
+    // and dive under within about two trunk radii, the tip buried, a gentle sideways bend each
+    const a = k / 6 * Math.PI * 2, L = .5 + rand(k) * .7, ca = Math.cos(a), sa = Math.sin(a), RS = 10, N = 8, bend = (rand(k + 40) - .5) * .5;
     const base = pos.length / 3;
     for (let i = 0; i <= N; i++) {
-      const t = i / N, d = .7 + t * (1.2 + L), y = .42 * (1 - t) * (1 - t) - .2 * t * t + .05 * Math.sin(t * 7 + k), r = .42 * (1 - t * .78);
-      const wob = (rand(k * 9 + i) - .5) * .12 * t;
+      const t = i / N, d = .62 + t * (.9 + L), y = .58 * (1 - t) * (1 - t) - .4 * t * t + .04 * Math.sin(t * 6 + k), r = .52 * Math.pow(1 - t * .62, 1.3);
+      const wob = bend * t * t + (rand(k * 9 + i) - .5) * .08 * t;
       const cx = ca * d - sa * wob, cz = sa * d + ca * wob;
       for (let q = 0; q <= RS; q++) {
         const ph = q / RS * Math.PI * 2, u = Math.cos(ph), v = Math.sin(ph);
-        // the cross-section: across the root (−sa, ca) and up; flattened to ~0.65 high
-        put(cx + -sa * u * r, y + v * r * .65, cz + ca * u * r, -sa * u, v, ca * u);
+        // the cross-section: across the root (−sa, ca) and up; a little flattened (~0.8 high), round on top
+        put(cx + -sa * u * r, y + v * r * .8, cz + ca * u * r, -sa * u, v, ca * u);
       }
     }
     for (let i = 0; i < N; i++) for (let q = 0; q < RS; q++) { const a0 = base + i * (RS + 1) + q, b0 = a0 + 1, c0 = a0 + RS + 1, d0 = c0 + 1; idx.push(a0, c0, b0, b0, c0, d0); }

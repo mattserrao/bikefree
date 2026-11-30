@@ -23,9 +23,9 @@
 import * as THREE from '../../../../vendor/three.js';
 import { HASH_GLSL } from '../materials/glsl-noise.js';   // [review 27 Nov] the shared sin-free hash and value noise
 
-const N = 256;               // texels a side
+const N = 384;               // texels a side ([tree-look 30 Nov] fix 5: 256 → 384, the dapples twice as far down the road)
 const CELL = 0.625;          // m a texel
-const SIZE = N * CELL;       // 160 m
+const SIZE = N * CELL;       // 240 m
 const MOVE = 16;             // m the camera moves before the map is re-centred and redrawn
 
 const blank = new THREE.DataTexture(new Uint8Array([0, 128, 0, 255]), 1, 1, THREE.RGBAFormat); blank.needsUpdate = true;
@@ -51,20 +51,22 @@ vec2 bfCanopy(vec3 w) {
   vec4 c = texture2D(bfCanopyTex, uv);
   float bottom = bfCanopyBox.w + (c.g * 255. - 128.) * .25;
   float dens = c.r * (1. - smoothstep(bottom - 1., bottom + 1.5, w.y));   // (under the crowns only)
-  float fade = 1. - smoothstep(55., 78., length(w.xz - cameraPosition.xz));
+  float fade = 1. - smoothstep(88., 116., length(w.xz - cameraPosition.xz));   // ([tree-look] was 55–78 m: the road ahead in solid bake blobs)
   dens *= fade;
   if (dens <= .001) return vec2(1., 0.);
   // sun flecks: more where the crown is thin, fewer under the thick of it; swaying a little with the wind
   float t = bfCanopyK.w;
-  vec2 q = p * 1.15 + vec2(sin(t * .9 + p.y * .07), cos(t * .7 + p.x * .06)) * .22;
+  // ([tree-look 30 Nov] fix 5 — crisper, more contrasty dapples, as Zwift's: leaf-sized flecks (1.15 → 1.5), more of them
+  //  where the crown is thin, and the shade between them a little deeper)
+  vec2 q = p * 1.5 + vec2(sin(t * .9 + p.y * .07), cos(t * .7 + p.x * .06)) * .22;
   float n = vn2(q) * .55 + vn2(q * 2.6 + 17.) * .3 + vn2(q * .23 + 5.) * .15;
-  float th = mix(.4, .58, c.r);
+  float th = mix(.36, .57, c.r);
   // (soft dapples, user 26 Nov — "the sun patches look like paint"): each fleck is an image of the sun through a gap in
   // the leaves, its edge blurred by the sun's 0.53° width over the drop from the leaves (~1 cm a metre): flecks under a
   // high crown are soft, under a low branch crisp; a little more blur with distance so they never shimmer
-  float drop = max(0., bottom - w.y), pen = clamp(.06 + drop * .016 + length(w.xz - cameraPosition.xz) * .0012, .06, .3);
+  float drop = max(0., bottom - w.y), pen = clamp(.04 + drop * .013 + length(w.xz - cameraPosition.xz) * .001, .04, .26);
   float holes = smoothstep(th - pen * .35, th + pen, n);
-  return vec2(1. - dens * (1. - holes) * .93 * min(1., bfCanopyK.z), dens);
+  return vec2(1. - dens * (1. - holes) * .96 * min(1., bfCanopyK.z), dens);
 }
 #endif
 `;

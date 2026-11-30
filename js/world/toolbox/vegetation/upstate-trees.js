@@ -174,6 +174,20 @@ function grow(seed, o, lod, turn, lodScale = 1) {
     const ex = (c.p.x - cc.x) / rad, ey = (c.p.y - cc.y) / radY, ez = (c.p.z - cc.z) / rad, e = Math.hypot(ex, ey, ez);
     if (e > .85) { const f = (.85 + (e - .85) * .35) / e; c.p.set(cc.x + (c.p.x - cc.x) * f, cc.y + (c.p.y - cc.y) * f, cc.z + (c.p.z - cc.z) * f); }
   }
+  // [tree-look 30 Nov] fix 1 — open crowns (the Zwift comparison: its crowns are clumps with sky between them and the
+  // limbs showing; ours one dense ball): three or four pockets cut into a tree's crown, part way out from its middle, the
+  // clusters inside them dropped — the limbs already grown through them show, and the light comes through. A tree only
+  // (not a shrub, a willow's curtain or a sapling), and never more than ~35 % of its clusters.
+  if (!o.fluff && !o.droop && !o.dead && H >= 6 && clusters.length > 8) {
+    const gaps = [], ng = 3 + Math.floor(rand() * 2);
+    for (let g = 0; g < ng; g++) {
+      const a = rand() * 6.283, el = (rand() - .35) * 1.1, f = .5 + rand() * .3;
+      gaps.push({ x: cc.x + Math.cos(a) * Math.cos(el) * rad * f, y: cc.y + Math.sin(el) * radY * f, z: cc.z + Math.sin(a) * Math.cos(el) * rad * f, r: (.34 + rand() * .12) });
+    }
+    const inGap = (c) => gaps.some((g) => Math.hypot((c.p.x - g.x) / rad, (c.p.y - g.y) / radY, (c.p.z - g.z) / rad) < g.r);
+    const keep = clusters.filter((c) => !inGap(c));
+    if (keep.length >= clusters.length * .65) { clusters.length = 0; clusters.push(...keep); }
+  }
   // one tree turns one way (a maple orange, its neighbour red), the top and outside first
   const hue = o.fall[Math.floor(rand() * o.fall.length)], hue2 = o.fall[Math.floor(rand() * o.fall.length)];
   const colourAt = (p, limb = -1) => {
@@ -214,7 +228,10 @@ function grow(seed, o, lod, turn, lodScale = 1) {
   const qn = new THREE.Vector3(), p2 = new THREE.Vector3();
   const nAt = (p, lift = .25) => qn.set((p.x - cc.x) / rad, (p.y - cc.y) / radY + lift, (p.z - cc.z) / rad).normalize();
   for (const c of clusters) {
-    const { c: hex, out } = c.col, k = new THREE.Color(hex).multiplyScalar((lod ? .86 : .8) + out * (lod ? .24 : .28));   // depth: darker inside
+    // depth: darker inside — [tree-look 30 Nov] fix 3: more so (the Zwift comparison: its crowns dark toward the trunk and
+    // underneath, lit on top, so they read round), and the crown's underside a shade darker again
+    const top = (c.p.y - cc.y) / radY, under = o.fluff ? 1 : .8 + .2 * Math.min(1, Math.max(0, (top + .7) / 1.05));
+    const { c: hex, out } = c.col, k = new THREE.Color(hex).multiplyScalar(((lod ? .8 : .72) + out * (lod ? .3 : .38)) * under);
     // (a leaf cluster's size is a tree's: on a small plant — a shrub, a sapling, a seedling — scaled down with it)
     // ([crowns, 29 Nov] near clusters a fifth larger: fewer, rounder masses — "simpler, softer")
     const size = (lod ? (c.half ?? 2.3 * c.size) * .92 : 1.8 * c.size) * (o.droop ? .9 : 1) * leafScale;
@@ -1021,9 +1038,18 @@ export function makeLeafTexture(size = 512) {
   const g = cv.getContext('2d'), rand = randomSequence(777), h = size / 2;
   for (let q = 0; q < 4; q++) {
     const ox = (q % 2) * h, oy = size + Math.floor(q / 2) * h;
+    // [tree-look 30 Nov] fix 2 — a cluster with depth (the near crowns read as flat cut-outs, one tone to the edge): a
+    // back layer of leaves in shade first, a little wider and lower, so the lit leaves in front lie over darker ones and
+    // the cluster's edge breaks up into leaves at two depths
+    for (let k = 0; k < 34; k++) {
+      const r = Math.pow(rand(), .55) * h * .42, a = rand() * 6.28, x = ox + h / 2 + Math.cos(a) * r, y = oy + h / 2 + Math.sin(a) * r * .9 + h * .03;
+      const v = Math.round(255 * (.5 + .12 * rand())), L = h * (.12 + rand() * .06), W = L * (.55 + rand() * .2);
+      g.save(); g.translate(x, y); g.rotate(a + (rand() - .5) * 1.2); g.fillStyle = `rgb(${v},${v},${v})`;
+      g.beginPath(); g.moveTo(-L * .5, 0); g.quadraticCurveTo(0, -W, L * .5, 0); g.quadraticCurveTo(0, W, -L * .5, 0); g.fill(); g.restore();
+    }
     const leaves = [];
-    for (let k = 0; k < 62; k++) {
-      const r = Math.pow(rand(), .6) * h * .4, a = rand() * 6.28, x = ox + h / 2 + Math.cos(a) * r, y = oy + h / 2 + Math.sin(a) * r;
+    for (let k = 0; k < 52; k++) {   // ([tree-look] 62 → 52: the back layer shows between them)
+      const r = Math.pow(rand(), .6) * h * .38, a = rand() * 6.28, x = ox + h / 2 + Math.cos(a) * r, y = oy + h / 2 + Math.sin(a) * r;
       leaves.push({ x, y, r, a, L: h * (.13 + rand() * .06), w: .55 + rand() * .2, rot: a + (rand() - .5) * 1.2, n: rand() });
     }
     leaves.sort((p, q2) => p.y - q2.y);   // (drawn top to bottom: the lit upper leaves overlap the shaded lower ones' tips)

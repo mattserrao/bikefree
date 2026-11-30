@@ -29,6 +29,7 @@ import { makeLeafTexture } from './upstate-trees.js';
 import { withBarkDetail } from './near-trunks.js';
 import { impostorMaterial, ANGLES } from './impostor-material.js';
 import { calibrateCards } from './card-match.js';   // [tree-match 29 Nov] the cards' colour matched to their models   // [review 27 Nov] the impostor cards' shader (T14)
+import { ruleTrees } from './tree-rules.js';   // [tree-look 30 Nov] the world-wide planting rules (half the trees, 25 % bigger, giants towering)
 import { anchor } from '../core/shader-patch.js';   // [review 27 Nov] T8: a missing shader anchor throws
 
 // m: [near end, mid end] per quality; FADE: the crossfade's half width; IMP_END: where the impostors stop (the
@@ -87,7 +88,7 @@ const FT = .6;           // s: a swap's dissolve
 // (the road ridden, setCorridor) only the trees within CORRIDOR_M of it are grown models — every other tree stays its
 // card at any distance — and those swap well ahead (REACH × the near band), where a tree is small on screen; the
 // dissolve then happens far from the rider instead of in the foreground.
-const CORRIDOR_M = 14;
+const CORRIDOR_M = 20;   // ([tree-look 30 Nov] 14 → 20: the trees 25 % bigger — a crown over the road had stayed its magnified card; half as many trees, so about as many grown)
 export const REACH = 2.4;
 const STEP = 2.5;        // m: the camera moves this far between re-sorts (or turns ~3.5°)
 /** A tree's swap jitter (0–1) from its position — the same in the shaders (teJ). */
@@ -602,6 +603,9 @@ export class TreeEngine {
   }
 
   setTile(key, trees) {
+    // [tree-look 30 Nov] the world-wide rules (tree-rules.js), once per list, in place: every planner's trees thinned to
+    // half and grown, the giants towering — the caller's own list (shadow proxies, canopy shade) follows
+    ruleTrees(trees, (t) => { const e = this.index.get(`${t.sp}:${t.v || 0}`); return e ? e.box.max.y * (t.sy ?? t.s) : 0; });
     const list = [];
     for (const t of trees) {
       const e = this.index.get(`${t.sp}:${t.v || 0}`); if (!e) continue;
