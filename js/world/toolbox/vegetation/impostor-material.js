@@ -123,7 +123,10 @@ export function impostorMaterial(atlas, rows, W, H, o) {
           }
           // the edge's coverage over about a pixel (alpha to coverage under MSAA: soft silhouettes, no sorting)
           // (a hero woods' crown against the sky: its edge feathered over ~2.5 px, not a stepped cut-out — user, 24 Nov)
-          float cov = clamp((c.a - .5) / max(fwidth(c.a) * (vGrade > .5 ? 2.5 : 1.), 1e-4) + .5, 0., 1.);
+          // ([crowns, 29 Nov] the user's "stair-stepped outlines": a card magnified past its photo cut its edge along the
+          //  texels' bilinear contour — a staircase. The edge now ramps over at least ~two screen pixels, and wider the more
+          //  the photo is magnified (mag), so the outline reads soft and round)
+          float cov = clamp((c.a - .5) / max(fwidth(c.a) * (vGrade > .5 ? 2.5 : 1.8) + mag * .22, 1e-4) + .5, 0., 1.);
           if (cov <= 0.) discard;
           ${o.msaa ? '' : `// no alpha to coverage (phones): a plain cut at half alpha. The card's faint edge texels, drawn solid with their
           // colour un-premultiplied from a few levels of 8-bit, came out near white: the light halo round the trees.
@@ -178,7 +181,9 @@ export function impostorMaterial(atlas, rows, W, H, o) {
           // every gap inside the crown (the photo's own soft edge is only ~1 texel: too thin to show)
           if (uLeafInk > 0.) {
             float aB = mix(textureGrad(uAtlas, vUv, gx * 3.5, gy * 3.5).a, textureGrad(uAtlas, vUv2, gx2 * 3.5, gy2 * 3.5).a, vBlend);
-            float ink = smoothstep(.04, .3, a0 - aB) + (1. - smoothstep(.55, .9, a0));
+            // (inside the crown only — round its gaps and clusters — not along the outer silhouette: there it traced the
+            //  photo's staircase; the blurred alpha is near 1 inside a crown and ~.5 on its outline)
+            float ink = smoothstep(.04, .3, a0 - aB) * smoothstep(.55, .8, aB);
             col *= 1. - uLeafInk * leafK * .6 * clamp(ink, 0., 1.);
           }
           gl_FragColor = vec4(col * vTint * vHue * vGain, cov);
@@ -198,7 +203,7 @@ export function impostorMaterial(atlas, rows, W, H, o) {
   m.uniforms.uLeafInk = LEAF_INK;   // ([leaf ink] tree-engine.js: 0 rolls it back)
   m.alphaToCoverage = !!o.msaa;
   m.userData.cutout = true;   // ([render wave 3, S7] it discards: drawn after the solid scenery — render-core cutoutsLast)
-  m.customProgramCacheKey = () => `tree-engine-impostor-25-${o.ft}-${o.msaa ? 1 : 0}`;
+  m.customProgramCacheKey = () => `tree-engine-impostor-26-${o.ft}-${o.msaa ? 1 : 0}`;
   if (o.normAtlas) { const U = m.uniforms; U.uNorm.value = o.normAtlas.texture; U.uRelight.value = 1; U.uSunBake.value.copy(o.bakeSun); }
   return m;
 }

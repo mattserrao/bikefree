@@ -2372,3 +2372,8 @@ config (TOOLBOX.md → *Zwift look*). NYC has them all.
 - [x] **Vivid follow-ups (29 Nov).** Road sheen and sun halo toned down after the first sun shots (Elm Street toward the sun). Trunks took the grass's colour at the foot: the moss (northern-rockies decorateTreeMaterial, near-trunks) smaller, duller and lower, the very foot darker.
 - [x] **Leaf ink (test; LEAF_INK.value = 0 rolls it back).** A dark line round leaf clusters: grown crowns from each leaf card's alpha edge; cards where the photo is more covered than a coarser mip of itself (one more texture read per card pixel). No memory, no passes.
 - [x] **Weeds and the water's edge.** Four new verge cards (grass atlas 8 → 12 cells, +1 MB): asters, clover/daisies, foxtail, dock and teasel; roadside verges (graph maps and route scenes) plant them in drifts (`_meadow`). The canal's water's edge (`_edgePlant`): stands and gaps, each stand mostly one kind (cattails, a green sedge, foxtail, aster, goldenrod, dock) at its own height. Flowers along the towpath and on the bank's top were tried and removed (user: "I was referring to the plants on the water's edge").
+
+### Crown shape pass (punch-test)
+- Stair-stepped card outlines: wider alpha-coverage ramp on magnified impostor cards; leaf ink now interior-only (no dark rim on the silhouette).
+- Simpler, softer crowns: outer clusters pulled in, near clusters 1.8× size, third clump only on sparse-leaf species.
+- Variation at the same memory: `varyForm` per variant (height, spread, fork, gnarl, limb count/angles, 30 % lopsided crowns) — same variant count, same atlas size.
