@@ -206,7 +206,11 @@ export class World {
     this._postAO();   // [one lighting model] contact shading, as on the graph maps
     // [blocks] the shared graphics effects (toolbox/effects, the same registry the free-ride maps use): a scene's
     // "effects" field; none when absent, so a scene without it draws exactly as before
-    const fx = this.suite ? { sky: { clouds: this.suite.clouds ?? 0.4 }, ...(route.scene.effects || {}) } : route.scene.effects;
+    const fx = this.suite ? { sky: { clouds: this.suite.clouds ?? 0.4 }, ...(route.scene.effects || {}) } : this.stylized ? { ...(route.scene.effects || {}) } : route.scene.effects;
+    // [vivid routes, 29 Nov] the Zwift look on every route, not only the maps: a scene with no grade of its own gets a
+    // neutral one (no saturation, contrast, warmth or light change of its own) so the vivid layer still applies
+    const VIVID_ONLY = { saturation: 1, contrast: 0, lift: 0, warm: 0, sun: 1, sky: 1, neutral: { exposure: 1, saturation: 1 } };
+    if (this.stylized && fx && !fx.grade) fx.grade = VIVID_ONLY;
     this.effects = this.stylized && fx ? installEffects(this, fx) : null;
     if (this.suite) loadSurfaceDetail(this.renderer);   // [suite] the shared detail tile (ground, road)
     // vista kit: faint outlines on the far ridges (with or without the cartoon look's near outlines)
@@ -985,6 +989,13 @@ export class World {
       const w = this.effects?.handle?.('water'), wet = (this.weather?.u?.bfWet?.value ?? 0) > .02;
       this.post.setTAA(!!this.gfx?.taa && this.qualityKey !== 'low');
       this.post.setReflect((wet || (!!w && !w.planar)) && !(MOBILE_UA && this.qualityKey === 'low'));
+    }
+    // [vivid routes] sun shafts and the halo/flare when riding into the sun (as the maps; no aerial perspective — strength 0)
+    if (this.post && this.sunDir) {   // (the hero pass only: the plain path has no composite to draw them in)
+      const A = this._atmo ||= { sunDir: new THREE.Vector3(), sunColor: new THREE.Color(), haze: new THREE.Color(), density: 0, falloff: 0, baseY: 0, strength: 0 };
+      A.shafts = !this.heroPost || this.qualityKey === 'low' || this.timeKey === 'night' ? 0 : (this.route?.scene?.sky?.shafts ?? .75);
+      A.sunDir.copy(this.sunDir); A.sunColor.copy(this.sun.color).multiplyScalar(this.sun.intensity * .35);
+      this.post.setAtmosphere(A.shafts > 0 ? A : null);
     }
     if (this.post && (!this.heroPost || this.qualityKey === 'low')) this.post.render(this.scene, this.camera, { grade: false, sharpen, ...fx });
     else if (this.post) {
