@@ -122,6 +122,15 @@ export function impostorMaterial(atlas, rows, W, H, o) {
           // a near card, magnified past its photo's texels (user, 24 Nov: "softening the pixelation", trees staying 2D):
           // leaf clusters from the detail texture break up the blocks of colour and roughen the silhouette's staircase
           float det = 0.;   // ([tree detail 29 Nov] the leaf detail's signed strength: applied below, lit by the sun)
+          // [crown outline, 30 Nov] the photo's alpha a few texels blurred (a coarser mip): the silhouette of a magnified
+          // card is drawn along this smooth contour, not along the texels' own — the "odd outline", a staircase of
+          // texel-sized steps round every near crown. The leaf detail below then roughens it at the screen's scale.
+          // (shared with the leaf ink, which reads the same blurred alpha)
+          float lodB = max(log2(max(max(tpx.x, tpx.y), 1e-4)) + 1.8, mag > 0. ? 1.6 : 0.);
+          vec4 cB0 = only1 ? vec4(0.) : textureLod(uAtlas, vUv, lodB), cB1 = only0 ? vec4(0.) : textureLod(uAtlas, vUv2, lodB);
+          vec4 cB = only0 ? cB0 : only1 ? cB1 : mix(cB0, cB1, vBlend);
+          float aB = cB.a;
+          if (mag > 0.) c.a = mix(c.a, smoothstep(.12, .88, aB), .8 * mag);
           if (mag > 0.) {
             vec2 k1 = uAtlasSize / 22., k2 = uAtlasSize / 9.;
             float lf = textureGrad(uSurf, vUv * k1, gx * k1, gy * k1).g, lf2 = textureGrad(uSurf, vUv * k2 + .37, gx * k2, gy * k2).g;
@@ -142,6 +151,9 @@ export function impostorMaterial(atlas, rows, W, H, o) {
           if (vOut > .5 ? vKeep <= teDz : vKeep <= 1. - teDz) discard;   // the complement of the mid tier's dissolve
           if (vH < vCut && vTrunk > teDz) discard;   // the 3D trunk's place (its own dither the exact complement)
           vec3 col = c.rgb / max(a0, .3);
+          // ([crown outline] where the smoothed silhouette reaches past the photo's own texels, their colour from the
+          //  blurred photo — the leaves' mean, not the near-black of an empty texel)
+          if (mag > 0. && a0 < .6) col = mix(cB.rgb / max(cB.a, .05), col, smoothstep(.15, .6, a0));
           if (vGrade > .5) {
             // a hero woods' tree seen from below: its side photo gives way, in a dither, to the overhead leaf layer (the
             // crowns' undersides: old-growth.js canopy) as it comes overhead — user, 24 Nov: "Underside view"
@@ -190,8 +202,6 @@ export function impostorMaterial(atlas, rows, W, H, o) {
           // more covered than its blurred self (a coarser mip: one more read), the cluster's edge — its silhouette and
           // every gap inside the crown (the photo's own soft edge is only ~1 texel: too thin to show)
           if (uLeafInk > 0.) {
-            float aB0 = only1 ? 0. : textureGrad(uAtlas, vUv, gx * 3.5, gy * 3.5).a, aB1 = only0 ? 0. : textureGrad(uAtlas, vUv2, gx2 * 3.5, gy2 * 3.5).a;
-            float aB = only0 ? aB0 : only1 ? aB1 : mix(aB0, aB1, vBlend);
             // (inside the crown only — round its gaps and clusters — not along the outer silhouette: there it traced the
             //  photo's staircase; the blurred alpha is near 1 inside a crown and ~.5 on its outline)
             float ink = smoothstep(.04, .3, a0 - aB) * smoothstep(.55, .8, aB);

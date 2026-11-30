@@ -229,7 +229,9 @@ export const CANOPY_LIFT = .03;
  * models (each leaf card's own alpha edge). Strength 0–1; 0 turns it off with no other change (the roll-back).
  * Cost: a handful of instructions in two shaders, no texture reads, passes or memory.
  */
-export const LEAF_INK = { value: .6 };
+// ([crown outline, 30 Nov] rolled back to 0 — user: "the odd outline tree crowns have": the dark line round every
+//  cluster read as a cartoon outline on the crowns, not as depth. The code stays: a value above 0 turns it back on)
+export const LEAF_INK = { value: 0 };
 export const CANOPY_TRANS = .4;
 
 function leafMaterial(map, a2c = false, opaque = false) {
@@ -260,7 +262,7 @@ function leafMaterial(map, a2c = false, opaque = false) {
         .replace(anchor('#include <common>'), '#include <common>\nuniform float teCrown; float teEdge = 1.;')
         .replace(anchor('vec2 teTx = vMapUv'), 'teEdge = diffuseColor.a; vec2 teTx = vMapUv')
         .replace(anchor('#include <opaque_fragment>'), `
-          outgoingLight *= mix(.55, 1., smoothstep(.5, 1., teEdge)) * mix(1., .6, smoothstep(-.3, .7, (vViewPosition.z - 200.) / max(teCrown, 1.)));
+          outgoingLight *= mix(.8, 1., smoothstep(.5, 1., teEdge)) *   /* ([crown outline, 30 Nov] .55 → .8: each cluster's dark rim in the photos read as an outline) */ mix(1., .6, smoothstep(-.3, .7, (vViewPosition.z - 200.) / max(teCrown, 1.)));
           diffuseColor.a = 1.0;
           #include <opaque_fragment>`);
     }
@@ -282,7 +284,7 @@ function leafMaterial(map, a2c = false, opaque = false) {
       }
       #include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => `tree-engine-leaf-5-${size}${opaque ? '-opaque' : ''}`;
+  m.customProgramCacheKey = () => `tree-engine-leaf-6-${size}${opaque ? '-opaque' : ''}`;
   return billboardLeaves(m);   // (the cards open to whichever camera draws them: leaf-cards.js)
 }
 
@@ -592,6 +594,16 @@ export class TreeEngine {
     }
     return k;
   }
+  /** [hitch pass 30 Nov] The card arrays grown to fit `need` (×1.5), their contents copied over (a typed-array copy, not
+   *  every card rewritten); the new buffers go up whole on the next draw. */
+  _growImpostors(need) {
+    const cap = Math.ceil(need * 1.5), A = this.impGeo.attributes;
+    const grow = (name, k, dyn) => { const a = new Float32Array(cap * k); a.set(this[name]); this[name] = a; const at = new THREE.InstancedBufferAttribute(a, k); if (dyn) at.setUsage(THREE.DynamicDrawUsage); this.impGeo.setAttribute(name, at); };
+    grow('iA', 4); grow('iB', 4); grow('iT', 1); grow('iS', 2, true); grow('iC', 1); grow('iL', 2); grow('iH', 3);
+    this.impCap = cap;
+    delete this.impGeo._maxInstanceCount;   // (see _rebuildImpostors: three caps the draw at the first count it saw)
+    void A;
+  }
   /**
    * [perf wave A, #3] The cards of the tiles that came or went since the last update, in place: a tile keeps a block of
    * slots; a gone tile's slots are collapsed (width 0, not drawn) and freed for the next tile that fits; a new tile takes
@@ -617,13 +629,15 @@ export class TreeEngine {
       let start = -1;
       const fi = this._free.findIndex((f) => f.len >= n);
       if (fi >= 0) { const f = this._free[fi]; start = f.start; f.start += n; f.len -= n; freeTotal -= n; if (!f.len) this._free.splice(fi, 1); }
-      else if (this._used + n <= this.impCap) { start = this._used; this._used += n; }
-      else return this._rebuildImpostors();   // (out of slots: grown and compacted)
+      else {
+        if (this._used + n > this.impCap) this._growImpostors(this._used + n);   // ([hitch pass 30 Nov] grown in place, not rebuilt)
+        start = this._used; this._used += n;
+      }
       this._writeCards(key, list, start);
       this._blocks.set(key, { start, len: n });
       if (n) ranges.push([start, n]);
     }
-    if (freeTotal > this._used * .34 && this._used > 4000) return this._rebuildImpostors();
+    if (freeTotal > this._used * .5 && this._used > 4000) return this._rebuildImpostors();   // ([hitch pass] .34 → .5: compacted less often)
     this.impGeo.instanceCount = this._used;
     const A = this.impGeo.attributes;
     for (const a of IMP_RANGED) { const at = A[a]; for (const [st, n] of ranges) at.addUpdateRange(st * at.itemSize, n * at.itemSize); at.needsUpdate = true; }
@@ -732,10 +746,11 @@ export class TreeEngine {
     const farEdge = Math.max(b1 * (TREES_2D ? 1.6 : 1), NBR * 1.3) + FADE[1] + HYST + 10;   // (2D: the shrubs reach past the mid band)
     for (const list of this.tiles.values()) {
       const bb = list._bb || (list._bb = tileBounds(list));
-      if (list._settled && bb && Math.hypot(Math.max(0, Math.abs(cx - bb.cx) - bb.hx), Math.max(0, Math.abs(cz - bb.cz) - bb.hz)) > farEdge && now > list._settled) continue;
+      if (list._settled && bb && now > list._settled) { const ex = Math.max(0, Math.abs(cx - bb.cx) - bb.hx), ez = Math.max(0, Math.abs(cz - bb.cz) - bb.hz); if (ex * ex + ez * ez > farEdge * farEdge) continue; }
       let allFar = true;
       for (const t of list) {
-        const d = Math.hypot(t.x - cx, t.z - cz);
+        // ([hitch pass 30 Nov] sqrt, not Math.hypot: this line was ~half the re-sort's time — the walk's worst frames)
+        const tx = t.x - cx, tz = t.z - cz, d = Math.sqrt(tx * tx + tz * tz);
         // the tier (each tree at its own distance, with hysteresis): 0 near, 1 mid, 2 impostor (-1: none, the understory)
         const cur = t.tier, d0 = d - t.j0, d1 = d - t.j1;
         // (a far-only tree — a scene's far planting — stands aside inside the square of its real trees: hideFar)
