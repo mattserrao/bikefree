@@ -193,6 +193,26 @@ export const SSR_GLSL = /* glsl */`
       t *= 1.4;
     }
     return vec4(0.);
+  }
+  // ([hh water] a mountain lake mirrors cliffs kilometres off: the same march, longer strides — 26 steps out to ~4 km)
+  vec4 bfSSRFar(vec3 P, vec3 R) {
+    if (bfPrevOn < .5) return vec4(0.);
+    float t = 1.;
+    for (int i = 0; i < 26; i++) {
+      vec3 q = P + R * t;
+      vec4 c = bfPrevVP * vec4(q, 1.);
+      if (c.w <= 0.) break;
+      vec2 uv = c.xy / c.w * .5 + .5;
+      if (uv.x < 0. || uv.y < 0. || uv.x > 1. || uv.y > 1.) break;
+      vec4 s = texture2D(bfPrevTex, uv);
+      float dz = -(bfPrevV * vec4(q, 1.)).z - s.a;
+      if (dz > 0. && dz < max(1.5, t * .45)) {
+        vec2 e = min(uv, 1. - uv);
+        return vec4(s.rgb, smoothstep(0., .06, min(e.x, e.y)) * (1. - smoothstep(22., 25., float(i))));
+      }
+      t *= 1.4;
+    }
+    return vec4(0.);
   }`;
 
 const inkUniforms = () => ({ uAtmo: { value: new THREE.Vector4() }, uSunDirW: { value: new THREE.Vector3(0, 1, 0) }, uSunCol: { value: new THREE.Color() }, uHaze: { value: new THREE.Color() }, uCamPos: { value: new THREE.Vector3() }, uInvProj: { value: new THREE.Matrix4() }, uCamWorld: { value: new THREE.Matrix4() }, tShaft: { value: null }, uShaft: { value: 0 }, uAO: { value: new THREE.Vector2() }, uFocal: { value: 1 }, tDepth: { value: null }, uInkTexel: { value: new THREE.Vector2() }, uInk: { value: new THREE.Vector4() }, uInkFar: { value: new THREE.Vector3() }, uNearFar: { value: new THREE.Vector2() }, uSharp: { value: new THREE.Vector3() }, uDither: { value: 1 }, tAO: { value: null }, uAOTexel: { value: new THREE.Vector2() }, uAOOn: { value: 0 }, uPrevVP: { value: new THREE.Matrix4() }, uMB: { value: new THREE.Vector2() } });

@@ -187,7 +187,7 @@ export class StylizedTerrain {
     if (this.config.places && this.config.cables) this.cables = new Cables(this.group, this.config.places, this.landscape, this.proj, this.index, this.config.cables);
     // ([hetchhetchy] or the scene's own crest lines — dams.lines [{ name, pts: [[lat, lon], …] }] — with no places file)
     const damPlaces = this.config.places?.dams?.length ? this.config.places : this.config.dams?.lines?.length ? { dams: this.config.dams.lines } : null;
-    if (damPlaces && this.config.dams) this.dams = new Dams(this.group, damPlaces, this.landscape, this.proj, this.config.dams);
+    if (damPlaces && this.config.dams) this.dams = new Dams(this.group, damPlaces, this.landscape, this.proj, this.config.dams, this.kit);
     if (this.config.boards?.length) this.boards = new Boards(this.group, this.route, this.index, this.config.boards);   // bend, town and col boards (toolbox/roadside)
     this._makeLandmarks();
     if (this.landscape.real) this.bridges = new ArchBridges(this.group, this.landscape, this.uniforms);
@@ -598,6 +598,8 @@ export class StylizedTerrain {
         const k = j * W + i, corners = [k, k + 1, k + W, k + W + 1];
         const lake = corners.map(lakeOf).find(Boolean);
         if (!lake) continue;
+        // ([hh dam] not over a gorge below a dam: a 20 m lake cell straddling the dam reached out over the drop)
+        if (this.landscape.baseHeight && this.landscape.baseHeight(L.x0 + (i + .5) * L.dx, L.z0 + (j + .5) * L.dz) < lake.level - 25) continue;
         const a = vert(i, j, lake.level), b = vert(i + 1, j, lake.level), c = vert(i, j + 1, lake.level), d = vert(i + 1, j + 1, lake.level);
         idx.push(a, c, b, b, c, d);
       }

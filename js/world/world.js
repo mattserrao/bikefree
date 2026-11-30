@@ -988,7 +988,9 @@ export class World {
     if (this.post) {
       const w = this.effects?.handle?.('water'), wet = (this.weather?.u?.bfWet?.value ?? 0) > .02;
       this.post.setTAA(!!this.gfx?.taa && this.qualityKey !== 'low');
-      this.post.setReflect((wet || (!!w && !w.planar)) && !(MOBILE_UA && this.qualityKey === 'low'));
+      // ([hh water] a route scene's lakes mirror last frame's picture too: the capture is on wherever there are lakes)
+      const lakes = !!this.terrain?.lakeMaterial;
+      this.post.setReflect((wet || (!!w && !w.planar) || lakes) && !(MOBILE_UA && this.qualityKey === 'low'));
     }
     // [vivid routes] sun shafts and the halo/flare when riding into the sun (as the maps; no aerial perspective — strength 0)
     if (this.post && this.sunDir) {   // (the hero pass only: the plain path has no composite to draw them in)

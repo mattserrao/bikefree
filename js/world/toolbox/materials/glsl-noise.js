@@ -1,3 +1,4 @@
+import * as THREE from '../../../../vendor/three.js';
 // [blocks] Shared GLSL: value noise and fbm on a plane, the one copy every shader includes (the sky domes, the
 // endless map's ground). h21: a hash; vn: smooth value noise; fbm: five octaves.
 export const NOISE_GLSL = /* glsl */`
@@ -26,3 +27,21 @@ float vn3(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
              mix(mix(hw31(i + vec3(0, 0, 1)), hw31(i + vec3(1, 0, 1)), f.x), mix(hw31(i + vec3(0, 1, 1)), hw31(i + vec3(1, 1, 1)), f.x), f.y), f.z); }
 #endif
 `;
+
+// [perf] the ground's value noise from a texture: a 256² tile of random values, read with the hardware's bilinear
+// filter at the smoothstep-faded position — exactly vn2's noise (other values, the same look), one texture read in place
+// of four hashes. The ground shader calls it 30–50 times a pixel (fbm, the vista kit's ribs, ledges, patches…).
+export const NOISE_TEX = (() => {
+  const N = 256, data = new Uint8Array(N * N * 4);
+  let s = 0x2f6b9d1;
+  for (let i = 0; i < N * N; i++) { s = (s * 1664525 + 1013904223) >>> 0; data[i * 4] = s >>> 24; data[i * 4 + 3] = 255; }
+  const t = new THREE.DataTexture(data, N, N, THREE.RGBAFormat);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = t.minFilter = THREE.LinearFilter; t.generateMipmaps = false;
+  t.colorSpace = THREE.NoColorSpace; t.needsUpdate = true;
+  return t;
+})();
+export const TEX_NOISE_GLSL = /* glsl */`
+  uniform sampler2D bfNoiseTex;
+  float bfTexN(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return texture2D(bfNoiseTex, (i + f + .5) / 256.).r; }
+  #define vn2 bfTexN
+`;   // (after HASH_GLSL: the code that follows calls vn2 and gets the texture's; bind NOISE_TEX as bfNoiseTex)

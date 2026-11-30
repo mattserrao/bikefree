@@ -36,8 +36,8 @@
         "aboveM": 0.6,
         "toLine": [
           [
-            37.946081,
-            -119.788573
+            37.946473,
+            -119.788417
           ],
           [
             37.94772,
@@ -45,14 +45,21 @@
           ]
         ],
         "toLineM": 75,
-        "toLineAboveM": 6
+        "toLineAboveM": 6,
+        "gorge": {
+          "floorM": 1070,
+          "halfM": 14,
+          "wall": 1.55,
+          "lengthM": 320
+        }
       }
     ]
   },
   "realHorizon": false,
   "assets": "models/scenery/coastal.json",
   "extraAssets": [
-    "models/scenery/regional.json"
+    "models/scenery/regional.json",
+    "models/scenery/dams.json"
   ],
   "roadAlign": {
     "curve": true
@@ -281,7 +288,9 @@
         ]
       }
     ],
-    "crestWidthM": 11
+    "crestWidthM": 11,
+    "model": "dam-oshaughnessy",
+    "modelLengthM": 146
   },
   "mountainRoad": {
     "culverts": {

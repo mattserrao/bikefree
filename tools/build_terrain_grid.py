@@ -166,6 +166,16 @@ def main():
             fill = near & (H < L['level'] + L.get('toLineAboveM', 12))
             H[fill] = L['level']
             print(f"  lake brought up to its dam: {fill.sum()} cells")
+            # "gorge": { floorM, halfM, wall, lengthM } — the river's gorge below the dam carved out of the elevation
+            # model, which has the dam itself in it (a ramp of fill where the downstream face stands): a floor halfM
+            # either side of the dam's middle, walls rising `wall` m per m out to the abutments, for lengthM downstream
+            G = L.get('gorge')
+            if G:
+                down = (np.sign(side) == -np.sign(seed)) & (np.abs(side) < G.get('lengthM', 300)) & (along > -5) & (along < ln + 5)
+                g = G['floorM'] + np.maximum(0, np.abs(along - ln / 2) - G.get('halfM', 15)) * G.get('wall', 1.5) + np.abs(side) * G.get('fallM', .01)
+                cut = down & (g < H)
+                H[cut] = g[cut]
+                print(f"  the gorge below the dam carved: {cut.sum()} cells")
     if cfg.get('lakes'):
         del LA, LO
         osm = osm_water(rid, cfg, H.shape, north, west, mlat, mlon, pts) if cfg.get('osmWater') else None
