@@ -359,7 +359,25 @@
     "climbM": 335,
     "file": "routes/parks/hetchhetchy.gpx",
     "lapLoop": true,
-    "stage": "draft",
+    "stage": "production",
+    "stops": [
+      {
+        "name": "O'Shaughnessy Dam",
+        "atM": 430
+      },
+      {
+        "name": "Tueeulala Falls",
+        "atM": 3410
+      },
+      {
+        "name": "Wapama Falls",
+        "atM": 3950
+      },
+      {
+        "name": "Head of the reservoir",
+        "atM": 16410
+      }
+    ],
     "stats": {
       "total": 28959.011552188007,
       "ascent": 334.60816811235577

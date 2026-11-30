@@ -172,7 +172,7 @@ function renderRouteCards() {
       ? `${fmtDist(r.turnS, 1)} ${distUnit()} to the finish · ${fmtElev(r.oneWay.ascent).toLocaleString()} ${elevUnit()}`
       : r.free ? `${r.network.nodes.size} junctions · choose every turn`
       : r.netRide ? `${fmtDist(r.lapM, 1)} ${distUnit()} ${r.netOpen ? 'one way' : 'loop'} · ${fmtElev(r.lapClimbM).toLocaleString()} ${elevUnit()} · choose your turns`
-      : r.lapLoop ? `${fmtDist(r.total, 1)} ${distUnit()} lap · ${fmtElev(r.ascent).toLocaleString()} ${elevUnit()}`   // ([hetchhetchy] a loop ridden in laps)
+      : r.lapLoop || it.lapLoop ? `${fmtDist(r.total, 1)} ${distUnit()} lap · ${fmtElev(r.ascent).toLocaleString()} ${elevUnit()}`   // ([hetchhetchy] a loop ridden in laps)
       : `${fmtDist(r.turnS || r.total, 1)} ${distUnit()} each way · ${fmtElev(r.ascent).toLocaleString()} ${elevUnit()}`;
     const tags = goalTags(it);
     return `<button class="rcard ${it.id === selectedRouteId ? 'on' : ''}" data-id="${it.id}"><canvas></canvas>

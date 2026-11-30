@@ -8,6 +8,7 @@ import { normalizeScene, lifeKit } from './toolbox/scene-schema.js';
 import { ForestPlanner, TILE_M, makeClearings } from './toolbox/vegetation/forest.js';
 import { TreeEngine, packKit } from './toolbox/vegetation/tree-engine.js';
 import { makeEndlessTrees } from './toolbox/vegetation/endless-trees.js';   // [suite]
+import { makeUpstateTrees } from './toolbox/vegetation/upstate-trees.js';   // [hetchhetchy] species the common kit lacks
 import { grassCard, grassMaterial, CARD } from './toolbox/landscape/grass-cards.js';   // [suite]
 import { MeshBuilder } from './toolbox/core/mesh-builder.js';   // [suite]
 import { recordsFromMatrices, plantTile } from './toolbox/vegetation/planting.js';   // [blocks]
@@ -1283,7 +1284,13 @@ export class StylizedTerrain {
     // [suite] the common tree kit (the Endless map's species — grown, not modelled): a scene's suite.trees maps its
     // pack models' names onto them, so the planners keep their names and the engine draws the common species
     const swap = this.config.suite?.kit === 'common' ? this.config.suite.trees : null;
-    if (swap) { const common = makeEndlessTrees(); for (const [name, sp] of Object.entries(swap)) if (common.species[sp]) kit.species[name] = common.species[sp]; }
+    if (swap) {
+      const common = makeEndlessTrees();
+      // ([hetchhetchy] a species the common kit doesn't grow — the desert kit's ponderosa, its oaks — grown on its own)
+      const missing = new Set(Object.values(swap).filter((sp) => !common.species[sp]));
+      if (missing.size) Object.assign(common.species, makeUpstateTrees({ desert: true, only: missing }).species);
+      for (const [name, sp] of Object.entries(swap)) if (common.species[sp]) kit.species[name] = common.species[sp];
+    }
     // ([zwift-look] a scene's near band — "trees": { "nearM" } — its trees inside it drawn as their grown models)
     const phone = typeof navigator !== 'undefined' && PHONE_UA.test(navigator.userAgent || '');   // ([review 27 Nov] W15: graph/device.js)
     this._te = new TreeEngine({ renderer: this.renderer, parent: this.group, quality: this.qualityKey, uTime: this.uniforms.uTime, lights, kit, shadows: !!this.quality.shadows, near: (phone ? .6 : 1) * (this.config.trees?.nearM || 0), scene: this.scene });   // ([vivid routes] the cards baked under the sky's light, as the maps')

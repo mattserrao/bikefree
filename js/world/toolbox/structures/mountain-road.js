@@ -282,8 +282,12 @@ export class MountainRoad {
   _waterfalls(list) {
     if (!list.length) return;
     const L = this.L, pos = [], uv = [], idx = [];
-    const ribbon = (pts, width, name) => {
+    const pos0 = pos, uv0 = uv, idx0 = idx, bold = [];
+    let boldNow = 0;
+    const wet = { pos: [], uv: [], idx: [] };   // ([hetchhetchy] the dark wet rock either side of a big fall: white water on pale granite)
+    const ribbon = (pts, width, name, into = null) => {
       if (pts.length < 2) return;
+      const pos = into?.pos || pos0, uv = into?.uv || uv0, idx = into?.idx || idx0;
       let v = 0;
       const base = pos.length / 3;
       for (let k = 0; k < pts.length; k++) {
@@ -293,6 +297,7 @@ export class MountainRoad {
         const w = width * (.7 + .3 * Math.min(1, k / 4)) * (pts[k].w ?? 1);
         pos.push(pts[k].x - dz * w / 2, pts[k].y, pts[k].z + dx * w / 2, pts[k].x + dz * w / 2, pts[k].y, pts[k].z - dx * w / 2);
         uv.push(0, v, 1, v);
+        if (!into) bold.push(boldNow, boldNow);
         if (k) { const i = base + k * 2; idx.push(i - 2, i, i - 1, i - 1, i, i + 1); }
       }
     };
@@ -362,12 +367,25 @@ export class MountainRoad {
       const p = this._local(f.lat, f.lon);
       const top = walk(p.x, p.z, 1, f.upM ?? 120, 400).at(-1);
       // far falls sit on the coarser distant ground: lift them clear of it
-      ribbon(lift(walk(top.x, top.z, -1, (f.upM ?? 120) + (f.downM ?? 40), 900), f.liftM ?? 5), f.widthM || 10, f.name);
+      const line = walk(top.x, top.z, -1, (f.upM ?? 120) + (f.downM ?? 40), 900);
+      boldNow = f.bold ?? 0;   // ([hetchhetchy] a big spring fall: denser white water, seen from kilometres away)
+      ribbon(lift(line, f.liftM ?? 5), f.widthM || 10, f.name);
+      boldNow = 0;
+      if (f.wetM) ribbon(lift(line, (f.liftM ?? 5) - .6), f.wetM, `${f.name} wet rock`, wet);
+    }
+    if (wet.idx.length) {
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(wet.pos, 3));
+      g.setIndex(wet.idx); g.computeBoundingSphere();
+      const m = new THREE.MeshBasicMaterial({ color: '#57554e', transparent: true, opacity: .62, depthWrite: false, side: THREE.DoubleSide, fog: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+      const mesh = new THREE.Mesh(g, m); mesh.name = 'Waterfalls wet rock'; mesh.renderOrder = 2;
+      this.group.add(mesh); this.disposables.push(g, m);
     }
     if (!idx.length) return;
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
     g.setAttribute('aUv', new THREE.Float32BufferAttribute(uv, 2));
+    g.setAttribute('aBold', new THREE.Float32BufferAttribute(bold, 1));
     g.setIndex(idx); g.computeBoundingSphere();
     const material = new THREE.ShaderMaterial({
       uniforms: { ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog), uTime: this.u.uTime, bfNight: { value: 0 } },
@@ -376,9 +394,9 @@ export class MountainRoad {
         #include <common>
         #include <logdepthbuf_pars_vertex>
         #include <fog_pars_vertex>
-        attribute vec2 aUv; varying vec2 vUv;
+        attribute vec2 aUv; attribute float aBold; varying vec2 vUv; varying float vBold;
         void main() {
-          vUv = aUv;
+          vUv = aUv; vBold = aBold;
           vec4 mvPosition = modelViewMatrix * vec4(position, 1.);
           gl_Position = projectionMatrix * mvPosition;
           #include <logdepthbuf_vertex>
@@ -388,7 +406,7 @@ export class MountainRoad {
         #include <common>
         #include <logdepthbuf_pars_fragment>
         #include <fog_pars_fragment>
-        uniform float uTime; uniform float bfNight; varying vec2 vUv;
+        uniform float uTime; uniform float bfNight; varying vec2 vUv; varying float vBold;
         ${noise}
         void main() {
           #include <logdepthbuf_fragment>
@@ -397,6 +415,7 @@ export class MountainRoad {
           float fine = vn2(vec2(vUv.x * 23., flow * 3.1));
           float edge = smoothstep(0., .22, vUv.x) * smoothstep(1., .78, vUv.x);
           float a = edge * (.28 + .62 * smoothstep(.32, .72, streak) + fine * .12);
+          a = mix(a, edge * (.72 + .28 * smoothstep(.2, .6, streak)), vBold);
           vec3 col = mix(vec3(.72, .82, .86), vec3(.98), smoothstep(.4, .8, streak));
           gl_FragColor = vec4(col * (1. - bfNight * .75), a * .9);
           #include <colorspace_fragment>

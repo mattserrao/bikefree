@@ -82,16 +82,38 @@ function spread(pins) {
  * screen). The bubbles' corner (bottom right) counts as taken.
  */
 export function placeLabels(pins, scale, W = 975, H = 610) {
-  const u = 1 / Math.max(scale, .2), taken = [[W - 240 * u, H - 150 * u, W, H]];
-  for (const p of pins) taken.push([p.xy[0] - 11 * u, p.xy[1] - 11 * u, p.xy[0] + 11 * u, p.xy[1] + 11 * u]);
-  const hit = (b) => taken.some((t) => b[0] < t[2] && b[2] > t[0] && b[1] < t[3] && b[3] > t[1]) || b[0] < 0 || b[2] > W || b[1] < 0 || b[3] > H;
-  const order = [...pins].sort((a, b) => (b.key === selected) - (a.key === selected) || (a.stage === 'draft') - (b.stage === 'draft') || a.xy[0] - b.xy[0]);
-  for (const p of order) {
-    const [x, y] = p.xy, w = (p.name.length * 8 + 22) * u, h = 28 * u, g = 13 * u;
-    const box = { r: [x + g, y - h / 2, x + g + w, y + h / 2], l: [x - g - w, y - h / 2, x - g, y + h / 2], t: [x - w / 2, y - g - h, x + w / 2, y - g], b: [x - w / 2, y + g, x + w / 2, y + g + h] };
-    p.lbl = ['r', 'l', 't', 'b'].find((k) => !hit(box[k])) || (x > W * .7 ? 'l' : 'r');
-    taken.push(box[p.lbl]);
+  const u = 1 / Math.max(scale, .2), m = 14 * u;   // (m: a label may reach into the stage's padding round the map)
+  const base = [[W - 240 * u, H - 150 * u, W, H]];   // (the bubbles' corner)
+  for (const p of pins) { const r = (p.key === selected ? 22 : 14) * u; base.push([p.xy[0] - r, p.xy[1] - r, p.xy[0] + r, p.xy[1] + r]); }   // (the selected pin's ring is bigger)
+  const out = (b) => b[0] < -m || b[2] > W + m || b[1] < -m || b[3] > H + m;
+  const outside = (b) => (b[2] - b[0]) * (b[3] - b[1]) - area(b, [-m, -m, W + m, H + m]);   // (how much of it is off the map)
+  const area = (b, t) => Math.max(0, Math.min(b[2], t[2]) - Math.max(b[0], t[0])) * Math.max(0, Math.min(b[3], t[3]) - Math.max(b[1], t[1]));
+  const boxes = (p) => {
+    const [x, y] = p.xy, w = (p.name.length * 7.4 + 20) * u, h = 28 * u, g = 13 * u;
+    return { r: [x + g, y - h / 2, x + g + w, y + h / 2], l: [x - g - w, y - h / 2, x - g, y + h / 2], t: [x - w / 2, y - g - h, x + w / 2, y - g], b: [x - w / 2, y + g, x + w / 2, y + g + h] };
+  };
+  const SIDES = ['r', 'l', 't', 'b'];
+  // greedy, each label on the first free side (else the least overlapping), tried in a few orders — the selected
+  // place first, on each of its sides — keeping the arrangement with the least overlap (the west coast is crowded)
+  const attempt = (order, first) => {
+    const taken = base.slice(), lbl = new Map();
+    let cost = 0;
+    for (const p of order) {
+      const B = boxes(p), over = (k) => taken.reduce((a, t) => a + area(B[k], t), 0) + outside(B[k]) * 20;
+      const k = p === order[0] && first ? first : SIDES.find((q) => over(q) === 0) || SIDES.reduce((a, q) => (over(q) < over(a) ? q : a), 'r');
+      cost += over(k) + SIDES.indexOf(k) * .01;
+      lbl.set(p, k); taken.push(B[k]);
+    }
+    return { lbl, cost };
+  };
+  const sel = pins.filter((p) => p.key === selected), rest = pins.filter((p) => p.key !== selected);
+  const sorts = [(a, b) => a.xy[0] - b.xy[0], (a, b) => b.xy[0] - a.xy[0], (a, b) => a.xy[1] - b.xy[1], (a, b) => b.xy[1] - a.xy[1]];
+  let best = null;
+  for (const f of sorts) for (const first of [null, ...(sel.length ? SIDES : [])]) {
+    const r = attempt([...sel, ...[...rest].sort(f)], first);
+    if (!best || r.cost < best.cost) best = r;
   }
+  for (const p of pins) p.lbl = best.lbl.get(p);
   return pins;
 }
 

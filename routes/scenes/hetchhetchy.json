@@ -33,7 +33,19 @@
         "lon": -119.775,
         "level": 1153.0,
         "belowM": 4,
-        "aboveM": 0.6
+        "aboveM": 0.6,
+        "toLine": [
+          [
+            37.946081,
+            -119.788573
+          ],
+          [
+            37.94772,
+            -119.78792
+          ]
+        ],
+        "toLineM": 75,
+        "toLineAboveM": 6
       }
     ]
   },
@@ -63,17 +75,17 @@
   "palette": {
     "grass": "#6f8a4c",
     "meadow": "#93a05c",
-    "rock": "#b9b4a9",
-    "cliff": "#a8a397",
+    "rock": "#a8a397",
+    "cliff": "#958f83",
     "snow": "#eef2f3",
     "water": "#2f6f7c",
-    "shallowWater": "#7d8466",
+    "shallowWater": "#4d8784",
     "forest": "#3a5133",
     "canopy": "#2e4430",
     "sand": "#b7ab8e",
     "farTint": "#8b979a",
     "farTintAmount": 0.3,
-    "scree": "#bdb7aa",
+    "scree": "#b3ad9f",
     "cutRock": "#a29d91",
     "shrub": "#4f6a3d"
   },
@@ -84,15 +96,15 @@
   },
   "suite": {
     "kit": "common",
-    "note": "Sierra mixed conifer and oak: ponderosa/sugar pine (white pine) in the valley, black oak (red oak), incense cedar (hemlock), subalpine fir up high",
+    "note": "Sierra mixed conifer and oak round Hetch Hetchy: ponderosa pine (the desert kit's), sugar pine (white pine), incense cedar (hemlock), California black oak (red oak), canyon live oak (Gambel oak)",
     "clouds": 0.25,
     "trees": {
-      "fir0": "whitepine",
-      "fir1": "fir",
-      "pine0": "redoak",
+      "fir0": "ponderosa",
+      "fir1": "whitepine",
+      "pine0": "ponderosa",
       "pine1": "hemlock",
       "broadleaf0": "redoak",
-      "broadleaf1": "redoak"
+      "broadleaf1": "gambel"
     },
     "vergeCards": {
       "density": 0.75,
@@ -153,38 +165,50 @@
   },
   "road": {
     "surface": "worn",
+    "centre": 0,
+    "edges": false,
     "zones": [
       {
-        "fromM": 0,
+        "fromM": 30,
         "toM": 360,
         "surface": "worn",
-        "centre": 0.4
+        "centre": 0.4,
+        "edges": true
       },
       {
         "fromM": 360,
         "toM": 540,
         "surface": "fresh",
-        "pavedM": 5.2,
         "centre": 0,
         "edges": false
       },
       {
         "fromM": 540,
-        "toM": 28970,
+        "toM": 28900,
         "surface": "alpine",
+        "pavedM": 0,
+        "centre": 0,
+        "edges": false,
+        "gravel": 1,
+        "runoff": 0,
+        "patches": 0.25,
+        "cracks": 0.3
+      },
+      {
+        "fromM": 676,
+        "toM": 748,
+        "surface": "tunnel",
         "pavedM": 0,
         "centre": 0,
         "edges": false,
         "gravel": 1
       },
       {
-        "fromM": 660,
-        "toM": 760,
-        "surface": "tunnel",
-        "pavedM": 0,
+        "fromM": 28900,
+        "toM": 29100,
+        "surface": "worn",
         "centre": 0,
-        "edges": false,
-        "gravel": 1
+        "edges": false
       }
     ]
   },
@@ -247,12 +271,8 @@
         "name": "O'Shaughnessy Dam",
         "pts": [
           [
-            37.94608,
-            -119.78857
-          ],
-          [
-            37.9469,
-            -119.78825
+            37.946081,
+            -119.788573
           ],
           [
             37.94772,
@@ -260,7 +280,8 @@
           ]
         ]
       }
-    ]
+    ],
+    "crestWidthM": 11
   },
   "mountainRoad": {
     "culverts": {
@@ -272,8 +293,8 @@
     "tunnels": [
       {
         "name": "Hetch Hetchy tunnel",
-        "fromM": 660,
-        "toM": 760,
+        "fromM": 676,
+        "toM": 748,
         "valleySide": -1
       }
     ],
@@ -284,15 +305,21 @@
         "lon": -119.77278,
         "upM": 20,
         "downM": 380,
-        "widthM": 16
+        "widthM": 28,
+        "wetM": 50,
+        "bold": 1,
+        "liftM": 8
       },
       {
         "name": "Wapama Falls",
         "lat": 37.9663,
         "lon": -119.7655,
-        "upM": 60,
+        "upM": 160,
         "downM": 300,
-        "widthM": 28
+        "widthM": 55,
+        "wetM": 95,
+        "bold": 1,
+        "liftM": 8
       }
     ]
   },
@@ -307,8 +334,8 @@
     {
       "atM": 800,
       "side": "left",
-      "label": "WAPAMA FALLS 2.5",
-      "subtitle": "RANCHERIA FALLS 6.5",
+      "label": "WAPAMA FALLS 2.0",
+      "subtitle": "HEAD OF RESERVOIR 9.7",
       "kind": "dec"
     }
   ],
@@ -319,5 +346,15 @@
     "positionM": 450,
     "camera": "chase",
     "time": "midday"
+  },
+  "verge": {
+    "debris": [
+      {
+        "fromM": 800,
+        "toM": 28800,
+        "density": 0.8
+      }
+    ],
+    "reachM": 1300
   }
 }

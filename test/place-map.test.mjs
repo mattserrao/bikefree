@@ -32,7 +32,7 @@ test('places: lower-48 routes are pins, abroad and endless are bubbles, one plac
 test('labels: two close pins take different sides', () => {
   const pins = [{ key: 'a', name: 'Hetch Hetchy', xy: [200, 300] }, { key: 'b', name: 'Big Sur', xy: [190, 330] }];
   placeLabels(pins, 1);
-  const box = (p) => { const w = p.name.length * 8 + 22, h = 28, g = 13, [x, y] = p.xy;
+  const box = (p) => { const w = p.name.length * 7.4 + 20, h = 28, g = 13, [x, y] = p.xy;
     return { r: [x + g, y - h / 2, x + g + w, y + h / 2], l: [x - g - w, y - h / 2, x - g, y + h / 2], t: [x - w / 2, y - g - h, x + w / 2, y - g], b: [x - w / 2, y + g, x + w / 2, y + g + h] }[p.lbl]; };
   const [a, b] = pins.map(box);
   assert.ok(!(a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1]), `${pins[0].lbl} / ${pins[1].lbl} overlap`);

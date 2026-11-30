@@ -153,6 +153,19 @@ def main():
             comp = lab == lab[sy, sx]
             H[comp] = L['level']
             print(f"  lake level {L['level']} m set over {comp.sum() * fm * fm / 1e4:.0f} ha")
+        # "toLine": [[lat, lon], [lat, lon]] (a dam's crest): the water brought up to it — low ground within "toLineM"
+        # of the line on the seed's side (the bank the DEM leaves between a dam's face and its reservoir) set to the level
+        if L.get('toLine'):
+            (a0, o0), (a1, o1) = L['toLine'][0], L['toLine'][-1]
+            ky = 111320.0; kx = ky * np.cos(np.radians(a0))
+            ux, uy = (o1 - o0) * kx, (a1 - a0) * ky; ln = np.hypot(ux, uy); ux, uy = ux / ln, uy / ln
+            px, py = (LO - o0) * kx, (LA - a0) * ky
+            along, side = px * ux + py * uy, px * -uy + py * ux
+            seed = ((L['lon'] - o0) * kx) * -uy + ((L['lat'] - a0) * ky) * ux
+            near = (np.sign(side) == np.sign(seed)) & (np.abs(side) < L.get('toLineM', 40)) & (along > L.get("toLineFromM", -10)) & (along < ln + 10)
+            fill = near & (H < L['level'] + L.get('toLineAboveM', 12))
+            H[fill] = L['level']
+            print(f"  lake brought up to its dam: {fill.sum()} cells")
     if cfg.get('lakes'):
         del LA, LO
         osm = osm_water(rid, cfg, H.shape, north, west, mlat, mlon, pts) if cfg.get('osmWater') else None
