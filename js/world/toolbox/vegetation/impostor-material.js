@@ -3,7 +3,7 @@
 // dissolving in and out as it swaps tiers, relit by the atlas's normals when the engine baked them.
 // [review 27 Nov] Moved out of tree-engine.js (T14) with its shader unchanged (test/shader-sources.test.mjs).
 import * as THREE from '../../../../vendor/three.js';
-import { TREE_GRADE, NEAR_TRUNK, NEAR_PLANT, CANOPY_LIFT } from './tree-engine.js';   // (used at call time only: the cycle is safe)
+import { TREE_GRADE, NEAR_TRUNK, NEAR_PLANT, CANOPY_LIFT, LEAF_INK } from './tree-engine.js';   // (used at call time only: the cycle is safe)
 import { SURFACE } from '../materials/surface-detail.js';
 
 /** Photos round each tree in the atlas (the engine's bake takes this many). */
@@ -81,7 +81,7 @@ export function impostorMaterial(atlas, rows, W, H, o) {
     fragmentShader: /* glsl */`
         uniform sampler2D uAtlas; uniform sampler2D uSurf; uniform vec2 uAtlasSize; varying vec2 vUv; varying vec2 vUv2; varying float vBlend; varying float vKeep; varying float vOut; varying float vTint; varying vec3 vHue;
         varying float vH; varying float vCut; varying float vTrunk; varying float vGrade; varying vec3 vWP; varying vec2 vRot; varying vec3 vGain;
-        uniform sampler2D uNorm; uniform float uRelight; uniform vec3 uSunNow, uSunBake; uniform vec4 uTrans;
+        uniform sampler2D uNorm; uniform float uRelight; uniform float uLeafInk; uniform vec3 uSunNow, uSunBake; uniform vec4 uTrans;
         #include <common>
         #include <fog_pars_fragment>
         ${TREE_GRADE}
@@ -123,7 +123,10 @@ export function impostorMaterial(atlas, rows, W, H, o) {
           }
           // the edge's coverage over about a pixel (alpha to coverage under MSAA: soft silhouettes, no sorting)
           // (a hero woods' crown against the sky: its edge feathered over ~2.5 px, not a stepped cut-out — user, 24 Nov)
-          float cov = clamp((c.a - .5) / max(fwidth(c.a) * (vGrade > .5 ? 2.5 : 1.), 1e-4) + .5, 0., 1.);
+          // ([crowns, 29 Nov] the user's "stair-stepped outlines": a card magnified past its photo cut its edge along the
+          //  texels' bilinear contour — a staircase. The edge now ramps over at least ~two screen pixels, and wider the more
+          //  the photo is magnified (mag), so the outline reads soft and round)
+          float cov = clamp((c.a - .5) / max(fwidth(c.a) * (vGrade > .5 ? 2.5 : 1.8) + mag * .22, 1e-4) + .5, 0., 1.);
           if (cov <= 0.) discard;
           ${o.msaa ? '' : `// no alpha to coverage (phones): a plain cut at half alpha. The card's faint edge texels, drawn solid with their
           // colour un-premultiplied from a few levels of 8-bit, came out near white: the light halo round the trees.
@@ -167,6 +170,21 @@ export function impostorMaterial(atlas, rows, W, H, o) {
             col += col / max(lum, 2e-3) * (${CANOPY_LIFT.toFixed(3)} * leafK * (1. - smoothstep(.0, .2, lum)));
             float back = pow(max(dot(normalize(vWP - cameraPosition), uSunNow), 0.), 5.);
             col += col * uTrans.rgb * (uTrans.w * transK * back * (1. - smoothstep(.06, .4, lum)));
+            // [vivid, 29 Nov] a rim of sunlight round the crown's edge when you look toward the sun (Zwift's backlit trees):
+            // the photo's soft edge (its alpha under 1) glows in the sun's colour
+            // (only toward the sun, and only the outermost fringe: broader, it outlined every gap inside the crown)
+            float rimB = pow(max(dot(normalize(vWP - cameraPosition), uSunNow), 0.), 6.);
+            col += (col / max(lum, .02) * .5 + .5) * uTrans.rgb * (.4 * leafK * rimB * (1. - smoothstep(.3, .75, a0)));
+          }
+          // [leaf ink, 29 Nov] a dark line round each leaf cluster, about a pixel or two wide on screen: where the photo is
+          // more covered than its blurred self (a coarser mip: one more read), the cluster's edge — its silhouette and
+          // every gap inside the crown (the photo's own soft edge is only ~1 texel: too thin to show)
+          if (uLeafInk > 0.) {
+            float aB = mix(textureGrad(uAtlas, vUv, gx * 3.5, gy * 3.5).a, textureGrad(uAtlas, vUv2, gx2 * 3.5, gy2 * 3.5).a, vBlend);
+            // (inside the crown only — round its gaps and clusters — not along the outer silhouette: there it traced the
+            //  photo's staircase; the blurred alpha is near 1 inside a crown and ~.5 on its outline)
+            float ink = smoothstep(.04, .3, a0 - aB) * smoothstep(.55, .8, aB);
+            col *= 1. - uLeafInk * leafK * .6 * clamp(ink, 0., 1.);
           }
           gl_FragColor = vec4(col * vTint * vHue * vGain, cov);
           #include <tonemapping_fragment>
@@ -182,9 +200,10 @@ export function impostorMaterial(atlas, rows, W, H, o) {
   const gain = new THREE.DataTexture(new Float32Array(3 * rows * 4).fill(1), 3, rows, THREE.RGBAFormat, THREE.FloatType);
   gain.minFilter = gain.magFilter = THREE.NearestFilter; gain.needsUpdate = true;
   m.uniforms.uGain = { value: gain };   // (the shared detail texture: a blank until loaded)
+  m.uniforms.uLeafInk = LEAF_INK;   // ([leaf ink] tree-engine.js: 0 rolls it back)
   m.alphaToCoverage = !!o.msaa;
   m.userData.cutout = true;   // ([render wave 3, S7] it discards: drawn after the solid scenery — render-core cutoutsLast)
-  m.customProgramCacheKey = () => `tree-engine-impostor-23-${o.ft}-${o.msaa ? 1 : 0}`;
+  m.customProgramCacheKey = () => `tree-engine-impostor-26-${o.ft}-${o.msaa ? 1 : 0}`;
   if (o.normAtlas) { const U = m.uniforms; U.uNorm.value = o.normAtlas.texture; U.uRelight.value = 1; U.uSunBake.value.copy(o.bakeSun); }
   return m;
 }

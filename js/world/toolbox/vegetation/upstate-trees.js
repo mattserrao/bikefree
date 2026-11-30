@@ -168,6 +168,12 @@ function grow(seed, o, lod, turn, lodScale = 1) {
   const cc = new THREE.Vector3(); for (const c of clusters) cc.add(c.p); if (clusters.length) cc.divideScalar(clusters.length); else cc.set(0, crown.y, 0);
   let rad = 0, radY = 0; for (const c of clusters) { rad = Math.max(rad, Math.hypot(c.p.x - cc.x, c.p.z - cc.z)); radY = Math.max(radY, Math.abs(c.p.y - cc.y)); }
   rad = Math.max(rad, R * .5); radY = Math.max(radY, 1.5);
+  // [crowns, 29 Nov] (user: "simpler, softer"; "jagged little ends"): the odd cluster out on a long limb, past ~85 % of
+  // the crown's reach, drawn back in toward it — a calm outline, no tufts poking out of the mass
+  for (const c of clusters) {
+    const ex = (c.p.x - cc.x) / rad, ey = (c.p.y - cc.y) / radY, ez = (c.p.z - cc.z) / rad, e = Math.hypot(ex, ey, ez);
+    if (e > .85) { const f = (.85 + (e - .85) * .35) / e; c.p.set(cc.x + (c.p.x - cc.x) * f, cc.y + (c.p.y - cc.y) * f, cc.z + (c.p.z - cc.z) * f); }
+  }
   // one tree turns one way (a maple orange, its neighbour red), the top and outside first
   const hue = o.fall[Math.floor(rand() * o.fall.length)], hue2 = o.fall[Math.floor(rand() * o.fall.length)];
   const colourAt = (p, limb = -1) => {
@@ -210,7 +216,8 @@ function grow(seed, o, lod, turn, lodScale = 1) {
   for (const c of clusters) {
     const { c: hex, out } = c.col, k = new THREE.Color(hex).multiplyScalar((lod ? .86 : .8) + out * (lod ? .24 : .28));   // depth: darker inside
     // (a leaf cluster's size is a tree's: on a small plant — a shrub, a sapling, a seedling — scaled down with it)
-    const size = (lod ? (c.half ?? 2.3 * c.size) * .92 : 1.5 * c.size) * (o.droop ? .9 : 1) * leafScale;
+    // ([crowns, 29 Nov] near clusters a fifth larger: fewer, rounder masses — "simpler, softer")
+    const size = (lod ? (c.half ?? 2.3 * c.size) * .92 : 1.8 * c.size) * (o.droop ? .9 : 1) * leafScale;
     const u0 = (Math.floor(rand() * 2)) * .5, v0 = (Math.floor(rand() * 2)) * .5;   // one of the texture's four leaf clusters
     if (o.droop) {
       // a willow's spray: an upright curtain hanging from the cluster
@@ -224,7 +231,8 @@ function grow(seed, o, lod, turn, lodScale = 1) {
       const k2 = k.clone().multiplyScalar(.82 + rand() * .1);
       pushCard(C, p2, size * (.6 + rand() * .2), size * (o.droop ? .9 : .6 + rand() * .2), rand() * 6.283, !!o.droop, nAt(p2), Math.floor(rand() * 2) * .5, Math.floor(rand() * 2) * .5, k2);
       // [tester feedback 29 Nov] fine-leaved species: a third small clump, so the finer crown isn't thinner
-      if ((o.leaf ?? 1) < .9) {
+      // ([crowns, 29 Nov] only on the finest: the bigger clusters fill the rest)
+      if ((o.leaf ?? 1) < .8) {
         const a3 = a + 2.1 + rand(), d3 = size * (.5 + rand() * .3);
         p2.set(c.p.x + Math.cos(a3) * d3, c.p.y + size * (rand() - .4) * .4, c.p.z + Math.sin(a3) * d3);
         pushCard(C, p2, size * (.7 + rand() * .2), size * (.7 + rand() * .2), rand() * 6.283, false, nAt(p2), Math.floor(rand() * 2) * .5, Math.floor(rand() * 2) * .5, k.clone().multiplyScalar(.9 + rand() * .12));
@@ -688,6 +696,21 @@ const PARK_BUSHES = {
 const SHAPED = new Set(['sugarmaple', 'redmaple', 'redoak', 'whiteash', 'blackcherry', 'beech']);
 const SHAPES = 3;
 /** A species' form: 0 its own; 1 tall and narrow (limbs steeper, reaching up); 2 wide, flat and lopsided toward the light. */
+/**
+ * [crowns, 29 Nov] (user: "branches and crowns aren't quite believable and are repeated often" — vary the silhouette,
+ * the branching, the size; the same memory): every variant its own form, not only its colour stage — the same rows in
+ * the atlas, but no two of a species' nine grown alike: the fork higher or lower, the crown a little taller or wider,
+ * the main limbs more or fewer, steeper or more spread, and now and then a crown that leans to one side. Gnarl eased a
+ * little everywhere (calmer limbs).
+ */
+function varyForm(o, v, sh, k) {
+  const h = (n) => { const x = Math.sin((k * 97 + v * 31 + sh * 13 + n * 7.7) * 12.9898) * 43758.5453; return x - Math.floor(x); };
+  const sp = .9 + h(1) * .24, tall = .92 + h(2) * .16;
+  return { ...o, H: o.H * tall, R: o.R * sp, fork: Math.max(.12, Math.min(.6, o.fork + (h(3) - .5) * .12)), gnarl: o.gnarl * (.7 + h(4) * .3),
+    up: o.up * (.7 + h(5) * .7),
+    levels: o.levels.map(([n, st, a, l], i) => [Math.max(2, n + (i === 0 ? Math.round((h(6) - .5) * 2.2) : 0)), st, a * (.88 + h(7 + i) * .24), l * (.92 + h(10 + i) * .16)]),
+    ...(o.lop ? {} : h(13) < .3 ? { lop: .25 + h(14) * .25, lopA: h(15) * 6.283 } : {}) };
+}
 function shapeOf(o, sh) {
   if (!sh) return o;
   if (sh === 1) return { ...o, H: o.H * 1.12, R: o.R * .78, fork: Math.min(.6, o.fork + .06), up: o.up * 1.6 + .02, levels: o.levels.map(([n, st, a, l], i) => [n, st, a * (i ? .85 : .72), l * (i ? 1 : .9)]) };
@@ -900,7 +923,7 @@ function makeKit({ oldGrowth = false, park = false, bushes = false, desert = fal
       if (!want(name)) continue;
       const k = Object.keys(SPECIES).indexOf(name);
       const shapes = manyShapes && SHAPED.has(name) ? SHAPES : 1, variants = [];
-      for (let sh = 0; sh < shapes; sh++) { const os = shapeOf(o, sh); o.turn.forEach((turn, v) => variants.push([0, 1, 2].map((lod) => grow(4001 + k * 37 + v * 7 + sh * 1009, os, lod, turn)))); }
+      for (let sh = 0; sh < shapes; sh++) { const os = shapeOf(o, sh); o.turn.forEach((turn, v) => { const ov = varyForm(os, v, sh, k); variants.push([0, 1, 2].map((lod) => grow(4001 + k * 37 + v * 7 + sh * 1009, ov, lod, turn))); }); }
       species[name] = { h: o.H, r: o.R, variants, turn: o.turn, wet: !!o.droop, shapes, stages: o.turn.length };
     }
     // the forest-grown forms: only where a map has old growth (each variant a row in the impostor atlas)

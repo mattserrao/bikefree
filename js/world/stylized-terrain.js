@@ -991,8 +991,13 @@ export class StylizedTerrain {
           if ((this.landscape.burnAt?.(x, z) || 0) > .6) continue;
           const k = vnoise(x / 9, z / 9), c = tints[Math.floor(vhash(Math.floor(x / 6), Math.floor(z / 6)) * tints.length) % tints.length];
           tint.copy(c).multiplyScalar(.88 + k * .24);
-          const cell = r < (VC.flowers ?? .04) ? (r < (VC.flowers ?? .04) / 2 ? CARD.goldenrod : CARD.lace) : road.d > outM * .6 && k > .55 ? CARD.tall : CARD.turf;
-          const SZ = [[.75, .38], [1.05, .95], [1.15, 1.3], [.95, 1.05]][cell], sc = .8 + k * .5;
+          // ([meadow, 29 Nov] the flowers in drifts of one kind, spaced out — asters, clover, goldenrod, lace — and foxtail
+          // in the longer grass; each drift its own height)
+          const fl = VC.flowers ?? .04, patch = vhash(Math.floor(x / 24) + 7, Math.floor(z / 24) - 3), inDrift = patch < .45 && vnoise(x / 6 + 3, z / 6) > .55;
+          const FL = [CARD.aster, CARD.clover, CARD.goldenrod, CARD.lace, CARD.aster, CARD.clover];
+          const cell = (r < fl * 2.5 && inDrift) || r < fl * .3 ? FL[Math.floor(patch / .45 * FL.length) % FL.length] : road.d > outM * .6 && k > .55 ? (k > .8 ? CARD.foxtail : CARD.tall) : CARD.turf;
+          const SZ = [[.75, .38], [1.05, .95], [1.15, 1.3], [.95, 1.05], [1.7, 1.25], [.7, .6], [.85, .38], [.75, .62], [.85, .85], [.8, .3], [.85, .9], [.8, 1.25]][cell], sc = (.8 + k * .5) * (cell >= CARD.aster ? .75 + vhash(Math.floor(x / 24), Math.floor(z / 24)) * .6 : 1);
+          if (cell >= CARD.aster) tint.setRGB(.95, .94, .93);   // (the weeds in their own colours)
           grassCard(M, x, y - .02, z, cell, SZ[0] * sc, SZ[1] * sc, r * 40, [tint.r, tint.g, tint.b]);
         }
       }

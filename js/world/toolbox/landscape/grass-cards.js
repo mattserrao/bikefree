@@ -7,9 +7,9 @@ import * as THREE from '../../../../vendor/three.js';
 import { WIND, WIND_GLSL } from '../atmosphere/wind.js';
 import { anchor } from '../core/shader-patch.js';   // [review 27 Nov] T8: a missing shader anchor throws
 
-const W = 2048, H = 256, CELLS = 8, CW = W / CELLS;
+const W = 3072, H = 256, CELLS = 12, CW = W / CELLS;   // ([meadow, 29 Nov] 12 cells: +1 MB, the four new weeds)
 // [plants phase 3] 5–7: the desert's — bunchgrass (Indian ricegrass, needle-and-thread, galleta), cheatgrass, forbs
-export const CARD = { turf: 0, tall: 1, goldenrod: 2, lace: 3, scrub: 4, bunch: 5, cheat: 6, forb: 7 };
+export const CARD = { turf: 0, tall: 1, goldenrod: 2, lace: 3, scrub: 4, bunch: 5, cheat: 6, forb: 7, aster: 8, clover: 9, foxtail: 10, dock: 11 };
 /** The u offset from one card cell to the next (GroundCover's per-tuft cell: shifted in the shader). */
 const CELL_U = CW / W;
 /** The texture coordinate of the atlas's opaque white corner (for geometry that isn't a card). */
@@ -87,6 +87,49 @@ function drawAtlas() {
       for (let j = 0; j < 5; j++) { const py = top + j * 12, px = x + bend * (1 - j * .08); g.fillStyle = kind < .3 ? '#d9743a' : kind < .45 ? '#b7a6c9' : '#8f7f5c'; g.beginPath(); g.arc(px + (r() - .5) * 6, py, kind < .45 ? 3.6 : 2.6, 0, Math.PI * 2); g.fill(); }
     }
     for (let k = 0; k < 24; k++) { g.fillStyle = r() < .5 ? '#8c9468' : '#7f8a60'; g.beginPath(); g.ellipse(x0 + CW * (.1 + r() * .8), H - 6 - r() * 20, 6, 3, r(), 0, Math.PI * 2); g.fill(); } }
+  // [meadow, 29 Nov] (user: "flowers and grass along the canal and elsewhere … vary their planting, their height, the
+  // species of weeds"): upstate's late-season verge weeds, drawn in their own colours (the tint near white for them)
+  // 8: asters — New England (purple, yellow eyes) and heath aster (white sprays) on leafy stems
+  { const r = rnd(127), x0 = CW * 8;
+    for (let k = 0; k < 9; k++) {
+      const x = x0 + CW * (.14 + r() * .72), top = H * (.12 + r() * .38), bend = (r() - .5) * 24, white = r() < .35;
+      g.strokeStyle = '#4f6a32'; g.lineWidth = 2; g.beginPath(); g.moveTo(x, H); g.quadraticCurveTo(x + bend * .3, (H + top) / 2, x + bend, top); g.stroke();
+      for (let j = 0; j < 6; j++) { const t = .3 + j * .1; g.fillStyle = '#56733a'; g.beginPath(); g.ellipse(x + bend * t * t + (j % 2 ? 6 : -6), H - (H - top) * t, 8, 2, j % 2 ? -.5 : .5, 0, Math.PI * 2); g.fill(); }
+      for (let j = 0; j < (white ? 16 : 9); j++) {
+        const fx = x + bend + (r() - .5) * (white ? 46 : 34), fy = top + (r() - .2) * (white ? 30 : 22), fr = white ? 3.2 : 5.5;
+        g.fillStyle = white ? '#f2efe6' : ['#8a5fc0', '#9b6dcc', '#7d55b5'][Math.floor(r() * 3)];
+        for (let q = 0; q < 8; q++) { const a = q / 8 * Math.PI * 2; g.beginPath(); g.ellipse(fx + Math.cos(a) * fr * .8, fy + Math.sin(a) * fr * .8, fr * .6, fr * .22, a, 0, Math.PI * 2); g.fill(); }
+        g.fillStyle = '#e8b72e'; g.beginPath(); g.arc(fx, fy, fr * .38, 0, Math.PI * 2); g.fill();
+      }
+    }
+    for (let k = 0; k < 26; k++) blade(r, x0 + CW * (.1 + r() * .8), H * (.12 + r() * .22), (r() - .5) * .8, 2, greens[k % greens.length]); }
+  // 9: a low flowering patch — white and pink clover, yellow hawkweed and the odd oxeye daisy in short grass
+  { const r = rnd(139), x0 = CW * 9;
+    for (let k = 0; k < 60; k++) blade(r, x0 + CW * (.06 + r() * .88), H * (.16 + r() * .26), (r() - .5) * 1, 2 + r() * 1.5, greens[Math.floor(r() * greens.length)]);
+    for (let k = 0; k < 22; k++) {
+      const x = x0 + CW * (.08 + r() * .84), top = H * (.48 + r() * .3), kind = r();
+      g.strokeStyle = '#5b7438'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x, H); g.lineTo(x + (r() - .5) * 10, top); g.stroke();
+      if (kind < .55) { g.fillStyle = kind < .3 ? '#f1ece2' : '#e59bb8'; for (let q = 0; q < 10; q++) { g.beginPath(); g.arc(x + (r() - .5) * 11, top + (r() - .5) * 10, 3, 0, Math.PI * 2); g.fill(); } }
+      else if (kind < .82) { g.fillStyle = '#f0c534'; for (let q = 0; q < 10; q++) { const a = q / 10 * Math.PI * 2; g.beginPath(); g.ellipse(x + Math.cos(a) * 4.5, top + Math.sin(a) * 4.5, 4, 1.6, a, 0, Math.PI * 2); g.fill(); } }
+      else { g.fillStyle = '#f6f4ee'; for (let q = 0; q < 12; q++) { const a = q / 12 * Math.PI * 2; g.beginPath(); g.ellipse(x + Math.cos(a) * 6, top + Math.sin(a) * 6, 5, 1.8, a, 0, Math.PI * 2); g.fill(); } g.fillStyle = '#e7b22a'; g.beginPath(); g.arc(x, top, 3.6, 0, Math.PI * 2); g.fill(); }
+    } }
+  // 10: foxtail and timothy gone to seed — fine blades, nodding bristly heads, green-gold to straw
+  { const r = rnd(151), x0 = CW * 10;
+    for (let k = 0; k < 70; k++) blade(r, x0 + CW * (.1 + r() * .8), H * (.3 + r() * .4), (r() - .5) * .7, 1.4 + r() * 1.4, greens[Math.floor(r() * greens.length)]);
+    for (let k = 0; k < 18; k++) {
+      const x = x0 + CW * (.12 + r() * .76), top = H * (.04 + r() * .3), bend = (r() - .5) * 40;
+      g.strokeStyle = '#8f9a58'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(x, H); g.quadraticCurveTo(x + bend * .2, (H + top) / 2, x + bend, top); g.stroke();
+      g.fillStyle = r() < .5 ? '#c9b56c' : '#a9a25e'; g.beginPath(); g.ellipse(x + bend + bend * .12, top + 14, 4.5, 16, bend * .012, 0, Math.PI * 2); g.fill();
+    } }
+  // 11: curly dock and teasel — tall rust-brown seed spikes and spiny teasel heads over a few broad leaves
+  { const r = rnd(163), x0 = CW * 11;
+    for (let k = 0; k < 7; k++) { g.fillStyle = r() < .5 ? '#5c6e36' : '#6b6a34'; g.beginPath(); g.ellipse(x0 + CW * (.15 + r() * .7), H - 10 - r() * 14, 18, 5, (r() - .5) * .8, 0, Math.PI * 2); g.fill(); }
+    for (let k = 0; k < 6; k++) {
+      const x = x0 + CW * (.15 + r() * .7), top = H * (.04 + r() * .2), teasel = r() < .4;
+      g.strokeStyle = teasel ? '#8a7a52' : '#7a4a2a'; g.lineWidth = 2.4; g.beginPath(); g.moveTo(x, H); g.lineTo(x + (r() - .5) * 14, top); g.stroke();
+      if (teasel) { g.fillStyle = '#9c8456'; g.beginPath(); g.ellipse(x, top + 6, 7, 13, 0, 0, Math.PI * 2); g.fill(); g.strokeStyle = '#a89462'; g.lineWidth = 1.2; for (let q = 0; q < 5; q++) { g.beginPath(); g.moveTo(x, top + 14); g.lineTo(x + (q - 2) * 9, top + 30); g.stroke(); } }
+      else for (let j = 0; j < 22; j++) { g.fillStyle = ['#8a3e22', '#9c4a26', '#74361e'][j % 3]; g.beginPath(); g.ellipse(x + (r() - .5) * 14 * (j / 22 + .3), top + j * 4.2, 3.2, 2.4, 0, 0, Math.PI * 2); g.fill(); }
+    } }
   // the solid white corner (bottom-left: texture (0, 0) with the image flipped) for non-card geometry
   g.fillStyle = '#ffffff'; g.fillRect(0, H - 4, 4, 4);
   return cv;
@@ -118,13 +161,23 @@ export function grassMaterial(renderer, uTime, msaa = true) {
         #ifdef USE_INSTANCING
         vMapUv.x += iCell * ${CELL_U.toFixed(6)};   // [plants phase 3] a ground-cover tuft's own card (GroundCover: one mesh, many plants)
         #endif`)
-      .replace(anchor('#include <beginnormal_vertex>'), '#include <beginnormal_vertex>\nvCard = uv.x > .004 ? 1. : 0.;')
-      .replace(anchor('#include <common>'), '#include <common>\nvarying float vCard;\n#ifdef USE_INSTANCING\nattribute float iCell;\n#endif');
+      .replace(anchor('#include <beginnormal_vertex>'), '#include <beginnormal_vertex>\nvCard = uv.x > .004 ? 1. : 0.; vTip = clamp((uv.y - .03) / .96, 0., 1.);')
+      .replace(anchor('#include <common>'), '#include <common>\nvarying float vCard; varying float vTip;\n#ifdef USE_INSTANCING\nattribute float iCell;\n#endif');
     // the cards lit as the ground under them (facing up), whichever side faces the camera
-    shader.fragmentShader = shader.fragmentShader.replace(anchor('#include <common>'), '#include <common>\nvarying float vCard;')
-      .replace(anchor('#include <normal_fragment_begin>'), '#include <normal_fragment_begin>\nif (vCard > .5) normal = normalize((viewMatrix * vec4(0., 1., 0., 0.)).xyz);');
+    shader.fragmentShader = shader.fragmentShader.replace(anchor('#include <common>'), '#include <common>\nvarying float vCard; varying float vTip;')
+      .replace(anchor('#include <normal_fragment_begin>'), '#include <normal_fragment_begin>\nif (vCard > .5) normal = normalize((viewMatrix * vec4(0., 1., 0., 0.)).xyz);')
+      // [vivid, 29 Nov] (the Zwift reference's verge): each blade dark at its root and bright at its tip, and the tips
+      // glowing yellow-green with the sun behind them
+      .replace(anchor('#include <opaque_fragment>'), `if (vCard > .5) {
+        outgoingLight *= mix(.55, 1.12, smoothstep(.0, .75, vTip));
+        #if NUM_DIR_LIGHTS > 0
+          float gB = pow(max(dot(normalize(-vViewPosition), directionalLights[0].direction), 0.), 3.);
+          outgoingLight += diffuseColor.rgb * directionalLights[0].color * RECIPROCAL_PI * (vTip * vTip) * (.12 + gB * .9);
+        #endif
+      }
+      #include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => `grass-cards-4-${msaa}`;
+  m.customProgramCacheKey = () => `grass-cards-5-${msaa}`;
   return m;
 }
 

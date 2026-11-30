@@ -22,6 +22,12 @@ const BASE_ENUM = TONE === 'agx' ? THREE.AgXToneMapping : TONE === 'aces' ? THRE
 
 /** [render wave 3, V9] Neutral's retune of an ACES-era grade (× the grade's saturation and exposure). */
 export const NEUTRAL_RETUNE = { exposure: 1.22, saturation: .88 };
+/**
+ * [vivid, 29 Nov] The Zwift look (user: "the vibe we're going for is Zwift", a reference screenshot): bright
+ * yellow-lime greens and deep blacks. On every map's grade: foliage and warm colours more saturated (greys, sky and
+ * stone left be), greens turned a little toward yellow, more S-curve contrast, the black lift mostly gone.
+ */
+export const VIVID = { foliage: .3, lime: .22, contrast: .1, lift: .35 };
 
 /** The grade's GLSL (a CustomToneMapping that runs the base curve first). */
 function gradeChunk({ saturation = 1.15, contrast = .16, warm = .4, lift = .015, shadows = null, highlights = null, split = .5 } = {}) {
@@ -32,6 +38,12 @@ function gradeChunk({ saturation = 1.15, contrast = .16, warm = .4, lift = .015,
     vec3 c = ${BASE}( color );
     float l = dot( c, vec3( .2126, .7152, .0722 ) );
     c = max( vec3( 0. ), mix( vec3( l ), c, ${f(saturation)} ) );
+    { // ([vivid] foliage and warm colours: those above blue — not the sky, greys or stone; greens toward lime)
+      float fol = smoothstep( .0, .1, max( c.g, c.r ) - c.b ) * smoothstep( .02, .12, max( c.r, max( c.g, c.b ) ) - min( c.r, min( c.g, c.b ) ) );
+      c = max( vec3( 0. ), mix( vec3( l ), c, 1. + ${f(VIVID.foliage)} * fol ) );
+      float gr = smoothstep( .0, .06, c.g - max( c.r, c.b ) );
+      c.r += ( c.g - c.r ) * ${f(VIVID.lime)} * gr;
+    }
     vec3 g = pow( c, vec3( 1. / 2.2 ) );
     g = mix( g, g * g * ( 3. - 2. * g ), ${f(contrast)} );
     g = g * ( 1. - ${f(lift)} ) + ${f(lift)};
@@ -52,6 +64,7 @@ export const grade = {
       const n = { ...NEUTRAL_RETUNE, ...(opts.neutral || {}) };
       opts = { ...opts, saturation: (opts.saturation ?? 1.15) * n.saturation, exposure: (opts.exposure ?? 1) * n.exposure };
     }
+    opts = { ...opts, contrast: (opts.contrast ?? .16) + VIVID.contrast, lift: (opts.lift ?? .015) * VIVID.lift };   // ([vivid])
     THREE.ShaderChunk.tonemapping_pars_fragment = ORIG.replace(DEFAULT, gradeChunk(opts));
     r.toneMapping = THREE.CustomToneMapping;
     world.lightTune = { sun: opts.sun ?? 1.12, sky: opts.sky ?? .9, exposure: opts.exposure ?? 1 };

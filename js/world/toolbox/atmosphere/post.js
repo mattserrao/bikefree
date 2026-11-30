@@ -249,7 +249,7 @@ export class PostFX {
       depthTest: false, depthWrite: false,
     });
     this.composite = new THREE.ShaderMaterial({
-      uniforms: { tScene: { value: null }, tBloom: { value: null }, uBloom: { value: .32 }, uVignette: { value: .22 }, uWarm: { value: 0 }, tExpo: { value: null }, uExpoOn: { value: 0 }, ...inkUniforms() },
+      uniforms: { tScene: { value: null }, tBloom: { value: null }, uBloom: { value: .32 }, uVignette: { value: .22 }, uWarm: { value: 0 }, tExpo: { value: null }, uExpoOn: { value: 0 }, uFlare: { value: new THREE.Vector4() }, ...inkUniforms() },
       vertexShader: quadVertex,
       fragmentShader: /* glsl */`
         #include <packing>
@@ -262,12 +262,29 @@ export class PostFX {
         ${mblurChunk}
         uniform sampler2D tShaft; uniform float uShaft; uniform float uDither;
         uniform sampler2D tExpo; uniform float uExpoOn;
+        uniform vec4 uFlare;   // [vivid] the sun on screen (uv), strength, aspect
+        // [vivid, 29 Nov] riding into the sun (the Zwift reference): a warm halo round it and a few faint ghosts along the
+        // line through the centre — analytic, in this pass (no texture, no extra pass)
+        vec3 bfFlare(vec2 uv) {
+          vec2 sp = uFlare.xy, toC = vec2(.5) - sp, A = vec2(uFlare.w, 1.);
+          // (how much of the sun is showing: sky depth at five taps round it — none behind a hill or a crown)
+          float vis = 0.;
+          for (int k = 0; k < 5; k++) { vec2 o = k == 0 ? vec2(0.) : vec2(k == 1 ? .012 : k == 2 ? -.012 : 0., k == 3 ? .012 : k == 4 ? -.012 : 0.); vis += step(.99999, texture2D(tDepth, clamp(sp + o, .001, .999)).x); }
+          vis /= 5.; if (vis <= 0.) return vec3(0.);
+          float dd = length((uv - sp) * A);
+          vec3 f = vec3(1., .82, .55) * (exp(-dd * 9.) * .1 + exp(-dd * 30.) * .45);
+          float g1 = smoothstep(.07, .03, length((uv - (sp + toC * .7)) * A)), g2 = smoothstep(.04, .015, length((uv - (sp + toC * 1.3)) * A));
+          float g3 = smoothstep(.12, .09, length((uv - (sp + toC * 1.75)) * A)) - smoothstep(.09, .06, length((uv - (sp + toC * 1.75)) * A));
+          f += vec3(.55, .75, 1.) * g1 * .05 + vec3(1., .7, .45) * g2 * .07 + vec3(.6, 1., .7) * max(g3, 0.) * .04;
+          return f * uFlare.z * vis;
+        }
         void main() {
           vec3 c0 = texture2D(tScene, vUv).rgb, c = uMB.x > 0. ? mblur(tScene, vUv, c0) : c0;
           c = casSharpen(tScene, vUv, c);
           if (uAOOn > 0.) c *= aoUp(vUv, inkZ(vUv));
           if (uAtmo.w > 0. && texture2D(tDepth, vUv).x < .99999) c = applyAtmo(c, vUv, inkZ(vUv));
           if (uShaft > 0.) c += texture2D(tShaft, vUv).rgb * uShaft;
+          if (uFlare.z > 0.) c += bfFlare(vUv) * uSunCol;
           c = applyInk(c, vUv) + texture2D(tBloom, vUv).rgb * uBloom;
           // [render wave 3, V8] the eye's adaptation: the quick mean against the slow one, ×0.7, within ±0.5 stop
           if (uExpoOn > 0.) { vec2 e = texelFetch(tExpo, ivec2(0), 0).rg; c *= exp2(clamp((e.y - e.x) * .7, -.5, .5)); }
@@ -685,7 +702,7 @@ export class PostFX {
     }
     const A = top;
     const cu = this.composite.uniforms;
-    cu.uShaft.value = 0;
+    cu.uShaft.value = 0; cu.uFlare.value.z = 0;
     if (this.atmo?.shafts > 0) {
       // the sun on screen (only when it's in front of the camera and near the frame)
       const sp = this._sunScreen ||= new THREE.Vector3();
@@ -699,6 +716,9 @@ export class PostFX {
         S.uFirst.value = 0; S.tSrc.value = C.texture; this._pass(this.shaftMat, D);
         const edge = 1 - Math.min(1, Math.max(0, Math.hypot(sp.x, sp.y) - .6) / 1);
         cu.tShaft.value = D.texture; cu.uShaft.value = this.atmo.shafts * edge;
+        // ([vivid] the halo and ghosts: the sun on screen, fading as it leaves the frame; not behind a hill or a crown —
+        // the shader checks the sky's depth round it)
+        if (Math.abs(sp.x) < 1.1 && Math.abs(sp.y) < 1.1) cu.uFlare.value.set(sp.x * .5 + .5, sp.y * .5 + .5, 1.6 * edge * (this.atmo.flare ?? 1), this._size[0] / this._size[1]);
       }
     }
     this._adapt(target, opts.autoExposure !== false);

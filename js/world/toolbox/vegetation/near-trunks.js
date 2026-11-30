@@ -108,15 +108,16 @@ function barkMaterial(bark) {
       .replace(anchor('#include <map_fragment>'), `#include <map_fragment>
         {
           // moss on the north (−z) side, low; the foot darker where it's damp and splashed with soil
-          float north = smoothstep(-.1, .75, -vWN.z), low = 1. - smoothstep(1.5, 7., vYb);
-          float mo = north * (.35 + .65 * low) * smoothstep(.25, .6, diffuseColor.g + .15);
-          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.29, .36, .17) * (.8 + diffuseColor.g), mo * .55);
+          // ([vivid, 29 Nov] darker and duller, and less of it: under the vivid grade the olive read as the grass's lime)
+          float north = smoothstep(-.1, .75, -vWN.z), low = 1. - smoothstep(1., 4., vYb);
+          float mo = north * (.25 + .75 * low) * smoothstep(.25, .6, diffuseColor.g + .15);
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.19, .21, .13) * (.8 + diffuseColor.g), mo * .3);
           diffuseColor.rgb *= mix(.8, 1., smoothstep(-.1, 1.1, vYb));
           // the card's own grade (its shade under the canopy), so the two trunks stay one shade across the swap
           diffuseColor.rgb = treeGrade(diffuseColor.rgb, 1., vYb);
         }`);
   };
-  m.customProgramCacheKey = () => `near-trunk-3-${bark}`;
+  m.customProgramCacheKey = () => `near-trunk-4-${bark}`;
   return m;
 }
 
