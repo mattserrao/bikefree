@@ -8,7 +8,7 @@ import { normalizeScene, lifeKit } from './toolbox/scene-schema.js';
 import { ForestPlanner, TILE_M, makeClearings } from './toolbox/vegetation/forest.js';
 import { TreeEngine, packKit } from './toolbox/vegetation/tree-engine.js';
 import { makeEndlessTrees } from './toolbox/vegetation/endless-trees.js';   // [suite]
-import { pickVariant } from './toolbox/vegetation/upstate-trees.js';   // [one tree kit]
+import { pickVariant, makeUpstateTrees } from './toolbox/vegetation/upstate-trees.js';   // [one tree kit]
 import { grassCard, grassMaterial, CARD } from './toolbox/landscape/grass-cards.js';   // [suite]
 import { MeshBuilder } from './toolbox/core/mesh-builder.js';   // [suite]
 import { recordsFromMatrices, plantTile } from './toolbox/vegetation/planting.js';   // [blocks]
@@ -75,6 +75,8 @@ export const SCENERY_QUALITY = {
 };
 
 /** Bundled style-C coastal scene. No tile/imagery requests, including offline. */
+const phoneUA = () => typeof navigator !== 'undefined' && PHONE_UA.test(navigator.userAgent || '');
+
 /** [one tree kit] A pack tree model's name → the common (CNY) kit's species: by the name's stem, its number picking
  *  between two where the stem has two. */
 const COMMON_FOR = {
@@ -1297,7 +1299,17 @@ export class StylizedTerrain {
     // [one tree kit, 29 Nov] (user: "Ensure all trees are using the same tree kit from CNY") every scene's pack trees
     // drawn as the common kit's species — CNY's grown hardwoods and conifers — by the model's name (commonFor), a
     // scene's suite.trees naming its own; the planners keep their names, sizes and spacing
-    const common = makeEndlessTrees(), named = this.config.suite?.trees || {};
+    const common = makeEndlessTrees(), named = { ...(this.config.suite?.trees || {}), ...(this.config.trees?.species || {}) };
+    // ([species, 29 Nov] a scene's own species — "trees": { "species": { packName: kitSpecies } } — the desert kit's too:
+    //  Zion's cottonwoods and ash, Yosemite's ponderosa — built only for the names it uses)
+    // (and the park kit's — London plane, pin oak, elm, tupelo — for the city's street trees)
+    const city = !!(this.landscape?.city || this.config.cityData);
+    const extra = new Set([...Object.values(named), ...(city ? STREET_TREES : [])].filter((sp) => !common.species[sp]));
+    if (extra.size) {
+      const d = makeUpstateTrees({ desert: true, only: extra, shapes: !phoneUA() });
+      const pk = [...extra].some((n) => !d.species[n]) ? makeUpstateTrees({ park: true, only: new Set() }) : { species: {} };
+      for (const n of extra) { const sp = d.species[n] || pk.species[n]; if (sp) common.species[n] = sp; }
+    }
     for (const name of Object.keys(kit.species)) { const sp = named[name] || commonFor(name); if (common.species[sp]) kit.species[name] = common.species[sp]; }
     // (the packs' saplings and alders — small trees the packs file as understory: the kit's small trees)
     // (planted at the pack model's own height: their size is the point)
@@ -1308,7 +1320,7 @@ export class StylizedTerrain {
       g.computeBoundingBox?.(); const h = g.boundingBox ? g.boundingBox.max.y : 3;
       kit.species[name] = C; delete kit.understory[name]; this._sizeFix[name] = h / (C.h || 6);
     }
-    if (this.landscape?.city || this.config.cityData) for (const n of STREET_TREES) if (common.species[n]) kit.species[n] ||= common.species[n];   // (the city's street trees)
+    if (city) for (const n of STREET_TREES) if (common.species[n]) kit.species[n] ||= common.species[n];   // (the city's street trees)
     this._commonKit = common;
     // ([zwift-look] a scene's near band — "trees": { "nearM" } — its trees inside it drawn as their grown models)
     const phone = typeof navigator !== 'undefined' && PHONE_UA.test(navigator.userAgent || '');   // ([review 27 Nov] W15: graph/device.js)

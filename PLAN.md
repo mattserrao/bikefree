@@ -2392,3 +2392,12 @@ config (TOOLBOX.md → *Zwift look*). NYC has them all.
 - Saplings/alders filed as understory become the kit's small trees at the pack model's height.
 - Grown models near the road by default (nearM 50, as CNY; a scene's own nearM still wins — Going-to-the-Sun keeps 0).
 - Main menu: "Force update" at the bottom (unregisters the service worker, clears the app caches — offline tiles and route pictures kept — and reloads).
+
+### Tree species, phase 0 (one-tree-kit; claude/tree-kit-action-plan.md items 1–6)
+- Out West arid (user: "more desert and arid"): the pinyon-juniper, upper-bench and plateau communities plant a scattered juniper at most (trees .02–.025, no groves), shrubs and cacti up; no ponderosa, Gambel oak or mahogany planted (or built); far terrain's woodland tint 0.75 → 0.3. Trees stay along the creek/washes and in town.
+- Zion: Fremont cottonwood and Arizona ash (velvet ash stand-in) on the floor, pinyon, Utah juniper and ponderosa — scene `trees.species`, the desert kit's species built only for the names used.
+- Yosemite: ponderosa, fir, Gambel oak (until California black oak is built).
+- Pittsburgh routes: no balsam fir; woods beech, sugar/red maple, red oak, black cherry (ash0 → cherry); street trees London plane, pin oak, Callery pear, red maple.
+- PGH map: its own treeMix (city preset, parkTrees on): plane/pin oak/pear/red maple streets, oak–maple–cherry woods with tupelo, willow/red maple/birch banks.
+- Emerald ash borer (CNY, SKAN, PGH): live white ash 2–4 %, ash snags in the woods, hedgerows and wet ground, none on streets.
+- Known: summer maps' stage 0 still has a few turned leaves (pear .1, tupelo .3) — red flecks in summer; the desert ponderosa is the faceted Out West style.

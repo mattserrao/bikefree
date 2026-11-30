@@ -751,12 +751,13 @@ export class GraphCity {
     // ([test ride 28 Nov] "pine trees": more of the woods and hedgerows evergreen — white pine stands and hemlock in the
     //  upstate woods, a pine in the hedgerows — and the white pine itself fuller: upstate-trees.js whitePine)
     const MIX = {
-      woods: [['sugarmaple', 26], ['redoak', 14], ['beech', 9], ['whiteash', 11], ['blackcherry', 7], ['redmaple', 9], ['whitepine', 14], ['hemlock', 10], ['birch', 3]],
-      wet: [['redmaple', 40], ['willow', 28], ['whiteash', 20], ['birch', 12]],
-      hedge: [['whiteash', 20], ['blackcherry', 22], ['redmaple', 15], ['sugarmaple', 15], ['redoak', 10], ['hemlock', 6], ['whitepine', 7]],
+      // ([species, 29 Nov] the emerald ash borer: live white ash cut to a few per cent, the dead ash standing as snags)
+      woods: [['sugarmaple', 29], ['redoak', 16], ['beech', 10], ['whiteash', 3], ['snag', 4], ['blackcherry', 9], ['redmaple', 11], ['whitepine', 14], ['hemlock', 10], ['birch', 3]],
+      wet: [['redmaple', 50], ['willow', 32], ['whiteash', 4], ['snag', 4], ['birch', 14]],
+      hedge: [['whiteash', 4], ['snag', 4], ['blackcherry', 28], ['redmaple', 20], ['sugarmaple', 18], ['redoak', 12], ['hemlock', 6], ['whitepine', 8]],
       yard: [['sugarmaple', 35], ['redmaple', 20], ['redoak', 10], ['birch', 10], ['whitepine', 10], ['spruce', 10], ['blackcherry', 5]],
-      street: [['sugarmaple', 40], ['redmaple', 30], ['whiteash', 10], ['redoak', 20]],
-      pasture: [['sugarmaple', 40], ['redoak', 35], ['whiteash', 15], ['willow', 10]],
+      street: [['sugarmaple', 45], ['redmaple', 33], ['redoak', 22]],
+      pasture: [['sugarmaple', 46], ['redoak', 40], ['whiteash', 3], ['willow', 11]],
       orn: [['jmaple', 16], ['crabapple', 15], ['redbud', 14], ['fdogwood', 14], ['serviceberry', 12], ['pear', 9], ['bluespruce', 12], ['arborvitae', 10], ['birchclump', 14]],   // ([tester feedback 29 Nov] + redbud, flowering dogwood, serviceberry, pear)
       arbor: [['arborvitae', 1]],
       ...(this.profile.treeMix || {}),   // (a map's own mix by role: NYC's park — elms, London planes, oaks, tupelo)

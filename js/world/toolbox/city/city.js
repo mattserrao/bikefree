@@ -89,7 +89,8 @@ const PPG_GLASS = [new THREE.Color('#7f97a6'), new THREE.Color('#a9bcc6')];
 
 
 /** [one tree kit] The street trees' species (the common kit's): a city scene's tree engine carries these too. */
-export const STREET_TREES = ['redmaple', 'pear', 'sugarmaple', 'redoak', 'redmaple', 'whiteash', 'pear', 'blackcherry'];
+// ([species, 29 Nov] Pittsburgh's streets: London plane, pin oak, Callery pear, red maple — no ash, the emerald ash borer's)
+export const STREET_TREES = ['plane', 'pinoak', 'pear', 'redmaple', 'plane', 'redmaple', 'pinoak', 'pear'];
 
 export class CityScene {
   /** `deferred` ([F30]): don't build now — `this.job` builds it (the same steps), for the caller to run in frame slices. */
@@ -1300,7 +1301,7 @@ export class CityScene {
         for (const t of list) {
           const pos = new THREE.Vector3().setFromMatrixPosition(t.m), sp = STREET[Math.floor(t.seed * 7919) % STREET.length];
           const S = sp0[sp]; if (!S) continue;
-          const H = (sp === 'pear' ? 9.5 : 12) * (.85 + t.seed * .3) * (t.sy || 1), s = H / (S.h || 15);
+          const H = (sp === 'pear' ? 9.5 : sp === 'plane' ? 14 : 12) * (.85 + t.seed * .3) * (t.sy || 1), s = H / (S.h || 15);
           recs.push({ x: pos.x, y: pos.y, z: pos.z, sp, v: pickVariant(S, 0, (t.seed * 977) % 1), s, rot: t.seed * 40 });
         }
         plant(`street:${key}`, recs);
