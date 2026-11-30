@@ -811,9 +811,14 @@ function outlineBuilding(R, w, L, wall, roofC, st) {
   const gv = Math.min(hi + .15, lo + 1.2);
   const top = gv + R.floors * R.floorH + .3;
   let cx = 0, cz = 0; for (const [x, z] of pts) { cx += x; cz += z; } cx /= pts.length; cz /= pts.length;
+  // (which way the outline runs, from its signed area — not each wall against the centre: an L, U or notched outline's
+  //  inner walls face the centre, so they were turned inside out and culled, leaving the far walls' backs standing as
+  //  thin slabs — user, 29 Nov: "the orange slabs" on PGH's South Side)
+  let A2 = 0; for (let i = 0; i < pts.length; i++) { const a = pts[i], b = pts[(i + 1) % pts.length]; A2 += a[0] * b[1] - b[0] * a[1]; }
+  const flip = A2 > 0;   // (outward's normal (-tz, tx) points out of a run with negative signed area)
   for (let i = 0; i < pts.length; i++) {
     let p = pts[i], q = pts[(i + 1) % pts.length];
-    if (!outward(p, q, cx, cz)) [p, q] = [q, p];
+    if (flip) [p, q] = [q, p];
     const len = Math.hypot(q[0] - p[0], q[1] - p[1]);
     const bb = bays(len, R.windows, R.bayM);
     w.set({ code: R.wall, col: toU8(wall), win: len > 2 ? [R.floorH, bb.w, gv - lo, R.windows + 16 * 15 + 256 * ((R.shutters ? F.SHUTTERS : 0) | F.SPARSE)] : [0, 0, 0, 0], L: len });
@@ -823,6 +828,18 @@ function outlineBuilding(R, w, L, wall, roofC, st) {
   const area = R.area, flatRoof = area > 260;
   const apex = [cx, top + (flatRoof ? .25 : Math.min(3.5, Math.sqrt(area) * .22)), cz];
   w.set({ code: flatRoof ? S.R_FLAT : R.roof, col: toU8(roofC), win: [0, 0, 0, 0], L: 10 });
+  // (a concave outline's flat roof: the outline itself, triangulated — a fan from the centre would span its notches)
+  const convex = pts.every((p, i) => { const q = pts[(i + 1) % pts.length], r = pts[(i + 2) % pts.length]; const c = (q[0] - p[0]) * (r[1] - q[1]) - (q[1] - p[1]) * (r[0] - q[0]); return A2 > 0 ? c >= -1e-6 : c <= 1e-6; });
+  if (!convex) {
+    const v2 = pts.map(([x, z]) => new THREE.Vector2(x, z)), tris = THREE.ShapeUtils.triangulateShape(v2, []), y = top + .02;
+    w.set({ code: S.R_FLAT, col: toU8(roofC), win: [0, 0, 0, 0], L: 10 });
+    for (const [i, j, k] of tris) {
+      const tri = [[pts[i][0], y, pts[i][1]], [pts[j][0], y, pts[j][1]], [pts[k][0], y, pts[k][1]]];
+      if (crossN(tri)[1] < 0) tri.reverse();
+      w.poly(tri, [[0, 0], [1, 0], [0, 1]]);
+    }
+    return { lo, gv, top };
+  }
   for (let i = 0; i < pts.length; i++) {
     const a = pts[i], b = pts[(i + 1) % pts.length];
     const ex = (p) => { const dx = p[0] - cx, dz = p[1] - cz, Lr = Math.hypot(dx, dz) || 1; return [p[0] + dx / Lr * .4, p[1] + dz / Lr * .4]; };

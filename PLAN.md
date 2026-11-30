@@ -2401,3 +2401,4 @@ config (TOOLBOX.md → *Zwift look*). NYC has them all.
 - PGH map: its own treeMix (city preset, parkTrees on): plane/pin oak/pear/red maple streets, oak–maple–cherry woods with tupelo, willow/red maple/birch banks.
 - Emerald ash borer (CNY, SKAN, PGH): live white ash 2–4 %, ash snags in the woods, hedgerows and wet ground, none on streets.
 - Known: summer maps' stage 0 still has a few turned leaves (pear .1, tupelo .3) — red flecks in summer; the desert ponderosa is the faceted Out West style.
+- PGH "orange slabs" fixed: outline-only kit buildings (no rects; L/U/notched OSM outlines) oriented their walls each against the centroid, so a concave outline's inner walls turned inside out and were culled — only the far walls' backs showed, as thin orange slabs. Walls now follow the outline's signed area; a concave outline gets a triangulated flat roof (assemble.js outlineBuilding).
