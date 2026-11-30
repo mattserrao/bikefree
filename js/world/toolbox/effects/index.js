@@ -62,6 +62,8 @@ export function installEffects(world, cfg = {}) {
     /** [render wave 4] an installed effect's handle (water: { planar }), or null; off counts as none */
     handle(name) { const e = on.find((x) => x.name === name && !x.off); return e ? e.h : null; },
     tick(t, dt) { for (const e of on) if (!e.off) e.h.tick?.(t, dt); },
+    /** [perf wave A, #10] the passes effects draw before the frame (the water's reflection), drawn now — the frame audit counts them */
+    prepass() { for (const e of on) if (!e.off) e.h.prepass?.(); },
     /** Turn one effect off or on (the graphics menu): it stops ticking and hides what it draws. */
     set(name, v) { for (const e of on) if (e.name === name) { e.off = !v; e.h.setVisible?.(!!v); } },
     *tileJob(tile) { for (const e of on) if (e.h.tileJob) yield* e.h.tileJob(tile); },

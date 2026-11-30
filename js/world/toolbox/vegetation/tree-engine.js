@@ -29,6 +29,7 @@ import { makeLeafTexture } from './upstate-trees.js';
 import { withBarkDetail } from './near-trunks.js';
 import { impostorMaterial, ANGLES } from './impostor-material.js';
 import { calibrateCards } from './card-match.js';   // [tree-match 29 Nov] the cards' colour matched to their models   // [review 27 Nov] the impostor cards' shader (T14)
+import { ruleTrees } from './tree-rules.js';   // [tree-look 30 Nov] the world-wide planting rules (half the trees, 25 % bigger, giants towering)
 import { anchor } from '../core/shader-patch.js';   // [review 27 Nov] T8: a missing shader anchor throws
 
 // m: [near end, mid end] per quality; FADE: the crossfade's half width; IMP_END: where the impostors stop (the
@@ -87,8 +88,10 @@ const FT = .6;           // s: a swap's dissolve
 // (the road ridden, setCorridor) only the trees within CORRIDOR_M of it are grown models — every other tree stays its
 // card at any distance — and those swap well ahead (REACH × the near band), where a tree is small on screen; the
 // dissolve then happens far from the rider instead of in the foreground.
-const CORRIDOR_M = 14;
+const CORRIDOR_M = 20;   // ([tree-look 30 Nov] 14 → 20: the trees 25 % bigger — a crown over the road had stayed its magnified card; half as many trees, so about as many grown)
 export const REACH = 2.4;
+/** [perf wave A, #3] the card attributes uploaded by range (iS, the tiers' state, always whole) */
+const IMP_RANGED = ['iA', 'iB', 'iT', 'iC', 'iL', 'iH'];
 const STEP = 2.5;        // m: the camera moves this far between re-sorts (or turns ~3.5°)
 /** A tree's swap jitter (0–1) from its position — the same in the shaders (teJ). */
 // (a hash of the position on a 25 cm grid, small numbers only: the GPU's float maths gives the same answer for the
@@ -564,19 +567,69 @@ export class TreeEngine {
       delete this.impGeo._maxInstanceCount;
     }
     let k = 0;
+    this._blocks = new Map(); this._free = [];
     for (const [key, list] of this.tiles) {
-      const born = this._born.get(key) ?? -99;
-      for (const t of list) {
-        const e = t.e; if (!e.imp) continue;
-        this.iA.set([t.x, t.y, t.z, t.rot], k * 4); this.iB.set([e.imp.half * 2 * t.s, e.imp.top * t.sy, e.imp.row, t.tint + 10 * (t.grade || 0)], k * 4); this.iT[k] = born; this.iC[k] = t.cut || 0; this.iL[k * 2] = t.lean ? t.lean[0] : 0; this.iL[k * 2 + 1] = t.lean ? t.lean[1] : 0;
-        const H = t.hue; this.iH[k * 3] = H ? H[0] : 1; this.iH[k * 3 + 1] = H ? H[1] : 1; this.iH[k * 3 + 2] = H ? H[2] : 1;
-        this.iS[k * 2] = t.ts ?? -1e9; this.iS[k * 2 + 1] = t.tier === 2 ? 1 : 0; t.ik = k; k++;
-      }
+      const k0 = k;
+      k = this._writeCards(key, list, k);
+      this._blocks.set(key, { start: k0, len: k - k0 });
     }
+    this._used = k;
     this.impGeo.instanceCount = k;
+    for (const a of IMP_RANGED) this.impGeo.attributes[a].clearUpdateRanges?.();
     this.impGeo.attributes.iA.needsUpdate = true; this.impGeo.attributes.iB.needsUpdate = true; this.impGeo.attributes.iT.needsUpdate = true; this.impGeo.attributes.iS.needsUpdate = true; this.impGeo.attributes.iC.needsUpdate = true; this.impGeo.attributes.iL.needsUpdate = true; this.impGeo.attributes.iH.needsUpdate = true;
     this._at = null;   // (the tiers: a re-sort now)
     this.stats.far = k;
+  }
+
+  /** A tile's cards written from slot k on (its trees with a photo); returns the next free slot. */
+  _writeCards(key, list, k) {
+    const born = this._born.get(key) ?? -99;
+    for (const t of list) {
+      const e = t.e; if (!e.imp) continue;
+      this.iA.set([t.x, t.y, t.z, t.rot], k * 4); this.iB.set([e.imp.half * 2 * t.s, e.imp.top * t.sy, e.imp.row, t.tint + 10 * (t.grade || 0)], k * 4); this.iT[k] = born; this.iC[k] = t.cut || 0; this.iL[k * 2] = t.lean ? t.lean[0] : 0; this.iL[k * 2 + 1] = t.lean ? t.lean[1] : 0;
+      const H = t.hue; this.iH[k * 3] = H ? H[0] : 1; this.iH[k * 3 + 1] = H ? H[1] : 1; this.iH[k * 3 + 2] = H ? H[2] : 1;
+      this.iS[k * 2] = t.ts ?? -1e9; this.iS[k * 2 + 1] = t.tier === 2 ? 1 : 0; t.ik = k; k++;
+    }
+    return k;
+  }
+  /**
+   * [perf wave A, #3] The cards of the tiles that came or went since the last update, in place: a tile keeps a block of
+   * slots; a gone tile's slots are collapsed (width 0, not drawn) and freed for the next tile that fits; a new tile takes
+   * a free block or the end. Only those slots are uploaded (addUpdateRange). It had rewritten and re-sent every card on
+   * the map for each tile that streamed in (~30 ms at 12k cards, up to once a second while riding).
+   * The whole rebuild (which also compacts) when the slots run out or a third of them have gone free.
+   */
+  _updateImpostors() {
+    const keys = this._dirtyKeys; this._dirtyKeys = new Set();
+    if (!this._blocks || !keys?.size) return this._rebuildImpostors();
+    const ranges = [];
+    const free = (key) => {
+      const b = this._blocks.get(key); if (!b) return;
+      this._blocks.delete(key);
+      for (let k = b.start; k < b.start + b.len; k++) { this.iB[k * 4] = 0; this.iB[k * 4 + 1] = 0; this.iS[k * 2 + 1] = 0; }
+      if (b.len) { this._free.push({ start: b.start, len: b.len }); ranges.push([b.start, b.len]); }
+    };
+    for (const key of keys) free(key);
+    let freeTotal = this._free.reduce((a, f) => a + f.len, 0);
+    for (const key of keys) {
+      const list = this.tiles.get(key); if (!list) continue;
+      let n = 0; for (const t of list) if (t.e.imp) n++;
+      let start = -1;
+      const fi = this._free.findIndex((f) => f.len >= n);
+      if (fi >= 0) { const f = this._free[fi]; start = f.start; f.start += n; f.len -= n; freeTotal -= n; if (!f.len) this._free.splice(fi, 1); }
+      else if (this._used + n <= this.impCap) { start = this._used; this._used += n; }
+      else return this._rebuildImpostors();   // (out of slots: grown and compacted)
+      this._writeCards(key, list, start);
+      this._blocks.set(key, { start, len: n });
+      if (n) ranges.push([start, n]);
+    }
+    if (freeTotal > this._used * .34 && this._used > 4000) return this._rebuildImpostors();
+    this.impGeo.instanceCount = this._used;
+    const A = this.impGeo.attributes;
+    for (const a of IMP_RANGED) { const at = A[a]; for (const [st, n] of ranges) at.addUpdateRange(st * at.itemSize, n * at.itemSize); at.needsUpdate = true; }
+    A.iS.needsUpdate = true;   // (all of it: the tiers' modes change anywhere, every re-sort — small)
+    this._at = null;
+    this.stats.far = this._used - freeTotal;
   }
 
   // ------------------------------------------------------------------ tiles
@@ -602,6 +655,9 @@ export class TreeEngine {
   }
 
   setTile(key, trees) {
+    // [tree-look 30 Nov] the world-wide rules (tree-rules.js), once per list, in place: every planner's trees thinned to
+    // half and grown, the giants towering — the caller's own list (shadow proxies, canopy shade) follows
+    ruleTrees(trees, (t) => { const e = this.index.get(`${t.sp}:${t.v || 0}`); return e ? e.box.max.y * (t.sy ?? t.s) : 0; });
     const list = [];
     for (const t of trees) {
       const e = this.index.get(`${t.sp}:${t.v || 0}`); if (!e) continue;
@@ -611,9 +667,10 @@ export class TreeEngine {
     // a tile that comes while the ride is under way dissolves in (its impostors; the first tiles are there at once)
     this._born.set(key, this._started && this.uTime.value > 3 ? this.uTime.value : -99);
     this.tiles.set(key, list);
+    (this._dirtyKeys ||= new Set()).add(key);
     this._dirty = true; this._at = null;
   }
-  removeTile(key) { this._born.delete(key); if (this.tiles.delete(key)) { this._dirty = true; this._at = null; } }
+  removeTile(key) { this._born.delete(key); if (this.tiles.delete(key)) { (this._dirtyKeys ||= new Set()).add(key); this._dirty = true; this._at = null; } }
 
   /**
    * [test ride 28 Nov] The road being ridden, as a polyline of points [x0, z0, x1, z1, …] from a little behind the
@@ -657,7 +714,9 @@ export class TreeEngine {
     if (!this._started && this.tiles.size) this._started = true;
     // (tiles arriving while riding: at most one rebuild a second — each one rewrites every card's data, ~30 ms; the new
     //  tile's cards dissolve in anyway)
-    if (this._dirty && (!this._started || this.uTime.value - (this._lastRebuild ?? -9) > 1)) { this._dirty = false; this._lastRebuild = this.uTime.value; this._rebuildImpostors(); }
+    // ([perf wave A, #3] now only the tiles that changed: _updateImpostors; the whole rebuild only when the slots run out
+    //  or a third of them have gone free)
+    if (this._dirty && (!this._started || this.uTime.value - (this._lastRebuild ?? -9) > 1)) { this._dirty = false; this._lastRebuild = this.uTime.value; this._updateImpostors(); }
     camera.getWorldDirection(this._dir);
     if (this._at && this._at.distanceTo(camera.position) < STEP && this._dir.dot(this._lastDir) > .998 && !(this._fadeUntil && this.uTime.value > this._fadeUntil)) return;
     this._fadeUntil = 0;

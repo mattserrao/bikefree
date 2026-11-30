@@ -668,9 +668,11 @@ export class GraphCity {
     yield* this._farms(t); yield;
     yield* this._storefronts(t); yield;
     yield* this._lots(t); yield* this._lines(t);
+    yield;   // ([perf wave A, #2] the furniture's merge in a frame of its own: the job's last stretch had run ~18 ms past its slice)
     // the street furniture, fences and walls: one mesh (one draw call) for the tile
     if (t.kitM.count) { const m = gpuOnly(new THREE.Mesh(t.kitM.geometry(), this.kitMaterial)); m.name = `Street furniture ${t.key}`; m.castShadow = true; m.receiveShadow = true; this._add(t, m); }
     t.kitM = null;
+    yield;
     for (const { m } of t.meshes) freezeMatrix(m);   // (static: no per-frame matrix work)
     if (t.spots.length) this.world.tileSpots?.set(key, t.spots);
     t.building = false;
@@ -884,8 +886,9 @@ export class GraphCity {
     if (og?.touches(x0, z0, TILE)) yield* og.treesJob(x0, z0, TILE, out, this.treeKit, (x, z, r) => clearOf(x, z, r));
     // the land cover: woods (edges graded), wetland, hedgerows between fields, the odd pasture tree
     const step = 8;
+    let cells = 0;
     for (let x = x0 + step / 2; x < x0 + TILE; x += step) for (let z = z0 + step / 2; z < z0 + TILE; z += step) {
-      if (z === z0 + step / 2 && due()) yield;
+      if ((++cells & 7) === 0 && due()) yield;   // ([perf wave A, #2] every 8 cells: once a 50-cell column had run ~40 ms past its slice)
       const h1 = hash(Math.round(x * 3.1) * 92821 + Math.round(z * 1.7)), jx = x + (h1 - .5) * step * .9, jz = z + (hash(Math.round(x * 5.3) + Math.round(z * 7.9) * 31) - .5) * step * .9;
       const c = this.landAt(jx, jz), seed = Math.round(jx * 11) + Math.round(jz * 13) * 7, h2 = hash(seed * 1.31);
       if (c >= LAND.oldGrowth && c <= LAND.ogBlowdown) continue;   // (the hero area's: placed above)

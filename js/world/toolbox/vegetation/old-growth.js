@@ -33,6 +33,7 @@ import { grassAtlas } from '../landscape/grass-cards.js';
 import { decorateTreeMaterial } from '../packs/northern-rockies.js';
 import { ForestLife } from '../life/forest-life.js';
 import { NearTrunks, NearPlants, flareGeometry, flareMaterial } from './near-trunks.js';
+import { keepTree, growOf, ruleTree } from './tree-rules.js';   // [tree-look 30 Nov] the world-wide planting rules, applied here (the 3D trunks and root flares must match their cards)
 import { NEAR_TRUNK, NEAR_PLANT } from './tree-engine.js';
 import { LEAF_V } from './leaf-cards.js';
 import { HASH_GLSL } from '../materials/glsl-noise.js';   // [review 27 Nov] the shared sin-free hash and value noise
@@ -302,8 +303,11 @@ export class OldGrowth {
         const r1 = h2(i, j, 21), r2 = h2(i, j, 22), r3 = h2(i, j, 23), mixed = mixedAt(x, z);
         const snag = r3 < (mixed ? .08 : .03);
         const name = snag ? 'snag' : pick(MIX[code], r1);
-        const k = snag ? 1.2 + r2 * .35 : code === OG.old ? 1.02 + r2 * .26 : code === OG.blow ? .95 + r2 * .2 : .9 + r2 * .22;
-        out.push({ x, z, name, k, sy: k * (.95 + r3 * .1), v: snag ? Math.floor(r1 * 3) % 3 : variantOf(name, h2(i, j, 25)), rot: h2(i, j, 24) * 6.283, seed: i * 7919 + j * 131 + code, snag, code, d });
+        // [tree-look 30 Nov] half the dominants kept, the rest grown (the old growth's giants towering: tree-rules.js)
+        if (!keepTree(x, z)) continue;
+        const [gw, gh] = growOf(name);
+        const k0 = snag ? 1.2 + r2 * .35 : code === OG.old ? 1.02 + r2 * .26 : code === OG.blow ? .95 + r2 * .2 : .9 + r2 * .22, k = k0 * gw;
+        out.push({ x, z, name, k, sy: k0 * gh * (.95 + r3 * .1), v: snag ? Math.floor(r1 * 3) % 3 : variantOf(name, h2(i, j, 25)), rot: h2(i, j, 24) * 6.283, seed: i * 7919 + j * 131 + code, snag, code, d });
       }
     }
     return (this._doms = out);
@@ -313,7 +317,7 @@ export class OldGrowth {
       const S = SPACING[code], ci = Math.floor(x / S), cj = Math.floor(z / S);
       for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) {
         const i = ci + a, j = cj + b, px = (i + .3 + h2(i, j, code) * .4) * S, pz = (j + .3 + h2(i, j, code + 50) * .4) * S;
-        if (Math.hypot(px - x, pz - z) < R && this.land(px, pz) === code) return true;
+        if (Math.hypot(px - x, pz - z) < R && this.land(px, pz) === code && keepTree(px, pz)) return true;   // ([tree-look] a thinned-out one leaves room)
       }
     }
     return false;
@@ -330,10 +334,12 @@ export class OldGrowth {
     const self = this, sp = kit.species, us = kit.understory, half = this.half;
     const inTile = (x, z) => x >= x0 && x < x0 + size && z >= z0 && z < z0 + size;
     const trunks = [], plants = [], nt = self.nearTrunks(), np = self.nearPlants();
-    const put = (x, z, name, s, rot, seed, { sy = s, v = 0, deep = false, under = false } = {}) => {
+    const put = (x, z, name, s, rot, seed, { sy = s, v = 0, deep = false, under = false, dom = false } = {}) => {
       if (!(sp[name] || us[name])) return false;
       const rd = self.roadNear(x, z); if (rd && rd.d - rd.half < (under ? 2.5 : 4)) return false;   // (Thompson Road: the city's own rules)
-      const tr = { x, y: self.groundY(x, z) - (under ? .04 : .12), z, sp: name, v, s, sy, rot, tint: .9 + h2(seed, 3, 9) * .18, deep };
+      // [tree-look 30 Nov] the world-wide rules here, before the trunk's cut is sized (the dominants: in dominants())
+      if (!under && !dom) { const r0 = { x, z, sp: name, s, sy }; if (!ruleTree(r0, (q) => (sp[name]?.h || 0) * q.sy)) return false; s = r0.s; sy = r0.sy; }
+      const tr = { x, y: self.groundY(x, z) - (under ? .04 : .12), z, sp: name, v, s, sy, rot, tint: .9 + h2(seed, 3, 9) * .18, deep, ruled: true };
       // the hero woods' colour grade (tree-engine.js TREE_GRADE): its trees even gold, shaded below; the understory muted
       tr.grade = under ? 2 : isWood(self.land(x, z)) ? 1 : 0;
       // a fern or herb near a trail: 3D near the camera, its card farther off (near-trunks.js NearPlants)
@@ -352,7 +358,7 @@ export class OldGrowth {
     // ---- the dominants
     for (const t of this.dominants()) {
       if (!inTile(t.x, t.z) || !clear(t.x, t.z, 3)) continue;
-      put(t.x, t.z, t.name, t.k, t.rot, t.seed, { sy: t.sy, v: t.v, deep: t.d > 30 });
+      put(t.x, t.z, t.name, t.k, t.rot, t.seed, { sy: t.sy, v: t.v, deep: t.d > 30, dom: true });
     }
     if (due()) yield;
     // ---- poles, saplings, the floor's plants; the woods' edge against the meadows

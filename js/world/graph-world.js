@@ -35,6 +35,7 @@ import { SkyEnvironment } from './toolbox/atmosphere/environment.js';
 import { resolveMapDefinition } from './toolbox/map-definition.js';
 import { SURFACE_SUN, loadSurfaceDetail } from './toolbox/materials/surface-detail.js';
 import { MOBILE, PHONE_UA } from './graph/device.js';
+import { TileBatcher } from './graph/tile-batch.js';   // [perf wave B, #6]
 import { inRing, inRingGrown, inPairs } from './graph/poly.js';
 import { curvePoint, curve, deckSpans } from './graph/curves.js';
 import { planJunctions } from './graph/junction-plan.js';
@@ -445,6 +446,8 @@ export class GraphWorld {
     // frame on a phone)
     { const add = this.group.add.bind(this.group); this.group.add = (...objs) => { for (const o of objs) freezeMatrix(o); return add(...objs); }; }
     if (this.baked) receiveOnAdd(this.group);   // ([review 27 Nov] the live shadow on each mesh as it's added: _frame had walked both trees every 30 frames)
+    // [perf wave B, #6] the tiles' ground, roads, paint and road sides as one batch per material (graph/tile-batch.js)
+    this.tileBatch = new TileBatcher(this.group, { on: !MOBILE && !/[?&](qc|nobatch)=1/.test(globalThis.location?.search || '') });
 
     // the ground grid (fetched; the roads stream without it and the ground follows)
     this.ground = null;
@@ -683,6 +686,7 @@ export class GraphWorld {
     if (this.far) { this.scene.remove(this.far.mesh); this.far.dispose(); this.far = null; }
     this.post?.dispose(); this.post = null; this.env?.dispose(); this.groundCover?.dispose(); this.sky?.dispose();
     this.effects?.dispose();
+    this.tileBatch?.dispose();
     this.stop();
     this.disposed = true;
     this._ro?.disconnect();
@@ -1047,6 +1051,7 @@ export class GraphWorld {
       const P = m.geometry.attributes.position;
       for (let k = 0; k < P.count; k++) { const y = this._groundH(P.getX(k), P.getZ(k)); P.setY(k, y); t.gridH[k] = y; }
       P.needsUpdate = true; m.geometry.computeVertexNormals(); m.geometry.computeBoundingSphere();
+      this.tileBatch?.update(m);   // ([perf wave B, #6] the batch's copy too)
     }
   }
 
@@ -1283,7 +1288,7 @@ export class GraphWorld {
     if (this._tjob?.t === t) this._tjob = null;   // (a tile released while building: started again when it's wanted)
     if (this._sjob?.t === t) this._sjob = null;
     if (t.spillMesh) this._spillDirty = true;
-    for (const m of [t.roadMesh, t.paintMesh, t.groundMesh, t.bankMesh, t.spillMesh, ...(t.extra || []), ...(t.extraRoad || [])]) if (m) { this.group.remove(m); m.geometry.dispose(); }
+    for (const m of [t.roadMesh, t.paintMesh, t.groundMesh, t.bankMesh, t.spillMesh, ...(t.extra || []), ...(t.extraRoad || [])]) if (m) { this.tileBatch?.remove(m); this.group.remove(m); m.geometry.dispose(); }
     t.roadMesh = t.paintMesh = t.groundMesh = t.bankMesh = t.spillMesh = null; t.groundRows = false; t.extra = []; t.extraRoad = [];
     this._spillPending(t, false); this._spilled.delete(t); this._built.delete(t);
     t.built = false;
