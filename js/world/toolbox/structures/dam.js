@@ -17,7 +17,9 @@ export class Dams {
       for (const dam of places.dams || []) {
         if (dam.pts.length < 2) continue;
         const a = proj.toLocal(...dam.pts[0]), b = proj.toLocal(...dam.pts.at(-1));
-        const dx = b.x - a.x, dz = b.z - a.z, len = Math.hypot(dx, dz) || 1, ux = dx / len, uz = dz / len;
+        const dx = b.x - a.x, dz = b.z - a.z, ux = dx / (Math.hypot(dx, dz) || 1), uz = dz / (Math.hypot(dx, dz) || 1);
+        // (its ends run on extendM into the rock shoulders either side — terrainBuild abutments — so no end stands free)
+        const len = Math.hypot(dx, dz) + 2 * (config.extendM || 0);
         const mx = (a.x + b.x) / 2, mz = (a.z + b.z) / 2;
         let nx = -uz, nz = ux;   // across; downstream is away from the reservoir (or, with no water known, the lower side)
         const wet = (x, z) => (landscape.shoreAt ? landscape.shoreAt(x, z) < 0 : false);

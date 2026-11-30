@@ -30,7 +30,7 @@ from mathutils import Vector
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 random.seed(1923)          # (the dam was finished in 1923)
-L = 146.0                  # crest length (m) the scene's line has (stretched in the app to the real line)
+L = 108.2                  # crest length (m): the straight the road takes over the crest, pier to pier (the scene's dam line)
 W = 11.0                   # crest width: the walkway the road runs over, parapet to parapet
 DEPTH = 125.0              # how far the body is built down (the gorge floor is ~100 m under the crest)
 WATER = -8.8               # the reservoir's level under the crest (1153 m vs 1161.8 m)

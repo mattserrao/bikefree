@@ -176,6 +176,20 @@ def main():
                 cut = down & (g < H)
                 H[cut] = g[cut]
                 print(f"  the gorge below the dam carved: {cut.sum()} cells")
+            # "abutments": { crestM, flatM, slope } — rock shoulders the dam's ends are set into: beyond each end of the
+            # crest line the ground is raised to the crest (out to flatM from the end), then falls away `slope` m per m
+            # (the elevation model has the reservoir and the gorge right up to the line's ends: the dam stood free)
+            A = L.get('abutments')
+            if A:
+                crest, flat, sl = A['crestM'], A.get('flatM', 30), A.get('slope', .7)
+                d0 = np.hypot(px, py)                                  # from the south end
+                d1 = np.hypot(px - ux * ln, py - uy * ln)              # from the north end
+                beyond = np.where(along < 0, d0, np.where(along > ln, d1, np.abs(side)))
+                rise = crest - np.maximum(0, beyond - flat) * sl
+                ends = (along < 8) | (along > ln - 8)
+                up = ends & (rise > H) & (beyond < flat + 60)
+                H[up] = rise[up]
+                print(f"  abutments raised: {up.sum()} cells")
     if cfg.get('lakes'):
         del LA, LO
         osm = osm_water(rid, cfg, H.shape, north, west, mlat, mlon, pts) if cfg.get('osmWater') else None
