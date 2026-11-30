@@ -2377,3 +2377,10 @@ config (TOOLBOX.md → *Zwift look*). NYC has them all.
 - Stair-stepped card outlines: wider alpha-coverage ramp on magnified impostor cards; leaf ink now interior-only (no dark rim on the silhouette).
 - Simpler, softer crowns: outer clusters pulled in, near clusters 1.8× size, third clump only on sparse-leaf species.
 - Variation at the same memory: `varyForm` per variant (height, spread, fork, gnarl, limb count/angles, 30 % lopsided crowns) — same variant count, same atlas size.
+
+### Vivid look on the routes (vivid-routes)
+- Every stylized route scene now gets the vivid grade layer: scenes with no grade of their own get a neutral grade (saturation, contrast, warmth and light unchanged) so only VIVID applies (Zion, Yosemite, Route 28, the Pittsburgh routes, demo hills).
+- Sun shafts (.75) and the halo/flare on routes with the hero post pass (scene.post), no aerial perspective (strength 0); off on Light and at night.
+- Route-scene tree cards baked under the scene's environment light (TreeEngine `scene`), as on the maps.
+- Already shared with the maps: tree rim/leaf ink and crown shapes, the rider's satin kit and backlight, the verge flower drifts.
+- Not rolled out: the road sun sheen (graph-road only; route roads use a different shader) and the water's-edge plants (canal only).
