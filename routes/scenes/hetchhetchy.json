@@ -169,22 +169,22 @@
     "edges": false,
     "zones": [
       {
-        "fromM": 30,
-        "toM": 360,
+        "fromM": 70,
+        "toM": 350,
         "surface": "worn",
         "centre": 0.4,
         "edges": true
       },
       {
-        "fromM": 360,
-        "toM": 540,
+        "fromM": 350,
+        "toM": 530,
         "surface": "fresh",
         "centre": 0,
         "edges": false
       },
       {
-        "fromM": 540,
-        "toM": 28900,
+        "fromM": 530,
+        "toM": 28920,
         "surface": "alpine",
         "pavedM": 0,
         "centre": 0,
@@ -195,8 +195,8 @@
         "cracks": 0.3
       },
       {
-        "fromM": 676,
-        "toM": 748,
+        "fromM": 655,
+        "toM": 738,
         "surface": "tunnel",
         "pavedM": 0,
         "centre": 0,
@@ -204,8 +204,8 @@
         "gravel": 1
       },
       {
-        "fromM": 28900,
-        "toM": 29100,
+        "fromM": 28920,
+        "toM": 28980,
         "surface": "worn",
         "centre": 0,
         "edges": false
@@ -214,14 +214,14 @@
   },
   "bridges": [
     {
-      "fromM": 360,
-      "toM": 590,
+      "fromM": 350,
+      "toM": 580,
       "name": "O'Shaughnessy Dam",
       "style": "dam"
     },
     {
-      "fromM": 3770,
-      "toM": 3910,
+      "fromM": 3650,
+      "toM": 3790,
       "name": "Wapama Falls bridges",
       "creek": {
         "name": "Falls Creek",
@@ -229,8 +229,8 @@
       }
     },
     {
-      "fromM": 10290,
-      "toM": 10550,
+      "fromM": 10210,
+      "toM": 10470,
       "name": "Rancheria Creek bridge",
       "creek": {
         "name": "Rancheria Creek",
@@ -238,8 +238,8 @@
       }
     },
     {
-      "fromM": 13220,
-      "toM": 13480,
+      "fromM": 13180,
+      "toM": 13440,
       "name": "North shore bridge"
     },
     {
@@ -252,7 +252,7 @@
       }
     },
     {
-      "fromM": 27250,
+      "fromM": 27240,
       "toM": 27630,
       "name": "South shore bridge"
     }
@@ -271,8 +271,8 @@
         "name": "O'Shaughnessy Dam",
         "pts": [
           [
-            37.946081,
-            -119.788573
+            37.946473,
+            -119.788417
           ],
           [
             37.94772,
@@ -285,16 +285,16 @@
   },
   "mountainRoad": {
     "culverts": {
-      "fromM": 820,
-      "toM": 28970,
+      "fromM": 810,
+      "toM": 28980,
       "minDepthM": 3.5,
       "maxCount": 40
     },
     "tunnels": [
       {
         "name": "Hetch Hetchy tunnel",
-        "fromM": 676,
-        "toM": 748,
+        "fromM": 655,
+        "toM": 738,
         "valleySide": -1
       }
     ],
@@ -332,7 +332,7 @@
       "kind": "dec"
     },
     {
-      "atM": 800,
+      "atM": 790,
       "side": "left",
       "label": "WAPAMA FALLS 2.0",
       "subtitle": "HEAD OF RESERVOIR 9.7",
@@ -343,18 +343,31 @@
     "perMinute": 0
   },
   "preview": {
-    "positionM": 450,
+    "positionM": 440,
     "camera": "chase",
     "time": "midday"
   },
   "verge": {
     "debris": [
       {
-        "fromM": 800,
-        "toM": 28800,
+        "fromM": 790,
+        "toM": 28820,
         "density": 0.8
       }
     ],
     "reachM": 1300
+  },
+  "cliffRocks": {
+    "fromM": 790,
+    "toM": 28860,
+    "everyM": 8,
+    "reachM": 48,
+    "minSlope": 0.9,
+    "density": 0.6,
+    "scale": [
+      0.6,
+      1.6
+    ],
+    "color": "#cdd3df"
   }
 }

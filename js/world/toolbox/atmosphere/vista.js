@@ -109,7 +109,10 @@ export function vistaGroundGLSL(v, palette, vkAttr = false) {
     float vkLedges = ${f(R.ledges)} * smoothstep(.14, .3, vkSl) * (1. - smoothstep(.82, .95, bfSlope));
     // rock on the spurs and the steep, the gullies stay green (or hold snow, or loose rock) a little longer
     float vkRock = smoothstep(.13, .3, vkSl + (vkRib - .5) * .35 * ${f(R.ribs)}) * vkFace;
-    diffuseColor.rgb = mix(diffuseColor.rgb, bfStone * (.74 + vkRib * .42), vkRock * .93);
+    // ([hh rock] up close on a sheer face the ribs, stretched 100+ m down the fall line, read as a vertical smear:
+    //  they fade there and the face's own rock detail — surfaces.js bfFaceRelief — takes over)
+    float vkRibNear = 1. - smoothstep(.45, .8, bfSlope) * (1. - smoothstep(140., 300., bfDistance)) * .8;
+    diffuseColor.rgb = mix(diffuseColor.rgb, bfStone * (.74 + mix(.5, vkRib, vkRibNear) * .42), vkRock * .93);
     diffuseColor.rgb = mix(diffuseColor.rgb, vkAlpine * (.82 + bfFine * .2), vkRock * vkTread * vkLedges * .55 * (1. - smoothstep(bfSnowLine - 150., bfSnowLine + 200., bp.y)));
     // loose rock: pale aprons in the gullies and on the moderate slopes below the faces, streaked downhill
     float vkScreeMask = ${f(R.scree)} * smoothstep(.1, .2, vkSl) * (1. - smoothstep(.36, .5, vkSl)) * (1. - smoothstep(.36, .5, vkRib))
@@ -118,7 +121,8 @@ export function vistaGroundGLSL(v, palette, vkAttr = false) {
     ${M.mottle > 0 ? `
     // open slopes: shrub patches and a slow drift between yellow-green and blue-green
     float vkOpen = (1. - vkRock) * (1. - smoothstep(.62, .72, bfSnow));
-    float vkPatch = bfFbm(bp.xz * .045 + vec2(vn2(bp.xz * .004) * 3.));
+    #define VK_PATCH(q) bfFbm((q) * .045 + vec2(vn2((q) * .004) * 3.))
+    float vkPatch = VK_PATCH(bp.xz); if (bfSteep > .001) vkPatch = mix(vkPatch, BF_FACE(VK_PATCH), bfSteep);   // ([hh rock] the face's plane on steep ground: surfaces.js)
     float vkPatchFade = 1. - smoothstep(.5, 1., vkPx * 1.6 / 22.);
     diffuseColor.rgb = mix(diffuseColor.rgb, vkShrub * 1.05, vkOpen * smoothstep(.56, .6, vkPatch) * mix(.4, .8, vkPatchFade) * ${f(M.mottle)});
     float vkDrift = bfFbm(bp.xz * .0016 + 11.);
@@ -152,7 +156,7 @@ export function vistaGroundGLSL(v, palette, vkAttr = false) {
     float vkLedgeSnow = ${f(S.ledges)} * vkSnowLvl * vkTread * vkLedges * smoothstep(.45, .55, bfFbm(bp.xz * .01 + 5.) + vkNorth * .2);
     float vkSnowAll = max(vkGullySnow, vkLedgeSnow);
     diffuseColor.rgb = mix(diffuseColor.rgb, vkSnow * (.9 + vkRib * .1), vkSnowAll);
-    float vkBump = ${f(R.reliefM * R.ribs)} * vkFace * (1. - vkSnowAll * .6);
+    float vkBump = ${f(R.reliefM * R.ribs)} * vkFace * (1. - vkSnowAll * .6) * vkRibNear;
     float vkStep = vkLedges * vkRock * (vkTread * 2. - .6);
     ${cuts > 0 ? 'vkBump *= 1. - vkCutK * .7;' : ''}`;
   const normal = /* glsl */`

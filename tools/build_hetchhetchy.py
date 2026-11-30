@@ -86,6 +86,99 @@ def nearest(pts, p):
     return min(range(len(pts)), key=lambda i: bpr.haversine(pts[i], p))
 
 
+def profile(pts):
+    """The elevation model along the loop, the dam's crest held level, then a rideable profile all round (a loop:
+    padded with its own other end), never under the water, grades capped at 10 %. Returns (profile, crest indices)."""
+    raw = [bpr.elevation(lat, lon) for lat, lon in pts]
+    crest = [i for i, p in enumerate(pts) if bpr.haversine(p, DAM_S) + bpr.haversine(p, DAM_N) < bpr.haversine(DAM_S, DAM_N) + 25]
+    for i in crest: raw[i] = CREST_M
+    P = 200
+    loop = raw[-P:] + raw + raw[:P]
+    prof = bpr.road_profile(loop, bridge_m=350, cliff_m=260, smooth_m=90, max_grade=11)[P:-P]
+    for i in crest: prof[i] = CREST_M
+    prof = [max(e, LEVEL_M + 5) for e in prof]   # (never under the water: the shore path stays above the reservoir)
+    # a last grade cap, both ways round the loop (the profile pass's cap is softened by its smoothing): 10 % at most
+    n, step = len(prof), 0.95
+    for _ in range(4):
+        for i in range(1, n): prof[i] = min(max(prof[i], prof[i - 1] - step), prof[i - 1] + step)
+        for i in range(n - 2, -1, -1): prof[i] = min(max(prof[i], prof[i + 1] - step), prof[i + 1] + step)
+        for i in crest: prof[i] = CREST_M
+    # vertical curves: the openings and closings above leave flats meeting 9–10 % ramps with a kink; ease every
+    # change of grade over ~60 m (a cyclic gaussian), re-capping the grade after each pass
+    for _ in range(4):
+        sm = ndimage.gaussian_filter1d(np.array(prof), 3.0, mode='wrap')
+        prof = [float(v) for v in sm]
+        for i in crest: prof[i] = CREST_M
+        for i in range(1, n): prof[i] = min(max(prof[i], prof[i - 1] - step), prof[i - 1] + step)
+        for i in range(n - 2, -1, -1): prof[i] = min(max(prof[i], prof[i + 1] - step), prof[i + 1] + step)
+        for i in crest: prof[i] = CREST_M
+    prof = [max(e, LEVEL_M + 5) for e in prof]
+    return prof, crest
+
+
+def settle(pts, prof, lo, hi, rounds=8):
+    """Move the trail across the slope to where the ground is at the profile's height (a trail follows the
+    contours: into the gullies, round the spurs), so it sits on the hillside, not in a deep cut or on a high fill.
+    A Newton step down the slope's gradient per point, capped, smoothed along the path (~70 m) so the line stays
+    fair; points lo..hi only (not the road, the dam or the tunnel). Returns the new points."""
+    k = math.cos(math.radians(37.95)); M = 111320.0
+    for _ in range(rounds):
+        sh = [(0.0, 0.0)] * len(pts)
+        for i in range(lo, hi):
+            la, lo_ = pts[i]
+            e = bpr.elevation(la, lo_)
+            gx = (bpr.elevation(la, lo_ + 4 / (M * k)) - bpr.elevation(la, lo_ - 4 / (M * k))) / 8
+            gy = (bpr.elevation(la + 4 / M, lo_) - bpr.elevation(la - 4 / M, lo_)) / 8
+            # across the path only
+            a, b = pts[i - 1], pts[i + 1]
+            tx, ty = (b[1] - a[1]) * M * k, (b[0] - a[0]) * M; tl = math.hypot(tx, ty) or 1; tx, ty = tx / tl, ty / tl
+            nx, ny = -ty, tx
+            gn = gx * nx + gy * ny
+            if abs(gn) < .05: continue
+            d = max(-10.0, min(10.0, (prof[i] - e) / gn))
+            sh[i] = (nx * d, ny * d)
+        # smooth the shifts along the path (a 15-point window, twice)
+        for _ in range(2):
+            sh = [(sum(sh[j][0] for j in range(max(0, i - 7), min(len(sh), i + 8))) / 15, sum(sh[j][1] for j in range(max(0, i - 7), min(len(sh), i + 8))) / 15) for i in range(len(sh))]
+        pts = [(la + sh[i][1] / M, lo_ + sh[i][0] / (M * k)) for i, (la, lo_) in enumerate(pts)]
+    return pts
+
+
+def fillet(pts, near, R, what='onto the dam'):
+    """A clean circular turn of radius R (m) where two straights meet near the point `near` (the road onto the dam):
+    the straights fitted 50–120 m either side of the corner, their meeting point found, and the points between the
+    arc's two tangent points replaced by the arc (no hook where the line overshot the corner)."""
+    k = math.cos(math.radians(37.95)); M = 111320.0
+    to = lambda p: np.array([p[1] * M * k, p[0] * M]); back = lambda v: (v[1] / M, v[0] / (M * k))
+    c = nearest(pts, near)
+    A0, A1, B0, B1 = to(pts[c - 12]), to(pts[c - 5]), to(pts[c + 5]), to(pts[c + 12])
+    a = (A1 - A0) / np.linalg.norm(A1 - A0); b = (B1 - B0) / np.linalg.norm(B1 - B0)
+    # the meeting point X = A1 + a·u = B0 − b·v
+    u, v = np.linalg.solve(np.array([a, b]).T, B0 - A1)
+    X = A1 + a * u
+    th = math.acos(max(-1, min(1, float(a @ b))))
+    t = R * math.tan(th / 2)
+    T1, T2 = X - a * t, X + b * t
+    side = np.sign(a[0] * b[1] - a[1] * b[0])
+    centre = T1 + np.array([-a[1], a[0]]) * side * R
+    i1 = min(range(c - 15, c + 1), key=lambda i: np.linalg.norm(to(pts[i]) - T1))
+    i2 = min(range(c, c + 16), key=lambda i: np.linalg.norm(to(pts[i]) - T2))
+    a0 = math.atan2(*(T1 - centre)[::-1]); a1 = math.atan2(*(T2 - centre)[::-1])
+    d = (a1 - a0 + math.pi) % (2 * math.pi) - math.pi
+    steps = max(2, int(abs(d) * R / 3))
+    arc = [back(centre + R * np.array([math.cos(a0 + d * j / steps), math.sin(a0 + d * j / steps)])) for j in range(steps + 1)]
+    print(f'turn {what}: {math.degrees(th):.0f}° on a {R:.0f} m radius')
+    return pts[:i1] + arc + pts[i2 + 1:]
+
+
+def smooth_except(pts, keep, passes):
+    """Light cyclic smoothing of a closed line (a 1-2-1 kernel), the points in `keep` held."""
+    for _ in range(passes):
+        n = len(pts)
+        pts = [pts[i] if i in keep else ((pts[i - 1][0] + 2 * pts[i][0] + pts[(i + 1) % n][0]) / 4, (pts[i - 1][1] + 2 * pts[i][1] + pts[(i + 1) % n][1]) / 4) for i in range(n)]
+    return pts
+
+
 def main():
     road = brouter('road', (37.8862, -119.8423), (37.9462, -119.7887), 'trekking')
     trail = brouter('trail', DAM_N, (37.9549, -119.7105), 'hiking-mountain')
@@ -127,29 +220,31 @@ def main():
     for _ in range(6):
         n = len(pts)
         pts = [pts[i] if i in held else ((pts[i - 1][0] + 2 * pts[i][0] + pts[(i + 1) % n][0]) / 4, (pts[i - 1][1] + 2 * pts[i][1] + pts[(i + 1) % n][1]) / 4) for i in range(n)]
-    # the turn onto the dam (a right angle at its south end): a ~20 m radius, not a corner
-    near = [i for i, q in enumerate(pts) if bpr.haversine(q, DAM_S) < 30]
-    for _ in range(25):
-        for i in near: pts[i] = ((pts[i - 1][0] + 2 * pts[i][0] + pts[i + 1][0]) / 4, (pts[i - 1][1] + 2 * pts[i][1] + pts[i + 1][1]) / 4)
+    # the turn onto the dam (a right angle at its south end): one clean arc, not a corner or a hook
+    pts = bpr.resample(fillet(pts, DAM_S, 16.0) + [pts[0]], 10.0)[:-1]
+    pts = bpr.resample(fillet(pts, DAM_N, 24.0, 'off the dam') + [pts[0]], 10.0)[:-1]   # (and off its north end, into the rock: the arc cuts the inside of the bend, away from the water)
+    # the lap's seam (the shore path coming down onto the road): eased over ~±80 m
+    seam = set(range(len(pts) - 8, len(pts))) | set(range(0, 8))
+    for _ in range(20):
+        n = len(pts)
+        pts = [((pts[i - 1][0] + 2 * pts[i][0] + pts[(i + 1) % n][0]) / 4, (pts[i - 1][1] + 2 * pts[i][1] + pts[(i + 1) % n][1]) / 4) if i in seam else pts[i] for i in range(n)]
     pts, fixed = bpr.fair_jogs(pts + [pts[0]], min_turn=6.0, reach=4, rounds=40)
     print(f'path: {fixed} jogs faired')
-    # the profile: the elevation model, the dam's crest held level (and the tunnel through the rock beyond it), then a
-    # rideable profile all round (a loop: padded with its own other end, not held)
-    raw = [bpr.elevation(lat, lon) for lat, lon in pts]
+    prof, crest = profile(pts)
+    # the trail onto the hillside (lo: past the tunnel; hi: before the shore path's last stretch to the road)
+    lo, hi = next(i for i in range(len(pts)) if i * 10 > 900), len(pts) - 40
+    cut0 = sorted(abs(bpr.elevation(*pts[i]) - prof[i]) for i in range(lo, hi))
+    pts = settle(pts, prof, lo, hi)
+    # the settled line eased again (its shifts are smoothed, but a few bends sharpened): the road, the dam, its
+    # turn and its north end held
+    keep = {i for i in range(len(pts)) if 20 <= i < lo - 10 or bpr.haversine(pts[i], DAM_N) < 60}   # (not the seam: eased both sides)
+    pts = bpr.resample(smooth_except(pts[:-1], keep, 8) + [pts[0]], 10.0)
+    pts, _ = bpr.fair_jogs(pts, min_turn=6.0, reach=4, rounds=40)
+    prof, crest = profile(pts)
+    cut1 = sorted(abs(bpr.elevation(*pts[i]) - prof[i]) for i in range(lo, min(hi, len(pts) - 40)))
+    print(f'trail settled onto the slope: |ground − trail| median {cut0[len(cut0) // 2]:.1f} → {cut1[len(cut1) // 2]:.1f} m, '
+          f'90th pct {cut0[len(cut0) * 9 // 10]:.1f} → {cut1[len(cut1) * 9 // 10]:.1f} m')
     total = len(pts) * 10
-    crest = [i for i, p in enumerate(pts) if bpr.haversine(p, DAM_S) + bpr.haversine(p, DAM_N) < bpr.haversine(DAM_S, DAM_N) + 25]
-    for i in crest: raw[i] = CREST_M
-    P = 200
-    loop = raw[-P:] + raw + raw[:P]
-    prof = bpr.road_profile(loop, bridge_m=350, cliff_m=260, smooth_m=90, max_grade=11)[P:-P]
-    for i in crest: prof[i] = CREST_M
-    prof = [max(e, LEVEL_M + 5) for e in prof]   # (never under the water: the shore path stays above the reservoir)
-    # a last grade cap, both ways round the loop (the profile pass's cap is softened by its smoothing): 10 % at most
-    n, step = len(prof), 0.95
-    for _ in range(4):
-        for i in range(1, n): prof[i] = min(max(prof[i], prof[i - 1] - step), prof[i - 1] + step)
-        for i in range(n - 2, -1, -1): prof[i] = min(max(prof[i], prof[i + 1] - step), prof[i + 1] + step)
-        for i in crest: prof[i] = CREST_M
     asc = sum(max(0, b - a) for a, b in zip(prof, prof[1:]))
     print(f'{KEY}: {total / 1000:.1f} km loop, climb {asc:.0f} m, ele {min(prof):.0f}–{max(prof):.0f} m; dam crest at {crest[0] * 10 / 1000:.2f}–{crest[-1] * 10 / 1000:.2f} km;'
           f' trail to {(len(road) + len(keep)) * 10 / 1000:.1f} km (approx.)')
