@@ -30,7 +30,7 @@ await mkdir(resolve(ROOT, out), { recursive: true });
 for (const spec of args) {
   const [name, rest] = spec.split('@'), [at, day, modes] = rest.split(':');
   errors.length = 0; const t0 = Date.now();
-  await page.goto(`${base}/tools/endless-preview.html?${new URLSearchParams({ seed, at, quality, ...(day ? { day } : {}), ...(modes ? { modes } : {}) })}`);
+  await page.goto(`${base}/tools/endless-preview.html?${new URLSearchParams({ seed, at, quality, ...(day ? { day } : {}), ...(modes ? { modes } : {}) })}`, { timeout: 240000 });   // (the endless kit grows its trees while the page loads: slow on a software GPU)
   await page.waitForFunction(() => window.bfWorld && window.bfWorld.readiness().ready, null, { timeout: 240000, polling: 500 })
     .catch(async (e) => { console.log('  not ready:', await page.evaluate(() => JSON.stringify(window.bfWorld?.readiness?.()?.steps?.map((s) => [s.key, s.p.toFixed(2)]))).catch(() => '?'), errors.slice(0, 3)); });
   const stats = await page.evaluate(async (view) => {

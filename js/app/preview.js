@@ -9,6 +9,7 @@ import { $, log, settings, imperial, fmtDist, distUnit, fmtElev, elevUnit, fmtTi
 import { chosen, renderStart, fmtPlanTime, chosenPlan, renderOptsSummary, renderRouteSelector, lapView } from './route-options.js';
 import { parkItems, netItems, cityScenery, routeOutline, drawThumbs } from './routes-menu.js';
 import { selectedPlace } from './place-map.js';   // [place map]
+import { placeHero } from './place-hero.js';   // [menu-map]
 import { previewRoute, loadRouteItem } from './route-loading.js';
 import { previewWorkout, workoutStats } from './workouts-ui.js';
 
@@ -17,6 +18,10 @@ let pvLayout = null;   // the preview profile's layout (the route selector's dra
 const fact = (v, label) => `<div class="fact"><b>${v}</b><small>${label}</small></div>`;
 function renderPreview() {
   const map = $('pvMap'), chart = $('pvChart');
+  // [menu-map] the place's picture where the route's line was (the line is on the place's map, on the left now)
+  const hero = chosen !== 'workout' && selectedPlace()?.key !== 'endless' ? placeHero(selectedPlace()) : null;   // (Endless: its picture is its map, on the left)
+  $('pvHeroBox').hidden = !hero;
+  if (hero && $('pvHero').getAttribute('src') !== hero) { $('pvHero').src = hero; $('pvHero').alt = `${selectedPlace()?.name || ''}`; }
   $('routeOpts').hidden = true;
   renderOptsSummary();
   $('pvHint').hidden = true;
@@ -46,11 +51,11 @@ function renderPreview() {
       fact(`${Math.round(Math.max(...r.grade))}%`, 'max grade') +
       `<div class="fact tag">${p2p ? 'Point to point' : r.lapLoop ? 'Loop · lap after lap, the same way round' : r.oneWay?.closedLoop ? 'Loop · each lap turns and rides it back' : 'There &amp; back · turns at each end'}</div>`);
     renderShots(r);
-    $('planOpen').hidden = !r.netRide;
+    $('planOpen').hidden = !r.netRide || !!selectedPlace()?.city;   // ([menu-map] a city's own tile, under its map, plans one)
     if (r.netRide) $('pvDesc').innerHTML = `${r.note ? `${escapeHtml(r.note)}. ` : ''}At each junction choose left, straight, right or back with ◀ ▶ on the handlebars (or <kbd>A</kbd> <kbd>D</kbd>) — or follow the plan.`;
     if (!r.netRide) $('pvDesc').innerHTML = r.endless ? `${escapeHtml(r.note)}. Every mile choose flat, rolling, climb or descend with ◀ ▶ on the handlebars (or <kbd>A</kbd> <kbd>D</kbd>) — do nothing to keep the terrain.`
       : r.hasElevation ? '' : '<span class="warn">No elevation in this file — it will ride flat.</span>';
-    map.hidden = false; chart.hidden = false;
+    map.hidden = !!hero; chart.hidden = false;
     $('routeOpts').hidden = false;
     renderRouteSelector(r, cp);
     // the leg being ridden, in riding order, with the planned stretch bright and its finish line
@@ -89,7 +94,7 @@ function renderPreview() {
     $('pvDesc').innerHTML = 'Change the grade with ▲ ▼ on the handlebars (or <kbd>↑</kbd> <kbd>↓</kbd>) while you ride.' +
       (sceneryFreeItem(scene) ? ` The scenery is ${escapeHtml(scene.name.split(' · ')[0])}'s free ride: straight on at each junction, or turn with ◀ ▶ (<kbd>A</kbd> <kbd>D</kbd>) into any part of the city.` : '');
     chart.hidden = true;
-    map.hidden = !scene;
+    map.hidden = !scene || !!hero;
     const line = scene && routeOutline(scene);
     if (line) drawTrace(map, line, 0);
   }

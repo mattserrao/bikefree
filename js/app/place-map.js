@@ -151,7 +151,15 @@ export function renderPlaceMap(cards, cities, selectedRouteId = null) {
       <span class="pm-dot"></span><span class="pm-label"><b>${esc(p.name)}</b></span></button>`;
   };
   const bubbles = current.filter((p) => !p.onMap);
-  root.innerHTML = `<div class="pm-stage"><div class="pm-box">
+  // [menu-map] a picked place opens in the map's own space (its streets and routes, or its line: routes-menu.js draws
+  // them); the US map waits behind it, "All places" goes back
+  const us = document.getElementById('pmUS'), place = document.getElementById('pmPlace');
+  const sp0 = selected ? current.find((p) => p.key === selected) : null;
+  if (us && place) {
+    us.hidden = !!sp0; place.hidden = !sp0;
+    if (sp0) { document.getElementById('pmName').textContent = sp0.name; document.getElementById('pmSub').textContent = sp0.sub || ''; }
+  }
+  (us || root).innerHTML = `<div class="pm-stage"><div class="pm-box">
       <svg class="pm-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Map of the places to ride">
         <path class="pm-land" d="${US_MAP.nation}"/><path class="pm-states" d="${US_MAP.states}"/>
       </svg>
@@ -162,8 +170,7 @@ export function renderPlaceMap(cards, cities, selectedRouteId = null) {
     ${selected ? '' : '<p class="pm-hint">Pick a place to ride</p>'}`;
   root.classList.toggle('has-place', !!selected);
   const sp = selectedPlace(), head = document.getElementById('placeHead');
-  if (head) head.innerHTML = sp ? `<div><small>${esc(sp.bubble || 'Ride here')}</small><b class="ph-name">${esc(sp.name)}</b><span class="muted">${esc(sp.sub)}</span></div>
-      <button type="button" class="link" id="placeBack">All places</button>` : '';
+  if (head) head.innerHTML = '';   // ([menu-map] the place's name and "All places" are on its map now)
   const panel = document.getElementById('placePanel');
   if (panel) panel.hidden = !sp;
 }
@@ -174,8 +181,7 @@ if (typeof document !== 'undefined') document.getElementById('placeMap')?.addEve
   selected = b.dataset.place === selected ? null : b.dataset.place;
   onPick(selectedPlace());
 });
-if (typeof document !== 'undefined') document.getElementById('placeHead')?.addEventListener('click', (e) => {
-  if (!e.target.closest('#placeBack')) return;
+if (typeof document !== 'undefined') document.getElementById('pmBack')?.addEventListener('click', () => {
   selected = null; autoPicked = true;
   onPick(null);
 });

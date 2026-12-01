@@ -27,7 +27,7 @@ import { removeNetRoute } from './offline-ui.js';
 // (F104: the defaults the preview would apply — its remembered start, else the plan's, and the ride length and
 // pacer as set); "Options" beside it chooses the route and goes back to the menu, where its preview, start
 // options and Start button are — the same as picking a card used to (and Ride does that too, with no trainer).
-const city = { baseId: null, goal: 'all', sel: null, seg: null, segIds: null, focus: null, lines: [], hint: '', view: { k: 1 } };
+const city = { baseId: null, goal: 'all', sel: null, seg: null, segIds: null, focus: null, lines: [], hint: '', view: { k: 1 }, inline: false };
 const cityMaps = new Map();     // baseId → the graph's baked map (F101: river banks, labels), when it has one
 /** A city's graph (its panel's map and lines) and its baked map, loaded when the panel opens. */
 async function loadCityMap(card) {
@@ -84,10 +84,28 @@ function openCity(baseId) {
   $('cityList').querySelector('.city-row.on')?.scrollIntoView({ block: 'nearest' });
   loadCityMap(card).then((fresh) => { if (fresh && $('cityDlg').open) { renderCity(); renderCityMap(); drawThumbs(); } }).catch((err) => log('app', `Could not load ${card.name}: ${err.message}`, 'error'));
 }
+/**
+ * [menu-map] A city picked on the menu's map opens in the map's own space (user, 1 Dec: "clicking CNY should show the CNY
+ * overview map … clickable for routes same as today"): the same map, list and taps as the full-screen panel had, in the
+ * menu — a route tapped on the map or in the list is the chosen route, its preview on the right.
+ */
+function showCityInline(baseId) {
+  const fresh = !city.inline || city.baseId !== baseId;
+  city.inline = true; city.baseId = baseId;
+  const card = cityCard();
+  if (!card) return;
+  city.goal = routeGoal;
+  if (fresh) { city.seg = null; city.segIds = null; city.focus = null; city.hint = ''; city.view = { k: 1 }; }
+  city.sel = card.routes.some((x) => x.id === selectedRouteId) ? selectedRouteId : null;
+  renderCity();
+  loadCityMap(card).then((loaded) => { if (loaded && city.inline && city.baseId === baseId) { renderCity(); renderCityMap(); drawThumbs(); } })
+    .catch((err) => log('app', `Could not load ${card.name}: ${err.message}`, 'error'));
+}
+function hideCityInline() { city.inline = false; }
 $('cityBack').addEventListener('click', () => $('cityDlg').close());
 window.addEventListener('popstate', () => { if ($('cityDlg').open) $('cityDlg').close(); });
 $('cityDlg').addEventListener('close', () => { if (history.state?.cityPanel) history.back(); });
-window.addEventListener('resize', () => { if ($('cityDlg').open) renderCityMap(); });
+window.addEventListener('resize', () => { if ($('cityDlg').open || city.inline) renderCityMap(); });
 /** The routes the goal shows, and of those the ones on the tapped segment (when one is). */
 function cityShown(card) {
   const byGoal = filterByGoal(card.routes, city.goal, goalTags);
@@ -111,7 +129,8 @@ function renderCity() {
   }
   const facts = (it) => {
     const r = routeCache.get(it.id);
-    return r ? `${fmtDist(r.lapM, 1)} ${distUnit()} · ${fmtElev(r.lapClimbM).toLocaleString()} ${elevUnit()}` : '';
+    return r ? `${fmtDist(r.lapM, 1)} ${distUnit()} · ${fmtElev(r.lapClimbM).toLocaleString()} ${elevUnit()}`
+      : it.lengthM ? `${fmtDist(it.lengthM, 1)} ${distUnit()} · ${fmtElev(it.climbM || 0).toLocaleString()} ${elevUnit()}` : '';   // ([menu-map] the preset's own numbers before it loads)
   };
   const rowHtml = (it) => {
     const r = routeCache.get(it.id), on = it.id === city.sel, tags = goalTags(it);
@@ -124,7 +143,7 @@ function renderCity() {
       <div class="cr-actions">${it.custom ? `<button type="button" class="ghost danger" data-remove="${escapeHtml(it.id)}">Remove</button>` : ''}<button type="button" class="link" data-options="${escapeHtml(it.id)}" title="Choose where to start and how long to ride, then Start" aria-label="Options for ${escapeHtml(shortName(it.name))}: start and length">Options</button><button type="button" class="primary" data-ride="${escapeHtml(it.id)}" aria-label="Ride ${escapeHtml(shortName(it.name))} now" title="Start riding it now">Ride</button></div></div>`;
     return `<li class="city-row on">${row}${detail}</li>`;
   };
-  if (!list.some((it) => it.id === city.sel)) city.sel = list[0]?.id || null;   // (the top of the list as shown)
+  if (!list.some((it) => it.id === city.sel)) city.sel = city.inline ? null : list[0]?.id || null;   // (the top of the list as shown; in the menu, only the chosen route is marked)
   $('cityList').innerHTML = list.length ? list.map(rowHtml).join('') : `<li class="muted city-none">No ${city.goal === 'all' ? '' : `${label[city.goal].toLowerCase()} `}routes${city.seg ? ' on this segment' : ''} yet${byGoal.length ? '' : ' — try another goal, or plan your own'}.</li>`;
   const sel = list.find((it) => it.id === city.sel);
   $('citySel').textContent = sel ? `${shortName(sel.name)}: ${facts(sel)}` : '';
@@ -156,6 +175,11 @@ function renderCityMap() {
 function citySelect(id, { scroll = true, fromMap = false, focusRide = false } = {}) {
   city.sel = id;
   renderCity();
+  if (city.inline) {   // ([menu-map] in the menu: it's the chosen route, previewed on the right; the page stays put)
+    if (selectedRouteId !== id) { setSelectedRouteId(id); previewSelectedRoute(); }
+    if (focusRide) $('cityList').querySelector('.city-row.on [data-ride]')?.focus({ preventScroll: true });
+    return;
+  }
   const list = $('cityList'), row = list.querySelector('.city-row.on');
   if (!row) return;
   if (fromMap && list.scrollHeight > list.clientHeight) {
@@ -325,4 +349,4 @@ $('cityFree').addEventListener('click', () => { const c = cityCard(); if (c?.fre
 $('cityFreeOpts').addEventListener('click', () => { const c = cityCard(); if (c?.free) cityChoose(c.free.id); });
 $('cityPlan').addEventListener('click', () => { const c = cityCard(); if (c) openPlanner(c.routes.find((x) => !x.custom) || c.free); });
 
-export { city, drawCityThumb, openCity, renderCity, renderCityMap };
+export { city, drawCityThumb, openCity, renderCity, renderCityMap, showCityInline, hideCityInline };

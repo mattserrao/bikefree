@@ -798,3 +798,24 @@ dialog .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .pm-label b { font-size: 11px; }
   .pm-bubbles { position: static; display: flex; flex-wrap: wrap; justify-content: flex-start; margin-top: 8px; }
 }
+
+/* [menu-map] (user, 1 Dec) a picked place opens in the map's space: its own map, its routes listed below, its picture on
+   the right where the route's line was */
+.pm-place { background: var(--inset); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px 12px; display: grid; gap: 8px; }
+.pm-bar { display: flex; align-items: center; gap: 12px; min-height: 40px; }
+.pm-back { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 6px 12px 6px 8px; border-radius: 10px; background: var(--surface); font-size: 13.5px; font-weight: 600; }
+.pm-back .ic { width: 16px; height: 16px; }
+.pm-title { display: flex; align-items: baseline; gap: 10px; min-width: 0; flex-wrap: wrap; }
+.pm-title b { font-size: 20px; letter-spacing: -.01em; }
+.pm-title span { font-size: 13.5px; }
+.pm-view { display: grid; gap: 6px; }
+.pm-place canvas.city-map { aspect-ratio: 16 / 10; max-height: 62vh; background: var(--surface); }
+canvas.pm-trace { width: 100%; aspect-ratio: 16 / 10; display: block; border-radius: 12px; background: var(--surface); }
+.pm-hero img, .pv-hero img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; display: block; border-radius: 12px; background: var(--inset); }
+.place-routes { display: grid; gap: 12px; }
+.place-routes .city-list { overflow: visible; max-height: none; }
+.cr-tagline { font-size: 12px; font-weight: 400; color: var(--muted); }
+.place-routes .cr-name { flex-wrap: wrap; column-gap: 8px; row-gap: 0; }
+@media (max-width: 700px) {
+  .pm-place canvas.city-map, canvas.pm-trace { aspect-ratio: 4 / 3; }
+}

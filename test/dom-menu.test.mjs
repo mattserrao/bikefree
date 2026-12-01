@@ -20,7 +20,7 @@ const page = await bootApp({ files: {
 const { $, document } = page;
 after(() => page.restore());
 
-const card = (id) => { if (!$('routeCards').querySelector(`.rcard[data-id="${id}"]`)) $('placeBack')?.click(); return $('routeCards').querySelector(`.rcard[data-id="${id}"]`); };   // ([place map] back to all places)
+const card = (id) => { if (!$('routeCards').querySelector(`.rcard[data-id="${id}"]`)) $('pmBack')?.click(); return $('routeCards').querySelector(`.rcard[data-id="${id}"]`); };   // ([place map] back to all places)
 const card0 = (id) => $('routeCards').querySelector(`.rcard[data-id="${id}"]`);
 /** Picks a route card and waits for the preview to show it. */
 async function pick(id) {
@@ -38,7 +38,7 @@ test('the menu boots: one ride-type tab row, Routes first and on; the city\'s fi
   assert.deepEqual(panes, { route: false, workout: true, free: true });
   assert.equal($('rideOpts').open, false, 'ride options folded');
   // the default: the city's first route (defaultRouteId), shown on its card and in the preview
-  if (!$('routeCards').querySelector('.city-card')) $('placeBack')?.click();
+  if (!$('routeCards').querySelector('.city-card')) $('pmBack')?.click();
   const city = $('routeCards').querySelector('.city-card');
   assert.ok(city.classList.contains('on'));
   assert.match(city.querySelector('.rsel').textContent, new RegExp(`^Selected · ${cnyFirst.name}`));
@@ -98,7 +98,7 @@ test('route pictures: a route with pictures shows its strip (riding order, lazy)
 });
 
 test('the city panel shows the selected route\'s pictures below its map, and enlarges them (7.1)', async () => {
-  if (!$('routeCards').querySelector('.city-card')) $('placeBack')?.click();
+  if (!$('routeCards').querySelector('.city-card')) $('pmBack')?.click();
   $('routeCards').querySelector('.city-card').click();
   assert.ok($('cityDlg').open);
   const shots = $('cityShots');
