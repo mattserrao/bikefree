@@ -923,13 +923,13 @@ function redRock(seed, w, h) {
 /** [leaf colour by limb] on while a kit with `limbColour` is being grown (grow reads it): the fall maps (CNY, SKAN, NYC). */
 let LIMB_COLOUR = false;
 
-export function makeUpstateTrees({ oldGrowth = false, park = false, bushes = false, desert = false, only = null, limbColour = false, shapes = true } = {}) {
+export function makeUpstateTrees({ oldGrowth = false, park = false, bushes = false, desert = false, only = null, limbColour = false, shapes = true, summer = false } = {}) {
   LIMB_COLOUR = !!limbColour;
-  try { return makeKit({ oldGrowth, park, bushes, desert, only, shapes }); } finally { LIMB_COLOUR = false; }
+  try { return makeKit({ oldGrowth, park, bushes, desert, only, shapes, summer }); } finally { LIMB_COLOUR = false; }
 }
 
 /** shapes: the main hardwoods in SHAPES forms (false: one each — phones, whose atlas memory is a quarter of a laptop's). */
-function makeKit({ oldGrowth = false, park = false, bushes = false, desert = false, only = null, shapes: manyShapes = true } = {}) {
+function makeKit({ oldGrowth = false, park = false, bushes = false, desert = false, only = null, shapes: manyShapes = true, summer = false } = {}) {
   // [plants phase 0, 27 Nov] `only`: the species a map actually plants (its tree mix, its snag). Every species and shrub
   // built is a row of the impostor atlas, whose memory is fixed, so a row nobody sees costs every tree that is seen
   // its sharpness: Out West built 85 rows and drew ~28 (the upstate hardwoods, conifers and understory never appear)
@@ -981,11 +981,12 @@ function makeKit({ oldGrowth = false, park = false, bushes = false, desert = fal
     const understory = desert && only ? {} : {
       // the shrubs grown as the trees are (user, 23 Nov: "confirm shrubs are included in the new tree generating"): several
       // thin stems from the ground, short twiggy branching, leaf-cluster cards — not the old solid blobs
-      dogwood: grow(6101, SHRUBS.dogwood, 0, .55),
-      viburnum: grow(6171, SHRUBS.viburnum, 0, .7), spicebush: grow(6181, SHRUBS.spicebush, 0, .8), hazel: grow(6191, SHRUBS.hazel, 0, .5),
+      // ([alp trees] `summer`: the shrubs all green — a midsummer map swapping its pack's shrubs onto these)
+      dogwood: grow(6101, SHRUBS.dogwood, 0, summer ? 0 : .55),
+      viburnum: grow(6171, SHRUBS.viburnum, 0, summer ? 0 : .7), spicebush: grow(6181, SHRUBS.spicebush, 0, summer ? 0 : .8), hazel: grow(6191, SHRUBS.hazel, 0, summer ? 0 : .5),
       // (an eastern red cedar: a young dark column of the old fields and fence lines, bronzed a little in fall)
       redcedar: MOUNTAIN_BUILDERS.conifer(6195, { H: 4.6, R: 1.05, colors: ['#3a5230', '#45603a', '#4c5a32'], trunk: '#5a3e2e', trunkBase: .12, droop: .05, jag: .3, seg: 6, layers: 8, crown: .25, top: 'leader', under: 2 }, 0),          // red-osier dogwood / honeysuckle: red stems, wine-red turning
-      buckthorn: grow(6111, SHRUBS.buckthorn, 0, .15),      // buckthorn / honeysuckle thicket: stays green late
+      buckthorn: grow(6111, SHRUBS.buckthorn, 0, summer ? 0 : .15),      // buckthorn / honeysuckle thicket: stays green late
       goldenrod: MOUNTAIN_BUILDERS.spikes ? MOUNTAIN_BUILDERS.spikes(6121, 9, .9, '#6f8650', '#e2b931', '#d9a92c', .35) : shrubClump(6121, ['#d9b334'], 3, .6, .9),
       sumac: sumac(6131, .25), sumac2: sumac(6132, 0), sumac3: sumac(6133, -.25),
       fern: fern(6141), fern2: fern(6142),

@@ -17,6 +17,8 @@ const EXTRA = {
   fir: { h: 16, r: 1.5, make: (v) => LOD3((lod) => C(7101 + v, { H: 14 + v * 3, R: 1.4 + v * .15, colors: ['#25412f', '#2c4936', '#33523d'], trunk: '#4d4036', trunkBase: .22, droop: .18, jag: .32, seg: 6, layers: 10, crown: .03, top: 'leader', lichen: true, under: 3 }, lod)) },
   alpspruce: { h: 26, r: 2.7, make: (v) => LOD3((lod) => C(7201 + v, { H: 24 + v * 4, R: 2.6 + v * .25, colors: ['#2c4a3d', '#345445', '#3b5b4a'], trunk: '#5a4434', trunkBase: .34, droop: .25, jag: .38, seg: 7, layers: 10, crown: .05, top: v ? 'broken' : 'leader', stubs: 2, lichen: true }, lod)) },
   larch: { h: 24, r: 2.6, make: (v) => LOD3((lod) => C(7301 + v, { H: 22 + v * 3, R: 2.6, colors: ['#d2a53a', '#ddb54a', '#c3922e'], trunk: '#8a5434', trunkBase: .4, droop: .1, jag: .5, seg: 6, layers: 8, crown: .1, top: 'leader' }, lod)) },
+  // ([alp trees] European larch in summer: the same open, airy tiers, light green — Alpe d'Huez's midsummer)
+  summerlarch: { h: 24, r: 2.6, make: (v) => LOD3((lod) => C(7351 + v, { H: 22 + v * 3, R: 2.6, colors: ['#7c9a4c', '#87a556', '#718f45'], trunk: '#8a5434', trunkBase: .4, droop: .1, jag: .5, seg: 6, layers: 8, crown: .1, top: 'leader' }, lod)) },
   blackspruce: { h: 9, r: 1, make: (v) => LOD3((lod) => C(7401 + v, { H: 7 + v * 2.5, R: .9 + v * .1, colors: ['#1f3529', '#26402f', '#2c4634'], trunk: '#3e352d', trunkBase: .12, droop: .35, jag: .6, seg: 5, layers: 9, crown: .18, top: 'nod', lichen: true }, lod)) },
   tamarack: { h: 12, r: 1.6, make: (v) => LOD3((lod) => C(7501 + v, { H: 10 + v * 2, R: 1.6, colors: ['#c9a440', '#d6b250', '#b88e34'], trunk: '#6e4a32', trunkBase: .2, droop: .1, jag: .55, seg: 5, layers: 7, crown: .1, top: 'leader' }, lod)) },
   cypress: { h: 14, r: 5.5, make: (v) => LOD3((lod) => cypress(7601 + v, v, lod)) },
@@ -60,8 +62,8 @@ function boulder(seed, s, color) {
 }
 
 /** The endless map's kit: { species, understory } for the tree engine. */
-export function makeEndlessTrees() {
-  const kit = makeUpstateTrees();
+export function makeEndlessTrees(opts = {}) {
+  const kit = makeUpstateTrees(opts);   // ([alp trees] opts.summer: green shrubs)
   withSmooth(true, () => {
     for (const [name, o] of Object.entries(EXTRA)) kit.species[name] = { h: o.h, r: o.r, variants: tiers([0, 1].map((v) => o.make(v))), turn: [0, 0] };
     Object.assign(kit.understory, {

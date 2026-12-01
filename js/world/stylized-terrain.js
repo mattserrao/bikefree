@@ -1290,11 +1290,15 @@ export class StylizedTerrain {
     // pack models' names onto them, so the planners keep their names and the engine draws the common species
     const swap = this.config.suite?.kit === 'common' ? this.config.suite.trees : null;
     if (swap) {
-      const common = makeEndlessTrees();
+      const common = makeEndlessTrees({ summer: this.config.season !== 'fall' });   // ([alp trees] the shrubs green unless it's fall)
       // ([hetchhetchy] a species the common kit doesn't grow — the desert kit's ponderosa, its oaks — grown on its own)
       const missing = new Set(Object.values(swap).filter((sp) => !common.species[sp]));
       if (missing.size) Object.assign(common.species, makeUpstateTrees({ desert: true, only: missing }).species);
-      for (const [name, sp] of Object.entries(swap)) if (common.species[sp]) kit.species[name] = common.species[sp];
+      for (const [name, sp] of Object.entries(swap)) {
+        if (common.species[sp]) kit.species[name] = common.species[sp];
+        // ([alp trees] an understory piece too — a pack's shrub onto a grown one: Alpe d'Huez's hazel, alder, willow)
+        else if (common.understory?.[sp] && kit.understory[name]) kit.understory[name] = common.understory[sp];
+      }
     }
     // ([zwift-look] a scene's near band — "trees": { "nearM" } — its trees inside it drawn as their grown models)
     const phone = typeof navigator !== 'undefined' && PHONE_UA.test(navigator.userAgent || '');   // ([review 27 Nov] W15: graph/device.js)

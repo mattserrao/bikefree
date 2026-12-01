@@ -2159,7 +2159,7 @@
   "reflectorPosts": false,
   "suite": {
     "kit": "common",
-    "note": "user, 25 Nov: the common scenery suite; midday for the mountain views",
+    "note": "user, 25 Nov: the common scenery suite; midday for the mountain views", "trees": {"aspruce0": "alpspruce", "aspruce1": "alpspruce", "aspruce2": "alpspruce", "afir0": "fir", "afir1": "fir", "alarch0": "summerlarch", "alarch1": "summerlarch", "scots0": "ponderosa", "scots1": "ponderosa", "blackpine0": "whitepine", "blackpine1": "whitepine", "arolle0": "shorepine", "arolle1": "shorepine", "beech0": "beech", "beech1": "beech", "ash0": "whiteash", "ash1": "whiteash", "walnut0": "redoak", "fieldmaple0": "redmaple", "oak0": "gambel", "hazel": "hazel", "greenalder0": "buckthorn", "greenalder1": "buckthorn", "awillow": "dogwood", "ajuniper": "juniper", "pinmugo0": "krummholz", "pinmugo1": "krummholz"}, "treesNote": "user, 1 Dec: the Alps pack's modelled trees swapped for the grown species (as Hetch Hetchy, Big Sur): Norway spruce, silver fir, summer larch, Scots pine (ponderosa), black pine (white pine), arolle (shore pine), beech, ash, walnut (red oak), field maple (red maple), downy oak (Gambel oak); the shrubs too: hazel, green alder (buckthorn), willow (dogwood), juniper, dwarf mountain pine (krummholz)",
     "clouds": 0.35,
     "vergeCards": {
       "density": 0.7,
