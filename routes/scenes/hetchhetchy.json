@@ -226,8 +226,8 @@
   },
   "bridges": [
     {
-      "fromM": 350,
-      "toM": 580,
+      "fromM": 386,
+      "toM": 494,
       "name": "O'Shaughnessy Dam",
       "style": "dam"
     },

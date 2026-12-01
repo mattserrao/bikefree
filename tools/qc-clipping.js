@@ -34,6 +34,7 @@ export const LIMITS = {
   lifeSpeed: 9,            // simulated riding speed m/s
   lifeRadius: 220,         // only things this close to the rider (what's on screen and moving)
   staticRange: 150,        // static problems are reported when this close to the route (what you see riding)
+  support: 1.5,            // [hh dam] the road's edge this far over whatever is under it (ground, deck, dam): floating
 };
 
 // ---------------------------------------------------------------- findings
@@ -241,6 +242,24 @@ function obbOverlap(a, b) {
   return true;
 }
 
+/** [hh dam] The highest support under (x, y, z): the drawn ground, or a solid (a bridge deck, a dam's crest) up to 60 m
+ *  below. Water doesn't count — a road over a lake with nothing under it floats. */
+function supportUnder(x, y, z) {
+  let top = world.terrain.heightAt(x, z) ?? -Infinity;
+  const probe = new THREE.Box3(V(x - .05, y - 60, z - .05), V(x + .05, y, z + .05));
+  // (from just above the road down, keeping the first hit at or under its surface: a deck's top sits a few cm under the
+  //  road, so a ray started below the road would begin inside it)
+  for (const o of near(probe.expandByVector(V(0, .6, 0)), (q) => q.kind === 'solid')) {
+    _ray.set(V(x, y + .6, z).applyMatrix4(o.inv), V(0, -1, 0).transformDirection(o.inv));
+    const scale = V().setFromMatrixScale(o.inv).y || 1;
+    for (const h of o.bvh.raycast(_ray, THREE.DoubleSide, 0, 61 * scale)) {
+      const hy = h.point.clone().applyMatrix4(o.matrix).y;
+      if (hy <= y + .3) top = Math.max(top, hy);
+    }
+  }
+  return top;
+}
+
 /** The street/sidewalk/path surface right under (x, z) within `dy` of y, or null. */
 function surfaceUnder(x, y, z, dy = 1) {
   const probe = new THREE.Box3(V(x - .05, y - dy, z - .05), V(x + .05, y + dy, z + .05));
@@ -314,6 +333,13 @@ function checkRide() {
     const camBack = CHASE.back + (CHASE_CLOSE.back - CHASE.back) * u, camUp = CHASE.up + (CHASE_CLOSE.up - CHASE.up) * u;
     const cam = pos.clone().addScaledVector(fwd, -camBack).addScaledVector(UP, camUp);
     const g = under ? null : world.terrain.heightAt(cam.x, cam.z); if (g != null && cam.y < g + CHASE.ground) cam.y = g + CHASE.ground;
+    // [hh dam] the road held up: under each edge of the road, ground or a structure within LIMITS.support (user, 30 Nov:
+    // "the road is floating" at the dam's ends — course QC skips every bridge span, and the dam's ran 90 m past it)
+    if (!under) for (const side of [-1, 1]) {
+      const ex = pos.x + right.x * side * 3.2, ez = pos.z + right.z * side * 3.2, gap = pos.y - supportUnder(ex, pos.y, ez);
+      if (gap > L.support) F.add({ check: 'road-floating', severity: gap > 3 ? 'fail' : 'warn', s, label: side < 0 ? 'Road (left edge)' : 'Road (right edge)', value: round(Math.min(gap, 99), 1),
+        point: pt(V(ex, pos.y, ez)), note: 'nothing under the road edge — no ground, deck or dam within 1.5 m' });
+    }
     _sphere.set(cam, L.cameraRadius);
     let camInside = false;
     const camBox = new THREE.Box3().setFromCenterAndSize(cam, V(1, 1, 1));

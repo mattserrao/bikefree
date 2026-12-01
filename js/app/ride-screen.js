@@ -164,6 +164,9 @@ function pollLoad(run) {
     $('loadSteps').innerHTML = r.steps.map((x) => `<li class="${x.done ? 'done' : ''}">${escapeHtml(x.label)}</li>`).join('');
   }
   if (r.ready) {
+    // [route-perf] one full frame behind the loading screen first (world.warmUp: the first riding frame's shaders and
+    // shadow map), then close it on the next poll — that frame had been a 0.3–0.5 s stall as the ride began
+    if (!run.warmed && world.warmUp) { run.warmed = true; try { world.warmUp(); } catch (e) { log('3d', `warm-up: ${e.message}`, 'warn'); } return; }
     log('3d', `Start ready in ${s.toFixed(1)} s`, 'info');
     run.finish('ready');
     return;

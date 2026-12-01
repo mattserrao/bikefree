@@ -71,3 +71,18 @@ async function main() {
 }
 
 main().catch((e) => { console.error(e); process.exit(2); });
+
+// [hh dam] the HTML report (its function had gone missing in a refactor: `--html` threw "report is not defined")
+function report(runs) {
+  const esc = (v) => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const km = (m) => (m == null ? '' : (m / 1000).toFixed(2));
+  const parts = runs.map(({ park, info, result, shots }) => {
+    const rows = result.findings.map((f, n) => `<tr class="${f.severity}"><td>${esc(f.severity)}</td><td>${esc(f.check)}</td><td>${esc(f.label)}</td>
+      <td>${km(f.from)}${f.to !== f.from ? `–${km(f.to)}` : ''} km</td><td>${esc(f.value)}</td><td>${esc(f.count)}</td><td>${esc(f.note)}${f.extra ? ` <small>${esc(typeof f.extra === 'string' ? f.extra : JSON.stringify(f.extra))}</small>` : ''}</td>
+      <td>${shots?.[n] ? `<img src="${shots[n]}" width="320">` : ''}</td></tr>`).join('\n');
+    return `<h2>${esc(info?.name || park)}</h2><p>${esc(info?.meshes)} meshes · ${Math.round(info?.triangles || 0).toLocaleString()} triangles · ${result.findings.length} findings</p>
+      <table><tr><th>severity</th><th>check</th><th>what</th><th>where</th><th>value</th><th>n</th><th>note</th><th>view</th></tr>${rows || '<tr><td colspan="8">no findings</td></tr>'}</table>`;
+  });
+  return `<!doctype html><meta charset="utf-8"><title>Clipping QC</title><style>body{font:13px system-ui;margin:20px}table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:4px 6px;vertical-align:top;text-align:left}.fail td:first-child{color:#c00;font-weight:600}.warn td:first-child{color:#b70}</style>
+<h1>Clipping and overlap QC</h1>${parts.join('\n')}`;
+}

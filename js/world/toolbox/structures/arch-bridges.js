@@ -60,11 +60,19 @@ export class ArchBridges {
     const ground = (x, z) => L.baseHeight(x, z);
     // deck and parapets, in 4 m pieces that follow the road's curve and grade
     const step = 4;
-    for (let s = b.fromM; s < b.toM - .01; s += step) {
+    // [hh dam] on a curve two straight pieces meet at the centre line and leave a wedge open on the outside edge (the
+    // road's edge over the river — QC road-floating): each piece runs on past its ends by the deck's half width × the
+    // turn to its neighbour, and every other one sits 2 cm lower so the overlaps don't flicker
+    const dirOf = (s0, s1) => { const p0 = P(s0), p1 = P(s1); return Math.atan2(p1.z - p0.z, p1.x - p0.x); };
+    const turn = (x, y) => Math.abs(Math.atan2(Math.sin(x - y), Math.cos(x - y)));
+    for (let s = b.fromM, k = 0; s < b.toM - .01; s += step, k++) {
       const e = Math.min(b.toM, s + step), p = P(s), q = P(e);
       const f = new THREE.Vector3(p.fx, 0, p.fz), r = new THREE.Vector3(-p.fz, 0, p.fx);
       const a = new THREE.Vector3(p.x, p.y - .75, p.z), c = new THREE.Vector3(q.x, q.y - .75, q.z);
-      this._beam(this.boxes, a, c.clone().addScaledVector(f, .05), DECK_HALF * 2, 1.45, r);
+      const here = dirOf(s, e), before = s > b.fromM ? dirOf(Math.max(b.fromM, s - step), s) : here, after = e < b.toM ? dirOf(e, Math.min(b.toM, e + step)) : here;
+      const ext = (t) => Math.min(2.5, DECK_HALF * Math.tan(Math.min(.6, t)));
+      const d = c.clone().sub(a).normalize(), lo = k % 2 ? .02 : 0;
+      this._beam(this.boxes, a.clone().addScaledVector(d, -ext(turn(here, before))).setY(a.y - lo / 2), c.clone().addScaledVector(d, .05 + ext(turn(here, after))).setY(c.y - lo / 2), DECK_HALF * 2, 1.45 - lo, r);
       for (const side of [-1, 1]) {
         const o = r.clone().multiplyScalar(side * (DECK_HALF - .2));
         // open balustrade: a low curb, square posts and a capping rail — you can see the sea between them

@@ -531,6 +531,11 @@ export class GraphWorld {
   setPath(path) { this.path = path || null; }
   setCourseMarks() {}                             // (no arches on a free ride)
   setPreload(on) { this._preload = !!on; }
+  /** [route-perf] One full frame — not the loader's thinned one — while the loading screen still covers the view
+   *  (js/app/ride-screen.js, once the start reports ready): the first riding frame's extra work (the live shadows'
+   *  depth shaders and map, everything drawn at full rate) happens there, not as a stall right after the loader closes. */
+  warmUp() { const p = this._preload; this._preload = false; try { this.renderOnce(); } finally { this._preload = p; } }
+
   get waitingForArea() { return false; }
   weatherOptions() { return []; }
   setWeather(key) { this.weatherKey = key; }
