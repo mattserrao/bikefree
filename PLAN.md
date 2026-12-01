@@ -2493,4 +2493,9 @@ config (TOOLBOX.md → *Zwift look*). NYC has them all.
 - [x] **Its routes listed below the map** (`#placeRoutes`): no cards and no Production / In Progress headings. A city: Free ride and Plan your own tiles, then its routes (name, length, climbing; the chosen one opens with its tags, note, Options and Ride). A scenic place: its routes as rows. Picking one — in the list or on the map — is the chosen route, previewed on the right.
 - [x] **The place's picture on the right** where the route's line was (`place-hero.js`, `routes/places/<id>.webp`: ten 640×360 WebPs, 23–37 KB each, precached): rendered from each place's own 3D world (`snap_pgh.mjs` for PGH, CNY, SKAN, NYC, Out West; `snap_scene.mjs` for Big Sur, Hetch Hetchy, Going-to-the-Sun, Alpe d'Huez; `snap_endless.mjs`). The profile stays below it. The "Plan your own route on the map…" link is dropped for a city (its tile is under its map).
 - [x] `tools/snap_endless.mjs`: page load timeout 240 s (the endless kit grows its trees while the page loads).
-- [ ] Suggestions for a simpler menu (not done; for the user to choose): see the PR.
+- [x] **Simpler menu** (user: "Proceed with 2-6 fix suggestions"):
+  - 2: the goals as chips over the place's list (the "Show" dropdown, the "Routes" heading and its ⋯ menu gone); "+ Add a GPX route" on the US map (and in Your routes); Save for offline / Remove this route as links at the foot of the preview.
+  - 3: the Trainer / Handlebars / Heart rate row folded into one header chip (a dot and the trainer's state: Pair trainer, its name, Demo); a tap opens the row; "Pair your trainer" in the Start button's note opens it too.
+  - 4: the "Create your profile" banner shows on the first visit only (`settings.welcomeSeen`); after that the header's profile button.
+  - 5: the preview reads picture, name, numbers, Start, then the profile; Ride options folded below the profile.
+  - 6: a phone (≤ 760 px): Start pinned to the bottom of the screen; the header fits (the device chip's dot alone), the profile banner's button under its text.

@@ -737,8 +737,10 @@ dialog .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .ride-opts .ro-body { display: grid; gap: 10px; padding: 0 12px 12px; }
 /* a phone: the header's buttons as icons (with Demo's label), so the menu fits the screen width */
 @media (max-width: 560px) {
-  header .hbtn > span:not(.avatar):not(.tdot):not(#demoLabel), header .pb-text { display: none; }
+  header .hbtn > span:not(.avatar):not(.tdot):not(.dc-dot):not(#demoLabel), header .pb-text { display: none; }
   header .hbtn { padding-inline: 10px; }
+  header { gap: 6px; } header h1 { font-size: 22px; } header .hbtn { padding-inline: 8px; } header .dev-chip { padding-inline: 11px; }   /* ([menu-simple 3] room for the device chip) */
+  .welcome { flex-wrap: wrap; } .welcome > div { flex: 1 1 200px; } .welcome button { flex: 1 0 100%; }   /* ([menu-simple 4] the banner: its text full width, the button below) */
 }
 .col { grid-template-columns: minmax(0, 1fr); }
 @media (max-width: 1080px) { .setup-grid { grid-template-columns: minmax(0, 1fr); } }
@@ -818,4 +820,34 @@ canvas.pm-trace { width: 100%; aspect-ratio: 16 / 10; display: block; border-rad
 .place-routes .cr-name { flex-wrap: wrap; column-gap: 8px; row-gap: 0; }
 @media (max-width: 700px) {
   .pm-place canvas.city-map, canvas.pm-trace { aspect-ratio: 4 / 3; }
+}
+
+/* [menu-simple] (user, 1 Dec: suggestions 2–6) */
+/* 3. the devices as one chip in the header; the pairing row folds under it */
+.dev-chip { gap: 8px; }
+.dc-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); opacity: .55; flex: none; }
+.dc-dot.on { background: #22a35a; opacity: 1; box-shadow: 0 0 0 3px rgba(34, 163, 90, .18); }
+.dc-dot.demo { background: var(--accent); opacity: 1; }
+.dc-dot.wait { background: #e0a42a; opacity: 1; }
+.dev-chip[aria-expanded="true"] { background: var(--accent-soft); }
+.device-notes:not(:has(:not([hidden]))) { display: none; }
+/* 2. the goals as chips; adding a GPX route from the map (or from Your routes) */
+.goal-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.goal-chips button { flex: none; min-height: 32px; padding: 4px 13px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); font-size: 13px; color: var(--ink-2); }
+.goal-chips button.on { background: var(--accent-soft); border-color: var(--accent-line); color: var(--accent-ink); font-weight: 600; }
+.pm-add { position: absolute; left: 14px; top: 12px; z-index: 2; display: inline-flex; align-items: center; min-height: 34px; padding: 6px 12px; border-radius: 999px;
+  background: var(--surface); border: 1px solid var(--line); font-size: 13px; font-weight: 600; cursor: pointer; }
+.pm-add:hover { background: var(--hover-2); }
+.place-map.has-place .pm-add { display: none; }
+.add-gpx-here { justify-self: start; }
+/* 5. the preview: picture, name, numbers, Start; then the profile; ride options folded below it */
+.pv-links { display: flex; gap: 16px; flex-wrap: wrap; }
+.pv-links:not(:has(:not([hidden]))) { display: none; }
+.pv-hero { margin: -6px -6px 2px; }
+/* 6. a phone: Start stays at the bottom of the screen */
+@media (max-width: 760px) {
+  .setup { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+  .setup button.start { position: fixed; left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom)); width: auto; z-index: 30; margin: 0;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, .18); }
+  .setup button.start:disabled { background: var(--panel); border: 1px solid var(--line); }
 }

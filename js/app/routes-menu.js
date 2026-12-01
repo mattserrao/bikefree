@@ -130,13 +130,14 @@ function goalTags(it) {
   return GOALS.map(([k]) => k).filter((k) => tags.has(k));
 }
 let routeGoal = GOALS.some(([k]) => k === settings.routeGoal) ? settings.routeGoal : 'all';
-// (a small "Show" dropdown in the Routes heading, menu-simplify-test; the city panels keep their chip row)
+// ([menu-simple 2] the goals as chips over the place's list, no dropdown)
 function renderGoalSeg() {
-  $('goalSel').innerHTML = GOALS.map(([k, label]) => `<option value="${k}">${k === 'all' ? 'All routes' : label}</option>`).join('');
-  $('goalSel').value = routeGoal;
+  $('goalChips').innerHTML = GOALS.map(([k, label]) => `<button type="button" data-goal="${k}" class="${k === routeGoal ? 'on' : ''}" aria-pressed="${k === routeGoal}">${k === 'new' ? 'New' : label}</button>`).join('');
 }
-$('goalSel').addEventListener('change', (e) => {
-  routeGoal = e.target.value;
+$('goalChips').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-goal]');
+  if (!b) return;
+  routeGoal = b.dataset.goal;
   settings.routeGoal = routeGoal;
   saveSettings(settings);
   renderRouteCards();
@@ -210,12 +211,13 @@ function renderPlaceView(place, shown) {
   $('citySeg').hidden = !cityHere || !city.seg;
   $('placeList').hidden = !!cityHere;
   if (cityHere) {
-    $('pmRoute').hidden = true; $('pmHeroBox').hidden = true;
+    $('pmRoute').hidden = true; $('pmHeroBox').hidden = true; $('addGpxHere').hidden = true;
     $('cityFree').parentElement.hidden = !cityHere.free;
     showCityInline(cityHere.baseId);
     return;
   }
   hideCityInline();
+  $('addGpxHere').hidden = place.key !== 'mine';   // ([menu-simple 2] your routes: add another here)
   const rows = shown.filter((it) => !it.city);
   $('placeList').innerHTML = rows.length ? rows.map((it) => {
     const on = it.id === selectedRouteId, tags = goalTags(it), label = Object.fromEntries(GOALS);
@@ -231,6 +233,7 @@ function renderPlaceView(place, shown) {
   if (hero && $('pmHero').getAttribute('src') !== hero) $('pmHero').src = hero;
   if (line) requestAnimationFrame(() => drawTrace($('pmTrace'), line, 1e9));   // (the whole line in the accent: it's the route)
 }
+$('addGpxHere').addEventListener('click', () => $('gpxFile').click());
 $('placeList').addEventListener('click', (e) => {
   const row = e.target.closest('.city-row-btn');
   if (!row) return;
