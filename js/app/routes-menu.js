@@ -7,10 +7,11 @@ import { groupCityItems, cityCardsFirst, defaultRouteId, citySubline, shortName 
 import { $, log, settings, fmtDist, distUnit, fmtElev, elevUnit, escapeHtml } from './core.js';
 import { lapView } from './route-options.js';
 import { loadPreviewManifest, groupedCards, watchMore, loadIdeas, watchIdeas, renderScenery } from './preview.js';
-import { drawCityThumb, openCity, renderCity, renderCityMap } from './city-panel.js';
+import { drawCityThumb, openCity, renderCity, renderCityMap, city, showCityInline, hideCityInline } from './city-panel.js';
 import { loadRouteItem, previewSelectedRoute } from './route-loading.js';
 import { workoutCache } from './workouts-ui.js';
 import { renderPlaceMap, onPlace, selectedPlace, setSelectedPlace } from './place-map.js';   // [place map]
+import { placeHero } from './place-hero.js';   // [menu-map]
 
 // ---------- Routes ----------
 // Demo Hills is an invented test loop: its hills don't exist in the real terrain where it's placed,
@@ -94,7 +95,7 @@ async function refreshRouteList(selectId) {
   renderScenery();
   // then, in the background: your own routes and the demo (no catalog numbers); a park's GPX only when it's previewed
   routesLoaded = Promise.all(routeItems.filter((it) => !it.stats && !it.baseId && !it.graph).map((it) => loadRouteItem(it).catch(() => null)))
-    .then(() => { routesLoadedYet = true; renderRouteCards(); renderScenery(); if ($('cityDlg').open) { renderCity(); renderCityMap(); } });
+    .then(() => { routesLoadedYet = true; renderRouteCards(); renderScenery(); if ($('cityDlg').open || city.inline) { renderCity(); renderCityMap(); } });
   await previewSelectedRoute();
 }
 let routesLoaded = Promise.resolve(), routesLoadedYet = false;
@@ -180,8 +181,63 @@ function renderRouteCards() {
   };
   $('routeCards').innerHTML = (shown.length ? '' : '<p class="muted">No routes for that goal yet.</p>') + groupedCards([...top, ...rest], card, selectedRouteId)   /* (the city cards first in their section: Production or In Progress) */;
   watchIdeas($('routeCards')); watchMore($('routeCards'));
+  renderPlaceView(place, shown, (it) => routeSub(it));
   drawThumbs();
 }
+/** A route card's line of numbers (length, climbing, the kind of ride). */
+function routeSub(it) {
+  const r = routeStats(it);
+  return !r ? (it.graph ? (it.preset ? `${fmtDist(it.lengthM, 1)} ${distUnit()} · ${fmtElev(it.climbM).toLocaleString()} ${elevUnit()}` : 'every street, trail and bridge · free ride') : it.endless ? 'never ends · choose the terrain every mile' : routesLoadedYet ? 'Could not load' : '…') : r.stageRoute && r.oneWay
+    ? `${fmtDist(r.turnS, 1)} ${distUnit()} to the finish · ${fmtElev(r.oneWay.ascent).toLocaleString()} ${elevUnit()}`
+    : r.free ? `${r.network.nodes.size} junctions · choose every turn`
+    : r.netRide ? `${fmtDist(r.lapM, 1)} ${distUnit()} ${r.netOpen ? 'one way' : 'loop'} · ${fmtElev(r.lapClimbM).toLocaleString()} ${elevUnit()}`
+    : r.lapLoop || it.lapLoop ? `${fmtDist(r.total, 1)} ${distUnit()} lap · ${fmtElev(r.ascent).toLocaleString()} ${elevUnit()}`
+    : r.endless ? 'never ends · choose the terrain every mile'
+    : `${fmtDist(r.turnS || r.total, 1)} ${distUnit()} each way · ${fmtElev(r.ascent).toLocaleString()} ${elevUnit()}`;
+}
+
+// [menu-map] (user, 1 Dec) a picked place: its own map where the US map was — a city its streets and routes (tap a line,
+// city-panel.js), a scenic route its line, Endless and your own routes a picture — and its routes listed below the map
+// (no cards, no Production / In Progress headings: the place's routes, as a list)
+function renderPlaceView(place, shown) {
+  $('placeRoutes').hidden = !place;
+  $('routeCards').hidden = !!place;
+  if (!place) { hideCityInline(); return; }
+  const cityHere = place.cards.find((c) => c.city);
+  $('pmCity').hidden = !cityHere;
+  $('cityExtras').hidden = !cityHere;
+  $('cityList').hidden = !cityHere;
+  $('citySeg').hidden = !cityHere || !city.seg;
+  $('placeList').hidden = !!cityHere;
+  if (cityHere) {
+    $('pmRoute').hidden = true; $('pmHeroBox').hidden = true;
+    $('cityFree').parentElement.hidden = !cityHere.free;
+    showCityInline(cityHere.baseId);
+    return;
+  }
+  hideCityInline();
+  const rows = shown.filter((it) => !it.city);
+  $('placeList').innerHTML = rows.length ? rows.map((it) => {
+    const on = it.id === selectedRouteId, tags = goalTags(it), label = Object.fromEntries(GOALS);
+    return `<li class="city-row ${on ? 'on' : ''}"><button type="button" class="city-row-btn" data-id="${escapeHtml(it.id)}" aria-pressed="${on}">
+      <span class="cr-name">${escapeHtml(shortName(it.name.replace(' (built-in)', '')))}${tags.length ? `<span class="cr-tagline">${tags.map((t) => label[t]).join(' · ')}</span>` : ''}</span><span class="cr-facts">${escapeHtml(routeSub(it))}</span></button></li>`;
+  }).join('') : '<li class="muted city-none">No routes here for that goal yet.</li>';
+  // the place's map: the chosen route's line (a scenic route), else its picture (Endless: nowhere on a map)
+  const sel = rows.find((it) => it.id === selectedRouteId) || rows[0];
+  const line = sel && !sel.endless ? routeOutline(sel) : null;
+  $('pmRoute').hidden = !line;
+  const hero = !line ? placeHero(place) : null;
+  $('pmHeroBox').hidden = !hero;
+  if (hero && $('pmHero').getAttribute('src') !== hero) $('pmHero').src = hero;
+  if (line) requestAnimationFrame(() => drawTrace($('pmTrace'), line, 1e9));   // (the whole line in the accent: it's the route)
+}
+$('placeList').addEventListener('click', (e) => {
+  const row = e.target.closest('.city-row-btn');
+  if (!row) return;
+  selectedRouteId = row.dataset.id;
+  renderRouteCards();
+  previewSelectedRoute();
+});
 
 // Card thumbnails need a laid-out canvas, so draw them whenever their pane is visible.
 function drawThumbs() {

@@ -197,6 +197,8 @@ const files = [...new Set(['./', 'index.html', 'css/style.css', 'sw-assets.js',
   'routes/demo-hills.gpx', 'routes/scenes/demo-hills.json', 'routes/parks/index.json', 'routes/cities/index.json', 'routes/ideas.json', 'tools/world-preview.html',
   // route pictures (PLAN 6.8): the manifest is precached; the pictures themselves are cached on first view (sw.js)
   ...(existsSync(resolve(root, 'routes/previews/index.json')) ? ['routes/previews/index.json'] : []), ...paths,
+  // [menu-map] each place's picture (js/app/place-hero.js: ten 640×360 WebPs, ~0.3 MB): the menu's, precached
+  ...(existsSync(resolve(root, 'routes/places')) ? walk('routes/places').filter((p) => p.endsWith('.webp')) : []),
   // built-in city graphs (PGH) aren't catalog entries: hash their data too, so a data-only change makes a new cache
   ...(existsSync(resolve(root, 'routes/cities')) ? walk('routes/cities') : [])])].sort();
 const hash = createHash('sha256');
