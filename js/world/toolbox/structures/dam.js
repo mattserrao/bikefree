@@ -36,6 +36,15 @@ export class Dams {
         mesh.position.set(mx, crest, mz);
         mesh.name = `Dam · ${dam.name}`; mesh.castShadow = mesh.receiveShadow = true;
         this.group.add(mesh); this.model = mesh;
+        // [hh dam] the crest deck (user, 30 Nov: "the road is floating"): the model's crest is open between its parapets —
+        // the road ribbon was the only surface, over the hollow wall. A slab between the parapets, its top just under
+        // the road (crestM), full length to the end piers, 2.5 m deep (it reads as the crest from the abutments).
+        if (config.centred && config.crestWidthM) {
+          const w = config.crestWidthM - 1, deck = new THREE.Mesh(new THREE.BoxGeometry(len, 2.5, w), this.deckMaterial ||= new THREE.MeshStandardMaterial({ color: '#c9c4b8', roughness: .9 }));
+          deck.quaternion.copy(mesh.quaternion); deck.position.set(mx, crest - .02 - 1.25, mz);
+          deck.name = `Dam crest · ${dam.name}`; deck.receiveShadow = true;
+          this.group.add(deck); this.deck = deck;
+        }
         // no trees or plants on its footprint: the crest, and the battered face out to its toe (~100 m downstream)
         const toe = config.footprintM ?? 110, plant = landscape.canPlant;
         landscape.canPlant = (x, z) => {
@@ -88,5 +97,5 @@ export class Dams {
     this.group.add(this.mesh);
   }
 
-  dispose() { this.mesh?.geometry.dispose(); this.mesh?.material.dispose(); this.group.removeFromParent(); }
+  dispose() { this.mesh?.geometry.dispose(); this.mesh?.material.dispose(); this.deck?.geometry.dispose(); this.deckMaterial?.dispose(); this.group.removeFromParent(); }
 }

@@ -1036,6 +1036,11 @@ export class World {
 
   /** [phase 8] The app's loading screen is up: build the start faster (PRELOAD_MS), draw only now and then. */
   setPreload(on) { this._preload = !!on; }
+  /** [route-perf] One full frame — not the loader's thinned one — while the loading screen still covers the view
+   *  (js/app/ride-screen.js, once the start reports ready): the first riding frame's extra work (the live shadows'
+   *  depth shaders and map, everything drawn at full rate) happens there, not as a stall right after the loader closes. */
+  warmUp() { const p = this._preload; this._preload = false; try { this.renderOnce(); } finally { this._preload = p; } }
+
   /** [phase 8] The world is holding the rider while the streets ahead load (the fade): the app holds the clock. */
   get waitingForArea() { return !!this._waitingArea && this.running; }
   /**

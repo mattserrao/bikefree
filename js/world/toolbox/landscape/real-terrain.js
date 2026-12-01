@@ -306,7 +306,13 @@ export function makeRealCoastLandscape(config, proj, index, route) {
   for (let i = 0; i <= end; i++) { minX = Math.min(minX, index.xs[i]); maxX = Math.max(maxX, index.xs[i]); minZ = Math.min(minZ, index.zs[i]); maxZ = Math.max(maxZ, index.zs[i]); }
   const pad = config.shorePadM ?? 3500;
   // (mountain: the shore of the lakes — positive on land, negative on the water)
-  const landAt = mountain ? (x, z) => (lakes?.idAt(x, z) ? -1 : 1) : T.at;
+  // ([hh dam] a lake cell under the road where the road runs well above that lake — on fill, off a bridge: the ground is
+  //  pressed up to the road there (heightAt), so it's land. A road at the water's level stays in the lake, for QC.)
+  const causeway = (x, z, level) => {
+    const hit = index.nearest(x, z, 12);
+    return !!hit && !bridgeOfS(route.dist[outbound(hit.i)], 2) && roadEle(hit.i, x, z) - level > 3;
+  };
+  const landAt = mountain ? (x, z) => { const lk = lakes?.lakeAt(x, z); return !lk || causeway(x, z, lk.level) ? 1 : -1; } : T.at;
   const shore = makeShoreField(landAt, Math.max(T.x0, minX - pad), Math.max(T.z0, minZ - pad), Math.min(T.x1, maxX + pad), Math.min(T.z1, maxZ + pad), config.shoreCellM ?? 16);
   const inlandAt = (x, z) => shore.sample(x, z) ?? (landAt(x, z) >= 0 ? 4000 : -4000);
 
