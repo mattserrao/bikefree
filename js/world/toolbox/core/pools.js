@@ -52,15 +52,7 @@ class GroundPool {
       this.mesh.name = this.name; this.mesh.userData.pooled = true;
       this.mesh.receiveShadow = true;
       this.parent.add(this.mesh);
-      // [route-perf C] layout.twin: a material drawn first on the same geometry (the ground from its baked map), so
-      // the full material's depth test (Less) passes only where the twin left pixels out
-      if (this.layout.twin) {
-        this.twin = new THREE.Mesh(geometry, this.layout.twin);
-        this.twin.name = `${this.name} (baked map)`; this.twin.userData.pooled = true; this.twin.receiveShadow = true;
-        this.twin.renderOrder = -1;
-        this.parent.add(this.twin);
-      }
-    } else { this.mesh.geometry = geometry; if (this.twin) this.twin.geometry = geometry; }
+    } else this.mesh.geometry = geometry;
   }
 
   /** Show exactly these patches: key → BufferGeometry with the layout's attributes. */
@@ -90,7 +82,7 @@ class GroundPool {
       box.expandByPoint(sphere.center.clone().addScalar(sphere.radius));
     }
     if (box.isEmpty()) this.geometry.boundingSphere.set(new THREE.Vector3(), 0); else box.getBoundingSphere(this.geometry.boundingSphere);
-    this.mesh.visible = this.high > 0; if (this.twin) this.twin.visible = this.mesh.visible;
+    this.mesh.visible = this.high > 0;
   }
 
   _clear(slot) {
@@ -102,7 +94,7 @@ class GroundPool {
 
   clear() { this.set(new Map()); }
 
-  dispose() { this.parent.remove(this.mesh); if (this.twin) this.parent.remove(this.twin); this.geometry.dispose(); }
+  dispose() { this.parent.remove(this.mesh); this.geometry.dispose(); }
 }
 
 /** Ground pools by fixed world blocks, so blocks out of view are culled (a few draw calls, not hundreds). */

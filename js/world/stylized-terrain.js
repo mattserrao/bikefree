@@ -39,7 +39,6 @@ import { RaceDay } from './toolbox/life/race-day.js';
 import { HairpinWalls } from './toolbox/structures/hairpin-walls.js';
 import { Boards } from './toolbox/roadside/boards.js';
 import { PHONE_UA } from './graph/device.js';
-import { GroundBake } from './toolbox/landscape/ground-bake.js';   // [route-perf C]
 
 // Tree cards stream in large tiles, at a fraction of the scatter's candidate density.
 const FAR_TREE_TILE_M = 768, FAR_TREE_DENSITY = .3;
@@ -148,20 +147,10 @@ export class StylizedTerrain {
       this.forestTiles = new Map(); this.forestQueue = [];
     }
     this.vista = vistaConfig(this.config);   // vista kit (js/world/toolbox/atmosphere/vista.js): distance detail, haze, clouds
-    // [route-perf C] the baked ground map (toolbox/landscape/ground-bake.js): the ground's colour past the near band read
-    // from two maps round the rider, painted by a variant of the ground material (?nogb=1: off, for a side-by-side)
-    const noGb = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('nogb') === '1'; } catch { return false; } })();
-    // (not with a subway's holes or the real far horizon: the full ground then can't drop its discards — opts.noCut)
-    if (this.renderer && !noGb && !this.landscape.city && !this.uniforms.bfGB0 && !this.config.subway && this.config.realHorizon === false) {
-      const bakeDist = { value: 300 }, phone = typeof navigator !== 'undefined' && PHONE_UA.test(navigator.userAgent || '');
-      const bakeMat = makeGroundMaterial(this.config.palette, this.config, this.farUniform, this.canopyUniform, this.uniforms, this.vista, this._vkAttr(), { bake: true, bakeDist });
-      bakeMat.userData.bakeDist = bakeDist;
-      this.groundBake = new GroundBake(this.renderer, bakeMat, this.uniforms, { size: phone ? 512 : 1024 });
-      this._gbMeshes = new Map();   // patch key → its mesh, for what changed
-      this.groundCheap = makeGroundMaterial(this.config.palette, this.config, this.farUniform, this.canopyUniform, this.uniforms, this.vista, this._vkAttr(), { cheap: true });
-    }
-    this.groundMaterial = makeGroundMaterial(this.config.palette, this.config, this.farUniform, this.canopyUniform, this.uniforms, this.vista, this._vkAttr(), this.groundCheap ? { noCut: true } : {});
-    if (this.groundCheap) this.groundMaterial.depthFunc = THREE.LessDepth;   // ([route-perf C] only where the cheap ground left out)
+    // [route-perf] no discard in the ground's shader where nothing needs one (no subway holes, no real far horizon to
+    // fade into): a discarding shader keeps the GPU from skipping hidden ground (surfaces.js opts.noCut)
+    const noCut = !this.config.subway && this.config.realHorizon === false;
+    this.groundMaterial = makeGroundMaterial(this.config.palette, this.config, this.farUniform, this.canopyUniform, this.uniforms, this.vista, this._vkAttr(), { noCut });
     this._makeOcean();
     if (due()) yield;
     this._makeClouds();
@@ -783,10 +772,9 @@ export class StylizedTerrain {
     const poolKey = fine ? 'groundPoolFine' : 'groundPool';
     if (!this[poolKey]) {
       const attributes = { position: 3, normal: 3, color: 3, aRealH: 1 };
-      // ([route-perf C] the cheap ground from the baked map, drawn first on the same blocks: pools.js layout.twin)
       if (this.forest) attributes.aCanopy = 1;
       if (vkOn) attributes.aVk = 2;
-      this[poolKey] = new GroundBlocks(this.group, this.groundMaterial, { vertices: positions.length / 3, indices: Uint32Array.from(indices), attributes, ...(this.groundCheap ? { twin: this.groundCheap } : {}) });
+      this[poolKey] = new GroundBlocks(this.group, this.groundMaterial, { vertices: positions.length / 3, indices: Uint32Array.from(indices), attributes });
     }
     return mesh;
   }
@@ -1066,11 +1054,6 @@ export class StylizedTerrain {
     if (Math.hypot(cx - this._lastX, cz - this._lastZ) >= 36) this._plan(cx, cz);
     if (this._want) this._build(deadline);
     this.stats.ready = this.patches.size;
-    if (this.groundBake && this.groundPool) {
-      const meshes = [];
-      for (const pool of [this.groundPool, this.groundPoolFine]) if (pool) for (const p of pool.pools.values()) if (p.high) meshes.push(p.mesh);
-      this.groundBake.tick(cx, cz, meshes, budgetMs > 20 ? Infinity : undefined);   // (behind the loader: all of it now)
-    }
   }
 
   /** What should be shown around (cx, cz): ground patches (quadtree), scatter, cover and forest tiles. */
@@ -1159,12 +1142,6 @@ export class StylizedTerrain {
         const all = [...this.patches].map(([k, m]) => [k, { ...m.userData.patch, geometry: m.geometry }]);
         if (this.groundPool) this.groundPool.set(new Map(all.filter(([, p]) => !p.fine)));
         if (this.groundPoolFine) this.groundPoolFine.set(new Map(all.filter(([, p]) => p.fine)));
-        if (this.groundBake) {   // [route-perf C] repaint the squares of the patches built, rebuilt or dropped
-          const changed = [];
-          for (const [k, m] of this._gbMeshes) if (this.patches.get(k) !== m) { changed.push(m.userData.patch); this._gbMeshes.delete(k); }
-          for (const [k, m] of this.patches) if (!this._gbMeshes.has(k)) { changed.push(m.userData.patch); this._gbMeshes.set(k, m); }
-          this.groundBake.patches(changed);
-        }
       } else {
         const map = layer === 'forest' ? this.forestTiles : layer === 'far' ? this.farTrees : this[layer];
         for (const key of [...map.keys()]) if (!wanted.has(key)) { const tl = map.get(key); if (tl?.engine) this._te?.removeTile(tl.engineKey ?? key); if (tl?.cards) { tl.cards.removeFromParent(); tl.cards.geometry.dispose(); } map.delete(key); }
@@ -1449,7 +1426,7 @@ export class StylizedTerrain {
     if (this.shadowAsset) { this.shadowAsset.geometry.dispose(); this.shadowAsset.material.map.dispose(); this.shadowAsset.material.dispose(); }
     this.roadside?.children.forEach((m) => { m.geometry.dispose(); m.dispose(); });
     this.roadside?.children[0]?.material.dispose();
-    this.groundMaterial?.dispose(); this.kit?.dispose(); this.groundBake?.dispose(); this.groundBake?.material.dispose(); this.groundCheap?.dispose();
+    this.groundMaterial?.dispose(); this.kit?.dispose();
     this.patches.clear(); this.scatter.clear(); this.cover.clear();
   }
 }

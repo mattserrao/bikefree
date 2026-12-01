@@ -26,33 +26,25 @@ const noise = `${HASH_GLSL}${FBM_FN}${NOISE_FNS}`;
 // ([route-perf A] the ground's bfFbm: one read of the pre-summed octaves, glsl-noise.js fbmTexture — was three)
 const groundNoise = `${HASH_GLSL}${TEX_NOISE_GLSL}${FBM_TEX_GLSL}${NOISE_FNS}`;
 
-// [route-perf C] opts.bake: the ground-map bake's variant (js/world/toolbox/landscape/ground-bake.js) — draws the ground's
-// colour only, unlit, as seen from bfBakeDist metres (no canopy shell, far hand-off, clouds or rain), for the map the
-// ground then reads past the near band. opts.cheap: the ground drawn from those maps (uniforms.bfGB0, bfGB1, bfGBW0,
-// bfGBW1) — a small shader that leaves out (discards) the near band, the steep ground and what isn't painted yet; the
-// full ground (this material without opts) is drawn after it and its depth test passes only where the cheap one left
-// out (depthFunc Less on the same surface), so the full shader runs on those pixels only. (A branch round the full
-// colour in one shader saved nothing on an M4: the GPU pays for the whole program either way.)
+// [route-perf, 30 Nov] opts.noCut: no ground holes (a subway's) and no fade into the real far horizon — no discard in
+// the shader. A shader that can discard turns off the GPU's hidden-surface removal for the whole draw (Apple's tile
+// GPUs): on an M4 the ground then shaded every pixel it covered, hidden or not — with this and the cheaper noise
+// (bfFbm in one read, the fine detail by distance) Hetch Hetchy's frame went 87.5 → 29.8 ms GPU at 1536 × 1152. Route
+// scenes without either use it (stylized-terrain.js).
 export function makeGroundMaterial(palette, config = {}, farUniform = null, canopyUniform = null, uniforms = {}, vista = null, vkAttr = false, opts = {}) {
-  const bake = !!opts.bake, baked = !bake && !!opts.cheap;
   const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .98, side: THREE.DoubleSide });
-  if (bake) { material.depthTest = false; material.depthWrite = false; }   // (top-down, a height field: no overlaps — the skirts are edge-on)
   const canopy = !!canopyUniform;
   // vista kit (js/world/toolbox/atmosphere/vista.js): mountain faces, snow, meadows and canopy that hold up at a distance
   const vk = vistaGroundGLSL(vista, palette, vkAttr), vkCanopy = canopy ? vistaCanopyGLSL(vista, vkAttr) : null;
   // [suite] the common scenery suite's ground: the shared surface detail (turf on the grass, stone dust on the rock)
   const sd = config.suite?.kit === 'common';
-  material.customProgramCacheKey = () => `bf-ground-vista-${!!vk}-${!!vkCanopy}-${vkAttr}-${sd}-tn2-${bake ? 'bake' : baked ? 'gb' : 'live'}${opts.noCut ? '-nocut' : ''}`;
+  material.customProgramCacheKey = () => `bf-ground-vista-${!!vk}-${!!vkCanopy}-${vkAttr}-${sd}-tn2${opts.noCut ? '-nocut' : ''}`;
   // [subway] holes in the ground (a station's escalator shaft opening): up to 4 rectangles, each {a: (centre x, z,
   // along x, z), b: (half length, half width, on, 0)}, set by the kit that draws what is under them
   const holes = material.userData.holes = { a: { value: Array.from({ length: 4 }, () => new THREE.Vector4()) }, b: { value: Array.from({ length: 4 }, () => new THREE.Vector4()) } };
   material.onBeforeCompile = (shader) => {
     shader.uniforms.bfHoleA = holes.a; shader.uniforms.bfHoleB = holes.b; shader.uniforms.bfNoiseTex = { value: NOISE_TEX }; shader.uniforms.bfFbmTex = { value: fbmTexture() };
-    if (bake) { shader.defines = { ...(shader.defines || {}), BF_BAKE: '' }; shader.uniforms.bfBakeDist = opts.bakeDist; }
-    // ([route-perf C] opts.noCut: no holes and no far hand-off — a shader that can discard loses the GPU's early depth
-    //  test, and the full ground relies on it to skip what the cheap ground drew)
-    if (opts.noCut) shader.defines = { ...(shader.defines || {}), BF_NOCUT: '' };
-    if (baked) { shader.defines = { ...(shader.defines || {}), BF_GBAKE: '', BF_CHEAP: '' }; for (const k of ['bfGB0', 'bfGB1', 'bfGBW0', 'bfGBW1']) shader.uniforms[k] = uniforms[k]; }
+    if (opts.noCut) shader.defines = { ...(shader.defines || {}), BF_NOCUT: '' };   // (no discard: opts.noCut above)
     if (vk) Object.assign(shader.uniforms, vk.uniforms);
     if (vkAttr) {
       // vista kit: road-cut depth (x) and fire scar (y) per vertex
@@ -67,12 +59,8 @@ export function makeGroundMaterial(palette, config = {}, farUniform = null, cano
       shader.vertexShader = shader.vertexShader
         .replace(anchor('#include <common>'), '#include <common>\nattribute float aCanopy; uniform vec4 bfCanopy; varying float vBfCanopy;')
         .replace(anchor('#include <begin_vertex>'), `#include <begin_vertex>
-          #ifdef BF_BAKE
-          vBfCanopy = 0.;
-          #else
           vBfCanopy = aCanopy * smoothstep(bfCanopy.x, bfCanopy.x + bfCanopy.y, length(position.xz - cameraPosition.xz));
-          transformed.y += vBfCanopy * bfCanopy.z;
-          #endif`);
+          transformed.y += vBfCanopy * bfCanopy.z;`);
       shader.fragmentShader = shader.fragmentShader
         .replace(anchor('#include <common>'), '#include <common>\nuniform vec3 bfCanopyColor; varying float vBfCanopy;')
         .replace(anchor('#include <color_fragment>'), vkCanopy ? `#include <color_fragment>
@@ -105,12 +93,7 @@ export function makeGroundMaterial(palette, config = {}, farUniform = null, cano
       .replace(anchor('#include <common>'), '#include <common>\nvarying vec3 vBfGround; varying vec3 vBfGroundNormal;\nattribute float aRealH; uniform vec4 bfFar;')
       // Approaching the hand-off, the stylized ground eases onto the real terrain's height so the two meet without a step.
       .replace(anchor('#include <begin_vertex>'), `#include <begin_vertex>
-        #ifndef BF_BAKE
-        if (bfFar.z > .5)
-        #else
-        if (false)
-        #endif
-        {
+        if (bfFar.z > .5) {
           float bfMorph = smoothstep(bfFar.x - 1000., bfFar.x - bfFar.y * .5, length(position.xz - cameraPosition.xz));
           transformed.y = mix(transformed.y, aRealH, bfMorph);
         }`)
@@ -125,13 +108,7 @@ export function makeGroundMaterial(palette, config = {}, farUniform = null, cano
         uniform vec3 bfArgRed; uniform vec3 bfArgGreen; uniform vec3 bfSnowColor;
         #endif
         ${groundNoise}
-        ${vk ? vk.pars : ''}
-        #ifdef BF_BAKE
-        uniform float bfBakeDist;
-        #endif
-        #ifdef BF_GBAKE
-        uniform sampler2D bfGB0; uniform sampler2D bfGB1; uniform vec4 bfGBW0; uniform vec4 bfGBW1;
-        #endif`)
+        ${vk ? vk.pars : ''}`)
       .replace(anchor('#include <clipping_planes_fragment>'), `#include <clipping_planes_fragment>
         #ifndef BF_NOCUT
         for (int i = 0; i < 4; i++) {
@@ -144,24 +121,17 @@ export function makeGroundMaterial(palette, config = {}, farUniform = null, cano
         // a colour crossfade, no per-pixel screen-door dither (that read as a fine halftone of dots on the hills)
         #endif
         float bfFarA = 1.;
-        #if !defined(BF_BAKE) && !defined(BF_NOCUT)
-        if (bfFar.z > .5)
-        #else
-        if (false)
-        #endif
-        {
+        #ifndef BF_NOCUT
+        if (bfFar.z > .5) {
           float bfFarT = smoothstep(bfFar.x - bfFar.y * .5, bfFar.x + bfFar.y * .5, length(vBfGround.xz - cameraPosition.xz));
           if (bfFarT > .996) discard;
           bfFarA = 1. - bfFarT;
-        }`)
+        }
+        #endif`)
       .replace(anchor('#include <opaque_fragment>'), 'diffuseColor.a *= bfFarA;\n#include <opaque_fragment>')
       .replace(anchor('#include <color_fragment>'), `#include <color_fragment>
         vec3 bp = vBfGround;
-        #ifdef BF_BAKE
-        float bfDistance = bfBakeDist;   // ([route-perf C] the map is baked as seen from this far)
-        #else
         float bfDistance = length(cameraPosition - bp);
-        #endif
         float bfNear = 1. - smoothstep(180., 1200., bfDistance);
         float bfSlope = 1. - abs(normalize(vBfGroundNormal).y);
         float bfCliff = smoothstep(.12, .48, bfSlope);
@@ -185,29 +155,9 @@ export function makeGroundMaterial(palette, config = {}, farUniform = null, cano
         float bfTri = 1. - abs(normalize(cross(dFdx(bp), dFdy(bp))).y);
         float bfSl2 = max(bfSlope, bfTri * .9);
         float bfSteep = smoothstep(.15, .4, bfSl2);   // (the projection switches on the slopes; the rock look on the cliffs)
-        // ([route-perf C] what the normal and the lights read, set by the live colour below)
+        // ([route-perf] what the normal and the lights read, set by the colour below: declared up front)
         float bfRk = 0., bfRh = 0.;
         ${vk ? vk.decl : ''}
-        // [route-perf C] past the near band, on ground that isn't steep, the colour comes from the baked ground map
-        // (ground-bake.js: two levels round the rider, 1 m and 4 m texels); the cliffs and the near band stay live
-        float bfGbW = 0.; vec3 bfGbC = vec3(0.);
-        #ifdef BF_GBAKE
-        {
-          vec2 bfGx = dFdx(bp.xz), bfGy = dFdy(bp.xz);
-          vec2 r0 = bp.xz - bfGBW0.xy, r1 = bp.xz - bfGBW1.xy;
-          float in0 = bfGBW0.w * step(8., min(r0.x, r0.y)) * step(8., min(bfGBW0.z - r0.x, bfGBW0.z - r0.y));
-          float in1 = bfGBW1.w * step(32., min(r1.x, r1.y)) * step(32., min(bfGBW1.z - r1.x, bfGBW1.z - r1.y));
-          vec4 t0 = textureGrad(bfGB0, bp.xz / bfGBW0.z, bfGx / bfGBW0.z, bfGy / bfGBW0.z);
-          vec4 t1 = textureGrad(bfGB1, bp.xz / bfGBW1.z, bfGx / bfGBW1.z, bfGy / bfGBW1.z);
-          float a0 = in0 * step(.99, t0.a) * (1. - smoothstep(360., 450., bfDistance)), a1 = in1 * step(.99, t1.a);
-          float k1 = a1 * (1. - a0);
-          bfGbW = a0 + k1;
-          bfGbC = (t0.rgb * t0.rgb * a0 + t1.rgb * t1.rgb * k1) * 1.25 / max(bfGbW, 1e-4);   // (stored as √(c ÷ 1.25))
-          bfGbW *= smoothstep(150., 190., bfDistance) * (1. - bfSteep);
-        }
-        #endif
-        #ifndef BF_CHEAP
-        if (bfGbW < .999) {
         // [hh rock] a steep face of the height field is long, thin triangles running up the slope: the vertex colours
         // (grass here, rock there) smear along them into stripes. On the steep ground near by, the colour is decided
         // here, per pixel, from the slope and a face-plane noise, instead
@@ -291,16 +241,6 @@ export function makeGroundMaterial(palette, config = {}, farUniform = null, cano
           #define BF_GRAIN(q) bfFbm((q) * .3)
           diffuseColor.rgb *= 1. + (bfRh * .38 - BF_FACE(BF_STAINR) * .25 + (BF_FACE(BF_GRAIN) - .5) * .12) * bfRk;
         }
-        }   // (the live colour)
-        diffuseColor.rgb = mix(diffuseColor.rgb, bfGbC, bfGbW);
-        #else
-        if (bfGbW < .5) discard;   // (the full ground draws it)
-        diffuseColor.rgb = bfGbC;
-        #endif
-        #ifdef BF_BAKE
-        gl_FragColor = vec4(sqrt(clamp(diffuseColor.rgb * .8, 0., 1.)), 1.);   // ([route-perf C] the ground map: √ for 8-bit precision in the darks)
-        return;
-        #endif
         // weather: cloud shadows drifting over the hills, and damp ground in the rain
         float bfShadowC = 0.;
         if (bfCloud.y > .001) bfShadowC = smoothstep(.66 - bfCloud.x * .42, .74 - bfCloud.x * .42, bfFbm((bp.xz - bfCloud.zw * uTime * 9.) * .0011)) * bfCloud.y;   // ([perf] only with cloud shadows on)
