@@ -40,3 +40,20 @@ test('route index finds the road', () => {
   assert.ok(hit && hit.d < 10);
   assert.equal(idx.nearest(on.x + 5000, on.z + 5000, 40), null);
 });
+
+// [route-perf] the route index's numeric cell keys find the same nearest point as a brute-force search
+test('route index nearest matches brute force (numeric cell keys)', async () => {
+  const { makeProjection, makeRouteIndex } = await import('../js/world/toolbox/core/geo.js');
+  const n = 600, lat = [], lon = [], ele = [], dist = [];
+  for (let i = 0; i < n; i++) { lat.push(45.06 + Math.sin(i / 40) * .01 + i * 1e-4); lon.push(6.03 + i * 1.2e-4); ele.push(i); dist.push(i * 10); }
+  const route = { lat, lon, ele, dist };
+  const proj = makeProjection(lat[0], lon[0]), ix = makeRouteIndex(route, proj);
+  let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  for (let k = 0; k < 400; k++) {
+    const i = Math.floor(rnd() * n), x = ix.xs[i] + (rnd() - .5) * 300, z = ix.zs[i] + (rnd() - .5) * 300, maxR = 5 + rnd() * 200;
+    let bi = null, bd = maxR * maxR;
+    for (let j = 0; j < n; j++) { const d2 = (ix.xs[j] - x) ** 2 + (ix.zs[j] - z) ** 2; if (d2 < bd) { bd = d2; bi = j; } }
+    const r = ix.nearest(x, z, maxR);
+    if (bi == null) assert.equal(r, null); else { assert.ok(r); assert.ok(Math.abs(r.d - Math.sqrt(bd)) < 1e-9); }
+  }
+});

@@ -147,7 +147,10 @@ export class StylizedTerrain {
       this.forestTiles = new Map(); this.forestQueue = [];
     }
     this.vista = vistaConfig(this.config);   // vista kit (js/world/toolbox/atmosphere/vista.js): distance detail, haze, clouds
-    this.groundMaterial = makeGroundMaterial(this.config.palette, this.config, this.farUniform, this.canopyUniform, this.uniforms, this.vista, this._vkAttr());
+    // [route-perf] no discard in the ground's shader where nothing needs one (no subway holes, no real far horizon to
+    // fade into): a discarding shader keeps the GPU from skipping hidden ground (surfaces.js opts.noCut)
+    const noCut = !this.config.subway && this.config.realHorizon === false;
+    this.groundMaterial = makeGroundMaterial(this.config.palette, this.config, this.farUniform, this.canopyUniform, this.uniforms, this.vista, this._vkAttr(), { noCut });
     this._makeOcean();
     if (due()) yield;
     this._makeClouds();

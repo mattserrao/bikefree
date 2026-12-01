@@ -76,9 +76,7 @@ export function vistaGroundGLSL(v, palette, vkAttr = false) {
     }`;
   const color = /* glsl */`
     // ---- vista kit (js/world/toolbox/atmosphere/vista.js) ----
-    vec3 vkN = normalize(vBfGroundNormal);
     float vkPx = bfDistance * .0017 + .02;                       // about a pixel, in metres, at this distance
-    vec2 vkW = abs(vkN.xz) + 1e-3; vkW /= vkW.x + vkW.y;          // which face projection (facing ±x or ±z)
     // near the camera, judge steepness per triangle (crisp grass/rock edges, no smear across the cut);
     // the ground far off is built coarser and reads gentler than it is: steepen it with distance
     vec3 vkFN = normalize(cross(dFdx(bp), dFdy(bp)));
@@ -88,9 +86,9 @@ export function vistaGroundGLSL(v, palette, vkAttr = false) {
     vkSharp = mix(bfSlope, vkSharp, smoothstep(.06, .14, bfSlope) * step(vkFacet, .97));
     float vkSl = mix(vkSharp, bfSlope, smoothstep(120., 320., bfDistance)) * (1. + smoothstep(250., 2500., bfDistance) * .7);
     // object shadows (trees by the road) stretch into blotches on steep faces: let them fade there
-    float vkShadowK = 1. - smoothstep(.22, .5, vkSl) * .8;
+    vkShadowK = 1. - smoothstep(.22, .5, vkSl) * .8;
     float vkFace = smoothstep(.07, .3, vkSl);                     // a mountain face, not a meadow
-    float vkRib = .5, vkDx = 0., vkDz = 0.;                       // 0 gully … 1 spur
+    float vkRib = .5;                                             // 0 gully … 1 spur
     if (vkSl > .07) {   // only on slopes: the meadows and valley floors skip the ribs
       // ([perf] the projection the face looks along, both only in a band round 45°: four rib patterns a pixel had been
       //  the vista kit's biggest cost)
@@ -172,8 +170,8 @@ export function vistaGroundGLSL(v, palette, vkAttr = false) {
       vkSnowAll = max(vkGullySnow, vkLedgeSnow);
     }
     diffuseColor.rgb = mix(diffuseColor.rgb, vkSnow * (.9 + vkRib * .1), vkSnowAll);
-    float vkBump = ${f(R.reliefM * R.ribs)} * vkFace * (1. - vkSnowAll * .6) * vkRibNear;
-    float vkStep = vkLedges * vkRock * (vkTread * 2. - .6);
+    vkBump = ${f(R.reliefM * R.ribs)} * vkFace * (1. - vkSnowAll * .6) * vkRibNear;
+    vkStep = vkLedges * vkRock * (vkTread * 2. - .6);
     ${cuts > 0 ? 'vkBump *= 1. - vkCutK * .7;' : ''}`;
   const normal = /* glsl */`
     {
@@ -186,7 +184,13 @@ export function vistaGroundGLSL(v, palette, vkAttr = false) {
         normal *= faceDirection;
       #endif
     }`;
-  return { uniforms, pars, color, normal };
+  // [route-perf C] what the normal and the lights read, declared before the colour (which may be skipped: a pixel
+  // drawn from the baked ground map keeps the face's own normal and full object shadows)
+  const decl = /* glsl */`
+    vec3 vkN = normalize(vBfGroundNormal);
+    vec2 vkW = abs(vkN.xz) + 1e-3; vkW /= vkW.x + vkW.y;          // which face projection (facing ±x or ±z)
+    float vkShadowK = 1., vkDx = 0., vkDz = 0., vkBump = 0., vkStep = 0.;`;
+  return { uniforms, pars, decl, color, normal };
 }
 
 /**
