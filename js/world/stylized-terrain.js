@@ -151,7 +151,8 @@ export class StylizedTerrain {
     // [route-perf C] the baked ground map (toolbox/landscape/ground-bake.js): the ground's colour past the near band read
     // from two maps round the rider, painted by a variant of the ground material (?nogb=1: off, for a side-by-side)
     const noGb = (() => { try { return new URLSearchParams(globalThis.location?.search || '').get('nogb') === '1'; } catch { return false; } })();
-    if (this.renderer && !noGb && !this.landscape.city && !this.uniforms.bfGB0) {
+    // (not with a subway's holes or the real far horizon: the full ground then can't drop its discards — opts.noCut)
+    if (this.renderer && !noGb && !this.landscape.city && !this.uniforms.bfGB0 && !this.config.subway && this.config.realHorizon === false) {
       const bakeDist = { value: 300 }, phone = typeof navigator !== 'undefined' && PHONE_UA.test(navigator.userAgent || '');
       const bakeMat = makeGroundMaterial(this.config.palette, this.config, this.farUniform, this.canopyUniform, this.uniforms, this.vista, this._vkAttr(), { bake: true, bakeDist });
       bakeMat.userData.bakeDist = bakeDist;
@@ -159,7 +160,7 @@ export class StylizedTerrain {
       this._gbMeshes = new Map();   // patch key → its mesh, for what changed
       this.groundCheap = makeGroundMaterial(this.config.palette, this.config, this.farUniform, this.canopyUniform, this.uniforms, this.vista, this._vkAttr(), { cheap: true });
     }
-    this.groundMaterial = makeGroundMaterial(this.config.palette, this.config, this.farUniform, this.canopyUniform, this.uniforms, this.vista, this._vkAttr());
+    this.groundMaterial = makeGroundMaterial(this.config.palette, this.config, this.farUniform, this.canopyUniform, this.uniforms, this.vista, this._vkAttr(), this.groundCheap ? { noCut: true } : {});
     if (this.groundCheap) this.groundMaterial.depthFunc = THREE.LessDepth;   // ([route-perf C] only where the cheap ground left out)
     this._makeOcean();
     if (due()) yield;

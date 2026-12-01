@@ -42,13 +42,16 @@ export function makeGroundMaterial(palette, config = {}, farUniform = null, cano
   const vk = vistaGroundGLSL(vista, palette, vkAttr), vkCanopy = canopy ? vistaCanopyGLSL(vista, vkAttr) : null;
   // [suite] the common scenery suite's ground: the shared surface detail (turf on the grass, stone dust on the rock)
   const sd = config.suite?.kit === 'common';
-  material.customProgramCacheKey = () => `bf-ground-vista-${!!vk}-${!!vkCanopy}-${vkAttr}-${sd}-tn2-${bake ? 'bake' : baked ? 'gb' : 'live'}`;
+  material.customProgramCacheKey = () => `bf-ground-vista-${!!vk}-${!!vkCanopy}-${vkAttr}-${sd}-tn2-${bake ? 'bake' : baked ? 'gb' : 'live'}${opts.noCut ? '-nocut' : ''}`;
   // [subway] holes in the ground (a station's escalator shaft opening): up to 4 rectangles, each {a: (centre x, z,
   // along x, z), b: (half length, half width, on, 0)}, set by the kit that draws what is under them
   const holes = material.userData.holes = { a: { value: Array.from({ length: 4 }, () => new THREE.Vector4()) }, b: { value: Array.from({ length: 4 }, () => new THREE.Vector4()) } };
   material.onBeforeCompile = (shader) => {
     shader.uniforms.bfHoleA = holes.a; shader.uniforms.bfHoleB = holes.b; shader.uniforms.bfNoiseTex = { value: NOISE_TEX }; shader.uniforms.bfFbmTex = { value: fbmTexture() };
     if (bake) { shader.defines = { ...(shader.defines || {}), BF_BAKE: '' }; shader.uniforms.bfBakeDist = opts.bakeDist; }
+    // ([route-perf C] opts.noCut: no holes and no far hand-off — a shader that can discard loses the GPU's early depth
+    //  test, and the full ground relies on it to skip what the cheap ground drew)
+    if (opts.noCut) shader.defines = { ...(shader.defines || {}), BF_NOCUT: '' };
     if (baked) { shader.defines = { ...(shader.defines || {}), BF_GBAKE: '', BF_CHEAP: '' }; for (const k of ['bfGB0', 'bfGB1', 'bfGBW0', 'bfGBW1']) shader.uniforms[k] = uniforms[k]; }
     if (vk) Object.assign(shader.uniforms, vk.uniforms);
     if (vkAttr) {
@@ -130,6 +133,7 @@ export function makeGroundMaterial(palette, config = {}, farUniform = null, cano
         uniform sampler2D bfGB0; uniform sampler2D bfGB1; uniform vec4 bfGBW0; uniform vec4 bfGBW1;
         #endif`)
       .replace(anchor('#include <clipping_planes_fragment>'), `#include <clipping_planes_fragment>
+        #ifndef BF_NOCUT
         for (int i = 0; i < 4; i++) {
           if (bfHoleB[i].z < .5) continue;
           vec2 bfD = vBfGround.xz - bfHoleA[i].xy;
@@ -138,8 +142,9 @@ export function makeGroundMaterial(palette, config = {}, farUniform = null, cano
         // 7.3b: smooth hand-off to the real far terrain. Across the band the stylized ground fades out (alpha,
         // blended by setGroundHandoff) over the far terrain, which is drawn first and solid under the whole band:
         // a colour crossfade, no per-pixel screen-door dither (that read as a fine halftone of dots on the hills)
+        #endif
         float bfFarA = 1.;
-        #ifndef BF_BAKE
+        #if !defined(BF_BAKE) && !defined(BF_NOCUT)
         if (bfFar.z > .5)
         #else
         if (false)
