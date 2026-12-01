@@ -470,16 +470,21 @@ export class StylizedTerrain {
   /** Real coast: the shoreline distance (R) and ground height (G) as a texture for the water shader. */
   _makeShoreTexture() {
     const S = this.landscape.shore, T = this.landscape.terrain;
-    const data = new Uint16Array(S.nx * S.nz * 2);
-    for (let j = 0; j < S.nz; j++) for (let i = 0; i < S.nx; i++) {
-      const k = j * S.nx + i;
-      data[k * 2] = THREE.DataUtils.toHalfFloat(S.field[k]);
-      data[k * 2 + 1] = THREE.DataUtils.toHalfFloat(T.at(S.x0 + i * S.cell, S.z0 + j * S.cell));
+    // ([alp memory] a long route's field is big — Alpe d'Huez 6.9 M cells, 26 MB as this texture: past 4 M cells every
+    //  other cell (32 m; the water's shallows and the valley fog read it smoothly filtered), and the CPU copy dropped
+    //  once it's on the GPU — nothing reads it back)
+    const st = S.nx * S.nz > 4e6 ? 2 : 1, nx = Math.ceil(S.nx / st), nz = Math.ceil(S.nz / st);
+    const data = new Uint16Array(nx * nz * 2);
+    for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
+      const si = Math.min(S.nx - 1, i * st), sj = Math.min(S.nz - 1, j * st), k = j * nx + i;
+      data[k * 2] = THREE.DataUtils.toHalfFloat(S.field[sj * S.nx + si]);
+      data[k * 2 + 1] = THREE.DataUtils.toHalfFloat(T.at(S.x0 + si * S.cell, S.z0 + sj * S.cell));
     }
-    const texture = new THREE.DataTexture(data, S.nx, S.nz, THREE.RGFormat, THREE.HalfFloatType);
+    const texture = new THREE.DataTexture(data, nx, nz, THREE.RGFormat, THREE.HalfFloatType);
     texture.magFilter = texture.minFilter = THREE.LinearFilter; texture.needsUpdate = true;
+    texture.onUpdate = () => { texture.image.data = null; texture.onUpdate = null; };
     this.shoreTexture = texture;
-    this.shoreBox = new THREE.Vector4(S.x0, S.z0, (S.nx - 1) * S.cell, (S.nz - 1) * S.cell);
+    this.shoreBox = new THREE.Vector4(S.x0, S.z0, (nx - 1) * st * S.cell, (nz - 1) * st * S.cell);
     return { texture, box: this.shoreBox };
   }
 
@@ -1290,11 +1295,18 @@ export class StylizedTerrain {
     // pack models' names onto them, so the planners keep their names and the engine draws the common species
     const swap = this.config.suite?.kit === 'common' ? this.config.suite.trees : null;
     if (swap) {
-      const common = makeEndlessTrees();
+      // ([alp trees] green shrubs unless it's fall; only the mapped species; one shape each on a phone, as the free-ride
+      //  maps — the grown models are ~24 MB of Alpe d'Huez's heap with every shape)
+      const onPhone = typeof navigator !== 'undefined' && PHONE_UA.test(navigator.userAgent || '');
+      const common = makeEndlessTrees({ summer: this.config.season !== 'fall', only: new Set(Object.values(swap)), shapes: !onPhone });
       // ([hetchhetchy] a species the common kit doesn't grow — the desert kit's ponderosa, its oaks — grown on its own)
       const missing = new Set(Object.values(swap).filter((sp) => !common.species[sp]));
       if (missing.size) Object.assign(common.species, makeUpstateTrees({ desert: true, only: missing }).species);
-      for (const [name, sp] of Object.entries(swap)) if (common.species[sp]) kit.species[name] = common.species[sp];
+      for (const [name, sp] of Object.entries(swap)) {
+        if (common.species[sp]) kit.species[name] = common.species[sp];
+        // ([alp trees] an understory piece too — a pack's shrub onto a grown one: Alpe d'Huez's hazel, alder, willow)
+        else if (common.understory?.[sp] && kit.understory[name]) kit.understory[name] = common.understory[sp];
+      }
     }
     // ([zwift-look] a scene's near band — "trees": { "nearM" } — its trees inside it drawn as their grown models)
     const phone = typeof navigator !== 'undefined' && PHONE_UA.test(navigator.userAgent || '');   // ([review 27 Nov] W15: graph/device.js)

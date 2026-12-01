@@ -6,6 +6,7 @@
 //
 //   "cables": { "lifts": true, "power": true, "reachM": 7000 }
 import * as THREE from '../../../../vendor/three.js';
+import { releaseAfterUpload } from '../core/release.js';   // [alp memory]
 import { Builder, M, cyl, box, cone } from '../core/model-builder.js';
 
 const SPAN = { chair_lift: 110, gondola: 160, cable_car: 400, mixed_lift: 130, drag_lift: 80, t_bar: 80, j_bar: 80, platter: 70, rope_tow: 50, magic_carpet: 1e9 };
@@ -99,7 +100,7 @@ export class Cables {
       }
     }
     if (steel.pos.length) {
-      const mesh = new THREE.Mesh(steel.build(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .7, metalness: .2 }));
+      const mesh = new THREE.Mesh(releaseAfterUpload(steel.build()), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .7, metalness: .2 }));   // ([alp memory] static)
       mesh.name = 'Lift pylons, stations and power poles'; mesh.castShadow = true; mesh.receiveShadow = true;
       this.group.add(mesh); meshes.push(mesh);
     }
