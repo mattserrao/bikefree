@@ -25,6 +25,10 @@ export function makeProjection(lat0, lon0) {
  * Spatial index of route points in the local frame, for "how far is this spot from the road"
  * queries (road carving, tree placement).
  */
+// [route-perf] the grid's cell key as one number (was a `${x},${z}` string: building and hashing that string for every
+// cell of every query was ~40 % of a route scene's CPU while riding). Exact for |cell index| < 2^20 (42,000 km at 40 m).
+const cellKey = (i, j) => (i + 1048576) * 2097152 + (j + 1048576);
+
 export function makeRouteIndex(route, proj, cell = 40) {
   const n = route.dist.length;
   const xs = new Float64Array(n), zs = new Float64Array(n);
@@ -37,7 +41,7 @@ export function makeRouteIndex(route, proj, cell = 40) {
   for (let i = 0; i < n; i++) {
     if (ghost?.[i]) continue;
     const p = { x: xs[i], z: zs[i] };
-    const key = `${Math.floor(p.x / cell)},${Math.floor(p.z / cell)}`;
+    const key = cellKey(Math.floor(p.x / cell), Math.floor(p.z / cell));
     let arr = grid.get(key);
     if (!arr) grid.set(key, (arr = []));
     arr.push(i);
@@ -49,9 +53,10 @@ export function makeRouteIndex(route, proj, cell = 40) {
     let best = null, bd = maxR * maxR;
     for (let dx = -r; dx <= r; dx++) {
       for (let dz = -r; dz <= r; dz++) {
-        const arr = grid.get(`${cx + dx},${cz + dz}`);
+        const arr = grid.get(cellKey(cx + dx, cz + dz));
         if (!arr) continue;
-        for (const i of arr) {
+        for (let k = 0; k < arr.length; k++) {
+          const i = arr[k];
           const ddx = xs[i] - x, ddz = zs[i] - z;
           const d2 = ddx * ddx + ddz * ddz;
           if (d2 < bd) { bd = d2; best = i; }

@@ -28,6 +28,7 @@ import { runSlice, due } from './toolbox/core/jobs.js';   // [F30] areas built i
 
 installHaze();   // valley haze in the fog chunks: before any material compiles
 import { wrapDist } from '../gpx.js';
+const ROUTE_HIGH_PR = 1.5;   // [route-perf] High's pixel-ratio cap on route scenes (Ultra: the tier's 2)
 export { setGeometryRelease, releaseStats } from './toolbox/core/release.js';   // [F399] (the app turns it on)
 
 export const TIME_PRESETS = {
@@ -121,7 +122,8 @@ export class World {
     this.renderer = createRenderer({ container, quality: this.stylized ? this.qualityKey : 'high', antialias: !this.stylized, reversedDepth: reversed, logDepth: !reversed });
     // [flash fix 27 Nov] a resolution step changes the resolution only: it had run the whole quality change, which
     // flags every material in the scene for recompiling (a stall of a frame or several, with each step)
-    this.governor = new QualityGovernor({ quality: this.qualityKey, onScale: (s) => { if (!this.stylized) return; this.renderer.setPixelRatio(pixelRatioFor(this.qualityKey, s)); this._resize?.(); } });
+    this.governor = new QualityGovernor({ quality: this.qualityKey, onScale: (s) => { if (!this.stylized) return; this.renderer.setPixelRatio(this._pixelRatio(s)); this._resize?.(); } });
+    if (this.stylized) this.renderer.setPixelRatio(this._pixelRatio());   // ([route-perf] High's route-scene cap)
     if (!this.stylized) this.governor.enabled = false;
     // cartoon look: the scene's "look" (Route 28: gentle), or ?look=gentle|bold|none in the preview
     // [suite] the common scenery suite (user, 25 Nov: "Migrate the scenery for Big Sur, Going to the sun, and Alpe
@@ -614,12 +616,20 @@ export class World {
     this.weatherKey = key; this.weather?.set(key, immediate);
   }
 
+  /** [route-perf, 30 Nov] The pixel ratio this route scene draws at. High caps at 1.5 here (the tier's 2 is ~5.6 M pixels
+   *  on an M4 Air screen, and the multisampled half-float scene target was ~60 % of Alpe d'Huez's and Going-to-the-Sun's
+   *  frame); Ultra keeps the tier's 2. × the governor's scale. */
+  _pixelRatio(scale = this.governor?.scale ?? 1) {
+    const pr = pixelRatioFor(this.qualityKey, scale);
+    return this.qualityKey === 'high' ? Math.min(pr, ROUTE_HIGH_PR * scale) : pr;
+  }
+
   setQuality(key) {
     if (!this.stylized) return;
     this.qualityKey = Object.hasOwn(SCENERY_QUALITY, key) ? key : 'balanced';
     const quality = SCENERY_QUALITY[this.qualityKey];
     this.governor?.setQuality(this.qualityKey);
-    this.renderer.setPixelRatio(pixelRatioFor(this.qualityKey, this.governor?.scale ?? 1));
+    this.renderer.setPixelRatio(this._pixelRatio());
     this.renderer.shadowMap.enabled = quality.shadows && !(this.baked && this._time?.night);   // [baked-light]
     const resolution = this.qualityKey === 'ultra' ? 4096 : this.qualityKey === 'high' ? 2048 : 1024;   // (the near cascade, as on the graph maps)
     this.sun.shadow.radius = this.qualityKey === 'ultra' ? 3 : this.qualityKey === 'high' ? 2.2 : 1.5;   // (PCF's Vogel disk: soft edges)
@@ -981,7 +991,10 @@ export class World {
     this._drewOnce = true;
     // [render wave 1, V4] sharpened in the final pass, except on Light (phones: the copy stays a plain blit)
     const sharpen = this.qualityKey === 'low' ? 0 : SHARPEN;
-    this.post?.setSamples(msaaFor(this.renderer.getPixelRatio(), SCENERY_QUALITY[this.qualityKey]?.samples ?? 4));   // ([render wave 3, S10])
+    // ([render wave 3, S10]; [route-perf] High on a dense screen (≥ 2 device pixels per CSS pixel) keeps 2× MSAA at its
+    //  1.5 cap: 4× there would hold more samples than the old 2 × 2× did)
+    const dense = this.qualityKey === 'high' && (globalThis.window?.devicePixelRatio || 1) >= 2;
+    this.post?.setSamples(msaaFor(dense ? 2 : this.renderer.getPixelRatio(), SCENERY_QUALITY[this.qualityKey]?.samples ?? 4));
     // [render wave 4] TAA (More graphics, off by default; not on Light), the reflections' capture (a wet road in the rain,
     // or water without its planar reflection), the motion blur's speed
     const fx = { speed: this._rideSpeed || 0, motionBlur: this.gfx?.motionBlur !== false && this.qualityKey !== 'low' };
