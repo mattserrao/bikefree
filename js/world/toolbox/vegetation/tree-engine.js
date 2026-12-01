@@ -22,6 +22,7 @@
 //                           deep: > 30 m from any road — the cards take it sooner)
 //   E.removeTile(key); E.tick(camera); E.stats; E.dispose()
 import * as THREE from '../../../../vendor/three.js';
+import { releaseAfterUpload } from '../core/release.js';   // [gtts memory]
 import { WIND, WIND_GLSL } from '../atmosphere/wind.js';
 import { billboardLeaves, leafDepthMaterial, CARD_PARS, CARD_OPEN } from './leaf-cards.js';   // (camera-facing leaf clumps)   // (the shared wind: fidelity step 6)
 import { decorateTreeMaterial } from '../packs/northern-rockies.js';
@@ -302,7 +303,8 @@ export function corridorAlong(engine, place, p, { back = 30, step = 8 } = {}) {
 
 export class TreeEngine {
   // (scene: the world's scene — [tree detail 29 Nov] its environment light, for the atlas's photos)
-  constructor({ renderer, parent, quality = 'balanced', uTime, lights, kit, shadows = false, near = 0, scene = null }) {
+  constructor({ renderer, parent, quality = 'balanced', uTime, lights, kit, shadows = false, near = 0, scene = null, releaseModels = false }) {
+    this.releaseModels = releaseModels;   // ([gtts memory] the route maps: the grown models' CPU copy dropped once uploaded)
     this.renderer = renderer; this.worldScene = scene; this.shadows = shadows; this.parent = parent; this.uTime = uTime; this.kit = kit;
     // [zwift-look] a near band (m) where a tree is its grown model — the leaf-cluster cards and limbs the card was
     // photographed from — and not the flat card (user, 25 Nov: "crowns built from many leaf-cluster sprites … near the
@@ -345,6 +347,9 @@ export class TreeEngine {
     const e = { key, nearOnly, pools: [], box: null };
     tiers.forEach((t, tier) => {
       if (!t) return;
+      // ([gtts memory] the grown models' vertices are read only for the boxes below, before any upload: their CPU copy
+      //  goes once the GPU has them — marked before the pools add their per-instance attribute)
+      if (this.releaseModels && !nearOnly) for (const g of [t.wood, t.leaves]) if (g) releaseAfterUpload(g);   // (trees only: the understory's models are the scatter's too)
       const parts = [];
       for (const [part, geo] of [['wood', t.wood], ['leaves', t.leaves]]) {
         if (!geo) continue;
@@ -364,9 +369,9 @@ export class TreeEngine {
       }
       e.pools[tier] = parts;
       if (tier === 0) {
-        const b = new THREE.Box3(); for (const g of [t.wood, t.leaves]) if (g) { g.computeBoundingBox(); b.union(g.boundingBox); } e.box = b;
+        const b = new THREE.Box3(); for (const g of [t.wood, t.leaves]) if (g) { if (!g.boundingBox) g.computeBoundingBox(); b.union(g.boundingBox); } e.box = b;   // (kept from before a release: a rebuilt engine — setQuality — reuses the released models)
         // ([zwift-look] the crown's own box — its leaves — for the canopy shade: crownsNear)
-        if (t.leaves) { t.leaves.computeBoundingBox(); e.leafBox = t.leaves.boundingBox.clone(); }
+        if (t.leaves) { if (!t.leaves.boundingBox) t.leaves.computeBoundingBox(); e.leafBox = t.leaves.boundingBox.clone(); }
       }
     });
     e.i = this.entries.length; this.entries.push(e); this.index.set(key, e);
@@ -834,7 +839,7 @@ export function packKit(assets, isTree = (name) => !!assets[`${name}-lod`]) {
     if (/-(lod|far)$/.test(name) || !a?.geometry?.isBufferGeometry) continue;
     if (isTree(name)) {
       const lod = assets[`${name}-lod`];
-      a.geometry.computeBoundingBox();
+      if (!a.geometry.boundingBox) a.geometry.computeBoundingBox();   // (a released model keeps its box: setQuality rebuilds the engine)
       species[name] = { h: a.geometry.boundingBox.max.y, r: Math.max(a.geometry.boundingBox.max.x, a.geometry.boundingBox.max.z), variants: [[{ wood: a.geometry, leaves: null, material: a.material }, { wood: lod.geometry, leaves: null, material: lod.material }]], turn: [0] };
     } else understory[name] = { wood: a.geometry, leaves: null, material: a.material };
   }

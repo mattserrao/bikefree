@@ -69,7 +69,7 @@ try { ({ chromium } = await import('playwright-core')); }
 catch { console.error('Needs playwright-core: npm install'); server.close(); process.exit(1); }
 const proxy = process.env.HTTPS_PROXY ? { server: process.env.HTTPS_PROXY, bypass: '127.0.0.1,localhost' } : undefined;   // tile downloads behind a proxy
 const browser = await chromium.launch({ executablePath: chrome, proxy,
-  args: [...(software ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] : ['--ignore-gpu-blocklist', '--enable-gpu']), '--enable-precise-memory-info'] });
+  args: [...(software ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] : ['--ignore-gpu-blocklist', '--enable-gpu']), '--enable-precise-memory-info', ...(process.env.SNAP_GC ? ['--js-flags=--expose-gc'] : [])] });
 const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: dpr });
 // [toolbox] --fingerprint: a seeded Math.random and a clock that only moves when asked, so two builds of the
 // same scene are byte-identical (water, weather and traffic otherwise depend on wall time)
