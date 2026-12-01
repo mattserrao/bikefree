@@ -28,9 +28,13 @@ const groundNoise = `${HASH_GLSL}${TEX_NOISE_GLSL}${FBM_TEX_GLSL}${NOISE_FNS}`;
 
 // [route-perf C] opts.bake: the ground-map bake's variant (js/world/toolbox/landscape/ground-bake.js) — draws the ground's
 // colour only, unlit, as seen from bfBakeDist metres (no canopy shell, far hand-off, clouds or rain), for the map the
-// ground then reads past the near band. uniforms.bfGB0 (with bfGB1, bfGBW0, bfGBW1): the maps, read on the ground.
+// ground then reads past the near band. opts.cheap: the ground drawn from those maps (uniforms.bfGB0, bfGB1, bfGBW0,
+// bfGBW1) — a small shader that leaves out (discards) the near band, the steep ground and what isn't painted yet; the
+// full ground (this material without opts) is drawn after it and its depth test passes only where the cheap one left
+// out (depthFunc Less on the same surface), so the full shader runs on those pixels only. (A branch round the full
+// colour in one shader saved nothing on an M4: the GPU pays for the whole program either way.)
 export function makeGroundMaterial(palette, config = {}, farUniform = null, canopyUniform = null, uniforms = {}, vista = null, vkAttr = false, opts = {}) {
-  const bake = !!opts.bake, baked = !bake && !!uniforms.bfGB0;
+  const bake = !!opts.bake, baked = !bake && !!opts.cheap;
   const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .98, side: THREE.DoubleSide });
   if (bake) { material.depthTest = false; material.depthWrite = false; }   // (top-down, a height field: no overlaps — the skirts are edge-on)
   const canopy = !!canopyUniform;
@@ -45,7 +49,7 @@ export function makeGroundMaterial(palette, config = {}, farUniform = null, cano
   material.onBeforeCompile = (shader) => {
     shader.uniforms.bfHoleA = holes.a; shader.uniforms.bfHoleB = holes.b; shader.uniforms.bfNoiseTex = { value: NOISE_TEX }; shader.uniforms.bfFbmTex = { value: fbmTexture() };
     if (bake) { shader.defines = { ...(shader.defines || {}), BF_BAKE: '' }; shader.uniforms.bfBakeDist = opts.bakeDist; }
-    if (baked) { shader.defines = { ...(shader.defines || {}), BF_GBAKE: '' }; for (const k of ['bfGB0', 'bfGB1', 'bfGBW0', 'bfGBW1']) shader.uniforms[k] = uniforms[k]; }
+    if (baked) { shader.defines = { ...(shader.defines || {}), BF_GBAKE: '', BF_CHEAP: '' }; for (const k of ['bfGB0', 'bfGB1', 'bfGBW0', 'bfGBW1']) shader.uniforms[k] = uniforms[k]; }
     if (vk) Object.assign(shader.uniforms, vk.uniforms);
     if (vkAttr) {
       // vista kit: road-cut depth (x) and fire scar (y) per vertex
@@ -197,6 +201,7 @@ export function makeGroundMaterial(palette, config = {}, farUniform = null, cano
           bfGbW *= smoothstep(150., 190., bfDistance) * (1. - bfSteep);
         }
         #endif
+        #ifndef BF_CHEAP
         if (bfGbW < .999) {
         // [hh rock] a steep face of the height field is long, thin triangles running up the slope: the vertex colours
         // (grass here, rock there) smear along them into stripes. On the steep ground near by, the colour is decided
@@ -283,6 +288,10 @@ export function makeGroundMaterial(palette, config = {}, farUniform = null, cano
         }
         }   // (the live colour)
         diffuseColor.rgb = mix(diffuseColor.rgb, bfGbC, bfGbW);
+        #else
+        if (bfGbW < .5) discard;   // (the full ground draws it)
+        diffuseColor.rgb = bfGbC;
+        #endif
         #ifdef BF_BAKE
         gl_FragColor = vec4(sqrt(clamp(diffuseColor.rgb * .8, 0., 1.)), 1.);   // ([route-perf C] the ground map: √ for 8-bit precision in the darks)
         return;

@@ -157,8 +157,10 @@ export class StylizedTerrain {
       bakeMat.userData.bakeDist = bakeDist;
       this.groundBake = new GroundBake(this.renderer, bakeMat, this.uniforms, { size: phone ? 512 : 1024 });
       this._gbMeshes = new Map();   // patch key → its mesh, for what changed
+      this.groundCheap = makeGroundMaterial(this.config.palette, this.config, this.farUniform, this.canopyUniform, this.uniforms, this.vista, this._vkAttr(), { cheap: true });
     }
     this.groundMaterial = makeGroundMaterial(this.config.palette, this.config, this.farUniform, this.canopyUniform, this.uniforms, this.vista, this._vkAttr());
+    if (this.groundCheap) this.groundMaterial.depthFunc = THREE.LessDepth;   // ([route-perf C] only where the cheap ground left out)
     this._makeOcean();
     if (due()) yield;
     this._makeClouds();
@@ -780,9 +782,10 @@ export class StylizedTerrain {
     const poolKey = fine ? 'groundPoolFine' : 'groundPool';
     if (!this[poolKey]) {
       const attributes = { position: 3, normal: 3, color: 3, aRealH: 1 };
+      // ([route-perf C] the cheap ground from the baked map, drawn first on the same blocks: pools.js layout.twin)
       if (this.forest) attributes.aCanopy = 1;
       if (vkOn) attributes.aVk = 2;
-      this[poolKey] = new GroundBlocks(this.group, this.groundMaterial, { vertices: positions.length / 3, indices: Uint32Array.from(indices), attributes });
+      this[poolKey] = new GroundBlocks(this.group, this.groundMaterial, { vertices: positions.length / 3, indices: Uint32Array.from(indices), attributes, ...(this.groundCheap ? { twin: this.groundCheap } : {}) });
     }
     return mesh;
   }
@@ -1445,7 +1448,7 @@ export class StylizedTerrain {
     if (this.shadowAsset) { this.shadowAsset.geometry.dispose(); this.shadowAsset.material.map.dispose(); this.shadowAsset.material.dispose(); }
     this.roadside?.children.forEach((m) => { m.geometry.dispose(); m.dispose(); });
     this.roadside?.children[0]?.material.dispose();
-    this.groundMaterial?.dispose(); this.kit?.dispose(); this.groundBake?.dispose(); this.groundBake?.material.dispose();
+    this.groundMaterial?.dispose(); this.kit?.dispose(); this.groundBake?.dispose(); this.groundBake?.material.dispose(); this.groundCheap?.dispose();
     this.patches.clear(); this.scatter.clear(); this.cover.clear();
   }
 }
