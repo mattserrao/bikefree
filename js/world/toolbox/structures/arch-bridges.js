@@ -65,11 +65,14 @@ export class ArchBridges {
     // turn to its neighbour, and every other one sits 2 cm lower so the overlaps don't flicker
     const dirOf = (s0, s1) => { const p0 = P(s0), p1 = P(s1); return Math.atan2(p1.z - p0.z, p1.x - p0.x); };
     const turn = (x, y) => Math.abs(Math.atan2(Math.sin(x - y), Math.cos(x - y)));
-    for (let s = b.fromM, k = 0; s < b.toM - .01; s += step, k++) {
-      const e = Math.min(b.toM, s + step), p = P(s), q = P(e);
+    // ([hh dam] the deck runs ON metres onto each bank: the gorge can start a few metres before the span's mapped end
+    //  — QC road-floating found Big Sur's road edges 4–7 m over the drop just before three decks began)
+    const ON = 6, d0 = b.fromM - ON, d1 = b.toM + ON;
+    for (let s = d0, k = 0; s < d1 - .01; s += step, k++) {
+      const e = Math.min(d1, s + step), p = P(s), q = P(e);
       const f = new THREE.Vector3(p.fx, 0, p.fz), r = new THREE.Vector3(-p.fz, 0, p.fx);
       const a = new THREE.Vector3(p.x, p.y - .75, p.z), c = new THREE.Vector3(q.x, q.y - .75, q.z);
-      const here = dirOf(s, e), before = s > b.fromM ? dirOf(Math.max(b.fromM, s - step), s) : here, after = e < b.toM ? dirOf(e, Math.min(b.toM, e + step)) : here;
+      const here = dirOf(s, e), before = s > d0 ? dirOf(Math.max(d0, s - step), s) : here, after = e < d1 ? dirOf(e, Math.min(d1, e + step)) : here;
       const ext = (t) => Math.min(2.5, DECK_HALF * Math.tan(Math.min(.6, t)));
       const d = c.clone().sub(a).normalize(), lo = k % 2 ? .02 : 0;
       this._beam(this.boxes, a.clone().addScaledVector(d, -ext(turn(here, before))).setY(a.y - lo / 2), c.clone().addScaledVector(d, .05 + ext(turn(here, after))).setY(c.y - lo / 2), DECK_HALF * 2, 1.45 - lo, r);

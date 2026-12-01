@@ -335,10 +335,12 @@ function checkRide() {
     const g = under ? null : world.terrain.heightAt(cam.x, cam.z); if (g != null && cam.y < g + CHASE.ground) cam.y = g + CHASE.ground;
     // [hh dam] the road held up: under each edge of the road, ground or a structure within LIMITS.support (user, 30 Nov:
     // "the road is floating" at the dam's ends — course QC skips every bridge span, and the dam's ran 90 m past it)
+    // (from the road's centre line, not the rider: the rider keeps to the right lane)
+    const mid = world.pointAt(s), roadY = mid.y;
     if (!under) for (const side of [-1, 1]) {
-      const ex = pos.x + right.x * side * 3.2, ez = pos.z + right.z * side * 3.2, gap = pos.y - supportUnder(ex, pos.y, ez);
+      const ex = mid.x + right.x * side * 3.2, ez = mid.z + right.z * side * 3.2, gap = roadY - supportUnder(ex, roadY, ez);
       if (gap > L.support) F.add({ check: 'road-floating', severity: gap > 3 ? 'fail' : 'warn', s, label: side < 0 ? 'Road (left edge)' : 'Road (right edge)', value: round(Math.min(gap, 99), 1),
-        point: pt(V(ex, pos.y, ez)), note: 'nothing under the road edge — no ground, deck or dam within 1.5 m' });
+        point: pt(V(ex, roadY, ez)), note: 'nothing under the road edge — no ground, deck or dam within 1.5 m' });
     }
     _sphere.set(cam, L.cameraRadius);
     let camInside = false;

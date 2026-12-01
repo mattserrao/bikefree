@@ -275,6 +275,8 @@ export class MountainRoad {
       // the deck slab between the hillside and the arcade
       T.quad(at(s, -ROAD_HALF - 1, road(s) - .9), at(e, -ROAD_HALF - 1, road(e) - .9), at(e, off, road(e) - .9), at(s, off, road(s) - .9), '#7d7262');
     }
+    // ([hh dam] the slab runs on 3 m onto the ground at both ends: QC road-floating found the road's end 1.9 m over it)
+    for (const [s, e] of [[b.fromM - 3, b.fromM], [b.toM, b.toM + 3]]) T.quad(at(s, -ROAD_HALF - 1, road(s) - .9), at(e, -ROAD_HALF - 1, road(e) - .9), at(e, off, road(e) - .9), at(s, off, road(s) - .9), '#7d7262');
     this._mesh(T.geometry(), b.name || 'Triple Arches');
   }
 
