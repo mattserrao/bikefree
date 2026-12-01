@@ -17,6 +17,7 @@ function statFacts(st) {
 }
 
 let rideCache = [];
+const welcomeFirstVisit = !settings.welcomeSeen;   // (read once: the banner stays up for the whole first visit)
 async function renderProfile() {
   rideCache = await store.listRides().catch(() => []);
   const p = profiles.active;
@@ -24,7 +25,10 @@ async function renderProfile() {
   $('pAvatar').textContent = initials(p.name);
   $('pName').textContent = p.name?.trim() ? p.name.trim() : 'Set up profile';
   $('pStats').textContent = p.name?.trim() ? `${st.rides} ${st.rides === 1 ? 'ride' : 'rides'} · ${fmtDist(st.distanceM, st.distanceM < 16000 ? 1 : 0)} ${distUnit()}` : '';
-  $('welcome').hidden = !!p.name?.trim() || profiles.all.length > 1;
+  // ([menu-simple 4] the banner shows once — the first visit; after that the header's profile button is the way in)
+  const welcome = !p.name?.trim() && profiles.all.length <= 1 && welcomeFirstVisit;
+  $('welcome').hidden = !welcome;
+  if (welcome) { settings.welcomeSeen = true; saveSettings(settings); }
   if ($('profileDlg').open) fillProfileStats();
 }
 

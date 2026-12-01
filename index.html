@@ -14,6 +14,8 @@
     <header>
       <h1>bike<span>free</span></h1>
       <div class="spacer"></div>
+      <!-- [menu-simple 3] the trainer, handlebars and heart rate as one status chip: a tap opens pairing below the header -->
+      <button class="hbtn dev-chip" id="devChip" aria-expanded="false" aria-controls="devicesSec" title="Trainer, handlebars and heart rate"><span class="dc-dot" id="devChipDot"></span><span id="devChipText">Pair trainer</span></button>
       <button class="hbtn profile-btn" id="profileBtn" title="Your profile"><span class="avatar" id="pAvatar">?</span><span class="pb-text"><b id="pName">Set up profile</b><small id="pStats"></small></span></button>
       <button class="hbtn" id="historyBtn" title="Saved rides"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Rides</span></button>
       <button class="hbtn" id="settingsBtn" title="Settings"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span>Settings</span></button>
@@ -28,7 +30,7 @@
           <button class="primary" id="welcomeBtn">Create profile</button>
         </section>
 
-        <section class="devices-sec" aria-label="Devices">
+        <section class="devices-sec" id="devicesSec" aria-label="Devices" hidden>
           <div class="devices compact">
           <button class="device" id="trainerBtn">
             <span class="dev-icon"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="17" r="3.5"/><circle cx="18.5" cy="17" r="3.5"/><path d="M5.5 17 10 8h5l3.5 9M10 8 8 5H6M15 8l-3 9h-3"/></svg></span>
@@ -46,6 +48,8 @@
             <span class="badge" id="hrDot"></span>
           </button>
           </div>
+        </section>
+        <section class="device-notes" aria-live="polite">
           <p id="unsupported" class="notice" hidden>Bluetooth isn't available here — open this page in <b>Chrome</b> on your Mac, from <b>localhost</b>. You can still try <b>Demo</b>.</p>
           <div id="demoNote" class="notice demo-note" hidden>
             <span>Demo mode: no bike needed — the rider holds a steady <b id="demoNoteMph">15 mph</b>.</span>
@@ -57,6 +61,7 @@
         <!-- [place map] the places to ride on a map; picking one opens its panel: the ride type, then its routes -->
         <section class="place-map" id="placeMap" aria-label="Places to ride">
           <div class="pm-us" id="pmUS"></div>
+          <label class="pm-add" title="Ride your own route: a .gpx file from Strava, Komoot, Garmin …">+ Add a GPX route<input type="file" id="gpxFile" accept=".gpx,application/gpx+xml" hidden></label>
           <!-- [menu-map] a picked place: its own map in the same space (a city: its streets and routes, tap a line; a route: its line) -->
           <div class="pm-place" id="pmPlace" hidden>
             <div class="pm-bar"><button type="button" class="pm-back" id="pmBack"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>All places</button><div class="pm-title"><b id="pmName"></b><span class="muted" id="pmSub"></span></div></div>
@@ -84,19 +89,8 @@
         </section>
 
         <section class="mode-pane" data-pane="route">
-          <div class="h2row">
-            <h2>Routes</h2>
-            <details class="more">
-              <summary title="More">⋯</summary>
-              <div class="menu">
-                <label class="menu-item">Load a GPX file…<input type="file" id="gpxFile" accept=".gpx,application/gpx+xml" hidden></label>
-                <button type="button" class="menu-item" id="routeOffline">Save for offline</button>
-                <button type="button" class="menu-item danger" id="routeDelete">Remove this route</button>
-              </div>
-            </details>
-            <div class="spacer"></div>
-            <label class="pick-label">Show <select id="goalSel" aria-label="Ride goal"></select></label>
-          </div>
+          <!-- [menu-simple 2] the goals as chips over the list (no heading, no dropdown, no ⋯ menu) -->
+          <div class="goal-chips" id="goalChips" role="group" aria-label="Ride goal"></div>
           <div class="cards" id="routeCards"></div>
           <div class="place-routes" id="placeRoutes" hidden>
             <div class="city-extras" id="cityExtras">
@@ -106,6 +100,7 @@
             <div class="city-seg" id="citySeg" hidden></div>
             <ul class="city-list" id="cityList" role="listbox" aria-label="Routes"></ul>
             <ul class="city-list" id="placeList" role="listbox" aria-label="Routes" hidden></ul>
+            <button type="button" class="link add-gpx-here" id="addGpxHere" hidden>+ Add a GPX route</button>
           </div>
         </section>
 
@@ -128,6 +123,7 @@
       </div>
 
       <aside class="preview">
+        <div class="pv-hero" id="pvHeroBox" hidden><img id="pvHero" alt="" width="640" height="360"></div>
         <div class="pv-kicker" id="pvKicker">Route</div>
         <h3 class="pv-title" id="pvTitle">—</h3>
         <div class="pv-sub" id="pvSub"></div>
@@ -135,6 +131,10 @@
         <button id="startBtn" class="primary start">Start riding</button>
         <div class="start-note" id="startNote"></div>
         <div class="pv-shots" id="pvShots" hidden></div>
+        
+        <canvas id="pvMap" class="pv-map"></canvas>
+        <canvas id="pvChart" class="pv-chart"></canvas>
+        <div class="pv-hint" id="pvHint" hidden></div>
         <details class="ride-opts" id="rideOpts">
         <summary><b>Ride options</b><span class="ro-sum" id="rideOptsSum"></span></summary>
         <div class="ro-body">
@@ -174,12 +174,9 @@
         </div>
         </div>
         </details>
-        <div class="pv-hero" id="pvHeroBox" hidden><img id="pvHero" alt="" width="640" height="360"></div>
-        <canvas id="pvMap" class="pv-map"></canvas>
-        <canvas id="pvChart" class="pv-chart"></canvas>
-        <div class="pv-hint" id="pvHint" hidden></div>
         <p class="pv-desc" id="pvDesc"></p>
         <button type="button" class="link plan-open" id="planOpen" hidden>Plan your own route on the map…</button>
+        <div class="pv-links"><button type="button" class="link" id="routeOffline" hidden>Save for offline</button><button type="button" class="link danger" id="routeDelete" hidden>Remove this route</button></div>
         <div class="offline-status" id="offlineStatus"></div>
       </aside>
     </div>
