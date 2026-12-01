@@ -2477,3 +2477,11 @@ config (TOOLBOX.md → *Zwift look*). NYC has them all.
 - [x] **Alpe d'Huez memory:** route-static geometry (footprints, building chunks and details, pylons, race-day camps and crowds) drops its CPU copy after upload (`releaseAfterUpload`); the shore texture is built at half resolution on big grids and its CPU copy dropped (26.3 → 6.6 MB); the tree swap grows only the mapped species (it had added ~45 MB), one shape each on phones. Typed arrays at 112 km: 226 → 203 MB.
 - [x] **Mountain-face detail cost** (`vista.js`): past 400–600 m the ribs' slope for the lighting comes from the screen-space change of the pattern (free) instead of a second rib pattern a metre over — 1 rib pattern a pixel instead of 2 (2 instead of 4 on faces near 45°) on the far faces that fill a mountain view. Pictures on Hetch Hetchy and Going-to-the-Sun match the previous version. (M4 GPU timing still to do: the built-in browser wasn't reachable.)
 
+
+### v0.17.7 — the other route maps checked against Alpe d'Huez's findings *(branch `maps-polish-test`)*
+**Goal:** the user, 1 Dec: "Use the findings and assess the other maps. Do they have the same issues". Active route maps: Alpe d'Huez, Big Sur, Hetch Hetchy, Going-to-the-Sun (Zion, Yosemite, Route 28 and Pittsburgh are retired in `routes/catalog.json`: not worked on).
+- [x] Floating road / bridges: clipping QC 0 fail · 0 warn on Big Sur, Hetch Hetchy and Going-to-the-Sun (Alpe d'Huez's cause, the tight-bend ground pressing, only runs with `switchbacks`, i.e. only there).
+- [x] Mountain-face detail: the far-face saving (v0.17.6, `vista.js`) already covers all three vista maps.
+- [x] Memory: the v0.17.6 fixes were shared code (Going-to-the-Sun 223 → 192 MB at its start); nothing on the others near Alpe d'Huez's size.
+- [x] **Going-to-the-Sun trees** — the one map left on its pack's faceted modelled trees: `suite.trees` maps them to the grown species (cedar and western hemlock → hemlock, Engelmann spruce → spruce, subalpine fir and larch → fir, lodgepole → shore pine, aspen → birch, snags), `trees.nearM` 50 as the other three (near grown trees). The grown summer larch read lime green: mapped to fir. Cost at 3 km: heap 175 → 236 MB, 182 → 203 calls (~40 MB and 21 calls of it the near band; `nearM` 0 would keep the grown species for ~+20 MB).
+- [x] Scene schema: `suite.treesNote` (Alpe d'Huez's lint warning).
