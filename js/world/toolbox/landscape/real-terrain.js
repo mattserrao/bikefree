@@ -447,10 +447,21 @@ export function makeRealCoastLandscape(config, proj, index, route) {
   })() : null;
   const lowestRoad = (x, z, hit) => {
     let low = roadEle(hit.i, x, z);
+    // on this road's own surface, only another road surface under the same point lowers it (a hairpin wall,
+    // hairpin-walls.js, stands at the edge); off it, the lower road's level holds a mesh cell out from that edge
+    const reach = segDist(outbound(hit.i), x, z) <= ROAD_SURF ? ROAD_SURF : LOW_REACH;
     const cx = Math.floor(x / 20), cz = Math.floor(z / 20);
     for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) for (const j of sampleGrid.get(`${cx + dx},${cz + dz}`) || []) {
       if (Math.abs(index.xs[j] - x) > LOW_REACH + 6 || Math.abs(index.zs[j] - z) > LOW_REACH + 6) continue;
-      if (segDist(j, x, z) < LOW_REACH) low = Math.min(low, roadEle(j, x, z));
+      // only where (x, z) lies square beside one of j's segments: a point a few metres past the end of a
+      // segment is the same leg carrying on (on a 10 % climb that end sits ~1 m lower), not another leg below
+      for (const k of [j - 1, j]) {
+        if (k < 0 || k >= end) continue;
+        const ax = index.xs[k], az = index.zs[k], dx = index.xs[k + 1] - ax, dz = index.zs[k + 1] - az, l2 = dx * dx + dz * dz || 1;
+        const t = ((x - ax) * dx + (z - az) * dz) / l2;
+        if (t < 0 || t > 1 || Math.hypot(ax + dx * t - x, az + dz * t - z) >= reach) continue;
+        low = Math.min(low, route.ele[k] + (route.ele[k + 1] - route.ele[k]) * t);
+      }
     }
     return low;
   };
@@ -465,7 +476,7 @@ export function makeRealCoastLandscape(config, proj, index, route) {
     }
     return best;
   };
-  const HAIRPIN_CORE = 9.5, LOW_REACH = 8;   // LOW_REACH: road edge (3.5 m) + a 3 m mesh cell's diagonal   // a 6 m ground mesh needs the road's level held this far out (a cell's diagonal past the edge)
+  const HAIRPIN_CORE = 9.5, LOW_REACH = 8, ROAD_SURF = 3.6;   // LOW_REACH: road edge (3.5 m) + a 3 m mesh cell's diagonal   // a 6 m ground mesh needs the road's level held this far out (a cell's diagonal past the edge)
   const hairpinBank = (x, z, hit, h, roadA) => {
     const P = partners[outbound(hit.i)];
     if (!P) return h;
@@ -584,7 +595,7 @@ export function makeRealCoastLandscape(config, proj, index, route) {
     // legacy fields (the authored-coast code paths are skipped when `real` is set)
     coast: [{ x: minX - pad, z: minZ - pad }, { x: minX - pad, z: maxZ + pad }], coastX: () => -1e6,
     inlandAt, shore, shoreAt: mountain ? (x, z) => shore.sample(x, z) ?? Infinity : undefined, terrain: T, landmarks: bridges, bridges, creeks, creekAt, heightAt, baseHeight, bridgeAt, bridgeOfS,
-    waterLevelAt, frameAt, roadEle, onRoadAt: partners ? (x, z) => { const hit = index.nearest(x, z, 12); return !!hit && segDist(outbound(hit.i), x, z) < 3.9; } : null, fineGroundAt: fineCells ? (x, z) => fineCells.has(`${Math.floor(x / 96)},${Math.floor(z / 96)}`) : null, otherLegNear: (x, z) => { if (!partners) return false; const hit = index.nearest(x, z, 24); return !!(hit && partners[outbound(hit.i)]); }, vegetationAt: mountain ? mountainVegetation : vegetationAt, nearCreek: (x, z, pad = 0) => !!creekHit(x, z, pad), lakes: [], waterIslands: [],
+    waterLevelAt, frameAt, roadEle, onRoadAt: partners ? (x, z) => { const hit = index.nearest(x, z, 12); return !!hit && segDist(outbound(hit.i), x, z) < 3.9; } : null, fineGroundAt: fineCells ? (x, z) => fineCells.has(`${Math.floor(x / 96)},${Math.floor(z / 96)}`) : null, otherLegNear: (x, z) => { if (!partners) return false; const hit = index.nearest(x, z, 24); return !!(hit && (partners[outbound(hit.i)] || bendy[outbound(hit.i)])); }, vegetationAt: mountain ? mountainVegetation : vegetationAt, nearCreek: (x, z, pad = 0) => !!creekHit(x, z, pad), lakes: [], waterIslands: [],
     isWater: mountain ? (x, z, height) => height < waterLevelAt(x, z) + .3 || !!creekHit(x, z, 0) : (x, z, height) => height < .3 || !!creekHit(x, z, 0),
   };
 }

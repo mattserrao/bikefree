@@ -89,22 +89,39 @@ export function vistaGroundGLSL(v, palette, vkAttr = false) {
     vkShadowK = 1. - smoothstep(.22, .5, vkSl) * .8;
     float vkFace = smoothstep(.07, .3, vkSl);                     // a mountain face, not a meadow
     float vkRib = .5;                                             // 0 gully … 1 spur
+    // ([perf] past ~500 m a pixel is a metre or more: the ribs' slope for the lighting comes from the screen-space
+    //  change of the pattern (free) instead of a second rib pattern one metre over, which halves the vista kit's
+    //  per-pixel cost on the far faces that fill most of a mountain view)
+    float vkFarK = smoothstep(400., 600., bfDistance);
     if (vkSl > .07) {   // only on slopes: the meadows and valley floors skip the ribs
       // ([perf] the projection the face looks along, both only in a band round 45°: four rib patterns a pixel had been
       //  the vista kit's biggest cost)
       float vkWx = smoothstep(.4, .6, vkW.x);
+      bool vkNear = vkFarK < .999;
       if (vkWx > .999) {
         float vkRibX = vkRibs(vec2(bp.z, bp.y), vkPx);
-        vkRib = vkRibX; vkDz = (vkRibs(vec2(bp.z + 1., bp.y), vkPx) - vkRibX) / max(vkW.x, .5);
+        vkRib = vkRibX; if (vkNear) vkDz = (vkRibs(vec2(bp.z + 1., bp.y), vkPx) - vkRibX) / max(vkW.x, .5);
       } else if (vkWx < .001) {
         float vkRibZ = vkRibs(vec2(bp.x, bp.y), vkPx);
-        vkRib = vkRibZ; vkDx = (vkRibs(vec2(bp.x + 1., bp.y), vkPx) - vkRibZ) / max(vkW.y, .5);
+        vkRib = vkRibZ; if (vkNear) vkDx = (vkRibs(vec2(bp.x + 1., bp.y), vkPx) - vkRibZ) / max(vkW.y, .5);
       } else {
         float vkRibX = vkRibs(vec2(bp.z, bp.y), vkPx), vkRibZ = vkRibs(vec2(bp.x, bp.y), vkPx);
         vkRib = vkRibX * vkW.x + vkRibZ * vkW.y;
         // across-slope gradient of the ribs (for the lighting), one metre steps
-        vkDx = vkRibs(vec2(bp.x + 1., bp.y), vkPx) - vkRibZ;
-        vkDz = vkRibs(vec2(bp.z + 1., bp.y), vkPx) - vkRibX;
+        if (vkNear) {
+          vkDx = vkRibs(vec2(bp.x + 1., bp.y), vkPx) - vkRibZ;
+          vkDz = vkRibs(vec2(bp.z + 1., bp.y), vkPx) - vkRibX;
+        }
+      }
+    }
+    {
+      // the far slope: the surface gradient of the pattern from its screen derivatives (in uniform control flow)
+      vec3 vkPdx = dFdx(bp), vkPdy = dFdy(bp), vkC1 = cross(vkPdy, vkFN), vkC2 = cross(vkFN, vkPdx);
+      float vkDet = dot(vkPdx, vkC1);
+      vec3 vkG = abs(vkDet) > 1e-6 ? (dFdx(vkRib) * vkC1 + dFdy(vkRib) * vkC2) / vkDet : vec3(0.);
+      if (vkFarK > 0. && vkSl > .07) {
+        vkDx = mix(vkDx, clamp(vkG.x / max(vkW.y, .5), -.5, .5), vkFarK);
+        vkDz = mix(vkDz, clamp(vkG.z / max(vkW.x, .5), -.5, .5), vkFarK);
       }
     }
     // ledges: bands that follow the (warped) contours; the tread holds grass or snow, the riser is rock

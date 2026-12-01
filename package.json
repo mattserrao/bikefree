@@ -54,5 +54,5 @@
     "topojson-simplify": "^3.0.3",
     "us-atlas": "^3.0.1"
   },
-  "version": "0.17.5"
+  "version": "0.17.6"
 }
