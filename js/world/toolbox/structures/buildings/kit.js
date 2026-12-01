@@ -90,7 +90,7 @@ export class BuildingKit {
     let tris = 0;
     for (const ch of this.chunks) {
       ch.km = `${(ch.key * opts.chunkM / 1000).toFixed(0)}–${((ch.key + 1) * opts.chunkM / 1000).toFixed(0)} km`;
-      const mesh = new THREE.Mesh(ch.w.geometry(), this.material);
+      const mesh = new THREE.Mesh(releaseAfterUpload(ch.w.geometry()), this.material);   // ([alp memory] static)
       mesh.name = `Buildings ${ch.km} (${ch.n})`;
       mesh.castShadow = true; mesh.receiveShadow = true; mesh.userData.box = ch.box;
       this.group.add(mesh); this.meshes.push(mesh); tris += ch.w.triangles;
@@ -112,7 +112,7 @@ export class BuildingKit {
       yield;
     }
     if (d.n) {
-      const dm = new THREE.Mesh(d.geometry(), this.material);
+      const dm = new THREE.Mesh(releaseAfterUpload(d.geometry()), this.material);   // ([alp memory] static)
       dm.name = `Building detail ${ch.km}`;
       dm.castShadow = false; dm.receiveShadow = true;
       dm.userData.box = ch.box; dm.userData.bake = false;   // small things: not in the baked shadows

@@ -11,6 +11,7 @@
 //     { "fromM": 60000, "walls": ["#e3d3b5", "#d9c19a"], "roofs": ["#8b4a36", "#6d5446"], "trim": ["#7d4a2d"], "balconies": 0.5 } ],
 //   "buildings": { "reachM": 9000, "chunkM": 3000, "landmarks": [ { "name": "Notre-Dame des Neiges", "shape": "tent" } ] }
 import * as THREE from '../../../../vendor/three.js';
+import { releaseAfterUpload } from '../core/release.js';   // [alp memory]
 import { randomSequence } from '../core/random.js';
 import { anchor } from '../core/shader-patch.js';   // [review 27 Nov] T8: a missing shader anchor throws
 
@@ -159,7 +160,7 @@ export class Footprints {
     }
     this.meshes = [];
     for (const [key, ch] of chunks) {
-      const mesh = new THREE.Mesh(ch.w.build(), this.material);
+      const mesh = new THREE.Mesh(releaseAfterUpload(ch.w.build()), this.material);   // ([alp memory] static: the GPU keeps it)
       mesh.name = `Buildings ${key * opts.chunkM / 1000}–${(key + 1) * opts.chunkM / 1000} km (${ch.n})`;
       mesh.castShadow = true; mesh.receiveShadow = true;
       mesh.userData.box = ch;

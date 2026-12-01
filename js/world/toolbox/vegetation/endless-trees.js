@@ -63,9 +63,11 @@ function boulder(seed, s, color) {
 
 /** The endless map's kit: { species, understory } for the tree engine. */
 export function makeEndlessTrees(opts = {}) {
-  const kit = makeUpstateTrees(opts);   // ([alp trees] opts.summer: green shrubs)
+  // ([alp trees] opts.summer: green shrubs; opts.only: the species a map plants — a scene's suite.trees swap grows those,
+  //  not all ~30: that was ~45 MB of Alpe d'Huez's heap)
+  const kit = makeUpstateTrees(opts);
   withSmooth(true, () => {
-    for (const [name, o] of Object.entries(EXTRA)) kit.species[name] = { h: o.h, r: o.r, variants: tiers([0, 1].map((v) => o.make(v))), turn: [0, 0] };
+    for (const [name, o] of Object.entries(EXTRA)) if (!opts.only || opts.only.has(name)) kit.species[name] = { h: o.h, r: o.r, variants: tiers([0, 1].map((v) => o.make(v))), turn: [0, 0] };
     Object.assign(kit.understory, {
       krummholz: MB.krummholz(0), juniper: MB.juniper(), talus: MB.talus(0), talus2: MB.talus(1),
       sage: sage(8101), sage2: sage(8102), yucca: yucca(8201), cholla: cholla(8301),

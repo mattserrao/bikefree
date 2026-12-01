@@ -21,6 +21,7 @@
 //     "kmToGo": [10, 5, 4, 3, 2], "flammeRouge": true, "finishM": 126960, "helicopter": true
 //   }
 import * as THREE from '../../../../vendor/three.js';
+import { releaseAfterUpload } from '../core/release.js';   // [alp memory]
 import { randomSequence } from '../core/random.js';
 import { MeshBuilder } from '../core/mesh-builder.js';
 import { Builder, M, box, cyl, cone } from '../core/model-builder.js';
@@ -244,7 +245,7 @@ export class RaceDay {
       g.setAttribute('color', new THREE.Float32BufferAttribute(Cc, 3)); g.setAttribute('aCard', new THREE.Float32BufferAttribute(K, 3)); g.setIndex(I);
       g.computeBoundingSphere();
       const mesh = new THREE.Mesh(g, cardMat); mesh.name = `Crowd cards ${(key * CARD_MERGE_M / 1000).toFixed(0)} km`; mesh.userData.bake = false; mesh.userData.standIn = true;   // the far stand-in for the people
-      this._chunk(mesh, 'cards', g);
+      this._chunk(mesh, 'cards', releaseAfterUpload(g));   // ([alp memory] static)
     }
     const stripMat = this._own(new THREE.MeshBasicMaterial({ color: '#000000', vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }));
     stripMat.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace(anchor('#include <color_fragment>'), '#include <color_fragment>\n diffuseColor = vec4(0., 0., 0., vColor.a);'); };
@@ -260,7 +261,7 @@ export class RaceDay {
       const g = new THREE.BufferGeometry();
       g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 4)); g.setIndex(I); g.computeBoundingSphere();
       const mesh = new THREE.Mesh(g, stripMat); mesh.name = `Crowd contact shadow ${(key * CARD_MERGE_M / 1000).toFixed(0)} km`; mesh.userData.bake = false; mesh.renderOrder = 15;
-      this._chunk(mesh, 'cards', g);
+      this._chunk(mesh, 'cards', releaseAfterUpload(g));
     }
     // camps: motorhomes, camper vans, tents, cars, chairs, parasols — merged per 2 km; the people in the chairs are
     // impostor cards (one draw for all of them)
@@ -299,7 +300,7 @@ export class RaceDay {
           }
         }
       }
-      const mesh = new THREE.Mesh(b.build(), this._own(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .75 })));
+      const mesh = new THREE.Mesh(releaseAfterUpload(b.build()), this._own(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .75 })));   // ([alp memory] static)
       mesh.name = `Race camps ${(key * CARD_CHUNK_M / 1000).toFixed(0)} km`; mesh.castShadow = true; mesh.receiveShadow = true;
       mesh.geometry.computeBoundingSphere(); this._chunk(mesh, 'camps', mesh.geometry);
     }
