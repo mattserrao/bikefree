@@ -24,8 +24,22 @@ function deviceStatus() {
   card(hrStrap, 'hr', () => `${hrStrap.bpm ?? '--'} bpm`, 'Optional · tap to pair');
   $('rideInfo').textContent = ride.connected ? `fw ${ride.firmware ?? '?'} · battery ${ride.battery ?? '?'}%` : '—';
   $('unsupported').hidden = hasBluetooth || !!trainer.demo;
+  // [menu-simple 3] the header's chip: the trainer's state (and the other two, when paired)
+  const others = [ride.connected ? 'bars' : null, hrStrap.connected ? `${hrStrap.bpm ?? '--'} bpm` : null].filter(Boolean);
+  $('devChipText').textContent = trainer.demo ? 'Demo trainer' : trainer.connected ? `${trainer.device?.name || 'Trainer'}${others.length ? ` · ${others.join(' · ')}` : ''}`
+    : trainer.reconnecting ? 'Reconnecting…' : 'Pair trainer';
+  $('devChipDot').className = `dc-dot ${trainer.demo ? 'demo' : trainer.connected ? 'on' : trainer.reconnecting ? 'wait' : ''}`;
   renderStart();
 }
+/** [menu-simple 3] open or fold the pairing row under the header. */
+function showDevices(open = $('devicesSec').hidden) {
+  $('devicesSec').hidden = !open;
+  $('devChip').setAttribute('aria-expanded', String(open));
+  if (open) $('devicesSec').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+$('devChip').addEventListener('click', () => showDevices());
+// (the Start button's note: "Pair your trainer" opens the row)
+document.addEventListener('click', (e) => { if (e.target.closest('#pairFromMenu')) showDevices(true); });
 for (const d of [trainer, ride, hrStrap]) d.addEventListener('status', deviceStatus);
 
 async function toggleDevice(dev, connectFn, name) {
