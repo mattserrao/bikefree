@@ -17,7 +17,8 @@
   "classifyHomes": "by-neighbours",
   "trees": {
    "nearM": 55
-  }
+  },
+  "dayCycle": "distance"
  },
  "id": "longvalley",
  "name": "Long Valley",

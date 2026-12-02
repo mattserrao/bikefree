@@ -452,7 +452,10 @@ function watchGpu(w) {
 }
 function wireWorld(route) {
   world.setSource(() => ({ pos: riderPosOn(route), speed: session.speedMps, cadence: session.cadence, riding: true,
-    grade: session.gradePct, power: session.power3s, ftp: settings.ftp }));
+    grade: session.gradePct, power: session.power3s, ftp: settings.ftp,
+    // (a map whose sun follows the ride — Long Valley: how far into the planned ride the rider is)
+    ridden: session.mode === 'route' ? session.routeRidden : session.distanceM,
+    plannedM: session.mode === 'route' ? (session.routeFinishM ?? session.routeGoalM ?? session.route?.total ?? 0) : 0 }));
   world.setPacerSource(() => {
     if (!pacer.on) return null;
     return { pos: pacerPosOn(route), speed: session.running ? pacer.speed : 0, cadence: session.running ? pacer.cadence : 0,
