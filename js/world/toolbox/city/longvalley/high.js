@@ -1,4 +1,725 @@
-// Long Valley — the high area's landmarks (see index.js). Models: lv_*.
+// Long Valley — the HIGH COUNTRY's landmarks (see index.js; placed by tools/longvalley/placements/high.py, the Blender
+// kit tools/blender/longvalley/high.py → models/longvalley/high.json):
+//
+//   lv_pillars     the map's one fantasy: Zhangjiajie-style quartz-sandstone pillars rising from the basin floor (520 m)
+//                  through the cloud sea to 880–1055 m round the Sky Bridges road — fluted, jointed, ledged, banded,
+//                  Huangshan pines on their tops and ledges. RockBuilder lathes in the red-rock material (its strata,
+//                  streaks and bump), coloured sandstone; one LOD (full / coarse past ~900 m) per cluster of pillars.
+//   lv_skybridges  Pont du Ciel, Pont des Brumes, Pont des Aigles: Pont-de-la-Caille-style suspension bridges — granite
+//                  portals on the fins at each end (the kit's lv_portal), main cables over their saddles to anchorages
+//                  behind, hangers to iron stiffening girders, timber walkways and railings beside the graph's ridden deck.
+//   lv_cloudsea    the cloud sea: three drifting translucent sheets (722–798 m) over the basin, faded where they meet the
+//                  fins, the basin's walls and the pillars (a per-vertex fade from the ground and the pillars' radii),
+//                  wrap-lit by the sun (warm at golden hour).
+//   lv_wall        the Wall's dressing: dry-stone retaining walls round each hairpin's outside, the numbered hairpin
+//                  signs (21 at the foot → 1 at the top), a waterfall off the plateau's lip west of the hairpins (it
+//                  runs), the KOM banner across the road at the top, a crowd on the top three hairpins.
+//   lv_viaduct     Viaduc de la Bonne: tapering stone piers and round arches under the graph's deck down to the gorge,
+//                  a lower tier of relieving arches where the piers are tall, parapets.
+//   lv_vineyards   dry-stone terrace walls and vine rows on Valley B's slopes beside the descent.
+//   lv_fort        Château de la Vive: the hill fort's ruin on its knoll south of the descent (kit lv_fort).
+//
+// Heights are all taken at run time (L.heightAt, the graph's deck heights): the terrain may still move.
+import * as THREE from '../../../../../vendor/three.js';
+import { RockBuilder, redRockMaterial } from '../../landscape/redrock.js';
+import { HASH_GLSL } from '../../materials/glsl-noise.js';
+import { anchor } from '../../core/shader-patch.js';   // (a missing shader anchor throws: T8)
+import { figureMaterial, staticCrowdMesh, randomLook, CLIP } from '../../life/figures/people.js';
+import { appendKit, placeAt } from './kit.js';
+
+const TAU = Math.PI * 2;
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const hash = (k) => { const s = Math.sin(k * 12.9898 + 78.233) * 43758.5453; return s - Math.floor(s); };
+const rng = (seed) => { let s = Math.floor(hash(seed) * 2147483646) + 1; return () => (s = (s * 16807) % 2147483647) / 2147483647; };
+const sstep = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+const C = (hex) => new THREE.Color(hex);
+const SAND = C('#b98a62'), SAND_PALE = C('#d3ae86'), SAND_DARK = C('#8f6748'), GRANITE = C('#9a958c'), MOSS = C('#55603f'), CANOPY = C('#2f4a33');
+const IRON = '#3d4744', TIMBER = '#7a5e44', STONE = '#a49b8b', STONE_D = '#857d70';
+
 export function highModels(ctx) {
-  return { models: {}, finish() {} };
+  const { S, glows, local, L, host } = ctx;
+  const H = (x, z) => L.heightAt(x, z);
+  const loc = (p) => local(p[0], p[1]);
+  const kit = (n) => host.kits?.get?.(n) || null;
+  const keepOut = (x, z, r) => host.addKeepOut?.(x, z, r);
+  const wayDist = (x, z, r = 20) => (L.wayDist ? L.wayDist(x, z, r) : r);
+  const meshes = [];          // own meshes, added to host.group in finish()
+  const pillars = [];         // { x, z, g, r, h, top } (the cloud sea fades round them)
+  const animated = [];        // uniforms to tick
+  const uT = { value: 0 };
+  let cloudRing = null, cloudSpec = null;
+  const stats = {};
+  const tally = (k, n) => { stats[k] = (stats[k] || 0) + n; };
+  const sCount = () => S.i.length / 3;
+
+  /** The graph's bridge runs: [{ pts: [{x, z, y}], half, e }] (the high country is one joined edge: find by middle). */
+  const runs = [];
+  for (const e of L.edges || []) for (const [a, b] of e.bridges || []) {
+    const pts = []; for (let i = a; i <= b; i++) pts.push({ x: e.x[i], z: e.z[i], y: e.ele[i] });
+    if (pts.length < 3) continue;
+    const m = pts[pts.length >> 1];
+    runs.push({ pts, e, half: (L.wOf ? L.wOf(e) : 8.5) / 2, mx: m.x, mz: m.z });
+  }
+  const runNear = (p, r = 160) => { let best = null, bd = r; for (const q of runs) { const d = Math.hypot(q.mx - p.x, q.mz - p.z); if (d < bd) { bd = d; best = q; } } return best; };
+  /** The nearest way sample to (x, z) within r: { x, z, y, dx, dz } (dx, dz: the way's direction). */
+  const wayAt = (x, z, r = 40) => {
+    let best = null, bd = r;
+    for (const e of L.edges || []) for (let i = 0; i + 1 < e.x.length; i++) {
+      const d = Math.hypot(e.x[i] - x, e.z[i] - z);
+      if (d < bd) { bd = d; const dx = e.x[i + 1] - e.x[i], dz = e.z[i + 1] - e.z[i], l = Math.hypot(dx, dz) || 1; best = { x: e.x[i], z: e.z[i], y: e.ele[i], dx: dx / l, dz: dz / l }; }
+    }
+    return best;
+  };
+  /** A polyline's point at arc length s (and its unit direction). */
+  const along = (pts, cum, s) => {
+    let k = 1; while (k < pts.length - 1 && cum[k] < s) k++;
+    const a = pts[k - 1], b = pts[k], t = Math.max(0, Math.min(1, (s - cum[k - 1]) / ((cum[k] - cum[k - 1]) || 1)));
+    const dx = b.x - a.x, dz = b.z - a.z, l = Math.hypot(dx, dz) || 1;
+    return { x: a.x + dx * t, z: a.z + dz * t, y: a.y + (b.y - a.y) * t, dx: dx / l, dz: dz / l };
+  };
+  const cumOf = (pts) => { const c = [0]; for (let i = 1; i < pts.length; i++) c.push(c[i - 1] + Math.hypot(pts[i].x - pts[i - 1].x, pts[i].z - pts[i - 1].z)); return c; };
+  /** A kit's yaw for a frame whose Blender +Y runs along (dx, dz) in the world. */
+  const yawAlong = (dx, dz) => Math.atan2(-dx, -dz);
+  const putKit = (name, x, y, z, yaw, scale = 1, tint = null) => {
+    const g = kit(name); if (!g) return 0;
+    const n = appendKit(S, g, placeAt(x, y, z, yaw, scale), tint); tally(name, n); return n;
+  };
+
+  // A Huangshan pine (kit lv_pine, else three flat pads on a trunk), ~10 m × scale
+  const pine = (x, y, z, sc, seed) => {
+    if (putKit('lv_pine-lod1', x, y, z, hash(seed) * TAU, sc, [.85 + hash(seed * 3) * .3, .85 + hash(seed * 5) * .3, .85 + hash(seed * 7) * .25])) return;
+    S.color('#5a4636'); S.cylinder(x, y - .5, z, .3 * sc, 7 * sc, 5, .12 * sc);
+    S.color(CANOPY); for (let k = 0; k < 3; k++) { const a = hash(seed + k) * TAU, r = 1.2 * sc; S.cylinder(x + Math.cos(a) * r, y + (4 + k * 1.3) * sc, z + Math.sin(a) * r, (2.6 - k * .4) * sc, .8 * sc, 7, (2 - k * .3) * sc); }
+  };
+
+  // ------------------------------------------------------------------------------------------- the pillars
+  /** One pillar into R (a RockBuilder): base (x, z), ground g, radius r, height h. Returns its ledges and top. */
+  function pillar(R, x, z, g, r, h, seed, { hero = false, coarse = false } = {}) {
+    const rand = rng(seed);
+    const ph = rand() * TAU, ph2 = rand() * TAU, ph3 = rand() * TAU, ph4 = rand() * TAU;
+    const taper = .14 + rand() * .2, wA = .05 + rand() * .06, wF = 1.2 + rand() * 1.8;
+    const sqn = 2.2 + rand() * 1.4, nf = (hero ? 8 : 6) + Math.floor(rand() * 5), fl = .09 + rand() * .07;
+    const nL = coarse ? 0 : (hero ? 4 : 2) + Math.floor(rand() * 3);
+    const ledges = []; for (let k = 0; k < nL; k++) ledges.push(.22 + rand() * .7);
+    ledges.sort((a, b) => a - b);
+    const setbacks = ledges.map(() => .07 + rand() * .11);
+    const yawSq = rand() * TAU;
+    const rOf = (a, t) => {
+      const ca = Math.abs(Math.cos(a - yawSq)), sa = Math.abs(Math.sin(a - yawSq));
+      const sq = .9 / Math.pow(Math.pow(ca, sqn) + Math.pow(sa, sqn), 1 / sqn);
+      if (coarse) return sq;
+      const flute = 1 - fl * Math.pow(Math.max(0, Math.cos(a * nf + ph2 + t * .8 + .4 * Math.sin(a * 3 + ph))), 4);
+      const joint = 1 - .16 * Math.pow(Math.max(0, Math.cos(a * 2 + ph3)), 30) - .1 * Math.pow(Math.max(0, Math.cos(a * 3 + ph4)), 24) - .06 * Math.pow(Math.max(0, Math.cos(a * 7 + ph + t * 2)), 16);
+      return sq * flute * joint;
+    };
+    const radiusAt = (t) => {
+      let rr = r * (1 - taper * t) * (1 + wA * Math.sin(t * wF * TAU + ph));
+      for (let k = 0; k < ledges.length; k++) if (t > ledges[k]) rr *= 1 - setbacks[k];
+      return rr;
+    };
+    const N = coarse ? 18 : hero ? 96 : 56, seg = coarse ? 12 : hero ? 60 : 40;
+    const prof = [[r * 1.5, -4], [r * 1.12, h * .01]];
+    const ledgeOut = [];
+    let li = 0;
+    for (let i = 1; i <= N; i++) {
+      const t = i / N * .985;
+      while (li < ledges.length && ledges[li] <= t) {
+        const tl = ledges[li], before = radiusAt(tl - 1e-4), after = radiusAt(tl + 1e-4);
+        prof.push([before * 1.02, h * tl - .4], [after, h * tl + .5]);
+        ledgeOut.push({ y: g + h * tl, rIn: after, rOut: before, t: tl });
+        li++;
+      }
+      prof.push([radiusAt(t), h * t]);
+    }
+    const rt = radiusAt(.985);
+    prof.push([rt * .93, h + 1], [rt * .72, h + 3], [rt * .4, h + 4.4], [rt * .08, h + 4.9]);
+    const tmp = new THREE.Color(), first = R.n;
+    R.lathe(x, g, z, prof, seg, {
+      seed, rough: coarse ? .35 : .75, freq: .045, ground: H, sink: 3, rOf,
+      colorAt: (tt, y, a) => {
+        const yr = (y - g) / h;
+        // weathered quartz sandstone: buff and grey, the beds faintly paler, grey streaks down the joints, moss and
+        // scrub up the upper faces, damp and darker under the cloud
+        const band = (.5 + .5 * Math.sin(y * .23 + ph) * Math.sin(y * .071 + ph2) * Math.sin(y * .013 + ph3)) * .35;
+        tmp.copy(SAND).lerp(GRANITE, .42).lerp(SAND_PALE, band);
+        const streak = Math.pow(Math.max(0, Math.sin(a * 7 + ph4 + Math.sin(y * .02) * .6)), 5) * .5 + Math.pow(Math.max(0, Math.sin(a * 13 + ph)), 9) * .3;
+        tmp.lerp(C('#7d776f'), streak);
+        const fleck = hash(Math.floor(a * 9) * 7.1 + Math.floor(y / 7) * 3.3 + seed);
+        if (fleck > .8 - yr * .25) tmp.lerp(MOSS, .55);
+        if (yr < .45) tmp.lerp(SAND_DARK, (.45 - yr) * .7).lerp(MOSS, Math.max(0, .3 - yr) * .9);
+        for (const lo of ledgeOut) { const d = y - lo.y; if (d > -.5 && d < 5) tmp.lerp(CANOPY, .6 * (1 - d / 5)); }
+        if (yr > 1.0) tmp.lerp(CANOPY, .85);
+        else if (yr > .95) tmp.lerp(MOSS, (yr - .95) * 14);
+        return tmp.clone();
+      },
+    });
+    // the column wanders a little as it rises (no lathe is that straight)
+    const lx = (rand() - .5) * r * .5, lz = (rand() - .5) * r * .5, lk = 1 + rand() * 1.5;
+    for (let k = first; k < R.n; k++) {
+      const t = Math.max(0, (R.pos[3 * k + 1] - g) / h), f = Math.sin(t * Math.PI * lk) * t;
+      R.pos[3 * k] += lx * f; R.pos[3 * k + 2] += lz * f;
+    }
+    const top = { x: lx * Math.sin(Math.PI * lk), z: lz * Math.sin(Math.PI * lk) };
+    const shift = (t) => { const f = Math.sin(t * Math.PI * lk) * t; return { x: lx * f, z: lz * f }; };
+    void top;
+    return { ledges: ledgeOut, rTop: rt, topY: g + h, rOf, radiusAt, shift };
+  }
+
+  function lvPillars(l) {
+    const list = (l.pillars || []).map((p) => ({ ...p, q: loc(p.p) }));
+    // clusters of nearby pillars: one LOD (and two draws at most) each
+    const cells = new Map();
+    for (const p of list) { const k = `${Math.floor(p.q.x / 700)},${Math.floor(p.q.z / 700)}`; if (!cells.has(k)) cells.set(k, []); cells.get(k).push(p); }
+    const mat = redRockMaterial();
+    let tris = 0, trisLo = 0, nPine = 0;
+    const s0 = sCount();
+    for (const group of cells.values()) {
+      const Rh = new RockBuilder(), Rl = new RockBuilder();
+      let cx = 0, cz = 0, cy = 0;
+      for (const p of group) {
+        const { x, z } = p.q;
+        // its ground: the lowest under its foot (on a fin's flank it stands into the slope, never floats)
+        let g = H(x, z); for (let k = 0; k < 10; k++) { const a = k / 10 * TAU; g = Math.min(g, H(x + Math.cos(a) * p.r, z + Math.sin(a) * p.r)); }
+        const h = Math.max(120, p.top - g);
+        if (wayDist(x, z, p.r + 40) < p.r + 25) continue;   // (the graph moved a road onto it: leave it out)
+        const opts = { hero: !!p.hero };
+        const info = pillar(Rh, x, z, g, p.r, h, p.seed, opts);
+        pillar(Rl, x, z, g, p.r, h, p.seed, { coarse: true });
+        pillars.push({ x, z, g, r: p.r, h, top: g + h });
+        keepOut(x, z, p.r * 1.5);
+        cx += x; cz += z; cy += g + h / 2;
+        // a twin: a second, lower column fused to its side
+        if (p.twin) {
+          const a = hash(p.seed * 1.3) * TAU, d = p.r * 1.05, x2 = x + Math.cos(a) * d, z2 = z + Math.sin(a) * d, r2 = p.r * .68, h2 = h * (.72 + hash(p.seed * 2.9) * .18);
+          if (wayDist(x2, z2, r2 + 30) >= r2 + 25) {
+            const i2 = pillar(Rh, x2, z2, g, r2, h2, p.seed + 7, opts); pillar(Rl, x2, z2, g, r2, h2, p.seed + 7, { coarse: true });
+            pillars.push({ x: x2, z: z2, g, r: r2, h: h2, top: g + h2 });
+            nPine += pinesOn(x2, z2, i2, p.seed + 7, .7);
+          }
+        }
+        nPine += pinesOn(x, z, info, p.seed, p.hero ? 1 : .7);
+      }
+      const n = group.length; cx /= n; cz /= n; cy /= n;
+      const hi = Rh.mesh(mat, 'Ponts du Ciel pillars'), lo = Rl.mesh(mat, 'Ponts du Ciel pillars (far)');
+      if (!hi) continue;
+      tris += Rh.tris; trisLo += Rl.tris;
+      const lod = new THREE.LOD(); lod.name = 'Ponts du Ciel pillars'; lod.position.set(cx, cy, cz);
+      for (const m of [hi, lo]) { m.geometry.translate(-cx, -cy, -cz); m.geometry.computeBoundingSphere(); }
+      lod.addLevel(hi, 0); lod.addLevel(lo, 1150);   // (a 700 m cell: every pillar within ~650 m of the camera at full detail)
+      meshes.push(lod);
+    }
+    tally('pillars (rock, full)', tris); tally('pillars (rock, far LOD)', trisLo); tally('pillars: pines (S)', sCount() - s0); stats.pines = nPine;
+  }
+
+  /** Pines on a pillar's ledges and top; returns how many. */
+  function pinesOn(x, z, info, seed, dens) {
+    let n = 0;
+    const rand = rng(seed * 3 + 1);
+    for (const lo of info.ledges) {
+      const k = Math.round((3 + rand() * 4) * dens);
+      for (let j = 0; j < k; j++) {
+        const a = rand() * TAU, rr = (lo.rIn * .97 + lo.rOut * .03) * info.rOf(a, lo.t) * .98, sh = info.shift(lo.t);
+        pine(x + sh.x + Math.cos(a) * rr, lo.y + .3, z + sh.z + Math.sin(a) * rr, 1 + rand() * .7, seed * 31 + j); n++;
+      }
+    }
+    const k = Math.round((16 + rand() * 14) * dens), sh = info.shift(1);
+    for (let j = 0; j < k; j++) {
+      const a = rand() * TAU, u = Math.sqrt(rand()), rr = info.rTop * .82 * u * info.rOf(a, 1);
+      const y = info.topY + 1 + 3.6 * (1 - u * u) - .8;
+      pine(x + sh.x + Math.cos(a) * rr, y, z + sh.z + Math.sin(a) * rr, 1.3 + rand() * 1.0, seed * 17 + j); n++;
+    }
+    return n;
+  }
+
+  // ------------------------------------------------------------------------------------------- the Sky Bridges
+  const PORTAL_W = 14.7, PORTAL_H = 31, SADDLE = 31.5;
+  function suspension(run, name) {
+    const pts = run.pts, cum = cumOf(pts), len = cum[cum.length - 1], half = run.half;
+    const s0 = sCount();
+    const inset = 7;
+    const A = along(pts, cum, inset), B = along(pts, cum, len - inset);
+    // the deck's dressing: timber walkways from the road's edge to the girders, kerbs, the iron girders, floor beams,
+    // railings on the girders (the graph draws the road; the world's own slab and parapets are switched off here)
+    const G = PORTAL_W / 2;   // (the girders and the cables in line with the portal's piers)
+    const step = 5;
+    for (let s = 0; s + 1e-6 < len; s += step) {
+      const p = along(pts, cum, s), q = along(pts, cum, Math.min(len, s + step));
+      const nx = -p.dz, nz = p.dx;
+      for (const sd of [-1, 1]) {
+        const w0 = half + .25, w1 = G - .35, wm = (w0 + w1) / 2;
+        S.color(TIMBER); S.beam(V(p.x + nx * sd * wm, p.y - .12, p.z + nz * sd * wm), V(q.x + nx * sd * wm, q.y - .12, q.z + nz * sd * wm), w1 - w0, .22);
+        S.color('#8d877b'); S.beam(V(p.x + nx * sd * (half + .12), p.y + .05, p.z + nz * sd * (half + .12)), V(q.x + nx * sd * (half + .12), q.y + .05, q.z + nz * sd * (half + .12)), .25, .3);
+        S.color(IRON); S.beam(V(p.x + nx * sd * G, p.y - .6, p.z + nz * sd * G), V(q.x + nx * sd * G, q.y - .6, q.z + nz * sd * G), .45, 1.6);
+        // the railing on the girder: posts every 2.5 m, a top and a middle rail
+        for (const f of [0, .5]) { const r = along(pts, cum, s + f * step); S.beam(V(r.x + nx * sd * G, r.y + .2, r.z + nz * sd * G), V(r.x + nx * sd * G, r.y + 1.25, r.z + nz * sd * G), .09, .09); }
+        for (const yy of [1.2, .65]) S.beam(V(p.x + nx * sd * G, p.y + yy, p.z + nz * sd * G), V(q.x + nx * sd * G, q.y + yy, q.z + nz * sd * G), .07, .09);
+      }
+      S.color('#4a4f4c'); S.beam(V(p.x + nx * (G + .3), p.y - .9, p.z + nz * (G + .3)), V(p.x - nx * (G + .3), p.y - .9, p.z - nz * (G + .3)), .35, .6);   // the floor beam
+      S.color('#5d5a54'); S.beam(V(p.x, p.y - .55, p.z), V(q.x, q.y - .55, q.z), 2 * half + .3, .7);   // the deck's slab under the road
+    }
+    // the portals, at each end (their legs on down to the fin)
+    for (const [P, out] of [[A, -1], [B, 1]]) {
+      const yaw = yawAlong(P.dx, P.dz), nx = -P.dz, nz = P.dx;
+      if (!putKit('lv_portal', P.x, P.y, P.z, yaw)) {
+        S.color(GRANITE); for (const sd of [-1, 1]) S.box(P.x + nx * sd * G, P.y - 4, P.z + nz * sd * G, 3.2, PORTAL_H + 4, 3.6, Math.atan2(P.dx, P.dz));
+        S.box(P.x, P.y + 13, P.z, PORTAL_W + 3.2, PORTAL_H - 13, 3.4, Math.atan2(nx, nz) + Math.PI / 2);
+      }
+      for (const sd of [-1, 1]) {
+        const x = P.x + nx * sd * G, z = P.z + nz * sd * G;
+        let g = H(x, z); for (const [ox, oz] of [[1.6, 1.8], [-1.6, 1.8], [1.6, -1.8], [-1.6, -1.8]]) g = Math.min(g, H(x + ox, z + oz));
+        if (g < P.y - 7.5) { S.color('#8f8a81'); S.box(x, g - 3, z, 3.4, P.y - 7.5 - g + 3, 3.8, Math.atan2(nx, nz)); }   // the leg down to the rock
+        glows.push({ x: P.x + nx * sd * (G - 1.75), y: P.y + 5.3, z: P.z + nz * sd * (G - 1.75), size: 2.6, color: '#ffd9a0' });
+        // the backstay: the saddle back to an anchorage on the fin behind (clear of the road)
+        const top = V(x, P.y + SADDLE, z);
+        let ax = 0, az = 0, ok = false;
+        for (let lat = 10; lat <= 34 && !ok; lat += 3) {
+          ax = P.x + P.dx * out * 42 + nx * sd * lat; az = P.z + P.dz * out * 42 + nz * sd * lat;
+          ok = wayDist(ax, az, 12) >= 5.5;
+        }
+        if (!ok) continue;
+        const ag = H(ax, az);
+        if (!putKit('lv_anchor', ax, ag - 1.5, az, yawAlong(x - ax, z - az))) { S.color(GRANITE); S.box(ax, ag - 2, az, 4.5, 6, 6, Math.atan2(x - ax, z - az)); }
+        S.color('#2f3335'); S.beam(top, V(ax, ag + 2.9, az), .42, .42);
+      }
+    }
+    // the main cables: a parabola from saddle to saddle, its low point 2.4 m over the walkway; hangers every 5 m
+    const sA = inset, sB = len - inset;
+    for (const sd of [-1, 1]) {
+      // (the curve: y = chord − 4·sag·u(1−u), where sag is the chord's height over the low point at mid-span)
+      const mid = (sA + sB) / 2, pm = along(pts, cum, mid), chordMid = (A.y + B.y) / 2 + SADDLE, low = pm.y + 2.4, sagM = chordMid - low;
+      const curve = (s) => { const u = (s - sA) / (sB - sA), p = along(pts, cum, s), nx = -p.dz, nz = p.dx; return V(p.x + nx * sd * G, A.y + SADDLE + (B.y - A.y) * u - sagM * 4 * u * (1 - u), p.z + nz * sd * G); };
+      const n = Math.max(12, Math.round((sB - sA) / 10));
+      S.color('#2f3335');
+      for (let k = 0; k < n; k++) S.beam(curve(sA + (sB - sA) * k / n), curve(sA + (sB - sA) * (k + 1) / n), .46, .46);
+      S.color('#3a3f40');
+      for (let s = sA + 5; s < sB - 4; s += 5) {
+        const c = curve(s), p = along(pts, cum, s), nx = -p.dz, nz = p.dx;
+        const bot = V(p.x + nx * sd * G, p.y + .3, p.z + nz * sd * G);
+        if (c.y - bot.y > .4) S.beam(bot, c, .07, .07);
+      }
+    }
+    tally(`skybridges (S): ${name}`, sCount() - s0);
+  }
+
+  function lvSkybridges(l) {
+    for (const b of l.bridges || []) {
+      const run = runNear(loc(b.c));
+      if (!run) { console.warn(`Long Valley ${b.name}: no bridge run near`); continue; }
+      suspension(run, b.name);
+    }
+  }
+
+  // ------------------------------------------------------------------------------------------- the cloud sea
+  function lvCloudsea(l) { cloudSpec = l; cloudRing = (l.ring || []).map(loc); }
+
+  function buildClouds() {
+    if (!cloudRing || cloudRing.length < 3) return;
+    const l = cloudSpec, ring = cloudRing, cell = l.cellM || 22;
+    let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+    for (const p of ring) { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); z0 = Math.min(z0, p.z); z1 = Math.max(z1, p.z); }
+    const inside = (x, z) => { let c = false; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const a = ring[i], b = ring[j]; if ((a.z > z) !== (b.z > z) && x < (b.x - a.x) * (z - a.z) / (b.z - a.z) + a.x) c = !c; } return c; };
+    const edgeD = (x, z) => { let best = 1e9; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const a = ring[j], b = ring[i], dx = b.x - a.x, dz = b.z - a.z, l2 = dx * dx + dz * dz || 1, t = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / l2)); best = Math.min(best, Math.hypot(x - a.x - dx * t, z - a.z - dz * t)); } return best; };
+    const nx = Math.ceil((x1 - x0) / cell) + 1, nz = Math.ceil((z1 - z0) / cell) + 1;
+    // the ground and the basin's edge, once per grid point (shared by the layers)
+    const gH = new Float32Array(nx * nz), edge = new Float32Array(nx * nz);
+    for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
+      const x = x0 + i * cell, z = z0 + j * cell, k = j * nx + i;
+      const ins = inside(x, z); edge[k] = ins ? edgeD(x, z) : -1;
+      gH[k] = ins ? H(x, z) : 1e4;
+    }
+    // the pillars near each grid point (a bucket grid)
+    const pg = new Map(), PB = 200;
+    for (const p of pillars) for (let a = Math.floor((p.x - p.r - 80) / PB); a <= Math.floor((p.x + p.r + 80) / PB); a++) for (let b = Math.floor((p.z - p.r - 80) / PB); b <= Math.floor((p.z + p.r + 80) / PB); b++) { const key = `${a},${b}`; if (!pg.has(key)) pg.set(key, []); pg.get(key).push(p); }
+    const pos = [], fade = [], layer = [], idx = [];
+    const levels = l.levels || [722, 760, 798];
+    levels.forEach((Y, li) => {
+      const base = pos.length / 3, f = new Float32Array(nx * nz);
+      for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
+        const x = x0 + i * cell, z = z0 + j * cell, k = j * nx + i;
+        let a = 0;
+        if (edge[k] >= 0) {
+          a = sstep(0, 160, edge[k]) * sstep(6, 70, Y - gH[k]);
+          if (a > 0) for (const p of pg.get(`${Math.floor(x / PB)},${Math.floor(z / PB)}`) || []) {
+            if (Y > p.top) continue;
+            const d = Math.hypot(x - p.x, z - p.z) - p.r * .95;
+            a *= sstep(0, 38, d);
+          }
+        }
+        f[k] = a;
+        // a slow swell in the sheet (± 5 m) so it isn't a pane of glass
+        const sw = Math.sin(x * .004 + li * 1.7) * Math.cos(z * .0033 - li) * 5;
+        pos.push(x, Y + sw, z); fade.push(a); layer.push(li);
+      }
+      for (let j = 0; j + 1 < nz; j++) for (let i = 0; i + 1 < nx; i++) {
+        const k = j * nx + i;
+        if (f[k] + f[k + 1] + f[k + nx] + f[k + nx + 1] < .004) continue;
+        const a = base + k; idx.push(a, a + nx, a + 1, a + 1, a + nx, a + nx + 1);
+      }
+    });
+    if (!idx.length) return;
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute('normal', new THREE.Float32BufferAttribute(new Float32Array(pos.length).map((_, i) => (i % 3 === 1 ? 1 : 0)), 3));
+    g.setAttribute('aFade', new THREE.Float32BufferAttribute(fade, 1));
+    g.setAttribute('aLayer', new THREE.Float32BufferAttribute(layer, 1));
+    g.setIndex(pos.length / 3 > 65535 ? new THREE.Uint32BufferAttribute(idx, 1) : new THREE.Uint16BufferAttribute(idx, 1));
+    g.computeBoundingSphere();
+    const m = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 1, metalness: 0, transparent: true, depthWrite: false, side: THREE.DoubleSide, envMapIntensity: .6 });
+    const uni = { uCT: uT };
+    m.onBeforeCompile = (sh) => {
+      sh.uniforms.uCT = uni.uCT;
+      sh.vertexShader = sh.vertexShader.replace(anchor('#include <common>'), '#include <common>\nattribute float aFade; attribute float aLayer; varying float vFade; varying float vLayer; varying vec3 vCW;')
+        .replace(anchor('#include <begin_vertex>'), '#include <begin_vertex>\nvFade = aFade; vLayer = aLayer; vCW = (modelMatrix * vec4(transformed, 1.)).xyz;');
+      sh.fragmentShader = sh.fragmentShader.replace(anchor('#include <common>'), `#include <common>\nuniform float uCT; varying float vFade; varying float vLayer; varying vec3 vCW;\n${HASH_GLSL}\nfloat lvCloudDens;`)
+        .replace(anchor('#include <color_fragment>'), `#include <color_fragment>
+        {
+          vec2 dr = vec2(uCT * (1.1 + vLayer * .45), uCT * (.35 - vLayer * .2));
+          vec2 p = vCW.xz + dr;
+          float n = vn3(vec3(p * .0035, vLayer * 3.1)) * .5 + vn3(vec3(p * .0095, vLayer * 5.7 + uCT * .004)) * .3 + vn3(vec3(p * .03, vLayer)) * .2;
+          float billow = vn3(vec3(p * .02, vLayer * 2.3 + uCT * .01));
+          lvCloudDens = smoothstep(.36 + vLayer * .04, .62, n + (billow - .5) * .12);
+          diffuseColor.rgb *= .8 + .25 * lvCloudDens + .1 * billow;
+          diffuseColor.a = vFade * lvCloudDens * (.9 - vLayer * .12);
+        }`)
+        .replace(anchor('#include <lights_fragment_end>'), `#include <lights_fragment_end>
+        #if NUM_DIR_LIGHTS > 0
+        { // wrap lighting: the sun's colour through the cloud's top (warm when the sun is low), not only N·L
+          vec3 Ld = directionalLights[0].direction; float w = .55 + .45 * dot(normal, Ld);
+          reflectedLight.indirectDiffuse += directionalLights[0].color * diffuseColor.rgb * .5 * w;
+          reflectedLight.directSpecular *= 0.;
+        }
+        #endif`);
+    };
+    m.customProgramCacheKey = () => 'lv-cloudsea-1';
+    const mesh = new THREE.Mesh(g, m); mesh.name = 'Mer de Nuages'; mesh.renderOrder = 3; mesh.castShadow = false; mesh.receiveShadow = false;
+    meshes.push(mesh); host.own?.(g); host.own?.(m);
+    tally('cloud sea (own mesh)', idx.length / 3);
+  }
+
+  // ------------------------------------------------------------------------------------------- the Wall
+  /** Seven-segment digits (the hairpin number) on a sign's face: origin o, right r, out f (unit vectors). */
+  const SEG = { 0: 'abcdef', 1: 'bc', 2: 'abged', 3: 'abgcd', 4: 'fgbc', 5: 'afgcd', 6: 'afgedc', 7: 'abc', 8: 'abcdefg', 9: 'abcdfg' };
+  function digits(n, o, r, f) {
+    const str = String(n), w = .26, h = .46, st = .065, gap = .1, total = str.length * w + (str.length - 1) * gap;
+    S.color('#1f4e9c');
+    [...str].forEach((ch, k) => {
+      const cx = -total / 2 + k * (w + gap) + w / 2;
+      const segs = { a: [0, h / 2, w, st], g: [0, 0, w, st], d: [0, -h / 2, w, st], f: [-w / 2, h / 4, st, h / 2], b: [w / 2, h / 4, st, h / 2], e: [-w / 2, -h / 4, st, h / 2], c: [w / 2, -h / 4, st, h / 2] };
+      for (const sg of SEG[ch]) {
+        const [u, v, sw, sh] = segs[sg];
+        const p = o.clone().addScaledVector(r, cx + u).add(V(0, v, 0)).addScaledVector(f, .02);
+        S.beam(p.clone().addScaledVector(r, -sw / 2), p.clone().addScaledVector(r, sw / 2), sh, .03, f);
+      }
+    });
+  }
+
+  function lvWall(l) {
+    const s0 = sCount();
+    const half = 4.25;
+    const crowdList = [];
+    for (const pin of l.pins || []) {
+      const c = loc(pin.c), rr = pin.r, sd = pin.side;
+      // the retaining wall round the outside: dry stone, from below the ground up to a parapet 0.7 m over the road
+      const Rw = rr + half + 1.9, n = 22;
+      let prev = null;
+      for (let k = 0; k <= n; k++) {
+        const t = -.15 * Math.PI + (1.3 * Math.PI) * k / n;
+        const ux = sd * Math.sin(t), uz = -Math.cos(t);
+        const x = c.x + ux * Rw, z = c.z + uz * Rw;
+        const w = wayAt(c.x + ux * rr, c.z + uz * rr, 30), road = w ? w.y : H(c.x + ux * rr, c.z + uz * rr);
+        const cur = { x, z, top: road + .75, bot: Math.min(H(x, z), road) - 1.2 };
+        if (prev && wayDist((x + prev.x) / 2, (z + prev.z) / 2, 6) >= 1.5) {
+          const mx = (x + prev.x) / 2, mz = (z + prev.z) / 2, len = Math.hypot(x - prev.x, z - prev.z) + .25, top = Math.max(cur.top, prev.top), bot = Math.min(cur.bot, prev.bot);
+          const yw = Math.atan2(x - prev.x, z - prev.z);
+          // dry stone in courses of uneven shade (each course a little set back: the batter), a rough coping
+          for (let y = bot, q = 0; y < top - .05; q++) {
+            const hh = Math.min(top - y, Math.max(.9 + hash(k * 3 + q + pin.n) * .7, (top - bot) / 5)), sh = hash(k * 5.3 + q * 1.7 + pin.n * 2.1);
+            S.color(new THREE.Color(STONE).lerp(new THREE.Color(STONE_D), sh).multiplyScalar(.92 + .12 * hash(q + k))); S.box(mx, y, mz, .95 - Math.min(.25, (y - bot) * .02), hh, len, yw); y += hh;
+          }
+          S.color('#7f786d'); S.box(mx, top, mz, 1.1, .22, len, yw);   // (the coping)
+        }
+        prev = cur;
+      }
+      // the sign at the hairpin's entry, on the inside verge, facing the rider coming up the leg
+      {
+        const t = .1 * Math.PI, Ri = rr - half - 2.3, ux = sd * Math.sin(t), uz = -Math.cos(t);
+        const x = c.x + ux * Ri, z = c.z + uz * Ri;
+        if (wayDist(x, z, 4) >= 1.5) {
+          const fx = -sd, fz = 0, yaw = Math.atan2(fx, fz), g = H(x, z);
+          if (!putKit('lv_sign', x, g, z, yaw)) { S.color('#8c9196'); S.box(x, g, z, .1, 2.2, .1); S.color('#f2f2ee'); S.box(x, g + 1.3, z, 1.4, .95, .06, yaw); }
+          const rgt = V(Math.cos(yaw), 0, -Math.sin(yaw)), out = V(Math.sin(yaw), 0, Math.cos(yaw));
+          digits(pin.n, V(x, g + 1.66, z).addScaledVector(out, .125), rgt, out);
+        }
+      }
+      // the crowd on the top three hairpins: two rows on the inside of the bend, facing the road
+      if (pin.n <= 3) {
+        const rand = rng(pin.n * 101);
+        for (let row = 0; row < 2; row++) for (let k = 0; k < 16; k++) {
+          const t = (.06 + .88 * k / 15) * Math.PI + (rand() - .5) * .05, Ri = rr - half - 1.7 - row * 1.1 - rand() * .3, ux = sd * Math.sin(t), uz = -Math.cos(t);
+          const x = c.x + ux * Ri, z = c.z + uz * Ri;
+          if (rand() < .18 || wayDist(x, z, 4) < 1.5) continue;
+          const clip = [CLIP.cheer, CLIP.wave, CLIP.clap, CLIP.cheer, CLIP.photo, CLIP.idle][Math.floor(rand() * 6)];
+          crowdList.push({ look: randomLook(rand, { kids: .1 }), x, y: H(x, z), z, yaw: Math.atan2(ux, uz) + (rand() - .5) * .6, clip: clip ?? CLIP.idle, phase: rand() });
+        }
+      }
+    }
+    if (crowdList.length && host.uniforms?.uTime) {
+      try {
+        const fm = figureMaterial(host.uniforms.uTime); host.own?.(fm);
+        const im = staticCrowdMesh(crowdList, fm, 'People · Le Mur crowd', 'lo'); im.castShadow = false; host.own?.(im.geometry); meshes.push(im);
+        tally('wall crowd (figures)', crowdList.length);
+      } catch (err) { console.warn(`Long Valley crowd: ${err.message}`); }
+    }
+    // the KOM banner across the road at the top
+    if (l.kom) {
+      const q = loc(l.kom), w = wayAt(q.x, q.z, 40);
+      if (w) {
+        const yaw = yawAlong(w.dx, w.dz);
+        if (!putKit('lv_kom', w.x, w.y, w.z, yaw)) { S.color('#f4f2ee'); S.box(w.x, w.y + 5.4, w.z, 13, 1.6, .1, Math.atan2(-w.dz, w.dx)); }
+      }
+    }
+    tally('wall (S)', sCount() - s0);
+    if (l.fall) waterfall(l);
+  }
+
+  /** The waterfall: a rock step on the plateau's lip, the free fall off it, then the cascades down to the lake. */
+  function waterfall(l) {
+    const P = l.fall.map(loc);
+    const lip = loc(l.lip);
+    // the rock step: granite, its top level with the plateau behind, its face to the north (downhill)
+    const R = new RockBuilder();
+    const gl = H(lip.x, lip.z), gTop = H(P[0].x, P[0].z);
+    const drop = Math.max(12, gTop + 3 - gl);   // (its top a little over the plateau behind: the sill the water leaves)
+    const tmp = new THREE.Color();
+    // (wide across the stream — x — and thin along it: its north face is the fall's)
+    R.lathe(lip.x, gl, lip.z, [[30, -4], [27, drop * .2], [24, drop * .6], [22, drop * .95], [17, drop + 1], [6, drop + 1.8]], 30, {
+      seed: 77, rough: .45, freq: .08, ground: H, sink: 3, rOf: (a) => (Math.abs(Math.cos(a)) * .6 + .55) * (1 + .08 * Math.sin(a * 5)),
+      colorAt: (t, y) => tmp.copy(GRANITE).lerp(C('#6f6b64'), .5 + .5 * Math.sin(y * .7)).lerp(MOSS, Math.max(0, .4 - t) * .8).clone(),
+    });
+    keepOut(lip.x, lip.z, 34);
+    const rock = R.mesh(redRockMaterial(), 'Le Mur waterfall rock'); if (rock) { meshes.push(rock); tally('waterfall rock', R.tris); }
+    // the water: a ribbon (u across, v metres along)
+    const pos = [], uv = [], idx = [], al = [];
+    let vAcc = 0, n = 0;
+    const strip = (list) => {
+      const first = n;
+      for (let i = 0; i < list.length; i++) {
+        const p = list[i], q = list[Math.min(i + 1, list.length - 1)], o = list[Math.max(i - 1, 0)];
+        let dx = q.x - o.x, dz = q.z - o.z; const ln = Math.hypot(dx, dz) || 1; dx /= ln; dz /= ln;
+        if (i) vAcc += Math.hypot(p.x - list[i - 1].x, p.y - list[i - 1].y, p.z - list[i - 1].z);
+        for (const s of [-1, 1]) { pos.push(p.x - dz * s * p.w / 2, p.y, p.z + dx * s * p.w / 2); uv.push((s + 1) / 2, vAcc); al.push(p.a ?? 1); n++; }
+        if (i) { const a = first + 2 * (i - 1); idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
+      }
+    };
+    const yTop = gl + drop + 1.25;
+    // the stream across the plateau from its spring onto the rock's top (−z is north, downstream)
+    const up = [], ex = lip.x, ez = lip.z - 8;
+    for (let k = 0; k <= 14; k++) { const t = k / 14, x = P[0].x + (ex - P[0].x) * t, z = P[0].z + (ez - P[0].z) * t; up.push({ x, z, y: Math.abs(z - lip.z) < 12 ? Math.max(yTop, H(x, z) + .35) : H(x, z) + .35, w: 4 + t, a: Math.min(1, t * 4) }); }
+    // the fall: off the sill, out and down the north face (accelerating), to the plunge
+    const fallS = [];
+    for (let k = 0; k <= 12; k++) { const t = k / 12, z = lip.z - 9 - 11 * Math.pow(t, .6), x = lip.x, gb = H(x, lip.z - 20) + .4; fallS.push({ x, z, y: yTop - (yTop - gb) * Math.pow(t, 1.6), w: 6 + 5 * t }); }
+    const face = fallS[fallS.length - 1];
+    // the cascades: the line on down to the lake, every 10 m on the ground
+    const cas = [];
+    const line = [face, ...P.slice(2)];
+    for (let i = 0; i + 1 < line.length; i++) {
+      const a = line[i], b = line[i + 1], d = Math.hypot(b.x - a.x, b.z - a.z), m = Math.max(1, Math.round(d / 10));
+      for (let k = 0; k < m; k++) { const t = k / m, x = a.x + (b.x - a.x) * t, z = a.z + (b.z - a.z) * t; cas.push({ x, z, y: H(x, z) + .35, w: 6 + 2 * Math.sin(i + k * .7), a: 1 }); }
+    }
+    const last = line[line.length - 1]; cas.push({ x: last.x, z: last.z, y: H(last.x, last.z) + .35, w: 9, a: 0 });
+    strip(up); strip(fallS); strip(cas);
+    for (const p of [...up, ...cas]) keepOut(p.x, p.z, 6);
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('aA', new THREE.Float32BufferAttribute(al, 1));
+    g.setIndex(idx); g.computeVertexNormals(); g.computeBoundingSphere();
+    const m = new THREE.MeshStandardMaterial({ color: '#e6eef0', roughness: .25, metalness: 0, transparent: true, depthWrite: false, side: THREE.DoubleSide });
+    m.onBeforeCompile = (sh) => {
+      sh.uniforms.uWT = uT;
+      sh.vertexShader = sh.vertexShader.replace(anchor('#include <common>'), '#include <common>\nattribute float aA; varying float vA; varying vec2 vWUv;')
+        .replace(anchor('#include <begin_vertex>'), '#include <begin_vertex>\nvA = aA; vWUv = uv;');
+      sh.fragmentShader = sh.fragmentShader.replace(anchor('#include <common>'), `#include <common>\nuniform float uWT; varying float vA; varying vec2 vWUv;\n${HASH_GLSL}`)
+        .replace(anchor('#include <color_fragment>'), `#include <color_fragment>
+        {
+          float v = vWUv.y, u = vWUv.x;
+          float st = vn2(vec2(u * 9., v * .12 - uWT * 1.6)) * .6 + vn2(vec2(u * 23., v * .4 - uWT * 3.1)) * .4;
+          float edge = smoothstep(0., .22, u) * smoothstep(1., .78, u);
+          diffuseColor.rgb = mix(vec3(.55, .66, .7), vec3(.97), smoothstep(.35, .75, st));
+          diffuseColor.a = vA * edge * (.55 + .4 * st);
+        }`);
+    };
+    m.customProgramCacheKey = () => 'lv-waterfall-1';
+    const mesh = new THREE.Mesh(g, m); mesh.name = 'Le Mur waterfall'; mesh.renderOrder = 2;
+    meshes.push(mesh); host.own?.(g); host.own?.(m);
+    tally('waterfall (own mesh)', idx.length / 3);
+    // spray at the plunge: a few pale lumps
+    S.color('#e9eff0'); for (let k = 0; k < 6; k++) { const a = k / 6 * TAU, x = face.x + Math.cos(a) * 4, z = face.z + Math.sin(a) * 3; S.cylinder(x, H(x, z) - .5, z, 2.2, 1.6, 7, .6); }
+  }
+
+  // ------------------------------------------------------------------------------------------- the viaduct
+  function lvViaduct(l) {
+    const run = runNear(loc(l.bridge.c), 200);
+    if (!run) { console.warn('Long Valley viaduct: no bridge run near'); return; }
+    const s0 = sCount();
+    const pts = run.pts, cum = cumOf(pts), len = cum[cum.length - 1], half = run.half;
+    const Wv = half + 1.0;          // the spandrel faces
+    const nSpan = Math.max(3, Math.round((len - 16) / 30)), span = (len - 16) / nSpan;
+    const piers = []; for (let k = 0; k <= nSpan; k++) piers.push(8 + k * span);
+    const R = span / 2 - 2.2;        // the arches' radius (the piers 4.4 m thick at the spring)
+    const groundAt = (p, nx, nz) => Math.min(H(p.x, p.z), H(p.x + nx * Wv, p.z + nz * Wv), H(p.x - nx * Wv, p.z - nz * Wv));
+    // the piers: tapering, battered, from the gorge floor to the arches' spring
+    const springOf = (p) => p.y - 1.4 - R;
+    for (const s of piers) {
+      const p = along(pts, cum, s), nx = -p.dz, nz = p.dx, g = groundAt(p, nx, nz) - 2, top = springOf(p);
+      if (top - g < 2) continue;
+      const hgt = top - g;
+      taperBox(p, nx, nz, g, top, 4.4 + hgt * .05, Wv * 2 + hgt * .08, 4.4, Wv * 2, STONE);
+      S.color(STONE_D); S.box(p.x, top - .5, p.z, Wv * 2 + .5, .5, 4.9, Math.atan2(p.dx, p.dz));   // (the impost band)
+      p.g = g;
+    }
+    // the arches (top tier) and, where the piers are tall, a tier of relieving arches half-way down
+    for (let k = 0; k < nSpan; k++) {
+      const sa = piers[k] + 2.2, sb = piers[k + 1] - 2.2;
+      arch(pts, cum, sa, sb, (p) => springOf(p), (p) => p.y - .4, Wv, STONE);
+      const pa = along(pts, cum, piers[k]), pb = along(pts, cum, piers[k + 1]);
+      const ga = groundAt(pa, -pa.dz, pa.dx), gb = groundAt(pb, -pb.dz, pb.dx), yt = (springOf(pa) + Math.max(ga, gb)) / 2;
+      if (springOf(pa) - Math.max(ga, gb) > 50 && k > 0 && k < nSpan - 1) {
+        const rr = (sb - sa) / 2;
+        arch(pts, cum, sa + 1, sb - 1, () => yt - rr, () => yt + 3, Wv - .6, STONE_D);
+      }
+    }
+    // the deck's edge: a cornice and the parapets (the world's own slab and parapets are switched off here)
+    for (let s = 0; s < len - .5; s += 5) {
+      const p = along(pts, cum, s), q = along(pts, cum, Math.min(len, s + 5)), nx = -p.dz, nz = p.dx;
+      for (const sd of [-1, 1]) {
+        S.color(STONE_D); S.beam(V(p.x + nx * sd * (Wv - .1), p.y - .6, p.z + nz * sd * (Wv - .1)), V(q.x + nx * sd * (Wv - .1), q.y - .6, q.z + nz * sd * (Wv - .1)), .8, .45);
+        S.color(STONE); S.beam(V(p.x + nx * sd * (half + .75), p.y + .45, p.z + nz * sd * (half + .75)), V(q.x + nx * sd * (half + .75), q.y + .45, q.z + nz * sd * (half + .75)), .5, 1.05);
+      }
+      S.color('#77706a'); S.beam(V(p.x, p.y - .45, p.z), V(q.x, q.y - .45, q.z), 2 * half + .4, .6);
+    }
+    tally('viaduct (S)', sCount() - s0);
+  }
+
+  /** A tapering pier: along the deck `a`, across `b` at the foot (a0, b0) and the top (a1, b1). */
+  function taperBox(p, nx, nz, y0, y1, a0, b0, a1, b1, color) {
+    const c = (u, v, y) => V(p.x + p.dx * u + nx * v, y, p.z + p.dz * u + nz * v);
+    const lo = [c(-a0 / 2, -b0 / 2, y0), c(a0 / 2, -b0 / 2, y0), c(a0 / 2, b0 / 2, y0), c(-a0 / 2, b0 / 2, y0)];
+    const hi = [c(-a1 / 2, -b1 / 2, y1), c(a1 / 2, -b1 / 2, y1), c(a1 / 2, b1 / 2, y1), c(-a1 / 2, b1 / 2, y1)];
+    S.color(color);
+    for (let k = 0; k < 4; k++) { const k2 = (k + 1) % 4; S.quad(lo[k], lo[k2], hi[k2], hi[k]); }
+  }
+
+  /** A round arch between arc lengths sa..sb: its faces (from the intrados up to top(p)) at ±w, and its soffit. */
+  function arch(pts, cum, sa, sb, spring, top, w, color) {
+    const n = 14, rr = (sb - sa) / 2;
+    const P = [];
+    for (let k = 0; k <= n; k++) {
+      const th = Math.PI * k / n, s = sa + rr * (1 - Math.cos(th)), p = along(pts, cum, s);
+      P.push({ p, yi: spring(p) + Math.sin(th) * rr, yt: top(p) });
+    }
+    S.color(color);
+    for (let k = 0; k < n; k++) {
+      const A = P[k], B = P[k + 1];
+      for (const sd of [-1, 1]) {
+        const off = (q, y) => V(q.p.x - q.p.dz * sd * w, y, q.p.z + q.p.dx * sd * w);
+        if (sd > 0) S.quad(off(A, A.yi), off(B, B.yi), off(B, B.yt), off(A, A.yt)); else S.quad(off(B, B.yi), off(A, A.yi), off(A, A.yt), off(B, B.yt));
+      }
+      const a1 = V(A.p.x + A.p.dz * w, A.yi, A.p.z - A.p.dx * w), a2 = V(A.p.x - A.p.dz * w, A.yi, A.p.z + A.p.dx * w);
+      const b1 = V(B.p.x + B.p.dz * w, B.yi, B.p.z - B.p.dx * w), b2 = V(B.p.x - B.p.dz * w, B.yi, B.p.z + B.p.dx * w);
+      S.quad(a1, a2, b2, b1);   // (the soffit, facing down)
+    }
+  }
+
+  // ------------------------------------------------------------------------------------------- the vineyards
+  function lvVineyards(l) {
+    const s0 = sCount();
+    for (const pl of l.plots || []) {
+      const c = loc(pl.c), g0 = H(c.x, c.z);
+      if (L.poolAt && L.poolAt(c.x, c.z) > g0) continue;
+      const gx = (H(c.x + 8, c.z) - H(c.x - 8, c.z)) / 16, gz = (H(c.x, c.z + 8) - H(c.x, c.z - 8)) / 16, sl = Math.hypot(gx, gz);
+      if (sl < .04 || sl > .7) continue;
+      const dx = -gx / sl, dz = -gz / sl;      // downhill
+      const tx = -dz, tz = dx;                 // along the contour
+      const yawT = Math.atan2(tx, tz);
+      const rand = rng(pl.seed * 13 + 5);
+      const segL = 8, nSeg = Math.max(2, Math.round(pl.w / segL));
+      keepOut(c.x, c.z, Math.max(pl.w, pl.d) * .55);
+      for (let v = -pl.d / 2; v <= pl.d / 2; v += 2.6) {
+        const wall = Math.abs((v + pl.d / 2) % 7.8) < 1.3;   // a terrace wall every third row
+        const k0 = Math.floor(hash(pl.seed * 7 + v) * 2.2), k1 = nSeg - Math.floor(hash(pl.seed * 3 + v * 1.3) * 2.2);   // (ragged ends: the plots follow the land, not a ruler)
+        for (let k = k0; k < k1; k++) {
+          const u = -pl.w / 2 + (k + .5) * segL;
+          const x = c.x + tx * u + dx * v, z = c.z + tz * u + dz * v;
+          if (wayDist(x, z, 8) < 1.5 + segL / 2) continue;
+          const g = H(x, z);
+          if (L.poolAt && L.poolAt(x, z) > g - .2) continue;
+          if (wall) { S.color(hash(k + v) > .5 ? STONE : '#988f80'); S.box(x, g - .6, z, .6, 1.7 + sl * 1.5, segL + .1, yawT); }
+          else { S.color(new THREE.Color('#3b5a2b').offsetHSL((rand() - .5) * .03, 0, (rand() - .5) * .05)); S.box(x, g - .15, z, .6, 1.35, segL + .05, yawT); }
+        }
+      }
+    }
+    tally('vineyards (S)', sCount() - s0);
+  }
+
+  // ------------------------------------------------------------------------------------------- the fort
+  function lvFort(l) {
+    const c0 = loc(l.center), sc = .7;
+    // its knoll: the highest ground near the placement that the descent can see (the terrain is still moving: chosen
+    // at run time) — ray-marched from a few points of the road below
+    const eyes = [];
+    for (const e of L.edges || []) for (let i = 0; i < e.x.length; i += 6) { const d = Math.hypot(e.x[i] - c0.x, e.z[i] - c0.z); if (d > 200 && d < 750 && e.ele[i] < H(c0.x, c0.z)) eyes.push({ x: e.x[i], z: e.z[i], y: e.ele[i] + 1.6 }); }
+    const pick = eyes.filter((_, k) => k % Math.max(1, Math.floor(eyes.length / 8)) === 0).slice(0, 8);
+    let best = null;
+    for (let dx = -350; dx <= 350; dx += 25) for (let dz = -350; dz <= 350; dz += 25) {
+      const x = c0.x + dx, z = c0.z + dz; if (Math.hypot(dx, dz) > 350 || wayDist(x, z, 70) < 60) continue;
+      const g = H(x, z); let vis = 0;
+      for (const ey of pick) {
+        let ok = true;
+        for (let k = 1; k < 24 && ok; k++) { const t = k / 24, px = ey.x + (x - ey.x) * t, pz = ey.z + (z - ey.z) * t, py = ey.y + (g + 8 - ey.y) * t; if (H(px, pz) > py - .5) ok = false; }
+        if (ok) vis++;
+      }
+      const sc2 = vis * 40 + g - Math.hypot(dx, dz) * .05;
+      if (!best || sc2 > best.s) best = { s: sc2, x, z };
+    }
+    const c = best ? { x: best.x, z: best.z } : c0;
+    let gmin = H(c.x, c.z);
+    const ring = [[-26, -16], [18, -20], [28, 4], [6, 22], [-24, 14]];   // (the kit's curtain, Blender x, y)
+    for (const [bx, by] of ring) gmin = Math.min(gmin, H(c.x + bx * sc, c.z - by * sc));
+    const base = (H(c.x, c.z) + gmin) / 2;
+    const s0 = sCount();
+    putKit('lv_fort', c.x, base, c.z, .4, sc);
+    // the platform: a battered stone footing wherever the knoll falls away under the walls
+    const yaw = .4, co = Math.cos(yaw), si = Math.sin(yaw);
+    for (let i = 0; i < ring.length; i++) {
+      const [ax, ay] = ring[i], [bx, by] = ring[(i + 1) % ring.length];
+      for (let t = 0; t < 1; t += .1) {
+        const lx = (ax + (bx - ax) * t) * sc, lz = -(ay + (by - ay) * t) * sc;
+        const x = c.x + lx * co + lz * si, z = c.z - lx * si + lz * co, g = H(x, z);
+        if (g < base - 1) { S.color(STONE_D); S.box(x, g - 1, z, 3.4, base - g + .4, 3.4, -yaw); }
+      }
+    }
+    keepOut(c.x, c.z, 34);
+    tally('fort (S)', sCount() - s0);
+  }
+
+  const models = {
+    lv_pillars(l) { lvPillars(l); },
+    lv_skybridges(l) { lvSkybridges(l); },
+    lv_cloudsea(l) { lvCloudsea(l); },
+    lv_wall(l) { lvWall(l); },
+    lv_viaduct(l) { lvViaduct(l); },
+    lv_vineyards(l) { lvVineyards(l); },
+    lv_fort(l) { lvFort(l); },
+  };
+
+  return {
+    models,
+    stats,
+    finish() {
+      try { buildClouds(); } catch (err) { console.warn(`Long Valley cloud sea: ${err.message}`); }
+      for (const m of meshes) host.group.add(m);
+      globalThis.__lvHighStats = stats;   // (the triangle tally per asset: QC and snapshots read it)
+    },
+    tick(time) { uT.value = time; },
+    setNight() {},
+  };
 }
