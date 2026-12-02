@@ -322,7 +322,7 @@ def landcover(G, sea, dsea, S):
         d, _ = line_field(pts[::4])
         return d < r * (1 + 0.35 * n)
     orch = near('Route des Vergers', 420) & (G < 175) & (slope < .35)
-    L[orch] = 40
+    L[orch] = 30   # ([2 Dec] grass under the orchards' trees (lv_orchards), not a cereal crop)
     fields = (near('Canal Towpath', 380) | near('Quai des Lanternes', 300, .7, 1)) & (G < 80) & (slope < .2)
     L[fields & (n > -0.25)] = 40
     # the vineyards: Valley B's lower slopes, both sides of the road between the viaduct and the hamlet

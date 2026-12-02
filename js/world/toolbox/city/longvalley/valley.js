@@ -438,7 +438,8 @@ export function valleyModels(ctx) {
       for (const p of ok) {
         if (hsh(p.id * 7.7) > keepF) continue;
         const v = 'abc'[Math.floor(hsh(p.id * 3.3) * 3)], lod = p.d < 32 ? '' : '-lod1', h = hsh(p.id * 5.9);
-        kit(`lv_apple_${v}${lod}`, p.x, p.g - .12, p.z, hsh(p.id * 9.1) * 6.28, .85 + h * .3, [.92 + h * .14, .95 + hsh(p.id) * .1, .9]);
+        kit(`lv_apple_${v}${lod}`, p.x, p.g - .12, p.z, hsh(p.id * 9.1) * 6.28, 1.3 + h * .45,   // ([2 Dec] old standard trees, 4–5.5 m: at 3 m they read as dots from the road)
+           [.92 + h * .14, .95 + hsh(p.id) * .1, .9]);
       }
     }); },
 
@@ -553,7 +554,7 @@ export function valleyModels(ctx) {
           const u = i / NU * 2 - 1, v = j / NV * 2 - 1, r = Math.hypot(u, v);
           const x = u * ax * 1.05, z = v * bz * 1.05;
           const nz = .5 + .5 * Math.sin(u * 5.1 + k * 2) * Math.sin(v * 4.3 - k) + (hsh(i * 13 + j * 7 + k) - .5) * .4;
-          pos.push(x, hgt + (hsh(i + j * 3 + k) - .5) * .3, z); col.push(.93, .95, .96, Math.max(0, (1 - sstep(.7, 1, r)) * nz * (k === 2 ? .35 : .55)));
+          pos.push(x, hgt + (hsh(i + j * 3 + k) - .5) * .3, z); col.push(.93, .95, .96, Math.max(0, (1 - sstep(.55, 1, r)) * nz * (k === 2 ? .12 : .2)));   // ([2 Dec] thinner: three sheets at .35–.55 read as a white lid on the lake from above)
           if (i < NU && j < NV) { const a = i * (NV + 1) + j; idx.push(a, a + 1, a + NV + 1, a + 1, a + NV + 2, a + NV + 1); }
         }
         const g = new THREE.BufferGeometry();
@@ -567,7 +568,7 @@ export function valleyModels(ctx) {
         for (const { m, mat, k } of layers) {
           m.position.x = c.x + Math.sin(time * .011 + k * 2.1) * 30; m.position.z = c.z + Math.cos(time * .008 + k) * 14;
           m.rotation.y = Math.sin(time * .004 + k) * .06;
-          mat.opacity = (1 - nightV) * (.75 + .25 * Math.sin(time * .05 + k * 1.7));
+          mat.opacity = (1 - nightV) * (.7 + .3 * Math.sin(time * .05 + k * 1.7));
         }
       });
     }); },
