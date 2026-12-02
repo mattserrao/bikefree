@@ -241,5 +241,6 @@
  "osmMinNodes": 500,
  "buildSteps": [
   "tools/longvalley/heroes.py"
- ]
+ ],
+ "groundBaseM": -80.0
 }
