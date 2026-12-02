@@ -72,9 +72,10 @@ def placements(road, ll, offset_line, LY):
         placed.append((x, y, r * (1.8 if twin else 1)))
     out.append({'label': 'Ponts du Ciel pillars', 'model': 'lv_pillars', 'center': ll(12700, 0), 'pillars': pil})
 
-    # ---- the Sky Bridges: the graph's bridge runs, by name (the builder finds the edges)
+    # ---- the Sky Bridges: the graph's bridge runs, found by their middles (the high country is one joined edge)
     out.append({'label': 'Ponts du Ciel', 'model': 'lv_skybridges', 'center': ll(12700, -400),
-                'bridges': ['Pont du Ciel', 'Pont des Brumes', 'Pont des Aigles']})
+                'bridges': [{'name': 'Pont du Ciel', 'c': ll(12645, 770)}, {'name': 'Pont des Brumes', 'c': ll(12608, -150)},
+                            {'name': 'Pont des Aigles', 'c': ll(12890, -1610)}]})
 
     # ---- the cloud sea: the basin's outline and the sheets' levels
     out.append({'label': 'Mer de Nuages', 'model': 'lv_cloudsea', 'center': ll(12800, -300),
@@ -96,8 +97,8 @@ def placements(road, ll, offset_line, LY):
                 'fall': [ll(x, y) for x, y in fall], 'lip': ll(11885, 2040),
                 'kom': ll(12226, 1915), 'top': ll(*LY.J['wall_top'][:2])})
 
-    # ---- Viaduc de la Bonne: the graph's deck, by name
-    out.append({'label': 'Viaduc de la Bonne', 'model': 'lv_viaduct', 'center': ll(9975, -2720), 'bridge': 'Viaduc de la Bonne'})
+    # ---- Viaduc de la Bonne: the graph's deck, found by its middle
+    out.append({'label': 'Viaduc de la Bonne', 'model': 'lv_viaduct', 'center': ll(9975, -2720), 'bridge': {'name': 'Viaduc de la Bonne', 'c': ll(9972, -2722)}})
 
     # ---- the vineyards: terrace plots beside the descent (where the land is crops), between the viaduct and the hamlet
     P = road('Route des Vignes')[3]
