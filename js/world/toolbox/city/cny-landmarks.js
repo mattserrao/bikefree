@@ -134,12 +134,12 @@ export function cnyLandmarkModels({ S, N, glows, plan, ground, local, L, Wa = nu
   };
   /** Which side of the canal the trail runs on, and each sample's water out to 1.5 m from it on that side (user, 22 Nov:
    *  "the canal wider" — the water, not a wide grass slope, fills the gap to the towpath); 16 m from the line at most. */
-  const canalSides = (P, hw) => {
+  const canalSides = (P, hw, fixed = false) => {
     let near = 0; for (let i = 0; i < P.length; i += 2) { const p = P[i]; near += GAP(p, 1, hw) < 12 ? 1 : 0; near -= GAP(p, -1, hw) < 12 ? 1 : 0; }
     const ts = near >= 0 ? 1 : -1;
     // (the water's edge follows the towpath, 1.1 m off it, up to 16 m from OSM's line; the whole canal at most 19 m —
     // where the towpath is far, OSM's line is off the canal's middle and the far edge comes in)
-    for (const p of P) { if (p.w != null) continue; const g = GAP(p, ts, hw), t = Math.max(hw, Math.min(16, hw + g - 1.1)); p.ws = { [ts]: t, [-ts]: Math.max(3.5, Math.min(hw, 19 - t)) }; }
+    for (const p of P) { if (p.w != null) continue; const g = GAP(p, ts, hw), t = fixed ? hw : Math.max(hw, Math.min(16, hw + g - 1.1)); /* (fixed: a canal at given levels keeps its width — its towpath's bank between) */ p.ws = { [ts]: t, [-ts]: Math.max(3.5, Math.min(hw, 19 - t)) }; }
     // (no jumps along it)
     for (let pass = 0; pass < 2; pass++) for (let i = 1; i + 1 < P.length; i++) if (P[i].ws && P[i - 1].ws && P[i + 1].ws) {
       P[i].ws[ts] = Math.min(P[i].ws[ts], (P[i - 1].ws[ts] + P[i].ws[ts] * 2 + P[i + 1].ws[ts]) / 4 + .3);
@@ -327,7 +327,7 @@ export function cnyLandmarkModels({ S, N, glows, plan, ground, local, L, Wa = nu
       // (user, 23 Nov: "Water in the canal should be an inky blue / black. The green was too much")
       const MURK = ['#121c2e', '#142033', '#101827', '#162236', '#131d30'];
       const up = V(0, 1, 0), wOf = (p, sd = 1) => p.ws?.[sd] ?? p.w ?? hw;
-      const trailSide = l.creek ? 1 : canalSides(S2, hw);
+      const trailSide = l.creek ? 1 : canalSides(S2, hw, fixedLv);
       // [test ride 28 Nov] "rivers intersecting roads end too early — need drainage culverts to go under": OSM leaves a
       // culvert out of the creek's line, so the water stopped a few metres short of the road (or, crossing it, climbed
       // the road's embankment). A creek now runs on to the foot of the road's bank, passes under in a culvert (a pipe

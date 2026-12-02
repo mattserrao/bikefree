@@ -32,7 +32,8 @@ def offset_line(P, off, i0=0, i1=None, step=2):
     out = []
     for i in range(max(1, i0), min(len(P) - 1, i1), step):
         x, y, z = P[i]; dx, dy = P[i + 1][0] - P[i - 1][0], P[i + 1][1] - P[i - 1][1]; L = math.hypot(dx, dy) or 1
-        out.append((x + dy / L * off, y - dx / L * off, z))
+        o = off(x) if callable(off) else off   # (an offset by the road's x: layout.canal_off)
+        out.append((x + dy / L * o, y - dx / L * o, z))
     return out
 
 
@@ -44,7 +45,7 @@ def main():
     def level(x):   # (the pound's water level at towpath x; None past the canal's head)
         return next((lv for x0, x1, lv in LY.POUNDS if x0 <= x < x1), None)
     for i0, i1 in ((0, a0 - 4), (a1 + 4, len(P) - 1)):
-        line = [p for p in offset_line(P, 12, i0, i1) if level(p[0]) is not None]
+        line = [p for p in offset_line(P, LY.CANAL_OFF, i0, i1) if level(p[0]) is not None]
         if len(line) < 2: continue
         # ([2 Dec] its levels: each pound flat at its own level, a step at each lock — not the ground's height across
         #  it, which on the towpath's ramps put the water over the road's edge)

@@ -185,12 +185,10 @@ def sample_road(road, step=5.0):
 # The river from the north hills: through the ravine under the aqueduct, then west along Valley A's floor to the harbour
 RIVER = [(4060, 7600), (4040, 5200), (4010, 3800), (3995, 3110), (3960, 2860), (3500, 2800), (2600, 2810), (1600, 2830),
          (900, 2800), (380, 2790), (150, 2790)]
-# The canal's pounds (towpath x ranges → water level); the canal runs 12 m south of the towpath
+# The canal's pounds (towpath x ranges → water level) and its locks: computed below from the towpath's profile.
 # ([2 Dec, QC edgeLip] each lock at the TOP of its towpath ramp — the ramp beside the lower pound, the towpath already a
 #  metre over the upper pound where it starts; three locks, the canal's head basin where the last ramp begins)
-POUNDS = [(2150, 2770, 10.0), (2770, 3760, 20.0), (4260, 4830, 20.0), (4830, 5830, 30.0), (5830, 6130, 40.0)]
 # (the canal's water is a ribbon under its towpath — js/world/toolbox/city/cny-landmarks.js 'canal' — not a pool)
-LOCKS = [2770, 4830, 5830]
 AQUEDUCT = (3760, 4260)
 LAKE = {'c': (11470, 3380), 'a': 420, 'b': 240, 'level': 386.0, 'name': 'Lac des Brumes'}
 # The pillar basin under the Sky Bridges (the cloud sea's floor)
@@ -203,3 +201,36 @@ BONNE = [(9820, -1300), (9900, -2100), (9980, -2730), (10040, -3150)]
 VIVE = [(12350, -2950), (11700, -2900), (11000, -2950), (10500, -3100), (10040, -3150), (9300, -3250), (8600, -3150),
         (7900, -3350), (7200, -3200), (6500, -3150), (5900, -3350), (5200, -3400), (4500, -3550), (3800, -3600), (3350, -3640)]
 VIVE_FLOOR = [(0, 930), (.12, 820), (.25, 700), (.32, 600), (.45, 500), (.6, 410), (.72, 330), (.85, 230), (.95, 160), (1, 140)]
+
+
+# ([2 Dec, QC edgeDitch] the canal's centre line this far south of the towpath (was 12: the towpath's edge was the
+#  water's edge, and its bank had no room to fall to a lower pound)
+def canal_off(x):
+    """18 m; easing to 12 m by the aqueduct, whose trunk runs 12 m beside the towpath's deck."""
+    d = max(AQUEDUCT[0] - x, x - AQUEDUCT[1], 0.0)
+    t = min(1.0, max(0.0, (d - 60) / 120)); t = t * t * (3 - 2 * t)
+    return 12.0 + 6.0 * t
+
+
+CANAL_OFF = canal_off
+
+
+def _canal_flight(x_start=2150.0, x_end=6130.0, lift=2.5, head=1.0, base=10.0):
+    """The canal's pounds and locks from the towpath's own profile ([2 Dec, QC edgeDitch]: a flight of small locks, not
+    three 10 m ones — the towpath climbs beside each pound only `lift` m before the next lock, at the top of its ramp,
+    so it is never more than lift + head over the water beside it). Pounds: [(x0, x1, level)]; locks: [x]."""
+    tow = [r for r in LOOP if r[0] == 'Canal Towpath'][0]
+    P = sample_road(tow)[3]
+    pounds, locks, x0, lv = [], [], x_start, base
+    for x, _, z in P:
+        if x < x_start or x >= x_end: continue
+        if AQUEDUCT[0] <= x < AQUEDUCT[1]:   # (the aqueduct's trunk: no pound, no lock; the pound before it ends there)
+            if x0 < AQUEDUCT[0]: pounds.append((x0, AQUEDUCT[0], lv)); x0 = AQUEDUCT[1]
+            continue
+        while z - head >= lv + lift - 1e-6:
+            pounds.append((x0, round(x, 1), lv)); locks.append(round(x, 1)); x0, lv = round(x, 1), lv + lift
+    pounds.append((x0, x_end, lv))
+    return pounds, locks
+
+
+POUNDS, LOCKS = _canal_flight()

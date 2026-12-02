@@ -7,7 +7,7 @@ every height at runtime (the terrain may shift).
 """
 import math
 
-CANAL_OFF = 12      # the canal's centre line: this far right of the towpath (south)
+CANAL_OFF = None    # (layout.CANAL_OFF: the canal's centre line, this far right of the towpath — south; set in placements)
 
 
 def _h(n):
@@ -17,6 +17,8 @@ def _h(n):
 
 
 def placements(road, ll, offset_line, LY):
+    global CANAL_OFF
+    CANAL_OFF = LY.CANAL_OFF
     out = []
     name, kind, surf, P, spans, s = road('Canal Towpath')
     a0, a1 = [(a, b) for a, b, k, n in spans if k == 'bridge'][0]
@@ -40,14 +42,16 @@ def placements(road, ll, offset_line, LY):
     locks = []
     for k, x in enumerate(LY.LOCKS):
         i = near_x(x)
-        line = offset_line(P, CANAL_OFF, max(1, i - 10), min(len(P) - 2, i + 11), step=1)
+        line = offset_line(P, CANAL_OFF, max(1, i - 6), min(len(P) - 2, i + 7), step=1)   # (±30 m: the flight's locks are ~65 m apart)
         lo = [p for p in LY.POUNDS if p[1] == x][0][2]
         hi = [p for p in LY.POUNDS if p[0] == x][0][2]
-        locks.append({'line': [ll(px, py) for px, py, _ in line], 'lo': lo, 'hi': hi, 'keeper': k == 1, 'name': f'Écluse {k + 1}'})
+        locks.append({'line': [ll(px, py) for px, py, _ in line], 'lo': lo, 'hi': hi, 'keeper': k == 4, 'name': f'Écluse {k + 1}'})
     out.append({'label': 'Écluses du Canal des Lanternes', 'model': 'lv_locks', 'center': ll(LY.LOCKS[1], 3150), 'locks': locks})
 
     # ---- the barge: up and down the pound between locks 2 and 3 (its line clear of the chambers)
-    i0, i1 = near_x(LY.LOCKS[1] + 70), near_x(LY.LOCKS[2] - 70)
+    # (the longest pound off the aqueduct: [2 Dec] the flight's pounds between its locks are short)
+    bx0, bx1, _ = max((p for p in LY.POUNDS if p[0] >= LY.AQUEDUCT[1]), key=lambda p: p[1] - p[0])
+    i0, i1 = near_x(bx0 + 70), near_x(bx1 - 70)
     line = offset_line(P, CANAL_OFF, i0, i1, step=2)
     out.append({'label': 'La Marie-Jeanne (barge)', 'model': 'lv_barge', 'center': ll(line[len(line) // 2][0], line[len(line) // 2][1]),
                 'path': [ll(x, y) for x, y, _ in line]})
@@ -56,8 +60,8 @@ def placements(road, ll, offset_line, LY):
     i = near_x(2190)
     x, y, _ = P[i]; dx, dy = P[i + 1][0] - P[i - 1][0], P[i + 1][1] - P[i - 1][1]; L = math.hypot(dx, dy)
     nx, ny = dy / L, -dx / L
-    out.append({'label': 'Pont-levis du Bassin', 'model': 'lv_liftbridge', 'center': ll(x + nx * CANAL_OFF, y + ny * CANAL_OFF),
-                'from': ll(x + nx * 4, y + ny * 4), 'to': ll(x + nx * 21, y + ny * 21)})
+    out.append({'label': 'Pont-levis du Bassin', 'model': 'lv_liftbridge', 'center': ll(x + nx * LY.canal_off(x), y + ny * LY.canal_off(x)),
+                'from': ll(x + nx * 4, y + ny * 4), 'to': ll(x + nx * (LY.canal_off(x) + 9), y + ny * (LY.canal_off(x) + 9))})
 
     # ---- the rail tunnel: the forest road's tunnel run (valley.js takes the graph's own samples of it)
     name, kind, surf, F, fspans, fs = road('Route de la Forêt')

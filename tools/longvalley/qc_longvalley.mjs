@@ -115,7 +115,7 @@ export function runChecks({ writeRails = false } = {}) {
       for (let k = 0; k < c.path.length; k++) {
         const [la, lo] = c.path[k], lv = c.levels[k]; if (lv == null) continue;
         let best = null;
-        for (const e of G.edges) for (let i = 0; i <= e.n; i += 2) { const d = Math.hypot((e.lon[i] - lo) * kx, (e.lat[i] - la) * ky); if (d < 20 && (!best || d < best.d)) best = { d, ele: e.ele[i], e, i }; }
+        for (const e of G.edges) for (let i = 0; i <= e.n; i += 2) { const d = Math.hypot((e.lon[i] - lo) * kx, (e.lat[i] - la) * ky); if (d < 26 && (!best || d < best.d)) best = { d, ele: e.ele[i], e, i }; }
         if (best && !best.e.bridges.some(([a, b]) => best.i >= a && best.i <= b) && best.ele - lv < worstRoad) { worstRoad = best.ele - lv; atRoad = [la, lo]; }
         const nearDeck = G.edges.some((e) => e.bridges.some(([a, b]) => { for (let i = a; i <= b; i++) if (Math.hypot((e.lon[i] - lo) * kx, (e.lat[i] - la) * ky) < 45) return true; return false; }));
         if (best && !nearDeck) {   // (not under a bridge — the canal runs under it; the far bank: 20 m past the line, away from the towpath — the 24 m ground grid can't see nearer)
