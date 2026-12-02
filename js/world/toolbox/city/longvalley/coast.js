@@ -102,12 +102,12 @@ export function coastModels(ctx) {
           const shade = .9 + .2 * hash(k + 3);
           // the outer face, from below the ground to the parapet's top (or the terrace's, at the gate)
           const top = isGate ? B : B + 1.0;
-          quadC(V(p.x, Math.min(gp, B) - .6, p.z), V(q.x, Math.min(gq, B) - .6, q.z), V(q.x, top, q.z), V(p.x, top, p.z), col('#9a958c', shade));
+          quadC(V(q.x, Math.min(gq, B) - .6, q.z), V(p.x, Math.min(gp, B) - .6, p.z), V(p.x, top, p.z), V(q.x, top, q.z), col('#9a958c', shade));
           if (!isGate) {
             // the parapet's coping and inner face
             const ip = { x: p.x + (x - p.x) * .05, z: p.z + (z - p.z) * .05 }, iq = { x: q.x + (x - q.x) * .05, z: q.z + (z - q.z) * .05 };
-            quadC(V(p.x, top, p.z), V(q.x, top, q.z), V(iq.x, top, iq.z), V(ip.x, top, ip.z), col('#aaa59b'));
-            quadC(V(iq.x, B, iq.z), V(ip.x, B, ip.z), V(ip.x, top, ip.z), V(iq.x, top, iq.z), col('#8f8a81'));
+            quadC(V(ip.x, top, ip.z), V(iq.x, top, iq.z), V(q.x, top, q.z), V(p.x, top, p.z), col('#aaa59b'));
+            quadC(V(ip.x, B, ip.z), V(iq.x, B, iq.z), V(iq.x, top, iq.z), V(ip.x, top, ip.z), col('#8f8a81'));
           }
           // the paving (a fan from the middle)
           const mid = at(6, 0);
@@ -150,7 +150,14 @@ export function coastModels(ctx) {
     // ---------------------------------------------------------------- Port Lantern's harbour
     lv_harbour(l) {
       counted('harbour', () => {
-        const sh = line(l.shore);
+        // the shore as the terrain draws it (the placements' coastline is the authored one: the ground's waterline can sit
+        // 15–20 m off it): each point moved along its normal to 1 m short of the first dry ground, the shifts smoothed
+        const sh0 = line(l.shore);
+        const shift = sh0.map((p) => { for (let s = -30; s <= 45; s += 1) if (H(p.x - p.nx * s, p.z - p.nz * s) > SEA + .45) return s - 1; return null; });
+        const sh = sh0.map((p, i) => {
+          let sum = 0, n = 0; for (let j = i - 3; j <= i + 3; j++) if (shift[j] != null) { sum += shift[j]; n++; }
+          const s = n ? sum / n : 0; return { ...p, x: p.x - p.nx * s, z: p.z - p.nz * s };
+        });
         const slip = l.slip.map(P), mole = l.mole.map(P);
         const nearSeg = (p, a, b, r) => { const dx = b.x - a.x, dz = b.z - a.z, l2 = dx * dx + dz * dz || 1, t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.z - a.z) * dz) / l2)); return Math.hypot(p.x - a.x - dx * t, p.z - a.z - dz * t) < r; };
         // each shore point: the quay's top (the ground 3 m in, at least 2.4 m: a metre over a spring tide), or a gap
@@ -166,10 +173,10 @@ export function coastModels(ctx) {
           const shade = .86 + .22 * hash(i * 3.1);
           const A = (q, d, y) => V(q.x + q.nx * d, y, q.z + q.nz * d);
           // the wall's face: weeded and wet below the tide line, granite courses above
-          quadC(A(b, .35, -4), A(a, .35, -4), A(a, .35, 1.1), A(b, .35, 1.1), col('#4e4c45', shade));
-          quadC(A(b, .35, 1.1), A(a, .35, 1.1), A(a, .35, a.top - .35), A(b, .35, b.top - .35), col('#9a958c', shade));
+          quadC(A(a, .35, -4), A(b, .35, -4), A(b, .35, 1.1), A(a, .35, 1.1), col('#4e4c45', shade));
+          quadC(A(a, .35, 1.1), A(b, .35, 1.1), A(b, .35, b.top - .35), A(a, .35, a.top - .35), col('#9a958c', shade));
           // the coping (a lighter stone, a little proud)
-          quadC(A(b, .5, a.top - .35), A(a, .5, a.top - .35), A(a, .5, a.top), A(b, .5, b.top), col('#b3ada2', shade));
+          quadC(A(a, .5, a.top - .35), A(b, .5, b.top - .35), A(b, .5, b.top), A(a, .5, a.top), col('#b3ada2', shade));
           // the quay's setts: 10 m in from the edge, on the ground or level with the coping
           const rows = [.5, -3, -6.5, -10];
           for (let r = 0; r + 1 < rows.length; r++) {
@@ -179,7 +186,7 @@ export function coastModels(ctx) {
           }
           // the inner edge's kerb down to the ground
           const ga = H(a.x - a.nx * 10, a.z - a.nz * 10), gb = H(b.x - b.nx * 10, b.z - b.nz * 10);
-          quadC(A(a, -10, ga - .4), A(b, -10, gb - .4), A(b, -10, Math.max(gb + .07, b.top - .2)), A(a, -10, Math.max(ga + .07, a.top - .2)), col('#8f8a81'));
+          quadC(A(b, -10, gb - .4), A(a, -10, ga - .4), A(a, -10, Math.max(ga + .07, a.top - .2)), A(b, -10, Math.max(gb + .07, b.top - .2)), col('#8f8a81'));
           // bollards every third point, a ladder now and then
           if (i % 3 === 1) { const q = A(a, -.6, a.top); S.color('#2c2f33'); S.cylinder(q.x, a.top - .05, q.z, .2, .5, 8, .17); S.cylinder(q.x, a.top + .45, q.z, .26, .1, 8, .26); }
           if (i % 11 === 6) { S.color('#3b3f42'); for (const s of [-.25, .25]) { const q = A(a, .45, 0); S.beam(V(q.x + a.tx * s, -1, q.z + a.tz * s), V(q.x + a.tx * s, a.top + .6, q.z + a.tz * s), .05, .05); } }
@@ -251,7 +258,7 @@ export function coastModels(ctx) {
         // the boats
         for (const b of l.boats) {
           const q = P(b.p);
-          if (H(q.x, q.z) > -1.2) continue;   // (not on the shore)
+          if (H(q.x, q.z) > SEA - .4) continue;   // (not on the shore)
           const g0 = kit(`lv_boat${b.v}`), g1 = kit(`lv_boat${b.v}-lod1`);
           if (!g0) continue;
           const bx = b.bow[0], bz = -b.bow[1];   // (the map's north is −z)
@@ -271,7 +278,7 @@ export function coastModels(ctx) {
     lv_coastcliffs(l) {
       counted('cliffs', () => {
         const cl = line(l.coast);
-        const D = [-7, -3, 0, 3, 6, 9, 12, 15, 18, 22, 26, 30, 35, 40, 46];
+        const D = [-7, -3, 0, 3, 6, 9, 12, 15, 18, 22, 26, 30, 35, 40, 46, 53, 61, 70];
         // each column: the ground across the coast; a cliff where it climbs 20 m within 46 m
         const cols = cl.map((p, i) => {
           const g = D.map((d) => H(p.x - p.nx * d, p.z - p.nz * d));
@@ -323,7 +330,7 @@ export function coastModels(ctx) {
           for (let k = 0; k + 1 < D.length; k++) {
             // (only the steep part: the meadow above and the sea floor below are the terrain's)
             if (k > 1 && ra[k].steep < .05 && rb[k].steep < .05 && ra[k + 1].steep < .05 && rb[k + 1].steep < .05) continue;
-            quad4(ra[k].v, ra[k + 1].v, rb[k + 1].v, rb[k].v, ca[k], ca[k + 1], cb[k + 1], cb[k]);
+            quad4(ra[k].v, rb[k].v, rb[k + 1].v, ra[k + 1].v, ca[k], cb[k], cb[k + 1], ca[k + 1]);   // (facing the sea)
           }
           ra = rb;
           // boulders at the foot
@@ -455,11 +462,11 @@ export function coastModels(ctx) {
     if (lip === null) return;
     const yLip = H(p1.x + ux * lip, p1.z + uz * lip) + .35;
     const rows = [];
-    for (let s = Math.max(0, lip - 20); s <= lip; s += 4) rows.push({ s, y: H(p1.x + ux * s, p1.z + uz * s) + .35, w: 6 });
+    for (let s = Math.max(0, lip - 20); s <= lip; s += 4) rows.push({ s, y: H(p1.x + ux * s, p1.z + uz * s) + .35, w: 8 });
     let foot = null;
     for (let u = 1; u < 80; u += 1.5) {
       const t = u / 3.2, y = Math.max(yLip - 4.9 * t * t, H(p1.x + ux * (lip + u), p1.z + uz * (lip + u)) + 1.2);
-      rows.push({ s: lip + u, y: Math.max(SEA, y), w: 6 + Math.min(5, (yLip - y) * .05) });
+      rows.push({ s: lip + u, y: Math.max(SEA, y), w: 8 + Math.min(8, (yLip - y) * .07) });
       if (y <= SEA + .2) { foot = lip + u; break; }
     }
     if (foot === null) foot = rows[rows.length - 1].s;
