@@ -112,7 +112,12 @@ export function valleyModels(ctx) {
       const waterAt = (s) => { const f0 = sstep(yE[0].s + 18, yE[0].s, s), f1 = sstep(yE[1].s - 18, yE[1].s, s); return yW + (yE[0].y - yW) * f0 + (yE[1].y - yW) * f1; };
       const gAt = (p) => Math.min(H(off(p, -4.9).x, off(p, -4.9).z), H(off(p, 6).x, off(p, 6).z), H(off(p, 18).x, off(p, 18).z));
       // the arcade: nine spans and eight piers between two abutments, over the deck run
-      const nA = l.arches || 9, pw = 5.5, a0 = sD0 + 5, a1 = sD1 - 5, span = (a1 - a0 - (nA - 1) * pw) / nA;
+      // (the arcade stands where the ravine is deep — the ground more than 8 m under the deck — the rest of the run
+      //  on solid abutment walls into the banks)
+      let lowA = Infinity, lowB = -Infinity;
+      for (const p of St) if (p.s > sD0 && p.s < sD1 && gAt(p) < p.y - 8) { lowA = Math.min(lowA, p.s); lowB = Math.max(lowB, p.s); }
+      if (!(lowB - lowA > 60)) { lowA = sD0 + 5; lowB = sD1 - 5; }
+      const nA = l.arches || 9, a0 = Math.max(sD0 + 5, lowA - 8), a1 = Math.min(sD1 - 5, lowB + 8), pw = Math.max(3, (a1 - a0) * .035), span = (a1 - a0 - (nA - 1) * pw) / nA;
       const bays = [];
       for (let k = 0; k < nA; k++) {
         const s0 = a0 + k * (span + pw), s1 = s0 + span, half = span / 2, sc = s0 + half;
@@ -193,7 +198,7 @@ export function valleyModels(ctx) {
           const y0 = archY(b, s0), y1 = archY(b, s1);
           if (Math.max(y0, y1) < solid((s0 + s1) / 2) + .2) continue;
           const p = at(St, s0), q = at(St, s1), big = k === n / 2 - 1 || k === n / 2;
-          S.color(k % 2 ? '#bdb6a7' : '#d4cdbd');
+          S.color(k % 2 ? '#a39b8a' : '#d2c9b5');
           for (const [o, sd] of [[-4.9, -1], [18, 1]]) S.beam(P3(p, o + sd * .1, y0 + .6), P3(q, o + sd * .1, y1 + .6), .3, big ? 1.5 : 1.2);
         }
         // the piers' cutwaters (both faces): a diamond prism and its cap, up to the springing
@@ -209,7 +214,7 @@ export function valleyModels(ctx) {
         }
         // footings
         const pS = at(St, b.s1 + pw / 2);
-        if (b.s1 + pw / 2 < a1) { const g = solid(b.s1 + pw / 2) + 1.5; S.color('#7d786f'); const q = off(pS, 6.55); S.box(q.x, g - 1.4, q.z, 25, 1.4, pw + 1.2, Math.atan2(pS.nx, pS.nz)); }
+        if (b.s1 + pw / 2 < a1) { const g = solid(b.s1 + pw / 2) + 1.5; S.color('#7d786f'); const q = off(pS, 6.55); S.box(q.x, g - 1.4, q.z, pw + 1.2, 1.4, 25, Math.atan2(pS.nx, pS.nz)); }
       }
       // lamps on the parapet (night glows)
       for (const f of [.25, .5, .75]) {
