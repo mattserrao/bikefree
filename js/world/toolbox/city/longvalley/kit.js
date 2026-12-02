@@ -1,0 +1,57 @@
+// Long Valley's Blender kits (tools/blender/longvalley/*.py → models/longvalley/<area>.json, "bikefree-scenery-1"
+// with any positionScale): vertex-coloured meshes, each asset with up to three LODs (<name>, <name>-lod1, <name>-lod2).
+// Loaded once before the landmarks are built (js/world/graph-heroes.js: the heroes JSON's "kits"), so the builders
+// stay synchronous.
+//
+//   const kits = await loadKits(['models/longvalley/coast.json', …])   → { get(name) → BufferGeometry | null, names }
+//   appendKit(S, geometry, matrix)   the kit's triangles into a MeshBuilder (merged into its one draw), transformed
+import * as THREE from '../../../../../vendor/three.js';
+
+const unpack = (text, Type) => { const b = Uint8Array.from(atob(text), (c) => c.charCodeAt(0)); return new Type(b.buffer); };
+
+export async function loadKits(paths = []) {
+  const geos = new Map();
+  await Promise.all(paths.map(async (p) => {
+    try {
+      const r = await fetch(new URL(`../../../../../${p}`, import.meta.url));
+      if (!r.ok) throw new Error(`${r.status}`);
+      const data = await r.json();
+      if (data.format !== 'bikefree-scenery-1') throw new Error('not a scenery kit');
+      const scale = data.positionScale || 100;
+      for (const [name, part] of Object.entries(data.assets)) {
+        const pos = unpack(part.position, Int16Array), col = unpack(part.color, Uint8Array);
+        const g = new THREE.BufferGeometry();
+        g.setAttribute('position', new THREE.Float32BufferAttribute(Float32Array.from(pos, (v) => v / scale), 3));
+        g.setAttribute('normal', new THREE.BufferAttribute(unpack(part.normal, Int8Array), 3, true));
+        const lin = new Float32Array(col.length), c = new THREE.Color();
+        for (let i = 0; i < col.length; i += 3) { c.setRGB(col[i] / 255, col[i + 1] / 255, col[i + 2] / 255, THREE.SRGBColorSpace); lin[i] = c.r; lin[i + 1] = c.g; lin[i + 2] = c.b; }
+        g.setAttribute('color', new THREE.BufferAttribute(lin, 3));
+        g.computeBoundingSphere();
+        geos.set(name, g);
+      }
+    } catch (err) { console.warn(`Long Valley kit ${p}: ${err.message}`); }
+  }));
+  return { get: (n) => geos.get(n) || null, names: [...geos.keys()], dispose() { for (const g of geos.values()) g.dispose(); } };
+}
+
+const _v = new THREE.Vector3(), _n = new THREE.Vector3(), _m3 = new THREE.Matrix3();
+/** Append a kit geometry (non-indexed triangles) into MeshBuilder S, transformed by matrix (a Matrix4). tint: an
+ *  optional colour multiplier [r, g, b]. */
+export function appendKit(S, g, matrix, tint = null) {
+  if (!g) return 0;
+  const P = g.attributes.position, N = g.attributes.normal, C = g.attributes.color;
+  _m3.getNormalMatrix(matrix);
+  const base = S.count;
+  for (let i = 0; i < P.count; i++) {
+    _v.fromBufferAttribute(P, i).applyMatrix4(matrix); _n.fromBufferAttribute(N, i).applyMatrix3(_m3).normalize();
+    S.cur.color = tint ? [C.getX(i) * tint[0], C.getY(i) * tint[1], C.getZ(i) * tint[2]] : [C.getX(i), C.getY(i), C.getZ(i)];
+    S.vertex(_v.x, _v.y, _v.z, _n.x, _n.y, _n.z);
+  }
+  for (let i = 0; i + 2 < P.count; i += 3) S.tri(base + i, base + i + 1, base + i + 2);
+  return P.count / 3;
+}
+
+/** A placement matrix: at (x, y, z), turned yaw (radians, about +Y), uniformly scaled. */
+export function placeAt(x, y, z, yaw = 0, scale = 1) {
+  return new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), yaw), new THREE.Vector3(scale, scale, scale));
+}

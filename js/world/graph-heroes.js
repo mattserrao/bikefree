@@ -113,6 +113,8 @@ export async function buildGraphHeroes(world, json) {
   // (Light / phones: the city's plain window shader, not the brick-and-frames facade shader — a third of a frame's GPU time)
   host.route.scene.buildingKit = { cityFacades: world.qualityKey !== 'low', detailM: 150, dressingM: 80, styles: world.profile.buildingStyles };   // (the map profile: toolbox/map-profile.js)
   host._materials();
+  // (Long Valley: its Blender kits, loaded before the landmarks are built — toolbox/city/longvalley/kit.js)
+  if (json.kits?.length) { const { loadKits } = await import('./toolbox/city/longvalley/kit.js'); host.kits = await loadKits(json.kits); host.disposables.add(host.kits); }
   const heroes = buildHeroes(host);
   let landmarks = { count: 0, tick() {} };
   try { landmarks = buildPghLandmarks(host, json); } catch (err) { console.warn(`PGH landmarks: ${err.message}`); }
@@ -122,8 +124,8 @@ export async function buildGraphHeroes(world, json) {
     claimed,
     group: host.group, heroes, landmarks, host, json,
     addGlows: (list, name) => host.addGlows(list, name),
-    tick(time, dt) { host.uniforms.uTime.value = time; heroes.tick?.(time, dt); landmarks.tick(time); },
-    setNight(v) { host.night.value = v; host.windowNight.value = v * 0.45; for (const m of host.nightOnly || []) m.visible = v > 0.01; heroes.setNight?.(v); },
+    tick(time, dt) { host.uniforms.uTime.value = time; heroes.tick?.(time, dt); landmarks.tick(time); host.lvLandmarks?.tick(time, dt); },
+    setNight(v) { host.night.value = v; host.windowNight.value = v * 0.45; for (const m of host.nightOnly || []) m.visible = v > 0.01; heroes.setNight?.(v); host.lvLandmarks?.setNight(v); },
     dispose() { host.group.removeFromParent(); for (const d of host.disposables) d.dispose?.(); },
   };
 }

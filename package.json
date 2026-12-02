@@ -39,6 +39,7 @@
     "textures": "python3 tools/make_pbr_sets.py && node tools/build_textures.mjs",
     "gate": "node tools/webgpu_gate.mjs",
     "map:build": "node tools/build_map.mjs",
+    "longvalley:build": "python3 tools/longvalley/world.py && node tools/build_map.mjs longvalley --offline",
     "check": "node tools/build_network.mjs --check && node tools/build_routes.mjs --check && python3 tools/build_stadiums.py --check"
   },
   "devDependencies": {
