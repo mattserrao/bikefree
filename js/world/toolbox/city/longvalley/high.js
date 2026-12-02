@@ -692,8 +692,11 @@ export function highModels(ctx) {
           if (wayDist(x, z, 8) < 1.5 + segL / 2) continue;
           const g = H(x, z);
           if (L.poolAt && L.poolAt(x, z) > g - .2) continue;
-          if (wall) { S.color(hash(k + v) > .5 ? STONE : '#988f80'); S.box(x, g - .6, z, .6, 1.7 + sl * 1.5, segL + .1, yawT); }
-          else { S.color(new THREE.Color('#3b5a2b').offsetHSL((rand() - .5) * .03, 0, (rand() - .5) * .05)); S.box(x, g - .15, z, .6, 1.35, segL + .05, yawT); }
+          // ([2 Dec, QC floating] an 8 m row along a contour that isn't level: its foot at the lowest of its middle and
+          //  ends, its top where it was)
+          const h = segL / 2, Hl = (x, z) => Math.min(H(x, z), L.terrainAt?.(x, z) ?? 1e9), gm = Math.min(Hl(x, z), Hl(x + tx * h, z + tz * h), Hl(x - tx * h, z - tz * h), Hl(x + tx * h * .5, z + tz * h * .5), Hl(x - tx * h * .5, z - tz * h * .5)) - .3, dg = g - gm;   /* (and the bare terrain's height: on these slopes the surface's own sample can sit 0.7 m over the drawn ground) */
+          if (wall) { S.color(hash(k + v) > .5 ? STONE : '#988f80'); S.box(x, gm - .6, z, .6, 1.7 + sl * 1.5 + dg, segL + .1, yawT); }
+          else { S.color(new THREE.Color('#3b5a2b').offsetHSL((rand() - .5) * .03, 0, (rand() - .5) * .05)); S.box(x, gm - .15, z, .6, 1.35 + dg, segL + .05, yawT); }
         }
       }
     }

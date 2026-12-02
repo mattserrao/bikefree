@@ -352,6 +352,13 @@ export function buildPghLandmarks(host, data) {
     const f = M[l.model];
     if (!f) continue;
     if (L.qc?.prims) L.qc.prims.cur = l.label;
+    // ([2 Dec, QC viewBlocked] Long Valley's landmarks: the line to them from the nearest way 25–160 m off kept clear of
+    //  the city's trees — the corridor the map QC's view check looks along)
+    if (/^lv_/.test(l.model) && l.center && L.edges && host.addKeepOut) {
+      const c = local(l.center[0], l.center[1]); let best = null;
+      for (const e of L.edges) for (let i = 0; i < e.x.length; i++) { const d = Math.hypot(e.x[i] - c.x, e.z[i] - c.z); if (d > 25 && d < 160 && (!best || d < best.d)) best = { d, x: e.x[i], z: e.z[i] }; }
+      if (best) for (let t = .06; t <= .88; t += .04) host.addKeepOut(best.x + (c.x - best.x) * t, best.z + (c.z - best.z) * t, 4);
+    }
     try { f(l); made++; if (L.qc && !/lawn|reservoir|view|conservatory/.test(l.model) && l.center) { const c = local(l.center[0], l.center[1]); L.qc.views.push({ x: c.x, z: c.z, name: l.label }); if (/bowbridge|gapstow/.test(l.model)) L.qc.bridges.push({ x: c.x, z: c.z, name: l.label, onWay: !!L.qc.onWay?.includes(l.label) }); } } catch (err) { console.warn(`PGH landmark ${l.label}: ${err.message}`); }
   }
 
