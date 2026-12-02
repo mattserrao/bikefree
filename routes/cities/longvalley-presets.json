@@ -1,1 +1,63 @@
-[]
+[
+ {
+  "id": "lv-loop",
+  "name": "Long Valley Loop",
+  "tags": [
+   "long",
+   "climb",
+   "views",
+   "classic"
+  ],
+  "note": "The whole valley, dawn to night: from the lighthouse through Port Lantern, up the canal and over the aqueduct, the orchards and Pommeraye, the Hollow Forest and the old rail tunnel, the lake, the Wall's 21 hairpins, the Sky Bridges over the sea of cloud, down through the vineyards and home along the cliffs to the lighthouse",
+  "lengthM": 45240,
+  "climbM": 1077
+ },
+ {
+  "id": "lv-valley",
+  "name": "Valley Loop",
+  "tags": [
+   "rolling",
+   "forest",
+   "lake"
+  ],
+  "note": "The loop without the high country: up the canal, through the orchards and the forest to the lake, then down the Lakeshore Gorge to the vineyards and home along the cliffs",
+  "lengthM": 33610,
+  "climbM": 525
+ },
+ {
+  "id": "lv-coast-canal",
+  "name": "Coast & Canal",
+  "tags": [
+   "flat",
+   "short",
+   "harbour"
+  ],
+  "note": "An easy morning loop: down from the lighthouse through the harbour, out along the canal to the aqueduct, over the low ridge on Mill Lane and back along the cliff road",
+  "lengthM": 17190,
+  "climbM": 245
+ },
+ {
+  "id": "lv-wall-sky",
+  "name": "Wall & Sky",
+  "tags": [
+   "climb",
+   "hilly",
+   "views"
+  ],
+  "note": "The climber's ride: from the lake up the Wall's 21 hairpins, across the Sky Bridges, down the vineyards to the gorge road and back up it to the lake",
+  "lengthM": 27410,
+  "climbM": 676
+ },
+ {
+  "id": "lv-headland",
+  "name": "Headland Laps",
+  "tags": [
+   "short",
+   "flat",
+   "laps"
+  ],
+  "note": "A short circuit round the lighthouse's headland: down to the harbour, along Rue du Port under the headland and back up the finish ramp",
+  "lengthM": 3550,
+  "climbM": 100
+ }
+]

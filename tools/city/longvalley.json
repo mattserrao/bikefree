@@ -17,7 +17,8 @@
   "classifyHomes": "by-neighbours",
   "trees": {
    "nearM": 55
-  }
+  },
+  "dayCycle": "distance"
  },
  "id": "longvalley",
  "name": "Long Valley",
@@ -240,5 +241,6 @@
  "osmMinNodes": 500,
  "buildSteps": [
   "tools/longvalley/heroes.py"
- ]
+ ],
+ "groundBaseM": -80.0
 }
