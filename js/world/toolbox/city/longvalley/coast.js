@@ -301,17 +301,17 @@ export function coastModels(ctx) {
         };
         const rockCol = (r, i, k) => {
           const y = r.y;
-          if (y < SEA + 1.4) return col('#3e3d38', .9 + .2 * h2(i, k));
-          if (y < SEA + 3.4) return mix('#3e3d38', '#8c887c', (y - SEA - 1.4) / 2);
+          if (y < SEA + 2.5) return col('#3b3a35', .9 + .2 * h2(i, k));
+          if (y < SEA + 6) return mix('#3b3a35', '#85817a', (y - SEA - 2.5) / 3.5);
           if (k === last) return col('#6f8a46', .95 + .1 * h2(i, k));
-          // granite greys by block, darker joints and rain streaks, lichen: ochre and grey-green patches near the top,
-          // the odd white streak of guano under a ledge
-          let c = mix('#8f8c86', '#a29e95', r.block).multiplyScalar(.86 + .22 * h2(i, k + 1));
-          const streak = h2(i, 99); if (streak > .8) c.multiplyScalar(.78);
-          const lic = h2(Math.floor(i / 2), Math.floor(y / 5)), hi = Math.min(1, y / 60);
-          if (lic > .86 - .2 * hi) c.lerp(new THREE.Color('#b8923a'), .45);
-          else if (lic < .18) c.lerp(new THREE.Color('#8e9878'), .4);
-          else if (lic > .5 && lic < .53) c.lerp(new THREE.Color('#e4e0d4'), .5);
+          // granite greys by block, darker joints and rain streaks; lichen (ochre, grey-green) in small patches, more
+          // toward the top; the odd white streak of guano under a ledge
+          const c = mix('#86837d', '#9c988f', r.block).multiplyScalar(.84 + .2 * h2(i, k + 1));
+          if (h2(i, 99) > .78) c.multiplyScalar(.75);
+          const lic = h2(i, Math.floor(y / 3) + 50), hi = Math.min(1, y / 80);
+          if (lic > .93 - .12 * hi) c.lerp(new THREE.Color('#b8923a'), .4);
+          else if (lic < .08 + .06 * hi) c.lerp(new THREE.Color('#8e9878'), .35);
+          else if (lic > .5 && lic < .52) c.lerp(new THREE.Color('#e4e0d4'), .45);
           return c;
         };
         // a quad with its own colour at each corner (the wet foot shades up smoothly), flat normal
