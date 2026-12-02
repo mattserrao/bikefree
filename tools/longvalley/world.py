@@ -555,6 +555,7 @@ def build_grid():
     G = np.where(sea, np.minimum(G, H), G)
     G = gorges(G, n2)
     G, pools, chan = waters(G, sea)
+    build_grid.free = smoothstep(30, 140, roads.d_onroad) * (~sea) * (np.hypot((XX - LY.LAKE['c'][0]) / LY.LAKE['a'], (YY - LY.LAKE['c'][1]) / LY.LAKE['b']) > 1.5)
     return G, sea, dsea, S, pools, chan
 
 
@@ -568,7 +569,9 @@ def main():
         _, pools, chan = waters(G.copy(), sea)
     else:
         G, sea, dsea, S, pools, chan = build_grid()
-    np.savez_compressed(os.path.join(OUT, 'terrain.npz'), G=G.astype(np.float32), x0=X0, y0=Y0, cell=CELL)
+    free = getattr(build_grid, 'free', None)
+    np.savez_compressed(os.path.join(OUT, 'terrain.npz'), G=G.astype(np.float32), x0=X0, y0=Y0, cell=CELL,
+                        free=(free if free is not None else np.zeros_like(G)).astype(np.float32))
     print(f'  terrain: {NX} × {NY} cells of {CELL:.0f} m, {G.min():.0f}…{G.max():.0f} m')
     if '--grid-only' in sys.argv: return
     Lc = landcover(G, sea, dsea, S)
