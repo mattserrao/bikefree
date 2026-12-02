@@ -41,3 +41,12 @@ test('Long Valley: the Blender kits pass the asset lint (foot, scale, LODs, budg
   const { lintKits } = await import('../tools/longvalley/asset_lint.mjs');
   assert.deepEqual(lintKits().findings.map((f) => `${f.check} ${f.kit} ${f.asset}: ${f.note}`), []);
 });
+
+// ([2 Dec] a syntax slip in a model module only showed in the browser — the landmarks failed and a map QC sweep read
+//  a bare map as clean: each Long Valley module parses)
+test('Long Valley: the model modules parse', async () => {
+  const { readdirSync } = await import('node:fs');
+  const { execFileSync } = await import('node:child_process');
+  const dir = new URL('../js/world/toolbox/city/longvalley/', import.meta.url);
+  for (const f of readdirSync(dir).filter((n) => n.endsWith('.js'))) execFileSync(process.execPath, ['--check', new URL(f, dir).pathname]);
+});

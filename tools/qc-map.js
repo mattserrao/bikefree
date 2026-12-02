@@ -28,6 +28,9 @@ import { bvhCaster } from './qc-bvh.js';
 import { defectId } from './qc-defects.js';
 
 export async function runMapQC(w, T, { radius = 420, heroes = null } = {}) {
+  // ([2 Dec] a map whose landmarks or city failed to build — a syntax error in a model module — would count nothing and
+  //  pass: fail loudly instead)
+  if (w._heroesState === 'failed' || w._cityState === 'failed') throw new Error(`map QC: the ${w._heroesState === 'failed' ? 'landmarks' : 'city'} failed to build (see the page log)`);
   const cx = w.camera.position.x, cz = w.camera.position.z, near = (x, z, r = radius) => Math.hypot(x - cx, z - cz) < r;
   const ll = (x, z) => { const p = w.proj.toLatLon(x, z); return [+p.lat.toFixed(5), +p.lon.toFixed(5)]; };
   const out = {}, ex = {}, defects = [];

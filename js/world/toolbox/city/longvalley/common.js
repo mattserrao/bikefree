@@ -22,7 +22,7 @@ export function commonModels({ S, local, host, L }) {
           if (high) {
             // a guardrail: posts every ~4 m, a steel W-beam and a timber top rail
             // (each post down to the ground under it — over a drop the ground is well below the road: [2 Dec] QC floating)
-            S.color('#6f6a62'); for (let k = 0; k < Math.max(1, Math.round(len / 4)); k++) { const t = k / Math.max(1, Math.round(len / 4)); const c = a.clone().lerp(b, t); const hAt = (x, z) => L?.heightAt?.(x, z) ?? c.y, g = Math.min(c.y - 0.6, hAt(c.x, c.z), hAt(c.x + 1.5, c.z), hAt(c.x - 1.5, c.z), hAt(c.x, c.z + 1.5), hAt(c.x, c.z - 1.5)) - 0.8;   // (the lowest ground round it, and well in: the drawn ground is a coarser grid on a steep drop) S.box(c.x, g, c.z, 0.16, c.y + 0.75 - g, 0.16); }
+            S.color('#6f6a62'); for (let k = 0; k < Math.max(1, Math.round(len / 4)); k++) { const t = k / Math.max(1, Math.round(len / 4)); const c = a.clone().lerp(b, t); const hAt = (x, z) => L?.heightAt?.(x, z) ?? c.y, g = Math.min(c.y - 0.6, hAt(c.x, c.z), hAt(c.x + 1.5, c.z), hAt(c.x - 1.5, c.z), hAt(c.x, c.z + 1.5), hAt(c.x, c.z - 1.5)) - 0.8; /* (the lowest ground round it, and well in: the drawn ground is a coarser grid on a steep drop) */ S.box(c.x, g, c.z, 0.16, c.y + 0.75 - g, 0.16); }
             S.color('#a9acae'); S.beam(a.clone().setY(a.y + 0.55), b.clone().setY(b.y + 0.55), 0.06, 0.32);
             S.color('#6b5037'); S.beam(a.clone().setY(a.y + 0.82), b.clone().setY(b.y + 0.82), 0.12, 0.1);
           } else {
