@@ -51,6 +51,9 @@ def main():
     # the hero placements (built by longvalley-landmarks.js; each with what its builder needs)
     for spec in placements():
         out['landmarks'].append(spec)
+    # the Blender kits the models use (tools/blender/longvalley/<area>.py → models/longvalley/<area>.json)
+    kd = os.path.join(ROOT, 'models', 'longvalley')
+    out['kits'] = [f'models/longvalley/{f}' for f in sorted(os.listdir(kd)) if f.endswith('.json')] if os.path.isdir(kd) else []
     path = os.path.join(ROOT, 'routes', 'cities', 'longvalley-heroes.json')
     json.dump(out, open(path, 'w'), separators=(',', ':'), ensure_ascii=False)
     print(f"  wrote routes/cities/longvalley-heroes.json: {len(out['landmarks'])} landmarks")
