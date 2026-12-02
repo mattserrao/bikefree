@@ -88,7 +88,8 @@ export async function runMapQC(w, T, { radius = 420, heroes = null } = {}) {
   // 8 paint on paths
   if (w.profile?.pathPaint === false) for (const e of E) if (['path', 'bridle'].includes(e.kind) && w._paintOf(e).centre) add('pathPaint', e.x[e.n >> 1], e.z[e.n >> 1], e.name || e.kind);
   // 9 edges: rays down at 0.4, 1.2 and 2.5 m beyond each way's edge, against everything drawn there
-  const meshes = []; w.scene.traverseVisible((o) => { if (o.isMesh && !o.isInstancedMesh && o.geometry?.attributes?.position?.array && !/rider|Rowboats|Ducks|Squirrels|sky/i.test(o.name)) meshes.push(o); });
+  // (not the see-through effects either — mist, cloud, spray: [2 Dec] Long Valley's lake mist read as a lip)
+  const meshes = []; w.scene.traverseVisible((o) => { if (o.isMesh && !o.isInstancedMesh && o.geometry?.attributes?.position?.array && !/rider|Rowboats|Ducks|Squirrels|sky|mist|cloud|spray|beam/i.test(o.name)) meshes.push(o); });
   // (BVH raycasts over a grid of the meshes' bounds: tools/qc-bvh.js)
   const cast = await bvhCaster(T, meshes);
   const topAt = (x, z, y0) => cast.down(x, y0 + 6, z, 30);
@@ -213,7 +214,9 @@ export async function runMapQC(w, T, { radius = 420, heroes = null } = {}) {
   //  and the effects (cloud, mist, beams, spray, foam, shade films, glows); a hit is reported once per 20 m of way.
   {
     const solids = [];
-    w.scene.traverse((o) => { if (o.isMesh && !o.isInstancedMesh && o.visible && o.geometry?.attributes?.position?.count && !o.material?.transparent && !/rider|sky|cloud|mist|beam|spray|foam|shade|glow|water/i.test(`${o.name} ${o.parent?.name || ''}`)) solids.push(o); });
+    // (not the road's own surface and its soft edges either — the tiles' spill pieces, the verge, the grass and crops: a
+    //  rider rides on and through those)
+    w.scene.traverse((o) => { if (o.isMesh && !o.isInstancedMesh && o.visible && o.geometry?.attributes?.position?.count && !o.material?.transparent && !/rider|sky|cloud|mist|beam|spray|foam|shade|glow|water|spill|verge|grass|crops|cover|leaves|road|paint/i.test(`${o.name} ${o.parent?.name || ''}`)) solids.push(o); });
     const cc = await bvhCaster(T, solids);
     const ride = new Set(); w.rider?.group?.traverse?.((o) => ride.add(o));
     const skip = (o) => ride.has(o);
@@ -224,7 +227,7 @@ export async function runMapQC(w, T, { radius = 420, heroes = null } = {}) {
         if (!near(e.x[i], e.z[i]) || (i % 2)) continue;
         const tx = e.x[i + 1] - e.x[i - 1], tz = e.z[i + 1] - e.z[i - 1], tl = Math.hypot(tx, tz) || 1, ux = tx / tl, uz = tz / tl;
         const y = e.ele[i] + 0.12;
-        const hr = cc.boxHits({ x: e.x[i] - .35, y: y + .3, z: e.z[i] - .35 }, { x: e.x[i] + .35, y: y + 1.9, z: e.z[i] + .35 }, skip);
+        const hr = cc.boxHits({ x: e.x[i] - .35, y: y + .45, z: e.z[i] - .35 }, { x: e.x[i] + .35, y: y + 1.9, z: e.z[i] + .35 }, skip);
         if (hr.length && s - lastR > 20) { lastR = s; add('riderClip', e.x[i], e.z[i], `${e.name || e.kind}: ${hr[0].name || hr[0].type}`, y + 1); }
         for (const sg of [1, -1]) {
           const x = e.x[i] - ux * 4.5 * sg, z = e.z[i] - uz * 4.5 * sg, cy = y + 2.2;

@@ -235,7 +235,7 @@ def roads(H, S, decks, tunnels):
     for nm, pts in decks:
         dd, ff = line_field([(p[0], p[1]) for p in pts])
         zd = np.interp(ff, np.linspace(0, 1, len(pts)), [p[2] for p in pts])
-        clear = 7.0 if ('Marée' in nm or 'Moulin' in nm) else 16.0
+        clear = 1.5 if 'Écluse' in nm else 7.0 if ('Marée' in nm or 'Moulin' in nm) else 16.0   # (the canal bridge: just over the water)
         mid = 1 - np.abs(2 * ff - 1)   # (deepest mid-span; the abutments meet the ground at the ends)
         cutg = np.minimum(G, zd - clear * smoothstep(0.0, 0.25, mid) - 0.5 * np.maximum(0, dd - 10) * smoothstep(0, .2, mid))
         G = np.where(dd < 60, G + (cutg - G) * smoothstep(12, 35, d), G)   # (not into the approaches or the abutments)

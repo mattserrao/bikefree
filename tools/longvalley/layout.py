@@ -106,7 +106,7 @@ SHORTCUTS = [
     ('Chemin du Moulin', 'tertiary', 'asphalt',
      [J['mill'], (3500, 2600, 30), (3380, 1800, 90), (3200, 1000, 150), (3050, 300, 182), (2900, -400, 175),
       (2650, -1200, 160), (2350, -2000, 148), J['mill_join']],
-     [(0.5, 0.74, 'bridge', 'Pont du Moulin')]),
+     [(0.0, 0.1, 'bridge', 'Pont de l\'Écluse'), (0.5, 0.74, 'bridge', 'Pont du Moulin')]),   # ([2 Dec, QC edgeLip] Mill Lane leaves the towpath straight over the canal: a bridge, not the water at its edge)
     # S2 Lakeshore Gorge: from the lake down its outflow's gorge through the central ridge to the descent
     ('Route des Gorges', 'tertiary', 'asphalt',
      [J['lake_w'], (10950, 3200, 386), (10700, 2400, 370), (10150, 1650, 352), (9500, 1100, 340), (8900, 450, 332),

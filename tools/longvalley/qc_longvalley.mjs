@@ -8,7 +8,8 @@
 //                  the spans are written to tools/longvalley/rails.json, and the map's parapets (lv_rails,
 //                  js/world/toolbox/city/longvalley/common.js) are built from that list — the check passes only when
 //                  every drop has its rail (the fixer: --write-rails)
-//   bridgeDeck     the ground under each deck's middle at least 5 m below it (a bridge over something)
+//   bridgeDeck     the ground under each deck's middle at least 5 m below it (a bridge over something; 0.5 m for a
+//                  short one, under 70 m, over the canal or a stream)
 //   tunnelCover    the hill over each tunnel's middle at least 6 m above its road
 //   lakeBank       the lake's banks above its level all round (no water spilling out of its bowl)
 //   waterOverWay   no way below the sea (0 m + 0.8) or in the lake
@@ -83,7 +84,9 @@ export function runChecks({ writeRails = false } = {}) {
       for (let i = Math.round(a + (b - a) / 3); i <= Math.round(b - (b - a) / 3); i++) low = Math.min(low, e.ele[i] - ground(e.lat[i], e.lon[i]));
       const tunnel = low < -4;   // (a deck under the ground: a tunnel, the hill over it)
       if (tunnel) { if (-low < 6) add('tunnelCover', 'fail', [e.lat[a], e.lon[a]], `${e.name}: ${(-low).toFixed(1)} m of hill over the bore`); }
-      else if (low < 5) add('bridgeDeck', 'fail', [e.lat[a], e.lon[a]], `${e.name} samples ${a}–${b}: the ground ${low.toFixed(1)} m under the deck's middle`);
+      // (a short bridge — under 70 m: over the canal, a stream — needs only to clear its channel, which the 24 m ground
+      //  grid can't resolve: half a metre)
+      else if (low < ((b - a) * 10 < 70 ? 0.5 : 5)) add('bridgeDeck', 'fail', [e.lat[a], e.lon[a]], `${e.name} samples ${a}–${b}: the ground ${low.toFixed(1)} m under the deck's middle`);
     }
     // ways in the water
     for (let i = 0; i <= e.n; i++) {
