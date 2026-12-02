@@ -1,0 +1,71 @@
+#!/usr/bin/env node
+// Long Valley's Blender kits, checked (Project doc claude/long-valley-plan.md §5 assetLint) — offline, in `npm test`:
+// every asset in models/longvalley/*.json
+//   foot      its pivot on the ground: the lowest point within FOOT_M of 0 (pieces hung or set into the ground are listed
+//             in OFF_GROUND with why)
+//   scale     real size: taller than 0.15 m and no taller than MAX_H, no wider than MAX_W (a 1.8 m person is the yardstick:
+//             a door, a boat, a lighthouse are each checked against their own range in RANGE)
+//   lods      each LOD no heavier than the one before (lod1 ≤ lod0, lod2 ≤ lod1)
+//   budget    no asset over MAX_TRIS triangles at full detail; no kit file over MAX_MB
+//   normals   unit normals (the packed bytes about 127 long)
+//   names     no asset name in two kits (they load into one namespace)
+//
+//   node tools/longvalley/asset_lint.mjs
+import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = fileURLToPath(new URL('../../', import.meta.url));
+export const FOOT_M = 1.5, MAX_H = 80, MAX_W = 120, MAX_TRIS = 60000, MAX_MB = 2;
+// assets whose foot is meant off zero (their builders place them by another point)
+export const OFF_GROUND = {
+  lv_lighthouse: 'its terrace footing goes 9 m into the headland slope',
+  lv_stack1: 'sea stacks stand in 10 m of water', lv_stack2: 'sea stacks stand in 10 m of water', lv_stack3: 'sea stacks stand in 10 m of water',
+  lv_portal: "a Sky Bridge tower's piers run 8 m down the fin", lv_anchor: 'a cable anchorage, sunk into the rock', lv_fort: "the ruin's footing follows the knoll down 4 m",
+  lv_liftbridge: 'its abutments stand in the canal basin', lv_jetty: 'its piles stand in the lake', lv_boathouse: 'half in the water, on piles',
+};
+// real-size ranges (m) by name: [min height, max height]
+export const RANGE = { lv_lighthouse: [20, 45], lv_boat: [1.5, 12], lv_gate: [2, 9], lv_sign: [1, 6], lv_pine: [3, 25], lv_stall: [2, 5] };
+
+const unpack = (b64, T) => { const b = Buffer.from(b64, 'base64'); return new T(b.buffer, b.byteOffset, b.byteLength / T.BYTES_PER_ELEMENT); };
+
+export function lintKits() {
+  const dir = ROOT + 'models/longvalley/', findings = [], stats = [];
+  const add = (kit, asset, check, note) => findings.push({ kit, asset, check, note });
+  const seen = new Map();   // (one namespace: js/world/toolbox/city/longvalley/kit.js loads every kit into one map)
+  for (const f of readdirSync(dir).filter((f) => f.endsWith('.json'))) {
+    const mb = statSync(dir + f).size / 1e6;
+    if (mb > MAX_MB) add(f, '*', 'budget', `${mb.toFixed(2)} MB > ${MAX_MB}`);
+    const kit = JSON.parse(readFileSync(dir + f, 'utf8')), sc = kit.positionScale || 100;
+    const tris = {};
+    for (const [name, a] of Object.entries(kit.assets)) {
+      if (seen.has(name)) add(f, name, 'names', `also in ${seen.get(name)}: one would replace the other when loaded`); seen.set(name, f);
+      const P = unpack(a.position, Int16Array), N = unpack(a.normal, Int8Array);
+      tris[name] = P.length / 9;
+      if (/-lod\d$/.test(name)) continue;
+      let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+      for (let i = 0; i < P.length; i += 3) { const x = P[i] / sc, y = P[i + 1] / sc, z = P[i + 2] / sc; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
+      let nl = 0; for (let i = 0; i < N.length; i += 3) nl += Math.hypot(N[i], N[i + 1], N[i + 2]); nl /= N.length / 3;
+      const h = y1 - Math.min(0, y0), w = Math.max(x1 - x0, z1 - z0);
+      stats.push({ kit: f, asset: name, tris: tris[name], h: +h.toFixed(1), w: +w.toFixed(1), foot: +y0.toFixed(2) });
+      if (!OFF_GROUND[name] && Math.abs(y0) > FOOT_M) add(f, name, 'foot', `lowest point ${y0.toFixed(2)} m (pivot not on the ground)`);
+      const rk = Object.keys(RANGE).find((k) => name.startsWith(k));
+      if (rk && (h < RANGE[rk][0] || h > RANGE[rk][1])) add(f, name, 'scale', `${h.toFixed(1)} m tall, outside ${RANGE[rk][0]}–${RANGE[rk][1]} m for ${rk}`);
+      else if (h < 0.15 || h > MAX_H || w > MAX_W) add(f, name, 'scale', `${h.toFixed(1)} m tall, ${w.toFixed(1)} m wide`);
+      if (tris[name] > MAX_TRIS) add(f, name, 'budget', `${tris[name]} triangles > ${MAX_TRIS}`);
+      if (nl < 100 || nl > 135) add(f, name, 'normals', `mean packed normal length ${nl.toFixed(0)} (≈127 expected)`);
+    }
+    for (const name of Object.keys(tris)) {
+      const m = name.match(/^(.*)-lod(\d)$/); if (!m) continue;
+      const prev = +m[2] === 1 ? m[1] : `${m[1]}-lod${+m[2] - 1}`;
+      if (tris[prev] != null && tris[name] > tris[prev]) add(f, name, 'lods', `${tris[name]} triangles > ${prev}'s ${tris[prev]}`);
+    }
+  }
+  return { findings, stats };
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+  const { findings, stats } = lintKits();
+  for (const s of stats) console.log(`  ${s.kit.padEnd(11)} ${s.asset.padEnd(26)} ${String(s.tris).padStart(6)} tris  ${String(s.h).padStart(6)} m tall  ${String(s.w).padStart(6)} m wide  foot ${s.foot}`);
+  console.log(`assetLint: ${findings.length} findings`); for (const f of findings) console.log(`  ${f.check} ${f.kit} ${f.asset}: ${f.note}`);
+  process.exit(findings.length ? 1 : 0);
+}

@@ -603,7 +603,8 @@ export class TreeEngine {
    *  every card rewritten); the new buffers go up whole on the next draw. */
   _growImpostors(need) {
     const cap = Math.ceil(need * 1.5), A = this.impGeo.attributes;
-    const grow = (name, k, dyn) => { const a = new Float32Array(cap * k); a.set(this[name]); this[name] = a; const at = new THREE.InstancedBufferAttribute(a, k); if (dyn) at.setUsage(THREE.DynamicDrawUsage); this.impGeo.setAttribute(name, at); };
+    const grow = (name, k, dyn) => { const a = new Float32Array(cap * k); if (this[name]) a.set(this[name]); this[name] = a;   // ([2 Dec] an array not made yet: a set(null) threw — seen at Long Valley's orchards)
+      const at = new THREE.InstancedBufferAttribute(a, k); if (dyn) at.setUsage(THREE.DynamicDrawUsage); this.impGeo.setAttribute(name, at); };
     grow('iA', 4); grow('iB', 4); grow('iT', 1); grow('iS', 2, true); grow('iC', 1); grow('iL', 2); grow('iH', 3);
     this.impCap = cap;
     delete this.impGeo._maxInstanceCount;   // (see _rebuildImpostors: three caps the draw at the first count it saw)

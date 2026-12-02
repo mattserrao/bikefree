@@ -162,3 +162,15 @@ test('fixture allée: a planned tree on a crossing path or in a landmark clearin
   assert.equal(r.counts.alleeTrees, '1/2', 'the lawn trees counted; the path and clearing ones left out');
   assert.equal(r.defects.filter((d) => d.check === 'alleeMissing').length, 1);
 });
+
+test('fixture riderClip / cameraClip (graph maps, 2 Dec): a clear way passes; a post in the rider\'s space and a beam at the camera\'s height fail', async () => {
+  const good = await run(world({ roadDeck: true }));
+  assert.equal(good.counts.riderClip, 0); assert.equal(good.counts.cameraClip, 0);
+  const post = await run(world({ roadDeck: true, meshes: [box(0.3, 3, 0.3, 10, 0, 0, 'Post')] }));
+  assert.ok(post.counts.riderClip >= 1, 'the post in the rider\'s way'); assert.match(post.examples.riderClip[0].at(-1), /Post/);
+  const beam = await run(world({ roadDeck: true, meshes: [box(12, 0.5, 8, 20, 2.1, 0, 'Low canopy')] }));
+  assert.equal(beam.counts.riderClip, 0, 'over the rider\'s head');
+  assert.ok(beam.counts.cameraClip >= 1, 'through the chase camera');
+  const bank = await run(world({ roadDeck: true, groundH: (x) => (x > 30 ? 3 : 0) }));
+  assert.ok(bank.counts.cameraClip >= 1, 'the camera in the ground where it rises behind');
+});

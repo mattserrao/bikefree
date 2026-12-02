@@ -1,0 +1,605 @@
+#!/usr/bin/env python3
+"""Long Valley's world data (Project doc claude/long-valley-plan.md, P0): the fictional map's ground, water, land cover,
+buildings and roads, written as the same inputs a real map's build reads — so the whole graph-map pipeline
+(tools/build_map.mjs: build_pgh.py's graph, bridges, smoothing and ground; pgh_city.py's land and buildings; the
+routes; the QC) runs on it unchanged:
+
+    tools/.cache/dem-14-<x>-<y>.png                      the terrain as AWS Terrain Tiles terrarium PNGs (z14)
+    tools/.cache/osm-longvalley/t_<s>_<w>_0.osm          the roads, waters, land use and buildings as OSM XML
+    tools/.cache/worldcover/ESA_…_N42W006_Map.tif        the land cover as an ESA WorldCover tile (only our window set)
+    tools/.cache/longvalley/terrain.npz                  the height field itself (the Blender sculpt reads/writes it)
+
+    python3 tools/longvalley/world.py [--grid-only] [--from-blend]
+      --grid-only    just the height field (the Blender step: tools/blender/longvalley/sculpt.py)
+      --from-blend   take the height field the Blender sculpt saved (tools/.cache/longvalley/terrain-sculpted.npz)
+
+The terrain is sculpted from landforms (valleys carved by their floors' profiles, the central ridge where they meet,
+the east massif and its plateau, the pillar basin, the coast and its cliffs), then fitted to the roads (each road's
+height drawn into the ground round it, cut and fill held to a slope; bridges and tunnels left to the ground below and
+above), then the waters cut in (sea, the river, the canal's pounds, the lake). Seeded: the same build every time.
+"""
+import json, math, os, sys
+import numpy as np
+from scipy import ndimage
+from PIL import Image, ImageDraw
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.join(ROOT, 'tools'))
+import layout as LY
+
+
+CACHE = os.path.join(ROOT, 'tools', '.cache')
+OUT = os.path.join(CACHE, 'longvalley')
+CELL = 10.0
+X0, X1, Y0, Y1 = -3500.0, 16500.0, -9500.0, 9500.0
+NX, NY = int((X1 - X0) / CELL) + 1, int((Y1 - Y0) / CELL) + 1
+LAT0, LON0 = LY.ORIGIN
+KY = 110540.0
+KX = 111320.0 * math.cos(math.radians(LAT0))
+rng = np.random.default_rng(4501)
+
+
+def to_ll(x, y): return LAT0 + y / KY, LON0 + x / KX
+def to_xy(lat, lon): return (lon - LON0) * KX, (lat - LAT0) * KY
+
+
+# ------------------------------------------------------------------ helpers
+XX, YY = np.meshgrid(X0 + np.arange(NX) * CELL, Y0 + np.arange(NY) * CELL)   # [j (y), i (x)]
+
+
+def smoothstep(a, b, v):
+    t = np.clip((v - a) / (b - a), 0, 1)
+    return t * t * (3 - 2 * t)
+
+
+def fbm(octaves=6, base=4000.0, gain=0.5, seed=0):
+    """Value-noise fBm over the grid (−1…1-ish), base = the largest wavelength in metres."""
+    r = np.random.default_rng(seed)
+    out = np.zeros((NY, NX)); amp = 1.0; wl = base; tot = 0
+    for _ in range(octaves):
+        n = max(2, int((X1 - X0) / wl) + 3), max(2, int((Y1 - Y0) / wl) + 3)
+        g = r.uniform(-1, 1, (n[1], n[0]))
+        z = ndimage.zoom(g, ((NY + 2 * (NY / n[1])) / n[1], (NX + 2 * (NX / n[0])) / n[0]), order=3)
+        oy, ox = (z.shape[0] - NY) // 2, (z.shape[1] - NX) // 2
+        out += amp * z[oy:oy + NY, ox:ox + NX]; tot += amp
+        amp *= gain; wl /= 2
+    return out / tot
+
+
+def poly_mask(pts):
+    img = Image.new('L', (NX, NY), 0)
+    ImageDraw.Draw(img).polygon([((x - X0) / CELL, (y - Y0) / CELL) for x, y in pts], fill=1)
+    return np.asarray(img, bool)
+
+
+def line_field(pts, step=5.0):
+    """Distance (m) from every cell to a polyline, and the index (0…1 along) of its nearest point."""
+    P = []
+    for (ax, ay), (bx, by) in zip(pts, pts[1:]):
+        n = max(1, int(math.hypot(bx - ax, by - ay) / step))
+        for k in range(n): P.append((ax + (bx - ax) * k / n, ay + (by - ay) * k / n))
+    P.append(pts[-1])
+    mark = np.zeros((NY, NX), bool); lab = np.zeros((NY, NX), np.int32)
+    for k, (x, y) in enumerate(P):
+        i, j = int(round((x - X0) / CELL)), int(round((y - Y0) / CELL))
+        if 0 <= i < NX and 0 <= j < NY: mark[j, i] = True; lab[j, i] = k + 1
+    d, ind = ndimage.distance_transform_edt(~mark, return_indices=True)
+    f = lab[ind[0], ind[1]] - 1
+    return d * CELL, f / max(1, len(P) - 1)
+
+
+def profile(f, stops):
+    """A height along a line by its fraction f (stops: [(f, h), …])."""
+    fs, hs = zip(*stops)
+    return np.interp(f, fs, hs)
+
+
+# ------------------------------------------------------------------ the landforms
+SEA_POLY = [(-3500, 9500), (300, 9500), (200, 6000), (110, 4300), (250, 3700), (370, 3320), (290, 2960), (380, 2620), (430, 2250),
+            (385, 1880), (295, 1500), (165, 1150), (25, 860), (-150, 780), (-450, 570), (-800, 360), (-1060, 120), (-1090, -150),
+            (-910, -470), (-660, -720), (-300, -1170), (100, -1680), (600, -2180), (1200, -2680), (1900, -3080), (2550, -3500),
+            (2900, -3720), (3350, -3720), (3700, -3850), (4400, -4900), (5200, -6400), (5900, -9500), (-3500, -9500)]
+
+
+def road_samples():
+    """Every road's samples: (x, y, z, kind flags) with bridges' and tunnels' samples marked."""
+    rows, decks, tunnels = [], [], []
+    for road in LY.ROADS:
+        name, kind, surf, P, spans, s = LY.sample_road(road)
+        hw = {'secondary': 5.5, 'tertiary': 4.5, 'residential': 3.8}.get(kind, 4)
+        sky = 1 if name.startswith('Route des Ponts') else 0
+        coast_ = 1 if name in ('Corniche', 'Montée du Phare', 'Lighthouse Road') else 0
+        skip = np.zeros(len(P), int)
+        for a, b, k, nm in spans:
+            skip[a + 1:b] = 1 if k == 'bridge' else 2   # (the ends stay: the abutments and portals at the road's own height)
+            (decks if k == 'bridge' else tunnels).append((nm, P[a:b + 1]))
+        for i, (x, y, z) in enumerate(P):
+            rows.append((x, y, z, hw, sky, coast_, skip[i]))
+    return np.array(rows), decks, tunnels
+
+
+def membrane(fixed, values, init, iters=(2500, 400)):
+    """Laplace interpolation (the ground as a stretched sheet pinned at the roads, the sea and the lake): SOR on a
+    40 m grid, then a finer pass at 10 m."""
+    def solve(F, V, U, n, omega):
+        U = np.where(F, V, U).astype(np.float64)
+        jj_, ii_ = np.indices(U.shape)
+        red = (jj_ + ii_) % 2 == 0
+        upd = [red & ~F, ~red & ~F]
+        for _ in range(n):
+            for m in upd:
+                P = np.pad(U, 1, mode='edge')
+                avg = 0.25 * (P[:-2, 1:-1] + P[2:, 1:-1] + P[1:-1, :-2] + P[1:-1, 2:])
+                U[m] += omega * (avg[m] - U[m])
+        return U
+    k = 4
+    ny, nx = (NY + k - 1) // k, (NX + k - 1) // k
+    pad = lambda A: np.pad(A, ((0, ny * k - NY), (0, nx * k - NX)), mode='edge')
+    Fc = pad(fixed).reshape(ny, k, nx, k).any(axis=(1, 3))
+    Vs = pad(np.where(fixed, values, 0)).reshape(ny, k, nx, k).sum(axis=(1, 3))
+    Ns = pad(fixed.astype(float)).reshape(ny, k, nx, k).sum(axis=(1, 3))
+    Vc = np.where(Fc, Vs / np.maximum(Ns, 1), 0)
+    Uc = pad(init)[::k, ::k][:ny, :nx]
+    Uc = solve(Fc, Vc, Uc, iters[0], 1.85)
+    U = ndimage.zoom(Uc, k, order=1)[:NY, :NX]
+    return solve(fixed, values, U, iters[1], 1.6)
+
+
+def landforms():
+    n1 = fbm(6, 6000, 0.5, 11); n2 = fbm(5, 1500, 0.55, 12); ridged = 1 - np.abs(fbm(5, 2500, 0.5, 13))
+    S, decks, tunnels = road_samples()
+    sea = poly_mask(SEA_POLY)
+    dsea = ndimage.distance_transform_edt(~sea) * CELL
+    fixed = np.zeros((NY, NX), bool); vals = np.zeros((NY, NX))
+    # the roads (not their bridges and tunnels: the ground runs on under and over those)
+    on = S[:, 6] == 0
+    ii = np.clip(np.round((S[on, 0] - X0) / CELL).astype(int), 0, NX - 1); jj = np.clip(np.round((S[on, 1] - Y0) / CELL).astype(int), 0, NY - 1)
+    fixed[jj, ii] = True; vals[jj, ii] = S[on, 2] - 0.3
+    # the sea: its floor; the coast's edge at its shore height (low in the bay and the north, cliff tops south of the headland)
+    cliffy = (YY < -560) & (XX < 3500)
+    # (the cliff tops a little under the Corniche beside them: the ground falls from the road to the edge, so the sea is
+    #  in view the whole way along)
+    cliff_top = np.interp(YY, [-4000, -3380, -2720, -2400, -1950, -1500, -1050, -560], [120, 135, 112, 96, 82, 58, 40, 24]) + 5 * n2
+    shore = sea & ~ndimage.binary_erosion(sea, iterations=1)
+    land_edge = ~sea & ndimage.binary_dilation(sea, iterations=1)
+    fixed |= sea; vals = np.where(sea, -6.0, vals)
+    fixed |= land_edge; vals = np.where(land_edge, np.where(cliffy, cliff_top, 1.8), vals)
+    # the lake at its level
+    (cx0, cy0), a, b, lvl = LY.LAKE['c'], LY.LAKE['a'], LY.LAKE['b'], LY.LAKE['level']
+    lake_r = np.hypot((XX - cx0) / a, (YY - cy0) / b)
+    fixed |= lake_r < 1.0; vals = np.where(lake_r < 1.0, lvl - 1.0, vals)
+    # the pillar basin's floor (away from the fins the road runs on)
+    basin = poly_mask(LY.BASIN)
+    rm = np.zeros((NY, NX), bool); rl = np.full((NY, NX), -1, np.int64)
+    ri = np.clip(np.round((S[:, 0] - X0) / CELL).astype(int), 0, NX - 1); rj = np.clip(np.round((S[:, 1] - Y0) / CELL).astype(int), 0, NY - 1)
+    rm[rj, ri] = True; rl[rj, ri] = np.arange(len(S))
+    droad, rind = ndimage.distance_transform_edt(~rm, return_indices=True)
+    droad = droad * CELL
+    near_k = rl[rind[0], rind[1]]
+    near_coast, near_sky = S[near_k, 5] > 0, S[near_k, 4] > 0
+    bfix = basin & (droad > 70)
+    fixed |= bfix; vals = np.where(bfix, LY.BASIN_FLOOR + 20 * n2, vals)
+    # the box's far edges: the land's own height (rising to the east)
+    far = np.interp(XX, [-3500, 0, 4000, 9000, 12000, 16500], [-40, 120, 300, 620, 950, 1250])
+    edge = np.zeros((NY, NX), bool); edge[[0, -1], :] = True; edge[:, [0, -1]] = True
+    fixed |= edge & ~sea; vals = np.where(edge & ~sea, far + 150 * smoothstep(4000, 8000, np.abs(YY)), vals)
+    M = membrane(fixed, vals, far)
+    # hills: rising away from the roads — each road gets its valley, the ridges stand where valleys meet
+    hmax = np.interp(XX, [-1000, 1000, 4000, 8000, 11000, 14000], [70, 150, 260, 380, 430, 380]) * (0.75 + 0.45 * (n1 + 0.4 * ridged))
+    w = np.interp(XX, [0, 5000, 12000], [420, 520, 480])
+    hill = hmax * (1 - np.exp(-(np.maximum(0, droad - 8) / w) ** 1.5))
+    hill *= smoothstep(30, 300, dsea) * (lake_r > 1.3)
+    hill *= np.where(basin, 0.0, 1.0)
+    # (the cliff and headland roads run along a slope, not up a valley of their own: their hills only on the land side,
+    #  and low — the sea side falls away)
+    hill *= np.where(near_coast, 0.12 * smoothstep(250, 600, dsea), 1.0)
+    H = M + hill + 6 * n2 * smoothstep(20, 80, droad)
+    # the cliffs: a face from the cliff top down to the sea floor within ~35 m
+    face = cliffy & ~sea & (dsea < 40)
+    H = np.where(face, np.minimum(H, -4 + (H + 4) * smoothstep(6, 38, dsea)), H)
+    H = np.where(sea, np.minimum(H, -6 - 0.02 * ndimage.distance_transform_edt(sea) * CELL).clip(-60, None), H)
+    return H, n2, sea, dsea, S, decks, tunnels, droad
+
+
+def _mark(xs, ys):
+    m = np.zeros((NY, NX), bool)
+    ii = np.clip(np.round((xs - X0) / CELL).astype(int), 0, NX - 1); jj = np.clip(np.round((ys - Y0) / CELL).astype(int), 0, NY - 1)
+    m[jj, ii] = True
+    return m
+
+
+def roads(H, S, decks, tunnels):
+    """Fit the ground to the roads: flat under them, cut and fill held to a slope out to the ground round them (the
+    Sky Bridges' fins steep, the cliff road's sides steeper than the valleys'). Bridges' and tunnels' samples are left out:
+    the ground runs on under and over them — gorges carved under the decks, the hill kept over the bore."""
+    on = S[:, 6] == 0
+    R = S[on]
+    mark = np.zeros((NY, NX), bool); lab = np.full((NY, NX), -1, np.int64)
+    ii = np.clip(np.round((R[:, 0] - X0) / CELL).astype(int), 0, NX - 1); jj = np.clip(np.round((R[:, 1] - Y0) / CELL).astype(int), 0, NY - 1)
+    mark[jj, ii] = True; lab[jj, ii] = np.arange(len(R))
+    d, ind = ndimage.distance_transform_edt(~mark, return_indices=True)
+    d = d * CELL
+    k = lab[ind[0], ind[1]]
+    zr, hw, sky, cst = R[k, 2], R[k, 3], R[k, 4], R[k, 5]
+    fill = np.where(sky > 0, 3.0, np.where(cst > 0, 1.0, 0.7))   # the drop per metre beside the road an embankment may have
+    cut = np.where(sky > 0, 1.6, 0.85)
+    near = 1 - smoothstep(hw + 1.5, hw + 18, d)
+    G = H * (1 - near) + zr * near
+    G = np.minimum(G, zr + 0.6 + cut * np.maximum(0, d - hw - 1))
+    G = np.maximum(G, zr - 0.4 - fill * np.maximum(0, d - hw - 1))
+    w = smoothstep(300, 450, d)
+    G = G * (1 - w) + H * w
+    roads.d_onroad = d
+    for nm, pts in decks:
+        dd, ff = line_field([(p[0], p[1]) for p in pts])
+        zd = np.interp(ff, np.linspace(0, 1, len(pts)), [p[2] for p in pts])
+        clear = 1.5 if 'Écluse' in nm else 7.0 if ('Marée' in nm or 'Moulin' in nm) else 16.0   # (the canal bridge: just over the water)
+        mid = 1 - np.abs(2 * ff - 1)   # (deepest mid-span; the abutments meet the ground at the ends)
+        cutg = np.minimum(G, zd - clear * smoothstep(0.0, 0.25, mid) - 0.5 * np.maximum(0, dd - 10) * smoothstep(0, .2, mid))
+        G = np.where(dd < 60, G + (cutg - G) * smoothstep(12, 35, d), G)   # (not into the approaches or the abutments)
+    for nm, pts in tunnels:
+        dd, ff = line_field([(p[0], p[1]) for p in pts])
+        zt = np.interp(ff, np.linspace(0, 1, len(pts)), [p[2] for p in pts])
+        hump = np.maximum(G, zt + 26 * smoothstep(0, .12, 1 - np.abs(2 * ff - 1)) - 0.22 * dd)
+        keep = smoothstep(25, 60, d)   # (the roads either side of the bore keep their own height, and their portals' ground)
+        G = np.where(dd < 180, G + (hump - G) * keep, G)
+    return G
+
+
+def gorges(G, n2):
+    """The rivers' cuts, after the roads: the ravine under the aqueduct (and its flat run to the harbour), la Vive's gorge
+    below the descent, la Bonne's side gorge under the viaduct. Each starts above the ground (no cut) and deepens."""
+    don = getattr(roads, 'd_onroad', None)
+    keep = 1.0 if don is None else smoothstep(14, 40, don)   # (the roads, their abutments and their banks keep their height)
+    def cut(line, stops, wall, bottom):
+        d, f = line_field(line)
+        floor = profile(f, stops)
+        d = np.maximum(0, d + 18 * n2)   # (the walls wander)
+        cg = np.minimum(G, floor + wall(np.maximum(0, d - bottom)))
+        return G + (cg - G) * keep
+    G = cut(LY.RIVER, [(0, 420), (.12, 140), (.2, 40), (.28, 3), (.33, -2), (1, -2.5)], lambda d: 0.62 * d ** 1.08, 12)
+    G = cut(LY.VIVE, LY.VIVE_FLOOR, lambda d: 0.55 * d ** 1.08, 10)
+    G = cut(LY.BONNE, [(0, 950), (.45, 700), (.7, 585), (1, 548)], lambda d: 0.8 * d ** 1.05, 9)
+    return G
+
+
+def waters(G, sea):
+    """The river's channel, the canal's channel and its pounds, the lake's bowl. Returns the pools (level + box)."""
+    pools = []
+    # the river: a channel to −2 m (the sea fills it: its water is the sea's plane)
+    d, f = line_field(LY.RIVER)
+    width = np.interp(f, [0, .3, .36, 1], [6, 9, 14, 18])
+    bed = np.interp(f, [0, .2, .3, 1], [100, 30, -2.0, -2.5])
+    G = np.where(d < width, np.minimum(G, bed), np.where(d < width + 8, np.minimum(G, bed + (d - width) * 0.6 + 0.0 + np.maximum(0, 0)), G))
+    # the canal: 12 m south of the towpath, 14 m wide, 2.5 m deep; the towpath at its pound's level + 1 m
+    tow = [r for r in LY.LOOP if r[0] == 'Canal Towpath'][0]
+    _, _, _, P, spans, _ = LY.sample_road(tow)
+    chan = []
+    for i in range(1, len(P) - 1):
+        x, y, _ = P[i]; dx, dy = P[i + 1][0] - P[i - 1][0], P[i + 1][1] - P[i - 1][1]; L = math.hypot(dx, dy) or 1
+        nx, ny = dy / L, -dx / L   # right of travel (east-bound): south
+        chan.append((x + nx * 12, y + ny * 12))
+    d, f = line_field(chan)
+    cx = np.interp(f, np.linspace(0, 1, len(chan)), [c[0] for c in chan])
+    for x0, x1, lvl in LY.POUNDS:
+        m = (cx >= x0) & (cx < x1) & (d < 7)
+        G = np.where(m, np.minimum(G, lvl - 2.5), G)
+        bank = (cx >= x0) & (cx < x1) & (d >= 7) & (d < 30)
+        G = np.where(bank, np.maximum(G, lvl + 0.7), G)
+        sel = [c for c in chan if x0 <= c[0] < x1]
+        if not sel: continue
+        xs, ys = [c[0] for c in sel], [c[1] for c in sel]
+        s_, w_ = to_ll(min(xs) - 9, min(ys) - 9); n_, e_ = to_ll(max(xs) + 9, max(ys) + 9)
+        pass   # (the canal's water: a ribbon under the towpath, longvalley-heroes.json — not a pool)
+    # the lake: an elliptical bowl, 22 m deep; its banks held above its level
+    (cx0, cy0), a, b, lvl = LY.LAKE['c'], LY.LAKE['a'], LY.LAKE['b'], LY.LAKE['level']
+    r = np.hypot((XX - cx0) / a, (YY - cy0) / b)
+    G = np.where(r < 1, np.minimum(G, lvl - 22 * (1 - r ** 2) - 0.6), G)
+    G = np.where((r >= 1) & (r < 1.45), np.maximum(G, lvl + 0.6 + (r - 1) * 6), G)
+    s_, w_ = to_ll(cx0 - a - 8, cy0 - b - 8); n_, e_ = to_ll(cx0 + a + 8, cy0 + b + 8)
+    pools.append({'name': LY.LAKE['name'], 'level': lvl, 'box': [round(s_, 5), round(w_, 5), round(n_, 5), round(e_, 5)], 'dam': False})
+    return G, pools, chan
+
+
+def landcover(G, sea, dsea, S):
+    """WorldCover classes: 80 water, 10 trees, 20 shrubland, 30 grassland, 40 cropland, 50 built-up, 60 bare."""
+    gy, gx = np.gradient(G, CELL)
+    slope = np.hypot(gx, gy)
+    n = fbm(5, 1200, 0.55, 21)
+    L = np.full((NY, NX), 30, np.uint8)   # meadow
+    forest = (G > 40) & (G < 840 + 60 * n) & ((n > 0.12) | ((slope > 0.35) & (n > -0.25)))
+    L[forest] = 10
+    # the Hollow Forest (the forest road's valley): closed old growth
+    hollow = poly_mask([(8500, 3800), (8900, 5400), (10000, 5700), (11000, 4600), (11100, 3700), (10600, 3500), (9300, 3900)])
+    L[hollow] = 10
+    # the orchards and the harbour's fields: the valley floor
+    def near(name, r, f0=0.0, f1=1.0):
+        rd = [r_ for r_ in LY.ROADS if r_[0] == name][0]
+        _, _, _, P, _, s_ = LY.sample_road(rd)
+        L_ = s_[-1]; pts = [(p[0], p[1]) for p, si in zip(P, s_) if f0 * L_ <= si <= f1 * L_]
+        d, _ = line_field(pts[::4])
+        return d < r * (1 + 0.35 * n)
+    orch = near('Route des Vergers', 420) & (G < 175) & (slope < .35)
+    L[orch] = 30   # ([2 Dec] grass under the orchards' trees (lv_orchards), not a cereal crop)
+    fields = (near('Canal Towpath', 380) | near('Quai des Lanternes', 300, .7, 1)) & (G < 80) & (slope < .2)
+    L[fields & (n > -0.25)] = 40
+    # the vineyards: Valley B's lower slopes, both sides of the road between the viaduct and the hamlet
+    vine = near('Route des Vignes', 380, .4, .92) & (G < 720) & (slope < .6) & (G > 150)
+    L[vine] = 40
+    # coastal heath on the headland and the cliff tops
+    # (WorldCover's shrubland draws as woods on these maps: the coast's open heath and turf is grassland — the sea stays
+    #  in view from the cliff road and the headland)
+    heath = (dsea < 650) & (G > 15) & ((YY < 700) | (YY > 5000))
+    L[heath] = 30
+    L[(dsea < 450) & (YY < 700) & (YY > -900) & (XX < 0)] = 30   # (the headland's turf round the lighthouse)
+    # alpine meadow on the plateau, rock on the cliffs and in the basin
+    L[(G > 860) & (n > -0.4)] = 30
+    L[slope > 0.95] = 60
+    basin = poly_mask(LY.BASIN)
+    L[basin & (n > 0.15)] = 10
+    L[basin & (n <= 0.15)] = 60
+    # towns
+    for poly in TOWNS.values(): L[poly_mask(poly)] = 50
+    L[sea] = 80
+    (cx0, cy0), a, b = LY.LAKE['c'], LY.LAKE['a'], LY.LAKE['b']
+    L[np.hypot((XX - cx0) / a, (YY - cy0) / b) < 1] = 80
+    return L
+
+
+TOWNS = {
+    'Port Lantern': [(330, 1150), (720, 1250), (760, 2700), (380, 2700), (250, 1500)],
+    'Pommeraye': [(7950, 3550), (8650, 3600), (8650, 4000), (7950, 3950)],
+    'Vignes-Hautes': [(5250, -3350), (5800, -3350), (5800, -2900), (5250, -2900)],
+}
+
+
+def buildings(S):
+    """Footprints (x, y rings) with tags: the harbour town, the orchard village, the vineyard hamlet, farms."""
+    r = np.random.default_rng(77)
+    out = []
+    road_pts = S[:, :2]
+    from scipy.spatial import cKDTree
+    T = cKDTree(road_pts)
+
+    def rect(cx, cy, w, h, ang):
+        c, s = math.cos(ang), math.sin(ang)
+        return [(cx + c * dx - s * dy, cy + s * dx + c * dy) for dx, dy in ((-w / 2, -h / 2), (w / 2, -h / 2), (w / 2, h / 2), (-w / 2, h / 2))]
+
+    def along(road_name, f0, f1, side, off, gap, depth, kind, levels, start=0):
+        rd = [r_ for r_ in LY.ROADS if r_[0] == road_name][0]
+        _, _, _, P, _, s = LY.sample_road(rd)
+        L = s[-1]; t = f0 * L
+        while t < f1 * L:
+            i = min(len(P) - 2, next(k for k, v in enumerate(s) if v >= t))
+            x, y, _ = P[i]; dx, dy = P[i + 1][0] - x, P[i + 1][1] - y; l = math.hypot(dx, dy) or 1
+            ang = math.atan2(dy, dx)
+            nx, ny = -dy / l * side, dx / l * side
+            w = r.uniform(*gap)
+            cx, cy = x + nx * (off + depth / 2), y + ny * (off + depth / 2)
+            dmin, _ = T.query((cx, cy))
+            if dmin > off - 1:
+                out.append({'ring': rect(cx, cy, w - 1.2, depth * r.uniform(.85, 1.1), ang), 'tags': {'building': kind, 'building:levels': str(r.choice(levels))}})
+            t += w
+    # Port Lantern: the quay's row of houses (sea on the other side), Rue Haute both sides, the market hall
+    along('Quai des Lanternes', 0.12, 0.58, -1, 9, (8, 11), 11, 'house', [2, 3, 3])
+    along('Rue Haute', 0.08, 0.9, 1, 7.5, (9, 14), 10, 'house', [2, 3])
+    out.append({'ring': rect(560, 2080, 34, 18, math.radians(85)), 'tags': {'building': 'retail', 'name': 'Halle aux Poissons', 'building:levels': '1'}})
+    out.append({'ring': rect(700, 1700, 26, 12, math.radians(80)), 'tags': {'building': 'church', 'name': 'Notre-Dame-des-Flots', 'building:levels': '3'}})
+    # Pommeraye: both sides of the orchard road through the village
+    along('Route des Vergers', 0.7, 0.86, 1, 8, (10, 16), 11, 'house', [2, 2, 3])
+    along('Route des Vergers', 0.72, 0.84, -1, 8, (11, 18), 11, 'house', [2, 3])
+    out.append({'ring': rect(8250, 3860, 24, 11, math.radians(20)), 'tags': {'building': 'church', 'name': 'Saint-Fiacre', 'building:levels': '3'}})
+    # Vignes-Hautes: the hamlet round the winery
+    along('Route des Vignes', 0.725, 0.79, 1, 8, (9, 15), 12, 'house', [2, 2])
+    along('Route des Vignes', 0.725, 0.79, -1, 9, (10, 16), 12, 'house', [1, 2])
+    out.append({'ring': rect(5560, -3010, 30, 16, math.radians(-15)), 'tags': {'building': 'industrial', 'name': 'Cave des Brumes', 'building:levels': '2'}})
+    # farms in Valley A and B: a farmhouse and a barn, 50–120 m off the road
+    for (fx, fy) in [(2900, 3420), (4900, 3400), (5400, 2950), (6850, 3150), (7400, 4200), (1400, 3200), (9050, -2500), (7800, -3250), (4600, -2850), (3000, -2900), (1300, -2150)]:
+        a = r.uniform(0, math.pi)
+        dmin, _ = T.query((fx, fy))
+        if dmin < 25: continue
+        out.append({'ring': rect(fx, fy, 14, 10, a), 'tags': {'building': 'farmhouse', 'building:levels': '2'}})
+        out.append({'ring': rect(fx + 26 * math.cos(a + .6), fy + 26 * math.sin(a + .6), 22, 13, a + 1.57), 'tags': {'building': 'barn', 'building:levels': '1'}})
+    # the lighthouse keeper's house is a hero (Wave 1), not a footprint
+    return out
+
+
+# ------------------------------------------------------------------ writers
+def write_osm(S_all, blds, pools, chan, L_unused=None):
+    """One OSM tile covering the whole box (t_<s>_<w>_0.osm): every road (shared junction nodes), the river and canal
+    as waterways, the lake as natural=water, the towns as landuse=residential, the buildings."""
+    folder = os.path.join(CACHE, 'osm-longvalley')
+    os.makedirs(folder, exist_ok=True)
+    for f in os.listdir(folder): os.remove(os.path.join(folder, f))
+    cfg = json.load(open(os.path.join(ROOT, 'tools', 'city', 'longvalley.json')))
+    dx, dy = cfg['osmTile']; w0, s0 = cfg['osmOrigin']
+    nodes, ways = {}, []
+    key = {}
+
+    def node(x, y):
+        k = (round(x * 2), round(y * 2))
+        if k not in key:
+            key[k] = len(key) + 1
+            nodes[key[k]] = to_ll(x, y)
+        return key[k]
+
+    wid = [0]
+
+    def way(pts, tags, closed=False):
+        ids = [node(x, y) for x, y in pts]
+        if closed: ids.append(ids[0])
+        wid[0] += 1
+        ways.append((wid[0], ids, tags))
+
+    for road in LY.ROADS:
+        name, kind, surf, P, spans, s = LY.sample_road(road)
+        _, _, _, pts, _ = road
+        # keep every other sample, plus the control points (the junctions) and the span ends
+        _, idx = LY.catmull(pts, 5.0)
+        keep = set(range(0, len(P), 2)) | set(idx) | {len(P) - 1}
+        cuts = sorted({0, len(P) - 1} | {a for a, b, _, _ in spans} | {b for a, b, _, _ in spans})
+        keep |= set(cuts)
+        for a, b in zip(cuts, cuts[1:]):
+            seg = [P[i] for i in range(a, b + 1) if i in keep]
+            span = next((sp for sp in spans if sp[0] == a and sp[1] == b), None)
+            tags = {'highway': kind, 'name': name, 'surface': surf}
+            if span and span[2] == 'bridge': tags.update({'bridge': 'yes', 'layer': '1', 'bridge:name': span[3]})
+            if span and span[2] == 'tunnel': tags.update({'tunnel': 'yes', 'layer': '-1', 'tunnel:name': span[3]})
+            if name in ('Canal Towpath',): tags['bicycle'] = 'designated'
+            way([(p[0], p[1]) for p in seg], tags)
+    # the waters (lines and areas; the land cover draws them, the pools carry their levels)
+    way([(x, y) for x, y in LY.RIVER], {'waterway': 'river', 'name': 'la Brume'})
+    way(chan[::3], {'waterway': 'canal', 'name': 'Canal des Lanternes'})
+    (cx0, cy0), a, b = LY.LAKE['c'], LY.LAKE['a'], LY.LAKE['b']
+    way([(cx0 + a * math.cos(t), cy0 + b * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 72, endpoint=False)], {'natural': 'water', 'name': LY.LAKE['name']}, closed=True)
+    for nm, poly in TOWNS.items():
+        way(poly, {'landuse': 'residential', 'name': nm}, closed=True)
+    for bl in blds:
+        way(bl['ring'], bl['tags'], closed=True)
+    # the box's one tile (named as build_pgh.py fetches: t_<s>_<w>_<depth>.osm on the config's tile grid)
+    lats = [v[0] for v in nodes.values()]; lons = [v[1] for v in nodes.values()]
+    files = []
+    s_lo = s0 + math.floor((min(lats) - 0.2 - s0) / dy) * dy; w_lo = w0 + math.floor((min(lons) - 0.2 - w0) / dx) * dx
+    # every tile of the grid over the box carries the same content (the readers dedupe by id)
+    tiles = []
+    y = s_lo
+    while y < max(lats) + 0.2:
+        x = w_lo
+        while x < max(lons) + 0.2:
+            tiles.append((round(y, 4), round(x, 4))); x += dx
+        y += dy
+    body = ['<?xml version="1.0" encoding="UTF-8"?>', '<osm version="0.6" generator="tools/longvalley/world.py">']
+    for i, (la, lo) in nodes.items(): body.append(f' <node id="{i}" lat="{la:.7f}" lon="{lo:.7f}" version="1"/>')
+    for i, ids, tags in ways:
+        body.append(f' <way id="{i}" version="1">')
+        body += [f'  <nd ref="{n}"/>' for n in ids]
+        body += [f'  <tag k="{k}" v="{str(v).replace(chr(34), "&quot;").replace("&", "&amp;")}"/>' for k, v in tags.items()]
+        body.append(' </way>')
+    body.append('</osm>')
+    text = '\n'.join(body)
+    # only the tiles holding nodes get the content; the rest an empty map (so the fetcher never goes online)
+    occupied = set()
+    for la, lo in nodes.values(): occupied.add((round(s0 + math.floor((la - s0) / dy) * dy, 4), round(w0 + math.floor((lo - w0) / dx) * dx, 4)))
+    empty = '<?xml version="1.0" encoding="UTF-8"?>\n<osm version="0.6" generator="tools/longvalley/world.py">\n<!-- (no data: the sea or the fictional valley\'s empty hills) -->\n</osm>\n'
+    first = True
+    for (s_, w_) in tiles:
+        path = os.path.join(folder, f't_{s_:.4f}_{w_:.4f}_0.osm')
+        if first and (s_, w_) in occupied or (s_, w_) == min(occupied):
+            open(path, 'w').write(text); first = False
+        else:
+            open(path, 'w').write(empty + ' ' * 220)   # (build_pgh.py takes a cached tile over 200 bytes)
+    print(f'  OSM: {len(nodes)} nodes, {len(ways)} ways over {len(tiles)} tiles → {folder}')
+
+
+def write_dem(G):
+    """The height field as terrarium z14 tiles (and z13/z12 for any tool that falls back to a coarser zoom)."""
+    from citylib.geo import global_px
+    s_, w_ = to_ll(X0, Y0); n_, e_ = to_ll(X1, Y1)
+    count = 0
+    for z in (14, 13, 12):
+        x0, y1p = global_px(s_, w_, z); x1, y0p = global_px(n_, e_, z)
+        for tx in range(int(x0 // 256), int(x1 // 256) + 1):
+            for ty in range(int(y0p // 256), int(y1p // 256) + 1):
+                px = (tx * 256 + np.arange(256) + 0.5)
+                py = (ty * 256 + np.arange(256) + 0.5)
+                n = 2 ** z * 256
+                lon = px / n * 360 - 180
+                lat = np.degrees(np.arctan(np.sinh(np.pi * (1 - 2 * py / n))))
+                LO, LA = np.meshgrid(lon, lat)
+                X, Y = to_xy(LA, LO)
+                fi, fj = (X - X0) / CELL, (Y - Y0) / CELL
+                h = ndimage.map_coordinates(G, [fj, fi], order=1, mode='nearest')
+                outside = (fi < 0) | (fi > NX - 1) | (fj < 0) | (fj > NY - 1)
+                h = np.where(outside & (X < 3000), -40.0, h)
+                v = h + 32768.0
+                r_ = np.floor(v / 256); g_ = np.floor(v - r_ * 256); b_ = np.floor((v - np.floor(v)) * 256)
+                img = np.stack([r_, g_, b_], -1).clip(0, 255).astype(np.uint8)
+                Image.fromarray(img, 'RGB').save(os.path.join(CACHE, f'dem-{z}-{tx}-{ty}.png'))
+                count += 1
+    print(f'  DEM: {count} terrarium tiles (z14, z13, z12) → {CACHE}')
+
+
+def write_worldcover(Lc):
+    """The land cover as the one WorldCover tile the window lies in (N42W006): a tiled, deflated 36000² GeoTIFF that is
+    zero (no data) except over the box."""
+    import tifffile
+    folder = os.path.join(CACHE, 'worldcover'); os.makedirs(folder, exist_ok=True)
+    path = os.path.join(folder, 'ESA_WorldCover_10m_2021_v200_N42W006_Map.tif')
+    top, left, RES = 45.0, -6.0, 1 / 12000
+    T = 1024
+    nt = (36000 + T - 1) // T
+    s_, w_ = to_ll(X0, Y0); n_, e_ = to_ll(X1, Y1)
+    r0, r1 = int((top - n_) / RES), int((top - s_) / RES) + 1
+    c0, c1 = int((w_ - left) / RES), int((e_ - left) / RES) + 1
+
+    def tiles():
+        for bj in range(nt):
+            for bi in range(nt):
+                y0, x0 = bj * T, bi * T
+                if y0 + T < r0 or y0 > r1 or x0 + T < c0 or x0 > c1:
+                    yield np.zeros((T, T), np.uint8); continue
+                rows = y0 + np.arange(T); cols = x0 + np.arange(T)
+                lat = top - (rows + 0.5) * RES; lon = left + (cols + 0.5) * RES
+                LO, LA = np.meshgrid(lon, lat)
+                X, Y = to_xy(LA, LO)
+                i = np.round((X - X0) / CELL).astype(int); j = np.round((Y - Y0) / CELL).astype(int)
+                ok = (i >= 0) & (i < NX) & (j >= 0) & (j < NY)
+                out = np.zeros((T, T), np.uint8)
+                out[ok] = Lc[j[ok], i[ok]]
+                yield out
+    tifffile.imwrite(path, tiles(), shape=(36000, 36000), dtype=np.uint8, tile=(T, T), compression='zlib')
+    print(f'  WorldCover: {path} ({os.path.getsize(path) / 1e6:.1f} MB)')
+
+
+def build_grid():
+    H, n2, sea, dsea, S, decks, tunnels, droad = landforms()
+    G = roads(H, S, decks, tunnels)
+    G = np.where(sea, np.minimum(G, H), G)
+    G = gorges(G, n2)
+    G, pools, chan = waters(G, sea)
+    build_grid.free = smoothstep(30, 140, roads.d_onroad) * (~sea) * (np.hypot((XX - LY.LAKE['c'][0]) / LY.LAKE['a'], (YY - LY.LAKE['c'][1]) / LY.LAKE['b']) > 1.5)
+    build_grid.relief = build_grid.free * smoothstep(500, 1400, dsea) * smoothstep(120, 300, roads.d_onroad)   # (the swells inland only: the coast stays open to the sea)
+    return G, sea, dsea, S, pools, chan
+
+
+def main():
+    os.makedirs(OUT, exist_ok=True)
+    if '--from-blend' in sys.argv:
+        z = np.load(os.path.join(OUT, 'terrain-sculpted.npz'))
+        G = z['G'].astype(np.float64)
+        S, _, _ = road_samples()
+        sea = poly_mask(SEA_POLY); dsea = ndimage.distance_transform_edt(~sea) * CELL
+        _, pools, chan = waters(G.copy(), sea)
+    else:
+        G, sea, dsea, S, pools, chan = build_grid()
+    free = getattr(build_grid, 'free', None)
+    np.savez_compressed(os.path.join(OUT, 'terrain.npz'), G=G.astype(np.float32), x0=X0, y0=Y0, cell=CELL,
+                        free=(free if free is not None else np.zeros_like(G)).astype(np.float32),
+                        relief=getattr(build_grid, 'relief', np.zeros_like(G)).astype(np.float32))
+    print(f'  terrain: {NX} × {NY} cells of {CELL:.0f} m, {G.min():.0f}…{G.max():.0f} m')
+    if '--grid-only' in sys.argv: return
+    Lc = landcover(G, sea, dsea, S)
+    blds = buildings(S)
+    json.dump({'pools': pools}, open(os.path.join(OUT, 'pools.json'), 'w'), indent=1)
+    # the map's config carries the pools (the lake: its level and box) — the build reads them from there
+    cp = os.path.join(ROOT, 'tools', 'city', 'longvalley.json')
+    cfg = json.load(open(cp)); cfg['pools'] = pools
+    json.dump(cfg, open(cp, 'w'), indent=1, ensure_ascii=False); open(cp, 'a').write('\n')
+    write_osm(S, blds, pools, chan)
+    write_dem(G)
+    write_worldcover(Lc)
+    # a preview of the ground (hillshade + land cover) for the review
+    gy, gx = np.gradient(G, CELL)
+    shade = np.clip(0.6 + 0.5 * (-gx * 0.7 + gy * 0.7) / np.sqrt(1 + gx ** 2 + gy ** 2), 0, 1)
+    pal = {80: (60, 110, 150), 10: (60, 100, 60), 20: (150, 140, 90), 30: (140, 170, 100), 40: (200, 180, 110), 50: (190, 120, 110), 60: (170, 160, 150)}
+    rgb = np.zeros((NY, NX, 3))
+    for c, col in pal.items(): rgb[Lc == c] = col
+    img = (rgb * shade[..., None]).clip(0, 255).astype(np.uint8)[::-1]
+    Image.fromarray(img).resize((NX // 2, NY // 2)).save(os.path.join(OUT, 'preview.png'))
+    print(f'  pools: {len(pools)}; buildings: {len(blds)}; preview → {OUT}/preview.png')
+
+
+if __name__ == '__main__':
+    main()

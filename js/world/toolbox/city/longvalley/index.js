@@ -1,0 +1,28 @@
+// Long Valley's landmarks (Project doc claude/long-valley-plan.md; user, 1 Dec 2026): the fictional map's hero models,
+// placed by tools/longvalley/heroes.py (routes/cities/longvalley-heroes.json, models lv_*) and built here with the other
+// landmark models (pgh-landmarks.js) — one file per area, so the three areas are built side by side:
+//
+//   coast.js    the lighthouse and its beam, the harbour (quay, breakwater, boats), the cliffs, the night market
+//   valley.js   the canal's locks and lift bridge, the aqueduct, the orchards, the village, the rail tunnel, the lake
+//   high.js     the Wall (retaining walls, waterfall, KOM), the sandstone pillars, the suspension bridges, the cloud
+//               sea, the vineyards' terraces, the hill fort, the viaduct
+//
+// Each area: areaModels(ctx) → { models: { lv_*(l) }, finish(), tick?(time, dt), setNight?(v) }
+//   ctx: { S (the landmarks' solid MeshBuilder: vertex colours, one draw), glows (night glows: {x, y, z, size, color}),
+//          local(lat, lon) → {x, z}, L (the landscape: heightAt, surfaceH, wayDist, deckNear, poolAt…), host (the
+//          stand-in city scene: host.group to add meshes, host.own(disposable), host.addKeepOut(x, z, r),
+//          host.addGroundCut(x0, z0, x1, z1, w, y), host.kits: the Blender kits (kit.js), host.uniforms.uTime) }
+import { coastModels } from './coast.js';
+import { valleyModels } from './valley.js';
+import { highModels } from './high.js';
+import { commonModels } from './common.js';
+
+export function longvalleyLandmarkModels(ctx) {
+  const parts = [commonModels, coastModels, valleyModels, highModels].map((f) => { try { return f(ctx); } catch (err) { console.warn(`Long Valley landmarks: ${err.message}`); return { models: {} }; } });
+  return {
+    models: Object.assign({}, ...parts.map((p) => p.models)),
+    finish() { for (const p of parts) p.finish?.(); },
+    tick(time, dt) { for (const p of parts) p.tick?.(time, dt); },
+    setNight(v) { for (const p of parts) p.setNight?.(v); },
+  };
+}

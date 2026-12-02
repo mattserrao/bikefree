@@ -20,7 +20,8 @@ test('every graph city has a small thumbnail with a line for each of its preset 
   const config = JSON.parse(read('routes/cities/graph-cities.json'));
   assert.deepEqual(cities.map((c) => c.id), config.map((c) => c.id));
   for (const c of cities) {
-    assert.ok(c.thumb.lines.length > 100, `${c.id}: every road`);
+    // (Long Valley, an authored map: its 18 ways are every road it has)
+    assert.ok(c.thumb.lines.length > (c.id === 'longvalley' ? 10 : 100), `${c.id}: every road`);
     assert.equal(c.thumb.box.length, 4);
     const presets = JSON.parse(read(`routes/cities/${c.id}-presets.json`));
     for (const pr of presets) assert.ok(c.thumb.routes[pr.id]?.length > 3, `${c.id}: ${pr.id}`);

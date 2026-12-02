@@ -130,6 +130,35 @@ export const STYLE_PRESETS = {
     roofs: { slate: .35, lauze: .25, seam: .3, tile: .1 }, forms: { gable: .65, halfHip: .2, hip: .15 },
     pitch: 33, eaveM: .8, rakeM: .6, balconies: .4, galleries: .25, woodpile: .45, sundial: .04, dormers: .15,
   },
+  // Long Valley (fictional, Atlantic-Alpine; user, 1 Dec 2026): the coast's lime-washed houses with slate roofs and
+  // painted shutters (Breton and Galician harbours), the valley's Basque-style houses — white render, red or green
+  // timber, wide low gables — and granite rubble where the walls go bare
+  'atlantic-alpine': {
+    archetypes: { cottage: 1, village: 1, farmhouse: .5, chalet: 0, mazot: 0, block: .05, shed: .8 },
+    schemes: [
+      { wall: '#eeeae0', trim: '#2f5d7c', frame: '#f6f4ee', accent: '#e8e1d2' },   // lime-wash, harbour blue
+      { wall: '#f1ede4', trim: '#3c6b4a', frame: '#f6f4ee', accent: '#e8e1d2' },   // lime-wash, green
+      { wall: '#ebe6dc', trim: '#8a2f2a', frame: '#f6f4ee', accent: '#e6dfd0' },   // Basque white and oxblood
+      { wall: '#e9e3d6', trim: '#2c4a3a', frame: '#f4f1ea', accent: '#d9cfbc' },   // white and bottle green
+      { wall: '#d9d3c8', trim: '#4b5560', frame: '#f2efe8', accent: '#c9c2b4' },   // grey render, slate trim
+      { wall: '#a9a396', trim: '#6b4a35', frame: '#ece6da', accent: '#bdb6a8' },   // bare granite
+    ],
+    walls: { render: .62, rough: .18, rubble: .2 }, plinth: .45, upper: { boards: .12 }, gable: { boards: .08 }, barn: { rubble: .6, boards: .4 },
+    roofs: { slate: .7, tile: .2, seam: .1 }, forms: { gable: .78, halfHip: .12, hip: .1 },
+    pitch: 38, pitchJitter: 6, eaveM: .35, rakeM: .2, surrounds: .55, quoins: .45, shutters: .65, flowerBoxes: .12,
+    balconies: .12, dormers: .22, chimneys: .7, woodpile: .2, sundial: .02, maxFloors: 3,
+  },
+  'atlantic-alpine-farm': {
+    archetypes: { cottage: .4, village: .2, farmhouse: 1.2, chalet: 0, mazot: 0, block: 0, shed: 1 },
+    schemes: [
+      { wall: '#a9a396', trim: '#6b4a35', frame: '#ece6da', accent: '#bdb6a8' },
+      { wall: '#e9e3d6', trim: '#8a2f2a', frame: '#f4f1ea', accent: '#d9cfbc' },
+      { wall: '#b8b1a3', trim: '#3c4a3a', frame: '#ece6da', accent: '#c9c2b4' },
+    ],
+    walls: { rubble: .6, rough: .25, render: .15 }, plinth: .5, barn: { rubble: .5, boards: .5 },
+    roofs: { slate: .6, seam: .3, tile: .1 }, forms: { gable: .7, halfHip: .3 }, pitch: 36, eaveM: .6, rakeM: .4,
+    surrounds: .3, quoins: .5, woodpile: .5, leanTo: .4, hay: .4, trough: .5,
+  },
   // a modern ski resort (L'Alpe d'Huez, Superdévoluy): apartment blocks with balcony bands, newer chalets with
   // stone ground floors and timber above, low roofs, everything kept up
   'ski-resort': {

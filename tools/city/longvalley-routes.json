@@ -1,0 +1,336 @@
+{
+ "note": "Long Valley's rides (tools/pgh_routes.mjs --city longvalley; plan in the Project doc claude/long-valley-plan.md §2). A waypoint: { near: [lat, lon], prefer: [way names] }.",
+ "trails": [
+  "Canal Towpath"
+ ],
+ "routes": [
+  {
+   "id": "lv-loop",
+   "name": "Long Valley Loop",
+   "tags": [
+    "long",
+    "climb",
+    "views",
+    "classic"
+   ],
+   "note": "The whole valley, dawn to night: from the lighthouse through Port Lantern, up the canal and over the aqueduct, the orchards and Pommeraye, the Hollow Forest and the old rail tunnel, the lake, the Wall's 21 hairpins, the Sky Bridges over the sea of cloud, down through the vineyards and home along the cliffs to the lighthouse",
+   "way": [
+    {
+     "near": [
+      44.3,
+      -3.5087861
+     ]
+    },
+    {
+     "near": [
+      44.30778,
+      -3.4992469
+     ],
+     "prefer": [
+      "Lighthouse Road"
+     ]
+    },
+    {
+     "near": [
+      44.3282251,
+      -3.4553162
+     ],
+     "prefer": [
+      "Quai des Lanternes",
+      "Canal Towpath"
+     ]
+    },
+    {
+     "near": [
+      44.3325674,
+      -3.3604259
+     ],
+     "prefer": [
+      "Canal Towpath",
+      "Route des Vergers",
+      "Route de la Forêt"
+     ]
+    },
+    {
+     "near": [
+      44.2755745,
+      -3.4165316
+     ],
+     "prefer": [
+      "Route du Lac",
+      "Le Mur",
+      "Route des Ponts du Ciel",
+      "Route des Vignes"
+     ],
+     "avoid": [
+      "Route des Gorges"
+     ]
+    },
+    {
+     "near": [
+      44.2753935,
+      -3.4742692
+     ],
+     "prefer": [
+      "Route des Vignes",
+      "Corniche"
+     ]
+    },
+    {
+     "near": [
+      44.294934,
+      -3.504142
+     ],
+     "prefer": [
+      "Corniche"
+     ]
+    },
+    {
+     "near": [
+      44.3,
+      -3.5087861
+     ],
+     "prefer": [
+      "Montée du Phare"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "lv-valley",
+   "name": "Valley Loop",
+   "tags": [
+    "rolling",
+    "forest",
+    "lake"
+   ],
+   "note": "The loop without the high country: up the canal, through the orchards and the forest to the lake, then down the Lakeshore Gorge to the vineyards and home along the cliffs",
+   "way": [
+    {
+     "near": [
+      44.3,
+      -3.5087861
+     ]
+    },
+    {
+     "near": [
+      44.30778,
+      -3.4992469
+     ],
+     "prefer": [
+      "Lighthouse Road"
+     ]
+    },
+    {
+     "near": [
+      44.3282251,
+      -3.4553162
+     ],
+     "prefer": [
+      "Quai des Lanternes",
+      "Canal Towpath"
+     ]
+    },
+    {
+     "near": [
+      44.3325674,
+      -3.3604259
+     ],
+     "prefer": [
+      "Canal Towpath",
+      "Route des Vergers",
+      "Route de la Forêt"
+     ]
+    },
+    {
+     "near": [
+      44.2755745,
+      -3.4165316
+     ],
+     "prefer": [
+      "Route des Gorges"
+     ]
+    },
+    {
+     "near": [
+      44.2753935,
+      -3.4742692
+     ],
+     "prefer": [
+      "Route des Vignes",
+      "Corniche"
+     ]
+    },
+    {
+     "near": [
+      44.294934,
+      -3.504142
+     ],
+     "prefer": [
+      "Corniche"
+     ]
+    },
+    {
+     "near": [
+      44.3,
+      -3.5087861
+     ],
+     "prefer": [
+      "Montée du Phare"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "lv-coast-canal",
+   "name": "Coast & Canal",
+   "tags": [
+    "flat",
+    "short",
+    "harbour"
+   ],
+   "note": "An easy morning loop: down from the lighthouse through the harbour, out along the canal to the aqueduct, over the low ridge on Mill Lane and back along the cliff road",
+   "way": [
+    {
+     "near": [
+      44.3,
+      -3.5087861
+     ]
+    },
+    {
+     "near": [
+      44.30778,
+      -3.4992469
+     ],
+     "prefer": [
+      "Lighthouse Road"
+     ]
+    },
+    {
+     "near": [
+      44.3282251,
+      -3.4553162
+     ],
+     "prefer": [
+      "Quai des Lanternes",
+      "Canal Towpath"
+     ]
+    },
+    {
+     "near": [
+      44.2753935,
+      -3.4742692
+     ],
+     "prefer": [
+      "Chemin du Moulin"
+     ]
+    },
+    {
+     "near": [
+      44.294934,
+      -3.504142
+     ],
+     "prefer": [
+      "Corniche"
+     ]
+    },
+    {
+     "near": [
+      44.3,
+      -3.5087861
+     ],
+     "prefer": [
+      "Montée du Phare"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "lv-wall-sky",
+   "name": "Wall & Sky",
+   "tags": [
+    "climb",
+    "hilly",
+    "views"
+   ],
+   "note": "The climber's ride: from the lake up the Wall's 21 hairpins, across the Sky Bridges, down the vineyards to the gorge road and back up it to the lake",
+   "way": [
+    {
+     "near": [
+      44.3325674,
+      -3.3604259
+     ]
+    },
+    {
+     "near": [
+      44.2755745,
+      -3.4165316
+     ],
+     "prefer": [
+      "Route du Lac",
+      "Le Mur",
+      "Route des Ponts du Ciel",
+      "Route des Vignes"
+     ],
+     "avoid": [
+      "Route des Gorges"
+     ]
+    },
+    {
+     "near": [
+      44.3325674,
+      -3.3604259
+     ],
+     "prefer": [
+      "Route des Gorges"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "lv-headland",
+   "name": "Headland Laps",
+   "tags": [
+    "short",
+    "flat",
+    "laps"
+   ],
+   "note": "A short circuit round the lighthouse's headland: down to the harbour, along Rue du Port under the headland and back up the finish ramp",
+   "way": [
+    {
+     "near": [
+      44.3,
+      -3.5087861
+     ]
+    },
+    {
+     "near": [
+      44.30778,
+      -3.4992469
+     ],
+     "prefer": [
+      "Lighthouse Road"
+     ]
+    },
+    {
+     "near": [
+      44.294934,
+      -3.504142
+     ],
+     "prefer": [
+      "Rue du Port"
+     ]
+    },
+    {
+     "near": [
+      44.3,
+      -3.5087861
+     ],
+     "prefer": [
+      "Montée du Phare"
+     ]
+    }
+   ]
+  }
+ ]
+}

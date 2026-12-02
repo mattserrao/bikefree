@@ -12,6 +12,7 @@
 // the ground steps down to just under it and eases back up). Anything below the river level is river bed: one
 // water plane at the pool level shows through there.
 import * as THREE from '../../vendor/three.js';
+import { dayAt, RIDE_DAY, rideFraction } from './toolbox/atmosphere/sun-curve.js';
 import { corridorAlong } from './toolbox/vegetation/tree-engine.js';   // [test ride 28 Nov]
 import { setWind } from './toolbox/atmosphere/wind.js';
 import { makeProjection } from './geo.js';
@@ -539,7 +540,11 @@ export class GraphWorld {
   get waitingForArea() { return false; }
   weatherOptions() { return []; }
   setWeather(key) { this.weatherKey = key; }
-  timeOptions() { return Object.entries(TIMES).filter(([key]) => !this.fixedTime || key === this.fixedTime).map(([key, t]) => ({ key, label: t.label })); }
+  timeOptions() {
+    const fixed = Object.entries(TIMES).filter(([key]) => !this.fixedTime || key === this.fixedTime).map(([key, t]) => ({ key, label: t.label }));
+    // (Long Valley, user 1 Dec 2026: the sun follows the ride, dawn at the start to night at the finish)
+    return this.profile.dayCycle === 'distance' ? [{ key: 'ride', label: 'Dawn to night (follows the ride)' }, ...fixed] : fixed;
+  }
   setQuality(key) {
     this.qualityKey = key || 'balanced';
     this._nightLights();   // (off Light: the night's lights, if this map has night)
@@ -585,6 +590,14 @@ export class GraphWorld {
   setCamera(key) { this.camKey = CAMERAS[key] ? key : DEFAULT_CAMERA; this._camInit = false; }
   setTimeOfDay(key) {
     if (this.fixedTime) key = this.fixedTime;   // (CNY, SKAN: golden hour only, its shadows baked)
+    // (a map whose day follows the ride — profile.dayCycle 'distance', Long Valley — opens in it; the rider's own time,
+    //  picked on the ride screen, holds after that)
+    if (this.profile.dayCycle === 'distance' && (!this._timeSet || key === 'ride')) {
+      this._timeSet = true; this.rideDay = { f: null, applied: -1, envAt: -1, freeT0: performance.now() };
+      this._tickRideDay(this.source ? this.source() : {}, performance.now(), 0, true);
+      return;
+    }
+    this._timeSet = true; this.rideDay = null;
     if (!TIMES[key]) key = 'midday';
     let t = this.profile.light === 'golden-upstate' && key === 'golden' ? GOLDEN_UPSTATE : TIMES[key];
     // [zwift-look] a map's key light (the grade effect: a stronger sun against a softer sky light)
@@ -594,6 +607,33 @@ export class GraphWorld {
     // ([render wave 3, V9] the grade's exposure (its Neutral retune) on a map's own sun too: Out West's had replaced it)
     if (this.profile.sun?.exposure != null && key === this.fixedTime && this.lightTune && !t.night) t = { ...t, exposure: t.exposure * this.lightTune.exposure };
     this.timeKey = key;
+    this._applyLight(t);
+  }
+
+  /** The ride's day (toolbox/atmosphere/sun-curve.js RIDE_DAY): where the rider is in the planned ride (distance ridden
+   *  over the planned metres from the source — the route's finish or goal, else its length), or on a free ride 90
+   *  minutes of riding from dawn to night. Eased (a shortcut that changes the plan moves the sun over about a minute,
+   *  not at once); the light re-applied when it has moved a little, the sky's environment light less often. */
+  _tickRideDay(src, now, dt, force = false) {
+    const R = this.rideDay; if (!R) return;
+    const planned = src.plannedM || 0;
+    const target = rideFraction(src.ridden || 0, planned, (now - R.freeT0) / 1000);
+    R.f = R.f == null || force || dt > 30 ? target : R.f + (target - R.f) * Math.min(1, dt / 60);
+    if (!force && Math.abs(R.f - R.applied) < 0.0015) return;
+    R.applied = R.f;
+    const d = dayAt(R.f, RIDE_DAY);
+    const t = { ...d, label: 'Ride', night: d.night > 0.5 };
+    if (this.lightTune && !t.night) Object.assign(t, { sunI: t.sunI * this.lightTune.sun, hemiI: t.hemiI * this.lightTune.sky, exposure: t.exposure * this.lightTune.exposure });
+    t.sunI *= Math.max(0.08, Math.min(1, (d.elev + 4) / 7));   // (the sun fades out as it sets: the night's moon-ish key takes over)
+    // the time key the rest of the world reads (night lights, the golden warmth)
+    this.timeKey = d.night > 0.5 ? 'night' : d.golden ? 'golden' : d.elev < 22 && R.f < 0.3 ? 'morning' : 'midday';
+    const env = force || Math.abs(R.f - R.envAt) > 0.012;
+    if (env) R.envAt = R.f;
+    this._applyLight(t, { env, night: d.night });
+  }
+
+  _applyLight(t, { env = true, night = null } = {}) {
+    const key = this.timeKey;
     const el = THREE.MathUtils.degToRad(t.elev), az = THREE.MathUtils.degToRad(t.az);
     this.sunDir = new THREE.Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el)).normalize();
     this.sun.color.set(t.sun); this.sun.intensity = t.sunI;
@@ -606,14 +646,15 @@ export class GraphWorld {
     // [lighting] the sky as environment light (toolbox/atmosphere/environment.js): the PBR scenery's ambient and its
     // reflections come from the sky above and the ground below; the hemisphere light stays as a small fill
     this.env ||= new SkyEnvironment(this.renderer);
-    this.scene.environment = this.env.update(this.sky, t.hemiGround);
+    if (env || !this.scene.environment) this.scene.environment = this.env.update(this.sky, t.hemiGround);
     this.scene.environmentIntensity = t.hemiI * (t.night ? .4 : .75);   // (tuned against the Lambert look: the sun-to-shade contrast kept, the shade a little cooler)
     this.hemi.intensity = t.hemiI * .3;
     SURFACE_SUN.value.copy(this.sunDir);
-    if (this.qualityKey !== 'low') loadSurfaceDetail(this.renderer);
+    if (this.qualityKey !== 'low' && env) loadSurfaceDetail(this.renderer);
     this.scene.fog.color.set(t.fog);
-    setWind(this.profile.wind || [.8, .6], (this.profile.windK ?? 1) * (t.night ? .5 : 1));   // (one wind for the trees and the grass: the map's own)
-    this.heroes?.setNight(t.night ? 1 : 0);
+    if (env) setWind(this.profile.wind || [.8, .6], (this.profile.windK ?? 1) * (t.night ? .5 : 1));   // (one wind for the trees and the grass: the map's own)
+    this.heroes?.setNight(night ?? (t.night ? 1 : 0));
+    this._nightV = night ?? (t.night ? 1 : 0);
     if (this.baked) { this.baked.setLight(t); this.sun.castShadow = (this.gfx?.shadows ?? true) && !!this.baked.world.terrain.quality.shadows; }
   }
 
@@ -735,6 +776,7 @@ export class GraphWorld {
       this._place(this.p, RIDER_LANE, out);
     }
     this.crank += ((src.cadence || 0) / 60) * Math.PI * 2 * dt;
+    if (this.rideDay && (this._frames & 7) === 0) this._tickRideDay(src, now, dt * 8);
     CLOUD_T.value = now / 1000;
     this.sky?.tick(this.camera, now / 1000);
     this.heroes?.tick(now / 1000, dt);
@@ -1116,7 +1158,7 @@ export class GraphWorld {
       .then((h) => {
         if (!h) return;
         if (this.disposed) { h.dispose(); return; }
-        this.heroes = h; this.scene.add(h.group); h.setNight(this.timeKey === 'night' ? 1 : 0);
+        this.heroes = h; this.scene.add(h.group); h.setNight(this._nightV ?? (this.timeKey === 'night' ? 1 : 0));
         if (this.baked) receiveOnAdd(h.group);   // ([review 27 Nov] the landmarks' and the city's meshes take the live shadows as they come)
         if (this.bridges?.glows) h.addGlows?.(this.bridges.glows, 'Bridge lamps');   // (the bridges in first)
         this._cutCanal(); this._loadCity();

@@ -18,7 +18,8 @@ import { glasshouseFrame } from '../structures/glasshouse.js';
 import { cnyLandmarkModels, canalWaterMaterial } from './cny-landmarks.js';
 import { skanLandmarkModels } from './skan-landmarks.js';
 import { nycLandmarkModels, nycPark } from './nyc-landmarks.js';
-import { outwestLandmarkModels } from './outwest-landmarks.js';   // (Out West's: the tunnel, hoodoos, arches, buttes, the movie set)
+import { outwestLandmarkModels } from './outwest-landmarks.js';
+import { longvalleyLandmarkModels } from './longvalley/index.js';   // (Long Valley's: lighthouse, aqueduct, pillars, bridges… — lv_*)   // (Out West's: the tunnel, hoodoos, arches, buttes, the movie set)
 import { qcOn, qcProbe } from './qc-probe.js';   // (a QC run: tools/qc_map.mjs)   // (NYC's: Central Park — Bethesda, Bow Bridge, Belvedere…, the wall and its gates)   // (SKAN's: Clift Park's pier and gazebo, the Sherwood Inn, mansions…)   // (CNY's: the aqueduct, Sims' Store, the Octagon House…)
 const _CAR = new THREE.Vector3();   // (the inclines' cars: tick's scratch)
 
@@ -344,6 +345,9 @@ export function buildPghLandmarks(host, data) {
   for (const [k, f] of Object.entries(nycLandmarkModels({ S, N, glows, plan, ground, local, L, Wa }))) M[`nyc_${k}`] = f;   // (prefixed: PGH has its own obelisk, statue, reservoir…)
   const ow = outwestLandmarkModels({ S, glows, local, L, host });
   Object.assign(M, ow.models);
+  const lv = longvalleyLandmarkModels({ S, glows, local, L, host });
+  Object.assign(M, lv.models);
+  host.lvLandmarks = lv;
   for (const l of data.landmarks || []) {
     const f = M[l.model];
     if (!f) continue;
@@ -352,6 +356,7 @@ export function buildPghLandmarks(host, data) {
   }
 
   ow.finish();   // (the red rock's own meshes, one per landmark)
+  lv.finish();
 
   // the stadiums, closed (user, 21 Nov): the map's bowl builder, on their OSM outlines
   host.landscape.data = { stadiums: (data.stadiums || []).filter((s) => s.ring && s.ring.length >= 4).map((s) => ({ ...s })) };

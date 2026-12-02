@@ -21,6 +21,9 @@
 //   gritEdges      the land cover's grain scatter on (blocky stipple at cover edges)
 //   benchOnWay     a bench overlapping a way, beside the bridle path or a drive, or facing away from its way
 //   viewBlocked    trees between a landmark and the nearest way it should be seen from
+//   riderClip      something drawn through the rider's space on a way (0.7 × 1.9 m over the road, every 4 m) — ported
+//                  from the route scenes' clipping QC (tools/qc-clipping.js) for the graph maps (2 Dec 2026)
+//   cameraClip     the chase camera (4.5 m back, 2.2 m up, either way along the way) inside the ground or a solid
 import { bvhCaster } from './qc-bvh.js';
 import { defectId } from './qc-defects.js';
 
@@ -35,7 +38,7 @@ export async function runMapQC(w, T, { radius = 420, heroes = null } = {}) {
     if (defects.length < 400) defects.push({ id: defectId(k, x, z), check: k, at: ll(x, z), x: +x.toFixed(2), y: +(y ?? G(x, z)).toFixed(2), z: +z.toFixed(2), note, ...more });
   };
   const zero = (...ks) => { for (const k of ks) out[k] ||= 0; };
-  zero('strayWater', 'bankShard', 'bankCliff', 'dryBasin', 'bridgeDup', 'floating', 'waterOverWay', 'pathPaint', 'edgeLip', 'edgeDitch', 'joinGap', 'sharpCorner', 'benchOnWay', 'viewBlocked');
+  zero('strayWater', 'bankShard', 'bankCliff', 'dryBasin', 'bridgeDup', 'floating', 'waterOverWay', 'pathPaint', 'edgeLip', 'edgeDitch', 'joinGap', 'sharpCorner', 'benchOnWay', 'viewBlocked', 'riderClip', 'cameraClip');
   const E = w.G.edges.filter((e) => { for (let i = 0; i <= e.n; i += 3) if (near(e.x[i], e.z[i])) return true; return false; });
   const inRing = (r, x, z) => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const a = r[i], b = r[j]; if ((a.z > z) !== (b.z > z) && x < (b.x - a.x) * (z - a.z) / (b.z - a.z) + a.x) c = !c; } return c; };
   const ringDist = (r, x, z) => { let d = Infinity; for (let i = 0; i < r.length; i++) { const a = r[i], b = r[(i + 1) % r.length], dx = b.x - a.x, dz = b.z - a.z, l2 = dx * dx + dz * dz || 1, t = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / l2)); d = Math.min(d, Math.hypot(a.x + dx * t - x, a.z + dz * t - z)); } return inRing(r, x, z) ? -d : d; };
@@ -85,7 +88,8 @@ export async function runMapQC(w, T, { radius = 420, heroes = null } = {}) {
   // 8 paint on paths
   if (w.profile?.pathPaint === false) for (const e of E) if (['path', 'bridle'].includes(e.kind) && w._paintOf(e).centre) add('pathPaint', e.x[e.n >> 1], e.z[e.n >> 1], e.name || e.kind);
   // 9 edges: rays down at 0.4, 1.2 and 2.5 m beyond each way's edge, against everything drawn there
-  const meshes = []; w.scene.traverseVisible((o) => { if (o.isMesh && !o.isInstancedMesh && o.geometry?.attributes?.position?.array && !/rider|Rowboats|Ducks|Squirrels|sky/i.test(o.name)) meshes.push(o); });
+  // (not the see-through effects either — mist, cloud, spray: [2 Dec] Long Valley's lake mist read as a lip)
+  const meshes = []; w.scene.traverseVisible((o) => { if (o.isMesh && !o.isInstancedMesh && o.geometry?.attributes?.position?.array && !/rider|Rowboats|Ducks|Squirrels|sky|mist|cloud|spray|beam/i.test(o.name)) meshes.push(o); });
   // (BVH raycasts over a grid of the meshes' bounds: tools/qc-bvh.js)
   const cast = await bvhCaster(T, meshes);
   const topAt = (x, z, y0) => cast.down(x, y0 + 6, z, 30);
@@ -191,6 +195,9 @@ export async function runMapQC(w, T, { radius = 420, heroes = null } = {}) {
       const k = (p.foot ?? p.r) * 0.5;
       if ((castAll ||= await allCaster()).any(p.x + dx * k, p.y + 0.05, p.z + dz * k, 0.65)) { under = true; break; }
     }
+    // ([2 Dec] a foot set into a solid — a pine sunk into a pillar's top — sees the solid's inside from there, not its
+    //  top: a surface just over the foot, facing away (its underside from inside), holds it too)
+    if (!under) { const hu = (castAll ||= await allCaster()).up(p.x, p.y + 0.05, p.z, 6); if (hu && hu.face && hu.face.normal.clone().transformDirection(hu.object.matrixWorld).y > 0) under = true; }
     if (!under) add('floating', p.x, p.z, `${p.lm} ${p.what} ${(p.y - g).toFixed(1)} m up`, p.y);
   }
   function wayY(x, z) { let best = null; for (const e of E) for (let i = 0; i <= e.n; i++) { const d = Math.hypot(e.x[i] - x, e.z[i] - z); if (d < w.wOf(e) / 2 + 2 && (!best || d < best.d)) best = { d, y: e.ele[i] + 0.12 }; } return best?.y; }
@@ -204,6 +211,37 @@ export async function runMapQC(w, T, { radius = 420, heroes = null } = {}) {
     const block = trees.filter((q) => { const t = ((q.x - best.x) * dx + (q.z - best.z) * dz) / (L * L); if (t < 0.08 || t > 0.85) return false; return Math.hypot(best.x + dx * t - q.x, best.z + dz * t - q.z) < 3; }).length;
     // (the landmark and the way spot it's seen from: what the fixer needs to open a view corridor, tools/qc_fix.mjs)
     if (block) add('viewBlocked', v.x, v.z, `${v.name}: ${block} trees`, null, { landmark: v.name, from: ll(best.x, best.z) });
+  }
+  // 15-16 the rider and the camera on every way near the site: nothing drawn through the rider's space, the chase
+  //  camera never in the ground or a solid. Solids: every visible, opaque, non-instanced mesh but the rider, the sky
+  //  and the effects (cloud, mist, beams, spray, foam, shade films, glows); a hit is reported once per 20 m of way.
+  {
+    const solids = [];
+    // (only meshes whose vertices are still on the CPU: the city's merged street furniture, wires and homes free theirs
+    //  once uploaded, so they can't be tested here — [2 Dec] their bounds alone gave false hits)
+    // (not the road's own surface and its soft edges either — the tiles' spill pieces, the verge, the grass and crops: a
+    //  rider rides on and through those)
+    w.scene.traverse((o) => { if (o.isMesh && !o.isInstancedMesh && o.visible && o.geometry?.attributes?.position?.array && !o.material?.transparent && !/rider|sky|cloud|mist|beam|spray|foam|shade|glow|water|spill|verge|grass|crops|cover|leaves|road|paint/i.test(`${o.name} ${o.parent?.name || ''}`)) solids.push(o); });
+    const cc = await bvhCaster(T, solids);
+    const ride = new Set(); w.rider?.group?.traverse?.((o) => ride.add(o));
+    const skip = (o) => ride.has(o);
+    for (const e of E) {
+      let lastR = -1e9, lastC = -1e9, s = 0;
+      for (let i = 1; i < e.n; i++) {
+        s += Math.hypot(e.x[i] - e.x[i - 1], e.z[i] - e.z[i - 1]);
+        if (!near(e.x[i], e.z[i]) || (i % 2)) continue;
+        const tx = e.x[i + 1] - e.x[i - 1], tz = e.z[i + 1] - e.z[i - 1], tl = Math.hypot(tx, tz) || 1, ux = tx / tl, uz = tz / tl;
+        const y = e.ele[i] + 0.12;
+        const hr = cc.boxHits({ x: e.x[i] - .35, y: y + .45, z: e.z[i] - .35 }, { x: e.x[i] + .35, y: y + 1.9, z: e.z[i] + .35 }, skip);
+        if (hr.length && s - lastR > 20) { lastR = s; add('riderClip', e.x[i], e.z[i], `${e.name || e.kind}: ${hr[0].name || hr[0].type}`, y + 1); }
+        for (const sg of [1, -1]) {
+          const x = e.x[i] - ux * 4.5 * sg, z = e.z[i] - uz * 4.5 * sg, cy = y + 2.2;
+          const inGround = G(x, z) > cy - 0.25;
+          const hc = inGround ? [] : cc.boxHits({ x: x - .25, y: cy - .25, z: z - .25 }, { x: x + .25, y: cy + .25, z: z + .25 }, skip);
+          if ((inGround || hc.length) && s - lastC > 20) { lastC = s; add('cameraClip', x, z, `${e.name || e.kind}: ${inGround ? 'in the ground' : hc[0].name || hc[0].type}`, cy); }
+        }
+      }
+    }
   }
   return { at: ll(cx, cz), counts: out, examples: ex, defects, rays: cast.stats };
 }
