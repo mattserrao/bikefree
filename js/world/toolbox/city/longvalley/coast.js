@@ -271,8 +271,8 @@ export function coastModels(ctx) {
     lv_coastcliffs(l) {
       counted('cliffs', () => {
         const cl = line(l.coast);
-        const D = [-7, -3, 0, 4, 8, 13, 19, 26, 34, 44];
-        // each column: the ground across the coast; a cliff where it climbs 20 m within 44 m
+        const D = [-7, -3, 0, 3, 6, 9, 12, 15, 18, 22, 26, 30, 35, 40, 46];
+        // each column: the ground across the coast; a cliff where it climbs 20 m within 46 m
         const cols = cl.map((p, i) => {
           const g = D.map((d) => H(p.x - p.nx * d, p.z - p.nz * d));
           const rise = g[g.length - 1] - Math.max(SEA, Math.min(...g));
@@ -280,30 +280,52 @@ export function coastModels(ctx) {
           return { p, g, cliff: rise > 20, wl };
         });
         const foam = new MeshBuilder();
+        const last = D.length - 1;
+        // a granite face: joint blocks (a bulge that changes every 2–4 columns and 2 rows), ledges (alternate rows in and
+        // out), a little scatter along the coast; the top row on the meadow's edge
         const rockAt = (c, i, k) => {
-          const p = c.p, d = D[k], last = D.length - 1;
+          const p = c.p, d = D[k];
           const steep = k > 0 && k < last ? Math.min(1, Math.max(0, (c.g[Math.min(last, k + 1)] - c.g[k - 1]) / (D[Math.min(last, k + 1)] - D[k - 1]) - .3)) : 0;
-          const bul = k === last ? 0 : (k <= 1 ? 2.2 : (1.0 + 2.6 * h2(i >> 1, k)) * steep + .3);
-          const y = k === last ? c.g[k] + .05 : Math.max(-3.5, c.g[k]) + (k > 1 && k < last ? (h2(i, k + 9) - .5) * 1.6 : 0);
-          return { v: V(p.x - p.nx * (d - bul), y, p.z - p.nz * (d - bul)), y, steep };
+          const block = h2(Math.floor((i + 3 * h2(k >> 1, 7)) / 3), k >> 1);
+          const bul = k === last ? 0 : k <= 1 ? 2.4 : (.6 + 3.2 * block + 1.4 * h2(i, k) + (k % 2) * 1.2) * steep + .3;
+          const y = k === last ? c.g[k] + .05 : Math.max(-3.5, c.g[k]) + (k > 1 ? (h2(i, k + 9) - .5) * 1.4 * steep : 0);
+          const along = k > 1 && k < last ? (h2(i + 11, k) - .5) * 2.2 : 0;
+          return { v: V(p.x - p.nx * (d - bul) + p.tx * along, y, p.z - p.nz * (d - bul) + p.tz * along), y, steep, block };
         };
-        const rockCol = (y, top, i, k) => {
-          if (y < SEA + 1.2) return col('#46443e', .9 + .2 * h2(i, k));
-          if (y < SEA + 3.2) return col('#7d796f', .9 + .2 * h2(i, k));
-          if (top) return col('#6f8a46', .95 + .1 * h2(i, k));
-          const lic = h2(Math.floor(i / 3), Math.floor(y / 6));
-          const base = mix('#9a958c', '#8a857b', h2(i >> 1, k + 3));
-          return lic > .78 ? base.lerp(new THREE.Color('#c29a3e'), .55) : lic > .6 ? base.lerp(new THREE.Color('#8f9a6e'), .45) : base.multiplyScalar(.9 + .2 * h2(i, k + 1));
+        const rockCol = (r, i, k) => {
+          const y = r.y;
+          if (y < SEA + 1.4) return col('#3e3d38', .9 + .2 * h2(i, k));
+          if (y < SEA + 3.4) return mix('#3e3d38', '#8c887c', (y - SEA - 1.4) / 2);
+          if (k === last) return col('#6f8a46', .95 + .1 * h2(i, k));
+          // granite greys by block, darker joints and rain streaks, lichen: ochre and grey-green patches near the top,
+          // the odd white streak of guano under a ledge
+          let c = mix('#8f8c86', '#a29e95', r.block).multiplyScalar(.86 + .22 * h2(i, k + 1));
+          const streak = h2(i, 99); if (streak > .8) c.multiplyScalar(.78);
+          const lic = h2(Math.floor(i / 2), Math.floor(y / 5)), hi = Math.min(1, y / 60);
+          if (lic > .86 - .2 * hi) c.lerp(new THREE.Color('#b8923a'), .45);
+          else if (lic < .18) c.lerp(new THREE.Color('#8e9878'), .4);
+          else if (lic > .5 && lic < .53) c.lerp(new THREE.Color('#e4e0d4'), .5);
+          return c;
         };
+        // a quad with its own colour at each corner (the wet foot shades up smoothly), flat normal
+        const quad4 = (A, B, C, Dd, ca, cb, cc, cd) => {
+          const n = new THREE.Vector3().subVectors(B, A).cross(new THREE.Vector3().subVectors(Dd, A)).normalize(), b0 = S.count;
+          for (const [v, c] of [[A, ca], [B, cb], [C, cc], [Dd, cd]]) { S.cur.color = [c.r, c.g, c.b]; S.vertex(v.x, v.y, v.z, n.x, n.y, n.z); }
+          S.tri(b0, b0 + 1, b0 + 2); S.tri(b0, b0 + 2, b0 + 3);
+        };
+        let ra = null;
         for (let i = 0; i + 1 < cols.length; i++) {
           const a = cols[i], b = cols[i + 1];
-          if (!a.cliff || !b.cliff) continue;
-          const ra = D.map((_, k) => rockAt(a, i, k)), rb = D.map((_, k) => rockAt(b, i + 1, k));
+          if (!a.cliff || !b.cliff) { ra = null; continue; }
+          ra ||= D.map((_, k) => rockAt(a, i, k));
+          const rb = D.map((_, k) => rockAt(b, i + 1, k));
+          const ca = ra.map((r, k) => rockCol(r, i, k)), cb = rb.map((r, k) => rockCol(r, i + 1, k));
           for (let k = 0; k + 1 < D.length; k++) {
             // (only the steep part: the meadow above and the sea floor below are the terrain's)
-            if (k > 1 && ra[k].steep < .05 && rb[k].steep < .05 && ra[k + 1].steep < .05) continue;
-            quadC(ra[k].v, ra[k + 1].v, rb[k + 1].v, rb[k].v, rockCol((ra[k].y + rb[k + 1].y) / 2, k + 1 === D.length - 1 && ra[k].y > 20, i, k));
+            if (k > 1 && ra[k].steep < .05 && rb[k].steep < .05 && ra[k + 1].steep < .05 && rb[k + 1].steep < .05) continue;
+            quad4(ra[k].v, ra[k + 1].v, rb[k + 1].v, rb[k].v, ca[k], ca[k + 1], cb[k + 1], cb[k]);
           }
+          ra = rb;
           // boulders at the foot
           if (i % 2 === 0) for (let j = 0; j < 2; j++) {
             const hh = h2(i, j + 30), d = a.wl - 1 - 5 * hh, x = a.p.x - a.p.nx * d + a.p.tx * j * 3, z = a.p.z - a.p.nz * d + a.p.tz * j * 3, w = 1.4 + 3 * hh * hh;
