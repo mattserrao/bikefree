@@ -74,9 +74,10 @@ export function coastModels(ctx) {
           for (const [a, b] of [[0, 0], [5, 0], [-5, 0], [0, 5], [0, -5], [3.5, 3.5], [-3.5, 3.5], [3.5, -3.5], [-3.5, -3.5], [9, 0], [13, 3.4], [13, -3.4], [18, 3.4], [18, -3.4]]) {
             const px = x + ux * a - uz * b, pz2 = z + uz * a + ux * b, g = H(px, pz2);
             lo = Math.min(lo, g); hi = Math.max(hi, g);
-            if (!offWay(px, pz2, 4)) ok = false;
           }
-          if (!ok || dl < 40) continue;
+          // (the terrace's rim clear of the ring road)
+          for (const [a, b] of [[-8, 0], [20.5, 0], [6, 8.5], [6, -8.5], [-4, 6], [-4, -6], [16, 6], [16, -6]]) if (!offWay(x + ux * a - uz * b, z + uz * a + ux * b, 2.5)) ok = false;
+          if (!ok || dl < 25) continue;
           const score = (hi - lo) + .04 * Math.hypot(i * 8, j * 8);
           if (!best || score < best.score) best = { x, z, ux, uz, lo, hi, score };
         }
@@ -89,11 +90,11 @@ export function coastModels(ctx) {
         const n = 36;
         for (let k = 0; k < n; k++) {
           const t = k / n * TAU, ca = Math.cos(t), sa = Math.sin(t);
-          // (a stadium shape: from 9 m behind the tower to 22 m toward the plaza, 9 m wide each side)
-          const a = (ca > 0 ? 22 : 9) * Math.sign(ca) * Math.pow(Math.abs(ca), .6), b = 9 * Math.sign(sa) * Math.pow(Math.abs(sa), .6);
-          ring.push(at(a + 6.5, b));
+          // (a rounded rectangle: from 8 m behind the tower to 20 m toward the plaza, 8 m each side)
+          const a = 14 * Math.sign(ca) * Math.pow(Math.abs(ca), .5), b = 8 * Math.sign(sa) * Math.pow(Math.abs(sa), .5);
+          ring.push(at(a + 6, b));
         }
-        const gate = at(28.5, 0);
+        const gate = at(20, 0);
         for (let k = 0; k < n; k++) {
           const p = ring[k], q = ring[(k + 1) % n], gp = H(p.x, p.z), gq = H(q.x, q.z);
           const m = { x: (p.x + q.x) / 2, z: (p.z + q.z) / 2 };
@@ -109,11 +110,11 @@ export function coastModels(ctx) {
             quadC(V(iq.x, B, iq.z), V(ip.x, B, ip.z), V(ip.x, top, ip.z), V(iq.x, top, iq.z), col('#8f8a81'));
           }
           // the paving (a fan from the middle)
-          const mid = at(6.5, 0);
+          const mid = at(6, 0);
           S.color(col('#b0aa9e', .95 + .1 * hash(k))); S.triangle(V(mid.x, B + .02, mid.z), V(q.x, B + .02, q.z), V(p.x, B + .02, p.z));
         }
         // a granite courtyard bench and two granite bollards at the gate
-        for (const s of [-1, 1]) { const q = at(27.5, s * 2.2); S.color('#8f8a81'); S.cylinder(q.x, B, q.z, .3, .8, 8, .26); }
+        for (const s of [-1, 1]) { const q = at(19.4, s * 2.2); S.color('#8f8a81'); S.cylinder(q.x, B, q.z, .3, .8, 8, .26); }
         const bench = at(-1, 7.6); S.color('#9a958c'); S.box(bench.x, B, bench.z, 3, .45, .6, yaw);
         // the tower and the house
         const g = kit('lv_lighthouse');
@@ -129,23 +130,20 @@ export function coastModels(ctx) {
           if (prev) quadC(prev.r, prev.l, cur.l, cur.r, col('#a39d92', .92 + .1 * hash(k + 40)));
           prev = cur;
         }
-        // the headland wall: a low dry-stone wall round the road's end, open to the road and the path
-        const R0 = 15;
+        // the headland wall: a low dry-stone wall outside the ring road, on the sea side (open where a way crosses)
         let w0 = null;
-        for (let k = 0; k <= 48; k++) {
-          const t = k / 48 * TAU, px = pz.x + Math.cos(t) * R0, pzz = pz.z + Math.sin(t) * R0;
-          const open = wayD(px, pzz, 4) < 1.5 || Math.hypot(px - (pz.x + (gate.x - pz.x) / Math.hypot(gate.x - pz.x, gate.z - pz.z) * R0), pzz - (pz.z + (gate.z - pz.z) / Math.hypot(gate.x - pz.x, gate.z - pz.z) * R0)) < 3;
-          const cur = open ? null : { x: px, z: pzz, g: H(px, pzz) };
-          if (cur && w0) { S.color(col('#8f8a7e', .88 + .2 * hash(k + 70))); S.beam(V(w0.x, (w0.g + cur.g) / 2 - .3, w0.z), V(cur.x, (w0.g + cur.g) / 2 - .3, cur.z), .7, 1.9); }
+        (l.wall || []).map(P).forEach((p, k) => {
+          const cur = wayD(p.x, p.z, 4) < 1.5 ? null : { x: p.x, z: p.z, g: H(p.x, p.z) };
+          if (cur && w0 && Math.hypot(cur.x - w0.x, cur.z - w0.z) < 12) { S.color(col('#8f8a7e', .88 + .2 * hash(k + 70))); const dg = Math.abs(w0.g - cur.g), y = Math.min(w0.g, cur.g) + .5 + dg / 2; S.beam(V(w0.x, y, w0.z), V(cur.x, y, cur.z), .7, 1.6 + dg); }
           w0 = cur;
-        }
+        });
         // the lantern's glass (lit) and its glow; the beam
         const ly = B + 24.3;
         E.color('#ffe9b0'); E.cylinder(x, ly, z, 1.88, 2.7, 10);
         glows.push({ x, y: ly + 1.4, z, size: 9, color: '#fff0c8' });
         glows.push({ x: at(12.5, -3.25).x, y: B + 1.6, z: at(12.5, -3.25).z, size: 2, color: '#ffd9a0' });   // (the keeper's window)
         addBeam(x, ly + 1.35, z);
-        keep(x, z, 16); keep(at(14, 0).x, at(14, 0).z, 16);
+        keep(at(6, 0).x, at(6, 0).z, 17);
       });
     },
 

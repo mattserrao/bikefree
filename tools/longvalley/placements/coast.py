@@ -38,8 +38,10 @@ def placements(road, ll, offset_line, LY):
 
     # the lighthouse: its plaza at the road's end (J lighthouse), the tower ~90 m west (the builder seats it on the
     # flattest ground near there, clear of the road)
-    out.append({'label': 'Phare des Brumes', 'model': 'lv_lighthouse', 'center': ll(-790, 0), 'plaza': ll(*LY.J['lighthouse'][:2]),
-                'heightM': 30})
+    # (inside the ring road 'Tour du Phare' round the tower; the headland wall 7.5 m outside the ring, on the sea side)
+    ring = road('Tour du Phare')[3]
+    out.append({'label': 'Phare des Brumes', 'model': 'lv_lighthouse', 'center': ll(-795, -25), 'plaza': ll(*LY.J['lighthouse'][:2]),
+                'heightM': 30, 'wall': [ll(x, y) for x, y, _ in offset_line(ring, 7.5, 0, len(ring) - 1, 1)]})
 
     # the harbour: the shore line (dense), the Môle (a breakwater WNW from the shore at y 1700), the slipway, boats
     shore = dense(BAY[1:-1], 6.0)
