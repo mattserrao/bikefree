@@ -6,6 +6,7 @@
 //   const cast = await bvhCaster(T, meshes, { cell: 64 });
 //   cast.down(x, y0, z, far)   → the first hit straight down from (x, y0, z): { point, object, distance } | null
 //   cast.any(x, y0, z, far)    → true if anything is hit (first hit only)
+//   cast.boxHits(min, max)     → the meshes whose triangles cut a world-space box (the clipping checks)
 //   cast.stats                 → { meshes, built, rays, ms }
 let BVH = null;
 async function lib() {
@@ -44,5 +45,24 @@ export async function bvhCaster(T, meshes, { cell = 64 } = {}) {
     }
     return best;
   };
-  return { down: cast, any: (x, y0, z, far) => !!cast(x, y0, z, far), stats };
+  // [2 Dec, the clipping checks on graph maps] the meshes whose triangles cut a world-space box (min, max: {x, y, z}) —
+  // the BVH's own box test in each mesh's frame (an oriented box there), the mesh's bounds first
+  const wb = new T.Box3(), ob = new T.Box3(), inv = new T.Matrix4();
+  const boxHits = (min, max, skip = null) => {
+    wb.min.set(min.x, min.y, min.z); wb.max.set(max.x, max.y, max.z);
+    const out = [], seen = new Set();
+    for (let x = Math.floor(min.x / cell); x <= Math.floor(max.x / cell); x++) for (let z = Math.floor(min.z / cell); z <= Math.floor(max.z / cell); z++) {
+      for (const o of grid.get(`${x},${z}`) || []) {
+        if (seen.has(o) || skip?.(o)) continue; seen.add(o);
+        ob.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld);
+        if (!ob.intersectsBox(wb)) continue;
+        const bt = o.geometry.boundsTree;
+        if (!bt) { out.push(o); continue; }   // (no tree: the bounds say yes — reported, a coarse hit)
+        inv.copy(o.matrixWorld).invert();
+        try { if (bt.intersectsBox(wb, inv)) out.push(o); } catch { /* a degenerate tree */ }
+      }
+    }
+    return out;
+  };
+  return { down: cast, any: (x, y0, z, far) => !!cast(x, y0, z, far), boxHits, stats };
 }
