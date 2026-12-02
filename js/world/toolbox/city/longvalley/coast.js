@@ -17,6 +17,7 @@ import * as THREE from '../../../../../vendor/three.js';
 import { MeshBuilder } from '../../core/mesh-builder.js';
 import { randomSequence } from '../../core/random.js';
 import { appendKit, placeAt } from './kit.js';
+import { HASH_GLSL } from '../../materials/glsl-noise.js';
 
 const TAU = Math.PI * 2;
 const SEA = 0.35;   // the sea's surface (the map's water level 0 + WATER_ABOVE)
@@ -444,11 +445,11 @@ export function coastModels(ctx) {
         void main() { float edge = pow(abs(dot(normalize(vN), normalize(vV))), 1.6);
           float fall = pow(1.0 - vT, 2.2) * (0.25 + 0.75 * smoothstep(0.0, 0.04, vT));
           float toward = 1.0 + 3.0 * pow(max(0.0, dot(-normalize(vV), vL)), 24.0);
-          float a = uI * edge * fall * 0.55 * toward; gl_FragColor = vec4(uCol * a, a); }`,
+          float a = uI * edge * fall * 0.9 * toward; gl_FragColor = vec4(uCol * a, a); }`,
       transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false,
     }));
     const m = new THREE.Mesh(host.own(g), mat);
-    m.position.set(x, y, z); m.name = 'Phare des Brumes beam'; m.renderOrder = 6; m.visible = false; m.frustumCulled = false;
+    m.position.set(x, y, z); m.name = 'Phare des Brumes beam'; m.renderOrder = 6; m.visible = (host.night?.value || 0) > .12; mat.uniforms.uI.value = Math.max(0, ((host.night?.value || 0) - .12) / .88); m.frustumCulled = false;
     own.push(m); beams.push({ m, mat });
   }
 
@@ -541,6 +542,13 @@ export function coastModels(ctx) {
     }).catch((err) => console.warn(`Long Valley crowd: ${err.message}`));
   }
 
+  let lastNight = -1;
+  function applyNight(v) {
+    lastNight = v; uNight.value = v; uDay.value = 1 - .75 * v;
+    lampMat.color.setScalar(.45 + 1.6 * v);
+    for (const b of beams) { b.mat.uniforms.uI.value = Math.max(0, (v - .12) / .88); b.m.visible = v > .12; }
+  }
+
   return {
     models,
     tris,
@@ -551,6 +559,9 @@ export function coastModels(ctx) {
     },
     tick(time) {
       uTime.value = time;
+      // (the night as the scene has it: setNight may not be called on every path — follow host.night)
+      const nv = host.night?.value;
+      if (nv !== undefined && nv !== lastNight) applyNight(nv);
       for (const b of beams) b.m.rotation.y = -time * TAU / 10;
       for (const b of boats) {
         const t = time * b.s + b.ph;
@@ -559,18 +570,12 @@ export function coastModels(ctx) {
         b.o.rotation.x = .02 * Math.sin(t * .7);
       }
     },
-    setNight(v) {
-      uNight.value = v; uDay.value = 1 - .75 * v;
-      lampMat.color.setScalar(.45 + 1.6 * v);
-      for (const b of beams) { b.mat.uniforms.uI.value = Math.max(0, (v - .15) / .85); b.m.visible = v > .15; }
-    },
+    setNight(v) { applyNight(v); },
   };
 }
 
 // ---------------------------------------------------------------- materials
-const NOISE = `float hsh(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
-  float vn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
-    return mix(mix(hsh(i), hsh(i + vec2(1, 0)), f.x), mix(hsh(i + vec2(0, 1)), hsh(i + vec2(1, 1)), f.x), f.y); }`;
+const NOISE = HASH_GLSL + 'float vn(vec2 p) { return vn2(p); }';   // (the shared sin-free value noise)
 
 /** The surf at the cliffs' feet and round the stacks: v 0 at the rock, 1 out at sea; bands that run in and fade. */
 function foamMaterial(uTime, uDay) {
