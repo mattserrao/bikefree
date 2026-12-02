@@ -47,6 +47,8 @@ export class GraphTileBuilder {
     }
     if (e.kind === 'plaza' || e.kind === 'alley') return { centre: null, edges: false, lanes: 0 };
     if (ow) return { centre: null, edges: e.kind !== 'residential', lanes: Math.max(1, lanes), oneway: true };
+    // (a European map — profile.paintStyle 'european', Long Valley: white dashed centre lines, white edge lines on the main roads)
+    if (this.profile.paintStyle === 'european') return e.kind === 'primary' || e.kind === 'secondary' ? { centre: 'dash-white', edges: true, lanes: 0 } : e.kind === 'tertiary' ? { centre: 'dash-white', edges: false, lanes: 0 } : { centre: null, edges: false, lanes: 0 };
     if (e.kind === 'primary' || e.kind === 'secondary') return { centre: 'double', edges: true, lanes: 0 };
     if (e.kind === 'tertiary') return { centre: 'dash-yellow', edges: false, lanes: 0 };
     return { centre: null, edges: false, lanes: 0 };
@@ -199,6 +201,7 @@ export class GraphTileBuilder {
       };
       if (paint.centre === 'double' && !(spaint & 4)) { line(-0.18, 0.06, 0, 0, yellow); line(0.18, 0.06, 0, 0, yellow); }
       else if (paint.centre === 'dash-yellow' && !(spaint & 8)) line(0, path ? 0.05 : 0.07, path ? 3 : 3.3, path ? 6 : 6.7, yellow);
+      else if (paint.centre === 'dash-white') line(0, 0.06, 3, 10, white);
       if (paint.edges && !(spaint & 1)) { line(half - 0.35, 0.07, 0, 0, white); line(-(half - 0.35), 0.07, 0, 0, paint.oneway ? yellow : white); }
       if (paint.bikeLane && !(spaint & 2)) { line(-(half - 2.2), 0.1, 0, 0, white); line(-(half - 2.2) - 0.35, 0.1, 0, 0, white); }   // (the bike lane: a double white line 2 m in from the edge)
       if (paint.oneway && paint.lanes >= 2) for (let q = 1; q < paint.lanes; q++) line(-half + (2 * half) * q / paint.lanes, 0.06, 3, 9, white);

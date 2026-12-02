@@ -27,7 +27,8 @@
   "trees": {
    "nearM": 55
   },
-  "dayCycle": "distance"
+  "dayCycle": "distance",
+  "paintStyle": "european"
  },
  "id": "longvalley",
  "name": "Long Valley",
