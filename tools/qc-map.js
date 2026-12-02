@@ -182,7 +182,7 @@ export async function runMapQC(w, T, { radius = 420, heroes = null } = {}) {
   let castAll = null;
   const allCaster = () => { const all = []; w.scene.traverse((o) => { if (o.isMesh && !o.isInstancedMesh && o.geometry?.attributes?.position?.array && !/rider|sky/i.test(o.name)) all.push(o); }); return bvhCaster(T, all); };
   for (const p of prims) {
-    if (p.beam || !near(p.x, p.z)) continue;
+    if (p.beam || p.mounted || !near(p.x, p.z)) continue;   // (mounted: on a wall, by its builder — qc-probe.js QC_HOOK.mount)
     const g = Math.max(G(p.x, p.z), w.poolAt(p.x, p.z) + WATER_ABOVE);
     if (p.y - g < 0.35) continue;
     if (E.some((e) => wayNear(e, p.x, p.z, 0.3)) && p.y - (wayY(p.x, p.z) ?? -1e9) < 0.4) continue;

@@ -37,9 +37,9 @@ export function canalAt(x, z, pad = 0) {
 }
 /** Forget the last map's canals (a new graph world: CNY and SKAN share this module, in different frames). */
 export function resetCanal() { CANAL.samples.length = 0; CANAL.grid.clear(); }
-function registerCanal(S2, wOf, gap, trailSide, creek = false) {
+function registerCanal(S2, wOf, gap, trailSide, creek = false, fixed = false) {
   for (const p of S2) {
-    const q = { x: p.x, z: p.z, y: p.y, nx: p.nx, nz: p.nz, dx: p.dx, dz: p.dz, w1: wOf(p, 1), w2: wOf(p, -1), trail: trailSide, creek, cut: !!p.cut };
+    const q = { x: p.x, z: p.z, y: p.y, nx: p.nx, nz: p.nz, dx: p.dx, dz: p.dz, w1: wOf(p, 1), w2: wOf(p, -1), trail: trailSide, creek, cut: !!p.cut, fixed };
     if (!creek) { q.g1 = gap(p, 1, q.w1); q.g2 = gap(p, -1, q.w2); }
     CANAL.samples.push(q);
     const k = cgKey(Math.floor(q.x / CG), Math.floor(q.z / CG)); let a = CANAL.grid.get(k); if (!a) CANAL.grid.set(k, (a = [])); a.push(q);
@@ -294,7 +294,7 @@ export function cnyLandmarkModels({ S, N, glows, plan, ground, local, L, Wa = nu
       const S2 = pts.map((p, i) => {
         const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], d = Math.hypot(b.x - a.x, b.z - a.z) || 1, nx = -(b.z - a.z) / d, nz = (b.x - a.x) / d;
         const y = Math.max(L.heightAt(p.x, p.z), L.heightAt(p.x + nx * hw, p.z + nz * hw), L.heightAt(p.x - nx * hw, p.z - nz * hw)) + .12;
-        return { x: p.x, z: p.z, nx, nz, dx: nz, dz: -nx, y };
+        return { x: p.x, z: p.z, nx, nz, dx: nz, dz: -nx, y, lv: p.lv };   // (lv: a given level — Long Valley's pounds, below)
       });
       // a gentle smoothing of the level along it (no steps)
       for (let pass = 0; pass < 3; pass++) for (let i = 1; i + 1 < S2.length; i++) S2[i].y = Math.max(S2[i].y - .3, (S2[i - 1].y + S2[i].y * 2 + S2[i + 1].y) / 4);
@@ -365,7 +365,7 @@ export function cnyLandmarkModels({ S, N, glows, plan, ground, local, L, Wa = nu
           }
         }
         canalBanks(S2, wOf, trailSide);
-        registerCanal(S2, wOf, GAP, trailSide);   // (the channel, for the planters)
+        registerCanal(S2, wOf, GAP, trailSide, false, fixedLv);   // (the channel, for the planters; fixed: its levels given — the ground's own banks hold it)
         (shared.canals ||= []).push([S2, wOf]);
         if (shared.boats) shared.boats = shared.boats.filter((b) => !mooredBoat(b, S2, wOf));   // (the tour boat, on its canal)
         // the docks (OSM's pier and canoe launches on the canal — Camillus Erie Canal Park by Sims' Store, the aqueduct,

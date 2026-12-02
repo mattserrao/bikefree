@@ -240,8 +240,8 @@ export function coastModels(ctx) {
             const a = c(s0, s, y0), b = c(e1, s, ye), ga = Math.min(y0, H(a.x, a.z)) - .5, gb = Math.min(ye, H(b.x, b.z)) - .5;
             if (s > 0) quadC(V(a.x, ga, a.z), V(b.x, gb, b.z), b, a, col('#8f8a81')); else quadC(V(b.x, gb, b.z), V(a.x, ga, a.z), a, b, col('#8f8a81'));
           }
-          const dg = kit('lv_boat5');
-          if (dg) { const q = { x: s0.x - ux * 1.5, z: s0.z - uz * 1.5 }; appendKit(S, dg, new THREE.Matrix4().compose(V(q.x, y0 + .75, q.z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, Math.atan2(ux, uz), 0, 'YXZ')), V(.75, .75, .75))); }
+          const dg = kit('lv_boat5');   // ([2 Dec, QC floating] its keel on the setts: the hull 0.6 m under its origin at this scale)
+          if (dg) { const q = { x: s0.x + ux * 2.5, z: s0.z + uz * 2.5 }; appendKit(S, dg, new THREE.Matrix4().compose(V(q.x, y0 - (y0 - y1) / len * 2.5 + .63, q.z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, Math.atan2(ux, uz), 0, 'YXZ')), V(.75, .75, .75))); }
           // lobster pots stacked by the slip
           for (let k = 0; k < 6; k++) { const q = c(s0, 4.2 + (k % 3) * .9, 0), y = y0 + Math.floor(k / 3) * .55; S.color(k % 2 ? '#3b4a52' : '#5a4632'); S.box(q.x - ux * 1.5, y, q.z - uz * 1.5, .8, .55, .6, Math.atan2(ux, uz)); }
           keep(s0.x, s0.z, 8);
@@ -345,7 +345,9 @@ export function coastModels(ctx) {
           // boulders at the foot
           if (i % 2 === 0) for (let j = 0; j < 2; j++) {
             const hh = h2(i, j + 30), d = a.wl - 1 - 5 * hh, x = a.p.x - a.p.nx * d + a.p.tx * j * 3, z = a.p.z - a.p.nz * d + a.p.tz * j * 3, w = 1.4 + 3 * hh * hh;
-            S.color(col('#5f5c55', .85 + .3 * h2(j, i))); S.box(x, Math.max(-3, H(x, z)) - .5, z, w, Math.max(1.2, SEA - Math.max(-3, H(x, z)) + .5 + w * .5), w * (.7 + .5 * h2(i, j)), hh * 4);
+            // ([2 Dec, QC floating] its foot at the lowest of the ground under it — the cliff's foot is steep — down to 12 m)
+            const r = w * .9, gF = Math.max(-12, Math.min(H(x, z), H(x + r, z), H(x - r, z), H(x, z + r), H(x, z - r))) - .5;
+            S.color(col('#5f5c55', .85 + .3 * h2(j, i))); S.box(x, gF, z, w, Math.max(1.2, SEA - gF + w * .5), w * (.7 + .5 * h2(i, j)), hh * 4);
           }
           // the foam: from the rock's foot out 9 m, the strip's v 0 at the rock
           const fa = { x: a.p.x - a.p.nx * (a.wl - 2.6), z: a.p.z - a.p.nz * (a.wl - 2.6) }, fb = { x: b.p.x - b.p.nx * (b.wl - 2.6), z: b.p.z - b.p.nz * (b.wl - 2.6) };

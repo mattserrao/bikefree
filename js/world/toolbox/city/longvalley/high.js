@@ -215,15 +215,17 @@ export function highModels(ctx) {
         keepOut(x, z, p.r * 1.5);
         cx += x; cz += z; cy += g + h / 2;
         // a twin: a second, lower column fused to its side
+        let twin = null;
         if (p.twin) {
           const a = hash(p.seed * 1.3) * TAU, d = p.r * 1.05, x2 = x + Math.cos(a) * d, z2 = z + Math.sin(a) * d, r2 = p.r * .68, h2 = h * (.72 + hash(p.seed * 2.9) * .18);
           if (wayDist(x2, z2, r2 + 30) >= r2 + 25) {
             const i2 = pillar(Rh, x2, z2, g, r2, h2, p.seed + 7, opts); pillar(Rl, x2, z2, g, r2, h2, p.seed + 7, { coarse: true });
             pillars.push({ x: x2, z: z2, g, r: r2, h: h2, top: g + h2 });
-            nPine += pinesOn(x2, z2, i2, p.seed + 7, .7);
+            nPine += pinesOn(x2, z2, i2, p.seed + 7, .7, { x, z, r: p.r });
+            twin = { x: x2, z: z2, r: r2 };
           }
         }
-        nPine += pinesOn(x, z, info, p.seed, p.hero ? 1 : .7);
+        nPine += pinesOn(x, z, info, p.seed, p.hero ? 1 : .7, twin);
       }
       const n = group.length; cx /= n; cz /= n; cy /= n;
       const hi = Rh.mesh(mat, 'Ponts du Ciel pillars'), lo = Rl.mesh(mat, 'Ponts du Ciel pillars (far)');
@@ -238,7 +240,9 @@ export function highModels(ctx) {
   }
 
   /** Pines on a pillar's ledges and top; returns how many. */
-  function pinesOn(x, z, info, seed, dens) {
+  function pinesOn(x, z, info, seed, dens, avoid = null) {
+    // (avoid: a twin's pines keep out of the column it is fused to — {x, z, r}: inside it they stood in its rock)
+    const out = (q) => avoid && Math.hypot(q.x - avoid.x, q.z - avoid.z) < avoid.r * 1.15;
     let n = 0;
     const rand = rng(seed * 3 + 1);
     for (const lo of info.ledges) {
@@ -246,6 +250,7 @@ export function highModels(ctx) {
       for (let j = 0; j < k; j++) {
         // ([2 Dec, QC floating] on the ledge's bevel as built, part way in from its edge)
         const q = info.surf(lo.row, .45 + rand() * .4, Math.floor(rand() * info.seg), rand());
+        if (out(q)) continue;
         pine(q.x, q.y, q.z, 1 + rand() * .7, seed * 31 + j); n++;
       }
     }
@@ -254,6 +259,7 @@ export function highModels(ctx) {
     for (let j = 0; j < k; j++) {
       const i = info.topRow + 1 + Math.floor(rand() * (info.rows - info.topRow - 2));
       const q = info.surf(i, rand(), Math.floor(rand() * info.seg), rand(), .35);
+      if (out(q)) continue;
       pine(q.x, q.y, q.z, 1.3 + rand() * 1.0, seed * 17 + j); n++;
     }
     return n;
