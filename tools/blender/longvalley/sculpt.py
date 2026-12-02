@@ -9,7 +9,8 @@ valley can be refined by hand in Blender and brought back:
     ($BLENDER_PY: a Python 3.11 with the bpy module does the same: $BLENDER_PY tools/blender/longvalley/sculpt.py)
     (npm run longvalley:sculpt runs world.py --grid-only, this, then world.py --from-blend: the map's inputs)
 
-Only the vertices the "free" group weights (30–140 m clear of every road, not the sea, not the lake) move: the roads,
+The relief only where the "relief" group weights (inland, 500 m+ from the sea and 120 m+ from a road). Only the
+vertices the "free" group weights (30–140 m clear of every road, not the sea, not the lake) move: the roads,
 their banks, the abutments and portals keep the heights the build fitted. Blender works at 40 m; the change it makes is
 added back onto the 10 m field (bilinear), so the fine road shaping survives.
 """
@@ -23,8 +24,8 @@ BLEND = os.path.join(OUT, 'blend', 'terrain.blend')
 STEP = 4   # Blender's grid: every 4th cell of the 10 m field (40 m — the change is smooth; the field keeps its 10 m detail)
 
 
-def build_mesh(G, free):
-    g = G[::STEP, ::STEP]; w = free[::STEP, ::STEP]
+def build_mesh(G, free, relief):
+    g = G[::STEP, ::STEP]; w = free[::STEP, ::STEP]; wr = relief[::STEP, ::STEP]
     ny, nx = g.shape
     xs = np.arange(nx) * 10.0 * STEP; ys = np.arange(ny) * 10.0 * STEP
     X, Y = np.meshgrid(xs, ys)
@@ -38,9 +39,11 @@ def build_mesh(G, free):
     me.update(); me.validate()
     o = bpy.data.objects.new('Long Valley terrain', me)
     bpy.context.scene.collection.objects.link(o)
-    vg = o.vertex_groups.new(name='free')
-    wf = np.round(w.ravel() * 20) / 20   # (weights in 21 steps: one vg.add per step)
-    for q in np.unique(wf[wf > 0]): vg.add(np.nonzero(wf == q)[0].tolist(), float(q), 'REPLACE')
+
+    for name, ww in (('free', w), ('relief', wr)):
+        vg = o.vertex_groups.get(name) or o.vertex_groups.new(name=name)
+        wf = np.round(ww.ravel() * 20) / 20   # (weights in 21 steps: one vg.add per step)
+        for q in np.unique(wf[wf > 0]): vg.add(np.nonzero(wf == q)[0].tolist(), float(q), 'REPLACE')
     return o, (ny, nx)
 
 
@@ -51,7 +54,7 @@ def passes(o):
     # 2. relief: Blender's noise along the normals, where the ground is free
     tex = bpy.data.textures.new('relief', 'MUSGRAVE') if hasattr(bpy.types, 'MusgraveTexture') else bpy.data.textures.new('relief', 'CLOUDS')
     if tex.type == 'CLOUDS': tex.noise_depth = 2
-    d = o.modifiers.new('relief', 'DISPLACE'); d.texture = tex; d.strength = 22.0; d.mid_level = 0.5; d.vertex_group = 'free'
+    d = o.modifiers.new('relief', 'DISPLACE'); d.texture = tex; d.strength = 16.0; d.mid_level = 0.5; d.vertex_group = 'relief'
     d.texture_coords = 'GLOBAL'; d.direction = 'Z'
     if tex.type == 'CLOUDS': tex.noise_scale = 1400.0   # (broad swells and hollows, not grit: the 40 m grid can't carry finer)
 
@@ -67,13 +70,14 @@ def read_back(o, shape):
 def main():
     z = np.load(os.path.join(OUT, 'terrain.npz'))
     G, free = z['G'].astype(np.float64), z['free'].astype(np.float64)
+    relief = z['relief'].astype(np.float64) if 'relief' in z.files else free
     bpy.ops.wm.read_factory_settings(use_empty=True)
     if '--import' in sys.argv:
         bpy.ops.wm.open_mainfile(filepath=BLEND)
         o = bpy.data.objects['Long Valley terrain']
         shape = G[::STEP, ::STEP].shape
     else:
-        o, shape = build_mesh(G, free)
+        o, shape = build_mesh(G, free, relief)
         passes(o)
         os.makedirs(os.path.dirname(BLEND), exist_ok=True)
         bpy.ops.wm.save_as_mainfile(filepath=BLEND)
