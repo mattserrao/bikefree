@@ -15,9 +15,10 @@
 import { coastModels } from './coast.js';
 import { valleyModels } from './valley.js';
 import { highModels } from './high.js';
+import { commonModels } from './common.js';
 
 export function longvalleyLandmarkModels(ctx) {
-  const parts = [coastModels, valleyModels, highModels].map((f) => { try { return f(ctx); } catch (err) { console.warn(`Long Valley landmarks: ${err.message}`); return { models: {} }; } });
+  const parts = [commonModels, coastModels, valleyModels, highModels].map((f) => { try { return f(ctx); } catch (err) { console.warn(`Long Valley landmarks: ${err.message}`); return { models: {} }; } });
   return {
     models: Object.assign({}, ...parts.map((p) => p.models)),
     finish() { for (const p of parts) p.finish?.(); },

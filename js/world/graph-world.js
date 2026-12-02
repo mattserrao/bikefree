@@ -618,7 +618,7 @@ export class GraphWorld {
     const R = this.rideDay; if (!R) return;
     const planned = src.plannedM || 0;
     const target = rideFraction(src.ridden || 0, planned, (now - R.freeT0) / 1000);
-    R.f = R.f == null || force || dt > 5 ? target : R.f + (target - R.f) * Math.min(1, dt / 20);
+    R.f = R.f == null || force || dt > 30 ? target : R.f + (target - R.f) * Math.min(1, dt / 60);
     if (!force && Math.abs(R.f - R.applied) < 0.0015) return;
     R.applied = R.f;
     const d = dayAt(R.f, RIDE_DAY);
