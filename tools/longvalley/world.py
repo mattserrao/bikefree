@@ -327,8 +327,10 @@ def landcover(G, sea, dsea, S):
     vine = near('Route des Vignes', 380, .4, .92) & (G < 720) & (slope < .6) & (G > 150)
     L[vine] = 40
     # coastal heath on the headland and the cliff tops
-    heath = (dsea < 450) & (G > 15) & ((YY < 700) | (YY > 5000))
-    L[heath & (n > -0.1)] = 20
+    # (WorldCover's shrubland draws as woods on these maps: the coast's open heath and turf is grassland — the sea stays
+    #  in view from the cliff road and the headland)
+    heath = (dsea < 650) & (G > 15) & ((YY < 700) | (YY > 5000))
+    L[heath] = 30
     L[(dsea < 450) & (YY < 700) & (YY > -900) & (XX < 0)] = 30   # (the headland's turf round the lighthouse)
     # alpine meadow on the plateau, rock on the cliffs and in the basin
     L[(G > 860) & (n > -0.4)] = 30
