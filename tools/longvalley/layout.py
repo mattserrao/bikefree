@@ -186,9 +186,11 @@ def sample_road(road, step=5.0):
 RIVER = [(4060, 7600), (4040, 5200), (4010, 3800), (3995, 3110), (3960, 2860), (3500, 2800), (2600, 2810), (1600, 2830),
          (900, 2800), (380, 2790), (150, 2790)]
 # The canal's pounds (towpath x ranges → water level); the canal runs 12 m south of the towpath
-POUNDS = [(2150, 2560, 10.0), (2560, 3760, 20.0), (4260, 4630, 20.0), (4630, 5630, 30.0), (5630, 6260, 40.0), (6260, 6420, 50.0)]
+# ([2 Dec, QC edgeLip] each lock at the TOP of its towpath ramp — the ramp beside the lower pound, the towpath already a
+#  metre over the upper pound where it starts; three locks, the canal's head basin where the last ramp begins)
+POUNDS = [(2150, 2770, 10.0), (2770, 3760, 20.0), (4260, 4830, 20.0), (4830, 5830, 30.0), (5830, 6130, 40.0)]
 # (the canal's water is a ribbon under its towpath — js/world/toolbox/city/cny-landmarks.js 'canal' — not a pool)
-LOCKS = [2560, 4630, 5630, 6260]
+LOCKS = [2770, 4830, 5830]
 AQUEDUCT = (3760, 4260)
 LAKE = {'c': (11470, 3380), 'a': 420, 'b': 240, 'level': 386.0, 'name': 'Lac des Brumes'}
 # The pillar basin under the Sky Bridges (the cloud sea's floor)

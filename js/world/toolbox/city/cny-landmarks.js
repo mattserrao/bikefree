@@ -289,8 +289,8 @@ export function cnyLandmarkModels({ S, N, glows, plan, ground, local, L, Wa = nu
       const P = l.path.map(([a, o]) => local(a, o)), hw = l.creek ? (l.widthM || 4) / 2 : 7.5;   // (the canal: 15 m, wider toward the towpath; the real one 21 m)
       // resample every 4 m
       const pts = [];
-      for (let i = 0; i + 1 < P.length; i++) { const a = P[i], b = P[i + 1], d = Math.hypot(b.x - a.x, b.z - a.z), n = Math.max(1, Math.ceil(d / 4)); for (let k = 0; k < n; k++) pts.push({ x: a.x + (b.x - a.x) * k / n, z: a.z + (b.z - a.z) * k / n }); }
-      pts.push(P[P.length - 1]);
+      for (let i = 0; i + 1 < P.length; i++) { const a = P[i], b = P[i + 1], d = Math.hypot(b.x - a.x, b.z - a.z), n = Math.max(1, Math.ceil(d / 4)); for (let k = 0; k < n; k++) pts.push({ x: a.x + (b.x - a.x) * k / n, z: a.z + (b.z - a.z) * k / n, lv: l.levels?.[k < n / 2 ? i : i + 1] }); }
+      pts.push({ ...P[P.length - 1], lv: l.levels?.[P.length - 1] });
       const S2 = pts.map((p, i) => {
         const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], d = Math.hypot(b.x - a.x, b.z - a.z) || 1, nx = -(b.z - a.z) / d, nz = (b.x - a.x) / d;
         const y = Math.max(L.heightAt(p.x, p.z), L.heightAt(p.x + nx * hw, p.z + nz * hw), L.heightAt(p.x - nx * hw, p.z - nz * hw)) + .12;
@@ -317,6 +317,10 @@ export function cnyLandmarkModels({ S, N, glows, plan, ground, local, L, Wa = nu
           if (acc < 10) q.w = shared.aq.w / 2 + (hw - shared.aq.w / 2) * acc / 10;
         }
       }
+      // (Long Valley, 2 Dec: a canal with its levels given — l.levels, one per path point — sits at them: each pound
+      //  flat, a step at each lock; nothing else here moves it. Maps without them are unchanged)
+      const fixedLv = !l.creek && l.levels?.length === l.path.length;
+      if (fixedLv) for (const p of S2) if (p.lv != null) p.y = p.lv;
       // the water: a creek blue-brown; the canal still and green with duckweed (user, 22 Nov: "green duckweed - no
       // reflections, keep render cost low"): flat quads in a few greens, patchy
       // (user, 22 Nov: "too green. A murky blue green black would appear better"): dark murky greens, a little scum
@@ -332,7 +336,7 @@ export function cnyLandmarkModels({ S, N, glows, plan, ground, local, L, Wa = nu
       const culverts = l.creek ? creekCulverts(S2, hw) : [];
       // the level over the water's real width (widened toward the towpath, where the ground rises to the trail's fill:
       // it hid the near part of the water), smoothed again; the aqueduct's held level stays
-      if (!l.creek) {
+      if (!l.creek && !fixedLv) {
         for (const p of S2) if (p.ws) for (const sd of [1, -1]) { const o = wOf(p, sd) - .4; p.y = Math.max(p.y, L.heightAt(p.x + p.nx * sd * o, p.z + p.nz * sd * o) + .08); }
         for (let pass = 0; pass < 2; pass++) for (let i = 1; i + 1 < S2.length; i++) if (S2[i].ws) S2[i].y = Math.max(S2[i].y - .2, (S2[i - 1].y + S2[i].y * 2 + S2[i + 1].y) / 4);
         // the water keeps its towpath's height below it (traditionally about a metre; tools/towpath_lift.mjs raised the

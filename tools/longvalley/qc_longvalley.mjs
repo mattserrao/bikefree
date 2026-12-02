@@ -13,6 +13,8 @@
 //   tunnelCover    the hill over each tunnel's middle at least 6 m above its road
 //   lakeBank       the lake's banks above its level all round (no water spilling out of its bowl)
 //   waterOverWay   no way below the sea (0 m + 0.8) or in the lake
+//   canalLevel     the canal's water (its pounds' levels, longvalley-heroes.json) at least 0.5 m under the towpath
+//                  beside it all along, and under the ground on its far bank (no water over the road or out of its cut)
 //   sunContinuity  the ride's day (sun-curve.js, as graph-world.js eases it): no jump in the sun's height or the
 //                  exposure over a 45 km ride, nor when a shortcut shortens the plan halfway
 //
@@ -105,6 +107,27 @@ export function runChecks({ writeRails = false } = {}) {
     for (let k = 0; k < 72; k++) { const t = k / 72 * Math.PI * 2; const la = cl + Math.sin(t) * ra * 1.05, lo = co + Math.cos(t) * ro * 1.05; const g = ground(la, lo); if (g < low) { low = g; lowAt = [la, lo]; } }
     if (low < p.level + 0.2) add('lakeBank', 'fail', lowAt, `${p.name}: the bank at ${low.toFixed(1)} m, under its ${p.level} m level`);
   }
+  // the canal's levels against the towpath beside it and the far bank
+  try {
+    const H = JSON.parse(readFileSync(ROOT + 'routes/cities/longvalley-heroes.json', 'utf8'));
+    for (const c of (H.landmarks || []).filter((l) => l.model === 'canal' && l.levels)) {
+      let worstRoad = Infinity, atRoad = null, worstBank = Infinity, atBank = null;
+      for (let k = 0; k < c.path.length; k++) {
+        const [la, lo] = c.path[k], lv = c.levels[k]; if (lv == null) continue;
+        let best = null;
+        for (const e of G.edges) for (let i = 0; i <= e.n; i += 2) { const d = Math.hypot((e.lon[i] - lo) * kx, (e.lat[i] - la) * ky); if (d < 20 && (!best || d < best.d)) best = { d, ele: e.ele[i], e, i }; }
+        if (best && !best.e.bridges.some(([a, b]) => best.i >= a && best.i <= b) && best.ele - lv < worstRoad) { worstRoad = best.ele - lv; atRoad = [la, lo]; }
+        const nearDeck = G.edges.some((e) => e.bridges.some(([a, b]) => { for (let i = a; i <= b; i++) if (Math.hypot((e.lon[i] - lo) * kx, (e.lat[i] - la) * ky) < 45) return true; return false; }));
+        if (best && !nearDeck) {   // (not under a bridge — the canal runs under it; the far bank: 20 m past the line, away from the towpath — the 24 m ground grid can't see nearer)
+          const ox = (lo - best.e.lon[best.i]) * kx, oy = (la - best.e.lat[best.i]) * ky, L = Math.hypot(ox, oy) || 1;
+          const g = ground(la + oy / L * 20 / ky, lo + ox / L * 20 / kx);
+          if (g - lv < worstBank) { worstBank = g - lv; atBank = [la, lo]; }
+        }
+      }
+      if (worstRoad < 0.5) add('canalLevel', 'fail', atRoad, `the towpath ${worstRoad.toFixed(2)} m over the canal's water (≥ 0.5)`);
+      if (worstBank < 0) add('canalLevel', 'warn', atBank, `the far bank ${worstBank.toFixed(2)} m under the water`);
+    }
+  } catch { /* no heroes file yet */ }
   // the rails (the fixer writes them; the check holds the map to them)
   const railPath = ROOT + 'tools/longvalley/rails.json';
   if (writeRails) {
