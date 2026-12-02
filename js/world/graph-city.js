@@ -1219,7 +1219,7 @@ export class GraphCity {
   *_cropsJob(t) {
     const W = this.world, x0 = t.i * TILE, z0 = t.j * TILE, g = (x, z) => W.surfaceH(x, z);   // ([test ride 28 Nov] as drawn)
     t.cropsPending = false;
-    const cc = {}; yield* cropCardsJob(x0, z0, TILE, (x, z) => this._cropAt(x, z), g, cc); const geo = cc.geo;
+    const cc = {}; yield* cropCardsJob(x0, z0, TILE, (x, z) => (this.onRoad(x, z, 3.5) ? null : this._cropAt(x, z)), g, cc); /* ([2 Dec, user: "wheat/crops growing through the roads"] no row within 3.5 m of a way's edge: its 4 m segment's ends 1.5 m off it — the land raster's cropland runs on under the roads) */ const geo = cc.geo;
     if (geo) { const m = gpuOnly(new THREE.Mesh(geo, this.cropMat)); m.name = `Crops ${t.key}`; m.userData.lodM = 300; m.userData.bake = false; const d = Math.hypot(t.cx - W.camera.position.x, t.cz - W.camera.position.z) - TILE * .71; m.visible = d < 300; this._add(t, m, 'near'); t.cropsMesh = m; }
   }
   /** A tile's verge grass and brush (and the canal's bank scrub), built when the camera comes near it. */

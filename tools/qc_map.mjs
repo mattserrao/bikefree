@@ -30,7 +30,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 // the QC's evidence (shots, reports): tools/.cache/qc/<map>, git-ignored scratch in the checkout (was /tmp/qc: code review P10)
 export const qcOut = (name) => resolve(ROOT, 'tools', '.cache', 'qc', name);
-export const KEYS_ALL = ['strayWater', 'bankShard', 'bankCliff', 'dryBasin', 'bridgeDup', 'floating', 'waterOverWay', 'pathPaint', 'edgeLip', 'edgeDitch', 'joinGap', 'sharpCorner', 'alleeTrees', 'gritEdges', 'benchOnWay', 'viewBlocked', 'trees'];
+export const KEYS_ALL = ['strayWater', 'bankShard', 'bankCliff', 'dryBasin', 'bridgeDup', 'floating', 'waterOverWay', 'pathPaint', 'edgeLip', 'edgeDitch', 'joinGap', 'sharpCorner', 'alleeTrees', 'gritEdges', 'benchOnWay', 'viewBlocked', 'cropOnWay', 'trees'];
 export const KEYS = KEYS_ALL;
 
 /** [wave 3] --frozen: what moves with time or is placed by load order — people, riders, traffic, animals — hidden

@@ -41,7 +41,7 @@ export async function runMapQC(w, T, { radius = 420, heroes = null } = {}) {
     if (defects.length < 400) defects.push({ id: defectId(k, x, z), check: k, at: ll(x, z), x: +x.toFixed(2), y: +(y ?? G(x, z)).toFixed(2), z: +z.toFixed(2), note, ...more });
   };
   const zero = (...ks) => { for (const k of ks) out[k] ||= 0; };
-  zero('strayWater', 'bankShard', 'bankCliff', 'dryBasin', 'bridgeDup', 'floating', 'waterOverWay', 'pathPaint', 'edgeLip', 'edgeDitch', 'joinGap', 'sharpCorner', 'benchOnWay', 'viewBlocked', 'riderClip', 'cameraClip');
+  zero('strayWater', 'bankShard', 'bankCliff', 'dryBasin', 'bridgeDup', 'floating', 'waterOverWay', 'pathPaint', 'edgeLip', 'edgeDitch', 'joinGap', 'sharpCorner', 'benchOnWay', 'viewBlocked', 'riderClip', 'cameraClip', 'cropOnWay');
   const E = w.G.edges.filter((e) => { for (let i = 0; i <= e.n; i += 3) if (near(e.x[i], e.z[i])) return true; return false; });
   const inRing = (r, x, z) => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const a = r[i], b = r[j]; if ((a.z > z) !== (b.z > z) && x < (b.x - a.x) * (z - a.z) / (b.z - a.z) + a.x) c = !c; } return c; };
   const ringDist = (r, x, z) => { let d = Infinity; for (let i = 0; i < r.length; i++) { const a = r[i], b = r[(i + 1) % r.length], dx = b.x - a.x, dz = b.z - a.z, l2 = dx * dx + dz * dz || 1, t = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / l2)); d = Math.min(d, Math.hypot(a.x + dx * t - x, a.z + dz * t - z)); } return inRing(r, x, z) ? -d : d; };
@@ -123,6 +123,12 @@ export async function runMapQC(w, T, { radius = 420, heroes = null } = {}) {
     }
   }
   out.edgeSamples = edgeN;
+  // ([2 Dec, user: "wheat/crops growing through the roads"] cropOnWay: a standing crop's row card on a way — the city's
+  //  crop meshes, kept on the CPU in a QC run (pgh-preview.html ?qc=1 sets BF_KEEP_GEOMETRY))
+  for (const t of w.city?.tiles?.values?.() || []) {
+    const P = t.cropsMesh?.geometry?.attributes?.position; if (!P?.array) continue;
+    for (let k = 0; k < P.count; k += 6) { const x = P.getX(k), z = P.getZ(k); if (near(x, z) && w.city.onRoad(x, z, 0)) add('cropOnWay', x, z, 'a crop row on the way'); }
+  }
   // 10 joins: two ways meeting at a bend (a round join filling the outside); junction corners without a curb return
   for (const [id, list] of w.arms || []) {
     const nd = w.G.nodes?.find?.((q) => q.id === id) || null;
