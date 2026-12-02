@@ -113,7 +113,7 @@ def road_samples():
         coast_ = 1 if name in ('Corniche', 'Montée du Phare', 'Lighthouse Road') else 0
         skip = np.zeros(len(P), int)
         for a, b, k, nm in spans:
-            skip[max(0, a - 1):b + 2] = 1 if k == 'bridge' else 2
+            skip[a + 1:b] = 1 if k == 'bridge' else 2   # (the ends stay: the abutments and portals at the road's own height)
             (decks if k == 'bridge' else tunnels).append((nm, P[a:b + 1]))
         for i, (x, y, z) in enumerate(P):
             rows.append((x, y, z, hw, sky, coast_, skip[i]))
@@ -229,27 +229,34 @@ def roads(H, S, decks, tunnels):
     G = np.maximum(G, zr - 0.4 - fill * np.maximum(0, d - hw - 1))
     w = smoothstep(300, 450, d)
     G = G * (1 - w) + H * w
+    roads.d_onroad = d
     for nm, pts in decks:
         dd, ff = line_field([(p[0], p[1]) for p in pts])
         zd = np.interp(ff, np.linspace(0, 1, len(pts)), [p[2] for p in pts])
         clear = 7.0 if ('Marée' in nm or 'Moulin' in nm) else 16.0
         mid = 1 - np.abs(2 * ff - 1)   # (deepest mid-span; the abutments meet the ground at the ends)
-        G = np.where(dd < 60, np.minimum(G, zd - clear * smoothstep(0.0, 0.25, mid) - 0.5 * np.maximum(0, dd - 10) * smoothstep(0, .2, mid)), G)
+        cutg = np.minimum(G, zd - clear * smoothstep(0.0, 0.25, mid) - 0.5 * np.maximum(0, dd - 10) * smoothstep(0, .2, mid))
+        G = np.where(dd < 60, G + (cutg - G) * smoothstep(12, 35, d), G)   # (not into the approaches or the abutments)
     for nm, pts in tunnels:
         dd, ff = line_field([(p[0], p[1]) for p in pts])
         zt = np.interp(ff, np.linspace(0, 1, len(pts)), [p[2] for p in pts])
-        G = np.where(dd < 180, np.maximum(G, zt + 26 * smoothstep(0, .12, 1 - np.abs(2 * ff - 1)) - 0.22 * dd), G)
+        hump = np.maximum(G, zt + 26 * smoothstep(0, .12, 1 - np.abs(2 * ff - 1)) - 0.22 * dd)
+        keep = smoothstep(25, 60, d)   # (the roads either side of the bore keep their own height, and their portals' ground)
+        G = np.where(dd < 180, G + (hump - G) * keep, G)
     return G
 
 
 def gorges(G, n2):
     """The rivers' cuts, after the roads: the ravine under the aqueduct (and its flat run to the harbour), la Vive's gorge
     below the descent, la Bonne's side gorge under the viaduct. Each starts above the ground (no cut) and deepens."""
+    don = getattr(roads, 'd_onroad', None)
+    keep = 1.0 if don is None else smoothstep(14, 40, don)   # (the roads, their abutments and their banks keep their height)
     def cut(line, stops, wall, bottom):
         d, f = line_field(line)
         floor = profile(f, stops)
         d = np.maximum(0, d + 18 * n2)   # (the walls wander)
-        return np.minimum(G, floor + wall(np.maximum(0, d - bottom)))
+        cg = np.minimum(G, floor + wall(np.maximum(0, d - bottom)))
+        return G + (cg - G) * keep
     G = cut(LY.RIVER, [(0, 420), (.12, 140), (.2, 40), (.28, 3), (.33, -2), (1, -2.5)], lambda d: 0.62 * d ** 1.08, 12)
     G = cut(LY.VIVE, LY.VIVE_FLOOR, lambda d: 0.55 * d ** 1.08, 10)
     G = cut(LY.BONNE, [(0, 950), (.45, 700), (.7, 585), (1, 548)], lambda d: 0.8 * d ** 1.05, 9)
@@ -289,7 +296,7 @@ def waters(G, sea):
     r = np.hypot((XX - cx0) / a, (YY - cy0) / b)
     G = np.where(r < 1, np.minimum(G, lvl - 22 * (1 - r ** 2) - 0.6), G)
     G = np.where((r >= 1) & (r < 1.45), np.maximum(G, lvl + 0.6 + (r - 1) * 6), G)
-    s_, w_ = to_ll(cx0 - a - 30, cy0 - b - 30); n_, e_ = to_ll(cx0 + a + 30, cy0 + b + 30)
+    s_, w_ = to_ll(cx0 - a - 8, cy0 - b - 8); n_, e_ = to_ll(cx0 + a + 8, cy0 + b + 8)
     pools.append({'name': LY.LAKE['name'], 'level': lvl, 'box': [round(s_, 5), round(w_, 5), round(n_, 5), round(e_, 5)], 'dam': False})
     return G, pools, chan
 
@@ -567,6 +574,10 @@ def main():
     Lc = landcover(G, sea, dsea, S)
     blds = buildings(S)
     json.dump({'pools': pools}, open(os.path.join(OUT, 'pools.json'), 'w'), indent=1)
+    # the map's config carries the pools (the lake: its level and box) — the build reads them from there
+    cp = os.path.join(ROOT, 'tools', 'city', 'longvalley.json')
+    cfg = json.load(open(cp)); cfg['pools'] = pools
+    json.dump(cfg, open(cp, 'w'), indent=1, ensure_ascii=False); open(cp, 'a').write('\n')
     write_osm(S, blds, pools, chan)
     write_dem(G)
     write_worldcover(Lc)

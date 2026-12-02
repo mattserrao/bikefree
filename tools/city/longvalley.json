@@ -121,7 +121,19 @@
  ],
  "maxTunnelM": 400,
  "waterLevelM": 0.0,
- "pools": [],
+ "pools": [
+  {
+   "name": "Lac des Brumes",
+   "level": 386.0,
+   "box": [
+    44.32833,
+    -3.3614,
+    44.33282,
+    -3.35066
+   ],
+   "dam": false
+  }
+ ],
  "groundFile": "routes/cities/longvalley-ground.grid.bin.gz",
  "start": {
   "lat": 44.3,
@@ -240,6 +252,7 @@
  ],
  "osmMinNodes": 500,
  "buildSteps": [
+  "tools/longvalley/qc_longvalley.mjs --write-rails",
   "tools/longvalley/heroes.py"
  ],
  "groundBaseM": -80.0
