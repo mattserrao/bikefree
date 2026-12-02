@@ -15,6 +15,7 @@
 // past it, and the tiles out there ease to their new shape over a second and a half.
 import { PerfMonitor } from './perf.js';   // ([ride test 29 Nov] the FPS counter's triangle count: every pass of a frame)
 import * as THREE from '../../vendor/three.js';
+import { dayAt } from './toolbox/atmosphere/sun-curve.js';
 import { litMaterial } from './toolbox/materials/lit.js';
 import { createRenderer, pixelRatioFor, QualityGovernor, teardownWorld, msaaFor, cutoutsLast } from './render-core.js';
 import { resolveMapDefinition } from './toolbox/map-definition.js';
@@ -51,27 +52,7 @@ const MORPH_S = 1.5;
 const CYCLE_S = 100 * 60;                       // a day in 100 minutes
 const LAND = { grass: 1, woods: 2, water: 3, crops: 10 };
 
-// the day: keyframes through the cycle (0–1): the sun's height and bearing, and the light's colours
-const DAY = [
-  { at: 0.00, elev: 3, az: 92, sky: '#9fb3cf', fog: '#e6c9b0', hemiSky: '#f1dcc6', hemiGround: '#7f7768', sun: '#ffc48a', sunI: 1.1, hemiI: 1.0, exposure: 0.95 },
-  { at: 0.10, elev: 16, az: 105, sky: '#9cc0e6', fog: '#e8dccb', hemiSky: '#f6eedf', hemiGround: '#8e8a78', sun: '#ffe2b8', sunI: 1.6, hemiI: 1.2, exposure: 1.0 },
-  { at: 0.40, elev: 55, az: 185, sky: '#7fb0e0', fog: '#cfdde8', hemiSky: '#ffffff', hemiGround: '#a39b88', sun: '#ffffff', sunI: 1.8, hemiI: 1.25, exposure: 1.0 },
-  { at: 0.65, elev: 34, az: 232, sky: '#86afdb', fog: '#d6dbe0', hemiSky: '#fff6ea', hemiGround: '#9c9280', sun: '#fff0d8', sunI: 1.75, hemiI: 1.2, exposure: 1.0 },
-  { at: 0.86, elev: 14, az: 252, sky: '#a3b6d6', fog: '#e7cfb2', hemiSky: '#ffe8cf', hemiGround: '#7d725e', sun: '#ffcf92', sunI: 2.2, hemiI: 1.1, exposure: 1.1 },   // golden hour (CNY's)
-  { at: 0.94, elev: 2, az: 262, sky: '#7d86ad', fog: '#d9a988', hemiSky: '#e7c3b0', hemiGround: '#5e5650', sun: '#ff9e6a', sunI: 1.0, hemiI: 0.85, exposure: 1.05 },  // sunset
-  { at: 0.97, elev: -6, az: 270, sky: '#2d3a5c', fog: '#55607a', hemiSky: '#7c88a8', hemiGround: '#34343d', sun: '#9aa8d0', sunI: 0.2, hemiI: 0.6, exposure: 1.15 },   // dusk (the new day begins)
-  { at: 1.00, elev: 3, az: 92, sky: '#9fb3cf', fog: '#e6c9b0', hemiSky: '#f1dcc6', hemiGround: '#7f7768', sun: '#ffc48a', sunI: 1.1, hemiI: 1.0, exposure: 0.95 },
-];
-const _ca = new THREE.Color(), _cb = new THREE.Color();
-function dayAt(f) {
-  let i = 0; while (i < DAY.length - 2 && DAY[i + 1].at <= f) i++;
-  const A = DAY[i], B = DAY[i + 1], t = Math.max(0, Math.min(1, (f - A.at) / (B.at - A.at || 1))), k = t * t * (3 - 2 * t);
-  const L = (a, b) => a + (b - a) * k, C = (a, b) => '#' + _ca.set(a).lerp(_cb.set(b), k).getHexString();
-  // the bearing goes the short way round (dusk → dawn: through the north, out of sight)
-  let az = B.az - A.az; if (az > 180) az -= 360; if (az < -180) az += 360;
-  return { elev: L(A.elev, B.elev), az: A.az + az * k, sky: C(A.sky, B.sky), fog: C(A.fog, B.fog), hemiSky: C(A.hemiSky, B.hemiSky), hemiGround: C(A.hemiGround, B.hemiGround),
-    sun: C(A.sun, B.sun), sunI: L(A.sunI, B.sunI), hemiI: L(A.hemiI, B.hemiI), exposure: L(A.exposure, B.exposure), golden: f > .78 && f < .95 };
-}
+// the day: keyframes through the cycle (0–1) — toolbox/atmosphere/sun-curve.js (shared with Long Valley's ride day)
 
 // value noise on the CPU (the same shape as the shader's: NOISE_GLSL)
 const fract = (x) => x - Math.floor(x);
