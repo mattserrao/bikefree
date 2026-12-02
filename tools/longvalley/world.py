@@ -170,7 +170,13 @@ def landforms():
     fixed |= lake_r < 1.0; vals = np.where(lake_r < 1.0, lvl - 1.0, vals)
     # the pillar basin's floor (away from the fins the road runs on)
     basin = poly_mask(LY.BASIN)
-    droad = ndimage.distance_transform_edt(~(np.zeros((NY, NX), bool) | _mark(S[:, 0], S[:, 1]))) * CELL
+    rm = np.zeros((NY, NX), bool); rl = np.full((NY, NX), -1, np.int64)
+    ri = np.clip(np.round((S[:, 0] - X0) / CELL).astype(int), 0, NX - 1); rj = np.clip(np.round((S[:, 1] - Y0) / CELL).astype(int), 0, NY - 1)
+    rm[rj, ri] = True; rl[rj, ri] = np.arange(len(S))
+    droad, rind = ndimage.distance_transform_edt(~rm, return_indices=True)
+    droad = droad * CELL
+    near_k = rl[rind[0], rind[1]]
+    near_coast, near_sky = S[near_k, 5] > 0, S[near_k, 4] > 0
     bfix = basin & (droad > 70)
     fixed |= bfix; vals = np.where(bfix, LY.BASIN_FLOOR + 20 * n2, vals)
     # the box's far edges: the land's own height (rising to the east)
@@ -184,10 +190,10 @@ def landforms():
     hill = hmax * (1 - np.exp(-(np.maximum(0, droad - 8) / w) ** 1.5))
     hill *= smoothstep(30, 300, dsea) * (lake_r > 1.3)
     hill *= np.where(basin, 0.0, 1.0)
+    # (the cliff and headland roads run along a slope, not up a valley of their own: their hills only on the land side,
+    #  and low — the sea side falls away)
+    hill *= np.where(near_coast, 0.12 * smoothstep(250, 600, dsea), 1.0)
     H = M + hill + 6 * n2 * smoothstep(20, 80, droad)
-    # the headland's hill under the lighthouse
-    dh = np.hypot(XX + 770, YY * 1.15)
-    H = np.maximum(H, (118 - 0.00007 * dh ** 2) * (~sea))
     # the cliffs: a face from the cliff top down to the sea floor within ~35 m
     face = cliffy & ~sea & (dsea < 40)
     H = np.where(face, np.minimum(H, -4 + (H + 4) * smoothstep(6, 38, dsea)), H)
