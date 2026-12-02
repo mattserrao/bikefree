@@ -159,7 +159,9 @@ def landforms():
     fixed[jj, ii] = True; vals[jj, ii] = S[on, 2] - 0.3
     # the sea: its floor; the coast's edge at its shore height (low in the bay and the north, cliff tops south of the headland)
     cliffy = (YY < -560) & (XX < 3500)
-    cliff_top = np.interp(YY, [-4000, -3300, -2500, -1500, -700], [135, 150, 140, 85, 55]) + 8 * n2
+    # (the cliff tops a little under the Corniche beside them: the ground falls from the road to the edge, so the sea is
+    #  in view the whole way along)
+    cliff_top = np.interp(YY, [-4000, -3380, -2720, -2400, -1950, -1500, -1050, -560], [120, 135, 112, 96, 82, 58, 40, 24]) + 5 * n2
     shore = sea & ~ndimage.binary_erosion(sea, iterations=1)
     land_edge = ~sea & ndimage.binary_dilation(sea, iterations=1)
     fixed |= sea; vals = np.where(sea, -6.0, vals)
