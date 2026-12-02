@@ -4,8 +4,9 @@ reach — a Laplacian smooth that takes the interpolation's creases out of the h
 the normals for natural relief — and goes back to the height field the map is built from. The .blend is kept, so the
 valley can be refined by hand in Blender and brought back:
 
-    /home/claude/bpyenv/bin/python tools/blender/longvalley/sculpt.py            # world grid → Blender passes → back
-    /home/claude/bpyenv/bin/python tools/blender/longvalley/sculpt.py --import   # take a hand-edited .blend back
+    blender --background --python tools/blender/longvalley/sculpt.py                # world grid → Blender passes → back
+    blender --background --python tools/blender/longvalley/sculpt.py -- --import    # take a hand-edited .blend back
+    ($BLENDER_PY: a Python 3.11 with the bpy module does the same: $BLENDER_PY tools/blender/longvalley/sculpt.py)
     (npm run longvalley:sculpt runs world.py --grid-only, this, then world.py --from-blend: the map's inputs)
 
 Only the vertices the "free" group weights (30–140 m clear of every road, not the sea, not the lake) move: the roads,

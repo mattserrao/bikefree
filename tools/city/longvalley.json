@@ -7,10 +7,19 @@
   "verge": "#7c9a4c",
   "buildingStyles": [
    {
-    "preset": "cny-suburban",
+    "preset": "atlantic-alpine",
     "kinds": [
      "house",
-     "rowhouse"
+     "rowhouse",
+     "village-house"
+    ]
+   },
+   {
+    "preset": "atlantic-alpine-farm",
+    "kinds": [
+     "barn",
+     "shed",
+     "farmhouse-ny"
     ]
    }
   ],
