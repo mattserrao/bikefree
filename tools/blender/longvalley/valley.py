@@ -3,7 +3,7 @@
 the lake. The parts that follow the ground or a way (the aqueduct's arches and trough, the locks' chambers, the
 tunnel's lining and its hill) are swept at runtime in valley.js; these are the fixed-shape pieces.
 
-    /home/claude/bpyenv/bin/python tools/blender/longvalley/valley.py
+    <bpy 5 python> tools/blender/longvalley/valley.py   (kitlib.py: how to run a kit script)
 
 Conventions (kitlib: Blender Z up, metres; exported Y up): every asset is authored with its "along" axis +X and its
 "left" +Y, standing on z = 0 — valley.js places it with placeAt(x, y, z, yaw) with yaw = atan2(-dz, dx) for a

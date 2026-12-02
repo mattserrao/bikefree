@@ -90,7 +90,7 @@ def placements(road, ll, offset_line, LY):
     bunt = []
     for i in range(len(R)):
         x, y, _ = R[i]
-        if 8280 <= x <= 8430 and i % 3 == 0:
+        if 8280 <= x <= 8430 and i % 5 == 0:
             dx, dy = R[i + 1][0] - R[i - 1][0], R[i + 1][1] - R[i - 1][1]; L = math.hypot(dx, dy)
             bunt.append({'p': ll(x, y), 'dir': [round(dx / L, 4), round(dy / L, 4)]})
     def beside(x0, side, off):
