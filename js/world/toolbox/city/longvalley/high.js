@@ -185,8 +185,14 @@ export function highModels(ctx) {
     const surf = (i, f, j, s, sink = .25) => {
       const at = (ii, jj) => { const k = first + ii * seg + (jj % seg); return [R.pos[3 * k], R.pos[3 * k + 1], R.pos[3 * k + 2]]; };
       const A = at(i, j), B = at(i, j + 1), Cc = at(i + 1, j), D = at(i + 1, j + 1);
-      const mix = (u, v, w) => u + (v - u) * w, o = [0, 1, 2].map((c) => mix(mix(A[c], B[c], s), mix(Cc[c], D[c], s), f));
-      return { x: o[0], y: o[1] - sink, z: o[2] };
+      // (on the mesh's own triangles — the grid splits each quad on its B–C diagonal (redrock.js grid): A, B, C and
+      //  B, C, D — not the bilinear patch, which leaves the faces by up to a metre on a bent quad)
+      const o = f + s <= 1 ? [0, 1, 2].map((c) => A[c] + (B[c] - A[c]) * s + (Cc[c] - A[c]) * f)
+        : [0, 1, 2].map((c) => D[c] + (Cc[c] - D[c]) * (1 - s) + (B[c] - D[c]) * (1 - f));
+      // (steep: the quad's normal (its diagonals' cross) under 50° from up — a fallen step's wall, a face: no pine there)
+      const u = [D[0] - A[0], D[1] - A[1], D[2] - A[2]], v = [Cc[0] - B[0], Cc[1] - B[1], Cc[2] - B[2]];
+      const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], nl = Math.hypot(...n) || 1;
+      return { x: o[0], y: o[1] - sink, z: o[2], steep: Math.abs(n[1]) / nl < .64 || Math.max(A[1], B[1], Cc[1], D[1]) - Math.min(A[1], B[1], Cc[1], D[1]) > 2.4 };   // (or a step inside the quad: a corner on the fallen slab)
     };
     return { ledges: ledgeOut, rTop: rt, topY: g + h, rOf, radiusAt, shift, topAt, surf, seg, topRow, rows: prof.length };
   }
@@ -242,7 +248,7 @@ export function highModels(ctx) {
   /** Pines on a pillar's ledges and top; returns how many. */
   function pinesOn(x, z, info, seed, dens, avoid = null) {
     // (avoid: a twin's pines keep out of the column it is fused to — {x, z, r}: inside it they stood in its rock)
-    const out = (q) => avoid && Math.hypot(q.x - avoid.x, q.z - avoid.z) < avoid.r * 1.15;
+    const out = (q) => q.steep || (avoid && Math.hypot(q.x - avoid.x, q.z - avoid.z) < avoid.r * 1.15);
     let n = 0;
     const rand = rng(seed * 3 + 1);
     for (const lo of info.ledges) {

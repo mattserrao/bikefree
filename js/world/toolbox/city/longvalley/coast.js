@@ -346,7 +346,7 @@ export function coastModels(ctx) {
           if (i % 2 === 0) for (let j = 0; j < 2; j++) {
             const hh = h2(i, j + 30), d = a.wl - 1 - 5 * hh, x = a.p.x - a.p.nx * d + a.p.tx * j * 3, z = a.p.z - a.p.nz * d + a.p.tz * j * 3, w = 1.4 + 3 * hh * hh;
             // ([2 Dec, QC floating] its foot at the lowest of the ground under it — the cliff's foot is steep — down to 12 m)
-            const r = w * .9, gF = Math.max(-12, Math.min(H(x, z), H(x + r, z), H(x - r, z), H(x, z + r), H(x, z - r))) - .5;
+            const r = w * .9, gF = Math.min(SEA - .6, Math.max(-12, Math.min(H(x, z), H(x + r, z), H(x - r, z), H(x, z + r), H(x, z - r))) - .5);   // (and its foot always in the surf: on the cliff's foot the drawn ground can sit metres under the sampled)
             S.color(col('#5f5c55', .85 + .3 * h2(j, i))); S.box(x, gF, z, w, Math.max(1.2, SEA - gF + w * .5), w * (.7 + .5 * h2(i, j)), hh * 4);
           }
           // the foam: from the rock's foot out 9 m, the strip's v 0 at the rock

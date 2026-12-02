@@ -412,9 +412,11 @@ export function valleyModels(ctx) {
       for (let i = 1; i + 1 < grid.length; i++) for (let j = 1; j < NO; j++) {
         const h = hsh(i * 17.3 + j * 3.1); if (h > .34) continue;
         const a = grid[i].row[j]; if (a.y < a.g + .5) continue;
-        // ([2 Dec, QC floating] on the lid where it stands: a metre's play, its foot at the lowest of the lid round it)
-        const x = a.x + (hsh(i + j * 9.7) - .5) * 2, z = a.z + (hsh(i * 3 + j) - .5) * 2;
-        const yF = Math.min(a.y, grid[i - 1].row[j].y, grid[i + 1].row[j].y, grid[i].row[j - 1].y, grid[i].row[j + 1].y) - .4;
+        // ([2 Dec, QC floating] on the lid at its own vertex — the lid is a surface over the road's cut, and it slopes: off
+        //  its vertices a tree stood over the slope or sank under it)
+        // (a tenth of the way across its cell, off the vertex where the triangles meet; its foot just at the turf — the
+        //  lid is one-sided, a foot under it reads as hanging)
+        const b = grid[i + 1].row[j + 1], x = a.x * .9 + b.x * .1, z = a.z * .9 + b.z * .1, yF = a.y * .9 + b.y * .1 - .05;
         kit(`lv_apple_${'abc'[(i + j) % 3]}-lod1`, x, yF, z, h * 40, 2.4 + hsh(i * j + 1) * 1.4, [.3, .62 + h * .25, .4]);
         n++;
       }
