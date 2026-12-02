@@ -86,7 +86,7 @@ export function highModels(ctx) {
 
   // A Huangshan pine (kit lv_pine, else three flat pads on a trunk), ~10 m × scale
   const pine = (x, y, z, sc, seed) => {
-    if (putKit('lv_pine', x, y, z, hash(seed) * TAU, sc, [.85 + hash(seed * 3) * .3, .85 + hash(seed * 5) * .3, .85 + hash(seed * 7) * .25])) return;
+    if (putKit('lv_pine-lod1', x, y, z, hash(seed) * TAU, sc, [.85 + hash(seed * 3) * .3, .85 + hash(seed * 5) * .3, .85 + hash(seed * 7) * .25])) return;
     S.color('#5a4636'); S.cylinder(x, y - .5, z, .3 * sc, 7 * sc, 5, .12 * sc);
     S.color(CANOPY); for (let k = 0; k < 3; k++) { const a = hash(seed + k) * TAU, r = 1.2 * sc; S.cylinder(x + Math.cos(a) * r, y + (4 + k * 1.3) * sc, z + Math.sin(a) * r, (2.6 - k * .4) * sc, .8 * sc, 7, (2 - k * .3) * sc); }
   };
@@ -96,19 +96,19 @@ export function highModels(ctx) {
   function pillar(R, x, z, g, r, h, seed, { hero = false, coarse = false } = {}) {
     const rand = rng(seed);
     const ph = rand() * TAU, ph2 = rand() * TAU, ph3 = rand() * TAU, ph4 = rand() * TAU;
-    const taper = .1 + rand() * .16, wA = .04 + rand() * .05, wF = 1.2 + rand() * 1.8;
-    const sqn = 2.4 + rand() * 1.6, nf = (hero ? 9 : 6) + Math.floor(rand() * 4), fl = .05 + rand() * .04;
+    const taper = .14 + rand() * .2, wA = .05 + rand() * .06, wF = 1.2 + rand() * 1.8;
+    const sqn = 2.2 + rand() * 1.4, nf = (hero ? 8 : 6) + Math.floor(rand() * 5), fl = .09 + rand() * .07;
     const nL = coarse ? 0 : (hero ? 4 : 2) + Math.floor(rand() * 3);
     const ledges = []; for (let k = 0; k < nL; k++) ledges.push(.22 + rand() * .7);
     ledges.sort((a, b) => a - b);
-    const setbacks = ledges.map(() => .05 + rand() * .07);
+    const setbacks = ledges.map(() => .07 + rand() * .11);
     const yawSq = rand() * TAU;
     const rOf = (a, t) => {
       const ca = Math.abs(Math.cos(a - yawSq)), sa = Math.abs(Math.sin(a - yawSq));
       const sq = .9 / Math.pow(Math.pow(ca, sqn) + Math.pow(sa, sqn), 1 / sqn);
       if (coarse) return sq;
-      const flute = 1 - fl * Math.pow(Math.max(0, Math.cos(a * nf + ph2 + t * .8)), 6);
-      const joint = 1 - .13 * Math.pow(Math.max(0, Math.cos(a * 2 + ph3)), 40) - .08 * Math.pow(Math.max(0, Math.cos(a * 3 + ph4)), 30);
+      const flute = 1 - fl * Math.pow(Math.max(0, Math.cos(a * nf + ph2 + t * .8 + .4 * Math.sin(a * 3 + ph))), 4);
+      const joint = 1 - .16 * Math.pow(Math.max(0, Math.cos(a * 2 + ph3)), 30) - .1 * Math.pow(Math.max(0, Math.cos(a * 3 + ph4)), 24) - .06 * Math.pow(Math.max(0, Math.cos(a * 7 + ph + t * 2)), 16);
       return sq * flute * joint;
     };
     const radiusAt = (t) => {
@@ -132,23 +132,36 @@ export function highModels(ctx) {
     }
     const rt = radiusAt(.985);
     prof.push([rt * .93, h + 1], [rt * .72, h + 3], [rt * .4, h + 4.4], [rt * .08, h + 4.9]);
-    const tmp = new THREE.Color();
+    const tmp = new THREE.Color(), first = R.n;
     R.lathe(x, g, z, prof, seg, {
-      seed, rough: coarse ? .18 : .3, freq: .07, ground: H, sink: 3, rOf,
+      seed, rough: coarse ? .35 : .75, freq: .045, ground: H, sink: 3, rOf,
       colorAt: (tt, y, a) => {
         const yr = (y - g) / h;
-        const band = .5 + .5 * Math.sin(y * .23 + ph) * Math.sin(y * .051 + ph2);
-        tmp.copy(SAND).lerp(SAND_PALE, band * .55);
-        const streak = Math.pow(Math.max(0, Math.sin(a * 5 + ph4 + y * .004)), 6);
-        tmp.lerp(GRANITE, streak * .45);
-        if (yr < .45) tmp.lerp(SAND_DARK, (.45 - yr) * .9).lerp(MOSS, Math.max(0, .3 - yr) * .9);   // (damp under the cloud)
-        for (const lo of ledgeOut) { const d = y - lo.y; if (d > -.5 && d < 4) tmp.lerp(MOSS, .55 * (1 - d / 4)); }
-        if (yr > 1.0) tmp.lerp(CANOPY, .75);      // (the top: pine scrub and moss)
-        else if (yr > .97) tmp.lerp(MOSS, (yr - .97) * 20);
+        // weathered quartz sandstone: buff and grey, the beds faintly paler, grey streaks down the joints, moss and
+        // scrub up the upper faces, damp and darker under the cloud
+        const band = (.5 + .5 * Math.sin(y * .23 + ph) * Math.sin(y * .071 + ph2) * Math.sin(y * .013 + ph3)) * .35;
+        tmp.copy(SAND).lerp(GRANITE, .42).lerp(SAND_PALE, band);
+        const streak = Math.pow(Math.max(0, Math.sin(a * 7 + ph4 + Math.sin(y * .02) * .6)), 5) * .5 + Math.pow(Math.max(0, Math.sin(a * 13 + ph)), 9) * .3;
+        tmp.lerp(C('#7d776f'), streak);
+        const fleck = hash(Math.floor(a * 9) * 7.1 + Math.floor(y / 7) * 3.3 + seed);
+        if (fleck > .8 - yr * .25) tmp.lerp(MOSS, .55);
+        if (yr < .45) tmp.lerp(SAND_DARK, (.45 - yr) * .7).lerp(MOSS, Math.max(0, .3 - yr) * .9);
+        for (const lo of ledgeOut) { const d = y - lo.y; if (d > -.5 && d < 5) tmp.lerp(CANOPY, .6 * (1 - d / 5)); }
+        if (yr > 1.0) tmp.lerp(CANOPY, .85);
+        else if (yr > .95) tmp.lerp(MOSS, (yr - .95) * 14);
         return tmp.clone();
       },
     });
-    return { ledges: ledgeOut, rTop: rt, topY: g + h, rOf, radiusAt };
+    // the column wanders a little as it rises (no lathe is that straight)
+    const lx = (rand() - .5) * r * .5, lz = (rand() - .5) * r * .5, lk = 1 + rand() * 1.5;
+    for (let k = first; k < R.n; k++) {
+      const t = Math.max(0, (R.pos[3 * k + 1] - g) / h), f = Math.sin(t * Math.PI * lk) * t;
+      R.pos[3 * k] += lx * f; R.pos[3 * k + 2] += lz * f;
+    }
+    const top = { x: lx * Math.sin(Math.PI * lk), z: lz * Math.sin(Math.PI * lk) };
+    const shift = (t) => { const f = Math.sin(t * Math.PI * lk) * t; return { x: lx * f, z: lz * f }; };
+    void top;
+    return { ledges: ledgeOut, rTop: rt, topY: g + h, rOf, radiusAt, shift };
   }
 
   function lvPillars(l) {
@@ -204,15 +217,15 @@ export function highModels(ctx) {
     for (const lo of info.ledges) {
       const k = Math.round((3 + rand() * 4) * dens);
       for (let j = 0; j < k; j++) {
-        const a = rand() * TAU, rr = (lo.rIn * .97 + lo.rOut * .03) * info.rOf(a, lo.t) * .98;
-        pine(x + Math.cos(a) * rr, lo.y + .3, z + Math.sin(a) * rr, .6 + rand() * .6, seed * 31 + j); n++;
+        const a = rand() * TAU, rr = (lo.rIn * .97 + lo.rOut * .03) * info.rOf(a, lo.t) * .98, sh = info.shift(lo.t);
+        pine(x + sh.x + Math.cos(a) * rr, lo.y + .3, z + sh.z + Math.sin(a) * rr, 1 + rand() * .7, seed * 31 + j); n++;
       }
     }
-    const k = Math.round((10 + rand() * 10) * dens);
+    const k = Math.round((16 + rand() * 14) * dens), sh = info.shift(1);
     for (let j = 0; j < k; j++) {
-      const a = rand() * TAU, u = Math.sqrt(rand()), rr = info.rTop * .8 * u * info.rOf(a, 1);
-      const y = info.topY + 1 + 3.6 * (1 - u) - .6;
-      pine(x + Math.cos(a) * rr, y, z + Math.sin(a) * rr, .7 + rand() * .8, seed * 17 + j); n++;
+      const a = rand() * TAU, u = Math.sqrt(rand()), rr = info.rTop * .82 * u * info.rOf(a, 1);
+      const y = info.topY + 1 + 3.6 * (1 - u * u) - .8;
+      pine(x + sh.x + Math.cos(a) * rr, y, z + sh.z + Math.sin(a) * rr, 1.3 + rand() * 1.0, seed * 17 + j); n++;
     }
     return n;
   }
@@ -350,7 +363,7 @@ export function highModels(ctx) {
     g.setAttribute('aLayer', new THREE.Float32BufferAttribute(layer, 1));
     g.setIndex(pos.length / 3 > 65535 ? new THREE.Uint32BufferAttribute(idx, 1) : new THREE.Uint16BufferAttribute(idx, 1));
     g.computeBoundingSphere();
-    const m = new THREE.MeshStandardMaterial({ color: '#f4f1ec', roughness: 1, metalness: 0, transparent: true, depthWrite: false, side: THREE.DoubleSide, envMapIntensity: .9 });
+    const m = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 1, metalness: 0, transparent: true, depthWrite: false, side: THREE.DoubleSide, envMapIntensity: .6 });
     const uni = { uCT: uT };
     m.onBeforeCompile = (sh) => {
       sh.uniforms.uCT = uni.uCT;
@@ -362,15 +375,17 @@ export function highModels(ctx) {
           vec2 dr = vec2(uCT * (1.1 + vLayer * .45), uCT * (.35 - vLayer * .2));
           vec2 p = vCW.xz + dr;
           float n = vn3(vec3(p * .0035, vLayer * 3.1)) * .5 + vn3(vec3(p * .0095, vLayer * 5.7 + uCT * .004)) * .3 + vn3(vec3(p * .03, vLayer)) * .2;
-          lvCloudDens = smoothstep(.34 + vLayer * .05, .7, n);
-          diffuseColor.rgb *= .86 + .2 * lvCloudDens;
-          diffuseColor.a = vFade * lvCloudDens * (.82 - vLayer * .1);
+          float billow = vn3(vec3(p * .02, vLayer * 2.3 + uCT * .01));
+          lvCloudDens = smoothstep(.36 + vLayer * .04, .62, n + (billow - .5) * .12);
+          diffuseColor.rgb *= .8 + .25 * lvCloudDens + .1 * billow;
+          diffuseColor.a = vFade * lvCloudDens * (.9 - vLayer * .12);
         }`)
         .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
         #if NUM_DIR_LIGHTS > 0
         { // wrap lighting: the sun's colour through the cloud's top (warm when the sun is low), not only N·L
           vec3 Ld = directionalLights[0].direction; float w = .55 + .45 * dot(normal, Ld);
-          reflectedLight.indirectDiffuse += directionalLights[0].color * diffuseColor.rgb * .42 * w;
+          reflectedLight.indirectDiffuse += directionalLights[0].color * diffuseColor.rgb * .5 * w;
+          reflectedLight.directSpecular *= 0.;
         }
         #endif`);
     };
@@ -410,12 +425,17 @@ export function highModels(ctx) {
         const t = -.15 * Math.PI + (1.3 * Math.PI) * k / n;
         const ux = sd * Math.sin(t), uz = -Math.cos(t);
         const x = c.x + ux * Rw, z = c.z + uz * Rw;
-        const road = H(c.x + ux * rr, c.z + uz * rr);
-        const cur = { x, z, top: road + .7, bot: Math.min(H(x, z), road) - 1.2 };
+        const w = wayAt(c.x + ux * rr, c.z + uz * rr, 30), road = w ? w.y : H(c.x + ux * rr, c.z + uz * rr);
+        const cur = { x, z, top: road + .75, bot: Math.min(H(x, z), road) - 1.2 };
         if (prev && wayDist((x + prev.x) / 2, (z + prev.z) / 2, 6) >= 1.5) {
           const mx = (x + prev.x) / 2, mz = (z + prev.z) / 2, len = Math.hypot(x - prev.x, z - prev.z) + .25, top = Math.max(cur.top, prev.top), bot = Math.min(cur.bot, prev.bot);
-          S.color(hash(k + pin.n * 7) > .5 ? STONE : STONE_D); S.box(mx, bot, mz, .9, top - bot, len, Math.atan2(x - prev.x, z - prev.z));
-          S.color('#8b8478'); S.box(mx, top, mz, 1.05, .18, len, Math.atan2(x - prev.x, z - prev.z));   // (the coping)
+          const yw = Math.atan2(x - prev.x, z - prev.z);
+          // dry stone in courses of uneven shade (each course a little set back: the batter), a rough coping
+          for (let y = bot, q = 0; y < top - .05; q++) {
+            const hh = Math.min(top - y, Math.max(.9 + hash(k * 3 + q + pin.n) * .7, (top - bot) / 5)), sh = hash(k * 5.3 + q * 1.7 + pin.n * 2.1);
+            S.color(new THREE.Color(STONE).lerp(new THREE.Color(STONE_D), sh).multiplyScalar(.92 + .12 * hash(q + k))); S.box(mx, y, mz, .95 - Math.min(.25, (y - bot) * .02), hh, len, yw); y += hh;
+          }
+          S.color('#7f786d'); S.box(mx, top, mz, 1.1, .22, len, yw);   // (the coping)
         }
         prev = cur;
       }
@@ -677,7 +697,7 @@ export function highModels(ctx) {
     finish() {
       try { buildClouds(); } catch (err) { console.warn(`Long Valley cloud sea: ${err.message}`); }
       for (const m of meshes) host.group.add(m);
-      if (typeof window !== 'undefined' && window.__lvStats !== undefined) window.__lvStats.high = stats;
+      globalThis.__lvHighStats = stats;   // (the triangle tally per asset: QC and snapshots read it)
     },
     tick(time) { uT.value = time; },
     setNight() {},
