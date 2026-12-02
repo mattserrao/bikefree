@@ -429,7 +429,7 @@ ASSETS = {
     'lv_gate_lo': gates(5.4),
     'lv_gate_hi': gates(2.8),
     'lv_lockhouse': lockhouse(),
-    'lv_portal': portal(),
+    'lv_tunnelportal': portal(),   # (not lv_portal: that's high.py's bridge tower — kit names are one namespace)
     'lv_apple_a': apple(11),
     'lv_apple_b': apple(23),
     'lv_apple_c': apple(37),

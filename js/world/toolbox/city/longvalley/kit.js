@@ -6,6 +6,7 @@
 //   const kits = await loadKits(['models/longvalley/coast.json', …])   → { get(name) → BufferGeometry | null, names }
 //   appendKit(S, geometry, matrix)   the kit's triangles into a MeshBuilder (merged into its one draw), transformed
 import * as THREE from '../../../../../vendor/three.js';
+import { QC_HOOK } from '../hero-geom.js';
 
 const unpack = (text, Type) => { const b = Uint8Array.from(atob(text), (c) => c.charCodeAt(0)); return new Type(b.buffer); };
 
@@ -48,6 +49,13 @@ export function appendKit(S, g, matrix, tint = null) {
     S.vertex(_v.x, _v.y, _v.z, _n.x, _n.y, _n.z);
   }
   for (let i = 0; i + 2 < P.count; i += 3) S.tri(base + i, base + i + 1, base + i + 2);
+  // (QC, under ?qc=1: the piece's foot and top as the map QC's floating check reads them — tools/qc-map.js — so a kit
+  //  piece standing on nothing is found like any other landmark piece)
+  if (QC_HOOK.rec) {
+    if (!g.boundingBox) g.computeBoundingBox();
+    const b = g.boundingBox.clone().applyMatrix4(matrix), c = b.getCenter(new THREE.Vector3());
+    QC_HOOK.rec({ x: c.x, z: c.z, y: b.min.y, top: b.max.y, r: Math.max(b.max.x - b.min.x, b.max.z - b.min.z) / 2, foot: Math.min(b.max.x - b.min.x, b.max.z - b.min.z) / 2, what: 'kit' });
+  }
   return P.count / 3;
 }
 

@@ -36,3 +36,8 @@ test('sun curve: Endless keeps its own day (unchanged keys)', () => {
   assert.equal(dayAt(0.4).elev, 55);
   assert.equal(dayAt(0.86).sun, '#ffcf92');
 });
+
+test('Long Valley: the Blender kits pass the asset lint (foot, scale, LODs, budget, normals, names)', async () => {
+  const { lintKits } = await import('../tools/longvalley/asset_lint.mjs');
+  assert.deepEqual(lintKits().findings.map((f) => `${f.check} ${f.kit} ${f.asset}: ${f.note}`), []);
+});

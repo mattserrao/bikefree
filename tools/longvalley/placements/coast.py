@@ -60,7 +60,7 @@ def placements(road, ll, offset_line, LY):
         # bow along the shore, alternately north and south
         tx, ty = ny, -nx   # along the shore (southward going north→south… sign by k)
         sgn = 1 if v % 2 else -1
-        boats.append({'p': ll(x, yy), 'bow': [R(tx * sgn), R(ty * sgn)], 'v': v})
+        boats.append({'p': ll(x, yy), 'bow': [R(tx * sgn), R(ty * sgn)], 'v': v, 'moor': 4.6})   # (moored: alongside the quay as the terrain draws it — coast.js)
     for (x, y, h, v) in [(150, 2050, 200, 2), (190, 2360, 250, 4), (180, 1640, 300, 1)]:
         a = math.radians(h)
         boats.append({'p': ll(x, y), 'bow': [R(math.cos(a)), R(math.sin(a))], 'v': v})

@@ -258,11 +258,19 @@ export function coastModels(ctx) {
         }
         // the boats
         for (const b of l.boats) {
-          const q = P(b.p);
+          let q = P(b.p), bx = b.bow[0], bz = -b.bow[1];   // (the map's north is −z)
+          // a moored boat: alongside the quay wall where the terrain's waterline really is (its point on the moved shore,
+          // `moor` m out from the wall's face, its bow along the wall) — not at its authored spot, which sat ~25 m off
+          if (b.moor) {
+            let k = -1, best = Infinity; Q.forEach((p, i) => { if (p.gap) return; const d = Math.hypot(p.x - q.x, p.z - q.z); if (d < best) { best = d; k = i; } });
+            if (k >= 0 && best < 60) {
+              const p = Q[k], sgn = Math.sign(bx * p.tx + bz * p.tz) || 1;
+              q = { x: p.x + p.nx * (.35 + b.moor), z: p.z + p.nz * (.35 + b.moor) }; bx = p.tx * sgn; bz = p.tz * sgn;
+            }
+          }
           if (H(q.x, q.z) > SEA - .4) continue;   // (not on the shore)
           const g0 = kit(`lv_boat${b.v}`), g1 = kit(`lv_boat${b.v}-lod1`);
           if (!g0) continue;
-          const bx = b.bow[0], bz = -b.bow[1];   // (the map's north is −z)
           const o = new THREE.LOD();
           o.addLevel(new THREE.Mesh(g0, host.solidMaterial), 0);
           if (g1) o.addLevel(new THREE.Mesh(g1, host.solidMaterial), 140);

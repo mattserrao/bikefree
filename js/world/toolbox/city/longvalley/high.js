@@ -104,9 +104,13 @@ export function highModels(ctx) {
     ledges.sort((a, b) => a - b);
     const setbacks = ledges.map(() => .07 + rand() * .11);
     const yawSq = rand() * TAU;
+    // [2 Dec: less columnar] buttresses: two lobes standing out on one side each over part of the height (a pillar
+    // reads as split blocks, not a turned post); the same in the far LOD, so the silhouette doesn't change with distance
+    const lobes = [0, 1].map(() => ({ a: rand() * TAU, amp: .14 + rand() * .2, t0: rand() * .5, t1: .45 + rand() * .55, w: 2 + rand() * 3 }));
     const rOf = (a, t) => {
       const ca = Math.abs(Math.cos(a - yawSq)), sa = Math.abs(Math.sin(a - yawSq));
-      const sq = .9 / Math.pow(Math.pow(ca, sqn) + Math.pow(sa, sqn), 1 / sqn);
+      let sq = .9 / Math.pow(Math.pow(ca, sqn) + Math.pow(sa, sqn), 1 / sqn);
+      for (const L of lobes) { const on = Math.min(1, Math.max(0, (t - L.t0) * 8)) * Math.min(1, Math.max(0, (L.t1 - t) * 8)); sq *= 1 + L.amp * on * Math.pow(Math.max(0, Math.cos(a - L.a)), L.w); }
       if (coarse) return sq;
       const flute = 1 - fl * Math.pow(Math.max(0, Math.cos(a * nf + ph2 + t * .8 + .4 * Math.sin(a * 3 + ph))), 4);
       const joint = 1 - .16 * Math.pow(Math.max(0, Math.cos(a * 2 + ph3)), 30) - .1 * Math.pow(Math.max(0, Math.cos(a * 3 + ph4)), 24) - .06 * Math.pow(Math.max(0, Math.cos(a * 7 + ph + t * 2)), 16);
@@ -153,16 +157,29 @@ export function highModels(ctx) {
         return tmp.clone();
       },
     });
-    // the column wanders a little as it rises (no lathe is that straight)
-    const lx = (rand() - .5) * r * .5, lz = (rand() - .5) * r * .5, lk = 1 + rand() * 1.5;
+    // the column wanders a little as it rises (no lathe is that straight) — and about a third lean outright
+    const leanK = rand() < .32 ? 1.1 + rand() * .9 : .5;
+    const lx = (rand() - .5) * r * leanK, lz = (rand() - .5) * r * leanK, lk = 1 + rand() * 1.5;
+    // [2 Dec] a broken top: the summit tilted 8–22° (a block slid off one side), and on some a step down where a
+    // slab has fallen — no two pillars end in the same dome
+    const tilt = Math.tan((8 + rand() * 14) * Math.PI / 180), tA = rand() * TAU, tdx = Math.cos(tA), tdz = Math.sin(tA);
+    const step = rand() < .45 ? (.04 + rand() * .06) * h : 0, sA = rand() * TAU;
     for (let k = first; k < R.n; k++) {
       const t = Math.max(0, (R.pos[3 * k + 1] - g) / h), f = Math.sin(t * Math.PI * lk) * t;
+      const ox = R.pos[3 * k] - x, oz = R.pos[3 * k + 2] - z;
+      if (t > .9) {
+        const w = Math.min(1, (t - .9) * 10);
+        R.pos[3 * k + 1] += w * (ox * tdx + oz * tdz) * tilt;
+        if (step && ox * Math.cos(sA) + oz * Math.sin(sA) > r * .1) R.pos[3 * k + 1] -= w * step;
+      }
       R.pos[3 * k] += lx * f; R.pos[3 * k + 2] += lz * f;
     }
     const top = { x: lx * Math.sin(Math.PI * lk), z: lz * Math.sin(Math.PI * lk) };
     const shift = (t) => { const f = Math.sin(t * Math.PI * lk) * t; return { x: lx * f, z: lz * f }; };
     void top;
-    return { ledges: ledgeOut, rTop: rt, topY: g + h, rOf, radiusAt, shift };
+    // (the top's own height at an offset from the axis: the tilt and the step, for the pines on it)
+    const topAt = (ox, oz) => (ox * tdx + oz * tdz) * tilt - (step && ox * Math.cos(sA) + oz * Math.sin(sA) > r * .1 ? step : 0);
+    return { ledges: ledgeOut, rTop: rt, topY: g + h, rOf, radiusAt, shift, topAt };
   }
 
   function lvPillars(l) {
@@ -225,7 +242,7 @@ export function highModels(ctx) {
     const k = Math.round((16 + rand() * 14) * dens), sh = info.shift(1);
     for (let j = 0; j < k; j++) {
       const a = rand() * TAU, u = Math.sqrt(rand()), rr = info.rTop * .82 * u * info.rOf(a, 1);
-      const y = info.topY + 1 + 3.6 * (1 - u * u) - .8;
+      const y = info.topY + 1 + 3.6 * (1 - u * u) - .8 + (info.topAt ? info.topAt(Math.cos(a) * rr, Math.sin(a) * rr) : 0);
       pine(x + sh.x + Math.cos(a) * rr, y, z + sh.z + Math.sin(a) * rr, 1.3 + rand() * 1.0, seed * 17 + j); n++;
     }
     return n;

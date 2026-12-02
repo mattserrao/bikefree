@@ -3,7 +3,7 @@
 //   lv_aqueduct    Aqueduc de la Gorge: nine segmental granite arches over la Brume's ravine carrying the canal's
 //                  trough (its water meets the canal's ribbons at either end) beside the ridden towpath (the world
 //                  draws the towpath's deck; this wraps it in masonry with parapets)
-//   lv_locks       the four locks: stone chambers in the canal, mitre gates with balance beams, the chamber full and
+//   lv_locks       the four locks: stone chambers in the canal, mitre gates with balance beams, two chambers full and two emptied, and
 //                  a leak spilling over the lower gates to the pound below; the keeper's cottage at Écluse 2
 //   lv_tunnel      Tunnel du Chemin de Fer (1887): both portals, the brick lining, lanterns, the road in shade, and the
 //                  hill over the bore (the world cuts the ground under every road: the lid puts the hill back)
@@ -241,6 +241,9 @@ export function valleyModels(ctx) {
         yHi += .25;
         const yLo = Math.min(lo, at(St, sLo - 2).r);
         const yTop = yHi + .9;
+        // the locks at work (plan item, 2 Dec): Écluses 1 and 3 full (level with the pound above), 2 and 4 emptied (level
+        // with the pound below) — the water steps down through the chambers, and the leak runs down whichever gates hold it
+        const full = k % 2 === 0, yW = full ? yHi : yLo + .05;
         // how far the lockside may reach toward the towpath (left: −n): 1.5 m off its edge
         const pm = at(St, mid);
         let oN = 3.6; for (let o = 3.6; o <= 8.2; o += .2) { const q = off(pm, -o); if (!offWay(q.x, q.z, 1.6)) break; oN = o; }
@@ -257,8 +260,10 @@ export function valleyModels(ctx) {
             S.color(GRANITE2); wall(S, p, q, oc, bot, yTop, bot, yTop, -sd);
             S.color('#d0c9b9'); strip(S, p, q, sd < 0 ? o1 - .6 : o0, sd < 0 ? o1 : o0 + .6, yTop + .02, yTop + .02, UP);   // (the coping)
           }
-          if (inC && p.s >= sLo + .6) { W.color(['#121c2e', '#142033', '#101827'][i % 3]); strip(W, p, q, -3, 3, yHi, yHi, UP); }
-          if (inC) { S.color('#3f4a35'); wall(S, p, q, -2.98, yHi - .05, yHi + .3, yHi - .05, yHi + .3, 1); wall(S, p, q, 2.98, yHi - .05, yHi + .3, yHi - .05, yHi + .3, -1); }
+          if (inC && p.s >= sLo + .6) { W.color(['#121c2e', '#142033', '#101827'][i % 3]); strip(W, p, q, -3, 3, yW, yW, UP); }
+          if (inC) { S.color('#3f4a35'); wall(S, p, q, -2.98, yW - .05, yW + .3, yW - .05, yW + .3, 1); wall(S, p, q, 2.98, yW - .05, yW + .3, yW - .05, yW + .3, -1); }
+          // (an emptied chamber: its walls wet and weeded from the upper pound's level down)
+          if (inC && !full) { S.color('#5a5d4f'); wall(S, p, q, -2.97, yW + .3, yHi - .1, yW + .3, yHi - .1, 1); wall(S, p, q, 2.97, yW + .3, yHi - .1, yW + .3, yHi - .1, -1); }
         }
         // the lockside's ends (and the wing walls' faces) up- and downstream
         for (const [s, sg, yb] of [[sLo - 3, -1, yLo - .4], [sHi + 3, 1, hi - .4]]) {
@@ -272,13 +277,14 @@ export function valleyModels(ctx) {
         kit('lv_gate_hi', gu.x, yTop - .15 - 2.8, gu.z, yawOf(gu.tx, gu.tz));
         // the leak: sheets of white water down the lower gates' face, foam on the pound below
         S.color('#e6eeeb');
+        const gH = full ? gl : gu, sF = full ? sLo : sHi;   // (the gates holding the head: the lower pair when full, the upper when emptied)
         for (const o of [-1.6, -.4, .5, 1.5]) {
-          const a = off(gl, o), b = { x: a.x - gl.tx * .45, z: a.z - gl.tz * .45 }, w = .25 + hsh(k * 5 + o) * .3;
-          const A = V(a.x - gl.nx * w, yHi - .3, a.z - gl.nz * w), B = V(a.x + gl.nx * w, yHi - .3, a.z + gl.nz * w);
-          faceOut(S, [A, B, V(b.x + gl.nx * w, yLo + .05, b.z + gl.nz * w), V(b.x - gl.nx * w, yLo + .05, b.z - gl.nz * w)], V(-gl.tx, .3, -gl.tz));
+          const a = off(gH, o), b = { x: a.x - gH.tx * .45, z: a.z - gH.tz * .45 }, w = .25 + hsh(k * 5 + o) * .3;
+          const A = V(a.x - gH.nx * w, yHi - .3, a.z - gH.nz * w), B = V(a.x + gH.nx * w, yHi - .3, a.z + gH.nz * w);
+          faceOut(S, [A, B, V(b.x + gH.nx * w, yLo + .05, b.z + gH.nz * w), V(b.x - gH.nx * w, yLo + .05, b.z - gH.nz * w)], V(-gH.tx, .3, -gH.tz));
         }
         for (let j = 0; j < 3; j++) {
-          const a = at(St, sLo - .6 - j * 1.6), b = at(St, sLo - 2.2 - j * 1.6);
+          const a = at(St, sF - .6 - j * 1.6), b = at(St, sF - 2.2 - j * 1.6);
           S.color(['#d9e4e1', '#b8cbc8', '#93aba8'][j]); strip(S, a, b, -2.8 + j * .3, 2.8 - j * .3, yLo + .06, yLo + .06, UP);
         }
         // bollards and a capstan on the lockside
@@ -354,7 +360,7 @@ export function valleyModels(ctx) {
       }
       // the portals (the kit's face toward −X: +X into the bore)
       for (const [p, sg] of [[St[0], 1], [St[St.length - 1], -1]]) {
-        kit('lv_portal', p.x, p.y - .2, p.z, yawOf(p.tx * sg, p.tz * sg));
+        kit('lv_tunnelportal', p.x, p.y - .2, p.z, yawOf(p.tx * sg, p.tz * sg));
         for (const sd of [-1, 1]) { const q = off(p, sd * 6.7); glows.push({ x: q.x - p.tx * sg * .75, y: p.y + WALLH + 2.1, z: q.z - p.tz * sg * .75, size: 2.2, color: '#ffd59a' }); }
       }
       // the lining: brick, sooty toward the crown; the walkways either side of the road
