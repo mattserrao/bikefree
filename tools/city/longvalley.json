@@ -28,7 +28,34 @@
    "nearM": 55
   },
   "dayCycle": "distance",
-  "paintStyle": "european"
+  "paintStyle": "european",
+  "modelBridges": [
+   [
+    44.3069658,
+    -3.3412846,
+    60
+   ],
+   [
+    44.298643,
+    -3.341749,
+    60
+   ],
+   [
+    44.2854351,
+    -3.3382095,
+    60
+   ],
+   [
+    44.2753754,
+    -3.3748351,
+    60
+   ],
+   [
+    44.33828,
+    -3.3644,
+    120
+   ]
+  ]
  },
  "id": "longvalley",
  "name": "Long Valley",
