@@ -35,9 +35,10 @@ export async function bvhCaster(T, meshes, { cell = 64 } = {}) {
   stats.ms = Math.round(performance.now() - t0);
   const rc = new T.Raycaster(), down = new T.Vector3(0, -1, 0), from = new T.Vector3();
   rc.firstHitOnly = true;
-  const cast = (x, y0, z, far) => {
+  const upv = new T.Vector3(0, 1, 0);
+  const cast = (x, y0, z, far, dir = down) => {
     stats.rays++;
-    rc.set(from.set(x, y0, z), down); rc.far = far;
+    rc.set(from.set(x, y0, z), dir); rc.far = far;
     let best = null;
     for (const o of grid.get(`${Math.floor(x / cell)},${Math.floor(z / cell)}`) || []) {
       let h; try { h = rc.intersectObject(o, false)[0]; } catch { continue; }
@@ -51,6 +52,7 @@ export async function bvhCaster(T, meshes, { cell = 64 } = {}) {
   const tri = new T.Triangle();
   const bruteBox = (o, b) => {
     const P = o.geometry.attributes.position, I = o.geometry.index, n = I ? I.count : P.count;
+    if (!P.array || (I && !I.array)) return false;   // (freed after upload: nothing to test)
     for (let k = 0; k + 2 < n; k += 3) {
       const ia = I ? I.getX(k) : k, ib = I ? I.getX(k + 1) : k + 1, ic = I ? I.getX(k + 2) : k + 2;
       tri.a.fromBufferAttribute(P, ia).applyMatrix4(o.matrixWorld); tri.b.fromBufferAttribute(P, ib).applyMatrix4(o.matrixWorld); tri.c.fromBufferAttribute(P, ic).applyMatrix4(o.matrixWorld);
@@ -74,5 +76,5 @@ export async function bvhCaster(T, meshes, { cell = 64 } = {}) {
     }
     return out;
   };
-  return { down: cast, any: (x, y0, z, far) => !!cast(x, y0, z, far), boxHits, stats };
+  return { down: cast, any: (x, y0, z, far) => !!cast(x, y0, z, far), up: (x, y0, z, far) => cast(x, y0, z, far, upv), boxHits, stats };
 }

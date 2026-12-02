@@ -195,6 +195,9 @@ export async function runMapQC(w, T, { radius = 420, heroes = null } = {}) {
       const k = (p.foot ?? p.r) * 0.5;
       if ((castAll ||= await allCaster()).any(p.x + dx * k, p.y + 0.05, p.z + dz * k, 0.65)) { under = true; break; }
     }
+    // ([2 Dec] a foot set into a solid — a pine sunk into a pillar's top — sees the solid's inside from there, not its
+    //  top: a surface just over the foot, facing away (its underside from inside), holds it too)
+    if (!under) { const hu = (castAll ||= await allCaster()).up(p.x, p.y + 0.05, p.z, 6); if (hu && hu.face && hu.face.normal.clone().transformDirection(hu.object.matrixWorld).y > 0) under = true; }
     if (!under) add('floating', p.x, p.z, `${p.lm} ${p.what} ${(p.y - g).toFixed(1)} m up`, p.y);
   }
   function wayY(x, z) { let best = null; for (const e of E) for (let i = 0; i <= e.n; i++) { const d = Math.hypot(e.x[i] - x, e.z[i] - z); if (d < w.wOf(e) / 2 + 2 && (!best || d < best.d)) best = { d, y: e.ele[i] + 0.12 }; } return best?.y; }
@@ -214,9 +217,11 @@ export async function runMapQC(w, T, { radius = 420, heroes = null } = {}) {
   //  and the effects (cloud, mist, beams, spray, foam, shade films, glows); a hit is reported once per 20 m of way.
   {
     const solids = [];
+    // (only meshes whose vertices are still on the CPU: the city's merged street furniture, wires and homes free theirs
+    //  once uploaded, so they can't be tested here — [2 Dec] their bounds alone gave false hits)
     // (not the road's own surface and its soft edges either — the tiles' spill pieces, the verge, the grass and crops: a
     //  rider rides on and through those)
-    w.scene.traverse((o) => { if (o.isMesh && !o.isInstancedMesh && o.visible && o.geometry?.attributes?.position?.count && !o.material?.transparent && !/rider|sky|cloud|mist|beam|spray|foam|shade|glow|water|spill|verge|grass|crops|cover|leaves|road|paint/i.test(`${o.name} ${o.parent?.name || ''}`)) solids.push(o); });
+    w.scene.traverse((o) => { if (o.isMesh && !o.isInstancedMesh && o.visible && o.geometry?.attributes?.position?.array && !o.material?.transparent && !/rider|sky|cloud|mist|beam|spray|foam|shade|glow|water|spill|verge|grass|crops|cover|leaves|road|paint/i.test(`${o.name} ${o.parent?.name || ''}`)) solids.push(o); });
     const cc = await bvhCaster(T, solids);
     const ride = new Set(); w.rider?.group?.traverse?.((o) => ride.add(o));
     const skip = (o) => ride.has(o);
