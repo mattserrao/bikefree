@@ -1,5 +1,5 @@
 {
- "_doc": "Per-map frame budgets for the GPU QC (tools/qc-gpu.js; npm run qc:map -- <map> --gpu, tools/qc.mjs): one frame at a QC site, Balanced quality, 1280x720. Over budget = a failing check. Set from the 25 Nov measurements with headroom; '*' is the default for any map not listed. 'target' (fidelity plan v5, 26 Nov 2026): the tier budgets the maps are moving to \u2014 over a target is a warning (overTarget), over a map's own cap still fails.",
+ "_doc": "Per-map frame budgets for the GPU QC (tools/qc-gpu.js; npm run qc:map -- <map> --gpu, tools/qc.mjs): one frame at a QC site, Balanced quality, 1280x720. Over budget = a failing check. Set from the 25 Nov measurements with headroom; '*' is the default for any map not listed. 'target' (fidelity plan v5, 26 Nov 2026): the tier budgets the maps are moving to — over a target is a warning (overTarget), over a map's own cap still fails.",
  "*": {
   "calls": 1200,
   "triangles": 5000000,
@@ -76,6 +76,29 @@
    "programs": 50,
    "gpuMB": 1000,
    "heapMB": 900
+  }
+ },
+ "longvalley": {
+  "calls": 450,
+  "triangles": 2500000,
+  "note": "Long Valley (claude/long-valley-plan.md §6, 'push it'): Balanced holds the hero limit (450 calls, 2.5 M tris); Ultra up to 900 calls / 6 M, High 600 / 3.5 M, Light 250 / 1.2 M. Area shares: coast 25 %, valley 35 %, high country 40 %.",
+  "tiers": {
+   "ultra": {
+    "calls": 900,
+    "triangles": 6000000
+   },
+   "high": {
+    "calls": 600,
+    "triangles": 3500000
+   },
+   "balanced": {
+    "calls": 450,
+    "triangles": 2500000
+   },
+   "low": {
+    "calls": 250,
+    "triangles": 1200000
+   }
   }
  }
 }
