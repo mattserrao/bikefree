@@ -169,7 +169,7 @@ export function highModels(ctx) {
     const list = (l.pillars || []).map((p) => ({ ...p, q: loc(p.p) }));
     // clusters of nearby pillars: one LOD (and two draws at most) each
     const cells = new Map();
-    for (const p of list) { const k = `${Math.floor(p.q.x / 520)},${Math.floor(p.q.z / 520)}`; if (!cells.has(k)) cells.set(k, []); cells.get(k).push(p); }
+    for (const p of list) { const k = `${Math.floor(p.q.x / 700)},${Math.floor(p.q.z / 700)}`; if (!cells.has(k)) cells.set(k, []); cells.get(k).push(p); }
     const mat = redRockMaterial();
     let tris = 0, trisLo = 0, nPine = 0;
     const s0 = sCount();
@@ -205,7 +205,7 @@ export function highModels(ctx) {
       tris += Rh.tris; trisLo += Rl.tris;
       const lod = new THREE.LOD(); lod.name = 'Ponts du Ciel pillars'; lod.position.set(cx, cy, cz);
       for (const m of [hi, lo]) { m.geometry.translate(-cx, -cy, -cz); m.geometry.computeBoundingSphere(); }
-      lod.addLevel(hi, 0); lod.addLevel(lo, 950);
+      lod.addLevel(hi, 0); lod.addLevel(lo, 1150);   // (a 700 m cell: every pillar within ~650 m of the camera at full detail)
       meshes.push(lod);
     }
     tally('pillars (rock, full)', tris); tally('pillars (rock, far LOD)', trisLo); tally('pillars: pines (S)', sCount() - s0); stats.pines = nPine;
