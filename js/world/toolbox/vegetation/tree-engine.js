@@ -618,11 +618,7 @@ export class TreeEngine {
    */
   _updateImpostors() {
     const keys = this._dirtyKeys; this._dirtyKeys = new Set();
-    // ([Long Valley, 1 Dec] the card arrays or their attributes not there — the geometry rebuilt or not yet made: seen
-    //  as "setting 'needsUpdate' of undefined" / a set() on null in headless shots — a whole rebuild instead)
-    if (!this.impGeo) return;   // (disposed)
-    const A0 = this.impGeo.attributes;
-    if (!this._blocks || !keys?.size || !this.iA || !A0 || IMP_RANGED.some((a) => !A0[a]) || !A0.iS) return this._rebuildImpostors();
+    if (!this._blocks || !keys?.size) return this._rebuildImpostors();
     const ranges = [];
     const free = (key) => {
       const b = this._blocks.get(key); if (!b) return;
