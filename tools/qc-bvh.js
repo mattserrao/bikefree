@@ -48,6 +48,16 @@ export async function bvhCaster(T, meshes, { cell = 64 } = {}) {
   // [2 Dec, the clipping checks on graph maps] the meshes whose triangles cut a world-space box (min, max: {x, y, z}) —
   // the BVH's own box test in each mesh's frame (an oriented box there), the mesh's bounds first
   const wb = new T.Box3(), ob = new T.Box3(), inv = new T.Matrix4();
+  const tri = new T.Triangle();
+  const bruteBox = (o, b) => {
+    const P = o.geometry.attributes.position, I = o.geometry.index, n = I ? I.count : P.count;
+    for (let k = 0; k + 2 < n; k += 3) {
+      const ia = I ? I.getX(k) : k, ib = I ? I.getX(k + 1) : k + 1, ic = I ? I.getX(k + 2) : k + 2;
+      tri.a.fromBufferAttribute(P, ia).applyMatrix4(o.matrixWorld); tri.b.fromBufferAttribute(P, ib).applyMatrix4(o.matrixWorld); tri.c.fromBufferAttribute(P, ic).applyMatrix4(o.matrixWorld);
+      if (b.intersectsTriangle(tri)) return true;
+    }
+    return false;
+  };
   const boxHits = (min, max, skip = null) => {
     wb.min.set(min.x, min.y, min.z); wb.max.set(max.x, max.y, max.z);
     const out = [], seen = new Set();
@@ -57,7 +67,7 @@ export async function bvhCaster(T, meshes, { cell = 64 } = {}) {
         ob.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld);
         if (!ob.intersectsBox(wb)) continue;
         const bt = o.geometry.boundsTree;
-        if (!bt) { out.push(o); continue; }   // (no tree: the bounds say yes — reported, a coarse hit)
+        if (!bt) { if (bruteBox(o, wb)) out.push(o); continue; }   // (no tree — MeshBVH refused the geometry: every triangle, in world space)
         inv.copy(o.matrixWorld).invert();
         try { if (bt.intersectsBox(wb, inv)) out.push(o); } catch { /* a degenerate tree */ }
       }

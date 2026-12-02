@@ -5,7 +5,7 @@
 //              where the way is a hairpin road high up (the Wall, the Sky Bridges' fins), so the view stays open
 import * as THREE from '../../../../../vendor/three.js';
 
-export function commonModels({ S, local, host }) {
+export function commonModels({ S, local, host, L }) {
   const hash = (k) => { const s = Math.sin(k * 12.9898 + 78.233) * 43758.5453; return s - Math.floor(s); };
   const models = {
     lv_rails(l) {
@@ -15,13 +15,14 @@ export function commonModels({ S, local, host }) {
         const off = run.hw + 0.55, high = /Mur|Ponts|Corniche|Vignes/.test(run.name);
         for (let i = 0; i + 1 < pts.length; i++) {
           const p = pts[i], q = pts[i + 1];
-          const dx = q.x - p.x, dz = q.z - p.z, L = Math.hypot(dx, dz) || 1;
+          const dx = q.x - p.x, dz = q.z - p.z, len = Math.hypot(dx, dz) || 1;
           // (side 1: right of the edge's direction — in the map's x east / z south frame, right of (dx, dz) is (-dz, dx))
-          const nx = -dz / L * run.side, nz = dx / L * run.side;
+          const nx = -dz / len * run.side, nz = dx / len * run.side;
           const a = new THREE.Vector3(p.x + nx * off, p.y, p.z + nz * off), b = new THREE.Vector3(q.x + nx * off, q.y, q.z + nz * off);
           if (high) {
             // a guardrail: posts every ~4 m, a steel W-beam and a timber top rail
-            S.color('#6f6a62'); for (let k = 0; k < Math.max(1, Math.round(L / 4)); k++) { const t = k / Math.max(1, Math.round(L / 4)); const c = a.clone().lerp(b, t); S.box(c.x, c.y - 0.6, c.z, 0.16, 1.35, 0.16); }
+            // (each post down to the ground under it — over a drop the ground is well below the road: [2 Dec] QC floating)
+            S.color('#6f6a62'); for (let k = 0; k < Math.max(1, Math.round(len / 4)); k++) { const t = k / Math.max(1, Math.round(len / 4)); const c = a.clone().lerp(b, t); const g = Math.min(c.y - 0.6, (L?.heightAt?.(c.x, c.z) ?? c.y) - 0.3); S.box(c.x, g, c.z, 0.16, c.y + 0.75 - g, 0.16); }
             S.color('#a9acae'); S.beam(a.clone().setY(a.y + 0.55), b.clone().setY(b.y + 0.55), 0.06, 0.32);
             S.color('#6b5037'); S.beam(a.clone().setY(a.y + 0.82), b.clone().setY(b.y + 0.82), 0.12, 0.1);
           } else {
