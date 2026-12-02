@@ -122,7 +122,11 @@ TOWN = [
     ('Rue de la Halle', 'residential', 'sett', [(640, 1900, 12), (420, 1880, 5)], []),
 ]
 
-ROADS = LOOP + SHORTCUTS + TOWN
+# The lighthouse's ring: round the tower and its keeper's house, from the plaza to the top of the finish ramp — so the
+# lighthouse is a junction (the rides start and finish there)
+RING = [('Tour du Phare', 'residential', 'paving_stones', [J['lighthouse'], (-745, 55, 108), (-820, 62, 110), (-872, 5, 110), (-860, -75, 106), (-800, -120, 102)], [])]
+
+ROADS = LOOP + SHORTCUTS + TOWN + RING
 
 
 def catmull(pts, step=5.0):
