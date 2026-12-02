@@ -190,7 +190,7 @@ def portal():
     segs = {'a': ((-.5, 1), (.5, 1)), 'b': ((.5, 1), (.5, 0)), 'c': ((.5, 0), (.5, -1)), 'd': ((-.5, -1), (.5, -1)),
             'e': ((-.5, 0), (-.5, -1)), 'f': ((-.5, 1), (-.5, 0)), 'g': ((-.5, 0), (.5, 0))}
     for i, dch in enumerate('1887'):
-        cy = (i - 1.5) * .55
+        cy = (1.5 - i) * .55   # (the face looks toward −X: +Y is the viewer's left)
         for sname in seg7(dch):
             (ya, za), (yb, zb) = segs[sname]
             objs.append(K.beam((-.32, cy - ya * .17, pz + za * .28), (-.32, cy - yb * .17, pz + zb * .28), .06, .05, '#3a3632', 'num'))

@@ -63,7 +63,7 @@ export function valleyModels(ctx) {
     if (s <= St[0].s) return St[0]; if (s >= St[hi].s) return St[hi];
     while (hi - lo > 1) { const m = (lo + hi) >> 1; if (St[m].s <= s) lo = m; else hi = m; }
     const a = St[lo], b = St[hi], f = (s - a.s) / ((b.s - a.s) || 1);
-    return { x: a.x + (b.x - a.x) * f, z: a.z + (b.z - a.z) * f, y: a.y != null ? a.y + (b.y - a.y) * f : null, s, tx: a.tx, tz: a.tz, nx: a.nx, nz: a.nz };
+    return { x: a.x + (b.x - a.x) * f, z: a.z + (b.z - a.z) * f, y: a.y != null ? a.y + (b.y - a.y) * f : null, r: a.r != null ? a.r + (b.r - a.r) * f : undefined, s, tx: a.tx, tz: a.tz, nx: a.nx, nz: a.nz };
   };
   const off = (p, o) => ({ x: p.x + p.nx * o, z: p.z + p.nz * o });
   const P3 = (p, o, y) => V(p.x + p.nx * o, y, p.z + p.nz * o);
@@ -316,7 +316,8 @@ export function valleyModels(ctx) {
         for (let j = 0; j <= NO; j++) {
           const o = -OUT + 2 * OUT * j / NO, q = off(p, o), g = H(q.x, q.z);
           const across = gL + (gR - gL) * (o + OUT) / (2 * OUT);
-          let y = Math.max(across, p.y + crown - .22 * Math.abs(o), p.y + 9.5 - .35 * Math.max(0, Math.abs(o) - 9));
+          const ramp = sstep(0, 45, Math.min(p.s, total - p.s));   // (low over the portals, the hill rising behind them)
+          let y = Math.max(across, p.y + 13.2 + (crown - 13.2) * ramp - .22 * Math.abs(o), p.y + 9.5 - .35 * Math.max(0, Math.abs(o) - 9));
           const edge = Math.abs(o) > OUT - 6;
           if (y < g + .1 || edge) y = Math.min(y, g - .3);
           row.push({ x: q.x, z: q.z, y, g, o });
@@ -329,16 +330,21 @@ export function valleyModels(ctx) {
         S.color(t < .5 ? '#3f5130' : t < .8 ? '#4a5a34' : '#55603a');
         faceOut(S, [V(a.x, a.y, a.z), V(b.x, b.y, b.z), V(d.x, d.y, d.z), V(e.x, e.y, e.z)], UP);
       }
-      // the lid's ends at the portals: a cut-rock face from its edge down to the cutting's floor (the portal's face
-      // in the middle)
+      // the lid's ends at the portals: over the portal and behind its wing walls a cut-rock face straight down to the
+      // cutting; further out the hill's end slopes down (1 : 1.1) to the ground before the portal
       for (const [G, sg] of [[grid[0], -1], [grid[grid.length - 1], 1]]) {
-        const p = G.p, want = V(p.tx * sg, 0, p.tz * sg), sh = { x: p.tx * sg * -.4, z: p.tz * sg * -.4 };
+        const p = G.p, want = V(p.tx * sg, 0, p.tz * sg), ox = p.tx * sg, oz = p.tz * sg;
+        const foot = G.row.map((a) => {
+          if (Math.abs(a.o) < 15 || a.y < a.g + .2) return { x: a.x + ox * .3, z: a.z + oz * .3, y: Math.abs(a.o) < 9.6 ? p.y + 12.9 : Math.min(a.g, a.y) - .5 };
+          let d = 1; for (; d < 60; d += 1.5) if (a.y - d / 1.1 <= H(a.x + ox * d, a.z + oz * d)) break;
+          return { x: a.x + ox * d, z: a.z + oz * d, y: H(a.x + ox * d, a.z + oz * d) - .4 };
+        });
         for (let j = 0; j < NO; j++) {
-          const a = G.row[j], b = G.row[j + 1];
+          const a = G.row[j], b = G.row[j + 1], fa = foot[j], fb = foot[j + 1];
           if (Math.max(a.y - a.g, b.y - b.g) < .2) continue;
-          const lowA = Math.abs(a.o) < 9.6 && Math.abs(b.o) < 9.6 ? p.y + 12.9 : Math.min(a.g, b.g) - .5;
-          S.color(hsh(j * 3.3) < .5 ? '#6f6a5f' : '#7b766a');
-          faceOut(S, [V(a.x + sh.x, lowA, a.z + sh.z), V(b.x + sh.x, lowA, b.z + sh.z), V(b.x + sh.x, b.y, b.z + sh.z), V(a.x + sh.x, a.y, a.z + sh.z)], want);
+          const steep = Math.abs(a.o) < 15 || Math.abs(b.o) < 15;
+          S.color(steep ? (hsh(j * 3.3) < .5 ? '#77705f' : '#857d6b') : (hsh(j * 3.3) < .5 ? '#4f5a36' : '#5c6440'));
+          faceOut(S, [V(fa.x, fa.y, fa.z), V(fb.x, fb.y, fb.z), V(b.x, b.y, b.z), V(a.x, a.y, a.z)], want.clone().setY(.4));
         }
       }
       // the portals (the kit's face toward −X: +X into the bore)
@@ -390,7 +396,7 @@ export function valleyModels(ctx) {
         const h = hsh(i * 17.3 + j * 3.1); if (h > .34) continue;
         const a = grid[i].row[j]; if (a.y < a.g + .5) continue;
         const x = a.x + (hsh(i + j * 9.7) - .5) * 5, z = a.z + (hsh(i * 3 + j) - .5) * 5;
-        kit(`lv_apple_${'abc'[(i + j) % 3]}-lod1`, x, a.y - .3, z, h * 40, 2.4 + hsh(i * j + 1) * 1.4, [.55, .62 + h * .3, .5]);
+        kit(`lv_apple_${'abc'[(i + j) % 3]}-lod1`, x, a.y - .3, z, h * 40, 2.4 + hsh(i * j + 1) * 1.4, [.3, .62 + h * .25, .4]);
         n++;
       }
     }); },
