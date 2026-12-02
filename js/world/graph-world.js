@@ -1063,7 +1063,7 @@ export class GraphWorld {
     // out to 14 m past the edge — so no triangle from a bank vertex reaches up through the water)
     if (this._canalCut) {
       const c = canalAt(x, z, 14);
-      if (c && !c.creek) { const o = (x - c.x) * c.nx + (z - c.z) * c.nz, s = Math.max(0, o > 0 ? o - c.w1 : -o - c.w2); h = Math.min(h, c.y - .45 + s * .12); }
+      if (c && !c.creek) { const o = (x - c.x) * c.nx + (z - c.z) * c.nz, s = Math.max(0, o > 0 ? o - c.w1 : -o - c.w2); h = Math.min(h, c.y - .45 + s * (c.fixed ? 4 : .12)); }   // ([2 Dec] a canal at given levels — Long Valley's pounds, the ground's own banks round them: only its edge cut, not the towpath ramping above it)
       // [test ride 28 Nov] a creek beside a road, running to its culvert: its channel cut through the road's bank
       else if (c?.cut) { const o = (x - c.x) * c.nx + (z - c.z) * c.nz, s = Math.max(0, o > 0 ? o - c.w1 : -o - c.w2); if (s < 4) h = Math.min(h, c.y - .3 + s * .6); }
     }

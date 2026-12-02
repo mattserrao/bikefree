@@ -19,7 +19,7 @@
 import * as THREE from '../../../../../vendor/three.js';
 import { appendKit, placeAt } from './kit.js';
 import { MeshBuilder } from '../../core/mesh-builder.js';
-import { V, faceOut } from '../hero-geom.js';
+import { V, faceOut, QC_HOOK } from '../hero-geom.js';
 import { canalWaterMaterial, canalAt } from '../cny-landmarks.js';
 
 const GRANITE = '#9a958c', GRANITE2 = '#86827a', COPING = '#b7b1a4', LIME = '#e8e1d2';
@@ -88,7 +88,8 @@ export function valleyModels(ctx) {
   };
   const edgePts = (e, i0, i1) => { const P = []; for (let i = Math.max(0, i0); i <= Math.min(e.x.length - 1, i1); i++) P.push({ x: e.x[i], z: e.z[i], y: e.ele[i] }); return P; };
   /** The canal ribbon's level at a point of its line (as cny-landmarks.js canal() sets it: the ground over its width). */
-  const ribbonY = (p, hw = 7.5) => Math.max(H(p.x, p.z), H(p.x + p.nx * hw, p.z + p.nz * hw), H(p.x - p.nx * hw, p.z - p.nz * hw)) + .12;
+  const ribbonY = (p, hw = 7.5) => { const c = canalAt(p.x, p.z, 3); return c && !c.creek ? c.y : ribbonGround(p, hw); };   // ([2 Dec] the canal's own level where it is built: its pounds)
+  const ribbonGround = (p, hw = 7.5) => Math.max(H(p.x, p.z), H(p.x + p.nx * hw, p.z + p.nz * hw), H(p.x - p.nx * hw, p.z - p.nz * hw)) + .12;
   /** A quad along the stations at offsets o0 → o1, at heights y0 (at a) and y1 (at b), facing `want`. */
   const strip = (B, a, b, o0, o1, ya, yb, want) => faceOut(B, [P3(a, o0, ya), P3(b, o0, yb), P3(b, o1, yb), P3(a, o1, ya)], want);
   const wall = (B, a, b, o, y0a, y1a, y0b, y1b, sd) => faceOut(B, [P3(a, o, y0a), P3(b, o, y0b), P3(b, o, y1b), P3(a, o, y1a)], V(a.nx * sd, 0, a.nz * sd));
@@ -273,7 +274,9 @@ export function valleyModels(ctx) {
         }
         // the gates: the lower pair (tall, the drop on their downstream face), the upper pair; the mitres upstream (+s)
         const gl = at(St, sLo), gu = at(St, sHi), yaw = yawOf(gl.tx, gl.tz);
-        kit('lv_gate_lo', gl.x, yTop - .15 - 5.4, gl.z, yaw);
+        // ([2 Dec, QC floating] the lower pair down to the chamber's floor: a lift of up to 10 m — the kit stretched to it)
+        { const yB = yLo - 1, sy = Math.max(1, (yTop - .15 - yB) / 5.4), g = host.kits?.get('lv_gate_lo');
+          if (g) appendKit(S, g, placeAt(gl.x, yB, gl.z, yaw).multiply(new THREE.Matrix4().makeScale(1, sy, 1))); }
         kit('lv_gate_hi', gu.x, yTop - .15 - 2.8, gu.z, yawOf(gu.tx, gu.tz));
         // the leak: sheets of white water down the lower gates' face, foam on the pound below
         S.color('#e6eeeb');
@@ -383,9 +386,12 @@ export function valleyModels(ctx) {
       }
       // lanterns along the walls (alternate sides, 28 m apart): a bracket, the lamp, a glow
       for (let s = 14, k = 0; s < total - 8; s += 28, k++) {
-        const p = at(St, s), sd = k % 2 ? 1 : -1, q = off(p, sd * (R - .35));
+        // ([2 Dec] against the lining: at 3.9 m up the bore's wall is R·cos(asin((3.9 − WALLH) / R)) out — the lamp
+        //  just inside it, not in the brick; held by the wall (QC_HOOK.mount: the map QC's floating check passes it)
+        const rW = R * Math.cos(Math.asin((3.9 - WALLH) / R)), p = at(St, s), sd = k % 2 ? 1 : -1, q = off(p, sd * (rW - .2));
         S.color('#2b2c2e'); S.box(q.x, p.y + 3.9, q.z, .3, .5, .3);
         S.color('#f2d9a0'); S.box(q.x, p.y + 3.95, q.z, .22, .3, .32);
+        QC_HOOK.mount?.(2);
         glows.push({ x: q.x, y: p.y + 4.15, z: q.z, size: 2.4, color: '#ffcf8a' });
       }
       // the road in the bore's shade: a dark film over it, faded at each portal (OW's tunnel)
@@ -406,8 +412,12 @@ export function valleyModels(ctx) {
       for (let i = 1; i + 1 < grid.length; i++) for (let j = 1; j < NO; j++) {
         const h = hsh(i * 17.3 + j * 3.1); if (h > .34) continue;
         const a = grid[i].row[j]; if (a.y < a.g + .5) continue;
-        const x = a.x + (hsh(i + j * 9.7) - .5) * 5, z = a.z + (hsh(i * 3 + j) - .5) * 5;
-        kit(`lv_apple_${'abc'[(i + j) % 3]}-lod1`, x, a.y - .3, z, h * 40, 2.4 + hsh(i * j + 1) * 1.4, [.3, .62 + h * .25, .4]);
+        // ([2 Dec, QC floating] on the lid at its own vertex — the lid is a surface over the road's cut, and it slopes: off
+        //  its vertices a tree stood over the slope or sank under it)
+        // (a tenth of the way across its cell, off the vertex where the triangles meet; its foot just at the turf — the
+        //  lid is one-sided, a foot under it reads as hanging)
+        const b = grid[i + 1].row[j + 1], x = a.x * .9 + b.x * .1, z = a.z * .9 + b.z * .1, yF = a.y * .9 + b.y * .1 - .05;
+        kit(`lv_apple_${'abc'[(i + j) % 3]}-lod1`, x, yF, z, h * 40, 2.4 + hsh(i * j + 1) * 1.4, [.3, .62 + h * .25, .4]);
         n++;
       }
     }); },
@@ -574,9 +584,40 @@ export function valleyModels(ctx) {
     }); },
   };
 
+  // ([2 Dec, QC edgeDitch] the canal at its levels: where a way runs beside it higher than its bank — the towpath
+  //  ramping up beside a lower pound to the lock at its top — a stone quay holds the way's edge: a coping 1.45 m wide
+  //  flush with the way, its face down into the water, and a parapet on it where the drop passes 2 m)
+  function quays() {
+    for (const e of L.edges || []) {
+      const hw = (L.wOf ? L.wOf(e) : 7) / 2, N = e.x.length, runs = [];
+      // (off its bridges: a deck over the canal is not beside it)
+      let i0 = 0; for (const [a, b] of [...(e.bridges || [])].sort((u, v) => u[0] - v[0])) { if (a - 2 > i0) runs.push([i0, a - 2]); i0 = b + 2; }
+      if (i0 < N - 1) runs.push([i0, N - 1]);
+      for (const [r0, r1] of runs) {
+        const St = stations(edgePts(e, r0, r1), 2);
+        if (St.length < 2) continue;
+        for (const sd of [-1, 1]) {
+          const need = St.map((p) => { const q = off(p, sd * (hw + 1.2)), c = canalAt(q.x, q.z, 4); return !!c && !c.creek && H(q.x, q.z) < p.y + .12 - .7 ? c : null; });
+          const on = need.map((_, i) => need.slice(Math.max(0, i - 2), i + 3).some(Boolean));
+          for (let i = 0; i + 1 < St.length; i++) {
+            if (!on[i] || !on[i + 1]) continue;
+            const p = St[i], q = St[i + 1], o1 = sd * (hw - .05), o2 = sd * (hw + 1.45);
+            const yA = p.y + .1, yB = q.y + .1;
+            const lvA = need[i]?.y ?? H(off(p, o2).x, off(p, o2).z), lvB = need[i + 1]?.y ?? H(off(q, o2).x, off(q, o2).z);
+            const bA = Math.min(lvA, H(off(p, o2).x, off(p, o2).z)) - .8, bB = Math.min(lvB, H(off(q, o2).x, off(q, o2).z)) - .8;
+            S.color(COPING); strip(S, p, q, Math.min(o1, o2), Math.max(o1, o2), yA, yB, UP);
+            S.color(i % 3 ? GRANITE : GRANITE2); wall(S, p, q, o2, bA, yA, bB, yB, sd);
+            if (yA - bA > 2.8 && yB - bB > 2.8) { S.color(GRANITE2); S.beam(P3(p, o2 - sd * .25, yA + .3), P3(q, o2 - sd * .25, yB + .3), .4, .6); }
+          }
+        }
+      }
+    }
+  }
+
   return {
     models,
     finish() {
+      count('lv_quays', quays);
       if (W.count) { const m = new THREE.Mesh(host.own(W.geometry()), host.own(canalWaterMaterial(host.waterTime || { value: 0 }))); m.name = 'Long Valley canal water (valley)'; own.push(m); }
       for (const m of own) host.group.add(m);
       host.lvValleyStats = { tris, drawCalls: own.length };

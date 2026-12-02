@@ -129,13 +129,13 @@ export function highModels(ctx) {
       const t = i / N * .985;
       while (li < ledges.length && ledges[li] <= t) {
         const tl = ledges[li], before = radiusAt(tl - 1e-4), after = radiusAt(tl + 1e-4);
+        ledgeOut.push({ y: g + h * tl, rIn: after, rOut: before, t: tl, row: prof.length });   // (row: the bevel's outer row; row + 1 its inner)
         prof.push([before * 1.02, h * tl - .4], [after, h * tl + .5]);
-        ledgeOut.push({ y: g + h * tl, rIn: after, rOut: before, t: tl });
         li++;
       }
       prof.push([radiusAt(t), h * t]);
     }
-    const rt = radiusAt(.985);
+    const rt = radiusAt(.985), topRow = prof.length - 1;
     prof.push([rt * .93, h + 1], [rt * .72, h + 3], [rt * .4, h + 4.4], [rt * .08, h + 4.9]);
     const tmp = new THREE.Color(), first = R.n;
     R.lathe(x, g, z, prof, seg, {
@@ -179,7 +179,22 @@ export function highModels(ctx) {
     void top;
     // (the top's own height at an offset from the axis: the tilt and the step, for the pines on it)
     const topAt = (ox, oz) => (ox * tdx + oz * tdz) * tilt - (step && ox * Math.cos(sA) + oz * Math.sin(sA) > r * .1 ? step : 0);
-    return { ledges: ledgeOut, rTop: rt, topY: g + h, rOf, radiusAt, shift, topAt };
+    // ([2 Dec, QC floating] a point ON the rock as built — noise, lean and tilt included: between rows i and i+1 (f)
+    //  and columns j and j+1 (s) of the lathe's grid, then `sink` m down — so the pines stand on the stone, not on the
+    //  profile's ideal, which the rough displacement moves by metres)
+    const surf = (i, f, j, s, sink = .25) => {
+      const at = (ii, jj) => { const k = first + ii * seg + (jj % seg); return [R.pos[3 * k], R.pos[3 * k + 1], R.pos[3 * k + 2]]; };
+      const A = at(i, j), B = at(i, j + 1), Cc = at(i + 1, j), D = at(i + 1, j + 1);
+      // (on the mesh's own triangles — the grid splits each quad on its B–C diagonal (redrock.js grid): A, B, C and
+      //  B, C, D — not the bilinear patch, which leaves the faces by up to a metre on a bent quad)
+      const o = f + s <= 1 ? [0, 1, 2].map((c) => A[c] + (B[c] - A[c]) * s + (Cc[c] - A[c]) * f)
+        : [0, 1, 2].map((c) => D[c] + (Cc[c] - D[c]) * (1 - s) + (B[c] - D[c]) * (1 - f));
+      // (steep: the quad's normal (its diagonals' cross) under 50° from up — a fallen step's wall, a face: no pine there)
+      const u = [D[0] - A[0], D[1] - A[1], D[2] - A[2]], v = [Cc[0] - B[0], Cc[1] - B[1], Cc[2] - B[2]];
+      const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], nl = Math.hypot(...n) || 1;
+      return { x: o[0], y: o[1] - sink, z: o[2], steep: Math.abs(n[1]) / nl < .64 || Math.max(A[1], B[1], Cc[1], D[1]) - Math.min(A[1], B[1], Cc[1], D[1]) > 2.4 };   // (or a step inside the quad: a corner on the fallen slab)
+    };
+    return { ledges: ledgeOut, rTop: rt, topY: g + h, rOf, radiusAt, shift, topAt, surf, seg, topRow, rows: prof.length };
   }
 
   function lvPillars(l) {
@@ -206,15 +221,17 @@ export function highModels(ctx) {
         keepOut(x, z, p.r * 1.5);
         cx += x; cz += z; cy += g + h / 2;
         // a twin: a second, lower column fused to its side
+        let twin = null;
         if (p.twin) {
           const a = hash(p.seed * 1.3) * TAU, d = p.r * 1.05, x2 = x + Math.cos(a) * d, z2 = z + Math.sin(a) * d, r2 = p.r * .68, h2 = h * (.72 + hash(p.seed * 2.9) * .18);
           if (wayDist(x2, z2, r2 + 30) >= r2 + 25) {
             const i2 = pillar(Rh, x2, z2, g, r2, h2, p.seed + 7, opts); pillar(Rl, x2, z2, g, r2, h2, p.seed + 7, { coarse: true });
             pillars.push({ x: x2, z: z2, g, r: r2, h: h2, top: g + h2 });
-            nPine += pinesOn(x2, z2, i2, p.seed + 7, .7);
+            nPine += pinesOn(x2, z2, i2, p.seed + 7, .7, { x, z, r: p.r });
+            twin = { x: x2, z: z2, r: r2 };
           }
         }
-        nPine += pinesOn(x, z, info, p.seed, p.hero ? 1 : .7);
+        nPine += pinesOn(x, z, info, p.seed, p.hero ? 1 : .7, twin);
       }
       const n = group.length; cx /= n; cz /= n; cy /= n;
       const hi = Rh.mesh(mat, 'Ponts du Ciel pillars'), lo = Rl.mesh(mat, 'Ponts du Ciel pillars (far)');
@@ -229,21 +246,27 @@ export function highModels(ctx) {
   }
 
   /** Pines on a pillar's ledges and top; returns how many. */
-  function pinesOn(x, z, info, seed, dens) {
+  function pinesOn(x, z, info, seed, dens, avoid = null) {
+    // (avoid: a twin's pines keep out of the column it is fused to — {x, z, r}: inside it they stood in its rock)
+    const out = (q) => q.steep || (avoid && Math.hypot(q.x - avoid.x, q.z - avoid.z) < avoid.r * 1.15);
     let n = 0;
     const rand = rng(seed * 3 + 1);
     for (const lo of info.ledges) {
       const k = Math.round((3 + rand() * 4) * dens);
       for (let j = 0; j < k; j++) {
-        const a = rand() * TAU, rr = (lo.rIn * .97 + lo.rOut * .03) * info.rOf(a, lo.t) * .98, sh = info.shift(lo.t);
-        pine(x + sh.x + Math.cos(a) * rr, lo.y + .3, z + sh.z + Math.sin(a) * rr, 1 + rand() * .7, seed * 31 + j); n++;
+        // ([2 Dec, QC floating] on the ledge's bevel as built, part way in from its edge)
+        const q = info.surf(lo.row, .45 + rand() * .4, Math.floor(rand() * info.seg), rand());
+        if (out(q)) continue;
+        pine(q.x, q.y, q.z, 1 + rand() * .7, seed * 31 + j); n++;
       }
     }
-    const k = Math.round((16 + rand() * 14) * dens), sh = info.shift(1);
+    // (the top: on the dome's rows as built — its rim row in to the last ring)
+    const k = Math.round((16 + rand() * 14) * dens);
     for (let j = 0; j < k; j++) {
-      const a = rand() * TAU, u = Math.sqrt(rand()), rr = info.rTop * .82 * u * info.rOf(a, 1);
-      const y = info.topY + 1 + 3.6 * (1 - u * u) - .8 + (info.topAt ? info.topAt(Math.cos(a) * rr, Math.sin(a) * rr) : 0);
-      pine(x + sh.x + Math.cos(a) * rr, y, z + sh.z + Math.sin(a) * rr, 1.3 + rand() * 1.0, seed * 17 + j); n++;
+      const i = info.topRow + 1 + Math.floor(rand() * (info.rows - info.topRow - 2));
+      const q = info.surf(i, rand(), Math.floor(rand() * info.seg), rand(), .35);
+      if (out(q)) continue;
+      pine(q.x, q.y, q.z, 1.3 + rand() * 1.0, seed * 17 + j); n++;
     }
     return n;
   }
@@ -669,8 +692,11 @@ export function highModels(ctx) {
           if (wayDist(x, z, 8) < 1.5 + segL / 2) continue;
           const g = H(x, z);
           if (L.poolAt && L.poolAt(x, z) > g - .2) continue;
-          if (wall) { S.color(hash(k + v) > .5 ? STONE : '#988f80'); S.box(x, g - .6, z, .6, 1.7 + sl * 1.5, segL + .1, yawT); }
-          else { S.color(new THREE.Color('#3b5a2b').offsetHSL((rand() - .5) * .03, 0, (rand() - .5) * .05)); S.box(x, g - .15, z, .6, 1.35, segL + .05, yawT); }
+          // ([2 Dec, QC floating] an 8 m row along a contour that isn't level: its foot at the lowest of its middle and
+          //  ends, its top where it was)
+          const h = segL / 2, Hl = (x, z) => Math.min(H(x, z), L.terrainAt?.(x, z) ?? 1e9), gm = Math.min(Hl(x, z), Hl(x + tx * h, z + tz * h), Hl(x - tx * h, z - tz * h), Hl(x + tx * h * .5, z + tz * h * .5), Hl(x - tx * h * .5, z - tz * h * .5)) - .3, dg = g - gm;   /* (and the bare terrain's height: on these slopes the surface's own sample can sit 0.7 m over the drawn ground) */
+          if (wall) { S.color(hash(k + v) > .5 ? STONE : '#988f80'); S.box(x, gm - .6, z, .6, 1.7 + sl * 1.5 + dg, segL + .1, yawT); }
+          else { S.color(new THREE.Color('#3b5a2b').offsetHSL((rand() - .5) * .03, 0, (rand() - .5) * .05)); S.box(x, gm - .15, z, .6, 1.35 + dg, segL + .05, yawT); }
         }
       }
     }

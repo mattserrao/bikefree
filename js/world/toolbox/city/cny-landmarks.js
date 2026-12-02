@@ -37,9 +37,9 @@ export function canalAt(x, z, pad = 0) {
 }
 /** Forget the last map's canals (a new graph world: CNY and SKAN share this module, in different frames). */
 export function resetCanal() { CANAL.samples.length = 0; CANAL.grid.clear(); }
-function registerCanal(S2, wOf, gap, trailSide, creek = false) {
+function registerCanal(S2, wOf, gap, trailSide, creek = false, fixed = false) {
   for (const p of S2) {
-    const q = { x: p.x, z: p.z, y: p.y, nx: p.nx, nz: p.nz, dx: p.dx, dz: p.dz, w1: wOf(p, 1), w2: wOf(p, -1), trail: trailSide, creek, cut: !!p.cut };
+    const q = { x: p.x, z: p.z, y: p.y, nx: p.nx, nz: p.nz, dx: p.dx, dz: p.dz, w1: wOf(p, 1), w2: wOf(p, -1), trail: trailSide, creek, cut: !!p.cut, fixed };
     if (!creek) { q.g1 = gap(p, 1, q.w1); q.g2 = gap(p, -1, q.w2); }
     CANAL.samples.push(q);
     const k = cgKey(Math.floor(q.x / CG), Math.floor(q.z / CG)); let a = CANAL.grid.get(k); if (!a) CANAL.grid.set(k, (a = [])); a.push(q);
@@ -134,12 +134,12 @@ export function cnyLandmarkModels({ S, N, glows, plan, ground, local, L, Wa = nu
   };
   /** Which side of the canal the trail runs on, and each sample's water out to 1.5 m from it on that side (user, 22 Nov:
    *  "the canal wider" — the water, not a wide grass slope, fills the gap to the towpath); 16 m from the line at most. */
-  const canalSides = (P, hw) => {
+  const canalSides = (P, hw, fixed = false) => {
     let near = 0; for (let i = 0; i < P.length; i += 2) { const p = P[i]; near += GAP(p, 1, hw) < 12 ? 1 : 0; near -= GAP(p, -1, hw) < 12 ? 1 : 0; }
     const ts = near >= 0 ? 1 : -1;
     // (the water's edge follows the towpath, 1.1 m off it, up to 16 m from OSM's line; the whole canal at most 19 m —
     // where the towpath is far, OSM's line is off the canal's middle and the far edge comes in)
-    for (const p of P) { if (p.w != null) continue; const g = GAP(p, ts, hw), t = Math.max(hw, Math.min(16, hw + g - 1.1)); p.ws = { [ts]: t, [-ts]: Math.max(3.5, Math.min(hw, 19 - t)) }; }
+    for (const p of P) { if (p.w != null) continue; const g = GAP(p, ts, hw), t = fixed ? hw : Math.max(hw, Math.min(16, hw + g - 1.1)); /* (fixed: a canal at given levels keeps its width — its towpath's bank between) */ p.ws = { [ts]: t, [-ts]: Math.max(3.5, Math.min(hw, 19 - t)) }; }
     // (no jumps along it)
     for (let pass = 0; pass < 2; pass++) for (let i = 1; i + 1 < P.length; i++) if (P[i].ws && P[i - 1].ws && P[i + 1].ws) {
       P[i].ws[ts] = Math.min(P[i].ws[ts], (P[i - 1].ws[ts] + P[i].ws[ts] * 2 + P[i + 1].ws[ts]) / 4 + .3);
@@ -289,12 +289,12 @@ export function cnyLandmarkModels({ S, N, glows, plan, ground, local, L, Wa = nu
       const P = l.path.map(([a, o]) => local(a, o)), hw = l.creek ? (l.widthM || 4) / 2 : 7.5;   // (the canal: 15 m, wider toward the towpath; the real one 21 m)
       // resample every 4 m
       const pts = [];
-      for (let i = 0; i + 1 < P.length; i++) { const a = P[i], b = P[i + 1], d = Math.hypot(b.x - a.x, b.z - a.z), n = Math.max(1, Math.ceil(d / 4)); for (let k = 0; k < n; k++) pts.push({ x: a.x + (b.x - a.x) * k / n, z: a.z + (b.z - a.z) * k / n }); }
-      pts.push(P[P.length - 1]);
+      for (let i = 0; i + 1 < P.length; i++) { const a = P[i], b = P[i + 1], d = Math.hypot(b.x - a.x, b.z - a.z), n = Math.max(1, Math.ceil(d / 4)); for (let k = 0; k < n; k++) pts.push({ x: a.x + (b.x - a.x) * k / n, z: a.z + (b.z - a.z) * k / n, lv: l.levels?.[k < n / 2 ? i : i + 1] }); }
+      pts.push({ ...P[P.length - 1], lv: l.levels?.[P.length - 1] });
       const S2 = pts.map((p, i) => {
         const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], d = Math.hypot(b.x - a.x, b.z - a.z) || 1, nx = -(b.z - a.z) / d, nz = (b.x - a.x) / d;
         const y = Math.max(L.heightAt(p.x, p.z), L.heightAt(p.x + nx * hw, p.z + nz * hw), L.heightAt(p.x - nx * hw, p.z - nz * hw)) + .12;
-        return { x: p.x, z: p.z, nx, nz, dx: nz, dz: -nx, y };
+        return { x: p.x, z: p.z, nx, nz, dx: nz, dz: -nx, y, lv: p.lv };   // (lv: a given level — Long Valley's pounds, below)
       });
       // a gentle smoothing of the level along it (no steps)
       for (let pass = 0; pass < 3; pass++) for (let i = 1; i + 1 < S2.length; i++) S2[i].y = Math.max(S2[i].y - .3, (S2[i - 1].y + S2[i].y * 2 + S2[i + 1].y) / 4);
@@ -317,13 +317,17 @@ export function cnyLandmarkModels({ S, N, glows, plan, ground, local, L, Wa = nu
           if (acc < 10) q.w = shared.aq.w / 2 + (hw - shared.aq.w / 2) * acc / 10;
         }
       }
+      // (Long Valley, 2 Dec: a canal with its levels given — l.levels, one per path point — sits at them: each pound
+      //  flat, a step at each lock; nothing else here moves it. Maps without them are unchanged)
+      const fixedLv = !l.creek && l.levels?.length === l.path.length;
+      if (fixedLv) for (const p of S2) if (p.lv != null) p.y = p.lv;
       // the water: a creek blue-brown; the canal still and green with duckweed (user, 22 Nov: "green duckweed - no
       // reflections, keep render cost low"): flat quads in a few greens, patchy
       // (user, 22 Nov: "too green. A murky blue green black would appear better"): dark murky greens, a little scum
       // (user, 23 Nov: "Water in the canal should be an inky blue / black. The green was too much")
       const MURK = ['#121c2e', '#142033', '#101827', '#162236', '#131d30'];
       const up = V(0, 1, 0), wOf = (p, sd = 1) => p.ws?.[sd] ?? p.w ?? hw;
-      const trailSide = l.creek ? 1 : canalSides(S2, hw);
+      const trailSide = l.creek ? 1 : canalSides(S2, hw, fixedLv);
       // [test ride 28 Nov] "rivers intersecting roads end too early — need drainage culverts to go under": OSM leaves a
       // culvert out of the creek's line, so the water stopped a few metres short of the road (or, crossing it, climbed
       // the road's embankment). A creek now runs on to the foot of the road's bank, passes under in a culvert (a pipe
@@ -332,7 +336,7 @@ export function cnyLandmarkModels({ S, N, glows, plan, ground, local, L, Wa = nu
       const culverts = l.creek ? creekCulverts(S2, hw) : [];
       // the level over the water's real width (widened toward the towpath, where the ground rises to the trail's fill:
       // it hid the near part of the water), smoothed again; the aqueduct's held level stays
-      if (!l.creek) {
+      if (!l.creek && !fixedLv) {
         for (const p of S2) if (p.ws) for (const sd of [1, -1]) { const o = wOf(p, sd) - .4; p.y = Math.max(p.y, L.heightAt(p.x + p.nx * sd * o, p.z + p.nz * sd * o) + .08); }
         for (let pass = 0; pass < 2; pass++) for (let i = 1; i + 1 < S2.length; i++) if (S2[i].ws) S2[i].y = Math.max(S2[i].y - .2, (S2[i - 1].y + S2[i].y * 2 + S2[i + 1].y) / 4);
         // the water keeps its towpath's height below it (traditionally about a metre; tools/towpath_lift.mjs raised the
@@ -361,7 +365,7 @@ export function cnyLandmarkModels({ S, N, glows, plan, ground, local, L, Wa = nu
           }
         }
         canalBanks(S2, wOf, trailSide);
-        registerCanal(S2, wOf, GAP, trailSide);   // (the channel, for the planters)
+        registerCanal(S2, wOf, GAP, trailSide, false, fixedLv);   // (the channel, for the planters; fixed: its levels given — the ground's own banks hold it)
         (shared.canals ||= []).push([S2, wOf]);
         if (shared.boats) shared.boats = shared.boats.filter((b) => !mooredBoat(b, S2, wOf));   // (the tour boat, on its canal)
         // the docks (OSM's pier and canoe launches on the canal — Camillus Erie Canal Park by Sims' Store, the aqueduct,

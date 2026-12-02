@@ -10,7 +10,7 @@
   ],
   "note": "The whole valley, dawn to night: from the lighthouse through Port Lantern, up the canal and over the aqueduct, the orchards and Pommeraye, the Hollow Forest and the old rail tunnel, the lake, the Wall's 21 hairpins, the Sky Bridges over the sea of cloud, down through the vineyards and home along the cliffs to the lighthouse",
   "lengthM": 45240,
-  "climbM": 1057
+  "climbM": 1056
  },
  {
   "id": "lv-valley",
@@ -22,7 +22,7 @@
   ],
   "note": "The loop without the high country: up the canal, through the orchards and the forest to the lake, then down the Lakeshore Gorge to the vineyards and home along the cliffs",
   "lengthM": 33610,
-  "climbM": 521
+  "climbM": 520
  },
  {
   "id": "lv-coast-canal",
@@ -34,7 +34,7 @@
   ],
   "note": "An easy morning loop: down from the lighthouse through the harbour, out along the canal to the aqueduct, over the low ridge on Mill Lane and back along the cliff road",
   "lengthM": 17190,
-  "climbM": 245
+  "climbM": 244
  },
  {
   "id": "lv-wall-sky",

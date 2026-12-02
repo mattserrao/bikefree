@@ -30,7 +30,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 // the QC's evidence (shots, reports): tools/.cache/qc/<map>, git-ignored scratch in the checkout (was /tmp/qc: code review P10)
 export const qcOut = (name) => resolve(ROOT, 'tools', '.cache', 'qc', name);
-export const KEYS_ALL = ['strayWater', 'bankShard', 'bankCliff', 'dryBasin', 'bridgeDup', 'floating', 'waterOverWay', 'pathPaint', 'edgeLip', 'edgeDitch', 'joinGap', 'sharpCorner', 'alleeTrees', 'gritEdges', 'benchOnWay', 'viewBlocked', 'trees'];
+export const KEYS_ALL = ['strayWater', 'bankShard', 'bankCliff', 'dryBasin', 'bridgeDup', 'floating', 'waterOverWay', 'pathPaint', 'edgeLip', 'edgeDitch', 'joinGap', 'sharpCorner', 'alleeTrees', 'gritEdges', 'benchOnWay', 'viewBlocked', 'cropOnWay', 'trees'];
 export const KEYS = KEYS_ALL;
 
 /** [wave 3] --frozen: what moves with time or is placed by load order — people, riders, traffic, animals — hidden
@@ -79,13 +79,17 @@ export async function sweepSites(map, step = 600) {
   const { decodeGraph } = await import('../js/graph.js');
   const G = decodeGraph(net), cells = new Map();
   const lat0 = G.edges[0].lat[0], mLat = 111320, mLon = 111320 * Math.cos(lat0 * Math.PI / 180);
-  for (const e of G.edges) for (let i = 0; i <= e.n; i += 2) {
+  // ([2 Dec] the rider is put `s` m along the edge from its start — the sample's own distance, not 20 m: on a map of
+  //  long edges (Long Valley's loop, ~km each) @20 put most of a sweep's sites at a few junctions)
+  for (const e of G.edges) for (let i = 0, s = 0; i <= e.n; i++) {
+    if (i) s += Math.hypot((e.lat[i] - e.lat[i - 1]) * mLat, (e.lon[i] - e.lon[i - 1]) * mLon);
+    if (i % 2) continue;
     const y = e.lat[i] * mLat, x = e.lon[i] * mLon, k = `${Math.floor(x / step)},${Math.floor(y / step)}`;
     const cxm = (Math.floor(x / step) + 0.5) * step, cym = (Math.floor(y / step) + 0.5) * step, d = Math.hypot(x - cxm, y - cym);
-    const c = cells.get(k); if (!c || d < c.d) cells.set(k, { d, lat: e.lat[i], lon: e.lon[i] });
+    const c = cells.get(k); if (!c || d < c.d) cells.set(k, { d, lat: e.lat[i], lon: e.lon[i], s: Math.max(20, Math.round(s)) });
   }
   const keys = [...cells.keys()].sort((a, b) => { const [ax, ay] = a.split(',').map(Number), [bx, by] = b.split(',').map(Number); return by - ay || ax - bx; });
-  keys.forEach((k, n) => { const c = cells.get(k); out[`sw${String(n + 1).padStart(3, '0')}`] = `${c.lat.toFixed(5)},${c.lon.toFixed(5)},+@20`; });
+  keys.forEach((k, n) => { const c = cells.get(k); out[`sw${String(n + 1).padStart(3, '0')}`] = `${c.lat.toFixed(5)},${c.lon.toFixed(5)},+@${c.s}`; });
   return out;
 }
 

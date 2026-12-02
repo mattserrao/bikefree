@@ -54,7 +54,11 @@ export function appendKit(S, g, matrix, tint = null) {
   if (QC_HOOK.rec) {
     if (!g.boundingBox) g.computeBoundingBox();
     const b = g.boundingBox.clone().applyMatrix4(matrix), c = b.getCenter(new THREE.Vector3());
-    QC_HOOK.rec({ x: c.x, z: c.z, y: b.min.y, top: b.max.y, r: Math.max(b.max.x - b.min.x, b.max.z - b.min.z) / 2, foot: Math.min(b.max.x - b.min.x, b.max.z - b.min.z) / 2, what: 'kit' });
+    // ([2 Dec] a kit's origin is its foot — a pine's trunk, not the middle of a crown that leans out over a ledge's
+    //  edge: read from there when it is at the piece's base)
+    const o = new THREE.Vector3().applyMatrix4(matrix), lb = g.boundingBox;
+    if (lb.min.x <= 0 && lb.max.x >= 0 && lb.min.z <= 0 && lb.max.z >= 0 && lb.min.y > -1.2 && lb.min.y <= .05) c.set(o.x, o.y, o.z); else c.y = b.min.y;   // (and its height: the origin, not a root's tip under it)
+    QC_HOOK.rec({ x: c.x, z: c.z, y: c.y, top: b.max.y, r: Math.max(b.max.x - b.min.x, b.max.z - b.min.z) / 2, foot: Math.min(b.max.x - b.min.x, b.max.z - b.min.z) / 2, what: 'kit' });
   }
   return P.count / 3;
 }

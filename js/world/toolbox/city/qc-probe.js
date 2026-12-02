@@ -12,6 +12,8 @@ export function qcProbe(S, QC) {
   const P = (QC.prims ||= []);
   const rec = (p) => P.push({ ...p, lm: P.cur });
   QC_HOOK.rec = rec;
+  // (the last n pieces are fixed to a wall — a lamp on a tunnel's lining: the floating check passes them)
+  QC_HOOK.mount = (n = 1) => { for (let k = Math.max(0, P.length - n); k < P.length; k++) P[k].mounted = true; };
   if (S.__qc) return P;
   S.__qc = true;
   const box = S.box.bind(S), cyl = S.cylinder.bind(S), beam = S.beam.bind(S), pyr = S.pyramid.bind(S);

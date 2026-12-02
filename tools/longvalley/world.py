@@ -233,6 +233,7 @@ def roads(H, S, decks, tunnels):
     G = G * (1 - w) + H * w
     roads.d_onroad = d
     for nm, pts in decks:
+        if 'Écluse' in nm: continue   # ([2 Dec] the low bridge over the canal: no gorge under it — the canal's own channel (waters) is the gap, its banks held over the pound)
         dd, ff = line_field([(p[0], p[1]) for p in pts])
         zd = np.interp(ff, np.linspace(0, 1, len(pts)), [p[2] for p in pts])
         clear = 1.5 if 'Écluse' in nm else 7.0 if ('Marée' in nm or 'Moulin' in nm) else 16.0   # (the canal bridge: just over the water)
@@ -273,14 +274,14 @@ def waters(G, sea):
     width = np.interp(f, [0, .3, .36, 1], [6, 9, 14, 18])
     bed = np.interp(f, [0, .2, .3, 1], [100, 30, -2.0, -2.5])
     G = np.where(d < width, np.minimum(G, bed), np.where(d < width + 8, np.minimum(G, bed + (d - width) * 0.6 + 0.0 + np.maximum(0, 0)), G))
-    # the canal: 12 m south of the towpath, 14 m wide, 2.5 m deep; the towpath at its pound's level + 1 m
+    # the canal: LY.CANAL_OFF (18) m south of the towpath, 14 m wide, 2.5 m deep; the towpath at its pound's level + 1 m
     tow = [r for r in LY.LOOP if r[0] == 'Canal Towpath'][0]
     _, _, _, P, spans, _ = LY.sample_road(tow)
     chan = []
     for i in range(1, len(P) - 1):
         x, y, _ = P[i]; dx, dy = P[i + 1][0] - P[i - 1][0], P[i + 1][1] - P[i - 1][1]; L = math.hypot(dx, dy) or 1
         nx, ny = dy / L, -dx / L   # right of travel (east-bound): south
-        chan.append((x + nx * 12, y + ny * 12))
+        o = LY.canal_off(x); chan.append((x + nx * o, y + ny * o))
     d, f = line_field(chan)
     cx = np.interp(f, np.linspace(0, 1, len(chan)), [c[0] for c in chan])
     for x0, x1, lvl in LY.POUNDS:
