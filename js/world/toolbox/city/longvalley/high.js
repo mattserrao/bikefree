@@ -129,13 +129,13 @@ export function highModels(ctx) {
       const t = i / N * .985;
       while (li < ledges.length && ledges[li] <= t) {
         const tl = ledges[li], before = radiusAt(tl - 1e-4), after = radiusAt(tl + 1e-4);
+        ledgeOut.push({ y: g + h * tl, rIn: after, rOut: before, t: tl, row: prof.length });   // (row: the bevel's outer row; row + 1 its inner)
         prof.push([before * 1.02, h * tl - .4], [after, h * tl + .5]);
-        ledgeOut.push({ y: g + h * tl, rIn: after, rOut: before, t: tl });
         li++;
       }
       prof.push([radiusAt(t), h * t]);
     }
-    const rt = radiusAt(.985);
+    const rt = radiusAt(.985), topRow = prof.length - 1;
     prof.push([rt * .93, h + 1], [rt * .72, h + 3], [rt * .4, h + 4.4], [rt * .08, h + 4.9]);
     const tmp = new THREE.Color(), first = R.n;
     R.lathe(x, g, z, prof, seg, {
@@ -179,7 +179,16 @@ export function highModels(ctx) {
     void top;
     // (the top's own height at an offset from the axis: the tilt and the step, for the pines on it)
     const topAt = (ox, oz) => (ox * tdx + oz * tdz) * tilt - (step && ox * Math.cos(sA) + oz * Math.sin(sA) > r * .1 ? step : 0);
-    return { ledges: ledgeOut, rTop: rt, topY: g + h, rOf, radiusAt, shift, topAt };
+    // ([2 Dec, QC floating] a point ON the rock as built — noise, lean and tilt included: between rows i and i+1 (f)
+    //  and columns j and j+1 (s) of the lathe's grid, then `sink` m down — so the pines stand on the stone, not on the
+    //  profile's ideal, which the rough displacement moves by metres)
+    const surf = (i, f, j, s, sink = .25) => {
+      const at = (ii, jj) => { const k = first + ii * seg + (jj % seg); return [R.pos[3 * k], R.pos[3 * k + 1], R.pos[3 * k + 2]]; };
+      const A = at(i, j), B = at(i, j + 1), Cc = at(i + 1, j), D = at(i + 1, j + 1);
+      const mix = (u, v, w) => u + (v - u) * w, o = [0, 1, 2].map((c) => mix(mix(A[c], B[c], s), mix(Cc[c], D[c], s), f));
+      return { x: o[0], y: o[1] - sink, z: o[2] };
+    };
+    return { ledges: ledgeOut, rTop: rt, topY: g + h, rOf, radiusAt, shift, topAt, surf, seg, topRow, rows: prof.length };
   }
 
   function lvPillars(l) {
@@ -235,15 +244,17 @@ export function highModels(ctx) {
     for (const lo of info.ledges) {
       const k = Math.round((3 + rand() * 4) * dens);
       for (let j = 0; j < k; j++) {
-        const a = rand() * TAU, rr = (lo.rIn * .97 + lo.rOut * .03) * info.rOf(a, lo.t) * .98, sh = info.shift(lo.t);
-        pine(x + sh.x + Math.cos(a) * rr, lo.y + .3, z + sh.z + Math.sin(a) * rr, 1 + rand() * .7, seed * 31 + j); n++;
+        // ([2 Dec, QC floating] on the ledge's bevel as built, part way in from its edge)
+        const q = info.surf(lo.row, .45 + rand() * .4, Math.floor(rand() * info.seg), rand());
+        pine(q.x, q.y, q.z, 1 + rand() * .7, seed * 31 + j); n++;
       }
     }
-    const k = Math.round((16 + rand() * 14) * dens), sh = info.shift(1);
+    // (the top: on the dome's rows as built — its rim row in to the last ring)
+    const k = Math.round((16 + rand() * 14) * dens);
     for (let j = 0; j < k; j++) {
-      const a = rand() * TAU, u = Math.sqrt(rand()), rr = info.rTop * .82 * u * info.rOf(a, 1);
-      const y = info.topY + 1 + 3.6 * (1 - u * u) - .8 + (info.topAt ? info.topAt(Math.cos(a) * rr, Math.sin(a) * rr) : 0);
-      pine(x + sh.x + Math.cos(a) * rr, y, z + sh.z + Math.sin(a) * rr, 1.3 + rand() * 1.0, seed * 17 + j); n++;
+      const i = info.topRow + 1 + Math.floor(rand() * (info.rows - info.topRow - 2));
+      const q = info.surf(i, rand(), Math.floor(rand() * info.seg), rand(), .35);
+      pine(q.x, q.y, q.z, 1.3 + rand() * 1.0, seed * 17 + j); n++;
     }
     return n;
   }
