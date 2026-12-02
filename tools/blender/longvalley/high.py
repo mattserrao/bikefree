@@ -9,7 +9,7 @@
   lv_fort     the hill fort's ruin: broken curtain walls on a pentagon, a round keep open to the sky, the gate
   lv_pine     a Huangshan pine: a leaning trunk, flat windswept pads (about 10 m tall)
 
-    /home/claude/bpyenv/bin/python tools/blender/longvalley/high.py
+    <python with the bpy 5.0 module> tools/blender/longvalley/high.py   (or: blender --background --python …)
 """
 import math, os, random, sys
 

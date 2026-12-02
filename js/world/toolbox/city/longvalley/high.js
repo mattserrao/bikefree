@@ -23,6 +23,7 @@
 import * as THREE from '../../../../../vendor/three.js';
 import { RockBuilder, redRockMaterial } from '../../landscape/redrock.js';
 import { HASH_GLSL } from '../../materials/glsl-noise.js';
+import { anchor } from '../../core/shader-patch.js';   // (a missing shader anchor throws: T8)
 import { figureMaterial, staticCrowdMesh, randomLook, CLIP } from '../../life/figures/people.js';
 import { appendKit, placeAt } from './kit.js';
 
@@ -367,10 +368,10 @@ export function highModels(ctx) {
     const uni = { uCT: uT };
     m.onBeforeCompile = (sh) => {
       sh.uniforms.uCT = uni.uCT;
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aFade; attribute float aLayer; varying float vFade; varying float vLayer; varying vec3 vCW;')
-        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvFade = aFade; vLayer = aLayer; vCW = (modelMatrix * vec4(transformed, 1.)).xyz;');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nuniform float uCT; varying float vFade; varying float vLayer; varying vec3 vCW;\n${HASH_GLSL}\nfloat lvCloudDens;`)
-        .replace('#include <color_fragment>', `#include <color_fragment>
+      sh.vertexShader = sh.vertexShader.replace(anchor('#include <common>'), '#include <common>\nattribute float aFade; attribute float aLayer; varying float vFade; varying float vLayer; varying vec3 vCW;')
+        .replace(anchor('#include <begin_vertex>'), '#include <begin_vertex>\nvFade = aFade; vLayer = aLayer; vCW = (modelMatrix * vec4(transformed, 1.)).xyz;');
+      sh.fragmentShader = sh.fragmentShader.replace(anchor('#include <common>'), `#include <common>\nuniform float uCT; varying float vFade; varying float vLayer; varying vec3 vCW;\n${HASH_GLSL}\nfloat lvCloudDens;`)
+        .replace(anchor('#include <color_fragment>'), `#include <color_fragment>
         {
           vec2 dr = vec2(uCT * (1.1 + vLayer * .45), uCT * (.35 - vLayer * .2));
           vec2 p = vCW.xz + dr;
@@ -380,7 +381,7 @@ export function highModels(ctx) {
           diffuseColor.rgb *= .8 + .25 * lvCloudDens + .1 * billow;
           diffuseColor.a = vFade * lvCloudDens * (.9 - vLayer * .12);
         }`)
-        .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+        .replace(anchor('#include <lights_fragment_end>'), `#include <lights_fragment_end>
         #if NUM_DIR_LIGHTS > 0
         { // wrap lighting: the sun's colour through the cloud's top (warm when the sun is low), not only N·L
           vec3 Ld = directionalLights[0].direction; float w = .55 + .45 * dot(normal, Ld);
@@ -534,10 +535,10 @@ export function highModels(ctx) {
     const m = new THREE.MeshStandardMaterial({ color: '#e6eef0', roughness: .25, metalness: 0, transparent: true, depthWrite: false, side: THREE.DoubleSide });
     m.onBeforeCompile = (sh) => {
       sh.uniforms.uWT = uT;
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aA; varying float vA; varying vec2 vWUv;')
-        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvA = aA; vWUv = uv;');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nuniform float uWT; varying float vA; varying vec2 vWUv;\n${HASH_GLSL}`)
-        .replace('#include <color_fragment>', `#include <color_fragment>
+      sh.vertexShader = sh.vertexShader.replace(anchor('#include <common>'), '#include <common>\nattribute float aA; varying float vA; varying vec2 vWUv;')
+        .replace(anchor('#include <begin_vertex>'), '#include <begin_vertex>\nvA = aA; vWUv = uv;');
+      sh.fragmentShader = sh.fragmentShader.replace(anchor('#include <common>'), `#include <common>\nuniform float uWT; varying float vA; varying vec2 vWUv;\n${HASH_GLSL}`)
+        .replace(anchor('#include <color_fragment>'), `#include <color_fragment>
         {
           float v = vWUv.y, u = vWUv.x;
           float st = vn2(vec2(u * 9., v * .12 - uWT * 1.6)) * .6 + vn2(vec2(u * 23., v * .4 - uWT * 3.1)) * .4;
@@ -644,14 +645,15 @@ export function highModels(ctx) {
       keepOut(c.x, c.z, Math.max(pl.w, pl.d) * .55);
       for (let v = -pl.d / 2; v <= pl.d / 2; v += 2.6) {
         const wall = Math.abs((v + pl.d / 2) % 7.8) < 1.3;   // a terrace wall every third row
-        for (let k = 0; k < nSeg; k++) {
+        const k0 = Math.floor(hash(pl.seed * 7 + v) * 2.2), k1 = nSeg - Math.floor(hash(pl.seed * 3 + v * 1.3) * 2.2);   // (ragged ends: the plots follow the land, not a ruler)
+        for (let k = k0; k < k1; k++) {
           const u = -pl.w / 2 + (k + .5) * segL;
           const x = c.x + tx * u + dx * v, z = c.z + tz * u + dz * v;
           if (wayDist(x, z, 8) < 1.5 + segL / 2) continue;
           const g = H(x, z);
           if (L.poolAt && L.poolAt(x, z) > g - .2) continue;
           if (wall) { S.color(hash(k + v) > .5 ? STONE : '#988f80'); S.box(x, g - .6, z, .6, 1.7 + sl * 1.5, segL + .1, yawT); }
-          else { S.color(new THREE.Color('#3f5f2e').offsetHSL((rand() - .5) * .03, 0, (rand() - .5) * .06)); S.box(x, g, z, .55, 1.25, segL - .6, yawT); }
+          else { S.color(new THREE.Color('#3b5a2b').offsetHSL((rand() - .5) * .03, 0, (rand() - .5) * .05)); S.box(x, g - .15, z, .6, 1.35, segL + .05, yawT); }
         }
       }
     }
@@ -660,7 +662,25 @@ export function highModels(ctx) {
 
   // ------------------------------------------------------------------------------------------- the fort
   function lvFort(l) {
-    const c = loc(l.center), sc = .7;
+    const c0 = loc(l.center), sc = .7;
+    // its knoll: the highest ground near the placement that the descent can see (the terrain is still moving: chosen
+    // at run time) — ray-marched from a few points of the road below
+    const eyes = [];
+    for (const e of L.edges || []) for (let i = 0; i < e.x.length; i += 6) { const d = Math.hypot(e.x[i] - c0.x, e.z[i] - c0.z); if (d > 200 && d < 750 && e.ele[i] < H(c0.x, c0.z)) eyes.push({ x: e.x[i], z: e.z[i], y: e.ele[i] + 1.6 }); }
+    const pick = eyes.filter((_, k) => k % Math.max(1, Math.floor(eyes.length / 8)) === 0).slice(0, 8);
+    let best = null;
+    for (let dx = -350; dx <= 350; dx += 25) for (let dz = -350; dz <= 350; dz += 25) {
+      const x = c0.x + dx, z = c0.z + dz; if (Math.hypot(dx, dz) > 350 || wayDist(x, z, 70) < 60) continue;
+      const g = H(x, z); let vis = 0;
+      for (const ey of pick) {
+        let ok = true;
+        for (let k = 1; k < 24 && ok; k++) { const t = k / 24, px = ey.x + (x - ey.x) * t, pz = ey.z + (z - ey.z) * t, py = ey.y + (g + 8 - ey.y) * t; if (H(px, pz) > py - .5) ok = false; }
+        if (ok) vis++;
+      }
+      const sc2 = vis * 40 + g - Math.hypot(dx, dz) * .05;
+      if (!best || sc2 > best.s) best = { s: sc2, x, z };
+    }
+    const c = best ? { x: best.x, z: best.z } : c0;
     let gmin = H(c.x, c.z);
     const ring = [[-26, -16], [18, -20], [28, 4], [6, 22], [-24, 14]];   // (the kit's curtain, Blender x, y)
     for (const [bx, by] of ring) gmin = Math.min(gmin, H(c.x + bx * sc, c.z - by * sc));
