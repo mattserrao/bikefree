@@ -1756,7 +1756,29 @@
   "streetTrees": {
     "crown": "clumps",
     "palette": "autumn-de",
-    "note": "package K: lumpy four-clump crowns in a German street-tree stock's mid-October colours (city.js), in place of one icosahedron in poster yellows"
+    "note": "package K: lumpy four-clump crowns in a German street-tree stock's mid-October colours (city.js), in place of one icosahedron in poster yellows",
+    "engine": {
+      "note": "[osn-v3] owner, 3 Dec 2026: the town trees as the lake's (grown models near the ride, cards beyond: town-trees.js), the closest existing forms. The mix follows the 120 OSM trees in the map's box tagged with a genus (Tilia ~50 %, Aesculus ~17 %, Carpinus/Fagus ~11 %, Betula ~6 %, Quercus ~6 %, Acer, Platanus): lime as elm (a tall broad crown, clear yellow), horse chestnut and hornbeam as beech (a broad dome, golden-bronze), oak as red oak, maple as sugar maple, plane and birch as themselves; scatter: the scene's scattered trees (vegetation.trees) grown the same way, so no old-style tree is left in town",
+      "mix": {
+        "elm": 12,
+        "beech": 7,
+        "birch": 2,
+        "redoak": 2,
+        "sugarmaple": 1,
+        "plane": 1
+      },
+      "turn": [
+        0.12,
+        0.38,
+        0.5
+      ],
+      "size": [
+        0.5,
+        0.72
+      ],
+      "nearM": 30,
+      "scatter": true
+    }
   },
   "routeWoods": {
     "note": "[osn-v2a] package A: the owner rode the lake loop and Heger Holz — broadleaf woods along both sides from OSM land use (wood dense, Rubbenbruchsee park lighter, never on what the map calls open: meadow, grass, the playground 2507 m, the minigolf 2447, the grill meadow 409, the café-bistro 2666), alder (black cherry stands in, kept green) and willow at the water with view windows; Heger Holz a tunnel whose crowns meet over the track (both sides OSM wood 2700–3190; the right side to 3460; meadows from 3460, fields from 3680); oak = red oak, lime = white ash / hickory stand in (upstate-trees.js)",
