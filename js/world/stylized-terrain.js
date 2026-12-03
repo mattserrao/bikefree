@@ -19,7 +19,7 @@ import { MountainRoad } from './toolbox/structures/mountain-road.js';
 import { planSettlement, Settlement } from './toolbox/structures/settlement.js';
 import { RoadsideDetails, fitBridgeToRoad, roadFrame } from './toolbox/roadside/details.js';
 import { landscapeJobBuilder } from './toolbox/landscape/index.js';
-import { drain, due } from './toolbox/core/jobs.js';   // [F30] built as a job: at once, or in frame slices (an area built on the ride)
+import { drain, due, runSlice } from './toolbox/core/jobs.js';   // [F30] built as a job: at once, or in frame slices (an area built on the ride)
 import { CityScene } from './toolbox/city/city.js';
 import { ArchBridges } from './toolbox/structures/arch-bridges.js';
 import { HighwayTraffic } from './toolbox/life/traffic.js';
@@ -159,7 +159,12 @@ export class StylizedTerrain {
     const assets = loadSceneryAssets(this.config.assets, { uniforms: this.uniforms, extraPaths: this.config.extraAssets });
     const failed = (err) => { this.stats.loading = 0; this.stats.errors++; opts.onError?.(err); };
     if (!opts.deferred) {
-      this.ready = assets.then((kit) => { if (this.disposed) { kit.dispose(); return; } drain(this._kitJob(kit)); }).catch(failed);
+      // (straight through, as drain() would, but settling any wait the build yields: [osnabrueck] a city's scene kits)
+      this.ready = assets.then(async (kit) => {
+        if (this.disposed) { kit.dispose(); return; }
+        const job = this._kitJob(kit);
+        for (let r = runSlice(job, Infinity); !r.done; r = runSlice(job, Infinity)) if (r.wait) await r.wait;
+      }).catch(failed);
       return;
     }
     this._assets = { assets, failed };   // [F30] deferred: the caller runs kitJob() next (after the road, as the world did)
@@ -215,9 +220,13 @@ export class StylizedTerrain {
     if (this.landscape.city) {
       if (due()) yield;
       const t0 = performance.now();
-      this.city = new CityScene(this.group, this.route, this.index, this.landscape, kit, this.uniforms, this.qualityKey, sliced);
-      if (sliced) yield* this.city.job;   // [F30] (its steps in slices)
-      else this.cityMs = Math.round(performance.now() - t0);   // (areas, PLAN 5.4: what building an area costs)
+      // ([osnabrueck] its job is run here either way — in slices, or straight through — so a wait it yields, a city's
+      //  scene kits, reaches this job's runner; built straight through, nothing else differs)
+      //  (this.city is set once it is built, as before: the frames tick it from then on)
+      const city = new CityScene(this.group, this.route, this.index, this.landscape, kit, this.uniforms, this.qualityKey, true);
+      if (sliced) this.city = city;
+      yield* city.job;   // [F30] (its steps in slices, when sliced)
+      if (!sliced) { this.city = city; this.cityMs = Math.round(performance.now() - t0); }   // (areas, PLAN 5.4: what building an area costs)
       this.city.setNight(this._night || 0);
     }
     // [subway] a tunnel, its platforms and escalators along the line's underground stretch (toolbox/structures)
