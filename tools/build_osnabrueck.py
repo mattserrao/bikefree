@@ -156,7 +156,9 @@ def from_city():
     i1 = min(range(i1, min(len(P), i1 + 6)), key=lambda i: hv(P[i], P[0]))
     i2 = next(i for i in range(i1 + 500, len(P)) if hv(P[i], P[-1]) < 12)      # J2: the east loop's start
     i2 = min(range(i2, min(len(P), i2 + 6)), key=lambda i: hv(P[i], P[-1]))
-    out = P[:i1] + [P[0]] + P[i1 + 1:]                                          # (the lake loop closes exactly on J1)
+    # (the lake loop closes exactly on J1 — at the height its own pass has there: the open line's first samples were
+    #  pulled ~2 m under the DEM by the profile's end, and J1 taken whole from P[0] put a 2 m dip in the loop's end)
+    out = P[:i1] + [(P[0][0], P[0][1], P[i1][2])] + P[i1 + 1:]
     out = out[:i2] + [P[-1]] + out[i2 + 1:]
     back = out[i1:i2 + 1][::-1][1:]                                              # J2 … J1 (J2 once, at the turn)
     lap = out + back
@@ -182,12 +184,27 @@ def from_city():
     n_ = max(2, round(clen / 10)); step = clen / n_
     arc = [at(j * step) for j in range(n_ + 1)]
     half = n_ // 2
+    # (heights: the curve's first half runs along the stick, at the stick's height — the lap's first metres are drawn
+    #  over the stick's own road there, and a straight ramp from the stick to the lake path put them 1.2 m under it:
+    #  course QC road-buried at 0.00 km — then it eases down to the lake path, as the DEM falls towards the water)
     ea, eb = a_[2], b_[2]
-    arc_e = [ea + (eb - ea) * j / n_ for j in range(n_ + 1)]
+    e_mid = lap[-1 - FIL + 1][2] if FIL >= 1 else ea   # (the stick beside the curve's middle)
+    def arc_h(j):
+        t = j / n_
+        if t <= .5: return ea + (e_mid - ea) * (t / .5)
+        u = (t - .5) / .5; u = u * u * (3 - 2 * u)
+        return e_mid + (eb - e_mid) * u
+    arc_e = [arc_h(j) for j in range(n_ + 1)]
     start = [(arc[j][0], arc[j][1], arc_e[j]) for j in range(half, n_ + 1)]      # the lap opens on the curve's second half…
     end = [(arc[j][0], arc[j][1], arc_e[j]) for j in range(1, half + 1)]          # …and ends on its first half (closed there)
     lap = start + lap[FIL + 1:-1 - FIL] + [a_] + end
     pts, eles = [p[:2] for p in lap], [p[2] for p in lap]
+    # (and the lake path leaving it eases down from the stick's height over its first EASE samples: the curve's road
+    #  overlaps the stick's for its first ~8 m, so it can't drop at once — the DEM falls 2 m in the 17 m between them)
+    EASE = 6
+    for k in range(1, EASE):
+        u = k / EASE; u = u * u * (3 - 2 * u)
+        eles[k] = max(eles[k], e_mid + (eles[EASE] - e_mid) * u)
     print(f'J1 rounded: a {clen:.0f} m curve, the lap starts and ends at its middle')
     park = {'name': 'Osnabrück', 'park': 'Osnabrück, Lower Saxony, Germany'}
     bpr.write_gpx(KEY, park, pts, eles, False)

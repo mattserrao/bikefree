@@ -51,6 +51,9 @@ for (const item of catalog) {
   if (item.oneWay) row.oneWay = true;
   // [hetchhetchy] a loop ridden in laps, always the same way round (not mirrored into there and back)
   if (item.lapLoop) { if (!route.closed) throw new Error(`${item.id}: a lapLoop route must be a closed loop`); row.lapLoop = true; }
+  // [osnabrueck] a lollipop lap's retrace (js/routes.js: scenery to turnM, the way back mapped onto the stick) — the app
+  // and the QC read this index, not the catalog: without it the lap was ridden as a plain loop
+  if (item.retrace) { if (!item.lapLoop) throw new Error(`${item.id}: retrace is for a lapLoop route`); row.retrace = { turnM: item.retrace.turnM, loopM: item.retrace.loopM }; }
   if (item.stage) row.stage = item.stage;   // 'draft': Rough Drafts
   // retired (the old Pittsburgh map): not listed in the app; kept for PGH's build tools (tools/build_pgh.py,
   // pgh_heroes.mjs, pgh_city.py), the QC tools and the kit tests, which ride its areas

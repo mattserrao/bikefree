@@ -42,5 +42,12 @@
   }
  ],
  "unit": 3e-06,
- "open": true
+ "open": true,
+ "pondLevels": {
+  "233821564": 64.9,
+  "184558300": 64.9,
+  "184558301": 65.6,
+  "184786558": 65.6
+ },
+ "pondLevelsWhy": "the Hase along the Hase-Ufer-Weg (9.6–10.2 km), walled ~3 m under its banks: the DEM read it at the path's height and flooded the boardwalk. Below the Neue Mühle weir 64.9, above it 65.6 (package D)"
 }

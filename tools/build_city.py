@@ -53,6 +53,10 @@ Hero models that take ground (PLAN "Phipps Conservatory (giant)"):
   "clearAreas": [{"name", "poly": [[lat, lon], …], "land": <code>}]
                       ground a hero model takes: no map buildings, streets or paths (cut at the edge), trees or
                       street furniture inside; "land" paints its land-use code (6: plaza under a glasshouse)
+  "pondLevels": {"<way id>": <metres>, …}
+                      hill water whose level the DEM can't read (a river walled into a narrow channel: the z14 tiles
+                      average its banks and decks into it, and the median put the water at the path's height): the
+                      polygon is drawn as a pond at this level, flat or not (Osnabrück's Hase along the Hase-Ufer-Weg)
 """
 import base64, bisect, io, json, math, os, sys, time, heapq, urllib.request
 import xml.etree.ElementTree as ET
@@ -805,6 +809,8 @@ def build(cid):
         else:   # smaller than the DEM's pixels: just under its ring's ground
             level, span = rim[len(rim) // 4] - .25, 0.0
         if kind in ('fountain', 'pool'): level = min(level, rim[len(rim) // 4] - .3)   # a basin: its water under the ground round it
+        fixed_ = cfg.get('pondLevels', {}).get(str(wid_))   # (a level given: the DEM can't see this water)
+        if fixed_ is not None: level, span = float(fixed_), 0.0
         if flowing and span > 1.2: return None, f'a stream, not flat ({span:.1f} m)'
         if span > 3.0: return None, f'not flat ({span:.1f} m)'
         lp_ = xy[:-1] if xy[0] == xy[-1] else xy
