@@ -1044,7 +1044,7 @@ export class CityScene {
   _unridden(pieces, st) {
     const cfg = this.route.scene?.road?.shoulder;
     if (!this._german || !cfg?.hideRidden || st.width > ROAD_WIDTH + 4.5) return pieces;
-    const L = this.landscape, I = this.index, reach = ROAD_WIDTH / 2   // (its centre within the road: the route's alignment eases it up to a few metres off the mapped line), out = [];
+    const L = this.landscape, I = this.index, reach = ROAD_WIDTH / 2, out = [];   // (its centre within the road: the route's alignment eases it a few metres off the mapped line)
     const ridden = (pc, j) => {
       const p = pc[j], r = L.routeDist(p.x, p.z);
       if (!r || r.d > reach) return false;
