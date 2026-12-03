@@ -76,7 +76,54 @@
     "zones": []
   },
   "mainStreets": [],
-  "heroes": [],
+  "heroes": [
+    {
+      "model": "os_gates_hegertor",
+      "lat": 52.276249,
+      "lon": 8.0388498,
+      "name": "Heger Tor (Waterloo-Tor)",
+      "drape": true
+    },
+    {
+      "model": "os_gates_bucksturm",
+      "lat": 52.2775417,
+      "lon": 8.0385126,
+      "name": "Bucksturm"
+    },
+    {
+      "model": "os_gates_hohemauer",
+      "lat": 52.2789918,
+      "lon": 8.0365576,
+      "name": "Hohe Mauer",
+      "drape": true
+    },
+    {
+      "model": "os_gates_schloss",
+      "lat": 52.2715715,
+      "lon": 8.0441859,
+      "name": "Schloss Osnabrück"
+    },
+    {
+      "model": "os_gates_fountain",
+      "lat": 52.2708909,
+      "lon": 8.0441745,
+      "name": "Schlossgarten fountain"
+    },
+    {
+      "model": "os_gates_parterre",
+      "lat": 52.2708909,
+      "lon": 8.0441745,
+      "name": "Schlossgarten parterres",
+      "nudgeMaxM": 0,
+      "pieceTris": 10
+    },
+    {
+      "model": "os_gates_katharinen",
+      "lat": 52.2732056,
+      "lon": 8.042836,
+      "name": "St. Katharinen"
+    }
+  ],
   "signs": [],
   "preview": {
     "positionM": 0,
@@ -92,5 +139,8 @@
     "coarseM": 40,
     "fineM": 700,
     "fineCellM": 10
-  }
+  },
+  "kits": [
+    "models/osnabrueck/gates.json"
+  ]
 }
