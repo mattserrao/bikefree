@@ -927,11 +927,12 @@ export class CityScene {
       }
     });
     // the route itself: lamps along streets and riverfront trails
-    const r = this.route, end = r.turnIdx || r.dist.length - 1;
+    const r = this.route, end = r.turnIdx || r.dist.length - 1, unlit = this.route.scene?.lamps?.unlit;
     for (let i = 3; i < end - 3; i += 3) {
       if (due()) yield;
       const s = r.dist[i], kind = this.landscape.routeKindAt(s);
       if (ghostAt(r, s)) continue;   // (a network tour's repeat: its lamps stand on the real pass)
+      if (unlit && unlit.some((u) => s >= u.fromM && s < u.toM)) continue;   // [osn-v2a] scene lamps.unlit: no lamps on the park and forest paths
       const every = kind === 'road' ? 36 : 30;
       if (Math.floor(s / every) === Math.floor(r.dist[i - 3] / every)) continue;
       const dx = this.index.xs[i + 1] - this.index.xs[i - 1], dz = this.index.zs[i + 1] - this.index.zs[i - 1], len = Math.hypot(dx, dz) || 1;
@@ -1371,6 +1372,7 @@ export class CityScene {
     if (due()) yield;
     const kitTrees = (this.streetKit ? yield* this.streetKit.treeSpotsJob() : null) || [];   // [street-kit] street trees in the kit's tree pits (placed and checked by the kit)
     spots.push(...kitTrees);
+    for (const t of this.heroes?.trees || []) spots.push(t);   // [osn-v2b] trees a hero plants (Osnabrück's hedgerow oaks, tree rows, fruit trees: osnabrueck/west.js); none elsewhere
     const T = this.data.trees ? new Int16Array(Uint8Array.from(atob(this.data.trees), (c) => c.charCodeAt(0)).buffer) : [];
     for (let i = 0; i < T.length; i += 2) { const p = this.D.local(T[i], T[i + 1]); spots.push({ ...p, seed: hash(i) }); if ((i & 1023) === 1022 && due()) yield; }
     // [s4-section] tree rows along the route (a riverfront park, an avenue): scene `routeTrees` =
@@ -1474,7 +1476,7 @@ export class CityScene {
       if (!road) continue;   // near the ride only ([finish] 520 m, was 650: the hillside woods carry the distance)
       // trunk clear of every carriageway, the crown clear of walls, and nothing growing over the rider's road
       if (!t.kit && !this._clearSpot(t.x, t.z, 1.6, -1, ROAD_WIDTH / 2 + 2.4, t.wall ?? (this.streetKit ? 1.7 : 1.2))) continue;   // [finish] (kit awnings reach 1.3 m out)   // [s4-section] t.wall, [street-kit] kit trees: checked
-      const key = `${Math.floor(t.x / SECTOR_M)},${Math.floor(t.z / SECTOR_M)}`, w = .75 + t.seed * .5;   // [w2-budget] per sector (was 480 m)
+      const key = `${Math.floor(t.x / SECTOR_M)},${Math.floor(t.z / SECTOR_M)}`, w = (.75 + t.seed * .5) * (t.s || 1);   // [w2-budget] per sector (was 480 m)
       q.setFromAxisAngle(Y, t.seed * 40);
       if (!lists.has(key)) lists.set(key, []);
       (this.treeTrunks ||= []).push(t.x, t.z);   // [finish] for the street kit: furniture keeps clear of the trunks

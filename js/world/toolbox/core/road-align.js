@@ -226,6 +226,11 @@ export function smoothTurns(route, xs, zs, o = TURN_DEFAULTS) {
 /** Unit tangent of the curve between samples i and i+1 at fraction f: {x, z}. */
 function curveTangent(index, i, f) {
   let d;
+  const n0 = index.xs.length;
+  if (index.straightEnd && i >= n0 - 2) {   // [osnabrueck] the closing chord drawn straight (curveXZ): its heading too
+    const dx = index.xs[i + 1] - index.xs[i], dz = index.zs[i + 1] - index.zs[i], m = Math.hypot(dx, dz);
+    if (m > 1e-9) return { x: dx / m, z: dz / m };
+  }
   const hit = index.turns && turnWindow(index, i, f);   // [smooth-turns]
   if (hit) {
     const { w, t, sign } = hit, k = Math.min(w.K - 1, Math.floor(t));
@@ -242,6 +247,7 @@ export function curveXZ(index, i, f) {
   const hit = index.turns && turnWindow(index, i, f);   // [smooth-turns] an eased turn
   if (hit) { const { w, t } = hit, k = Math.min(w.K - 1, Math.floor(t)); return crAt(w.x, w.z, w.K + 1, k, t - k, false); }
   const n = index.xs.length, X = index.xs, Z = index.zs;
+  if (index.straightEnd && i >= n - 2) return { x: X[i] + (X[i + 1] - X[i]) * f, z: Z[i] + (Z[i + 1] - Z[i]) * f };   // [osnabrueck] (core/geo.js)
   const at = (k, A) => (k < 0 ? 2 * A[0] - A[1] : k >= n ? 2 * A[n - 1] - A[n - 2] : A[k]);
   return { x: cr(at(i - 1, X), X[i], at(i + 1, X), at(i + 2, X), f), z: cr(at(i - 1, Z), Z[i], at(i + 1, Z), at(i + 2, Z), f) };
 }

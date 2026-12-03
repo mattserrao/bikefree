@@ -7,6 +7,10 @@
   "seed": 1101,
   "terrain": "authored-city",
   "realHorizon": false,
+  "origin": {
+    "lat": 52.280182044733955,
+    "lon": 8.052309704634672
+  },
   "assets": "models/scenery/coastal.json",
   "extraAssets": [
     "models/scenery/regional.json"
@@ -97,7 +101,24 @@
   },
   "lamps": {
     "clearHeroesM": 1.5,
-    "why": "the street lamps are placed before the heroes are built: a post on Domhof stood in the Theater am Domhof's front (clipping QC post-in-solid 7.85 km; package G)"
+    "why": "the street lamps are placed before the heroes are built: a post on Domhof stood in the Theater am Domhof's front (clipping QC post-in-solid 7.85 km; package G)",
+    "unlit": [
+      {
+        "fromM": 0,
+        "toM": 2644,
+        "why": "[osn-v2a] the lake loop (OSM Karl-Kühling-Weg / Im Kuckuck: highway=path, lit=no)"
+      },
+      {
+        "fromM": 2684,
+        "toM": 3960,
+        "why": "[osn-v2a] Heger Holz and the path to the fields (OSM track / path, lit=no); the café's paved footway between is lit=yes"
+      },
+      {
+        "fromM": 4750,
+        "toM": 6050,
+        "why": "[osn-v2e] the fields and the open Westerberg: OSM footways 1414868885, 7757509, Carl-Cromme-Weg 7757520 and Edinghäuser Weg 7757217, 7757221, 7757194, 51772996, 1149949641, 51772997 are lit=no; 1149949640 and 7751721 (footway, path) have no lit tag. Lit, so lamps kept: the path 3982–4750 (ways 819559069, 164833462: lit=yes) and from 6050 (ways 7751624, 7751629, Gutenbergstraße: lit=yes)"
+      }
+    ]
   },
   "bridgeDecks": {
     "fullLength": true,
@@ -193,13 +214,13 @@
       "lon": 8.099624
     },
     {
-      "model": "os_ends_schoeller",
-      "name": "Felix Schoeller",
-      "lat": 52.274,
-      "lon": 8.1189
+      "model": "os_schoeller_works",
+      "name": "Felix Schoeller (works, offices, gate, lawn, chimney and mill tower)",
+      "lat": 52.2752,
+      "lon": 8.1186
     },
     {
-      "model": "os_ends_gretesch",
+      "model": "os_schoeller_steine",
       "name": "Gretescher Steine",
       "lat": 52.2703195,
       "lon": 8.1181973
@@ -249,6 +270,242 @@
       "lat": 52.2732056,
       "lon": 8.042836,
       "name": "St. Katharinen"
+    },
+    {
+      "model": "os_lake_landwehr",
+      "name": "Eversburg Landwehr (bank and ditch)",
+      "lat": 52.2909,
+      "lon": 7.9877
+    },
+    {
+      "model": "os_lake_minigolf",
+      "name": "Minigolfanlage Rubbenbruchsee",
+      "lat": 52.2916,
+      "lon": 7.9893
+    },
+    {
+      "model": "os_west_fields",
+      "lat": 52.2817,
+      "lon": 8.016,
+      "name": "the Westerberg fields, hedgerows and tree rows (4200-6450 m)"
+    },
+    {
+      "model": "os_west_allotments",
+      "lat": 52.283,
+      "lon": 8.006,
+      "name": "the Kleingärten KGV West and Natruper Tor"
+    },
+    {
+      "model": "os_west_weltacker",
+      "lat": 52.2833,
+      "lon": 8.0092,
+      "name": "Weltacker Osnabrück"
+    },
+    {
+      "model": "os_west_muesenburg",
+      "lat": 52.27978,
+      "lon": 8.02225,
+      "name": "Gut Muesenburg and its Hofladen"
+    },
+    {
+      "model": "os_west_buedchen",
+      "lat": 52.282588,
+      "lon": 8.014122,
+      "name": "Büdchen am Westerberg and its Biergarten"
+    },
+    {
+      "model": "os_west_caprivi",
+      "lat": 52.2779,
+      "lon": 8.0245,
+      "name": "the Caprivi-Kaserne (Hochschule Caprivicampus), the Von-Stein-Kaserne and the Reithalle"
+    },
+    {
+      "model": "os_west_science",
+      "lat": 52.2815,
+      "lon": 8.0255,
+      "name": "the university buildings 38, 39, 61-67 and the Hochbehälter"
+    },
+    {
+      "model": "os_west_art",
+      "lat": 52.2800184,
+      "lon": 8.0265266,
+      "name": "Gekippte Flächen (Benoit Tremsal, 2007)"
+    },
+    {
+      "model": "os_town_hbf",
+      "name": "Osnabrück Hauptbahnhof",
+      "lat": 52.2726259,
+      "lon": 8.0604941
+    },
+    {
+      "model": "os_town_tenge",
+      "name": "Haus Tenge",
+      "lat": 52.2770057,
+      "lon": 8.0410649
+    },
+    {
+      "model": "os_town_kanzlei",
+      "name": "Bischöfliche Kanzlei",
+      "lat": 52.2780233,
+      "lon": 8.0438152
+    },
+    {
+      "model": "os_town_buergergehorsam",
+      "name": "Bürgergehorsam",
+      "lat": 52.2795095,
+      "lon": 8.0396383
+    },
+    {
+      "model": "os_art_luegner",
+      "lat": 52.2788369,
+      "lon": 8.0381009,
+      "name": "Die Lügner (Nicolas Dings, 2005)"
+    },
+    {
+      "model": "os_art_torso",
+      "lat": 52.2788813,
+      "lon": 8.0393456,
+      "name": "Großer sitzender weiblicher Torso (Lothar Fischer, 1978–86)"
+    },
+    {
+      "model": "os_art_gefesselte",
+      "lat": 52.2788116,
+      "lon": 8.0394503,
+      "name": "Der Gefesselte (Gerhard Marcks, 1963/64)"
+    },
+    {
+      "model": "os_art_krieger",
+      "lat": 52.2775465,
+      "lon": 8.0384188,
+      "name": "Kriegerdenkmal am Bucksturm (Hermann Hosaeus, 1922)",
+      "yawDeg": -95
+    },
+    {
+      "model": "os_art_pudel",
+      "lat": 52.2777011,
+      "lon": 8.0437286,
+      "name": "Löwenpudel (Lukas Memken, 1925)"
+    },
+    {
+      "model": "os_art_toleranz",
+      "lat": 52.2768446,
+      "lon": 8.04378,
+      "name": "Gleiches Gewicht – Gleichgewicht (Toleranz) (Joachim Bandau, 1998)"
+    },
+    {
+      "model": "os_art_rad",
+      "lat": 52.2771161,
+      "lon": 8.0447313,
+      "name": "Osnabrücker Rad"
+    },
+    {
+      "model": "os_art_windthorst",
+      "lat": 52.2770911,
+      "lon": 8.0447869,
+      "name": "Ludwig Windthorst (Johann Janikowski, 2008)"
+    },
+    {
+      "model": "os_art_november",
+      "lat": 52.2758726,
+      "lon": 8.0450654,
+      "name": "Mann im November (Waldemar Otto, 1974)"
+    },
+    {
+      "model": "os_art_spiral",
+      "lat": 52.2747196,
+      "lon": 8.044221,
+      "name": "Spiralbrunnen (Raimund Beckmann, 1986)",
+      "nudgeMaxM": 9
+    },
+    {
+      "model": "os_art_steckenpferd",
+      "lat": 52.2732375,
+      "lon": 8.0431679,
+      "name": "Steckenpferdreiter (Hans Gerd Ruwe, 1978/79)"
+    },
+    {
+      "model": "os_art_solara",
+      "lat": 52.271644,
+      "lon": 8.0429151,
+      "name": "Solara (Claire Ochsner, 1998)"
+    },
+    {
+      "model": "os_art_lyra",
+      "lat": 52.2694095,
+      "lon": 8.044452,
+      "name": "Lyra-Denkmal (Rudolf Wulfertange, 1905)"
+    },
+    {
+      "model": "os_art_drums",
+      "lat": 52.2725414,
+      "lon": 8.0596272,
+      "name": "Battle Drums (Dennis Oppenheim, 2009)"
+    },
+    {
+      "model": "os_art_homo",
+      "lat": 52.2724939,
+      "lon": 8.0602067,
+      "name": "Homo mobilis (Stephan Balkenhol, 2025)"
+    },
+    {
+      "model": "os_town2_ledenhof",
+      "name": "Ledenhof",
+      "lat": 52.272441,
+      "lon": 8.0450934
+    },
+    {
+      "model": "os_town2_landgericht",
+      "name": "Landgericht Osnabrück",
+      "lat": 52.2726461,
+      "lon": 8.0495321
+    },
+    {
+      "model": "os_town2_stadtwaage",
+      "name": "Stadtwaage",
+      "lat": 52.2778005,
+      "lon": 8.0412578
+    },
+    {
+      "model": "os_town2_dominikaner",
+      "name": "Dominikanerkirche (Kunsthalle Osnabrück)",
+      "lat": 52.2789957,
+      "lon": 8.0397667
+    },
+    {
+      "model": "os_town2_steinwerk",
+      "name": "Steinwerk (Bierstraße)",
+      "lat": 52.2783188,
+      "lon": 8.0394099
+    },
+    {
+      "model": "os_town2_stuevehaus",
+      "name": "Stüvehaus",
+      "lat": 52.2765123,
+      "lon": 8.0373602
+    },
+    {
+      "model": "os_town2_kleinekirche",
+      "name": "Kleine Kirche",
+      "lat": 52.2779019,
+      "lon": 8.0451845
+    },
+    {
+      "model": "os_town2_ratsgym",
+      "name": "Ratsgymnasium",
+      "lat": 52.2699723,
+      "lon": 8.042806
+    },
+    {
+      "model": "os_town2_pluemersturm",
+      "name": "Plümersturm",
+      "lat": 52.2699079,
+      "lon": 8.0423233
+    },
+    {
+      "model": "os_town2_hellingsturm",
+      "name": "Hellingsturm and Hellingsmauer",
+      "lat": 52.2783582,
+      "lon": 8.0463338
     }
   ],
   "signs": [],
@@ -295,8 +552,8 @@
       "why": "the Hase-Ufer-Weg (OSM 127271258, 161967247: footway, bridge=yes, concrete plates) is a walkway hung on the Hase's quay wall, not a span: its girder deck (10.8 m wide, 1.8 m deep) and the ground lowered 2.5 m under it for 14 m each side drew a trench along the land side (dark ellipses at the deck's ends), the deck's slab and railing over the verges. Drawn as ground: the path on the wall's top (os_ends_hase, pondBanks)"
     },
     {
-      "fromM": 10337,
-      "toM": 10415,
+      "fromM": 10537,
+      "toM": 10615,
       "why": "the path under the railway by the Hauptbahnhof (OSM 546221795, bridge=yes on highway=construction, layer 1 under the layer-2 rail bridges) runs at the ground's level: its girder deck lay on the grass (a tilted slab end and a railing floating beside the path at 10.38 km) over a 2.5 m trench. Drawn as ground; the rail bridges over it are the ends hero's"
     }
   ],
@@ -311,9 +568,14 @@
         "why": "the Hase-Ufer-Weg on the Hase's wall: the bank (pondBanks) falls 5 m to the river's basin within 0.7 m behind the quay wall's line, steeper than the 6 m ground mesh can follow (it drew a sloping wedge out of the wall's foot, mesh-coarse); 1.5 m cells here"
       },
       {
-        "fromM": 10600,
-        "toM": 10690,
+        "fromM": 10800,
+        "toM": 10890,
         "why": "the footway beside the route by the Wasserturm dips under the 6 m ground mesh's edge (clipping QC ground-over-street 0.66 m): 1.5 m cells here"
+      },
+      {
+        "fromM": 10360,
+        "toM": 10415,
+        "why": "[osn-v2g] the Hauptbahnhof forecourt's curve: a footway beside the route dips under the 6 m ground mesh's edge (clipping QC ground-over-street 0.09 m at 10.388 km): 1.5 m cells here"
       }
     ]
   },
@@ -329,7 +591,12 @@
   "kits": [
     "models/osnabrueck/altstadt.json",
     "models/osnabrueck/ends.json",
-    "models/osnabrueck/gates.json"
+    "models/osnabrueck/gates.json",
+    "models/osnabrueck/west.json",
+    "models/osnabrueck/town.json",
+    "models/osnabrueck/art.json",
+    "models/osnabrueck/schoeller.json",
+    "models/osnabrueck/town2.json"
   ],
   "views": [
     {
@@ -409,7 +676,7 @@
     },
     {
       "name": "The Wasserturm over the railway quarter",
-      "atM": 10600,
+      "atM": 10800,
       "rangeM": 400,
       "cam": {
         "lat": 52.273576,
@@ -424,7 +691,7 @@
     },
     {
       "name": "The Gretescher Steine",
-      "atM": 15690,
+      "atM": 15880,
       "rangeM": 300,
       "cam": {
         "lat": 52.270581,
@@ -436,6 +703,21 @@
         "lon": 8.118197,
         "up": 0.5
       }
+    },
+    {
+      "name": "Osnabrück Hauptbahnhof from Theodor-Heuss-Platz",
+      "atM": 10340,
+      "rangeM": 250,
+      "cam": {
+        "lat": 52.272428,
+        "lon": 8.059349,
+        "up": 3
+      },
+      "look": {
+        "lat": 52.272671,
+        "lon": 8.060421,
+        "up": 13
+      }
     }
   ],
   "road": {
@@ -446,8 +728,8 @@
         "fromM": 0,
         "toM": 2644,
         "surface": "gravel",
-        "pavedM": 4.0,
-        "why": "path Karl-Kühling-Weg/Im Kuckuck"
+        "pavedM": 3.2,
+        "why": "path Karl-Kühling-Weg/Im Kuckuck — lake loop path, ~3 m (owner; OSM no width)"
       },
       {
         "fromM": 2644,
@@ -458,10 +740,24 @@
       },
       {
         "fromM": 2684,
+        "toM": 2700,
+        "surface": "gravel",
+        "pavedM": 3.2,
+        "why": "track Karl-Kühling-Weg — Karl-Kühling-Weg track, ~3 m"
+      },
+      {
+        "fromM": 2700,
+        "toM": 3200,
+        "surface": "litter",
+        "pavedM": 3.2,
+        "why": "track Karl-Kühling-Weg — Heger Holz: the track under the closed canopy, leaf litter (owner)"
+      },
+      {
+        "fromM": 3200,
         "toM": 3960,
         "surface": "gravel",
-        "pavedM": 4.0,
-        "why": "track Karl-Kühling-Weg"
+        "pavedM": 3.2,
+        "why": "track Karl-Kühling-Weg — path out of Heger Holz to the fields, ~3 m"
       },
       {
         "fromM": 3960,
@@ -634,459 +930,515 @@
       },
       {
         "fromM": 10088,
-        "toM": 10198,
+        "toM": 10212,
         "surface": "gravel",
         "pavedM": 4.0,
         "why": "path Raiffeisenplatz"
       },
       {
-        "fromM": 10198,
-        "toM": 10220,
-        "surface": "park",
-        "pavedM": 4.0,
-        "why": "path"
-      },
-      {
-        "fromM": 10220,
+        "fromM": 10212,
         "toM": 10280,
-        "surface": "paving",
-        "pavedM": 4.0,
-        "why": "path"
+        "surface": "asphalt",
+        "pavedM": 6.0,
+        "why": "residential Heinrich-Heine-Straße"
       },
       {
         "fromM": 10280,
-        "toM": 10354,
+        "toM": 10306,
+        "surface": "sett",
+        "pavedM": 4.5,
+        "why": "service Heinrich-Heine-Straße"
+      },
+      {
+        "fromM": 10306,
+        "toM": 10384,
+        "surface": "paving",
+        "pavedM": 4.0,
+        "why": "footway"
+      },
+      {
+        "fromM": 10384,
+        "toM": 10482,
+        "surface": "cycle",
+        "pavedM": 4.0,
+        "why": "cycleway Bruchstraße"
+      },
+      {
+        "fromM": 10482,
+        "toM": 10552,
         "surface": "park",
         "pavedM": 4.0,
         "why": "path"
       },
       {
-        "fromM": 10354,
-        "toM": 10770,
+        "fromM": 10552,
+        "toM": 10970,
         "surface": "asphalt",
         "pavedM": 6.5,
         "centre": "dash",
         "why": "tertiary Hamburger Straße/Franz-Lenz-Straße"
       },
       {
-        "fromM": 10770,
-        "toM": 10890,
+        "fromM": 10970,
+        "toM": 11090,
         "surface": "park",
         "pavedM": 4.0,
         "why": "path"
       },
       {
-        "fromM": 10890,
-        "toM": 11408,
+        "fromM": 11090,
+        "toM": 11606,
         "surface": "gravel",
         "pavedM": 4.0,
         "why": "path Haseuferweg"
       },
       {
-        "fromM": 11408,
-        "toM": 11428,
+        "fromM": 11606,
+        "toM": 11628,
         "surface": "asphalt",
         "pavedM": 6.5,
         "why": "tertiary An der Rosenburg"
       },
       {
-        "fromM": 11428,
-        "toM": 11554,
+        "fromM": 11628,
+        "toM": 11752,
         "surface": "paving",
         "pavedM": 4.0,
         "why": "path An der Rosenburg"
       },
       {
-        "fromM": 11554,
-        "toM": 11666,
+        "fromM": 11752,
+        "toM": 11864,
         "surface": "asphalt",
         "pavedM": 7.0,
-        "why": "secondary Mindener Straße/Belmer Straße"
+        "why": "secondary Mindener Straße"
       },
       {
-        "fromM": 11666,
-        "toM": 11738,
+        "fromM": 11864,
+        "toM": 11938,
         "surface": "paving",
         "pavedM": 4.0,
         "why": "footway"
       },
       {
-        "fromM": 11738,
-        "toM": 11958,
+        "fromM": 11938,
+        "toM": 12158,
         "surface": "asphalt",
         "pavedM": 6.5,
         "centre": "dash",
         "why": "tertiary Belmer Straße"
       },
       {
-        "fromM": 11958,
-        "toM": 12360,
+        "fromM": 12158,
+        "toM": 12560,
         "surface": "paving",
         "pavedM": 4.0,
         "why": "footway"
       },
       {
-        "fromM": 12360,
-        "toM": 12394,
+        "fromM": 12560,
+        "toM": 12594,
         "surface": "cycle",
         "pavedM": 4.0,
         "why": "cycleway"
       },
       {
-        "fromM": 12394,
-        "toM": 12666,
+        "fromM": 12594,
+        "toM": 12866,
         "surface": "paving",
         "pavedM": 4.0,
         "why": "path"
       },
       {
-        "fromM": 12666,
-        "toM": 14076,
+        "fromM": 12866,
+        "toM": 14274,
         "surface": "asphalt",
         "pavedM": 6.5,
         "centre": "dash",
         "why": "tertiary Belmer Straße"
       },
       {
-        "fromM": 14076,
-        "toM": 14114,
+        "fromM": 14274,
+        "toM": 14314,
         "surface": "asphalt",
         "pavedM": 7.0,
         "centre": "dash",
         "why": "tertiary"
       },
       {
-        "fromM": 14114,
-        "toM": 15502,
+        "fromM": 14314,
+        "toM": 15128,
         "surface": "asphalt",
         "pavedM": 6.5,
         "centre": "dash",
         "why": "tertiary Belmer Straße/Burg Gretesch"
       },
       {
-        "fromM": 15502,
-        "toM": 15692,
+        "fromM": 15128,
+        "toM": 15188,
+        "surface": "asphalt",
+        "pavedM": 6.0,
+        "why": "service — Felix Schoeller works roads: paved to the full width of the ride (a works yard, no soft shoulder)"
+      },
+      {
+        "fromM": 15188,
+        "toM": 15310,
+        "surface": "asphalt",
+        "pavedM": 6.0,
+        "why": " — Felix Schoeller works roads: paved to the full width of the ride (a works yard, no soft shoulder)"
+      },
+      {
+        "fromM": 15310,
+        "toM": 15742,
+        "surface": "asphalt",
+        "pavedM": 6.0,
+        "why": "service — Felix Schoeller works roads: paved to the full width of the ride (a works yard, no soft shoulder)"
+      },
+      {
+        "fromM": 15742,
+        "toM": 15890,
         "surface": "gravel",
         "pavedM": 4.0,
         "why": "path"
       },
       {
-        "fromM": 15692,
-        "toM": 15820,
+        "fromM": 15890,
+        "toM": 16008,
         "surface": "sett",
         "pavedM": 6.0,
         "why": "residential Gerhard-Schoeller-Straße"
       },
       {
-        "fromM": 15820,
-        "toM": 16488,
+        "fromM": 16008,
+        "toM": 16676,
         "surface": "park",
         "pavedM": 4.0,
         "why": "path Gerhard-Schoeller-Straße/Am Grewenkamp"
       },
       {
-        "fromM": 16488,
-        "toM": 16654,
+        "fromM": 16676,
+        "toM": 16844,
         "surface": "asphalt",
         "pavedM": 6.0,
         "why": "residential Am Grewenkamp"
       },
       {
-        "fromM": 16654,
-        "toM": 16954,
+        "fromM": 16844,
+        "toM": 17142,
         "surface": "asphalt",
         "pavedM": 6.5,
         "centre": "dash",
         "why": "tertiary Belmer Straße"
       },
       {
-        "fromM": 16954,
-        "toM": 16992,
+        "fromM": 17142,
+        "toM": 17182,
         "surface": "asphalt",
         "pavedM": 7.0,
         "centre": "dash",
         "why": "tertiary"
       },
       {
-        "fromM": 16992,
-        "toM": 18402,
+        "fromM": 17182,
+        "toM": 18590,
         "surface": "asphalt",
         "pavedM": 6.5,
         "centre": "dash",
         "why": "tertiary Belmer Straße"
       },
       {
-        "fromM": 18402,
-        "toM": 18676,
+        "fromM": 18590,
+        "toM": 18864,
         "surface": "paving",
         "pavedM": 4.0,
         "why": "path"
       },
       {
-        "fromM": 18676,
-        "toM": 18710,
+        "fromM": 18864,
+        "toM": 18898,
         "surface": "cycle",
         "pavedM": 4.0,
         "why": "cycleway"
       },
       {
-        "fromM": 18710,
-        "toM": 19110,
+        "fromM": 18898,
+        "toM": 19298,
         "surface": "paving",
         "pavedM": 4.0,
         "why": "path"
       },
       {
-        "fromM": 19110,
-        "toM": 19332,
+        "fromM": 19298,
+        "toM": 19520,
         "surface": "asphalt",
         "pavedM": 6.5,
         "centre": "dash",
         "why": "tertiary Belmer Straße"
       },
       {
-        "fromM": 19332,
-        "toM": 19404,
+        "fromM": 19520,
+        "toM": 19594,
         "surface": "paving",
         "pavedM": 4.0,
         "why": "footway"
       },
       {
-        "fromM": 19404,
-        "toM": 19514,
+        "fromM": 19594,
+        "toM": 19704,
         "surface": "asphalt",
         "pavedM": 7.0,
-        "why": "secondary Belmer Straße/Mindener Straße"
+        "why": "secondary Mindener Straße"
       },
       {
-        "fromM": 19514,
-        "toM": 19640,
+        "fromM": 19704,
+        "toM": 19830,
         "surface": "paving",
         "pavedM": 4.0,
         "why": "path An der Rosenburg"
       },
       {
-        "fromM": 19640,
-        "toM": 19662,
+        "fromM": 19830,
+        "toM": 19852,
         "surface": "asphalt",
         "pavedM": 6.5,
         "why": "tertiary An der Rosenburg"
       },
       {
-        "fromM": 19662,
-        "toM": 20178,
+        "fromM": 19852,
+        "toM": 20368,
         "surface": "gravel",
         "pavedM": 4.0,
         "why": "path Haseuferweg"
       },
       {
-        "fromM": 20178,
-        "toM": 20300,
+        "fromM": 20368,
+        "toM": 20488,
         "surface": "park",
         "pavedM": 4.0,
         "why": "path"
       },
       {
-        "fromM": 20300,
-        "toM": 20714,
+        "fromM": 20488,
+        "toM": 20904,
         "surface": "asphalt",
         "pavedM": 6.5,
         "centre": "dash",
         "why": "tertiary Franz-Lenz-Straße/Hamburger Straße"
       },
       {
-        "fromM": 20714,
-        "toM": 20788,
+        "fromM": 20904,
+        "toM": 20974,
         "surface": "park",
         "pavedM": 4.0,
         "why": "path"
       },
       {
-        "fromM": 20788,
-        "toM": 20850,
+        "fromM": 20974,
+        "toM": 21072,
+        "surface": "cycle",
+        "pavedM": 4.0,
+        "why": "cycleway Bruchstraße"
+      },
+      {
+        "fromM": 21072,
+        "toM": 21154,
         "surface": "paving",
         "pavedM": 4.0,
-        "why": "path"
+        "why": "footway"
       },
       {
-        "fromM": 20850,
-        "toM": 20870,
-        "surface": "park",
-        "pavedM": 4.0,
-        "why": "path"
+        "fromM": 21154,
+        "toM": 21178,
+        "surface": "sett",
+        "pavedM": 4.5,
+        "why": "service Heinrich-Heine-Straße"
       },
       {
-        "fromM": 20870,
-        "toM": 20980,
+        "fromM": 21178,
+        "toM": 21246,
+        "surface": "asphalt",
+        "pavedM": 6.0,
+        "why": "residential Heinrich-Heine-Straße"
+      },
+      {
+        "fromM": 21246,
+        "toM": 21370,
         "surface": "gravel",
         "pavedM": 4.0,
         "why": "path Raiffeisenplatz"
       },
       {
-        "fromM": 20980,
-        "toM": 21484,
+        "fromM": 21370,
+        "toM": 21874,
         "surface": "paving",
         "pavedM": 4.0,
         "why": "footway Hase-Ufer-Weg"
       },
       {
-        "fromM": 21484,
-        "toM": 21870,
+        "fromM": 21874,
+        "toM": 22258,
         "surface": "asphalt",
         "pavedM": 6.0,
         "why": "residential Wittekindstraße/Neumarkt/Neuer Graben"
       },
       {
-        "fromM": 21870,
-        "toM": 21896,
+        "fromM": 22258,
+        "toM": 22286,
         "surface": "sett",
         "pavedM": 4.0,
         "why": "footway"
       },
       {
-        "fromM": 21896,
-        "toM": 21926,
+        "fromM": 22286,
+        "toM": 22314,
         "surface": "paving",
         "pavedM": 4.0,
         "why": "footway"
       },
       {
-        "fromM": 21926,
-        "toM": 21950,
+        "fromM": 22314,
+        "toM": 22340,
         "surface": "asphalt",
         "pavedM": 4.5,
         "why": "service"
       },
       {
-        "fromM": 21950,
-        "toM": 22326,
+        "fromM": 22340,
+        "toM": 22714,
         "surface": "gravel",
         "pavedM": 4.0,
         "why": "footway"
       },
       {
-        "fromM": 22326,
-        "toM": 22392,
+        "fromM": 22714,
+        "toM": 22782,
         "surface": "paving",
         "pavedM": 4.0,
         "why": "footway"
       },
       {
-        "fromM": 22392,
-        "toM": 22454,
+        "fromM": 22782,
+        "toM": 22844,
         "surface": "park",
         "pavedM": 4.0,
         "why": "path Hans-Böckler-Straße"
       },
       {
-        "fromM": 22454,
-        "toM": 22524,
+        "fromM": 22844,
+        "toM": 22916,
         "surface": "paving",
         "pavedM": 4.0,
         "why": "path Hans-Böckler-Straße"
       },
       {
-        "fromM": 22524,
-        "toM": 22554,
+        "fromM": 22916,
+        "toM": 22942,
         "surface": "sett",
         "pavedM": 6.0,
         "why": "residential Am Struckmannshof"
       },
       {
-        "fromM": 22554,
-        "toM": 22622,
+        "fromM": 22942,
+        "toM": 22982,
         "surface": "paving",
         "pavedM": 6.0,
-        "why": "residential Am Struckmannshof/An der Katharinenkirche"
+        "why": "residential Am Struckmannshof"
       },
       {
-        "fromM": 22622,
-        "toM": 22882,
+        "fromM": 22982,
+        "toM": 23004,
+        "surface": "paving",
+        "pavedM": 4.0,
+        "why": "footway An der Katharinenkirche"
+      },
+      {
+        "fromM": 23004,
+        "toM": 23270,
         "surface": "sett",
         "pavedM": 7.0,
         "why": "pedestrian An der Katharinenkirche"
       },
       {
-        "fromM": 22882,
-        "toM": 22904,
+        "fromM": 23270,
+        "toM": 23292,
         "surface": "asphalt",
         "pavedM": 6.0,
         "why": "residential Kamp"
       },
       {
-        "fromM": 22904,
-        "toM": 23874,
+        "fromM": 23292,
+        "toM": 24262,
         "surface": "sett",
         "pavedM": 7.0,
         "why": "pedestrian Nikolaiort/Schwedenstraße/Kleine Domsfreiheit/Domhof/Große Domsfreiheit/Markt/Heger Straße/Bocksmauer"
       },
       {
-        "fromM": 23874,
-        "toM": 23934,
+        "fromM": 24262,
+        "toM": 24322,
         "surface": "gravel",
         "pavedM": 6.0,
         "why": "residential Bocksmauer"
       },
       {
-        "fromM": 23934,
-        "toM": 23984,
+        "fromM": 24322,
+        "toM": 24374,
         "surface": "paving",
         "pavedM": 4.0,
         "why": "footway Bocksmauer"
       },
       {
-        "fromM": 23984,
-        "toM": 24230,
+        "fromM": 24374,
+        "toM": 24618,
         "surface": "asphalt",
         "pavedM": 7.0,
         "centre": "dash",
         "why": "secondary Rißmüllerplatz/Natruper Straße"
       },
       {
-        "fromM": 24230,
-        "toM": 24576,
+        "fromM": 24618,
+        "toM": 24964,
         "surface": "asphalt",
         "pavedM": 6.0,
         "why": "residential Gutenbergstraße"
       },
       {
-        "fromM": 24576,
-        "toM": 24640,
+        "fromM": 24964,
+        "toM": 25028,
         "surface": "paving",
         "pavedM": 5.5,
         "why": "living_street Gutenbergstraße"
       },
       {
-        "fromM": 24640,
-        "toM": 25950,
+        "fromM": 25028,
+        "toM": 26338,
         "surface": "park",
         "pavedM": 4.0,
         "why": "path Edinghäuser Weg"
       },
       {
-        "fromM": 25950,
-        "toM": 26070,
+        "fromM": 26338,
+        "toM": 26460,
         "surface": "gravel",
         "pavedM": 4.0,
         "why": "footway Edinghäuser Weg"
       },
       {
-        "fromM": 26070,
-        "toM": 27086,
+        "fromM": 26460,
+        "toM": 27476,
         "surface": "park",
         "pavedM": 4.0,
         "why": "path Carl-Cromme-Weg"
       },
       {
-        "fromM": 27086,
-        "toM": 27108,
+        "fromM": 27476,
+        "toM": 27496,
         "surface": "asphalt",
         "pavedM": 6.0,
         "why": "residential Am Heger Holz"
       },
       {
-        "fromM": 27108,
-        "toM": 28113,
+        "fromM": 27496,
+        "toM": 28502,
         "surface": "gravel",
         "pavedM": 4.0,
         "why": "path"
@@ -1126,8 +1478,8 @@
         "toM": 9700
       },
       {
-        "fromM": 14300,
-        "toM": 16654
+        "fromM": 14500,
+        "toM": 16843
       }
     ],
     "banners": [
@@ -1140,7 +1492,7 @@
     "crowd": [
       {
         "fromM": 0,
-        "toM": 16654,
+        "toM": 16843,
         "perM": 0.07,
         "rows": 1,
         "flags": 0.03
@@ -1205,50 +1557,67 @@
       },
       {
         "fromM": 9580,
-        "toM": 10360,
+        "toM": 10560,
         "perM": 0.4,
         "rows": 2,
         "name": "the Hase",
         "flags": 0.03
       },
       {
-        "fromM": 10360,
-        "toM": 14300,
+        "fromM": 10560,
+        "toM": 14500,
         "perM": 0.2,
         "rows": 1,
         "name": "the stick east",
         "flags": 0.03
       },
       {
-        "fromM": 13300,
-        "toM": 13480,
+        "fromM": 13500,
+        "toM": 13680,
         "perM": 0.4,
         "rows": 2,
         "name": "Jakobuskirche",
         "flags": 0.03
       },
       {
-        "fromM": 14300,
-        "toM": 14560,
+        "fromM": 14500,
+        "toM": 14760,
         "perM": 0.55,
         "rows": 2,
         "name": "J2, the east loop's junction",
         "flags": 0.03
       },
       {
-        "fromM": 14560,
-        "toM": 16654,
+        "fromM": 14760,
+        "toM": 16843,
         "perM": 0.32,
         "rows": 2,
         "name": "the east loop",
         "flags": 0.03
       },
       {
-        "fromM": 15950,
-        "toM": 16150,
+        "fromM": 15120,
+        "toM": 15420,
+        "perM": 0.6,
+        "rows": 2,
+        "name": "the Felix Schoeller campus (the gate, the lawn and its flags, the mill tower)",
+        "flags": 0.05,
+        "cheer": 0.6
+      },
+      {
+        "fromM": 15420,
+        "toM": 15720,
+        "perM": 0.45,
+        "rows": 2,
+        "name": "out past the mill",
+        "flags": 0.03
+      },
+      {
+        "fromM": 16140,
+        "toM": 16340,
         "perM": 0.5,
         "rows": 2,
-        "name": "the Felix Schoeller works",
+        "name": "the Felix Schoeller works (the paper machine halls)",
         "flags": 0.03
       }
     ],
@@ -1351,6 +1720,12 @@
       "why": "the Hase-Ufer-Weg on the Hase's quay wall (package H): the path's edge is over the walk's concrete plates and the wall the ends hero draws (os_ends_hase, 1.6 m to the wall 5.4 m out); the ground behind the wall falls to the river's basin (pondBanks slope 8) faster than the 1.5 m mesh can follow, under the plates. Measured on the mesh: the ground stays ≥0.5 m under the plates and, in front of the wall, under the water; here the quay wall's start, where E's scrub bank (slope 1.5) meets it"
     },
     {
+      "check": "verge-step",
+      "fromM": 9616,
+      "toM": 9640,
+      "why": "[osn-v2c] the same quay wall (the mesh-coarse entry above): 6 m right of the path the 2 m probes straddle the wall's foot, where the ground falls 5-6 m to the river's basin within a metre; which probe lands on the drop moves with the route's projection (a 3 cm shift of the route's bounding box flagged it, -1.07 m). The wall itself is os_ends_hase"
+    },
+    {
       "check": "mesh-coarse",
       "fromM": 9970,
       "toM": 9990,
@@ -1382,5 +1757,2957 @@
     "crown": "clumps",
     "palette": "autumn-de",
     "note": "package K: lumpy four-clump crowns in a German street-tree stock's mid-October colours (city.js), in place of one icosahedron in poster yellows"
+  },
+  "routeWoods": {
+    "note": "[osn-v2a] package A: the owner rode the lake loop and Heger Holz — broadleaf woods along both sides from OSM land use (wood dense, Rubbenbruchsee park lighter, never on what the map calls open: meadow, grass, the playground 2507 m, the minigolf 2447, the grill meadow 409, the café-bistro 2666), alder (black cherry stands in, kept green) and willow at the water with view windows; Heger Holz a tunnel whose crowns meet over the track (both sides OSM wood 2700–3190; the right side to 3460; meadows from 3460, fields from 3680); oak = red oak, lime = white ash / hickory stand in (upstate-trees.js)",
+    "areasFile": "routes/scenes/osnabrueck-woods.json",
+    "stretches": [
+      {
+        "fromM": 0,
+        "toM": 2700,
+        "name": "Rubbenbruchsee loop"
+      },
+      {
+        "fromM": 2700,
+        "toM": 3200,
+        "name": "Heger Holz (both sides wood)",
+        "tunnel": true
+      },
+      {
+        "fromM": 3200,
+        "toM": 4200,
+        "name": "the wood edge and the fields (OSM: meadows, tree rows, scrub)"
+      }
+    ],
+    "reachM": 48,
+    "cellM": 6,
+    "vergeM": 2.2,
+    "pathHalfM": 1.6,
+    "keep": {
+      "wood": 0.9,
+      "park": 0.42,
+      "unmapped": 0.2,
+      "shore": 0.8
+    },
+    "views": {
+      "everyM": 120,
+      "lengthM": 34,
+      "keep": 0.05
+    },
+    "mix": {
+      "woods": {
+        "beech": 3,
+        "redoak": 3,
+        "whiteash": 2,
+        "hickory": 1,
+        "blackcherry": 1
+      },
+      "shore": {
+        "blackcherry": 3,
+        "willow": 2
+      },
+      "tunnel": {
+        "beech": 4,
+        "redoak": 3,
+        "whiteash": 1,
+        "hickory": 1
+      },
+      "row": {
+        "redoak": 2,
+        "whiteash": 1,
+        "blackcherry": 1
+      }
+    },
+    "turn": [
+      0.1,
+      0.32,
+      0.58
+    ],
+    "crowdVerge": [
+      {
+        "fromM": 0,
+        "toM": 170,
+        "vergeM": 6
+      },
+      {
+        "fromM": 2770,
+        "toM": 3110,
+        "vergeM": 6
+      }
+    ],
+    "floor": "#7a6442",
+    "nearM": 50
+  },
+  "fields": {
+    "why": "v2 package B: the owner rode it — after the lake and the Heger Holz the ride \"opens into field and passes the university\"; the map's farmland and meadows by the Westerberg (4200-6450 m) in mid-October crops (the owner's choice, 3 Dec 2026): stubble, ploughed earth, maize stubble, winter wheat just up, pasture. Generated by tools/osnabrueck/west_osm.py --scene. [osn-v2e] from 3650 m: the meadows and farmland past the Heger Holz wood edge as well (the view opens across them: no lawn, no kit trees); each crop's rows are the ground shader's (surfaces.js BF_FIELDS) in field-local coordinates, the ploughed ridges and maize stumps near the ride geometry (west.js)",
+    "meadows": [
+      {
+        "fromM": 4250,
+        "toM": 6300,
+        "reachM": 220
+      }
+    ],
+    "list": [
+      {
+        "osm": 272759432,
+        "crop": "meadow",
+        "ring": [
+          [
+            52.2810538,
+            7.9934886
+          ],
+          [
+            52.2808638,
+            7.9934772
+          ],
+          [
+            52.2807123,
+            7.9935326
+          ],
+          [
+            52.2806701,
+            7.9935868
+          ],
+          [
+            52.280662,
+            7.9936611
+          ],
+          [
+            52.2806752,
+            7.9937646
+          ],
+          [
+            52.2807093,
+            7.9939428
+          ],
+          [
+            52.2807126,
+            7.9941543
+          ],
+          [
+            52.2806974,
+            7.9942357
+          ],
+          [
+            52.280665,
+            7.9942764
+          ],
+          [
+            52.280646,
+            7.9943409
+          ],
+          [
+            52.280607,
+            7.9947383
+          ],
+          [
+            52.2805716,
+            7.9948316
+          ],
+          [
+            52.280518,
+            7.9948766
+          ],
+          [
+            52.2802426,
+            7.9949186
+          ],
+          [
+            52.280019,
+            7.9949098
+          ],
+          [
+            52.2799768,
+            7.9949278
+          ],
+          [
+            52.2798598,
+            7.995115
+          ],
+          [
+            52.2797675,
+            7.9952185
+          ],
+          [
+            52.2794023,
+            7.9955235
+          ],
+          [
+            52.2793653,
+            7.995541
+          ],
+          [
+            52.2793092,
+            7.9955246
+          ],
+          [
+            52.2783867,
+            7.9948687
+          ],
+          [
+            52.2781274,
+            7.9947391
+          ],
+          [
+            52.2781244,
+            7.9948468
+          ],
+          [
+            52.2784696,
+            7.9955665
+          ],
+          [
+            52.2785858,
+            7.9956757
+          ],
+          [
+            52.2789456,
+            7.9963638
+          ],
+          [
+            52.2789703,
+            7.9963999
+          ],
+          [
+            52.2792235,
+            7.9962635
+          ],
+          [
+            52.279465,
+            7.9960808
+          ],
+          [
+            52.2798337,
+            7.9958616
+          ],
+          [
+            52.2798578,
+            7.9957976
+          ],
+          [
+            52.2799217,
+            7.9956893
+          ],
+          [
+            52.2800401,
+            7.9956093
+          ],
+          [
+            52.2801443,
+            7.9955743
+          ],
+          [
+            52.2802107,
+            7.9955465
+          ],
+          [
+            52.2802995,
+            7.9954709
+          ],
+          [
+            52.2803513,
+            7.9953891
+          ],
+          [
+            52.2805492,
+            7.9952428
+          ],
+          [
+            52.2807715,
+            7.9951179
+          ],
+          [
+            52.2809075,
+            7.995046
+          ],
+          [
+            52.2810288,
+            7.9950068
+          ],
+          [
+            52.2811899,
+            7.9948763
+          ],
+          [
+            52.2812872,
+            7.9947252
+          ],
+          [
+            52.2812484,
+            7.9946186
+          ],
+          [
+            52.2811818,
+            7.9943978
+          ],
+          [
+            52.2811332,
+            7.9941232
+          ],
+          [
+            52.2810706,
+            7.9938067
+          ]
+        ]
+      },
+      {
+        "osm": 379485834,
+        "crop": "pasture",
+        "ring": [
+          [
+            52.2804354,
+            7.997179
+          ],
+          [
+            52.2798838,
+            7.9959573
+          ],
+          [
+            52.2813689,
+            7.9949542
+          ],
+          [
+            52.2818894,
+            7.996221
+          ]
+        ]
+      },
+      {
+        "osm": 379485839,
+        "crop": "sown",
+        "ring": [
+          [
+            52.2767823,
+            7.9962953
+          ],
+          [
+            52.2769382,
+            7.9963221
+          ],
+          [
+            52.2770205,
+            7.9962478
+          ],
+          [
+            52.277186,
+            7.9962631
+          ],
+          [
+            52.2772995,
+            7.9957918
+          ],
+          [
+            52.2773815,
+            7.9950408
+          ],
+          [
+            52.2754267,
+            7.9955818
+          ],
+          [
+            52.2756813,
+            7.9966341
+          ]
+        ]
+      },
+      {
+        "osm": 379485850,
+        "crop": "pasture",
+        "ring": [
+          [
+            52.2779788,
+            7.9947199
+          ],
+          [
+            52.277399,
+            7.9935784
+          ],
+          [
+            52.2772049,
+            7.9934716
+          ],
+          [
+            52.2771092,
+            7.9933415
+          ],
+          [
+            52.2767929,
+            7.9925855
+          ],
+          [
+            52.2767241,
+            7.9925219
+          ],
+          [
+            52.2765978,
+            7.9925432
+          ],
+          [
+            52.2763338,
+            7.9927441
+          ],
+          [
+            52.2762454,
+            7.9927577
+          ],
+          [
+            52.276157,
+            7.9927274
+          ],
+          [
+            52.2761173,
+            7.9927817
+          ],
+          [
+            52.2757473,
+            7.9929576
+          ],
+          [
+            52.2751496,
+            7.9932417
+          ],
+          [
+            52.2751302,
+            7.9933059
+          ],
+          [
+            52.2752125,
+            7.994019
+          ],
+          [
+            52.2754119,
+            7.995496
+          ],
+          [
+            52.27611,
+            7.9952409
+          ],
+          [
+            52.2779458,
+            7.9947798
+          ],
+          [
+            52.2779788,
+            7.9947552
+          ]
+        ]
+      },
+      {
+        "osm": 379485860,
+        "crop": "pasture",
+        "ring": [
+          [
+            52.2768069,
+            7.9975506
+          ],
+          [
+            52.2759964,
+            7.9979269
+          ],
+          [
+            52.2760257,
+            7.9980521
+          ],
+          [
+            52.2761898,
+            7.9985403
+          ],
+          [
+            52.2768726,
+            7.9993906
+          ],
+          [
+            52.2769792,
+            7.9989534
+          ],
+          [
+            52.2770626,
+            7.9990184
+          ],
+          [
+            52.2776031,
+            7.9963015
+          ],
+          [
+            52.2774026,
+            7.9963328
+          ],
+          [
+            52.2773764,
+            7.9964616
+          ],
+          [
+            52.2771778,
+            7.996475
+          ],
+          [
+            52.277032,
+            7.9965858
+          ],
+          [
+            52.2769516,
+            7.9965402
+          ],
+          [
+            52.2769333,
+            7.9963543
+          ],
+          [
+            52.2767892,
+            7.99632
+          ]
+        ]
+      },
+      {
+        "osm": 379485840,
+        "crop": "stubble",
+        "ring": [
+          [
+            52.2785185,
+            7.9959091
+          ],
+          [
+            52.2788388,
+            7.9965536
+          ],
+          [
+            52.2788667,
+            7.996736
+          ],
+          [
+            52.2788106,
+            7.9979958
+          ],
+          [
+            52.2786531,
+            7.9978081
+          ],
+          [
+            52.2784548,
+            7.9982246
+          ],
+          [
+            52.2780968,
+            7.9977839
+          ],
+          [
+            52.2781496,
+            7.9976318
+          ],
+          [
+            52.278161,
+            7.9971598
+          ],
+          [
+            52.2782133,
+            7.9967325
+          ],
+          [
+            52.2783758,
+            7.9961612
+          ]
+        ]
+      },
+      {
+        "osm": 379485865,
+        "crop": "pasture",
+        "ring": [
+          [
+            52.2795187,
+            7.9969673
+          ],
+          [
+            52.2792343,
+            7.9963202
+          ],
+          [
+            52.2789994,
+            7.9964535
+          ],
+          [
+            52.2788779,
+            7.9982882
+          ],
+          [
+            52.2792225,
+            7.9980602
+          ],
+          [
+            52.2790305,
+            7.9973011
+          ]
+        ]
+      },
+      {
+        "osm": 379485833,
+        "crop": "pasture",
+        "ring": [
+          [
+            52.2800216,
+            7.9966145
+          ],
+          [
+            52.279766,
+            7.9967896
+          ],
+          [
+            52.2794837,
+            7.9961378
+          ],
+          [
+            52.2797722,
+            7.9959681
+          ]
+        ]
+      },
+      {
+        "osm": 379485826,
+        "crop": "pasture",
+        "ring": [
+          [
+            52.2779589,
+            7.9980655
+          ],
+          [
+            52.277488,
+            7.9974165
+          ],
+          [
+            52.2773979,
+            7.9974575
+          ],
+          [
+            52.2770756,
+            7.9990383
+          ],
+          [
+            52.2776238,
+            7.9997347
+          ]
+        ]
+      },
+      {
+        "osm": 379485854,
+        "crop": "pasture",
+        "ring": [
+          [
+            52.2804614,
+            7.997344
+          ],
+          [
+            52.2801572,
+            7.9975619
+          ],
+          [
+            52.2801476,
+            7.99765
+          ],
+          [
+            52.2809032,
+            7.9993806
+          ],
+          [
+            52.28121,
+            7.9990212
+          ],
+          [
+            52.2815579,
+            7.999724
+          ],
+          [
+            52.2828457,
+            7.9989292
+          ],
+          [
+            52.2823436,
+            7.997749
+          ],
+          [
+            52.2826619,
+            7.9974755
+          ],
+          [
+            52.2823313,
+            7.9966883
+          ],
+          [
+            52.2822753,
+            7.996733
+          ],
+          [
+            52.2821757,
+            7.9966321
+          ],
+          [
+            52.2819123,
+            7.9968352
+          ],
+          [
+            52.2817532,
+            7.9964651
+          ],
+          [
+            52.2808654,
+            7.9970873
+          ],
+          [
+            52.2813918,
+            7.9983016
+          ],
+          [
+            52.2809967,
+            7.9985787
+          ]
+        ]
+      },
+      {
+        "osm": 379485863,
+        "crop": "sown",
+        "ring": [
+          [
+            52.2760093,
+            7.9980655
+          ],
+          [
+            52.2749327,
+            7.9982774
+          ],
+          [
+            52.2758241,
+            8.0020468
+          ],
+          [
+            52.2766247,
+            8.0022015
+          ],
+          [
+            52.276866,
+            7.9994227
+          ],
+          [
+            52.2761833,
+            7.9985618
+          ]
+        ]
+      },
+      {
+        "osm": 379485857,
+        "crop": "pasture",
+        "ring": [
+          [
+            52.2782726,
+            8.0005045
+          ],
+          [
+            52.27725,
+            7.9992994
+          ],
+          [
+            52.2772451,
+            7.9997714
+          ],
+          [
+            52.2770301,
+            8.0001711
+          ],
+          [
+            52.277081,
+            8.0003883
+          ],
+          [
+            52.276904,
+            8.0008934
+          ],
+          [
+            52.2769841,
+            8.0012788
+          ],
+          [
+            52.276863,
+            8.0014915
+          ],
+          [
+            52.2767019,
+            8.0014639
+          ],
+          [
+            52.2766447,
+            8.0021996
+          ],
+          [
+            52.2771138,
+            8.0017885
+          ],
+          [
+            52.2779723,
+            8.0008666
+          ],
+          [
+            52.2781842,
+            8.0005548
+          ]
+        ]
+      },
+      {
+        "osm": 330496509,
+        "crop": "ploughed",
+        "ring": [
+          [
+            52.2800889,
+            7.9995115
+          ],
+          [
+            52.2797251,
+            7.9998872
+          ],
+          [
+            52.2791917,
+            8.0009413
+          ],
+          [
+            52.2785037,
+            8.0000211
+          ],
+          [
+            52.2788434,
+            7.9985378
+          ],
+          [
+            52.2789665,
+            7.9983367
+          ],
+          [
+            52.2792685,
+            7.9981516
+          ]
+        ]
+      },
+      {
+        "osm": 330496511,
+        "crop": "sown",
+        "ring": [
+          [
+            52.281441,
+            8.000898
+          ],
+          [
+            52.2808245,
+            8.001577
+          ],
+          [
+            52.2799308,
+            7.9998749
+          ],
+          [
+            52.2797204,
+            8.0001876
+          ],
+          [
+            52.2798968,
+            8.0003355
+          ],
+          [
+            52.2802768,
+            8.0009843
+          ],
+          [
+            52.2802434,
+            8.0011176
+          ],
+          [
+            52.2805717,
+            8.001534
+          ],
+          [
+            52.2806685,
+            8.0017438
+          ],
+          [
+            52.2806638,
+            8.0018
+          ],
+          [
+            52.2802351,
+            8.0022829
+          ],
+          [
+            52.2803285,
+            8.0024121
+          ],
+          [
+            52.2810936,
+            8.0016236
+          ],
+          [
+            52.2815046,
+            8.0013637
+          ],
+          [
+            52.2816117,
+            8.0012762
+          ]
+        ]
+      },
+      {
+        "osm": 379485845,
+        "crop": "ploughed",
+        "ring": [
+          [
+            52.2826356,
+            7.9991599
+          ],
+          [
+            52.2811949,
+            8.0000584
+          ],
+          [
+            52.2815907,
+            8.0007834
+          ],
+          [
+            52.281763,
+            8.000644
+          ],
+          [
+            52.2821122,
+            8.0014854
+          ],
+          [
+            52.2833186,
+            8.0007781
+          ]
+        ]
+      },
+      {
+        "osm": 1425104768,
+        "crop": "pasture",
+        "ring": [
+          [
+            52.2844475,
+            8.0011731
+          ],
+          [
+            52.2841167,
+            8.0003014
+          ],
+          [
+            52.2836315,
+            8.0006211
+          ],
+          [
+            52.2843421,
+            8.0022844
+          ],
+          [
+            52.2845762,
+            8.0021456
+          ],
+          [
+            52.284251,
+            8.0013812
+          ]
+        ]
+      },
+      {
+        "osm": 330499851,
+        "crop": "pasture",
+        "ring": [
+          [
+            52.2817397,
+            8.003819
+          ],
+          [
+            52.2817861,
+            8.0043209
+          ],
+          [
+            52.2825792,
+            8.0040988
+          ],
+          [
+            52.2825705,
+            8.0034814
+          ]
+        ]
+      },
+      {
+        "osm": 223409278,
+        "crop": "orchard",
+        "ring": [
+          [
+            52.2825687,
+            8.0048725
+          ],
+          [
+            52.2825681,
+            8.0044774
+          ],
+          [
+            52.2825275,
+            8.0044147
+          ],
+          [
+            52.2818055,
+            8.0045809
+          ],
+          [
+            52.2816972,
+            8.004656
+          ],
+          [
+            52.281604,
+            8.0047609
+          ],
+          [
+            52.2813854,
+            8.0051549
+          ],
+          [
+            52.2812804,
+            8.0052944
+          ],
+          [
+            52.2811773,
+            8.0054744
+          ],
+          [
+            52.2815843,
+            8.0055173
+          ],
+          [
+            52.2818665,
+            8.0054851
+          ],
+          [
+            52.2818239,
+            8.0049326
+          ]
+        ]
+      },
+      {
+        "osm": 223409294,
+        "crop": "stubble",
+        "ring": [
+          [
+            52.2818239,
+            8.0049326
+          ],
+          [
+            52.2818665,
+            8.0054851
+          ],
+          [
+            52.2815843,
+            8.0055173
+          ],
+          [
+            52.2811773,
+            8.0054744
+          ],
+          [
+            52.2807397,
+            8.0065961
+          ],
+          [
+            52.2825133,
+            8.0078392
+          ],
+          [
+            52.2825769,
+            8.0077194
+          ],
+          [
+            52.2825978,
+            8.007536
+          ],
+          [
+            52.2825687,
+            8.0048725
+          ]
+        ]
+      },
+      {
+        "osm": 223409308,
+        "crop": "stubble",
+        "ring": [
+          [
+            52.2809555,
+            8.0057128
+          ],
+          [
+            52.2804278,
+            8.0070637
+          ],
+          [
+            52.28023,
+            8.0069649
+          ],
+          [
+            52.2796813,
+            8.0070542
+          ],
+          [
+            52.2794589,
+            8.0069324
+          ],
+          [
+            52.2792764,
+            8.007176
+          ],
+          [
+            52.2790872,
+            8.007305
+          ],
+          [
+            52.2784118,
+            8.0075751
+          ],
+          [
+            52.2781966,
+            8.0074831
+          ],
+          [
+            52.2783069,
+            8.0067911
+          ],
+          [
+            52.2791931,
+            8.0058523
+          ],
+          [
+            52.2796689,
+            8.0057075
+          ],
+          [
+            52.2803352,
+            8.0056324
+          ]
+        ]
+      },
+      {
+        "osm": 223409292,
+        "crop": "ploughed",
+        "ring": [
+          [
+            52.2827145,
+            8.003433
+          ],
+          [
+            52.2827605,
+            8.0074885
+          ],
+          [
+            52.2837351,
+            8.0067267
+          ],
+          [
+            52.2840397,
+            8.0066196
+          ],
+          [
+            52.2836084,
+            8.0028503
+          ]
+        ]
+      },
+      {
+        "osm": 223409280,
+        "crop": "pasture",
+        "ring": [
+          [
+            52.2834464,
+            8.0078532
+          ],
+          [
+            52.2838992,
+            8.0082502
+          ],
+          [
+            52.2842307,
+            8.0077245
+          ],
+          [
+            52.2841224,
+            8.0072471
+          ],
+          [
+            52.284316,
+            8.007129
+          ],
+          [
+            52.2842602,
+            8.0067965
+          ],
+          [
+            52.2837598,
+            8.0069072
+          ]
+        ]
+      },
+      {
+        "osm": 223409284,
+        "crop": "pasture",
+        "ring": [
+          [
+            52.2838992,
+            8.0082502
+          ],
+          [
+            52.2840984,
+            8.0092305
+          ],
+          [
+            52.2841577,
+            8.0093555
+          ],
+          [
+            52.2850214,
+            8.0089629
+          ],
+          [
+            52.2847557,
+            8.0075206
+          ],
+          [
+            52.2844347,
+            8.0076432
+          ],
+          [
+            52.2842307,
+            8.0077245
+          ]
+        ]
+      },
+      {
+        "osm": 223409296,
+        "crop": "sown",
+        "ring": [
+          [
+            52.2840984,
+            8.0092305
+          ],
+          [
+            52.2836463,
+            8.0090926
+          ],
+          [
+            52.2834433,
+            8.0090523
+          ],
+          [
+            52.2833517,
+            8.0084552
+          ],
+          [
+            52.2832998,
+            8.008294
+          ],
+          [
+            52.2834464,
+            8.0078532
+          ],
+          [
+            52.2838992,
+            8.0082502
+          ]
+        ]
+      },
+      {
+        "osm": 223409290,
+        "crop": "maize",
+        "ring": [
+          [
+            52.2859076,
+            8.0094033
+          ],
+          [
+            52.2859114,
+            8.0101012
+          ],
+          [
+            52.2841577,
+            8.0093555
+          ],
+          [
+            52.2850214,
+            8.0089629
+          ],
+          [
+            52.2851315,
+            8.0088953
+          ]
+        ]
+      },
+      {
+        "osm": 223409313,
+        "crop": "weltacker",
+        "ring": [
+          [
+            52.2833107,
+            8.0092412
+          ],
+          [
+            52.2830361,
+            8.0092263
+          ],
+          [
+            52.2828097,
+            8.010621
+          ],
+          [
+            52.2830633,
+            8.0107459
+          ]
+        ]
+      },
+      {
+        "osm": 380411683,
+        "crop": "maize",
+        "ring": [
+          [
+            52.2844862,
+            8.0146351
+          ],
+          [
+            52.283557,
+            8.0143289
+          ],
+          [
+            52.2835295,
+            8.0142635
+          ],
+          [
+            52.28353,
+            8.0139702
+          ],
+          [
+            52.2837776,
+            8.0124145
+          ],
+          [
+            52.2837417,
+            8.0119406
+          ],
+          [
+            52.2834069,
+            8.0120371
+          ],
+          [
+            52.2834467,
+            8.011781
+          ],
+          [
+            52.2834691,
+            8.0116367
+          ],
+          [
+            52.2844832,
+            8.0120693
+          ],
+          [
+            52.2840272,
+            8.0127989
+          ],
+          [
+            52.2843257,
+            8.0136572
+          ]
+        ]
+      },
+      {
+        "osm": 619247960,
+        "crop": "meadow",
+        "ring": [
+          [
+            52.2824454,
+            8.0137106
+          ],
+          [
+            52.2826904,
+            8.0120437
+          ],
+          [
+            52.2829021,
+            8.01212
+          ],
+          [
+            52.2829411,
+            8.011859
+          ],
+          [
+            52.2827784,
+            8.0117854
+          ],
+          [
+            52.2828463,
+            8.0113246
+          ],
+          [
+            52.2831721,
+            8.0114453
+          ],
+          [
+            52.2832018,
+            8.0112621
+          ],
+          [
+            52.2828787,
+            8.0111349
+          ],
+          [
+            52.2829209,
+            8.0108421
+          ],
+          [
+            52.2827638,
+            8.0107781
+          ],
+          [
+            52.2825181,
+            8.0125433
+          ],
+          [
+            52.2825084,
+            8.0126688
+          ],
+          [
+            52.282359,
+            8.0136782
+          ],
+          [
+            52.2823649,
+            8.013694
+          ]
+        ]
+      },
+      {
+        "osm": 380409470,
+        "crop": "meadow",
+        "ring": [
+          [
+            52.2809049,
+            8.0188903
+          ],
+          [
+            52.2799545,
+            8.0185394
+          ],
+          [
+            52.2796613,
+            8.018393
+          ],
+          [
+            52.2796822,
+            8.0182779
+          ],
+          [
+            52.279964,
+            8.0184321
+          ],
+          [
+            52.2802334,
+            8.0185421
+          ],
+          [
+            52.2804149,
+            8.0166985
+          ],
+          [
+            52.2807382,
+            8.0153691
+          ],
+          [
+            52.2811837,
+            8.0141513
+          ],
+          [
+            52.2812652,
+            8.0135714
+          ],
+          [
+            52.2820127,
+            8.0146499
+          ],
+          [
+            52.2820234,
+            8.0147237
+          ],
+          [
+            52.2819742,
+            8.0146836
+          ],
+          [
+            52.2819373,
+            8.0147137
+          ],
+          [
+            52.2817293,
+            8.0144922
+          ],
+          [
+            52.2810815,
+            8.0149937
+          ],
+          [
+            52.2808516,
+            8.0154326
+          ],
+          [
+            52.2805131,
+            8.0167073
+          ],
+          [
+            52.2804197,
+            8.0184903
+          ],
+          [
+            52.2804561,
+            8.0185946
+          ],
+          [
+            52.2805257,
+            8.018669
+          ],
+          [
+            52.280914,
+            8.0188206
+          ]
+        ]
+      },
+      {
+        "osm": 24733773,
+        "crop": "stubble",
+        "ring": [
+          [
+            52.2815319,
+            8.0180562
+          ],
+          [
+            52.281557,
+            8.0188277
+          ],
+          [
+            52.2815532,
+            8.0189698
+          ],
+          [
+            52.2815899,
+            8.0190437
+          ],
+          [
+            52.2827732,
+            8.0193838
+          ],
+          [
+            52.2828746,
+            8.0190715
+          ],
+          [
+            52.2831587,
+            8.0185887
+          ],
+          [
+            52.2837548,
+            8.0179323
+          ],
+          [
+            52.2839582,
+            8.017563
+          ],
+          [
+            52.2841902,
+            8.0173318
+          ],
+          [
+            52.2846291,
+            8.0173164
+          ],
+          [
+            52.2847016,
+            8.017116
+          ],
+          [
+            52.2845132,
+            8.016924
+          ],
+          [
+            52.284347,
+            8.0164223
+          ],
+          [
+            52.2844495,
+            8.0147259
+          ],
+          [
+            52.2840633,
+            8.0146072
+          ],
+          [
+            52.2838738,
+            8.01659
+          ],
+          [
+            52.2838537,
+            8.0166124
+          ],
+          [
+            52.2829763,
+            8.0162404
+          ],
+          [
+            52.2828041,
+            8.0159662
+          ],
+          [
+            52.2823742,
+            8.0153915
+          ],
+          [
+            52.2822626,
+            8.0153095
+          ],
+          [
+            52.2821078,
+            8.0152416
+          ],
+          [
+            52.2820562,
+            8.0152774
+          ],
+          [
+            52.2818216,
+            8.0165137
+          ],
+          [
+            52.2815471,
+            8.0178057
+          ]
+        ]
+      },
+      {
+        "osm": 25144636,
+        "crop": "ploughed",
+        "ring": [
+          [
+            52.280914,
+            8.0188206
+          ],
+          [
+            52.2810055,
+            8.0186438
+          ],
+          [
+            52.2810962,
+            8.0183644
+          ],
+          [
+            52.2813545,
+            8.0172684
+          ],
+          [
+            52.2815064,
+            8.016579
+          ],
+          [
+            52.2816006,
+            8.0162928
+          ],
+          [
+            52.2817717,
+            8.0155318
+          ],
+          [
+            52.2819373,
+            8.0147137
+          ],
+          [
+            52.2817293,
+            8.0144922
+          ],
+          [
+            52.2810815,
+            8.0149937
+          ],
+          [
+            52.2808516,
+            8.0154326
+          ],
+          [
+            52.2805131,
+            8.0167073
+          ],
+          [
+            52.2804197,
+            8.0184903
+          ],
+          [
+            52.2804561,
+            8.0185946
+          ],
+          [
+            52.2805257,
+            8.018669
+          ]
+        ]
+      },
+      {
+        "osm": 197452187,
+        "crop": "meadow",
+        "ring": [
+          [
+            52.2821056,
+            8.01478
+          ],
+          [
+            52.2820865,
+            8.0147946
+          ],
+          [
+            52.2813002,
+            8.0180662
+          ],
+          [
+            52.2812266,
+            8.0183724
+          ],
+          [
+            52.2811221,
+            8.0188685
+          ],
+          [
+            52.2811406,
+            8.0189301
+          ],
+          [
+            52.2812515,
+            8.0190276
+          ],
+          [
+            52.2813533,
+            8.0190577
+          ],
+          [
+            52.2814671,
+            8.0190673
+          ],
+          [
+            52.2815899,
+            8.0190437
+          ],
+          [
+            52.2815532,
+            8.0189698
+          ],
+          [
+            52.281557,
+            8.0188277
+          ],
+          [
+            52.2815319,
+            8.0180562
+          ],
+          [
+            52.2815471,
+            8.0178057
+          ],
+          [
+            52.2818216,
+            8.0165137
+          ],
+          [
+            52.2820562,
+            8.0152774
+          ],
+          [
+            52.2821078,
+            8.0152416
+          ],
+          [
+            52.2822626,
+            8.0153095
+          ],
+          [
+            52.2823742,
+            8.0153915
+          ],
+          [
+            52.2828041,
+            8.0159662
+          ],
+          [
+            52.2823374,
+            8.0152106
+          ],
+          [
+            52.2821827,
+            8.0148725
+          ],
+          [
+            52.2821581,
+            8.0148618
+          ]
+        ]
+      },
+      {
+        "osm": 25144635,
+        "crop": "maize",
+        "ring": [
+          [
+            52.28086,
+            8.0191397
+          ],
+          [
+            52.2799497,
+            8.0187061
+          ],
+          [
+            52.2798803,
+            8.019733
+          ],
+          [
+            52.2798111,
+            8.0206021
+          ],
+          [
+            52.2798808,
+            8.0211154
+          ],
+          [
+            52.2798611,
+            8.021476
+          ],
+          [
+            52.2804728,
+            8.0215678
+          ]
+        ]
+      },
+      {
+        "osm": 156975168,
+        "crop": "meadow",
+        "ring": [
+          [
+            52.2840063,
+            8.0203866
+          ],
+          [
+            52.2840411,
+            8.0204611
+          ],
+          [
+            52.2839887,
+            8.0209737
+          ],
+          [
+            52.2833081,
+            8.0208028
+          ],
+          [
+            52.2833577,
+            8.0203004
+          ],
+          [
+            52.2834046,
+            8.0202368
+          ]
+        ]
+      },
+      {
+        "osm": 386686071,
+        "crop": "meadow",
+        "ring": [
+          [
+            52.2787556,
+            8.0177515
+          ],
+          [
+            52.278676,
+            8.0182477
+          ],
+          [
+            52.2789271,
+            8.0183898
+          ],
+          [
+            52.2791732,
+            8.0185856
+          ],
+          [
+            52.2799199,
+            8.0189424
+          ],
+          [
+            52.2799404,
+            8.0186256
+          ],
+          [
+            52.2795795,
+            8.0184448
+          ],
+          [
+            52.2796172,
+            8.0182378
+          ]
+        ]
+      },
+      {
+        "osm": 154027109,
+        "crop": "meadow",
+        "ring": [
+          [
+            52.2818949,
+            8.0217694
+          ],
+          [
+            52.2819058,
+            8.0217974
+          ],
+          [
+            52.2819635,
+            8.0217261
+          ],
+          [
+            52.2820226,
+            8.021581
+          ],
+          [
+            52.2820585,
+            8.0215759
+          ],
+          [
+            52.2821177,
+            8.021581
+          ],
+          [
+            52.2821691,
+            8.0215504
+          ],
+          [
+            52.2822189,
+            8.0214639
+          ],
+          [
+            52.2822579,
+            8.0213442
+          ],
+          [
+            52.2822252,
+            8.0212602
+          ],
+          [
+            52.2821956,
+            8.0211812
+          ],
+          [
+            52.2821924,
+            8.0210946
+          ],
+          [
+            52.282194,
+            8.0209648
+          ],
+          [
+            52.2822283,
+            8.0208095
+          ],
+          [
+            52.2822953,
+            8.0205956
+          ],
+          [
+            52.2825071,
+            8.0200328
+          ],
+          [
+            52.2825585,
+            8.0199641
+          ],
+          [
+            52.2825663,
+            8.0198699
+          ],
+          [
+            52.2825258,
+            8.0197757
+          ],
+          [
+            52.2823731,
+            8.0196356
+          ],
+          [
+            52.2823155,
+            8.019824
+          ],
+          [
+            52.282208,
+            8.0201092
+          ],
+          [
+            52.2820896,
+            8.0204199
+          ],
+          [
+            52.2820351,
+            8.0206007
+          ],
+          [
+            52.2820133,
+            8.0207076
+          ],
+          [
+            52.2820008,
+            8.0208451
+          ],
+          [
+            52.2820055,
+            8.0210081
+          ],
+          [
+            52.2819993,
+            8.0211736
+          ],
+          [
+            52.281979,
+            8.0213111
+          ],
+          [
+            52.2819525,
+            8.0215301
+          ],
+          [
+            52.2819198,
+            8.021693
+          ]
+        ]
+      },
+      {
+        "osm": 154013257,
+        "crop": "pasture",
+        "ring": [
+          [
+            52.2832019,
+            8.0212734
+          ],
+          [
+            52.2832104,
+            8.0212033
+          ],
+          [
+            52.2829774,
+            8.0211466
+          ],
+          [
+            52.282935,
+            8.0215798
+          ],
+          [
+            52.2829555,
+            8.0215852
+          ],
+          [
+            52.2828608,
+            8.0225526
+          ],
+          [
+            52.282882,
+            8.0225582
+          ],
+          [
+            52.2828797,
+            8.0225815
+          ],
+          [
+            52.2829112,
+            8.0225897
+          ],
+          [
+            52.2829153,
+            8.0225479
+          ],
+          [
+            52.2829845,
+            8.022559
+          ],
+          [
+            52.2831127,
+            8.02125
+          ]
+        ]
+      },
+      {
+        "osm": 157452725,
+        "crop": "meadow",
+        "ring": [
+          [
+            52.2838945,
+            8.0215122
+          ],
+          [
+            52.283805,
+            8.0223604
+          ],
+          [
+            52.2832773,
+            8.0222115
+          ],
+          [
+            52.2833669,
+            8.0213633
+          ]
+        ]
+      },
+      {
+        "osm": 367178538,
+        "crop": "meadow",
+        "ring": [
+          [
+            52.2822913,
+            8.0194316
+          ],
+          [
+            52.2814721,
+            8.0192156
+          ],
+          [
+            52.2814406,
+            8.0191582
+          ],
+          [
+            52.2810916,
+            8.0190574
+          ],
+          [
+            52.2810636,
+            8.0190834
+          ],
+          [
+            52.2807863,
+            8.020749
+          ],
+          [
+            52.2805664,
+            8.0227097
+          ],
+          [
+            52.2805336,
+            8.0229699
+          ],
+          [
+            52.2806051,
+            8.0229645
+          ],
+          [
+            52.2806286,
+            8.0226859
+          ],
+          [
+            52.280674,
+            8.0222204
+          ],
+          [
+            52.2807431,
+            8.0216504
+          ],
+          [
+            52.2808473,
+            8.0209233
+          ],
+          [
+            52.2809488,
+            8.0202043
+          ],
+          [
+            52.2810619,
+            8.01956
+          ],
+          [
+            52.2810852,
+            8.0194703
+          ],
+          [
+            52.2811345,
+            8.0194617
+          ],
+          [
+            52.2817046,
+            8.0193691
+          ],
+          [
+            52.2820074,
+            8.0193827
+          ]
+        ]
+      },
+      {
+        "osm": 25144634,
+        "crop": "sown",
+        "ring": [
+          [
+            52.2814495,
+            8.0230945
+          ],
+          [
+            52.2814967,
+            8.0230414
+          ],
+          [
+            52.2815457,
+            8.0226787
+          ],
+          [
+            52.2815789,
+            8.0225359
+          ],
+          [
+            52.2816121,
+            8.0223817
+          ],
+          [
+            52.2816349,
+            8.0222997
+          ],
+          [
+            52.2816896,
+            8.0221375
+          ],
+          [
+            52.281774,
+            8.0219399
+          ],
+          [
+            52.2818139,
+            8.0218243
+          ],
+          [
+            52.2818406,
+            8.0216926
+          ],
+          [
+            52.2818632,
+            8.0215595
+          ],
+          [
+            52.2818737,
+            8.0214606
+          ],
+          [
+            52.2818785,
+            8.0213473
+          ],
+          [
+            52.2818745,
+            8.0212339
+          ],
+          [
+            52.2818724,
+            8.0211352
+          ],
+          [
+            52.2818724,
+            8.0210159
+          ],
+          [
+            52.2818838,
+            8.0208984
+          ],
+          [
+            52.2819066,
+            8.0207922
+          ],
+          [
+            52.2819397,
+            8.0206561
+          ],
+          [
+            52.2819659,
+            8.0205405
+          ],
+          [
+            52.2820156,
+            8.0203474
+          ],
+          [
+            52.282089,
+            8.0201312
+          ],
+          [
+            52.2821346,
+            8.0200146
+          ],
+          [
+            52.2821996,
+            8.0198095
+          ],
+          [
+            52.2823111,
+            8.0194962
+          ],
+          [
+            52.2822913,
+            8.0194316
+          ],
+          [
+            52.2820074,
+            8.0193827
+          ],
+          [
+            52.2817046,
+            8.0193691
+          ],
+          [
+            52.2811345,
+            8.0194617
+          ],
+          [
+            52.2810852,
+            8.0194703
+          ],
+          [
+            52.2810619,
+            8.01956
+          ],
+          [
+            52.2809488,
+            8.0202043
+          ],
+          [
+            52.2808473,
+            8.0209233
+          ],
+          [
+            52.2807431,
+            8.0216504
+          ],
+          [
+            52.280674,
+            8.0222204
+          ],
+          [
+            52.2806286,
+            8.0226859
+          ],
+          [
+            52.2806051,
+            8.0229645
+          ]
+        ]
+      },
+      {
+        "osm": 154374663,
+        "crop": "meadow",
+        "ring": [
+          [
+            52.2820495,
+            8.0225238
+          ],
+          [
+            52.2820689,
+            8.0224948
+          ],
+          [
+            52.2819907,
+            8.0223067
+          ],
+          [
+            52.2820104,
+            8.0222813
+          ],
+          [
+            52.2819333,
+            8.0220913
+          ],
+          [
+            52.28193,
+            8.022042
+          ],
+          [
+            52.2818729,
+            8.0219222
+          ],
+          [
+            52.2818353,
+            8.0219863
+          ],
+          [
+            52.2817924,
+            8.0221015
+          ],
+          [
+            52.2817455,
+            8.0222274
+          ],
+          [
+            52.2817009,
+            8.0223831
+          ],
+          [
+            52.2816697,
+            8.0224915
+          ],
+          [
+            52.281645,
+            8.0226008
+          ],
+          [
+            52.2816227,
+            8.0227439
+          ],
+          [
+            52.2816037,
+            8.0228873
+          ],
+          [
+            52.2815905,
+            8.0229881
+          ],
+          [
+            52.2815791,
+            8.0230997
+          ],
+          [
+            52.2815722,
+            8.0232007
+          ],
+          [
+            52.2815885,
+            8.0232313
+          ],
+          [
+            52.2819929,
+            8.0233091
+          ],
+          [
+            52.28201,
+            8.0231652
+          ],
+          [
+            52.281977,
+            8.0231513
+          ],
+          [
+            52.2820006,
+            8.0230429
+          ],
+          [
+            52.2820346,
+            8.0229253
+          ],
+          [
+            52.2820674,
+            8.0228422
+          ],
+          [
+            52.2821159,
+            8.0227577
+          ],
+          [
+            52.282137,
+            8.0227282
+          ]
+        ]
+      },
+      {
+        "osm": 131849163,
+        "crop": "stubble",
+        "ring": [
+          [
+            52.2806708,
+            8.0231305
+          ],
+          [
+            52.280609,
+            8.0232112
+          ],
+          [
+            52.2805888,
+            8.0232772
+          ],
+          [
+            52.2805899,
+            8.0233785
+          ],
+          [
+            52.2806059,
+            8.023522
+          ],
+          [
+            52.2806624,
+            8.0237288
+          ],
+          [
+            52.2807232,
+            8.0239152
+          ],
+          [
+            52.2807711,
+            8.0240398
+          ],
+          [
+            52.2808423,
+            8.0242024
+          ],
+          [
+            52.2809582,
+            8.0243811
+          ],
+          [
+            52.2810578,
+            8.0245208
+          ],
+          [
+            52.2811599,
+            8.0246375
+          ],
+          [
+            52.2812521,
+            8.0247254
+          ],
+          [
+            52.2813589,
+            8.0248119
+          ],
+          [
+            52.2814339,
+            8.0248638
+          ],
+          [
+            52.2814962,
+            8.0249094
+          ],
+          [
+            52.2815232,
+            8.0248833
+          ],
+          [
+            52.2815646,
+            8.0246
+          ],
+          [
+            52.2815869,
+            8.024306
+          ],
+          [
+            52.2815775,
+            8.0240503
+          ],
+          [
+            52.2815415,
+            8.0237383
+          ],
+          [
+            52.2814587,
+            8.023329
+          ],
+          [
+            52.281439,
+            8.0232908
+          ]
+        ]
+      },
+      {
+        "osm": 154376109,
+        "crop": "meadow",
+        "ring": [
+          [
+            52.2835685,
+            8.025899
+          ],
+          [
+            52.2835409,
+            8.0263896
+          ],
+          [
+            52.2832183,
+            8.0262449
+          ],
+          [
+            52.2831464,
+            8.0258457
+          ],
+          [
+            52.2831183,
+            8.0257033
+          ],
+          [
+            52.2832194,
+            8.0255112
+          ],
+          [
+            52.2832367,
+            8.025265
+          ],
+          [
+            52.2832125,
+            8.0252056
+          ],
+          [
+            52.2832353,
+            8.0249848
+          ],
+          [
+            52.2830645,
+            8.0249377
+          ],
+          [
+            52.2830843,
+            8.024746
+          ],
+          [
+            52.2831298,
+            8.0247586
+          ],
+          [
+            52.2831447,
+            8.0246148
+          ],
+          [
+            52.2830563,
+            8.0245904
+          ],
+          [
+            52.2830726,
+            8.024427
+          ],
+          [
+            52.2831073,
+            8.0244583
+          ],
+          [
+            52.2831291,
+            8.0244774
+          ],
+          [
+            52.2831453,
+            8.0244895
+          ],
+          [
+            52.2831713,
+            8.0244975
+          ],
+          [
+            52.283189,
+            8.0245023
+          ],
+          [
+            52.2832183,
+            8.0245043
+          ],
+          [
+            52.2832402,
+            8.0245028
+          ],
+          [
+            52.2832593,
+            8.0245008
+          ],
+          [
+            52.2832748,
+            8.0244963
+          ],
+          [
+            52.2832905,
+            8.0244876
+          ],
+          [
+            52.283304,
+            8.0244774
+          ],
+          [
+            52.2833213,
+            8.0244639
+          ],
+          [
+            52.2833349,
+            8.0244514
+          ],
+          [
+            52.2833483,
+            8.0244432
+          ],
+          [
+            52.2833672,
+            8.0244388
+          ],
+          [
+            52.2834035,
+            8.024434
+          ],
+          [
+            52.2834324,
+            8.0244325
+          ],
+          [
+            52.2834688,
+            8.0244364
+          ],
+          [
+            52.2834993,
+            8.0244452
+          ],
+          [
+            52.283502,
+            8.0244686
+          ],
+          [
+            52.2834982,
+            8.0245025
+          ],
+          [
+            52.2834549,
+            8.0244941
+          ],
+          [
+            52.2834224,
+            8.0249436
+          ],
+          [
+            52.2833411,
+            8.0249304
+          ],
+          [
+            52.2833218,
+            8.0252136
+          ],
+          [
+            52.2832871,
+            8.0257223
+          ],
+          [
+            52.2832809,
+            8.0258238
+          ]
+        ]
+      },
+      {
+        "osm": 24733775,
+        "crop": "meadow",
+        "ring": [
+          [
+            52.2807416,
+            8.0261926
+          ],
+          [
+            52.2802585,
+            8.0261797
+          ],
+          [
+            52.2802435,
+            8.0261625
+          ],
+          [
+            52.2802038,
+            8.0256568
+          ],
+          [
+            52.2802014,
+            8.0252799
+          ],
+          [
+            52.2802331,
+            8.024859
+          ],
+          [
+            52.2802679,
+            8.0244813
+          ],
+          [
+            52.2803042,
+            8.0241649
+          ],
+          [
+            52.2804089,
+            8.0236722
+          ],
+          [
+            52.2804986,
+            8.0238299
+          ],
+          [
+            52.2806036,
+            8.0240555
+          ],
+          [
+            52.2807148,
+            8.0242597
+          ],
+          [
+            52.2808454,
+            8.024473
+          ],
+          [
+            52.2809902,
+            8.0246666
+          ],
+          [
+            52.2810788,
+            8.0247705
+          ],
+          [
+            52.2812414,
+            8.0249179
+          ],
+          [
+            52.2821587,
+            8.0256759
+          ],
+          [
+            52.282175,
+            8.0257582
+          ],
+          [
+            52.2821526,
+            8.0260938
+          ],
+          [
+            52.2821367,
+            8.0261387
+          ],
+          [
+            52.2821007,
+            8.0261664
+          ],
+          [
+            52.2820527,
+            8.0261718
+          ],
+          [
+            52.2820594,
+            8.0257799
+          ],
+          [
+            52.2815574,
+            8.0254703
+          ],
+          [
+            52.2807911,
+            8.0254395
+          ]
+        ]
+      },
+      {
+        "osm": 65372006,
+        "crop": "meadow",
+        "ring": [
+          [
+            52.2800355,
+            8.0239575
+          ],
+          [
+            52.2798673,
+            8.0232964
+          ],
+          [
+            52.2802489,
+            8.0240243
+          ],
+          [
+            52.2802591,
+            8.0241004
+          ],
+          [
+            52.2801899,
+            8.0248017
+          ],
+          [
+            52.2801508,
+            8.0254946
+          ],
+          [
+            52.2801271,
+            8.02553
+          ],
+          [
+            52.2798313,
+            8.0259585
+          ]
+        ]
+      },
+      {
+        "osm": 817151688,
+        "crop": "ploughed",
+        "ring": [
+          [
+            52.2820842,
+            8.0287842
+          ],
+          [
+            52.2820868,
+            8.0288134
+          ],
+          [
+            52.2820443,
+            8.0288972
+          ],
+          [
+            52.2820218,
+            8.0289246
+          ],
+          [
+            52.2820091,
+            8.0289302
+          ],
+          [
+            52.2819846,
+            8.0289351
+          ],
+          [
+            52.2820325,
+            8.028799
+          ]
+        ]
+      },
+      {
+        "osm": 368317533,
+        "crop": "ploughed",
+        "ring": [
+          [
+            52.2819515,
+            8.0297421
+          ],
+          [
+            52.2817372,
+            8.0297881
+          ],
+          [
+            52.2817588,
+            8.0300358
+          ],
+          [
+            52.2819667,
+            8.0299969
+          ]
+        ]
+      },
+      {
+        "osm": 386696527,
+        "crop": "pasture",
+        "ring": [
+          [
+            52.279385,
+            8.0298443
+          ],
+          [
+            52.2793949,
+            8.0310406
+          ],
+          [
+            52.2796389,
+            8.0310487
+          ],
+          [
+            52.2797354,
+            8.0304487
+          ],
+          [
+            52.2804166,
+            8.0304123
+          ],
+          [
+            52.2803792,
+            8.0297876
+          ]
+        ]
+      }
+    ]
   }
 }

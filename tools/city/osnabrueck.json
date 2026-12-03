@@ -36,7 +36,40 @@
       "follow": {
         "gpx": "tools/osnabrueck/matched.gpx",
         "fromM": 0,
-        "toM": 16887
+        "toM": 17137,
+        "via": [
+          [
+            52.27224,
+            8.05812
+          ],
+          [
+            52.27245,
+            8.05881
+          ],
+          [
+            52.27257,
+            8.05969
+          ],
+          [
+            52.27267,
+            8.05999
+          ],
+          [
+            52.27229,
+            8.05987
+          ],
+          [
+            52.27205,
+            8.05971
+          ]
+        ],
+        "hold": [
+          [
+            10384,
+            10805
+          ]
+        ],
+        "why_hold": "the Hauptbahnhof detour (3 Dec) adds 421 m to the matched line: held out of the 250 m waypoint grid so the rest of the line is followed exactly as before"
       },
       "why": "the ride's line is tools/build_osnabrueck.py's (the user's run, BRouter-matched): followed street by street, the outbound leg only (lake loop, stick, east loop); the way back retraces the stick (catalog retrace)"
     }
@@ -128,5 +161,131 @@
         ]
       ]
     }
-  ]
+  ],
+  "routeFillets": [
+    {
+      "lat": 52.271705,
+      "lon": 8.0574,
+      "radiusM": 15,
+      "why": "Heinrich-Heine-Straße onto the Rad-Boulevard (10.16 km, 63°)"
+    },
+    {
+      "lat": 52.27145,
+      "lon": 8.0593,
+      "radiusM": 14,
+      "why": "the Bruchstraße cycle path onto the river path (10.50 km, 80°)"
+    },
+    {
+      "lat": 52.278311,
+      "lon": 8.118938,
+      "radiusM": 12,
+      "why": "the east loop's corner (15.89 km): its rounding depended on the line's 2 m sampling (the clearance from the corner house), and the detour's extra metres cut it to a 7.3 m radius (test/smooth-turns.test.mjs, limit 7.5 m). Drawn as an arc"
+    },
+    {
+      "lat": 52.2763151,
+      "lon": 8.1197223,
+      "radiusM": 12,
+      "why": "[osn-v2f] off Burg Gretesch into the Schoeller works' main gate"
+    },
+    {
+      "lat": 52.2750934,
+      "lon": 8.1200747,
+      "radiusM": 14,
+      "why": "[osn-v2f] the yard under the mill tower onto the works road along the mill's front (way 131923375)"
+    },
+    {
+      "lat": 52.2713026,
+      "lon": 8.1206032,
+      "radiusM": 14,
+      "why": "[osn-v2f] the long hall's south yard onto the path south of the works"
+    },
+    {
+      "lat": 52.2712846,
+      "lon": 8.1185258,
+      "radiusM": 13,
+      "why": "[osn-v2f] the path south of the works onto Gerhard-Schoeller-Straße (~15.9 km): the Schoeller detour moved the line's 2 m sampling here and the corner's rounding fell to 7.4 m (test/smooth-turns.test.mjs, limit 7.5 m). Drawn as an arc"
+    }
+  ],
+  "routeFilletsWhy": "[osn-v2c] the Hauptbahnhof detour's corners (3 Dec) were mapped footway corners the line's rolling mean left at 8-10 m radius; roadAlign.turns then cut them, and the drawn road came out 23 m (0.14 %) shorter than the ride (test/smooth-turns.test.mjs). Drawn as arcs in the line itself: the rider rides the curve the road is drawn on",
+  "routeCurves": [
+    {
+      "from": [
+        52.2724283,
+        8.0587324
+      ],
+      "to": [
+        52.2720869,
+        8.0597307
+      ],
+      "handleM": [
+        20,
+        20
+      ],
+      "why": "Theodor-Heuss-Platz: along the forecourt towards the Hauptbahnhof's entrance and round onto the Bruchstraße cycle path (10.30-10.45 km). The mapped footways jog round bus stand 1's shelter and meet in a 125° spike 40 m before the entrance: drawn as one curve over the open square, between the shelter (OSM 312236670) and Battle Drums (node 8219402546, 6 m off); the handles set the detour's length (+200.0 m: the samples after it fall where main's did)",
+      "through": [
+        52.2725945,
+        8.0596867
+      ],
+      "throughHeadingDeg": 105,
+      "throughHandle": 0.356
+    },
+    {
+      "from": [
+        52.2749856,
+        8.1202215
+      ],
+      "to": [
+        52.2742221,
+        8.1205004
+      ],
+      "handleM": [
+        30,
+        30
+      ],
+      "why": "[osn-v2f] the works road along the mill's east front (way 131923375, 15.38-15.47 km): its mapped nodes jog round the building fronts (±30° on consecutive 10 m pieces, course QC path-jog): drawn as one curve within the road"
+    }
+  ],
+  "syntheticWays": [
+    {
+      "name": "Schoeller lawn lane",
+      "gpx": "tools/osnabrueck/matched.gpx",
+      "fromM": 15390,
+      "toM": 15579,
+      "tags": {
+        "service": "works"
+      },
+      "why": "[osn-v2f] the works lane from the gate forecourt down through the Schoeller lawn and the yard under the mill tower to the works road (way 131923375): not in OSM; the Esri World Imagery and Wikimedia aerials, the lane in felix-schoeller.com's 2024 visit photo. Ridden on the event day (owner, 3 Dec)"
+    },
+    {
+      "name": "Schoeller south yard",
+      "gpx": "tools/osnabrueck/matched.gpx",
+      "fromM": 15969,
+      "toM": 16019,
+      "tags": {
+        "service": "works"
+      },
+      "why": "[osn-v2f] the long hall's south yard (way 131923379's end) across the siding onto the path south of the works (way 396480715): asphalt on the aerials, not mapped as a way"
+    }
+  ],
+  "syntheticWaysWhy": "[osn-v2f] the Schoeller campus detour (tools/build_osnabrueck.py DETOURS 'east'): the line's two unmapped pieces, routed as ways",
+  "keepBuildings": [
+    166373755,
+    131922721,
+    207413952,
+    207413968,
+    207591343,
+    207591349,
+    207591355,
+    207591356,
+    207591365,
+    207591366,
+    208014408,
+    211292200,
+    484703804,
+    651084357,
+    651084358,
+    651084374,
+    651084385
+  ],
+  "keepBuildingsWhy": "[osn-v2f] the Schoeller campus detour moved the line ~50 m west of Burg Gretesch: these 16 houses east of it fell out of buildingRadiusM and the works' outline (131922721, drawn by the schoeller kit) under the route; kept so the building list (and every building's style, keyed by its index) stays as it was"
 }

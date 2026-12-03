@@ -38,7 +38,34 @@ MAX_DEV_M = 30        # the matched line must stay this close to the run
 PROFILES = ('trekking', 'shortest', 'hiking-mountain')
 # (user, 2 Dec: "Modify to go past the Dom too") off the run on purpose: run points SKIP replaced by VIA — from the
 #  Marktplatz on east into the Domhof, past the Dom's west front and the Theater, back onto the run on its way south
-DETOURS = {'stick': [{'skip': (360, 370), 'via': [(52.27772, 8.04418), (52.27697, 8.04460), (52.27702, 8.04530), (52.27651, 8.04541)]}]}
+DETOURS = {'stick': [{'skip': (360, 370), 'via': [(52.27772, 8.04418), (52.27697, 8.04460), (52.27702, 8.04530), (52.27651, 8.04541)]},
+                     # (user, 3 Dec: "Ride past the front please") off the Hase path at the Konrad-Adenauer-Ring, up
+                     #  Heinrich-Heine-Straße and the Rad-Boulevard onto Theodor-Heuss-Platz, along the forecourt
+                     #  walk before the Hauptbahnhof's entrance, and down the Bruchstraße cycle path to the river
+                     #  path before the rail underpass (up one street, down another 60–80 m east: no doubling back)
+                     #  (BRouter won't cross the forecourt — a pedestrian and bus square — so the line is drawn
+                     #   through the vias as given, 'direct'; build_city's follow leg then routes it on the square's
+                     #   ways; tools/city/osnabrueck.json "via" pins it there)
+                     {'skip': (520, 529), 'direct': True,
+                      'via': [(52.27224, 8.05812), (52.27245, 8.05881), (52.27257, 8.05969), (52.27267, 8.05999), (52.27229, 8.05987), (52.27205, 8.05971), (52.27150, 8.05935)]}],
+           # [osn-v2f] (owner, 3 Dec: "a detour through the Schoeller campus … past the tower and the flags … along the
+           #  outside of the mill"; an event day, so the works roads are ridden) off Burg Gretesch (K 18) at the works'
+           #  main gate (OSM way 131923363, by the gatehouse 131923370), across the gate forecourt, down the lane through
+           #  the Schoeller lawn (unmapped: the Esri / Wikimedia aerials; the lane in the Ministerpräsident's visit photo,
+           #  felix-schoeller.com 2024), through the yard between the old stone block and the mill tower (the logo's
+           #  windmill tower) under the chimney (node 3152695261), onto the works road along the mill's east front
+           #  (way 131923375) and on down the long hall's east side (way 131923379) to its south yard, across the siding
+           #  onto the path south of the works (way 396480715) where the loop went before. (The lane's vias are set 8 m
+           #  west of its centre: the city line's fairing pulls this westward bump 8 m east, onto the lane.) Run points 760–784 (K 18
+           #  south of the gate, 685 m) are replaced; no U-turn (right off the K 18, left turns down the mill's front)
+           'east': [{'skip': (760, 784), 'direct': True,
+                     'via': [(52.2762343, 8.1192819), (52.2761175, 8.1189589), (52.2759648, 8.1187974), (52.2755785, 8.1189736),
+                             (52.2751922, 8.1191791), (52.2751114, 8.1194287), (52.2750934, 8.119781), (52.2751024, 8.1200747),
+                             (52.2750126, 8.1201774), (52.2748239, 8.1205151), (52.2746622, 8.1206472), (52.2744646, 8.1206032),
+                             (52.2741951, 8.120471), (52.2734315, 8.1203389), (52.2731082, 8.1202802), (52.2730363, 8.1202655),
+                             (52.2729195, 8.1202361), (52.2727848, 8.1200893), (52.272641, 8.1201481), (52.2722458, 8.1203976),
+                             (52.2719134, 8.1205591), (52.2717787, 8.1205738), (52.271617, 8.1206179), (52.2714373, 8.1206325),
+                             (52.2712756, 8.1206536)]}]}
 #  (the Domhof before the Dom's west towers, Kleine Domsfreiheit along its south flank, Schwedenstraße past the
 #   Theater's east side, onto the run again at Nikolaiort)
 
@@ -83,7 +110,7 @@ def waypoints(run, i0, i1, detours=()):
         acc += bpr.haversine(run[i - 1], run[i])
         d = next((d for d in detours if d['skip'][0] <= i <= d['skip'][1]), None)
         if d:   # (the run's own waypoint grid kept either side: the matching elsewhere doesn't move)
-            if i == d['skip'][0]: out += [(la, lo, True) for la, lo in d['via']]
+            if i == d['skip'][0]: out += [(la, lo, 'direct' if d.get('direct') else True) for la, lo in d['via']]
             if acc >= WP_M: acc = 0.0
             continue
         if acc >= WP_M or i == i1 or any(i == d['skip'][0] - 1 or i == d['skip'][1] + 1 for d in detours):
@@ -100,6 +127,11 @@ def match(run, name, i0, i1):
     for k in range(len(wps) - 1):
         best = None
         forced = wps[k][2] or wps[k + 1][2]
+        if wps[k][2] == 'direct' and wps[k + 1][2] == 'direct':   # (a drawn detour: the straight leg, every ~3 m)
+            a, b = wps[k][:2], wps[k + 1][:2]; n = max(1, int(bpr.haversine(a, b) / 3))
+            leg = [(a[0] + (b[0] - a[0]) * t / n, a[1] + (b[1] - a[1]) * t / n) for t in range(n + 1)]
+            line += leg if not line else leg[1:]
+            continue
         for prof in (('shortest',) + PROFILES if forced else PROFILES):   # (a detour: the shortest way between its vias)
             leg = brouter(f'{name}-{k}', [w[:2] for w in wps[k:k + 2]], prof)
             dev = max_dev(leg, [w[:2] for w in wps[k:k + 2]]) if forced else max_dev(leg, ref)

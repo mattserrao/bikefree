@@ -20,6 +20,13 @@ import { riverfrontGroundJob } from './riverfront.js';   // [s1-riverfront]
 // [6.5] pond: hill water at its own level (the city data's "ponds", build_city.py): not the rivers' water
 export const LAND = { paved: 0, grass: 1, woods: 2, water: 3, building: 4, sand: 5, plaza: 6, outside: 7, yards: 8, pond: 9 };
 const LAND_COLORS = ['#8d8a84', '#77985a', '#4d6a3a', '#6c6a5e', '#7d786f', '#b5a684', '#b4ada0', '#6d8252', '#7c8c5f', '#6f7a58'];
+// [osn-v2b] scene `fields`: mid-October crops (sRGB): wheat or barley stubble, ploughed earth, maize stubble (straw on
+// earth), winter wheat just up (brown with a green haze), pasture, rough autumn grass (meadow), an orchard's grass, the Weltacker's beds and wood chips
+const FIELD_COLORS = { stubble: '#b09660', ploughed: '#6a4e36', maize: '#8c7650', sown: '#6c6a40', pasture: '#62843f', meadow: '#7c8244', orchard: '#6c8446', weltacker: '#76683f' };
+/** [osn-v2e] each crop's code in the fields' raster (surfaces.js BF_FIELDS draws them; rough: fields.meadows' open grass). */
+export const FIELD_CODES = { ploughed: 1, stubble: 2, maize: 3, sown: 4, pasture: 5, meadow: 6, orchard: 7, weltacker: 8, rough: 9 };
+const FIELD_RGB = Object.fromEntries(Object.entries(FIELD_COLORS).map(([k, c]) => [k, [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16))]));
+const FIELD_HEX = (rgb, f) => '#' + rgb.map((v) => Math.max(0, Math.min(255, Math.round(v * f))).toString(16).padStart(2, '0')).join('');
 /** [6.5] (F131) How a pond's bank is built, by kind: `rim` the bank's top over the water, `wall` a stone edge (a
  *  reservoir's or a basin's coping) rather than a sloping earth bank. */
 export const POND_KINDS = {
@@ -27,6 +34,22 @@ export const POND_KINDS = {
 };
 /** The ground a pond holds (metres out from its edge): raised to its bank, easing back to the hillside. */
 const POND_BANK_M = 9;
+
+/** [osn-v2e] A field's rows' bearing (0–π, quantised as the raster keeps it): the long side of the smallest box round its
+ *  ring (rotating calipers over its edges) — a plough or a drill runs the long way. */
+function rowBearing(r) {
+  let best = null;
+  for (let i = 0; i < r.length; i++) {
+    const p = r[i], q = r[(i + 1) % r.length], len = Math.hypot(q.x - p.x, q.z - p.z); if (len < .5) continue;
+    const ux = (q.x - p.x) / len, uz = (q.z - p.z) / len;
+    let a0 = Infinity, a1 = -Infinity, b0 = Infinity, b1 = -Infinity;
+    for (const t of r) { const a = t.x * ux + t.z * uz, b = -t.x * uz + t.z * ux; a0 = Math.min(a0, a); a1 = Math.max(a1, a); b0 = Math.min(b0, b); b1 = Math.max(b1, b); }
+    const ar = (a1 - a0) * (b1 - b0), long = a1 - a0 >= b1 - b0 ? Math.atan2(uz, ux) : Math.atan2(ux, -uz);
+    if (!best || ar < best.ar) best = { ar, ang: long };
+  }
+  const ang = (((best?.ang || 0) % Math.PI) + Math.PI) % Math.PI;
+  return (Math.round(ang / Math.PI * 255) & 255) / 255 * Math.PI;
+}
 
 const decode = (text, Type) => {
   const bytes = Uint8Array.from(atob(text), (c) => c.charCodeAt(0));
@@ -621,6 +644,102 @@ export function* makeCityLandscapeJob(config, proj, index, route) {
     }
     return set;
   })() : null;
+  // [osn-v2b] scene `fields`: { list: [{ osm, crop, ring: [[lat, lon]…] }], why } — the map's farmland and meadows drawn
+  // as fields in their autumn crop instead of the lawn colour of the land grid's "grass": the ground's colour inside each
+  // ring (FIELD_COLORS) and no kit trees or shrubs in them (the fields' hedges and tree rows are the hero's, osnabrueck/
+  // west.js, which reads fieldAt). No `fields`: nothing changes
+  const fieldList = (config.fields?.list || []).map((f, k) => {
+    const ring = f.ring.map(([la, lo]) => proj.toLocal(la, lo));
+    let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+    for (const q of ring) { x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x); z0 = Math.min(z0, q.z); z1 = Math.max(z1, q.z); }
+    return { ...f, k, ring, rowAngle: rowBearing(ring), bb: [x0, x1, z0, z1], tone: .93 + .14 * (((h) => h - Math.floor(h))(Math.sin((f.osm || k) * 1.731) * 43758.5)) };
+  });
+  const fieldAt = fieldList.length ? (x, z) => {
+    for (const f of fieldList) {
+      if (x < f.bb[0] || x > f.bb[1] || z < f.bb[2] || z > f.bb[3]) continue;
+      let inside = false; const r = f.ring;
+      for (let i = 0, j = r.length - 1; i < r.length; j = i++) if ((r[i].z > z) !== (r[j].z > z) && x < (r[j].x - r[i].x) * (z - r[i].z) / (r[j].z - r[i].z) + r[i].x) inside = !inside;
+      if (inside) return f;
+    }
+    return null;
+  } : null;
+  // fields.meadows [{fromM, toM, reachM}]: the rest of the lawn ("grass" land) by the ride over those outbound metres
+  // drawn as the open country's rough autumn grass (FIELD_COLORS.meadow), not a park's mown green
+  const meadowRuns = config.fields?.meadows || [];
+  const meadowReach = meadowRuns.length ? Math.max(...meadowRuns.map((m) => m.reachM || 300)) : 0;
+  const meadowAt = meadowRuns.length ? (x, z) => {
+    if (landCell(x, z) !== LAND.grass) return false;
+    const r = broad.nearest(x, z, meadowReach);
+    if (!r) return false;
+    const s = route.dist[samples[r.i]];
+    return meadowRuns.some((m) => s >= m.fromM && s <= m.toM && r.d <= (m.reachM || 300));
+  } : () => false;
+  // [osn-v2e] the fields as a raster for the ground's shader (surfaces.js BF_FIELDS): 1 m cells over the fields' box,
+  // R the crop's code (FIELD_CODES; 0: not a field), G the rows' bearing (the long side of the field's smallest box:
+  // a plough or a drill runs the long way; 0–255 → 0–π), B the distance in from the field's edge (0.1 m), A a hash of the way
+  const fieldRaster = fieldAt ? () => {
+    const C = 1, pad = 40;
+    let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+    for (const f of fieldList) { x0 = Math.min(x0, f.bb[0]); x1 = Math.max(x1, f.bb[1]); z0 = Math.min(z0, f.bb[2]); z1 = Math.max(z1, f.bb[3]); }
+    x0 = Math.floor(x0 - pad); z0 = Math.floor(z0 - pad);
+    const w = Math.ceil((x1 + pad - x0) / C), h = Math.ceil((z1 + pad - z0) / C), px = new Uint8Array(w * h * 4);
+    const fill = (f, code, hs) => {
+      const r = f.ring;
+      const g = Math.round(f.rowAngle / Math.PI * 255) & 255;
+      const j0 = Math.max(0, Math.floor((f.bb[2] - z0) / C)), j1 = Math.min(h - 1, Math.ceil((f.bb[3] - z0) / C));
+      for (let j = j0; j <= j1; j++) {
+        const z = z0 + (j + .5) * C, xs = [];
+        for (let i = 0, k = r.length - 1; i < r.length; k = i++) if ((r[i].z > z) !== (r[k].z > z)) xs.push(r[i].x + (r[k].x - r[i].x) * (z - r[i].z) / (r[k].z - r[i].z));
+        xs.sort((a, b) => a - b);
+        for (let n = 0; n + 1 < xs.length; n += 2) {
+          for (let i = Math.max(0, Math.ceil((xs[n] - x0) / C - .5)); i < w && x0 + (i + .5) * C < xs[n + 1]; i++) {
+            const o = (j * w + i) * 4; px[o] = code; px[o + 1] = g; px[o + 2] = 255; px[o + 3] = hs;
+          }
+        }
+      }
+    };
+    fieldList.forEach((f) => fill(f, FIELD_CODES[f.crop] || 0, Math.floor((((h) => h - Math.floor(h))(Math.sin((f.osm || f.k) * 7.13) * 43758.5)) * 255)));
+    // the distance in from each edge (to 25.5 m), on the cells of the field it borders
+    for (const f of fieldList) {
+      const r = f.ring;
+      for (let i = 0, k = r.length - 1; i < r.length; k = i++) {
+        const a = r[k], b = r[i], ex = b.x - a.x, ez = b.z - a.z, l2 = ex * ex + ez * ez || 1;
+        const ia = Math.max(0, Math.floor((Math.min(a.x, b.x) - 26 - x0) / C)), ib = Math.min(w - 1, Math.ceil((Math.max(a.x, b.x) + 26 - x0) / C));
+        const ja = Math.max(0, Math.floor((Math.min(a.z, b.z) - 26 - z0) / C)), jb = Math.min(h - 1, Math.ceil((Math.max(a.z, b.z) + 26 - z0) / C));
+        for (let j = ja; j <= jb; j++) for (let ii = ia; ii <= ib; ii++) {
+          const o = (j * w + ii) * 4; if (!px[o]) continue;
+          const x = x0 + (ii + .5) * C, z = z0 + (j + .5) * C, t = Math.max(0, Math.min(1, ((x - a.x) * ex + (z - a.z) * ez) / l2));
+          const d = Math.min(255, Math.round(Math.hypot(a.x + ex * t - x, a.z + ez * t - z) * 10));
+          if (d < px[o + 2]) px[o + 2] = d;
+        }
+      }
+    }
+    // the rest of the open grass by the ride (fields.meadows): meadow, on a 6 m grid (no edge, no rows)
+    // (the lawn, the yards' and the hills' cover, and the paved cells of the path's own line: no hard-edged patch of
+    //  another ground at the path's verge)
+    const openAt = (x, z) => {
+      const c = landCell(x, z);
+      if (c === LAND.water || c === LAND.pond || c === LAND.building || c === LAND.woods) return false;
+      const r = broad.nearest(x, z, meadowReach);
+      if (!r || ((c === LAND.paved || c === LAND.plaza || c === LAND.sand) && r.d > 14)) return false;
+      const s = route.dist[samples[r.i]];
+      return meadowRuns.some((m) => s >= m.fromM && s <= m.toM && r.d <= (m.reachM || 300));
+    };
+    if (meadowRuns.length) for (let j = 0; j < h; j += 6) for (let i = 0; i < w; i += 6) {
+      if (!openAt(x0 + (i + 3) * C, z0 + (j + 3) * C)) continue;
+      for (let jj = j; jj < Math.min(h, j + 6); jj++) for (let ii = i; ii < Math.min(w, i + 6); ii++) {
+        const o = (jj * w + ii) * 4; if (px[o]) continue;
+        px[o] = FIELD_CODES.rough; px[o + 2] = 0;
+      }
+    }
+    return { data: px, w, h, x0, z0, cell: C };
+  } : null;
+  const fieldColor = fieldAt ? (x, z) => {
+    const f = fieldAt(x, z) || (meadowAt(x, z) ? { crop: 'meadow', k: 99, tone: 1 } : null), base = f && FIELD_RGB[f.crop];
+    if (!base) return null;
+    const n = .94 + .12 * (((h) => h - Math.floor(h))(Math.sin(x * .0731 + z * .1173) * 24634.6) * .5 + .5 * Math.sin(x * .021 + z * .017 + f.k));
+    return FIELD_HEX(base, f.tone * n);
+  } : null;
   const L = {
     kind: 'city', city: true, data, decoded: D, level, wallAt, shoreWalls, outer: OW && { x0: T.x0, z0: T.z0, x1: T.x1, z1: T.z1, water: outerWater, mask: OW }, hasOcean: false, coastSide: 1,
     coast: [{ x: -1e5, z: 0 }, { x: -1e5, z: 1 }], coastX: () => -1e5, inlandAt: () => 1e4,
@@ -629,9 +748,10 @@ export function* makeCityLandscapeJob(config, proj, index, route) {
     heightAt, baseHeight, terrainAt, bridgeAt, waterLevelAt, landAt: landCell, waterAt, routeKindAt, routeBridges, broad,
     isWater: (x, z, height) => (waterAt(x, z) > .35 && height < level + .6) || (((pd) => !!pd && height < pd.p.level + .6)(pondAt(x, z))),
     ponds: D.ponds, pondAt,   // [6.5] (F131) hill water at its own level
-    colorAt: (x, z) => LAND_COLORS[landCell(x, z)] || null,
+    colorAt: fieldColor ? (x, z) => fieldColor(x, z) || LAND_COLORS[landCell(x, z)] || null : (x, z) => LAND_COLORS[landCell(x, z)] || null,
+    ...(fieldAt ? { fieldAt, fields: fieldList, fieldRaster } : {}),   // [osn-v2b] scene fields; [osn-v2e] fieldRaster: the ground shader's
     /** Trees and shrubs from the shared kit grow only in parks, woods and the hills beyond. */
-    canPlant: (x, z) => { const c = landCell(x, z); return c === LAND.woods || c === LAND.outside || (c === LAND.grass && ((x * 13 + z * 7) & 3) === 0) || (c === LAND.yards && yardTree(x, z)); },   // [s4-section] yards
+    canPlant: (x, z) => { if (fieldAt && fieldAt(x, z)) return false; const c = landCell(x, z); return c === LAND.woods || c === LAND.outside || (c === LAND.grass && ((x * 13 + z * 7) & 3) === 0) || (c === LAND.yards && yardTree(x, z)); },   // [s4-section] yards
     ...(fineCells ? { fineGroundAt: (x, z) => fineCells.has(`${Math.floor(x / 96)},${Math.floor(z / 96)}`) } : {}),
     routeDist, streetAt, streetsNear, groundClearPoints,   // [w2-align] groundClearPoints, groundDrapeFixed/Last
     // the route's bank and verge (not under its bridges and viaducts, 10 m in from their ends: the ground there is the streets' below)

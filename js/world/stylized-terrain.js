@@ -37,6 +37,7 @@ import { Cables } from './toolbox/structures/cables.js';
 import { Dams } from './toolbox/structures/dam.js';
 import { RaceDay } from './toolbox/life/race-day.js';
 import { EventDay } from './toolbox/life/event-day.js';   // [osnabrueck] a city on event day
+import { RouteWoods } from './toolbox/vegetation/route-woods.js';   // [osn-v2a] a scene's routeWoods: broadleaf woods from the map's land use
 import { HairpinWalls } from './toolbox/structures/hairpin-walls.js';
 import { Boards } from './toolbox/roadside/boards.js';
 import { PHONE_UA } from './graph/device.js';
@@ -107,6 +108,14 @@ export class StylizedTerrain {
     if (this.landscape.fogField) { if (this.landscape.fogFieldJob) yield* this.landscape.fogFieldJob(); this._makeRiverMask(); }
     if (due()) yield;
     this.inlandAt = this.landscape.inlandAt || ((x, z) => x - this.landscape.coastX(z));
+    // [osn-v2a] scene "routeWoods": the broadleaf woods along the park and forest paths, from the map's land use
+    // (toolbox/vegetation/route-woods.js): their floor in the ground's colour, the crowd kept out of them (woodsAt)
+    if (this.config.routeWoods?.areas) {
+      const W = this.routeWoods = new RouteWoods(this.config.routeWoods, { route: this.route, index: routeIndex, proj, landscape: this.landscape, heightAt: (x, z) => this.landscape.heightAt(x, z), city: () => this.city });
+      const prev = this.landscape.colorAt;
+      if (W.floor) this.landscape.colorAt = (x, z) => W.floorAt(x, z) || prev?.(x, z) || null;
+      this.landscape.woodsAt = (x, z) => W.woodsAt(x, z);
+    }
     this.lookoutFootprints = (this.config.lookouts || []).map((l) => ({ ...l,
       ...roadFrame(this.route, routeIndex, l.atM, (l.side === 'inland' ? -1 : 1) * (3.5 + l.widthM / 2)) }));
     // (a city's areas share one set: the weather and the time drive them all — PLAN 5.4)
@@ -151,7 +160,14 @@ export class StylizedTerrain {
     // [route-perf] no discard in the ground's shader where nothing needs one (no subway holes, no real far horizon to
     // fade into): a discarding shader keeps the GPU from skipping hidden ground (surfaces.js opts.noCut)
     const noCut = !this.config.subway && this.config.realHorizon === false;
-    this.groundMaterial = makeGroundMaterial(this.config.palette, this.config, this.farUniform, this.canopyUniform, this.uniforms, this.vista, this._vkAttr(), { noCut });
+    // [osn-v2e] scene `fields` (a city's landscape.fieldRaster): the fields' crops and rows in the ground's shader
+    const fr = this.landscape.fieldRaster?.(), fields = fr && (() => {
+      const tex = new THREE.DataTexture(fr.data, fr.w, fr.h, THREE.RGBAFormat);
+      tex.magFilter = tex.minFilter = THREE.NearestFilter; tex.generateMipmaps = false; tex.needsUpdate = true;
+      this._fieldTex = tex;   // (freed in dispose())
+      return { tex, box: [fr.x0, fr.z0, fr.cell] };
+    })();
+    this.groundMaterial = makeGroundMaterial(this.config.palette, this.config, this.farUniform, this.canopyUniform, this.uniforms, this.vista, this._vkAttr(), { noCut, ...(fields ? { fields } : {}) });
     this._makeOcean();
     if (due()) yield;
     this._makeClouds();
@@ -943,6 +959,7 @@ export class StylizedTerrain {
       else if (pick < .69) { const rs = .5 + rand() * 1.4; add(`rock${Math.floor(rand() * 2)}`, x, y - .3 - slope * rs * 1.2, z, rs); }
       else if (detailed && pick < .79) add('grass', x, y - .08, z, .9 + rand());
     }
+    if (!coverOnly && te && this.routeWoods) for (const t of this.routeWoods.tile(cx, cz, size)) engineTrees.push(t);   // [osn-v2a]
     if (coverOnly && !this.landscape.city) {
       // A denser verge reads from the bike without filling distant hills with
       // tiny meshes. These placements remain deterministic across quality tiers.
@@ -1322,9 +1339,14 @@ export class StylizedTerrain {
         else if (common.understory?.[sp] && kit.understory[name]) kit.understory[name] = common.understory[sp];
       }
     }
+    // [osn-v2a] the route woods' grown species (upstate-trees.js; one form each), as rw_<name>: the scene's own trees keep theirs
+    if (this.routeWoods) {
+      const grown = makeUpstateTrees({ only: new Set(this.routeWoods.species), shapes: false });
+      for (const [name, sp] of Object.entries(grown.species)) { kit.species[`rw_${name}`] = sp; this.routeWoods.stages[name] = sp.variants.length; }
+    }
     // ([zwift-look] a scene's near band — "trees": { "nearM" } — its trees inside it drawn as their grown models)
     const phone = typeof navigator !== 'undefined' && PHONE_UA.test(navigator.userAgent || '');   // ([review 27 Nov] W15: graph/device.js)
-    this._te = new TreeEngine({ renderer: this.renderer, parent: this.group, quality: this.qualityKey, uTime: this.uniforms.uTime, lights, kit, shadows: !!this.quality.shadows, near: (phone ? .6 : 1) * (this.config.trees?.nearM || 0), scene: this.scene, releaseModels: true });   // ([vivid routes] the cards baked under the sky's light, as the maps')
+    this._te = new TreeEngine({ renderer: this.renderer, parent: this.group, quality: this.qualityKey, uTime: this.uniforms.uTime, lights, kit, shadows: !!this.quality.shadows, near: (phone ? .6 : 1) * (this.config.trees?.nearM || this.config.routeWoods?.nearM || 0), nearMarked: !this.config.trees?.nearM && !!this.config.routeWoods?.nearM, scene: this.scene, releaseModels: true });   // ([vivid routes] the cards baked under the sky's light, as the maps')
     return this._te;
   }
 
@@ -1432,6 +1454,7 @@ export class StylizedTerrain {
   }
   get loadingCount() { return this.stats.loading; }
   dispose() {
+    this._fieldTex?.dispose(); this._fieldTex = null;
     this._te?.dispose(); this._te = null;
     this.disposed = true;
     if (!this.group) return;   // [F30] (a build released before it began)

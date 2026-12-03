@@ -125,6 +125,16 @@ export async function loadRouteScene(route, fetcher = fetch) {
       if (scene.places.format !== 'bikefree-places-1') throw new Error('Unsupported places format');
     } catch (err) { console.warn('Places could not load', err); scene.places = null; }
   }
+  if (scene.routeWoods?.areasFile) {
+    // [osn-v2a] the land use along a route's park and forest paths (tools/osnabrueck/lake_woods.py): the route woods' map
+    try {
+      const data = await fetcher(new URL(`../${scene.routeWoods.areasFile}`, import.meta.url));
+      if (!data.ok) throw new Error(`woods ${data.status}`);
+      const w = await data.json();
+      if (w.format !== 'bikefree-woods-1') throw new Error('Unsupported woods format');
+      scene.routeWoods = { ...scene.routeWoods, areas: w.areas };
+    } catch (err) { console.warn('Route woods could not load', err); }
+  }
   route.scene = scene;
   return route;
 }

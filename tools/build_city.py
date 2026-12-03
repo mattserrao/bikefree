@@ -211,10 +211,22 @@ def follow_leg(leg, nodes):
                     d_ = math.hypot((p[0] - q_[0]) * ky, (p[1] - q_[1]) * kx)
                     if d_ < best: best = d_
         return best
-    wps, acc = [['follow 0 m', *line[0]]], 0.0
+    wps, acc, at = [['follow 0 m', *line[0]]], 0.0, [0]
+    # ([follow] "hold" [[fromM, toM]]: the waypoint grid doesn't count those metres of the line — a detour added
+    #  to the line, so the waypoints after it fall where they did before it and the rest of the route is unchanged)
+    hold, m_ = f.get('hold', ()), a0
     for i in range(1, len(line)):
-        acc += hv(line[i - 1], line[i])
-        if acc >= 250 or i == len(line) - 1: wps.append([f'follow {a0 + sum(hv(line[j - 1], line[j]) for j in range(1, i + 1)):.0f} m', *line[i]]); acc = 0.0
+        step = hv(line[i - 1], line[i]); m_ += step
+        if not any(h0 <= m_ <= h1 for h0, h1 in hold): acc += step
+        if acc >= 250 or i == len(line) - 1: wps.append([f'follow {m_:.0f} m', *line[i]]); at.append(i); acc = 0.0
+    # ([follow] Osnabrück, 3 Dec: a short loop off the line — the Hauptbahnhof forecourt — is narrower than the 250 m
+    #  waypoint grid, and the router cut across its neck: "via" [[lat, lon], …] adds waypoints, each at its own place
+    #  along the line)
+    for k, (la, lo) in enumerate(f.get('via', ())):
+        i = min(range(len(line)), key=lambda j: hv(line[j], (la, lo)))
+        pos = next((n for n, a in enumerate(at) if a > i), len(at))
+        if pos == 0 or (pos < len(at) and at[pos] == i): continue
+        wps.insert(pos, [f'follow via {k}', la, lo]); at.insert(pos, i)
     return {**leg, 'waypoints': wps}, near
 
 
@@ -285,7 +297,7 @@ class Router:
             near = None
             if leg.get('follow'): leg, near = follow_leg(leg, self.nodes)
             for wp in leg['waypoints']:
-                n, d = self.snap((wp[1], wp[2]), wp[3] if len(wp) > 3 else None, near)
+                n, d = self.snap((wp[1], wp[2]), wp[3] if len(wp) > 3 else None, None if str(wp[0]).startswith('follow via') else near)   # (a via: the nearest way, not a node of the drawn line)
                 if d > 25: print(f'  note: waypoint "{wp[0]}" snapped {d:.0f} m away')
                 snapped.append(n)
             if not pts: pts, wl = [snapped[0]], [None]; marks.append((leg['waypoints'][0][0], 0))
@@ -570,6 +582,64 @@ def build(cid):
                    (P[j][0] + (P[j + 1][0] - P[j][0]) * f - P[0][0]) * 111319.49))
         e2.append(E[j] + (E[j + 1] - E[j]) * f)
         r2_way.append(wl[j + 1] if j + 1 < len(wl) else None)   # [subway] the way under each 2 m point
+    # [osn-v2c] `routeFillets` [{lat, lon, radiusM}]: a corner the rolling mean below can't round (a tight turn on a
+    # square, where the mapped footways meet at 90–110°) is drawn as a circular arc of that radius first, so the line the
+    # rider rides is the curve the road is drawn on (js/world/toolbox/core/road-align.js turns no longer cut it)
+    raw_r2 = list(r2)
+    # [osn-v2c] `routeCurves` [{from: [lat, lon], to: [lat, lon], handleM: [a, b]}]: a stretch drawn as one cubic curve
+    # (a turn on an open square, where the mapped footways jog and meet in a spike): from the line's point nearest
+    # `from`, leaving along the line's heading there, to the point nearest `to`, arriving along its heading; the handles
+    # set how far the curve reaches into the corner (and so its length). The 2 m points between are moved onto it, evenly.
+    loc_ = lambda la, lo: ((lo - P[0][1]) * 111319.49 * math.cos(math.radians(P[0][0])), (la - P[0][0]) * 111319.49)
+    for cv in cfg.get('routeCurves', ()):
+        fa, fb = loc_(*cv['from']), loc_(*cv['to'])
+        ka = min(range(len(r2)), key=lambda k: math.hypot(r2[k][0] - fa[0], r2[k][1] - fa[1]))
+        kb = min(range(ka + 1, len(r2)), key=lambda k: math.hypot(r2[k][0] - fb[0], r2[k][1] - fb[1]))
+        A_, B_ = r2[ka], r2[kb]
+        ua = (A_[0] - r2[ka - 4][0], A_[1] - r2[ka - 4][1]); ub = (r2[kb + 4][0] - B_[0], r2[kb + 4][1] - B_[1])
+        ua = (ua[0] / math.hypot(*ua), ua[1] / math.hypot(*ua)); ub = (ub[0] / math.hypot(*ub), ub[1] / math.hypot(*ub))
+        h1, h2 = cv['handleM']
+        cub = lambda A0, C1, C2, B0, t: tuple((1 - t) ** 3 * a + 3 * (1 - t) ** 2 * t * b + 3 * (1 - t) * t * t * c + t ** 3 * d for a, b, c, d in zip(A0, C1, C2, B0))
+        if cv.get('through'):   # (two cubics, through that point along the chord's heading there, or `throughHeadingDeg`)
+            M_ = loc_(*cv['through']); um = (B_[0] - A_[0], B_[1] - A_[1]); um = (um[0] / math.hypot(*um), um[1] / math.hypot(*um))
+            if 'throughHeadingDeg' in cv: um = (math.sin(math.radians(cv['throughHeadingDeg'])), math.cos(math.radians(cv['throughHeadingDeg'])))   # (a bearing, clockwise from north)
+            ha, hb = math.dist(A_, M_) * cv.get('throughHandle', .4), math.dist(M_, B_) * cv.get('throughHandle', .4)
+            segs = [(A_, (A_[0] + ua[0] * h1, A_[1] + ua[1] * h1), (M_[0] - um[0] * ha, M_[1] - um[1] * ha), M_),
+                    (M_, (M_[0] + um[0] * hb, M_[1] + um[1] * hb), (B_[0] - ub[0] * h2, B_[1] - ub[1] * h2), B_)]
+            dense = [cub(*segs[0], i / 1000) for i in range(1001)] + [cub(*segs[1], i / 1000) for i in range(1, 1001)]
+        else:
+            C1_, C2_ = (A_[0] + ua[0] * h1, A_[1] + ua[1] * h1), (B_[0] - ub[0] * h2, B_[1] - ub[1] * h2)
+            dense = [cub(A_, C1_, C2_, B_, i / 2000) for i in range(2001)]
+        acc_ = [0.0]
+        for q0, q1 in zip(dense, dense[1:]): acc_.append(acc_[-1] + math.dist(q0, q1))
+        m_ = kb - ka; jj = 0
+        for k in range(1, m_):
+            want = acc_[-1] * k / m_
+            while acc_[jj + 1] < want: jj += 1
+            f = (want - acc_[jj]) / max(1e-9, acc_[jj + 1] - acc_[jj])
+            r2[ka + k] = (dense[jj][0] + (dense[jj + 1][0] - dense[jj][0]) * f, dense[jj][1] + (dense[jj + 1][1] - dense[jj][1]) * f)
+        print(f'  route curve {cv["from"]} → {cv["to"]}: {acc_[-1]:.1f} m (was {sum(math.dist(raw_r2[k], raw_r2[k + 1]) for k in range(ka, kb)):.1f})')
+    for fl in cfg.get('routeFillets', ()):
+        cx_, cy_ = ((fl['lon'] - P[0][1]) * 111319.49 * math.cos(math.radians(P[0][0])), (fl['lat'] - P[0][0]) * 111319.49)
+        kc = min(range(len(r2)), key=lambda k: math.hypot(r2[k][0] - cx_, r2[k][1] - cy_))
+        R_, reach = fl['radiusM'], int(fl.get('legM', 24) // 2)
+        a_, b_, c_ = r2[max(0, kc - reach)], r2[kc], r2[min(len(r2) - 1, kc + reach)]
+        u_ = ((b_[0] - a_[0]) / math.dist(a_, b_), (b_[1] - a_[1]) / math.dist(a_, b_))
+        v_ = ((c_[0] - b_[0]) / math.dist(b_, c_), (c_[1] - b_[1]) / math.dist(b_, c_))
+        phi = math.acos(max(-1, min(1, u_[0] * v_[0] + u_[1] * v_[1])))
+        T_ = R_ * math.tan(phi / 2)
+        if T_ / 2 >= reach: raise SystemExit(f'routeFillets: radius {R_} needs {T_:.0f} m legs at {fl["lat"]},{fl["lon"]}')
+        A_ = (b_[0] - u_[0] * T_, b_[1] - u_[1] * T_); B_ = (b_[0] + v_[0] * T_, b_[1] + v_[1] * T_)
+        side = 1 if u_[0] * v_[1] - u_[1] * v_[0] > 0 else -1   # (left turn: the centre on the left)
+        O_ = (A_[0] - u_[1] * R_ * side, A_[1] + u_[0] * R_ * side)
+        k0, k1 = kc - int(round(T_ / 2)), kc + int(round(T_ / 2))
+        if k0 < 0 or k1 > len(r2) - 1: raise SystemExit(f'routeFillets: the fillet at {fl["lat"]},{fl["lon"]} runs off the line\'s ends')
+        a0, a1 = math.atan2(A_[1] - O_[1], A_[0] - O_[0]), math.atan2(B_[1] - O_[1], B_[0] - O_[0])
+        da = (a1 - a0 + math.pi) % (2 * math.pi) - math.pi
+        for k in range(k0, k1 + 1):   # (the corner's 2 m points moved onto the arc, evenly)
+            t_ = (k - k0) / max(1, k1 - k0); ang = a0 + da * t_
+            r2[k] = (O_[0] + R_ * math.cos(ang), O_[1] + R_ * math.sin(ang))
+        print(f'  route fillet {fl["lat"]},{fl["lon"]}: {math.degrees(phi):.0f}° turn on a {R_} m radius')
     # never stray more than `maxDrift` m from the mapped line: corners round inside the street, not through buildings
     drift = cfg.get('maxDriftM', 8.0)
     kx0, ky0 = 111319.49 * math.cos(math.radians(P[0][0])), 111319.49
@@ -974,8 +1044,11 @@ def build(cid):
     stadiums, kept = [], []; why = []
     special = cfg.get('specialBuildings', {})
     drop_b = {str(d_['way']) for d_ in cfg.get('dropBuildings', [])}   # [subway] the kit draws its own (a station's headhouse)
+    # [osn-v2f] `keepBuildings` [way id, …]: outlines kept whatever the route does (beyond buildingRadiusM, or crossed by
+    # it): a detour that moves the line must not change the city's building list (the app styles a building by its index)
+    keep_b = {str(k_) for k_ in cfg.get('keepBuildings', [])}
     for wid, pts, t in outlines + parts:
-        if len(pts) < 4 or wid in route_buildings or wid in drop_b: continue
+        if len(pts) < 4 or (wid in route_buildings and wid not in keep_b) or wid in drop_b: continue
         is_part = 'building:part' in t and wid not in [o[0] for o in outlines[:0]]
         if not is_part and any(k for (la, lo) in [(sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts))]
                                for dk in [(a, b) for a in (-1, 0, 1) for b in (-1, 0, 1)]
@@ -992,7 +1065,7 @@ def build(cid):
             continue
         if not (gs < clat < gn and gw < clon < ge): why.append('bbox'); continue
         d = route_dist(clat, clon, brad)
-        if d > brad and not (h and h >= tall): why.append('far'); continue
+        if d > brad and not (h and h >= tall) and wid not in keep_b: why.append('far'); continue
         b = t.get('building', t.get('building:part', 'yes'))
         if h is None:
             h = {'house': 8.5, 'detached': 8.5, 'semidetached_house': 9, 'terrace': 10, 'residential': 10.5, 'apartments': 14,

@@ -172,6 +172,7 @@ export class EventDay {
       if (L.waterAt?.(x, z) > .3) return false;
       { const lv = L.waterLevelAt?.(x, z); if (Number.isFinite(lv) && L.heightAt(x, z) < lv + .2) return false; }
       const w = person ? Math.max(wall, PERSON_WALL) : wall;
+      if (L.woodsAt?.(x, z)) return false;   // [osn-v2a] (a scene's routeWoods) never inside the woods: the crowd stands in the gaps
       if (city.buildingNear(x, z, w)) return false;
       if (city.heroes?.covers?.(x, z, w)) return false;
       if (city.nearWall?.(x, z, person ? PERSON_WALL : .6)) return false;

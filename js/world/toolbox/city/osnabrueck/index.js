@@ -4,7 +4,16 @@ import { altstadtModels } from './altstadt.js';
 import { gatesModels } from './gates.js';
 import { endsModels } from './ends.js';
 import { eventModels } from './event.js';
+import { lakeModels } from './lake.js';   // [osn-v2a]
+import { westModels } from './west.js';   // [osn-v2b]
+import { artModels } from './art.js';     // [osn-v2d]
+import { townModels } from './town.js';   // [osn-v2c]
+import { town2Models } from './town2.js'; // [osn-v2g]
+import { schoellerModels } from './schoeller.js';   // [osn-v2f]
 
 export function osnabrueckModels(ctx) {
-  return { ...altstadtModels(ctx), ...gatesModels(ctx), ...endsModels(ctx), ...eventModels(ctx) };
+  return { ...altstadtModels(ctx), ...gatesModels(ctx), ...endsModels(ctx), ...eventModels(ctx), ...lakeModels(ctx), ...westModels(ctx),
+    ...artModels(ctx), ...townModels(ctx),
+    ...town2Models(ctx),   // [osn-v2g]
+    ...schoellerModels(ctx) };   // [osn-v2f]
 }
