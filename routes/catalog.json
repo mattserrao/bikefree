@@ -831,6 +831,7 @@
     },
     "scene": "routes/scenes/osnabrueck.json",
     "stage": "draft",
+    "eleSmoothM": 10,
     "lapLoop": true,
     "retrace": {
       "turnM": 16654,

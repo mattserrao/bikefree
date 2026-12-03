@@ -107,8 +107,8 @@ export class CityScene {
     this.chunks = new Map();          // key → {buildings, streets, ...} meshes
     // [osnabrueck] the scene's Blender kits ("kits": models/<id>/*.json, bikefree-scenery-1 with LODs): fetched now,
     // waited for before the heroes (which place them: city.kits.get(name), appendKit — toolbox/city/kit-loader.js)
-    this.kits = null;
-    if (route.scene?.kits?.length) import('./kit-loader.js').then(({ loadKits }) => loadKits(route.scene.kits)).then((k) => { this.kits = k; this.disposables.add(k); }, () => { this.kits = { get: () => null, names: [] }; });
+    this.kits = route.scene?.kitSet || null;   // (loaded with the scene: js/routes.js loadRouteScene)
+    if (!this.kits && route.scene?.kits?.length) import('./kit-loader.js').then(({ loadKits }) => loadKits(route.scene.kits)).then((k) => { this.kits = k; this.disposables.add(k); }, () => { this.kits = { get: () => null, names: [] }; });
     this.streets = yield* cityStreetsJob(this.landscape, this.index, this.route);
     yield* this._decodeBuildingsJob();
     this._materials();

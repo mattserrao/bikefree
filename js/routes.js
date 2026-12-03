@@ -108,6 +108,12 @@ export async function loadRouteScene(route, fetcher = fetch) {
     scene.city = await city.json();
     if (scene.city.format !== 'bikefree-city-1') throw new Error('Unsupported city scenery format');
   }
+  // [osnabrueck] a city scene's Blender kits (scene "kits"), loaded with the scene: the city's heroes place them, and a
+  // city built in one go (drained, not sliced) can't wait for a fetch — it looped for ever on its kits
+  if (scene.kits?.length) {
+    try { const { loadKits } = await import('./world/toolbox/city/kit-loader.js'); scene.kitSet = await loadKits(scene.kits); }
+    catch (err) { console.warn('Scenery kits could not load', err); }
+  }
   if (scene.terrainGridFile) {
     // a real height grid around the route (tools/build_terrain_grid.py)
     const grid = await fetcher(new URL(`../${scene.terrainGridFile}`, import.meta.url));

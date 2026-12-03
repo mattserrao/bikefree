@@ -3,12 +3,12 @@
   <metadata><name>Osnabrück</name><desc>Osnabrück, Lower Saxony, Germany. Routed with BRouter on OpenStreetMap data (© OpenStreetMap contributors, ODbL); elevation from AWS Terrain Tiles.</desc></metadata>
   <!-- bikefree-provenance {"tool":"tools/build_park_routes.py","toolSha256":"b23a4a7a01ed","sources":["BRouter (brouter.de) on OpenStreetMap, live at fetch time (ODbL)","AWS Terrain Tiles (terrarium z14; USGS 3DEP and others)"],"inputs":{"files":0,"bytes":0,"sha256":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}} -->
   <trk><name>Osnabrück</name><trkseg>
-    <trkpt lat="52.287078" lon="7.991413"><ele>63.7</ele></trkpt>
-    <trkpt lat="52.287085" lon="7.991273"><ele>62.9</ele></trkpt>
-    <trkpt lat="52.287015" lon="7.991183"><ele>62.1</ele></trkpt>
-    <trkpt lat="52.286934" lon="7.991120"><ele>61.6</ele></trkpt>
-    <trkpt lat="52.286849" lon="7.991071"><ele>61.1</ele></trkpt>
-    <trkpt lat="52.286760" lon="7.991051"><ele>60.8</ele></trkpt>
+    <trkpt lat="52.287078" lon="7.991413"><ele>64.5</ele></trkpt>
+    <trkpt lat="52.287085" lon="7.991273"><ele>64.2</ele></trkpt>
+    <trkpt lat="52.287015" lon="7.991183"><ele>63.5</ele></trkpt>
+    <trkpt lat="52.286934" lon="7.991120"><ele>62.5</ele></trkpt>
+    <trkpt lat="52.286849" lon="7.991071"><ele>61.6</ele></trkpt>
+    <trkpt lat="52.286760" lon="7.991051"><ele>60.9</ele></trkpt>
     <trkpt lat="52.286671" lon="7.991063"><ele>60.6</ele></trkpt>
     <trkpt lat="52.286584" lon="7.991100"><ele>60.5</ele></trkpt>
     <trkpt lat="52.286499" lon="7.991149"><ele>60.5</ele></trkpt>
@@ -297,7 +297,7 @@
     <trkpt lat="52.287479" lon="7.991091"><ele>66.0</ele></trkpt>
     <trkpt lat="52.287399" lon="7.991159"><ele>65.6</ele></trkpt>
     <trkpt lat="52.287318" lon="7.991220"><ele>65.2</ele></trkpt>
-    <trkpt lat="52.287275" lon="7.991255"><ele>63.1</ele></trkpt>
+    <trkpt lat="52.287275" lon="7.991255"><ele>64.9</ele></trkpt>
     <trkpt lat="52.287150" lon="7.991325"><ele>64.7</ele></trkpt>
     <trkpt lat="52.287081" lon="7.991418"><ele>64.5</ele></trkpt>
     <trkpt lat="52.287023" lon="7.991530"><ele>64.5</ele></trkpt>
@@ -2821,6 +2821,6 @@
     <trkpt lat="52.286895" lon="7.991735"><ele>64.5</ele></trkpt>
     <trkpt lat="52.286962" lon="7.991638"><ele>64.5</ele></trkpt>
     <trkpt lat="52.287023" lon="7.991530"><ele>64.5</ele></trkpt>
-    <trkpt lat="52.287078" lon="7.991413"><ele>63.7</ele></trkpt>
+    <trkpt lat="52.287078" lon="7.991413"><ele>64.5</ele></trkpt>
   </trkseg></trk>
 </gpx>
