@@ -1,0 +1,46 @@
+{
+ "id": "osnabrueck",
+ "name": "Osnabrück",
+ "park": "Osnabrück, Lower Saxony, Germany",
+ "gpx": "tools/.cache/osnabrueck/city-line.gpx",
+ "data": "routes/scenes/osnabrueck-city.json",
+ "osmBbox": [
+  7.97,
+  52.258,
+  8.13,
+  52.3
+ ],
+ "osmTile": [
+  0.01,
+  0.008
+ ],
+ "gridBbox": [
+  7.962,
+  52.254,
+  8.138,
+  52.304
+ ],
+ "gridM": 24,
+ "landM": 12,
+ "waterRelations": [
+  2329222
+ ],
+ "waterLevelM": 60.3,
+ "inlandWaterAboveM": 4,
+ "buildingRadiusM": 650,
+ "tallBuildingM": 30,
+ "streetRadiusM": 500,
+ "legs": [
+  {
+   "mode": "trail",
+   "follow": {
+    "gpx": "tools/osnabrueck/matched.gpx",
+    "fromM": 0,
+    "toM": 16887
+   },
+   "why": "the ride's line is tools/build_osnabrueck.py's (the user's run, BRouter-matched): followed street by street, the outbound leg only (lake loop, stick, east loop); the way back retraces the stick (catalog retrace)"
+  }
+ ],
+ "unit": 3e-06,
+ "open": true
+}

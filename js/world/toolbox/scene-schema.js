@@ -74,6 +74,7 @@ export const SCENE_FIELDS = {
   // scenery models
   assets: { type: 'string', tool: T + 'packs/blender-kits.js', doc: 'Blender kit: models/scenery/regional.json or coastal.json' },
   extraAssets: { type: 'array', tool: T + 'packs/blender-kits.js', doc: 'more Blender kits merged in' },
+  kits: { type: 'array', tool: T + 'city/kit-loader.js', doc: 'a city scene\'s Blender kits (models/<id>/*.json, bikefree-scenery-1 with LODs), loaded before its heroes: city.kits.get(name), appendKit' },
   packs: { type: 'array', tool: T + 'packs/index.js', doc: 'procedural regional packs: northeast | northern-rockies' },
   vegetation: { type: 'object', tool: T + 'vegetation/forest.js', keys: ['layout', 'species', 'trees', 'shrubs', 'cover', 'edge', 'canopyM', 'treeScale', 'coverScale', 'density', 'treeDensity', 'forestDensity', 'vergeDensity', 'treelineM', 'rich', 'coverBoost', 'tierKeep', 'windows', 'yardTrees', 'zones'], doc: 'planting: layout "forest-edge" for continuous forest; "zones": species by elevation band and aspect from a pack (data-driven mountain planting)' },
   water: { type: 'object', tool: T + 'materials/surfaces.js', keys: ['style', 'lakeReachM', 'nearRouteM'], doc: '"lake" style: ripples and treeline reflection, no surf' },

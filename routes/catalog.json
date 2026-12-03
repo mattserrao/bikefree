@@ -816,20 +816,25 @@
     "name": "Osnabrück",
     "park": "Osnabrück, Lower Saxony, Germany",
     "file": "routes/parks/osnabrueck.gpx",
-    "outAndBack": true,
     "expectedKm": [
-      0,
-      0
+      28,
+      29
     ],
     "routing": {
-      "profile": "fastbike",
+      "profile": "trekking",
       "expect_km": [
-        0,
-        0
+        28,
+        29
       ],
-      "waypoints": []
+      "waypoints": [],
+      "note": "built by tools/build_osnabrueck.py (the user run, map-matched with BRouter), not build_park_routes.py"
     },
     "scene": "routes/scenes/osnabrueck.json",
-    "stage": "draft"
+    "stage": "draft",
+    "lapLoop": true,
+    "retrace": {
+      "turnM": 16654,
+      "loopM": 2240
+    }
   }
 ]

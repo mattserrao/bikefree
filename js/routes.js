@@ -8,7 +8,7 @@ import { findStops, startPosition } from './route-plan.js';
 // Never sample across the overlapping legs at a U-turn or start/finish.
 export function headingSpan(route, distance, look = 6) {
   const x = wrapDist(route, distance);
-  if (route.turnS) {
+  if (route.turnS && !route.retrace) {   // ([osnabrueck] a lollipop lap turns on its loops: a closed lap, no leg ends)
     const start = x <= route.turnS ? 0 : route.turnS;
     const end = x <= route.turnS ? route.turnS : route.total;
     return [Math.max(start, x - look), Math.min(end, x + look)];
@@ -64,7 +64,25 @@ export function buildCatalogRoute(text, item = {}) {
   route.stops = Array.isArray(item.stops) ? item.stops : findStops(route, item.routing?.pois || parsed.waypoints);
   // [hetchhetchy] a lap loop (catalog "lapLoop"): ridden round and round the same way — every lap a full loop, the
   // ride wrapping at its start/finish (route.closed); not mirrored into there and back, which alternated direction
-  if (item.lapLoop && route.closed) { route.lapLoop = true; return route; }
+  if (item.lapLoop && route.closed) {
+    route.lapLoop = true;
+    // [osnabrueck] a lollipop lap (catalog "retrace": {turnM, loopM}): a loop, a stick out to a second loop, and the
+    // stick ridden back — the lap's last stretch retraces the stick. Its scenery is built up to turnM (route.turnIdx,
+    // as a there-and-back route's outbound leg is) and the way back maps onto the stick: out = mirrorM − s, mirrorM =
+    // 2·turnS − loopM (a plain there-and-back's mirrorM is its total). No U-turns: the loops turn the rider round.
+    const rt = item.retrace;
+    if (rt && Number.isFinite(rt.turnM) && Number.isFinite(rt.loopM)) {
+      const k = Math.max(1, Math.min(route.dist.length - 2, Math.round(rt.turnM / 10)));
+      route.turnIdx = k; route.turnS = route.dist[k];
+      route.retrace = { loopM: rt.loopM };
+      // (the mirror refined on the line itself, to the 10 m sample: the catalog's metres were measured by the build)
+      const at = (s) => Math.max(0, Math.min(route.dist.length - 1, Math.round(s / 10)));
+      const miss = (m) => { let e = 0; for (let s = route.turnS + 60; s < route.total - 60; s += 211) { const a = at(s), b = at(m - s); e += Math.hypot(route.lat[a] - route.lat[b], (route.lon[a] - route.lon[b]) * .62); } return e; };
+      let best = 2 * route.turnS - rt.loopM;
+      for (let m = best - 300, e0 = Infinity; m <= best + 300; m += 10) { const e = miss(m); if (e < e0) { e0 = e; route.mirrorM = m; } }
+    }
+    return route;
+  }
   return item.mirror === false ? route : mirrorRoute(route);
 }
 

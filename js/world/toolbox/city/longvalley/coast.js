@@ -16,7 +16,7 @@
 import * as THREE from '../../../../../vendor/three.js';
 import { MeshBuilder } from '../../core/mesh-builder.js';
 import { randomSequence } from '../../core/random.js';
-import { appendKit, placeAt } from './kit.js';
+import { appendKit, placeAt } from '../kit-loader.js';
 import { HASH_GLSL } from '../../materials/glsl-noise.js';
 
 const TAU = Math.PI * 2;

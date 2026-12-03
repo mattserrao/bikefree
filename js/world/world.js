@@ -500,7 +500,7 @@ export class World {
     // a race-day scene has its own finish gantry (Alpe d'Huez): no second arch on its line
     const race = this.route.scene?.raceDay?.finishM, r = this.route;
     if (marks?.finish && race != null) {
-      const x = wrapDist(r, marks.finish.atM), out = r.turnS && x > r.turnS ? r.total - x : x;
+      const x = wrapDist(r, marks.finish.atM), out = r.turnS && x > r.turnS ? (r.mirrorM ?? r.total) - x : x;   // (mirrorM: a lollipop lap's retraced stick, js/routes.js)
       if (Math.abs(out - race) < 60) marks = { ...marks, finish: null };
     }
     if (this.path) {
@@ -811,10 +811,11 @@ export class World {
     if (this._preload) this.terrain.city?._stream?.(this.camera.position.x, this.camera.position.z, PRELOAD_MS);   // [phase 8] the start's city, nearest first
     if (this.terrain.tick) {
       const turn = this.route.turnS || total, back = this.route.turnS && this.s > turn;
-      const rider = { x: riderPos.x, z: riderPos.z, out: back ? total - this.s : this.s, dir: back ? -1 : 1, speed: src.speed };
+      const mirror = this.route.mirrorM ?? total;   // (a lollipop lap's way back maps onto its stick: js/routes.js)
+      const rider = { x: riderPos.x, z: riderPos.z, out: back ? mirror - this.s : this.s, dir: back ? -1 : 1, speed: src.speed };
       // [network] a U-turn ahead on the path, in the same frame (out metres): oncoming traffic doesn't pass you just before it
       const U = this.path?.uturnAhead?.(this.p);
-      if (U != null) { const w = this.path.worldAt(Math.max(0, U - 1), this.area?.id ?? null); if (w.area === (this.area?.id ?? w.area)) rider.uturn = w.s > turn ? total - w.s : w.s; }
+      if (U != null) { const w = this.path.worldAt(Math.max(0, U - 1), this.area?.id ?? null); if (w.area === (this.area?.id ?? w.area)) rider.uturn = w.s > turn ? mirror - w.s : w.s; }
       // [6.10] the pacer where it's drawn: the city's riders on the route keep out of its line too
       if (this.pacer?.group.visible && this._pacerPose) rider.pacer = { x: this._pacerPose.pos.x, z: this._pacerPose.pos.z, speed: this._pacerSpeed ?? src.speed };
       this.terrain.camera = this.camera;   // (the tree engine's per-tree view test)
@@ -948,7 +949,7 @@ export class World {
    * the fog closes in and warms — so the far end of a tunnel glows instead of showing the sky's haze. Eased.
    */
   _underground(riderPos, dt) {
-    const turn = this.route.turnS || this.route.total, out = this.s > turn ? this.route.total - this.s : this.s;
+    const turn = this.route.turnS || this.route.total, out = this.s > turn ? (this.route.mirrorM ?? this.route.total) - this.s : this.s;
     this._underS = undergroundAt(this.route, out);
     const g = this._underS ? this.terrain.heightAt(riderPos.x, riderPos.z) : null;
     const target = g == null ? 0 : Math.max(0, Math.min(1, (g - riderPos.y - 2) / 4));

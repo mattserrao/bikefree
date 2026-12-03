@@ -10,7 +10,7 @@ import { stepSpeed, DEFAULTS } from './physics.js';
 const STEP_M = 10;
 
 /** Length of one leg (the way out). */
-export const legLength = (route) => route.lapM || route.turnS || route.total;   // a network route: one lap of its plan
+export const legLength = (route) => route.lapM || (route.lapLoop ? route.total : route.turnS || route.total);   // ([osnabrueck] a lollipop lap: the whole lap)   // a network route: one lap of its plan
 
 /** Route position of a start: the way out (or the way back if reverse), offsetM along it. */
 export function startPosition(route, { reverse = false, offsetM = 0 } = {}) {

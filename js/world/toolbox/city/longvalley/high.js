@@ -25,7 +25,7 @@ import { RockBuilder, redRockMaterial } from '../../landscape/redrock.js';
 import { HASH_GLSL } from '../../materials/glsl-noise.js';
 import { anchor } from '../../core/shader-patch.js';   // (a missing shader anchor throws: T8)
 import { figureMaterial, staticCrowdMesh, randomLook, CLIP } from '../../life/figures/people.js';
-import { appendKit, placeAt } from './kit.js';
+import { appendKit, placeAt } from '../kit-loader.js';
 
 const TAU = Math.PI * 2;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);

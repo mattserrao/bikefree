@@ -15,7 +15,10 @@ the line follows the real streets and paths; the run's GPS noise goes (its 300 m
 The lap's last piece retraces the stick: the catalog's "retrace" field (js/routes.js) builds the road and scenery up
 to the end of the east loop only and maps the way back onto the stick (the rider in the other lane).
 
-  python3 tools/build_osnabrueck.py      → routes/parks/osnabrueck.gpx  (+ the retrace numbers for the catalog)
+  python3 tools/build_osnabrueck.py               → tools/osnabrueck/matched.gpx: the matched line (stage 1)
+  python3 tools/build_city.py osnabrueck           → the city data, following that line street by street
+  python3 tools/build_osnabrueck.py --from-city   → routes/parks/osnabrueck.gpx: the lap on the city line's samples (stage 2)
+                                                    (+ tools/osnabrueck/lap.json: the catalog's retrace numbers)
 
 Sources: BRouter (brouter.de) on OpenStreetMap (ODbL); AWS Terrain Tiles for the elevation.
 """
@@ -131,11 +134,70 @@ def main():
     loop_m = turn_m - lake_m - stick_m
     park = {'name': 'Osnabrück', 'park': 'Osnabrück, Lower Saxony, Germany'}
     bpr.write_gpx(KEY, park, pts, eles, False)
+    os.replace(os.path.join(bpr.OUT, f'{KEY}.gpx'), os.path.join(HERE, 'osnabrueck', 'matched.gpx'))   # (stage 1's line: what the city builder follows)
     print(f'lap {L(pts) / 1000:.2f} km · lake loop {lake_m:.0f} m · stick {stick_m:.0f} m · east loop {loop_m:.0f} m')
     print(f'catalog: "lapLoop": true, "retrace": {{ "turnM": {turn_m:.0f}, "loopM": {loop_m:.0f} }}  (gap at the finish {bpr.haversine(pts[0], pts[-1]):.1f} m)')
     json.dump({'turnM': round(turn_m), 'loopM': round(loop_m), 'lakeM': round(lake_m), 'stickM': round(stick_m)},
               open(os.path.join(HERE, 'osnabrueck', 'lap.json'), 'w'), indent=1)
 
 
+
+
+def from_city():
+    """Stage 2 (after tools/build_city.py osnabrueck): the app's lap from the city builder's line — the same line
+    (it follows routes/parks/osnabrueck.gpx street by street, tools/city/osnabrueck.json "follow"), but on the city
+    data's own samples and heights (its bridge decks interpolated), so the city data's route metres are the app's.
+    The lap: the city line (lake loop, stick, east loop), then the stick again, reversed."""
+    import re as _re
+    src = os.path.join(bpr.CACHE, 'osnabrueck', 'city-line.gpx')
+    P = [(float(a), float(b), float(c)) for a, b, c in _re.findall(r'lat="([\d.-]+)" lon="([\d.-]+)"><ele>([\d.-]+)', open(src).read())]
+    hv = lambda a, b: bpr.haversine(a[:2], b[:2])
+    i1 = next(i for i in range(100, len(P)) if hv(P[i], P[0]) < 12)            # back at J1: the lake loop's end
+    i1 = min(range(i1, min(len(P), i1 + 6)), key=lambda i: hv(P[i], P[0]))
+    i2 = next(i for i in range(i1 + 500, len(P)) if hv(P[i], P[-1]) < 12)      # J2: the east loop's start
+    i2 = min(range(i2, min(len(P), i2 + 6)), key=lambda i: hv(P[i], P[-1]))
+    out = P[:i1] + [P[0]] + P[i1 + 1:]                                          # (the lake loop closes exactly on J1)
+    out = out[:i2] + [P[-1]] + out[i2 + 1:]
+    back = out[i1:i2 + 1][::-1][1:]                                              # J2 … J1 (J2 once, at the turn)
+    lap = out + back
+    # (the lap's turn at J1: the stick comes back heading north-west and the lake loop leaves heading south, beside
+    #  the stick — a hairpin once a lap. Rounded: the last FIL samples of the lap and the first FIL of the next are
+    #  one smooth curve round J1, a cubic from the stick to the lake loop that keeps both headings)
+    FIL = 3
+    a_, b_ = lap[-1 - FIL], lap[FIL]
+    ky, kx = 111320.0, 111320.0 * math.cos(math.radians(a_[0]))
+    def unit(p, q):
+        dy, dx = (q[0] - p[0]) * ky, (q[1] - p[1]) * kx; L_ = math.hypot(dx, dy) or 1; return dy / L_, dx / L_
+    ta, tb = unit(lap[-2 - FIL], a_), unit(b_, lap[FIL + 1])
+    c1 = (a_[0] + ta[0] * 14 / ky, a_[1] + ta[1] * 14 / kx); c2 = (b_[0] - tb[0] * 14 / ky, b_[1] - tb[1] * 14 / kx)
+    bez = lambda t: tuple((1 - t) ** 3 * P0 + 3 * (1 - t) ** 2 * t * P1 + 3 * (1 - t) * t * t * P2 + t ** 3 * P3 for P0, P1, P2, P3 in zip(a_[:2], c1, c2, b_[:2]))
+    curve = [bez(j / 200) for j in range(201)]
+    clen = sum(math.hypot((q[0] - p[0]) * ky, (q[1] - p[1]) * kx) for p, q in zip(curve, curve[1:]))
+    # (resampled to 10 m steps: the lap's end and start share the curve — its first part ends the lap, the rest starts it)
+    cum, acc = [0.0], 0.0
+    for p, q in zip(curve, curve[1:]): acc += math.hypot((q[0] - p[0]) * ky, (q[1] - p[1]) * kx); cum.append(acc)
+    def at(m):
+        k = next((i for i in range(1, len(cum)) if cum[i] >= m), len(cum) - 1); f = (m - cum[k - 1]) / max(1e-9, cum[k] - cum[k - 1])
+        return (curve[k - 1][0] + (curve[k][0] - curve[k - 1][0]) * f, curve[k - 1][1] + (curve[k][1] - curve[k - 1][1]) * f)
+    n_ = max(2, round(clen / 10)); step = clen / n_
+    arc = [at(j * step) for j in range(n_ + 1)]
+    half = n_ // 2
+    ea, eb = a_[2], b_[2]
+    arc_e = [ea + (eb - ea) * j / n_ for j in range(n_ + 1)]
+    start = [(arc[j][0], arc[j][1], arc_e[j]) for j in range(half, n_ + 1)]      # the lap opens on the curve's second half…
+    end = [(arc[j][0], arc[j][1], arc_e[j]) for j in range(1, half + 1)]          # …and ends on its first half (closed there)
+    lap = start + lap[FIL + 1:-1 - FIL] + [a_] + end
+    pts, eles = [p[:2] for p in lap], [p[2] for p in lap]
+    print(f'J1 rounded: a {clen:.0f} m curve, the lap starts and ends at its middle')
+    park = {'name': 'Osnabrück', 'park': 'Osnabrück, Lower Saxony, Germany'}
+    bpr.write_gpx(KEY, park, pts, eles, False)
+    L = lambda Q: sum(bpr.haversine(a[:2], b[:2]) for a, b in zip(Q, Q[1:]))
+    shift = len(start) - (FIL + 1)   # (the lap's samples moved by the rounded start: the turn moves with them)
+    turn_m, loop_m = L(out) + shift * 10, L(out[i2:])
+    print(f'lap {L(lap) / 1000:.2f} km · lake loop {L(out[:i1 + 1]):.0f} m · stick {L(out[i1:i2 + 1]):.0f} m · east loop {loop_m:.0f} m · gap {hv(lap[0], lap[-1]):.1f} m')
+    json.dump({'turnM': round(turn_m), 'loopM': round(loop_m), 'lakeM': round(L(out[:i1 + 1])), 'stickM': round(L(out[i1:i2 + 1])), 'from': 'city line'},
+              open(os.path.join(HERE, 'osnabrueck', 'lap.json'), 'w'), indent=1)
+
+
 if __name__ == '__main__':
-    main()
+    from_city() if '--from-city' in sys.argv else main()

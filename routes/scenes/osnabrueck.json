@@ -3,7 +3,7 @@
   "style": "stylized",
   "title": "Osnabrück",
   "region": "Osnabrück, Germany",
-  "description": "City streets from OpenStreetMap: buildings, facades and street furniture (street kit), junctions, rivers and riverfront, bridges, hero landmarks, people, cyclists and parked cars, baked lighting.",
+  "description": "Osnabrück on event day: the roads closed for a ride from Rubbenbruchsee through the Westerberg, the Altstadt — Heger Tor, the Marktplatz, the Dom, St. Katharinen, the Schloss — and Schinkel to the Felix Schoeller works, and back. A golden autumn afternoon.",
   "seed": 1101,
   "terrain": "authored-city",
   "realHorizon": false,
@@ -13,11 +13,11 @@
   ],
   "biome": "city",
   "palette": {
-    "grass": "#7a9a55",
-    "meadow": "#93a26b",
-    "rock": "#8a8478",
+    "grass": "#6f8a4a",
+    "meadow": "#9a9a5c",
+    "rock": "#8f8676",
     "cliff": "#9a8f7c",
-    "water": "#2f5a5c",
+    "water": "#3a5a5c",
     "shallowWater": "#5d7f6a",
     "bluff": "#8f7a60"
   },
@@ -41,72 +41,20 @@
       "shrub0",
       "shrub1"
     ],
-    "vergeDensity": 0,
-    "yardTrees": {
-      "density": 0.5,
-      "kitDensity": 0.4,
-      "boxes": [
-        [
-          40.424,
-          -80.026,
-          40.4395,
-          -80.007
-        ],
-        [
-          40.424,
-          -80.007,
-          40.4285,
-          -79.996
-        ],
-        [
-          40.433,
-          -80.04,
-          40.4425,
-          -80.024
-        ]
-      ]
-    }
+    "vergeDensity": 0
   },
   "weather": {
     "presets": [
       "clear",
-      "marine",
       "clouds"
     ],
-    "labels": {
-      "marine": "River fog"
-    }
+    "labels": {}
   },
   "post": true,
   "roadAlign": {
     "curve": true,
     "streets": true,
     "bankM": 30
-  },
-  "riverfront": {
-    "maxGapM": 20,
-    "spans": [
-      {
-        "fromM": 440,
-        "toM": 1720
-      },
-      {
-        "fromM": 1760,
-        "toM": 2200
-      }
-    ],
-    "waterSteps": {
-      "top": {
-        "lat": 40.445842,
-        "lon": -80.008511
-      },
-      "bottom": {
-        "lat": 40.445527,
-        "lon": -80.008511
-      },
-      "widthM": 18,
-      "topM": 5
-    }
   },
   "packs": [
     "alps"
@@ -120,9 +68,9 @@
     "minLengthM": 25
   },
   "look": "gentle",
-  "timeOfDay": "midday",
+  "timeOfDay": "golden",
   "lighting": {
-    "baked": "midday"
+    "baked": "golden"
   },
   "streetKit": {
     "zones": []
@@ -135,5 +83,14 @@
     "camera": "chase"
   },
   "terrainGridFile": "routes/scenes/osnabrueck-terrain.grid.bin.gz",
-  "cityData": "routes/scenes/osnabrueck-city.json"
+  "cityData": "routes/scenes/osnabrueck-city.json",
+  "season": "fall",
+  "terrainBuild": {
+    "gpx": "routes/parks/osnabrueck.gpx",
+    "rivers": true,
+    "padM": 4000,
+    "coarseM": 40,
+    "fineM": 700,
+    "fineCellM": 10
+  }
 }

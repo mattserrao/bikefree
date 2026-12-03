@@ -154,13 +154,53 @@ MODES = {
 }
 
 
+FOLLOW_AREAS = False   # set by build() when a leg follows a line ([follow]): pedestrian squares join the graph
+
+
+def follow_leg(leg, nodes):
+    """[follow] (Osnabrück, 2 Dec 2026: a ride built from the user's run) A leg {"mode", "follow": {"gpx", "fromM", "toM"}}
+    traces that line: waypoints every 250 m along it, each on a node of the line itself (each snapped to the nearest node within its own reach), and the
+    path between them costs more the farther an edge strays from the line. Returns (the leg with its waypoints, near):
+    near(p) is a point's distance from the line in metres (a 25 m grid of the line's samples)."""
+    import re as _re
+    f = leg['follow']
+    ll = [(float(a_), float(b_)) for a_, b_ in _re.findall(r'lat="([\d.-]+)" lon="([\d.-]+)"', open(os.path.join(ROOT, f['gpx'])).read())]
+    cum = [0.0]
+    for p_, q_ in zip(ll, ll[1:]): cum.append(cum[-1] + hv(p_, q_))
+    a0, a1 = f.get('fromM', 0), f.get('toM', cum[-1])
+    line = [p_ for p_, m in zip(ll, cum) if a0 - 1 <= m <= a1 + 1]
+    ky, kx = 111320.0, 111320.0 * math.cos(math.radians(line[0][0]))
+    grid = {}
+    for p_ in line:   # (the line densified to ~3 m, in 25 m cells)
+        grid.setdefault((int(p_[1] * kx // 25), int(p_[0] * ky // 25)), []).append(p_)
+    dense = []
+    for p_, q_ in zip(line, line[1:]):
+        n_ = max(1, int(hv(p_, q_) / 3))
+        dense += [(p_[0] + (q_[0] - p_[0]) * j / n_, p_[1] + (q_[1] - p_[1]) * j / n_) for j in range(n_)]
+    grid = {}
+    for p_ in dense: grid.setdefault((int(p_[1] * kx // 25), int(p_[0] * ky // 25)), []).append(p_)
+    def near(p):
+        cx, cy = int(p[1] * kx // 25), int(p[0] * ky // 25); best = 75.0
+        for dx in (-1, 0, 1):
+            for dy in (-1, 0, 1):
+                for q_ in grid.get((cx + dx, cy + dy), ()):
+                    d_ = math.hypot((p[0] - q_[0]) * ky, (p[1] - q_[1]) * kx)
+                    if d_ < best: best = d_
+        return best
+    wps, acc = [['follow 0 m', *line[0]]], 0.0
+    for i in range(1, len(line)):
+        acc += hv(line[i - 1], line[i])
+        if acc >= 250 or i == len(line) - 1: wps.append([f'follow {a0 + sum(hv(line[j - 1], line[j]) for j in range(1, i + 1)):.0f} m', *line[i]]); acc = 0.0
+    return {**leg, 'waypoints': wps}, near
+
+
 class Router:
     def __init__(self, nodes, ways):
         self.nodes, self.ways = nodes, ways
         adj = {}
         for wid, (nd, t) in ways.items():
             h = t.get('highway')
-            if not h or h in BAN or t.get('area') == 'yes': continue
+            if not h or (h in BAN and not (FOLLOW_AREAS and h == 'construction')) or (t.get('area') == 'yes' and not (FOLLOW_AREAS and h == 'pedestrian')): continue   # ([follow] a way being rebuilt is ridden: the roads are closed for the ride)   # ([follow] a square's edge, ridden across)
             if t.get('access') in ('private', 'no') and h != 'cycleway': continue
             nd = [i for i in nd if i in nodes]
             for a, b in zip(nd, nd[1:]):
@@ -177,10 +217,11 @@ class Router:
         main = Counter(comp.values()).most_common(1)[0][0]
         self.adj, self.main = adj, {n for n, c in comp.items() if c == main}
 
-    def snap(self, p, name=None):
+    def snap(self, p, name=None, near=None):
         best = None
         for n in self.main:
             if name and not any(self.ways[w][1].get('name', '') == name for _, _, w in self.adj[n]): continue
+            if near is not None and hv(p, self.nodes[n]) < 120 and near(self.nodes[n]) > 4: continue   # ([follow] a node on the line itself)
             d = hv(p, self.nodes[n])
             if best is None or d < best[0]: best = (d, n)
         return best[1], best[0]
@@ -192,14 +233,17 @@ class Router:
         d = hv(self.nodes[a], self.nodes[b])
         self.adj[a].append((b, d, wid)); self.adj[b].append((a, d, wid))
 
-    def path(self, a, b, mode):
+    def path(self, a, b, mode, near=None):
         weights = MODES[mode]; dist = {a: 0}; prev = {}; pq = [(0, a)]
         while pq:
             c, u = heapq.heappop(pq)
             if u == b: break
             if c > dist[u]: continue
             for v, d, w in self.adj[u]:
-                nc = c + d * weights.get(self.ways[w][1]['highway'], 8)
+                # ([follow] a leg that follows a given line: an edge costs more the farther it strays from it — so the
+                #  path is the line's own streets, whatever kind they are)
+                k_ = weights.get(self.ways[w][1]['highway'], 8) if near is None else 1 + (near(self.nodes[v]) / 6) ** 2
+                nc = c + d * k_
                 if nc < dist.get(v, 1e18): dist[v] = nc; prev[v] = (u, w); heapq.heappush(pq, (nc, v))
         seq, wl = [b], []
         while seq[-1] != a:
@@ -214,13 +258,15 @@ class Router:
         for leg in legs:
             first = max(0, len(pts) - 1)
             snapped = []
+            near = None
+            if leg.get('follow'): leg, near = follow_leg(leg, self.nodes)
             for wp in leg['waypoints']:
-                n, d = self.snap((wp[1], wp[2]), wp[3] if len(wp) > 3 else None)
+                n, d = self.snap((wp[1], wp[2]), wp[3] if len(wp) > 3 else None, near)
                 if d > 25: print(f'  note: waypoint "{wp[0]}" snapped {d:.0f} m away')
                 snapped.append(n)
             if not pts: pts, wl = [snapped[0]], [None]; marks.append((leg['waypoints'][0][0], 0))
             for i in range(1, len(snapped)):
-                seq, ws = self.path(pts[-1], snapped[i], leg['mode'])
+                seq, ws = self.path(pts[-1], snapped[i], leg['mode'], near)
                 pts += seq[1:]; wl += ws
                 marks.append((leg['waypoints'][i][0], len(pts) - 1))
             if leg.get('ghost'): self.ghost_legs.append([first, len(pts) - 1])
@@ -328,6 +374,8 @@ def build(cid):
 
     # 1. Route ------------------------------------------------------------------
     add_synthetic_ways(cfg, nodes, ways)   # [subway] paths the map doesn't have (a cycle path beside the T's tracks)
+    globals()['UNIT'] = cfg.get('unit', 2e-6)   # ([osnabrueck] a city wider than ±0.065° (Int16 at 2e-6°): a coarser unit, in the data as 'unit')
+    globals()['FOLLOW_AREAS'] = any(l_.get('follow') for l_ in cfg.get('legs', []))   # ([follow] see follow_leg)
     router = Router(nodes, ways)
     for lk in cfg.get('links', []): router.link(tuple(lk['from']), tuple(lk['to']), lk['name'])
     pts, wl, marks = router.build(cfg['legs'])

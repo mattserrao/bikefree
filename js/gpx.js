@@ -198,6 +198,7 @@ export function isPointToPoint(route) {
 /** The leg a ride from `startM` is on: [0, turn] riding forward, [turn, total] riding the way back. */
 export function legSpan(route, startM) {
   if (route.lapM) return [0, route.lapM];   // a network route (js/network.js): its first lap
+  if (route.lapLoop) return [0, route.total];   // ([osnabrueck] a lap loop, a lollipop lap's turn included: the whole lap)
   const turn = route.turnS || route.total;
   const s = ((startM % route.total) + route.total) % route.total;
   return s < turn ? [0, turn] : [turn, route.total];
@@ -206,7 +207,7 @@ export function legSpan(route, startM) {
 /** Metres from a start point to the finish: the far end riding forward, back at A riding the way back. */
 export function finishDistanceM(route, startM) {
   if (route.netOpen) return Math.max(0, route.lapM - startM);   // your own one-way network route: its end
-  const turn = route.turnS || route.total;
+  const turn = route.lapLoop ? route.total : route.turnS || route.total;
   const s = ((startM % route.total) + route.total) % route.total;
   return (s < turn ? turn : route.total) - s;
 }

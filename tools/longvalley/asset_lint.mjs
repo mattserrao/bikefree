@@ -31,7 +31,7 @@ const unpack = (b64, T) => { const b = Buffer.from(b64, 'base64'); return new T(
 export function lintKits() {
   const dir = ROOT + 'models/longvalley/', findings = [], stats = [];
   const add = (kit, asset, check, note) => findings.push({ kit, asset, check, note });
-  const seen = new Map();   // (one namespace: js/world/toolbox/city/longvalley/kit.js loads every kit into one map)
+  const seen = new Map();   // (one namespace: js/world/toolbox/city/kit-loader.js loads every kit into one map)
   for (const f of readdirSync(dir).filter((f) => f.endsWith('.json'))) {
     const mb = statSync(dir + f).size / 1e6;
     if (mb > MAX_MB) add(f, '*', 'budget', `${mb.toFixed(2)} MB > ${MAX_MB}`);
