@@ -52,7 +52,33 @@ G0 = (345.0, 633.0)
 def g(u, v): return (G0[0] + u * UX - v * UY, G0[1] + u * UY + v * UX)
 def grect(u0, u1, v0, v1): return [g(u0, v0), g(u1, v0), g(u1, v1), g(u0, v1)]
 
-OSM = json.load(open(os.path.join(HERE, 'schoeller_osm.json')))   # (the outlines, local metres: schoeller_osm.py)
+OSM = json.load(open(os.path.join(HERE, 'schoeller_osm.json')))
+def _route():
+    import re
+    t = open(os.path.join(K.ROOT, 'routes', 'parks', 'osnabrueck.gpx')).read()
+    pts = [((float(b) - LON0) * KX, (float(a) - LAT0) * KY) for a, b in re.findall(r'lat="([\d.]+)"\s+lon="([\d.]+)"', t)]
+    return [p for p in pts if 100 < p[0] < 700 and 50 < p[1] < 800]
+ROUTE = _route()
+_RD = []
+for _a, _b in zip(ROUTE, ROUTE[1:]):
+    _n = max(1, int(math.dist(_a, _b) / 1.5)); _RD += [(_a[0] + (_b[0] - _a[0]) * k / _n, _a[1] + (_b[1] - _a[1]) * k / _n) for k in range(_n)]
+def route_d(p): return min(math.dist(p, q) for q in _RD)
+CLEAR = 5.2   # the ride's road and its tube (js/world/toolbox/city/landscape.js inRouteTube: road half-width + .6 m)
+def clear(ring):
+    """An outline's corners pushed back from the ride's road (where the works road runs along the buildings' fronts, the
+    ride's 6 m road is wider than it), its edges split so no stretch runs inside CLEAR."""
+    dense = []
+    for i in range(len(ring)):
+        a, b = ring[i], ring[(i + 1) % len(ring)]; n = max(1, int(math.dist(a, b) / 4))
+        dense += [(a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n) for k in range(n)]
+    out = []
+    for p in dense:
+        q = min(_RD, key=lambda q: math.dist(p, q)); d = math.dist(p, q)
+        if d < CLEAR:
+            ux, uy = (p[0] - q[0]) / (d or 1), (p[1] - q[1]) / (d or 1)
+            p = (q[0] + ux * CLEAR, q[1] + uy * CLEAR)
+        out.append(p)
+    return out   # (the outlines, local metres: schoeller_osm.py)
 
 # ---------------------------------------------------------------- colours (from the photographs and aerials)
 CLAD_W = '#e4e6e3'; CLAD_W2 = '#d3d6d4'; CLAD_G = '#b7bcbd'; CLAD_G2 = '#a3a9ab'; ROOF = '#5f6466'; ROOF2 = '#6c7174'
@@ -150,7 +176,7 @@ def strip(A_, a, b, w, z, col, lv=NEAR):
     A_.face([(a[0] + nx, a[1] + ny, z), (a[0] - nx, a[1] - ny, z), (b[0] - nx, b[1] - ny, z), (b[0] + nx, b[1] + ny, z)][::-1], col, lv)
 
 
-BASE = -3.0   # every building's walls run this far below its foot (each piece sits on the lowest ground under it)
+BASE = -1.15   # every building's walls run this far below its foot (each piece sits on the lowest ground under it)
 
 
 # ---------------------------------------------------------------- the mill
@@ -197,7 +223,7 @@ def pm_halls():
 
 def long_hall():
     """The long finishing hall to the south (OSM 131922725): 13 m, its green-grey roof with roof lights."""
-    A_ = piece('longhall'); r = OSM['131922725']; H = 13
+    A_ = piece('longhall'); r = clear(OSM['131922725']); H = 13
     prism(A_, r, BASE, H, CLAD_W2, ROOF_GREEN)
     parapet(A_, r, H, .6, CLAD_G)
     bands(A_, r, 2.5, H, 5, .5, CLAD_G, NEAR, minlen=15)
@@ -210,6 +236,7 @@ def main_block():
     Gretesch, round the chimney and the tower."""
     A_ = piece('mill'); r = OSM['131922721']
     prism(A_, r, BASE, 9, CLAD_G, ROOF2)                                        # (the outline: the low parts and courts)
+    out = [(A_, r)]
     blocks = [
         (grect(-161.6, -12, -73, 79.7), 15, CLAD_G, ROOF2, 'clad'),           # the north-west wing
         (grect(-140, -95, -40, 30), 21, CLAD_G2, ROOF, 'clad'),                # its stock preparation block (the taller dark roof)
@@ -220,28 +247,30 @@ def main_block():
         (grect(127, 150, -150, -136), 10, RENDER_W2, ROOF2, 'render'),
         (grect(66, 140, -262, -205), 17, RENDER_W, ROOF2, 'render'),           # the white blocks along Burg Gretesch
     ]
-    for ring, H, wall, rf, kind in blocks:
-        prism(A_, ring, 0, H, wall, rf)
+    for k, (ring, H, wall, rf, kind) in enumerate(blocks):
+        ring = clear(ring)
+        A_ = piece(f'mill{k + 1}'); out.append((A_, ring))
+        prism(A_, ring, BASE, H, wall, rf)
         parapet(A_, ring, H, .6, shade(wall, .92))
         if kind == 'render': windows(A_, ring, 2.2, H, 3.4, 1.2, 1.4, 2.8, GLASS, FINE); bands(A_, ring, 2.2, H, 3.4, 1.5, shade(wall, .9), (1,))
         else: bands(A_, ring, 4, H, 5, .9, GLASS_B, NEAR, minlen=14)
     # the boiler house under the chimney: taller, grey-white, its stair tower and pipes
-    bh = grect(104, 134, -206, -176); prism(A_, bh, 0, 22, RENDER_W2, ROOF); parapet(A_, bh, 22, .8, CONCRETE)
+    bh = grect(104, 134, -206, -176); A_ = piece('boiler'); out.append((A_, bh)); prism(A_, bh, BASE, 22, RENDER_W2, ROOF); parapet(A_, bh, 22, .8, CONCRETE)
     windows(A_, bh, 3, 22, 5, 2.2, 3.2, 4.5, GLASS, FINE)
     box(A_, g(100, -200), TH, 4, 4, 0, 25, CONCRETE, NEAR)
     for k in range(5): lathe(A_, g(108 + k * 4.5, -180), [(.7, 22), (.7, 25.5), (0, 25.6)], 6, STEEL, FINE)
     # roof plant across the central halls
-    for p in grid_points(-150, -30, -60, 60, 30, 30) + grid_points(-40, 40, -190, -110, 26, 26):
-        box(A_, p, TH, 3.5, 2.5, 15 if p[0] < 300 else 17, 17.8 if p[0] < 300 else 19.6, STEEL, FINE)
-    return A_, r
+    for p in grid_points(-150, -30, -60, 60, 30, 30):
+        box(out[1][0], p, TH, 3.5, 2.5, 15, 17.8, STEEL, FINE)
+    return out
 
 
 def small_buildings():
     """The smaller works buildings along Burg Gretesch (OSM 802399052, 131922722, 131922723, 131922724, 131922720)."""
     A_ = piece('sheds')
     rings = []
-    r = OSM['802399052']; prism(A_, r, BASE, 6, CLAD_G, ROOF2); rings.append(r)
-    r = OSM['131922722']; prism(A_, r, BASE, 7, RENDER_W2, ROOF2); rings.append(r)
+    r = clear(OSM['802399052']); prism(A_, r, BASE, 6, CLAD_G, ROOF2); rings.append(r)
+    r = clear(OSM['131922722']); prism(A_, r, BASE, 7, RENDER_W2, ROOF2); rings.append(r)
     for key, H, wall, col in (('131922723', 5.5, WHITE, TILE), ('131922724', 6.5, RENDER_W, TILE)):
         r = OSM[key]; c, ang, L, W = obb_(r)
         walls(A_, r, BASE, H, wall)
@@ -253,7 +282,7 @@ def small_buildings():
     ws = grect(129, 166, -110, -56); prism(A_, ws, BASE, 8, RENDER_W2, ROOF_LT); parapet(A_, ws, 8, .5, CONCRETE)
     windows(A_, ws, 1.5, 8, 3.3, 1.8, 1.4, 3.4, GLASS, FINE)
     for v in (-95, -75): lathe_barrel(A_, g(147, v), 14, 2.2, 8.5)
-    old = grect(119, 147, -144, -124); c, ang, L, W = obb_(old)
+    old = grect(124, 147, -140, -124); c, ang, L, W = obb_(old)
     walls(A_, old, BASE, 9, STONE); roof(A_, c, ang, L, W, 9, 11.5, TILE_BR, wall=STONE, kind='hip', hip=5)
     windows(A_, old, 1.6, 9, 3.6, 1.1, 1.6, 3.0, GLASS, FINE)
     rings += [ws, old]
@@ -363,13 +392,12 @@ def gate():
         s = F.L * (k + 1) / 4
         A_.face([F.P(s - 2, 0, .08), F.P(s + 2, 0, .08), F.P(s + 2, 4.2, .08), F.P(s - 2, 4.2, .08)], '#8f969a', NEAR)
     # the barriers across the gate's two lanes, the planter on the wedge, the red sign panel (no logo)
-    for p, q in (((500.6, 707.5), (506.0, 703.0)), ((505.6, 694.0), (500.4, 698.5))):
+    for p, q in ():   # (the gate's two barriers: open for the event day, the ride passes through the gate)
         lathe(A_, p, [(.25, 0), (.25, 1.0)], 6, WHITE, NEAR)
         for k in range(4):
             a = (p[0] + (q[0] - p[0]) * k / 4, p[1] + (q[1] - p[1]) * k / 4); b = (p[0] + (q[0] - p[0]) * (k + 1) / 4, p[1] + (q[1] - p[1]) * (k + 1) / 4)
             box(A_, ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2), math.atan2(q[1] - p[1], q[0] - p[0]), math.dist(a, b), .1, .9, 1.0, RED if k % 2 == 0 else WHITE, NEAR)
-    disc(A_, (515.7, 717.3), 1.8, .05, GRAVEL)
-    for k in range(3): boxball(A_, (515.7 + .8 * math.cos(k * 2.1), 717.3 + .8 * math.sin(k * 2.1)), .5)
+    # (the round planter on the gate's wedge, with its three box balls, lies under the ride's road where it rounds the gate)
     box(A_, (514.3, 686.2), math.radians(75), 3.0, .25, 0, 1.4, RED, NEAR)
     box(A_, (514.3, 686.2), math.radians(75), 3.0, .26, .95, 1.1, WHITE, FINE)
     return A_, rings
@@ -379,9 +407,7 @@ def gate():
 def lawn():
     A_ = piece('lawn')
     lane = [(470.5, 661.9), (495.1, 580.6)]
-    for s in (-1, 1):   # the lane's granite kerbs (the lane's asphalt is the ride's road)
-        dx, dy = lane[1][0] - lane[0][0], lane[1][1] - lane[0][1]; L = math.hypot(dx, dy); nx, ny = -dy / L * 2.15 * s, dx / L * 2.15 * s
-        strip(A_, (lane[0][0] + nx, lane[0][1] + ny), (lane[1][0] + nx, lane[1][1] + ny), .3, .06, SETT)
+    # (the lane itself, its granite kerbs and lamp bollards lie under the ride's road: the road is drawn wider than the lane)
     strip(A_, (471.4, 651.9), (458.6, 598.0), 1.4, .05, ASPH)                 # the narrow diagonal path
     strip(A_, (416.6, 634.5), (481.9, 616.3), 2.0, .05, ASPH)                 # the cross path
     a, b = (416.6, 634.5), (481.9, 616.3)
@@ -394,10 +420,7 @@ def lawn():
     for c, r, n in (((442.2, 646.4), 2.7, 4), ((450.4, 635.9), 1.8, 3), ((430.3, 623.6), 3.8, 4), ((471.4, 594.8), 2.2, 4)):
         disc(A_, c, r, .05, GRAVEL)
         for k in range(n): boxball(A_, (c[0] + r * .45 * math.cos(k * 2 * math.pi / n), c[1] + r * .45 * math.sin(k * 2 * math.pi / n)), .45 + r * .08)
-    for k in range(10):                                                       # the lane's lamp bollards
-        t = (k + .5) / 10; p = (lane[0][0] + (lane[1][0] - lane[0][0]) * t - 2.6, lane[0][1] + (lane[1][1] - lane[0][1]) * t)
-        lathe(A_, p, [(.1, 0), (.1, .9), (.14, .95), (0, 1.0)], 5, '#6b6f72', FINE)
-    trees = [((458.5, 664.4), 16, 6.5), ((451.2, 649.8), 14, 5.0), ((436.6, 640.7), 8, 2.8), ((475.0, 633.4), 7, 2.4),
+    trees = [((458.5, 664.4), 16, 6.5), ((451.2, 649.8), 14, 5.0), ((436.6, 640.7), 8, 2.8),
              ((487.7, 664.4), 13, 4.5), ((491.4, 645.0), 12, 4.2), ((498.7, 607.8), 11, 3.8), ((505.5, 586.0), 10, 3.6),
              ((424.0, 652.0), 9, 3.2), ((462.0, 607.0), 9, 3.0)]
     for k, (c, h, cr) in enumerate(trees):
@@ -473,17 +496,28 @@ def steine():
 def main():
     K.reset(1895)
     pieces = {}
-    for fn in (store, silos, pm_halls, long_hall, main_block, chimney, tower):
+    for fn in (store, silos, pm_halls, long_hall, chimney, tower):
         A_, plan = fn(); pieces[A_.name] = (A_, plan, [])
+    for A_, plan in main_block(): pieces[A_.name] = (A_, plan, [])
     A_, plan, extra = small_buildings(); pieces[A_.name] = (A_, plan, extra)
     A_, rings = offices(); pieces[A_.name] = (A_, rings[0], rings[1:])
     A_, rings = gate(); pieces[A_.name] = (A_, rings[0], rings[1:])
     A_, plan = lawn(); pieces[A_.name] = (A_, None, [])
-    groups = {'os_schoeller_store': 'mill', 'os_schoeller_silos': 'mill', 'os_schoeller_pmhall': 'mill', 'os_schoeller_longhall': 'mill',
+    groups = {**{f'os_schoeller_mill{k}': 'mill' for k in range(1, 10)}, 'os_schoeller_boiler': 'mill','os_schoeller_store': 'mill', 'os_schoeller_silos': 'mill', 'os_schoeller_pmhall': 'mill', 'os_schoeller_longhall': 'mill',
               'os_schoeller_mill': 'mill', 'os_schoeller_sheds': 'mill', 'os_schoeller_chimney': 'tower', 'os_schoeller_tower': 'tower',
               'os_schoeller_offices': 'offices', 'os_schoeller_gate': 'gate', 'os_schoeller_lawn': 'lawn'}
     assets, anchors = {}, {}
-    for name, (A_, plan, extra) in pieces.items():
+    for name, (A_, plan, extra) in pieces.items():   # (clearance from the ride's road: the hero drops what is in its tube)
+        M = A_.m[0]; worst = (1e9, None)
+        for f in M.f:
+            pts = [M.v[i] for i in f]
+            if min(p[2] for p in pts) > 4: continue
+            for i in range(len(pts)):
+                a, b = pts[i], pts[(i + 1) % len(pts)]
+                for k in range(0, 5):
+                    q = (a[0] + (b[0] - a[0]) * k / 4, a[1] + (b[1] - a[1]) * k / 4); d = route_d(q)
+                    if d < worst[0]: worst = (d, q)
+        print(f'  {name}: nearest to the route {worst[0]:.1f} m at {worst[1]}')
         pts = [(x, y) for M in A_.m for (x, y, z) in M.v]
         cx = (min(p[0] for p in pts) + max(p[0] for p in pts)) / 2; cy = (min(p[1] for p in pts) + max(p[1] for p in pts)) / 2
         A_.shift(cx, cy)

@@ -16,7 +16,7 @@
 // "Gretescher Steine".
 //
 // Each LOD group is one THREE.LOD (its levels each merged into one mesh: one draw call), switching at LOD_M; nothing past
-// FAR_M (gates.js). Each piece stands on the lowest ground under its own outline; its walls run 3 m below it. The kit's
+// FAR_M (gates.js). Each piece stands on the lowest ground under its own outline; its walls run 1.15 m below it. The kit's
 // triangles are kept out of the rider's tube. ctx: { city, L, out, clearUnder, ground, groundMax, local } (heroes.js)
 import * as THREE from '../../../../../vendor/three.js';
 import { MeshBuilder } from '../../core/mesh-builder.js';
@@ -63,7 +63,7 @@ export function schoellerModels(ctx) {
       const B = new MeshBuilder();
       for (const [name, x, y, z, yaw] of pieces) appendKit(B, kit(k ? `${name}-lod${k}` : name), placeAt(x, y, z, yaw || 0));
       if (!B.count) continue;
-      B.keepOutOf(L.inRouteTube, { whole: true });
+      B.keepOutOf(L.inRouteTube);   // (triangle by triangle: a whole piece is a whole block of the works)
       const g = city.own(B.geometry()); g.translate(-c.x, -c.y, -c.z); g.computeBoundingSphere();
       const m = new THREE.Mesh(g, city.solidMaterial);
       m.castShadow = m.receiveShadow = true; m.name = `${label} (lod${k})`;

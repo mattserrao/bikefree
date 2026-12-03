@@ -1043,8 +1043,11 @@ def build(cid):
     stadiums, kept = [], []; why = []
     special = cfg.get('specialBuildings', {})
     drop_b = {str(d_['way']) for d_ in cfg.get('dropBuildings', [])}   # [subway] the kit draws its own (a station's headhouse)
+    # [osn-v2f] `keepBuildings` [way id, …]: outlines kept whatever the route does (beyond buildingRadiusM, or crossed by
+    # it): a detour that moves the line must not change the city's building list (the app styles a building by its index)
+    keep_b = {str(k_) for k_ in cfg.get('keepBuildings', [])}
     for wid, pts, t in outlines + parts:
-        if len(pts) < 4 or wid in route_buildings or wid in drop_b: continue
+        if len(pts) < 4 or (wid in route_buildings and wid not in keep_b) or wid in drop_b: continue
         is_part = 'building:part' in t and wid not in [o[0] for o in outlines[:0]]
         if not is_part and any(k for (la, lo) in [(sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts))]
                                for dk in [(a, b) for a in (-1, 0, 1) for b in (-1, 0, 1)]
@@ -1061,7 +1064,7 @@ def build(cid):
             continue
         if not (gs < clat < gn and gw < clon < ge): why.append('bbox'); continue
         d = route_dist(clat, clon, brad)
-        if d > brad and not (h and h >= tall): why.append('far'); continue
+        if d > brad and not (h and h >= tall) and wid not in keep_b: why.append('far'); continue
         b = t.get('building', t.get('building:part', 'yes'))
         if h is None:
             h = {'house': 8.5, 'detached': 8.5, 'semidetached_house': 9, 'terrace': 10, 'residential': 10.5, 'apartments': 14,

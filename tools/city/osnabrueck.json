@@ -202,7 +202,7 @@
     {
       "lat": 52.2712846,
       "lon": 8.1185258,
-      "radiusM": 10,
+      "radiusM": 13,
       "why": "[osn-v2f] the path south of the works onto Gerhard-Schoeller-Straße (~15.9 km): the Schoeller detour moved the line's 2 m sampling here and the corner's rounding fell to 7.4 m (test/smooth-turns.test.mjs, limit 7.5 m). Drawn as an arc"
     }
   ],
@@ -267,5 +267,25 @@
       "why": "[osn-v2f] the long hall's south yard (way 131923379's end) across the siding onto the path south of the works (way 396480715): asphalt on the aerials, not mapped as a way"
     }
   ],
-  "syntheticWaysWhy": "[osn-v2f] the Schoeller campus detour (tools/build_osnabrueck.py DETOURS 'east'): the line's two unmapped pieces, routed as ways"
+  "syntheticWaysWhy": "[osn-v2f] the Schoeller campus detour (tools/build_osnabrueck.py DETOURS 'east'): the line's two unmapped pieces, routed as ways",
+  "keepBuildings": [
+    166373755,
+    131922721,
+    207413952,
+    207413968,
+    207591343,
+    207591349,
+    207591355,
+    207591356,
+    207591365,
+    207591366,
+    208014408,
+    211292200,
+    484703804,
+    651084357,
+    651084358,
+    651084374,
+    651084385
+  ],
+  "keepBuildingsWhy": "[osn-v2f] the Schoeller campus detour moved the line ~50 m west of Burg Gretesch: these 16 houses east of it fell out of buildingRadiusM and the works' outline (131922721, drawn by the schoeller kit) under the route; kept so the building list (and every building's style, keyed by its index) stays as it was"
 }
