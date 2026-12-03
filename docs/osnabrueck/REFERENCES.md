@@ -243,7 +243,7 @@ Built in `js/world/toolbox/city/osnabrueck/art.js` and the kit `tools/blender/os
     - https://www.openstreetmap.org/way/131923370
 - **The Schoeller lawn** (os_schoeller_lawn, OSM leisure=park 309936990)
   - Description: the cross path lined with clipped box balls, the narrow diagonal path, four gravel circles with box balls, about ten broadleaf trees (Esri z20 and z19 tiles of two dates; the "Verwaltung" photo shows the box ball in its gravel ring and the trees).
-  - Flags: no flagpoles appear on any photo or aerial found: the Esri z20 tiles at 9 cm (spring, long shadows) and z19 (summer); the Wikimedia oblique aerial; the company's site and press photos. None are modelled.
+  - Flags: no flagpoles appear on any photo or aerial found (the Esri z20 tiles at 9 cm and z19; the Wikimedia oblique aerial; the company's site and press photos). Built from the owner's description (3 Dec 2026): "in the lawn space in front of the Schoeller tower and offices" — six white 9 m poles 9 m in from the lane, two threes 5 m apart either side of the cross path, the company's white cloth with a red band, no logo. The count, spacing and cloths are a plain reading, not a source; replace them if a photo turns up.
 - **Burg Gretesch** (not modelled)
   - Description: a moated castle (late 13th to late 15th century) on a raised platform 16–18 × 20–23 m, its moat widened to 15 m, a 25 × 30 m outer bailey to the north. It was levelled; at most "einzelne Bodenwellen in der Nähe der Papierfabrik" remain. The ruin of a tower stands on an island in the nearby mill pond (OSM water relation 1490653), with no description or photo. Location 52.275904, 8.122471: in the wood east of Burg Gretesch (K 18), about 160 m east of the lawn.
   - Sources:

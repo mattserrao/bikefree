@@ -27,8 +27,9 @@ three authored LODs each), placed by js/world/toolbox/city/osnabrueck/schoeller.
                   its two uprights, the others slid and tilted along the chamber, buff sandstone erratics with moss
                   (Wikimedia Commons "20180717 Gretescher Steine 1-9", "Gretescher steine 10")
 
-No flagpoles: none shows on any photo or aerial found (Esri z20 at 9 cm, two dates; the Wikimedia oblique aerial; the
-company's site photos). Burg Gretesch itself (the moated castle, 13th-15th c.) was levelled; nothing stands to model
+The flagpoles: none shows on any photo or aerial found (Esri z20 at 9 cm, two dates; the Wikimedia oblique aerial;
+the company's site photos); they stand where the owner places them, on the lawn in front of the offices and the mill
+tower (flags()). Burg Gretesch itself (the moated castle, 13th-15th c.) was levelled; nothing stands to model
 (EBIDAT 5867).
 
     $BLENDER_PY tools/blender/osnabrueck/schoeller.py
@@ -425,7 +426,34 @@ def lawn():
              ((424.0, 652.0), 9, 3.2), ((462.0, 607.0), 9, 3.0)]
     for k, (c, h, cr) in enumerate(trees):
         tree(A_, c, h, cr, [LEAF[(k + j) % len(LEAF)] for j in range(3)], seed=k)
+    flags(A_, lane)
     return A_, [(470.5, 661.9), (495.1, 580.6)]
+
+
+def flags(A_, lane):
+    """The flagpoles on the lawn in front of the offices and the mill tower (the owner's description, 3 Dec 2026: no
+    photo or aerial found shows them, so their number, spacing and cloths are a plain reading of it): six white poles
+    9 m in from the lane, in two threes 5 m apart either side of the cross path, each with a gravel collar; the
+    company's white cloth with its red band (no logo), hanging in a light breeze away from the road. (Further south
+    the lawn ends at the works' wall.)"""
+    a, b = lane; L = math.dist(a, b); ux, uy = (b[0] - a[0]) / L, (b[1] - a[1]) / L; nx, ny = -uy, ux
+    H, FW, FH = 9.0, 2.4, 1.5
+    for k, s in enumerate((27, 32, 37, 47, 52, 57)):
+        c = (a[0] + ux * s - nx * 9, a[1] + uy * s - ny * 9)
+        disc(A_, c, .7, .05, GRAVEL, seg=10)
+        lathe(A_, c, [(.07, BASE), (.07, 0), (.055, H), (.09, H + .05), (.09, H + .15), (0, H + .2)], 6, WHITE, ALL)
+        # the cloth: from the pole away from the road (-n), a few gentle waves along its fly, split into a top
+        # and bottom white and a red middle band
+        n = 6
+        def pt(i, z):
+            f = i / n; w = math.sin(f * math.pi * 1.6 + k) * .18 * f
+            return (c[0] - nx * (.08 + FW * f) + ux * w, c[1] - ny * (.08 + FW * f) + uy * w, z)
+        top = H - .15; bands_ = ((top - FH, top - FH * .62, WHITE), (top - FH * .62, top - FH * .38, RED), (top - FH * .38, top, WHITE))
+        for segs, lv in ((n, NEAR), (1, (2,))):            # the waved cloth near; one flat panel far off
+            for i in range(segs):
+                for z0, z1, col in bands_:
+                    q = [pt(i * n // segs, z0), pt((i + 1) * n // segs, z0), pt((i + 1) * n // segs, z1), pt(i * n // segs, z1)]
+                    A_.face(q, col, lv); A_.face(q[::-1], col, lv)
 
 
 # ---------------------------------------------------------------- the Gretescher Steine
