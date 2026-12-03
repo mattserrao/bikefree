@@ -70,7 +70,7 @@ export const SCENE_FIELDS = {
   weather: { type: 'object', tool: T + 'atmosphere/weather.js', keys: ['presets', 'labels', 'bankTop', 'bank'], doc: 'weather presets offered: clear | marine | clouds | rain | smoke' },
   season: { type: 'string', doc: 'summer | fall' },
   cityPaving: { type: 'object', tool: T + 'city/city.js', keys: ['stretches', 'reachM', 'cellM', 'liftM', 'note'], doc: '[osn-k] an old town paved wall to wall: the paved, plaza and building land within reachM of the route over stretches [{ fromM, toM, reachM }] drawn as setts (lawns, woods and water keep their ground)' },
-  streetTrees: { type: 'object', tool: T + 'city/city.js', keys: ['crown', 'palette', 'note'], doc: '[osn-k] city street trees: crown "clumps" (four lumpy clumps, 88 triangles, in place of one 20-triangle ball), palette "autumn-de" (a German street-tree stock in mid-October: muted golds, rusts and coppers, a third still green)' },
+  streetTrees: { type: 'object', tool: T + 'city/city.js', keys: ['crown', 'palette', 'note'], doc: '[osn-k] city street trees: crown "clumps" (three lumpy clumps, 68 triangles, in place of one 20-triangle ball), palette "autumn-de" (a German street-tree stock in mid-October: muted golds, rusts and coppers, a third still green)' },
   litter: { type: 'number', tool: T + 'materials/surfaces.js', doc: '[osnabrueck] fall leaves on the lawns and verges (the ground shader): 0–1, drifts and single leaves near, their mean far off' },
   wire: { type: 'object', keys: ['background', 'ground', 'line', 'contourM', 'majorContourM', 'gridM'], doc: 'wireframe colours and line spacing' },
 

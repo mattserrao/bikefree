@@ -1044,7 +1044,7 @@ export class CityScene {
   _unridden(pieces, st) {
     const cfg = this.route.scene?.road?.shoulder;
     if (!this._german || !cfg?.hideRidden || st.width > ROAD_WIDTH + 4.5) return pieces;
-    const L = this.landscape, I = this.index, reach = Math.max(1.2, (ROAD_WIDTH + 4 - st.width) / 2 + .6), out = [];
+    const L = this.landscape, I = this.index, reach = ROAD_WIDTH / 2   // (its centre within the road: the route's alignment eases it up to a few metres off the mapped line), out = [];
     const ridden = (pc, j) => {
       const p = pc[j], r = L.routeDist(p.x, p.z);
       if (!r || r.d > reach) return false;
@@ -1403,13 +1403,13 @@ export class CityScene {
       M.quad(p(a0, .16, 0), p(a0, .12, 3.2), p(a1, .12, 3.2), p(a1, .16, 0));
     }
     const trunkVerts = M.count;   // [finish] (the trunk's vertices come first: bark; the crown's after: foliage)
-    // [osn-k] scene "streetTrees": { "crown": "clumps", "palette": "autumn-de" } — a lumpier crown of four clumps (each a
+    // [osn-k] scene "streetTrees": { "crown": "clumps", "palette": "autumn-de" } — a lumpier crown of three clumps (each a
     // 20-triangle icosahedron with its corners pushed in and out, shaded darker underneath), so the crown no longer
-    // reads as one flat hexagon board; 88 triangles a tree (was 28), still one instanced draw per sector
+    // reads as one flat hexagon board; 68 triangles a tree (was 28), still one instanced draw per sector
     const ST = this.route.scene?.streetTrees || null;
     const crown = new THREE.IcosahedronGeometry(1, 0).toNonIndexed(), pos = crown.attributes.position;
     const CLUMPS = ST?.crown === 'clumps'
-      ? [[0, 4.75, 0, 2.0, 1], [1.3, 4.25, .55, 1.45, .84], [-1.05, 4.45, -.85, 1.5, .88], [-.25, 5.85, .75, 1.3, 1.07]]
+      ? [[0, 4.7, 0, 2.05, 1], [1.25, 4.3, .65, 1.5, .84], [-.85, 5.55, -.55, 1.45, 1.06]]
       : [[0, 4.8, 0, 2.4, 1]];
     for (const [ox, oy, oz, r, shade] of CLUMPS) {
       for (let k = 0; k < pos.count; k += 3) {
