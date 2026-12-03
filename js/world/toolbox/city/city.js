@@ -159,7 +159,7 @@ export class CityScene {
     for (let k = 0; k < B.count; k++) {
       if ((k & 63) === 63 && due()) yield;
       const ring = D.points(xy, starts[k], starts[k + 1]);
-      const b = { k, ring, h: h[k] / 10, mh: mh[k] / 10, kind: B.kind[k], name: B.names[k] || '' };
+      const b = { k, ring, h: h[k] / 10, mh: mh[k] / 10, kind: B.kind[k], name: B.names[k] || '', tags: B.tags?.[k] };   // ([osn-f] tags: the map's look tags, when the data has them)
       this.buildings.push(b);
       const key = `${Math.floor(ring[0].x / CHUNK)},${Math.floor(ring[0].z / CHUNK)}`;
       if (!this.buildingChunks.has(key)) this.buildingChunks.set(key, []);
@@ -651,6 +651,7 @@ export class CityScene {
       const seed = hash(b.k * 7919 + 13);
       const base = new THREE.Color(palette[Math.floor(seed * palette.length)]).multiplyScalar(.9 + hash(b.k) * .18);
       if (b.falseFront?.pueblo) base.set(PUEBLO_WALLS[Math.floor(seed * PUEBLO_WALLS.length)]).multiplyScalar(.92 + hash(b.k) * .14);   // (Out West's adobe shops)
+      if (this.buildingKit?.first && this.buildingKit.take(b, key)) continue;   // [osn-f] a buildingKit style that draws every ordinary building (north-german): before the street kit
       const kit = this.streetKit?.building(b, ring, ground, y0, y1, base, key, B);   // [street-kit] facade detail (bays into B); window grid base, roof colour
       if (!kit && this.buildingKit?.take(b, key)) continue;   // [buildings] a home the building kit draws
       B.color(base).set({ aBld: [b.kind + 16 * Math.max(0, Math.round(y1 - (kit ? kit.winBase : ground))), seed * 100, kit ? kit.winBase : ground, 0] });   // [business pass] kind + 16 × the wall's top above its window base: the wall shader's parapet, ghost signs, fire escapes

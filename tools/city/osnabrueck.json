@@ -1,60 +1,68 @@
 {
- "id": "osnabrueck",
- "name": "Osnabrück",
- "park": "Osnabrück, Lower Saxony, Germany",
- "gpx": "tools/.cache/osnabrueck/city-line.gpx",
- "data": "routes/scenes/osnabrueck-city.json",
- "osmBbox": [
-  7.97,
-  52.258,
-  8.13,
-  52.3
- ],
- "osmTile": [
-  0.01,
-  0.008
- ],
- "gridBbox": [
-  7.962,
-  52.254,
-  8.138,
-  52.304
- ],
- "gridM": 24,
- "landM": 12,
- "waterRelations": [
-  2329222
- ],
- "waterLevelM": 60.3,
- "inlandWaterAboveM": 4,
- "buildingRadiusM": 650,
- "tallBuildingM": 30,
- "streetRadiusM": 500,
- "legs": [
-  {
-   "mode": "trail",
-   "follow": {
-    "gpx": "tools/osnabrueck/matched.gpx",
-    "fromM": 0,
-    "toM": 16887
-   },
-   "why": "the ride's line is tools/build_osnabrueck.py's (the user's run, BRouter-matched): followed street by street, the outbound leg only (lake loop, stick, east loop); the way back retraces the stick (catalog retrace)"
-  }
- ],
- "unit": 3e-06,
- "open": true,
- "pondLevels": {
-  "233821564": 64.9,
-  "184558300": 64.9,
-  "184558301": 65.6,
-  "184786558": 65.6,
-  "456623742": 64.9
- },
- "dropStreets": [
-  {"way": 456629391, "why": "Öwer de Hase footbridge over the Hase (8 m): both its ends land on riverside footways, which the city data doesn't draw (highway=footway), so it was a dangling stub creasing down into the river (street-crease 9.58 km; package E)"},
-  {"way": 456629392, "why": "the second Öwer de Hase footbridge: the same"}
- ],
- "deckBaseM": 0,
- "deckBaseWhy": "Osnabrück lies at ~60-80 m: with the default 150 m base every bridge deck height clamped to 0 (on the ground), so the Hase bridges draped into the river (street-crease at 7.98, 9.58, 9.86, 10.07-10.12 km; package E)",
- "pondLevelsWhy": "the Hase along the Hase-Ufer-Weg (9.6–10.2 km), walled ~3 m under its banks: the DEM read it at the path's height and flooded the boardwalk. Below the Neue Mühle weir 64.9, above it 65.6 (package D). Downstream, the open Hase at Öwer de Hase (way 456623742) read 68.5 m, its banks' height (the footbridges there were lifted over it and creased): it takes the 64.9 below the weir (package E)"
+  "id": "osnabrueck",
+  "name": "Osnabrück",
+  "park": "Osnabrück, Lower Saxony, Germany",
+  "gpx": "tools/.cache/osnabrueck/city-line.gpx",
+  "data": "routes/scenes/osnabrueck-city.json",
+  "osmBbox": [
+    7.97,
+    52.258,
+    8.13,
+    52.3
+  ],
+  "osmTile": [
+    0.01,
+    0.008
+  ],
+  "gridBbox": [
+    7.962,
+    52.254,
+    8.138,
+    52.304
+  ],
+  "gridM": 24,
+  "landM": 12,
+  "waterRelations": [
+    2329222
+  ],
+  "waterLevelM": 60.3,
+  "inlandWaterAboveM": 4,
+  "buildingRadiusM": 650,
+  "tallBuildingM": 30,
+  "streetRadiusM": 500,
+  "legs": [
+    {
+      "mode": "trail",
+      "follow": {
+        "gpx": "tools/osnabrueck/matched.gpx",
+        "fromM": 0,
+        "toM": 16887
+      },
+      "why": "the ride's line is tools/build_osnabrueck.py's (the user's run, BRouter-matched): followed street by street, the outbound leg only (lake loop, stick, east loop); the way back retraces the stick (catalog retrace)"
+    }
+  ],
+  "unit": 3e-06,
+  "open": true,
+  "pondLevels": {
+    "233821564": 64.9,
+    "184558300": 64.9,
+    "184558301": 65.6,
+    "184786558": 65.6,
+    "456623742": 64.9
+  },
+  "dropStreets": [
+    {
+      "way": 456629391,
+      "why": "Öwer de Hase footbridge over the Hase (8 m): both its ends land on riverside footways, which the city data doesn't draw (highway=footway), so it was a dangling stub creasing down into the river (street-crease 9.58 km; package E)"
+    },
+    {
+      "way": 456629392,
+      "why": "the second Öwer de Hase footbridge: the same"
+    }
+  ],
+  "deckBaseM": 0,
+  "deckBaseWhy": "Osnabrück lies at ~60-80 m: with the default 150 m base every bridge deck height clamped to 0 (on the ground), so the Hase bridges draped into the river (street-crease at 7.98, 9.58, 9.86, 10.07-10.12 km; package E)",
+  "pondLevelsWhy": "the Hase along the Hase-Ufer-Weg (9.6–10.2 km), walled ~3 m under its banks: the DEM read it at the path's height and flooded the boardwalk. Below the Neue Mühle weir 64.9, above it 65.6 (package D). Downstream, the open Hase at Öwer de Hase (way 456623742) read 68.5 m, its banks' height (the footbridges there were lifted over it and creased): it takes the 64.9 below the weir (package E)",
+  "buildingTags": true,
+  "buildingTagsWhy": "the OSM tags that say how a building looks (building:material, roof:shape, roof:colour, building:colour, levels, type): the building kit's north-german style reads them (package F)"
 }

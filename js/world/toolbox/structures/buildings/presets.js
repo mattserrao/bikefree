@@ -10,6 +10,8 @@
 //
 // Weights ({ name: weight }) are picked from with the building's seed, so a building always comes out the same.
 
+import { NORTH_GERMAN_PRESETS } from './north-german.js';   // [osn-f]
+
 /** Surface codes: what a face is made of. The facade shader draws the pattern (no textures, no geometry). */
 export const S = {
   PLAIN: 0, RENDER: 1, ROUGH: 2, RUBBLE: 3, ASHLAR: 4, BRICK: 5, LAP: 6, BOARDS: 7, LOGS: 8, WSHINGLE: 9,
@@ -389,6 +391,9 @@ export const STYLE_PRESETS = {
     dressing: { steps: 1, shrubs: .4, bins: .5, bench: .1, pots: .15, garden: .4, fence: .2, laundry: .2, dish: .2, hay: .2, bikes: .05, trough: .1 },
   },
 };
+
+// [osn-f] Osnabrück's north-german styles (buildingKit.style "north-german": structures/buildings/north-german.js)
+Object.assign(STYLE_PRESETS, NORTH_GERMAN_PRESETS);
 
 /** The style for one stretch: defaults ← preset ← the scene's own keys. */
 export function resolveStyle(entry = {}) {

@@ -11,6 +11,7 @@ import { resolveStyle, pick, WALLS, ROOFS, WINDOW_SETS, W, WINDOW_BAY, ROOF_COLO
 import { planHouse } from '../houses/house-plan.js';
 
 export const ROAD_HALF = 3.5;
+const NO_OVER = Object.freeze({});
 const polyArea = (pts) => { let a = 0; for (let i = 0; i < pts.length; i++) { const [x0, z0] = pts[i], [x1, z1] = pts[(i + 1) % pts.length]; a += x0 * z1 - x1 * z0; } return a / 2; };
 
 /** Minimum-area rectangle round a polygon: centre, axes (u along the long side) and half sizes. */
@@ -197,7 +198,9 @@ export function* planBuildingsJob(plan, config, index, opts = {}, tierIndex = nu
     if (due()) yield;
     const b = sorted[n];
     const rand = randomSequence(seed0 ^ Math.imul(Math.round(b.x * 10) | 0, 73856093) ^ Math.imul(Math.round(b.z * 10) | 0, 19349663));
-    const style = styleAt(b.s, b.kind, b);
+    // [osn-f] a building can name its style ("styleName": a scene's district classifier, structures/buildings/north-german.js)
+    const style = (b.styleName && styles.find((st) => st.name === b.styleName)) || styleAt(b.s, b.kind, b);
+    const o = b.over || NO_OVER;   // [osn-f] per-building overrides of the picks below (the map's own tags: levels, roof, material, colours)
     const area = Math.abs(polyArea(b.pts));
     let dec = decompose(b.pts);
     if (!dec) continue;
@@ -209,7 +212,7 @@ export function* planBuildingsJob(plan, config, index, opts = {}, tierIndex = nu
     const main = dec.rects[0] || dec.box;
     const aspect = main.hu / Math.max(.5, main.hv);
     const landmark = (config.buildings?.landmarks || []).find((l) => l.name && b.name && b.name.includes(l.name));
-    const archetype = landmark?.shape === 'tent' ? 'tent' : archetypeOf(b, area, aspect, dens, style, rand());
+    const archetype = landmark?.shape === 'tent' ? 'tent' : o.archetype || archetypeOf(b, area, aspect, dens, style, rand());
     // detail tiers by distance to the ride (a city: the route, while fronts and clearances use every street)
     const tn = tierIndex ? (nearTier(b.x, b.z) ? tierIndex.nearest(b.x, b.z, tierR) : null) : near;
     const dTier = tierIndex ? (tn ? tn.d : 1e4) : d;
@@ -233,7 +236,7 @@ export function* planBuildingsJob(plan, config, index, opts = {}, tierIndex = nu
         return hits >= 2;
       });
       let P0 = partyOf(R.rects[0]);
-      if ((P0[0] || P0[2]) && !(P0[1] && P0[3])) {
+      if ((P0[0] || P0[2]) && !(P0[1] && P0[3]) && !o.gableFront) {   // ([osn-f] a gable-fronted town house keeps its ridge across the street)
         // party walls along the long sides: turn the block so the ridge runs between them, along the street
         const r = R.rects[0];
         R.rects[0] = { cx: r.cx, cz: r.cz, ux: r.vx, uz: r.vz, vx: -r.ux, vz: -r.uz, hu: r.hv, hv: r.hu };
@@ -259,6 +262,7 @@ export function* planBuildingsJob(plan, config, index, opts = {}, tierIndex = nu
     // storey (ranch), and a cap
     if (style.ranch && ['cottage', 'village', 'farmhouse'].includes(archetype) && rand() < style.ranch) R.floors = 1;
     if (style.maxFloors && !['block', 'church', 'public', 'works'].includes(archetype)) R.floors = Math.min(R.floors, style.maxFloors);
+    if (o.floors) R.floors = o.floors;   // [osn-f] (building:levels)
     R.bayM = style.bayM || 0;
     // colours: a scheme no neighbour within 30 m already has (with the same archetype), then a small jitter
     const schemes = style.schemes;
@@ -267,19 +271,21 @@ export function* planBuildingsJob(plan, config, index, opts = {}, tierIndex = nu
     let si = Math.floor(rand() * schemes.length);
     for (let t = 0; t < schemes.length && used.has(si); t++) si = (si + 1) % schemes.length;
     R.schemeIx = si; R.style = style;
-    R.scheme = schemes[si];
+    R.scheme = o.scheme ? { ...schemes[si], ...o.scheme } : schemes[si];   // [osn-f] (building:colour)
     // walls
     const wallName = archetype === 'mazot' ? 'logs' : archetype === 'shed' || archetype === 'barn' ? pick(style.barn, rand())
       : archetype === 'works' ? 'metal' : archetype === 'block' ? (style.walls.concrete && rand() < .5 ? 'concrete' : 'render')
       : archetype === 'church' || archetype === 'chapel' ? (rand() < .4 ? 'rubble' : 'render') : pick(style.walls, rand());
-    R.wall = WALLS[wallName] ?? S.RENDER;
+    R.wall = WALLS[o.wall || wallName] ?? S.RENDER;   // [osn-f] (building:material)
     R.rendered = R.wall === S.RENDER || R.wall === S.ROUGH;
     R.plinth = R.rendered && rand() < style.plinth ? .7 + rand() * .5 : archetype === 'mazot' ? 1.1 : archetype === 'chalet' ? 1.2 : 0;
     const upperName = archetype === 'chalet' ? (pick(style.upper, rand()) || 'boards') : archetype === 'block' ? null : rand() < sum(style.upper) ? pick(style.upper, rand()) : null;
     R.upper = upperName && R.floors >= 2 ? WALLS[upperName] : null;
+    if (o.upper !== undefined) R.upper = o.upper && R.floors >= 2 ? WALLS[o.upper] : null;   // [osn-f] (Fachwerk, or none)
     R.upperFrom = archetype === 'chalet' && R.floors >= 3 && rand() < .5 ? 2 : 1;
     const gableName = rand() < sum(style.gable) ? pick(style.gable, rand()) : null;
     R.gable = archetype === 'chalet' || archetype === 'barn' || archetype === 'mazot' ? S.BOARDS : gableName ? WALLS[gableName] : null;
+    if (o.gable !== undefined) R.gable = o.gable ? WALLS[o.gable] : null;   // [osn-f]
     // farmhouses: a house end and a barn end under one roof
     if (archetype === 'farmhouse' && R.rects.length) {
       const split = .38 + rand() * .2;
@@ -289,15 +295,19 @@ export function* planBuildingsJob(plan, config, index, opts = {}, tierIndex = nu
     }
     // roof
     const roofName = archetype === 'works' ? 'corrugated' : archetype === 'block' && style.roofs.flat && rand() < .5 ? 'flat' : pick(style.roofs, rand());
-    R.roof = ROOFS[roofName] ?? S.R_TILE;
-    R.roofColor = R.scheme.roof || pickArr(ROOF_COLORS[roofName] || ROOF_COLORS.tile, rand());
+    R.roof = ROOFS[o.roof || roofName] ?? S.R_TILE;
+    R.roofColor = R.scheme.roof || pickArr(style.roofColors?.[o.roof || roofName] || ROOF_COLORS[o.roof || roofName] || ROOF_COLORS.tile, rand());   // [osn-f] (a style's own roof colours)
+    if (o.roofColor) R.roofColor = o.roofColor;   // [osn-f] (roof:colour)
     let form = archetype === 'shed' ? (rand() < .55 ? 'shed' : 'gable') : archetype === 'works' || roofName === 'flat' ? 'flat'
       : archetype === 'church' || archetype === 'chapel' ? 'gable' : archetype === 'block' ? (rand() < .6 ? 'hip' : 'gable') : pick(style.forms, rand()) || 'gable';
+    if (o.form) form = o.form;   // [osn-f] (roof:shape; "mansard": assemble.js)
     if (form === 'stepped' && (m0.hv < 3 || archetype === 'chalet')) form = 'gable';
     R.form = form;
     const pitchDeg = archetype === 'block' && form !== 'flat' ? Math.min(style.pitch, 24) : archetype === 'church' ? Math.max(style.pitch, 42)
       : archetype === 'shed' && form === 'shed' ? 14 : style.pitch + (rand() - .5) * 2 * style.pitchJitter;
-    R.pitch = pitchDeg * Math.PI / 180;
+    R.pitch = (o.pitch || pitchDeg) * Math.PI / 180;
+    // [osn-f] a style's highest roof (a steep roof over a deep block would tower): the pitch eased to keep under it
+    if (style.maxRiseM && m0.hv * Math.tan(R.pitch) > style.maxRiseM) R.pitch = Math.atan(style.maxRiseM / Math.max(.5, m0.hv));
     R.eave = archetype === 'shed' ? .3 : archetype === 'chalet' ? Math.max(style.eaveM, .9) : style.eaveM * (.8 + rand() * .4);
     R.rake = archetype === 'shed' ? .2 : archetype === 'chalet' ? Math.max(style.rakeM, .8) : style.rakeM * (.8 + rand() * .4);
     if (form === 'stepped') R.rake = 0;
@@ -305,6 +315,7 @@ export function* planBuildingsJob(plan, config, index, opts = {}, tierIndex = nu
     R.windows = archetype === 'church' || archetype === 'chapel' ? W.CHURCH : archetype === 'block' ? (rand() < .6 ? W.RESORT : WINDOW_SETS[style.windows] || W.FRENCH)
       : archetype === 'barn' || archetype === 'shed' || archetype === 'works' ? W.BARN : archetype === 'mazot' ? W.FARM
       : archetype === 'chalet' ? W.CHALET : archetype === 'farmhouse' && rand() < .4 ? W.FARM : WINDOW_SETS[style.windows] || W.FRENCH;
+    if (o.windows) R.windows = WINDOW_SETS[o.windows] ?? R.windows;   // [osn-f]
     R.shutters = R.windows !== W.RESORT && R.windows !== W.CHURCH && R.windows !== W.BARN && rand() < style.shutters;
     R.surrounds = R.rendered && (R.hero || rand() < style.surrounds);
     R.quoins = R.rendered && (R.hero || rand() < style.quoins);
@@ -315,13 +326,15 @@ export function* planBuildingsJob(plan, config, index, opts = {}, tierIndex = nu
     R.front = frontWall(m0, toRoad, archetype === 'chalet' || (!R.attached && rand() < (style.frontEnd || 0)), R.party);
     R.lintels = (R.wall === S.BRICK || R.wall === S.RENDER) && rand() < style.lintels;
     if (R.party[1] || R.party[3]) R.rake = 0;
-    R.shop = archetype === 'village' && d < 18 && rand() < style.shops && R.front % 2 === 0;
+    R.shop = (archetype === 'village' || (archetype === 'block' && style.blockShops)) && d < 18 && rand() < style.shops && (R.front % 2 === 0 || !!style.endShops);   // ([osn-f] blockShops, endShops: town houses' shops, gable fronts too)
+    if (o.shop === false) R.shop = false;
+    R.cornice = !!(style.cornices && ['block', 'village', 'public'].includes(archetype) && form !== 'flat' && R.floors >= 3 && R.seed < style.cornices);   // [osn-f] a moulded cornice under the eaves
     // extras (the silhouette: only buildings near the road get them)
     const P = R.parts = {};
     const can = full && R.rects.length > 0 && archetype !== 'ruin';
     const two = R.floors >= 2;
     if (can && two && ['chalet', 'cottage', 'village', 'block', 'farmhouse'].includes(archetype)) {
-      const pb = archetype === 'block' ? .85 : archetype === 'chalet' ? Math.max(style.balconies, .7) : style.balconies * (archetype === 'village' ? .6 : 1);
+      const pb = archetype === 'block' ? (style.blockBalconies ?? .85) : archetype === 'chalet' ? Math.max(style.balconies, .7) : style.balconies * (archetype === 'village' ? .6 : 1);   // ([osn-f] blockBalconies)
       if (rand() < pb) P.balcony = { side: archetype === 'chalet' ? (R.front % 2 ? R.front : 3) : R.front, full: archetype === 'block' || rand() < .45, wrap: archetype === 'chalet' && rand() < .4 };
       if (archetype === 'chalet' || archetype === 'farmhouse' || archetype === 'cottage') if (rand() < style.galleries) P.gallery = { end: rand() < .5 ? 1 : 3 };
     }

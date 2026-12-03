@@ -22,6 +22,7 @@ import { buildBuilding } from '../building-engine.js';   // [blocks] one front d
 import { planDressing } from './dressing.js';
 import { makeFacadeMaterial } from './facade-material.js';
 import { S } from './presets.js';
+import { northGerman } from './north-german.js';   // [osn-f] buildingKit.style "north-german"
 import { releaseAfterUpload } from '../../core/release.js';   // [F399]
 
 // colours stay in sRGB here (the shader linearises them): no colour-space conversion
@@ -178,7 +179,7 @@ export function makeStreetIndex(lines, cell = 40) {
  * `city` needs buildings (decoded: { k, ring, h, kind, name, hero, hidden }), streets (cityStreets), index, route.
  */
 export function planCityHomes(...args) { return drain(planCityHomesJob(...args)); }
-function* planCityHomesJob(city, cfg) {
+function* planCityHomesJob(city, cfg, classify = null) {
   const kinds = { 0: 'rowhouse', 1: 'house', 13: 'barn', 14: 'shed' };
   const homes = [], neighbours = [];
   for (const b of city.buildings) {
@@ -187,6 +188,8 @@ function* planCityHomesJob(city, cfg) {
     let x = 0, z = 0; for (const [px, pz] of pts) { x += px; z += pz; } x /= pts.length; z /= pts.length;
     let r = 0; for (const [px, pz] of pts) r = Math.max(r, Math.hypot(px - x, pz - z));
     const e = { x, z, pts, levels: 0, kind: kinds[b.kind] || 'other', roof: -1, height: b.h, s: 0, r, name: b.name || '', key: b.k };
+    // [osn-f] a scene's style can take every ordinary building (its kind, style and overrides from the classifier)
+    if (classify) { const c = classify(b, e); if (c) { e.kind = c.kind; e.styleName = c.style; e.over = c.over; homes.push(e); } else neighbours.push(e); continue; }
     (kinds[b.kind] && !b.hero ? homes : neighbours).push(e);
   }
   // fronts face the nearest street (or the route); clearances keep off streets and their sidewalks
@@ -212,7 +215,11 @@ export class CityBuildingKit {
     this.L = city.landscape;
     this.group = new THREE.Group(); this.group.name = 'Buildings (building kit)'; city.group.add(this.group);
     this.material = city.own(makeFacadeMaterial(city.uniforms));
-    const { plan, streets } = yield* planCityHomesJob(city, this.cfg);
+    // [osn-f] a named style ("north-german"): its styles, and a classifier that takes all ordinary buildings, before the street kit
+    let classify = null;
+    if (this.cfg.style === 'north-german') { const ng = northGerman(city, this.cfg); this.cfg = ng.cfg; classify = ng.classify; this.styleStats = ng.stats; }
+    this.first = !!classify;
+    const { plan, streets } = yield* planCityHomesJob(city, this.cfg, classify);
     this.plan = plan; this.streets = streets;
     this.byKey = new Map(this.plan.buildings.map((R) => [R.key, R]));
     // what the kit adds outside the footprints (eaves, porches, steps, dressing), for the city's lamps and trees

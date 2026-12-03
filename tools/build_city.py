@@ -78,6 +78,23 @@ UA = {'User-Agent': 'bikefree-city-builder/0.12 (personal project)'}
 UNIT = 2e-6          # coordinate unit in the data file (degrees); ±0.065° fits in Int16
 
 
+# [osn-f] the OSM tags a building kit can use (config "buildingTags": true): short keys, only those present.
+# "b" the building type (not "yes"), "mat" building:material, "rs" roof:shape, "rm" roof:material, "rc" roof:colour,
+# "bc" building:colour, "lv" building:levels, "rl" roof:levels, "ro" roof:orientation, "her" heritage
+BUILDING_TAGS = {'building': 'b', 'building:material': 'mat', 'roof:shape': 'rs', 'roof:material': 'rm', 'roof:colour': 'rc',
+                 'building:colour': 'bc', 'building:levels': 'lv', 'roof:levels': 'rl', 'roof:orientation': 'ro', 'heritage': 'her'}
+def building_tags(t):
+    out = {}
+    for k, short in BUILDING_TAGS.items():
+        v = t.get(k) or (t.get('building:part') if k == 'building' else None)
+        if not v or (k == 'building' and v in ('yes', 'part')): continue
+        if short in ('lv', 'rl'):
+            try: out[short] = round(float(v.split(';')[0].replace(',', '.')), 1)
+            except ValueError: continue
+        else: out[short] = v.strip().lower()[:24]
+    return out or None
+
+
 def http_get(url, pause=1.0):
     return net.http_get(url, pause=pause, timeout=180, headers=UA)   # (--offline or BIKEFREE_OFFLINE=1: refused)
 
@@ -929,7 +946,8 @@ def build(cid):
         area = sum(sp[i][0] * sp[i - 1][1] - sp[i - 1][0] * sp[i][1] for i in range(len(sp))) / 2
         if abs(area) < 12: why.append('small'); continue
         ll = [((y / ky) + lat0, (x / kx) + lon0) for x, y in sp]
-        kept.append({'h': h, 'mh': min_h(t), 'kind': kind, 'ring': [q(*p) for p in ll], 'name': name if name in special or h >= tall else ''})
+        kept.append({'h': h, 'mh': min_h(t), 'kind': kind, 'ring': [q(*p) for p in ll], 'name': name if name in special or h >= tall else '',
+                     'tags': building_tags(t) if cfg.get('buildingTags') else None})
         poly(ll, 4)
     for name, ring in stadium_rings.items():
         stadiums.append({'name': name, **cfg['stadiums'][name], 'ring': [q(*p) for p in simplify(ring, 0.00001)]})
@@ -1098,6 +1116,8 @@ def build(cid):
             'starts': pack_uint32([0] + list(__import__('itertools').accumulate(len(b['ring']) for b in kept))),
             'xy': pack_int16([v for b in kept for p in b['ring'] for v in p]),
             'names': {str(k): b['name'] for k, b in enumerate(kept) if b['name']},
+            # [osn-f] "buildingTags": the OSM tags that say how a building looks (material, roof, colours, levels, type), sparse by index
+            **({'tags': {str(k): b['tags'] for k, b in enumerate(kept) if b['tags']}} if cfg.get('buildingTags') else {}),
         },
         'stadiums': stadiums,
         'streets': {'count': len(streets), 'meta': st_meta, 'starts': pack_uint32(st_starts), 'xy': pack_int16(st_coords), 'deck': pack_uint16(st_deck), **({'deckBase': deck_base} if 'deckBaseM' in cfg else {})},

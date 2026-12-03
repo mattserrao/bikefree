@@ -173,8 +173,24 @@ export function assemble(R, w, d, L) {
   if (R.archetype === 'tent') { tent(ctx); return { lo, gv, top }; }
   R.rects.forEach((r, k) => body(ctx, r, k));
   R.rects.forEach((r, k) => roof(ctx, r, k));
+  if (R.cornice) R.rects.forEach((r) => cornice(ctx, r));   // [osn-f]
   parts(ctx);
   return { lo, gv, top };
+}
+
+/**
+ * [osn-f] A moulded cornice under the eaves and a belt course over the ground floor (town houses, Gründerzeit blocks):
+ * two thin boxes round the block in the scheme's accent (stone or white). The belt only near the ride.
+ */
+function cornice(ctx, r) {
+  const { R, w, top, gv, C } = ctx;
+  const f = { cx: r.cx, cz: r.cz, ux: r.ux, uz: r.uz, vx: r.vx, vz: r.vz }, acc = srgb(R.scheme.accent || '#ece6da');
+  const ends = R.party || [false, false, false, false], o = .2;
+  // (not out over a neighbour's wall: a party end stops flush)
+  const a0 = -r.hu - (ends[3] ? 0 : o), a1 = r.hu + (ends[1] ? 0 : o), b0 = -r.hv - (ends[0] ? 0 : o), b1 = r.hv + (ends[2] ? 0 : o);
+  w.set({ code: S.RENDER, col: C(acc), win: [0, 0, 0, 0], L: 2 * r.hu });
+  w.box(f, a0, a1, b0, b1, top - .42, top - .02, { bottom: true });
+  if (R.full && R.floors >= 3) w.box(f, a0 + o * .5, a1 - o * .5, b0 + o * .5, b1 - o * .5, gv + R.floorH - .08, gv + R.floorH + .12, { bottom: true });
 }
 
 /** The middle of wall i of a rect, a little outside. */
@@ -188,7 +204,7 @@ function body(ctx, r, k) {
   const { R, w, lo, gv, top, C, codeColor, corner } = ctx;
   const K = [corner(r, -r.hu, -r.hv), corner(r, r.hu, -r.hv), corner(r, r.hu, r.hv), corner(r, -r.hu, r.hv)];
   const set = R.windows, fh = R.floorH;
-  const gableEnds = !['flat', 'hip'].includes(R.form);
+  const gableEnds = !['flat', 'hip', 'mansard'].includes(R.form);
   for (let i = 0; i < 4; i++) {
     let p = K[i], q = K[(i + 1) % 4];
     if (!outward(p, q, r.cx, r.cz)) [p, q] = [q, p];
@@ -388,6 +404,18 @@ function roof(ctx, r, k) {
       { P: [e3, e0, r0], eave: [-eaveV[0], -eaveV[1]], y0: yE }, { P: [e1, e2, pyramid ? r0 : r1], eave: eaveV, y0: yE }],
     [[e0, e1], [e1, e2], [e2, e3], [e3, e0]]);
     if (!pyramid) ridge(ctx, r0, r1);
+  } else if (form === 'mansard') {
+    // [osn-f] a mansard (Gründerzeit blocks): steep lower slopes (~69°) up to a break, a low hip (20°) above it
+    const m = mansardInset(r), hb = m * 2.6, e2 = Math.min(e, .35), tanU = Math.tan(20 * Math.PI / 180);
+    const yB = top + hb, iu = r.hu - m, iv = r.hv - m, RU = Math.max(0, iu - iv), yR2 = yB + iv * tanU, y0 = top - .05;
+    const o0 = P3(-r.hu - e2, -r.hv - e2, y0), o1 = P3(r.hu + e2, -r.hv - e2, y0), o2 = P3(r.hu + e2, r.hv + e2, y0), o3 = P3(-r.hu - e2, r.hv + e2, y0);
+    const i0 = P3(-iu, -iv, yB), i1 = P3(iu, -iv, yB), i2 = P3(iu, iv, yB), i3 = P3(-iu, iv, yB), r0 = P3(-RU, 0, yR2), r1 = P3(RU, 0, yR2);
+    const pyramid = RU < .05, eaveW = [-eaveV[0], -eaveV[1]];
+    go([{ P: [o0, o1, i1, i0], eave: eaveU, y0 }, { P: [o2, o3, i3, i2], eave: back, y0 }, { P: [o3, o0, i0, i3], eave: eaveW, y0 }, { P: [o1, o2, i2, i1], eave: eaveV, y0 },
+      { P: pyramid ? [i0, i1, r0] : [i0, i1, r1, r0], eave: eaveU, y0: yB }, { P: pyramid ? [i2, i3, r0] : [i2, i3, r0, r1], eave: back, y0: yB },
+      { P: [i3, i0, r0], eave: eaveW, y0: yB }, { P: [i1, i2, pyramid ? r0 : r1], eave: eaveV, y0: yB }],
+    [[o0, o1], [o1, o2], [o2, o3], [o3, o0]]);
+    if (!pyramid) ridge(ctx, r0, r1);
   } else if (form === 'shed') {
     const rise = 2 * r.hv * tan, A = r.hu + rk, y0 = top - e * tan, y1 = top + rise + .2 * tan;
     const a = P3(-A, -r.hv - e, y0), b = P3(A, -r.hv - e, y0), c = P3(A, r.hv + .2, y1), dd = P3(-A, r.hv + .2, y1);
@@ -396,6 +424,9 @@ function roof(ctx, r, k) {
     flat(ctx, r, k);
   }
 }
+
+/** [osn-f] How far a mansard's steep lower slope runs in from the wall (its break). */
+const mansardInset = (r) => Math.min(1.1, r.hv * .3);
 
 /** Make a roof polygon face up (and outward). */
 function fixWinding(s) {
@@ -599,7 +630,7 @@ function parts(ctx) {
   if (P.chimneys && R.full) {
     for (let k = 0; k < P.chimneys.n; k++) {
       const a = (k === 0 ? .45 : -.5) * r.hu * (R.seed > .5 ? 1 : -1), b = (R.seed * 7 % 1 - .5) * r.hv * .6;
-      const yr = R.form === 'hip' || R.form === 'flat' ? top + 2.2 : top + (r.hv - Math.abs(b)) * tan;
+      const yr = R.form === 'hip' || R.form === 'flat' ? top + 2.2 : R.form === 'mansard' ? top + mansardInset(r) * 2.6 + .6 : top + (r.hv - Math.abs(b)) * tan;
       if (P.chimneys.kind === 'pipe') {
         w.set({ code: S.STEEL, col: C(srgb('#5a5c5e')), win: [0, 0, 0, 0] });
         w.box({ ...r, cx: corner(r, a, b)[0], cz: corner(r, a, b)[1] }, -.09, .09, -.09, .09, yr - 1, yr + 1.1);
@@ -792,7 +823,7 @@ function gutters(ctx) {
   const tan = Math.tan(R.pitch), e = R.eave, yE = top - e * tan - .2;
   const col = R.wear > .5 ? srgb('#8b8f90') : srgb(R.archetype === 'chalet' ? '#7a5a3a' : '#9aa0a3');
   d.set({ code: S.STEEL, col: C(col), win: [0, 0, 0, 0] });
-  const A = r.hu + (R.form === 'hip' ? e : R.rake);
+  const A = r.hu + (R.form === 'hip' || R.form === 'mansard' ? e : R.rake);
   for (const s of [-1, 1]) {
     d.box(r, -A, A, s > 0 ? r.hv + e - .12 : -r.hv - e, s > 0 ? r.hv + e : -r.hv - e + .12, yE - .1, yE + .02);
     // a downpipe at one corner
@@ -819,6 +850,8 @@ function outlineBuilding(R, w, L, wall, roofC, st) {
     w.set({ code: R.wall, col: toU8(wall), win: len > 2 ? [R.floorH, bb.w, gv - lo, R.windows + 16 * 15 + 256 * ((R.shutters ? F.SHUTTERS : 0) | F.SPARSE)] : [0, 0, 0, 0], L: len });
     w.wall(p, q, lo, top, 0, lo);
   }
+  // [osn-f] a style's pitched roof round the outline (north-german: perimeter blocks and ragged town houses)
+  if (R.style.outlineRoof && R.form !== 'flat' && outlineRoof(R, w, pts, top, roofC)) return { lo, gv, top };
   // cap: low (15°) to the centre, with an overhang
   const area = R.area, flatRoof = area > 260;
   const apex = [cx, top + (flatRoof ? .25 : Math.min(3.5, Math.sqrt(area) * .22)), cz];
@@ -832,6 +865,65 @@ function outlineBuilding(R, w, L, wall, roofC, st) {
     w.poly(tri, [[0, 0], [Math.hypot(B[0] - A[0], B[1] - A[1]), 0], [0, 3]]);
   }
   return { lo, gv, top };
+}
+
+/**
+ * [osn-f] A pitched roof round a ragged outline: every wall's eave rises inward to a line `d` in from the walls (the
+ * outline inset by d, mitred at the corners), and the inset outline is capped there — a ridge where the wings are
+ * about 2d deep, a flat top over wider ones (as on the Gründerzeit perimeter blocks). The deepest d (≤ 7 m, the rise
+ * ≤ the style's maxRiseM) whose inset stays a simple polygon inside the outline; false if none (the old cap then).
+ */
+function outlineRoof(R, w, pts0, top, roofC) {
+  const n = pts0.length;
+  if (n < 3 || n > 80) return false;
+  let A = 0; for (let i = 0; i < n; i++) { const [x0, z0] = pts0[i], [x1, z1] = pts0[(i + 1) % n]; A += x0 * z1 - x1 * z0; }
+  A /= 2; if (Math.abs(A) < 20) return false;
+  const sg = A > 0 ? 1 : -1;
+  const N = [];
+  for (let i = 0; i < n; i++) {
+    const a = pts0[i], b = pts0[(i + 1) % n], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+    N.push([-(b[1] - a[1]) / L * sg, (b[0] - a[0]) / L * sg]);   // inward
+  }
+  const inside = (x, z) => { let c = false; for (let i = 0, j = n - 1; i < n; j = i++) { const [xi, zi] = pts0[i], [xj, zj] = pts0[j]; if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) c = !c; } return c; };
+  const cross = (p, q, r, s) => { const d1 = (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]), d2 = (q[0] - p[0]) * (s[1] - p[1]) - (q[1] - p[1]) * (s[0] - p[0]);
+    const d3 = (s[0] - r[0]) * (p[1] - r[1]) - (s[1] - r[1]) * (p[0] - r[0]), d4 = (s[0] - r[0]) * (q[1] - r[1]) - (s[1] - r[1]) * (q[0] - r[0]); return d1 * d2 < 0 && d3 * d4 < 0; };
+  const inset = (d) => {
+    const Q = [];
+    for (let i = 0; i < n; i++) {
+      const n1 = N[(i + n - 1) % n], n2 = N[i], k = 1 + n1[0] * n2[0] + n1[1] * n2[1];
+      if (k < .35) return null;   // a needle corner
+      const q = [pts0[i][0] + d * (n1[0] + n2[0]) / k, pts0[i][1] + d * (n1[1] + n2[1]) / k];
+      if (!inside(q[0], q[1])) return null;
+      Q.push(q);
+    }
+    let a = 0; for (let i = 0; i < n; i++) { const [x0, z0] = Q[i], [x1, z1] = Q[(i + 1) % n]; a += x0 * z1 - x1 * z0; }
+    if (a * sg <= 0 || Math.abs(a / 2) < Math.abs(A) * .04) return null;
+    for (let i = 0; i < n; i++) for (let j = i + 2; j < n; j++) { if (i === 0 && j === n - 1) continue; if (cross(Q[i], Q[(i + 1) % n], Q[j], Q[(j + 1) % n])) return null; }
+    // and no inset edge crosses an outline edge
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if (cross(Q[i], Q[(i + 1) % n], pts0[j], pts0[(j + 1) % n])) return null;
+    return Q;
+  };
+  const tan = Math.tan(R.pitch), maxD = Math.min(7, (R.style.maxRiseM || 9) / Math.max(.2, tan));
+  let Q = null, d = 0;
+  for (const f of [1, .8, .64, .5, .4, .3]) { d = maxD * f; if (d < 1.6) break; Q = inset(d); if (Q) break; }
+  if (!Q) return false;
+  const yR = top + d * tan, s = Math.sin(R.pitch) || 1;
+  w.set({ code: R.roof, col: toU8(roofC), win: [0, 0, 0, 0], L: 10 });
+  const tri = (P, ex, ez) => { const c = crossN(P); if (c[1] < 0) P.reverse(); w.poly(P, P.map((p) => [p[0] * ex + p[2] * ez, (p[1] - top) / s + .5])); };
+  for (let i = 0; i < n; i++) {
+    const a = pts0[i], b = pts0[(i + 1) % n], qa = Q[i], qb = Q[(i + 1) % n];
+    const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, ex = (b[0] - a[0]) / L, ez = (b[1] - a[1]) / L;
+    const A3 = [a[0] - N[i][0] * .25, top - .25 * tan, a[1] - N[i][1] * .25], B3 = [b[0] - N[i][0] * .25, top - .25 * tan, b[1] - N[i][1] * .25];   // (a little eave)
+    tri([A3, B3, [qb[0], yR, qb[1]]], ex, ez);
+    tri([A3, [qb[0], yR, qb[1]], [qa[0], yR, qa[1]]], ex, ez);
+  }
+  // the top: the inset outline (roof tiles when it is a narrow ridge strip, the flat roof's grey when it is wide)
+  let ai = 0; for (let i = 0; i < n; i++) { const [x0, z0] = Q[i], [x1, z1] = Q[(i + 1) % n]; ai += x0 * z1 - x1 * z0; }
+  const wide = Math.abs(ai / 2) > Math.abs(A) * .3;
+  let tris; try { tris = THREE.ShapeUtils.triangulateShape(Q.map(([x, z]) => new THREE.Vector2(x, z)), []); } catch { tris = []; }
+  w.set({ code: wide ? S.R_FLAT : R.roof, col: wide ? toU8(srgb('#8f8b84')) : toU8(roofC), L: 10 });
+  for (const [i, j, k] of tris) { const P = [[Q[i][0], yR, Q[i][1]], [Q[j][0], yR, Q[j][1]], [Q[k][0], yR, Q[k][1]]]; const c = crossN(P); if (c[1] < 0) P.reverse(); w.poly(P, P.map((p) => [p[0], p[2]])); }
+  return true;
 }
 
 const crossN = (t) => { const [a, b, c] = t; return [(b[1] - a[1]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[1] - a[1]), (b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]), (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])]; };
