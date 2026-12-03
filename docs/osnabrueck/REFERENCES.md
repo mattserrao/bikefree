@@ -87,4 +87,53 @@ Built in `js/world/toolbox/city/osnabrueck/west.js` and the kit `tools/blender/o
 - **City walk with the landmarks** (Bürgergehorsam, Katharinen, Ledenhof, Bürgerbrunnen): https://erleben.osnabrueck.de/fileadmin/erleben/Dateien/Osnabrueck_Rundgaenge_SCFE_230214.pdf
 
 ## Artworks on the route (package D)
-(filled in by package D)
+
+Built in `js/world/toolbox/city/osnabrueck/art.js` and the kit `tools/blender/osnabrueck/art.py` (one kit, `models/osnabrueck/art.json`); anchored on the OSM nodes (© OpenStreetMap contributors). The city's list of its public art is the Kunsthalle Osnabrück's "Kunst im öffentlichen Raum" collection (https://sammlung.kunsthalle.osnabrueck.de/en/sammlung/); the de.wikipedia list (https://de.wikipedia.org/wiki/Kunst_im_%C3%B6ffentlichen_Raum_in_Osnabr%C3%BCck) gives artist, year and material. Where no size is published the size was read off the photo against people, paving and doors, and that is said below.
+
+- **Die Lügner** (Nicolas Dings, 2005; OSM node 7783235104, ~7051 m, 28 m off): two kneeling bronze men in huge coats, long Pinocchio noses towards each other, on a round terrazzo stele in a flower bed on Rißmüllerplatz. Size from the photo (stele ~1.9 m, figures ~1.3 m).
+  - https://sammlung.kunsthalle.osnabrueck.de/en/sammlung/die-luegner (description and photos)
+  - https://commons.wikimedia.org/wiki/File:Nicolas_Dings_-_Der_L%C3%BCgner.jpg
+- **Großer sitzender weiblicher Torso** (Lothar Fischer, 1978–86; node 11583806589, ~7091 m, 39 m off): "a larger-than-life figure made of iron sits on a plinth"; legs only hinted (one slab). Rust-brown (OSM: weathering steel; the Kunsthalle: cast iron). Size from the photo (plinth ~0.9 m, ~2.8 m overall).
+  - https://sammlung.kunsthalle.osnabrueck.de/en/sammlung/grosser-sitzender-weiblicher-torso
+  - https://commons.wikimedia.org/wiki/File:OSSitzende.jpg
+- **Der Gefesselte** (Gerhard Marcks, 1963/64; node 11013755280, ~7091 m, 45 m off): a thin, bound man in a loincloth on a high pedestal, basalt, inscribed "Den Opfern – Für Wahrheit und Freiheit". Size from the photo (pedestal ~1.8 m, figure ~2 m).
+  - https://sammlung.kunsthalle.osnabrueck.de/en/sammlung/der-gefesselte (description and photos)
+- **Kriegerdenkmal am Bucksturm** (Hermann Hosaeus, 1922, Infanterie-Regiment 78; node 3469834031, ~7231 m): a soldier in greatcoat and helmet, rifle grounded, in a gabled niche of Anröchter stone. OSM puts it on the tower's west point, so it faces the old Wall, away from the route (the route runs on the tower's east side, 2 m from it): it is built there (0.8 m west of the node, so it stands proud of the game's tower wall) and seen only from the west. Size from the photo (figure larger than life, ~2.4 m).
+  - https://commons.wikimedia.org/wiki/File:OSBucksturmHermannHor%C3%A4usKriegerdenkmal.jpg
+  - https://de.wikipedia.org/wiki/Kunst_im_%C3%B6ffentlichen_Raum_in_Osnabr%C3%BCck
+- **Löwenpudel** (Lukas Memken's replica, 1925; node 266465281, ~7740 m, 7 m off): a seated lion that looks like a poodle, Ibbenbüren sandstone, on an "übermannsgroßen" stele before the Dom. Size from the photo and "over man-high" (stele ~2 m, lion ~1.5 m).
+  - https://erleben.osnabrueck.de/en/experience-city/worth-seeing/loewenpudel
+  - https://de.wikipedia.org/wiki/L%C3%B6wenpudel
+  - https://commons.wikimedia.org/wiki/File:L%C3%B6wenpudel_4.jpg
+- **Gleiches Gewicht – Gleichgewicht (Toleranz)** (Joachim Bandau, 1998; node 1733480810, ~7849 m, 37 m off): a semicircle of steel and a long rectangle of copper, 11 t each, balanced on each other on the theatre forecourt. Size from the photo (the half disc ~4.4 m across).
+  - https://sammlung.kunsthalle.osnabrueck.de/en/sammlung/toleranz
+  - https://erleben.osnabrueck.de/en/experience-city/worth-seeing/sculpture-tolerance-balance-equality/
+  - https://upload.wikimedia.org/wikipedia/commons/e/e2/OsnabrueckBandauPlastik.jpg
+- **Osnabrücker Rad** (node 1683829472, ~7878 m, 16 m off): the iron wheel that crowned the Dom's south-west tower until it fell on 12/13 September 1944, set up on its mast south of the Dom. Size from the photo (wheel ~2.1 m, ~4 m overall).
+  - https://upload.wikimedia.org/wikipedia/commons/1/17/Osnabr%C3%BCcker_Rad.jpg
+- **Ludwig Windthorst** (Johann Janikowski, 2008; node 1683829416, ~7888 m, 12 m off): life-size bronze on a sandstone pedestal and step, south of the Dom.
+  - https://commons.wikimedia.org/wiki/File:Windthorst-Denkmal,_Osnabr%C3%BCck.jpg
+- **Mann im November** (Waldemar Otto, 1974; node 1683829442, ~8045 m, 33 m off): "slightly smaller than a real person", hands in his pockets, bronze, on a stone slab.
+  - https://sammlung.kunsthalle.osnabrueck.de/en/sammlung/mann-im-november
+  - https://upload.wikimedia.org/wikipedia/commons/1/19/OSWaldemarOttoMannimNovember.jpg
+- **Spiralbrunnen** (Raimund Beckmann, 1986, bronze; node 14372970810, ~8205 m): a spiral set in the paving and three bronze spouts on three legs round it. Size from the photo. The node is 2 m from the route's line, inside the game's 7 m road: the fountain is moved 8 m straight off it, onto the open square beside.
+  - https://commons.wikimedia.org/wiki/File:Beckmann_Spiralbrunnen.jpg
+- **Steckenpferdreiter** (Hans Gerd Ruwe, 1978/79, bronze; node 4983747377, ~8395 m, 12 m off): a child on a hobby horse on a slender stem in a round basin, east of St. Katharinen. Size from the photo.
+  - https://erleben.osnabrueck.de/en/experience-city/worth-seeing/steckenpferdreiter-brunnen
+  - https://commons.wikimedia.org/wiki/File:Osnabr%C3%BCckSteckenpferdreiter.jpg
+- **Solara** (Claire Ochsner, 1998; node 1930559453, ~8595 m, 23 m off): kinetic, solar-powered, painted polyester, "almost 5 metres high" (the Kunsthalle; de.wikipedia says 7 m): a broad blue trunk narrowing upwards, a dish, a yellow horn with a red ball, a yellow calyx, the solar panel.
+  - https://sammlung.kunsthalle.osnabrueck.de/en/sammlung/solara
+  - https://commons.wikimedia.org/wiki/File:OSClaireOchsenerSolara.JPG
+- **Lyra-Denkmal** (Rudolf Wulfertange, 1905; node 2503222096, ~8933 m, 5 m off): a boulder with the bronze portrait relief of Justus Wilhelm Lyra, stones round its foot; in the southern Schlossgarten since 1985. Size from the photo (~2.3 m).
+  - https://commons.wikimedia.org/wiki/File:OSRudolfWulfertangeJustusLyraStein.jpg
+- **Battle Drums** (Dennis Oppenheim, 2009; node 8219402546, ~10351 m): water-jet-cut Corten drums, each "2.7m H X 2.7m in dia", the installation "2.7m H X 7 m in dia" (two drums, as the photo shows; the cut figures shown as dark slits round the rims). Moved 3.5 m off the road.
+  - https://publicartonline.org.uk/whatsnew/projects/article.php/Dennis+Oppenheim+creates+Battle+Drums+on+the+site+of+the+Varus+Battle+of+9+AD.html
+  - https://commons.wikimedia.org/wiki/File:Battle_Drums2.jpg
+- **Homo mobilis** (Stephan Balkenhol, unveiled October 2025; node 13189670267, ~10368 m, 22 m off): a painted man in a white shirt and black trousers standing on a rail trolley with red wheels, on the Hauptbahnhof forecourt. Size from the photo (~2.9 m overall).
+  - https://hasepost.de/wp-content/uploads/image00003-7.jpeg (the photo OSM links)
+- **Not built:**
+  - *Brunnenstein* (Hans Tönnies, 1973, red sandstone millstone on three columns: https://erleben.osnabrueck.de/en/experience-city/worth-seeing/brunnenstein-brunnen): no photo found, and it is 58 m off.
+  - *Identifikationsplastik* (Heinz Mack, 1979, polished stainless steel, Schlossgarten, node 1930559613): no photo or size found (https://www.waymarking.com/waymarks/WMXCM2_Identifikationsplastik_Mack_Osnabrck_NI_Germany has none).
+  - *Windspiel* (node 2498462286): no artist, photo or description found.
+  - *Rohrbruchbrunnen / Der Spezialist* ("Till Ossenbrügge", Hans Gerd Ruwe, 1984, bronze; nodes 3775372997, 11483248185): no photo or description found.
+  - Also passed, not on this package's list and not built: "o.T." (Holger Voigts, 1990, node 4983784456), the Adolf Reichwein bust (node 14348639055), the Mahnmal Peter Hamel (node 11357262490).
