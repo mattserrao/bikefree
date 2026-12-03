@@ -2,7 +2,8 @@
 // Gretescher Steine, modelled in Blender (tools/blender/osnabrueck/schoeller.py → models/osnabrueck/schoeller.json, the
 // scene's "kits"; anchors and outlines in schoeller-plans.js):
 //   os_schoeller_works   the mill (the white high-bay store, the paper-machine halls, the long finishing hall, the older
-//                        white blocks along Burg Gretesch, the boiler house, the silos), the brick chimney, the windmill
+//                        white blocks along Burg Gretesch, the grey stone range and hedge by the tower, the boiler house
+//                        and its flue stack, the silos, the wagons and the works locomotive on the yard's spur), the brick chimney, the windmill
 //                        tower (the tower in the company's arms), the offices at Burg Gretesch 1 (the curved wing, the
 //                        tower block, the straight wing), the gate (gatehouse, barriers, planter, sign panel), the works
 //                        fire station and the Schoeller lawn (its lane, paths, gravel circles, box balls and trees)
