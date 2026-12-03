@@ -92,7 +92,18 @@
   },
   "streetKit": {
     "zones": [],
-    "labels": "de"
+    "labels": "de",
+    "treeClear": true,
+    "treeClearWhy": "the mapped hedges, walls and fences ran through the street trees' trunks, and car-park cars stood on them (clipping QC tree-in-solid at 3.62-12.44 km: 8 hedges and a wall, 2 parked cars; package G)"
+  },
+  "lamps": {
+    "clearHeroesM": 1.5,
+    "why": "the street lamps are placed before the heroes are built: a post on Domhof stood in the Theater am Domhof's front (clipping QC post-in-solid 7.85 km; package G)"
+  },
+  "bridgeDecks": {
+    "fullLength": true,
+    "lampGaps": true,
+    "why": "fullLength: the deck of the route's bridge at 9.88-9.98 km stopped 3 m short of its end over the lowered ground (road-floating 9.97 km); lampGaps: the lamps on the route's decks stood in the rails' chords round the bends (post-in-solid at 9.63-12.51 km); package G"
   },
   "buildingKit": {
     "style": "north-german",
@@ -248,6 +259,8 @@
   "terrainGridFile": "routes/scenes/osnabrueck-terrain.grid.bin.gz",
   "cityData": "routes/scenes/osnabrueck-city.json",
   "junctions": {
+    "hideUnderRoad": true,
+    "hideUnderRoadWhy": "two route junctions 17 and 26 m apart (8.17 and 8.50 km) drew their surfaces over each other under the route's road at one height: clipping QC z-fight there. The road hides them: not drawn (package G)",
     "routeReachM": 10,
     "followLevelM": 2,
     "followPinStops": true,
@@ -263,6 +276,8 @@
     }
   ],
   "groundMesh": {
+    "pathsInBank": true,
+    "pathsInBankWhy": "the lake loop's paths and the footways beside the route lie 0.5-1.4 m under its line, inside the 9 m where the route's bank decides the ground: the bank covered their edges (clipping QC ground-over-street at 0.01-3.04, 6.46, 10.64 and 13.08 km). Past the road's shoulder the ground keeps under them and the drape keeps the mesh off them (package G)",
     "fineCells": 64,
     "fineRanges": [
       {

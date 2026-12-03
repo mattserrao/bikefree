@@ -308,6 +308,17 @@ export function buildHeroes(city) {
     if (o.F) { const dx = x - o.F.c.x, dz = z - o.F.c.z; if (Math.hypot(dx, dz) > o.r + pad) return false; return Math.abs(dx * o.F.u.x + dz * o.F.u.z) < o.hl + pad && Math.abs(dx * o.F.v.x + dz * o.F.v.z) < o.hw + pad; }
     return Math.hypot(x - o.c.x, z - o.c.z) < o.r + pad;
   });
+  /** [osn-g] Is (x, z) on a hero's plan (its real outline, as a module lists it in out.plans: [[{x, z}…]…]), or within
+   *  `pad` of its walls? The city's lamp posts keep off them (scene lamps.clearHeroesM): the lamps are placed before the
+   *  heroes are built. No plans listed (every route but Osnabrück): nothing is. */
+  out.onPlan = (x, z, pad = 0) => (out.plans || []).some((P) => {
+    if (inPoly(P, x, z)) return true;
+    for (let i = 0; i < P.length; i++) {
+      const a = P[i], b = P[(i + 1) % P.length], dx = b.x - a.x, dz = b.z - a.z, t = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz || 1)));
+      if (Math.hypot(a.x + dx * t - x, a.z + dz * t - z) < pad) return true;
+    }
+    return false;
+  });
 
   // ---------------------------------------------------------------- meshes
   const add = (B, mat, name) => {
