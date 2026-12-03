@@ -211,10 +211,22 @@ def follow_leg(leg, nodes):
                     d_ = math.hypot((p[0] - q_[0]) * ky, (p[1] - q_[1]) * kx)
                     if d_ < best: best = d_
         return best
-    wps, acc = [['follow 0 m', *line[0]]], 0.0
+    wps, acc, at = [['follow 0 m', *line[0]]], 0.0, [0]
+    # ([follow] "hold" [[fromM, toM]]: the waypoint grid doesn't count those metres of the line — a detour added
+    #  to the line, so the waypoints after it fall where they did before it and the rest of the route is unchanged)
+    hold, m_ = f.get('hold', ()), a0
     for i in range(1, len(line)):
-        acc += hv(line[i - 1], line[i])
-        if acc >= 250 or i == len(line) - 1: wps.append([f'follow {a0 + sum(hv(line[j - 1], line[j]) for j in range(1, i + 1)):.0f} m', *line[i]]); acc = 0.0
+        step = hv(line[i - 1], line[i]); m_ += step
+        if not any(h0 <= m_ <= h1 for h0, h1 in hold): acc += step
+        if acc >= 250 or i == len(line) - 1: wps.append([f'follow {m_:.0f} m', *line[i]]); at.append(i); acc = 0.0
+    # ([follow] Osnabrück, 3 Dec: a short loop off the line — the Hauptbahnhof forecourt — is narrower than the 250 m
+    #  waypoint grid, and the router cut across its neck: "via" [[lat, lon], …] adds waypoints, each at its own place
+    #  along the line)
+    for k, (la, lo) in enumerate(f.get('via', ())):
+        i = min(range(len(line)), key=lambda j: hv(line[j], (la, lo)))
+        pos = next((n for n, a in enumerate(at) if a > i), len(at))
+        if pos == 0 or (pos < len(at) and at[pos] == i): continue
+        wps.insert(pos, [f'follow via {k}', la, lo]); at.insert(pos, i)
     return {**leg, 'waypoints': wps}, near
 
 
@@ -285,7 +297,7 @@ class Router:
             near = None
             if leg.get('follow'): leg, near = follow_leg(leg, self.nodes)
             for wp in leg['waypoints']:
-                n, d = self.snap((wp[1], wp[2]), wp[3] if len(wp) > 3 else None, near)
+                n, d = self.snap((wp[1], wp[2]), wp[3] if len(wp) > 3 else None, None if str(wp[0]).startswith('follow via') else near)   # (a via: the nearest way, not a node of the drawn line)
                 if d > 25: print(f'  note: waypoint "{wp[0]}" snapped {d:.0f} m away')
                 snapped.append(n)
             if not pts: pts, wl = [snapped[0]], [None]; marks.append((leg['waypoints'][0][0], 0))

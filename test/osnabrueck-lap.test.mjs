@@ -20,7 +20,7 @@ const outOf = (s) => (route.turnS && s > route.turnS ? (route.mirrorM ?? route.t
 
 test('buildCatalogRoute with retrace: a closed lap, its turn at the end of the east loop, the mirror on the stick', () => {
   assert.ok(route.lapLoop && route.closed, 'a lap loop');
-  assert.ok(route.total > 28000 && route.total < 28300, `the lap is 28.1 km (${route.total})`);
+  assert.ok(route.total > 28400 && route.total < 28700, `the lap is 28.5 km (with the Hauptbahnhof detour) (${route.total})`);
   assert.equal(route.turnIdx, Math.round(item.retrace.turnM / 10));
   assert.equal(route.turnS, route.dist[route.turnIdx]);
   assert.ok(Math.abs(route.turnS - item.retrace.turnM) <= 10);
@@ -63,7 +63,7 @@ test('the menu: a lollipop lap is measured by its whole lap (not "Hilly"), and h
   const it = page.menu.routeItems.find((r) => r.id === 'builtin-park-osnabrueck');
   assert.ok(it, 'Osnabrück is in the menu');
   const tags = page.menu.goalTags(it);
-  // 253 m over 28.1 km ≈ 9 m/km: neither flat (< 6) nor hilly (≥ 12); under 30 km: not long
+  // ≈ 255 m over 28.5 km ≈ 9 m/km: neither flat (< 6) nor hilly (≥ 12); under 30 km: not long
   assert.ok(!tags.includes('hilly'), `tags ${tags}`);
   assert.ok(!tags.includes('flat') && !tags.includes('short') && !tags.includes('long'), `tags ${tags}`);
   const hh = page.menu.routeItems.find((r) => r.id === 'builtin-park-hetchhetchy');
@@ -75,7 +75,7 @@ test('the menu: a lollipop lap is measured by its whole lap (not "Hilly"), and h
   card().click();
   await page.until(() => { const r = page.menu.routeCache.get('builtin-park-osnabrueck'); return r && page.loading.previewRoute === r && $('pvTitle').textContent === r.name; }, 15000, 'Osnabrück in the preview');
   assert.ok($('dirSeg').hidden, 'no Forward/Reverse on a lap loop');
-  assert.match($('pvFacts').textContent, /(28\.1 ?km|17\.5 ?mi) lap/, 'the whole lap (the test DOM is en-US: miles)');
+  assert.match($('pvFacts').textContent, /(28\.5 ?km|17\.7 ?mi) lap/, 'the whole lap (the test DOM is en-US: miles)');
   assert.doesNotMatch($('startStops').textContent, /Far end/);
   assert.doesNotMatch($('rideOptsSum').textContent, /Forward|Reverse/);
 });
