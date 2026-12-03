@@ -142,7 +142,8 @@ def mass_part(A_, ring, tags, wall, roofc, sh=3.7, trim=None, rows=True, axis=3.
         if rows and F.L > 7:
             n = max(1, round(F.L / axis))
             for k in range(int(lev)):
-                axes_row(A_, F, base + 1.1 + k * sh, sh * .55, n, GLASS_W, trim)
+                for j in range(n):   # (plain windows: no mullions, to keep the kit small)
+                    window(A_, F, F.L * (j + .5) / n, base + 1.1 + k * sh, min(1.25, F.L / n * .42), sh * .55, 'rect', frame=trim, glass=GLASS_W, fw=.2, fd=.12, lv_flat=(1,), lv_full=FINE)
     if shape == 'flat': return ze
     c, ang, L, W = obb(ring)
     if shape in ('gabled', 'half-hipped') and tags.get('roof:orientation') == 'across': ang += math.pi / 2; L, W = W, L
@@ -213,7 +214,9 @@ def ledenhof():
         gabled_dormer(A_, cc, math.atan2(Fe.n[1], Fe.n[0]), PE + 1.0 * slope, 2.0, 1.6, 1.6, TILE, LED_Y)
     chimney(A_, Fs.P(Fs.L * .3, 0, -depth * .55)[:2], PR - 2.5, PR + 1.2)
     # ---- the stair tower: octagonal, against the east wall near the south gable; walls 10.5 m, the welsche Haube to 14 m
-    tc = Fe.P(Fe.L - 3.3, 0, 1.4)[:2]; tr = 1.9
+    c4, c3 = full[4], full[3]   # (3.3 m up the east wall from the south-east corner, 1.4 m out: "ledenhof10.jpg", "ledenhof20.jpg")
+    e = ((c3[0] - c4[0]) / math.dist(c3, c4), (c3[1] - c4[1]) / math.dist(c3, c4))
+    tc = (c4[0] + e[0] * 3.3 + Fe.n[0] * 1.4, c4[1] + e[1] * 3.3 + Fe.n[1] * 1.4); tr = 1.9
     lathe(A_, tc, [(tr, P0), (tr, 10.5)], 8, LED_RED, ALL, phase=math.pi / 8)
     lathe(A_, tc, [(tr + .12, 3.6), (tr + .12, 3.9)], 8, LED_Q, NEAR, phase=math.pi / 8)
     lathe(A_, tc, [(tr + .12, 7.0), (tr + .12, 7.3)], 8, LED_Q, NEAR, phase=math.pi / 8)
@@ -263,7 +266,7 @@ def landgericht():
             if not portal:
                 window(A_, F, s, 1.5, 1.25, 3.0, 'round', frame=LG_SST, glass=GLASS_W, fw=.2, fd=.14, lv_flat=(1,), lv_full=FINE, mull=1, transom=2.0, mcol=WHITE_F)
             for z, kind in ((6.6, 'rect'), (10.6, 'rect'), (14.3, 'round')):
-                window(A_, F, s, z, 1.2, 2.4 if kind == 'rect' else 2.2, kind, frame=LG_SST, glass=GLASS_W, fw=.2, fd=.14, lv_flat=(1,), lv_full=FINE, mull=1, transom=1.7, mcol=WHITE_F)
+                window(A_, F, s, z, 1.2, 2.4 if kind == 'rect' else 2.2, kind, frame=LG_SST, glass=GLASS_W, fw=.2, fd=.14, lv_flat=(1,), lv_full=FINE, seg=4)
     # the entrance risalit on Neumarkt: sandstone, three round arches, a low gable over the cornice
     F = front; m = F.L / 2
     fbox(A_, F, m - 6, m + 6, P0, ZE, 0, .6, LG_SST, ALL, top=True)
@@ -409,7 +412,7 @@ def stuevehaus():
                 s = F.L * (k + .5) / n
                 for z, h in ((1.4, 2.4), (5.6, 2.6), (10.1, 2.6)):
                     for o in ((-.32, .32) if z > 5 and pair else (0,)):
-                        window(A_, F, s + o, z, .55 if z > 5 and pair else 1.0, h, 'round', frame=ST_DRESS, glass=GLASS_W, fw=.14, fd=.12, lv_flat=(1,), lv_full=FINE)
+                        window(A_, F, s + o, z, .55 if z > 5 and pair else 1.0, h, 'round', frame=ST_DRESS, glass=GLASS_W, fw=.14, fd=.12, lv_flat=(1,), lv_full=FINE, seg=4)
         c, ang, L, W = obb(pr)
         if pid == 974094350:
             roof(A_, c, ang, L, W, ZE, ZE + 3.4, '#8e5745', ST_SST, ALL, kind='gable', ov=.5, ov_end=.5)

@@ -567,6 +567,16 @@
         "fromM": 10800,
         "toM": 10890,
         "why": "the footway beside the route by the Wasserturm dips under the 6 m ground mesh's edge (clipping QC ground-over-street 0.66 m): 1.5 m cells here"
+      },
+      {
+        "fromM": 10360,
+        "toM": 10415,
+        "why": "[osn-v2g] the Hauptbahnhof forecourt's curve: a footway beside the route dips under the 6 m ground mesh's edge (clipping QC ground-over-street 0.09 m at 10.388 km): 1.5 m cells here"
+      },
+      {
+        "fromM": 13960,
+        "toM": 14015,
+        "why": "[osn-v2g] a street beside the route at 13.99 km dips under the 6 m ground mesh's edge (clipping QC ground-over-street 0.33 m): 1.5 m cells here"
       }
     ]
   },
