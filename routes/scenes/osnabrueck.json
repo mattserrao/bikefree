@@ -91,6 +91,19 @@
     "zones": [],
     "labels": "de"
   },
+  "buildingKit": {
+    "style": "north-german",
+    "centre": [
+      52.2775,
+      8.043
+    ],
+    "altstadtM": 480,
+    "innerM": 1500,
+    "detailM": 150,
+    "dressingM": 60,
+    "detailReachM": 500,
+    "why": "package F: Osnabrück's ordinary buildings in a North German look (structures/buildings/north-german.js): the Altstadt's steep-roofed town houses, the inner ring's Gründerzeit blocks, the outer districts' brick houses, post-war blocks and steel halls, by district, footprint and the map's tags"
+  },
   "mainStreets": [],
   "heroes": [
     {
