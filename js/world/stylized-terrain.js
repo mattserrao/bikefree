@@ -37,7 +37,8 @@ import { Cables } from './toolbox/structures/cables.js';
 import { Dams } from './toolbox/structures/dam.js';
 import { RaceDay } from './toolbox/life/race-day.js';
 import { EventDay } from './toolbox/life/event-day.js';   // [osnabrueck] a city on event day
-import { RouteWoods } from './toolbox/vegetation/route-woods.js';   // [osn-v2a] a scene's routeWoods: broadleaf woods from the map's land use
+import { RouteWoods } from './toolbox/vegetation/route-woods.js';
+import { TownTrees } from './toolbox/vegetation/town-trees.js';   // [osn-v3] streetTrees.engine.scatter   // [osn-v2a] a scene's routeWoods: broadleaf woods from the map's land use
 import { HairpinWalls } from './toolbox/structures/hairpin-walls.js';
 import { Boards } from './toolbox/roadside/boards.js';
 import { PHONE_UA } from './graph/device.js';
@@ -838,6 +839,13 @@ export class StylizedTerrain {
       if (noRocks && /^(rock|outcrop)\d$/.test(name)) return;   // [osn-k] vegetation.rocks false (after the draw: the rest stay put)
       if (thin && fract(Math.sin(x * 12.9898 + z * 78.233) * 43758.5453) < .5) return;
       if (name === 'shadow' && te) { if (dropped) { dropped = false; return; } width *= TREE_RULES.grow; height *= TREE_RULES.grow; }
+      if (te && this._townScatter && this.config.vegetation?.trees?.includes(name.replace(/-lod$/, ''))) {
+        // [osn-v3] streetTrees.engine.scatter: the scene's scattered trees grown as the town's (town-trees.js)
+        const r = this.index.nearest(x, z, 60);
+        engineTrees.push(this._townScatter.record({ x, z, s: width }, r ? r.d : Infinity, y, () => true));
+        const last = engineTrees.at(-1); last.v = Math.min(last.v, (this._townStages?.[last.sp] ?? 1) - 1);
+        return;
+      }
       if (te) {
         const sp = name.replace(/-lod$/, ''), e = te.index.get(`${sp}:0`);
         // (the engine applies the rules — tree-rules.js; here only whether this one goes, for its shadow)
@@ -1344,6 +1352,15 @@ export class StylizedTerrain {
       const grown = makeUpstateTrees({ only: new Set(this.routeWoods.species), shapes: false });
       for (const [name, sp] of Object.entries(grown.species)) { kit.species[`rw_${name}`] = sp; this.routeWoods.stages[name] = sp.variants.length; }
     }
+    // [osn-v3] the town trees' grown species (scene streetTrees.engine: town-trees.js), as tt_<name> (elm and plane are
+    // the park forms)
+    const TE = this.config.streetTrees?.engine;
+    if (TE?.mix) {
+      const grown = makeUpstateTrees({ only: new Set(Object.keys(TE.mix)), park: true, shapes: false });
+      this._townStages = {};
+      if (TE.scatter) this._townScatter = new TownTrees(TE);
+      for (const [name, sp] of Object.entries(grown.species)) { kit.species[`tt_${name}`] = sp; this._townStages[`tt_${name}`] = sp.variants.length; }
+    }
     // ([zwift-look] a scene's near band — "trees": { "nearM" } — its trees inside it drawn as their grown models)
     const phone = typeof navigator !== 'undefined' && PHONE_UA.test(navigator.userAgent || '');   // ([review 27 Nov] W15: graph/device.js)
     this._te = new TreeEngine({ renderer: this.renderer, parent: this.group, quality: this.qualityKey, uTime: this.uniforms.uTime, lights, kit, shadows: !!this.quality.shadows, near: (phone ? .6 : 1) * (this.config.trees?.nearM || this.config.routeWoods?.nearM || 0), nearMarked: !this.config.trees?.nearM && !!this.config.routeWoods?.nearM, scene: this.scene, releaseModels: true });   // ([vivid routes] the cards baked under the sky's light, as the maps')
@@ -1422,9 +1439,29 @@ export class StylizedTerrain {
   /** [F111] Metres the chase camera's look point rises at (x, z): up into a glasshouse's dome (0 elsewhere). */
   cameraLookUp(x, z) { return this.city?.glasshouses?.lookUp?.(x, z) || 0; }
 
+  /**
+   * [osn-v3] The city's town trees (scene streetTrees.engine) into the tree engine, once the city has placed them: in
+   * 192 m tiles (a tile far off and settled is skipped by the engine's re-sort), each at a stage its species grows, and
+   * none where the route woods plant their own stand (no doubles in the lake park and Heger Holz).
+   */
+  _plantTownTrees() {
+    this._townPlanted = true;
+    const W = this.routeWoods, tiles = new Map();
+    for (const t of this.city.engineTrees) {
+      if (W?.plantsAt?.(t.x, t.z)) continue;
+      t.v = Math.min(t.v, (this._townStages?.[t.sp] ?? 1) - 1);
+      const key = `town:${Math.floor(t.x / 192)},${Math.floor(t.z / 192)}`;
+      if (!tiles.has(key)) tiles.set(key, []);
+      tiles.get(key).push(t);
+    }
+    for (const [key, list] of tiles) plantTile(this._te, key, list);
+    this.townTreeCount = [...tiles.values()].reduce((a, l) => a + l.length, 0);
+  }
+
   /** Every frame (the city's traffic, people and boats move continuously). */
   tick(camera, dt, rider) {
     if (this._te && this.camera) this._te.tick(this.camera);
+    if (this._te && this.city?.engineTrees && !this._townPlanted) this._plantTownTrees();
     this.city?.tick(camera, dt, this.uniforms.uTime.value, rider);
     this.traffic?.tick(dt, rider);
     this.life?.tick(dt, camera);

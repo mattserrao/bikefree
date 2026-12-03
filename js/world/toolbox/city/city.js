@@ -19,7 +19,8 @@ import { ROAD_WIDTH } from '../core/road-frame.js';
 import { buildJunctionMeshesJob, drawnPieces } from './junction-mesh.js';   // [junctions]
 import { junctionsNear } from './junctions.js';   // [junctions]
 import { streetSlots } from './road-meets.js';   // [junctions]
-import { decorateTreeMaterial } from '../packs/northern-rockies.js';   // [finish] foliage shader on the street trees
+import { decorateTreeMaterial } from '../packs/northern-rockies.js';
+import { TownTrees } from '../vegetation/town-trees.js';   // [osn-v3] a scene's town trees as grown models (streetTrees.engine)   // [finish] foliage shader on the street trees
 import { CityBuildingKit } from '../structures/buildings/kit.js';   // [buildings] homes drawn by the building kit
 import { releaseAfterUpload } from '../core/release.js';   // [F399]
 import { cityBuildingMaterial, cityStreetMaterials, cityGlowMaterial, cityRiverMaterial, cityLampMaterial } from './materials.js';   // [review 27 Nov] the city's materials (T14)
@@ -1469,6 +1470,11 @@ export class CityScene {
     const lists = new Map();
     const m = new THREE.Matrix4(), q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0);
     this.treeTrunks = [];
+    // [osn-v3] scene streetTrees.engine: the spots go to the terrain's tree engine as grown models (town-trees.js);
+    // none of the instanced crowns below
+    const TT = ST?.engine ? new TownTrees(ST.engine) : null;
+    if (TT) { this.townTrees = TT; this.engineTrees = []; }
+    const roomAt = (x, z, r) => !this.buildingNear(x, z, r) && !this.heroes?.covers?.(x, z, r);
     let n = 0;
     for (const t of spots) {
       if ((++n & 63) === 0 && due()) yield;
@@ -1476,6 +1482,11 @@ export class CityScene {
       if (!road) continue;   // near the ride only ([finish] 520 m, was 650: the hillside woods carry the distance)
       // trunk clear of every carriageway, the crown clear of walls, and nothing growing over the rider's road
       if (!t.kit && !this._clearSpot(t.x, t.z, 1.6, -1, ROAD_WIDTH / 2 + 2.4, t.wall ?? (this.streetKit ? 1.7 : 1.2))) continue;   // [finish] (kit awnings reach 1.3 m out)   // [s4-section] t.wall, [street-kit] kit trees: checked
+      if (TT) {
+        this.treeTrunks.push(t.x, t.z);
+        this.engineTrees.push(TT.record(t, road.d, t.y ?? this.landscape.heightAt(t.x, t.z) - .12, roomAt));
+        continue;
+      }
       const key = `${Math.floor(t.x / SECTOR_M)},${Math.floor(t.z / SECTOR_M)}`, w = (.75 + t.seed * .5) * (t.s || 1);   // [w2-budget] per sector (was 480 m)
       q.setFromAxisAngle(Y, t.seed * 40);
       if (!lists.has(key)) lists.set(key, []);
