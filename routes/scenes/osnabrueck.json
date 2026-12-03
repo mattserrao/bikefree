@@ -209,13 +209,13 @@
       "lon": 8.099624
     },
     {
-      "model": "os_ends_schoeller",
-      "name": "Felix Schoeller",
-      "lat": 52.274,
-      "lon": 8.1189
+      "model": "os_schoeller_works",
+      "name": "Felix Schoeller (works, offices, gate, lawn, chimney and mill tower)",
+      "lat": 52.2752,
+      "lon": 8.1186
     },
     {
-      "model": "os_ends_gretesch",
+      "model": "os_schoeller_steine",
       "name": "Gretescher Steine",
       "lat": 52.2703195,
       "lon": 8.1181973
@@ -524,7 +524,8 @@
     "models/osnabrueck/gates.json",
     "models/osnabrueck/west.json",
     "models/osnabrueck/town.json",
-    "models/osnabrueck/art.json"
+    "models/osnabrueck/art.json",
+    "models/osnabrueck/schoeller.json"
   ],
   "views": [
     {
