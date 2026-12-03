@@ -110,7 +110,7 @@ export function impostorMaterial(atlas, { uTime, near, farM = 400 }) {
       .replace(anchor('#include <common>'), `#include <common>
         uniform float uTime; uniform vec4 uCrowdNear; uniform float uCrowdFar;
         attribute vec4 iPos; attribute vec4 iLook; attribute vec4 iCol; attribute vec4 iExtra;
-        varying vec2 vAUv; varying vec3 vShirt; varying vec3 vPants; varying vec3 vSkin; varying vec3 vHair; varying vec3 vFlag; varying vec2 vFit;
+        varying vec2 vAUv; varying vec4 vACell; varying vec3 vShirt; varying vec3 vPants; varying vec3 vSkin; varying vec3 vHair; varying vec3 vFlag; varying vec2 vFit;
         vec3 bfUnpack(float f) { return vec3(floor(f / 65536.), mod(floor(f / 256.), 256.), mod(f, 256.)) / 255.; }`)
       .replace(anchor('#include <beginnormal_vertex>'), 'vec3 objectNormal = vec3(0., 1., 0.);')
       .replace(anchor('#include <begin_vertex>'), `vec3 transformed;
@@ -124,7 +124,9 @@ export function impostorMaterial(atlas, { uTime, near, farM = 400 }) {
           float cell = (iLook.z * ${FRAMES}. + fr) * ${ANGLES}. + a;
           float ux = position.x + .5;
           if (th < 0.) ux = 1. - ux;   // the other side: the mirror image
-          vAUv = vec2((mod(cell, ${COLS}.) + ux) / ${COLS}., (floor(cell / ${COLS}.) + position.y) / ${ROWS}.);
+          vec2 c0 = vec2(mod(cell, ${COLS}.), floor(cell / ${COLS}.));
+          vAUv = vec2((c0.x + ux) / ${COLS}., (c0.y + position.y) / ${ROWS}.);
+          vACell = vec4(c0 / vec2(${COLS}., ${ROWS}.), (c0 + 1.) / vec2(${COLS}., ${ROWS}.));   // the cell's bounds in the atlas
           vec3 right = vec3(d.y, 0., -d.x);
           transformed = o + right * (position.x * ${CELL_M[0].toFixed(2)} * iLook.y) + vec3(0., position.y * ${CELL_M[1].toFixed(2)} * iLook.x, 0.);
           float dist = length(toCam);
@@ -135,16 +137,25 @@ export function impostorMaterial(atlas, { uTime, near, farM = 400 }) {
     shader.fragmentShader = shader.fragmentShader
       .replace(anchor('#include <common>'), `#include <common>
         uniform sampler2D tCrowd0; uniform sampler2D tCrowd1;
-        varying vec2 vAUv; varying vec3 vShirt; varying vec3 vPants; varying vec3 vSkin; varying vec3 vHair; varying vec3 vFlag; varying vec2 vFit;`)
+        varying vec2 vAUv; varying vec4 vACell; varying vec3 vShirt; varying vec3 vPants; varying vec3 vSkin; varying vec3 vHair; varying vec3 vFlag; varying vec2 vFit;`)
       .replace(anchor('#include <color_fragment>'), `#include <color_fragment>
         {
-          vec4 a0 = texture2D(tCrowd0, vAUv), a1 = texture2D(tCrowd1, vAUv);
+          // [fix 3 Dec] never read a neighbouring cell. The cells touch (no gutter), so a plain texture2D near a card's
+          // edge filtered in the next cell's texels — at its top, the bottom row of the cell above: that pose's shoes,
+          // which weigh nothing and draw black. With mip levels (the cards a few tens of metres off) the reach grows,
+          // and with the clip's step, the view angle and the distance it came and went: black specks over the heads.
+          // The level is picked here and the lookup clamped half a texel (of the coarser level used) inside the cell;
+          // the mips never straddle cells (64 × 128 px cells, power-of-two sizes, levels up to 5).
+          vec2 tsz = vec2(textureSize(tCrowd0, 0)), gu = dFdx(vAUv) * tsz, gv = dFdy(vAUv) * tsz;
+          float lod = clamp(.5 * log2(max(max(dot(gu, gu), dot(gv, gv)), 1e-8)), 0., 5.);
+          vec2 hp = exp2(ceil(lod)) * .5 / tsz, uv = clamp(vAUv, vACell.xy + hp, vACell.zw - hp);
+          vec4 a0 = textureLod(tCrowd0, uv, lod), a1 = textureLod(tCrowd1, uv, lod);
           if (a0.a < .5) discard;
           a0.rgb /= a0.a; a1 /= a0.a;
           vec3 shin = vFit.y > .5 ? vPants : vSkin, fore = vFit.x > .5 ? vShirt : vSkin;
           diffuseColor.rgb = a0.r * vShirt + a0.g * vPants + a0.b * vSkin + a1.r * vHair + a1.g * vFlag + a1.b * shin + a1.a * fore;
         }`);
   };
-  m.customProgramCacheKey = () => 'bf-crowd-impostor-1';
+  m.customProgramCacheKey = () => 'bf-crowd-impostor-2';
   return m;
 }
