@@ -55,7 +55,8 @@
     "three-mesh-bvh": "^0.9.18",
     "topojson-client": "^3.1.0",
     "topojson-simplify": "^3.0.3",
-    "us-atlas": "^3.0.1"
+    "us-atlas": "^3.0.1",
+    "world-atlas": "^2.0.2"
   },
   "version": "0.17.9"
 }
