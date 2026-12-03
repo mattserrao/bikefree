@@ -229,7 +229,11 @@ export function cityBuildingMaterial(U, nightOf, facades) {
  * Streets: asphalt with lane paint, and (scene "brickStreets") brick streets; both with the height-slot depth rule.
  * own(x): the city's disposables (the textures and materials are its own). junctions: the city has junction meshes.
  */
-export function cityStreetMaterials(own, junctions) {
+export function cityStreetMaterials(own, junctions, { german = false, sett = false } = {}) {
+  // [osnabrueck] german (scene road.markings "de"): white paint only — a dashed Leitlinie down a two-way street
+  // (3 m line, 5 m gap: the 24 m tile holds three), white dashed lane lines on a one-way pair, no edge lines, and
+  // nothing on the third style (streetPaint gives it to residential streets, which have no centre line in Germany).
+  // sett (scene brickStreets.style "sett"): the brick streets are light grey-beige small setts, not red brick.
   // [s1-lanes] three paint styles side by side (u 0–.75 in thirds, see streetPaint): two-way with a double yellow
   // centre line; one-way multi-lane (divided highways, one-way pairs): yellow left edge, dashed white lanes;
   // one-way single lane (ramps): edge lines only. [junctions] u .77–.98: the white block for crosswalks and stop
@@ -240,11 +244,17 @@ export function cityStreetMaterials(own, junctions) {
   const ar = randomSequence(4127);   // [review 27 Nov] seeded (TOOLBOX rule 3: the asphalt the same every build)
   for (let k = 0; k < 10000; k++) { const g = 70 + ar() * 26; ctx.fillStyle = `rgba(${g},${g + 2},${g + 4},.45)`; ctx.fillRect(ar() * 256, ar() * 256, 1, 1); }
   ctx.fillStyle = '#e4e1d6'; ctx.fillRect(196, 0, 56, 256);   // [junctions] crosswalk and stop-line white
+  if (german) {
+    ctx.fillStyle = '#dedbd2';
+    for (let k = 0; k < 3; k++) ctx.fillRect(31, k * 256 / 3, 1.6, 32);   // the Leitlinie: 3 m of every 8 m
+    for (const x of [64 + 23, 64 + 41]) for (let k = 0; k < 3; k++) ctx.fillRect(x, k * 256 / 3, 1.3, 32);
+  } else {
   ctx.fillStyle = '#d9d6c8'; ctx.fillRect(3, 0, 1.5, 256); ctx.fillRect(59.5, 0, 1.5, 256);
   ctx.fillStyle = '#d6b44c'; ctx.fillRect(30.5, 0, 1.4, 150); ctx.fillRect(32.6, 0, 1.4, 150);
   ctx.fillStyle = '#d6b44c'; ctx.fillRect(64 + 4, 0, 1.6, 256); ctx.fillRect(128 + 4, 0, 1.6, 256);
   ctx.fillStyle = '#d9d6c8'; ctx.fillRect(64 + 58.5, 0, 1.5, 256); ctx.fillRect(128 + 58.5, 0, 1.5, 256);
   for (const x of [64 + 23, 64 + 41]) ctx.fillRect(x, 0, 1.3, 96);
+  }
   const tex = own(new THREE.CanvasTexture(c)); tex.wrapT = THREE.RepeatWrapping; tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
   const offset = (f) => ({ polygonOffset: true, polygonOffsetFactor: f, polygonOffsetUnits: f });
   const streetMaterial = own(new THREE.MeshStandardMaterial({ map: tex, roughness: .93, ...offset(-1.6) }));
@@ -268,14 +278,15 @@ export function cityStreetMaterials(own, junctions) {
   {
     const b = document.createElement('canvas'); b.width = b.height = 256;
     const g = b.getContext('2d'), rnd = (() => { let t = 7; return () => ((t = (t * 16807) % 2147483647) / 2147483647); })();
-    g.fillStyle = '#2e2926'; g.fillRect(0, 0, 256, 256);   // mortar / sand joints
-    const rows = 32, rh = 256 / rows, bw = 5.6;
-    const reds = ['#6e3a2e', '#623326', '#774032', '#5a2f26', '#6c3d31', '#653a2f', '#7a4536'];
-    for (let r = 0; r < rows; r++) for (let x = -(r % 2) * bw / 2; x < 256; x += bw) {
+    g.fillStyle = sett ? '#5e5a54' : '#2e2926'; g.fillRect(0, 0, 256, 256);   // mortar / sand joints
+    const rows = sett ? 64 : 32, rh = 256 / rows, bw = sett ? 4 : 5.6;
+    // ([osnabrueck] sett: the Altstadt's light grey-beige small setts, ~10 cm, in courses with random joints)
+    const reds = sett ? ['#a59e92', '#9a948a', '#aca497', '#938d84', '#a8a092', '#b1a999', '#9d9384'] : ['#6e3a2e', '#623326', '#774032', '#5a2f26', '#6c3d31', '#653a2f', '#7a4536'];
+    for (let r = 0; r < rows; r++) for (let x = -(sett ? rnd() : (r % 2) / 2) * bw; x < 256; x += bw) {
       g.fillStyle = reds[Math.floor(rnd() * reds.length)]; g.fillRect(x + .45, r * rh + .45, bw - .9, rh - .9);
     }
     for (const cx of [64, 192]) { const gr = g.createLinearGradient(cx - 34, 0, cx + 34, 0); gr.addColorStop(0, 'rgba(25,20,18,0)'); gr.addColorStop(.5, 'rgba(25,20,18,.28)'); gr.addColorStop(1, 'rgba(25,20,18,0)'); g.fillStyle = gr; g.fillRect(cx - 34, 0, 68, 256); }   // wheel tracks
-    g.fillStyle = 'rgba(70,72,74,.85)'; g.fillRect(150, 40, 60, 34); g.fillRect(20, 180, 44, 26);   // asphalt patches
+    if (!sett) { g.fillStyle = 'rgba(70,72,74,.85)'; g.fillRect(150, 40, 60, 34); g.fillRect(20, 180, 44, 26); }   // asphalt patches
     const bt = own(new THREE.CanvasTexture(b)); bt.wrapT = THREE.RepeatWrapping; bt.repeat.set(1, 6); bt.colorSpace = THREE.SRGBColorSpace; bt.anisotropy = 8;
     brickMaterial = own(new THREE.MeshStandardMaterial({ map: bt, roughness: .9, ...offset(-1.6) }));
     brickMaterial.userData.slotDepthBias = true;

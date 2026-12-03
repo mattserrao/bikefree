@@ -38,7 +38,9 @@ export function makeGroundMaterial(palette, config = {}, farUniform = null, cano
   const vk = vistaGroundGLSL(vista, palette, vkAttr), vkCanopy = canopy ? vistaCanopyGLSL(vista, vkAttr) : null;
   // [suite] the common scenery suite's ground: the shared surface detail (turf on the grass, stone dust on the rock)
   const sd = config.suite?.kit === 'common';
-  material.customProgramCacheKey = () => `bf-ground-vista-${!!vk}-${!!vkCanopy}-${vkAttr}-${sd}-tn2${opts.noCut ? '-nocut' : ''}`;
+  // [osnabrueck] "litter": fall leaves on the lawns and verges (the scene's amount, 0–1): flecks near, their mean far
+  const litter = +config.litter || 0;
+  material.customProgramCacheKey = () => `bf-ground-vista-${!!vk}-${!!vkCanopy}-${vkAttr}-${sd}-tn2${opts.noCut ? '-nocut' : ''}${litter ? '-litter' : ''}`;
   // [subway] holes in the ground (a station's escalator shaft opening): up to 4 rectangles, each {a: (centre x, z,
   // along x, z), b: (half length, half width, on, 0)}, set by the kit that draws what is under them
   const holes = material.userData.holes = { a: { value: Array.from({ length: 4 }, () => new THREE.Vector4()) }, b: { value: Array.from({ length: 4 }, () => new THREE.Vector4()) } };
@@ -240,7 +242,24 @@ export function makeGroundMaterial(palette, config = {}, farUniform = null, cano
           #define BF_STAINR(q) (smoothstep(.55, .85, vn2(vec2((q).x * .25, (q).y * .008) + 21.)) * (.5 + .5 * vn2((q) * .08)))
           #define BF_GRAIN(q) bfFbm((q) * .3)
           diffuseColor.rgb *= 1. + (bfRh * .38 - BF_FACE(BF_STAINR) * .25 + (BF_FACE(BF_GRAIN) - .5) * .12) * bfRk;
-        }
+        }${litter ? `
+        {
+          // [osnabrueck] fall leaves on the grass: drifts a few metres across (thicker in places), single leaves
+          // ~12 cm in a jittered grid near the eye, their colours' mean farther off; only on green ground
+          vec3 c0 = diffuseColor.rgb;
+          float grassy = smoothstep(.0, .04, c0.g - max(c0.r, c0.b) * .95);
+          float drift = smoothstep(.35, .75, bfFbm(bp.xz * .09 + 3.) * .7 + bfFbm(bp.xz * .5) * .3);
+          float amount = ${litter.toFixed(3)} * grassy * (.25 + drift * .75);
+          vec2 lc = floor(bp.xz / .16), lf = fract(bp.xz / .16) - .5;
+          float lh = hw21(lc), lsz = .16 + hw21(lc + 9.) * .14;
+          vec2 lq = lf + (vec2(hw21(lc + 3.), hw21(lc + 5.)) - .5) * .5; lq = vec2(lq.x + lq.y * (hw21(lc + 11.) - .5), lq.y * 1.6);   // (a leaf: an ellipse, turned)
+          float leaf = step(length(lq), lsz) * step(lh, amount);
+          float nearL = 1. - smoothstep(18., 45., bfDistance);
+          float ch = hw21(lc + 17.);
+          vec3 leafCol = ch < .3 ? vec3(.55, .22, .04) : ch < .6 ? vec3(.62, .38, .06) : ch < .85 ? vec3(.42, .2, .06) : vec3(.5, .42, .1);
+          vec3 meanCol = vec3(.52, .3, .07);
+          diffuseColor.rgb = mix(diffuseColor.rgb, mix(meanCol, leafCol, nearL), mix(amount * .55, leaf, nearL));
+        }` : ''}
         // weather: cloud shadows drifting over the hills, and damp ground in the rain
         float bfShadowC = 0.;
         if (bfCloud.y > .001) bfShadowC = smoothstep(.66 - bfCloud.x * .42, .74 - bfCloud.x * .42, bfFbm((bp.xz - bfCloud.zw * uTime * 9.) * .0011)) * bfCloud.y;   // ([perf] only with cloud shadows on)

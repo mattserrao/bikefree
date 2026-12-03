@@ -121,7 +121,9 @@ export function* buildJunctionMeshesJob(city, plan, { get, roads, walks, liftOf 
     flatQuad(paintAt(H.x, H.z), q.pts); paintTris += 2;
   }
   // 4. the route's road inside each junction it passes through: plain asphalt (no lane lines), and its crosswalks
-  const overlay = routeJunctionOverlay(route, index, plan, paint, city.streetMaterial);
+  // ([osnabrueck] German markings, road.markings "de": the route's own road material draws every stretch's surface,
+  //  through the junctions too, over them — no overlay, and no crosswalks across a closed road)
+  const overlay = route.scene?.road?.markings === 'de' ? null : routeJunctionOverlay(route, index, plan, paint, city.streetMaterial);
   if (overlay) city.group.add(overlay);
   return { surfaces, paintTris, paintLeftOut: paint.bad.length };
 }
