@@ -4,15 +4,11 @@ import { altstadtModels } from './altstadt.js';
 import { gatesModels } from './gates.js';
 import { endsModels } from './ends.js';
 import { eventModels } from './event.js';
-<<<<<<< HEAD
 import { lakeModels } from './lake.js';   // [osn-v2a]
+import { westModels } from './west.js';   // [osn-v2b]
+import { artModels } from './art.js';     // [osn-v2d]
 
 export function osnabrueckModels(ctx) {
-  return { ...altstadtModels(ctx), ...gatesModels(ctx), ...endsModels(ctx), ...eventModels(ctx), ...lakeModels(ctx) };
-=======
-import { westModels } from './west.js';
-
-export function osnabrueckModels(ctx) {
-  return { ...altstadtModels(ctx), ...gatesModels(ctx), ...endsModels(ctx), ...eventModels(ctx), ...westModels(ctx) };
->>>>>>> osn-v2b-west
+  return { ...altstadtModels(ctx), ...gatesModels(ctx), ...endsModels(ctx), ...eventModels(ctx), ...lakeModels(ctx), ...westModels(ctx),
+    ...artModels(ctx) };
 }

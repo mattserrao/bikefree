@@ -321,7 +321,22 @@
       "lat": 52.2800184,
       "lon": 8.0265266,
       "name": "Gekippte Flächen (Benoit Tremsal, 2007)"
-    }
+    },
+    {"model": "os_art_luegner", "lat": 52.2788369, "lon": 8.0381009, "name": "Die Lügner (Nicolas Dings, 2005)"},
+    {"model": "os_art_torso", "lat": 52.2788813, "lon": 8.0393456, "name": "Großer sitzender weiblicher Torso (Lothar Fischer, 1978–86)"},
+    {"model": "os_art_gefesselte", "lat": 52.2788116, "lon": 8.0394503, "name": "Der Gefesselte (Gerhard Marcks, 1963/64)"},
+    {"model": "os_art_krieger", "lat": 52.2775465, "lon": 8.0384188, "name": "Kriegerdenkmal am Bucksturm (Hermann Hosaeus, 1922)", "yawDeg": -95},
+    {"model": "os_art_pudel", "lat": 52.2777011, "lon": 8.0437286, "name": "Löwenpudel (Lukas Memken, 1925)"},
+    {"model": "os_art_toleranz", "lat": 52.2768446, "lon": 8.04378, "name": "Gleiches Gewicht – Gleichgewicht (Toleranz) (Joachim Bandau, 1998)"},
+    {"model": "os_art_rad", "lat": 52.2771161, "lon": 8.0447313, "name": "Osnabrücker Rad"},
+    {"model": "os_art_windthorst", "lat": 52.2770911, "lon": 8.0447869, "name": "Ludwig Windthorst (Johann Janikowski, 2008)"},
+    {"model": "os_art_november", "lat": 52.2758726, "lon": 8.0450654, "name": "Mann im November (Waldemar Otto, 1974)"},
+    {"model": "os_art_spiral", "lat": 52.2747196, "lon": 8.044221, "name": "Spiralbrunnen (Raimund Beckmann, 1986)", "nudgeMaxM": 9},
+    {"model": "os_art_steckenpferd", "lat": 52.2732375, "lon": 8.0431679, "name": "Steckenpferdreiter (Hans Gerd Ruwe, 1978/79)"},
+    {"model": "os_art_solara", "lat": 52.271644, "lon": 8.0429151, "name": "Solara (Claire Ochsner, 1998)"},
+    {"model": "os_art_lyra", "lat": 52.2694095, "lon": 8.044452, "name": "Lyra-Denkmal (Rudolf Wulfertange, 1905)"},
+    {"model": "os_art_drums", "lat": 52.2725414, "lon": 8.0596272, "name": "Battle Drums (Dennis Oppenheim, 2009)"},
+    {"model": "os_art_homo", "lat": 52.2724939, "lon": 8.0602067, "name": "Homo mobilis (Stephan Balkenhol, 2025)"}
   ],
   "signs": [],
   "preview": {
@@ -402,7 +417,8 @@
     "models/osnabrueck/altstadt.json",
     "models/osnabrueck/ends.json",
     "models/osnabrueck/gates.json",
-    "models/osnabrueck/west.json"
+    "models/osnabrueck/west.json",
+    "models/osnabrueck/art.json"
   ],
   "views": [
     {
