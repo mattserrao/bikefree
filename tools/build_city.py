@@ -599,9 +599,17 @@ def build(cid):
         ua = (A_[0] - r2[ka - 4][0], A_[1] - r2[ka - 4][1]); ub = (r2[kb + 4][0] - B_[0], r2[kb + 4][1] - B_[1])
         ua = (ua[0] / math.hypot(*ua), ua[1] / math.hypot(*ua)); ub = (ub[0] / math.hypot(*ub), ub[1] / math.hypot(*ub))
         h1, h2 = cv['handleM']
-        C1_, C2_ = (A_[0] + ua[0] * h1, A_[1] + ua[1] * h1), (B_[0] - ub[0] * h2, B_[1] - ub[1] * h2)
-        bz = lambda t: tuple((1 - t) ** 3 * a + 3 * (1 - t) ** 2 * t * b + 3 * (1 - t) * t * t * c + t ** 3 * d for a, b, c, d in zip(A_, C1_, C2_, B_))
-        dense = [bz(i / 2000) for i in range(2001)]
+        cub = lambda A0, C1, C2, B0, t: tuple((1 - t) ** 3 * a + 3 * (1 - t) ** 2 * t * b + 3 * (1 - t) * t * t * c + t ** 3 * d for a, b, c, d in zip(A0, C1, C2, B0))
+        if cv.get('through'):   # (two cubics, through that point along the chord's heading there, or `throughHeadingDeg`)
+            M_ = loc_(*cv['through']); um = (B_[0] - A_[0], B_[1] - A_[1]); um = (um[0] / math.hypot(*um), um[1] / math.hypot(*um))
+            if 'throughHeadingDeg' in cv: um = (math.sin(math.radians(cv['throughHeadingDeg'])), math.cos(math.radians(cv['throughHeadingDeg'])))   # (a bearing, clockwise from north)
+            ha, hb = math.dist(A_, M_) * cv.get('throughHandle', .4), math.dist(M_, B_) * cv.get('throughHandle', .4)
+            segs = [(A_, (A_[0] + ua[0] * h1, A_[1] + ua[1] * h1), (M_[0] - um[0] * ha, M_[1] - um[1] * ha), M_),
+                    (M_, (M_[0] + um[0] * hb, M_[1] + um[1] * hb), (B_[0] - ub[0] * h2, B_[1] - ub[1] * h2), B_)]
+            dense = [cub(*segs[0], i / 1000) for i in range(1001)] + [cub(*segs[1], i / 1000) for i in range(1, 1001)]
+        else:
+            C1_, C2_ = (A_[0] + ua[0] * h1, A_[1] + ua[1] * h1), (B_[0] - ub[0] * h2, B_[1] - ub[1] * h2)
+            dense = [cub(A_, C1_, C2_, B_, i / 2000) for i in range(2001)]
         acc_ = [0.0]
         for q0, q1 in zip(dense, dense[1:]): acc_.append(acc_[-1] + math.dist(q0, q1))
         m_ = kb - ka; jj = 0

@@ -735,13 +735,20 @@
       },
       {
         "fromM": 10280,
-        "toM": 10386,
+        "toM": 10306,
+        "surface": "sett",
+        "pavedM": 4.5,
+        "why": "service Heinrich-Heine-Straße"
+      },
+      {
+        "fromM": 10306,
+        "toM": 10384,
         "surface": "paving",
         "pavedM": 4.0,
         "why": "footway"
       },
       {
-        "fromM": 10386,
+        "fromM": 10384,
         "toM": 10482,
         "surface": "cycle",
         "pavedM": 4.0,
@@ -873,13 +880,13 @@
       },
       {
         "fromM": 16018,
-        "toM": 16688,
+        "toM": 16686,
         "surface": "park",
         "pavedM": 4.0,
         "why": "path Gerhard-Schoeller-Straße/Am Grewenkamp"
       },
       {
-        "fromM": 16688,
+        "fromM": 16686,
         "toM": 16854,
         "surface": "asphalt",
         "pavedM": 6.0,
@@ -1011,10 +1018,17 @@
       },
       {
         "fromM": 21082,
-        "toM": 21188,
+        "toM": 21164,
         "surface": "paving",
         "pavedM": 4.0,
         "why": "footway"
+      },
+      {
+        "fromM": 21164,
+        "toM": 21188,
+        "surface": "sett",
+        "pavedM": 4.5,
+        "why": "service Heinrich-Heine-Straße"
       },
       {
         "fromM": 21188,
@@ -1464,6 +1478,12 @@
       "fromM": 9616,
       "toM": 9630,
       "why": "the Hase-Ufer-Weg on the Hase's quay wall (package H): the path's edge is over the walk's concrete plates and the wall the ends hero draws (os_ends_hase, 1.6 m to the wall 5.4 m out); the ground behind the wall falls to the river's basin (pondBanks slope 8) faster than the 1.5 m mesh can follow, under the plates. Measured on the mesh: the ground stays ≥0.5 m under the plates and, in front of the wall, under the water; here the quay wall's start, where E's scrub bank (slope 1.5) meets it"
+    },
+    {
+      "check": "verge-step",
+      "fromM": 9616,
+      "toM": 9640,
+      "why": "[osn-v2c] the same quay wall (the mesh-coarse entry above): 6 m right of the path the 2 m probes straddle the wall's foot, where the ground falls 5-6 m to the river's basin within a metre; which probe lands on the drop moves with the route's projection (a 3 cm shift of the route's bounding box flagged it, -1.07 m). The wall itself is os_ends_hase"
     },
     {
       "check": "mesh-coarse",

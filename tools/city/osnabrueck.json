@@ -186,18 +186,24 @@
   "routeCurves": [
     {
       "from": [
-        52.272581,
-        8.0595839
+        52.2724283,
+        8.0587324
       ],
       "to": [
         52.2720869,
         8.0597307
       ],
       "handleM": [
-        27.2,
-        27.2
+        20,
+        20
       ],
-      "why": "Theodor-Heuss-Platz: along the forecourt walk towards the Hauptbahnhof's entrance and round onto the Bruchstraße cycle path (10.33-10.45 km). The mapped footways meet in a 125° spike 40 m before the entrance; drawn as one curve over the open square (min. radius ~20 m), clear of Battle Drums (OSM node 8219402546, 9 m off)"
+      "why": "Theodor-Heuss-Platz: along the forecourt towards the Hauptbahnhof's entrance and round onto the Bruchstraße cycle path (10.30-10.45 km). The mapped footways jog round bus stand 1's shelter and meet in a 125° spike 40 m before the entrance: drawn as one curve over the open square, between the shelter (OSM 312236670) and Battle Drums (node 8219402546, 6 m off); the handles set the detour's length (+200.0 m: the samples after it fall where main's did)",
+      "through": [
+        52.2725945,
+        8.0596867
+      ],
+      "throughHeadingDeg": 105,
+      "throughHandle": 0.356
     }
   ]
 }
