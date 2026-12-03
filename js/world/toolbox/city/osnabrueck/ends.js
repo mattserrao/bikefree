@@ -379,11 +379,11 @@ export function endsModels(ctx) {
         // facing it, 1.2 m out into the water from the mapped edge so the mesh's fall to the basin stays behind it; its
         // coping reaches back over the edge
         for (const r of rows) {
-          if (r.level == null) continue;
+          if (r.level == null || Math.abs(r.s - 9860) < 26) continue;   // (not round the Schlagvorder Straße's arch: its spandrels and the street)
           const a = r.a;
           let fe = null;
           for (let o = r.wallM + .5; o <= 40; o += .25) if (!wet(a.c.x + a.rx * side * o, a.c.z + a.rz * side * o)) { fe = o; break; }
-          if (fe == null || fe - r.wallM < 5) continue;
+          if (fe == null || fe - r.wallM < 5 || fe - r.wallM > 20) continue;
           const g = (o) => H(a.c.x + a.rx * side * o, a.c.z + a.rz * side * o);
           const hi = Math.max(g(fe + .5), g(fe + 1.5));
           if (hi - r.level > 1.5) r.far = { off: fe - 1.2, top: hi + .05 };

@@ -1062,5 +1062,31 @@
         "flags": 0.03
       }
     ]
-  }
+  },
+  "qcAccept": [
+    {
+      "check": "road-floating",
+      "fromM": 9616,
+      "toM": 9990,
+      "why": "the Hase-Ufer-Weg on the Hase's quay wall (package H): the path's edge is over the walk's concrete plates and the wall the ends hero draws (os_ends_hase, 1.6 m to the wall 5.4 m out); the ground behind the wall falls to the river's basin (pondBanks slope 8) faster than the 1.5 m mesh can follow, under the plates. Measured on the mesh: the ground stays ≥0.5 m under the plates and, in front of the wall, under the water"
+    },
+    {
+      "check": "mesh-coarse",
+      "fromM": 9616,
+      "toM": 9630,
+      "why": "the Hase-Ufer-Weg on the Hase's quay wall (package H): the path's edge is over the walk's concrete plates and the wall the ends hero draws (os_ends_hase, 1.6 m to the wall 5.4 m out); the ground behind the wall falls to the river's basin (pondBanks slope 8) faster than the 1.5 m mesh can follow, under the plates. Measured on the mesh: the ground stays ≥0.5 m under the plates and, in front of the wall, under the water; here the quay wall's start, where E's scrub bank (slope 1.5) meets it"
+    },
+    {
+      "check": "mesh-coarse",
+      "fromM": 9970,
+      "toM": 9990,
+      "why": "the Hase-Ufer-Weg on the Hase's quay wall (package H): the path's edge is over the walk's concrete plates and the wall the ends hero draws (os_ends_hase, 1.6 m to the wall 5.4 m out); the ground behind the wall falls to the river's basin (pondBanks slope 8) faster than the 1.5 m mesh can follow, under the plates. Measured on the mesh: the ground stays ≥0.5 m under the plates and, in front of the wall, under the water; here the wall's end, where the path bends away from the river"
+    },
+    {
+      "check": "verge-step",
+      "fromM": 9840,
+      "toM": 9880,
+      "why": "the Hase-Ufer-Weg crosses Schlagvorder Straße at its arch bridge's north end: 6 m right of the path the ground steps from the street's abutment to the river under the arch (the arch's spandrels, os_ends_hase; package H)"
+    }
+  ]
 }
