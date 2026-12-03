@@ -104,17 +104,20 @@ export function germanMarkings(road, route, { widthM = 7 } = {}) {
   const H = Math.ceil(n / MARK_W), data = new Uint8Array(MARK_W * H * 4);
   const list = road.stretches || [];
   const base = { surface: road.surface in DE_SURFACES ? road.surface : 'asphalt', pavedM: road.pavedM ?? widthM, centre: road.centre === 'dash' ? 'dash' : 'none' };
+  // [osn-k] "shoulder": { "keep": ["sett", "paving"], "minPavedM": 5.4 } — those surfaces keep the pavement strip beside
+  // them, paved the same way (A = 128; else 255: the strip goes beside every path and square)
+  const keep = new Set(road.shoulder?.keep || []), keepMin = road.shoulder?.minPavedM ?? 5.4;
   let j = 0;
   for (let k = 0; k < n; k++) {
     const s = k * MARK_BIN + MARK_BIN / 2;
     while (j < list.length - 1 && list[j].toM <= s) j++;
     const q = list[j] && s >= list[j].fromM && s < list[j].toM ? list[j] : base;
     const code = DE_SURFACES[q.surface] ?? 0, paved = Math.max(2, Math.min(widthM, q.pavedM ?? widthM));
-    data.set([q.centre === 'dash' ? 50 : 0, code * 20, Math.round(paved * 30), 255], k * 4);
+    data.set([q.centre === 'dash' ? 50 : 0, code * 20, Math.round(paved * 30), keep.has(q.surface) && paved >= keepMin ? 128 : 255], k * 4);
   }
   const tex = new THREE.DataTexture(data, MARK_W, H);
   tex.magFilter = tex.minFilter = THREE.NearestFilter; tex.generateMipmaps = false; tex.needsUpdate = true;
-  return { texture: tex, dims: new THREE.Vector3(MARK_W, H, MARK_BIN), de: true };
+  return { texture: tex, dims: new THREE.Vector3(MARK_W, H, MARK_BIN), de: true, keep: keep.size > 0 };
 }
 
 /** [osnabrueck] The city shoulder (world.js makeRibbon, 11 m, uv.x across) under German markings: kept beside streets
@@ -132,11 +135,23 @@ export function germanShoulder(material, marks, { widthM = 11, repeatM = 3 } = {
           float s = vMapUv.y * rsShDims.y, bin = floor(max(s, 0.) / rsMarksDims.z);
           vec4 mk = texture2D(rsMarks, vec2((mod(bin, rsMarksDims.x) + .5) / rsMarksDims.x, (floor(bin / rsMarksDims.x) + .5) / rsMarksDims.y));
           float code = floor(mk.g * 255. / 20. + .5), paved = mk.b * 255. / 30.;
-          if (code > .5 || paved < 5.4) discard;   // a path, a square, a cycle path: no pavement strip
+          ${marks.keep ? `if (mk.a < .75) {
+            // [osn-k] (road.shoulder.keep) the pavers or setts carry on to the walls: the road's own pattern, in metres
+            float x = vMapUv.x * rsShDims.x, nearD = 1. - smoothstep(.012, .05, max(fwidth(x), fwidth(s)) + 1e-4);
+            float sett = step(4.5, code), rowH = .1, bl = mix(.2, .11, sett), row = floor(s / rowH);
+            float off = mix(mod(row, 2.) * bl * .5, fract(sin(row * 12.9898 + 3.1) * 43758.5453) * bl, sett);
+            float bx = (x + off) / bl, bc = floor(bx), fx = fract(bx), fy = fract(s / rowH);
+            float joint = max(1. - smoothstep(.0, mix(.05, .12, sett), min(fx, 1. - fx)), 1. - smoothstep(.0, mix(.08, .12, sett), min(fy, 1. - fy)));
+            float h = fract(sin(dot(vec2(bc, row), vec2(12.9898, 78.233))) * 43758.5453);
+            vec3 stone = mix(vec3(.24, .235, .225), vec3(.36, .33, .29), sett) * (.88 + h * .2) * .8;   // (× the road's 'fresh' tone)
+            stone *= mix(1., .9 + .2 * (1. - abs(fy - .5) * 2.) * (1. - abs(fx - .5) * 2.), sett);
+            vec3 sc = mix(stone, stone * .45, joint * .8 * nearD);
+            diffuseColor.rgb = mix(sc, stone * .85, (1. - nearD) * .3);
+          } else` : ''} if (code > .5 || paved < 5.4) discard;   // a path, a square, a cycle path: no pavement strip
         }
         #endif`);
   };
-  material.customProgramCacheKey = () => `${prevKey}|de-shoulder-1`;
+  material.customProgramCacheKey = () => `${prevKey}|de-shoulder-1${marks.keep ? 'k' : ''}`;
   material.needsUpdate = true;
   return material;
 }

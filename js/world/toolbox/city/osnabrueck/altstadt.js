@@ -27,8 +27,13 @@ import * as THREE from '../../../../../vendor/three.js';
 import { MeshBuilder } from '../../core/mesh-builder.js';
 import { appendKit, placeAt } from '../kit-loader.js';
 import { ALTSTADT } from './altstadt-plans.js';
+import { FAR_M } from './gates.js';
 
 const LOD_M = [0, 260, 800];   // camera distance (m) at which each LOD takes over
+// [osn-j perf] past FAR_M (gates.js) the Rathaus, the Marktplatz's houses and the Theater are hidden by the town round
+// them: their LOD gives way to nothing (each was its own draw call from 2–3 km). The Dom's 50 m towers and St. Marien's
+// 80 m spire are the Altstadt's skyline (seen over the roofs from the Westerberg, the ring and Schinkel): kept.
+const SKYLINE = new Set(['Dom St. Peter', 'St. Marien']);
 const HOUSES = Object.keys(ALTSTADT).filter((n) => n.startsWith('os_altstadt_giebel_'));
 
 export function altstadtModels(ctx) {
@@ -63,6 +68,7 @@ export function altstadtModels(ctx) {
       stats.tris[k] += g.index ? g.index.count / 3 : g.attributes.position.count / 3;
     }
     if (!lod.levels.length) return null;
+    if (!SKYLINE.has(label)) { const none = new THREE.Object3D(); none.name = `${label} (beyond ${FAR_M} m)`; lod.addLevel(none, FAR_M); }   // [osn-j perf]
     lod.updateMatrixWorld(true);
     city.group.add(lod);
     stats.models.push(label);

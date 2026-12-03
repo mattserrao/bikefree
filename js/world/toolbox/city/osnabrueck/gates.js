@@ -26,6 +26,11 @@ import { QC_HOOK, centroid } from '../hero-geom.js';
 
 const CLEAR = ROAD_WIDTH / 2 + .6 + .5;   // the rider's space (landscape.inRouteTube) and half a metre
 const LODS = { os_gates_katharinen: [300, 900], os_gates_schloss: [260, 800], default: [180, 520] };
+// [osn-j perf] Past FAR_M nothing of a gate, wall, the Schloss or its garden is seen over the town's roofs and trees
+// (each hero was its own draw call from 2–3 km): its LOD gives way to nothing. St. Katharinen's 103 m tower stands over
+// the town's skyline from the Westerberg and the east, so it keeps its far level.
+export const FAR_M = 1400;
+const SKYLINE = new Set(['os_gates_katharinen']);
 
 // ctx: { city, L, W, S, N, glows, beacons, out, claim, clearUnder, ground, groundMax, wall, local } (js/world/toolbox/city/heroes.js)
 export function gatesModels(ctx) {
@@ -144,6 +149,7 @@ export function gatesModels(ctx) {
       lod.addLevel(m, k ? dist[k - 1] : 0);
       if (!k) tris = geom.index ? geom.index.count / 3 : geom.attributes.position.count / 3;
     });
+    if (!SKYLINE.has(name) && lod.levels.length) { const none = new THREE.Object3D(); none.name = `${lod.name} (beyond ${FAR_M} m)`; lod.addLevel(none, Math.max(FAR_M, dist[1] + 100)); }   // [osn-j perf]
     city.group.add(lod);
     stats[name] = { x: +px.toFixed(1), z: +pz.toFixed(1), y: +gy.toFixed(2), nudge: +Math.hypot(nd.dx, nd.dz).toFixed(2), clear: nd.ok, hidden, tris, dropped };
   }
