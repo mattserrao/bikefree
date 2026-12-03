@@ -256,10 +256,30 @@
   "pondBanks": [
     {
       "fromM": 9540,
-      "toM": 9614,
+      "toM": 9616,
       "clearM": 4.6,
       "slope": 1.5,
-      "why": "the Hase-Ufer-Weg's corner onto the Hase (OSM: a fence, then scrub down to the water, way 299270471): the river (pond 233821564, 64.9 m) lies 4.4 m under the path with its edge 4-5 m from the path's centre, so its basin was a cliff under the road's shoulder (road-floating, mesh-coarse 9.58-9.60 km). Here it is a scrub bank sloping down from the shoulder; the boardwalk (route bridge) starts at 9614"
+      "why": "the Hase-Ufer-Weg's corner onto the Hase (OSM: a fence, then scrub down to the water, way 299270471), where the river leaves its tunnel: the river (pond 233821564, 64.9 m) lies 4.4 m under the path with its edge 4-7 m from the path's centre, so its basin was a cliff under the road's shoulder (road-floating, mesh-coarse 9.58-9.60 km). Here it is a scrub bank sloping down from the shoulder; the quay wall starts at 9616 (package E; H)"
+    },
+    {
+      "fromM": 9616,
+      "toM": 10000,
+      "clearM": 4.4,
+      "slope": 8,
+      "reachM": 10,
+      "why": "the Hase-Ufer-Weg on the Hase's quay wall (9.62-10.0 km; OSM 127271258 and 161967247, concrete plates, bridge=yes: hung on the wall over the water's edge): the river (ponds 233821564, 184558300; 64.9 m) lies ~4.8 m under the path with its mapped edge 0-5 m from the path's centre, so its basin was a cliff under the road. Here the ground is level with the path out to 4.4 m and falls at 8:1 behind the quay wall the ends hero draws 5.4 m out (os_ends_hase): the wall stands in the water. reachM 10: the far bank (11-20 m out) keeps the pond's own sloped lawn bank (package H)"
+    }
+  ],
+  "groundBridges": [
+    {
+      "fromM": 9614,
+      "toM": 9975,
+      "why": "the Hase-Ufer-Weg (OSM 127271258, 161967247: footway, bridge=yes, concrete plates) is a walkway hung on the Hase's quay wall, not a span: its girder deck (10.8 m wide, 1.8 m deep) and the ground lowered 2.5 m under it for 14 m each side drew a trench along the land side (dark ellipses at the deck's ends), the deck's slab and railing over the verges. Drawn as ground: the path on the wall's top (os_ends_hase, pondBanks)"
+    },
+    {
+      "fromM": 10337,
+      "toM": 10415,
+      "why": "the path under the railway by the Hauptbahnhof (OSM 546221795, bridge=yes on highway=construction, layer 1 under the layer-2 rail bridges) runs at the ground's level: its girder deck lay on the grass (a tilted slab end and a railing floating beside the path at 10.38 km) over a 2.5 m trench. Drawn as ground; the rail bridges over it are the ends hero's"
     }
   ],
   "groundMesh": {
@@ -267,8 +287,8 @@
     "fineRanges": [
       {
         "fromM": 9540,
-        "toM": 9620,
-        "why": "the Hase-Ufer-Weg's corner onto the Hase: the scrub bank (pondBanks) falls 4.4 m to the water within 3 m of the road's shoulder, steeper than the 6 m ground mesh can follow (mesh-coarse 9.58 km); 1.5 m cells here"
+        "toM": 10000,
+        "why": "the Hase-Ufer-Weg on the Hase's wall: the bank (pondBanks) falls 5 m to the river's basin within 0.7 m behind the quay wall's line, steeper than the 6 m ground mesh can follow (it drew a sloping wedge out of the wall's foot, mesh-coarse); 1.5 m cells here"
       }
     ]
   },

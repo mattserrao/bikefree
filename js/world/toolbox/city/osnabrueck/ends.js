@@ -68,7 +68,8 @@ const RAIL_BRIDGES = [
   [[52.271063, 8.0605235], [52.2709033, 8.060368], [52.270765, 8.0602596]],   // Bremer Kurve
   [[52.2708353, 8.060021], [52.271025, 8.060172], [52.2711263, 8.0602693]],
 ];
-const HASE_PATH = [[9590, 9995], [10228, 10300], [10330, 10415]];   // outbound metres: the Hase-Ufer-Weg on the river's wall
+const HASE_PATH = [[9616, 9998]];   // outbound metres: the Hase-Ufer-Weg on the river's wall (scene pondBanks, groundBridges)
+const HASE_WALL_M = 5.4;            // the wall's face from the path's centre line (scene pondBanks clearM 4.4, slope 8)
 const WATERTOWER = [52.27435, 8.061322];
 const JAKOBUS = [52.278707, 8.099624], CAMPANILE = [52.2788241, 8.0999473];
 const SCHOELLER = [[52.275115, 8.118091, 21], [52.27381, 8.117689, 16], [52.272632, 8.119486, 14], [52.275492, 8.119613, 12],
@@ -130,6 +131,31 @@ export function endsModels(ctx) {
     return best;
   };
   const P = (q, y) => V(q.x, y, q.z);
+  // [osn-h] a quay wall between two stations {a (route frame), n (unit, out of the face into the water), w (the face's line),
+  // top, level (the water's), cope (coping depth back from the face), plates (optional: the walk's inner edge)}: the
+  // sandstone face from under the water up to the top, a wet band at the waterline, the walk's concrete plates out to it,
+  // a 0.15 m proud coping as one strip (no stepped beam ends on the bends) and a steel railing on it
+  const quay = (p, q, t) => {
+    const at = (s, d) => ({ x: s.w.x + s.n.x * d, z: s.w.z + s.n.z * d }), o = V(q.n.x, 0, q.n.z), back = V(-q.n.x, 0, -q.n.z);
+    S.color(new THREE.Color('#a88f68').offsetHSL(0, 0, (t - .5) * .05));
+    faceOut(S, [P(p.w, p.level - .4), P(q.w, q.level - .4), P(q.w, q.top), P(p.w, p.top)], o);
+    S.color('#6f5f47'); faceOut(S, [P(at(p, .03), p.level - .4), P(at(q, .03), q.level - .4), P(at(q, .03), q.level + .3), P(at(p, .03), p.level + .3)], o);
+    if (p.plates && q.plates) { S.color('#918d85'); faceOut(S, [P(p.plates, p.top), P(q.plates, q.top), P(q.w, q.top), P(p.w, p.top)], V(0, 1, 0)); }
+    S.color('#c2ad86');
+    faceOut(S, [P(at(p, -p.cope), p.top + .15), P(at(q, -q.cope), q.top + .15), P(at(q, .13), q.top + .15), P(at(p, .13), p.top + .15)], V(0, 1, 0));
+    faceOut(S, [P(at(p, .13), p.top - .3), P(at(q, .13), q.top - .3), P(at(q, .13), q.top + .15), P(at(p, .13), p.top + .15)], o);
+    faceOut(S, [P(at(p, -p.cope), p.top - .3), P(at(q, -q.cope), q.top - .3), P(at(q, -q.cope), q.top + .15), P(at(p, -p.cope), p.top + .15)], back);
+    S.color('#33373a');
+    const rp = at(p, -.25), rq = at(q, -.25);
+    S.beam(P(rp, p.top + 1.12), P(rq, q.top + 1.12), .07, .07);
+    S.beam(P(rp, p.top + .6), P(rq, q.top + .6), .04, .04);
+    S.beam(P(rq, q.top + .1), P(rq, q.top + 1.15), .06, .06);   // (a post every 2 m)
+  };
+  /** The wall's end face, back into its bank (dir −1: the run's start, +1: its end). */
+  const quayEnd = (q, dir) => {
+    const b = { x: q.w.x - q.n.x * q.back, z: q.w.z - q.n.z * q.back };
+    S.color('#a88f68'); faceOut(S, [P(b, q.level - .4), P(q.w, q.level - .4), P(q.w, q.top + .15), P(b, q.top + .15)], V(q.a.fx * dir, 0, q.a.fz * dir));
+  };
 
   const models = {
     // ---------------------------------------------------------------- Rubbenbruchsee
@@ -303,36 +329,102 @@ export function endsModels(ctx) {
 
     // ---------------------------------------------------------------- the Hase and its bridges
     os_ends_hase() {
-      // the walled bank under the Hase-Ufer-Weg: sandstone from the water up to the path's edge, a steel railing on it
+      // [osn-h] the Hase-Ufer-Weg on the river's wall: the path (OSM: concrete plates, mapped as a bridge where it is hung on
+      // the wall; the scene draws it as ground, groundBridges) runs along the top of a vertical sandstone quay wall with a
+      // steel railing, the Hase ~4.8 m below. The scene's pondBanks drop the ground behind the wall's line (clearM 4.4,
+      // slope 8: the ground mesh is down to the basin by the wall's foot), so the wall stands in the water: its face from
+      // under the water's level to the path's, a coping on it, the railing on the coping, and the walk's concrete plates
+      // from under the paved strip out to the coping over the gap where the ground falls away. Only where the river is
+      // beside the wall (a pond within 8 m past it), on the side it is on most; gaps of up to 6 m are walled through.
+      // (Before: the wall's foot was read 3 m past it, off the water every few metres, so it was a row of stepped
+      // trapezoids; a 9.2 m slab under the whole path showed as grey bands across the verges.)
       for (const [s0, s1] of HASE_PATH) {
         if (s0 > turn) continue;
-        let side = 0;
-        { const a = at((s0 + s1) / 2); for (const sd of [-1, 1]) for (let o = 6; o <= 14 && !side; o += 2) if (wet(a.c.x + a.rx * sd * o, a.c.z + a.rz * sd * o)) side = sd; }
-        if (!side) continue;
-        let prev = null;
+        const rows = [];
         for (let s = s0; s <= Math.min(s1, turn); s += 2) {
-          const a = at(s), e = SHOULDER + .15, top = a.c.y - .04;
-          const q = { x: a.c.x + a.rx * side * e, z: a.c.z + a.rz * side * e };
-          const lv = L.waterLevelAt(q.x + a.rx * side * 3, q.z + a.rz * side * 3), bot = Number.isFinite(lv) ? lv - 1.2 : H(q.x, q.z) - 1;
-          if (prev && bot < top - .5) {
-            S.color(new THREE.Color('#a88f68').offsetHSL(0, 0, (hash(s) - .5) * .06));
-            faceOut(S, [P(prev.q, prev.bot), P(q, bot), P(q, top), P(prev.q, prev.top)], V(a.rx * side, 0, a.rz * side));
-            S.color('#c2ad86'); S.beam(P(prev.q, prev.top + .08), P(q, top + .08), .45, .16);
-            S.color('#33373a'); S.beam(P(prev.q, prev.top + 1.12), P(q, top + 1.12), .06, .06);
-            if (Math.round(s) % 4 === 0) S.beam(P(q, top), P(q, top + 1.15), .06, .06);
+          const a = at(s), edge = {}, lv = {};
+          for (const sd of [-1, 1]) for (let o = 0; o <= 7; o += .25) {
+            const x = a.c.x + a.rx * sd * o, z = a.c.z + a.rz * sd * o;
+            if (!wet(x, z)) continue;
+            const l = L.waterLevelAt(x, z);
+            if (Number.isFinite(l) && l < a.c.y - 1.5) { edge[sd] = o; lv[sd] = l; }
+            break;
           }
-          // the path's own slab on the wall, under the whole road (across the Schlagvorder Straße's arch the path is on
-          // no mapped bridge, and the girder decks are narrower than the road): its edges stand on something
-          if (prev) { S.color('#9c968c'); S.beam(V(prev.c.x, prev.c.y - .42, prev.c.z), V(a.c.x, a.c.y - .42, a.c.z), ROAD_WIDTH + 2.2, .6); }
-          prev = { q, top, bot, c: a.c };
+          rows.push({ s, a, edge, lv });
         }
+        const count = (sd) => rows.filter((r) => r.lv[sd] != null).length, side = count(1) >= count(-1) ? 1 : -1;
+        if (!count(side)) continue;
+        // through short gaps (up to 6 m): the nearest wet row's water
+        const wetRows = rows.map((r, k) => (r.lv[side] != null ? k : -1)).filter((k) => k >= 0);
+        for (let k = 0; k < rows.length; k++) {
+          const r = rows[k];
+          if (r.lv[side] != null) { r.level = r.lv[side]; r.edge0 = r.edge[side]; continue; }
+          const pk = [...wetRows].reverse().find((j) => j < k), nk = wetRows.find((j) => j > k);
+          if (pk != null && nk != null && (nk - pk) * 2 <= 8) { r.level = rows[pk].lv[side]; r.edge0 = Math.max(rows[pk].edge[side], rows[nk].edge[side]); }
+        }
+        // the wall's line: 5.4 m out, or 1 m into the water where its mapped edge is further out (there the ground stays
+        // up to the edge, then falls at the bank's slope: the wall stands past it, in the water); eased along the path
+        for (let k = 0; k < rows.length; k++) {
+          let m = 0;
+          for (let j = Math.max(0, k - 3); j <= Math.min(rows.length - 1, k + 3); j++) if (rows[j].edge0 != null) m = Math.max(m, rows[j].edge0);
+          rows[k].off = Math.max(HASE_WALL_M, m + 1);
+        }
+        for (let k = 0; k < rows.length; k++) {   // (a running mean: no kinks where the edge steps)
+          let t = 0, n = 0;
+          for (let j = Math.max(0, k - 2); j <= Math.min(rows.length - 1, k + 2); j++) { t += rows[j].off; n++; }
+          rows[k].wallM = t / n;
+        }
+        // the near wall (under the path) and, where the far bank stands high over the water (the map's edge meets ground
+        // 1.5 m and more above the river: a cliff of the 1.5 m mesh, drawn as stepped bluff-coloured prisms), the far wall
+        // facing it, 1.2 m out into the water from the mapped edge so the mesh's fall to the basin stays behind it; its
+        // coping reaches back over the edge
+        for (const r of rows) {
+          if (r.level == null) continue;
+          const a = r.a;
+          let fe = null;
+          for (let o = r.wallM + .5; o <= 40; o += .25) if (!wet(a.c.x + a.rx * side * o, a.c.z + a.rz * side * o)) { fe = o; break; }
+          if (fe == null || fe - r.wallM < 5) continue;
+          const g = (o) => H(a.c.x + a.rx * side * o, a.c.z + a.rz * side * o);
+          const hi = Math.max(g(fe + .5), g(fe + 1.5));
+          if (hi - r.level > 1.5) r.far = { off: fe - 1.2, top: hi + .05 };
+        }
+        rows.forEach((r, k) => {   // (eased along the bank, as the near wall)
+          if (!r.far) return;
+          let o = 0, t = 0, n = 0;
+          for (let j = Math.max(0, k - 2); j <= Math.min(rows.length - 1, k + 2); j++) if (rows[j].far) { o += rows[j].far.off; t += rows[j].far.top; n++; }
+          r.farM = { off: o / n, top: t / n };
+        });
+        const run = (wallOf, key) => {
+          let prev = null;
+          for (const r of [...rows, { level: null }]) {
+            const q = r.level == null ? null : wallOf(r);
+            if (!q) { if (prev) quayEnd(prev, 1); prev = null; continue; }
+            if (!prev) quayEnd(q, -1); else quay(prev, q, hash(r.s + key));
+            prev = q;
+          }
+        };
+        run((r) => {
+          const a = r.a, n = { x: a.rx * side, z: a.rz * side };
+          return { a, n, w: { x: a.c.x + n.x * r.wallM, z: a.c.z + n.z * r.wallM }, top: a.c.y + .02, level: r.level, back: r.wallM - 1.6, cope: .37,
+            plates: { x: a.c.x + n.x * 1.6, z: a.c.z + n.z * 1.6 } };
+        }, 0);
+        run((r) => {
+          if (!r.farM) return null;
+          const a = r.a, n = { x: -a.rx * side, z: -a.rz * side }, o = r.farM.off;
+          return { a, n, w: { x: a.c.x - n.x * o, z: a.c.z - n.z * o }, top: r.farM.top, level: r.level, back: 1.4, cope: 1.45 };
+        }, 7);
       }
       // the Schlagvorder Straße's arch bridge: its two spandrel faces over the river (sandstone, a segmental arch)
       {
         const ring = SCHLAGVORDER_ARCH.map(([la, lo]) => local(la, lo)), F = frameOf(ring);
         const deck = H(F.c.x, F.c.z) > 0 ? Math.max(...ring.map((q) => H(q.x, q.z))) : 0;
         const r = L.routeDist?.(F.c.x, F.c.z), road = r ? r.y : deck;
-        const lv = L.waterLevelAt(F.c.x, F.c.z), water = Number.isFinite(lv) ? lv : road - 3.5;
+        // (the water under it: the outline's centre is on its bank; looked for along its length)
+        let lv = -Infinity; for (let u = -F.hl; u <= F.hl && !Number.isFinite(lv); u += 1) { const q = F.at(u, 0); lv = L.waterLevelAt(q.x, q.z); }
+        const water = Number.isFinite(lv) ? lv : road - 3.5;
+        // [osn-h] the Hase-Ufer-Weg crosses the street at the bridge's north end, inside the mapped outline: the spandrels and
+        // parapets stop short of the path (they ran on across it, cut by the rider's tube into an ochre wedge beside it, 9.85 km)
+        const clear = (q) => (L.routeDist?.(q.x, q.z)?.d ?? Infinity) > SHOULDER + 1.2;
         const yTop = road + .35, span = Math.min(F.hl * 1.5, 14), crown = yTop - 1.1, spring = water + .4;
         for (const sd of [-1, 1]) {
           const n = 16;
@@ -341,9 +433,13 @@ export function endsModels(ctx) {
             const u0 = -F.hl + 2 * F.hl * k / n, u1 = -F.hl + 2 * F.hl * (k + 1) / n;
             const arch = (u) => (Math.abs(u) < span / 2 ? spring + (crown - spring) * Math.sqrt(Math.max(0, 1 - (2 * u / span) ** 2)) : water - .8);
             const b0 = arch(u0), b1 = arch(u1), p0 = F.at(u0, sd * (F.hw + .05)), p1 = F.at(u1, sd * (F.hw + .05));
+            if (!clear(p0) || !clear(p1)) continue;
             faceOut(S, [P(p0, b0), P(p1, b1), P(p1, yTop), P(p0, yTop)], V(F.v.x * sd, 0, F.v.z * sd));
           }
-          S.color('#c7b58f'); S.beam(P(F.at(-F.hl, sd * F.hw), yTop + .45), P(F.at(F.hl, sd * F.hw), yTop + .45), .5, .9);   // the parapet
+          // the parapet, over the clear part of its side
+          let ua = null, ub = null;
+          for (let u = -F.hl; u <= F.hl; u += .5) if (clear(F.at(u, sd * F.hw))) { ua ??= u; ub = u; } else if (ua != null) break;
+          S.color('#c7b58f'); if (ua != null && ub - ua > 1) S.beam(P(F.at(ua, sd * F.hw), yTop + .45), P(F.at(ub, sd * F.hw), yTop + .45), .5, .9);
         }
       }
       // the railway bridges by the Hauptbahnhof over the river and the path: steel girder decks on the tracks' lines, their
