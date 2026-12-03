@@ -2502,19 +2502,18 @@ config (TOOLBOX.md → *Zwift look*). NYC has them all.
 
 ## Osnabrück (`osnabrueck-test`)
 
-**Goal:** a new route from the `city` preset (City) with the toolbox standard look (gentle cartoon, baked midday light).
+**Goal:** a production-quality route through Osnabrück from the owner's own run (tools/osnabrueck/run.gpx): event day, roads blocked off, a golden autumn afternoon, faithful landmarks.
 
-**Decisions:**
-- Real road: _which road, which direction, one way or out and back_
-- Art level, weather, traffic, life: _from the preset unless decided otherwise_
+**Decisions (owner, 2 Dec 2026):**
+- Fixed route, a true loop: a lollipop lap — a loop round Rubbenbruchsee (start/finish, J1), the stick through the Westerberg, the Altstadt past the Dom and the Schlossgarten, along the Hase to the east, and a loop round the Felix Schoeller works (J2); the stick is ridden back. 28.1 km a lap, no U-turns (catalog `lapLoop` + `retrace`).
+- Faithful real landmarks (Blender kits, OSM footprints, photos); golden autumn afternoon; event day (closures, START·ZIEL gantry at the lake, crowds thick in the Altstadt).
 
-**Passes** (claude/new_route.md):
-- [ ] 2 Road: GPX within 30 m of the chosen road, course QC clean (`python3 tools/build_park_routes.py osnabrueck`, `npm run routes:build`, `npm run qc -- osnabrueck`)
-- [ ] 2b Wireframe ride (optional)
-- [ ] 3 Baseline review in docs/osnabrueck/REVIEW.md
-- [ ] 4 Terrain and water (python3 tools/build_city.py osnabrueck)
-- [ ] 5 Vegetation (regional pack: alps)
-- [ ] 6 Atmosphere (fog layers, vista kit)
-- [ ] 7 Towns and landmarks (placed by distance once the road is final)
-- [ ] 8 Life and polish
-- [ ] 9 Check and ship: `npm run lint:scenes`, `npm test`, `qc --strict`, snapshots, ride on the M4 Air
+**Passes:**
+- [x] Road: BRouter-matched lap, city data following the matched line (`build_city.py` follow legs), course QC `--strict` 0/0
+- [x] Baseline and reviews: docs/osnabrueck/REVIEW.md
+- [x] Terrain and water: AWS terrain grid, Rubbenbruchsee level, Hase pond levels and quay walls
+- [x] Buildings: North German building style (`buildingKit.style: "north-german"`, OSM tags)
+- [x] Landmarks: Altstadt (Dom, St. Marien, Rathaus, Marktplatz, Theater), gates (Heger Tor, Bucksturm, Hohe Mauer, Schloss, St. Katharinen), ends (lake, Westerberg, museums, Hase, Wasserturm, Jakobuskirche, Schoeller, Gretescher Steine)
+- [x] Event day and look: German road markings and surfaces, closures, gantry, km boards, crowds, autumn trees, paving
+- [x] Checks: lint, routes check, course QC strict, clipping QC, guard, ui:phone, node --test, independent review
+- [ ] Ride on the M4 Air and the iPhone (owner); promote `stage` from draft
