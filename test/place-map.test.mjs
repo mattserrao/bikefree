@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { geoAlbersUsa, geoConicEqualArea } from 'd3-geo';
-import { albers, inLower48, buildPlaces, placeLabels, euProject, onEuMap, countryOf, US_INSET } from '../js/app/place-map.js';
+import { albers, inLower48, buildPlaces, labelBoxes, placeLabels, euProject, onEuMap, countryOf, US_INSET } from '../js/app/place-map.js';
 import { EU_MAP } from '../js/app/eu-map-data.js';
 
 test('the runtime Albers matches d3 geoAlbersUsa (the map data was drawn with it)', () => {
@@ -34,8 +34,7 @@ test('places: lower-48 routes are pins, abroad and endless are bubbles, one plac
 test('labels: two close pins take different sides', () => {
   const pins = [{ key: 'a', name: 'Hetch Hetchy', xy: [200, 300] }, { key: 'b', name: 'Big Sur', xy: [190, 330] }];
   placeLabels(pins, 1);
-  const box = (p) => { const w = p.name.length * 7.4 + 20, h = 28, g = 13, [x, y] = p.xy;
-    return { r: [x + g, y - h / 2, x + g + w, y + h / 2], l: [x - g - w, y - h / 2, x - g, y + h / 2], t: [x - w / 2, y - g - h, x + w / 2, y - g], b: [x - w / 2, y + g, x + w / 2, y + g + h] }[p.lbl]; };
+  const box = (p) => labelBoxes(p, 1)[p.lbl];
   const [a, b] = pins.map(box);
   assert.ok(!(a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1]), `${pins[0].lbl} / ${pins[1].lbl} overlap`);
 });
@@ -53,7 +52,7 @@ test('the runtime Europe projection matches d3 geoConicEqualArea (the inset was 
 const parks = JSON.parse(readFileSync(new URL('../routes/parks/index.json', import.meta.url), 'utf8'));
 const cities = JSON.parse(readFileSync(new URL('../routes/cities/index.json', import.meta.url), 'utf8')).cities;
 const catalog = () => buildPlaces([
-  ...(parks.routes || parks).map((r) => ({ ...r, id: `builtin-park-${r.id}` })),
+  ...(parks.routes || parks).filter((r) => !r.retired && !r.area).map((r) => ({ ...r, id: `builtin-park-${r.id}` })),   // (as the menu: js/app/routes-menu.js)
   ...cities.map((c) => ({ city: true, baseId: `builtin-graph-${c.id}`, name: c.name, park: c.park, routes: [] })),
   { endless: true, id: 'endless', name: 'Endless' }, { custom: true, id: 'mine-1', name: 'My ride', group: 'My routes' }], cities);
 
@@ -79,8 +78,7 @@ test('Europe: Alpe d\'Huez and Osnabrück are pins inside the inset, with their 
 
 test('the inset and the bubbles cover no US pin or label (laptop and phone widths)', () => {
   const overlap = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
-  const box = (p, u) => { const w = (p.name.length * 7.4 + 20) * u, h = 28 * u, g = 13 * u, [x, y] = p.xy;
-    return { r: [x + g, y - h / 2, x + g + w, y + h / 2], l: [x - g - w, y - h / 2, x - g, y + h / 2], t: [x - w / 2, y - g - h, x + w / 2, y - g], b: [x - w / 2, y + g, x + w / 2, y + g + h] }[p.lbl]; };
+  const box = (p, u) => labelBoxes(p, u)[p.lbl];
   const places = catalog(), pins = places.filter((p) => p.onMap);
   assert.ok(pins.length >= 6);
   for (const px of [600, 684, 900]) {   // (the US map's width on a laptop: the inset is in its corner)
@@ -94,4 +92,20 @@ test('the inset and the bubbles cover no US pin or label (laptop and phone width
   const css = readFileSync(new URL('../css/style.css', import.meta.url), 'utf8');
   assert.match(css, /\.pm-bubbles \{ grid-row: 2;/);
   assert.doesNotMatch(css, /\.pm-bubbles \{ position: absolute/);
+});
+
+test('phone: no label hides another label or pin (the west coast: Big Sur and Hetch Hetchy)', () => {
+  const overlap = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
+  const pins = catalog().filter((p) => p.onMap);
+  for (const px of [342, 372, 402, 600]) {   // (the US map's width on phones, and a small laptop)
+    const u = 975 / px, em = px < 640 ? .85 : 1;
+    placeLabels(pins, px / 975, 975, 610, { em });
+    const B = pins.map((p) => labelBoxes(p, u, em)[p.lbl]);
+    for (let i = 0; i < pins.length; i++) for (let j = 0; j < pins.length; j++) {
+      if (i === j) continue;
+      const q = pins[j].xy;
+      assert.ok(!overlap(B[i], [q[0] - 7 * u, q[1] - 7 * u, q[0] + 7 * u, q[1] + 7 * u]), `${pins[i].name}'s label over ${pins[j].name}'s pin at ${px} px`);
+      if (j > i) assert.ok(!overlap(B[i], B[j]), `${pins[i].name} / ${pins[j].name} labels overlap at ${px} px`);
+    }
+  }
 });

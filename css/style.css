@@ -772,6 +772,9 @@ dialog .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .pm-pin.lbl-l .pm-label { right: 19px; top: 50%; transform: translateY(-50%); }
 .pm-pin.lbl-t .pm-label { bottom: 19px; left: 50%; transform: translateX(-50%); }
 .pm-pin.lbl-b .pm-label { top: 19px; left: 50%; transform: translateX(-50%); }
+.pm-pin.lbl-tr .pm-label { left: 16px; bottom: 16px; } .pm-pin.lbl-tl .pm-label { right: 16px; bottom: 16px; }   /* (the corners: a crowded cluster) */
+.pm-pin.lbl-br .pm-label { left: 16px; top: 16px; } .pm-pin.lbl-bl .pm-label { right: 16px; top: 16px; }
+.pm-pin.lbl-bs .pm-label { left: -6px; top: 19px; } .pm-pin.lbl-ts .pm-label { left: -6px; bottom: 19px; }
 .pm-dot { display: block; width: 14px; height: 14px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft), 0 1px 3px rgba(0,0,0,.35); transition: transform .15s; }
 .pm-pin.draft .pm-dot { background: var(--surface); border: 2px dashed var(--accent); }
 .pm-label { display: block; line-height: 1.15; padding: 3px 8px; border-radius: 8px; background: color-mix(in srgb, var(--raised) 86%, transparent); border: 1px solid var(--line); box-shadow: 0 2px 8px rgba(0,0,0,.18); }
@@ -814,6 +817,9 @@ dialog .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .pm-eu .pm-pin { margin: -6px 0 0 -6px; }
 .pm-eu .pm-pin.lbl-r .pm-label { left: 16px; } .pm-eu .pm-pin.lbl-l .pm-label { right: 16px; }
 .pm-eu .pm-pin.lbl-t .pm-label { bottom: 16px; } .pm-eu .pm-pin.lbl-b .pm-label { top: 16px; }
+.pm-eu .pm-pin.lbl-tr .pm-label, .pm-eu .pm-pin.lbl-tl .pm-label { bottom: 14px; } .pm-eu .pm-pin.lbl-br .pm-label, .pm-eu .pm-pin.lbl-bl .pm-label { top: 14px; }
+.pm-eu .pm-pin.lbl-tr .pm-label, .pm-eu .pm-pin.lbl-br .pm-label { left: 14px; } .pm-eu .pm-pin.lbl-tl .pm-label, .pm-eu .pm-pin.lbl-bl .pm-label { right: 14px; }
+.pm-eu .pm-pin.lbl-bs .pm-label { top: 16px; } .pm-eu .pm-pin.lbl-ts .pm-label { bottom: 16px; }
 .pm-fill { stroke: none; }
 .pm-coast { fill: none; stroke: var(--line-strong); stroke-width: 1.2; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .pm-eu-svg .pm-coast { stroke-width: .9; }
@@ -830,7 +836,7 @@ dialog .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .pm-home:hover { background: var(--hover-2); }
 .pm-bubbles { grid-row: 2; display: flex; flex-wrap: wrap; gap: 8px; }
 @media (max-width: 640px) {
-  .pm-stage { padding: 10px 8px 8px; }
+  .pm-stage { padding: 54px 8px 8px; }   /* (the "+ Add a GPX route" button above the map, not over its pins) */
   .pm-label b { font-size: 11px; }
   .pm-world { column-gap: 8px; row-gap: 10px; }
   .pm-world.has-eu:not(.is-eu) { grid-template-columns: 1fr 1fr; }

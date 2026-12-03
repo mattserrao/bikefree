@@ -134,25 +134,34 @@ function spread(pins) {
  * screen). blocks: [x0, y0, x1, y1] boxes in map units that count as taken (the Europe inset's corner, the buttons
  * over the map); em: the labels' size (1: 13 px).
  */
+/** A pin's label box on each side (map units; u: map units per screen px, em: the label's font scale). */
+export function labelBoxes(p, u, em = 1) {
+  // (the label's size: measured on screen when known — p.wpx, p.hpx — else estimated from its name)
+  const [x, y] = p.xy, w = (p.wpx ?? p.name.length * 7.4 * em + 20) * u, h = (p.hpx ?? 28 * em) * u, g = 13 * u;
+  const d = g * .7;   // (the corners: the label's near corner a little off the pin, diagonally)
+  return { r: [x + g, y - h / 2, x + g + w, y + h / 2], l: [x - g - w, y - h / 2, x - g, y + h / 2], t: [x - w / 2, y - g - h, x + w / 2, y - g], b: [x - w / 2, y + g, x + w / 2, y + g + h],
+    tr: [x + d, y - d - h, x + d + w, y - d], tl: [x - d - w, y - d - h, x - d, y - d], br: [x + d, y + d, x + d + w, y + d + h], bl: [x - d - w, y + d, x - d, y + d + h],
+    // (below or above, its start just left of the pin: a pin by the map's edge with a neighbour close on the other side)
+    bs: [x - g, y + g, x - g + w, y + g + h], ts: [x - g, y - g - h, x - g + w, y - g] };
+}
+
 export function placeLabels(pins, scale, W = 975, H = 610, { blocks = [], em = 1 } = {}) {
   const u = 1 / Math.max(scale, .05), m = 14 * u;   // (m: a label may reach into the stage's padding round the map)
-  const base = blocks.map((b) => b.slice());
-  for (const p of pins) { const r = (p.key === selected ? 22 : 14) * u; base.push([p.xy[0] - r, p.xy[1] - r, p.xy[0] + r, p.xy[1] + r]); }   // (the selected pin's ring is bigger)
+  const base = blocks.map((b) => b.slice()), nb = base.length;   // (then each pin's own box, at nb + its index)
+  for (const p of pins) { const r = (p.key === selected ? 22 : 11) * u; base.push([p.xy[0] - r, p.xy[1] - r, p.xy[0] + r, p.xy[1] + r]); }   // (the selected pin's ring is bigger)
   const out = (b) => b[0] < -m || b[2] > W + m || b[1] < -m || b[3] > H + m;
   const outside = (b) => (b[2] - b[0]) * (b[3] - b[1]) - area(b, [-m, -m, W + m, H + m]);   // (how much of it is off the map)
   const area = (b, t) => Math.max(0, Math.min(b[2], t[2]) - Math.max(b[0], t[0])) * Math.max(0, Math.min(b[3], t[3]) - Math.max(b[1], t[1]));
-  const boxes = (p) => {
-    const [x, y] = p.xy, w = (p.name.length * 7.4 * em + 20) * u, h = 28 * em * u, g = 13 * u;
-    return { r: [x + g, y - h / 2, x + g + w, y + h / 2], l: [x - g - w, y - h / 2, x - g, y + h / 2], t: [x - w / 2, y - g - h, x + w / 2, y - g], b: [x - w / 2, y + g, x + w / 2, y + g + h] };
-  };
-  const SIDES = ['r', 'l', 't', 'b'];
+  const boxes = (p) => labelBoxes(p, u, em);
+  // (the four sides first; the corners when a crowded cluster — the west coast on a phone — leaves no side free)
+  const SIDES = ['r', 'l', 't', 'b', 'tr', 'tl', 'br', 'bl', 'bs', 'ts'];
   // greedy, each label on the first free side (else the least overlapping), tried in a few orders — the selected
   // place first, on each of its sides — keeping the arrangement with the least overlap (the west coast is crowded)
   const attempt = (order, first) => {
     const taken = base.slice(), lbl = new Map();
     let cost = 0;
     for (const p of order) {
-      const B = boxes(p), over = (k) => taken.reduce((a, t) => a + area(B[k], t), 0) + outside(B[k]) * 20;
+      const B = boxes(p), own = base[nb + pins.indexOf(p)], over = (k) => taken.reduce((a, t) => a + (t === own ? 0 : area(B[k], t)), 0) + outside(B[k]) * 20;
       const k = p === order[0] && first ? first : SIDES.find((q) => over(q) === 0) || SIDES.reduce((a, q) => (over(q) < over(a) ? q : a), 'r');
       cost += over(k) + SIDES.indexOf(k) * .01;
       lbl.set(p, k); taken.push(B[k]);
@@ -166,7 +175,41 @@ export function placeLabels(pins, scale, W = 975, H = 610, { blocks = [], em = 1
     const r = attempt([...sel, ...[...rest].sort(f)], first);
     if (!best || r.cost < best.cost) best = r;
   }
-  for (const p of pins) p.lbl = best.lbl.get(p);
+  // then each label moved to whichever side lowers the whole layout's overlap, until none does (the greedy pass can
+  // box a label in: Big Sur under Hetch Hetchy on a phone)
+  const lbl = best.lbl, total = () => {
+    const B = pins.map((p) => boxes(p)[lbl.get(p)]);
+    let c = 0;
+    for (let i = 0; i < B.length; i++) {
+      c += base.reduce((a, t, k) => a + (k === nb + i ? 0 : area(B[i], t)), 0) + outside(B[i]) * 20 + SIDES.indexOf(lbl.get(pins[i])) * .01;
+      for (let j = i + 1; j < B.length; j++) c += area(B[i], B[j]);
+    }
+    return c;
+  };
+  let cost = total();
+  for (let pass = 0; pass < 6; pass++) {
+    let better = false;
+    for (const p of pins) {
+      const was = lbl.get(p);
+      for (const k of SIDES) { if (k === was) continue; lbl.set(p, k); const c = total(); if (c < cost - 1e-6) { cost = c; better = true; break; } lbl.set(p, was); }
+    }
+    if (!better) break;
+  }
+  // still crossing (three pins a few px apart: Yosemite, Hetch Hetchy and Big Sur on a phone): every combination of
+  // sides for the pins whose labels still overlap something (up to 5 of them: 10⁵ layouts, ~0.1 s at worst, only when a cluster is that tight)
+  const hit = (p) => { const b = boxes(p)[lbl.get(p)], me = nb + pins.indexOf(p); return base.some((t, i) => i !== me && area(b, t) > 0) || pins.some((q) => q !== p && area(b, boxes(q)[lbl.get(q)]) > 0) || outside(b) > 0; };
+  const stuck = pins.filter(hit);
+  if (stuck.length && stuck.length <= 5) {
+    const keep = stuck.map((p) => lbl.get(p));
+    let bestC = total(), bestK = keep.slice();
+    const walk = (i) => {
+      if (i === stuck.length) { const c = total(); if (c < bestC - 1e-6) { bestC = c; bestK = stuck.map((p) => lbl.get(p)); } return; }
+      for (const k of SIDES) { lbl.set(stuck[i], k); walk(i + 1); }
+    };
+    walk(0);
+    stuck.forEach((p, i) => lbl.set(p, bestK[i]));
+  }
+  for (const p of pins) p.lbl = lbl.get(p);
   return pins;
 }
 
@@ -219,15 +262,19 @@ export function renderPlaceMap(cards, cities, selectedRouteId = null) {
   const px = Math.max(240, (root.clientWidth || 700) - (phone ? 18 : 38));
   const usPx = px * (phone || !euPins.length ? 1 : US_BOX), insetPx = phone ? px * .5 - 4 : px * INSET_W, euPx = phone ? px : px * .62;
   // (the buttons over the map's top corners — "+ Add a GPX route", "United States" — count as taken for the labels)
-  const addBtn = (s) => [-40 / s, -40 / s, 150 / s, 22 / s];
-  if (view === 'us') {
-    const s = usPx / W;
-    placeLabels(usPins, s, W, H, { blocks: [addBtn(s), ...(phone || !euPins.length ? [] : [US_INSET])], em: phone ? .85 : 1 });
-    placeLabels(euPins, insetPx / EW, EW, EH, { em: .85 });
-  } else {
-    const s = euPx / EW;
-    placeLabels(euPins, s, EW, EH, { blocks: [addBtn(s), [EW - 150 / s, -40 / s, EW + 40 / s, 30 / s]], em: phone ? .85 : 1 });
-  }
+  //  (on a phone the button sits above the map, in the stage's top padding: css/style.css)
+  const addBtn = (s) => (phone ? [] : [[-40 / s, -40 / s, 150 / s, 22 / s]]);
+  const layout = () => {
+    if (view === 'us') {
+      const s = usPx / W;
+      placeLabels(usPins, s, W, H, { blocks: [...addBtn(s), ...(phone || !euPins.length ? [] : [US_INSET])], em: phone ? .85 : 1 });
+      placeLabels(euPins, insetPx / EW, EW, EH, { em: .85 });
+    } else {
+      const s = euPx / EW;
+      placeLabels(euPins, s, EW, EH, { blocks: [...addBtn(s), [EW - 150 / s, -40 / s, EW + 40 / s, 30 / s]], em: phone ? .85 : 1 });
+    }
+  };
+  layout();
   const bubbles = current.filter((p) => !p.onMap && !p.onEU);
   // [menu-map] a picked place opens in the map's own space (its streets and routes, or its line: routes-menu.js draws
   // them); the US map waits behind it, "All places" goes back
@@ -255,6 +302,18 @@ export function renderPlaceMap(cards, cities, selectedRouteId = null) {
     </div></div>
     ${selected ? '' : '<p class="pm-hint">Pick a place to ride</p>'}`;
   root.classList.toggle('has-place', !!selected);
+  // the labels placed again with their sizes as drawn (the estimate from the name runs short in bold at a phone's size:
+  // CNY under SKAN, Going-to-the-Sun under Hetch Hetchy), their sides swapped in place
+  const relabel = () => {
+    const drawn = [...(us || root).querySelectorAll('.pm-pin[data-place]')];
+    if (!drawn.length || !drawn[0].querySelector('.pm-label')?.offsetWidth) return;
+    const byKey = new Map(drawn.map((b) => [b.dataset.place, b]));
+    for (const p of [...usPins, ...euPins]) { const l = byKey.get(p.key)?.querySelector('.pm-label'); if (l?.offsetWidth) { p.wpx = l.offsetWidth; p.hpx = l.offsetHeight; } }
+    layout();
+    for (const p of [...usPins, ...euPins]) { const b = byKey.get(p.key); if (b) b.className = b.className.replace(/\blbl-\w+/, `lbl-${p.lbl}`); }
+  };
+  relabel();
+  document.fonts?.ready?.then(() => { if (lastArgs?.[0] === cards) relabel(); });   // (again once the web font is in: the labels' widths change)
   const sp = selectedPlace(), head = document.getElementById('placeHead');
   if (head) head.innerHTML = '';   // ([menu-map] the place's name and "All places" are on its map now)
   const panel = document.getElementById('placePanel');
