@@ -2,7 +2,7 @@
 // Osnabrück's Blender kits, checked (docs/osnabrueck/AGENTS.md rule 5): the Long Valley asset lint
 // (tools/longvalley/asset_lint.mjs) generalised to any kit files — the same checks, Osnabrück's limits:
 //   foot      its pivot on the ground: the lowest point within FOOT_M of 0 (or listed in OFF_GROUND with why)
-//   scale     real size: taller than 0.15 m, no taller than MAX_H (St. Katharinen is 103 m), no wider than MAX_W (a stretch of town wall)
+//   scale     real size: taller than 0.15 m, no taller than MAX_H (St. Katharinen is 103 m), no wider than MAX_W (a stretch of town wall; the Felix Schoeller works, ~600 m end to end, is built as pieces up to 415 m wide)
 //   lods      each LOD no heavier than the one before (lod1 ≤ lod0, lod2 ≤ lod1); every asset has both
 //   budget    no asset over MAX_TRIS triangles at full detail; no kit file over MAX_MB
 //   normals   unit normals (the packed bytes about 127 long)
@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 import { basename } from 'node:path';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
-export const FOOT_M = 1.5, MAX_H = 110, MAX_W = 300, MAX_TRIS = 60000, MAX_MB = 4;
+export const FOOT_M = 1.5, MAX_H = 110, MAX_W = 450, MAX_TRIS = 60000, MAX_MB = 4;
 export const OFF_GROUND = {};
 
 const unpack = (b64, T) => { const b = Buffer.from(b64, 'base64'); return new T(b.buffer, b.byteOffset, b.byteLength / T.BYTES_PER_ELEMENT); };
