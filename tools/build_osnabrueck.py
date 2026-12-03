@@ -33,6 +33,11 @@ PIECES = {'lake': (14, 144), 'stick': (144, 740), 'east': (740, 832)}
 WP_M = 220            # a waypoint every this many metres of the run
 MAX_DEV_M = 30        # the matched line must stay this close to the run
 PROFILES = ('trekking', 'shortest', 'hiking-mountain')
+# (user, 2 Dec: "Modify to go past the Dom too") off the run on purpose: run points SKIP replaced by VIA — from the
+#  Marktplatz on east into the Domhof, past the Dom's west front and the Theater, back onto the run on its way south
+DETOURS = {'stick': [{'skip': (360, 370), 'via': [(52.27772, 8.04418), (52.27697, 8.04460), (52.27702, 8.04530), (52.27651, 8.04541)]}]}
+#  (the Domhof before the Dom's west towers, Kleine Domsfreiheit along its south flank, Schwedenstraße past the
+#   Theater's east side, onto the run again at Nikolaiort)
 
 
 def run_points():
@@ -67,24 +72,34 @@ def max_dev(line, ref):
     return max(min(seg_dist(p, a, b) for a, b in zip(ref, ref[1:])) for p in line)
 
 
-def waypoints(run, i0, i1):
-    out, acc = [run[i0]], 0.0
+def waypoints(run, i0, i1, detours=()):
+    """[(lat, lon, forced)] every ~WP_M m along the run; a detour's skipped points dropped and its vias put in
+    (forced: the legs to and from them are off the run by design, not checked against it)."""
+    out, acc = [(*run[i0], False)], 0.0
     for i in range(i0 + 1, i1 + 1):
         acc += bpr.haversine(run[i - 1], run[i])
-        if acc >= WP_M or i == i1: out.append(run[i]); acc = 0.0
+        d = next((d for d in detours if d['skip'][0] <= i <= d['skip'][1]), None)
+        if d:   # (the run's own waypoint grid kept either side: the matching elsewhere doesn't move)
+            if i == d['skip'][0]: out += [(la, lo, True) for la, lo in d['via']]
+            if acc >= WP_M: acc = 0.0
+            continue
+        if acc >= WP_M or i == i1 or any(i == d['skip'][0] - 1 or i == d['skip'][1] + 1 for d in detours):
+            out.append((*run[i], False))
+            if acc >= WP_M: acc = 0.0
     return out
 
 
 def match(run, name, i0, i1):
     """the piece, matched leg by leg: each leg with the first profile that stays within MAX_DEV_M of the run."""
-    wps = waypoints(run, i0, i1)
+    wps = waypoints(run, i0, i1, DETOURS.get(name, ()))
     ref = run[i0:i1 + 1]
     line, worst = [], 0.0
     for k in range(len(wps) - 1):
         best = None
-        for prof in PROFILES:
-            leg = brouter(f'{name}-{k}', wps[k:k + 2], prof)
-            dev = max_dev(leg, ref)
+        forced = wps[k][2] or wps[k + 1][2]
+        for prof in (('shortest',) + PROFILES if forced else PROFILES):   # (a detour: the shortest way between its vias)
+            leg = brouter(f'{name}-{k}', [w[:2] for w in wps[k:k + 2]], prof)
+            dev = max_dev(leg, [w[:2] for w in wps[k:k + 2]]) if forced else max_dev(leg, ref)
             if best is None or dev < best[1]: best = (leg, dev, prof)
             if dev <= MAX_DEV_M: break
         leg, dev, prof = best
