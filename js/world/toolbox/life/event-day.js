@@ -42,7 +42,7 @@ const CLEAR = ROAD_HALF + .9;   // nothing of ours nearer the route's centre lin
 const PERSON_WALL = .9;         // [review 3 Dec] a spectator's distance from a facade (kit shopfronts stand up to .9 m proud)
 // [review 3 Dec] the street kit's furniture, by kind: a footprint radius (metres) about its spot; a parked car is a box
 const FURN_R = { bench: 1.05, waste: .45, bikeRack: 1, planter: .7, shelter: 2.2, busStop: .5, signal: .4, hydrant: .35, meter: .3,
-  bollard: .3, streetSign: .3, pushButton: .3, picnic: 1.4, trailMarker: .3, postBox: .5, drinking: .5, treePit: .75, stopSign: .3 };
+  gantry: 1.1, post: .35, bollard: .3, streetSign: .3, pushButton: .3, picnic: 1.4, trailMarker: .3, postBox: .5, drinking: .5, treePit: .75, stopSign: .3 };
 
 // the atlas: 2048 × 1024, rectangles in pixels [x, y, w, h]
 const AW = 2048, AH = 1024;
@@ -339,7 +339,7 @@ export class EventDay {
       const side = st.oneway ? 1 : 1, sx = x + ox * 2.4 - rx * (W / 2 + .3) * side, sz = z + oz * 2.4 - rz * (W / 2 + .3) * side;
       if (this.clear(sx, sz, .4)) {
         const sy = H(sx, sz);
-        b.add(cyl(.035, .035, 2.6, 6), M(sx, sy, sz), '#9a9d9f');
+        b.add(cyl(.035, .035, 2.6, 6), M(sx, sy, sz), '#9a9d9f'); this._addFurn('post', sx, sz, 0, false);
         const face = { x: ox, z: oz }, across = { x: -rx, z: -rz };
         q.board({ x: sx + ox * .05, y: sy + 1.95, z: sz + oz * .05 }, across, .6, .6, R.sign, face);
         q.board({ x: sx + ox * .05, y: sy + 1.55, z: sz + oz * .05 }, across, .62, .2, R.plate, face);
@@ -371,6 +371,7 @@ export class EventDay {
     const yb = Math.max(f.y, ...[1, -1].map((sd) => H(f.x + rx * half * sd, f.z + rz * half * sd)));
     for (const sd of [1, -1]) {
       const tx = f.x + rx * half * sd, tz = f.z + rz * half * sd, ty = H(tx, tz);
+      this._addFurn('gantry', tx, tz, 0, false);   // (the crowd keeps off its towers and ballast)
       // a 40 cm square truss: four chords and rungs, on a ballast block
       for (const [cx, cz] of [[-.2, -.2], [.2, -.2], [.2, .2], [-.2, .2]]) b.add(box(.06, f.y + top - ty + .4, .06), M(tx + rx * cx + f.fx * cz, ty, tz + rz * cx + f.fz * cz), '#d6d9dc');
       for (let h = .5; h < f.y + top - ty; h += .5) b.add(box(.44, .04, .44), M(tx, ty + h, tz, 1, 1, 1, yaw), '#c9ccd0');
@@ -393,7 +394,7 @@ export class EventDay {
       for (; lat < 9; lat += .4) { x = f.x + rx * lat; z = f.z + rz * lat; if (this.clear(x, z, .3, .3)) break; }
       if (lat >= 9) continue;
       const y = this.surfaceAt(x, z), b = this._b(out), q = this._q(out);
-      b.add(cyl(.04, .04, 2.1, 6), M(x, y, z), '#8a8e91');
+      b.add(cyl(.04, .04, 2.1, 6), M(x, y, z), '#8a8e91'); this._addFurn('post', x, z, 0, false);
       q.board({ x, y: y + 1.55, z }, { x: rx, z: rz }, .75, .75, kmRect(n), { x: -fx, z: -fz });
       this.stats.kmBoards++;
     }
@@ -410,7 +411,7 @@ export class EventDay {
     }
     if (half >= 9) return;
     const b = this._b(at), q = this._q(at), top = 5.4;
-    for (const sd of [1, -1]) { const x = f.x + rx * half * sd, z = f.z + rz * half * sd, y = this.surfaceAt(x, z); b.add(cyl(.06, .07, f.y + top - y + .4, 6), M(x, y, z), '#3d4652'); }
+    for (const sd of [1, -1]) { const x = f.x + rx * half * sd, z = f.z + rz * half * sd, y = this.surfaceAt(x, z); this._addFurn('post', x, z, 0, false); b.add(cyl(.06, .07, f.y + top - y + .4, 6), M(x, y, z), '#3d4652'); }
     q.board({ x: f.x, y: f.y + top - 1, z: f.z }, { x: rx, z: rz }, Math.min(half * 2 - .6, 8), 1, R.banner, { x: -f.fx, z: -f.fz }, null);
     this.stats.banners++;
   }
