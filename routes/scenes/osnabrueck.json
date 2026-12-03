@@ -247,6 +247,11 @@
   },
   "terrainGridFile": "routes/scenes/osnabrueck-terrain.grid.bin.gz",
   "cityData": "routes/scenes/osnabrueck-city.json",
+  "cityLod": {
+    "flatM": 1600,
+    "treeM": 2200,
+    "why": "package J (draw calls): from the Westerberg and the east loop a rider's view took in 20-40 of the city's 960 m sectors, each a draw call for its streets, sidewalks, paths and street trees (240+ calls at 4.5, 5.4, 16.1 and 18 km). Past 1.6 km the streets are edge-on ribbons behind the houses, and past 2.2 km a street tree is a few pixels over the roofs"
+  },
   "junctions": {
     "routeReachM": 10,
     "followLevelM": 2,
@@ -288,6 +293,21 @@
   ],
   "views": [
     {
+      "name": "The Bucksturm on the Bocksmauer",
+      "atM": 7150,
+      "rangeM": 250,
+      "cam": {
+        "lat": 52.278362,
+        "lon": 8.038682,
+        "up": 5
+      },
+      "look": {
+        "lat": 52.277542,
+        "lon": 8.038513,
+        "up": 11
+      }
+    },
+    {
       "name": "The Marktplatz",
       "atM": 7600,
       "rangeM": 300,
@@ -315,6 +335,66 @@
         "lat": 52.277573,
         "lon": 8.044292,
         "up": 24
+      }
+    },
+    {
+      "name": "St. Katharinen over the roofs",
+      "atM": 8300,
+      "rangeM": 400,
+      "cam": {
+        "lat": 52.274044,
+        "lon": 8.04403,
+        "up": 38
+      },
+      "look": {
+        "lat": 52.273206,
+        "lon": 8.042836,
+        "up": 50
+      }
+    },
+    {
+      "name": "Schloss Osnabrück from the Schlossgarten",
+      "atM": 9060,
+      "rangeM": 400,
+      "cam": {
+        "lat": 52.27028,
+        "lon": 8.04416,
+        "up": 5
+      },
+      "look": {
+        "lat": 52.271572,
+        "lon": 8.044186,
+        "up": 12
+      }
+    },
+    {
+      "name": "The Wasserturm over the railway quarter",
+      "atM": 10600,
+      "rangeM": 400,
+      "cam": {
+        "lat": 52.273576,
+        "lon": 8.061702,
+        "up": 14
+      },
+      "look": {
+        "lat": 52.27435,
+        "lon": 8.061322,
+        "up": 22
+      }
+    },
+    {
+      "name": "The Gretescher Steine",
+      "atM": 15690,
+      "rangeM": 300,
+      "cam": {
+        "lat": 52.270581,
+        "lon": 8.118306,
+        "up": 6
+      },
+      "look": {
+        "lat": 52.270319,
+        "lon": 8.118197,
+        "up": 0.5
       }
     }
   ],

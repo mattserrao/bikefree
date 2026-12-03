@@ -114,6 +114,7 @@ export const SCENE_FIELDS = {
 
   // city kit (authored-city)
   cityData: { type: 'string', tool: T + 'city/city.js', doc: 'city data (tools/build_city.py)' },
+  cityLod: { type: 'object', tool: T + 'city/city.js', keys: ['flatM', 'treeM', 'why'], doc: 'a city\'s far cut (draw calls): its sectors\' streets, sidewalks and paths drawn only within flatM of the camera, its street trees within treeM (default: all drawn)' },
   origin: { type: 'object', keys: ['lat', 'lon'], doc: 'a city of areas (PLAN 5.4): the city\'s shared frame — every area is projected around this point (js/world/world.js)' },
   streetKit: { type: 'object', tool: T + 'city/street-kit.js', keys: ['fromM', 'toM', 'rangeM', 'parkTrees', 'zones', 'clearRouteCrossings', 'labels'], doc: 'facades, furniture, street trees; labels "de": German shop signs' },
   mainStreets: { type: 'array', keys: ['name', 'fromM', 'toM'], doc: 'city main streets' },

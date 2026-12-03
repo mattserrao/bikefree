@@ -959,6 +959,7 @@ export class CityScene {
         const mesh = new THREE.Mesh(this.own(releaseAfterUpload(builder.geometry())), mat);   // [F399]
         mesh.receiveShadow = true; mesh.name = `${name} ${key}`; mesh.renderOrder = 1;
         this.group.add(mesh);
+        if (this.route.scene?.cityLod?.flatM) { mesh.geometry.computeBoundingBox(); (this.flatFar ||= []).push(mesh); }   // [osn-j perf] (scene cityLod)
       }
     }
     this.lamps = lamps;
@@ -1353,6 +1354,7 @@ export class CityScene {
       list.forEach((t, i) => { im.setMatrixAt(i, t.m); im.setColorAt(i, greens[Math.floor(t.seed * 997) % greens.length]); });
       im.instanceMatrix.needsUpdate = true; im.computeBoundingSphere();
       im.castShadow = im.receiveShadow = true; im.name = 'Street trees'; this.group.add(im);
+      if (this.route.scene?.cityLod?.treeM) { im.computeBoundingBox(); (this.treesFar ||= []).push(im); }   // [osn-j perf] (scene cityLod)
     }
     this.treeCount = spots.length;
   }
@@ -1407,7 +1409,22 @@ export class CityScene {
     this.stadiums?.tick?.(time, dt, camera);   // [7.8] the game on the field
     this.streetKit?.tick(camera);   // [street-kit] LOD
     this.buildingKit?.tick(camera);   // [buildings] near detail
-    if ((this._lodFrame = (this._lodFrame || 0) + 1) % 10 === 1) this._lampLod(camera);   // [w2-budget]
+    if ((this._lodFrame = (this._lodFrame || 0) + 1) % 10 === 1) { this._lampLod(camera); this._farLod(camera); }   // [w2-budget] [osn-j perf]
+  }
+
+  /**
+   * [osn-j perf] Scene `cityLod` {flatM, treeM} (Osnabrück): a sector's streets, sidewalks and paths past flatM of the
+   * camera, and its street trees past treeM, are not drawn — flat ribbons on the ground, edge-on and behind the town
+   * from a rider's height, and trees a few pixels tall over the roofs, each a draw call per sector (a ride's view takes
+   * in 20–40 sectors of a city). By layer, as the lamp posts are (the QC tools still index them). Without the field: all drawn.
+   */
+  _farLod(camera) {
+    const c = this.route.scene?.cityLod;
+    if (!c) return;
+    const p = this._farP ||= new THREE.Vector3(); p.set(camera.x, camera.y, camera.z);
+    const near = (m, box, r) => { if (box.distanceToPoint(p) < r) m.layers.set(0); else m.layers.disableAll(); };
+    for (const m of this.flatFar || []) near(m, m.geometry.boundingBox, c.flatM);
+    for (const m of this.treesFar || []) near(m, m.boundingBox, c.treeM);
   }
 
   /** [w2-budget] Lamp posts: drawn only in sectors within LAMP_LOD of the camera. */
