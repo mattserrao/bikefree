@@ -19,7 +19,7 @@ import { MountainRoad } from './toolbox/structures/mountain-road.js';
 import { planSettlement, Settlement } from './toolbox/structures/settlement.js';
 import { RoadsideDetails, fitBridgeToRoad, roadFrame } from './toolbox/roadside/details.js';
 import { landscapeJobBuilder } from './toolbox/landscape/index.js';
-import { drain, due } from './toolbox/core/jobs.js';   // [F30] built as a job: at once, or in frame slices (an area built on the ride)
+import { drain, due, runSlice } from './toolbox/core/jobs.js';   // [F30] built as a job: at once, or in frame slices (an area built on the ride)
 import { CityScene } from './toolbox/city/city.js';
 import { ArchBridges } from './toolbox/structures/arch-bridges.js';
 import { HighwayTraffic } from './toolbox/life/traffic.js';
@@ -36,6 +36,7 @@ import { BuildingKit } from './toolbox/structures/buildings/kit.js';
 import { Cables } from './toolbox/structures/cables.js';
 import { Dams } from './toolbox/structures/dam.js';
 import { RaceDay } from './toolbox/life/race-day.js';
+import { EventDay } from './toolbox/life/event-day.js';   // [osnabrueck] a city on event day
 import { HairpinWalls } from './toolbox/structures/hairpin-walls.js';
 import { Boards } from './toolbox/roadside/boards.js';
 import { PHONE_UA } from './graph/device.js';
@@ -159,7 +160,12 @@ export class StylizedTerrain {
     const assets = loadSceneryAssets(this.config.assets, { uniforms: this.uniforms, extraPaths: this.config.extraAssets });
     const failed = (err) => { this.stats.loading = 0; this.stats.errors++; opts.onError?.(err); };
     if (!opts.deferred) {
-      this.ready = assets.then((kit) => { if (this.disposed) { kit.dispose(); return; } drain(this._kitJob(kit)); }).catch(failed);
+      // (straight through, as drain() would, but settling any wait the build yields: [osnabrueck] a city's scene kits)
+      this.ready = assets.then(async (kit) => {
+        if (this.disposed) { kit.dispose(); return; }
+        const job = this._kitJob(kit);
+        for (let r = runSlice(job, Infinity); !r.done; r = runSlice(job, Infinity)) if (r.wait) await r.wait;
+      }).catch(failed);
       return;
     }
     this._assets = { assets, failed };   // [F30] deferred: the caller runs kitJob() next (after the road, as the world did)
@@ -215,10 +221,16 @@ export class StylizedTerrain {
     if (this.landscape.city) {
       if (due()) yield;
       const t0 = performance.now();
-      this.city = new CityScene(this.group, this.route, this.index, this.landscape, kit, this.uniforms, this.qualityKey, sliced);
-      if (sliced) yield* this.city.job;   // [F30] (its steps in slices)
-      else this.cityMs = Math.round(performance.now() - t0);   // (areas, PLAN 5.4: what building an area costs)
+      // ([osnabrueck] its job is run here either way — in slices, or straight through — so a wait it yields, a city's
+      //  scene kits, reaches this job's runner; built straight through, nothing else differs)
+      //  (this.city is set once it is built, as before: the frames tick it from then on)
+      const city = new CityScene(this.group, this.route, this.index, this.landscape, kit, this.uniforms, this.qualityKey, true);
+      if (sliced) this.city = city;
+      yield* city.job;   // [F30] (its steps in slices, when sliced)
+      if (!sliced) { this.city = city; this.cityMs = Math.round(performance.now() - t0); }   // (areas, PLAN 5.4: what building an area costs)
       this.city.setNight(this._night || 0);
+      // [osnabrueck] event day (toolbox/life): closures, the gantry, km boards, banners and the crowd, on the city's ground
+      if (this.config.eventDay) this.eventDay = new EventDay(this.group, this.city, this.route, this.index, this.uniforms, this.config.eventDay, this.qualityKey, this.renderer);
     }
     // [subway] a tunnel, its platforms and escalators along the line's underground stretch (toolbox/structures)
     if (this.config.subway && this.config.city?.routeUnderground) this.subway = new Subway(this.group, this.route, this.index, this.config.city, this.uniforms, this.config.subway, this.groundMaterial, this.landscape);
@@ -802,10 +814,12 @@ export class StylizedTerrain {
     const matrix = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), scale = new THREE.Vector3();
     // the trees go to the tree engine (one for the game: its tiers, impostors and swaps), the rest to the pools
     const te = coverOnly ? null : this._treeEngine(), engineTrees = te ? [] : null;
+    const noRocks = this.config.vegetation?.rocks === false;   // [osn-k] a lowland city's parks: no scattered rocks or outcrops
     let dropped = false;   // ([tree-look 30 Nov] the last tree thinned out by the world-wide rules: its shadow decal goes with it)
     const add = (name, x, y, z, width, height = width) => {
       if (!this.kit.assets[name] && name !== 'shadow') return;
       const turn = rand() * Math.PI * 2;
+      if (noRocks && /^(rock|outcrop)\d$/.test(name)) return;   // [osn-k] vegetation.rocks false (after the draw: the rest stay put)
       if (thin && fract(Math.sin(x * 12.9898 + z * 78.233) * 43758.5453) < .5) return;
       if (name === 'shadow' && te) { if (dropped) { dropped = false; return; } width *= TREE_RULES.grow; height *= TREE_RULES.grow; }
       if (te) {
@@ -1394,6 +1408,7 @@ export class StylizedTerrain {
     this.life?.tick(dt, camera);
     this.visitors?.tick(dt, camera);
     this.raceDay?.tick(dt, camera);
+    this.eventDay?.tick(dt, camera);
     this.subway?.tick(dt, rider);
   }
 
@@ -1432,7 +1447,7 @@ export class StylizedTerrain {
     this.ocean?.geometry.dispose(); this.ocean?.material.dispose();   // ([F30] ?.: a build released half way)
     this.lakeMeshes?.forEach((m) => m.geometry.dispose());
     this.lakeMaterial?.dispose(); this.mistMaterial?.dispose();
-    this.settlement?.dispose(); this.footprints?.dispose(); this.cables?.dispose(); this.dams?.dispose(); this.boards?.dispose(); this.raceDay?.dispose(); this.hairpinWalls?.dispose();
+    this.settlement?.dispose(); this.footprints?.dispose(); this.cables?.dispose(); this.dams?.dispose(); this.boards?.dispose(); this.raceDay?.dispose(); this.eventDay?.dispose(); this.hairpinWalls?.dispose();
     if (this.clouds) { this.clouds.material.uniforms.map.value.dispose(); this.clouds.material.dispose(); this.clouds.geometry.dispose(); }
     this.peakUniforms?.map.value?.dispose(); this.peakMaterial?.dispose(); this.peakClouds?.geometry.dispose();
     if (this.shadowAsset) { this.shadowAsset.geometry.dispose(); this.shadowAsset.material.map.dispose(); this.shadowAsset.material.dispose(); }

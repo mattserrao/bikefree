@@ -765,7 +765,9 @@ export class CityLife {
       const free = list.find((a) => !a.alive);
       if (free && pending < P.pending) { const plan = this._nextPass(rider); if (plan) this._spawnRouteRider(free, rider, cam, plan); }
     }
-    for (const a of list) if (a.alive) this.cyclistCrowd.add(a.look, a.x, a.y, a.z, a.yaw, CLIP.cycle, a.phase, a.v > .3 ? clipRate(CLIP.cycle, a.v) : 0, a.lean || 0);
+    // ([osn-g] one spawned just now has no place yet — its first step above, next tick, puts it on the road: drawn now,
+    // its instance carried a NaN position, which the clipping QC's life ride read as a cyclist through the rider)
+    for (const a of list) if (a.alive && a.x != null) this.cyclistCrowd.add(a.look, a.x, a.y, a.z, a.yaw, CLIP.cycle, a.phase, a.v > .3 ? clipRate(CLIP.cycle, a.v) : 0, a.lean || 0);
   }
 
   /** The speed (m/s) on grade g (%) with the power that holds speed v on grade g0: the bike physics (js/physics.js). */

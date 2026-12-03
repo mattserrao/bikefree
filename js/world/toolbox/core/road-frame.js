@@ -19,7 +19,7 @@ export const PACER_LANE = 0.07;                 // the pacer: a bike-width furth
  */
 export function headingSpan(route, distance, look = 6) {
   const x = wrapDist(route, distance);
-  if (route.turnS) {
+  if (route.turnS && !route.retrace) {   // ([osnabrueck] a lollipop lap turns on its loops: a closed lap, no leg ends)
     const start = x <= route.turnS ? 0 : route.turnS;
     const end = x <= route.turnS ? route.turnS : route.total;
     return [Math.max(start, x - look), Math.min(end, x + look)];
@@ -54,7 +54,7 @@ const flatRight = (a, b) => { const f = unit({ x: b.x - a.x, y: 0, z: b.z - a.z 
 export function riderPose(route, index, s, lane = LANE_OFFSET / ROAD_WIDTH, { uturns = true } = {}) {
   const total = route.total;
   const p = routePoint(route, index, s);
-  const turn = route.turnS;
+  const turn = route.retrace ? 0 : route.turnS;   // ([osnabrueck] a lollipop lap: the loops turn the rider round, no U-turn)
   const [behindS, aheadS] = headingSpan(route, s);
   const x = wrapDist(route, s);
   const fwd = unit(sub(routePoint(route, index, aheadS), routePoint(route, index, behindS)));

@@ -2499,3 +2499,21 @@ config (TOOLBOX.md → *Zwift look*). NYC has them all.
   - 4: the "Create your profile" banner shows on the first visit only (`settings.welcomeSeen`); after that the header's profile button.
   - 5: the preview reads picture, name, numbers, Start, then the profile; Ride options folded below the profile.
   - 6: a phone (≤ 760 px): Start pinned to the bottom of the screen; the header fits (the device chip's dot alone), the profile banner's button under its text.
+
+## Osnabrück (`osnabrueck-test`)
+
+**Goal:** a production-quality route through Osnabrück from the owner's own run (tools/osnabrueck/run.gpx): event day, roads blocked off, a golden autumn afternoon, faithful landmarks.
+
+**Decisions (owner, 2 Dec 2026):**
+- Fixed route, a true loop: a lollipop lap — a loop round Rubbenbruchsee (start/finish, J1), the stick through the Westerberg, the Altstadt past the Dom and the Schlossgarten, along the Hase to the east, and a loop round the Felix Schoeller works (J2); the stick is ridden back. 28.1 km a lap, no U-turns (catalog `lapLoop` + `retrace`).
+- Faithful real landmarks (Blender kits, OSM footprints, photos); golden autumn afternoon; event day (closures, START·ZIEL gantry at the lake, crowds thick in the Altstadt).
+
+**Passes:**
+- [x] Road: BRouter-matched lap, city data following the matched line (`build_city.py` follow legs), course QC `--strict` 0/0
+- [x] Baseline and reviews: docs/osnabrueck/REVIEW.md
+- [x] Terrain and water: AWS terrain grid, Rubbenbruchsee level, Hase pond levels and quay walls
+- [x] Buildings: North German building style (`buildingKit.style: "north-german"`, OSM tags)
+- [x] Landmarks: Altstadt (Dom, St. Marien, Rathaus, Marktplatz, Theater), gates (Heger Tor, Bucksturm, Hohe Mauer, Schloss, St. Katharinen), ends (lake, Westerberg, museums, Hase, Wasserturm, Jakobuskirche, Schoeller, Gretescher Steine)
+- [x] Event day and look: German road markings and surfaces, closures, gantry, km boards, crowds, autumn trees, paving
+- [x] Checks: lint, routes check, course QC strict, clipping QC, guard, ui:phone, node --test, independent review
+- [ ] Ride on the M4 Air and the iPhone (owner); promote `stage` from draft

@@ -1,0 +1,1386 @@
+{
+  "format": "bikefree-scene-1",
+  "style": "stylized",
+  "title": "Osnabrück",
+  "region": "Osnabrück, Germany",
+  "description": "Osnabrück on event day: the roads closed for a ride from Rubbenbruchsee through the Westerberg, the Altstadt — Heger Tor, the Marktplatz, the Dom, St. Katharinen, the Schloss — and Schinkel to the Felix Schoeller works, and back. A golden autumn afternoon.",
+  "seed": 1101,
+  "terrain": "authored-city",
+  "realHorizon": false,
+  "assets": "models/scenery/coastal.json",
+  "extraAssets": [
+    "models/scenery/regional.json"
+  ],
+  "biome": "city",
+  "palette": {
+    "grass": "#6f8a4a",
+    "meadow": "#9a9a5c",
+    "rock": "#8f8676",
+    "cliff": "#9a8f7c",
+    "water": "#3a5a5c",
+    "shallowWater": "#5d7f6a",
+    "bluff": "#8f7a60"
+  },
+  "vegetation": {
+    "trees": [
+      "beech0",
+      "beech1",
+      "beech0",
+      "oak0",
+      "oak0",
+      "oak0",
+      "fieldmaple0",
+      "fieldmaple0",
+      "ash0",
+      "ash1",
+      "ash0",
+      "scots0"
+    ],
+    "treeDensity": 0.6,
+    "density": 1,
+    "cover": [
+      "grass",
+      "grass",
+      "fern"
+    ],
+    "shrubs": [
+      "shrub0",
+      "shrub1"
+    ],
+    "vergeDensity": 0,
+    "rocks": false
+  },
+  "weather": {
+    "presets": [
+      "clear",
+      "clouds"
+    ],
+    "labels": {}
+  },
+  "post": true,
+  "roadAlign": {
+    "curve": true,
+    "streets": true,
+    "bankM": 30,
+    "turns": {
+      "minRadiusM": 8
+    }
+  },
+  "packs": [
+    "alps"
+  ],
+  "brickStreets": {
+    "osm": true,
+    "style": "sett",
+    "pedestrian": true
+  },
+  "look": "gentle",
+  "timeOfDay": "golden",
+  "lighting": {
+    "baked": "golden",
+    "tune": {
+      "elev": 12,
+      "az": 232,
+      "top": "#4f86d6",
+      "horizon": "#f3d8a2",
+      "sun": "#ffc877",
+      "hemiSky": "#ffe9c4",
+      "hemiGround": "#8b7a5c",
+      "exposure": 1.06
+    }
+  },
+  "streetKit": {
+    "zones": [],
+    "labels": "de",
+    "treeClear": true,
+    "treeClearWhy": "the mapped hedges, walls and fences ran through the street trees' trunks, and car-park cars stood on them (clipping QC tree-in-solid at 3.62-12.44 km: 8 hedges and a wall, 2 parked cars; package G)"
+  },
+  "lamps": {
+    "clearHeroesM": 1.5,
+    "why": "the street lamps are placed before the heroes are built: a post on Domhof stood in the Theater am Domhof's front (clipping QC post-in-solid 7.85 km; package G)"
+  },
+  "bridgeDecks": {
+    "fullLength": true,
+    "lampGaps": true,
+    "why": "fullLength: the deck of the route's bridge at 9.88-9.98 km stopped 3 m short of its end over the lowered ground (road-floating 9.97 km); lampGaps: the lamps on the route's decks stood in the rails' chords round the bends (post-in-solid at 9.63-12.51 km); package G"
+  },
+  "buildingKit": {
+    "style": "north-german",
+    "centre": [
+      52.2775,
+      8.043
+    ],
+    "altstadtM": 480,
+    "innerM": 1500,
+    "detailM": 150,
+    "dressingM": 60,
+    "detailReachM": 500,
+    "stoneGlassM": 150,
+    "why": "package F: Osnabrück's ordinary buildings in a North German look (structures/buildings/north-german.js): the Altstadt's steep-roofed town houses, the inner ring's Gründerzeit blocks, the outer districts' brick houses, post-war blocks and steel halls, by district, footprint and the map's tags; stoneGlassM (package K): the map's glass inside 150 m of the Markt is the heritage block's glazed atrium and link roofs (building:part, min_level 1), drawn in its sandstone rather than as a glass wall on the street"
+  },
+  "mainStreets": [],
+  "heroes": [
+    {
+      "model": "os_dom",
+      "name": "Dom St. Peter",
+      "lat": 52.2775704,
+      "lon": 8.0442612
+    },
+    {
+      "model": "os_marien",
+      "name": "St. Marien",
+      "lat": 52.2776679,
+      "lon": 8.0417606
+    },
+    {
+      "model": "os_rathaus",
+      "name": "Rathaus des Westfälischen Friedens",
+      "lat": 52.2774734,
+      "lon": 8.0412973
+    },
+    {
+      "model": "os_marktplatz",
+      "name": "Marktplatz (south side) and Marktbrunnen",
+      "lat": 52.2777502,
+      "lon": 8.0425596
+    },
+    {
+      "model": "os_theater",
+      "name": "Theater am Domhof",
+      "lat": 52.2766806,
+      "lon": 8.0441687
+    },
+    {
+      "model": "os_ends_lake",
+      "name": "Rubbenbruchsee",
+      "lat": 52.2875,
+      "lon": 7.9885
+    },
+    {
+      "model": "os_ends_echo",
+      "name": "Erdskulptur II (Echo)",
+      "lat": 52.281297,
+      "lon": 8.018085
+    },
+    {
+      "model": "os_ends_botanic",
+      "name": "Botanischer Garten",
+      "lat": 52.281489,
+      "lon": 8.028204
+    },
+    {
+      "model": "os_ends_museums",
+      "name": "Kulturgeschichtliches Museum, Felix-Nussbaum-Haus",
+      "lat": 52.275493,
+      "lon": 8.038649
+    },
+    {
+      "model": "os_ends_hase",
+      "name": "Hase-Ufer-Weg",
+      "lat": 52.27305,
+      "lon": 8.0545
+    },
+    {
+      "model": "os_ends_watertower",
+      "name": "Wasserturm",
+      "lat": 52.27435,
+      "lon": 8.061322
+    },
+    {
+      "model": "os_ends_jakobus",
+      "name": "Jakobuskirche",
+      "lat": 52.278707,
+      "lon": 8.099624
+    },
+    {
+      "model": "os_ends_schoeller",
+      "name": "Felix Schoeller",
+      "lat": 52.274,
+      "lon": 8.1189
+    },
+    {
+      "model": "os_ends_gretesch",
+      "name": "Gretescher Steine",
+      "lat": 52.2703195,
+      "lon": 8.1181973
+    },
+    {
+      "model": "os_gates_hegertor",
+      "lat": 52.276249,
+      "lon": 8.0388498,
+      "name": "Heger Tor (Waterloo-Tor)",
+      "drape": true
+    },
+    {
+      "model": "os_gates_bucksturm",
+      "lat": 52.2775417,
+      "lon": 8.0385126,
+      "name": "Bucksturm"
+    },
+    {
+      "model": "os_gates_hohemauer",
+      "lat": 52.2789918,
+      "lon": 8.0365576,
+      "name": "Hohe Mauer",
+      "drape": true
+    },
+    {
+      "model": "os_gates_schloss",
+      "lat": 52.2715715,
+      "lon": 8.0441859,
+      "name": "Schloss Osnabrück"
+    },
+    {
+      "model": "os_gates_fountain",
+      "lat": 52.2708909,
+      "lon": 8.0441745,
+      "name": "Schlossgarten fountain"
+    },
+    {
+      "model": "os_gates_parterre",
+      "lat": 52.2708909,
+      "lon": 8.0441745,
+      "name": "Schlossgarten parterres",
+      "nudgeMaxM": 0,
+      "pieceTris": 10
+    },
+    {
+      "model": "os_gates_katharinen",
+      "lat": 52.2732056,
+      "lon": 8.042836,
+      "name": "St. Katharinen"
+    }
+  ],
+  "signs": [],
+  "preview": {
+    "positionM": 0,
+    "camera": "chase"
+  },
+  "terrainGridFile": "routes/scenes/osnabrueck-terrain.grid.bin.gz",
+  "cityData": "routes/scenes/osnabrueck-city.json",
+  "cityLod": {
+    "flatM": 1600,
+    "treeM": 2200,
+    "why": "package J (draw calls): from the Westerberg and the east loop a rider's view took in 20-40 of the city's 960 m sectors, each a draw call for its streets, sidewalks, paths and street trees (240+ calls at 4.5, 5.4, 16.1 and 18 km). Past 1.6 km the streets are edge-on ribbons behind the houses, and past 2.2 km a street tree is a few pixels over the roofs"
+  },
+  "junctions": {
+    "hideUnderRoad": true,
+    "hideUnderRoadWhy": "two route junctions 17 and 26 m apart (8.17 and 8.50 km) drew their surfaces over each other under the route's road at one height: clipping QC z-fight there. The road hides them: not drawn (package G)",
+    "routeReachM": 10,
+    "followLevelM": 2,
+    "followPinStops": true,
+    "why": "a street end at a junction follows a street the junction work moved by up to 2 m (default 1.2), easing back only as far as a point pinned under the route's road: the path off Belmer Straße at the Schinkelkurve bridge's east end (12.51 km) kept the 2.5 m-lowered ground under the route's deck while Belmer Straße was raised flush with the road beside it (street-step 1.83 m); its ease then lifted the path's pinned crossing of the route, which pulled the end back down. routeReachM 10 (default 9): roadAlign.turns eases the corner at 15.69 km 1.1 m inwards, and the T junction 12 m off it (where the route turns onto the side street) fell out of reach (a street then crossed the road with no junction)"
+  },
+  "pondBanks": [
+    {
+      "fromM": 9540,
+      "toM": 9616,
+      "clearM": 4.6,
+      "slope": 1.5,
+      "why": "the Hase-Ufer-Weg's corner onto the Hase (OSM: a fence, then scrub down to the water, way 299270471), where the river leaves its tunnel: the river (pond 233821564, 64.9 m) lies 4.4 m under the path with its edge 4-7 m from the path's centre, so its basin was a cliff under the road's shoulder (road-floating, mesh-coarse 9.58-9.60 km). Here it is a scrub bank sloping down from the shoulder; the quay wall starts at 9616 (package E; H)"
+    },
+    {
+      "fromM": 9616,
+      "toM": 10000,
+      "clearM": 4.4,
+      "slope": 8,
+      "reachM": 10,
+      "why": "the Hase-Ufer-Weg on the Hase's quay wall (9.62-10.0 km; OSM 127271258 and 161967247, concrete plates, bridge=yes: hung on the wall over the water's edge): the river (ponds 233821564, 184558300; 64.9 m) lies ~4.8 m under the path with its mapped edge 0-5 m from the path's centre, so its basin was a cliff under the road. Here the ground is level with the path out to 4.4 m and falls at 8:1 behind the quay wall the ends hero draws 5.4 m out (os_ends_hase): the wall stands in the water. reachM 10: the far bank (11-20 m out) keeps the pond's own sloped lawn bank (package H)"
+    }
+  ],
+  "groundBridges": [
+    {
+      "fromM": 9614,
+      "toM": 9975,
+      "why": "the Hase-Ufer-Weg (OSM 127271258, 161967247: footway, bridge=yes, concrete plates) is a walkway hung on the Hase's quay wall, not a span: its girder deck (10.8 m wide, 1.8 m deep) and the ground lowered 2.5 m under it for 14 m each side drew a trench along the land side (dark ellipses at the deck's ends), the deck's slab and railing over the verges. Drawn as ground: the path on the wall's top (os_ends_hase, pondBanks)"
+    },
+    {
+      "fromM": 10337,
+      "toM": 10415,
+      "why": "the path under the railway by the Hauptbahnhof (OSM 546221795, bridge=yes on highway=construction, layer 1 under the layer-2 rail bridges) runs at the ground's level: its girder deck lay on the grass (a tilted slab end and a railing floating beside the path at 10.38 km) over a 2.5 m trench. Drawn as ground; the rail bridges over it are the ends hero's"
+    }
+  ],
+  "groundMesh": {
+    "pathsInBank": true,
+    "pathsInBankWhy": "the lake loop's paths and the footways beside the route lie 0.5-1.4 m under its line, inside the 9 m where the route's bank decides the ground: the bank covered their edges (clipping QC ground-over-street at 0.01-3.04, 6.46, 10.64 and 13.08 km). Past the road's shoulder the ground keeps under them and the drape keeps the mesh off them (package G)",
+    "fineCells": 64,
+    "fineRanges": [
+      {
+        "fromM": 9540,
+        "toM": 10000,
+        "why": "the Hase-Ufer-Weg on the Hase's wall: the bank (pondBanks) falls 5 m to the river's basin within 0.7 m behind the quay wall's line, steeper than the 6 m ground mesh can follow (it drew a sloping wedge out of the wall's foot, mesh-coarse); 1.5 m cells here"
+      },
+      {
+        "fromM": 10600,
+        "toM": 10690,
+        "why": "the footway beside the route by the Wasserturm dips under the 6 m ground mesh's edge (clipping QC ground-over-street 0.66 m): 1.5 m cells here"
+      }
+    ]
+  },
+  "season": "fall",
+  "terrainBuild": {
+    "gpx": "routes/parks/osnabrueck.gpx",
+    "rivers": true,
+    "padM": 4000,
+    "coarseM": 40,
+    "fineM": 700,
+    "fineCellM": 10
+  },
+  "kits": [
+    "models/osnabrueck/altstadt.json",
+    "models/osnabrueck/ends.json",
+    "models/osnabrueck/gates.json"
+  ],
+  "views": [
+    {
+      "name": "The Bucksturm on the Bocksmauer",
+      "atM": 7150,
+      "rangeM": 250,
+      "cam": {
+        "lat": 52.278362,
+        "lon": 8.038682,
+        "up": 5
+      },
+      "look": {
+        "lat": 52.277542,
+        "lon": 8.038513,
+        "up": 11
+      }
+    },
+    {
+      "name": "The Marktplatz",
+      "atM": 7600,
+      "rangeM": 300,
+      "cam": {
+        "lat": 52.277699,
+        "lon": 8.042471,
+        "up": 14
+      },
+      "look": {
+        "lat": 52.277456,
+        "lon": 8.041297,
+        "up": 12
+      }
+    },
+    {
+      "name": "Dom St. Peter from the Domhof",
+      "atM": 7760,
+      "rangeM": 350,
+      "cam": {
+        "lat": 52.277384,
+        "lon": 8.043617,
+        "up": 9
+      },
+      "look": {
+        "lat": 52.277573,
+        "lon": 8.044292,
+        "up": 24
+      }
+    },
+    {
+      "name": "St. Katharinen over the roofs",
+      "atM": 8300,
+      "rangeM": 400,
+      "cam": {
+        "lat": 52.274044,
+        "lon": 8.04403,
+        "up": 38
+      },
+      "look": {
+        "lat": 52.273206,
+        "lon": 8.042836,
+        "up": 50
+      }
+    },
+    {
+      "name": "Schloss Osnabrück from the Schlossgarten",
+      "atM": 9060,
+      "rangeM": 400,
+      "cam": {
+        "lat": 52.27028,
+        "lon": 8.04416,
+        "up": 5
+      },
+      "look": {
+        "lat": 52.271572,
+        "lon": 8.044186,
+        "up": 12
+      }
+    },
+    {
+      "name": "The Wasserturm over the railway quarter",
+      "atM": 10600,
+      "rangeM": 400,
+      "cam": {
+        "lat": 52.273576,
+        "lon": 8.061702,
+        "up": 14
+      },
+      "look": {
+        "lat": 52.27435,
+        "lon": 8.061322,
+        "up": 22
+      }
+    },
+    {
+      "name": "The Gretescher Steine",
+      "atM": 15690,
+      "rangeM": 300,
+      "cam": {
+        "lat": 52.270581,
+        "lon": 8.118306,
+        "up": 6
+      },
+      "look": {
+        "lat": 52.270319,
+        "lon": 8.118197,
+        "up": 0.5
+      }
+    }
+  ],
+  "road": {
+    "surface": "fresh",
+    "markings": "de",
+    "stretches": [
+      {
+        "fromM": 0,
+        "toM": 2644,
+        "surface": "gravel",
+        "pavedM": 4.0,
+        "why": "path Karl-Kühling-Weg/Im Kuckuck"
+      },
+      {
+        "fromM": 2644,
+        "toM": 2684,
+        "surface": "paving",
+        "pavedM": 4.0,
+        "why": "footway"
+      },
+      {
+        "fromM": 2684,
+        "toM": 3960,
+        "surface": "gravel",
+        "pavedM": 4.0,
+        "why": "track Karl-Kühling-Weg"
+      },
+      {
+        "fromM": 3960,
+        "toM": 3982,
+        "surface": "asphalt",
+        "pavedM": 6.0,
+        "why": "residential Am Heger Holz"
+      },
+      {
+        "fromM": 3982,
+        "toM": 4998,
+        "surface": "park",
+        "pavedM": 4.0,
+        "why": "path Carl-Cromme-Weg"
+      },
+      {
+        "fromM": 4998,
+        "toM": 5118,
+        "surface": "gravel",
+        "pavedM": 4.0,
+        "why": "footway Edinghäuser Weg"
+      },
+      {
+        "fromM": 5118,
+        "toM": 6428,
+        "surface": "park",
+        "pavedM": 4.0,
+        "why": "footway Edinghäuser Weg"
+      },
+      {
+        "fromM": 6428,
+        "toM": 6492,
+        "surface": "paving",
+        "pavedM": 5.5,
+        "why": "living_street Gutenbergstraße"
+      },
+      {
+        "fromM": 6492,
+        "toM": 6838,
+        "surface": "asphalt",
+        "pavedM": 6.0,
+        "why": "residential Gutenbergstraße"
+      },
+      {
+        "fromM": 6838,
+        "toM": 7086,
+        "surface": "asphalt",
+        "pavedM": 7.0,
+        "centre": "dash",
+        "why": "secondary Natruper Straße/Rißmüllerplatz"
+      },
+      {
+        "fromM": 7086,
+        "toM": 7134,
+        "surface": "paving",
+        "pavedM": 4.0,
+        "why": "footway Bocksmauer"
+      },
+      {
+        "fromM": 7134,
+        "toM": 7196,
+        "surface": "gravel",
+        "pavedM": 6.0,
+        "why": "residential Bocksmauer"
+      },
+      {
+        "fromM": 7196,
+        "toM": 8146,
+        "surface": "sett",
+        "pavedM": 7.0,
+        "why": "pedestrian Bocksmauer/Heger Straße/Markt/Große Domsfreiheit/Domhof/Kleine Domsfreiheit/Schwedenstraße/Nikolaiort"
+      },
+      {
+        "fromM": 8146,
+        "toM": 8166,
+        "surface": "paving",
+        "pavedM": 4.0,
+        "why": "footway Kamp"
+      },
+      {
+        "fromM": 8166,
+        "toM": 8186,
+        "surface": "asphalt",
+        "pavedM": 6.0,
+        "why": "residential Kamp"
+      },
+      {
+        "fromM": 8186,
+        "toM": 8474,
+        "surface": "sett",
+        "pavedM": 7.0,
+        "why": "pedestrian An der Katharinenkirche"
+      },
+      {
+        "fromM": 8474,
+        "toM": 8516,
+        "surface": "paving",
+        "pavedM": 6.0,
+        "why": "residential Am Struckmannshof"
+      },
+      {
+        "fromM": 8516,
+        "toM": 8544,
+        "surface": "sett",
+        "pavedM": 6.0,
+        "why": "residential Am Struckmannshof"
+      },
+      {
+        "fromM": 8544,
+        "toM": 8614,
+        "surface": "paving",
+        "pavedM": 4.0,
+        "why": "path Hans-Böckler-Straße"
+      },
+      {
+        "fromM": 8614,
+        "toM": 8676,
+        "surface": "park",
+        "pavedM": 4.0,
+        "why": "path Hans-Böckler-Straße"
+      },
+      {
+        "fromM": 8676,
+        "toM": 8742,
+        "surface": "paving",
+        "pavedM": 4.0,
+        "why": "footway"
+      },
+      {
+        "fromM": 8742,
+        "toM": 9118,
+        "surface": "gravel",
+        "pavedM": 4.0,
+        "why": "footway"
+      },
+      {
+        "fromM": 9118,
+        "toM": 9144,
+        "surface": "asphalt",
+        "pavedM": 4.5,
+        "why": "service"
+      },
+      {
+        "fromM": 9144,
+        "toM": 9172,
+        "surface": "paving",
+        "pavedM": 4.0,
+        "why": "footway"
+      },
+      {
+        "fromM": 9172,
+        "toM": 9198,
+        "surface": "sett",
+        "pavedM": 4.0,
+        "why": "footway"
+      },
+      {
+        "fromM": 9198,
+        "toM": 9586,
+        "surface": "asphalt",
+        "pavedM": 6.0,
+        "why": "residential Neuer Graben/Neumarkt/Wittekindstraße"
+      },
+      {
+        "fromM": 9586,
+        "toM": 10088,
+        "surface": "paving",
+        "pavedM": 4.0,
+        "why": "footway Hase-Ufer-Weg"
+      },
+      {
+        "fromM": 10088,
+        "toM": 10198,
+        "surface": "gravel",
+        "pavedM": 4.0,
+        "why": "path Raiffeisenplatz"
+      },
+      {
+        "fromM": 10198,
+        "toM": 10220,
+        "surface": "park",
+        "pavedM": 4.0,
+        "why": "path"
+      },
+      {
+        "fromM": 10220,
+        "toM": 10280,
+        "surface": "paving",
+        "pavedM": 4.0,
+        "why": "path"
+      },
+      {
+        "fromM": 10280,
+        "toM": 10354,
+        "surface": "park",
+        "pavedM": 4.0,
+        "why": "path"
+      },
+      {
+        "fromM": 10354,
+        "toM": 10770,
+        "surface": "asphalt",
+        "pavedM": 6.5,
+        "centre": "dash",
+        "why": "tertiary Hamburger Straße/Franz-Lenz-Straße"
+      },
+      {
+        "fromM": 10770,
+        "toM": 10890,
+        "surface": "park",
+        "pavedM": 4.0,
+        "why": "path"
+      },
+      {
+        "fromM": 10890,
+        "toM": 11408,
+        "surface": "gravel",
+        "pavedM": 4.0,
+        "why": "path Haseuferweg"
+      },
+      {
+        "fromM": 11408,
+        "toM": 11428,
+        "surface": "asphalt",
+        "pavedM": 6.5,
+        "why": "tertiary An der Rosenburg"
+      },
+      {
+        "fromM": 11428,
+        "toM": 11554,
+        "surface": "paving",
+        "pavedM": 4.0,
+        "why": "path An der Rosenburg"
+      },
+      {
+        "fromM": 11554,
+        "toM": 11666,
+        "surface": "asphalt",
+        "pavedM": 7.0,
+        "why": "secondary Mindener Straße/Belmer Straße"
+      },
+      {
+        "fromM": 11666,
+        "toM": 11738,
+        "surface": "paving",
+        "pavedM": 4.0,
+        "why": "footway"
+      },
+      {
+        "fromM": 11738,
+        "toM": 11958,
+        "surface": "asphalt",
+        "pavedM": 6.5,
+        "centre": "dash",
+        "why": "tertiary Belmer Straße"
+      },
+      {
+        "fromM": 11958,
+        "toM": 12360,
+        "surface": "paving",
+        "pavedM": 4.0,
+        "why": "footway"
+      },
+      {
+        "fromM": 12360,
+        "toM": 12394,
+        "surface": "cycle",
+        "pavedM": 4.0,
+        "why": "cycleway"
+      },
+      {
+        "fromM": 12394,
+        "toM": 12666,
+        "surface": "paving",
+        "pavedM": 4.0,
+        "why": "path"
+      },
+      {
+        "fromM": 12666,
+        "toM": 14076,
+        "surface": "asphalt",
+        "pavedM": 6.5,
+        "centre": "dash",
+        "why": "tertiary Belmer Straße"
+      },
+      {
+        "fromM": 14076,
+        "toM": 14114,
+        "surface": "asphalt",
+        "pavedM": 7.0,
+        "centre": "dash",
+        "why": "tertiary"
+      },
+      {
+        "fromM": 14114,
+        "toM": 15502,
+        "surface": "asphalt",
+        "pavedM": 6.5,
+        "centre": "dash",
+        "why": "tertiary Belmer Straße/Burg Gretesch"
+      },
+      {
+        "fromM": 15502,
+        "toM": 15692,
+        "surface": "gravel",
+        "pavedM": 4.0,
+        "why": "path"
+      },
+      {
+        "fromM": 15692,
+        "toM": 15820,
+        "surface": "sett",
+        "pavedM": 6.0,
+        "why": "residential Gerhard-Schoeller-Straße"
+      },
+      {
+        "fromM": 15820,
+        "toM": 16488,
+        "surface": "park",
+        "pavedM": 4.0,
+        "why": "path Gerhard-Schoeller-Straße/Am Grewenkamp"
+      },
+      {
+        "fromM": 16488,
+        "toM": 16654,
+        "surface": "asphalt",
+        "pavedM": 6.0,
+        "why": "residential Am Grewenkamp"
+      },
+      {
+        "fromM": 16654,
+        "toM": 16954,
+        "surface": "asphalt",
+        "pavedM": 6.5,
+        "centre": "dash",
+        "why": "tertiary Belmer Straße"
+      },
+      {
+        "fromM": 16954,
+        "toM": 16992,
+        "surface": "asphalt",
+        "pavedM": 7.0,
+        "centre": "dash",
+        "why": "tertiary"
+      },
+      {
+        "fromM": 16992,
+        "toM": 18402,
+        "surface": "asphalt",
+        "pavedM": 6.5,
+        "centre": "dash",
+        "why": "tertiary Belmer Straße"
+      },
+      {
+        "fromM": 18402,
+        "toM": 18676,
+        "surface": "paving",
+        "pavedM": 4.0,
+        "why": "path"
+      },
+      {
+        "fromM": 18676,
+        "toM": 18710,
+        "surface": "cycle",
+        "pavedM": 4.0,
+        "why": "cycleway"
+      },
+      {
+        "fromM": 18710,
+        "toM": 19110,
+        "surface": "paving",
+        "pavedM": 4.0,
+        "why": "path"
+      },
+      {
+        "fromM": 19110,
+        "toM": 19332,
+        "surface": "asphalt",
+        "pavedM": 6.5,
+        "centre": "dash",
+        "why": "tertiary Belmer Straße"
+      },
+      {
+        "fromM": 19332,
+        "toM": 19404,
+        "surface": "paving",
+        "pavedM": 4.0,
+        "why": "footway"
+      },
+      {
+        "fromM": 19404,
+        "toM": 19514,
+        "surface": "asphalt",
+        "pavedM": 7.0,
+        "why": "secondary Belmer Straße/Mindener Straße"
+      },
+      {
+        "fromM": 19514,
+        "toM": 19640,
+        "surface": "paving",
+        "pavedM": 4.0,
+        "why": "path An der Rosenburg"
+      },
+      {
+        "fromM": 19640,
+        "toM": 19662,
+        "surface": "asphalt",
+        "pavedM": 6.5,
+        "why": "tertiary An der Rosenburg"
+      },
+      {
+        "fromM": 19662,
+        "toM": 20178,
+        "surface": "gravel",
+        "pavedM": 4.0,
+        "why": "path Haseuferweg"
+      },
+      {
+        "fromM": 20178,
+        "toM": 20300,
+        "surface": "park",
+        "pavedM": 4.0,
+        "why": "path"
+      },
+      {
+        "fromM": 20300,
+        "toM": 20714,
+        "surface": "asphalt",
+        "pavedM": 6.5,
+        "centre": "dash",
+        "why": "tertiary Franz-Lenz-Straße/Hamburger Straße"
+      },
+      {
+        "fromM": 20714,
+        "toM": 20788,
+        "surface": "park",
+        "pavedM": 4.0,
+        "why": "path"
+      },
+      {
+        "fromM": 20788,
+        "toM": 20850,
+        "surface": "paving",
+        "pavedM": 4.0,
+        "why": "path"
+      },
+      {
+        "fromM": 20850,
+        "toM": 20870,
+        "surface": "park",
+        "pavedM": 4.0,
+        "why": "path"
+      },
+      {
+        "fromM": 20870,
+        "toM": 20980,
+        "surface": "gravel",
+        "pavedM": 4.0,
+        "why": "path Raiffeisenplatz"
+      },
+      {
+        "fromM": 20980,
+        "toM": 21484,
+        "surface": "paving",
+        "pavedM": 4.0,
+        "why": "footway Hase-Ufer-Weg"
+      },
+      {
+        "fromM": 21484,
+        "toM": 21870,
+        "surface": "asphalt",
+        "pavedM": 6.0,
+        "why": "residential Wittekindstraße/Neumarkt/Neuer Graben"
+      },
+      {
+        "fromM": 21870,
+        "toM": 21896,
+        "surface": "sett",
+        "pavedM": 4.0,
+        "why": "footway"
+      },
+      {
+        "fromM": 21896,
+        "toM": 21926,
+        "surface": "paving",
+        "pavedM": 4.0,
+        "why": "footway"
+      },
+      {
+        "fromM": 21926,
+        "toM": 21950,
+        "surface": "asphalt",
+        "pavedM": 4.5,
+        "why": "service"
+      },
+      {
+        "fromM": 21950,
+        "toM": 22326,
+        "surface": "gravel",
+        "pavedM": 4.0,
+        "why": "footway"
+      },
+      {
+        "fromM": 22326,
+        "toM": 22392,
+        "surface": "paving",
+        "pavedM": 4.0,
+        "why": "footway"
+      },
+      {
+        "fromM": 22392,
+        "toM": 22454,
+        "surface": "park",
+        "pavedM": 4.0,
+        "why": "path Hans-Böckler-Straße"
+      },
+      {
+        "fromM": 22454,
+        "toM": 22524,
+        "surface": "paving",
+        "pavedM": 4.0,
+        "why": "path Hans-Böckler-Straße"
+      },
+      {
+        "fromM": 22524,
+        "toM": 22554,
+        "surface": "sett",
+        "pavedM": 6.0,
+        "why": "residential Am Struckmannshof"
+      },
+      {
+        "fromM": 22554,
+        "toM": 22622,
+        "surface": "paving",
+        "pavedM": 6.0,
+        "why": "residential Am Struckmannshof/An der Katharinenkirche"
+      },
+      {
+        "fromM": 22622,
+        "toM": 22882,
+        "surface": "sett",
+        "pavedM": 7.0,
+        "why": "pedestrian An der Katharinenkirche"
+      },
+      {
+        "fromM": 22882,
+        "toM": 22904,
+        "surface": "asphalt",
+        "pavedM": 6.0,
+        "why": "residential Kamp"
+      },
+      {
+        "fromM": 22904,
+        "toM": 23874,
+        "surface": "sett",
+        "pavedM": 7.0,
+        "why": "pedestrian Nikolaiort/Schwedenstraße/Kleine Domsfreiheit/Domhof/Große Domsfreiheit/Markt/Heger Straße/Bocksmauer"
+      },
+      {
+        "fromM": 23874,
+        "toM": 23934,
+        "surface": "gravel",
+        "pavedM": 6.0,
+        "why": "residential Bocksmauer"
+      },
+      {
+        "fromM": 23934,
+        "toM": 23984,
+        "surface": "paving",
+        "pavedM": 4.0,
+        "why": "footway Bocksmauer"
+      },
+      {
+        "fromM": 23984,
+        "toM": 24230,
+        "surface": "asphalt",
+        "pavedM": 7.0,
+        "centre": "dash",
+        "why": "secondary Rißmüllerplatz/Natruper Straße"
+      },
+      {
+        "fromM": 24230,
+        "toM": 24576,
+        "surface": "asphalt",
+        "pavedM": 6.0,
+        "why": "residential Gutenbergstraße"
+      },
+      {
+        "fromM": 24576,
+        "toM": 24640,
+        "surface": "paving",
+        "pavedM": 5.5,
+        "why": "living_street Gutenbergstraße"
+      },
+      {
+        "fromM": 24640,
+        "toM": 25950,
+        "surface": "park",
+        "pavedM": 4.0,
+        "why": "path Edinghäuser Weg"
+      },
+      {
+        "fromM": 25950,
+        "toM": 26070,
+        "surface": "gravel",
+        "pavedM": 4.0,
+        "why": "footway Edinghäuser Weg"
+      },
+      {
+        "fromM": 26070,
+        "toM": 27086,
+        "surface": "park",
+        "pavedM": 4.0,
+        "why": "path Carl-Cromme-Weg"
+      },
+      {
+        "fromM": 27086,
+        "toM": 27108,
+        "surface": "asphalt",
+        "pavedM": 6.0,
+        "why": "residential Am Heger Holz"
+      },
+      {
+        "fromM": 27108,
+        "toM": 28113,
+        "surface": "gravel",
+        "pavedM": 4.0,
+        "why": "path"
+      }
+    ],
+    "shoulder": {
+      "keep": [
+        "sett",
+        "paving"
+      ],
+      "minPavedM": 5.4,
+      "hideRidden": true,
+      "pathCurbs": false,
+      "why": "package K: the Altstadt's setts (and the living street's pavers) run on past the 7 m strip to the walls; the strip beside paths and squares still goes; hideRidden: a street the route rides on, no wider than the road and its strip, isn't drawn again either side of it (Gerhard-Schoeller-Straße 15.7 km); pathCurbs false: no corner sidewalks where the route through a junction isn't an asphalt street (loose slabs on the grass)"
+    }
+  },
+  "litter": 0.55,
+  "eventDay": {
+    "name": "Radtag Osnabrück",
+    "startM": 0,
+    "kmBoards": true,
+    "closures": {
+      "reachM": 6.4,
+      "classes": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    "marshals": [
+      {
+        "fromM": 7000,
+        "toM": 9700
+      },
+      {
+        "fromM": 14300,
+        "toM": 16654
+      }
+    ],
+    "banners": [
+      7290,
+      7560,
+      7860,
+      8090,
+      8420
+    ],
+    "crowd": [
+      {
+        "fromM": 0,
+        "toM": 16654,
+        "perM": 0.07,
+        "rows": 1,
+        "flags": 0.03
+      },
+      {
+        "fromM": 0,
+        "toM": 170,
+        "perM": 1.3,
+        "rows": 3,
+        "name": "the start (J1, behind the barriers)",
+        "flags": 0.12,
+        "cheer": 0.8
+      },
+      {
+        "fromM": 170,
+        "toM": 400,
+        "perM": 0.45,
+        "rows": 2,
+        "name": "the lake loop's first stretch",
+        "flags": 0.03
+      },
+      {
+        "fromM": 2620,
+        "toM": 2770,
+        "perM": 0.45,
+        "rows": 2,
+        "name": "the lake loop's last stretch",
+        "flags": 0.03
+      },
+      {
+        "fromM": 2770,
+        "toM": 3110,
+        "perM": 1.3,
+        "rows": 3,
+        "name": "the finish (J1, behind the barriers; the way back's last 150 m)",
+        "flags": 0.12,
+        "cheer": 0.8
+      },
+      {
+        "fromM": 3110,
+        "toM": 3300,
+        "perM": 0.45,
+        "rows": 2,
+        "name": "the stick's first stretch",
+        "flags": 0.03
+      },
+      {
+        "fromM": 7200,
+        "toM": 9400,
+        "perM": 0.95,
+        "rows": 3,
+        "name": "the Altstadt and the Schloss",
+        "flags": 0.04
+      },
+      {
+        "fromM": 9400,
+        "toM": 9580,
+        "perM": 0.3,
+        "rows": 2,
+        "name": "Schlosswall",
+        "flags": 0.03
+      },
+      {
+        "fromM": 9580,
+        "toM": 10360,
+        "perM": 0.4,
+        "rows": 2,
+        "name": "the Hase",
+        "flags": 0.03
+      },
+      {
+        "fromM": 10360,
+        "toM": 14300,
+        "perM": 0.2,
+        "rows": 1,
+        "name": "the stick east",
+        "flags": 0.03
+      },
+      {
+        "fromM": 13300,
+        "toM": 13480,
+        "perM": 0.4,
+        "rows": 2,
+        "name": "Jakobuskirche",
+        "flags": 0.03
+      },
+      {
+        "fromM": 14300,
+        "toM": 14560,
+        "perM": 0.55,
+        "rows": 2,
+        "name": "J2, the east loop's junction",
+        "flags": 0.03
+      },
+      {
+        "fromM": 14560,
+        "toM": 16654,
+        "perM": 0.32,
+        "rows": 2,
+        "name": "the east loop",
+        "flags": 0.03
+      },
+      {
+        "fromM": 15950,
+        "toM": 16150,
+        "perM": 0.5,
+        "rows": 2,
+        "name": "the Felix Schoeller works",
+        "flags": 0.03
+      }
+    ],
+    "flags": [
+      [
+        "h",
+        "#000000",
+        "#dd0000",
+        "#ffce00"
+      ],
+      [
+        "h",
+        "#000000",
+        "#dd0000",
+        "#ffce00"
+      ],
+      [
+        "ns",
+        "#000000",
+        "#dd0000",
+        "#ffce00"
+      ],
+      [
+        "os",
+        "#ffffff",
+        "#d0021b"
+      ],
+      [
+        "os",
+        "#ffffff",
+        "#d0021b"
+      ],
+      [
+        "h",
+        "#5b2c83",
+        "#ffffff",
+        "#5b2c83"
+      ],
+      [
+        "h",
+        "#1d4f91",
+        "#f2b705",
+        "#1d4f91"
+      ],
+      [
+        "h",
+        "#f2b705",
+        "#f2b705",
+        "#f2b705"
+      ]
+    ],
+    "barriers": [
+      {
+        "fromM": 30,
+        "toM": 170
+      },
+      {
+        "fromM": 2770,
+        "toM": 2912
+      },
+      {
+        "fromM": 2968,
+        "toM": 3110
+      }
+    ],
+    "camps": [
+      {
+        "fromM": 20,
+        "toM": 260,
+        "perKm": 45,
+        "kinds": [
+          "tent",
+          "parasol",
+          "tent"
+        ]
+      },
+      {
+        "fromM": 2700,
+        "toM": 3150,
+        "perKm": 40,
+        "kinds": [
+          "tent",
+          "parasol",
+          "tent"
+        ]
+      }
+    ]
+  },
+  "qcAccept": [
+    {
+      "check": "road-floating",
+      "fromM": 9616,
+      "toM": 9990,
+      "why": "the Hase-Ufer-Weg on the Hase's quay wall (package H): the path's edge is over the walk's concrete plates and the wall the ends hero draws (os_ends_hase, 1.6 m to the wall 5.4 m out); the ground behind the wall falls to the river's basin (pondBanks slope 8) faster than the 1.5 m mesh can follow, under the plates. Measured on the mesh: the ground stays ≥0.5 m under the plates and, in front of the wall, under the water"
+    },
+    {
+      "check": "mesh-coarse",
+      "fromM": 9616,
+      "toM": 9630,
+      "why": "the Hase-Ufer-Weg on the Hase's quay wall (package H): the path's edge is over the walk's concrete plates and the wall the ends hero draws (os_ends_hase, 1.6 m to the wall 5.4 m out); the ground behind the wall falls to the river's basin (pondBanks slope 8) faster than the 1.5 m mesh can follow, under the plates. Measured on the mesh: the ground stays ≥0.5 m under the plates and, in front of the wall, under the water; here the quay wall's start, where E's scrub bank (slope 1.5) meets it"
+    },
+    {
+      "check": "mesh-coarse",
+      "fromM": 9970,
+      "toM": 9990,
+      "why": "the Hase-Ufer-Weg on the Hase's quay wall (package H): the path's edge is over the walk's concrete plates and the wall the ends hero draws (os_ends_hase, 1.6 m to the wall 5.4 m out); the ground behind the wall falls to the river's basin (pondBanks slope 8) faster than the 1.5 m mesh can follow, under the plates. Measured on the mesh: the ground stays ≥0.5 m under the plates and, in front of the wall, under the water; here the wall's end, where the path bends away from the river"
+    },
+    {
+      "check": "verge-step",
+      "fromM": 9840,
+      "toM": 9880,
+      "why": "the Hase-Ufer-Weg crosses Schlagvorder Straße at its arch bridge's north end: 6 m right of the path the ground steps from the street's abutment to the river under the arch (the arch's spandrels, os_ends_hase; package H)"
+    }
+  ],
+  "cityPaving": {
+    "stretches": [
+      {
+        "fromM": 7196,
+        "toM": 8146
+      },
+      {
+        "fromM": 8186,
+        "toM": 8474
+      }
+    ],
+    "reachM": 30,
+    "cellM": 3,
+    "note": "package K: Bocksmauer, Heger Straße, the Markt, the Domhof and the Domsfreiheit, An der Katharinenkirche: the setts run from house front to house front; the land grid's building and paved cells there drew as an olive verge with leaves"
+  },
+  "streetTrees": {
+    "crown": "clumps",
+    "palette": "autumn-de",
+    "note": "package K: lumpy four-clump crowns in a German street-tree stock's mid-October colours (city.js), in place of one icosahedron in poster yellows"
+  }
+}

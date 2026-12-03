@@ -38,8 +38,12 @@ export function makeRouteIndex(route, proj, cell = 40) {
   // [smooth-turns] a scene with roadAlign.turns eases its too-tight turns (core/road-align.js); others unchanged
   const turns = turnOptions(route);
   const smoothed = turns ? smoothTurns(route, xs, zs, turns) : null;
+  // [osnabrueck] a lollipop lap (catalog "retrace", js/routes.js) rides its stick back on its own 10 m samples, out of
+  // phase with the outbound ones, and every outbound mirror of an index (2·end − i) is a plain there-and-back's: the
+  // way back is never "the nearest route point" (the stick's outbound samples answer for it, as for a ghost)
+  const back = route.retrace ? (route.turnIdx || n) : Infinity;
   for (let i = 0; i < n; i++) {
-    if (ghost?.[i]) continue;
+    if (ghost?.[i] || i > back) continue;
     const p = { x: xs[i], z: zs[i] };
     const key = cellKey(Math.floor(p.x / cell), Math.floor(p.z / cell));
     let arr = grid.get(key);

@@ -53,6 +53,13 @@ Hero models that take ground (PLAN "Phipps Conservatory (giant)"):
   "clearAreas": [{"name", "poly": [[lat, lon], …], "land": <code>}]
                       ground a hero model takes: no map buildings, streets or paths (cut at the edge), trees or
                       street furniture inside; "land" paints its land-use code (6: plaza under a glasshouse)
+  "pondLevels": {"<way id>": <metres>, …}
+                      hill water whose level the DEM can't read (a river walled into a narrow channel: the z14 tiles
+                      average its banks and decks into it, and the median put the water at the path's height): the
+                      polygon is drawn as a pond at this level, flat or not (Osnabrück's Hase along the Hase-Ufer-Weg)
+  "deckBaseM": <metres>
+                      [osn-e] the base of the packed deck heights ((h - base) * 10 in a uint16; default 150). A city
+                      whose decks lie below 150 m (Osnabrück, ~65 m) sets it, or every deck is clamped onto the ground
 """
 import base64, bisect, io, json, math, os, sys, time, heapq, urllib.request
 import xml.etree.ElementTree as ET
@@ -69,6 +76,23 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CACHE = os.path.join(ROOT, 'tools', '.cache')
 UA = {'User-Agent': 'bikefree-city-builder/0.12 (personal project)'}
 UNIT = 2e-6          # coordinate unit in the data file (degrees); ±0.065° fits in Int16
+
+
+# [osn-f] the OSM tags a building kit can use (config "buildingTags": true): short keys, only those present.
+# "b" the building type (not "yes"), "mat" building:material, "rs" roof:shape, "rm" roof:material, "rc" roof:colour,
+# "bc" building:colour, "lv" building:levels, "rl" roof:levels, "ro" roof:orientation, "her" heritage
+BUILDING_TAGS = {'building': 'b', 'building:material': 'mat', 'roof:shape': 'rs', 'roof:material': 'rm', 'roof:colour': 'rc',
+                 'building:colour': 'bc', 'building:levels': 'lv', 'roof:levels': 'rl', 'roof:orientation': 'ro', 'heritage': 'her'}
+def building_tags(t):
+    out = {}
+    for k, short in BUILDING_TAGS.items():
+        v = t.get(k) or (t.get('building:part') if k == 'building' else None)
+        if not v or (k == 'building' and v in ('yes', 'part')): continue
+        if short in ('lv', 'rl'):
+            try: out[short] = round(float(v.split(';')[0].replace(',', '.')), 1)
+            except ValueError: continue
+        else: out[short] = v.strip().lower()[:24]
+    return out or None
 
 
 def http_get(url, pause=1.0):
@@ -154,13 +178,53 @@ MODES = {
 }
 
 
+FOLLOW_AREAS = False   # set by build() when a leg follows a line ([follow]): pedestrian squares join the graph
+
+
+def follow_leg(leg, nodes):
+    """[follow] (Osnabrück, 2 Dec 2026: a ride built from the user's run) A leg {"mode", "follow": {"gpx", "fromM", "toM"}}
+    traces that line: waypoints every 250 m along it, each on a node of the line itself (each snapped to the nearest node within its own reach), and the
+    path between them costs more the farther an edge strays from the line. Returns (the leg with its waypoints, near):
+    near(p) is a point's distance from the line in metres (a 25 m grid of the line's samples)."""
+    import re as _re
+    f = leg['follow']
+    ll = [(float(a_), float(b_)) for a_, b_ in _re.findall(r'lat="([\d.-]+)" lon="([\d.-]+)"', open(os.path.join(ROOT, f['gpx'])).read())]
+    cum = [0.0]
+    for p_, q_ in zip(ll, ll[1:]): cum.append(cum[-1] + hv(p_, q_))
+    a0, a1 = f.get('fromM', 0), f.get('toM', cum[-1])
+    line = [p_ for p_, m in zip(ll, cum) if a0 - 1 <= m <= a1 + 1]
+    ky, kx = 111320.0, 111320.0 * math.cos(math.radians(line[0][0]))
+    grid = {}
+    for p_ in line:   # (the line densified to ~3 m, in 25 m cells)
+        grid.setdefault((int(p_[1] * kx // 25), int(p_[0] * ky // 25)), []).append(p_)
+    dense = []
+    for p_, q_ in zip(line, line[1:]):
+        n_ = max(1, int(hv(p_, q_) / 3))
+        dense += [(p_[0] + (q_[0] - p_[0]) * j / n_, p_[1] + (q_[1] - p_[1]) * j / n_) for j in range(n_)]
+    grid = {}
+    for p_ in dense: grid.setdefault((int(p_[1] * kx // 25), int(p_[0] * ky // 25)), []).append(p_)
+    def near(p):
+        cx, cy = int(p[1] * kx // 25), int(p[0] * ky // 25); best = 75.0
+        for dx in (-1, 0, 1):
+            for dy in (-1, 0, 1):
+                for q_ in grid.get((cx + dx, cy + dy), ()):
+                    d_ = math.hypot((p[0] - q_[0]) * ky, (p[1] - q_[1]) * kx)
+                    if d_ < best: best = d_
+        return best
+    wps, acc = [['follow 0 m', *line[0]]], 0.0
+    for i in range(1, len(line)):
+        acc += hv(line[i - 1], line[i])
+        if acc >= 250 or i == len(line) - 1: wps.append([f'follow {a0 + sum(hv(line[j - 1], line[j]) for j in range(1, i + 1)):.0f} m', *line[i]]); acc = 0.0
+    return {**leg, 'waypoints': wps}, near
+
+
 class Router:
     def __init__(self, nodes, ways):
         self.nodes, self.ways = nodes, ways
         adj = {}
         for wid, (nd, t) in ways.items():
             h = t.get('highway')
-            if not h or h in BAN or t.get('area') == 'yes': continue
+            if not h or (h in BAN and not (FOLLOW_AREAS and h == 'construction')) or (t.get('area') == 'yes' and not (FOLLOW_AREAS and h == 'pedestrian')): continue   # ([follow] a way being rebuilt is ridden: the roads are closed for the ride)   # ([follow] a square's edge, ridden across)
             if t.get('access') in ('private', 'no') and h != 'cycleway': continue
             nd = [i for i in nd if i in nodes]
             for a, b in zip(nd, nd[1:]):
@@ -177,10 +241,11 @@ class Router:
         main = Counter(comp.values()).most_common(1)[0][0]
         self.adj, self.main = adj, {n for n, c in comp.items() if c == main}
 
-    def snap(self, p, name=None):
+    def snap(self, p, name=None, near=None):
         best = None
         for n in self.main:
             if name and not any(self.ways[w][1].get('name', '') == name for _, _, w in self.adj[n]): continue
+            if near is not None and hv(p, self.nodes[n]) < 120 and near(self.nodes[n]) > 4: continue   # ([follow] a node on the line itself)
             d = hv(p, self.nodes[n])
             if best is None or d < best[0]: best = (d, n)
         return best[1], best[0]
@@ -192,14 +257,17 @@ class Router:
         d = hv(self.nodes[a], self.nodes[b])
         self.adj[a].append((b, d, wid)); self.adj[b].append((a, d, wid))
 
-    def path(self, a, b, mode):
+    def path(self, a, b, mode, near=None):
         weights = MODES[mode]; dist = {a: 0}; prev = {}; pq = [(0, a)]
         while pq:
             c, u = heapq.heappop(pq)
             if u == b: break
             if c > dist[u]: continue
             for v, d, w in self.adj[u]:
-                nc = c + d * weights.get(self.ways[w][1]['highway'], 8)
+                # ([follow] a leg that follows a given line: an edge costs more the farther it strays from it — so the
+                #  path is the line's own streets, whatever kind they are)
+                k_ = weights.get(self.ways[w][1]['highway'], 8) if near is None else 1 + (near(self.nodes[v]) / 6) ** 2
+                nc = c + d * k_
                 if nc < dist.get(v, 1e18): dist[v] = nc; prev[v] = (u, w); heapq.heappush(pq, (nc, v))
         seq, wl = [b], []
         while seq[-1] != a:
@@ -214,13 +282,15 @@ class Router:
         for leg in legs:
             first = max(0, len(pts) - 1)
             snapped = []
+            near = None
+            if leg.get('follow'): leg, near = follow_leg(leg, self.nodes)
             for wp in leg['waypoints']:
-                n, d = self.snap((wp[1], wp[2]), wp[3] if len(wp) > 3 else None)
+                n, d = self.snap((wp[1], wp[2]), wp[3] if len(wp) > 3 else None, near)
                 if d > 25: print(f'  note: waypoint "{wp[0]}" snapped {d:.0f} m away')
                 snapped.append(n)
             if not pts: pts, wl = [snapped[0]], [None]; marks.append((leg['waypoints'][0][0], 0))
             for i in range(1, len(snapped)):
-                seq, ws = self.path(pts[-1], snapped[i], leg['mode'])
+                seq, ws = self.path(pts[-1], snapped[i], leg['mode'], near)
                 pts += seq[1:]; wl += ws
                 marks.append((leg['waypoints'][i][0], len(pts) - 1))
             if leg.get('ghost'): self.ghost_legs.append([first, len(pts) - 1])
@@ -315,6 +385,83 @@ def point_in(poly, x, y):
     return inside
 
 
+def snap_overlaps(kept, to_m, from_m, opts):
+    """[osn-g] city config `buildingOverlaps: {"snap": true, "minM2": 2}`: footprints of one height that overlap (OSM's
+    building:parts drawn over each other — the Ratsgymnasium's wings — or two neighbours a little over each other) are
+    drawn as walls inside walls under two roofs at one height, which flicker (clipping QC buildings-overlap). One of the
+    two is cut back to the other's wall: of every wall line of either (each footprint cut by the other's), the cut that
+    leaves less than minM2 of overlap and keeps the most of the footprint it cuts (at least half of it; a second cut if
+    one isn't enough). Pairs no cut can part are left as mapped. `to_m(ring)` → [(x, y)] metres; `from_m(pts)` → a
+    ring. Returns the number of footprints cut."""
+    rings = [to_m(b['ring']) for b in kept]
+    area = lambda P: abs(sum(P[i][0] * P[i - 1][1] - P[i - 1][0] * P[i][1] for i in range(len(P)))) / 2 if len(P) > 2 else 0.0
+    def bbox(P): xs = [p[0] for p in P]; ys = [p[1] for p in P]; return min(xs), min(ys), max(xs), max(ys)
+    def overlap(A, B, step=.5):
+        if len(A) < 3 or len(B) < 3: return 0.0
+        a, b = bbox(A), bbox(B)
+        x0, y0, x1, y1 = max(a[0], b[0]), max(a[1], b[1]), min(a[2], b[2]), min(a[3], b[3])
+        if x0 >= x1 or y0 >= y1: return 0.0
+        n, x = 0, x0 + step / 2
+        while x < x1:
+            y = y0 + step / 2
+            while y < y1:
+                if point_in(A, x, y) and point_in(B, x, y): n += 1
+                y += step
+            x += step
+        return n * step * step
+    def ccw(P): return sum(P[i - 1][0] * P[i][1] - P[i][0] * P[i - 1][1] for i in range(len(P))) > 0
+    def cut(A, a, b):
+        """A kept on the outer side of the wall line a→b (Sutherland–Hodgman against one half-plane), 5 cm off it."""
+        dx, dy = b[0] - a[0], b[1] - a[1]; L = math.hypot(dx, dy) or 1e-9
+        side = lambda p: ((p[0] - a[0]) * dy - (p[1] - a[1]) * dx) / L - .05   # > 0: outside a ccw ring's edge a→b
+        out = []
+        for i in range(len(A)):
+            p, q = A[i - 1], A[i]; sp, sq = side(p), side(q)
+            if sq >= 0:
+                if sp < 0: t = sp / (sp - sq); out.append((p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t))
+                out.append(q)
+            elif sp >= 0: t = sp / (sp - sq); out.append((p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t))
+        return out
+    def best_cut(A, B):
+        """The best single cut of A by one of B's wall lines: (overlap left, area kept, A')."""
+        Bc = B if ccw(B) else B[::-1]; best = None
+        for i in range(len(Bc)):
+            C = cut(A, Bc[i - 1], Bc[i])
+            if len(C) < 3: continue
+            r = (overlap(C, B), -area(C), C)
+            if best is None or r[:2] < best[:2]: best = r
+        return best
+    min_m2, same = opts.get('minM2', 2), lambda a, b: abs(a['h'] - b['h']) < .3 and abs(a['mh'] - b['mh']) < .3
+    grid = {}
+    for k, P in enumerate(rings):
+        x0, y0, x1, y1 = bbox(P)
+        for gx in range(int(x0 // 40), int(x1 // 40) + 1):
+            for gy in range(int(y0 // 40), int(y1 // 40) + 1): grid.setdefault((gx, gy), []).append(k)
+    pairs = set()
+    for cell in grid.values():
+        for i in cell:
+            for j in cell:
+                if i < j and same(kept[i], kept[j]): pairs.add((i, j))
+    moved = set()
+    for i, j in sorted(pairs):
+        if overlap(rings[i], rings[j]) < min_m2: continue
+        options = []
+        for s, o in ((i, j), (j, i)):
+            A0 = area(rings[s]); c1 = best_cut(rings[s], rings[o])
+            if not c1: continue
+            C = c1[2]
+            if c1[0] >= min_m2:   # one cut isn't enough (a corner): a second
+                c2 = best_cut(C, rings[o])
+                if c2: C = c2[2]
+            ov = overlap(C, rings[o])
+            if ov < min_m2 and area(C) > .5 * A0: options.append((A0 - area(C), s, C))
+        if not options: continue
+        _, s, C = min(options)
+        rings[s] = C; moved.add(s)
+    for k in moved: kept[k]['ring'] = from_m(rings[k])
+    return len(moved)
+
+
 # ---------------------------------------------------------------- main build
 def build(cid):
     cfg = json.load(open(os.path.join(ROOT, 'tools', 'city', f'{cid}.json')))
@@ -328,6 +475,8 @@ def build(cid):
 
     # 1. Route ------------------------------------------------------------------
     add_synthetic_ways(cfg, nodes, ways)   # [subway] paths the map doesn't have (a cycle path beside the T's tracks)
+    globals()['UNIT'] = cfg.get('unit', 2e-6)   # ([osnabrueck] a city wider than ±0.065° (Int16 at 2e-6°): a coarser unit, in the data as 'unit')
+    globals()['FOLLOW_AREAS'] = any(l_.get('follow') for l_ in cfg.get('legs', []))   # ([follow] see follow_leg)
     router = Router(nodes, ways)
     for lk in cfg.get('links', []): router.link(tuple(lk['from']), tuple(lk['to']), lk['name'])
     pts, wl, marks = router.build(cfg['legs'])
@@ -757,6 +906,8 @@ def build(cid):
         else:   # smaller than the DEM's pixels: just under its ring's ground
             level, span = rim[len(rim) // 4] - .25, 0.0
         if kind in ('fountain', 'pool'): level = min(level, rim[len(rim) // 4] - .3)   # a basin: its water under the ground round it
+        fixed_ = cfg.get('pondLevels', {}).get(str(wid_))   # (a level given: the DEM can't see this water)
+        if fixed_ is not None: level, span = float(fixed_), 0.0
         if flowing and span > 1.2: return None, f'a stream, not flat ({span:.1f} m)'
         if span > 3.0: return None, f'not flat ({span:.1f} m)'
         lp_ = xy[:-1] if xy[0] == xy[-1] else xy
@@ -872,11 +1023,16 @@ def build(cid):
         area = sum(sp[i][0] * sp[i - 1][1] - sp[i - 1][0] * sp[i][1] for i in range(len(sp))) / 2
         if abs(area) < 12: why.append('small'); continue
         ll = [((y / ky) + lat0, (x / kx) + lon0) for x, y in sp]
-        kept.append({'h': h, 'mh': min_h(t), 'kind': kind, 'ring': [q(*p) for p in ll], 'name': name if name in special or h >= tall else ''})
+        kept.append({'h': h, 'mh': min_h(t), 'kind': kind, 'ring': [q(*p) for p in ll], 'name': name if name in special or h >= tall else '',
+                     'tags': building_tags(t) if cfg.get('buildingTags') else None})
         poly(ll, 4)
     for name, ring in stadium_rings.items():
         stadiums.append({'name': name, **cfg['stadiums'][name], 'ring': [q(*p) for p in simplify(ring, 0.00001)]})
     print(f'  buildings: {len(kept)} kept ({sum(1 for b in kept if b["h"] >= tall)} tall), {len(stadiums)} stadiums')
+    if cfg.get('buildingOverlaps', {}).get('snap'):   # [osn-g] footprints of one height drawn over each other
+        n_ = snap_overlaps(kept, lambda R: [(lo * UNIT * kx, la * UNIT * ky) for la, lo in R],
+                           lambda P: [(round(y / ky / UNIT), round(x / kx / UNIT)) for x, y in P], cfg['buildingOverlaps'])
+        print(f'  buildings: {n_} footprints moved off a neighbour of the same height (buildingOverlaps)')
 
     # land grid → codes (water over everything; buildings don't hide water)
     land = list(img.tobytes())
@@ -949,6 +1105,10 @@ def build(cid):
         for n, h_ in hts.items(): deck.setdefault(n, h_)
     # pack streets: coords + optional deck heights (0 = on the ground)
     st_coords, st_starts, st_meta, st_deck = [], [], [], []
+    # [osn-e] deck heights are stored as (h - base) * 10 in a uint16: the base was a fixed 150 m, so a city below it
+    # (Osnabrück, ~65 m) lost every deck height (clamped to 0 = on the ground) and its bridges draped into the river.
+    # A city config's `deckBaseM` sets the base (written to the data as streets.deckBase; absent = 150, as before)
+    deck_base = cfg.get('deckBaseM', 150)
     # [road-align] ground streets: OSM jitter dropped and free corners rounded; junction nodes (shared by two or
     # more ways, or by the route) and the ends never move, so the street graph stays connected
     used = Counter(n for rec in streets for n in rec['nodes']); used.update(set(pts))
@@ -959,7 +1119,7 @@ def build(cid):
         if rec['bridge'] or not cfg.get('roundStreets', True) or len(nd) < 3:
             for n in nd:
                 st_coords += q(*nodes[n])
-                st_deck.append(round((deck[n] - 150) * 10) if rec['bridge'] and n in deck else 0)
+                st_deck.append(round((deck[n] - deck_base) * 10) if rec['bridge'] and n in deck else 0)
         else:
             fixed = [k in (0, len(nd) - 1) or used[n] > 1 for k, n in enumerate(nd)]
             locs = [loc(*nodes[n]) for n in nd]
@@ -1037,9 +1197,11 @@ def build(cid):
             'starts': pack_uint32([0] + list(__import__('itertools').accumulate(len(b['ring']) for b in kept))),
             'xy': pack_int16([v for b in kept for p in b['ring'] for v in p]),
             'names': {str(k): b['name'] for k, b in enumerate(kept) if b['name']},
+            # [osn-f] "buildingTags": the OSM tags that say how a building looks (material, roof, colours, levels, type), sparse by index
+            **({'tags': {str(k): b['tags'] for k, b in enumerate(kept) if b['tags']}} if cfg.get('buildingTags') else {}),
         },
         'stadiums': stadiums,
-        'streets': {'count': len(streets), 'meta': st_meta, 'starts': pack_uint32(st_starts), 'xy': pack_int16(st_coords), 'deck': pack_uint16(st_deck)},
+        'streets': {'count': len(streets), 'meta': st_meta, 'starts': pack_uint32(st_starts), 'xy': pack_int16(st_coords), 'deck': pack_uint16(st_deck), **({'deckBase': deck_base} if 'deckBaseM' in cfg else {})},
         'bridges': bridges,
         'rails': rails,
         'trees': pack_int16(trees),

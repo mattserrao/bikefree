@@ -1,814 +1,841 @@
 [
- {
-  "id": "yosemite",
-  "name": "Yosemite Valley Loop",
-  "park": "Yosemite National Park, California",
-  "file": "routes/parks/yosemite.gpx",
-  "outAndBack": false,
-  "expectedKm": [
-   17,
-   23
-  ],
-  "routing": {
-   "profile": "fastbike",
-   "expect_km": [
-    17,
-    23
-   ],
-   "waypoints": [
-    [
-     37.7432,
-     -119.597
+  {
+    "id": "yosemite",
+    "name": "Yosemite Valley Loop",
+    "park": "Yosemite National Park, California",
+    "file": "routes/parks/yosemite.gpx",
+    "outAndBack": false,
+    "expectedKm": [
+      17,
+      23
     ],
-    [
-     37.7245,
-     -119.637
-    ],
-    [
-     37.7166,
-     -119.664
-    ],
-    [
-     37.7172,
-     -119.6465
-    ],
-    [
-     37.7366,
-     -119.6029
-    ],
-    [
-     37.7376,
-     -119.5717
-    ]
-   ],
-   "pois": {
-    "El Capitan Meadow": [
-     37.7245,
-     -119.637
-    ],
-    "Bridalveil Fall": [
-     37.7172,
-     -119.6465
-    ]
-   }
+    "routing": {
+      "profile": "fastbike",
+      "expect_km": [
+        17,
+        23
+      ],
+      "waypoints": [
+        [
+          37.7432,
+          -119.597
+        ],
+        [
+          37.7245,
+          -119.637
+        ],
+        [
+          37.7166,
+          -119.664
+        ],
+        [
+          37.7172,
+          -119.6465
+        ],
+        [
+          37.7366,
+          -119.6029
+        ],
+        [
+          37.7376,
+          -119.5717
+        ]
+      ],
+      "pois": {
+        "El Capitan Meadow": [
+          37.7245,
+          -119.637
+        ],
+        "Bridalveil Fall": [
+          37.7172,
+          -119.6465
+        ]
+      }
+    },
+    "scene": "routes/scenes/yosemite.json",
+    "stage": "draft",
+    "retired": true,
+    "retiredNote": "Off the app (user, 25 Nov): only PGH, CNY, SKAN and Endless in Production; files kept for the tools and tests"
   },
-  "scene": "routes/scenes/yosemite.json",
-  "stage": "draft",
-  "retired": true,
-  "retiredNote": "Off the app (user, 25 Nov): only PGH, CNY, SKAN and Endless in Production; files kept for the tools and tests"
- },
- {
-  "id": "bigsur",
-  "name": "Big Sur · Bixby Bridge & Hurricane Point",
-  "park": "California Highway 1, Big Sur",
-  "file": "routes/parks/bigsur.gpx",
-  "outAndBack": true,
-  "expectedKm": [
-   56,
-   80
-  ],
-  "routing": {
-   "profile": "car-fast",
-   "expect_km": [
-    28,
-    40
-   ],
-   "waypoints": [
-    [
-     36.4985,
-     -121.9375
+  {
+    "id": "bigsur",
+    "name": "Big Sur · Bixby Bridge & Hurricane Point",
+    "park": "California Highway 1, Big Sur",
+    "file": "routes/parks/bigsur.gpx",
+    "outAndBack": true,
+    "expectedKm": [
+      56,
+      80
     ],
-    [
-     36.44,
-     -121.9215
-    ],
-    [
-     36.3716,
-     -121.9019
-    ],
-    [
-     36.306,
-     -121.88
-    ],
-    [
-     36.27,
-     -121.8075
-    ]
-   ],
-   "pois": {
-    "Bixby Bridge": [
-     36.3716,
-     -121.9019
-    ],
-    "Hurricane Point": [
-     36.3567,
-     -121.8985
-    ],
-    "Big Sur village": [
-     36.27,
-     -121.8075
-    ]
-   }
+    "routing": {
+      "profile": "car-fast",
+      "expect_km": [
+        28,
+        40
+      ],
+      "waypoints": [
+        [
+          36.4985,
+          -121.9375
+        ],
+        [
+          36.44,
+          -121.9215
+        ],
+        [
+          36.3716,
+          -121.9019
+        ],
+        [
+          36.306,
+          -121.88
+        ],
+        [
+          36.27,
+          -121.8075
+        ]
+      ],
+      "pois": {
+        "Bixby Bridge": [
+          36.3716,
+          -121.9019
+        ],
+        "Hurricane Point": [
+          36.3567,
+          -121.8985
+        ],
+        "Big Sur village": [
+          36.27,
+          -121.8075
+        ]
+      }
+    },
+    "scene": "routes/scenes/bigsur.json",
+    "stage": "production"
   },
-  "scene": "routes/scenes/bigsur.json",
-  "stage": "production"
- },
- {
-  "id": "goingtothesun",
-  "name": "Going-to-the-Sun Road",
-  "park": "Glacier National Park, Montana",
-  "file": "routes/parks/goingtothesun.gpx",
-  "outAndBack": true,
-  "expectedKm": [
-   140,
-   175
-  ],
-  "routing": {
-   "profile": "fastbike",
-   "expect_km": [
-    70,
-    87
-   ],
-   "waypoints": [
-    [
-     48.5297,
-     -113.98
+  {
+    "id": "goingtothesun",
+    "name": "Going-to-the-Sun Road",
+    "park": "Glacier National Park, Montana",
+    "file": "routes/parks/goingtothesun.gpx",
+    "outAndBack": true,
+    "expectedKm": [
+      140,
+      175
     ],
-    [
-     48.6178,
-     -113.877
-    ],
-    [
-     48.6797,
-     -113.8187
-    ],
-    [
-     48.6965,
-     -113.718
-    ],
-    [
-     48.6773,
-     -113.6529
-    ],
-    [
-     48.7449,
-     -113.4418
-    ]
-   ],
-   "pois": {
-    "Avalanche Creek": [
-     48.6797,
-     -113.8187
-    ],
-    "Logan Pass": [
-     48.6965,
-     -113.718
-    ],
-    "Jackson Glacier Overlook": [
-     48.6773,
-     -113.6529
-    ],
-    "Sun Point": [
-     48.6765,
-     -113.611
-    ],
-    "Rising Sun": [
-     48.6946,
-     -113.519
-    ],
-    "St. Mary": [
-     48.7472,
-     -113.4389
-    ],
-    "Lake McDonald Lodge": [
-     48.617,
-     -113.878
-    ],
-    "Apgar": [
-     48.528,
-     -113.984
-    ]
-   },
-   "profile_opts": {
-    "cliff_m": 200,
-    "bridge_m": 400,
-    "smooth_m": 400
-   }
+    "routing": {
+      "profile": "fastbike",
+      "expect_km": [
+        70,
+        87
+      ],
+      "waypoints": [
+        [
+          48.5297,
+          -113.98
+        ],
+        [
+          48.6178,
+          -113.877
+        ],
+        [
+          48.6797,
+          -113.8187
+        ],
+        [
+          48.6965,
+          -113.718
+        ],
+        [
+          48.6773,
+          -113.6529
+        ],
+        [
+          48.7449,
+          -113.4418
+        ]
+      ],
+      "pois": {
+        "Avalanche Creek": [
+          48.6797,
+          -113.8187
+        ],
+        "Logan Pass": [
+          48.6965,
+          -113.718
+        ],
+        "Jackson Glacier Overlook": [
+          48.6773,
+          -113.6529
+        ],
+        "Sun Point": [
+          48.6765,
+          -113.611
+        ],
+        "Rising Sun": [
+          48.6946,
+          -113.519
+        ],
+        "St. Mary": [
+          48.7472,
+          -113.4389
+        ],
+        "Lake McDonald Lodge": [
+          48.617,
+          -113.878
+        ],
+        "Apgar": [
+          48.528,
+          -113.984
+        ]
+      },
+      "profile_opts": {
+        "cliff_m": 200,
+        "bridge_m": 400,
+        "smooth_m": 400
+      }
+    },
+    "scene": "routes/scenes/goingtothesun.json",
+    "stage": "production"
   },
-  "scene": "routes/scenes/goingtothesun.json",
-  "stage": "production"
- },
- {
-  "id": "zion",
-  "name": "Zion Canyon Scenic Drive",
-  "park": "Zion National Park, Utah",
-  "file": "routes/parks/zion.gpx",
-  "outAndBack": true,
-  "expectedKm": [
-   20,
-   32
-  ],
-  "routing": {
-   "profile": "fastbike",
-   "expect_km": [
-    10,
-    16
-   ],
-   "waypoints": [
-    [
-     37.2002,
-     -112.9868
+  {
+    "id": "zion",
+    "name": "Zion Canyon Scenic Drive",
+    "park": "Zion National Park, Utah",
+    "file": "routes/parks/zion.gpx",
+    "outAndBack": true,
+    "expectedKm": [
+      20,
+      32
     ],
-    [
-     37.2508,
-     -112.957
-    ],
-    [
-     37.2849,
-     -112.9478
-    ]
-   ],
-   "pois": {
-    "Zion Lodge": [
-     37.2508,
-     -112.957
-    ],
-    "Temple of Sinawava": [
-     37.2849,
-     -112.9478
-    ]
-   }
+    "routing": {
+      "profile": "fastbike",
+      "expect_km": [
+        10,
+        16
+      ],
+      "waypoints": [
+        [
+          37.2002,
+          -112.9868
+        ],
+        [
+          37.2508,
+          -112.957
+        ],
+        [
+          37.2849,
+          -112.9478
+        ]
+      ],
+      "pois": {
+        "Zion Lodge": [
+          37.2508,
+          -112.957
+        ],
+        "Temple of Sinawava": [
+          37.2849,
+          -112.9478
+        ]
+      }
+    },
+    "scene": "routes/scenes/zion.json",
+    "stage": "draft",
+    "retired": true,
+    "retiredNote": "Off the app (user, 25 Nov): only PGH, CNY, SKAN and Endless in Production; files kept for the tools and tests"
   },
-  "scene": "routes/scenes/zion.json",
-  "stage": "draft",
-  "retired": true,
-  "retiredNote": "Off the app (user, 25 Nov): only PGH, CNY, SKAN and Endless in Production; files kept for the tools and tests"
- },
- {
-  "id": "route28",
-  "name": "Route 28 · Old Forge to Eighth Lake",
-  "park": "Fulton Chain of Lakes, Adirondacks, New York",
-  "file": "routes/parks/route28.gpx",
-  "outAndBack": true,
-  "expectedKm": [
-   44,
-   68
-  ],
-  "routing": {
-   "profile": "car-fast",
-   "expect_km": [
-    22,
-    34
-   ],
-   "waypoints": [
-    [
-     43.7108,
-     -74.9733
+  {
+    "id": "route28",
+    "name": "Route 28 · Old Forge to Eighth Lake",
+    "park": "Fulton Chain of Lakes, Adirondacks, New York",
+    "file": "routes/parks/route28.gpx",
+    "outAndBack": true,
+    "expectedKm": [
+      44,
+      68
     ],
-    [
-     43.7686,
-     -74.8181
-    ],
-    [
-     43.7475,
-     -74.7925
-    ],
-    [
-     43.74,
-     -74.755
-    ],
-    [
-     43.769,
-     -74.71
-    ]
-   ],
-   "pois": {
-    "Old Forge": [
-     43.7108,
-     -74.9733
-    ],
-    "Eagle Bay": [
-     43.7686,
-     -74.8181
-    ],
-    "Inlet": [
-     43.7475,
-     -74.7925
-    ],
-    "Seventh Lake": [
-     43.74,
-     -74.755
-    ],
-    "Eighth Lake": [
-     43.769,
-     -74.71
-    ]
-   }
+    "routing": {
+      "profile": "car-fast",
+      "expect_km": [
+        22,
+        34
+      ],
+      "waypoints": [
+        [
+          43.7108,
+          -74.9733
+        ],
+        [
+          43.7686,
+          -74.8181
+        ],
+        [
+          43.7475,
+          -74.7925
+        ],
+        [
+          43.74,
+          -74.755
+        ],
+        [
+          43.769,
+          -74.71
+        ]
+      ],
+      "pois": {
+        "Old Forge": [
+          43.7108,
+          -74.9733
+        ],
+        "Eagle Bay": [
+          43.7686,
+          -74.8181
+        ],
+        "Inlet": [
+          43.7475,
+          -74.7925
+        ],
+        "Seventh Lake": [
+          43.74,
+          -74.755
+        ],
+        "Eighth Lake": [
+          43.769,
+          -74.71
+        ]
+      }
+    },
+    "scene": "routes/scenes/route28.json",
+    "stage": "draft",
+    "retired": true,
+    "retiredNote": "Off the app (user, 25 Nov): only PGH, CNY, SKAN and Endless in Production; files kept for the tools and tests"
   },
-  "scene": "routes/scenes/route28.json",
-  "stage": "draft",
-  "retired": true,
-  "retiredNote": "Off the app (user, 25 Nov): only PGH, CNY, SKAN and Endless in Production; files kept for the tools and tests"
- },
- {
-  "id": "pittsburgh",
-  "name": "Pittsburgh · Three Rivers Loop",
-  "park": "Pittsburgh, Pennsylvania",
-  "file": "routes/cities/pittsburgh.gpx",
-  "outAndBack": false,
-  "expectedKm": [
-   26,
-   32
-  ],
-  "scene": "routes/scenes/pittsburgh.json",
-  "network": "routes/cities/pittsburgh-network.json",
-  "eleSmoothM": 10,
-  "retired": true
- },
- {
-  "id": "pittsburgh-allegheny",
-  "name": "Pittsburgh · The Allegheny & Troy Hill",
-  "park": "Pittsburgh, Pennsylvania",
-  "file": "routes/cities/pittsburgh-allegheny.gpx",
-  "outAndBack": false,
-  "expectedKm": [
-   14,
-   18
-  ],
-  "scene": "routes/scenes/pittsburgh-allegheny.json",
-  "eleSmoothM": 10,
-  "area": "pittsburgh",
-  "retired": true
- },
- {
-  "id": "pittsburgh-westend",
-  "name": "Pittsburgh · The West End & Elliott",
-  "park": "Pittsburgh, Pennsylvania",
-  "file": "routes/cities/pittsburgh-westend.gpx",
-  "outAndBack": false,
-  "expectedKm": [
-   3,
-   6
-  ],
-  "scene": "routes/scenes/pittsburgh-westend.json",
-  "eleSmoothM": 10,
-  "area": "pittsburgh",
-  "retired": true
- },
- {
-  "id": "pittsburgh-oakland",
-  "name": "Pittsburgh · Oakland & Schenley Park",
-  "park": "Pittsburgh, Pennsylvania",
-  "file": "routes/cities/pittsburgh-oakland.gpx",
-  "outAndBack": false,
-  "expectedKm": [
-   12,
-   16
-  ],
-  "scene": "routes/scenes/pittsburgh-oakland.json",
-  "eleSmoothM": 10,
-  "area": "pittsburgh",
-  "retired": true
- },
- {
-  "id": "pittsburgh-polish",
-  "name": "Pittsburgh · Polish Hill, Bloomfield & the Oakland crosstown",
-  "park": "Pittsburgh, Pennsylvania",
-  "file": "routes/cities/pittsburgh-polish.gpx",
-  "outAndBack": false,
-  "expectedKm": [
-   9,
-   13
-  ],
-  "scene": "routes/scenes/pittsburgh-polish.json",
-  "eleSmoothM": 10,
-  "area": "pittsburgh",
-  "retired": true
- },
- {
-  "id": "pittsburgh-homestead",
-  "name": "Pittsburgh · The Great Allegheny Passage & Homestead",
-  "park": "Pittsburgh, Pennsylvania",
-  "file": "routes/cities/pittsburgh-homestead.gpx",
-  "outAndBack": false,
-  "expectedKm": [
-   24,
-   28
-  ],
-  "scene": "routes/scenes/pittsburgh-homestead.json",
-  "eleSmoothM": 10,
-  "area": "pittsburgh",
-  "retired": true
- },
- {
-  "id": "pittsburgh-northside",
-  "name": "Pittsburgh · The North Side",
-  "park": "Pittsburgh, Pennsylvania",
-  "file": "routes/cities/pittsburgh-northside.gpx",
-  "outAndBack": false,
-  "expectedKm": [
-   21,
-   26
-  ],
-  "scene": "routes/scenes/pittsburgh-northside.json",
-  "eleSmoothM": 10,
-  "area": "pittsburgh",
-  "retired": true
- },
- {
-  "id": "pittsburgh-eastend",
-  "name": "Pittsburgh · The East End: Highland Park, East Liberty & Squirrel Hill",
-  "park": "Pittsburgh, Pennsylvania",
-  "file": "routes/cities/pittsburgh-eastend.gpx",
-  "outAndBack": false,
-  "expectedKm": [
-   24,
-   28
-  ],
-  "scene": "routes/scenes/pittsburgh-eastend.json",
-  "eleSmoothM": 10,
-  "area": "pittsburgh",
-  "retired": true
- },
- {
-  "id": "pittsburgh-slopes",
-  "name": "Pittsburgh · The South Side Slopes, Mount Washington & the Dirty Dozen south",
-  "park": "Pittsburgh, Pennsylvania",
-  "file": "routes/cities/pittsburgh-slopes.gpx",
-  "outAndBack": false,
-  "expectedKm": [
-   22,
-   27
-  ],
-  "scene": "routes/scenes/pittsburgh-slopes.json",
-  "eleSmoothM": 10,
-  "area": "pittsburgh",
-  "retired": true
- },
- {
-  "id": "pittsburgh-subway",
-  "name": "Pittsburgh · The subway: North Side to Gateway",
-  "park": "Pittsburgh, Pennsylvania",
-  "file": "routes/cities/pittsburgh-subway.gpx",
-  "outAndBack": false,
-  "expectedKm": [
-   3,
-   4
-  ],
-  "scene": "routes/scenes/pittsburgh-subway.json",
-  "eleSmoothM": 10,
-  "area": "pittsburgh",
-  "retired": true
- },
- {
-  "id": "alpedhuez",
-  "name": "Alpe d'Huez · Tour Stage 19",
-  "park": "Gap → Alpe d'Huez, French Alps (Tour de France 2026)",
-  "file": "routes/parks/alpedhuez.gpx",
-  "outAndBack": false,
-  "oneWay": true,
-  "expectedKm": [
-   126,
-   130
-  ],
-  "routing": {
-   "profile": "fastbike",
-   "expect_km": [
-    126,
-    130
-   ],
-   "waypoints": [
-    [
-     44.57969,
-     6.08206
-    ],
-    [
-     44.61127,
-     6.08075
-    ],
-    [
-     44.66015,
-     6.08425
-    ],
-    [
-     44.6836,
-     6.0663
-    ],
-    [
-     44.69166,
-     6.04898
-    ],
-    [
-     44.69652,
-     6.01515
-    ],
-    [
-     44.69469,
-     6.01357
-    ],
-    [
-     44.69555,
-     6.01167
-    ],
-    [
-     44.69791,
-     6.0005
-    ],
-    [
-     44.69289,
-     5.98379
-    ],
-    [
-     44.68128,
-     5.95675
-    ],
-    [
-     44.68554,
-     5.9476
-    ],
-    [
-     44.70073,
-     5.92933
-    ],
-    [
-     44.71621,
-     5.91692
-    ],
-    [
-     44.73049,
-     5.89812
-    ],
-    [
-     44.74695,
-     5.88648
-    ],
-    [
-     44.76254,
-     5.88887
-    ],
-    [
-     44.77618,
-     5.89877
-    ],
-    [
-     44.79426,
-     5.91029
-    ],
-    [
-     44.81691,
-     5.90803
-    ],
-    [
-     44.81914,
-     5.94065
-    ],
-    [
-     44.83185,
-     5.91646
-    ],
-    [
-     44.84008,
-     5.87664
-    ],
-    [
-     44.85993,
-     5.86183
-    ],
-    [
-     44.87873,
-     5.82791
-    ],
-    [
-     44.88811,
-     5.83771
-    ],
-    [
-     44.89435,
-     5.85864
-    ],
-    [
-     44.89498,
-     5.85904
-    ],
-    [
-     44.89651,
-     5.86002
-    ],
-    [
-     44.89814,
-     5.86307
-    ],
-    [
-     44.8965,
-     5.86607
-    ],
-    [
-     44.89451,
-     5.86836
-    ],
-    [
-     44.89772,
-     5.89616
-    ],
-    [
-     44.90033,
-     5.94384
-    ],
-    [
-     44.93684,
-     5.97398
-    ],
-    [
-     44.9705,
-     5.95965
-    ],
-    [
-     44.98482,
-     5.96751
-    ],
-    [
-     44.98613,
-     5.9705
-    ],
-    [
-     44.98792,
-     5.96872
-    ],
-    [
-     44.99028,
-     5.96594
-    ],
-    [
-     44.99152,
-     5.96859
-    ],
-    [
-     44.99403,
-     5.96643
-    ],
-    [
-     44.99537,
-     5.96646
-    ],
-    [
-     44.99613,
-     5.97111
-    ],
-    [
-     44.99621,
-     5.97241
-    ],
-    [
-     45.00935,
-     5.96765
-    ],
-    [
-     45.02925,
-     5.97401
-    ],
-    [
-     45.05148,
-     5.9885
-    ],
-    [
-     45.07244,
-     6.01141
-    ],
-    [
-     45.06308,
-     6.0249
-    ],
-    [
-     45.0623,
-     6.02548
-    ],
-    [
-     45.06088,
-     6.02657
-    ],
-    [
-     45.0581,
-     6.02867
-    ],
-    [
-     45.05583,
-     6.02967
-    ],
-    [
-     45.0549,
-     6.0324
-    ],
-    [
-     45.05687,
-     6.03474
-    ],
-    [
-     45.06561,
-     6.03999
-    ],
-    [
-     45.06768,
-     6.04447
-    ],
-    [
-     45.07495,
-     6.0478
-    ],
-    [
-     45.07707,
-     6.05338
-    ],
-    [
-     45.08006,
-     6.0565
-    ],
-    [
-     45.09043,
-     6.05848
-    ],
-    [
-     45.0927,
-     6.06478
-    ],
-    [
-     45.09309,
-     6.0682
-    ],
-    [
-     45.0925,
-     6.07167
-    ],
-    [
-     45.09407,
-     6.07116
-    ]
-   ],
-   "pois": {
-    "Col Bayard": [
-     44.61127,
-     6.08075
-    ],
-    "Col du Noyer": [
-     44.69289,
-     5.98379
-    ],
-    "Le Périer": [
-     44.93684,
-     5.97398
-    ],
-    "Col d'Ornon": [
-     45.00935,
-     5.96765
-    ],
-    "Le Bourg-d'Oisans": [
-     45.0623,
-     6.02548
-    ],
-    "Alpe d'Huez finish": [
-     45.09407,
-     6.07116
-    ]
-   },
-   "profile_opts": {
-    "smooth_m": 200,
-    "max_grade": 13
-   }
+  {
+    "id": "pittsburgh",
+    "name": "Pittsburgh · Three Rivers Loop",
+    "park": "Pittsburgh, Pennsylvania",
+    "file": "routes/cities/pittsburgh.gpx",
+    "outAndBack": false,
+    "expectedKm": [
+      26,
+      32
+    ],
+    "scene": "routes/scenes/pittsburgh.json",
+    "network": "routes/cities/pittsburgh-network.json",
+    "eleSmoothM": 10,
+    "retired": true
   },
-  "scene": "routes/scenes/alpedhuez.json",
-  "stage": "production"
- },
- {
-  "id": "hetchhetchy",
-  "name": "Hetch Hetchy · Round the Reservoir",
-  "park": "Hetch Hetchy, Yosemite National Park, California",
-  "file": "routes/parks/hetchhetchy.gpx",
-  "lapLoop": true,
-  "expectedKm": [
-   28,
-   34
-  ],
-  "note": "user, 30 Nov 2026: a single route round the reservoir and over the dam; an invented full loop (Hetch Hetchy Road's last stretch, O'Shaughnessy Dam, the real north-shore trail past Tueeulala and Wapama Falls, then an invented shore path round the head and back along the roadless south shore), ridden in laps. Built by tools/build_hetchhetchy.py",
-  "scene": "routes/scenes/hetchhetchy.json",
-  "stage": "production",
-  "routing": {
-   "pois": {
-    "O'Shaughnessy Dam": [
-     37.9469,
-     -119.7883
+  {
+    "id": "pittsburgh-allegheny",
+    "name": "Pittsburgh · The Allegheny & Troy Hill",
+    "park": "Pittsburgh, Pennsylvania",
+    "file": "routes/cities/pittsburgh-allegheny.gpx",
+    "outAndBack": false,
+    "expectedKm": [
+      14,
+      18
     ],
-    "Tueeulala Falls": [
-     37.9618,
-     -119.7706
+    "scene": "routes/scenes/pittsburgh-allegheny.json",
+    "eleSmoothM": 10,
+    "area": "pittsburgh",
+    "retired": true
+  },
+  {
+    "id": "pittsburgh-westend",
+    "name": "Pittsburgh · The West End & Elliott",
+    "park": "Pittsburgh, Pennsylvania",
+    "file": "routes/cities/pittsburgh-westend.gpx",
+    "outAndBack": false,
+    "expectedKm": [
+      3,
+      6
     ],
-    "Wapama Falls": [
-     37.9663,
-     -119.7655
+    "scene": "routes/scenes/pittsburgh-westend.json",
+    "eleSmoothM": 10,
+    "area": "pittsburgh",
+    "retired": true
+  },
+  {
+    "id": "pittsburgh-oakland",
+    "name": "Pittsburgh · Oakland & Schenley Park",
+    "park": "Pittsburgh, Pennsylvania",
+    "file": "routes/cities/pittsburgh-oakland.gpx",
+    "outAndBack": false,
+    "expectedKm": [
+      12,
+      16
     ],
-    "Head of the reservoir": [
-     37.917,
-     -119.6631
-    ]
-   }
+    "scene": "routes/scenes/pittsburgh-oakland.json",
+    "eleSmoothM": 10,
+    "area": "pittsburgh",
+    "retired": true
+  },
+  {
+    "id": "pittsburgh-polish",
+    "name": "Pittsburgh · Polish Hill, Bloomfield & the Oakland crosstown",
+    "park": "Pittsburgh, Pennsylvania",
+    "file": "routes/cities/pittsburgh-polish.gpx",
+    "outAndBack": false,
+    "expectedKm": [
+      9,
+      13
+    ],
+    "scene": "routes/scenes/pittsburgh-polish.json",
+    "eleSmoothM": 10,
+    "area": "pittsburgh",
+    "retired": true
+  },
+  {
+    "id": "pittsburgh-homestead",
+    "name": "Pittsburgh · The Great Allegheny Passage & Homestead",
+    "park": "Pittsburgh, Pennsylvania",
+    "file": "routes/cities/pittsburgh-homestead.gpx",
+    "outAndBack": false,
+    "expectedKm": [
+      24,
+      28
+    ],
+    "scene": "routes/scenes/pittsburgh-homestead.json",
+    "eleSmoothM": 10,
+    "area": "pittsburgh",
+    "retired": true
+  },
+  {
+    "id": "pittsburgh-northside",
+    "name": "Pittsburgh · The North Side",
+    "park": "Pittsburgh, Pennsylvania",
+    "file": "routes/cities/pittsburgh-northside.gpx",
+    "outAndBack": false,
+    "expectedKm": [
+      21,
+      26
+    ],
+    "scene": "routes/scenes/pittsburgh-northside.json",
+    "eleSmoothM": 10,
+    "area": "pittsburgh",
+    "retired": true
+  },
+  {
+    "id": "pittsburgh-eastend",
+    "name": "Pittsburgh · The East End: Highland Park, East Liberty & Squirrel Hill",
+    "park": "Pittsburgh, Pennsylvania",
+    "file": "routes/cities/pittsburgh-eastend.gpx",
+    "outAndBack": false,
+    "expectedKm": [
+      24,
+      28
+    ],
+    "scene": "routes/scenes/pittsburgh-eastend.json",
+    "eleSmoothM": 10,
+    "area": "pittsburgh",
+    "retired": true
+  },
+  {
+    "id": "pittsburgh-slopes",
+    "name": "Pittsburgh · The South Side Slopes, Mount Washington & the Dirty Dozen south",
+    "park": "Pittsburgh, Pennsylvania",
+    "file": "routes/cities/pittsburgh-slopes.gpx",
+    "outAndBack": false,
+    "expectedKm": [
+      22,
+      27
+    ],
+    "scene": "routes/scenes/pittsburgh-slopes.json",
+    "eleSmoothM": 10,
+    "area": "pittsburgh",
+    "retired": true
+  },
+  {
+    "id": "pittsburgh-subway",
+    "name": "Pittsburgh · The subway: North Side to Gateway",
+    "park": "Pittsburgh, Pennsylvania",
+    "file": "routes/cities/pittsburgh-subway.gpx",
+    "outAndBack": false,
+    "expectedKm": [
+      3,
+      4
+    ],
+    "scene": "routes/scenes/pittsburgh-subway.json",
+    "eleSmoothM": 10,
+    "area": "pittsburgh",
+    "retired": true
+  },
+  {
+    "id": "alpedhuez",
+    "name": "Alpe d'Huez · Tour Stage 19",
+    "park": "Gap → Alpe d'Huez, French Alps (Tour de France 2026)",
+    "file": "routes/parks/alpedhuez.gpx",
+    "outAndBack": false,
+    "oneWay": true,
+    "expectedKm": [
+      126,
+      130
+    ],
+    "routing": {
+      "profile": "fastbike",
+      "expect_km": [
+        126,
+        130
+      ],
+      "waypoints": [
+        [
+          44.57969,
+          6.08206
+        ],
+        [
+          44.61127,
+          6.08075
+        ],
+        [
+          44.66015,
+          6.08425
+        ],
+        [
+          44.6836,
+          6.0663
+        ],
+        [
+          44.69166,
+          6.04898
+        ],
+        [
+          44.69652,
+          6.01515
+        ],
+        [
+          44.69469,
+          6.01357
+        ],
+        [
+          44.69555,
+          6.01167
+        ],
+        [
+          44.69791,
+          6.0005
+        ],
+        [
+          44.69289,
+          5.98379
+        ],
+        [
+          44.68128,
+          5.95675
+        ],
+        [
+          44.68554,
+          5.9476
+        ],
+        [
+          44.70073,
+          5.92933
+        ],
+        [
+          44.71621,
+          5.91692
+        ],
+        [
+          44.73049,
+          5.89812
+        ],
+        [
+          44.74695,
+          5.88648
+        ],
+        [
+          44.76254,
+          5.88887
+        ],
+        [
+          44.77618,
+          5.89877
+        ],
+        [
+          44.79426,
+          5.91029
+        ],
+        [
+          44.81691,
+          5.90803
+        ],
+        [
+          44.81914,
+          5.94065
+        ],
+        [
+          44.83185,
+          5.91646
+        ],
+        [
+          44.84008,
+          5.87664
+        ],
+        [
+          44.85993,
+          5.86183
+        ],
+        [
+          44.87873,
+          5.82791
+        ],
+        [
+          44.88811,
+          5.83771
+        ],
+        [
+          44.89435,
+          5.85864
+        ],
+        [
+          44.89498,
+          5.85904
+        ],
+        [
+          44.89651,
+          5.86002
+        ],
+        [
+          44.89814,
+          5.86307
+        ],
+        [
+          44.8965,
+          5.86607
+        ],
+        [
+          44.89451,
+          5.86836
+        ],
+        [
+          44.89772,
+          5.89616
+        ],
+        [
+          44.90033,
+          5.94384
+        ],
+        [
+          44.93684,
+          5.97398
+        ],
+        [
+          44.9705,
+          5.95965
+        ],
+        [
+          44.98482,
+          5.96751
+        ],
+        [
+          44.98613,
+          5.9705
+        ],
+        [
+          44.98792,
+          5.96872
+        ],
+        [
+          44.99028,
+          5.96594
+        ],
+        [
+          44.99152,
+          5.96859
+        ],
+        [
+          44.99403,
+          5.96643
+        ],
+        [
+          44.99537,
+          5.96646
+        ],
+        [
+          44.99613,
+          5.97111
+        ],
+        [
+          44.99621,
+          5.97241
+        ],
+        [
+          45.00935,
+          5.96765
+        ],
+        [
+          45.02925,
+          5.97401
+        ],
+        [
+          45.05148,
+          5.9885
+        ],
+        [
+          45.07244,
+          6.01141
+        ],
+        [
+          45.06308,
+          6.0249
+        ],
+        [
+          45.0623,
+          6.02548
+        ],
+        [
+          45.06088,
+          6.02657
+        ],
+        [
+          45.0581,
+          6.02867
+        ],
+        [
+          45.05583,
+          6.02967
+        ],
+        [
+          45.0549,
+          6.0324
+        ],
+        [
+          45.05687,
+          6.03474
+        ],
+        [
+          45.06561,
+          6.03999
+        ],
+        [
+          45.06768,
+          6.04447
+        ],
+        [
+          45.07495,
+          6.0478
+        ],
+        [
+          45.07707,
+          6.05338
+        ],
+        [
+          45.08006,
+          6.0565
+        ],
+        [
+          45.09043,
+          6.05848
+        ],
+        [
+          45.0927,
+          6.06478
+        ],
+        [
+          45.09309,
+          6.0682
+        ],
+        [
+          45.0925,
+          6.07167
+        ],
+        [
+          45.09407,
+          6.07116
+        ]
+      ],
+      "pois": {
+        "Col Bayard": [
+          44.61127,
+          6.08075
+        ],
+        "Col du Noyer": [
+          44.69289,
+          5.98379
+        ],
+        "Le Périer": [
+          44.93684,
+          5.97398
+        ],
+        "Col d'Ornon": [
+          45.00935,
+          5.96765
+        ],
+        "Le Bourg-d'Oisans": [
+          45.0623,
+          6.02548
+        ],
+        "Alpe d'Huez finish": [
+          45.09407,
+          6.07116
+        ]
+      },
+      "profile_opts": {
+        "smooth_m": 200,
+        "max_grade": 13
+      }
+    },
+    "scene": "routes/scenes/alpedhuez.json",
+    "stage": "production"
+  },
+  {
+    "id": "hetchhetchy",
+    "name": "Hetch Hetchy · Round the Reservoir",
+    "park": "Hetch Hetchy, Yosemite National Park, California",
+    "file": "routes/parks/hetchhetchy.gpx",
+    "lapLoop": true,
+    "expectedKm": [
+      28,
+      34
+    ],
+    "note": "user, 30 Nov 2026: a single route round the reservoir and over the dam; an invented full loop (Hetch Hetchy Road's last stretch, O'Shaughnessy Dam, the real north-shore trail past Tueeulala and Wapama Falls, then an invented shore path round the head and back along the roadless south shore), ridden in laps. Built by tools/build_hetchhetchy.py",
+    "scene": "routes/scenes/hetchhetchy.json",
+    "stage": "production",
+    "routing": {
+      "pois": {
+        "O'Shaughnessy Dam": [
+          37.9469,
+          -119.7883
+        ],
+        "Tueeulala Falls": [
+          37.9618,
+          -119.7706
+        ],
+        "Wapama Falls": [
+          37.9663,
+          -119.7655
+        ],
+        "Head of the reservoir": [
+          37.917,
+          -119.6631
+        ]
+      }
+    }
+  },
+  {
+    "id": "osnabrueck",
+    "name": "Osnabrück",
+    "park": "Osnabrück, Lower Saxony, Germany",
+    "file": "routes/parks/osnabrueck.gpx",
+    "expectedKm": [
+      28,
+      29
+    ],
+    "routing": {
+      "profile": "trekking",
+      "expect_km": [
+        28,
+        29
+      ],
+      "waypoints": [],
+      "note": "built by tools/build_osnabrueck.py (the user run, map-matched with BRouter), not build_park_routes.py"
+    },
+    "scene": "routes/scenes/osnabrueck.json",
+    "stage": "draft",
+    "eleSmoothM": 10,
+    "lapLoop": true,
+    "retrace": {
+      "turnM": 16654,
+      "loopM": 2240
+    }
   }
- }
 ]

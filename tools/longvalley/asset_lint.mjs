@@ -11,6 +11,7 @@
 //   names     no asset name in two kits (they load into one namespace)
 //
 //   node tools/longvalley/asset_lint.mjs
+//   node tools/longvalley/asset_lint.mjs models/osnabrueck/ends.json …   (any kits: a route scene's, docs/osnabrueck/AGENTS.md)
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
@@ -28,14 +29,15 @@ export const RANGE = { lv_lighthouse: [20, 45], lv_boat: [1.5, 12], lv_gate: [2,
 
 const unpack = (b64, T) => { const b = Buffer.from(b64, 'base64'); return new T(b.buffer, b.byteOffset, b.byteLength / T.BYTES_PER_ELEMENT); };
 
-export function lintKits() {
+export function lintKits(files = null) {
   const dir = ROOT + 'models/longvalley/', findings = [], stats = [];
+  const list = files ? files.map((p) => ROOT + p) : readdirSync(dir).filter((f) => f.endsWith('.json')).map((f) => dir + f);
   const add = (kit, asset, check, note) => findings.push({ kit, asset, check, note });
-  const seen = new Map();   // (one namespace: js/world/toolbox/city/longvalley/kit.js loads every kit into one map)
-  for (const f of readdirSync(dir).filter((f) => f.endsWith('.json'))) {
-    const mb = statSync(dir + f).size / 1e6;
+  const seen = new Map();   // (one namespace: js/world/toolbox/city/kit-loader.js loads every kit into one map)
+  for (const path of list) {
+    const f = path.split('/').pop(), mb = statSync(path).size / 1e6;
     if (mb > MAX_MB) add(f, '*', 'budget', `${mb.toFixed(2)} MB > ${MAX_MB}`);
-    const kit = JSON.parse(readFileSync(dir + f, 'utf8')), sc = kit.positionScale || 100;
+    const kit = JSON.parse(readFileSync(path, 'utf8')), sc = kit.positionScale || 100;
     const tris = {};
     for (const [name, a] of Object.entries(kit.assets)) {
       if (seen.has(name)) add(f, name, 'names', `also in ${seen.get(name)}: one would replace the other when loaded`); seen.set(name, f);
@@ -64,7 +66,7 @@ export function lintKits() {
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
-  const { findings, stats } = lintKits();
+  const { findings, stats } = lintKits(process.argv.length > 2 ? process.argv.slice(2) : null);
   for (const s of stats) console.log(`  ${s.kit.padEnd(11)} ${s.asset.padEnd(26)} ${String(s.tris).padStart(6)} tris  ${String(s.h).padStart(6)} m tall  ${String(s.w).padStart(6)} m wide  foot ${s.foot}`);
   console.log(`assetLint: ${findings.length} findings`); for (const f of findings) console.log(`  ${f.check} ${f.kit} ${f.asset}: ${f.note}`);
   process.exit(findings.length ? 1 : 0);

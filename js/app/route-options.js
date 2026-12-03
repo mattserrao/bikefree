@@ -76,7 +76,8 @@ const rideLength = { mode: 'open', time: 45, dist: 20000, climb: 500, ...(settin
 const routeKeyOf = (r) => r?.id || r?.name || 'route';
 function startOf(r) {
   const s = routeStarts[routeKeyOf(r)];
-  return { reverse: s ? !!s.reverse : settings.routeReverse === true, offsetM: Number(s?.offsetM) || 0 };
+  // ([osnabrueck] a lap loop is ridden one way round, lap after lap: no Reverse — a saved one is ignored)
+  return { reverse: r?.lapLoop ? false : s ? !!s.reverse : settings.routeReverse === true, offsetM: Number(s?.offsetM) || 0 };
 }
 function saveRouteChoice() {
   settings.routeEndless = routeChoice.endless;
@@ -178,7 +179,7 @@ function renderRouteSelector(r, cp) {
   const { st, startM, p2p, plan, len } = cp;
   const leg = legLength(r);
   for (const b of $('dirSeg').children) b.classList.toggle('on', (b.dataset.dir === 'rev') === st.reverse);
-  $('dirSeg').hidden = !!r.netRide || !!r.endless;   // a network preset has its own direction (and turns of your choosing)
+  $('dirSeg').hidden = !!r.netRide || !!r.endless || !!r.lapLoop;   // a network preset has its own direction (and turns of your choosing); ([osnabrueck] a lap loop: one way round)
   // start chips: the beginning of the leg, then the named stops in riding order
   const list = stopsForDirection(r, r.stops, st.reverse);
   const chips = [];
@@ -221,7 +222,7 @@ function renderRouteSelector(r, cp) {
   }
   $('planNote').innerHTML = note;
   const lenName = { time: 'min', dist: distUnit(), climb: `${elevUnit()} climb` };
-  optsRouteParts = [r.netRide ? null : st.reverse ? 'Reverse' : 'Forward',
+  optsRouteParts = [r.netRide || r.lapLoop ? null : st.reverse ? 'Reverse' : 'Forward',
     `from ${onChip ? onChip.name : `${fmtDist(st.offsetM, 1)} ${distUnit()} in`}`,
     len.mode === 'open' ? (p2p ? 'full length' : 'open length') : `${lenUnits[len.mode].toShow(rideLength[len.mode])} ${lenName[len.mode]}`];
   renderOptsSummary();

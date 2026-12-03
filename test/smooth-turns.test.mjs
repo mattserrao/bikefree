@@ -53,7 +53,10 @@ function uturns(route) {
   }
   return out;
 }
+// ([osn-e] and a lap's far turn, route.turnS — a retraced lap (Osnabrück) turns back there through a junction, not a
+// doubled-back sample: the rider's U-turn, as the course QC counts it)
 const nearUturn = (route, s, m = 20) => (route._uturns ??= uturns(route)).some((u) => Math.abs(u - s) < m)
+  || (!!route.retrace && Math.abs(s - route.turnS) < m)
   || [...(route.scene?.city?.routeGhosts || []), ...(route.scene?.city?.routeUnderground || [])].some((g) => s > g.fromM - m && s < g.toM + m);
 
 /** The drawn road's numbers: worst heading step between cross-sections, flipped ribbon triangles, drawn length. */
@@ -102,6 +105,10 @@ const CASES = {
   // (133° in one sample at 24.56 km). Main drew them with 19° and 85° steps between cross-sections.
   pittsburgh: { maxStep: 6.5, minRadius: 7.5, maxRate: 6, maxAccel: 1.5, maxShift: 2 },
   alpedhuez: { maxStep: 6.5, minRadius: 5, maxRate: 10, maxAccel: 1.5, maxShift: 6.5 },
+  // [osn-e] Osnabrück's Altstadt and Schinkel corners (Heger Tor's approach 7.36 km, the east loop's corner 15.69 km)
+  // (a right-angle corner eased to the 8 m radius: 7.2°/m)
+  // (the shift: the lap's far turn at J2, 16.65 km, where the east loop's end turns back onto the stick)
+  osnabrueck: { maxStep: 6.5, minRadius: 7.5, maxRate: 7.5, maxAccel: 1.5, maxShift: 4 },
 };
 
 for (const [id, L] of Object.entries(CASES)) {
@@ -142,6 +149,9 @@ for (const [id, L] of Object.entries(CASES)) {
     const { R, I } = d, n = d.n;
     for (const w of on.index.turns.windows) {
       for (let s = w.a * 10 + 1; s < w.b * 10 - 1; s += .5) {
+        // [osn-e] a retraced lap (Osnabrück): the drawn road ends at its far turn (turnS) — past it the rider rides the
+        // stick back (out = mirrorM − s, js/routes.js), and round the turn the rider's own turn (pose.js), as at a U-turn
+        if (on.route.retrace && s > on.route.turnS - 20) continue;
         const p = riderPose(on.route, on.index, s);
         let best = Infinity, y = 0;
         let j = 0; while (j < n - 2 && R.dist[j + 1] < s - 15) j++;

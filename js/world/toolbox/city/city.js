@@ -77,8 +77,9 @@ const KIND_COLORS = [
 ];
 
 /** [s1-lanes] Which third of the street texture a street uses (u range; reversed for one-ways drawn backwards). */
-export function streetPaint(st) {
-  const k = st.oneway ? (st.width >= 10 ? 1 : 2) : 0, u = [k / 4, (k + 1) / 4];   // (u .75–1: junction paint)
+export function streetPaint(st, german = false) {
+  // ([osnabrueck] german: residential, living and pedestrian streets and service ways have no paint — the third style)
+  const k = german && st.cls >= 5 && !st.oneway ? 2 : st.oneway ? (st.width >= 10 ? 1 : 2) : 0, u = [k / 4, (k + 1) / 4];   // (u .75–1: junction paint)
   return st.oneway < 0 ? [u[1], u[0]] : u;
 }
 
@@ -105,6 +106,10 @@ export class CityScene {
     this.qualityKey = qualityKey;
     this.disposables = new Set();
     this.chunks = new Map();          // key → {buildings, streets, ...} meshes
+    // [osnabrueck] the scene's Blender kits ("kits": models/<id>/*.json, bikefree-scenery-1 with LODs): fetched now,
+    // waited for before the heroes (which place them: city.kits.get(name), appendKit — toolbox/city/kit-loader.js)
+    this.kits = null;
+    this._kitsP = route.scene?.kits?.length ? import('./kit-loader.js').then(({ loadKits }) => loadKits(route.scene.kits)).then((k) => { this.kits = k; this.disposables.add(k); }, () => { this.kits = { get: () => null, names: [] }; }) : null;
     this.streets = yield* cityStreetsJob(this.landscape, this.index, this.route);
     yield* this._decodeBuildingsJob();
     this._materials();
@@ -117,6 +122,7 @@ export class CityScene {
     { const bk = this.route.scene?.buildingKit; if (bk) { const k = new CityBuildingKit(this, bk, true); yield* k.job; k.job = null; this.buildingKit = k; } }   // [buildings] homes the kit draws (before the lamps and trees: they keep clear of its porches and eaves)
     if (due()) yield;
     yield* this._streetsAndLampsJob();
+    yield* this._pavingJob();   // [osn-k] the Altstadt's setts wall to wall (scene cityPaving)
     this.bridges = yield* buildBridgesJob(this);
     if (due()) yield;
     this.stadiums = this.route.scene?.stadiumKit ? buildStadiumKit(this) : buildStadiums(this);   // [7.8] the stadium kit (ridden through) replaces the old bowls
@@ -125,8 +131,12 @@ export class CityScene {
     if (due()) yield;
     this.landmarks = buildLandmarks(this);
     if (due()) yield;
+    // [osnabrueck] the kits (fetched since the job began): a wait the job's runner settles (runSlice, or the at-once build in
+    // stylized-terrain.js, which awaits it) — a plain `yield` here spun forever when the build ran straight through (drain)
+    while (this._kitsP && !this.kits) yield { wait: this._kitsP };
     this.heroes = buildHeroes(this);
     this.landscape.landmarks.push(...this.heroes.landmarks);   // postcard views for the scenic camera
+    this._heroLamps();   // [osn-g] scene lamps.clearHeroesM
     { const plant = this.landscape.canPlant; if (plant && this.heroes.zones?.length) this.landscape.canPlant = (x, z) => plant(x, z) && !this.heroes.covers(x, z, 3); }   // [7.7] no woods on the heroes
     if (due()) yield;
     this.glasshouses = yield* buildGlasshousesJob(this);   // [glasshouse] conservatories ridden through (scene `glasshouses`)
@@ -151,7 +161,7 @@ export class CityScene {
     for (let k = 0; k < B.count; k++) {
       if ((k & 63) === 63 && due()) yield;
       const ring = D.points(xy, starts[k], starts[k + 1]);
-      const b = { k, ring, h: h[k] / 10, mh: mh[k] / 10, kind: B.kind[k], name: B.names[k] || '' };
+      const b = { k, ring, h: h[k] / 10, mh: mh[k] / 10, kind: B.kind[k], name: B.names[k] || '', tags: B.tags?.[k] };   // ([osn-f] tags: the map's look tags, when the data has them)
       this.buildings.push(b);
       const key = `${Math.floor(ring[0].x / CHUNK)},${Math.floor(ring[0].z / CHUNK)}`;
       if (!this.buildingChunks.has(key)) this.buildingChunks.set(key, []);
@@ -291,7 +301,8 @@ export class CityScene {
     this.buildingMaterial = bm;
 
     // Streets (asphalt with lane paint) and brick streets: city/materials.js
-    const { streetMaterial, brickMaterial } = cityStreetMaterials((x) => this.own(x), !!this.landscape.junctions);
+    this._german = this.route.scene?.road?.markings === 'de';   // [osnabrueck] German street paint
+    const { streetMaterial, brickMaterial } = cityStreetMaterials((x) => this.own(x), !!this.landscape.junctions, { german: this._german, sett: this.route.scene?.brickStreets?.style === 'sett' });
     this.streetMaterial = streetMaterial; this.brickMaterial = brickMaterial;
     const offset = (f) => ({ polygonOffset: true, polygonOffsetFactor: f, polygonOffsetUnits: f });
     this.sidewalkMaterial = this.own(new THREE.MeshStandardMaterial({ color: '#aca59a', roughness: .95, ...offset(-1.1) }));
@@ -642,6 +653,7 @@ export class CityScene {
       const seed = hash(b.k * 7919 + 13);
       const base = new THREE.Color(palette[Math.floor(seed * palette.length)]).multiplyScalar(.9 + hash(b.k) * .18);
       if (b.falseFront?.pueblo) base.set(PUEBLO_WALLS[Math.floor(seed * PUEBLO_WALLS.length)]).multiplyScalar(.92 + hash(b.k) * .14);   // (Out West's adobe shops)
+      if (this.buildingKit?.first && this.buildingKit.take(b, key)) continue;   // [osn-f] a buildingKit style that draws every ordinary building (north-german): before the street kit
       const kit = this.streetKit?.building(b, ring, ground, y0, y1, base, key, B);   // [street-kit] facade detail (bays into B); window grid base, roof colour
       if (!kit && this.buildingKit?.take(b, key)) continue;   // [buildings] a home the building kit draws
       B.color(base).set({ aBld: [b.kind + 16 * Math.max(0, Math.round(y1 - (kit ? kit.winBase : ground))), seed * 100, kit ? kit.winBase : ground, 0] });   // [business pass] kind + 16 × the wall's top above its window base: the wall shader's parapet, ghost signs, fire escapes
@@ -888,10 +900,11 @@ export class CityScene {
     yield* each(this.streets, (st, k) => {
       // crossing ribbons each get their own height (2 cm apart), so lane paint never flickers at a junction
       const p0 = st.pts[0], lift = .1 + slots[k] * .02;
-      if (st.cls === 8) { ribbon(get(paths, p0.x, p0.z), st.pts, st.width, lift, 8); return; }
-      for (const pc of plan ? drawnPieces(st, k, plan, lift) : [st.pts]) {   // [junctions] trimmed to each junction's edge
+      if (st.cls === 8) { ribbon(get(paths, p0.x, p0.z), this._german ? this._underRoute(st.pts, lift, st.width) : st.pts, st.width, lift, 8); return; }
+      for (let pc of this._unridden(plan ? drawnPieces(st, k, plan, lift) : [st.pts], st)) {   // [junctions] trimmed to each junction's edge; [osn-k] less the stretch the route rides
+        if (this._german && !plan) pc = this._underRoute(pc, lift, st.width);   // [osnabrueck]
         const brick = this._brickStreet(st);   // [finish]
-        ribbon(get(brick ? bricks : roads, p0.x, p0.z).set({ aSlot: [slots[k]] }), pc, st.width, lift, 24, brick ? [0, 1] : streetPaint(st), !!plan);   // [s1-lanes] paint style; [junctions] normals lean with the grade
+        ribbon(get(brick ? bricks : roads, p0.x, p0.z).set({ aSlot: [slots[k]] }), pc, st.width, lift, 24, brick ? [0, 1] : streetPaint(st, this._german), !!plan);   // [s1-lanes] paint style; [junctions] normals lean with the grade
         if (!st.bridge && st.cls >= 2 && st.cls <= 6) ribbon(get(walks, p0.x, p0.z), pc, st.width + 5, .06, 8);
       }
       // lamps every ~34 m, alternating sides
@@ -948,13 +961,124 @@ export class CityScene {
         const mesh = new THREE.Mesh(this.own(releaseAfterUpload(builder.geometry())), mat);   // [F399]
         mesh.receiveShadow = true; mesh.name = `${name} ${key}`; mesh.renderOrder = 1;
         this.group.add(mesh);
+        if (this.route.scene?.cityLod?.flatM) { mesh.geometry.computeBoundingBox(); (this.flatFar ||= []).push(mesh); }   // [osn-j perf] (scene cityLod)
       }
     }
     this.lamps = lamps;
     if (due()) yield;
     if (plan && this.streetKit) this._junctionCorners(plan);   // [finish] the kit's signals and corner signs at the junctions' corners (after the lamps: it keeps clear of them)
     if (due()) yield;
-    this._lampMeshes(lamps);
+    if (!this.route.scene?.lamps?.clearHeroesM) this._lampMeshes(lamps);   // ([osn-g] else after the heroes: _heroLamps)
+  }
+
+  /**
+   * [osn-g] Scene `lamps: {clearHeroesM}`: the lamp posts are placed before the heroes are built, so one could stand in a
+   * hero's walls or on its steps (the Theater am Domhof's, 7.85 km). Once they're built, the posts on a hero's plan or
+   * within clearHeroesM of its walls (heroes.onPlan) are left out, and the lamp meshes made.
+   */
+  _heroLamps() {
+    const pad = this.route.scene?.lamps?.clearHeroesM;
+    if (!pad) return;
+    const on = this.heroes?.onPlan, keep = on ? this.lamps.filter((l) => !on(l.x, l.z, pad)) : this.lamps;
+    this.lampsOffHeroes = this.lamps.length - keep.length;
+    this.lamps = keep;
+    this._lampMeshes(keep);
+  }
+
+  /**
+   * [osn-k] Paved ground wall to wall (scene "cityPaving": { "stretches": [{ fromM, toM, reachM }], cellM, surface }): in an
+   * old town's pedestrian zone the setts run from house front to house front, but the city's ground is a 12 m land grid
+   * whose "building" and "paved" cells draw as a lawn-coloured verge (with the fall leaves on it) between the route's
+   * strip and the walls. Here every cell of paved, plaza or building land within reachM of the route over the stretches
+   * gets a draped sett surface (world-space courses, the brickStreets "sett" stone), a few cm over the ground, under the
+   * streets and the road; lawns, woods and water keep their ground. One mesh, one draw call (~20k triangles).
+   */
+  *_pavingJob() {
+    const P = this.route.scene?.cityPaving;
+    if (!P?.stretches?.length) return;
+    const L = this.landscape, R = this.route, I = this.index, end = R.turnIdx || R.dist.length - 1;
+    const cell = P.cellM || 3, lift = P.liftM ?? .04, OK = new Set([LAND.paved, LAND.building, LAND.plaza]);
+    const want = new Set();
+    for (const st of P.stretches) {
+      const reach = st.reachM ?? P.reachM ?? 30, rc = Math.ceil(reach / cell);
+      for (let i = 0; i < end; i++) {
+        if (R.dist[i] < st.fromM || R.dist[i] > st.toM) continue;
+        const ci = Math.floor(I.xs[i] / cell), cj = Math.floor(I.zs[i] / cell);
+        for (let a = -rc; a <= rc; a++) for (let b = -rc; b <= rc; b++) if (Math.hypot(a, b) * cell <= reach) want.add(`${ci + a},${cj + b}`);
+        if ((i & 63) === 0 && due()) yield;
+      }
+    }
+    const verts = new Map(), pos = [], col = [], uv = [], idx = [];
+    const tint = (x, z) => .9 + hash(Math.floor(x / 7) * 3.1 + Math.floor(z / 7) * 7.7) * .08 + Math.sin(x / 23 + Math.cos(z / 31) * 2) * Math.sin(z / 19) * .05;
+    const vert = (i, j) => {
+      const key = `${i},${j}`;
+      if (verts.has(key)) return verts.get(key);
+      const x = i * cell, z = j * cell, k = pos.length / 3, t = tint(x, z);
+      pos.push(x, L.heightAt(x, z) + lift, z); col.push(t, t, t * .985); uv.push(x / 4, z / 4);
+      verts.set(key, k); return k;
+    };
+    const paved = (x, z) => OK.has(L.landAt(x, z)) && !L.bridgeAt?.(x, z, 0) && !L.pondAt?.(x, z, 1);
+    let n = 0;
+    for (const key of want) {
+      if ((++n & 255) === 0 && due()) yield;
+      const [i, j] = key.split(',').map(Number), x0 = i * cell, z0 = j * cell;
+      // every corner on paved land; not wholly inside one building (hidden anyway); not under the route's own road
+      if (!paved(x0, z0) || !paved(x0 + cell, z0) || !paved(x0, z0 + cell) || !paved(x0 + cell, z0 + cell)) continue;
+      const cx = x0 + cell / 2, cz = z0 + cell / 2;
+      if ((L.routeDist(cx, cz)?.d ?? 99) < ROAD_WIDTH / 2 - cell / 2) continue;
+      const bIn = this.buildingNear(x0, z0, 0);
+      if (bIn && bIn === this.buildingNear(x0 + cell, z0 + cell, 0) && bIn === this.buildingNear(x0 + cell, z0, 0) && bIn === this.buildingNear(x0, z0 + cell, 0)) continue;
+      const a = vert(i, j), b = vert(i + 1, j), c = vert(i, j + 1), d = vert(i + 1, j + 1);
+      idx.push(a, c, b, b, c, d);
+    }
+    if (!idx.length) return;
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+    g.setIndex(idx); g.computeVertexNormals(); g.computeBoundingSphere();
+    // the stone: light grey-beige granite setts ~10 cm, in courses with random joints (as brickStreets "sett"), no wheel tracks
+    const c = document.createElement('canvas'); c.width = c.height = 256;
+    const x2 = c.getContext('2d'), rnd = (() => { let t = 11; return () => ((t = (t * 16807) % 2147483647) / 2147483647); })();
+    x2.fillStyle = '#5e5a54'; x2.fillRect(0, 0, 256, 256);
+    const stones = ['#a59e92', '#9a948a', '#aca497', '#938d84', '#a8a092', '#b1a999', '#9d9384', '#a39a8c'], rows = 40, rh = 256 / rows, bw = 6.4;
+    for (let r = 0; r < rows; r++) for (let x = -rnd() * bw; x < 256; x += bw * (.85 + rnd() * .3)) { x2.fillStyle = stones[Math.floor(rnd() * stones.length)]; x2.fillRect(x + .5, r * rh + .5, bw - 1, rh - 1); }
+    const tex = this.own(new THREE.CanvasTexture(c)); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+    const mat = this.own(new THREE.MeshStandardMaterial({ map: tex, vertexColors: true, roughness: .92, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }));
+    const mesh = new THREE.Mesh(this.own(g), mat);
+    mesh.name = 'City paving'; mesh.receiveShadow = true; this.group.add(mesh);
+    this.paving = mesh;
+  }
+
+  /**
+   * [osn-k] (German markings with road.shoulder.hideRidden) A street's pieces less the stretches the route rides on: where
+   * the street runs along the route with the route's centre line inside its carriageway, and is no wider than the
+   * route's road and its pavement strip (11 m), the road and the strip are that street — drawn as well, the street's
+   * own ribbon and sidewalks stuck out either side just under the road, as a second carriageway each side (Gerhard-
+   * Schoeller-Straße, 15.7 km). Wider streets (four-lane Natruper Straße) keep theirs.
+   */
+  _unridden(pieces, st) {
+    const cfg = this.route.scene?.road?.shoulder;
+    if (!this._german || !cfg?.hideRidden || st.width > ROAD_WIDTH + 4.5) return pieces;
+    const L = this.landscape, I = this.index, reach = ROAD_WIDTH / 2, out = [];   // (its centre within the road: the route's alignment eases it a few metres off the mapped line)
+    const ridden = (pc, j) => {
+      const p = pc[j], r = L.routeDist(p.x, p.z);
+      if (!r || r.d > reach) return false;
+      const a = pc[Math.max(0, j - 1)], b = pc[Math.min(pc.length - 1, j + 1)], sx = b.x - a.x, sz = b.z - a.z;
+      const i = Math.min(I.xs.length - 2, r.i), dx = I.xs[i + 1] - I.xs[i], dz = I.zs[i + 1] - I.zs[i], l = Math.hypot(dx, dz) * Math.hypot(sx, sz);
+      return l > 0 && Math.abs(dx * sx + dz * sz) / l > .94;
+    };
+    for (const pc of pieces) {
+      const on = pc.map((_, j) => ridden(pc, j));
+      if (!on.some(Boolean)) { out.push(pc); continue; }
+      let run = [];
+      for (let j = 0; j < pc.length; j++) {
+        if (on[j] && (j === 0 || on[j - 1]) && (j === pc.length - 1 || on[j + 1])) { if (run.length > 1) out.push(run); run = []; continue; }
+        run.push(pc[j]);
+      }
+      if (run.length > 1) out.push(run);
+    }
+    return out;
   }
 
   /** Within r metres of a river wall's line? */
@@ -1004,11 +1128,52 @@ export class CityScene {
    * [finish] Is this street paved in brick? Scene "brickStreets": { osm: true (streets the map tags brick, sett or
    * paving stones), minGrade: .07 and classes: [5] (Pittsburgh's steep residential streets, mostly still brick) }.
    */
+  /**
+   * [osnabrueck] (German markings, no junction plan) A street's line where it runs over the route's road, dropped to
+   * just under the road's surface (as a junction plan's routeGap): the route's own surface by stretch shows through
+   * every crossing and every street it shares (resampled to 2 m near the route so a long segment bends there).
+   */
+  _underRoute(pts, lift, width) {
+    const L = this.landscape, reach = ROAD_WIDTH / 2 + width / 2 + 1, out = [];
+    for (let i = 0; i < pts.length; i++) {
+      const p = pts[i], q = pts[i + 1];
+      out.push(p);
+      if (!q) break;
+      const len = Math.hypot(q.x - p.x, q.z - p.z), n = Math.floor(len / 2);
+      const near = (L.routeDist(p.x, p.z)?.d ?? 99) < reach + len || (L.routeDist(q.x, q.z)?.d ?? 99) < reach + len;
+      if (near) for (let j = 1; j < n; j++) { const f = j / n; out.push({ ...p, x: p.x + (q.x - p.x) * f, y: p.y + (q.y - p.y) * f, z: p.z + (q.z - p.z) * f }); }
+    }
+    // (every pass of the route near the point, not only the nearest: where two passes meet at different heights — a
+    //  loop's junction — the street goes under the lower one)
+    if (!this._passGrid) {
+      const g = this._passGrid = new Map(), I = this.index, r0 = this.route, end = r0.turnIdx || r0.dist.length - 1;
+      for (let i = 0; i < end; i++) { const key = `${Math.floor(I.xs[i] / 20)},${Math.floor(I.zs[i] / 20)}`; (g.get(key) || g.set(key, []).get(key)).push(i); }
+    }
+    const passes = (x, z, R) => {
+      let best = null; const I = this.index, r0 = this.route, end = r0.turnIdx || r0.dist.length - 1;
+      for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (const i of this._passGrid.get(`${Math.floor(x / 20) + a},${Math.floor(z / 20) + b}`) || []) for (const j of [i - 1, i]) {
+        if (j < 0 || j >= end) continue;
+        const ax = I.xs[j], az = I.zs[j], dx = I.xs[j + 1] - ax, dz = I.zs[j + 1] - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)));
+        const d = Math.hypot(ax + dx * t - x, az + dz * t - z), y = r0.ele[j] + (r0.ele[j + 1] - r0.ele[j]) * t;
+        if (d < R && (!best || y < best.y)) best = { d, y };
+        else if (d < R && best && y === best.y && d < best.d) best.d = d;
+      }
+      return best;
+    };
+    return out.map((p) => {
+      const r = passes(p.x, p.z, reach + 2);
+      if (!r) return p;
+      const k = 1 - Math.min(1, Math.max(0, (r.d - (reach - 1)) / 3));   // 1 over the road, easing out over 3 m
+      const top = r.y + .12 - .06 - lift;   // drawn .06 under the road surface (ROAD_LIFT .12)
+      return k > 0 && p.y > top ? { ...p, y: p.y + (top - p.y) * k } : p;
+    });
+  }
+
   _brickStreet(st) {
     const cfg = this.route.scene?.brickStreets;
     if (!cfg || st.bridge || st.cls > 6) return false;
     if (st._brick !== undefined) return st._brick;
-    let b = !!(cfg.osm !== false && st.brick);
+    let b = !!(cfg.osm !== false && st.brick) || (cfg.pedestrian === true && st.cls === 6);   // ([osnabrueck] pedestrian: every pedestrian street)
     if (!b && cfg.minGrade && (cfg.classes || [5]).includes(st.cls) && st.pts.length > 1) {
       let len = 0, rise = 0;
       for (let i = 1; i < st.pts.length; i++) { len += Math.hypot(st.pts[i].x - st.pts[i - 1].x, st.pts[i].z - st.pts[i - 1].z); rise += Math.abs(st.pts[i].y - st.pts[i - 1].y); }
@@ -1254,11 +1419,28 @@ export class CityScene {
       M.quad(p(a0, .16, 0), p(a0, .12, 3.2), p(a1, .12, 3.2), p(a1, .16, 0));
     }
     const trunkVerts = M.count;   // [finish] (the trunk's vertices come first: bark; the crown's after: foliage)
+    // [osn-k] scene "streetTrees": { "crown": "clumps", "palette": "autumn-de" } — a lumpier crown of three clumps (each a
+    // 20-triangle icosahedron with its corners pushed in and out, shaded darker underneath), so the crown no longer
+    // reads as one flat hexagon board; 68 triangles a tree (was 28), still one instanced draw per sector
+    const ST = this.route.scene?.streetTrees || null;
     const crown = new THREE.IcosahedronGeometry(1, 0).toNonIndexed(), pos = crown.attributes.position;
-    for (const [ox, oy, oz, r] of [[0, 4.8, 0, 2.4]]) {
-      M.color('#ffffff');
+    const CLUMPS = ST?.crown === 'clumps'
+      ? [[0, 4.7, 0, 2.05, 1], [1.25, 4.3, .65, 1.5, .84], [-.85, 5.55, -.55, 1.45, 1.06]]
+      : [[0, 4.8, 0, 2.4, 1]];
+    for (const [ox, oy, oz, r, shade] of CLUMPS) {
       for (let k = 0; k < pos.count; k += 3) {
-        const v = [0, 1, 2].map((j) => new THREE.Vector3(pos.getX(k + j) * r + ox, pos.getY(k + j) * r * .9 + oy, pos.getZ(k + j) * r + oz));
+        const v = [0, 1, 2].map((j) => {
+          let x = pos.getX(k + j), y = pos.getY(k + j), z = pos.getZ(k + j);
+          if (CLUMPS.length > 1) {   // (the same corner moves the same way in every face that shares it)
+            const n = .82 + hash(Math.round(x * 50) * 7.1 + Math.round(y * 50) * 3.3 + Math.round(z * 50) * 1.7 + ox * 13 + oz * 5) * .36;
+            x *= n; y *= n * .92; z *= n;
+          }
+          return new THREE.Vector3(x * r + ox, y * r * .9 + oy, z * r + oz);
+        });
+        if (CLUMPS.length > 1) {   // a clump's underside in its shade (the instance colour multiplies this)
+          const ny = (v[0].y + v[1].y + v[2].y) / 3 - oy, g = shade * (.8 + .22 * Math.max(-1, Math.min(1, ny / r)));
+          M.color(new THREE.Color(g, g, g));
+        } else M.color('#ffffff');
         M.triangle(v[0], v[1], v[2]);
       }
     }
@@ -1268,7 +1450,20 @@ export class CityScene {
     // tips and dark hollows on the crowns, bark on the trunks. aTree: 0 foliage, 1 bark.
     geo.setAttribute('aTree', new THREE.Float32BufferAttribute(Array.from({ length: M.count }, (_, k) => (k < trunkVerts ? 1 : 0)), 1));
     const mat = this.own(decorateTreeMaterial(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95, flatShading: true }), { uTime: this.treeTime ||= { value: 0 } }));
-    const greens = ['#5f8a3e', '#6f9a45', '#557d38', '#7a9b4a', '#4f7434', '#8aa452'].map((c) => new THREE.Color(c));
+    let greens = ['#5f8a3e', '#6f9a45', '#557d38', '#7a9b4a', '#4f7434', '#8aa452'].map((c) => new THREE.Color(c));
+    // [osnabrueck] street trees in a north German city's October colours (scene "streetTrees": { "palette": "autumn-de" };
+    // [osn-k] was keyed on season "fall": now asked for by name, so another fall city keeps its greens). The mix of a
+    // German street-tree stock (lime ~25 %, maple ~25 %, oak, plane, beech and hornbeam), photographed in mid-October:
+    // a third still green or only yellowing, the limes a dull gold, the maples orange to rust, oak russet-olive,
+    // beech copper — muted (the golden light warms them), not the poster yellows and oranges
+    if (ST?.palette === 'autumn-de') greens = [
+      '#5c763a', '#66803f', '#537036', '#71873f', '#61793c',   // still green (5 of 22)
+      '#7f8a40', '#8c8c42', '#868444',                         // turning, yellow-green (3)
+      '#a8923c', '#b39a42', '#9c8838', '#b0943f',              // lime, a dull gold (4)
+      '#ad6c30', '#9c5a2c', '#8c4a2a', '#b57f36',              // maple, orange to rust (4)
+      '#806538', '#74693a', '#8a7440',                         // oak, russet and olive (3)
+      '#9c602e', '#8e5c30', '#a8733a',                         // beech and hornbeam, copper (3)
+    ].map((c) => new THREE.Color(c));
     const lists = new Map();
     const m = new THREE.Matrix4(), q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0);
     this.treeTrunks = [];
@@ -1288,9 +1483,15 @@ export class CityScene {
     for (const list of lists.values()) {
       if (due()) yield;
       const im = new THREE.InstancedMesh(geo, mat, list.length);
-      list.forEach((t, i) => { im.setMatrixAt(i, t.m); im.setColorAt(i, greens[Math.floor(t.seed * 997) % greens.length]); });
+      const tint = new THREE.Color();
+      list.forEach((t, i) => {
+        im.setMatrixAt(i, t.m);
+        const c = greens[Math.floor(t.seed * 997) % greens.length];
+        im.setColorAt(i, ST?.palette ? tint.copy(c).multiplyScalar(.88 + hash(t.seed * 613) * .18) : c);   // [osn-k] no two trees quite alike
+      });
       im.instanceMatrix.needsUpdate = true; im.computeBoundingSphere();
       im.castShadow = im.receiveShadow = true; im.name = 'Street trees'; this.group.add(im);
+      if (this.route.scene?.cityLod?.treeM) { im.computeBoundingBox(); (this.treesFar ||= []).push(im); }   // [osn-j perf] (scene cityLod)
     }
     this.treeCount = spots.length;
   }
@@ -1345,7 +1546,22 @@ export class CityScene {
     this.stadiums?.tick?.(time, dt, camera);   // [7.8] the game on the field
     this.streetKit?.tick(camera);   // [street-kit] LOD
     this.buildingKit?.tick(camera);   // [buildings] near detail
-    if ((this._lodFrame = (this._lodFrame || 0) + 1) % 10 === 1) this._lampLod(camera);   // [w2-budget]
+    if ((this._lodFrame = (this._lodFrame || 0) + 1) % 10 === 1) { this._lampLod(camera); this._farLod(camera); }   // [w2-budget] [osn-j perf]
+  }
+
+  /**
+   * [osn-j perf] Scene `cityLod` {flatM, treeM} (Osnabrück): a sector's streets, sidewalks and paths past flatM of the
+   * camera, and its street trees past treeM, are not drawn — flat ribbons on the ground, edge-on and behind the town
+   * from a rider's height, and trees a few pixels tall over the roofs, each a draw call per sector (a ride's view takes
+   * in 20–40 sectors of a city). By layer, as the lamp posts are (the QC tools still index them). Without the field: all drawn.
+   */
+  _farLod(camera) {
+    const c = this.route.scene?.cityLod;
+    if (!c) return;
+    const p = this._farP ||= new THREE.Vector3(); p.set(camera.x, camera.y, camera.z);
+    const near = (m, box, r) => { if (box.distanceToPoint(p) < r) m.layers.set(0); else m.layers.disableAll(); };
+    for (const m of this.flatFar || []) near(m, m.geometry.boundingBox, c.flatM);
+    for (const m of this.treesFar || []) near(m, m.boundingBox, c.treeM);
   }
 
   /** [w2-budget] Lamp posts: drawn only in sectors within LAMP_LOD of the camera. */

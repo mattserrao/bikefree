@@ -17,7 +17,7 @@
 // ways; every height is read at runtime (L.heightAt, the graph's own deck samples). Own meshes: the water (the canal's
 // still-water material), the tunnel's shade, the barge, the lake's water (only if the map has no pool there) and mist.
 import * as THREE from '../../../../../vendor/three.js';
-import { appendKit, placeAt } from './kit.js';
+import { appendKit, placeAt } from '../kit-loader.js';
 import { MeshBuilder } from '../../core/mesh-builder.js';
 import { V, faceOut, QC_HOOK } from '../hero-geom.js';
 import { canalWaterMaterial, canalAt } from '../cny-landmarks.js';

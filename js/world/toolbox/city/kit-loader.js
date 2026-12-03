@@ -1,12 +1,13 @@
-// Long Valley's Blender kits (tools/blender/longvalley/*.py → models/longvalley/<area>.json, "bikefree-scenery-1"
+// The cities' Blender kits — Long Valley's (tools/blender/longvalley/*.py → models/longvalley/<area>.json) and a route
+// scene's (scene "kits": Osnabrück's models/osnabrueck/<area>.json, city.kits) — "bikefree-scenery-1"
 // with any positionScale): vertex-coloured meshes, each asset with up to three LODs (<name>, <name>-lod1, <name>-lod2).
 // Loaded once before the landmarks are built (js/world/graph-heroes.js: the heroes JSON's "kits"), so the builders
 // stay synchronous.
 //
 //   const kits = await loadKits(['models/longvalley/coast.json', …])   → { get(name) → BufferGeometry | null, names }
 //   appendKit(S, geometry, matrix)   the kit's triangles into a MeshBuilder (merged into its one draw), transformed
-import * as THREE from '../../../../../vendor/three.js';
-import { QC_HOOK } from '../hero-geom.js';
+import * as THREE from '../../../../vendor/three.js';
+import { QC_HOOK } from './hero-geom.js';
 
 const unpack = (text, Type) => { const b = Uint8Array.from(atob(text), (c) => c.charCodeAt(0)); return new Type(b.buffer); };
 
@@ -14,7 +15,7 @@ export async function loadKits(paths = []) {
   const geos = new Map();
   await Promise.all(paths.map(async (p) => {
     try {
-      const r = await fetch(new URL(`../../../../../${p}`, import.meta.url));
+      const r = await fetch(new URL(`../../../../${p}`, import.meta.url));
       if (!r.ok) throw new Error(`${r.status}`);
       const data = await r.json();
       if (data.format !== 'bikefree-scenery-1') throw new Error('not a scenery kit');
@@ -30,7 +31,7 @@ export async function loadKits(paths = []) {
         g.computeBoundingSphere();
         geos.set(name, g);
       }
-    } catch (err) { console.warn(`Long Valley kit ${p}: ${err.message}`); }
+    } catch (err) { console.warn(`kit ${p}: ${err.message}`); }
   }));
   return { get: (n) => geos.get(n) || null, names: [...geos.keys()], dispose() { for (const g of geos.values()) g.dispose(); } };
 }

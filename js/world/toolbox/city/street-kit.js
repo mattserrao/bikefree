@@ -16,6 +16,8 @@
 //   "streetKit": { "fromM": 0, "toM": 1e9, "rangeM": 220,
 //                  "zones": [{ "name", "style": "victorian", "fromM", "toM", "widthM": 80, "parking": true }] }
 //                  (a zone with "sidewalks": false lays no sidewalk along the route: a park drive, PLAN 6.6)
+//                  "treeClear": true — [osn-g] parked cars and the mapped fences, walls and hedges keep clear of the city's
+//                  street-tree trunks (a gap in the hedge, no car in that stall), as they already do of its lamp posts
 // Facade styles: FACADE_STYLES (victorian, rowhouse, masonry, industrial, tower, glass, village). Outside a zone a
 // building's style comes from its kind (AUTO_STYLE). OSM details (signals, bus stops, benches, hydrants,
 // shops, car parks, fences) come from the city data's `streetKit` block (tools/citylib/street_kit.py); the
@@ -125,11 +127,25 @@ const SHOP_LABELS = {
   service: ['BARBER', 'SALON', 'TAILOR', 'OPTICIAN'],
   bank: ['BANK'], pharmacy: ['PHARMACY'],
 };
+// [osnabrueck] German shop signs (scene streetKit.labels "de"): the same kinds, generic German words (no brands)
+const SHOP_LABELS_DE = {
+  food: ['PIZZERIA', 'IMBISS', 'DÖNER', 'BISTRO', 'GASTHAUS', 'RESTAURANT', 'ASIA'],
+  bar: ['KNEIPE', 'BRAUHAUS', 'WEINSTUBE', 'BAR'],
+  cafe: ['CAFÉ', 'BÄCKEREI', 'KONDITOREI', 'EISCAFÉ'],
+  shop: ['BÜCHER', 'FAHRRÄDER', 'BLUMEN', 'SCHUHE', 'SPIELWAREN', 'MODE', 'ANTIQUITÄTEN', 'EISENWAREN', 'GESCHENKE'],
+  service: ['FRISEUR', 'SCHNEIDEREI', 'OPTIKER', 'REISEBÜRO'],
+  bank: ['BANK'], pharmacy: ['APOTHEKE'],
+};
+const labelSet = (labels) => {
+  const all = Object.values(labels).flat();
+  return { labels, all, order: all.map((l, k) => [hash(k * 2654435761 + 97), l]).sort((a, b) => a[0] - b[0]).map((e) => e[1]) };
+};
 const SIGN_COLORS = [['#1f3b57', '#ffd34d'], ['#7a1f24', '#fff3d6'], ['#14402e', '#9ef0c2'], ['#2a2a2a', '#ff5fa2'], ['#f2e6c9', '#7a2b16'],
   ['#0f2f4a', '#6fd3ff'], ['#3b2416', '#ffb347'], ['#262145', '#c7a0ff']];
 const ALL_LABELS = Object.values(SHOP_LABELS).flat();
 // [w2-polish] every label once, in a fixed shuffle (seeded), for shopLabel()
 const SHOP_ORDER = ALL_LABELS.map((l, k) => [hash(k * 2654435761 + 97), l]).sort((a, b) => a[0] - b[0]).map((e) => e[1]);
+const DEFAULT_ORDER = SHOP_ORDER, DEFAULT_LABELS = SHOP_LABELS;   // ([osnabrueck] shopLabel's set when the kit has none of its own)
 
 // ---------------------------------------------------------------- the kit
 export class StreetKit {
@@ -306,13 +322,16 @@ export class StreetKit {
     // shop signs: an atlas of generic shop names (no brands), lit at night
     const cvs = document.createElement('canvas'); cvs.width = 1024; cvs.height = 512;
     const ctx = cvs.getContext('2d');
-    this.labels = ALL_LABELS;
-    ALL_LABELS.forEach((name, k) => {
+    // ([osnabrueck] scene streetKit.labels "de": German shop words; else the default set, as before)
+    const de = city.route?.scene?.streetKit?.labels === 'de';
+    this.labelSet = de ? labelSet(SHOP_LABELS_DE) : { labels: SHOP_LABELS, all: ALL_LABELS, order: SHOP_ORDER };
+    this.labels = this.labelSet.all;
+    this.labels.forEach((name, k) => {
       const x = (k % 8) * 128, y = Math.floor(k / 8) * 85, [bg, fg] = SIGN_COLORS[k % SIGN_COLORS.length];
       ctx.fillStyle = bg; ctx.fillRect(x + 2, y + 2, 124, 81);
       ctx.strokeStyle = fg; ctx.lineWidth = 3; ctx.strokeRect(x + 7, y + 7, 114, 71);
       ctx.fillStyle = fg; ctx.font = `bold ${name.length > 7 ? 17 : 24}px Georgia, serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(name, x + 64, y + 44);
+      if (de) ctx.fillText(name, x + 64, y + 44, 108); else ctx.fillText(name, x + 64, y + 44);
     });
     // the bottom strip stays white: everything else in the near mesh samples uv (0, 0) there (constant uv: mip 0)
     ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 440, 1024, 72);
@@ -871,6 +890,7 @@ export class StreetKit {
    * label of that kind in the shuffle.
    */
   shopLabel(f, um, uw) {
+    const SHOP_ORDER = this.labelSet?.order || DEFAULT_ORDER, SHOP_LABELS = this.labelSet?.labels || DEFAULT_LABELS;   // ([osnabrueck] the scene's set)
     const n = SHOP_ORDER.length;
     const x = f.a.x + f.tx * um, z = f.a.z + f.tz * um;
     const along = x * f.tx + z * f.tz, across = x * f.nx + z * f.nz;   // the street line: direction and offset
@@ -1046,6 +1066,7 @@ export class StreetKit {
     if (!fn) return false;
     if (kind !== 'treePit' && kind !== 'car' && this.treeNear(x, z, Math.max(.9, LAMP_CLEAR[kind] ?? 0))) return false;   // [finish] not in a street tree's trunk
     if (kind !== 'car' && this.lampNear(x, z, LAMP_CLEAR[kind] ?? .7)) return false;   // [finish] …nor in a lamp post (hydrants every 90 m, pits, masts)
+    if (kind === 'car' && this.cfg.treeClear && this.treeNear(x, z, 2.45)) return false;   // [osn-g] treeClear: no car parked round a trunk (a car's half length + a trunk)
     // [6.1] nothing standing in another street's carriageway (a mapped piece snapped to the wrong curb, a corner sign
     // or bollard at a lane's mouth): its traffic drives through it. (The route's own street keeps the kit's curbs.)
     if (kind !== 'treePit' && kind !== 'car' && this.streetsAt(x, z, -.2).some((o) => o.st.cls < 8 && !(this.L.routeDist(o.px, o.pz)?.d < 3))) return false;
@@ -1392,6 +1413,7 @@ export class StreetKit {
         const rd = L.routeDist(mx, mz); if (rd && rd.d < ROAD_WIDTH / 2 + 1.5) continue;
         if (this.city.buildingNear(mx, mz, 0)) continue;
         if (this.lampNear(mx, mz, Math.hypot(q.x - p.x, q.z - p.z) / 2 + .4)) continue;   // [finish] a gap where a lamp post stands
+        if (this.cfg.treeClear && this.treeNear(mx, mz, Math.hypot(q.x - p.x, q.z - p.z) / 2 + .65)) continue;   // [osn-g] treeClear: …and where a street tree's trunk does (a hedge's half width + a trunk)
         const yp = L.heightAt(p.x, p.z), yq = L.heightAt(q.x, q.z), sl = len / n;
         const yaw = Math.atan2(q.x - p.x, q.z - p.z);
         if (l.kind === 'fence' || l.kind === 'guard_rail') {

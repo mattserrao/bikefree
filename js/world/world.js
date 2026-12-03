@@ -18,7 +18,7 @@ import { loadRider } from './rider.js';
 import { PerfMonitor } from './perf.js';
 import { HAZE, AERIAL, AERIAL_COLOR, installHaze } from './toolbox/atmosphere/haze.js';
 import { vistaConfig } from './toolbox/atmosphere/vista.js';
-import { decorateRoad, frenchMarkings } from './toolbox/materials/road-surface.js';
+import { decorateRoad, frenchMarkings, germanMarkings, germanShoulder } from './toolbox/materials/road-surface.js';
 import { SURFACE, SURFACE_SUN, SURFACE_GLSL, loadSurfaceDetail } from './toolbox/materials/surface-detail.js';   // [suite]
 import { denseRoad, ribbonSections, apronFades } from './road-align.js';   // [road-align] [smooth-turns] [F133]
 import { ghostAt, undergroundAt } from './ghost.js';   // [road-align]
@@ -192,6 +192,7 @@ export class World {
     const junctions = city ? junctionPlan(this.terrain.landscape, this.index, route) : null;   // [junctions]
     if (junctions) cutRouteRibbon(this.shoulder, junctions, denseRoad(route, this.index)[0].dist);   // [junctions] no shoulder inside a junction (its stations: the drawn curve's)
     this.road = makeRoad(route, this.index, { widthAt });
+    if (this.road.userData.deMarks) germanShoulder(this.shoulder.material, this.road.userData.deMarks, { widthM: ROAD_WIDTH + 4, repeatM: 3 });   // [osnabrueck]
     this.scene.add(this.road);
     // the area drawn (one, unless this is a city of areas: then more are built and swapped in as the path goes)
     this.area = { id: this.areaSet?.id ?? null, route, index: this.index, terrain: this.terrain, road: this.road, shoulder: this.shoulder, ready: true };
@@ -200,7 +201,10 @@ export class World {
     // weather: clear / marine layer / clouds / rain (stylized scenery)
     if (this.stylized) this.weather = new Weather(this, this.terrain.uniforms);
     // [baked-light] fixed sun, baked shadows and AO for the static scenery (scene "lighting": {"baked": "golden"})
-    if (this.stylized) this.baked = BakedLighting.create(this, route.scene.lighting, TIME_PRESETS);
+    // ([osnabrueck] "lighting": { "tune": { elev, az, top, horizon, sun, … } }: the baked time's preset retuned for the
+    //  scene — its sun where the bake puts it, its sky, haze and light colours)
+    const tune = route.scene?.lighting?.tune, bakedKey = typeof route.scene?.lighting?.baked === 'string' ? route.scene.lighting.baked : 'golden';
+    if (this.stylized) this.baked = BakedLighting.create(this, route.scene.lighting, tune ? { ...TIME_PRESETS, [bakedKey]: { ...TIME_PRESETS[bakedKey], ...tune } } : TIME_PRESETS);
     // hero scenery: HDR render with soft bloom, a gentle grade and vignette (off on Light detail)
     // every stylized scene goes through it; only hero scenes (scene.post) get the bloom, grade and vignette
     if (this.stylized) this.post = new PostFX(this.renderer, { samples: SCENERY_QUALITY[this.qualityKey].samples });
@@ -383,6 +387,7 @@ export class World {
     if (junctions) cutRouteRibbon(shoulder, junctions, denseRoad(route, index)[0].dist);
     if (due()) yield;
     const road = makeRoad(route, index, { widthAt });
+    if (road.userData.deMarks) germanShoulder(shoulder.material, road.userData.deMarks, { widthM: ROAD_WIDTH + 4, repeatM: 3 });   // [osnabrueck]
     shoulder.visible = road.visible = false;
     this.scene.add(shoulder, road);
     parts.road = road;
@@ -500,8 +505,23 @@ export class World {
     // a race-day scene has its own finish gantry (Alpe d'Huez): no second arch on its line
     const race = this.route.scene?.raceDay?.finishM, r = this.route;
     if (marks?.finish && race != null) {
-      const x = wrapDist(r, marks.finish.atM), out = r.turnS && x > r.turnS ? r.total - x : x;
+      const x = wrapDist(r, marks.finish.atM), out = r.turnS && x > r.turnS ? (r.mirrorM ?? r.total) - x : x;   // (mirrorM: a lollipop lap's retraced stick, js/routes.js)
       if (Math.abs(out - race) < 60) marks = { ...marks, finish: null };
+    }
+    // [osnabrueck] an event-day scene has its own START · ZIEL gantry (toolbox/life/event-day.js, eventDay.startM): the
+    // app's START or FINISH arch within ~80 m of it is dropped. Measured on the ground, so every way to it counts: the
+    // lap's start and its finish, either direction, and a lollipop's way back (route.mirrorM), which reaches the gantry
+    // at a different route metre than the way out
+    const gantry = r.scene?.eventDay?.startM;
+    if (gantry != null && marks && !this.path && this.index) {
+      const g = routePoint(r, this.index, gantry);
+      const nearGantry = (m) => {
+        if (!m || !Number.isFinite(m.atM)) return false;
+        const p = routePoint(r, this.index, m.atM);
+        return Math.hypot(p.x - g.x, p.z - g.z) < 80;
+      };
+      if (nearGantry(marks.start)) marks = { ...marks, start: null };
+      if (nearGantry(marks.finish)) marks = { ...marks, finish: null };
     }
     if (this.path) {
       // network ride: the marks are path metres; the arches stand where that is on the city loop
@@ -661,6 +681,8 @@ export class World {
     if (this.stylized && key === 'night') t = { ...t, sunI: .55, hemiI: .42 };
     else if (this.stylized) t = { ...t, sunI: key === 'golden' ? 2.5 : 2.1, hemiI: key === 'golden' ? .95 : 1.1,
       ...(key === 'midday' ? { elev: 46, az: 238, top: '#70a9d2', horizon: '#d5e2db', hemiSky: '#e8f0ed', hemiGround: '#9c9d7e', sun: '#fff2d5', exposure: 1.03 } : {}) };
+    const tune = this.route.scene?.lighting?.tune;   // [osnabrueck] the scene's own take on its baked time
+    if (tune && this.stylized && this.baked && key === this.baked.time) t = { ...t, ...tune };
     // [zwift-look] a scene's key light (the grade effect: sun ×, sky light ×)
     if (this.lightTune && !t.night) t = { ...t, sunI: t.sunI * this.lightTune.sun, hemiI: t.hemiI * this.lightTune.sky, exposure: t.exposure * this.lightTune.exposure };
     this.timeKey = key;
@@ -811,10 +833,11 @@ export class World {
     if (this._preload) this.terrain.city?._stream?.(this.camera.position.x, this.camera.position.z, PRELOAD_MS);   // [phase 8] the start's city, nearest first
     if (this.terrain.tick) {
       const turn = this.route.turnS || total, back = this.route.turnS && this.s > turn;
-      const rider = { x: riderPos.x, z: riderPos.z, out: back ? total - this.s : this.s, dir: back ? -1 : 1, speed: src.speed };
+      const mirror = this.route.mirrorM ?? total;   // (a lollipop lap's way back maps onto its stick: js/routes.js)
+      const rider = { x: riderPos.x, z: riderPos.z, out: back ? mirror - this.s : this.s, dir: back ? -1 : 1, speed: src.speed };
       // [network] a U-turn ahead on the path, in the same frame (out metres): oncoming traffic doesn't pass you just before it
       const U = this.path?.uturnAhead?.(this.p);
-      if (U != null) { const w = this.path.worldAt(Math.max(0, U - 1), this.area?.id ?? null); if (w.area === (this.area?.id ?? w.area)) rider.uturn = w.s > turn ? total - w.s : w.s; }
+      if (U != null) { const w = this.path.worldAt(Math.max(0, U - 1), this.area?.id ?? null); if (w.area === (this.area?.id ?? w.area)) rider.uturn = w.s > turn ? mirror - w.s : w.s; }
       // [6.10] the pacer where it's drawn: the city's riders on the route keep out of its line too
       if (this.pacer?.group.visible && this._pacerPose) rider.pacer = { x: this._pacerPose.pos.x, z: this._pacerPose.pos.z, speed: this._pacerSpeed ?? src.speed };
       this.terrain.camera = this.camera;   // (the tree engine's per-tree view test)
@@ -948,7 +971,7 @@ export class World {
    * the fog closes in and warms — so the far end of a tunnel glows instead of showing the sky's haze. Eased.
    */
   _underground(riderPos, dt) {
-    const turn = this.route.turnS || this.route.total, out = this.s > turn ? this.route.total - this.s : this.s;
+    const turn = this.route.turnS || this.route.total, out = this.s > turn ? (this.route.mirrorM ?? this.route.total) - this.s : this.s;
     this._underS = undergroundAt(this.route, out);
     const g = this._underS ? this.terrain.heightAt(riderPos.x, riderPos.z) : null;
     const target = g == null ? 0 : Math.max(0, Math.min(1, (g - riderPos.y - 2) / 4));
@@ -1229,8 +1252,9 @@ function makeRoad(route, index, opts = {}) {
       ctx.fillStyle = `rgba(${g},${g + 3},${g + 5},.3)`;
       ctx.fillRect(Math.random() * c.width, Math.random() * c.height, .6, 1);
     }
-    if (route.scene?.road?.markings === 'fr') {
+    if (route.scene?.road?.markings === 'fr' || route.scene?.road?.markings === 'de') {
       // French roads: no paint in the texture; road-surface.js draws it in metres by the French rules
+      // ([osnabrueck] German roads, "de": the paint and the surface by stretch, from the scene's road.stretches)
     } else if (route.scene?.road?.markings === 'eu') {
       // European roads (Alpe d'Huez): a white dashed centre line (3 m on, 9 m off) and dashed white edges (3 m / 3 m)
       ctx.fillStyle = '#ece9de';
@@ -1246,10 +1270,14 @@ function makeRoad(route, index, opts = {}) {
   tex.wrapT = THREE.RepeatWrapping;
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 8;
-  const roadOptions = { map: tex, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 };
+  // ([osnabrueck] "de": the road lies over the junction surfaces too — no overlay there, city/junction-mesh.js)
+  const deOffset = stylized && route.scene?.road?.markings === 'de' ? -4 : -2;
+  const roadOptions = { map: tex, polygonOffset: true, polygonOffsetFactor: deOffset, polygonOffsetUnits: deOffset };
   const mat = stylized ? new THREE.MeshStandardMaterial({ ...roadOptions, roughness: .94, metalness: .015 }) : new THREE.MeshLambertMaterial(roadOptions);
   // road surface by area and condition (js/world/toolbox/materials/road-surface.js): the scene's "road" block
-  const marks = stylized && route.scene.road?.markings === 'fr' ? frenchMarkings(route.scene.road, route, index, { widthM: ROAD_WIDTH, boards: route.scene.boards || [] }) : null;
+  const de = stylized && route.scene.road?.markings === 'de';   // [osnabrueck] German markings and surfaces by stretch
+  const marks = stylized && route.scene.road?.markings === 'fr' ? frenchMarkings(route.scene.road, route, index, { widthM: ROAD_WIDTH, boards: route.scene.boards || [] })
+    : de ? germanMarkings(route.scene.road, route, { widthM: ROAD_WIDTH }) : null;
   if (stylized && route.scene.road) decorateRoad(mat, route.scene.road, { widthM: ROAD_WIDTH, repeatM: 24, marks });
   if (stylized && route.scene?.suite?.kit === 'common') addSurfaceDetail(mat, 0, 3.2);   // [suite] the asphalt's aggregate, lit by the sun (the free-ride maps' road detail)
   if (stylized) {
@@ -1264,7 +1292,8 @@ function makeRoad(route, index, opts = {}) {
   mesh.renderOrder = 2;
   mesh.receiveShadow = stylized;
   const kinds = route.scene?.city?.routeKinds;
-  if (!kinds) return mesh;
+  if (de) mesh.userData.deMarks = marks;   // [osnabrueck] (the city shoulder is cut beside paths by the same stretches)
+  if (!kinds || de) return mesh;   // ([osnabrueck] "de": every stretch's own surface is in the one road material)
   // A city route: streets keep the lane paint; riverfront trails and park paths get a plain,
   // lighter surface with a dashed white centre line.
   const trail = (i) => (kinds.find((k) => route.dist[i] >= k.fromM && route.dist[i] < k.toM) || {}).kind === 'trail';
