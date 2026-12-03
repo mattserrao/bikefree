@@ -69,5 +69,9 @@ export function makeRouteIndex(route, proj, cell = 40) {
     }
     return best == null ? null : { d: Math.sqrt(bd), i: best, ele: route.ele[best] };
   }
-  return smoothed ? { xs, zs, nearest, cell, turns: smoothed } : { xs, zs, nearest, cell };
+  // [osnabrueck] a lollipop lap's closing piece is shorter than 10 m (the lap isn't a whole number of samples): the
+  // curve through it is drawn straight (core/road-align.js curveXZ), not bowed out by its 10 m neighbours
+  const out = smoothed ? { xs, zs, nearest, cell, turns: smoothed } : { xs, zs, nearest, cell };
+  if (route.retrace) out.straightEnd = true;
+  return out;
 }
