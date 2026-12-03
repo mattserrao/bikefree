@@ -40,13 +40,17 @@ export function makeGroundMaterial(palette, config = {}, farUniform = null, cano
   const sd = config.suite?.kit === 'common';
   // [osnabrueck] "litter": fall leaves on the lawns and verges (the scene's amount, 0–1): flecks near, their mean far
   const litter = +config.litter || 0;
-  material.customProgramCacheKey = () => `bf-ground-vista-${!!vk}-${!!vkCanopy}-${vkAttr}-${sd}-tn2${opts.noCut ? '-nocut' : ''}${litter ? '-litter' : ''}`;
+  // [osn-v2e] opts.fields { tex, box: (x0, z0, cell) }: the scene's fields drawn in their crops' rows (stylized-terrain.js
+  // from the landscape's fieldRaster: scene `fields`); none: the shader is unchanged
+  const fields = opts.fields || null;
+  material.customProgramCacheKey = () => `bf-ground-vista-${!!vk}-${!!vkCanopy}-${vkAttr}-${sd}-tn2${opts.noCut ? '-nocut' : ''}${litter ? '-litter' : ''}${fields ? '-fields' : ''}`;
   // [subway] holes in the ground (a station's escalator shaft opening): up to 4 rectangles, each {a: (centre x, z,
   // along x, z), b: (half length, half width, on, 0)}, set by the kit that draws what is under them
   const holes = material.userData.holes = { a: { value: Array.from({ length: 4 }, () => new THREE.Vector4()) }, b: { value: Array.from({ length: 4 }, () => new THREE.Vector4()) } };
   material.onBeforeCompile = (shader) => {
     shader.uniforms.bfHoleA = holes.a; shader.uniforms.bfHoleB = holes.b; shader.uniforms.bfNoiseTex = { value: NOISE_TEX }; shader.uniforms.bfFbmTex = { value: fbmTexture() };
     if (opts.noCut) shader.defines = { ...(shader.defines || {}), BF_NOCUT: '' };   // (no discard: opts.noCut above)
+    if (fields) { shader.uniforms.bfFieldTex = { value: fields.tex }; shader.uniforms.bfFieldBox = { value: new THREE.Vector3(...fields.box) }; }   // [osn-v2e]
     if (vk) Object.assign(shader.uniforms, vk.uniforms);
     if (vkAttr) {
       // vista kit: road-cut depth (x) and fire scar (y) per vertex
@@ -105,7 +109,7 @@ export function makeGroundMaterial(palette, config = {}, farUniform = null, cano
         varying vec3 vBfGround; varying vec3 vBfGroundNormal;
         uniform vec3 bfRock; uniform vec3 bfSoil; uniform vec3 bfGrassCol; uniform float bfSnowLine; uniform vec4 bfFar;
         uniform float uTime; uniform vec4 bfCloud; uniform float bfWet;
-        uniform vec4 bfHoleA[4]; uniform vec4 bfHoleB[4];
+        uniform vec4 bfHoleA[4]; uniform vec4 bfHoleB[4];${fields ? '\n        uniform sampler2D bfFieldTex; uniform vec3 bfFieldBox;' : ''}
         #ifdef BF_FORMATIONS
         uniform vec3 bfArgRed; uniform vec3 bfArgGreen; uniform vec3 bfSnowColor;
         #endif
@@ -242,14 +246,103 @@ export function makeGroundMaterial(palette, config = {}, farUniform = null, cano
           #define BF_STAINR(q) (smoothstep(.55, .85, vn2(vec2((q).x * .25, (q).y * .008) + 21.)) * (.5 + .5 * vn2((q) * .08)))
           #define BF_GRAIN(q) bfFbm((q) * .3)
           diffuseColor.rgb *= 1. + (bfRh * .38 - BF_FACE(BF_STAINR) * .25 + (BF_FACE(BF_GRAIN) - .5) * .12) * bfRk;
-        }${litter ? `
+        }${fields ? `
+        float bfLitK = 1.;
+        {
+          // [osn-v2e] the scene's fields (landscape.js fieldRaster, opts.fields): each crop drawn in its own rows, in
+          // field-local coordinates (the rows run the field's long way) — ploughed furrows, straw stubble with its
+          // swaths and tramlines, maize stubble's rows of stumps, winter wheat's green drills on brown — with a grass
+          // margin and a headland at the edges; the open grass rough; the fall's leaves only near the field edges
+          vec2 fq = (bp.xz - bfFieldBox.xy) / bfFieldBox.z;
+          ivec2 fsz = textureSize(bfFieldTex, 0);
+          if (fq.x > 1. && fq.y > 1. && fq.x < float(fsz.x) - 1. && fq.y < float(fsz.y) - 1.) {
+            vec4 fT = texelFetch(bfFieldTex, ivec2(fq), 0);
+            float code = floor(fT.r * 255. + .5);
+            if (code > .5 && code < 7.5 || code > 8.5) {
+              vec2 fg = fq - .5; ivec2 fi = ivec2(floor(fg)); vec2 ff = fract(fg);
+              float ed = mix(mix(texelFetch(bfFieldTex, fi, 0).b, texelFetch(bfFieldTex, fi + ivec2(1, 0), 0).b, ff.x),
+                             mix(texelFetch(bfFieldTex, fi + ivec2(0, 1), 0).b, texelFetch(bfFieldTex, fi + ivec2(1, 1), 0).b, ff.x), ff.y) * 25.5;
+              float fa = fT.g * 3.14159265, fh = fT.a;
+              vec2 fdir = vec2(cos(fa), sin(fa));
+              float fu = dot(bp.xz, fdir), fv = dot(bp.xz, vec2(-fdir.y, fdir.x));
+              float near = 1. - smoothstep(20., 45., bfDistance);
+              float soil = bfFbm(bp.xz * .03 + fh * 17.);   // damp and dry patches, metres across
+              vec3 col;
+              #define BF_ROWS(v, per) (fract((v) / (per)))
+              #define BF_AA(v, per) smoothstep(.25, .65, fwidth((v) / (per)))
+              if (code < 1.5) {
+                // ploughed: dark earth turned in furrow slices (~1.1 m from the road's height: the sunlit face of each
+                // ridge and the furrow's shadow); a dead furrow between the plough's lands every ~24 m; clods near
+                col = mix(vec3(.23, .215, .2), vec3(.3, .28, .255), soil);   // (near grey: the golden light and the grade warm it to brown)
+                float s = BF_ROWS(fv, 1.1), k = BF_AA(fv, 1.1);
+                float prof = s < .62 ? 1.05 + .45 * s : .45 + .25 * smoothstep(.62, 1., s);
+                col *= mix(prof, .93, k);
+                float dead = 1. - smoothstep(.3, .9 + fwidth(fv) * 1.5, abs(fract((fv + fh * 24.) / 24.) - .5) * 24.);
+                col *= 1. - .35 * dead;
+                col *= 1. + (vn2(bp.xz * 7.) - .5) * .4 * near;   // (clods)
+              } else if (code < 2.5) {
+                // stubble: pale straw; the stalks' drill rows (12.5 cm) near, the combine's swaths (~6 m, a little
+                // lighter and darker by turns, the chopped straw spread down each) and the sprayer's tramlines (18 m)
+                col = mix(vec3(.7, .68, .61), vec3(.78, .75, .67), soil);
+                float sw = floor((fv + fh * 6.) / 6.);
+                col *= mix(.92 + .14 * hw21(vec2(sw, fh * 9.)), 1., BF_AA(fv, 6.) * .7);
+                col *= 1. - .22 * smoothstep(.55, .85, BF_ROWS(fv, .125)) * (1. - BF_AA(fv, .125));
+                float tv = abs(fract((fv + fh * 18.) / 18.) - .5) * 18.;
+                float tram = 1. - smoothstep(.22, .32 + fwidth(fv) * 1.2, abs(tv - .9));
+                col = mix(col, vec3(.36, .34, .31), tram * .8);
+                col = mix(col, vec3(.42, .5, .24), smoothstep(.62, .8, bfFbm(bp.xz * .08 + 5.)) * .35);   // volunteer green
+              } else if (code < 3.5) {
+                // maize stubble: bare brown earth under shredded stalks, the rows 75 cm apart, a stump every ~18 cm along
+                // each row (pale cut tops, their shadows) near the eye
+                col = mix(vec3(.28, .265, .245), vec3(.35, .33, .3), soil);
+                col = mix(col, vec3(.64, .62, .54), smoothstep(.45, .8, bfFbm(bp.xz * .9 + 3.)) * .5);
+                float s = abs(BF_ROWS(fv, .75) - .5) * .75, k = BF_AA(fv, .75);
+                float ridge = 1. - smoothstep(.08, .2, s);
+                col = mix(col, mix(col * .62, vec3(.6, .57, .5), ridge * .7 + .3), 1. - k * .85);
+                vec2 sc = vec2(floor(fu / .18), floor(fv / .75 + .5));
+                vec2 sd = vec2(fract(fu / .18) - .5, (fv / .75 - sc.y) * 4.17) - (vec2(hw21(sc), hw21(sc + 3.)) - .5) * vec2(.3, .2);
+                float stump = (1. - smoothstep(.2, .32, length(sd))) * step(.15, hw21(sc + 7.)) * near;
+                col = mix(col, vec3(.8, .76, .64), stump);
+                col *= 1. - .4 * (1. - smoothstep(.2, .38, length(sd - vec2(.25, .15)))) * (1. - stump) * near;
+              } else if (code < 4.5) {
+                // winter wheat just up: the seedbed's fine brown, the drills' green rows (12.5 cm) near, the drill's
+                // 3 m passes and the 24 m tramlines farther (the rows' green a haze at a distance)
+                col = mix(vec3(.29, .275, .255), vec3(.36, .34, .31), soil);
+                float s = abs(BF_ROWS(fv, .125) - .5) * 2., k = BF_AA(fv, .125);
+                vec3 green = vec3(.38, .5, .26);
+                col = mix(col, green, mix(1. - smoothstep(.22, .45, s), .3, k) * (.75 + .5 * bfFbm(bp.xz * .05 + 9.)));
+                col *= 1. + .07 * (step(.5, fract((fv + fh * 3.) / 6.)) * 2. - 1.) * (1. - BF_AA(fv, 6.));
+                float tv = abs(fract((fv + fh * 24.) / 24.) - .5) * 24.;
+                col = mix(col, vec3(.26, .245, .23), (1. - smoothstep(.22, .32 + fwidth(fv) * 1.2, abs(tv - .9))) * .85);
+              } else if (code < 5.5 || code > 6.5 && code < 7.5) {
+                // pasture (and the orchard's grass): grazed green, darker tussocks the cattle leave
+                col = mix(vec3(.36, .5, .22), vec3(.44, .57, .27), soil);
+                col *= 1. - .18 * smoothstep(.55, .75, bfFbm(bp.xz * .35 + fh * 5.));
+                col *= 1. + (vn2(bp.xz * 3.) - .5) * .22 * near;
+              } else {
+                // meadow and the open grass: rough autumn grass, straw-coloured tussocks and dead patches through it
+                col = mix(vec3(.46, .5, .26), vec3(.53, .55, .3), soil);
+                col = mix(col, vec3(.66, .6, .38), smoothstep(.5, .78, bfFbm(bp.xz * .22 + 4.)) * .45);
+                col *= 1. + (vn2(bp.xz * 2.5) - .5) * .3 * near;
+              }
+              if (code < 4.5) {
+                // the edge: a grass margin (~1.8 m) between the field and its neighbour, its hedge or its track
+                vec3 marg = mix(vec3(.42, .5, .25), vec3(.6, .56, .35), smoothstep(.4, .8, bfFbm(bp.xz * .6)));
+                col = mix(col, marg, 1. - smoothstep(1.4, 2.2, ed));
+              }
+              diffuseColor.rgb = pow(col, vec3(2.2));
+              bfLitK = code > 8.5 ? .2 : 1. - smoothstep(1., 3.5, ed);
+            }
+          }
+        }
+` : ''}${litter ? `
         {
           // [osnabrueck] fall leaves on the grass: drifts a few metres across (thicker in places), single leaves
           // ~12 cm in a jittered grid near the eye, their colours' mean farther off; only on green ground
           vec3 c0 = diffuseColor.rgb;
           float grassy = smoothstep(.0, .04, c0.g - max(c0.r, c0.b) * .95);
           float drift = smoothstep(.35, .75, bfFbm(bp.xz * .09 + 3.) * .7 + bfFbm(bp.xz * .5) * .3);
-          float amount = ${litter.toFixed(3)} * grassy * (.25 + drift * .75);
+          float amount = ${litter.toFixed(3)} * grassy * (.25 + drift * .75)${fields ? ' * bfLitK' : ''};
           vec2 lc = floor(bp.xz / .16), lf = fract(bp.xz / .16) - .5;
           float lh = hw21(lc), lsz = .16 + hw21(lc + 9.) * .14;
           vec2 lq = lf + (vec2(hw21(lc + 3.), hw21(lc + 5.)) - .5) * .5; lq = vec2(lq.x + lq.y * (hw21(lc + 11.) - .5), lq.y * 1.6);   // (a leaf: an ellipse, turned)

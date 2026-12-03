@@ -5,9 +5,10 @@
 // ./west-osm.js and the scene's `fields` (tools/osnabrueck/west_osm.py). Sources and photos: docs/osnabrueck/REFERENCES.md,
 // "Fields, Westerberg and the university".
 //
-//   os_west_fields      the farmland and meadows (scene `fields`: the ground's colour is city/landscape.js): furrows, stubble
-//                       rows, maize stubble rows and the drills of winter wheat near the ride (their own meshes, drawn
-//                       within ~650 m of the camera); hedgerows along the field edges away from the path and the map's
+//   os_west_fields      the farmland and meadows (scene `fields`: each crop's colour and rows are the ground shader's,
+//                       materials/surfaces.js BF_FIELDS from city/landscape.js fieldRaster — [osn-v2e]); near the ride the
+//                       ploughed fields' furrow ridges and the maize stubble's stumps in 3D on the shader's rows (their
+//                       own meshes, drawn within ~650 m of the camera); hedgerows along the field edges away from the path and the map's
 //                       hedges (kit os_west_hedge), oaks in them and the map's tree rows (the city's trees: out.trees)
 //   os_west_allotments  the Kleingärten (KGV West, KGV Natruper Tor; OSM landuse=allotments): plots of ~14 × 20 m (BKleingG:
 //                       an arbour of at most 24 m²), each with its low hedges, an arbour (kit os_west_laube), a dug bed and
@@ -41,14 +42,10 @@ const BUEDCHEN = [52.2826517, 8.0139773], BIERGARTEN = [52.282588, 8.014122];
 const GEKIPPT = [52.2800184, 8.0265266];
 const hash = (k) => { const s = Math.sin(k * 12.9898 + 78.233) * 43758.5453; return s - Math.floor(s); };
 
-// the rows a crop shows near the ride: spacing, the strip's width, its colour (on the ground's crop colour)
-const ROWS = {
-  ploughed: { sp: 1.6, w: .62, col: '#4a3626' },   // the furrows' shade between the turned ridges
-  stubble: { sp: 2.0, w: .42, col: '#d2b67c', tram: 18, tramCol: '#7e6a48' },   // straw rows, the sprayer's tramlines
-  maize: { sp: 1.5, w: .36, col: '#bba277' },     // the cut stalks' rows on bare earth
-  sown: { sp: 1.25, w: .24, col: '#6f8a3c' },     // winter wheat's drills, just up
-};
-const ROWS_REACH = 170;     // m from the ride
+// [osn-v2e] the rows themselves are the ground shader's (surfaces.js BF_FIELDS, in the same field-local coordinates:
+// landscape.js rowBearing); near the ride the ploughed furrows are real ridges, and maize stubble has real stumps
+const FURROW = { per: 1.1, crest: .62, h: .22, reach: 38, col: '#2e2a26', lit: '#5c5650' };   // the shader's furrow profile
+const STUMPS = { per: .75, step: .42, reach: 13, col: '#bdb49a' };
 const ROWS_DRAW_M = 650;    // drawn within this of the camera
 
 // the Caprivi-Kaserne and the Von-Stein-Kaserne: Osnabrück's yellow-ochre sandstone, the dressings in a red sandstone
@@ -155,31 +152,48 @@ export function westModels(ctx) {
     // ---------------------------------------------------------------- the fields
     os_west_fields() {
       const fields = L.fields || [];
-      // the rows near the ride: one mesh per field, each drawn within ROWS_DRAW_M of the camera
+      // near the ride: the ploughed fields' furrow ridges and the maize stubble's stumps, one mesh per field, each drawn
+      // within ROWS_DRAW_M of the camera, on the shader's rows (fv = the distance across the rows from the world's origin)
       for (const f of fields) {
-        const R = ROWS[f.crop]; if (!R) continue;
-        const F = frameOf(f.ring), B = new MeshBuilder();
-        // rows along the field's long side (a plough or a drill runs the long way)
-        const lines = [];
-        for (let b = -F.hw + R.sp / 2; b < F.hw; b += R.sp) lines.push({ b, w: R.w, col: R.col });
-        if (R.tram) for (let b = -F.hw + R.tram / 2; b < F.hw; b += R.tram) for (const o of [-.9, .9]) lines.push({ b: b + o, w: .45, col: R.tramCol });
-        const toAB = (p) => ({ a: (p.x - F.c.x) * F.u.x + (p.z - F.c.z) * F.u.z, b: (p.x - F.c.x) * F.v.x + (p.z - F.c.z) * F.v.z });
-        const AB = f.ring.map(toAB);
-        for (const ln of lines) {
+        if (f.crop !== 'ploughed' && f.crop !== 'maize') continue;
+        const u = { x: Math.cos(f.rowAngle), z: Math.sin(f.rowAngle) }, v = { x: -u.z, z: u.x };
+        const at = (a, b) => ({ x: u.x * a + v.x * b, z: u.z * a + v.z * b });
+        const AB = f.ring.map((p) => ({ a: p.x * u.x + p.z * u.z, b: p.x * v.x + p.z * v.z }));
+        const b0 = Math.min(...AB.map((q) => q.b)), b1 = Math.max(...AB.map((q) => q.b));
+        const spans = (b) => {
           const xs = [];
-          for (let i = 0, j = AB.length - 1; i < AB.length; j = i++) {
-            const p = AB[i], q = AB[j];
-            if ((p.b > ln.b) !== (q.b > ln.b)) xs.push(p.a + (q.a - p.a) * (ln.b - p.b) / (q.b - p.b));
+          for (let i = 0, j = AB.length - 1; i < AB.length; j = i++) { const p = AB[i], q = AB[j]; if ((p.b > b) !== (q.b > b)) xs.push(p.a + (q.a - p.a) * (b - p.b) / (q.b - p.b)); }
+          xs.sort((x, y) => x - y); const out = [];
+          for (let k = 0; k + 1 < xs.length; k += 2) if (xs[k + 1] - xs[k] > 7) out.push([xs[k] + 3.5, xs[k + 1] - 3.5]);   // (the headland and margin left at each end)
+          return out;
+        };
+        const B = new MeshBuilder();
+        const inner = (q) => inPoly(f.ring, q.x, q.z) && L.fieldAt?.(q.x, q.z) === f;
+        if (f.crop === 'ploughed') {
+          const P = FURROW, cLit = new THREE.Color(P.lit), cSh = new THREE.Color(P.col);
+          for (let k = Math.ceil(b0 / P.per); k * P.per < b1; k++) {
+            const bt = k * P.per, bc = bt + P.crest * P.per, bn = bt + P.per;
+            for (const [a0, a1] of spans(bc)) for (let a = a0; a < a1; a += 3) {
+              const e = Math.min(a1, a + 3), m = at((a + e) / 2, bc), d = roadD(m.x, m.z);
+              if (d > P.reach || d < 4.5 || !mine(m.x, m.z) || !inner(m) || onStreet(m.x, m.z, 1.5)) continue;
+              const pt = (aa, bb, y) => { const q = at(aa, bb); return V(q.x, H(q.x, q.z) + y, q.z); };
+              const t = hash(k * 3.1 + a * .7) * .05;
+              B.color(cLit.clone().multiplyScalar(.95 + t * 2)); faceOut(B, [pt(a, bt, .02), pt(e, bt, .02), pt(e, bc, P.h + t), pt(a, bc, P.h + t)], UP);
+              B.color(cSh.clone().multiplyScalar(.95 + t * 2)); faceOut(B, [pt(a, bc, P.h + t), pt(e, bc, P.h + t), pt(e, bn, .02), pt(a, bn, .02)], UP);
+            }
           }
-          xs.sort((x, y) => x - y);
-          B.color(new THREE.Color(ln.col).multiplyScalar(.94 + hash(ln.b * 3 + f.k) * .1));
-          for (let k = 0; k + 1 < xs.length; k += 2) {
-            const a0 = xs[k] + 1.5, a1 = xs[k + 1] - 1.5;   // (a headland's width left at each end)
-            for (let a = a0; a < a1; a += 6) {
-              const e = Math.min(a1, a + 6), m = F.at((a + e) / 2, ln.b), d = roadD(m.x, m.z);
-              if (d > ROWS_REACH || d < 5 || !mine(m.x, m.z)) continue;
-              const q = [F.at(a, ln.b - ln.w / 2), F.at(e, ln.b - ln.w / 2), F.at(e, ln.b + ln.w / 2), F.at(a, ln.b + ln.w / 2)];
-              faceOut(B, q.map((p) => P(p, H(p.x, p.z) + .1)), UP);
+        } else {
+          const P = STUMPS, c = new THREE.Color(P.col);
+          for (let k = Math.ceil(b0 / P.per); k * P.per < b1; k++) {
+            const bb = k * P.per;
+            for (const [a0, a1] of spans(bb)) for (let a = a0 + hash(k) * P.step; a < a1; a += P.step * (.7 + hash(a * 3.3 + k) * .6)) {
+              const m = at(a, bb + (hash(a + k * 7) - .5) * .1), d = roadD(m.x, m.z);
+              if (d > P.reach || d < 4.5 || !mine(m.x, m.z) || !inner(m) || onStreet(m.x, m.z, 1.5)) continue;
+              const r = .03 + hash(a * 1.7 + k) * .015, ht = .12 + hash(a * 2.9 + k) * .14, y = H(m.x, m.z) - .02, rot = hash(a + k) * 6.28;
+              const q = [0, 1, 2].map((i) => V(m.x + Math.cos(rot + i * 2.094) * r, 0, m.z + Math.sin(rot + i * 2.094) * r));
+              B.color(c.clone().multiplyScalar(.8 + hash(a * 5.1 + k) * .3));
+              for (let i = 0; i < 3; i++) { const p0 = q[i], p1 = q[(i + 1) % 3]; faceOut(B, [V(p0.x, y, p0.z), V(p1.x, y, p1.z), V(p1.x, y + ht, p1.z), V(p0.x, y + ht, p0.z)], V((p0.x + p1.x) / 2 - m.x, 0, (p0.z + p1.z) / 2 - m.z)); }
+              B.color(new THREE.Color('#e6d6a4')); faceOut(B, [V(q[0].x, y + ht, q[0].z), V(q[1].x, y + ht, q[1].z), V(q[2].x, y + ht, q[2].z)], UP);
             }
           }
         }

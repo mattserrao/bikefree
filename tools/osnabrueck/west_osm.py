@@ -15,11 +15,15 @@ import xml.etree.ElementTree as ET
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 LO, HI, REACH = 4200, 6450, 420
+# [osn-v2e] the fields from the wood edge on: the meadows and farmland past Heger Holz (3650-4200 m) as well, so the view opens
+# across them (no park lawn, no kit trees on them); the hedges, tree rows and allotments stay package B's 4200-6450
+FIELDS_LO = 3650
 # the crop each field shows in mid-October (the rest: by a hash of the way id, farmland only; meadows are pasture)
 CROPS = {
     24733773: 'stubble', 25144636: 'ploughed', 25144635: 'maize', 25144634: 'sown', 131849163: 'stubble',
     380411683: 'maize', 223409292: 'ploughed', 223409294: 'stubble', 223409296: 'sown', 223409290: 'maize',
     223409308: 'stubble', 223409313: 'weltacker', 817151688: 'ploughed', 368317533: 'ploughed',
+    272759432: 'meadow',   # [osn-v2e] a wet meadow (OSM note: Juncus acutiflorus, Dactylorhiza majalis): rough, not grazed
 }
 CAMPUS = {   # way → our key (the hero draws these on their footprints)
     44596873: 'CA', 44604132: 'CB', 44606325: 'CC', 44606065: 'CD', 44606324: 'CE', 44604992: 'CF', 44599802: 'CG',
@@ -60,16 +64,16 @@ def main():
         for w in root.iter('way'): ways[int(w.get('id'))] = ([r.get('ref') for r in w.findall('nd')], {x.get('k'): x.get('v') for x in w.findall('tag')})
         for r in root.iter('relation'): rels[int(r.get('id'))] = ([(m.get('type'), m.get('ref'), m.get('role')) for m in r.findall('member')], {x.get('k'): x.get('v') for x in r.findall('tag')})
     pts = lambda wid: [[round(nodes[i][0], 7), round(nodes[i][1], 7)] for i in ways[wid][0] if i in nodes]
-    def ours(ps):
+    def ours(ps, lo=LO):
         best = min((near(*p) for p in ps), key=lambda x: x[0])
-        return best[0] <= REACH and LO <= best[1] <= HI, best
+        return best[0] <= REACH and lo <= best[1] <= HI, best
     fields, hedges, rows, allot = [], [], [], []
     for wid, (nd, t) in ways.items():
         lu, nat = t.get('landuse'), t.get('natural')
         if lu not in ('farmland', 'meadow', 'allotments', 'orchard', 'grass') and t.get('barrier') != 'hedge' and nat != 'tree_row': continue
         ps = pts(wid)
         if len(ps) < 2: continue
-        ok, (off, m) = ours(ps)
+        ok, (off, m) = ours(ps, FIELDS_LO if lu in ('farmland', 'meadow') and ps[0] == ps[-1] else LO)
         if not ok: continue
         if lu == 'grass':   # the open Westerberg's rough grass between the fields (mapped landuse=grass): an autumn meadow
             if ps[0] != ps[-1] or not (GRASS_FROM <= m <= GRASS_TO) or area(ps) < 3000: continue
