@@ -1055,4 +1055,4 @@ def main():
     for n, a in anchors.items(): print(f"  {n}: {a['lat']}, {a['lon']}  tris {a['tris']}")
 
 
-main()
+if __name__ == "__main__": main()
