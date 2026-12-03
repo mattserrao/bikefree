@@ -114,10 +114,12 @@ export const SCENE_FIELDS = {
 
   // city kit (authored-city)
   cityData: { type: 'string', tool: T + 'city/city.js', doc: 'city data (tools/build_city.py)' },
+  cityLod: { type: 'object', tool: T + 'city/city.js', keys: ['flatM', 'treeM', 'why'], doc: 'a city\'s far cut (draw calls): its sectors\' streets, sidewalks and paths drawn only within flatM of the camera, its street trees within treeM (default: all drawn)' },
   origin: { type: 'object', keys: ['lat', 'lon'], doc: 'a city of areas (PLAN 5.4): the city\'s shared frame — every area is projected around this point (js/world/world.js)' },
   streetKit: { type: 'object', tool: T + 'city/street-kit.js', keys: ['fromM', 'toM', 'rangeM', 'parkTrees', 'zones', 'clearRouteCrossings', 'labels', 'treeClear', 'treeClearWhy'], doc: 'facades, furniture, street trees; labels "de": German shop signs; treeClear: parked cars and mapped fences, walls and hedges keep clear of street-tree trunks' },
   mainStreets: { type: 'array', keys: ['name', 'fromM', 'toM'], doc: 'city main streets' },
   pondBanks: { type: 'array', tool: T + 'city/landscape.js', doc: 'a city: stretches of the route [{fromM, toM, clearM, slope, reachM, why}] where a pond (a river far below its banks) beside it gets a sloped bank down from the road (level out to clearM from its centre, then down at slope), not a basin cut at its mapped edge' },
+  groundBridges: { type: 'array', tool: T + 'city/landscape.js', doc: 'a city: stretches of the route [{fromM, toM, why}] where the map\'s route bridges are drawn as ground (no deck, no ground lowered under it): a walkway hung on a river\'s wall, a path on a structure at the ground\'s level' },
   junctions: { type: 'any', tool: T + 'city/junctions.js', doc: 'junction planning ([osn-g] hideUnderRoad: junction-surface triangles wholly under the route\'s road are not drawn, city/junction-mesh.js)' },
   riverfront: { type: 'object', tool: T + 'city/riverfront.js', keys: ['maxGapM', 'spans', 'waterSteps'], doc: 'river walls, steps, trails' },
   riverFlow: { type: 'object', doc: 'river flow directions' },
