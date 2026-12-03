@@ -308,21 +308,6 @@
       }
     },
     {
-      "name": "The Heger Tor (Waterloo-Tor)",
-      "atM": 7320,
-      "rangeM": 250,
-      "cam": {
-        "lat": 52.276836,
-        "lon": 8.038628,
-        "up": 4
-      },
-      "look": {
-        "lat": 52.276249,
-        "lon": 8.03885,
-        "up": 8
-      }
-    },
-    {
       "name": "The Marktplatz",
       "atM": 7600,
       "rangeM": 300,
@@ -353,18 +338,18 @@
       }
     },
     {
-      "name": "St. Katharinen",
+      "name": "St. Katharinen over the roofs",
       "atM": 8300,
       "rangeM": 400,
       "cam": {
         "lat": 52.274044,
         "lon": 8.04403,
-        "up": 6
+        "up": 38
       },
       "look": {
         "lat": 52.273206,
         "lon": 8.042836,
-        "up": 40
+        "up": 50
       }
     },
     {
@@ -380,6 +365,36 @@
         "lat": 52.271572,
         "lon": 8.044186,
         "up": 12
+      }
+    },
+    {
+      "name": "The Wasserturm over the railway quarter",
+      "atM": 10600,
+      "rangeM": 400,
+      "cam": {
+        "lat": 52.273576,
+        "lon": 8.061702,
+        "up": 14
+      },
+      "look": {
+        "lat": 52.27435,
+        "lon": 8.061322,
+        "up": 22
+      }
+    },
+    {
+      "name": "The Gretescher Steine",
+      "atM": 15690,
+      "rangeM": 300,
+      "cam": {
+        "lat": 52.270581,
+        "lon": 8.118306,
+        "up": 6
+      },
+      "look": {
+        "lat": 52.270319,
+        "lon": 8.118197,
+        "up": 0.5
       }
     }
   ],
