@@ -21,7 +21,10 @@
 //     "startM": 0,                           // the start/finish gantry (outbound metres)
 //     "crowd": [ { "fromM", "toM", "perM", "rows" } ],   // the race-day kit's crowd stretches
 //     "banners": [7300, 7560],               // banners across the road (outbound metres)
-//     "kmBoards": true, "closures": { "reachM": 6.4, "classes": [2, 3, 4, 5, 6, 7] }, "marshals": { "fromM", "toM" }
+//     "kmBoards": true, "closures": { "reachM": 6.4, "classes": [2, 3, 4, 5, 6, 7] }, "marshals": { "fromM", "toM" },
+//     "flags": [ ["h", "#000000", "#dd0000", "#ffce00"], … ],   // the crowd's flags (race-day.js FLAGS entries; else its generic ones)
+//     "barriers": [ { "fromM", "toM" } ],    // the race-day kit's crowd barriers along the road (the start's pens)
+//     "camps": [ { "fromM", "toM", "perKm", "kinds": ["tent", "parasol"] } ]   // its tents and parasols
 //   }
 //
 // Sources: Hamburger Gitter (Absperrgitter, DIN-style 2.0 × 1.1 m panels, galvanised); Absperrschranke and Zeichen 250
@@ -36,6 +39,10 @@ const ROAD_HALF = 3.5;
 const CHUNK_M = 2000;
 const REACH = { kit: 900, marshals: 320 };
 const CLEAR = ROAD_HALF + .9;   // nothing of ours nearer the route's centre line (the road's edge and a hand's width)
+const PERSON_WALL = .9;         // [review 3 Dec] a spectator's distance from a facade (kit shopfronts stand up to .9 m proud)
+// [review 3 Dec] the street kit's furniture, by kind: a footprint radius (metres) about its spot; a parked car is a box
+const FURN_R = { bench: 1.05, waste: .45, bikeRack: 1, planter: .7, shelter: 2.2, busStop: .5, signal: .4, hydrant: .35, meter: .3,
+  bollard: .3, streetSign: .3, pushButton: .3, picnic: 1.4, trailMarker: .3, postBox: .5, drinking: .5, treePit: .75, stopSign: .3 };
 
 // the atlas: 2048 × 1024, rectangles in pixels [x, y, w, h]
 const AW = 2048, AH = 1024;
@@ -149,14 +156,29 @@ export class EventDay {
     };
     // free ground for a person, a post or a panel: off the route's road (true distance, every pass), out of the
     // buildings, the water and the heroes' ground
-    this.clear = (x, z, pad = 0, wall = .45) => {
+    // [review 3 Dec] and out of the street kit's furniture (benches, bins, planters, racks, shelters, parked cars: as
+    // placed, and as planned for chunks not yet dressed), the street trees and lamps, and what the building kit adds
+    // outside its footprints (porches, steps, dressing); a person keeps PERSON_WALL off a facade (shopfronts stand
+    // up to .9 m proud of the wall)
+    this.furn = new Map(); this._newFurn = [];
+    this._hookKit(city.streetKit);
+    this.clear = (x, z, pad = 0, wall = .45, person = false) => {
       const r = L.routeDist(x, z);
       if (r && r.d < CLEAR + pad) return false;
       const c = L.landAt(x, z);
       if ((c === 3 && !L.bridgeAt(x, z, 0)) || c === 9 || L.pondAt?.(x, z, 1)) return false;   // (LAND.water, LAND.pond)
-      if (city.buildingNear(x, z, wall)) return false;
-      if (city.heroes?.covers?.(x, z, wall)) return false;
-      if (city.nearWall?.(x, z, .6)) return false;
+      // [review 3 Dec] the lakes and rivers of the water field (Rubbenbruchsee is one: not a LAND.water cell), with a
+      // margin, and wherever the drawn ground dips under a water level (a bank's edge)
+      if (L.waterAt?.(x, z) > .3) return false;
+      { const lv = L.waterLevelAt?.(x, z); if (Number.isFinite(lv) && L.heightAt(x, z) < lv + .2) return false; }
+      const w = person ? Math.max(wall, PERSON_WALL) : wall;
+      if (city.buildingNear(x, z, w)) return false;
+      if (city.heroes?.covers?.(x, z, w)) return false;
+      if (city.nearWall?.(x, z, person ? PERSON_WALL : .6)) return false;
+      if (city.buildingKit?.occupied?.(x, z, person ? .35 : .1)) return false;
+      if (this.furnitureNear(x, z, person ? .35 : .15)) return false;
+      const kit = city.streetKit;
+      if (kit && (kit.treeNear(x, z, person ? .75 : .5) || kit.lampNear(x, z, person ? .55 : .35))) return false;
       return true;
     };
     // the ground a foot stands on: a street's or a sidewalk's top where there is one (city.js draws them .1–.26 and
@@ -199,13 +221,53 @@ export class EventDay {
       const land = Object.create(L);
       land.frameAt = this.frameAt;
       land.heightAt = this.surfaceAt;
-      land.canPlant = (x, z) => this.clear(x, z, .3);
+      land.canPlant = (x, z) => this.clear(x, z, .3, PERSON_WALL, true);
       land.creekAt = () => null;
-      this.crowd = new RaceDay(this.group, land, route, index, uniforms, { crowd: config.crowd, banners: false, peopleReachM: config.peopleReachM, cardReachM: config.cardReachM ?? 900 }, quality, renderer);
+      this.crowd = new RaceDay(this.group, land, route, index, uniforms, { crowd: config.crowd, banners: false, peopleReachM: config.peopleReachM, cardReachM: config.cardReachM ?? 900,
+        fromM: config.crowdFromM ?? 0, flags: config.flags, barriers: config.barriers, camps: config.camps, campReachM: 700 }, quality, renderer);
     }
   }
 
   _own(x) { this.dispose_.push(x); return x; }
+
+  /**
+   * [review 3 Dec] The street kit's furniture, for clear(): a 10 m grid of footprints. The pieces it has planned (OSM
+   * points, trail benches, junction corners) go in now; the ones its chunks place as they are dressed (the sidewalks'
+   * benches, bins and planters, parked cars) as they are placed — the kit's place() is wrapped on this instance only,
+   * so other scenes are untouched. A piece placed after a crowd bucket near it was made drops that bucket (made again,
+   * clear of it, on the next frame).
+   */
+  _hookKit(kit) {
+    if (!kit) return;
+    for (const b of kit.pending?.values() || []) for (const f of b.furniture || []) if (f.kind && f.kind !== 'car') this._addFurn(f.kind, f.x, f.z, f.yaw || 0, false);
+    if (kit.place.eventDay) return;
+    const place = kit.place, self = this;
+    const watched = function (C, kind, x, z, yaw, opts) {
+      const ok = place.call(this, C, kind, x, z, yaw, opts);
+      if (ok) self._addFurn(kind, x, z, yaw, true);
+      return ok;
+    };
+    watched.eventDay = true;
+    kit.place = watched;
+    this._unhook = () => { if (kit.place === watched) kit.place = place; };
+  }
+  _addFurn(kind, x, z, yaw, placed) {
+    const car = kind === 'car', r = car ? 2.5 : FURN_R[kind] ?? .5, k = `${Math.floor(x / 10)},${Math.floor(z / 10)}`;
+    let a = this.furn.get(k); if (!a) this.furn.set(k, (a = []));
+    a.push({ x, z, r, car, sx: Math.sin(yaw), cz: Math.cos(yaw) });
+    if (placed) this._newFurn.push(x, z);
+  }
+  /** Is (x, z) within `pad` of a piece of the street kit's furniture? */
+  furnitureNear(x, z, pad = 0) {
+    for (let gx = Math.floor((x - 3) / 10); gx <= Math.floor((x + 3) / 10); gx++) for (let gz = Math.floor((z - 3) / 10); gz <= Math.floor((z + 3) / 10); gz++) {
+      for (const f of this.furn.get(`${gx},${gz}`) || []) {
+        const dx = x - f.x, dz = z - f.z;
+        if (f.car) { const a = dx * f.sx + dz * f.cz, b = dx * f.cz - dz * f.sx; if (Math.abs(a) < 2.4 + pad && Math.abs(b) < 1 + pad) return true; }
+        else if (dx * dx + dz * dz < (f.r + pad) * (f.r + pad)) return true;
+      }
+    }
+    return false;
+  }
   _q(s) { const k = Math.floor(s / CHUNK_M); if (!this.quads.has(k)) this.quads.set(k, new Quads()); return this.quads.get(k); }
   _b(s) { const k = Math.floor(s / CHUNK_M); if (!this.solids.has(k)) this.solids.set(k, new Builder()); return this.solids.get(k); }
 
@@ -284,8 +346,10 @@ export class EventDay {
         this.stats.signs++;
       }
     }
-    // marshals: at the big junctions and in the marshals' stretch (the Altstadt), at the barrier line's ends, the route side
-    if (big || (s >= (mz.fromM ?? Infinity) && s <= (mz.toM ?? -Infinity))) {
+    (this.closedAt ||= []).push(Math.round(s));
+    // marshals: at the big junctions and in the marshals' stretches (the Altstadt, the east loop), at the barrier line's
+    // ends, the route side ("marshals": one { fromM, toM } or a list of them)
+    if (big || (Array.isArray(mz) ? mz : [mz]).some((m) => s >= (m.fromM ?? Infinity) && s <= (m.toM ?? -Infinity))) {
       const count = big ? 2 : 1;
       for (let m = 0; m < count; m++) {
         const side = m ? -1 : 1, px = x - ox * .9 + rx * side * (W / 2 - .6), pz = z - oz * .9 + rz * side * (W / 2 - .6);
@@ -367,10 +431,28 @@ export class EventDay {
     const cam = camera.position || camera;
     for (const m of this.chunks) { const b = m.geometry.boundingSphere; m.visible = !b || Math.hypot(b.center.x - cam.x, b.center.z - cam.z) - b.radius < REACH.kit; }
     for (const m of this.marshals || []) { const b = m.boundingSphere; m.visible = !b || Math.hypot(b.center.x - cam.x, b.center.z - cam.z) - b.radius < REACH.marshals; }
+    if (this._newFurn.length && this.crowd?.pool) this._dropBuckets();
     this.crowd?.tick(dt, camera);
   }
 
+  /** [review 3 Dec] Furniture placed since the last frame: the crowd buckets made near it are made again (clear of it). */
+  _dropBuckets() {
+    const F = this._newFurn, cr = this.crowd;
+    this._newFurn = [];
+    let dropped = 0;
+    for (const b of cr.buckets) {
+      if (!b.people) continue;
+      for (let i = 0; i < F.length; i += 2) {
+        if (Math.abs(F[i] - b.x) > 24 || Math.abs(F[i + 1] - b.z) > 24) continue;
+        b.people = null; b.block = null; cr.cache--; dropped++;
+        break;
+      }
+    }
+    if (dropped) { cr.frontBuckets = (cr.frontBuckets || []).filter((b) => b.people); cr._waiting = true; }
+  }
+
   dispose() {
+    this._unhook?.();
     this.crowd?.dispose(); for (const m of this.marshals || []) m.dispose?.();
     this.dispose_.forEach((x) => x.dispose?.());
     this.group.removeFromParent();

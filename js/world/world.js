@@ -508,6 +508,21 @@ export class World {
       const x = wrapDist(r, marks.finish.atM), out = r.turnS && x > r.turnS ? (r.mirrorM ?? r.total) - x : x;   // (mirrorM: a lollipop lap's retraced stick, js/routes.js)
       if (Math.abs(out - race) < 60) marks = { ...marks, finish: null };
     }
+    // [osnabrueck] an event-day scene has its own START · ZIEL gantry (toolbox/life/event-day.js, eventDay.startM): the
+    // app's START or FINISH arch within ~80 m of it is dropped. Measured on the ground, so every way to it counts: the
+    // lap's start and its finish, either direction, and a lollipop's way back (route.mirrorM), which reaches the gantry
+    // at a different route metre than the way out
+    const gantry = r.scene?.eventDay?.startM;
+    if (gantry != null && marks && !this.path && this.index) {
+      const g = routePoint(r, this.index, gantry);
+      const nearGantry = (m) => {
+        if (!m || !Number.isFinite(m.atM)) return false;
+        const p = routePoint(r, this.index, m.atM);
+        return Math.hypot(p.x - g.x, p.z - g.z) < 80;
+      };
+      if (nearGantry(marks.start)) marks = { ...marks, start: null };
+      if (nearGantry(marks.finish)) marks = { ...marks, finish: null };
+    }
     if (this.path) {
       // network ride: the marks are path metres; the arches stand where that is on the city loop
       // (a city of areas: on the area drawn where it covers the mark, else on the mark's own area's line)
