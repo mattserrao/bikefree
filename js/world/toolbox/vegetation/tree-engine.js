@@ -575,6 +575,9 @@ export class TreeEngine {
     }
     let k = 0;
     this._blocks = new Map(); this._free = [];
+    // ([2 Dec] no trees yet and so no buffers — a phone's first tiles can stream in bare: nothing to write; the attribute
+    //  lines below threw "clearUpdateRanges" of undefined, from the frame loop)
+    if (!this.impGeo.attributes.iA) { this._used = 0; this.impGeo.instanceCount = 0; this.stats.far = 0; return; }
     for (const [key, list] of this.tiles) {
       const k0 = k;
       k = this._writeCards(key, list, k);
