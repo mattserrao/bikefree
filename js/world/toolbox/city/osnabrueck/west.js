@@ -117,8 +117,12 @@ export function westModels(ctx) {
     return g.index ? g.index.count / 3 : g.attributes.position.count / 3;
   };
   // package A's stretch ends at 4200 m: nothing of ours behind the line across the ride there
-  const p0 = routePoint(route, index, 4200), p1 = routePoint(route, index, 4230);
-  const mine = (x, z) => (x - p0.x) * (p1.x - p0.x) + (z - p0.z) * (p1.z - p0.z) > 0;
+  // (the factory runs for every city map, the graph maps too, which have no route: nothing here may touch it eagerly)
+  let p0, p1;   // (worked out on first use, by Osnabrück's own models)
+  const mine = (x, z) => {
+    if (p0 === undefined) { p0 = routePoint(route, index, 4200); p1 = routePoint(route, index, 4230); }
+    return (x - p0.x) * (p1.x - p0.x) + (z - p0.z) * (p1.z - p0.z) > 0;
+  };
   const hedgeSegs = [];   // (the hedge pieces placed: trees keep their trunks out of them)
   const inHedge = (x, z, pad) => hedgeSegs.some((h) => { const dx = x - h.x, dz = z - h.z; return Math.abs(dx * h.ex + dz * h.ez) < 3.2 + pad && Math.abs(-dx * h.ez + dz * h.ex) < 1.0 + pad; });
   const onHero = (x, z, pad) => plans.some((R) => inPoly(R, x, z)) || zones.some((o) => o.F
