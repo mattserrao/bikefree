@@ -4,29 +4,59 @@
 //
 // Every place you can ride is a pin on a drawn map of the lower 48 (js/app/us-map-data.js, tools/build_us_map.mjs):
 // a road-graph city (CNY, SKAN, PGH, NYC, Out West) or a scenic route (Big Sur, Going-to-the-Sun, Hetch Hetchy …).
-// Places with no spot on that map float as bubbles beside it: abroad (Alpe d'Huez), Endless, your own routes.
+// [europe inset] (owner, 3 Dec 2026) The European places (Alpe d'Huez, Osnabrück) are pins on a small map of
+// western/central Europe in the US map's Atlantic corner, like an atlas inset (js/app/eu-map-data.js,
+// tools/build_eu_map.mjs); tapping it (not a pin) opens the whole of Europe in the map's space, "United States" goes
+// back. Places with no spot on either map (Endless, your own routes, the fictional Long Valley) are bubbles in a strip
+// below the map, clear of the pins.
 // Picking a place opens its panel: the ride type (Route, Workout, Free ride) and, below, that place's routes — the
 // route list, the workouts (with the place as scenery) or its free ride (the place as scenery).
 //
-// Pure helpers (albers, placeOf, buildPlaces) are exported for the tests; the DOM side is renderPlaceMap / onPlace.
+// Pure helpers (albers, euProject, placeOf, buildPlaces, placeLabels) are exported for the tests; the DOM side is
+// renderPlaceMap / onPlace.
 import { US_MAP } from './us-map-data.js';
+import { EU_MAP } from './eu-map-data.js';
 
 const RAD = Math.PI / 180;
-// d3.geoAlbersUsa's lower 48 at scale 1300, translate [487.5, 305] (the frame us-atlas's albers files are drawn in):
-// a conic equal-area, parallels 29.5° and 45.5°, rotated 96° west, centred at (−0.6°, 38.7°) in the rotated frame
-const ALB = (() => {
-  const s0 = Math.sin(29.5 * RAD), n = (s0 + Math.sin(45.5 * RAD)) / 2, c = 1 + s0 * (2 * n - s0), r0 = Math.sqrt(c) / n;
+/**
+ * A conic equal-area, as d3's geoConicEqualArea().parallels([p1, p2]).rotate([-lon0, 0]).center([clon, lat0])
+ * .scale(k).translate([tx, ty]): (lat, lon) → [x, y].
+ */
+export function conicEqualArea({ p1, p2, lon0, lat0, clon = 0, k, tx, ty }) {
+  const s0 = Math.sin(p1 * RAD), n = (s0 + Math.sin(p2 * RAD)) / 2, c = 1 + s0 * (2 * n - s0), r0 = Math.sqrt(c) / n;
   const raw = (l, p) => { const r = Math.sqrt(c - 2 * n * Math.sin(p)) / n; return [r * Math.sin(l * n), r0 - r * Math.cos(l * n)]; };
-  return { raw, ctr: raw(-0.6 * RAD, 38.7 * RAD), k: 1300, tx: 487.5, ty: 305 };
-})();
-/** (lat, lon) → [x, y] on the map's 975 × 610 box (the lower 48's Albers). */
-export function albers(lat, lon) {
-  let l = lon + 96; l = ((l + 540) % 360) - 180;
-  const [x, y] = ALB.raw(l * RAD, lat * RAD);
-  return [ALB.tx + ALB.k * (x - ALB.ctr[0]), ALB.ty - ALB.k * (y - ALB.ctr[1])];
+  const ctr = raw(clon * RAD, lat0 * RAD);
+  return (lat, lon) => {
+    let l = lon - lon0; l = ((l + 540) % 360) - 180;
+    const [x, y] = raw(l * RAD, lat * RAD);
+    return [tx + k * (x - ctr[0]), ty - k * (y - ctr[1])];
+  };
 }
+// d3.geoAlbersUsa's lower 48 at scale 1300, translate [487.5, 305] (the frame us-atlas's albers files are drawn in):
+// parallels 29.5° and 45.5°, rotated 96° west, centred at (−0.6°, 38.7°) in the rotated frame
+const ALB = conicEqualArea({ p1: 29.5, p2: 45.5, lon0: -96, clon: -0.6, lat0: 38.7, k: 1300, tx: 487.5, ty: 305 });
+/** (lat, lon) → [x, y] on the map's 975 × 610 box (the lower 48's Albers). */
+export const albers = (lat, lon) => ALB(lat, lon);
 /** On the lower 48's map (not Alaska, Hawaii or abroad)? */
 export const inLower48 = (lat, lon) => lat > 24 && lat < 49.6 && lon > -125.5 && lon < -66.5;
+/** (lat, lon) → [x, y] on the Europe map's box (EU_MAP.width × height: the projection tools/build_eu_map.mjs drew it in). */
+export const euProject = conicEqualArea(EU_MAP.proj);
+/** On the Europe map (in Europe, and inside its frame with a little room for the pin)? */
+export function onEuMap(lat, lon) {
+  if (!(lat > 34 && lat < 72 && lon > -25 && lon < 45)) return false;
+  const [x, y] = euProject(lat, lon);
+  return x > 10 && x < EU_MAP.width - 10 && y > 10 && y < EU_MAP.height - 10;
+}
+/**
+ * Where the Europe inset sits on the US map (laptop layout: css/style.css .pm-eu), in the US map's units: the US map
+ * is US_BOX of the map's width, the inset the bottom-right INSET_W of it (an EU_MAP-shaped box). No US pin is there
+ * (the Atlantic below Cape Hatteras, off Florida), and the US pins' labels keep clear of it.
+ */
+export const US_BOX = .88, INSET_W = .24;
+export const US_INSET = (() => {
+  const W = US_MAP.width / US_BOX, w = W * INSET_W, h = w * EU_MAP.height / EU_MAP.width;
+  return [W - w, US_MAP.height - h, W, US_MAP.height];
+})();
 
 /**
  * Which place a route card belongs to: { key, name, sub, at: [lat, lon] | null, scenery, stage, bubble }.
@@ -54,14 +84,36 @@ export function buildPlaces(cards, cities = []) {
   }
   const list = [...places.values()];
   for (const p of list) {
+    // (a made-up place — Long Valley — has a spot on the planet for its sun and sky, not on a map)
+    if (/\bfictional\b/i.test(`${p.sub} ${p.name}`)) { p.at = null; p.bubble = 'Fictional'; }
     p.onMap = !!(p.at && inLower48(p.at[0], p.at[1]));
+    p.onEU = !p.onMap && !!(p.at && onEuMap(p.at[0], p.at[1]));
     if (p.onMap) p.xy = albers(p.at[0], p.at[1]);
-    else if (!p.bubble) p.bubble = p.at ? abroadName(p.sub) : 'Elsewhere';
+    else if (p.at) p.country = countryOf(p.sub);
+    if (p.onEU) p.xy = euProject(p.at[0], p.at[1]);
+    else if (!p.onMap && !p.bubble) p.bubble = p.at ? p.country : 'Elsewhere';
   }
   spread(list.filter((p) => p.onMap));
+  spread(list.filter((p) => p.onEU));
   return list;
 }
-const abroadName = (sub) => (String(sub || '').match(/(France|Italy|Spain|Switzerland|Austria|Hawaii|Alaska|Canada)$/) || [null, 'Abroad'])[1];
+// the country of a place abroad, from its description ("Gap → Alpe d'Huez, French Alps …", "Osnabrück, Lower Saxony,
+// Germany"); the last named wins ("…, Bavaria, Germany")
+const COUNTRIES = [['France', /\b(France|French)\b/], ['Germany', /\b(Germany|German)\b/], ['Italy', /\b(Italy|Italian)\b/],
+  ['Spain', /\b(Spain|Spanish)\b/], ['Switzerland', /\b(Switzerland|Swiss)\b/], ['Austria', /\b(Austria|Austrian)\b/],
+  ['Belgium', /\b(Belgium|Belgian)\b/], ['Netherlands', /\b(Netherlands|Dutch)\b/], ['Denmark', /\b(Denmark|Danish)\b/],
+  ['Portugal', /\b(Portugal|Portuguese)\b/], ['United Kingdom', /\b(United Kingdom|UK|England|Scotland|Wales)\b/],
+  ['Ireland', /\b(Ireland|Irish)\b/], ['Norway', /\b(Norway|Norwegian)\b/], ['Canada', /\bCanada\b/], ['Mexico', /\bMexico\b/],
+  ['Hawaii', /\bHawaii\b/], ['Alaska', /\bAlaska\b/]];
+export function countryOf(sub) {
+  const s = String(sub || '');
+  let best = null, at = -1;
+  for (const [name, re] of COUNTRIES) {
+    const m = re.exec(s);
+    if (m && m.index >= at) { best = name; at = m.index; }
+  }
+  return best || 'Abroad';
+}
 /** Pins closer than ~22 px pushed apart (CNY and SKAN are 15 km apart: one spot at this scale). */
 function spread(pins) {
   for (let it = 0; it < 30; it++) {
@@ -79,17 +131,18 @@ function spread(pins) {
 /**
  * Each pin's label on the side that keeps it clear of the other labels and pins (right, left, above, below — the
  * first free, the most important pins first): p.lbl. scale: screen px per map unit (the labels are a fixed size on
- * screen). The bubbles' corner (bottom right) counts as taken.
+ * screen). blocks: [x0, y0, x1, y1] boxes in map units that count as taken (the Europe inset's corner, the buttons
+ * over the map); em: the labels' size (1: 13 px).
  */
-export function placeLabels(pins, scale, W = 975, H = 610) {
-  const u = 1 / Math.max(scale, .2), m = 14 * u;   // (m: a label may reach into the stage's padding round the map)
-  const base = [[W - 240 * u, H - 150 * u, W, H]];   // (the bubbles' corner)
+export function placeLabels(pins, scale, W = 975, H = 610, { blocks = [], em = 1 } = {}) {
+  const u = 1 / Math.max(scale, .05), m = 14 * u;   // (m: a label may reach into the stage's padding round the map)
+  const base = blocks.map((b) => b.slice());
   for (const p of pins) { const r = (p.key === selected ? 22 : 14) * u; base.push([p.xy[0] - r, p.xy[1] - r, p.xy[0] + r, p.xy[1] + r]); }   // (the selected pin's ring is bigger)
   const out = (b) => b[0] < -m || b[2] > W + m || b[1] < -m || b[3] > H + m;
   const outside = (b) => (b[2] - b[0]) * (b[3] - b[1]) - area(b, [-m, -m, W + m, H + m]);   // (how much of it is off the map)
   const area = (b, t) => Math.max(0, Math.min(b[2], t[2]) - Math.max(b[0], t[0])) * Math.max(0, Math.min(b[3], t[3]) - Math.max(b[1], t[1]));
   const boxes = (p) => {
-    const [x, y] = p.xy, w = (p.name.length * 7.4 + 20) * u, h = 28 * u, g = 13 * u;
+    const [x, y] = p.xy, w = (p.name.length * 7.4 * em + 20) * u, h = 28 * em * u, g = 13 * u;
     return { r: [x + g, y - h / 2, x + g + w, y + h / 2], l: [x - g - w, y - h / 2, x - g, y + h / 2], t: [x - w / 2, y - g - h, x + w / 2, y - g], b: [x - w / 2, y + g, x + w / 2, y + g + h] };
   };
   const SIDES = ['r', 'l', 't', 'b'];
@@ -129,26 +182,53 @@ export function onPlace(fn) { onPick = fn; }
 export const selectedPlace = () => current.find((p) => p.key === selected) || null;
 export function setSelectedPlace(key) { selected = key; }
 
+// [europe inset] which map fills the map's space: 'us' (Europe in its corner) or 'eu' (the whole of Europe)
+let view = 'us';
+let lastArgs = null;
+export const placeView = () => view;
+export function setPlaceView(v) { view = v === 'eu' ? 'eu' : 'us'; if (lastArgs) renderPlaceMap(...lastArgs); }
+const narrow = () => typeof matchMedia === 'function' && matchMedia('(max-width: 640px)').matches;   // (css/style.css: the phone layout)
+
+/** A pin on a map W × H (its position in % of the map's box). */
+function pinHtml(p, W, H) {
+  const [x, y] = p.xy;
+  const n = p.cards.reduce((a, c) => a + (c.city ? c.routes.length : 1), 0);
+  const where = [p.sub, p.country && !String(p.sub || '').includes(p.country) ? p.country : ''].filter(Boolean).join(' · ');
+  return `<button type="button" class="pm-pin lbl-${p.lbl} ${p.key === selected ? 'on' : ''} ${p.stage === 'draft' ? 'draft' : ''}" data-place="${esc(p.key)}"
+    style="left:${(x / W * 100).toFixed(2)}%;top:${(y / H * 100).toFixed(2)}%" aria-pressed="${p.key === selected}" title="${esc(p.name)} · ${esc(where)}${p.city ? ` · ${n} routes` : ''}${p.stage === 'draft' ? ' · draft' : ''}">
+    <span class="pm-dot"></span><span class="pm-label"><b>${esc(p.name)}</b></span></button>`;
+}
+const euSvg = (cls = '') => `<svg class="pm-svg pm-eu-map ${cls}" viewBox="0 0 ${EU_MAP.width} ${EU_MAP.height}" role="img" aria-label="Map of the places to ride in Europe">
+  <path class="pm-land pm-fill" d="${EU_MAP.land}"/><path class="pm-states" d="${EU_MAP.borders}"/><path class="pm-coast" d="${EU_MAP.coast}"/></svg>`;
+
 /** Draw the map and its pins and bubbles into #placeMap, the selected place marked. */
 export function renderPlaceMap(cards, cities, selectedRouteId = null) {
   const root = document.getElementById('placeMap');
   if (!root) return;
+  lastArgs = [cards, cities, selectedRouteId];
   current = buildPlaces(cards, cities);
   // ([2 Dec, user: "main menu is defaulting to PGH map instead of globe"] no place is picked at boot: since a picked
   //  place opens in the map's space (e746ee3), the default route's place — PGH, the first city's first route — opened
   //  over the US map. The menu opens on all places; the chosen route stays chosen for the preview.)
   if (selected && !current.some((p) => p.key === selected)) selected = null;
-  const { width: W, height: H } = US_MAP;
-  const pins = current.filter((p) => p.onMap);
-  placeLabels(pins, Math.min(root.clientWidth || 700, selected ? 600 : 1e9) / W, W, H);
-  const pin = (p) => {
-    const [x, y] = p.xy;
-    const n = p.cards.reduce((a, c) => a + (c.city ? c.routes.length : 1), 0);
-    return `<button type="button" class="pm-pin lbl-${p.lbl} ${p.key === selected ? 'on' : ''} ${p.stage === 'draft' ? 'draft' : ''}" data-place="${esc(p.key)}"
-      style="left:${(x / W * 100).toFixed(2)}%;top:${(y / H * 100).toFixed(2)}%" aria-pressed="${p.key === selected}" title="${esc(p.name)} · ${esc(p.sub)}${p.city ? ` · ${n} routes` : ''}${p.stage === 'draft' ? ' · draft' : ''}">
-      <span class="pm-dot"></span><span class="pm-label"><b>${esc(p.name)}</b></span></button>`;
-  };
-  const bubbles = current.filter((p) => !p.onMap);
+  const { width: W, height: H } = US_MAP, { width: EW, height: EH } = EU_MAP;
+  const usPins = current.filter((p) => p.onMap), euPins = current.filter((p) => p.onEU);
+  if (!euPins.length) view = 'us';
+  const phone = narrow();
+  // the map's width on screen (the stage's padding off), and the US map's, the inset's and the whole of Europe's
+  const px = Math.max(240, (root.clientWidth || 700) - (phone ? 18 : 38));
+  const usPx = px * (phone || !euPins.length ? 1 : US_BOX), insetPx = phone ? px * .5 - 4 : px * INSET_W, euPx = phone ? px : px * .62;
+  // (the buttons over the map's top corners — "+ Add a GPX route", "United States" — count as taken for the labels)
+  const addBtn = (s) => [-40 / s, -40 / s, 150 / s, 22 / s];
+  if (view === 'us') {
+    const s = usPx / W;
+    placeLabels(usPins, s, W, H, { blocks: [addBtn(s), ...(phone || !euPins.length ? [] : [US_INSET])], em: phone ? .85 : 1 });
+    placeLabels(euPins, insetPx / EW, EW, EH, { em: .85 });
+  } else {
+    const s = euPx / EW;
+    placeLabels(euPins, s, EW, EH, { blocks: [addBtn(s), [EW - 150 / s, -40 / s, EW + 40 / s, 30 / s]], em: phone ? .85 : 1 });
+  }
+  const bubbles = current.filter((p) => !p.onMap && !p.onEU);
   // [menu-map] a picked place opens in the map's own space (its streets and routes, or its line: routes-menu.js draws
   // them); the US map waits behind it, "All places" goes back
   const us = document.getElementById('pmUS'), place = document.getElementById('pmPlace');
@@ -157,14 +237,22 @@ export function renderPlaceMap(cards, cities, selectedRouteId = null) {
     us.hidden = !!sp0; place.hidden = !sp0;
     if (sp0) { document.getElementById('pmName').textContent = sp0.name; document.getElementById('pmSub').textContent = sp0.sub || ''; }
   }
-  (us || root).innerHTML = `<div class="pm-stage"><div class="pm-box">
-      <svg class="pm-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Map of the places to ride">
-        <path class="pm-land" d="${US_MAP.nation}"/><path class="pm-states" d="${US_MAP.states}"/>
-      </svg>
-      ${pins.map(pin).join('')}</div>
-      <div class="pm-bubbles">${bubbles.map((p) => `<button type="button" class="pm-bubble ${p.key === selected ? 'on' : ''}" data-place="${esc(p.key)}" aria-pressed="${p.key === selected}">
-        <small>${esc(p.bubble)}</small><b>${esc(p.name)}</b><span>${esc(p.sub)}</span></button>`).join('')}</div>
-    </div>
+  const map = view === 'eu'
+    ? `<div class="pm-box pm-eu-full">${euSvg()}${euPins.map((p) => pinHtml(p, EW, EH)).join('')}</div>
+       <button type="button" class="pm-home" data-view="us"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>United States</button>`
+    : `<div class="pm-box">
+        <svg class="pm-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Map of the places to ride">
+          <path class="pm-land" d="${US_MAP.nation}"/><path class="pm-states" d="${US_MAP.states}"/>
+        </svg>
+        ${usPins.map((p) => pinHtml(p, W, H)).join('')}</div>
+      ${euPins.length ? `<div class="pm-eu" data-view="eu" role="button" tabindex="0" aria-label="Europe: show the whole map" title="Europe — tap for the whole map">
+        <div class="pm-eu-box">${euSvg('pm-eu-svg')}${euPins.map((p) => pinHtml(p, EW, EH)).join('')}</div>
+        <span class="pm-eu-tag">Europe<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></span></div>` : ''}`;
+  // (the bubbles in a strip below the map — beside the inset on a phone — never over a pin)
+  (us || root).innerHTML = `<div class="pm-stage"><div class="pm-world ${view === 'eu' ? 'is-eu' : ''} ${euPins.length ? 'has-eu' : ''}">${map}
+      ${bubbles.length ? `<div class="pm-bubbles">${bubbles.map((p) => `<button type="button" class="pm-bubble ${p.key === selected ? 'on' : ''}" data-place="${esc(p.key)}" aria-pressed="${p.key === selected}">
+        <small>${esc(p.bubble)}</small><b>${esc(p.name)}</b><span>${esc(p.sub)}</span></button>`).join('')}</div>` : ''}
+    </div></div>
     ${selected ? '' : '<p class="pm-hint">Pick a place to ride</p>'}`;
   root.classList.toggle('has-place', !!selected);
   const sp = selectedPlace(), head = document.getElementById('placeHead');
@@ -173,12 +261,27 @@ export function renderPlaceMap(cards, cities, selectedRouteId = null) {
   if (panel) panel.hidden = !sp;
 }
 
-if (typeof document !== 'undefined') document.getElementById('placeMap')?.addEventListener('click', (e) => {
-  const b = e.target.closest('[data-place]');
-  if (!b) return;
-  selected = b.dataset.place === selected ? null : b.dataset.place;
-  onPick(selectedPlace());
-});
+if (typeof document !== 'undefined') {
+  const pm = document.getElementById('placeMap');
+  pm?.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-place]');
+    if (b) {
+      selected = b.dataset.place === selected ? null : b.dataset.place;
+      onPick(selectedPlace());
+      return;
+    }
+    // [europe inset] the inset (outside a pin) opens the whole of Europe; "United States" goes back
+    const v = e.target.closest('[data-view]');
+    if (v) setPlaceView(v.dataset.view);
+  });
+  pm?.addEventListener('keydown', (e) => {
+    const v = e.target.closest?.('.pm-eu[data-view]');
+    if (v && e.target === v && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); setPlaceView('eu'); }
+  });
+  // (the layout changes at the phone's width: the labels' sides and the inset's place follow)
+  let rw = 0;
+  addEventListener('resize', () => { clearTimeout(rw); rw = setTimeout(() => { if (lastArgs && !document.getElementById('pmUS')?.hidden) renderPlaceMap(...lastArgs); }, 150); });
+}
 if (typeof document !== 'undefined') document.getElementById('pmBack')?.addEventListener('click', () => {
   selected = null; autoPicked = true;
   onPick(null);
