@@ -352,6 +352,66 @@
       "lon": 8.0396383
     },
     {
+      "model": "os_town2_ledenhof",
+      "name": "Ledenhof",
+      "lat": 52.272441,
+      "lon": 8.0450934
+    },
+    {
+      "model": "os_town2_landgericht",
+      "name": "Landgericht Osnabrück",
+      "lat": 52.2726461,
+      "lon": 8.0495321
+    },
+    {
+      "model": "os_town2_stadtwaage",
+      "name": "Stadtwaage",
+      "lat": 52.2778005,
+      "lon": 8.0412578
+    },
+    {
+      "model": "os_town2_dominikaner",
+      "name": "Dominikanerkirche (Kunsthalle Osnabrück)",
+      "lat": 52.2789957,
+      "lon": 8.0397667
+    },
+    {
+      "model": "os_town2_steinwerk",
+      "name": "Steinwerk (Bierstraße)",
+      "lat": 52.2783188,
+      "lon": 8.0394099
+    },
+    {
+      "model": "os_town2_stuevehaus",
+      "name": "Stüvehaus",
+      "lat": 52.2765123,
+      "lon": 8.0373602
+    },
+    {
+      "model": "os_town2_kleinekirche",
+      "name": "Kleine Kirche",
+      "lat": 52.2779019,
+      "lon": 8.0451845
+    },
+    {
+      "model": "os_town2_ratsgym",
+      "name": "Ratsgymnasium",
+      "lat": 52.2699723,
+      "lon": 8.042806
+    },
+    {
+      "model": "os_town2_pluemersturm",
+      "name": "Plümersturm",
+      "lat": 52.2699079,
+      "lon": 8.0423233
+    },
+    {
+      "model": "os_town2_hellingsturm",
+      "name": "Hellingsturm and Hellingsmauer",
+      "lat": 52.2783582,
+      "lon": 8.0463338
+    },
+    {
       "model": "os_art_luegner",
       "lat": 52.2788369,
       "lon": 8.0381009,
@@ -507,6 +567,11 @@
         "fromM": 10800,
         "toM": 10890,
         "why": "the footway beside the route by the Wasserturm dips under the 6 m ground mesh's edge (clipping QC ground-over-street 0.66 m): 1.5 m cells here"
+      },
+      {
+        "fromM": 10360,
+        "toM": 10415,
+        "why": "[osn-v2g] the Hauptbahnhof forecourt's curve: a footway beside the route dips under the 6 m ground mesh's edge (clipping QC ground-over-street 0.09 m at 10.388 km): 1.5 m cells here"
       }
     ]
   },
@@ -525,6 +590,7 @@
     "models/osnabrueck/gates.json",
     "models/osnabrueck/west.json",
     "models/osnabrueck/town.json",
+    "models/osnabrueck/town2.json",
     "models/osnabrueck/art.json"
   ],
   "views": [
