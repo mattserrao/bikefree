@@ -160,7 +160,13 @@ export class StylizedTerrain {
     // [route-perf] no discard in the ground's shader where nothing needs one (no subway holes, no real far horizon to
     // fade into): a discarding shader keeps the GPU from skipping hidden ground (surfaces.js opts.noCut)
     const noCut = !this.config.subway && this.config.realHorizon === false;
-    this.groundMaterial = makeGroundMaterial(this.config.palette, this.config, this.farUniform, this.canopyUniform, this.uniforms, this.vista, this._vkAttr(), { noCut });
+    // [osn-v2e] scene `fields` (a city's landscape.fieldRaster): the fields' crops and rows in the ground's shader
+    const fr = this.landscape.fieldRaster?.(), fields = fr && (() => {
+      const tex = new THREE.DataTexture(fr.data, fr.w, fr.h, THREE.RGBAFormat);
+      tex.magFilter = tex.minFilter = THREE.NearestFilter; tex.generateMipmaps = false; tex.needsUpdate = true;
+      return { tex, box: [fr.x0, fr.z0, fr.cell] };
+    })();
+    this.groundMaterial = makeGroundMaterial(this.config.palette, this.config, this.farUniform, this.canopyUniform, this.uniforms, this.vista, this._vkAttr(), { noCut, ...(fields ? { fields } : {}) });
     this._makeOcean();
     if (due()) yield;
     this._makeClouds();
