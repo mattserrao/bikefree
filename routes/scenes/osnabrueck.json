@@ -24,10 +24,18 @@
   "vegetation": {
     "trees": [
       "beech0",
+      "beech1",
+      "beech0",
+      "beech1",
+      "oak0",
+      "oak0",
       "oak0",
       "fieldmaple0",
+      "fieldmaple0",
+      "fieldmaple0",
       "ash0",
-      "beech1",
+      "ash0",
+      "ash0",
       "fir0"
     ],
     "treeDensity": 0.6,
@@ -61,19 +69,27 @@
   ],
   "brickStreets": {
     "osm": true,
-    "minGrade": 0.07,
-    "classes": [
-      5
-    ],
-    "minLengthM": 25
+    "style": "sett",
+    "pedestrian": true
   },
   "look": "gentle",
   "timeOfDay": "golden",
   "lighting": {
-    "baked": "golden"
+    "baked": "golden",
+    "tune": {
+      "elev": 12,
+      "az": 232,
+      "top": "#4f86d6",
+      "horizon": "#f3d8a2",
+      "sun": "#ffc877",
+      "hemiSky": "#ffe9c4",
+      "hemiGround": "#8b7a5c",
+      "exposure": 1.06
+    }
   },
   "streetKit": {
-    "zones": []
+    "zones": [],
+    "labels": "de"
   },
   "mainStreets": [],
   "heroes": [
@@ -260,5 +276,730 @@
         "up": 24
       }
     }
-  ]
+  ],
+  "road": {
+    "surface": "fresh",
+    "markings": "de",
+    "stretches": [
+      {
+        "fromM": 0,
+        "toM": 2644,
+        "surface": "gravel",
+        "pavedM": 4.0,
+        "why": "path Karl-Kühling-Weg/Im Kuckuck"
+      },
+      {
+        "fromM": 2644,
+        "toM": 2684,
+        "surface": "paving",
+        "pavedM": 4.0,
+        "why": "footway"
+      },
+      {
+        "fromM": 2684,
+        "toM": 3960,
+        "surface": "gravel",
+        "pavedM": 4.0,
+        "why": "track Karl-Kühling-Weg"
+      },
+      {
+        "fromM": 3960,
+        "toM": 3982,
+        "surface": "asphalt",
+        "pavedM": 6.0,
+        "why": "residential Am Heger Holz"
+      },
+      {
+        "fromM": 3982,
+        "toM": 4998,
+        "surface": "park",
+        "pavedM": 4.0,
+        "why": "path Carl-Cromme-Weg"
+      },
+      {
+        "fromM": 4998,
+        "toM": 5118,
+        "surface": "gravel",
+        "pavedM": 4.0,
+        "why": "footway Edinghäuser Weg"
+      },
+      {
+        "fromM": 5118,
+        "toM": 6428,
+        "surface": "park",
+        "pavedM": 4.0,
+        "why": "footway Edinghäuser Weg"
+      },
+      {
+        "fromM": 6428,
+        "toM": 6492,
+        "surface": "paving",
+        "pavedM": 5.5,
+        "why": "living_street Gutenbergstraße"
+      },
+      {
+        "fromM": 6492,
+        "toM": 6838,
+        "surface": "asphalt",
+        "pavedM": 6.0,
+        "why": "residential Gutenbergstraße"
+      },
+      {
+        "fromM": 6838,
+        "toM": 7086,
+        "surface": "asphalt",
+        "pavedM": 7.0,
+        "centre": "dash",
+        "why": "secondary Natruper Straße/Rißmüllerplatz"
+      },
+      {
+        "fromM": 7086,
+        "toM": 7134,
+        "surface": "paving",
+        "pavedM": 4.0,
+        "why": "footway Bocksmauer"
+      },
+      {
+        "fromM": 7134,
+        "toM": 7196,
+        "surface": "gravel",
+        "pavedM": 6.0,
+        "why": "residential Bocksmauer"
+      },
+      {
+        "fromM": 7196,
+        "toM": 8146,
+        "surface": "sett",
+        "pavedM": 7.0,
+        "why": "pedestrian Bocksmauer/Heger Straße/Markt/Große Domsfreiheit/Domhof/Kleine Domsfreiheit/Schwedenstraße/Nikolaiort"
+      },
+      {
+        "fromM": 8146,
+        "toM": 8166,
+        "surface": "paving",
+        "pavedM": 4.0,
+        "why": "footway Kamp"
+      },
+      {
+        "fromM": 8166,
+        "toM": 8186,
+        "surface": "asphalt",
+        "pavedM": 6.0,
+        "why": "residential Kamp"
+      },
+      {
+        "fromM": 8186,
+        "toM": 8474,
+        "surface": "sett",
+        "pavedM": 7.0,
+        "why": "pedestrian An der Katharinenkirche"
+      },
+      {
+        "fromM": 8474,
+        "toM": 8516,
+        "surface": "paving",
+        "pavedM": 6.0,
+        "why": "residential Am Struckmannshof"
+      },
+      {
+        "fromM": 8516,
+        "toM": 8544,
+        "surface": "sett",
+        "pavedM": 6.0,
+        "why": "residential Am Struckmannshof"
+      },
+      {
+        "fromM": 8544,
+        "toM": 8614,
+        "surface": "paving",
+        "pavedM": 4.0,
+        "why": "path Hans-Böckler-Straße"
+      },
+      {
+        "fromM": 8614,
+        "toM": 8676,
+        "surface": "park",
+        "pavedM": 4.0,
+        "why": "path Hans-Böckler-Straße"
+      },
+      {
+        "fromM": 8676,
+        "toM": 8742,
+        "surface": "paving",
+        "pavedM": 4.0,
+        "why": "footway"
+      },
+      {
+        "fromM": 8742,
+        "toM": 9118,
+        "surface": "gravel",
+        "pavedM": 4.0,
+        "why": "footway"
+      },
+      {
+        "fromM": 9118,
+        "toM": 9144,
+        "surface": "asphalt",
+        "pavedM": 4.5,
+        "why": "service"
+      },
+      {
+        "fromM": 9144,
+        "toM": 9172,
+        "surface": "paving",
+        "pavedM": 4.0,
+        "why": "footway"
+      },
+      {
+        "fromM": 9172,
+        "toM": 9198,
+        "surface": "sett",
+        "pavedM": 4.0,
+        "why": "footway"
+      },
+      {
+        "fromM": 9198,
+        "toM": 9586,
+        "surface": "asphalt",
+        "pavedM": 6.0,
+        "why": "residential Neuer Graben/Neumarkt/Wittekindstraße"
+      },
+      {
+        "fromM": 9586,
+        "toM": 10088,
+        "surface": "paving",
+        "pavedM": 4.0,
+        "why": "footway Hase-Ufer-Weg"
+      },
+      {
+        "fromM": 10088,
+        "toM": 10198,
+        "surface": "gravel",
+        "pavedM": 4.0,
+        "why": "path Raiffeisenplatz"
+      },
+      {
+        "fromM": 10198,
+        "toM": 10220,
+        "surface": "park",
+        "pavedM": 4.0,
+        "why": "path"
+      },
+      {
+        "fromM": 10220,
+        "toM": 10280,
+        "surface": "paving",
+        "pavedM": 4.0,
+        "why": "path"
+      },
+      {
+        "fromM": 10280,
+        "toM": 10354,
+        "surface": "park",
+        "pavedM": 4.0,
+        "why": "path"
+      },
+      {
+        "fromM": 10354,
+        "toM": 10770,
+        "surface": "asphalt",
+        "pavedM": 6.5,
+        "centre": "dash",
+        "why": "tertiary Hamburger Straße/Franz-Lenz-Straße"
+      },
+      {
+        "fromM": 10770,
+        "toM": 10890,
+        "surface": "park",
+        "pavedM": 4.0,
+        "why": "path"
+      },
+      {
+        "fromM": 10890,
+        "toM": 11408,
+        "surface": "gravel",
+        "pavedM": 4.0,
+        "why": "path Haseuferweg"
+      },
+      {
+        "fromM": 11408,
+        "toM": 11428,
+        "surface": "asphalt",
+        "pavedM": 6.5,
+        "why": "tertiary An der Rosenburg"
+      },
+      {
+        "fromM": 11428,
+        "toM": 11554,
+        "surface": "paving",
+        "pavedM": 4.0,
+        "why": "path An der Rosenburg"
+      },
+      {
+        "fromM": 11554,
+        "toM": 11666,
+        "surface": "asphalt",
+        "pavedM": 7.0,
+        "why": "secondary Mindener Straße/Belmer Straße"
+      },
+      {
+        "fromM": 11666,
+        "toM": 11738,
+        "surface": "paving",
+        "pavedM": 4.0,
+        "why": "footway"
+      },
+      {
+        "fromM": 11738,
+        "toM": 11958,
+        "surface": "asphalt",
+        "pavedM": 6.5,
+        "centre": "dash",
+        "why": "tertiary Belmer Straße"
+      },
+      {
+        "fromM": 11958,
+        "toM": 12360,
+        "surface": "paving",
+        "pavedM": 4.0,
+        "why": "footway"
+      },
+      {
+        "fromM": 12360,
+        "toM": 12394,
+        "surface": "cycle",
+        "pavedM": 4.0,
+        "why": "cycleway"
+      },
+      {
+        "fromM": 12394,
+        "toM": 12666,
+        "surface": "paving",
+        "pavedM": 4.0,
+        "why": "path"
+      },
+      {
+        "fromM": 12666,
+        "toM": 14076,
+        "surface": "asphalt",
+        "pavedM": 6.5,
+        "centre": "dash",
+        "why": "tertiary Belmer Straße"
+      },
+      {
+        "fromM": 14076,
+        "toM": 14114,
+        "surface": "asphalt",
+        "pavedM": 7.0,
+        "centre": "dash",
+        "why": "tertiary"
+      },
+      {
+        "fromM": 14114,
+        "toM": 15502,
+        "surface": "asphalt",
+        "pavedM": 6.5,
+        "centre": "dash",
+        "why": "tertiary Belmer Straße/Burg Gretesch"
+      },
+      {
+        "fromM": 15502,
+        "toM": 15692,
+        "surface": "gravel",
+        "pavedM": 4.0,
+        "why": "path"
+      },
+      {
+        "fromM": 15692,
+        "toM": 15820,
+        "surface": "sett",
+        "pavedM": 6.0,
+        "why": "residential Gerhard-Schoeller-Straße"
+      },
+      {
+        "fromM": 15820,
+        "toM": 16488,
+        "surface": "park",
+        "pavedM": 4.0,
+        "why": "path Gerhard-Schoeller-Straße/Am Grewenkamp"
+      },
+      {
+        "fromM": 16488,
+        "toM": 16654,
+        "surface": "asphalt",
+        "pavedM": 6.0,
+        "why": "residential Am Grewenkamp"
+      },
+      {
+        "fromM": 16654,
+        "toM": 16954,
+        "surface": "asphalt",
+        "pavedM": 6.5,
+        "centre": "dash",
+        "why": "tertiary Belmer Straße"
+      },
+      {
+        "fromM": 16954,
+        "toM": 16992,
+        "surface": "asphalt",
+        "pavedM": 7.0,
+        "centre": "dash",
+        "why": "tertiary"
+      },
+      {
+        "fromM": 16992,
+        "toM": 18402,
+        "surface": "asphalt",
+        "pavedM": 6.5,
+        "centre": "dash",
+        "why": "tertiary Belmer Straße"
+      },
+      {
+        "fromM": 18402,
+        "toM": 18676,
+        "surface": "paving",
+        "pavedM": 4.0,
+        "why": "path"
+      },
+      {
+        "fromM": 18676,
+        "toM": 18710,
+        "surface": "cycle",
+        "pavedM": 4.0,
+        "why": "cycleway"
+      },
+      {
+        "fromM": 18710,
+        "toM": 19110,
+        "surface": "paving",
+        "pavedM": 4.0,
+        "why": "path"
+      },
+      {
+        "fromM": 19110,
+        "toM": 19332,
+        "surface": "asphalt",
+        "pavedM": 6.5,
+        "centre": "dash",
+        "why": "tertiary Belmer Straße"
+      },
+      {
+        "fromM": 19332,
+        "toM": 19404,
+        "surface": "paving",
+        "pavedM": 4.0,
+        "why": "footway"
+      },
+      {
+        "fromM": 19404,
+        "toM": 19514,
+        "surface": "asphalt",
+        "pavedM": 7.0,
+        "why": "secondary Belmer Straße/Mindener Straße"
+      },
+      {
+        "fromM": 19514,
+        "toM": 19640,
+        "surface": "paving",
+        "pavedM": 4.0,
+        "why": "path An der Rosenburg"
+      },
+      {
+        "fromM": 19640,
+        "toM": 19662,
+        "surface": "asphalt",
+        "pavedM": 6.5,
+        "why": "tertiary An der Rosenburg"
+      },
+      {
+        "fromM": 19662,
+        "toM": 20178,
+        "surface": "gravel",
+        "pavedM": 4.0,
+        "why": "path Haseuferweg"
+      },
+      {
+        "fromM": 20178,
+        "toM": 20300,
+        "surface": "park",
+        "pavedM": 4.0,
+        "why": "path"
+      },
+      {
+        "fromM": 20300,
+        "toM": 20714,
+        "surface": "asphalt",
+        "pavedM": 6.5,
+        "centre": "dash",
+        "why": "tertiary Franz-Lenz-Straße/Hamburger Straße"
+      },
+      {
+        "fromM": 20714,
+        "toM": 20788,
+        "surface": "park",
+        "pavedM": 4.0,
+        "why": "path"
+      },
+      {
+        "fromM": 20788,
+        "toM": 20850,
+        "surface": "paving",
+        "pavedM": 4.0,
+        "why": "path"
+      },
+      {
+        "fromM": 20850,
+        "toM": 20870,
+        "surface": "park",
+        "pavedM": 4.0,
+        "why": "path"
+      },
+      {
+        "fromM": 20870,
+        "toM": 20980,
+        "surface": "gravel",
+        "pavedM": 4.0,
+        "why": "path Raiffeisenplatz"
+      },
+      {
+        "fromM": 20980,
+        "toM": 21484,
+        "surface": "paving",
+        "pavedM": 4.0,
+        "why": "footway Hase-Ufer-Weg"
+      },
+      {
+        "fromM": 21484,
+        "toM": 21870,
+        "surface": "asphalt",
+        "pavedM": 6.0,
+        "why": "residential Wittekindstraße/Neumarkt/Neuer Graben"
+      },
+      {
+        "fromM": 21870,
+        "toM": 21896,
+        "surface": "sett",
+        "pavedM": 4.0,
+        "why": "footway"
+      },
+      {
+        "fromM": 21896,
+        "toM": 21926,
+        "surface": "paving",
+        "pavedM": 4.0,
+        "why": "footway"
+      },
+      {
+        "fromM": 21926,
+        "toM": 21950,
+        "surface": "asphalt",
+        "pavedM": 4.5,
+        "why": "service"
+      },
+      {
+        "fromM": 21950,
+        "toM": 22326,
+        "surface": "gravel",
+        "pavedM": 4.0,
+        "why": "footway"
+      },
+      {
+        "fromM": 22326,
+        "toM": 22392,
+        "surface": "paving",
+        "pavedM": 4.0,
+        "why": "footway"
+      },
+      {
+        "fromM": 22392,
+        "toM": 22454,
+        "surface": "park",
+        "pavedM": 4.0,
+        "why": "path Hans-Böckler-Straße"
+      },
+      {
+        "fromM": 22454,
+        "toM": 22524,
+        "surface": "paving",
+        "pavedM": 4.0,
+        "why": "path Hans-Böckler-Straße"
+      },
+      {
+        "fromM": 22524,
+        "toM": 22554,
+        "surface": "sett",
+        "pavedM": 6.0,
+        "why": "residential Am Struckmannshof"
+      },
+      {
+        "fromM": 22554,
+        "toM": 22622,
+        "surface": "paving",
+        "pavedM": 6.0,
+        "why": "residential Am Struckmannshof/An der Katharinenkirche"
+      },
+      {
+        "fromM": 22622,
+        "toM": 22882,
+        "surface": "sett",
+        "pavedM": 7.0,
+        "why": "pedestrian An der Katharinenkirche"
+      },
+      {
+        "fromM": 22882,
+        "toM": 22904,
+        "surface": "asphalt",
+        "pavedM": 6.0,
+        "why": "residential Kamp"
+      },
+      {
+        "fromM": 22904,
+        "toM": 23874,
+        "surface": "sett",
+        "pavedM": 7.0,
+        "why": "pedestrian Nikolaiort/Schwedenstraße/Kleine Domsfreiheit/Domhof/Große Domsfreiheit/Markt/Heger Straße/Bocksmauer"
+      },
+      {
+        "fromM": 23874,
+        "toM": 23934,
+        "surface": "gravel",
+        "pavedM": 6.0,
+        "why": "residential Bocksmauer"
+      },
+      {
+        "fromM": 23934,
+        "toM": 23984,
+        "surface": "paving",
+        "pavedM": 4.0,
+        "why": "footway Bocksmauer"
+      },
+      {
+        "fromM": 23984,
+        "toM": 24230,
+        "surface": "asphalt",
+        "pavedM": 7.0,
+        "centre": "dash",
+        "why": "secondary Rißmüllerplatz/Natruper Straße"
+      },
+      {
+        "fromM": 24230,
+        "toM": 24576,
+        "surface": "asphalt",
+        "pavedM": 6.0,
+        "why": "residential Gutenbergstraße"
+      },
+      {
+        "fromM": 24576,
+        "toM": 24640,
+        "surface": "paving",
+        "pavedM": 5.5,
+        "why": "living_street Gutenbergstraße"
+      },
+      {
+        "fromM": 24640,
+        "toM": 25950,
+        "surface": "park",
+        "pavedM": 4.0,
+        "why": "path Edinghäuser Weg"
+      },
+      {
+        "fromM": 25950,
+        "toM": 26070,
+        "surface": "gravel",
+        "pavedM": 4.0,
+        "why": "footway Edinghäuser Weg"
+      },
+      {
+        "fromM": 26070,
+        "toM": 27086,
+        "surface": "park",
+        "pavedM": 4.0,
+        "why": "path Carl-Cromme-Weg"
+      },
+      {
+        "fromM": 27086,
+        "toM": 27108,
+        "surface": "asphalt",
+        "pavedM": 6.0,
+        "why": "residential Am Heger Holz"
+      },
+      {
+        "fromM": 27108,
+        "toM": 28113,
+        "surface": "gravel",
+        "pavedM": 4.0,
+        "why": "path"
+      }
+    ]
+  },
+  "litter": 0.55,
+  "eventDay": {
+    "name": "Radtag Osnabrück",
+    "startM": 0,
+    "kmBoards": true,
+    "closures": {
+      "reachM": 6.4,
+      "classes": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    "marshals": {
+      "fromM": 7000,
+      "toM": 9700
+    },
+    "banners": [
+      7290,
+      7560,
+      7860,
+      8090,
+      8420
+    ],
+    "crowd": [
+      {
+        "fromM": 0,
+        "toM": 16654,
+        "perM": 0.07,
+        "rows": 1,
+        "flags": 0.03
+      },
+      {
+        "fromM": 0,
+        "toM": 320,
+        "perM": 0.45,
+        "rows": 2,
+        "name": "start",
+        "flags": 0.03
+      },
+      {
+        "fromM": 2620,
+        "toM": 3300,
+        "perM": 0.45,
+        "rows": 2,
+        "name": "the finish straight",
+        "flags": 0.03
+      },
+      {
+        "fromM": 7200,
+        "toM": 9400,
+        "perM": 0.95,
+        "rows": 3,
+        "name": "the Altstadt and the Schloss",
+        "flags": 0.03
+      },
+      {
+        "fromM": 9580,
+        "toM": 10360,
+        "perM": 0.4,
+        "rows": 2,
+        "name": "the Hase",
+        "flags": 0.03
+      }
+    ]
+  }
 }

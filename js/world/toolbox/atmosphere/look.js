@@ -127,8 +127,8 @@ export class Look {
     const c = document.createElement('canvas'); c.width = 256; c.height = 512;
     const ctx = c.getContext('2d');
     ctx.fillStyle = r.base; ctx.fillRect(0, 0, 256, 512);
-    if (this.world.route.scene?.road?.markings === 'fr') {
-      // French roads: the paint is drawn by road-surface.js
+    if (this.world.route.scene?.road?.markings === 'fr' || this.world.route.scene?.road?.markings === 'de') {
+      // French roads: the paint is drawn by road-surface.js ([osnabrueck] and German roads, "de")
     } else if (this.world.route.scene?.road?.markings === 'eu') {
       // European roads: a white dashed centre line (3 m on, 9 m off) and dashed white edges (3 m / 3 m)
       ctx.fillStyle = r.edge;

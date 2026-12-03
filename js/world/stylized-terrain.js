@@ -36,6 +36,7 @@ import { BuildingKit } from './toolbox/structures/buildings/kit.js';
 import { Cables } from './toolbox/structures/cables.js';
 import { Dams } from './toolbox/structures/dam.js';
 import { RaceDay } from './toolbox/life/race-day.js';
+import { EventDay } from './toolbox/life/event-day.js';   // [osnabrueck] a city on event day
 import { HairpinWalls } from './toolbox/structures/hairpin-walls.js';
 import { Boards } from './toolbox/roadside/boards.js';
 import { PHONE_UA } from './graph/device.js';
@@ -228,6 +229,8 @@ export class StylizedTerrain {
       yield* city.job;   // [F30] (its steps in slices, when sliced)
       if (!sliced) { this.city = city; this.cityMs = Math.round(performance.now() - t0); }   // (areas, PLAN 5.4: what building an area costs)
       this.city.setNight(this._night || 0);
+      // [osnabrueck] event day (toolbox/life): closures, the gantry, km boards, banners and the crowd, on the city's ground
+      if (this.config.eventDay) this.eventDay = new EventDay(this.group, this.city, this.route, this.index, this.uniforms, this.config.eventDay, this.qualityKey, this.renderer);
     }
     // [subway] a tunnel, its platforms and escalators along the line's underground stretch (toolbox/structures)
     if (this.config.subway && this.config.city?.routeUnderground) this.subway = new Subway(this.group, this.route, this.index, this.config.city, this.uniforms, this.config.subway, this.groundMaterial, this.landscape);
@@ -1403,6 +1406,7 @@ export class StylizedTerrain {
     this.life?.tick(dt, camera);
     this.visitors?.tick(dt, camera);
     this.raceDay?.tick(dt, camera);
+    this.eventDay?.tick(dt, camera);
     this.subway?.tick(dt, rider);
   }
 
@@ -1441,7 +1445,7 @@ export class StylizedTerrain {
     this.ocean?.geometry.dispose(); this.ocean?.material.dispose();   // ([F30] ?.: a build released half way)
     this.lakeMeshes?.forEach((m) => m.geometry.dispose());
     this.lakeMaterial?.dispose(); this.mistMaterial?.dispose();
-    this.settlement?.dispose(); this.footprints?.dispose(); this.cables?.dispose(); this.dams?.dispose(); this.boards?.dispose(); this.raceDay?.dispose(); this.hairpinWalls?.dispose();
+    this.settlement?.dispose(); this.footprints?.dispose(); this.cables?.dispose(); this.dams?.dispose(); this.boards?.dispose(); this.raceDay?.dispose(); this.eventDay?.dispose(); this.hairpinWalls?.dispose();
     if (this.clouds) { this.clouds.material.uniforms.map.value.dispose(); this.clouds.material.dispose(); this.clouds.geometry.dispose(); }
     this.peakUniforms?.map.value?.dispose(); this.peakMaterial?.dispose(); this.peakClouds?.geometry.dispose();
     if (this.shadowAsset) { this.shadowAsset.geometry.dispose(); this.shadowAsset.material.map.dispose(); this.shadowAsset.material.dispose(); }

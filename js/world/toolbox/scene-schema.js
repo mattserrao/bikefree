@@ -63,12 +63,13 @@ export const SCENE_FIELDS = {
   suite: { type: 'object', tool: 'js/world/world.js', keys: ['kit', 'clouds', 'trees', 'treesNote', 'vergeCards', 'note'], doc: '[suite] the common scenery suite (as CNY, SKAN, Endless): kit "common" — no cartoon look, the shared sky dome, surface detail on ground and road, trees: { pack model → common kit species }, vergeCards: { density, tint, flowers } soft grass cards along the verge' },
   timeOfDay: { type: 'string', doc: 'default time: midday | morning | afternoon | golden | night' },
   trees: { type: 'object', tool: T + 'vegetation/tree-engine.js', keys: ['nearM', 'note'], doc: '[zwift-look] the near band: trees within nearM m drawn as their grown models, cards beyond (0: cards all the way in)' },
-  lighting: { type: 'object', tool: T + 'atmosphere/baked-light.js', keys: ['baked', 'sun', 'cellM', 'marginM', 'reachM', 'maxTexels', 'windowM', 'windowMoveM'], doc: 'fixed sun with baked shadows/AO: { "baked": "midday" }' },
+  lighting: { type: 'object', tool: T + 'atmosphere/baked-light.js', keys: ['baked', 'sun', 'cellM', 'marginM', 'reachM', 'maxTexels', 'windowM', 'windowMoveM', 'tune'], doc: 'fixed sun with baked shadows/AO: { "baked": "midday" }; tune: { elev, az, top, horizon, sun, hemiSky, hemiGround, sunI, hemiI, exposure } retunes the baked time\'s preset for this scene (sun, sky, haze)' },
   post: { type: 'any', tool: T + 'atmosphere/post.js', doc: 'hero post chain: bloom, grade, vignette' },
   atmosphere: { type: 'object', keys: ['fogNearM', 'fogFarM', 'fogFarRealM', 'lakeMist'], doc: 'fog distances and lake mist' },
   vista: { type: 'object', tool: T + 'atmosphere/vista.js', keys: ['rock', 'snow', 'meadow', 'forest', 'haze', 'ridgeInk', 'clouds'], doc: 'distance detail, aerial haze, ridge ink, cartoon cumulus' },
   weather: { type: 'object', tool: T + 'atmosphere/weather.js', keys: ['presets', 'labels', 'bankTop', 'bank'], doc: 'weather presets offered: clear | marine | clouds | rain | smoke' },
   season: { type: 'string', doc: 'summer | fall' },
+  litter: { type: 'number', tool: T + 'materials/surfaces.js', doc: '[osnabrueck] fall leaves on the lawns and verges (the ground shader): 0–1, drifts and single leaves near, their mean far off' },
   wire: { type: 'object', keys: ['background', 'ground', 'line', 'contourM', 'majorContourM', 'gridM'], doc: 'wireframe colours and line spacing' },
 
   // scenery models
@@ -80,8 +81,8 @@ export const SCENE_FIELDS = {
   water: { type: 'object', tool: T + 'materials/surfaces.js', keys: ['style', 'lakeReachM', 'nearRouteM'], doc: '"lake" style: ripples and treeline reflection, no surf' },
 
   // road and roadside
-  road: { type: 'object', tool: T + 'materials/road-surface.js', keys: ['surface', 'zones', 'markings', 'trail', 'centre', 'edges', 'pavedM'], doc: 'road surface by stretch: fresh, worn, patched, chip seal, frost-heaved, brick, cobble (granite setts) …; markings "eu": white dashed centre and edges; "fr": French rules in metres (T1 centre, T2 edges, solid on blind bends, villages); trail: { surface, zones } for a city route\'s trail stretches' },
-  brickStreets: { type: 'object', tool: T + 'city/city.js', keys: ['osm', 'minGrade', 'classes', 'minLengthM'], doc: 'city: brick-paved streets — the ones OSM tags brick, sett or paving stones, and steep residential streets (minGrade)' },
+  road: { type: 'object', tool: T + 'materials/road-surface.js', keys: ['surface', 'zones', 'markings', 'trail', 'centre', 'edges', 'pavedM', 'stretches'], doc: 'road surface by stretch: fresh, worn, patched, chip seal, frost-heaved, brick, cobble (granite setts) …; markings "eu": white dashed centre and edges; "fr": French rules in metres (T1 centre, T2 edges, solid on blind bends, villages); "de": German streets by stretch (stretches: [{ fromM, toM, surface: asphalt|park|cycle|gravel|paving|sett|cobble, pavedM, centre: "dash" }]: a white Leitlinie 3/6 m, no edge lines, the strip past pavedM cut away); trail: { surface, zones } for a city route\'s trail stretches' },
+  brickStreets: { type: 'object', tool: T + 'city/city.js', keys: ['osm', 'minGrade', 'classes', 'minLengthM', 'style', 'pedestrian'], doc: 'city: brick-paved streets — the ones OSM tags brick, sett or paving stones, and steep residential streets (minGrade); style "sett": light grey small setts instead of red brick; pedestrian: true — every pedestrian street too' },
   roadAlign: { type: 'object', tool: 'js/world/toolbox/core/road-align.js', keys: ['curve', 'streets', 'bankM', 'turns'], doc: 'smooth the route (curve: Catmull-Rom centre line; turns: { minRadiusM, maxShiftM, marginM, stepDeg } eases too-tight turns and cuts the road finer there) and, in a city, street profiles' },
   roadside: { type: 'array', tool: T + 'roadside/guardrail.js', keys: ['fromM', 'toM', 'side'], doc: 'post-and-rail guardrail stretches' },
   verge: { type: 'object', tool: T + 'roadside/verge.js', keys: ['markers', 'poles', 'posts', 'debris', 'reachM'], doc: 'mile markers, snow poles, delineators, rockfall' },
@@ -107,13 +108,14 @@ export const SCENE_FIELDS = {
   switchbacks: { type: 'boolean', tool: T + 'landscape/real-terrain.js', doc: 'real terrain: one bank between close legs of a switchback, the inside of tight turns at the lower level (Alpe d\'Huez)' },
   hairpinWalls: { type: 'object', tool: T + 'structures/hairpin-walls.js', keys: ['minDropM', 'parapetM', 'color'], doc: 'dry-stone retaining walls under the upper leg of close switchbacks' },
   groundMesh: { type: 'object', tool: 'js/world/stylized-terrain.js', keys: ['fineCells', 'fineRanges'], doc: 'cells across the finest 96 m ground patch (16 = 6 m; 32 = 3 m for hairpin roads); a city: only along fineRanges [{fromM, toM, why}] of the route (a road cut into a steep hillside)' },
-  raceDay: { type: 'object', tool: T + 'life/race-day.js', keys: ['crowd', 'camps', 'barriers', 'kom', 'kmToGo', 'flammeRouge', 'finishM', 'helicopter', 'noCrowd', 'paint', 'paintWords', 'peopleReachM', 'cardReachM', 'campReachM'], doc: 'race day: crowds, flags, camper vans, barriers, banners, finish gantry, TV helicopter (no traffic)' },
+  raceDay: { type: 'object', tool: T + 'life/race-day.js', keys: ['crowd', 'camps', 'barriers', 'kom', 'kmToGo', 'flammeRouge', 'finishM', 'helicopter', 'noCrowd', 'paint', 'paintWords', 'peopleReachM', 'cardReachM', 'campReachM', 'banners'], doc: 'race day: crowds, flags, camper vans, barriers, banners, finish gantry, TV helicopter (no traffic); banners: false — no banners or finish gantry' },
+  eventDay: { type: 'object', tool: T + 'life/event-day.js', keys: ['name', 'startM', 'crowd', 'banners', 'kmBoards', 'closures', 'marshals', 'peopleReachM', 'cardReachM'], doc: '[osnabrueck] a city on event day: crowd-control barriers across every side street the route meets (red-white boards, closed signs and hi-vis marshals at the big ones), the start/finish gantry at startM, km boards both ways, banners across the road at banners [m], and the race-day crowd by stretch (crowd: [{ fromM, toM, perM, rows }]) on the city\'s free ground' },
   visitors: { type: 'object', tool: T + 'life/visitors.js', keys: ['spots', 'lookouts', 'walking', 'kids', 'dogs', 'strollers'], doc: 'people at overlooks and sites' },
 
   // city kit (authored-city)
   cityData: { type: 'string', tool: T + 'city/city.js', doc: 'city data (tools/build_city.py)' },
   origin: { type: 'object', keys: ['lat', 'lon'], doc: 'a city of areas (PLAN 5.4): the city\'s shared frame — every area is projected around this point (js/world/world.js)' },
-  streetKit: { type: 'object', tool: T + 'city/street-kit.js', keys: ['fromM', 'toM', 'rangeM', 'parkTrees', 'zones', 'clearRouteCrossings'], doc: 'facades, furniture, street trees' },
+  streetKit: { type: 'object', tool: T + 'city/street-kit.js', keys: ['fromM', 'toM', 'rangeM', 'parkTrees', 'zones', 'clearRouteCrossings', 'labels'], doc: 'facades, furniture, street trees; labels "de": German shop signs' },
   mainStreets: { type: 'array', keys: ['name', 'fromM', 'toM'], doc: 'city main streets' },
   junctions: { type: 'any', tool: T + 'city/junctions.js', doc: 'junction planning' },
   riverfront: { type: 'object', tool: T + 'city/riverfront.js', keys: ['maxGapM', 'spans', 'waterSteps'], doc: 'river walls, steps, trails' },

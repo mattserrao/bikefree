@@ -24,6 +24,13 @@
 // edge lines under 6.6 m of paving and no centre line under 5.2 m (or where a zone says "centre": 0). The
 // asphalt gets the detail of the Alpine reference photos: light aggregate in a darker binder, bleached and oily
 // mottling, the paving seam down the middle, and repair strips along the edges.
+//
+// German roads ("markings": "de", Osnabrück first): the road's look comes stretch by stretch from the scene's
+// `road.stretches` ([{ fromM, toM, surface, pavedM, centre }], tools/osnabrueck/road_look.py from OSM), one texel per
+// 2 m (germanMarkings): white paint only, a dashed Leitlinie (3 m line, 6 m gap: RMS, innerorts) where a stretch has
+// "centre": "dash", no edge lines; surfaces asphalt, park (lighter asphalt), cycle (red asphalt), gravel (a
+// wassergebundene Wegedecke), paving (concrete pavers), sett (light small setts) and cobble; the strip outside the
+// stretch's paved width is cut away (the ground shows), and so is the shoulder beside a path (germanShoulder).
 import * as THREE from '../../../../vendor/three.js';
 import { HASH_GLSL } from './glsl-noise.js';   // [review 27 Nov] the shared sin-free hash and value noise
 import { anchor } from '../core/shader-patch.js';   // [review 27 Nov] T8: a missing shader anchor throws
@@ -87,10 +94,57 @@ export function frenchMarkings(road, route, index, { widthM = 7, boards = [] } =
   return { texture: tex, dims: new THREE.Vector3(MARK_W, H, MARK_BIN) };
 }
 
+/** [osnabrueck] German surfaces by stretch (codes in the markings texture's G channel). */
+export const DE_SURFACES = { asphalt: 0, park: 1, cycle: 2, gravel: 3, paving: 4, sett: 5, cobble: 6 };
+
+/** [osnabrueck] German markings and surfaces along the road, one texel per 2 m: R = centre line (1 dashed), G = surface
+ *  code (DE_SURFACES), B = paved width (m × 30). A stretch's ends are where its way changes (road.stretches). */
+export function germanMarkings(road, route, { widthM = 7 } = {}) {
+  const total = route.dist[route.dist.length - 1], n = Math.ceil(total / MARK_BIN) + 1;
+  const H = Math.ceil(n / MARK_W), data = new Uint8Array(MARK_W * H * 4);
+  const list = road.stretches || [];
+  const base = { surface: road.surface in DE_SURFACES ? road.surface : 'asphalt', pavedM: road.pavedM ?? widthM, centre: road.centre === 'dash' ? 'dash' : 'none' };
+  let j = 0;
+  for (let k = 0; k < n; k++) {
+    const s = k * MARK_BIN + MARK_BIN / 2;
+    while (j < list.length - 1 && list[j].toM <= s) j++;
+    const q = list[j] && s >= list[j].fromM && s < list[j].toM ? list[j] : base;
+    const code = DE_SURFACES[q.surface] ?? 0, paved = Math.max(2, Math.min(widthM, q.pavedM ?? widthM));
+    data.set([q.centre === 'dash' ? 50 : 0, code * 20, Math.round(paved * 30), 255], k * 4);
+  }
+  const tex = new THREE.DataTexture(data, MARK_W, H);
+  tex.magFilter = tex.minFilter = THREE.NearestFilter; tex.generateMipmaps = false; tex.needsUpdate = true;
+  return { texture: tex, dims: new THREE.Vector3(MARK_W, H, MARK_BIN), de: true };
+}
+
+/** [osnabrueck] The city shoulder (world.js makeRibbon, 11 m, uv.x across) under German markings: kept beside streets
+ *  (the pavement), cut away beside paths, cycle paths and squares, where the ground shows. */
+export function germanShoulder(material, marks, { widthM = 11, repeatM = 3 } = {}) {
+  const prev = material.onBeforeCompile, prevKey = material.customProgramCacheKey();
+  material.onBeforeCompile = (shader, renderer) => {
+    prev.call(material, shader, renderer);
+    shader.uniforms.rsMarks = { value: marks.texture }; shader.uniforms.rsMarksDims = { value: marks.dims }; shader.uniforms.rsShDims = { value: new THREE.Vector2(widthM, repeatM) };
+    shader.fragmentShader = shader.fragmentShader
+      .replace(anchor('#include <common>'), '#include <common>\nuniform sampler2D rsMarks; uniform vec3 rsMarksDims; uniform vec2 rsShDims;')
+      .replace(anchor('#include <map_fragment>'), `#include <map_fragment>
+        #ifdef USE_MAP
+        {
+          float s = vMapUv.y * rsShDims.y, bin = floor(max(s, 0.) / rsMarksDims.z);
+          vec4 mk = texture2D(rsMarks, vec2((mod(bin, rsMarksDims.x) + .5) / rsMarksDims.x, (floor(bin / rsMarksDims.x) + .5) / rsMarksDims.y));
+          float code = floor(mk.g * 255. / 20. + .5), paved = mk.b * 255. / 30.;
+          if (code > .5 || paved < 5.4) discard;   // a path, a square, a cycle path: no pavement strip
+        }
+        #endif`);
+  };
+  material.customProgramCacheKey = () => `${prevKey}|de-shoulder-1`;
+  material.needsUpdate = true;
+  return material;
+}
+
 /** Add the surface to a road material (u across the road 0…1, v = metres / repeatM along it). */
 export function decorateRoad(material, road, { widthM = 7, repeatM = 24, marks = null } = {}) {
   if (!road) return material;
-  const fr = !!marks;
+  const de = !!marks?.de, fr = !!marks && !de;   // [osnabrueck] de: German markings and surfaces by stretch
   // ([hetchhetchy] "edges": false — no edge lines on the stretch: neither the texture's nor the ones repainted inside a
   //  narrower paving)
   const params = (z) => { const k = { ...LOOK, ...(SURFACES[z.surface] || SURFACES.worn) }; for (const key of KEYS) if (z[key] != null) k[key] = z[key]; k.pavedM ??= widthM; k.noEdges = z.edges === false ? 1 : 0; return k; };
@@ -112,14 +166,14 @@ export function decorateRoad(material, road, { widthM = 7, repeatM = 24, marks =
     rsD: { value: pack((z) => new THREE.Vector4(z.p.gravel, z.p.brick || 0, z.p.cobble || 0, z.p.noEdges)) },
     rsDims: { value: new THREE.Vector2(widthM, repeatM) },
   };
-  if (fr) { uniforms.rsMarks = { value: marks.texture }; uniforms.rsMarksDims = { value: marks.dims }; }
+  if (marks) { uniforms.rsMarks = { value: marks.texture }; uniforms.rsMarksDims = { value: marks.dims }; }
   const prev = material.onBeforeCompile, prevKey = material.customProgramCacheKey();
   material.onBeforeCompile = (shader, renderer) => {
     prev.call(material, shader, renderer);
     Object.assign(shader.uniforms, uniforms);
     shader.fragmentShader = shader.fragmentShader
       .replace(anchor('#include <common>'), `#include <common>
-        ${fr ? '#define RS_FR\n        uniform sampler2D rsMarks; uniform vec3 rsMarksDims;' : ''}
+        ${fr ? '#define RS_FR\n        uniform sampler2D rsMarks; uniform vec3 rsMarksDims;' : ''}${de ? '#define RS_DE\n        uniform sampler2D rsMarks; uniform vec3 rsMarksDims;' : ''}
         uniform vec4 rsBaseA; uniform vec4 rsBaseB; uniform vec4 rsBaseC; uniform vec4 rsBaseD;
         uniform vec4 rsSpan[${MAX_ZONES}]; uniform vec4 rsA[${MAX_ZONES}]; uniform vec4 rsB[${MAX_ZONES}]; uniform vec4 rsC[${MAX_ZONES}]; uniform vec4 rsD[${MAX_ZONES}];
         uniform vec2 rsDims;
@@ -139,12 +193,18 @@ ${HASH_GLSL}
             if (z.w < .5) break;
             float k = smoothstep(z.x - 20., z.x + 20., s) * (1. - smoothstep(z.y - 20., z.y + 20., s));
             A = mix(A, rsA[i], k); B = mix(B, rsB[i], k); C = mix(C, rsC[i], k); D = mix(D, rsD[i], k); wet = max(wet, z.z * k);
-          }
+          }${de ? `
+          // [osnabrueck] the stretch (germanMarkings): its surface, paved width and centre line; no edge lines
+          float deBin = floor(max(s, 0.) / rsMarksDims.z);
+          vec4 deMk = texture2D(rsMarks, vec2((mod(deBin, rsMarksDims.x) + .5) / rsMarksDims.x, (floor(deBin / rsMarksDims.x) + .5) / rsMarksDims.y));
+          float deCode = floor(deMk.g * 255. / 20. + .5), deCentre = floor(deMk.r * 255. / 50. + .5);
+          C.z = deMk.b * 255. / 30.; D.w = 1.;
+          if (deCode > .5) { A.z *= .3; A.w *= .15; B.x *= .2; B.y = .1; }   // (no wheel tracks, patches or cracks off the asphalt)` : ''}
           // a little variety within a stretch (every 300 m or so)
           float vary = vn2(vec2(s / 310., 4.2));
           float tone = A.x * (.95 + vary * .1), warm = A.y, wearK = A.z, patchK = A.w * (.6 + vary * .8);
           float crackK = B.x * (.7 + vary * .6), edgeK = B.y, fadeK = B.z, speckK = B.w, runK = C.x, grime = C.y;
-          vec3 col = diffuseColor.rgb;${fr ? ' vec3 paintCol = col;' : ''}
+          vec3 col = diffuseColor.rgb;${fr || de ? ' vec3 paintCol = col;' : ''}
           float lum = dot(col, vec3(.2126, .7152, .0722));
           float paintRaw = smoothstep(.16, .3, lum);                           // the lines (bright on dark asphalt)
           float paint = paintRaw;
@@ -171,6 +231,13 @@ ${HASH_GLSL}
             paintRaw = 0.; paint = max(centreP, edgeP);
             // road paint: a little off-white, dirtier toward the shoulder
             paintCol = vec3(.80, .79, .74) * (1. - edgeP * .06);
+          }` : ''}${de ? `
+          {
+            // the Leitlinie: 3 m line, 6 m gap, 12 cm wide, white; nothing else is painted
+            float pxs = max(rsPx2.y, 1e-4), ph = mod(s, 9.);
+            float on = deCentre > .5 ? smoothstep(0., pxs, ph) * (1. - smoothstep(3. - pxs, 3., ph)) : 0.;
+            paintRaw = 1.; paint = rsLine(xc, .12, px) * on;   // (paintRaw 1: the surface is the texture's bare asphalt, whatever is painted in it)
+            paintCol = vec3(.80, .79, .75);
           }` : ''}
           vec3 bare = texture2D(map, vec2(.3, vMapUv.y)).rgb;                   // the asphalt between the lines
           vec3 asphalt = vec3(dot(mix(col, bare, paintRaw), vec3(.2126, .7152, .0722))) * tone;      // the surface under the paint
@@ -242,7 +309,40 @@ ${HASH_GLSL}
             setCol *= 1. - tracks * .12 * wearK;
             asphalt = mix(asphalt, setCol * tone, D.z);
             paint *= 1. - D.z;
+          }${de ? `
+          if (deCode > .5) {
+            float nearD = 1. - smoothstep(.012, .05, px);
+            float mot = vn2(vec2(x * .3, s * .14)) * .6 + vn2(vec2(x * 1.1, s * .5)) * .4;   // a metre-scale mottle
+            vec3 sc = asphalt;
+            if (deCode < 1.5) sc = asphalt * 1.22 * (.94 + mot * .12);                          // park asphalt: lighter, worn grey
+            else if (deCode < 2.5) sc = vec3(.25, .055, .04) * (.86 + mot * .26);               // a red cycle path
+            else if (deCode < 3.5) {
+              // a wassergebundene Wegedecke: fine light gravel, darker in the two worn tracks, grit near the eye
+              float grit = mix(.5, vn2(vec2(x, s) * 24.) * .6 + vn2(vec2(x, s) * 57.) * .4, nearD);
+              sc = vec3(.40, .36, .29) * (.88 + grit * .26 + mot * .06);
+              sc *= 1. - .1 * (rsLine(abs(xc) - .75, .6, px));
+            } else {
+              // pavers (concrete, 20 × 10 cm, running bond) or light setts (10 × 10 cm, courses across, a little
+              // random): joints darker, fading to the average far off
+              float sett = step(4.5, deCode), rowH = mix(.1, .1, sett), bl = mix(.2, .11, sett);
+              float row = floor(s / rowH), off = mix(mod(row, 2.) * bl * .5, hw21(vec2(row, 3.1)) * bl, sett);
+              float bx = (x + off) / bl, bc = floor(bx), fx = fract(bx), fy = fract(s / rowH);
+              float joint = max(1. - smoothstep(.0, mix(.05, .12, sett), min(fx, 1. - fx)), 1. - smoothstep(.0, mix(.08, .12, sett), min(fy, 1. - fy)));
+              float h = hw21(vec2(bc, row));
+              vec3 stone = mix(vec3(.24, .235, .225), vec3(.36, .33, .29), sett) * (.88 + h * .2 + mot * .08);
+              stone = mix(stone, stone * vec3(1.06, .98, .9), step(.8, hw21(vec2(bc + 7., row))) * sett);   // warmer stones
+              stone *= mix(1., .9 + .2 * (1. - abs(fy - .5) * 2.) * (1. - abs(fx - .5) * 2.), sett);     // the setts' rounded tops
+              sc = mix(stone, stone * .45, joint * .8 * nearD);
+              sc = mix(sc, stone * .85, (1. - nearD) * .3);
+            }
+            asphalt = mix(asphalt, sc * tone, 1.);
+            ${''}
           }
+          // the edge of the paving: cut away past the stretch's width (the ground or the pavement strip shows)
+          {
+            float deEdge = C.z * .5 + (deCode > 2.5 && deCode < 3.5 ? (vn2(vec2(s * .5, xc > 0. ? 2. : 6.)) - .5) * .25 : 0.);
+            if (abs(xc) > deEdge) discard;
+          }` : ''}
           ${fr ? `          {
             // aggregate: light grey stones a centimetre or two across in a darker binder (fades to its mean far off)
             float near = 1. - smoothstep(.006, .04, px);
@@ -282,7 +382,7 @@ ${HASH_GLSL}
           }
           // a narrower paved road: the rest of the strip is a gravel shoulder with a ragged paving edge
           float pe = paved + (vn2(vec2(s * .6, xc > 0. ? 3. : 8.)) - .5) * .18;
-          float shoulder = smoothstep(pe - px, pe + px, abs(xc)) * narrowed;
+          float shoulder = smoothstep(pe - px, pe + px, abs(xc)) * narrowed${de ? ' * 0.' : ''};
           float grit2 = mix(.5, vn2(vec2(x, s) * 18.) * .6 + vn2(vec2(x, s) * 43.) * .4, 1. - smoothstep(.008, .03, px));
           vec3 gravelCol = vec3(.27, .24, .19) * (.82 + grit2 * .36 + vn2(vec2(x * 2., s * .3)) * .1);
           asphalt = mix(asphalt, gravelCol, shoulder);
@@ -291,12 +391,12 @@ ${HASH_GLSL}
           // the edge lines, repainted just inside the narrower paving
           float newEdge = rsLine(abs(xc) - (paved - .22), .11, px) * narrowed * (1. - D.w);
           vec3 edgePaint = vec3(.82, .79, .68) * (1. - damp * .25);
-          ${fr ? `          newEdge = 0.;   // the French edge lines are drawn above, by the rules` : ''}
-          diffuseColor.rgb = mix(mix(asphalt, ${fr ? 'paintCol' : 'col'} * (1. - damp * .25), paintLeft), edgePaint, newEdge * (1. - fadeK * .5 * vn2(vec2(x * 3., s * .4))));
+          ${fr ? `          newEdge = 0.;   // the French edge lines are drawn above, by the rules` : ''}${de ? '\n          newEdge = 0.;' : ''}
+          diffuseColor.rgb = mix(mix(asphalt, ${fr || de ? 'paintCol' : 'col'} * (1. - damp * .25), paintLeft), edgePaint, newEdge * (1. - fadeK * .5 * vn2(vec2(x * 3., s * .4))));
         }
         #endif`);
   };
-  material.customProgramCacheKey = () => `${prevKey}|road-surface-4${fr ? '-fr' : ''}`;
+  material.customProgramCacheKey = () => `${prevKey}|road-surface-4${fr ? '-fr' : de ? '-de' : ''}`;
   material.needsUpdate = true;
   return material;
 }

@@ -1,0 +1,378 @@
+// Event day in a city (Osnabrück first, work package C, 2 Dec 2026): the roads closed for a ride through town.
+// Built on the city (toolbox/city) once it is up, from the scene's "eventDay" block:
+//   - closures: every side street the route meets is closed a few metres off the route by a line of crowd-control
+//     barriers (galvanised steel "Hamburger Gitter" panels, 2 m × 1.1 m); at the bigger junctions (primary to tertiary
+//     streets, or wide ones) a red-and-white barrier board (Absperrschranke) and a "closed" sign (Zeichen 250 with a
+//     "Straße gesperrt" plate) stand behind it, and marshals in hi-vis vests stand at the busy ones
+//   - the start/finish gantry over the line (a truss arch, "START · ZIEL"), km boards for the lap (both ways: the way
+//     back is the stick ridden in the other lane, out = mirrorM − s), banners across the Altstadt's streets
+//   - spectators: the race-day kit's crowd (toolbox/life/race-day.js: people seeded by the road's buckets, impostor
+//     cards near, the nearest few in 3D, crowd cards far; no live shadows past the front row), on the city's own
+//     free ground (no building, water or street of the route's), dense or light by stretch ("crowd")
+// No traffic and no parked cars: the city has no moving traffic (city/life.js MOVING_TRAFFIC) and parks cars only in
+// street-kit zones, which this scene has none of.
+//
+// Cheap by construction: one atlas (canvas) for every flat thing — barrier panels (alpha cut-outs), boards, signs,
+// km numbers, banners — merged per 2 km of road; posts, feet and the gantry in one vertex-coloured mesh per 2 km;
+// marshals in one instanced draw; all hidden past a reach.
+//
+//   "eventDay": {
+//     "name": "Radtag Osnabrück",            // on the banners
+//     "startM": 0,                           // the start/finish gantry (outbound metres)
+//     "crowd": [ { "fromM", "toM", "perM", "rows" } ],   // the race-day kit's crowd stretches
+//     "banners": [7300, 7560],               // banners across the road (outbound metres)
+//     "kmBoards": true, "closures": { "reachM": 6.4, "classes": [2, 3, 4, 5, 6, 7] }, "marshals": { "fromM", "toM" }
+//   }
+//
+// Sources: Hamburger Gitter (Absperrgitter, DIN-style 2.0 × 1.1 m panels, galvanised); Absperrschranke and Zeichen 250
+// (StVO Anlage 2, "Verbot für Fahrzeuge aller Art") with an added plate; RSA 21 for the red-white striping.
+import * as THREE from '../../../../vendor/three.js';
+import { randomSequence } from '../core/random.js';
+import { Builder, M, box, cyl } from '../core/model-builder.js';
+import { RaceDay } from './race-day.js';
+import { randomLook, staticCrowdMesh, figureMaterial, CLIP, FIT, clipRate } from './figures/people.js';
+
+const ROAD_HALF = 3.5;
+const CHUNK_M = 2000;
+const REACH = { kit: 900, marshals: 320 };
+const CLEAR = ROAD_HALF + .9;   // nothing of ours nearer the route's centre line (the road's edge and a hand's width)
+
+// the atlas: 2048 × 1024, rectangles in pixels [x, y, w, h]
+const AW = 2048, AH = 1024;
+const R = {
+  gitter: [0, 0, 256, 140], board: [256, 0, 512, 64], sign: [768, 0, 128, 128], plate: [896, 0, 256, 80], back: [1152, 0, 64, 64],
+  arch: [0, 160, 1024, 192], banner: [1024, 160, 1024, 128], km: [0, 384, 128, 128],   // km n: cell n−1 in rows of 16 from y 384
+};
+
+function atlas(cfg) {
+  const c = document.createElement('canvas'); c.width = AW; c.height = AH;
+  const x = c.getContext('2d');
+  // Hamburger Gitter: a galvanised tube frame, vertical bars every ~10 cm, the feet's uprights (alpha: the rest clear)
+  {
+    const [X, Y, W, H] = R.gitter, px = W / 2, py = H / 1.1, top = (m) => Y + H - m * py;
+    x.fillStyle = '#b7bbbd';
+    x.fillRect(X, top(1.1), W, 6); x.fillRect(X, top(.2) - 3, W, 6);   // top and bottom rails
+    x.fillRect(X, top(1.1), 6, top(0) - top(1.1)); x.fillRect(X + W - 6, top(1.1), 6, top(0) - top(1.1));   // the end posts down to the feet
+    for (let k = 1; k < 19; k++) x.fillRect(X + 6 + k * (W - 12) / 19 - 1, top(1.08), 2.4, top(.2) - top(1.08));
+    x.fillStyle = '#8d9193'; x.fillRect(X, top(.05), 30, 5); x.fillRect(X + W - 30, top(.05), 30, 5);   // the flat feet
+  }
+  // Absperrschranke: red and white diagonal stripes (RSA), a dark rim
+  {
+    const [X, Y, W, H] = R.board;
+    x.save(); x.beginPath(); x.rect(X, Y, W, H); x.clip();
+    x.fillStyle = '#f4f4f0'; x.fillRect(X, Y, W, H);
+    x.fillStyle = '#c8102e';
+    for (let k = -2; k < 18; k++) { x.beginPath(); x.moveTo(X + k * 40, Y + H); x.lineTo(X + k * 40 + 20, Y + H); x.lineTo(X + k * 40 + 20 + H, Y); x.lineTo(X + k * 40 + H, Y); x.fill(); }
+    x.restore(); x.strokeStyle = '#3a3a3a'; x.lineWidth = 3; x.strokeRect(X + 1.5, Y + 1.5, W - 3, H - 3);
+  }
+  // Zeichen 250: a white disc in a red ring (alpha outside)
+  {
+    const [X, Y, W] = R.sign, cx = X + W / 2, cy = Y + W / 2;
+    x.fillStyle = '#c8102e'; x.beginPath(); x.arc(cx, cy, W / 2 - 2, 0, 7); x.fill();
+    x.fillStyle = '#f6f6f2'; x.beginPath(); x.arc(cx, cy, W / 2 - 16, 0, 7); x.fill();
+  }
+  // the plate: "Straße gesperrt"
+  {
+    const [X, Y, W, H] = R.plate;
+    x.fillStyle = '#f6f6f2'; x.fillRect(X, Y, W, H); x.strokeStyle = '#111'; x.lineWidth = 4; x.strokeRect(X + 4, Y + 4, W - 8, H - 8);
+    x.fillStyle = '#111'; x.font = 'bold 34px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('Straße gesperrt', X + W / 2, Y + H / 2 + 2, W - 20);
+  }
+  { const [X, Y, W, H] = R.back; x.fillStyle = '#8a8e91'; x.fillRect(X, Y, W, H); }   // the back of a sign or board
+  // the gantry's banner: START · ZIEL on the event's colours
+  {
+    const [X, Y, W, H] = R.arch;
+    x.fillStyle = '#1d4f91'; x.fillRect(X, Y, W, H);
+    x.fillStyle = '#f2b705'; x.fillRect(X, Y + H - 26, W, 26);
+    for (let k = 0; k < 64; k++) { x.fillStyle = k % 2 ? '#111' : '#fff'; x.fillRect(X + k * 16, Y + H - 26 + (k % 2 ? 0 : 13), 16, 13); x.fillRect(X + k * 16, Y + H - 26 + (k % 2 ? 13 : 0), 16, 13); }
+    x.fillStyle = '#ffffff'; x.font = 'bold 96px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('START · ZIEL', X + W / 2, Y + 72, W - 60);
+    x.font = 'bold 30px sans-serif'; x.fillStyle = '#f2b705'; x.fillText((cfg.name || 'Radtag').toUpperCase(), X + W / 2, Y + 140, W - 60);
+  }
+  // the Altstadt's banners
+  {
+    const [X, Y, W, H] = R.banner;
+    x.fillStyle = '#f2b705'; x.fillRect(X, Y, W, H);
+    x.fillStyle = '#1d4f91'; x.fillRect(X, Y, W, 14); x.fillRect(X, Y + H - 14, W, 14);
+    x.fillStyle = '#1d4f91'; x.font = 'bold 64px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(cfg.name || 'Radtag', X + W / 2, Y + H / 2 + 2, W - 60);
+  }
+  // km boards 1…32: white, a blue band with "km", the number big
+  for (let n = 1; n <= 32; n++) {
+    const X = R.km[0] + ((n - 1) % 16) * 128, Y = R.km[1] + Math.floor((n - 1) / 16) * 128;
+    x.fillStyle = '#ffffff'; x.fillRect(X + 2, Y + 2, 124, 124);
+    x.fillStyle = '#1d4f91'; x.fillRect(X + 2, Y + 2, 124, 30);
+    x.fillStyle = '#ffffff'; x.font = 'bold 24px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('km', X + 64, Y + 18);
+    x.fillStyle = '#111'; x.font = 'bold 68px sans-serif'; x.fillText(String(n), X + 64, Y + 82, 116);
+    x.strokeStyle = '#1d4f91'; x.lineWidth = 4; x.strokeRect(X + 2, Y + 2, 124, 124);
+  }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  return t;
+}
+const uvOf = ([x, y, w, h]) => [x / AW, 1 - (y + h) / AH, (x + w) / AW, 1 - y / AH];   // u0 v0 u1 v1 (canvas y down)
+const kmRect = (n) => [R.km[0] + ((n - 1) % 16) * 128, R.km[1] + Math.floor((n - 1) / 16) * 128, 128, 128];
+
+/** Quads into a merged textured mesh: centre c (bottom middle), across-axis r (unit, horizontal), facing n. */
+class Quads {
+  constructor() { this.P = []; this.N = []; this.U = []; this.I = []; }
+  add(c, r, w, h, rect, nrm, { flip = false } = {}) {
+    const [u0, v0, u1, v1] = uvOf(rect), b = this.P.length / 3, hw = w / 2;
+    const pts = [[-hw, 0], [hw, 0], [hw, h], [-hw, h]];
+    const uv = flip ? [[u1, v0], [u0, v0], [u0, v1], [u1, v1]] : [[u0, v0], [u1, v0], [u1, v1], [u0, v1]];
+    pts.forEach(([a, y], k) => { this.P.push(c.x + r.x * a + nrm.x * .002, c.y + y, c.z + r.z * a + nrm.z * .002); this.N.push(nrm.x, 0, nrm.z); this.U.push(...uv[k]); });
+    this.I.push(b, b + 1, b + 2, b, b + 2, b + 3);
+  }
+  /** A two-faced board: its face toward n (read from there), its back (the back rect, or the face mirrored). */
+  board(c, r, w, h, rect, n, back = R.back) {
+    this.add(c, r, w, h, rect, n);
+    this.add(c, { x: -r.x, z: -r.z }, w, h, back || rect, { x: -n.x, z: -n.z });   // (its own axis reversed: reads from behind too)
+  }
+  geometry() {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(this.P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(this.N, 3));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(this.U, 2)); g.setIndex(this.I); g.computeBoundingSphere();
+    return g;
+  }
+}
+
+export class EventDay {
+  constructor(parent, city, route, index, uniforms, config = {}, quality = 'balanced', renderer = null) {
+    this.city = city; this.L = city.landscape; this.route = route; this.index = index; this.cfg = config;
+    this.group = new THREE.Group(); this.group.name = 'Event day'; parent.add(this.group);
+    this.end = route.turnS || route.total;
+    this.chunks = []; this.dispose_ = [];
+    const L = this.L;
+    // the road frame by outbound metres (as real terrain's frameAt: x, y, z and the flat forward)
+    const end = route.turnIdx || route.dist.length - 1;
+    this.frameAt = (s) => {
+      const i = Math.min(end - 1, Math.max(0, Math.floor(s / 10))), j = i + 1;
+      const f = Math.max(0, Math.min(1, (s - route.dist[i]) / (route.dist[j] - route.dist[i] || 1)));
+      const dx = index.xs[j] - index.xs[i], dz = index.zs[j] - index.zs[i], l = Math.hypot(dx, dz) || 1;
+      return { x: index.xs[i] + dx * f, z: index.zs[i] + dz * f, y: route.ele[i] + (route.ele[j] - route.ele[i]) * f, fx: dx / l, fz: dz / l };
+    };
+    // free ground for a person, a post or a panel: off the route's road (true distance, every pass), out of the
+    // buildings, the water and the heroes' ground
+    this.clear = (x, z, pad = 0, wall = .45) => {
+      const r = L.routeDist(x, z);
+      if (r && r.d < CLEAR + pad) return false;
+      const c = L.landAt(x, z);
+      if ((c === 3 && !L.bridgeAt(x, z, 0)) || c === 9 || L.pondAt?.(x, z, 1)) return false;   // (LAND.water, LAND.pond)
+      if (city.buildingNear(x, z, wall)) return false;
+      if (city.heroes?.covers?.(x, z, wall)) return false;
+      if (city.nearWall?.(x, z, .6)) return false;
+      return true;
+    };
+    // the ground a foot stands on: a street's or a sidewalk's top where there is one (city.js draws them .1–.26 and
+    // .06 over the street's line), else the ground
+    this.surfaceAt = (x, z) => {
+      let h = L.heightAt(x, z);
+      for (const o of L.streetsNear(x, z, 2.6)) {
+        const st = city.streets[o.k];
+        if (st.bridge) continue;
+        if (o.edge < .05) h = Math.max(h, o.y + .1 + (city.streetSlots?.[o.k] ?? 0) * .02);
+        else if (st.cls >= 2 && st.cls <= 6) h = Math.max(h, o.y + .07);
+      }
+      return h;
+    };
+    const rand = randomSequence(5150);
+    this.tex = this._own(atlas(config));
+    this.mat = this._own(new THREE.MeshStandardMaterial({ map: this.tex, alphaTest: .5, side: THREE.DoubleSide, roughness: .6, metalness: .1 }));
+    this.solidMat = this._own(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .55, metalness: .25 }));
+    this.quads = new Map(); this.solids = new Map();
+    this.stats = { closures: 0, panels: 0, boards: 0, signs: 0, marshals: 0, kmBoards: 0, banners: 0 };
+    const marshals = [];
+    if (config.closures !== false) this._closures(rand, marshals);
+    if (config.startM != null) this._gantry(config.startM);
+    if (config.kmBoards !== false) this._kmBoards();
+    for (const at of config.banners || []) this._banner(at);
+    this._flush();
+    if (marshals.length) {
+      // one instanced draw per 2 km of road, shown within REACH.marshals (no shadows: the bake has none for them either)
+      const mat = this._own(figureMaterial(uniforms.uTime)), by = new Map();
+      for (const p of marshals) (by.get(Math.floor(p.s / CHUNK_M)) || by.set(Math.floor(p.s / CHUNK_M), []).get(Math.floor(p.s / CHUNK_M))).push(p);
+      this.marshals = [...by].map(([k, list]) => {
+        const im = staticCrowdMesh(list, mat, `Marshals (hi-vis) ${(k * CHUNK_M / 1000).toFixed(0)} km`, 'lo');
+        im.castShadow = false; im.userData.bake = false; this.group.add(im);
+        return im;
+      });
+      this.stats.marshals = marshals.length;
+    }
+    // spectators: the race-day kit on the city's free ground (its own banners off: the gantry is ours)
+    if (config.crowd?.length) {
+      const land = Object.create(L);
+      land.frameAt = this.frameAt;
+      land.heightAt = this.surfaceAt;
+      land.canPlant = (x, z) => this.clear(x, z, .3);
+      land.creekAt = () => null;
+      this.crowd = new RaceDay(this.group, land, route, index, uniforms, { crowd: config.crowd, banners: false, peopleReachM: config.peopleReachM, cardReachM: config.cardReachM ?? 900 }, quality, renderer);
+    }
+  }
+
+  _own(x) { this.dispose_.push(x); return x; }
+  _q(s) { const k = Math.floor(s / CHUNK_M); if (!this.quads.has(k)) this.quads.set(k, new Quads()); return this.quads.get(k); }
+  _b(s) { const k = Math.floor(s / CHUNK_M); if (!this.solids.has(k)) this.solids.set(k, new Builder()); return this.solids.get(k); }
+
+  /** Side streets: where each city street leaves the route's road, a barrier line across it (and more at the big ones). */
+  _closures(rand, marshals) {
+    const L = this.L, cfg = this.cfg.closures || {}, D = cfg.reachM ?? 6.4, classes = new Set(cfg.classes || [1, 2, 3, 4, 5, 6, 7]);
+    const mz = this.cfg.marshals || {};
+    const done = [];
+    this.city.streets.forEach((st, k) => {
+      if (!classes.has(st.cls) || st.pts.length < 2) return;
+      // the street every metre, with its distance to the route's road
+      const P = [];
+      for (let i = 1; i < st.pts.length; i++) {
+        const a = st.pts[i - 1], b = st.pts[i], n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.z - a.z)));
+        for (let j = i === 1 ? 0 : 1; j <= n; j++) { const f = j / n, x = a.x + (b.x - a.x) * f, z = a.z + (b.z - a.z) * f; const r = L.routeDist(x, z); P.push({ x, z, d: r ? r.d : Infinity, i: r ? r.i : -1 }); }
+      }
+      const touch = P.map((p) => p.d < ROAD_HALF + .4);
+      if (!touch.some(Boolean) || touch.every(Boolean)) return;
+      // each run of the street on the route's road: walk out of both ends to where it is D off the road
+      for (let a = 0; a < P.length; a++) {
+        if (!touch[a] || (a > 0 && touch[a - 1])) continue;
+        let b = a; while (b + 1 < P.length && touch[b + 1]) b++;
+        for (const [from, dir] of [[a, -1], [b, 1]]) {
+          let j = from;
+          while (j + dir >= 0 && j + dir < P.length && !touch[j + dir] && P[j].d < D) j += dir;
+          if (P[j].d < D || touch[j]) continue;   // the street ends (or comes back) before it is clear of the road
+          let far = j; while (far + dir >= 0 && far + dir < P.length && P[far].d < D + 4) far += dir;
+          if (P[far].d < D + 3) continue;          // a stub
+          const p = P[j], q = P[Math.max(0, Math.min(P.length - 1, j + dir * 2))], o = P[Math.max(0, Math.min(P.length - 1, j - dir * 2))];
+          const tx = q.x - o.x, tz = q.z - o.z, tl = Math.hypot(tx, tz) || 1;
+          const s = this.route.dist[Math.max(0, p.i)] ?? 0;
+          if (s > this.end || done.some((c) => Math.hypot(c.x - p.x, c.z - p.z) < 4)) continue;
+          done.push({ x: p.x, z: p.z });
+          this._closeAt(p.x, p.z, tx / tl * dir, tz / tl * dir, st, s, rand, marshals, mz);
+        }
+        a = b;
+      }
+    });
+  }
+
+  /** A barrier line across a street at (x, z), the street leading away from the route along (ox, oz). */
+  _closeAt(x, z, ox, oz, st, s, rand, marshals, mz) {
+    const L = this.L, rx = -oz, rz = ox, H = this.surfaceAt;   // across the street
+    const big = st.cls <= 4 || st.width >= 9;
+    const W = Math.min(16, st.width + (st.cls <= 6 ? 2.2 : 1)), n = Math.max(1, Math.round(W / 2)), q = this._q(s), b = this._b(s);
+    let placed = 0;
+    for (let k = 0; k < n; k++) {
+      const a0 = -W / 2 + k * W / n, a1 = a0 + W / n;
+      const A = { x: x + rx * a0, z: z + rz * a0 }, B = { x: x + rx * a1, z: z + rz * a1 }, C = { x: (A.x + B.x) / 2, z: (A.z + B.z) / 2 };
+      if (![A, B, C].every((p) => this.clear(p.x, p.z, 0, .3))) continue;
+      const cy = Math.min(H(A.x, A.z), H(B.x, B.z), H(C.x, C.z)) - .02;
+      q.add({ x: C.x, y: cy, z: C.z }, { x: rx, z: rz }, Math.hypot(B.x - A.x, B.z - A.z), 1.1, R.gitter, { x: -ox, z: -oz });
+      placed++;
+    }
+    if (!placed) return;
+    this.stats.closures++; this.stats.panels += placed;
+    if (big) {
+      // the red-white board 1.4 m further out, on two feet, and the sign at the street's right-hand edge facing the traffic
+      const bx = x + ox * 1.4, bz = z + oz * 1.4, bw = Math.min(3, W * .45);
+      if (this.clear(bx, bz) && this.clear(bx + rx * bw / 2, bz + rz * bw / 2) && this.clear(bx - rx * bw / 2, bz - rz * bw / 2)) {
+        const by = H(bx, bz);
+        q.board({ x: bx, y: by + .75, z: bz }, { x: -rx, z: -rz }, bw, .28, R.board, { x: ox, z: oz }, R.board);
+        for (const a of [-bw / 2 + .15, bw / 2 - .15]) {
+          const fx = bx + rx * a, fz = bz + rz * a;
+          b.add(box(.05, .78, .05), M(fx, by, fz), '#d9d9d4'); b.add(box(.5, .08, .25), M(fx, by, fz, 1, 1, 1, Math.atan2(ox, oz)), '#c8102e');
+        }
+        this.stats.boards++;
+      }
+      const side = st.oneway ? 1 : 1, sx = x + ox * 2.4 - rx * (W / 2 + .3) * side, sz = z + oz * 2.4 - rz * (W / 2 + .3) * side;
+      if (this.clear(sx, sz, .4)) {
+        const sy = H(sx, sz);
+        b.add(cyl(.035, .035, 2.6, 6), M(sx, sy, sz), '#9a9d9f');
+        const face = { x: ox, z: oz }, across = { x: -rx, z: -rz };
+        q.board({ x: sx + ox * .05, y: sy + 1.95, z: sz + oz * .05 }, across, .6, .6, R.sign, face);
+        q.board({ x: sx + ox * .05, y: sy + 1.55, z: sz + oz * .05 }, across, .62, .2, R.plate, face);
+        this.stats.signs++;
+      }
+    }
+    // marshals: at the big junctions and in the marshals' stretch (the Altstadt), at the barrier line's ends, the route side
+    if (big || (s >= (mz.fromM ?? Infinity) && s <= (mz.toM ?? -Infinity))) {
+      const count = big ? 2 : 1;
+      for (let m = 0; m < count; m++) {
+        const side = m ? -1 : 1, px = x - ox * .9 + rx * side * (W / 2 - .6), pz = z - oz * .9 + rz * side * (W / 2 - .6);
+        if (!this.clear(px, pz, .4)) continue;
+        const look = randomLook(rand, { kids: 0, skirts: 0, caps: .2, packs: 0, jackets: 0, hoodies: 0 });
+        look.shirt = new THREE.Color('#d7e824'); look.bits |= FIT.JACKET | FIT.SLEEVES | FIT.LONG_PANTS; look.bits &= ~FIT.SKIRT; look.pants = new THREE.Color('#23272e');
+        const clip = rand() < .35 ? CLIP.wave : rand() < .5 ? CLIP.look : CLIP.idle;
+        marshals.push({ s, look, x: px, y: H(px, pz), z: pz, yaw: Math.atan2(-ox, -oz) + (rand() - .5) * .6, clip, phase: rand(), rate: clipRate(clip) * (.85 + rand() * .3) });
+      }
+    }
+  }
+
+  /** The start/finish gantry: two truss towers clear of the road, a beam and the two-faced banner. */
+  _gantry(at) {
+    const f = this.frameAt(at), rx = -f.fz, rz = f.fx, H = this.surfaceAt;
+    let half = 6.3;
+    while (half < 9 && ![1, -1].every((sd) => this.clear(f.x + rx * half * sd, f.z + rz * half * sd, .3, .2))) half += .3;
+    const top = 6.2, b = this._b(at), q = this._q(at), yaw = Math.atan2(f.fx, f.fz);
+    const yb = Math.max(f.y, ...[1, -1].map((sd) => H(f.x + rx * half * sd, f.z + rz * half * sd)));
+    for (const sd of [1, -1]) {
+      const tx = f.x + rx * half * sd, tz = f.z + rz * half * sd, ty = H(tx, tz);
+      // a 40 cm square truss: four chords and rungs, on a ballast block
+      for (const [cx, cz] of [[-.2, -.2], [.2, -.2], [.2, .2], [-.2, .2]]) b.add(box(.06, f.y + top - ty + .4, .06), M(tx + rx * cx + f.fx * cz, ty, tz + rz * cx + f.fz * cz), '#d6d9dc');
+      for (let h = .5; h < f.y + top - ty; h += .5) b.add(box(.44, .04, .44), M(tx, ty + h, tz, 1, 1, 1, yaw), '#c9ccd0');
+      b.add(box(1.1, .5, 1.1), M(tx, ty - .05, tz, 1, 1, 1, yaw), '#7d8287');
+    }
+    const span = half * 2 + .4;
+    b.add(box(span, .45, .45), M(f.x, yb + top, f.z, 1, 1, 1, yaw), '#d6d9dc');   // (box x along the road's right)
+    q.board({ x: f.x, y: yb + top - 1.55, z: f.z }, { x: rx, z: rz }, Math.min(span - 1.2, 9), 1.55, R.arch, { x: -f.fx, z: -f.fz }, null);
+    this.stats.gantry = { atM: at, halfSpanM: half };
+  }
+
+  /** Km boards for the lap, on the rider's right: the way out at s, the way back (s > turnS) at mirrorM − s, left. */
+  _kmBoards() {
+    const r = this.route, total = r.total, turn = r.turnS || total, mirror = r.mirrorM ?? total;
+    for (let n = 1; n * 1000 < total - 150 && n <= 32; n++) {
+      const s = n * 1000, back = s > turn, out = back ? mirror - s : s;
+      if (out < 0 || out > this.end) continue;
+      const f = this.frameAt(out), side = back ? -1 : 1, rx = -f.fz * side, rz = f.fx * side, fx = f.fx * side, fz = f.fz * side;
+      let lat = CLEAR + .5, x, z;
+      for (; lat < 9; lat += .4) { x = f.x + rx * lat; z = f.z + rz * lat; if (this.clear(x, z, .3, .3)) break; }
+      if (lat >= 9) continue;
+      const y = this.surfaceAt(x, z), b = this._b(out), q = this._q(out);
+      b.add(cyl(.04, .04, 2.1, 6), M(x, y, z), '#8a8e91');
+      q.board({ x, y: y + 1.55, z }, { x: rx, z: rz }, .75, .75, kmRect(n), { x: -fx, z: -fz });
+      this.stats.kmBoards++;
+    }
+  }
+
+  /** A banner across the road on two poles (the Altstadt). */
+  _banner(at) {
+    const f = this.frameAt(at), rx = -f.fz, rz = f.fx;
+    let half = 4.8;
+    while (half < 9 && ![1, -1].every((sd) => this.clear(f.x + rx * half * sd, f.z + rz * half * sd, .2, 0))) half += .3;   // (a pole may stand against a facade)
+    if (half >= 9) return;
+    const b = this._b(at), q = this._q(at), top = 5.4;
+    for (const sd of [1, -1]) { const x = f.x + rx * half * sd, z = f.z + rz * half * sd, y = this.surfaceAt(x, z); b.add(cyl(.06, .07, f.y + top - y + .4, 6), M(x, y, z), '#3d4652'); }
+    q.board({ x: f.x, y: f.y + top - 1, z: f.z }, { x: rx, z: rz }, Math.min(half * 2 - .6, 8), 1, R.banner, { x: -f.fx, z: -f.fz }, null);
+    this.stats.banners++;
+  }
+
+  _flush() {
+    for (const [k, q] of this.quads) {
+      if (!q.I.length) continue;
+      const g = this._own(q.geometry()), m = new THREE.Mesh(g, this.mat);
+      m.name = `Event day: barriers, boards and signs ${(k * CHUNK_M / 1000).toFixed(0)} km`; m.userData.bake = false; m.userData.sign = true;
+      this.group.add(m); this.chunks.push(m);
+    }
+    for (const [k, b] of this.solids) {
+      if (!b.pos.length) continue;
+      const g = this._own(b.build()); g.computeBoundingSphere();
+      const m = new THREE.Mesh(g, this.solidMat);
+      m.name = `Event day: posts and gantry ${(k * CHUNK_M / 1000).toFixed(0)} km`; m.userData.bake = false; m.castShadow = true;
+      this.group.add(m); this.chunks.push(m);
+    }
+  }
+
+  tick(dt, camera) {
+    const cam = camera.position || camera;
+    for (const m of this.chunks) { const b = m.geometry.boundingSphere; m.visible = !b || Math.hypot(b.center.x - cam.x, b.center.z - cam.z) - b.radius < REACH.kit; }
+    for (const m of this.marshals || []) { const b = m.boundingSphere; m.visible = !b || Math.hypot(b.center.x - cam.x, b.center.z - cam.z) - b.radius < REACH.marshals; }
+    this.crowd?.tick(dt, camera);
+  }
+
+  dispose() {
+    this.crowd?.dispose(); for (const m of this.marshals || []) m.dispose?.();
+    this.dispose_.forEach((x) => x.dispose?.());
+    this.group.removeFromParent();
+  }
+}

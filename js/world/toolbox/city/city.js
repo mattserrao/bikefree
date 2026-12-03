@@ -77,8 +77,9 @@ const KIND_COLORS = [
 ];
 
 /** [s1-lanes] Which third of the street texture a street uses (u range; reversed for one-ways drawn backwards). */
-export function streetPaint(st) {
-  const k = st.oneway ? (st.width >= 10 ? 1 : 2) : 0, u = [k / 4, (k + 1) / 4];   // (u .75–1: junction paint)
+export function streetPaint(st, german = false) {
+  // ([osnabrueck] german: residential, living and pedestrian streets and service ways have no paint — the third style)
+  const k = german && st.cls >= 5 && !st.oneway ? 2 : st.oneway ? (st.width >= 10 ? 1 : 2) : 0, u = [k / 4, (k + 1) / 4];   // (u .75–1: junction paint)
   return st.oneway < 0 ? [u[1], u[0]] : u;
 }
 
@@ -298,7 +299,8 @@ export class CityScene {
     this.buildingMaterial = bm;
 
     // Streets (asphalt with lane paint) and brick streets: city/materials.js
-    const { streetMaterial, brickMaterial } = cityStreetMaterials((x) => this.own(x), !!this.landscape.junctions);
+    this._german = this.route.scene?.road?.markings === 'de';   // [osnabrueck] German street paint
+    const { streetMaterial, brickMaterial } = cityStreetMaterials((x) => this.own(x), !!this.landscape.junctions, { german: this._german, sett: this.route.scene?.brickStreets?.style === 'sett' });
     this.streetMaterial = streetMaterial; this.brickMaterial = brickMaterial;
     const offset = (f) => ({ polygonOffset: true, polygonOffsetFactor: f, polygonOffsetUnits: f });
     this.sidewalkMaterial = this.own(new THREE.MeshStandardMaterial({ color: '#aca59a', roughness: .95, ...offset(-1.1) }));
@@ -895,10 +897,11 @@ export class CityScene {
     yield* each(this.streets, (st, k) => {
       // crossing ribbons each get their own height (2 cm apart), so lane paint never flickers at a junction
       const p0 = st.pts[0], lift = .1 + slots[k] * .02;
-      if (st.cls === 8) { ribbon(get(paths, p0.x, p0.z), st.pts, st.width, lift, 8); return; }
-      for (const pc of plan ? drawnPieces(st, k, plan, lift) : [st.pts]) {   // [junctions] trimmed to each junction's edge
+      if (st.cls === 8) { ribbon(get(paths, p0.x, p0.z), this._german ? this._underRoute(st.pts, lift, st.width) : st.pts, st.width, lift, 8); return; }
+      for (let pc of plan ? drawnPieces(st, k, plan, lift) : [st.pts]) {   // [junctions] trimmed to each junction's edge
+        if (this._german && !plan) pc = this._underRoute(pc, lift, st.width);   // [osnabrueck]
         const brick = this._brickStreet(st);   // [finish]
-        ribbon(get(brick ? bricks : roads, p0.x, p0.z).set({ aSlot: [slots[k]] }), pc, st.width, lift, 24, brick ? [0, 1] : streetPaint(st), !!plan);   // [s1-lanes] paint style; [junctions] normals lean with the grade
+        ribbon(get(brick ? bricks : roads, p0.x, p0.z).set({ aSlot: [slots[k]] }), pc, st.width, lift, 24, brick ? [0, 1] : streetPaint(st, this._german), !!plan);   // [s1-lanes] paint style; [junctions] normals lean with the grade
         if (!st.bridge && st.cls >= 2 && st.cls <= 6) ribbon(get(walks, p0.x, p0.z), pc, st.width + 5, .06, 8);
       }
       // lamps every ~34 m, alternating sides
@@ -1011,11 +1014,52 @@ export class CityScene {
    * [finish] Is this street paved in brick? Scene "brickStreets": { osm: true (streets the map tags brick, sett or
    * paving stones), minGrade: .07 and classes: [5] (Pittsburgh's steep residential streets, mostly still brick) }.
    */
+  /**
+   * [osnabrueck] (German markings, no junction plan) A street's line where it runs over the route's road, dropped to
+   * just under the road's surface (as a junction plan's routeGap): the route's own surface by stretch shows through
+   * every crossing and every street it shares (resampled to 2 m near the route so a long segment bends there).
+   */
+  _underRoute(pts, lift, width) {
+    const L = this.landscape, reach = ROAD_WIDTH / 2 + width / 2 + 1, out = [];
+    for (let i = 0; i < pts.length; i++) {
+      const p = pts[i], q = pts[i + 1];
+      out.push(p);
+      if (!q) break;
+      const len = Math.hypot(q.x - p.x, q.z - p.z), n = Math.floor(len / 2);
+      const near = (L.routeDist(p.x, p.z)?.d ?? 99) < reach + len || (L.routeDist(q.x, q.z)?.d ?? 99) < reach + len;
+      if (near) for (let j = 1; j < n; j++) { const f = j / n; out.push({ ...p, x: p.x + (q.x - p.x) * f, y: p.y + (q.y - p.y) * f, z: p.z + (q.z - p.z) * f }); }
+    }
+    // (every pass of the route near the point, not only the nearest: where two passes meet at different heights — a
+    //  loop's junction — the street goes under the lower one)
+    if (!this._passGrid) {
+      const g = this._passGrid = new Map(), I = this.index, r0 = this.route, end = r0.turnIdx || r0.dist.length - 1;
+      for (let i = 0; i < end; i++) { const key = `${Math.floor(I.xs[i] / 20)},${Math.floor(I.zs[i] / 20)}`; (g.get(key) || g.set(key, []).get(key)).push(i); }
+    }
+    const passes = (x, z, R) => {
+      let best = null; const I = this.index, r0 = this.route, end = r0.turnIdx || r0.dist.length - 1;
+      for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (const i of this._passGrid.get(`${Math.floor(x / 20) + a},${Math.floor(z / 20) + b}`) || []) for (const j of [i - 1, i]) {
+        if (j < 0 || j >= end) continue;
+        const ax = I.xs[j], az = I.zs[j], dx = I.xs[j + 1] - ax, dz = I.zs[j + 1] - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)));
+        const d = Math.hypot(ax + dx * t - x, az + dz * t - z), y = r0.ele[j] + (r0.ele[j + 1] - r0.ele[j]) * t;
+        if (d < R && (!best || y < best.y)) best = { d, y };
+        else if (d < R && best && y === best.y && d < best.d) best.d = d;
+      }
+      return best;
+    };
+    return out.map((p) => {
+      const r = passes(p.x, p.z, reach + 2);
+      if (!r) return p;
+      const k = 1 - Math.min(1, Math.max(0, (r.d - (reach - 1)) / 3));   // 1 over the road, easing out over 3 m
+      const top = r.y + .12 - .06 - lift;   // drawn .06 under the road surface (ROAD_LIFT .12)
+      return k > 0 && p.y > top ? { ...p, y: p.y + (top - p.y) * k } : p;
+    });
+  }
+
   _brickStreet(st) {
     const cfg = this.route.scene?.brickStreets;
     if (!cfg || st.bridge || st.cls > 6) return false;
     if (st._brick !== undefined) return st._brick;
-    let b = !!(cfg.osm !== false && st.brick);
+    let b = !!(cfg.osm !== false && st.brick) || (cfg.pedestrian === true && st.cls === 6);   // ([osnabrueck] pedestrian: every pedestrian street)
     if (!b && cfg.minGrade && (cfg.classes || [5]).includes(st.cls) && st.pts.length > 1) {
       let len = 0, rise = 0;
       for (let i = 1; i < st.pts.length; i++) { len += Math.hypot(st.pts[i].x - st.pts[i - 1].x, st.pts[i].z - st.pts[i - 1].z); rise += Math.abs(st.pts[i].y - st.pts[i - 1].y); }
@@ -1275,7 +1319,17 @@ export class CityScene {
     // tips and dark hollows on the crowns, bark on the trunks. aTree: 0 foliage, 1 bark.
     geo.setAttribute('aTree', new THREE.Float32BufferAttribute(Array.from({ length: M.count }, (_, k) => (k < trunkVerts ? 1 : 0)), 1));
     const mat = this.own(decorateTreeMaterial(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95, flatShading: true }), { uTime: this.treeTime ||= { value: 0 } }));
-    const greens = ['#5f8a3e', '#6f9a45', '#557d38', '#7a9b4a', '#4f7434', '#8aa452'].map((c) => new THREE.Color(c));
+    let greens = ['#5f8a3e', '#6f9a45', '#557d38', '#7a9b4a', '#4f7434', '#8aa452'].map((c) => new THREE.Color(c));
+    // [osnabrueck] a fall scene's street trees in their autumn colours, by a north German city's street-tree mix
+    // (roughly lime 25 %, maple 25 %, oak 15 %, beech and hornbeam 15 %, the rest still half green): lime golden
+    // yellow, maple yellow to orange and red, oak russet and olive, beech copper
+    if (this.route.scene?.season === 'fall') greens = [
+      '#d4b84a', '#c8a93c', '#b9a845', '#d9bf55', '#c4ad40',   // lime (5 of 20)
+      '#e0a12e', '#d0742a', '#b8452a', '#e3b240', '#cc6a2c',   // maple (5)
+      '#a57a3a', '#8f7a3c', '#7d7f3e',                         // oak (3)
+      '#c4772c', '#b0632a', '#c98a3a',                         // beech, hornbeam (3)
+      '#8f9444', '#a3a04a', '#7b8c40', '#b49a44',              // still half green (4)
+    ].map((c) => new THREE.Color(c));
     const lists = new Map();
     const m = new THREE.Matrix4(), q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0);
     this.treeTrunks = [];

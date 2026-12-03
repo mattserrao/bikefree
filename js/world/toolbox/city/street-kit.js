@@ -125,11 +125,25 @@ const SHOP_LABELS = {
   service: ['BARBER', 'SALON', 'TAILOR', 'OPTICIAN'],
   bank: ['BANK'], pharmacy: ['PHARMACY'],
 };
+// [osnabrueck] German shop signs (scene streetKit.labels "de"): the same kinds, generic German words (no brands)
+const SHOP_LABELS_DE = {
+  food: ['PIZZERIA', 'IMBISS', 'DÖNER', 'BISTRO', 'GASTHAUS', 'RESTAURANT', 'ASIA'],
+  bar: ['KNEIPE', 'BRAUHAUS', 'WEINSTUBE', 'BAR'],
+  cafe: ['CAFÉ', 'BÄCKEREI', 'KONDITOREI', 'EISCAFÉ'],
+  shop: ['BÜCHER', 'FAHRRÄDER', 'BLUMEN', 'SCHUHE', 'SPIELWAREN', 'MODE', 'ANTIQUITÄTEN', 'EISENWAREN', 'GESCHENKE'],
+  service: ['FRISEUR', 'SCHNEIDEREI', 'OPTIKER', 'REISEBÜRO'],
+  bank: ['BANK'], pharmacy: ['APOTHEKE'],
+};
+const labelSet = (labels) => {
+  const all = Object.values(labels).flat();
+  return { labels, all, order: all.map((l, k) => [hash(k * 2654435761 + 97), l]).sort((a, b) => a[0] - b[0]).map((e) => e[1]) };
+};
 const SIGN_COLORS = [['#1f3b57', '#ffd34d'], ['#7a1f24', '#fff3d6'], ['#14402e', '#9ef0c2'], ['#2a2a2a', '#ff5fa2'], ['#f2e6c9', '#7a2b16'],
   ['#0f2f4a', '#6fd3ff'], ['#3b2416', '#ffb347'], ['#262145', '#c7a0ff']];
 const ALL_LABELS = Object.values(SHOP_LABELS).flat();
 // [w2-polish] every label once, in a fixed shuffle (seeded), for shopLabel()
 const SHOP_ORDER = ALL_LABELS.map((l, k) => [hash(k * 2654435761 + 97), l]).sort((a, b) => a[0] - b[0]).map((e) => e[1]);
+const DEFAULT_ORDER = SHOP_ORDER, DEFAULT_LABELS = SHOP_LABELS;   // ([osnabrueck] shopLabel's set when the kit has none of its own)
 
 // ---------------------------------------------------------------- the kit
 export class StreetKit {
@@ -306,13 +320,16 @@ export class StreetKit {
     // shop signs: an atlas of generic shop names (no brands), lit at night
     const cvs = document.createElement('canvas'); cvs.width = 1024; cvs.height = 512;
     const ctx = cvs.getContext('2d');
-    this.labels = ALL_LABELS;
-    ALL_LABELS.forEach((name, k) => {
+    // ([osnabrueck] scene streetKit.labels "de": German shop words; else the default set, as before)
+    const de = city.route?.scene?.streetKit?.labels === 'de';
+    this.labelSet = de ? labelSet(SHOP_LABELS_DE) : { labels: SHOP_LABELS, all: ALL_LABELS, order: SHOP_ORDER };
+    this.labels = this.labelSet.all;
+    this.labels.forEach((name, k) => {
       const x = (k % 8) * 128, y = Math.floor(k / 8) * 85, [bg, fg] = SIGN_COLORS[k % SIGN_COLORS.length];
       ctx.fillStyle = bg; ctx.fillRect(x + 2, y + 2, 124, 81);
       ctx.strokeStyle = fg; ctx.lineWidth = 3; ctx.strokeRect(x + 7, y + 7, 114, 71);
       ctx.fillStyle = fg; ctx.font = `bold ${name.length > 7 ? 17 : 24}px Georgia, serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(name, x + 64, y + 44);
+      if (de) ctx.fillText(name, x + 64, y + 44, 108); else ctx.fillText(name, x + 64, y + 44);
     });
     // the bottom strip stays white: everything else in the near mesh samples uv (0, 0) there (constant uv: mip 0)
     ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 440, 1024, 72);
@@ -871,6 +888,7 @@ export class StreetKit {
    * label of that kind in the shuffle.
    */
   shopLabel(f, um, uw) {
+    const SHOP_ORDER = this.labelSet?.order || DEFAULT_ORDER, SHOP_LABELS = this.labelSet?.labels || DEFAULT_LABELS;   // ([osnabrueck] the scene's set)
     const n = SHOP_ORDER.length;
     const x = f.a.x + f.tx * um, z = f.a.z + f.tz * um;
     const along = x * f.tx + z * f.tz, across = x * f.nx + z * f.nz;   // the street line: direction and offset

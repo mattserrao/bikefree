@@ -312,7 +312,7 @@ export class RaceDay {
     }
     this._barriers(F, rand);
     if (config.paint?.length) this._paint(F, rand);
-    this._banners(F);
+    if (config.banners !== false) this._banners(F);   // ([osnabrueck] banners: false — a host kit has its own gantry: life/event-day.js)
     if (config.helicopter) this._helicopter();
   }
 
