@@ -226,7 +226,12 @@ export function* makeCityLandscapeJob(config, proj, index, route) {
   };
 
   // Route bridges (from OSM) as distance ranges along the outbound road.
-  const routeBridges = (data.routeBridges || []).map((b) => ({ ...b, toM: Math.min(b.toM, route.turnS || route.total) }));
+  // [osn-h] scene `groundBridges` [{fromM, toM, why}]: the map's bridges on the route that overlap these stretches are
+  // drawn as ground (no deck, no ground lowered 2.5 m under it): a walkway hung on a river's wall (the Hase-Ufer-Weg)
+  // or a path on a structure at the ground's level. The route's profile is the city data's either way
+  const groundBridges = config.groundBridges || [];
+  const routeBridges = (data.routeBridges || []).filter((b) => !groundBridges.some((g) => b.fromM < g.toM && b.toM > g.fromM))
+    .map((b) => ({ ...b, toM: Math.min(b.toM, route.turnS || route.total) }));
   const onRouteBridge = (s, margin = 0) => routeBridges.find((b) => s > b.fromM - margin && s < b.toM + margin);
   routeBridges.push(...(yield* underpasses()));
   routeBridges.sort((a, b) => a.fromM - b.fromM);

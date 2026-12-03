@@ -119,6 +119,7 @@ export const SCENE_FIELDS = {
   streetKit: { type: 'object', tool: T + 'city/street-kit.js', keys: ['fromM', 'toM', 'rangeM', 'parkTrees', 'zones', 'clearRouteCrossings', 'labels'], doc: 'facades, furniture, street trees; labels "de": German shop signs' },
   mainStreets: { type: 'array', keys: ['name', 'fromM', 'toM'], doc: 'city main streets' },
   pondBanks: { type: 'array', tool: T + 'city/landscape.js', doc: 'a city: stretches of the route [{fromM, toM, clearM, slope, reachM, why}] where a pond (a river far below its banks) beside it gets a sloped bank down from the road (level out to clearM from its centre, then down at slope), not a basin cut at its mapped edge' },
+  groundBridges: { type: 'array', tool: T + 'city/landscape.js', doc: 'a city: stretches of the route [{fromM, toM, why}] where the map\'s route bridges are drawn as ground (no deck, no ground lowered under it): a walkway hung on a river\'s wall, a path on a structure at the ground\'s level' },
   junctions: { type: 'any', tool: T + 'city/junctions.js', doc: 'junction planning' },
   riverfront: { type: 'object', tool: T + 'city/riverfront.js', keys: ['maxGapM', 'spans', 'waterSteps'], doc: 'river walls, steps, trails' },
   riverFlow: { type: 'object', doc: 'river flow directions' },
