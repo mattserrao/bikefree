@@ -582,6 +582,55 @@ def build(cid):
                    (P[j][0] + (P[j + 1][0] - P[j][0]) * f - P[0][0]) * 111319.49))
         e2.append(E[j] + (E[j + 1] - E[j]) * f)
         r2_way.append(wl[j + 1] if j + 1 < len(wl) else None)   # [subway] the way under each 2 m point
+    # [osn-v2c] `routeFillets` [{lat, lon, radiusM}]: a corner the rolling mean below can't round (a tight turn on a
+    # square, where the mapped footways meet at 90–110°) is drawn as a circular arc of that radius first, so the line the
+    # rider rides is the curve the road is drawn on (js/world/toolbox/core/road-align.js turns no longer cut it)
+    raw_r2 = list(r2)
+    # [osn-v2c] `routeCurves` [{from: [lat, lon], to: [lat, lon], handleM: [a, b]}]: a stretch drawn as one cubic curve
+    # (a turn on an open square, where the mapped footways jog and meet in a spike): from the line's point nearest
+    # `from`, leaving along the line's heading there, to the point nearest `to`, arriving along its heading; the handles
+    # set how far the curve reaches into the corner (and so its length). The 2 m points between are moved onto it, evenly.
+    loc_ = lambda la, lo: ((lo - P[0][1]) * 111319.49 * math.cos(math.radians(P[0][0])), (la - P[0][0]) * 111319.49)
+    for cv in cfg.get('routeCurves', ()):
+        fa, fb = loc_(*cv['from']), loc_(*cv['to'])
+        ka = min(range(len(r2)), key=lambda k: math.hypot(r2[k][0] - fa[0], r2[k][1] - fa[1]))
+        kb = min(range(ka + 1, len(r2)), key=lambda k: math.hypot(r2[k][0] - fb[0], r2[k][1] - fb[1]))
+        A_, B_ = r2[ka], r2[kb]
+        ua = (A_[0] - r2[ka - 4][0], A_[1] - r2[ka - 4][1]); ub = (r2[kb + 4][0] - B_[0], r2[kb + 4][1] - B_[1])
+        ua = (ua[0] / math.hypot(*ua), ua[1] / math.hypot(*ua)); ub = (ub[0] / math.hypot(*ub), ub[1] / math.hypot(*ub))
+        h1, h2 = cv['handleM']
+        C1_, C2_ = (A_[0] + ua[0] * h1, A_[1] + ua[1] * h1), (B_[0] - ub[0] * h2, B_[1] - ub[1] * h2)
+        bz = lambda t: tuple((1 - t) ** 3 * a + 3 * (1 - t) ** 2 * t * b + 3 * (1 - t) * t * t * c + t ** 3 * d for a, b, c, d in zip(A_, C1_, C2_, B_))
+        dense = [bz(i / 2000) for i in range(2001)]
+        acc_ = [0.0]
+        for q0, q1 in zip(dense, dense[1:]): acc_.append(acc_[-1] + math.dist(q0, q1))
+        m_ = kb - ka; jj = 0
+        for k in range(1, m_):
+            want = acc_[-1] * k / m_
+            while acc_[jj + 1] < want: jj += 1
+            f = (want - acc_[jj]) / max(1e-9, acc_[jj + 1] - acc_[jj])
+            r2[ka + k] = (dense[jj][0] + (dense[jj + 1][0] - dense[jj][0]) * f, dense[jj][1] + (dense[jj + 1][1] - dense[jj][1]) * f)
+        print(f'  route curve {cv["from"]} → {cv["to"]}: {acc_[-1]:.1f} m (was {sum(math.dist(raw_r2[k], raw_r2[k + 1]) for k in range(ka, kb)):.1f})')
+    for fl in cfg.get('routeFillets', ()):
+        cx_, cy_ = ((fl['lon'] - P[0][1]) * 111319.49 * math.cos(math.radians(P[0][0])), (fl['lat'] - P[0][0]) * 111319.49)
+        kc = min(range(len(r2)), key=lambda k: math.hypot(r2[k][0] - cx_, r2[k][1] - cy_))
+        R_, reach = fl['radiusM'], int(fl.get('legM', 24) // 2)
+        a_, b_, c_ = r2[max(0, kc - reach)], r2[kc], r2[min(len(r2) - 1, kc + reach)]
+        u_ = ((b_[0] - a_[0]) / math.dist(a_, b_), (b_[1] - a_[1]) / math.dist(a_, b_))
+        v_ = ((c_[0] - b_[0]) / math.dist(b_, c_), (c_[1] - b_[1]) / math.dist(b_, c_))
+        phi = math.acos(max(-1, min(1, u_[0] * v_[0] + u_[1] * v_[1])))
+        T_ = R_ * math.tan(phi / 2)
+        if T_ / 2 >= reach: raise SystemExit(f'routeFillets: radius {R_} needs {T_:.0f} m legs at {fl["lat"]},{fl["lon"]}')
+        A_ = (b_[0] - u_[0] * T_, b_[1] - u_[1] * T_); B_ = (b_[0] + v_[0] * T_, b_[1] + v_[1] * T_)
+        side = 1 if u_[0] * v_[1] - u_[1] * v_[0] > 0 else -1   # (left turn: the centre on the left)
+        O_ = (A_[0] - u_[1] * R_ * side, A_[1] + u_[0] * R_ * side)
+        k0, k1 = kc - int(round(T_ / 2)), kc + int(round(T_ / 2))
+        a0, a1 = math.atan2(A_[1] - O_[1], A_[0] - O_[0]), math.atan2(B_[1] - O_[1], B_[0] - O_[0])
+        da = (a1 - a0 + math.pi) % (2 * math.pi) - math.pi
+        for k in range(k0, k1 + 1):   # (the corner's 2 m points moved onto the arc, evenly)
+            t_ = (k - k0) / max(1, k1 - k0); ang = a0 + da * t_
+            r2[k] = (O_[0] + R_ * math.cos(ang), O_[1] + R_ * math.sin(ang))
+        print(f'  route fillet {fl["lat"]},{fl["lon"]}: {math.degrees(phi):.0f}° turn on a {R_} m radius')
     # never stray more than `maxDrift` m from the mapped line: corners round inside the street, not through buildings
     drift = cfg.get('maxDriftM', 8.0)
     kx0, ky0 = 111319.49 * math.cos(math.radians(P[0][0])), 111319.49

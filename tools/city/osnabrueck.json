@@ -161,5 +161,43 @@
         ]
       ]
     }
+  ],
+  "routeFillets": [
+    {
+      "lat": 52.271705,
+      "lon": 8.0574,
+      "radiusM": 15,
+      "why": "Heinrich-Heine-Straße onto the Rad-Boulevard (10.16 km, 63°)"
+    },
+    {
+      "lat": 52.27145,
+      "lon": 8.0593,
+      "radiusM": 14,
+      "why": "the Bruchstraße cycle path onto the river path (10.50 km, 80°)"
+    },
+    {
+      "lat": 52.278311,
+      "lon": 8.118938,
+      "radiusM": 12,
+      "why": "the east loop's corner (15.89 km): its rounding depended on the line's 2 m sampling (the clearance from the corner house), and the detour's extra metres cut it to a 7.3 m radius (test/smooth-turns.test.mjs, limit 7.5 m). Drawn as an arc"
+    }
+  ],
+  "routeFilletsWhy": "[osn-v2c] the Hauptbahnhof detour's corners (3 Dec) were mapped footway corners the line's rolling mean left at 8-10 m radius; roadAlign.turns then cut them, and the drawn road came out 23 m (0.14 %) shorter than the ride (test/smooth-turns.test.mjs). Drawn as arcs in the line itself: the rider rides the curve the road is drawn on",
+  "routeCurves": [
+    {
+      "from": [
+        52.272581,
+        8.0595839
+      ],
+      "to": [
+        52.2720869,
+        8.0597307
+      ],
+      "handleM": [
+        27.2,
+        27.2
+      ],
+      "why": "Theodor-Heuss-Platz: along the forecourt walk towards the Hauptbahnhof's entrance and round onto the Bruchstraße cycle path (10.33-10.45 km). The mapped footways meet in a 125° spike 40 m before the entrance; drawn as one curve over the open square (min. radius ~20 m), clear of Battle Drums (OSM node 8219402546, 9 m off)"
+    }
   ]
 }
