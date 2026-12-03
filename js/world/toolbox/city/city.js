@@ -1027,8 +1027,25 @@ export class CityScene {
       const near = (L.routeDist(p.x, p.z)?.d ?? 99) < reach + len || (L.routeDist(q.x, q.z)?.d ?? 99) < reach + len;
       if (near) for (let j = 1; j < n; j++) { const f = j / n; out.push({ ...p, x: p.x + (q.x - p.x) * f, y: p.y + (q.y - p.y) * f, z: p.z + (q.z - p.z) * f }); }
     }
+    // (every pass of the route near the point, not only the nearest: where two passes meet at different heights — a
+    //  loop's junction — the street goes under the lower one)
+    if (!this._passGrid) {
+      const g = this._passGrid = new Map(), I = this.index, r0 = this.route, end = r0.turnIdx || r0.dist.length - 1;
+      for (let i = 0; i < end; i++) { const key = `${Math.floor(I.xs[i] / 20)},${Math.floor(I.zs[i] / 20)}`; (g.get(key) || g.set(key, []).get(key)).push(i); }
+    }
+    const passes = (x, z, R) => {
+      let best = null; const I = this.index, r0 = this.route, end = r0.turnIdx || r0.dist.length - 1;
+      for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (const i of this._passGrid.get(`${Math.floor(x / 20) + a},${Math.floor(z / 20) + b}`) || []) for (const j of [i - 1, i]) {
+        if (j < 0 || j >= end) continue;
+        const ax = I.xs[j], az = I.zs[j], dx = I.xs[j + 1] - ax, dz = I.zs[j + 1] - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)));
+        const d = Math.hypot(ax + dx * t - x, az + dz * t - z), y = r0.ele[j] + (r0.ele[j + 1] - r0.ele[j]) * t;
+        if (d < R && (!best || y < best.y)) best = { d, y };
+        else if (d < R && best && y === best.y && d < best.d) best.d = d;
+      }
+      return best;
+    };
     return out.map((p) => {
-      const r = L.routeDist(p.x, p.z);
+      const r = passes(p.x, p.z, reach + 2);
       if (!r) return p;
       const k = 1 - Math.min(1, Math.max(0, (r.d - (reach - 1)) / 3));   // 1 over the road, easing out over 3 m
       const top = r.y + .12 - .06 - lift;   // drawn .06 under the road surface (ROAD_LIFT .12)

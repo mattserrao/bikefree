@@ -88,7 +88,8 @@
     }
   },
   "streetKit": {
-    "zones": []
+    "zones": [],
+    "labels": "de"
   },
   "mainStreets": [],
   "heroes": [],

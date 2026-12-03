@@ -122,7 +122,7 @@ class Quads {
   /** A two-faced board: its face toward n (read from there), its back (the back rect, or the face mirrored). */
   board(c, r, w, h, rect, n, back = R.back) {
     this.add(c, r, w, h, rect, n);
-    this.add(c, { x: -r.x, z: -r.z }, w, h, back || rect, { x: -n.x, z: -n.z }, { flip: !back });
+    this.add(c, { x: -r.x, z: -r.z }, w, h, back || rect, { x: -n.x, z: -n.z });   // (its own axis reversed: reads from behind too)
   }
   geometry() {
     const g = new THREE.BufferGeometry();
@@ -313,8 +313,8 @@ export class EventDay {
       b.add(box(1.1, .5, 1.1), M(tx, ty - .05, tz, 1, 1, 1, yaw), '#7d8287');
     }
     const span = half * 2 + .4;
-    b.add(box(span, .45, .45), M(f.x, yb + top, f.z, 1, 1, 1, yaw + Math.PI / 2), '#d6d9dc');
-    q.board({ x: f.x, y: yb + top - 1.55, z: f.z }, { x: -rx, z: -rz }, Math.min(span - 1.2, 9), 1.55, R.arch, { x: -f.fx, z: -f.fz }, null);
+    b.add(box(span, .45, .45), M(f.x, yb + top, f.z, 1, 1, 1, yaw), '#d6d9dc');   // (box x along the road's right)
+    q.board({ x: f.x, y: yb + top - 1.55, z: f.z }, { x: rx, z: rz }, Math.min(span - 1.2, 9), 1.55, R.arch, { x: -f.fx, z: -f.fz }, null);
     this.stats.gantry = { atM: at, halfSpanM: half };
   }
 
@@ -343,7 +343,7 @@ export class EventDay {
     if (half >= 9) return;
     const b = this._b(at), q = this._q(at), top = 5.4;
     for (const sd of [1, -1]) { const x = f.x + rx * half * sd, z = f.z + rz * half * sd, y = this.surfaceAt(x, z); b.add(cyl(.06, .07, f.y + top - y + .4, 6), M(x, y, z), '#3d4652'); }
-    q.board({ x: f.x, y: f.y + top - 1, z: f.z }, { x: -rx, z: -rz }, Math.min(half * 2 - .6, 8), 1, R.banner, { x: -f.fx, z: -f.fz }, null);
+    q.board({ x: f.x, y: f.y + top - 1, z: f.z }, { x: rx, z: rz }, Math.min(half * 2 - .6, 8), 1, R.banner, { x: -f.fx, z: -f.fz }, null);
     this.stats.banners++;
   }
 
