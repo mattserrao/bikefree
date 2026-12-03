@@ -76,7 +76,38 @@
     "zones": []
   },
   "mainStreets": [],
-  "heroes": [],
+  "heroes": [
+    {
+      "model": "os_dom",
+      "name": "Dom St. Peter",
+      "lat": 52.2775704,
+      "lon": 8.0442612
+    },
+    {
+      "model": "os_marien",
+      "name": "St. Marien",
+      "lat": 52.2776679,
+      "lon": 8.0417606
+    },
+    {
+      "model": "os_rathaus",
+      "name": "Rathaus des Westfälischen Friedens",
+      "lat": 52.2774734,
+      "lon": 8.0412973
+    },
+    {
+      "model": "os_marktplatz",
+      "name": "Marktplatz (south side) and Marktbrunnen",
+      "lat": 52.2777502,
+      "lon": 8.0425596
+    },
+    {
+      "model": "os_theater",
+      "name": "Theater am Domhof",
+      "lat": 52.2766806,
+      "lon": 8.0441687
+    }
+  ],
   "signs": [],
   "preview": {
     "positionM": 0,
@@ -92,5 +123,40 @@
     "coarseM": 40,
     "fineM": 700,
     "fineCellM": 10
-  }
+  },
+  "kits": [
+    "models/osnabrueck/altstadt.json"
+  ],
+  "views": [
+    {
+      "name": "The Marktplatz",
+      "atM": 7600,
+      "rangeM": 300,
+      "cam": {
+        "lat": 52.277699,
+        "lon": 8.042471,
+        "up": 14
+      },
+      "look": {
+        "lat": 52.277456,
+        "lon": 8.041297,
+        "up": 12
+      }
+    },
+    {
+      "name": "Dom St. Peter from the Domhof",
+      "atM": 7760,
+      "rangeM": 350,
+      "cam": {
+        "lat": 52.277384,
+        "lon": 8.043617,
+        "up": 9
+      },
+      "look": {
+        "lat": 52.277573,
+        "lon": 8.044292,
+        "up": 24
+      }
+    }
+  ]
 }
