@@ -143,6 +143,7 @@ const SIGN_COLORS = [['#1f3b57', '#ffd34d'], ['#7a1f24', '#fff3d6'], ['#14402e',
 const ALL_LABELS = Object.values(SHOP_LABELS).flat();
 // [w2-polish] every label once, in a fixed shuffle (seeded), for shopLabel()
 const SHOP_ORDER = ALL_LABELS.map((l, k) => [hash(k * 2654435761 + 97), l]).sort((a, b) => a[0] - b[0]).map((e) => e[1]);
+const DEFAULT_ORDER = SHOP_ORDER, DEFAULT_LABELS = SHOP_LABELS;   // ([osnabrueck] shopLabel's set when the kit has none of its own)
 
 // ---------------------------------------------------------------- the kit
 export class StreetKit {
@@ -887,7 +888,7 @@ export class StreetKit {
    * label of that kind in the shuffle.
    */
   shopLabel(f, um, uw) {
-    const SHOP_ORDER = this.labelSet.order, SHOP_LABELS = this.labelSet.labels;   // ([osnabrueck] the scene's set)
+    const SHOP_ORDER = this.labelSet?.order || DEFAULT_ORDER, SHOP_LABELS = this.labelSet?.labels || DEFAULT_LABELS;   // ([osnabrueck] the scene's set)
     const n = SHOP_ORDER.length;
     const x = f.a.x + f.tx * um, z = f.a.z + f.tz * um;
     const along = x * f.tx + z * f.tz, across = x * f.nx + z * f.nz;   // the street line: direction and offset
