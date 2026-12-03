@@ -116,7 +116,9 @@ function routeOutline(it) {
 const GOALS = [['all', 'All'], ['flat', 'Flat'], ['hilly', 'Hilly'], ['short', 'Short'], ['long', 'Long'], ['varied', 'Varied'], ['new', 'New areas']];
 function goalTags(it) {
   const r = routeStats(it);
-  const km = r ? (r.lapM || (r.stageRoute ? r.turnS : r.turnS || r.total)) / 1000 : it.km;
+  // ([osnabrueck] a lap loop — a lollipop lap with its turnS too — is measured by its whole lap: the catalog's stats carry
+  // no lapLoop, the item does)
+  const km = r ? (r.lapM || (r.stageRoute ? r.turnS : r.lapLoop || it.lapLoop ? r.total : r.turnS || r.total)) / 1000 : it.km;
   const climb = r ? (r.lapClimbM ?? (r.oneWay?.ascent ?? r.ascent)) : it.climbM;
   const tags = new Set(it.tags || []);
   if (it.free) return GOALS.map(([k]) => k).filter((k) => tags.has(k));   // a free ride is what you make it
