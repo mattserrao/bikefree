@@ -309,6 +309,11 @@
         "fromM": 9540,
         "toM": 10000,
         "why": "the Hase-Ufer-Weg on the Hase's wall: the bank (pondBanks) falls 5 m to the river's basin within 0.7 m behind the quay wall's line, steeper than the 6 m ground mesh can follow (it drew a sloping wedge out of the wall's foot, mesh-coarse); 1.5 m cells here"
+      },
+      {
+        "fromM": 10600,
+        "toM": 10690,
+        "why": "the footway beside the route by the Wasserturm dips under the 6 m ground mesh's edge (clipping QC ground-over-street 0.66 m): 1.5 m cells here"
       }
     ]
   },
