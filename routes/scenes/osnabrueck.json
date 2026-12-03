@@ -62,7 +62,10 @@
   "roadAlign": {
     "curve": true,
     "streets": true,
-    "bankM": 30
+    "bankM": 30,
+    "turns": {
+      "minRadiusM": 8
+    }
   },
   "packs": [
     "alps"
@@ -231,7 +234,31 @@
   },
   "terrainGridFile": "routes/scenes/osnabrueck-terrain.grid.bin.gz",
   "cityData": "routes/scenes/osnabrueck-city.json",
-  "junctions": true,
+  "junctions": {
+    "routeReachM": 10,
+    "followLevelM": 2,
+    "followPinStops": true,
+    "why": "a street end at a junction follows a street the junction work moved by up to 2 m (default 1.2), easing back only as far as a point pinned under the route's road: the path off Belmer Straße at the Schinkelkurve bridge's east end (12.51 km) kept the 2.5 m-lowered ground under the route's deck while Belmer Straße was raised flush with the road beside it (street-step 1.83 m); its ease then lifted the path's pinned crossing of the route, which pulled the end back down. routeReachM 10 (default 9): roadAlign.turns eases the corner at 15.69 km 1.1 m inwards, and the T junction 12 m off it (where the route turns onto the side street) fell out of reach (a street then crossed the road with no junction)"
+  },
+  "pondBanks": [
+    {
+      "fromM": 9540,
+      "toM": 9614,
+      "clearM": 4.6,
+      "slope": 1.5,
+      "why": "the Hase-Ufer-Weg's corner onto the Hase (OSM: a fence, then scrub down to the water, way 299270471): the river (pond 233821564, 64.9 m) lies 4.4 m under the path with its edge 4-5 m from the path's centre, so its basin was a cliff under the road's shoulder (road-floating, mesh-coarse 9.58-9.60 km). Here it is a scrub bank sloping down from the shoulder; the boardwalk (route bridge) starts at 9614"
+    }
+  ],
+  "groundMesh": {
+    "fineCells": 64,
+    "fineRanges": [
+      {
+        "fromM": 9540,
+        "toM": 9620,
+        "why": "the Hase-Ufer-Weg's corner onto the Hase: the scrub bank (pondBanks) falls 4.4 m to the water within 3 m of the road's shoulder, steeper than the 6 m ground mesh can follow (mesh-coarse 9.58 km); 1.5 m cells here"
+      }
+    ]
+  },
   "season": "fall",
   "terrainBuild": {
     "gpx": "routes/parks/osnabrueck.gpx",
