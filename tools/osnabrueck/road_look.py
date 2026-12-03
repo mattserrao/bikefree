@@ -57,6 +57,7 @@ OVERRIDES = [
     {'fromM': 2684, 'toM': 2700, 'pavedM': 3.2, 'surface': None, 'why': 'Karl-Kühling-Weg track, ~3 m'},
     {'fromM': 2700, 'toM': 3200, 'pavedM': 3.2, 'surface': 'litter', 'why': 'Heger Holz: the track under the closed canopy, leaf litter (owner)'},
     {'fromM': 3200, 'toM': 3960, 'pavedM': 3.2, 'surface': None, 'why': 'path out of Heger Holz to the fields, ~3 m'},
+    {'fromM': 15128, 'toM': 15742, 'pavedM': 6.0, 'surface': None, 'why': 'Felix Schoeller works roads: paved to the full width of the ride (a works yard, no soft shoulder)'},
 ]
 
 

@@ -43,7 +43,7 @@ export function schoellerModels(ctx) {
       let cx = 0, cz = 0; for (const q of r) { cx += q.x; cz += q.z; } cx /= r.length; cz /= r.length;
       ctx.clearUnder(r.map((q) => ({ x: cx + (q.x - cx) * 1.02, z: cz + (q.z - cz) * 1.02 })));
       let rr = 0; for (const q of r) rr = Math.max(rr, Math.hypot(q.x - cx, q.z - cz));
-      zones.push({ c: { x: cx, z: cz }, r: rr * .8 });
+      zones.push({ c: { x: cx, z: cz }, r: rr, P: r });   // (its outline, not a circle: the curved wing's circle took the lawn)
       (out.plans ||= []).push(r);
     }
   };

@@ -1077,22 +1077,22 @@
         "fromM": 15128,
         "toM": 15188,
         "surface": "asphalt",
-        "pavedM": 4.5,
-        "why": "service"
+        "pavedM": 6.0,
+        "why": "service — Felix Schoeller works roads: paved to the full width of the ride (a works yard, no soft shoulder)"
       },
       {
         "fromM": 15188,
         "toM": 15310,
         "surface": "asphalt",
-        "pavedM": 6,
-        "why": ""
+        "pavedM": 6.0,
+        "why": " — Felix Schoeller works roads: paved to the full width of the ride (a works yard, no soft shoulder)"
       },
       {
         "fromM": 15310,
         "toM": 15742,
         "surface": "asphalt",
-        "pavedM": 4.5,
-        "why": "service"
+        "pavedM": 6.0,
+        "why": "service — Felix Schoeller works roads: paved to the full width of the ride (a works yard, no soft shoulder)"
       },
       {
         "fromM": 15742,
@@ -1596,11 +1596,28 @@
         "flags": 0.03
       },
       {
+        "fromM": 15120,
+        "toM": 15420,
+        "perM": 0.6,
+        "rows": 2,
+        "name": "the Felix Schoeller campus (the gate, the lawn and its flags, the mill tower)",
+        "flags": 0.05,
+        "cheer": 0.6
+      },
+      {
+        "fromM": 15420,
+        "toM": 15720,
+        "perM": 0.45,
+        "rows": 2,
+        "name": "out past the mill",
+        "flags": 0.03
+      },
+      {
         "fromM": 16140,
         "toM": 16340,
         "perM": 0.5,
         "rows": 2,
-        "name": "the Felix Schoeller works",
+        "name": "the Felix Schoeller works (the paper machine halls)",
         "flags": 0.03
       }
     ],
