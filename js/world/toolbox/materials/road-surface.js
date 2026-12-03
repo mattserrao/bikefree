@@ -128,7 +128,7 @@ export function germanShoulder(material, marks, { widthM = 11, repeatM = 3 } = {
     prev.call(material, shader, renderer);
     shader.uniforms.rsMarks = { value: marks.texture }; shader.uniforms.rsMarksDims = { value: marks.dims }; shader.uniforms.rsShDims = { value: new THREE.Vector2(widthM, repeatM) };
     shader.fragmentShader = shader.fragmentShader
-      .replace(anchor('#include <common>'), '#include <common>\nuniform sampler2D rsMarks; uniform vec3 rsMarksDims; uniform vec2 rsShDims;')
+      .replace(anchor('#include <common>'), `#include <common>\nuniform sampler2D rsMarks; uniform vec3 rsMarksDims; uniform vec2 rsShDims;\n${HASH_GLSL}`)
       .replace(anchor('#include <map_fragment>'), `#include <map_fragment>
         #ifdef USE_MAP
         {
@@ -139,10 +139,10 @@ export function germanShoulder(material, marks, { widthM = 11, repeatM = 3 } = {
             // [osn-k] (road.shoulder.keep) the pavers or setts carry on to the walls: the road's own pattern, in metres
             float x = vMapUv.x * rsShDims.x, nearD = 1. - smoothstep(.012, .05, max(fwidth(x), fwidth(s)) + 1e-4);
             float sett = step(4.5, code), rowH = .1, bl = mix(.2, .11, sett), row = floor(s / rowH);
-            float off = mix(mod(row, 2.) * bl * .5, fract(sin(row * 12.9898 + 3.1) * 43758.5453) * bl, sett);
+            float off = mix(mod(row, 2.) * bl * .5, hw21(vec2(row, 3.1)) * bl, sett);
             float bx = (x + off) / bl, bc = floor(bx), fx = fract(bx), fy = fract(s / rowH);
             float joint = max(1. - smoothstep(.0, mix(.05, .12, sett), min(fx, 1. - fx)), 1. - smoothstep(.0, mix(.08, .12, sett), min(fy, 1. - fy)));
-            float h = fract(sin(dot(vec2(bc, row), vec2(12.9898, 78.233))) * 43758.5453);
+            float h = hw21(vec2(bc, row + 11.3));
             vec3 stone = mix(vec3(.24, .235, .225), vec3(.36, .33, .29), sett) * (.88 + h * .2) * .8;   // (× the road's 'fresh' tone)
             stone *= mix(1., .9 + .2 * (1. - abs(fy - .5) * 2.) * (1. - abs(fx - .5) * 2.), sett);
             vec3 sc = mix(stone, stone * .45, joint * .8 * nearD);
