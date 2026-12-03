@@ -2499,3 +2499,22 @@ config (TOOLBOX.md → *Zwift look*). NYC has them all.
   - 4: the "Create your profile" banner shows on the first visit only (`settings.welcomeSeen`); after that the header's profile button.
   - 5: the preview reads picture, name, numbers, Start, then the profile; Ride options folded below the profile.
   - 6: a phone (≤ 760 px): Start pinned to the bottom of the screen; the header fits (the device chip's dot alone), the profile banner's button under its text.
+
+## Osnabrück (`osnabrueck-test`)
+
+**Goal:** a new route from the `city` preset (City) with the toolbox standard look (gentle cartoon, baked midday light).
+
+**Decisions:**
+- Real road: _which road, which direction, one way or out and back_
+- Art level, weather, traffic, life: _from the preset unless decided otherwise_
+
+**Passes** (claude/new_route.md):
+- [ ] 2 Road: GPX within 30 m of the chosen road, course QC clean (`python3 tools/build_park_routes.py osnabrueck`, `npm run routes:build`, `npm run qc -- osnabrueck`)
+- [ ] 2b Wireframe ride (optional)
+- [ ] 3 Baseline review in docs/osnabrueck/REVIEW.md
+- [ ] 4 Terrain and water (python3 tools/build_city.py osnabrueck)
+- [ ] 5 Vegetation (regional pack: alps)
+- [ ] 6 Atmosphere (fog layers, vista kit)
+- [ ] 7 Towns and landmarks (placed by distance once the road is final)
+- [ ] 8 Life and polish
+- [ ] 9 Check and ship: `npm run lint:scenes`, `npm test`, `qc --strict`, snapshots, ride on the M4 Air
