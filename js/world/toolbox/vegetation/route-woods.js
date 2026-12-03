@@ -181,6 +181,14 @@ export class RouteWoods {
     return this.waterSide(f.s) === f.side && this.inView(f.s) ? null : this.floor;
   }
 
+  /** [osn-v3] Does the stand plant at (x, z) — within a stretch's reach of the path (the town trees keep out)? */
+  plantsAt(x, z) {
+    const B = this.box; if (!B || x < B[0] || x > B[2] || z < B[1] || z > B[3]) return false;
+    const r = this.index.nearest(x, z, this.C.reachM + 12); if (!r || r.i > this.end) return false;
+    const f = this._frame(x, z, r.i); if (!f || f.d > this.C.reachM) return false;
+    return !!this.stretchAt(f.s) && this.classAt(x, z) !== OPEN;
+  }
+
   // ---------------------------------------------------------------- planting
   /** The trees for the scatter tile (cx, cz) of `size` m: tree-engine records. */
   tile(cx, cz, size) {
