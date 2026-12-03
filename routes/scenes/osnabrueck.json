@@ -1120,10 +1120,16 @@
         7
       ]
     },
-    "marshals": {
-      "fromM": 7000,
-      "toM": 9700
-    },
+    "marshals": [
+      {
+        "fromM": 7000,
+        "toM": 9700
+      },
+      {
+        "fromM": 14300,
+        "toM": 16654
+      }
+    ],
     "banners": [
       7290,
       7560,
@@ -1141,18 +1147,44 @@
       },
       {
         "fromM": 0,
-        "toM": 320,
+        "toM": 170,
+        "perM": 1.3,
+        "rows": 3,
+        "name": "the start (J1, behind the barriers)",
+        "flags": 0.12,
+        "cheer": 0.8
+      },
+      {
+        "fromM": 170,
+        "toM": 400,
         "perM": 0.45,
         "rows": 2,
-        "name": "start",
+        "name": "the lake loop's first stretch",
         "flags": 0.03
       },
       {
         "fromM": 2620,
+        "toM": 2770,
+        "perM": 0.45,
+        "rows": 2,
+        "name": "the lake loop's last stretch",
+        "flags": 0.03
+      },
+      {
+        "fromM": 2770,
+        "toM": 3110,
+        "perM": 1.3,
+        "rows": 3,
+        "name": "the finish (J1, behind the barriers; the way back's last 150 m)",
+        "flags": 0.12,
+        "cheer": 0.8
+      },
+      {
+        "fromM": 3110,
         "toM": 3300,
         "perM": 0.45,
         "rows": 2,
-        "name": "the finish straight",
+        "name": "the stick's first stretch",
         "flags": 0.03
       },
       {
@@ -1161,6 +1193,14 @@
         "perM": 0.95,
         "rows": 3,
         "name": "the Altstadt and the Schloss",
+        "flags": 0.04
+      },
+      {
+        "fromM": 9400,
+        "toM": 9580,
+        "perM": 0.3,
+        "rows": 2,
+        "name": "Schlosswall",
         "flags": 0.03
       },
       {
@@ -1170,6 +1210,130 @@
         "rows": 2,
         "name": "the Hase",
         "flags": 0.03
+      },
+      {
+        "fromM": 10360,
+        "toM": 14300,
+        "perM": 0.2,
+        "rows": 1,
+        "name": "the stick east",
+        "flags": 0.03
+      },
+      {
+        "fromM": 13300,
+        "toM": 13480,
+        "perM": 0.4,
+        "rows": 2,
+        "name": "Jakobuskirche",
+        "flags": 0.03
+      },
+      {
+        "fromM": 14300,
+        "toM": 14560,
+        "perM": 0.55,
+        "rows": 2,
+        "name": "J2, the east loop's junction",
+        "flags": 0.03
+      },
+      {
+        "fromM": 14560,
+        "toM": 16654,
+        "perM": 0.32,
+        "rows": 2,
+        "name": "the east loop",
+        "flags": 0.03
+      },
+      {
+        "fromM": 15950,
+        "toM": 16150,
+        "perM": 0.5,
+        "rows": 2,
+        "name": "the Felix Schoeller works",
+        "flags": 0.03
+      }
+    ],
+    "flags": [
+      [
+        "h",
+        "#000000",
+        "#dd0000",
+        "#ffce00"
+      ],
+      [
+        "h",
+        "#000000",
+        "#dd0000",
+        "#ffce00"
+      ],
+      [
+        "ns",
+        "#000000",
+        "#dd0000",
+        "#ffce00"
+      ],
+      [
+        "os",
+        "#ffffff",
+        "#d0021b"
+      ],
+      [
+        "os",
+        "#ffffff",
+        "#d0021b"
+      ],
+      [
+        "h",
+        "#5b2c83",
+        "#ffffff",
+        "#5b2c83"
+      ],
+      [
+        "h",
+        "#1d4f91",
+        "#f2b705",
+        "#1d4f91"
+      ],
+      [
+        "h",
+        "#f2b705",
+        "#f2b705",
+        "#f2b705"
+      ]
+    ],
+    "barriers": [
+      {
+        "fromM": 30,
+        "toM": 170
+      },
+      {
+        "fromM": 2770,
+        "toM": 2912
+      },
+      {
+        "fromM": 2968,
+        "toM": 3110
+      }
+    ],
+    "camps": [
+      {
+        "fromM": 20,
+        "toM": 260,
+        "perKm": 45,
+        "kinds": [
+          "tent",
+          "parasol",
+          "tent"
+        ]
+      },
+      {
+        "fromM": 2700,
+        "toM": 3150,
+        "perKm": 40,
+        "kinds": [
+          "tent",
+          "parasol",
+          "tent"
+        ]
       }
     ]
   },

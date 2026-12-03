@@ -39,27 +39,39 @@ const BUCKET_CACHE = 900;     // buckets kept made (the rest are made again, the
 const CARD_MERGE_M = 5000;    // crowd cards and contact shadows merged per 5 km
 const CARD_CHUNK_M = 2000;    // camps and barriers per 2 km
 const MOODS = [[CLIP.idle, CLIP.look, CLIP.photo, CLIP.idle], [CLIP.cheer, CLIP.cheer, CLIP.wave], [CLIP.clap]];
+const CAMP_KIND = { camper: .2, tent: .55, car: .8, parasol: .95 };   // a camp's kind draw (see the camps below)
 const ORANGE = ['#ff7a00', '#ff8c1a', '#f26a00', '#ffa033'];
 // generic flags: [stripes direction, colours] (national tricolours and plain fan flags)
 const FLAGS = [['v', '#0055a4', '#ffffff', '#ef4135'], ['h', '#ae1c28', '#ffffff', '#21468b'], ['v', '#000000', '#fdda24', '#ef3340'], ['d', '#c8102e', '#ffffff'],
   ['h', '#ffffff', '#005da4', '#ed1c24'], ['h', '#fcd116', '#003893', '#ce1126'], ['h', '#ff7a00', '#ff7a00', '#ff7a00'], ['h', '#d52b1e', '#ffffff', '#d52b1e'],
   ['c', '#d50000', '#009b3a', '#ffffff'], ['h', '#ffffff', '#d52b1e', '#ffffff']];
+// ([osnabrueck] a scene's own palette: config.flags, the same [direction, colours…] entries; the default above otherwise)
 
-function flagAtlas() {
-  const c = document.createElement('canvas'); c.width = 64 * FLAGS.length; c.height = 48;
+function flagAtlas(flags = FLAGS) {
+  const c = document.createElement('canvas'); c.width = 64 * flags.length; c.height = 48;
   const ctx = c.getContext('2d');
-  FLAGS.forEach(([dir, ...cols], i) => {
+  flags.forEach(([dir, ...cols], i) => {
     const x = i * 64;
     if (dir === 'v') cols.forEach((col, k) => { ctx.fillStyle = col; ctx.fillRect(x + k * 64 / cols.length, 0, 64 / cols.length + 1, 48); });
-    else if (dir === 'h') cols.forEach((col, k) => { ctx.fillStyle = col; ctx.fillRect(x, k * 48 / cols.length, 64, 48 / cols.length + 1); });
+    else if (dir === 'h' || dir === 'ns' || dir === 'os') cols.forEach((col, k) => { ctx.fillStyle = col; ctx.fillRect(x, k * 48 / cols.length, 64, 48 / cols.length + 1); });
     else if (dir === 'd') { ctx.fillStyle = cols[0]; ctx.fillRect(x, 0, 64, 48); ctx.fillStyle = cols[1]; ctx.fillRect(x + 20, 0, 8, 48); ctx.fillRect(x, 20, 64, 8); }
     else { ctx.fillStyle = cols[2]; ctx.fillRect(x, 0, 64, 48); ctx.fillStyle = cols[0]; ctx.fillRect(x, 0, 64, 16); ctx.fillStyle = cols[1]; ctx.fillRect(x, 32, 64, 16); }
+    // ([osnabrueck] 'ns': Lower Saxony, the stripes and a red shield with the white Saxon steed, reduced to a shape;
+    //  'os': Osnabrück, white over red with the city's wheel, red on a white disc)
+    if (dir === 'ns') {
+      ctx.fillStyle = '#dd0000'; ctx.beginPath(); ctx.moveTo(x + 22, 11); ctx.lineTo(x + 42, 11); ctx.lineTo(x + 42, 28); ctx.lineTo(x + 32, 38); ctx.lineTo(x + 22, 28); ctx.fill();
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(x + 26, 19, 11, 5); ctx.fillRect(x + 35, 14, 3, 7); ctx.fillRect(x + 26, 23, 2, 7); ctx.fillRect(x + 34, 23, 2, 7);
+    } else if (dir === 'os') {
+      ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(x + 32, 24, 13, 0, 6.3); ctx.fill();
+      ctx.strokeStyle = cols[1]; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x + 32, 24, 9, 0, 6.3); ctx.stroke();
+      for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3; ctx.beginPath(); ctx.moveTo(x + 32, 24); ctx.lineTo(x + 32 + Math.cos(a) * 9, 24 + Math.sin(a) * 9); ctx.stroke(); }
+    }
   });
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
   return t;
 }
 
-function flagMaterial(uTime, map) {
+function flagMaterial(uTime, map, count = FLAGS.length) {
   const m = new THREE.MeshStandardMaterial({ map, side: THREE.DoubleSide, roughness: .8 });
   m.onBeforeCompile = (shader) => {
     shader.uniforms.uTime = uTime;
@@ -69,9 +81,9 @@ function flagMaterial(uTime, map) {
         // the cloth flaps out from the pole (u = 0) and the pole sways as it is waved
         float wave = sin(uTime * 7. + uv.x * 5. + iPhase) * .12 * uv.x;
         transformed.z += wave; transformed.x += sin(uTime * 2.2 + iPhase) * .25 * (position.y - 1.72);`)
-      .replace(anchor('#include <uv_vertex>'), `#include <uv_vertex>\n#ifdef USE_MAP\nvMapUv = vec2((iFlag + uv.x) / ${FLAGS.length}., uv.y);\n#endif`);
+      .replace(anchor('#include <uv_vertex>'), `#include <uv_vertex>\n#ifdef USE_MAP\nvMapUv = vec2((iFlag + uv.x) / ${count}., uv.y);\n#endif`);
   };
-  m.customProgramCacheKey = () => 'bf-raceday-flags-1';
+  m.customProgramCacheKey = () => (count === FLAGS.length ? 'bf-raceday-flags-1' : `bf-raceday-flags-1-${count}`);
   return m;
 }
 
@@ -172,7 +184,8 @@ export class RaceDay {
     // one draw (life/crowd-pool.js); the nearest few are 3D figures; past the pool's reach, the crowd cards.
     this.crowdAt = crowdAt; this.tunnelAt = tunnelAt; this.barrierAt = barrierAt; this.free = free; this.F = F; this.scale = scale;
     this.buckets = [];
-    for (let s0 = 30; s0 < this.end - 5; s0 += BUCKET_M) {
+    const from = config.fromM ?? 30;   // ([osnabrueck] a lap that starts under its gantry has people from 0)
+    for (let s0 = from; s0 < this.end - 5; s0 += BUCKET_M) {
       const c = F(s0 + BUCKET_M / 2);
       this.buckets.push({ s0, x: c.x, y: c.y, z: c.z, people: null, block: null, used: 0 });
     }
@@ -188,7 +201,8 @@ export class RaceDay {
     } else this.frontCap = 0;   // (no renderer to bake with: the crowd cards only)
     this.nearCrowd = this.frontCap ? new Crowd(this.group, { uTime: uniforms.uTime, name: 'Crowd (front row)', capacity: this.frontCap, nearM: Infinity }) : null;
     // the front row's flags (the cards carry their own in the atlas)
-    this.flagMat = this._own(flagMaterial(uniforms.uTime, this._own(flagAtlas())));
+    this.flags = config.flags?.length ? config.flags : FLAGS;   // ([osnabrueck] the scene's own flags, else the generic ones)
+    this.flagMat = this._own(flagMaterial(uniforms.uTime, this._own(flagAtlas(this.flags)), this.flags.length));
     if (this.frontCap) {
       const fg = this._own(new THREE.PlaneGeometry(.9, .6, 4, 1).translate(.45 - .27, 2.45, .12)), pg = this._own(new THREE.CylinderGeometry(.015, .015, 1.6, 4).translate(-.27, 1.95, .12));
       this.flagIds = new THREE.InstancedBufferAttribute(new Float32Array(this.frontCap), 1); this.flagPh = new THREE.InstancedBufferAttribute(new Float32Array(this.frontCap), 1);
@@ -201,7 +215,7 @@ export class RaceDay {
 
     // ---- crowd cards (the far stand-in) and contact shadows under the crowd, where it's thick enough to read
     const cards = new Map(), strips = new Map(), camps = new Map();
-    for (let s = 30; s < this.end - 5; s += 6) {
+    for (let s = from; s < this.end - 5; s += 6) {
       const c = crowdAt(s);
       if (!c || (c.perM ?? 0) < .25 || tunnelAt(s)) continue;
       const a = F(s), b = F(s + 6), key = Math.floor(s / CARD_MERGE_M), fenced = barrierAt(s);
@@ -225,7 +239,10 @@ export class RaceDay {
         const flat = Math.abs(landscape.heightAt(x + 3, z) - y) + Math.abs(landscape.heightAt(x, z + 3) - y);
         if (flat > 1.4 || !free(x, z, y, 2.5) || Math.abs(y - p.y) > 4) continue;
         const key = Math.floor(s / CARD_CHUNK_M);
-        (camps.get(key) || camps.set(key, []).get(key)).push({ x, y, z, yaw: Math.atan2(p.fx, p.fz) + (rand() < .5 ? 0 : Math.PI) + (rand() - .5) * .3, kind: rand(), c: rand() });
+        const yaw = Math.atan2(p.fx, p.fz) + (rand() < .5 ? 0 : Math.PI) + (rand() - .5) * .3;
+        let kind = rand();   // (the draws in the order they always were)
+        if (camp.kinds?.length) kind = CAMP_KIND[camp.kinds[Math.floor(kind * camp.kinds.length)]] ?? kind;   // ([osnabrueck] only these: "tent", "parasol", "camper", "car")
+        (camps.get(key) || camps.set(key, []).get(key)).push({ x, y, z, yaw, kind, c: rand() });
       }
     }
     this.cardNear = { value: this.atlas ? this.poolR * .8 : 0 };
@@ -467,8 +484,8 @@ export class RaceDay {
           const table = MOODS[mood] || MOODS[0], clip = flag ? CLIP.flag : table[Math.floor(rand() * table.length)];
           if (clip === CLIP.photo) look.bits |= FIT.PROP;
           if (flag) { look.h = 1; look.g = 1; look.kid = false; }   // the flag's pole is built for an adult's raised hand
-          const flagId = orange ? 6 : Math.floor(rand() * FLAGS.length);
-          people.push({ x, y, z, yaw, look, clip, pose: Math.max(0, POSE_OF[clip]), phase: rand(), rate: clipRate(clip) * (.85 + rand() * .3), flagId, flag: flag ? new THREE.Color(FLAGS[flagId][1 + Math.floor(rand() * (FLAGS[flagId].length - 1))]) : null });
+          const FL = this.flags, flagId = orange && FL === FLAGS ? 6 : Math.floor(rand() * FL.length);
+          people.push({ x, y, z, yaw, look, clip, pose: Math.max(0, POSE_OF[clip]), phase: rand(), rate: clipRate(clip) * (.85 + rand() * .3), flagId, flag: flag ? new THREE.Color(FL[flagId][1 + Math.floor(rand() * (FL[flagId].length - 1))]) : null });
         }
       }
     }
