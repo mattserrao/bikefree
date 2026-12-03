@@ -134,11 +134,9 @@ export function renderPlaceMap(cards, cities, selectedRouteId = null) {
   const root = document.getElementById('placeMap');
   if (!root) return;
   current = buildPlaces(cards, cities);
-  // (the place of the route already chosen, if none is picked yet)
-  if (selected == null && selectedRouteId && !autoPicked) {   // (once, at boot: "All places" stays all places)
-    const p = current.find((q) => q.cards.some((c) => c.id === selectedRouteId || c.routes?.some((r) => r.id === selectedRouteId) || c.free?.id === selectedRouteId));
-    if (p) { selected = p.key; autoPicked = true; }
-  }
+  // ([2 Dec, user: "main menu is defaulting to PGH map instead of globe"] no place is picked at boot: since a picked
+  //  place opens in the map's space (e746ee3), the default route's place — PGH, the first city's first route — opened
+  //  over the US map. The menu opens on all places; the chosen route stays chosen for the preview.)
   if (selected && !current.some((p) => p.key === selected)) selected = null;
   const { width: W, height: H } = US_MAP;
   const pins = current.filter((p) => p.onMap);

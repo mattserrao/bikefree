@@ -230,14 +230,15 @@ function renderTurnPrompt(force = false) {
     <div class="turn-hint">${up.locked ? 'Locked in' : '◀ ▶ on the handlebars · <kbd>A</kbd> <kbd>D</kbd>'}</div>`;
 }
 
-// Hide the on-screen buttons until the mouse moves.
+// Hide the on-screen buttons until the mouse moves — a mouse only: ([2 Dec, user: "On mobile, no longer a pause
+// button"] a phone's tap fires a compatibility mousemove, which started the idle timer, and the buttons faded for good)
 let idleTimer = 0;
 function wake() {
   document.body.classList.remove('idle');
   clearTimeout(idleTimer);
   idleTimer = setTimeout(() => document.body.classList.add('idle'), 3000);
 }
-document.addEventListener('mousemove', wake);
+document.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') wake(); });
 
 // FTP test: average power over the 20-minute all-out segment
 // ([review 27 Nov] timed by the session's clock — the running steps since the last tick — not the wall clock, which
