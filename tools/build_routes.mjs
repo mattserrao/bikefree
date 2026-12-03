@@ -125,6 +125,14 @@ for (const item of catalog) {
       if (places.format !== 'bikefree-places-1' || !(places.landcover?.nx > 1)) throw new Error(`${item.id}: invalid places file`);
       paths.push(scene.placesFile);
     }
+    if (scene.routeWoods?.areasFile) {
+      // [osn-v2a] the route woods' land use (tools/osnabrueck/lake_woods.py)
+      const f = scene.routeWoods.areasFile;
+      if (!f.startsWith('routes/scenes/') || f.includes('..') || !existsSync(resolve(root, f))) throw new Error(`${item.id}: missing route woods file`);
+      const w = JSON.parse(read(f));
+      if (w.format !== 'bikefree-woods-1' || !Array.isArray(w.areas)) throw new Error(`${item.id}: invalid route woods file`);
+      paths.push(f);
+    }
     if (scene.terrain === 'authored-coast' && (!Array.isArray(scene.coastline) || scene.coastline.length < 2)) throw new Error(`${item.id}: a coastline needs at least two coordinates`);
     for (const [lat, lon] of scene.coastline || []) if (!Number.isFinite(lat) || Math.abs(lat) > 90 || !Number.isFinite(lon) || Math.abs(lon) > 180) throw new Error(`${item.id}: invalid coastline coordinate`);
     if (!wireframe && (!scene.assets?.startsWith('models/scenery/') || scene.assets.includes('..') || !existsSync(resolve(root, scene.assets)))) throw new Error(`${item.id}: missing scenery asset kit`);

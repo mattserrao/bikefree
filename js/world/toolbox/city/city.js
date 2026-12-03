@@ -927,11 +927,12 @@ export class CityScene {
       }
     });
     // the route itself: lamps along streets and riverfront trails
-    const r = this.route, end = r.turnIdx || r.dist.length - 1;
+    const r = this.route, end = r.turnIdx || r.dist.length - 1, unlit = this.route.scene?.lamps?.unlit;
     for (let i = 3; i < end - 3; i += 3) {
       if (due()) yield;
       const s = r.dist[i], kind = this.landscape.routeKindAt(s);
       if (ghostAt(r, s)) continue;   // (a network tour's repeat: its lamps stand on the real pass)
+      if (unlit && unlit.some((u) => s >= u.fromM && s < u.toM)) continue;   // [osn-v2a] scene lamps.unlit: no lamps on the park and forest paths
       const every = kind === 'road' ? 36 : 30;
       if (Math.floor(s / every) === Math.floor(r.dist[i - 3] / every)) continue;
       const dx = this.index.xs[i + 1] - this.index.xs[i - 1], dz = this.index.zs[i + 1] - this.index.zs[i - 1], len = Math.hypot(dx, dz) || 1;

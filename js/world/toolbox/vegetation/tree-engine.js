@@ -303,7 +303,10 @@ export function corridorAlong(engine, place, p, { back = 30, step = 8 } = {}) {
 
 export class TreeEngine {
   // (scene: the world's scene — [tree detail 29 Nov] its environment light, for the atlas's photos)
-  constructor({ renderer, parent, quality = 'balanced', uTime, lights, kit, shadows = false, near = 0, scene = null, releaseModels = false }) {
+  constructor({ renderer, parent, quality = 'balanced', uTime, lights, kit, shadows = false, near = 0, nearMarked = false, scene = null, releaseModels = false }) {
+    // [osn-v2a] nearMarked: only the trees a planner flags `near` join the near band (a scene's routeWoods: its own
+    // grown woods by the path; the scene's other trees stay their cards)
+    this.nearMarked = nearMarked;
     this.releaseModels = releaseModels;   // ([gtts memory] the route maps: the grown models' CPU copy dropped once uploaded)
     this.renderer = renderer; this.worldScene = scene; this.shadows = shadows; this.parent = parent; this.uTime = uTime; this.kit = kit;
     // [zwift-look] a near band (m) where a tree is its grown model — the leaf-cluster cards and limbs the card was
@@ -773,6 +776,7 @@ export class TreeEngine {
         const NB = t.e.nearOnly ? this.nearM : NBR, dn = d - t.j0 * NB / 90;
         let inBand = NB > 0 && dn < (t.e.nearOnly ? NB * .75 : NB) + (cur === 0 ? HYST : -HYST);
         if (inBand && cor && !t.e.nearOnly) inBand = this._corridorD(t.x, t.z) < CORRIDOR_M + (cur === 0 ? HYST : -HYST);
+        if (inBand && this.nearMarked && !t.e.nearOnly && !t.near) inBand = false;   // [osn-v2a]
         const want = hidden ? -1 : inBand ? 0 : t.e.nearOnly ? (TREES_2D ? (d1 < B1 * 1.6 + (cur === 2 ? HYST : -HYST) ? 2 : -1) : d0 < B0 * .8 + (cur === 0 ? HYST : -HYST) ? 0 : -1)
           : TREES_2D ? 2 : d0 < B0 + (cur === 0 ? HYST : -HYST) ? 0 : d1 < B1 + (cur === 1 ? HYST : -HYST) ? 1 : 2;
         if (cur === undefined) { t.tier = want; t.from = -1; t.ts = -1e9; }

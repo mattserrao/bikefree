@@ -95,7 +95,7 @@ export function frenchMarkings(road, route, index, { widthM = 7, boards = [] } =
 }
 
 /** [osnabrueck] German surfaces by stretch (codes in the markings texture's G channel). */
-export const DE_SURFACES = { asphalt: 0, park: 1, cycle: 2, gravel: 3, paving: 4, sett: 5, cobble: 6 };
+export const DE_SURFACES = { asphalt: 0, park: 1, cycle: 2, gravel: 3, paving: 4, sett: 5, cobble: 6, litter: 7 };   // ([osn-v2a] litter: a forest track's leaves)
 
 /** [osnabrueck] German markings and surfaces along the road, one texel per 2 m: R = centre line (1 dashed), G = surface
  *  code (DE_SURFACES), B = paved width (m × 30). A stretch's ends are where its way changes (road.stretches). */
@@ -331,6 +331,18 @@ ${HASH_GLSL}
             vec3 sc = asphalt;
             if (deCode < 1.5) sc = asphalt * 1.22 * (.94 + mot * .12);                          // park asphalt: lighter, worn grey
             else if (deCode < 2.5) sc = vec3(.25, .055, .04) * (.86 + mot * .26);               // a red cycle path
+            else if (deCode > 6.5) {
+              // [osn-v2a] "litter": a forest track under a closed canopy (Heger Holz) — compacted sandy gravel, darker and
+              // damper, half covered in fallen beech and oak leaves (drifts at the sides, a worn line down the middle)
+              float grit = mix(.5, vn2(vec2(x, s) * 24.) * .6 + vn2(vec2(x, s) * 57.) * .4, nearD);
+              sc = vec3(.33, .29, .22) * (.86 + grit * .24 + mot * .08);
+              float side = smoothstep(.15, .9, abs(xc) / max(C.z * .5, .5));
+              float lf = vn2(vec2(x, s) * 1.3) * .5 + vn2(vec2(x, s) * 6.1) * .3 + vn2(vec2(x, s) * 23.) * .2 * nearD;
+              float lc = vn2(vec2(x, s) * 4.3 + 7.);
+              float cover = smoothstep(.56 - side * .3, .74 - side * .3, lf);
+              vec3 leaf = mix(vec3(.30, .17, .07), vec3(.42, .29, .11), lc) * (.85 + grit * .25);
+              sc = mix(sc, leaf, cover * mix(.75, .5, 1. - nearD));
+            }
             else if (deCode < 3.5) {
               // a wassergebundene Wegedecke: fine light gravel, darker in the two worn tracks, grit near the eye
               float grit = mix(.5, vn2(vec2(x, s) * 24.) * .6 + vn2(vec2(x, s) * 57.) * .4, nearD);
@@ -355,7 +367,7 @@ ${HASH_GLSL}
           }
           // the edge of the paving: cut away past the stretch's width (the ground or the pavement strip shows)
           {
-            float deEdge = C.z * .5 + (deCode > 2.5 && deCode < 3.5 ? (vn2(vec2(s * .5, xc > 0. ? 2. : 6.)) - .5) * .25 : 0.);
+            float deEdge = C.z * .5 + ((deCode > 2.5 && deCode < 3.5) || deCode > 6.5 ? (vn2(vec2(s * .5, xc > 0. ? 2. : 6.)) - .5) * .25 : 0.);
             if (abs(xc) > deEdge) discard;
           }` : ''}
           ${fr ? `          {

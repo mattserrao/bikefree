@@ -48,6 +48,35 @@ SURFACE = {'asphalt': 'asphalt', 'concrete': 'asphalt', 'concrete:plates': 'pavi
            'ground': 'gravel', 'dirt': 'gravel', 'grass_paver': 'paving', 'bricks': 'paving', 'brick': 'paving'}
 
 
+# [osn-v2a] package A (0–4200 m): the lake loop's and Heger Holz's paths as the owner rode them — about 3 m of
+# compacted sandy gravel (OSM: highway=path / track, surface=compacted / fine_gravel, lit=no, no width mapped; the
+# 4 m floor above is the city streets' two lanes, not these paths), and through Heger Holz's closed canopy the track
+# under fallen leaves. (surface None: keep the stretch's own.) The café's paved footway (2644–2684) keeps its look.
+OVERRIDES = [
+    {'fromM': 0, 'toM': 2644, 'pavedM': 3.2, 'surface': None, 'why': 'lake loop path, ~3 m (owner; OSM no width)'},
+    {'fromM': 2684, 'toM': 2700, 'pavedM': 3.2, 'surface': None, 'why': 'Karl-Kühling-Weg track, ~3 m'},
+    {'fromM': 2700, 'toM': 3200, 'pavedM': 3.2, 'surface': 'litter', 'why': 'Heger Holz: the track under the closed canopy, leaf litter (owner)'},
+    {'fromM': 3200, 'toM': 3960, 'pavedM': 3.2, 'surface': None, 'why': 'path out of Heger Holz to the fields, ~3 m'},
+]
+
+
+def apply_overrides(out, overrides):
+    """Split the stretches at each override's ends and set its look inside (its `why` added)."""
+    for o in overrides:
+        res = []
+        for st in out:
+            a, b = st['fromM'], st['toM']
+            if b <= o['fromM'] or a >= o['toM']: res.append(st); continue
+            if a < o['fromM']: res.append({**st, 'toM': o['fromM']})
+            mid = {**st, 'fromM': max(a, o['fromM']), 'toM': min(b, o['toM']), 'pavedM': o['pavedM']}
+            if o['surface']: mid['surface'] = o['surface']
+            mid['why'] = f"{st['why']} — {o['why']}"
+            res.append(mid)
+            if b > o['toM']: res.append({**st, 'fromM': o['toM']})
+        out = res
+    return out
+
+
 def hv(a, b):
     p1, p2 = math.radians(a[0]), math.radians(b[0])
     d = math.sin((p2 - p1) / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(math.radians(b[1] - a[1]) / 2) ** 2
@@ -183,6 +212,7 @@ def main():
         if centre != 'none': st['centre'] = centre
         st['why'] = f"{h} {'/'.join(r['names'])}".strip()
         out.append(st)
+    out = apply_overrides(out, OVERRIDES)
     for st in out: print(f"{st['fromM']:6d}–{st['toM']:6d}  {st['surface']:8s} {st['pavedM']:4.1f} m  {st.get('centre', ''):5s} {st['why']}")
     if write:
         sc = json.load(open(SCENE))

@@ -97,7 +97,19 @@
   },
   "lamps": {
     "clearHeroesM": 1.5,
-    "why": "the street lamps are placed before the heroes are built: a post on Domhof stood in the Theater am Domhof's front (clipping QC post-in-solid 7.85 km; package G)"
+    "why": "the street lamps are placed before the heroes are built: a post on Domhof stood in the Theater am Domhof's front (clipping QC post-in-solid 7.85 km; package G)",
+    "unlit": [
+      {
+        "fromM": 0,
+        "toM": 2644,
+        "why": "[osn-v2a] the lake loop (OSM Karl-Kühling-Weg / Im Kuckuck: highway=path, lit=no)"
+      },
+      {
+        "fromM": 2684,
+        "toM": 3960,
+        "why": "[osn-v2a] Heger Holz and the path to the fields (OSM track / path, lit=no); the café's paved footway between is lit=yes"
+      }
+    ]
   },
   "bridgeDecks": {
     "fullLength": true,
@@ -446,8 +458,8 @@
         "fromM": 0,
         "toM": 2644,
         "surface": "gravel",
-        "pavedM": 4.0,
-        "why": "path Karl-Kühling-Weg/Im Kuckuck"
+        "pavedM": 3.2,
+        "why": "path Karl-Kühling-Weg/Im Kuckuck — lake loop path, ~3 m (owner; OSM no width)"
       },
       {
         "fromM": 2644,
@@ -458,10 +470,24 @@
       },
       {
         "fromM": 2684,
+        "toM": 2700,
+        "surface": "gravel",
+        "pavedM": 3.2,
+        "why": "track Karl-Kühling-Weg — Karl-Kühling-Weg track, ~3 m"
+      },
+      {
+        "fromM": 2700,
+        "toM": 3200,
+        "surface": "litter",
+        "pavedM": 3.2,
+        "why": "track Karl-Kühling-Weg — Heger Holz: the track under the closed canopy, leaf litter (owner)"
+      },
+      {
+        "fromM": 3200,
         "toM": 3960,
         "surface": "gravel",
-        "pavedM": 4.0,
-        "why": "track Karl-Kühling-Weg"
+        "pavedM": 3.2,
+        "why": "track Karl-Kühling-Weg — path out of Heger Holz to the fields, ~3 m"
       },
       {
         "fromM": 3960,
@@ -1382,5 +1408,85 @@
     "crown": "clumps",
     "palette": "autumn-de",
     "note": "package K: lumpy four-clump crowns in a German street-tree stock's mid-October colours (city.js), in place of one icosahedron in poster yellows"
+  },
+  "routeWoods": {
+    "note": "[osn-v2a] package A: the owner rode the lake loop and Heger Holz — broadleaf woods along both sides from OSM land use (wood dense, Rubbenbruchsee park lighter, never on what the map calls open: meadow, grass, the playground 2507 m, the minigolf 2447, the grill meadow 409, the café-bistro 2666), alder (black cherry stands in, kept green) and willow at the water with view windows; Heger Holz a tunnel whose crowns meet over the track (both sides OSM wood 2700–3190; the right side to 3460; meadows from 3460, fields from 3680); oak = red oak, lime = white ash / hickory stand in (upstate-trees.js)",
+    "areasFile": "routes/scenes/osnabrueck-woods.json",
+    "stretches": [
+      {
+        "fromM": 0,
+        "toM": 2700,
+        "name": "Rubbenbruchsee loop"
+      },
+      {
+        "fromM": 2700,
+        "toM": 3200,
+        "name": "Heger Holz (both sides wood)",
+        "tunnel": true
+      },
+      {
+        "fromM": 3200,
+        "toM": 4200,
+        "name": "the wood edge and the fields (OSM: meadows, tree rows, scrub)"
+      }
+    ],
+    "reachM": 48,
+    "cellM": 6,
+    "vergeM": 2.2,
+    "pathHalfM": 1.6,
+    "keep": {
+      "wood": 0.9,
+      "park": 0.42,
+      "unmapped": 0.2,
+      "shore": 0.8
+    },
+    "views": {
+      "everyM": 120,
+      "lengthM": 34,
+      "keep": 0.05
+    },
+    "mix": {
+      "woods": {
+        "beech": 3,
+        "redoak": 3,
+        "whiteash": 2,
+        "hickory": 1,
+        "blackcherry": 1
+      },
+      "shore": {
+        "blackcherry": 3,
+        "willow": 2
+      },
+      "tunnel": {
+        "beech": 4,
+        "redoak": 3,
+        "whiteash": 1,
+        "hickory": 1
+      },
+      "row": {
+        "redoak": 2,
+        "whiteash": 1,
+        "blackcherry": 1
+      }
+    },
+    "turn": [
+      0.12,
+      0.38,
+      0.5
+    ],
+    "crowdVerge": [
+      {
+        "fromM": 0,
+        "toM": 170,
+        "vergeM": 6
+      },
+      {
+        "fromM": 2770,
+        "toM": 3110,
+        "vergeM": 6
+      }
+    ],
+    "floor": "#7a6442",
+    "nearM": 50
   }
 }

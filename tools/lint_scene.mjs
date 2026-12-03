@@ -81,7 +81,7 @@ if (isMain) {
   const strict = args.includes('--strict');
   const quiet = args.includes('--quiet');
   let files = args.filter((a) => !a.startsWith('--'));
-  if (!files.length) files = readdirSync(join(ROOT, 'routes/scenes')).filter((f) => f.endsWith('.json') && !f.endsWith('-city.json')).map((f) => `routes/scenes/${f}`);
+  if (!files.length) files = readdirSync(join(ROOT, 'routes/scenes')).filter((f) => f.endsWith('.json') && !f.endsWith('-city.json') && !f.endsWith('-woods.json')).map((f) => `routes/scenes/${f}`);
   let errors = 0, warnings = 0;
   for (const f of files) {
     const scene = JSON.parse(readFileSync(f.startsWith('/') ? f : join(ROOT, f), 'utf8'));
