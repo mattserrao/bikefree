@@ -175,10 +175,10 @@ export class EventDay {
       if (city.buildingNear(x, z, w)) return false;
       if (city.heroes?.covers?.(x, z, w)) return false;
       if (city.nearWall?.(x, z, person ? PERSON_WALL : .6)) return false;
-      if (city.buildingKit?.occupied?.(x, z, person ? .35 : .1)) return false;
+      if (person && city.buildingKit?.occupied?.(x, z, .35)) return false;   // (a post or a banner pole may stand under the eaves)
       if (this.furnitureNear(x, z, person ? .35 : .15)) return false;
       const kit = city.streetKit;
-      if (kit && (kit.treeNear(x, z, person ? .75 : .5) || kit.lampNear(x, z, person ? .55 : .35))) return false;
+      if (kit && (kit.treeNear(x, z, person ? .75 : .4) || kit.lampNear(x, z, person ? .55 : .3))) return false;
       return true;
     };
     // the ground a foot stands on: a street's or a sidewalk's top where there is one (city.js draws them .1–.26 and
@@ -400,10 +400,14 @@ export class EventDay {
   }
 
   /** A banner across the road on two poles (the Altstadt). */
-  _banner(at) {
-    const f = this.frameAt(at), rx = -f.fz, rz = f.fx;
-    let half = 4.8;
-    while (half < 9 && ![1, -1].every((sd) => this.clear(f.x + rx * half * sd, f.z + rz * half * sd, .2, 0))) half += .3;   // (a pole may stand against a facade)
+  _banner(at0) {
+    // (its poles clear of the street kit's furniture, trees and lamps: where they can't stand, a few metres on or back)
+    let at = at0, f, rx, rz, half = 9;
+    for (const d of [0, 3, -3, 6, -6, 9, -9]) {
+      at = at0 + d; f = this.frameAt(at); rx = -f.fz; rz = f.fx; half = 4.8;
+      while (half < 9 && ![1, -1].every((sd) => this.clear(f.x + rx * half * sd, f.z + rz * half * sd, .2, 0))) half += .3;   // (a pole may stand against a facade)
+      if (half < 9) break;
+    }
     if (half >= 9) return;
     const b = this._b(at), q = this._q(at), top = 5.4;
     for (const sd of [1, -1]) { const x = f.x + rx * half * sd, z = f.z + rz * half * sd, y = this.surfaceAt(x, z); b.add(cyl(.06, .07, f.y + top - y + .4, 6), M(x, y, z), '#3d4652'); }
