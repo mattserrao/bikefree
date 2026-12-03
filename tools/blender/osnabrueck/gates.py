@@ -4,7 +4,7 @@ published dimensions, into models/osnabrueck/gates.json ("bikefree-scenery-1", t
 real scale; +Y north, +X east in Blender → −Z north in the app; each asset's origin is the lat/lon printed at the end,
 which routes/scenes/osnabrueck.json's "heroes" anchor).
 
-    $BLENDER_PY tools/blender/osnabrueck/gates.py        (BLENDER_PY=/home/claude/bpyenv/bin/python)
+    $BLENDER_PY tools/blender/osnabrueck/gates.py        (BLENDER_PY: a Python with the bpy module)
 
 Sources (all checked 2 Dec 2026):
   os_gates_hegertor   Heger Tor / Waterloo-Tor (Wikidata Q1301376; de.wikipedia "Waterloo-Tor"): 1817, J. C. Sieckmann for
@@ -50,14 +50,14 @@ OUT = 'models/osnabrueck/gates.json'
 ANCHORS = {}
 
 # ---------------------------------------------------------------- colours (sRGB)
-SAND, SAND_L, SAND_D, SAND_DD = '#c2a272', '#d0b488', '#a08560', '#84704f'      # Osnabrück sandstone, ashlar
+SAND, SAND_L, SAND_D, SAND_DD = '#b9a07c', '#c8b292', '#9a8466', '#806f55'      # Osnabrück sandstone, ashlar
 RUBBLE, RUBBLE_D, RUBBLE_L, MOSS = '#a09178', '#887b66', '#b2a389', '#7f8752'      # the walls' rubble, its moss
 GOLD, PANEL = '#e0bd52', '#8d7146'
 RENDER, RENDER_D, RENDER_L = '#dcd2b4', '#c4b895', '#e6decb'                     # the Bucksturm's lime render
-TILE, TILE_D, GUTTER, SLIT = '#b65a36', '#9a4a2c', '#3f3d39', '#26221e'
+TILE, TILE_D, GUTTER, SLIT = '#a65c42', '#8c4c35', '#3f3d39', '#26221e'
 ANRO = '#8e9886'                                                                 # Anröchter stone (greenish)
-OCHRE, OCHRE_D, DRESS, DRESS_D = '#e2ad40', '#c9962f', '#a59b88', '#8d8475'      # the Schloss: plaster, stone dressings
-PLINTH, ROOF, ROOF_D, GLASS, FRAME = '#8b877f', '#b5593b', '#97472e', '#2d363c', '#efebe1'
+OCHRE, OCHRE_D, DRESS, DRESS_D = '#d8ad5a', '#c09545', '#a59b88', '#8d8475'      # the Schloss: plaster, stone dressings
+PLINTH, ROOF, ROOF_D, GLASS, FRAME = '#8b877f', '#a45c45', '#8a4a36', '#2d363c', '#efebe1'
 TERRA = '#b8735c'                                                                # the north range's balustrade
 STONE_W, HEDGE, ROSE, WATER, JET = '#c9c3b6', '#3f5a2e', '#b63a3e', '#5b8796', '#e4eef2'
 TOWER, TOWER_D, TOWER_L = '#b7aa8a', '#9b8f72', '#c6ba9b'                          # St. Katharinen's tower

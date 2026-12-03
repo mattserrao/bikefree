@@ -17,7 +17,7 @@
 // call at a time) in the city's solid material. The ground under it is read at run time (the lowest point under its
 // foot: the kits stand on a 1.2 m plinth below their foot); where the app's road (wider than the Altstadt's lanes)
 // would reach into a model, the model is moved straight off the road, by at most nudgeMaxM (default 4 m); the map's
-// own footprints it replaces are hidden (any building with its middle, or most of its corners, under the model).
+// own footprints it replaces are hidden (any building with its middle, or 40 % of its corners, under the model).
 import * as THREE from '../../../../../vendor/three.js';
 import { MeshBuilder } from '../../core/mesh-builder.js';
 import { ROAD_WIDTH } from '../../core/road-frame.js';
@@ -114,7 +114,7 @@ export function gatesModels(ctx) {
     for (const b of city.buildings) {
       if (b.hero || b.bb[1] < X0 || b.bb[0] > X1 || b.bb[3] < Z0 || b.bb[2] > Z1) continue;
       const c = centroid(b.ring), n = b.ring.filter((q) => inM(q.x, q.z)).length;
-      if (inM(c.x, c.z) || n >= b.ring.length * .6) { b.hero = true; hidden++; }
+      if (inM(c.x, c.z) || n >= b.ring.length * .4) { b.hero = true; hidden++; }
     }
     // the city's trees keep off it: a circle per 8 m block it covers
     const blocks = new Set();
