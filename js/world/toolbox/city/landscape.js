@@ -645,8 +645,18 @@ export function* makeCityLandscapeJob(config, proj, index, route) {
     }
     return null;
   } : null;
+  // fields.meadows [{fromM, toM, reachM}]: the rest of the lawn ("grass" land) by the ride over those outbound metres
+  // drawn as the open country's rough autumn grass (FIELD_COLORS.meadow), not a park's mown green
+  const meadowRuns = config.fields?.meadows || [];
+  const meadowAt = meadowRuns.length ? (x, z) => {
+    if (landCell(x, z) !== LAND.grass) return false;
+    const r = broad.nearest(x, z, Math.max(...meadowRuns.map((m) => m.reachM || 300)));
+    if (!r) return false;
+    const s = route.dist[samples[r.i]];
+    return meadowRuns.some((m) => s >= m.fromM && s <= m.toM && r.d <= (m.reachM || 300));
+  } : () => false;
   const fieldColor = fieldAt ? (x, z) => {
-    const f = fieldAt(x, z), base = f && FIELD_RGB[f.crop];
+    const f = fieldAt(x, z) || (meadowAt(x, z) ? { crop: 'meadow', k: 99, tone: 1 } : null), base = f && FIELD_RGB[f.crop];
     if (!base) return null;
     const n = .94 + .12 * (((h) => h - Math.floor(h))(Math.sin(x * .0731 + z * .1173) * 24634.6) * .5 + .5 * Math.sin(x * .021 + z * .017 + f.k));
     return FIELD_HEX(base, f.tone * n);

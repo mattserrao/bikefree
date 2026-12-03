@@ -50,12 +50,13 @@ def hedge(level):
         m.quad((-t[0], -3, t[1]), (t[0], -3, t[1]), (t[0], 3, t[1]), (-t[0], 3, t[1]), '#6a6a38')
         return [m.obj()]
     objs = []
-    n = 7 if level == 0 else 3
+    n = 4 if level == 0 else 2
     for k in range(n):
         y = -3 + (k + .5) * 6 / n
-        r = (1.05 if level == 0 else 1.35) * (.85 + .3 * hsh(k, 3))
+        r = 1.0 * (.9 + .2 * hsh(k, 3))
         col = HEDGE_COLS[int(hsh(k, 7) * len(HEDGE_COLS))]
-        s = K.sphere((0, y, .95 + .25 * hsh(k, 5)), r, col, sub=1, scale=(.85, 6 / n * .68 / r, 1.15), name='lump')
+        # (each lump longer than it is tall, overlapping its neighbours: a rounded, continuous top)
+        s = K.sphere((0, y, .95 + .2 * hsh(k, 5)), r, col, sub=1, scale=(.9, 6 / n * .62 / r, 1.2), name='lump')
         if level == 0: K.displace(s, .22, 1.4, seed=k)
         objs.append(s)
     for o in objs:

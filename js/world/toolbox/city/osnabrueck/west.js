@@ -33,6 +33,7 @@ import * as THREE from '../../../../../vendor/three.js';
 import { MeshBuilder } from '../../core/mesh-builder.js';
 import { appendKit, placeAt } from '../kit-loader.js';
 import { V, centroid, prism, cap, frameOf, faceOut, scaleRing, inPoly, gable } from '../hero-geom.js';
+import { routePoint } from '../../core/road-frame.js';
 import { HEDGES, TREE_ROWS, ALLOTMENTS, FARM_BUILDINGS, CAMPUS, HOCHBEHAELTER } from './west-osm.js';
 
 const SHOP = [52.2799753, 8.0224327];
@@ -118,7 +119,15 @@ export function westModels(ctx) {
     city.group.add(lod);
     return g.index ? g.index.count / 3 : g.attributes.position.count / 3;
   };
-  const tree = (x, z, s, seed, why) => { if (wet(x, z)) return; trees.push({ x, z, s, seed }); stats.trees++; (stats.treesBy ||= {})[why] = ((stats.treesBy ||= {})[why] || 0) + 1; };
+  // package A's stretch ends at 4200 m: nothing of ours behind the line across the ride there
+  const p0 = routePoint(route, index, 4200), p1 = routePoint(route, index, 4230);
+  const mine = (x, z) => (x - p0.x) * (p1.x - p0.x) + (z - p0.z) * (p1.z - p0.z) > 0;
+  const hedgeSegs = [];   // (the hedge pieces placed: trees keep their trunks out of them)
+  const inHedge = (x, z, pad) => hedgeSegs.some((h) => { const dx = x - h.x, dz = z - h.z; return Math.abs(dx * h.ex + dz * h.ez) < 3.2 + pad && Math.abs(-dx * h.ez + dz * h.ex) < 1.0 + pad; });
+  const onHero = (x, z, pad) => plans.some((R) => inPoly(R, x, z)) || zones.some((o) => o.F
+    ? Math.abs((x - o.F.c.x) * o.F.u.x + (z - o.F.c.z) * o.F.u.z) < o.hl + pad && Math.abs((x - o.F.c.x) * o.F.v.x + (z - o.F.c.z) * o.F.v.z) < o.hw + pad
+    : Math.hypot(x - o.c.x, z - o.c.z) < o.r + pad);
+  const tree = (x, z, s, seed, why) => { if (!mine(x, z) || wet(x, z) || inHedge(x, z, .4) || onHero(x, z, 1) || nearHouse(x, z, 1.5)) return; trees.push({ x, z, s, seed }); stats.trees++; (stats.treesBy ||= {})[why] = ((stats.treesBy ||= {})[why] || 0) + 1; };
 
   // ---------------------------------------------------------------- hedgerows (shared by the fields and the allotments)
   const hedgeCells = new Set();
@@ -133,11 +142,11 @@ export function westModels(ctx) {
         if (hedgeCells.has(key)) continue;
         if (gaps && hash(Math.floor(s / 48) * 31 + seed) < .2 && (s % 48) < 12) continue;   // (a field gate now and then)
         const d = roadD(x, z);
-        if (d < minRoad || d > 520 || wet(x, z) || onStreet(x, z, 3.5) || nearHouse(x, z, 2.5)) continue;
-        hedgeCells.add(key);
+        if (d < minRoad || d > 520 || !mine(x, z) || wet(x, z) || onStreet(x, z, 3.5) || nearHouse(x, z, 2.5)) continue;
+        hedgeCells.add(key); hedgeSegs.push({ x, z, ex, ez });
         kit('os_west_hedge', x, H(x, z) - .2, z, northTo(ex, ez), .9 + hash(s + seed) * .25, 45);
         stats.hedges++;
-        if (oaks && hash(s * 1.7 + seed) < .16) tree(x + ez * .6, z - ex * .6, 1.25 + hash(s + 3) * .3, hash(s * 7 + seed), 'hedge oak');
+        if (oaks && hash(s * 1.7 + seed) < .16) tree(x + ez * 2.2, z - ex * 2.2, 1.25 + hash(s + 3) * .3, hash(s * 7 + seed), 'hedge oak');
       }
     }
   };
@@ -168,7 +177,7 @@ export function westModels(ctx) {
             const a0 = xs[k] + 1.5, a1 = xs[k + 1] - 1.5;   // (a headland's width left at each end)
             for (let a = a0; a < a1; a += 6) {
               const e = Math.min(a1, a + 6), m = F.at((a + e) / 2, ln.b), d = roadD(m.x, m.z);
-              if (d > ROWS_REACH || d < 5) continue;
+              if (d > ROWS_REACH || d < 5 || !mine(m.x, m.z)) continue;
               const q = [F.at(a, ln.b - ln.w / 2), F.at(e, ln.b - ln.w / 2), F.at(e, ln.b + ln.w / 2), F.at(a, ln.b + ln.w / 2)];
               faceOut(B, q.map((p) => P(p, H(p.x, p.z) + .1)), UP);
             }
@@ -206,7 +215,7 @@ export function westModels(ctx) {
         for (let a = -F.hl + PU / 2; a < F.hl; a += PU) for (let b = -F.hw + PV / 2; b < F.hw; b += PV + WALK) {
           const c = F.at(a, b);
           const corners = [F.at(a - PU / 2, b - PV / 2), F.at(a + PU / 2, b - PV / 2), F.at(a + PU / 2, b + PV / 2), F.at(a - PU / 2, b + PV / 2)];
-          if (!corners.every((q) => inPoly(R, q.x, q.z)) || roadD(c.x, c.z) < 12 || wet(c.x, c.z) || onStreet(c.x, c.z, 8)) continue;
+          if (!corners.every((q) => inPoly(R, q.x, q.z)) || !mine(c.x, c.z) || roadD(c.x, c.z) < 12 || wet(c.x, c.z) || onStreet(c.x, c.z, 8)) continue;
           const s = hash(A.osm * .001 + a * 7.1 + b * 3.3), g = H(c.x, c.z), far = roadD(c.x, c.z);
           stats.plots++;
           // the low hedges between the plots (privet and beech, ~1.2 m), along u on the plot's two long sides
@@ -225,9 +234,9 @@ export function westModels(ctx) {
             const bed = frameOf(F.rect(a - 4.5, a + 3.5, b - PV / 2 + 1.5, b - PV / 2 + 5));
             patch(S, bed, -bed.hl, bed.hl, -bed.hw, bed.hw, .05, 8); stats.tris += 2;
           }
-          const t1 = F.at(a + 4.5, b + (s - .5) * 4);
+          const t1 = F.at(a + 4.5, b - 2.5);
           tree(t1.x, t1.z, .5 + s * .12, hash(s * 31), 'fruit');
-          if (s > .55) { const t2 = F.at(a - 3.5, b + 2.5); tree(t2.x, t2.z, .45 + s * .1, hash(s * 57), 'fruit'); }
+          if (s > .55) { const t2 = F.at(a - 3.5, b - 1); tree(t2.x, t2.z, .45 + s * .1, hash(s * 57), 'fruit'); }
           void g;
         }
       }
@@ -283,7 +292,7 @@ export function westModels(ctx) {
         clearUnder(scaleRing(R, 1.04, F.c));
         wall(1, hash(fb.osm % 1000), g, 0, OCHRE_D); prism(W, R, g - .6, eaves);
         S.color(DRESS); prism(S, scaleRing(R, 1.012, F.c), g - .6, g + .5);   // (the plinth)
-        S.color('#9a4630'); gable(S, F, -F.hl - .3, F.hl + .3, F.hw, eaves, ridge, { over: .45, endColor: OCHRE_D });
+        S.color('#86493a'); gable(S, F, -F.hl - .3, F.hl + .3, F.hw, eaves, ridge, { over: .45, endColor: OCHRE_D });
         plans.push(R); zones.push({ F, c: F.c, r: F.hl + 2, hl: F.hl + 1, hw: F.hw + 1 }); stats.buildings++;
       }
       const q = local(SHOP[0], SHOP[1]); const d = roadD(q.x, q.z);
@@ -297,26 +306,35 @@ export function westModels(ctx) {
       const k = local(BUEDCHEN[0], BUEDCHEN[1]), c = local(BIERGARTEN[0], BIERGARTEN[1]);
       // the garden's long axis along the hut-to-garden line, its wood chips under the tent
       let ux = c.x - k.x, uz = c.z - k.z; const l = Math.hypot(ux, uz) || 1; ux /= l; uz /= l;
+      // (clear of the mapped houses: the nearest spot round the node where the garden's rectangle stands free)
+      const GA = 7, GB = 5, TS = .68;   // half length, half width (m); the tent's scale (the photo's tent spans the garden)
+      const free = (cx, cz) => [[-GA, -GB], [GA, -GB], [GA, GB], [-GA, GB], [0, -GB], [0, GB], [-GA, 0], [GA, 0], [0, 0]]
+        .every(([a, b]) => !nearHouse(cx + ux * a - uz * b, cz + uz * a + ux * b, 1.2));
+      search: for (let r = 0; r <= 14; r += 1) for (let k = 0; k < 8; k++) {
+        const a = k / 8 * Math.PI * 2, x = c.x + Math.cos(a) * r, z = c.z + Math.sin(a) * r;
+        if (free(x, z)) { c.x = x; c.z = z; break search; }
+        if (r === 0) break;
+      }
       const F = { c, u: { x: ux, z: uz }, v: { x: -uz, z: ux }, at(a, b) { return { x: c.x + ux * a - uz * b, z: c.z + uz * a + ux * b }; } };
-      const fr = frameOf([F.at(-9, -6), F.at(9, -6), F.at(9, 6), F.at(-9, 6)]);
+      const fr = frameOf([F.at(-GA, -GB), F.at(GA, -GB), F.at(GA, GB), F.at(-GA, GB)]);
       S.color('#6e5236'); patch(S, fr, -fr.hl, fr.hl, -fr.hw, fr.hw, .05, 3); stats.tris += 48;
       const y = H(c.x, c.z);
       const alongU = Math.atan2(-uz, ux);   // (a kit's x along u)
-      kit('os_west_tent', c.x, y - .1, c.z, alongU, 1, 80);
-      for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) {
-        const q = F.at(-6 + i * 4, -3.6 + j * 3.6 + (i % 2) * .4);
+      kit('os_west_tent', c.x, y - .1, c.z, alongU, TS, 80);
+      for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) {
+        const q = F.at(-4.2 + i * 4.2, -2.9 + j * 2.9 + (i % 2) * .3);
         kit('os_west_beerset', q.x, H(q.x, q.z) - .02, q.z, alongU + (hash(i * 3 + j) - .5) * .15, 1, 40);
       }
       for (let i = 0; i < 6; i++) {
-        const q = F.at(-7.5 + i * 1.1, 6.6 + hash(i) * .6);
+        const q = F.at(-5.5 + i * 1.1, GB - .6 + hash(i) * .3);
         kit('os_west_deckchair', q.x, H(q.x, q.z) - .02, q.z, frontTo(-F.v.x, -F.v.z) + (hash(i * 5) - .5) * .6, 1, 30);
       }
       const hut = F.at(-l - 1, 0);
-      kit('os_west_kiosk', hut.x, H(hut.x, hut.z) - .1, hut.z, frontTo(ux, uz), 1, 60);
-      zones.push({ c, r: 10 }, { c: hut, r: 3.5 });
+      if (!nearHouse(hut.x, hut.z, 3)) { kit('os_west_kiosk', hut.x, H(hut.x, hut.z) - .1, hut.z, frontTo(ux, uz), 1, 60); zones.push({ c: hut, r: 3.5 }); }   // (unless the map's house there is it)
+      zones.push({ c, r: 8 });
       plans.push(fr.rect(-fr.hl, fr.hl, -fr.hw, fr.hw));
       for (const [a, b] of [[-6.5, -3.2], [-1.5, -3.6], [3.8, -3.2], [7.2, 1.0], [2.5, 3.4], [-2.8, 3.2]]) {
-        const q = F.at(a, b); glows.push({ x: q.x, y: y + 3.8, z: q.z, size: 3.5, color: '#ffb46a' });
+        const q = F.at(a * TS, b * TS); glows.push({ x: q.x, y: y + 2.6, z: q.z, size: 3.5, color: '#ffb46a' });
       }
     },
 
