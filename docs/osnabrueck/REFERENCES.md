@@ -67,6 +67,13 @@ Built in `js/world/toolbox/city/osnabrueck/west.js` and the kit `tools/blender/o
   - "Das Rohe und das Gekochte" (Hawoli, 1986; node 1732433779). The Niedersachsen artists' database lists only Hawoli's "aufgetischt" (2006), a different work.
   - The Fledermausstollen portal (node 3683103088).
 
+### v2 package E: the fields from the road
+
+- **Lamps (scene `lamps.unlit` 4750–6050):** OpenStreetMap ways the ride follows (matched every 2 m, as tools/osnabrueck/road_look.py): footways 1414868885 and 7757509, path 7757520 (Carl-Cromme-Weg), footways and path 7757217, 7757221, 7757194, 51772996, 1149949641, 51772997 (Edinghäuser Weg) are `lit=no`; 1149949640 and 7751721 have no `lit` tag. Kept lit: ways 819559069 and 164833462 (3982–4750, `lit=yes`), 7751624, 7751629 and Gutenbergstraße (from 6050, `lit=yes`).
+- **The fields from the wood edge (3650 m on):** OSM landuse=meadow ways 272759432 (its note: a wet meadow with *Juncus acutiflorus* and *Dactylorhiza majalis*: drawn rough, not grazed), 379485834, 379485854 and others, and farmland 330496509, 379485839, 379485840, 379485863 (crops by the generator's rule: the owner's mid-October mix). Next to them OSM maps a swamp (natural=wetland, wetland=swamp, way 1352911759): its trees at ~3800 m are the map's, so they stay.
+- **Fence posts:** the city's street kit already draws OSM `barrier=fence` lines; no pasture by the ride has one mapped beyond those.
+- **Row sizes** (general agronomy, not Osnabrück-specific): mouldboard furrow slices ~0.3–0.4 m, drawn as ~1.1 m ridges so they hold up from 2–300 m; cereal drill rows 12.5 cm; maize rows 75 cm; tramlines at the sprayer's width (18–24 m) with a ~1.8 m track gauge.
+
 ## Altstadt and station quarter (package C)
 
 - **Ledenhof** (Am Ledenhof 5)
