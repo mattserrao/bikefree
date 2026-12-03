@@ -7,6 +7,10 @@
   "seed": 1101,
   "terrain": "authored-city",
   "realHorizon": false,
+  "origin": {
+    "lat": 52.280182044733955,
+    "lon": 8.052309704634672
+  },
   "assets": "models/scenery/coastal.json",
   "extraAssets": [
     "models/scenery/regional.json"
@@ -615,7 +619,7 @@
     },
     {
       "name": "The Gretescher Steine",
-      "atM": 15890,
+      "atM": 15886,
       "rangeM": 300,
       "cam": {
         "lat": 52.270581,
@@ -991,364 +995,371 @@
       },
       {
         "fromM": 14314,
-        "toM": 15702,
+        "toM": 15128,
         "surface": "asphalt",
         "pavedM": 6.5,
         "centre": "dash",
         "why": "tertiary Belmer Straße/Burg Gretesch"
       },
       {
-        "fromM": 15702,
-        "toM": 15892,
+        "fromM": 15128,
+        "toM": 15188,
+        "surface": "asphalt",
+        "pavedM": 4.5,
+        "why": "service"
+      },
+      {
+        "fromM": 15188,
+        "toM": 15310,
+        "surface": "asphalt",
+        "pavedM": 6,
+        "why": ""
+      },
+      {
+        "fromM": 15310,
+        "toM": 15742,
+        "surface": "asphalt",
+        "pavedM": 4.5,
+        "why": "service"
+      },
+      {
+        "fromM": 15742,
+        "toM": 15890,
         "surface": "gravel",
         "pavedM": 4.0,
         "why": "path"
       },
       {
-        "fromM": 15892,
-        "toM": 16018,
+        "fromM": 15890,
+        "toM": 16012,
         "surface": "sett",
         "pavedM": 6.0,
         "why": "residential Gerhard-Schoeller-Straße"
       },
       {
-        "fromM": 16018,
-        "toM": 16686,
+        "fromM": 16012,
+        "toM": 16682,
         "surface": "park",
         "pavedM": 4.0,
         "why": "path Gerhard-Schoeller-Straße/Am Grewenkamp"
       },
       {
-        "fromM": 16686,
-        "toM": 16854,
+        "fromM": 16682,
+        "toM": 16850,
         "surface": "asphalt",
         "pavedM": 6.0,
         "why": "residential Am Grewenkamp"
       },
       {
-        "fromM": 16854,
-        "toM": 17154,
+        "fromM": 16850,
+        "toM": 17148,
         "surface": "asphalt",
         "pavedM": 6.5,
         "centre": "dash",
         "why": "tertiary Belmer Straße"
       },
       {
-        "fromM": 17154,
-        "toM": 17194,
+        "fromM": 17148,
+        "toM": 17188,
         "surface": "asphalt",
         "pavedM": 7.0,
         "centre": "dash",
         "why": "tertiary"
       },
       {
-        "fromM": 17194,
-        "toM": 18600,
+        "fromM": 17188,
+        "toM": 18596,
         "surface": "asphalt",
         "pavedM": 6.5,
         "centre": "dash",
         "why": "tertiary Belmer Straße"
       },
       {
-        "fromM": 18600,
-        "toM": 18874,
+        "fromM": 18596,
+        "toM": 18870,
         "surface": "paving",
         "pavedM": 4.0,
         "why": "path"
       },
       {
-        "fromM": 18874,
-        "toM": 18908,
+        "fromM": 18870,
+        "toM": 18904,
         "surface": "cycle",
         "pavedM": 4.0,
         "why": "cycleway"
       },
       {
-        "fromM": 18908,
-        "toM": 19310,
+        "fromM": 18904,
+        "toM": 19306,
         "surface": "paving",
         "pavedM": 4.0,
         "why": "path"
       },
       {
-        "fromM": 19310,
-        "toM": 19530,
+        "fromM": 19306,
+        "toM": 19526,
         "surface": "asphalt",
         "pavedM": 6.5,
         "centre": "dash",
         "why": "tertiary Belmer Straße"
       },
       {
-        "fromM": 19530,
-        "toM": 19604,
+        "fromM": 19526,
+        "toM": 19600,
         "surface": "paving",
         "pavedM": 4.0,
         "why": "footway"
       },
       {
-        "fromM": 19604,
-        "toM": 19716,
+        "fromM": 19600,
+        "toM": 19710,
         "surface": "asphalt",
         "pavedM": 7.0,
         "why": "secondary Mindener Straße"
       },
       {
-        "fromM": 19716,
-        "toM": 19822,
+        "fromM": 19710,
+        "toM": 19836,
         "surface": "paving",
         "pavedM": 4.0,
         "why": "path An der Rosenburg"
       },
       {
-        "fromM": 19822,
-        "toM": 19842,
-        "surface": "park",
-        "pavedM": 4.0,
-        "why": "path An der Rosenburg"
-      },
-      {
-        "fromM": 19842,
-        "toM": 19864,
+        "fromM": 19836,
+        "toM": 19858,
         "surface": "asphalt",
         "pavedM": 6.5,
         "why": "tertiary An der Rosenburg"
       },
       {
-        "fromM": 19864,
-        "toM": 20378,
+        "fromM": 19858,
+        "toM": 20374,
         "surface": "gravel",
         "pavedM": 4.0,
         "why": "path Haseuferweg"
       },
       {
-        "fromM": 20378,
-        "toM": 20500,
+        "fromM": 20374,
+        "toM": 20494,
         "surface": "park",
         "pavedM": 4.0,
         "why": "path"
       },
       {
-        "fromM": 20500,
-        "toM": 20916,
+        "fromM": 20494,
+        "toM": 20912,
         "surface": "asphalt",
         "pavedM": 6.5,
         "centre": "dash",
         "why": "tertiary Franz-Lenz-Straße/Hamburger Straße"
       },
       {
-        "fromM": 20916,
-        "toM": 20986,
+        "fromM": 20912,
+        "toM": 20980,
         "surface": "park",
         "pavedM": 4.0,
         "why": "path"
       },
       {
-        "fromM": 20986,
-        "toM": 21082,
+        "fromM": 20980,
+        "toM": 21078,
         "surface": "cycle",
         "pavedM": 4.0,
         "why": "cycleway Bruchstraße"
       },
       {
-        "fromM": 21082,
-        "toM": 21164,
+        "fromM": 21078,
+        "toM": 21160,
         "surface": "paving",
         "pavedM": 4.0,
         "why": "footway"
       },
       {
-        "fromM": 21164,
-        "toM": 21188,
+        "fromM": 21160,
+        "toM": 21184,
         "surface": "sett",
         "pavedM": 4.5,
         "why": "service Heinrich-Heine-Straße"
       },
       {
-        "fromM": 21188,
-        "toM": 21256,
+        "fromM": 21184,
+        "toM": 21252,
         "surface": "asphalt",
         "pavedM": 6.0,
         "why": "residential Heinrich-Heine-Straße"
       },
       {
-        "fromM": 21256,
-        "toM": 21380,
+        "fromM": 21252,
+        "toM": 21376,
         "surface": "gravel",
         "pavedM": 4.0,
         "why": "path Raiffeisenplatz"
       },
       {
-        "fromM": 21380,
-        "toM": 21884,
+        "fromM": 21376,
+        "toM": 21880,
         "surface": "paving",
         "pavedM": 4.0,
         "why": "footway Hase-Ufer-Weg"
       },
       {
-        "fromM": 21884,
-        "toM": 22270,
+        "fromM": 21880,
+        "toM": 22264,
         "surface": "asphalt",
         "pavedM": 6.0,
         "why": "residential Wittekindstraße/Neumarkt/Neuer Graben"
       },
       {
-        "fromM": 22270,
-        "toM": 22296,
+        "fromM": 22264,
+        "toM": 22292,
         "surface": "sett",
         "pavedM": 4.0,
         "why": "footway"
       },
       {
-        "fromM": 22296,
-        "toM": 22324,
+        "fromM": 22292,
+        "toM": 22320,
         "surface": "paving",
         "pavedM": 4.0,
         "why": "footway"
       },
       {
-        "fromM": 22324,
-        "toM": 22350,
+        "fromM": 22320,
+        "toM": 22346,
         "surface": "asphalt",
         "pavedM": 4.5,
         "why": "service"
       },
       {
-        "fromM": 22350,
-        "toM": 22724,
+        "fromM": 22346,
+        "toM": 22720,
         "surface": "gravel",
         "pavedM": 4.0,
         "why": "footway"
       },
       {
-        "fromM": 22724,
-        "toM": 22792,
+        "fromM": 22720,
+        "toM": 22788,
         "surface": "paving",
         "pavedM": 4.0,
         "why": "footway"
       },
       {
-        "fromM": 22792,
-        "toM": 22854,
+        "fromM": 22788,
+        "toM": 22850,
         "surface": "park",
         "pavedM": 4.0,
         "why": "path Hans-Böckler-Straße"
       },
       {
-        "fromM": 22854,
-        "toM": 22924,
+        "fromM": 22850,
+        "toM": 22920,
         "surface": "paving",
         "pavedM": 4.0,
         "why": "path Hans-Böckler-Straße"
       },
       {
-        "fromM": 22924,
-        "toM": 22952,
+        "fromM": 22920,
+        "toM": 22948,
         "surface": "sett",
         "pavedM": 6.0,
         "why": "residential Am Struckmannshof"
       },
       {
-        "fromM": 22952,
-        "toM": 23018,
+        "fromM": 22948,
+        "toM": 23014,
         "surface": "paving",
         "pavedM": 6.0,
         "why": "residential Am Struckmannshof/An der Katharinenkirche"
       },
       {
-        "fromM": 23018,
-        "toM": 23282,
+        "fromM": 23014,
+        "toM": 23278,
         "surface": "sett",
         "pavedM": 7.0,
         "why": "pedestrian An der Katharinenkirche"
       },
       {
-        "fromM": 23282,
-        "toM": 23302,
+        "fromM": 23278,
+        "toM": 23298,
         "surface": "asphalt",
         "pavedM": 6.0,
         "why": "residential Kamp"
       },
       {
-        "fromM": 23302,
-        "toM": 23322,
-        "surface": "paving",
-        "pavedM": 4.0,
-        "why": "footway Kamp"
-      },
-      {
-        "fromM": 23322,
-        "toM": 24272,
+        "fromM": 23298,
+        "toM": 24268,
         "surface": "sett",
         "pavedM": 7.0,
         "why": "pedestrian Nikolaiort/Schwedenstraße/Kleine Domsfreiheit/Domhof/Große Domsfreiheit/Markt/Heger Straße/Bocksmauer"
       },
       {
-        "fromM": 24272,
-        "toM": 24334,
+        "fromM": 24268,
+        "toM": 24328,
         "surface": "gravel",
         "pavedM": 6.0,
         "why": "residential Bocksmauer"
       },
       {
-        "fromM": 24334,
-        "toM": 24384,
+        "fromM": 24328,
+        "toM": 24380,
         "surface": "paving",
         "pavedM": 4.0,
         "why": "footway Bocksmauer"
       },
       {
-        "fromM": 24384,
-        "toM": 24630,
+        "fromM": 24380,
+        "toM": 24624,
         "surface": "asphalt",
         "pavedM": 7.0,
         "centre": "dash",
         "why": "secondary Rißmüllerplatz/Natruper Straße"
       },
       {
-        "fromM": 24630,
-        "toM": 24976,
+        "fromM": 24624,
+        "toM": 24970,
         "surface": "asphalt",
         "pavedM": 6.0,
         "why": "residential Gutenbergstraße"
       },
       {
-        "fromM": 24976,
-        "toM": 25040,
+        "fromM": 24970,
+        "toM": 25034,
         "surface": "paving",
         "pavedM": 5.5,
         "why": "living_street Gutenbergstraße"
       },
       {
-        "fromM": 25040,
-        "toM": 26348,
+        "fromM": 25034,
+        "toM": 26344,
         "surface": "park",
         "pavedM": 4.0,
         "why": "path Edinghäuser Weg"
       },
       {
-        "fromM": 26348,
-        "toM": 26470,
+        "fromM": 26344,
+        "toM": 26466,
         "surface": "gravel",
         "pavedM": 4.0,
         "why": "footway Edinghäuser Weg"
       },
       {
-        "fromM": 26470,
-        "toM": 27486,
+        "fromM": 26466,
+        "toM": 27482,
         "surface": "park",
         "pavedM": 4.0,
         "why": "path Carl-Cromme-Weg"
       },
       {
-        "fromM": 27486,
-        "toM": 27508,
+        "fromM": 27482,
+        "toM": 27502,
         "surface": "asphalt",
         "pavedM": 6.0,
         "why": "residential Am Heger Holz"
       },
       {
-        "fromM": 27508,
-        "toM": 28513,
+        "fromM": 27502,
+        "toM": 28508,
         "surface": "gravel",
         "pavedM": 4.0,
         "why": "path"
@@ -1389,7 +1400,7 @@
       },
       {
         "fromM": 14500,
-        "toM": 16855
+        "toM": 16851
       }
     ],
     "banners": [
@@ -1402,7 +1413,7 @@
     "crowd": [
       {
         "fromM": 0,
-        "toM": 16855,
+        "toM": 16851,
         "perM": 0.07,
         "rows": 1,
         "flags": 0.03
@@ -1499,15 +1510,15 @@
       },
       {
         "fromM": 14760,
-        "toM": 16855,
+        "toM": 16851,
         "perM": 0.32,
         "rows": 2,
         "name": "the east loop",
         "flags": 0.03
       },
       {
-        "fromM": 16150,
-        "toM": 16350,
+        "fromM": 16146,
+        "toM": 16346,
         "perM": 0.5,
         "rows": 2,
         "name": "the Felix Schoeller works",

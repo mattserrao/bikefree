@@ -834,8 +834,8 @@
     "eleSmoothM": 10,
     "lapLoop": true,
     "retrace": {
-      "turnM": 16853,
-      "loopM": 2240
+      "turnM": 16849,
+      "loopM": 2235
     }
   }
 ]
