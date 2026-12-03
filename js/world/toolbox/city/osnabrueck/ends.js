@@ -121,6 +121,27 @@ export function endsModels(ctx) {
     if (best) best.hero = true;
     return best;
   };
+  /** [osn-h] Whether a map building (not one a hero draws) stands within `pad` m of (x, z). */
+  const nearHouse = (x, z, pad = 0) => {
+    for (const b of city.buildings) {
+      if (b.hero || b.hidden) continue;
+      const ring = b.ring; let mnx = Infinity, mxx = -Infinity, mnz = Infinity, mxz = -Infinity;
+      for (const p of ring) { if (p.x < mnx) mnx = p.x; if (p.x > mxx) mxx = p.x; if (p.z < mnz) mnz = p.z; if (p.z > mxz) mxz = p.z; }
+      if (x < mnx - pad || x > mxx + pad || z < mnz - pad || z > mxz + pad) continue;
+      let inside = false;
+      for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+        const a = ring[i], c = ring[j];
+        if ((a.z > z) !== (c.z > z) && x < (c.x - a.x) * (z - a.z) / (c.z - a.z) + a.x) inside = !inside;
+      }
+      if (inside) return true;
+      for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {   // (or within pad of its walls)
+        const a = ring[j], c = ring[i], dx = c.x - a.x, dz = c.z - a.z, l2 = dx * dx + dz * dz || 1;
+        const t = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / l2));
+        if (Math.hypot(a.x + dx * t - x, a.z + dz * t - z) < pad) return true;
+      }
+    }
+    return false;
+  };
   /** Which way the water lies from q (within `reach` m): {dx, dz, d} or null. */
   const toWater = (q, reach = 70) => {
     let best = null;
@@ -386,7 +407,9 @@ export function endsModels(ctx) {
           if (fe == null || fe - r.wallM < 5 || fe - r.wallM > 20) continue;
           const g = (o) => H(a.c.x + a.rx * side * o, a.c.z + a.rz * side * o);
           const hi = Math.max(g(fe + .5), g(fe + 1.5));
-          if (hi - r.level > 1.5) r.far = { off: fe - 1.2, top: hi + .05 };
+          // (not where a house stands on the far bank: its own wall fronts the river there — clipping QC 9.67–9.80 km)
+          const fx = a.c.x + a.rx * side * (fe - 1.2), fz = a.c.z + a.rz * side * (fe - 1.2);
+          if (hi - r.level > 1.5 && !nearHouse(fx, fz, 3)) r.far = { off: fe - 1.2, top: hi + .05 };
         }
         rows.forEach((r, k) => {   // (eased along the bank, as the near wall)
           if (!r.far) return;
