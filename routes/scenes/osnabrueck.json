@@ -627,6 +627,21 @@
         "lon": 8.118197,
         "up": 0.5
       }
+    },
+    {
+      "name": "Osnabrück Hauptbahnhof from Theodor-Heuss-Platz",
+      "atM": 10340,
+      "rangeM": 250,
+      "cam": {
+        "lat": 52.272428,
+        "lon": 8.059349,
+        "up": 3
+      },
+      "look": {
+        "lat": 52.272671,
+        "lon": 8.060421,
+        "up": 13
+      }
     }
   ],
   "road": {

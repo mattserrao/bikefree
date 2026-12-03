@@ -86,6 +86,35 @@ Built in `js/world/toolbox/city/osnabrueck/west.js` and the kit `tools/blender/o
 - **Steinwerke**, the type: Fink, Kunstdenkmäler (1907), "Steinwerke" chapter: https://digital.ub.uni-paderborn.de/download/pdf/8200618.pdf
 - **City walk with the landmarks** (Bürgergehorsam, Katharinen, Ledenhof, Bürgerbrunnen): https://erleben.osnabrueck.de/fileadmin/erleben/Dateien/Osnabrueck_Rundgaenge_SCFE_230214.pdf
 
+- **Osnabrück Hauptbahnhof** (os_town_hbf, os_town_bahnsteig_a / _b; Theodor-Heuss-Platz, ~10.29–10.44 km, the gable 47 m off at 10.36 km)
+  - Description: built 1890–94 (partly by Friedrich Schultze), finished 1895; a two-level Turmbahnhof; the 14 × 28 m main hall with its round-arched window front to the south-west. Modelled from OSM way 35818237 and its building:parts (north wing 298306072, its flat strip 305062541, the hall 298306071, south wing 298306070, south end 305062540, the turrets 404136076 / 404136082), the entrance canopy 149429458 (building=roof), the platform roofs 87377155 / 87377173, the clock node 1950099033. Forms and colours from the photographs below: the red sandstone gable with the great arched window and the clock, two pinnacles and the crowning, the round turret with its conical roof south of the gable, yellow brick wings between red sandstone pilasters and bands, round-arched ground-floor openings and paired upper windows, the north wing's dark roof with its long dormer band, the south wing's red tile roof with gabled dormers, the dark flat entrance canopy with its fascia (no logos). No published heights were found: wings' eaves 11.5 m, hall eaves 15 m, gable 24 m, crowning 26.5 m are scaled from the photographs.
+  - For scale (package D's pieces): Battle Drums (Dennis Oppenheim, OSM node 8219402546) stands on the forecourt 55 m before the entrance on its axis, ~6 m from the route's line at 10.35 km; Homo mobilis (Stephan Balkenhol) stands 20 m before the south wing, ~25 m east of the route at 10.38 km; the bus stands 1–5 (OSM platforms 174176577, 60229074/75, 174176576, 60229073) lie 25–60 m north-west of the forecourt corner, bus stand 1's shelter (OSM 312236670) 3 m north of the route at 10.34 km.
+  - Sources:
+    - https://de.wikipedia.org/wiki/Osnabr%C3%BCck_Hauptbahnhof
+    - https://www.openstreetmap.org/way/35818237
+    - https://commons.wikimedia.org/wiki/File:Panorama-os-hbf.jpg
+    - https://commons.wikimedia.org/wiki/File:Osnabr%C3%BCck_Hbf_Exterior.jpg
+    - https://commons.wikimedia.org/wiki/File:Osnabr%C3%BCck_Hbf_Exterior_View.jpg
+    - https://commons.wikimedia.org/wiki/File:20240727_144126_Eingangsportal_Bahnhof_Osnabr%C3%BCck_01.jpg
+    - https://commons.wikimedia.org/wiki/File:Osnabr%C3%BCck_Hauptbahnhof_(18._Aug_2025)-1.jpg
+    - https://commons.wikimedia.org/wiki/File:20240107_150058_Hauptbahnhof_Osnabr%C3%BCck.jpg
+    - https://commons.wikimedia.org/wiki/File:Osnabr%C3%BCck_-_Hauptbahnhof_01.jpg
+    - https://commons.wikimedia.org/wiki/File:20230504_174144_Obere_Ebene_Bahnhof_Osnabr%C3%BCck.jpg (the platform roofs)
+- **Haus Tenge** (os_town_tenge, Krahnstraße, 7.53 km, 9 m off)
+  - Description: 1813–14, classicist; three storeys under a hipped roof; a sandstone facade painted in oil; the middle of the facade with four pilasters; seven axes, the middle three a risalit under a pediment with an oculus (photo).
+  - Sources:
+    - https://de.wikipedia.org/wiki/Haus_Tenge
+    - https://commons.wikimedia.org/wiki/File:Haus_Tenge,_Osnabr%C3%BCck_2008.jpg
+    - https://www.openstreetmap.org/way/464543399
+- **Bischöfliche Kanzlei** (os_town_kanzlei, Domhof, 7.74 km, 28 m off)
+  - Description: 1782–85; a free-standing two-storey sandstone building on a rectangular plan under a hipped roof; three-axis centre risalits on the east and west sides, single-axis on the north and south; lisenes and cornice bands; a triangular gable with three vases over the risalit to Hasestraße; a double-flight stair to the main door. OSM: red roof, 2.5 levels.
+  - Sources:
+    - https://de.wikipedia.org/wiki/Bisch%C3%B6fliche_Kanzlei
+    - https://www.openstreetmap.org/way/237650159
+- **Bürgergehorsam** (os_town_buergergehorsam, ~7.07 km, 98 m off): built as a round tower on its OSM footprint (way 183028249: tower, 3 levels, stone, red pyramidal roof); the steep tiled roof, the large gun loops and the first-floor door from de.wikipedia; the tower's height isn't published (12.5 m walls, 9.6 m roof, from the levels).
+  - Source: https://de.wikipedia.org/wiki/B%C3%BCrgergehorsam_(Osnabr%C3%BCck) (with the Kunstdenkmäler entry above)
+- **Not built (no time, or no form source found in this package):** Ledenhof (sources above; 61 m off at 9.23 km), Landgericht (only its dates found), Kunsthalle / Dominikanerkirche, Steinwerk, Stüvehaus, Akzisehaus, Stadtwaage, the Bishop's Palace, Kleine Kirche (only its dates and the west gable's Calvary group found), Hellingsturm and Hellingsmauer, Hirsch-Apotheke, Haus Berghoff, Grüner Jäger (no form described), Plümersturm, Ratsgymnasium, Christuskirche, both Hochbunker. Wikimedia's servers rate-limited this package's photo downloads (HTTP 429). The city's building kit still draws these from their OSM footprints.
+
 ## Artworks on the route (package D)
 
 Built in `js/world/toolbox/city/osnabrueck/art.js` and the kit `tools/blender/osnabrueck/art.py` (one kit, `models/osnabrueck/art.json`); anchored on the OSM nodes (© OpenStreetMap contributors). The city's list of its public art is the Kunsthalle Osnabrück's "Kunst im öffentlichen Raum" collection (https://sammlung.kunsthalle.osnabrueck.de/en/sammlung/); the de.wikipedia list (https://de.wikipedia.org/wiki/Kunst_im_%C3%B6ffentlichen_Raum_in_Osnabr%C3%BCck) gives artist, year and material. Where no size is published the size was read off the photo against people, paving and doors, and that is said below.
