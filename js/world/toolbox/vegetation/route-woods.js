@@ -66,6 +66,12 @@ export class RouteWoods {
     this.floor = config.floor ? new THREE.Color(config.floor) : null;
     this._raster((config.areas || []).map((a) => ({ ...a, pts: ringLocal(a.r, proj) })));
     this._waterSides();
+    // the planted stretches' box (their line padded by the reach): a scatter tile outside it plants nothing
+    const pad = this.C.reachM + 40; let bx0 = Infinity, bz0 = Infinity, bx1 = -Infinity, bz1 = -Infinity;
+    for (const q of this.stretches) for (let s = q.fromM; s <= q.toM; s += 8) {
+      const f = this._at(Math.min(s, q.toM)); bx0 = Math.min(bx0, f.x); bx1 = Math.max(bx1, f.x); bz0 = Math.min(bz0, f.z); bz1 = Math.max(bz1, f.z);
+    }
+    this.box = bx0 <= bx1 ? [bx0 - pad, bz0 - pad, bx1 + pad, bz1 + pad] : null;
   }
 
   // ---------------------------------------------------------------- the land, from the map
@@ -180,6 +186,7 @@ export class RouteWoods {
   tile(cx, cz, size) {
     const out = [], C = this.C, L = this.L, city = this.city?.();
     const x0 = cx * size, z0 = cz * size, n = Math.ceil(size / C.cellM);
+    const B = this.box; if (!B || x0 > B[2] || x0 + size < B[0] || z0 > B[3] || z0 + size < B[1]) return out;   // (far from the woods' stretches)
     const ok = (x, z) => {
       if ((L.waterAt?.(x, z) || 0) > .25 || L.pondAt?.(x, z, 1.5)) return false;
       const lc = L.landAt?.(x, z); if (lc === 3 || lc === 4 || lc === 6 || lc === 9) return false;   // water, building, plaza, pond (0, the grid's unmapped ground, is not refused)

@@ -303,6 +303,14 @@ export function buildHeroes(city) {
     if (fn) fn(local(h.lat, h.lon), h);
   }
   overlooks(city, S, N, glows, out, scene);
+  /** Is (x, z) within `pad` of a ring's edges? */
+  function nearRing(P, x, z, pad) {
+    for (let i = 0; i < P.length; i++) {
+      const a = P[i], b = P[(i + 1) % P.length], dx = b.x - a.x, dz = b.z - a.z, t = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz || 1)));
+      if (Math.hypot(a.x + dx * t - x, a.z + dz * t - z) < pad) return true;
+    }
+    return false;
+  }
   /** [7.7] Does a hero stand at (x, z) (within `pad`)? The city's trees keep off them. */
   out.covers = (x, z, pad = 0) => (out.zones || []).some((o) => {
     if (o.P) { if (Math.hypot(x - o.c.x, z - o.c.z) > o.r + pad) return false; return inPoly(o.P, x, z) || (pad > 0 && nearRing(o.P, x, z, pad)); }   // [osn-v2] a hero's own outline
@@ -312,14 +320,6 @@ export function buildHeroes(city) {
   /** [osn-g] Is (x, z) on a hero's plan (its real outline, as a module lists it in out.plans: [[{x, z}…]…]), or within
    *  `pad` of its walls? The city's lamp posts keep off them (scene lamps.clearHeroesM): the lamps are placed before the
    *  heroes are built. No plans listed (every route but Osnabrück): nothing is. */
-  /** Is (x, z) within `pad` of a ring's edges? */
-  function nearRing(P, x, z, pad) {
-    for (let i = 0; i < P.length; i++) {
-      const a = P[i], b = P[(i + 1) % P.length], dx = b.x - a.x, dz = b.z - a.z, t = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz || 1)));
-      if (Math.hypot(a.x + dx * t - x, a.z + dz * t - z) < pad) return true;
-    }
-    return false;
-  }
   out.onPlan = (x, z, pad = 0) => (out.plans || []).some((P) => {
     if (inPoly(P, x, z)) return true;
     for (let i = 0; i < P.length; i++) {

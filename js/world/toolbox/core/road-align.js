@@ -226,6 +226,11 @@ export function smoothTurns(route, xs, zs, o = TURN_DEFAULTS) {
 /** Unit tangent of the curve between samples i and i+1 at fraction f: {x, z}. */
 function curveTangent(index, i, f) {
   let d;
+  const n0 = index.xs.length;
+  if (index.straightEnd && i >= n0 - 2) {   // [osnabrueck] the closing chord drawn straight (curveXZ): its heading too
+    const dx = index.xs[i + 1] - index.xs[i], dz = index.zs[i + 1] - index.zs[i], m = Math.hypot(dx, dz);
+    if (m > 1e-9) return { x: dx / m, z: dz / m };
+  }
   const hit = index.turns && turnWindow(index, i, f);   // [smooth-turns]
   if (hit) {
     const { w, t, sign } = hit, k = Math.min(w.K - 1, Math.floor(t));

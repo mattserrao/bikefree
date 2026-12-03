@@ -666,9 +666,10 @@ export function* makeCityLandscapeJob(config, proj, index, route) {
   // fields.meadows [{fromM, toM, reachM}]: the rest of the lawn ("grass" land) by the ride over those outbound metres
   // drawn as the open country's rough autumn grass (FIELD_COLORS.meadow), not a park's mown green
   const meadowRuns = config.fields?.meadows || [];
+  const meadowReach = meadowRuns.length ? Math.max(...meadowRuns.map((m) => m.reachM || 300)) : 0;
   const meadowAt = meadowRuns.length ? (x, z) => {
     if (landCell(x, z) !== LAND.grass) return false;
-    const r = broad.nearest(x, z, Math.max(...meadowRuns.map((m) => m.reachM || 300)));
+    const r = broad.nearest(x, z, meadowReach);
     if (!r) return false;
     const s = route.dist[samples[r.i]];
     return meadowRuns.some((m) => s >= m.fromM && s <= m.toM && r.d <= (m.reachM || 300));
@@ -719,7 +720,7 @@ export function* makeCityLandscapeJob(config, proj, index, route) {
     const openAt = (x, z) => {
       const c = landCell(x, z);
       if (c === LAND.water || c === LAND.pond || c === LAND.building || c === LAND.woods) return false;
-      const r = broad.nearest(x, z, Math.max(...meadowRuns.map((m) => m.reachM || 300)));
+      const r = broad.nearest(x, z, meadowReach);
       if (!r || ((c === LAND.paved || c === LAND.plaza || c === LAND.sand) && r.d > 14)) return false;
       const s = route.dist[samples[r.i]];
       return meadowRuns.some((m) => s >= m.fromM && s <= m.toM && r.d <= (m.reachM || 300));

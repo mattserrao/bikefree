@@ -164,6 +164,7 @@ export class StylizedTerrain {
     const fr = this.landscape.fieldRaster?.(), fields = fr && (() => {
       const tex = new THREE.DataTexture(fr.data, fr.w, fr.h, THREE.RGBAFormat);
       tex.magFilter = tex.minFilter = THREE.NearestFilter; tex.generateMipmaps = false; tex.needsUpdate = true;
+      this._fieldTex = tex;   // (freed in dispose())
       return { tex, box: [fr.x0, fr.z0, fr.cell] };
     })();
     this.groundMaterial = makeGroundMaterial(this.config.palette, this.config, this.farUniform, this.canopyUniform, this.uniforms, this.vista, this._vkAttr(), { noCut, ...(fields ? { fields } : {}) });
@@ -1453,6 +1454,7 @@ export class StylizedTerrain {
   }
   get loadingCount() { return this.stats.loading; }
   dispose() {
+    this._fieldTex?.dispose(); this._fieldTex = null;
     this._te?.dispose(); this._te = null;
     this.disposed = true;
     if (!this.group) return;   // [F30] (a build released before it began)

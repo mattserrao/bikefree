@@ -633,6 +633,7 @@ def build(cid):
         side = 1 if u_[0] * v_[1] - u_[1] * v_[0] > 0 else -1   # (left turn: the centre on the left)
         O_ = (A_[0] - u_[1] * R_ * side, A_[1] + u_[0] * R_ * side)
         k0, k1 = kc - int(round(T_ / 2)), kc + int(round(T_ / 2))
+        if k0 < 0 or k1 > len(r2) - 1: raise SystemExit(f'routeFillets: the fillet at {fl["lat"]},{fl["lon"]} runs off the line\'s ends')
         a0, a1 = math.atan2(A_[1] - O_[1], A_[0] - O_[0]), math.atan2(B_[1] - O_[1], B_[0] - O_[0])
         da = (a1 - a0 + math.pi) % (2 * math.pi) - math.pi
         for k in range(k0, k1 + 1):   # (the corner's 2 m points moved onto the arc, evenly)
