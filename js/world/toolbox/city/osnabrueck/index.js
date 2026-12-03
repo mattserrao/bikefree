@@ -6,7 +6,8 @@ import { endsModels } from './ends.js';
 import { eventModels } from './event.js';
 import { lakeModels } from './lake.js';   // [osn-v2a]
 import { westModels } from './west.js';   // [osn-v2b]
+import { townModels } from './town.js';   // [osn-v2c]
 
 export function osnabrueckModels(ctx) {
-  return { ...altstadtModels(ctx), ...gatesModels(ctx), ...endsModels(ctx), ...eventModels(ctx), ...lakeModels(ctx), ...westModels(ctx) };
+  return { ...altstadtModels(ctx), ...gatesModels(ctx), ...endsModels(ctx), ...eventModels(ctx), ...lakeModels(ctx), ...westModels(ctx), ...townModels(ctx) };
 }

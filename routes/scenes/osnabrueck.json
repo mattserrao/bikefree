@@ -321,6 +321,30 @@
       "lat": 52.2800184,
       "lon": 8.0265266,
       "name": "Gekippte Flächen (Benoit Tremsal, 2007)"
+    },
+    {
+      "model": "os_town_hbf",
+      "name": "Osnabrück Hauptbahnhof",
+      "lat": 52.2726259,
+      "lon": 8.0604941
+    },
+    {
+      "model": "os_town_tenge",
+      "name": "Haus Tenge",
+      "lat": 52.2770057,
+      "lon": 8.0410649
+    },
+    {
+      "model": "os_town_kanzlei",
+      "name": "Bischöfliche Kanzlei",
+      "lat": 52.2780233,
+      "lon": 8.0438152
+    },
+    {
+      "model": "os_town_buergergehorsam",
+      "name": "Bürgergehorsam",
+      "lat": 52.2795095,
+      "lon": 8.0396383
     }
   ],
   "signs": [],
@@ -402,7 +426,8 @@
     "models/osnabrueck/altstadt.json",
     "models/osnabrueck/ends.json",
     "models/osnabrueck/gates.json",
-    "models/osnabrueck/west.json"
+    "models/osnabrueck/west.json",
+    "models/osnabrueck/town.json"
   ],
   "views": [
     {
