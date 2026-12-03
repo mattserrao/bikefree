@@ -160,6 +160,15 @@ def from_city():
     #  pulled ~2 m under the DEM by the profile's end, and J1 taken whole from P[0] put a 2 m dip in the loop's end)
     out = P[:i1] + [(P[0][0], P[0][1], P[i1][2])] + P[i1 + 1:]
     out = out[:i2] + [P[-1]] + out[i2 + 1:]
+    # (J2 is passed twice on the way out — where the east loop starts and where it closes — and the two passes must be
+    #  one height there, or the junction planned on one covers the other: J2 at the stick's height either side of it,
+    #  and each pass eased onto it over its last / first EASE2 samples)
+    EASE2 = 6
+    h2 = (out[i2 - 1][2] + out[i2 + 1][2]) / 2
+    def ease(k, u): out[k] = (out[k][0], out[k][1], out[k][2] + (h2 - out[k][2]) * u)
+    for j in range(EASE2 + 1):
+        u = 1 - j / (EASE2 + 1)
+        ease(i2 - j, u); ease(i2 + j, u); ease(len(out) - 1 - j, u)
     back = out[i1:i2 + 1][::-1][1:]                                              # J2 … J1 (J2 once, at the turn)
     lap = out + back
     # (the lap's turn at J1: the stick comes back heading north-west and the lake loop leaves heading south, beside

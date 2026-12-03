@@ -231,6 +231,7 @@
   },
   "terrainGridFile": "routes/scenes/osnabrueck-terrain.grid.bin.gz",
   "cityData": "routes/scenes/osnabrueck-city.json",
+  "junctions": true,
   "season": "fall",
   "terrainBuild": {
     "gpx": "routes/parks/osnabrueck.gpx",
