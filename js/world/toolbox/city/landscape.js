@@ -20,6 +20,11 @@ import { riverfrontGroundJob } from './riverfront.js';   // [s1-riverfront]
 // [6.5] pond: hill water at its own level (the city data's "ponds", build_city.py): not the rivers' water
 export const LAND = { paved: 0, grass: 1, woods: 2, water: 3, building: 4, sand: 5, plaza: 6, outside: 7, yards: 8, pond: 9 };
 const LAND_COLORS = ['#8d8a84', '#77985a', '#4d6a3a', '#6c6a5e', '#7d786f', '#b5a684', '#b4ada0', '#6d8252', '#7c8c5f', '#6f7a58'];
+// [osn-v2b] scene `fields`: mid-October crops (sRGB): wheat or barley stubble, ploughed earth, maize stubble (straw on
+// earth), winter wheat just up (brown with a green haze), pasture, rough autumn grass (meadow), an orchard's grass, the Weltacker's beds and wood chips
+const FIELD_COLORS = { stubble: '#b09660', ploughed: '#6a4e36', maize: '#8c7650', sown: '#6c6a40', pasture: '#62843f', meadow: '#7c8244', orchard: '#6c8446', weltacker: '#76683f' };
+const FIELD_RGB = Object.fromEntries(Object.entries(FIELD_COLORS).map(([k, c]) => [k, [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16))]));
+const FIELD_HEX = (rgb, f) => '#' + rgb.map((v) => Math.max(0, Math.min(255, Math.round(v * f))).toString(16).padStart(2, '0')).join('');
 /** [6.5] (F131) How a pond's bank is built, by kind: `rim` the bank's top over the water, `wall` a stone edge (a
  *  reservoir's or a basin's coping) rather than a sloping earth bank. */
 export const POND_KINDS = {
@@ -621,6 +626,31 @@ export function* makeCityLandscapeJob(config, proj, index, route) {
     }
     return set;
   })() : null;
+  // [osn-v2b] scene `fields`: { list: [{ osm, crop, ring: [[lat, lon]…] }], why } — the map's farmland and meadows drawn
+  // as fields in their autumn crop instead of the lawn colour of the land grid's "grass": the ground's colour inside each
+  // ring (FIELD_COLORS) and no kit trees or shrubs in them (the fields' hedges and tree rows are the hero's, osnabrueck/
+  // west.js, which reads fieldAt). No `fields`: nothing changes
+  const fieldList = (config.fields?.list || []).map((f, k) => {
+    const ring = f.ring.map(([la, lo]) => proj.toLocal(la, lo));
+    let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+    for (const q of ring) { x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x); z0 = Math.min(z0, q.z); z1 = Math.max(z1, q.z); }
+    return { ...f, k, ring, bb: [x0, x1, z0, z1], tone: .93 + .14 * (((h) => h - Math.floor(h))(Math.sin((f.osm || k) * 1.731) * 43758.5)) };
+  });
+  const fieldAt = fieldList.length ? (x, z) => {
+    for (const f of fieldList) {
+      if (x < f.bb[0] || x > f.bb[1] || z < f.bb[2] || z > f.bb[3]) continue;
+      let inside = false; const r = f.ring;
+      for (let i = 0, j = r.length - 1; i < r.length; j = i++) if ((r[i].z > z) !== (r[j].z > z) && x < (r[j].x - r[i].x) * (z - r[i].z) / (r[j].z - r[i].z) + r[i].x) inside = !inside;
+      if (inside) return f;
+    }
+    return null;
+  } : null;
+  const fieldColor = fieldAt ? (x, z) => {
+    const f = fieldAt(x, z), base = f && FIELD_RGB[f.crop];
+    if (!base) return null;
+    const n = .94 + .12 * (((h) => h - Math.floor(h))(Math.sin(x * .0731 + z * .1173) * 24634.6) * .5 + .5 * Math.sin(x * .021 + z * .017 + f.k));
+    return FIELD_HEX(base, f.tone * n);
+  } : null;
   const L = {
     kind: 'city', city: true, data, decoded: D, level, wallAt, shoreWalls, outer: OW && { x0: T.x0, z0: T.z0, x1: T.x1, z1: T.z1, water: outerWater, mask: OW }, hasOcean: false, coastSide: 1,
     coast: [{ x: -1e5, z: 0 }, { x: -1e5, z: 1 }], coastX: () => -1e5, inlandAt: () => 1e4,
@@ -629,9 +659,10 @@ export function* makeCityLandscapeJob(config, proj, index, route) {
     heightAt, baseHeight, terrainAt, bridgeAt, waterLevelAt, landAt: landCell, waterAt, routeKindAt, routeBridges, broad,
     isWater: (x, z, height) => (waterAt(x, z) > .35 && height < level + .6) || (((pd) => !!pd && height < pd.p.level + .6)(pondAt(x, z))),
     ponds: D.ponds, pondAt,   // [6.5] (F131) hill water at its own level
-    colorAt: (x, z) => LAND_COLORS[landCell(x, z)] || null,
+    colorAt: fieldColor ? (x, z) => fieldColor(x, z) || LAND_COLORS[landCell(x, z)] || null : (x, z) => LAND_COLORS[landCell(x, z)] || null,
+    ...(fieldAt ? { fieldAt, fields: fieldList } : {}),   // [osn-v2b] scene fields
     /** Trees and shrubs from the shared kit grow only in parks, woods and the hills beyond. */
-    canPlant: (x, z) => { const c = landCell(x, z); return c === LAND.woods || c === LAND.outside || (c === LAND.grass && ((x * 13 + z * 7) & 3) === 0) || (c === LAND.yards && yardTree(x, z)); },   // [s4-section] yards
+    canPlant: (x, z) => { if (fieldAt && fieldAt(x, z)) return false; const c = landCell(x, z); return c === LAND.woods || c === LAND.outside || (c === LAND.grass && ((x * 13 + z * 7) & 3) === 0) || (c === LAND.yards && yardTree(x, z)); },   // [s4-section] yards
     ...(fineCells ? { fineGroundAt: (x, z) => fineCells.has(`${Math.floor(x / 96)},${Math.floor(z / 96)}`) } : {}),
     routeDist, streetAt, streetsNear, groundClearPoints,   // [w2-align] groundClearPoints, groundDrapeFixed/Last
     // the route's bank and verge (not under its bridges and viaducts, 10 m in from their ends: the ground there is the streets' below)

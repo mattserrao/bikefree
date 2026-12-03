@@ -4,7 +4,8 @@ import { altstadtModels } from './altstadt.js';
 import { gatesModels } from './gates.js';
 import { endsModels } from './ends.js';
 import { eventModels } from './event.js';
+import { westModels } from './west.js';
 
 export function osnabrueckModels(ctx) {
-  return { ...altstadtModels(ctx), ...gatesModels(ctx), ...endsModels(ctx), ...eventModels(ctx) };
+  return { ...altstadtModels(ctx), ...gatesModels(ctx), ...endsModels(ctx), ...eventModels(ctx), ...westModels(ctx) };
 }
