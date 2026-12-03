@@ -1,15 +1,22 @@
-"""Long Valley's Blender kit helpers (Project doc claude/long-valley-plan.md §4): build hero models with bpy, export
-them as a vertex-colour kit ("bikefree-scenery-1", js/world/toolbox/city/longvalley/kit.js) with three LODs each.
+"""Osnabrück's Blender kit helpers (docs/osnabrueck/AGENTS.md), copied from Long Valley's (tools/blender/longvalley/kitlib.py):
+build hero models with bpy, export them as a vertex-colour kit ("bikefree-scenery-1", js/world/toolbox/city/kit-loader.js)
+with three LODs each (<name>, <name>-lod1, <name>-lod2). Owned by work package A (altstadt); the other packages import it.
+
+Added for Osnabrück: `Mesh`, a face-coloured mesh builder for architecture (walls, roofs, windows, buttresses as
+polygons: one bpy object per asset and LOD, colours per face corner), the geo helpers `geo_frame` / `ring_local`
+(the app's equirectangular local frame, js/world/toolbox/core/geo.js), and `export_lods` (an explicit object list per
+LOD, for buildings, where a decimator would only wreck the walls).
 
 Run a kit script with Blender itself, or with a Python 3.11 that has the Blender module (pip install bpy==5.0.1) — the
 npm scripts take that interpreter from $BLENDER_PY:
-    blender --background --python tools/blender/longvalley/<area>.py
-    $BLENDER_PY tools/blender/longvalley/<area>.py
+    blender --background --python tools/blender/osnabrueck/<area>.py
+    $BLENDER_PY tools/blender/osnabrueck/<area>.py
 
     import kitlib as K
     K.reset()
     o = K.box((0, 0, 0), (2, 2, 6), '#e8e1d2')            # Blender coords: Z up, metres
-    K.export('models/longvalley/coast.json', {'lighthouse': [o, …]}, lods=(1.0, .35, .1))
+    K.export('models/osnabrueck/<area>.json', {'os_<area>_thing': [o, …]}, lods=(1.0, .35, .1))
+    K.export_lods('models/osnabrueck/<area>.json', {'os_<area>_thing': ([lod0 objects], [lod1], [lod2])})
 
 Axes: Blender is Z up; the kit is written Y up (three.js): (x, y, z) → (x, z, -y). So a model's +Y in Blender is −Z
 in the world (north on the map, if placed with yaw 0: the world's local frame has −Z north).
@@ -209,6 +216,115 @@ def export(path, assets, lods=(1.0, .35, .1), scale=50, note=''):
 
 def save_blend(path):
     """Keep the .blend (for hand refinement) — under tools/.cache, not committed."""
-    full = os.path.join(ROOT, 'tools', '.cache', 'longvalley', 'blend', path)
+    full = os.path.join(ROOT, 'tools', '.cache', 'osnabrueck', 'blend', path)
     os.makedirs(os.path.dirname(full), exist_ok=True)
     bpy.ops.wm.save_as_mainfile(filepath=full)
+
+
+# ---------------------------------------------------------------- Osnabrück additions
+EARTH_R = 6378137.0
+
+
+def geo_frame(lat0, lon0, lat_ref=None):
+    """lat/lon → local metres about (lat0, lon0): x east, y north (Blender). The app's frame (js/world/toolbox/core/geo.js)
+    is x east, z south, equirectangular about the city origin; lat_ref: that origin's latitude (the cos factor)."""
+    k = EARTH_R * math.pi / 180
+    kx = k * math.cos(math.radians(lat_ref if lat_ref is not None else lat0))
+    return lambda lat, lon: ((lon - lon0) * kx, (lat - lat0) * k)
+
+
+def ring_local(frame, ring):
+    """A closed lat/lon ring → [(x, y)] counter-clockwise (seen from above), without the repeated last point."""
+    pts = [frame(la, lo) for la, lo in ring]
+    if len(pts) > 2 and math.dist(pts[0], pts[-1]) < 1e-6: pts = pts[:-1]
+    a = sum(pts[i][0] * pts[(i + 1) % len(pts)][1] - pts[(i + 1) % len(pts)][0] * pts[i][1] for i in range(len(pts)))
+    return pts if a > 0 else pts[::-1]
+
+
+class Mesh:
+    """A face-coloured polygon soup (Z up, metres): build walls, roofs and trim as faces, then make one bpy object.
+    Faces are flat-shaded (their own normal); colours are per face (sRGB 0..1 or '#hex'), written to a corner 'Col'."""
+
+    def __init__(self, name='mesh'):
+        self.name = name; self.v = []; self.f = []; self.c = []
+
+    def face(self, pts, col):
+        """A planar polygon, counter-clockwise seen from its front."""
+        if len(pts) < 3: return
+        i0 = len(self.v)
+        self.v.extend(tuple(map(float, p)) for p in pts)
+        self.f.append(tuple(range(i0, i0 + len(pts))))
+        self.c.append(rgb(col) if isinstance(col, str) else tuple(col))
+
+    def tri_fan(self, pts, col):
+        """A non-convex-safe polygon as triangles (ear clipping in its own plane)."""
+        for t in triangulate(pts): self.face(t, col)
+
+    def quad(self, a, b, c, d, col): self.face([a, b, c, d], col)
+
+    def merge(self, other):
+        for f, c in zip(other.f, other.c): self.face([other.v[i] for i in f], c)
+
+    def tris(self):
+        return sum(len(f) - 2 for f in self.f)
+
+    def obj(self):
+        o = from_pydata(self.v, self.f, '#ffffff', self.name)
+        me = o.data
+        attr = me.color_attributes.new('Col', 'FLOAT_COLOR', 'CORNER')
+        for poly in me.polygons:
+            col = self.c[poly.index]
+            for li in poly.loop_indices: attr.data[li].color = (col[0], col[1], col[2], 1)
+        return o
+
+
+def _plane_basis(pts):
+    """An orthonormal (u, v, n) for a planar polygon (Newell's normal)."""
+    n = Vector((0, 0, 0))
+    for i in range(len(pts)):
+        a, b = Vector(pts[i]), Vector(pts[(i + 1) % len(pts)])
+        n += Vector(((a.y - b.y) * (a.z + b.z), (a.z - b.z) * (a.x + b.x), (a.x - b.x) * (a.y + b.y)))
+    n = n.normalized() if n.length > 1e-12 else Vector((0, 0, 1))
+    u = (Vector((1, 0, 0)) if abs(n.x) < .9 else Vector((0, 1, 0))).cross(n).normalized()
+    return u, n.cross(u), n
+
+
+def triangulate(pts):
+    """Ear clipping of a simple planar polygon (counter-clockwise about its normal): a list of triangles."""
+    if len(pts) <= 3: return [pts] if len(pts) == 3 else []
+    u, v, n = _plane_basis(pts)
+    P = [(Vector(p).dot(u), Vector(p).dot(v)) for p in pts]
+    idx = list(range(len(pts))); out = []
+    cross = lambda o, a, b: (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
+    guard = 0
+    while len(idx) > 3 and guard < 10000:
+        guard += 1
+        for k in range(len(idx)):
+            i0, i1, i2 = idx[k - 1], idx[k], idx[(k + 1) % len(idx)]
+            if cross(P[i0], P[i1], P[i2]) <= 1e-12: continue
+            if any(j not in (i0, i1, i2) and cross(P[i0], P[i1], P[j]) >= 0 and cross(P[i1], P[i2], P[j]) >= 0 and cross(P[i2], P[i0], P[j]) >= 0 for j in idx): continue
+            out.append([pts[i0], pts[i1], pts[i2]]); idx.pop(k); break
+        else: break
+    if len(idx) == 3: out.append([pts[i] for i in idx])
+    return out
+
+
+def export_lods(path, assets, scale=50, note=''):
+    """Write the kit with explicit LODs: assets name → (lod0 objects, lod1 objects, lod2 objects) (a level may be
+    None: then it repeats the one before). Returns {key: triangles}."""
+    out = {'format': 'bikefree-scenery-1', 'positionScale': scale, 'note': note, 'assets': {}}
+    stats = {}
+    for name, levels in assets.items():
+        prev = None
+        for k, objs in enumerate(levels):
+            objs = objs if objs is not None else prev
+            prev = objs
+            P, N, C = _triangles(objs, 1.0)
+            key = name if k == 0 else f'{name}-lod{k}'
+            out['assets'][key] = _pack(P, N, C, scale)
+            stats[key] = len(P) // 3
+    full = os.path.join(ROOT, path)
+    os.makedirs(os.path.dirname(full), exist_ok=True)
+    json.dump(out, open(full, 'w'), separators=(',', ':'))
+    print(f'  kit {path}: ' + ', '.join(f'{k} {v}' for k, v in stats.items()) + f' tris · {os.path.getsize(full) / 1e6:.2f} MB')
+    return stats

@@ -107,8 +107,8 @@ export class CityScene {
     this.chunks = new Map();          // key → {buildings, streets, ...} meshes
     // [osnabrueck] the scene's Blender kits ("kits": models/<id>/*.json, bikefree-scenery-1 with LODs): fetched now,
     // waited for before the heroes (which place them: city.kits.get(name), appendKit — toolbox/city/kit-loader.js)
-    this.kits = route.scene?.kitSet || null;   // (loaded with the scene: js/routes.js loadRouteScene)
-    if (!this.kits && route.scene?.kits?.length) import('./kit-loader.js').then(({ loadKits }) => loadKits(route.scene.kits)).then((k) => { this.kits = k; this.disposables.add(k); }, () => { this.kits = { get: () => null, names: [] }; });
+    this.kits = null;
+    this._kitsP = route.scene?.kits?.length ? import('./kit-loader.js').then(({ loadKits }) => loadKits(route.scene.kits)).then((k) => { this.kits = k; this.disposables.add(k); }, () => { this.kits = { get: () => null, names: [] }; }) : null;
     this.streets = yield* cityStreetsJob(this.landscape, this.index, this.route);
     yield* this._decodeBuildingsJob();
     this._materials();
@@ -129,7 +129,9 @@ export class CityScene {
     if (due()) yield;
     this.landmarks = buildLandmarks(this);
     if (due()) yield;
-    while (route.scene?.kits?.length && !this.kits) yield;   // [osnabrueck] the kits (fetched since the job began)
+    // [osnabrueck] the kits (fetched since the job began): a wait the job's runner settles (runSlice, or the at-once build in
+    // stylized-terrain.js, which awaits it) — a plain `yield` here spun forever when the build ran straight through (drain)
+    while (this._kitsP && !this.kits) yield { wait: this._kitsP };
     this.heroes = buildHeroes(this);
     this.landscape.landmarks.push(...this.heroes.landmarks);   // postcard views for the scenic camera
     { const plant = this.landscape.canPlant; if (plant && this.heroes.zones?.length) this.landscape.canPlant = (x, z) => plant(x, z) && !this.heroes.covers(x, z, 3); }   // [7.7] no woods on the heroes

@@ -87,11 +87,11 @@ export function endsModels(ctx) {
   const wet = (x, z) => L.waterAt(x, z) > .5 || !!L.pondAt?.(x, z);
   const roadD = (x, z) => index.nearest(x, z, 600)?.d ?? Infinity;   // (from the road: the LOD a kit piece is drawn at)
   /** A kit piece: LOD by its distance from the route (the rider's), at (x, y, z) turned yaw. */
-  const kit = (name, x, y, z, yaw = 0, s = 1) => {
+  const kit = (name, x, y, z, yaw = 0, s = 1, lodM = 170) => {
     const K = city.kits; if (!K) return;
     const d = roadD(x, z);
-    const g = (d > 450 && K.get(`${name}-lod2`)) || (d > 170 && K.get(`${name}-lod1`)) || K.get(name);
-    if (g) { stats.tris += appendKit(S, g, placeAt(x, y, z, yaw, s)); stats.kits++; }
+    const g = (d > lodM * 2.6 && K.get(`${name}-lod2`)) || (d > lodM && K.get(`${name}-lod1`)) || K.get(name);
+    if (g) { stats.tris += appendKit(S, g, placeAt(x, y, z, yaw, s)); stats.kits++; (stats.byKit ||= {})[name] = (stats.byKit[name] || 0) + 1; }
   };
   const northTo = (dx, dz) => Math.atan2(-dx, -dz);   // a kit's north (Blender +Y, −Z here) turned toward (dx, dz)
   const frontTo = (dx, dz) => Math.atan2(dx, dz);     // a kit's front (Blender −Y, +Z here) turned toward (dx, dz)
@@ -113,7 +113,7 @@ export function endsModels(ctx) {
   const take = (ll, r = 6) => {
     const q = local(ll[0], ll[1]); let best = null, bd = r;
     for (const b of city.buildings) {
-      if (b.hero || Math.abs(b.bb[0] - q.x) > 200 || Math.abs(b.bb[2] - q.z) > 200) continue;
+      if (Math.abs(b.bb[0] - q.x) > 200 || Math.abs(b.bb[2] - q.z) > 200) continue;
       const c = centroid(b.ring), d = Math.hypot(c.x - q.x, c.z - q.z);
       if (d < bd) { bd = d; best = b; }
     }
@@ -180,28 +180,37 @@ export function endsModels(ctx) {
         const dx = r ? q.x - index.xs[r.i] : 1, dz = r ? q.z - index.zs[r.i] : 0;
         kit('os_ends_bench', q.x, H(q.x, q.z), q.z, frontTo(dx, dz));
       }
-      // reeds: along the shore wherever the path runs within 40 m of the water, in clumps a little way into it
-      let n = 0;
-      for (let s = 4; s < Math.min(2940, turn); s += 6) {
+      // reeds: along the visible shore (where the drawn ground goes under the water: the map's water reaches the path
+      // across the lake's bank at ~1.3 km, the bank's lawn over it) wherever the path runs within 45 m of it, in clumps
+      // at the waterline, a few sandstone riprap stones among them
+      let n = 0, rocks = 0;
+      const shows = (x, z) => { if (!wet(x, z)) return false; const lv = L.waterLevelAt(x, z); return Number.isFinite(lv) && H(x, z) < lv + .05; };
+      for (let s = 3; s < Math.min(2940, turn); s += 5) {
         const a = at(s);
         for (const side of [-1, 1]) {
-          if (hash(s * 1.7 + side) < .42) continue;
-          let prev = false;
-          for (let o = SHOULDER + .5; o <= 40; o += 1.5) {
-            const x = a.c.x + a.rx * side * o, z = a.c.z + a.rz * side * o, now = wet(x, z);
-            if (now && !prev && o > SHOULDER + 1) {
-              const j = 1.2 + hash(s + o) * 2.2, rx = x + a.rx * side * j + a.fx * (hash(s * 3) - .5) * 4, rz = z + a.rz * side * j + a.fz * (hash(s * 3) - .5) * 4;
-              if (!busy.some((b) => Math.hypot(rx - b.x, rz - b.z) < b.r) && wet(rx, rz)) {
-                const lv = L.waterLevelAt(rx, rz);
-                kit('os_ends_reeds', rx, (Number.isFinite(lv) ? lv : level) - .05, rz, hash(s + side * 7) * 6.3, .8 + hash(s * 5 + side) * .5);
-                n++;
+          if (hash(s * 1.7 + side) < .3) continue;
+          for (let o = SHOULDER + .8; o <= 45; o += 1) {
+            const x = a.c.x + a.rx * side * o, z = a.c.z + a.rz * side * o;
+            if (!shows(x, z)) continue;
+            const j = .4 + hash(s + o) * 2.0, sl = (hash(s * 3 + side) - .5) * 3;
+            const rx = x + a.rx * side * j + a.fx * sl, rz = z + a.rz * side * j + a.fz * sl;
+            if (!busy.some((b) => Math.hypot(rx - b.x, rz - b.z) < b.r) && roadD(rx, rz) > SHOULDER + .8) {
+              const lv = L.waterLevelAt(rx, rz), y = (Number.isFinite(lv) ? lv : level) - .05;
+              kit('os_ends_reeds', rx, y, rz, hash(s + side * 7) * 6.3, .8 + hash(s * 5 + side) * .5, 22);   // (past 22 m off the road: the lighter clump)
+              n++;
+              if (hash(s * 9 + side) < .18) {   // riprap: two or three blocks laid at the waterline, a little inshore
+                for (let k = 0; k < 2 + (hash(s + 1) < .5); k++) {
+                  const t = (k - 1) * 1.3, qx = x - a.rx * side * .6 + a.fx * (t - sl * .3), qz = z - a.rz * side * .6 + a.fz * (t - sl * .3);
+                  if (roadD(qx, qz) < SHOULDER + .8) continue;
+                  kit('os_ends_echo', qx, y - .25, qz, hash(s + k) * 6.3, .32 + hash(s * 2 + k) * .12, 15); rocks++;
+                }
               }
-              break;
             }
-            prev = now;
+            break;
           }
         }
       }
+      stats.rocks = rocks;
       stats.reeds = n;
     },
 
@@ -312,7 +321,10 @@ export function endsModels(ctx) {
             S.color('#33373a'); S.beam(P(prev.q, prev.top + 1.12), P(q, top + 1.12), .06, .06);
             if (Math.round(s) % 4 === 0) S.beam(P(q, top), P(q, top + 1.15), .06, .06);
           }
-          prev = { q, top, bot };
+          // the path's own slab on the wall, under the whole road (across the Schlagvorder Straße's arch the path is on
+          // no mapped bridge, and the girder decks are narrower than the road): its edges stand on something
+          if (prev) { S.color('#9c968c'); S.beam(V(prev.c.x, prev.c.y - .42, prev.c.z), V(a.c.x, a.c.y - .42, a.c.z), ROAD_WIDTH + 2.2, .6); }
+          prev = { q, top, bot, c: a.c };
         }
       }
       // the Schlagvorder Straße's arch bridge: its two spandrel faces over the river (sandstone, a segmental arch)
