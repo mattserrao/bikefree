@@ -949,6 +949,7 @@ function makeKit({ oldGrowth = false, park = false, bushes = false, desert = fal
       species[name] = { h: o.H, r: o.R, variants: o.turn.map((turn, v) => [0, 1, 2].map((lod) => grow(4701 + k * 41 + v * 9, o, lod, turn))), turn: o.turn, forest: true };
     }
     if (park) for (const [name, o] of Object.entries(PARK_SPECIES)) {
+      if (!want(name)) continue;   // ([osn-v3] a map planting a few of them: Osnabrück's town trees; NYC passes no `only`)
       const k = Object.keys(PARK_SPECIES).indexOf(name);
       species[name] = { h: o.H, r: o.R, variants: o.turn.map((turn, v) => [0, 1, 2].map((lod) => grow(4901 + k * 43 + v * 11, o, lod, turn))), turn: o.turn };
     }
