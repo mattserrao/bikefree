@@ -204,3 +204,54 @@ Built in `js/world/toolbox/city/osnabrueck/art.js` and the kit `tools/blender/os
   - *Windspiel* (node 2498462286): no artist, photo or description found.
   - *Rohrbruchbrunnen / Der Spezialist* ("Till Ossenbrügge", Hans Gerd Ruwe, 1984, bronze; nodes 3775372997, 11483248185): no photo or description found.
   - Also passed, not on this package's list and not built: "o.T." (Holger Voigts, 1990, node 4983784456), the Adolf Reichwein bust (node 14348639055), the Mahnmal Peter Hamel (node 11357262490).
+
+## Felix Schoeller and the east loop (package F)
+
+- **The campus detour (~15.10–15.73 km)** (tools/build_osnabrueck.py DETOURS 'east'; tools/city/osnabrueck.json syntheticWays, routeFillets, routeCurves)
+  - Description: off Burg Gretesch (K 18) at the works' main gate (OSM way 131923363, gatehouse 131923370), across the gate forecourt, down the lane through the Schoeller lawn (not mapped: traced on Esri World Imagery z19–z20; the lane with granite kerbs and lawn either side is in felix-schoeller.com's 2024 visit photo), through the yard between the old stone block and the mill tower, along the works road on the mill's east front (way 131923375), down the long hall's east side (way 131923379) to its south yard, across the siding onto the path south of the works (way 396480715).
+  - Sources:
+    - https://www.openstreetmap.org/way/131923363
+    - https://www.openstreetmap.org/way/131923375
+    - https://www.openstreetmap.org/way/131923379
+    - https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer (z18–z21 tiles round 52.2745, 8.1190)
+- **The mill** (os_schoeller_store, _silos, _pmhall, _longhall, _mill, _mill1–8, _boiler, _sheds; tools/blender/osnabrueck/schoeller.py)
+  - Description: the OSM outlines (ways 131922721, 131922726, 131922725, 131922720, 802399052, 131922722–131922724; no heights or levels mapped) built as blocks square to the mill's own grid (29.5°). Heights and claddings read off the oblique aerial (against the 4-storey office wing, ~16 m): the white high-bay store ~28 m with roof lights, the paper-machine halls ~18 m with raised vent monitors (the steam on the aerial), the long finishing hall to the south ~13 m with its green-grey roof, the older white-rendered blocks along Burg Gretesch with rows of windows, the boiler house under the chimney, a group of 8 silos at the north-west yard. Two paper machines (PM 1 and PM 15) and the site's figures: felix-schoeller.com careers page; the UVP notice. Heights are estimates (no published figures found).
+  - Sources:
+    - https://commons.wikimedia.org/wiki/File:Felix_Schoeller_Osnabr%C3%BCck_aerial.jpg
+    - https://careers.felix-schoeller.com/discover-us/sites/osnabrueck
+    - https://www.uvp-verbund.de/documents-ige-ng/igc_ni/6BE56354-EAFA-4DAD-9BBE-8443442E73D5/Feststellung_nach_%C2%A7_5_UVPG.pdf
+    - https://aerialphotosearch.com/info/aerial-photos/building-production-halls-premises-felix-schoeller-holding-gmbh-osnabrueck-state-lower-saxony-253213.html (caption only)
+- **The chimney** (os_schoeller_chimney, OSM node 3152695261)
+  - Description: red-brown brick, round, tapering, a gallery ring about two thirds up and a light concrete band and cap at its head (the 2024 visit photo; the Esri z20 tile shows the ring and the head). 60 m, scaled on the oblique aerial (no published height found).
+  - Sources:
+    - https://www.openstreetmap.org/node/3152695261
+    - https://www.felix-schoeller.com/en/news/press/press-releases/detail/minister-president-stephan-weil-has-visited-felix-schoeller-in-osnabrueck (photo APA09516)
+- **The mill tower** (os_schoeller_tower, 52.274923, 8.119460: its round top on the Esri z20 tile)
+  - Description: "das Firmenlogo der Felix Schoeller Gruppe … von einem Abbild des Mühlenturms einer ehemaligen Windmühle auf dem Gelände der Papierfabrik geziert" (de.wikipedia). The 2024 visit photo shows it from the lawn lane beside the chimney: a tapering round tower of grey rubble stone, small square windows, a cornice and a dark green lantern with a small dome and rod. No sails and no gallery. Taken as "the Schoeller tower". Height ~17 m to the cornice, ~21.6 m to the lantern's top: an estimate from the photo.
+  - Not modelled: a separate "Gretescher Turm" near 52.2693, 8.1215. In OSM that name belongs only to bus stops and the street "Am Gretescher Turm"; the Esri aerial shows houses and a filling station there; de.wikipedia says the Gretescher Turm "ebenfalls heute nicht mehr vorhanden ist". No photo found.
+  - Sources:
+    - https://de.wikipedia.org/wiki/Darum-Gretesch-L%C3%BCstringen
+    - https://commons.wikimedia.org/wiki/File:Tsg_burg_gretesch_logo.jpg (the tower in the arms)
+- **The offices, Burg Gretesch 1** (os_schoeller_offices)
+  - Description: the curved four-storey wing round the lawn (white panels, ribbon windows, the ground floor glazed and set back on columns), the six-storey tower block at the lawn's south corner (horizontal louvres, entrance canopy), the straight four-storey wing beyond. From the "Verwaltung" photo and the aerials; outlines from OSM 131922721.
+  - Sources:
+    - https://careers.felix-schoeller.com/fileadmin/_processed_/d/6/csm_Verwaltung_OS_quer_15_4950_20158e4ebd.jpg
+- **The gate and the works fire station** (os_schoeller_gate)
+  - Description: the gatehouse (OSM 131923370: a hipped tile roof and its flat wing, on the Esri z20 tile) and the Werkfeuerwehr (OSM node 1912121710 "Werkfeuerwehr Schoeller", ref 94-1; building way 184212364): two storeys with three bay doors to the works road. The gate's barriers stand open for the event and are not drawn. The round planter on the gate's wedge lies under the ride's road.
+  - Sources:
+    - https://www.openstreetmap.org/node/1912121710
+    - https://www.openstreetmap.org/way/131923370
+- **The Schoeller lawn** (os_schoeller_lawn, OSM leisure=park 309936990)
+  - Description: the cross path lined with clipped box balls, the narrow diagonal path, four gravel circles with box balls, about ten broadleaf trees (Esri z20 and z19 tiles of two dates; the "Verwaltung" photo shows the box ball in its gravel ring and the trees).
+  - Flags: no flagpoles appear on any photo or aerial found: the Esri z20 tiles at 9 cm (spring, long shadows) and z19 (summer); the Wikimedia oblique aerial; the company's site and press photos. None are modelled.
+- **Burg Gretesch** (not modelled)
+  - Description: a moated castle (late 13th to late 15th century) on a raised platform 16–18 × 20–23 m, its moat widened to 15 m, a 25 × 30 m outer bailey to the north. It was levelled; at most "einzelne Bodenwellen in der Nähe der Papierfabrik" remain. The ruin of a tower stands on an island in the nearby mill pond (OSM water relation 1490653), with no description or photo. Location 52.275904, 8.122471: in the wood east of Burg Gretesch (K 18), about 160 m east of the lawn.
+  - Sources:
+    - EBIDAT 5867 (https://www.ms-visucom.de/cgi-bin/ebidat.pl?id=5867)
+    - https://de.wikipedia.org/wiki/Darum-Gretesch-L%C3%BCstringen
+- **The Gretescher Steine** (os_schoeller_steine, OSM node 56979170, ~15.88 km, ~110 m off)
+  - Description: a passage grave, Sprockhoff no. 920, of the Funnel Beaker culture (3500–2800 BC). The chamber is 10 m long and 2.5 m wide, oriented south-west to north-east, on a bend of the Belmer Bach about 4 m above the brook. Its north-east end was probably undercut by the brook and collapsed ("hätte dann sechs Decksteine besessen"). The photos show the south-west capstone still on two uprights, the others slid and tilted along the chamber, and buff sandstone erratics with moss in a beech and oak wood on bare earth and leaf litter.
+  - Sources:
+    - https://de.wikipedia.org/wiki/Gretescher_Steine
+    - https://commons.wikimedia.org/wiki/File:20180717_Gretescher_Steine_1.jpg (also _2, _3, _4, _5, _7, _8)
+    - https://commons.wikimedia.org/wiki/File:Gretescher_steine_10.jpg
