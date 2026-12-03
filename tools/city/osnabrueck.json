@@ -36,7 +36,40 @@
       "follow": {
         "gpx": "tools/osnabrueck/matched.gpx",
         "fromM": 0,
-        "toM": 16887
+        "toM": 17102,
+        "via": [
+          [
+            52.27224,
+            8.05812
+          ],
+          [
+            52.27245,
+            8.05881
+          ],
+          [
+            52.27257,
+            8.05969
+          ],
+          [
+            52.27267,
+            8.05999
+          ],
+          [
+            52.27229,
+            8.05987
+          ],
+          [
+            52.27205,
+            8.05971
+          ]
+        ],
+        "hold": [
+          [
+            10384,
+            10805
+          ]
+        ],
+        "why_hold": "the Hauptbahnhof detour (3 Dec) adds 421 m to the matched line: held out of the 250 m waypoint grid so the rest of the line is followed exactly as before"
       },
       "why": "the ride's line is tools/build_osnabrueck.py's (the user's run, BRouter-matched): followed street by street, the outbound leg only (lake loop, stick, east loop); the way back retraces the stick (catalog retrace)"
     }

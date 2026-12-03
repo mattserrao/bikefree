@@ -38,7 +38,16 @@ MAX_DEV_M = 30        # the matched line must stay this close to the run
 PROFILES = ('trekking', 'shortest', 'hiking-mountain')
 # (user, 2 Dec: "Modify to go past the Dom too") off the run on purpose: run points SKIP replaced by VIA — from the
 #  Marktplatz on east into the Domhof, past the Dom's west front and the Theater, back onto the run on its way south
-DETOURS = {'stick': [{'skip': (360, 370), 'via': [(52.27772, 8.04418), (52.27697, 8.04460), (52.27702, 8.04530), (52.27651, 8.04541)]}]}
+DETOURS = {'stick': [{'skip': (360, 370), 'via': [(52.27772, 8.04418), (52.27697, 8.04460), (52.27702, 8.04530), (52.27651, 8.04541)]},
+                     # (user, 3 Dec: "Ride past the front please") off the Hase path at the Konrad-Adenauer-Ring, up
+                     #  Heinrich-Heine-Straße and the Rad-Boulevard onto Theodor-Heuss-Platz, along the forecourt
+                     #  walk before the Hauptbahnhof's entrance, and down the Bruchstraße cycle path to the river
+                     #  path before the rail underpass (up one street, down another 60–80 m east: no doubling back)
+                     #  (BRouter won't cross the forecourt — a pedestrian and bus square — so the line is drawn
+                     #   through the vias as given, 'direct'; build_city's follow leg then routes it on the square's
+                     #   ways; tools/city/osnabrueck.json "via" pins it there)
+                     {'skip': (520, 529), 'direct': True,
+                      'via': [(52.27224, 8.05812), (52.27245, 8.05881), (52.27257, 8.05969), (52.27267, 8.05999), (52.27229, 8.05987), (52.27205, 8.05971), (52.27150, 8.05935)]}]}
 #  (the Domhof before the Dom's west towers, Kleine Domsfreiheit along its south flank, Schwedenstraße past the
 #   Theater's east side, onto the run again at Nikolaiort)
 
@@ -83,7 +92,7 @@ def waypoints(run, i0, i1, detours=()):
         acc += bpr.haversine(run[i - 1], run[i])
         d = next((d for d in detours if d['skip'][0] <= i <= d['skip'][1]), None)
         if d:   # (the run's own waypoint grid kept either side: the matching elsewhere doesn't move)
-            if i == d['skip'][0]: out += [(la, lo, True) for la, lo in d['via']]
+            if i == d['skip'][0]: out += [(la, lo, 'direct' if d.get('direct') else True) for la, lo in d['via']]
             if acc >= WP_M: acc = 0.0
             continue
         if acc >= WP_M or i == i1 or any(i == d['skip'][0] - 1 or i == d['skip'][1] + 1 for d in detours):
@@ -100,6 +109,11 @@ def match(run, name, i0, i1):
     for k in range(len(wps) - 1):
         best = None
         forced = wps[k][2] or wps[k + 1][2]
+        if wps[k][2] == 'direct' and wps[k + 1][2] == 'direct':   # (a drawn detour: the straight leg, every ~3 m)
+            a, b = wps[k][:2], wps[k + 1][:2]; n = max(1, int(bpr.haversine(a, b) / 3))
+            leg = [(a[0] + (b[0] - a[0]) * t / n, a[1] + (b[1] - a[1]) * t / n) for t in range(n + 1)]
+            line += leg if not line else leg[1:]
+            continue
         for prof in (('shortest',) + PROFILES if forced else PROFILES):   # (a detour: the shortest way between its vias)
             leg = brouter(f'{name}-{k}', [w[:2] for w in wps[k:k + 2]], prof)
             dev = max_dev(leg, [w[:2] for w in wps[k:k + 2]]) if forced else max_dev(leg, ref)
