@@ -261,6 +261,18 @@
       "lat": 52.2732056,
       "lon": 8.042836,
       "name": "St. Katharinen"
+    },
+    {
+      "model": "os_lake_landwehr",
+      "name": "Eversburg Landwehr (bank and ditch)",
+      "lat": 52.2909,
+      "lon": 7.9877
+    },
+    {
+      "model": "os_lake_minigolf",
+      "name": "Minigolfanlage Rubbenbruchsee",
+      "lat": 52.2916,
+      "lon": 7.9893
     }
   ],
   "signs": [],
@@ -1533,9 +1545,9 @@
       }
     },
     "turn": [
-      0.12,
-      0.38,
-      0.5
+      0.1,
+      0.32,
+      0.58
     ],
     "crowdVerge": [
       {
