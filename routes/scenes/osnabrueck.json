@@ -26,17 +26,15 @@
       "beech0",
       "beech1",
       "beech0",
-      "beech1",
       "oak0",
       "oak0",
       "oak0",
       "fieldmaple0",
       "fieldmaple0",
-      "fieldmaple0",
       "ash0",
+      "ash1",
       "ash0",
-      "ash0",
-      "fir0"
+      "scots0"
     ],
     "treeDensity": 0.6,
     "density": 1,
@@ -49,7 +47,8 @@
       "shrub0",
       "shrub1"
     ],
-    "vergeDensity": 0
+    "vergeDensity": 0,
+    "rocks": false
   },
   "weather": {
     "presets": [
@@ -116,7 +115,8 @@
     "detailM": 150,
     "dressingM": 60,
     "detailReachM": 500,
-    "why": "package F: Osnabrück's ordinary buildings in a North German look (structures/buildings/north-german.js): the Altstadt's steep-roofed town houses, the inner ring's Gründerzeit blocks, the outer districts' brick houses, post-war blocks and steel halls, by district, footprint and the map's tags"
+    "stoneGlassM": 150,
+    "why": "package F: Osnabrück's ordinary buildings in a North German look (structures/buildings/north-german.js): the Altstadt's steep-roofed town houses, the inner ring's Gründerzeit blocks, the outer districts' brick houses, post-war blocks and steel halls, by district, footprint and the map's tags; stoneGlassM (package K): the map's glass inside 150 m of the Markt is the heritage block's glazed atrium and link roofs (building:part, min_level 1), drawn in its sandstone rather than as a glass wall on the street"
   },
   "mainStreets": [],
   "heroes": [
@@ -1086,7 +1086,17 @@
         "pavedM": 4.0,
         "why": "path"
       }
-    ]
+    ],
+    "shoulder": {
+      "keep": [
+        "sett",
+        "paving"
+      ],
+      "minPavedM": 5.4,
+      "hideRidden": true,
+      "pathCurbs": false,
+      "why": "package K: the Altstadt's setts (and the living street's pavers) run on past the 7 m strip to the walls; the strip beside paths and squares still goes; hideRidden: a street the route rides on, no wider than the road and its strip, isn't drawn again either side of it (Gerhard-Schoeller-Straße 15.7 km); pathCurbs false: no corner sidewalks where the route through a junction isn't an asphalt street (loose slabs on the grass)"
+    }
   },
   "litter": 0.55,
   "eventDay": {
@@ -1183,5 +1193,25 @@
       "toM": 9880,
       "why": "the Hase-Ufer-Weg crosses Schlagvorder Straße at its arch bridge's north end: 6 m right of the path the ground steps from the street's abutment to the river under the arch (the arch's spandrels, os_ends_hase; package H)"
     }
-  ]
+  ],
+  "cityPaving": {
+    "stretches": [
+      {
+        "fromM": 7196,
+        "toM": 8146
+      },
+      {
+        "fromM": 8186,
+        "toM": 8474
+      }
+    ],
+    "reachM": 30,
+    "cellM": 3,
+    "note": "package K: Bocksmauer, Heger Straße, the Markt, the Domhof and the Domsfreiheit, An der Katharinenkirche: the setts run from house front to house front; the land grid's building and paved cells there drew as an olive verge with leaves"
+  },
+  "streetTrees": {
+    "crown": "clumps",
+    "palette": "autumn-de",
+    "note": "package K: lumpy four-clump crowns in a German street-tree stock's mid-October colours (city.js), in place of one icosahedron in poster yellows"
+  }
 }

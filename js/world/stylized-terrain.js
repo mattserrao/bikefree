@@ -814,10 +814,12 @@ export class StylizedTerrain {
     const matrix = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), scale = new THREE.Vector3();
     // the trees go to the tree engine (one for the game: its tiers, impostors and swaps), the rest to the pools
     const te = coverOnly ? null : this._treeEngine(), engineTrees = te ? [] : null;
+    const noRocks = this.config.vegetation?.rocks === false;   // [osn-k] a lowland city's parks: no scattered rocks or outcrops
     let dropped = false;   // ([tree-look 30 Nov] the last tree thinned out by the world-wide rules: its shadow decal goes with it)
     const add = (name, x, y, z, width, height = width) => {
       if (!this.kit.assets[name] && name !== 'shadow') return;
       const turn = rand() * Math.PI * 2;
+      if (noRocks && /^(rock|outcrop)\d$/.test(name)) return;   // [osn-k] vegetation.rocks false (after the draw: the rest stay put)
       if (thin && fract(Math.sin(x * 12.9898 + z * 78.233) * 43758.5453) < .5) return;
       if (name === 'shadow' && te) { if (dropped) { dropped = false; return; } width *= TREE_RULES.grow; height *= TREE_RULES.grow; }
       if (te) {
