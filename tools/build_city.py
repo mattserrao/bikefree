@@ -385,6 +385,83 @@ def point_in(poly, x, y):
     return inside
 
 
+def snap_overlaps(kept, to_m, from_m, opts):
+    """[osn-g] city config `buildingOverlaps: {"snap": true, "minM2": 2}`: footprints of one height that overlap (OSM's
+    building:parts drawn over each other — the Ratsgymnasium's wings — or two neighbours a little over each other) are
+    drawn as walls inside walls under two roofs at one height, which flicker (clipping QC buildings-overlap). One of the
+    two is cut back to the other's wall: of every wall line of either (each footprint cut by the other's), the cut that
+    leaves less than minM2 of overlap and keeps the most of the footprint it cuts (at least half of it; a second cut if
+    one isn't enough). Pairs no cut can part are left as mapped. `to_m(ring)` → [(x, y)] metres; `from_m(pts)` → a
+    ring. Returns the number of footprints cut."""
+    rings = [to_m(b['ring']) for b in kept]
+    area = lambda P: abs(sum(P[i][0] * P[i - 1][1] - P[i - 1][0] * P[i][1] for i in range(len(P)))) / 2 if len(P) > 2 else 0.0
+    def bbox(P): xs = [p[0] for p in P]; ys = [p[1] for p in P]; return min(xs), min(ys), max(xs), max(ys)
+    def overlap(A, B, step=.5):
+        if len(A) < 3 or len(B) < 3: return 0.0
+        a, b = bbox(A), bbox(B)
+        x0, y0, x1, y1 = max(a[0], b[0]), max(a[1], b[1]), min(a[2], b[2]), min(a[3], b[3])
+        if x0 >= x1 or y0 >= y1: return 0.0
+        n, x = 0, x0 + step / 2
+        while x < x1:
+            y = y0 + step / 2
+            while y < y1:
+                if point_in(A, x, y) and point_in(B, x, y): n += 1
+                y += step
+            x += step
+        return n * step * step
+    def ccw(P): return sum(P[i - 1][0] * P[i][1] - P[i][0] * P[i - 1][1] for i in range(len(P))) > 0
+    def cut(A, a, b):
+        """A kept on the outer side of the wall line a→b (Sutherland–Hodgman against one half-plane), 5 cm off it."""
+        dx, dy = b[0] - a[0], b[1] - a[1]; L = math.hypot(dx, dy) or 1e-9
+        side = lambda p: ((p[0] - a[0]) * dy - (p[1] - a[1]) * dx) / L - .05   # > 0: outside a ccw ring's edge a→b
+        out = []
+        for i in range(len(A)):
+            p, q = A[i - 1], A[i]; sp, sq = side(p), side(q)
+            if sq >= 0:
+                if sp < 0: t = sp / (sp - sq); out.append((p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t))
+                out.append(q)
+            elif sp >= 0: t = sp / (sp - sq); out.append((p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t))
+        return out
+    def best_cut(A, B):
+        """The best single cut of A by one of B's wall lines: (overlap left, area kept, A')."""
+        Bc = B if ccw(B) else B[::-1]; best = None
+        for i in range(len(Bc)):
+            C = cut(A, Bc[i - 1], Bc[i])
+            if len(C) < 3: continue
+            r = (overlap(C, B), -area(C), C)
+            if best is None or r[:2] < best[:2]: best = r
+        return best
+    min_m2, same = opts.get('minM2', 2), lambda a, b: abs(a['h'] - b['h']) < .3 and abs(a['mh'] - b['mh']) < .3
+    grid = {}
+    for k, P in enumerate(rings):
+        x0, y0, x1, y1 = bbox(P)
+        for gx in range(int(x0 // 40), int(x1 // 40) + 1):
+            for gy in range(int(y0 // 40), int(y1 // 40) + 1): grid.setdefault((gx, gy), []).append(k)
+    pairs = set()
+    for cell in grid.values():
+        for i in cell:
+            for j in cell:
+                if i < j and same(kept[i], kept[j]): pairs.add((i, j))
+    moved = set()
+    for i, j in sorted(pairs):
+        if overlap(rings[i], rings[j]) < min_m2: continue
+        options = []
+        for s, o in ((i, j), (j, i)):
+            A0 = area(rings[s]); c1 = best_cut(rings[s], rings[o])
+            if not c1: continue
+            C = c1[2]
+            if c1[0] >= min_m2:   # one cut isn't enough (a corner): a second
+                c2 = best_cut(C, rings[o])
+                if c2: C = c2[2]
+            ov = overlap(C, rings[o])
+            if ov < min_m2 and area(C) > .5 * A0: options.append((A0 - area(C), s, C))
+        if not options: continue
+        _, s, C = min(options)
+        rings[s] = C; moved.add(s)
+    for k in moved: kept[k]['ring'] = from_m(rings[k])
+    return len(moved)
+
+
 # ---------------------------------------------------------------- main build
 def build(cid):
     cfg = json.load(open(os.path.join(ROOT, 'tools', 'city', f'{cid}.json')))
@@ -952,6 +1029,10 @@ def build(cid):
     for name, ring in stadium_rings.items():
         stadiums.append({'name': name, **cfg['stadiums'][name], 'ring': [q(*p) for p in simplify(ring, 0.00001)]})
     print(f'  buildings: {len(kept)} kept ({sum(1 for b in kept if b["h"] >= tall)} tall), {len(stadiums)} stadiums')
+    if cfg.get('buildingOverlaps', {}).get('snap'):   # [osn-g] footprints of one height drawn over each other
+        n_ = snap_overlaps(kept, lambda R: [(lo * UNIT * kx, la * UNIT * ky) for la, lo in R],
+                           lambda P: [(round(y / ky / UNIT), round(x / kx / UNIT)) for x, y in P], cfg['buildingOverlaps'])
+        print(f'  buildings: {n_} footprints moved off a neighbour of the same height (buildingOverlaps)')
 
     # land grid → codes (water over everything; buildings don't hide water)
     land = list(img.tobytes())

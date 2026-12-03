@@ -136,6 +136,7 @@ export class CityScene {
     while (this._kitsP && !this.kits) yield { wait: this._kitsP };
     this.heroes = buildHeroes(this);
     this.landscape.landmarks.push(...this.heroes.landmarks);   // postcard views for the scenic camera
+    this._heroLamps();   // [osn-g] scene lamps.clearHeroesM
     { const plant = this.landscape.canPlant; if (plant && this.heroes.zones?.length) this.landscape.canPlant = (x, z) => plant(x, z) && !this.heroes.covers(x, z, 3); }   // [7.7] no woods on the heroes
     if (due()) yield;
     this.glasshouses = yield* buildGlasshousesJob(this);   // [glasshouse] conservatories ridden through (scene `glasshouses`)
@@ -967,7 +968,21 @@ export class CityScene {
     if (due()) yield;
     if (plan && this.streetKit) this._junctionCorners(plan);   // [finish] the kit's signals and corner signs at the junctions' corners (after the lamps: it keeps clear of them)
     if (due()) yield;
-    this._lampMeshes(lamps);
+    if (!this.route.scene?.lamps?.clearHeroesM) this._lampMeshes(lamps);   // ([osn-g] else after the heroes: _heroLamps)
+  }
+
+  /**
+   * [osn-g] Scene `lamps: {clearHeroesM}`: the lamp posts are placed before the heroes are built, so one could stand in a
+   * hero's walls or on its steps (the Theater am Domhof's, 7.85 km). Once they're built, the posts on a hero's plan or
+   * within clearHeroesM of its walls (heroes.onPlan) are left out, and the lamp meshes made.
+   */
+  _heroLamps() {
+    const pad = this.route.scene?.lamps?.clearHeroesM;
+    if (!pad) return;
+    const on = this.heroes?.onPlan, keep = on ? this.lamps.filter((l) => !on(l.x, l.z, pad)) : this.lamps;
+    this.lampsOffHeroes = this.lamps.length - keep.length;
+    this.lamps = keep;
+    this._lampMeshes(keep);
   }
 
   /**

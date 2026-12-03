@@ -91,7 +91,18 @@
   },
   "streetKit": {
     "zones": [],
-    "labels": "de"
+    "labels": "de",
+    "treeClear": true,
+    "treeClearWhy": "the mapped hedges, walls and fences ran through the street trees' trunks, and car-park cars stood on them (clipping QC tree-in-solid at 3.62-12.44 km: 8 hedges and a wall, 2 parked cars; package G)"
+  },
+  "lamps": {
+    "clearHeroesM": 1.5,
+    "why": "the street lamps are placed before the heroes are built: a post on Domhof stood in the Theater am Domhof's front (clipping QC post-in-solid 7.85 km; package G)"
+  },
+  "bridgeDecks": {
+    "fullLength": true,
+    "lampGaps": true,
+    "why": "fullLength: the deck of the route's bridge at 9.88-9.98 km stopped 3 m short of its end over the lowered ground (road-floating 9.97 km); lampGaps: the lamps on the route's decks stood in the rails' chords round the bends (post-in-solid at 9.63-12.51 km); package G"
   },
   "buildingKit": {
     "style": "north-german",
@@ -253,6 +264,8 @@
     "why": "package J (draw calls): from the Westerberg and the east loop a rider's view took in 20-40 of the city's 960 m sectors, each a draw call for its streets, sidewalks, paths and street trees (240+ calls at 4.5, 5.4, 16.1 and 18 km). Past 1.6 km the streets are edge-on ribbons behind the houses, and past 2.2 km a street tree is a few pixels over the roofs"
   },
   "junctions": {
+    "hideUnderRoad": true,
+    "hideUnderRoadWhy": "two route junctions 17 and 26 m apart (8.17 and 8.50 km) drew their surfaces over each other under the route's road at one height: clipping QC z-fight there. The road hides them: not drawn (package G)",
     "routeReachM": 10,
     "followLevelM": 2,
     "followPinStops": true,
@@ -288,6 +301,8 @@
     }
   ],
   "groundMesh": {
+    "pathsInBank": true,
+    "pathsInBankWhy": "the lake loop's paths and the footways beside the route lie 0.5-1.4 m under its line, inside the 9 m where the route's bank decides the ground: the bank covered their edges (clipping QC ground-over-street at 0.01-3.04, 6.46, 10.64 and 13.08 km). Past the road's shoulder the ground keeps under them and the drape keeps the mesh off them (package G)",
     "fineCells": 64,
     "fineRanges": [
       {

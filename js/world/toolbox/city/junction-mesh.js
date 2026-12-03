@@ -66,6 +66,13 @@ export function* buildJunctionMeshesJob(city, plan, { get, roads, walks, liftOf 
     if (az * bx - ax * bz > 0) { B.tri(k[0], k[1], k[2]); B.tri(k[0], k[2], k[3]); } else { B.tri(k[0], k[2], k[1]); B.tri(k[0], k[3], k[2]); }
   };
   let surfaces = 0, paintTris = 0;
+  // [osn-g] scene junctions.hideUnderRoad: a junction surface's triangles that lie wholly under the route's road (every
+  // corner within its half width and below its surface) aren't drawn — the road hides them, and two route junctions a
+  // few metres apart drew theirs over each other there at one height (clipping QC z-fight under the road, 8.17/8.50 km)
+  const RD = route.scene?.junctions?.hideUnderRoad ? city.landscape.routeDist : null;
+  const under = (p) => { const r = RD(p.x, p.z); return !!r && r.d < ROAD_WIDTH / 2 + .05 && p.y < r.y + ROAD_LIFT - .02; };
+  const hidden = (a, b, c) => !!RD && under(a) && under(b) && under(c);
+  let hiddenTris = 0;
   // [osn-k] (German markings, road.shoulder.pathCurbs false) no corner sidewalks where the route through the junction is
   // anything but an asphalt street (a path, a square, a cycle path: no kerbed sidewalk to return to; setts and pavers:
   // their strip runs on, road.shoulder.keep): they lay on the grass as loose slabs (Gerhard-Schoeller-Straße, 15.7 km)
@@ -92,12 +99,13 @@ export function* buildJunctionMeshesJob(city, plan, { get, roads, walks, liftOf 
     const ring = poly.map(vert);
     if (star) {
       const c = vert(C);
-      for (let i = 0; i < ring.length; i++) B.tri(c, ring[(i + 1) % ring.length], ring[i]);
+      for (let i = 0; i < ring.length; i++) { if (hidden(C, poly[(i + 1) % ring.length], poly[i])) { hiddenTris++; continue; } B.tri(c, ring[(i + 1) % ring.length], ring[i]); }
     } else {   // (where the centre sits off to one side: ear clipping)
       let tris = [];
       try { tris = THREE.ShapeUtils.triangulateShape(poly.map((p) => new THREE.Vector2(p.x, p.z)), []); } catch { tris = []; }
       for (const [i, j, k] of tris) {
         const a = poly[i], b = poly[j], c = poly[k];
+        if (hidden(a, b, c)) { hiddenTris++; continue; }
         if ((b.x - a.x) * (c.z - a.z) - (b.z - a.z) * (c.x - a.x) > 0) B.tri(ring[i], ring[k], ring[j]); else B.tri(ring[i], ring[j], ring[k]);
       }
     }
@@ -136,7 +144,7 @@ export function* buildJunctionMeshesJob(city, plan, { get, roads, walks, liftOf 
   //  through the junctions too, over them — no overlay, and no crosswalks across a closed road)
   const overlay = route.scene?.road?.markings === 'de' ? null : routeJunctionOverlay(route, index, plan, paint, city.streetMaterial);
   if (overlay) city.group.add(overlay);
-  return { surfaces, paintTris, paintLeftOut: paint.bad.length };
+  return { surfaces, paintTris, paintLeftOut: paint.bad.length, hiddenTris };
 }
 
 /**

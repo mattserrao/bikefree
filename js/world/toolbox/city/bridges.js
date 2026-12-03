@@ -96,7 +96,11 @@ function deck(M, city, pts, width, opts = {}) {
         const q = at((k + f) / rn * path.length), x = q.p.x + q.r.x * o, z = q.p.z + q.r.z * o;
         return L.streetsNear(x, z, .2).some((n) => n.k !== opts.street && city.streets?.[n.k]?.cls <= 7 && Math.abs(n.y - q.p.y) < 2.6);
       })) continue;
-      M.beam(a.p.clone().addScaledVector(a.r, o).setY(a.p.y + 1.05), b.p.clone().addScaledVector(b.r, o).setY(b.p.y + 1.05), .12, .12);
+      const A = a.p.clone().addScaledVector(a.r, o).setY(a.p.y + 1.05), B = b.p.clone().addScaledVector(b.r, o).setY(b.p.y + 1.05);
+      // [osn-g] scene bridgeDecks.lampGaps: the rail stops either side of a lamp post standing on it (the deck's lamps
+      // stand on the slab just inside the rail line, and a 12 m chord round a bend runs through them)
+      if (opts.lampGaps) for (const [u0, u1] of railPieces(A, B, opts.lampGaps)) M.beam(A.clone().lerp(B, u0), A.clone().lerp(B, u1), .12, .12);
+      else M.beam(A, B, .12, .12);
     }
   }
   // piers where the deck is well above the ground or the river
@@ -114,6 +118,26 @@ function deck(M, city, pts, width, opts = {}) {
     M.box(p.x, ground, p.z, Math.min(width * .7, 9), p.y - thick - ground, 2.4, Math.atan2(f.x, f.z));
   }
   return path;
+}
+
+/** [osn-g] The pieces [u0, u1] (0–1 along A→B) of a rail from A to B left once it stops .25 m short of each lamp post
+ *  (`lamps`: the city's lamp list) within .35 m of it; pieces under 5 cm are dropped. */
+function railPieces(A, B, lamps) {
+  const dx = B.x - A.x, dz = B.z - A.z, L = Math.hypot(dx, dz);
+  if (L < .01) return [[0, 1]];
+  const cut = [];
+  for (const l of lamps) {
+    if (Math.abs(l.x - (A.x + B.x) / 2) > L / 2 + 1 || Math.abs(l.z - (A.z + B.z) / 2) > L / 2 + 1) continue;
+    const u = ((l.x - A.x) * dx + (l.z - A.z) * dz) / (L * L);
+    if (u < -.05 || u > 1.05 || Math.hypot(A.x + dx * u - l.x, A.z + dz * u - l.z) > .35) continue;
+    cut.push([u - .25 / L, u + .25 / L]);
+  }
+  if (!cut.length) return [[0, 1]];
+  cut.sort((p, q) => p[0] - q[0]);
+  const out = []; let at = 0;
+  for (const [c0, c1] of cut) { if (c0 > at) out.push([at, Math.min(1, c0)]); at = Math.max(at, c1); }
+  if (at < 1) out.push([at, 1]);
+  return out.filter(([u0, u1]) => (u1 - u0) * L > .05);
 }
 
 /** The stretch of a bridge that is over water: [s0, s1] (or the middle 70% if dry). */
@@ -252,19 +276,23 @@ export function* buildBridgesJob(city) {
   // 1. Bridges the route rides over (deck from the GPX itself)
   for (const b of city.landscape.routeBridges) {
     if (due()) yield;
-    const pts = [];
-    for (let s = b.fromM; s <= b.toM; s += 5) {
+    const pts = [], BD = city.route.scene?.bridgeDecks, at = (s) => {
       const i = Math.min((route.turnIdx || route.dist.length - 1) - 1, Math.floor(s / 10)), f = (s - route.dist[i]) / 10;
-      pts.push({ x: index.xs[i] + (index.xs[i + 1] - index.xs[i]) * f, y: route.ele[i] + (route.ele[i + 1] - route.ele[i]) * f, z: index.zs[i] + (index.zs[i + 1] - index.zs[i]) * f });
-    }
+      return { x: index.xs[i] + (index.xs[i + 1] - index.xs[i]) * f, y: route.ele[i] + (route.ele[i + 1] - route.ele[i]) * f, z: index.zs[i] + (index.zs[i + 1] - index.zs[i]) * f };
+    };
+    for (let s = b.fromM; s <= b.toM; s += 5) pts.push(at(s));
+    // [osn-g] scene bridgeDecks.fullLength: the deck reaches the bridge's end (in 5 m steps it stopped up to 5 m short,
+    // where the ground under the deck is already lowered: the road's last metres floated over a pit)
+    if (BD?.fullLength && (b.toM - b.fromM) % 5 > .05) pts.push(at(b.toM));
     if (pts.length < 2) continue;
     const width = ROAD_WIDTH + 3;
-    const path = deck(M, city, pts, width);
+    const path = deck(M, city, pts, width, BD?.lampGaps ? { lampGaps: city.lamps || [] } : {});
     const useStreet = (city.landscape.data.bridges || []).some((d) => d.name === b.name) && (city.route.scene?.bridgeFrames || {})[b.name] === 'street';
     if (b.style && b.style !== 'girder' && !useStreet) { superstructure(M, city, path, b.style, width, lights); routeNames.add(b.name); }
   }
   // 2. Every other bridge street (ramps, viaducts, the other river bridges): deck + piers
-  yield* each(city.streets, (st, k) => { if (st.bridge && st.cls <= 7) deck(M, city, st.pts, st.width, { thick: st.cls <= 2 ? 2.2 : 1.6, noRail: st.underRoute, street: k }); });
+  const gaps = city.route.scene?.bridgeDecks?.lampGaps ? { lampGaps: city.lamps || [] } : {};   // [osn-g]
+  yield* each(city.streets, (st, k) => { if (st.bridge && st.cls <= 7) deck(M, city, st.pts, st.width, { thick: st.cls <= 2 ? 2.2 : 1.6, noRail: st.underRoute, street: k, ...gaps }); });
   // 3. The famous ones get their structure
   for (const b of city.landscape.data.bridges || []) {
     if (due()) yield;

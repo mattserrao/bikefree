@@ -16,6 +16,8 @@
 //   "streetKit": { "fromM": 0, "toM": 1e9, "rangeM": 220,
 //                  "zones": [{ "name", "style": "victorian", "fromM", "toM", "widthM": 80, "parking": true }] }
 //                  (a zone with "sidewalks": false lays no sidewalk along the route: a park drive, PLAN 6.6)
+//                  "treeClear": true — [osn-g] parked cars and the mapped fences, walls and hedges keep clear of the city's
+//                  street-tree trunks (a gap in the hedge, no car in that stall), as they already do of its lamp posts
 // Facade styles: FACADE_STYLES (victorian, rowhouse, masonry, industrial, tower, glass, village). Outside a zone a
 // building's style comes from its kind (AUTO_STYLE). OSM details (signals, bus stops, benches, hydrants,
 // shops, car parks, fences) come from the city data's `streetKit` block (tools/citylib/street_kit.py); the
@@ -1064,6 +1066,7 @@ export class StreetKit {
     if (!fn) return false;
     if (kind !== 'treePit' && kind !== 'car' && this.treeNear(x, z, Math.max(.9, LAMP_CLEAR[kind] ?? 0))) return false;   // [finish] not in a street tree's trunk
     if (kind !== 'car' && this.lampNear(x, z, LAMP_CLEAR[kind] ?? .7)) return false;   // [finish] …nor in a lamp post (hydrants every 90 m, pits, masts)
+    if (kind === 'car' && this.cfg.treeClear && this.treeNear(x, z, 2.45)) return false;   // [osn-g] treeClear: no car parked round a trunk (a car's half length + a trunk)
     // [6.1] nothing standing in another street's carriageway (a mapped piece snapped to the wrong curb, a corner sign
     // or bollard at a lane's mouth): its traffic drives through it. (The route's own street keeps the kit's curbs.)
     if (kind !== 'treePit' && kind !== 'car' && this.streetsAt(x, z, -.2).some((o) => o.st.cls < 8 && !(this.L.routeDist(o.px, o.pz)?.d < 3))) return false;
@@ -1410,6 +1413,7 @@ export class StreetKit {
         const rd = L.routeDist(mx, mz); if (rd && rd.d < ROAD_WIDTH / 2 + 1.5) continue;
         if (this.city.buildingNear(mx, mz, 0)) continue;
         if (this.lampNear(mx, mz, Math.hypot(q.x - p.x, q.z - p.z) / 2 + .4)) continue;   // [finish] a gap where a lamp post stands
+        if (this.cfg.treeClear && this.treeNear(mx, mz, Math.hypot(q.x - p.x, q.z - p.z) / 2 + .65)) continue;   // [osn-g] treeClear: …and where a street tree's trunk does (a hedge's half width + a trunk)
         const yp = L.heightAt(p.x, p.z), yq = L.heightAt(q.x, q.z), sl = len / n;
         const yaw = Math.atan2(q.x - p.x, q.z - p.z);
         if (l.kind === 'fence' || l.kind === 'guard_rail') {
