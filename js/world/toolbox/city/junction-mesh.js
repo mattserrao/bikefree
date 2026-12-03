@@ -66,6 +66,16 @@ export function* buildJunctionMeshesJob(city, plan, { get, roads, walks, liftOf 
     if (az * bx - ax * bz > 0) { B.tri(k[0], k[1], k[2]); B.tri(k[0], k[2], k[3]); } else { B.tri(k[0], k[2], k[1]); B.tri(k[0], k[3], k[2]); }
   };
   let surfaces = 0, paintTris = 0;
+  // [osn-k] (German markings, road.shoulder.pathCurbs false) no corner sidewalks where the route through the junction is
+  // anything but an asphalt street (a path, a square, a cycle path: no kerbed sidewalk to return to; setts and pavers:
+  // their strip runs on, road.shoulder.keep): they lay on the grass as loose slabs (Gerhard-Schoeller-Straße, 15.7 km)
+  const SH = route.scene?.road?.markings === 'de' ? route.scene.road.shoulder : null, ST = route.scene?.road?.stretches || [];
+  const noCurbs = (jn) => {
+    if (!SH || SH.pathCurbs !== false || !jn.route || jn.s == null) return false;
+    const q = ST.find((t) => jn.s >= t.fromM && jn.s < t.toM);
+    if (!q) return false;
+    return q.surface !== 'asphalt' || (q.pavedM ?? 7) < 5.4;   // (setts and pavers: their own strip runs to the walls)
+  };
   // each junction's geometry joins the chunk of one of its streets (no chunks of its own: no extra draw calls)
   const home = (jn) => { const a = jn.arms.find((o) => !o.route) || jn.extra[0]; const p = a ? streets[a.k].pts[0] : jn; return p; };
   for (const jn of plan.list) {
@@ -93,6 +103,7 @@ export function* buildJunctionMeshesJob(city, plan, { get, roads, walks, liftOf 
     }
     surfaces++;
     // 2. corner sidewalks round each curb return (outward from the junction)
+    if (noCurbs(jn)) continue;   // [osn-k]
     for (const cb of jn.curbs) {
       const W = get(walks, H.x, H.z), n = cb.pts.length;
       const outer = [];

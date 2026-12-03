@@ -27,25 +27,25 @@
 const PLASTER = [   // cream, white, ochre and the pale pastels of the Altstadt's plastered houses
   { wall: '#ece2cc', trim: '#3d4a3e', frame: '#f2f0ea', accent: '#f4f1ea' },
   { wall: '#f1eee6', trim: '#4a3a30', frame: '#f2f0ea', accent: '#d9cfbc' },
-  { wall: '#dcb979', trim: '#3a4048', frame: '#f2f0ea', accent: '#f1ece0' },
+  { wall: '#d8c08e', trim: '#3a4048', frame: '#f2f0ea', accent: '#f1ece0' },   // ([osn-k] the ochres muted: they read orange in the golden light)
   { wall: '#e9cfc2', trim: '#4b3b35', frame: '#f2f0ea', accent: '#f4efe6' },
-  { wall: '#ecdca2', trim: '#3a4a3e', frame: '#f2f0ea', accent: '#f4f0e4' },
+  { wall: '#e8dcb2', trim: '#3a4a3e', frame: '#f2f0ea', accent: '#f4f0e4' },
   { wall: '#cdd5d3', trim: '#33404a', frame: '#f2f0ea', accent: '#eeeae2' },
   { wall: '#d6dbc2', trim: '#4a4436', frame: '#f2f0ea', accent: '#f1ede4' },
-  { wall: '#e3c49e', trim: '#3d3a36', frame: '#f2f0ea', accent: '#efe9dc' },
-  { wall: '#c98f74', trim: '#3a3230', frame: '#f2f0ea', accent: '#efe6d8' },
+  { wall: '#e0ccae', trim: '#3d3a36', frame: '#f2f0ea', accent: '#efe9dc' },
+  { wall: '#c7a08c', trim: '#3a3230', frame: '#f2f0ea', accent: '#efe6d8' },
 ];
 const INFILL = ['#efe9dc', '#f2efe7', '#e9dfc8', '#ece4d2'];   // Fachwerk's limewashed infill
 const BRICK = ['#8a4232', '#7c3c2f', '#93503c', '#733a2e', '#86483a', '#9a5a44'];   // red-brown North German brick
 const POSTWAR = [   // the 1950s–70s plaster: paler, greyer
   { wall: '#e6e0d2', trim: '#55585a', frame: '#f2f0ea', accent: '#d8d2c4' },
   { wall: '#d9d2bc', trim: '#4f5a5e', frame: '#f2f0ea', accent: '#e9e4d8' },
-  { wall: '#e8dcbc', trim: '#5a5248', frame: '#f2f0ea', accent: '#efe9dc' },
+  { wall: '#e6dcc2', trim: '#5a5248', frame: '#f2f0ea', accent: '#efe9dc' },
   { wall: '#cfd3cf', trim: '#45505a', frame: '#f2f0ea', accent: '#e6e3dc' },
   { wall: '#e4d0bd', trim: '#5a4a40', frame: '#f2f0ea', accent: '#eee6da' },
 ];
-const TILE = ['#6a3a2e', '#5f342a', '#714536', '#58322a', '#6a4033', '#62382d', '#5c4038'];   // red clay pantiles, weathered (darker than they look: the golden light warms them)
-const ANTHRACITE = ['#3d3c3f', '#47454a', '#36383c'];                              // glazed anthracite tiles (post-war)
+const TILE = ['#5e3a31', '#563530', '#643f35', '#52332d', '#5f4036', '#5a3830', '#563e38'];   // red-brown clay pantiles, weathered (darker and browner than they look: the golden light warms them; [osn-k] toned from the redder F set)
+const ANTHRACITE = ['#3a3a3d', '#434246', '#343538'];                              // glazed anthracite tiles (post-war)
 const SLATE = ['#454850', '#3f4249', '#50535a'];
 const OSN_DRESS = { steps: .9, shrubs: .3, bins: .35, bench: .08, pots: .3, garden: .05, fence: .15, laundry: 0, dish: .06, hay: 0, bikes: .25, trough: 0 };
 
@@ -123,10 +123,12 @@ const pickW = (w, r) => { let t = 0; for (const v of Object.values(w)) t += v; l
 const pickA = (a, r) => a[Math.floor(r * a.length) % a.length];
 
 /** Named colours of the map's building:colour / roof:colour tags, as the kit's palette has them. */
-const WALL_COLOURS = { white: '#f1eee6', yellow: '#e8d38e', beige: '#e4d6b8', tan: '#d6bf96', wheat: '#e8d9b0', cream: '#efe6cf', orange: '#dba56c',
-  coral: '#df9e88', red: '#9a4a36', brown: '#8a5a42', gray: '#b9b8b2', grey: '#b9b8b2', silver: '#c4c6c4', black: '#4a4a4c', pink: '#e6c2b8', green: '#bccab0', blue: '#b8c6d0' };
-const ROOF_COLOURS = { red: '#9a4632', maroon: '#7a3a2e', brown: '#6e4a3a', black: '#3a3a3e', grey: '#5a5d62', gray: '#5a5d62', silver: '#8a8d90',
-  salmon: '#b46a52', white: '#c9c7c0', green: '#5a7a68' };
+// ([osn-k] yellow, orange and coral muted toward Osnabrück's cream and soft ochre plaster: as tagged they read orange in the golden light)
+const WALL_COLOURS = { white: '#f1eee6', yellow: '#e4d6a6', beige: '#e4d6b8', tan: '#d6c29e', wheat: '#e8d9b0', cream: '#efe6cf', orange: '#d4b48a',
+  coral: '#d4ab9c', red: '#9a4a36', brown: '#8a5a42', gray: '#b9b8b2', grey: '#b9b8b2', silver: '#c4c6c4', black: '#4a4a4c', pink: '#e6c2b8', green: '#bccab0', blue: '#b8c6d0' };
+// ([osn-k] the tagged reds toned to weathered red-brown tile; the Altstadt is mostly "red" in the map)
+const ROOF_COLOURS = { red: '#6e3a2f', maroon: '#62352d', brown: '#5c4136', black: '#3a3a3e', grey: '#5a5d62', gray: '#5a5d62', silver: '#8a8d90',
+  salmon: '#8a5444', white: '#c9c7c0', green: '#5a7a68' };
 const colour = (v, table) => !v ? null : /^#[0-9a-f]{6}$/.test(v) ? v : table[v] || null;
 const MATERIAL = { brick: 'brick', bricks: 'brick', plaster: 'render', stucco: 'render', sandstone: 'ashlar', stone: 'ashlar', limestone: 'ashlar',
   concrete: 'concrete', glass: 'glass', mirror: 'glass', metal: 'metal', metal_plates: 'metal', steel: 'metal', wood: 'boards', timber_framing: 'timber' };
@@ -221,7 +223,12 @@ export function northGerman(city, cfg) {
     if (shape && o.archetype !== 'works') { o.form = shape; if (shape === 'gable' && o.pitch && o.pitch < 30 && style !== 'ng-postwar' && style !== 'ng-commercial') o.pitch = 42; }
     else if (shape === 'flat') o.form = 'flat';
     if (o.form === 'flat' && o.roof && o.roof !== 'flat') o.roof = undefined;
-    const mat = MATERIAL[T.mat];
+    let mat = MATERIAL[T.mat];
+    // [osn-k] (buildingKit.stoneGlassM, Osnabrück 150) the glass the map tags in the Altstadt's core is building:part glass at
+    // building:min_level 1 — the glazed atrium and link roofs inside the heritage blocks behind the Markt (OSM ways
+    // 841963203/207, parts of the listed block 841892860) — which the city data, having no min_level, drew from the
+    // ground up as a blue glass wall on the street beside St. Marien. Drawn as the Altstadt's own walls instead
+    if (mat === 'glass' && rc < (cfg.stoneGlassM ?? 0)) mat = null;   // (the wall the district gave it: plaster, brick or sandstone)
     if (mat === 'timber') { o.upper = 'timber'; o.wall = 'render'; o.scheme = { wall: pickA(INFILL, r(7)) }; }
     else if (mat) { o.wall = mat; if (mat === 'brick') o.scheme = { wall: pickA(BRICK, r(6)) }; else if (o.scheme && mat !== 'brick') delete o.scheme.wall; }
     const wc = colour(T.bc, WALL_COLOURS);
