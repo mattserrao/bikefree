@@ -529,6 +529,16 @@ export function* followMovedNodesJob(streets, options = {}) {
     tg.forEach((t, j) => {
       if (t == null) return;
       const L = Math.min(O.maxEaseM, Math.max(4, Math.abs(t - own[j]) / O.grade));
+      // [osn-e] options.pinStops: the ease stops at a point pinned under the route's road (it never moves it; the
+      // pin pulled the end back the next round, and the street was left between the two)
+      if (O.pinStops) {
+        for (const dir of [-1, 1]) for (let i = dir < 0 ? j : j + 1; i >= 0 && i < P.length; i += dir) {
+          if (P[i].pin) break;
+          const d = Math.abs(acc[i] - acc[j]); if (d >= L) break;
+          const w = 1 - smooth(d / L); if (!best[i] || w > best[i][0]) best[i] = [w, t - own[j]];
+        }
+        return;
+      }
       for (let i = 0; i < P.length; i++) { const d = Math.abs(acc[i] - acc[j]); if (d < L) { const w = 1 - smooth(d / L); if (!best[i] || w > best[i][0]) best[i] = [w, t - own[j]]; } }
     });
     P.forEach((p, i) => {

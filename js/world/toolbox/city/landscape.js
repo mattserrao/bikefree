@@ -249,7 +249,7 @@ export function* makeCityLandscapeJob(config, proj, index, route) {
       const w = STREET_W[S.meta[k * 3]], pts = [];
       for (let i = starts[k]; i < starts[k + 1]; i++) {
         const p = D.local(xy[i * 2], xy[i * 2 + 1]);
-        p.y = onDeck && deck[i] ? 150 + deck[i] / 10 : null;
+        p.y = onDeck && deck[i] ? (S.deckBase ?? 150) + deck[i] / 10 : null;   // [osn-e] the city data's deck base (build_city.py deckBaseM)
         if (pts.length) {
           const q = pts[pts.length - 1], n = Math.ceil(Math.hypot(p.x - q.x, p.z - q.z) / 3);
           for (let m = 1; m < n; m++) pts.push({ x: q.x + (p.x - q.x) * m / n, z: q.z + (p.z - q.z) * m / n, y: p.y != null && q.y != null ? q.y + (p.y - q.y) * m / n : null });
@@ -472,11 +472,32 @@ export function* makeCityLandscapeJob(config, proj, index, route) {
     // [6.5] nor over a pond's water inside it (a street's grading reaching over its edge)
     // (and its basin kept under the water: a path's grading beside a small basin reached right across it)
     // and its bank's top over the water where no street or path runs along it (their grading may bring it down)
-    { const pd = pondAt(x, z, 1.6); if (pd) h = pd.d > 0 ? Math.min(h, pd.p.level - .8 - Math.min(2, pd.d * .25)) : (!own || own.d > 9) && around.every((o) => o.edge > 3) ? Math.max(h, pd.p.level + .35) : h; }
+    { const pb = pondBanks.length ? pondBankAt(x, z) : null, pd = pondAt(x, z, pb ? POND_BANK_M : 1.6);   // ([osn-e] the bank reaches round the pond's ends too)
+      const keep = (h) => !pd || pd.d < -1.6 ? h : pd.d > 0 ? Math.min(h, pd.p.level - .8 - Math.min(2, pd.d * .25)) : (!own || own.d > 9) && around.every((o) => o.edge > 3) ? Math.max(h, pd.p.level + .35) : h;
+      // [osn-e] a sloped bank down from the route (scene pondBanks), and round the pond's ends up from its edge at the same
+      // slope; eased back to the pond's own basin and bank away from the route (pb.w)
+      if (pd && pb) { const k = keep(h), b = pd.d > 0 ? Math.max(Math.min(h, pb.y), pd.p.level - .8 - Math.min(2, pd.d * .25)) : Math.max(Math.min(h, Math.max(pb.y, pd.p.level + .35 - pd.d * pb.slope)), pd.p.level + .35); h = k + (b - k) * pb.w; }
+      else h = keep(h); }
     return h;
   };
   // [road-align] how far the ground eases towards the route's road (a route that follows its own ground needs less)
   const bankM = config.roadAlign?.bankM ?? 60;
+  // [osn-e] scene `pondBanks` [{fromM, toM, clearM, slope, why}]: along these stretches of the route (off its bridges) a pond
+  // beside it has a sloped bank, not a basin cut at its mapped edge: level with the road's bank out to clearM from the
+  // centre line, then down at `slope` (rise/run) to the water and into the basin. A river far below its banks (the Hase
+  // by the Hase-Ufer-Weg, 4.4 m down, its water edge 4–5 m from the path's centre) was a cliff under the road's shoulder
+  // that no ground mesh can draw. Off unless the scene lists stretches; returns {y: the bank's height, slope, w: its
+  // weight, 1 out to reachM − 4 from the centre line (default 14), 0 at reachM}, or null
+  const pondBanks = config.pondBanks || [];
+  const pondBankAt = (x, z) => {
+    if (!pondBanks.length) return null;
+    const r = routeDist(x, z);
+    if (!r) return null;
+    const s = route.dist[r.i], b = pondBanks.find((q) => s >= q.fromM && s <= q.toM);
+    if (!b || onRouteBridge(s)) return null;
+    const reach = b.reachM ?? 14, w = 1 - smoothstep(reach - 4, reach, r.d);   // (out to reachM from the centre line: the route's side of the pond)
+    return w > 0 ? { y: r.y - .5 - Math.max(0, r.d - (b.clearM ?? 4.6)) * (b.slope ?? 1.5), slope: b.slope ?? 1.5, w } : null;
+  };
   const routeHeightAt = (x, z) => {
     let h = baseHeight(x, z);
     const road = index.nearest(x, z, 60);
@@ -497,7 +518,8 @@ export function* makeCityLandscapeJob(config, proj, index, route) {
       }
       // [6.5] a pond beside the route keeps its basin and bank through the route's bank (but never over its road)
       const pd = pondAt(x, z, POND_BANK_M);
-      if (pd) { h = pondGround(h, pd); if (!bridge && road.d < 9) h = Math.min(h, roadEle(i, x, z) - .5 + Math.max(0, road.d - 5) * .2); }
+      // [osn-e] (scene pondBanks: there the bank is shaped in heightAt; eased back to this beyond its reach)
+      if (pd) { const h0 = h, pb = pondBankAt(x, z); h = pondGround(h, pd); if (!bridge && road.d < 9) h = Math.min(h, roadEle(i, x, z) - .5 + Math.max(0, road.d - 5) * .2); if (pb) h += (h0 - h) * pb.w; }
     }
     return h;
   };
@@ -676,7 +698,7 @@ export function* cityStreetsJob(landscape, index, route) {
     const raw = [];
     for (let i = starts[k]; i < starts[k + 1]; i++) {
       const p = D.local(xy[i * 2], xy[i * 2 + 1]);
-      p.y = bridge && deck[i] ? 150 + deck[i] / 10 : null;
+      p.y = bridge && deck[i] ? (S.deckBase ?? 150) + deck[i] / 10 : null;   // [osn-e] the city data's deck base (build_city.py deckBaseM)
       raw.push(p);
     }
     const pts = [raw[0]], step = bridge ? 6 : 7, nodeIdx = [0];
@@ -713,11 +735,14 @@ export function* cityStreetsJob(landscape, index, route) {
     yield* alignAlongRouteJob(streets, { route, index, landscape, roadWidth: ROAD_WIDTH });   // [junctions] streets alongside the road: flush with it
     yield* trimAtRouteJob(streets, { route, index, landscape, roadWidth: ROAD_WIDTH });   // [junctions] …or beside it at another level: kept off its shoulder
     yield* resolveOverlapsJob(streets, landscape);   // [junctions] [w2-meets] carriageways side by side or merging: drawn as their union (gores)
-    yield* followMovedNodesJob(streets);   // [w2-meets] streets joining lifted decks and flush streets follow them before junctions are planned
+    // [osn-e] scene `junctions: {followLevelM, followPinStops}`: how far (m) a street end follows a moved street it joins
+    // (default 1.2, road-meets.js), and the ease stopping at points pinned under the route's road
+    const J = landscape.junctions, follow = { ...(J?.followLevelM ? { level: J.followLevelM } : {}), ...(J?.followPinStops ? { pinStops: true } : {}) };
+    yield* followMovedNodesJob(streets, follow);   // [w2-meets] streets joining lifted decks and flush streets follow them before junctions are planned
     landscape._junctions = yield* planJunctionsJob(streets, { route, index, end, routeDist: landscape.routeDist, roadWidth: ROAD_WIDTH,
       onRouteBridge: (s, m) => landscape.routeBridges.some((b) => s > b.fromM - m && s < b.toM + m), liftOf: (k) => .1 + streetSlots(landscape, streets)[k] * .02 }, landscape.junctions);
     yield* keepUnderRoadJob(streets, { route, index, landscape, roadWidth: ROAD_WIDTH });   // [junctions] nothing over the road
-    yield* followMovedNodesJob(streets);   // [junctions] paths, side streets and decks meet the moved ones at their height
+    yield* followMovedNodesJob(streets, follow);   // [junctions] paths, side streets and decks meet the moved ones at their height
     yield* resolveOverlapsJob(streets, landscape, { final: true });   // [w2-meets] again: heights moved since (decks and their links)
     yield* keepUnderRoadJob(streets, { route, index, landscape, roadWidth: ROAD_WIDTH });   // [junctions] (and still nothing over the road)
     yield* hideCrossingsAtRouteJob(streets, { route, index, landscape, roadWidth: ROAD_WIDTH });   // [w2-meets] crossings at another level: under the road's bank

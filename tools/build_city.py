@@ -57,6 +57,9 @@ Hero models that take ground (PLAN "Phipps Conservatory (giant)"):
                       hill water whose level the DEM can't read (a river walled into a narrow channel: the z14 tiles
                       average its banks and decks into it, and the median put the water at the path's height): the
                       polygon is drawn as a pond at this level, flat or not (Osnabrück's Hase along the Hase-Ufer-Weg)
+  "deckBaseM": <metres>
+                      [osn-e] the base of the packed deck heights ((h - base) * 10 in a uint16; default 150). A city
+                      whose decks lie below 150 m (Osnabrück, ~65 m) sets it, or every deck is clamped onto the ground
 """
 import base64, bisect, io, json, math, os, sys, time, heapq, urllib.request
 import xml.etree.ElementTree as ET
@@ -1003,6 +1006,10 @@ def build(cid):
         for n, h_ in hts.items(): deck.setdefault(n, h_)
     # pack streets: coords + optional deck heights (0 = on the ground)
     st_coords, st_starts, st_meta, st_deck = [], [], [], []
+    # [osn-e] deck heights are stored as (h - base) * 10 in a uint16: the base was a fixed 150 m, so a city below it
+    # (Osnabrück, ~65 m) lost every deck height (clamped to 0 = on the ground) and its bridges draped into the river.
+    # A city config's `deckBaseM` sets the base (written to the data as streets.deckBase; absent = 150, as before)
+    deck_base = cfg.get('deckBaseM', 150)
     # [road-align] ground streets: OSM jitter dropped and free corners rounded; junction nodes (shared by two or
     # more ways, or by the route) and the ends never move, so the street graph stays connected
     used = Counter(n for rec in streets for n in rec['nodes']); used.update(set(pts))
@@ -1013,7 +1020,7 @@ def build(cid):
         if rec['bridge'] or not cfg.get('roundStreets', True) or len(nd) < 3:
             for n in nd:
                 st_coords += q(*nodes[n])
-                st_deck.append(round((deck[n] - 150) * 10) if rec['bridge'] and n in deck else 0)
+                st_deck.append(round((deck[n] - deck_base) * 10) if rec['bridge'] and n in deck else 0)
         else:
             fixed = [k in (0, len(nd) - 1) or used[n] > 1 for k, n in enumerate(nd)]
             locs = [loc(*nodes[n]) for n in nd]
@@ -1093,7 +1100,7 @@ def build(cid):
             'names': {str(k): b['name'] for k, b in enumerate(kept) if b['name']},
         },
         'stadiums': stadiums,
-        'streets': {'count': len(streets), 'meta': st_meta, 'starts': pack_uint32(st_starts), 'xy': pack_int16(st_coords), 'deck': pack_uint16(st_deck)},
+        'streets': {'count': len(streets), 'meta': st_meta, 'starts': pack_uint32(st_starts), 'xy': pack_int16(st_coords), 'deck': pack_uint16(st_deck), **({'deckBase': deck_base} if 'deckBaseM' in cfg else {})},
         'bridges': bridges,
         'rails': rails,
         'trees': pack_int16(trees),
