@@ -51,6 +51,7 @@ export function altstadtModels(ctx) {
     ctx.clearUnder(plan.map((q) => ({ x: cx + (q.x - cx) * .94, z: cz + (q.z - cz) * .94 })));
     let r = 0; for (const q of plan) r = Math.max(r, Math.hypot(q.x - cx, q.z - cz));
     zones.push({ c: { x: cx, z: cz }, r: r * .85 });
+    (out.plans ||= []).push(plan);   // [osn-g] the real outline: the city's lamp posts keep off it (scene lamps.clearHeroesM)
   };
 
   /** One THREE.LOD for a group of kit pieces [[name, x, y, z], …], centred at c: each level merged into one mesh. */

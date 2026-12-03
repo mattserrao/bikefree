@@ -381,6 +381,7 @@ export function* makeCityLandscapeJob(config, proj, index, route) {
   /** [w2-align] Points along the ground streets (centre, carriageway edges, sidewalk edges every `step` m) inside a
    *  box: the drawn ground mesh must not rise above the ground there (js/world/toolbox/landscape/ground-drape.js). Not within
    *  `clearOfRouteM` of the route's road, whose bank and verge the course QC holds to the 6 m mesh as sampled. */
+  const pathsInBank = !!config.groundMesh?.pathsInBank;   // [osn-g] (heightAt)
   const groundClearPoints = (x0, z0, x1, z1, step = 2, clearOfRouteM = 9) => {
     if (!streetIndex) streetAt(x0, z0);
     if (!streetIndex) return [];
@@ -470,6 +471,13 @@ export function* makeCityLandscapeJob(config, proj, index, route) {
     // the route, and the grass covered its edge
     if (!own || own.d > 9) {   // (as decks: within 9 m the route's bank wins — the 6 m mesh couldn't follow a step there)
       for (const o of around) if (o.edge < (SIDEWALK_CLS(streetIndex.streets[o.k].cls) ? 2.6 : .4) && h > o.y - .12) h = o.y - .12;   // (around: no decks)
+    }
+    // [osn-g] scene groundMesh.pathsInBank: …and within it too, past the road's shoulder, for a path or sidewalk at about
+    // the road's level or below: the route's bank slopes down to it instead of covering its edge (the lake paths beside
+    // the Rubbenbruchsee loop, 0.5-1.4 m under the route's line). (The drape still leaves the bank's vertices alone: freed,
+    // it dug them a metre under the bank 6 m from the road — course QC mesh-coarse)
+    else if (pathsInBank && own.d > ROAD_WIDTH / 2 + 1.5) {
+      for (const o of around) if (o.edge < (SIDEWALK_CLS(streetIndex.streets[o.k].cls) ? 2.6 : .4) && o.y > own.y - 3 && h > o.y - .12) h = o.y - .12;
     }
     // nor, after all that grading, near the water's level (the route's riverside trail around the Point presses
     // the ground to exactly the water's level)
