@@ -23,10 +23,15 @@ test('lean light: rough scenery reads the environment once, and no lookup table;
   assert.match(rough.fs, /vec3 iblRadiance = iblIrradiance \* RECIPROCAL_PI;/);
   assert.match(rough.fs, /vec2 fab = bfDFG\( roughness, dotNV \);/);
   assert.match(rough.fs, /material\.dfg = bfDFG\( material\.roughness, dotNVms \);/);
-  assert.match(rough.m.customProgramCacheKey(), /bf-baked-3-lean$/);
+  assert.match(rough.m.customProgramCacheKey(), /bf-baked-5-lean-sh$/);
+  // ([pixel reads, 4 Dec] its diffuse sky light from the nine SH numbers once they're projected)
+  assert.match(rough.fs, /iblIrradiance \+= bfSHOn > \.5 \? shGetIrradianceAt\(/);
   for (const k of [full, shiny, metal]) {
-    assert.doesNotMatch(k.fs, /bfDFG|iblIrradiance \* RECIPROCAL_PI/);
-    assert.match(k.m.customProgramCacheKey(), /bf-baked-3$/);
+    assert.doesNotMatch(k.fs, /iblIrradiance \* RECIPROCAL_PI/);
+    // ([pixel reads, High/Ultra 4 Dec] the split-sum table as its fit on every lit material)
+    assert.match(k.fs, /vec2 fab = bfDFG\( roughness, dotNV \);/);
+    assert.match(k.m.customProgramCacheKey(), /bf-baked-5$/);
+    assert.doesNotMatch(k.fs, /shGetIrradianceAt\( transformNormalByInverseViewMatrix/);
   }
 });
 

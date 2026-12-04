@@ -28,7 +28,8 @@ import { RoadsideCommerce } from './toolbox/city/roadside-commerce.js';   // [bu
 import { FarTerrain } from './toolbox/landscape/far-terrain.js';   // [evidence 27 Nov] the land beyond the ground, out to ~45 km
 import { makeSkyDome } from './toolbox/atmosphere/sky-dome.js';
 import { PostFX, SHARPEN } from './toolbox/atmosphere/post.js';
-import { createRenderer, pixelRatioFor, QualityGovernor, GpuTimer, snapShadowBox, teardownWorld, msaaFor, cutoutsLast } from './render-core.js';
+import { createRenderer, pixelRatioFor, QualityGovernor, GpuTimer, snapShadowBox, teardownWorld, msaaFor, cutoutsLast, shadowRadiusFor } from './render-core.js';
+import { PBR_HEX } from './toolbox/materials/pbr-sets.js';
 import { litMaterial } from './toolbox/materials/lit.js';
 import { GroundCover } from './toolbox/landscape/ground-cover.js';
 import { grassMaterial } from './toolbox/landscape/grass-cards.js';
@@ -381,7 +382,7 @@ export class GraphWorld {
       // (a city's bake — PGH, user 26 Nov: "change the lighting style to match" — on a phone at 3 m cells: a third of
       //  the memory of the 2 m maps, for the map that has run phones out of memory before)
       const phoneCity = this.profile.preset === 'city' && PHONE_UA.test(globalThis.navigator?.userAgent || '');
-      this.baked = BakedLighting.create(this._bakeView(), { lean: !!this.profile.lean?.light, baked: 'golden', windowM: 3200, windowMoveM: 700, reachM: 900, cellM: phoneCity ? 3 : 2, marginM: 0, dynamicSpanM: 40,
+      this.baked = BakedLighting.create(this._bakeView(), { lean: this.profile.lean?.light !== false, baked: 'golden', windowM: 3200, windowMoveM: 700, reachM: 900, cellM: phoneCity ? 3 : 2, marginM: 0, dynamicSpanM: 40,
         prepTimeoutS: 45, groundAt: (x, z) => (this.ground ? this._groundH(x, z) : 0) }, { golden: GOLDEN_UPSTATE });
       if (this.baked) {
         const sh = this.sun.shadow; sh.mapSize.set(1024, 1024); sh.bias = -0.0006; sh.normalBias = 0.04; sh.camera.near = 1; sh.camera.far = 12000;
@@ -391,7 +392,7 @@ export class GraphWorld {
     this.mats = {
       road: sideMaterial(this.qualityKey === 'low'),
       paint: this.profile.roads === 'worn' ? wornPaintMaterial() : litMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }, 'paint'),
-      ground: groundMaterial(this.qualityKey === 'low', this.profile.ground === 'upstate', !!this.profile.softCover, this.profile.ground === 'desert', !!this.profile.lean?.ground),
+      ground: groundMaterial(this.qualityKey === 'low', this.profile.ground === 'upstate', !!this.profile.softCover, this.profile.ground === 'desert', this.profile.lean?.ground !== false),
       roadSurface: roadSurfaceMaterial(this.qualityKey === 'low', this.profile.roads === 'worn'),
       spill: roadSurfaceMaterial(this.qualityKey === 'low', this.profile.roads === 'worn', true),
       water: litMaterial({ color: '#4f7f97', transparent: true, opacity: 0.92 }, 'water'),
@@ -412,8 +413,8 @@ export class GraphWorld {
       const set = this.def.assets.textures.find((n) => n.startsWith('asphalt')) || roadSetFor(this.profile);
       loadPbrSets(this.renderer, [set, 'turf']).then((t) => {
         if (this.disposed) return;
-        if (t[set]) { ROAD_PBR.albedo.value = t[set].albedo; ROAD_PBR.nra.value = t[set].nra; ROAD_PBR.on.value = 1; }
-        if (t.turf) { GROUND_PBR.albedo.value = t.turf.albedo; GROUND_PBR.nra.value = t.turf.nra; GROUND_PBR.on.value = 1; }
+        if (t[set]) { ROAD_PBR.albedo.value = t[set].albedo; ROAD_PBR.nra.value = t[set].nra; ROAD_PBR.on.value = 1; if (t[set].mean) ROAD_PBR.mean.value.copy(t[set].mean); }
+        if (t.turf) { GROUND_PBR.albedo.value = t.turf.albedo; GROUND_PBR.nra.value = t.turf.nra; GROUND_PBR.on.value = 1; if (t.turf.mean) GROUND_PBR.mean.value.copy(t.turf.mean); }
       })
         .catch((e) => this.log('3d', `road textures: ${e.message}`, 'debug'));
     }
@@ -868,7 +869,7 @@ export class GraphWorld {
     // (the near cascade — fidelity step 4: the live map is the crisp near one round the rider, the bake the far one;
     //  Ultra's twice the texels over a wider box: ~3.9 cm a texel to 80 m, High's ~5.9 cm to 60 m)
     const ultra = this.qualityKey === 'ultra' && on;
-    if (this.baked) { this.baked.dynamicSpan = ultra ? 80 : on ? 60 : this.baked.opts.dynamicSpanM; const sz = ultra ? 4096 : on ? 2048 : 1024; this.sun.shadow.radius = ultra ? 3 : on ? 2.2 : 1.5;   /* (PCF's Vogel disk: softer edges, no stair-steps) */ if (this.sun.shadow.mapSize.x !== sz) { this.sun.shadow.mapSize.set(sz, sz); this.sun.shadow.map?.dispose(); this.sun.shadow.map = null; } }
+    if (this.baked) { this.baked.dynamicSpan = ultra ? 80 : on ? 60 : this.baked.opts.dynamicSpanM; const sz = ultra ? 4096 : on ? 2048 : 1024; this.sun.shadow.radius = shadowRadiusFor(this.qualityKey, ultra ? 3 : on ? 2.2 : 1.5);   /* (PCF's Vogel disk: softer edges, no stair-steps; [pixel reads] Balanced and lower: one read) */ if (this.sun.shadow.mapSize.x !== sz) { this.sun.shadow.mapSize.set(sz, sz); this.sun.shadow.map?.dispose(); this.sun.shadow.map = null; } }
   }
   /** [night lights] the six lamps nearest the rider as real lights (the pools on the ground are decals; these light the
    *  rider, the figures and the cars as they pass under them, as Zwift's lamps do since its 2025 lighting update). */
@@ -913,7 +914,7 @@ export class GraphWorld {
    *  plain picture through 4× MSAA, as the canvas's own MSAA drew it before S1) or null (phones, and Light). */
   /** [render wave 1, V4] the final pass's sharpening: gentle at full resolution, more as the governor lowers it
    *  (0.9× → 0.7×), which is where a softer picture shows most. */
-  _sharpen() { const k = this.governor?.scale ?? 1; return SHARPEN + (1 - k) * 1.2; }
+  _sharpen() { const k = this.governor?.scale ?? 1; return (this.renderer.getPixelRatio() >= 2 && !this.gfx?.taa ? 0 : SHARPEN) + (1 - k) * 1.2; }   // ([pixel reads, High/Ultra 4 Dec] no sharpening at 2× (Retina): its five reads add nothing there)
   /** [render wave 3, S9] The render target the frame draws the scene into (the shader warm-up and the bake compile there). */
   _warmTarget() { const mode = this._mode(); if (!mode) return null; return this._postFor(mode)?._target(mode === 'full') ?? null; }
   /** [render wave 4] Screen-space reflections wanted: water drawn (the map has the effect) without its planar reflection,
@@ -925,9 +926,12 @@ export class GraphWorld {
   _mode() { return this._postOn() ? 'full' : this._liteOn() ? 'lite' : !MOBILE && this.qualityKey !== 'low' ? 'aa' : MOBILE && this.qualityKey === 'low' && (this.gfx?.post ?? true) ? 'fxaa' : null; }   // ([render wave 3, V6] 'fxaa': phones on Light — no MSAA there)
   _draw() {
     this._drewOnce = true;
+    PBR_HEX.value = this.qualityKey === 'high' || this.qualityKey === 'ultra' ? 1 : 0;   // ([pixel reads, 4 Dec] hex-tiled surfaces on High and Ultra only)
     const mode = this._mode();
     this._postFor(mode);
-    if (mode === 'full' || mode === 'aa') this.post.setSamples(msaaFor(this.renderer.getPixelRatio()));   // ([render wave 3, S10])
+    // ([pixel reads, 4 Dec] 'aa' — Balanced once the governor has stepped down, a GPU short of time — at 2× MSAA, not 4×:
+    //  half the multisampled colour and depth written and resolved a frame)
+    if (mode === 'full' || mode === 'aa') this.post.setSamples(mode === 'aa' ? Math.min(2, msaaFor(this.renderer.getPixelRatio())) : msaaFor(this.renderer.getPixelRatio()));   // ([render wave 3, S10])
     // [render wave 4] TAA (More graphics, off by default), the reflections' capture (water on a level without the planar
     // reflection: Balanced and lower, phones) and the motion blur's speed — every post path
     const fx = { speed: this._rideSpeed || 0, motionBlur: this.gfx?.motionBlur !== false && mode !== 'fxaa' };

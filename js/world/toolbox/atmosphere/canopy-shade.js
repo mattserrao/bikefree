@@ -48,10 +48,11 @@ vec2 bfCanopy(vec3 w) {
   vec2 p = w.xz + bfCanopyK.xy * (bfCanopyBox.w - w.y);   // along the ray toward the sun, up (or down) to the plane
   vec2 uv = (p - bfCanopyBox.xy) * bfCanopyBox.z;
   if (uv.x <= 0. || uv.y <= 0. || uv.x >= 1. || uv.y >= 1.) return vec2(1., 0.);
+  float fade = 1. - smoothstep(88., 116., length(w.xz - cameraPosition.xz));   // ([tree-look] was 55–78 m: the road ahead in solid bake blobs)
+  if (fade <= 0.) return vec2(1., 0.);   // ([pixel reads, 4 Dec] past 116 m: no read — the map's 240 m reached past where it shows)
   vec4 c = texture2D(bfCanopyTex, uv);
   float bottom = bfCanopyBox.w + (c.g * 255. - 128.) * .25;
   float dens = c.r * (1. - smoothstep(bottom - 1., bottom + 1.5, w.y));   // (under the crowns only)
-  float fade = 1. - smoothstep(88., 116., length(w.xz - cameraPosition.xz));   // ([tree-look] was 55–78 m: the road ahead in solid bake blobs)
   dens *= fade;
   if (dens <= .001) return vec2(1., 0.);
   // sun flecks: more where the crown is thin, fewer under the thick of it; swaying a little with the wind

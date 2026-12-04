@@ -3,7 +3,7 @@ import { cutRouteRibbon, junctionPlan } from './toolbox/city/junction-mesh.js'; 
 import * as THREE from '../../vendor/three.js';
 import { inView } from './toolbox/core/in-view.js';
 import { chunkAlong } from './toolbox/core/chunk-mesh.js';
-import { createRenderer, pixelRatioFor, QualityGovernor, teardownWorld, msaaFor, cutoutsLast } from './render-core.js';
+import { createRenderer, pixelRatioFor, QualityGovernor, teardownWorld, msaaFor, cutoutsLast, shadowRadiusFor } from './render-core.js';
 import { litMaterial } from './toolbox/materials/lit.js';
 import { resolveMapDefinition } from './toolbox/map-definition.js';
 import { installEffects } from './toolbox/effects/index.js';   // [blocks]
@@ -21,7 +21,7 @@ import { PerfMonitor } from './perf.js';
 import { HAZE, AERIAL, AERIAL_COLOR, installHaze } from './toolbox/atmosphere/haze.js';
 import { vistaConfig } from './toolbox/atmosphere/vista.js';
 import { decorateRoad, frenchMarkings, germanMarkings, germanShoulder } from './toolbox/materials/road-surface.js';
-import { SURFACE, SURFACE_SUN, SURFACE_GLSL, loadSurfaceDetail } from './toolbox/materials/surface-detail.js';   // [suite]
+import { SURFACE, SURFACE_SUN, SURFACE_GLSL, loadSurfaceDetail, SURFACE_A, SURFACE_A_ON } from './toolbox/materials/surface-detail.js';   // [suite]
 import { denseRoad, ribbonSections, apronFades } from './road-align.js';   // [road-align] [smooth-turns] [F133]
 import { ghostAt, undergroundAt } from './ghost.js';   // [road-align]
 import { BakedLighting } from './toolbox/atmosphere/baked-light.js';   // [baked-light]
@@ -658,7 +658,7 @@ export class World {
     this.renderer.setPixelRatio(this._pixelRatio());
     this.renderer.shadowMap.enabled = quality.shadows && !(this.baked && this._time?.night);   // [baked-light]
     const resolution = this.qualityKey === 'ultra' ? 4096 : this.qualityKey === 'high' ? 2048 : 1024;   // (the near cascade, as on the graph maps)
-    this.sun.shadow.radius = this.qualityKey === 'ultra' ? 3 : this.qualityKey === 'high' ? 2.2 : 1.5;   // (PCF's Vogel disk: soft edges)
+    this.sun.shadow.radius = shadowRadiusFor(this.qualityKey, this.qualityKey === 'ultra' ? 3 : 2.2);   // ([pixel reads, 4 Dec] Balanced and lower: one hardware-filtered read)   // (PCF's Vogel disk: soft edges)
     if (this.baked) this.baked.dynamicSpan = this.qualityKey === 'ultra' ? 80 : this.qualityKey === 'high' ? 60 : this.baked.opts.dynamicSpanM;
     if (this.sun.shadow.mapSize.x !== resolution) {
       this.sun.shadow.map?.dispose(); this.sun.shadow.map = null;
@@ -1526,7 +1526,7 @@ export function addSurfaceDetail(mat, channel, tileM, k = 1) {
   const prev = mat.onBeforeCompile, prevKey = mat.customProgramCacheKey;
   mat.onBeforeCompile = (shader, renderer) => {
     prev?.call(mat, shader, renderer);
-    shader.uniforms.uSurf = SURFACE; shader.uniforms.uSurfSun = SURFACE_SUN;
+    shader.uniforms.uSurf = SURFACE; shader.uniforms.uSurfA = SURFACE_A; shader.uniforms.uSurfAOn = SURFACE_A_ON; shader.uniforms.uSurfSun = SURFACE_SUN;
     shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vSdW;')
       .replace('#include <project_vertex>', '#include <project_vertex>\nvSdW = (modelMatrix * vec4(transformed, 1.)).xyz;');
     shader.fragmentShader = shader.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vSdW;\n${SURFACE_GLSL}`)

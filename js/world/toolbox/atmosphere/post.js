@@ -70,6 +70,10 @@ const aoUpChunk = /* glsl */`
   uniform sampler2D tAO; uniform vec2 uAOTexel; uniform float uAOOn;
   float aoUp(vec2 uv, float z) {
     if (uAOOn <= 0. || z > 220.) return 1.;
+    // ([pixel reads, High/Ultra 4 Dec] one bilinear read where the four texels' depths agree with the pixel's — all but
+    //  the silhouettes, which take the depth-aware 4-tap below)
+    vec2 t1 = texture2D(tAO, uv).rg;
+    if (abs(t1.y - z) < .01 * z + .03) return t1.x;
     vec2 p = uv / uAOTexel - .5, f = fract(p), b = (floor(p) + .5) * uAOTexel;
     float s = 0., ws = 0.;
     for (int j = 0; j < 2; j++) for (int i = 0; i < 2; i++) {

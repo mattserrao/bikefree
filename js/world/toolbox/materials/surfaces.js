@@ -3,7 +3,7 @@
 import * as THREE from '../../../../vendor/three.js';
 import { patchShader, anchor } from '../core/shader-patch.js';   // [review 27 Nov]
 import { vistaGroundGLSL, vistaCanopyGLSL } from '../atmosphere/vista.js';
-import { SURFACE, SURFACE_SUN, SURFACE_GLSL } from './surface-detail.js';   // [suite]
+import { SURFACE, SURFACE_SUN, SURFACE_GLSL, SURFACE_A, SURFACE_A_ON } from './surface-detail.js';   // [suite]
 import { HASH_GLSL, TEX_NOISE_GLSL, NOISE_TEX, FBM_TEX_GLSL, fbmTexture } from './glsl-noise.js';
 import { PREV, SSR_GLSL } from '../atmosphere/post.js';   // [hh water] the lakes mirror last frame's picture (no second render)   // [review 27 Nov] the shared sin-free hash and value noise
 
@@ -94,7 +94,7 @@ export function makeGroundMaterial(palette, config = {}, farUniform = null, cano
     shader.uniforms.uTime = uniforms.uTime || { value: 0 };
     shader.uniforms.bfCloud = uniforms.bfCloud || { value: new THREE.Vector4(0, 0, 0, 0) };
     shader.uniforms.bfWet = uniforms.bfWet || { value: 0 };
-    if (sd) { shader.uniforms.uSurf = SURFACE; shader.uniforms.uSurfSun = SURFACE_SUN; shader.fragmentShader = shader.fragmentShader.replace(anchor('#include <common>'), `#include <common>\n${SURFACE_GLSL}`); }
+    if (sd) { shader.uniforms.uSurf = SURFACE; shader.uniforms.uSurfA = SURFACE_A; shader.uniforms.uSurfAOn = SURFACE_A_ON; shader.uniforms.uSurfSun = SURFACE_SUN; shader.fragmentShader = shader.fragmentShader.replace(anchor('#include <common>'), `#include <common>\n${SURFACE_GLSL}`); }
     shader.vertexShader = shader.vertexShader
       .replace(anchor('#include <common>'), '#include <common>\nvarying vec3 vBfGround; varying vec3 vBfGroundNormal;\nattribute float aRealH; uniform vec4 bfFar;')
       // Approaching the hand-off, the stylized ground eases onto the real terrain's height so the two meet without a step.
