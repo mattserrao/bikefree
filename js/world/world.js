@@ -1015,7 +1015,7 @@ export class World {
     this.perf?.end(performance.now());
   }
   /** [render wave 4] More graphics' settings that reach a route scene: TAA and motion blur (the rest are the free-ride maps'). */
-  setGfx(g = {}) { this.gfx = { ...g }; }
+  setGfx(g = {}) { this.gfx = { ...g }; this.governor?.setForced(this.gfx.autoRes === false ? this.gfx.res : null); }   // ([res, 4 Dec] a fixed resolution: auto off — onScale applies it)
   /** The scene to the canvas (through the post pass where there is one). */
   _draw() {
     this._drewOnce = true;

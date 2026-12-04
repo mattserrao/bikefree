@@ -28,7 +28,7 @@ import { RoadsideCommerce } from './toolbox/city/roadside-commerce.js';   // [bu
 import { FarTerrain } from './toolbox/landscape/far-terrain.js';   // [evidence 27 Nov] the land beyond the ground, out to ~45 km
 import { makeSkyDome } from './toolbox/atmosphere/sky-dome.js';
 import { PostFX, SHARPEN } from './toolbox/atmosphere/post.js';
-import { createRenderer, pixelRatioFor, QualityGovernor, GpuTimer, snapShadowBox, teardownWorld, msaaFor, cutoutsLast, shadowRadiusFor } from './render-core.js';
+import { createRenderer, pixelRatioFor, QualityGovernor, GpuTimer, snapShadowBox, teardownWorld, msaaFor, cutoutsLast, shadowRadiusFor, HORIZON_LEVEL } from './render-core.js';
 import { PBR_HEX } from './toolbox/materials/pbr-sets.js';
 import { litMaterial } from './toolbox/materials/lit.js';
 import { GroundCover } from './toolbox/landscape/ground-cover.js';
@@ -582,7 +582,8 @@ export class GraphWorld {
    *   atmosphere  sun beams, mist, leaves, motes;  verge  roadside grass and brush;  life  people, parked cars, animals
    */
   setGfx(g = {}) {
-    this.gfx = { fps: 0, battery: 'off', distance: 1, trees: 1, shadows: true, atmosphere: true, verge: true, life: true, post: true, taa: false, motionBlur: true, ...g };
+    this.gfx = { fps: 0, battery: 'off', distance: 1, trees: 1, shadows: true, atmosphere: true, verge: true, life: true, post: true, taa: false, motionBlur: true, autoRes: true, res: 1, ...g };
+    this.governor?.setForced(this.gfx.autoRes === false ? this.gfx.res : null);   // ([res, 4 Dec] a fixed resolution: auto resolution off)
     this._reach();
     if (this.baked) this.sun.castShadow = this.gfx.shadows && !!this.baked.world.terrain.quality.shadows; else { this._sunCasts ??= this.sun.castShadow; this.sun.castShadow = this.gfx.shadows && this._sunCasts; }
     this.effects?.set?.('atmosphere', this.gfx.atmosphere);
@@ -1150,7 +1151,7 @@ export class GraphWorld {
   /** How far the tiles are built and the fog closes in, by quality (Low: phones). */
   _reach() {
     const low = this.qualityKey === 'low';
-    const k = (this.gfx?.distance || 1) * ((this._govLevel || 0) >= 4 ? .85 : 1);   // (the governor's level 4+: a nearer horizon)
+    const k = (this.gfx?.distance || 1) * ((this._govLevel || 0) >= HORIZON_LEVEL ? .85 : 1);   // (the governor's level 6+: a nearer horizon — after the resolution has gone down to 50 %)
     const lowReach = low || MOBILE;   // (phones and tablets: Light's reach at any quality — memory, user 23 Nov)
     this.nearM = (lowReach ? REACH_LOW.near : NEAR_M) * k; this.farM = (lowReach ? REACH_LOW.far : FAR_M) * k;
     if (this.scene?.fog) { this.scene.fog.near = lowReach ? 700 : 900; this.scene.fog.far = this.nearM + 200; }

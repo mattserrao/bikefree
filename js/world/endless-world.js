@@ -177,7 +177,7 @@ export class EndlessWorld {
   timeOptions() { return [{ key: 'cycle', label: 'Day cycle' }]; }
   setTimeOfDay() { this.timeKey = 'cycle'; }
   setQuality(key) { this.qualityKey = key || this.qualityKey; this.governor?.setQuality(this.qualityKey); this.renderer.setPixelRatio(pixelRatioFor(this.qualityKey, this.governor?.scale ?? 1)); this._resize(); }
-  setGfx(g = {}) { this.gfx = { ...g }; this._leafy = null; this.governor?.setTarget(this.gfx.fps || 0); }
+  setGfx(g = {}) { this.gfx = { ...g }; this._leafy = null; this.governor?.setTarget(this.gfx.fps || 0); this.governor?.setForced(this.gfx.autoRes === false ? this.gfx.res : null); }
   setCamera(key) { this.camKey = CAMERAS[key] ? key : DEFAULT_CAMERA; this._camInit = false; }
   togglePerf() {}
   start() { if (this.running || this.disposed) return; this.running = true; this._last = performance.now(); this._raf = requestAnimationFrame(this._frame); }

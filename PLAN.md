@@ -2532,6 +2532,10 @@ Review: Project doc `claude/layering-review-2026-12-04.md`. CNY turns on the one
 - Look: before/after renders match except the planar mirror (now screen-space). The sunbeams come and go between still renders by timing (they fade in over 3 s after each placement), not by these changes.
 - Also merged: `canal-edge-fix` (PR #126) so the test build shows CNY's canal edge fixed.
 
+### Resolution: auto down to 50 %, or a fixed one *(user, 4 Dec: "auto resolution drop to 50%" and "allow forced resolution selection (drop down menu, toggle to disable auto-resolution)")*
+- [x] The governor's ladder: 100 → 90 → 80 → 70 → 60 → 50 %, then the nearer horizon and the shorter shadow reach (was: 70 % at most) (`render-core.js RES_LADDER`, `HORIZON_LEVEL`).
+- [x] More graphics: **Auto resolution** (on by default) and **Resolution** (100–50 %, used when auto is off); saved with the other graphics settings, applied at once on every world (`governor.setForced`). The battery saver's 75 % still multiplies it. v0.17.16. Tests: `test/resolution.test.mjs`.
+
 ### Fewer texture reads per pixel — branch `pixel-reads-test` *(user, 4 Dec: "How can we reduce the pixel reads? What is the industry standard vs current project" → "Proceed on a test branch")*
 Context: on an Intel integrated GPU (100 % busy, resolution already at the governor's 70 % floor) the tiers barely changed the frame rate — the per-pixel shading is the same on all of them. Typical shaders for that class of GPU: 3–6 reads for scenery, 4–8 for terrain; this project's were 11–13 and up to ~30 near the camera.
 - [x] **Bake packed** (`baked-light.js`): the sun and AO maps in one RGBA map (one read, was two); the canopy's sky gap read per vertex (its cells are 10 m); the canopy map not read past 116 m, where it no longer shows (`canopy-shade.js`).

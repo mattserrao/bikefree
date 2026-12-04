@@ -53,7 +53,7 @@ function where() {
     grade: session.gradePct, speedKph: session.speedMps * 3.6,
     quality: w.qualityKey, time: w.timeKey, weather: w.weatherKey || settings.worldWeather, cameraMode: settings.camera,
     fps, calls: w.perf?.calls ?? info?.calls, tris: w.perf?.triangles ?? info?.triangles,
-    gfx: `distance ×${g.distance} · trees ×${g.trees} · shadows ${g.shadows ? 'on' : 'off'} · post ${g.post !== false ? 'on' : 'off'} · fps cap ${g.fps || 'none'}`,
+    gfx: `distance ×${g.distance} · trees ×${g.trees} · shadows ${g.shadows ? 'on' : 'off'} · post ${g.post !== false ? 'on' : 'off'} · fps cap ${g.fps || 'none'} · resolution ${g.autoRes === false ? `${Math.round((g.res ?? 1) * 100)}% (fixed)` : 'auto'}`,
   };
 }
 
