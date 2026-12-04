@@ -16,6 +16,7 @@ import { ROAD_WIDTH, LANE_OFFSET, PACER_LANE, ROAD_LIFT, routePoint, leanTarget,
 import { powerRequired } from '../../../physics.js';
 import { cyclists, pedestrians, OLD_STYLE_CYCLISTS } from '../life/population.js';   // [27 Nov] no pedestrians, half the cyclists
 import { anchor } from '../core/shader-patch.js';   // [review 27 Nov] T8: a missing shader anchor throws
+import { inView } from '../core/in-view.js';   // [cull] the shared on-screen test
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 // car models by share (the city's mix)
@@ -1127,12 +1128,13 @@ export class CityLife {
   _updateTraffic(cam, dt, rider) {
     for (const m of Object.values(this.carMeshes)) m.n = 0;
     const draw = (a) => {
+      if (a.lx != null) a.dist += Math.hypot(a.x - a.lx, a.z - a.lz);
+      a.lx = a.x; a.lz = a.z;
+      if (!inView.sees(a.x, a.y + 1.5, a.z, a.model === 'bus' ? 7 : 4)) return;   // [cull] off screen: not written
       const m = this.carMeshes[a.model], i = m.n++;
       if (a.paint && m.painted[i] !== a.paint) { setPaint(m.im, i, a.paint); m.painted[i] = a.paint; }   // [F31] (it was the slot's: a car's paint changed when one before it went)
       this.e.set(-(a.pitch || 0), a.yaw, 0); this.q.setFromEuler(this.e);
       m.im.setMatrixAt(i, this.m.compose(V(a.x, a.y + .02, a.z), this.q, this.one));
-      if (a.lx != null) a.dist += Math.hypot(a.x - a.lx, a.z - a.lz);
-      a.lx = a.x; a.lz = a.z;
       setMove(m.im, i, a.dist, 0);
     };
     // cars and buses on the city's streets: they keep their lane, and stop at the stop line before the route's

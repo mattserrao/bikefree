@@ -15,6 +15,7 @@
 // past it, and the tiles out there ease to their new shape over a second and a half.
 import { PerfMonitor } from './perf.js';   // ([ride test 29 Nov] the FPS counter's triangle count: every pass of a frame)
 import * as THREE from '../../vendor/three.js';
+import { inView } from './toolbox/core/in-view.js';
 import { dayAt } from './toolbox/atmosphere/sun-curve.js';
 import { litMaterial } from './toolbox/materials/lit.js';
 import { createRenderer, pixelRatioFor, QualityGovernor, teardownWorld, msaaFor, cutoutsLast } from './render-core.js';
@@ -647,6 +648,7 @@ export class EndlessWorld {
     this._lean = stepLean(this._lean || 0, leanAlong((s) => this._place(s, LANE, tmp), this.p, src.speed || 0, { minS: 0 }), Math.min(dt, .1));
     this.rider.setLean?.(this._lean);
     this._updateCamera(out.pos, out.flat, out.fwd, dt);
+    inView.frame(this.camera);   // [cull] the view the life pools test against (core/in-view.js)
     this._stream(this.camera.position, this._preload ? 40 : this.qualityKey === 'low' ? 4 : 7);
     this._tickMorphs(dt);
     if (this.forest && (this._frames & 7) === 1) this.forest.setCorridor(corridorAlong(this.forest, (s, o) => this._place(Math.min(s, this.course.length - 1), 0, o), this.p));   // [test ride 28 Nov]

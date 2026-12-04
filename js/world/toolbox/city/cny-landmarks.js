@@ -165,7 +165,12 @@ export function cnyLandmarkModels({ S, N, glows, plan, ground, local, L, Wa = nu
           // (the towpath farther than the water reaches: the bank's top runs level to it, then 1 m down to the trail)
           return [[w - .2, y - .05], [w + 1, y + top], [w + g - 1.1, y + top], [w + g - .1, Math.min(y + top, at(w + g) + .02)]];
         }
-        return [[w - .2, y - .05], [w + 1, y + H], [w + 1.3, y + H + .02], [w + 3.5, y + H + .02], [w + 3.8, y + H], [w + 5.3, Math.min(y + H, at(w + 5.3) - .15)]];
+        // ([canal quay, 4 Dec] the far bank, no way near: a grass bank up from the water that meets the ground and goes
+        //  under it — user: "the quay defect is still present on the canal". Its flat 2.2 m top at bank height, 1 m above
+        //  the fields beside it, read as a stone quay in plain colour along miles of open country: now the ground's own
+        //  textured grass takes over a metre past the water)
+        const g1 = at(w + 1.1), g2 = at(w + 2.6);
+        return [[w - .2, y - .05], [w + 1.1, Math.max(y + .12, Math.min(y + H, g1 + .04))], [w + 2.6, Math.min(y + H, g2) - .2]];
       });
       for (let i = 0; i + 1 < Q.length; i++) {
         const a = Q[i], b = Q[i + 1], A = prof[i], B = prof[i + 1], m = Math.min(A.length, B.length);

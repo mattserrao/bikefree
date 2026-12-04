@@ -41,6 +41,23 @@
 import * as THREE from '../../../../vendor/three.js';
 import { patchShader, anchor } from '../core/shader-patch.js';   // [review 27 Nov]
 import { CANOPY, CANOPY_GLSL } from './canopy-shade.js';
+import { SKY_GAP, SKY_GAP_GLSL } from './canopy-light.js';   // [tree-depth 3 Dec] the canopy sky light
+
+// [lean light, 4 Dec] (user: "how we're coloring, drawing or lighting … built up over too many layers"; Project doc
+// claude/layering-review-2026-12-04.md, item 1) a map's profile.lean.light (the bake's `lean` option): its rough, non-metal scenery (bark, grass,
+// dirt, boards, brick, paint — roughness ≥ 0.7) lit without the three environment reads it barely shows. The sky's
+// specular reflection on a rough surface is its diffuse sky light (the environment's irradiance) ÷ π, near enough: so
+// that's used, not a second cube read at a high mip; and the split-sum lookup table (two reads) is the analytic fit it
+// was made from (Karis 2014, the one three.js used before the table). The rider, vehicles, water and glass (smooth or
+// metal) keep the full model.
+const LEAN_PARS = /* glsl */`
+  vec2 bfDFG(float r, float nv) {
+    const vec4 c0 = vec4(-1., -.0275, -.572, .022), c1 = vec4(1., .0425, 1.04, -.04);
+    vec4 q = r * c0 + c1; float a = min(q.x * q.x, exp2(-9.28 * nv)) * q.x + q.y;
+    return vec2(-1.04, 1.04) * a + q.zw;
+  }`;
+const leanOf = (m, on) => !!on && m.isMeshStandardMaterial && !m.isMeshPhysicalMaterial
+  && (m.roughness ?? 1) >= .7 && (m.metalness ?? 0) < .5 && !m.userData.keepIBL;
 
 const BAKE_DEFAULTS = {
   cellM: 2.5,           // texel size of the baked maps (m)
@@ -76,7 +93,7 @@ const quadVertex = /* glsl */`
   void main() { vUv = position.xy * .5 + .5; gl_Position = vec4(position.xy, 0., 1.); }`;
 
 /** GLSL for lit materials: uniforms + bfBakedLight() giving (sun visibility, sky-light AO). */
-const BAKE_PARS = CANOPY_GLSL + /* glsl */`
+const BAKE_PARS = CANOPY_GLSL + SKY_GAP_GLSL + /* glsl */`
   uniform sampler2D bfBakeSun;   // R: shadow height from up-sun occluders, G: top of whatever is in this column
   uniform sampler2D bfBakeAO;    // R: ambient occlusion of the top surface
   uniform vec4 bfBakeBox;        // x0, z1, 1/width, 1/depth (m)
@@ -93,6 +110,9 @@ const BAKE_PARS = CANOPY_GLSL + /* glsl */`
     lit *= 1. - cover * .9;
     float ao = mix(texture2D(bfBakeAO, uv).r, 1., smoothstep(0., bfBakeOn.z, y - s.y));
     ao *= 1. - cover * bfBakeOn.w;
+    // [tree-depth 3 Dec] the sky the floor sees through a whole stand (canopy-light.js; 1 where a map hasn't turned it on):
+    // the darker of it and the bake's own cover, not both
+    ao *= min(1., bfSkyGap(w) / max(1. - cover * bfBakeOn.w, .05));
     // [zwift-look] under the crowns near the camera the canopy map decides the sun (dappled, sun flecks through the
     // leaves: canopy-shade.js); the bake's crown blobs give way to it there
     vec2 cn = bfCanopy(w);
@@ -276,18 +296,26 @@ export class BakedLighting {
     if (!m || this.patched.has(m)) return;
     this.patched.add(m);
     if (!(m.isMeshStandardMaterial || m.isMeshLambertMaterial || m.isMeshPhongMaterial) || m.userData.noBake) return;
-    const prev = m.onBeforeCompile, prevKey = m.customProgramCacheKey(), u = this.uniforms;
+    const prev = m.onBeforeCompile, prevKey = m.customProgramCacheKey(), u = this.uniforms, lean = leanOf(m, this.opts.lean);
     m.onBeforeCompile = (shader, renderer) => {
       prev.call(m, shader, renderer);
-      Object.assign(shader.uniforms, u, CANOPY);
+      Object.assign(shader.uniforms, u, CANOPY, SKY_GAP);
       const decl = `
           mat3 bfVT = transpose(mat3(viewMatrix));
           vec2 bfBaked = bfBakedLight(bfVT * (-vViewPosition - viewMatrix[3].xyz), normalize(bfVT * normal));`;
       const sunLine = 'getDirectionalLightInfo( directionalLight, directLight );', scaled = `${sunLine}\n\t\tdirectLight.color *= bfBaked.x;`;
-      let fs = shader.fragmentShader.replace(anchor('#include <common>'), `#include <common>\n${BAKE_PARS}`);
+      let fs = shader.fragmentShader.replace(anchor('#include <common>'), `#include <common>\n${BAKE_PARS}${lean ? LEAN_PARS : ''}`);
+      // ([lean light] the environment's specular reflection as its irradiance ÷ π; the lookup table's reads as its fit)
+      if (lean) {
+        if (fs.includes('#include <lights_fragment_maps>')) fs = fs.replace(anchor('#include <lights_fragment_maps>'), patchShader(THREE.ShaderChunk.lights_fragment_maps,
+          'vec3 iblRadiance = getIBLRadiance( geometryViewDir, geometryNormal, material.roughness );', 'vec3 iblRadiance = iblIrradiance * RECIPROCAL_PI;', 'replace'));
+        if (fs.includes('#include <lights_physical_pars_fragment>')) fs = fs.replace(anchor('#include <lights_physical_pars_fragment>'), patchShader(THREE.ShaderChunk.lights_physical_pars_fragment,
+          'vec2 fab = texture2D( dfgLUT, vec2( roughness, dotNV ) ).rg;', 'vec2 fab = bfDFG( roughness, dotNV );', 'replace'));
+      }
+      const lfb = lean ? patchShader(THREE.ShaderChunk.lights_fragment_begin, 'material.dfg = texture2D( dfgLUT, vec2( material.roughness, dotNVms ) ).rg;', 'material.dfg = bfDFG( material.roughness, dotNVms );', 'replace') : THREE.ShaderChunk.lights_fragment_begin;
       // [review 27 Nov] patchShader: the sun line and the chunk's start are exact lines of three's lights_fragment_begin
       // (a three.js update that rewords them throws here, and in test/shader-anchors.test.mjs, instead of dropping the bake)
-      if (fs.includes('#include <lights_fragment_begin>')) fs = patchShader(fs, '#include <lights_fragment_begin>', `${decl}\n          ${patchShader(THREE.ShaderChunk.lights_fragment_begin, sunLine, scaled, 'replace')}`, 'replace');
+      if (fs.includes('#include <lights_fragment_begin>')) fs = patchShader(fs, '#include <lights_fragment_begin>', `${decl}\n          ${patchShader(lfb, sunLine, scaled, 'replace')}`, 'replace');
       else {
         // [toolbox] another patch already inlined the light chunk (the vista kit's ground: shadows fade on steep
         // faces): declare the bake where the chunk starts and scale the sun where it's read
@@ -297,7 +325,7 @@ export class BakedLighting {
       shader.fragmentShader = fs.replace(anchor('#include <aomap_fragment>'), `reflectedLight.indirectDiffuse *= bfBaked.y; reflectedLight.indirectSpecular *= bfBaked.y;
           #include <aomap_fragment>`);
     };
-    m.customProgramCacheKey = () => `${prevKey}|bf-baked-2`;
+    m.customProgramCacheKey = () => `${prevKey}|bf-baked-3${lean ? '-lean' : ''}`;
     m.needsUpdate = true;
   }
 

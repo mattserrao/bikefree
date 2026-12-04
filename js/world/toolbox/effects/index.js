@@ -23,12 +23,13 @@ import { frontYards } from './front-yards.js';
 import { sky } from './sky.js';
 import { atmosphere } from './atmosphere.js';
 import { canopyShade } from './canopy-shade.js';
+import { canopyLight } from './canopy-light.js';   // [tree-depth 3 Dec]
 import { roadLook } from './road-look.js';
 import { grade } from './grade.js';
 import { parkFence } from './park-fence.js';
 import { leafLitter } from './leaf-litter.js';
 
-export const EFFECTS = { water: waterSurface, shoreline, village, frontYards, sky, atmosphere, canopyShade, roadLook, grade, parkFence, leafLitter };
+export const EFFECTS = { water: waterSurface, shoreline, village, frontYards, sky, atmosphere, canopyShade, canopyLight, roadLook, grade, parkFence, leafLitter };
 
 /** The world methods each effect calls (checked at install; the properties they read — group, sun, sunDir, mats,
  *  TILE — may be set after the effects are installed, so they're read per frame and not checked here). */
@@ -40,6 +41,7 @@ export const NEEDS = {
   sky: [],
   atmosphere: ['surfaceH'],
   canopyShade: [],
+  canopyLight: [],
   roadLook: [],
   grade: [],
   parkFence: ['poolAt'],

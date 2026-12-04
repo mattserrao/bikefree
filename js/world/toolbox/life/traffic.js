@@ -16,7 +16,8 @@ import { carGeometry, carMaterial, PALETTES } from './figures/cars.js';
 // the traffic kinds → the parked-car kit's (the jammer keeps its own model)
 const KIT = { car: 'sedan', hatch: 'hatch', suv: 'suv', pickup: 'pickup', camper: 'van', rv: 'van' };
 import { Crowd, CLIP, randomLook, clipRate } from './figures/people.js';
-import { cyclists } from './population.js';   // [27 Nov] half the cyclists
+import { cyclists } from './population.js';
+import { inView } from '../core/in-view.js';   // [27 Nov] half the cyclists
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 // kind (the scene's "mix" names) → model in the figures kit; bikes are cyclists from the people kit
@@ -36,6 +37,8 @@ const EXTRA_KINDS = {
   // Glacier's Red Jammers: 1930s White Motor tour buses, canvas top rolled back
   jammer: { kind: 'jammer', w: 0, speed: [13, 18], len: 7.6, color: '#b5231c' },
 };
+
+const PARK_DRAW_M = 700;   // [cull] parked cars past this are smaller than a pixel or two
 
 export class HighwayTraffic {
   constructor(parent, route, index, landscape, uniforms, quality = 'balanced', config = {}) {
@@ -278,7 +281,13 @@ export class HighwayTraffic {
       put(kind, id, a.s, lat(a), a.dir, true, 0, a);
       assigned[kind].add(id);
     }
-    for (const p of this.parked) { put(p.kind.kind, p.id, p.s, p.lane, 1, false, p.angle); assigned[p.kind.kind].add(p.id); }
+    for (const p of this.parked) {
+      if (inView.on) {   // [cull] parked cars: only the ones near and in view (the pools draw every instance written)
+        const q = this._at(p.s, this.tmp), x = q.x - q.dz * p.lane, z = q.z + q.dx * p.lane, dx = x - inView.cam.x, dz = z - inView.cam.z;
+        if (dx * dx + dz * dz > PARK_DRAW_M * PARK_DRAW_M || !inView.sees(x, q.y + 1, z, 4)) continue;
+      }
+      put(p.kind.kind, p.id, p.s, p.lane, 1, false, p.angle); assigned[p.kind.kind].add(p.id);
+    }
     this.bikes?.end();
     for (const k of this.kinds) {
       const mesh = this.meshes[k.kind], ids = assigned[k.kind];

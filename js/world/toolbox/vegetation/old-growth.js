@@ -35,6 +35,7 @@ import { ForestLife } from '../life/forest-life.js';
 import { NearTrunks, NearPlants, flareGeometry, flareMaterial } from './near-trunks.js';
 import { keepTree, growOf, ruleTree } from './tree-rules.js';   // [tree-look 30 Nov] the world-wide planting rules, applied here (the 3D trunks and root flares must match their cards)
 import { NEAR_TRUNK, NEAR_PLANT } from './tree-engine.js';
+import { inView } from '../core/in-view.js';   // [cull] the near pools: only what's in view
 import { LEAF_V } from './leaf-cards.js';
 import { HASH_GLSL } from '../materials/glsl-noise.js';   // [review 27 Nov] the shared sin-free hash and value noise
 import { anchor } from '../core/shader-patch.js';   // [review 27 Nov] T8: a missing shader anchor throws
@@ -540,11 +541,11 @@ export class OldGrowth {
   }
   _drawPlants(cx, cz) {
     const R = NEAR_PLANT[1] + 3;
-    this.stats.plants = this.nearPlants().draw(this.plantList().filter((t) => Math.abs(t.x - cx) < R && Math.abs(t.z - cz) < R && Math.hypot(t.x - cx, t.z - cz) < R));
+    this.stats.plants = this.nearPlants().draw(this.plantList().filter((t) => Math.abs(t.x - cx) < R && Math.abs(t.z - cz) < R && Math.hypot(t.x - cx, t.z - cz) < R && inView.sees(t.x, t.y + 1, t.z, 3 + (t.s || 1) * 2, 4)));
   }
   _drawTrunks(cx, cz) {
     const R = NEAR_TRUNK[1] + 6;
-    this.stats.trunks = this.nearTrunks().draw(this.trunkList().filter((t) => Math.abs(t.x - cx) < R && Math.abs(t.z - cz) < R && Math.hypot(t.x - cx, t.z - cz) < R));
+    this.stats.trunks = this.nearTrunks().draw(this.trunkList().filter((t) => Math.abs(t.x - cx) < R && Math.abs(t.z - cz) < R && Math.hypot(t.x - cx, t.z - cz) < R && inView.sees(t.x, t.y + 4, t.z, 8, 6)));
   }
 
   // ------------------------------------------------------------------ root flares (3D)
@@ -672,7 +673,9 @@ export class OldGrowth {
     this.life.tick(time);
     if (!this._logAt || Math.hypot(cx - this._logAt.x, cz - this._logAt.z) > 20) { this._logAt = { x: cx, z: cz }; this._logs(cx, cz); this._drawFlares(cx, cz); this._drawRootGround(cx, cz); }
     this._drawBlades(cx, cz);   // (cheap: only a change in the set of tiles does any work)
-    if (!this._trunkAt || Math.hypot(cx - this._trunkAt.x, cz - this._trunkAt.z) > 2) { this._trunkAt = { x: cx, z: cz }; this._drawTrunks(cx, cz); this._drawPlants(cx, cz); }
+    // ([cull] and on a turn of ~8°: the near pools hold only what's in view — core/in-view.js)
+    const turned = inView.on && (!this._trunkDir || inView.dir.x * this._trunkDir.x + inView.dir.z * this._trunkDir.z < .99 * Math.hypot(inView.dir.x, inView.dir.z) * Math.hypot(this._trunkDir.x, this._trunkDir.z));
+    if (!this._trunkAt || turned || Math.hypot(cx - this._trunkAt.x, cz - this._trunkAt.z) > 2) { this._trunkAt = { x: cx, z: cz }; this._trunkDir = { x: inView.dir.x, z: inView.dir.z }; this._drawTrunks(cx, cz); this._drawPlants(cx, cz); }
     // all at once while loading, or when the camera has jumped (a new ride, a snapshot); else a piece a frame
     const jumped = !this._last || Math.hypot(cx - this._last.x, cz - this._last.z) > 150;
     this._last = { x: cx, z: cz };

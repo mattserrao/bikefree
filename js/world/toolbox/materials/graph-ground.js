@@ -172,13 +172,14 @@ vec3 bfLand(float k, float n) {
  * land cover's shading, no wobble on its edges; rural: the upstate grass; soft: the covers' edges only wander;
  * desert: the red-rock covers and layered cliffs. m.userData.land: its land-cover and root uniforms (set per world).
  */
-export function groundMaterial(low = false, rural = false, soft = false, desert = false) {
+export function groundMaterial(low = false, rural = false, soft = false, desert = false, leanFar = false) {
   const m = litMaterial({ vertexColors: true }, 'ground');
   m.defines = {};
   if (soft) m.defines.SOFTCOVER = '';   // (NYC: the covers' edges only wander — no scatter of grains, read as a blocky stipple)
   if (low) m.defines.LOWQ = '';
   if (rural) m.defines.NYGRASS = '';
   if (desert) m.defines.DESERT = '';   // (Out West: the red-rock covers, 40–42)
+  if (leanFar) m.defines.LEANFAR = '';   // ([lean light, 4 Dec] the covers' edge blend near only: profile.lean.ground)
   const blank = new THREE.DataTexture(new Uint8Array([1]), 1, 1, THREE.RedFormat); blank.needsUpdate = true;
   const U = { uLand: { value: blank }, uLandBox: { value: new THREE.Vector4(0, 0, 1, 1) }, uLandOn: { value: 0 },
     // a hero area's big trees near the camera (old-growth.js): x, z, trunk radius, seed — their root tops and bare soil
@@ -266,13 +267,23 @@ export function groundMaterial(low = false, rural = false, soft = false, desert 
             // blends into it — half and half on the line itself, nothing 3 m in — the blend's edge broken by a little
             // noise, so a change of cover is a 4–6 m feathered strip, not a hard ragged line (the scatter of grains is off)
             float kB = -1., cB = 0.;
+            #ifdef LEANFAR
+            // ([lean light, 4 Dec] a map's profile.lean.ground: the 3 m blend between covers only within ~520 m — past
+            //  that it's a pixel or two wide, and its eight reads of the cover map ran on every far ground pixel)
+            float cbD = length(vGW - cameraPosition);
+            if ((k < 2.5 || k > 3.5) && cbD < 520.) for (int q = 0; q < 8; q++) {
+            #else
             if (k < 2.5 || k > 3.5) for (int q = 0; q < 8; q++) {
+            #endif
               float ang = float(q) * .7853982 + .39;
               float kq = floor(texture2D(uLand, uv + vec2(cos(ang), sin(ang)) * 3. / size).r * 255. + .5);
               if (abs(kq - k) > .5 && abs(kq - 3.) > .5) { if (kB < 0.) kB = kq; if (abs(kq - kB) < .5) cB += 1.; }
             }
             if (cB > 0.) {
               float wB = clamp(cB / 8. + (gwN(vGW.xz * .45 + 3.) - .5) * .3 + (gwN(vGW.xz * 1.9) - .5) * .12, 0., 1.);
+              #ifdef LEANFAR
+              wB *= 1. - smoothstep(380., 520., cbD);   // (eased out before the reads stop: no line where they do)
+              #endif
               vec3 lb = bfLand(kB, n);
               if (lc.x >= 0. && lb.x >= 0.) lc = mix(lc, lb, wB);
               else if (lb.x >= 0.) { lc = lb; cw = wB; }
@@ -382,11 +393,15 @@ export function groundMaterial(low = false, rural = false, soft = false, desert 
         if (uPbrOn > .5 && sdCh == 2) {
           // [surfaces] the PBR turf on grass (hex-tiled, 2.5 m): clumps, dry patches, relief, as a ratio to its own mean so the
           // map's greens stay; it fades out by 45 m (the grass cards and the cover's colour carry it beyond)
-          PbrSample ps = pbrSurface(uPbrA, uPbrN, vGW.xz / 2.5);
-          vec3 mean = max(textureLod(uPbrA, vec2(.5), 12.).rgb, vec3(.01));
+          // ([lean light, 4 Dec] read only where it shows: past 45 m its weight is 0, and the 7 reads — two hex-tiled
+          //  sets of three and the mean — had run on every ground pixel to the horizon; the picture is the same)
           float w = smoothstep(45., 18., length(vGW - cameraPosition));
-          diffuseColor.rgb *= mix(vec3(1.), clamp(ps.albedo / mean, .4, 2.), w * .7) * mix(1., ps.ao, w * .8);
-          bfPbrW = w * .8; bfPbrR = ps.roughness; bfPbrN = ps.normal;
+          if (w > 0.) {
+            PbrSample ps = pbrSurface(uPbrA, uPbrN, vGW.xz / 2.5);
+            vec3 mean = max(textureLod(uPbrA, vec2(.5), 12.).rgb, vec3(.01));
+            diffuseColor.rgb *= mix(vec3(1.), clamp(ps.albedo / mean, .4, 2.), w * .7) * mix(1., ps.ao, w * .8);
+            bfPbrW = w * .8; bfPbrR = ps.roughness; bfPbrN = ps.normal;
+          }
         }
         #else
         if (vTread > 10.) diffuseColor.rgb *= surfaceDetail(vGW.xz, sdCh, sdCh == 1 ? 5. : 3., length(vGW - cameraPosition), sdCh == 1 ? .6 : .8);   // (a hero area's floor: on Low too)

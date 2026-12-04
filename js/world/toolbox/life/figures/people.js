@@ -13,6 +13,7 @@ import * as THREE from '../../../../../vendor/three.js';
 import { FRAMES, BONES, CLIP_META, CLIP_DATA } from './clips.js';
 import { PERSON, BIKE, HOLD, FISH_HAND } from './rig.js';
 import { anchor } from '../../core/shader-patch.js';   // [review 27 Nov] T8: a missing shader anchor throws
+import { inView } from '../../core/in-view.js';   // [cull] the shared on-screen test
 
 export const CLIP = Object.fromEntries(CLIP_META.map((c, i) => [c.name, i]));
 export { CLIP_META };
@@ -599,6 +600,7 @@ export class Crowd {
    * (radians, + leaning to its right: a cyclist leaning into a turn, PLAN 7.5) about its forward axis at the ground.
    */
   add(look, x, y, z, yaw, clip, phase = 0, rate = null, roll = 0) {
+    if (!inView.sees(x, y + .9, z, 1.5)) return -1;   // [cull] off screen: not written (the pool draws every instance written)
     rate ??= clipRate(clip);
     const d = Math.hypot(x - this.cam.x, y - this.cam.y, z - this.cam.z);
     const useHi = !this.lo || d < this.nearM, useFar = !useHi && this.far && d >= this.farM;

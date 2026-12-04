@@ -204,10 +204,15 @@
   "fs": "30015605ba64f564",
   "key": "4c18958e58c32255"
  },
+ "impostorDepth": {
+  "vs": "5a72b5de0b0ac883",
+  "fs": "86f27902522a39a2",
+  "key": "5f63b60245ae5298"
+ },
  "ground+bake": {
   "vs": "5ff754b6b4f783e3",
-  "fs": "43e47974ba0ee498",
-  "key": "6ab66e7e6ea0fd28"
+  "fs": "503cc5b8453d2fce",
+  "key": "22d012cd73c91efd"
  },
  "ground+look": {
   "vs": "5ff754b6b4f783e3",
@@ -216,8 +221,8 @@
  },
  "groundVista+bake": {
   "vs": "5ff754b6b4f783e3",
-  "fs": "2548de40c19bd73c",
-  "key": "5ffb14f4528aafa2"
+  "fs": "81e9098110f5bc1a",
+  "key": "ccaab8e7401285e0"
  },
  "groundVista+look": {
   "vs": "5ff754b6b4f783e3",
@@ -226,8 +231,8 @@
  },
  "sceneryTree+bake": {
   "vs": "d3257679d2240f66",
-  "fs": "c1555ff9ac17a3e3",
-  "key": "3f8a9a196b8d34e3"
+  "fs": "d062c817f10fbcd6",
+  "key": "1737ea655b34dbc0"
  },
  "sceneryTree+look": {
   "vs": "d3257679d2240f66",
@@ -236,8 +241,8 @@
  },
  "lit+bake": {
   "vs": "d3257679d2240f66",
-  "fs": "c1555ff9ac17a3e3",
-  "key": "0b89e7404b6f5780"
+  "fs": "d062c817f10fbcd6",
+  "key": "997e69bf94f0e6db"
  },
  "lit+look": {
   "vs": "d3257679d2240f66",
@@ -246,8 +251,8 @@
  },
  "tree+bake": {
   "vs": "08dd13e33223a994",
-  "fs": "5d14aad173d0a617",
-  "key": "29265fcd4b98f738"
+  "fs": "6ae453403eb61377",
+  "key": "f8e3f37ba7a13373"
  },
  "tree+look": {
   "vs": "08dd13e33223a994",
