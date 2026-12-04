@@ -299,7 +299,7 @@ self.BIKEFREE_DATA_FILES = {
  "models/osnabrueck/art.json": "67387b456c",
  "models/osnabrueck/ends.json": "dc49bc1966",
  "models/osnabrueck/gates.json": "8c60bd0883",
- "models/osnabrueck/schoeller.json": "97356f689a",
+ "models/osnabrueck/schoeller.json": "1aa2ea01fc",
  "models/osnabrueck/town.json": "a1fe34a9b1",
  "models/osnabrueck/town2.json": "944abe9795",
  "models/osnabrueck/west.json": "207457c152",

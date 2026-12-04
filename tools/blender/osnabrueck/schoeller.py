@@ -751,29 +751,69 @@ def lawn():
 
 
 def flags(A_, lane):
-    """The flagpoles on the lawn in front of the offices and the mill tower (the owner's description, 3 Dec 2026: no
-    photo or aerial found shows them, so their number, spacing and cloths are a plain reading of it): six white poles
-    9 m in from the lane, in two threes 5 m apart either side of the cross path, each with a gravel collar; the
-    company's white cloth with its red band (no logo), hanging in a light breeze away from the road. (Further south
-    the lawn ends at the works' wall.)"""
+    """The flagpoles on the lawn in front of the offices and the mill tower (the owner, 3 Dec 2026: on the lawn in front
+    of the tower and offices; then "the German flag, Japanese, American, Osnabrück flag" — no photo or aerial found
+    shows them, so the spacing is a plain reading): four white poles 9 m in from the lane, a pair either side of the
+    cross path, each with a gravel collar, the cloths in that order along the lane, hanging in a light breeze away from
+    the road. The cloths drawn as cells of colour (each row's runs of one colour merged):
+      - Germany: black, red, gold (3:5);
+      - Japan: white, the red disc (3:5 of 2:3 cloth; disc 3/5 of the hoist);
+      - the United States: 13 stripes, the blue canton (7 stripes deep, 2/5 of the fly) with its stars as white points
+        (50, in the 6-5 rows);
+      - Osnabrück: white with a black stripe at top and bottom (1:2:1) and the city's black six-spoked wheel (FOTW,
+        "City of Osnabrück": spokes at 2, 4, 6, 8, 10 and 12 o'clock)."""
     a, b = lane; L = math.dist(a, b); ux, uy = (b[0] - a[0]) / L, (b[1] - a[1]) / L; nx, ny = -uy, ux
     H, FW, FH = 9.0, 2.4, 1.5
-    for k, s in enumerate((27, 32, 37, 47, 52, 57)):
+    BLK, DRED, GOLD = '#1c1c1c', '#d00000', '#ffcc00'
+    JRED, URED, UBLUE = '#bc002d', '#b22234', '#3c3b6e'
+
+    def germany(u, v): return BLK if v < 1 / 3 else DRED if v < 2 / 3 else GOLD
+    def japan(u, v):
+        x, y = (u - .5) * FW, (v - .5) * FH
+        return JRED if math.hypot(x, y) < FH * .3 else WHITE
+    def usa(u, v):
+        if u < .4 and v < 7 / 13:   # the canton: 50 stars, rows of 6 and 5
+            cu, cv = u / .4, v / (7 / 13)
+            row = int(cv * 9); fr = cv * 9 - row
+            if .28 < fr < .72:
+                k = 6 if row % 2 == 0 else 5; off = .5 / 6 if row % 2 == 0 else 1 / 6
+                x = (cu - off) * 6
+                if x > -.5 and abs(x - round(x)) < .2 and round(x) < k and round(x) >= 0: return WHITE
+            return UBLUE
+        return URED if int(v * 13) % 2 == 0 else WHITE
+    def osnabrueck(u, v):
+        if v < .25 or v > .75: return BLK
+        x, y = (u - .5) * FW, (v - .5) * FH; r = math.hypot(x, y); R = FH * .2
+        if R * .78 < r < R: return BLK            # the rim
+        if r < R * .2: return BLK                 # the hub
+        if r < R:
+            ang = math.degrees(math.atan2(-y, x)) % 360   # (0 = 3 o'clock, counter-clockwise)
+            for sp in (30, 90, 150, 210, 270, 330):       # 2, 12, 10, 8, 6, 4 o'clock
+                d = abs((ang - sp + 180) % 360 - 180)
+                if r * math.sin(math.radians(min(d, 90))) < R * .07 and d < 90: return BLK
+        return WHITE
+    cloths = ((germany, 6, 3), (japan, 30, 18), (usa, 40, 26), (osnabrueck, 36, 24))
+
+    for k, (s, (paint, nu, nv)) in enumerate(zip((32, 37, 47, 52), cloths)):
         c = (a[0] + ux * s - nx * 9, a[1] + uy * s - ny * 9)
         disc(A_, c, .7, .05, GRAVEL, seg=10)
         lathe(A_, c, [(.07, BASE), (.07, 0), (.055, H), (.09, H + .05), (.09, H + .15), (0, H + .2)], 6, WHITE, ALL)
-        # the cloth: from the pole away from the road (-n), a few gentle waves along its fly, split into a top
-        # and bottom white and a red middle band
-        n = 6
-        def pt(i, z):
-            f = i / n; w = math.sin(f * math.pi * 1.6 + k) * .18 * f
-            return (c[0] - nx * (.08 + FW * f) + ux * w, c[1] - ny * (.08 + FW * f) + uy * w, z)
-        top = H - .15; bands_ = ((top - FH, top - FH * .62, WHITE), (top - FH * .62, top - FH * .38, RED), (top - FH * .38, top, WHITE))
-        for segs, lv in ((n, NEAR), (1, (2,))):            # the waved cloth near; one flat panel far off
-            for i in range(segs):
-                for z0, z1, col in bands_:
-                    q = [pt(i * n // segs, z0), pt((i + 1) * n // segs, z0), pt((i + 1) * n // segs, z1), pt(i * n // segs, z1)]
+        top = H - .15
+        # the cloth: from the pole away from the road (-n), a few gentle waves along its fly
+        def pt(f, v):
+            w = math.sin(f * math.pi * 1.6 + k) * .18 * f
+            return (c[0] - nx * (.08 + FW * f) + ux * w, c[1] - ny * (.08 + FW * f) + uy * w, top - FH * v)
+        for (cu, cv, lv) in ((nu, nv, NEAR), (max(3, nu // 6), max(2, nv // 4), (2,))):   # fine near; coarse far off
+            for j in range(cv):
+                v0, v1 = j / cv, (j + 1) / cv
+                i = 0
+                while i < cu:   # a row's run of one colour, one strip (cut at the wave's joints: every 1/6 of the fly)
+                    col = paint((i + .5) / cu, (j + .5) / cv); e = i + 1
+                    while e < cu and paint((e + .5) / cu, (j + .5) / cv) == col and (e * 6) % cu: e += 1
+                    u0, u1 = i / cu, e / cu
+                    q = [pt(u0, v1), pt(u1, v1), pt(u1, v0), pt(u0, v0)]
                     A_.face(q, col, lv); A_.face(q[::-1], col, lv)
+                    i = e
 
 
 # ---------------------------------------------------------------- the Gretescher Steine
