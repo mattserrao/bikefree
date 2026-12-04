@@ -690,6 +690,21 @@
       }
     },
     {
+      "name": "The Schoeller mill tower from the lawn",
+      "atM": 15200,
+      "rangeM": 250,
+      "cam": {
+        "lat": 52.27575,
+        "lon": 8.11898,
+        "up": 2
+      },
+      "look": {
+        "lat": 52.274923,
+        "lon": 8.11946,
+        "up": 14
+      }
+    },
+    {
       "name": "The Gretescher Steine",
       "atM": 15880,
       "rangeM": 300,

@@ -6,7 +6,11 @@ three authored LODs each), placed by js/world/toolbox/city/osnabrueck/schoeller.
                   as blocks of their own heights and claddings, read off the aerials: the white high-bay store (28 m, flat
                   roof with roof lights), the long paper-machine halls (18 m, raised vent monitors), the long finishing
                   hall to the south (13 m, green-grey roof), the older white-rendered blocks along Burg Gretesch round the
-                  chimney (rows of windows), the boiler house, the silo group at the north-west yard (8 cylinders)
+                  chimney (rows of windows), the grey stone range north-west of the tower with its hedge (the 2024 visit
+                  photo), the low range round the tower's foot, the boiler house and its white flue stack, the silo group
+                  at the north-west yard (8 cylinders)
+  the yard        on the spur OSM 291802342: two rust-brown wagons (Esri z19) and the works' green fireless locomotive
+                  "Lok Nr 1" (careers.felix-schoeller.com)
   the chimney     OSM node 3152695261: red-brown brick, tapering, the light band and cap at the top and the gallery ring
                   two thirds up (the 2024 visit photo; the aerials). 60 m (the oblique aerial against the 4-storey wing)
   the tower       the windmill tower on the works ground, the tower in the company's and the old Gretesch arms
@@ -38,7 +42,7 @@ import json, math, os, random, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import kitlib as K
-from altstadt import A, ALL, NEAR, FINE, walls, cap, box, lathe, roof, pyramid, ccw, poly, centroid, edge_frames, shade, jit
+from altstadt import A, ALL, NEAR, FINE, Frame, walls, cap, box, fbox, lathe, roof, pyramid, ccw, poly, centroid, edge_frames, shade, jit
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 rnd = random.Random(1895)
@@ -81,13 +85,115 @@ def clear(ring):
         out.append(p)
     return out   # (the outlines, local metres: schoeller_osm.py)
 
+
+
+def _sd(p):
+    """The signed distance from the ride's line (left of its travel +), its nearest sample's index."""
+    i = min(range(len(_RD)), key=lambda k: math.dist(p, _RD[k]))
+    a = _RD[max(0, i - 1)]; b = _RD[min(len(_RD) - 1, i + 1)]
+    tx, ty = b[0] - a[0], b[1] - a[1]; L = math.hypot(tx, ty) or 1
+    return math.copysign(math.dist(p, _RD[i]), tx * (p[1] - _RD[i][1]) - ty * (p[0] - _RD[i][0])), i
+
+
+def _off(i, side, d):
+    a = _RD[max(0, i - 1)]; b = _RD[min(len(_RD) - 1, i + 1)]
+    tx, ty = b[0] - a[0], b[1] - a[1]; L = math.hypot(tx, ty) or 1
+    return (_RD[i][0] - ty / L * side * d, _RD[i][1] + tx / L * side * d)
+
+
+def split_route(ring, gap=CLEAR + .15):
+    """An outline the ride passes through (the works road runs through OSM 131922721's yard): cut into the parts either
+    side of the ride's road, each closed along the road's edge gap m from its line. Outlines clear of it come back whole
+    (then clear() as usual)."""
+    dense = []
+    for i in range(len(ring)):
+        a, b = ring[i], ring[(i + 1) % len(ring)]; n = max(1, int(math.dist(a, b) / 1.0))
+        dense += [(a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n) for k in range(n)]
+    info = [_sd(p) for p in dense]
+    if all(abs(d) >= gap for d, _ in info): return [clear(ring)]
+    if all(abs(d) >= gap or d * info[0][0] > 0 for d, _ in info) and False: pass
+    keep = [abs(d) >= gap for d, _ in info]
+    if not any(keep): return []
+    n = len(dense); s0 = keep.index(False)
+    runs = []; cur = None   # runs of kept points in ring order, starting after a dropped point
+    for k in range(1, n + 1):
+        j = (s0 + k) % n
+        if keep[j]:
+            if cur is None: cur = {'pts': [], 'side': 1 if info[j][0] > 0 else -1, 'i0': info[j][1]}
+            cur['pts'].append(dense[j]); cur['i1'] = info[j][1]
+        elif cur is not None: runs.append(cur); cur = None
+    if cur is not None: runs.append(cur)
+    out = []
+    for side in (1, -1):
+        rs = [r for r in runs if r['side'] == side]
+        if not rs: continue
+        ringp = []
+        for k, r in enumerate(rs):
+            ringp += r['pts']
+            nxt = rs[(k + 1) % len(rs)]
+            i, j = r['i1'], nxt['i0']; st = 2 if j > i else -2
+            ringp += [_off(q, side, gap) for q in range(i, j, st)] + [_off(j, side, gap)]
+        A2 = sum(ringp[k][0] * ringp[k - 1][1] - ringp[k - 1][0] * ringp[k][1] for k in range(len(ringp))) / 2
+        if abs(A2) > 20: out.append(clear(simplify(ringp, 1.0)))
+    return out
+
+
+
+def simplify(ring, deg=2.0):
+    """An outline with its corners of less than deg degrees dropped (clear() splits every edge into ~4 m pieces)."""
+    out = list(ring); changed = True
+    while changed and len(out) > 3:
+        changed = False
+        for i in range(len(out)):
+            a, b, c = out[i - 1], out[i], out[(i + 1) % len(out)]
+            t1 = math.atan2(b[1] - a[1], b[0] - a[0]); t2 = math.atan2(c[1] - b[1], c[0] - b[0])
+            if abs((t2 - t1 + math.pi) % (2 * math.pi) - math.pi) < math.radians(deg):
+                out.pop(i); changed = True; break
+    return out
+
+
+def ginv(p):
+    """A point's (u, v) on the mill's grid."""
+    dx, dy = p[0] - G0[0], p[1] - G0[1]
+    return (dx * UX + dy * UY, -dx * UY + dy * UX)
+
+
+def clip_grid(ring, u0, u1, v0, v1):
+    """An outline cut to the mill-grid rectangle u0..u1 × v0..v1 (Sutherland-Hodgman: the rectangle is convex), its
+    near-repeated corners dropped."""
+    out = [ginv(p) for p in ring]
+    for axis, lim, keep_lo in ((0, u0, False), (0, u1, True), (1, v0, False), (1, v1, True)):
+        inside = (lambda q: q[axis] <= lim + 1e-9) if keep_lo else (lambda q: q[axis] >= lim - 1e-9)
+        src, out = out, []
+        for i in range(len(src)):
+            a, b = src[i - 1], src[i]
+            if inside(b):
+                if not inside(a): t = (lim - a[axis]) / (b[axis] - a[axis]); out.append((a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t))
+                out.append(b)
+            elif inside(a):
+                t = (lim - a[axis]) / (b[axis] - a[axis]); out.append((a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t))
+        if not out: return []
+    ded = []
+    for q in out:
+        if not ded or math.dist(q, ded[-1]) > .05: ded.append(q)
+    if len(ded) > 1 and math.dist(ded[0], ded[-1]) < .05: ded.pop()
+    return [g(u, v) for u, v in ded]
+
+
+def walls_where(A_, ring, z0, z1, col, keep, lv=ALL):
+    """walls() for the edges keep(a, b) accepts (the cut edges of an outline split in two heights: inner faces left out)."""
+    ring = ccw(ring)
+    for i in range(len(ring)):
+        a, b = ring[i], ring[(i + 1) % len(ring)]
+        if keep(a, b): A_.face([(a[0], a[1], z0), (b[0], b[1], z0), (b[0], b[1], z1), (a[0], a[1], z1)], col, lv)
+
 # ---------------------------------------------------------------- colours (from the photographs and aerials)
 CLAD_W = '#e4e6e3'; CLAD_W2 = '#d3d6d4'; CLAD_G = '#b7bcbd'; CLAD_G2 = '#a3a9ab'; ROOF = '#5f6466'; ROOF2 = '#6c7174'
 ROOF_LT = '#8d9295'; ROOF_GREEN = '#5d6a5d'; SKY = '#c9ced0'; RENDER_W = '#e2ded3'; RENDER_W2 = '#d4cfc3'; GLASS = '#46525c'
 GLASS_B = '#3d4c58'; PANEL = '#eceeed'; BRICK = '#8a4a39'; BRICK2 = '#7c4233'; CONCRETE = '#c7c2b6'; STONE = '#aea596'
 STONE2 = '#9c9384'; LANTERN = '#3d5a53'; TILE = '#8f4a36'; TILE_BR = '#6d5a4d'; DARK = '#2b2e31'; STEEL = '#9aa1a4'
 GRASS_EDGE = '#9a968c'; GRAVEL = '#cfc8b8'; BOX = '#3f5f34'; BOX2 = '#4a6b3a'; ASPH = '#55585a'; SETT = '#8f8c86'
-RED = '#b3202a'; WHITE = '#f1f0ec'; BARK = '#5a4a3c'
+RED = '#b3202a'; WHITE = '#f1f0ec'; BARK = '#5a4a3c'; SLATE_D = '#4a4e52'
 SAND = '#a59c82'; SAND2 = '#958c73'; MOSS = '#7d8858'; EARTH = '#6e5e48'
 LEAF = ['#c8862f', '#d9a63a', '#a9682c', '#8f8a3a', '#b9562a', '#d1b04a']
 
@@ -229,41 +335,145 @@ def long_hall():
     parapet(A_, r, H, .6, CLAD_G)
     bands(A_, r, 2.5, H, 5, .5, CLAD_G, NEAR, minlen=15)
     rooflights(A_, r, H, grid_points(-40, -10, -480, -290, 10, 16), SKY, NEAR, size=1.6)
+    # the cladding's rhythm on its long walls: a pilaster every 7.5 m, a downpipe every 30 m, and the dark green-grey
+    # roof edge (the roof's colour on the aerials) as a fascia over the parapet
+    for F in edge_frames(ccw(simplify(r))):
+        if F.L < 15: continue
+        n = int(F.L // 7.5)
+        for k in range(1, n):
+            s_ = F.L * k / n
+            fbox(A_, F, s_ - .2, s_ + .2, 0, H, 0, .22, CLAD_G, NEAR, top=False)
+            if k % 4 == 2: fbox(A_, F, s_ + .8, s_ + .95, 0, H, .05, .2, '#7d8487', NEAR, top=False)
+        A_.face([F.P(0, H - .2, .05), F.P(F.L, H - .2, .05), F.P(F.L, H + .6, .05), F.P(0, H + .6, .05)], '#66705f', NEAR)
     return A_, r
+
+
+LOW = (50, 140, -165, -91)   # the mill grid's u0, u1, v0, v1 of the low range round the mill tower (main_block)
+STONE_R = '#918d85'; STONE_R2 = '#98948b'; COPING = '#b2ada3'   # the grey rubble stone of the range by the tower (APA09516)
+
+
+def _cut_line(a, b, tol=1e-3):
+    """Which of LOW's four lines the edge a-b lies on: (axis, value), or None."""
+    pa, pb = ginv(a), ginv(b)
+    for axis, lim in ((0, LOW[0]), (0, LOW[1]), (1, LOW[2]), (1, LOW[3])):
+        if abs(pa[axis] - lim) < tol and abs(pb[axis] - lim) < tol: return axis, lim
+    return None
+
+
+def coursed(A_, ring, z0, z1, col, col2, lv=FINE, every=.85):
+    """Rubble-stone walls: courses every ~0.85 m a shade apart (lod0); one plain face each on the other levels."""
+    ring = ccw(ring)
+    for i in range(len(ring)):
+        a, b = ring[i], ring[(i + 1) % len(ring)]
+        z = z0; k = 0
+        while z < z1 - 1e-6:
+            zz = min(z1, z + every)
+            A_.face([(a[0], a[1], z), (b[0], b[1], z), (b[0], b[1], zz), (a[0], a[1], zz)], jit(col if k % 2 else col2, .015), lv)
+            z = zz; k += 1
+    walls(A_, ring, z0, z1, col, tuple(l for l in ALL if l not in lv))
+
+
+def framed_windows(A_, ring, z0, z1, every, w, h, step, col, frame, lv=FINE, minlen=6, skip=None):
+    """windows() with a stone surround (a lighter quad behind each), and none on the edges skip(a, b) names."""
+    ring = ccw(ring)
+    for F in edge_frames(ring):
+        if F.L < minlen or (skip and skip(F)): continue
+        n = int((F.L - 1.5) // step)
+        if n < 1: continue
+        s0 = (F.L - (n - 1) * step) / 2
+        z = z0
+        while z + h <= z1 - .6:
+            for k in range(n):
+                s = s0 + k * step
+                A_.face([F.P(s - w / 2 - .18, z - .18, .03), F.P(s + w / 2 + .18, z - .18, .03), F.P(s + w / 2 + .18, z + h + .18, .03), F.P(s - w / 2 - .18, z + h + .18, .03)], frame, lv)
+                A_.face([F.P(s - w / 2, z, .06), F.P(s + w / 2, z, .06), F.P(s + w / 2, z + h, .06), F.P(s - w / 2, z + h, .06)], col, lv)
+            z += every
 
 
 def main_block():
     """The rest of the works (OSM 131922721): the north-west wing, the central halls and the older white blocks by Burg
-    Gretesch, round the chimney and the tower."""
-    A_ = piece('mill'); r = OSM['131922721']
-    prism(A_, r, BASE, 9, CLAD_G, ROOF2)                                        # (the outline: the low parts and courts)
-    out = [(A_, r)]
+    Gretesch, round the chimney and the tower. Returns [(piece, plan, extra outlines)]."""
+    parts = split_route(OSM['131922721']); r = max(parts, key=len)
+    # The outline's own mass (the low parts and courts) is two heights: one storey (4.5 m) round the mill tower and
+    # under the grey stone range north-west of it (the 2012 oblique aerial: 1-2 storey flat roofs there, the lane
+    # ending at a low flat block by the tower), two storeys (9 m) elsewhere. Cut along the mill grid (LOW).
+    A_ = piece('mill'); out = []
+    u0, u1, v0, v1 = LOW; BIG = 1e4
+    lows = [q for q in (clip_grid(pr, u0, u1, v0, v1) for pr in parts) if q]
+    for low in lows:
+        cap(A_, low, 4.5, ROOF2)
+        walls_where(A_, low, BASE, 4.5, RENDER_W2, lambda a, b: not _cut_line(a, b))
+        walls_where(A_, low, 4.5, 4.95, CONCRETE, lambda a, b: not _cut_line(a, b), NEAR)
+    for pr, rect in [(pr, rect) for pr in parts for rect in ((-BIG, u0, -BIG, BIG), (u1, BIG, -BIG, BIG), (u0, u1, -BIG, v0), (u0, u1, v1, BIG))]:
+        part = clip_grid(pr, *rect)
+        if not part: continue
+        cap(A_, part, 9, ROOF2)
+        walls_where(A_, part, BASE, 9, CLAD_G, lambda a, b: not _cut_line(a, b))
+        ring = ccw(part)
+        for i in range(len(ring)):   # the step down to the low range: the 9 m walls along LOW's edges, 4.5 → 9 m
+            a, b = ring[i], ring[(i + 1) % len(ring)]; cl = _cut_line(a, b)
+            if not cl: continue
+            axis, _ = cl; o = 1 - axis; lo, hi = (v0, v1) if axis == 0 else (u0, u1)
+            pa, pb = ginv(a), ginv(b)
+            ta = (max(lo, min(hi, pa[o])) - pa[o]) / ((pb[o] - pa[o]) or 1); tb = (max(lo, min(hi, pb[o])) - pa[o]) / ((pb[o] - pa[o]) or 1)
+            if abs(tb - ta) * abs(pb[o] - pa[o]) < .1: continue
+            q0 = (a[0] + (b[0] - a[0]) * ta, a[1] + (b[1] - a[1]) * ta); q1 = (a[0] + (b[0] - a[0]) * tb, a[1] + (b[1] - a[1]) * tb)
+            A_.face([(q0[0], q0[1], 4.5), (q1[0], q1[1], 4.5), (q1[0], q1[1], 9), (q0[0], q0[1], 9)], CLAD_G)
+    out.append((A_, r, [q for q in parts if q is not r]))
     blocks = [
         (grect(-161.6, -12, -73, 79.7), 15, CLAD_G, ROOF2, 'clad'),           # the north-west wing
         (grect(-140, -95, -40, 30), 21, CLAD_G2, ROOF, 'clad'),                # its stock preparation block (the taller dark roof)
         (grect(-46, 2, -205, -76), 17, CLAD_G, ROOF_LT, 'clad'),               # the central hall beside the machine halls
         (grect(2, 50, -205, -92), 14, CLAD_W2, ROOF2, 'clad'),
-        (grect(50, 107, -136, -91), 13, RENDER_W, ROOF2, 'render'),            # the older blocks north of the tower
+        None,                                                                  # (mill5: the stone range, below)
         (grect(50, 94, -205, -136), 16, RENDER_W, ROOF2, 'render'),
         (grect(127, 150, -150, -136), 10, RENDER_W2, ROOF2, 'render'),
         (grect(66, 140, -262, -205), 17, RENDER_W, ROOF2, 'render'),           # the white blocks along Burg Gretesch
     ]
-    for k, (ring, H, wall, rf, kind) in enumerate(blocks):
-        ring = clear(ring)
-        A_ = piece(f'mill{k + 1}'); out.append((A_, ring))
-        prism(A_, ring, BASE, H, wall, rf)
-        parapet(A_, ring, H, .6, shade(wall, .92))
-        if kind == 'render': windows(A_, ring, 2.2, H, 3.4, 1.2, 1.4, 2.8, GLASS, FINE); bands(A_, ring, 2.2, H, 3.4, 1.5, shade(wall, .9), (1,))
-        else: bands(A_, ring, 4, H, 5, .9, GLASS_B, NEAR, minlen=14)
+    for k, b in enumerate(blocks):
+        if b is None: continue
+        ring, H, wall, rf, kind = b
+        rings_ = split_route(ring)   # (a block the ride cuts: its larger side only; the blocks are the aerial's, not OSM's)
+        rings_ = [max(rings_, key=lambda q: abs(sum(q[i][0] * q[i - 1][1] - q[i - 1][0] * q[i][1] for i in range(len(q)))))]
+        A_ = piece(f'mill{k + 1}'); out.append((A_, rings_[0], rings_[1:]))
+        for ring in rings_:
+            prism(A_, ring, BASE, H, wall, rf)
+            parapet(A_, ring, H, .6, shade(wall, .92))
+            if kind == 'render': windows(A_, ring, 2.2, H, 3.4, 1.2, 1.4, 2.8, GLASS, FINE); bands(A_, ring, 2.2, H, 3.4, 1.5, shade(wall, .9), (1,))
+            else: bands(A_, ring, 4, H, 5, .9, GLASS_B, NEAR, minlen=14)
+    # mill5: the grey stone range north-west of the tower, south of the lawn. Its outline stops at OSM 131922721's line
+    # along the park (OSM 309936990): (433, 579) - (456, 591) - (466, 574) - (482, 582) - (494, 562), two rectangles on
+    # the mill grid. Two storeys of grey rubble stone under a flat roof with a light coping and tall windows in stone
+    # surrounds (the 2024 visit photo APA09516: the range stands right of the tower, behind the hedge); 7 m (estimate:
+    # two storeys on the photo and the 2012 oblique aerial). A few roof vents (the aerial's flat roofs).
+    A_ = piece('mill5'); H5 = 7.0
+    ra, rb = grect(50, 76, -136, -91), grect(76, 94.5, -136, -111.5)
+    for ring in (ra, rb):
+        coursed(A_, ring, BASE, H5, STONE_R, STONE_R2)
+        cap(A_, ring, H5, ROOF2)
+        parapet(A_, ring, H5, .5, COPING)
+        cap(A_, ring, H5 + .5, ROOF2, (2,))
+        framed_windows(A_, ring, 1.3, H5, 3.2, 1.1, 1.9, 4.2, GLASS, COPING, FINE, minlen=8)
+    for p in (g(60, -112), g(70, -120), g(85, -126)): box(A_, p, TH, 2.2, 1.6, H5, H5 + 1.3, STEEL, NEAR)
+    out.append((A_, ra, [rb]))
     # the boiler house under the chimney: taller, grey-white, its stair tower and pipes
-    bh = grect(104, 134, -206, -176); A_ = piece('boiler'); out.append((A_, bh)); prism(A_, bh, BASE, 22, RENDER_W2, ROOF); parapet(A_, bh, 22, .8, CONCRETE)
+    bh = grect(104, 134, -206, -176); A_ = piece('boiler'); out.append((A_, bh, [])); prism(A_, bh, BASE, 22, RENDER_W2, ROOF); parapet(A_, bh, 22, .8, CONCRETE)
     windows(A_, bh, 3, 22, 5, 2.2, 3.2, 4.5, GLASS, FINE)
     box(A_, g(100, -200), TH, 4, 4, 0, 25, CONCRETE, NEAR)
     for k in range(5): lathe(A_, g(108 + k * 4.5, -180), [(.7, 22), (.7, 25.5), (0, 25.6)], 6, STEEL, FINE)
+    boiler_detail(A_)
     # roof plant across the central halls
     for p in grid_points(-150, -30, -60, 60, 30, 30):
         box(out[1][0], p, TH, 3.5, 2.5, 15, 17.8, STEEL, FINE)
     return out
+
+
+def boiler_detail(A_):
+    """Beside the chimney (the 2012 oblique aerial): the short white flue stack rising from the boiler house roof at the
+    chimney's foot. Its height (29.6 m, about half the chimney's) and its place are estimates read off the aerial."""
+    c = (536.0, 521.5)
+    lathe(A_, c, [(1.05, 20), (1.05, 29), (1.15, 29.1), (1.15, 29.6), (.9, 29.6)], 10, WHITE, ALL)
+    lathe(A_, c, [(1.12, 24.2), (1.12, 24.5)], 10, STEEL, FINE)
 
 
 def small_buildings():
@@ -278,15 +488,36 @@ def small_buildings():
         roof(A_, c, ang, L, W, H, H + W * .3, col, wall=wall)
         windows(A_, r, 1.4, H, 3, 1.2, 1.3, 3.5, GLASS, FINE)
         rings.append(r)
-    # OSM 131922720, east of the lawn: the flat two-storey workshop with its barrel roof lights, and the old stone block
-    # in front of the mill tower (grey rubble stone, two storeys and a low hipped roof: the 2024 visit photo)
-    ws = grect(129, 166, -110, -56); prism(A_, ws, BASE, 8, RENDER_W2, ROOF_LT); parapet(A_, ws, 8, .5, CONCRETE)
+    # OSM 131922720, east of the lawn: the flat two-storey workshop with its barrel roof lights (its north end: the
+    # OSM outline, not past it onto the lawn), and the old house north-east of the mill tower: cream render, two storeys,
+    # eaves about 7 m (estimate) under a dark hipped roof with dormers (the 2012 oblique aerial)
+    ws = clear(clip_grid(OSM['131922720'], 129, 166, -110, -56)); prism(A_, ws, BASE, 8, RENDER_W2, ROOF_LT); parapet(A_, ws, 8, .5, CONCRETE)
     windows(A_, ws, 1.5, 8, 3.3, 1.8, 1.4, 3.4, GLASS, FINE)
     for v in (-95, -75): lathe_barrel(A_, g(147, v), 14, 2.2, 8.5)
-    old = grect(124, 147, -140, -124); c, ang, L, W = obb_(old)
-    walls(A_, old, BASE, 9, STONE); roof(A_, c, ang, L, W, 9, 11.5, TILE_BR, wall=STONE, kind='hip', hip=5)
-    windows(A_, old, 1.6, 9, 3.6, 1.1, 1.6, 3.0, GLASS, FINE)
+    old = clear(grect(124, 147, -140, -124)); c, ang, L, W = obb_(old)
+    walls(A_, old, BASE, 7, RENDER_W); rise = W * .3; roof(A_, c, ang, L, W, 7, 7 + rise, SLATE_D, wall=RENDER_W, kind='hip', hip=5)
+    windows(A_, old, 1.4, 7, 3.2, 1.1, 1.5, 3.0, GLASS, FINE)
+    ux, uy = math.cos(ang), math.sin(ang); nx, ny = -uy, ux
+    for side in (-1, 1):   # the dormers: three on each long slope, a third of the way up
+        for s_ in (-L * .25, 0, L * .25):
+            d0 = W / 2 * .45
+            p = (c[0] + ux * s_ + nx * side * d0, c[1] + uy * s_ + ny * side * d0)
+            z0 = 7 + rise * .35
+            box(A_, p, ang, 1.6, 1.4, z0, z0 + 2.0, RENDER_W, NEAR)
+            box(A_, p, ang, 1.9, 1.7, z0 + 2.0, z0 + 2.2, SLATE_D, NEAR)
+            q = (p[0] + nx * side * .72, p[1] + ny * side * .72)
+            box(A_, q, ang, 1.0, .05, z0 + .9, z0 + 1.85, GLASS, FINE)
     rings += [ws, old]
+    # the hedge of dark conifers between the lane's end and the stone range (APA09516: on the lawn side of the lane, in
+    # front of the range; about 3.5 m, estimate), along the range's lawn-side walls
+    for a, b in ((g(96.4, -134.5), g(96.4, -113.4)), (g(77.5, -109.6), g(96.4, -109.6))):
+        n = max(1, int(math.dist(a, b) / 2.2))
+        for k in range(n):
+            p = (a[0] + (b[0] - a[0]) * (k + .5) / n, a[1] + (b[1] - a[1]) * (k + .5) / n)
+            if route_d(p) < 6: continue
+            h = 3.5 + .3 * math.sin(k * 1.7)
+            lathe(A_, p, [(.9, 0), (1.25, .6), (1.15, h * .7), (.6, h), (0, h + .15)], 6, '#2f4630' if k % 2 else '#34503a', NEAR)
+            lathe(A_, p, [(1.2, 0), (1.1, h), (0, h + .1)], 4, '#2f4630', (2,))
     return A_, OSM['131922720'], rings
 
 
@@ -313,28 +544,117 @@ def chimney():
     lathe(A_, c, [(2.2, 55), (2.1, 58.2)], 16, CONCRETE, ALL)
     lathe(A_, c, [(2.25, 58.2), (2.25, 60), (1.6, 60)], 16, '#8c8a86', ALL)
     lathe(A_, c, [(3.25, 39.6), (3.25, 40.3), (2.6, 40.4)], 16, CONCRETE, NEAR)   # the gallery
+    lathe(A_, c, [(3.2, 36.4), (3.2, 36.9), (2.65, 37.0)], 16, CONCRETE, NEAR)    # the second collar below it (the 2012 oblique aerial shows two; its height an estimate)
     for z in range(6, 54, 6): lathe(A_, c, [(3.1 - .55 * (z / 40) + .06, z), (3.1 - .55 * (z / 40) + .06, z + .25)], 16, BRICK2, FINE)
     return A_, poly(c, 3.2, 8)
 
 
 def tower():
-    """The mill tower: grey rubble stone, tapering, small square windows, the cornice and the green lantern."""
+    """The mill tower (the windmill tower of 1812-14 on the works ground): weathered grey rubble stone in courses over a
+    darker plinth, tapering (4.6 → 3.5 m radius), small square windows in stone surrounds, the rust-brown band of the
+    cornice and the dark green lantern with its dome and rod (the 2024 visit photo APA09516; the 2012 oblique aerial).
+    17.6 m to the cornice and 21.6 m to the lantern's top are estimates (no published height; the Esri z20 tile's lean
+    against the chimney's gives ~18 m). The door at its foot on the court side is an estimate (the owner knows it as a
+    museum; no photo shows the door)."""
     A_ = piece('tower'); c = (509.0, 546.8)
-    lathe(A_, c, [(4.6, BASE), (4.6, 0), (3.7, 16.5)], 16, STONE, ALL)
-    lathe(A_, c, [(3.7, 16.5), (4.15, 16.9), (4.15, 17.6), (3.5, 17.7)], 16, STONE2, ALL)       # the cornice
+    R0, R1, ZC = 4.6, 3.5, 16.5
+    rad = lambda z: R0 - (R0 - R1) * max(0.0, z) / ZC
+    lathe(A_, c, [(R0 + .12, BASE), (R0 + .12, 1.1), (R0, 1.25)], 16, '#77736b', ALL)                 # the plinth
+    zs = [1.25 + k * (ZC - 1.25) / 18 for k in range(19)]
+    cols = [jit('#9b968c' if k % 2 else '#a09b91', .015) for k in range(18)]
+    lathe(A_, c, [(rad(z), z) for z in zs], 16, '#9e998f', (0,), cols=cols)                           # the courses (lod0)
+    lathe(A_, c, [(rad(1.25), 1.25), (R1, ZC)], 16, '#9e998f', (1, 2))
+    lathe(A_, c, [(R1, ZC), (R1 + .3, ZC + .3), (R1 + .3, 17.4), (R1 + .1, 17.6), (1.7, 17.7)], 16, '#8d6a58', ALL)   # the cornice band
     lathe(A_, c, [(1.6, 17.7), (1.6, 20.0), (1.75, 20.1), (1.1, 21.0), (0, 21.6)], 8, LANTERN, ALL)
+    lathe(A_, c, [(1.68, 17.7), (1.68, 18.1)], 8, '#2e3f3a', NEAR)
     lathe(A_, c, [(.05, 21.6), (.05, 24.0)], 4, DARK, NEAR)
     for k in range(8):   # the lantern's windows
         a = 2 * math.pi * (k + .5) / 8
         p = lambda d, s, z: (c[0] + math.cos(a) * 1.62 - math.sin(a) * s, c[1] + math.sin(a) * 1.62 + math.cos(a) * s, z)
         A_.face([p(0, -.35, 18.3), p(0, .35, 18.3), p(0, .35, 19.6), p(0, -.35, 19.6)], GLASS, NEAR)
-    for z, n in ((4.5, 3), (9.0, 4), (13.0, 4)):   # the shaft's small square windows
-        r0 = 4.6 - .9 * z / 16.5 + .04
+    for z, n in ((4.5, 3), (9.0, 4), (13.0, 4)):   # the shaft's small square windows, in light stone surrounds
         for k in range(n):
             a = 2 * math.pi * k / n + z
-            p = lambda s, zz: (c[0] + math.cos(a) * r0 - math.sin(a) * s, c[1] + math.sin(a) * r0 + math.cos(a) * s, zz)
-            A_.face([p(-.45, z), p(.45, z), p(.45, z + .9), p(-.45, z + .9)], GLASS, FINE)
+            r0 = rad(z + .45) + .04
+            p = lambda s, zz, d=0: (c[0] + math.cos(a) * (r0 + d) - math.sin(a) * s, c[1] + math.sin(a) * (r0 + d) + math.cos(a) * s, zz)
+            A_.face([p(-.65, z - .2, -.01), p(.65, z - .2, -.01), p(.65, z + 1.1, -.01), p(-.65, z + 1.1, -.01)], '#bdb6a8', NEAR)
+            A_.face([p(-.45, z), p(.45, z), p(.45, z + .9), p(-.45, z + .9)], '#2b3238', NEAR)
+    a = math.radians(-35)   # the door at the foot, on the court side (south-east)
+    p = lambda s, zz, d: (c[0] + math.cos(a) * (R0 + d) - math.sin(a) * s, c[1] + math.sin(a) * (R0 + d) + math.cos(a) * s, zz)
+    A_.face([p(-.8, 0, .14), p(.8, 0, .14), p(.8, 2.6, .14), p(-.8, 2.6, .14)], '#bdb6a8', NEAR)
+    A_.face([p(-.55, 0, .17), p(.55, 0, .17), p(.55, 2.3, .17), p(-.55, 2.3, .17)], '#3f4a44', NEAR)
     return A_, poly(c, 4.6, 10)
+
+
+# ---------------------------------------------------------------- the works yard
+# OSM way 291802342 (railway=rail, service=spur, usage=industrial; © OpenStreetMap contributors): the spur along the yard
+# west of the works road, local metres
+SPUR = [(544.4, 381.5), (493.3, 471.1)]
+LOCO_G = '#3e5c3f'; LOCO_R = '#7a2e26'; WAGON = '#6e3b2b'; WAGON_R = '#55585a'; UNDER = '#26282a'
+
+
+def wheels(A_, F, s, gauge=1.435, r=.48):
+    """A wheelset's two wheels as octagons on the vehicle's sides (lod0)."""
+    for d in (-gauge / 2 - .08, gauge / 2 + .08):
+        pts = [F.P(s + r * math.cos(2 * math.pi * k / 8), .2 + r + r * math.sin(2 * math.pi * k / 8), d) for k in range(8)]
+        A_.face(pts if d > 0 else pts[::-1], UNDER, NEAR)
+
+
+def yard():
+    """On the spur in the works yard (OSM 291802342): two rust-brown covered wagons (the Esri z19 aerial: a ~24 m long
+    rust-brown rake on this spur) and the works' fireless locomotive "Felix Schoeller jr. Burg Gretesch, Lok Nr 1" coupled
+    to them (careers.felix-schoeller.com, Osnabrück photos: a green tank locomotive with a cab at one end, a dark red frame
+    and wheels). The vehicles' sizes are a two-axle van's and a small fireless shunter's (estimates); the locomotive's
+    place on the spur is an estimate."""
+    A_ = piece('yard'); a, b = SPUR
+    L = math.dist(a, b); tx, ty = (b[0] - a[0]) / L, (b[1] - a[1]) / L; ang = math.atan2(ty, tx)
+    at = lambda s_: (a[0] + tx * s_, a[1] + ty * s_)
+    rings = []
+    def body_frame(s0, s1):
+        p0, p1 = at(s0), at(s1)
+        return Frame(p0, p1)
+    for s0 in (28.0, 40.8):   # the wagons, 12.5 m over buffers
+        s1 = s0 + 12.5; c = at((s0 + s1) / 2)
+        box(A_, c, ang, 11.6, 2.9, 1.15, 3.85, WAGON, ALL)
+        box(A_, c, ang, 11.9, 3.0, 3.85, 4.05, WAGON_R, ALL)
+        lathe_roof = [(c[0] + tx * x, c[1] + ty * x) for x in (-5.9, 5.9)]
+        box(A_, c, ang, 10.2, 2.4, .7, 1.15, UNDER, NEAR)
+        F = Frame(at(s0 + .45), at(s1 - .45))
+        for side in (0, 1):   # the sliding walls' joints
+            G = F if side == 0 else Frame(at(s1 - .45), at(s0 + .45))
+            for k in (1, 2, 3):
+                x = G.L * k / 4
+                A_.face([G.P(x - .04, 1.2, 1.46), G.P(x + .04, 1.2, 1.46), G.P(x + .04, 3.8, 1.46), G.P(x - .04, 3.8, 1.46)], shade(WAGON, .8), NEAR)
+        Fc = Frame(at(s0), at(s1))
+        for s_ in (3.2, 9.3): wheels(A_, Fc, s_)
+        for s_ in (.25, 12.25):
+            for d in (-.85, .85): box(A_, (at(s0 + s_)[0] - ty * d, at(s0 + s_)[1] + tx * d), ang, .5, .3, .95, 1.3, UNDER, FINE)
+        rings.append([at(s0), at(s1)])
+    # the locomotive, coupled at the wagons' south-east end: cab to the south-east
+    s0, s1 = 18.8, 27.6; Fc = Frame(at(s0), at(s1))
+    box(A_, at((s0 + s1) / 2), ang, 8.6, 2.5, .7, 1.4, LOCO_R, ALL)                       # the frame
+    m = at(s0 + 5.4)
+    sx, sy = tx, ty
+    for k in range(8):   # the tank: an octagonal drum lying along the track
+        a0, a1 = 2 * math.pi * k / 8, 2 * math.pi * (k + 1) / 8
+        q = lambda x, aa: (m[0] + sx * x - ty * 1.1 * math.cos(aa), m[1] + sy * x + tx * 1.1 * math.cos(aa), 2.5 + 1.1 * math.sin(aa))
+        A_.face([q(-3.0, a0), q(-3.0, a1), q(3.0, a1), q(3.0, a0)][::-1], LOCO_G, ALL)
+    for x in (-3.0, 3.0):
+        pts = [(m[0] + sx * x - ty * 1.1 * math.cos(2 * math.pi * k / 8), m[1] + sy * x + tx * 1.1 * math.cos(2 * math.pi * k / 8), 2.5 + 1.1 * math.sin(2 * math.pi * k / 8)) for k in range(8)]
+        A_.face(pts if x > 0 else pts[::-1], shade(LOCO_G, .9), ALL)
+    cab = at(s0 + 1.4)
+    box(A_, cab, ang, 2.6, 2.6, 1.4, 3.9, LOCO_G, ALL)
+    box(A_, cab, ang, 2.9, 2.8, 3.9, 4.1, '#2a2d2e', ALL)
+    for d in (-1.31, 1.31):   # the cab's side windows
+        p = (cab[0] - ty * d, cab[1] + tx * d)
+        box(A_, p, ang, 1.2, .04, 2.7, 3.5, GLASS, FINE)
+    for s_ in (2.0, 6.6): wheels(A_, Fc, s_, r=.5)
+    for s_ in (0.0, 8.8):
+        for d in (-.85, .85): box(A_, (at(s0 + s_)[0] - ty * d, at(s0 + s_)[1] + tx * d), ang, .4, .3, .95, 1.3, LOCO_R, FINE)
+    rings.append([at(s0), at(s1)])
+    w = 1.6
+    plan = [(p[0] - ty * w, p[1] + tx * w) for p in (at(18.8), at(53.3))] + [(p[0] + ty * w, p[1] - tx * w) for p in (at(53.3), at(18.8))]
+    return A_, plan
 
 
 # ---------------------------------------------------------------- the offices (Burg Gretesch 1)
@@ -431,29 +751,69 @@ def lawn():
 
 
 def flags(A_, lane):
-    """The flagpoles on the lawn in front of the offices and the mill tower (the owner's description, 3 Dec 2026: no
-    photo or aerial found shows them, so their number, spacing and cloths are a plain reading of it): six white poles
-    9 m in from the lane, in two threes 5 m apart either side of the cross path, each with a gravel collar; the
-    company's white cloth with its red band (no logo), hanging in a light breeze away from the road. (Further south
-    the lawn ends at the works' wall.)"""
+    """The flagpoles on the lawn in front of the offices and the mill tower (the owner, 3 Dec 2026: on the lawn in front
+    of the tower and offices; then "the German flag, Japanese, American, Osnabrück flag" — no photo or aerial found
+    shows them, so the spacing is a plain reading): four white poles 9 m in from the lane, a pair either side of the
+    cross path, each with a gravel collar, the cloths in that order along the lane, hanging in a light breeze away from
+    the road. The cloths drawn as cells of colour (each row's runs of one colour merged):
+      - Germany: black, red, gold (3:5);
+      - Japan: white, the red disc (3:5 of 2:3 cloth; disc 3/5 of the hoist);
+      - the United States: 13 stripes, the blue canton (7 stripes deep, 2/5 of the fly) with its stars as white points
+        (50, in the 6-5 rows);
+      - Osnabrück: white with a black stripe at top and bottom (1:2:1) and the city's black six-spoked wheel (FOTW,
+        "City of Osnabrück": spokes at 2, 4, 6, 8, 10 and 12 o'clock)."""
     a, b = lane; L = math.dist(a, b); ux, uy = (b[0] - a[0]) / L, (b[1] - a[1]) / L; nx, ny = -uy, ux
     H, FW, FH = 9.0, 2.4, 1.5
-    for k, s in enumerate((27, 32, 37, 47, 52, 57)):
+    BLK, DRED, GOLD = '#1c1c1c', '#d00000', '#ffcc00'
+    JRED, URED, UBLUE = '#bc002d', '#b22234', '#3c3b6e'
+
+    def germany(u, v): return BLK if v < 1 / 3 else DRED if v < 2 / 3 else GOLD
+    def japan(u, v):
+        x, y = (u - .5) * FW, (v - .5) * FH
+        return JRED if math.hypot(x, y) < FH * .3 else WHITE
+    def usa(u, v):
+        if u < .4 and v < 7 / 13:   # the canton: 50 stars, rows of 6 and 5
+            cu, cv = u / .4, v / (7 / 13)
+            row = int(cv * 9); fr = cv * 9 - row
+            if .28 < fr < .72:
+                k = 6 if row % 2 == 0 else 5; off = .5 / 6 if row % 2 == 0 else 1 / 6
+                x = (cu - off) * 6
+                if x > -.5 and abs(x - round(x)) < .2 and round(x) < k and round(x) >= 0: return WHITE
+            return UBLUE
+        return URED if int(v * 13) % 2 == 0 else WHITE
+    def osnabrueck(u, v):
+        if v < .25 or v > .75: return BLK
+        x, y = (u - .5) * FW, (v - .5) * FH; r = math.hypot(x, y); R = FH * .2
+        if R * .78 < r < R: return BLK            # the rim
+        if r < R * .2: return BLK                 # the hub
+        if r < R:
+            ang = math.degrees(math.atan2(-y, x)) % 360   # (0 = 3 o'clock, counter-clockwise)
+            for sp in (30, 90, 150, 210, 270, 330):       # 2, 12, 10, 8, 6, 4 o'clock
+                d = abs((ang - sp + 180) % 360 - 180)
+                if r * math.sin(math.radians(min(d, 90))) < R * .07 and d < 90: return BLK
+        return WHITE
+    cloths = ((germany, 6, 3), (japan, 30, 18), (usa, 40, 26), (osnabrueck, 36, 24))
+
+    for k, (s, (paint, nu, nv)) in enumerate(zip((32, 37, 47, 52), cloths)):
         c = (a[0] + ux * s - nx * 9, a[1] + uy * s - ny * 9)
         disc(A_, c, .7, .05, GRAVEL, seg=10)
         lathe(A_, c, [(.07, BASE), (.07, 0), (.055, H), (.09, H + .05), (.09, H + .15), (0, H + .2)], 6, WHITE, ALL)
-        # the cloth: from the pole away from the road (-n), a few gentle waves along its fly, split into a top
-        # and bottom white and a red middle band
-        n = 6
-        def pt(i, z):
-            f = i / n; w = math.sin(f * math.pi * 1.6 + k) * .18 * f
-            return (c[0] - nx * (.08 + FW * f) + ux * w, c[1] - ny * (.08 + FW * f) + uy * w, z)
-        top = H - .15; bands_ = ((top - FH, top - FH * .62, WHITE), (top - FH * .62, top - FH * .38, RED), (top - FH * .38, top, WHITE))
-        for segs, lv in ((n, NEAR), (1, (2,))):            # the waved cloth near; one flat panel far off
-            for i in range(segs):
-                for z0, z1, col in bands_:
-                    q = [pt(i * n // segs, z0), pt((i + 1) * n // segs, z0), pt((i + 1) * n // segs, z1), pt(i * n // segs, z1)]
+        top = H - .15
+        # the cloth: from the pole away from the road (-n), a few gentle waves along its fly
+        def pt(f, v):
+            w = math.sin(f * math.pi * 1.6 + k) * .18 * f
+            return (c[0] - nx * (.08 + FW * f) + ux * w, c[1] - ny * (.08 + FW * f) + uy * w, top - FH * v)
+        for (cu, cv, lv) in ((nu, nv, NEAR), (max(3, nu // 6), max(2, nv // 4), (2,))):   # fine near; coarse far off
+            for j in range(cv):
+                v0, v1 = j / cv, (j + 1) / cv
+                i = 0
+                while i < cu:   # a row's run of one colour, one strip (cut at the wave's joints: every 1/6 of the fly)
+                    col = paint((i + .5) / cu, (j + .5) / cv); e = i + 1
+                    while e < cu and paint((e + .5) / cu, (j + .5) / cv) == col and (e * 6) % cu: e += 1
+                    u0, u1 = i / cu, e / cu
+                    q = [pt(u0, v1), pt(u1, v1), pt(u1, v0), pt(u0, v0)]
                     A_.face(q, col, lv); A_.face(q[::-1], col, lv)
+                    i = e
 
 
 # ---------------------------------------------------------------- the Gretescher Steine
@@ -524,15 +884,15 @@ def steine():
 def main():
     K.reset(1895)
     pieces = {}
-    for fn in (store, silos, pm_halls, long_hall, chimney, tower):
+    for fn in (store, silos, pm_halls, long_hall, chimney, tower, yard):
         A_, plan = fn(); pieces[A_.name] = (A_, plan, [])
-    for A_, plan in main_block(): pieces[A_.name] = (A_, plan, [])
+    for A_, plan, extra in main_block(): pieces[A_.name] = (A_, plan, extra)
     A_, plan, extra = small_buildings(); pieces[A_.name] = (A_, plan, extra)
     A_, rings = offices(); pieces[A_.name] = (A_, rings[0], rings[1:])
     A_, rings = gate(); pieces[A_.name] = (A_, rings[0], rings[1:])
     A_, plan = lawn(); pieces[A_.name] = (A_, None, [])
     groups = {**{f'os_schoeller_mill{k}': 'mill' for k in range(1, 10)}, 'os_schoeller_boiler': 'mill','os_schoeller_store': 'mill', 'os_schoeller_silos': 'mill', 'os_schoeller_pmhall': 'mill', 'os_schoeller_longhall': 'mill',
-              'os_schoeller_mill': 'mill', 'os_schoeller_sheds': 'mill', 'os_schoeller_chimney': 'tower', 'os_schoeller_tower': 'tower',
+              'os_schoeller_mill': 'mill', 'os_schoeller_sheds': 'mill', 'os_schoeller_yard': 'mill', 'os_schoeller_chimney': 'tower', 'os_schoeller_tower': 'tower',
               'os_schoeller_offices': 'offices', 'os_schoeller_gate': 'gate', 'os_schoeller_lawn': 'lawn'}
     assets, anchors = {}, {}
     for name, (A_, plan, extra) in pieces.items():   # (clearance from the ride's road: the hero drops what is in its tube)
@@ -545,7 +905,8 @@ def main():
                 for k in range(0, 5):
                     q = (a[0] + (b[0] - a[0]) * k / 4, a[1] + (b[1] - a[1]) * k / 4); d = route_d(q)
                     if d < worst[0]: worst = (d, q)
-        print(f'  {name}: nearest to the route {worst[0]:.1f} m at {worst[1]}')
+        cut = sum(1 for f in M.f if any(route_d(M.v[i][:2]) < 3.7 and M.v[i][2] < 4.2 for i in f))
+        print(f'  {name}: nearest to the route {worst[0]:.1f} m at {worst[1]}; faces in the tube {cut}')
         pts = [(x, y) for M in A_.m for (x, y, z) in M.v]
         cx = (min(p[0] for p in pts) + max(p[0] for p in pts)) / 2; cy = (min(p[1] for p in pts) + max(p[1] for p in pts)) / 2
         A_.shift(cx, cy)
