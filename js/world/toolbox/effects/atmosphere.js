@@ -126,27 +126,30 @@ export const atmosphere = {
         vertexShader: /* glsl */`
           attribute vec4 iA;   // the chimney's top x, y, z; w: the puff's phase (its chimney's seed + its place in the plume)
           uniform float uTime;
-          varying vec2 vUv; varying float vA;
+          varying vec2 vUv; varying float vA; varying float vKind;
           #include <fog_pars_vertex>
           void main() {
+            // ([osn-v4] iA.w's whole part: the kind — 0 a house's chimney smoke, 1 a works' steam: bigger, whiter, higher)
+            float kind = floor(iA.w), k1 = 1. + kind;
             float life = fract(uTime * .06 + iA.w);
-            vec3 c = iA.xyz + vec3(life * life * 7. + sin(uTime * .3 + iA.w * 9.) * .3 * life, life * 8., life * 2.5);   // up, and leaning off with the breeze
-            float size = .45 + life * 2.6;
+            vec3 c = iA.xyz + vec3(life * life * 7. * k1 + sin(uTime * .3 + iA.w * 9.) * .3 * life, life * 8. * (1. + kind * 2.4), life * 2.5 * k1);   // up, and leaning off with the breeze
+            float size = (.45 + life * 2.6) * (1. + kind * 4.5);
+            vKind = kind;
             vec4 mvPosition = viewMatrix * vec4(c, 1.);
             mvPosition.xy += position.xy * size;
             vUv = position.xy;
-            vA = smoothstep(0., .08, life) * (1. - life) * .32;
+            vA = smoothstep(0., .08, life) * (1. - life) * (.32 + kind * .36);
             gl_Position = projectionMatrix * mvPosition;
             #include <fog_vertex>
           }`,
         fragmentShader: /* glsl */`
           uniform vec3 uSunCol;
-          varying vec2 vUv; varying float vA;
+          varying vec2 vUv; varying float vA; varying float vKind;
           #include <fog_pars_fragment>
           void main() {
             float a = (1. - smoothstep(.15, .5, length(vUv))) * vA;
             if (a < .004) discard;
-            gl_FragColor = vec4(mix(vec3(.62, .62, .64), uSunCol, .3), a);
+            gl_FragColor = vec4(mix(mix(vec3(.62, .62, .64), vec3(.95, .95, .96), vKind), uSunCol, .3 - vKind * .12), a);
             #include <fog_fragment>
           }`,
       });
@@ -319,10 +322,11 @@ export const atmosphere = {
       if (smoke) {
         // the nearest chimneys within 300 m, two in five of them lit (by position: the same houses every time)
         const near = [];
-        for (const c of CHIMNEYS.values()) { const d = Math.hypot(c.x - cam.x, c.z - cam.z); if (d < 300 && (Math.abs(Math.sin(c.x * 12.9898 + c.z * 78.233) * 43758.5453) % 1) < .4) near.push([d, c]); }
+        // ([osn-v4] a works' steam outlet — c.steam — always on, out to 900 m, first in the list)
+        for (const c of CHIMNEYS.values()) { const d = Math.hypot(c.x - cam.x, c.z - cam.z); if (c.steam ? d < 900 : d < 300 && (Math.abs(Math.sin(c.x * 12.9898 + c.z * 78.233) * 43758.5453) % 1) < .4) near.push([c.steam ? d - 1e4 : d, c]); }
         near.sort((a, b) => a[0] - b[0]);
         const A = smoke.geometry.attributes.iA; let k = 0;
-        for (const [, c] of near.slice(0, SMOKERS)) { const sd = (c.x * .37 + c.z * .11) % 1; for (let j = 0; j < PUFFS; j++) A.setXYZW(k++, c.x, c.y, c.z, sd + j / PUFFS); }
+        for (const [, c] of near.slice(0, SMOKERS)) { const sd = (c.x * .37 + c.z * .11) % 1; for (let j = 0; j < PUFFS; j++) A.setXYZW(k++, c.x, c.y, c.z, (((sd + j / PUFFS) % 1) + 1) % 1 + (c.steam ? 1 : 0)); }
         smoke.geometry.instanceCount = k; A.needsUpdate = true;
       }
       placedAt = cam.clone(); lastPlace = t;

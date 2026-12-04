@@ -22,7 +22,8 @@
 import * as THREE from '../../../../../vendor/three.js';
 import { MeshBuilder } from '../../core/mesh-builder.js';
 import { appendKit, placeAt } from '../kit-loader.js';
-import { SCHOELLER } from './schoeller-plans.js';
+import { SCHOELLER, SCHOELLER_TREES, SCHOELLER_STEAM } from './schoeller-plans.js';
+import { CHIMNEYS } from '../../structures/houses/house-engine.js';   // [osn-v4] the steam outlets join the chimneys (atmosphere.js)
 import { FAR_M } from './gates.js';
 
 const LOD_M = [0, 260, 700];
@@ -85,6 +86,20 @@ export function schoellerModels(ctx) {
     replace(name, p);
     return [name, p.x, y, p.z, yaw];
   };
+
+  // [v4] the lawn's trees and the Steine's wood: grown by the town's tree engine (city.js hero trees → town-trees.js),
+  // at the kit's places (kit: placed and checked by the kit), sized by their height (the engine's 0.5–0.72 × ~22 m)
+  const trees = (out.trees ||= []);
+  for (const [lat, lon, h] of SCHOELLER_TREES) {
+    const p = ctx.local(lat, lon);
+    trees.push({ x: p.x, z: p.z, s: Math.max(.7, Math.min(1.6, h / 14)), seed: ((lat * 1e5) % 1 + (lon * 1e5) % 1) % 1, kit: true });
+  }
+
+  // [osn-v4] steam from the boiler's flue stack and the paper-machine halls' vent stacks (atmosphere.js: the steam kind)
+  for (const [lat, lon, h] of SCHOELLER_STEAM) {
+    const p = ctx.local(lat, lon);
+    CHIMNEYS.set(`steam:${Math.round(p.x)},${Math.round(p.z)}`, { x: p.x, y: ctx.ground([p]) + h, z: p.z, steam: true });
+  }
 
   return {
     os_schoeller_works() {

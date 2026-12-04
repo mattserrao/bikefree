@@ -264,6 +264,10 @@ export class World {
   }
 
   /** Where to draw the rider: a function returning {pos, speed (m/s), cadence (rpm), riding}. */
+  /** [osn-v4] The ground's height at (x, z): what the shared effects ask a world for (atmosphere.js: its birds, beams and
+   *  the works' steam). Only a scene that turns such an effect on uses it. */
+  surfaceH(x, z) { return this.terrain?.heightAt?.(x, z) ?? 0; }
+
   setSource(fn) { this.source = fn; }
   /** Follow a network ride's path (js/network.js NetRide), or null for the route itself. */
   setPath(path) { this.path = path || null; this._pacerInit = false; this._resT = 0; }
