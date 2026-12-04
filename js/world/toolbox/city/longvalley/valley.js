@@ -597,7 +597,10 @@ export function valleyModels(ctx) {
         const St = stations(edgePts(e, r0, r1), 2);
         if (St.length < 2) continue;
         for (const sd of [-1, 1]) {
-          const need = St.map((p) => { const q = off(p, sd * (hw + 1.2)), c = canalAt(q.x, q.z, 4); return !!c && !c.creek && H(q.x, q.z) < p.y + .12 - .7 ? c : null; });
+          // ([canal-edge fix, 4 Dec] Long Valley's canal only — one at its given levels (c.fixed): this runs on every graph
+          //  map, and laid a pale stone strip between CNY's Erie Canal towpath and its water — user: "the edge of the canal is
+          //  beige - some weird glitch")
+          const need = St.map((p) => { const q = off(p, sd * (hw + 1.2)), c = canalAt(q.x, q.z, 4); return !!c && !c.creek && c.fixed && H(q.x, q.z) < p.y + .12 - .7 ? c : null; });
           const on = need.map((_, i) => need.slice(Math.max(0, i - 2), i + 3).some(Boolean));
           for (let i = 0; i + 1 < St.length; i++) {
             if (!on[i] || !on[i + 1]) continue;

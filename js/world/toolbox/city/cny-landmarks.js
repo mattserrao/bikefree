@@ -178,7 +178,9 @@ export function cnyLandmarkModels({ S, N, glows, plan, ground, local, L, Wa = nu
           const col = new THREE.Color(tone).lerp(new THREE.Color(next), (drift * BANK.length) % 1);
           if (k === 0) col.lerp(new THREE.Color('#4a4d33'), .55);
           else if (k === 1) col.lerp(new THREE.Color('#8f8a5c'), .12 + hsh(i * 3 + sd) * .1);
-          S.color(berm && k === 2 && A.length > 4 && B.length > 4 ? GRAVEL : col);
+          // ([canal-edge fix, 4 Dec] the berm path a worn grass track with gravel showing through, the bank's own tone
+          //  under it: in plain pale gravel it read as a stone kerb along the far edge of the water from the towpath)
+          S.color(berm && k === 2 && A.length > 4 && B.length > 4 ? col.clone().multiplyScalar(.92).lerp(new THREE.Color(GRAVEL), .2 + hsh(i * 13 + sd) * .08) : col);
           const pt = (p, o, y) => V(p.x + p.nx * sd * o, y, p.z + p.nz * sd * o);
           faceOut(S, [pt(a, A[k][0], A[k][1]), pt(b, B[k][0], B[k][1]), pt(b, B[k + 1][0], B[k + 1][1]), pt(a, A[k + 1][0], A[k + 1][1])], up0);
         }
