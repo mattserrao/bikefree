@@ -28,6 +28,14 @@ export async function loadKits(paths = []) {
         const lin = new Float32Array(col.length), c = new THREE.Color();
         for (let i = 0; i < col.length; i += 3) { c.setRGB(col[i] / 255, col[i + 1] / 255, col[i + 2] / 255, THREE.SRGBColorSpace); lin[i] = c.r; lin[i + 1] = c.g; lin[i + 2] = c.b; }
         g.setAttribute('color', new THREE.BufferAttribute(lin, 3));
+        // ([4 Dec, Long Valley's detail pass] optional: the trim-sheet cell of each vertex (+ 1; 0 = plain) and its box-projected
+        //  UV in metres — tools/blender/longvalley/kitlib.py; js/world/toolbox/materials/lv-trim.js reads them as aTrim and uv)
+        if (part.trim && part.uv) {
+          const tb = unpack(part.trim, Uint8Array), uvb = unpack(part.uv, Int16Array), us = data.uvScale || 64;
+          const tr = new Float32Array(tb.length * 2), uv = new Float32Array(tb.length * 2);
+          for (let i = 0; i < tb.length; i++) { tr[i * 2] = tb[i]; tr[i * 2 + 1] = -1000; uv[i * 2] = uvb[i * 2] / us; uv[i * 2 + 1] = uvb[i * 2 + 1] / us; }
+          g.setAttribute('aTrim', new THREE.BufferAttribute(tr, 2)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+        }
         g.computeBoundingSphere();
         geos.set(name, g);
       }
@@ -44,11 +52,19 @@ export function appendKit(S, g, matrix, tint = null) {
   const P = g.attributes.position, N = g.attributes.normal, C = g.attributes.color;
   _m3.getNormalMatrix(matrix);
   const base = S.count;
+  // ([4 Dec] a kit with trim cells and UVs into a builder that has the aTrim attribute — Long Valley's landmarks: the cell,
+  //  the UV scaled with the placement; the builder's own current trim is put back after; S.authoredUV lists the ranges so
+  //  the box projection of the procedural parts (lv-trim.js projectTrimUVs) leaves them alone)
+  const TR = g.attributes.aTrim, UV = g.attributes.uv, withTrim = !!(TR && UV && S.extra?.aTrim), keepTrim = S.cur.aTrim, us = withTrim ? matrix.getMaxScaleOnAxis() : 1;
+  if (S.extra?.aTrim && !withTrim) S.cur.aTrim = [0, -1000];   // (a kit piece with none — a pine — is plain)
   for (let i = 0; i < P.count; i++) {
     _v.fromBufferAttribute(P, i).applyMatrix4(matrix); _n.fromBufferAttribute(N, i).applyMatrix3(_m3).normalize();
     S.cur.color = tint ? [C.getX(i) * tint[0], C.getY(i) * tint[1], C.getZ(i) * tint[2]] : [C.getX(i), C.getY(i), C.getZ(i)];
-    S.vertex(_v.x, _v.y, _v.z, _n.x, _n.y, _n.z);
+    if (withTrim) S.cur.aTrim = [TR.getX(i), -1000];
+    S.vertex(_v.x, _v.y, _v.z, _n.x, _n.y, _n.z, withTrim ? UV.getX(i) * us : 0, withTrim ? UV.getY(i) * us : 0);
   }
+  if (S.extra?.aTrim) S.cur.aTrim = keepTrim;
+  if (withTrim) (S.authoredUV ||= []).push([base, base + P.count]);
   for (let i = 0; i + 2 < P.count; i += 3) S.tri(base + i, base + i + 1, base + i + 2);
   // (QC, under ?qc=1: the piece's foot and top as the map QC's floating check reads them — tools/qc-map.js — so a kit
   //  piece standing on nothing is found like any other landmark piece)

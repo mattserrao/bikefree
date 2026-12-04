@@ -222,12 +222,12 @@ def boat(L, W, hull, band, cabin=True, mast=True, seed=0):
         dverts.append(((x * .96, y, z - .2), (-x * .96, y, z - .2)))
     objs = []
     for k, tint in ((0, '#7a2a24'), (1, '#7a2a24'), (2, hull), (3, band)):
-        objs.append(K.from_pydata(verts, groups[k], tint, 'hull'))
+        objs.append(K.trim(K.from_pydata(verts, groups[k], tint, 'hull'), 'boat'))   # (clinker strakes over the painted hull)
     dv, df = [], []
     for i, (a, b) in enumerate(dverts):
         dv += [a, b]
         if i: df.append((2 * i - 2, 2 * i - 1, 2 * i + 1, 2 * i))
-    objs.append(K.from_pydata(dv, [f[::-1] for f in df], '#9b8466', 'deck'))
+    objs.append(K.trim(K.from_pydata(dv, [f[::-1] for f in df], '#9b8466', 'deck'), 'deck'))
     # gunwale rail (a thin rubbing strake)
     for s in (1, -1):
         for i in range(secs - 1):
@@ -297,6 +297,7 @@ def stack(h, r, seed, lean=0.0):
     K.tint_by(o, fn)
     K.dirt(o, .5)
     o['flat'] = True
+    K.trim(o, 'cliff')   # (the shared granite: its large-scale slabs and joints)
     return [o]
 
 
@@ -326,13 +327,13 @@ def stall(awning):
 
 def build_json(path, assets, lods_for, scale=50):
     """kitlib.export, with each asset's own LOD list (the merged statics need only their full detail)."""
-    out = {'format': 'bikefree-scenery-1', 'positionScale': scale, 'note': 'Long Valley coast kit (tools/blender/longvalley/coast.py)', 'assets': {}}
+    out = {'format': 'bikefree-scenery-1', 'positionScale': scale, 'uvScale': 64, 'trims': K.TRIM_CELLS, 'note': 'Long Valley coast kit (tools/blender/longvalley/coast.py)', 'assets': {}}
     stats = {}
     for name, objs in assets.items():
         for k, ratio in enumerate(lods_for(name)):
-            P, N, C = K._triangles(objs, ratio)
+            P, N, C, T, UV = K._triangles(objs, ratio, 'ashlar' if name == 'lv_lighthouse' else None)
             key = name if k == 0 else f'{name}-lod{k}'
-            out['assets'][key] = K._pack(P, N, C, scale)
+            out['assets'][key] = K._pack(P, N, C, scale, T, UV)
             stats[key] = len(P) // 3
     full = os.path.join(K.ROOT, path)
     os.makedirs(os.path.dirname(full), exist_ok=True)

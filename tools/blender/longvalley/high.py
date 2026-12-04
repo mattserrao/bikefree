@@ -217,4 +217,5 @@ def pine():
 if __name__ == '__main__':
     K.reset()
     assets = {'lv_portal': portal(), 'lv_anchor': anchor(), 'lv_sign': sign(), 'lv_kom': kom(), 'lv_fort': fort(), 'lv_pine': pine()}
-    K.export('models/longvalley/high.json', assets, lods=(1.0, .35, .1), note='Long Valley high country (tools/blender/longvalley/high.py)')
+    K.export('models/longvalley/high.json', assets, lods=(1.0, .35, .1), note='Long Valley high country (tools/blender/longvalley/high.py)',
+             granite_as={'lv_fort': 'lichen', 'lv_portal': 'ashlar', 'lv_anchor': 'ashlar'})
