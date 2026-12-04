@@ -2542,6 +2542,7 @@ Review: Project doc `claude/culling-review-2026-12-04.md`. One shared test, `too
 - [x] **6 — near tree pools**: the tree engine already tested the view; its "keep everything within 25 m" is now 12 m. Old-growth's near trunks and plants now test the view too, and redraw on an 8° turn.
 - Measured (headless High 1280×720, off-screen triangles at each spot): CNY towpath ground cover 270k → 39k (frame 1.44 → 1.28 M tris); PGH downtown ground cover 125k → 6k (0.96 → 0.85 M); Going-to-the-Sun parked cars 125k (+64k shadow) → 0 and the road 36k culled (1.80 → 1.57 M tris, 161 → 158 draws); Big Sur 0.81 → 0.76 M; Alpe d'Huez road/trail 59k of ~104k culled (1.21 → 1.13 M) for +20 draws (its switchbacks keep several pieces in view). Renders unchanged.
 - [ ] On the M4 Air: GPU timer queries before/after (vertex work only: expect most on the iPhone and in the shadow pass). `BF_NO_LIFE_CULL` / `BF_NO_CHUNK` turn the new tests off for an A/B.
+- [x] **CNY canal far bank** (user, 4 Dec: "The 'quay' defect is still present on the canal on CNY"): where no way runs beside it, the far bank was a 2.2 m flat top at bank height above the fields, in plain colour — a quay along miles of open country. Now a grass bank up from the water that meets the ground and goes under it (`cny-landmarks.js canalBanks`). v0.17.11.
 
 ## Osnabrück (`osnabrueck-test`)
 
