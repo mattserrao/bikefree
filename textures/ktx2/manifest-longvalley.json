@@ -1,0 +1,154 @@
+{
+ "cells": [
+  "granite",
+  "lichen",
+  "sandstone",
+  "limewash",
+  "slate",
+  "sootbrick",
+  "ashlar",
+  "timber",
+  "cobble",
+  "sett",
+  "gravel",
+  "deck",
+  "iron",
+  "windows",
+  "boat",
+  "cliff"
+ ],
+ "tileM": [
+  2,
+  2,
+  4,
+  2.5,
+  1.2,
+  1.5,
+  2,
+  1,
+  1.5,
+  1.2,
+  1.5,
+  2,
+  1,
+  4,
+  1,
+  6
+ ],
+ "cell": 256,
+ "gutter": 4,
+ "mean": [
+  [
+   0.3371,
+   0.3297,
+   0.3173
+  ],
+  [
+   0.3549,
+   0.3405,
+   0.3052
+  ],
+  [
+   0.5383,
+   0.3808,
+   0.255
+  ],
+  [
+   0.7782,
+   0.7583,
+   0.6984
+  ],
+  [
+   0.1874,
+   0.2099,
+   0.2416
+  ],
+  [
+   0.2093,
+   0.1053,
+   0.0684
+  ],
+  [
+   0.3048,
+   0.2978,
+   0.2817
+  ],
+  [
+   0.2275,
+   0.174,
+   0.1249
+  ],
+  [
+   0.2825,
+   0.2549,
+   0.2273
+  ],
+  [
+   0.3336,
+   0.3187,
+   0.3039
+  ],
+  [
+   0.4269,
+   0.3933,
+   0.3421
+  ],
+  [
+   0.2622,
+   0.2089,
+   0.1557
+  ],
+  [
+   0.1035,
+   0.1079,
+   0.0966
+  ],
+  [
+   0.6537,
+   0.6454,
+   0.6015
+  ],
+  [
+   0.4721,
+   0.4721,
+   0.4721
+  ],
+  [
+   0.2619,
+   0.2556,
+   0.2471
+  ]
+ ],
+ "files": {
+  "lv-trimlite": {
+   "file": "textures/ktx2/lv-trimlite.ktx2",
+   "tier": "base",
+   "bytes": 1005303,
+   "gpuBytes": 1398101
+  },
+  "lv-trim-albedo": {
+   "file": "textures/ktx2/lv-trim-albedo.ktx2",
+   "tier": "ultra",
+   "bytes": 316615,
+   "gpuBytes": 1398101
+  },
+  "lv-trim-nra": {
+   "file": "textures/ktx2/lv-trim-nra.ktx2",
+   "tier": "ultra",
+   "bytes": 973296,
+   "gpuBytes": 1398101
+  },
+  "lv-cloud": {
+   "file": "textures/ktx2/lv-cloud.ktx2",
+   "tier": "base",
+   "bytes": 233809,
+   "gpuBytes": 349525
+  },
+  "lv-ridge": {
+   "file": "textures/ktx2/lv-ridge.ktx2",
+   "tier": "base",
+   "bytes": 43261,
+   "gpuBytes": 349525
+  }
+ }
+}
