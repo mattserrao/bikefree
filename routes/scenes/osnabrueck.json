@@ -4746,5 +4746,15 @@
         ]
       }
     ]
+  },
+  "effects": {
+    "atmosphere": {
+      "note": "[osn-v4] only the chimney smoke, for the Felix Schoeller works' steam (the boiler's flue stack, the paper-machine halls' vent stacks: atmosphere.js, its steam kind); the beams, mist, leaves, motes and birds off",
+      "beams": 0,
+      "mist": 0,
+      "leaves": 0,
+      "motes": 0,
+      "birds": 0
+    }
   }
 }

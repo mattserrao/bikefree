@@ -58,6 +58,8 @@ def g(u, v): return (G0[0] + u * UX - v * UY, G0[1] + u * UY + v * UX)
 def grect(u0, u1, v0, v1): return [g(u0, v0), g(u1, v0), g(u1, v1), g(u0, v1)]
 
 OSM = json.load(open(os.path.join(HERE, 'schoeller_osm.json')))
+KIT_TREES = []   # [v4] (lat, lon, height m): the trees the town's tree engine grows (the lawn, the Steine's wood)
+STEINE_LL = (52.2703195, 8.1181973)   # the Gretescher Steine's anchor
 def _route():
     import re
     t = open(os.path.join(K.ROOT, 'routes', 'parks', 'osnabrueck.gpx')).read()
@@ -218,11 +220,13 @@ def bands(A_, ring, z0, z1, every, h, col, lv=NEAR, d=.06, minlen=6):
             z += every
 
 
-def windows(A_, ring, z0, z1, every, w, h, step, col, lv=FINE, d=.06, minlen=6):
-    """Punched windows: w × h every `step` m along each wall, a row every `every` m up."""
+def windows(A_, ring, z0, z1, every, w, h, step, col, lv=FINE, d=.06, minlen=6, keep=None):
+    """Punched windows: w × h every `step` m along each wall, a row every `every` m up (keep(a, b): only the walls from
+    a to b it passes — [v4] not the inner steps of the works' main block)."""
     ring = ccw(ring)
     for F in edge_frames(ring):
         if F.L < minlen: continue
+        if keep and not keep(F.P(0, 0, 0)[:2], F.P(F.L, 0, 0)[:2]): continue
         n = int((F.L - 1.5) // step)
         if n < 1: continue
         s0 = (F.L - (n - 1) * step) / 2
@@ -404,11 +408,16 @@ def main_block():
         cap(A_, low, 4.5, ROOF2)
         walls_where(A_, low, BASE, 4.5, RENDER_W2, lambda a, b: not _cut_line(a, b))
         walls_where(A_, low, 4.5, 4.95, CONCRETE, lambda a, b: not _cut_line(a, b), NEAR)
+        # [v4] its outer walls' windows (the 2012 oblique aerial: the works' low ranges have rows of small windows; the
+        # long blank faces along the ride at 15.3 km read as cuts)
+        windows(A_, low, 1.2, 4.5, 3.4, 1.4, 1.5, 3.2, GLASS, FINE, keep=lambda a, b: not _cut_line(a, b))
     for pr, rect in [(pr, rect) for pr in parts for rect in ((-BIG, u0, -BIG, BIG), (u1, BIG, -BIG, BIG), (u0, u1, -BIG, v0), (u0, u1, v1, BIG))]:
         part = clip_grid(pr, *rect)
         if not part: continue
         cap(A_, part, 9, ROOF2)
         walls_where(A_, part, BASE, 9, CLAD_G, lambda a, b: not _cut_line(a, b))
+        windows(A_, part, 1.4, 9, 3.6, 1.3, 1.6, 3.4, GLASS, FINE, keep=lambda a, b: not _cut_line(a, b))   # [v4] two storeys of windows
+        windows(A_, part, 1.4, 9, 3.6, 1.3, 1.6, 6.8, GLASS, (1,), keep=lambda a, b: not _cut_line(a, b))   # (every other one further off)
         ring = ccw(part)
         for i in range(len(ring)):   # the step down to the low range: the 9 m walls along LOW's edges, 4.5 → 9 m
             a, b = ring[i], ring[(i + 1) % len(ring)]; cl = _cut_line(a, b)
@@ -744,8 +753,9 @@ def lawn():
     trees = [((458.5, 664.4), 16, 6.5), ((451.2, 649.8), 14, 5.0), ((436.6, 640.7), 8, 2.8),
              ((487.7, 664.4), 13, 4.5), ((491.4, 645.0), 12, 4.2), ((498.7, 607.8), 11, 3.8), ((505.5, 586.0), 10, 3.6),
              ((424.0, 652.0), 9, 3.2), ((462.0, 607.0), 9, 3.0)]
-    for k, (c, h, cr) in enumerate(trees):
-        tree(A_, c, h, cr, [LEAF[(k + j) % len(LEAF)] for j in range(3)], seed=k)
+    # [v4] the lawn's trees are grown by the town's tree engine (the lake's trees: js town-trees.js), not drawn here:
+    # their places (the aerials) go to schoeller-plans.js SCHOELLER_TREES
+    for c, h, cr in trees: KIT_TREES.append((*to_ll(*c), h))
     flags(A_, lane)
     return A_, [(470.5, 661.9), (495.1, 580.6)]
 
@@ -875,8 +885,12 @@ def steine():
     for k, (c, s) in enumerate((((6.4, -1.9), (1.4, 1.0, .7)), ((6.9, 1.2), (1.1, .9, .6)), ((-1.0, -3.0), (1.2, .8, .5)))):
         boulder(A_, c, s, s[2] * .35, rnd.uniform(0, 3), seed=70 + k)
     # the beech and oak wood round it (the photographs): tall trunks, the crowns high, turning
-    for k, (x, y, h) in enumerate(((-9, 5, 22), (-2, 8, 24), (6, 7.5, 21), (11, 2, 23), (9, -6, 20), (0, -8.5, 22), (-8, -6, 21), (-13, 0, 19))):
-        tree(A_, (x, y), h, 5.5, [LEAF[(k + j) % len(LEAF)] for j in (1, 3, 0)], lv=ALL, seed=200 + k)
+    # [v4] grown by the town's tree engine: the kit's +x (the chamber's length) runs to the north-east (schoeller.js
+    # turns it 45°), so each place turned so and set off from the stones' anchor
+    th = math.radians(45)
+    for x, y, h in ((-9, 5, 22), (-2, 8, 24), (6, 7.5, 21), (11, 2, 23), (9, -6, 20), (0, -8.5, 22), (-8, -6, 21), (-13, 0, 19)):
+        e, n = x * math.cos(th) - y * math.sin(th), x * math.sin(th) + y * math.cos(th)
+        KIT_TREES.append((round(STEINE_LL[0] + n / KY, 7), round(STEINE_LL[1] + e / KX, 7), h))
     return A_
 
 
@@ -916,7 +930,7 @@ def main():
         anchors[name] = {'lat': lat, 'lon': lon, 'group': groups[name], 'plan': rel(plan) if plan else [], 'extra': [rel(e) for e in extra],
                          'tris': [M.tris() for M in A_.m]}
     S = steine(); assets[S.name] = tuple(S.objs())
-    anchors[S.name] = {'lat': 52.2703195, 'lon': 8.1181973, 'group': 'steine', 'plan': [], 'extra': [], 'tris': [M.tris() for M in S.m]}
+    anchors[S.name] = {'lat': STEINE_LL[0], 'lon': STEINE_LL[1], 'group': 'steine', 'plan': [], 'extra': [], 'tris': [M.tris() for M in S.m]}
     K.export_lods('models/osnabrueck/schoeller.json', assets, scale=50,
                   note='The Felix Schoeller works at Burg Gretesch and the Gretescher Steine (tools/blender/osnabrueck/schoeller.py). Footprints © OpenStreetMap contributors (ODbL).')
     js = ['// Generated by tools/blender/osnabrueck/schoeller.py — do not edit. Each Schoeller kit model: its anchor (the kit\'s',
@@ -926,6 +940,13 @@ def main():
     for n, a in anchors.items():
         js.append(f"  {n}: {{ lat: {a['lat']}, lon: {a['lon']}, group: '{a['group']}', plan: {json.dumps(a['plan'], separators=(',', ':'))}, extra: {json.dumps(a['extra'], separators=(',', ':'))} }},")
     js.append('};')
+    # [v4] the steam (atmosphere.js, its steam kind): the boiler's flue stack (boiler_detail) and two of each paper-
+    # machine hall's vent-monitor stacks (pm_halls); (lat, lon, height of the outlet above the foot, m)
+    steam = [(*to_ll(536.0, 521.5), 29.8)] + [(*to_ll(*g(u + 5.5, v)), 23.2) for u in (-72, -25) for v in (-216, -150)]
+    js.append('// [v4] the steam outlets (lat, lon, height m): the boiler\'s flue stack, the paper-machine halls\' vent stacks')
+    js.append(f"export const SCHOELLER_STEAM = {json.dumps([list(t) for t in steam], separators=(',', ':'))};")
+    js.append('// [v4] the trees on the lawn and round the Gretescher Steine (lat, lon, height m): grown by the town\'s tree engine')
+    js.append(f"export const SCHOELLER_TREES = {json.dumps([list(t) for t in KIT_TREES], separators=(',', ':'))};")
     open(os.path.join(K.ROOT, 'js', 'world', 'toolbox', 'city', 'osnabrueck', 'schoeller-plans.js'), 'w').write('\n'.join(js) + '\n')
     for n, a in anchors.items(): print(f"  {n}: {a['lat']}, {a['lon']}  tris {a['tris']}")
 
