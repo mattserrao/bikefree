@@ -49,9 +49,9 @@ test('the canopy sky light: a closed stand goes dim, a lone tree barely changes 
   assert.ok(EFFECTS.canopyLight, 'registered as an effect');
 });
 
-test('CNY turns all four on; SKAN, NYC and PGH stay as they were', () => {
+test('CNY turns on depth, the blue-noise swap and the sky light (12 photos a tree, as before: user, 3 Dec); SKAN, NYC and PGH stay as they were', () => {
   const cny = JSON.parse(readFileSync(new URL('../routes/cities/cny.json', import.meta.url)));
-  assert.deepEqual(cny.profile.trees, { nearM: 55, depthCards: true, angles: 16, blueDissolve: true });
+  assert.deepEqual(cny.profile.trees, { nearM: 55, depthCards: true, blueDissolve: true });
   assert.ok(cny.effects.canopyLight);
   for (const id of ['skan', 'nyc', 'pgh']) {
     const j = JSON.parse(readFileSync(new URL(`../routes/cities/${id}.json`, import.meta.url)));
