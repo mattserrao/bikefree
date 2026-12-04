@@ -35,3 +35,14 @@ test('More graphics: an Auto resolution toggle and a Resolution menu, saved with
   assert.match(readFileSync(new URL('../js/settings.js', import.meta.url), 'utf8'), /autoRes: true, res: 1/);
   for (const f of ['graph-world', 'world', 'endless-world']) assert.match(readFileSync(new URL(`../js/world/${f}.js`, import.meta.url), 'utf8'), /setForced\(this\.gfx\.autoRes === false \? this\.gfx\.res : null\)/, f);
 });
+
+test('[taa shake] the TAA reprojection uses the unjittered projection (the jitter is the scene draw\'s only)', () => {
+  const s = readFileSync(new URL('../js/world/toolbox/atmosphere/post.js', import.meta.url), 'utf8');
+  const restore = s.indexOf('e[8] = e8; e[9] = e9; camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();\n      const u = this.taaMat.uniforms; this._camUniforms(u, target, camera);');
+  assert.ok(restore > 0);
+});
+
+test('small things take and cast no live shadow on every map (a map can opt out with profile.lean.smallThings false)', () => {
+  const g = readFileSync(new URL('../js/world/graph-world.js', import.meta.url), 'utf8');
+  assert.equal((g.match(/this\.profile\.lean\?\.smallThings !== false \? THIN_THINGS : null/g) || []).length, 2);
+});

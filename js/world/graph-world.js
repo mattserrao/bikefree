@@ -458,7 +458,7 @@ export class GraphWorld {
     // the tiles' meshes never move: their matrices are set once, not recomputed every frame (850 objects: a few ms a
     // frame on a phone)
     { const add = this.group.add.bind(this.group); this.group.add = (...objs) => { for (const o of objs) freezeMatrix(o); return add(...objs); }; }
-    if (this.baked) receiveOnAdd(this.group, this.profile.lean?.smallThings ? THIN_THINGS : null);   // ([review 27 Nov] the live shadow on each mesh as it's added: _frame had walked both trees every 30 frames)
+    if (this.baked) receiveOnAdd(this.group, this.profile.lean?.smallThings !== false ? THIN_THINGS : null);   // ([review 27 Nov] the live shadow on each mesh as it's added: _frame had walked both trees every 30 frames)
     // [perf wave B, #6] the tiles' ground, roads, paint and road sides as one batch per material (graph/tile-batch.js)
     this.tileBatch = new TileBatcher(this.group, { on: !MOBILE && !/[?&](qc|nobatch)=1/.test(globalThis.location?.search || '') });
 
@@ -1176,7 +1176,7 @@ export class GraphWorld {
         if (!h) return;
         if (this.disposed) { h.dispose(); return; }
         this.heroes = h; this.scene.add(h.group); h.setNight(this._nightV ?? (this.timeKey === 'night' ? 1 : 0));
-        if (this.baked) receiveOnAdd(h.group, this.profile.lean?.smallThings ? THIN_THINGS : null);   // ([review 27 Nov] the landmarks' and the city's meshes take the live shadows as they come)
+        if (this.baked) receiveOnAdd(h.group, this.profile.lean?.smallThings !== false ? THIN_THINGS : null);   // ([review 27 Nov] the landmarks' and the city's meshes take the live shadows as they come)
         if (this.bridges?.glows) h.addGlows?.(this.bridges.glows, 'Bridge lamps');   // (the bridges in first)
         this._cutCanal(); this._loadCity();
       })

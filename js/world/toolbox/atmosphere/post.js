@@ -664,10 +664,14 @@ export class PostFX {
     let src = target.texture;
     if (this.taa) {
       const out = this._histT(this._taaPing ? 'taaA' : 'taaB'), hist = this._histT(this._taaPing ? 'taaB' : 'taaA');
+      // ([taa shake, 4 Dec] user: "Temporal anti aliasing introduces a shaking" — the reprojection was built from the
+      //  jittered projection: each pixel's history was looked up a sub-pixel off by this frame's jitter (an 8-step
+      //  Halton walk of ±½ px), so the whole picture wobbled frame to frame. The jitter belongs to the scene's draw only:
+      //  the projection is put back before the reprojection's uniforms, so a still pixel reads its history in place)
+      e[8] = e8; e[9] = e9; camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
       const u = this.taaMat.uniforms; this._camUniforms(u, target, camera);
       u.tCur.value = target.texture; u.tHist.value = hist.texture; u.uReset.value = jump || this._taaReset ? 1 : 0;
       this._pass(this.taaMat, out); this._taaPing = !this._taaPing; this._taaReset = false; src = out.texture;
-      e[8] = e8; e[9] = e9; camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
     }
     this._src = src;
     if (this.reflect) {   // [render wave 4] last frame's picture for the next frame's reflections (PREV)
