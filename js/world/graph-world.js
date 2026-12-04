@@ -216,11 +216,21 @@ export function desertTuft(c, x, z, GRASS, out = {}) {
 /** [review 27 Nov] every mesh in `root`, now and as it's added (to root or to any group in it, however deep), takes
  *  the live shadow map — the baked maps' moving shadows (_frame had walked the tiles' and the city's trees every 30
  *  frames to find the new ones: thousands of objects). */
-export function receiveOnAdd(root) {
+export function receiveOnAdd(root, thin = null) {
   const hook = (g) => { g.userData._rsAdd = 1; const add = g.add; g.add = function (...objs) { const r = add.apply(this, objs); for (const o of objs) mark(o); return r; }; };
-  const mark = (o) => o.traverse((c) => { if (c.isMesh) { if (!c.userData._rs) { c.userData._rs = 1; c.receiveShadow = true; } } else if (!c.userData._rsAdd) hook(c); });
+  const mark = (o) => {
+    // [lean light, 4 Dec] (a map's profile.lean.smallThings; layering review item 3) the small and thin things — wires,
+    // lamps, mailboxes, fences, signs, birds, yard detail — neither take nor cast the live shadow: a few pixels each,
+    // they paid its five taps near the rider and drew into its map. (Their meshes added later stay off: three's default.)
+    if (thin && o.name && thin.test(o.name)) { o.traverse((c) => { c.userData.thin = 1; c.userData._rs = 1; c.userData._rsAdd = 1; if (c.isMesh) { c.receiveShadow = false; c.castShadow = false; } }); return; }
+    o.traverse((c) => { if (c.isMesh) { if (!c.userData._rs) { c.userData._rs = 1; c.receiveShadow = true; } } else if (!c.userData._rsAdd) hook(c); });
+  };
   mark(root);
 }
+/** [lean light] the small and thin things, by their groups' names (receiveOnAdd's `thin`). */
+// (solid things only: the sun's beams, the lamps' glows, smoke and drifting leaves are effects with their own shaders — the
+//  beams read the shadow map for their light and went dark in the first try)
+export const THIN_THINGS = /^(Wires|Birds|Lamps(?! glows)|Mailbox|Fence|Park fence|Signs|Benches|Street furniture|Home detail|Weeds|Flowers)/i;
 
 /** [review 27 Nov] the n lamp heads nearest (x, z) within r, from a city's tiles (graph-city.js t.lampHeads: x, y, z),
  *  written to out (x, y, z each), nearest first; the count found. No allocation: the 3 × 3 tiles round the point. */
@@ -370,7 +380,7 @@ export class GraphWorld {
       // (a city's bake — PGH, user 26 Nov: "change the lighting style to match" — on a phone at 3 m cells: a third of
       //  the memory of the 2 m maps, for the map that has run phones out of memory before)
       const phoneCity = this.profile.preset === 'city' && PHONE_UA.test(globalThis.navigator?.userAgent || '');
-      this.baked = BakedLighting.create(this._bakeView(), { baked: 'golden', windowM: 3200, windowMoveM: 700, reachM: 900, cellM: phoneCity ? 3 : 2, marginM: 0, dynamicSpanM: 40,
+      this.baked = BakedLighting.create(this._bakeView(), { lean: !!this.profile.lean?.light, baked: 'golden', windowM: 3200, windowMoveM: 700, reachM: 900, cellM: phoneCity ? 3 : 2, marginM: 0, dynamicSpanM: 40,
         prepTimeoutS: 45, groundAt: (x, z) => (this.ground ? this._groundH(x, z) : 0) }, { golden: GOLDEN_UPSTATE });
       if (this.baked) {
         const sh = this.sun.shadow; sh.mapSize.set(1024, 1024); sh.bias = -0.0006; sh.normalBias = 0.04; sh.camera.near = 1; sh.camera.far = 12000;
@@ -380,7 +390,7 @@ export class GraphWorld {
     this.mats = {
       road: sideMaterial(this.qualityKey === 'low'),
       paint: this.profile.roads === 'worn' ? wornPaintMaterial() : litMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }, 'paint'),
-      ground: groundMaterial(this.qualityKey === 'low', this.profile.ground === 'upstate', !!this.profile.softCover, this.profile.ground === 'desert'),
+      ground: groundMaterial(this.qualityKey === 'low', this.profile.ground === 'upstate', !!this.profile.softCover, this.profile.ground === 'desert', !!this.profile.lean?.ground),
       roadSurface: roadSurfaceMaterial(this.qualityKey === 'low', this.profile.roads === 'worn'),
       spill: roadSurfaceMaterial(this.qualityKey === 'low', this.profile.roads === 'worn', true),
       water: litMaterial({ color: '#4f7f97', transparent: true, opacity: 0.92 }, 'water'),
@@ -446,7 +456,7 @@ export class GraphWorld {
     // the tiles' meshes never move: their matrices are set once, not recomputed every frame (850 objects: a few ms a
     // frame on a phone)
     { const add = this.group.add.bind(this.group); this.group.add = (...objs) => { for (const o of objs) freezeMatrix(o); return add(...objs); }; }
-    if (this.baked) receiveOnAdd(this.group);   // ([review 27 Nov] the live shadow on each mesh as it's added: _frame had walked both trees every 30 frames)
+    if (this.baked) receiveOnAdd(this.group, this.profile.lean?.smallThings ? THIN_THINGS : null);   // ([review 27 Nov] the live shadow on each mesh as it's added: _frame had walked both trees every 30 frames)
     // [perf wave B, #6] the tiles' ground, roads, paint and road sides as one batch per material (graph/tile-batch.js)
     this.tileBatch = new TileBatcher(this.group, { on: !MOBILE && !/[?&](qc|nobatch)=1/.test(globalThis.location?.search || '') });
 
@@ -1159,7 +1169,7 @@ export class GraphWorld {
         if (!h) return;
         if (this.disposed) { h.dispose(); return; }
         this.heroes = h; this.scene.add(h.group); h.setNight(this._nightV ?? (this.timeKey === 'night' ? 1 : 0));
-        if (this.baked) receiveOnAdd(h.group);   // ([review 27 Nov] the landmarks' and the city's meshes take the live shadows as they come)
+        if (this.baked) receiveOnAdd(h.group, this.profile.lean?.smallThings ? THIN_THINGS : null);   // ([review 27 Nov] the landmarks' and the city's meshes take the live shadows as they come)
         if (this.bridges?.glows) h.addGlows?.(this.bridges.glows, 'Bridge lamps');   // (the bridges in first)
         this._cutCanal(); this._loadCity();
       })

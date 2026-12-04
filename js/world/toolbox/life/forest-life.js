@@ -107,9 +107,12 @@ function chipmunkGeometry() {
 
 function headMaterial(uTime, { swing = 1.05, pivot = [0, 1.12, .55], rate = .23, color = null } = {}) {
   const m = litMaterial({ vertexColors: true });
+  // ([lean light, 4 Dec] layering review item 6: the swing, rate and pivot as uniforms, not written into the shader — the
+  //  deer, the turkeys and the chipmunks had compiled three programs differing only in those numbers)
+  const H = { uHeadK: { value: new THREE.Vector2(swing, rate) }, uHeadPivot: { value: new THREE.Vector3(...pivot) } };
   m.onBeforeCompile = (shader) => {
-    shader.uniforms.uTime = uTime;
-    shader.vertexShader = shader.vertexShader.replace(anchor('#include <common>'), '#include <common>\nuniform float uTime; attribute float aHead;')
+    shader.uniforms.uTime = uTime; Object.assign(shader.uniforms, H);
+    shader.vertexShader = shader.vertexShader.replace(anchor('#include <common>'), '#include <common>\nuniform float uTime; uniform vec2 uHeadK; uniform vec3 uHeadPivot; attribute float aHead;')
       .replace(anchor('#include <begin_vertex>'), `#include <begin_vertex>
         // the head down to graze (or peck) and back up to look about: each animal on its own clock (its place)
         if (aHead > .5) {
@@ -117,14 +120,14 @@ function headMaterial(uTime, { swing = 1.05, pivot = [0, 1.12, .55], rate = .23,
           #ifdef USE_INSTANCING
             ph = instanceMatrix[3].x * .71 + instanceMatrix[3].z * .37;
           #endif
-          float cyc = sin(uTime * ${rate.toFixed(3)} + ph) * .5 + .5 + .25 * sin(uTime * ${(rate * 3.1).toFixed(3)} + ph * 2.);
-          float a = -${swing.toFixed(3)} * smoothstep(.35, .7, cyc) + .08 * sin(uTime * 1.7 + ph);
-          vec3 pv = vec3(${pivot.map((v) => v.toFixed(3)).join(', ')});
+          float cyc = sin(uTime * uHeadK.y + ph) * .5 + .5 + .25 * sin(uTime * uHeadK.y * 3.1 + ph * 2.);
+          float a = -uHeadK.x * smoothstep(.35, .7, cyc) + .08 * sin(uTime * 1.7 + ph);
+          vec3 pv = uHeadPivot;
           vec3 q = transformed - pv; float c = cos(a), s = sin(a);
           transformed = pv + vec3(q.x, q.y * c - q.z * s, q.y * s + q.z * c);
         }`);
   };
-  m.customProgramCacheKey = () => `forest-life-head-${swing}-${rate}-${pivot.join(',')}`;
+  m.customProgramCacheKey = () => 'forest-life-head-2';
   return m;
 }
 

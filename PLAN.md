@@ -2520,6 +2520,18 @@ All per-map opt-ins in `profile.trees` (CNY: `fitCells`, `evenSpecies`, `standSh
 - Measured (headless SwiftShader, High, CNY, 5 spots): draw calls and triangles the same or lower (a hilltop view over the valley 128 → 104 calls: fewer far cards); atlas memory 248 MB (was 250); load about the same.
 - Review of the tree shading and proposed simplifications: Project doc `claude/smartimposter-review.md` (not built).
 
+### Fewer layers per pixel (layering review 1–6) — branch `tree-depth-test` (CNY) *(user, 4 Dec: "Work through your suggestions 1-6 on this test branch")*
+Review: Project doc `claude/layering-review-2026-12-04.md`. CNY turns on the ones that change the picture (`profile.lean: { light, smallThings, ground }`, `effects.water.reflect: false`); the ones that don't are on everywhere.
+- [x] **1 — one lighting model for rough scenery** (`baked-light.js`, `lean`): rough non-metal materials (roughness ≥ 0.7) take the environment's specular as its irradiance ÷ π (no second cube read) and the split-sum table as its analytic fit (no two table reads): 3 fewer texture reads on nearly every scenery pixel. Smooth or metal materials (rider, cars, water, glass) keep the full model. Live shadows kept on scenery: three.js only samples them inside the small box round the rider, and they carry the trees' shadows there.
+- [ ] **2 — one atmosphere**: not changed. The materials' fog is a few arithmetic steps a pixel (no reads) and is already pushed back under the post's air on High; compiling it out would double the programs for no measurable gain.
+- [x] **3 — small and thin things** (`graph-world.js receiveOnAdd`, `THIN_THINGS`): wires, lamps, mailboxes, fences, signs, benches, street furniture, yard detail, weeds and flowers neither take nor cast the live shadow. Live shadow-map draws 16 → 2 at the towpath.
+- [x] **4 — the ground and road by distance**: their PBR turf/asphalt (7 reads) only where its weight isn't 0 — within 45 m / 60 m (every map: the same picture); on CNY (`LEANFAR`) the 8-read blend between covers only within ~520 m, eased out from 380 m.
+- [x] **5 — no planar water reflection on CNY** (`effects.water.reflect: false`): the screen-space reflection Balanced already uses instead of redrawing the scene (72 draws, 11k instances at the towpath, every 3rd frame on High).
+- [x] **6 — merged programs**: the forest animals' head motion as uniforms (3 programs → 1, all maps). AO: the post AO already stops at 220 m, so it doubles the bake's only near the rider; left as is.
+- Measured (frame audit, headless, High, towpath): all passes 214 → 168 draws (reflection 72 → 0, shadow 16 → 2); scenery shaders 13 → 11 static reads, the ground's and road's 7 PBR reads skipped past 45–60 m. Timing needs the M4 (GPU timer queries).
+- Look: before/after renders match except the planar mirror (now screen-space). The sunbeams come and go between still renders by timing (they fade in over 3 s after each placement), not by these changes.
+- Also merged: `canal-edge-fix` (PR #126) so the test build shows CNY's canal edge fixed.
+
 ## Osnabrück (`osnabrueck-test`)
 
 **Goal:** a production-quality route through Osnabrück from the owner's own run (tools/osnabrueck/run.gpx): event day, roads blocked off, a golden autumn afternoon, faithful landmarks.

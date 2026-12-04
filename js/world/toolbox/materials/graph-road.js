@@ -300,11 +300,15 @@ export function roadSurfaceMaterial(low = false, ny = false, spill = false) {
             if (uPbrOn > .5) {
               // [surfaces] the PBR asphalt (hex-tiled, 3.5 m): its aggregate and stains as a ratio to its own average (the
               // map's palette and wear stay), its relief and roughness; it fades with the detail so far road stays even
-              PbrSample ps = pbrSurface(uPbrA, uPbrN, vGW.xz / 3.5);
-              vec3 mean = max(textureLod(uPbrA, vec2(.5), 12.).rgb, vec3(.01));
+              // ([lean light, 4 Dec] read only where it shows: past 60 m its weight is 0 — the same picture, 7 reads fewer
+              //  on every far road pixel)
               float w = det * smoothstep(60., 25., length(vGW - cameraPosition));
-              c *= mix(vec3(1.), clamp(ps.albedo / mean, .3, 2.5), w * .85) * mix(1., ps.ao, w);
-              bfPbrW = w; bfPbrR = ps.roughness; bfPbrN = ps.normal;
+              if (w > 0.) {
+                PbrSample ps = pbrSurface(uPbrA, uPbrN, vGW.xz / 3.5);
+                vec3 mean = max(textureLod(uPbrA, vec2(.5), 12.).rgb, vec3(.01));
+                c *= mix(vec3(1.), clamp(ps.albedo / mean, .3, 2.5), w * .85) * mix(1., ps.ao, w);
+                bfPbrW = w; bfPbrR = ps.roughness; bfPbrN = ps.normal;
+              }
             }
             #endif
             #ifdef NYWEAR
