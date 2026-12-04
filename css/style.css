@@ -772,6 +772,9 @@ dialog .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .pm-pin.lbl-l .pm-label { right: 19px; top: 50%; transform: translateY(-50%); }
 .pm-pin.lbl-t .pm-label { bottom: 19px; left: 50%; transform: translateX(-50%); }
 .pm-pin.lbl-b .pm-label { top: 19px; left: 50%; transform: translateX(-50%); }
+.pm-pin.lbl-tr .pm-label { left: 16px; bottom: 16px; } .pm-pin.lbl-tl .pm-label { right: 16px; bottom: 16px; }   /* (the corners: a crowded cluster) */
+.pm-pin.lbl-br .pm-label { left: 16px; top: 16px; } .pm-pin.lbl-bl .pm-label { right: 16px; top: 16px; }
+.pm-pin.lbl-bs .pm-label { left: -6px; top: 19px; } .pm-pin.lbl-ts .pm-label { left: -6px; bottom: 19px; }
 .pm-dot { display: block; width: 14px; height: 14px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft), 0 1px 3px rgba(0,0,0,.35); transition: transform .15s; }
 .pm-pin.draft .pm-dot { background: var(--surface); border: 2px dashed var(--accent); }
 .pm-label { display: block; line-height: 1.15; padding: 3px 8px; border-radius: 8px; background: color-mix(in srgb, var(--raised) 86%, transparent); border: 1px solid var(--line); box-shadow: 0 2px 8px rgba(0,0,0,.18); }
@@ -781,8 +784,7 @@ dialog .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .pm-pin.on { z-index: 2; }
 .pm-pin.on .pm-dot { background: var(--accent); box-shadow: 0 0 0 5px var(--accent-line); transform: scale(1.3); }
 .pm-pin.on .pm-label { border-color: var(--accent); background: var(--accent-soft); }
-.pm-bubbles { position: absolute; right: 14px; bottom: 12px; z-index: 2; display: grid; gap: 8px; justify-items: end; }
-.pm-bubble { display: grid; text-align: left; gap: 1px; padding: 8px 12px; border-radius: 18px 18px 6px 18px; border: 1px solid var(--line-strong); background: var(--raised); color: var(--ink); cursor: pointer; font: inherit; box-shadow: var(--shadow-pop); max-width: 220px; }
+.pm-bubble { display: grid; text-align: left; gap: 1px; padding: 7px 12px; border-radius: 14px 14px 14px 5px; border: 1px solid var(--line-strong); background: var(--raised); color: var(--ink); cursor: pointer; font: inherit; box-shadow: 0 1px 4px rgba(0,0,0,.08); max-width: 240px; }
 .pm-bubble small { font-size: 10px; letter-spacing: .06em; text-transform: uppercase; color: var(--accent-ink); }
 .pm-bubble b { font-size: 13px; }
 .pm-bubble span { font-size: 11px; color: var(--muted); }
@@ -795,10 +797,55 @@ dialog .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .place-head small { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--accent-ink); }
 .place-head > div { display: grid; gap: 1px; }
 .place-head .ph-name { font-size: 22px; font-weight: 700; letter-spacing: -.01em; }
+/* [europe inset] (owner, 3 Dec) the European places on a small map of Europe in the US map's Atlantic corner, like an
+   atlas inset (js/app/place-map.js US_BOX, INSET_W: the US map is 88% of the width, the inset the bottom-right 24%); tap
+   it for the whole of Europe. The bubbles (Endless, your routes, Long Valley) in a strip below the map. */
+.pm-world { position: relative; display: grid; grid-template-columns: 1fr; row-gap: 12px; }
+.pm-world > .pm-box { grid-area: 1 / 1; }
+.pm-world.has-eu:not(.is-eu) > .pm-box { width: 88%; margin: 0; }
+.pm-eu { grid-area: 1 / 1; justify-self: end; align-self: end; width: 24%; position: relative; z-index: 2; cursor: zoom-in; border-radius: 9px;
+  background: var(--inset); border: 1px solid var(--line-strong); box-shadow: 0 2px 10px rgba(0,0,0,.12); }
+.pm-eu:hover, .pm-eu:focus-visible { border-color: var(--accent-line); outline: none; box-shadow: 0 0 0 3px var(--accent-soft), 0 2px 10px rgba(0,0,0,.12); }
+.pm-eu-box { position: relative; }
+.pm-eu-svg { clip-path: inset(0 round 8px); }
+.pm-eu-tag { position: absolute; left: 7px; top: 5px; display: inline-flex; align-items: center; gap: 4px; font-size: 10px; font-weight: 600; letter-spacing: .06em;
+  text-transform: uppercase; color: var(--accent-ink); pointer-events: none; }
+.pm-eu-tag .ic { width: 11px; height: 11px; }
+.pm-eu .pm-label { padding: 2px 6px; }
+.pm-eu .pm-label b { font-size: 11px; }
+.pm-eu .pm-pin, .pm-eu .pm-dot { width: 12px; height: 12px; }
+.pm-eu .pm-pin { margin: -6px 0 0 -6px; }
+.pm-eu .pm-pin.lbl-r .pm-label { left: 16px; } .pm-eu .pm-pin.lbl-l .pm-label { right: 16px; }
+.pm-eu .pm-pin.lbl-t .pm-label { bottom: 16px; } .pm-eu .pm-pin.lbl-b .pm-label { top: 16px; }
+.pm-eu .pm-pin.lbl-tr .pm-label, .pm-eu .pm-pin.lbl-tl .pm-label { bottom: 14px; } .pm-eu .pm-pin.lbl-br .pm-label, .pm-eu .pm-pin.lbl-bl .pm-label { top: 14px; }
+.pm-eu .pm-pin.lbl-tr .pm-label, .pm-eu .pm-pin.lbl-br .pm-label { left: 14px; } .pm-eu .pm-pin.lbl-tl .pm-label, .pm-eu .pm-pin.lbl-bl .pm-label { right: 14px; }
+.pm-eu .pm-pin.lbl-bs .pm-label { top: 16px; } .pm-eu .pm-pin.lbl-ts .pm-label { bottom: 16px; }
+.pm-fill { stroke: none; }
+.pm-coast { fill: none; stroke: var(--line-strong); stroke-width: 1.2; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.pm-eu-svg .pm-coast { stroke-width: .9; }
+.pm-eu-map path { vector-effect: non-scaling-stroke; }
+.pm-eu-map .pm-states { stroke-width: .7; }
+.pm-eu-svg .pm-states { stroke-width: .5; }
+.pm-world.is-eu > .pm-box { width: 62%; margin: 0 auto; }
+/* (the whole of Europe has no coast round its frame: its edges fade into the stage) */
+.pm-eu-full > .pm-svg { -webkit-mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent), linear-gradient(to bottom, transparent, #000 7%, #000 93%, transparent);
+  -webkit-mask-composite: source-in; mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent), linear-gradient(to bottom, transparent, #000 7%, #000 93%, transparent); mask-composite: intersect; }
+.pm-home { position: absolute; right: -4px; top: -6px; z-index: 3; display: inline-flex; align-items: center; gap: 4px; min-height: 34px; padding: 6px 12px 6px 8px;
+  border-radius: 999px; background: var(--surface); border: 1px solid var(--line); font: inherit; font-size: 13px; font-weight: 600; color: var(--ink); cursor: pointer; }
+.pm-home .ic { width: 16px; height: 16px; }
+.pm-home:hover { background: var(--hover-2); }
+.pm-bubbles { grid-row: 2; display: flex; flex-wrap: wrap; gap: 8px; }
 @media (max-width: 640px) {
-  .pm-stage { padding: 10px 8px 8px; }
+  .pm-stage { padding: 54px 8px 8px; }   /* (the "+ Add a GPX route" button above the map, not over its pins) */
   .pm-label b { font-size: 11px; }
-  .pm-bubbles { position: static; display: flex; flex-wrap: wrap; justify-content: flex-start; margin-top: 8px; }
+  .pm-world { column-gap: 8px; row-gap: 10px; }
+  .pm-world.has-eu:not(.is-eu) { grid-template-columns: 1fr 1fr; }
+  .pm-world.has-eu:not(.is-eu) > .pm-box { grid-area: 1 / 1 / 2 / 3; width: 100%; }
+  .pm-world.has-eu:not(.is-eu) > .pm-eu { grid-area: 2 / 1; width: auto; align-self: start; }
+  .pm-world.has-eu:not(.is-eu) > .pm-bubbles { grid-area: 2 / 2; flex-direction: column; flex-wrap: nowrap; }
+  .pm-world.is-eu > .pm-box { width: 100%; }
+  .pm-world.is-eu > .pm-bubbles { margin-top: 0; }
+  .pm-bubble { max-width: none; padding: 6px 10px; }
 }
 
 /* [menu-map] (user, 1 Dec) a picked place opens in the map's space: its own map, its routes listed below, its picture on

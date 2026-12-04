@@ -27,6 +27,23 @@ const menuOn = async (page, what) => {
   await page.screenshot({ path: join(OUT, `menu-${what}.png`) });
   const m = await page.evaluate(() => ({ us: !document.getElementById('pmUS')?.hidden, place: document.getElementById('pmPlace')?.hidden ? null : document.getElementById('pmName')?.textContent }));
   if (!m.us || m.place) fails.push(`${what}: the menu opened on ${m.place || 'no US map'}, not all places`);
+  // (3 Dec, user: "fix the label issue" — on a phone Big Sur's label lay under Hetch Hetchy's): no pin label over
+  // another label or a pin, and no pin under the map's buttons ("+ Add a GPX route")
+  const clash = await page.evaluate(() => {
+    const vis = (e) => e.offsetParent !== null && e.getClientRects().length;
+    const R = (e) => e.getBoundingClientRect(), hit = (a, b, pad = 1) => a.left < b.right - pad && a.right > b.left + pad && a.top < b.bottom - pad && a.bottom > b.top + pad;
+    const pins = [...document.querySelectorAll('#pmUS .pm-pin, .pm-eu .pm-pin')].filter(vis).map((p) => ({ name: p.title.split(' · ')[0], dot: R(p.querySelector('.pm-dot')), lab: p.querySelector('.pm-label') ? R(p.querySelector('.pm-label')) : null }));
+    const btns = [...document.querySelectorAll('.pm-add, .pm-back')].filter(vis).map(R), out = [];
+    for (const a of pins) {
+      for (const b of pins) if (a !== b) {
+        if (a.lab && hit(a.lab, b.dot)) out.push(`${a.name}'s label over ${b.name}'s pin`);
+        if (a.lab && b.lab && a.name < b.name && hit(a.lab, b.lab)) out.push(`${a.name} / ${b.name} labels overlap`);
+      }
+      for (const r of btns) { if (hit(a.dot, r, 0)) out.push(`${a.name}'s pin under a button`); if (a.lab && hit(a.lab, r)) out.push(`${a.name}'s label under a button`); }
+    }
+    return out;
+  });
+  for (const c of clash) fails.push(`${what}: ${c}`);
   return m;
 };
 const errorsOf = (page) => { const e = []; page.on('pageerror', (x) => e.push((x.stack || x.message).split('\n').slice(0, 3).join(' | '))); return e; };
