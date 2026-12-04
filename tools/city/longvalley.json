@@ -28,6 +28,7 @@
    "nearM": 55
   },
   "dayCycle": "distance",
+  "trims": "longvalley",
   "paintStyle": "european",
   "modelBridges": [
    [

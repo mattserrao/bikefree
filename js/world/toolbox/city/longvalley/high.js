@@ -26,6 +26,7 @@ import { HASH_GLSL } from '../../materials/glsl-noise.js';
 import { anchor } from '../../core/shader-patch.js';   // (a missing shader anchor throws: T8)
 import { figureMaterial, staticCrowdMesh, randomLook, CLIP } from '../../life/figures/people.js';
 import { appendKit, placeAt } from '../kit-loader.js';
+import { setTrim, deckUV, trimUniforms, TRIM_GLSL, TRIM } from '../../materials/lv-trim.js';   // [4 Dec] the trim sheet: each piece's cell (deck, iron, ashlar, lichen…)
 
 const TAU = Math.PI * 2;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -34,6 +35,48 @@ const rng = (seed) => { let s = Math.floor(hash(seed) * 2147483646) + 1; return 
 const sstep = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 const C = (hex) => new THREE.Color(hex);
 const SAND = C('#b98a62'), SAND_PALE = C('#d3ae86'), SAND_DARK = C('#8f6748'), GRANITE = C('#9a958c'), MOSS = C('#55603f'), CANOPY = C('#2f4a33');
+/**
+ * [4 Dec] The pillars' rock: the red-rock material (its procedural strata, streaks and bump, as every pillar had) with the trim
+ * sheet's sandstone cell over it — real beds of different hardness, ledges, erosion runnels — projected on the world's axes by the
+ * normal (12 m to the tile: beds a metre thick) and read out to ~2 km, the far LOD's too (the pillars read as stratified from the
+ * road, not only close up). One read on Balanced and High, two on Ultra.
+ */
+function pillarMaterial() {
+  const base = redRockMaterial(), m = base.clone();
+  m.onBeforeCompile = (shader, r) => {
+    base.onBeforeCompile(shader, r);
+    Object.assign(shader.uniforms, trimUniforms());
+    shader.fragmentShader = shader.fragmentShader.replace(anchor('#include <common>'), `#include <common>\n${TRIM_GLSL}`)
+      .replace(anchor('#include <normal_fragment_maps>'), `#include <normal_fragment_maps>
+      {
+        vec3 dpx = dFdx(-vViewPosition), dpy = dFdy(-vViewPosition), an = abs(vRN);
+        vec2 uvP = (an.y > max(an.x, an.z) ? vRW.xz : an.x > an.z ? vRW.zy : vRW.xy) / 3.;
+        vec2 dux = dFdx(uvP), duy = dFdy(uvP);
+        float k = uTrimLevel > .5 ? 1. - smoothstep(380., 2300., length(vViewPosition)) : 0.;
+        {   // [4 Dec] strata, ledges and runnels, large enough to read from the road (a layer ~7 m: each its own tone, a dark overhang under
+            // its hard lip and a pale lip on top; runnels: dark streaks down the face, wandering) — on every tier, no read
+          float st = 1. - abs(vRN.y), sw = smoothstep(.35, .8, st), y = vRW.y;
+          float ph = y / 11. + .6 * sin(y * .07 + vRW.x * .011), li = floor(ph), f = ph - li;
+          float tone = .9 + .36 * sin(li * 2.7) * sin(li * 1.3 + 1.) + .1 * sin(li * 5.1);
+          float ledge = mix(.34, 1., smoothstep(0., .3, f)) * (1. + .5 * smoothstep(.8, .97, f)) * (1. - .45 * smoothstep(.97, 1., f));
+          float u = an.x > an.z ? vRW.z : vRW.x;
+          float run = smoothstep(.3, .85, .5 + .5 * sin(u * .75 + sin(u * .31 + y * .03) * 1.8 + y * .006));
+          float fadeR = 1. - smoothstep(900., 3000., length(vViewPosition));
+          float amt = sw * mix(.7, 1., fadeR);
+          diffuseColor.rgb *= mix(1., tone * ledge * (1. - .62 * run * smoothstep(.0, .5, f + .3)), amt);
+        }
+        if (k > 0.) {
+          BfTrim t = bfTrimReadCap(2, uvP, dux, duy, 14.);
+          float steep = 1. - abs(vRN.y), w = k * (.5 + .5 * steep);
+          diffuseColor.rgb *= mix(vec3(1.), t.mul * mix(1., t.ao, .6), w);
+          roughnessFactor = clamp(roughnessFactor * mix(1., t.rough / .85, w), .2, 1.);
+          normal = bfTrimNormal(normal, dpx, dpy, dux, duy, t.nxy, w * .9);
+        }
+      }`);
+  };
+  m.customProgramCacheKey = () => `${base.customProgramCacheKey()}|lv-trim-rock-3`;
+  return m;
+}
 const IRON = '#3d4744', TIMBER = '#7a5e44', STONE = '#a49b8b', STONE_D = '#857d70';
 
 export function highModels(ctx) {
@@ -202,7 +245,7 @@ export function highModels(ctx) {
     // clusters of nearby pillars: one LOD (and two draws at most) each
     const cells = new Map();
     for (const p of list) { const k = `${Math.floor(p.q.x / 700)},${Math.floor(p.q.z / 700)}`; if (!cells.has(k)) cells.set(k, []); cells.get(k).push(p); }
-    const mat = redRockMaterial();
+    const mat = host.own(pillarMaterial());
     let tris = 0, trisLo = 0, nPine = 0;
     const s0 = sCount();
     for (const group of cells.values()) {
@@ -287,17 +330,20 @@ export function highModels(ctx) {
       const nx = -p.dz, nz = p.dx;
       for (const sd of [-1, 1]) {
         const w0 = half + .25, w1 = G - .35, wm = (w0 + w1) / 2;
+        setTrim(S, 'deck'); const dk0 = S.count;   // (the timber deck: planks laid along the way — the sheet's deck cell, turned to it)
         S.color(TIMBER); S.beam(V(p.x + nx * sd * wm, p.y - .12, p.z + nz * sd * wm), V(q.x + nx * sd * wm, q.y - .12, q.z + nz * sd * wm), w1 - w0, .22);
-        S.color('#8d877b'); S.beam(V(p.x + nx * sd * (half + .12), p.y + .05, p.z + nz * sd * (half + .12)), V(q.x + nx * sd * (half + .12), q.y + .05, q.z + nz * sd * (half + .12)), .25, .3);
-        S.color(IRON); S.beam(V(p.x + nx * sd * G, p.y - .6, p.z + nz * sd * G), V(q.x + nx * sd * G, q.y - .6, q.z + nz * sd * G), .45, 1.6);
+        deckUV(S, dk0, q.x - p.x, q.z - p.z);
+        setTrim(S, 'granite'); S.color('#8d877b'); S.beam(V(p.x + nx * sd * (half + .12), p.y + .05, p.z + nz * sd * (half + .12)), V(q.x + nx * sd * (half + .12), q.y + .05, q.z + nz * sd * (half + .12)), .25, .3);
+        setTrim(S, 'iron'); S.color(IRON); S.beam(V(p.x + nx * sd * G, p.y - .6, p.z + nz * sd * G), V(q.x + nx * sd * G, q.y - .6, q.z + nz * sd * G), .45, 1.6);
         // the railing on the girder: posts every 2.5 m, a top and a middle rail
         for (const f of [0, .5]) { const r = along(pts, cum, s + f * step); S.beam(V(r.x + nx * sd * G, r.y + .2, r.z + nz * sd * G), V(r.x + nx * sd * G, r.y + 1.25, r.z + nz * sd * G), .09, .09); }
         for (const yy of [1.2, .65]) S.beam(V(p.x + nx * sd * G, p.y + yy, p.z + nz * sd * G), V(q.x + nx * sd * G, q.y + yy, q.z + nz * sd * G), .07, .09);
       }
       S.color('#4a4f4c'); S.beam(V(p.x + nx * (G + .3), p.y - .9, p.z + nz * (G + .3)), V(p.x - nx * (G + .3), p.y - .9, p.z - nz * (G + .3)), .35, .6);   // the floor beam
-      S.color('#5d5a54'); S.beam(V(p.x, p.y - .55, p.z), V(q.x, q.y - .55, q.z), 2 * half + .3, .7);   // the deck's slab under the road
+      setTrim(S, 'granite'); S.color('#5d5a54'); S.beam(V(p.x, p.y - .55, p.z), V(q.x, q.y - .55, q.z), 2 * half + .3, .7);   // the deck's slab under the road
     }
     // the portals, at each end (their legs on down to the fin)
+    setTrim(S, 'ashlar');
     for (const [P, out] of [[A, -1], [B, 1]]) {
       const yaw = yawAlong(P.dx, P.dz), nx = -P.dz, nz = P.dx;
       if (!putKit('lv_portal', P.x, P.y, P.z, yaw)) {
@@ -307,7 +353,7 @@ export function highModels(ctx) {
       for (const sd of [-1, 1]) {
         const x = P.x + nx * sd * G, z = P.z + nz * sd * G;
         let g = H(x, z); for (const [ox, oz] of [[1.6, 1.8], [-1.6, 1.8], [1.6, -1.8], [-1.6, -1.8]]) g = Math.min(g, H(x + ox, z + oz));
-        if (g < P.y - 7.5) { S.color('#8f8a81'); S.box(x, g - 3, z, 3.4, P.y - 7.5 - g + 3, 3.8, Math.atan2(nx, nz)); }   // the leg down to the rock
+        if (g < P.y - 7.5) { setTrim(S, 'ashlar'); S.color('#8f8a81'); S.box(x, g - 3, z, 3.4, P.y - 7.5 - g + 3, 3.8, Math.atan2(nx, nz)); }   // the leg down to the rock
         glows.push({ x: P.x + nx * sd * (G - 1.75), y: P.y + 5.3, z: P.z + nz * sd * (G - 1.75), size: 2.6, color: '#ffd9a0' });
         // the backstay: the saddle back to an anchorage on the fin behind (clear of the road)
         const top = V(x, P.y + SADDLE, z);
@@ -319,9 +365,10 @@ export function highModels(ctx) {
         if (!ok) continue;
         const ag = H(ax, az);
         if (!putKit('lv_anchor', ax, ag - 1.5, az, yawAlong(x - ax, z - az))) { S.color(GRANITE); S.box(ax, ag - 2, az, 4.5, 6, 6, Math.atan2(x - ax, z - az)); }
-        S.color('#2f3335'); S.beam(top, V(ax, ag + 2.9, az), .42, .42);
+        setTrim(S, null); S.color('#2f3335'); S.beam(top, V(ax, ag + 2.9, az), .42, .42);
       }
     }
+    setTrim(S, null);
     // the main cables: a parabola from saddle to saddle, its low point 2.4 m over the walkway; hangers every 5 m
     const sA = inset, sB = len - inset;
     for (const sd of [-1, 1]) {
@@ -405,18 +452,24 @@ export function highModels(ctx) {
     g.setIndex(pos.length / 3 > 65535 ? new THREE.Uint32BufferAttribute(idx, 1) : new THREE.Uint16BufferAttribute(idx, 1));
     g.computeBoundingSphere();
     const m = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 1, metalness: 0, transparent: true, depthWrite: false, side: THREE.DoubleSide, envMapIntensity: .6 });
-    const uni = { uCT: uT };
+    const uni = { uCT: uT, uLvDist: TRIM.dist, uLvCloud: TRIM.cloud };
     m.onBeforeCompile = (sh) => {
-      sh.uniforms.uCT = uni.uCT;
+      sh.uniforms.uCT = uni.uCT; sh.uniforms.uLvDist = uni.uLvDist; sh.uniforms.uLvCloud = uni.uLvCloud;
       sh.vertexShader = sh.vertexShader.replace(anchor('#include <common>'), '#include <common>\nattribute float aFade; attribute float aLayer; varying float vFade; varying float vLayer; varying vec3 vCW;')
         .replace(anchor('#include <begin_vertex>'), '#include <begin_vertex>\nvFade = aFade; vLayer = aLayer; vCW = (modelMatrix * vec4(transformed, 1.)).xyz;');
-      sh.fragmentShader = sh.fragmentShader.replace(anchor('#include <common>'), `#include <common>\nuniform float uCT; varying float vFade; varying float vLayer; varying vec3 vCW;\n${HASH_GLSL}\nfloat lvCloudDens;`)
+      sh.fragmentShader = sh.fragmentShader.replace(anchor('#include <common>'), `#include <common>\nuniform float uCT, uLvDist; uniform sampler2D uLvCloud; varying float vFade; varying float vLayer; varying vec3 vCW;\n${HASH_GLSL}\nfloat lvCloudDens;`)
         .replace(anchor('#include <color_fragment>'), `#include <color_fragment>
         {
           vec2 dr = vec2(uCT * (1.1 + vLayer * .45), uCT * (.35 - vLayer * .2));
           vec2 p = vCW.xz + dr;
-          float n = vn3(vec3(p * .0035, vLayer * 3.1)) * .5 + vn3(vec3(p * .0095, vLayer * 5.7 + uCT * .004)) * .3 + vn3(vec3(p * .03, vLayer)) * .2;
-          float billow = vn3(vec3(p * .02, vLayer * 2.3 + uCT * .01));
+          float n, billow;
+          if (uLvDist > .5) {   // [4 Dec] the baked octaves (lv-cloud: R 7, G 19, B 61, A 41 cells over 2048 m): one read, the layers offset in the tile
+            vec4 c = texture2D(uLvCloud, p / 2048. + vec2(vLayer * .317, vLayer * .531));
+            n = c.r * .5 + c.g * .3 + c.b * .2; billow = c.a;
+          } else {
+            n = vn3(vec3(p * .0035, vLayer * 3.1)) * .5 + vn3(vec3(p * .0095, vLayer * 5.7 + uCT * .004)) * .3 + vn3(vec3(p * .03, vLayer)) * .2;
+            billow = vn3(vec3(p * .02, vLayer * 2.3 + uCT * .01));
+          }
           lvCloudDens = smoothstep(.36 + vLayer * .04, .62, n + (billow - .5) * .12);
           diffuseColor.rgb *= .8 + .25 * lvCloudDens + .1 * billow;
           diffuseColor.a = vFade * lvCloudDens * (.9 - vLayer * .12);
@@ -430,7 +483,7 @@ export function highModels(ctx) {
         }
         #endif`);
     };
-    m.customProgramCacheKey = () => 'lv-cloudsea-1';
+    m.customProgramCacheKey = () => 'lv-cloudsea-2';
     const mesh = new THREE.Mesh(g, m); mesh.name = 'Mer de Nuages'; mesh.renderOrder = 3; mesh.castShadow = false; mesh.receiveShadow = false;
     meshes.push(mesh); host.own?.(g); host.own?.(m);
     tally('cloud sea (own mesh)', idx.length / 3);
@@ -472,15 +525,17 @@ export function highModels(ctx) {
           const mx = (x + prev.x) / 2, mz = (z + prev.z) / 2, len = Math.hypot(x - prev.x, z - prev.z) + .25, top = Math.max(cur.top, prev.top), bot = Math.min(cur.bot, prev.bot);
           const yw = Math.atan2(x - prev.x, z - prev.z);
           // dry stone in courses of uneven shade (each course a little set back: the batter), a rough coping
+          setTrim(S, 'lichen');   // (the shared granite, lichened: the Wall's retaining walls, as the hill fort's and the coast's)
           for (let y = bot, q = 0; y < top - .05; q++) {
             const hh = Math.min(top - y, Math.max(.9 + hash(k * 3 + q + pin.n) * .7, (top - bot) / 5)), sh = hash(k * 5.3 + q * 1.7 + pin.n * 2.1);
             S.color(new THREE.Color(STONE).lerp(new THREE.Color(STONE_D), sh).multiplyScalar(.92 + .12 * hash(q + k))); S.box(mx, y, mz, .95 - Math.min(.25, (y - bot) * .02), hh, len, yw); y += hh;
           }
-          S.color('#7f786d'); S.box(mx, top, mz, 1.1, .22, len, yw);   // (the coping)
+          setTrim(S, 'granite'); S.color('#7f786d'); S.box(mx, top, mz, 1.1, .22, len, yw);   // (the coping)
         }
         prev = cur;
       }
       // the sign at the hairpin's entry, on the inside verge, facing the rider coming up the leg
+      setTrim(S, null);
       {
         const t = .1 * Math.PI, Ri = rr - half - 2.3, ux = sd * Math.sin(t), uz = -Math.cos(t);
         const x = c.x + ux * Ri, z = c.z + uz * Ri;
@@ -607,6 +662,7 @@ export function highModels(ctx) {
     const R = span / 2 - 2.2;        // the arches' radius (the piers 4.4 m thick at the spring)
     const groundAt = (p, nx, nz) => Math.min(H(p.x, p.z), H(p.x + nx * Wv, p.z + nz * Wv), H(p.x - nx * Wv, p.z - nz * Wv));
     // the piers: tapering, battered, from the gorge floor to the arches' spring
+    setTrim(S, 'ashlar');   // (the viaduct's masonry: the sheet's ashlar courses — the gorge's own stone)
     const springOf = (p) => p.y - 1.4 - R;
     for (const s of piers) {
       const p = along(pts, cum, s), nx = -p.dz, nz = p.dx, g = groundAt(p, nx, nz) - 2, top = springOf(p);
@@ -628,6 +684,7 @@ export function highModels(ctx) {
       }
     }
     // the deck's edge: a cornice and the parapets (the world's own slab and parapets are switched off here)
+    setTrim(S, 'granite');
     for (let s = 0; s < len - .5; s += 5) {
       const p = along(pts, cum, s), q = along(pts, cum, Math.min(len, s + 5)), nx = -p.dz, nz = p.dx;
       for (const sd of [-1, 1]) {
@@ -636,6 +693,7 @@ export function highModels(ctx) {
       }
       S.color('#77706a'); S.beam(V(p.x, p.y - .45, p.z), V(q.x, q.y - .45, q.z), 2 * half + .4, .6);
     }
+    setTrim(S, null);
     tally('viaduct (S)', sCount() - s0);
   }
 
@@ -695,11 +753,13 @@ export function highModels(ctx) {
           // ([2 Dec, QC floating] an 8 m row along a contour that isn't level: its foot at the lowest of its middle and
           //  ends, its top where it was)
           const h = segL / 2, Hl = (x, z) => Math.min(H(x, z), L.terrainAt?.(x, z) ?? 1e9), gm = Math.min(Hl(x, z), Hl(x + tx * h, z + tz * h), Hl(x - tx * h, z - tz * h), Hl(x + tx * h * .5, z + tz * h * .5), Hl(x - tx * h * .5, z - tz * h * .5)) - .3, dg = g - gm;   /* (and the bare terrain's height: on these slopes the surface's own sample can sit 0.7 m over the drawn ground) */
+          setTrim(S, wall ? 'lichen' : null);
           if (wall) { S.color(hash(k + v) > .5 ? STONE : '#988f80'); S.box(x, gm - .6, z, .6, 1.7 + sl * 1.5 + dg, segL + .1, yawT); }
           else { S.color(new THREE.Color('#3b5a2b').offsetHSL((rand() - .5) * .03, 0, (rand() - .5) * .05)); S.box(x, gm - .15, z, .6, 1.35 + dg, segL + .05, yawT); }
         }
       }
     }
+    setTrim(S, null);
     tally('vineyards (S)', sCount() - s0);
   }
 
@@ -737,9 +797,10 @@ export function highModels(ctx) {
       for (let t = 0; t < 1; t += .1) {
         const lx = (ax + (bx - ax) * t) * sc, lz = -(ay + (by - ay) * t) * sc;
         const x = c.x + lx * co + lz * si, z = c.z - lx * si + lz * co, g = H(x, z);
-        if (g < base - 1) { S.color(STONE_D); S.box(x, g - 1, z, 3.4, base - g + .4, 3.4, -yaw); }
+        if (g < base - 1) { setTrim(S, 'lichen'); S.color(STONE_D); S.box(x, g - 1, z, 3.4, base - g + .4, 3.4, -yaw); }
       }
     }
+    setTrim(S, null);
     keepOut(c.x, c.z, 34);
     tally('fort (S)', sCount() - s0);
   }
