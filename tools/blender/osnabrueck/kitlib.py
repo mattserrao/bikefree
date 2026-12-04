@@ -23,11 +23,12 @@ in the world (north on the map, if placed with yaw 0: the world's local frame ha
 Colours: each object's 'tint' (set by the helpers) or its colour attribute 'Col' (corner or point) — then optionally
 darkened by K.dirt(obj) (cavity / ambient occlusion baked into the vertex colours).
 """
-import base64, json, math, os, random, struct
+import base64, colorsys, json, math, os, random, re, struct
 
 import bpy   # (first: the bpy module brings bmesh and mathutils with it)
 import bmesh
 from mathutils import Vector, Matrix
+from mathutils.bvhtree import BVHTree
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 
@@ -183,7 +184,7 @@ def _triangles(objs, ratio):
     return P, N, C
 
 
-def _pack(P, N, C, scale):
+def _pack(P, N, C, scale, TR=None):
     pos = bytearray(); nor = bytearray(); col = bytearray()
     lim = 32767 / scale
     for p, n, c in zip(P, N, C):
@@ -193,7 +194,96 @@ def _pack(P, N, C, scale):
         nor += struct.pack('<bbb', round(n.x * 127), round(n.z * 127), round(-n.y * 127))
         col += bytes(max(0, min(255, round((v ** (1 / 2.2) if False else v) * 255))) for v in c)
     b64 = lambda b: base64.b64encode(bytes(b)).decode()
-    return {'position': b64(pos), 'normal': b64(nor), 'color': b64(col), 'triangles': len(P) // 3}
+    out = {'position': b64(pos), 'normal': b64(nor), 'color': b64(col), 'triangles': len(P) // 3}
+    if TR is not None and any(t[0] for t in TR):
+        # [osn detail] a byte a corner: the trim-sheet cell (low 4 bits) and the baked stain (high 4 bits: 0..15) — kit-loader.js, materials/trim-sheet.js
+        out['trim'] = b64(bytes((t[0] & 15) | ((min(15, t[1] * 16 // 256)) << 4) for t in TR))
+    return out
+
+
+# ---------------------------------------------------------------- trim sheet and weathering (osnabrück detail pass)
+# Every building-like asset's faces get a trim-sheet cell (textures/src/os-trim-*.png, tools/make_osnabrueck_trims.py) by
+# what the face is — its slope and the colour its author gave it (the colours already follow the OpenStreetMap tags: roof:material
+# copper → verdigris greens, slate greys, red clay) — and a baked stain: ray-cast occlusion (niches, under ledges, the
+# foot of a wall), the run-off under a ledge, soot low down. The occlusion also darkens the face colours a little.
+# OSN_TRIM=0 writes the kits as before (no trim, no baked occlusion).
+TRIM_IDS = {'none': 0, 'brick': 1, 'sandstone': 2, 'plaster': 3, 'timber': 4, 'pantile': 5, 'slate': 6, 'copper': 7,
+            'works': 8, 'works_base': 9, 'setts': 10, 'slabs': 11, 'leaves': 12, 'kerb': 13, 'banner': 14, 'riverwall': 15}
+TRIM_ON = os.environ.get('OSN_TRIM', '1') != '0'
+# assets that stay plain vertex colour: sculpture, furniture, hedges, tents, water, rock, the works' lawn and megaliths
+TRIM_SKIP = re.compile(r'art_|reeds|bench|pedalo|jetty|parasol|echo|regenwald|quarry|megalith|hedge|laube|bauwagen|beerset|deckchair|kiosk|tent|shopsign|brunnen|fountain|parterre|lawn|steine|bahnsteig')
+TRIM_WORKS = re.compile(r'schoeller_(longhall|tower|boiler|pmhall|store|mill|sheds|offices|silos)')
+TRIM_OVERRIDE = {}   # asset name -> a TRIM_IDS name for every wall face (a script can set it)
+TRIM_NO_AO = re.compile(r'schoeller_(longhall|mill|pmhall|sheds)')   # (plain long walls: no corner rays, they only cost time)
+_AO_DIRS = []
+for _i in range(10):
+    _z = (_i + .5) / 10; _r = math.sqrt(1 - _z * _z); _a = _i * 2.399963
+    _AO_DIRS.append((_r * math.cos(_a), _r * math.sin(_a), _z))
+
+
+def classify(n, c, name):
+    """The trim-sheet cell of a face: n its normal (Blender, Z up), c its sRGB colour (0..1)."""
+    h, s, v = colorsys.rgb_to_hsv(*c); h *= 360
+    nz = n.z
+    wall = abs(nz) < .2
+    if name in TRIM_OVERRIDE and wall: return TRIM_IDS[TRIM_OVERRIDE[name]]
+    if nz < -.3: return 0                                        # soffits
+    if 135 <= h <= 190 and .12 <= s <= .62 and .35 <= v <= .8: return 7     # copper: verdigris greens (also dormers, domes)
+    if not wall and nz > .2:
+        if TRIM_WORKS.search(name): return 0                    # the works' roofs: flat membrane and sheet, plain
+        if (h <= 24 or h >= 345) and s >= .42 and .36 <= v <= .72: return 5   # red clay pantile
+        if v <= .46 and s <= .35 and (h >= 170 or s < .1): return 6          # slate
+        return 0
+    if not wall: return 0
+    if TRIM_WORKS.search(name) and s <= .12 and .4 <= v <= .95: return 8   # the works' plain walls
+    if (h <= 28 or h >= 350) and .3 <= s <= .65 and .36 <= v <= .75: return 1   # brick
+    if v >= .78 and s <= .32 and not (h < 20 and s > .15): return 3               # render
+    if 28 <= h <= 56 and s >= .46 and v >= .6: return 3                            # ochre render (yellow houses)
+    if 22 <= h <= 75 and .06 <= s <= .46 and .42 <= v <= .8: return 2              # sandstone
+    return 0
+
+
+def trim_pass(name, P, N, C, bvh=None):
+    """(colours darkened by occlusion, [(cell, stain 0..255)] per corner, the ray-cast tree of the first level)."""
+    if not TRIM_ON or TRIM_SKIP.search(name) or not P:
+        return C, None, bvh
+    if bvh is None:
+        verts = [tuple(p) for p in P]
+        bvh = BVHTree.FromPolygons(verts, [(i, i + 1, i + 2) for i in range(0, len(verts), 3)], epsilon=1e-5)
+    cache = {}; TR = []; C2 = []
+    for i in range(0, len(P), 3):
+        n = N[i]
+        col = tuple((C[i][k] + C[i + 1][k] + C[i + 2][k]) / 3 for k in range(3))
+        cell = classify(n, col, name)
+        for j in range(3):
+            if not cell:
+                TR.append((0, 0)); C2.append(C[i + j]); continue
+            p = P[i + j]
+            key = (round(p.x, 2), round(p.y, 2), round(p.z, 2), round(n.x, 1), round(n.y, 1), round(n.z, 1))
+            if key not in cache:
+                if TRIM_NO_AO.search(name):
+                    ao = 1.; run = 0.
+                else:
+                    o = p + n * .08
+                    t = n.cross(Vector((0, 0, 1)) if abs(n.z) < .9 else Vector((1, 0, 0))).normalized(); b = n.cross(t)
+                    hit = 0.
+                    for dx, dy, dz in _AO_DIRS:
+                        d = t * dx + b * dy + n * dz
+                        loc, nrm, idx, dist = bvh.ray_cast(o, d, 14.)
+                        if loc is not None: hit += 1 - dist / 14.
+                    ao = 1 - hit / len(_AO_DIRS)
+                    run = 0.
+                    if abs(n.z) < .5:   # under a ledge: the rain runs down from it
+                        loc, nrm, idx, dist = bvh.ray_cast(o, Vector((n.x * .25, n.y * .25, 1)).normalized(), 3.5)
+                        if loc is not None: run = 1 - dist / 3.5
+                soot = max(0., 1 - (p.z + 1.2) / 14.) * (.6 if abs(n.z) < .5 else .3)
+                cache[key] = (ao, max(0., min(1., .75 * (1 - ao) + .8 * run + soot)))
+            ao, st = cache[key]
+            k = .66 + .34 * ao
+            c0 = C[i + j]
+            C2.append((c0[0] * k, c0[1] * k, c0[2] * k))
+            TR.append((cell, int(round(st * 255))))
+    return C2, TR, bvh
 
 
 def export(path, assets, lods=(1.0, .35, .1), scale=50, note=''):
@@ -202,10 +292,12 @@ def export(path, assets, lods=(1.0, .35, .1), scale=50, note=''):
     out = {'format': 'bikefree-scenery-1', 'positionScale': scale, 'note': note, 'assets': {}}
     stats = {}
     for name, objs in assets.items():
+        bvh = None
         for k, ratio in enumerate(lods):
             P, N, C = _triangles(objs, ratio)
             key = name if k == 0 else f'{name}-lod{k}'
-            out['assets'][key] = _pack(P, N, C, scale)
+            C, TR, bvh = trim_pass(name, P, N, C, bvh)
+            out['assets'][key] = _pack(P, N, C, scale, TR)
             stats[key] = len(P) // 3
     full = os.path.join(ROOT, path)
     os.makedirs(os.path.dirname(full), exist_ok=True)
@@ -315,13 +407,14 @@ def export_lods(path, assets, scale=50, note=''):
     out = {'format': 'bikefree-scenery-1', 'positionScale': scale, 'note': note, 'assets': {}}
     stats = {}
     for name, levels in assets.items():
-        prev = None
+        prev = None; bvh = None
         for k, objs in enumerate(levels):
             objs = objs if objs is not None else prev
             prev = objs
             P, N, C = _triangles(objs, 1.0)
             key = name if k == 0 else f'{name}-lod{k}'
-            out['assets'][key] = _pack(P, N, C, scale)
+            C, TR, bvh = trim_pass(name, P, N, C, bvh)
+            out['assets'][key] = _pack(P, N, C, scale, TR)
             stats[key] = len(P) // 3
     full = os.path.join(ROOT, path)
     os.makedirs(os.path.dirname(full), exist_ok=True)
