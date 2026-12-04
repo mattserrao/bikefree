@@ -21,7 +21,7 @@ import { PerfMonitor } from './perf.js';
 import { HAZE, AERIAL, AERIAL_COLOR, installHaze } from './toolbox/atmosphere/haze.js';
 import { vistaConfig } from './toolbox/atmosphere/vista.js';
 import { decorateRoad, frenchMarkings, germanMarkings, germanShoulder } from './toolbox/materials/road-surface.js';
-import { SURFACE, SURFACE_SUN, SURFACE_GLSL, loadSurfaceDetail } from './toolbox/materials/surface-detail.js';   // [suite]
+import { SURFACE, SURFACE_SUN, SURFACE_GLSL, loadSurfaceDetail, SURFACE_A, SURFACE_A_ON } from './toolbox/materials/surface-detail.js';   // [suite]
 import { denseRoad, ribbonSections, apronFades } from './road-align.js';   // [road-align] [smooth-turns] [F133]
 import { ghostAt, undergroundAt } from './ghost.js';   // [road-align]
 import { BakedLighting } from './toolbox/atmosphere/baked-light.js';   // [baked-light]
@@ -1526,7 +1526,7 @@ export function addSurfaceDetail(mat, channel, tileM, k = 1) {
   const prev = mat.onBeforeCompile, prevKey = mat.customProgramCacheKey;
   mat.onBeforeCompile = (shader, renderer) => {
     prev?.call(mat, shader, renderer);
-    shader.uniforms.uSurf = SURFACE; shader.uniforms.uSurfSun = SURFACE_SUN;
+    shader.uniforms.uSurf = SURFACE; shader.uniforms.uSurfA = SURFACE_A; shader.uniforms.uSurfAOn = SURFACE_A_ON; shader.uniforms.uSurfSun = SURFACE_SUN;
     shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vSdW;')
       .replace('#include <project_vertex>', '#include <project_vertex>\nvSdW = (modelMatrix * vec4(transformed, 1.)).xyz;');
     shader.fragmentShader = shader.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vSdW;\n${SURFACE_GLSL}`)

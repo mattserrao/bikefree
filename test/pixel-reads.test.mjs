@@ -49,3 +49,19 @@ test('ground: the cover read once under the point, four blend taps, the far blen
   assert.match(read('js/world/graph-world.js'), /this\.profile\.lean\?\.ground !== false/);
   assert.match(read('js/world/toolbox/materials/pbr-sets.js'), /if \(bfPbrHex < \.5\) return texture2D\(tex, uv\);/);
 });
+
+test('High/Ultra: two-sample hex tiling, the PBR mean as a uniform, relief in one read, three shadow taps, analytic DFG everywhere', async () => {
+  const pbr = read('js/world/toolbox/materials/pbr-sets.js');
+  assert.match(pbr, /if \(w\.x <= w\.y && w\.x <= w\.z\) return \(textureGrad/);
+  assert.match(pbr, /function meanOf\(renderer, tex\)/);
+  for (const f of ['graph-ground', 'graph-road']) assert.match(read(`js/world/toolbox/materials/${f}.js`), /uPbrMean\.x >= 0\. \? uPbrMean :/);
+  const sd = await import('../js/world/toolbox/materials/surface-detail.js');
+  assert.match(sd.SURFACE_GLSL, /vec3 t = texture\(uSurfA, vec3\(uv, float\(ch\)\)\)\.rgb;/);
+  assert.ok(sd.SURFACE_A && sd.SURFACE_A_ON);
+  assert.match(THREE.ShaderChunk.shadowmap_pars_fragment, /vogelDiskSample\( 2, 3, phi \)/);
+  assert.doesNotMatch(THREE.ShaderChunk.shadowmap_pars_fragment, /vogelDiskSample\( 4, 5, phi \)/);
+  const { sh } = patched(false, { roughness: .2 });
+  assert.match(sh.fragmentShader, /vec2 fab = bfDFG\( roughness, dotNV \);/);
+  assert.match(read('js/world/toolbox/atmosphere/post.js'), /if \(abs\(t1\.y - z\) < \.01 \* z \+ \.03\) return t1\.x;/);
+  assert.match(read('js/world/toolbox/vegetation/impostor-material.js'), /float teDs = vKeep >= 1\. \? \.5 : teBN\(vTJ\);/);
+});

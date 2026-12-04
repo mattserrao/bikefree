@@ -324,7 +324,7 @@ export class BakedLighting {
             bfWP = instanceMatrix * bfWP;
             #endif
             vBfSky = bfSkyGap((modelMatrix * bfWP).xyz); }`);
-      let fs = shader.fragmentShader.replace(anchor('#include <common>'), `#include <common>\n${vary ? '#define BF_SKY_VARY\nvarying float vBfSky;\n' : ''}${BAKE_PARS}${lean ? LEAN_PARS + SKY_SH_GLSL : ''}`);
+      let fs = shader.fragmentShader.replace(anchor('#include <common>'), `#include <common>\n${vary ? '#define BF_SKY_VARY\nvarying float vBfSky;\n' : ''}${BAKE_PARS}${LEAN_PARS}${lean ? SKY_SH_GLSL : ''}`);
       // ([lean light] the environment's specular reflection as its irradiance ÷ π; the lookup table's reads as its fit)
       if (lean) {
         // ([pixel reads, 4 Dec] and the diffuse sky light from its spherical harmonics, not the cube — on a material lit
@@ -334,10 +334,12 @@ export class BakedLighting {
           'vec3 iblRadiance = getIBLRadiance( geometryViewDir, geometryNormal, material.roughness );', 'vec3 iblRadiance = iblIrradiance * RECIPROCAL_PI;', 'replace');
         if (shLine) maps = patchShader(maps, shLine, 'iblIrradiance += bfSHOn > .5 ? shGetIrradianceAt( transformNormalByInverseViewMatrix( geometryNormal, viewMatrix ), bfSH ) * envMapIntensity : getIBLIrradiance( geometryNormal );', 'replace');
         if (fs.includes('#include <lights_fragment_maps>')) fs = fs.replace(anchor('#include <lights_fragment_maps>'), maps);
-        if (fs.includes('#include <lights_physical_pars_fragment>')) fs = fs.replace(anchor('#include <lights_physical_pars_fragment>'), patchShader(THREE.ShaderChunk.lights_physical_pars_fragment,
-          'vec2 fab = texture2D( dfgLUT, vec2( roughness, dotNV ) ).rg;', 'vec2 fab = bfDFG( roughness, dotNV );', 'replace'));
       }
-      const lfb = lean ? patchShader(THREE.ShaderChunk.lights_fragment_begin, 'material.dfg = texture2D( dfgLUT, vec2( material.roughness, dotNVms ) ).rg;', 'material.dfg = bfDFG( material.roughness, dotNVms );', 'replace') : THREE.ShaderChunk.lights_fragment_begin;
+      // ([pixel reads, High/Ultra 4 Dec] the split-sum table's two reads as its analytic fit on every lit material — smooth
+      //  and metal too: rider, cars, glass, water — as mobile renderers do; it was the rough ones' only)
+      if (fs.includes('#include <lights_physical_pars_fragment>')) fs = fs.replace(anchor('#include <lights_physical_pars_fragment>'), patchShader(THREE.ShaderChunk.lights_physical_pars_fragment,
+        'vec2 fab = texture2D( dfgLUT, vec2( roughness, dotNV ) ).rg;', 'vec2 fab = bfDFG( roughness, dotNV );', 'replace'));
+      const lfb = patchShader(THREE.ShaderChunk.lights_fragment_begin, 'material.dfg = texture2D( dfgLUT, vec2( material.roughness, dotNVms ) ).rg;', 'material.dfg = bfDFG( material.roughness, dotNVms );', 'replace');
       // [review 27 Nov] patchShader: the sun line and the chunk's start are exact lines of three's lights_fragment_begin
       // (a three.js update that rewords them throws here, and in test/shader-anchors.test.mjs, instead of dropping the bake)
       if (fs.includes('#include <lights_fragment_begin>')) fs = patchShader(fs, '#include <lights_fragment_begin>', `${decl}\n          ${patchShader(lfb, sunLine, scaled, 'replace')}`, 'replace');
@@ -350,7 +352,7 @@ export class BakedLighting {
       shader.fragmentShader = fs.replace(anchor('#include <aomap_fragment>'), `reflectedLight.indirectDiffuse *= bfBaked.y; reflectedLight.indirectSpecular *= bfBaked.y;
           #include <aomap_fragment>`);
     };
-    m.customProgramCacheKey = () => `${prevKey}|bf-baked-4${lean ? `-lean${m.envMap ? '' : '-sh'}` : ''}`;
+    m.customProgramCacheKey = () => `${prevKey}|bf-baked-5${lean ? `-lean${m.envMap ? '' : '-sh'}` : ''}`;
     m.needsUpdate = true;
   }
 

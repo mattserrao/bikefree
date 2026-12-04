@@ -21,6 +21,14 @@ import { disposeCarGeometries } from './toolbox/life/figures/cars.js';
 THREE.ShaderChunk.shadowmap_pars_fragment = patchShader(THREE.ShaderChunk.shadowmap_pars_fragment,
   'if ( frustumTest ) {\n\t\t\t\tvec2 texelSize = vec2( 1.0 ) / shadowMapSize;\n\t\t\t\tvec2 radius = shadowRadius * texelSize;\n\t\t\t\tfloat phi',
   'if ( frustumTest && shadowRadius <= 0.0 ) {\n\t\t\t\tshadow = texture( shadowMap, shadowCoord.xyz );\n\t\t\t} else ', 'before');
+// ([pixel reads, High/Ultra 4 Dec] and the soft disk with three taps, not five: each tap is already a hardware 2×2
+//  filter, and the disk's rotation per pixel spreads them — High's and Ultra's edges as soft, two reads fewer)
+{
+  const five = [0, 1, 2, 3, 4].map((i) => `texture( shadowMap, vec3( shadowCoord.xy + vogelDiskSample( ${i}, 5, phi ) * radius, shadowCoord.z ) )`);
+  const src = THREE.ShaderChunk.shadowmap_pars_fragment, from = `shadow = (\n\t\t\t\t\t${five.join(' +\n\t\t\t\t\t')}\n\t\t\t\t) * 0.2;`;
+  const three = [0, 1, 2].map((i) => `texture( shadowMap, vec3( shadowCoord.xy + vogelDiskSample( ${i}, 3, phi ) * radius, shadowCoord.z ) )`);
+  THREE.ShaderChunk.shadowmap_pars_fragment = patchShader(src, from, `shadow = ( ${three.join(' + ')} ) * ( 1.0 / 3.0 );`, 'replace');
+}
 /** [pixel reads] The sun shadow's PCF radius for a level (0: one read). */
 export const shadowRadiusFor = (key, soft) => (key === 'ultra' || key === 'high' ? soft : 0);
 import { disposeAnimalGeometries } from './toolbox/life/figures/animals.js';

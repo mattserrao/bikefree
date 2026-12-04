@@ -183,7 +183,7 @@ export function impostorMaterial(atlas, rows, W, H, o) {
           // colour un-premultiplied from a few levels of 8-bit, came out near white: the light halo round the trees.
           if (c.a < .5) discard;`}
           float teDz = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715))));
-          ${B ? `float teDs = teBN(vTJ);   // [tree-depth] the swap's blue noise (the grown models read the same, the same tree's offset)
+          ${B ? `float teDs = vKeep >= 1. ? .5 : teBN(vTJ);   // ([pixel reads, 4 Dec] read only while the card fades in or out) [tree-depth] the swap's blue noise (the grown models read the same, the same tree's offset)
           if (vOut > .5 ? vKeep <= teDs : vKeep <= 1. - teDs) discard;` : `if (vOut > .5 ? vKeep <= teDz : vKeep <= 1. - teDz) discard;   // the complement of the mid tier's dissolve`}
           if (vH < vCut && vTrunk > teDz) discard;   // the 3D trunk's place (its own dither the exact complement)
           vec3 col = c.rgb / max(a0, .3);

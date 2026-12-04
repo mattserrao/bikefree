@@ -413,8 +413,8 @@ export class GraphWorld {
       const set = this.def.assets.textures.find((n) => n.startsWith('asphalt')) || roadSetFor(this.profile);
       loadPbrSets(this.renderer, [set, 'turf']).then((t) => {
         if (this.disposed) return;
-        if (t[set]) { ROAD_PBR.albedo.value = t[set].albedo; ROAD_PBR.nra.value = t[set].nra; ROAD_PBR.on.value = 1; }
-        if (t.turf) { GROUND_PBR.albedo.value = t.turf.albedo; GROUND_PBR.nra.value = t.turf.nra; GROUND_PBR.on.value = 1; }
+        if (t[set]) { ROAD_PBR.albedo.value = t[set].albedo; ROAD_PBR.nra.value = t[set].nra; ROAD_PBR.on.value = 1; if (t[set].mean) ROAD_PBR.mean.value.copy(t[set].mean); }
+        if (t.turf) { GROUND_PBR.albedo.value = t.turf.albedo; GROUND_PBR.nra.value = t.turf.nra; GROUND_PBR.on.value = 1; if (t.turf.mean) GROUND_PBR.mean.value.copy(t.turf.mean); }
       })
         .catch((e) => this.log('3d', `road textures: ${e.message}`, 'debug'));
     }
@@ -914,7 +914,7 @@ export class GraphWorld {
    *  plain picture through 4× MSAA, as the canvas's own MSAA drew it before S1) or null (phones, and Light). */
   /** [render wave 1, V4] the final pass's sharpening: gentle at full resolution, more as the governor lowers it
    *  (0.9× → 0.7×), which is where a softer picture shows most. */
-  _sharpen() { const k = this.governor?.scale ?? 1; return SHARPEN + (1 - k) * 1.2; }
+  _sharpen() { const k = this.governor?.scale ?? 1; return (this.renderer.getPixelRatio() >= 2 && !this.gfx?.taa ? 0 : SHARPEN) + (1 - k) * 1.2; }   // ([pixel reads, High/Ultra 4 Dec] no sharpening at 2× (Retina): its five reads add nothing there)
   /** [render wave 3, S9] The render target the frame draws the scene into (the shader warm-up and the bake compile there). */
   _warmTarget() { const mode = this._mode(); if (!mode) return null; return this._postFor(mode)?._target(mode === 'full') ?? null; }
   /** [render wave 4] Screen-space reflections wanted: water drawn (the map has the effect) without its planar reflection,

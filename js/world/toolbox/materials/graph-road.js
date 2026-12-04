@@ -8,7 +8,7 @@ import * as THREE from '../../../../vendor/three.js';
 import { patchShader } from '../core/shader-patch.js';
 import { litMaterial } from './lit.js';
 import { PBR_GLSL, ROAD_PBR, PBR_HEX } from './pbr-sets.js';
-import { SURFACE, SURFACE_SUN, SURFACE_GLSL, withSurfaceDetail } from './surface-detail.js';
+import { SURFACE, SURFACE_SUN, SURFACE_GLSL, withSurfaceDetail, SURFACE_A, SURFACE_A_ON } from './surface-detail.js';
 import { ROAD_LOOK } from './road-look.js';
 
 /** src with each [anchor, code] patched in after its anchor, in order (patchShader: throws on a missing anchor). */
@@ -163,12 +163,12 @@ export function roadSurfaceMaterial(low = false, ny = false, spill = false) {
   if (low) m.defines.LOWQ = '';
   if (ny) m.defines.NYWEAR = '';
   m.onBeforeCompile = (shader) => {
-    shader.uniforms.uCloudT = CLOUD_T; shader.uniforms.uSurf = SURFACE; shader.uniforms.uSurfSun = SURFACE_SUN;
+    shader.uniforms.uCloudT = CLOUD_T; shader.uniforms.uSurf = SURFACE; shader.uniforms.uSurfA = SURFACE_A; shader.uniforms.uSurfAOn = SURFACE_A_ON; shader.uniforms.uSurfSun = SURFACE_SUN;
     shader.uniforms.uRoadTone = ROAD_LOOK.tone; shader.uniforms.uRoadLeaves = ROAD_LOOK.leaves;
-    shader.uniforms.uPbrA = ROAD_PBR.albedo; shader.uniforms.uPbrN = ROAD_PBR.nra; shader.uniforms.uPbrOn = ROAD_PBR.on; shader.uniforms.bfPbrHex = PBR_HEX;
+    shader.uniforms.uPbrA = ROAD_PBR.albedo; shader.uniforms.uPbrN = ROAD_PBR.nra; shader.uniforms.uPbrOn = ROAD_PBR.on; shader.uniforms.bfPbrHex = PBR_HEX; shader.uniforms.uPbrMean = ROAD_PBR.mean;
     shader.vertexShader = patch(shader.vertexShader, ['#include <common>', 'attribute vec4 aRd; varying vec4 vRd; varying vec3 vGW;'],
       ['#include <begin_vertex>', 'vRd = aRd; vGW = (modelMatrix * vec4(transformed, 1.)).xyz;']);
-    shader.fragmentShader = patch(shader.fragmentShader, ['#include <common>', 'varying vec4 vRd; varying vec3 vGW; uniform float uCloudT; uniform vec3 uRoadTone; uniform float uRoadLeaves;\nuniform sampler2D uPbrA, uPbrN; uniform float uPbrOn;\nfloat bfPbrW = 0.; float bfPbrR = .85; vec3 bfPbrN = vec3(0., 0., 1.); float bfSheen = 0.;\n' + GW_NOISE_GLSL + SURFACE_GLSL + PBR_GLSL + (ny ? NY_ROAD_GLSL : '')],
+    shader.fragmentShader = patch(shader.fragmentShader, ['#include <common>', 'varying vec4 vRd; varying vec3 vGW; uniform float uCloudT; uniform vec3 uRoadTone; uniform float uRoadLeaves;\nuniform sampler2D uPbrA, uPbrN; uniform float uPbrOn; uniform vec3 uPbrMean;\nfloat bfPbrW = 0.; float bfPbrR = .85; vec3 bfPbrN = vec3(0., 0., 1.); float bfSheen = 0.;\n' + GW_NOISE_GLSL + SURFACE_GLSL + PBR_GLSL + (ny ? NY_ROAD_GLSL : '')],
       ['#include <roughnessmap_fragment>', 'roughnessFactor = mix(roughnessFactor, bfPbrR, bfPbrW);'],
       // [vivid, 29 Nov] (the Zwift reference's road): dark asphalt that shines toward a low sun — a broad sheen and a
       // brighter streak where the road reflects it, only where the sun reaches it (not in a shadow)
@@ -305,7 +305,7 @@ export function roadSurfaceMaterial(low = false, ny = false, spill = false) {
               float w = det * smoothstep(60., 25., length(vGW - cameraPosition));
               if (w > 0.) {
                 PbrSample ps = pbrSurface(uPbrA, uPbrN, vGW.xz / 3.5);
-                vec3 mean = max(textureLod(uPbrA, vec2(.5), 12.).rgb, vec3(.01));
+                vec3 mean = max(uPbrMean.x >= 0. ? uPbrMean : textureLod(uPbrA, vec2(.5), 12.).rgb, vec3(.01));   // ([pixel reads] the set's mean, read back once)
                 c *= mix(vec3(1.), clamp(ps.albedo / mean, .3, 2.5), w * .85) * mix(1., ps.ao, w);
                 bfPbrW = w; bfPbrR = ps.roughness; bfPbrN = ps.normal;
               }

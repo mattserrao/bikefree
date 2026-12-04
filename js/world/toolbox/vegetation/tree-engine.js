@@ -186,7 +186,7 @@ function engineMaterial(material, uTime, leaf, key, ft = FT, blue = false) {
       .replace(anchor('#include <clipping_planes_fragment>'), `#include <clipping_planes_fragment>
         {
           // complementary screen-door dither: the tier fading in keeps where the one fading out drops
-          ${blue ? 'float teDz = teBN(vTJ);   // [tree-depth] blue noise, offset per tree (the card: impostor-material.js)' : 'float teDz = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715))));'}
+          ${blue ? 'float teDz = vKeep0 >= 1. && vKeep1 >= 1. ? .5 : teBN(vTJ);   // ([pixel reads, 4 Dec] read only while fading) [tree-depth] blue noise, offset per tree (the card: impostor-material.js)' : 'float teDz = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715))));'}
           if (vKeep0 <= 1. - teDz || vKeep1 <= teDz) discard;
         }`);
   };
