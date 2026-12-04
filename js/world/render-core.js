@@ -12,7 +12,17 @@
 //   teardownWorld(r, scene)    a world's last step: what's left in its scene, the figures' shared caches, the renderer
 //                              and its WebGL context
 import * as THREE from '../../vendor/three.js';
+import { patchShader } from './toolbox/core/shader-patch.js';
 import { disposeCarGeometries } from './toolbox/life/figures/cars.js';
+
+// [pixel reads, 4 Dec] (user: "How can we reduce the pixel reads?") a shadow with radius 0 takes one hardware-filtered
+// read (the comparison sampler's own 2×2 bilinear PCF), not the five-tap disk: Balanced and lower set the sun's radius
+// to 0 (shadowRadiusFor). Inside the live shadow box only; High and Ultra keep the soft disk.
+THREE.ShaderChunk.shadowmap_pars_fragment = patchShader(THREE.ShaderChunk.shadowmap_pars_fragment,
+  'if ( frustumTest ) {\n\t\t\t\tvec2 texelSize = vec2( 1.0 ) / shadowMapSize;\n\t\t\t\tvec2 radius = shadowRadius * texelSize;\n\t\t\t\tfloat phi',
+  'if ( frustumTest && shadowRadius <= 0.0 ) {\n\t\t\t\tshadow = texture( shadowMap, shadowCoord.xyz );\n\t\t\t} else ', 'before');
+/** [pixel reads] The sun shadow's PCF radius for a level (0: one read). */
+export const shadowRadiusFor = (key, soft) => (key === 'ultra' || key === 'high' ? soft : 0);
 import { disposeAnimalGeometries } from './toolbox/life/figures/animals.js';
 import { disposeVehicleGeometries } from './toolbox/life/figures/vehicles.js';
 import { disposeRiderAssets } from './rider.js';

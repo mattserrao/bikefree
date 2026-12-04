@@ -19,6 +19,11 @@ const neutral = (rgba, srgb) => { const t = new THREE.DataTexture(new Uint8Array
 export const ROAD_PBR = { albedo: { value: neutral([128, 128, 128, 128], true) }, nra: { value: neutral([128, 128, 230, 255], false) }, on: { value: 0 } };
 /** The ground's turf set (lawns, verges, fields near the camera): the same shape as ROAD_PBR. */
 export const GROUND_PBR = { albedo: { value: neutral([128, 128, 128, 128], true) }, nra: { value: neutral([128, 128, 230, 255], false) }, on: { value: 0 } };
+/** [pixel reads, 4 Dec] (user: "How can we reduce the pixel reads?") the hex tiling — three reads a texture, no visible
+ *  repeat — on High and Ultra; on Balanced and lower one read, plainly tiled (the cover colour and the noise over it hide
+ *  the 2.5–3.5 m repeat within the 45–60 m the sets show). The world sets it from its level (setPbrHex). */
+export const PBR_HEX = { value: 1 };
+export const setPbrHex = (on) => { PBR_HEX.value = on ? 1 : 0; };
 /** The ground's relief and roughness from a set, in a frame laid on the ground (GLSL: after normal_fragment_maps). */
 export const PBR_NORMAL_GLSL = /* glsl */`
   if (bfPbrW > 0.) {
@@ -75,7 +80,9 @@ export async function loadPbrSets(renderer, names) {
  */
 export const PBR_GLSL = /* glsl */`
 ${HASH_GLSL}
+  uniform float bfPbrHex;
   vec4 hexSample(sampler2D tex, vec2 uv) {
+    if (bfPbrHex < .5) return texture2D(tex, uv);   // ([pixel reads] Balanced and lower: one read)
     vec2 st = uv * mat2(1., 0., -.57735027, 1.15470054) * 3.4641016;   // skew onto the hex lattice (cells ≈ 1/2 tile)
     vec2 ip = floor(st), f = fract(st);
     vec3 w; vec2 v1, v2, v3;

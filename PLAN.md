@@ -2532,6 +2532,18 @@ Review: Project doc `claude/layering-review-2026-12-04.md`. CNY turns on the one
 - Look: before/after renders match except the planar mirror (now screen-space). The sunbeams come and go between still renders by timing (they fade in over 3 s after each placement), not by these changes.
 - Also merged: `canal-edge-fix` (PR #126) so the test build shows CNY's canal edge fixed.
 
+### Fewer texture reads per pixel — branch `pixel-reads-test` *(user, 4 Dec: "How can we reduce the pixel reads? What is the industry standard vs current project" → "Proceed on a test branch")*
+Context: on an Intel integrated GPU (100 % busy, resolution already at the governor's 70 % floor) the tiers barely changed the frame rate — the per-pixel shading is the same on all of them. Typical shaders for that class of GPU: 3–6 reads for scenery, 4–8 for terrain; this project's were 11–13 and up to ~30 near the camera.
+- [x] **Bake packed** (`baked-light.js`): the sun and AO maps in one RGBA map (one read, was two); the canopy's sky gap read per vertex (its cells are 10 m); the canopy map not read past 116 m, where it no longer shows (`canopy-shade.js`).
+- [x] **Sky light as nine SH numbers** (`environment.js SKY_SH`, projected from a 16 px cube of the same sky on each rebuild): rough scenery's diffuse sky light without the environment read. Lean lighting now on every map (was CNY's opt-in; `profile.lean.light: false` turns it off).
+- [x] **Ground and road**: the cover read once under the point (was read twice); four blend taps, not eight; the far cover blend off past ~520 m on every map; the PBR sets plainly tiled below High (one read a texture, was three: `PBR_HEX`).
+- [x] **Shadows**: radius 0 = one hardware-filtered read (`render-core.js`); Balanced and lower use it, High and Ultra keep the soft five-tap disk.
+- [x] **Post**: the fallback 'aa' mode (Balanced once the governor has stepped down) at 2× MSAA, not 4×.
+- Estimated reads per pixel on Balanced (by the active code paths): rough scenery 5 → 1–2 (inside the live shadow box 10 → 2–3); ground near the rider ~30 → ~15, mid-distance ~15 → ~7, far ~15 → ~3. High renders unchanged; Balanced's asphalt a little crisper (plain tiling).
+- [ ] Time it on the Windows PC (I overlay) and the M4: GPU timer before/after.
+- Not built: the governor's floor below 70 %, a cheaper Low post, fewer bloom levels (already small).
+- v0.17.14. Tests: `test/pixel-reads.test.mjs`; material and shader-source snapshots rewritten.
+
 ### Culling what's off screen (culling review 1–6) — branch `tree-depth-test` (every map) *(user, 4 Dec: "Review the non-screen-culled areas and propose action" → "Proceed")*
 Review: Project doc `claude/culling-review-2026-12-04.md`. One shared test, `toolbox/core/in-view.js` (`inView.frame(camera)` once a frame in each world; `inView.sees(x, y, z, r)`: in the view with 4 m spare, or within a few metres), and one splitter, `toolbox/core/chunk-mesh.js`.
 - [x] **1 — ground cover** (`ground-cover.js`): only the tufts in the view's wedge (half the horizontal field + 28°, all within 4 m), rewritten on a 15° turn as well as a cell crossing.

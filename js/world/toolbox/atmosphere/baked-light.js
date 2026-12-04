@@ -42,6 +42,7 @@ import * as THREE from '../../../../vendor/three.js';
 import { patchShader, anchor } from '../core/shader-patch.js';   // [review 27 Nov]
 import { CANOPY, CANOPY_GLSL } from './canopy-shade.js';
 import { SKY_GAP, SKY_GAP_GLSL } from './canopy-light.js';   // [tree-depth 3 Dec] the canopy sky light
+import { SKY_SH, SKY_SH_GLSL } from './environment.js';   // [pixel reads, 4 Dec] the sky's diffuse light as nine numbers
 
 // [lean light, 4 Dec] (user: "how we're coloring, drawing or lighting … built up over too many layers"; Project doc
 // claude/layering-review-2026-12-04.md, item 1) a map's profile.lean.light (the bake's `lean` option): its rough, non-metal scenery (bark, grass,
@@ -78,6 +79,7 @@ const BAKE_DEFAULTS = {
   prepTimeoutS: 120,    // behind the loader at most this long; then the ride starts and the bake goes on in slices
   windowM: 0,           // long routes (Alpe d'Huez, 127 km): bake only this square round the rider, re-bake as it moves
   windowMoveM: 0,       //   re-bake once the rider is this far from the baked centre (default: a quarter of the window)
+  lean: true,           // [pixel reads, 4 Dec] rough scenery's lean lighting on every map (was CNY's opt-in); a map's profile.lean.light false turns it off
 };
 
 const OCC_LAYER = 30;
@@ -94,8 +96,8 @@ const quadVertex = /* glsl */`
 
 /** GLSL for lit materials: uniforms + bfBakedLight() giving (sun visibility, sky-light AO). */
 const BAKE_PARS = CANOPY_GLSL + SKY_GAP_GLSL + /* glsl */`
-  uniform sampler2D bfBakeSun;   // R: shadow height from up-sun occluders, G: top of whatever is in this column
-  uniform sampler2D bfBakeAO;    // R: ambient occlusion of the top surface
+  uniform sampler2D bfBakeSun;   // R: shadow height from up-sun occluders, G: top of whatever is in this column, B: ambient occlusion of the top surface
+  // ([pixel reads, 4 Dec] user: "How can we reduce the pixel reads?" — the sun and the AO packed in one map: one read)
   uniform vec4 bfBakeBox;        // x0, z1, 1/width, 1/depth (m)
   uniform vec4 bfBakeK;          // base height, softness, bias, normal offset (m)
   uniform vec4 bfBakeOn;         // sun-shadow amount, AO amount, AO fade height (m), cover darkening
@@ -103,16 +105,21 @@ const BAKE_PARS = CANOPY_GLSL + SKY_GAP_GLSL + /* glsl */`
     vec3 p = w + vec3(n.x, 0., n.z) * bfBakeK.w;
     vec2 uv = vec2((p.x - bfBakeBox.x) * bfBakeBox.z, (bfBakeBox.y - p.z) * bfBakeBox.w);
     if (bfBakeOn.x + bfBakeOn.y < .001 || uv.x <= 0. || uv.y <= 0. || uv.x >= 1. || uv.y >= 1.) return vec2(1.);
-    vec2 s = texture2D(bfBakeSun, uv).rg;
+    vec4 s4 = texture2D(bfBakeSun, uv); vec2 s = s4.rg;
     float y = w.y - bfBakeK.x;
     float lit = smoothstep(s.x - bfBakeK.y, s.x + bfBakeK.y, y + bfBakeK.z);
     float cover = smoothstep(1.5, 4., s.y - y);            // under a deck or a crown
     lit *= 1. - cover * .9;
-    float ao = mix(texture2D(bfBakeAO, uv).r, 1., smoothstep(0., bfBakeOn.z, y - s.y));
+    float ao = mix(s4.b, 1., smoothstep(0., bfBakeOn.z, y - s.y));
     ao *= 1. - cover * bfBakeOn.w;
     // [tree-depth 3 Dec] the sky the floor sees through a whole stand (canopy-light.js; 1 where a map hasn't turned it on):
     // the darker of it and the bake's own cover, not both
+    // ([pixel reads, 4 Dec] its 10 m cells read per vertex where the vertex shader could be patched: BF_SKY_VARY)
+    #ifdef BF_SKY_VARY
+    ao *= min(1., vBfSky / max(1. - cover * bfBakeOn.w, .05));
+    #else
     ao *= min(1., bfSkyGap(w) / max(1. - cover * bfBakeOn.w, .05));
+    #endif
     // [zwift-look] under the crowns near the camera the canopy map decides the sun (dappled, sun flecks through the
     // leaves: canopy-shade.js); the bake's crown blobs give way to it there
     vec2 cn = bfCanopy(w);
@@ -167,11 +174,12 @@ const SWEEP = /* glsl */`
     gl_FragColor = vec4(max(a, b), 0., 0., 1.);
   }`;
 // the baked sun map on the view grid: R = shadow height from strictly up-sun (one texel on), G = column top
+// ([pixel reads, 4 Dec] B: the AO pass's result — the sun and the AO in one map, one read per lit pixel, was two)
 const SUN = /* glsl */`
-  uniform sampler2D tSweep, tTop; uniform vec4 uView; uniform vec2 uStep; uniform float uDrop; varying vec2 vUv;
+  uniform sampler2D tSweep, tTop, tAO; uniform vec4 uView; uniform vec2 uStep; uniform float uDrop; varying vec2 vUv;
   void main() {
     vec2 p = uView.xy + vUv * uView.zw;   // the view grid inside the work grid (both: v = 0 on the max-z edge)
-    gl_FragColor = vec4(texture2D(tSweep, p + uStep).r - uDrop, texture2D(tTop, p).r, 0., 1.);
+    gl_FragColor = vec4(texture2D(tSweep, p + uStep).r - uDrop, texture2D(tTop, p).r, texture2D(tAO, vUv).r, 1.);
   }`;
 // ambient occlusion from the column tops: how much of the sky the surface's horizon hides
 const AO = /* glsl */`
@@ -193,7 +201,7 @@ const AO = /* glsl */`
     gl_FragColor = vec4(1. - uStrength * occ / 8., 0., 0., 1.);
   }`;
 // texture reads per texel (the cost unit of a full-screen pass)
-const TAPS = new Map([[COMBINE, 2], [ERODE, 4], [DILATE, 4], [SWEEP, 2], [SUN, 2], [AO, 33]]);
+const TAPS = new Map([[COMBINE, 2], [ERODE, 4], [DILATE, 4], [SWEEP, 2], [SUN, 3], [AO, 33]]);
 
 /**
  * Wait until the GPU has done everything issued so far, and return how long that took (ms). (gl.finish()
@@ -299,16 +307,33 @@ export class BakedLighting {
     const prev = m.onBeforeCompile, prevKey = m.customProgramCacheKey(), u = this.uniforms, lean = leanOf(m, this.opts.lean);
     m.onBeforeCompile = (shader, renderer) => {
       prev.call(m, shader, renderer);
-      Object.assign(shader.uniforms, u, CANOPY, SKY_GAP);
+      Object.assign(shader.uniforms, u, CANOPY, SKY_GAP, SKY_SH);
       const decl = `
           mat3 bfVT = transpose(mat3(viewMatrix));
           vec2 bfBaked = bfBakedLight(bfVT * (-vViewPosition - viewMatrix[3].xyz), normalize(bfVT * normal));`;
       const sunLine = 'getDirectionalLightInfo( directionalLight, directLight );', scaled = `${sunLine}\n\t\tdirectLight.color *= bfBaked.x;`;
-      let fs = shader.fragmentShader.replace(anchor('#include <common>'), `#include <common>\n${BAKE_PARS}${lean ? LEAN_PARS : ''}`);
+      // ([pixel reads, 4 Dec] the canopy's sky gap per vertex: its cells are 10 m, a vertex's read is as good and far fewer)
+      const vary = shader.vertexShader.includes('#include <project_vertex>');
+      if (vary) shader.vertexShader = shader.vertexShader.replace(anchor('#include <common>'), `#include <common>\n${SKY_GAP_GLSL}\nvarying float vBfSky;`)
+        .replace(anchor('#include <project_vertex>'), `#include <project_vertex>
+          { vec4 bfWP = vec4(transformed, 1.);
+            #ifdef USE_BATCHING
+            bfWP = batchingMatrix * bfWP;
+            #endif
+            #ifdef USE_INSTANCING
+            bfWP = instanceMatrix * bfWP;
+            #endif
+            vBfSky = bfSkyGap((modelMatrix * bfWP).xyz); }`);
+      let fs = shader.fragmentShader.replace(anchor('#include <common>'), `#include <common>\n${vary ? '#define BF_SKY_VARY\nvarying float vBfSky;\n' : ''}${BAKE_PARS}${lean ? LEAN_PARS + SKY_SH_GLSL : ''}`);
       // ([lean light] the environment's specular reflection as its irradiance ÷ π; the lookup table's reads as its fit)
       if (lean) {
-        if (fs.includes('#include <lights_fragment_maps>')) fs = fs.replace(anchor('#include <lights_fragment_maps>'), patchShader(THREE.ShaderChunk.lights_fragment_maps,
-          'vec3 iblRadiance = getIBLRadiance( geometryViewDir, geometryNormal, material.roughness );', 'vec3 iblRadiance = iblIrradiance * RECIPROCAL_PI;', 'replace'));
+        // ([pixel reads, 4 Dec] and the diffuse sky light from its spherical harmonics, not the cube — on a material lit
+        //  by the scene's environment, once they're projected: environment.js SKY_SH)
+        const shLine = m.envMap ? null : 'iblIrradiance += getIBLIrradiance( geometryNormal );';
+        let maps = patchShader(THREE.ShaderChunk.lights_fragment_maps,
+          'vec3 iblRadiance = getIBLRadiance( geometryViewDir, geometryNormal, material.roughness );', 'vec3 iblRadiance = iblIrradiance * RECIPROCAL_PI;', 'replace');
+        if (shLine) maps = patchShader(maps, shLine, 'iblIrradiance += bfSHOn > .5 ? shGetIrradianceAt( transformNormalByInverseViewMatrix( geometryNormal, viewMatrix ), bfSH ) * envMapIntensity : getIBLIrradiance( geometryNormal );', 'replace');
+        if (fs.includes('#include <lights_fragment_maps>')) fs = fs.replace(anchor('#include <lights_fragment_maps>'), maps);
         if (fs.includes('#include <lights_physical_pars_fragment>')) fs = fs.replace(anchor('#include <lights_physical_pars_fragment>'), patchShader(THREE.ShaderChunk.lights_physical_pars_fragment,
           'vec2 fab = texture2D( dfgLUT, vec2( roughness, dotNV ) ).rg;', 'vec2 fab = bfDFG( roughness, dotNV );', 'replace'));
       }
@@ -325,7 +350,7 @@ export class BakedLighting {
       shader.fragmentShader = fs.replace(anchor('#include <aomap_fragment>'), `reflectedLight.indirectDiffuse *= bfBaked.y; reflectedLight.indirectSpecular *= bfBaked.y;
           #include <aomap_fragment>`);
     };
-    m.customProgramCacheKey = () => `${prevKey}|bf-baked-3${lean ? '-lean' : ''}`;
+    m.customProgramCacheKey = () => `${prevKey}|bf-baked-4${lean ? `-lean${m.envMap ? '' : '-sh'}` : ''}`;
     m.needsUpdate = true;
   }
 
@@ -834,17 +859,17 @@ export class BakedLighting {
       }
       // 4. the baked maps on the view grid: R = shadow height from strictly up-sun (one texel on), G = column top
       const viewUv = new THREE.Vector4(vi0 / EW, vj0 / EH, VW / EW, VH / EH);
-      const sunRT = own(rt(VW, VH, THREE.RGFormat));
-      yield* bands(sunRT, SUN, { tSweep: src.texture, tTop: topRT.texture, uView: viewUv, uStep: v, uDrop: cell * k }, VW, VH);
-      // 5. ambient occlusion from the column tops
+      // (ambient occlusion from the column tops first: [pixel reads] the sun's map carries it in B)
       const aoRT = own(rt(VW, VH, THREE.RedFormat, THREE.UnsignedByteType));
       yield* bands(aoRT, AO, { tTop: topRT.texture, uView: viewUv, uTexel: texel, uCell: cell, uStrength: O.ao }, VW, VH);
+      const sunRT = own(rt(VW, VH, THREE.RGBAFormat));
+      yield* bands(sunRT, SUN, { tSweep: src.texture, tTop: topRT.texture, tAO: aoRT.texture, uView: viewUv, uStep: v, uDrop: cell * k }, VW, VH);
       ph.passes = performance.now() - p0;
 
       // swap in (the area's own maps; shown now if it is the area drawn — [F32] else kept for its swap)
       c0 = performance.now();
       // every grid here has v = 0 on its max-z edge: v = (z1 - z) / depth (the bake camera looks down with north up)
-      const res = { sun: sunRT, ao: aoRT, box: [vx0, vz1, 1 / (VW * cell), 1 / (VH * cell)], K: [base, O.soft, O.bias, O.normalOffset * cell], sig: sigAtStart, centre };
+      const res = { sun: sunRT, ao: sunRT, box: [vx0, vz1, 1 / (VW * cell), 1 / (VH * cell)], K: [base, O.soft, O.bias, O.normalOffset * cell], sig: sigAtStart, centre };
       const old = G.res;
       G.res = res; G.bakedSig = sigAtStart;
       swapped = true;
@@ -854,7 +879,7 @@ export class BakedLighting {
       cpu += performance.now() - c0;
       this.stats = { ms: Math.round(performance.now() - t0), cpuMs: Math.round(cpu), work: [EW, EH], view: [VW, VH], cell: +cell.toFixed(2), passes, occluders: occluders.length, groundSamples: GN * GM,
         phases: Object.fromEntries(Object.entries(ph).map(([key, val]) => [key, Math.round(val)])),
-        gpuMB: +((VW * VH * (4 + 1)) / 1048576).toFixed(1) };
+        gpuMB: +((VW * VH * 8) / 1048576).toFixed(1) };
       w.log('3d', `Baked lighting: ${VW}×${VH} at ${cell.toFixed(1)} m, ${occluders.length} meshes, ${this.stats.ms} ms (${this.stats.cpuMs} ms on the CPU)${view ? ` (area ${V.id}, ahead of its swap)` : ''}`, 'debug');
       // static meshes leave the live shadow map now that the bake has them
       if (V.id === this._active) this.sweep();

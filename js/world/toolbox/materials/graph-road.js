@@ -7,7 +7,7 @@
 import * as THREE from '../../../../vendor/three.js';
 import { patchShader } from '../core/shader-patch.js';
 import { litMaterial } from './lit.js';
-import { PBR_GLSL, ROAD_PBR } from './pbr-sets.js';
+import { PBR_GLSL, ROAD_PBR, PBR_HEX } from './pbr-sets.js';
 import { SURFACE, SURFACE_SUN, SURFACE_GLSL, withSurfaceDetail } from './surface-detail.js';
 import { ROAD_LOOK } from './road-look.js';
 
@@ -165,7 +165,7 @@ export function roadSurfaceMaterial(low = false, ny = false, spill = false) {
   m.onBeforeCompile = (shader) => {
     shader.uniforms.uCloudT = CLOUD_T; shader.uniforms.uSurf = SURFACE; shader.uniforms.uSurfSun = SURFACE_SUN;
     shader.uniforms.uRoadTone = ROAD_LOOK.tone; shader.uniforms.uRoadLeaves = ROAD_LOOK.leaves;
-    shader.uniforms.uPbrA = ROAD_PBR.albedo; shader.uniforms.uPbrN = ROAD_PBR.nra; shader.uniforms.uPbrOn = ROAD_PBR.on;
+    shader.uniforms.uPbrA = ROAD_PBR.albedo; shader.uniforms.uPbrN = ROAD_PBR.nra; shader.uniforms.uPbrOn = ROAD_PBR.on; shader.uniforms.bfPbrHex = PBR_HEX;
     shader.vertexShader = patch(shader.vertexShader, ['#include <common>', 'attribute vec4 aRd; varying vec4 vRd; varying vec3 vGW;'],
       ['#include <begin_vertex>', 'vRd = aRd; vGW = (modelMatrix * vec4(transformed, 1.)).xyz;']);
     shader.fragmentShader = patch(shader.fragmentShader, ['#include <common>', 'varying vec4 vRd; varying vec3 vGW; uniform float uCloudT; uniform vec3 uRoadTone; uniform float uRoadLeaves;\nuniform sampler2D uPbrA, uPbrN; uniform float uPbrOn;\nfloat bfPbrW = 0.; float bfPbrR = .85; vec3 bfPbrN = vec3(0., 0., 1.); float bfSheen = 0.;\n' + GW_NOISE_GLSL + SURFACE_GLSL + PBR_GLSL + (ny ? NY_ROAD_GLSL : '')],

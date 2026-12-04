@@ -3,7 +3,7 @@ import { cutRouteRibbon, junctionPlan } from './toolbox/city/junction-mesh.js'; 
 import * as THREE from '../../vendor/three.js';
 import { inView } from './toolbox/core/in-view.js';
 import { chunkAlong } from './toolbox/core/chunk-mesh.js';
-import { createRenderer, pixelRatioFor, QualityGovernor, teardownWorld, msaaFor, cutoutsLast } from './render-core.js';
+import { createRenderer, pixelRatioFor, QualityGovernor, teardownWorld, msaaFor, cutoutsLast, shadowRadiusFor } from './render-core.js';
 import { litMaterial } from './toolbox/materials/lit.js';
 import { resolveMapDefinition } from './toolbox/map-definition.js';
 import { installEffects } from './toolbox/effects/index.js';   // [blocks]
@@ -658,7 +658,7 @@ export class World {
     this.renderer.setPixelRatio(this._pixelRatio());
     this.renderer.shadowMap.enabled = quality.shadows && !(this.baked && this._time?.night);   // [baked-light]
     const resolution = this.qualityKey === 'ultra' ? 4096 : this.qualityKey === 'high' ? 2048 : 1024;   // (the near cascade, as on the graph maps)
-    this.sun.shadow.radius = this.qualityKey === 'ultra' ? 3 : this.qualityKey === 'high' ? 2.2 : 1.5;   // (PCF's Vogel disk: soft edges)
+    this.sun.shadow.radius = shadowRadiusFor(this.qualityKey, this.qualityKey === 'ultra' ? 3 : 2.2);   // ([pixel reads, 4 Dec] Balanced and lower: one hardware-filtered read)   // (PCF's Vogel disk: soft edges)
     if (this.baked) this.baked.dynamicSpan = this.qualityKey === 'ultra' ? 80 : this.qualityKey === 'high' ? 60 : this.baked.opts.dynamicSpanM;
     if (this.sun.shadow.mapSize.x !== resolution) {
       this.sun.shadow.map?.dispose(); this.sun.shadow.map = null;

@@ -4,7 +4,7 @@
 // key and generated shader unchanged byte for byte (test/world-materials.test.mjs); patches through patchShader.
 import * as THREE from '../../../../vendor/three.js';
 import { litMaterial } from './lit.js';
-import { PBR_GLSL, PBR_NORMAL_GLSL, GROUND_PBR } from './pbr-sets.js';
+import { PBR_GLSL, PBR_NORMAL_GLSL, GROUND_PBR, PBR_HEX } from './pbr-sets.js';
 import { SURFACE, SURFACE_SUN, SURFACE_GLSL } from './surface-detail.js';
 import { GROUND_LOOK } from './road-look.js';
 import { CANOPY, CANOPY_GLSL } from '../atmosphere/canopy-shade.js';
@@ -186,7 +186,7 @@ export function groundMaterial(low = false, rural = false, soft = false, desert 
     uRoots: { value: Array.from({ length: ROOTS_N }, () => new THREE.Vector4()) }, uRootN: { value: 0 } };
   m.userData.land = U;
   m.onBeforeCompile = (shader) => {
-    Object.assign(shader.uniforms, U, CANOPY); shader.uniforms.uPbrA = GROUND_PBR.albedo; shader.uniforms.uPbrN = GROUND_PBR.nra; shader.uniforms.uPbrOn = GROUND_PBR.on; shader.uniforms.uLitter = GROUND_LOOK.litter; shader.uniforms.uCloudT = CLOUD_T; shader.uniforms.uSurf = SURFACE; shader.uniforms.uSurfSun = SURFACE_SUN;
+    Object.assign(shader.uniforms, U, CANOPY); shader.uniforms.uPbrA = GROUND_PBR.albedo; shader.uniforms.uPbrN = GROUND_PBR.nra; shader.uniforms.uPbrOn = GROUND_PBR.on; shader.uniforms.bfPbrHex = PBR_HEX; shader.uniforms.uLitter = GROUND_LOOK.litter; shader.uniforms.uCloudT = CLOUD_T; shader.uniforms.uSurf = SURFACE; shader.uniforms.uSurfSun = SURFACE_SUN;
     shader.vertexShader = patch(shader.vertexShader, ['#include <common>', 'attribute float aLandW; attribute float aTread; varying float vLandW; varying vec3 vGW; varying float vTread;'],
       ['#include <begin_vertex>', 'vLandW = aLandW; vTread = aTread; vGW = (modelMatrix * vec4(transformed, 1.)).xyz;']);
     shader.fragmentShader = patch(shader.fragmentShader, ['#include <common>', 'uniform sampler2D uLand; uniform vec4 uLandBox; uniform float uLandOn; uniform float uCloudT; uniform vec4 uRoots[24]; uniform float uRootN; varying float vLandW; varying vec3 vGW; varying float vTread;\nuniform sampler2D uPbrA, uPbrN; uniform float uPbrOn;\nfloat bfPbrW = 0.; float bfPbrR = .95; vec3 bfPbrN = vec3(0., 0., 1.);\n' + GW_NOISE_GLSL + CROP_GROW_GLSL + SURFACE_GLSL + PBR_GLSL + (m.defines.LITTER !== undefined ? CANOPY_GLSL + '\nuniform float uLitter;\n' : '') + LAND_FN],
@@ -246,7 +246,8 @@ export function groundMaterial(low = false, rural = false, soft = false, desert 
           vec2 uv0 = (vGW.xz - uLandBox.xy) / size;
           // (an old-growth hero area's covers — dark litter beside bright hay — read the grains as a checker up close:
           //  there the edge only wanders, a soft ragged line, no scatter)
-          float kh = floor(texture2D(uLand, uv0).r * 255. + .5), grains = kh > 29.5 && kh < 33.5 ? 0. : 0.;   // ([tester feedback 29 Nov] the scatter off: the covers blend instead)
+          // ([pixel reads, 4 Dec] the cover under the unwandered point read once: it was read twice, as kh and k0)
+          float k0 = floor(texture2D(uLand, uv0).r * 255. + .5), grains = 0.;   // ([tester feedback 29 Nov] the scatter off: the covers blend instead)
           #ifdef SOFTCOVER
           grains = 0.;
           #endif
@@ -254,7 +255,6 @@ export function groundMaterial(low = false, rural = false, soft = false, desert 
           float k = floor(texture2D(uLand, uv).r * 255. + .5);
           // water isn't wobbled: a canal or a creek is only a few cells wide, and the wobble broke it into pools
           // (user, 22 Nov: "the water in the canal … is cutting out")
-          float k0 = floor(texture2D(uLand, uv0).r * 255. + .5);
           if (k0 > 2.5 && k0 < 3.5) k = 3.; else if (k > 2.5 && k < 3.5) k = k0;
           float n = gwN(vGW.xz * .35) * .6 + gwN(vGW.xz * 2.3) * .4;
           #endif
@@ -271,16 +271,18 @@ export function groundMaterial(low = false, rural = false, soft = false, desert 
             // ([lean light, 4 Dec] a map's profile.lean.ground: the 3 m blend between covers only within ~520 m — past
             //  that it's a pixel or two wide, and its eight reads of the cover map ran on every far ground pixel)
             float cbD = length(vGW - cameraPosition);
-            if ((k < 2.5 || k > 3.5) && cbD < 520.) for (int q = 0; q < 8; q++) {
+            // ([pixel reads, 4 Dec] four taps round the point, not eight — the noise over the blend's edge was already
+            //  most of its shape — and every map's blend near only, LEANFAR now the default)
+            if ((k < 2.5 || k > 3.5) && cbD < 520.) for (int q = 0; q < 4; q++) {
             #else
-            if (k < 2.5 || k > 3.5) for (int q = 0; q < 8; q++) {
+            if (k < 2.5 || k > 3.5) for (int q = 0; q < 4; q++) {
             #endif
-              float ang = float(q) * .7853982 + .39;
+              float ang = float(q) * 1.5707963 + .39;
               float kq = floor(texture2D(uLand, uv + vec2(cos(ang), sin(ang)) * 3. / size).r * 255. + .5);
               if (abs(kq - k) > .5 && abs(kq - 3.) > .5) { if (kB < 0.) kB = kq; if (abs(kq - kB) < .5) cB += 1.; }
             }
             if (cB > 0.) {
-              float wB = clamp(cB / 8. + (gwN(vGW.xz * .45 + 3.) - .5) * .3 + (gwN(vGW.xz * 1.9) - .5) * .12, 0., 1.);
+              float wB = clamp(cB / 4. + (gwN(vGW.xz * .45 + 3.) - .5) * .3 + (gwN(vGW.xz * 1.9) - .5) * .12, 0., 1.);
               #ifdef LEANFAR
               wB *= 1. - smoothstep(380., 520., cbD);   // (eased out before the reads stop: no line where they do)
               #endif
@@ -410,6 +412,6 @@ export function groundMaterial(low = false, rural = false, soft = false, desert 
         diffuseColor.rgb *= 1. - .2 * smoothstep(.55, .75, gwN((vGW.xz + uCloudT * vec2(3., 1.2)) * .0025));   // a cloud's shadow drifting over (user, 23 Nov)
         #endif`]);
   };
-  m.customProgramCacheKey = () => `pgh-ground-land-24${low ? '-low' : ''}${rural ? '-ny2' : ''}${desert ? '-desert' : ''}`;
+  m.customProgramCacheKey = () => `pgh-ground-land-25${leanFar ? '-lf' : ''}${low ? '-low' : ''}${rural ? '-ny2' : ''}${desert ? '-desert' : ''}`;
   return m;
 }
