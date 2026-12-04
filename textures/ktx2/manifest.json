@@ -118,5 +118,17 @@
    "bytes": 323261,
    "gpuBytes": 349525
   }
+ },
+ "os-trim": {
+  "albedo": {
+   "file": "textures/ktx2/os-trim-albedo.ktx2",
+   "bytes": 896296,
+   "gpuBytes": 5592405
+  },
+  "nra": {
+   "file": "textures/ktx2/os-trim-nra.ktx2",
+   "bytes": 2249799,
+   "gpuBytes": 5592405
+  }
  }
 }

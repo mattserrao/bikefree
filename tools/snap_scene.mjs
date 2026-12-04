@@ -99,6 +99,8 @@ for (const shot of shots) {
   // streamed terrain (non-stylized and wireframe scenes): wait until the visible tiles are in
   await page.waitForFunction(() => { const w = window.bfWorld; if (w.stylized) return true; const c = w.camera.position; w.terrain.update(c.x, c.z); return w.terrain.loadingCount === 0 && w.terrain.stats.ready > 4; }, null, { timeout: +(process.env.SNAP_WAIT || 180000), polling: 1000 });
   if (waitFar) await page.waitForFunction(() => { const w = window.bfWorld; return !w.farTerrain || w._farOn; }, null, { timeout: 120000, polling: 1000 }).catch(() => console.warn(`${shot.spec}: no real far horizon after 2 min (offline?)`));
+  // [osn detail] a scene with a trim sheet: its atlas (Ultra: and the normal map) is in before the frame
+  await page.waitForFunction(() => !window.bfWorld?.terrain?.config?.trimSheet || window.bfWorld.qualityKey === 'low' || window.__bfTrimReady, null, { timeout: +(process.env.SNAP_WAIT || 180000), polling: 500 });
   // stop the loop, let every queued scenery tile build, then draw one frame and read it back
   const r = await page.evaluate(async (evalJs) => {
     const w = window.bfWorld, t = w.terrain, c = w.camera.position;
