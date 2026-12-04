@@ -300,6 +300,8 @@ button.start:disabled { background: var(--hover-2); border-color: transparent; c
 
 /* Version number: faint, bottom right of the menu (like Machine Manager's #ver) */
 .ver { position: fixed; right: 12px; bottom: 8px; font-size: 11px; letter-spacing: .02em; color: var(--muted); opacity: .55; pointer-events: none; font-variant-numeric: tabular-nums; }
+/* (phones: clear the screen's rounded corner — user, 4 Dec: "cut off on rounded screens") */
+@media (pointer: coarse) { .ver { right: calc(max(12px, env(safe-area-inset-right)) + 22px); bottom: max(8px, env(safe-area-inset-bottom)); } }
 
 /* Demo speed slider (menu note + ride screen pill) */
 .demo-note { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
