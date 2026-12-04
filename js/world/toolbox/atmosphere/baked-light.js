@@ -307,9 +307,9 @@ export class BakedLighting {
       let fs = shader.fragmentShader.replace(anchor('#include <common>'), `#include <common>\n${BAKE_PARS}${lean ? LEAN_PARS : ''}`);
       // ([lean light] the environment's specular reflection as its irradiance ÷ π; the lookup table's reads as its fit)
       if (lean) {
-        if (fs.includes('#include <lights_fragment_maps>')) fs = fs.replace('#include <lights_fragment_maps>', patchShader(THREE.ShaderChunk.lights_fragment_maps,
+        if (fs.includes('#include <lights_fragment_maps>')) fs = fs.replace(anchor('#include <lights_fragment_maps>'), patchShader(THREE.ShaderChunk.lights_fragment_maps,
           'vec3 iblRadiance = getIBLRadiance( geometryViewDir, geometryNormal, material.roughness );', 'vec3 iblRadiance = iblIrradiance * RECIPROCAL_PI;', 'replace'));
-        if (fs.includes('#include <lights_physical_pars_fragment>')) fs = fs.replace('#include <lights_physical_pars_fragment>', patchShader(THREE.ShaderChunk.lights_physical_pars_fragment,
+        if (fs.includes('#include <lights_physical_pars_fragment>')) fs = fs.replace(anchor('#include <lights_physical_pars_fragment>'), patchShader(THREE.ShaderChunk.lights_physical_pars_fragment,
           'vec2 fab = texture2D( dfgLUT, vec2( roughness, dotNV ) ).rg;', 'vec2 fab = bfDFG( roughness, dotNV );', 'replace'));
       }
       const lfb = lean ? patchShader(THREE.ShaderChunk.lights_fragment_begin, 'material.dfg = texture2D( dfgLUT, vec2( material.roughness, dotNVms ) ).rg;', 'material.dfg = bfDFG( material.roughness, dotNVms );', 'replace') : THREE.ShaderChunk.lights_fragment_begin;
