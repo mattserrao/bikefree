@@ -214,7 +214,7 @@ export class CityBuildingKit {
     this.cfg = { detailM: 150, dressingM: 80, detailReachM: 550, ...cfg };
     this.L = city.landscape;
     this.group = new THREE.Group(); this.group.name = 'Buildings (building kit)'; city.group.add(this.group);
-    this.material = city.own(makeFacadeMaterial(city.uniforms));
+    this.material = city.own(makeFacadeMaterial(city.uniforms, { trim: !!city.route?.scene?.trimSheet && city.qualityKey !== 'low' }));   // [osn detail] the trim sheet (scene trimSheet)
     // [osn-f] a named style ("north-german"): its styles, and a classifier that takes all ordinary buildings, before the street kit
     let classify = null;
     if (this.cfg.style === 'north-german') { const ng = northGerman(city, this.cfg); this.cfg = ng.cfg; classify = ng.classify; this.styleStats = ng.stats; }

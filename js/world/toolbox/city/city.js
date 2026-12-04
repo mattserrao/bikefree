@@ -11,6 +11,7 @@ import { MeshBuilder, ribbon, resample, hash } from '../core/mesh-builder.js';
 import { buildRiverfront } from './riverfront.js';   // [s1-riverfront]
 import { buildBridgesJob, buildStadiums, buildLandmarks } from './bridges.js';
 import { buildHeroes } from './heroes.js';
+import { withTrimSheet, withTrimGround, setTrimQuality } from '../materials/trim-sheet.js';   // [osn detail] the trim-sheet atlas (scene field trimSheet)
 import { buildGlasshousesJob } from '../structures/glasshouse.js';
 import { buildStadiumKit } from '../structures/stadium.js';   // [7.8]
 import { CityLife } from './life.js';
@@ -293,6 +294,9 @@ export class CityScene {
     return false;
   }
 
+  /** [osn detail] A MeshBuilder for kit pieces: with the scene's trimSheet the aTS attribute (kit-loader appendKit fills it). */
+  kitBuilder() { return new MeshBuilder(this.trimSheet ? { aTS: 2 } : {}); }
+
   // ---------------------------------------------------------------- materials
   _materials() {
     const U = this.uniforms, night = this.night;
@@ -309,6 +313,15 @@ export class CityScene {
     this.sidewalkMaterial = this.own(new THREE.MeshStandardMaterial({ color: '#aca59a', roughness: .95, ...offset(-1.1) }));
     this.pathMaterial = this.own(new THREE.MeshStandardMaterial({ color: '#9d978a', roughness: .95, ...offset(-1.3) }));
     this.solidMaterial = this.own(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .8, metalness: .1 }));
+    // [osn detail] a scene with "trimSheet": the kits' solid material reads the trim-sheet atlas (materials/trim-sheet.js); heroes
+    // build with city.kitBuilder() (the aTS attribute: a corner's trim cell, stain and height) and draw with city.kitMaterial.
+    // Without the scene field both are the plain ones: nothing else changes.
+    this.trimSheet = !!this.route.scene?.trimSheet && this.qualityKey !== 'low';
+    if (this.trimSheet) {   // the ground: slab sidewalks with granite kerbs and swept leaves, setts from the atlas (world position)
+      withTrimGround(this.sidewalkMaterial, { cell: 11, kerb: true, key: 'walk' }); withTrimGround(this.pathMaterial, { cell: 11, key: 'path' });
+      if (this.brickMaterial && this.route.scene?.brickStreets) withTrimGround(this.brickMaterial, { cell: 10, base: '#a39b8e', key: 'sett' });
+    }
+    this.kitMaterial = this.trimSheet ? this.own(withTrimSheet(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .8, metalness: .1 }))) : this.solidMaterial;
     this.glowMaterial = this.own(cityGlowMaterial(this.night));   // [review 27 Nov] city/materials.js
   }
 
@@ -433,7 +446,7 @@ export class CityScene {
     if (due()) yield;
     this.wallGrid = new Map();
     if (!walls) return;
-    const B = new MeshBuilder(), X = (i) => D.x0 + i * dx, Z = (j) => D.z0 + j * dz;
+    const B = this.kitBuilder(), X = (i) => D.x0 + i * dx, Z = (j) => D.z0 + j * dz;   // [osn detail] (the trim sheet's river wall: wet, mossy at the water)
     // the railways, on a 20 m grid
     const rails = new Map();
     for (const r of this.data.rails || []) {
@@ -475,17 +488,19 @@ export class CityScene {
         // the wall faces the water (−n): quad from p0 to p1 as seen from the river
         const top0 = Math.max(level + 1, L.baseHeight(p0.x + nx * 1.5, p0.z + nz * 1.5)), top1 = Math.max(level + 1, L.baseHeight(p1.x + nx * 1.5, p1.z + nz * 1.5));
         const V3 = (p, y) => new THREE.Vector3(p.x, y, p.z);
+        const ts = (id, y) => { if (this.trimSheet) B.cur.aTS = [id + .35, y]; };   // [osn detail] 15: river wall (height above `level`), 2: sandstone coping (world height)
         B.color('#4c4a42'); B.quad(V3(p1, level - 1.2), V3(p0, level - 1.2), V3(p0, level + .7), V3(p1, level + .7));
-        B.color('#8e897e'); B.quad(V3(p1, level + .7), V3(p0, level + .7), V3(p0, top0), V3(p1, top1));
+        ts(15, -1000 - level); B.color('#8e897e'); B.quad(V3(p1, level + .7), V3(p0, level + .7), V3(p0, top0), V3(p1, top1));
         const q0 = { x: p0.x + nx * .9, z: p0.z + nz * .9 }, q1 = { x: p1.x + nx * .9, z: p1.z + nz * .9 };
-        B.color('#bdb6a6'); B.quad(V3(p1, top1 + .12), V3(p0, top0 + .12), V3(q0, top0 + .12), V3(q1, top1 + .12));
+        ts(2, -1000); B.color('#bdb6a6'); B.quad(V3(p1, top1 + .12), V3(p0, top0 + .12), V3(q0, top0 + .12), V3(q1, top1 + .12));
         B.quad(V3(p1, top1), V3(p0, top0), V3(p0, top0 + .12), V3(p1, top1 + .12));
+        ts(0, 0);
         n++;
       }
     }
     if (!n) return;
     yield* B.keepOutOfJob(L.inRouteTube);
-    const m = new THREE.Mesh(this.own(B.geometry()), this.solidMaterial);
+    const m = new THREE.Mesh(this.own(B.geometry()), this.kitMaterial);
     m.name = 'River walls'; m.receiveShadow = true; this.group.add(m);
   }
 
@@ -893,7 +908,7 @@ export class CityScene {
   // ---------------------------------------------------------------- streets, sidewalks and lamps
   *_streetsAndLampsJob() {
     const roads = new Map(), walks = new Map(), paths = new Map(), bricks = new Map();   // [finish] bricks: brick streets
-    const get = (map, x, z) => { const key = `${Math.floor(x / SECTOR_M)},${Math.floor(z / SECTOR_M)}`; if (!map.has(key)) map.set(key, new MeshBuilder(map === roads || map === bricks ? { aSlot: 1 } : {})); return map.get(key); };   // [w2-budget] per sector (was 512 m)
+    const get = (map, x, z) => { const key = `${Math.floor(x / SECTOR_M)},${Math.floor(z / SECTOR_M)}`; if (!map.has(key)) map.set(key, new MeshBuilder(map === roads || map === bricks ? { aSlot: 1 } : map === walks && this.trimSheet ? { aW: 1 } : {})); return map.get(key); };   // [w2-budget] per sector (was 512 m)
     const lamps = [];
     const plan = this.junctions = this.landscape._junctions || null;   // [junctions] real intersections (js/world/toolbox/city/junctions.js)
     this._levelJunctions();
@@ -906,7 +921,11 @@ export class CityScene {
         if (this._german && !plan) pc = this._underRoute(pc, lift, st.width);   // [osnabrueck]
         const brick = this._brickStreet(st);   // [finish]
         ribbon(get(brick ? bricks : roads, p0.x, p0.z).set({ aSlot: [slots[k]] }), pc, st.width, lift, 24, brick ? [0, 1] : streetPaint(st, this._german), !!plan);   // [s1-lanes] paint style; [junctions] normals lean with the grade
-        if (!st.bridge && st.cls >= 2 && st.cls <= 6) ribbon(get(walks, p0.x, p0.z), pc, st.width + 5, .06, 8);
+        if (!st.bridge && st.cls >= 2 && st.cls <= 6) {
+          const wb = get(walks, p0.x, p0.z); if (this.trimSheet) wb.set({ aW: [st.width + 5] });   // [osn detail] the walk's width: the kerb's place
+          ribbon(wb, pc, st.width + 5, .06, 8);
+          if (this.trimSheet) wb.set({ aW: [0] });
+        }
       }
       // lamps every ~34 m, alternating sides
       if (st.cls >= 1 && st.cls <= 6) {
@@ -1047,6 +1066,7 @@ export class CityScene {
     for (let r = 0; r < rows; r++) for (let x = -rnd() * bw; x < 256; x += bw * (.85 + rnd() * .3)) { x2.fillStyle = stones[Math.floor(rnd() * stones.length)]; x2.fillRect(x + .5, r * rh + .5, bw - 1, rh - 1); }
     const tex = this.own(new THREE.CanvasTexture(c)); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
     const mat = this.own(new THREE.MeshStandardMaterial({ map: tex, vertexColors: true, roughness: .92, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }));
+    if (this.trimSheet) withTrimGround(mat, { cell: 10, base: '#a39b8e', key: 'paving' });   // [osn detail] the atlas' setts, not the canvas
     const mesh = new THREE.Mesh(this.own(g), mat);
     mesh.name = 'City paving'; mesh.receiveShadow = true; this.group.add(mesh);
     this.paving = mesh;
@@ -1593,7 +1613,7 @@ export class CityScene {
     for (const m of this.nightOnly || []) m.visible = v > 0.01;
   }
 
-  setQuality(key) { this.qualityKey = key; this.life.setQuality(key); this.streetKit?.setQuality(key); this._lodFrame = 0; }   // [street-kit] [w2-budget] (lamp LOD on the next tick)
+  setQuality(key) { this.qualityKey = key; if (this.trimSheet) setTrimQuality(key); this.life.setQuality(key); this.streetKit?.setQuality(key); this._lodFrame = 0; }   // [street-kit] [w2-budget] (lamp LOD on the next tick)
 
   dispose() {
     this.stadiums?.dispose?.();   // [7.8]

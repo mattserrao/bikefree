@@ -156,17 +156,20 @@ export function endsModels(ctx) {
   // top, level (the water's), cope (coping depth back from the face), plates (optional: the walk's inner edge)}: the
   // sandstone face from under the water up to the top, a wet band at the waterline, the walk's concrete plates out to it,
   // a 0.15 m proud coping as one strip (no stepped beam ends on the bends) and a steel railing on it
+  // [osn detail] the trim sheet's cells on the quay (when the scene has one): the face 15 (dark and wet at the water, a moss band: its height above the
+  // water carried in aTS.y as −1000 − level), the walk's plates 11 and the coping 2 (world heights); none for the rest
+  const ts = (id, y = -1000) => { if (S.extra?.aTS) S.cur.aTS = [id + (id ? .35 : 0), id ? y : 0]; };
   const quay = (p, q, t) => {
     const at = (s, d) => ({ x: s.w.x + s.n.x * d, z: s.w.z + s.n.z * d }), o = V(q.n.x, 0, q.n.z), back = V(-q.n.x, 0, -q.n.z);
     S.color(new THREE.Color('#a88f68').offsetHSL(0, 0, (t - .5) * .05));
-    faceOut(S, [P(p.w, p.level - .4), P(q.w, q.level - .4), P(q.w, q.top), P(p.w, p.top)], o);
-    S.color('#6f5f47'); faceOut(S, [P(at(p, .03), p.level - .4), P(at(q, .03), q.level - .4), P(at(q, .03), q.level + .3), P(at(p, .03), p.level + .3)], o);
-    if (p.plates && q.plates) { S.color('#918d85'); faceOut(S, [P(p.plates, p.top), P(q.plates, q.top), P(q.w, q.top), P(p.w, p.top)], V(0, 1, 0)); }
-    S.color('#c2ad86');
+    ts(15, -1000 - p.level); faceOut(S, [P(p.w, p.level - .4), P(q.w, q.level - .4), P(q.w, q.top), P(p.w, p.top)], o);
+    ts(0); S.color('#6f5f47'); faceOut(S, [P(at(p, .03), p.level - .4), P(at(q, .03), q.level - .4), P(at(q, .03), q.level + .3), P(at(p, .03), p.level + .3)], o);
+    if (p.plates && q.plates) { ts(11); S.color('#918d85'); faceOut(S, [P(p.plates, p.top), P(q.plates, q.top), P(q.w, q.top), P(p.w, p.top)], V(0, 1, 0)); }
+    ts(2); S.color('#c2ad86');
     faceOut(S, [P(at(p, -p.cope), p.top + .15), P(at(q, -q.cope), q.top + .15), P(at(q, .13), q.top + .15), P(at(p, .13), p.top + .15)], V(0, 1, 0));
     faceOut(S, [P(at(p, .13), p.top - .3), P(at(q, .13), q.top - .3), P(at(q, .13), q.top + .15), P(at(p, .13), p.top + .15)], o);
     faceOut(S, [P(at(p, -p.cope), p.top - .3), P(at(q, -q.cope), q.top - .3), P(at(q, -q.cope), q.top + .15), P(at(p, -p.cope), p.top + .15)], back);
-    S.color('#33373a');
+    ts(0); S.color('#33373a');
     const rp = at(p, -.25), rq = at(q, -.25);
     S.beam(P(rp, p.top + 1.12), P(rq, q.top + 1.12), .07, .07);
     S.beam(P(rp, p.top + .6), P(rq, q.top + .6), .04, .04);
@@ -175,7 +178,7 @@ export function endsModels(ctx) {
   /** The wall's end face, back into its bank (dir −1: the run's start, +1: its end). */
   const quayEnd = (q, dir) => {
     const b = { x: q.w.x - q.n.x * q.back, z: q.w.z - q.n.z * q.back };
-    S.color('#a88f68'); faceOut(S, [P(b, q.level - .4), P(q.w, q.level - .4), P(q.w, q.top + .15), P(b, q.top + .15)], V(q.a.fx * dir, 0, q.a.fz * dir));
+    ts(15, -1000 - q.level); S.color('#a88f68'); faceOut(S, [P(b, q.level - .4), P(q.w, q.level - .4), P(q.w, q.top + .15), P(b, q.top + .15)], V(q.a.fx * dir, 0, q.a.fz * dir)); ts(0);
   };
 
   const models = {
