@@ -53,11 +53,13 @@ test(`${name}: every after-shot is within the frame budgets (draw calls, triangl
 
 test('the tree impostor atlas keeps no multisample or depth buffer of its own (baked a row at a time, then copied)', () => {
   const src = read('js/world/toolbox/vegetation/tree-engine.js');
-  const atlas = src.match(/const rt = new THREE\.WebGLRenderTarget\(W, H, \{[^}]*\}/)?.[0] || '';
+  // ([tree-depth 3 Dec] the colour, normal and depth atlases now come from one bake pass: its atlas target keeps no depth
+  //  buffer and no samples, its row target — the only one with the samples — is disposed after the last row)
+  const atlas = src.match(/const atlas = new THREE\.WebGLRenderTarget\([^;]*\{[^}]*\}/)?.[0] || '';
   assert.match(atlas, /depthBuffer: false/); assert.doesNotMatch(atlas, /samples/);
-  const norm = src.match(/rtN = new THREE\.WebGLRenderTarget\([^)]*\{[^}]*\}/)?.[0] || '';
-  assert.match(norm, /depthBuffer: false/);
-  assert.match(src, /rowRT\.dispose\(\)/); assert.match(src, /rowN\.dispose\(\)/);
+  assert.match(src, /const row = new THREE\.WebGLRenderTarget\([^;]*samples: o\.samples/);
+  assert.match(src, /row\.dispose\(\);\s+return atlas;/);
+  for (const k of ['rt', 'rtN', 'rtD']) assert.match(src, new RegExp(`${k} = pass\\(`), k);
 });
 
 // ([review 27 Nov] W13: the ground's shader moved to toolbox/materials/graph-ground.js)

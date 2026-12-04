@@ -2509,6 +2509,17 @@ Each is a per-map opt-in (`profile.trees.depthCards / angles / blueDissolve`, ef
 - Tests: `test/tree-depth.test.mjs`; shader snapshots rewritten (the baked-light patch, CNY's card variant added).
 - Measured (headless, SwiftShader, High, 3 CNY spots): draw calls and triangles unchanged within noise (122–135 calls, 0.8–1.2 M tris); load ~20 % longer (the depth bake plus 4 more photos a tree). **Memory on High: about +105 MB with 16 photos** (colour atlas 4032 → 5376 px wide, +~60 MB; normal atlas +~15 MB; depth atlas ~30 MB); **with 12, only the depth atlas: about +22 MB**. Needs a real-GPU check on the M4 Air (`gl_FragDepth` turns off early depth rejection for the cards).
 
+### Ideas 1–6 from the SmartImposter studies, and a tree-shading review — branch `tree-depth-test` (CNY only) *(user, 3 Dec: "Implement ideas 1-6 on this test branch. Also review other areas of complication, such as shading of the trees, and propose simplifications")*
+All per-map opt-ins in `profile.trees` (CNY: `fitCells`, `evenSpecies`, `standShade: 0.8`, `thinFar: [900, 1800, 0.5]`, `sizeBands`); other maps unchanged (shader snapshots: only CNY's card variant and the baked-light patch differ).
+- [x] **1 — cells fitted to each tree** (`tree-engine.js _impostors`): each entry's photos in a cell of its own aspect (2 × half : top, within 0.4–2.5), the same area as before, packed on shelves by height; a texel covers as much of the tree across as up (a square cell had squeezed a tall tree's height). The three bake loops (colour, normals, depth) are now one `pass()`.
+- [x] **2 — shape over colour**: with depth cards (desktop), the depth atlas is full size and carries the outline (its coverage, G); the colour photos at 0.75 linear size, the normals at half of that. The layout shrinks until the real total (shelf gaps included) fits the old budget: **248 MB on High, was 250 MB** (a first try counted only the photos: 316 MB).
+- [x] **3 — far stands shaded as masses** (`impostor-material.js`): past ~150–320 m a card reads its stand's crown cover from the canopy sky light's map and darkens its lower crown (to 0.58) and its side away from the sun (to 0.8), × `standShade`. The gap map grew to 3.8 km (384 × 10 m cells) to reach past the thinning.
+- [x] **4 — far forest thinned**: from 900 m, rising to half the trees gone by 1800 m, each tree at its own distance by its own hash, in a short dissolve; in the vertex shader (no CPU work), skipped in the shadow pass.
+- [x] **5 — bands by size**: a tree's near band × its height over the map's median tree (0.55–1.7) × the drawing buffer's height over 1080 px (0.8–1.2); trees only (shrubs keep their ring: sized by height they swapped to cards at ~27 m, where a sumac's card reads bigger and redder than its model). The corridor ahead grows to match.
+- [x] **6 — even species**: each entry's photos' mean brightness read back in the bake; trees brought the square root of the way to the median, within 0.85–1.18, through the tint (card and grown model together).
+- Measured (headless SwiftShader, High, CNY, 5 spots): draw calls and triangles the same or lower (a hilltop view over the valley 128 → 104 calls: fewer far cards); atlas memory 248 MB (was 250); load about the same.
+- Review of the tree shading and proposed simplifications: Project doc `claude/smartimposter-review.md` (not built).
+
 ## Osnabrück (`osnabrueck-test`)
 
 **Goal:** a production-quality route through Osnabrück from the owner's own run (tools/osnabrueck/run.gpx): event day, roads blocked off, a golden autumn afternoon, faithful landmarks.

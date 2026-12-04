@@ -8,15 +8,17 @@
 // the ground (each crown's πr² × its leaf density, summed over a cell and spread over its neighbours, ÷ the cell's area).
 // A lone tree in a yard: x small, nearly no change; a closed stand: x ≈ 1 or more, its floor well down in sky light.
 //
-// One small texture: N × N cells of CELL m (2 km square) round the camera, re-centred as the camera moves on and redrawn
+// One small texture: N × N cells of CELL m (3.8 km square) round the camera, re-centred as the camera moves on and redrawn
 // a slice a frame (no hitch). R: the sky light's share (0–1). Read by every material the bake patches (bfSkyGap), only
 // once a map turns the "canopyLight" effect on (toolbox/effects/canopy-light.js): elsewhere it is 1 and costs a branch.
 import * as THREE from '../../../../vendor/three.js';
 
-const N = 256;               // cells a side
-const CELL = 8;              // m a cell
-const SIZE = N * CELL;       // 2048 m
-const MOVE = 256;            // m the camera moves before the map is re-centred
+// ([tree-depth 3 Dec] 256 × 8 m → 384 × 10 m: past the far forest's thinning (thinFar, from ~0.9 km), so the stands'
+//  shade — on their floor and on their far cards — reaches as far as the trees are thinned)
+export const N = 384;        // cells a side
+export const CELL = 10;      // m a cell
+const SIZE = N * CELL;       // 3840 m
+const MOVE = 320;            // m the camera moves before the map is re-centred
 
 const blank = new THREE.DataTexture(new Uint8Array([255, 0, 0, 255]), 1, 1, THREE.RGBAFormat); blank.needsUpdate = true;
 /** Shared uniforms (the bake's patch spreads them into every material it patches). */

@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import * as THREE from '../vendor/three.js';
 import { impostorMaterial, ANGLES } from '../js/world/toolbox/vegetation/impostor-material.js';
 import { blueNoiseTexture, BLUE_GLSL } from '../js/world/toolbox/vegetation/blue-noise.js';
-import { CanopyLight, SKY_GAP } from '../js/world/toolbox/atmosphere/canopy-light.js';
+import { CanopyLight, SKY_GAP, N as GAP_N, CELL as GAP_CELL } from '../js/world/toolbox/atmosphere/canopy-light.js';
 import { EFFECTS } from '../js/world/toolbox/effects/index.js';
 
 const card = (o) => impostorMaterial(new THREE.Texture(), 5, 1536, 640, { ft: .6, tileIn: 1.5, msaa: true, normAtlas: null, ...o });
@@ -42,7 +42,7 @@ test('the canopy sky light: a closed stand goes dim, a lone tree barely changes 
   for (let x = -100; x <= 100; x += 7) for (let z = -100; z <= 100; z += 7) stand.push([x, z, 4.5, .92]);
   const crowns = function* () { yield* stand; yield* lone; };
   L.flush({ position: new THREE.Vector3(0, 0, 0) }, crowns);
-  const box = SKY_GAP.bfSkyBox.value, at = (x, z) => { const i = Math.floor((x - box.x) / 8), j = Math.floor((z - box.y) / 8); return L.data[(j * 256 + i) * 4] / 255; };
+  const box = SKY_GAP.bfSkyBox.value, at = (x, z) => { const i = Math.floor((x - box.x) / GAP_CELL), j = Math.floor((z - box.y) / GAP_CELL); return L.data[(j * GAP_N + i) * 4] / 255; };
   assert.ok(at(0, 0) < .55 && at(0, 0) >= .32 - 1e-3, `under the stand ${at(0, 0)}`);
   assert.ok(at(600, 0) > .8, `the lone tree ${at(600, 0)}`);
   assert.ok(at(-600, -600) > .99, `open ground ${at(-600, -600)}`);
@@ -51,7 +51,7 @@ test('the canopy sky light: a closed stand goes dim, a lone tree barely changes 
 
 test('CNY turns on depth, the blue-noise swap and the sky light (12 photos a tree, as before: user, 3 Dec); SKAN, NYC and PGH stay as they were', () => {
   const cny = JSON.parse(readFileSync(new URL('../routes/cities/cny.json', import.meta.url)));
-  assert.deepEqual(cny.profile.trees, { nearM: 55, depthCards: true, blueDissolve: true });
+  assert.deepEqual(cny.profile.trees, { nearM: 55, depthCards: true, blueDissolve: true, fitCells: true, evenSpecies: true, standShade: .8, thinFar: [900, 1800, .5], sizeBands: true });
   assert.ok(cny.effects.canopyLight);
   for (const id of ['skan', 'nyc', 'pgh']) {
     const j = JSON.parse(readFileSync(new URL(`../routes/cities/${id}.json`, import.meta.url)));

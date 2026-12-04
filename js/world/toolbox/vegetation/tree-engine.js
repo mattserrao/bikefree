@@ -79,7 +79,9 @@ export const NEAR_TRUNK = [95, 110];
 export const NEAR_PLANT = [11, 14];
 /** [zwift-look] The near band per quality, × the map's own (phones: a shorter reach, the cards' memory kept). */
 const NEAR_BAND = { low: .55, balanced: 1, high: 1.2, ultra: 1.4 };
-const CELL_2D = { low: 128, balanced: 192, high: 256, ultra: 256 };   // (low: phones — the atlas 88 → 56 MB with its mipmaps, user 23 Nov)
+const CELL_2D = { low: 128, balanced: 192, high: 256, ultra: 256 };
+/** [tree-depth 3 Dec] With the shape in the depth atlas (fitCells + depthCards, desktop), the colour photos at this linear size. */
+const COLOUR_SCALE = .75;   // (low: phones — the atlas 88 → 56 MB with its mipmaps, user 23 Nov)
 /** [test ride 28 Nov] the grown models' albedo scale that matches them to their photo cards (see the constructor). */
 export const NEAR_MATCH = .48;
 const DEEP = [.55, .6];  // band scale for a tree > 30 m from any road (t.deep): seen only through the trees in front
@@ -92,6 +94,8 @@ const FT = .6;           // s: a swap's dissolve
 // dissolve then happens far from the rider instead of in the foreground.
 const CORRIDOR_M = 20;   // ([tree-look 30 Nov] 14 → 20: the trees 25 % bigger — a crown over the road had stayed its magnified card; half as many trees, so about as many grown)
 export const REACH = 2.4;
+/** [tree-depth 3 Dec] (sizeBands) a tree's near band × its height over the typical tree's, within these; and × the screen's. */
+const SIZE_K = [.55, 1.7], RES_K = [.8, 1.2];
 /** [perf wave A, #3] the card attributes uploaded by range (iS, the tiers' state, always whole) */
 const IMP_RANGED = ['iA', 'iB', 'iT', 'iC', 'iL', 'iH'];
 const STEP = 2.5;        // m: the camera moves this far between re-sorts (or turns ~3.5°)
@@ -297,7 +301,7 @@ function leafMaterial(map, a2c = false, opaque = false) {
  */
 export function corridorAlong(engine, place, p, { back = 30, step = 8 } = {}) {
   if (!engine?.nearM) return null;
-  const ahead = engine.nearM * REACH + CORRIDOR_M + 20, out = corridorAlong._o ||= { pos: new THREE.Vector3(), fwd: new THREE.Vector3(), flat: new THREE.Vector3() };
+  const ahead = engine.nearM * REACH * (engine.sizeBands ? SIZE_K[1] * RES_K[1] : 1) + CORRIDOR_M + 20, out = corridorAlong._o ||= { pos: new THREE.Vector3(), fwd: new THREE.Vector3(), flat: new THREE.Vector3() };
   const pts = [];
   for (let s = Math.max(0, p - back); s <= p + ahead; s += step) { place(s, out); pts.push(out.pos.x, out.pos.z); }
   return pts;
@@ -305,7 +309,7 @@ export function corridorAlong(engine, place, p, { back = 30, step = 8 } = {}) {
 
 export class TreeEngine {
   // (scene: the world's scene — [tree detail 29 Nov] its environment light, for the atlas's photos)
-  constructor({ renderer, parent, quality = 'balanced', uTime, lights, kit, shadows = false, near = 0, nearMarked = false, scene = null, releaseModels = false, depthCards = false, angles = 0, blue = false }) {
+  constructor({ renderer, parent, quality = 'balanced', uTime, lights, kit, shadows = false, near = 0, nearMarked = false, scene = null, releaseModels = false, depthCards = false, angles = 0, blue = false, fitCells = false, evenSpecies = false, standShade = 0, thinFar = null, sizeBands = false }) {
     // [tree-depth 3 Dec] (user: "try 1–4 … only in the CNY map", from the SmartImposter-WebGPU review — Project doc
     // claude/smartimposter-review.md), each off unless a map's profile.trees turns it on; laptops and desktops only
     // (phones keep today's cards and memory):
@@ -320,6 +324,15 @@ export class TreeEngine {
     this.angles = !phone && angles > 0 ? Math.round(angles) : ANGLES;
     this.depthCards = !!depthCards && !phone && !renderer.capabilities?.logarithmicDepthBuffer;
     this.blue = !!blue;
+    // [tree-depth 3 Dec, ideas 1–6 of the review's further suggestions] (user: "Implement ideas 1-6 on this test branch")
+    //   fitCells    — each tree's photos in a cell of its own shape; with depthCards, its outline from the full-size depth
+    //                 atlas and the colour smaller (ideas 1, 2);
+    //   standShade  — far cards in a dense stand darker low in the crown and on the shaded side (0–1; idea 3);
+    //   thinFar     — [start m, end m, share dropped by the end]: the far forest thinned, each tree by its own hash (idea 4);
+    //   sizeBands   — the near band by the tree's size (and the screen's), not one distance for all (idea 5);
+    //   evenSpecies — the kinds' photos brought part-way to one brightness (idea 6)
+    this.fitCells = !!fitCells; this.evenSpecies = !!evenSpecies; this.standShade = +standShade || 0;
+    this.thinFar = Array.isArray(thinFar) && thinFar.length === 3 ? thinFar : null; this.sizeBands = !!sizeBands;
     // [osn-v2a] nearMarked: only the trees a planner flags `near` join the near band (a scene's routeWoods: its own
     // grown woods by the path; the scene's other trees stay their cards)
     this.nearMarked = nearMarked;
@@ -410,46 +423,70 @@ export class TreeEngine {
     // [render wave 4, S8] the small plants (the understory, a shrub or sapling under ~4.5 m) at half size: four to a
     // row's slot (two across, two up), so the atlas's rows go to the trees — the cells come out sharper for the same memory
     const small = (e) => e.nearOnly || e.box.max.y < 4.5;
-    const nSmall = list.filter(small).length, slots = list.length - nSmall + Math.ceil(nSmall / 4);
-    // ([tree-depth] more photos a tree: the budget grows with them on laptops and desktops, so each photo keeps its size)
-    const budgetPx = (mobile ? 56e6 : 190e6 * ANGLES / 12) / (4 * 1.34), fit = Math.floor(Math.sqrt(budgetPx / (ANGLES * Math.max(1, slots))) / 8) * 8;
-    const cell = TREES_2D ? Math.max(64, Math.min(CELL_2D[quality] || 192, fit, Math.floor(max / ANGLES))) : quality === 'low' ? 64 : quality === 'ultra' ? 192 : quality === 'high' ? 160 : 128;
-    const cols = Math.max(1, Math.min(Math.floor(max / (cell * ANGLES)), Math.ceil(slots * cell / max))), per = Math.ceil(slots / cols);
-    const W = cell * ANGLES * cols, H = cell * per, RW = cell * ANGLES;
-    this.atlasCols = cols; this.atlasPer = per; this.rows = list.length;
-    // each entry's place: its slot (column block, row in it), and for a small plant its quarter; px: x, y, cell size
-    {
+    // each entry's photo frame: half its widest reach about the trunk, and its top (the same for every atlas)
+    for (const [row, e] of list.entries()) { const b = e.box; e.imp = { row, half: Math.max(-b.min.x, b.max.x, -b.min.z, b.max.z) * 1.02, top: b.max.y * 1.01 }; }
+    // [tree-depth 3 Dec] (ideas 1 and 2, a map that asks: fitCells) the depth atlas carries each photo's shape — its
+    // coverage, at full size — and the colour and normals go smaller (COLOUR_SCALE): the silhouette is what reads
+    // ("what the picture depends on is the depth and coverage, not the colour": SmartImposter's asset study)
+    const shape = this.fitCells && this.depthCards && !mobile;
+    const sC = shape ? COLOUR_SCALE : 1;
+    let W, H, cell, cols = 1, per = 1;
+    if (this.fitCells) {
+      // [tree-depth 3 Dec] (idea 1: "fit each tree's picture to its shape") each entry's frame as wide and tall as its
+      // tree — its own aspect, 2 × half : top — so a texel covers as much of the tree across as up (a square cell had
+      // squeezed a tall tree's height into the width of a squat one's); the same area as before for each entry (a small
+      // plant a quarter), laid on shelves by height. The memory: colour (× sC²), normals (half the colour), and with
+      // `shape` the RG8 shape atlas at full size — all with their mipmaps — within one budget
+      const bytesPer = shape ? 4 * sC * sC + 4 * sC * sC / 4 + 2 : this.depthCards && !mobile ? 4 + 1 + .5 : mobile ? 4 : 5;
+      const budgetB = (mobile ? 56e6 : 190e6 * (this.depthCards ? 1.375 : 1.25)) / 1.34;
+      const areaOf = (e) => small(e) ? .25 : 1, A = list.reduce((a, e) => a + areaOf(e), 0);
+      let base = Math.sqrt(budgetB / bytesPer / (ANGLES * Math.max(1, A)));
+      base = Math.min(base, (CELL_2D[quality] || 192) * 1.15);
+      for (let tries = 0; tries < 20; tries++, base *= .96) {
+        const r8 = (v) => Math.max(16, Math.round(v / 8) * 8);
+        for (const e of list) {
+          const asp = Math.min(2.5, Math.max(.4, 2 * e.imp.half / e.imp.top)), a = base * Math.sqrt(areaOf(e));
+          e._cw = r8(a * Math.sqrt(asp)); e._ch = Math.min(r8(a / Math.sqrt(asp)), max);
+        }
+        // shelves: tallest first, left to right, a new shelf when the row of photos won't fit across
+        const order = [...list].sort((a, b) => b._ch - a._ch || a.imp.row - b.imp.row);
+        const area = list.reduce((a, e) => a + e._cw * ANGLES * e._ch, 0), widest = Math.max(...list.map((e) => e._cw * ANGLES));
+        W = Math.min(max, Math.max(widest, Math.ceil(Math.sqrt(area) / 8) * 8));
+        let x = 0, y = 0, sh = 0;
+        for (const e of order) {
+          const w = e._cw * ANGLES;
+          if (x + w > W) { y += sh; x = 0; sh = 0; }
+          e._px = [x, y, e._cw, e._ch]; x += w; sh = Math.max(sh, e._ch);
+        }
+        H = y + sh;
+        // (the budget is the atlases' real size — the shelves' gaps included: a first try counted only the photos and
+        //  came out ~25 % over, 316 MB against 250 on High)
+        if (H <= max && W * H * bytesPer * 1.34 <= budgetB * 1.34) break;
+      }
+      cell = Math.max(...list.map((e) => e._ch));
+      this.fitStats = { base: Math.round(base), W, H };
+    } else {
+      const nSmall = list.filter(small).length, slots = list.length - nSmall + Math.ceil(nSmall / 4);
+      // ([tree-depth] more photos a tree: the budget grows with them on laptops and desktops, so each photo keeps its size)
+      const budgetPx = (mobile ? 56e6 : 190e6 * ANGLES / 12) / (4 * 1.34), fit = Math.floor(Math.sqrt(budgetPx / (ANGLES * Math.max(1, slots))) / 8) * 8;
+      cell = TREES_2D ? Math.max(64, Math.min(CELL_2D[quality] || 192, fit, Math.floor(max / ANGLES))) : quality === 'low' ? 64 : quality === 'ultra' ? 192 : quality === 'high' ? 160 : 128;
+      cols = Math.max(1, Math.min(Math.floor(max / (cell * ANGLES)), Math.ceil(slots * cell / max))); per = Math.ceil(slots / cols);
+      W = cell * ANGLES * cols; H = cell * per;
+      // each entry's place: its slot (column block, row in it), and for a small plant its quarter; px: x, y, cell w, h
+      const RW = cell * ANGLES;
       let slot = 0, q = 4;
       for (const e of list) {
         if (small(e)) { if (q >= 4) { q = 0; e._slot = slot++; } else e._slot = slot - 1; e._q = q++; }
         else { e._slot = slot++; e._q = -1; }
         const bx = Math.floor(e._slot / per) * RW, by = (e._slot % per) * cell;
-        e._px = e._q < 0 ? [bx, by, cell] : [bx + (e._q & 1) * RW / 2, by + (e._q >> 1) * cell / 2, cell / 2];
+        e._px = e._q < 0 ? [bx, by, cell, cell] : [bx + (e._q & 1) * RW / 2, by + (e._q >> 1) * cell / 2, cell / 2, cell / 2];
       }
     }
-    // [render wave 4, S7x] each entry's silhouette (its photos' covered texels, read back per row): the card's outline
-    // trimmed to it (tree-engine impGeo: five widths up the card), so the empty corners — most of a tree card's lower
-    // half is sky either side of the trunk — aren't drawn and discarded
-    const hullOf = (e, cs) => {
-      const px = new Uint8Array(RW * cs * 4); r.readRenderTargetPixels(rowRT, 0, 0, RW, cs, px);
-      const band = [0, 0, 0, 0];
-      for (let y = 0; y < cs; y += 2) { const b = Math.min(3, Math.floor(y / cs * 4)); for (let x = 0; x < ANGLES * cs; x += 2) { if (px[(y * RW + x) * 4 + 3] < 6) continue; const w = Math.abs((x % cs + .5) / cs - .5) * 2; if (w > band[b]) band[b] = w; } }
-      const m = .06, v = [band[0], Math.max(band[0], band[1]), Math.max(band[1], band[2]), Math.max(band[2], band[3]), band[3]].map((w) => Math.min(1, w + m));
-      return v;
-    };
-    // (laptops and desktops: the photos taken with 4× MSAA — smoother leaf edges in the atlas, so a near card's
-    //  crown isn't a staircase of texels: user, 24 Nov)
-    // [evidence 27 Nov] the photos are taken a row at a time in a small target (W × cell, with the MSAA and the depth
-    // buffer the drawing needs) and each row copied into the atlas, which keeps neither: the frame audit had the atlas
-    // at 133 MB with its mipmaps, and behind it a 4-sample colour and depth buffer the size of the whole atlas (~8 B ×
-    // 4 samples a texel: ~0.8 GB at High) kept for the life of the map; the mipmaps are built once, not after every photo
-    const rt = new THREE.WebGLRenderTarget(W, H, { generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false });
-    const rowRT = new THREE.WebGLRenderTarget(RW, cell, { generateMipmaps: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, samples: mobile ? 0 : 4 });
-    // (both stored sRGB-encoded — the hardware encodes on write and decodes on read, the same 4 bytes a texel: as linear
-    //  8-bit, a crown's shaded leaves had ~10 of 255 levels, blotchy and banded, its blue a handful of steps)
-    rt.texture.colorSpace = rowRT.texture.colorSpace = THREE.SRGBColorSpace;
+    this.atlasCols = cols; this.atlasPer = per; this.rows = list.length;
+    const RW = Math.max(...list.map((e) => e._px[2])) * ANGLES, RH = Math.max(...list.map((e) => e._px[3]));
+    const r = this.renderer, prev = { target: r.getRenderTarget(), autoClear: r.autoClear, color: r.getClearColor(new THREE.Color()), alpha: r.getClearAlpha(), scissor: r.getScissorTest() };
+    r.autoClear = false;
     const copy = rowCopier();
-    this.atlasSize = [W, H];
     const scene = new THREE.Scene();
     const hemi = new THREE.HemisphereLight(lights?.hemi?.color || 0xffffff, lights?.hemi?.groundColor || 0x666655, lights?.hemi?.intensity ?? 1.2);
     const sun = new THREE.DirectionalLight(lights?.sun?.color || 0xffffff, lights?.sun?.intensity ?? 1.6);
@@ -460,39 +497,89 @@ export class TreeEngine {
     const ws = this.worldScene;
     if (ws?.environment) { scene.environment = ws.environment; scene.environmentIntensity = ws.environmentIntensity ?? 1; }
     const sunDir = lights?.sun ? lights.sun.position.clone().sub(lights.sun.target.position).normalize() : new THREE.Vector3(.3, .8, .4).normalize();
+    const cam = new THREE.OrthographicCamera(-1, 1, 1, 0, .1, 400);
+    /**
+     * [tree-depth 3 Dec] One pass of photos into one atlas (the colour, the normals and the depth were three copies of
+     * this loop): every entry from ANGLES sides, a row at a time in a small target, each row copied into the atlas at
+     * `f` × the layout's size. o: { f, rt (the atlas's options), samples, clear: [hex, alpha], mat(im) → material,
+     * before(e), after(e, rowRT, cw, ch) }.
+     */
+    const pass = (o) => {
+      const atlas = new THREE.WebGLRenderTarget(Math.round(W * o.f), Math.round(H * o.f), { generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false, ...o.rt });
+      if (o.rt?.format) r.initRenderTarget?.(atlas);   // (its storage made now, with its mip levels: the row copies turn mipmaps off until the last)
+      const rw = Math.round(RW * o.f), rh = Math.round(RH * o.f);
+      const row = new THREE.WebGLRenderTarget(rw, rh, { generateMipmaps: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, samples: o.samples || 0, ...(o.rt?.format ? { format: o.rt.format } : {}) });
+      if (o.srgb) atlas.texture.colorSpace = row.texture.colorSpace = THREE.SRGBColorSpace;
+      r.setClearColor(o.clear[0], o.clear[1]);
+      list.forEach((e, i) => {
+        const cw = Math.round(e._px[2] * o.f), ch = Math.round(e._px[3] * o.f), { half, top } = e.imp;
+        r.setRenderTarget(row); r.setScissorTest(false); r.setViewport(0, 0, rw, rh); r.clear(); r.setScissorTest(true);
+        const g = [];
+        for (const im of e.pools[0]) { const m = new THREE.Mesh(im.geometry, o.mat(im)); g.push(m); scene.add(m); }
+        o.before?.(e);
+        cam.left = -half; cam.right = half; cam.top = top; cam.bottom = 0; cam.updateProjectionMatrix();
+        for (let k = 0; k < ANGLES; k++) {
+          const a = k / ANGLES * Math.PI * 2;
+          cam.position.set(Math.sin(a) * 200, 0, Math.cos(a) * 200); cam.lookAt(0, 0, 0);
+          // the light keeps its place in the world: the tree turns, not the sun (one angle's photo is one side lit)
+          sun.position.copy(sunDir).multiplyScalar(100);
+          r.setViewport(k * cw, 0, cw, ch); r.setScissor(k * cw, 0, cw, ch);
+          r.render(scene, cam);
+        }
+        for (const m of g) scene.remove(m);
+        o.after?.(e, row, cw, ch, rw);
+        copy(r, row.texture, atlas, Math.round(e._px[1] * o.f), ch, i === list.length - 1, Math.round(e._px[0] * o.f), ANGLES * cw, [0, 0, ANGLES * cw / rw, ch / rh]);
+      });
+      row.dispose();
+      return atlas;
+    };
+    // [render wave 4, S7x] each entry's silhouette (its photos' covered texels, read back per row): the card's outline
+    // trimmed to it (tree-engine impGeo: five widths up the card), so the empty corners — most of a tree card's lower
+    // half is sky either side of the trunk — aren't drawn and discarded
+    // ([tree-depth 3 Dec] and, idea 6, the photos' mean brightness: lum, linear, over their covered texels)
+    const readRow = (e, row, cw, ch, rw) => {
+      const px = new Uint8Array(rw * ch * 4); r.readRenderTargetPixels(row, 0, 0, rw, ch, px);
+      const band = [0, 0, 0, 0]; let lum = 0, n = 0, cov = 0;
+      const lin = (v) => Math.pow(v / 255, 2.2);
+      for (let y = 0; y < ch; y += 2) {
+        const b = Math.min(3, Math.floor(y / ch * 4));
+        for (let x = 0; x < ANGLES * cw; x += 2) {
+          const k = (y * rw + x) * 4; if (px[k + 3] < 6) continue;
+          cov++;
+          const w = Math.abs((x % cw + .5) / cw - .5) * 2; if (w > band[b]) band[b] = w;
+          if (px[k + 3] > 200) { lum += .2126 * lin(px[k]) + .7152 * lin(px[k + 1]) + .0722 * lin(px[k + 2]); n++; }
+        }
+      }
+      const m = .06;
+      e.imp.hull = [band[0], Math.max(band[0], band[1]), Math.max(band[1], band[2]), Math.max(band[2], band[3]), band[3]].map((w) => Math.min(1, w + m));
+      e.imp.lum = n ? lum / n : 0; e.imp.cover = cov / Math.max(1, Math.ceil(ch / 2) * Math.ceil(ANGLES * cw / 2));
+    };
     const woodM = decorateTreeMaterial(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95 }), { uTime: { value: 0 } });
     const leafM = leafMaterial(this.leafTexture, false, true);
-    const r = this.renderer, prev = { target: r.getRenderTarget(), autoClear: r.autoClear, color: r.getClearColor(new THREE.Color()), alpha: r.getClearAlpha(), scissor: r.getScissorTest() };
-    r.setClearColor(0x000000, 0); r.autoClear = false;
-    const cam = new THREE.OrthographicCamera(-1, 1, 1, 0, .1, 400);
-    list.forEach((e, row) => {
-      const cs = e._px[2];
-      r.setRenderTarget(rowRT); r.setScissorTest(false); r.setViewport(0, 0, RW, cell); r.clear(); r.setScissorTest(true);
-      const t = e.pools[0], g = [], b = e.box, half = Math.max(-b.min.x, b.max.x, -b.min.z, b.max.z) * 1.02, top = b.max.y * 1.01;
-      for (const im of t) { const m = new THREE.Mesh(im.geometry, im.material.map ? leafM : im.material.userData.orig || woodM); g.push(m); scene.add(m); }
-      e.imp = { row, half, top }; leafM.userData.teCrown.value = half;
-      cam.left = -half; cam.right = half; cam.top = top; cam.bottom = 0; cam.updateProjectionMatrix();
-      for (let k = 0; k < ANGLES; k++) {
-        const a = k / ANGLES * Math.PI * 2, D = 200;
-        cam.position.set(Math.sin(a) * D, 0, Math.cos(a) * D); cam.lookAt(0, 0, 0);
-        // the light keeps its place in the world: the tree turns, not the sun (one angle's photo is one side lit)
-        sun.position.copy(sunDir).multiplyScalar(100);
-        r.setViewport(k * cs, 0, cs, cs); r.setScissor(k * cs, 0, cs, cs);
-        r.render(scene, cam);
-      }
-      for (const m of g) scene.remove(m);
-      e.imp.hull = hullOf(e, cs);
-      copy(r, rowRT.texture, rt, e._px[1], cs, row === list.length - 1, e._px[0], ANGLES * cs, [0, 0, ANGLES * cs / RW, cs / cell]);
-    });
-    rowRT.dispose();
+    // (laptops and desktops: the photos taken with 4× MSAA — smoother leaf edges in the atlas, so a near card's
+    //  crown isn't a staircase of texels: user, 24 Nov)
+    // [evidence 27 Nov] the photos are taken a row at a time in a small target (with the MSAA and the depth buffer the
+    // drawing needs) and each row copied into the atlas, which keeps neither; the mipmaps are built once, not per photo
+    // (both stored sRGB-encoded — the hardware encodes on write and decodes on read, the same 4 bytes a texel: as linear
+    //  8-bit, a crown's shaded leaves had ~10 of 255 levels, blotchy and banded, its blue a handful of steps)
+    const rt = pass({ f: sC, samples: mobile ? 0 : 4, srgb: true, clear: [0x000000, 0], mat: (im) => im.material.map ? leafM : im.material.userData.orig || woodM,
+      before: (e) => { leafM.userData.teCrown.value = e.imp.half; }, after: readRow });
+    const [aW, aH] = [rt.width, rt.height];
+    this.atlasSize = [aW, aH];
+    // [tree-depth 3 Dec] (idea 6, a map that asks: evenSpecies) the species' photos brought part-way to one brightness —
+    // the square root of the way to the trees' median, within ±~18 % — so a dark hemlock and a pale birch keep their
+    // character but a stand of mixed kinds doesn't read as a patchwork; applied to the tree's tint, so its card and its
+    // grown model change together (card-match.js then matches them as before)
+    if (this.evenSpecies) {
+      const lums = list.filter((e) => !small(e) && e.imp.lum > 0).map((e) => e.imp.lum).sort((a, b) => a - b), med = lums[lums.length >> 1] || 0;
+      for (const e of this.entries) e.lumGain = med && e.imp?.lum > 0 && !small(e) ? Math.min(1.18, Math.max(.85, Math.sqrt(med / e.imp.lum))) : 1;
+    }
     // [fidelity step 6] the impostors' normals (laptops and desktops): every photo again at half size, each texel the
     // tree's own normal (its frame, unturned) — so a card turned to its tree's rotation is lit for the sun where it
     // really is, not where it was in the photo (a turned tree had its lit side turned with it); phones keep the photos
     let rtN = null, rtD = null;
     if (!mobile) {
-      const cN = Math.max(32, cell >> 1);
-      rtN = new THREE.WebGLRenderTarget(cN * ANGLES * cols, cN * per, { generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false });
-      const rowN = new THREE.WebGLRenderTarget(cN * ANGLES, cN, { generateMipmaps: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
+      const cN = Math.max(32, cell >> 1), fN = this.fitCells ? sC / 2 : cN / cell;
       const NV = 'varying vec3 vN; varying vec2 vUv; void main() { vN = normalize(mat3(modelMatrix) * normal); vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }';
       const woodN = new THREE.ShaderMaterial({ vertexShader: NV, fragmentShader: 'varying vec3 vN; varying vec2 vUv; void main() { gl_FragColor = vec4(normalize(vN) * .5 + .5, 0.); }' });
       const NVC = `${CARD_PARS} varying vec3 vN; varying vec2 vUv; void main() { vN = normalize(mat3(modelMatrix) * normal); vUv = uv; vec4 mvPosition = modelViewMatrix * vec4(position, 1.); gl_Position = projectionMatrix * mvPosition; ${CARD_OPEN} }`;
@@ -500,34 +587,15 @@ export class TreeEngine {
         fragmentShader: 'uniform sampler2D map; varying vec3 vN; varying vec2 vUv; void main() { if (texture2D(map, vUv).a < .45) discard; vec3 n = normalize(vN) * (gl_FrontFacing ? 1. : -1.); gl_FragColor = vec4(n * .5 + .5, 1.); }' });
       // [tree-match 29 Nov] the alpha a leaf mask: leaves (and the empty sky round them) 1, wood 0 — the cards' canopy
       // light is the leaves' only (impostor-material.js)
-      r.setClearColor(0x8080ff, 1);
-      list.forEach((e, row) => {
-        const csN = e._q < 0 ? cN : cN / 2;
-        r.setRenderTarget(rowN); r.setScissorTest(false); r.setViewport(0, 0, cN * ANGLES, cN); r.clear(); r.setScissorTest(true);
-        const t = e.pools[0], g = [], { half, top } = e.imp;
-        for (const im of t) { const m = new THREE.Mesh(im.geometry, im.material.map ? leafN : woodN); g.push(m); scene.add(m); }
-        cam.left = -half; cam.right = half; cam.top = top; cam.bottom = 0; cam.updateProjectionMatrix();
-        for (let k = 0; k < ANGLES; k++) {
-          const a = k / ANGLES * Math.PI * 2;
-          cam.position.set(Math.sin(a) * 200, 0, Math.cos(a) * 200); cam.lookAt(0, 0, 0);
-          r.setViewport(k * csN, 0, csN, csN); r.setScissor(k * csN, 0, csN, csN);
-          r.render(scene, cam);
-        }
-        for (const m of g) scene.remove(m);
-        const f = cN / cell;   // (the normal atlas: the same layout at half size)
-        copy(r, rowN.texture, rtN, e._px[1] * f, csN, row === list.length - 1, e._px[0] * f, ANGLES * csN, [0, 0, ANGLES * csN / (cN * ANGLES), csN / cN]);
-      });
-      rowN.dispose(); woodN.dispose(); leafN.dispose();
-      // [tree-depth 3 Dec] each photo's depth (laptops and desktops, a map that asks: depthCards): the same layout at
-      // half size, two bytes a texel — how far each texel's surface stands in front of (> .5) or behind (< .5) the card's
-      // own plane through the trunk, over the crown's half width. The card moves its pixel along the view ray by that
-      // and writes the depth (impostor-material.js), so a crown stands in the depth buffer as a solid
+      rtN = pass({ f: fN, clear: [0x8080ff, 1], mat: (im) => im.material.map ? leafN : woodN });
+      woodN.dispose(); leafN.dispose();
+      // [tree-depth 3 Dec] each photo's depth (laptops and desktops, a map that asks: depthCards): how far each texel's
+      // surface stands in front of (> .5) or behind (< .5) the card's own plane through the trunk, over the crown's half
+      // width. The card moves its pixel along the view ray by that and writes the depth (impostor-material.js), so a
+      // crown stands in the depth buffer as a solid. Two bytes a texel: R the depth × coverage, G the coverage — so the
+      // filtering and the mips average only covered texels (the card divides them back out); at half size, or with
+      // `shape` at full size, where G is the card's outline
       if (this.depthCards) {
-        // (two bytes a texel: R the depth × coverage, G the coverage — so the filtering and the mips average only covered
-        //  texels: the card divides them back out)
-        rtD = new THREE.WebGLRenderTarget(cN * ANGLES * cols, cN * per, { format: THREE.RGFormat, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false });
-        r.initRenderTarget?.(rtD);   // (its storage made now, with its mip levels: the row copies below turn mipmaps off until the last)
-        const rowD = new THREE.WebGLRenderTarget(cN * ANGLES, cN, { format: THREE.RGFormat, generateMipmaps: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
         const uHalf = { value: 1 };
         // (the bake camera stands 200 m out on the axis: a texel's distance from the trunk's plane is 200 − its view depth)
         const DF = 'uniform float uHalf; varying float vZ; void main() { gl_FragColor = vec4(clamp((200. + vZ) / uHalf * .5 + .5, 0., 1.), 1., 0., 1.); }';
@@ -535,31 +603,17 @@ export class TreeEngine {
         const leafD = new THREE.ShaderMaterial({ uniforms: { uHalf, map: { value: this.leafTexture } }, side: THREE.DoubleSide,
           vertexShader: `${CARD_PARS} varying float vZ; varying vec2 vUv; void main() { vUv = uv; vec4 mvPosition = modelViewMatrix * vec4(position, 1.); gl_Position = projectionMatrix * mvPosition; ${CARD_OPEN} vZ = mvPosition.z; }`,
           fragmentShader: 'uniform float uHalf; uniform sampler2D map; varying float vZ; varying vec2 vUv; void main() { if (texture2D(map, vUv).a < .45) discard; gl_FragColor = vec4(clamp((200. + vZ) / uHalf * .5 + .5, 0., 1.), 1., 0., 1.); }' });
-        r.setClearColor(0x000000, 0);   // (empty texels: no coverage, no depth)
-        list.forEach((e, row) => {
-          const csN = e._q < 0 ? cN : cN / 2;
-          r.setRenderTarget(rowD); r.setScissorTest(false); r.setViewport(0, 0, cN * ANGLES, cN); r.clear(); r.setScissorTest(true);
-          const t = e.pools[0], g = [], { half, top } = e.imp;
-          uHalf.value = half;
-          for (const im of t) { const m = new THREE.Mesh(im.geometry, im.material.map ? leafD : woodD); g.push(m); scene.add(m); }
-          cam.left = -half; cam.right = half; cam.top = top; cam.bottom = 0; cam.updateProjectionMatrix();
-          for (let k = 0; k < ANGLES; k++) {
-            const a = k / ANGLES * Math.PI * 2;
-            cam.position.set(Math.sin(a) * 200, 0, Math.cos(a) * 200); cam.lookAt(0, 0, 0);
-            r.setViewport(k * csN, 0, csN, csN); r.setScissor(k * csN, 0, csN, csN);
-            r.render(scene, cam);
-          }
-          for (const m of g) scene.remove(m);
-          const f = cN / cell;
-          copy(r, rowD.texture, rtD, e._px[1] * f, csN, row === list.length - 1, e._px[0] * f, ANGLES * csN, [0, 0, ANGLES * csN / (cN * ANGLES), csN / cN]);
-        });
-        rowD.dispose(); woodD.dispose(); leafD.dispose();
+        rtD = pass({ f: shape ? 1 : fN, rt: { format: THREE.RGFormat }, samples: shape ? 4 : 0, clear: [0x000000, 0], mat: (im) => im.material.map ? leafD : woodD, before: (e) => { uHalf.value = e.imp.half; } });
+        woodD.dispose(); leafD.dispose();
       }
     }
-    this.normAtlas = rtN; this.depthAtlas = rtD; this.bakeSun = sunDir.clone();
+    this.normAtlas = rtN; this.depthAtlas = rtD; this.shapeFromDepth = shape; this.bakeSun = sunDir.clone();
     r.setScissorTest(prev.scissor); r.autoClear = prev.autoClear; r.setClearColor(prev.color, prev.alpha); r.setRenderTarget(prev.target);
     const sz = new THREE.Vector2(); r.getSize(sz); r.setViewport(0, 0, sz.x, sz.y);
     woodM.dispose(); leafM.dispose(); copy.dispose();
+    const bytes = (t, b) => t ? t.width * t.height * b * 1.34 : 0;
+    this.atlasMB = Math.round((bytes(rt, 4) + bytes(rtN, 4) + bytes(rtD, 2)) / 1e5) / 10;
+    this.atlasCover = Math.round(list.reduce((a, e) => a + (e.imp.cover || 0) * e._px[2] * e._px[3], 0) / list.reduce((a, e) => a + e._px[2] * e._px[3], 0) * 1000) / 1000;
     this.atlas = rt;
     // the card: a unit quad standing on its base, turned to the camera about its vertical axis in the shader
     // ([render wave 4, S7x] five rungs up the card, each trimmed in the shader to the entry's silhouette there)
@@ -569,14 +623,14 @@ export class TreeEngine {
     // each row's place in the atlas (x, y, cell w, cell h: of the atlas's size) and its card's five widths (× its half)
     const LT = new Float32Array(this.rows * 3 * 4);
     for (const e of list) {
-      const [x, y, c] = e._px, h = e.imp.hull || [1, 1, 1, 1, 1], o = e.imp.row * 12;
-      LT.set([x / W, y / H, c / W, c / H, h[0], h[1], h[2], h[3], h[4], 0, 0, 0], o);
+      const [x, y, cw, ch] = e._px, h = e.imp.hull || [1, 1, 1, 1, 1], o = e.imp.row * 12;
+      LT.set([x / W, y / H, cw / W, ch / H, h[0], h[1], h[2], h[3], h[4], 0, 0, 0], o);
     }
     this.atlasRects = new THREE.DataTexture(LT, 3, this.rows, THREE.RGBAFormat, THREE.FloatType);
     this.atlasRects.minFilter = this.atlasRects.magFilter = THREE.NearestFilter; this.atlasRects.needsUpdate = true;
     this.impGeo = geo; this.impCap = 0;
     const [b0, b1] = [this.b0, this.b1];
-    this.impMat = impostorMaterial(rt.texture, this.rows, W, H, this);   // [review 27 Nov] vegetation/impostor-material.js
+    this.impMat = impostorMaterial(rt.texture, this.rows, aW, aH, this);   // [review 27 Nov] vegetation/impostor-material.js
     // ([tree-depth] this.angles, this.depthAtlas and this.blue ride along in `this`: impostor-material.js reads them)
     this.impMesh = new THREE.Mesh(geo, this.impMat);
     this.impMesh.frustumCulled = false; this.impMesh.name = 'Trees (impostors)';
@@ -602,7 +656,9 @@ export class TreeEngine {
     // no swap dissolve (the tile's own fade-in kept).
     const vs = src.vertexShader.replace(anchor('#include <fog_pars_vertex>'), '').replace(anchor('#include <fog_vertex>'), '')
       .replace(anchor('vKeep = (iS.y > 2.5 ? 1. - k : iS.y > 1.5 ? k : 1.) *'), 'vKeep = 1. *')
-      .replace(anchor('if (iS.y < .5 || iS.y > 3.5 ||'), 'if (iS.y < .5 ||');
+      .replace(anchor('if (iS.y < .5 || iS.y > 3.5 ||'), 'if (iS.y < .5 ||')
+      // ([tree-depth] the far thinning measured from the camera, not from the light: every tree casts)
+      .replace(/vKeep \*= smoothstep\(-\.04, 0\., teJ[^\n]*\[thin far\]/, '');
     this.impMesh.customDepthMaterial = new THREE.ShaderMaterial({
       uniforms: src.uniforms, vertexShader: vs,
       fragmentShader: /* glsl */`
@@ -765,7 +821,7 @@ export class TreeEngine {
     for (const t of trees) {
       const e = this.index.get(`${t.sp}:${t.v || 0}`); if (!e) continue;
       const j = treeJitter(t.x, t.z);
-      list.push({ ...t, e, ik: -1, j0: (j - .5) * 2 * FADE[0], j1: (j - .5) * 2 * FADE[1], sy: t.sy ?? t.s, tint: t.tint ?? 1, r: Math.max(e.box.max.x - e.box.min.x, e.box.max.z - e.box.min.z) * .5 * t.s, h: e.box.max.y * (t.sy ?? t.s) });
+      list.push({ ...t, e, ik: -1, j0: (j - .5) * 2 * FADE[0], j1: (j - .5) * 2 * FADE[1], sy: t.sy ?? t.s, tint: (t.tint ?? 1) * (e.lumGain || 1), r: Math.max(e.box.max.x - e.box.min.x, e.box.max.z - e.box.min.z) * .5 * t.s, h: e.box.max.y * (t.sy ?? t.s) });
     }
     // a tile that comes while the ride is under way dissolves in (its impostors; the first tiles are there at once)
     this._born.set(key, this._started && this.uTime.value > 3 ? this.uTime.value : -99);
@@ -798,6 +854,20 @@ export class TreeEngine {
     return Math.sqrt(best);
   }
 
+  /** [tree-depth] (sizeBands) the drawing buffer's height over 1080 px, within RES_K. */
+  _resK() {
+    const v = this._rsz ||= new THREE.Vector2(); this.renderer.getDrawingBufferSize?.(v);
+    return v.y > 0 ? Math.min(RES_K[1], Math.max(RES_K[0], v.y / 1080)) : 1;
+  }
+  /** [tree-depth] (sizeBands) the map's typical tree height (m): the median of the loaded trees', found once there are some. */
+  _typicalH() {
+    if (this._href) return this._href;
+    const hs = [];
+    for (const list of this.tiles.values()) for (let i = 0; i < list.length; i += 3) if (!list[i].e.nearOnly) hs.push(list[i].h);
+    if (hs.length < 50) return 16;
+    hs.sort((a, b) => a - b);
+    return (this._href = hs[hs.length >> 1]);
+  }
   /** Re-sort the trees round the camera when it has moved STEP m or turned ~3.5°; impostors when tiles changed. */
   tick(camera) {
     this.impMat.uniforms.uNow.value = this.uTime.value;
@@ -833,7 +903,13 @@ export class TreeEngine {
     // (the stutter, 23 Nov: every re-sort walked every tree on the map — 65–90 k, every 2.5 m of riding: tens of ms.
     //  A tile wholly past the mid band whose trees are all settled cards is skipped: nothing in it can change)
     const cor = this.corridor && this.nearM > 0, NBR = cor ? this.nearM * REACH : this.nearM;
-    const farEdge = Math.max(b1 * (TREES_2D ? 1.6 : 1), NBR * 1.3) + FADE[1] + HYST + 10;   // (2D: the shrubs reach past the mid band)
+    // [tree-depth 3 Dec] (idea 5, sizeBands) a tree swaps by its size on screen, not one distance for all: its near band
+    // × its height over the map's typical tree (a giant's grown model from farther, a sapling's nearer), × the screen's
+    // height over 1080 px (a big screen shows a card's texels from farther) — each within limits. Trees only: the
+    // understory keeps its own short ring (sized by height, the shrubs swapped to cards at ~27 m, and their cards read
+    // bigger and redder than their models there — a sumac's: card-match.js doesn't cover the understory)
+    const sz = this.sizeBands && this.nearM > 0, resK = sz ? this._resK() : 1, href = sz ? this._typicalH() : 1;
+    const farEdge = Math.max(b1 * (TREES_2D ? 1.6 : 1), NBR * 1.3 * (sz ? SIZE_K[1] * resK : 1)) + FADE[1] + HYST + 10;   // (2D: the shrubs reach past the mid band)
     for (const list of this.tiles.values()) {
       const bb = list._bb || (list._bb = tileBounds(list));
       if (list._settled && bb && now > list._settled) { const ex = Math.max(0, Math.abs(cx - bb.cx) - bb.hx), ez = Math.max(0, Math.abs(cz - bb.cz) - bb.hz); if (ex * ex + ez * ez > farEdge * farEdge) continue; }
@@ -851,7 +927,7 @@ export class TreeEngine {
         // ([zwift-look] the near band: inside it the grown model, its own distance jittered ± a fifth of the band)
         // ([test ride 28 Nov] with a corridor: only beside the road ridden, out to REACH × the band — see CORRIDOR_M;
         //  the understory keeps its short ring)
-        const NB = t.e.nearOnly ? this.nearM : NBR, dn = d - t.j0 * NB / 90;
+        const NB = (t.e.nearOnly ? this.nearM : NBR) * (sz && !t.e.nearOnly ? Math.min(SIZE_K[1], Math.max(SIZE_K[0], t.h / href)) * resK : 1), dn = d - t.j0 * NB / 90;
         let inBand = NB > 0 && dn < (t.e.nearOnly ? NB * .75 : NB) + (cur === 0 ? HYST : -HYST);
         if (inBand && cor && !t.e.nearOnly) inBand = this._corridorD(t.x, t.z) < CORRIDOR_M + (cur === 0 ? HYST : -HYST);
         if (inBand && this.nearMarked && !t.e.nearOnly && !t.near) inBand = false;   // [osn-v2a]

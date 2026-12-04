@@ -1,6 +1,6 @@
 // The canopy sky light effect: the forest floor sees less of the sky the more crowns stand over it
 // (toolbox/atmosphere/canopy-light.js — a geometric-optical gap model, exp(−k × crown cover)). It reads the world's tree
-// engine(s), redraws its 2 km gap map as the camera moves on (or the trees change), and turns the shared uniforms on.
+// engine(s), redraws its 3.8 km gap map as the camera moves on (or the trees change), and turns the shared uniforms on.
 // Drawn by every material the baked lighting patches (a map with baked light: CNY first — user, 3 Dec 2026).
 // Options: { k: .9 (how fast the light falls with cover), strength: .85 (0–1), floor: .32 (the least sky light left) }.
 import { CanopyLight } from '../atmosphere/canopy-light.js';
