@@ -153,15 +153,21 @@ const AUTOMATED = (() => { try { return !!globalThis.navigator?.webdriver; } cat
 /**
  * Adaptive quality. Feed it each frame's time and it walks one ladder, a few seconds between moves:
  *   level 0  full resolution
- *   1..3     render scale 0.9, 0.8, 0.7
- *   4        + a nearer horizon (fewer tiles, less vegetation: onLevel)
- *   5        + a shorter shadow reach
+ *   1..5     render scale 0.9, 0.8, 0.7, 0.6, 0.5 ([res, 4 Dec] user: "auto resolution drop to 50%" — was 0.7 at most)
+ *   6        + a nearer horizon (fewer tiles, less vegetation: onLevel; HORIZON_LEVEL)
+ *   7        + a shorter shadow reach
+ * setForced(scale): [res, 4 Dec] (user: "allow forced resolution selection … toggle to disable auto-resolution") a fixed
+ * render scale, the ladder off; setForced(null) gives it back.
  * Two kinds of sample:
  *   work time (the GPU timer's ms per frame): down past 85 % of the budget, up below 60 %
  *   frame interval (no timer: vsync quantises it, so it reads ~the budget when all is well): down when frames are
  *   missed (the average past 120 % of the budget), up again after 15 s of steady frames
  * The budget is the tier's frame time, or the frame-rate cap's (setTarget: the battery saver's 30 fps).
  */
+export const RES_LADDER = [1, .9, .8, .7, .6, .5, .5, .5];
+export const HORIZON_LEVEL = 6;
+/** The resolutions the More graphics menu offers when auto resolution is off. */
+export const RES_CHOICES = [1, .9, .8, .7, .6, .5];
 export class QualityGovernor {
   constructor({ quality = 'balanced', onScale = () => {}, onLevel = () => {}, enabled = !AUTOMATED } = {}) {
     this.tierMs = tierOf(quality).frameMs; this.capMs = 0; this.onScale = onScale; this.onLevel = onLevel; this.enabled = enabled;
@@ -173,22 +179,32 @@ export class QualityGovernor {
     this.hold = 15; this._betterAt = -Infinity; this.t = 0;
   }
   get budget() { return Math.max(this.tierMs, this.capMs); }
-  get scale() { return [1, .9, .8, .7, .7, .7][this.level]; }
+  get scale() { return this.forced ?? RES_LADDER[this.level]; }
+  /** A fixed render scale (0.5–1), or null: the ladder decides. Calls onScale when the scale changes. */
+  setForced(scale) {
+    const f = scale == null || !(scale > 0) ? null : Math.max(.5, Math.min(1, +scale));
+    if (f === (this.forced ?? null)) return;
+    const was = this.scale, level = this.level;
+    this.forced = f;
+    if (f != null) { this.level = 0; this.since = 0; this.frames = 0; }   // (the ladder starts again from the top when given back)
+    if (this.scale !== was) this.onScale(this.scale);
+    if (this.level !== level) this.onLevel(this.level);
+  }
   setQuality(quality) { this.tierMs = tierOf(quality).frameMs; }
   /** A frame-rate cap (fps; 0: none): the interval the frames are meant to take. */
   setTarget(fps) { this.capMs = fps > 0 ? 1000 / fps : 0; }
   /** ms: this frame's time; dt: seconds since the last call; interval: ms is the frame interval, not work time. */
   sample(ms, dt, interval = false) {
-    if (!this.enabled || !(ms > 0) || ms > 500) return;   // (a stall — a tab switch, a load — says nothing)
+    if (!this.enabled || this.forced != null || !(ms > 0) || ms > 500) return;   // (a stall — a tab switch, a load — says nothing)
     this.frames++; this.since += dt; this.t += dt;
     this.avg = this.frames < 10 ? ms : this.avg * .95 + ms * .05;
     if (this.since < 3) return;
     const b = this.budget;
     let next = this.level;
     if (interval) {
-      if (this.avg > b * 1.2 && this.level < 5) next++;
+      if (this.avg > b * 1.2 && this.level < RES_LADDER.length - 1) next++;
       else if (this.avg < b * 1.08 && this.level > 0 && this.since > this.hold) next--;
-    } else if (this.avg > b * .85 && this.level < 5) next++;
+    } else if (this.avg > b * .85 && this.level < RES_LADDER.length - 1) next++;
     else if (this.avg < b * .6 && this.level > 0 && this.since > this.hold / 5) next--;   // (3 s, longer after failed retries)
     if (next === this.level) return;
     if (next > this.level && this.t - this._betterAt < 30) this.hold = Math.min(600, this.hold * 4);   // (the last step back to sharper didn't hold)

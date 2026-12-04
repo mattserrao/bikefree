@@ -318,6 +318,10 @@
               <label>Draw distance
                 <select id="pDistance"><option value="0.7">Near</option><option value="1">Normal</option><option value="1.3">Far</option></select>
               </label>
+              <label class="gfx-check" title="Lowers the resolution (to 50%) when frames run slow, raises it again when they don't"><input type="checkbox" id="pAutoRes"> Auto resolution</label>
+              <label>Resolution
+                <select id="pRes"><option value="1">100%</option><option value="0.9">90%</option><option value="0.8">80%</option><option value="0.7">70%</option><option value="0.6">60%</option><option value="0.5">50%</option></select>
+              </label>
               <label>Tree density
                 <select id="pTrees"><option value="0.6">Sparse</option><option value="1">Normal</option><option value="1.4">Dense</option></select>
               </label>
@@ -331,7 +335,7 @@
               <label class="gfx-check" title="Smoother edges over several frames: softer, can trail a little"><input type="checkbox" id="pTaa"> Temporal AA</label>
               <label class="gfx-check" title="A slight streak at the edges of the screen above ~25 mph"><input type="checkbox" id="pMotionBlur"> Motion blur</label>
             </div>
-            <p class="gfx-hint">Battery saver: 30 fps at 75% resolution. Tree density applies to scenery as it loads. Post effects (contact shading, bloom) run on High on laptops and desktops. Temporal AA (off by default) smooths edges over several frames.</p>
+            <p class="gfx-hint">Battery saver: 30 fps at 75% resolution. Auto resolution goes as low as 50% when frames run slow; turn it off to keep the resolution you choose. Tree density applies to scenery as it loads. Post effects (contact shading, bloom) run on High on laptops and desktops. Temporal AA (off by default) smooths edges over several frames.</p>
           </details>
           <p class="gfx-note" id="pGfxNote" hidden></p>
           <p class="gfx-note bug-line" id="pBugLine" hidden></p>
