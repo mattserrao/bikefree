@@ -2532,6 +2532,17 @@ Review: Project doc `claude/layering-review-2026-12-04.md`. CNY turns on the one
 - Look: before/after renders match except the planar mirror (now screen-space). The sunbeams come and go between still renders by timing (they fade in over 3 s after each placement), not by these changes.
 - Also merged: `canal-edge-fix` (PR #126) so the test build shows CNY's canal edge fixed.
 
+### Culling what's off screen (culling review 1–6) — branch `tree-depth-test` (every map) *(user, 4 Dec: "Review the non-screen-culled areas and propose action" → "Proceed")*
+Review: Project doc `claude/culling-review-2026-12-04.md`. One shared test, `toolbox/core/in-view.js` (`inView.frame(camera)` once a frame in each world; `inView.sees(x, y, z, r)`: in the view with 4 m spare, or within a few metres), and one splitter, `toolbox/core/chunk-mesh.js`.
+- [x] **1 — ground cover** (`ground-cover.js`): only the tufts in the view's wedge (half the horizontal field + 28°, all within 4 m), rewritten on a 15° turn as well as a cell crossing.
+- [x] **2 — parked cars** (`traffic.js`): only those within 700 m and in view are written (main pass and shadow map).
+- [x] **3 — the life pools** (`figures/people.js` Crowd.add — every walker, cyclist, rider and spectator crowd built on it; `city/life.js` cars and buses): off-screen figures and vehicles not written.
+- [x] **4 — route-long meshes** (`world.js` road, trail, shoulder ribbons): `chunkAlong` splits them into ~3 km pieces, each with its own bounds (from its own indices: three's computeBoundingSphere reads every shared vertex), culling on. The mesh keeps its identity (the first piece; the rest its children, same material). Junction meshes and the fade ends left whole (small).
+- [x] **5 — Spill** (`tile-builder.js`): culling on (its bounds were already computed).
+- [x] **6 — near tree pools**: the tree engine already tested the view; its "keep everything within 25 m" is now 12 m. Old-growth's near trunks and plants now test the view too, and redraw on an 8° turn.
+- Measured (headless High 1280×720, off-screen triangles at each spot): CNY towpath ground cover 270k → 39k (frame 1.44 → 1.28 M tris); PGH downtown ground cover 125k → 6k (0.96 → 0.85 M); Going-to-the-Sun parked cars 125k (+64k shadow) → 0 and the road 36k culled (1.80 → 1.57 M tris, 161 → 158 draws); Big Sur 0.81 → 0.76 M; Alpe d'Huez road/trail 59k of ~104k culled (1.21 → 1.13 M) for +20 draws (its switchbacks keep several pieces in view). Renders unchanged.
+- [ ] On the M4 Air: GPU timer queries before/after (vertex work only: expect most on the iPhone and in the shadow pass). `BF_NO_LIFE_CULL` / `BF_NO_CHUNK` turn the new tests off for an A/B.
+
 ## Osnabrück (`osnabrueck-test`)
 
 **Goal:** a production-quality route through Osnabrück from the owner's own run (tools/osnabrueck/run.gpx): event day, roads blocked off, a golden autumn afternoon, faithful landmarks.

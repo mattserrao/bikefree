@@ -12,6 +12,7 @@
 // the ground steps down to just under it and eases back up). Anything below the river level is river bed: one
 // water plane at the pool level shows through there.
 import * as THREE from '../../vendor/three.js';
+import { inView } from './toolbox/core/in-view.js';
 import { dayAt, RIDE_DAY, rideFraction } from './toolbox/atmosphere/sun-curve.js';
 import { corridorAlong } from './toolbox/vegetation/tree-engine.js';   // [test ride 28 Nov]
 import { setWind } from './toolbox/atmosphere/wind.js';
@@ -774,6 +775,7 @@ export class GraphWorld {
     this._lastDraw = now;
     this._frames = (this._frames || 0) + 1;
     this.perf?.begin(now);
+    inView.frame(this.camera);   // [cull] the view the life pools test against (core/in-view.js)
     const dt = Math.min(1.0, (now - this._last) / 1000);
     this._last = now;
     const src = this.source ? this.source() : { pos: 0, speed: 0, cadence: 0, riding: false };
@@ -823,7 +825,7 @@ export class GraphWorld {
     const low = this.qualityKey === 'low';
     this._stream(this.camera.position.x, this.camera.position.z, this._preload ? PRELOAD_BUDGET_MS : low ? 3 : BUDGET_MS);
     this.city?.stream(this.camera.position.x, this.camera.position.z, this._preload ? 30 : low ? 2.5 : 4);
-    this.groundCover?.tick(this.camera.position);
+    this.groundCover?.tick(this.camera.position, undefined, this.camera);   // ([culling] the camera: only the tufts in view)
     this.water.position.x = Math.round(this.camera.position.x / 100) * 100;
     this.water.position.z = Math.round(this.camera.position.z / 100) * 100;
     if (!this.baked) { this.sun.position.copy(this.camera.position).addScaledVector(this.sunDir, 5000); this.sun.target.position.copy(this.camera.position); }

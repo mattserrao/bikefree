@@ -948,7 +948,8 @@ export class TreeEngine {
         const inNear = t.tier === 0 || (fading && t.from === 0), inMid = t.tier === 1 || (fading && t.from === 1);
         if (!inNear && !inMid) continue;
         // in view (with a margin, ~8° and a few metres: a turn between re-sorts doesn't uncover gaps), or right beside
-        if (d > 25) { this._sphere.center.set(t.x, t.y + t.h * .5, t.z); this._sphere.radius = Math.max(t.r, t.h * .6) + 4 + d * .14; if (!this._frustum.intersectsSphere(this._sphere)) continue; }
+        if (d > 12) { this._sphere.center.set(t.x, t.y + t.h * .5, t.z);   // ([cull 4 Dec] was 25 m: the trees just behind the camera drawn too)
+          this._sphere.radius = Math.max(t.r, t.h * .6) + 4 + d * .14; if (!this._frustum.intersectsSphere(this._sphere)) continue; }
         const L = lists[t.e.i];
         if (inNear) { L[0].push(t); near++; t._m0 = t.tier === 0 ? (fading ? 2 : 1) : 3; }
         if (inMid) { L[1].push(t); mid++; t._m1 = t.tier === 1 ? (fading ? 2 : 1) : 3; }

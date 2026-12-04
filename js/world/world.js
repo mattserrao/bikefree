@@ -1,6 +1,8 @@
 // The 3D ride view: real terrain + aerial imagery, the road, a pedalling rider, sky and cameras.
 import { cutRouteRibbon, junctionPlan } from './toolbox/city/junction-mesh.js';   // [junctions] (the road's overlay: city.js)
 import * as THREE from '../../vendor/three.js';
+import { inView } from './toolbox/core/in-view.js';
+import { chunkAlong } from './toolbox/core/chunk-mesh.js';
 import { createRenderer, pixelRatioFor, QualityGovernor, teardownWorld, msaaFor, cutoutsLast } from './render-core.js';
 import { litMaterial } from './toolbox/materials/lit.js';
 import { resolveMapDefinition } from './toolbox/map-definition.js';
@@ -829,6 +831,7 @@ export class World {
     this._updatePacer(dt);
 
     this._updateCamera(riderPos, flat, fwd, dt, src.speed || 0);
+    inView.frame(this.camera);   // [cull] the view the life pools test against (core/in-view.js)
     this.terrain.uniforms.uTime.value = now / 1000;
     this.weather?.tick(dt);
     this.effects?.tick(now / 1000, dt);   // [blocks]
@@ -1297,7 +1300,7 @@ function makeRoad(route, index, opts = {}) {
   mesh.receiveShadow = stylized;
   const kinds = route.scene?.city?.routeKinds;
   if (de) mesh.userData.deMarks = marks;   // [osnabrueck] (the city shoulder is cut beside paths by the same stretches)
-  if (!kinds || de) return mesh;   // ([osnabrueck] "de": every stretch's own surface is in the one road material)
+  if (!kinds || de) return chunkAlong(mesh);   // ([cull] in ~3 km pieces, each culled: core/chunk-mesh.js) ([osnabrueck] "de": every stretch's own surface is in the one road material)
   // A city route: streets keep the lane paint; riverfront trails and park paths get a plain,
   // lighter surface with a dashed white centre line.
   const trail = (i) => (kinds.find((k) => route.dist[i] >= k.fromM && route.dist[i] < k.toM) || {}).kind === 'trail';
@@ -1343,6 +1346,7 @@ function makeRoad(route, index, opts = {}) {
     fadeMesh(tmesh, fadeTrailIdx, stylized && route.scene.road?.trail ? (m) => decorateRoad(m, route.scene.road.trail, { widthM: ROAD_WIDTH, repeatM: 24 }) : null, 'Route trail fade');
     group.userData.fades = fade.ends;
   }
+  chunkAlong(mesh); chunkAlong(tmesh);   // [cull] the road and the trail in ~3 km pieces, each culled (core/chunk-mesh.js)
   return group;
 }
 
@@ -1418,9 +1422,8 @@ function makeRibbon(route, index, width, lift, tex, repeatM, offset, widthAt = n
   if (fade) geo.setAttribute('color', new THREE.BufferAttribute(fadeColors(fade.alpha, n), 4));
   const mat = new THREE.MeshLambertMaterial({ map: tex, transparent: true, depthWrite: false, polygonOffset: true, vertexColors: !!fade, ...offset });
   const mesh = new THREE.Mesh(geo, mat);
-  mesh.frustumCulled = false;
   mesh.renderOrder = 1;
-  return mesh;
+  return chunkAlong(mesh);   // [cull] in ~3 km pieces, each culled (core/chunk-mesh.js)
 }
 
 /** Gravel/dirt shoulder that fades into the ground at its outer edges. */

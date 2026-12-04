@@ -414,7 +414,7 @@ export class GraphTileBuilder {
       const attr = new THREE.BufferAttribute(out, size); attr.onUpload(drop); g.setAttribute(name, attr);
     }
     g.computeBoundingSphere(); g.computeBoundingBox();
-    const m = new THREE.Mesh(g, this.mats.spill); m.name = 'Spill'; m.receiveShadow = true; m.frustumCulled = false;
+    const m = new THREE.Mesh(g, this.mats.spill); m.name = 'Spill'; m.receiveShadow = true;   // [cull] bounds computed above: culled like any mesh
     this.spillAll = m; this.group.add(m);
   }
 

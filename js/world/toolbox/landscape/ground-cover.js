@@ -18,7 +18,10 @@ import { MeshBuilder } from '../core/mesh-builder.js';
 import { grassCard, CARD } from './grass-cards.js';
 import { due, drain, runSlice } from '../core/jobs.js';
 
-const CELL = 12, STRIDE = 12, BANDS = 1024;   // (a tuft: x, y, z, turn, size, shade, card cell, height, r, g, b — r < 0: the default tint — width)
+const CELL = 12, STRIDE = 12, BANDS = 1024;
+// [culling, 4 Dec] the view's wedge: the camera's horizontal half-angle + VIEW_MARGIN (a turn of up to VIEW_STEP before the
+// list is rewritten stays covered, with room for the chase camera's sway), and every tuft within NEAR_KEEP m round it
+const VIEW_STEP = 15 * Math.PI / 180, VIEW_MARGIN = 28 * Math.PI / 180, NEAR_KEEP = 4;   // (a tuft: x, y, z, turn, size, shade, card cell, height, r, g, b — r < 0: the default tint — width)
 // (1 − smoothstep(d, .55 R, R): the tufts' fade toward the edge of reach — [test ride 28 Nov] spread wider, from .7 R,
 //  so they grow in gradually rather than at a ring)
 const FADE_IN = .55;
@@ -89,7 +92,22 @@ export class GroundCover {
   }
   /** Plant the cells that came within reach (sliced: _planter), let go of the ones that left; rewrite the instances
    *  once the new ones are in. A jump (the start, a teleport: more than one cell) plants everything at once. */
-  tick(cam, ms = this.sliceMs) {
+  tick(cam, ms = this.sliceMs, view = null) {
+    // [culling, 4 Dec] (Project doc claude/culling-review-2026-12-04.md, item 1) with the camera (`view`), only the tufts
+    // in its view's wedge are written: the list is rewritten as the camera turns, not only as it crosses a cell
+    // (74–99 % of the tufts had been drawn off screen — behind and beside the camera, ~125–270k triangles a frame)
+    if (view) {
+      const e = view.matrixWorld.elements, fx = -e[8], fz = -e[10], fl = Math.hypot(fx, fz);
+      if (fl > 1e-4) {
+        const yaw = Math.atan2(fx, fz), V = (this._view ||= { yaw: null, fx: 0, fz: 1, cos: -1 });
+        let dy = V.yaw == null ? Math.PI : Math.abs(yaw - V.yaw); if (dy > Math.PI) dy = 2 * Math.PI - dy;
+        if (dy > VIEW_STEP) {
+          const half = Math.atan(Math.tan((view.fov ?? 60) * Math.PI / 360) * (view.aspect ?? 1.78));
+          V.yaw = yaw; V.fx = fx / fl; V.fz = fz / fl; V.cos = Math.cos(Math.min(Math.PI, half + VIEW_MARGIN));
+          this._dirty = true;
+        }
+      }
+    }
     const ci0 = Math.floor(cam.x / CELL), cj0 = Math.floor(cam.z / CELL);
     if (!this._at || this._at[0] !== ci0 || this._at[1] !== cj0) {
       const jump = !this._at || Math.abs(this._at[0] - ci0) > 1 || Math.abs(this._at[1] - cj0) > 1;
@@ -113,6 +131,7 @@ export class GroundCover {
   }
   /** The instances, far to near, each tuft scaled down toward the edge of reach (no visible edge). */
   _write(cam) {
+    const V = this._view && this._view.cos > -1 ? this._view : null;
     const R = this.radius, live = this._live, D = this._d, C = this._c, K = this._k, B = this._band, O = this._order, cnt = this._count, cap = this.capacity;
     live.length = 0;
     let N = 0;
@@ -121,6 +140,8 @@ export class GroundCover {
       for (let k = 0; k < tf.length && N < cap; k += STRIDE) {
         const dx = tf[k] - cam.x, dz = tf[k + 2] - cam.z, d = Math.sqrt(dx * dx + dz * dz);
         if (fadeAt(d, R) <= .02) continue;
+        // ([culling] outside the view's wedge — its half-width plus VIEW_MARGIN, everything within NEAR_KEEP m kept)
+        if (V && d > NEAR_KEEP && (dx * V.fx + dz * V.fz) < V.cos * d) continue;
         D[N] = d; C[N] = ci; K[N] = k; N++;
       }
     }
