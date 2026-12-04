@@ -219,7 +219,9 @@ export class GraphCity {
     //  the city preset's .25 — map-profile.js)
     this.carKeep = this.profile.carShare ?? 1;
     // ([zwift-look] a map's near band: its trees within ~nearM m drawn as their grown leaf-cluster models, not cards)
-    this.forest = new TreeEngine({ renderer: world.renderer, parent: host.group, quality: world.qualityKey, uTime: this.treeTime, lights: { hemi: world.hemi, sun: world.sun }, kit: this.treeKit, near: (MOBILE ? .6 : 1) * (this.profile.trees?.nearM || 0), scene: world.scene });
+    this.forest = new TreeEngine({ renderer: world.renderer, parent: host.group, quality: world.qualityKey, uTime: this.treeTime, lights: { hemi: world.hemi, sun: world.sun }, kit: this.treeKit, near: (MOBILE ? .6 : 1) * (this.profile.trees?.nearM || 0), scene: world.scene,
+      // [tree-depth 3 Dec] a map's opt-ins (CNY first): depth on the cards, more photos round each tree, the blue-noise swap
+      depthCards: !!this.profile.trees?.depthCards, angles: this.profile.trees?.angles || 0, blue: !!this.profile.trees?.blueDissolve });
   }
 
   /** The land cover's codes (a gzipped file of nx × ny bytes): then the ground shader and landAt have them. */

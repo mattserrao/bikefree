@@ -87,6 +87,8 @@ export async function factories() {
     cityRiverBeyond: () => C.cityRiverMaterial(cu(), { value: 0 }, dt(), [0, 0, 10, 10], [1, 2, 3, 4], dt()),
     cityLamp: () => C.cityLampMaterial({ value: 0 }),
     impostor: async () => { const { impostorMaterial } = await import(`${tb}vegetation/impostor-material.js`); return [true, false].map((msaa) => impostorMaterial(new THREE.Texture(), 5, 1536, 640, { ft: msaa ? .9 : .2, tileIn: msaa ? 1.5 : .35, msaa, normAtlas: null })); },
+    // [tree-depth 3 Dec] CNY's cards: depth written, 16 photos a tree, the blue-noise swap
+    impostorDepth: async () => { const { impostorMaterial } = await import(`${tb}vegetation/impostor-material.js`); return [impostorMaterial(new THREE.Texture(), 5, 1536, 640, { ft: .6, tileIn: 1.5, msaa: true, normAtlas: null, angles: 16, depthAtlas: { texture: new THREE.Texture() }, blue: true })]; },
   });
   for (const [k, g] of Object.entries(opt)) f[k] = g;
   // the bake and the look on top, chained as the worlds chain them

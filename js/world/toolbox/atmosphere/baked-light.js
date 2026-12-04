@@ -41,6 +41,7 @@
 import * as THREE from '../../../../vendor/three.js';
 import { patchShader, anchor } from '../core/shader-patch.js';   // [review 27 Nov]
 import { CANOPY, CANOPY_GLSL } from './canopy-shade.js';
+import { SKY_GAP, SKY_GAP_GLSL } from './canopy-light.js';   // [tree-depth 3 Dec] the canopy sky light
 
 const BAKE_DEFAULTS = {
   cellM: 2.5,           // texel size of the baked maps (m)
@@ -76,7 +77,7 @@ const quadVertex = /* glsl */`
   void main() { vUv = position.xy * .5 + .5; gl_Position = vec4(position.xy, 0., 1.); }`;
 
 /** GLSL for lit materials: uniforms + bfBakedLight() giving (sun visibility, sky-light AO). */
-const BAKE_PARS = CANOPY_GLSL + /* glsl */`
+const BAKE_PARS = CANOPY_GLSL + SKY_GAP_GLSL + /* glsl */`
   uniform sampler2D bfBakeSun;   // R: shadow height from up-sun occluders, G: top of whatever is in this column
   uniform sampler2D bfBakeAO;    // R: ambient occlusion of the top surface
   uniform vec4 bfBakeBox;        // x0, z1, 1/width, 1/depth (m)
@@ -93,6 +94,9 @@ const BAKE_PARS = CANOPY_GLSL + /* glsl */`
     lit *= 1. - cover * .9;
     float ao = mix(texture2D(bfBakeAO, uv).r, 1., smoothstep(0., bfBakeOn.z, y - s.y));
     ao *= 1. - cover * bfBakeOn.w;
+    // [tree-depth 3 Dec] the sky the floor sees through a whole stand (canopy-light.js; 1 where a map hasn't turned it on):
+    // the darker of it and the bake's own cover, not both
+    ao *= min(1., bfSkyGap(w) / max(1. - cover * bfBakeOn.w, .05));
     // [zwift-look] under the crowns near the camera the canopy map decides the sun (dappled, sun flecks through the
     // leaves: canopy-shade.js); the bake's crown blobs give way to it there
     vec2 cn = bfCanopy(w);
@@ -279,7 +283,7 @@ export class BakedLighting {
     const prev = m.onBeforeCompile, prevKey = m.customProgramCacheKey(), u = this.uniforms;
     m.onBeforeCompile = (shader, renderer) => {
       prev.call(m, shader, renderer);
-      Object.assign(shader.uniforms, u, CANOPY);
+      Object.assign(shader.uniforms, u, CANOPY, SKY_GAP);
       const decl = `
           mat3 bfVT = transpose(mat3(viewMatrix));
           vec2 bfBaked = bfBakedLight(bfVT * (-vViewPosition - viewMatrix[3].xyz), normalize(bfVT * normal));`;
@@ -297,7 +301,7 @@ export class BakedLighting {
       shader.fragmentShader = fs.replace(anchor('#include <aomap_fragment>'), `reflectedLight.indirectDiffuse *= bfBaked.y; reflectedLight.indirectSpecular *= bfBaked.y;
           #include <aomap_fragment>`);
     };
-    m.customProgramCacheKey = () => `${prevKey}|bf-baked-2`;
+    m.customProgramCacheKey = () => `${prevKey}|bf-baked-3`;
     m.needsUpdate = true;
   }
 
