@@ -65,7 +65,6 @@
     }
   ],
   "vista": {
-    "note": "[osn-v5] only the cumulus: the soft cloud ring drew 26 separate round blobs (polka dots); the vista kit's four flat-bottomed cartoon heaps, in overlapping groups, read as a sky. No haze, rock or ridge ink.",
     "clouds": { "count": 38, "minM": 5000, "maxM": 13000, "baseM": 1500, "spanM": 1400 }
   },
   "weather": {
