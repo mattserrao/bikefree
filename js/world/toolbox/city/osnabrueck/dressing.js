@@ -26,18 +26,33 @@ export function dressingModels(ctx) {
       const g = local(ALTSTADT_GATE.lat, ALTSTADT_GATE.lon), mid = at(15130), m2 = at(15134);
       const tx = m2.x - mid.x, tz = m2.z - mid.z, tl = Math.hypot(tx, tz) || 1, nx = -tz / tl, nz = tx / tl;
       const side = (g.x - mid.x) * nx + (g.z - mid.z) * nz < 0 ? -1 : 1, hw = 3.5;
-      const edge = [], apron = [];
-      for (let s = 15096; s <= 15164; s += 4) {
-        const a = at(s), b = at(s + 1), dx = b.x - a.x, dz = b.z - a.z, l = Math.hypot(dx, dz) || 1, rx = -dz / l * side, rz = dx / l * side;
-        edge.push({ x: a.x + rx * (hw + .1), y: a.y, z: a.z + rz * (hw + .1), yaw: Math.atan2(dx, dz) });
-        apron.push({ x: a.x + rx * (hw + .2 + 3.0), y: a.y + .035, z: a.z + rz * (hw + .2 + 3.0) });
+      // [pass 3] the forecourt stood .035 m over the route's height, which the ground and the street meshes beside the road reach over: a plain pale strip half
+      // buried. Now every 2 m station takes the highest of the route, the ground across its width and the street, + .1 m; a granite kerb (.24 × .17 m, standing
+      // clear) on the road's side, a second one along the back, a border band of darker setts-grey and the slabs between, a skirt down to the ground on the back edge
+      const apron = [], edge = [], back = [], band = [];
+      const W0 = hw + .2, W1 = W0 + 6.4;
+      for (let s = 15094; s <= 15168; s += 2) {
+        const a = at(s), b = at(s + 1), dx = b.x - a.x, dz = b.z - a.z, l = Math.hypot(dx, dz) || 1, rx = -dz / l * side, rz = dx / l * side, yaw = Math.atan2(dx, dz);
+        let top = a.y;
+        for (let o = hw - .4; o <= W1 + .2; o += 1.4) top = Math.max(top, L.heightAt(a.x + rx * o, a.z + rz * o));
+        const y = top + .1;
+        const pt = (o, yy = y) => ({ x: a.x + rx * o, y: yy, z: a.z + rz * o });
+        apron.push(pt((W0 + .35 + W1) / 2)); edge.push({ ...pt(hw + .12), yaw }); back.push({ ...pt(W1 + .12), yaw, g: L.heightAt(a.x + rx * (W1 + .5), a.z + rz * (W1 + .5)) });
+        band.push(pt(W0 + .75));
       }
-      S.cur.aTS = [11, 0]; S.color(new THREE.Color('#b9b2a4'));
-      ribbon(S, apron, 6.0, 0, 3);
+      S.cur.aTS = [11, 0]; S.color(new THREE.Color('#b4aea1'));
+      ribbon(S, apron, W1 - W0 - .35, 0, 3);
+      S.color(new THREE.Color('#9d988d')); S.cur.aTS = [11, 0];
+      ribbon(S, band.map((q) => ({ ...q, y: q.y + .008 })), .8, 0, 3);                            // a darker band along the kerb: the paving reads from the saddle
       S.cur.aTS = [13, 0]; S.color(new THREE.Color('#aeb0ad'));
-      for (let i = 0; i + 1 < edge.length; i++) {
-        const a = edge[i], b = edge[i + 1], len = Math.hypot(b.x - a.x, b.z - a.z);
-        S.box((a.x + b.x) / 2, a.y - .02, (a.z + b.z) / 2, .24, .17, len + .04, a.yaw);
+      for (const run of [edge, back]) for (let i = 0; i + 1 < run.length; i++) {
+        const a = run[i], b = run[i + 1], len = Math.hypot(b.x - a.x, b.z - a.z), top = Math.max(a.y, b.y);
+        S.box((a.x + b.x) / 2, top - .2, (a.z + b.z) / 2, .24, .26, len + .04, a.yaw);
+      }
+      S.cur.aTS = [0, 0]; S.color(new THREE.Color('#8f8a80'));                                    // the skirt of the back kerb: the paving's edge down to the lawn
+      for (let i = 0; i + 1 < back.length; i++) {
+        const a = back[i], b = back[i + 1], lo = Math.min(a.g, b.g) - .4, top = Math.max(a.y, b.y) - .1;
+        if (top - lo > .2) S.box((a.x + b.x) / 2, lo, (a.z + b.z) / 2, .5, top - lo, Math.hypot(b.x - a.x, b.z - a.z) + .04, a.yaw);
       }
       S.keepOutOf(L.inRouteTube, { whole: true });
       if (S.count) { const mesh = new THREE.Mesh(city.own(S.geometry()), city.kitMaterial); mesh.receiveShadow = true; mesh.name = 'Schoeller gate forecourt'; city.group.add(mesh); }
