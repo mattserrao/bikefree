@@ -790,7 +790,10 @@ export class GraphCity {
       const r1 = hash(seed * 7.13 + 1), r2 = hash(seed * 3.71 + 2), r3 = hash(seed * 9.17 + 3), r4 = hash(seed * 1.93 + 4);
       // ~6% dead (user, 23 Nov): snags in the woods, wet ground, hedgerows and pastures, a few by the road; none in yards or on streets
       const dead = role !== 'yard' && role !== 'street' && role !== 'osm' && (kit.snag || kit.deadpj) && hash(seed * 5.37 + 9) < (this.desert ? .04 : .06);
-      const name = dead ? (this.desert ? 'deadpj' : 'snag') : pick(MIX[role], r1), sp = kit[name];   // (the desert's dead: silver pinyon and juniper)
+      // [nyc-alive, item 3] profile.treeStretches [{ lat, lon, r, mix }]: the drive's planted and mapped trees in species
+      // stretches — the elms by the Mall, the London planes, the pin oaks, a run of ginkgos — not one mix stirred along it
+      const st = !dead && (role === 'avenue' || role === 'osm') ? this._stretchAt(x, z) : null;
+      const name = dead ? (this.desert ? 'deadpj' : 'snag') : pick(st ? MIX[st] || MIX[role] : MIX[role], r1), sp = kit[name];   // (the desert's dead: silver pinyon and juniper)
       if (!sp) return false;   // (a species this map doesn't build)
       // the age mix: saplings and young trees, mostly mature, a few old giants away from the road
       // ([tester feedback 29 Nov] "size of trees": a wider age mix — ~12 % young (0.32–0.6), ~20 % half grown, ~7 % big
@@ -1555,6 +1558,13 @@ export class GraphCity {
   /** [nyc-detail 5 Dec] profile.fallCap { max: 1, gold: [species…] }: early fall — only the gold species (elm, beech, ash, plane, birch,
    *  willow) go all the way to their fall colour; the others (the maples', oaks' and tupelos' reds) stay at most part turned: mostly green with
    *  some gold, no pure-red crowns. Without the profile field: the stage as it was. */
+  /** [nyc-alive] the tree stretch (profile.treeStretches) at (x, z): its mix's role name, or null. */
+  _stretchAt(x, z) {
+    const L = this.profile.treeStretches; if (!L?.length) return null;
+    this._stretches ||= L.map((q) => ({ ...this.world.proj.toLocal(q.lat, q.lon), r: q.r, mix: q.mix }));
+    for (const q of this._stretches) if (Math.hypot(x - q.x, z - q.z) < q.r) return q.mix;
+    return null;
+  }
   _capFall(name, stage) { const c = this.profile.fallCap; return !c || (c.gold || []).includes(name) ? stage : Math.min(stage, c.max ?? 1); }
   /** The main streets' buildings dressed as the Pittsburgh map's are: shop fronts with their signs (lit at night),
    *  awnings and blade signs, belt courses, cornices and sills (FACADE_STYLES: the victorian rows on the main streets,

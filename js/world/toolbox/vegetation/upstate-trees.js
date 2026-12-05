@@ -755,6 +755,11 @@ const PARK_SPECIES = {
   pinoak: { H: 22, R: 6.5, fork: .4, trunkR: .45, trunk: '#5a5048', bark: BARK, leader: true, gnarl: .35, up: -.02,
     levels: [[8, .3, 1.35, .32], [3, .3, .7, .18], [3, .35, .6, .1]],
     greens: ['#41622f', '#4a6c34'], fall: ['#9a4a24', '#b2622c', '#7e3f22'], turn: [0, .4, .8] },
+  // [nyc-alive, item 3] ginkgo: a straight leader with few, steeply rising limbs and short spurs — an open, irregular cone
+  // that broadens with age; the fan leaves turn all at once, an even butter yellow (no part-turned stage)
+  ginkgo: { H: 18, R: 5, fork: .22, trunkR: .42, trunk: '#6b6155', bark: BARK, leader: true, gnarl: .28, up: .14,
+    levels: [[6, .3, .62, .36], [3, .35, .55, .2], [3, .35, .5, .1]],
+    greens: ['#5f8a3c', '#68923f', '#577f37'], fall: ['#e9cc46', '#f0d758', '#e4c43c', '#f3de6a'], turn: [.92, 1] },
 };
 
 // [out-west] the red-rock desert's trees (makeUpstateTrees({ desert: true }), Out West 26 Nov 2026): Fremont cottonwood

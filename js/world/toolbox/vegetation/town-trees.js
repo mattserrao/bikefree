@@ -17,7 +17,7 @@
 import { hash } from '../core/mesh-builder.js';
 
 // the crown radius (m) of each grown form at scale 1 (upstate-trees.js SPECIES / PARK_SPECIES: R)
-const CROWN_R = { elm: 9, plane: 8.5, beech: 7, redoak: 8, sugarmaple: 6.5, redmaple: 5.2, birch: 3.8, whiteash: 5.5, blackcherry: 4.6, hickory: 4.8, willow: 6.5, pinoak: 6.5 };
+const CROWN_R = { ginkgo: 5, elm: 9, plane: 8.5, beech: 7, redoak: 8, sugarmaple: 6.5, redmaple: 5.2, birch: 3.8, whiteash: 5.5, blackcherry: 4.6, hickory: 4.8, willow: 6.5, pinoak: 6.5 };
 
 export class TownTrees {
   constructor(config) {
