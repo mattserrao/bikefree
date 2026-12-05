@@ -20,13 +20,17 @@ import { skanLandmarkModels } from './skan-landmarks.js';
 import { nycLandmarkModels, nycPark } from './nyc-landmarks.js';
 import { nycDetailModels } from './nyc-detail.js';   // [nyc-detail 5 Dec]
 import { outwestLandmarkModels } from './outwest-landmarks.js';
+import { trimMaterial, projectTrimUVs } from '../materials/lv-trim.js';   // (Long Valley's trim sheet)
 import { longvalleyLandmarkModels } from './longvalley/index.js';   // (Long Valley's: lighthouse, aqueduct, pillars, bridges… — lv_*)   // (Out West's: the tunnel, hoodoos, arches, buttes, the movie set)
 import { qcOn, qcProbe } from './qc-probe.js';   // (a QC run: tools/qc_map.mjs)   // (NYC's: Central Park — Bethesda, Bow Bridge, Belvedere…, the wall and its gates)   // (SKAN's: Clift Park's pier and gazebo, the Sherwood Inn, mansions…)   // (CNY's: the aqueduct, Sims' Store, the Octagon House…)
 const _CAR = new THREE.Vector3();   // (the inclines' cars: tick's scratch)
 
 export function buildPghLandmarks(host, data) {
   const L = host.landscape, proj = host.D.proj;
-  const W = new MeshBuilder({ aBld: 4 }), S = new MeshBuilder(), N = new MeshBuilder({ aGlow: 3 }), Wa = new MeshBuilder(), Ca = new MeshBuilder();   // (Wa: water surfaces, in the world's water material; Ca: the canal's)
+  // ([4 Dec, Long Valley's detail pass] its landmarks' builder carries a trim cell and a waterline per vertex (materials/lv-trim.js))
+  const lvTrim = !!host.profile?.trims && host.qualityKey !== 'low' && (data.landmarks || []).some((l) => /^lv_/.test(l.model));
+  const W = new MeshBuilder({ aBld: 4 }), S = new MeshBuilder(lvTrim ? { aTrim: 2 } : {}), N = new MeshBuilder({ aGlow: 3 }), Wa = new MeshBuilder(), Ca = new MeshBuilder();   // (Wa: water surfaces, in the world's water material; Ca: the canal's)
+  if (lvTrim) { S.cur.aTrim = [0, -1000]; host.lvTrimMaterial = host.own(trimMaterial(host.solidMaterial, host.night)); }   // (the boats and the barge take this material too)
   const glows = [], beacons = [];
   const local = (la, lo) => proj.toLocal(la, lo);
   const ground = (ring) => { let g = Infinity; for (const p of ring) g = Math.min(g, L.heightAt(p.x, p.z)); return g; };
@@ -457,7 +461,8 @@ export function buildPghLandmarks(host, data) {
     for (const [key, pg] of parts) { const m = new THREE.Mesh(host.own(pg), mat); m.name = key ? `${name} ${key}` : name; host.group.add(m); }
   };
   add(W, host.buildingMaterial, 'PGH landmark towers');
-  add(S, host.solidMaterial, 'PGH landmarks');
+  if (lvTrim) { projectTrimUVs(S); add(S, host.lvTrimMaterial, 'PGH landmarks'); }   // ([4 Dec] Long Valley's: the trim sheet)
+  else add(S, host.solidMaterial, 'PGH landmarks');
   if (Wa.count) add(Wa, host.waterMaterial || host.solidMaterial, 'Landmark water');
   if (Ca.count) add(Ca, host.own(canalWaterMaterial(host.waterTime || { value: 0 })), 'Canal water');
   if (N.count) { const nm = host.own(withNightGlow(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .5 }), () => host.night, 'vGlow * uNight * 2.', 'pgh-landmark-neon', { glow: 'vec3' })); add(N, nm, 'PGH landmark lights'); }   // [review 27 Nov] the shared night glow

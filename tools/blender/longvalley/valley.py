@@ -442,5 +442,5 @@ ASSETS = {
 }
 
 if __name__ == '__main__':
-    K.export('models/longvalley/valley.json', ASSETS, lods=(1.0, .45, .15),
+    K.export('models/longvalley/valley.json', ASSETS, lods=(1.0, .45, .15), granite_as={k: 'ashlar' for k in ASSETS},
              note='Long Valley — the valley area (tools/blender/longvalley/valley.py): locks, lock keeper\'s cottage, tunnel portal, apple trees, fountain, cross, barge, lift bridge, jetty, boathouse')

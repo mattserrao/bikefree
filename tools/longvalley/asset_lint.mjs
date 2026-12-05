@@ -38,6 +38,27 @@ export function lintKits(files = null) {
     const f = path.split('/').pop(), mb = statSync(path).size / 1e6;
     if (mb > MAX_MB) add(f, '*', 'budget', `${mb.toFixed(2)} MB > ${MAX_MB}`);
     const kit = JSON.parse(readFileSync(path, 'utf8')), sc = kit.positionScale || 100;
+    if (kit.format === 'bikefree-pillars-1') {   // [pass 2] indexed archetypes with LODs: js/world/toolbox/city/longvalley/pillar-kit.js
+      for (const [name, a] of Object.entries(kit.assets)) {
+        if (seen.has(name)) add(f, name, 'names', `also in ${seen.get(name)}: one would replace the other when loaded`); seen.set(name, f);
+        const ls = a.lods || [];
+        if (ls.length !== 3) add(f, name, 'lods', `${ls.length} LODs (3 expected)`);
+        ls.forEach((L, i) => {
+          if (i && L.tris >= ls[i - 1].tris) add(f, name, 'lods', `lod${i} ${L.tris} triangles >= lod${i - 1}'s ${ls[i - 1].tris}`);
+          const P = unpack(L.position, Int16Array), N = unpack(L.normal, Int8Array); let y0 = Infinity, y1 = -Infinity;
+          for (let k = 1; k < P.length; k += 3) { y0 = Math.min(y0, P[k] / sc); y1 = Math.max(y1, P[k] / sc); }
+          let nl = 0; for (let k = 0; k < N.length; k += 3) nl += Math.hypot(N[k], N[k + 1], N[k + 2]); nl /= N.length / 3;
+          if (i === 0) {
+            stats.push({ kit: f, asset: name, tris: L.tris, h: +(y1 - Math.min(0, y0)).toFixed(1), w: +(a.r * 2).toFixed(1), foot: +y0.toFixed(2) });
+            if (L.tris > MAX_TRIS) add(f, name, 'budget', `${L.tris} triangles > ${MAX_TRIS}`);
+            if (Math.abs(P.length / 3 - L.tris) > 0 && P.length / 3 > L.tris * 3) add(f, name, 'budget', 'more vertices than 3 x triangles: not indexed');
+          }
+          if (Math.abs(y1 - a.h) > a.h * .12) add(f, name, 'scale', `lod${i} is ${y1.toFixed(0)} m tall, the archetype says ${a.h}`);
+          if (nl < 100 || nl > 135) add(f, name, 'normals', `lod${i}: mean packed normal length ${nl.toFixed(0)} (≈127 expected)`);
+        });
+      }
+      continue;
+    }
     const tris = {};
     for (const [name, a] of Object.entries(kit.assets)) {
       if (seen.has(name)) add(f, name, 'names', `also in ${seen.get(name)}: one would replace the other when loaded`); seen.set(name, f);

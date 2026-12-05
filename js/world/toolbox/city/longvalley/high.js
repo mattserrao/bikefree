@@ -22,10 +22,14 @@
 // Heights are all taken at run time (L.heightAt, the graph's deck heights): the terrain may still move.
 import * as THREE from '../../../../../vendor/three.js';
 import { RockBuilder, redRockMaterial } from '../../landscape/redrock.js';
+import { litMaterial } from '../../materials/lit.js';
 import { HASH_GLSL } from '../../materials/glsl-noise.js';
 import { anchor } from '../../core/shader-patch.js';   // (a missing shader anchor throws: T8)
 import { figureMaterial, staticCrowdMesh, randomLook, CLIP } from '../../life/figures/people.js';
 import { appendKit, placeAt } from '../kit-loader.js';
+import { QC_HOOK } from '../hero-geom.js';
+import { inView } from '../../core/in-view.js';   // [pass 3] the pillars' instances are written for the view
+import { setTrim, deckUV, trimUniforms, TRIM_GLSL, TRIM } from '../../materials/lv-trim.js';   // [4 Dec] the trim sheet: each piece's cell (deck, iron, ashlar, lichen…)
 
 const TAU = Math.PI * 2;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -34,6 +38,139 @@ const rng = (seed) => { let s = Math.floor(hash(seed) * 2147483646) + 1; return 
 const sstep = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 const C = (hex) => new THREE.Color(hex);
 const SAND = C('#b98a62'), SAND_PALE = C('#d3ae86'), SAND_DARK = C('#8f6748'), GRANITE = C('#9a958c'), MOSS = C('#55603f'), CANOPY = C('#2f4a33');
+/**
+ * The pillars' rock (pass 2, 4 Dec): the vertex colours (the beds' tones, the streaks, the moss and the field's baked occlusion —
+ * models/longvalley/pillars.json) and, from world position, with NO projection axis to switch: a bed tone with irregular
+ * thicknesses, runnels as 3D noise stretched down the face (they wander, they are never evenly spaced: pass 1's sine runnels read
+ * as plaid), a macro mottle. The sheet's sandstone cell (grain, pits, faint laminae — nothing periodic) is read within 600 m only:
+ * the dominant projection (x or z faces, a third for flats), one read (the detail fades out across the band where two tie: pass 3, no
+ * blend, no second read); its mip capped at the cell's gutter and the effect faded by the read's own footprint, so the atlas can't bleed. Beyond
+ * 600 m the outline and these procedural beds carry it (no read). One read on Balanced and High, two on Ultra; none on Light.
+ */
+/** [pass 4] the cloud sea's band for the pillars' feet (x: fully misted below, y: clear above; off until the cloud sea is built). */
+const LV_MIST = { value: new THREE.Vector2(-1e5, -1e5 + 1) };
+function pillarMaterial() {
+  const m = litMaterial({ vertexColors: true, roughness: .93, side: THREE.DoubleSide }, 'ground');
+  m.onBeforeCompile = (shader) => {
+    Object.assign(shader.uniforms, trimUniforms()); shader.uniforms.uLvMist = LV_MIST;
+    shader.vertexShader = shader.vertexShader.replace(anchor('#include <common>'), '#include <common>\nvarying vec3 vRW; varying vec3 vRN;')
+      .replace(anchor('#include <worldpos_vertex>'), '#include <worldpos_vertex>\n{ vec4 bfP = vec4(transformed, 1.); vec3 bfN = objectNormal;\n#ifdef USE_INSTANCING\nbfP = instanceMatrix * bfP; bfN = mat3(instanceMatrix) * bfN;\n#endif\nvRW = (modelMatrix * bfP).xyz; vRN = normalize(mat3(modelMatrix) * bfN); }');
+    shader.fragmentShader = shader.fragmentShader.replace(anchor('#include <common>'), `#include <common>
+varying vec3 vRW; varying vec3 vRN; uniform vec2 uLvMist;
+${HASH_GLSL}
+${TRIM_GLSL}`)
+      .replace(anchor('#include <color_fragment>'), `#include <color_fragment>
+      {
+        float steep = 1. - abs(vRN.y);
+        // macro mottle and irregular beds (thickness 4–11 m, warped by a slow noise: no two faces count the same)
+        float mm = vn3(vRW * .018), mf = vn3(vRW * .11);
+        float yb = vRW.y + 16. * vn3(vec3(vRW.x * .035, vRW.y * .006, vRW.z * .035)) + 6. * vn3(vRW * .09) + 2. * vn3(vRW * .3);   // (beds wander metres across a face and pinch out: no parallel rules)
+        float bw = 5.5 + 5. * vn3(vec3(0., floor(yb / 22.), 3.));
+        float bi = floor(yb / bw), bf = yb / bw - bi;
+        float bt = hw21(vec2(bi, floor(yb / 22.)));
+        float bed = .9 + .2 * bt;
+        float lipOn = smoothstep(.5, .8, vn3(vec3(vRW.x * .06, bi * 3.1, vRW.z * .06)));   // (only some beds show their foot, and only in patches)
+        float lip = 1. - .16 * lipOn * smoothstep(.0, .12, bf) * (1. - smoothstep(.12, .3, bf));
+        diffuseColor.rgb *= mix(1., bed * lip * (.94 + .12 * mm), steep * .85 + .15);
+        // runnels: dark streaks down the face, long in y, wandering — two scales of noise on the horizontal plane's diagonal (no axis)
+        vec3 sp = vec3(vRW.x * .5 + vRW.z * .5, vRW.y * .011, (vRW.z - vRW.x) * .5);
+        float rn = vn3(sp) * .6 + vn3(sp * vec3(2.9, 1.6, 2.9) + 11.) * .4;
+        float run = smoothstep(.64, .86, rn) * smoothstep(.35, .85, steep) * smoothstep(.35, .7, vn3(sp * vec3(.5, .3, .5) + 7.));   // (sparse, and each streak fades out along its length)
+        diffuseColor.rgb *= 1. - .24 * run;
+        diffuseColor.rgb *= .94 + .1 * mf;
+      }`)
+      .replace(anchor('#include <normal_fragment_maps>'), `#include <normal_fragment_maps>
+      {
+        vec3 dpx = dFdx(-vViewPosition), dpy = dFdy(-vViewPosition), an = abs(vRN);
+        vec2 uA = vRW.zy, uB = vRW.xy, uC = vRW.xz;   // (the faces facing x, the faces facing z, the flats: metres)
+        vec2 dAx = dFdx(uA), dAy = dFdy(uA), dBx = dFdx(uB), dBy = dFdy(uB), dCx = dFdx(uC), dCy = dFdy(uC);
+        float dist = length(vViewPosition);
+        float k = uTrimLevel > .5 ? 1. - smoothstep(380., 600., dist) : 0.;
+        if (k > 0.) {
+          // [pass 3] ONE read (two textures on Ultra: colour + normal): the projection of the face's dominant axis (x faces, z faces, the flats),
+          // the detail faded out across the thin band where two axes tie (so no seam shows and no second or third read is paid) — was up to
+          // three reads (six on Ultra) where the projections blended
+          float wx = an.x * an.x, wz = an.z * an.z, wy = an.y * an.y * an.y * 2.;
+          float wm = max(wx, max(wz, wy)), w2 = wx + wz + wy - wm - min(wx, min(wz, wy));   // (the strongest, and the middle one)
+          float marg = smoothstep(.0, .35, (wm - w2) / (wm + 1e-4));
+          bool ax = wx >= wz && wx >= wy, az = !ax && wz >= wy;
+          vec2 uS = ax ? uA : az ? uB : uC, dSx = ax ? dAx : az ? dBx : dCx, dSy = ax ? dAy : az ? dBy : dCy;
+          BfTrim t = bfTrimReadCap(2, uS, dSx, dSy, 3.);
+          float f = k * marg * (1. - smoothstep(1.6, 6., bfTrimFoot(2, dSx, dSy)));
+          diffuseColor.rgb *= mix(vec3(1.), t.mul, f) * mix(1., mix(1., t.ao, .5), f);
+          roughnessFactor = clamp(roughnessFactor * mix(1., t.rough / .88, f), .3, 1.);
+          normal = bfTrimNormal(normal, dpx, dpy, dSx, dSy, t.nxy, f);
+        }
+      }`)
+      // the big rock reads through the haze from far off (the red rock's rule): the linear fog stretched to twice its reach, never quite closing
+      .replace(anchor('#include <fog_fragment>'), `#ifdef USE_FOG
+        { float rf = smoothstep(fogNear, fogFar * 2.2, vFogDepth) * .88; gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, rf);
+          // [pass 4] the feet in the cloud sea: the rock goes into a lit mist in the sheets' band, so their rims round it are soft; under the
+          // cloud deck only a haze (full mist there read as a white shaft through the sheets' gaps)
+          float mist = (1. - smoothstep(uLvMist.y - 60., uLvMist.y, vRW.y)) * mix(.25, 1., smoothstep(uLvMist.x - 90., uLvMist.x + 20., vRW.y)) * .75; gl_FragColor.rgb = mix(gl_FragColor.rgb, min(fogColor * 1.1 + .05, vec3(1.)), mist); }
+      #endif`);
+  };
+  m.customProgramCacheKey = () => 'lv-pillar-rock-4';
+  return m;
+}
+/**
+ * [pass 3] The far pillars' impostor (tools/longvalley/pillar_impostors.py's sheet, TRIM.imp): a camera-facing quad per pillar. The tile of
+ * the viewer's bearing in the pillar's own frame and its neighbour are read (R: sqrt-coded luminance, G/B: view-space normal x, y, A: coverage)
+ * and blended; the normal is turned from each tile's view frame to the world by the instance's yaw and handed to the scene's lights, so the
+ * pillar is lit by the live sun (dawn, golden hour, night) like the meshes it replaces; the colour is the archetype's tint times the luminance.
+ * The fog rule is the pillars' (the linear fog stretched to twice its reach, never quite closing).
+ */
+function pillarImpostorMaterial() {
+  const m = new THREE.MeshStandardMaterial({ roughness: .95, metalness: 0, alphaTest: .5, side: THREE.DoubleSide });
+  const tint = { value: Array.from({ length: 8 }, () => new THREE.Vector3(1, .8, .6)) };
+  m.userData.tint = tint;
+  m.onBeforeCompile = (shader) => {
+    shader.uniforms.uImp = TRIM.imp; shader.uniforms.uImpTint = tint; shader.uniforms.uLvMist = LV_MIST;
+    shader.vertexShader = shader.vertexShader.replace(anchor('#include <common>'), '#include <common>\nattribute vec4 aImp; varying vec4 vITile; varying vec2 vIUv; varying float vIYaw; varying float vIY;')
+      .replace(anchor('#include <project_vertex>'), `
+        vec3 icn = instanceMatrix[3].xyz; float iw = length(instanceMatrix[0].xyz), ih = length(instanceMatrix[1].xyz);
+        vec2 itc = cameraPosition.xz - icn.xz; itc /= max(length(itc), 1e-3);
+        vec3 iwp = icn + vec3(itc.y, 0., -itc.x) * position.x * iw + vec3(0., position.y * ih, 0.);
+        vec4 mvPosition = viewMatrix * vec4(iwp, 1.);
+        gl_Position = projectionMatrix * mvPosition;
+        // the viewer's bearing in the pillar's own frame (the instance is turned by aImp.y about Y): tile = bearing / 45 degrees
+        float iyc = cos(aImp.y), iys = sin(aImp.y);
+        float ibr = atan(itc.x * iyc - itc.y * iys, itc.x * iys + itc.y * iyc);
+        float ifr = ibr / 6.2831853 * 8.; ifr = ifr - 8. * floor(ifr / 8.);
+        vITile = vec4(aImp.x, floor(ifr), ifr - floor(ifr), 0.); vIUv = uv; vIYaw = aImp.y; vIY = iwp.y;`);
+    shader.fragmentShader = shader.fragmentShader.replace(anchor('#include <common>'), `#include <common>
+varying vec4 vITile; varying vec2 vIUv; varying float vIYaw; varying float vIY; uniform vec2 uLvMist; uniform sampler2D uImp; uniform vec3 uImpTint[8]; vec3 bfImpN = vec3(0., 1., 0.);`)
+      .replace(anchor('#include <color_fragment>'), `#include <color_fragment>
+      {
+        // (the sheet: 8 views across, 8 archetypes down, the image's top row at v 0; a 1/2-texel inset so a read never leaves its tile)
+        float row = vITile.x, j0 = vITile.y, tt = vITile.z, j1 = j0 + 1.; if (j1 > 7.5) j1 = 0.;
+        vec2 uvT = vec2(clamp(vIUv.x, .02, .98), 1. - clamp(vIUv.y, .01, .99));
+        vec4 a0 = texture2D(uImp, vec2((j0 + uvT.x) / 8., (row + uvT.y) / 8.)), a1 = texture2D(uImp, vec2((j1 + uvT.x) / 8., (row + uvT.y) / 8.));
+        float cov = mix(a0.a, a1.a, tt);
+        float l0 = a0.r * a0.r * .5, l1 = a1.r * a1.r * .5;
+        // each tile's view-space normal (x to the viewer's right, y up, z toward the viewer) into the pillar's frame, then the world by the turn
+        vec3 w0, w1;
+        { vec2 nn = a0.gb * 2. - 1.; float nz = sqrt(max(1. - dot(nn, nn), 0.)); float th = j0 * .78539816;
+          vec3 l = nn.x * vec3(cos(th), 0., -sin(th)) + nz * vec3(sin(th), 0., cos(th)) + vec3(0., nn.y, 0.);
+          w0 = vec3(l.x * cos(vIYaw) + l.z * sin(vIYaw), l.y, -l.x * sin(vIYaw) + l.z * cos(vIYaw)); }
+        { vec2 nn = a1.gb * 2. - 1.; float nz = sqrt(max(1. - dot(nn, nn), 0.)); float th = j1 * .78539816;
+          vec3 l = nn.x * vec3(cos(th), 0., -sin(th)) + nz * vec3(sin(th), 0., cos(th)) + vec3(0., nn.y, 0.);
+          w1 = vec3(l.x * cos(vIYaw) + l.z * sin(vIYaw), l.y, -l.x * sin(vIYaw) + l.z * cos(vIYaw)); }
+        bfImpN = normalize(mix(w0, w1, tt) + 1e-4);
+        diffuseColor.rgb = uImpTint[int(row + .5)] * mix(l0, l1, tt);
+        diffuseColor.a = cov;
+      }`)
+      .replace(anchor('#include <normal_fragment_maps>'), '#include <normal_fragment_maps>\n      normal = normalize((viewMatrix * vec4(bfImpN, 0.)).xyz);')
+      .replace(anchor('#include <fog_fragment>'), `#ifdef USE_FOG
+        { float rf = smoothstep(fogNear, fogFar * 2.2, vFogDepth) * .88; gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, rf);
+          // [pass 4] the feet in the cloud sea: the rock goes into a lit mist in the sheets' band, so their rims round it are soft; under the
+          // cloud deck only a haze (full mist there read as a white shaft through the sheets' gaps)
+          float mist = (1. - smoothstep(uLvMist.y - 60., uLvMist.y, vIY)) * mix(.25, 1., smoothstep(uLvMist.x - 90., uLvMist.x + 20., vIY)) * .75; gl_FragColor.rgb = mix(gl_FragColor.rgb, min(fogColor * 1.1 + .05, vec3(1.)), mist); }
+      #endif`);
+  };
+  m.customProgramCacheKey = () => 'lv-pillar-imp-2';
+  return m;
+}
 const IRON = '#3d4744', TIMBER = '#7a5e44', STONE = '#a49b8b', STONE_D = '#857d70';
 
 export function highModels(ctx) {
@@ -87,9 +224,10 @@ export function highModels(ctx) {
 
   // A Huangshan pine (kit lv_pine, else three flat pads on a trunk), ~10 m × scale
   const pine = (x, y, z, sc, seed) => {
-    if (putKit('lv_pine-lod1', x, y, z, hash(seed) * TAU, sc, [.85 + hash(seed * 3) * .3, .85 + hash(seed * 5) * .3, .85 + hash(seed * 7) * .25])) return;
+    if (putKit('lv_pine-lod1', x, y, z, hash(seed) * TAU, sc, [.85 + hash(seed * 3) * .3, .85 + hash(seed * 5) * .3, .85 + hash(seed * 7) * .25])) return 1;
     S.color('#5a4636'); S.cylinder(x, y - .5, z, .3 * sc, 7 * sc, 5, .12 * sc);
     S.color(CANOPY); for (let k = 0; k < 3; k++) { const a = hash(seed + k) * TAU, r = 1.2 * sc; S.cylinder(x + Math.cos(a) * r, y + (4 + k * 1.3) * sc, z + Math.sin(a) * r, (2.6 - k * .4) * sc, .8 * sc, 7, (2 - k * .3) * sc); }
+    return 4;
   };
 
   // ------------------------------------------------------------------------------------------- the pillars
@@ -197,12 +335,120 @@ export function highModels(ctx) {
     return { ledges: ledgeOut, rTop: rt, topY: g + h, rOf, radiusAt, shift, topAt, surf, seg, topRow, rows: prof.length };
   }
 
+  /**
+   * [pass 2] The pillars from the Blender archetypes (models/longvalley/pillars.json, three LODs each): an instance is a scaled, turned
+   * copy standing on the lowest ground under its foot — the mesh's own foot flares down into it; the pines stand on the archetype's
+   * sockets (the flats of its ledges and top) as they did on the turned columns' ledges.
+   * [pass 3] Not one THREE.LOD (and three draws' worth of meshes) a pillar: one InstancedMesh per archetype and LOD, filled each frame
+   * with the pillars that are at that distance and in view (inView), so a view costs one draw per (archetype, LOD) present, not one per
+   * pillar (49 draws plus shadows -> a handful: skybridges 74 -> ~60 calls); only LOD0 casts shadows (the live shadow box is 80-160 m).
+   * Beyond the LOD2 range (reach[3]) the pillar is a normal-atlas impostor (one draw for all): a camera-facing quad, the nearest two of
+   * eight Blender-style views of its archetype blended, the normals turned to the world by the instance's yaw and lit by the live sun.
+   * Not mirrored any more (instanced faces of a negative scale flip DoubleSide's normals): the turn alone varies the copies.
+   */
+  const PIL_REACH = { balanced: [0, 300, 1100, 2400], high: [0, 420, 1300, 2900], ultra: [0, 520, 1500, 3400] };
+  let pil = null;
+  function lvPillarsKit(list) {
+    const A = host.kits.pillars, names = ['pA', 'pB', 'pC', 'pD'].filter((n) => A.has(n)), common = ['pE', 'pF', 'pG', 'pH'].filter((n) => A.has(n));
+    const mat = host.own(pillarMaterial());
+    const recs = [];
+    let tris = 0, nPine = 0; const s0 = sCount();
+    const place = (x, z, r, top, seed, hero) => {
+      let g = H(x, z); for (let k = 0; k < 10; k++) { const a = k / 10 * TAU; g = Math.min(g, H(x + Math.cos(a) * r, z + Math.sin(a) * r)); }
+      const h = Math.max(120, top - g);
+      if (wayDist(x, z, r + 40) < r + 25) return null;   // (the graph moved a road onto it: leave it out)
+      let name;
+      if (hero) name = names[((seed - 100) % names.length + names.length) % names.length];
+      else { const i = r >= 27 ? 0 : r >= 21 ? 1 : r >= 17 ? 2 : 3, j = Math.max(0, Math.min(common.length - 1, i + (hash(seed * 1.7) < .25 ? -1 : hash(seed * 2.3) > .8 ? 1 : 0))); name = common[j]; }
+      const arch = A.get(name), sx = r / arch.r, sy = h / arch.h, yaw = hash(seed * 3.1) * TAU, mir = 1;
+      const m4 = new THREE.Matrix4().compose(new THREE.Vector3(x, g, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), yaw), new THREE.Vector3(sx, sy, sx));
+      recs.push({ name, x, z, g, h, sx, sy, yaw, cy: g + h * .45, br: Math.max(h * .56, r * 1.8), m: m4.elements.slice(), lvl: -2 });
+      pillars.push({ x, z, g, r, h, top: g + h });
+      keepOut(x, z, r * 1.5);
+      tris += arch.lods[0].userData.tris;
+      // the pines: on the sockets (the ledges' and the top's flats), at the instance's own scale and turn
+      const rand = rng(seed * 3 + 1), cy = Math.cos(yaw), sn = Math.sin(yaw);
+      const at = (sk) => { const lx = sk.x * sx * mir, lz = sk.z * sx; return { x: x + lx * cy + lz * sn, y: g + sk.y * sy, z: z - lx * sn + lz * cy }; };
+      const tops = arch.sockets.filter((q) => q.top), ledges = arch.sockets.filter((q) => !q.top);
+      const nTop = Math.round((hero ? 22 : 12) * (.8 + rand() * .4)), nLed = Math.round((hero ? 16 : 8) * (.7 + rand() * .6));
+      const pick = (arr, n, size) => { for (let j = 0; j < n && arr.length; j++) { const q = at(arr[Math.floor(rand() * arr.length)]); QC_HOOK.mount?.(pine(q.x, q.y - .3, q.z, size[0] + rand() * size[1], seed * 31 + j)); nPine++; } };   // ([pass 4] on the archetype's own sockets: the QC's caster can't see the instanced rock under them, so they're marked mounted)
+      pick(tops, nTop, [1.3, 1.0]); pick(ledges, nLed, [1, .7]);
+      return { x, z, r, g, h };
+    };
+    for (const p of list) {
+      const { x, z } = p.q;
+      const a = place(x, z, p.r, p.top, p.seed, !!p.hero);
+      if (a && p.twin) {   // a twin: a second, lower column beside it
+        const ang = hash(p.seed * 1.3) * TAU, d = p.r * 1.35, r2 = p.r * .62;
+        place(x + Math.cos(ang) * d, z + Math.sin(ang) * d, r2, a.g + a.h * (.72 + hash(p.seed * 2.9) * .18), p.seed + 7, false);
+      }
+    }
+    // the instanced meshes: per archetype with pillars, one per LOD; capacity = that archetype's count
+    const byName = new Map(); for (const r of recs) { if (!byName.has(r.name)) byName.set(r.name, []); byName.get(r.name).push(r); }
+    const groups = [];   // { name, lod, mesh, recs }
+    for (const [name, rs] of byName) A.get(name).lods.forEach((geo, lod) => {
+      const im = new THREE.InstancedMesh(geo, mat, rs.length); im.count = 0; im.frustumCulled = false; im.castShadow = lod === 0; im.receiveShadow = true;
+      im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); im.name = `pillar ${name} lod${lod}`; im.visible = false;
+      meshes.push(im); groups.push({ name, lod, mesh: im, recs: rs });
+    });
+    // the impostors (one draw, all archetypes): a quad (x -.5..+.5, y 0..1), per-instance matrix = (centre of the foot, width, height) and aImp = (row, yaw)
+    const quad = new THREE.BufferGeometry();
+    quad.setAttribute('position', new THREE.Float32BufferAttribute([-.5, 0, 0, .5, 0, 0, .5, 1, 0, -.5, 1, 0], 3));
+    quad.setAttribute('normal', new THREE.Float32BufferAttribute([0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1], 3));
+    quad.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 1], 2));
+    quad.setIndex([0, 1, 2, 0, 2, 3]);
+    const impMat = host.own(pillarImpostorMaterial()), imp = new THREE.InstancedMesh(quad, impMat, recs.length);
+    imp.count = 0; imp.frustumCulled = false; imp.castShadow = false; imp.receiveShadow = false; imp.name = 'pillar impostors'; imp.visible = false;
+    imp.geometry.setAttribute('aImp', new THREE.InstancedBufferAttribute(new Float32Array(recs.length * 4), 4).setUsage(THREE.DynamicDrawUsage));
+    imp.instanceMatrix.setUsage(THREE.DynamicDrawUsage); meshes.push(imp); host.own?.(quad);
+    pil = { recs, groups, imp, impMat, reach: PIL_REACH[host.qualityKey] || PIL_REACH.balanced, key: '', rows: new Map() };
+    tally('pillars (rock, full LOD0 of every pillar)', tris); tally('pillars: pines (S)', sCount() - s0); stats.pines = nPine;
+  }
+
+  const _mi = new THREE.Matrix4();
+  /** Fill the instanced pillar meshes for the camera (inView's, set once a frame by the world): each pillar in its LOD (or its impostor beyond
+   *  the LOD2 range once the atlas is in) if it is in view or near; only meshes whose assignment changed are re-uploaded. */
+  function refreshPillars(camera) {
+    if (!pil) return;
+    if (camera) inView.frame(camera);
+    const cam = inView.cam, R = pil.reach, ready = TRIM.impOn.value > .5 && TRIM.impMeta.value;
+    let sig = '';
+    for (const r of pil.recs) {
+      const d = Math.hypot(r.x - cam.x, r.cy - cam.y, r.z - cam.z);
+      let lvl = d < R[1] ? 0 : d < R[2] ? 1 : d < R[3] || !ready ? 2 : 3;
+      if (!inView.sees(r.x, r.cy, r.z, r.br, 220)) lvl = -1;
+      r.want = lvl; sig += lvl + ',';
+    }
+    if (sig === pil.key && ready === pil.ready) return;
+    pil.key = sig; pil.ready = ready;
+    for (const g of pil.groups) {
+      let n = 0; const arr = g.mesh.instanceMatrix.array;
+      for (const r of g.recs) if (r.want === g.lod) { arr.set(r.m, n * 16); n++; }
+      g.mesh.count = n; g.mesh.visible = n > 0; if (n) g.mesh.instanceMatrix.needsUpdate = true;
+    }
+    let n = 0; const arr = pil.imp.instanceMatrix.array, ia = pil.imp.geometry.attributes.aImp.array;
+    if (ready) {
+      const meta = TRIM.impMeta.value.arch;
+      for (const r of pil.recs) {
+        if (r.want !== 3) continue;
+        const row = meta.findIndex((q) => q.name === r.name); if (row < 0) continue;
+        const q = meta[row];
+        _mi.compose(new THREE.Vector3(r.x, r.g + q.y0 * r.sy, r.z), new THREE.Quaternion(), new THREE.Vector3(2 * q.W * r.sx, (q.y1 - q.y0) * r.sy, 1));
+        arr.set(_mi.elements, n * 16); ia[n * 4] = row; ia[n * 4 + 1] = r.yaw; n++;
+      }
+      const tint = pil.impMat.userData.tint.value; meta.forEach((q, i) => tint[i].set(q.tint[0], q.tint[1], q.tint[2]));
+    }
+    pil.imp.count = n; pil.imp.visible = n > 0;
+    if (n) { pil.imp.instanceMatrix.needsUpdate = true; pil.imp.geometry.attributes.aImp.needsUpdate = true; }
+  }
+
   function lvPillars(l) {
     const list = (l.pillars || []).map((p) => ({ ...p, q: loc(p.p) }));
+    if (host.kits?.pillars?.size) return lvPillarsKit(list);
     // clusters of nearby pillars: one LOD (and two draws at most) each
     const cells = new Map();
     for (const p of list) { const k = `${Math.floor(p.q.x / 700)},${Math.floor(p.q.z / 700)}`; if (!cells.has(k)) cells.set(k, []); cells.get(k).push(p); }
-    const mat = redRockMaterial();
+    const mat = host.own(pillarMaterial());
     let tris = 0, trisLo = 0, nPine = 0;
     const s0 = sCount();
     for (const group of cells.values()) {
@@ -287,17 +533,20 @@ export function highModels(ctx) {
       const nx = -p.dz, nz = p.dx;
       for (const sd of [-1, 1]) {
         const w0 = half + .25, w1 = G - .35, wm = (w0 + w1) / 2;
+        setTrim(S, 'deck'); const dk0 = S.count;   // (the timber deck: planks laid along the way — the sheet's deck cell, turned to it)
         S.color(TIMBER); S.beam(V(p.x + nx * sd * wm, p.y - .12, p.z + nz * sd * wm), V(q.x + nx * sd * wm, q.y - .12, q.z + nz * sd * wm), w1 - w0, .22);
-        S.color('#8d877b'); S.beam(V(p.x + nx * sd * (half + .12), p.y + .05, p.z + nz * sd * (half + .12)), V(q.x + nx * sd * (half + .12), q.y + .05, q.z + nz * sd * (half + .12)), .25, .3);
-        S.color(IRON); S.beam(V(p.x + nx * sd * G, p.y - .6, p.z + nz * sd * G), V(q.x + nx * sd * G, q.y - .6, q.z + nz * sd * G), .45, 1.6);
+        deckUV(S, dk0, q.x - p.x, q.z - p.z);
+        setTrim(S, 'granite'); S.color('#8d877b'); S.beam(V(p.x + nx * sd * (half + .12), p.y + .05, p.z + nz * sd * (half + .12)), V(q.x + nx * sd * (half + .12), q.y + .05, q.z + nz * sd * (half + .12)), .25, .3);
+        setTrim(S, 'iron'); S.color(IRON); S.beam(V(p.x + nx * sd * G, p.y - .6, p.z + nz * sd * G), V(q.x + nx * sd * G, q.y - .6, q.z + nz * sd * G), .45, 1.6);
         // the railing on the girder: posts every 2.5 m, a top and a middle rail
         for (const f of [0, .5]) { const r = along(pts, cum, s + f * step); S.beam(V(r.x + nx * sd * G, r.y + .2, r.z + nz * sd * G), V(r.x + nx * sd * G, r.y + 1.25, r.z + nz * sd * G), .09, .09); }
         for (const yy of [1.2, .65]) S.beam(V(p.x + nx * sd * G, p.y + yy, p.z + nz * sd * G), V(q.x + nx * sd * G, q.y + yy, q.z + nz * sd * G), .07, .09);
       }
       S.color('#4a4f4c'); S.beam(V(p.x + nx * (G + .3), p.y - .9, p.z + nz * (G + .3)), V(p.x - nx * (G + .3), p.y - .9, p.z - nz * (G + .3)), .35, .6);   // the floor beam
-      S.color('#5d5a54'); S.beam(V(p.x, p.y - .55, p.z), V(q.x, q.y - .55, q.z), 2 * half + .3, .7);   // the deck's slab under the road
+      setTrim(S, 'granite'); S.color('#5d5a54'); S.beam(V(p.x, p.y - .55, p.z), V(q.x, q.y - .55, q.z), 2 * half + .3, .7);   // the deck's slab under the road
     }
     // the portals, at each end (their legs on down to the fin)
+    setTrim(S, 'ashlar');
     for (const [P, out] of [[A, -1], [B, 1]]) {
       const yaw = yawAlong(P.dx, P.dz), nx = -P.dz, nz = P.dx;
       if (!putKit('lv_portal', P.x, P.y, P.z, yaw)) {
@@ -307,7 +556,7 @@ export function highModels(ctx) {
       for (const sd of [-1, 1]) {
         const x = P.x + nx * sd * G, z = P.z + nz * sd * G;
         let g = H(x, z); for (const [ox, oz] of [[1.6, 1.8], [-1.6, 1.8], [1.6, -1.8], [-1.6, -1.8]]) g = Math.min(g, H(x + ox, z + oz));
-        if (g < P.y - 7.5) { S.color('#8f8a81'); S.box(x, g - 3, z, 3.4, P.y - 7.5 - g + 3, 3.8, Math.atan2(nx, nz)); }   // the leg down to the rock
+        if (g < P.y - 7.5) { setTrim(S, 'ashlar'); S.color('#8f8a81'); S.box(x, g - 3, z, 3.4, P.y - 7.5 - g + 3, 3.8, Math.atan2(nx, nz)); }   // the leg down to the rock
         glows.push({ x: P.x + nx * sd * (G - 1.75), y: P.y + 5.3, z: P.z + nz * sd * (G - 1.75), size: 2.6, color: '#ffd9a0' });
         // the backstay: the saddle back to an anchorage on the fin behind (clear of the road)
         const top = V(x, P.y + SADDLE, z);
@@ -319,9 +568,10 @@ export function highModels(ctx) {
         if (!ok) continue;
         const ag = H(ax, az);
         if (!putKit('lv_anchor', ax, ag - 1.5, az, yawAlong(x - ax, z - az))) { S.color(GRANITE); S.box(ax, ag - 2, az, 4.5, 6, 6, Math.atan2(x - ax, z - az)); }
-        S.color('#2f3335'); S.beam(top, V(ax, ag + 2.9, az), .42, .42);
+        setTrim(S, null); S.color('#2f3335'); S.beam(top, V(ax, ag + 2.9, az), .42, .42);
       }
     }
+    setTrim(S, null);
     // the main cables: a parabola from saddle to saddle, its low point 2.4 m over the walkway; hangers every 5 m
     const sA = inset, sB = len - inset;
     for (const sd of [-1, 1]) {
@@ -372,14 +622,35 @@ export function highModels(ctx) {
     for (const p of pillars) for (let a = Math.floor((p.x - p.r - 80) / PB); a <= Math.floor((p.x + p.r + 80) / PB); a++) for (let b = Math.floor((p.z - p.r - 80) / PB); b <= Math.floor((p.z + p.r + 80) / PB); b++) { const key = `${a},${b}`; if (!pg.has(key)) pg.set(key, []); pg.get(key).push(p); }
     const pos = [], fade = [], layer = [], idx = [];
     const levels = l.levels || [722, 760, 798];
+    LV_MIST.value.set(Math.min(...levels) - 20, Math.max(...levels) + 30);
+    // [pass 2] The soft fade where the sheets meet the pillars: per vertex (22 m cells, a 38 m ramp) it was a hard patch at each
+    // base; now a small fade map over the basin (R8, bilinear: one read in the sheet's fragment, the sheet being transparent anyway),
+    // smooth to the pixel, wider (70 m) and eased — on every tier but Light, which keeps the vertex fade and reads nothing new.
+    const mapOn = host.qualityKey !== 'low';
+    const FT = Math.max(8, Math.ceil(Math.max(x1 - x0, z1 - z0) / 560)), fw = Math.ceil((x1 - x0) / FT) + 2, fh = Math.ceil((z1 - z0) / FT) + 2;
+    // [pass 4] one channel per sheet (R, G, B: the three levels), and the ground's clearance under each sheet in it too: the per-vertex
+    // ground fade (22 m cells) cut the sheets off in hard straight strips where they met a steep slope, stacked three deep (one per level)
+    let fadeTex = null;
+    if (mapOn) {
+      const data = new Uint8Array(fw * fh * 4).fill(255);
+      for (let j = 0; j < fh; j++) for (let i = 0; i < fw; i++) {
+        const x = x0 + i * FT, z = z0 + j * FT; let a = 1;
+        for (const p of pg.get(`${Math.floor(x / PB)},${Math.floor(z / PB)}`) || []) { const d = Math.hypot(x - p.x, z - p.z) - p.r - 2; const t = Math.max(0, Math.min(1, d / 36));   /* ([pass 4] the feet are misted now, so the sheets come in to the rock: a 78 m hole showed each misted foot as a white shaft) */ a = Math.min(a, t * t * (3 - 2 * t)); }
+        const gh = H(x, z);
+        for (let c = 0; c < 3; c++) data[(j * fw + i) * 4 + c] = Math.round(a * sstep(4, 64, levels[Math.min(c, levels.length - 1)] - gh) * 255);
+      }
+      fadeTex = new THREE.DataTexture(data, fw, fh, THREE.RGBAFormat, THREE.UnsignedByteType);
+      fadeTex.magFilter = THREE.LinearFilter; fadeTex.minFilter = THREE.LinearFilter; fadeTex.wrapS = fadeTex.wrapT = THREE.ClampToEdgeWrapping; fadeTex.needsUpdate = true;
+      host.own?.(fadeTex);
+    }
     levels.forEach((Y, li) => {
       const base = pos.length / 3, f = new Float32Array(nx * nz);
       for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
         const x = x0 + i * cell, z = z0 + j * cell, k = j * nx + i;
         let a = 0;
         if (edge[k] >= 0) {
-          a = sstep(0, 160, edge[k]) * sstep(6, 70, Y - gH[k]);
-          if (a > 0) for (const p of pg.get(`${Math.floor(x / PB)},${Math.floor(z / PB)}`) || []) {
+          a = sstep(0, 160, edge[k]) * (mapOn ? sstep(-40, 0, Y - gH[k]) : sstep(6, 70, Y - gH[k]));   // (with the map: the vertex term only drops the cells well under the ground; the map draws the soft edge)
+          if (a > 0 && !mapOn) for (const p of pg.get(`${Math.floor(x / PB)},${Math.floor(z / PB)}`) || []) {
             if (Y > p.top) continue;
             const d = Math.hypot(x - p.x, z - p.z) - p.r * .95;
             a *= sstep(0, 38, d);
@@ -404,33 +675,42 @@ export function highModels(ctx) {
     g.setAttribute('aLayer', new THREE.Float32BufferAttribute(layer, 1));
     g.setIndex(pos.length / 3 > 65535 ? new THREE.Uint32BufferAttribute(idx, 1) : new THREE.Uint16BufferAttribute(idx, 1));
     g.computeBoundingSphere();
-    const m = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 1, metalness: 0, transparent: true, depthWrite: false, side: THREE.DoubleSide, envMapIntensity: .6 });
-    const uni = { uCT: uT };
+    // ([pass 2] the albedo and the wrap light lower: pass 1's sheets summed past 1 in the sun and burned to flat white on Ultra's tone map)
+    const ultra = host.qualityKey === 'ultra';
+    const m = new THREE.MeshStandardMaterial({ color: ultra ? '#d9dde3' : '#ececef', roughness: 1, metalness: 0, transparent: true, depthWrite: false, side: THREE.DoubleSide, envMapIntensity: ultra ? .3 : .45 });
+    const uni = { uCT: uT, uLvDist: TRIM.dist, uLvCloud: TRIM.cloud, uFade: { value: fadeTex }, uFadeBox: { value: new THREE.Vector4(x0 - FT * .5, z0 - FT * .5, fw * FT, fh * FT) }, uFadeOn: { value: mapOn ? 1 : 0 } };
     m.onBeforeCompile = (sh) => {
-      sh.uniforms.uCT = uni.uCT;
+      sh.uniforms.uCT = uni.uCT; sh.uniforms.uLvDist = uni.uLvDist; sh.uniforms.uLvCloud = uni.uLvCloud; sh.uniforms.uFade = uni.uFade; sh.uniforms.uFadeBox = uni.uFadeBox; sh.uniforms.uFadeOn = uni.uFadeOn;
       sh.vertexShader = sh.vertexShader.replace(anchor('#include <common>'), '#include <common>\nattribute float aFade; attribute float aLayer; varying float vFade; varying float vLayer; varying vec3 vCW;')
         .replace(anchor('#include <begin_vertex>'), '#include <begin_vertex>\nvFade = aFade; vLayer = aLayer; vCW = (modelMatrix * vec4(transformed, 1.)).xyz;');
-      sh.fragmentShader = sh.fragmentShader.replace(anchor('#include <common>'), `#include <common>\nuniform float uCT; varying float vFade; varying float vLayer; varying vec3 vCW;\n${HASH_GLSL}\nfloat lvCloudDens;`)
+      sh.fragmentShader = sh.fragmentShader.replace(anchor('#include <common>'), `#include <common>\nuniform float uCT, uLvDist, uFadeOn; uniform sampler2D uLvCloud, uFade; uniform vec4 uFadeBox; varying float vFade; varying float vLayer; varying vec3 vCW;\n${HASH_GLSL}\nfloat lvCloudDens;`)
         .replace(anchor('#include <color_fragment>'), `#include <color_fragment>
         {
           vec2 dr = vec2(uCT * (1.1 + vLayer * .45), uCT * (.35 - vLayer * .2));
           vec2 p = vCW.xz + dr;
-          float n = vn3(vec3(p * .0035, vLayer * 3.1)) * .5 + vn3(vec3(p * .0095, vLayer * 5.7 + uCT * .004)) * .3 + vn3(vec3(p * .03, vLayer)) * .2;
-          float billow = vn3(vec3(p * .02, vLayer * 2.3 + uCT * .01));
-          lvCloudDens = smoothstep(.36 + vLayer * .04, .62, n + (billow - .5) * .12);
+          float n, billow;
+          if (uLvDist > .5) {   // [4 Dec] the baked octaves (lv-cloud: R 7, G 19, B 61, A 41 cells over 2048 m): one read, the layers offset in the tile
+            vec4 c = texture2D(uLvCloud, p / 2048. + vec2(vLayer * .317, vLayer * .531));
+            n = c.r * .5 + c.g * .3 + c.b * .2; billow = c.a;
+          } else {
+            n = vn3(vec3(p * .0035, vLayer * 3.1)) * .5 + vn3(vec3(p * .0095, vLayer * 5.7 + uCT * .004)) * .3 + vn3(vec3(p * .03, vLayer)) * .2;
+            billow = vn3(vec3(p * .02, vLayer * 2.3 + uCT * .01));
+          }
+          lvCloudDens = smoothstep(.3 + vLayer * .04, .74, n + (billow - .5) * .12);   // ([pass 4] a wider ramp: the narrow one gave hard-edged strips seen at a grazing angle)
           diffuseColor.rgb *= .8 + .25 * lvCloudDens + .1 * billow;
           diffuseColor.a = vFade * lvCloudDens * (.9 - vLayer * .12);
+          if (uFadeOn > .5) { vec4 fm = texture2D(uFade, (vCW.xz - uFadeBox.xy) / uFadeBox.zw); diffuseColor.a *= vLayer < .5 ? fm.r : vLayer < 1.5 ? fm.g : fm.b; }   // (the soft fade round the pillars' feet and over the ground, per sheet)
         }`)
         .replace(anchor('#include <lights_fragment_end>'), `#include <lights_fragment_end>
         #if NUM_DIR_LIGHTS > 0
         { // wrap lighting: the sun's colour through the cloud's top (warm when the sun is low), not only N·L
           vec3 Ld = directionalLights[0].direction; float w = .55 + .45 * dot(normal, Ld);
-          reflectedLight.indirectDiffuse += directionalLights[0].color * diffuseColor.rgb * .5 * w;
+          reflectedLight.indirectDiffuse += directionalLights[0].color * diffuseColor.rgb * .3 * w;
           reflectedLight.directSpecular *= 0.;
         }
         #endif`);
     };
-    m.customProgramCacheKey = () => 'lv-cloudsea-1';
+    m.customProgramCacheKey = () => 'lv-cloudsea-4';
     const mesh = new THREE.Mesh(g, m); mesh.name = 'Mer de Nuages'; mesh.renderOrder = 3; mesh.castShadow = false; mesh.receiveShadow = false;
     meshes.push(mesh); host.own?.(g); host.own?.(m);
     tally('cloud sea (own mesh)', idx.length / 3);
@@ -472,15 +752,17 @@ export function highModels(ctx) {
           const mx = (x + prev.x) / 2, mz = (z + prev.z) / 2, len = Math.hypot(x - prev.x, z - prev.z) + .25, top = Math.max(cur.top, prev.top), bot = Math.min(cur.bot, prev.bot);
           const yw = Math.atan2(x - prev.x, z - prev.z);
           // dry stone in courses of uneven shade (each course a little set back: the batter), a rough coping
+          setTrim(S, 'lichen');   // (the shared granite, lichened: the Wall's retaining walls, as the hill fort's and the coast's)
           for (let y = bot, q = 0; y < top - .05; q++) {
             const hh = Math.min(top - y, Math.max(.9 + hash(k * 3 + q + pin.n) * .7, (top - bot) / 5)), sh = hash(k * 5.3 + q * 1.7 + pin.n * 2.1);
             S.color(new THREE.Color(STONE).lerp(new THREE.Color(STONE_D), sh).multiplyScalar(.92 + .12 * hash(q + k))); S.box(mx, y, mz, .95 - Math.min(.25, (y - bot) * .02), hh, len, yw); y += hh;
           }
-          S.color('#7f786d'); S.box(mx, top, mz, 1.1, .22, len, yw);   // (the coping)
+          setTrim(S, 'granite'); S.color('#7f786d'); S.box(mx, top, mz, 1.1, .22, len, yw);   // (the coping)
         }
         prev = cur;
       }
       // the sign at the hairpin's entry, on the inside verge, facing the rider coming up the leg
+      setTrim(S, null);
       {
         const t = .1 * Math.PI, Ri = rr - half - 2.3, ux = sd * Math.sin(t), uz = -Math.cos(t);
         const x = c.x + ux * Ri, z = c.z + uz * Ri;
@@ -607,6 +889,7 @@ export function highModels(ctx) {
     const R = span / 2 - 2.2;        // the arches' radius (the piers 4.4 m thick at the spring)
     const groundAt = (p, nx, nz) => Math.min(H(p.x, p.z), H(p.x + nx * Wv, p.z + nz * Wv), H(p.x - nx * Wv, p.z - nz * Wv));
     // the piers: tapering, battered, from the gorge floor to the arches' spring
+    setTrim(S, 'ashlar');   // (the viaduct's masonry: the sheet's ashlar courses — the gorge's own stone)
     const springOf = (p) => p.y - 1.4 - R;
     for (const s of piers) {
       const p = along(pts, cum, s), nx = -p.dz, nz = p.dx, g = groundAt(p, nx, nz) - 2, top = springOf(p);
@@ -628,6 +911,7 @@ export function highModels(ctx) {
       }
     }
     // the deck's edge: a cornice and the parapets (the world's own slab and parapets are switched off here)
+    setTrim(S, 'granite');
     for (let s = 0; s < len - .5; s += 5) {
       const p = along(pts, cum, s), q = along(pts, cum, Math.min(len, s + 5)), nx = -p.dz, nz = p.dx;
       for (const sd of [-1, 1]) {
@@ -636,6 +920,7 @@ export function highModels(ctx) {
       }
       S.color('#77706a'); S.beam(V(p.x, p.y - .45, p.z), V(q.x, q.y - .45, q.z), 2 * half + .4, .6);
     }
+    setTrim(S, null);
     tally('viaduct (S)', sCount() - s0);
   }
 
@@ -695,11 +980,13 @@ export function highModels(ctx) {
           // ([2 Dec, QC floating] an 8 m row along a contour that isn't level: its foot at the lowest of its middle and
           //  ends, its top where it was)
           const h = segL / 2, Hl = (x, z) => Math.min(H(x, z), L.terrainAt?.(x, z) ?? 1e9), gm = Math.min(Hl(x, z), Hl(x + tx * h, z + tz * h), Hl(x - tx * h, z - tz * h), Hl(x + tx * h * .5, z + tz * h * .5), Hl(x - tx * h * .5, z - tz * h * .5)) - .3, dg = g - gm;   /* (and the bare terrain's height: on these slopes the surface's own sample can sit 0.7 m over the drawn ground) */
+          setTrim(S, wall ? 'lichen' : null);
           if (wall) { S.color(hash(k + v) > .5 ? STONE : '#988f80'); S.box(x, gm - .6, z, .6, 1.7 + sl * 1.5 + dg, segL + .1, yawT); }
           else { S.color(new THREE.Color('#3b5a2b').offsetHSL((rand() - .5) * .03, 0, (rand() - .5) * .05)); S.box(x, gm - .15, z, .6, 1.35 + dg, segL + .05, yawT); }
         }
       }
     }
+    setTrim(S, null);
     tally('vineyards (S)', sCount() - s0);
   }
 
@@ -737,9 +1024,10 @@ export function highModels(ctx) {
       for (let t = 0; t < 1; t += .1) {
         const lx = (ax + (bx - ax) * t) * sc, lz = -(ay + (by - ay) * t) * sc;
         const x = c.x + lx * co + lz * si, z = c.z - lx * si + lz * co, g = H(x, z);
-        if (g < base - 1) { S.color(STONE_D); S.box(x, g - 1, z, 3.4, base - g + .4, 3.4, -yaw); }
+        if (g < base - 1) { setTrim(S, 'lichen'); S.color(STONE_D); S.box(x, g - 1, z, 3.4, base - g + .4, 3.4, -yaw); }
       }
     }
+    setTrim(S, null);
     keepOut(c.x, c.z, 34);
     tally('fort (S)', sCount() - s0);
   }
@@ -762,7 +1050,9 @@ export function highModels(ctx) {
       for (const m of meshes) host.group.add(m);
       globalThis.__lvHighStats = stats;   // (the triangle tally per asset: QC and snapshots read it)
     },
-    tick(time) { uT.value = time; },
+    tick(time) { uT.value = time; refreshPillars(); },
+    refresh(camera) { refreshPillars(camera); },
+    setTier(key) { if (pil) { pil.reach = PIL_REACH[key] || PIL_REACH.balanced; pil.key = ''; } },
     setNight() {},
   };
 }

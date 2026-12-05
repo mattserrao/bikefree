@@ -4,6 +4,7 @@
 //              open side — low and capped, its stones a granite grey with a lichen cast; a timber-and-steel guardrail
 //              where the way is a hairpin road high up (the Wall, the Sky Bridges' fins), so the view stays open
 import * as THREE from '../../../../../vendor/three.js';
+import { setTrim } from '../../materials/lv-trim.js';   // [4 Dec] the trim sheet
 
 export function commonModels({ S, local, host, L }) {
   const hash = (k) => { const s = Math.sin(k * 12.9898 + 78.233) * 43758.5453; return s - Math.floor(s); };
@@ -22,17 +23,19 @@ export function commonModels({ S, local, host, L }) {
           if (high) {
             // a guardrail: posts every ~4 m, a steel W-beam and a timber top rail
             // (each post down to the ground under it — over a drop the ground is well below the road: [2 Dec] QC floating)
-            S.color('#6f6a62'); for (let k = 0; k < Math.max(1, Math.round(len / 4)); k++) { const t = k / Math.max(1, Math.round(len / 4)); const c = a.clone().lerp(b, t); const hAt = (x, z) => L?.heightAt?.(x, z) ?? c.y, g = Math.min(c.y - 0.6, hAt(c.x, c.z), hAt(c.x + 1.5, c.z), hAt(c.x - 1.5, c.z), hAt(c.x, c.z + 1.5), hAt(c.x, c.z - 1.5), hAt(c.x + 3, c.z), hAt(c.x - 3, c.z), hAt(c.x, c.z + 3), hAt(c.x, c.z - 3)) - 1.8; /* (the lowest ground round it, and well in: the drawn ground is a coarser grid on a steep drop) */ S.box(c.x, g, c.z, 0.16, c.y + 0.75 - g, 0.16); }
+            setTrim(S, 'iron'); S.color('#6f6a62'); for (let k = 0; k < Math.max(1, Math.round(len / 4)); k++) { const t = k / Math.max(1, Math.round(len / 4)); const c = a.clone().lerp(b, t); const hAt = (x, z) => L?.heightAt?.(x, z) ?? c.y, g = Math.min(c.y - 0.6, hAt(c.x, c.z), hAt(c.x + 1.5, c.z), hAt(c.x - 1.5, c.z), hAt(c.x, c.z + 1.5), hAt(c.x, c.z - 1.5), hAt(c.x + 3, c.z), hAt(c.x - 3, c.z), hAt(c.x, c.z + 3), hAt(c.x, c.z - 3)) - 1.8; /* (the lowest ground round it, and well in: the drawn ground is a coarser grid on a steep drop) */ S.box(c.x, g, c.z, 0.16, c.y + 0.75 - g, 0.16); }
             S.color('#a9acae'); S.beam(a.clone().setY(a.y + 0.55), b.clone().setY(b.y + 0.55), 0.06, 0.32);
-            S.color('#6b5037'); S.beam(a.clone().setY(a.y + 0.82), b.clone().setY(b.y + 0.82), 0.12, 0.1);
+            setTrim(S, 'timber'); S.color('#6b5037'); S.beam(a.clone().setY(a.y + 0.82), b.clone().setY(b.y + 0.82), 0.12, 0.1);
           } else {
             // a dry-stone parapet: 0.65 m, a cap of flat stones
             const g = hash(seed++) * .08;
+            setTrim(S, 'lichen');   // (the dry-stone parapets: the shared granite, lichened)
             S.color(new THREE.Color('#8f8a80').offsetHSL(0, 0, g - .04)); S.beam(a.clone().setY(a.y - 0.3), b.clone().setY(b.y - 0.3), 0.45, 1.8);   // (from 1.2 m down the drop to 0.6 m up)
             S.color('#a7a296'); S.beam(a.clone().setY(a.y + 0.65), b.clone().setY(b.y + 0.65), 0.55, 0.12);
           }
         }
       }
+      setTrim(S, null);
     },
   };
   return { models, finish() {} };

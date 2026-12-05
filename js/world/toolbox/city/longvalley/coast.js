@@ -18,6 +18,7 @@ import { MeshBuilder } from '../../core/mesh-builder.js';
 import { randomSequence } from '../../core/random.js';
 import { appendKit, placeAt } from '../kit-loader.js';
 import { HASH_GLSL } from '../../materials/glsl-noise.js';
+import { setTrim, trimUniforms, TRIM_GLSL } from '../../materials/lv-trim.js';   // [4 Dec] the trim sheet: each piece's cell (granite, ashlar, sett…) and waterline
 
 const TAU = Math.PI * 2;
 const SEA = 0.35;   // the sea's surface (the map's water level 0 + WATER_ABOVE)
@@ -37,6 +38,7 @@ export function coastModels(ctx) {
   const counted = (name, f) => { const t0 = S.i.length; f(); tris[name] = (tris[name] || 0) + (S.i.length - t0) / 3; };
   const col = (hex, k = 1) => { const c = new THREE.Color(hex); return c.multiplyScalar(k); };
   const mix = (a, b, t) => new THREE.Color(a).lerp(new THREE.Color(b), Math.max(0, Math.min(1, t)));
+  const tr = (name, waterY) => setTrim(S, name, waterY);   // ([4 Dec] the trim cell of the pieces that follow; null: plain)
 
   // the lamps: one lit builder, its material's brightness set by setNight
   const E = new MeshBuilder();
@@ -103,25 +105,31 @@ export function coastModels(ctx) {
           const shade = .9 + .2 * hash(k + 3);
           // the outer face, from below the ground to the parapet's top (or the terrace's, at the gate)
           const top = isGate ? B : B + 1.0;
+          tr('ashlar');
           quadC(V(q.x, Math.min(gq, B) - .6, q.z), V(p.x, Math.min(gp, B) - .6, p.z), V(p.x, top, p.z), V(q.x, top, q.z), col('#9a958c', shade));
           if (!isGate) {
             // the parapet's coping and inner face
+            tr('granite');
             const ip = { x: p.x + (x - p.x) * .05, z: p.z + (z - p.z) * .05 }, iq = { x: q.x + (x - q.x) * .05, z: q.z + (z - q.z) * .05 };
             quadC(V(ip.x, top, ip.z), V(iq.x, top, iq.z), V(q.x, top, q.z), V(p.x, top, p.z), col('#aaa59b'));
             quadC(V(ip.x, B, ip.z), V(iq.x, B, iq.z), V(iq.x, top, iq.z), V(ip.x, top, ip.z), col('#8f8a81'));
           }
           // the paving (a fan from the middle)
+          tr('sett');
           const mid = at(6, 0);
           S.color(col('#b0aa9e', .95 + .1 * hash(k))); S.triangle(V(mid.x, B + .02, mid.z), V(q.x, B + .02, q.z), V(p.x, B + .02, p.z));
         }
         // a granite courtyard bench and two granite bollards at the gate
+        tr('granite');
         for (const s of [-1, 1]) { const q = at(19.4, s * 2.2); S.color('#8f8a81'); S.cylinder(q.x, B, q.z, .3, .8, 8, .26); }
         const bench = at(-1, 7.6); S.color('#9a958c'); S.box(bench.x, B, bench.z, 3, .45, .6, yaw);
         // the tower and the house
+        tr(null);
         const g = kit('lv_lighthouse');
         if (g) appendKit(S, g, placeAt(x, B, z, yaw));
         else { S.color('#e8e1d2'); S.cylinder(x, B, z, 3.3, 24, 16, 2.4); S.color('#a8322a'); S.cylinder(x, B + 24, z, 2.2, 4, 12, .3); }
         // the path from the gate to the road's end: setts on the ground
+        tr('sett');
         const steps = Math.max(2, Math.round(Math.hypot(pz.x - gate.x, pz.z - gate.z) / 3));
         let prev = null;
         for (let k = 0; k <= steps; k++) {
@@ -132,6 +140,7 @@ export function coastModels(ctx) {
           prev = cur;
         }
         // the headland wall: a low dry-stone wall outside the ring road, on the sea side (open where a way crosses)
+        tr('lichen');
         let w0 = null;
         (l.wall || []).map(P).forEach((p, k) => {
           const cur = wayD(p.x, p.z, 4) < 1.5 ? null : { x: p.x, z: p.z, g: H(p.x, p.z) };
@@ -139,6 +148,7 @@ export function coastModels(ctx) {
           w0 = cur;
         });
         // the lantern's glass (lit) and its glow; the beam
+        tr(null);
         const ly = B + 24.3;
         E.color('#ffe9b0'); E.cylinder(x, ly, z, 1.88, 2.7, 10);
         glows.push({ x, y: ly + 1.4, z, size: 9, color: '#fff0c8' });
@@ -173,12 +183,15 @@ export function coastModels(ctx) {
           if (a.gap || b.gap) continue;
           const shade = .86 + .22 * hash(i * 3.1);
           const A = (q, d, y) => V(q.x + q.nx * d, y, q.z + q.nz * d);
-          // the wall's face: weeded and wet below the tide line, granite courses above
+          // the wall's face: weeded and wet below the tide line, granite courses above (the trim's waterline at the sea's level)
+          tr('ashlar', SEA);
           quadC(A(a, .35, -4), A(b, .35, -4), A(b, .35, 1.1), A(a, .35, 1.1), col('#4e4c45', shade));
           quadC(A(a, .35, 1.1), A(b, .35, 1.1), A(b, .35, b.top - .35), A(a, .35, a.top - .35), col('#9a958c', shade));
           // the coping (a lighter stone, a little proud)
+          tr('granite', SEA);
           quadC(A(a, .5, a.top - .35), A(b, .5, b.top - .35), A(b, .5, b.top), A(a, .5, a.top), col('#b3ada2', shade));
           // the quay's setts: 10 m in from the edge, on the ground or level with the coping
+          tr('sett');
           const rows = [.5, -3, -6.5, -10];
           for (let r = 0; r + 1 < rows.length; r++) {
             const ya = (q, d) => (d > 0 ? q.top : Math.max(q.top - .02 * -d, H(q.x + q.nx * d, q.z + q.nz * d) + .07));
@@ -186,9 +199,11 @@ export function coastModels(ctx) {
             quadC(A(a, d0, ya(a, d0)), A(b, d0, ya(b, d0)), A(b, d1, ya(b, d1)), A(a, d1, ya(a, d1)), col(r ? '#a39d92' : '#b7b1a5', .9 + .14 * h2(i, r)));
           }
           // the inner edge's kerb down to the ground
+          tr('granite');
           const ga = H(a.x - a.nx * 10, a.z - a.nz * 10), gb = H(b.x - b.nx * 10, b.z - b.nz * 10);
           quadC(A(b, -10, gb - .4), A(a, -10, ga - .4), A(a, -10, Math.max(ga + .07, a.top - .2)), A(b, -10, Math.max(gb + .07, b.top - .2)), col('#8f8a81'));
           // bollards every third point, a ladder now and then
+          tr('iron');
           if (i % 3 === 1) { const q = A(a, -.6, a.top); S.color('#2c2f33'); S.cylinder(q.x, a.top - .05, q.z, .2, .5, 8, .17); S.cylinder(q.x, a.top + .45, q.z, .26, .1, 8, .26); }
           if (i % 11 === 6) { S.color('#3b3f42'); for (const s of [-.25, .25]) { const q = A(a, .45, 0); S.beam(V(q.x + a.tx * s, -1, q.z + a.tz * s), V(q.x + a.tx * s, a.top + .6, q.z + a.tz * s), .05, .05); } }
           if (i % 2 === 0) keep(a.x - a.nx * 5, a.z - a.nz * 5, 6.5);
@@ -205,11 +220,13 @@ export function coastModels(ctx) {
             const sec = { c: V(cx, top, cz), L: V(cx + nx * 3.6, top, cz + nz * 3.6), R: V(cx - nx * 3.6, top, cz - nz * 3.6), Lf: V(cx + nx * 8, floor, cz + nz * 8), Rf: V(cx - nx * 8, floor, cz - nz * 8) };
             if (pv) {
               const sh_ = .88 + .2 * hash(k + 200);
-              quadC(pv.L, sec.L, sec.R, pv.R, col('#a8a296', sh_));                 // the deck
+              tr('sett'); quadC(pv.L, sec.L, sec.R, pv.R, col('#a8a296', sh_));                 // the deck
+              tr('ashlar', SEA);
               quadC(pv.Lf, sec.Lf, sec.L, pv.L, col('#8a857c', sh_));               // the slopes
               quadC(sec.Rf, pv.Rf, pv.R, sec.R, col('#8a857c', sh_));
-              S.color('#9a958c'); S.beam(V(pv.L.x - nx * .45, top, pv.L.z - nz * .45), V(sec.L.x - nx * .45, top, sec.L.z - nz * .45), .8, 2.4);   // the parapet
+              tr('ashlar'); S.color('#9a958c'); S.beam(V(pv.L.x - nx * .45, top, pv.L.z - nz * .45), V(sec.L.x - nx * .45, top, sec.L.z - nz * .45), .8, 2.4);   // the parapet
               // riprap at the waterline, both sides
+              tr('cliff');
               for (const s of [-1, 1]) for (let j = 0; j < 2; j++) {
                 const hh = h2(k * 2 + j, s + 5), w = 1.6 + 1.4 * hh, bx = cx + nx * s * (5.6 + 1.2 * hh) - ux * j * 2, bz = cz + nz * s * (5.6 + 1.2 * hh) - uz * j * 2;
                 S.color(col('#7f7a72', .8 + .3 * hh)); S.box(bx, -1.2 + hh * .6, bz, w, 1.6 + hh, w * (.8 + .4 * h2(j, k)), hh * 3);
@@ -218,15 +235,17 @@ export function coastModels(ctx) {
             pv = sec;
           }
           // the end: a round head, the light tower (white, a green band, a lit lantern)
-          S.color('#9a958c'); S.cylinder(m1.x, Math.min(-1, H(m1.x, m1.z)) - .5, m1.z, 6, top + .5 - Math.min(-1, H(m1.x, m1.z)), 14, 4.2);
+          tr('ashlar', SEA); S.color('#9a958c'); S.cylinder(m1.x, Math.min(-1, H(m1.x, m1.z)) - .5, m1.z, 6, top + .5 - Math.min(-1, H(m1.x, m1.z)), 14, 4.2);
           S.color('#a8a296'); S.cylinder(m1.x, top, m1.z, 4.2, .05, 14, 4.2);
-          S.color('#efe9dc'); S.cylinder(m1.x, top, m1.z, 1.3, 5.5, 12, 1.05);
+          tr('limewash'); S.color('#efe9dc'); S.cylinder(m1.x, top, m1.z, 1.3, 5.5, 12, 1.05);
+          tr(null);
           S.color('#2f7a4a'); S.cylinder(m1.x, top + 4.2, m1.z, 1.12, 1.3, 12, 1.05);
           S.color('#2c2f33'); S.cylinder(m1.x, top + 5.5, m1.z, 1.3, .12, 12, 1.3);
           E.color('#7dffb0'); E.cylinder(m1.x, top + 5.62, m1.z, .55, .9, 8);
           S.color('#2f7a4a'); S.cylinder(m1.x, top + 6.52, m1.z, .7, .6, 8, .1);
           glows.push({ x: m1.x, y: top + 6.1, z: m1.z, size: 5, color: '#58ff9a' });
           // bollards along the lee side
+          tr('iron');
           for (let k = 2; k < n - 1; k += 3) { const t = k / n, q = { x: m0.x + dx * t - nx * 3, z: m0.z + dz * t - nz * 3 }; S.color('#2c2f33'); S.cylinder(q.x, top, q.z, .2, .5, 8, .17); }
         }
         // the slipway: setts down into the water, a dinghy on it
@@ -235,18 +254,23 @@ export function coastModels(ctx) {
           const y0 = Math.max(2.4, H(s0.x, s0.z) + .1), y1 = -1.6, ext = 6;
           const e1 = { x: s1.x + ux * ext, z: s1.z + uz * ext }, ye = y1 - (y0 - y1) / len * ext;
           const c = (p, s, y) => V(p.x + nx * s, y, p.z + nz * s);
-          quadC(c(s0, 2.6, y0), c(e1, 2.6, ye), c(e1, -2.6, ye), c(s0, -2.6, y0), col('#b3ada0'));
+          tr('sett'); quadC(c(s0, 2.6, y0), c(e1, 2.6, ye), c(e1, -2.6, ye), c(s0, -2.6, y0), col('#b3ada0'));
+          tr('ashlar', SEA);
           for (const s of [-2.6, 2.6]) {   // its sides down to the bed
             const a = c(s0, s, y0), b = c(e1, s, ye), ga = Math.min(y0, H(a.x, a.z)) - .5, gb = Math.min(ye, H(b.x, b.z)) - .5;
             if (s > 0) quadC(V(a.x, ga, a.z), V(b.x, gb, b.z), b, a, col('#8f8a81')); else quadC(V(b.x, gb, b.z), V(a.x, ga, a.z), a, b, col('#8f8a81'));
           }
+          tr(null);
           const dg = kit('lv_boat5');   // ([2 Dec, QC floating] its keel on the setts: the hull 0.6 m under its origin at this scale)
           if (dg) { const q = { x: s0.x + ux * 2.5, z: s0.z + uz * 2.5 }; appendKit(S, dg, new THREE.Matrix4().compose(V(q.x, y0 - (y0 - y1) / len * 2.5 + .63, q.z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, Math.atan2(ux, uz), 0, 'YXZ')), V(.75, .75, .75))); }
           // lobster pots stacked by the slip
+          tr('timber');
           for (let k = 0; k < 6; k++) { const q = c(s0, 4.2 + (k % 3) * .9, 0), y = y0 + Math.floor(k / 3) * .55; S.color(k % 2 ? '#3b4a52' : '#5a4632'); S.box(q.x - ux * 1.5, y, q.z - uz * 1.5, .8, .55, .6, Math.atan2(ux, uz)); }
           keep(s0.x, s0.z, 8);
+          tr(null);
         }
         // the quay's lamps: cast-iron posts, a lantern each
+        tr('iron');
         for (const ll of l.lamps) {
           const q = P(ll);
           if (!offWay(q.x, q.z, 1.5)) continue;
@@ -257,6 +281,7 @@ export function coastModels(ctx) {
           glows.push({ x: q.x, y: g + 4.25, z: q.z, size: 3.4, color: '#ffd9a0' });
         }
         // the boats
+        tr(null);
         for (const b of l.boats) {
           let q = P(b.p), bx = b.bow[0], bz = -b.bow[1];   // (the map's north is −z)
           // a moored boat: alongside the quay wall where the terrain's waterline really is (its point on the moved shore,
@@ -272,8 +297,9 @@ export function coastModels(ctx) {
           const g0 = kit(`lv_boat${b.v}`), g1 = kit(`lv_boat${b.v}-lod1`);
           if (!g0) continue;
           const o = new THREE.LOD();
-          o.addLevel(new THREE.Mesh(g0, host.solidMaterial), 0);
-          if (g1) o.addLevel(new THREE.Mesh(g1, host.solidMaterial), 140);
+          const bm = host.lvTrimMaterial || host.solidMaterial;   // ([4 Dec] the painted boats' clinker, on the trim sheet)
+          o.addLevel(new THREE.Mesh(g0, bm), 0);
+          if (g1) o.addLevel(new THREE.Mesh(g1, bm), 140);
           o.position.set(q.x, SEA, q.z); o.rotation.order = 'YXZ'; o.rotation.y = Math.atan2(-bx, -bz);
           o.name = 'Port Lantern boat';
           own.push(o);
@@ -323,23 +349,48 @@ export function coastModels(ctx) {
           else if (lic > .5 && lic < .52) c.lerp(new THREE.Color('#e4e0d4'), .45);
           return c;
         };
-        // a quad with its own colour at each corner (the wet foot shades up smoothly), flat normal
-        const quad4 = (A, B, C, Dd, ca, cb, cc, cd) => {
-          const n = new THREE.Vector3().subVectors(B, A).cross(new THREE.Vector3().subVectors(Dd, A)).normalize(), b0 = S.count;
-          for (const [v, c] of [[A, ca], [B, cb], [C, cc], [Dd, cd]]) { S.cur.color = [c.r, c.g, c.b]; S.vertex(v.x, v.y, v.z, n.x, n.y, n.z); }
+        // [pass 3] The face is shaded smooth (user review: "still faceted"): each grid vertex takes its normal from its neighbours' positions (the
+        // columns either side along the coast, the rows above and below), a fifth of the quad's own flat normal kept so the joint blocks still
+        // read as blocks; every quad is split into four at its centre (the average of its corners, the bulge's midpoint) so a ledge is a rolled
+        // edge, not a step.
+        const RC = new Map(), R = (i, k) => { const key = i * 64 + k; if (!RC.has(key)) RC.set(key, rockAt(cols[i], i, k)); return RC.get(key); };
+        const nrm = (i, k) => {
+          const i0 = Math.max(0, i - 1), i1 = Math.min(cols.length - 1, i + 1), k0 = Math.max(0, k - 1), k1 = Math.min(last, k + 1);
+          const T = new THREE.Vector3().subVectors(R(i1, k).v, R(i0, k).v), U = new THREE.Vector3().subVectors(R(i, k1).v, R(i, k0).v);
+          return T.cross(U).normalize();
+        };
+        const flatN = (A, B, Dd) => new THREE.Vector3().subVectors(B, A).cross(new THREE.Vector3().subVectors(Dd, A)).normalize();
+        const mixN = (sm, fl) => sm.clone().multiplyScalar(.8).addScaledVector(fl, .2).normalize();
+        const emit = (V4, C4, N4) => {
+          const b0 = S.count;
+          for (let j = 0; j < 4; j++) { S.cur.color = [C4[j].r, C4[j].g, C4[j].b]; S.vertex(V4[j].x, V4[j].y, V4[j].z, N4[j].x, N4[j].y, N4[j].z); }
           S.tri(b0, b0 + 1, b0 + 2); S.tri(b0, b0 + 2, b0 + 3);
+        };
+        // a quad A B C D (A→B along the coast, A→D up the rows) with a corner colour and normal each, as four smaller ones about its middle
+        const quad4 = (A, B, C, Dd, ca, cb, cc, cd, na, nb, nc, nd) => {
+          const fl = flatN(A, B, Dd), n0 = mixN(na, fl), n1 = mixN(nb, fl), n2 = mixN(nc, fl), n3 = mixN(nd, fl);
+          const mid = (p, q) => p.clone().add(q).multiplyScalar(.5), M = A.clone().add(B).add(C).add(Dd).multiplyScalar(.25);
+          M.addScaledVector(fl, .35 * (A.distanceTo(C) > 4 ? 1 : .5));   // (the middle pushed out a little: a rolled, pillowed face)
+          const AB = mid(A, B), BC = mid(B, C), CD = mid(C, Dd), DA = mid(Dd, A);
+          const cm = (p, q) => p.clone().lerp(q, .5), cM = ca.clone().add(cb).add(cc).add(cd).multiplyScalar(.25);
+          const nM = mixN(n0.clone().add(n1).add(n2).add(n3).normalize(), fl), nAB = mixN(n0.clone().add(n1).normalize(), fl), nBC = n1.clone().add(n2).normalize(), nCD = n2.clone().add(n3).normalize(), nDA = n3.clone().add(n0).normalize();
+          emit([A, AB, M, DA], [ca, cm(ca, cb), cM, cm(cd, ca)], [n0, nAB, nM, nDA]);
+          emit([AB, B, BC, M], [cm(ca, cb), cb, cm(cb, cc), cM], [nAB, n1, nBC, nM]);
+          emit([M, BC, C, CD], [cM, cm(cb, cc), cc, cm(cc, cd)], [nM, nBC, n2, nCD]);
+          emit([DA, M, CD, Dd], [cm(cd, ca), cM, cm(cc, cd), cd], [nDA, nM, nCD, n3]);
         };
         let ra = null;
         for (let i = 0; i + 1 < cols.length; i++) {
+          tr('cliff', SEA);   // (the granite's big slabs, the wet foot at the sea's level: surf-dark and weeded below, damp above)
           const a = cols[i], b = cols[i + 1];
           if (!a.cliff || !b.cliff) { ra = null; continue; }
-          ra ||= D.map((_, k) => rockAt(a, i, k));
-          const rb = D.map((_, k) => rockAt(b, i + 1, k));
+          ra ||= D.map((_, k) => R(i, k));
+          const rb = D.map((_, k) => R(i + 1, k));
           const ca = ra.map((r, k) => rockCol(r, i, k)), cb = rb.map((r, k) => rockCol(r, i + 1, k));
           for (let k = 0; k + 1 < D.length; k++) {
             // (only the steep part: the meadow above and the sea floor below are the terrain's)
             if (k > 1 && ra[k].steep < .05 && rb[k].steep < .05 && ra[k + 1].steep < .05 && rb[k + 1].steep < .05) continue;
-            quad4(ra[k].v, rb[k].v, rb[k + 1].v, ra[k + 1].v, ca[k], cb[k], cb[k + 1], ca[k + 1]);   // (facing the sea)
+            quad4(ra[k].v, rb[k].v, rb[k + 1].v, ra[k + 1].v, ca[k], cb[k], cb[k + 1], ca[k + 1], nrm(i, k), nrm(i + 1, k), nrm(i + 1, k + 1), nrm(i, k + 1));   // (facing the sea)
           }
           ra = rb;
           // boulders at the foot
@@ -347,26 +398,43 @@ export function coastModels(ctx) {
             const hh = h2(i, j + 30), d = a.wl - 1 - 5 * hh, x = a.p.x - a.p.nx * d + a.p.tx * j * 3, z = a.p.z - a.p.nz * d + a.p.tz * j * 3, w = 1.4 + 3 * hh * hh;
             // ([2 Dec, QC floating] its foot at the lowest of the ground under it — the cliff's foot is steep — down to 12 m)
             const r = w * .9, gF = Math.min(SEA - .6, Math.max(-12, Math.min(H(x, z), H(x + r, z), H(x - r, z), H(x, z + r), H(x, z - r))) - .5);   // (and its foot always in the surf: on the cliff's foot the drawn ground can sit metres under the sampled)
-            S.color(col('#5f5c55', .85 + .3 * h2(j, i))); S.box(x, gF, z, w, Math.max(1.2, SEA - gF + w * .5), w * (.7 + .5 * h2(i, j)), hh * 4);
+            tr('granite', SEA); S.color(col('#5f5c55', .85 + .3 * h2(j, i))); S.box(x, gF, z, w, Math.max(1.2, SEA - gF + w * .5), w * (.7 + .5 * h2(i, j)), hh * 4);
           }
-          // the foam: from the rock's foot out 9 m, the strip's v 0 at the rock
-          const fa = { x: a.p.x - a.p.nx * (a.wl - 2.6), z: a.p.z - a.p.nz * (a.wl - 2.6) }, fb = { x: b.p.x - b.p.nx * (b.wl - 2.6), z: b.p.z - b.p.nz * (b.wl - 2.6) };
-          const oa = { x: fa.x + a.p.nx * 10, z: fa.z + a.p.nz * 10 }, ob = { x: fb.x + b.p.nx * 10, z: fb.z + b.p.nz * 10 };
+          // the foam: [pass 3] from inside the rock's foot (its bulge hides the start) out 17 m, the strip's v 0 at the start; the surf's own
+          // bands (foamMaterial) run in on it and break at the rock
+          // (where the DRAWN rock meets the sea: the first grid row up to the sea's level, bulge and ledges included — the terrain's waterline `wl`
+          //  sits metres off it, so pass 2's strip lay out in open water or under the stone and the foot showed no surf)
+          const wp = (c, i2) => {
+            for (let k = 0; k + 1 < D.length; k++) { const r0 = R(i2, k), r1 = R(i2, k + 1); if (r0.y < SEA + .3 && r1.y >= SEA + .3) { const t = (SEA + .3 - r0.y) / Math.max(1e-3, r1.y - r0.y); return { x: r0.v.x + (r1.v.x - r0.v.x) * t - c.p.nx * 0, z: r0.v.z + (r1.v.z - r0.v.z) * t }; } }
+            return { x: c.p.x - c.p.nx * c.wl, z: c.p.z - c.p.nz * c.wl };
+          };
+          const wa = wp(a, i), wb = wp(b, i + 1);
+          const fa = { x: wa.x - a.p.nx * .6, z: wa.z - a.p.nz * .6 }, fb = { x: wb.x - b.p.nx * .6, z: wb.z - b.p.nz * .6 };
+          const oa = { x: fa.x + a.p.nx * 17, z: fa.z + a.p.nz * 17 }, ob = { x: fb.x + b.p.nx * 17, z: fb.z + b.p.nz * 17 };
           const base = foam.count, ua = i * 6, ub = ua + 6;
           foam.vertex(fa.x, SEA + .08, fa.z, 0, 1, 0, ua, 0); foam.vertex(fb.x, SEA + .08, fb.z, 0, 1, 0, ub, 0);
           foam.vertex(ob.x, SEA + .08, ob.z, 0, 1, 0, ub, 1); foam.vertex(oa.x, SEA + .08, oa.z, 0, 1, 0, ua, 1);
           foam.tri(base, base + 2, base + 1); foam.tri(base, base + 3, base + 2);
+          // [pass 3] and a skirt up the rock itself (v 10 at the sea's level, 11 at 2.8 m): the surge's white water climbing the face — seen at a grazing
+          // angle the flat strip is a pixel or two, this is what shows from the road and the water
+          const sk = foam.count, kx = a.p.nx * .25, kz = a.p.nz * .25, lx = b.p.nx * .25, lz = b.p.nz * .25;
+          foam.vertex(wa.x + kx, SEA - .1, wa.z + kz, 0, 1, 0, ua, 10); foam.vertex(wb.x + lx, SEA - .1, wb.z + lz, 0, 1, 0, ub, 10);
+          foam.vertex(wb.x + lx, SEA + 2.8, wb.z + lz, 0, 1, 0, ub, 11); foam.vertex(wa.x + kx, SEA + 2.8, wa.z + kz, 0, 1, 0, ua, 11);
+          foam.tri(sk, sk + 2, sk + 1); foam.tri(sk, sk + 3, sk + 2);
         }
         // the sea stacks, each with a ring of foam
         for (const s of l.stacks) {
           const q = P(s.p), g = kit(`lv_stack${s.v}`);
           if (!g) continue;
-          appendKit(S, g, placeAt(q.x, SEA - .35, q.z, s.yaw * Math.PI / 180, s.s));
-          const r0 = [9, 7, 5.5][s.v - 1] * s.s * 1.05, n = 20, base = foam.count;
+          // ([pass 2] the stacks are granite on the sheet's cliff cell, wet and weeded at the sea's level like the cliffs they stood in)
+          tr('cliff', SEA); const sb0 = S.count; appendKit(S, g, placeAt(q.x, SEA - .35, q.z, s.yaw * Math.PI / 180, s.s));
+          if (S.extra?.aTrim) for (let i = sb0; i < S.count; i++) S.extra.aTrim.data[i * 2 + 1] = SEA;
+          // [pass 3] the ring starts inside the rock's flare (r0 .72) and runs 20 m out; v 1 - the surf bands break on the stone and spread outward
+          const r0 = [9, 7, 5.5][s.v - 1] * s.s * .72, n = 28, base = foam.count;
           for (let k = 0; k <= n; k++) {
             const t = k / n * TAU;
             foam.vertex(q.x + Math.cos(t) * r0, SEA + .08, q.z + Math.sin(t) * r0, 0, 1, 0, k * 4, 0);
-            foam.vertex(q.x + Math.cos(t) * (r0 + 9), SEA + .08, q.z + Math.sin(t) * (r0 + 9), 0, 1, 0, k * 4, 1);
+            foam.vertex(q.x + Math.cos(t) * (r0 + 11 + 2 * s.v), SEA + .08, q.z + Math.sin(t) * (r0 + 11 + 2 * s.v), 0, 1, 0, k * 4, 1);   // ([pass 4] 11–17 m, was 20–32: the swash and the lace's body were a band of a 20 m ring, much of it inside the flare — now twice as wide on the water outside it)
             if (k) { const a = base + 2 * (k - 1); foam.tri(a, a + 1, a + 3); foam.tri(a, a + 3, a + 2); }
           }
         }
@@ -396,10 +464,11 @@ export function coastModels(ctx) {
           // a table and two benches in front, toward the road
           const tq = { x: q.x + fx * 4.5 + fz * 1.2, z: q.z + fz * 4.5 - fx * 1.2 }, tg = H(tq.x, tq.z);
           if (offWay(tq.x, tq.z, 2)) {
-            S.color('#7a5c3c'); S.box(tq.x, tg + .72, tq.z, 2.2, .06, .8, yaw + Math.PI / 2);
+            tr('timber'); S.color('#7a5c3c'); S.box(tq.x, tg + .72, tq.z, 2.2, .06, .8, yaw + Math.PI / 2);
             for (const s of [-.75, .75]) { S.box(tq.x + fz * s * 1.2, tg, tq.z - fx * s * 1.2, .08, .72, .7, yaw); }
             for (const s of [-.75, .75]) S.box(tq.x + fx * s, tg + .42, tq.z + fz * s, 2.2, .05, .3, yaw + Math.PI / 2);
           }
+          tr(null);
           // string lights from the last stall's post to this one's: a sagging wire, bulbs
           const top = { x: q.x - fz * 1.6, y: g + 3.4, z: q.z + fx * 1.6 };
           S.color('#3a2e22'); S.beam(V(top.x, g, top.z), V(top.x, top.y + .2, top.z), .1, .1);
@@ -587,21 +656,53 @@ export function coastModels(ctx) {
 // ---------------------------------------------------------------- materials
 const NOISE = HASH_GLSL + 'float vn(vec2 p) { return vn2(p); }';   // (the shared sin-free value noise)
 
-/** The surf at the cliffs' feet and round the stacks: v 0 at the rock, 1 out at sea; bands that run in and fade. */
+/**
+ * The surf at the cliffs' feet and round the stacks: v 0 at the rock, 1 out at sea. [pass 2] The foam's lace is the sheet's foam cell
+ * (cell 19, scrolled with the swell: one read — the noise stands in on Light), in bands that run in on the swell and break on the rock
+ * in a bright swash line; wider and brighter than pass 1's (it was a faint grey rim, not a surf line).
+ */
 function foamMaterial(uTime, uDay) {
   return new THREE.ShaderMaterial({
-    uniforms: { uTime, uDay },
+    uniforms: { uTime, uDay, ...trimUniforms() },
     vertexShader: `varying vec2 vUv; varying vec2 vW; void main() { vUv = uv; vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xz; gl_Position = projectionMatrix * viewMatrix * w; }`,
     fragmentShader: `uniform float uTime; uniform float uDay; varying vec2 vUv; varying vec2 vW; ${NOISE}
+      ${TRIM_GLSL}
       void main() {
         float n = vn(vW * 0.35 + vec2(uTime * 0.05, 0.0)) * 0.6 + vn(vW * 1.3) * 0.4;
-        float wave = 0.5 + 0.5 * sin(vUv.y * 9.0 + uTime * 1.4 - vUv.x * 0.2 + n * 3.0);
-        float edge = 1.0 - smoothstep(0.0, 1.0, vUv.y);
-        float a = edge * (0.35 + 0.65 * smoothstep(0.35, 0.9, n * 0.7 + wave * 0.5 + edge * 0.4)) * (0.4 + 0.6 * edge);
-        a *= smoothstep(0.0, 0.06, vUv.y + 0.02);
-        gl_FragColor = vec4(vec3(0.93, 0.96, 0.97) * uDay, a * 0.85);
+        if (vUv.y > 5.) {
+          // the skirt up the rock: the surge climbs and falls (a different phase along the coast), ragged at the top, streaming down
+          float h = vUv.y - 10.;
+          float reach = .3 + .6 * (.5 + .5 * sin(uTime * 1.25 + vUv.x * .55 + n * 4.));
+          float rag = n * .35 + .65 * vn(vec2(vUv.x * 2.3, h * 4. - uTime * .8));
+          float ak = smoothstep(reach + .15, reach - .25, h + (rag - .5) * .35) * (.65 + .35 * vn(vec2(vUv.x * 5., uTime * .5)));
+          vec3 sc = mix(vec3(.82, .9, .93), vec3(.99, .995, 1.), rag) * uDay;
+          gl_FragColor = vec4(pow(sc, vec3(2.2)), clamp(ak, 0., 1.) * .92);
+          #include <colorspace_fragment>
+          return;
+        }
+        vec2 uv = vW * .3 + vec2(uTime * .035, uTime * .02) + vec2(n * .15);
+        float lace = n;
+        if (uTrimLevel > .5) { BfTrim t = bfTrimReadCap(19, uv, dFdx(uv), dFdy(uv), 3.); lace = clamp(t.mul.r * .5 + .06, 0., 1.); }
+        // [pass 3] the surf: three wave fronts a strip run in from the sea and break on the rock, each its own phase along the coast (vUv.x) and
+        // brightest as it meets the stone; the swash left behind is a bright wet line at the foot; the undertow a dark teal band outside it
+        float run = 0.;
+        for (int k = 0; k < 3; k++) {
+          float ph = fract(uTime * .085 + float(k) / 3. + vUv.x * .004 + n * .08);
+          float pos = 1. - ph;                                   // from the sea (1) in to the rock (0)
+          float w = .045 + .05 * pos;
+          float fr = exp(-(vUv.y - (.03 + .8 * pos * pos)) * (vUv.y - (.03 + .8 * pos * pos)) / (w * w));
+          run = max(run, fr * (.55 + .45 * (1. - pos)) * (.6 + .5 * lace) * smoothstep(0., .06, ph) * (1. - smoothstep(.82, 1., ph)));
+        }
+        float swash = (1.0 - smoothstep(0.0, 0.2 + .09 * sin(uTime * .9 + n * 5.), vUv.y)) * (.8 + .2 * lace);   // the wave's break on the rock
+        float body = (1.0 - smoothstep(0.0, .6, vUv.y)) * smoothstep(0.34, 0.66, lace * .9 + .1 * sin(vUv.y * 9. - uTime * 1.1 + n * 3.) + .3) * .8;
+        float a = clamp(max(max(swash, run), body), 0., 1.) * smoothstep(0.0, 0.015, vUv.y + 0.01) * (1. - smoothstep(.9, 1., vUv.y));
+        // (against the pale low-sun sea the white lace alone vanishes: a darker, teal undertow band just outside it gives it something to stand on)
+        float under = smoothstep(.04, .24, vUv.y) * (1. - smoothstep(.5, 1., vUv.y)) * (.4 + .6 * n) * .38;
+        vec3 fc = mix(vec3(.08, .22, .28) * uDay, vec3(.99, .995, 1.) * uDay, clamp(a * 1.5, 0., 1.));
+        gl_FragColor = vec4(pow(fc, vec3(2.2)), max(a * .97, under));   // (display values out as linear: the canvas and the post pass's target agree)
+        #include <colorspace_fragment>
       }`,
-    transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2,
+    transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, side: THREE.DoubleSide,   // (the stacks' rings wind the other way: pass 1's were back-face culled, and the surf never showed round them)
   });
 }
 

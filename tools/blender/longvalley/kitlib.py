@@ -15,6 +15,13 @@ Axes: Blender is Z up; the kit is written Y up (three.js): (x, y, z) → (x, z, 
 in the world (north on the map, if placed with yaw 0: the world's local frame has −Z north).
 Colours: each object's 'tint' (set by the helpers) or its colour attribute 'Col' (corner or point) — then optionally
 darkened by K.dirt(obj) (cavity / ambient occlusion baked into the vertex colours).
+
+Trim sheet (user, 4 Dec 2026: Long Valley's detail pass; js/world/toolbox/materials/lv-trim.js, tools/longvalley/make_trims.py):
+an asset can also carry a trim-sheet reference and UVs. Each object has a trim cell — K.trim(o, 'granite') sets it, else it
+is read from the object's tint (K.auto_trim: lime-wash cream, granite grey, slate, timber brown, dark iron; coloured paint
+and glass stay plain) — and the export writes, per asset, `trim` (one byte a vertex: the cell + 1, 0 = plain) and `uv` (the
+box projection in metres, 16-bit, `uvScale` of them to the metre: the dominant axis of the face's normal — Y: (x, z), X: (z, y),
+Z: (x, y), in the kit's Y-up frame — which the shader divides by the cell's tile size). A kit without them loads as before.
 """
 import base64, json, math, os, random, struct
 
@@ -28,6 +35,30 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.a
 def reset(seed=1):
     random.seed(seed)
     bpy.ops.wm.read_factory_settings(use_empty=True)
+
+
+TRIM_CELLS = ['granite', 'lichen', 'sandstone', 'limewash', 'slate', 'sootbrick', 'ashlar', 'timber', 'cobble', 'sett', 'gravel', 'deck', 'iron', 'windows', 'boat', 'cliff']
+
+
+def trim(o, name):
+    """Give object o a trim-sheet cell (TRIM_CELLS); None / 'none' leaves it plain."""
+    o['trim'] = 0 if name in (None, 'none') else 17 if name == 'glass' else TRIM_CELLS.index(name) + 1   # (17: lit glazing — no cell: dark glass by day, a warm pane at night)
+    return o
+
+
+def auto_trim(tint):
+    """The trim cell (id, 0 = none) for a tint (0..1 RGB), from the map's palette: cream lime-wash, grey granite, blue-grey
+    slate, brown timber, near-black iron; paint (red, blue, green, yellow) and the rest stay plain."""
+    import colorsys
+    h, s_, v = colorsys.rgb_to_hsv(*tint[:3])
+    if v < .2 and s_ < .3: return TRIM_CELLS.index('iron') + 1
+    if s_ < .13 and v > .8: return TRIM_CELLS.index('limewash') + 1
+    if .5 < h < .62 and s_ >= .27 and v < .4: return 17   # (dark blue-grey glazing: the windows' panes)
+    if s_ < .1 and .3 <= v <= .8: return TRIM_CELLS.index('granite') + 1
+    if s_ < .26 and .12 <= v < .4 and .5 < h < .66: return TRIM_CELLS.index('slate') + 1
+    if .05 < h < .13 and .25 < s_ < .65 and v < .5: return TRIM_CELLS.index('timber') + 1
+    if s_ < .2 and v > .6 and .08 < h < .17: return TRIM_CELLS.index('limewash') + 1   # (warm cream)
+    return 0
 
 
 def rgb(hexcode):
@@ -147,9 +178,10 @@ def dirt(o, amount=0.45):
     bm.free()
 
 
-def _triangles(objs, ratio):
-    """Joined, decimated (ratio), triangulated geometry of objs: lists of (x, y, z), (nx, ny, nz), (r, g, b) per corner."""
-    P, N, C = [], [], []
+def _triangles(objs, ratio, granite_as=None):
+    """Joined, decimated (ratio), triangulated geometry of objs: lists of (x, y, z), (nx, ny, nz), (r, g, b) per corner, the
+    trim cell + 1 and the box-projected UV (metres) of each."""
+    P, N, C, T, UV = [], [], [], [], []
     dg = bpy.context.evaluated_depsgraph_get()
     for o in objs:
         if ratio < 0.999:
@@ -162,21 +194,27 @@ def _triangles(objs, ratio):
         col = me.color_attributes.get('Col')
         tint = o.get('tint', [0.8, 0.8, 0.8])
         flat = o.get('flat', True)
+        cell = int(o['trim']) if 'trim' in o else auto_trim(tint)
+        if granite_as and cell == TRIM_CELLS.index('granite') + 1 and 'trim' not in o: cell = TRIM_CELLS.index(granite_as) + 1   # (this asset's plain granite is ashlar, lichened rock…)
         for t in me.loop_triangles:
             fn = (nm @ t.normal).normalized()
+            ax = max(range(3), key=lambda i: abs((fn.x, fn.z, -fn.y)[i]))   # (the kit's Y-up frame: x, z, -y)
             for k, li in enumerate(t.loops):
                 vi = t.vertices[k]
-                P.append(mw @ me.vertices[vi].co)
+                pw = mw @ me.vertices[vi].co
+                P.append(pw); T.append(cell)
+                x3, y3, z3 = pw.x, pw.z, -pw.y
+                UV.append((x3, z3) if ax == 1 else (z3, y3) if ax == 0 else (x3, y3))
                 N.append(fn if flat else (nm @ me.vertices[vi].normal).normalized())
                 if col is None: C.append(tint)
                 elif col.domain == 'CORNER': C.append(col.data[li].color[:3])
                 else: C.append(col.data[vi].color[:3])
         oe.to_mesh_clear()
         if ratio < 0.999: o.modifiers.remove(o.modifiers['dec'])
-    return P, N, C
+    return P, N, C, T, UV
 
 
-def _pack(P, N, C, scale):
+def _pack(P, N, C, scale, T=None, UV=None, uv_scale=64):
     pos = bytearray(); nor = bytearray(); col = bytearray()
     lim = 32767 / scale
     for p, n, c in zip(P, N, C):
@@ -186,19 +224,27 @@ def _pack(P, N, C, scale):
         nor += struct.pack('<bbb', round(n.x * 127), round(n.z * 127), round(-n.y * 127))
         col += bytes(max(0, min(255, round((v ** (1 / 2.2) if False else v) * 255))) for v in c)
     b64 = lambda b: base64.b64encode(bytes(b)).decode()
-    return {'position': b64(pos), 'normal': b64(nor), 'color': b64(col), 'triangles': len(P) // 3}
+    out = {'position': b64(pos), 'normal': b64(nor), 'color': b64(col), 'triangles': len(P) // 3}
+    if T is not None and any(T):
+        uv = bytearray()
+        for u, v in UV:
+            if max(abs(u), abs(v)) * uv_scale > 32767: raise ValueError(f'kit uv {u:.0f},{v:.0f} m past ±{32767 / uv_scale:.0f} m (uvScale {uv_scale})')
+            uv += struct.pack('<hh', round(u * uv_scale), round(v * uv_scale))
+        out['trim'] = b64(bytes(T)); out['uv'] = b64(uv)
+    return out
 
 
-def export(path, assets, lods=(1.0, .35, .1), scale=50, note=''):
+def export(path, assets, lods=(1.0, .35, .1), scale=50, note='', granite_as=None):
     """Write the kit: each asset (name → [objects]) as <name>, <name>-lod1, <name>-lod2 (decimated). Returns stats.
+    granite_as: {asset: trim cell} — the cell the asset's untagged granite-grey objects take (default 'granite').
     Colours are sRGB 0..1 (as authored with rgb()); the loader converts to linear."""
-    out = {'format': 'bikefree-scenery-1', 'positionScale': scale, 'note': note, 'assets': {}}
+    out = {'format': 'bikefree-scenery-1', 'positionScale': scale, 'uvScale': 64, 'trims': TRIM_CELLS, 'note': note, 'assets': {}}
     stats = {}
     for name, objs in assets.items():
         for k, ratio in enumerate(lods):
-            P, N, C = _triangles(objs, ratio)
+            P, N, C, T, UV = _triangles(objs, ratio, (granite_as or {}).get(name))
             key = name if k == 0 else f'{name}-lod{k}'
-            out['assets'][key] = _pack(P, N, C, scale)
+            out['assets'][key] = _pack(P, N, C, scale, T, UV)
             stats[key] = len(P) // 3
     full = os.path.join(ROOT, path)
     os.makedirs(os.path.dirname(full), exist_ok=True)

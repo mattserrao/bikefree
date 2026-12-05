@@ -48,6 +48,7 @@ import { TILE, WATER_ABOVE, BANK_CAP, BANK_SLOPE } from './graph/constants.js';
 import { installTileJobs, bankProfile } from './graph/tile-builder.js';
 // [review 27 Nov] W13: the roads' and the ground's shaders live in the toolbox now (pure factories, cache keys as they were)
 import { CLOUD_T, roadSurfaceMaterial, wornPaintMaterial, sideMaterial } from './toolbox/materials/graph-road.js';
+import { trimRoadMaterial, trimSideMaterial, trimGroundMaterial } from './toolbox/materials/lv-trim.js';   // (Long Valley's trim sheet on its ways: profile.trims)
 import { groundMaterial } from './toolbox/materials/graph-ground.js';
 /** The clouds' clock (their shadows drifting over the ground and the roads; puddles' glints): seconds. */
 export { CLOUD_T };
@@ -425,6 +426,8 @@ export class GraphWorld {
       trunk: litMaterial({ color: '#5b4636' }, 'wood'),
       crown: litMaterial({ color: '#ffffff', flatShading: true }, 'foliage'),
     };
+    // ([4 Dec] Long Valley's trim sheet on its cobbles, setts, paving and shoulders: the cell's relief near the camera; not on Light)
+    if (this.profile.trims && this.qualityKey !== 'low') { trimRoadMaterial(this.mats.roadSurface); trimSideMaterial(this.mats.road); trimGroundMaterial(this.mats.ground); }
     // [surfaces] the road's PBR set (KTX2: toolbox/materials/pbr-sets.js), near the camera; not on Phone
     if (this.qualityKey !== 'low') {
       const set = this.def.assets.textures.find((n) => n.startsWith('asphalt')) || roadSetFor(this.profile);
@@ -579,6 +582,7 @@ export class GraphWorld {
     this._nightLights();   // (off Light: the night's lights, if this map has night)
     this._reach();
     this.governor?.setQuality(this.qualityKey);
+    this.heroes?.setQuality?.(this.qualityKey);   // [Long Valley pass 3] the trim sheet and the pillars' reach follow a mid-ride switch
     this._pixelRatio();
     if (this.city && this.gfx) this.city.setGfx(this.gfx);
     if (this._postMode !== this._mode()) this._postFor(null);   // [review 27 Nov] (the next frame makes the new level's)
@@ -965,6 +969,7 @@ export class GraphWorld {
       const A = this._atmo ||= { sunDir: new THREE.Vector3(), sunColor: new THREE.Color(), haze: new THREE.Color() };
       const sky = this.def?.sky || {};
       A.density = sky.airDensity ?? 4.5e-4; A.falloff = sky.airFalloff ?? 1 / 220; A.baseY = sky.airBaseM ?? (this.waterY ?? 0) - 5;   // (a high map's air from its own valley floor: Out West's at 1,450 m)
+      A.farM = sky.airFarM ?? 0;   // ([5 Dec] Long Valley: the air gives way to the sky dome's and the horizon ring's own haze by the ring's radius, so the sea line shows)
       A.strength = 1; A.shafts = sky.shafts ?? .75;   // ([vivid, 29 Nov] .5 → .75: riding into the sun)   // [review 27 Nov] (was behind the comment above: no sun shafts on any graph map)
       A.sunDir.copy(this.sunDir); A.sunColor.copy(this.sun.color).multiplyScalar(this.sun.intensity * .35); A.haze.copy(this.scene.fog.color).multiplyScalar(.9);
       this.post.setAtmosphere(A);
@@ -1227,7 +1232,7 @@ export class GraphWorld {
           if (this.disposed) return;
           // [business pass] the roadside businesses OpenStreetMap maps here (tools/fetch_commerce.py): gas stations, fast food,
           // strip malls — not on Light
-          if (this.qualityKey !== 'low') fetch(new URL(`../../routes/cities/${this.json.id}-commerce.json`, import.meta.url)).then((r) => (r.ok ? r.json() : null))
+          if (this.qualityKey !== 'low' && !this.profile.noCommerce) fetch(new URL(`../../routes/cities/${this.json.id}-commerce.json`, import.meta.url)).then((r) => (r.ok ? r.json() : null))
             .then((j) => { if (j && !this.disposed) this.commerce = new RoadsideCommerce(this, c, j); }).catch(() => {});
           // [evidence 27 Nov] the land beyond the ground (tools/far_terrain.py): the mesas and mountains the photos'
           // skylines are made of, 4–45 km off, one mesh (a map's profile asks for it: farTerrain)

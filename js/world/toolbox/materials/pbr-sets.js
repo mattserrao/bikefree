@@ -129,3 +129,6 @@ ${HASH_GLSL}
     o.roughness = n.b; o.ao = n.a;
     return o;
   }`;
+
+/** [4 Dec, Long Valley's trim sheet: lv-trim.js] the per-renderer KTX2 loader and the texture settings, for other texture sets. */
+export const ktx2Tools = { loaderFor, prep };

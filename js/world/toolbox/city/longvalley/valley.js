@@ -21,6 +21,7 @@ import { appendKit, placeAt } from '../kit-loader.js';
 import { MeshBuilder } from '../../core/mesh-builder.js';
 import { V, faceOut, QC_HOOK } from '../hero-geom.js';
 import { canalWaterMaterial, canalAt } from '../cny-landmarks.js';
+import { setTrim } from '../../materials/lv-trim.js';   // [4 Dec] the trim sheet: each piece's cell (ashlar, timber, sootbrick…) and the waterline where it meets water
 
 const GRANITE = '#9a958c', GRANITE2 = '#86827a', COPING = '#b7b1a4', LIME = '#e8e1d2';
 const hsh = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
@@ -35,6 +36,7 @@ export function valleyModels(ctx) {
   const own = [];                // meshes for finish()
   const tickers = [];
   let nightV = 0;
+  const poolMat = host.own(new THREE.MeshBasicMaterial({ vertexColors: true, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false, polygonOffset: true, polygonOffsetFactor: -3 }));   // ([4 Dec] the tunnel lanterns' floor pools)
   const H = (x, z) => L.heightAt(x, z);
   const kit = (name, x, y, z, yaw = 0, scale = 1, tint = null) => appendKit(S, host.kits?.get(name), placeAt(x, y, z, yaw, scale), tint);
   const count = (label, f) => { const s0 = S.i.length, w0 = W.i.length; f(); tris[label] = (tris[label] || 0) + (S.i.length - s0 + W.i.length - w0) / 3; };
@@ -138,6 +140,7 @@ export function valleyModels(ctx) {
       seg(a1, sB, solid);
       const topN = (p) => p.y + 1.0, topS = (s) => Math.max(waterAt(s), yW) + .7;
       // the body: the north and south faces, the soffit, the piers' sides
+      setTrim(S, 'ashlar');
       for (let i = 0; i + 1 < prof.length; i++) {
         const [s0, y0] = prof[i], [s1, y1] = prof[i + 1], p = at(St, s0), q = at(St, s1);
         if (Math.abs(s1 - s0) < 1e-4) {
@@ -169,21 +172,22 @@ export function valleyModels(ctx) {
       const T = [at(St, sA), ...top, at(St, sB)];
       for (let i = 0; i + 1 < T.length; i++) {
         const p = T[i], q = T[i + 1], wp = waterAt(p.s), wq = waterAt(q.s);
-        S.color('#a8a397'); strip(S, p, q, -4.9, -4.2, topN(p), topN(q), UP);
-        S.color(GRANITE); wall(S, p, q, -4.2, p.y - .12, topN(p), q.y - .12, topN(q), 1);
+        setTrim(S, 'granite'); S.color('#a8a397'); strip(S, p, q, -4.9, -4.2, topN(p), topN(q), UP);
+        setTrim(S, 'ashlar'); S.color(GRANITE); wall(S, p, q, -4.2, p.y - .12, topN(p), q.y - .12, topN(q), 1);
         S.color('#8c877d'); strip(S, p, q, -4.2, 4.2, p.y - .12, q.y - .12, UP);
         S.color(GRANITE); wall(S, p, q, 4.2, p.y - .12, p.y + .95, q.y - .12, q.y + .95, -1);
         S.color('#a8a397'); strip(S, p, q, 4.2, 4.9, p.y + .95, q.y + .95, UP);
         S.color(GRANITE2); wall(S, p, q, 4.9, p.y - .06, p.y + .95, q.y - .06, q.y + .95, 1);
         S.color('#b3ad9f'); strip(S, p, q, 4.9, 7.5, p.y - .06, q.y - .06, UP);   // (the berm: dressed slabs)
-        S.color('#6f6a60'); wall(S, p, q, 7.5, wp - 1.6, p.y - .06, wq - 1.6, q.y - .06, 1);
+        setTrim(S, 'ashlar', (wp + wq) / 2); S.color('#6f6a60'); wall(S, p, q, 7.5, wp - 1.6, p.y - .06, wq - 1.6, q.y - .06, 1);
         S.color('#6f6a60'); wall(S, p, q, 16.5, wp - 1.6, topS(p.s), wq - 1.6, topS(q.s), -1);
-        S.color(COPING); strip(S, p, q, 16.5, 18.15, topS(p.s), topS(q.s), UP);
+        setTrim(S, 'granite'); S.color(COPING); strip(S, p, q, 16.5, 18.15, topS(p.s), topS(q.s), UP);
         W.color(['#121c2e', '#142033', '#101827'][i % 3]); strip(W, p, q, 7.5, 16.5, wp, wq, UP);
         // (green slime and a dark wet band along the trough's walls at the water)
-        S.color('#3f4a35'); wall(S, p, q, 7.52, wp - .02, wp + .25, wq - .02, wq + .25, 1); wall(S, p, q, 16.48, wp - .02, wp + .25, wq - .02, wq + .25, -1);
+        setTrim(S, null); S.color('#3f4a35'); wall(S, p, q, 7.52, wp - .02, wp + .25, wq - .02, wq + .25, 1); wall(S, p, q, 16.48, wp - .02, wp + .25, wq - .02, wq + .25, -1);
       }
       // the string course under the parapet (north) and under the trough's coping (south), in 8 m beams
+      setTrim(S, 'granite');
       for (let s = sA; s < sB - .5; s += 8) {
         const p = at(St, s), q = at(St, Math.min(sB, s + 8));
         S.color(COPING);
@@ -192,6 +196,7 @@ export function valleyModels(ctx) {
         S.beam(P3(p, -4.95, topN(p) + .06), P3(q, -4.95, topN(q) + .06), .2, .12);
       }
       // the voussoirs: a ring of dressed stones round each arch on both faces, alternately granite and limestone
+      setTrim(S, 'ashlar');
       for (const b of bays) {
         const n = 26;
         for (let k = 0; k < n; k++) {
@@ -218,12 +223,14 @@ export function valleyModels(ctx) {
         if (b.s1 + pw / 2 < a1) { const g = solid(b.s1 + pw / 2) + 1.5; S.color('#7d786f'); const q = off(pS, 6.55); S.box(q.x, g - 1.4, q.z, pw + 1.2, 1.4, 25, Math.atan2(pS.nx, pS.nz)); }
       }
       // lamps on the parapet (night glows)
+      setTrim(S, 'iron');
       for (const f of [.25, .5, .75]) {
         const p = at(St, sD0 + (sD1 - sD0) * f), q = off(p, -4.55);
         S.color('#2b2c2e'); S.cylinder(q.x, topN(p), q.z, .06, 2.6, 6); S.box(q.x, topN(p) + 2.6, q.z, .35, .45, .35);
         glows.push({ x: q.x, y: topN(p) + 2.85, z: q.z, size: 2.6, color: '#ffd9a0' });
       }
       for (let s = sA; s <= sB; s += 12) { const q = off(at(St, s), 7); keep(q.x, q.z, 15); }
+      setTrim(S, null);
     }); },
 
     // ------------------------------------------------------------------ the locks
@@ -256,23 +263,26 @@ export function valleyModels(ctx) {
           const p = T[i], q = T[i + 1], inC = p.s >= sLo && q.s <= sHi + .01;
           for (const [o0, o1, sd] of [[-oN, -3, -1], [3, oS, 1]]) {
             const oc = sd < 0 ? o1 : o0, oo = sd < 0 ? o0 : o1;   // (the chamber's face, the outer face)
-            S.color('#a8a397'); strip(S, p, q, o0, o1, yTop, yTop, UP);
-            S.color(GRANITE); wall(S, p, q, oo, bot, yTop, bot, yTop, sd);
-            S.color(GRANITE2); wall(S, p, q, oc, bot, yTop, bot, yTop, -sd);
-            S.color('#d0c9b9'); strip(S, p, q, sd < 0 ? o1 - .6 : o0, sd < 0 ? o1 : o0 + .6, yTop + .02, yTop + .02, UP);   // (the coping)
+            setTrim(S, 'granite'); S.color('#a8a397'); strip(S, p, q, o0, o1, yTop, yTop, UP);
+            setTrim(S, 'ashlar'); S.color(GRANITE); wall(S, p, q, oo, bot, yTop, bot, yTop, sd);
+            setTrim(S, 'ashlar', yW); S.color(GRANITE2); wall(S, p, q, oc, bot, yTop, bot, yTop, -sd);   // (the chamber's face: the algae band and the wet stone at its water's own level)
+            setTrim(S, 'granite'); S.color('#d0c9b9'); strip(S, p, q, sd < 0 ? o1 - .6 : o0, sd < 0 ? o1 : o0 + .6, yTop + .02, yTop + .02, UP);   // (the coping)
           }
           if (inC && p.s >= sLo + .6) { W.color(['#121c2e', '#142033', '#101827'][i % 3]); strip(W, p, q, -3, 3, yW, yW, UP); }
+          setTrim(S, null);
           if (inC) { S.color('#3f4a35'); wall(S, p, q, -2.98, yW - .05, yW + .3, yW - .05, yW + .3, 1); wall(S, p, q, 2.98, yW - .05, yW + .3, yW - .05, yW + .3, -1); }
           // (an emptied chamber: its walls wet and weeded from the upper pound's level down)
           if (inC && !full) { S.color('#5a5d4f'); wall(S, p, q, -2.97, yW + .3, yHi - .1, yW + .3, yHi - .1, 1); wall(S, p, q, 2.97, yW + .3, yHi - .1, yW + .3, yHi - .1, -1); }
         }
         // the lockside's ends (and the wing walls' faces) up- and downstream
+        setTrim(S, 'ashlar');
         for (const [s, sg, yb] of [[sLo - 3, -1, yLo - .4], [sHi + 3, 1, hi - .4]]) {
           const p = at(St, s), want = V(p.tx * sg, 0, p.tz * sg);
           S.color(GRANITE2);
           for (const [o0, o1] of [[-oN, -3], [3, oS]]) faceOut(S, [P3(p, o0, yb), P3(p, o1, yb), P3(p, o1, yTop), P3(p, o0, yTop)], want);
         }
         // the gates: the lower pair (tall, the drop on their downstream face), the upper pair; the mitres upstream (+s)
+        setTrim(S, null);
         const gl = at(St, sLo), gu = at(St, sHi), yaw = yawOf(gl.tx, gl.tz);
         // ([2 Dec, QC floating] the lower pair down to the chamber's floor: a lift of up to 10 m — the kit stretched to it)
         { const yB = yLo - 1, sy = Math.max(1, (yTop - .15 - yB) / 5.4), g = host.kits?.get('lv_gate_lo');
@@ -291,7 +301,7 @@ export function valleyModels(ctx) {
           S.color(['#d9e4e1', '#b8cbc8', '#93aba8'][j]); strip(S, a, b, -2.8 + j * .3, 2.8 - j * .3, yLo + .06, yLo + .06, UP);
         }
         // bollards and a capstan on the lockside
-        S.color('#2b2c2e');
+        setTrim(S, 'iron'); S.color('#2b2c2e');
         for (const s of [sLo - 2, sHi + 2, mid]) for (const o of [-(oN - .6), oS - .6]) { const q = off(at(St, s), o); S.cylinder(q.x, yTop, q.z, .18, .55, 8, .22); }
         // the lock keeper's cottage beside Écluse 2 (south of the canal, its balcony to the water)
         if (lk.keeper) {
@@ -301,11 +311,12 @@ export function valleyModels(ctx) {
           kit('lv_lockhouse', q.x, y, q.z, yawOf(-p.tx, -p.tz));
           keep(q.x, q.z, 9);
           // the yard between the cottage and the lockside: a gravel apron
-          S.color('#a59b84'); const a = at(St, mid - 2), b = at(St, mid + 14);
+          setTrim(S, 'gravel'); S.color('#a59b84'); const a = at(St, mid - 2), b = at(St, mid + 14);
           strip(S, a, b, oS, oS + 2.2, yTop - .05, yTop - .05, UP);
           glows.push({ x: q.x - p.nx * 4.4, y: y + 3.4, z: q.z - p.nz * 4.4, size: 1.8, color: '#ffcf8a' });
         }
         for (const s of [sLo - 3, mid, sHi + 3]) { const q = at(St, s); keep(q.x, q.z, 12); }
+        setTrim(S, null);
       }
     }); },
 
@@ -317,6 +328,7 @@ export function valleyModels(ctx) {
       const St = stations(edgePts(run.e, run.a, run.b), 4);
       const total = St[St.length - 1].s;
       const R = 5.4, WALLH = 1.7, NA = 14;
+      const pools = new MeshBuilder();   // [4 Dec] the lanterns' light pools on the floor (additive; brighter at night)
       // the lid: the hill over the bore, put back over the world's road cut (the ground under every way is cut to
       // under it — under a deck 7 m — out to 40 m from its edge): the ground 52 m out either side as it is, the crown
       // over the bore as layout's hill (26 m of cover at its middle), never less than 9.5 m over the road
@@ -357,11 +369,13 @@ export function valleyModels(ctx) {
           const a = G.row[j], b = G.row[j + 1], fa = foot[j], fb = foot[j + 1];
           if (Math.max(a.y - a.g, b.y - b.g) < .2) continue;
           const steep = Math.abs(a.o) < 15 || Math.abs(b.o) < 15;
+          setTrim(S, steep ? 'cliff' : null);   // (the cut rock face: the cliff's slabs)
           S.color(steep ? (hsh(j * 3.3) < .5 ? '#77705f' : '#857d6b') : (hsh(j * 3.3) < .5 ? '#4f5a36' : '#5c6440'));
           faceOut(S, [V(fa.x, fa.y, fa.z), V(fb.x, fb.y, fb.z), V(b.x, b.y, b.z), V(a.x, a.y, a.z)], want.clone().setY(.4));
         }
       }
       // the portals (the kit's face toward −X: +X into the bore)
+      setTrim(S, null);
       for (const [p, sg] of [[St[0], 1], [St[St.length - 1], -1]]) {
         kit('lv_tunnelportal', p.x, p.y - .2, p.z, yawOf(p.tx * sg, p.tz * sg));
         for (const sd of [-1, 1]) { const q = off(p, sd * 6.7); glows.push({ x: q.x - p.tx * sg * .75, y: p.y + WALLH + 2.1, z: q.z - p.tz * sg * .75, size: 2.2, color: '#ffd59a' }); }
@@ -371,29 +385,40 @@ export function valleyModels(ctx) {
       for (let k = 0; k <= NA; k++) { const a = Math.PI * k / NA; prof.push([-R * Math.cos(a), WALLH + R * Math.sin(a)]); }
       const ring = [[-R, .15], ...prof, [R, .15]];
       for (let i = 0; i + 1 < St.length; i++) {
+        setTrim(S, 'sootbrick');   // (the soot-stained brick lining: the sheet's courses and soot, the vertex colours' sooty crown)
         const p = St[i], q = St[i + 1];
         if (q.s < 1.5) continue;
         const a = p.s < 1.5 ? at(St, 1.5) : p;
         for (let k = 0; k + 1 < ring.length; k++) {
           const [o0, h0] = ring[k], [o1, h1] = ring[k + 1], hm = (h0 + h1) / 2;
-          const soot = Math.min(1, Math.max(0, (hm - 2) / 5)), t = hsh(i * 13 + k) * .05;
-          S.color(new THREE.Color('#6a4a3c').lerp(new THREE.Color('#2e2622'), soot * .8).offsetHSL(0, 0, t - .1));
+          // ([pass 2] the soot grades smoothly up the arch and no longer changes per 4 m panel: pass 1's per-panel lightness jitter
+          //  and the 80 % soot read as a brown-and-black chequerboard once the sheet's brick lay over it)
+          const soot = Math.min(1, Math.max(0, (hm - 2) / 5)), t = hsh(i * 13 + k) * .012;
+          S.color(new THREE.Color('#6a4a3c').lerp(new THREE.Color('#3a2f2a'), soot * .6).offsetHSL(0, 0, t - .03));
           const inw = V(-(p.nx * (o0 + o1) / 2), -(hm - WALLH) * .2, -(p.nz * (o0 + o1) / 2));
           faceOut(S, [P3(a, o0, a.y + h0), P3(q, o0, q.y + h0), P3(q, o1, q.y + h1), P3(a, o1, a.y + h1)], inw.lengthSq() > 1e-6 ? inw : DOWN);
         }
-        S.color('#77726a'); for (const sd of [-1, 1]) strip(S, a, q, sd * 4.15, sd * R, a.y + .15, q.y + .15, UP);
-        S.color('#5a5650'); for (const sd of [-1, 1]) wall(S, a, q, sd * 4.15, a.y - .9, a.y + .15, q.y - .9, q.y + .15, -sd);
+        setTrim(S, 'sett'); S.color('#77726a'); for (const sd of [-1, 1]) strip(S, a, q, sd * 4.15, sd * R, a.y + .15, q.y + .15, UP);
+        setTrim(S, 'ashlar'); S.color('#5a5650'); for (const sd of [-1, 1]) wall(S, a, q, sd * 4.15, a.y - .9, a.y + .15, q.y - .9, q.y + .15, -sd);
       }
       // lanterns along the walls (alternate sides, 28 m apart): a bracket, the lamp, a glow
       for (let s = 14, k = 0; s < total - 8; s += 28, k++) {
         // ([2 Dec] against the lining: at 3.9 m up the bore's wall is R·cos(asin((3.9 − WALLH) / R)) out — the lamp
         //  just inside it, not in the brick; held by the wall (QC_HOOK.mount: the map QC's floating check passes it)
         const rW = R * Math.cos(Math.asin((3.9 - WALLH) / R)), p = at(St, s), sd = k % 2 ? 1 : -1, q = off(p, sd * (rW - .2));
-        S.color('#2b2c2e'); S.box(q.x, p.y + 3.9, q.z, .3, .5, .3);
-        S.color('#f2d9a0'); S.box(q.x, p.y + 3.95, q.z, .22, .3, .32);
+        setTrim(S, 'iron'); S.color('#2b2c2e'); S.box(q.x, p.y + 3.9, q.z, .3, .5, .3);
+        setTrim(S, 'glass'); S.color('#f2d9a0'); S.box(q.x, p.y + 3.95, q.z, .22, .3, .32);   // (the lens: a lit pane at night)
+        setTrim(S, null);
+        // (the lantern's light pool on the floor: an additive fan, bright under the lamp, none at its rim)
+        { const cq = off(p, sd * -1.4), n = 16; const c0 = pools.count;
+          pools.color('#ffb35c'); pools.vertex(cq.x, p.y + .1, cq.z, 0, 1, 0);
+          pools.color('#000000');
+          for (let j = 0; j < n; j++) { const t = j / n * Math.PI * 2, a = 7.5 * Math.cos(t), b = 5.2 * Math.sin(t), pa = at(St, Math.max(0, Math.min(total, s + a))), r = off(pa, sd * -1.4 + b); pools.vertex(r.x, pa.y + .1, r.z, 0, 1, 0); }
+          for (let j = 0; j < n; j++) pools.tri(c0, c0 + 1 + j, c0 + 1 + (j + 1) % n); }
         QC_HOOK.mount?.(2);
         glows.push({ x: q.x, y: p.y + 4.15, z: q.z, size: 2.4, color: '#ffcf8a' });
       }
+      if (pools.count) { const pm = new THREE.Mesh(host.own(pools.geometry()), poolMat); pm.name = 'Tunnel lantern pools'; pm.renderOrder = 3; own.push(pm); }
       // the road in the bore's shade: a dark film over it, faded at each portal (OW's tunnel)
       const pos = [], col = [], idx = [];
       for (let i = 0; i < St.length; i++) {
@@ -498,8 +523,8 @@ export function valleyModels(ctx) {
       const St = stations(l.path.map(([a, o]) => local(a, o)), 4);
       for (const p of St) p.w = ribbonY(p, 6.5);
       for (let pass = 0; pass < 4; pass++) for (let i = 1; i + 1 < St.length; i++) St[i].w = (St[i - 1].w + 2 * St[i].w + St[i + 1].w) / 4;
-      const B = new MeshBuilder(); appendKit(B, g0, new THREE.Matrix4());
-      const m = new THREE.Mesh(host.own(B.geometry()), host.solidMaterial); m.name = 'Barge'; own.push(m);
+      const B = new MeshBuilder({ aTrim: 2 }); B.cur.aTrim = [0, -1000]; appendKit(B, g0, new THREE.Matrix4());   // ([4 Dec] the barge's planking on the trim sheet)
+      const m = new THREE.Mesh(host.own(B.geometry()), host.lvTrimMaterial || host.solidMaterial); m.name = 'Barge'; own.push(m);
       const total = St[St.length - 1].s, speed = .9, leg = total / speed, PAUSE = 40;
       tickers.push((time) => {
         const T = time % (2 * (leg + PAUSE)); let s, back = false, turn = 0;
@@ -608,9 +633,9 @@ export function valleyModels(ctx) {
             const yA = p.y + .1, yB = q.y + .1;
             const lvA = need[i]?.y ?? H(off(p, o2).x, off(p, o2).z), lvB = need[i + 1]?.y ?? H(off(q, o2).x, off(q, o2).z);
             const bA = Math.min(lvA, H(off(p, o2).x, off(p, o2).z)) - .8, bB = Math.min(lvB, H(off(q, o2).x, off(q, o2).z)) - .8;
-            S.color(COPING); strip(S, p, q, Math.min(o1, o2), Math.max(o1, o2), yA, yB, UP);
-            S.color(i % 3 ? GRANITE : GRANITE2); wall(S, p, q, o2, bA, yA, bB, yB, sd);
-            if (yA - bA > 2.8 && yB - bB > 2.8) { S.color(GRANITE2); S.beam(P3(p, o2 - sd * .25, yA + .3), P3(q, o2 - sd * .25, yB + .3), .4, .6); }
+            setTrim(S, 'granite'); S.color(COPING); strip(S, p, q, Math.min(o1, o2), Math.max(o1, o2), yA, yB, UP);
+            setTrim(S, 'ashlar', (lvA + lvB) / 2); S.color(i % 3 ? GRANITE : GRANITE2); wall(S, p, q, o2, bA, yA, bB, yB, sd);   // (the quay's face: the algae band and wet stone at the pound's own level)
+            setTrim(S, 'granite'); if (yA - bA > 2.8 && yB - bB > 2.8) { S.color(GRANITE2); S.beam(P3(p, o2 - sd * .25, yA + .3), P3(q, o2 - sd * .25, yB + .3), .4, .6); }
           }
         }
       }
@@ -621,11 +646,12 @@ export function valleyModels(ctx) {
     models,
     finish() {
       count('lv_quays', quays);
+      setTrim(S, null);
       if (W.count) { const m = new THREE.Mesh(host.own(W.geometry()), host.own(canalWaterMaterial(host.waterTime || { value: 0 }))); m.name = 'Long Valley canal water (valley)'; own.push(m); }
       for (const m of own) host.group.add(m);
       host.lvValleyStats = { tris, drawCalls: own.length };
     },
     tick(time) { for (const f of tickers) f(time); },
-    setNight(v) { nightV = v; },
+    setNight(v) { nightV = v; poolMat.color.setScalar(.55 + .45 * v); },
   };
 }
