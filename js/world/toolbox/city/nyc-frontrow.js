@@ -28,8 +28,8 @@ export function makeFrontRow(host, cfg, outline) {
     const n = near(b.cx, b.cz);
     return (b._fr = b.h >= minH && b.h <= maxH && b.kind !== 12 && n.d < reach && !inPark(b.cx, b.cz) ? n : null);
   };
-  const put = (B, geo, x, y, z, yaw, sx = 1) => {
-    _m.compose(_p.set(x, y, z), _q.setFromAxisAngle(UP, yaw), _s.set(sx, 1, 1));
+  const put = (B, geo, x, y, z, yaw, sx = 1, sy = 1) => {
+    _m.compose(_p.set(x, y, z), _q.setFromAxisAngle(UP, yaw), _s.set(sx, sy, sy));
     // (appendKit takes a uniform scale through placeAt; this is the stretched bay: the same loop with the matrix given)
     return appendStretched(B, geo, _m);
   };
@@ -43,7 +43,7 @@ export function makeFrontRow(host, cfg, outline) {
     dress(B, b, ring, ground, y1) {
       const n = cand(b); if (!n) return;
       const cx = b.cx, cz = b.cz, toPark = { x: n.x - cx, z: n.z - cz }, tl = Math.hypot(toPark.x, toPark.z) || 1; toPark.x /= tl; toPark.z /= tl;
-      const corn = g('nyc_fr_cornice-lod1'), awn = g('nyc_fr_awning-lod1');
+      const corn = g('nyc_fr_cornice') || g('nyc_fr_cornice-lod1'), awn = g('nyc_fr_awning') || g('nyc_fr_awning-lod1');
       let awnings = 0;
       for (let i = 0; i < ring.length; i++) {
         const a = ring[i], c = ring[(i + 1) % ring.length], len = Math.hypot(c.x - a.x, c.z - a.z);
@@ -53,7 +53,11 @@ export function makeFrontRow(host, cfg, outline) {
         if ((mx - cx) * nx + (mz - cz) * nz < 0) { nx = -nx; nz = -nz; }
         if (nx * toPark.x + nz * toPark.z < .45) continue;   // (only the faces that look at the park)
         const tx = -nz, tz = nx, yaw = Math.atan2(-nx, -nz), segs = Math.max(1, Math.round(len / bay)), seg = len / segs;
-        for (let k = 0; k < segs; k++) put(B, corn, mx - tx * len / 2 + tx * seg * k, y1 - .25, mz - tz * len / 2 + tz * seg * k, yaw, seg / 3);
+        // ([review] read from the drive, 100–300 m off: the crowning cornice 1.9× its depth and height, and a belt course where
+        //  a pre-war co-op's base ends (about a quarter up) — the horizontal banding that names them from the park)
+        for (let k = 0; k < segs; k++) put(B, corn, mx - tx * len / 2 + tx * seg * k, y1 - .45, mz - tz * len / 2 + tz * seg * k, yaw, seg / 3, 1.9);
+        const yb = ground + Math.min(14, (y1 - ground) * .26);
+        if (y1 - ground > 30) for (let k = 0; k < segs; k++) put(B, corn, mx - tx * len / 2 + tx * seg * k, yb, mz - tz * len / 2 + tz * seg * k, yaw, seg / 3, 1.1);
         if (awn && awnings < 2 && len > 12 && hash(b.k * 5.3 + i) < .6) {
           awnings++; const u = (hash(b.k * 2.1 + i) - .5) * (len - 8);
           put(B, awn, mx + tx * u - tx * 2, ground, mz + tz * u - tz * 2, yaw, 1);
