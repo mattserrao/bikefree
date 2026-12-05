@@ -434,7 +434,7 @@ export function coastModels(ctx) {
           for (let k = 0; k <= n; k++) {
             const t = k / n * TAU;
             foam.vertex(q.x + Math.cos(t) * r0, SEA + .08, q.z + Math.sin(t) * r0, 0, 1, 0, k * 4, 0);
-            foam.vertex(q.x + Math.cos(t) * (r0 + 20 + 4 * s.v), SEA + .08, q.z + Math.sin(t) * (r0 + 20 + 4 * s.v), 0, 1, 0, k * 4, 1);
+            foam.vertex(q.x + Math.cos(t) * (r0 + 11 + 2 * s.v), SEA + .08, q.z + Math.sin(t) * (r0 + 11 + 2 * s.v), 0, 1, 0, k * 4, 1);   // ([pass 4] 11–17 m, was 20–32: the swash and the lace's body were a band of a 20 m ring, much of it inside the flare — now twice as wide on the water outside it)
             if (k) { const a = base + 2 * (k - 1); foam.tri(a, a + 1, a + 3); foam.tri(a, a + 3, a + 2); }
           }
         }
