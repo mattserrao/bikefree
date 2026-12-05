@@ -37,30 +37,48 @@ export const OSN_FACADE_GLSL = /* glsl */`
     return mix(room, cc, clamp(max(net * .9, drape), 0., 1.));
   }
 
-  // Fachwerk: post, rail and brace pattern over the infill 'base'; the beams are oak (the trim sheet's timber cell, read once there)
+  // Fachwerk (pass 3): oak-brown timber (a soft #5a4030, no green, no red) on a cream infill. Posts (Ständer) on the bay lines, a sill beam and top plate
+  // at every storey, a rail under and over the windows, and short braces (Fuß- and Kopfstreben) at the corner bays and the odd bay — never a lattice.
+  // A wall without windows (vWin.x = 0) takes the storey height 3 m and bays of 2.2 m, a mid rail and corner braces only. A gable (vWin.x = 0, flags
+  // set) is framed above the eaves: a king post, two quarter posts, a sill and a collar tie, braces under the collar.
+  // One albedo read (the plaster cell, only when the trim sheet is on); the beams and the whole pattern are ALU, so the Light tier keeps its half-timber.
   vec3 bkFachwerk(vec3 base, float u, float v, float L, float px, float seed, float wear) {
-    bool gab = vWin.x <= 0.;
-    float fh = gab ? 1.55 : vWin.x, bw = (!gab && vWin.y > 0.) ? vWin.y : 1.25;
+    bool gab = vWin.x <= 0. && vWin.w > .5;
+    bool blank = vWin.x <= 0. && !gab;
+    float fh = gab ? 100. : (blank ? 3. : vWin.x);
+    float bw = blank ? max(L / max(floor(L / 2.2 + .5), 1.), 1.) : (vWin.y > 0. ? vWin.y : 1.9);
     float y = v - vWin.z;                                    // up from the ground floor's level (a gable: from the eaves)
-    float xm, vf = mod(y, fh), sg = 1.;
-    if (gab) { float ux = (u - L * .5) / bw; xm = abs(fract(ux + .5) - .5) * bw; sg = (u > L * .5) ? 1. : -1.; }
-    else { float f = fract(u / bw); xm = min(f, 1. - f) * bw; }
     float pw = .15, hr = fh - .62;
-    float post = 1. - smoothstep(pw * .5, pw * .5 + px, xm);
-    float rails = 1. - smoothstep(.12, .12 + px, min(vf, fh - vf));                                   // the floor line: sill beam over top plate
-    if (!gab) rails = max(rails, max(1. - smoothstep(.055, .055 + px, abs(vf - .72)), 1. - smoothstep(.055, .055 + px, abs(vf - hr))));   // the rail under the windows and the one over them
-    vec2 p = vec2(xm, vf);
-    float brace = max(bkSeg(p, vec2(pw * .5, .12), vec2(pw * .5 + .5, gab ? fh * .55 : .7), .085, px),   // Fußstrebe, leaning to the bay's middle
-                      bkSeg(p, vec2(pw * .5, gab ? fh - .12 : hr + .06), vec2(pw * .5 + .4, gab ? fh * .46 : fh - .12), .085, px));   // Kopfstrebe
-    float inB = clamp(max(max(post, rails), brace) , 0., 1.);
+    float post, rails, brace;
+    if (gab) {
+      float dx = abs(u - L * .5);
+      post = max(1. - smoothstep(pw * .5, pw * .5 + px, dx), 1. - smoothstep(pw * .5, pw * .5 + px, abs(dx - L * .28)));
+      rails = max(1. - smoothstep(.1, .1 + px, abs(y - .08)), 1. - smoothstep(.065, .065 + px, abs(y - 1.4)));
+      brace = bkSeg(vec2(dx, y), vec2(.1, 1.34), vec2(.95, .14), .085, px);
+    } else {
+      float f = fract(u / bw), xm = min(f, 1. - f) * bw;
+      float vf = mod(y, fh), bi = floor(u / bw), nb = floor(L / bw + .5);
+      post = 1. - smoothstep(pw * .5, pw * .5 + px, xm);
+      rails = 1. - smoothstep(.12, .12 + px, min(vf, fh - vf));                                   // the floor line: sill beam over top plate
+      if (!blank) rails = max(rails, max(1. - smoothstep(.055, .055 + px, abs(vf - .72)), 1. - smoothstep(.055, .055 + px, abs(vf - hr))));   // the rail under the windows and the one over them
+      else rails = max(rails, 1. - smoothstep(.055, .055 + px, abs(vf - 1.05)));                   // a parapet rail
+      float corner = step(bi, .5) + step(nb - 1.5, bi);
+      float odd = step(hw21(vec2(bi + floor(y / fh) * 7., seed)), .2);
+      float on = clamp(corner + odd * (blank ? 0. : 1.), 0., 1.);
+      vec2 pb = vec2(xm, vf);                                                                      // braces lean from the post toward the bay's middle
+      brace = on * max(bkSeg(pb, vec2(pw * .5, .12), vec2(pw * .5 + .5, blank ? 1.0 : .7), .085, px),
+                       bkSeg(pb, vec2(pw * .5, blank ? 2.88 : hr + .06), vec2(pw * .5 + .4, fh - .12), .085, px));
+    }
+    float inB = clamp(max(max(post, rails), brace), 0., 1.);
     float hs = hw21(vec2(seed, 9.));
-    vec3 beam = hs < .72 ? bkLin(vec3(.2, .135, .095)) : hs < .9 ? bkLin(vec3(.36, .13, .1)) : bkLin(vec3(.17, .21, .18));   // dark oak, ox-blood red, a green-grey
-    vec3 wood = beam * (uTsOn > .5 ? bkTs(4, rails > .5 && post < .5 ? v : u, rails > .5 && post < .5 ? u : v, 0.) : vec3(1.));
-    vec3 plaster = base * (uTsOn > .5 ? bkTs(3, u, v, wear * .3) : vec3(1.));
-    float shade = .88 + .12 * smoothstep(0., pw * .5, xm);                                            // the post's rounded edge
-    vec3 c = mix(plaster, wood * shade, inB);
+    vec3 beam = bkLin(vec3(.353, .251, .188)) * (.86 + .28 * hs);                                      // soft oak-brown (#5a4030)
+    float gr = vn2(rails > post ? vec2(u * .9, v * 16.) : vec2(u * 16., v * .7));
+    beam *= .88 + .24 * gr;
+    vec3 plaster = mix(base, bkLin(vec3(.86, .82, .7)), .45) * (uTsOn > .5 ? bkTs(3, u, v, wear * .3) : vec3(1.));   // the limewashed infill: cream
+    float shade = .9 + .1 * smoothstep(0., pw * .5, gab ? abs(u - L * .5) : min(fract(u / bw), 1. - fract(u / bw)) * bw);   // the post's rounded edge
+    vec3 c = mix(plaster, beam * shade, inB);
     float fine = 1. - smoothstep(.09, .3, px);
-    return mix(mix(base, beam, .2), c, fine);                                                         // far off: the infill with its share of beam
+    return mix(mix(base, beam, .18), c, fine);                                                         // far off: the infill with its share of beam
   }
 
   // a shop's ground floor in one bay: cu the bay's centre offset (m), fv the height above the pavement (m), bw the bay width
@@ -162,5 +180,5 @@ export const OSN_EDITS_MAIN = [
         float post = bkLine(u, 1.2, .18, px), beam = bkLine(v - vWin.z, vWin.x > 0. ? vWin.x : 2.9, .2, px);
         float br = bkLine(fract(u / 1.2) * 1.2 - mod(v, 2.9) * .41, 1.2, .16, px);
         c = mix(base, bkLin(vec3(.3, .2, .14)), clamp(post + beam + br * .8, 0., 1.) * detW);
-      }`, `      else if (code == 10) { c = uTsOn > .5 ? bkFachwerk(base, u, v, L, px, seed, wear) : base; }   // [osn pass 2] North German framing (facade-osnabrueck.js)`],
+      }`, `      else if (code == 10) { c = bkFachwerk(base, u, v, L, px, seed, wear); }   // [osn pass 2] North German framing (facade-osnabrueck.js)`],
 ];
