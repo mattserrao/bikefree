@@ -36,7 +36,7 @@ const PLASTER = [   // cream, white, ochre and the pale pastels of the Altstadt'
   { wall: '#c7a08c', trim: '#3a3230', frame: '#f2f0ea', accent: '#efe6d8' },
 ];
 const INFILL = ['#efe9dc', '#f2efe7', '#e9dfc8', '#ece4d2'];   // Fachwerk's limewashed infill
-const BRICK = ['#8a4232', '#7c3c2f', '#93503c', '#733a2e', '#86483a', '#9a5a44'];   // red-brown North German brick
+const BRICK = ['#80503f', '#744a3d', '#875646', '#6d463a', '#7c4e40', '#8b5c4a'];   // lightly weathered, muted North German brick ([pass 3] was tomato: #8a4232 …)
 const POSTWAR = [   // the 1950s–70s plaster: paler, greyer
   { wall: '#e6e0d2', trim: '#55585a', frame: '#f2f0ea', accent: '#d8d2c4' },
   { wall: '#d9d2bc', trim: '#4f5a5e', frame: '#f2f0ea', accent: '#e9e4d8' },
@@ -124,8 +124,8 @@ const pickA = (a, r) => a[Math.floor(r * a.length) % a.length];
 
 /** Named colours of the map's building:colour / roof:colour tags, as the kit's palette has them. */
 // ([osn-k] yellow, orange and coral muted toward Osnabrück's cream and soft ochre plaster: as tagged they read orange in the golden light)
-const WALL_COLOURS = { white: '#f1eee6', yellow: '#e2d8b8', beige: '#e4d6b8', tan: '#d6c29e', wheat: '#e8d9b0', cream: '#efe6cf', orange: '#d3bc9a',
-  coral: '#d4ab9c', red: '#9a4a36', brown: '#8a5a42', gray: '#b9b8b2', grey: '#b9b8b2', silver: '#c4c6c4', black: '#4a4a4c', pink: '#e6c2b8', green: '#bccab0', blue: '#b8c6d0' };
+const WALL_COLOURS = { white: '#f1eee6', yellow: '#ddd3b8', beige: '#e4d6b8', tan: '#d6c29e', wheat: '#e8d9b0', cream: '#efe6cf', orange: '#d3bc9a',
+  coral: '#d4ab9c', red: '#8a5446', brown: '#82604a', gray: '#b9b8b2', grey: '#b9b8b2', silver: '#c4c6c4', black: '#4a4a4c', pink: '#e6c2b8', green: '#bccab0', blue: '#b8c6d0' };
 // ([osn-k] the tagged reds toned to weathered red-brown tile; the Altstadt is mostly "red" in the map)
 const ROOF_COLOURS = { red: '#6e3a2f', maroon: '#62352d', brown: '#5c4136', black: '#3a3a3e', grey: '#5a5d62', gray: '#5a5d62', silver: '#8a8d90',
   salmon: '#8a5444', white: '#c9c7c0', green: '#5a7a68' };

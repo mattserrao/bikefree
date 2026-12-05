@@ -195,7 +195,7 @@ def _pack(P, N, C, scale, TR=None):
         col += bytes(max(0, min(255, round((v ** (1 / 2.2) if False else v) * 255))) for v in c)
     b64 = lambda b: base64.b64encode(bytes(b)).decode()
     out = {'position': b64(pos), 'normal': b64(nor), 'color': b64(col), 'triangles': len(P) // 3}
-    if TR is not None and any(t[0] for t in TR):
+    if TR is not None and any(t[0] or t[1] for t in TR):
         # [osn detail] a byte a corner: the trim-sheet cell (low 4 bits) and the baked stain (high 4 bits: 0..15) — kit-loader.js, materials/trim-sheet.js
         out['osTrim'] = b64(bytes((t[0] & 15) | ((min(15, t[1] * 16 // 256)) << 4) for t in TR))
     return out
@@ -219,6 +219,21 @@ _AO_DIRS = []
 for _i in range(10):
     _z = (_i + .5) / 10; _r = math.sqrt(1 - _z * _z); _a = _i * 2.399963
     _AO_DIRS.append((_r * math.cos(_a), _r * math.sin(_a), _z))
+
+
+# [pass 3] glass: a face of one of these colours is tagged cell 0 with the stain nibble 15 (sky glass) or 14 (a shop's lit window): the kit shader
+# adds the sky's reflection (and the shop's warm light) so a pane is never a black hole in the street's shade (materials/trim-sheet.js, KIT_COLOR).
+GLASS_SKY = [(0x2b, 0x30, 0x36), (0x2d, 0x33, 0x38), (0x3b, 0x47, 0x53), (0x4f, 0x60, 0x6c), (0x4d, 0x5c, 0x66), (0x41, 0x50, 0x5a), (0x46, 0x52, 0x5c), (0x3d, 0x4c, 0x58)]
+GLASS_SHOP = [(0x8a, 0x75, 0x56)]
+
+
+def glass_kind(c):
+    """2 for a shop's window colour, 1 for a pane of sky glass, else 0 (c: sRGB 0..1)."""
+    q = tuple(round(x * 255) for x in c)
+    for kind, lst in ((2, GLASS_SHOP), (1, GLASS_SKY)):
+        for g in lst:
+            if abs(q[0] - g[0]) <= 1 and abs(q[1] - g[1]) <= 1 and abs(q[2] - g[2]) <= 1: return kind
+    return 0
 
 
 def classify(n, c, name):
@@ -256,6 +271,10 @@ def trim_pass(name, P, N, C, bvh=None):
         n = N[i]
         col = tuple((C[i][k] + C[i + 1][k] + C[i + 2][k]) / 3 for k in range(3))
         cell = classify(n, col, name)
+        gk = glass_kind(col) if abs(n.z) < .6 else 0
+        if gk and not cell:
+            for j in range(3): TR.append((0, 255 if gk == 1 else 238)); C2.append(C[i + j])
+            continue
         for j in range(3):
             if not cell:
                 TR.append((0, 0)); C2.append(C[i + j]); continue

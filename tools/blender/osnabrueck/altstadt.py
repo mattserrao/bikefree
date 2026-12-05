@@ -61,8 +61,8 @@ rnd = random.Random(1648)
 # ---------------------------------------------------------------- colours (real: from the photographs above)
 DOM_STONE = '#a69579'; DOM_STONE2 = '#9a8a70'; DOM_DARK = '#867860'; COPPER = '#6f9d86'; COPPER_OLD = '#68897b'
 MAR_STONE = '#b3aa90'; MAR_STONE2 = '#a69d84'; MAR_TRIM = '#8f866f'; SPIRE = '#4b3f37'; GOLD = '#c9a54a'
-RAT_STONE = '#c3a774'; RAT_TRIM = '#d2bb8a'; SLATE = '#3d4348'; SLATE2 = '#454b50'; FIGURE = '#9d917a'; DOOR = '#6f3a24'
-GLASS = '#2b3036'; GLASS_T = '#4f606c'; FRAME_W = '#ece9e1'; TILE = '#a4533b'; TILE2 = '#97492f'
+RAT_STONE = '#b4a487'; RAT_TRIM = '#c6b698'; SLATE = '#3d4348'; SLATE2 = '#454b50'; FIGURE = '#9d917a'; DOOR = '#6f3a24'
+GLASS = '#3b4753'; SHOP_GLASS = '#8a7556'; SHOP_GOODS = '#d6b470'; GLASS_T = '#4f606c'; FRAME_W = '#ece9e1'; TILE = '#8f5a48'; TILE2 = '#84503f'
 TH_STONE = '#c8b993'; TH_STONE2 = '#bcae88'; RENDER = '#e7e3d8'; COPPER_B = '#5f9f8a'; BRICK = '#8b6a55'; DARK = '#2a2c2f'
 BRONZE = '#56625a'; COBBLE = '#8e8a82'; BASALT = '#6d6a64'
 
@@ -360,7 +360,7 @@ def ring_band(A_, F, s, z, r0, r1, col, d0=0, d1=.15, seg=16, lv=FINE):
 def spoke(A_, F, s, z, r0, r1, a, w, col, d=.16, lv=FINE):
     ca, sa = math.cos(a), math.sin(a)
     q = lambda r, o: F.P(s + r * ca - o * sa, z + r * sa + o * ca, d)
-    A_.face([q(r0, -w / 2), q(r1, -w / 2), q(r1, w / 2), q(r0, w / 2)][::-1], col, lv)
+    A_.face([q(r0, -w / 2), q(r1, -w / 2), q(r1, w / 2), q(r0, w / 2)], col, lv)   # [pass 3] CCW seen from outside (was reversed: the hands and marks faced the wall)
 
 
 
@@ -812,14 +812,14 @@ def rathaus():
 
 # ================================================================ the Marktplatz's south side: the gabled houses
 GIEBEL = {   # OSM way → (gable, wall colour from building:colour, roof levels, ornament)
-    841892848: ('pediment', '#eedc8c', 1.2, 'Markt 6, Löwen-Apotheke (Remarque-Friedenszentrum): classicist, sandstone dressings'),
-    841892853: ('stepped', '#e4d3a6', 3, 'beige, the tall stepped gable with its pinnacle'),
-    841892847: ('curved', '#e8c34d', 2, 'yellow, a curved gable'),
-    841892857: ('stepped', '#c96f58', 3, 'coral'),
+    841892848: ('pediment', '#e0d4a6', 1.2, 'Markt 6, Löwen-Apotheke (Remarque-Friedenszentrum): classicist, sandstone dressings'),
+    841892853: ('stepped', '#ddd0b4', 3, 'beige, the tall stepped gable with its pinnacle'),
+    841892847: ('curved', '#d6c590', 2, 'yellow, a curved gable'),
+    841892857: ('stepped', '#b98068', 3, 'coral'),
     841892858: ('stepped', '#ecebe3', 2, 'white'),
-    841892846: ('curved', '#dc9a56', 2, 'orange'),
-    841892855: ('stepped', '#cdb58a', 2, 'tan'),
-    841892852: ('plain', '#e6d2a0', 2, 'wheat'),
+    841892846: ('curved', '#cb9f76', 2, 'orange'),
+    841892855: ('stepped', '#c6b393', 2, 'tan'),
+    841892852: ('plain', '#dccfae', 2, 'wheat'),
     841892854: ('hip', '#ecebe3', 3, 'white, hipped'),
     841892851: ('half', '#e8dcc0', 2, 'half-hipped'),
 }
@@ -945,7 +945,11 @@ def giebel(way):
     for k in range(n):
         sx = Wd * (k + .5) / n
         if k == n // 2 and n > 2: window(A_, F, sx, 0, 1.3, 2.7, 'rect', dress, '#3b3129', fw=.15, lv_flat=(1,))
-        else: window(A_, F, sx, .45, min(1.9, Wd / n - .7), 2.4, 'rect', dress, GLASS, fw=.12, lv_flat=(1,), mull=1)
+        else:
+            sw = min(1.9, Wd / n - .7)
+            window(A_, F, sx, .45, sw, 2.4, 'rect', dress, SHOP_GLASS, fw=.12, lv_flat=(1,), mull=1)   # [pass 3] a shop's window: warm glass, not a black bay
+            fbox(A_, F, sx - sw / 2 + .08, sx + sw / 2 - .08, 1.15, 1.5, .1, .13, SHOP_GOODS, NEAR)   # a lit display band: the goods on a shelf
+            fbox(A_, F, sx - sw / 2 + .08, sx + sw / 2 - .08, 1.7, 1.78, .1, .13, jit(SHOP_GOODS, .1), NEAR)
         for f in range(1, lev):
             window(A_, F, sx, 4.2 + (f - 1) * 3.3 + .9, min(1.15, Wd / n - .9), 1.75, 'rect', dress, GLASS, fw=.14, lv_flat=(1,), mull=1, transom=1.2, mcol=FRAME_W)
     if gtype in ('stepped', 'curved', 'plain'):
