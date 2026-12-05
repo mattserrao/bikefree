@@ -157,6 +157,10 @@ const GLSL_FRAG = /* glsl */`
   #ifdef BK_SKY
   uniform vec3 uBkHor, uBkZen;
   #endif
+  // [pass 3] lit windows at night (opt-in: BK_NIGHT, a map's profile.trims): the window's glow, written by bkWindows, added after the emissive map
+  #ifdef BK_NIGHT
+  uniform float uBkNight; vec3 bkGlow = vec3(0.);
+  #endif
   vec3 bkGlass(vec2 q, vec2 hw, float h, float px) {
     vec3 g = bkLin(vec3(.2, .25, .3));
     float streak = smoothstep(.15, .5, fract((q.x + q.y * .7) * .6 + h * 3.)) * (1. - smoothstep(.5, .85, fract((q.x + q.y * .7) * .6 + h * 3.)));
@@ -294,6 +298,17 @@ const GLSL_FRAG = /* glsl */`
     c = mix(c, g, inW);
     #endif
     a = inF;
+    #ifdef BK_NIGHT
+    if (uBkNight > .02 && !shop && !barn) {
+      // a window's lamp: each pane comes on at its own point of the dusk (a hash of the building, floor and bay), about three in five ever do;
+      // warm tungsten mostly, a paler kitchen light, now and then the cold flicker of a screen; curtains dim the lower part of some
+      float hl = hw21(vec2(bi * 1.37, fi * 2.11) + seed * 57.3), hc = hw21(vec2(fi * 3.7, bi * .93) + seed * 29.1);
+      float on = step(hl, .62 * smoothstep(.02, .55, uBkNight)) * (1. - open) * (1. - clamp(m, 0., 1.));
+      vec3 lc = hc > .92 ? vec3(.55, .72, 1.) : hc > .55 ? vec3(1., .8, .5) : vec3(1., .6, .28);
+      float curt = 1. - .45 * step(.55, h2) * smoothstep(-hw.y * .2, hw.y, q.y);
+      bkGlow = lc * (on * inW * curt * (.9 + .5 * hc));
+    }
+    #endif
     // flower boxes (geraniums)
     if (flowers && (fi > .5 || ws == 3) && h2 > .25 && !gable) {
       vec2 fq = vec2(q.x, q.y + hw.y);
@@ -406,6 +421,9 @@ const GLSL_MAIN = /* glsl */`
         float cov = .16;
         vec3 avg = mix(c, bkLin(vec3(.22, .26, .3)), cov);
         c = mix(avg, w.rgb, detW);
+        #ifdef BK_NIGHT
+        bkGlow *= mix(.16, 1., detW);   // (far off the lit panes average with the wall: the same lamps, a fraction of the panes' area)
+        #endif
       }
     } else if (code >= 40) {
       c = bkRoof(code, base, u, v, det, seed, wear, smoothstep(.1, -.6, vWN.z) * .7 + .3);
@@ -456,12 +474,13 @@ const GLSL_MAIN = /* glsl */`
 `;
 
 /** The kit's material (one per scene; MeshStandardMaterial so the cartoon look and baked light patch it). */
-export function makeFacadeMaterial(uniforms = {}) {
+export function makeFacadeMaterial(uniforms = {}, { night = null } = {}) {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .9, metalness: 0 });
   const sun = uniforms.uSunDir || { value: new THREE.Vector3(.3, .8, .2) };
-  m.defines = { ...(m.defines || {}), BK_SKY: '' };
+  m.defines = { ...(m.defines || {}), BK_SKY: '', ...(night ? { BK_NIGHT: '' } : {}) };
   m.onBeforeCompile = (shader) => {
     shader.uniforms.uSunDir = sun;
+    if (night) shader.uniforms.uBkNight = night;
     shader.uniforms.uBkHor = SKY_REFLECT.horizon; shader.uniforms.uBkZen = SKY_REFLECT.zenith;
     shader.vertexShader = shader.vertexShader
       .replace(anchor('#include <common>'), `#include <common>\n${GLSL_COMMON}`)
@@ -474,9 +493,13 @@ export function makeFacadeMaterial(uniforms = {}) {
         vWP = (modelMatrix * vec4(transformed, 1.)).xyz; vWN = normalize(mat3(modelMatrix) * objectNormal);`);
     shader.fragmentShader = shader.fragmentShader
       .replace(anchor('#include <common>'), `#include <common>\n${FACADE_GLSL}\n${GLSL_FRAG}`)
-      .replace(anchor('#include <color_fragment>'), `#include <color_fragment>\n${GLSL_MAIN}`);
+      .replace(anchor('#include <color_fragment>'), `#include <color_fragment>\n${GLSL_MAIN}`)
+      .replace(anchor('#include <emissivemap_fragment>'), `#include <emissivemap_fragment>
+        #ifdef BK_NIGHT
+        totalEmissiveRadiance += bkGlow * uBkNight * 1.6;
+        #endif`);
   };
-  m.customProgramCacheKey = () => 'bf-building-kit-2';
+  m.customProgramCacheKey = () => (night ? 'bf-building-kit-2-night' : 'bf-building-kit-2');
   m.userData.buildingKit = true;
   return m;
 }
