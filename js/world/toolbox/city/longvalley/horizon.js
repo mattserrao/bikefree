@@ -40,7 +40,7 @@ export function horizonModels(ctx) {
               float lum0 = dot(uFog, vec3(.3, .55, .15));
               vec3 sc = mix(uFog, vec3(.2, .36, .5) * max(lum0, .09), .16);
               float edge = smoothstep(.0, .035, vUv.y) * (1. - smoothstep(.12, .3, vUv.y));
-              gl_FragColor = vec4(sc * uLum, sea * edge * .8);
+              gl_FragColor = vec4(sc * uLum, sea * edge * .42);
               return;
             }
             // far range lightest (nearest the fog), near range darkest; each layer drawn over the one behind it
