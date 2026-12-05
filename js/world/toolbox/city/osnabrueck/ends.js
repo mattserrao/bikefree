@@ -514,6 +514,44 @@ export function endsModels(ctx) {
         }
         S.color('#8f8a80');
         for (const q of [pts[0], pts[pts.length - 1]]) { if (roadD(q.x, q.z) < SHOULDER + 1.5) continue; const g = H(q.x, q.z); S.box(q.x, Math.min(g, road) - 1, q.z, 4.4, soffit - Math.min(g, road) + 1, 1.6, Math.atan2(pts[1].x - pts[0].x, pts[1].z - pts[0].z) + Math.PI / 2); }
+        // [osn pass 4] the deck floated: the yard's tracks lie on the ground and the deck stands 5.9 m over the path, with only an abutment
+        // block under each end (none where it is near the road) and nothing between. Each end now gets a ballast embankment ramping
+        // from the deck's level down to the ground along the track's line (1:7, sides sloped 1:1.5), with the rails on it, and a
+        // bearing pier every 13 m under a long span where the path is not (the path runs under the deck)
+        const ramp = (q, nq) => {
+          let dx = q.x - nq.x, dz = q.z - nq.z; const dl = Math.hypot(dx, dz) || 1; dx /= dl; dz /= dl;
+          const px = -dz, pz = dx, slope = .14, hw = 1.9;
+          let prev = null;
+          for (let d = 0; d <= 48; d += 2.4) {
+            const x = q.x + dx * d, z = q.z + dz * d, g = H(x, z), y = top - .25 - slope * d;
+            if (roadD(x, z) < SHOULDER + 2.2 && d > 0) break;           // never across the route's road
+            const yy = Math.max(y, g + .12);
+            const st = { x, z, y: yy, g, L: { x: x + px * hw, z: z + pz * hw }, R: { x: x - px * hw, z: z - pz * hw } };
+            const run = 1.5 * Math.max(0, yy - g) + .4;
+            st.tl = { x: x + px * (hw + run), z: z + pz * (hw + run) }; st.tr = { x: x - px * (hw + run), z: z - pz * (hw + run) };
+            st.gl = H(st.tl.x, st.tl.z); st.gr = H(st.tr.x, st.tr.z);
+            if (prev) {
+              S.color('#6f6a63'); faceOut(S, [P(prev.L, prev.y), P(st.L, st.y), P(st.R, st.y), P(prev.R, prev.y)], V(0, 1, 0));            // the ballast
+              S.color('#6e6c55');                                                                                                         // the sloped sides
+              faceOut(S, [P(prev.L, prev.y - .05), P(st.L, st.y - .05), P(st.tl, Math.min(st.y - .05, st.gl)), P(prev.tl, Math.min(prev.y - .05, prev.gl))], V(px, .6, pz));
+              faceOut(S, [P(prev.R, prev.y - .05), P(prev.tr, Math.min(prev.y - .05, prev.gr)), P(st.tr, Math.min(st.y - .05, st.gr)), P(st.R, st.y - .05)], V(-px, .6, -pz));
+              S.color('#3a3c3f');
+              for (const o of [-.72, .72]) S.beam(V(prev.x + px * o, prev.y + .1, prev.z + pz * o), V(st.x + px * o, st.y + .1, st.z + pz * o), .1, .14);
+            }
+            prev = st;
+            if (y <= g + .12) break;
+          }
+        };
+        ramp(pts[0], pts[1]); ramp(pts[pts.length - 1], pts[pts.length - 2]);
+        for (let i = 0; i + 1 < pts.length; i++) {
+          const a = pts[i], b = pts[i + 1], len = Math.hypot(b.x - a.x, b.z - a.z), n = Math.floor(len / 13);
+          for (let k = 1; k <= n; k++) {
+            const f = k / (n + 1), x = a.x + (b.x - a.x) * f, z = a.z + (b.z - a.z) * f;
+            if (roadD(x, z) < SHOULDER + 3) continue;
+            const g = H(x, z); if (soffit - g < 2) continue;
+            S.color('#8f8a80'); S.box(x, g - .6, z, 4.4, soffit - g + .6, 1.4, Math.atan2(b.x - a.x, b.z - a.z) + Math.PI / 2);
+          }
+        }
       }
     },
 
