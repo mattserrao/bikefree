@@ -9,9 +9,11 @@ import { appendKit, placeAt } from './kit-loader.js';
 import { anchor } from '../core/shader-patch.js';
 
 export function nycDetailModels({ S, local, L, host }) {
-  const textures = new Map();
+  const textures = new Map(), low = host.world?.qualityKey === 'low' || host.qualityKey === 'low';
   const atlasOf = (path) => {
     if (textures.has(path)) return textures.get(path);
+    // ([review fix 6] Light reads nothing new: the silhouettes in their vertex colours, no atlas loaded)
+    if (low) { const m = new THREE.MeshStandardMaterial({ roughness: .86, metalness: 0, vertexColors: true }); host.own(m); textures.set(path, m); return m; }
     const tex = new THREE.TextureLoader().load(new URL(`../../../../${path}`, import.meta.url).href);
     tex.flipY = false; tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
     const mat = new THREE.MeshStandardMaterial({ map: tex, roughness: .86, metalness: 0, vertexColors: true });
@@ -26,7 +28,6 @@ export function nycDetailModels({ S, local, L, host }) {
     host.own(tex); host.own(mat);
     textures.set(path, mat); return mat;
   };
-  const low = host.world?.qualityKey === 'low' || host.qualityKey === 'low';
   return {
     // a museum: the Blender model's vertex-colour mesh merged into the landmarks' one solid draw, on its outline's middle
     museum(l) {

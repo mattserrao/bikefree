@@ -73,6 +73,14 @@ export class ParkLife {
     return best;
   }
 
+  /** For a still (snapshots, QC): everyone along the next stretch ahead in their lanes, 12–110 m out, and ticked once
+   *  so the shot shows them (a ride starts them anywhere along the next 250 m). Not used while riding. */
+  stage(p, { south = null } = {}) {
+    let k = 0;
+    for (const a of this.agents) { a.p = p + 12 + (k++ * 37) % 98 + this.rand() * 6; a.speed = a.base; a.last = null; a.hide = false; if (a.south && south === false) a.hide = true; }
+    this.tick(.05, p);
+  }
+
   _kits() {
     if (this.meshes) return this.meshes;
     const kits = this.world.heroes?.host?.kits; if (!kits?.get('nyc_carriage')) return null;
