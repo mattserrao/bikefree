@@ -8,7 +8,7 @@
 //                posts toward the bay's middle — oak (the trim sheet's timber cell) on a limewashed infill. Replaces the parallel
 //                diagonal stripes. Gables: tie beams every 1.55 m and posts on the middle line.
 //   bkShopfront  a shop's ground floor: pilasters, stallriser, display window with a transom and shelves of goods, a fascia board
-//                with a gold line and letters, a glazed door in the door bay.
+//                with a gold line and its name in real letters ([pass 3]: one read of the shop-name texture, signs.js), a glazed door in the door bay.
 //   F.SOLID      (flag 8192) every window of the face exists (none left out by the hash), so the geometry trims of assemble.js
 //                (architraves, sills, heads) meet them.
 // Looks, not geometry: sources in north-german.js.
@@ -17,6 +17,7 @@ import { HASH_GLSL } from '../../materials/glsl-noise.js';
 
 export const OSN_FACADE_GLSL = /* glsl */`
   ${HASH_GLSL}
+  uniform sampler2D uBkName;
   float bkSeg(vec2 p, vec2 a, vec2 b, float w, float px) {
     vec2 pa = p - a, ba = b - a; float t = clamp(dot(pa, ba) / dot(ba, ba), 0., 1.);
     return 1. - smoothstep(w * .5, w * .5 + px, length(pa - ba * t));
@@ -93,16 +94,17 @@ export const OSN_FACADE_GLSL = /* glsl */`
     vec3 fcol = fc;
     float gold = (1. - smoothstep(.012, .012 + px, abs(fv - 2.79))) + (1. - smoothstep(.012, .012 + px, abs(fv - 3.23)));
     fcol = mix(fcol, bkLin(vec3(.78, .6, .22)), clamp(gold, 0., 1.) * .8);
-    // letters: one 0.2 m cell each, five bars chosen by the cell's hash (a word from a third to two thirds of the board)
+    // the name: one of the 24 invented shop names (signs.js SHOP_NAMES), real lettering from the one-channel name texture (one read, on the board only, near)
     {
-      float lc = floor(u / .22); float lx = fract(u / .22), ly = (fv - 2.88) / .28;
-      float inWord = step(L * .18, u) * step(u, L * .82) * step(.12, hw21(vec2(lc, seed + 3.))) * step(0., ly) * step(ly, 1.);
-      float g1 = hw21(vec2(lc, seed)), g2 = hw21(vec2(lc * 1.7, seed + 1.)), g3 = hw21(vec2(lc, seed + 2.));
-      float bar = max(max(step(.5, g1) * (1. - smoothstep(.1, .1 + px / .22, abs(ly - .93))), step(.4, g2) * (1. - smoothstep(.1, .1 + px / .22, abs(ly - .5)))),
-                      step(.3, g3) * (1. - smoothstep(.1, .1 + px / .22, abs(ly - .07))));
-      float stem = max(step(.35, g1 * g2 + g3 * .3) * (1. - smoothstep(.12, .12 + px / .22, abs(lx - .2))), step(.45, g3) * (1. - smoothstep(.12, .12 + px / .22, abs(lx - .8))));
-      float let = clamp(max(bar * step(.15, lx) * step(lx, .85), stem), 0., 1.) * inWord * (1. - smoothstep(.07, .2, px));
-      fcol = mix(fcol, lightFascia ? bkLin(vec3(.1, .1, .12)) : bkLin(vec3(.93, .84, .55)), let);
+      float Wm = min(L * .74, 2.9), ht = Wm / 8.;
+      vec2 nuv = vec2((u - (L - Wm) * .5) / Wm, 1. - (fv - (3.01 - ht * .5)) / ht);
+      float inb = step(0., nuv.x) * step(nuv.x, 1.) * step(0., nuv.y) * step(nuv.y, 1.) * (1. - smoothstep(.07, .2, px));
+      if (inb > .5) {
+        float nk = floor(hw21(vec2(seed, 41.)) * 24.);
+        float lod = clamp(log2(max(px, 1e-4) / Wm * 512.), 0., 2.5);
+        float let = textureLod(uBkName, vec2(nuv.x, (nk + nuv.y) / 24.), lod).r;
+        fcol = mix(fcol, lightFascia ? bkLin(vec3(.1, .1, .12)) : bkLin(vec3(.93, .84, .55)), let * inb);
+      }
     }
     vec3 c = wall; float a = 0.;
     c = mix(c, fcol, fascia); a = max(a, fascia);

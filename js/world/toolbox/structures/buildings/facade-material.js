@@ -16,6 +16,7 @@
 // drawn here. Every detail fades to its average once it's a couple of pixels, so nothing shimmers far off.
 import * as THREE from '../../../../../vendor/three.js';
 import { SKY_REFLECT } from '../../atmosphere/sky-dome.js';
+import { SHOP_NAME_TEX } from './signs.js';   // [osn pass 3] the fascia lettering
 import { HASH_GLSL } from '../../materials/glsl-noise.js';   // [review 27 Nov] the shared sin-free hash and value noise
 import { anchor } from '../../core/shader-patch.js';   // [review 27 Nov] T8: a missing shader anchor throws
 import { OSN_EDITS_FRAG, OSN_EDITS_MAIN } from './facade-osnabrueck.js';   // [osn pass 2] interiors, Fachwerk, shopfronts
@@ -523,7 +524,7 @@ export function makeFacadeMaterial(uniforms = {}, opts = {}) {
   m.onBeforeCompile = (shader) => {
     shader.uniforms.uSunDir = sun;
     shader.uniforms.uBkHor = SKY_REFLECT.horizon; shader.uniforms.uBkZen = SKY_REFLECT.zenith;
-    if (opts.trim) Object.assign(shader.uniforms, trimUniforms());
+    if (opts.trim) { Object.assign(shader.uniforms, trimUniforms()); shader.uniforms.uBkName = SHOP_NAME_TEX; }
     shader.vertexShader = shader.vertexShader
       .replace(anchor('#include <common>'), `#include <common>\n${GLSL_COMMON}`)
       .replace(anchor('#include <color_vertex>'), `#include <color_vertex>

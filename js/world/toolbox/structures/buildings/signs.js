@@ -35,6 +35,32 @@ export function signAtlas() {
   return atlas;
 }
 
+// [pass 3] The fascia boards' lettering: the same invented names as one line each, as a one-channel texture (512 × 64 a name, 24 names: ~0.8 MB with its mips) the
+// shop-front shader reads once, on the fascia only (facade-osnabrueck.js bkShopfront). Loaded only once the trim sheet is on (not on Light).
+export const NAME_W = 512, NAME_H = 64;
+export const SHOP_NAME_TEX = { value: (() => { const t = new THREE.DataTexture(new Uint8Array([0]), 1, 1, THREE.RedFormat); t.needsUpdate = true; return t; })() };
+let namesBuilt = false;
+export function loadShopNames() {
+  if (namesBuilt || typeof document === 'undefined') return SHOP_NAME_TEX;
+  namesBuilt = true;
+  const c = document.createElement('canvas'); c.width = NAME_W; c.height = NAME_H * SHOP_NAMES.length;
+  const x = c.getContext('2d', { willReadFrequently: true });
+  x.fillStyle = '#000'; x.fillRect(0, 0, c.width, c.height);
+  x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  SHOP_NAMES.forEach(([a, b], k) => {
+    const text = `${a} ${b}`.toUpperCase();
+    let size = 50;
+    do { x.font = `bold ${size}px Georgia, 'Times New Roman', serif`; size -= 2; } while (x.measureText(text).width > NAME_W - 24 && size > 16);
+    x.fillText(text, NAME_W / 2, k * NAME_H + NAME_H / 2 + 2);
+  });
+  const rgba = x.getImageData(0, 0, c.width, c.height).data, r = new Uint8Array(c.width * c.height);
+  for (let i = 0; i < r.length; i++) r[i] = rgba[i * 4];
+  const t = new THREE.DataTexture(r, c.width, c.height, THREE.RedFormat);   // (rows run top-down in the canvas: the shader flips)
+  t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = 4; t.flipY = false; t.needsUpdate = true;
+  SHOP_NAME_TEX.value = t;
+  return SHOP_NAME_TEX;
+}
+
 let mat = null;
 export function signMaterial() { return mat ||= new THREE.MeshStandardMaterial({ map: signAtlas(), roughness: .7, metalness: 0 }); }
 
