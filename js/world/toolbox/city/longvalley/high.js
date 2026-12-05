@@ -104,8 +104,9 @@ ${TRIM_GLSL}`)
       // the big rock reads through the haze from far off (the red rock's rule): the linear fog stretched to twice its reach, never quite closing
       .replace(anchor('#include <fog_fragment>'), `#ifdef USE_FOG
         { float rf = smoothstep(fogNear, fogFar * 2.2, vFogDepth) * .88; gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, rf);
-          // [pass 4] the feet in the cloud sea: the rock goes into a lit mist below the top sheet, so the sheets' rims round it are soft
-          float mist = (1. - smoothstep(uLvMist.x, uLvMist.y, vRW.y)) * .9; gl_FragColor.rgb = mix(gl_FragColor.rgb, min(fogColor * 1.1 + .05, vec3(1.)), mist); }
+          // [pass 4] the feet in the cloud sea: the rock goes into a lit mist in the sheets' band, so their rims round it are soft; under the
+          // cloud deck only a haze (full mist there read as a white shaft through the sheets' gaps)
+          float mist = (1. - smoothstep(uLvMist.y - 60., uLvMist.y, vRW.y)) * mix(.25, 1., smoothstep(uLvMist.x - 90., uLvMist.x + 20., vRW.y)) * .75; gl_FragColor.rgb = mix(gl_FragColor.rgb, min(fogColor * 1.1 + .05, vec3(1.)), mist); }
       #endif`);
   };
   m.customProgramCacheKey = () => 'lv-pillar-rock-4';
@@ -161,8 +162,9 @@ varying vec4 vITile; varying vec2 vIUv; varying float vIYaw; varying float vIY; 
       .replace(anchor('#include <normal_fragment_maps>'), '#include <normal_fragment_maps>\n      normal = normalize((viewMatrix * vec4(bfImpN, 0.)).xyz);')
       .replace(anchor('#include <fog_fragment>'), `#ifdef USE_FOG
         { float rf = smoothstep(fogNear, fogFar * 2.2, vFogDepth) * .88; gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, rf);
-          // [pass 4] the feet in the cloud sea: the rock goes into a lit mist below the top sheet, so the sheets' rims round it are soft
-          float mist = (1. - smoothstep(uLvMist.x, uLvMist.y, vIY)) * .9; gl_FragColor.rgb = mix(gl_FragColor.rgb, min(fogColor * 1.1 + .05, vec3(1.)), mist); }
+          // [pass 4] the feet in the cloud sea: the rock goes into a lit mist in the sheets' band, so their rims round it are soft; under the
+          // cloud deck only a haze (full mist there read as a white shaft through the sheets' gaps)
+          float mist = (1. - smoothstep(uLvMist.y - 60., uLvMist.y, vIY)) * mix(.25, 1., smoothstep(uLvMist.x - 90., uLvMist.x + 20., vIY)) * .75; gl_FragColor.rgb = mix(gl_FragColor.rgb, min(fogColor * 1.1 + .05, vec3(1.)), mist); }
       #endif`);
   };
   m.customProgramCacheKey = () => 'lv-pillar-imp-2';
@@ -631,7 +633,7 @@ export function highModels(ctx) {
       const data = new Uint8Array(fw * fh * 4).fill(255);
       for (let j = 0; j < fh; j++) for (let i = 0; i < fw; i++) {
         const x = x0 + i * FT, z = z0 + j * FT; let a = 1;
-        for (const p of pg.get(`${Math.floor(x / PB)},${Math.floor(z / PB)}`) || []) { const d = Math.hypot(x - p.x, z - p.z) - p.r * 1.05 - 8; const t = Math.max(0, Math.min(1, d / 78)); a = Math.min(a, t * t * (3 - 2 * t)); }
+        for (const p of pg.get(`${Math.floor(x / PB)},${Math.floor(z / PB)}`) || []) { const d = Math.hypot(x - p.x, z - p.z) - p.r - 2; const t = Math.max(0, Math.min(1, d / 36));   /* ([pass 4] the feet are misted now, so the sheets come in to the rock: a 78 m hole showed each misted foot as a white shaft) */ a = Math.min(a, t * t * (3 - 2 * t)); }
         const gh = H(x, z);
         for (let c = 0; c < 3; c++) data[(j * fw + i) * 4 + c] = Math.round(a * sstep(4, 64, levels[Math.min(c, levels.length - 1)] - gh) * 255);
       }
