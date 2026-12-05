@@ -12,6 +12,12 @@ h = json.load(open(path))
 if 'models/nyc/alive.json' not in h['kits']: h['kits'].append('models/nyc/alive.json')
 for l in h['landmarks']:
     if l['model'] == 'nyc_maine': l['face'] = [40.7680742, -73.9819019]
+    # (review, user 5 Dec: "Belvedere: open a sightline so it shows from the drive") — two corridors from the West Drive by
+    # the Great Lawn and one from the East Drive at the 79th Street transverse, trees kept 6 m off each line
+    if l['model'] == 'nyc_belvedere':
+        for v in ([40.780615, -73.970056], [40.779816, -73.971353], [40.778638, -73.966068]):
+            if v not in l['views']: l['views'].append(v)
+        l['viewM'] = 6
 h['landmarks'] = [l for l in h['landmarks'] if l['model'] != 'nyc_kitpiece']
 h['landmarks'] += [
     {"label": "Tavern on the Green", "model": "nyc_kitpiece", "kit": "nyc_tavern", "osm": "r7459068", "note": "1870 sheepfold, Victorian Gothic; the restaurant since 1934 (alive pass)", "center": [40.77220, -73.97762], "face": [40.77225, -73.97640], "footM": 22, "base": [44.5, 26.5], "clearM": 30, "views": [[40.7724, -73.9768]], "viewM": 60},
