@@ -239,7 +239,8 @@
     "willow"
    ]
   },
-  "fallMute": true
+  "fallMute": true,
+  "kitParapets": true
  },
  "id": "nyc",
  "name": "NYC",
@@ -3286,6 +3287,11 @@
    ]
   },
   "parkDecals": {
+   "kinds": [
+    "drive"
+   ]
+  },
+  "parkStone": {
    "kinds": [
     "drive"
    ]

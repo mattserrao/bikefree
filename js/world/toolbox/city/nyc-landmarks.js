@@ -21,10 +21,10 @@ import { litMaterial } from '../materials/lit.js';
 import { appendKit, placeAt } from './kit-loader.js';
 import { V, TAU, centroid, scaleRing, orient, inPoly, prism, cap, block, frameOf, makeFrame, lathe, gable } from './hero-geom.js';
 
-const SCHIST = '#7c7870', SANDSTONE = '#c8b48d', LIMESTONE = '#d8ccb2', BRONZE = '#5d7a68', IRON = '#2c3a33', GILT = '#d2a634', BRICK = '#8c5a45';
+const SCHIST = '#7c7870', SANDSTONE = '#b9ae9a', LIMESTONE = '#d8ccb2', BRONZE = '#5d7a68', IRON = '#2c3a33', GILT = '#d2a634', BRICK = '#8c5a45';
 const hsh = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 
-export function nycLandmarkModels({ S, N, glows, plan, ground, local, L, Wa = null }) {
+export function nycLandmarkModels({ S, N, glows, plan, ground, local, L, Wa = null, host = null }) {
   const H = (x, z) => L.heightAt(x, z);
   const QC = (L.qc ||= { basins: [], benches: [], bridges: [], views: [] });   // (what tools/qc-map.js checks)
   /** A bronze figure (a standing person, roughly) on a plinth at q. */
@@ -123,8 +123,10 @@ export function nycLandmarkModels({ S, N, glows, plan, ground, local, L, Wa = nu
       if (Wa) { Wa.color('#5c8c96'); lathe(Wa, c.x, g + 5.95, c.z, [[1.9, 0], [0, .001]], 16); }
       QC.basins.push({ x: c.x + .01, z: c.z, name: 'Bethesda upper basin', water: !!Wa });
       // falling water: a sheet all the way round each basin's lip, down to the next
-      S.color('#d7e6e8'); lathe(S, c.x, g + 3.95, c.z, [[3.55, 0], [3.62, -.8], [3.7, -3.2], [3.6, -3.25]].map(([r, y]) => [r, y + 0]), 28);
-      lathe(S, c.x, g + 6.05, c.z, [[2.05, 0], [2.12, -.5], [2.3, -2.05]], 20);
+      // (the falling sheets are water — the translucent mesh where there is one — not an opaque white cylinder)
+      const sheet = Wa || S; sheet.color(Wa ? '#a9ccd3' : '#bcd2d6');
+      lathe(sheet, c.x, g + 3.95, c.z, [[3.55, 0], [3.62, -.8], [3.7, -3.2], [3.6, -3.25]].map(([r, y]) => [r, y + 0]), 28);
+      lathe(sheet, c.x, g + 6.05, c.z, [[2.05, 0], [2.12, -.5], [2.3, -2.05]], 20);
       // the Angel (gap 13, user 26 Nov — "the angel is an abstract shape"): a robed figure turned on a lathe, the robe
       // flaring to its hem; shoulders, neck and head; two wings raised behind, each a fan of feathers lengthening
       // toward the tip; the right arm out over the water in blessing, the lily in the left
@@ -231,6 +233,9 @@ export function nycLandmarkModels({ S, N, glows, plan, ground, local, L, Wa = nu
       S.color('#77736b'); block(S, scaleRing(ring, 1.18, F.c), g + .2, g + 2.2);
       const crenels = (rg, y, h = .7) => { for (let i = 0; i < rg.length; i++) { const a = rg[i], b = rg[(i + 1) % rg.length], len = Math.hypot(b.x - a.x, b.z - a.z), n = Math.max(1, Math.floor(len / 1.4)); for (let k = 0; k < n; k += 2) { const t = (k + .5) / n, q = { x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t }; S.box(q.x, y, q.z, .7, h, len / n * .9, Math.atan2(b.x - a.x, b.z - a.z)); } } };
       S.color(SCHIST); crenels(scaleRing(ring, 1.18, F.c), g + 2.2);
+      // [nyc-detail] the Blender castle (granite blocks, tower, turrets, slate cone) on the same rock: along the plan's long axis
+      const kb = host?.kits?.get('nyc_belvedere');
+      if (kb) { appendKit(S, kb, placeAt(F.c.x, g + 2.0, F.c.z, Math.atan2(-F.u.z, F.u.x), 1)); return; }
       // the main block, two storeys
       S.color('#837e76'); prism(S, ring, g + 2.2, g + 8.5); cap(S, ring, g + 8.5); crenels(ring, g + 8.5);
       // the tower at the north end, with its turret
@@ -265,7 +270,8 @@ export function nycLandmarkModels({ S, N, glows, plan, ground, local, L, Wa = nu
 
     // Cleopatra's Needle: red granite, 21 m on its pedestal, the four bronze crabs at its corners
     obelisk(l) {
-      const c = local(l.center[0], l.center[1]), g = H(c.x, c.z), yaw = .4;
+      const c = local(l.center[0], l.center[1]), g = H(c.x, c.z), yaw = .4, kn = host?.kits?.get('nyc_needle');
+      if (kn) { appendKit(S, kn, placeAt(c.x, g, c.z, yaw, 1)); return; }   // [nyc-detail] the Blender obelisk: hieroglyph bands, crabs, stepped plinth
       S.color('#9a958c'); S.box(c.x, g, c.z, 6, .5, 6, yaw); S.box(c.x, g + .5, c.z, 4.6, .5, 4.6, yaw);
       S.color('#8d8478'); S.box(c.x, g + 1, c.z, 3.2, 2.2, 3.2, yaw);
       S.color('#6b5236'); for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) S.box(c.x + Math.cos(yaw) * a * 1.25 + Math.sin(yaw) * b * 1.25, g + 3.2, c.z - Math.sin(yaw) * a * 1.25 + Math.cos(yaw) * b * 1.25, .8, .5, .8, yaw);

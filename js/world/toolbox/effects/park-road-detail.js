@@ -6,6 +6,7 @@
 //               bike lane (2.2 m in from the left edge: the shader's double line), "PEDESTRIANS" along the lane on the
 //               right, zebra crossings where paths cross the drives (tools: nyc-crossings.js) with the pedestrian signals'
 //               poles and heads. One mesh a tile; Light (qualityKey 'low') reads no atlas and draws none.
+// (and parkStone, below)
 // Options — parkCurb: { kinds: ['drive'], width: .17, height: .12, gutter: .32 }; parkDecals: { kinds: ['drive'], bikeEvery: 120, textEvery: 260 }.
 import * as THREE from '../../../../vendor/three.js';
 import { litMaterial } from '../materials/lit.js';
@@ -168,6 +169,75 @@ export const parkDecals = {
         m.frustumCulled = true; world.group.add(m); (t.extra ||= []).push(m);
       },
       dispose() { mat.dispose(); tex.dispose(); },
+    };
+  },
+};
+
+// ---- parkStone (NYC detail pass, item 5): the Blender stone kit along the drives — models/nyc/stone.json (tools/blender/nyc/stone.py)
+//   Manhattan-schist parapets with brownstone coping and piers along the drives' bridge decks (the flat slab and its stretched rock
+//   texture are not drawn there: profile.kitParapets), and schist outcrops — bedded ledges, a leaning slab, a boulder cluster, a long
+//   stepped outcrop, a glacially smoothed whaleback — beside the drives. One vertex-colour mesh a tile.
+// Options: { kinds: ['drive'], rockEvery: 150 (m a rock, about), offset: [3.5, 12] (m past the edge) }.
+const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _p = new THREE.Vector3(), _s = new THREE.Vector3(), _v = new THREE.Vector3(), _nv = new THREE.Vector3(), _n3 = new THREE.Matrix3(), UPV = new THREE.Vector3(0, 1, 0);
+function addKit(S, g, matrix, tone = 1) {
+  const P = g.attributes.position, N = g.attributes.normal, C = g.attributes.color, base = S.n;
+  _n3.getNormalMatrix(matrix);
+  for (let i = 0; i < P.count; i++) {
+    _v.fromBufferAttribute(P, i).applyMatrix4(matrix); S.pos.push(_v.x, _v.y, _v.z);
+    _nv.fromBufferAttribute(N, i).applyMatrix3(_n3).normalize(); S.nor.push(_nv.x, _nv.y, _nv.z);
+    S.col.push(C.getX(i) * tone, C.getY(i) * tone, C.getZ(i) * tone); S.idx.push(base + i);
+  }
+}
+
+export const parkStone = {
+  install(world, opts = {}) {
+    const kinds = new Set(opts.kinds || ['drive']), every = opts.rockEvery ?? 150, [o0, o1] = opts.offset || [3.5, 12];
+    const mat = litMaterial({ vertexColors: true }, 'stone');
+    return {
+      *tileJob(t) {
+        const kits = world.heroes?.host?.kits; if (!world.ground || !kits?.get('nyc_parapet')) return;
+        const S = new Soup(), runs = pieceRuns(world, t, kinds);
+        for (const { e, a, b } of runs) {
+          if (due()) yield;
+          const half = world.wOf(e) / 2, bm = world.bridgeMask?.get(e.id) || world.modelDecks?.get(e.id);
+          // --- the bridge decks' parapets and piers
+          for (const [p0, p1] of e.bridges || []) {
+            const mid = (p0 + p1) / 2; if (mid < a || mid >= b || p1 - p0 < 1) continue;
+            if (bm) { let model = false; for (let i = p0; i <= p1; i++) if (bm[i] & 6) model = true; if (model) continue; }
+            const C = curve(e, p0, p1); if (C.length < 2) continue;
+            for (const side of [1, -1]) {
+              const off = half + .3, pt = (c) => ({ x: c.x + c.dz * side * off, z: c.z - c.dx * side * off, y: c.y + ROAD_LIFT - .02 });
+              const Ltot = C[C.length - 1].s, n = Math.max(1, Math.round(Ltot / 3)), at = (s) => { let k = 1; while (k < C.length - 1 && C[k].s < s) k++; const u = (s - C[k - 1].s) / ((C[k].s - C[k - 1].s) || 1), A = pt(C[k - 1]), B = pt(C[k]); return { x: A.x + (B.x - A.x) * u, z: A.z + (B.z - A.z) * u, y: A.y + (B.y - A.y) * u }; };
+              for (let k = 0; k < n; k++) {
+                const A = at(Ltot * k / n), B = at(Ltot * (k + 1) / n), dx = B.x - A.x, dz = B.z - A.z, dy = B.y - A.y, L = Math.hypot(dx, dz) || 1;
+                _q.setFromAxisAngle(UPV, Math.atan2(-dz, dx)); const pitch = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), Math.atan2(dy, L));
+                _m.compose(_p.set(A.x, A.y, A.z), _q.multiply(pitch), _s.set(Math.hypot(L, dy) / 3, 1, 1));
+                addKit(S, kits.get('nyc_parapet'), _m, .94 + hash(k * 7.1 + side + e.n) * .12);
+                if (k % 4 === 0) { _m.compose(_p.set(A.x, A.y, A.z), _q.identity().setFromAxisAngle(UPV, Math.atan2(-dz, dx)), _s.set(1, 1, 1)); addKit(S, kits.get('nyc_pier'), _m); }
+              }
+              const E = at(Ltot), Dd = C[C.length - 1]; _m.compose(_p.set(E.x, E.y, E.z), _q.setFromAxisAngle(UPV, Math.atan2(-Dd.dz, Dd.dx)), _s.set(1, 1, 1)); addKit(S, kits.get('nyc_pier'), _m);
+            }
+          }
+          // --- schist outcrops beside the way (about one every `every` m, a side by chance, set back and clear of the road)
+          const ph = (e.n * 53 + Math.round(e.x[0] * 7 + e.z[0] * 3)) % 997, len = e.n * 10;
+          for (let s = Math.ceil((a * 10 - ph) / every) * every + ph; s < b * 10; s += every) {
+            if (s < 30 || s > len - 30) continue;
+            const hs = hash(Math.round(s) * .37 + ph), q = curvePoint(e, s / 10), side = hs < .5 ? 1 : -1, d = half + o0 + (o1 - o0) * hash(hs * 91.7);
+            const x = q.x + q.dz * side * d, z = q.z - q.dx * side * d;
+            if (world.poolAt && world.poolAt(x, z) > world.surfaceH(x, z) - .5) continue;
+            const kind = 'abcde'[Math.floor(hash(hs * 13.3) * 5)], sc = .75 + hash(hs * 5.5) * .9 + (hash(hs * 2.2) > .85 ? .8 : 0), geo = kits.get(`nyc_rock_${kind}-lod1`) || kits.get(`nyc_rock_${kind}`);
+            if (!geo) continue;
+            _m.compose(_p.set(x, world.surfaceH(x, z) - .08 * sc, z), _q.setFromAxisAngle(UPV, hash(hs * 8.8) * 6.28), _s.set(sc, sc * (.85 + hash(hs * 3.3) * .3), sc));
+            addKit(S, geo, _m, .92 + hash(hs * 4.4) * .16);
+          }
+        }
+        if (!S.idx.length) return;
+        const g = new THREE.BufferGeometry();
+        g.setAttribute('position', new THREE.Float32BufferAttribute(S.pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(S.nor, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(S.col, 3)); g.computeBoundingSphere();
+        const m = new THREE.Mesh(g, mat); m.name = `Park stone ${t.key}`; m.castShadow = false; m.receiveShadow = true; m.userData.bake = false;
+        world.group.add(m); (t.extra ||= []).push(m);
+      },
+      dispose() { mat.dispose(); },
     };
   },
 };

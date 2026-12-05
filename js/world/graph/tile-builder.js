@@ -126,7 +126,7 @@ export class GraphTileBuilder {
           if (br) {
             if (bm && (bm[i0] & 4) && (bm[i1] & 4)) continue;   // (a landmark model's deck: it draws the sides)
             W.wall(p0, p1, -1.0, 0, deckC, flip);
-            if (!(bm && (bm[i0] & 2) && (bm[i1] & 2))) W.wall(p0, p1, 0, 0.9, rail, flip);
+            if (!this.profile.kitParapets && !(bm && (bm[i0] & 2) && (bm[i1] & 2))) W.wall(p0, p1, 0, 0.9, rail, flip);   // [nyc-detail] kitParapets: the Blender schist parapets (effect parkStone) stand there
             continue;
           }
           if (e._cf) {

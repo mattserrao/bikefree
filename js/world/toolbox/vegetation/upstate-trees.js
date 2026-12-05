@@ -562,7 +562,7 @@ const SUMAC_RAMP = ['#6f8a3a', '#a39a3a', '#d8b03a', '#e5862f', '#df6a2a', '#d84
 function sumac(seed, bias = .25) {
   const rand = randomSequence(seed), b = new Builder(), Q = new THREE.Quaternion(), S = new THREE.Vector3(.95, 1, .28);
   const leaflet = (p, dir, len, col) => { Q.setFromUnitVectors(Y, dir); b.add(cone(.075, len, 3), new THREE.Matrix4().compose(p, Q, S), col, 0, rand); };   // (broader leaflets than before: a full frond)
-  const ramp = (t) => SUMAC_RAMP[Math.max(0, Math.min(SUMAC_RAMP.length - 1, Math.round(t * (SUMAC_RAMP.length - 1))))];
+  const ramp = (t) => muteFall(SUMAC_RAMP[Math.max(0, Math.min(SUMAC_RAMP.length - 1, Math.round(t * (SUMAC_RAMP.length - 1))))]);
   const frond = (base, az, el, L, pairs, stage) => {
     const d0 = dirOf(az, el), side = new THREE.Vector3().crossVectors(d0, Y).normalize();
     for (let j = 0; j < pairs; j++) {
@@ -929,8 +929,8 @@ const _mc = new THREE.Color(), _hsl = {};
 function muteFall(hex) {
   if (!FALL_MUTE) return hex;
   _mc.set(hex).getHSL(_hsl);
-  const h = _hsl.h < .16 ? _hsl.h + (.115 - _hsl.h) * .6 : _hsl.h;   // (reds and oranges, 0–58°, drawn toward 41° gold; the yellows stay)
-  return '#' + _mc.setHSL(h, _hsl.s * .66, Math.min(.62, _hsl.l * 1.04 + .02)).getHexString();
+  const h = _hsl.h < .16 ? _hsl.h + (.105 - _hsl.h) * .88 : _hsl.h;   // (reds and oranges, 0–58°, drawn toward 41° gold; the yellows stay)
+  return '#' + _mc.setHSL(h, _hsl.s * (_hsl.h < .16 ? .58 : .8), Math.min(.6, _hsl.l * 1.04 + .02)).getHexString();
 }
 
 export function makeUpstateTrees({ oldGrowth = false, park = false, bushes = false, desert = false, only = null, limbColour = false, shapes = true, summer = false, fallMute = false } = {}) {

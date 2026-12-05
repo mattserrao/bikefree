@@ -343,7 +343,7 @@ export function buildPghLandmarks(host, data) {
   if (qcOn()) qcProbe(S, (L.qc ||= { basins: [], benches: [], bridges: [], views: [] }));
   Object.assign(M, cnyLandmarkModels({ S, N, glows, plan, ground, local, L, Wa, Ca }));
   Object.assign(M, skanLandmarkModels({ S, N, glows, plan, ground, local, L, Wa }));
-  for (const [k, f] of Object.entries(nycLandmarkModels({ S, N, glows, plan, ground, local, L, Wa }))) M[`nyc_${k}`] = f;   // (prefixed: PGH has its own obelisk, statue, reservoir…)
+  for (const [k, f] of Object.entries(nycLandmarkModels({ S, N, glows, plan, ground, local, L, Wa, host }))) M[`nyc_${k}`] = f;   // (prefixed: PGH has its own obelisk, statue, reservoir…)
   for (const [k, f] of Object.entries(nycDetailModels({ S, local, L, host }))) M[`nyc_${k}`] = f;   // (nyc_sk: the named skyline's Blender models)
   const ow = outwestLandmarkModels({ S, glows, local, L, host });
   Object.assign(M, ow.models);

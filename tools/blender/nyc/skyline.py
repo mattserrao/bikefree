@@ -44,7 +44,8 @@ def to_tris(faces, name):
     for vs, uv, col in faces.f:
         base = len(verts); verts += vs; polys.append(list(range(base, base + len(vs)))); uvs += uv; cols += [col] * len(vs)
     me = bpy.data.meshes.new(name); me.from_pydata(verts, [], polys); me.update()
-    uvl = me.uv_layers.new(name='UVMap'); ca = me.color_attributes.new('Col', 'FLOAT_COLOR', 'CORNER')
+    me.uv_layers.new(name='UVMap'); me.color_attributes.new('Col', 'FLOAT_COLOR', 'CORNER')
+    uvl = me.uv_layers['UVMap']; ca = me.color_attributes['Col']   # (re-fetched after both exist: a reference taken before the second layer was added pointed at moved memory)
     for li, (uv, c) in enumerate(zip(uvs, cols)): uvl.data[li].uv = uv; ca.data[li].color = (*c, 1)
     me.calc_loop_triangles()
     T = Tris()
