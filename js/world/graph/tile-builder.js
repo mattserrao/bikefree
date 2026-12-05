@@ -203,7 +203,9 @@ export class GraphTileBuilder {
       else if (paint.centre === 'dash-yellow' && !(spaint & 8)) line(0, path ? 0.05 : 0.07, path ? 3 : 3.3, path ? 6 : 6.7, yellow);
       else if (paint.centre === 'dash-white') line(0, 0.06, 3, 10, white);
       if (paint.edges && !(spaint & 1)) { line(half - 0.35, 0.07, 0, 0, white); line(-(half - 0.35), 0.07, 0, 0, paint.oneway ? yellow : white); }
-      if (paint.bikeLane && !(spaint & 2)) { line(-(half - 2.2), 0.1, 0, 0, white); line(-(half - 2.2) - 0.35, 0.1, 0, 0, white); }   // (the bike lane: a double white line 2 m in from the edge)
+      if (paint.bikeLane && !(spaint & 2)) {   // (Central Park's car-free drive: a solid white line 2.2 m in from the left edge — the runners' and walkers' lane — and a dashed one 3 m on, between the slow bike lane and the fast one)
+      line(-(half - 2.2), 0.07, 0, 0, white); if (half > 4.6) line(-(half - 5.2), 0.06, 3, 6, white);
+    }
       if (paint.oneway && paint.lanes >= 2) for (let q = 1; q < paint.lanes; q++) line(-half + (2 * half) * q / paint.lanes, 0.06, 3, 9, white);
     }
     // junctions (_planJunctions): the surface — the mouths joined by the curb returns, a fan from the centre — the

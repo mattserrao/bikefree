@@ -343,7 +343,10 @@ export function roadSurfaceMaterial(low = false, ny = false, spill = false) {
             float cw = 0., cy = 0.;
             #define BFL(c0, h) (clamp((q.x - (c0) + (h)) / aaX + .5, 0., 1.) - clamp((q.x - (c0) - (h)) / aaX + .5, 0., 1.))
             if (mod(pcode, 2.) > .5) cw = max(cw, max(BFL(hw - .35, .07), BFL(-(hw - .35), .07)));
-            if (mod(floor(pcode / 2.), 2.) > .5) cw = max(cw, max(BFL(-(hw - 2.2), .1), BFL(-(hw - 2.2) - .35, .1)));
+            if (mod(floor(pcode / 2.), 2.) > .5) {   // [nyc-detail] Central Park's car-free drive: one solid line 2.2 m in from the left edge (the runners' and walkers' lane), a dashed one 3 m on (slow bike lane | fast lane)
+              cw = max(cw, BFL(-(hw - 2.2), .07));
+              if (hw > 4.6) { float md = mod(q.y, 9.); cw = max(cw, BFL(-(hw - 5.2), .06) * clamp((3. - md) / aaY + .5, 0., 1.) * clamp(md / aaY + .5, 0., 1.)); }
+            }
             if (mod(floor(pcode / 4.), 2.) > .5) cy = max(cy, max(BFL(-.18, .06), BFL(.18, .06)));
             if (mod(floor(pcode / 8.), 2.) > .5) {
               bool pth = mod(floor(pcode / 16.), 2.) > .5;
@@ -369,7 +372,7 @@ export function roadSurfaceMaterial(low = false, ny = false, spill = false) {
           #endif
         }`]);
   };
-  m.customProgramCacheKey = () => `pgh-road-surface-14${low ? '-low' : ''}${ny ? '-ny1' : ''}${spill ? '-spill' : ''}${Object.keys(m.defines || {}).join('')}`;
+  m.customProgramCacheKey = () => `pgh-road-surface-15${low ? '-low' : ''}${ny ? '-ny1' : ''}${spill ? '-spill' : ''}${Object.keys(m.defines || {}).join('')}`;
   return m;
 }
 

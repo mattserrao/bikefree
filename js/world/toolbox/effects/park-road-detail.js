@@ -95,7 +95,7 @@ export const parkCurb = {
 };
 
 // the atlas cells (px) — the same as tools/nyc_decals.py CELLS
-const CELLS = { bike: [0, 0, 512, 512], arrow: [512, 0, 256, 512], chevron: [768, 0, 512, 256], ped: [0, 512, 1536, 256], zebra: [1280, 0, 512, 512], walk: [1792, 0, 256, 256], hand: [1792, 256, 256, 256], dark: [1792, 768, 8, 8] };
+const CELLS = { bike: [0, 0, 512, 512], arrow: [512, 0, 256, 512], chevron: [768, 0, 512, 256], ped: [0, 512, 1536, 256], zebra: [1280, 0, 512, 512], walk: [1792, 0, 256, 256], hand: [1792, 256, 256, 256], dark: [1792, 768, 8, 8], runner: [1536, 512, 256, 256], grate: [1792, 512, 128, 256], crack: [0, 768, 1024, 128], patch: [1024, 768, 512, 256], leaves: [0, 896, 1024, 128] };
 const AW = 2048, AH = 1024;
 /** UVs of a cell's four corners — [x, y, w, h] inset a texel: TL, TR, BR, BL; rot turns the picture (quarter turns). */
 function cellUV(name, rot = 0) {
@@ -135,10 +135,21 @@ export const parkDecals = {
             if (s < 24 || s > len - 24 || deck[Math.floor(s / 10)]) continue;
             const q = curvePoint(e, s / 10), idx = Math.round((s - ph) / 40), near = (r) => crossings.some((c) => Math.hypot(c.x - q.x, c.z - q.z) < r);
             if (near(16) || (world.poolAt && world.poolAt(q.x, q.z) > world.surfaceH(q.x, q.z) - .3)) continue;
-            const bikeLat = half - 1.1;
-            if (idx % Math.round(bikeEvery / 40) === 0) flat('bike', q, bikeLat, 1.9, 1.9, 3);   // (the bike's front is the picture's left: turned to the travel direction)
-            else if (idx % Math.round(bikeEvery / 40) === Math.round(bikeEvery / 80)) flat('arrow', q, bikeLat, 2.2, 1.0, 0);
-            if (idx % Math.round(textEvery / 40) === 3 && half > 3) flat('ped', q, -(half - .95), 6.4, 1.1, 1);   // (the right-hand strip: the word runs along it)
+            // the real drive (car-free since 2018, one way): the runners'/walkers' lane on the LEFT (park side), 2.2 m wide, then the slow bike
+            // lane (3 m), then the fast lane to the right edge; PEDESTRIANS and the runner stencil in the first, bike stencils with arrows
+            // in the second, the bike and a double chevron ("faster") in the third
+            const pedLat = half - 1.1, slowLat = half - 3.7, fastLat = -2.6, kk = Math.round(bikeEvery / 40);
+            if (idx % kk === 0) flat('bike', q, slowLat, 1.9, 1.9, 3);   // (the bike's front is the picture's left: turned to the travel direction)
+            else if (idx % kk === Math.round(kk * .67)) flat('arrow', q, slowLat, 2.2, 1.0, 0);
+            if (idx % kk === 1) flat('runner', q, pedLat, 1.5, 1.5, 3);
+            if (idx % Math.round(textEvery / 40) === 3 && half > 3) flat('ped', q, pedLat, 6.4, 1.2, 1);   // (the word runs along the lane)
+            if (half > 4.6 && idx % (kk * 2) === kk + 1) { flat('bike', q, fastLat, 1.9, 1.9, 3); const q2 = curvePoint(e, Math.min(e.n, s / 10 + .26)); flat('chevron', { ...q2, y: q2.y }, fastLat, .8, 1.7, 2); }
+            // the surface's wear and its gutters: crack sealing, patches, a drain grate, fall leaves (decals of the same atlas)
+            const hs = hash(s * .131 + e.n * 3.7);
+            if (hs < .42) { const lat = (hash(hs * 71.3) - .5) * (half * 2 - 3); if (hash(hs * 9.1) < .5) flat('crack', q, lat, 8, 1.0, 1); else flat('crack', q, lat, 1.1, Math.min(half * 2 - 1.6, 7.5), 0); }
+            if (hs > .86) flat('patch', q, (hash(hs * 33.7) - .5) * (half * 2 - 5), 3.4, 2.8, hash(hs * 5.3) < .5 ? 0 : 2);
+            if (idx % 2 === 0) flat('grate', q, ((idx >> 1) & 1 ? 1 : -1) * (half - .24), .7, .34, 0);
+            if (hs > .3 && hs < .72) flat('leaves', q, (hash(hs * 17.9) < .5 ? 1 : -1) * (half - .42), 7, .75, 1);
           }
         }
         // the zebra crossings and signals of the crossings that fall in this tile
