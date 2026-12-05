@@ -58,7 +58,7 @@ export function horizonModels(ctx) {
             col = mix(col, mix(uFog, blue, .28), c.r); a = max(a, min(c.r * .8, 1.));
             col = mix(col, mix(uFog, blue, .5), c.g);  a = max(a, min(c.g * .88, 1.));
             col = mix(col, mix(uFog, blue, .75), c.b); a = max(a, min(c.b * .92, 1.));
-            vec3 sc = mix(uFog, vec3(.22, .4, .58) * max(lum0, .1), .6);
+            vec3 sc = mix(uFog, vec3(.5, .68, .88) * max(lum0, .12), .55);
             col = mix(col, sc, line); a = max(a, line * .6);
             if (a < .01) discard;
             // (authored as display values: out as linear, so the canvas and the post pass's linear target both give the same colours)

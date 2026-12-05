@@ -402,12 +402,25 @@ export function coastModels(ctx) {
           }
           // the foam: [pass 3] from inside the rock's foot (its bulge hides the start) out 17 m, the strip's v 0 at the start; the surf's own
           // bands (foamMaterial) run in on it and break at the rock
-          const fa = { x: a.p.x - a.p.nx * (a.wl - 1.0), z: a.p.z - a.p.nz * (a.wl - 1.0) }, fb = { x: b.p.x - b.p.nx * (b.wl - 1.0), z: b.p.z - b.p.nz * (b.wl - 1.0) };
+          // (where the DRAWN rock meets the sea: the first grid row up to the sea's level, bulge and ledges included — the terrain's waterline `wl`
+          //  sits metres off it, so pass 2's strip lay out in open water or under the stone and the foot showed no surf)
+          const wp = (c, i2) => {
+            for (let k = 0; k + 1 < D.length; k++) { const r0 = R(i2, k), r1 = R(i2, k + 1); if (r0.y < SEA + .3 && r1.y >= SEA + .3) { const t = (SEA + .3 - r0.y) / Math.max(1e-3, r1.y - r0.y); return { x: r0.v.x + (r1.v.x - r0.v.x) * t - c.p.nx * 0, z: r0.v.z + (r1.v.z - r0.v.z) * t }; } }
+            return { x: c.p.x - c.p.nx * c.wl, z: c.p.z - c.p.nz * c.wl };
+          };
+          const wa = wp(a, i), wb = wp(b, i + 1);
+          const fa = { x: wa.x - a.p.nx * .6, z: wa.z - a.p.nz * .6 }, fb = { x: wb.x - b.p.nx * .6, z: wb.z - b.p.nz * .6 };
           const oa = { x: fa.x + a.p.nx * 17, z: fa.z + a.p.nz * 17 }, ob = { x: fb.x + b.p.nx * 17, z: fb.z + b.p.nz * 17 };
           const base = foam.count, ua = i * 6, ub = ua + 6;
           foam.vertex(fa.x, SEA + .08, fa.z, 0, 1, 0, ua, 0); foam.vertex(fb.x, SEA + .08, fb.z, 0, 1, 0, ub, 0);
           foam.vertex(ob.x, SEA + .08, ob.z, 0, 1, 0, ub, 1); foam.vertex(oa.x, SEA + .08, oa.z, 0, 1, 0, ua, 1);
           foam.tri(base, base + 2, base + 1); foam.tri(base, base + 3, base + 2);
+          // [pass 3] and a skirt up the rock itself (v 10 at the sea's level, 11 at 2.8 m): the surge's white water climbing the face — seen at a grazing
+          // angle the flat strip is a pixel or two, this is what shows from the road and the water
+          const sk = foam.count, kx = a.p.nx * .25, kz = a.p.nz * .25, lx = b.p.nx * .25, lz = b.p.nz * .25;
+          foam.vertex(wa.x + kx, SEA - .1, wa.z + kz, 0, 1, 0, ua, 10); foam.vertex(wb.x + lx, SEA - .1, wb.z + lz, 0, 1, 0, ub, 10);
+          foam.vertex(wb.x + lx, SEA + 2.8, wb.z + lz, 0, 1, 0, ub, 11); foam.vertex(wa.x + kx, SEA + 2.8, wa.z + kz, 0, 1, 0, ua, 11);
+          foam.tri(sk, sk + 2, sk + 1); foam.tri(sk, sk + 3, sk + 2);
         }
         // the sea stacks, each with a ring of foam
         for (const s of l.stacks) {
@@ -656,6 +669,17 @@ function foamMaterial(uTime, uDay) {
       ${TRIM_GLSL}
       void main() {
         float n = vn(vW * 0.35 + vec2(uTime * 0.05, 0.0)) * 0.6 + vn(vW * 1.3) * 0.4;
+        if (vUv.y > 5.) {
+          // the skirt up the rock: the surge climbs and falls (a different phase along the coast), ragged at the top, streaming down
+          float h = vUv.y - 10.;
+          float reach = .3 + .6 * (.5 + .5 * sin(uTime * 1.25 + vUv.x * .55 + n * 4.));
+          float rag = n * .35 + .65 * vn(vec2(vUv.x * 2.3, h * 4. - uTime * .8));
+          float ak = smoothstep(reach + .15, reach - .25, h + (rag - .5) * .35) * (.65 + .35 * vn(vec2(vUv.x * 5., uTime * .5)));
+          vec3 sc = mix(vec3(.82, .9, .93), vec3(.99, .995, 1.), rag) * uDay;
+          gl_FragColor = vec4(pow(sc, vec3(2.2)), clamp(ak, 0., 1.) * .92);
+          #include <colorspace_fragment>
+          return;
+        }
         vec2 uv = vW * .3 + vec2(uTime * .035, uTime * .02) + vec2(n * .15);
         float lace = n;
         if (uTrimLevel > .5) { BfTrim t = bfTrimReadCap(19, uv, dFdx(uv), dFdy(uv), 3.); lace = clamp(t.mul.r * .5 + .06, 0., 1.); }
