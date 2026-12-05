@@ -2560,6 +2560,13 @@ Context: on an Intel integrated GPU (100 % busy, resolution already at the gover
 - Estimated reads per pixel on Balanced, changed surfaces: landmarks 0 -> 1, pillars 0 -> 1 (their hatch is procedural), setts/cobbles 0 -> 1 within 58 m, gravel shoulders 0 -> 1 within 40 m, cloud sea ALU noise -> 1. Ultra: 2 on the same surfaces. Light unchanged.
 - v0.17.19. Tests: `test/longvalley-trim.test.mjs`.
 
+### Long Valley detail pass 2 — branch `longvalley-detail-test` *(user, 4 Dec: Opus review of pass 1 → hero pillars, road paint, tiers, coast, horizon, night, ground)*
+- [x] **Hero pillars**: eight SDF archetypes (`tools/longvalley/pillar_sdf.py`, `tools/blender/longvalley/pillars.py` → `models/longvalley/pillars.json`, 3 LODs each, 15k/3.3k/0.8k triangles for the heroes, sockets for the pines; `pillar-kit.js`, one THREE.LOD per pillar). Pillar rock shader: smooth triplanar blend (no axis switch), wandering beds and sparse noise runnels, sandstone cell read only within 600 m, capped mip + footprint fade (no atlas bleed). **Not built: normal-atlas impostors** (LOD2 is the far form).
+- [x] Road paint kept under the trim (`trimRoadMaterial`), tier switch releases the Ultra pack and the sheet (`releaseTrim`), 20-cell sheet (sandstone, jointed cliff, sand, turf, foam), the Wall's gravel shoulder by box (`profile.gravelShoulder`), `noCommerce`, the waterfall rock import.
+- [x] Coast: jointed cliff cell, granite stacks, surf foam (double-sided: round the stacks it was culled) with an undertow band, fort tint. Horizon: open sea band west of the lighthouse (no ranges), cloud sea fade map and lower exposure.
+- Open: village house night windows (the houses are street-kit meshes, not the trim 'windows' cell; unlit), boat hull cell unverified, impostors, Ultra horizon ring strength unmeasured.
+- v0.17.21.
+
 ### Culling what's off screen (culling review 1–6) — branch `tree-depth-test` (every map) *(user, 4 Dec: "Review the non-screen-culled areas and propose action" → "Proceed")*
 Review: Project doc `claude/culling-review-2026-12-04.md`. One shared test, `toolbox/core/in-view.js` (`inView.frame(camera)` once a frame in each world; `inView.sees(x, y, z, r)`: in the view with 4 m spare, or within a few metres), and one splitter, `toolbox/core/chunk-mesh.js`.
 - [x] **1 — ground cover** (`ground-cover.js`): only the tufts in the view's wedge (half the horizontal field + 28°, all within 4 m), rewritten on a 15° turn as well as a cell crossing.
