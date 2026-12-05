@@ -190,13 +190,17 @@ export const parkDecals = {
 //   stepped outcrop, a glacially smoothed whaleback — beside the drives. One vertex-colour mesh a tile.
 // Options: { kinds: ['drive'], rockEvery: 150 (m a rock, about), offset: [3.5, 12] (m past the edge) }.
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _p = new THREE.Vector3(), _s = new THREE.Vector3(), _v = new THREE.Vector3(), _nv = new THREE.Vector3(), _n3 = new THREE.Matrix3(), UPV = new THREE.Vector3(0, 1, 0);
-function addKit(S, g, matrix, tone = 1) {
+function addKit(S, g, matrix, tone = 1, schist = 0) {
   const P = g.attributes.position, N = g.attributes.normal, C = g.attributes.color, base = S.n;
   _n3.getNormalMatrix(matrix);
   for (let i = 0; i < P.count; i++) {
     _v.fromBufferAttribute(P, i).applyMatrix4(matrix); S.pos.push(_v.x, _v.y, _v.z);
     _nv.fromBufferAttribute(N, i).applyMatrix3(_n3).normalize(); S.nor.push(_nv.x, _nv.y, _nv.z);
-    S.col.push(C.getX(i) * tone, C.getY(i) * tone, C.getZ(i) * tone); S.idx.push(base + i);
+    let r = C.getX(i) * tone, gg = C.getY(i) * tone, b = C.getZ(i) * tone;
+    // ([review] schist: the outcrops toward Manhattan schist's grey — mica-silvery, a cool cast, a little lighter — they
+    //  read as brown and black loaves)
+    if (schist) { const l = (r * .3 + gg * .55 + b * .15) * 1.35 + .03; r += (l * .97 - r) * schist; gg += (l - gg) * schist; b += (l * 1.04 - b) * schist; }
+    S.col.push(r, gg, b); S.idx.push(base + i);
   }
 }
 
@@ -208,8 +212,13 @@ export const parkStone = {
       *tileJob(t) {
         const kits = world.heroes?.host?.kits; if (!world.ground || !kits?.get('nyc_parapet')) return;
         const S = new Soup(), runs = pieceRuns(world, t, kinds);
-        for (const { e, a, b } of runs) {
+        // ([review fix 1] every way's bridge in the tile, not only the drives': the tile builder draws no railing on a
+        //  deck under kitParapets, so the paths', the bridle path's and the plazas' bridges had lost theirs — a path or
+        //  bridle bridge gets the park's black cast-iron railing (posts and rails), a plaza's the schist parapet)
+        const extra = pieceRuns(world, t, new Set(['path', 'bridle', 'plaza'])).filter((r) => r.e.bridges?.length);
+        for (const { e, a, b } of [...runs, ...extra]) {
           if (due()) yield;
+          const iron = e.kind === 'path' || e.kind === 'bridle', parKit = iron ? kits.get('nyc_fence_rail') || kits.get('nyc_parapet') : kits.get('nyc_parapet'), runL = iron ? 2.4 : 3;
           const half = world.wOf(e) / 2, bm = world.bridgeMask?.get(e.id) || world.modelDecks?.get(e.id);
           // --- the bridge decks' parapets and piers
           for (const [p0, p1] of e.bridges || []) {
@@ -218,28 +227,32 @@ export const parkStone = {
             const C = curve(e, p0, p1); if (C.length < 2) continue;
             for (const side of [1, -1]) {
               const off = half + .3, pt = (c) => ({ x: c.x + c.dz * side * off, z: c.z - c.dx * side * off, y: c.y + ROAD_LIFT - .02 });
-              const Ltot = C[C.length - 1].s, n = Math.max(1, Math.round(Ltot / 3)), at = (s) => { let k = 1; while (k < C.length - 1 && C[k].s < s) k++; const u = (s - C[k - 1].s) / ((C[k].s - C[k - 1].s) || 1), A = pt(C[k - 1]), B = pt(C[k]); return { x: A.x + (B.x - A.x) * u, z: A.z + (B.z - A.z) * u, y: A.y + (B.y - A.y) * u }; };
+              const Ltot = C[C.length - 1].s, n = Math.max(1, Math.round(Ltot / runL)), at = (s) => { let k = 1; while (k < C.length - 1 && C[k].s < s) k++; const u = (s - C[k - 1].s) / ((C[k].s - C[k - 1].s) || 1), A = pt(C[k - 1]), B = pt(C[k]); return { x: A.x + (B.x - A.x) * u, z: A.z + (B.z - A.z) * u, y: A.y + (B.y - A.y) * u }; };
               for (let k = 0; k < n; k++) {
                 const A = at(Ltot * k / n), B = at(Ltot * (k + 1) / n), dx = B.x - A.x, dz = B.z - A.z, dy = B.y - A.y, L = Math.hypot(dx, dz) || 1;
                 _q.setFromAxisAngle(UPV, Math.atan2(-dz, dx)); const pitch = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), Math.atan2(dy, L));
-                _m.compose(_p.set(A.x, A.y, A.z), _q.multiply(pitch), _s.set(Math.hypot(L, dy) / 3, 1, 1));
-                addKit(S, kits.get('nyc_parapet'), _m, .94 + hash(k * 7.1 + side + e.n) * .12);
-                if (k % 4 === 0) { _m.compose(_p.set(A.x, A.y, A.z), _q.identity().setFromAxisAngle(UPV, Math.atan2(-dz, dx)), _s.set(1, 1, 1)); addKit(S, kits.get('nyc_pier'), _m); }
+                _m.compose(_p.set(A.x, A.y, A.z), _q.multiply(pitch), _s.set(Math.hypot(L, dy) / runL, 1, 1));
+                addKit(S, parKit, _m, .94 + hash(k * 7.1 + side + e.n) * .12);
+                if (!iron && k % 4 === 0) { _m.compose(_p.set(A.x, A.y, A.z), _q.identity().setFromAxisAngle(UPV, Math.atan2(-dz, dx)), _s.set(1, 1, 1)); addKit(S, kits.get('nyc_pier'), _m); }
               }
-              const E = at(Ltot), Dd = C[C.length - 1]; _m.compose(_p.set(E.x, E.y, E.z), _q.setFromAxisAngle(UPV, Math.atan2(-Dd.dz, Dd.dx)), _s.set(1, 1, 1)); addKit(S, kits.get('nyc_pier'), _m);
+              const E = at(Ltot), Dd = C[C.length - 1]; _m.compose(_p.set(E.x, E.y, E.z), _q.setFromAxisAngle(UPV, Math.atan2(-Dd.dz, Dd.dx)), _s.set(1, 1, 1)); addKit(S, iron ? kits.get('nyc_fence_post') || kits.get('nyc_pier') : kits.get('nyc_pier'), _m);
             }
           }
           // --- schist outcrops beside the way (about one every `every` m, a side by chance, set back and clear of the road)
+          if (!kinds.has(e.kind)) continue;
           const ph = (e.n * 53 + Math.round(e.x[0] * 7 + e.z[0] * 3)) % 997, len = e.n * 10;
           for (let s = Math.ceil((a * 10 - ph) / every) * every + ph; s < b * 10; s += every) {
             if (s < 30 || s > len - 30) continue;
             const hs = hash(Math.round(s) * .37 + ph), q = curvePoint(e, s / 10), side = hs < .5 ? 1 : -1, d = half + o0 + (o1 - o0) * hash(hs * 91.7);
             const x = q.x + q.dz * side * d, z = q.z - q.dx * side * d;
             if (world.poolAt && world.poolAt(x, z) > world.surfaceH(x, z) - .5) continue;
+            // ([review fix 6] clear of every way — a path, the bridle path, another drive — not only the water: one had
+            //  landed on the path at Gapstow)
+            { const r = world.city?.roadNear?.(x, z, 4); if (r && r.d - r.half < 3.2) continue; }
             const kind = 'acde'[Math.floor(hash(hs * 13.3) * 4)], sc = .75 + hash(hs * 5.5) * .9 + (hash(hs * 2.2) > .85 ? .8 : 0), geo = kits.get(`nyc_rock_${kind}-lod1`) || kits.get(`nyc_rock_${kind}`);
             if (!geo) continue;
             _m.compose(_p.set(x, world.surfaceH(x, z) - .08 * sc, z), _q.setFromAxisAngle(UPV, hash(hs * 8.8) * 6.28), _s.set(sc, sc * (.85 + hash(hs * 3.3) * .3), sc));
-            addKit(S, geo, _m, .92 + hash(hs * 4.4) * .16);
+            addKit(S, geo, _m, .92 + hash(hs * 4.4) * .16, .75);
           }
         }
         if (!S.idx.length) return;
