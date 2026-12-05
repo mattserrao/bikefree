@@ -25,7 +25,7 @@ import { releaseAfterUpload } from '../core/release.js';   // [alp memory]
 import { randomSequence } from '../core/random.js';
 import { MeshBuilder } from '../core/mesh-builder.js';
 import { Builder, M, box, cyl, cone } from '../core/model-builder.js';
-import { Crowd, CLIP, FIT, randomLook, clipRate } from './figures/people.js';
+import { Crowd, CLIP, FIT, randomLook, clipRate, PALETTES } from './figures/people.js';
 import { bakeCrowdAtlas, POSE_OF } from './figures/impostors.js';   // [27 Nov] the crowd as impostor cards
 import { CrowdPool, STRIDE, writePerson } from './crowd-pool.js';
 import { staticVehicle, appendToBuilder, PAINTS } from './figures/vehicles.js';
@@ -87,11 +87,16 @@ function flagMaterial(uTime, map, count = FLAGS.length) {
   return m;
 }
 
+// [osn-v5] the card crowd's colours are the figures' own: the same shirt, trousers and skin palettes (the impostor
+// pool and the 3D figures draw from them), as linear colours in uniform arrays, so a person's shirt does not change
+// hue when the card gives way to a figure as you near.
+const linearArray = (hexes) => hexes.map((h) => new THREE.Color(h));
 function cardMaterial(uTime, near) {
   // a crowd card: a strip of people seen from the road, drawn in the shader (heads, shirts, raised arms)
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .9, side: THREE.DoubleSide, alphaTest: .5, transparent: false });
   m.onBeforeCompile = (shader) => {
     shader.uniforms.uTime = uTime; shader.uniforms.uNear = near;
+    shader.uniforms.uShirts = { value: linearArray(PALETTES.shirts) }; shader.uniforms.uPants = { value: linearArray(PALETTES.pants) }; shader.uniforms.uSkins = { value: linearArray(PALETTES.skin) }; shader.uniforms.uOrange = { value: linearArray(ORANGE) };
     shader.vertexShader = shader.vertexShader
       .replace(anchor('#include <common>'), '#include <common>\nattribute vec3 aCard; varying vec3 vCard; varying float vCamD;')
       .replace(anchor('#include <begin_vertex>'), '#include <begin_vertex>\nvCard = aCard; vCamD = distance((modelMatrix * vec4(position, 1.)).xyz, cameraPosition);');
@@ -99,6 +104,7 @@ function cardMaterial(uTime, near) {
       .replace(anchor('#include <common>'), `#include <common>
         uniform float uTime; varying vec3 vCard;
         uniform float uNear; varying float vCamD;
+        uniform vec3 uShirts[16]; uniform vec3 uPants[9]; uniform vec3 uSkins[7]; uniform vec3 uOrange[4];
         ${HASH_GLSL}
         float cH(float n) { n = mod(n, 1009.); return hw21(vec2(n, 4.1)); }   // [review 27 Nov] the shared sin-free hash`)
       .replace(anchor('#include <color_fragment>'), `#include <color_fragment>
@@ -109,16 +115,16 @@ function cardMaterial(uTime, near) {
           float lx = fract(vCard.x / .55) - .5;
           float h = 1.55 + cH(seed) * .3 + floor(vCard.z) * 0. ;
           float orange = step(cH(seed + 7.), floor(vCard.z) / 100.);
-          vec3 shirt = mix(vec3(cH(seed + 1.), cH(seed + 2.), cH(seed + 3.)) * .8 + .1, vec3(1., .48, 0.), orange);
+          vec3 shirt = mix(uShirts[int(min(15., floor(cH(seed + 1.) * 16.)))], uOrange[int(min(3., floor(cH(seed + 2.) * 4.)))], orange);
           float body = step(abs(lx), .22) * step(vCard.y, h - .25);
           float head = step(length(vec2(lx * .55, vCard.y - h + .12)), .11);
           float arm = step(cH(seed + 4.), .4) * step(abs(abs(lx) - .27), .05) * step(h - .3, vCard.y) * step(vCard.y, h + .35 + sin(uTime * 6. + seed) * .08);
           float legs = step(vCard.y, .85) * step(abs(lx), .2);
           if (body + head + arm < .5) discard;
-          diffuseColor.rgb = head > .5 ? vec3(.86, .66, .5) : legs > .5 ? vec3(.2, .22, .27) : shirt;
+          diffuseColor.rgb = head > .5 ? uSkins[int(min(6., floor(cH(seed + 5.) * 7.)))] : legs > .5 ? uPants[int(min(8., floor(cH(seed + 6.) * 9.)))] : shirt;
         }`);
   };
-  m.customProgramCacheKey = () => 'bf-raceday-cards-1';
+  m.customProgramCacheKey = () => 'bf-raceday-cards-2';
   return m;
 }
 
@@ -199,7 +205,7 @@ export class RaceDay {
       this._own(this.atlas);
       this.pool = new CrowdPool(this.group, { atlas: this.atlas, uTime: uniforms.uTime, near: this.near, capacity: this.poolCap, farM: this.poolR + BUCKET_M, name: 'Crowd (cards)' });
     } else this.frontCap = 0;   // (no renderer to bake with: the crowd cards only)
-    this.nearCrowd = this.frontCap ? new Crowd(this.group, { uTime: uniforms.uTime, name: 'Crowd (front row)', capacity: this.frontCap, nearM: Infinity }) : null;
+    this.nearCrowd = this.frontCap ? new Crowd(this.group, { uTime: uniforms.uTime, name: 'Crowd (front row)', capacity: this.frontCap, nearM: Infinity, shadows: config.shadows !== false }) : null;
     // the front row's flags (the cards carry their own in the atlas)
     this.flags = config.flags?.length ? config.flags : FLAGS;   // ([osnabrueck] the scene's own flags, else the generic ones)
     this.flagMat = this._own(flagMaterial(uniforms.uTime, this._own(flagAtlas(this.flags)), this.flags.length));
@@ -208,7 +214,7 @@ export class RaceDay {
       this.flagIds = new THREE.InstancedBufferAttribute(new Float32Array(this.frontCap), 1); this.flagPh = new THREE.InstancedBufferAttribute(new Float32Array(this.frontCap), 1);
       fg.setAttribute('iFlag', this.flagIds); fg.setAttribute('iPhase', this.flagPh);
       this.frontFlags = new THREE.InstancedMesh(fg, this.flagMat, this.frontCap); this.framePoles = new THREE.InstancedMesh(pg, this._own(new THREE.MeshStandardMaterial({ color: '#8c8c88' })), this.frontCap);
-      for (const m of [this.frontFlags, this.framePoles]) { m.count = 0; m.frustumCulled = false; m.userData.dynamic = true; m.castShadow = true; this.group.add(m); }
+      for (const m of [this.frontFlags, this.framePoles]) { m.count = 0; m.frustumCulled = false; m.userData.dynamic = true; m.castShadow = config.shadows !== false; this.group.add(m); }
       this.frontFlags.name = 'Fan flags (front row)'; this.framePoles.name = 'Flag poles (front row)';
     }
     this.peopleCount = 0;

@@ -133,7 +133,7 @@ export function gatesModels(ctx) {
     const rec = QC_HOOK.rec;
     g.forEach((geo, k) => {
       if (k) QC_HOOK.rec = null;   // (the QC's floating check reads the full model once)
-      const B = new MeshBuilder();
+      const B = city.kitBuilder();
       appendKit(B, geo, M);
       QC_HOOK.rec = rec;
       if (h.drape) for (let i = 0; i < B.p.length; i += 3) B.p[i + 1] += L.heightAt(B.p[i], B.p[i + 2]) - gy;
@@ -143,7 +143,7 @@ export function gatesModels(ctx) {
       if (!B.count) return;
       const geom = city.own(B.geometry());
       geom.translate(-px, -gy, -pz); geom.computeBoundingSphere();
-      const m = new THREE.Mesh(geom, city.solidMaterial);
+      const m = new THREE.Mesh(geom, city.kitMaterial);
       m.name = `${lod.name}${k ? ` (LOD ${k})` : ''}`;
       m.castShadow = k < 2; m.receiveShadow = true;
       lod.addLevel(m, k ? dist[k - 1] : 0);
