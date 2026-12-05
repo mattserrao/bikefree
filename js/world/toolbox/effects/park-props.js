@@ -81,10 +81,17 @@ export const parkProps = {
             // --- glacial erratics out on the lawns
             for (let s = Math.ceil((a - seed % 37) / rockEvery) * rockEvery + seed % 37; s < b; s += rockEvery) {
               const h = hash(s * .53 + seed * .7); if (h > .7 || s < 20 || s > len - 20) continue;
-              const q = curvePoint(e, s / 10), o = half + 6 + hash(h * 31) * 12, x = q.x + q.dz * side * o, z = q.z - q.dx * side * o;
-              if (wet(x, z) || !clearOfWays(x, z, 3)) continue;
-              const k = 'abc'[Math.floor(hash(h * 9) * 3)], sc = .7 + hash(h * 17) * .7;
-              add(`nyc_erratic_${k}`, x, world.surfaceH(x, z) - .25 * sc, z, hash(h * 4) * 6.28, sc, sc * (.9 + hash(h * 2) * .25)); stats.erratics++;
+              const q = curvePoint(e, s / 10), o = half + 9 + hash(h * 31) * 12, x = q.x + q.dz * side * o, z = q.z - q.dx * side * o;
+              // ([review] a group where the ice left them — a big one and two or three smaller nestled by it — well off the
+              //  paths: a lone grey rock mid-lawn by a path looked dropped there)
+              if (wet(x, z) || !clearOfWays(x, z, 8)) continue;
+              const n = 2 + Math.floor(hash(h * 23) * 3);
+              for (let j = 0; j < n; j++) {
+                const a = hash(h * 41 + j) * 6.28, r = j ? 1.6 + hash(h * 5 + j) * 2.2 : 0, xx = x + Math.cos(a) * r, zz = z + Math.sin(a) * r;
+                if (j && (wet(xx, zz) || !clearOfWays(xx, zz, 6))) continue;
+                const k = 'abc'[Math.floor(hash(h * 9 + j) * 3)], sc = (j ? .35 + hash(h * 7 + j) * .35 : .8 + hash(h * 17) * .6);
+                add(`nyc_erratic_${k}`, xx, world.surfaceH(xx, zz) - .25 * sc, zz, hash(h * 4 + j) * 6.28, sc, sc * (.9 + hash(h * 2 + j) * .25)); stats.erratics++;
+              }
             }
           }
         }

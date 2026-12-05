@@ -358,8 +358,15 @@ export function nycLandmarkModels({ S, N, glows, plan, ground, local, L, Wa = nu
     // the Dairy (1870): a Victorian Gothic cottage of grey stone, a steep roof, the painted wooden loggia
     dairy(l) {
       const { ring, F, g } = plan(l, 10, 6);
-      S.color('#8b857a'); prism(S, ring, g - .3, g + 5);
-      S.color('#4a3f3a'); gable(S, F, -F.hl - .5, F.hl + .5, F.hw + .4, g + 5, g + 5 + F.hw * 1.2, { endColor: '#8b857a' });
+      // ([nyc-alive, review] it read as a plain grey pyramid by the crossing: the Dairy's Victorian Gothic — grey gneiss walls
+      //  banded in buff sandstone, pointed windows, a steep slate roof and its ridge cresting, pale gable ends
+      //  with their timbering)
+      S.color('#7f7a72'); prism(S, ring, g - .3, g + 5);
+      S.color('#c9b48f'); for (const y of [g + .9, g + 2.9, g + 4.8]) prism(S, scaleRing(ring, 1.012, F.c), y, y + .22);
+      S.color('#2c2a2a'); for (const s of [-1, 1]) for (let a = -F.hl + 1.6; a <= F.hl - 1.4; a += 2.6) { const q = F.at(a, s * (F.hw + .02)); S.box(q.x, g + 1.4, q.z, 1.0, 2.6, .12, F.yawU); S.pyramid(q.x, g + 4.0, q.z, 1.0, .7, .12, F.yawU); }
+      S.color('#3e3a3c'); gable(S, F, -F.hl - .5, F.hl + .5, F.hw + .4, g + 5, g + 5 + F.hw * 1.2, { endColor: '#d6c7a6' });
+      S.color('#2a2a2a'); { const a = F.at(-F.hl, 0), b = F.at(F.hl, 0); S.beam(V(a.x, g + 5 + F.hw * 1.2 + .1, a.z), V(b.x, g + 5 + F.hw * 1.2 + .1, b.z), .08, .35); }
+      S.color('#6a4e36'); for (const k of [-1, 1]) { const q = F.at(k * (F.hl + .52), 0); S.box(q.x, g + 5.3, q.z, .08, F.hw * .9, F.hw * 1.2, F.yawU); }
       S.color('#b54b37'); for (let a = -F.hl; a <= F.hl; a += 2.4) { const q = F.at(a, F.hw + 2.2); S.cylinder(q.x, g, q.z, .14, 3.2, 6); }
       S.color('#3c5b4a'); S.box(F.at(0, F.hw + 2.2).x, g + 3.2, F.at(0, F.hw + 2.2).z, 3, .3, F.hl * 2 + .6, F.yawU);
       S.color('#5a4a40'); S.pyramid(F.at(F.hl * .6, 0).x, g + 5 + F.hw * 1.2, F.at(F.hl * .6, 0).z, 1.1, 2.4, 1.1, F.yawU);
