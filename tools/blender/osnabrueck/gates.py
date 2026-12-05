@@ -970,10 +970,25 @@ def katharinen(q):
                 if q == 2: M.rect_on(p, t, n, s - ww / 2, s + ww / 2, z0, zs + ww * .6, CHWIN, .05); continue
                 M.on_wall((p[0] + t[0] * s, p[1] + t[1] * s), t, n, lancet(ww + .45, z0 - .2, zs, st), TOWER_L, .03)
                 M.on_wall((p[0] + t[0] * s, p[1] + t[1] * s), t, n, lancet(ww, z0, zs, st), CHWIN, .06)
+                if q == 0 and z0 >= 33.0:   # [pass 2] the belfry's louvre boards across the lancet
+                    yy = z0 + .6
+                    while yy < zs - .5:
+                        M.rect_on(p, t, n, s - ww / 2 + .06, s + ww / 2 - .06, yy, yy + .1, '#6e6450', .09); yy += .34
         if q < 2:
-            M.rect_on(p, t, n, -1.15, 1.15, 48.7, 50.9, '#5f5a50', .05)                    # the clock
-            M.rect_on(p, t, n, -1.0, 1.0, 48.85, 50.75, '#e7e1d1', .07)
-            M.rect_on(p, t, n, -.05, .05, 49.8, 50.6, '#2a2a2a', .09)
+            # the clock [pass 2]: a gilt rim, the dial, twelve hour marks and two hands (ten past four)
+            cz = 49.8
+            circ = lambda rr, kk=24: [(rr * math.cos(2 * math.pi * j / kk), cz + rr * math.sin(2 * math.pi * j / kk)) for j in range(kk)]
+            M.on_wall(p, t, n, circ(1.3), '#b8963f', .05)
+            M.on_wall(p, t, n, circ(1.12), '#e7e1d1', .08)
+            if q == 0:
+                def bar(a, r0, r1, w, col, off):
+                    ca, sa = math.cos(a), math.sin(a)
+                    M.on_wall(p, t, n, [(r0 * ca - w / 2 * sa, cz + r0 * sa + w / 2 * ca), (r1 * ca - w / 2 * sa, cz + r1 * sa + w / 2 * ca), (r1 * ca + w / 2 * sa, cz + r1 * sa - w / 2 * ca), (r0 * ca + w / 2 * sa, cz + r0 * sa - w / 2 * ca)][::-1], col, off)
+                for kk in range(12):
+                    a = math.pi / 2 - 2 * math.pi * kk / 12
+                    bar(a, .74 if kk % 3 == 0 else .86, 1.02, .16 if kk % 3 == 0 else .1, '#2a2a2a', .1)
+                bar(math.pi / 2 - 2 * math.pi * 4.17 / 12, 0, .55, .2, '#2a2a2a', .11)
+                bar(math.pi / 2 - 2 * math.pi * 10 / 60, 0, .88, .12, '#2a2a2a', .12)
         if i == 3 and q < 2:     # (the west face: the portal)
             pass
     # the west portal (on the face away from the hall)

@@ -31,7 +31,12 @@ for (const f of files.sort()) {
   const png = new Uint8Array(await readFile(join(SRC, f)));
   const t0 = Date.now();
   // (the normal/roughness/AO map at 512 px: its detail is fine-scale relief, and it's the heavy file — UASTC)
-  const decode = (b) => imageDecoder(b, join(SRC, f), kind === 'nra' ? 512 : 0);
+  // ([osn detail, 4 Dec] an atlas keeps its own size: the 'os-' sets (Osnabrück's trim sheet, tools/make_osnabrueck_trims.py: 2048² cells of 512 px) — the width is read from the PNG header)
+  const native = /^os-/.test(set), pw = png.length > 24 ? Buffer.from(png.buffer, png.byteOffset, 24).readUInt32BE(16) : 1024;
+  // ([osn pass 3] the hero relief albedo atlas is encoded at 1024 px: the decals' joints are 5.5 cm a texel there — the Dom's front at 80 m and the Rathaus' at 45 m
+  //  are a pixel of that or more — and it saves 4.2 MB of GPU memory; the trim sheet's atlases keep their 2048 px)
+  const HALF = set === 'os-hero' && kind === 'albedo', side0 = native ? (HALF ? 1024 : pw) : kind === 'nra' ? 512 : 1024;
+  const decode = (b) => imageDecoder(b, join(SRC, f), native ? (HALF ? 1024 : 0) : kind === 'nra' ? 512 : 0);
   const ktx = await encodeToKTX2(png, kind === 'albedo'
     ? { imageDecoder: decode, isUASTC: false, qualityLevel: 160, compressionLevel: 2, generateMipmap: true, isSetKTX2SRGBTransferFunc: true, isPerceptual: true }
     : { imageDecoder: decode, isUASTC: true, needSupercompression: true, uastcLDRQualityLevel: 2, enableRDO: true, rdoQualityLevel: 2, generateMipmap: true, isSetKTX2SRGBTransferFunc: false, isPerceptual: false, isNormalMap: false });
@@ -39,7 +44,7 @@ for (const f of files.sort()) {
   await writeFile(join(OUT, name), ktx);
   // GPU bytes: both carry alpha (albedo: height; nra: AO), so both transcode to 8 bpp (BC3/BC7/ETC2-RGBA/ASTC 4×4):
   // 1 byte a texel at 1024², × 4/3 for the mips
-  const side = kind === 'nra' ? 512 : 1024, gpu = Math.round(side * side * 4 / 3);
+  const side = side0, gpu = Math.round(side * side * 4 / 3);
   ((manifest[set] ||= {}))[kind] = { file: `textures/ktx2/${name}`, bytes: ktx.byteLength, gpuBytes: gpu };
   console.log(`${name.padEnd(30)} ${(ktx.byteLength / 1024).toFixed(0).padStart(6)} KB  ${((Date.now() - t0) / 1000).toFixed(1)} s`);
 }

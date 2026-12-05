@@ -156,17 +156,20 @@ export function endsModels(ctx) {
   // top, level (the water's), cope (coping depth back from the face), plates (optional: the walk's inner edge)}: the
   // sandstone face from under the water up to the top, a wet band at the waterline, the walk's concrete plates out to it,
   // a 0.15 m proud coping as one strip (no stepped beam ends on the bends) and a steel railing on it
+  // [osn detail] the trim sheet's cells on the quay (when the scene has one): the face 15 (dark and wet at the water, a moss band: its height above the
+  // water carried in aTS.y as −1000 − level), the walk's plates 11 and the coping 2 (world heights); none for the rest
+  const ts = (id, y = -1000) => { if (S.extra?.aTS) S.cur.aTS = [id + (id ? .35 : 0), id ? y : 0]; };
   const quay = (p, q, t) => {
     const at = (s, d) => ({ x: s.w.x + s.n.x * d, z: s.w.z + s.n.z * d }), o = V(q.n.x, 0, q.n.z), back = V(-q.n.x, 0, -q.n.z);
     S.color(new THREE.Color('#a88f68').offsetHSL(0, 0, (t - .5) * .05));
-    faceOut(S, [P(p.w, p.level - .4), P(q.w, q.level - .4), P(q.w, q.top), P(p.w, p.top)], o);
-    S.color('#6f5f47'); faceOut(S, [P(at(p, .03), p.level - .4), P(at(q, .03), q.level - .4), P(at(q, .03), q.level + .3), P(at(p, .03), p.level + .3)], o);
-    if (p.plates && q.plates) { S.color('#918d85'); faceOut(S, [P(p.plates, p.top), P(q.plates, q.top), P(q.w, q.top), P(p.w, p.top)], V(0, 1, 0)); }
-    S.color('#c2ad86');
+    ts(15, -1000 - p.level); faceOut(S, [P(p.w, p.level - .4), P(q.w, q.level - .4), P(q.w, q.top), P(p.w, p.top)], o);
+    ts(0); S.color('#6f5f47'); faceOut(S, [P(at(p, .03), p.level - .4), P(at(q, .03), q.level - .4), P(at(q, .03), q.level + .3), P(at(p, .03), p.level + .3)], o);
+    if (p.plates && q.plates) { ts(11); S.color('#918d85'); faceOut(S, [P(p.plates, p.top), P(q.plates, q.top), P(q.w, q.top), P(p.w, p.top)], V(0, 1, 0)); }
+    ts(2); S.color('#c2ad86');
     faceOut(S, [P(at(p, -p.cope), p.top + .15), P(at(q, -q.cope), q.top + .15), P(at(q, .13), q.top + .15), P(at(p, .13), p.top + .15)], V(0, 1, 0));
     faceOut(S, [P(at(p, .13), p.top - .3), P(at(q, .13), q.top - .3), P(at(q, .13), q.top + .15), P(at(p, .13), p.top + .15)], o);
     faceOut(S, [P(at(p, -p.cope), p.top - .3), P(at(q, -q.cope), q.top - .3), P(at(q, -q.cope), q.top + .15), P(at(p, -p.cope), p.top + .15)], back);
-    S.color('#33373a');
+    ts(0); S.color('#33373a');
     const rp = at(p, -.25), rq = at(q, -.25);
     S.beam(P(rp, p.top + 1.12), P(rq, q.top + 1.12), .07, .07);
     S.beam(P(rp, p.top + .6), P(rq, q.top + .6), .04, .04);
@@ -175,7 +178,7 @@ export function endsModels(ctx) {
   /** The wall's end face, back into its bank (dir −1: the run's start, +1: its end). */
   const quayEnd = (q, dir) => {
     const b = { x: q.w.x - q.n.x * q.back, z: q.w.z - q.n.z * q.back };
-    S.color('#a88f68'); faceOut(S, [P(b, q.level - .4), P(q.w, q.level - .4), P(q.w, q.top + .15), P(b, q.top + .15)], V(q.a.fx * dir, 0, q.a.fz * dir));
+    ts(15, -1000 - q.level); S.color('#a88f68'); faceOut(S, [P(b, q.level - .4), P(q.w, q.level - .4), P(q.w, q.top + .15), P(b, q.top + .15)], V(q.a.fx * dir, 0, q.a.fz * dir)); ts(0);
   };
 
   const models = {
@@ -449,20 +452,50 @@ export function endsModels(ctx) {
         // parapets stop short of the path (they ran on across it, cut by the rider's tube into an ochre wedge beside it, 9.85 km)
         const clear = (q) => (L.routeDist?.(q.x, q.z)?.d ?? Infinity) > SHOULDER + 1.2;
         const yTop = road + .35, span = Math.min(F.hl * 1.5, 14), crown = yTop - 1.1, spring = water + .4;
+        // [osn pass 3] the old sandstone arch bridge: ashlar spandrels (the trim sheet's sandstone, courses from the water up), a lighter arch ring of
+        // voussoirs with a keystone, a string course under the parapet, a capped stone parapet, and the barrel's soffit so the arch is never a hole
+        const sand = '#b2a68c', ring2 = '#c5baa0', soffit = '#8d846f', cap2 = '#c9bea6';
+        const archAt = (u) => (Math.abs(u) < span / 2 ? spring + (crown - spring) * Math.sqrt(Math.max(0, 1 - (2 * u / span) ** 2)) : water - .8);
+        const m = 18, ua0 = -span / 2, ub0 = span / 2;
         for (const sd of [-1, 1]) {
-          const n = 16;
-          S.color('#a99573');
+          const out = V(F.v.x * sd, 0, F.v.z * sd), n = 16, hw = F.hw + .05;
+          ts(2, -1000 - water); S.color(sand);
           for (let k = 0; k < n; k++) {
             const u0 = -F.hl + 2 * F.hl * k / n, u1 = -F.hl + 2 * F.hl * (k + 1) / n;
-            const arch = (u) => (Math.abs(u) < span / 2 ? spring + (crown - spring) * Math.sqrt(Math.max(0, 1 - (2 * u / span) ** 2)) : water - .8);
-            const b0 = arch(u0), b1 = arch(u1), p0 = F.at(u0, sd * (F.hw + .05)), p1 = F.at(u1, sd * (F.hw + .05));
+            const b0 = archAt(u0), b1 = archAt(u1), p0 = F.at(u0, sd * hw), p1 = F.at(u1, sd * hw);
             if (!clear(p0) || !clear(p1)) continue;
-            faceOut(S, [P(p0, b0), P(p1, b1), P(p1, yTop), P(p0, yTop)], V(F.v.x * sd, 0, F.v.z * sd));
+            faceOut(S, [P(p0, b0), P(p1, b1), P(p1, yTop - .3), P(p0, yTop - .3)], out);
           }
-          // the parapet, over the clear part of its side
+          // the arch ring: .55 m of voussoirs round the opening, standing .1 m proud
+          ts(2, -1000 - water); S.color(ring2);
+          for (let k = 0; k < m; k++) {
+            const u0 = ua0 + span * k / m, u1 = ua0 + span * (k + 1) / m;
+            const p0 = F.at(u0, sd * (hw + .1)), p1 = F.at(u1, sd * (hw + .1));
+            if (!clear(p0) || !clear(p1)) continue;
+            const r0 = Math.min(archAt(u0) + .55, yTop - .35), r1 = Math.min(archAt(u1) + .55, yTop - .35);
+            faceOut(S, [P(p0, archAt(u0)), P(p1, archAt(u1)), P(p1, r1), P(p0, r0)], out);
+            const q0 = F.at(u0, sd * hw), q1 = F.at(u1, sd * hw);   // (its reveal: the ring's edge back to the spandrel)
+            faceOut(S, [P(p0, r0), P(p1, r1), P(q1, r1), P(q0, r0)], V(0, 1, 0));
+          }
+          const kp = F.at(0, sd * (hw + .1)); if (clear(kp)) { ts(2, -1000 - water); S.color(ring2); S.box(kp.x, crown - .1, kp.z, .5, .9, .5, Math.atan2(F.u.x, F.u.z)); }
+          // the string course and the parapet over the clear part of the side
           let ua = null, ub = null;
           for (let u = -F.hl; u <= F.hl; u += .5) if (clear(F.at(u, sd * F.hw))) { ua ??= u; ub = u; } else if (ua != null) break;
-          S.color('#c7b58f'); if (ua != null && ub - ua > 1) S.beam(P(F.at(ua, sd * F.hw), yTop + .45), P(F.at(ub, sd * F.hw), yTop + .45), .5, .9);
+          if (ua != null && ub - ua > 1) {
+            const A = F.at(ua, sd * (F.hw + .02)), B = F.at(ub, sd * (F.hw + .02));
+            ts(2, -1000 - water); S.color(ring2); S.beam(P(A, yTop - .17), P(B, yTop - .17), .62, .28);
+            S.color(sand); S.beam(P(F.at(ua, sd * F.hw), yTop + .42), P(F.at(ub, sd * F.hw), yTop + .42), .5, .9);
+            S.color(cap2); S.beam(P(F.at(ua, sd * F.hw), yTop + .93), P(F.at(ub, sd * F.hw), yTop + .93), .7, .13);
+          }
+          ts(0);
+        }
+        // the barrel's soffit between the spandrels, dark stone
+        ts(0); S.color(soffit);
+        for (let k = 0; k < m; k++) {
+          const u0 = ua0 + span * k / m, u1 = ua0 + span * (k + 1) / m;
+          const a0 = F.at(u0, -F.hw), a1 = F.at(u1, -F.hw), c0 = F.at(u0, F.hw), c1 = F.at(u1, F.hw);
+          if (![a0, a1, c0, c1].every(clear)) continue;
+          faceOut(S, [P(a0, archAt(u0)), P(a1, archAt(u1)), P(c1, archAt(u1)), P(c0, archAt(u0))], V(0, -1, 0));
         }
       }
       // the railway bridges by the Hauptbahnhof over the river and the path: steel girder decks on the tracks' lines, their
@@ -481,6 +514,44 @@ export function endsModels(ctx) {
         }
         S.color('#8f8a80');
         for (const q of [pts[0], pts[pts.length - 1]]) { if (roadD(q.x, q.z) < SHOULDER + 1.5) continue; const g = H(q.x, q.z); S.box(q.x, Math.min(g, road) - 1, q.z, 4.4, soffit - Math.min(g, road) + 1, 1.6, Math.atan2(pts[1].x - pts[0].x, pts[1].z - pts[0].z) + Math.PI / 2); }
+        // [osn pass 4] the deck floated: the yard's tracks lie on the ground and the deck stands 5.9 m over the path, with only an abutment
+        // block under each end (none where it is near the road) and nothing between. Each end now gets a ballast embankment ramping
+        // from the deck's level down to the ground along the track's line (1:7, sides sloped 1:1.5), with the rails on it, and a
+        // bearing pier every 13 m under a long span where the path is not (the path runs under the deck)
+        const ramp = (q, nq) => {
+          let dx = q.x - nq.x, dz = q.z - nq.z; const dl = Math.hypot(dx, dz) || 1; dx /= dl; dz /= dl;
+          const px = -dz, pz = dx, slope = .14, hw = 1.9;
+          let prev = null;
+          for (let d = 0; d <= 48; d += 2.4) {
+            const x = q.x + dx * d, z = q.z + dz * d, g = H(x, z), y = top - .25 - slope * d;
+            if (roadD(x, z) < SHOULDER + 2.2 && d > 0) break;           // never across the route's road
+            const yy = Math.max(y, g + .12);
+            const st = { x, z, y: yy, g, L: { x: x + px * hw, z: z + pz * hw }, R: { x: x - px * hw, z: z - pz * hw } };
+            const run = 1.5 * Math.max(0, yy - g) + .4;
+            st.tl = { x: x + px * (hw + run), z: z + pz * (hw + run) }; st.tr = { x: x - px * (hw + run), z: z - pz * (hw + run) };
+            st.gl = H(st.tl.x, st.tl.z); st.gr = H(st.tr.x, st.tr.z);
+            if (prev) {
+              S.color('#6f6a63'); faceOut(S, [P(prev.L, prev.y), P(st.L, st.y), P(st.R, st.y), P(prev.R, prev.y)], V(0, 1, 0));            // the ballast
+              S.color('#6e6c55');                                                                                                         // the sloped sides
+              faceOut(S, [P(prev.L, prev.y - .05), P(st.L, st.y - .05), P(st.tl, Math.min(st.y - .05, st.gl)), P(prev.tl, Math.min(prev.y - .05, prev.gl))], V(px, .6, pz));
+              faceOut(S, [P(prev.R, prev.y - .05), P(prev.tr, Math.min(prev.y - .05, prev.gr)), P(st.tr, Math.min(st.y - .05, st.gr)), P(st.R, st.y - .05)], V(-px, .6, -pz));
+              S.color('#3a3c3f');
+              for (const o of [-.72, .72]) S.beam(V(prev.x + px * o, prev.y + .1, prev.z + pz * o), V(st.x + px * o, st.y + .1, st.z + pz * o), .1, .14);
+            }
+            prev = st;
+            if (y <= g + .12) break;
+          }
+        };
+        ramp(pts[0], pts[1]); ramp(pts[pts.length - 1], pts[pts.length - 2]);
+        for (let i = 0; i + 1 < pts.length; i++) {
+          const a = pts[i], b = pts[i + 1], len = Math.hypot(b.x - a.x, b.z - a.z), n = Math.floor(len / 13);
+          for (let k = 1; k <= n; k++) {
+            const f = k / (n + 1), x = a.x + (b.x - a.x) * f, z = a.z + (b.z - a.z) * f;
+            if (roadD(x, z) < SHOULDER + 3) continue;
+            const g = H(x, z); if (soffit - g < 2) continue;
+            S.color('#8f8a80'); S.box(x, g - .6, z, 4.4, soffit - g + .6, 1.4, Math.atan2(b.x - a.x, b.z - a.z) + Math.PI / 2);
+          }
+        }
       }
     },
 

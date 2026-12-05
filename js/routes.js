@@ -135,6 +135,14 @@ export async function loadRouteScene(route, fetcher = fetch) {
       scene.routeWoods = { ...scene.routeWoods, areas: w.areas };
     } catch (err) { console.warn('Route woods could not load', err); }
   }
+  if (scene.extrasFile) {
+    // [osn pass 4] OSM features for the detail heroes (tools/osnabrueck/extras_osm.py)
+    try {
+      const data = await fetcher(new URL(`../${scene.extrasFile}`, import.meta.url));
+      if (!data.ok) throw new Error(`extras ${data.status}`);
+      scene.extras = await data.json();
+    } catch (err) { console.warn('Scene extras could not load', err); scene.extras = null; }
+  }
   route.scene = scene;
   return route;
 }

@@ -118,5 +118,29 @@
    "bytes": 323261,
    "gpuBytes": 349525
   }
+ },
+ "os-trim": {
+  "albedo": {
+   "file": "textures/ktx2/os-trim-albedo.ktx2",
+   "bytes": 865217,
+   "gpuBytes": 5592405
+  },
+  "nra": {
+   "file": "textures/ktx2/os-trim-nra.ktx2",
+   "bytes": 2251618,
+   "gpuBytes": 5592405
+  }
+ },
+ "os-hero": {
+  "albedo": {
+   "file": "textures/ktx2/os-hero-albedo.ktx2",
+   "bytes": 134019,
+   "gpuBytes": 1398101
+  },
+  "nra": {
+   "file": "textures/ktx2/os-hero-nra.ktx2",
+   "bytes": 519099,
+   "gpuBytes": 1398101
+  }
  }
 }
