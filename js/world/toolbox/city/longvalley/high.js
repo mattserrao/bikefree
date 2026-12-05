@@ -46,14 +46,16 @@ const SAND = C('#b98a62'), SAND_PALE = C('#d3ae86'), SAND_DARK = C('#8f6748'), G
  * blend, no second read); its mip capped at the cell's gutter and the effect faded by the read's own footprint, so the atlas can't bleed. Beyond
  * 600 m the outline and these procedural beds carry it (no read). One read on Balanced and High, two on Ultra; none on Light.
  */
+/** [pass 4] the cloud sea's band for the pillars' feet (x: fully misted below, y: clear above; off until the cloud sea is built). */
+const LV_MIST = { value: new THREE.Vector2(-1e5, -1e5 + 1) };
 function pillarMaterial() {
   const m = litMaterial({ vertexColors: true, roughness: .93, side: THREE.DoubleSide }, 'ground');
   m.onBeforeCompile = (shader) => {
-    Object.assign(shader.uniforms, trimUniforms());
+    Object.assign(shader.uniforms, trimUniforms()); shader.uniforms.uLvMist = LV_MIST;
     shader.vertexShader = shader.vertexShader.replace(anchor('#include <common>'), '#include <common>\nvarying vec3 vRW; varying vec3 vRN;')
-      .replace(anchor('#include <worldpos_vertex>'), '#include <worldpos_vertex>\nvRW = (modelMatrix * vec4(transformed, 1.)).xyz; vRN = normalize(mat3(modelMatrix) * objectNormal);');
+      .replace(anchor('#include <worldpos_vertex>'), '#include <worldpos_vertex>\n{ vec4 bfP = vec4(transformed, 1.); vec3 bfN = objectNormal;\n#ifdef USE_INSTANCING\nbfP = instanceMatrix * bfP; bfN = mat3(instanceMatrix) * bfN;\n#endif\nvRW = (modelMatrix * bfP).xyz; vRN = normalize(mat3(modelMatrix) * bfN); }');
     shader.fragmentShader = shader.fragmentShader.replace(anchor('#include <common>'), `#include <common>
-varying vec3 vRW; varying vec3 vRN;
+varying vec3 vRW; varying vec3 vRN; uniform vec2 uLvMist;
 ${HASH_GLSL}
 ${TRIM_GLSL}`)
       .replace(anchor('#include <color_fragment>'), `#include <color_fragment>
@@ -101,10 +103,12 @@ ${TRIM_GLSL}`)
       }`)
       // the big rock reads through the haze from far off (the red rock's rule): the linear fog stretched to twice its reach, never quite closing
       .replace(anchor('#include <fog_fragment>'), `#ifdef USE_FOG
-        { float rf = smoothstep(fogNear, fogFar * 2.2, vFogDepth) * .88; gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, rf); }
+        { float rf = smoothstep(fogNear, fogFar * 2.2, vFogDepth) * .88; gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, rf);
+          // [pass 4] the feet in the cloud sea: the rock goes into a lit mist below the top sheet, so the sheets' rims round it are soft
+          float mist = (1. - smoothstep(uLvMist.x, uLvMist.y, vRW.y)) * .9; gl_FragColor.rgb = mix(gl_FragColor.rgb, min(fogColor * 1.1 + .05, vec3(1.)), mist); }
       #endif`);
   };
-  m.customProgramCacheKey = () => 'lv-pillar-rock-3';
+  m.customProgramCacheKey = () => 'lv-pillar-rock-4';
   return m;
 }
 /**
@@ -119,8 +123,8 @@ function pillarImpostorMaterial() {
   const tint = { value: Array.from({ length: 8 }, () => new THREE.Vector3(1, .8, .6)) };
   m.userData.tint = tint;
   m.onBeforeCompile = (shader) => {
-    shader.uniforms.uImp = TRIM.imp; shader.uniforms.uImpTint = tint;
-    shader.vertexShader = shader.vertexShader.replace(anchor('#include <common>'), '#include <common>\nattribute vec4 aImp; varying vec4 vITile; varying vec2 vIUv; varying float vIYaw;')
+    shader.uniforms.uImp = TRIM.imp; shader.uniforms.uImpTint = tint; shader.uniforms.uLvMist = LV_MIST;
+    shader.vertexShader = shader.vertexShader.replace(anchor('#include <common>'), '#include <common>\nattribute vec4 aImp; varying vec4 vITile; varying vec2 vIUv; varying float vIYaw; varying float vIY;')
       .replace(anchor('#include <project_vertex>'), `
         vec3 icn = instanceMatrix[3].xyz; float iw = length(instanceMatrix[0].xyz), ih = length(instanceMatrix[1].xyz);
         vec2 itc = cameraPosition.xz - icn.xz; itc /= max(length(itc), 1e-3);
@@ -131,9 +135,9 @@ function pillarImpostorMaterial() {
         float iyc = cos(aImp.y), iys = sin(aImp.y);
         float ibr = atan(itc.x * iyc - itc.y * iys, itc.x * iys + itc.y * iyc);
         float ifr = ibr / 6.2831853 * 8.; ifr = ifr - 8. * floor(ifr / 8.);
-        vITile = vec4(aImp.x, floor(ifr), ifr - floor(ifr), 0.); vIUv = uv; vIYaw = aImp.y;`);
+        vITile = vec4(aImp.x, floor(ifr), ifr - floor(ifr), 0.); vIUv = uv; vIYaw = aImp.y; vIY = iwp.y;`);
     shader.fragmentShader = shader.fragmentShader.replace(anchor('#include <common>'), `#include <common>
-varying vec4 vITile; varying vec2 vIUv; varying float vIYaw; uniform sampler2D uImp; uniform vec3 uImpTint[8]; vec3 bfImpN = vec3(0., 1., 0.);`)
+varying vec4 vITile; varying vec2 vIUv; varying float vIYaw; varying float vIY; uniform vec2 uLvMist; uniform sampler2D uImp; uniform vec3 uImpTint[8]; vec3 bfImpN = vec3(0., 1., 0.);`)
       .replace(anchor('#include <color_fragment>'), `#include <color_fragment>
       {
         // (the sheet: 8 views across, 8 archetypes down, the image's top row at v 0; a 1/2-texel inset so a read never leaves its tile)
@@ -156,10 +160,12 @@ varying vec4 vITile; varying vec2 vIUv; varying float vIYaw; uniform sampler2D u
       }`)
       .replace(anchor('#include <normal_fragment_maps>'), '#include <normal_fragment_maps>\n      normal = normalize((viewMatrix * vec4(bfImpN, 0.)).xyz);')
       .replace(anchor('#include <fog_fragment>'), `#ifdef USE_FOG
-        { float rf = smoothstep(fogNear, fogFar * 2.2, vFogDepth) * .88; gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, rf); }
+        { float rf = smoothstep(fogNear, fogFar * 2.2, vFogDepth) * .88; gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, rf);
+          // [pass 4] the feet in the cloud sea: the rock goes into a lit mist below the top sheet, so the sheets' rims round it are soft
+          float mist = (1. - smoothstep(uLvMist.x, uLvMist.y, vIY)) * .9; gl_FragColor.rgb = mix(gl_FragColor.rgb, min(fogColor * 1.1 + .05, vec3(1.)), mist); }
       #endif`);
   };
-  m.customProgramCacheKey = () => 'lv-pillar-imp-1';
+  m.customProgramCacheKey = () => 'lv-pillar-imp-2';
   return m;
 }
 const IRON = '#3d4744', TIMBER = '#7a5e44', STONE = '#a49b8b', STONE_D = '#857d70';
@@ -612,20 +618,24 @@ export function highModels(ctx) {
     for (const p of pillars) for (let a = Math.floor((p.x - p.r - 80) / PB); a <= Math.floor((p.x + p.r + 80) / PB); a++) for (let b = Math.floor((p.z - p.r - 80) / PB); b <= Math.floor((p.z + p.r + 80) / PB); b++) { const key = `${a},${b}`; if (!pg.has(key)) pg.set(key, []); pg.get(key).push(p); }
     const pos = [], fade = [], layer = [], idx = [];
     const levels = l.levels || [722, 760, 798];
+    LV_MIST.value.set(Math.min(...levels) - 20, Math.max(...levels) + 30);
     // [pass 2] The soft fade where the sheets meet the pillars: per vertex (22 m cells, a 38 m ramp) it was a hard patch at each
     // base; now a small fade map over the basin (R8, bilinear: one read in the sheet's fragment, the sheet being transparent anyway),
     // smooth to the pixel, wider (70 m) and eased — on every tier but Light, which keeps the vertex fade and reads nothing new.
     const mapOn = host.qualityKey !== 'low';
     const FT = Math.max(8, Math.ceil(Math.max(x1 - x0, z1 - z0) / 560)), fw = Math.ceil((x1 - x0) / FT) + 2, fh = Math.ceil((z1 - z0) / FT) + 2;
+    // [pass 4] one channel per sheet (R, G, B: the three levels), and the ground's clearance under each sheet in it too: the per-vertex
+    // ground fade (22 m cells) cut the sheets off in hard straight strips where they met a steep slope, stacked three deep (one per level)
     let fadeTex = null;
     if (mapOn) {
-      const data = new Uint8Array(fw * fh).fill(255);
+      const data = new Uint8Array(fw * fh * 4).fill(255);
       for (let j = 0; j < fh; j++) for (let i = 0; i < fw; i++) {
         const x = x0 + i * FT, z = z0 + j * FT; let a = 1;
         for (const p of pg.get(`${Math.floor(x / PB)},${Math.floor(z / PB)}`) || []) { const d = Math.hypot(x - p.x, z - p.z) - p.r * 1.05 - 8; const t = Math.max(0, Math.min(1, d / 78)); a = Math.min(a, t * t * (3 - 2 * t)); }
-        data[j * fw + i] = Math.round(a * 255);
+        const gh = H(x, z);
+        for (let c = 0; c < 3; c++) data[(j * fw + i) * 4 + c] = Math.round(a * sstep(4, 64, levels[Math.min(c, levels.length - 1)] - gh) * 255);
       }
-      fadeTex = new THREE.DataTexture(data, fw, fh, THREE.RedFormat, THREE.UnsignedByteType);
+      fadeTex = new THREE.DataTexture(data, fw, fh, THREE.RGBAFormat, THREE.UnsignedByteType);
       fadeTex.magFilter = THREE.LinearFilter; fadeTex.minFilter = THREE.LinearFilter; fadeTex.wrapS = fadeTex.wrapT = THREE.ClampToEdgeWrapping; fadeTex.needsUpdate = true;
       host.own?.(fadeTex);
     }
@@ -635,7 +645,7 @@ export function highModels(ctx) {
         const x = x0 + i * cell, z = z0 + j * cell, k = j * nx + i;
         let a = 0;
         if (edge[k] >= 0) {
-          a = sstep(0, 160, edge[k]) * sstep(6, 70, Y - gH[k]);
+          a = sstep(0, 160, edge[k]) * (mapOn ? sstep(-40, 0, Y - gH[k]) : sstep(6, 70, Y - gH[k]));   // (with the map: the vertex term only drops the cells well under the ground; the map draws the soft edge)
           if (a > 0 && !mapOn) for (const p of pg.get(`${Math.floor(x / PB)},${Math.floor(z / PB)}`) || []) {
             if (Y > p.top) continue;
             const d = Math.hypot(x - p.x, z - p.z) - p.r * .95;
@@ -682,10 +692,10 @@ export function highModels(ctx) {
             n = vn3(vec3(p * .0035, vLayer * 3.1)) * .5 + vn3(vec3(p * .0095, vLayer * 5.7 + uCT * .004)) * .3 + vn3(vec3(p * .03, vLayer)) * .2;
             billow = vn3(vec3(p * .02, vLayer * 2.3 + uCT * .01));
           }
-          lvCloudDens = smoothstep(.36 + vLayer * .04, .62, n + (billow - .5) * .12);
+          lvCloudDens = smoothstep(.3 + vLayer * .04, .74, n + (billow - .5) * .12);   // ([pass 4] a wider ramp: the narrow one gave hard-edged strips seen at a grazing angle)
           diffuseColor.rgb *= .8 + .25 * lvCloudDens + .1 * billow;
           diffuseColor.a = vFade * lvCloudDens * (.9 - vLayer * .12);
-          if (uFadeOn > .5) diffuseColor.a *= texture2D(uFade, (vCW.xz - uFadeBox.xy) / uFadeBox.zw).r;   // (the soft fade round the pillars' feet)
+          if (uFadeOn > .5) { vec4 fm = texture2D(uFade, (vCW.xz - uFadeBox.xy) / uFadeBox.zw); diffuseColor.a *= vLayer < .5 ? fm.r : vLayer < 1.5 ? fm.g : fm.b; }   // (the soft fade round the pillars' feet and over the ground, per sheet)
         }`)
         .replace(anchor('#include <lights_fragment_end>'), `#include <lights_fragment_end>
         #if NUM_DIR_LIGHTS > 0
@@ -696,7 +706,7 @@ export function highModels(ctx) {
         }
         #endif`);
     };
-    m.customProgramCacheKey = () => 'lv-cloudsea-3';
+    m.customProgramCacheKey = () => 'lv-cloudsea-4';
     const mesh = new THREE.Mesh(g, m); mesh.name = 'Mer de Nuages'; mesh.renderOrder = 3; mesh.castShadow = false; mesh.receiveShadow = false;
     meshes.push(mesh); host.own?.(g); host.own?.(m);
     tally('cloud sea (own mesh)', idx.length / 3);
