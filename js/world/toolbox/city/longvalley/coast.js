@@ -18,7 +18,7 @@ import { MeshBuilder } from '../../core/mesh-builder.js';
 import { randomSequence } from '../../core/random.js';
 import { appendKit, placeAt } from '../kit-loader.js';
 import { HASH_GLSL } from '../../materials/glsl-noise.js';
-import { setTrim } from '../../materials/lv-trim.js';   // [4 Dec] the trim sheet: each piece's cell (granite, ashlar, sett…) and waterline
+import { setTrim, trimUniforms, TRIM_GLSL } from '../../materials/lv-trim.js';   // [4 Dec] the trim sheet: each piece's cell (granite, ashlar, sett…) and waterline
 
 const TAU = Math.PI * 2;
 const SEA = 0.35;   // the sea's surface (the map's water level 0 + WATER_ABOVE)
@@ -378,7 +378,7 @@ export function coastModels(ctx) {
           }
           // the foam: from the rock's foot out 9 m, the strip's v 0 at the rock
           const fa = { x: a.p.x - a.p.nx * (a.wl - 2.6), z: a.p.z - a.p.nz * (a.wl - 2.6) }, fb = { x: b.p.x - b.p.nx * (b.wl - 2.6), z: b.p.z - b.p.nz * (b.wl - 2.6) };
-          const oa = { x: fa.x + a.p.nx * 10, z: fa.z + a.p.nz * 10 }, ob = { x: fb.x + b.p.nx * 10, z: fb.z + b.p.nz * 10 };
+          const oa = { x: fa.x + a.p.nx * 15, z: fa.z + a.p.nz * 15 }, ob = { x: fb.x + b.p.nx * 15, z: fb.z + b.p.nz * 15 };
           const base = foam.count, ua = i * 6, ub = ua + 6;
           foam.vertex(fa.x, SEA + .08, fa.z, 0, 1, 0, ua, 0); foam.vertex(fb.x, SEA + .08, fb.z, 0, 1, 0, ub, 0);
           foam.vertex(ob.x, SEA + .08, ob.z, 0, 1, 0, ub, 1); foam.vertex(oa.x, SEA + .08, oa.z, 0, 1, 0, ua, 1);
@@ -388,12 +388,14 @@ export function coastModels(ctx) {
         for (const s of l.stacks) {
           const q = P(s.p), g = kit(`lv_stack${s.v}`);
           if (!g) continue;
-          tr(null); appendKit(S, g, placeAt(q.x, SEA - .35, q.z, s.yaw * Math.PI / 180, s.s));
+          // ([pass 2] the stacks are granite on the sheet's cliff cell, wet and weeded at the sea's level like the cliffs they stood in)
+          tr('cliff', SEA); const sb0 = S.count; appendKit(S, g, placeAt(q.x, SEA - .35, q.z, s.yaw * Math.PI / 180, s.s));
+          if (S.extra?.aTrim) for (let i = sb0; i < S.count; i++) S.extra.aTrim.data[i * 2 + 1] = SEA;
           const r0 = [9, 7, 5.5][s.v - 1] * s.s * 1.05, n = 20, base = foam.count;
           for (let k = 0; k <= n; k++) {
             const t = k / n * TAU;
             foam.vertex(q.x + Math.cos(t) * r0, SEA + .08, q.z + Math.sin(t) * r0, 0, 1, 0, k * 4, 0);
-            foam.vertex(q.x + Math.cos(t) * (r0 + 9), SEA + .08, q.z + Math.sin(t) * (r0 + 9), 0, 1, 0, k * 4, 1);
+            foam.vertex(q.x + Math.cos(t) * (r0 + 13), SEA + .08, q.z + Math.sin(t) * (r0 + 13), 0, 1, 0, k * 4, 1);
             if (k) { const a = base + 2 * (k - 1); foam.tri(a, a + 1, a + 3); foam.tri(a, a + 3, a + 2); }
           }
         }
@@ -615,19 +617,28 @@ export function coastModels(ctx) {
 // ---------------------------------------------------------------- materials
 const NOISE = HASH_GLSL + 'float vn(vec2 p) { return vn2(p); }';   // (the shared sin-free value noise)
 
-/** The surf at the cliffs' feet and round the stacks: v 0 at the rock, 1 out at sea; bands that run in and fade. */
+/**
+ * The surf at the cliffs' feet and round the stacks: v 0 at the rock, 1 out at sea. [pass 2] The foam's lace is the sheet's foam cell
+ * (cell 19, scrolled with the swell: one read — the noise stands in on Light), in bands that run in on the swell and break on the rock
+ * in a bright swash line; wider and brighter than pass 1's (it was a faint grey rim, not a surf line).
+ */
 function foamMaterial(uTime, uDay) {
   return new THREE.ShaderMaterial({
-    uniforms: { uTime, uDay },
+    uniforms: { uTime, uDay, ...trimUniforms() },
     vertexShader: `varying vec2 vUv; varying vec2 vW; void main() { vUv = uv; vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xz; gl_Position = projectionMatrix * viewMatrix * w; }`,
     fragmentShader: `uniform float uTime; uniform float uDay; varying vec2 vUv; varying vec2 vW; ${NOISE}
+      ${TRIM_GLSL}
       void main() {
         float n = vn(vW * 0.35 + vec2(uTime * 0.05, 0.0)) * 0.6 + vn(vW * 1.3) * 0.4;
-        float wave = 0.5 + 0.5 * sin(vUv.y * 9.0 + uTime * 1.4 - vUv.x * 0.2 + n * 3.0);
+        vec2 uv = vW * .3 + vec2(uTime * .035, uTime * .02) + vec2(n * .15);
+        float lace = n;
+        if (uTrimLevel > .5) { BfTrim t = bfTrimReadCap(19, uv, dFdx(uv), dFdy(uv), 3.); lace = clamp(t.mul.r * .5 + .06, 0., 1.); }
+        float swell = 0.5 + 0.5 * sin(vUv.y * 8.0 - uTime * 1.2 + n * 3.0);
         float edge = 1.0 - smoothstep(0.0, 1.0, vUv.y);
-        float a = edge * (0.35 + 0.65 * smoothstep(0.35, 0.9, n * 0.7 + wave * 0.5 + edge * 0.4)) * (0.4 + 0.6 * edge);
-        a *= smoothstep(0.0, 0.06, vUv.y + 0.02);
-        gl_FragColor = vec4(vec3(0.93, 0.96, 0.97) * uDay, a * 0.85);
+        float swash = (1.0 - smoothstep(0.0, 0.16 + .1 * swell, vUv.y)) * (.75 + .25 * lace);   // the wave's break on the rock
+        float body = edge * smoothstep(0.38, 0.72, lace * .85 + swell * .35 + edge * .3) * (.5 + .5 * edge);
+        float a = clamp(max(swash, body), 0., 1.) * smoothstep(0.0, 0.03, vUv.y + 0.02);
+        gl_FragColor = vec4(vec3(0.95, 0.97, 0.98) * uDay, a * 0.92);
       }`,
     transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2,
   });

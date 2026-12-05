@@ -168,8 +168,11 @@ export class GraphTileBuilder {
             W.quad(out(p0, o0, 0, -0.01), out(p1, o1, 0, -0.01), out(p1, o1, 0.18, -0.02), out(p0, o0, 0.18, -0.02), curbC, !flip);
             W.quad(out(p0, o0, 0.18, -0.02), out(p1, o1, 0.18, -0.02), out(p1, o1, 1.6, -0.9), out(p0, o0, 1.6, -0.9), verge, !flip);
           } else {
-          W.quad(out(p0, o0, 0, -0.01), out(p1, o1, 0, -0.01), out(p1, o1, band, -0.06), out(p0, o0, band, -0.06), path ? gravelC : verge, !flip);
-          W.quad(out(p0, o0, band, -0.06), out(p1, o1, band, -0.06), out(p1, o1, 1.6, -0.9), out(p0, o0, 1.6, -0.9), verge, !flip);
+          // ([Long Valley pass 2] profile.gravelShoulder: boxes [lat0, lon0, lat1, lon1] where the shoulder is gravel, not a grass verge — the Wall)
+          const gb = this.profile.gravelShoulder && (this._gravelBoxes ||= this.profile.gravelShoulder.map(([a0, o0_, a1, o1_]) => { const p = this.proj.toLocal(a0, o0_), q = this.proj.toLocal(a1, o1_); return [Math.min(p.x, q.x), Math.min(p.z, q.z), Math.max(p.x, q.x), Math.max(p.z, q.z)]; }));
+          const gvl = gb && gb.some(([x0, z0, x1, z1]) => p0[0] >= x0 && p0[0] <= x1 && p0[2] >= z0 && p0[2] <= z1) ? gravelC : verge;
+          W.quad(out(p0, o0, 0, -0.01), out(p1, o1, 0, -0.01), out(p1, o1, band, -0.06), out(p0, o0, band, -0.06), path ? gravelC : gvl, !flip);
+          W.quad(out(p0, o0, band, -0.06), out(p1, o1, band, -0.06), out(p1, o1, 1.6, -0.9), out(p0, o0, 1.6, -0.9), gvl, !flip);
           }
           }
           // on an embankment, the slope runs on down (1 : 1.5) to meet the ground, then a short face below it

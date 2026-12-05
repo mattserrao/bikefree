@@ -17,9 +17,9 @@ test('trim sheet: the textures fit the budget (base ≤ 8 MB with asphalt and tu
   for (const f of Object.values(man.files)) assert.equal(statSync(R(f.file)).size, f.bytes, f.file);
 });
 
-test('trim sheet: 16 cells with a tile size and a mean colour each; glass has no cell', () => {
-  assert.equal(TRIM_CELLS.length, 16); assert.equal(TILE_M.length, 16); assert.equal(man.mean.length, 16);
-  assert.equal(trimId('granite'), 1); assert.equal(trimId('cliff'), 16); assert.equal(trimId('glass'), GLASS); assert.equal(trimId('nope'), 0);
+test('trim sheet: 20 cells with a tile size and a mean colour each; glass has no cell', () => {
+  assert.equal(TRIM_CELLS.length, 20); assert.equal(TILE_M.length, 20); assert.equal(man.mean.length, 20);
+  assert.equal(trimId('granite'), 1); assert.equal(trimId('cliff'), 16); assert.equal(trimId('foam'), 20); assert.equal(trimId('glass'), GLASS); assert.equal(trimId('nope'), 0);
   assert.deepEqual(man.cells, TRIM_CELLS);
 });
 

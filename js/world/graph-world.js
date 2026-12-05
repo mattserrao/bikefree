@@ -46,7 +46,7 @@ import { TILE, WATER_ABOVE, BANK_CAP, BANK_SLOPE } from './graph/constants.js';
 import { installTileJobs, bankProfile } from './graph/tile-builder.js';
 // [review 27 Nov] W13: the roads' and the ground's shaders live in the toolbox now (pure factories, cache keys as they were)
 import { CLOUD_T, roadSurfaceMaterial, wornPaintMaterial, sideMaterial } from './toolbox/materials/graph-road.js';
-import { trimRoadMaterial, trimSideMaterial } from './toolbox/materials/lv-trim.js';   // (Long Valley's trim sheet on its ways: profile.trims)
+import { trimRoadMaterial, trimSideMaterial, trimGroundMaterial } from './toolbox/materials/lv-trim.js';   // (Long Valley's trim sheet on its ways: profile.trims)
 import { groundMaterial } from './toolbox/materials/graph-ground.js';
 /** The clouds' clock (their shadows drifting over the ground and the roads; puddles' glints): seconds. */
 export { CLOUD_T };
@@ -410,7 +410,7 @@ export class GraphWorld {
       crown: litMaterial({ color: '#ffffff', flatShading: true }, 'foliage'),
     };
     // ([4 Dec] Long Valley's trim sheet on its cobbles, setts, paving and shoulders: the cell's relief near the camera; not on Light)
-    if (this.profile.trims && this.qualityKey !== 'low') { trimRoadMaterial(this.mats.roadSurface); trimSideMaterial(this.mats.road); }
+    if (this.profile.trims && this.qualityKey !== 'low') { trimRoadMaterial(this.mats.roadSurface); trimSideMaterial(this.mats.road); trimGroundMaterial(this.mats.ground); }
     // [surfaces] the road's PBR set (KTX2: toolbox/materials/pbr-sets.js), near the camera; not on Phone
     if (this.qualityKey !== 'low') {
       const set = this.def.assets.textures.find((n) => n.startsWith('asphalt')) || roadSetFor(this.profile);
@@ -1204,7 +1204,7 @@ export class GraphWorld {
           if (this.disposed) return;
           // [business pass] the roadside businesses OpenStreetMap maps here (tools/fetch_commerce.py): gas stations, fast food,
           // strip malls — not on Light
-          if (this.qualityKey !== 'low') fetch(new URL(`../../routes/cities/${this.json.id}-commerce.json`, import.meta.url)).then((r) => (r.ok ? r.json() : null))
+          if (this.qualityKey !== 'low' && !this.profile.noCommerce) fetch(new URL(`../../routes/cities/${this.json.id}-commerce.json`, import.meta.url)).then((r) => (r.ok ? r.json() : null))
             .then((j) => { if (j && !this.disposed) this.commerce = new RoadsideCommerce(this, c, j); }).catch(() => {});
           // [evidence 27 Nov] the land beyond the ground (tools/far_terrain.py): the mesas and mountains the photos'
           // skylines are made of, 4–45 km off, one mesh (a map's profile asks for it: farTerrain)

@@ -28,7 +28,7 @@
    "nearM": 55
   },
   "dayCycle": "distance",
-  "trims": "longvalley",
+  "trims": "longvalley", "noCommerce": true, "gravelShoulder": [[44.3165, -3.3515, 44.3305, -3.3455]],
   "paintStyle": "european",
   "modelBridges": [
    [

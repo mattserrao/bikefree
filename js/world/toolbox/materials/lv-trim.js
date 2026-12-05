@@ -309,3 +309,34 @@ export function trimSideMaterial(m) {
         }
       }`);
 }
+
+/**
+ * [pass 2] The ground of Long Valley with the sheet's sand and turf cells near the camera (user, 4 Dec: "detail on the gorge-floor sand
+ * and the flat coastal grass"): where the cover's colour is a tan sand (the gorge floor, the coves) the sand cell's ripples and grit,
+ * where it is grass the turf cell's blades and tussocks, within ~85 m, as a ratio to the cell's mean (the cover's own palette stays) with
+ * its relief and roughness; the read is one a pixel on Balanced and High, two on Ultra, none on Light and none on other cover.
+ */
+export function trimGroundMaterial(m) {
+  const prev = m.onBeforeCompile, pk = m.customProgramCacheKey();
+  m.onBeforeCompile = (shader, r) => {
+    prev?.call(m, shader, r);
+    Object.assign(shader.uniforms, trimUniforms());
+    shader.fragmentShader = shader.fragmentShader.replace(anchor('#include <common>'), `#include <common>\n${TRIM_GLSL}`)
+      .replace(anchor('#include <normal_fragment_maps>'), `#include <normal_fragment_maps>
+      {
+        vec3 dpx = dFdx(-vViewPosition), dpy = dFdy(-vViewPosition); vec2 uvG = vGW.xz, dux = dFdx(uvG), duy = dFdy(uvG);
+        vec3 gc = diffuseColor.rgb;
+        bool snd = gc.r > gc.g * .93 && gc.r > gc.b * 1.3 && gc.r > .12;
+        bool grs = !snd && gc.g > gc.r * 1.04 && gc.g > gc.b * 1.35;
+        float kG = ((snd || grs) && uTrimLevel > .5) ? 1. - smoothstep(14., 85., length(vViewPosition)) : 0.;
+        if (kG > 0.) {
+          BfTrim t = bfTrimRead(snd ? 17 : 18, uvG, dux, duy);
+          diffuseColor.rgb *= mix(vec3(1.), t.mul * mix(1., t.ao, .6), kG * (snd ? .8 : .75));
+          roughnessFactor = mix(roughnessFactor, max(roughnessFactor, t.rough), kG * .5);
+          normal = bfTrimNormal(normal, dpx, dpy, dux, duy, t.nxy, kG * (snd ? .9 : .7));
+        }
+      }`);
+  };
+  m.customProgramCacheKey = () => `${pk}|lv-trim-ground-1`;
+  return m;
+}

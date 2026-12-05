@@ -21,7 +21,7 @@
 //
 // Heights are all taken at run time (L.heightAt, the graph's deck heights): the terrain may still move.
 import * as THREE from '../../../../../vendor/three.js';
-import { RockBuilder } from '../../landscape/redrock.js';
+import { RockBuilder, redRockMaterial } from '../../landscape/redrock.js';
 import { litMaterial } from '../../materials/lit.js';
 import { HASH_GLSL } from '../../materials/glsl-noise.js';
 import { anchor } from '../../core/shader-patch.js';   // (a missing shader anchor throws: T8)
@@ -60,18 +60,19 @@ ${TRIM_GLSL}`)
         float steep = 1. - abs(vRN.y);
         // macro mottle and irregular beds (thickness 4–11 m, warped by a slow noise: no two faces count the same)
         float mm = vn3(vRW * .018), mf = vn3(vRW * .11);
-        float yb = vRW.y + 7. * vn3(vec3(vRW.x * .02, vRW.y * .006, vRW.z * .02)) + 3. * vn3(vRW * .05);
+        float yb = vRW.y + 16. * vn3(vec3(vRW.x * .035, vRW.y * .006, vRW.z * .035)) + 6. * vn3(vRW * .09) + 2. * vn3(vRW * .3);   // (beds wander metres across a face and pinch out: no parallel rules)
         float bw = 5.5 + 5. * vn3(vec3(0., floor(yb / 22.), 3.));
         float bi = floor(yb / bw), bf = yb / bw - bi;
         float bt = fract(sin(bi * 12.9898 + floor(yb / 22.) * 4.1) * 43758.5453);
         float bed = .9 + .2 * bt;
-        float lip = 1. - .22 * smoothstep(.0, .12, bf) * (1. - smoothstep(.12, .22, bf)) - .0;   // (a shadow line at each bed's foot)
+        float lipOn = smoothstep(.5, .8, vn3(vec3(vRW.x * .06, bi * 3.1, vRW.z * .06)));   // (only some beds show their foot, and only in patches)
+        float lip = 1. - .16 * lipOn * smoothstep(.0, .12, bf) * (1. - smoothstep(.12, .3, bf));
         diffuseColor.rgb *= mix(1., bed * lip * (.94 + .12 * mm), steep * .85 + .15);
         // runnels: dark streaks down the face, long in y, wandering — two scales of noise on the horizontal plane's diagonal (no axis)
         vec3 sp = vec3(vRW.x * .5 + vRW.z * .5, vRW.y * .011, (vRW.z - vRW.x) * .5);
         float rn = vn3(sp) * .6 + vn3(sp * vec3(2.9, 1.6, 2.9) + 11.) * .4;
-        float run = smoothstep(.56, .8, rn) * smoothstep(.35, .85, steep);
-        diffuseColor.rgb *= 1. - .3 * run;
+        float run = smoothstep(.64, .86, rn) * smoothstep(.35, .85, steep) * smoothstep(.35, .7, vn3(sp * vec3(.5, .3, .5) + 7.));   // (sparse, and each streak fades out along its length)
+        diffuseColor.rgb *= 1. - .24 * run;
         diffuseColor.rgb *= .94 + .1 * mf;
       }`)
       .replace(anchor('#include <normal_fragment_maps>'), `#include <normal_fragment_maps>
@@ -500,6 +501,23 @@ export function highModels(ctx) {
     for (const p of pillars) for (let a = Math.floor((p.x - p.r - 80) / PB); a <= Math.floor((p.x + p.r + 80) / PB); a++) for (let b = Math.floor((p.z - p.r - 80) / PB); b <= Math.floor((p.z + p.r + 80) / PB); b++) { const key = `${a},${b}`; if (!pg.has(key)) pg.set(key, []); pg.get(key).push(p); }
     const pos = [], fade = [], layer = [], idx = [];
     const levels = l.levels || [722, 760, 798];
+    // [pass 2] The soft fade where the sheets meet the pillars: per vertex (22 m cells, a 38 m ramp) it was a hard patch at each
+    // base; now a small fade map over the basin (R8, bilinear: one read in the sheet's fragment, the sheet being transparent anyway),
+    // smooth to the pixel, wider (70 m) and eased — on every tier but Light, which keeps the vertex fade and reads nothing new.
+    const mapOn = host.qualityKey !== 'low';
+    const FT = Math.max(8, Math.ceil(Math.max(x1 - x0, z1 - z0) / 560)), fw = Math.ceil((x1 - x0) / FT) + 2, fh = Math.ceil((z1 - z0) / FT) + 2;
+    let fadeTex = null;
+    if (mapOn) {
+      const data = new Uint8Array(fw * fh).fill(255);
+      for (let j = 0; j < fh; j++) for (let i = 0; i < fw; i++) {
+        const x = x0 + i * FT, z = z0 + j * FT; let a = 1;
+        for (const p of pg.get(`${Math.floor(x / PB)},${Math.floor(z / PB)}`) || []) { const d = Math.hypot(x - p.x, z - p.z) - p.r * 1.05 - 8; const t = Math.max(0, Math.min(1, d / 78)); a = Math.min(a, t * t * (3 - 2 * t)); }
+        data[j * fw + i] = Math.round(a * 255);
+      }
+      fadeTex = new THREE.DataTexture(data, fw, fh, THREE.RedFormat, THREE.UnsignedByteType);
+      fadeTex.magFilter = THREE.LinearFilter; fadeTex.minFilter = THREE.LinearFilter; fadeTex.wrapS = fadeTex.wrapT = THREE.ClampToEdgeWrapping; fadeTex.needsUpdate = true;
+      host.own?.(fadeTex);
+    }
     levels.forEach((Y, li) => {
       const base = pos.length / 3, f = new Float32Array(nx * nz);
       for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
@@ -507,7 +525,7 @@ export function highModels(ctx) {
         let a = 0;
         if (edge[k] >= 0) {
           a = sstep(0, 160, edge[k]) * sstep(6, 70, Y - gH[k]);
-          if (a > 0) for (const p of pg.get(`${Math.floor(x / PB)},${Math.floor(z / PB)}`) || []) {
+          if (a > 0 && !mapOn) for (const p of pg.get(`${Math.floor(x / PB)},${Math.floor(z / PB)}`) || []) {
             if (Y > p.top) continue;
             const d = Math.hypot(x - p.x, z - p.z) - p.r * .95;
             a *= sstep(0, 38, d);
@@ -532,13 +550,15 @@ export function highModels(ctx) {
     g.setAttribute('aLayer', new THREE.Float32BufferAttribute(layer, 1));
     g.setIndex(pos.length / 3 > 65535 ? new THREE.Uint32BufferAttribute(idx, 1) : new THREE.Uint16BufferAttribute(idx, 1));
     g.computeBoundingSphere();
-    const m = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 1, metalness: 0, transparent: true, depthWrite: false, side: THREE.DoubleSide, envMapIntensity: .6 });
-    const uni = { uCT: uT, uLvDist: TRIM.dist, uLvCloud: TRIM.cloud };
+    // ([pass 2] the albedo and the wrap light lower: pass 1's sheets summed past 1 in the sun and burned to flat white on Ultra's tone map)
+    const ultra = host.qualityKey === 'ultra';
+    const m = new THREE.MeshStandardMaterial({ color: ultra ? '#d9dde3' : '#ececef', roughness: 1, metalness: 0, transparent: true, depthWrite: false, side: THREE.DoubleSide, envMapIntensity: ultra ? .3 : .45 });
+    const uni = { uCT: uT, uLvDist: TRIM.dist, uLvCloud: TRIM.cloud, uFade: { value: fadeTex }, uFadeBox: { value: new THREE.Vector4(x0 - FT * .5, z0 - FT * .5, fw * FT, fh * FT) }, uFadeOn: { value: mapOn ? 1 : 0 } };
     m.onBeforeCompile = (sh) => {
-      sh.uniforms.uCT = uni.uCT; sh.uniforms.uLvDist = uni.uLvDist; sh.uniforms.uLvCloud = uni.uLvCloud;
+      sh.uniforms.uCT = uni.uCT; sh.uniforms.uLvDist = uni.uLvDist; sh.uniforms.uLvCloud = uni.uLvCloud; sh.uniforms.uFade = uni.uFade; sh.uniforms.uFadeBox = uni.uFadeBox; sh.uniforms.uFadeOn = uni.uFadeOn;
       sh.vertexShader = sh.vertexShader.replace(anchor('#include <common>'), '#include <common>\nattribute float aFade; attribute float aLayer; varying float vFade; varying float vLayer; varying vec3 vCW;')
         .replace(anchor('#include <begin_vertex>'), '#include <begin_vertex>\nvFade = aFade; vLayer = aLayer; vCW = (modelMatrix * vec4(transformed, 1.)).xyz;');
-      sh.fragmentShader = sh.fragmentShader.replace(anchor('#include <common>'), `#include <common>\nuniform float uCT, uLvDist; uniform sampler2D uLvCloud; varying float vFade; varying float vLayer; varying vec3 vCW;\n${HASH_GLSL}\nfloat lvCloudDens;`)
+      sh.fragmentShader = sh.fragmentShader.replace(anchor('#include <common>'), `#include <common>\nuniform float uCT, uLvDist, uFadeOn; uniform sampler2D uLvCloud, uFade; uniform vec4 uFadeBox; varying float vFade; varying float vLayer; varying vec3 vCW;\n${HASH_GLSL}\nfloat lvCloudDens;`)
         .replace(anchor('#include <color_fragment>'), `#include <color_fragment>
         {
           vec2 dr = vec2(uCT * (1.1 + vLayer * .45), uCT * (.35 - vLayer * .2));
@@ -554,17 +574,18 @@ export function highModels(ctx) {
           lvCloudDens = smoothstep(.36 + vLayer * .04, .62, n + (billow - .5) * .12);
           diffuseColor.rgb *= .8 + .25 * lvCloudDens + .1 * billow;
           diffuseColor.a = vFade * lvCloudDens * (.9 - vLayer * .12);
+          if (uFadeOn > .5) diffuseColor.a *= texture2D(uFade, (vCW.xz - uFadeBox.xy) / uFadeBox.zw).r;   // (the soft fade round the pillars' feet)
         }`)
         .replace(anchor('#include <lights_fragment_end>'), `#include <lights_fragment_end>
         #if NUM_DIR_LIGHTS > 0
         { // wrap lighting: the sun's colour through the cloud's top (warm when the sun is low), not only N·L
           vec3 Ld = directionalLights[0].direction; float w = .55 + .45 * dot(normal, Ld);
-          reflectedLight.indirectDiffuse += directionalLights[0].color * diffuseColor.rgb * .5 * w;
+          reflectedLight.indirectDiffuse += directionalLights[0].color * diffuseColor.rgb * .3 * w;
           reflectedLight.directSpecular *= 0.;
         }
         #endif`);
     };
-    m.customProgramCacheKey = () => 'lv-cloudsea-2';
+    m.customProgramCacheKey = () => 'lv-cloudsea-3';
     const mesh = new THREE.Mesh(g, m); mesh.name = 'Mer de Nuages'; mesh.renderOrder = 3; mesh.castShadow = false; mesh.receiveShadow = false;
     meshes.push(mesh); host.own?.(g); host.own?.(m);
     tally('cloud sea (own mesh)', idx.length / 3);
