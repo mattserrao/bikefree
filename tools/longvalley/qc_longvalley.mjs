@@ -15,6 +15,10 @@
 //   waterOverWay   no way below the sea (0 m + 0.8) or in the lake
 //   canalLevel     the canal's water (its pounds' levels, longvalley-heroes.json) at least 0.5 m under the towpath
 //                  beside it all along, and under the ground on its far bank (no water over the road or out of its cut)
+//   canalPound     each canal's levels (longvalley-heroes.json) flat between locks, stepping only at a lock (lv_locks) and only by
+//                  that lock's lift; and the water as the canal builder really draws it (cny-landmarks.js canal(), run here
+//                  on the ground grid with recording builders): each pound's surface within 2 cm, so water that follows the
+//                  ground (a regression of the fixed levels) fails
 //   sunContinuity  the ride's day (sun-curve.js, as graph-world.js eases it): no jump in the sun's height or the
 //                  exposure over a 45 km ride, nor when a shortcut shortens the plan halfway
 //
@@ -25,6 +29,7 @@ import { fileURLToPath } from 'node:url';
 import { decodeGraph } from '../../js/graph.js';
 import { parseTerrainGrid } from '../../js/terrain-grid.js';
 import { dayAt, RIDE_DAY, rideFraction } from '../../js/world/toolbox/atmosphere/sun-curve.js';
+import { cnyLandmarkModels } from '../../js/world/toolbox/city/cny-landmarks.js';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 
@@ -43,6 +48,70 @@ export function loadLongValley() {
     return h(i, j) * (1 - a) * (1 - b) + h(i + 1, j) * a * (1 - b) + h(i, j + 1) * (1 - a) * b + h(i + 1, j + 1) * a * b;
   };
   return { json, G, ground, kx, ky };
+}
+
+/**
+ * The canal's pounds (canalPound): `levels` piecewise constant, each step at a lock of lv_locks (a path point within 15 m of
+ * its line) and equal to its lift (hi − lo, from lo), every lock used once; then the real canal builder (cny-landmarks.js
+ * canal()) run on the ground grid, its water quads recorded, and each pound's vertex heights (those nearest a path point of
+ * the pound, more than 8 m from a step) within 2 cm. Returns { pounds: [{ canal, level, n, spread }] } for the report.
+ */
+export function canalPounds({ G, ground, kx, ky, add }) {
+  const H = JSON.parse(readFileSync(ROOT + 'routes/cities/longvalley-heroes.json', 'utf8'));
+  const canals = (H.landmarks || []).filter((l) => l.model === 'canal' && !l.creek && l.levels);
+  const locks = (H.landmarks || []).filter((l) => l.model === 'lv_locks').flatMap((l) => l.locks || []);
+  const o = G.json.origin, m = (la, lo) => ({ x: (lo - o.lon) * kx, z: -(la - o.lat) * ky });
+  const used = new Set(), out = [];
+  if (!canals.length) add('canalPound', 'fail', null, 'no canal with levels in longvalley-heroes.json');
+  for (const c of canals) {
+    const P = c.path.map(([la, lo]) => m(la, lo)), lv = c.levels;
+    if (lv.length !== P.length || lv.some((v) => typeof v !== 'number')) { add('canalPound', 'fail', c.path[0], `${c.label}: ${lv.length} levels for ${P.length} path points`); continue; }
+    const steps = [];
+    for (let i = 1; i < lv.length; i++) {
+      const d = lv[i] - lv[i - 1]; if (Math.abs(d) < 1e-6) continue;
+      const mid = { x: (P[i].x + P[i - 1].x) / 2, z: (P[i].z + P[i - 1].z) / 2 };
+      let best = null;
+      for (const lk of locks) for (const [la, lo] of lk.line) { const q = m(la, lo), dd = Math.hypot(q.x - mid.x, q.z - mid.z); if (!best || dd < best.dd) best = { lk, dd }; }
+      steps.push({ i, at: mid });
+      if (!best || best.dd > 15) add('canalPound', 'fail', c.path[i], `${c.label}: the water steps ${d.toFixed(2)} m at point ${i} with no lock (nearest ${best ? best.dd.toFixed(0) : '–'} m)`);
+      else {
+        used.add(best.lk);
+        if (Math.abs(lv[i - 1] - Math.min(best.lk.lo, best.lk.hi)) > 1e-6 || Math.abs(lv[i] - Math.max(best.lk.lo, best.lk.hi)) > 1e-6 && Math.abs(lv[i] - Math.min(best.lk.lo, best.lk.hi)) > 1e-6
+          || Math.abs(Math.abs(d) - Math.abs(best.lk.hi - best.lk.lo)) > 1e-6) add('canalPound', 'fail', c.path[i], `${c.label}: ${lv[i - 1]} → ${lv[i]} m at ${best.lk.name}, whose lift is ${best.lk.lo} → ${best.lk.hi} m`);
+      }
+    }
+    // the water as drawn: the real builder, recording its quads (Ca: the canal's water; everything else no-ops)
+    const quads = [], rec = { color() { return rec; }, quad(...v) { quads.push(v); }, triangle(...v) { quads.push(v); } };
+    const noop = new Proxy({}, { get: (t, k) => (k === 'set' || k === 'color' ? () => noop : () => {}) });
+    const pts = []; for (const e of G.edges) for (let i = 0; i <= e.n; i += 1) pts.push(m(e.lat[i], e.lon[i]));
+    const grid = new Map(); for (const q of pts) { const k = `${Math.floor(q.x / 20)},${Math.floor(q.z / 20)}`; (grid.get(k) || grid.set(k, []).get(k)).push(q); }
+    const L = {
+      heightAt: (x, z) => ground(o.lat - z / ky, o.lon + x / kx),
+      wayDist: (x, z, r) => { let b = r; const gi = Math.floor(x / 20), gj = Math.floor(z / 20); for (let a = -1; a <= 1; a++) for (let bb = -1; bb <= 1; bb++) for (const q of grid.get(`${gi + a},${gj + bb}`) || []) b = Math.min(b, Math.max(0, Math.hypot(q.x - x, q.z - z) - 2)); return b; },
+      lifeSpots: [],
+    };
+    const M = cnyLandmarkModels({ S: noop, N: noop, glows: [], plan: () => ({}), ground: () => 0, local: m, L, Ca: rec });
+    M.models?.canal ? M.models.canal(c) : M.canal(c);
+    if (!quads.length) { add('canalPound', 'fail', c.path[0], `${c.label}: the builder drew no water`); continue; }
+    // each vertex to its nearest path point's pound (runs of equal level), away from the steps
+    const runOf = new Int32Array(lv.length); for (let i = 1; i < lv.length; i++) runOf[i] = runOf[i - 1] + (lv[i] !== lv[i - 1] ? 1 : 0);
+    const R = new Map();
+    for (const v of quads.flat()) {
+      if (steps.some((st) => Math.hypot(v.x - st.at.x, v.z - st.at.z) < 8)) continue;
+      let bi = 0, bd = Infinity; for (let i = 0; i < P.length; i++) { const d = (P[i].x - v.x) ** 2 + (P[i].z - v.z) ** 2; if (d < bd) { bd = d; bi = i; } }
+      if (bd > 30 * 30) continue;   // (the water run on past the line's ends)
+      const r = runOf[bi]; let e = R.get(r); if (!e) R.set(r, (e = { level: lv[bi], lo: Infinity, hi: -Infinity, n: 0, at: c.path[bi] })); e.lo = Math.min(e.lo, v.y); e.hi = Math.max(e.hi, v.y); e.n++;
+    }
+    for (let r = 0; r <= runOf[lv.length - 1]; r++) {
+      const e = R.get(r);
+      if (!e) { add('canalPound', 'fail', null, `${c.label}: pound ${r + 1} has no water drawn`); continue; }
+      out.push({ canal: c.label, level: e.level, n: e.n, spread: e.hi - e.lo, lo: e.lo, hi: e.hi });
+      if (e.hi - e.lo > .02) add('canalPound', 'fail', e.at, `${c.label}: the pound at ${e.level} m drawn from ${e.lo.toFixed(2)} to ${e.hi.toFixed(2)} m (${((e.hi - e.lo) * 100).toFixed(0)} cm; ≤ 2)`);
+      else if (Math.abs((e.hi + e.lo) / 2 - e.level) > .05) add('canalPound', 'fail', e.at, `${c.label}: the pound drawn at ${e.lo.toFixed(2)} m, its level ${e.level} m`);
+    }
+  }
+  for (const lk of locks) if (!used.has(lk)) add('canalPound', 'fail', lk.line[0], `${lk.name} (${lk.lo} → ${lk.hi} m): no step of the canal's levels at it`);
+  return { pounds: out };
 }
 
 export function runChecks({ writeRails = false } = {}) {
@@ -128,6 +197,9 @@ export function runChecks({ writeRails = false } = {}) {
       if (worstBank < 0) add('canalLevel', 'warn', atBank, `the far bank ${worstBank.toFixed(2)} m under the water`);
     }
   } catch { /* no heroes file yet */ }
+  // [5 Dec] the canal's pounds: the levels, then the water as drawn
+  let pounds = [];
+  try { pounds = canalPounds({ G, ground, kx, ky, add }).pounds; } catch (err) { add('canalPound', 'fail', null, `the canal could not be built here: ${err.message}`); }
   // the rails (the fixer writes them; the check holds the map to them)
   const railPath = ROOT + 'tools/longvalley/rails.json';
   if (writeRails) {
@@ -155,17 +227,18 @@ export function runChecks({ writeRails = false } = {}) {
     if (worstEl > 0.5) add('sunContinuity', 'fail', null, `the sun moved ${worstEl.toFixed(2)}° in one second`);
     if (worstEx > 0.01) add('sunContinuity', 'fail', null, `the exposure moved ${worstEx.toFixed(3)} in one second`);
   }
-  return { findings, rails };
+  return { findings, rails, pounds };
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const args = process.argv.slice(2);
-  const { findings, rails } = runChecks({ writeRails: args.includes('--write-rails') });
+  const { findings, rails, pounds } = runChecks({ writeRails: args.includes('--write-rails') });
   const out = args.includes('--json') ? args[args.indexOf('--json') + 1] : ROOT + 'tools/.cache/qc/longvalley/qc-longvalley.json';
   mkdirSync(out.replace(/[^/]+$/, ''), { recursive: true });
   writeFileSync(out, JSON.stringify(findings, null, 1));
   const by = {}; for (const f of findings) (by[f.check] ||= []).push(f);
   console.log(`Long Valley checks: ${findings.filter((f) => f.severity === 'fail').length} fail, ${findings.filter((f) => f.severity === 'warn').length} warn · ${rails.length} drops needing a parapet`);
+  console.log(`  canal pounds drawn: ${pounds.length}, widest spread ${(Math.max(0, ...pounds.map((p) => p.spread)) * 100).toFixed(1)} cm (${pounds.map((p) => p.level).join(' / ')} m)`);
   for (const [k, list] of Object.entries(by)) { console.log(`  ${k}: ${list.length}`); for (const f of list.slice(0, 4)) console.log(`    ${f.severity} ${f.note}`); }
   // (--write-rails: the fixer, run as a build step — it reports, the build goes on; the check itself fails on any fail)
   process.exit(!args.includes('--write-rails') && findings.some((f) => f.severity === 'fail') ? 1 : 0);

@@ -92,6 +92,7 @@ const aoUpChunk = /* glsl */`
 const atmoChunk = /* glsl */`
   uniform vec4 uAtmo;        // density (1/m), height falloff (1/m), base height (m), strength (0: off)
   uniform vec3 uSunDirW, uSunCol, uHaze, uCamPos;
+  uniform vec2 uAtmoFar;     // [5 Dec] the air thins out from x to y metres (0: off) — a map whose sky dome and horizon ring carry the far haze themselves
   uniform mat4 uInvProj, uCamWorld;
   vec3 atmoWorldDir(vec2 uv) {
     vec4 v = uInvProj * vec4(uv * 2. - 1., 1., 1.); v /= v.w;
@@ -106,6 +107,7 @@ const atmoChunk = /* glsl */`
     float h = abs(dy) > .01 ? (exp(-k * y0) - exp(-k * (y0 + dy))) / (k * dy) : exp(-k * y0);
     float tau = uAtmo.x * dist * clamp(h, 0., 4.);
     float f = (1. - exp(-tau)) * uAtmo.w;
+    if (uAtmoFar.y > 0.) f *= 1. - smoothstep(uAtmoFar.x, uAtmoFar.y, dist);
     float mu = max(dot(dir, uSunDirW), 0.);
     vec3 inscatter = uHaze + uSunCol * (pow(mu, 8.) * .55 + pow(mu, 48.) * .9);
     return mix(col, inscatter, f);
@@ -219,7 +221,7 @@ export const SSR_GLSL = /* glsl */`
     return vec4(0.);
   }`;
 
-const inkUniforms = () => ({ uAtmo: { value: new THREE.Vector4() }, uSunDirW: { value: new THREE.Vector3(0, 1, 0) }, uSunCol: { value: new THREE.Color() }, uHaze: { value: new THREE.Color() }, uCamPos: { value: new THREE.Vector3() }, uInvProj: { value: new THREE.Matrix4() }, uCamWorld: { value: new THREE.Matrix4() }, tShaft: { value: null }, uShaft: { value: 0 }, uAO: { value: new THREE.Vector2() }, uFocal: { value: 1 }, tDepth: { value: null }, uInkTexel: { value: new THREE.Vector2() }, uInk: { value: new THREE.Vector4() }, uInkFar: { value: new THREE.Vector3() }, uNearFar: { value: new THREE.Vector2() }, uSharp: { value: new THREE.Vector3() }, uDither: { value: 1 }, tAO: { value: null }, uAOTexel: { value: new THREE.Vector2() }, uAOOn: { value: 0 }, uPrevVP: { value: new THREE.Matrix4() }, uMB: { value: new THREE.Vector2() } });
+const inkUniforms = () => ({ uAtmo: { value: new THREE.Vector4() }, uAtmoFar: { value: new THREE.Vector2() }, uSunDirW: { value: new THREE.Vector3(0, 1, 0) }, uSunCol: { value: new THREE.Color() }, uHaze: { value: new THREE.Color() }, uCamPos: { value: new THREE.Vector3() }, uInvProj: { value: new THREE.Matrix4() }, uCamWorld: { value: new THREE.Matrix4() }, tShaft: { value: null }, uShaft: { value: 0 }, uAO: { value: new THREE.Vector2() }, uFocal: { value: 1 }, tDepth: { value: null }, uInkTexel: { value: new THREE.Vector2() }, uInk: { value: new THREE.Vector4() }, uInkFar: { value: new THREE.Vector3() }, uNearFar: { value: new THREE.Vector2() }, uSharp: { value: new THREE.Vector3() }, uDither: { value: 1 }, tAO: { value: null }, uAOTexel: { value: new THREE.Vector2() }, uAOOn: { value: 0 }, uPrevVP: { value: new THREE.Matrix4() }, uMB: { value: new THREE.Vector2() } });
 
 const quadVertex = /* glsl */`
   varying vec2 vUv;
@@ -603,6 +605,7 @@ export class PostFX {
       const a = this.atmo;
       u.tDepth.value = target.depthTexture; u.uNearFar.value.set(camera.near, camera.far);
       u.uAtmo.value.set(a.density, a.falloff, a.baseY, a.strength ?? 1);
+      if (u.uAtmoFar) { if (a.farM > 0) u.uAtmoFar.value.set(a.farM * .75, a.farM); else u.uAtmoFar.value.set(0, 0); }
       u.uSunDirW.value.copy(a.sunDir); u.uSunCol.value.copy(a.sunColor); u.uHaze.value.copy(a.haze); u.uCamPos.value.copy(camera.position);
       u.uInvProj.value.copy(camera.projectionMatrixInverse); u.uCamWorld.value.copy(camera.matrixWorld);
     } else if (u.uAtmo) u.uAtmo.value.set(0, 0, 0, 0);

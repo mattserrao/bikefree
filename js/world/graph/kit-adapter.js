@@ -17,7 +17,7 @@ const dryLand = (L, floor) => { const o = Object.create(L); o.heightAt = (x, z) 
 
 /** self: the GraphCity; detailReachM: how far the homes' detail meshes draw (a mesh's userData.reach overrides). */
 export function makeKitAdapter(self, { detailReachM }) {
-  const material = makeFacadeMaterial(self.host.uniforms), group = new THREE.Group();
+  const material = makeFacadeMaterial(self.host.uniforms, { night: self.world.profile?.trims ? (self.host.windowNight || self.host.night) : null }), group = new THREE.Group();
   group.name = 'Buildings (building kit)'; self.host.group.add(group);
   const plans = new Map(), lists = new Map(), extents = new Map(), details = [];
   // the houses' close detail, per 120 m cell: built when the camera comes within reach, dropped past it (user, 23 Nov:

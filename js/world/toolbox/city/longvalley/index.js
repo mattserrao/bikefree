@@ -16,13 +16,21 @@ import { coastModels } from './coast.js';
 import { valleyModels } from './valley.js';
 import { highModels } from './high.js';
 import { commonModels } from './common.js';
+import { horizonModels } from './horizon.js';
+import { setTrim } from '../../materials/lv-trim.js';
 
 export function longvalleyLandmarkModels(ctx) {
-  const parts = [commonModels, coastModels, valleyModels, highModels].map((f) => { try { return f(ctx); } catch (err) { console.warn(`Long Valley landmarks: ${err.message}`); return { models: {} }; } });
+  const parts = [commonModels, coastModels, valleyModels, highModels, horizonModels].map((f) => { try { return f(ctx); } catch (err) { console.warn(`Long Valley landmarks: ${err.message}`); return { models: {} }; } });
+  // ([4 Dec] each model starts and ends on plain: a trim cell set in one landmark never leaks into the next one's pieces)
+  const models = Object.fromEntries(Object.entries(Object.assign({}, ...parts.map((p) => p.models))).map(([k, f]) => [k, (l) => { setTrim(ctx.S, null); try { return f(l); } finally { setTrim(ctx.S, null); } }]));
   return {
-    models: Object.assign({}, ...parts.map((p) => p.models)),
+    models,
     finish() { for (const p of parts) p.finish?.(); },
     tick(time, dt) { for (const p of parts) p.tick?.(time, dt); },
     setNight(v) { for (const p of parts) p.setNight?.(v); },
+    /** [pass 3] a mid-ride tier switch: the pillars' reach (LODs and impostors) for the new tier. */
+    setTier(key) { for (const p of parts) p.setTier?.(key); },
+    /** [pass 3] write the instanced pillars for this camera now (a still or a jump; the frame loop does it from tick). */
+    refresh(camera) { for (const p of parts) p.refresh?.(camera); },
   };
 }

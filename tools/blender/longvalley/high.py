@@ -137,6 +137,25 @@ def kom():
     return objs
 
 
+def fort_tint(seed):
+    """[pass 2] The fort read as plain grey at 70 m: big courses (1.7 m blocks in 0.85 m rows, each its own grey, some pale where a face
+    was broken fresh, some dark and sooty), a wet-dark foot, lichen blotches (ochre, grey-green) in patches of a few metres."""
+    base = K.rgb(GRANITE)
+    def f(co, n):
+        row = math.floor(co.z / .85); blk = math.floor((co.x + co.y) / 1.7 + (row % 2) * .5)
+        h = (math.sin(row * 12.9 + blk * 78.2 + seed) * 43758.5) % 1
+        k = .72 + .55 * h
+        if h > .9: k *= 1.18       # a fresh-broken pale block
+        if h < .1: k *= .72        # sooty
+        patch = (math.sin(co.x * .55 + seed) * math.sin(co.y * .47 + co.z * .3) + 1) / 2
+        c = [b * k for b in base]
+        if patch > .72: c = [c[0] * .8 + .56 * .2, c[1] * .8 + .6 * .2, c[2] * .8 + .35 * .2]   # grey-green lichen
+        elif patch < .12: c = [c[0] * .8 + .62 * .2, c[1] * .8 + .5 * .2, c[2] * .8 + .2 * .2]   # ochre
+        if co.z < 1.2: c = [x * .8 for x in c]
+        return tuple(c)
+    return f
+
+
 def fort():
     random.seed(7)
     objs = []
@@ -184,8 +203,8 @@ def fort():
     for o in objs:
         if o.name.startswith(('curtain', 'turret', 'keep', 'jamb')):
             K.subdivide(o, 1 if o.name.startswith('curtain') else 2, simple=True); K.displace(o, .12, 1.4, seed=hash(o.name) % 50)
-            K.tint_by(o, stone_tint(GRANITE, var=.12, seed=len(o.name)))
-            K.dirt(o, .5)
+            K.tint_by(o, fort_tint(len(o.name)))
+            K.dirt(o, .55)
         if o.name.startswith('curtain') or o.name.startswith('keep'):
             # ivy and moss low on the walls
             me = o.data; col = me.color_attributes.get('Col')
@@ -217,4 +236,5 @@ def pine():
 if __name__ == '__main__':
     K.reset()
     assets = {'lv_portal': portal(), 'lv_anchor': anchor(), 'lv_sign': sign(), 'lv_kom': kom(), 'lv_fort': fort(), 'lv_pine': pine()}
-    K.export('models/longvalley/high.json', assets, lods=(1.0, .35, .1), note='Long Valley high country (tools/blender/longvalley/high.py)')
+    K.export('models/longvalley/high.json', assets, lods=(1.0, .35, .1), note='Long Valley high country (tools/blender/longvalley/high.py)',
+             granite_as={'lv_fort': 'lichen', 'lv_portal': 'ashlar', 'lv_anchor': 'ashlar'})
