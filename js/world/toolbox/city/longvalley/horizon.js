@@ -3,65 +3,79 @@
 // middle and near range's coverage, periodic round the ring). Tinted from the scene's fog colour (so it follows the sun and the
 // night with the sky's own horizon), the far range most into the haze. Nothing is built on Light (phones) or before the sheet's
 // textures have arrived (the ring is invisible until then).
+// [pass 3] (1) The ring's colours are authored as display values and now go out through the colour-space chunk (as linear, encoded
+// on the canvas): before, Balanced drew them raw and the post pass (High, Ultra) encoded them again, brightening the ranges into
+// the haze, so on Ultra the far ranges nearly vanished. Every tier now gives the same picture (uBoost 1 on all). (2) The open sea:
+// a mask per bearing (128 bins) of where the terrain is sea out to the ring's radius, resampled as the camera moves, not an endless
+// line through the coast: ranges stay out of real sea sectors only, and the sea's far edge is one thin, cool horizon line at the true
+// sea horizon for the camera's height (the ring drops with a high camera so the line is always inside it).
 import * as THREE from '../../../../../vendor/three.js';
 import { TRIM } from '../../materials/lv-trim.js';
 
 export function horizonModels(ctx) {
-  const { host, local } = ctx;
+  const { host, local, L } = ctx;
   let mesh = null;
-  // [pass 2] The open sea: the coast runs NW to SE from the lighthouse to the cliffs and the sea lies on its SW side — a ring point over
-  // the sea (the half-plane beyond that line, taken at the ring's own radius from the camera) gets no ranges, a sea band instead.
-  // So near the coast the west and south-west horizon is open water; from inland (the high country) the ring's points stay over land.
-  const A = local(44.298643, -3.5136813), B = local(44.2791931, -3.4874484), land = local(44.31, -3.45);
-  let nx = -(B.z - A.z), nz = B.x - A.x; const nl = Math.hypot(nx, nz) || 1; nx /= nl; nz /= nl;
-  if ((land.x - A.x) * nx + (land.z - A.z) * nz > 0) { nx = -nx; nz = -nz; }   // (pointing away from the land)
-  const coast = { x: A.x, z: A.z, nx, nz };
+  const R = 7400, HM = 800, NB = 128, SEA_TOP = 1.2;
+  const mask = new Uint8Array(NB), maskTex = new THREE.DataTexture(mask, NB, 1, THREE.RedFormat);
+  maskTex.minFilter = maskTex.magFilter = THREE.LinearFilter; maskTex.wrapS = THREE.RepeatWrapping; maskTex.needsUpdate = true;
+  let at = { x: 1e9, z: 1e9 };
+  // the sea along each bearing: the share of the samples out to the ring's radius (at 1.2, 2.4, 3.6, 4.8, 6, 7.4 km) that are open sea
+  // (terrain under the sea's top; beyond the grid the edge's height holds, and the western edge is water)
+  const sampleMask = (cx, cz) => {
+    for (let i = 0; i < NB; i++) {
+      const th = (i + .5) / NB * Math.PI * 2, sx = Math.sin(th), sz = Math.cos(th);
+      let n = 0; for (let k = 1; k <= 6; k++) { const d = k < 6 ? k * 1200 : R; if ((L.heightAt(cx + sx * d, cz + sz * d) ?? 99) < SEA_TOP) n++; }
+      mask[i] = n >= 5 ? 255 : n >= 3 ? Math.round((n - 2) / 3 * 255) : 0;
+    }
+    maskTex.needsUpdate = true;
+  };
+  void local;
   return {
     models: {},
     finish() {
       if (host.qualityKey === 'low' || !host.profile?.trims) return;
-      const R = 7400, Hm = 460, g = new THREE.CylinderGeometry(R, R, Hm, 96, 1, true);
-      g.translate(0, Hm / 2, 0);
+      const g = new THREE.CylinderGeometry(R, R, HM, 96, 1, true);
+      g.translate(0, HM / 2, 0);
       const m = new THREE.ShaderMaterial({
         transparent: true, depthWrite: false, side: THREE.BackSide, fog: false,
-        uniforms: { uRidge: TRIM.ridge, uOn: TRIM.dist, uFog: { value: new THREE.Color('#9fb4c4') }, uLum: { value: 1 }, uCam: { value: new THREE.Vector2() }, uCoast: { value: new THREE.Vector4(coast.x, coast.z, coast.nx, coast.nz) }, uBoost: { value: host.qualityKey === 'ultra' ? 1.25 : 1 } },
+        uniforms: { uRidge: TRIM.ridge, uOn: TRIM.dist, uFog: { value: new THREE.Color('#9fb4c4') }, uLum: { value: 1 }, uSea: { value: maskTex }, uD: { value: 140 }, uCamH: { value: 80 } },
         vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
-        fragmentShader: `uniform sampler2D uRidge; uniform float uOn, uLum, uBoost; uniform vec3 uFog; uniform vec2 uCam; uniform vec4 uCoast; varying vec2 vUv;
+        fragmentShader: `uniform sampler2D uRidge, uSea; uniform float uOn, uLum, uD, uCamH; uniform vec3 uFog; varying vec2 vUv;
           void main(){
             if (uOn < .5) discard;
-            vec3 c = texture2D(uRidge, vec2(vUv.x * 2., 1. - vUv.y)).rgb;   // (twice round: a finer skyline)
-            // [pass 2] over the sea: the ring point's side of the coast line (u 0 = +z south, .25 = +x east: x = sin, z = cos)
-            float th = vUv.x * 6.2831853;
-            vec2 P = uCam + 7400. * vec2(sin(th), cos(th));
-            float sea = smoothstep(-300., 1200., dot(P - uCoast.xy, uCoast.zw));
+            float lum0 = dot(uFog, vec3(.3, .55, .15));
+            float hrel = ${HM.toFixed(1)} * vUv.y - uD;                       // metres above the camera's own horizontal, at the ring
+            float rv = (hrel + 140.) / 460.;                                  // the ranges' own frame (the ring as it was: 140 m under the camera, 460 m tall)
+            float sea = texture2D(uSea, vec2(vUv.x, .5)).r;
+            vec3 c = rv > 0. && rv < 1. ? texture2D(uRidge, vec2(vUv.x * 2., 1. - rv)).rgb : vec3(0.);   // (twice round: a finer skyline)
             c *= 1. - sea;
-            if (sea > .01 && vUv.y < .33) {
-              // the open sea's far band: the haze a touch bluer, soft at both edges (no hard stripe: the water's own far colour is the haze), up into the sky
-              float lum0 = dot(uFog, vec3(.3, .55, .15));
-              vec3 sc = mix(uFog, vec3(.2, .36, .5) * max(lum0, .09), .16);
-              float edge = smoothstep(.0, .035, vUv.y) * (1. - smoothstep(.12, .3, vUv.y));
-              gl_FragColor = vec4(sc * uLum, sea * edge * .42);
-              return;
-            }
-            // far range lightest (nearest the fog), near range darkest; each layer drawn over the one behind it
-            float lum = dot(uFog, vec3(.3, .55, .15));
-            vec3 blue = vec3(.34, .46, .64) * max(lum, .08);
+            // the open sea's far edge: ONE thin, cool line where the water meets the sky (at the sea level's own dip for this camera height), nothing else
+            float dh = hrel + uCamH;
+            float line = sea * exp(-dh * dh / (2. * 14. * 14.));
             vec3 col = uFog; float a = 0.;
-            col = mix(col, mix(uFog, blue, min(.28 * uBoost, .9)), c.r); a = max(a, min(c.r * .8 * uBoost, 1.));
-            col = mix(col, mix(uFog, blue, min(.5 * uBoost, .95)), c.g);  a = max(a, min(c.g * .88 * uBoost, 1.));
-            col = mix(col, mix(uFog, blue, min(.75 * uBoost, 1.)), c.b); a = max(a, min(c.b * .92 * uBoost, 1.));
+            // far range lightest (nearest the fog), near range darkest; each layer drawn over the one behind it
+            vec3 blue = vec3(.34, .46, .64) * max(lum0, .08);
+            col = mix(col, mix(uFog, blue, .28), c.r); a = max(a, min(c.r * .8, 1.));
+            col = mix(col, mix(uFog, blue, .5), c.g);  a = max(a, min(c.g * .88, 1.));
+            col = mix(col, mix(uFog, blue, .75), c.b); a = max(a, min(c.b * .92, 1.));
+            vec3 sc = mix(uFog, vec3(.22, .4, .58) * max(lum0, .1), .6);
+            col = mix(col, sc, line); a = max(a, line * .6);
             if (a < .01) discard;
-            gl_FragColor = vec4(col * uLum, a);
+            // (authored as display values: out as linear, so the canvas and the post pass's linear target both give the same colours)
+            gl_FragColor = vec4(pow(col * uLum, vec3(2.2)), a);
+            #include <colorspace_fragment>
           }`,
       });
       mesh = new THREE.Mesh(g, m);
       mesh.renderOrder = -2; mesh.frustumCulled = false;
       mesh.onBeforeRender = (renderer, scene, camera) => {
-        mesh.position.set(camera.position.x, camera.position.y - 140, camera.position.z);
+        const camH = Math.max(1, camera.position.y - .35), D = Math.max(140, camH + 70);   // (a high camera: the ring lower, its ranges at the same angles)
+        mesh.position.set(camera.position.x, camera.position.y - D, camera.position.z);
+        m.uniforms.uD.value = D; m.uniforms.uCamH.value = camH;
         if (scene.fog) m.uniforms.uFog.value.copy(scene.fog.color);
-        m.uniforms.uCam.value.set(camera.position.x, camera.position.z);
+        if (Math.hypot(camera.position.x - at.x, camera.position.z - at.z) > 150) { at = { x: camera.position.x, z: camera.position.z }; sampleMask(at.x, at.z); }
       };
-      host.group.add(mesh); host.own?.(g); host.own?.(m);
+      host.group.add(mesh); host.own?.(g); host.own?.(m); host.own?.(maskTex);
     },
     setNight(v) { if (mesh) mesh.material.uniforms.uLum.value = 1 - .45 * v; },
   };
