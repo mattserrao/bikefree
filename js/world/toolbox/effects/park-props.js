@@ -62,7 +62,7 @@ export const parkProps = {
             for (let s = Math.ceil(a / every) * every; s < b; s += every) {
               if (s < 26 || s > len - 26 || deck[Math.floor(s / 10)]) { first = true; continue; }
               if (vnoise(s / 70, seed) > rows + .5 - .5) { first = true; continue; }
-              const q = curvePoint(e, s / 10), o = half + 1.25, x = q.x + q.dz * side * o, z = q.z - q.dx * side * o;
+              const q = curvePoint(e, s / 10), o = half + 1.75, x = q.x + q.dz * side * o, z = q.z - q.dx * side * o;   // (the seat's front 1.4 m off the curb: clear of the verge's edge-lip probe)
               if (nearX(q, 14) || wet(x, z) || !clearOfWays(x, z, .9)) { first = true; continue; }
               const y = world.surfaceH(x, z), yaw = Math.atan2(-q.dz * side, q.dx * side);   // (its seat's front toward the drive)
               add('nyc_bench', x, y - .02, z, yaw, 1, 1, .92 + hash(s * .7 + seed) * .14); stats.benches++;
