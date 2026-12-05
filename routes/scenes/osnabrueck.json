@@ -173,6 +173,24 @@
       "lon": 8.0412973
     },
     {
+      "model": "os_hbf_front",
+      "name": "Hauptbahnhof front: Parkhaus, canopies, taxi rank, bike racks",
+      "lat": 52.27225,
+      "lon": 8.0599
+    },
+    {
+      "model": "os_garden_plus",
+      "name": "Schlossgarten: POLA-style redesign, planting, play lawn",
+      "lat": 52.2708909,
+      "lon": 8.0441745
+    },
+    {
+      "model": "os_works_east",
+      "name": "TSG 07 Burg Gretesch pitch, Belmer Bach banks, Bornheide edge",
+      "lat": 52.2704,
+      "lon": 8.1196
+    },
+    {
       "model": "os_dressing",
       "name": "Altstadt street dressing",
       "lat": 52.27712,
@@ -538,6 +556,7 @@
     "positionM": 0,
     "camera": "chase"
   },
+  "extrasFile": "routes/scenes/osnabrueck-extras.json",
   "terrainGridFile": "routes/scenes/osnabrueck-terrain.grid.bin.gz",
   "cityData": "routes/scenes/osnabrueck-city.json",
   "cityLod": {
@@ -1801,6 +1820,8 @@
     "engine": {
       "note": "[osn-v3] owner, 3 Dec 2026: the town trees as the lake's (grown models near the ride, cards beyond: town-trees.js), the closest existing forms. The mix follows the 120 OSM trees in the map's box tagged with a genus (Tilia ~50 %, Aesculus ~17 %, Carpinus/Fagus ~11 %, Betula ~6 %, Quercus ~6 %, Acer, Platanus): lime as elm (a tall broad crown, clear yellow), horse chestnut and hornbeam as beech (a broad dome, golden-bronze), oak as red oak, maple as sugar maple, plane and birch as themselves; scatter: the scene's scattered trees (vegetation.trees) grown the same way, so no old-style tree is left in town",
       "mix": {
+        "willow": 0,
+        "blackcherry": 0,
         "elm": 12,
         "beech": 7,
         "birch": 2,

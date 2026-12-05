@@ -1512,7 +1512,7 @@ export class CityScene {
       for (const d of this.dressTrees || []) {
         const s = .34 + .12 * hash(d.seed * 3.1), hh = d.y ?? this.landscape.heightAt(d.x, d.z) - .12;
         this.treeTrunks.push(d.x, d.z);
-        this.engineTrees.push({ x: d.x, y: hh, z: d.z, sp: 'tt_elm', v: hash(d.seed * 7.7) < .7 ? 1 : 2, s, sy: s * .82, rot: hash(d.seed) * 6.283, ruled: true, near: true });
+        this.engineTrees.push({ x: d.x, y: hh, z: d.z, sp: d.sp || 'tt_elm', v: hash(d.seed * 7.7) < .7 ? 1 : 2, s: d.s ?? s, sy: (d.s ?? s) * (d.sp ? 1 : .82), rot: hash(d.seed) * 6.283, ruled: true, near: d.near ?? true });   // [osn pass 4] d.sp / d.s / d.near: the garden's and the Bach's trees (osnabrueck/extras*.js)
       }
     }
     const roomAt = (x, z, r) => !this.buildingNear(x, z, r) && !this.heroes?.covers?.(x, z, r);
