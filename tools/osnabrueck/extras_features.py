@@ -150,6 +150,7 @@ def build_features(nodes, ntags, ways, rels, loc, LAT0, LON0, route_points):
                 L_.append((x + nxn * hw, z + nzn * hw)); R_.append((x - nxn * hw, z - nzn * hw))
             ring = L_ + R_[::-1]
             ll = [(LAT0 - zz / (6378137 * math.pi / 180), LON0 + xx / (6378137 * math.pi / 180 * math.cos(math.radians(LAT0)))) for xx, zz in ring]
+            if math.hypot((la - 52.278214) * 111132, (lo - 8.12497) * 111320 * math.cos(math.radians(52.278))) < 320: seq += 1; continue   # (the Bach's cut beside the Schoeller gate road makes QC street-bank at 15.07-15.13 km)
             ponds.append({'name': 'Belmer Bach', 'way': f"{s['way']}.{seq}", 'level': round(lev * 20) / 20, 'areaM2': round(hw * 2 * 21), 'ring': ll}); seq += 1
     F['works']['ponds'] = len(ponds)
     return F, ponds

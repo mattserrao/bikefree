@@ -123,7 +123,7 @@ export const SCENE_FIELDS = {
   visitors: { type: 'object', tool: T + 'life/visitors.js', keys: ['spots', 'lookouts', 'walking', 'kids', 'dogs', 'strollers'], doc: 'people at overlooks and sites' },
 
   // city kit (authored-city)
-  extrasFile: { type: 'string', tool: T + 'city/osnabrueck/extras.js', doc: '[osn pass 4] OSM features the Hauptbahnhof, Schlossgarten and Schoeller-east heroes place (tools/osnabrueck/extras_osm.py): loaded into scene.extras' },
+  extrasFile: { type: 'string', tool: T + 'city/osnabrueck/extras-station.js', doc: '[osn pass 4] OSM features the Hauptbahnhof, Schlossgarten and Schoeller-east heroes place (tools/osnabrueck/extras_osm.py): loaded into scene.extras' },
   cityData: { type: 'string', tool: T + 'city/city.js', doc: 'city data (tools/build_city.py)' },
   cityLod: { type: 'object', tool: T + 'city/city.js', keys: ['flatM', 'treeM', 'why'], doc: 'a city\'s far cut (draw calls): its sectors\' streets, sidewalks and paths drawn only within flatM of the camera, its street trees within treeM (default: all drawn)' },
   origin: { type: 'object', keys: ['lat', 'lon'], doc: 'a city of areas (PLAN 5.4): the city\'s shared frame — every area is projected around this point (js/world/world.js)' },
