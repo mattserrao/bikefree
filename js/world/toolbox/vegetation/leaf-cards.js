@@ -47,7 +47,10 @@ export function cardGeometry(C) {
 }
 
 /** The vertex code: a card opened in view space about its centre (after the instance and the model-view transform). */
-export const CARD_PARS = 'attribute vec4 aCard;';
+export const CARD_PARS = 'attribute vec4 aCard; uniform float uLeafNear;';
+/** [nyc-detail 5 Dec] Near cards fade out: with uLeafNear.value = 1 (a map profile's nearCardFade — NYC) a clump centre inside
+ *  ~6 m of the camera shrinks to nothing, so a crown overhead is no longer one solid flat pane (shots B, K). 0: unchanged. */
+export const LEAF_NEAR = { value: 0 };
 export const CARD_OPEN = /* glsl */`
   {
     #ifdef USE_INSTANCING
@@ -56,7 +59,7 @@ export const CARD_OPEN = /* glsl */`
     float lcS = 1.;
     #endif
     float lcC = cos(aCard.z), lcN = sin(aCard.z);
-    vec2 lcO = mat2(lcC, lcN, -lcN, lcC) * aCard.xy * lcS;
+    vec2 lcO = mat2(lcC, lcN, -lcN, lcC) * aCard.xy * lcS * mix(1., smoothstep(1.8, 6.5, length(mvPosition.xyz)), uLeafNear);
     if (aCard.w > .5) {
       // upright: across the view, its y to world up (in view space)
       vec3 lcU = normalize((viewMatrix * vec4(0., 1., 0., 0.)).xyz), lcR = normalize(cross(lcU, vec3(0., 0., 1.)));
@@ -72,6 +75,7 @@ export function billboardLeaves(m) {
   const prev = m.onBeforeCompile, prevKey = m.customProgramCacheKey ? m.customProgramCacheKey() : '';
   m.onBeforeCompile = (shader, r) => {
     prev?.call(m, shader, r);
+    shader.uniforms.uLeafNear = LEAF_NEAR;
     shader.vertexShader = shader.vertexShader.replace(anchor('#include <common>'), `#include <common>\n${CARD_PARS}`)
       .replace(anchor('#include <project_vertex>'), `#include <project_vertex>\n${CARD_OPEN}`);
   };

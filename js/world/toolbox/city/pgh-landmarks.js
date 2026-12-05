@@ -344,7 +344,7 @@ export function buildPghLandmarks(host, data) {
   Object.assign(M, cnyLandmarkModels({ S, N, glows, plan, ground, local, L, Wa, Ca }));
   Object.assign(M, skanLandmarkModels({ S, N, glows, plan, ground, local, L, Wa }));
   for (const [k, f] of Object.entries(nycLandmarkModels({ S, N, glows, plan, ground, local, L, Wa }))) M[`nyc_${k}`] = f;   // (prefixed: PGH has its own obelisk, statue, reservoir…)
-  for (const [k, f] of Object.entries(nycDetailModels({ local, L, host }))) M[`nyc_${k}`] = f;   // (nyc_sk: the named skyline's Blender models)
+  for (const [k, f] of Object.entries(nycDetailModels({ S, local, L, host }))) M[`nyc_${k}`] = f;   // (nyc_sk: the named skyline's Blender models)
   const ow = outwestLandmarkModels({ S, glows, local, L, host });
   Object.assign(M, ow.models);
   const lv = longvalleyLandmarkModels({ S, glows, local, L, host });
@@ -361,7 +361,7 @@ export function buildPghLandmarks(host, data) {
       for (const e of L.edges) for (let i = 0; i < e.x.length; i++) { const d = Math.hypot(e.x[i] - c.x, e.z[i] - c.z); if (d > 25 && d < 160 && (!best || d < best.d)) best = { d, x: e.x[i], z: e.z[i] }; }
       if (best) for (let t = .06; t <= .88; t += .04) host.addKeepOut(best.x + (c.x - best.x) * t, best.z + (c.z - best.z) * t, 4);
     }
-    try { f(l); made++; if (L.qc && !/lawn|reservoir|view|conservatory|nyc_sk/.test(l.model) && l.center) { const c = local(l.center[0], l.center[1]); L.qc.views.push({ x: c.x, z: c.z, name: l.label }); if (/bowbridge|gapstow/.test(l.model)) L.qc.bridges.push({ x: c.x, z: c.z, name: l.label, onWay: !!L.qc.onWay?.includes(l.label) }); } } catch (err) { console.warn(`PGH landmark ${l.label}: ${err.message}`); }
+    try { f(l); made++; if (L.qc && !/lawn|reservoir|view|conservatory|nyc_sk|nyc_cover|nyc_museum/.test(l.model) && l.center) { const c = local(l.center[0], l.center[1]); L.qc.views.push({ x: c.x, z: c.z, name: l.label }); if (/bowbridge|gapstow/.test(l.model)) L.qc.bridges.push({ x: c.x, z: c.z, name: l.label, onWay: !!L.qc.onWay?.includes(l.label) }); } } catch (err) { console.warn(`PGH landmark ${l.label}: ${err.message}`); }
   }
 
   ow.finish();   // (the red rock's own meshes, one per landmark)

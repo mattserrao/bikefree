@@ -189,7 +189,7 @@ function grow(seed, o, lod, turn, lodScale = 1) {
     if (keep.length >= clusters.length * .65) { clusters.length = 0; clusters.push(...keep); }
   }
   // one tree turns one way (a maple orange, its neighbour red), the top and outside first
-  const hue = o.fall[Math.floor(rand() * o.fall.length)], hue2 = o.fall[Math.floor(rand() * o.fall.length)];
+  const hue = muteFall(o.fall[Math.floor(rand() * o.fall.length)]), hue2 = muteFall(o.fall[Math.floor(rand() * o.fall.length)]);
   const colourAt = (p, limb = -1) => {
     const out = Math.min(1, Math.hypot((p.x - cc.x) / rad, (p.y - cc.y) / radY, (p.z - cc.z) / rad));
     const g = o.greens[Math.floor(rand() * o.greens.length)], u = rand(), top = (p.y - cc.y) / radY;
@@ -922,10 +922,20 @@ function redRock(seed, w, h) {
 
 /** [leaf colour by limb] on while a kit with `limbColour` is being grown (grow reads it): the fall maps (CNY, SKAN, NYC). */
 let LIMB_COLOUR = false;
+/** [nyc-detail 5 Dec] on while a kit with `fallMute` is grown (NYC, early fall; the render grade amplifies saturation): every fall colour drawn
+ *  toward gold and gentler — a red leaf goes burnt orange, an orange one amber — so no crown reads pure red. Off: the colours as authored. */
+let FALL_MUTE = false;
+const _mc = new THREE.Color(), _hsl = {};
+function muteFall(hex) {
+  if (!FALL_MUTE) return hex;
+  _mc.set(hex).getHSL(_hsl);
+  const h = _hsl.h < .16 ? _hsl.h + (.115 - _hsl.h) * .6 : _hsl.h;   // (reds and oranges, 0–58°, drawn toward 41° gold; the yellows stay)
+  return '#' + _mc.setHSL(h, _hsl.s * .66, Math.min(.62, _hsl.l * 1.04 + .02)).getHexString();
+}
 
-export function makeUpstateTrees({ oldGrowth = false, park = false, bushes = false, desert = false, only = null, limbColour = false, shapes = true, summer = false } = {}) {
-  LIMB_COLOUR = !!limbColour;
-  try { return makeKit({ oldGrowth, park, bushes, desert, only, shapes, summer }); } finally { LIMB_COLOUR = false; }
+export function makeUpstateTrees({ oldGrowth = false, park = false, bushes = false, desert = false, only = null, limbColour = false, shapes = true, summer = false, fallMute = false } = {}) {
+  LIMB_COLOUR = !!limbColour; FALL_MUTE = !!fallMute;
+  try { return makeKit({ oldGrowth, park, bushes, desert, only, shapes, summer }); } finally { LIMB_COLOUR = false; FALL_MUTE = false; }
 }
 
 /** shapes: the main hardwoods in SHAPES forms (false: one each — phones, whose atlas memory is a quarter of a laptop's). */

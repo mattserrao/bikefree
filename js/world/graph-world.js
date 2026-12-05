@@ -55,6 +55,7 @@ import { ShaderWarmer } from './toolbox/core/shader-warm.js';
 import { runSlice } from './toolbox/core/jobs.js';
 import { installEffects } from './toolbox/effects/index.js';
 import { mapProfile } from './toolbox/map-profile.js';
+import { LEAF_NEAR } from './toolbox/vegetation/leaf-cards.js';   // [nyc-detail 5 Dec] profile.nearCardFade
 import { makeParkMaterial } from './toolbox/materials/park-surfaces.js';
 import { makeMasonryMaterial } from './toolbox/materials/stonework.js';
 
@@ -268,6 +269,7 @@ export class GraphWorld {
     this.json = this.G.json;
     // the map's rules, from its data (toolbox/map-profile.js: CNY's and SKAN's are the defaults; PGH pins "city")
     this.profile = mapProfile(this.json);
+    LEAF_NEAR.value = this.profile.nearCardFade ? 1 : 0;   // (NYC: leaf clumps within ~6 m of the camera shrink away — no solid panes under a crown)
     this.def = resolveMapDefinition({ kind: 'graph', json: this.json });   // [map-definition] the one shape every map resolves to
     this.rural = this.profile.dressing === 'country';   // (countryside dressing: graph-city.js)
     this.log = opts.log || (() => {});

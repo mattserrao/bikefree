@@ -5,8 +5,9 @@
 // Each is a landmark entry { model, sk, center, ring } in routes/cities/nyc-heroes.json (tools/nyc_detail.py); the ring hides
 // the OSM shells under it (graph-city _landmarkCover). Quality: Light (low) draws the skyline's LOD 1 only.
 import * as THREE from '../../../../vendor/three.js';
+import { appendKit, placeAt } from './kit-loader.js';
 
-export function nycDetailModels({ local, L, host }) {
+export function nycDetailModels({ S, local, L, host }) {
   const textures = new Map();
   const atlasOf = (path) => {
     if (textures.has(path)) return textures.get(path);
@@ -26,6 +27,14 @@ export function nycDetailModels({ local, L, host }) {
   };
   const low = host.world?.qualityKey === 'low' || host.qualityKey === 'low';
   return {
+    // a museum: the Blender model's vertex-colour mesh merged into the landmarks' one solid draw, on its outline's middle
+    museum(l) {
+      const g = host.kits?.get(l.asset); if (!g) return;
+      const c = local(l.center[0], l.center[1]); let lo = Infinity;
+      for (const [a, o] of l.ring || []) { const q = local(a, o); lo = Math.min(lo, L.heightAt(q.x, q.z)); }
+      appendKit(S, g, placeAt(c.x, (Number.isFinite(lo) ? lo : L.heightAt(c.x, c.z)) - .3, c.z, 0, 1));
+    },
+    cover() {},   // (a ring only: graph-city hides the OSM shell under it)
     sk(l) {
       const kits = host.kits, g0 = kits?.get(`sk_${l.sk}`);
       if (!g0) return;

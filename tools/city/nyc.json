@@ -4,7 +4,7 @@
   "roads": "city",
   "dressing": "city",
   "life": "park",
-  "season": "peak-fall",
+  "season": "early-fall",
   "cars": false,
   "openLawns": true,
   "parkTrees": true,
@@ -220,7 +220,26 @@
   "sun": {
    "elev": 27,
    "az": 228
-  }
+  },
+  "frontRow": {
+   "reachM": 70,
+   "minH": 18,
+   "maxH": 170,
+   "cornice": 5
+  },
+  "nearCardFade": true,
+  "fallCap": {
+   "max": 1,
+   "gold": [
+    "elm",
+    "beech",
+    "whiteash",
+    "plane",
+    "birch",
+    "willow"
+   ]
+  },
+  "fallMute": true
  },
  "id": "nyc",
  "name": "NYC",

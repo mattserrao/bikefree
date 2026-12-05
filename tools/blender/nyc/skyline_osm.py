@@ -13,7 +13,7 @@ lat0, lon0 = idx['origin']; U = idx['unit']
 PICK = {   # id: (lat, lon of the outline's middle, name or None, min height, min area m2)
     'dakota': (40.77674, -73.97618, 'The Dakota'), 'san_remo': (40.77804, -73.97522, 'The San Remo'), 'beresford': (40.78260, -73.97195, 'The Beresford'),
     'eldorado': (40.78841, -73.96776, 'El Dorado'), 'gm': (40.76356, -73.97231, None), 'dbc_podium': (40.76817, -73.98267, 'Deutsche Bank Center'),
-    'met_ne': (40.7794, -73.9632, None),
+    'met': (40.77955, -73.96371, None), 'gugg_rot': (40.78292, -73.95897, None), 'gugg_tower': (40.78351, -73.95859, None),
 }
 out = {}
 ky = 111000.0; kx = 111000.0 * math.cos(math.radians(40.77))

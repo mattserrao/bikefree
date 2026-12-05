@@ -48,14 +48,14 @@ test('NYC\'s waters are ring pools (the Reservoir, the Lake, the Harlem Meer, th
 test('NYC\'s landmarks: the park\'s own models, each with a place, and the wall with its entrances', () => {
   const models = new Set(heroes.landmarks.map((l) => l.model));
   for (const m of ['bethesda', 'bowbridge', 'boathouse', 'belvedere', 'reservoir', 'gapstow', 'wollman', 'carousel', 'imagine', 'obelisk', 'conservatory', 'columbus']) assert.ok(models.has(`nyc_${m}`), m);
-  for (const l of heroes.landmarks) assert.ok(l.center && inside(l.center[0], l.center[1], ring.map(([a, o]) => [a, o])) || /Columbus|Maine|Pulitzer/.test(l.label), `${l.label} in the park`);
+  for (const l of heroes.landmarks) assert.ok(l.center && inside(l.center[0], l.center[1], ring.map(([a, o]) => [a, o])) || /Columbus|Maine|Pulitzer/.test(l.label) || /^nyc_(sk|museum|cover)$/.test(l.model), `${l.label} in the park`);
   assert.ok(heroes.park.gates.length > 40, 'the entrances');
   assert.ok(heroes.park.outline.length >= 20);
 });
 
-test('NYC\'s profile: the park in peak fall, no cars, open lawns, park life', () => {
+test('NYC\'s profile: the park in early fall, no cars, open lawns, park life', () => {
   const p = mapProfile(json);
-  assert.equal(p.season, 'peak-fall'); assert.equal(p.cars, false); assert.equal(p.life, 'park'); assert.equal(p.openLawns, true);
+  assert.equal(p.season, 'early-fall'); assert.equal(p.cars, false); assert.equal(p.life, 'park'); assert.equal(p.openLawns, true);
   assert.ok(json.start && existsSync(new URL(`../${json.heroes}`, import.meta.url)));
   const G = decodeGraph(json), at = nearestEdge(G, json.start.lat, json.start.lon);
   assert.ok(Math.abs(at.e.lat[at.i] - json.start.lat) < 0.002);

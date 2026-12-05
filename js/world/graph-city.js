@@ -211,7 +211,7 @@ export class GraphCity {
     const only = this.desert ? new Set([...Object.values(this.profile.treeMix || {}).flat().map(([n]) => n)]) : null;
     // ([leaf colour by limb] CNY, SKAN, NYC and PGH (user, 29 Nov: PGH added — its early-turning species showed the
     //  same lone yellow clumps); not Out West's desert kit)
-    this.treeKit = makeUpstateTrees({ oldGrowth: !!world.json?.oldGrowth, park: !!this.profile.parkTrees, bushes: !!this.profile.understory, desert: this.desert, only, limbColour: !this.desert, shapes: !MOBILE });
+    this.treeKit = makeUpstateTrees({ oldGrowth: !!world.json?.oldGrowth, park: !!this.profile.parkTrees, bushes: !!this.profile.understory, desert: this.desert, only, limbColour: !this.desert, shapes: !MOBILE, fallMute: !!this.profile.fallMute });
     this.fall = this.profile.season === 'early-fall' || this.profile.season === 'peak-fall';
     this.peak = this.profile.season === 'peak-fall';   // (NYC: the canopy at its height — most trees turned)
     this.cars = this.profile.cars !== false;            // (NYC: no parked cars — the streets round the park stay empty)
@@ -807,7 +807,7 @@ export class GraphCity {
       if (sp.r * k > de + 1.5 && !mapped && !over) k = Math.max(.45, (de + 1.5) / sp.r);
       let crown = sp.r * k * .85;
       if (!clearOf(x, z, crown, mapped)) { k *= .6; crown = sp.r * k * .85; if (k < .35 || !clearOf(x, z, crown, mapped)) return false; }
-      const T = { x, z, y: W.surfaceH(x, z) - .15, sp: name, v: pickVariant(sp, this.fall ? fallVariant(sp, r4, this.peak) : 0, hash(seed * 2.31 + 5)), s: k, sy: k * (.84 + hash(seed * 4.77 + 6) * .3), rot: seed * 40 % 6.283, tint: .9 + r3 * .18, deep: de > 30 };
+      const T = { x, z, y: W.surfaceH(x, z) - .15, sp: name, v: pickVariant(sp, this.fall ? this._capFall(name, fallVariant(sp, r4, this.peak)) : 0, hash(seed * 2.31 + 5)), s: k, sy: k * (.84 + hash(seed * 4.77 + 6) * .3), rot: seed * 40 % 6.283, tint: .9 + r3 * .18, deep: de > 30 };
       if (extra?.lean && !/pine|hemlock|spruce|arborvitae/.test(name)) T.lean = extra.lean;
       out.push(T);
       return true;
@@ -1552,6 +1552,10 @@ export class GraphCity {
     }
     this.stats.barns = (this.stats.barns || 0) + n;
   }
+  /** [nyc-detail 5 Dec] profile.fallCap { max: 1, gold: [species…] }: early fall — only the gold species (elm, beech, ash, plane, birch,
+   *  willow) go all the way to their fall colour; the others (the maples', oaks' and tupelos' reds) stay at most part turned: mostly green with
+   *  some gold, no pure-red crowns. Without the profile field: the stage as it was. */
+  _capFall(name, stage) { const c = this.profile.fallCap; return !c || (c.gold || []).includes(name) ? stage : Math.min(stage, c.max ?? 1); }
   /** The main streets' buildings dressed as the Pittsburgh map's are: shop fronts with their signs (lit at night),
    *  awnings and blade signs, belt courses, cornices and sills (FACADE_STYLES: the victorian rows on the main streets,
    *  masonry blocks, tower bases, glass). Mid detail to 700 m, near detail (signs, pilasters, brackets) to 260 m. */
