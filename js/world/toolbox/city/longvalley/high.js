@@ -27,6 +27,7 @@ import { HASH_GLSL } from '../../materials/glsl-noise.js';
 import { anchor } from '../../core/shader-patch.js';   // (a missing shader anchor throws: T8)
 import { figureMaterial, staticCrowdMesh, randomLook, CLIP } from '../../life/figures/people.js';
 import { appendKit, placeAt } from '../kit-loader.js';
+import { QC_HOOK } from '../hero-geom.js';
 import { inView } from '../../core/in-view.js';   // [pass 3] the pillars' instances are written for the view
 import { setTrim, deckUV, trimUniforms, TRIM_GLSL, TRIM } from '../../materials/lv-trim.js';   // [4 Dec] the trim sheet: each piece's cell (deck, iron, ashlar, lichen…)
 
@@ -223,9 +224,10 @@ export function highModels(ctx) {
 
   // A Huangshan pine (kit lv_pine, else three flat pads on a trunk), ~10 m × scale
   const pine = (x, y, z, sc, seed) => {
-    if (putKit('lv_pine-lod1', x, y, z, hash(seed) * TAU, sc, [.85 + hash(seed * 3) * .3, .85 + hash(seed * 5) * .3, .85 + hash(seed * 7) * .25])) return;
+    if (putKit('lv_pine-lod1', x, y, z, hash(seed) * TAU, sc, [.85 + hash(seed * 3) * .3, .85 + hash(seed * 5) * .3, .85 + hash(seed * 7) * .25])) return 1;
     S.color('#5a4636'); S.cylinder(x, y - .5, z, .3 * sc, 7 * sc, 5, .12 * sc);
     S.color(CANOPY); for (let k = 0; k < 3; k++) { const a = hash(seed + k) * TAU, r = 1.2 * sc; S.cylinder(x + Math.cos(a) * r, y + (4 + k * 1.3) * sc, z + Math.sin(a) * r, (2.6 - k * .4) * sc, .8 * sc, 7, (2 - k * .3) * sc); }
+    return 4;
   };
 
   // ------------------------------------------------------------------------------------------- the pillars
@@ -369,7 +371,7 @@ export function highModels(ctx) {
       const at = (sk) => { const lx = sk.x * sx * mir, lz = sk.z * sx; return { x: x + lx * cy + lz * sn, y: g + sk.y * sy, z: z - lx * sn + lz * cy }; };
       const tops = arch.sockets.filter((q) => q.top), ledges = arch.sockets.filter((q) => !q.top);
       const nTop = Math.round((hero ? 22 : 12) * (.8 + rand() * .4)), nLed = Math.round((hero ? 16 : 8) * (.7 + rand() * .6));
-      const pick = (arr, n, size) => { for (let j = 0; j < n && arr.length; j++) { const q = at(arr[Math.floor(rand() * arr.length)]); pine(q.x, q.y - .3, q.z, size[0] + rand() * size[1], seed * 31 + j); nPine++; } };
+      const pick = (arr, n, size) => { for (let j = 0; j < n && arr.length; j++) { const q = at(arr[Math.floor(rand() * arr.length)]); QC_HOOK.mount?.(pine(q.x, q.y - .3, q.z, size[0] + rand() * size[1], seed * 31 + j)); nPine++; } };   // ([pass 4] on the archetype's own sockets: the QC's caster can't see the instanced rock under them, so they're marked mounted)
       pick(tops, nTop, [1.3, 1.0]); pick(ledges, nLed, [1, .7]);
       return { x, z, r, g, h };
     };
