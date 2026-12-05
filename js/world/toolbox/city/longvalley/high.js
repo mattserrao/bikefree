@@ -58,23 +58,23 @@ function pillarMaterial() {
           float st = 1. - abs(vRN.y), sw = smoothstep(.35, .8, st), y = vRW.y;
           float ph = y / 11. + .6 * sin(y * .07 + vRW.x * .011), li = floor(ph), f = ph - li;
           float tone = .9 + .36 * sin(li * 2.7) * sin(li * 1.3 + 1.) + .1 * sin(li * 5.1);
-          float ledge = mix(.34, 1., smoothstep(0., .3, f)) * (1. + .5 * smoothstep(.8, .97, f)) * (1. - .45 * smoothstep(.97, 1., f));
+          float ledge = mix(.55, 1., smoothstep(0., .45, f)) * (1. + .5 * smoothstep(.8, .97, f)) * (1. - .45 * smoothstep(.97, 1., f));
           float u = an.x > an.z ? vRW.z : vRW.x;
-          float run = smoothstep(.3, .85, .5 + .5 * sin(u * .75 + sin(u * .31 + y * .03) * 1.8 + y * .006));
+          float run = smoothstep(.3, .85, .5 + .5 * sin(u * .32 + sin(u * .17 + y * .02) * 1.8 + y * .004));
           float fadeR = 1. - smoothstep(900., 3000., length(vViewPosition));
           float amt = sw * mix(.7, 1., fadeR);
-          diffuseColor.rgb *= mix(1., tone * ledge * (1. - .62 * run * smoothstep(.0, .5, f + .3)), amt);
+          diffuseColor.rgb *= mix(1., tone * ledge * (1. - .3 * run * smoothstep(.0, .5, f + .3)), amt);
         }
         if (k > 0.) {
           BfTrim t = bfTrimReadCap(2, uvP, dux, duy, 14.);
           float steep = 1. - abs(vRN.y), w = k * (.5 + .5 * steep);
-          diffuseColor.rgb *= mix(vec3(1.), t.mul * mix(1., t.ao, .6), w);
+          diffuseColor.rgb *= mix(vec3(1.), t.mul * mix(1., t.ao, .6), w * .3);   // (the colour lightly: the strata above carry it, the sheet's normal the grain)
           roughnessFactor = clamp(roughnessFactor * mix(1., t.rough / .85, w), .2, 1.);
           normal = bfTrimNormal(normal, dpx, dpy, dux, duy, t.nxy, w * .9);
         }
       }`);
   };
-  m.customProgramCacheKey = () => `${base.customProgramCacheKey()}|lv-trim-rock-3`;
+  m.customProgramCacheKey = () => `${base.customProgramCacheKey()}|lv-trim-rock-5`;
   return m;
 }
 const IRON = '#3d4744', TIMBER = '#7a5e44', STONE = '#a49b8b', STONE_D = '#857d70';
