@@ -56,6 +56,14 @@
   },
   "crowdShadows": false,
   "shaderWarm": true,
+  "levelPads": [
+    {
+      "note": "[osn-v5] the Schoeller gatehouse: its outline spans 3.6 m of falling ground (76.9 m south, 80.5 m north); the rigid kit stood at the lowest corner and the hill covered its north end (ride feedback: 'the entry building is totally sunk'). The ground is levelled under it to the mean and eased back over 8 m, never near the route's road.",
+      "lat": 52.27667, "lon": 8.1188644,
+      "ring": [[19.77,24.61],[34.66,27.57],[43.32,-15.89],[38.39,-16.87],[39.3,-21.42],[32.89,-22.69],[28.45,-0.37],[31.68,0.27],[28.47,16.39],[21.67,15.03]],
+      "padM": 8
+    }
+  ],
   "vista": {
     "note": "[osn-v5] only the cumulus: the soft cloud ring drew 26 separate round blobs (polka dots); the vista kit's four flat-bottomed cartoon heaps, in overlapping groups, read as a sky. No haze, rock or ridge ink.",
     "clouds": { "count": 38, "minM": 5000, "maxM": 13000, "baseM": 1500, "spanM": 1400 }

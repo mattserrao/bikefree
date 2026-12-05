@@ -134,27 +134,39 @@ export function* makeCityLandscapeJob(config, proj, index, route) {
     return route.ele[i] + (route.ele[j] - route.ele[i]) * t;
   };
   // outbound route samples on a 20 m grid, for "every stretch of road near here"
+  // [osn-v5 perf] numeric cell keys (no template strings), no per-call arrays: routeDist is the hottest function of the
+  // Osnabrück load and ride (heightAt, the street kit, the dressing all call it per vertex): it was 37 of 140 s of a
+  // headless ride's CPU, mostly allocating (a key string per cell, an array per call, [i - 1, i] per sample).
   const near = new Map();
   const ghost = ghostMask(route);   // (a network tour's repeated stretches are never the route's road here: js/world/toolbox/core/ghost.js)
-  for (let i = 0; i <= end; i++) { if (ghost?.[i] || (ghost?.[i + 1] && i < end)) continue; const k = `${Math.floor(index.xs[i] / 20)},${Math.floor(index.zs[i] / 20)}`; if (!near.has(k)) near.set(k, []); near.get(k).push(i); }
+  const cellKey = (cx, cz) => (cx + 32768) * 65536 + (cz + 32768);
+  for (let i = 0; i <= end; i++) { if (ghost?.[i] || (ghost?.[i + 1] && i < end)) continue; const k = cellKey(Math.floor(index.xs[i] / 20), Math.floor(index.zs[i] / 20)); let l = near.get(k); if (!l) near.set(k, l = []); l.push(i); }
   const nearbyRoute = (x, z) => {
     const out = [], cx = Math.floor(x / 20), cz = Math.floor(z / 20);
-    for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (const i of near.get(`${cx + a},${cz + b}`) || []) out.push(i);
+    for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const l = near.get(cellKey(cx + a, cz + b)); if (l) for (let n = 0; n < l.length; n++) out.push(l[n]); }
     return out;
   };
   /** True distance to the route's road (its segments, not its 10 m sample points) within ~30 m: {d, i, y} or null. */
+  let rdX = NaN, rdZ = NaN, rdOut = null;   // (the last query: a vertex loop asks the same spot a few times running)
   const routeDist = (x, z) => {
-    let best = null;
-    for (const i of nearbyRoute(x, z)) {
-      for (const j of [i - 1, i]) {
-        if (j < 0 || j >= end) continue;
-        const ax = index.xs[j], az = index.zs[j], dx = index.xs[j + 1] - ax, dz = index.zs[j + 1] - az, l2 = dx * dx + dz * dz || 1;
-        const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / l2));
-        const d = Math.hypot(ax + dx * t - x, az + dz * t - z);
-        if (!best || d < best.d) best = { d, i: j, y: route.ele[j] + (route.ele[j + 1] - route.ele[j]) * t };
+    if (x === rdX && z === rdZ) return rdOut;
+    const cx = Math.floor(x / 20), cz = Math.floor(z / 20), xs = index.xs, zs = index.zs, ele = route.ele;
+    let bd = Infinity, bj = -1, by = 0;
+    for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) {
+      const l = near.get(cellKey(cx + a, cz + b)); if (!l) continue;
+      for (let n = 0; n < l.length; n++) {
+        const i = l[n];
+        for (let j = i - 1; j <= i; j++) {
+          if (j < 0 || j >= end) continue;
+          const ax = xs[j], az = zs[j], dx = xs[j + 1] - ax, dz = zs[j + 1] - az, l2 = dx * dx + dz * dz || 1;
+          const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / l2));
+          const ex = ax + dx * t - x, ez = az + dz * t - z, d = Math.sqrt(ex * ex + ez * ez);
+          if (d < bd) { bd = d; bj = j; by = ele[j] + (ele[j + 1] - ele[j]) * t; }
+        }
       }
     }
-    return best;
+    rdX = x; rdZ = z; rdOut = bj < 0 ? null : { d: bd, i: bj, y: by };
+    return rdOut;
   };
   const gridH = (u, v) => {
     u = Math.max(0, Math.min(D.nx - 1.001, u)); v = Math.max(0, Math.min(D.ny - 1.001, v));
@@ -431,24 +443,58 @@ export function* makeCityLandscapeJob(config, proj, index, route) {
     return out;
   };
   /** Every street whose carriageway comes within `extra` of (x, z): [{k, edge}] (one per street). */
-  const streetsNear = (x, z, extra = 0) => {
+  const streetsNear = (x, z, extra = 0) => {   // [osn-v5 perf] an array and a scan (a cell holds a few streets) instead of a Map and a spread per call: 3.7 s of a headless ride
     if (!streetIndex) streetAt(x, z);
-    const out = new Map();
-    for (const v of streetIndex?.get(cellOf(Math.floor(x / 24), Math.floor(z / 24))) || []) {
-      const k = Math.floor(v / SEG), i = v - k * SEG;
+    const out = [], cell = streetIndex?.get(cellOf(Math.floor(x / 24), Math.floor(z / 24)));
+    if (!cell) return out;
+    for (let n = 0; n < cell.length; n++) {
+      const v = cell[n], k = Math.floor(v / SEG), i = v - k * SEG;
       const st = streetIndex.streets[k], a = st.pts[i - 1], b = st.pts[i];
       const dx = b.x - a.x, dz = b.z - a.z, l2 = dx * dx + dz * dz || 1;
       const t = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / l2));
-      const edge = Math.hypot(a.x + dx * t - x, a.z + dz * t - z) - st.width / 2;
-      if (edge < extra && (!out.has(k) || edge < out.get(k).edge)) out.set(k, { k, edge, y: a.y + (b.y - a.y) * t });
+      const ex = a.x + dx * t - x, ez = a.z + dz * t - z, edge = Math.sqrt(ex * ex + ez * ez) - st.width / 2;
+      if (edge >= extra) continue;
+      let hit = null; for (let m = 0; m < out.length; m++) if (out[m].k === k) { hit = out[m]; break; }
+      if (!hit) out.push({ k, edge, y: a.y + (b.y - a.y) * t });
+      else if (edge < hit.edge) { hit.edge = edge; hit.y = a.y + (b.y - a.y) * t; }
     }
-    return [...out.values()];
+    return out;
   };
   const pads = makeGlasshousePads(config, proj, route, index);   // [glasshouse] (js/world/toolbox/structures/glasshouse.js)
   const grade = makeStreetGrade(config, { data, decoded: D, route, index, outbound, routeKindAt, onRouteBridge, routeDist });   // [street-kit] main-street cross-section
+  // [osn-v5] scene "levelPads": [{ lat, lon, ring: [[east, north] m …], y?: m, padM?: m }] — the ground levelled under a hero's
+  // outline (to y, else the mean of the ground under its corners) and eased back over padM, so a rigid kit piece stands on
+  // level ground instead of sinking into the high side of a slope (the Schoeller gate stood 3.6 m into its hill). Not near the route's road.
+  let padBase = false;
+  const levelPads = (config.levelPads || []).map((spec) => {
+    const o = proj.toLocal(spec.lat, spec.lon), ring = spec.ring.map(([e, n]) => ({ x: o.x + e, z: o.z - n }));
+    let bx0 = Infinity, bx1 = -Infinity, bz0 = Infinity, bz1 = -Infinity;
+    for (const q of ring) { bx0 = Math.min(bx0, q.x); bx1 = Math.max(bx1, q.x); bz0 = Math.min(bz0, q.z); bz1 = Math.max(bz1, q.z); }
+    const padM = spec.padM ?? 8;
+    return { ring, padM, y: spec.y ?? null, bb: [bx0 - padM, bx1 + padM, bz0 - padM, bz1 + padM] };
+  });
+  const padAt = (x, z) => {
+    for (const P of levelPads) {
+      if (!(x >= P.bb[0] && x <= P.bb[1] && z >= P.bb[2] && z <= P.bb[3])) continue;
+      let inside = false, d = Infinity;
+      for (let i = 0, j = P.ring.length - 1; i < P.ring.length; j = i++) {
+        const a = P.ring[i], b = P.ring[j];
+        if ((a.z > z) !== (b.z > z) && x < ((b.x - a.x) * (z - a.z)) / (b.z - a.z) + a.x) inside = !inside;
+        const dx = b.x - a.x, dz = b.z - a.z, l2 = dx * dx + dz * dz || 1, t = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / l2));
+        d = Math.min(d, Math.hypot(a.x + dx * t - x, a.z + dz * t - z));
+      }
+      if (inside) d = 0;
+      if (d >= P.padM) continue;
+      if (P.y == null) { padBase = true; try { P.y = P.ring.reduce((a, q) => a + heightAt(q.x, q.z), 0) / P.ring.length; } finally { padBase = false; } }
+      const r = routeDist(x, z), w = (1 - smoothstep(0, P.padM, d)) * (r ? smoothstep(5, 9, r.d) : 1);
+      return { y: P.y, w };
+    }
+    return null;
+  };
   const heightAt = (x, z) => {
     let h = routeHeightAt(x, z);
     { const pad = pads?.at(x, z); if (pad) h += (pad.y - h) * pad.w; }   // [glasshouse] level under the glass, eased back outside
+    if (levelPads.length && !padBase) { const pad = padAt(x, z); if (pad) h += (pad.y - h) * pad.w; }   // [osn-v5] level pads (scene levelPads)
     if (buildingStreets) return h;
     // Flat for 6.5 m past the carriageway (sidewalks reach 2.5 m; one more ground-mesh cell so the 6 m mesh
     // can't drag a hillside over it), easing back to the terrain by 18 m. Where streets overlap at different
