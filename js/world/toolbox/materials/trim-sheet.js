@@ -229,7 +229,10 @@ export function withTrimGround(m, { cell, base = null, kerb = false, key = 'tg' 
         float slab = ${kerb ? 'vTgSlab' : '1.'};
         vec2 m = vec2(vTgP.x, -vTgP.z), q = m / TS_M[id], dqx = vec2(dTgPx.x, -dTgPx.z) / TS_M[id], dqy = vec2(dTgPy.x, -dTgPy.z) / TS_M[id];
         float k = tsFade(id, dqx, dqy) * slab;
-        float kmask = (tgD > 2.34 && tgD < 2.52) ? 1. : 0.;
+        // [osn-v5] the kerb line keeps at least ~1.4 px: its band is 18 cm, a pixel or less past 30 m, where it aliased away and the
+        // sidewalk ran into the road (ride feedback: 'sidewalks melt into the road'); the band widens with the pixel's footprint
+        float kHalf = max(.09, 1.4 * max(abs(dTgDx), abs(dTgDy)));
+        float kmask = (tgD > 2.43 - kHalf && tgD < 2.43 + kHalf) ? 1. : 0.;
         float leafy = (tgD > 1.9 && tgD <= 2.34) ? 1. : 0.;
         if (kmask > .5) {
           id = 13; q = vec2(vTgP.x + vTgP.z, tgD * 3.) / TS_M[13];
