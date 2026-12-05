@@ -11,12 +11,13 @@ import { townModels } from './town.js';   // [osn-v2c]
 import { town2Models } from './town2.js'; // [osn-v2g]
 import { dressingModels } from './dressing.js';   // [osn pass 2]
 import { schoellerModels } from './schoeller.js';
-import { stationModels } from './extras-station.js';   // [osn pass 4]   // [osn-v2f]
+import { stationModels } from './extras-station.js';
+import { gardenModels } from './extras-garden.js';   // [osn pass 4]   // [osn-v2f]
 
 export function osnabrueckModels(ctx) {
   return { ...altstadtModels(ctx), ...gatesModels(ctx), ...endsModels(ctx), ...eventModels(ctx), ...lakeModels(ctx), ...westModels(ctx),
     ...artModels(ctx), ...townModels(ctx),
     ...town2Models(ctx),   // [osn-v2g]
     ...dressingModels(ctx),   // [osn pass 2]
-    ...schoellerModels(ctx), ...stationModels(ctx) };   // [osn-v2f]
+    ...schoellerModels(ctx), ...stationModels(ctx), ...gardenModels(ctx) };   // [osn-v2f]
 }
