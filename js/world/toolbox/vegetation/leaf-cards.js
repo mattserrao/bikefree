@@ -62,11 +62,17 @@ export const CARD_OPEN = /* glsl */`
     float lcD = length(mvPosition.xyz);
     // ([nyc-alive, review] and a crown overhead, up to ~14 m off, its clumps at most half size: from under an arching avenue
     //  tree the camera-facing clumps had merged into one flat pane over the drive — shot B)
-    float lcF = smoothstep(1.8, 6.5, lcD) * mix(1., .5 + .5 * smoothstep(5., 14., lcD), smoothstep(.25, .5, mvPosition.y / max(lcD, .001)));
+    // ([nyc-alive 2] that only halved it, and only within ~14 m: the pane in shot B is a whole crown's underside, from
+    //  overhead out to ~25 m ahead, every clump turned flat to the camera — a ceiling with no sky in it. The elevation
+    //  is now measured against world up (the chase camera's pitch had skewed the view-space y), and a clump seen from
+    //  below shrinks to a third overhead, easing back by ~30 m, so the underside opens into clumps with sky between)
+    vec3 lcU = normalize((viewMatrix * vec4(0., 1., 0., 0.)).xyz);
+    float lcE = dot(mvPosition.xyz, lcU) / max(lcD, .001);
+    float lcF = smoothstep(1.8, 6.5, lcD) * mix(1., .32 + .68 * smoothstep(8., 30., lcD), smoothstep(.12, .45, lcE));
     vec2 lcO = mat2(lcC, lcN, -lcN, lcC) * aCard.xy * lcS * mix(1., lcF, uLeafNear);
     if (aCard.w > .5) {
       // upright: across the view, its y to world up (in view space)
-      vec3 lcU = normalize((viewMatrix * vec4(0., 1., 0., 0.)).xyz), lcR = normalize(cross(lcU, vec3(0., 0., 1.)));
+      vec3 lcR = normalize(cross(lcU, vec3(0., 0., 1.)));
       mvPosition.xyz += lcR * lcO.x + lcU * lcO.y;
     } else mvPosition.xy += lcO;
     gl_Position = projectionMatrix * mvPosition;
