@@ -5,7 +5,8 @@
 //            phone has none); worn a little, the aggregate showing through. One-way lane dashes stay geometry.
 //   asphalt  a park drive's surface (PARKROAD): its tone (× rgb), the aggregate's speckle, a darker gutter along each
 //            edge, fall leaves gathered there (leaves 0–1) and a few strays on the lanes.
-// Options: { paint: true, asphalt: true, tone: [1.16, 1.15, 1.13], leaves: 0.8 }. Shader only: no draw calls.
+//   worn     the wheel paths a shade lighter, polished by the traffic (× 1 + worn on the two tracks of each lane).
+// Options: { paint: true, asphalt: true, tone: [1.16, 1.15, 1.13], leaves: 0.8, worn: 0 }. Shader only: no draw calls.
 import { ROAD_LOOK } from '../materials/road-look.js';
 
 export const roadLook = {
@@ -18,6 +19,7 @@ export const roadLook = {
     m.needsUpdate = true;
     ROAD_LOOK.tone.value.fromArray(opts.tone || [1.16, 1.15, 1.13]);
     ROAD_LOOK.leaves.value = opts.leaves ?? .8;
-    return { dispose() { ROAD_LOOK.tone.value.set(1, 1, 1); ROAD_LOOK.leaves.value = 0; } };
+    ROAD_LOOK.worn.value = opts.worn ?? 0;
+    return { dispose() { ROAD_LOOK.tone.value.set(1, 1, 1); ROAD_LOOK.leaves.value = 0; ROAD_LOOK.worn.value = 0; } };
   },
 };

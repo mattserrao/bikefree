@@ -3401,10 +3401,11 @@
   "canopyShade": {},
   "roadLook": {
    "tone": [
-    1.07,
+    1.13,
     1.06,
-    1.04
-   ]
+    0.93
+   ],
+   "worn": 0.09
   },
   "grade": {
    "shadows": [
