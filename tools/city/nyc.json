@@ -3236,7 +3236,18 @@
   "atmosphere": {},
   "canopyShade": {},
   "roadLook": {},
-  "grade": {"shadows": [0.96, 0.97, 1.03], "highlights": [1.03, 1.0, 0.95], "split": 0.5, 
+  "grade": {
+   "shadows": [
+    0.96,
+    0.97,
+    1.03
+   ],
+   "highlights": [
+    1.03,
+    1.0,
+    0.95
+   ],
+   "split": 0.5,
    "sun": 1.2,
    "sky": 0.85,
    "contrast": 0.12,
@@ -3245,9 +3256,21 @@
   "parkFence": {
    "kinds": [
     "drive"
+   ],
+   "style": "steel",
+   "offset": 2.2
+  },
+  "leafLitter": {},
+  "parkCurb": {
+   "kinds": [
+    "drive"
    ]
   },
-  "leafLitter": {}
+  "parkDecals": {
+   "kinds": [
+    "drive"
+   ]
+  }
  },
  "files": {
   "ground": "routes/cities/nyc-ground.grid.bin.gz",

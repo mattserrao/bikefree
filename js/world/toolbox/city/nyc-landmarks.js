@@ -18,6 +18,7 @@
 //   Object.assign(M, nycLandmarkModels(ctx)); … nycPark(ctx, data.park) → { tick(time) }
 import * as THREE from '../../../../vendor/three.js';
 import { litMaterial } from '../materials/lit.js';
+import { appendKit, placeAt } from './kit-loader.js';
 import { V, TAU, centroid, scaleRing, orient, inPoly, prism, cap, block, frameOf, makeFrame, lathe, gable } from './hero-geom.js';
 
 const SCHIST = '#7c7870', SANDSTONE = '#c8b48d', LIMESTONE = '#d8ccb2', BRONZE = '#5d7a68', IRON = '#2c3a33', GILT = '#d2a634', BRICK = '#8c5a45';
@@ -536,10 +537,16 @@ export function nycPark({ S, N, glows, local, L, host }, park) {
         const s = (i / lamp) % 2 ? 1 : -1, x = e.x[i] + nx * s * (half + .9), z = e.z[i] + nz * s * (half + .9);
         if ((L.wayDist?.(x, z, 2) ?? 2) < .6) continue;
         const y = H(x, z);
-        S.color('#25332c'); S.cylinder(x, y, z, .16, .6, 8, .1); S.cylinder(x, y + .6, z, .08, 3, 6, .06); S.cylinder(x, y + 3.6, z, .14, .12, 8);
-        S.color('#e8e2cf'); lathe(S, x, y + 3.72, z, [[.12, 0], [.24, .25], [.2, .55], [0, .62]], 8);
-        S.color('#25332c'); lathe(S, x, y + 4.3, z, [[.1, 0], [0, .25]], 6);
-        glows.push({ x, y: y + 4, z, size: .9, color: '#ffe3b5' });
+        // (the Blender "Bacon" post — tools/blender/nyc/edges.py: fluted base, number plate toward the road, acorn globe —
+        //  merged into this one draw; the old turned post only if the kit did not load)
+        const lampKit = host.kits?.get('nyc_lamp-lod1');
+        if (lampKit) appendKit(S, lampKit, placeAt(x, y - .02, z, Math.atan2(-nx * s, -nz * s)));
+        else {
+          S.color('#25332c'); S.cylinder(x, y, z, .16, .6, 8, .1); S.cylinder(x, y + .6, z, .08, 3, 6, .06); S.cylinder(x, y + 3.6, z, .14, .12, 8);
+          S.color('#e8e2cf'); lathe(S, x, y + 3.72, z, [[.12, 0], [.24, .25], [.2, .55], [0, .62]], 8);
+          S.color('#25332c'); lathe(S, x, y + 4.3, z, [[.1, 0], [0, .25]], 6);
+        }
+        glows.push({ x, y: y + (lampKit ? 3.05 : 4), z, size: .9, color: '#ffe3b5' });
         lampN++;
       }
       if (bench && i % bench === 2 && h < .55) {

@@ -1,0 +1,173 @@
+// Central Park's drive detail (NYC detail pass, user 5 Dec 2026, item 4), two effects:
+//   parkCurb    a granite curb and gutter strip (~15 cm) along both edges of the drives, replacing the soft grass blend:
+//               a flat gutter stone just inside the edge, the curb block on it (its face toward the road, its top, its
+//               back down to the ground); broken at junction mouths and on decks. One mesh a tile.
+//   parkDecals  one road-decal atlas (textures/nyc-decals.png, tools/nyc_decals.py): the bike stencil and arrows in the
+//               bike lane (2.2 m in from the left edge: the shader's double line), "PEDESTRIANS" along the lane on the
+//               right, zebra crossings where paths cross the drives (tools: nyc-crossings.js) with the pedestrian signals'
+//               poles and heads. One mesh a tile; Light (qualityKey 'low') reads no atlas and draws none.
+// Options — parkCurb: { kinds: ['drive'], width: .17, height: .12, gutter: .32 }; parkDecals: { kinds: ['drive'], bikeEvery: 120, textEvery: 260 }.
+import * as THREE from '../../../../vendor/three.js';
+import { litMaterial } from '../materials/lit.js';
+import { hash } from '../core/mesh-builder.js';
+import { due } from '../core/jobs.js';
+import { ROAD_LIFT } from '../core/road-frame.js';
+import { curve, curvePoint, deckSpans } from '../../graph/curves.js';
+import { findCrossings } from '../city/nyc-crossings.js';
+
+const GRANITE = new THREE.Color('#9a9892'), GUTTER = new THREE.Color('#7f7d78'), FACE = new THREE.Color('#6f6d69');
+
+class Soup {
+  constructor() { this.pos = []; this.nor = []; this.col = []; this.uv = []; this.idx = []; }
+  get n() { return this.pos.length / 3; }
+  quad(a, b, c, d, n, col, uv = null) {
+    const k = this.n;
+    for (const p of [a, b, c, d]) { this.pos.push(p[0], p[1], p[2]); this.nor.push(n[0], n[1], n[2]); this.col.push(col.r, col.g, col.b); }
+    if (uv) for (const q of uv) this.uv.push(q[0], q[1]); else for (let i = 0; i < 4; i++) this.uv.push(0, 0);
+    // (wound to face its normal, whichever way round the corners were given)
+    const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
+    if ((uy * vz - uz * vy) * n[0] + (uz * vx - ux * vz) * n[1] + (ux * vy - uy * vx) * n[2] >= 0) this.idx.push(k, k + 1, k + 2, k, k + 2, k + 3); else this.idx.push(k, k + 2, k + 1, k, k + 3, k + 2);
+  }
+  geometry(withUv) {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(this.pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(this.nor, 3));
+    g.setAttribute('color', new THREE.Float32BufferAttribute(this.col, 3)); if (withUv) g.setAttribute('uv', new THREE.Float32BufferAttribute(this.uv, 2));
+    g.setIndex(this.idx); g.computeBoundingSphere(); return g;
+  }
+}
+
+/** The tile's pieces of the kinds, as { e, a, b, deck, tr } with the junction trims: the ribbon's own start and end. */
+function pieceRuns(world, t, kinds) {
+  const out = [];
+  for (const p of t.pieces || []) {
+    if (!kinds.has(p.e.kind) || p.e._cf) continue;
+    const tr = world.trim?.get(p.e.id) || [0, 0], f0 = tr[0] / 10, f1 = p.e.n - tr[1] / 10;
+    const a = Math.max(p.a, f0), b = Math.min(p.b, f1);
+    if (b - a < .3) continue;
+    out.push({ e: p.e, a, b, tr });
+  }
+  return out;
+}
+
+export const parkCurb = {
+  install(world, opts = {}) {
+    const kinds = new Set(opts.kinds || ['drive']), W = opts.width ?? .17, Hc = opts.height ?? .12, G = opts.gutter ?? .32;
+    const mat = litMaterial({ vertexColors: true }, 'stone');
+    return {
+      *tileJob(t) {
+        if (!world.ground) return;
+        const runs = pieceRuns(world, t, kinds); if (!runs.length) return;
+        const S = new Soup();
+        for (const { e, a, b } of runs) {
+          if (due()) yield;
+          const { deck } = deckSpans(e), half = world.wOf(e) / 2, lift = ROAD_LIFT + .005;
+          let C = curve(e, Math.floor(a), Math.ceil(b)).filter((c) => c.i >= a - 1e-6 && c.i <= b + 1e-6);
+          if (C.length < 2) continue;
+          for (const side of [1, -1]) {
+            // (side 1: left of travel, the ribbon's L: x − dz·… in the map's x east / z south frame (dz, −dx))
+            for (let k = 0; k + 1 < C.length; k++) {
+              const c0 = C[k], c1 = C[k + 1];
+              if (deck[Math.floor(c0.i)] || deck[Math.min(e.n, Math.ceil(c1.i))]) continue;
+              const m = (c0.i + c1.i) / 2;
+              if (world.poolAt && world.poolAt((c0.x + c1.x) / 2, (c0.z + c1.z) / 2) > world.surfaceH((c0.x + c1.x) / 2, (c0.z + c1.z) / 2) - .3) continue;
+              const o0 = [c0.dz * side, -c0.dx * side], o1 = [c1.dz * side, -c1.dx * side];
+              const P = (c, o, d, y) => [c.x + o[0] * d, c.y + lift + y, c.z + o[1] * d];
+              const tone = .94 + hash(Math.floor(m * 2) + e.n * 7 + side) * .12;
+              const gc = GUTTER.clone().multiplyScalar(tone), cc = GRANITE.clone().multiplyScalar(tone), fc = FACE.clone().multiplyScalar(tone);
+              // the gutter stone: a flat strip just inside the edge
+              S.quad(P(c0, o0, half - G, .004), P(c0, o0, half, .004), P(c1, o1, half, .004), P(c1, o1, half - G, .004), [0, 1, 0], gc);
+              // the curb: its road face, its top, its back
+              S.quad(P(c0, o0, half, 0), P(c0, o0, half, Hc), P(c1, o1, half, Hc), P(c1, o1, half, 0), [-o0[0], 0, -o0[1]], fc);
+              S.quad(P(c0, o0, half, Hc), P(c0, o0, half + W, Hc), P(c1, o1, half + W, Hc), P(c1, o1, half, Hc), [0, 1, 0], cc);
+              S.quad(P(c0, o0, half + W, Hc), P(c0, o0, half + W, -.08), P(c1, o1, half + W, -.08), P(c1, o1, half + W, Hc), [o0[0], 0, o0[1]], fc);
+            }
+          }
+        }
+        if (!S.idx.length) return;
+        const m = new THREE.Mesh(S.geometry(false), mat); m.name = `Granite curb ${t.key}`; m.receiveShadow = true; m.userData.bake = false;
+        // (flat quads wound either way: lit both sides' faces right through the normals; no back-face culling trouble)
+        m.material = mat; world.group.add(m); (t.extra ||= []).push(m);
+      },
+      dispose() { mat.dispose(); },
+    };
+  },
+};
+
+// the atlas cells (px) — the same as tools/nyc_decals.py CELLS
+const CELLS = { bike: [0, 0, 512, 512], arrow: [512, 0, 256, 512], chevron: [768, 0, 512, 256], ped: [0, 512, 1536, 256], zebra: [1280, 0, 512, 512], walk: [1792, 0, 256, 256], hand: [1792, 256, 256, 256], dark: [1792, 768, 8, 8] };
+const AW = 2048, AH = 1024;
+/** UVs of a cell's four corners — [x, y, w, h] inset a texel: TL, TR, BR, BL; rot turns the picture (quarter turns). */
+function cellUV(name, rot = 0) {
+  const [x, y, w, h] = CELLS[name], u0 = (x + 1) / AW, u1 = (x + w - 1) / AW, v0 = (y + 1) / AH, v1 = (y + h - 1) / AH;
+  const c = [[u0, v0], [u1, v0], [u1, v1], [u0, v1]];
+  return c.map((_, i) => c[(i + rot) & 3]);
+}
+
+export const parkDecals = {
+  install(world, opts = {}) {
+    if (world.qualityKey === 'low') return {};   // (Light reads nothing new)
+    const kinds = new Set(opts.kinds || ['drive']), bikeEvery = opts.bikeEvery ?? 120, textEvery = opts.textEvery ?? 260;
+    const tex = new THREE.TextureLoader().load(new URL('../../../../textures/nyc-decals.png', import.meta.url).href);
+    tex.flipY = false; tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4; tex.generateMipmaps = true; tex.minFilter = THREE.LinearMipmapLinearFilter;
+    const mat = litMaterial({ map: tex, transparent: true, depthWrite: false, color: '#d2d0c8', polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, vertexColors: false, side: THREE.DoubleSide }, 'paint');
+    mat.alphaTest = .02;
+    let crossings = null;
+    return {
+      *tileJob(t) {
+        if (!world.ground) return;
+        const runs = pieceRuns(world, t, kinds); if (!runs.length && !t.pieces?.length) return;
+        crossings ||= findCrossings(world.G.edges, (e) => world.wOf(e));
+        const S = new Soup(), WHITE = new THREE.Color('#ffffff');
+        // a flat decal on the road: centre (x, z) at the way's level, `along` the travel direction (dx, dz), `side` to the
+        // left of it; length l along, width w across; image turned rot quarter turns
+        const flat = (name, q, lat, l, w, rot) => {
+          const cx = q.x + q.dz * lat, cz = q.z - q.dx * lat, y = q.y + ROAD_LIFT + .014, hl = l / 2, hw = w / 2;
+          // (a: along the travel direction, s: to its left; corners front-left, front-right, back-right, back-left = the picture's TL, TR, BR, BL)
+          const pt = (a, s) => [cx + q.dx * a + q.dz * s, y, cz + q.dz * a - q.dx * s];
+          S.quad(pt(hl, hw), pt(hl, -hw), pt(-hl, -hw), pt(-hl, hw), [0, 1, 0], WHITE, cellUV(name, rot));
+        };
+        for (const { e, a, b } of runs) {
+          if (due()) yield;
+          const { deck } = deckSpans(e), half = world.wOf(e) / 2, len = e.n * 10, ph = (e.n * 37 + Math.round(e.x[0] * 3 + e.z[0] * 5)) % 97;
+          const s0 = Math.ceil((a * 10 - ph) / 40) * 40 + ph, s1 = b * 10;
+          for (let s = s0; s < s1; s += 40) {
+            if (s < 24 || s > len - 24 || deck[Math.floor(s / 10)]) continue;
+            const q = curvePoint(e, s / 10), idx = Math.round((s - ph) / 40), near = (r) => crossings.some((c) => Math.hypot(c.x - q.x, c.z - q.z) < r);
+            if (near(16) || (world.poolAt && world.poolAt(q.x, q.z) > world.surfaceH(q.x, q.z) - .3)) continue;
+            const bikeLat = half - 1.1;
+            if (idx % Math.round(bikeEvery / 40) === 0) flat('bike', q, bikeLat, 1.9, 1.9, 3);   // (the bike's front is the picture's left: turned to the travel direction)
+            else if (idx % Math.round(bikeEvery / 40) === Math.round(bikeEvery / 80)) flat('arrow', q, bikeLat, 2.2, 1.0, 0);
+            if (idx % Math.round(textEvery / 40) === 3 && half > 3) flat('ped', q, -(half - .95), 6.4, 1.1, 1);   // (the right-hand strip: the word runs along it)
+          }
+        }
+        // the zebra crossings and signals of the crossings that fall in this tile
+        const x0 = t.i * world.TILE, z0 = t.j * world.TILE;
+        for (const c of crossings) {
+          if (c.x < x0 || c.x >= x0 + world.TILE || c.z < z0 || c.z >= z0 + world.TILE) continue;
+          const q = { x: c.x, z: c.z, y: c.y, dx: c.dx, dz: c.dz };
+          // two zebra panels, each half the drive across (bars run along the travel direction)
+          const w = c.half * 2 + .4;
+          for (const s of [-1, 1]) flat('zebra', q, s * w / 4, 2.6, w / 2, 0);
+          // the pedestrian signals: a pole and a head each side, the heads turned across the drive (walk on one, the hand on the other)
+          const dk = cellUV('dark')[0];
+          for (const sd of [-1, 1]) {
+            const lat = sd * (c.half + .9), px = c.x + c.dz * lat, pz = c.z - c.dx * lat, y = c.y + ROAD_LIFT, r = .06;
+            for (const [nx, nz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+              const tx = -nz, tz = nx;   // (the face's width direction)
+              S.quad([px + nx * r - tx * r, y, pz + nz * r - tz * r], [px + nx * r + tx * r, y, pz + nz * r + tz * r], [px + nx * r + tx * r, y + 2.6, pz + nz * r + tz * r], [px + nx * r - tx * r, y + 2.6, pz + nz * r - tz * r], [nx, 0, nz], WHITE, [dk, dk, dk, dk]);
+            }
+            const fx = -sd * c.dz, fz = sd * c.dx, hx = px + fx * .09, hz = pz + fz * .09, hy = y + 2.3, uv = cellUV(sd > 0 ? 'walk' : 'hand');
+            const P = (da, dy) => [hx + c.dx * da, hy + dy, hz + c.dz * da];
+            S.quad(P(-.17, -.23), P(.17, -.23), P(.17, .23), P(-.17, .23), [fx, 0, fz], WHITE, [uv[3], uv[2], uv[1], uv[0]]);
+            S.quad(P(-.17, -.23), P(.17, -.23), P(.17, .23), P(-.17, .23), [-fx, 0, -fz], WHITE, [dk, dk, dk, dk]);   // (the housing's back)
+          }
+        }
+        if (!S.idx.length) return;
+        const m = new THREE.Mesh(S.geometry(true), mat); m.name = `Road decals ${t.key}`; m.renderOrder = 6; m.userData.bake = false; m.receiveShadow = true;
+        // (the decals sit .014 over the road; the decal quads are drawn double-sided so a pole's faces and a head show whichever way they wind)
+        m.frustumCulled = true; world.group.add(m); (t.extra ||= []).push(m);
+      },
+      dispose() { mat.dispose(); tex.dispose(); },
+    };
+  },
+};

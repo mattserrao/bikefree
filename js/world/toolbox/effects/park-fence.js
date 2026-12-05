@@ -6,7 +6,10 @@
 // junctions, on decks and in water. One mesh per tile (in tile.extra).
 // Options: { kinds: ['drive'], share: .35 (of each side in stretches), offset: 2 (m past the edge and any sidewalk: clear of the
 // verge the QC keeps free — tools/qc-map.js edgeLip probes 1.2 m out),
-// height: 1.05, post: 2.7 (m between posts), both: .4 (chance a stretch has its twin across the way) }.
+// height: 1.05, post: 2.7 (m between posts), both: .4 (chance a stretch has its twin across the way),
+// style: 'steel' (NYC, user 5 Dec 2026: Central Park's low black steel post-and-rail and hoop fences, in place of the
+// split rails — Blender kit nyc_fence_rail / nyc_fence_hoop, models/nyc/edges.json via the heroes' kits; 2.4 m a bay;
+// hoop: .35 of the stretches are the hoop-top fence) }.
 import * as THREE from '../../../../vendor/three.js';
 import { litMaterial } from '../materials/lit.js';
 import { hash } from '../core/mesh-builder.js';
@@ -42,8 +45,10 @@ ${HASH_GLSL}`)
 
 export const parkFence = {
   install(world, opts = {}) {
-    const kinds = new Set(opts.kinds || ['drive']), share = opts.share ?? .35, offset = opts.offset ?? 2, H = opts.height ?? 1.05, P = opts.post ?? 2.7, both = opts.both ?? .4;
-    const mat = woodMaterial();
+    const kinds = new Set(opts.kinds || ['drive']), share = opts.share ?? .35, offset = opts.offset ?? 2, H = opts.height ?? 1.05, P = opts.style === 'steel' ? 2.4 : opts.post ?? 2.7, both = opts.both ?? .4;
+    const steel = opts.style === 'steel', hoopShare = opts.hoop ?? .35, mat = steel ? litMaterial({ vertexColors: true }, 'metal') : woodMaterial();
+    const KP = 2.4;
+    const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _p = new THREE.Vector3(), _s = new THREE.Vector3(), _v = new THREE.Vector3(), _n3 = new THREE.Matrix3(), _nv = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
     return {
       *tileJob(t) {
         if (!world.ground || !t.pieces?.length) return;
@@ -71,6 +76,23 @@ export const parkFence = {
           return true;
         };
         const pos = [], nor = [], col = [], gr = [], idx = [];
+        const kits = steel ? world.heroes?.host?.kits : null;
+        if (steel && !kits?.get('nyc_fence_rail')) return;   // (the kit has not loaded: the next rebuild of the tile has it)
+        // a kit bay from a to b (x, y, z): the bay's 2.4 m along +X stretched to the distance, pitched to the ground
+        const bay = (name, a, b, seed) => {
+          const g = kits.get(name); if (!g) return;
+          const dx = b[0] - a[0], dz = b[2] - a[2], dy = b[1] - a[1], L = Math.hypot(dx, dz) || 1;
+          _e.set(0, 0, Math.atan2(dy, L)); _q.setFromEuler(_e);
+          const yaw = new THREE.Quaternion().setFromAxisAngle(UP, Math.atan2(-dz, dx));
+          _m.compose(_p.set(a[0], a[1], a[2]), yaw.multiply(_q), _s.set(Math.hypot(L, dy) / KP, 1, 1));
+          _n3.getNormalMatrix(_m);
+          const P0 = g.attributes.position, N0 = g.attributes.normal, C0 = g.attributes.color, base = pos.length / 3, tone = .92 + hash(seed) * .16;
+          for (let i = 0; i < P0.count; i++) {
+            _v.fromBufferAttribute(P0, i).applyMatrix4(_m); pos.push(_v.x, _v.y, _v.z);
+            _nv.fromBufferAttribute(N0, i).applyMatrix3(_n3).normalize(); nor.push(_nv.x, _nv.y, _nv.z);
+            col.push(C0.getX(i) * tone, C0.getY(i) * tone, C0.getZ(i) * tone); gr.push(0, 0); idx.push(base + i);
+          }
+        };
         // a hewn piece from p to q (centre line), w × h section, rolled by `roll`: four faces, their grain along it
         const piece = (p, q, w, h, tone, seed) => {
           const ax = q[0] - p[0], ay = q[1] - p[1], az = q[2] - p[2], L = Math.hypot(ax, ay, az) || 1;
@@ -112,6 +134,11 @@ export const parkFence = {
               const gy = world._groundH(x, z);
               if (!clear(x, z, e) || world.poolAt(x, z) > gy - .2) { prev = null; continue; }
               const seed = Math.round(s * 7 + side * 3 + seedE);
+              if (steel) {
+                // (low black steel: a bay from the last post to this one, ground to ground; the hoop-top fence in its stretches)
+                if (prev) bay(vn(s / 140, seedE + 5) < hoopShare ? 'nyc_fence_hoop' : 'nyc_fence_rail', [prev.x, prev.gy, prev.z], [x, gy, z], seed);
+                prev = { x, z, gy }; continue;
+              }
               const lean = (hash(seed * 1.3) - .5) * .06;
               const top = [x + nx * lean, gy + H + (hash(seed * 2.1) - .5) * .08, z + nz * lean];
               piece([x, gy - .25, z], top, .17, .17, '#7b6f60', seed);
@@ -127,8 +154,9 @@ export const parkFence = {
         const g = new THREE.BufferGeometry();
         g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
         g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setAttribute('aGr', new THREE.Float32BufferAttribute(gr, 2)); g.setIndex(idx);
+        if (steel) g.deleteAttribute('aGr');
         g.computeBoundingSphere();
-        const m = new THREE.Mesh(g, mat); m.name = `Split-rail fence ${t.key}`; m.receiveShadow = true; m.userData.bake = false;
+        const m = new THREE.Mesh(g, mat); m.name = `${steel ? 'Steel fence' : 'Split-rail fence'} ${t.key}`; m.receiveShadow = true; m.userData.bake = false;
         world.group.add(m); (t.extra ||= []).push(m);
       },
       dispose() { mat.dispose(); },
