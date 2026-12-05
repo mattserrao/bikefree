@@ -110,8 +110,9 @@ const NY_ROAD_GLSL = /* glsl */`
     if (gwH(hp + 40.) > .93 - worn * .06) {
       vec2 hc = vec2((hp.y + .5) * 1.6 - hw + (gwH(hp + 41.) - .5) * .8, (hp.x + .5) * 7. + (gwH(hp + 42.) - .5) * 4.);
       float r = .25 + gwH(hp + 43.) * .4, d = length((vec2(q.x, along) - hc) * vec2(1., .8)) + (gwN(vec2(q.x, along) * 4.) - .5) * .12;
-      float pot = 1. - smoothstep(r - .05, r, d);
-      lin = mix(lin, base * .6 * (.9 + .25 * gwN(w.xz * 9.)), pot * step(ax, hw - .2) * det);
+      float pot = 1. - smoothstep(r - .1, r, d);
+      // ([5 Dec, Long Valley] a cold patch is newer asphalt a shade off the road, not a black disc: at .6 of the road's tone they read as holes)
+      lin = mix(lin, base * mix(.84, .96, gwH(hp + 44.)) * (.94 + .12 * gwN(w.xz * 9.)), pot * step(ax, hw - .2) * det * .8);
     }
     // the edge breaking up into the shoulder: ragged, crumbled, gravel showing through
     float rag = hw - ax - .35 * gwN(vec2(along * .8, 3.)) - .25 * gwN(vec2(along * 3.1, 7.)) * (1. - fresh);
