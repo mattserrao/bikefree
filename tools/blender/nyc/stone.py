@@ -190,7 +190,7 @@ def belvedere():
 
 def needle():
     S = Soup(); r = random.Random(4)
-    GR = '#a45a49'
+    GR = '#9d9083'   # ([review] weathered: the Aswan rose granite gone grey-tan in the city's air — it read bright orange-red)
     S.box((0, 0, .35), (6.4, 6.4, .7), tone(GRANITE, .95)); S.box((0, 0, 1.0), (5.2, 5.2, .6), tone(GRANITE, 1.0)); S.box((0, 0, 1.8), (4.0, 4.0, 1.0), tone(GRANITE, 1.05))
     for sx in (-1, 1):
         for sy in (-1, 1): S.box((sx * 1.6, sy * 1.6, 2.5), (.7, .7, .5), '#4a5a4a')   # the bronze crabs
@@ -210,7 +210,7 @@ def needle():
                     S.f([P(u0, zz0, wm + .02), P(u1, zz0, wm + .02), P(u1, zz1, wm + .02), P(u0, zz1, wm + .02)][::-1], tone(GR, .62))
     # the pyramidion, gilded
     tp = [(-.75, -.75), (.75, -.75), (.75, .75), (-.75, .75)]
-    for i in range(4): S.f([(*tp[i], z1), (*tp[(i + 1) % 4], z1), (0, 0, z1 + 1.1)][::-1], '#d2a634')
+    for i in range(4): S.f([(*tp[i], z1), (*tp[(i + 1) % 4], z1), (0, 0, z1 + 1.1)][::-1], tone(GR, .85))   # (the pyramidion: bare, worn)
     return S.objs('needle')
 
 
