@@ -111,6 +111,19 @@ export function freezeMatrix(o) {
 export const cellKey = (i, j) => (i + 0x8000) * 0x10000 + (j + 0x8000);
 /** Spatial hash of road samples, for shaping the ground: cell → [x, z, top, halfWidth, fill, …] (top: the highest the ground may be at the
  *  road's edge; fill: the lowest — an embankment under a road above the ground, an abutment under a deck's end; NaN: none). */
+/**
+ * [nyc-alive, item 1] A map's ground raised in smooth bumps (profile.groundLift: [{ lat, lon, r, h }] — a raised cosine
+ * of radius r m, h m at its centre) where its ways were lifted to the real profile (NYC: the top of Harlem Hill, ~7 m
+ * over the z14 tiles): the lawns and woods round them rise too, not just the road's embankment. None: unchanged.
+ */
+export function liftGround(ground, lifts, proj) {
+  if (!ground || !lifts?.length) return ground;
+  const L = lifts.map((q) => { const p = proj.toLocal(q.lat, q.lon); return { x: p.x, z: p.z, r: q.r, h: q.h }; });
+  const at = ground.at.bind(ground);
+  ground.at = (x, z) => { let h = at(x, z); for (const q of L) { const d = Math.hypot(x - q.x, z - q.z); if (d < q.r) h += q.h * 0.5 * (1 + Math.cos(Math.PI * d / q.r)); } return h; };
+  return ground;
+}
+
 export function roadHash(edges, widths, cell = 32, kerbM = KERB) {
   const grid = new Map(), wf = typeof widths === 'function' ? widths : (e) => widths[e.kind] || 7;
   for (const e of edges) {
@@ -478,7 +491,7 @@ export class GraphWorld {
         if (this.disposed) return;
         this.shore = shore ? decodeShore(shore, this.proj) : null;
         this.dressing = dressing ? decodeDressing(dressing, this.proj, TILE) : null;
-        this.ground = decodeTerrain(grid, this.proj);
+        this.ground = liftGround(decodeTerrain(grid, this.proj), this.profile.groundLift, this.proj);
         // the landmarks, the bridges and the city, once the ground is there to stand on
         this._loadHeroes();
         this._loadBridges();

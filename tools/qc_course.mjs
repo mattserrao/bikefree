@@ -4,6 +4,7 @@
 //   node tools/qc_course.mjs                  every scenic route (+ Demo Hills)
 //   node tools/qc_course.mjs zion bigsur       just these
 //   node tools/qc_course.mjs --gpx my.gpx     your own GPX (path checks only, no scenery)
+//   node tools/qc_course.mjs --city nyc      a graph map's named rides (its presets' path routes: the profile checks)
 //   options: --step 1  --html tools/qc-report.html  --json out.json  --strict (warnings also fail)
 //
 // It uses the app's own code (route building, mirroring, rider placement, scenery height
@@ -27,6 +28,8 @@ import { landscapeBuilder } from '../js/world/toolbox/landscape/index.js';
 import { riderPose, routePoint, ROAD_WIDTH, ROAD_LIFT, CHASE } from '../js/world/pose.js';
 import { alignmentChecks } from './qc_alignment.mjs';   // [road-align]
 import { groundDrape, DRAPE_MAX_DROP } from '../js/world/toolbox/landscape/ground-drape.js';   // [w2-align]
+import { graphNetwork } from '../js/graph.js';   // [nyc-alive] a graph map's named rides
+import { loadNetwork, makePathRoute } from '../js/network.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');
@@ -448,6 +451,36 @@ export function qcRoute({ id, name, gpxText, item = {}, scene = null, step = 1 }
   };
 }
 
+/**
+ * [nyc-alive, 5 Dec 2026] A graph map's named rides (routes/cities/<id>.json presets): each preset's path route as the
+ * session rides it (js/network.js makePathRoute: the traversals laid end to end, 10 m samples, the base line's grade),
+ * two laps so the seam is ridden, with the elevation profile's checks (§2 above: grade steps between 10 m samples,
+ * the ±25 % clamp, the stored grade against the heights) and the lap's climb and steepest 50 m. The path's shape and
+ * the rider's pose through every junction are qc_network's (npm run qc:network).
+ */
+export function qcCityPresets(cityId) {
+  const json = JSON.parse(read(`routes/cities/${cityId}.json`));
+  const { base, network } = graphNetwork(json), net = loadNetwork(network, base);
+  return net.presets.map((p) => {
+    const route = makePathRoute(net, p), lap = route.lapM, F = new Findings();
+    const n = Math.min(route.ele.length - 1, Math.round((2 * lap) / 10));
+    let climb = 0, max50 = 0;
+    for (let i = 0; i < n; i++) {
+      const s = route.dist[i], g = route.grade[i], dg = route.grade[i + 1] - g;
+      if (Math.abs(dg) > LIMITS.gradeStepFail) F.add('grade-step', 'fail', s, dg, 'grade jumps: resistance jolt');
+      else if (Math.abs(dg) > LIMITS.gradeStepWarn) F.add('grade-step', 'warn', s, dg, 'sharp grade change');
+      if (Math.abs(g) >= LIMITS.gradeClamp) F.add('grade-clamp', 'warn', s, g, 'grade pinned at the ±25 % limit');
+      if (i > 0 && i + 1 <= n) {
+        const slope = ((route.ele[i + 1] - route.ele[i - 1]) / 20) * 100;
+        if (Math.abs(slope - g) > LIMITS.gradeMismatch) F.add('grade-mismatch', 'warn', s, slope - g, 'stored grade disagrees with the heights (a junction seam)');
+      }
+      if (s < lap) { if (route.ele[i + 1] > route.ele[i]) climb += route.ele[i + 1] - route.ele[i]; if (i >= 2 && i + 3 <= n) max50 = Math.max(max50, Math.abs(route.ele[i + 3] - route.ele[i - 2]) / 50 * 100); }
+    }
+    const list = F.list.sort((a, b) => a.from - b.from), count = (sev) => list.filter((f) => f.severity === sev).length;
+    return { id: p.id, name: p.name, total: lap, oneWay: lap, closedLoop: true, lapClimbM: climb, maxGrade50: max50, fails: count('fail'), warns: count('warn'), infos: count('info'), findings: list };
+  });
+}
+
 // ---------- Report ----------
 const km = (m) => (m / 1000).toFixed(2);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -525,6 +558,17 @@ async function main() {
   const json = opt('--json', null);
   const gpx = opt('--gpx', null);
   const strict = flag('--strict');
+  const city = opt('--city', null);
+  if (city) {   // [nyc-alive] a graph map's named rides
+    const res = qcCityPresets(city);
+    for (const r of res) {
+      console.log(`${r.fails ? 'FAIL' : r.warns ? 'warn' : 'ok  '} ${r.name.padEnd(42)} ${km(r.total).padStart(7)} km  ${String(r.fails).padStart(3)} fail ${String(r.warns).padStart(3)} warn  climb ${r.lapClimbM.toFixed(0)} m, steepest 50 m ${r.maxGrade50.toFixed(1)} %`);
+      for (const f of r.findings) if (f.severity !== 'info') console.log(`       ${f.severity.toUpperCase().padEnd(4)} ${f.check.padEnd(15)} ${km(f.from).padStart(7)}${f.to - f.from > 1 ? `–${km(f.to)}` : ''} km  worst ${f.value.toFixed(2)}  ${f.note}`);
+    }
+    if (json) writeFileSync(json, JSON.stringify(res, null, 2));
+    process.exitCode = res.some((r) => r.fails || (strict && r.warns)) ? 1 : 0;
+    return;
+  }
   const jobs = [];
   if (gpx) {
     jobs.push({ id: 'gpx', name: gpx, gpxText: readFileSync(gpx, 'utf8'), item: {} });
