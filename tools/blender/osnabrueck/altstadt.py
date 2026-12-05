@@ -84,6 +84,11 @@ def muted(col):
     return (y + (r - y) * SATURATION, y + (g - y) * SATURATION, y + (b - y) * SATURATION)
 
 
+# [pass 3] this builder mutes every colour (SATURATION): the glass tags (kitlib.glass_kind) must know the muted colours too
+K.GLASS_SHOP.append(tuple(round(x * 255) for x in muted(SHOP_GLASS)))
+K.GLASS_SKY.append(tuple(round(x * 255) for x in muted(GLASS)))
+
+
 class A:
     def __init__(s, name):
         s.name = name; s.m = [K.Mesh(f'{name}-lod{i}') for i in range(3)]
@@ -812,10 +817,10 @@ def rathaus():
 
 # ================================================================ the Marktplatz's south side: the gabled houses
 GIEBEL = {   # OSM way → (gable, wall colour from building:colour, roof levels, ornament)
-    841892848: ('pediment', '#e0d4a6', 1.2, 'Markt 6, Löwen-Apotheke (Remarque-Friedenszentrum): classicist, sandstone dressings'),
+    841892848: ('pediment', '#ddd4b4', 1.2, 'Markt 6, Löwen-Apotheke (Remarque-Friedenszentrum): classicist, sandstone dressings'),
     841892853: ('stepped', '#ddd0b4', 3, 'beige, the tall stepped gable with its pinnacle'),
-    841892847: ('curved', '#d6c590', 2, 'yellow, a curved gable'),
-    841892857: ('stepped', '#b98068', 3, 'coral'),
+    841892847: ('curved', '#d9d0b2', 2, 'yellow, a curved gable'),
+    841892857: ('stepped', '#b39482', 3, 'coral'),
     841892858: ('stepped', '#ecebe3', 2, 'white'),
     841892846: ('curved', '#cb9f76', 2, 'orange'),
     841892855: ('stepped', '#c6b393', 2, 'tan'),

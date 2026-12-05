@@ -232,7 +232,7 @@ def glass_kind(c):
     q = tuple(round(x * 255) for x in c)
     for kind, lst in ((2, GLASS_SHOP), (1, GLASS_SKY)):
         for g in lst:
-            if abs(q[0] - g[0]) <= 1 and abs(q[1] - g[1]) <= 1 and abs(q[2] - g[2]) <= 1: return kind
+            if max(abs(q[0] - g[0]), abs(q[1] - g[1]), abs(q[2] - g[2])) <= 6: return kind   # (the 8-bit colour attribute's round trip moves a dark colour by a few steps)
     return 0
 
 
@@ -272,7 +272,7 @@ def trim_pass(name, P, N, C, bvh=None):
         col = tuple((C[i][k] + C[i + 1][k] + C[i + 2][k]) / 3 for k in range(3))
         cell = classify(n, col, name)
         gk = glass_kind(col) if abs(n.z) < .6 else 0
-        if gk and not cell:
+        if gk == 2 or (gk and not cell):
             for j in range(3): TR.append((0, 255 if gk == 1 else 238)); C2.append(C[i + j])
             continue
         for j in range(3):

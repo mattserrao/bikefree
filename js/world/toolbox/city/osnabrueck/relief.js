@@ -42,6 +42,7 @@ function loadNra(m, loader, r) {
 export function setReliefQuality(q) {
   want = q; HERO.ultra.value = q === 'ultra' && HERO.nra.value ? 1 : 0;
   for (const g of liveGroups) g.visible = q !== 'low';
+  if (q !== 'low' && liveGroups.size) load();
   if (q === 'ultra' && HERO.albedo.value && !nraP) manifest().then((m) => { const r = trimRenderer(); if (r && m['os-hero']) loadNra(m, loaderFor(r).loader, r); });
 }
 const liveGroups = new Set();
@@ -113,6 +114,6 @@ export function reliefFor(city, asset, p, y, quality) {
   lod.visible = quality !== 'low';
   liveGroups.add(lod);
   city.group.add(lod);
-  load();
+  if (quality !== 'low') load();   // [pass 3] Light (and a phone) never fetches the atlas
   return lod;
 }

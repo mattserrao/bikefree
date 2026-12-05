@@ -113,11 +113,11 @@ const KIT_EMIT = /* glsl */`
   if (vTsId < .5 && vTsStain > .9) {
     vec3 gV = normalize(cameraPosition - vTsP), gN = normalize(vTsN); float gD = max(dot(gV, gN), .1);
     vec3 gR = reflect(-gV, gN);
-    vec3 gSky = mix(uTsHor, uTsZen, smoothstep(0., .6, gR.y));
+    vec3 gSky = mix(uTsHor, uTsZen, smoothstep(0., .6, gR.y)); gSky = mix(vec3(dot(gSky, vec3(.3, .55, .15))), gSky, .55) * vec3(1.04, 1., .94);   // (a pale, nearly neutral sky: glass, not a blue hole)
     float gF = .1 + .9 * pow(1. - gD, 4.);
     bool shop = vTsStain < .97;
     totalEmissiveRadiance += gSky * (shop ? .1 : .16) * (1. + 2.4 * gF) * (shop ? .6 : 1.);
-    if (shop) totalEmissiveRadiance += vec3(.34, .22, .1) * (.55 + .45 * smoothstep(.2, 2.2, vTsH));
+    if (shop) totalEmissiveRadiance += vec3(.15, .095, .045) * (.55 + .45 * smoothstep(.2, 2.2, vTsH));
     else totalEmissiveRadiance += vec3(.03, .035, .04);
   }
 `;

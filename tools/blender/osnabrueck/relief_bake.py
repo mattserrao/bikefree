@@ -323,8 +323,11 @@ def main():
     lin_np = lambda x: np.where(x <= .04045, x / 12.92, ((x + .055) / 1.055) ** 2.4)
     for asset, target in (('os_altstadt_dom', kit_lin(DOM_STONE)), ('os_altstadt_rathaus', kit_lin(RAT_STONE))):
         rs = [v[1:] for v in rects.values() if v[0] == asset]
+        for ax, ay, pw, ph in rs:   # (the raised strips and mouldings were drawn at full saturation: pulled to the ashlar's, ~55 %)
+            blk = alb[ay:ay + ph, ax:ax + pw]; l = lin_np(blk[..., :3].astype(np.float64) / 255)
+            yy = (l * np.array([.2126, .7152, .0722])).sum(-1, keepdims=True); blk[..., :3] = np.clip(srgb(yy + (l - yy) * .55) * 255 + .5, 0, 255).astype(np.uint8)
         px = np.concatenate([alb[ay:ay + ph, ax:ax + pw][alb[ay:ay + ph, ax:ax + pw][..., 3] > 200][:, :3] for ax, ay, pw, ph in rs]).astype(np.float64) / 255
-        mean = lin_np(px).mean(0); gain = np.clip(target / np.maximum(mean, 1e-4), .45, 2.2)
+        mean = lin_np(px).mean(0); gain = np.clip(target / np.maximum(mean, 1e-4), .45, 2.4)
         print(f'  {asset}: decal mean {np.round(mean, 3)} → kit {np.round(target, 3)} (gain {np.round(gain, 2)})')
         for ax, ay, pw, ph in rs:
             blk = alb[ay:ay + ph, ax:ax + pw]; l = lin_np(blk[..., :3].astype(np.float64) / 255) * gain
