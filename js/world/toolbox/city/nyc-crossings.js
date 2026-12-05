@@ -14,7 +14,8 @@ export function findCrossings(edges, wOf, { reach = 2.6, dedupe = 16 } = {}) {
         for (let k = 0; k < e.n; k++) {
           const ax = e.x[k], az = e.z[k], dx = e.x[k + 1] - ax, dz = e.z[k + 1] - az, l2 = dx * dx + dz * dz || 1;
           const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / l2)), px = ax + dx * t, pz = az + dz * t, d = Math.hypot(x - px, z - pz);
-          if (d < half + reach && (!best || d < best.d) && k > 0 && k < e.n - 1) { const l = Math.sqrt(l2); best = { d, x: px, z: pz, y: e.ele[k] + (e.ele[k + 1] - e.ele[k]) * t, dx: dx / l, dz: dz / l, half, e, s: (k + t) * 10 }; }
+          if (d < half + reach && (!best || d < best.d)) {   // ([nyc-alive] any segment: a path meets the drive at a junction, which is where the graph splits the drive — the old k > 0 && k < n − 1 found none)
+          const l = Math.sqrt(l2); best = { d, x: px, z: pz, y: e.ele[k] + (e.ele[k + 1] - e.ele[k]) * t, dx: dx / l, dz: dz / l, half, e, s: (k + t) * 10 }; }
         }
       }
       if (!best || out.some((c) => Math.hypot(c.x - best.x, c.z - best.z) < dedupe)) continue;
