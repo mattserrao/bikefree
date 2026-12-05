@@ -204,7 +204,7 @@ export const atmosphere = {
       for (let i = 0; i < n; i++) { seed.set([rand(), rand(), rand(), rand()], i * 4); const c = tones[i % tones.length]; col.set([c.r, c.g, c.b], i * 3); }
       g.setAttribute('iS', new THREE.InstancedBufferAttribute(seed, 4)); g.setAttribute('iC', new THREE.InstancedBufferAttribute(col, 3)); g.instanceCount = n;
       const mat = new THREE.ShaderMaterial({
-        uniforms: { uTime, uCam, uSunCol, uNear: { value: opts.leafNear ?? 0 }, ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog) }, side: THREE.DoubleSide, fog: true,
+        uniforms: { uTime, uCam, uSunCol, uNear: { value: opts.leafNear ?? 2.2 }, ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog) }, side: THREE.DoubleSide, fog: true,
         vertexShader: /* glsl */`
           attribute vec4 iS; attribute vec3 iC; uniform float uTime, uNear; uniform vec3 uCam;
           varying vec3 vC; varying vec2 vUv;
@@ -221,7 +221,7 @@ export const atmosphere = {
             // flutter: tumbling about two axes
             float a = t * (2.5 + iS.y * 3.), b = t * (1.7 + iS.z * 2.);
             vec3 p = position * (.06 + iS.y * .05);
-            // ([nyc-alive] opts.leafNear: a leaf this close to the camera shrinks away — one drifting past the lens had
+            // ([nyc-alive, review fix 5: every map] opts.leafNear (2.2 m; NYC 3.5): a leaf this close to the camera shrinks away — one drifting past the lens had
             //  filled the frame as a big orange diamond at fence height, NYC's shot E)
             if (uNear > 0.) p *= smoothstep(uNear * .45, uNear, length(c - uCam));
             p = vec3(p.x * cos(a), p.y * cos(b) + p.x * sin(a) * .3, p.x * sin(a) + p.y * sin(b));
