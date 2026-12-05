@@ -110,7 +110,7 @@ export function westModels(ctx) {
     g.computeBoundingSphere();
     const c = g.boundingSphere.center.clone();
     g.translate(-c.x, -c.y, -c.z); g.computeBoundingSphere();
-    const m = new THREE.Mesh(g, city.solidMaterial); m.receiveShadow = true; m.name = name;
+    const m = new THREE.Mesh(g, city.kitMaterial); m.receiveShadow = true; m.name = name;
     const lod = new THREE.LOD(); lod.name = name; lod.position.copy(c);
     lod.addLevel(m, 0); lod.addLevel(new THREE.Object3D(), far);
     city.group.add(lod);
@@ -171,7 +171,7 @@ export function westModels(ctx) {
           for (let k = 0; k + 1 < xs.length; k += 2) if (xs[k + 1] - xs[k] > 7) out.push([xs[k] + 3.5, xs[k + 1] - 3.5]);   // (the headland and margin left at each end)
           return out;
         };
-        const B = new MeshBuilder();
+        const B = city.kitBuilder();
         const inner = (q) => inPoly(f.ring, q.x, q.z) && L.fieldAt?.(q.x, q.z) === f;
         if (f.crop === 'ploughed') {
           const P = FURROW, cLit = new THREE.Color(P.lit), cSh = new THREE.Color(P.col);

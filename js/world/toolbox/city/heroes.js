@@ -31,7 +31,7 @@ export function buildHeroes(city) {
   const out = { tick: null, landmarks: [] };
   city.heroPulse = { value: 0 };
   const W = new MeshBuilder({ aBld: 4 });      // walls with the city's windows (lit at night)
-  const S = new MeshBuilder();                 // plain solid details
+  const S = city.kitBuilder ? city.kitBuilder() : new MeshBuilder();                 // plain solid details ([osn detail] with the scene's trimSheet: also each kit piece's trim cell)
   const N = new MeshBuilder({ aGlow: 3 });     // surfaces that light up at night
   const glows = [], beacons = [];
   const local = (lat, lon) => D.proj.toLocal(lat, lon);
@@ -338,7 +338,7 @@ export function buildHeroes(city) {
     return m;
   };
   add(W, city.buildingMaterial, 'Landmark towers');
-  add(S, city.solidMaterial, 'Landmarks');
+  add(S, city.kitMaterial || city.solidMaterial, 'Landmarks');
   add(N, neonMaterial(city), 'Landmark lights');
   city.addGlows(glows, 'Landmark lamps');
   city.addGlows(beacons.map((b) => ({ ...b, size: 6, color: '#ff3b2e' })), 'Tower beacons');

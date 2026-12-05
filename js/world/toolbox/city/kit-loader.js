@@ -28,6 +28,8 @@ export async function loadKits(paths = []) {
         const lin = new Float32Array(col.length), c = new THREE.Color();
         for (let i = 0; i < col.length; i += 3) { c.setRGB(col[i] / 255, col[i + 1] / 255, col[i + 2] / 255, THREE.SRGBColorSpace); lin[i] = c.r; lin[i + 1] = c.g; lin[i + 2] = c.b; }
         g.setAttribute('color', new THREE.BufferAttribute(lin, 3));
+        // [osn detail] the trim-sheet cell and baked stain a corner (tools/blender/osnabrueck/kitlib.py trim_pass): kept for appendKit
+        if (part.osTrim) g.userData.osTrim = unpack(part.osTrim, Uint8Array);
         g.computeBoundingSphere();
         geos.set(name, g);
       }
@@ -44,12 +46,17 @@ export function appendKit(S, g, matrix, tint = null) {
   const P = g.attributes.position, N = g.attributes.normal, C = g.attributes.color;
   _m3.getNormalMatrix(matrix);
   const base = S.count;
+  // [osn detail] a builder made with the extra attribute aTS (city.kitBuilder) takes each corner's trim-sheet cell + stain
+  // (x: cell + stain/256) and its height above the kit's foot (y, metres): the shader's wall-foot and door bands
+  const trim = S.extra?.aTS ? g.userData.osTrim || null : undefined;
   for (let i = 0; i < P.count; i++) {
     _v.fromBufferAttribute(P, i).applyMatrix4(matrix); _n.fromBufferAttribute(N, i).applyMatrix3(_m3).normalize();
+    if (trim !== undefined) S.cur.aTS = trim ? [(trim[i] & 15) + (trim[i] >> 4) * 17 / 256, P.getY(i)] : [0, 0];
     S.cur.color = tint ? [C.getX(i) * tint[0], C.getY(i) * tint[1], C.getZ(i) * tint[2]] : [C.getX(i), C.getY(i), C.getZ(i)];
     S.vertex(_v.x, _v.y, _v.z, _n.x, _n.y, _n.z);
   }
   for (let i = 0; i + 2 < P.count; i += 3) S.tri(base + i, base + i + 1, base + i + 2);
+  if (trim !== undefined) S.cur.aTS = [0, 0];   // (what a builder draws next is not a kit's)
   // (QC, under ?qc=1: the piece's foot and top as the map QC's floating check reads them — tools/qc-map.js — so a kit
   //  piece standing on nothing is found like any other landmark piece)
   if (QC_HOOK.rec) {

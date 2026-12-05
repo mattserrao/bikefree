@@ -1,0 +1,93 @@
+// Building kit: hanging shop signs (Osnabrück detail pass 2, 4 Dec 2026). Blade signs on iron brackets over the Altstadt's shop
+// fronts, with invented German shop names (no real brands): one canvas atlas, one merged mesh per stretch of street, shown within
+// 130 m. assemble.js (frontTrim / door) records each sign as { x, y, z, tx, tz, nx, nz, k } on the near-detail writer (d.signs);
+// kit.js turns the list into a mesh with makeSignMesh().
+import * as THREE from '../../../../../vendor/three.js';
+
+/** Invented names (a trade and a family name, or an inn's sign): none is a real firm's. */
+export const SHOP_NAMES = [
+  ['Café', 'Lindenhof'], ['Bäckerei', 'Hollmann'], ['Buchhandlung', 'Fennek'], ['Blumen', 'Wiesenrand'], ['Weinstube', 'Sandstein'], ['Metzgerei', 'Brinkmann'],
+  ['Teehaus', 'Hasenkamp'], ['Uhren', 'Tiemann'], ['Schuhhaus', 'Dreyer'], ['Apotheke', 'Zum Hirsch'], ['Spielwaren', 'Kruse'], ['Fahrrad', 'Lüning'],
+  ['Eiscafé', 'Venezia'], ['Gasthaus', 'Zum Giebel'], ['Papier &', 'Feder'], ['Optik', 'Kuhlmann'], ['Feinkost', 'Meierhof'], ['Wollstübchen', 'Anke'],
+  ['Goldschmiede', 'Brandes'], ['Hutmacher', 'Voss'], ['Käse &', 'Kräuter'], ['Antiquariat', 'Linnenkamp'], ['Schneiderei', 'Bergmann'], ['Konditorei', 'Sünkel'],
+];
+const COLS = 4, ROWS = 6, CW = 256, CH = 192;
+const PAL = [['#1f4a36', '#f0e2b0'], ['#7a2a2a', '#f4ead0'], ['#24344f', '#f0e2b0'], ['#efe6cf', '#2a2a2e'], ['#3b2b22', '#e8c878'], ['#2d5a5a', '#f4ead0']];
+
+let atlas = null;
+/** The sign atlas: a canvas texture of the 24 boards (sRGB), built once. */
+export function signAtlas() {
+  if (atlas) return atlas;
+  const c = document.createElement('canvas'); c.width = COLS * CW; c.height = ROWS * CH;
+  const x = c.getContext('2d');
+  SHOP_NAMES.forEach(([a, b], k) => {
+    const X = (k % COLS) * CW, Y = Math.floor(k / COLS) * CH, [bg, fg] = PAL[(k * 5 + (k >> 2)) % PAL.length];
+    x.fillStyle = bg; x.fillRect(X, Y, CW, CH);
+    x.strokeStyle = fg; x.lineWidth = 5; x.strokeRect(X + 9, Y + 9, CW - 18, CH - 18);
+    x.lineWidth = 2; x.strokeRect(X + 17, Y + 17, CW - 34, CH - 34);
+    x.fillStyle = fg; x.textAlign = 'center'; x.textBaseline = 'middle';
+    const fit = (t, size, y0) => { let s = size; do { x.font = `bold ${s}px Georgia, 'Times New Roman', serif`; s -= 2; } while (x.measureText(t).width > CW - 54 && s > 14); x.fillText(t, X + CW / 2, Y + y0); };
+    fit(a, 38, 66); fit(b, 46, 120);
+    // a small flourish under the name
+    x.fillRect(X + CW / 2 - 36, Y + 152, 72, 3); x.beginPath(); x.arc(X + CW / 2, Y + 153, 6, 0, 7); x.fill();
+  });
+  atlas = new THREE.CanvasTexture(c); atlas.colorSpace = THREE.SRGBColorSpace; atlas.anisotropy = 4; atlas.generateMipmaps = true; atlas.minFilter = THREE.LinearMipmapLinearFilter;
+  return atlas;
+}
+
+// [pass 3] The fascia boards' lettering: the same invented names as one line each, as a one-channel texture (512 × 64 a name, 24 names: ~0.8 MB with its mips) the
+// shop-front shader reads once, on the fascia only (facade-osnabrueck.js bkShopfront). Loaded only once the trim sheet is on (not on Light).
+export const NAME_W = 512, NAME_H = 64;
+export const SHOP_NAME_TEX = { value: (() => { const t = new THREE.DataTexture(new Uint8Array([0]), 1, 1, THREE.RedFormat); t.needsUpdate = true; return t; })() };
+let namesBuilt = false;
+export function loadShopNames() {
+  if (namesBuilt || typeof document === 'undefined') return SHOP_NAME_TEX;
+  namesBuilt = true;
+  const c = document.createElement('canvas'); c.width = NAME_W; c.height = NAME_H * SHOP_NAMES.length;
+  const x = c.getContext('2d', { willReadFrequently: true });
+  x.fillStyle = '#000'; x.fillRect(0, 0, c.width, c.height);
+  x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  SHOP_NAMES.forEach(([a, b], k) => {
+    const text = `${a} ${b}`.toUpperCase();
+    let size = 50;
+    do { x.font = `bold ${size}px Georgia, 'Times New Roman', serif`; size -= 2; } while (x.measureText(text).width > NAME_W - 24 && size > 16);
+    x.fillText(text, NAME_W / 2, k * NAME_H + NAME_H / 2 + 2);
+  });
+  const rgba = x.getImageData(0, 0, c.width, c.height).data, r = new Uint8Array(c.width * c.height);
+  for (let i = 0; i < r.length; i++) r[i] = rgba[i * 4];
+  const t = new THREE.DataTexture(r, c.width, c.height, THREE.RedFormat);   // (rows run top-down in the canvas: the shader flips)
+  t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = 4; t.flipY = false; t.needsUpdate = true;
+  SHOP_NAME_TEX.value = t;
+  return SHOP_NAME_TEX;
+}
+
+let mat = null;
+export function signMaterial() { return mat ||= new THREE.MeshStandardMaterial({ map: signAtlas(), roughness: .7, metalness: 0 }); }
+
+/**
+ * One mesh for a list of signs: each a board .62 × .46 m hanging by two chains from the bracket's end, facing along the street
+ * (±t), both sides printed. s = { x, y, z (the board's centre), tx, tz (along the street), nx, nz, k (the name) }.
+ */
+export function makeSignMesh(list, name) {
+  const P = [], N = [], U = [], I = [];
+  const hw = .31, hh = .23, th = .02;
+  for (const s of list) {
+    const u0 = (s.k % COLS) / COLS, v1 = 1 - Math.floor(s.k / COLS) / ROWS, u1 = u0 + 1 / COLS, v0 = v1 - 1 / ROWS;
+    for (const side of [1, -1]) {
+      const tx = s.tx * side, tz = s.tz * side;                     // the face looks along ±t; the board's width runs along n
+      const o = th * side;
+      const q = [[-hw, -hh], [hw, -hh], [hw, hh], [-hw, hh]];
+      const base = P.length / 3;
+      for (const [a, b] of q) { P.push(s.x + s.nx * a * side + tx * o, s.y + b, s.z + s.nz * a * side + tz * o); N.push(tx, 0, tz); }
+      // side = 1: a from -hw to hw along n (the face seen from +t looks with its left on -n ... mirrored for the back)
+      const uu = side > 0 ? [u0, u1, u1, u0] : [u0, u1, u1, u0];
+      U.push(uu[0], v0, uu[1], v0, uu[2], v1, uu[3], v1);
+      I.push(base, base + 1, base + 2, base, base + 2, base + 3);
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2));
+  g.setIndex(I); g.computeBoundingBox(); g.computeBoundingSphere();
+  const m = new THREE.Mesh(g, signMaterial()); m.name = name; m.castShadow = false; m.receiveShadow = true; m.userData.bake = false; m.userData.box = g.boundingBox; m.userData.reach = 130;
+  return m;
+}

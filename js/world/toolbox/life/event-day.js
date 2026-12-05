@@ -49,7 +49,10 @@ const AW = 2048, AH = 1024;
 const R = {
   gitter: [0, 0, 256, 140], board: [256, 0, 512, 64], sign: [768, 0, 128, 128], plate: [896, 0, 256, 80], back: [1152, 0, 64, 64],
   arch: [0, 160, 1024, 192], banner: [1024, 160, 1024, 128], km: [0, 384, 128, 128],   // km n: cell n−1 in rows of 16 from y 384
+  // [osn detail] the barrier panels with a printed fabric banner cable-tied over their lower part (three designs, fictional event branding)
+  gitB0: [0, 660, 256, 140], gitB1: [256, 660, 256, 140], gitB2: [512, 660, 256, 140],
 };
+const BANNER_VARIANTS = ['gitB0', 'gitB1', 'gitB2'];
 
 function atlas(cfg) {
   const c = document.createElement('canvas'); c.width = AW; c.height = AH;
@@ -63,6 +66,32 @@ function atlas(cfg) {
     for (let k = 1; k < 19; k++) x.fillRect(X + 6 + k * (W - 12) / 19 - 1, top(1.08), 2.4, top(.2) - top(1.08));
     x.fillStyle = '#8d9193'; x.fillRect(X, top(.05), 30, 5); x.fillRect(X + W - 30, top(.05), 30, 5);   // the flat feet
   }
+  // [osn detail] fabric banners on the Gitter: the same frame (top rail, posts, feet) with a printed cloth tied over its lower part. Fictional event
+  // branding only (the event's name, river waves, wheel and chevron motifs): no real sponsors, no real logos.
+  BANNER_VARIANTS.forEach((key, v) => {
+    const [X, Y, W, H] = R[key], py = H / 1.1, top = (m) => Y + H - m * py;
+    const cx0 = X + 10, cx1 = X + W - 10, cy0 = top(.98), cy1 = top(.14);
+    // the frame behind: top rail, end posts, feet (as the plain panel)
+    x.fillStyle = '#b7bbbd'; x.fillRect(X, top(1.1), W, 6); x.fillRect(X, top(1.1), 6, top(0) - top(1.1)); x.fillRect(X + W - 6, top(1.1), 6, top(0) - top(1.1));
+    x.fillStyle = '#8d9193'; x.fillRect(X, top(.05), 30, 5); x.fillRect(X + W - 30, top(.05), 30, 5);
+    x.save(); x.beginPath(); x.rect(cx0, cy0, cx1 - cx0, cy1 - cy0); x.clip();
+    const bg = ['#1d4f91', '#f2b705', '#f4f1e8'][v], fg = ['#f4f1e8', '#1d4f91', '#1d4f91'][v], ac = ['#f2b705', '#c8102e', '#f2b705'][v];
+    x.fillStyle = bg; x.fillRect(cx0, cy0, cx1 - cx0, cy1 - cy0);
+    if (v === 0) { x.fillStyle = ac; x.fillRect(cx0, cy1 - 12, cx1 - cx0, 12); x.fillRect(cx0, cy0, cx1 - cx0, 8); }
+    if (v === 1) { x.fillStyle = fg; for (let k = -2; k < 14; k++) { x.beginPath(); x.moveTo(cx0 + k * 22, cy0); x.lineTo(cx0 + k * 22 + 11, cy0); x.lineTo(cx0 + k * 22 + 28, cy0 + 12); x.lineTo(cx0 + k * 22 + 17, cy0 + 12); x.fill(); } }
+    if (v === 2) { x.strokeStyle = '#2a73b8'; x.lineWidth = 3; for (let r = 0; r < 3; r++) { x.beginPath(); for (let k = 0; k <= 48; k++) { const px = cx0 + k * (cx1 - cx0) / 48, py2 = cy1 - 12 - r * 11 + Math.sin(k * .7 + r) * 3.5; k ? x.lineTo(px, py2) : x.moveTo(px, py2); } x.stroke(); } }
+    // a wheel (spokes) at the end, the event's name over it
+    const wx = v === 1 ? cx1 - 34 : cx0 + 34, wy = (cy0 + cy1) / 2;
+    x.strokeStyle = ac; x.lineWidth = 3.5; x.beginPath(); x.arc(wx, wy, 19, 0, 7); x.stroke(); x.lineWidth = 1.2;
+    for (let k = 0; k < 10; k++) { x.beginPath(); x.moveTo(wx, wy); x.lineTo(wx + Math.cos(k * .628) * 18, wy + Math.sin(k * .628) * 18); x.stroke(); }
+    x.fillStyle = fg; x.font = 'bold 27px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillText((cfg.name || 'Radtag').toUpperCase(), X + W / 2 + (v === 1 ? -22 : 22), wy - 3, W - 100);
+    x.font = 'bold 11px sans-serif'; x.fillStyle = ac; x.fillText((cfg.taglines || ['', '', ''])[v] || '', X + W / 2 + (v === 1 ? -22 : 22), wy + 17, W - 100);
+    // the cloth's folds (soft vertical light and shade) and the cable ties
+    for (let k = 0; k < 9; k++) { x.fillStyle = k % 2 ? 'rgba(255,255,255,.06)' : 'rgba(0,0,0,.07)'; x.fillRect(cx0 + k * (cx1 - cx0) / 9, cy0, (cx1 - cx0) / 9 * .55, cy1 - cy0); }
+    x.restore();
+    x.fillStyle = '#e8e8e4'; for (const px of [cx0 + 4, (cx0 + cx1) / 2, cx1 - 4]) for (const py2 of [cy0 + 2, cy1 - 3]) x.fillRect(px - 2, py2 - 2, 4, 4);
+  });
   // Absperrschranke: red and white diagonal stripes (RSA), a dark rim
   {
     const [X, Y, W, H] = R.board;
@@ -85,21 +114,33 @@ function atlas(cfg) {
     x.fillStyle = '#111'; x.font = 'bold 34px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('Straße gesperrt', X + W / 2, Y + H / 2 + 2, W - 20);
   }
   { const [X, Y, W, H] = R.back; x.fillStyle = '#8a8e91'; x.fillRect(X, Y, W, H); }   // the back of a sign or board
-  // the gantry's banner: START · ZIEL on the event's colours
+  // the gantry's banner: START · ZIEL on the event's colours ([osn detail] chevron field, the Hase's waves, a chequered band, soft folds;
+  // fictional branding only)
   {
     const [X, Y, W, H] = R.arch;
+    x.save(); x.beginPath(); x.rect(X, Y, W, H); x.clip();
     x.fillStyle = '#1d4f91'; x.fillRect(X, Y, W, H);
+    x.fillStyle = 'rgba(255,255,255,.07)';
+    for (let k = -2; k < 34; k++) { x.beginPath(); x.moveTo(X + k * 36, Y); x.lineTo(X + k * 36 + 18, Y); x.lineTo(X + k * 36 + 54, Y + H * .5); x.lineTo(X + k * 36 + 18, Y + H); x.lineTo(X + k * 36, Y + H); x.lineTo(X + k * 36 + 36, Y + H * .5); x.fill(); }
+    x.strokeStyle = '#2f86d0'; x.lineWidth = 3;
+    for (let r = 0; r < 3; r++) { x.beginPath(); for (let k = 0; k <= 128; k++) { const px = X + k * W / 128, py = Y + 118 - r * 9 + Math.sin(k * .45 + r * 1.3) * 3.2; k ? x.lineTo(px, py) : x.moveTo(px, py); } x.stroke(); }
     x.fillStyle = '#f2b705'; x.fillRect(X, Y + H - 26, W, 26);
     for (let k = 0; k < 64; k++) { x.fillStyle = k % 2 ? '#111' : '#fff'; x.fillRect(X + k * 16, Y + H - 26 + (k % 2 ? 0 : 13), 16, 13); x.fillRect(X + k * 16, Y + H - 26 + (k % 2 ? 13 : 0), 16, 13); }
-    x.fillStyle = '#ffffff'; x.font = 'bold 96px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('START · ZIEL', X + W / 2, Y + 72, W - 60);
+    x.font = 'bold 96px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillStyle = 'rgba(0,0,0,.35)'; x.fillText('START · ZIEL', X + W / 2 + 3, Y + 75, W - 60);
+    x.fillStyle = '#ffffff'; x.fillText('START · ZIEL', X + W / 2, Y + 72, W - 60);
     x.font = 'bold 30px sans-serif'; x.fillStyle = '#f2b705'; x.fillText((cfg.name || 'Radtag').toUpperCase(), X + W / 2, Y + 140, W - 60);
+    for (let k = 0; k < 8; k++) { x.fillStyle = k % 2 ? 'rgba(255,255,255,.05)' : 'rgba(0,0,0,.08)'; x.fillRect(X + k * W / 8, Y, W / 16, H); }   // (the cloth's folds)
+    x.restore();
   }
   // the Altstadt's banners
   {
     const [X, Y, W, H] = R.banner;
     x.fillStyle = '#f2b705'; x.fillRect(X, Y, W, H);
     x.fillStyle = '#1d4f91'; x.fillRect(X, Y, W, 14); x.fillRect(X, Y + H - 14, W, 14);
+    x.fillStyle = 'rgba(29,79,145,.12)'; for (let k = -1; k < 30; k++) { x.beginPath(); x.moveTo(X + k * 40, Y + 14); x.lineTo(X + k * 40 + 20, Y + 14); x.lineTo(X + k * 40 + 44, Y + H / 2); x.lineTo(X + k * 40 + 20, Y + H - 14); x.lineTo(X + k * 40, Y + H - 14); x.lineTo(X + k * 40 + 24, Y + H / 2); x.fill(); }
     x.fillStyle = '#1d4f91'; x.font = 'bold 64px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(cfg.name || 'Radtag', X + W / 2, Y + H / 2 + 2, W - 60);
+    for (let k = 0; k < 10; k++) { x.fillStyle = k % 2 ? 'rgba(255,255,255,.08)' : 'rgba(0,0,0,.06)'; x.fillRect(X + k * W / 10, Y, W / 20, H); }
   }
   // km boards 1…32: white, a blue band with "km", the number big
   for (let n = 1; n <= 32; n++) {
@@ -109,6 +150,7 @@ function atlas(cfg) {
     x.fillStyle = '#ffffff'; x.font = 'bold 24px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('km', X + 64, Y + 18);
     x.fillStyle = '#111'; x.font = 'bold 68px sans-serif'; x.fillText(String(n), X + 64, Y + 82, 116);
     x.strokeStyle = '#1d4f91'; x.lineWidth = 4; x.strokeRect(X + 2, Y + 2, 124, 124);
+    x.strokeStyle = '#f2b705'; x.lineWidth = 2; x.beginPath(); x.arc(X + 108, Y + 17, 9, 0, 7); x.stroke(); x.beginPath(); x.moveTo(X + 99, Y + 17); x.lineTo(X + 117, Y + 17); x.moveTo(X + 108, Y + 8); x.lineTo(X + 108, Y + 26); x.stroke();   // [osn detail] a wheel mark
   }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
   return t;
@@ -320,7 +362,9 @@ export class EventDay {
       const A = { x: x + rx * a0, z: z + rz * a0 }, B = { x: x + rx * a1, z: z + rz * a1 }, C = { x: (A.x + B.x) / 2, z: (A.z + B.z) / 2 };
       if (![A, B, C].every((p) => this.clear(p.x, p.z, 0, .3))) continue;
       const cy = Math.min(H(A.x, A.z), H(B.x, B.z), H(C.x, C.z)) - .02;
-      q.add({ x: C.x, y: cy, z: C.z }, { x: rx, z: rz }, Math.hypot(B.x - A.x, B.z - A.z), 1.1, R.gitter, { x: -ox, z: -oz });
+      // [osn detail] about every third panel of a closure carries a banner (a stable pick by the street's metre and the panel)
+      const hs = Math.abs(Math.sin((s * .37 + k * 7.3) * 12.9898) * 43758.5453) % 1, pick = this.cfg.barrierBanners === false ? 3 : Math.floor(hs * 3 + (k % 2 ? .4 : 0));   // (not the seeded `rand`: the rest of the event's placing stays as it was)
+      q.add({ x: C.x, y: cy, z: C.z }, { x: rx, z: rz }, Math.hypot(B.x - A.x, B.z - A.z), 1.1, pick < 3 && big ? R[BANNER_VARIANTS[pick]] : R.gitter, { x: -ox, z: -oz });
       placed++;
     }
     if (!placed) return;
