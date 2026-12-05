@@ -29,8 +29,9 @@ import { grade } from './grade.js';
 import { parkFence } from './park-fence.js';
 import { leafLitter } from './leaf-litter.js';
 import { parkCurb, parkDecals, parkStone } from './park-road-detail.js';   // [nyc-detail 5 Dec]
+import { parkProps } from './park-props.js';   // [nyc-alive 5 Dec]
 
-export const EFFECTS = { water: waterSurface, shoreline, village, frontYards, sky, atmosphere, canopyShade, canopyLight, roadLook, grade, parkFence, leafLitter, parkCurb, parkDecals, parkStone };
+export const EFFECTS = { water: waterSurface, shoreline, village, frontYards, sky, atmosphere, canopyShade, canopyLight, roadLook, grade, parkFence, leafLitter, parkCurb, parkDecals, parkStone, parkProps };
 
 /** The world methods each effect calls (checked at install; the properties they read — group, sun, sunDir, mats,
  *  TILE — may be set after the effects are installed, so they're read per frame and not checked here). */
@@ -50,6 +51,7 @@ export const NEEDS = {
   parkCurb: [],
   parkDecals: [],
   parkStone: ['poolAt'],
+  parkProps: ['poolAt', 'surfaceH'],
 };
 
 /** The methods an effect calls that this world doesn't have (empty: it can be installed). */

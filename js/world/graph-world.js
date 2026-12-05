@@ -1370,7 +1370,7 @@ export class GraphWorld {
     if (this._tjob?.t === t) this._tjob = null;   // (a tile released while building: started again when it's wanted)
     if (this._sjob?.t === t) this._sjob = null;
     if (t.spillMesh) this._spillDirty = true;
-    for (const m of [t.roadMesh, t.paintMesh, t.groundMesh, t.bankMesh, t.spillMesh, ...(t.extra || []), ...(t.extraRoad || [])]) if (m) { this.tileBatch?.remove(m); this.group.remove(m); m.geometry.dispose(); }
+    for (const m of [t.roadMesh, t.paintMesh, t.groundMesh, t.bankMesh, t.spillMesh, ...(t.extra || []), ...(t.extraRoad || [])]) if (m) { this.tileBatch?.remove(m); this.group.remove(m); m.geometry.dispose(); m.userData.onRelease?.(); }
     t.roadMesh = t.paintMesh = t.groundMesh = t.bankMesh = t.spillMesh = null; t.groundRows = false; t.extra = []; t.extraRoad = [];
     this._spillPending(t, false); this._spilled.delete(t); this._built.delete(t);
     t.built = false;

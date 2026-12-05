@@ -948,7 +948,9 @@ export class GraphCity {
         if (h1 < (c === LAND.woods ? .82 : .45) * this.q.trees) { if (!tree(jx, jz, this.world.nearWater?.(jx, jz) ? 'wet' : 'woods', seed) && de < 90) fernAt(jx, jz, 0); }
         else if (de < 90 && de > 4) {
           const r = hash(seed * 4.1);
-          if (r < .06) under(jx, jz, r < .035 ? 'log' : r < .05 ? 'stump' : 'stump2', seed);
+          // ([nyc-alive, item 5] profile.noLogs: a kept park — no fallen logs or stumps on its lawns (the flat brown "slab"
+          //  beside the East Drive by the Met was a fallen log): a fieldstone there instead)
+          if (r < .06) under(jx, jz, this.profile.noLogs ? 'rock' : r < .035 ? 'log' : r < .05 ? 'stump' : 'stump2', seed);
           else if (r < .1) under(jx, jz, r < .085 ? 'rock' : 'rock2', seed);
           else fernAt(jx, jz, 1);
         }
