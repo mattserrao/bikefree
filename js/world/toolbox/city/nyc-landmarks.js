@@ -453,7 +453,9 @@ export function nycLandmarkModels({ S, N, glows, plan, ground, local, L, Wa = nu
       hedge(-third * .7, third * .1, -F.hw * .8, F.hw * .8, 1.2, '#2b4529');
       for (const s of [-1, 1]) for (let a = -third * .65; a < third * .05; a += 7) { const q = F.at(a, s * F.hw * .65), y = H(q.x, q.z); S.color('#4a3a2e'); S.cylinder(q.x, y, q.z, .16, 2.2, 6); S.color(hsh(a) < .5 ? '#b8562c' : '#c66a2e'); lathe(S, q.x, y + 2, q.z, [[1.6, 0], [2, .8], [1.4, 1.8], [0, 2.2]], 8); }
       const pg = F.at(-third * .7 - 6, 0), py = H(pg.x, pg.z);
-      S.color('#2e3330'); for (let b = -9; b <= 9; b += 3) for (const a of [-2.5, 2.5]) { const q = { x: pg.x + F.u.x * a + F.v.x * b, z: pg.z + F.u.z * a + F.v.z * b }; S.cylinder(q.x, py, q.z, .12, 3.4, 6); }
+      // ([nyc-alive 2] each post on its own ground, up to the beams' level: all had stood at the pergola's middle's height,
+      //  one 0.4 m up on the slope — qc:map's floating cylinder)
+      S.color('#2e3330'); for (let b = -9; b <= 9; b += 3) for (const a of [-2.5, 2.5]) { const q = { x: pg.x + F.u.x * a + F.v.x * b, z: pg.z + F.u.z * a + F.v.z * b }, y = H(q.x, q.z) - .1; S.cylinder(q.x, y, q.z, .12, Math.max(.5, py + 3.4 - y), 6); }
       S.color('#7a6a8e'); S.box(pg.x, py + 3.4, pg.z, 6.4, .5, 20, F.yawV);   // wisteria over the pergola (gone russet, a few lilac ghosts)
       // the south (English) garden: beds of chrysanthemums round the Burnett Fountain's pool
       const sq = F.at(-third * 1.2, 0), sy = H(sq.x, sq.z);
