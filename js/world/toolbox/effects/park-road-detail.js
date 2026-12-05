@@ -232,14 +232,19 @@ export const parkStone = {
             for (const side of [1, -1]) {
               const off = half + (iron ? .55 : .3), pt = (c) => ({ x: c.x + c.dz * side * off, z: c.z - c.dx * side * off, y: c.y + ROAD_LIFT - .02 });
               const Ltot = C[C.length - 1].s, n = Math.max(1, Math.round(Ltot / runL)), at = (s) => { let k = 1; while (k < C.length - 1 && C[k].s < s) k++; const u = (s - C[k - 1].s) / ((C[k].s - C[k - 1].s) || 1), A = pt(C[k - 1]), B = pt(C[k]); return { x: A.x + (B.x - A.x) * u, z: A.z + (B.z - A.z) * u, y: A.y + (B.y - A.y) * u }; };
+              // ([nyc-alive 2] a railing piece only where it stands clear of every way at its own level, this one's other
+              //  stretches too: on a hairpin deck by Gapstow (OSM's bridge runs round the turn) the inner side's offset
+              //  line crossed the way coming back — the rider rode through it and qc:map read it as an edge lip)
+              const onWay = (q) => { const r = world.city?.roadNear?.(q.x, q.z, 1); return !!r && r.d < r.half + .4 && Math.abs(r.y - q.y) < 2.2; };
               for (let k = 0; k < n; k++) {
                 const A = at(Ltot * k / n), B = at(Ltot * (k + 1) / n), dx = B.x - A.x, dz = B.z - A.z, dy = B.y - A.y, L = Math.hypot(dx, dz) || 1;
+                if (onWay(A) || onWay(B) || onWay({ x: (A.x + B.x) / 2, z: (A.z + B.z) / 2, y: (A.y + B.y) / 2 })) continue;
                 _q.setFromAxisAngle(UPV, Math.atan2(-dz, dx)); const pitch = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), Math.atan2(dy, L));
                 _m.compose(_p.set(A.x, A.y, A.z), _q.multiply(pitch), _s.set(Math.hypot(L, dy) / runL, 1, 1));
                 addKit(S, parKit, _m, .94 + hash(k * 7.1 + side + e.n) * .12);
                 if (!iron && k % 4 === 0) { _m.compose(_p.set(A.x, A.y, A.z), _q.identity().setFromAxisAngle(UPV, Math.atan2(-dz, dx)), _s.set(1, 1, 1)); addKit(S, kits.get('nyc_pier'), _m); }
               }
-              const E = at(Ltot), Dd = C[C.length - 1]; _m.compose(_p.set(E.x, E.y, E.z), _q.setFromAxisAngle(UPV, Math.atan2(-Dd.dz, Dd.dx)), _s.set(1, 1, 1)); addKit(S, iron ? kits.get('nyc_fence_post') || kits.get('nyc_pier') : kits.get('nyc_pier'), _m);
+              const E = at(Ltot), Dd = C[C.length - 1]; if (!onWay(E)) { _m.compose(_p.set(E.x, E.y, E.z), _q.setFromAxisAngle(UPV, Math.atan2(-Dd.dz, Dd.dx)), _s.set(1, 1, 1)); addKit(S, iron ? kits.get('nyc_fence_post') || kits.get('nyc_pier') : kits.get('nyc_pier'), _m); }
             }
           }
           // --- schist outcrops beside the way (about one every `every` m, a side by chance, set back and clear of the road)

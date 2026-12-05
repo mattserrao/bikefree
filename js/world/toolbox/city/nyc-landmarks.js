@@ -284,7 +284,9 @@ export function nycLandmarkModels({ S, N, glows, plan, ground, local, L, Wa = nu
       const D = deckOf(l, 30);
       if (!D) return;
       (QC.onWay ||= []).push(l.label);
-      const { pts, half } = D, n = pts.length - 1, span = pts[n].s, water = (L.poolAt?.(pts[n >> 1].x, pts[n >> 1].z) ?? pts[0].y - 3) + .35;
+      // ([nyc-alive 2] the parapets' inner face .45 m past the way's edge, the walk widened to meet them: on the 3.4 m
+      //  path the rider's line swings near the edge in the turns, and the parapet stood right on it)
+      const { pts, half: hw0 } = D, half = hw0 + .45, n = pts.length - 1, span = pts[n].s, water = (L.poolAt?.(pts[n >> 1].x, pts[n >> 1].z) ?? pts[0].y - 3) + .35;
       for (let k = 0; k < n; k++) {
         const p = pts[k], q = pts[k + 1];
         // the arch's underside: from the water at the ends (or the bank) up under the crown
