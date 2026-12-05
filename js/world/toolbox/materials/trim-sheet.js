@@ -50,7 +50,7 @@ export function installTrimSheet(renderer, quality) {
   started ||= manifest().then((m) => {
     if (!m['os-trim']) return false;
     return loaderFor(renderer).loader.loadAsync(new URL(m['os-trim'].albedo.file, BASE).href).then((t) => {
-      prep(t, true, renderer); t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; TRIM.albedo.value = t; albedoLoaded = true; TRIM.on.value = want === 'low' ? 0 : 1; return true;
+      prep(t, true, renderer); t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; renderer.initTexture?.(t); TRIM.albedo.value = t;   /* [osn-v5] uploaded now, not at the first draw */ albedoLoaded = true; TRIM.on.value = want === 'low' ? 0 : 1; return true;
     });
   }).catch((e) => { console.warn(`trim sheet: ${e.message}`); return false; });
   // (Ultra: resolved once its nra is in too; globalThis.__bfTrimReady is what tools/snap_scene.mjs waits for)
@@ -66,7 +66,7 @@ export function setTrimQuality(quality) {
   if (isUltra(quality) && !ultraP && rendererRef && !globalThis.BF_NO_TRIM_ULTRA) {
     ultraP = manifest().then((m) => (m['os-trim'] ? loaderFor(rendererRef).loader.loadAsync(new URL(m['os-trim'].nra.file, BASE).href) : null)).then((t) => {
       if (!t) return;
-      prep(t, false, rendererRef); t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; TRIM.nra.value = t; TRIM.ultra.value = isUltra(want) ? 1 : 0;
+      prep(t, false, rendererRef); t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; rendererRef.initTexture?.(t); TRIM.nra.value = t; TRIM.ultra.value = isUltra(want) ? 1 : 0;
     }).catch((e) => { console.warn(`trim sheet (Ultra): ${e.message}`); ultraP = null; });
   }
 }

@@ -42,7 +42,8 @@ import { TownTrees } from './toolbox/vegetation/town-trees.js';   // [osn-v3] st
 import { HairpinWalls } from './toolbox/structures/hairpin-walls.js';
 import { Boards } from './toolbox/roadside/boards.js';
 import { PHONE_UA } from './graph/device.js';
-import { installTrimSheet } from './toolbox/materials/trim-sheet.js';   // [osn detail]
+import { installTrimSheet } from './toolbox/materials/trim-sheet.js';
+import { preloadRelief } from './toolbox/city/osnabrueck/relief.js';   // [osn detail]
 
 // Tree cards stream in large tiles, at a fraction of the scatter's candidate density.
 const FAR_TREE_TILE_M = 768, FAR_TREE_DENSITY = .3;
@@ -243,7 +244,7 @@ export class StylizedTerrain {
       //  scene kits, reaches this job's runner; built straight through, nothing else differs)
       //  (this.city is set once it is built, as before: the frames tick it from then on)
       // [osn detail] a scene with "trimSheet": the trim-sheet atlas loads behind the build (Ultra: its nra too, lazily) — materials/trim-sheet.js
-      if (this.config.trimSheet && this.qualityKey !== 'low') installTrimSheet(this.renderer, this.qualityKey);
+      if (this.config.trimSheet && this.qualityKey !== 'low') { const q = this.qualityKey; installTrimSheet(this.renderer, q).then(() => this.config.heroReliefs && preloadRelief(q)); }   // [osn-v5] the hero atlas too, now
       const city = new CityScene(this.group, this.route, this.index, this.landscape, kit, this.uniforms, this.qualityKey, true);
       if (sliced) this.city = city;
       yield* city.job;   // [F30] (its steps in slices, when sliced)

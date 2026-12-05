@@ -27,7 +27,7 @@ function load() {
     if (!m['os-hero']) return;
     const { loader } = loaderFor(r);
     const a = await loader.loadAsync(new URL(m['os-hero'].albedo.file, BASE).href);
-    prep(a, true, r); a.wrapS = a.wrapT = THREE.ClampToEdgeWrapping; HERO.albedo.value = a;
+    prep(a, true, r); a.wrapS = a.wrapT = THREE.ClampToEdgeWrapping; r.initTexture?.(a); HERO.albedo.value = a;
     for (const mt of mats) { mt.map = a; mt.needsUpdate = true; }
     if (want === 'ultra') await loadNra(m, loader, r);
   }).catch((e) => { console.warn(`hero relief: ${e.message}`); }));
@@ -35,9 +35,12 @@ function load() {
 let nraP = null;
 function loadNra(m, loader, r) {
   return (nraP ||= loader.loadAsync(new URL(m['os-hero'].nra.file, BASE).href).then((t) => {
-    prep(t, false, r); t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; HERO.nra.value = t; HERO.ultra.value = want === 'ultra' ? 1 : 0;
+    prep(t, false, r); t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; r.initTexture?.(t); HERO.nra.value = t; HERO.ultra.value = want === 'ultra' ? 1 : 0;
   }).catch((e) => { console.warn(`hero relief (Ultra): ${e.message}`); nraP = null; }));
 }
+/** [osn-v5] Behind the loader: fetch, transcode and upload the hero atlas now (it used to start when the first Dom or Rathaus panel
+ *  appeared, mid-ride: a transcode, an upload and a shader recompile (the material's map arriving) in the middle of the Altstadt). */
+export function preloadRelief(q) { want = q; if (q !== 'low') load(); }
 /** The quality tier changed: Ultra loads and turns on the normal; Light hides the decals. */
 export function setReliefQuality(q) {
   want = q; HERO.ultra.value = q === 'ultra' && HERO.nra.value ? 1 : 0;
