@@ -29,11 +29,11 @@
  "nyc": {
   "nodes": 208,
   "trims": 381,
-  "plan": "7169ca0f18a302e79afdad59",
-  "curvePoints": "d9a65d918aad0b2d0f7a4d64",
-  "curves": "dc87a03c3753b293d873c741",
-  "roadHash": "4643e8064212321c249f5088",
-  "roadProbes": "911d2123469d6fa30a6bc0b3"
+  "plan": "b8e43717fe9de577e67466cb",
+  "curvePoints": "04160595f1f84ca439fdb357",
+  "curves": "47a3d40a9d8a2707c68e16c5",
+  "roadHash": "736bf5a39877e803e1ca55f7",
+  "roadProbes": "41dfe07f4167185eb9877964"
  },
  "outwest": {
   "nodes": 268,

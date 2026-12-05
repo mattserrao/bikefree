@@ -230,7 +230,7 @@ export const parkStone = {
             if (bm) { let model = false; for (let i = p0; i <= p1; i++) if (bm[i] & 6) model = true; if (model) continue; }
             const C = curve(e, p0, p1); if (C.length < 2) continue;
             for (const side of [1, -1]) {
-              const off = half + .3, pt = (c) => ({ x: c.x + c.dz * side * off, z: c.z - c.dx * side * off, y: c.y + ROAD_LIFT - .02 });
+              const off = half + (iron ? .55 : .3), pt = (c) => ({ x: c.x + c.dz * side * off, z: c.z - c.dx * side * off, y: c.y + ROAD_LIFT - .02 });
               const Ltot = C[C.length - 1].s, n = Math.max(1, Math.round(Ltot / runL)), at = (s) => { let k = 1; while (k < C.length - 1 && C[k].s < s) k++; const u = (s - C[k - 1].s) / ((C[k].s - C[k - 1].s) || 1), A = pt(C[k - 1]), B = pt(C[k]); return { x: A.x + (B.x - A.x) * u, z: A.z + (B.z - A.z) * u, y: A.y + (B.y - A.y) * u }; };
               for (let k = 0; k < n; k++) {
                 const A = at(Ltot * k / n), B = at(Ltot * (k + 1) / n), dx = B.x - A.x, dz = B.z - A.z, dy = B.y - A.y, L = Math.hypot(dx, dz) || 1;

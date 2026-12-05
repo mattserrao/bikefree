@@ -71,6 +71,17 @@ for (let i = 0; i < n; i++) for (const [e, k] of at[i]) {
   if (k === 0) nodeVal.set(e.from, S[i]); if (k === e.n) nodeVal.set(e.to, S[i]);
 }
 for (const x of at) for (const [e] of x) fixed.add(e.id);
+// (the modelled bridges — Bow Bridge, Gapstow — and the ways that meet them keep the tiles' heights: their models, lamps
+//  and abutments were fitted to them; a ride passing there is held to them: the bridge's own way only)
+{
+  const lat0 = json.origin.lat, kx = 111320 * Math.cos(lat0 * Math.PI / 180);
+  for (const [bla, blo, r] of json.profile.modelBridges || []) for (const e of G.edges) {
+    if (fixed.has(e.id) || !e.bridges.length) continue;
+    let near = false; for (let i = 0; i <= e.n && !near; i++) near = Math.hypot((e.lat[i] - bla) * 110540, (e.lon[i] - blo) * kx) < r + 40;
+    if (!near) continue;
+    fixed.add(e.id); nodeVal.set(e.from, e.ele[0]); nodeVal.set(e.to, e.ele[e.n]);
+  }
+}
 // 3b. the other named rides (the Lower Loop's 72nd Street cross drive, the bridle path, the Landmarks tour's paths):
 //     smoothed along their own way the same way (shorter windows: 50 m closing / opening, σ 20 m), held exactly to
 //     what is already set where they share it (the residual there interpolated across the stretch between)

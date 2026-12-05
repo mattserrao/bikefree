@@ -74,7 +74,7 @@ export const parkProps = {
             // --- leaf piles on the verge (early fall), now and then
             for (let s = Math.ceil(a / leafEvery) * leafEvery + (side > 0 ? 17 : 0); s < b; s += leafEvery) {
               const h = hash(s * .91 + seed * 1.3); if (h > .3 || s < 20 || s > len - 20 || deck[Math.floor(s / 10)]) continue;
-              const q = curvePoint(e, s / 10), o = half + .7 + hash(h * 77) * 1.1, x = q.x + q.dz * side * o, z = q.z - q.dx * side * o;
+              const q = curvePoint(e, s / 10), o = half + 1.3 + hash(h * 77) * 1.1, x = q.x + q.dz * side * o, z = q.z - q.dx * side * o;
               if (wet(x, z) || nearX(q, 10) || !clearOfWays(x, z, .6)) continue;
               const sc = .7 + hash(h * 13) * .7; add('nyc_leafpile', x, world.surfaceH(x, z) - .05, z, hash(h * 5) * 6.28, sc, sc * (.7 + hash(h * 3) * .4), .72); stats.piles++;
             }
