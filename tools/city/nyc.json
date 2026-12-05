@@ -219,7 +219,8 @@
   },
   "sun": {
    "elev": 27,
-   "az": 228
+   "az": 228,
+   "sun": "#ffeed6"
   },
   "frontRow": {
    "reachM": 70,
@@ -240,7 +241,11 @@
    ]
   },
   "fallMute": true,
-  "kitParapets": true
+  "kitParapets": true,
+  "roadLife": {
+   "runners": 10,
+   "pedicabs": 3
+  }
  },
  "id": "nyc",
  "name": "NYC",
@@ -3263,15 +3268,15 @@
     1.03
    ],
    "highlights": [
-    1.03,
+    1.01,
     1.0,
-    0.95
+    0.97
    ],
    "split": 0.5,
-   "sun": 1.2,
+   "sun": 1.02,
    "sky": 0.85,
-   "contrast": 0.12,
-   "lift": 0.025
+   "contrast": 0.08,
+   "lift": 0.032
   },
   "parkFence": {
    "kinds": [
