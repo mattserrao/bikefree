@@ -166,12 +166,6 @@
       "lon": 8.04422
     },
     {
-      "model": "os_skyline",
-      "name": "Old-town skyline impostor",
-      "lat": 52.27712,
-      "lon": 8.04422
-    },
-    {
       "model": "os_forecourt",
       "name": "Schoeller gate forecourt",
       "lat": 52.27667,
@@ -4779,6 +4773,5 @@
   "trimSheet": true,
   "heroReliefs": { "why": "the Dom's west front, SW tower and rose window, and the Rathaus' market front carry masonry baked from real Blender relief (tools/blender/osnabrueck/relief_bake.py): ashlar courses, quoins, buttress strips, blind arcades, the rose's tracery, the quatrefoil frieze; albedo + occlusion on Balanced, the normal on Ultra, none on Light" },
   "streetDressing": { "why": "a clean old town in mid-October: leaf drifts on the kerbs and at the feet of the Dom's and Rathaus' steps, clipped lime trees on the Domhof, benches, bollards and cycle racks (city/osnabrueck/dressing.js)" },
-  "skyline": { "fromM": 1250, "toM": 7000, "why": "the Dom, St. Marien, the Rathaus and the Theater are drawn to 1400 m (gates.js FAR_M); from the Westerberg and the stick the old town's spires would be gone: one camera-facing card (a Blender render of those real kits, textures/os-skyline.png) fades in from 1250 m" },
-  "stoneBridges": { "all": true, "why": "the route's four bridges (Edinghäuser Weg, Hamburger Straße, the Schinkel crossing at 12.7 km, Belmer Straße) in the Altstadt's sandstone: faced slab edges (river-wall cell: blocks, wet line and moss where water runs under) and a capped parapet" }
+  "stoneBridges": { "names": [], "why": "[pass 3] historic bridges only: none of the route's four deck bridges (Edinghäuser Weg, Hamburger Straße, the Schinkel crossing at 12.7 km, Belmer Straße) is an old stone bridge, so none carries sandstone parapets any more (they are modern road bridges: the steel-rail decks stand). The one historic bridge on the route, the Schlagvorder Straße arch bridge (~9.85 km), is dressed by the ends hero (os_ends_hase: ashlar spandrels, voussoir ring, capped parapet)" }
 }
