@@ -447,10 +447,31 @@ export function nycLandmarkModels({ S, N, glows, plan, ground, local, L, Wa = nu
     // the USS Maine Monument (1913): a pylon of pink granite with Columbia Triumphant in gilded bronze on her seashell
     maine(l) {
       const { F, g } = plan(l, 8, 6);
+      // [nyc-alive] the Blender monument (models/nyc/alive.json): the pylon, the gilded group, the prow and its basin — facing
+      // Columbus Circle (l.face), its basin's water drawn here
+      const km = host?.kits?.get('nyc_maine');
+      if (km && l.face) {
+        const f = local(l.face[0], l.face[1]), yaw = Math.atan2(f.x - F.c.x, f.z - F.c.z);
+        appendKit(S, km, placeAt(F.c.x, g - .05, F.c.z, yaw, 1));
+        if (Wa) { const b = { x: F.c.x + Math.sin(yaw) * 4.8, z: F.c.z + Math.cos(yaw) * 4.8 }; Wa.color('#4f7f8c'); lathe(Wa, b.x, g + .5, b.z, [[3.88, 0], [0, .001]], 28); QC.basins.push({ x: b.x, z: b.z, name: 'Maine basin', water: true }); }
+        return;
+      }
       S.color('#c9b3a3'); S.box(F.c.x, g, F.c.z, 7, 1.2, 9, F.yawU); S.box(F.c.x, g + 1.2, F.c.z, 4.2, 12, 5.4, F.yawU); S.box(F.c.x, g + 13.2, F.c.z, 5, .8, 6.2, F.yawU);
       S.color(GILT); S.box(F.c.x, g + 14, F.c.z, 2.6, 1.2, 3.2, F.yawU); figure(F.c, g + 15.2, { plinth: .1, h: 2.4, color: GILT, stone: GILT, wings: false });
       S.color(BRONZE); for (const s of [-1, 1]) { const q = F.at(s * 4.2, 0); figure(q, g + 1.2, { plinth: .2, h: 1.9 }); }
       basin(F.at(-6.5, 0), g, 3.4, .5, '#c9b3a3');
+    },
+    // [nyc-alive, item 2] a Blender piece of models/nyc/alive.json at its OSM place (l.kit; l.face: the point its front
+    // turns to, or l.yawDeg), on the lowest ground under its footprint (l.footM) so no corner floats — Tavern on the Green,
+    // the Sherman Monument in Grand Army Plaza, Engineers' Gate and Fred Lebow by it
+    kitpiece(l) {
+      const g0 = host?.kits?.get(l.kit); if (!g0) return;
+      const c = local(l.center[0], l.center[1]), r = l.footM || 0;
+      let y = H(c.x, c.z); if (r) for (let k = 0; k < 8; k++) { const a = k / 8 * TAU; y = Math.min(y, H(c.x + Math.cos(a) * r, c.z + Math.sin(a) * r)); }
+      const f = l.face ? local(l.face[0], l.face[1]) : null, yaw = f ? Math.atan2(f.x - c.x, f.z - c.z) : (l.yawDeg || 0) * Math.PI / 180;
+      appendKit(S, g0, placeAt(c.x, y - .05, c.z, yaw, l.scale || 1));
+      // (a building's plinth: the ground under it filled to its floor, the walls on a stone base down to the lowest corner)
+      if (r > 6) { S.color('#8f8778'); S.box(c.x, y - 1.5, c.z, l.base?.[0] || r, 1.6, l.base?.[1] || r, yaw); }
     },
     // the Pulitzer Fountain (1916): five tiers of basins and Pomona on top, in Grand Army Plaza
     pulitzer(l) {
