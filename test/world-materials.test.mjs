@@ -16,7 +16,7 @@ import { CANOPY } from '../js/world/toolbox/atmosphere/canopy-shade.js';
 const SNAP = JSON.parse(readFileSync(new URL('./fixtures/graph-materials.snapshot.json', import.meta.url), 'utf8'));
 
 test('the graph materials, moved to the toolbox, build the same programs as before the move (51 variants)', () => {
-  const shared = [R.CLOUD_T, SURFACE, SURFACE_SUN, ROAD_LOOK.tone, ROAD_LOOK.leaves, GROUND_LOOK.litter, ...Object.values(ROAD_PBR), ...Object.values(GROUND_PBR), ...Object.values(CANOPY)];
+  const shared = [R.CLOUD_T, SURFACE, SURFACE_SUN, ROAD_LOOK.tone, ROAD_LOOK.leaves, ROAD_LOOK.worn, GROUND_LOOK.litter, ...Object.values(ROAD_PBR), ...Object.values(GROUND_PBR), ...Object.values(CANOPY)];
   const now = snapshotGraphMaterials({ ...R, ...G }, shared);
   assert.deepEqual(Object.keys(now), Object.keys(SNAP));
   for (const k of Object.keys(SNAP)) assert.deepEqual(now[k], SNAP[k], k);

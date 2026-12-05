@@ -14,6 +14,8 @@ const TOOLBOX = 'js/world/toolbox';
 /** 'importing file -> imported file' (repo-relative) → why the toolbox still reaches outside itself there. */
 const ALLOWED = {
   'js/world/toolbox/core/road-frame.js -> js/gpx.js': 'wrapDist: the GPX route\'s own distance rule (a pure leaf module with no imports); moving it needs js/gpx.js to re-export it from the toolbox',
+  'js/world/toolbox/effects/park-road-detail.js -> js/world/graph/curves.js': 'curve, curvePoint, deckSpans: the drawn centre line the way\'s ribbons follow (pure functions of an edge); the park-fence effect reads the same module',
+  'js/world/toolbox/effects/park-props.js -> js/world/graph/curves.js': 'curvePoint, deckSpans: the props stand along the drive as drawn (the same functions as park-road-detail.js)',
   'js/world/toolbox/city/life.js -> js/physics.js': 'powerRequired: the rider physics the city\'s cyclists pedal by (a pure leaf module); injecting it needs the world to hand it to CityScene',
   'js/world/toolbox/life/road-riders.js -> js/world/rider.js': 'loadRider: the app\'s rider model (loads a GLTF, caches it); injecting it needs js/world/graph-world.js to pass it in RoadRiders\' options',
   'js/world/toolbox/landscape/authored-region.js -> js/world/terrain-data.js': 'makeTerrainSampler: the baked terrain grid\'s sampler (pure, no imports); moving it needs js/world/terrain-data.js to re-export it from the toolbox',

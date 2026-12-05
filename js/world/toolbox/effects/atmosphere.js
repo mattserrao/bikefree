@@ -162,7 +162,8 @@ export const atmosphere = {
     if (on('birds')) {
       const g = new THREE.InstancedBufferGeometry();
       // a crow: a body and two wings (x across, z along), the wings' tips flap (position.y marks a tip: 1)
-      g.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, .35, -.07, 0, -.3, .07, 0, -.3,   0, 0, .12, -.55, 1, -.05, 0, 0, -.12,   0, 0, .12, 0, 0, -.12, .55, 1, -.05], 3));
+      g.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, .4, -.1, 0, -.32, .1, 0, -.32,   // body
+        0, 0, .2, -.75, 1, .08, -.62, 1, -.26,   0, 0, .2, -.62, 1, -.26, 0, 0, -.2,   0, 0, .2, .62, 1, -.26, .75, 1, .08,   0, 0, .2, 0, 0, -.2, .62, 1, -.26], 3));   // [nyc-detail] two broad wings (a chord, a V held up): a crow seen from the side is a bird, not a dash
       const iF = new THREE.InstancedBufferAttribute(new Float32Array(FLOCKS * BIRDS * 4), 4); iF.setUsage(THREE.DynamicDrawUsage);
       g.setAttribute('iF', iF); g.instanceCount = 0;
       const mat = new THREE.ShaderMaterial({
@@ -176,8 +177,8 @@ export const atmosphere = {
             vec3 c = iF.xyz + vec3(cos(a) * r, sin(uTime * .4 + iF.w * 9.) * 2.5 + fract(iF.w * 3.) * 6., sin(a) * r);
             vec3 fwd = normalize(vec3(-sin(a), 0., cos(a))), side = vec3(fwd.z, 0., -fwd.x);
             float flap = sin(uTime * 9. + iF.w * 40.) * .35 * step(.3, fract(uTime * .15 + iF.w));   // (flap, then glide)
-            vec3 p = position * 1.3;
-            vec3 w = c + side * p.x + fwd * p.z + vec3(0., position.y * flap * 1.3, 0.);
+            vec3 p = position * 1.5;
+            vec3 w = c + side * p.x + fwd * p.z + vec3(0., position.y * (flap * 1.3 + .22), 0.);
             vec4 mvPosition = viewMatrix * vec4(w, 1.);
             gl_Position = projectionMatrix * mvPosition;
             #include <fog_vertex>
@@ -185,7 +186,7 @@ export const atmosphere = {
         fragmentShader: /* glsl */`
           #include <fog_pars_fragment>
           void main() {
-            gl_FragColor = vec4(.07, .07, .08, 1.);
+            gl_FragColor = vec4(.16, .15, .15, 1.);
             #include <fog_fragment>
           }`,
       });
@@ -203,9 +204,9 @@ export const atmosphere = {
       for (let i = 0; i < n; i++) { seed.set([rand(), rand(), rand(), rand()], i * 4); const c = tones[i % tones.length]; col.set([c.r, c.g, c.b], i * 3); }
       g.setAttribute('iS', new THREE.InstancedBufferAttribute(seed, 4)); g.setAttribute('iC', new THREE.InstancedBufferAttribute(col, 3)); g.instanceCount = n;
       const mat = new THREE.ShaderMaterial({
-        uniforms: { uTime, uCam, uSunCol, ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog) }, side: THREE.DoubleSide, fog: true,
+        uniforms: { uTime, uCam, uSunCol, uNear: { value: opts.leafNear ?? 2.2 }, ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog) }, side: THREE.DoubleSide, fog: true,
         vertexShader: /* glsl */`
-          attribute vec4 iS; attribute vec3 iC; uniform float uTime; uniform vec3 uCam;
+          attribute vec4 iS; attribute vec3 iC; uniform float uTime, uNear; uniform vec3 uCam;
           varying vec3 vC; varying vec2 vUv;
           #include <fog_pars_vertex>
           void main() {
@@ -220,6 +221,9 @@ export const atmosphere = {
             // flutter: tumbling about two axes
             float a = t * (2.5 + iS.y * 3.), b = t * (1.7 + iS.z * 2.);
             vec3 p = position * (.06 + iS.y * .05);
+            // ([nyc-alive, review fix 5: every map] opts.leafNear (2.2 m; NYC 3.5): a leaf this close to the camera shrinks away — one drifting past the lens had
+            //  filled the frame as a big orange diamond at fence height, NYC's shot E)
+            if (uNear > 0.) p *= smoothstep(uNear * .45, uNear, length(c - uCam));
             p = vec3(p.x * cos(a), p.y * cos(b) + p.x * sin(a) * .3, p.x * sin(a) + p.y * sin(b));
             vC = iC; vUv = position.xy;
             vec4 mvPosition = viewMatrix * vec4(c + p, 1.);

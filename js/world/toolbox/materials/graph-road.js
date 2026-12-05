@@ -165,11 +165,11 @@ export function roadSurfaceMaterial(low = false, ny = false, spill = false) {
   if (ny) m.defines.NYWEAR = '';
   m.onBeforeCompile = (shader) => {
     shader.uniforms.uCloudT = CLOUD_T; shader.uniforms.uSurf = SURFACE; shader.uniforms.uSurfA = SURFACE_A; shader.uniforms.uSurfAOn = SURFACE_A_ON; shader.uniforms.uSurfSun = SURFACE_SUN;
-    shader.uniforms.uRoadTone = ROAD_LOOK.tone; shader.uniforms.uRoadLeaves = ROAD_LOOK.leaves;
+    shader.uniforms.uRoadTone = ROAD_LOOK.tone; shader.uniforms.uRoadLeaves = ROAD_LOOK.leaves; shader.uniforms.uRoadWorn = ROAD_LOOK.worn;
     shader.uniforms.uPbrA = ROAD_PBR.albedo; shader.uniforms.uPbrN = ROAD_PBR.nra; shader.uniforms.uPbrOn = ROAD_PBR.on; shader.uniforms.bfPbrHex = PBR_HEX; shader.uniforms.uPbrMean = ROAD_PBR.mean;
     shader.vertexShader = patch(shader.vertexShader, ['#include <common>', 'attribute vec4 aRd; varying vec4 vRd; varying vec3 vGW;'],
       ['#include <begin_vertex>', 'vRd = aRd; vGW = (modelMatrix * vec4(transformed, 1.)).xyz;']);
-    shader.fragmentShader = patch(shader.fragmentShader, ['#include <common>', 'varying vec4 vRd; varying vec3 vGW; uniform float uCloudT; uniform vec3 uRoadTone; uniform float uRoadLeaves;\nuniform sampler2D uPbrA, uPbrN; uniform float uPbrOn; uniform vec3 uPbrMean;\nfloat bfPbrW = 0.; float bfPbrR = .85; vec3 bfPbrN = vec3(0., 0., 1.); float bfSheen = 0.;\n' + GW_NOISE_GLSL + SURFACE_GLSL + PBR_GLSL + (ny ? NY_ROAD_GLSL : '')],
+    shader.fragmentShader = patch(shader.fragmentShader, ['#include <common>', 'varying vec4 vRd; varying vec3 vGW; uniform float uCloudT; uniform vec3 uRoadTone; uniform float uRoadLeaves, uRoadWorn;\nuniform sampler2D uPbrA, uPbrN; uniform float uPbrOn; uniform vec3 uPbrMean;\nfloat bfPbrW = 0.; float bfPbrR = .85; vec3 bfPbrN = vec3(0., 0., 1.); float bfSheen = 0.;\n' + GW_NOISE_GLSL + SURFACE_GLSL + PBR_GLSL + (ny ? NY_ROAD_GLSL : '')],
       ['#include <roughnessmap_fragment>', 'roughnessFactor = mix(roughnessFactor, bfPbrR, bfPbrW);'],
       // [vivid, 29 Nov] (the Zwift reference's road): dark asphalt that shines toward a low sun — a broad sheen and a
       // brighter streak where the road reflects it, only where the sun reaches it (not in a shadow)
@@ -322,6 +322,7 @@ export function roadSurfaceMaterial(low = false, ny = false, spill = false) {
             // darker gutter along each edge where the leaves gather, a few strays on the lanes
             float ax = abs(q.x), hw = rdw.w;
             c *= uRoadTone;
+            c *= 1. + uRoadWorn * track;   // ([nyc-alive 2] the wheel paths a shade lighter: arithmetic only, no read)
             float gut = 1. - smoothstep(.15, .55, hw - ax);
             c *= 1. - .18 * gut;
             #ifndef LOWQ
@@ -344,7 +345,10 @@ export function roadSurfaceMaterial(low = false, ny = false, spill = false) {
             float cw = 0., cy = 0.;
             #define BFL(c0, h) (clamp((q.x - (c0) + (h)) / aaX + .5, 0., 1.) - clamp((q.x - (c0) - (h)) / aaX + .5, 0., 1.))
             if (mod(pcode, 2.) > .5) cw = max(cw, max(BFL(hw - .35, .07), BFL(-(hw - .35), .07)));
-            if (mod(floor(pcode / 2.), 2.) > .5) cw = max(cw, max(BFL(-(hw - 2.2), .1), BFL(-(hw - 2.2) - .35, .1)));
+            if (mod(floor(pcode / 2.), 2.) > .5) {   // [nyc-detail] Central Park's car-free drive: one solid line 2.2 m in from the left edge (the runners' and walkers' lane), a dashed one 3 m on (slow bike lane | fast lane)
+              cw = max(cw, BFL(-(hw - 2.2), .07));
+              if (hw > 4.6) { float md = mod(q.y, 9.); cw = max(cw, BFL(-(hw - 5.2), .06) * clamp((3. - md) / aaY + .5, 0., 1.) * clamp(md / aaY + .5, 0., 1.)); }
+            }
             if (mod(floor(pcode / 4.), 2.) > .5) cy = max(cy, max(BFL(-.18, .06), BFL(.18, .06)));
             if (mod(floor(pcode / 8.), 2.) > .5) {
               bool pth = mod(floor(pcode / 16.), 2.) > .5;
@@ -370,7 +374,7 @@ export function roadSurfaceMaterial(low = false, ny = false, spill = false) {
           #endif
         }`]);
   };
-  m.customProgramCacheKey = () => `pgh-road-surface-14${low ? '-low' : ''}${ny ? '-ny1' : ''}${spill ? '-spill' : ''}${Object.keys(m.defines || {}).join('')}`;
+  m.customProgramCacheKey = () => `pgh-road-surface-15${low ? '-low' : ''}${ny ? '-ny1' : ''}${spill ? '-spill' : ''}${Object.keys(m.defines || {}).join('')}`;
   return m;
 }
 

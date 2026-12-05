@@ -189,7 +189,7 @@ function grow(seed, o, lod, turn, lodScale = 1) {
     if (keep.length >= clusters.length * .65) { clusters.length = 0; clusters.push(...keep); }
   }
   // one tree turns one way (a maple orange, its neighbour red), the top and outside first
-  const hue = o.fall[Math.floor(rand() * o.fall.length)], hue2 = o.fall[Math.floor(rand() * o.fall.length)];
+  const hue = muteFall(o.fall[Math.floor(rand() * o.fall.length)]), hue2 = muteFall(o.fall[Math.floor(rand() * o.fall.length)]);
   const colourAt = (p, limb = -1) => {
     const out = Math.min(1, Math.hypot((p.x - cc.x) / rad, (p.y - cc.y) / radY, (p.z - cc.z) / rad));
     const g = o.greens[Math.floor(rand() * o.greens.length)], u = rand(), top = (p.y - cc.y) / radY;
@@ -562,7 +562,7 @@ const SUMAC_RAMP = ['#6f8a3a', '#a39a3a', '#d8b03a', '#e5862f', '#df6a2a', '#d84
 function sumac(seed, bias = .25) {
   const rand = randomSequence(seed), b = new Builder(), Q = new THREE.Quaternion(), S = new THREE.Vector3(.95, 1, .28);
   const leaflet = (p, dir, len, col) => { Q.setFromUnitVectors(Y, dir); b.add(cone(.075, len, 3), new THREE.Matrix4().compose(p, Q, S), col, 0, rand); };   // (broader leaflets than before: a full frond)
-  const ramp = (t) => SUMAC_RAMP[Math.max(0, Math.min(SUMAC_RAMP.length - 1, Math.round(t * (SUMAC_RAMP.length - 1))))];
+  const ramp = (t) => muteFall(SUMAC_RAMP[Math.max(0, Math.min(SUMAC_RAMP.length - 1, Math.round(t * (SUMAC_RAMP.length - 1))))]);
   const frond = (base, az, el, L, pairs, stage) => {
     const d0 = dirOf(az, el), side = new THREE.Vector3().crossVectors(d0, Y).normalize();
     for (let j = 0; j < pairs; j++) {
@@ -755,6 +755,11 @@ const PARK_SPECIES = {
   pinoak: { H: 22, R: 6.5, fork: .4, trunkR: .45, trunk: '#5a5048', bark: BARK, leader: true, gnarl: .35, up: -.02,
     levels: [[8, .3, 1.35, .32], [3, .3, .7, .18], [3, .35, .6, .1]],
     greens: ['#41622f', '#4a6c34'], fall: ['#9a4a24', '#b2622c', '#7e3f22'], turn: [0, .4, .8] },
+  // [nyc-alive, item 3] ginkgo: a straight leader with few, steeply rising limbs and short spurs — an open, irregular cone
+  // that broadens with age; the fan leaves turn all at once, an even butter yellow (no part-turned stage)
+  ginkgo: { H: 18, R: 5, fork: .22, trunkR: .42, trunk: '#6b6155', bark: BARK, leader: true, gnarl: .28, up: .14,
+    levels: [[6, .3, .62, .36], [3, .35, .55, .2], [3, .35, .5, .1]],
+    greens: ['#5f8a3c', '#68923f', '#577f37'], fall: ['#e9cc46', '#f0d758', '#e4c43c', '#f3de6a'], turn: [.92, 1] },
 };
 
 // [out-west] the red-rock desert's trees (makeUpstateTrees({ desert: true }), Out West 26 Nov 2026): Fremont cottonwood
@@ -922,10 +927,20 @@ function redRock(seed, w, h) {
 
 /** [leaf colour by limb] on while a kit with `limbColour` is being grown (grow reads it): the fall maps (CNY, SKAN, NYC). */
 let LIMB_COLOUR = false;
+/** [nyc-detail 5 Dec] on while a kit with `fallMute` is grown (NYC, early fall; the render grade amplifies saturation): every fall colour drawn
+ *  toward gold and gentler — a red leaf goes burnt orange, an orange one amber — so no crown reads pure red. Off: the colours as authored. */
+let FALL_MUTE = false;
+const _mc = new THREE.Color(), _hsl = {};
+function muteFall(hex) {
+  if (!FALL_MUTE) return hex;
+  _mc.set(hex).getHSL(_hsl);
+  const h = _hsl.h < .16 ? _hsl.h + (.105 - _hsl.h) * .88 : _hsl.h;   // (reds and oranges, 0–58°, drawn toward 41° gold; the yellows stay)
+  return '#' + _mc.setHSL(h, _hsl.s * (_hsl.h < .16 ? .58 : .8), Math.min(.6, _hsl.l * 1.04 + .02)).getHexString();
+}
 
-export function makeUpstateTrees({ oldGrowth = false, park = false, bushes = false, desert = false, only = null, limbColour = false, shapes = true, summer = false } = {}) {
-  LIMB_COLOUR = !!limbColour;
-  try { return makeKit({ oldGrowth, park, bushes, desert, only, shapes, summer }); } finally { LIMB_COLOUR = false; }
+export function makeUpstateTrees({ oldGrowth = false, park = false, bushes = false, desert = false, only = null, limbColour = false, shapes = true, summer = false, fallMute = false } = {}) {
+  LIMB_COLOUR = !!limbColour; FALL_MUTE = !!fallMute;
+  try { return makeKit({ oldGrowth, park, bushes, desert, only, shapes, summer }); } finally { LIMB_COLOUR = false; FALL_MUTE = false; }
 }
 
 /** shapes: the main hardwoods in SHAPES forms (false: one each — phones, whose atlas memory is a quarter of a laptop's). */
@@ -1019,7 +1034,7 @@ function makeKit({ oldGrowth = false, park = false, bushes = false, desert = fal
       manzanita: facetedShrub(7451, .95, 1.4, ['#55704a', '#607a52', '#4d6743']),
       redrock: redRock(7321, .7, .5), redrock2: redRock(7322, 1.4, .9),
     });
-    if (bushes) for (const [name, o] of Object.entries(PARK_BUSHES)) understory[name] = angledBush(o.seed, o);
+    if (bushes) for (const [name, o] of Object.entries(PARK_BUSHES)) understory[name] = angledBush(o.seed, FALL_MUTE ? { ...o, tones: o.tones.map(muteFall) } : o);   // ([nyc-detail] the burgundy bush mutes with the crowns)
     // the old growth's fallen trunks: 3D models drawn by old-growth.js (not cards, so not in the engine's atlas)
     const logs = oldGrowth ? { bigLog: bigLog(6201, { L: 16, r: .52 }), nurseLog: bigLog(6211, { L: 13, r: .6, nurse: true }), tipup: bigLog(6221, { L: 17, r: .5, tipup: true }), log: MOUNTAIN_BUILDERS.log(1) } : {};
     return { species, understory, logs };

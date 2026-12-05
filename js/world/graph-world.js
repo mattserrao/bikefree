@@ -23,6 +23,8 @@ import { loadTerrainGrid } from '../terrain-grid.js';
 import { lockedChase, CAMERAS, CHASE, DEFAULT_CAMERA, leanAlong, stepLean, PACER_LANE } from './pose.js';
 import { loadRider, RIDER_RIM } from './rider.js';
 import { cyclists } from './toolbox/life/population.js';   // [27 Nov] half the cyclists
+import { RoadLife } from './toolbox/life/road-life.js';
+import { ParkLife } from './toolbox/life/park-life.js';   // [nyc-alive] the park's life round the drive (profile.parkLife)   // [nyc-detail] runners and pedicabs on Central Park's drives (profile.roadLife)
 import { RoadRiders } from './toolbox/life/road-riders.js';   // [gap 15] other riders on the road
 import { RoadsideCommerce } from './toolbox/city/roadside-commerce.js';   // [business pass] gas stations, fast food, strip malls
 import { FarTerrain } from './toolbox/landscape/far-terrain.js';   // [evidence 27 Nov] the land beyond the ground, out to ~45 km
@@ -56,6 +58,7 @@ import { ShaderWarmer } from './toolbox/core/shader-warm.js';
 import { runSlice } from './toolbox/core/jobs.js';
 import { installEffects } from './toolbox/effects/index.js';
 import { mapProfile } from './toolbox/map-profile.js';
+import { LEAF_NEAR } from './toolbox/vegetation/leaf-cards.js';   // [nyc-detail 5 Dec] profile.nearCardFade
 import { makeParkMaterial } from './toolbox/materials/park-surfaces.js';
 import { makeMasonryMaterial } from './toolbox/materials/stonework.js';
 
@@ -110,6 +113,19 @@ export function freezeMatrix(o) {
 export const cellKey = (i, j) => (i + 0x8000) * 0x10000 + (j + 0x8000);
 /** Spatial hash of road samples, for shaping the ground: cell → [x, z, top, halfWidth, fill, …] (top: the highest the ground may be at the
  *  road's edge; fill: the lowest — an embankment under a road above the ground, an abutment under a deck's end; NaN: none). */
+/**
+ * [nyc-alive, item 1] A map's ground raised in smooth bumps (profile.groundLift: [{ lat, lon, r, h }] — a raised cosine
+ * of radius r m, h m at its centre) where its ways were lifted to the real profile (NYC: the top of Harlem Hill, ~7 m
+ * over the z14 tiles): the lawns and woods round them rise too, not just the road's embankment. None: unchanged.
+ */
+export function liftGround(ground, lifts, proj) {
+  if (!ground || !lifts?.length) return ground;
+  const L = lifts.map((q) => { const p = proj.toLocal(q.lat, q.lon); return { x: p.x, z: p.z, r: q.r, h: q.h }; });
+  const at = ground.at.bind(ground);
+  ground.at = (x, z) => { let h = at(x, z); for (const q of L) { const d = Math.hypot(x - q.x, z - q.z); if (d < q.r) h += q.h * 0.5 * (1 + Math.cos(Math.PI * d / q.r)); } return h; };
+  return ground;
+}
+
 export function roadHash(edges, widths, cell = 32, kerbM = KERB) {
   const grid = new Map(), wf = typeof widths === 'function' ? widths : (e) => widths[e.kind] || 7;
   for (const e of edges) {
@@ -269,6 +285,7 @@ export class GraphWorld {
     this.json = this.G.json;
     // the map's rules, from its data (toolbox/map-profile.js: CNY's and SKAN's are the defaults; PGH pins "city")
     this.profile = mapProfile(this.json);
+    LEAF_NEAR.value = this.profile.nearCardFade ? 1 : 0;   // (NYC: leaf clumps within ~6 m of the camera shrink away — no solid panes under a crown)
     this.def = resolveMapDefinition({ kind: 'graph', json: this.json });   // [map-definition] the one shape every map resolves to
     this.rural = this.profile.dressing === 'country';   // (countryside dressing: graph-city.js)
     this.log = opts.log || (() => {});
@@ -478,7 +495,7 @@ export class GraphWorld {
         if (this.disposed) return;
         this.shore = shore ? decodeShore(shore, this.proj) : null;
         this.dressing = dressing ? decodeDressing(dressing, this.proj, TILE) : null;
-        this.ground = decodeTerrain(grid, this.proj);
+        this.ground = liftGround(decodeTerrain(grid, this.proj), this.profile.groundLift, this.proj);
         // the landmarks, the bridges and the city, once the ground is there to stand on
         this._loadHeroes();
         this._loadBridges();
@@ -744,7 +761,7 @@ export class GraphWorld {
 
   dispose() {
     if (this.disposed) return;
-    this.roadRiders?.dispose(); this.roadRiders = null;
+    this.roadRiders?.dispose(); this.roadRiders = null; this.roadLife?.dispose(); this.roadLife = null; this.parkLife?.dispose(); this.parkLife = null;
     this.commerce?.dispose(); this.commerce = null;
     if (this.far) { this.scene.remove(this.far.mesh); this.far.dispose(); this.far = null; }
     this.post?.dispose(); this.post = null; this.env?.dispose(); this.groundCover?.dispose(); this.sky?.dispose();
@@ -813,6 +830,12 @@ export class GraphWorld {
     if (this.path && !this.roadRiders && this.qualityKey !== 'low' && this.profile.riders !== false && !this.gfx?.noRiders)
       this.roadRiders = new RoadRiders(this, { count: cyclists({ ultra: 8, high: 6, balanced: 4 }[this.qualityKey] ?? 4) });
     this.roadRiders?.tick(dt, this.p, src.speed || 0);
+    if (this.path && !this.roadLife && this.profile.roadLife && this.qualityKey !== 'low' && !this.gfx?.noRiders) { const q = this.profile.roadLife, k = { ultra: 1, high: .75 }[this.qualityKey] ?? .6; this.roadLife = new RoadLife(this, { runners: Math.round(q.runners * k), pedicabs: Math.round(q.pedicabs * k) }); }
+    // [nyc-alive] the park's life round the drive: carriages, pelotons, Citi Bikes, people on foot, vendors, wildlife (before
+    // the runners and pedicabs: they keep behind its right-lane traffic)
+    if (this.path && !this.parkLife && this.profile.parkLife && this.qualityKey !== 'low' && !this.gfx?.noRiders) this.parkLife = new ParkLife(this, { ...this.profile.parkLife, scale: { ultra: 1.3, high: 1 }[this.qualityKey] ?? .8 });
+    this.parkLife?.tick(dt, this.p);
+    this.roadLife?.tick(dt, this.p);
     if (this.path) {
       const tmp = this._leanTmp ||= { pos: new THREE.Vector3(), fwd: new THREE.Vector3(), flat: new THREE.Vector3() };
       this._lean = stepLean(this._lean, leanAlong((s) => this._place(s, RIDER_LANE, tmp), this.p, src.speed || 0, { minS: 0 }), Math.min(dt, 0.1));
@@ -1160,6 +1183,9 @@ export class GraphWorld {
     const lowReach = low || MOBILE;   // (phones and tablets: Light's reach at any quality — memory, user 23 Nov)
     this.nearM = (lowReach ? REACH_LOW.near : NEAR_M) * k; this.farM = (lowReach ? REACH_LOW.far : FAR_M) * k;
     if (this.scene?.fog) { this.scene.fog.near = lowReach ? 700 : 900; this.scene.fog.far = this.nearM + 200; }
+    // [nyc-alive, item 13] a map's own haze (profile.haze { near, far }: NYC's soft morning — the skyline a pale backdrop
+    // over the canopy, the park's far trees softened); never further than the tiles reach
+    const hz = this.profile.haze; if (hz && this.scene?.fog) { this.scene.fog.near = hz.near; this.scene.fog.far = Math.min(hz.far, this.nearM + 200); }
   }
 
   /**
@@ -1357,7 +1383,7 @@ export class GraphWorld {
     if (this._tjob?.t === t) this._tjob = null;   // (a tile released while building: started again when it's wanted)
     if (this._sjob?.t === t) this._sjob = null;
     if (t.spillMesh) this._spillDirty = true;
-    for (const m of [t.roadMesh, t.paintMesh, t.groundMesh, t.bankMesh, t.spillMesh, ...(t.extra || []), ...(t.extraRoad || [])]) if (m) { this.tileBatch?.remove(m); this.group.remove(m); m.geometry.dispose(); }
+    for (const m of [t.roadMesh, t.paintMesh, t.groundMesh, t.bankMesh, t.spillMesh, ...(t.extra || []), ...(t.extraRoad || [])]) if (m) { this.tileBatch?.remove(m); this.group.remove(m); m.geometry.dispose(); m.userData.onRelease?.(); }
     t.roadMesh = t.paintMesh = t.groundMesh = t.bankMesh = t.spillMesh = null; t.groundRows = false; t.extra = []; t.extraRoad = [];
     this._spillPending(t, false); this._spilled.delete(t); this._built.delete(t);
     t.built = false;

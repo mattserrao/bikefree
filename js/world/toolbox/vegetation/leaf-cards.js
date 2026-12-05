@@ -47,7 +47,10 @@ export function cardGeometry(C) {
 }
 
 /** The vertex code: a card opened in view space about its centre (after the instance and the model-view transform). */
-export const CARD_PARS = 'attribute vec4 aCard;';
+export const CARD_PARS = 'attribute vec4 aCard; uniform float uLeafNear;';
+/** [nyc-detail 5 Dec] Near cards fade out: with uLeafNear.value = 1 (a map profile's nearCardFade — NYC) a clump centre inside
+ *  ~6 m of the camera shrinks to nothing, so a crown overhead is no longer one solid flat pane (shots B, K). 0: unchanged. */
+export const LEAF_NEAR = { value: 0 };
 export const CARD_OPEN = /* glsl */`
   {
     #ifdef USE_INSTANCING
@@ -56,10 +59,23 @@ export const CARD_OPEN = /* glsl */`
     float lcS = 1.;
     #endif
     float lcC = cos(aCard.z), lcN = sin(aCard.z);
-    vec2 lcO = mat2(lcC, lcN, -lcN, lcC) * aCard.xy * lcS;
+    float lcD = length(mvPosition.xyz);
+    // ([nyc-alive, review] and a crown overhead, up to ~14 m off, its clumps at most half size: from under an arching avenue
+    //  tree the camera-facing clumps had merged into one flat pane over the drive — shot B)
+    // ([nyc-alive 2] that only halved it, and only within ~14 m: the pane in shot B is a whole crown's underside, from
+    //  overhead out to ~25 m ahead, every clump turned flat to the camera — a ceiling with no sky in it. The elevation
+    //  is now measured against world up (the chase camera's pitch had skewed the view-space y), and a clump seen from
+    //  below shrinks to a third overhead, easing back by ~30 m, so the underside opens into clumps with sky between)
+    vec3 lcU = normalize((viewMatrix * vec4(0., 1., 0., 0.)).xyz);
+    float lcE = dot(mvPosition.xyz, lcU) / max(lcD, .001);
+    float lcF = smoothstep(1.8, 6.5, lcD) * mix(1., .32 + .68 * smoothstep(8., 30., lcD), smoothstep(.12, .45, lcE));
+    // (and a crown hanging low over the way just ahead — in a narrow cone straight down the view, at or above the
+    //  horizon, within ~30 m — its clumps to a third too: the rider rides into it, so it can't be one leafy wall)
+    lcF *= mix(1., .35, (1. - smoothstep(.16, .3, abs(mvPosition.x) / max(lcD, .001))) * smoothstep(-.03, .05, lcE) * (1. - smoothstep(18., 32., lcD)));
+    vec2 lcO = mat2(lcC, lcN, -lcN, lcC) * aCard.xy * lcS * mix(1., lcF, uLeafNear);
     if (aCard.w > .5) {
       // upright: across the view, its y to world up (in view space)
-      vec3 lcU = normalize((viewMatrix * vec4(0., 1., 0., 0.)).xyz), lcR = normalize(cross(lcU, vec3(0., 0., 1.)));
+      vec3 lcR = normalize(cross(lcU, vec3(0., 0., 1.)));
       mvPosition.xyz += lcR * lcO.x + lcU * lcO.y;
     } else mvPosition.xy += lcO;
     gl_Position = projectionMatrix * mvPosition;
@@ -72,6 +88,7 @@ export function billboardLeaves(m) {
   const prev = m.onBeforeCompile, prevKey = m.customProgramCacheKey ? m.customProgramCacheKey() : '';
   m.onBeforeCompile = (shader, r) => {
     prev?.call(m, shader, r);
+    shader.uniforms.uLeafNear = LEAF_NEAR;
     shader.vertexShader = shader.vertexShader.replace(anchor('#include <common>'), `#include <common>\n${CARD_PARS}`)
       .replace(anchor('#include <project_vertex>'), `#include <project_vertex>\n${CARD_OPEN}`);
   };

@@ -4,7 +4,7 @@
   "roads": "city",
   "dressing": "city",
   "life": "park",
-  "season": "peak-fall",
+  "season": "early-fall",
   "cars": false,
   "openLawns": true,
   "parkTrees": true,
@@ -161,6 +161,50 @@
      "sugarmaple",
      10
     ]
+   ],
+   "elms": [
+    [
+     "elm",
+     80
+    ],
+    [
+     "plane",
+     20
+    ]
+   ],
+   "planes": [
+    [
+     "plane",
+     80
+    ],
+    [
+     "elm",
+     10
+    ],
+    [
+     "pinoak",
+     10
+    ]
+   ],
+   "pinoaks": [
+    [
+     "pinoak",
+     70
+    ],
+    [
+     "plane",
+     15
+    ],
+    [
+     "redoak",
+     15
+    ]
+   ],
+   "ginkgos": [
+    [
+     "ginkgo",
+     1
+    ]
    ]
   },
   "pathPaint": false,
@@ -218,9 +262,127 @@
    }
   },
   "sun": {
-   "elev": 27,
-   "az": 228
-  }
+   "elev": 30,
+   "az": 125,
+   "sun": "#ffe0b8",
+   "sky": "#a9bed8",
+   "fog": "#d8d8d2",
+   "hemiSky": "#f6e7d2",
+   "hemiGround": "#7d725e",
+   "sunI": 2.45,
+   "hemiI": 1.18,
+   "exposure": 1.1
+  },
+  "frontRow": {
+   "reachM": 70,
+   "minH": 18,
+   "maxH": 170,
+   "cornice": 5
+  },
+  "nearCardFade": true,
+  "fallCap": {
+   "max": 1,
+   "gold": [
+    "elm",
+    "beech",
+    "whiteash",
+    "plane",
+    "birch",
+    "willow",
+    "ginkgo"
+   ]
+  },
+  "fallMute": true,
+  "kitParapets": true,
+  "roadLife": {
+   "runners": 10,
+   "pedicabs": 3
+  },
+  "treeStretches": [
+   {
+    "lat": 40.7712,
+    "lon": -73.9705,
+    "r": 240,
+    "mix": "elms",
+    "note": "East Drive by the Mall"
+   },
+   {
+    "lat": 40.7668,
+    "lon": -73.9728,
+    "r": 200,
+    "mix": "elms",
+    "note": "the south end by the Pond"
+   },
+   {
+    "lat": 40.769,
+    "lon": -73.979,
+    "r": 260,
+    "mix": "planes",
+    "note": "West Drive, 60s"
+   },
+   {
+    "lat": 40.7808,
+    "lon": -73.97,
+    "r": 260,
+    "mix": "planes",
+    "note": "West Drive by the Great Lawn"
+   },
+   {
+    "lat": 40.775,
+    "lon": -73.9752,
+    "r": 110,
+    "mix": "ginkgos",
+    "note": "West Drive at 72nd, Strawberry Fields"
+   },
+   {
+    "lat": 40.7815,
+    "lon": -73.9625,
+    "r": 120,
+    "mix": "ginkgos",
+    "note": "East Drive north of the Met"
+   },
+   {
+    "lat": 40.787,
+    "lon": -73.9567,
+    "r": 300,
+    "mix": "pinoaks",
+    "note": "East Drive by the Reservoir"
+   },
+   {
+    "lat": 40.7882,
+    "lon": -73.9657,
+    "r": 250,
+    "mix": "pinoaks",
+    "note": "West Drive by the Reservoir"
+   }
+  ],
+  "noLogs": true,
+  "parkLife": {
+   "carriages": 2,
+   "peloton": 1,
+   "citi": 3,
+   "walkers": 6,
+   "skaters": 3,
+   "vehicles": 1,
+   "worker": 1,
+   "wildlife": true
+  },
+  "haze": {
+   "near": 500,
+   "far": 3400
+  },
+  "shellCap": [
+   {
+    "box": [
+     40.7638,
+     -73.9815,
+     40.768,
+     -73.9722
+    ],
+    "maxH": 60,
+    "note": "Central Park South to 57th St, Columbus Circle to Fifth: the sightline to the 57th Street supertalls"
+   }
+  ]
  },
  "id": "nyc",
  "name": "NYC",
@@ -237,7 +399,7 @@
   0.005
  ],
  "osmOrigin": [
-  -74.0,
+  -74,
   40.74
  ],
  "roads": {
@@ -290,7 +452,7 @@
  "pools": [
   {
    "name": "Jacqueline Kennedy Onassis Reservoir",
-   "level": 35.0,
+   "level": 35,
    "box": [
     40.78201,
     -73.966668,
@@ -3233,21 +3395,183 @@
  "effects": {
   "water": {},
   "sky": {},
-  "atmosphere": {},
+  "atmosphere": {
+   "leafNear": 3.5
+  },
   "canopyShade": {},
-  "roadLook": {},
-  "grade": {"shadows": [0.96, 0.97, 1.03], "highlights": [1.03, 1.0, 0.95], "split": 0.5, 
-   "sun": 1.2,
+  "roadLook": {
+   "tone": [
+    1.13,
+    1.06,
+    0.93
+   ],
+   "worn": 0.09
+  },
+  "grade": {
+   "shadows": [
+    0.96,
+    0.97,
+    1.03
+   ],
+   "highlights": [
+    1.01,
+    1,
+    0.97
+   ],
+   "split": 0.5,
+   "sun": 1.02,
    "sky": 0.85,
-   "contrast": 0.12,
-   "lift": 0.025
+   "contrast": 0.08,
+   "lift": 0.032
   },
   "parkFence": {
    "kinds": [
     "drive"
+   ],
+   "style": "steel",
+   "offset": 2.2
+  },
+  "leafLitter": {},
+  "parkCurb": {
+   "kinds": [
+    "drive"
    ]
   },
-  "leafLitter": {}
+  "parkDecals": {
+   "kinds": [
+    "drive"
+   ],
+   "bikeEvery": 80,
+   "textEvery": 240
+  },
+  "parkStone": {
+   "kinds": [
+    "drive"
+   ]
+  },
+  "parkProps": {
+   "kinds": [
+    "drive"
+   ],
+   "benchRows": 0.35,
+   "benchEvery": 6.5,
+   "leafEvery": 45,
+   "rockEvery": 110,
+   "sites": [
+    {
+     "kit": "nyc_cart_pretzel",
+     "lat": 40.7684,
+     "lon": -73.9805,
+     "face": [
+      40.76807,
+      -73.9819
+     ],
+     "note": "Merchants Gate"
+    },
+    {
+     "kit": "nyc_cart_hotdog",
+     "lat": 40.7647,
+     "lon": -73.9728,
+     "face": [
+      40.7642,
+      -73.9733
+     ],
+     "note": "Grand Army Plaza"
+    },
+    {
+     "kit": "nyc_cart_icecream",
+     "lat": 40.7651,
+     "lon": -73.9724,
+     "face": [
+      40.7646,
+      -73.9729
+     ],
+     "note": "Grand Army Plaza"
+    },
+    {
+     "kit": "nyc_cart_pretzel",
+     "lat": 40.7663,
+     "lon": -73.9763,
+     "face": [
+      40.766,
+      -73.9765
+     ],
+     "note": "Artists Gate, Sixth Avenue"
+    },
+    {
+     "kit": "nyc_cart_icecream",
+     "lat": 40.78422,
+     "lon": -73.9588,
+     "face": [
+      40.7842,
+      -73.9592
+     ],
+     "note": "Engineers Gate"
+    },
+    {
+     "kit": "nyc_cart_hotdog",
+     "lat": 40.7726,
+     "lon": -73.9771,
+     "face": [
+      40.7724,
+      -73.9766
+     ],
+     "note": "by Tavern on the Green"
+    },
+    {
+     "kit": "nyc_cart_icecream",
+     "lat": 40.7712,
+     "lon": -73.9718,
+     "face": [
+      40.7716,
+      -73.9712
+     ],
+     "note": "the Mall south end"
+    },
+    {
+     "kit": "nyc_dock",
+     "lat": 40.765961,
+     "lon": -73.976451,
+     "yawDeg": 29,
+     "note": "Citi Bike Central Park S & 6 Ave (OSM n3302657576)"
+    },
+    {
+     "kit": "nyc_dock",
+     "lat": 40.76442,
+     "lon": -73.973722,
+     "yawDeg": 29,
+     "note": "Citi Bike Central Park S & Grand Army Plaza (n3708656600)"
+    },
+    {
+     "kit": "nyc_dock",
+     "lat": 40.766723,
+     "lon": -73.979062,
+     "yawDeg": 29,
+     "note": "Citi Bike 7 Ave & Central Park South (n13243970838)"
+    },
+    {
+     "kit": "nyc_dock",
+     "lat": 40.773523,
+     "lon": -73.977801,
+     "yawDeg": 61,
+     "note": "Citi Bike Central Park W & W 68 St (n7657239987)"
+    },
+    {
+     "kit": "nyc_dock",
+     "lat": 40.775889,
+     "lon": -73.97601,
+     "yawDeg": 61,
+     "note": "Citi Bike Central Park W & W 72 St (n4321974404)"
+    },
+    {
+     "kit": "nyc_dock",
+     "lat": 40.782286,
+     "lon": -73.959783,
+     "yawDeg": 61,
+     "note": "Citi Bike 5 Ave & E 87 St (n13241252843)"
+    }
+   ]
+  }
  },
  "files": {
   "ground": "routes/cities/nyc-ground.grid.bin.gz",
@@ -3293,7 +3617,7 @@
   ]
  ],
  "landM": 4,
- "cityUnit": 2e-06,
+ "cityUnit": 0.000002,
  "keepParallelTrails": true,
  "footwaysRideable": true,
  "nameKinds": {

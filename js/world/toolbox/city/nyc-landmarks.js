@@ -18,12 +18,13 @@
 //   Object.assign(M, nycLandmarkModels(ctx)); … nycPark(ctx, data.park) → { tick(time) }
 import * as THREE from '../../../../vendor/three.js';
 import { litMaterial } from '../materials/lit.js';
+import { appendKit, placeAt } from './kit-loader.js';
 import { V, TAU, centroid, scaleRing, orient, inPoly, prism, cap, block, frameOf, makeFrame, lathe, gable } from './hero-geom.js';
 
-const SCHIST = '#7c7870', SANDSTONE = '#c8b48d', LIMESTONE = '#d8ccb2', BRONZE = '#5d7a68', IRON = '#2c3a33', GILT = '#d2a634', BRICK = '#8c5a45';
+const SCHIST = '#7c7870', SANDSTONE = '#b9ae9a', LIMESTONE = '#d8ccb2', BRONZE = '#5d7a68', IRON = '#2c3a33', GILT = '#d2a634', BRICK = '#8c5a45';
 const hsh = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 
-export function nycLandmarkModels({ S, N, glows, plan, ground, local, L, Wa = null }) {
+export function nycLandmarkModels({ S, N, glows, plan, ground, local, L, Wa = null, host = null }) {
   const H = (x, z) => L.heightAt(x, z);
   const QC = (L.qc ||= { basins: [], benches: [], bridges: [], views: [] });   // (what tools/qc-map.js checks)
   /** A bronze figure (a standing person, roughly) on a plinth at q. */
@@ -122,8 +123,10 @@ export function nycLandmarkModels({ S, N, glows, plan, ground, local, L, Wa = nu
       if (Wa) { Wa.color('#5c8c96'); lathe(Wa, c.x, g + 5.95, c.z, [[1.9, 0], [0, .001]], 16); }
       QC.basins.push({ x: c.x + .01, z: c.z, name: 'Bethesda upper basin', water: !!Wa });
       // falling water: a sheet all the way round each basin's lip, down to the next
-      S.color('#d7e6e8'); lathe(S, c.x, g + 3.95, c.z, [[3.55, 0], [3.62, -.8], [3.7, -3.2], [3.6, -3.25]].map(([r, y]) => [r, y + 0]), 28);
-      lathe(S, c.x, g + 6.05, c.z, [[2.05, 0], [2.12, -.5], [2.3, -2.05]], 20);
+      // (the falling sheets are water — the translucent mesh where there is one — not an opaque white cylinder)
+      const sheet = Wa || S; sheet.color(Wa ? '#a9ccd3' : '#bcd2d6');
+      lathe(sheet, c.x, g + 3.95, c.z, [[3.55, 0], [3.62, -.8], [3.7, -3.2], [3.6, -3.25]].map(([r, y]) => [r, y + 0]), 28);
+      lathe(sheet, c.x, g + 6.05, c.z, [[2.05, 0], [2.12, -.5], [2.3, -2.05]], 20);
       // the Angel (gap 13, user 26 Nov — "the angel is an abstract shape"): a robed figure turned on a lathe, the robe
       // flaring to its hem; shoulders, neck and head; two wings raised behind, each a fan of feathers lengthening
       // toward the tip; the right arm out over the water in blessing, the lily in the left
@@ -230,6 +233,9 @@ export function nycLandmarkModels({ S, N, glows, plan, ground, local, L, Wa = nu
       S.color('#77736b'); block(S, scaleRing(ring, 1.18, F.c), g + .2, g + 2.2);
       const crenels = (rg, y, h = .7) => { for (let i = 0; i < rg.length; i++) { const a = rg[i], b = rg[(i + 1) % rg.length], len = Math.hypot(b.x - a.x, b.z - a.z), n = Math.max(1, Math.floor(len / 1.4)); for (let k = 0; k < n; k += 2) { const t = (k + .5) / n, q = { x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t }; S.box(q.x, y, q.z, .7, h, len / n * .9, Math.atan2(b.x - a.x, b.z - a.z)); } } };
       S.color(SCHIST); crenels(scaleRing(ring, 1.18, F.c), g + 2.2);
+      // [nyc-detail] the Blender castle (granite blocks, tower, turrets, slate cone) on the same rock: along the plan's long axis
+      const kb = host?.kits?.get('nyc_belvedere');
+      if (kb) { appendKit(S, kb, placeAt(F.c.x, g + 2.0, F.c.z, Math.atan2(-F.u.z, F.u.x), 1)); return; }
       // the main block, two storeys
       S.color('#837e76'); prism(S, ring, g + 2.2, g + 8.5); cap(S, ring, g + 8.5); crenels(ring, g + 8.5);
       // the tower at the north end, with its turret
@@ -264,7 +270,8 @@ export function nycLandmarkModels({ S, N, glows, plan, ground, local, L, Wa = nu
 
     // Cleopatra's Needle: red granite, 21 m on its pedestal, the four bronze crabs at its corners
     obelisk(l) {
-      const c = local(l.center[0], l.center[1]), g = H(c.x, c.z), yaw = .4;
+      const c = local(l.center[0], l.center[1]), g = H(c.x, c.z), yaw = .4, kn = host?.kits?.get('nyc_needle');
+      if (kn) { appendKit(S, kn, placeAt(c.x, g, c.z, yaw, 1)); return; }   // [nyc-detail] the Blender obelisk: hieroglyph bands, crabs, stepped plinth
       S.color('#9a958c'); S.box(c.x, g, c.z, 6, .5, 6, yaw); S.box(c.x, g + .5, c.z, 4.6, .5, 4.6, yaw);
       S.color('#8d8478'); S.box(c.x, g + 1, c.z, 3.2, 2.2, 3.2, yaw);
       S.color('#6b5236'); for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) S.box(c.x + Math.cos(yaw) * a * 1.25 + Math.sin(yaw) * b * 1.25, g + 3.2, c.z - Math.sin(yaw) * a * 1.25 + Math.cos(yaw) * b * 1.25, .8, .5, .8, yaw);
@@ -277,7 +284,9 @@ export function nycLandmarkModels({ S, N, glows, plan, ground, local, L, Wa = nu
       const D = deckOf(l, 30);
       if (!D) return;
       (QC.onWay ||= []).push(l.label);
-      const { pts, half } = D, n = pts.length - 1, span = pts[n].s, water = (L.poolAt?.(pts[n >> 1].x, pts[n >> 1].z) ?? pts[0].y - 3) + .35;
+      // ([nyc-alive 2] the parapets' inner face .45 m past the way's edge, the walk widened to meet them: on the 3.4 m
+      //  path the rider's line swings near the edge in the turns, and the parapet stood right on it)
+      const { pts, half: hw0 } = D, half = hw0 + .45, n = pts.length - 1, span = pts[n].s, water = (L.poolAt?.(pts[n >> 1].x, pts[n >> 1].z) ?? pts[0].y - 3) + .35;
       for (let k = 0; k < n; k++) {
         const p = pts[k], q = pts[k + 1];
         // the arch's underside: from the water at the ends (or the bank) up under the crown
@@ -351,11 +360,62 @@ export function nycLandmarkModels({ S, N, glows, plan, ground, local, L, Wa = nu
     // the Dairy (1870): a Victorian Gothic cottage of grey stone, a steep roof, the painted wooden loggia
     dairy(l) {
       const { ring, F, g } = plan(l, 10, 6);
-      S.color('#8b857a'); prism(S, ring, g - .3, g + 5);
-      S.color('#4a3f3a'); gable(S, F, -F.hl - .5, F.hl + .5, F.hw + .4, g + 5, g + 5 + F.hw * 1.2, { endColor: '#8b857a' });
-      S.color('#b54b37'); for (let a = -F.hl; a <= F.hl; a += 2.4) { const q = F.at(a, F.hw + 2.2); S.cylinder(q.x, g, q.z, .14, 3.2, 6); }
-      S.color('#3c5b4a'); S.box(F.at(0, F.hw + 2.2).x, g + 3.2, F.at(0, F.hw + 2.2).z, 3, .3, F.hl * 2 + .6, F.yawU);
-      S.color('#5a4a40'); S.pyramid(F.at(F.hl * .6, 0).x, g + 5 + F.hw * 1.2, F.at(F.hl * .6, 0).z, 1.1, 2.4, 1.1, F.yawU);
+      // ([nyc-alive, review] it read as a plain grey pyramid by the crossing: the Dairy's Victorian Gothic — grey gneiss walls
+      //  banded in buff sandstone, pointed windows, a steep slate roof and its ridge cresting, pale gable ends
+      //  with their timbering)
+      // ([nyc-alive 2] still a "grey pyramid" in shot S: one gable over the whole near-square outline (22 × 20 m) stood
+      //  12 m over 5 m walls, and the hollow it sits in hid the walls' foot. Now: walls 6.6 m on a plinth, polychrome —
+      //  gneiss banded in buff sandstone and red brick; a steep main roof over the hall only (its middle ±7 m), cross
+      //  gables over the two wings each side with pale bargeboarded ends; pointed windows on every wall; the painted
+      //  timber loggia along the +v side, its posts on decorative brackets under a lean-to with a gablet at its middle)
+      const yW = g + 6.6, ridge = yW + 6.2, BW = Math.min(7, F.hw * .7);
+      S.color('#66625b'); prism(S, ring, g - 1.6, g + .6);
+      S.color('#857f76'); prism(S, ring, g + .6, yW);
+      for (const [y, c] of [[g + 1.7, '#c9b48f'], [g + 3.4, '#9a5a44'], [g + 5.1, '#c9b48f'], [yW - .35, '#9a5a44']]) { S.color(c); prism(S, scaleRing(ring, 1.006, F.c), y, y + .28); }
+      // pointed windows on each wall long enough for one (dark glass, a buff sandstone arch over each)
+      for (let i = 0; i < ring.length; i++) {
+        const A = ring[i], B = ring[(i + 1) % ring.length], len = Math.hypot(B.x - A.x, B.z - A.z);
+        if (len < 2.4) continue;
+        const dx = (B.x - A.x) / len, dz = (B.z - A.z) / len; let nx = dz, nz = -dx;
+        if (inPoly(ring, (A.x + B.x) / 2 + nx * .5, (A.z + B.z) / 2 + nz * .5)) { nx = -nx; nz = -nz; }
+        const n = Math.max(1, Math.floor(len / 2.8));
+        for (let k = 0; k < n; k++) {
+          const t = (k + .5) / n * len, q = { x: A.x + dx * t + nx * .07, z: A.z + dz * t + nz * .07 };
+          const p0 = V(q.x - dx * .5, 0, q.z - dz * .5), p1 = V(q.x + dx * .5, 0, q.z + dz * .5);
+          S.color('#2a2a2e'); S.beam(V(p0.x, g + 3, p0.z), V(p1.x, g + 3, p1.z), .1, 3.0);
+          S.color('#c9b48f'); S.beam(V(p0.x - dx * .1, g + 4.5, p0.z - dz * .1), V(q.x, g + 5.25, q.z), .14, .22); S.beam(V(q.x, g + 5.25, q.z), V(p1.x + dx * .1, g + 4.5, p1.z + dz * .1), .14, .22);
+        }
+      }
+      // the roofs: slate, the hall's along u, the wings' cross gables (their ends pale, bargeboarded)
+      S.color('#3e3a3c'); gable(S, F, -F.hl - .5, F.hl + .5, BW, yW, ridge, { endColor: '#d6c7a6' });
+      S.color('#2a2a2a'); { const a = F.at(-F.hl, 0), b = F.at(F.hl, 0); S.beam(V(a.x, ridge + .1, a.z), V(b.x, ridge + .1, b.z), .08, .35); }
+      const wings = [[-F.hl * .82, -F.hl * .21], [-F.hl * .04, F.hl * .72]];
+      for (const [a0, a1] of wings) {
+        const am = (a0 + a1) / 2, hw = (a1 - a0) / 2, Fx = F.sub(am, 0, true), yR = Math.min(ridge - .3, yW + hw * 1.5);
+        S.color('#3e3a3c'); gable(S, Fx, -F.hw - .4, F.hw + .4, hw, yW, yR, { endColor: '#d6c7a6' });
+        S.color('#6a4e36');
+        for (const s of [-1, 1]) {
+          const e = s * (F.hw + .42), tip = Fx.at(e, 0);
+          for (const k of [-1, 1]) { const foot = Fx.at(e, k * hw); S.beam(V(foot.x, yW, foot.z), V(tip.x, yR - .1, tip.z), .12, .3); }   // the bargeboards
+          const m = Fx.at(e, 0); S.beam(V(m.x, yW, m.z), V(m.x, yR - .4, m.z), .1, .14);   // the king post
+          const h0 = Fx.at(e, -hw * .55), h1 = Fx.at(e, hw * .55); S.beam(V(h0.x, yW + 1.5, h0.z), V(h1.x, yW + 1.5, h1.z), .1, .14);   // the collar
+        }
+      }
+      // the main gable ends' timbering
+      S.color('#6a4e36'); for (const k of [-1, 1]) { const m = F.at(k * (F.hl + .52), 0); S.beam(V(m.x, yW, m.z), V(m.x, ridge - .5, m.z), .1, .14); const h0 = F.at(k * (F.hl + .52), -BW * .5), h1 = F.at(k * (F.hl + .52), BW * .5); S.beam(V(h0.x, yW + 2, h0.z), V(h1.x, yW + 2, h1.z), .1, .14); }
+      // the loggia: painted posts on a plinth along the +v side, brackets fanning to the beam, a lean-to roof, a gablet
+      const lv = F.hw + 2.2, la0 = -F.hl * .85, la1 = F.hl * .75, yL = g + 3.6;
+      S.color('#8b857a'); { const a = F.at(la0, F.hw + 1.1), b = F.at(la1, F.hw + 1.1); S.beam(V(a.x, g - .2, a.z), V(b.x, g - .2, b.z), 2.4, .7); }
+      const nP = Math.max(3, Math.round((la1 - la0) / 2.4));
+      for (let k = 0; k <= nP; k++) {
+        const a = la0 + (la1 - la0) * k / nP, q = F.at(a, lv);
+        S.color('#b54b37'); S.cylinder(q.x, g + .15, q.z, .13, yL - g - .15, 6);
+        S.color('#e2d3a8'); for (const s of [-1, 1]) { if ((k === 0 && s < 0) || (k === nP && s > 0)) continue; const r = F.at(a + s * .75, lv); S.beam(V(q.x, yL - .75, q.z), V(r.x, yL - .05, r.z), .08, .12); }
+      }
+      S.color('#3c5b4a'); { const a = F.at(la0, lv), b = F.at(la1, lv); S.beam(V(a.x, yL + .1, a.z), V(b.x, yL + .1, b.z), .2, .3); }
+      S.color('#3e3a3c'); { const P = (a, b, y) => { const q = F.at(a, b); return V(q.x, y, q.z); }; const A = P(la0 - .3, F.hw, yL + 1.6), B = P(la1 + .3, F.hw, yL + 1.6), C = P(la1 + .3, lv + .35, yL + .1), D = P(la0 - .3, lv + .35, yL + .1); S.quad(A, B, C, D); S.quad(A, D, C, B); }
+      { const am = (la0 + la1) / 2, Fg = F.sub(am, 0, true); S.color('#3e3a3c'); gable(S, Fg, F.hw + .2, lv + .35, 1.4, yL + .2, yL + 2.3, { endColor: '#e2d3a8', ends: [false, true] }); }
+      S.color('#5a4a40'); S.pyramid(F.at(F.hl * .55, 0).x, ridge - 1.6, F.at(F.hl * .55, 0).z, 1.0, 3.2, 1.0, F.yawU);   // the bell-cote's spire
     },
     // the Swedish Cottage (1876): a log schoolhouse with a steep roof
     cottage(l) {
@@ -393,7 +453,9 @@ export function nycLandmarkModels({ S, N, glows, plan, ground, local, L, Wa = nu
       hedge(-third * .7, third * .1, -F.hw * .8, F.hw * .8, 1.2, '#2b4529');
       for (const s of [-1, 1]) for (let a = -third * .65; a < third * .05; a += 7) { const q = F.at(a, s * F.hw * .65), y = H(q.x, q.z); S.color('#4a3a2e'); S.cylinder(q.x, y, q.z, .16, 2.2, 6); S.color(hsh(a) < .5 ? '#b8562c' : '#c66a2e'); lathe(S, q.x, y + 2, q.z, [[1.6, 0], [2, .8], [1.4, 1.8], [0, 2.2]], 8); }
       const pg = F.at(-third * .7 - 6, 0), py = H(pg.x, pg.z);
-      S.color('#2e3330'); for (let b = -9; b <= 9; b += 3) for (const a of [-2.5, 2.5]) { const q = { x: pg.x + F.u.x * a + F.v.x * b, z: pg.z + F.u.z * a + F.v.z * b }; S.cylinder(q.x, py, q.z, .12, 3.4, 6); }
+      // ([nyc-alive 2] each post on its own ground, up to the beams' level: all had stood at the pergola's middle's height,
+      //  one 0.4 m up on the slope — qc:map's floating cylinder; the foot on the drawn ground, not a way's surface beside it)
+      S.color('#2e3330'); for (let b = -9; b <= 9; b += 3) for (const a of [-2.5, 2.5]) { const q = { x: pg.x + F.u.x * a + F.v.x * b, z: pg.z + F.u.z * a + F.v.z * b }, y = Math.min(H(q.x, q.z), L.terrainAt?.(q.x, q.z) ?? 1e9) - .1; S.cylinder(q.x, y, q.z, .12, Math.max(.5, py + 3.4 - y), 6); }
       S.color('#7a6a8e'); S.box(pg.x, py + 3.4, pg.z, 6.4, .5, 20, F.yawV);   // wisteria over the pergola (gone russet, a few lilac ghosts)
       // the south (English) garden: beds of chrysanthemums round the Burnett Fountain's pool
       const sq = F.at(-third * 1.2, 0), sy = H(sq.x, sq.z);
@@ -440,10 +502,31 @@ export function nycLandmarkModels({ S, N, glows, plan, ground, local, L, Wa = nu
     // the USS Maine Monument (1913): a pylon of pink granite with Columbia Triumphant in gilded bronze on her seashell
     maine(l) {
       const { F, g } = plan(l, 8, 6);
+      // [nyc-alive] the Blender monument (models/nyc/alive.json): the pylon, the gilded group, the prow and its basin — facing
+      // Columbus Circle (l.face), its basin's water drawn here
+      const km = host?.kits?.get('nyc_maine');
+      if (km && l.face) {
+        const f = local(l.face[0], l.face[1]), yaw = Math.atan2(f.x - F.c.x, f.z - F.c.z);
+        appendKit(S, km, placeAt(F.c.x, g - .05, F.c.z, yaw, 1));
+        if (Wa) { const b = { x: F.c.x + Math.sin(yaw) * 4.8, z: F.c.z + Math.cos(yaw) * 4.8 }; Wa.color('#4f7f8c'); lathe(Wa, b.x, g + .5, b.z, [[3.88, 0], [0, .001]], 28); QC.basins.push({ x: b.x, z: b.z, name: 'Maine basin', water: true }); }
+        return;
+      }
       S.color('#c9b3a3'); S.box(F.c.x, g, F.c.z, 7, 1.2, 9, F.yawU); S.box(F.c.x, g + 1.2, F.c.z, 4.2, 12, 5.4, F.yawU); S.box(F.c.x, g + 13.2, F.c.z, 5, .8, 6.2, F.yawU);
       S.color(GILT); S.box(F.c.x, g + 14, F.c.z, 2.6, 1.2, 3.2, F.yawU); figure(F.c, g + 15.2, { plinth: .1, h: 2.4, color: GILT, stone: GILT, wings: false });
       S.color(BRONZE); for (const s of [-1, 1]) { const q = F.at(s * 4.2, 0); figure(q, g + 1.2, { plinth: .2, h: 1.9 }); }
       basin(F.at(-6.5, 0), g, 3.4, .5, '#c9b3a3');
+    },
+    // [nyc-alive, item 2] a Blender piece of models/nyc/alive.json at its OSM place (l.kit; l.face: the point its front
+    // turns to, or l.yawDeg), on the lowest ground under its footprint (l.footM) so no corner floats — Tavern on the Green,
+    // the Sherman Monument in Grand Army Plaza, Engineers' Gate and Fred Lebow by it
+    kitpiece(l) {
+      const g0 = host?.kits?.get(l.kit); if (!g0) return;
+      const c = local(l.center[0], l.center[1]), r = l.footM || 0;
+      let y = H(c.x, c.z); if (r) for (let k = 0; k < 8; k++) { const a = k / 8 * TAU; y = Math.min(y, H(c.x + Math.cos(a) * r, c.z + Math.sin(a) * r)); }
+      const f = l.face ? local(l.face[0], l.face[1]) : null, yaw = f ? Math.atan2(f.x - c.x, f.z - c.z) : (l.yawDeg || 0) * Math.PI / 180;
+      appendKit(S, g0, placeAt(c.x, y - .05, c.z, yaw, l.scale || 1));
+      // (a building's plinth: the ground under it filled to its floor, the walls on a stone base down to the lowest corner)
+      if (r > 6) { S.color('#8f8778'); S.box(c.x, y - 1.5, c.z, l.base?.[0] || r, 1.6, l.base?.[1] || r, yaw); }
     },
     // the Pulitzer Fountain (1916): five tiers of basins and Pomona on top, in Grand Army Plaza
     pulitzer(l) {
@@ -536,10 +619,18 @@ export function nycPark({ S, N, glows, local, L, host }, park) {
         const s = (i / lamp) % 2 ? 1 : -1, x = e.x[i] + nx * s * (half + .9), z = e.z[i] + nz * s * (half + .9);
         if ((L.wayDist?.(x, z, 2) ?? 2) < .6) continue;
         const y = H(x, z);
-        S.color('#25332c'); S.cylinder(x, y, z, .16, .6, 8, .1); S.cylinder(x, y + .6, z, .08, 3, 6, .06); S.cylinder(x, y + 3.6, z, .14, .12, 8);
-        S.color('#e8e2cf'); lathe(S, x, y + 3.72, z, [[.12, 0], [.24, .25], [.2, .55], [0, .62]], 8);
-        S.color('#25332c'); lathe(S, x, y + 4.3, z, [[.1, 0], [0, .25]], 6);
-        glows.push({ x, y: y + 4, z, size: .9, color: '#ffe3b5' });
+        // (the Blender "Bacon" post — tools/blender/nyc/edges.py: fluted base, number plate toward the road, acorn globe —
+        //  merged into this one draw; the old turned post only if the kit did not load)
+        // ([review] the drives' posts at full detail — the fluted base, the collars, the acorn globe in its cap: at lod1 the
+        //  flutes collapsed and they read as generic park lamps; the paths' keep lod1)
+        const lampKit = (e.kind === 'drive' && host.kits?.get('nyc_lamp')) || host.kits?.get('nyc_lamp-lod1');
+        if (lampKit) appendKit(S, lampKit, placeAt(x, y - .02, z, Math.atan2(-nx * s, -nz * s)));
+        else {
+          S.color('#25332c'); S.cylinder(x, y, z, .16, .6, 8, .1); S.cylinder(x, y + .6, z, .08, 3, 6, .06); S.cylinder(x, y + 3.6, z, .14, .12, 8);
+          S.color('#e8e2cf'); lathe(S, x, y + 3.72, z, [[.12, 0], [.24, .25], [.2, .55], [0, .62]], 8);
+          S.color('#25332c'); lathe(S, x, y + 4.3, z, [[.1, 0], [0, .25]], 6);
+        }
+        glows.push({ x, y: y + (lampKit ? 3.05 : 4), z, size: .9, color: '#ffe3b5' });
         lampN++;
       }
       if (bench && i % bench === 2 && h < .55) {

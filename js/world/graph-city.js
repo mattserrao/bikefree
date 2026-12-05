@@ -211,7 +211,7 @@ export class GraphCity {
     const only = this.desert ? new Set([...Object.values(this.profile.treeMix || {}).flat().map(([n]) => n)]) : null;
     // ([leaf colour by limb] CNY, SKAN, NYC and PGH (user, 29 Nov: PGH added — its early-turning species showed the
     //  same lone yellow clumps); not Out West's desert kit)
-    this.treeKit = makeUpstateTrees({ oldGrowth: !!world.json?.oldGrowth, park: !!this.profile.parkTrees, bushes: !!this.profile.understory, desert: this.desert, only, limbColour: !this.desert, shapes: !MOBILE });
+    this.treeKit = makeUpstateTrees({ oldGrowth: !!world.json?.oldGrowth, park: !!this.profile.parkTrees, bushes: !!this.profile.understory, desert: this.desert, only, limbColour: !this.desert, shapes: !MOBILE, fallMute: !!this.profile.fallMute });
     this.fall = this.profile.season === 'early-fall' || this.profile.season === 'peak-fall';
     this.peak = this.profile.season === 'peak-fall';   // (NYC: the canopy at its height — most trees turned)
     this.cars = this.profile.cars !== false;            // (NYC: no parked cars — the streets round the park stay empty)
@@ -340,6 +340,13 @@ export class GraphCity {
         if (c && b.kind === 1 && Math.hypot(b.cx - c.x, b.cz - c.z) < T.r && hash(b.k * 3.17 + 5) < (T.share ?? .35)) b.kind = 23;
         if (b.kind === 0) b.kind = 2;   // (no row houses in Kanab: its few "rows" are the commercial blocks)
       }
+    }
+    // [nyc-alive, review] profile.shellCap [{ box: [lat0, lon0, lat1, lon1], maxH, note }]: the generic OSM shells in a
+    // sightline capped (NYC: Central Park South's blocks between Columbus Circle and Fifth — from the south end's drives
+    // they stood in front of the named supertalls on 57th Street and hid them). Named landmarks are not shells: untouched.
+    if (this.profile.shellCap?.length) {
+      const boxes = this.profile.shellCap.map((q) => { const a = this.world.proj.toLocal(q.box[0], q.box[1]), c = this.world.proj.toLocal(q.box[2], q.box[3]); return { x0: Math.min(a.x, c.x), x1: Math.max(a.x, c.x), z0: Math.min(a.z, c.z), z1: Math.max(a.z, c.z), h: q.maxH }; });
+      for (const b of mine) for (const q of boxes) if (b.cx >= q.x0 && b.cx <= q.x1 && b.cz >= q.z0 && b.cz <= q.z1 && b.h > q.h) b.h = q.h;
     }
     // the homes' plan: rowhouses and houses (the kit's), the rest as neighbours
     const kinds = MAP_KINDS, homes = [], neighbours = [];   // [blocks] the building engine's codes   // (13, 14: a rural map's barns and sheds, SKAN; 20, 23: CNY's farmhouses and village houses)
@@ -790,7 +797,10 @@ export class GraphCity {
       const r1 = hash(seed * 7.13 + 1), r2 = hash(seed * 3.71 + 2), r3 = hash(seed * 9.17 + 3), r4 = hash(seed * 1.93 + 4);
       // ~6% dead (user, 23 Nov): snags in the woods, wet ground, hedgerows and pastures, a few by the road; none in yards or on streets
       const dead = role !== 'yard' && role !== 'street' && role !== 'osm' && (kit.snag || kit.deadpj) && hash(seed * 5.37 + 9) < (this.desert ? .04 : .06);
-      const name = dead ? (this.desert ? 'deadpj' : 'snag') : pick(MIX[role], r1), sp = kit[name];   // (the desert's dead: silver pinyon and juniper)
+      // [nyc-alive, item 3] profile.treeStretches [{ lat, lon, r, mix }]: the drive's planted and mapped trees in species
+      // stretches — the elms by the Mall, the London planes, the pin oaks, a run of ginkgos — not one mix stirred along it
+      const st = !dead && (role === 'avenue' || role === 'osm') ? this._stretchAt(x, z) : null;
+      const name = dead ? (this.desert ? 'deadpj' : 'snag') : pick(st ? MIX[st] || MIX[role] : MIX[role], r1), sp = kit[name];   // (the desert's dead: silver pinyon and juniper)
       if (!sp) return false;   // (a species this map doesn't build)
       // the age mix: saplings and young trees, mostly mature, a few old giants away from the road
       // ([tester feedback 29 Nov] "size of trees": a wider age mix — ~12 % young (0.32–0.6), ~20 % half grown, ~7 % big
@@ -807,7 +817,7 @@ export class GraphCity {
       if (sp.r * k > de + 1.5 && !mapped && !over) k = Math.max(.45, (de + 1.5) / sp.r);
       let crown = sp.r * k * .85;
       if (!clearOf(x, z, crown, mapped)) { k *= .6; crown = sp.r * k * .85; if (k < .35 || !clearOf(x, z, crown, mapped)) return false; }
-      const T = { x, z, y: W.surfaceH(x, z) - .15, sp: name, v: pickVariant(sp, this.fall ? fallVariant(sp, r4, this.peak) : 0, hash(seed * 2.31 + 5)), s: k, sy: k * (.84 + hash(seed * 4.77 + 6) * .3), rot: seed * 40 % 6.283, tint: .9 + r3 * .18, deep: de > 30 };
+      const T = { x, z, y: W.surfaceH(x, z) - .15, sp: name, v: pickVariant(sp, this.fall ? this._capFall(name, fallVariant(sp, r4, this.peak)) : 0, hash(seed * 2.31 + 5)), s: k, sy: k * (.84 + hash(seed * 4.77 + 6) * .3), rot: seed * 40 % 6.283, tint: .9 + r3 * .18, deep: de > 30 };
       if (extra?.lean && !/pine|hemlock|spruce|arborvitae/.test(name)) T.lean = extra.lean;
       out.push(T);
       return true;
@@ -945,7 +955,9 @@ export class GraphCity {
         if (h1 < (c === LAND.woods ? .82 : .45) * this.q.trees) { if (!tree(jx, jz, this.world.nearWater?.(jx, jz) ? 'wet' : 'woods', seed) && de < 90) fernAt(jx, jz, 0); }
         else if (de < 90 && de > 4) {
           const r = hash(seed * 4.1);
-          if (r < .06) under(jx, jz, r < .035 ? 'log' : r < .05 ? 'stump' : 'stump2', seed);
+          // ([nyc-alive, item 5] profile.noLogs: a kept park — no fallen logs or stumps on its lawns (the flat brown "slab"
+          //  beside the East Drive by the Met was a fallen log): a fieldstone there instead)
+          if (r < .06) under(jx, jz, this.profile.noLogs ? 'rock' : r < .035 ? 'log' : r < .05 ? 'stump' : 'stump2', seed);
           else if (r < .1) under(jx, jz, r < .085 ? 'rock' : 'rock2', seed);
           else fernAt(jx, jz, 1);
         }
@@ -1552,6 +1564,17 @@ export class GraphCity {
     }
     this.stats.barns = (this.stats.barns || 0) + n;
   }
+  /** [nyc-detail 5 Dec] profile.fallCap { max: 1, gold: [species…] }: early fall — only the gold species (elm, beech, ash, plane, birch,
+   *  willow) go all the way to their fall colour; the others (the maples', oaks' and tupelos' reds) stay at most part turned: mostly green with
+   *  some gold, no pure-red crowns. Without the profile field: the stage as it was. */
+  /** [nyc-alive] the tree stretch (profile.treeStretches) at (x, z): its mix's role name, or null. */
+  _stretchAt(x, z) {
+    const L = this.profile.treeStretches; if (!L?.length) return null;
+    this._stretches ||= L.map((q) => ({ ...this.world.proj.toLocal(q.lat, q.lon), r: q.r, mix: q.mix }));
+    for (const q of this._stretches) if (Math.hypot(x - q.x, z - q.z) < q.r) return q.mix;
+    return null;
+  }
+  _capFall(name, stage) { const c = this.profile.fallCap; return !c || (c.gold || []).includes(name) ? stage : Math.min(stage, c.max ?? 1); }
   /** The main streets' buildings dressed as the Pittsburgh map's are: shop fronts with their signs (lit at night),
    *  awnings and blade signs, belt courses, cornices and sills (FACADE_STYLES: the victorian rows on the main streets,
    *  masonry blocks, tower bases, glass). Mid detail to 700 m, near detail (signs, pilasters, brackets) to 260 m. */

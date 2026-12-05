@@ -670,6 +670,7 @@ export class CityScene {
       const palette = KIND_COLORS[b.kind] || KIND_COLORS[2];
       const seed = hash(b.k * 7919 + 13);
       const base = new THREE.Color(palette[Math.floor(seed * palette.length)]).multiplyScalar(.9 + hash(b.k) * .18);
+      this.frontRow?.recolor(b, base);   // [nyc-detail] the park's front row: limestone and brick co-op tones
       if (b.falseFront?.pueblo) base.set(PUEBLO_WALLS[Math.floor(seed * PUEBLO_WALLS.length)]).multiplyScalar(.92 + hash(b.k) * .14);   // (Out West's adobe shops)
       if (this.buildingKit?.first && this.buildingKit.take(b, key)) continue;   // [osn-f] a buildingKit style that draws every ordinary building (north-german): before the street kit
       const kit = this.streetKit?.building(b, ring, ground, y0, y1, base, key, B);   // [street-kit] facade detail (bays into B); window grid base, roof colour
@@ -703,6 +704,7 @@ export class CityScene {
         if (az * bx - ax * bz > 0) B.tri(first + i, first + j, first + k); else B.tri(first + i, first + k, first + j);
       }
       this._rooftop(B, b, ring, y1, seed, !!kit);   // [w2-budget] (was its own mesh in the solid material)
+      this.frontRow?.dress(B, b, ring, ground, y1);   // [nyc-detail] cornices, tanks, bulkheads, awnings from the Blender kit (host.frontRow: graph-heroes)
       if (b.falseFront && !kit) this._falseFront(B, b, ground, y1, seed, base);   // (Kanab: a Western false front and porch)
     }
     if (due()) yield;

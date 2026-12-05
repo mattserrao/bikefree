@@ -30,6 +30,9 @@ export async function loadKits(paths = []) {
         const lin = new Float32Array(col.length), c = new THREE.Color();
         for (let i = 0; i < col.length; i += 3) { c.setRGB(col[i] / 255, col[i + 1] / 255, col[i + 2] / 255, THREE.SRGBColorSpace); lin[i] = c.r; lin[i + 1] = c.g; lin[i + 2] = c.b; }
         g.setAttribute('color', new THREE.BufferAttribute(lin, 3));
+        // (a textured kit — tools/blender/nyc: per-vertex UVs into the kit's "atlas" image, v down: texture.flipY = false)
+        // ([review] keyed on the kit's atlas: Long Valley's kits carry a "uv" of their own format, left to their loader)
+        if (part.uv && data.atlas) { const uv = unpack(part.uv, Uint16Array); g.setAttribute('uv', new THREE.Float32BufferAttribute(Float32Array.from(uv, (v) => v / 65535), 2)); g.userData.atlas = data.atlas; }
         // ([4 Dec, Long Valley's detail pass] optional: the trim-sheet cell of each vertex (+ 1; 0 = plain) and its box-projected
         //  UV in metres — tools/blender/longvalley/kitlib.py; js/world/toolbox/materials/lv-trim.js reads them as aTrim and uv)
         if (part.trim && part.uv) {

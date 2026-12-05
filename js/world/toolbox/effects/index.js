@@ -1,3 +1,4 @@
+import * as THREE from '../../../../vendor/three.js';   // [nyc-alive] (mergeTile)
 // The graphics effects: each is its own module, switched on per map by the graph JSON's "effects" block, e.g.
 //   "effects": { "water": {}, "shoreline": { "reeds": 0.5 }, "village": {} }
 // (a key present turns that effect on; its object holds the effect's options; absent → off). A map elsewhere opts in
@@ -28,8 +29,10 @@ import { roadLook } from './road-look.js';
 import { grade } from './grade.js';
 import { parkFence } from './park-fence.js';
 import { leafLitter } from './leaf-litter.js';
+import { parkCurb, parkDecals, parkStone } from './park-road-detail.js';   // [nyc-detail 5 Dec]
+import { parkProps } from './park-props.js';   // [nyc-alive 5 Dec]
 
-export const EFFECTS = { water: waterSurface, shoreline, village, frontYards, sky, atmosphere, canopyShade, canopyLight, roadLook, grade, parkFence, leafLitter };
+export const EFFECTS = { water: waterSurface, shoreline, village, frontYards, sky, atmosphere, canopyShade, canopyLight, roadLook, grade, parkFence, leafLitter, parkCurb, parkDecals, parkStone, parkProps };
 
 /** The world methods each effect calls (checked at install; the properties they read — group, sun, sunDir, mats,
  *  TILE — may be set after the effects are installed, so they're read per frame and not checked here). */
@@ -46,7 +49,37 @@ export const NEEDS = {
   grade: [],
   parkFence: ['poolAt'],
   leafLitter: [],
+  parkCurb: [],
+  parkDecals: [],
+  parkStone: ['poolAt'],
+  parkProps: ['poolAt', 'surfaceH'],
 };
+
+/**
+ * [nyc-alive, review] One draw for a tile's vertex-colour stone meshes: the effects that mark theirs
+ * (userData.mergeKey — parkCurb, parkStone, parkProps: the same lit 'stone' material) are merged into one mesh once
+ * the tile's jobs are done (2 draw calls fewer a drive tile). The parts' release hooks run with the merged mesh's.
+ */
+function mergeTile(world, t) {
+  const parts = (t.extra || []).filter((m) => m?.userData?.mergeKey === 'vc-stone' && m.geometry?.attributes?.color);
+  if (parts.length < 2) return;
+  let nv = 0, ni = 0; for (const m of parts) { const g = m.geometry; nv += g.attributes.position.count; ni += g.index ? g.index.count : g.attributes.position.count; }
+  const P = new Float32Array(nv * 3), N = new Float32Array(nv * 3), C = new Float32Array(nv * 3), I = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni);
+  let o = 0, oi = 0;
+  for (const m of parts) {
+    const g = m.geometry, n = g.attributes.position.count;
+    P.set(g.attributes.position.array, o * 3); N.set(g.attributes.normal.array, o * 3); C.set(g.attributes.color.array, o * 3);
+    if (g.index) for (let k = 0; k < g.index.count; k++) I[oi++] = g.index.getX(k) + o; else for (let k = 0; k < n; k++) I[oi++] = k + o;
+    o += n;
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 3)); g.setAttribute('color', new THREE.BufferAttribute(C, 3));
+  g.setIndex(new THREE.BufferAttribute(I, 1)); g.computeBoundingSphere();
+  const m = new THREE.Mesh(g, parts[0].material); m.name = `Park stone and props ${t.key}`; m.receiveShadow = true; m.castShadow = parts.some((q) => q.castShadow); m.userData.bake = false;
+  const hooks = parts.map((q) => q.userData.onRelease).filter(Boolean); if (hooks.length) m.userData.onRelease = () => hooks.forEach((f) => f());
+  for (const q of parts) { q.removeFromParent(); q.geometry.dispose(); }
+  t.extra = t.extra.filter((q) => !parts.includes(q)); t.extra.push(m); world.group.add(m);
+}
 
 /** The methods an effect calls that this world doesn't have (empty: it can be installed). */
 function missingNeeds(world, name) { return (NEEDS[name] || []).filter((k) => typeof world[k] !== 'function'); }
@@ -68,7 +101,7 @@ export function installEffects(world, cfg = {}) {
     prepass() { for (const e of on) if (!e.off) e.h.prepass?.(); },
     /** Turn one effect off or on (the graphics menu): it stops ticking and hides what it draws. */
     set(name, v) { for (const e of on) if (e.name === name) { e.off = !v; e.h.setVisible?.(!!v); } },
-    *tileJob(tile) { for (const e of on) if (e.h.tileJob) yield* e.h.tileJob(tile); },
+    *tileJob(tile) { for (const e of on) if (e.h.tileJob) yield* e.h.tileJob(tile); mergeTile(world, tile); },
     /** A tool drawing one still frame (snapshots, QC): every effect brought up to date for the camera now. */
     prepare() { for (const e of on) if (!e.off) e.h.prepare?.(); },
     dispose() { for (const e of on) e.h.dispose?.(); },
