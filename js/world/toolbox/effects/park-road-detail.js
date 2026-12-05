@@ -85,7 +85,7 @@ export const parkCurb = {
           }
         }
         if (!S.idx.length) return;
-        const m = new THREE.Mesh(S.geometry(false), mat); m.name = `Granite curb ${t.key}`; m.receiveShadow = true; m.userData.bake = false;
+        const m = new THREE.Mesh(S.geometry(false), mat); m.name = `Granite curb ${t.key}`; m.receiveShadow = true; m.userData.bake = false; m.userData.mergeKey = 'vc-stone';
         // (flat quads wound either way: lit both sides' faces right through the normals; no back-face culling trouble)
         m.material = mat; world.group.add(m); (t.extra ||= []).push(m);
       },
@@ -262,7 +262,7 @@ export const parkStone = {
         if (!S.idx.length) return;
         const g = new THREE.BufferGeometry();
         g.setAttribute('position', new THREE.Float32BufferAttribute(S.pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(S.nor, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(S.col, 3)); g.computeBoundingSphere();
-        const m = new THREE.Mesh(g, mat); m.name = `Park stone ${t.key}`; m.castShadow = false; m.receiveShadow = true; m.userData.bake = false;
+        const m = new THREE.Mesh(g, mat); m.name = `Park stone ${t.key}`; m.castShadow = false; m.receiveShadow = true; m.userData.bake = false; m.userData.mergeKey = 'vc-stone';
         world.group.add(m); (t.extra ||= []).push(m);
       },
       dispose() { mat.dispose(); },

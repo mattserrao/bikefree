@@ -108,7 +108,7 @@ export const parkProps = {
         const g = new THREE.BufferGeometry();
         g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3));
         g.setIndex(I); g.computeBoundingSphere();
-        const m = new THREE.Mesh(g, mat); m.name = `Park props ${t.key}`; m.castShadow = !light; m.receiveShadow = true; m.userData.bake = false;
+        const m = new THREE.Mesh(g, mat); m.name = `Park props ${t.key}`; m.castShadow = !light; m.receiveShadow = true; m.userData.bake = false; m.userData.mergeKey = 'vc-stone';
         world.group.add(m); (t.extra ||= []).push(m);
         // (the tile's spots go when it does)
         const k = t.key; m.userData.onRelease = () => { for (let i = spots.length - 1; i >= 0; i--) if (spots[i].tile === k) spots.splice(i, 1); };
