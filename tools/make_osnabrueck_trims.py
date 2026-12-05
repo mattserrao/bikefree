@@ -23,7 +23,7 @@ from PIL import Image
 T = 448            # the tile's content, px
 PAD = 32           # the wrapped gutter, px (a mip chain of 64 px blocks never reaches the next cell)
 CELL = T + 2 * PAD  # 512
-TILE_M = [1, 1.0, 1.6, 1.0, 2.4, .96, 1.0, 1.2, 6.0, 6.0, 1.6, 2.0, 2.0, 1.6, 1.0, 1.6]
+TILE_M = [1, 1.0, 1.6, 3.2, 1.0, .96, 1.0, 1.2, 6.0, 6.0, 1.6, 2.0, 2.0, 1.6, 1.0, 1.6]
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'textures', 'src')
 rng = np.random.default_rng(4126)
 Y, X = np.mgrid[0:T, 0:T].astype(np.float64)
@@ -93,7 +93,7 @@ def brick():
     grain = fbm(60, 3) - .5
     body = sstep(.0, .9, edge)
     t.col = np.stack([lum * (1 + .06 * hue) + grain * .12, lum * (1 - .02 * hue) + grain * .1, lum * (1 - .09 * hue) + grain * .08], -1)
-    mortar = np.stack([1.22 + grain * .15, 1.36 + grain * .15, 1.62 + grain * .15], -1)
+    mortar = np.stack([1.1 + grain * .15, 1.18 + grain * .15, 1.3 + grain * .15], -1)
     inb = (body > .35)[..., None]
     t.col = np.where(inb, t.col, mortar)
     t.col *= (.9 + .2 * fbm(5, 3))[..., None]
@@ -102,81 +102,60 @@ def brick():
     return t
 
 
-def sandstone():
-    t = Tile(); heights = [.36, .44, .40, .40]; edges = np.cumsum([0] + heights) / 1.6 * T
-    lum = np.ones((T, T)); jointm = np.zeros((T, T)); yrow = np.zeros((T, T), int)
-    h = np.full((T, T), .6)
+def ashlar(heights, nblocks, base_lum=.9, spread=.2, joint_col=(.74, .72, .68), rough=1., soot=False):
+    """Courses of dressed blocks: a muted grey-ochre, block to block tone, a pitted face, a faint rain run (no grime)."""
+    t = Tile(); edges = np.cumsum([0] + list(heights)) / sum(heights) * T
+    lum = np.ones((T, T)); hue = np.zeros((T, T)); jointm = np.zeros((T, T))
     for i, hh in enumerate(heights):
         y0, y1 = int(edges[i]), int(edges[i + 1])
-        n = 2 if i % 2 == 0 else 3   # blocks per course (periodic)
-        cuts = np.sort(rng.random(n)) if n > 1 else np.array([0.])
+        n = nblocks[i % len(nblocks)]
         cuts = (np.arange(n) + .3 * rng.random(n)) / n * T
         for j in range(n):
             x0 = int(cuts[j]); x1 = int(cuts[(j + 1) % n]) if j + 1 < n else int(cuts[0]) + T
             xs = np.arange(x0, x1) % T
-            v = .88 + .22 * rng.random(); w = (rng.random() - .5)
-            lum[y0:y1][:, xs] = v
-            yrow[y0:y1][:, xs] = i * 7 + j
+            lum[y0:y1][:, xs] = base_lum + spread * rng.random(); hue[y0:y1][:, xs] = rng.random() - .5
             jointm[y0:y1, xs[:3]] = 1; jointm[y0:y1, xs[-2:]] = 1
         jointm[y0:y0 + 4, :] = 1
     jointm = blur(jointm, 1) > .3
-    pit = fbm(90, 3); big = fbm(4, 3)
-    # rain staining: vertical dark runs under ledges (each course's top), and soot patches
-    streak = sstep(.55, .9, fbm(40, 3, sx=2)) * .45
-    soot = sstep(.45, .8, big) * .35
-    c = lum * (.92 + .16 * pit) * (1 - streak * .55 - soot * .4)
-    t.col = np.stack([c * 1.03, c * 1.0, c * .94], -1)
-    t.col[jointm] = (.62, .6, .56)
-    t.w = np.clip(streak * 1.6 + soot * 1.4, 0, 1)
+    pit = fbm(int(90 * rough), 3); big = fbm(4, 3)
+    streak = sstep(.6, .92, fbm(40, 3, sx=2)) * .3          # a faint rain run, not a stain
+    patch = (big - .5) * .14                                # the soft large-scale tone of a quarry's beds
+    c = lum * (.95 + .1 * pit) * (1 - streak * .3 + patch)
+    t.col = np.stack([c * (1 + .025 * hue), c, c * (1 - .045 * hue)], -1)
+    t.col[jointm] = np.array(joint_col) * (.95 + .1 * pit[jointm])[:, None]
+    t.w = np.clip(streak * 2.2 + (sstep(.55, .85, big) * .5), 0, 1)
     t.h = np.where(jointm, .05, .55 + .3 * pit + .1 * big)
-    t.r = np.where(jointm, .97, .9 - .1 * streak); t.ao = np.where(jointm, .5, 1.) * (.9 + .1 * pit)
+    t.r = np.where(jointm, .97, .9 - .1 * streak); t.ao = np.where(jointm, .55, 1.) * (.92 + .08 * pit)
     return t
 
 
+def sandstone():
+    return ashlar([.36, .44, .40, .40], [2, 3, 2, 3])
+
+
 def plaster():
+    """Lime render: a trowelled, softly mottled face; no cracks (the old town is kept up) — a 3.2 m tile so nothing repeats at the eye."""
     t = Tile()
-    fine = fbm(120, 3); mid = fbm(14, 3); big = fbm(3, 3)
-    crack = np.zeros((T, T))
-    for _ in range(5):   # hairline cracks: short random walks (wrapped)
-        x, y = rng.random(2) * T; a = rng.random() * 6.28
-        for _ in range(int(T * .22)):
-            a += (rng.random() - .5) * .7; x += np.cos(a) * 1.2; y += np.sin(a) * 1.2
-            crack[int(y) % T, int(x) % T] = 1
-    crack = blur(crack, 1) > .08
-    c = .93 + .14 * mid + .08 * (fine - .5) - .05 * sstep(.55, .85, big)
+    fine = fbm(150, 3); mid = fbm(18, 3); big = fbm(3, 3)
+    trowel = fbm(9, 3, sx=5) - .5                          # broad sweeps of the float
+    c = .95 + .1 * mid + .06 * (fine - .5) + .06 * trowel - .04 * sstep(.55, .85, big)
     t.col = np.stack([c * 1.0, c * 1.0, c * .985], -1)
-    t.col[crack] *= .78
-    t.h = .5 + .3 * fine + .1 * mid - crack * .25
-    t.r = np.full((T, T), .9); t.ao = 1 - .3 * crack
+    t.h = .5 + .25 * fine + .12 * mid
+    t.r = np.full((T, T), .9); t.ao = np.ones((T, T))
     return t
 
 
 def timber():
-    t = Tile(); m = 2.4
-    px = lambda v: v / m * T
-    infill = .98 + .06 * (fbm(30, 3) - .5) + .06 * (fbm(6, 3) - .5)
-    col = np.stack([infill, infill, infill * .98], -1); h = np.full((T, T), .45); ao = np.ones((T, T)); wood = np.zeros((T, T), bool)
-    # posts every 1.2 m, rails at 0 and 1.2 m (the sill and the rail), braces
-    def band(a, b): return a, b
-    post = ((X % px(1.2)) < px(.07)) | ((X % px(1.2)) > px(1.2) - px(.07))
-    rail = ((Y % px(1.2)) < px(.08)) | ((Y % px(1.2)) > px(1.2) - px(.08))
-    wood |= post | rail
-    # braces: a diagonal from the post's foot to the panel's middle, mirrored in alternate panels
-    for pi in range(2):
-        for pj in range(2):
-            x0, y0 = pi * px(1.2), pj * px(1.2)
-            sgn = 1 if (pi + pj) % 2 == 0 else -1
-            u = (X - x0) % T; v = (Y - y0) % T
-            if sgn < 0: u = px(1.2) - u
-            d = np.abs((v - u * 1.0)) / 1.4142
-            inpanel = ((X - x0) % T < px(1.2)) & ((Y - y0) % T < px(1.2))
-            wood |= inpanel & (d < px(.045)) & (u < px(.8)) & (v < px(.8))
-    grain = fbm(6, 4, sx=70)
-    wcol = .27 + .1 * grain
-    wood = blur(wood.astype(float), 1) > .5
-    col[wood] = np.stack([wcol * 1.1, wcol * 1.0, wcol * .85], -1)[wood]
-    h = np.where(wood, .7 + .1 * grain, .45); ao = np.where(wood, 1., .8)
-    t.col = col; t.h = h; t.r = np.where(wood, .75, .92); t.ao = ao
+    """Aged oak (the Fachwerk's posts, rails and braces, and old doors): long grain, a few drying checks, silvering. A colour factor
+    around 1: the beams of the building engine's framing and the kits' dark-brown wood are multiplied by it."""
+    t = Tile()
+    grain = fbm(10, 4, sx=90); ring = np.sin((X / T * 11 + fbm(4, 3) * 3) * 2 * np.pi) * .5 + .5
+    check = (sstep(.8, .95, fbm(14, 3, sx=140)) * .7)
+    silver = sstep(.4, .8, fbm(5, 3))
+    c = .9 + .22 * (grain - .5) + .12 * (ring - .5) - .2 * check
+    col = np.stack([c * (1 + .03 * silver), c, c * (1 - .05 * silver + .04 * silver * 2)], -1)
+    t.col = col; t.h = .5 + .25 * ring + .2 * grain - .3 * check
+    t.r = np.full((T, T), .78); t.ao = 1 - .5 * check
     return t
 
 
@@ -365,17 +344,14 @@ def banner():
 
 
 def riverwall():
-    t = sandstone()
-    big = fbm(4, 3, sx=3)
-    # the damp, dark and mossy foot (image bottom) and the lighter, dry top: the world's up is the image's up
-    low = sstep(.5, 1., Y / T)
-    moss = sstep(.4, .75, fbm(14, 4)) * low
-    t.col = t.col * (1 - .35 * low[..., None]) * np.stack([1 - moss * .15, 1 + moss * .05, 1 - moss * .45], -1)
-    t.r = t.r * (1 - .25 * low)
+    """Quay and river wall: big rough-faced blocks, greyer and darker than the dressed sandstone, uneven courses. (The wet line and the
+    moss are the shader's, from the height above the water.)"""
+    t = ashlar([.5, .62, .48], [2, 2, 3], base_lum=.84, spread=.3, joint_col=(.58, .57, .54), rough=1.6)
+    t.col = t.col * np.stack([np.full((T, T), .97), np.full((T, T), 1.0), np.full((T, T), 1.02)], -1)
     return t
 
 
-NSTR = [1, 1, 1, .3, 1, 1, 1, 1, 1, 1, 1, .8, .5, 1, .4, 1]   # normal strength per cell (plaster's grain, banner cloth stay quiet)
+NSTR = [1, .6, .33, .2, .5, .8, .7, .6, .6, .6, 1, .8, .5, .8, .4, .45]   # normal strength per cell (sandstone cut to a third: [osn pass 2] the Ultra relief was a quilt; plaster, banner cloth stay quiet)
 BUILDERS = [lambda: Tile(), brick, sandstone, plaster, timber, pantile, slate, copper, works_wall, works_base, setts, slabs, leaves, kerb, banner, riverwall]
 
 
@@ -388,15 +364,25 @@ def srgb(v):
     v = np.clip(v, 0, 1); return np.where(v <= .0031308, v * 12.92, 1.055 * v ** (1 / 2.4) - .055)
 
 
+WMEAN = .4   # the weathering pattern's mean in every cell (trim-sheet.js TS_WM)
+AOM = [1.] * 16
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     A = np.zeros((CELL * 4, CELL * 4, 4)); N = np.zeros((CELL * 4, CELL * 4, 4))
     for id_, build in enumerate(BUILDERS):
         t = build()
         col = np.clip(t.col, 0, 1.999)
-        if id_ == 14: col = np.clip(t.col, 0, 1.999)
+        # [osn pass 2] every cell's colour factor has the mean 1 (per channel), so a surface that fades to 1 far off is exactly its
+        # own mean (no banding, no cast: pass 1's cells averaged darker and warmer than 1, worst on the sandstone). The leaf litter
+        # keeps its 1 ground (a drift on plain stone); the weathering pattern's mean is WMEAN and each ambient-occlusion's is recorded.
+        if id_ not in (0, 12):
+            col = np.clip(col / col.reshape(-1, 3).mean(0), 0, 1.999)
         h = t.h
         w = t.w if t.w is not None else sstep(.5, .85, fbm(14, 3, sx=2)) * .8 + sstep(.55, .85, fbm(4, 3)) * .4
+        w = np.clip(w * WMEAN / max(w.mean(), 1e-3), 0, 1)
+        AOM[id_] = float(np.clip(t.ao, 0, 1).mean())
         # tangent-space normal from the height (up = the image's up; strength per tile by its metres)
         k = 3.2 * (1.6 / TILE_M[id_]) ** .5 * NSTR[id_]
         gx = (np.roll(h, -1, 1) - np.roll(h, 1, 1)) / 2 * T * k / T * 6
@@ -416,6 +402,12 @@ def main():
     # a contact sheet for a look (not used by the app)
     prev = (np.clip(A[..., :3], 0, 1) * 255 + .5).astype(np.uint8)
     Image.fromarray(prev).resize((1024, 1024), Image.LANCZOS).save(os.path.join(OUT, 'os-trim-preview.png'))
+    # the means the shader fades to (generated: js/world/toolbox/materials/trim-sheet-means.js)
+    js = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'js', 'world', 'toolbox', 'materials', 'trim-sheet-means.js')
+    open(js, 'w').write('// GENERATED by tools/make_osnabrueck_trims.py (do not edit): the trim sheet\'s per-cell constants, so the shader fades to the cell\'s mean.\n'
+                        f'export const TRIM_TILE_M = [{", ".join(str(v) for v in TILE_M)}];\n'
+                        f'export const TRIM_AO_MEAN = [{", ".join(f"{v:.3f}" for v in AOM)}];   // mean ambient occlusion of each cell (the Ultra nra\'s alpha)\n'
+                        f'export const TRIM_W_MEAN = {WMEAN};   // mean of the weathering pattern (the albedo\'s alpha) in every cell\n')
     print('os-trim-albedo.png, os-trim-nra.png', A.shape)
 
 

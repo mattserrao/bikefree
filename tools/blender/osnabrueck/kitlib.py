@@ -236,6 +236,7 @@ def classify(n, c, name):
         return 0
     if not wall: return 0
     if TRIM_WORKS.search(name) and s <= .12 and .4 <= v <= .95: return 8   # the works' plain walls
+    if 12 <= h <= 42 and .28 <= s <= .75 and .1 <= v <= .36: return 4                # [pass 2] aged oak: dark-brown beams, posts, doors (the Fachwerk cell)
     if (h <= 28 or h >= 350) and .3 <= s <= .65 and .36 <= v <= .75: return 1   # brick
     if v >= .78 and s <= .32 and not (h < 20 and s > .15): return 3               # render
     if 28 <= h <= 56 and s >= .46 and v >= .6: return 3                            # ochre render (yellow houses)
@@ -279,8 +280,11 @@ def trim_pass(name, P, N, C, bvh=None):
                 soot = max(0., 1 - (p.z + 1.2) / 14.) * (.6 if abs(n.z) < .5 else .3)
                 cache[key] = (ao, max(0., min(1., .75 * (1 - ao) + .8 * run + soot)))
             ao, st = cache[key]
-            k = .66 + .34 * ao
+            k = .84 + .16 * ao   # [pass 2] (was .66 + .34 ao: with the stain and the cell's own shade the kits' stone went dark and gold)
             c0 = C[i + j]
+            if cell == 2:   # [pass 2] Osnabrück's sandstone is a muted grey-ochre (Rathaus, Dom, Heger Tor): the kits' authored tans pull toward their grey
+                lu = .2126 * c0[0] + .7152 * c0[1] + .0722 * c0[2]
+                c0 = tuple(lu + (c - lu) * .62 for c in c0)
             C2.append((c0[0] * k, c0[1] * k, c0[2] * k))
             TR.append((cell, int(round(st * 255))))
     return C2, TR, bvh

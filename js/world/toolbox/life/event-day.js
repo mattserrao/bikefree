@@ -86,7 +86,7 @@ function atlas(cfg) {
     for (let k = 0; k < 10; k++) { x.beginPath(); x.moveTo(wx, wy); x.lineTo(wx + Math.cos(k * .628) * 18, wy + Math.sin(k * .628) * 18); x.stroke(); }
     x.fillStyle = fg; x.font = 'bold 27px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
     x.fillText((cfg.name || 'Radtag').toUpperCase(), X + W / 2 + (v === 1 ? -22 : 22), wy - 3, W - 100);
-    x.font = 'bold 11px sans-serif'; x.fillStyle = ac; x.fillText(['HASE · DOM · RAD', '28,5 KM', 'FRIEDENSSTADT'][v], X + W / 2 + (v === 1 ? -22 : 22), wy + 17, W - 100);
+    x.font = 'bold 11px sans-serif'; x.fillStyle = ac; x.fillText((cfg.taglines || ['', '', ''])[v] || '', X + W / 2 + (v === 1 ? -22 : 22), wy + 17, W - 100);
     // the cloth's folds (soft vertical light and shade) and the cable ties
     for (let k = 0; k < 9; k++) { x.fillStyle = k % 2 ? 'rgba(255,255,255,.06)' : 'rgba(0,0,0,.07)'; x.fillRect(cx0 + k * (cx1 - cx0) / 9, cy0, (cx1 - cx0) / 9 * .55, cy1 - cy0); }
     x.restore();
