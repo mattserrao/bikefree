@@ -452,7 +452,7 @@ export class CityLife {
     const n = this.counts.people, scene = this.city.route.scene || {};
     const uTime = this.city.uniforms.uTime, nearM = { low: 25, balanced: 45, high: 70 }[this.city.qualityKey] ?? 45;
     const farM = { low: 70, balanced: 110, high: 160 }[this.city.qualityKey] ?? 110;
-    this.crowd = new Crowd(this.city.group, { uTime, name: 'People', capacity: Math.max(1, n), nearM, farM, dogs: Math.ceil(n * .08), strollers: Math.ceil(n * .05) });
+    this.crowd = new Crowd(this.city.group, { uTime, name: 'People', capacity: Math.max(1, n), nearM, farM, dogs: Math.ceil(n * .08), strollers: Math.ceil(n * .05), shadows: scene.crowdShadows !== false });   // ([osn-v5] scene.crowdShadows: false = pedestrians cast no shadow)
     this.cyclistCrowd = new Crowd(this.city.group, { uTime, name: 'Cyclists', capacity: Math.max(1, this.counts.cyclists + this.counts.routeRiders), nearM: Infinity, kind: 'cyclist' });
     this.walkers = [];
     for (let i = 0; i < n; i++) this.walkers.push({ id: i, alive: false });

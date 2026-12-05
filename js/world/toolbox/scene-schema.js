@@ -110,6 +110,9 @@ export const SCENE_FIELDS = {
   // life
   traffic: { type: 'object', tool: T + 'life/traffic.js', keys: ['perMinute', 'mix'], doc: 'two-lane traffic; 4/min is light' },
   life: { type: 'object', tool: T + 'life/', keys: ['kit', 'lighthouses', 'cattle', 'moments', 'goats', 'bighorn', 'marmots', 'squirrels', 'bears', 'ducks', 'ravens', 'eagles', 'cows', 'sheep', 'name'], doc: 'wildlife (mountains) or coast life (birds, cattle, lighthouse); "kit" picks one explicitly' },
+  crowdShadows: { type: 'boolean', tool: T + 'city/life.js', doc: '[osn-v5] false: pedestrians, visitors and the race-day front row cast no live shadow (default true)' },
+  shaderWarm: { type: 'boolean', tool: 'js/world/world.js', doc: '[osn-v5] true: while riding, compile the programs of streamed-in scenery ahead with compileAsync (core/shader-warm.js) instead of at their first draw' },
+  levelPads: { type: 'array', tool: 'js/world/toolbox/city/landscape.js', doc: '[osn-v5] [{ lat, lon, ring: [[east, north] m], y?, padM? }]: ground levelled under a hero\'s outline (to y, else the mean of its corners) and eased back over padM (not within 5-9 m of the route\'s road), so a rigid kit piece stands level on a slope' },
   reflectorPosts: { type: 'boolean', tool: T + 'roadside/details.js', doc: 'false: no white reflector posts every 90 m (the verge kit has the road\'s own delineators)' },
   cliffRocks: { type: 'object', tool: T + 'roadside/details.js', keys: ['fromM', 'toM', 'everyM', 'reachM', 'minSlope', 'density', 'scale', 'color'], doc: 'outcrops set into the steep faces beside the road (a height field draws a sheer face as a few smooth triangles): every everyM, out to reachM, where steeper than minSlope' },
   switchbacks: { type: 'boolean', tool: T + 'landscape/real-terrain.js', doc: 'real terrain: one bank between close legs of a switchback, the inside of tight turns at the lower level (Alpe d\'Huez)' },

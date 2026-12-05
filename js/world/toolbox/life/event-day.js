@@ -267,7 +267,7 @@ export class EventDay {
       land.canPlant = (x, z) => this.clear(x, z, .3, PERSON_WALL, true);
       land.creekAt = () => null;
       this.crowd = new RaceDay(this.group, land, route, index, uniforms, { crowd: config.crowd, banners: false, peopleReachM: config.peopleReachM, cardReachM: config.cardReachM ?? 900,
-        fromM: config.crowdFromM ?? 0, flags: config.flags, barriers: config.barriers, camps: config.camps, campReachM: 700 }, quality, renderer);
+        fromM: config.crowdFromM ?? 0, flags: config.flags, barriers: config.barriers, camps: config.camps, campReachM: 700, shadows: city.route?.scene?.crowdShadows !== false }, quality, renderer);
     }
   }
 
