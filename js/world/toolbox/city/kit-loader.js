@@ -28,6 +28,8 @@ export async function loadKits(paths = []) {
         const lin = new Float32Array(col.length), c = new THREE.Color();
         for (let i = 0; i < col.length; i += 3) { c.setRGB(col[i] / 255, col[i + 1] / 255, col[i + 2] / 255, THREE.SRGBColorSpace); lin[i] = c.r; lin[i + 1] = c.g; lin[i + 2] = c.b; }
         g.setAttribute('color', new THREE.BufferAttribute(lin, 3));
+        // (a textured kit — tools/blender/nyc: per-vertex UVs into the kit's "atlas" image, v down: texture.flipY = false)
+        if (part.uv) { const uv = unpack(part.uv, Uint16Array); g.setAttribute('uv', new THREE.Float32BufferAttribute(Float32Array.from(uv, (v) => v / 65535), 2)); g.userData.atlas = data.atlas; }
         g.computeBoundingSphere();
         geos.set(name, g);
       }
