@@ -121,7 +121,7 @@ export class BuildingKit {
       this.group.add(dm); this.details.push(dm); ch.detail = dm;
       this.stats.detailTris += d.triangles;
     } else ch.detail = true;
-    if (d.signs?.length) { const sm = makeSignMesh(d.signs, `Shop signs ${ch.km}`); this.group.add(sm); this.details.push(sm); }   // [osn pass 2]
+    if (d.signs?.length && this.city?.qualityKey !== 'low') { const sm = makeSignMesh(d.signs, `Shop signs ${ch.km}`); this.group.add(sm); this.details.push(sm); }   // [osn pass 2]
   }
 
   /** Show the stretches within reach of the camera; build the near detail of the ones coming into reach. */
@@ -282,7 +282,8 @@ export class CityBuildingKit {
         dm.userData.box = dm.geometry.boundingBox; dm.visible = this._near(dm);
         this.group.add(dm); T.dparts = T.dparts || []; T.dparts.push(dm); this.details.push(dm); this.stats.detailTris += d.triangles;
       }
-      if (d.signs?.length) { const sm = makeSignMesh(d.signs, `Shop signs ${key}`); this.city.own(sm.geometry); sm.visible = this._near(sm); this.group.add(sm); this.details.push(sm); (T.sparts ||= []).push(sm); }   // [osn pass 2] [pass 3] the sector's signs are merged into one mesh when it is complete
+      if (d.signs?.length && this.city.qualityKey !== 'low') { const sm = makeSignMesh(d.signs, `Shop signs ${key}`);   // [pass 3] (no sign atlas, 6 MB, on Light and phones)
+        this.city.own(sm.geometry); sm.visible = this._near(sm); this.group.add(sm); this.details.push(sm); (T.sparts ||= []).push(sm); }   // [osn pass 2] [pass 3] the sector's signs are merged into one mesh when it is complete
       this.stats.drawn += list.length;
       this.chunks.delete(key);
     }

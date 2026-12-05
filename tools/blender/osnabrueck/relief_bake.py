@@ -108,7 +108,7 @@ def quoins(M, W, H, base, side, z0=0.0, step=.46, h=.04):
     while z < H - .1:
         ch = step; z1 = min(H, z + ch); ln = .6 + (k % 2) * .3
         for x0, x1 in ((0.0, ln), (W - ln, W)):
-            M.box(x0 + .012, x1 - .012, z + .01, z1 - .01, h + rnd.random() * .02, col(base, 1.05 + (rnd.random() - .5) * .05), bev=.014)
+            M.box(x0 + .012, x1 - .012, z + .01, z1 - .01, h + rnd.random() * .02, col(base, 1.22 + (rnd.random() - .5) * .06, .8), bev=.014)   # [pass 3] (was 1.05 at full saturation: the quoin strips read as dark flat bars beside the ashlar)
         z = z1; k += 1
 
 
@@ -133,8 +133,8 @@ def p_dom_west(M, W, H):
         if x + .3 < W: M.box(x, x + .3, 21.1, 21.8, .12, col(DOM_STONE, 1.03), bev=.03)
     # buttress strips at both ends, stepped back
     for x0, x1 in ((0, .62), (W - .62, W)):
-        M.box(x0, x1, 0, 8.0, .16, col(DOM_STONE, 1.02)); M.box(x0, x1 + (-.12 if x0 else .12) * 0, 8.0, 15.0, .11, col(DOM_STONE, 1.02))
-        M.box(x0, x1, 15.0, 22.0, .07, col(DOM_STONE, 1.02))
+        M.box(x0, x1, 0, 8.0, .16, col(DOM_STONE, 1.2, .8)); M.box(x0, x1 + (-.12 if x0 else .12) * 0, 8.0, 15.0, .11, col(DOM_STONE, 1.2, .8))
+        M.box(x0, x1, 15.0, 22.0, .07, col(DOM_STONE, 1.2, .8))
     # blind arcades either side of the portal (the portal's pilasters stand at W/2 ± 2.1)
     for x0 in (.95, 2.85, W - 2.85 - .75, W - .95 - .75):
         blind_arch(M, x0, x0 + .75, 1.6, 4.4, .09, col(DOM_STONE2, 1.0), kind='round', rim=.1)

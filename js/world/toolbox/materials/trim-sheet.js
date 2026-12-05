@@ -117,7 +117,7 @@ const KIT_EMIT = /* glsl */`
     float gF = .1 + .9 * pow(1. - gD, 4.);
     bool shop = vTsStain < .97;
     totalEmissiveRadiance += gSky * (shop ? .1 : .16) * (1. + 2.4 * gF) * (shop ? .6 : 1.);
-    if (shop) totalEmissiveRadiance += vec3(.15, .095, .045) * (.55 + .45 * smoothstep(.2, 2.2, vTsH));
+    if (shop) totalEmissiveRadiance += vec3(.1, .065, .03) * (.5 + .5 * smoothstep(.2, 2.2, vTsH));
     else totalEmissiveRadiance += vec3(.03, .035, .04);
   }
 `;

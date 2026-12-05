@@ -134,7 +134,7 @@
  "os-hero": {
   "albedo": {
    "file": "textures/ktx2/os-hero-albedo.ktx2",
-   "bytes": 133504,
+   "bytes": 134019,
    "gpuBytes": 1398101
   },
   "nra": {

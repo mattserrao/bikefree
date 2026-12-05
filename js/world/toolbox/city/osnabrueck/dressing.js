@@ -29,12 +29,18 @@ export function dressingModels(ctx) {
       // buried. Now every 2 m station takes the highest of the route, the ground across its width and the street, + .1 m; a granite kerb (.24 × .17 m, standing
       // clear) on the road's side, a second one along the back, a border band of darker setts-grey and the slabs between, a skirt down to the ground on the back edge
       const apron = [], edge = [], back = [], band = [];
-      const W0 = hw + .2, W1 = W0 + 6.4;
+      const W0 = hw + .2, W1 = W0 + 6.4, st = [];
       for (let s = 15094; s <= 15168; s += 2) {
-        const a = at(s), b = at(s + 1), dx = b.x - a.x, dz = b.z - a.z, l = Math.hypot(dx, dz) || 1, rx = -dz / l * side, rz = dx / l * side, yaw = Math.atan2(dx, dz);
+        const a = at(s), b = at(s + 1), dx = b.x - a.x, dz = b.z - a.z, l = Math.hypot(dx, dz) || 1, rx = -dz / l * side, rz = dx / l * side;
         let top = a.y;
         for (let o = hw - .4; o <= W1 + .2; o += 1.4) top = Math.max(top, L.heightAt(a.x + rx * o, a.z + rz * o));
-        const y = top + .1;
+        st.push({ s, a, rx, rz, yaw: Math.atan2(dx, dz), top });
+      }
+      // (the heights eased along the run: the highest ground within 6 m, then three passes of a mean that never drops under it — a gentle slope, not a staircase of kerbs)
+      let ty = st.map((q, i) => Math.max(...st.slice(Math.max(0, i - 3), i + 4).map((r) => r.top)));
+      for (let k = 0; k < 3; k++) ty = ty.map((v, i) => Math.max(st[i].top, (ty[Math.max(0, i - 1)] + v + ty[Math.min(ty.length - 1, i + 1)]) / 3));
+      for (const [i, { s, a, rx, rz, yaw }] of st.entries()) {
+        const y = ty[i] + .1;
         const pt = (o, yy = y) => ({ x: a.x + rx * o, y: yy, z: a.z + rz * o });
         apron.push(pt((W0 + .35 + W1) / 2)); edge.push({ ...pt(hw + .12), yaw }); back.push({ ...pt(W1 + .12), yaw, g: L.heightAt(a.x + rx * (W1 + .5), a.z + rz * (W1 + .5)) });
         band.push(pt(W0 + .75));
