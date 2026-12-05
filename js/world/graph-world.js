@@ -946,6 +946,7 @@ export class GraphWorld {
       const A = this._atmo ||= { sunDir: new THREE.Vector3(), sunColor: new THREE.Color(), haze: new THREE.Color() };
       const sky = this.def?.sky || {};
       A.density = sky.airDensity ?? 4.5e-4; A.falloff = sky.airFalloff ?? 1 / 220; A.baseY = sky.airBaseM ?? (this.waterY ?? 0) - 5;   // (a high map's air from its own valley floor: Out West's at 1,450 m)
+      A.farM = sky.airFarM ?? 0;   // ([5 Dec] Long Valley: the air gives way to the sky dome's and the horizon ring's own haze by the ring's radius, so the sea line shows)
       A.strength = 1; A.shafts = sky.shafts ?? .75;   // ([vivid, 29 Nov] .5 → .75: riding into the sun)   // [review 27 Nov] (was behind the comment above: no sun shafts on any graph map)
       A.sunDir.copy(this.sunDir); A.sunColor.copy(this.sun.color).multiplyScalar(this.sun.intensity * .35); A.haze.copy(this.scene.fog.color).multiplyScalar(.9);
       this.post.setAtmosphere(A);

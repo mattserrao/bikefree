@@ -30,6 +30,9 @@ export function horizonModels(ctx) {
     maskTex.needsUpdate = true;
   };
   void local;
+  // [pass 4] the sea line's strength: High and Ultra's post pass (exposure, tone map, bloom over the bright haze) took it from a grey
+  // line to a faint one (Ultra: 216 against 255 round it, Balanced 155), so there it is cooler and more opaque
+  const lineFor = (m, key) => { const post = key === 'high' || key === 'ultra'; m.uniforms.uLine.value.set(post ? .85 : .55, post ? .95 : .6); };
   return {
     models: {},
     finish() {
@@ -38,9 +41,9 @@ export function horizonModels(ctx) {
       g.translate(0, HM / 2, 0);
       const m = new THREE.ShaderMaterial({
         transparent: true, depthWrite: false, side: THREE.BackSide, fog: false,
-        uniforms: { uRidge: TRIM.ridge, uOn: TRIM.dist, uFog: { value: new THREE.Color('#9fb4c4') }, uLum: { value: 1 }, uSea: { value: maskTex }, uD: { value: 140 }, uCamH: { value: 80 } },
+        uniforms: { uRidge: TRIM.ridge, uOn: TRIM.dist, uFog: { value: new THREE.Color('#9fb4c4') }, uLum: { value: 1 }, uSea: { value: maskTex }, uD: { value: 140 }, uCamH: { value: 80 }, uLine: { value: new THREE.Vector2(.55, .6) } },
         vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
-        fragmentShader: `uniform sampler2D uRidge, uSea; uniform float uOn, uLum, uD, uCamH; uniform vec3 uFog; varying vec2 vUv;
+        fragmentShader: `uniform sampler2D uRidge, uSea; uniform float uOn, uLum, uD, uCamH; uniform vec2 uLine; uniform vec3 uFog; varying vec2 vUv;
           void main(){
             if (uOn < .5) discard;
             float lum0 = dot(uFog, vec3(.3, .55, .15));
@@ -58,14 +61,15 @@ export function horizonModels(ctx) {
             col = mix(col, mix(uFog, blue, .28), c.r); a = max(a, min(c.r * .8, 1.));
             col = mix(col, mix(uFog, blue, .5), c.g);  a = max(a, min(c.g * .88, 1.));
             col = mix(col, mix(uFog, blue, .75), c.b); a = max(a, min(c.b * .92, 1.));
-            vec3 sc = mix(uFog, vec3(.5, .68, .88) * max(lum0, .12), .55);
-            col = mix(col, sc, line); a = max(a, line * .6);
+            vec3 sc = mix(uFog, vec3(.5, .68, .88) * max(lum0, .12), uLine.x);
+            col = mix(col, sc, line); a = max(a, line * uLine.y);
             if (a < .01) discard;
             // (authored as display values: out as linear, so the canvas and the post pass's linear target both give the same colours)
             gl_FragColor = vec4(pow(col * uLum, vec3(2.2)), a);
             #include <colorspace_fragment>
           }`,
       });
+      lineFor(m, host.qualityKey);
       mesh = new THREE.Mesh(g, m);
       mesh.renderOrder = -2; mesh.frustumCulled = false;
       mesh.onBeforeRender = (renderer, scene, camera) => {
@@ -77,6 +81,7 @@ export function horizonModels(ctx) {
       };
       host.group.add(mesh); host.own?.(g); host.own?.(m); host.own?.(maskTex);
     },
+    setTier(key) { if (mesh) lineFor(mesh.material, key); },
     setNight(v) { if (mesh) mesh.material.uniforms.uLum.value = 1 - .45 * v; },
   };
 }

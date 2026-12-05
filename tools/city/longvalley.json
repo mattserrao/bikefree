@@ -185,7 +185,8 @@
   "frontYards": {},
   "sky": {
    "clouds": 0.4,
-   "airFalloff": 0.000667
+   "airFalloff": 0.000667,
+   "airFarM": 7400
   },
   "atmosphere": {},
   "canopyShade": {},
