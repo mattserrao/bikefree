@@ -25,6 +25,7 @@ function frameIndex(hex) {
 export class Writer {
   constructor(cap = 4096) {
     this.n = 0; this.ni = 0; this._alloc(cap, cap * 2);
+    this.signs = [];   // [osn pass 2] hanging shop signs recorded here (signs.js)
     this.st = { col: [200, 200, 200], code: 0, win: [0, 0, 0, 0], b: [0, 0], trim: [100, 100, 100, 0], acc: [230, 230, 230, 0], L: 1 };
   }
   _alloc(nv, ni) {
@@ -233,6 +234,7 @@ function body(ctx, r, k) {
       if ((R.plinth > 1 && R.archetype !== 'chalet') || R.archetype === 'mazot') flags |= F.NOGROUND;
       if (R.parts.stair && isFront && !barn) flags |= F.UPPERDOOR;
       if (R.lintels && !barn) flags |= F.LINTELS;
+      if (isFront && R.style.geoTrim && R.full && !barn) flags |= F.SOLID;   // [osn pass 2] every window exists: the geometry trims (frontTrim) meet them
       const party = k === 0 && R.party?.[i];   // against a neighbour: a blank wall
       if (party) flags &= ~(F.QUOINS | F.IVY);
       const winOn = !party && !(R.archetype === 'works' && !isFront) && R.archetype !== 'ruin';
@@ -518,6 +520,8 @@ function stepped(ctx, r, tan) {
         const b0 = side === 0 ? -bo : side * bi, b1 = side === 0 ? bo : side * bo;
         w.set({ code, col: C(codeColor(code)), win: [0, 0, 0, 0], topState: null });
         w.box(r, a - .22, a + .22, Math.min(b0, b1), Math.max(b0, b1), top - .2, y, { topState: { code: S.ASHLAR, col: C(ctx.stone.clone().lerp(wall, .2)) } });
+        // [osn pass 2] the sandstone coping: a cap wider than the wall on every step, a little proud of it
+        if (R.style.geoTrim) { w.set({ code: S.ASHLAR, col: C(ctx.stone.clone().multiplyScalar(1.04)), win: [0, 0, 0, 0], L: 1 }); w.box(r, a - .3, a + .3, Math.min(b0, b1) - (side > 0 ? .02 : .1), Math.max(b0, b1) + (side < 0 ? .02 : .1), y, y + .1); }
       }
     }
   }
@@ -769,6 +773,65 @@ function parts(ctx) {
   // near detail: a canopy over the door, gutters and downpipes
   door(ctx);
   if (R.full && !['flat', 'shed'].includes(R.form)) gutters(ctx);
+  if (R.style.geoTrim && R.full) frontTrim(ctx);
+}
+
+/** The shader's window sets (facade-material.js bkWindows): half width and height, the sill's height above the floor. */
+const WIN_GEO = { [W.SASH]: [.45, .72, .8], [W.FRENCH]: [.5, .7, .95], [W.FARM]: [.33, .42, 1], [W.CHALET]: [.6, .65, .85] };
+const h01 = (a, b) => { const x = Math.sin(a * 12.9898 + b * 78.233 + 4.1414) * 43758.5453; return x - Math.floor(x); };
+
+/**
+ * [osn pass 2] Geometry trims on a town house's front, in the near detail: an architrave round each window (jambs and a head),
+ * a projecting stone sill, a string course at the floor lines, a downpipe up the front's far end. The windows' glass keeps the
+ * shader's 12 cm recess and sky reflection, so the stone and the shadows these cast read as the window's reveal.
+ */
+function frontTrim(ctx) {
+  const { R, d, gv, top, C, stone, wall, lo } = ctx;
+  if (['church', 'works', 'shed', 'ruin', 'chalet'].includes(R.archetype) || R.party?.[R.front]) return;
+  const f = frontSegment(R); if (!f || f.len < 2) return;
+  const g = WIN_GEO[R.windows]; if (!g) return;
+  const [hx, hy, y0] = g, fh = R.floorH, n = f.bays.n, bw = f.bays.w;
+  const fr = { cx: f.p[0], cz: f.p[1], ux: f.t[0], uz: f.t[1], vx: f.n[0], vz: f.n[1] };
+  const doorBay = R.parts.stair ? n - 1 : doorBayOf(R, n, false, true, R.front);
+  const sill = stone.clone().multiplyScalar(1.06), frameC = srgb(R.scheme.accent || '#ece6da').lerp(wall, .25);
+  const timberFrom = R.upper === S.TIMBER ? (R.upperFrom || 1) : 99;
+  for (let fi = 0; fi < R.floors; fi++) {
+    if (fi === 0 && (R.shop || R.plinth > 1)) continue;          // a shop's window and a raised ground floor are the shader's
+    const yb = gv + fi * fh + y0, yt = yb + 2 * hy;
+    if (yt + .3 > top) continue;
+    for (let bi = 0; bi < n; bi++) {
+      if (fi === 0 && bi === doorBay) continue;
+      if (R.parts.stair && fi === 1 && bi === doorBay) continue;
+      const uc = (bi + .5) * bw, k = h01(R.seed * 91.7 + bi, fi);
+      const a0 = uc - hx, a1 = uc + hx;
+      // the sill: a stone ledge with a drip below
+      d.set({ code: S.ASHLAR, col: C(sill), win: [0, 0, 0, 0], L: 1 });
+      d.box(fr, a0 - .11, a1 + .11, 0, .14, yb - .1, yb + .02);
+      // the head: a lintel; jambs on most windows
+      d.set({ code: S.ASHLAR, col: C(R.lintels || fi === 0 ? sill : frameC), win: [0, 0, 0, 0], L: 1 });
+      d.box(fr, a0 - .13, a1 + .13, 0, .09, yt + .03, yt + .19);
+      if (k < .8 || R.surrounds) {
+        d.set({ code: S.ASHLAR, col: C(frameC), win: [0, 0, 0, 0], L: 1 });
+        for (const [ja, jb] of [[a0 - .12, a0 - .04], [a1 + .04, a1 + .12]]) d.box(fr, ja, jb, 0, .05, yb - .02, yt + .03);
+      }
+    }
+  }
+  // string courses at the floor lines (not over timber, not under the cornice's own belt)
+  if (R.seed * 7.7 % 1 < .7) for (let fi = 1; fi < R.floors; fi++) {
+    if (fi >= timberFrom || fi === 1 && R.cornice) continue;
+    const y = gv + fi * fh;
+    d.set({ code: R.wall === S.BRICK ? S.ASHLAR : S.RENDER, col: C(R.wall === S.BRICK ? stone : srgb(R.scheme.accent || '#ece6da')), win: [0, 0, 0, 0], L: f.len });
+    d.box(fr, 0, f.len, 0, .07, y - .17, y - .03);
+    d.box(fr, 0, f.len, 0, .045, y - .03, y + .02);
+  }
+  // a downpipe up the far end of the front (zinc), from the pavement to the gutter
+  if (!['flat', 'shed'].includes(R.form) && R.full) {
+    const yE = top - R.eave * Math.tan(R.pitch) - .2;
+    const u = (doorBay < n / 2 ? f.len - .16 : .16);
+    d.set({ code: S.STEEL, col: C(srgb('#8e9396')), win: [0, 0, 0, 0], L: 1 });
+    d.box(fr, u - .045, u + .045, .0, .1, gv - .1, yE);
+    for (let y = gv + 1.2; y < yE - .3; y += 1.9) d.box(fr, u - .07, u + .07, 0, .125, y, y + .06);   // the brackets
+  }
 }
 
 /** Where the door is: the foot of the front wall at the door bay, with the wall's outward normal and tangent. */
@@ -806,6 +869,7 @@ function door(ctx) {
     for (const a of [-.9, .9]) d.box(f, a - .05, a + .05, .05, 1, y - .55, y - .45);
   }
   // shop awnings
+  if (R.shop && R.style.geoTrim) { shopFront(ctx); return; }   // [osn pass 2] the Altstadt's: an awning with a valance on some, a blade sign on most
   if (R.shop) {
     const along = R.front % 2 === 0 ? R.rects[0].hu : R.rects[0].hv;
     const y = gv + 2.7;
@@ -815,6 +879,39 @@ function door(ctx) {
     const s = { P: pts }; fixWinding(s);
     d.set({ L: along * 1.6 }); d.poly(s.P, s.P.map((p) => [(p[0] - pts[0][0]) * f.ux + (p[2] - pts[0][2]) * f.uz, 0]));
     const sb = { P: s.P.map((p) => [p[0], p[1] - .02, p[2]]).reverse() }; d.poly(sb.P, sb.P.map(() => [0, 0]));
+  }
+}
+
+/**
+ * [osn pass 2] A shop front's street dressing: an awning in a muted German colour (burgundy, bottle green, navy, sand) on
+ * about half the shops — the canvas sloping out from over the display, a valance hanging at its edge, two iron arms — and a
+ * blade sign (iron bracket, board with an invented name: signs.js) on most, at the end of the front away from the door.
+ */
+function shopFront(ctx) {
+  const { R, d, gv, C } = ctx;
+  const fs = frontSegment(R); if (!fs || fs.len < 3.2 || R.party?.[R.front]) return;
+  const fr = { cx: fs.p[0], cz: fs.p[1], ux: fs.t[0], uz: fs.t[1], vx: fs.n[0], vz: fs.n[1] };
+  const P3 = (u, b, y) => [fs.p[0] + fs.t[0] * u + fs.n[0] * b, y, fs.p[1] + fs.t[1] * u + fs.n[1] * b];
+  if (h01(R.seed * 13.3, 2) < .55) {
+    const u0 = .5, u1 = fs.len - .5, yT = gv + 2.62, yF = gv + 2.2, bo = 1.3;
+    const col = srgb(['#7a2a2a', '#1f4a36', '#24344f', '#c9b48a', '#8a3a2c', '#2f4f5f'][Math.floor(h01(R.seed, 4) * 6)]);
+    d.set({ code: S.AWNING, col: C(col), win: [0, 0, 0, 0], L: u1 - u0 });
+    const slope = { P: [P3(u0, .06, yT), P3(u1, .06, yT), P3(u1, bo, yF), P3(u0, bo, yF)] }; fixWinding(slope);
+    d.poly(slope.P, slope.P.map((p) => [(p[0] - slope.P[0][0]) * fs.t[0] + (p[2] - slope.P[0][2]) * fs.t[1], 0]));
+    d.poly(slope.P.map((p) => [p[0], p[1] - .02, p[2]]).reverse(), slope.P.map(() => [0, 0]));
+    // the valance (a wall from u0 to u1 hanging 0.2 m at the front edge) and the sides' triangles
+    d.poly([P3(u0, bo, yF - .2), P3(u1, bo, yF - .2), P3(u1, bo, yF), P3(u0, bo, yF)], [[0, 0], [u1 - u0, 0], [u1 - u0, .2], [0, .2]]);
+    d.set({ code: S.STEEL, col: C(srgb('#2a2c2e')), win: [0, 0, 0, 0], L: 1 });
+    for (const u of [u0 + .12, u1 - .12]) d.box(fr, u - .02, u + .02, .04, bo, yF - .1, yF - .06);
+  }
+  if (d.signs && h01(R.seed * 7.1, 5) < .8) {
+    const doorU = (R.shop ? Math.floor(fs.bays.n / 2) + .5 : .5) * fs.bays.w;
+    const u = doorU < fs.len / 2 ? fs.len - .55 : .55, y = gv + 3.3;
+    d.set({ code: S.STEEL, col: C(srgb('#25282b')), win: [0, 0, 0, 0], L: 1 });
+    d.box(fr, u - .015, u + .015, .04, 1.0, y + .27, y + .3);                 // the bracket's arm
+    d.box(fr, u - .015, u + .015, .04, .1, y - .05, y + .3);                  // its upright
+    for (const b of [.3, .8]) d.box(fr, u - .008, u + .008, b - .008, b + .008, y + .04, y + .27);   // two chains
+    d.signs.push({ x: fs.p[0] + fs.t[0] * u + fs.n[0] * .55, y: y - .02, z: fs.p[1] + fs.t[1] * u + fs.n[1] * .55, tx: fs.t[0], tz: fs.t[1], nx: fs.n[0], nz: fs.n[1], k: Math.floor(h01(R.seed, 6) * 24) });
   }
 }
 

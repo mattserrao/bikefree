@@ -21,6 +21,7 @@ import { Writer, NullWriter } from './assemble.js';
 import { buildBuilding } from '../building-engine.js';   // [blocks] one front door for every building
 import { planDressing } from './dressing.js';
 import { makeFacadeMaterial } from './facade-material.js';
+import { makeSignMesh } from './signs.js';   // [osn pass 2] hanging shop signs
 import { S } from './presets.js';
 import { northGerman } from './north-german.js';   // [osn-f] buildingKit.style "north-german"
 import { releaseAfterUpload } from '../../core/release.js';   // [F399]
@@ -120,6 +121,7 @@ export class BuildingKit {
       this.group.add(dm); this.details.push(dm); ch.detail = dm;
       this.stats.detailTris += d.triangles;
     } else ch.detail = true;
+    if (d.signs?.length) { const sm = makeSignMesh(d.signs, `Shop signs ${ch.km}`); this.group.add(sm); this.details.push(sm); }   // [osn pass 2]
   }
 
   /** Show the stretches within reach of the camera; build the near detail of the ones coming into reach. */
@@ -277,6 +279,7 @@ export class CityBuildingKit {
         dm.userData.box = dm.geometry.boundingBox; dm.visible = this._near(dm);
         this.group.add(dm); T.dparts = T.dparts || []; T.dparts.push(dm); this.details.push(dm); this.stats.detailTris += d.triangles;
       }
+      if (d.signs?.length) { const sm = makeSignMesh(d.signs, `Shop signs ${key}`); this.city.own(sm.geometry); sm.visible = this._near(sm); this.group.add(sm); this.details.push(sm); }   // [osn pass 2] (not part of the sector's merged detail)
       this.stats.drawn += list.length;
       this.chunks.delete(key);
     }
@@ -318,7 +321,7 @@ export class CityBuildingKit {
     for (const m of this.details) m.visible = this._near(m);
   }
 
-  _near(m) { return !this._cam || m.userData.box.distanceToPoint(this._cam) < this.cfg.detailReachM; }
+  _near(m) { return !this._cam || m.userData.box.distanceToPoint(this._cam) < (m.userData.reach || this.cfg.detailReachM); }
 }
 
 /** One geometry from several kit geometries (same attributes; 32-bit index). */

@@ -114,6 +114,9 @@ def ccw(r):
 def poly(c, r, n, phase=0.0, sy=None): return [(c[0] + r * math.cos(phase + 2 * math.pi * k / n), c[1] + (sy or r) * math.sin(phase + 2 * math.pi * k / n)) for k in range(n)]
 
 
+RELIEF = []   # [pass 2] wall frames the relief bake (relief_bake.py) lays its panels on: {id, asset, o, t, n, L}
+
+
 class Frame:
     """A wall plane: origin o (x, y on the ground line), along t (unit, 2D), outward n (unit, 2D). P(s, z, d) is the point
     s along the wall, z up, d out from it."""
@@ -360,6 +363,47 @@ def spoke(A_, F, s, z, r0, r1, a, w, col, d=.16, lv=FINE):
     A_.face([q(r0, -w / 2), q(r1, -w / 2), q(r1, w / 2), q(r0, w / 2)][::-1], col, lv)
 
 
+
+# ---------------------------------------------------------------- [pass 2] tower details: clock faces, louvred belfry openings, finials
+def clock_face(A_, F, s, z, r, face='#e8e2d0', rim=None, ink='#24262a', hour=4.17, minute=10, lv=NEAR):
+    """A tower clock: a gilded rim, a pale dial, twelve hour marks (the quarters longer), an hour and a minute hand (set for a
+    golden afternoon's ten past four). Dial and rim lod0..1 as discs, marks and hands lod0 only."""
+    rim = rim or GOLD
+    disc(A_, F, s, z, r * 1.14, rim, .09, 28, lv)
+    disc(A_, F, s, z, r, face, .13, 28, lv)
+    for k in range(12):
+        a = math.pi / 2 - 2 * math.pi * k / 12
+        spoke(A_, F, s, z, r * (.66 if k % 3 == 0 else .78), r * .92, a, .16 if k % 3 == 0 else .1, ink, d=.17, lv=FINE)
+    ah = math.pi / 2 - 2 * math.pi * hour / 12; am = math.pi / 2 - 2 * math.pi * minute / 60
+    spoke(A_, F, s, z, 0, r * .5, ah, .2, ink, d=.2, lv=FINE)
+    spoke(A_, F, s, z, 0, r * .8, am, .12, ink, d=.23, lv=FINE)
+    disc(A_, F, s, z, r * .07, rim, .26, 8, FINE)
+
+
+def louvres(A_, F, s, z, w, h, col='#5b5342', lv=NEAR, arch=0.0, pitch=.26):
+    """A belfry opening's louvre boards: slanted slats across the opening's rectangle (below its arch), standing proud of the glass."""
+    y = .35
+    while y < h - arch - .15:
+        a, b = F.P(s - w / 2 + .06, z + y, .13), F.P(s + w / 2 - .06, z + y, .13)
+        c, d = F.P(s + w / 2 - .06, z + y + pitch * .62, .26), F.P(s - w / 2 + .06, z + y + pitch * .62, .26)
+        A_.face([a, b, c, d], col, lv)                                            # the board's upper face, sloping out
+        A_.face([F.P(s - w / 2 + .06, z + y - .02, .13), F.P(s + w / 2 - .06, z + y - .02, .13), b, a][::-1], shade(col, .45), lv)   # its dark edge
+        y += pitch
+
+
+def finial(A_, c, z, kind='cross', ang=0.0, col=None, lv=NEAR):
+    """What stands on a roof's apex: a gilded ball and cross, or a weathercock (a plate on a rod: the vane)."""
+    col = col or GOLD
+    lathe(A_, c, [(.06, 0), (.06, .6), (.34, .8), (.42, 1.0), (.34, 1.22), (.07, 1.4), (.05, 1.6)], 8, col, lv, z=z)   # the rod and its ball
+    if kind == 'cross':
+        box(A_, c, ang, .09, .09, z + 1.55, z + 3.2, col, lv); box(A_, c, ang, .09, .9, z + 2.5, z + 2.64, col, lv)
+    else:
+        box(A_, c, ang, .05, .05, z + 1.55, z + 2.3, '#2c2c2a', lv)
+        u = (math.cos(ang), math.sin(ang))
+        z0 = z + 2.3
+        A_.face([(c[0] - u[0] * .55, c[1] - u[1] * .55, z0 - .08), (c[0] + u[0] * .5, c[1] + u[1] * .5, z0 - .02), (c[0] + u[0] * .85, c[1] + u[1] * .85, z0 + .3), (c[0] + u[0] * .5, c[1] + u[1] * .5, z0 + .38), (c[0] - u[0] * .1, c[1] - u[1] * .1, z0 + .22), (c[0] - u[0] * .75, c[1] - u[1] * .75, z0 + .5)], '#2c2c2a', lv)
+        A_.face([(c[0] - u[0] * .75, c[1] - u[1] * .75, z0 + .5), (c[0] - u[0] * .1, c[1] - u[1] * .1, z0 + .22), (c[0] + u[0] * .5, c[1] + u[1] * .5, z0 + .38), (c[0] + u[0] * .85, c[1] + u[1] * .85, z0 + .3), (c[0] + u[0] * .5, c[1] + u[1] * .5, z0 - .02), (c[0] - u[0] * .55, c[1] - u[1] * .55, z0 - .08)], '#2c2c2a', lv)
+
 def buttress(A_, F, s, w, d, h, col, lv=NEAR, steps=2, z0=PLINTH, cap_col=None, pinnacle=0.0):
     """A stepped buttress at s on wall F: w wide, d deep at the foot, h high; each set-off sloped; optional pinnacle."""
     z = z0; dd = d
@@ -424,16 +468,18 @@ def dom():
         A_.face([(p[0], p[1], eav) for p in ccw(t)], DOM_DARK, FINE)
         pyramid(A_, t, eav, apex, COPPER, ALL, ov=.5, soffit=DOM_DARK)
         c = centroid(t)
-        lathe(A_, c, [(.12, 0), (.12, 1.6), (0, 1.7)], 5, '#3c3c38', FINE, z=apex)
-        box(A_, c, ang, .1, 1.1, apex + 1.0, apex + 1.12, '#3c3c38', FINE)
+        finial(A_, c, apex, 'cross' if col == DOM_STONE else 'cock', ang, lv=NEAR)   # [pass 2] the SW tower's cross, the NW tower's weathercock
     # string courses and windows, tower by tower (only the faces clear of the church)
     for i, F in enumerate(edge_frames(ccw(sw))):
         if abs(F.n[0] * v[0] + F.n[1] * v[1]) > .7 and (F.n[0] * v[0] + F.n[1] * v[1]) > 0: continue   # (the face on the nave)
+        RELIEF.append({'id': f'dom_sw_{i}', 'asset': 'os_altstadt_dom', 'o': F.o, 't': F.t, 'n': F.n, 'L': F.L})
         for zc in (14.5, 25.5, 39.4):
             fbox(A_, F, -.2, F.L + .2, zc, zc + .45, 0, .25, DOM_DARK, NEAR)
         for zz, hh in ((17.0, 7.5), (28.0, 9.0)):
             for sx in (.33, .67):
                 window(A_, F, F.L * sx, zz, 1.25, hh, 'pointed', DOM_DARK, GLASS, lv_flat=(1,), mull=1)
+                if zz > 20: louvres(A_, F, F.L * sx, zz, 1.25, hh, arch=.9, lv=NEAR)   # [pass 2] the belfry's louvre boards
+        clock_face(A_, F, F.L / 2, 35.2, 1.45)                                          # [pass 2] a clock on each face of the tower
     for i, F in enumerate(edge_frames(ccw(nw))):
         if (F.n[0] * v[0] + F.n[1] * v[1]) < -.7: continue
         for zc in (12.0, 18.5, 25.0, 31.0, 36.0):
@@ -441,18 +487,19 @@ def dom():
         for zz in (13.3, 19.8, 26.3, 32.0):
             for sx in ((.27, .5, .73) if zz > 20 else (.36, .64)):
                 window(A_, F, F.L * sx, zz, .7, 2.2 if zz < 32 else 2.6, 'round', DOM_DARK, GLASS, fw=.14, lv_flat=(1,))
+                if zz >= 32: louvres(A_, F, F.L * sx, zz, .7, 2.6, arch=.35, pitch=.22, lv=NEAR)   # [pass 2]
         # the Romanesque round-arch frieze under the eaves, as a corbel band
         fbox(A_, F, -.1, F.L + .1, 35.4, 36.0, 0, .3, DOM_STONE, FINE)
     # --- the west front between them: the rose window (1305–50) over the late-Gothic portal (1531), an arcade, the gable
     wf = [W(.6, -4.8), W(7.0, -4.4), W(7.3, 5.2), W(-.1, 4.8)]
     walls(A_, wf, PLINTH, 22.0, DOM_STONE, ALL, bands=2.2)
     F = Frame(W(-.1, 4.8), W(.6, -4.8))   # facing west
+    RELIEF.append({'id': 'dom_west', 'asset': 'os_altstadt_dom', 'o': F.o, 't': F.t, 'n': F.n, 'L': F.L})
     ze, zr = 22.0, 29.0
     roof(A_, W(26, .3), ang, 52.5, 10.2, ze, zr, COPPER_OLD, DOM_STONE, ALL, ov=.3, ov_end=0, ends=(False, True))
     gable_face(A_, F, 0, F.L, ze, [(0, 0), (1, 0), (.5, zr - ze)], DOM_STONE, 0, ALL)
     fbox(A_, F, -.2, F.L + .2, ze - .2, ze + .3, 0, .3, DOM_DARK, NEAR)
-    disc(A_, F, F.L / 2, 24.6, 1.0, '#e9e4d4', .06, 12, NEAR)            # the clock
-    disc(A_, F, F.L / 2, 24.6, .85, '#24364f', .08, 12, FINE)
+    clock_face(A_, F, F.L / 2, 24.6, 1.15)                              # the clock [pass 2: a real dial]
     for sx in (.2, .4, .6, .8): window(A_, F, F.L * sx, 18.0, .8, 2.3, 'round', DOM_DARK, GLASS, fw=.14, mull=1)
     disc(A_, F, F.L / 2, 11.8, 2.75, GLASS, .03, 24, ALL)               # the rose
     ring_band(A_, F, F.L / 2, 11.8, 2.75, 3.25, DOM_DARK, 0, .35, 24, NEAR)
@@ -503,10 +550,11 @@ def dom():
     cap(A_, sq, 30.2, COPPER_OLD, NEAR)
     for F in edge_frames(ccw(oc)):
         window(A_, F, F.L / 2, 30.5, .75, 1.9, 'round', DOM_DARK, GLASS, fw=.12, lv_flat=(1,))
+        louvres(A_, F, F.L / 2, 30.5, .75, 1.9, arch=.4, pitch=.2, lv=NEAR)   # [pass 2]
     for F in edge_frames(ccw(sq)):
         for sx in (.3, .7): window(A_, F, F.L * sx, 24.0, .8, 2.6, 'round', DOM_DARK, GLASS, fw=.12, lv_flat=(1,))
     pyramid(A_, oc, 33.2, 42.0, COPPER, ALL, ov=.45, soffit=DOM_DARK)
-    lathe(A_, cx, [(.1, 0), (.1, 1.4), (0, 1.5)], 5, '#3c3c38', FINE, z=42.0)
+    finial(A_, cx, 42.0, 'cross', ang, lv=NEAR)   # [pass 2]
     # --- the choir (1270; OSM 684869139: 25 m) and the ambulatory with its chapels (1434–44, 684869121–127)
     ch = [W(67.8, -7.4), W(82.3, -6.6), W(82.3, 8.1), W(67.8, 8.4)]
     walls(A_, ch, PLINTH, 21.0, DOM_STONE, ALL, bands=2.5)
@@ -642,7 +690,9 @@ def marien():
         fbox(A_, F, -.2, F.L + .2, 33.5, 33.9, 0, .3, MAR_TRIM, NEAR)
         for sx in (.3, .7):
             window(A_, F, F.L * sx, 34.4, 1.1, 4.4, 'pointed', MAR_TRIM, GLASS, fw=.18, lv_flat=(1,), mull=1)
+            louvres(A_, F, F.L * sx, 34.4, 1.1, 4.4, arch=.8, lv=NEAR)   # [pass 2] the belfry's louvre boards
             window(A_, F, F.L * sx, 28.2, .9, 3.6, 'pointed', MAR_TRIM, GLASS, fw=.15, lv_flat=(1,))
+        clock_face(A_, F, F.L / 2, 36.4, 1.5, rim=GOLD)                                  # [pass 2] a clock on each face of the tower
         for sx in (0, F.L): buttress(A_, F, sx + (.55 if sx == 0 else -.55), 1.1, 1.0, 39.4, MAR_STONE2, NEAR, steps=3, z0=EAV - 1.0, cap_col=MAR_TRIM)
     for p in tw:   # corner pinnacles on the balustrade
         lathe(A_, p, [(.35, 0), (.35, 1.4), (0, 3.2)], 6, MAR_TRIM, FINE, z=40.3)
@@ -666,8 +716,7 @@ def marien():
             a = ang + math.pi / 2 * k
             r = 2.75 if zz < 54 else 2.3
             box(A_, (tc[0] + math.cos(a) * r, tc[1] + math.sin(a) * r), a, .6, .5, zz, zz + 1.3, SPIRE, FINE)
-    lathe(A_, tc, [(0, 0), (.3, .1), (.3, .45), (0, .6)], 8, GOLD, NEAR, z=78.6)
-    box(A_, tc, ang, .1, .1, 79.1, 80.6, GOLD, NEAR); box(A_, tc, ang, .1, .9, 79.9, 80.05, GOLD, NEAR)
+    finial(A_, tc, 78.6, 'cock', ang, lv=NEAR)   # [pass 2] the spire's weathercock (was a bare cross)
     origin = W(17.0, 0)
     return A_, origin, ccw(K.ring_local(FR, OSM['heroes']['marien'][0]['ring']))
 
@@ -692,6 +741,7 @@ def rathaus():
         fbox(A_, Fx, -.3, Fx.L + .3, EAV - .55, EAV, 0, .45, RAT_TRIM, NEAR)
         fbox(A_, Fx, -.2, Fx.L + .2, 7.6, 7.9, 0, .2, RAT_TRIM, NEAR)
         fbox(A_, Fx, -.15, Fx.L + .15, PLINTH, 1.0, 0, .2, '#a8915f', NEAR)
+    RELIEF.append({'id': 'rathaus_front', 'asset': 'os_altstadt_rathaus', 'o': F.o, 't': F.t, 'n': F.n, 'L': F.L})
     mid = F.L / 2
     cols_w = [-12.4, -8.6, -4.6, 4.6, 8.6, 12.4]
     for sx in cols_w:   # two storeys of stone-cross windows, the basement's small ones
@@ -907,6 +957,23 @@ def giebel(way):
                 sx = Wd / 2 + (k - (m - 1) / 2) * (Wd * frac / max(1, m))
                 window(A_, F, sx, z, .9, 1.4, 'rect', dress, GLASS, fw=.12, lv_flat=(1,), mull=1, mcol=FRAME_W)
     fbox(A_, F, -.05, Wd + .05, 3.85, 4.05, 0, .15, dress, FINE)
+    # [pass 2] string courses at the storey lines (a cove and a fillet), a cornice under the eaves, a zinc downpipe with its
+    # brackets at the end away from the door, and a sandstone cap on each step of a stepped gable
+    for f in range(1, lev):
+        z = 4.2 + (f - 1) * 3.3 - .1
+        fbox(A_, F, -.06, Wd + .06, z - .16, z - .02, 0, .1, dress, NEAR); fbox(A_, F, -.06, Wd + .06, z - .02, z + .04, 0, .06, dress, NEAR)
+    if gtype != 'pediment': fbox(A_, F, -.22, Wd + .22, EAV - .34, EAV + .02, 0, .3, '#cfc6b2', NEAR)
+    dpx = Wd - .3 if (n // 2 + .5) / n < .5 else .3
+    fbox(A_, F, dpx - .05, dpx + .05, PLINTH + .8, EAV - .35, 0, .1, '#8a8e91', NEAR)
+    zz = 1.4
+    while zz < EAV - .8:
+        fbox(A_, F, dpx - .08, dpx + .08, zz, zz + .06, 0, .13, '#8a8e91', NEAR); zz += 2.0
+    if gtype == 'stepped':
+        for i in range(2, len(outline)):
+            j = (i + 1) % len(outline)
+            if abs(outline[i][1] - outline[j][1]) < 1e-6 and outline[i][1] > 0:   # a tread: the step's top
+                x0, x1 = sorted((outline[i][0], outline[j][0]))
+                fbox(A_, F, Wd * x0 - .06, Wd * x1 + .06, EAV + outline[i][1], EAV + outline[i][1] + .12, -.3, .14, '#d7cbb2', NEAR)
     origin = F.P(Wd / 2, 0, 0)[:2]
     return A_, origin, ring
 
@@ -1050,6 +1117,14 @@ def main():
         js.append(f"  {n}: {{ lat: {a['lat']}, lon: {a['lon']}, plan: {json.dumps(a['plan'], separators=(',', ':'))} }},")
     js.append('};')
     open(os.path.join(K.ROOT, 'js', 'world', 'toolbox', 'city', 'osnabrueck', 'altstadt-plans.js'), 'w').write('\n'.join(js) + '\n')
+    # [pass 2] the relief panels' wall frames, in each asset's own coordinates (relief_bake.py reads them)
+    org = {A_.name: o for (A_, o, _p) in built.values()}
+    fr = []
+    for R in RELIEF:
+        o = org[R['asset']]
+        fr.append({'id': R['id'], 'asset': R['asset'], 'o': [round(R['o'][0] - o[0], 3), round(R['o'][1] - o[1], 3)], 't': [round(R['t'][0], 5), round(R['t'][1], 5)],
+                   'n': [round(R['n'][0], 5), round(R['n'][1], 5)], 'L': round(R['L'], 3)})
+    json.dump(fr, open(os.path.join(K.ROOT, 'tools', 'blender', 'osnabrueck', 'relief_frames.json'), 'w'), indent=1)
     tot = [sum(v for k, v in stats.items() if (k.endswith(f'-lod{i}') if i else '-lod' not in k)) for i in range(3)]
     print('  totals by LOD:', tot)
     for n, a in anchors.items(): print(f"  {n}: {a['lat']}, {a['lon']}  tris {a['tris']}")

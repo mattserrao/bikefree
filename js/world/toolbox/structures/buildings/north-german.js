@@ -27,9 +27,9 @@
 const PLASTER = [   // cream, white, ochre and the pale pastels of the Altstadt's plastered houses
   { wall: '#ece2cc', trim: '#3d4a3e', frame: '#f2f0ea', accent: '#f4f1ea' },
   { wall: '#f1eee6', trim: '#4a3a30', frame: '#f2f0ea', accent: '#d9cfbc' },
-  { wall: '#d8c08e', trim: '#3a4048', frame: '#f2f0ea', accent: '#f1ece0' },   // ([osn-k] the ochres muted: they read orange in the golden light)
+  { wall: '#d9c9a2', trim: '#3a4048', frame: '#f2f0ea', accent: '#f1ece0' },   // ([osn-k] the ochres muted: they read orange in the golden light)
   { wall: '#e9cfc2', trim: '#4b3b35', frame: '#f2f0ea', accent: '#f4efe6' },
-  { wall: '#e8dcb2', trim: '#3a4a3e', frame: '#f2f0ea', accent: '#f4f0e4' },
+  { wall: '#e6dcc0', trim: '#3a4a3e', frame: '#f2f0ea', accent: '#f4f0e4' },
   { wall: '#cdd5d3', trim: '#33404a', frame: '#f2f0ea', accent: '#eeeae2' },
   { wall: '#d6dbc2', trim: '#4a4436', frame: '#f2f0ea', accent: '#f1ede4' },
   { wall: '#e0ccae', trim: '#3d3a36', frame: '#f2f0ea', accent: '#efe9dc' },
@@ -60,9 +60,9 @@ export const NORTH_GERMAN_PRESETS = {
   'ng-altstadt': {
     ...COMMON, archetypes: { village: 1, block: .2, cottage: 0, farmhouse: 0, chalet: 0, mazot: 0, shed: .2 },
     schemes: PLASTER, walls: { render: .7, brick: .2, ashlar: .1 }, plinth: .55, upper: { timber: .12 }, gable: {},
-    roofs: { tile: .8, slate: .2 }, forms: { gable: .84, halfHip: .08, hip: .08 }, pitch: 51, pitchJitter: 4, eaveM: .3, rakeM: .15,
+    roofs: { tile: .8, slate: .2 }, forms: { gable: .74, stepped: .1, halfHip: .08, hip: .08 }, pitch: 51, pitchJitter: 4, eaveM: .3, rakeM: .15,
     attached: true, shops: .75, blockShops: true, endShops: true, balconies: 0, blockBalconies: 0, dormers: .45, chimneys: .5,
-    cornices: .45, surrounds: .45, age: [.4, 1], upkeep: [.6, .98],
+    cornices: .45, surrounds: .45, age: [.4, 1], upkeep: [.6, .98], geoTrim: true,
   },
   // the Gründerzeit and inner-ring blocks
   'ng-gruenderzeit': {
@@ -70,7 +70,7 @@ export const NORTH_GERMAN_PRESETS = {
     schemes: PLASTER, walls: { render: .6, brick: .4 }, plinth: .6, upper: {}, gable: {},
     roofs: { tile: .7, slate: .3 }, forms: { hip: .45, gable: .35, halfHip: .05, mansard: .15 }, pitch: 42, pitchJitter: 4, eaveM: .4, rakeM: .2,
     attached: true, shops: .3, blockShops: true, balconies: .2, blockBalconies: .2, dormers: .35, chimneys: .45, cornices: .85, lintels: .45,
-    age: [.35, .9], upkeep: [.55, .95],
+    age: [.35, .9], upkeep: [.55, .95], geoTrim: true,
   },
   // villas and houses of the inner districts and the Westerberg
   'ng-villa': {
@@ -124,7 +124,7 @@ const pickA = (a, r) => a[Math.floor(r * a.length) % a.length];
 
 /** Named colours of the map's building:colour / roof:colour tags, as the kit's palette has them. */
 // ([osn-k] yellow, orange and coral muted toward Osnabrück's cream and soft ochre plaster: as tagged they read orange in the golden light)
-const WALL_COLOURS = { white: '#f1eee6', yellow: '#e4d6a6', beige: '#e4d6b8', tan: '#d6c29e', wheat: '#e8d9b0', cream: '#efe6cf', orange: '#d4b48a',
+const WALL_COLOURS = { white: '#f1eee6', yellow: '#e2d8b8', beige: '#e4d6b8', tan: '#d6c29e', wheat: '#e8d9b0', cream: '#efe6cf', orange: '#d3bc9a',
   coral: '#d4ab9c', red: '#9a4a36', brown: '#8a5a42', gray: '#b9b8b2', grey: '#b9b8b2', silver: '#c4c6c4', black: '#4a4a4c', pink: '#e6c2b8', green: '#bccab0', blue: '#b8c6d0' };
 // ([osn-k] the tagged reds toned to weathered red-brown tile; the Altstadt is mostly "red" in the map)
 const ROOF_COLOURS = { red: '#6e3a2f', maroon: '#62352d', brown: '#5c4136', black: '#3a3a3e', grey: '#5a5d62', gray: '#5a5d62', silver: '#8a8d90',
@@ -236,6 +236,7 @@ export function northGerman(city, cfg) {
     const rcol = colour(T.rc, ROOF_COLOURS);
     if (rcol) o.roofColor = rcol;
     if (T.rm === 'roof_tiles') o.roof = 'tile'; else if (T.rm === 'metal' || T.rm === 'copper') o.roof = 'seam';
+    if (T.rm === 'copper' && !o.roofColor) o.roofColor = '#5f9a86';   // [osn pass 2] verdigris, as the Altstadt's real copper roofs (the trim sheet's copper cell takes it)
     stats[style] = (stats[style] || 0) + 1;
     return { kind, style, over: o };
   }
