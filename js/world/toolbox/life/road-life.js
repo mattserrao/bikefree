@@ -39,12 +39,16 @@ export class RoadLife {
     this.run = runners ? new Crowd(world.scene, { uTime: this.uTime, name: 'Runners', kind: 'person', capacity: runners, nearM: 70 }) : null;
     this.cyc = pedicabs ? new Crowd(world.scene, { uTime: this.uTime, name: 'Pedicab drivers', kind: 'cyclist', capacity: pedicabs, nearM: 90 }) : null;
   }
-  _place(u, p, ahead) { u.p = Math.max(0, p + (ahead ? 70 + this.rand() * 330 : -(60 + this.rand() * 120))); u.speed = u.base; u.last = null; }
+  _place(u, p, ahead) { u.p = Math.max(0, p + (ahead ? 70 + this.rand() * 330 : -(60 + this.rand() * 120))); u.speed = u.base; u.last = null; u.chk = null; }
   _move(u, i, p, dt, shows) {
     const W = this.world;
     if (u.p == null) { u.p = Math.max(0, p + 22 + i * 38 + this.rand() * 25); u.speed = u.base; }   // ([review] the first of them in sight: some in a riding still)
     const gap = u.p - p; if (gap > 900 || gap < -260) this._place(u, p, true);
     const pose = W.path.pose(u.p, W.index, u.lane), slope = Math.max(-.12, Math.min(.12, pose.fwd.y || 0));
+    // ([nyc-alive 2] on the drives only: where the ride leaves them for a path, whoever is there is put back in play
+    //  further on — a pedicab had worked a 3.4 m path. The way under them looked up every 4 m of their own)
+    if (u.chk == null || Math.abs(u.p - u.chk) > 4) { u.chk = u.p; const r = W.city?.roadNear?.(pose.pos.x, pose.pos.z, 1); u.off = !!r && r.e.kind !== 'drive'; }
+    if (u.off) { this._place(u, p, true); return false; }
     let want = u.base * (1 - slope * 4);
     // ([nyc-alive] a pedicab keeps behind the right lane's carriages and park vehicles: no passing in a lane)
     if (u.crank != null && W.parkLife) { const L = W.parkLife.leadAhead('right', u.p, 12); if (L && L.gap < 8) want = Math.min(want, L.speed * (L.gap < 4 ? .7 : 1)); }
