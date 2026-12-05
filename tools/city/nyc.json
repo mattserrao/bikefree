@@ -370,7 +370,19 @@
   "haze": {
    "near": 500,
    "far": 3400
-  }
+  },
+  "shellCap": [
+   {
+    "box": [
+     40.7638,
+     -73.9815,
+     40.768,
+     -73.9722
+    ],
+    "maxH": 60,
+    "note": "Central Park South to 57th St, Columbus Circle to Fifth: the sightline to the 57th Street supertalls"
+   }
+  ]
  },
  "id": "nyc",
  "name": "NYC",

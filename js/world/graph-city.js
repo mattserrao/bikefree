@@ -341,6 +341,13 @@ export class GraphCity {
         if (b.kind === 0) b.kind = 2;   // (no row houses in Kanab: its few "rows" are the commercial blocks)
       }
     }
+    // [nyc-alive, review] profile.shellCap [{ box: [lat0, lon0, lat1, lon1], maxH, note }]: the generic OSM shells in a
+    // sightline capped (NYC: Central Park South's blocks between Columbus Circle and Fifth — from the south end's drives
+    // they stood in front of the named supertalls on 57th Street and hid them). Named landmarks are not shells: untouched.
+    if (this.profile.shellCap?.length) {
+      const boxes = this.profile.shellCap.map((q) => { const a = this.world.proj.toLocal(q.box[0], q.box[1]), c = this.world.proj.toLocal(q.box[2], q.box[3]); return { x0: Math.min(a.x, c.x), x1: Math.max(a.x, c.x), z0: Math.min(a.z, c.z), z1: Math.max(a.z, c.z), h: q.maxH }; });
+      for (const b of mine) for (const q of boxes) if (b.cx >= q.x0 && b.cx <= q.x1 && b.cz >= q.z0 && b.cz <= q.z1 && b.h > q.h) b.h = q.h;
+    }
     // the homes' plan: rowhouses and houses (the kit's), the rest as neighbours
     const kinds = MAP_KINDS, homes = [], neighbours = [];   // [blocks] the building engine's codes   // (13, 14: a rural map's barns and sheds, SKAN; 20, 23: CNY's farmhouses and village houses)
     for (const b of mine) {
