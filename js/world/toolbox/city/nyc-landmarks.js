@@ -566,7 +566,9 @@ export function nycPark({ S, N, glows, local, L, host }, park) {
         const y = H(x, z);
         // (the Blender "Bacon" post — tools/blender/nyc/edges.py: fluted base, number plate toward the road, acorn globe —
         //  merged into this one draw; the old turned post only if the kit did not load)
-        const lampKit = host.kits?.get('nyc_lamp-lod1');
+        // ([review] the drives' posts at full detail — the fluted base, the collars, the acorn globe in its cap: at lod1 the
+        //  flutes collapsed and they read as generic park lamps; the paths' keep lod1)
+        const lampKit = (e.kind === 'drive' && host.kits?.get('nyc_lamp')) || host.kits?.get('nyc_lamp-lod1');
         if (lampKit) appendKit(S, lampKit, placeAt(x, y - .02, z, Math.atan2(-nx * s, -nz * s)));
         else {
           S.color('#25332c'); S.cylinder(x, y, z, .16, .6, 8, .1); S.cylinder(x, y + .6, z, .08, 3, 6, .06); S.cylinder(x, y + 3.6, z, .14, .12, 8);
