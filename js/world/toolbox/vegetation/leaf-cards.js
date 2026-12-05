@@ -69,6 +69,9 @@ export const CARD_OPEN = /* glsl */`
     vec3 lcU = normalize((viewMatrix * vec4(0., 1., 0., 0.)).xyz);
     float lcE = dot(mvPosition.xyz, lcU) / max(lcD, .001);
     float lcF = smoothstep(1.8, 6.5, lcD) * mix(1., .32 + .68 * smoothstep(8., 30., lcD), smoothstep(.12, .45, lcE));
+    // (and a crown hanging low over the way just ahead — in a narrow cone straight down the view, at or above the
+    //  horizon, within ~30 m — its clumps to a third too: the rider rides into it, so it can't be one leafy wall)
+    lcF *= mix(1., .35, (1. - smoothstep(.16, .3, abs(mvPosition.x) / max(lcD, .001))) * smoothstep(-.03, .05, lcE) * (1. - smoothstep(18., 32., lcD)));
     vec2 lcO = mat2(lcC, lcN, -lcN, lcC) * aCard.xy * lcS * mix(1., lcF, uLeafNear);
     if (aCard.w > .5) {
       // upright: across the view, its y to world up (in view space)
