@@ -23,7 +23,8 @@ import { loadTerrainGrid } from '../terrain-grid.js';
 import { lockedChase, CAMERAS, CHASE, DEFAULT_CAMERA, leanAlong, stepLean, PACER_LANE } from './pose.js';
 import { loadRider, RIDER_RIM } from './rider.js';
 import { cyclists } from './toolbox/life/population.js';   // [27 Nov] half the cyclists
-import { RoadLife } from './toolbox/life/road-life.js';   // [nyc-detail] runners and pedicabs on Central Park's drives (profile.roadLife)
+import { RoadLife } from './toolbox/life/road-life.js';
+import { ParkLife } from './toolbox/life/park-life.js';   // [nyc-alive] the park's life round the drive (profile.parkLife)   // [nyc-detail] runners and pedicabs on Central Park's drives (profile.roadLife)
 import { RoadRiders } from './toolbox/life/road-riders.js';   // [gap 15] other riders on the road
 import { RoadsideCommerce } from './toolbox/city/roadside-commerce.js';   // [business pass] gas stations, fast food, strip malls
 import { FarTerrain } from './toolbox/landscape/far-terrain.js';   // [evidence 27 Nov] the land beyond the ground, out to ~45 km
@@ -756,7 +757,7 @@ export class GraphWorld {
 
   dispose() {
     if (this.disposed) return;
-    this.roadRiders?.dispose(); this.roadRiders = null; this.roadLife?.dispose(); this.roadLife = null;
+    this.roadRiders?.dispose(); this.roadRiders = null; this.roadLife?.dispose(); this.roadLife = null; this.parkLife?.dispose(); this.parkLife = null;
     this.commerce?.dispose(); this.commerce = null;
     if (this.far) { this.scene.remove(this.far.mesh); this.far.dispose(); this.far = null; }
     this.post?.dispose(); this.post = null; this.env?.dispose(); this.groundCover?.dispose(); this.sky?.dispose();
@@ -826,6 +827,10 @@ export class GraphWorld {
       this.roadRiders = new RoadRiders(this, { count: cyclists({ ultra: 8, high: 6, balanced: 4 }[this.qualityKey] ?? 4) });
     this.roadRiders?.tick(dt, this.p, src.speed || 0);
     if (this.path && !this.roadLife && this.profile.roadLife && this.qualityKey !== 'low' && !this.gfx?.noRiders) { const q = this.profile.roadLife, k = { ultra: 1, high: .75 }[this.qualityKey] ?? .6; this.roadLife = new RoadLife(this, { runners: Math.round(q.runners * k), pedicabs: Math.round(q.pedicabs * k) }); }
+    // [nyc-alive] the park's life round the drive: carriages, pelotons, Citi Bikes, people on foot, vendors, wildlife (before
+    // the runners and pedicabs: they keep behind its right-lane traffic)
+    if (this.path && !this.parkLife && this.profile.parkLife && this.qualityKey !== 'low' && !this.gfx?.noRiders) this.parkLife = new ParkLife(this, { ...this.profile.parkLife, scale: { ultra: 1.3, high: 1 }[this.qualityKey] ?? .8 });
+    this.parkLife?.tick(dt, this.p);
     this.roadLife?.tick(dt, this.p);
     if (this.path) {
       const tmp = this._leanTmp ||= { pos: new THREE.Vector3(), fwd: new THREE.Vector3(), flat: new THREE.Vector3() };
@@ -1173,6 +1178,9 @@ export class GraphWorld {
     const lowReach = low || MOBILE;   // (phones and tablets: Light's reach at any quality — memory, user 23 Nov)
     this.nearM = (lowReach ? REACH_LOW.near : NEAR_M) * k; this.farM = (lowReach ? REACH_LOW.far : FAR_M) * k;
     if (this.scene?.fog) { this.scene.fog.near = lowReach ? 700 : 900; this.scene.fog.far = this.nearM + 200; }
+    // [nyc-alive, item 13] a map's own haze (profile.haze { near, far }: NYC's soft morning — the skyline a pale backdrop
+    // over the canopy, the park's far trees softened); never further than the tiles reach
+    const hz = this.profile.haze; if (hz && this.scene?.fog) { this.scene.fog.near = hz.near; this.scene.fog.far = Math.min(hz.far, this.nearM + 200); }
   }
 
   /**

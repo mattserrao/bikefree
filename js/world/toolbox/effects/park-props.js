@@ -25,11 +25,16 @@ export const parkProps = {
     const kinds = new Set(opts.kinds || ['drive']), rows = opts.benchRows ?? .35, every = opts.benchEvery ?? 6.5, leafEvery = opts.leafEvery ?? 45, rockEvery = opts.rockEvery ?? 110;
     const light = world.qualityKey === 'low', lod = light ? '-lod1' : '';
     const mat = litMaterial({ vertexColors: true }, 'stone');
-    const spots = (world.parkSpots ||= []);
+    const spots = (world.parkSpots ||= []), stats = (world.parkPropsStats ||= { benches: 0, bins: 0, piles: 0, erratics: 0, signs: 0, sites: 0, skipped: 0 });
     let crossings = null, sites = null;
-    return {
+    const pending = new Set();   // (tiles built before the landmarks' kits were in: built again once they are)
+    const job = {
+      tick() {
+        if (!pending.size || !world.heroes?.host?.kits?.get('nyc_bench') || !world.ground) return;
+        for (const t of pending) { pending.delete(t); if (world.tiles?.get?.(t.key) !== t) continue; for (const _ of job.tileJob(t)) { /* (run through: a few tiles, once) */ } }
+      },
       *tileJob(t) {
-        const kits = world.heroes?.host?.kits; if (!world.ground || !kits?.get('nyc_bench')) return;
+        const kits = world.heroes?.host?.kits; if (!world.ground || !kits?.get('nyc_bench')) { stats.skipped++; pending.add(t); return; }
         const kit = (n) => kits.get(n + lod) || kits.get(n);
         const P = [], N = [], C = [], I = [];
         const add = (name, x, y, z, yaw, s = 1, sy = s, tone = 1) => {
@@ -44,7 +49,7 @@ export const parkProps = {
         };
         const wet = (x, z) => world.poolAt && world.poolAt(x, z) > world.surfaceH(x, z) - .4;
         const clearOfWays = (x, z, r) => { const q = world.city?.roadNear?.(x, z, r); return !q || q.d - q.half > r; };
-        crossings ||= findCrossings(world.G.edges, (e) => world.wOf(e));
+        crossings ||= findCrossings(world.G.edges, (e) => world.wOf(e)); stats.crossings = crossings.length;
         for (const p of t.pieces || []) {
           if (!kinds.has(p.e.kind) || p.e._cf) continue;
           if (due()) yield;
@@ -60,18 +65,18 @@ export const parkProps = {
               const q = curvePoint(e, s / 10), o = half + 1.25, x = q.x + q.dz * side * o, z = q.z - q.dx * side * o;
               if (nearX(q, 14) || wet(x, z) || !clearOfWays(x, z, .9)) { first = true; continue; }
               const y = world.surfaceH(x, z), yaw = Math.atan2(-q.dz * side, q.dx * side);   // (its seat's front toward the drive)
-              add('nyc_bench', x, y - .02, z, yaw, 1, 1, .92 + hash(s * .7 + seed) * .14);
+              add('nyc_bench', x, y - .02, z, yaw, 1, 1, .92 + hash(s * .7 + seed) * .14); stats.benches++;
               if (hash(s * 1.37 + seed) < .3) spots.push({ x: x - q.dz * side * .25, y: y + .45, z: z + q.dx * side * .25, yaw, kind: 'sit', tile: t.key });
-              if (first) { const bx = x - q.dx * 1.6, bz = z - q.dz * 1.6; add(hash(s + seed) < .4 ? 'nyc_bin_rec' : 'nyc_bin', bx, world.surfaceH(bx, bz) - .02, bz, yaw); }
+              if (first) { const bx = x - q.dx * 1.6, bz = z - q.dz * 1.6; add(hash(s + seed) < .4 ? 'nyc_bin_rec' : 'nyc_bin', bx, world.surfaceH(bx, bz) - .02, bz, yaw); stats.bins++; }
               first = false;
             }
             if (light) continue;
             // --- leaf piles on the verge (early fall), now and then
             for (let s = Math.ceil(a / leafEvery) * leafEvery + (side > 0 ? 17 : 0); s < b; s += leafEvery) {
-              const h = hash(s * .91 + seed * 1.3); if (h > .42 || s < 20 || s > len - 20 || deck[Math.floor(s / 10)]) continue;
+              const h = hash(s * .91 + seed * 1.3); if (h > .3 || s < 20 || s > len - 20 || deck[Math.floor(s / 10)]) continue;
               const q = curvePoint(e, s / 10), o = half + .7 + hash(h * 77) * 1.1, x = q.x + q.dz * side * o, z = q.z - q.dx * side * o;
               if (wet(x, z) || nearX(q, 10) || !clearOfWays(x, z, .6)) continue;
-              const sc = .7 + hash(h * 13) * .7; add('nyc_leafpile', x, world.surfaceH(x, z) - .05, z, hash(h * 5) * 6.28, sc, sc * (.8 + hash(h * 3) * .5));
+              const sc = .7 + hash(h * 13) * .7; add('nyc_leafpile', x, world.surfaceH(x, z) - .05, z, hash(h * 5) * 6.28, sc, sc * (.7 + hash(h * 3) * .4), .72); stats.piles++;
             }
             // --- glacial erratics out on the lawns
             for (let s = Math.ceil((a - seed % 37) / rockEvery) * rockEvery + seed % 37; s < b; s += rockEvery) {
@@ -79,7 +84,7 @@ export const parkProps = {
               const q = curvePoint(e, s / 10), o = half + 6 + hash(h * 31) * 12, x = q.x + q.dz * side * o, z = q.z - q.dx * side * o;
               if (wet(x, z) || !clearOfWays(x, z, 3)) continue;
               const k = 'abc'[Math.floor(hash(h * 9) * 3)], sc = .7 + hash(h * 17) * .7;
-              add(`nyc_erratic_${k}`, x, world.surfaceH(x, z) - .25 * sc, z, hash(h * 4) * 6.28, sc, sc * (.9 + hash(h * 2) * .25));
+              add(`nyc_erratic_${k}`, x, world.surfaceH(x, z) - .25 * sc, z, hash(h * 4) * 6.28, sc, sc * (.9 + hash(h * 2) * .25)); stats.erratics++;
             }
           }
         }
@@ -89,14 +94,14 @@ export const parkProps = {
           if (!inTile(c.x, c.z)) continue;
           const sd = hash(c.x * .3 + c.z) < .5 ? 1 : -1, x = c.x + c.dz * sd * (c.half + 1.1) + c.dx * 3.2, z = c.z - c.dx * sd * (c.half + 1.1) + c.dz * 3.2;
           if (wet(x, z)) continue;
-          add('nyc_sign', x, world.surfaceH(x, z) - .03, z, Math.atan2(-c.dx, -c.dz));
+          add('nyc_sign', x, world.surfaceH(x, z) - .03, z, Math.atan2(-c.dx, -c.dz)); stats.signs++;
         }
         // --- the fixed sites: carts at the entrances, Citi Bike docks
         sites ||= (opts.sites || []).map((q) => { const c = world.proj.toLocal(q.lat, q.lon), f = q.face ? world.proj.toLocal(q.face[0], q.face[1]) : null; return { ...q, x: c.x, z: c.z, yaw: f ? Math.atan2(f.x - c.x, f.z - c.z) : (q.yawDeg || 0) * Math.PI / 180 }; });
         for (const q of sites) {
           if (!inTile(q.x, q.z)) continue;
           const y = world.surfaceH(q.x, q.z);
-          add(q.kit, q.x, y - .02, q.z, q.yaw);
+          add(q.kit, q.x, y - .02, q.z, q.yaw); stats.sites++;
           if (/cart/.test(q.kit)) spots.push({ x: q.x - Math.sin(q.yaw) * 1.6 + Math.cos(q.yaw) * .3, y, z: q.z - Math.cos(q.yaw) * 1.6 - Math.sin(q.yaw) * .3, yaw: q.yaw, kind: 'vend', tile: t.key });
         }
         if (!I.length) return;
@@ -110,5 +115,6 @@ export const parkProps = {
       },
       dispose() { mat.dispose(); },
     };
+    return job;
   },
 };

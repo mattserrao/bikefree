@@ -8,7 +8,8 @@
 import * as THREE from '../../../../vendor/three.js';
 import { Crowd, CLIP, randomLook, clipRate } from './figures/people.js';
 
-const RUN_LANE = .455, CAB_LANE = .405;
+// ([nyc-alive] the runners in the drive's real runners' lane, on the LEFT with its stencils: −.44, they had run on the right)
+const RUN_LANE = -.44, CAB_LANE = .405;
 const CAB_COLOURS = ['#e8c23a', '#3f8fc4', '#58a05a', '#d8643a'];
 
 /** One pedicab's body (vertex colours): a bench seat between two wheels, a canopy on posts, the colour of its hood. */
@@ -32,7 +33,7 @@ export class RoadLife {
     this.world = world; this.disposed = false; let s = seed;
     this.rand = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
     this.uTime = { value: 0 };
-    this.runners = Array.from({ length: runners }, (_, i) => ({ p: null, lane: RUN_LANE - (i % 2) * .03, base: 2.7 + this.rand() * 1.1, speed: 0, phase: this.rand(), look: randomLook(this.rand, { sporty: true, kids: 0, helmet: false, caps: .3 }), fwd: new THREE.Vector3(), pos: new THREE.Vector3() }));
+    this.runners = Array.from({ length: runners }, (_, i) => ({ p: null, lane: RUN_LANE + (i % 2) * .03, base: 2.7 + this.rand() * 1.1, speed: 0, phase: this.rand(), look: randomLook(this.rand, { sporty: true, kids: 0, helmet: false, caps: .3 }), fwd: new THREE.Vector3(), pos: new THREE.Vector3() }));
     this.cabs = Array.from({ length: pedicabs }, (_, i) => ({ p: null, lane: CAB_LANE, base: 4.2 + this.rand() * 1.2, speed: 0, phase: this.rand(), crank: 0, hood: CAB_COLOURS[i % CAB_COLOURS.length], look: Object.assign(randomLook(this.rand, { helmet: true, sporty: true, kids: 0 }), {}), fwd: new THREE.Vector3(), pos: new THREE.Vector3() }));
     for (const c of this.cabs) { c.look.shirt = new THREE.Color(c.hood); c.look.pants = new THREE.Color('#1b1b1b'); c.mesh = new THREE.Mesh(cabGeometry(c.hood), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .7, metalness: .1 })); c.mesh.name = 'Pedicab'; c.mesh.castShadow = true; c.mesh.visible = false; world.scene.add(c.mesh); }
     this.run = runners ? new Crowd(world.scene, { uTime: this.uTime, name: 'Runners', kind: 'person', capacity: runners, nearM: 70 }) : null;
@@ -44,7 +45,10 @@ export class RoadLife {
     if (u.p == null) { u.p = Math.max(0, p + 40 + i * 70 + this.rand() * 40); u.speed = u.base; }
     const gap = u.p - p; if (gap > 900 || gap < -260) this._place(u, p, true);
     const pose = W.path.pose(u.p, W.index, u.lane), slope = Math.max(-.12, Math.min(.12, pose.fwd.y || 0));
-    u.speed += (u.base * (1 - slope * 4) - u.speed) * Math.min(1, dt * .6);
+    let want = u.base * (1 - slope * 4);
+    // ([nyc-alive] a pedicab keeps behind the right lane's carriages and park vehicles: no passing in a lane)
+    if (u.crank != null && W.parkLife) { const L = W.parkLife.leadAhead('right', u.p, 12); if (L && L.gap < 8) want = Math.min(want, L.speed * (L.gap < 4 ? .7 : 1)); }
+    u.speed += (want - u.speed) * Math.min(1, dt * (u.crank != null ? 1.2 : .6));
     u.p += u.speed * dt;
     if (u.last && Math.hypot(pose.pos.x - u.last.x, pose.pos.z - u.last.z) > 6 + u.speed * dt * 2) { this._place(u, p, true); return false; }
     (u.last ||= new THREE.Vector3()).copy(pose.pos);
@@ -61,13 +65,18 @@ export class RoadLife {
       u.crank += step; const yaw = Math.atan2(u.fwd.x, u.fwd.z);
       this.cyc.add(u.look, u.pos.x, u.pos.y, u.pos.z, yaw, CLIP.cycle, u.phase, clipRate(CLIP.cycle, u.speed), 0);
       // (the cab trails the driver by 1.5 m, on the same line)
-      u.mesh.position.set(u.pos.x - u.fwd.x * 1.7, u.pos.y, u.pos.z - u.fwd.z * 1.7); u.mesh.rotation.y = yaw;
+      // ([nyc-alive, item 15] the Blender pedicab — its shell, bench, folding hood and wheels: models/nyc/alive.json — in
+      //  place of the box once the kits are in)
+      const kc = !u.kit && W.heroes?.host?.kits?.get('nyc_pedicab');
+      if (kc) { u.mesh.geometry.dispose(); u.mesh.geometry = kc; u.mesh.material.color?.set('#ffffff'); u.kit = true; u.mesh.userData.shared = true; }
+      const back = u.kit ? 1.45 : 1.7;
+      u.mesh.position.set(u.pos.x - u.fwd.x * back, u.pos.y, u.pos.z - u.fwd.z * back); u.mesh.rotation.y = yaw;
     });
     this.run?.end(); this.cyc?.end();
   }
   dispose() {
     this.disposed = true; this.run?.dispose(); this.cyc?.dispose();
-    for (const c of this.cabs) { this.world.scene.remove(c.mesh); c.mesh.geometry.dispose(); c.mesh.material.dispose(); }
+    for (const c of this.cabs) { this.world.scene.remove(c.mesh); if (!c.kit) c.mesh.geometry.dispose(); c.mesh.material.dispose(); }
     this.runners = []; this.cabs = [];
   }
 }
