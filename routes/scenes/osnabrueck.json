@@ -160,6 +160,24 @@
       "lon": 8.0412973
     },
     {
+      "model": "os_dressing",
+      "name": "Altstadt street dressing",
+      "lat": 52.27712,
+      "lon": 8.04422
+    },
+    {
+      "model": "os_skyline",
+      "name": "Old-town skyline impostor",
+      "lat": 52.27712,
+      "lon": 8.04422
+    },
+    {
+      "model": "os_forecourt",
+      "name": "Schoeller gate forecourt",
+      "lat": 52.27667,
+      "lon": 8.1188644
+    },
+    {
       "model": "os_marktplatz",
       "name": "Marktplatz (south side) and Marktbrunnen",
       "lat": 52.2777502,
@@ -1473,6 +1491,7 @@
   "litter": 0.55,
   "eventDay": {
     "name": "Radtag Osnabrück",
+    "taglines": ["HASE · DOM · RAD", "28,1 KM", "FRIEDENSSTADT"],
     "startM": 0,
     "kmBoards": true,
     "closures": {
@@ -4757,5 +4776,9 @@
       "birds": 0
     }
   },
-  "trimSheet": true
+  "trimSheet": true,
+  "heroReliefs": { "why": "the Dom's west front, SW tower and rose window, and the Rathaus' market front carry masonry baked from real Blender relief (tools/blender/osnabrueck/relief_bake.py): ashlar courses, quoins, buttress strips, blind arcades, the rose's tracery, the quatrefoil frieze; albedo + occlusion on Balanced, the normal on Ultra, none on Light" },
+  "streetDressing": { "why": "a clean old town in mid-October: leaf drifts on the kerbs and at the feet of the Dom's and Rathaus' steps, clipped lime trees on the Domhof, benches, bollards and cycle racks (city/osnabrueck/dressing.js)" },
+  "skyline": { "fromM": 1250, "toM": 7000, "why": "the Dom, St. Marien, the Rathaus and the Theater are drawn to 1400 m (gates.js FAR_M); from the Westerberg and the stick the old town's spires would be gone: one camera-facing card (a Blender render of those real kits, textures/os-skyline.png) fades in from 1250 m" },
+  "stoneBridges": { "all": true, "why": "the route's four bridges (Edinghäuser Weg, Hamburger Straße, the Schinkel crossing at 12.7 km, Belmer Straße) in the Altstadt's sandstone: faced slab edges (river-wall cell: blocks, wet line and moss where water runs under) and a capped parapet" }
 }

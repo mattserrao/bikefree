@@ -11,7 +11,8 @@ import { MeshBuilder, ribbon, resample, hash } from '../core/mesh-builder.js';
 import { buildRiverfront } from './riverfront.js';   // [s1-riverfront]
 import { buildBridgesJob, buildStadiums, buildLandmarks } from './bridges.js';
 import { buildHeroes } from './heroes.js';
-import { withTrimSheet, withTrimGround, setTrimQuality } from '../materials/trim-sheet.js';   // [osn detail] the trim-sheet atlas (scene field trimSheet)
+import { withTrimSheet, withTrimGround, setTrimQuality } from '../materials/trim-sheet.js';
+import { setReliefQuality } from './osnabrueck/relief.js';   // [osn detail] the trim-sheet atlas (scene field trimSheet)
 import { buildGlasshousesJob } from '../structures/glasshouse.js';
 import { buildStadiumKit } from '../structures/stadium.js';   // [7.8]
 import { CityLife } from './life.js';
@@ -318,10 +319,10 @@ export class CityScene {
     // Without the scene field both are the plain ones: nothing else changes.
     this.trimSheet = !!this.route.scene?.trimSheet && this.qualityKey !== 'low';
     if (this.trimSheet) {   // the ground: slab sidewalks with granite kerbs and swept leaves, setts from the atlas (world position)
-      withTrimGround(this.sidewalkMaterial, { cell: 11, kerb: true, key: 'walk' }); withTrimGround(this.pathMaterial, { cell: 11, key: 'path' });
+      withTrimGround(this.sidewalkMaterial, { cell: 11, kerb: true, key: 'walk' });   // [pass 2] slabs on the Altstadt's walks only (aW's sign); the park and lake paths stay plain ground
       if (this.brickMaterial && this.route.scene?.brickStreets) withTrimGround(this.brickMaterial, { cell: 10, base: '#a39b8e', key: 'sett' });
     }
-    this.kitMaterial = this.trimSheet ? this.own(withTrimSheet(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .8, metalness: .1 }))) : this.solidMaterial;
+    this.kitMaterial = this.trimSheet ? this.own(withTrimSheet(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .8, metalness: 0 }))) : this.solidMaterial;
     this.glowMaterial = this.own(cityGlowMaterial(this.night));   // [review 27 Nov] city/materials.js
   }
 
@@ -905,6 +906,17 @@ export class CityScene {
     }
   }
 
+  /** [osn pass 2] Is this stretch of street inside the Altstadt (the scene's buildingKit.centre, within altstadtM + 60 m)? Slab paving is the old town's. */
+  _inAltstadt(pts) {
+    if (this._altC === undefined) {
+      const bk = this.route.scene?.buildingKit, proj = this.landscape?.decoded?.proj;
+      this._altC = bk?.centre && proj ? { ...proj.toLocal(bk.centre[0], bk.centre[1]), r: (bk.altstadtM ?? 480) + 60 } : null;
+    }
+    const c = this._altC; if (!c) return true;
+    const p = pts[pts.length >> 1] || pts[0];
+    return Math.hypot(p.x - c.x, p.z - c.z) < c.r;
+  }
+
   // ---------------------------------------------------------------- streets, sidewalks and lamps
   *_streetsAndLampsJob() {
     const roads = new Map(), walks = new Map(), paths = new Map(), bricks = new Map();   // [finish] bricks: brick streets
@@ -922,7 +934,7 @@ export class CityScene {
         const brick = this._brickStreet(st);   // [finish]
         ribbon(get(brick ? bricks : roads, p0.x, p0.z).set({ aSlot: [slots[k]] }), pc, st.width, lift, 24, brick ? [0, 1] : streetPaint(st, this._german), !!plan);   // [s1-lanes] paint style; [junctions] normals lean with the grade
         if (!st.bridge && st.cls >= 2 && st.cls <= 6) {
-          const wb = get(walks, p0.x, p0.z); if (this.trimSheet) wb.set({ aW: [st.width + 5] });   // [osn detail] the walk's width: the kerb's place
+          const wb = get(walks, p0.x, p0.z); if (this.trimSheet) wb.set({ aW: [(this._inAltstadt(pc) ? 1 : -1) * (st.width + 5)] });   // [osn detail] the walk's width: the kerb's place ([pass 2] negative outside the Altstadt: no slabs)
           ribbon(wb, pc, st.width + 5, .06, 8);
           if (this.trimSheet) wb.set({ aW: [0] });
         }
@@ -1613,7 +1625,7 @@ export class CityScene {
     for (const m of this.nightOnly || []) m.visible = v > 0.01;
   }
 
-  setQuality(key) { this.qualityKey = key; if (this.trimSheet) setTrimQuality(key); this.life.setQuality(key); this.streetKit?.setQuality(key); this._lodFrame = 0; }   // [street-kit] [w2-budget] (lamp LOD on the next tick)
+  setQuality(key) { this.qualityKey = key; if (this.trimSheet) { setTrimQuality(key); setReliefQuality(key); } this.life.setQuality(key); this.streetKit?.setQuality(key); this._lodFrame = 0; }   // [street-kit] [w2-budget] (lamp LOD on the next tick)
 
   dispose() {
     this.stadiums?.dispose?.();   // [7.8]
