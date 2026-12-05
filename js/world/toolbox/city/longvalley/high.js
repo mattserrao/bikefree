@@ -27,6 +27,7 @@ import { HASH_GLSL } from '../../materials/glsl-noise.js';
 import { anchor } from '../../core/shader-patch.js';   // (a missing shader anchor throws: T8)
 import { figureMaterial, staticCrowdMesh, randomLook, CLIP } from '../../life/figures/people.js';
 import { appendKit, placeAt } from '../kit-loader.js';
+import { inView } from '../../core/in-view.js';   // [pass 3] the pillars' instances are written for the view
 import { setTrim, deckUV, trimUniforms, TRIM_GLSL, TRIM } from '../../materials/lv-trim.js';   // [4 Dec] the trim sheet: each piece's cell (deck, iron, ashlar, lichen…)
 
 const TAU = Math.PI * 2;
@@ -41,8 +42,8 @@ const SAND = C('#b98a62'), SAND_PALE = C('#d3ae86'), SAND_DARK = C('#8f6748'), G
  * models/longvalley/pillars.json) and, from world position, with NO projection axis to switch: a bed tone with irregular
  * thicknesses, runnels as 3D noise stretched down the face (they wander, they are never evenly spaced: pass 1's sine runnels read
  * as plaid), a macro mottle. The sheet's sandstone cell (grain, pits, faint laminae — nothing periodic) is read within 600 m only:
- * two projections (x and z faces, a third for flats) blended smoothly by the normal, one read where one dominates (two in the blend
- * band); its mip capped at the cell's gutter and the effect faded by the read's own footprint, so the atlas can't bleed. Beyond
+ * the dominant projection (x or z faces, a third for flats), one read (the detail fades out across the band where two tie: pass 3, no
+ * blend, no second read); its mip capped at the cell's gutter and the effect faded by the read's own footprint, so the atlas can't bleed. Beyond
  * 600 m the outline and these procedural beds carry it (no read). One read on Balanced and High, two on Ultra; none on Light.
  */
 function pillarMaterial() {
@@ -83,22 +84,19 @@ ${TRIM_GLSL}`)
         float dist = length(vViewPosition);
         float k = uTrimLevel > .5 ? 1. - smoothstep(380., 600., dist) : 0.;
         if (k > 0.) {
-          // smooth weights: the normal's own squares (x, z, y), sharpened a little, no switch — a read only where a weight shows
+          // [pass 3] ONE read (two textures on Ultra: colour + normal): the projection of the face's dominant axis (x faces, z faces, the flats),
+          // the detail faded out across the thin band where two axes tie (so no seam shows and no second or third read is paid) — was up to
+          // three reads (six on Ultra) where the projections blended
           float wx = an.x * an.x, wz = an.z * an.z, wy = an.y * an.y * an.y * 2.;
-          float ws = wx + wz + wy + 1e-4; wx /= ws; wz /= ws; wy /= ws;
-          wx = smoothstep(.08, .9, wx); wz = smoothstep(.08, .9, wz); wy = smoothstep(.08, .9, wy);
-          ws = wx + wz + wy + 1e-4; wx /= ws; wz /= ws; wy /= ws;
-          vec3 mulA = vec3(0.); vec3 nrm = vec3(0.); float rough = 0., ao = 0., tot = 0.;
-          BfTrim t;
-          if (wx > .03) { t = bfTrimReadCap(2, uA, dAx, dAy, 3.); float f = k * (1. - smoothstep(1.6, 6., bfTrimFoot(2, dAx, dAy))); mulA += mix(vec3(1.), t.mul, f) * wx; rough += mix(1., t.rough / .88, f) * wx; ao += mix(1., t.ao, f) * wx; nrm += bfTrimNormal(normal, dpx, dpy, dAx, dAy, t.nxy, f) * wx; tot += wx; }
-          if (wz > .03) { t = bfTrimReadCap(2, uB, dBx, dBy, 3.); float f = k * (1. - smoothstep(1.6, 6., bfTrimFoot(2, dBx, dBy))); mulA += mix(vec3(1.), t.mul, f) * wz; rough += mix(1., t.rough / .88, f) * wz; ao += mix(1., t.ao, f) * wz; nrm += bfTrimNormal(normal, dpx, dpy, dBx, dBy, t.nxy, f) * wz; tot += wz; }
-          if (wy > .03) { t = bfTrimReadCap(2, uC, dCx, dCy, 3.); float f = k * (1. - smoothstep(1.6, 6., bfTrimFoot(2, dCx, dCy))); mulA += mix(vec3(1.), t.mul, f) * wy; rough += mix(1., t.rough / .88, f) * wy; ao += mix(1., t.ao, f) * wy; nrm += bfTrimNormal(normal, dpx, dpy, dCx, dCy, t.nxy, f) * wy; tot += wy; }
-          if (tot > 0.) {
-            tot = 1. / tot; mulA *= tot; rough *= tot; ao *= tot;
-            diffuseColor.rgb *= mulA * mix(1., ao, .5);
-            roughnessFactor = clamp(roughnessFactor * rough, .3, 1.);
-            normal = normalize(nrm);
-          }
+          float wm = max(wx, max(wz, wy)), w2 = wx + wz + wy - wm - min(wx, min(wz, wy));   // (the strongest, and the middle one)
+          float marg = smoothstep(.0, .35, (wm - w2) / (wm + 1e-4));
+          bool ax = wx >= wz && wx >= wy, az = !ax && wz >= wy;
+          vec2 uS = ax ? uA : az ? uB : uC, dSx = ax ? dAx : az ? dBx : dCx, dSy = ax ? dAy : az ? dBy : dCy;
+          BfTrim t = bfTrimReadCap(2, uS, dSx, dSy, 3.);
+          float f = k * marg * (1. - smoothstep(1.6, 6., bfTrimFoot(2, dSx, dSy)));
+          diffuseColor.rgb *= mix(vec3(1.), t.mul, f) * mix(1., mix(1., t.ao, .5), f);
+          roughnessFactor = clamp(roughnessFactor * mix(1., t.rough / .88, f), .3, 1.);
+          normal = bfTrimNormal(normal, dpx, dpy, dSx, dSy, t.nxy, f);
         }
       }`)
       // the big rock reads through the haze from far off (the red rock's rule): the linear fog stretched to twice its reach, never quite closing
@@ -106,7 +104,62 @@ ${TRIM_GLSL}`)
         { float rf = smoothstep(fogNear, fogFar * 2.2, vFogDepth) * .88; gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, rf); }
       #endif`);
   };
-  m.customProgramCacheKey = () => 'lv-pillar-rock-2';
+  m.customProgramCacheKey = () => 'lv-pillar-rock-3';
+  return m;
+}
+/**
+ * [pass 3] The far pillars' impostor (tools/longvalley/pillar_impostors.py's sheet, TRIM.imp): a camera-facing quad per pillar. The tile of
+ * the viewer's bearing in the pillar's own frame and its neighbour are read (R: sqrt-coded luminance, G/B: view-space normal x, y, A: coverage)
+ * and blended; the normal is turned from each tile's view frame to the world by the instance's yaw and handed to the scene's lights, so the
+ * pillar is lit by the live sun (dawn, golden hour, night) like the meshes it replaces; the colour is the archetype's tint times the luminance.
+ * The fog rule is the pillars' (the linear fog stretched to twice its reach, never quite closing).
+ */
+function pillarImpostorMaterial() {
+  const m = new THREE.MeshStandardMaterial({ roughness: .95, metalness: 0, alphaTest: .5, side: THREE.DoubleSide });
+  const tint = { value: Array.from({ length: 8 }, () => new THREE.Vector3(1, .8, .6)) };
+  m.userData.tint = tint;
+  m.onBeforeCompile = (shader) => {
+    shader.uniforms.uImp = TRIM.imp; shader.uniforms.uImpTint = tint;
+    shader.vertexShader = shader.vertexShader.replace(anchor('#include <common>'), '#include <common>\nattribute vec4 aImp; varying vec4 vITile; varying vec2 vIUv; varying float vIYaw;')
+      .replace(anchor('#include <project_vertex>'), `
+        vec3 icn = instanceMatrix[3].xyz; float iw = length(instanceMatrix[0].xyz), ih = length(instanceMatrix[1].xyz);
+        vec2 itc = cameraPosition.xz - icn.xz; itc /= max(length(itc), 1e-3);
+        vec3 iwp = icn + vec3(itc.y, 0., -itc.x) * position.x * iw + vec3(0., position.y * ih, 0.);
+        vec4 mvPosition = viewMatrix * vec4(iwp, 1.);
+        gl_Position = projectionMatrix * mvPosition;
+        // the viewer's bearing in the pillar's own frame (the instance is turned by aImp.y about Y): tile = bearing / 45 degrees
+        float iyc = cos(aImp.y), iys = sin(aImp.y);
+        float ibr = atan(itc.x * iyc - itc.y * iys, itc.x * iys + itc.y * iyc);
+        float ifr = ibr / 6.2831853 * 8.; ifr = ifr - 8. * floor(ifr / 8.);
+        vITile = vec4(aImp.x, floor(ifr), ifr - floor(ifr), 0.); vIUv = uv; vIYaw = aImp.y;`);
+    shader.fragmentShader = shader.fragmentShader.replace(anchor('#include <common>'), `#include <common>
+varying vec4 vITile; varying vec2 vIUv; varying float vIYaw; uniform sampler2D uImp; uniform vec3 uImpTint[8]; vec3 bfImpN = vec3(0., 1., 0.);`)
+      .replace(anchor('#include <color_fragment>'), `#include <color_fragment>
+      {
+        // (the sheet: 8 views across, 8 archetypes down, the image's top row at v 0; a 1/2-texel inset so a read never leaves its tile)
+        float row = vITile.x, j0 = vITile.y, tt = vITile.z, j1 = j0 + 1.; if (j1 > 7.5) j1 = 0.;
+        vec2 uvT = vec2(clamp(vIUv.x, .02, .98), 1. - clamp(vIUv.y, .01, .99));
+        vec4 a0 = texture2D(uImp, vec2((j0 + uvT.x) / 8., (row + uvT.y) / 8.)), a1 = texture2D(uImp, vec2((j1 + uvT.x) / 8., (row + uvT.y) / 8.));
+        float cov = mix(a0.a, a1.a, tt);
+        float l0 = a0.r * a0.r * .5, l1 = a1.r * a1.r * .5;
+        // each tile's view-space normal (x to the viewer's right, y up, z toward the viewer) into the pillar's frame, then the world by the turn
+        vec3 w0, w1;
+        { vec2 nn = a0.gb * 2. - 1.; float nz = sqrt(max(1. - dot(nn, nn), 0.)); float th = j0 * .78539816;
+          vec3 l = nn.x * vec3(cos(th), 0., -sin(th)) + nz * vec3(sin(th), 0., cos(th)) + vec3(0., nn.y, 0.);
+          w0 = vec3(l.x * cos(vIYaw) + l.z * sin(vIYaw), l.y, -l.x * sin(vIYaw) + l.z * cos(vIYaw)); }
+        { vec2 nn = a1.gb * 2. - 1.; float nz = sqrt(max(1. - dot(nn, nn), 0.)); float th = j1 * .78539816;
+          vec3 l = nn.x * vec3(cos(th), 0., -sin(th)) + nz * vec3(sin(th), 0., cos(th)) + vec3(0., nn.y, 0.);
+          w1 = vec3(l.x * cos(vIYaw) + l.z * sin(vIYaw), l.y, -l.x * sin(vIYaw) + l.z * cos(vIYaw)); }
+        bfImpN = normalize(mix(w0, w1, tt) + 1e-4);
+        diffuseColor.rgb = uImpTint[int(row + .5)] * mix(l0, l1, tt);
+        diffuseColor.a = cov;
+      }`)
+      .replace(anchor('#include <normal_fragment_maps>'), '#include <normal_fragment_maps>\n      normal = normalize((viewMatrix * vec4(bfImpN, 0.)).xyz);')
+      .replace(anchor('#include <fog_fragment>'), `#ifdef USE_FOG
+        { float rf = smoothstep(fogNear, fogFar * 2.2, vFogDepth) * .88; gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, rf); }
+      #endif`);
+  };
+  m.customProgramCacheKey = () => 'lv-pillar-imp-1';
   return m;
 }
 const IRON = '#3d4744', TIMBER = '#7a5e44', STONE = '#a49b8b', STONE_D = '#857d70';
@@ -274,15 +327,22 @@ export function highModels(ctx) {
 
   /**
    * [pass 2] The pillars from the Blender archetypes (models/longvalley/pillars.json, three LODs each): an instance is a scaled, turned
-   * (and maybe mirrored) copy standing on the lowest ground under its foot — the mesh's own foot flares down into it. One THREE.LOD per
-   * pillar, its centre at mid-height (the distance is to the middle of a 500 m column, not its toe); the pines stand on the archetype's
+   * copy standing on the lowest ground under its foot — the mesh's own foot flares down into it; the pines stand on the archetype's
    * sockets (the flats of its ledges and top) as they did on the turned columns' ledges.
+   * [pass 3] Not one THREE.LOD (and three draws' worth of meshes) a pillar: one InstancedMesh per archetype and LOD, filled each frame
+   * with the pillars that are at that distance and in view (inView), so a view costs one draw per (archetype, LOD) present, not one per
+   * pillar (49 draws plus shadows -> a handful: skybridges 74 -> ~60 calls); only LOD0 casts shadows (the live shadow box is 80-160 m).
+   * Beyond the LOD2 range (reach[3]) the pillar is a normal-atlas impostor (one draw for all): a camera-facing quad, the nearest two of
+   * eight Blender-style views of its archetype blended, the normals turned to the world by the instance's yaw and lit by the live sun.
+   * Not mirrored any more (instanced faces of a negative scale flip DoubleSide's normals): the turn alone varies the copies.
    */
+  const PIL_REACH = { balanced: [0, 300, 1100, 2400], high: [0, 420, 1300, 2900], ultra: [0, 520, 1500, 3400] };
+  let pil = null;
   function lvPillarsKit(list) {
     const A = host.kits.pillars, names = ['pA', 'pB', 'pC', 'pD'].filter((n) => A.has(n)), common = ['pE', 'pF', 'pG', 'pH'].filter((n) => A.has(n));
     const mat = host.own(pillarMaterial());
-    const reach = host.qualityKey === 'ultra' ? [0, 520, 1500] : host.qualityKey === 'high' ? [0, 420, 1300] : [0, 300, 1100];
-    let tris = 0, nPine = 0, near = 0; const s0 = sCount();
+    const recs = [];
+    let tris = 0, nPine = 0; const s0 = sCount();
     const place = (x, z, r, top, seed, hero) => {
       let g = H(x, z); for (let k = 0; k < 10; k++) { const a = k / 10 * TAU; g = Math.min(g, H(x + Math.cos(a) * r, z + Math.sin(a) * r)); }
       const h = Math.max(120, top - g);
@@ -290,14 +350,9 @@ export function highModels(ctx) {
       let name;
       if (hero) name = names[((seed - 100) % names.length + names.length) % names.length];
       else { const i = r >= 27 ? 0 : r >= 21 ? 1 : r >= 17 ? 2 : 3, j = Math.max(0, Math.min(common.length - 1, i + (hash(seed * 1.7) < .25 ? -1 : hash(seed * 2.3) > .8 ? 1 : 0))); name = common[j]; }
-      const arch = A.get(name), sx = r / arch.r, sy = h / arch.h, yaw = hash(seed * 3.1) * TAU, mir = hash(seed * 4.7) > .5 ? -1 : 1;
-      const lod = new THREE.LOD(); lod.name = 'Ponts du Ciel pillar'; lod.position.set(x, g + h * .45, z);
-      arch.lods.forEach((geo, i) => {
-        const m = new THREE.Mesh(geo, mat); m.castShadow = true; m.receiveShadow = true; m.name = `pillar ${name} lod${i}`;
-        m.position.y = -h * .45; m.rotation.y = yaw; m.scale.set(sx * mir, sy, sx);
-        lod.addLevel(m, reach[i]);
-      });
-      meshes.push(lod);
+      const arch = A.get(name), sx = r / arch.r, sy = h / arch.h, yaw = hash(seed * 3.1) * TAU, mir = 1;
+      const m4 = new THREE.Matrix4().compose(new THREE.Vector3(x, g, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), yaw), new THREE.Vector3(sx, sy, sx));
+      recs.push({ name, x, z, g, h, sx, sy, yaw, cy: g + h * .45, br: Math.max(h * .56, r * 1.8), m: m4.elements.slice(), lvl: -2 });
       pillars.push({ x, z, g, r, h, top: g + h });
       keepOut(x, z, r * 1.5);
       tris += arch.lods[0].userData.tris;
@@ -318,7 +373,63 @@ export function highModels(ctx) {
         place(x + Math.cos(ang) * d, z + Math.sin(ang) * d, r2, a.g + a.h * (.72 + hash(p.seed * 2.9) * .18), p.seed + 7, false);
       }
     }
-    tally('pillars (rock, full LOD0 of every pillar)', tris); tally('pillars: pines (S)', sCount() - s0); stats.pines = nPine; void near;
+    // the instanced meshes: per archetype with pillars, one per LOD; capacity = that archetype's count
+    const byName = new Map(); for (const r of recs) { if (!byName.has(r.name)) byName.set(r.name, []); byName.get(r.name).push(r); }
+    const groups = [];   // { name, lod, mesh, recs }
+    for (const [name, rs] of byName) A.get(name).lods.forEach((geo, lod) => {
+      const im = new THREE.InstancedMesh(geo, mat, rs.length); im.count = 0; im.frustumCulled = false; im.castShadow = lod === 0; im.receiveShadow = true;
+      im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); im.name = `pillar ${name} lod${lod}`; im.visible = false;
+      meshes.push(im); groups.push({ name, lod, mesh: im, recs: rs });
+    });
+    // the impostors (one draw, all archetypes): a quad (x -.5..+.5, y 0..1), per-instance matrix = (centre of the foot, width, height) and aImp = (row, yaw)
+    const quad = new THREE.BufferGeometry();
+    quad.setAttribute('position', new THREE.Float32BufferAttribute([-.5, 0, 0, .5, 0, 0, .5, 1, 0, -.5, 1, 0], 3));
+    quad.setAttribute('normal', new THREE.Float32BufferAttribute([0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1], 3));
+    quad.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 1], 2));
+    quad.setIndex([0, 1, 2, 0, 2, 3]);
+    const impMat = host.own(pillarImpostorMaterial()), imp = new THREE.InstancedMesh(quad, impMat, recs.length);
+    imp.count = 0; imp.frustumCulled = false; imp.castShadow = false; imp.receiveShadow = false; imp.name = 'pillar impostors'; imp.visible = false;
+    imp.geometry.setAttribute('aImp', new THREE.InstancedBufferAttribute(new Float32Array(recs.length * 4), 4).setUsage(THREE.DynamicDrawUsage));
+    imp.instanceMatrix.setUsage(THREE.DynamicDrawUsage); meshes.push(imp); host.own?.(quad);
+    pil = { recs, groups, imp, impMat, reach: PIL_REACH[host.qualityKey] || PIL_REACH.balanced, key: '', rows: new Map() };
+    tally('pillars (rock, full LOD0 of every pillar)', tris); tally('pillars: pines (S)', sCount() - s0); stats.pines = nPine;
+  }
+
+  const _mi = new THREE.Matrix4();
+  /** Fill the instanced pillar meshes for the camera (inView's, set once a frame by the world): each pillar in its LOD (or its impostor beyond
+   *  the LOD2 range once the atlas is in) if it is in view or near; only meshes whose assignment changed are re-uploaded. */
+  function refreshPillars(camera) {
+    if (!pil) return;
+    if (camera) inView.frame(camera);
+    const cam = inView.cam, R = pil.reach, ready = TRIM.impOn.value > .5 && TRIM.impMeta.value;
+    let sig = '';
+    for (const r of pil.recs) {
+      const d = Math.hypot(r.x - cam.x, r.cy - cam.y, r.z - cam.z);
+      let lvl = d < R[1] ? 0 : d < R[2] ? 1 : d < R[3] || !ready ? 2 : 3;
+      if (!inView.sees(r.x, r.cy, r.z, r.br, 220)) lvl = -1;
+      r.want = lvl; sig += lvl + ',';
+    }
+    if (sig === pil.key && ready === pil.ready) return;
+    pil.key = sig; pil.ready = ready;
+    for (const g of pil.groups) {
+      let n = 0; const arr = g.mesh.instanceMatrix.array;
+      for (const r of g.recs) if (r.want === g.lod) { arr.set(r.m, n * 16); n++; }
+      g.mesh.count = n; g.mesh.visible = n > 0; if (n) g.mesh.instanceMatrix.needsUpdate = true;
+    }
+    let n = 0; const arr = pil.imp.instanceMatrix.array, ia = pil.imp.geometry.attributes.aImp.array;
+    if (ready) {
+      const meta = TRIM.impMeta.value.arch;
+      for (const r of pil.recs) {
+        if (r.want !== 3) continue;
+        const row = meta.findIndex((q) => q.name === r.name); if (row < 0) continue;
+        const q = meta[row];
+        _mi.compose(new THREE.Vector3(r.x, r.g + q.y0 * r.sy, r.z), new THREE.Quaternion(), new THREE.Vector3(2 * q.W * r.sx, (q.y1 - q.y0) * r.sy, 1));
+        arr.set(_mi.elements, n * 16); ia[n * 4] = row; ia[n * 4 + 1] = r.yaw; n++;
+      }
+      const tint = pil.impMat.userData.tint.value; meta.forEach((q, i) => tint[i].set(q.tint[0], q.tint[1], q.tint[2]));
+    }
+    pil.imp.count = n; pil.imp.visible = n > 0;
+    if (n) { pil.imp.instanceMatrix.needsUpdate = true; pil.imp.geometry.attributes.aImp.needsUpdate = true; }
   }
 
   function lvPillars(l) {
@@ -925,7 +1036,9 @@ export function highModels(ctx) {
       for (const m of meshes) host.group.add(m);
       globalThis.__lvHighStats = stats;   // (the triangle tally per asset: QC and snapshots read it)
     },
-    tick(time) { uT.value = time; },
+    tick(time) { uT.value = time; refreshPillars(); },
+    refresh(camera) { refreshPillars(camera); },
+    setTier(key) { if (pil) { pil.reach = PIL_REACH[key] || PIL_REACH.balanced; pil.key = ''; } },
     setNight() {},
   };
 }

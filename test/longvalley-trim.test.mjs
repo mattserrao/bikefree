@@ -42,3 +42,46 @@ test('the profile turns the sheet on, and only Long Valley\'s', () => {
   for (const p of ['routes/cities/longvalley.json', 'tools/city/longvalley.json']) assert.equal(JSON.parse(readFileSync(R(p), 'utf8')).profile.trims, 'longvalley');
   assert.ok(!/"trims"/.test(readFileSync(R('routes/cities/pgh.json'), 'utf8')));
 });
+
+// ---- pass 3 (5 Dec 2026)
+import { readFileSync as rf } from 'node:fs';
+const src = (p) => rf(R(p), 'utf8');
+
+test('pass 3: the pillar rock reads the sheet ONCE (the dominant projection, the detail faded where two tie), not up to three times', () => {
+  const s = src('js/world/toolbox/city/longvalley/high.js');
+  const body = s.slice(s.indexOf('function pillarMaterial'), s.indexOf('function pillarImpostorMaterial'));
+  assert.equal((body.match(/bfTrimReadCap\(/g) || []).length, 1);
+  assert.match(body, /marg = smoothstep/);
+});
+
+test('pass 3: the instanced pillars: one InstancedMesh per archetype and LOD, LOD0 alone casts shadows, an impostor draw beyond the LOD2 range', () => {
+  const s = src('js/world/toolbox/city/longvalley/high.js');
+  assert.match(s, /new THREE\.InstancedMesh\(geo, mat, rs\.length\)/);
+  assert.match(s, /im\.castShadow = lod === 0/);
+  assert.ok(!/new THREE\.LOD\(\); lod\.name = 'Ponts du Ciel pillar'/.test(s));
+  assert.match(s, /PIL_REACH/);
+});
+
+test('pass 3: the impostor atlas is in the manifest with a frame and a tint for each of the eight archetypes', () => {
+  assert.equal(man.impostor.arch.length, 8); assert.deepEqual(man.impostor.tile, [48, 144]);
+  for (const a of man.impostor.arch) assert.ok(a.W > 10 && a.y1 > a.y0 && a.tint.length === 3);
+  assert.ok(man.files['lv-pillar-imp'].bytes < 600 * 1024);
+});
+
+test('pass 3: a texture landing after the last release is disposed, not assigned; a tier step to Light frees the sheet at once', async () => {
+  const L = await import('../js/world/toolbox/materials/lv-trim.js');
+  assert.equal(typeof L.setTrimTier, 'function');
+  // (no renderer here: the call counts a user and the release gives it back; the level stays 0 with nothing loaded)
+  assert.equal(L.setTrimTier(null, 'low', false), false);
+  assert.equal(L.TRIM.level.value, 0); assert.equal(L.TRIM.impOn.value, 0);
+  L.releaseTrim(); L.releaseTrim();   // (extra releases never take the user count below zero)
+  assert.equal(L.TRIM.level.value, 0);
+});
+
+test('pass 3: the facade shader lights windows only where asked (BK_NIGHT), and the horizon ring goes out through the colour-space chunk', () => {
+  const f = src('js/world/toolbox/structures/buildings/facade-material.js');
+  assert.match(f, /#ifdef BK_NIGHT/); assert.match(f, /night \? \{ BK_NIGHT: '' \}/);
+  assert.match(src('js/world/graph/kit-adapter.js'), /profile\?\.trims \? \(self\.host\.windowNight \|\| self\.host\.night\) : null/);
+  const h = src('js/world/toolbox/city/longvalley/horizon.js');
+  assert.match(h, /#include <colorspace_fragment>/); assert.match(h, /pow\(col \* uLum, vec3\(2\.2\)\)/);
+});

@@ -565,6 +565,7 @@ export class GraphWorld {
     this._nightLights();   // (off Light: the night's lights, if this map has night)
     this._reach();
     this.governor?.setQuality(this.qualityKey);
+    this.heroes?.setQuality?.(this.qualityKey);   // [Long Valley pass 3] the trim sheet and the pillars' reach follow a mid-ride switch
     this._pixelRatio();
     if (this.city && this.gfx) this.city.setGfx(this.gfx);
     if (this._postMode !== this._mode()) this._postFor(null);   // [review 27 Nov] (the next frame makes the new level's)

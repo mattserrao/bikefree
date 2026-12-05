@@ -28,5 +28,9 @@ export function longvalleyLandmarkModels(ctx) {
     finish() { for (const p of parts) p.finish?.(); },
     tick(time, dt) { for (const p of parts) p.tick?.(time, dt); },
     setNight(v) { for (const p of parts) p.setNight?.(v); },
+    /** [pass 3] a mid-ride tier switch: the pillars' reach (LODs and impostors) for the new tier. */
+    setTier(key) { for (const p of parts) p.setTier?.(key); },
+    /** [pass 3] write the instanced pillars for this camera now (a still or a jump; the frame loop does it from tick). */
+    refresh(camera) { for (const p of parts) p.refresh?.(camera); },
   };
 }

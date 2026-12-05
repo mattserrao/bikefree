@@ -25,6 +25,7 @@ const JOBS = [
   { name: 'lv-trim-nra', tier: 'ultra', srgb: false, uastc: true },
   { name: 'lv-cloud', tier: 'base', srgb: false, uastc: true, w: 512, h: 512 },     // the cloud sea's four octaves, one read
   { name: 'lv-ridge', tier: 'base', srgb: false, uastc: true, w: 2048, h: 128 },    // the horizon ring's three ranges, one read
+  { name: 'lv-pillar-imp', tier: 'base', srgb: false, uastc: true, w: 384, h: 1152 },   // [pass 3] the far pillars' normal-atlas impostors (tools/longvalley/pillar_impostors.py)
 ];
 const meta = JSON.parse(await readFile(join(SRC, 'lv-trim.json'), 'utf8'));
 const files = {};
@@ -38,6 +39,7 @@ for (const j of JOBS) {
   files[j.name] = { file: `textures/ktx2/${j.name}.ktx2`, tier: j.tier, bytes: ktx.byteLength, gpuBytes: Math.round((j.w || 1024) * (j.h || 1280) * 4 / 3) };   // (RGBA at 8 bpp, with its mips)
   console.log(`${j.name.padEnd(18)} ${(ktx.byteLength / 1024).toFixed(0).padStart(6)} KB  ${((Date.now() - t0) / 1000).toFixed(1)} s`);
 }
-await writeFile(join(OUT, 'manifest-longvalley.json'), JSON.stringify({ ...meta, files }, null, 1) + '\n');
+const imp = JSON.parse(await readFile(join(SRC, 'lv-pillar-imp.json'), 'utf8'));
+await writeFile(join(OUT, 'manifest-longvalley.json'), JSON.stringify({ ...meta, impostor: imp, files }, null, 1) + '\n');
 const mb = (t) => Object.values(files).filter((f) => f.tier === t).reduce((a, f) => a + f.bytes, 0) / 1048576;
 console.log(`base ${mb('base').toFixed(2)} MB download, Ultra extra ${mb('ultra').toFixed(2)} MB`);

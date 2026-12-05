@@ -44,6 +44,9 @@ export const TRIM = {
   cloud: { value: neutral([128, 128, 128, 128], false) },   // the distance: the cloud sea's octaves and the horizon ring's ranges (level 1+)
   ridge: { value: neutral([0, 0, 0, 255], false) },
   dist: { value: 0 },
+  imp: { value: neutral([128, 128, 255, 0], false) },   // [pass 3] the far pillars' impostor atlas (level 1+; Light never loads it)
+  impOn: { value: 0 },
+  impMeta: { value: null },
   fade: { value: new THREE.Vector2(45, 210) },   // (metres: full strength to none; Ultra's reach is set longer on load)
 };
 export const trimUniforms = () => ({ uTrimLevel: TRIM.level, uTrimLite: TRIM.lite, uTrimAlb: TRIM.albedo, uTrimNra: TRIM.nra, uTrimMean: TRIM.mean, uTrimTile: TRIM.tile, uTrimFade: TRIM.fade });
@@ -51,11 +54,12 @@ export const trimUniforms = () => ({ uTrimLevel: TRIM.level, uTrimLite: TRIM.lit
 let manifestP = null, litePromise = null, ultraPromise = null;
 const manifest = () => (manifestP ||= fetch(new URL('textures/ktx2/manifest-longvalley.json', BASE)).then((r) => (r.ok ? r.json() : null)).catch(() => null));
 
-let users = 0;
-const tex = () => [TRIM.lite, TRIM.albedo, TRIM.nra, TRIM.cloud, TRIM.ridge];
+let users = 0, epoch = 0, uEpoch = 0;   // (epoch: bumped when the last user releases; uEpoch: when Ultra's sets are dropped)
+const tex = () => [TRIM.lite, TRIM.albedo, TRIM.nra, TRIM.cloud, TRIM.ridge, TRIM.imp];
 const NEUTRAL = () => ({ lite: neutral([128, 128, 128, 200], false), albedo: neutral([128, 128, 128, 255], true), nra: neutral([128, 128, 255, 255], false) });
 /** Drop Ultra's two sets (a step down to Balanced or High in the same page): level 1, the base's fade reach, the memory back. */
 function dropUltra() {
+  uEpoch++;   // ([pass 3] an Ultra set still loading when this runs lands on a stale epoch and is disposed, not assigned)
   if (TRIM.level.value > 1) TRIM.level.value = 1;
   TRIM.fade.value.set(45, 210);
   const a = TRIM.albedo.value, n = TRIM.nra.value, z = NEUTRAL();
@@ -69,50 +73,79 @@ function dropUltra() {
  * stays at level 0 and the shaders read nothing. [4 Dec, pass 2] Called again at a LOWER tier in the same page (the quality
  * menu), it steps back: Ultra's sets are released and the level, the fade reach and the reads go back to the base's; every
  * call counts a user, releaseTrim() (the world's disposal) gives it back — the last one frees the textures.
+ * [pass 3] Every asynchronous step checks the epoch it started in: a texture that lands after releaseTrim() (or after a step
+ * down) is disposed on arrival, not assigned (it used to leak: the world was gone, the sheet kept the texture).
  */
 export function loadTrimSheet(renderer, { ultra = false, delayMs = 2500 } = {}) {
   users++;
+  return startLoad(renderer, ultra, delayMs);
+}
+function startLoad(renderer, ultra, delayMs = 2500) {
   if (!ultra && (ultraPromise || TRIM.level.value > 1)) dropUltra();
   const prep = (t, srgb) => ktx2Tools.prep(t, srgb, renderer);
+  const ep = epoch, uep = uEpoch;
   litePromise ||= manifest().then(async (m) => {
     if (!m) return false;
     TRIM.mean.value.forEach((v, i) => { const c = m.mean?.[i]; if (c) v.set(Math.max(c[0], .01), Math.max(c[1], .01), Math.max(c[2], .01)); });
-    const { loader } = ktx2Tools.loaderFor(renderer);
-    const t = await loader.loadAsync(new URL(m.files['lv-trimlite'].file, BASE).href);
+    const { loader } = ktx2Tools.loaderFor(renderer), url = (n) => new URL(m.files[n].file, BASE).href;
+    const t = await loader.loadAsync(url('lv-trimlite'));
+    if (ep !== epoch || users <= 0) { t.dispose(); return false; }
     prep(t, false); t.generateMipmaps = false;
     TRIM.lite.value = t; TRIM.level.value = Math.max(TRIM.level.value, 1);
     if (m.files['lv-cloud'] && m.files['lv-ridge']) {
-      const [c, r] = await Promise.all([loader.loadAsync(new URL(m.files['lv-cloud'].file, BASE).href), loader.loadAsync(new URL(m.files['lv-ridge'].file, BASE).href)]);
+      const [c, r] = await Promise.all([loader.loadAsync(url('lv-cloud')), loader.loadAsync(url('lv-ridge'))]);
+      if (ep !== epoch || users <= 0) { c.dispose(); r.dispose(); return false; }
       for (const x of [c, r]) { prep(x, false); x.wrapS = THREE.RepeatWrapping; x.wrapT = x === c ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping; }
       TRIM.cloud.value = c; TRIM.ridge.value = r; TRIM.dist.value = 1;
+    }
+    // [pass 3] the far pillars' normal atlas (tools/longvalley/pillar_impostors.py): the frame and tint of each archetype with it
+    if (m.files['lv-pillar-imp'] && m.impostor) {
+      const im = await loader.loadAsync(url('lv-pillar-imp'));
+      if (ep !== epoch || users <= 0) { im.dispose(); return false; }
+      prep(im, false); im.wrapS = im.wrapT = THREE.ClampToEdgeWrapping;
+      TRIM.imp.value = im; TRIM.impMeta.value = m.impostor; TRIM.impOn.value = 1;
     }
     return true;
   }).catch(() => false);
   if (ultra) ultraPromise ||= litePromise.then((ok) => (ok ? new Promise((res) => setTimeout(res, delayMs)) : false)).then(async (ok) => {
-    if (ok === false || !ultraPromise) return false;   // (a step down while it waited: nothing loaded)
+    if (ok === false || !ultraPromise || ep !== epoch || uep !== uEpoch) return false;   // (a step down while it waited: nothing loaded)
     const m = await manifest(), { loader } = ktx2Tools.loaderFor(renderer);
     const [a, n] = await Promise.all([loader.loadAsync(new URL(m.files['lv-trim-albedo'].file, BASE).href), loader.loadAsync(new URL(m.files['lv-trim-nra'].file, BASE).href)]);
-    if (!ultraPromise) { a.dispose(); n.dispose(); return false; }
+    if (!ultraPromise || ep !== epoch || uep !== uEpoch) { a.dispose(); n.dispose(); return false; }
     TRIM.albedo.value = prep(a, true); TRIM.nra.value = prep(n, false);
     TRIM.fade.value.set(70, 300); TRIM.level.value = 2;
     return true;
   }).catch(() => false);
   return litePromise;
 }
+/**
+ * [pass 3] A mid-ride tier switch (graph-heroes.js setQuality, from GraphWorld.setQuality): the user already counted for this world.
+ * Light: the whole sheet is released at once (level 0, the textures freed: nothing is read); Balanced or High: Ultra's two sets
+ * are released and the level goes back to 1 at once; Ultra: the sets are fetched (after the delay as on a fresh load). Returns the
+ * world's trim state for the next call: true while it holds a user.
+ */
+export function setTrimTier(renderer, key, held) {
+  if (key === 'low') { if (held) releaseTrim(); return false; }
+  if (!held) { users++; startLoad(renderer, key === 'ultra'); return true; }
+  startLoad(renderer, key === 'ultra');
+  return true;
+}
 /** A world's disposal: the last user frees the sheet's textures and the shaders go back to plain (the next world loads its own tier). */
 export function releaseTrim() {
   users = Math.max(0, users - 1);
   if (users > 0) return;
+  epoch++;   // (anything still in flight is stale)
   resetTrim();
   const keep = new Set();
   for (const t of tex()) { const v = t.value; if (v?.dispose && !keep.has(v)) { keep.add(v); v.dispose(); } }
   const z = NEUTRAL();
   TRIM.lite.value = z.lite; TRIM.albedo.value = z.albedo; TRIM.nra.value = z.nra;
   TRIM.cloud.value = neutral([128, 128, 128, 128], false); TRIM.ridge.value = neutral([0, 0, 0, 255], false);
+  TRIM.imp.value = neutral([128, 128, 255, 0], false); TRIM.impMeta.value = null;
   litePromise = ultraPromise = null;
 }
 /** Back to plain (a world's disposal, or a switch to Light). */
-export function resetTrim() { TRIM.level.value = 0; TRIM.dist.value = 0; TRIM.fade.value.set(45, 210); }
+export function resetTrim() { TRIM.level.value = 0; TRIM.dist.value = 0; TRIM.impOn.value = 0; TRIM.fade.value.set(45, 210); }
 
 /**
  * GLSL: the sheet's sample at a cell for a UV in metres (and its screen derivatives, taken by the caller outside any branch).
