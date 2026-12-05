@@ -59,7 +59,11 @@ export const CARD_OPEN = /* glsl */`
     float lcS = 1.;
     #endif
     float lcC = cos(aCard.z), lcN = sin(aCard.z);
-    vec2 lcO = mat2(lcC, lcN, -lcN, lcC) * aCard.xy * lcS * mix(1., smoothstep(1.8, 6.5, length(mvPosition.xyz)), uLeafNear);
+    float lcD = length(mvPosition.xyz);
+    // ([nyc-alive, review] and a crown overhead, up to ~14 m off, its clumps at most half size: from under an arching avenue
+    //  tree the camera-facing clumps had merged into one flat pane over the drive — shot B)
+    float lcF = smoothstep(1.8, 6.5, lcD) * mix(1., .5 + .5 * smoothstep(5., 14., lcD), smoothstep(.25, .5, mvPosition.y / max(lcD, .001)));
+    vec2 lcO = mat2(lcC, lcN, -lcN, lcC) * aCard.xy * lcS * mix(1., lcF, uLeafNear);
     if (aCard.w > .5) {
       // upright: across the view, its y to world up (in view space)
       vec3 lcU = normalize((viewMatrix * vec4(0., 1., 0., 0.)).xyz), lcR = normalize(cross(lcU, vec3(0., 0., 1.)));
