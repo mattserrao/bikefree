@@ -6,6 +6,7 @@
 // the OSM shells under it (graph-city _landmarkCover). Quality: Light (low) draws the skyline's LOD 1 only.
 import * as THREE from '../../../../vendor/three.js';
 import { appendKit, placeAt } from './kit-loader.js';
+import { anchor } from '../core/shader-patch.js';
 
 export function nycDetailModels({ S, local, L, host }) {
   const textures = new Map();
@@ -17,9 +18,9 @@ export function nycDetailModels({ S, local, L, host }) {
     // (the atlas' alpha is the lit-window mask: opaque by day — the output's alpha is forced to 1 — and warm at night)
     mat.onBeforeCompile = (sh) => {
       sh.uniforms.uWin = host.windowNight;
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uWin;')
-        .replace('#include <map_fragment>', '#include <map_fragment>\nfloat winMask = diffuseColor.a; diffuseColor.a = 1.;')
-        .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += uWin * 2.4 * winMask * vec3(1., .8, .5) * diffuseColor.rgb;');
+      sh.fragmentShader = sh.fragmentShader.replace(anchor('#include <common>'), '#include <common>\nuniform float uWin;')
+        .replace(anchor('#include <map_fragment>'), '#include <map_fragment>\nfloat winMask = diffuseColor.a; diffuseColor.a = 1.;')
+        .replace(anchor('#include <emissivemap_fragment>'), '#include <emissivemap_fragment>\ntotalEmissiveRadiance += uWin * 2.4 * winMask * vec3(1., .8, .5) * diffuseColor.rgb;');
     };
     mat.customProgramCacheKey = () => 'nyc-skyline-1';
     host.own(tex); host.own(mat);
@@ -40,10 +41,10 @@ export function nycDetailModels({ S, local, L, host }) {
       if (!g0) return;
       const mat = atlasOf(g0.userData.atlas), c = local(l.center[0], l.center[1]), y = L.heightAt(c.x, c.z) - .4;
       const lod = new THREE.LOD(); lod.name = `Skyline ${l.label}`; lod.position.set(c.x, y, c.z);
-      for (const [k, d] of [['', 0], ['-lod1', 900], ['-lod2', 2200]]) {
+      for (const [k, d] of [['', 0], ['-lod1', 3600], ['-lod2', 6500]]) {
         const g = kits.get(`sk_${l.sk}${k}`) || g0;
         const m = new THREE.Mesh(g, mat); m.castShadow = false; m.receiveShadow = false; m.userData.bake = false;
-        lod.addLevel(m, low && d === 0 ? 900 : d);
+        lod.addLevel(m, low && d === 0 ? 3600 : d);   // (the whole skyline is ~3k tris: the full facades to 3.6 km — the supertalls are read from the south end's drives at 1–3 km)
       }
       lod.autoUpdate = true; host.group.add(lod);
     },

@@ -38,24 +38,27 @@ class Soup:
 def tone(h, k): c = K.rgb(h); return '#%02x%02x%02x' % tuple(max(0, min(255, round(v * k * 255))) for v in c)
 
 
+PSTONE = '#8b8478'; COPING = '#b3a893'   # (the Olmsted-Vaux bridges' parapets: grey-brown schist, a sandstone coping — muted, never orange)
+
+
 def parapet(L=3.0):
     S = Soup(); r = random.Random(5)
     for course, (z0, z1) in enumerate(((0.0, .3), (.3, .62), (.62, .88))):
         x = 0.0
         while x < L - .05:
-            w = min(L - x, .55 + r.random() * .55); d = .5 + (r.random() - .5) * .07; y = -(r.random() - .5) * .05
-            S.box((x + w / 2, y, (z0 + z1) / 2), (w - .02, d, z1 - z0 - .015), tone(SCHIST, .82 + r.random() * .3 - (.05 if course == 0 else 0)))
+            w = min(L - x, .55 + r.random() * .55); d = .5 + (r.random() - .5) * .12; y = -(r.random() - .5) * .09
+            S.box((x + w / 2, y, (z0 + z1) / 2), (w - .02, d, z1 - z0 - .015), tone(PSTONE, .8 + r.random() * .36 - (.06 if course == 0 else 0)))
             x += w
-    S.box((L / 2, 0, .95), (L + .04, .72, .14), tone(BROWN, .95 + r.random() * .1))
-    S.box((L / 2, 0, 1.03), (L + .04, .6, .04), tone(BROWN, 1.1))
+    S.box((L / 2, 0, .94), (L + .04, .64, .12), tone(COPING, .96 + r.random() * .06))
+    S.box((L / 2, 0, 1.02), (L + .04, .54, .04), tone(COPING, 1.06))
     return S.objs('par')
 
 
 def pier():
     S = Soup(); r = random.Random(9)
-    for k, (z0, z1) in enumerate(((0, .55), (.55, 1.1), (1.1, 1.45))):
-        S.box((0, 0, (z0 + z1) / 2), (.95 - k * .02, .95 - k * .02, z1 - z0 - .02), tone(SCHIST, .85 + r.random() * .25))
-    S.box((0, 0, 1.55), (1.2, 1.2, .18), tone(BROWN, 1.0)); S.box((0, 0, 1.7), (.9, .9, .14), tone(BROWN, 1.08)); S.box((0, 0, 1.82), (.55, .55, .12), tone(BROWN, 1.12))
+    for k, (z0, z1) in enumerate(((0, .45), (.45, .9), (.9, 1.2))):
+        S.box((0, 0, (z0 + z1) / 2), (.74 - k * .02, .74 - k * .02, z1 - z0 - .02), tone(PSTONE, .85 + r.random() * .25))
+    S.box((0, 0, 1.27), (.9, .9, .12), tone(COPING, 1.0)); S.box((0, 0, 1.37), (.64, .64, .1), tone(COPING, 1.06))
     return S.objs('pier')
 
 
@@ -82,14 +85,14 @@ def rock(seed, size, squash, layers=5.0, tilt=0.0, strong=0.5, smooth=0.0, sub=4
     def col(co, n):
         base = K.rgb(SCHIST)
         t = noise.noise(Vector((co.x * .9 + seed, co.y * .9, co.z * .9)))
-        c = [b * (.88 + t * .28) for b in base]
+        c = [b * (.8 + t * .3) for b in base]
         u = (co.x * math.cos(ang) + co.y * math.sin(ang))
         if n.z > .35:   # the glacial scratches: parallel grooves on the up-facing faces, NW–SE
             s = abs(math.sin(u * 11 + noise.noise(Vector((co.x * 2, co.y * 2, seed))) * 2))
             if s > 1 - .22 * stri: c = [v * .68 for v in c]
             if noise.noise(Vector((co.x * 1.6, co.y * 1.6 + 5, co.z))) > .25: c = [c[0] * .96 + .05, c[1] * .98 + .055, c[2] * .9 + .02]   # (a little lichen and moss)
         rust = max(0.0, noise.noise(Vector((co.x * .6, co.y * .6, co.z * .6 + 9))) - .1)
-        c = [c[0] * (1 + rust * .55), c[1] * (1 + rust * .12), c[2] * (1 - rust * .3)]
+        c = [c[0] * (1 + rust * .25), c[1] * (1 + rust * .06), c[2] * (1 - rust * .12)]
         if n.z < 0: c = [v * .75 for v in c]
         return c
     K.tint_by(o, col)

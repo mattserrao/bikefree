@@ -162,7 +162,8 @@ export const atmosphere = {
     if (on('birds')) {
       const g = new THREE.InstancedBufferGeometry();
       // a crow: a body and two wings (x across, z along), the wings' tips flap (position.y marks a tip: 1)
-      g.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, .35, -.07, 0, -.3, .07, 0, -.3,   0, 0, .12, -.55, 1, -.05, 0, 0, -.12,   0, 0, .12, 0, 0, -.12, .55, 1, -.05], 3));
+      g.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, .4, -.1, 0, -.32, .1, 0, -.32,   // body
+        0, 0, .2, -.75, 1, .08, -.62, 1, -.26,   0, 0, .2, -.62, 1, -.26, 0, 0, -.2,   0, 0, .2, .62, 1, -.26, .75, 1, .08,   0, 0, .2, 0, 0, -.2, .62, 1, -.26], 3));   // [nyc-detail] two broad wings (a chord, a V held up): a crow seen from the side is a bird, not a dash
       const iF = new THREE.InstancedBufferAttribute(new Float32Array(FLOCKS * BIRDS * 4), 4); iF.setUsage(THREE.DynamicDrawUsage);
       g.setAttribute('iF', iF); g.instanceCount = 0;
       const mat = new THREE.ShaderMaterial({
@@ -176,8 +177,8 @@ export const atmosphere = {
             vec3 c = iF.xyz + vec3(cos(a) * r, sin(uTime * .4 + iF.w * 9.) * 2.5 + fract(iF.w * 3.) * 6., sin(a) * r);
             vec3 fwd = normalize(vec3(-sin(a), 0., cos(a))), side = vec3(fwd.z, 0., -fwd.x);
             float flap = sin(uTime * 9. + iF.w * 40.) * .35 * step(.3, fract(uTime * .15 + iF.w));   // (flap, then glide)
-            vec3 p = position * 1.3;
-            vec3 w = c + side * p.x + fwd * p.z + vec3(0., position.y * flap * 1.3, 0.);
+            vec3 p = position * 1.5;
+            vec3 w = c + side * p.x + fwd * p.z + vec3(0., position.y * (flap * 1.3 + .22), 0.);
             vec4 mvPosition = viewMatrix * vec4(w, 1.);
             gl_Position = projectionMatrix * mvPosition;
             #include <fog_vertex>
@@ -185,7 +186,7 @@ export const atmosphere = {
         fragmentShader: /* glsl */`
           #include <fog_pars_fragment>
           void main() {
-            gl_FragColor = vec4(.07, .07, .08, 1.);
+            gl_FragColor = vec4(.16, .15, .15, 1.);
             #include <fog_fragment>
           }`,
       });

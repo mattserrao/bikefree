@@ -1029,7 +1029,7 @@ function makeKit({ oldGrowth = false, park = false, bushes = false, desert = fal
       manzanita: facetedShrub(7451, .95, 1.4, ['#55704a', '#607a52', '#4d6743']),
       redrock: redRock(7321, .7, .5), redrock2: redRock(7322, 1.4, .9),
     });
-    if (bushes) for (const [name, o] of Object.entries(PARK_BUSHES)) understory[name] = angledBush(o.seed, o);
+    if (bushes) for (const [name, o] of Object.entries(PARK_BUSHES)) understory[name] = angledBush(o.seed, FALL_MUTE ? { ...o, tones: o.tones.map(muteFall) } : o);   // ([nyc-detail] the burgundy bush mutes with the crowns)
     // the old growth's fallen trunks: 3D models drawn by old-growth.js (not cards, so not in the engine's atlas)
     const logs = oldGrowth ? { bigLog: bigLog(6201, { L: 16, r: .52 }), nurseLog: bigLog(6211, { L: 13, r: .6, nurse: true }), tipup: bigLog(6221, { L: 17, r: .5, tipup: true }), log: MOUNTAIN_BUILDERS.log(1) } : {};
     return { species, understory, logs };

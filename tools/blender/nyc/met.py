@@ -13,7 +13,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import kitlib as K
 import skyline_spec as SP
 
-LIME = '#cdc4b0'; LIME_D = '#b9b09b'; GLASS = '#93b4bf'; MULL = '#4d575c'; ROOFC = '#8e8d88'; DARK = '#2b2f33'
+LIME = '#d3c8b0'; LIME_D = '#b9b09b'; GLASS = '#6f8f9c'; MULL = '#4d575c'; ROOFC = '#8e8d88'; DARK = '#2b2f33'
 
 
 class Soup:
@@ -69,10 +69,21 @@ def met():
                 P0 = (p[0] + (q[0] - p[0]) * t0, p[1] + (q[1] - p[1]) * t0); P1 = (p[0] + (q[0] - p[0]) * t1, p[1] + (q[1] - p[1]) * t1)
                 lean = lambda P: (P[0] - nx * 4.0, P[1] - ny * 4.0)
                 T0, T1 = lean(P0), lean(P1)
-                S.f([(*P0, 0.0), (*P1, 0.0), (*T1, Ht), (*T0, Ht)], tint(GLASS, .94 + rnd.random() * .12))
-                S.f([(*P0, 0.0), (*(P0[0] - nx * .05, P0[1] - ny * .05), 0.0), (*(T0[0] - nx * .05, T0[1] - ny * .05), Ht), (*T0, Ht)], MULL)
+                # the pane in three bands: the dark interior low down, the glass, the sky's reflection at the head
+                at = lambda A_, B_, f: (A_[0] + (B_[0] - A_[0]) * f, A_[1] + (B_[1] - A_[1]) * f, Ht * f)
+                for f0, f1, col in ((0, .3, '#2b3a41'), (.3, .72, '#587684'), (.72, 1, '#a3bfcc')):
+                    a0, a1, b0, b1 = at(P0, T0, f0), at(P1, T1, f0), at(P1, T1, f1), at(P0, T0, f1)
+                    S.f([a0, a1, b0, b1], tint(col, .94 + rnd.random() * .12))
+                # the mullion: a bar .14 wide standing .1 proud of the glass, and a transom every 6 m
+                o_ = lambda P_, d: (P_[0] + nx * d, P_[1] + ny * d)
+                m0, m1 = (P0[0] + ux * .0, P0[1] + uy * .0), (P0[0] + ux * .14, P0[1] + uy * .14)
+                M0, M1 = lean(m0), lean(m1)
+                S.f([(*o_(m0, .1), 0.0), (*o_(m1, .1), 0.0), (*o_(M1, .1), Ht), (*o_(M0, .1), Ht)], MULL)
+                for zt in (6.0, 12.0, 18.0):
+                    f = zt / Ht; l0, l1 = at(P0, T0, f), at(P1, T1, f); l2, l3 = at(P1, T1, f + .012), at(P0, T0, f + .012)
+                    S.f([(*o_((l0[0], l0[1]), .09), l0[2]), (*o_((l1[0], l1[1]), .09), l1[2]), (*o_((l2[0], l2[1]), .09), l2[2]), (*o_((l3[0], l3[1]), .09), l3[2])], MULL)
             # the glazed roof: a shallow slope back to the wall's top
-            S.f([(p[0] - nx * 4.0, p[1] - ny * 4.0, Ht), (q[0] - nx * 4.0, q[1] - ny * 4.0, Ht), (q[0] - nx * 14, q[1] - ny * 14, Ht + 3.5), (p[0] - nx * 14, p[1] - ny * 14, Ht + 3.5)], tint(GLASS, .85))
+            S.f([(p[0] - nx * 4.0, p[1] - ny * 4.0, Ht), (q[0] - nx * 4.0, q[1] - ny * 4.0, Ht), (q[0] - nx * 14, q[1] - ny * 14, Ht + 3.5), (p[0] - nx * 14, p[1] - ny * 14, Ht + 3.5)], tint('#7d9aa8', .85))
             continue
         # limestone panels, three courses
         npn = max(1, round(L / 6.0)); cour = [0, H * .34, H * .67, H]
@@ -81,6 +92,16 @@ def met():
             P0 = (p[0] + (q[0] - p[0]) * t0, p[1] + (q[1] - p[1]) * t0); P1 = (p[0] + (q[0] - p[0]) * t1, p[1] + (q[1] - p[1]) * t1)
             for c in range(3):
                 S.f([(*P0, cour[c]), (*P1, cour[c]), (*P1, cour[c + 1]), (*P0, cour[c + 1])], tint(LIME, .93 + rnd.random() * .12 - c * .015))
+        # relief: a plinth course and a pilaster at each panel joint (.5 m wide, .35 proud), so the wall has depth in any light
+        if not lehman:
+            Q = lambda sx, d, z: (p[0] + ux * sx + nx * d, p[1] + uy * sx + ny * d, z)
+            S.f([Q(0, .3, 0), Q(L, .3, 0), Q(L, .3, 1.3), Q(0, .3, 1.3)], tint(LIME_D, .82))
+            S.f([Q(0, .3, 1.3), Q(L, .3, 1.3), Q(L, 0, 1.3), Q(0, 0, 1.3)], tint(LIME_D, 1.05))
+            for k in range(1, npn):
+                c = L * k / npn; w = .25
+                S.f([Q(c - w, .35, 0), Q(c + w, .35, 0), Q(c + w, .35, H - .4), Q(c - w, .35, H - .4)], tint(LIME, 1.04))
+                S.f([Q(c - w, 0, 0), Q(c - w, .35, 0), Q(c - w, .35, H - .4), Q(c - w, 0, H - .4)], tint(LIME, .66))
+                S.f([Q(c + w, .35, 0), Q(c + w, 0, 0), Q(c + w, 0, H - .4), Q(c + w, .35, H - .4)], tint(LIME, .86))
         # window reveals: a tall opening every 7 m on the walls off Fifth Avenue's long face
         if L > 8 and not (nx * SP.ST[0] + ny * SP.ST[1] > .9):
             for k in range(int((L - 4) // 7) + 1):
