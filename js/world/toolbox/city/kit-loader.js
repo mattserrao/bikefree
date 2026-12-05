@@ -29,7 +29,7 @@ export async function loadKits(paths = []) {
         for (let i = 0; i < col.length; i += 3) { c.setRGB(col[i] / 255, col[i + 1] / 255, col[i + 2] / 255, THREE.SRGBColorSpace); lin[i] = c.r; lin[i + 1] = c.g; lin[i + 2] = c.b; }
         g.setAttribute('color', new THREE.BufferAttribute(lin, 3));
         // [osn detail] the trim-sheet cell and baked stain a corner (tools/blender/osnabrueck/kitlib.py trim_pass): kept for appendKit
-        if (part.trim) g.userData.trim = unpack(part.trim, Uint8Array);
+        if (part.osTrim) g.userData.osTrim = unpack(part.osTrim, Uint8Array);
         g.computeBoundingSphere();
         geos.set(name, g);
       }
@@ -48,7 +48,7 @@ export function appendKit(S, g, matrix, tint = null) {
   const base = S.count;
   // [osn detail] a builder made with the extra attribute aTS (city.kitBuilder) takes each corner's trim-sheet cell + stain
   // (x: cell + stain/256) and its height above the kit's foot (y, metres): the shader's wall-foot and door bands
-  const trim = S.extra?.aTS ? g.userData.trim || null : undefined;
+  const trim = S.extra?.aTS ? g.userData.osTrim || null : undefined;
   for (let i = 0; i < P.count; i++) {
     _v.fromBufferAttribute(P, i).applyMatrix4(matrix); _n.fromBufferAttribute(N, i).applyMatrix3(_m3).normalize();
     if (trim !== undefined) S.cur.aTS = trim ? [(trim[i] & 15) + (trim[i] >> 4) * 17 / 256, P.getY(i)] : [0, 0];

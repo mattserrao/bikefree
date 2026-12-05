@@ -197,7 +197,7 @@ def _pack(P, N, C, scale, TR=None):
     out = {'position': b64(pos), 'normal': b64(nor), 'color': b64(col), 'triangles': len(P) // 3}
     if TR is not None and any(t[0] for t in TR):
         # [osn detail] a byte a corner: the trim-sheet cell (low 4 bits) and the baked stain (high 4 bits: 0..15) — kit-loader.js, materials/trim-sheet.js
-        out['trim'] = b64(bytes((t[0] & 15) | ((min(15, t[1] * 16 // 256)) << 4) for t in TR))
+        out['osTrim'] = b64(bytes((t[0] & 15) | ((min(15, t[1] * 16 // 256)) << 4) for t in TR))
     return out
 
 

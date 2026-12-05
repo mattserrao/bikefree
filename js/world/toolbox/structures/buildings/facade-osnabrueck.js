@@ -13,7 +13,10 @@
 //                (architraves, sills, heads) meet them.
 // Looks, not geometry: sources in north-german.js.
 
+import { HASH_GLSL } from '../../materials/glsl-noise.js';
+
 export const OSN_FACADE_GLSL = /* glsl */`
+  ${HASH_GLSL}
   float bkSeg(vec2 p, vec2 a, vec2 b, float w, float px) {
     vec2 pa = p - a, ba = b - a; float t = clamp(dot(pa, ba) / dot(ba, ba), 0., 1.);
     return 1. - smoothstep(w * .5, w * .5 + px, length(pa - ba * t));

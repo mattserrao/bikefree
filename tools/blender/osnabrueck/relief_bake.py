@@ -15,7 +15,8 @@ import bpy, bmesh, math, os, json, random
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
-TMP = '/tmp/osn-relief'; os.makedirs(TMP, exist_ok=True)
+import tempfile
+TMP = tempfile.mkdtemp(prefix='osn-relief-')
 AT = 2048
 DOM_STONE = '#a69579'; DOM_STONE2 = '#9a8a70'; DOM_DARK = '#867860'; RAT_STONE = '#c3a774'; RAT_TRIM = '#d2bb8a'; GLASS = '#2b3036'
 MORTAR = '#8f877a'
