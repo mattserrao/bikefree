@@ -62,12 +62,12 @@ export function town2Models(ctx) {
     const c = pieces.reduce((a, q) => ({ x: a.x + q[1] / pieces.length, y: a.y + q[2] / pieces.length, z: a.z + q[3] / pieces.length }), { x: 0, y: 0, z: 0 });
     const lod = new THREE.LOD(); lod.name = label; lod.position.set(c.x, c.y, c.z);
     for (let k = 0; k < 3; k++) {
-      const B = new MeshBuilder();
+      const B = city.kitBuilder();
       for (const [name, x, y, z] of pieces) appendKit(B, kit(k ? `${name}-lod${k}` : name), placeAt(x, y, z));
       if (!B.count) continue;
       B.keepOutOf(L.inRouteTube, { whole: true });
       const g = city.own(B.geometry()); g.translate(-c.x, -c.y, -c.z); g.computeBoundingSphere();
-      const m = new THREE.Mesh(g, city.solidMaterial);
+      const m = new THREE.Mesh(g, city.kitMaterial);
       m.castShadow = m.receiveShadow = true; m.name = `${label} (lod${k})`;
       lod.addLevel(m, LOD_M[k]);
       stats.tris[k] += g.index ? g.index.count / 3 : g.attributes.position.count / 3;

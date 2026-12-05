@@ -21,6 +21,7 @@ import { Writer, NullWriter } from './assemble.js';
 import { buildBuilding } from '../building-engine.js';   // [blocks] one front door for every building
 import { planDressing } from './dressing.js';
 import { makeFacadeMaterial } from './facade-material.js';
+import { makeSignMesh, loadShopNames } from './signs.js';   // [osn pass 2] hanging shop signs
 import { S } from './presets.js';
 import { northGerman } from './north-german.js';   // [osn-f] buildingKit.style "north-german"
 import { releaseAfterUpload } from '../../core/release.js';   // [F399]
@@ -120,6 +121,7 @@ export class BuildingKit {
       this.group.add(dm); this.details.push(dm); ch.detail = dm;
       this.stats.detailTris += d.triangles;
     } else ch.detail = true;
+    if (d.signs?.length && this.city?.qualityKey !== 'low') { const sm = makeSignMesh(d.signs, `Shop signs ${ch.km}`); this.group.add(sm); this.details.push(sm); }   // [osn pass 2]
   }
 
   /** Show the stretches within reach of the camera; build the near detail of the ones coming into reach. */
@@ -214,7 +216,10 @@ export class CityBuildingKit {
     this.cfg = { detailM: 150, dressingM: 80, detailReachM: 550, ...cfg };
     this.L = city.landscape;
     this.group = new THREE.Group(); this.group.name = 'Buildings (building kit)'; city.group.add(this.group);
-    this.material = city.own(makeFacadeMaterial(city.uniforms));
+    // [osn detail] the trim sheet (scene trimSheet). [pass 3] The patched shader is used on every tier (Light: uTsOn = 0, the Fachwerk and the rest of the
+    // procedural looks stay; before: the default lattice), the fascia lettering texture only where the sheet is on
+    this.material = city.own(makeFacadeMaterial(city.uniforms, { trim: !!city.route?.scene?.trimSheet }));
+    if (city.route?.scene?.trimSheet && city.qualityKey !== 'low') loadShopNames();
     // [osn-f] a named style ("north-german"): its styles, and a classifier that takes all ordinary buildings, before the street kit
     let classify = null;
     if (this.cfg.style === 'north-german') { const ng = northGerman(city, this.cfg); this.cfg = ng.cfg; classify = ng.classify; this.styleStats = ng.stats; }
@@ -277,6 +282,8 @@ export class CityBuildingKit {
         dm.userData.box = dm.geometry.boundingBox; dm.visible = this._near(dm);
         this.group.add(dm); T.dparts = T.dparts || []; T.dparts.push(dm); this.details.push(dm); this.stats.detailTris += d.triangles;
       }
+      if (d.signs?.length && this.city.qualityKey !== 'low') { const sm = makeSignMesh(d.signs, `Shop signs ${key}`);   // [pass 3] (no sign atlas, 6 MB, on Light and phones)
+        this.city.own(sm.geometry); sm.visible = this._near(sm); this.group.add(sm); this.details.push(sm); (T.sparts ||= []).push(sm); }   // [osn pass 2] [pass 3] the sector's signs are merged into one mesh when it is complete
       this.stats.drawn += list.length;
       this.chunks.delete(key);
     }
@@ -300,6 +307,13 @@ export class CityBuildingKit {
       if (!geo.boundingBox) geo.computeBoundingBox();
       dm.userData.box = geo.boundingBox; dm.visible = this._near(dm); if (parts.length > 1) this.details.push(dm); T.dparts = null;
     }
+    if (T.sparts?.length > 1) {   // [osn pass 3] one draw call for a sector's blade signs (was one per stretch: ~47 in the Altstadt)
+      const geo = this.city.own(mergeKit(T.sparts.map((m) => m.geometry)));
+      for (const m of T.sparts) { this.group.remove(m); m.geometry.dispose(); this.city.disposables.delete(m.geometry); this.details.splice(this.details.indexOf(m), 1); }
+      const sm = new THREE.Mesh(geo, T.sparts[0].material); sm.name = `Shop signs ${T.sk}`; sm.castShadow = false; sm.receiveShadow = true; sm.userData.bake = false; sm.userData.reach = 130; sm.userData.box = geo.boundingBox;
+      sm.visible = this._near(sm); this.group.add(sm); this.details.push(sm);
+    }
+    T.sparts = null;
     if (T.parts.length > 1) {
       const geo = this.city.own(releaseAfterUpload(mergeKit(T.parts.map((m) => m.geometry))));   // [F399] (final)
       for (const m of T.parts) { this.group.remove(m); m.geometry.dispose(); this.city.disposables.delete(m.geometry); }
@@ -318,7 +332,7 @@ export class CityBuildingKit {
     for (const m of this.details) m.visible = this._near(m);
   }
 
-  _near(m) { return !this._cam || m.userData.box.distanceToPoint(this._cam) < this.cfg.detailReachM; }
+  _near(m) { return !this._cam || m.userData.box.distanceToPoint(this._cam) < (m.userData.reach || this.cfg.detailReachM); }
 }
 
 /** One geometry from several kit geometries (same attributes; 32-bit index). */

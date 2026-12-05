@@ -38,6 +38,8 @@ export async function loadKits(paths = []) {
           for (let i = 0; i < tb.length; i++) { tr[i * 2] = tb[i]; tr[i * 2 + 1] = -1000; uv[i * 2] = uvb[i * 2] / us; uv[i * 2 + 1] = uvb[i * 2 + 1] / us; }
           g.setAttribute('aTrim', new THREE.BufferAttribute(tr, 2)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
         }
+        // [osn detail] the trim-sheet cell and baked stain a corner (tools/blender/osnabrueck/kitlib.py trim_pass): kept for appendKit
+        if (part.osTrim) g.userData.osTrim = unpack(part.osTrim, Uint8Array);
         g.computeBoundingSphere();
         geos.set(name, g);
       }
@@ -59,8 +61,12 @@ export function appendKit(S, g, matrix, tint = null) {
   //  the box projection of the procedural parts (lv-trim.js projectTrimUVs) leaves them alone)
   const TR = g.attributes.aTrim, UV = g.attributes.uv, withTrim = !!(TR && UV && S.extra?.aTrim), keepTrim = S.cur.aTrim, us = withTrim ? matrix.getMaxScaleOnAxis() : 1;
   if (S.extra?.aTrim && !withTrim) S.cur.aTrim = [0, -1000];   // (a kit piece with none — a pine — is plain)
+  // [osn detail] a builder made with the extra attribute aTS (city.kitBuilder) takes each corner's trim-sheet cell + stain
+  // (x: cell + stain/256) and its height above the kit's foot (y, metres): the shader's wall-foot and door bands
+  const trim = S.extra?.aTS ? g.userData.osTrim || null : undefined;
   for (let i = 0; i < P.count; i++) {
     _v.fromBufferAttribute(P, i).applyMatrix4(matrix); _n.fromBufferAttribute(N, i).applyMatrix3(_m3).normalize();
+    if (trim !== undefined) S.cur.aTS = trim ? [(trim[i] & 15) + (trim[i] >> 4) * 17 / 256, P.getY(i)] : [0, 0];
     S.cur.color = tint ? [C.getX(i) * tint[0], C.getY(i) * tint[1], C.getZ(i) * tint[2]] : [C.getX(i), C.getY(i), C.getZ(i)];
     if (withTrim) S.cur.aTrim = [TR.getX(i), -1000];
     S.vertex(_v.x, _v.y, _v.z, _n.x, _n.y, _n.z, withTrim ? UV.getX(i) * us : 0, withTrim ? UV.getY(i) * us : 0);
@@ -68,6 +74,7 @@ export function appendKit(S, g, matrix, tint = null) {
   if (S.extra?.aTrim) S.cur.aTrim = keepTrim;
   if (withTrim) (S.authoredUV ||= []).push([base, base + P.count]);
   for (let i = 0; i + 2 < P.count; i += 3) S.tri(base + i, base + i + 1, base + i + 2);
+  if (trim !== undefined) S.cur.aTS = [0, 0];   // (what a builder draws next is not a kit's)
   // (QC, under ?qc=1: the piece's foot and top as the map QC's floating check reads them — tools/qc-map.js — so a kit
   //  piece standing on nothing is found like any other landmark piece)
   if (QC_HOOK.rec) {

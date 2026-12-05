@@ -268,9 +268,44 @@ function superstructure(M, city, path, style, width, lights) {
   }
 }
 
+/**
+ * [osn pass 2] Scene field "stoneBridges": a route bridge faced in Osnabrück's sandstone — the slab's two fascias in the river-wall
+ * cell (blocks; the wet line and moss where there is water under them), a parapet .5 m wide and 1.05 m high with a cap, stopped
+ * for the lamps standing on the deck (the same gaps as the steel rail it replaces). `S` is city.kitBuilder() (the trim cells).
+ */
+function stoneBridge(S, city, path, width, opts = {}) {
+  const L = city.landscape, at = framer(path), n = Math.max(2, Math.ceil(path.length / 4)), thick = opts.thick || 1.8;
+  const SAND = new THREE.Color('#b4a78f'), CAP = new THREE.Color('#c1b59f');
+  const cell = (id, y = 5) => { S.cur.aTS = [id + .3, y]; };
+  for (let k = 0; k < n; k++) {
+    const a = at(k / n * path.length), b = at((k + 1) / n * path.length);
+    for (const side of [-1, 1]) {
+      const o = side * (width / 2 + .45);
+      // the fascia: the slab's edge face, a little proud of it (floor of the river wall cell at the water, if any)
+      const A = a.p.clone().addScaledVector(a.r, o), B = b.p.clone().addScaledVector(b.r, o);
+      const wl = L.level ?? (Math.min(A.y, B.y) - thick - 6);
+      cell(15, -1000 - Math.min(wl, Math.min(A.y, B.y) - thick - .4));
+      S.color(SAND);
+      const A0 = V(A.x, A.y - .05, A.z), B0 = V(B.x, B.y - .05, B.z), A1 = V(A.x, A.y - thick, A.z), B1 = V(B.x, B.y - thick, B.z);
+      if (side > 0) S.quad(A1, B1, B0, A0); else S.quad(B1, A1, A0, B0);
+      // the parapet, in pieces round the lamps
+      const pa = a.p.clone().addScaledVector(a.r, side * (width / 2 + .22)).setY(a.p.y + .02), pb = b.p.clone().addScaledVector(b.r, side * (width / 2 + .22)).setY(b.p.y + .02);
+      const pieces = opts.lampGaps ? railPieces(pa, pb, opts.lampGaps) : [[0, 1]];
+      for (const [u0, u1] of pieces) {
+        const P = pa.clone().lerp(pb, u0), Q = pa.clone().lerp(pb, u1), len = P.distanceTo(Q);
+        if (len < .3) continue;
+        const m = P.clone().lerp(Q, .5), yaw = Math.atan2(Q.x - P.x, Q.z - P.z);
+        cell(2, -1000 - m.y); S.color(SAND); S.box(m.x, m.y, m.z, .5, 1.0, len, yaw);
+        cell(2, -1000 - (m.y + 1.0)); S.color(CAP); S.box(m.x, m.y + 1.0, m.z, .7, .12, len, yaw);
+      }
+    }
+  }
+}
+
 /** buildBridges as a job ([F30]: js/world/toolbox/core/jobs.js). */
 export function* buildBridgesJob(city) {
   const M = new MeshBuilder(), lights = [];
+  const SB = city.trimSheet && city.route.scene?.stoneBridges ? city.kitBuilder() : null;   // [osn pass 2]
   const route = city.route, index = city.index;
   const routeNames = new Set();
   // 1. Bridges the route rides over (deck from the GPX itself)
@@ -286,7 +321,9 @@ export function* buildBridgesJob(city) {
     if (BD?.fullLength && (b.toM - b.fromM) % 5 > .05) pts.push(at(b.toM));
     if (pts.length < 2) continue;
     const width = ROAD_WIDTH + 3;
-    const path = deck(M, city, pts, width, BD?.lampGaps ? { lampGaps: city.lamps || [] } : {});
+    const stone = SB && (city.route.scene.stoneBridges.all || (city.route.scene.stoneBridges.names || []).includes(b.name));
+    const path = deck(M, city, pts, width, { ...(BD?.lampGaps ? { lampGaps: city.lamps || [] } : {}), ...(stone ? { noRail: true } : {}) });
+    if (stone) stoneBridge(SB, city, path, width, BD?.lampGaps ? { lampGaps: city.lamps || [] } : {});
     const useStreet = (city.landscape.data.bridges || []).some((d) => d.name === b.name) && (city.route.scene?.bridgeFrames || {})[b.name] === 'street';
     if (b.style && b.style !== 'girder' && !useStreet) { superstructure(M, city, path, b.style, width, lights); routeNames.add(b.name); }
   }
@@ -307,6 +344,7 @@ export function* buildBridgesJob(city) {
   const mesh = new THREE.Mesh(city.own(M.geometry()), city.solidMaterial);
   mesh.castShadow = mesh.receiveShadow = true; mesh.name = 'Bridges';
   city.group.add(mesh);
+  if (SB?.count) { const sm = new THREE.Mesh(city.own(SB.geometry()), city.kitMaterial); sm.castShadow = sm.receiveShadow = true; sm.name = 'Bridges (stone)'; city.group.add(sm); }   // [osn pass 2]
   city.addGlows(lights, 'Bridge lights');
   return mesh;
 }

@@ -36,11 +36,11 @@ export const roadSetFor = (profile) => (profile?.roads === 'worn' ? 'asphalt-wor
 let manifestP = null;
 const perRenderer = new WeakMap();
 
-function manifest() {
+export function manifest() {
   return (manifestP ||= fetch(new URL('textures/ktx2/manifest.json', BASE)).then((r) => (r.ok ? r.json() : {})).catch(() => ({})));
 }
 
-function loaderFor(renderer) {
+export function loaderFor(renderer) {
   let s = perRenderer.get(renderer);
   if (!s) {
     const loader = new KTX2Loader().setTranscoderPath(new URL('vendor/addons/libs/basis/', BASE).href).detectSupport(renderer);
@@ -50,7 +50,7 @@ function loaderFor(renderer) {
   return s;
 }
 
-function prep(tex, srgb, renderer) {
+export function prep(tex, srgb, renderer) {
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
   tex.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
   tex.anisotropy = Math.min(8, renderer.capabilities?.getMaxAnisotropy?.() || 1);

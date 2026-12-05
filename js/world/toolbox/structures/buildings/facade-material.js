@@ -16,12 +16,15 @@
 // drawn here. Every detail fades to its average once it's a couple of pixels, so nothing shimmers far off.
 import * as THREE from '../../../../../vendor/three.js';
 import { SKY_REFLECT } from '../../atmosphere/sky-dome.js';
+import { SHOP_NAME_TEX } from './signs.js';   // [osn pass 3] the fascia lettering
 import { HASH_GLSL } from '../../materials/glsl-noise.js';   // [review 27 Nov] the shared sin-free hash and value noise
 import { anchor } from '../../core/shader-patch.js';   // [review 27 Nov] T8: a missing shader anchor throws
+import { OSN_EDITS_FRAG, OSN_EDITS_MAIN } from './facade-osnabrueck.js';   // [osn pass 2] interiors, Fachwerk, shopfronts
+import { TRIM_GLSL, trimUniforms } from '../../materials/trim-sheet.js';   // [osn detail] the trim-sheet atlas (scene field trimSheet)
 
 export const FRAMES = ['#efebe2', '#e4dac4', '#6b4a32', '#3b3d3f', '#9ea4a8'];
 /** Flags (aWin.w / 256). */
-export const F = { SHUTTERS: 1, SURROUNDS: 2, QUOINS: 4, FLOWERS: 8, SHOP: 16, GABLE: 32, SPARSE: 64, BARN: 128, IVY: 256, NOGROUND: 512, UPPERDOOR: 1024, LINTELS: 2048, OPEN: 4096 };
+export const F = { SHUTTERS: 1, SURROUNDS: 2, QUOINS: 4, FLOWERS: 8, SHOP: 16, GABLE: 32, SPARSE: 64, BARN: 128, IVY: 256, NOGROUND: 512, UPPERDOOR: 1024, LINTELS: 2048, OPEN: 4096, SOLID: 8192 };
 
 const GLSL_COMMON = /* glsl */`
   attribute vec4 aSurf; attribute vec4 aWin; attribute vec2 aB; attribute vec4 aTrim; attribute vec4 aAcc;
@@ -474,7 +477,66 @@ const GLSL_MAIN = /* glsl */`
 `;
 
 /** The kit's material (one per scene; MeshStandardMaterial so the cartoon look and baked light patch it). */
-export function makeFacadeMaterial(uniforms = {}, { night = null } = {}) {
+
+// [osn detail] The trim sheet on the kit's facades (scene field trimSheet; makeFacadeMaterial(uniforms, { trim: true })): brick,
+// render and ashlar walls and tile and slate roofs read the atlas — ONE read of the albedo a pixel (Ultra: and the nra) —
+// where the atlas is loaded, and draw their procedural courses until then. The surface's (u, v) metres address the cell; the
+// edits below are exact-text patches of the patterns above, loud when one is missing, and applied to this material alone
+// (the default facade shader is untouched).
+const BK_TS_GLSL = /* glsl */`
+${TRIM_GLSL}
+  vec2 gTsDu = vec2(0.), gTsDv = vec2(0.); vec3 gTsWN = vec3(0., 1., 0.); float gTsW = 0.; float gTsRough = .8; vec3 gTsNv = vec3(0., 0., 1.);
+  // the colour factor of cell 'cell' at the face's (u, v) metres, with the building's weathering 'stain'; sets the Ultra normal.
+  // [pass 2] Fades to the cell's mean (1) — every cell's factor averages 1 — and the Ultra normal ends early (TS_NK of the albedo's distance);
+  // the baked occlusion is read relative to the cell's mean, no longer ×1.6.
+  vec3 bkTs(int cell, float u, float v, float stain) {
+    float s = TS_M[cell];
+    vec2 q = vec2(u, v) / s, dqx = vec2(gTsDu.x, gTsDv.x) / s, dqy = vec2(gTsDu.y, gTsDv.y) / s;
+    float k = tsFade(cell, dqx, dqy);
+    vec3 f = vec3(1.); float wv = TS_WM;
+    if (k > .003) { vec4 a = tsTex(uTsA, cell, q, dqx, dqy); f = mix(vec3(1.), a.rgb * 2., k); wv = mix(TS_WM, a.a, k); }
+    if (uTsUltra > .5) {
+      float kn = tsFadeN(cell, dqx, dqy);
+      if (kn > .003) {
+        vec4 n = tsTex(uTsN, cell, q, dqx, dqy);
+        vec2 nxy = n.rg * 2. - 1.;
+        vec3 wn = normalize(gTsWN), tt = abs(wn.y) > .99 ? vec3(1., 0., 0.) : normalize(cross(vec3(0., 1., 0.), wn)), bb = cross(wn, tt);
+        vec3 pw = normalize(tt * nxy.x + bb * nxy.y + wn * sqrt(max(0., 1. - dot(nxy, nxy))));
+        gTsNv = normalize((viewMatrix * vec4(pw, 0.)).xyz); gTsRough = n.b; gTsW = kn;
+        f *= 1. + (n.a - TS_AO[cell]) * .35 * kn;
+      }
+    }
+    return f * (1. - clamp(stain * wv, 0., .6));
+  }
+`;
+const TRIM_EDITS_FACADE = [   // the roofs (FACADE_GLSL's bkRoof)
+  [`    vec3 c = base;
+    if (code == 40) {          // canal tiles: rounded channels down the slope`, `    vec3 c = base;
+    if (uTsOn > .5 && code == 45 && base.g > base.r * 1.04) {   // [osn pass 2] a verdigris standing-seam roof (OSM roof:material copper): the atlas' copper, its own seams
+      c = base * bkTs(7, u, v, wear * .25);
+      return c * (1. - wear * .08 * bkF(vec2(u * .3, v * .7) + seed));
+    }
+    if (uTsOn > .5 && (code == 40 || code == 41 || code == 43)) {   // [osn detail] clay pantile / slate from the trim sheet
+      c = base * bkTs(code == 43 ? 6 : 5, u, v, wear * .3);
+      float mossT = wear * shady * smoothstep(.5, .78, bkF(vec2(u, v) * .55 + seed * 7.)) * (1. - smoothstep(0., 4.5, v) * .5);
+      c = mix(c, bkLin(vec3(.42, .46, .24)), mossT * .55);
+      return c * (1. - wear * .12 * bkF(vec2(u * .3, v * .7) + seed));
+    }
+    if (code == 40) {          // canal tiles: rounded channels down the slope`],
+];
+const TRIM_EDITS_MAIN = [   // the walls (GLSL_MAIN)
+  ['    float px = max(length(vec2(dFdx(u), dFdy(u))), length(vec2(dFdx(v), dFdy(v)))) + 1e-5;', '    gTsDu = vec2(dFdx(u), dFdy(u)); gTsDv = vec2(dFdx(v), dFdy(v)); gTsWN = vWN;   // (the trim sheet\'s footprint, outside the branches)\n    float px = max(length(vec2(dFdx(u), dFdy(u))), length(vec2(dFdx(v), dFdy(v)))) + 1e-5;'],
+  ['if (code == 1) c = base * (.95 + .1 * bkF(vec2(u, v) * .9 + seed) * det + .03);', 'if (code == 1) c = base * (.95 + .1 * bkF(vec2(u, v) * .9 + seed) * det + .03) * (uTsOn > .5 ? bkTs(3, u, v, wear * .35) : vec3(1.));'],
+  ['else if (code == 4) c = bkCourses(base, u, v, det, seed, .36, .72, .012, .16);', 'else if (code == 4) c = uTsOn > .5 ? base * bkTs(2, u, v, wear * .35) : bkCourses(base, u, v, det, seed, .36, .72, .012, .16);'],
+  ['else if (code == 5) c = bkCourses(base, u, v, det, seed, .075, .23, .006, .22);', 'else if (code == 5) c = uTsOn > .5 ? base * bkTs(1, u, v, wear * .35) : bkCourses(base, u, v, det, seed, .075, .23, .006, .22);'],
+  ];
+function trimPatched(src, edits) {
+  for (const [a, b] of edits) { if (!src.includes(a)) throw new Error(`facade trim patch: text not found: ${a.slice(0, 70)}`); src = src.replace(a, () => b); }
+  return src;
+}
+
+export function makeFacadeMaterial(uniforms = {}, opts = {}) {
+  const night = opts.night || null;   // [LV pass 3] lit windows at night (BK_NIGHT)
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .9, metalness: 0 });
   const sun = uniforms.uSunDir || { value: new THREE.Vector3(.3, .8, .2) };
   m.defines = { ...(m.defines || {}), BK_SKY: '', ...(night ? { BK_NIGHT: '' } : {}) };
@@ -482,6 +544,7 @@ export function makeFacadeMaterial(uniforms = {}, { night = null } = {}) {
     shader.uniforms.uSunDir = sun;
     if (night) shader.uniforms.uBkNight = night;
     shader.uniforms.uBkHor = SKY_REFLECT.horizon; shader.uniforms.uBkZen = SKY_REFLECT.zenith;
+    if (opts.trim) { Object.assign(shader.uniforms, trimUniforms()); shader.uniforms.uBkName = SHOP_NAME_TEX; }
     shader.vertexShader = shader.vertexShader
       .replace(anchor('#include <common>'), `#include <common>\n${GLSL_COMMON}`)
       .replace(anchor('#include <color_vertex>'), `#include <color_vertex>
@@ -492,14 +555,17 @@ export function makeFacadeMaterial(uniforms = {}, { night = null } = {}) {
       .replace(anchor('#include <worldpos_vertex>'), `#include <worldpos_vertex>
         vWP = (modelMatrix * vec4(transformed, 1.)).xyz; vWN = normalize(mat3(modelMatrix) * objectNormal);`);
     shader.fragmentShader = shader.fragmentShader
-      .replace(anchor('#include <common>'), `#include <common>\n${FACADE_GLSL}\n${GLSL_FRAG}`)
-      .replace(anchor('#include <color_fragment>'), `#include <color_fragment>\n${GLSL_MAIN}`)
+      .replace(anchor('#include <common>'), opts.trim ? `#include <common>\n${BK_TS_GLSL}\n${trimPatched(FACADE_GLSL, TRIM_EDITS_FACADE)}\n${trimPatched(GLSL_FRAG, OSN_EDITS_FRAG)}` : `#include <common>\n${FACADE_GLSL}\n${GLSL_FRAG}`)
+      .replace(anchor('#include <color_fragment>'), `#include <color_fragment>\n${opts.trim ? trimPatched(GLSL_MAIN, [...TRIM_EDITS_MAIN, ...OSN_EDITS_MAIN]) : GLSL_MAIN}`)
       .replace(anchor('#include <emissivemap_fragment>'), `#include <emissivemap_fragment>
         #ifdef BK_NIGHT
         totalEmissiveRadiance += bkGlow * uBkNight * 1.6;
         #endif`);
+    if (opts.trim) shader.fragmentShader = shader.fragmentShader
+      .replace(anchor('#include <roughnessmap_fragment>'), '#include <roughnessmap_fragment>\n if (gTsW > 0.) roughnessFactor = mix(roughnessFactor, gTsRough, gTsW);')
+      .replace(anchor('#include <normal_fragment_maps>'), '#include <normal_fragment_maps>\n if (gTsW > 0.) normal = normalize(mix(normal, gTsNv, gTsW * .85));');
   };
-  m.customProgramCacheKey = () => (night ? 'bf-building-kit-2-night' : 'bf-building-kit-2');
+  m.customProgramCacheKey = () => 'bf-building-kit-2' + (opts.trim ? '-trim3' : '') + (night ? '-night' : '');
   m.userData.buildingKit = true;
   return m;
 }

@@ -28,6 +28,7 @@ import { MeshBuilder } from '../../core/mesh-builder.js';
 import { appendKit, placeAt } from '../kit-loader.js';
 import { ALTSTADT } from './altstadt-plans.js';
 import { FAR_M } from './gates.js';
+import { reliefFor } from './relief.js';
 
 const LOD_M = [0, 260, 800];   // camera distance (m) at which each LOD takes over
 // [osn-j perf] past FAR_M (gates.js) the Rathaus, the Marktplatz's houses and the Theater are hidden by the town round
@@ -58,12 +59,12 @@ export function altstadtModels(ctx) {
   const build = (label, pieces, c) => {
     const lod = new THREE.LOD(); lod.name = label; lod.position.set(c.x, c.y, c.z);
     for (let k = 0; k < 3; k++) {
-      const B = new MeshBuilder();
+      const B = city.kitBuilder();
       for (const [name, x, y, z] of pieces) appendKit(B, kit(k ? `${name}-lod${k}` : name), placeAt(x, y, z));
       if (!B.count) continue;
       B.keepOutOf(L.inRouteTube, { whole: true });
       const g = city.own(B.geometry()); g.translate(-c.x, -c.y, -c.z); g.computeBoundingSphere();
-      const m = new THREE.Mesh(g, city.solidMaterial);
+      const m = new THREE.Mesh(g, city.kitMaterial);
       m.castShadow = m.receiveShadow = true; m.name = `${label} (lod${k})`;
       lod.addLevel(m, LOD_M[k]);
       stats.tris[k] += g.index ? g.index.count / 3 : g.attributes.position.count / 3;
@@ -90,6 +91,7 @@ export function altstadtModels(ctx) {
     const p = anchor(name), y = footY(name, p);
     replace(name, p);
     build(label, [[name, p.x, y, p.z]], { x: p.x, y, z: p.z });
+    if (city.route.scene?.heroReliefs && city.trimSheet) reliefFor(city, name, p, y, city.qualityKey);   // [osn pass 2] the baked masonry relief (relief.js)
   };
 
   return {

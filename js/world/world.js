@@ -20,6 +20,7 @@ import { loadRider } from './rider.js';
 import { PerfMonitor } from './perf.js';
 import { HAZE, AERIAL, AERIAL_COLOR, installHaze } from './toolbox/atmosphere/haze.js';
 import { vistaConfig } from './toolbox/atmosphere/vista.js';
+import { ShaderWarmer } from './toolbox/core/shader-warm.js';   // [osn-v5] scene.shaderWarm: programs for streamed-in scenery compile ahead, not at their first draw
 import { decorateRoad, frenchMarkings, germanMarkings, germanShoulder } from './toolbox/materials/road-surface.js';
 import { SURFACE, SURFACE_SUN, SURFACE_GLSL, loadSurfaceDetail, SURFACE_A, SURFACE_A_ON } from './toolbox/materials/surface-detail.js';   // [suite]
 import { denseRoad, ribbonSections, apronFades } from './road-align.js';   // [road-align] [smooth-turns] [F133]
@@ -876,6 +877,13 @@ export class World {
 
     this.sky.position.copy(this.camera.position);
     this.baked?.tick(dt);   // [baked-light]
+    // [osn-v5] scene.shaderWarm: when streamed scenery brings materials the scene has not drawn yet (the Altstadt's facade,
+    // Fachwerk and shop-name programs), compile them in the background (compileAsync: no stall) instead of at their first draw
+    if (this.baked && this.route.scene?.shaderWarm && !this.baked.preparing) {
+      this._warm ||= new ShaderWarmer(this.renderer, this.scene, this.camera, { everyS: 1.2, before: () => this.baked?.patchAll?.(),
+        target: () => { const plain = !(this.heroPost && this.qualityKey !== 'low'); return this.post?._target ? this.post._target(!plain) : null; } });
+      this._warm.tick(dt);
+    }
     if (this.baked) { this._bakeLoader(); if (this.baked.frame.kind && !this.baked.preparing) this.perf?.flag(); }   // [w2-bake] loader; frames with bake work
     if (this.baked?.preparing) return;   // [w2-bake] nothing drawn behind the loader (the bake has the GPU)
     if (this._preload && this._frames % PRELOAD_DRAW_EVERY) return;   // [phase 8] behind the loading screen: drawn now and then only

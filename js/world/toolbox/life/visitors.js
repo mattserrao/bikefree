@@ -61,7 +61,7 @@ export class Visitors {
     this.people = people;
     const n = Math.max(1, people.length);
     this.crowd = new Crowd(this.group, { uTime: uniforms.uTime, name: 'Visitors', capacity: n, nearM: quality === 'low' ? 25 : quality === 'ultra' ? 80 : quality === 'high' ? 60 : 40,
-      dogs: people.filter((p) => p.look.dog).length, strollers: people.filter((p) => p.look.stroller).length });
+      shadows: config.shadows !== false, dogs: people.filter((p) => p.look.dog).length, strollers: people.filter((p) => p.look.stroller).length });
     this._place(null, 0, true);
   }
 
