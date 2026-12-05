@@ -42,8 +42,9 @@ from PIL import Image
 CELL, GUT = 256, 4
 CORE = CELL - 2 * GUT
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'textures', 'src')
-NAMES = ['granite', 'lichen', 'sandstone', 'limewash', 'slate', 'sootbrick', 'ashlar', 'timber', 'cobble', 'sett', 'gravel', 'deck', 'iron', 'windows', 'boat', 'cliff']
-TILE_M = [2.0, 2.0, 4.0, 2.5, 1.2, 1.5, 2.0, 1.0, 1.5, 1.2, 1.5, 2.0, 1.0, 4.0, 1.0, 6.0]
+NAMES = ['granite', 'lichen', 'sandstone', 'limewash', 'slate', 'sootbrick', 'ashlar', 'timber', 'cobble', 'sett', 'gravel', 'deck', 'iron', 'windows', 'boat', 'cliff', 'glass', 'sand', 'turf', 'foam']
+TILE_M = [2.0, 2.0, 6.0, 2.5, 1.2, 1.5, 2.0, 1.0, 1.5, 1.2, 1.5, 2.0, 1.0, 4.0, 1.0, 6.0, 1.0, 3.0, 2.0, 4.0]
+ROWS = 5   # [pass 2] 4 columns x 5 rows: 1024 x 1280 (slot 16 is lit glazing's id, no cell)
 N = CORE
 
 
@@ -142,26 +143,24 @@ def granite(rng, lichen=False):
 
 
 def sandstone(rng):
-    # beds: random thicknesses summing to the tile height; a bed's hardness sets its tone and how far it stands proud
-    y = np.mgrid[0:N, 0:N][0]
-    th = rng.random(14) * .8 + .35; th = th / th.sum() * N
-    edges = np.concatenate([[0], np.cumsum(th)]); bed = np.zeros((N, N), int)
-    wob = (noise(rng, 6, 1, octaves=3) - .5) * 9 + (noise(rng, 2, 1, octaves=2) - .5) * 14
-    yy = (y + wob) % N
-    for i in range(14): bed = np.where((yy >= edges[i]) & (yy < edges[i + 1]), i, bed)
-    hard = rng.random(14); tone = rng.random(14)
-    local = (yy - edges[bed]) / th[bed]
-    run = noise(rng, 34, 1.4, octaves=3)                     # erosion runnels: narrow, long in y
-    soft = 1 - hard[bed]
-    carve = np.clip((run - .4) * 3, 0, 1) * soft
-    h = .35 + .5 * hard[bed] - carve * .5 + (np.clip(local * 5, 0, 1) - np.clip((local - .85) * 7, 0, 1)) * .06 * soft
-    h -= (1 - np.clip(local * 14, 0, 1)) * .22 * hard[bed]      # the lip of a hard bed's foot, a dark shadow line
-    base = mix3([.5, .31, .18], [.69, .5, .34], tone[bed] * .8 + noise(rng, 5, octaves=3) * .2)
-    base = mix3(base, [.74, .66, .54], (hard[bed] > .75) * .35)        # pale quartz-rich beds
-    col = base * (.9 + .2 * noise(rng, 70, octaves=2))[..., None]
-    col *= (1 - .38 * np.clip((noise(rng, 22, 1.2, octaves=2) - .55) * 5, 0, 1) * (.4 + .6 * soft))[..., None]   # desert-varnish streaks
-    col *= (1 - .3 * carve)[..., None]
-    return col, np.clip(h, 0, 1), .88 - .06 * hard[bed], 7.
+    # [pass 2] the pillars' rock GRAIN, not their strata: pass 1's cell carried beds and runnels that repeated every tile and read as
+    # plaid on a 500 m column (the strata are now the geometry's and the shader's, noise-driven). Fine quartz grain, honeycomb
+    # weathering pits (tafoni), faint slanted cross-laminae, a few hairline cracks, mottling — nothing periodic that the eye can count.
+    grain = noise(rng, 110, octaves=2); mid = noise(rng, 26, octaves=3); blot = noise(rng, 5, octaves=4)
+    f1, f2, idm = vor(rng, 11, 11, .95)
+    wall = np.clip((f2 - f1) * 4.0, 0, 1)                         # the pit walls: ridges between cavities
+    pit = (1 - wall) * np.clip((noise(rng, 4, octaves=3) - .5) * 2.2, 0, 1) * .6   # cavities only in patches, shallow
+    wy = (noise(rng, 5, 3, octaves=3) - .5) * 6
+    y, x = np.mgrid[0:N, 0:N] / N
+    lam = .5 + .5 * np.sin((y * 38 + x * 9 + wy) * 2 * np.pi / 1.0)   # slanted laminae (integer cycles: periodic enough over the tile)
+    lam = np.sin((np.round(y * 19) * 0 + y * 19 + np.round(x * 4) * 0 + x * 4 + wy * .3) * 2 * np.pi) * .5 + .5
+    f3, f4, _ = vor(rng, 3, 3, .95)
+    crack = np.clip(1 - (f4 - f3) * 28, 0, 1) * np.clip((noise(rng, 3, octaves=2) - .7) * 6, 0, 1) * .5
+    h = .55 + .18 * grain + .12 * mid - .38 * pit + .1 * wall * (1 - pit) + .05 * lam - .3 * crack
+    tone = .9 + .2 * grain + .22 * (blot - .5) + .06 * (lam - .5)
+    base = mix3([.56, .38, .25], [.7, .53, .38], blot * .7 + idm * .3)
+    col = base * tone[..., None] * (1 - .4 * pit - .25 * crack)[..., None]
+    return col, np.clip(h, 0, 1), .9 - .05 * grain, 6.
 
 
 def limewash(rng):
@@ -327,18 +326,108 @@ def boat(rng):
     return col, np.clip(h, 0, 1), .62 + .2 * wear, 4.
 
 
+def course_blocks(rng, nrows=6, jit=.5):
+    """Irregular coursed blocks (periodic): per-row heights and per-row column breaks, joints wandering a little. Returns (inside 0..1
+    with a rounded edge, block id 0..1, signed distance to the nearest joint in px)."""
+    y, x = np.mgrid[0:N, 0:N].astype(float)
+    wob_y = (noise(rng, 3, 1, octaves=3) - .5) * N * .06 + (noise(rng, 9, 1, octaves=2) - .5) * N * .02
+    yy = (y + wob_y) % N
+    th = rng.random(nrows) + .55; th = th / th.sum() * N
+    edges = np.concatenate([[0], np.cumsum(th)])
+    row = np.zeros((N, N), int)
+    for i in range(nrows): row = np.where((yy >= edges[i]) & (yy < edges[i + 1]), i, row)
+    dy = np.minimum(yy - edges[row], edges[row + 1] - yy)
+    bid = np.zeros((N, N)); dx = np.full((N, N), 1e9)
+    for i in range(nrows):
+        nc = int(rng.integers(2, 5)); w = rng.random(nc) + .6; w = w / w.sum() * N
+        ce = np.concatenate([[0], np.cumsum(w)]) + rng.random() * N
+        wob_x = (noise(rng, 1, 4, octaves=2) - .5) * N * .04
+        xx = (x + wob_x) % N
+        xx2 = (xx - ce[0]) % N
+        ce0 = ce - ce[0]
+        m = row == i
+        for k in range(nc):
+            sel = m & (xx2 >= ce0[k]) & (xx2 < ce0[k + 1])
+            bid = np.where(sel, rng.random(), bid)
+            dx = np.where(sel, np.minimum(xx2 - ce0[k], ce0[k + 1] - xx2), dx)
+    d = np.minimum(dy, dx)
+    return d, bid
+
+
 def cliff(rng):
-    f1, f2, idm = vor(rng, 3, 4, .9)
-    edge = np.clip((f2 - f1) * 5, 0, 1)
-    grain = noise(rng, 50, octaves=3); big = noise(rng, 3, 4, octaves=4); mid = noise(rng, 14, octaves=4)
-    streak = np.clip((noise(rng, 14, 2, octaves=3) - .5) * 3, 0, 1)
-    h = (.45 + .25 * big + .2 * mid + .08 * grain) * (.5 + .5 * edge) + .1
-    base = mix3([.22, .215, .21], [.4, .39, .375], big * .6 + idm * .4)
-    col = base * (.85 + .25 * grain)[..., None] * (1 - .35 * streak[..., None]) * (.55 + .45 * edge)[..., None]
+    # [pass 2] jointed granite, not crazy paving (pass 1's Voronoi cells): sheeting joints in irregular courses, vertical joints that
+    # break each course differently, the blocks' edges rounded and weathered, tafoni pits, rain streaks and pale lichen crusts
+    d, bid = course_blocks(rng, 6)
+    grain = noise(rng, 60, octaves=3); big = noise(rng, 3, 3, octaves=4); mid = noise(rng, 12, octaves=4)
+    edge = np.clip(d / 7., 0, 1)                      # 0 in the joint, 1 on the face (7 px ~ 16 cm of the 6 m tile)
+    round_ = edge ** .55
+    f1, f2, _ = vor(rng, 16, 16, .9)
+    pit = (1 - np.clip((f2 - f1) * 3, 0, 1)) * np.clip((noise(rng, 5, octaves=3) - .6) * 2.5, 0, 1) * .6
+    streak = np.clip((noise(rng, 16, 2, octaves=3) - .5) * 3, 0, 1)
+    h = (.45 + .22 * round_ + .12 * mid + .06 * grain - .22 * pit) * (.35 + .65 * np.clip(edge * 2, 0, 1))
+    base = mix3([.24, .235, .23], [.42, .41, .39], bid * .5 + big * .35 + mid * .15)
+    col = base * (.86 + .25 * grain)[..., None] * (1 - .3 * streak[..., None]) * (.28 + .72 * np.clip(edge * 1.6, 0, 1))[..., None]
+    lich = np.clip((noise(rng, 7, octaves=4) - .62) * 5, 0, 1) * (edge > .3)
+    col = col * (1 - lich[..., None] * .5) + mix3([.38, .4, .3], [.5, .5, .38], mid) * (lich * .5)[..., None]
+    col *= (1 - .3 * pit)[..., None]
     return col, np.clip(h, 0, 1), .9, 6.5
 
 
-CELLS = [lambda r: granite(r), lambda r: granite(r, True), sandstone, limewash, slate, sootbrick, ashlar, timber, cobble, sett, gravel, deck, iron, windows, boat, cliff]
+def sand(rng):
+    # [pass 2] the gorge floor's sand (3 m): wind ripples that wander and fork, grit, a few shell flecks and pebbles
+    y, x = np.mgrid[0:N, 0:N] / N
+    w1 = (noise(rng, 4, 4, octaves=3) - .5) * 1.4
+    rip = np.sin((y * 11 + x * 3 + w1) * 2 * np.pi) * .5 + .5
+    rip2 = np.sin((y * 5 - x * 7 + w1 * 1.5) * 2 * np.pi) * .5 + .5
+    grain = noise(rng, 120, octaves=2); mid = noise(rng, 18, octaves=3); blot = noise(rng, 4, octaves=3)
+    fleck = (rng.random((N, N)) > .985).astype(float)
+    peb = np.clip((noise(rng, 40, octaves=1) - .86) * 14, 0, 1) * .6
+    h = .5 + .3 * rip * (.6 + .4 * blot) + .12 * rip2 + .08 * grain + .25 * peb
+    col = mix3([.5, .42, .28], [.64, .55, .38], blot * .6 + mid * .4) * (.9 + .16 * grain + .12 * (rip - .5))[..., None]
+    col = col * (1 - fleck[..., None] * .25) + np.array([.72, .68, .6]) * (fleck * .25)[..., None]
+    col = col * (1 - peb[..., None] * .4) + np.array([.34, .31, .27]) * (peb * .4)[..., None]
+    return col, np.clip(h, 0, 1), .96, 4.
+
+
+def turf(rng):
+    # [pass 2] short coastal grass (2 m): thousands of blade strokes leaning every way, tussocks, bare flecks, a few clover and daisy dots
+    nstroke = 5200
+    acc = np.zeros((N, N)); tone = np.zeros((N, N)); cnt = np.zeros((N, N)) + 1e-3
+    px, py = rng.random(nstroke) * N, rng.random(nstroke) * N
+    ang = (rng.random(nstroke) - .5) * 2.2 + np.pi / 2; ln = 5 + rng.random(nstroke) * 11
+    tn = rng.random(nstroke)
+    for t in np.linspace(0, 1, 10):
+        xs = ((px + np.cos(ang) * ln * t).astype(int)) % N; ys = ((py + np.sin(ang) * ln * t).astype(int)) % N
+        np.add.at(acc, (ys, xs), 1.0 - t * .5); np.add.at(tone, (ys, xs), tn); np.add.at(cnt, (ys, xs), 1)
+    acc = blur(acc, 1); tone = blur(tone / cnt, 1)
+    tuss = noise(rng, 8, octaves=4); patch = noise(rng, 3, octaves=3)
+    bare = np.clip((noise(rng, 14, octaves=3) - .72) * 8, 0, 1)
+    dots = (rng.random((N, N)) > .9993).astype(float); dots = blur(dots, 1) * 9
+    h = .35 + .4 * np.clip(acc / (acc.max() + 1e-6) * 1.8, 0, 1) + .2 * tuss
+    base = mix3([.1, .17, .05], [.26, .36, .1], tone * .6 + tuss * .4) * (.8 + .4 * np.clip(acc / (acc.mean() * 2 + 1e-6), 0, 1))[..., None]
+    base = base * (1 - .28 * np.clip((patch - .5) * 5, 0, 1)[..., None])
+    col = base * (1 - bare[..., None] * .5) + np.array([.3, .25, .15]) * (bare * .5)[..., None]
+    col = col * (1 - np.clip(dots, 0, 1)[..., None]) + np.array([.8, .78, .7]) * np.clip(dots, 0, 1)[..., None] * .8
+    return col, np.clip(h, 0, 1), .92, 4.5
+
+
+def foam(rng):
+    # [pass 2] surf foam (4 m, scrolled in the shader): a lacy network of bubble walls over a soft patchy body — 0..1 coverage in luminance
+    f1, f2, _ = vor(rng, 15, 15, .95)
+    g1, g2, _ = vor(rng, 34, 34, .95)
+    lace = np.clip(1 - (f2 - f1) * 7, 0, 1) * .7 + np.clip(1 - (g2 - g1) * 9, 0, 1) * .45
+    body = noise(rng, 6, octaves=4)
+    cov = np.clip(.15 + .8 * body + .45 * lace - .35, 0, 1)
+    col = np.repeat(cov[..., None], 3, -1) * np.array([.92, .96, 1.0]) + .02
+    return col, np.clip(cov, 0, 1), np.full_like(cov, .35), 2.
+
+
+def unused(rng):
+    z = np.full((N, N), .5)
+    return np.full((N, N, 3), .2), z, np.full((N, N), .9), 1.
+
+
+CELLS = [lambda r: granite(r), lambda r: granite(r, True), sandstone, limewash, slate, sootbrick, ashlar, timber, cobble, sett, gravel, deck, iron, windows, boat, cliff, unused, sand, turf, foam]
 
 
 def pad(a):
@@ -386,7 +475,8 @@ def distance_maps():
 def main():
     os.makedirs(OUT, exist_ok=True)
     distance_maps()
-    alb = np.zeros((1024, 1024, 4)); nra = np.zeros((1024, 1024, 4)); lite = np.zeros((1024, 1024, 4))
+    H = CELL * ROWS
+    alb = np.zeros((H, 1024, 4)); nra = np.zeros((H, 1024, 4)); lite = np.zeros((H, 1024, 4))
     means = []
     for k, f in enumerate(CELLS):
         rng = np.random.default_rng(1200 + k * 17)
@@ -406,7 +496,7 @@ def main():
         print(f'  cell {k:2d} {NAMES[k]:10s} mean {mean_col.round(3)}')
     for name, arr in (('lv-trim-albedo', alb), ('lv-trim-nra', nra), ('lv-trimlite', lite)):
         Image.fromarray((np.clip(arr, 0, 1) * 255 + .5).astype(np.uint8), 'RGBA').save(os.path.join(OUT, f'{name}.png'), optimize=True)
-    json.dump({'cells': NAMES, 'tileM': TILE_M, 'cell': CELL, 'gutter': GUT, 'mean': means}, open(os.path.join(OUT, 'lv-trim.json'), 'w'))
+    json.dump({'cells': NAMES, 'tileM': TILE_M, 'cell': CELL, 'gutter': GUT, 'rows': ROWS, 'mean': means}, open(os.path.join(OUT, 'lv-trim.json'), 'w'))
     print('wrote', os.path.abspath(OUT))
 
 

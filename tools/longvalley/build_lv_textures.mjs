@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Long Valley's trim sheet, encoded (tools/longvalley/make_trims.py writes the PNGs under textures/src):
-//   lv-trimlite   (Balanced, High)  UASTC + zstd, 1024 px: ONE read — normal x,y · detail luminance · roughness
+//   lv-trimlite   (Balanced, High)  UASTC + zstd, 1024 x 1280 px (4 x 5 cells): ONE read — normal x,y · detail luminance · roughness
 //   lv-trim-albedo (Ultra, lazily)  ETC1S, 1024 px: sRGB colour, A = height
 //   lv-trim-nra   (Ultra, lazily)   UASTC + zstd, 1024 px: normal x,y · roughness · AO
 // Writes textures/ktx2/lv-*.ktx2 and textures/ktx2/manifest-longvalley.json (files with bytes and GPU bytes, the cells'
@@ -35,7 +35,7 @@ for (const j of JOBS) {
     ? { imageDecoder: decode, isUASTC: true, needSupercompression: true, uastcLDRQualityLevel: 2, enableRDO: true, rdoQualityLevel: 2, generateMipmap: true, isSetKTX2SRGBTransferFunc: false, isPerceptual: false, isNormalMap: false }
     : { imageDecoder: decode, isUASTC: false, qualityLevel: 160, compressionLevel: 2, generateMipmap: true, isSetKTX2SRGBTransferFunc: j.srgb, isPerceptual: true });
   await writeFile(join(OUT, `${j.name}.ktx2`), ktx);
-  files[j.name] = { file: `textures/ktx2/${j.name}.ktx2`, tier: j.tier, bytes: ktx.byteLength, gpuBytes: Math.round((j.w || 1024) * (j.h || 1024) * 4 / 3) };   // (RGBA at 8 bpp, with its mips)
+  files[j.name] = { file: `textures/ktx2/${j.name}.ktx2`, tier: j.tier, bytes: ktx.byteLength, gpuBytes: Math.round((j.w || 1024) * (j.h || 1280) * 4 / 3) };   // (RGBA at 8 bpp, with its mips)
   console.log(`${j.name.padEnd(18)} ${(ktx.byteLength / 1024).toFixed(0).padStart(6)} KB  ${((Date.now() - t0) / 1000).toFixed(1)} s`);
 }
 await writeFile(join(OUT, 'manifest-longvalley.json'), JSON.stringify({ ...meta, files }, null, 1) + '\n');

@@ -1,7 +1,7 @@
 // Toolbox: Long Valley's trim sheet (Project doc claude/long-valley-plan.md §4, built 4 Dec 2026; user: "full PBR texture sets
 // on the Ultra tier only", the other tiers cheap — about one trim-sheet read a surface, the pixel-reads work of v0.17.14 kept).
 //
-// One 1024 px atlas of sixteen 256 px cells (tools/longvalley/make_trims.py: granite, lichen, sandstone strata, lime-wash,
+// One 1024 x 1280 atlas of twenty 256 px cells (tools/longvalley/make_trims.py: granite, lichen, sandstone strata, lime-wash,
 // slate, soot brick, ashlar, timber, cobble, sett, gravel, deck, iron, windows, boat clinker, cliff), baked procedurally and
 // encoded to KTX2 (tools/longvalley/build_lv_textures.mjs, textures/ktx2/manifest-longvalley.json):
 //   Balanced, High   lv-trimlite   ONE read: normal x,y · detail luminance (the cell's mean = 0.5) · roughness
@@ -21,12 +21,14 @@ import * as THREE from '../../../../vendor/three.js';
 import { anchor } from '../core/shader-patch.js';
 import { ktx2Tools } from './pbr-sets.js';
 
-export const TRIM_CELLS = ['granite', 'lichen', 'sandstone', 'limewash', 'slate', 'sootbrick', 'ashlar', 'timber', 'cobble', 'sett', 'gravel', 'deck', 'iron', 'windows', 'boat', 'cliff'];
+export const TRIM_CELLS = ['granite', 'lichen', 'sandstone', 'limewash', 'slate', 'sootbrick', 'ashlar', 'timber', 'cobble', 'sett', 'gravel', 'deck', 'iron', 'windows', 'boat', 'cliff', 'glass', 'sand', 'turf', 'foam'];
 /** The cell + 1 of a trim name (0: none). */
 export const trimId = (name) => (name === 'glass' ? GLASS : TRIM_CELLS.indexOf(name) + 1);
 /** The id of lit glazing (no cell: dark glass by day, a warm pane at night — a kit's window boxes, a lantern's lens). */
 export const GLASS = 17;
-export const TILE_M = [2.0, 2.0, 4.0, 2.5, 1.2, 1.5, 2.0, 1.0, 1.5, 1.2, 1.5, 2.0, 1.0, 4.0, 1.0, 6.0];
+export const TILE_M = [2.0, 2.0, 6.0, 2.5, 1.2, 1.5, 2.0, 1.0, 1.5, 1.2, 1.5, 2.0, 1.0, 4.0, 1.0, 6.0, 1.0, 3.0, 2.0, 4.0];
+/** [pass 2] The sheet is 4 x 5 cells (1024 x 1280): slot 16 is the glazing's id (no cell), 17 sand, 18 turf, 19 foam. */
+export const N_CELLS = 20, GLASS_CELL = 16;
 const BASE = new URL('../../../../', import.meta.url);
 const NONE = -1000;
 
@@ -37,7 +39,7 @@ export const TRIM = {
   lite: { value: neutral([128, 128, 128, 200], false) },
   albedo: { value: neutral([128, 128, 128, 255], true) },
   nra: { value: neutral([128, 128, 255, 255], false) },
-  mean: { value: Array.from({ length: 16 }, () => new THREE.Vector3(.2, .2, .2)) },
+  mean: { value: Array.from({ length: 20 }, () => new THREE.Vector3(.2, .2, .2)) },
   tile: { value: Float32Array.from(TILE_M) },
   cloud: { value: neutral([128, 128, 128, 128], false) },   // the distance: the cloud sea's octaves and the horizon ring's ranges (level 1+)
   ridge: { value: neutral([0, 0, 0, 255], false) },
@@ -49,12 +51,28 @@ export const trimUniforms = () => ({ uTrimLevel: TRIM.level, uTrimLite: TRIM.lit
 let manifestP = null, litePromise = null, ultraPromise = null;
 const manifest = () => (manifestP ||= fetch(new URL('textures/ktx2/manifest-longvalley.json', BASE)).then((r) => (r.ok ? r.json() : null)).catch(() => null));
 
+let users = 0;
+const tex = () => [TRIM.lite, TRIM.albedo, TRIM.nra, TRIM.cloud, TRIM.ridge];
+const NEUTRAL = () => ({ lite: neutral([128, 128, 128, 200], false), albedo: neutral([128, 128, 128, 255], true), nra: neutral([128, 128, 255, 255], false) });
+/** Drop Ultra's two sets (a step down to Balanced or High in the same page): level 1, the base's fade reach, the memory back. */
+function dropUltra() {
+  if (TRIM.level.value > 1) TRIM.level.value = 1;
+  TRIM.fade.value.set(45, 210);
+  const a = TRIM.albedo.value, n = TRIM.nra.value, z = NEUTRAL();
+  TRIM.albedo.value = z.albedo; TRIM.nra.value = z.nra;
+  if (a?.dispose) a.dispose(); if (n?.dispose) n.dispose();
+  ultraPromise = null;
+}
 /**
  * Load the sheet for a renderer. The base (lite) first — TRIM.level 1; with ultra, the albedo and normal sets after it, a
  * moment later (`delayMs`: the first frames aren't made to wait) — TRIM.level 2. Not called on Light (phones): the sheet
- * stays at level 0 and the shaders read nothing.
+ * stays at level 0 and the shaders read nothing. [4 Dec, pass 2] Called again at a LOWER tier in the same page (the quality
+ * menu), it steps back: Ultra's sets are released and the level, the fade reach and the reads go back to the base's; every
+ * call counts a user, releaseTrim() (the world's disposal) gives it back — the last one frees the textures.
  */
 export function loadTrimSheet(renderer, { ultra = false, delayMs = 2500 } = {}) {
+  users++;
+  if (!ultra && (ultraPromise || TRIM.level.value > 1)) dropUltra();
   const prep = (t, srgb) => ktx2Tools.prep(t, srgb, renderer);
   litePromise ||= manifest().then(async (m) => {
     if (!m) return false;
@@ -71,17 +89,30 @@ export function loadTrimSheet(renderer, { ultra = false, delayMs = 2500 } = {}) 
     return true;
   }).catch(() => false);
   if (ultra) ultraPromise ||= litePromise.then((ok) => (ok ? new Promise((res) => setTimeout(res, delayMs)) : false)).then(async (ok) => {
-    if (ok === false) return false;
+    if (ok === false || !ultraPromise) return false;   // (a step down while it waited: nothing loaded)
     const m = await manifest(), { loader } = ktx2Tools.loaderFor(renderer);
     const [a, n] = await Promise.all([loader.loadAsync(new URL(m.files['lv-trim-albedo'].file, BASE).href), loader.loadAsync(new URL(m.files['lv-trim-nra'].file, BASE).href)]);
+    if (!ultraPromise) { a.dispose(); n.dispose(); return false; }
     TRIM.albedo.value = prep(a, true); TRIM.nra.value = prep(n, false);
     TRIM.fade.value.set(70, 300); TRIM.level.value = 2;
     return true;
   }).catch(() => false);
   return litePromise;
 }
+/** A world's disposal: the last user frees the sheet's textures and the shaders go back to plain (the next world loads its own tier). */
+export function releaseTrim() {
+  users = Math.max(0, users - 1);
+  if (users > 0) return;
+  resetTrim();
+  const keep = new Set();
+  for (const t of tex()) { const v = t.value; if (v?.dispose && !keep.has(v)) { keep.add(v); v.dispose(); } }
+  const z = NEUTRAL();
+  TRIM.lite.value = z.lite; TRIM.albedo.value = z.albedo; TRIM.nra.value = z.nra;
+  TRIM.cloud.value = neutral([128, 128, 128, 128], false); TRIM.ridge.value = neutral([0, 0, 0, 255], false);
+  litePromise = ultraPromise = null;
+}
 /** Back to plain (a world's disposal, or a switch to Light). */
-export function resetTrim() { TRIM.level.value = 0; TRIM.dist.value = 0; }
+export function resetTrim() { TRIM.level.value = 0; TRIM.dist.value = 0; TRIM.fade.value.set(45, 210); }
 
 /**
  * GLSL: the sheet's sample at a cell for a UV in metres (and its screen derivatives, taken by the caller outside any branch).
@@ -89,16 +120,18 @@ export function resetTrim() { TRIM.level.value = 0; TRIM.dist.value = 0; }
  * the cell's 8-texel mip so a bilinear read never reaches the neighbour. One read on the base levels, two on Ultra.
  */
 export const TRIM_GLSL = /* glsl */`
-  uniform float uTrimLevel; uniform sampler2D uTrimLite, uTrimAlb, uTrimNra; uniform vec3 uTrimMean[16]; uniform float uTrimTile[16]; uniform vec2 uTrimFade;
+  uniform float uTrimLevel; uniform sampler2D uTrimLite, uTrimAlb, uTrimNra; uniform vec3 uTrimMean[20]; uniform float uTrimTile[20]; uniform vec2 uTrimFade;
   struct BfTrim { vec3 mul; vec2 nxy; float rough; float ao; float pane; };
   BfTrim bfTrimReadCap(int cell, vec2 uvM, vec2 dux, vec2 duy, float capTexels) {
     BfTrim o;
     float tile = uTrimTile[cell];
-    vec2 org = vec2(float(cell - (cell / 4) * 4), float(cell / 4)) * .25;
-    vec2 auv = org + (4. + fract(uvM / tile) * 248.) / 1024.;
-    vec2 gx = dux / tile * (248. / 1024.), gy = duy / tile * (248. / 1024.);
-    float gl = max(length(gx), length(gy)), cap = capTexels / 1024.;
-    if (gl > cap) { gx *= cap / gl; gy *= cap / gl; }
+    vec2 org = vec2(float(cell - (cell / 4) * 4) * .25, float(cell / 4) * .2);
+    const vec2 SZ = vec2(1024., 1280.);
+    vec2 auv = org + (4. + fract(uvM / tile) * 248.) / SZ;
+    vec2 gx = dux / tile * (248. / SZ), gy = duy / tile * (248. / SZ);
+    // the footprint in texels, capped at capTexels (the gutter is 4 px: past ~4 texels a bilinear read reaches the next cell)
+    float gl = max(length(gx * SZ), length(gy * SZ));
+    if (gl > capTexels) { gx *= capTexels / gl; gy *= capTexels / gl; }
     if (uTrimLevel > 1.5) {
       vec4 a = textureGrad(uTrimAlb, auv, gx, gy), r = textureGrad(uTrimNra, auv, gx, gy);
       o.mul = clamp(a.rgb / uTrimMean[cell], vec3(.25), vec3(2.6)); o.nxy = r.rg * 2. - 1.; o.rough = r.b; o.ao = r.a; o.pane = 1. - smoothstep(.1, .22, a.a);
@@ -109,6 +142,8 @@ export const TRIM_GLSL = /* glsl */`
     return o;
   }
   BfTrim bfTrimRead(int cell, vec2 uvM, vec2 dux, vec2 duy) { return bfTrimReadCap(cell, uvM, dux, duy, 6.); }
+  /** the read's texel footprint (for a caller that fades its effect where the read would alias) */
+  float bfTrimFoot(int cell, vec2 dux, vec2 duy) { float tile = uTrimTile[cell]; const vec2 SZ = vec2(1024., 1280.); return max(length(dux / tile * (248. / SZ) * SZ), length(duy / tile * (248. / SZ) * SZ)); }
   vec3 bfTrimNormal(vec3 normal, vec3 dpx, vec3 dpy, vec2 dux, vec2 duy, vec2 nxy, float k) {
     vec3 dp2perp = cross(dpy, normal), dp1perp = cross(normal, dpx);
     vec3 T = dp2perp * dux.x + dp1perp * duy.x, B = dp2perp * dux.y + dp1perp * duy.y;
@@ -141,8 +176,8 @@ export function trimMaterial(base, night) {
         //  taken before any branch)
         int cell = int(vTrimI.x + .5) - 1;
         vec3 dpx = dFdx(-vViewPosition), dpy = dFdy(-vViewPosition); vec2 dux = dFdx(vTUV), duy = dFdy(vTUV);
-        float k = (cell >= 0 && cell < 16 && uTrimLevel > .5) ? 1. - smoothstep(uTrimFade.x, uTrimFade.y, length(vViewPosition)) : 0.;
-        if (cell > 15 && uTrimLevel > .5) {
+        float k = (cell >= 0 && cell < 20 && cell != 16 && uTrimLevel > .5) ? 1. - smoothstep(uTrimFade.x, uTrimFade.y, length(vViewPosition)) : 0.;
+        if (cell == 16 && uTrimLevel > .5) {
           // lit glazing: dark glass by day; at night about two panes in three glow (a hash of the pane's place)
           vec2 gp = floor(vTUV * .7); vec3 gq = fract(vec3(gp.xyx) * .1031); gq += dot(gq, gq.yzx + 33.33); float gh = fract((gq.x + gq.y) * gq.z);
           diffuseColor.rgb *= .35; roughnessFactor = .12; totalEmissiveRadiance += vec3(1., .74, .4) * step(.34, gh) * (.7 + .5 * gh) * uTrimNight * 1.5;
@@ -225,19 +260,38 @@ const chain = (m, key, frag) => {
  * asphalt's shader as it was. (Cobbles at 600 m of 7 %: the sun rakes across them, and the normal map is what shows it.)
  */
 export function trimRoadMaterial(m) {
-  return chain(m, 'lv-trim-road-1', `
+  // [4 Dec, pass 2] The cell's colour goes in where the procedural pattern's was — before the paint, the cloud's shadow and the
+  // surface detail are laid over it (pass 1 set diffuseColor after them: the edge lines and the cloud shadows were wiped within
+  // 58 m and the lines popped in at 16–58 m) — and its relief and roughness after the normal map, from the same read.
+  const prev = m.onBeforeCompile, pk = m.customProgramCacheKey();
+  m.onBeforeCompile = (shader, r) => {
+    prev?.call(m, shader, r);
+    Object.assign(shader.uniforms, trimUniforms());
+    shader.fragmentShader = shader.fragmentShader
+      .replace(anchor('#include <common>'), `#include <common>\n${TRIM_GLSL}\nfloat bfRdK = 0.; vec2 bfRdN = vec2(0.); float bfRdR = .85; vec2 bfRdDX = vec2(0.), bfRdDY = vec2(0.);`)
+      .replace(anchor('#ifdef SHADERPAINT'), `        {
+          float pcT = floor((vRd.x + .25) / 64.); int sfT = int(vRd.x + .25 - pcT * 64.);
+          vec2 uvT = vGW.xz, dux = dFdx(uvT), duy = dFdy(uvT); bfRdDX = dux; bfRdDY = duy;
+          float kT = ((sfT == 2 || sfT == 4) && uTrimLevel > .5) ? 1. - smoothstep(16., 58., length(vViewPosition)) : 0.;
+          if (kT > 0.) {
+            BfTrim t = bfTrimRead(sfT == 2 ? 8 : 9, uvT, dux, duy);
+            vec3 base = sfT == 2 ? vec3(.16, .145, .125) : vec3(.2, .19, .18);
+            c = mix(c, base * t.mul * mix(1., t.ao, .8), kT * .92);
+            bfRdK = kT; bfRdN = t.nxy; bfRdR = t.rough;
+          }
+        }
+        #ifdef SHADERPAINT`)
+      .replace(anchor('#include <normal_fragment_maps>'), `#include <normal_fragment_maps>
       {
-        float pcT = floor((vRd.x + .25) / 64.); int sfT = int(vRd.x + .25 - pcT * 64.);
-        vec3 dpx = dFdx(-vViewPosition), dpy = dFdy(-vViewPosition); vec2 uvT = vGW.xz, dux = dFdx(uvT), duy = dFdy(uvT);
-        float kT = ((sfT == 2 || sfT == 4) && uTrimLevel > .5) ? 1. - smoothstep(16., 58., length(vViewPosition)) : 0.;
-        if (kT > 0.) {
-          BfTrim t = bfTrimRead(sfT == 2 ? 8 : 9, uvT, dux, duy);
-          vec3 base = sfT == 2 ? vec3(.16, .145, .125) : vec3(.2, .19, .18);
-          diffuseColor.rgb = mix(diffuseColor.rgb, base * t.mul * mix(1., t.ao, .8), kT * .92);
-          roughnessFactor = mix(roughnessFactor, t.rough, kT * .8);
-          normal = bfTrimNormal(normal, dpx, dpy, dux, duy, t.nxy, kT);
+        vec3 dpxT = dFdx(-vViewPosition), dpyT = dFdy(-vViewPosition);
+        if (bfRdK > 0.) {
+          roughnessFactor = mix(roughnessFactor, bfRdR, bfRdK * .8);
+          normal = bfTrimNormal(normal, dpxT, dpyT, bfRdDX, bfRdDY, bfRdN, bfRdK);
         }
       }`);
+  };
+  m.customProgramCacheKey = () => `${pk}|lv-trim-road-2`;
+  return m;
 }
 
 /** The ways' sides (shoulders, verges' bare edges: sideMaterial) with the gravel cell where the colour isn't green, within ~38 m. */

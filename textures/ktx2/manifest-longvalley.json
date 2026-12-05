@@ -15,12 +15,16 @@
   "iron",
   "windows",
   "boat",
-  "cliff"
+  "cliff",
+  "glass",
+  "sand",
+  "turf",
+  "foam"
  ],
  "tileM": [
   2,
   2,
-  4,
+  6,
   2.5,
   1.2,
   1.5,
@@ -33,10 +37,15 @@
   1,
   4,
   1,
-  6
+  6,
+  1,
+  3,
+  2,
+  4
  ],
  "cell": 256,
  "gutter": 4,
+ "rows": 5,
  "mean": [
   [
    0.3371,
@@ -49,9 +58,9 @@
    0.3052
   ],
   [
-   0.5383,
-   0.3808,
-   0.255
+   0.6229,
+   0.4489,
+   0.3103
   ],
   [
    0.7782,
@@ -114,29 +123,49 @@
    0.4721
   ],
   [
-   0.2619,
-   0.2556,
-   0.2471
+   0.2821,
+   0.2762,
+   0.2636
+  ],
+  [
+   0.2,
+   0.2,
+   0.2
+  ],
+  [
+   0.5568,
+   0.4742,
+   0.3236
+  ],
+  [
+   0.1386,
+   0.2049,
+   0.0616
+  ],
+  [
+   0.2719,
+   0.2828,
+   0.2938
   ]
  ],
  "files": {
   "lv-trimlite": {
    "file": "textures/ktx2/lv-trimlite.ktx2",
    "tier": "base",
-   "bytes": 1005303,
-   "gpuBytes": 1398101
+   "bytes": 1241888,
+   "gpuBytes": 1747627
   },
   "lv-trim-albedo": {
    "file": "textures/ktx2/lv-trim-albedo.ktx2",
    "tier": "ultra",
-   "bytes": 316615,
-   "gpuBytes": 1398101
+   "bytes": 391025,
+   "gpuBytes": 1747627
   },
   "lv-trim-nra": {
    "file": "textures/ktx2/lv-trim-nra.ktx2",
    "tier": "ultra",
-   "bytes": 973296,
-   "gpuBytes": 1398101
+   "bytes": 1216042,
+   "gpuBytes": 1747627
   },
   "lv-cloud": {
    "file": "textures/ktx2/lv-cloud.ktx2",

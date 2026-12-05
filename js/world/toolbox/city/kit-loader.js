@@ -12,12 +12,14 @@ import { QC_HOOK } from './hero-geom.js';
 const unpack = (text, Type) => { const b = Uint8Array.from(atob(text), (c) => c.charCodeAt(0)); return new Type(b.buffer); };
 
 export async function loadKits(paths = []) {
-  const geos = new Map();
+  const geos = new Map(), pillars = new Map();
   await Promise.all(paths.map(async (p) => {
     try {
       const r = await fetch(new URL(`../../../../${p}`, import.meta.url));
       if (!r.ok) throw new Error(`${r.status}`);
       const data = await r.json();
+      // ([4 Dec, pass 2] Long Valley's hero pillars: indexed archetypes with LODs, their own format — longvalley/pillar-kit.js)
+      if (data.format === 'bikefree-pillars-1') { for (const [k, v] of (await import('./longvalley/pillar-kit.js')).parsePillars(data)) pillars.set(k, v); return; }
       if (data.format !== 'bikefree-scenery-1') throw new Error('not a scenery kit');
       const scale = data.positionScale || 100;
       for (const [name, part] of Object.entries(data.assets)) {
@@ -41,7 +43,7 @@ export async function loadKits(paths = []) {
       }
     } catch (err) { console.warn(`kit ${p}: ${err.message}`); }
   }));
-  return { get: (n) => geos.get(n) || null, names: [...geos.keys()], dispose() { for (const g of geos.values()) g.dispose(); } };
+  return { get: (n) => geos.get(n) || null, names: [...geos.keys()], pillars, dispose() { for (const g of geos.values()) g.dispose(); for (const a of pillars.values()) for (const g of a.lods) g.dispose(); } };
 }
 
 const _v = new THREE.Vector3(), _n = new THREE.Vector3(), _m3 = new THREE.Matrix3();

@@ -21,7 +21,8 @@
 //
 // Heights are all taken at run time (L.heightAt, the graph's deck heights): the terrain may still move.
 import * as THREE from '../../../../../vendor/three.js';
-import { RockBuilder, redRockMaterial } from '../../landscape/redrock.js';
+import { RockBuilder } from '../../landscape/redrock.js';
+import { litMaterial } from '../../materials/lit.js';
 import { HASH_GLSL } from '../../materials/glsl-noise.js';
 import { anchor } from '../../core/shader-patch.js';   // (a missing shader anchor throws: T8)
 import { figureMaterial, staticCrowdMesh, randomLook, CLIP } from '../../life/figures/people.js';
@@ -36,45 +37,75 @@ const sstep = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a)
 const C = (hex) => new THREE.Color(hex);
 const SAND = C('#b98a62'), SAND_PALE = C('#d3ae86'), SAND_DARK = C('#8f6748'), GRANITE = C('#9a958c'), MOSS = C('#55603f'), CANOPY = C('#2f4a33');
 /**
- * [4 Dec] The pillars' rock: the red-rock material (its procedural strata, streaks and bump, as every pillar had) with the trim
- * sheet's sandstone cell over it — real beds of different hardness, ledges, erosion runnels — projected on the world's axes by the
- * normal (12 m to the tile: beds a metre thick) and read out to ~2 km, the far LOD's too (the pillars read as stratified from the
- * road, not only close up). One read on Balanced and High, two on Ultra.
+ * The pillars' rock (pass 2, 4 Dec): the vertex colours (the beds' tones, the streaks, the moss and the field's baked occlusion —
+ * models/longvalley/pillars.json) and, from world position, with NO projection axis to switch: a bed tone with irregular
+ * thicknesses, runnels as 3D noise stretched down the face (they wander, they are never evenly spaced: pass 1's sine runnels read
+ * as plaid), a macro mottle. The sheet's sandstone cell (grain, pits, faint laminae — nothing periodic) is read within 600 m only:
+ * two projections (x and z faces, a third for flats) blended smoothly by the normal, one read where one dominates (two in the blend
+ * band); its mip capped at the cell's gutter and the effect faded by the read's own footprint, so the atlas can't bleed. Beyond
+ * 600 m the outline and these procedural beds carry it (no read). One read on Balanced and High, two on Ultra; none on Light.
  */
 function pillarMaterial() {
-  const base = redRockMaterial(), m = base.clone();
-  m.onBeforeCompile = (shader, r) => {
-    base.onBeforeCompile(shader, r);
+  const m = litMaterial({ vertexColors: true, roughness: .93, side: THREE.DoubleSide }, 'ground');
+  m.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, trimUniforms());
-    shader.fragmentShader = shader.fragmentShader.replace(anchor('#include <common>'), `#include <common>\n${TRIM_GLSL}`)
+    shader.vertexShader = shader.vertexShader.replace(anchor('#include <common>'), '#include <common>\nvarying vec3 vRW; varying vec3 vRN;')
+      .replace(anchor('#include <worldpos_vertex>'), '#include <worldpos_vertex>\nvRW = (modelMatrix * vec4(transformed, 1.)).xyz; vRN = normalize(mat3(modelMatrix) * objectNormal);');
+    shader.fragmentShader = shader.fragmentShader.replace(anchor('#include <common>'), `#include <common>
+varying vec3 vRW; varying vec3 vRN;
+${HASH_GLSL}
+${TRIM_GLSL}`)
+      .replace(anchor('#include <color_fragment>'), `#include <color_fragment>
+      {
+        float steep = 1. - abs(vRN.y);
+        // macro mottle and irregular beds (thickness 4–11 m, warped by a slow noise: no two faces count the same)
+        float mm = vn3(vRW * .018), mf = vn3(vRW * .11);
+        float yb = vRW.y + 7. * vn3(vec3(vRW.x * .02, vRW.y * .006, vRW.z * .02)) + 3. * vn3(vRW * .05);
+        float bw = 5.5 + 5. * vn3(vec3(0., floor(yb / 22.), 3.));
+        float bi = floor(yb / bw), bf = yb / bw - bi;
+        float bt = fract(sin(bi * 12.9898 + floor(yb / 22.) * 4.1) * 43758.5453);
+        float bed = .9 + .2 * bt;
+        float lip = 1. - .22 * smoothstep(.0, .12, bf) * (1. - smoothstep(.12, .22, bf)) - .0;   // (a shadow line at each bed's foot)
+        diffuseColor.rgb *= mix(1., bed * lip * (.94 + .12 * mm), steep * .85 + .15);
+        // runnels: dark streaks down the face, long in y, wandering — two scales of noise on the horizontal plane's diagonal (no axis)
+        vec3 sp = vec3(vRW.x * .5 + vRW.z * .5, vRW.y * .011, (vRW.z - vRW.x) * .5);
+        float rn = vn3(sp) * .6 + vn3(sp * vec3(2.9, 1.6, 2.9) + 11.) * .4;
+        float run = smoothstep(.56, .8, rn) * smoothstep(.35, .85, steep);
+        diffuseColor.rgb *= 1. - .3 * run;
+        diffuseColor.rgb *= .94 + .1 * mf;
+      }`)
       .replace(anchor('#include <normal_fragment_maps>'), `#include <normal_fragment_maps>
       {
         vec3 dpx = dFdx(-vViewPosition), dpy = dFdy(-vViewPosition), an = abs(vRN);
-        vec2 uvP = (an.y > max(an.x, an.z) ? vRW.xz : an.x > an.z ? vRW.zy : vRW.xy) / 3.;
-        vec2 dux = dFdx(uvP), duy = dFdy(uvP);
-        float k = uTrimLevel > .5 ? 1. - smoothstep(380., 2300., length(vViewPosition)) : 0.;
-        {   // [4 Dec] strata, ledges and runnels, large enough to read from the road (a layer ~7 m: each its own tone, a dark overhang under
-            // its hard lip and a pale lip on top; runnels: dark streaks down the face, wandering) — on every tier, no read
-          float st = 1. - abs(vRN.y), sw = smoothstep(.35, .8, st), y = vRW.y;
-          float ph = y / 11. + .6 * sin(y * .07 + vRW.x * .011), li = floor(ph), f = ph - li;
-          float tone = .9 + .36 * sin(li * 2.7) * sin(li * 1.3 + 1.) + .1 * sin(li * 5.1);
-          float ledge = mix(.55, 1., smoothstep(0., .45, f)) * (1. + .5 * smoothstep(.8, .97, f)) * (1. - .45 * smoothstep(.97, 1., f));
-          float u = an.x > an.z ? vRW.z : vRW.x;
-          float run = smoothstep(.3, .85, .5 + .5 * sin(u * .32 + sin(u * .17 + y * .02) * 1.8 + y * .004));
-          float fadeR = 1. - smoothstep(900., 3000., length(vViewPosition));
-          float amt = sw * mix(.7, 1., fadeR);
-          diffuseColor.rgb *= mix(1., tone * ledge * (1. - .3 * run * smoothstep(.0, .5, f + .3)), amt);
-        }
+        vec2 uA = vRW.zy, uB = vRW.xy, uC = vRW.xz;   // (the faces facing x, the faces facing z, the flats: metres)
+        vec2 dAx = dFdx(uA), dAy = dFdy(uA), dBx = dFdx(uB), dBy = dFdy(uB), dCx = dFdx(uC), dCy = dFdy(uC);
+        float dist = length(vViewPosition);
+        float k = uTrimLevel > .5 ? 1. - smoothstep(380., 600., dist) : 0.;
         if (k > 0.) {
-          BfTrim t = bfTrimReadCap(2, uvP, dux, duy, 14.);
-          float steep = 1. - abs(vRN.y), w = k * (.5 + .5 * steep);
-          diffuseColor.rgb *= mix(vec3(1.), t.mul * mix(1., t.ao, .6), w * .3);   // (the colour lightly: the strata above carry it, the sheet's normal the grain)
-          roughnessFactor = clamp(roughnessFactor * mix(1., t.rough / .85, w), .2, 1.);
-          normal = bfTrimNormal(normal, dpx, dpy, dux, duy, t.nxy, w * .9);
+          // smooth weights: the normal's own squares (x, z, y), sharpened a little, no switch — a read only where a weight shows
+          float wx = an.x * an.x, wz = an.z * an.z, wy = an.y * an.y * an.y * 2.;
+          float ws = wx + wz + wy + 1e-4; wx /= ws; wz /= ws; wy /= ws;
+          wx = smoothstep(.08, .9, wx); wz = smoothstep(.08, .9, wz); wy = smoothstep(.08, .9, wy);
+          ws = wx + wz + wy + 1e-4; wx /= ws; wz /= ws; wy /= ws;
+          vec3 mulA = vec3(0.); vec3 nrm = vec3(0.); float rough = 0., ao = 0., tot = 0.;
+          BfTrim t;
+          if (wx > .03) { t = bfTrimReadCap(2, uA, dAx, dAy, 3.); float f = k * (1. - smoothstep(1.6, 6., bfTrimFoot(2, dAx, dAy))); mulA += mix(vec3(1.), t.mul, f) * wx; rough += mix(1., t.rough / .88, f) * wx; ao += mix(1., t.ao, f) * wx; nrm += bfTrimNormal(normal, dpx, dpy, dAx, dAy, t.nxy, f) * wx; tot += wx; }
+          if (wz > .03) { t = bfTrimReadCap(2, uB, dBx, dBy, 3.); float f = k * (1. - smoothstep(1.6, 6., bfTrimFoot(2, dBx, dBy))); mulA += mix(vec3(1.), t.mul, f) * wz; rough += mix(1., t.rough / .88, f) * wz; ao += mix(1., t.ao, f) * wz; nrm += bfTrimNormal(normal, dpx, dpy, dBx, dBy, t.nxy, f) * wz; tot += wz; }
+          if (wy > .03) { t = bfTrimReadCap(2, uC, dCx, dCy, 3.); float f = k * (1. - smoothstep(1.6, 6., bfTrimFoot(2, dCx, dCy))); mulA += mix(vec3(1.), t.mul, f) * wy; rough += mix(1., t.rough / .88, f) * wy; ao += mix(1., t.ao, f) * wy; nrm += bfTrimNormal(normal, dpx, dpy, dCx, dCy, t.nxy, f) * wy; tot += wy; }
+          if (tot > 0.) {
+            tot = 1. / tot; mulA *= tot; rough *= tot; ao *= tot;
+            diffuseColor.rgb *= mulA * mix(1., ao, .5);
+            roughnessFactor = clamp(roughnessFactor * rough, .3, 1.);
+            normal = normalize(nrm);
+          }
         }
-      }`);
+      }`)
+      // the big rock reads through the haze from far off (the red rock's rule): the linear fog stretched to twice its reach, never quite closing
+      .replace(anchor('#include <fog_fragment>'), `#ifdef USE_FOG
+        { float rf = smoothstep(fogNear, fogFar * 2.2, vFogDepth) * .88; gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, rf); }
+      #endif`);
   };
-  m.customProgramCacheKey = () => `${base.customProgramCacheKey()}|lv-trim-rock-5`;
+  m.customProgramCacheKey = () => 'lv-pillar-rock-1';
   return m;
 }
 const IRON = '#3d4744', TIMBER = '#7a5e44', STONE = '#a49b8b', STONE_D = '#857d70';
@@ -240,8 +271,58 @@ export function highModels(ctx) {
     return { ledges: ledgeOut, rTop: rt, topY: g + h, rOf, radiusAt, shift, topAt, surf, seg, topRow, rows: prof.length };
   }
 
+  /**
+   * [pass 2] The pillars from the Blender archetypes (models/longvalley/pillars.json, three LODs each): an instance is a scaled, turned
+   * (and maybe mirrored) copy standing on the lowest ground under its foot — the mesh's own foot flares down into it. One THREE.LOD per
+   * pillar, its centre at mid-height (the distance is to the middle of a 500 m column, not its toe); the pines stand on the archetype's
+   * sockets (the flats of its ledges and top) as they did on the turned columns' ledges.
+   */
+  function lvPillarsKit(list) {
+    const A = host.kits.pillars, names = ['pA', 'pB', 'pC', 'pD'].filter((n) => A.has(n)), common = ['pE', 'pF', 'pG', 'pH'].filter((n) => A.has(n));
+    const mat = host.own(pillarMaterial());
+    const reach = host.qualityKey === 'ultra' ? [0, 520, 1500] : host.qualityKey === 'high' ? [0, 420, 1300] : [0, 300, 1100];
+    let tris = 0, nPine = 0, near = 0; const s0 = sCount();
+    const place = (x, z, r, top, seed, hero) => {
+      let g = H(x, z); for (let k = 0; k < 10; k++) { const a = k / 10 * TAU; g = Math.min(g, H(x + Math.cos(a) * r, z + Math.sin(a) * r)); }
+      const h = Math.max(120, top - g);
+      if (wayDist(x, z, r + 40) < r + 25) return null;   // (the graph moved a road onto it: leave it out)
+      let name;
+      if (hero) name = names[((seed - 100) % names.length + names.length) % names.length];
+      else { const i = r >= 27 ? 0 : r >= 21 ? 1 : r >= 17 ? 2 : 3, j = Math.max(0, Math.min(common.length - 1, i + (hash(seed * 1.7) < .25 ? -1 : hash(seed * 2.3) > .8 ? 1 : 0))); name = common[j]; }
+      const arch = A.get(name), sx = r / arch.r, sy = h / arch.h, yaw = hash(seed * 3.1) * TAU, mir = hash(seed * 4.7) > .5 ? -1 : 1;
+      const lod = new THREE.LOD(); lod.name = 'Ponts du Ciel pillar'; lod.position.set(x, g + h * .45, z);
+      arch.lods.forEach((geo, i) => {
+        const m = new THREE.Mesh(geo, mat); m.castShadow = true; m.receiveShadow = true; m.name = `pillar ${name} lod${i}`;
+        m.position.y = -h * .45; m.rotation.y = yaw; m.scale.set(sx * mir, sy, sx);
+        lod.addLevel(m, reach[i]);
+      });
+      meshes.push(lod);
+      pillars.push({ x, z, g, r, h, top: g + h });
+      keepOut(x, z, r * 1.5);
+      tris += arch.lods[0].userData.tris;
+      // the pines: on the sockets (the ledges' and the top's flats), at the instance's own scale and turn
+      const rand = rng(seed * 3 + 1), cy = Math.cos(yaw), sn = Math.sin(yaw);
+      const at = (sk) => { const lx = sk.x * sx * mir, lz = sk.z * sx; return { x: x + lx * cy + lz * sn, y: g + sk.y * sy, z: z - lx * sn + lz * cy }; };
+      const tops = arch.sockets.filter((q) => q.top), ledges = arch.sockets.filter((q) => !q.top);
+      const nTop = Math.round((hero ? 22 : 12) * (.8 + rand() * .4)), nLed = Math.round((hero ? 16 : 8) * (.7 + rand() * .6));
+      const pick = (arr, n, size) => { for (let j = 0; j < n && arr.length; j++) { const q = at(arr[Math.floor(rand() * arr.length)]); pine(q.x, q.y - .3, q.z, size[0] + rand() * size[1], seed * 31 + j); nPine++; } };
+      pick(tops, nTop, [1.3, 1.0]); pick(ledges, nLed, [1, .7]);
+      return { x, z, r, g, h };
+    };
+    for (const p of list) {
+      const { x, z } = p.q;
+      const a = place(x, z, p.r, p.top, p.seed, !!p.hero);
+      if (a && p.twin) {   // a twin: a second, lower column beside it
+        const ang = hash(p.seed * 1.3) * TAU, d = p.r * 1.35, r2 = p.r * .62;
+        place(x + Math.cos(ang) * d, z + Math.sin(ang) * d, r2, a.g + a.h * (.72 + hash(p.seed * 2.9) * .18), p.seed + 7, false);
+      }
+    }
+    tally('pillars (rock, full LOD0 of every pillar)', tris); tally('pillars: pines (S)', sCount() - s0); stats.pines = nPine; void near;
+  }
+
   function lvPillars(l) {
     const list = (l.pillars || []).map((p) => ({ ...p, q: loc(p.p) }));
+    if (host.kits?.pillars?.size) return lvPillarsKit(list);
     // clusters of nearby pillars: one LOD (and two draws at most) each
     const cells = new Map();
     for (const p of list) { const k = `${Math.floor(p.q.x / 700)},${Math.floor(p.q.z / 700)}`; if (!cells.has(k)) cells.set(k, []); cells.get(k).push(p); }
