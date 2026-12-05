@@ -38,7 +38,7 @@ export class RoadLife {
     this.run = runners ? new Crowd(world.scene, { uTime: this.uTime, name: 'Runners', kind: 'person', capacity: runners, nearM: 70 }) : null;
     this.cyc = pedicabs ? new Crowd(world.scene, { uTime: this.uTime, name: 'Pedicab drivers', kind: 'cyclist', capacity: pedicabs, nearM: 90 }) : null;
   }
-  _place(u, p, ahead) { u.p = Math.max(0, p + (ahead ? 420 + this.rand() * 300 : -(60 + this.rand() * 120))); u.speed = u.base; u.last = null; }
+  _place(u, p, ahead) { u.p = Math.max(0, p + (ahead ? 70 + this.rand() * 330 : -(60 + this.rand() * 120))); u.speed = u.base; u.last = null; }
   _move(u, i, p, dt, shows) {
     const W = this.world;
     if (u.p == null) { u.p = Math.max(0, p + 40 + i * 70 + this.rand() * 40); u.speed = u.base; }

@@ -149,7 +149,7 @@ export const parkDecals = {
             if (hs < .42) { const lat = (hash(hs * 71.3) - .5) * (half * 2 - 3); if (hash(hs * 9.1) < .5) flat('crack', q, lat, 8, 1.0, 1); else flat('crack', q, lat, 1.1, Math.min(half * 2 - 1.6, 7.5), 0); }
             if (hs > .86) flat('patch', q, (hash(hs * 33.7) - .5) * (half * 2 - 5), 3.4, 2.8, hash(hs * 5.3) < .5 ? 0 : 2);
             if (idx % 2 === 0) flat('grate', q, ((idx >> 1) & 1 ? 1 : -1) * (half - .24), .7, .34, 0);
-            if (hs > .3 && hs < .72) flat('leaves', q, (hash(hs * 17.9) < .5 ? 1 : -1) * (half - .42), 7, .75, 1);
+            // (the gutters' fall leaves: the road shader's own litter, roadLook.leaves)
           }
         }
         // the zebra crossings and signals of the crossings that fall in this tile
@@ -236,7 +236,7 @@ export const parkStone = {
             const hs = hash(Math.round(s) * .37 + ph), q = curvePoint(e, s / 10), side = hs < .5 ? 1 : -1, d = half + o0 + (o1 - o0) * hash(hs * 91.7);
             const x = q.x + q.dz * side * d, z = q.z - q.dx * side * d;
             if (world.poolAt && world.poolAt(x, z) > world.surfaceH(x, z) - .5) continue;
-            const kind = 'abcde'[Math.floor(hash(hs * 13.3) * 5)], sc = .75 + hash(hs * 5.5) * .9 + (hash(hs * 2.2) > .85 ? .8 : 0), geo = kits.get(`nyc_rock_${kind}-lod1`) || kits.get(`nyc_rock_${kind}`);
+            const kind = 'acde'[Math.floor(hash(hs * 13.3) * 4)], sc = .75 + hash(hs * 5.5) * .9 + (hash(hs * 2.2) > .85 ? .8 : 0), geo = kits.get(`nyc_rock_${kind}-lod1`) || kits.get(`nyc_rock_${kind}`);
             if (!geo) continue;
             _m.compose(_p.set(x, world.surfaceH(x, z) - .08 * sc, z), _q.setFromAxisAngle(UPV, hash(hs * 8.8) * 6.28), _s.set(sc, sc * (.85 + hash(hs * 3.3) * .3), sc));
             addKit(S, geo, _m, .92 + hash(hs * 4.4) * .16);
