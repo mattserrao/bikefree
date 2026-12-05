@@ -361,15 +361,59 @@ export function nycLandmarkModels({ S, N, glows, plan, ground, local, L, Wa = nu
       // ([nyc-alive, review] it read as a plain grey pyramid by the crossing: the Dairy's Victorian Gothic — grey gneiss walls
       //  banded in buff sandstone, pointed windows, a steep slate roof and its ridge cresting, pale gable ends
       //  with their timbering)
-      S.color('#7f7a72'); prism(S, ring, g - .3, g + 5);
-      S.color('#c9b48f'); for (const y of [g + .9, g + 2.9, g + 4.8]) prism(S, scaleRing(ring, 1.012, F.c), y, y + .22);
-      S.color('#2c2a2a'); for (const s of [-1, 1]) for (let a = -F.hl + 1.6; a <= F.hl - 1.4; a += 2.6) { const q = F.at(a, s * (F.hw + .02)); S.box(q.x, g + 1.4, q.z, 1.0, 2.6, .12, F.yawU); S.pyramid(q.x, g + 4.0, q.z, 1.0, .7, .12, F.yawU); }
-      S.color('#3e3a3c'); gable(S, F, -F.hl - .5, F.hl + .5, F.hw + .4, g + 5, g + 5 + F.hw * 1.2, { endColor: '#d6c7a6' });
-      S.color('#2a2a2a'); { const a = F.at(-F.hl, 0), b = F.at(F.hl, 0); S.beam(V(a.x, g + 5 + F.hw * 1.2 + .1, a.z), V(b.x, g + 5 + F.hw * 1.2 + .1, b.z), .08, .35); }
-      S.color('#6a4e36'); for (const k of [-1, 1]) { const q = F.at(k * (F.hl + .52), 0); S.box(q.x, g + 5.3, q.z, .08, F.hw * .9, F.hw * 1.2, F.yawU); }
-      S.color('#b54b37'); for (let a = -F.hl; a <= F.hl; a += 2.4) { const q = F.at(a, F.hw + 2.2); S.cylinder(q.x, g, q.z, .14, 3.2, 6); }
-      S.color('#3c5b4a'); S.box(F.at(0, F.hw + 2.2).x, g + 3.2, F.at(0, F.hw + 2.2).z, 3, .3, F.hl * 2 + .6, F.yawU);
-      S.color('#5a4a40'); S.pyramid(F.at(F.hl * .6, 0).x, g + 5 + F.hw * 1.2, F.at(F.hl * .6, 0).z, 1.1, 2.4, 1.1, F.yawU);
+      // ([nyc-alive 2] still a "grey pyramid" in shot S: one gable over the whole near-square outline (22 × 20 m) stood
+      //  12 m over 5 m walls, and the hollow it sits in hid the walls' foot. Now: walls 6.6 m on a plinth, polychrome —
+      //  gneiss banded in buff sandstone and red brick; a steep main roof over the hall only (its middle ±7 m), cross
+      //  gables over the two wings each side with pale bargeboarded ends; pointed windows on every wall; the painted
+      //  timber loggia along the +v side, its posts on decorative brackets under a lean-to with a gablet at its middle)
+      const yW = g + 6.6, ridge = yW + 6.2, BW = Math.min(7, F.hw * .7);
+      S.color('#66625b'); prism(S, ring, g - 1.6, g + .6);
+      S.color('#857f76'); prism(S, ring, g + .6, yW);
+      for (const [y, c] of [[g + 1.7, '#c9b48f'], [g + 3.4, '#9a5a44'], [g + 5.1, '#c9b48f'], [yW - .35, '#9a5a44']]) { S.color(c); prism(S, scaleRing(ring, 1.006, F.c), y, y + .28); }
+      // pointed windows on each wall long enough for one (dark glass, a buff sandstone arch over each)
+      for (let i = 0; i < ring.length; i++) {
+        const A = ring[i], B = ring[(i + 1) % ring.length], len = Math.hypot(B.x - A.x, B.z - A.z);
+        if (len < 2.4) continue;
+        const dx = (B.x - A.x) / len, dz = (B.z - A.z) / len; let nx = dz, nz = -dx;
+        if (inPoly(ring, (A.x + B.x) / 2 + nx * .5, (A.z + B.z) / 2 + nz * .5)) { nx = -nx; nz = -nz; }
+        const n = Math.max(1, Math.floor(len / 2.8));
+        for (let k = 0; k < n; k++) {
+          const t = (k + .5) / n * len, q = { x: A.x + dx * t + nx * .07, z: A.z + dz * t + nz * .07 };
+          const p0 = V(q.x - dx * .5, 0, q.z - dz * .5), p1 = V(q.x + dx * .5, 0, q.z + dz * .5);
+          S.color('#2a2a2e'); S.beam(V(p0.x, g + 3, p0.z), V(p1.x, g + 3, p1.z), .1, 3.0);
+          S.color('#c9b48f'); S.beam(V(p0.x - dx * .1, g + 4.5, p0.z - dz * .1), V(q.x, g + 5.25, q.z), .14, .22); S.beam(V(q.x, g + 5.25, q.z), V(p1.x + dx * .1, g + 4.5, p1.z + dz * .1), .14, .22);
+        }
+      }
+      // the roofs: slate, the hall's along u, the wings' cross gables (their ends pale, bargeboarded)
+      S.color('#3e3a3c'); gable(S, F, -F.hl - .5, F.hl + .5, BW, yW, ridge, { endColor: '#d6c7a6' });
+      S.color('#2a2a2a'); { const a = F.at(-F.hl, 0), b = F.at(F.hl, 0); S.beam(V(a.x, ridge + .1, a.z), V(b.x, ridge + .1, b.z), .08, .35); }
+      const wings = [[-F.hl * .82, -F.hl * .21], [-F.hl * .04, F.hl * .72]];
+      for (const [a0, a1] of wings) {
+        const am = (a0 + a1) / 2, hw = (a1 - a0) / 2, Fx = F.sub(am, 0, true), yR = Math.min(ridge - .3, yW + hw * 1.5);
+        S.color('#3e3a3c'); gable(S, Fx, -F.hw - .4, F.hw + .4, hw, yW, yR, { endColor: '#d6c7a6' });
+        S.color('#6a4e36');
+        for (const s of [-1, 1]) {
+          const e = s * (F.hw + .42), tip = Fx.at(e, 0);
+          for (const k of [-1, 1]) { const foot = Fx.at(e, k * hw); S.beam(V(foot.x, yW, foot.z), V(tip.x, yR - .1, tip.z), .12, .3); }   // the bargeboards
+          const m = Fx.at(e, 0); S.beam(V(m.x, yW, m.z), V(m.x, yR - .4, m.z), .1, .14);   // the king post
+          const h0 = Fx.at(e, -hw * .55), h1 = Fx.at(e, hw * .55); S.beam(V(h0.x, yW + 1.5, h0.z), V(h1.x, yW + 1.5, h1.z), .1, .14);   // the collar
+        }
+      }
+      // the main gable ends' timbering
+      S.color('#6a4e36'); for (const k of [-1, 1]) { const m = F.at(k * (F.hl + .52), 0); S.beam(V(m.x, yW, m.z), V(m.x, ridge - .5, m.z), .1, .14); const h0 = F.at(k * (F.hl + .52), -BW * .5), h1 = F.at(k * (F.hl + .52), BW * .5); S.beam(V(h0.x, yW + 2, h0.z), V(h1.x, yW + 2, h1.z), .1, .14); }
+      // the loggia: painted posts on a plinth along the +v side, brackets fanning to the beam, a lean-to roof, a gablet
+      const lv = F.hw + 2.2, la0 = -F.hl * .85, la1 = F.hl * .75, yL = g + 3.6;
+      S.color('#8b857a'); { const a = F.at(la0, F.hw + 1.1), b = F.at(la1, F.hw + 1.1); S.beam(V(a.x, g - .2, a.z), V(b.x, g - .2, b.z), 2.4, .7); }
+      const nP = Math.max(3, Math.round((la1 - la0) / 2.4));
+      for (let k = 0; k <= nP; k++) {
+        const a = la0 + (la1 - la0) * k / nP, q = F.at(a, lv);
+        S.color('#b54b37'); S.cylinder(q.x, g + .15, q.z, .13, yL - g - .15, 6);
+        S.color('#e2d3a8'); for (const s of [-1, 1]) { if ((k === 0 && s < 0) || (k === nP && s > 0)) continue; const r = F.at(a + s * .75, lv); S.beam(V(q.x, yL - .75, q.z), V(r.x, yL - .05, r.z), .08, .12); }
+      }
+      S.color('#3c5b4a'); { const a = F.at(la0, lv), b = F.at(la1, lv); S.beam(V(a.x, yL + .1, a.z), V(b.x, yL + .1, b.z), .2, .3); }
+      S.color('#3e3a3c'); { const P = (a, b, y) => { const q = F.at(a, b); return V(q.x, y, q.z); }; const A = P(la0 - .3, F.hw, yL + 1.6), B = P(la1 + .3, F.hw, yL + 1.6), C = P(la1 + .3, lv + .35, yL + .1), D = P(la0 - .3, lv + .35, yL + .1); S.quad(A, B, C, D); S.quad(A, D, C, B); }
+      { const am = (la0 + la1) / 2, Fg = F.sub(am, 0, true); S.color('#3e3a3c'); gable(S, Fg, F.hw + .2, lv + .35, 1.4, yL + .2, yL + 2.3, { endColor: '#e2d3a8', ends: [false, true] }); }
+      S.color('#5a4a40'); S.pyramid(F.at(F.hl * .55, 0).x, ridge - 1.6, F.at(F.hl * .55, 0).z, 1.0, 3.2, 1.0, F.yawU);   // the bell-cote's spire
     },
     // the Swedish Cottage (1876): a log schoolhouse with a steep roof
     cottage(l) {
