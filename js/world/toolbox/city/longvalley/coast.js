@@ -638,9 +638,12 @@ function foamMaterial(uTime, uDay) {
         float swash = (1.0 - smoothstep(0.0, 0.16 + .1 * swell, vUv.y)) * (.75 + .25 * lace);   // the wave's break on the rock
         float body = edge * smoothstep(0.38, 0.72, lace * .85 + swell * .35 + edge * .3) * (.5 + .5 * edge);
         float a = clamp(max(swash, body), 0., 1.) * smoothstep(0.0, 0.03, vUv.y + 0.02);
-        gl_FragColor = vec4(vec3(0.95, 0.97, 0.98) * uDay, a * 0.92);
+        // (against the pale low-sun sea the white lace alone vanishes: a darker, teal undertow band just outside it gives it something to stand on)
+        float under = smoothstep(.04, .22, vUv.y) * (1. - smoothstep(.55, 1., vUv.y)) * (.35 + .65 * n) * .3;
+        vec3 fc = mix(vec3(.1, .26, .31) * uDay, vec3(.97, .98, .99) * uDay, clamp(a * 1.6, 0., 1.));
+        gl_FragColor = vec4(fc, max(a * .94, under));
       }`,
-    transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2,
+    transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, side: THREE.DoubleSide,   // (the stacks' rings wind the other way: pass 1's were back-face culled, and the surf never showed round them)
   });
 }
 

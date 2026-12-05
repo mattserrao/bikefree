@@ -37,7 +37,7 @@
   1,
   4,
   1,
-  6,
+  11,
   1,
   3,
   2,
@@ -123,9 +123,9 @@
    0.4721
   ],
   [
-   0.2821,
-   0.2762,
-   0.2636
+   0.3014,
+   0.2953,
+   0.2797
   ],
   [
    0.2,
@@ -152,19 +152,19 @@
   "lv-trimlite": {
    "file": "textures/ktx2/lv-trimlite.ktx2",
    "tier": "base",
-   "bytes": 1241888,
+   "bytes": 1243935,
    "gpuBytes": 1747627
   },
   "lv-trim-albedo": {
    "file": "textures/ktx2/lv-trim-albedo.ktx2",
    "tier": "ultra",
-   "bytes": 391025,
+   "bytes": 390810,
    "gpuBytes": 1747627
   },
   "lv-trim-nra": {
    "file": "textures/ktx2/lv-trim-nra.ktx2",
    "tier": "ultra",
-   "bytes": 1216042,
+   "bytes": 1218299,
    "gpuBytes": 1747627
   },
   "lv-cloud": {

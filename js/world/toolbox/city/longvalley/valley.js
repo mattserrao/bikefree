@@ -391,8 +391,10 @@ export function valleyModels(ctx) {
         const a = p.s < 1.5 ? at(St, 1.5) : p;
         for (let k = 0; k + 1 < ring.length; k++) {
           const [o0, h0] = ring[k], [o1, h1] = ring[k + 1], hm = (h0 + h1) / 2;
-          const soot = Math.min(1, Math.max(0, (hm - 2) / 5)), t = hsh(i * 13 + k) * .05;
-          S.color(new THREE.Color('#6a4a3c').lerp(new THREE.Color('#2e2622'), soot * .8).offsetHSL(0, 0, t - .1));
+          // ([pass 2] the soot grades smoothly up the arch and no longer changes per 4 m panel: pass 1's per-panel lightness jitter
+          //  and the 80 % soot read as a brown-and-black chequerboard once the sheet's brick lay over it)
+          const soot = Math.min(1, Math.max(0, (hm - 2) / 5)), t = hsh(i * 13 + k) * .012;
+          S.color(new THREE.Color('#6a4a3c').lerp(new THREE.Color('#3a2f2a'), soot * .6).offsetHSL(0, 0, t - .03));
           const inw = V(-(p.nx * (o0 + o1) / 2), -(hm - WALLH) * .2, -(p.nz * (o0 + o1) / 2));
           faceOut(S, [P3(a, o0, a.y + h0), P3(q, o0, q.y + h0), P3(q, o1, q.y + h1), P3(a, o1, a.y + h1)], inw.lengthSq() > 1e-6 ? inw : DOWN);
         }

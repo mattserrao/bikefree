@@ -63,7 +63,7 @@ ${TRIM_GLSL}`)
         float yb = vRW.y + 16. * vn3(vec3(vRW.x * .035, vRW.y * .006, vRW.z * .035)) + 6. * vn3(vRW * .09) + 2. * vn3(vRW * .3);   // (beds wander metres across a face and pinch out: no parallel rules)
         float bw = 5.5 + 5. * vn3(vec3(0., floor(yb / 22.), 3.));
         float bi = floor(yb / bw), bf = yb / bw - bi;
-        float bt = fract(sin(bi * 12.9898 + floor(yb / 22.) * 4.1) * 43758.5453);
+        float bt = hw21(vec2(bi, floor(yb / 22.)));
         float bed = .9 + .2 * bt;
         float lipOn = smoothstep(.5, .8, vn3(vec3(vRW.x * .06, bi * 3.1, vRW.z * .06)));   // (only some beds show their foot, and only in patches)
         float lip = 1. - .16 * lipOn * smoothstep(.0, .12, bf) * (1. - smoothstep(.12, .3, bf));
@@ -106,7 +106,7 @@ ${TRIM_GLSL}`)
         { float rf = smoothstep(fogNear, fogFar * 2.2, vFogDepth) * .88; gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, rf); }
       #endif`);
   };
-  m.customProgramCacheKey = () => 'lv-pillar-rock-1';
+  m.customProgramCacheKey = () => 'lv-pillar-rock-2';
   return m;
 }
 const IRON = '#3d4744', TIMBER = '#7a5e44', STONE = '#a49b8b', STONE_D = '#857d70';

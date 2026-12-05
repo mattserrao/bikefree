@@ -43,7 +43,7 @@ CELL, GUT = 256, 4
 CORE = CELL - 2 * GUT
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'textures', 'src')
 NAMES = ['granite', 'lichen', 'sandstone', 'limewash', 'slate', 'sootbrick', 'ashlar', 'timber', 'cobble', 'sett', 'gravel', 'deck', 'iron', 'windows', 'boat', 'cliff', 'glass', 'sand', 'turf', 'foam']
-TILE_M = [2.0, 2.0, 6.0, 2.5, 1.2, 1.5, 2.0, 1.0, 1.5, 1.2, 1.5, 2.0, 1.0, 4.0, 1.0, 6.0, 1.0, 3.0, 2.0, 4.0]
+TILE_M = [2.0, 2.0, 6.0, 2.5, 1.2, 1.5, 2.0, 1.0, 1.5, 1.2, 1.5, 2.0, 1.0, 4.0, 1.0, 11.0, 1.0, 3.0, 2.0, 4.0]
 ROWS = 5   # [pass 2] 4 columns x 5 rows: 1024 x 1280 (slot 16 is lit glazing's id, no cell)
 N = CORE
 
@@ -326,13 +326,16 @@ def boat(rng):
     return col, np.clip(h, 0, 1), .62 + .2 * wear, 4.
 
 
-def course_blocks(rng, nrows=6, jit=.5):
+def course_blocks(rng, nrows=6, jit=.5, warp=0., spread=.55):
     """Irregular coursed blocks (periodic): per-row heights and per-row column breaks, joints wandering a little. Returns (inside 0..1
     with a rounded edge, block id 0..1, signed distance to the nearest joint in px)."""
     y, x = np.mgrid[0:N, 0:N].astype(float)
+    if warp:   # (a domain warp: the courses tilt and bow, the joints are no longer ruled lines — jointed rock, not masonry)
+        y = (y + (noise(rng, 2, 2, octaves=3) - .5) * N * warp * 2) % N
+        x = (x + (noise(rng, 2, 2, octaves=3) - .5) * N * warp * 2) % N
     wob_y = (noise(rng, 3, 1, octaves=3) - .5) * N * .06 + (noise(rng, 9, 1, octaves=2) - .5) * N * .02
     yy = (y + wob_y) % N
-    th = rng.random(nrows) + .55; th = th / th.sum() * N
+    th = rng.random(nrows) + spread; th = th / th.sum() * N
     edges = np.concatenate([[0], np.cumsum(th)])
     row = np.zeros((N, N), int)
     for i in range(nrows): row = np.where((yy >= edges[i]) & (yy < edges[i + 1]), i, row)
@@ -357,7 +360,7 @@ def course_blocks(rng, nrows=6, jit=.5):
 def cliff(rng):
     # [pass 2] jointed granite, not crazy paving (pass 1's Voronoi cells): sheeting joints in irregular courses, vertical joints that
     # break each course differently, the blocks' edges rounded and weathered, tafoni pits, rain streaks and pale lichen crusts
-    d, bid = course_blocks(rng, 6)
+    d, bid = course_blocks(rng, 4, warp=.09, spread=.2)
     grain = noise(rng, 60, octaves=3); big = noise(rng, 3, 3, octaves=4); mid = noise(rng, 12, octaves=4)
     edge = np.clip(d / 7., 0, 1)                      # 0 in the joint, 1 on the face (7 px ~ 16 cm of the 6 m tile)
     round_ = edge ** .55

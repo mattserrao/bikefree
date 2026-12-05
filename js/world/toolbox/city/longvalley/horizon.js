@@ -36,11 +36,11 @@ export function horizonModels(ctx) {
             float sea = smoothstep(-300., 1200., dot(P - uCoast.xy, uCoast.zw));
             c *= 1. - sea;
             if (sea > .01 && vUv.y < .33) {
-              // the open sea's far band: a touch darker and bluer than the haze, a crisp horizon above it, down to the water's own plane
+              // the open sea's far band: the haze a touch bluer, soft at both edges (no hard stripe: the water's own far colour is the haze), up into the sky
               float lum0 = dot(uFog, vec3(.3, .55, .15));
-              vec3 sc = mix(uFog, vec3(.2, .36, .5) * max(lum0, .09), .42);
-              float edge = smoothstep(.325, .3, vUv.y);
-              gl_FragColor = vec4(sc * uLum, sea * edge * .9);
+              vec3 sc = mix(uFog, vec3(.2, .36, .5) * max(lum0, .09), .16);
+              float edge = smoothstep(.0, .035, vUv.y) * (1. - smoothstep(.12, .3, vUv.y));
+              gl_FragColor = vec4(sc * uLum, sea * edge * .8);
               return;
             }
             // far range lightest (nearest the fog), near range darkest; each layer drawn over the one behind it

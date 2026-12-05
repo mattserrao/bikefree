@@ -26,7 +26,7 @@ export const TRIM_CELLS = ['granite', 'lichen', 'sandstone', 'limewash', 'slate'
 export const trimId = (name) => (name === 'glass' ? GLASS : TRIM_CELLS.indexOf(name) + 1);
 /** The id of lit glazing (no cell: dark glass by day, a warm pane at night — a kit's window boxes, a lantern's lens). */
 export const GLASS = 17;
-export const TILE_M = [2.0, 2.0, 6.0, 2.5, 1.2, 1.5, 2.0, 1.0, 1.5, 1.2, 1.5, 2.0, 1.0, 4.0, 1.0, 6.0, 1.0, 3.0, 2.0, 4.0];
+export const TILE_M = [2.0, 2.0, 6.0, 2.5, 1.2, 1.5, 2.0, 1.0, 1.5, 1.2, 1.5, 2.0, 1.0, 4.0, 1.0, 11.0, 1.0, 3.0, 2.0, 4.0];   // (the cliff cell at 11 m: its blocks 2-3 m, jointed rock, not masonry)
 /** [pass 2] The sheet is 4 x 5 cells (1024 x 1280): slot 16 is the glazing's id (no cell), 17 sand, 18 turf, 19 foam. */
 export const N_CELLS = 20, GLASS_CELL = 16;
 const BASE = new URL('../../../../', import.meta.url);
