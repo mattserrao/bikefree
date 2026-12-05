@@ -180,7 +180,7 @@ def lighthouse():
     return objs
 
 
-def boat(L, W, hull, band, cabin=True, mast=True, seed=0):
+def boat(L, W, hull, band, cabin=True, mast=True, seed=0, stripe='#efe9dc', cab='#efe9dc', name='LE PETREL'):
     """A Breton coastal fishing boat (a caseyeur / small trawler): bow to +Y, the waterline at z 0. A carvel hull with
     sheer and flare, a coloured band at the gunwale, a varnished wheelhouse aft, a mast with a gaff."""
     random.seed(seed)
@@ -195,7 +195,8 @@ def boat(L, W, hull, band, cabin=True, mast=True, seed=0):
         sheer = .9 + .5 * (t ** 2.5)          # gunwale height above water, rising to the bow
         keel = -.55 - .25 * math.sin(math.pi * min(1, t * 1.1))
         # a section: keel, bilge, waterline, gunwale (each side)
-        ring = [(0, keel), (hw * .55, keel * .7), (hw * .92, -.08), (hw * .99, sheer - .32), (hw, sheer)]
+        # [pass 3] a boot-top stripe (a thin pale band just above the antifouling), then the topsides, then the sheer band
+        ring = [(0, keel), (hw * .55, keel * .7), (hw * .92, -.08), (hw * .94, .1), (hw * .99, sheer - .32), (hw, sheer)]
         rows.append([(x, y, z) for x, z in ring])
     n = len(rows[0])
     # both sides
@@ -206,7 +207,7 @@ def boat(L, W, hull, band, cabin=True, mast=True, seed=0):
             x, y, z = rows[i][k]
             idx[key] = len(verts); verts.append((x * s, y, z))
         return idx[key]
-    groups = {0: [], 1: [], 2: [], 3: []}   # antifouling (2 strips), topsides, the band
+    groups = {0: [], 1: [], 2: [], 3: [], 4: []}   # antifouling (2 strips), the boot-top stripe, topsides, the sheer band
     for i in range(secs - 1):
         for k in range(n - 1):
             for s in (1, -1):
@@ -214,15 +215,28 @@ def boat(L, W, hull, band, cabin=True, mast=True, seed=0):
                 groups[k].append(q if s > 0 else q[::-1])
     # transom (topsides colour)
     tr = [V(0, k, 1) for k in range(n)] + [V(0, k, -1) for k in reversed(range(n))]
-    groups[2].append(tuple(reversed(tr)))
+    groups[3].append(tuple(reversed(tr)))
     # the deck (just below the gunwale)
     dverts = []
     for i in range(secs):
         x, y, z = rows[i][-1]
         dverts.append(((x * .96, y, z - .2), (-x * .96, y, z - .2)))
     objs = []
-    for k, tint in ((0, '#7a2a24'), (1, '#7a2a24'), (2, hull), (3, band)):
+    for k, tint in ((0, '#6e2a26'), (1, '#6e2a26'), (2, stripe), (3, hull), (4, band)):
         objs.append(K.trim(K.from_pydata(verts, groups[k], tint, 'hull'), 'boat'))   # (clinker strakes over the painted hull)
+    # [pass 3] the boat's name on each bow: a dark board with pale block letters (each a thin box; the lettering reads at a few metres)
+    nb = len(name.replace(' ', ''))
+    for sd in (1, -1):
+        t0 = .62; i0 = int(round(t0 * (secs - 1))); xr, yr, zr = rows[i0][3]; yb = yr
+        lw = min(.2 * 1.0, L * .022); total = (nb + 1) * lw * 1.7; ymid = yb + .0
+        objs.append(K.box((sd * (xr + .02), ymid, zr + .5 * (rows[i0][4][2] - zr) * .0 + .22), (.04, total + .3, .5), '#1f2a30', 'nameboard'))
+        yy = ymid - total / 2 + lw
+        for ch in name:
+            if ch == ' ':
+                yy += lw * 1.2; continue
+            hgt = .3 + .08 * ((ord(ch) * 7) % 3) * 0.5
+            objs.append(K.box((sd * (xr + .045), yy, zr + .22), (.03, lw, hgt), '#efe9dc', 'letter'))
+            yy += lw * 1.7
     dv, df = [], []
     for i, (a, b) in enumerate(dverts):
         dv += [a, b]
@@ -236,7 +250,7 @@ def boat(L, W, hull, band, cabin=True, mast=True, seed=0):
     deck_z = rows[2][-1][2] - .2
     if cabin:
         cy = -L * .18
-        objs.append(K.box((0, cy, deck_z + 1.0), (W * .55, L * .2, 2.0), '#efe9dc', 'wheelhouse'))
+        objs.append(K.box((0, cy, deck_z + 1.0), (W * .55, L * .2, 2.0), cab, 'wheelhouse'))
         objs.append(K.box((0, cy + L * .1 + .02, deck_z + 1.45), (W * .45, .05, .55), GLASS_DARK, 'windscreen'))
         for s in (-1, 1):
             objs.append(K.box((s * (W * .275 + .02), cy, deck_z + 1.45), (.05, L * .14, .5), GLASS_DARK, 'sidewin'))
@@ -346,10 +360,12 @@ def main():
     K.reset(7)
     assets = {}
     assets['lv_lighthouse'] = lighthouse()
-    boats = [(8.5, 3.0, '#2d5d8c', '#efe9dc'), (10.5, 3.6, '#a8322a', '#efe9dc'), (7.2, 2.6, '#3f6f4a', '#d8a63a'),
-             (11.5, 3.9, '#efe9dc', '#2d5d8c'), (6.4, 2.4, '#d8a63a', '#2d5d8c')]
-    for k, (L, W, h, b) in enumerate(boats):
-        assets[f'lv_boat{k + 1}'] = boat(L, W, h, b, cabin=k != 4, mast=k != 2, seed=k)
+    # [pass 3] painted hulls, five liveries: (length, beam, topsides, sheer band, boot-top, wheelhouse, name)
+    boats = [(8.5, 3.0, '#1f4e7d', '#efe9dc', '#efe9dc', '#efe9dc', 'AR VRO'), (10.5, 3.6, '#b3342b', '#1f3a52', '#efe9dc', '#e6dcc4', 'MARIE JEANNE'),
+             (7.2, 2.6, '#2f6b45', '#d8a63a', '#d8d2c0', '#d9d2bc', 'KERNEVEL'), (11.5, 3.9, '#efe9dc', '#1f4e7d', '#b3342b', '#efe9dc', 'LES TROIS SOEURS'),
+             (6.4, 2.4, '#e0a92e', '#2b3d52', '#efe9dc', '#cfc7b3', 'PEN AR BED')]
+    for k, (L, W, h, b, st, cb, nm) in enumerate(boats):
+        assets[f'lv_boat{k + 1}'] = boat(L, W, h, b, cabin=k != 4, mast=k != 2, seed=k, stripe=st, cab=cb, name=nm)
     for k, (h, r, lean) in enumerate([(34, 9, .04), (24, 7, -.06), (16, 5.5, .08)]):
         assets[f'lv_stack{k + 1}'] = stack(h, r, seed=11 + k * 7, lean=lean)
     for k, c in enumerate(['#2d5d8c', '#a8322a', '#3f6f4a']):
