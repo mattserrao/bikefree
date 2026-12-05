@@ -1505,7 +1505,16 @@ export class CityScene {
     // [osn-v3] scene streetTrees.engine: the spots go to the terrain's tree engine as grown models (town-trees.js);
     // none of the instanced crowns below
     const TT = ST?.engine ? new TownTrees(ST.engine) : null;
-    if (TT) { this.townTrees = TT; this.engineTrees = []; }
+    if (TT) {
+      this.townTrees = TT; this.engineTrees = [];
+      // [osn pass 3] the Altstadt dressing's limes (osnabrueck/dressing.js asks for them in city.dressTrees): grown models of the tree engine, the lime's own form
+      // (elm: a tall broad crown, clear yellow) kept compact and low like a clipped square-tree, in the turning colour of the town's other trees
+      for (const d of this.dressTrees || []) {
+        const s = .34 + .12 * hash(d.seed * 3.1), hh = d.y ?? this.landscape.heightAt(d.x, d.z) - .12;
+        this.treeTrunks.push(d.x, d.z);
+        this.engineTrees.push({ x: d.x, y: hh, z: d.z, sp: 'tt_elm', v: hash(d.seed * 7.7) < .7 ? 1 : 2, s, sy: s * .82, rot: hash(d.seed) * 6.283, ruled: true, near: true });
+      }
+    }
     const roomAt = (x, z, r) => !this.buildingNear(x, z, r) && !this.heroes?.covers?.(x, z, r);
     let n = 0;
     for (const t of spots) {

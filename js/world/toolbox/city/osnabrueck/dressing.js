@@ -1,16 +1,15 @@
 // Osnabrück · autumn street dressing (pass 2, item 8; scene field "streetDressing", hero os_dressing): what a clean old town has on
-// its pavements in the middle of October — leaf drifts along the kerbs and at the feet of the Dom's and the Rathaus' steps,
-// a few lime trees (clipped crowns, as on a German square) on the Domhof and the Marktplatz, benches, bollards and cycle racks.
-// All of it is kit geometry (city.kitBuilder, one mesh, one draw call), placed by a hash along the Altstadt's own streets, clear
-// of walls (city.buildingNear), of the rider's tube (keepOutOf) and of the carriageway.
+// its pavements in the middle of October — a few lime trees (compact crowns, as on a German square) on the Domhof and the Marktplatz,
+// benches, bollards and cycle racks. [pass 3] The leaf drifts are gone (3 cm slabs: not visible at riding distance; the swept leaves
+// at the kerbs are the ground's own, materials/trim-sheet.js), the limes are grown models of the tree engine (city.dressTrees, read by
+// city.js _treesJob), and the furniture stands only within 15 m of the ride, a third larger. Kit geometry (city.kitBuilder, one
+// mesh, one draw call), placed by a hash along the Altstadt's own streets, clear of walls, of the rider's tube and of the carriageway.
 import * as THREE from '../../../../../vendor/three.js';
 import { hash, ribbon } from '../../core/mesh-builder.js';
-import { ALTSTADT } from './altstadt-plans.js';
-import { RELIEF_PANELS } from './relief-plans.js';
 
 const ALTSTADT_GATE = { lat: 52.27667, lon: 8.1188644 };   // (schoeller-plans.js os_schoeller_gate's anchor)
 const DOMHOF = [52.27712, 8.04422], MARKT = [52.27752, 8.04215];   // (the square east of the Dom's west front; the Marktplatz)
-const WOOD = '#6a5740', IRON = '#2e3236', LEAVES = ['#a8742f', '#b88a35', '#94632c', '#c19a3d'], LIME = ['#b9a63d', '#c8aa3c', '#a3a53e', '#c7b04a'], BARK = '#4e4439';
+const WOOD = '#6a5740', IRON = '#2e3236', LEAVES = ['#a8742f', '#b88a35', '#94632c', '#c19a3d'];
 
 export function dressingModels(ctx) {
   const { city, L, local } = ctx;
@@ -64,30 +63,19 @@ export function dressingModels(ctx) {
       const dom = local(...DOMHOF), mkt = local(...MARKT);
       const near = (p, c, r) => Math.hypot(p.x - c.x, p.z - c.z) < r;
       const free = (x, z, r) => !city.buildingNear(x, z, r) && !L.inRouteTube(x, L.heightAt(x, z) + 1, z);
-      let leaves = 0, benches = 0, bollards = 0, racks = 0, limes = 0;
+      let benches = 0, bollards = 0, racks = 0, limes = 0;
 
-      const drift = (x, z, len, wid, yaw, seed) => {
-        cell(12, 0);
-        for (let k = 0; k < 3; k++) {   // a drift: two or three overlapping flat leaf slabs
-          const u = hash(seed * 7.13 + k), v = hash(seed * 3.7 + k * 5);
-          const ox = (u - .5) * len * .4, oz = (v - .5) * wid * .6, c = Math.cos(yaw), s = Math.sin(yaw);
-          const px = x + ox * c - oz * s, pz = z + ox * s + oz * c, h = L.heightAt(px, pz);
-          S.color(new THREE.Color(LEAVES[Math.floor(hash(seed + k * 11) * LEAVES.length)]));
-          S.box(px, h + .015, pz, len * (.55 + u * .45), .03 + v * .03, wid * (.6 + v * .4), yaw);
-        }
-        leaves++;
-      };
       const bollard = (x, z) => {
-        const h = L.heightAt(x, z); cell(0); S.color(new THREE.Color(IRON)); S.cylinder(x, h, z, .085, .86, 8);
-        S.color(new THREE.Color('#d8d4c8')); S.cylinder(x, h + .78, z, .088, .06, 8); bollards++;
+        const h = L.heightAt(x, z); cell(0); S.color(new THREE.Color(IRON)); S.cylinder(x, h, z, .12, 1.05, 8);
+        S.color(new THREE.Color('#d8d4c8')); S.cylinder(x, h + .95, z, .125, .08, 8); bollards++;
       };
       const bench = (x, z, yaw) => {   // yaw: the way the sitter looks (local z); local x runs across
         const h = L.heightAt(x, z), fx = Math.sin(yaw), fz = Math.cos(yaw), ax = Math.cos(yaw), az = -Math.sin(yaw); cell(0);
         S.color(new THREE.Color(IRON));
-        for (const e of [-.75, .75]) S.box(x + ax * e, h, z + az * e, .06, .42, .42, yaw);          // the cast-iron ends
+        for (const e of [-.95, .95]) S.box(x + ax * e, h, z + az * e, .08, .55, .55, yaw);          // the cast-iron ends
         S.color(new THREE.Color(WOOD));
-        S.box(x, h + .42, z, 1.8, .05, .46, yaw);                                                   // the seat
-        S.box(x - fx * .22, h + .58, z - fz * .22, 1.8, .26, .05, yaw);                             // the back
+        S.box(x, h + .55, z, 2.4, .07, .6, yaw);                                                   // the seat
+        S.box(x - fx * .28, h + .76, z - fz * .28, 2.4, .34, .06, yaw);                             // the back
         benches++;
       };
       const rack = (x, z, yaw) => {   // yaw: along the row; five inverted-U hoops
@@ -99,14 +87,8 @@ export function dressingModels(ctx) {
         }
         racks++;
       };
-      const lime = (x, z, seed) => {   // a clipped lime: bole, then three stacked drum-shaped crowns
-        const h = L.heightAt(x, z), k = .85 + hash(seed) * .35; cell(0);
-        S.color(new THREE.Color(BARK)); S.cylinder(x, h, z, .2 * k, 3.4 * k, 7, .16 * k);
-        const col = new THREE.Color(LIME[Math.floor(hash(seed * 1.7) * LIME.length)]);
-        S.color(col.clone().multiplyScalar(.9)); S.cylinder(x, h + 3.2 * k, z, 2.9 * k, 1.5 * k, 10, 2.5 * k);
-        S.color(col); S.cylinder(x, h + 4.5 * k, z, 3.1 * k, 1.5 * k, 10, 2.2 * k);
-        S.color(col.clone().multiplyScalar(1.07)); S.cylinder(x, h + 5.8 * k, z, 2.4 * k, 1.1 * k, 9, 1.2 * k);
-        limes++;
+      const lime = (x, z, seed) => {   // [pass 3] a clipped lime: a grown model of the tree engine (city.js reads city.dressTrees in _treesJob), not stacked drums
+        (city.dressTrees ||= []).push({ x, z, seed, y: L.heightAt(x, z) - .12 }); limes++;
       };
 
       // 1. along the Altstadt's streets: kerb drifts everywhere, the furniture only on the two squares
@@ -122,9 +104,8 @@ export function dressingModels(ctx) {
             const side = hash(n * 5.1 + ci) < .5 ? -1 : 1, off = st.width / 2 + .42, q = hash(n * 2.3 + ci * 7.7);
             const kx = px + nx * side * off, kz = pz + nz * side * off;
             if (!free(kx, kz, 1.2)) continue;
-            if (q < .55) drift(kx, kz, 2.2 + hash(ci * 3.1 + n) * 3.2, .5 + hash(ci + n * 2) * .45, yaw, n * 31 + ci);
             const onSquare = near({ x: px, z: pz }, dom, 70) || near({ x: px, z: pz }, mkt, 55);
-            if (!onSquare) continue;
+            if (!onSquare || !city.index.nearest(px, pz, 15)) continue;   // [pass 3] furniture only within 15 m of the ride: the rest cannot be seen
             const wx = px + nx * side * (st.width / 2 + 1.6), wz = pz + nz * side * (st.width / 2 + 1.6);
             if (!free(wx, wz, 1.4)) continue;
             if (q > .93) bench(wx, wz, Math.atan2(-nx * side, -nz * side));
@@ -136,22 +117,12 @@ export function dressingModels(ctx) {
         }
         n++;
       }
-      // 2. at the feet of the Dom's and the Rathaus' fronts (the steps and the portal): drifts against the wall
-      for (const q of RELIEF_PANELS) {
-        if (q.id !== 'dom_west' && q.id !== 'rathaus_front') continue;
-        const a = ALTSTADT[q.asset], p = local(a.lat, a.lon), yaw = Math.atan2(q.t[0], -q.t[1]);
-        const nW = q.id === 'dom_west' ? [.6, q.W - .6, q.W / 2 - 3.3, q.W / 2 + 3.3] : [1.5, q.W - 1.5, q.W / 2 - 6.5, q.W / 2 + 6.5];
-        nW.forEach((s, i) => {
-          const dd = 1.1 + i * .35, x = p.x + q.o[0] + q.t[0] * s + q.n[0] * dd, z = p.z - (q.o[1] + q.t[1] * s + q.n[1] * dd);
-          if (free(x, z, .6)) drift(x, z, 2.6, .8, yaw, 900 + i + (q.id === 'dom_west' ? 0 : 20));
-        });
-      }
       S.keepOutOf(L.inRouteTube, { whole: true });
       if (!S.count) return;
       const mesh = new THREE.Mesh(city.own(S.geometry()), city.kitMaterial);
       mesh.castShadow = mesh.receiveShadow = true; mesh.name = 'Altstadt street dressing';
       city.group.add(mesh);
-      (ctx.out.altstadt ||= {}).dressing = { leaves, benches, bollards, racks, limes };
+      (ctx.out.altstadt ||= {}).dressing = { benches, bollards, racks, limes };
     },
   };
 }
