@@ -224,6 +224,10 @@ export function withTrimGround(m, { cell, base = null, kerb = false, key = 'tg' 
       // (the footprint of a pixel: outside every branch — a derivative in a branch that only some pixels of a quad take is undefined)
       vec3 dTgPx = dFdx(vTgP), dTgPy = dFdy(vTgP);
       float tgD = ${kerb ? 'vTgD' : '-1.'}; float dTgDx = ${kerb ? 'dFdx(vTgD)' : '0.'}, dTgDy = ${kerb ? 'dFdy(vTgD)' : '0.'};
+      // [osn pass 4] the walk ribbon runs under the whole carriageway (road lift .1 over the walk's .06, offset -1.6 over -1.1): the kerb line, drawn on the walk
+      // at the road's edge, was half buried by the road and wobbled in and out with distance ('sidewalks melt into the road'). The walk now wins its own ground
+      // (stronger polygon offset, city.js) and gives the carriageway part back (no fragment past the kerb line + its pixel-wide band).
+      ${kerb ? 'if (tgD > 2.52 + max(.09, 1.4 * max(abs(dTgDx), abs(dTgDy)))) discard;' : ''}
       if (uTsOn > .5) {
         int id = ${cell};
         float slab = ${kerb ? 'vTgSlab' : '1.'};

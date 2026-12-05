@@ -319,7 +319,8 @@ export class CityScene {
     // Without the scene field both are the plain ones: nothing else changes.
     this.trimSheet = !!this.route.scene?.trimSheet && this.qualityKey !== 'low';
     if (this.trimSheet) {   // the ground: slab sidewalks with granite kerbs and swept leaves, setts from the atlas (world position)
-      withTrimGround(this.sidewalkMaterial, { cell: 11, kerb: true, key: 'walk' });   // [pass 2] slabs on the Altstadt's walks only (aW's sign); the park and lake paths stay plain ground
+      withTrimGround(this.sidewalkMaterial, { cell: 11, kerb: true, key: 'walk' });
+      Object.assign(this.sidewalkMaterial, offset(-2.4));   // [osn pass 4] over the road's -1.6 (the shader gives the carriageway part back, trim-sheet.js)   // [pass 2] slabs on the Altstadt's walks only (aW's sign); the park and lake paths stay plain ground
       if (this.brickMaterial && this.route.scene?.brickStreets) withTrimGround(this.brickMaterial, { cell: 10, base: '#a39b8e', key: 'sett' });
     }
     this.kitMaterial = this.trimSheet ? this.own(withTrimSheet(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .8, metalness: 0 }))) : this.solidMaterial;
