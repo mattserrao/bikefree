@@ -42,7 +42,7 @@ export class RoadLife {
   _place(u, p, ahead) { u.p = Math.max(0, p + (ahead ? 70 + this.rand() * 330 : -(60 + this.rand() * 120))); u.speed = u.base; u.last = null; }
   _move(u, i, p, dt, shows) {
     const W = this.world;
-    if (u.p == null) { u.p = Math.max(0, p + 40 + i * 70 + this.rand() * 40); u.speed = u.base; }
+    if (u.p == null) { u.p = Math.max(0, p + 22 + i * 38 + this.rand() * 25); u.speed = u.base; }   // ([review] the first of them in sight: some in a riding still)
     const gap = u.p - p; if (gap > 900 || gap < -260) this._place(u, p, true);
     const pose = W.path.pose(u.p, W.index, u.lane), slope = Math.max(-.12, Math.min(.12, pose.fwd.y || 0));
     let want = u.base * (1 - slope * 4);

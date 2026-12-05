@@ -121,10 +121,14 @@ export const parkDecals = {
         const S = new Soup(), WHITE = new THREE.Color('#ffffff');
         // a flat decal on the road: centre (x, z) at the way's level, `along` the travel direction (dx, dz), `side` to the
         // left of it; length l along, width w across; image turned rot quarter turns
+        // ([review fix 6] draped: a long decal's ends take the way's height there — flat, the 6 m word and the 8 m crack seals
+        //  sank in or floated on the drives' slopes; q.e / q.s: the way and the metre it was taken at)
         const flat = (name, q, lat, l, w, rot) => {
           const cx = q.x + q.dz * lat, cz = q.z - q.dx * lat, y = q.y + ROAD_LIFT + .014, hl = l / 2, hw = w / 2;
+          const yAt = (a) => { if (!q.e || l < 2) return y; const f = Math.max(0, Math.min(q.e.n, (q.s + a) / 10)); return curvePoint(q.e, f).y + ROAD_LIFT + .014; };
+          const yF = yAt(hl), yB = yAt(-hl);
           // (a: along the travel direction, s: to its left; corners front-left, front-right, back-right, back-left = the picture's TL, TR, BR, BL)
-          const pt = (a, s) => [cx + q.dx * a + q.dz * s, y, cz + q.dz * a - q.dx * s];
+          const pt = (a, s) => [cx + q.dx * a + q.dz * s, a > 0 ? yF : yB, cz + q.dz * a - q.dx * s];
           S.quad(pt(hl, hw), pt(hl, -hw), pt(-hl, -hw), pt(-hl, hw), [0, 1, 0], WHITE, cellUV(name, rot));
         };
         for (const { e, a, b } of runs) {
@@ -133,7 +137,7 @@ export const parkDecals = {
           const s0 = Math.ceil((a * 10 - ph) / 40) * 40 + ph, s1 = b * 10;
           for (let s = s0; s < s1; s += 40) {
             if (s < 24 || s > len - 24 || deck[Math.floor(s / 10)]) continue;
-            const q = curvePoint(e, s / 10), idx = Math.round((s - ph) / 40), near = (r) => crossings.some((c) => Math.hypot(c.x - q.x, c.z - q.z) < r);
+            const q = { ...curvePoint(e, s / 10), e, s }, idx = Math.round((s - ph) / 40), near = (r) => crossings.some((c) => Math.hypot(c.x - q.x, c.z - q.z) < r);
             if (near(16) || (world.poolAt && world.poolAt(q.x, q.z) > world.surfaceH(q.x, q.z) - .3)) continue;
             // the real drive (car-free since 2018, one way): the runners'/walkers' lane on the LEFT (park side), 2.2 m wide, then the slow bike
             // lane (3 m), then the fast lane to the right edge; PEDESTRIANS and the runner stencil in the first, bike stencils with arrows
