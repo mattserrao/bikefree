@@ -288,6 +288,8 @@ def main():
         # ambient occlusion into the albedo (the Balanced look): 80 % of it, never darker than .55
         occl = np.clip(.4 + .6 * ao, .72, 1.0)
         rgb = srgb(a[..., :3] * occl[..., None] * 1.22)
+        rgb = rgb.mean(2, keepdims=True) * .5 + rgb * .5   rgb = np.clip(rgb * 1.3, 0, 1)   # (and lifted back: the decal reads against the kit's own stone)
+        # (half the saturation: a weathered grey-ochre sandstone, not gold)
         # the height's gradient → the tangent normal (y up); metres per pixel = 1 / ppm
         hb = hgt.copy()
         for _ in range(1):
