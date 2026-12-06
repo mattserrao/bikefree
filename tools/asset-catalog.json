@@ -6172,6 +6172,8 @@
     "disposeCarGeometries",
     "carStats",
     "carMaterial",
+    "carAtlas",
+    "carAtlasMaterial",
     "carGroundPose",
     "ParkedCars",
     "contactShadowMaterial",

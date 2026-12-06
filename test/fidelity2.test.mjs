@@ -44,3 +44,16 @@ test('budgets: the bench flags a view over its tier\'s draw calls, triangles, pr
   assert.equal(o.length, 4);
   for (const q of ['low', 'balanced', 'high']) assert.ok(BUDGETS[q].calls <= 300, 'under 300 calls at peak on every tier');
 });
+
+test('far cars: one atlas of every kind\'s far car, each vertex marked with its kind', async () => {
+  const { carAtlas, carGeometry, CAR_KINDS, ParkedCars, carMaterial } = await import('../js/world/toolbox/life/figures/cars.js');
+  const g = carAtlas(), n = CAR_KINDS.reduce((a, k) => a + carGeometry(k, 'far').attributes.position.count, 0);
+  assert.equal(g.attributes.position.count, n);
+  assert.equal(g.attributes.aKind.array[n - 1], CAR_KINDS.length - 1);
+  const P = new ParkedCars(); P.add(0, 0, 0, 0, { kind: 'sedan', paint: '#ff0000' }).add(5, 0, 0, 0, { kind: 'van', paint: '#00ff00' });
+  const set = P.lodSet(carMaterial()); set.allFar();
+  const far = set.meshes.find((m) => /far$/.test(m.name));
+  assert.equal(far.count, 2);
+  assert.deepEqual([...far.geometry.attributes.iKind.array.slice(0, 2)].sort(), [CAR_KINDS.indexOf('sedan'), CAR_KINDS.indexOf('van')].sort());
+  assert.equal(set.meshes.filter((m) => m.visible !== false && m.count > 0).length, 1, 'all far: one draw');
+});
