@@ -7,7 +7,7 @@
 // the build read: tools/.cache/osm-longvalley). A thing fails when any of it comes within `clear` of a way's edge.
 //
 //   node tools/longvalley/qc_kerbrume.mjs            (exit 1 on a failure)
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { decodeGraph } from '../../js/graph.js';
 
@@ -101,8 +101,9 @@ for (const br of K.barriers) for (const run of br.runs) check(`barrier (${br.sid
 { const f = K.finish, c = xy(f.p), n = [-f.dir[1], f.dir[0]]; for (const sd of [-1, 1]) check('gantry leg', disc([c[0] + n[0] * sd * (f.hw + 1.6), c[1] + n[1] * sd * (f.hw + 1.6)], .4), 0.1); }
 { const f = K.flamme, c = xy(f.p), n = [-f.dir[1], f.dir[0]]; for (const sd of [-1, 1]) check('flamme rouge leg', disc([c[0] + n[0] * sd * (f.hw + 1.4), c[1] + n[1] * sd * (f.hw + 1.4)], .3), 0.1); }
 // the town's plain houses (the OSM the build read): footprints inside the town's box
-const dir = ROOT + 'tools/.cache/osm-longvalley/', f0 = readdirSync(dir).filter((f) => f.endsWith('.osm')).sort((a, b) => statSync(dir + b).size - statSync(dir + a).size)[0];   // (every tile of the box carries the same content; the empty ones are the sea's)
-const osm = readFileSync(dir + f0, 'utf8'), nodes = new Map();
+const dir = ROOT + 'tools/.cache/osm-longvalley/', f0 = !existsSync(dir) ? null : readdirSync(dir).filter((f) => f.endsWith('.osm')).sort((a, b) => statSync(dir + b).size - statSync(dir + a).size)[0];   // (every tile of the box carries the same content; the empty ones are the sea's)
+// (no build cache — CI, a fresh clone: the placements are checked, the plain houses skipped)
+const osm = f0 ? readFileSync(dir + f0, 'utf8') : '', nodes = new Map();
 for (const m of osm.matchAll(/<node id="(-?\d+)" lat="([-\d.]+)" lon="([-\d.]+)"/g)) nodes.set(m[1], [+m[2], +m[3]]);
 let houses = 0;
 for (const m of osm.matchAll(/<way id="[^"]+"[^>]*>([\s\S]*?)<\/way>/g)) {
@@ -118,6 +119,6 @@ for (const m of osm.matchAll(/<way id="[^"]+"[^>]*>([\s\S]*?)<\/way>/g)) {
   if (hit) fails.push(`house at (${cx.toFixed(0)}, ${cy.toFixed(0)}) inside ${hit.what}`);
   for (const [a0, b0] of K.walls) { const a = xy(a0), b = xy(b0); for (const p of pts) { const dx = b[0] - a[0], dy = b[1] - a[1], t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy))); if (Math.hypot(p[0] - a[0] - dx * t, p[1] - a[1] - dy * t) < 1.5) { fails.push(`house at (${cx.toFixed(0)}, ${cy.toFixed(0)}) on the rampart`); break; } } }
 }
-console.log(`Kerbrume clearance: ${checked} things (${houses} plain houses), ${fails.length} too close to a way`);
+console.log(`Kerbrume clearance: ${checked} things (${f0 ? `${houses} plain houses` : 'no build cache: plain houses not checked'}), ${fails.length} too close to a way`);
 for (const f of fails) console.log(`  ✖ ${f}`);
 process.exit(fails.length ? 1 : 0);
