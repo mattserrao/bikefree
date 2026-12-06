@@ -457,6 +457,7 @@ export function buildPghLandmarks(host, data) {
   const add = (B, mat, name) => {
     if (!B.count) return;
     const g = B.geometry(), parts = g.index && g.index.count > 3000 ? splitGeometryByCell(g, LANDMARK_CELL_M) : [[null, g]];
+    B.free();   // ([fidelity 2, item 8] the tick's closure keeps this scope alive: its arrays went with it)
     if (parts.length > 1) g.dispose();
     for (const [key, pg] of parts) { const m = new THREE.Mesh(host.own(pg), mat); m.name = key ? `${name} ${key}` : name; host.group.add(m); }
   };

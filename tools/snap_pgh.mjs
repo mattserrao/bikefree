@@ -66,7 +66,10 @@ for (const spec of args) {
   const [lat, lon, dir] = where.split(',');
   errors.length = 0;
   const t0 = Date.now();
-  await page.goto(`${base}/tools/pgh-preview.html?${new URLSearchParams({ graph, lat, lon, dir: dir || '+', at: at || 40, time, quality, ...(qc ? { qc: 1 } : {}), ...(tone ? { tone } : {}) })}`);
+  // ([fidelity 2, item 8] SNAP_HEAP=1: the heap after a forced GC, and the top live allocation sites — how NYC's
+  //  landmark builders were found holding ~160 MB)
+  const cdp = process.env.SNAP_HEAP ? await page.context().newCDPSession(page) : null; if (cdp) { await cdp.send('HeapProfiler.enable'); await cdp.send('HeapProfiler.startSampling', { samplingInterval: 65536 }); }
+  await page.goto(`${base}/tools/pgh-preview.html?${new URLSearchParams({ ...Object.fromEntries(new URLSearchParams(process.env.SNAP_QUERY || '')), graph, lat, lon, dir: dir || '+', at: at || 40, time, quality, ...(qc ? { qc: 1 } : {}), ...(tone ? { tone } : {}) })}`);
   await page.waitForFunction(() => window.bfWorld && window.bfWorld.readiness().ready, null, { timeout: +(process.env.SNAP_WAIT || 240000), polling: 500 })
     .catch(async (e) => { console.log('  not ready:', await page.evaluate(() => JSON.stringify([window.bfWorld?._frames, window.bfWorld?._nearTiles?.length, window.bfWorld?.tiles?.size, window.bfWorld?.readiness?.()?.steps?.map((s) => s.p)])).catch(() => '?'), errors.slice(0, 3)); throw e; });
   const stats = await page.evaluate(([view, cam, pre, frozen]) => {
@@ -106,6 +109,7 @@ for (const spec of args) {
   if (evalJs) console.log('  eval:', JSON.stringify(await page.evaluate(async (code) => { const w = window.bfWorld; const T = await import('/vendor/three.js'); return eval(code); }, evalJs)));
   const file = resolve(ROOT, out, `pgh-${name}${view || cam ? '-view' : ''}.png`);
   await page.screenshot({ path: file, timeout: 180000 });
+  if (cdp) { const h0 = await page.evaluate(() => performance.memory.usedJSHeapSize); await cdp.send('HeapProfiler.collectGarbage'); const h1 = await page.evaluate(() => performance.memory.usedJSHeapSize); console.log(`HEAP gc ${Math.round(h0 / 1e6)} → ${Math.round(h1 / 1e6)} MB`); const { profile } = await cdp.send('HeapProfiler.stopSampling'); const by = new Map(); const walk = (n, stack) => { const f = `${n.callFrame.functionName || '(anon)'} ${n.callFrame.url.split('/').slice(-1)[0]}:${n.callFrame.lineNumber}`; const self = (n.selfSize || 0); if (self) by.set(f, (by.get(f) || 0) + self); for (const c of n.children || []) walk(c); }; walk(profile.head); console.log('HEAP ' + [...by].sort((a, b) => b[1] - a[1]).slice(0, 30).map(([f, b]) => `${(b / 1e6).toFixed(0)}MB ${f}`).join('\nHEAP ')); }
   const rel = relative(ROOT, file), shown = rel.startsWith('..') || isAbsolute(rel) ? file : rel;   // (an --out outside the repo: the absolute path, not a mangled slice)
   rows.push({ shot: spec, file: shown, calls: stats.calls, triangles: stats.triangles, errors: [...errors] });
   console.log(`${name}: bridges ${stats.bridges}, ${stats.calls} draw calls, ${(stats.triangles / 1e6).toFixed(2)} M triangles, ${stats.tiles} tiles · next ${stats.next} · ${((Date.now() - t0) / 1000).toFixed(1)} s → ${shown}${errors.length ? `\n  errors: ${errors.slice(0, 3).join(' | ')}` : ''}`);
