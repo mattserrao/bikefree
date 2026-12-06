@@ -29,8 +29,8 @@ import { RoadRiders } from './toolbox/life/road-riders.js';   // [gap 15] other 
 import { RoadsideCommerce } from './toolbox/city/roadside-commerce.js';   // [business pass] gas stations, fast food, strip malls
 import { FarTerrain } from './toolbox/landscape/far-terrain.js';   // [evidence 27 Nov] the land beyond the ground, out to ~45 km
 import { makeSkyDome } from './toolbox/atmosphere/sky-dome.js';
-import { PostFX, SHARPEN } from './toolbox/atmosphere/post.js';
-import { createRenderer, pixelRatioFor, QualityGovernor, GpuTimer, snapShadowBox, teardownWorld, msaaFor, cutoutsLast, shadowRadiusFor, HORIZON_LEVEL } from './render-core.js';
+import { drawFrame, postFor, postTierFor, shadowFor, disposeFrame } from './pipeline.js';   // [visual rework] the shared frame pipeline
+import { createRenderer, pixelRatioFor, QualityGovernor, GpuTimer, snapShadowBox, teardownWorld, cutoutsLast, HORIZON_LEVEL } from './render-core.js';
 import { PBR_HEX } from './toolbox/materials/pbr-sets.js';
 import { litMaterial } from './toolbox/materials/lit.js';
 import { GroundCover } from './toolbox/landscape/ground-cover.js';
@@ -378,7 +378,7 @@ export class GraphWorld {
     // [render wave 1, S1] the canvas has no MSAA of its own on a desktop: every frame there goes through a PostFX
     // target that is multisampled already ('full', 'lite', or 'aa' — plain, 4×), so a 4× canvas buffer only ever took
     // the post pass's one full-screen triangle (~70–125 MB of GPU memory and a resolve a frame). Phones (no post) keep it.
-    this.renderer = createRenderer({ container, quality: this.qualityKey, antialias: MOBILE ? undefined : false, postMSAA: !MOBILE && this.qualityKey !== 'low' });
+    this.renderer = createRenderer({ container, quality: this.qualityKey, antialias: MOBILE ? undefined : false });   // ([visual rework] no MSAA anywhere on a desktop: the post pass's TAA anti-aliases)
     // [render-core] adaptive resolution (then thinner new tiles, then a shorter shadow box) when frames run long
     this.governor = new QualityGovernor({ quality: this.qualityKey, onScale: () => this._pixelRatio(), onLevel: (l) => { this._govLevel = l; this._reach(); } });
     this.gpuTimer = new GpuTimer(this.renderer);
@@ -585,7 +585,6 @@ export class GraphWorld {
     this.heroes?.setQuality?.(this.qualityKey);   // [Long Valley pass 3] the trim sheet and the pillars' reach follow a mid-ride switch
     this._pixelRatio();
     if (this.city && this.gfx) this.city.setGfx(this.gfx);
-    if (this._postMode !== this._mode()) this._postFor(null);   // [review 27 Nov] (the next frame makes the new level's)
   }
   _pixelRatio() {
     this.governor?.setTarget(this._saving ? 30 : (this.gfx?.fps || 0));
@@ -766,7 +765,7 @@ export class GraphWorld {
     this.roadRiders?.dispose(); this.roadRiders = null; this.roadLife?.dispose(); this.roadLife = null; this.parkLife?.dispose(); this.parkLife = null;
     this.commerce?.dispose(); this.commerce = null;
     if (this.far) { this.scene.remove(this.far.mesh); this.far.dispose(); this.far = null; }
-    this.post?.dispose(); this.post = null; this.env?.dispose(); this.groundCover?.dispose(); this.sky?.dispose();
+    disposeFrame(this); this.env?.dispose(); this.groundCover?.dispose(); this.sky?.dispose();
     this.effects?.dispose();
     this.tileBatch?.dispose();
     this.stop();
@@ -894,12 +893,15 @@ export class GraphWorld {
    */
   /** Desktop High with live shadows on: the near trees' leafy shadows in the live map (2048 px, 60 m box). */
   _treeShadows() {
-    const on = this._postOn() && (this.gfx?.shadows ?? true) && !!this.baked;
+    const on = this.qualityKey === 'high' && !MOBILE && (this.gfx?.shadows ?? true) && !!this.baked;
     this.city?.forest?.castShadows(on);
-    // (the near cascade — fidelity step 4: the live map is the crisp near one round the rider, the bake the far one;
-    //  Ultra's twice the texels over a wider box: ~3.9 cm a texel to 80 m, High's ~5.9 cm to 60 m)
-    const ultra = this.qualityKey === 'ultra' && on;
-    if (this.baked) { this.baked.dynamicSpan = ultra ? 80 : on ? 60 : this.baked.opts.dynamicSpanM; const sz = ultra ? 4096 : on ? 2048 : 1024; this.sun.shadow.radius = shadowRadiusFor(this.qualityKey, ultra ? 3 : on ? 2.2 : 1.5);   /* (PCF's Vogel disk: softer edges, no stair-steps; [pixel reads] Balanced and lower: one read) */ if (this.sun.shadow.mapSize.x !== sz) { this.sun.shadow.mapSize.set(sz, sz); this.sun.shadow.map?.dispose(); this.sun.shadow.map = null; } }
+    // [visual rework] the one live cascade round the rider (pipeline.js shadowFor): the bake has the rest
+    if (this.baked) {
+      const S = shadowFor(MOBILE ? 'low' : this.qualityKey);
+      this.baked.dynamicSpan = S.span;
+      this.sun.shadow.radius = S.radius;
+      if (this.sun.shadow.mapSize.x !== S.size) { this.sun.shadow.mapSize.set(S.size, S.size); this.sun.shadow.map?.dispose(); this.sun.shadow.map = null; }
+    }
   }
   /** [night lights] the six lamps nearest the rider as real lights (the pools on the ground are decals; these light the
    *  rider, the figures and the cars as they pass under them, as Zwift's lamps do since its 2025 lighting update). */
@@ -926,79 +928,16 @@ export class GraphWorld {
     this._lamps = Array.from({ length: 6 }, () => { const l = new THREE.PointLight('#ffd9a0', 0, 22, 2); this.scene.add(l); return l; });
     this._lampT = -1;
   }
-  _postOn() { return (this.qualityKey === 'high' || this.qualityKey === 'ultra') && !MOBILE && (this.gfx?.post ?? true); }
-  /** [review 27 Nov] the post pass for a mode ('full': High/Ultra's 4× MSAA HDR, the air; 'lite': Balanced's 2×, AO
-   *  only), made afresh when the mode changes — a High→Balanced switch had kept the 4× HDR target and drew the air
-   *  over the scene's own fog, no longer pushed back (double haze). */
-  _postFor(mode) {
-    if (this.post && this._postMode === mode) return this.post;
-    this.post?.dispose(); this.post = null; this._postMode = mode;
-    if (!mode) return null;
-    this.post = new PostFX(this.renderer, { samples: mode === 'lite' ? 2 : mode === 'fxaa' ? 0 : 4 });
-    this.post.setAO(mode === 'full' ? { strength: .7, radiusM: 1.3 } : mode === 'lite' ? { strength: .55, radiusM: 1.1 } : null);
-    const w = this.container?.clientWidth || this.renderer.domElement.clientWidth || 1, h = this.container?.clientHeight || this.renderer.domElement.clientHeight || 1;
-    this.post.setSize(w * this.renderer.getPixelRatio(), h * this.renderer.getPixelRatio());
-    return this.post;
-  }
-  /** The frame's post mode: 'full' (High/Ultra), 'lite' (Balanced with headroom), 'aa' (a desktop's other frames: the
-   *  plain picture through 4× MSAA, as the canvas's own MSAA drew it before S1) or null (phones, and Light). */
-  /** [render wave 1, V4] the final pass's sharpening: gentle at full resolution, more as the governor lowers it
-   *  (0.9× → 0.7×), which is where a softer picture shows most. */
-  _sharpen() { const k = this.governor?.scale ?? 1; return (this.renderer.getPixelRatio() >= 2 && !this.gfx?.taa ? 0 : SHARPEN) + (1 - k) * 1.2; }   // ([pixel reads, High/Ultra 4 Dec] no sharpening at 2× (Retina): its five reads add nothing there)
+  /** [visual rework] the frame through the shared pipeline (pipeline.js): the post tier, the air, the grade, the
+   *  reflections — the same for every map and every world. */
+  _postOn() { return postTierFor(this) === 'high'; }
   /** [render wave 3, S9] The render target the frame draws the scene into (the shader warm-up and the bake compile there). */
-  _warmTarget() { const mode = this._mode(); if (!mode) return null; return this._postFor(mode)?._target(mode === 'full') ?? null; }
-  /** [render wave 4] Screen-space reflections wanted: water drawn (the map has the effect) without its planar reflection,
-   *  and not a phone on Light (its post is the FXAA pass only). */
-  _wantsSSR(mode) {
-    const w = this.effects?.handle?.('water');
-    return !!w && !w.planar && mode !== 'fxaa' && !(MOBILE && this.qualityKey === 'low');
-  }
-  _mode() { return this._postOn() ? 'full' : this._liteOn() ? 'lite' : !MOBILE && this.qualityKey !== 'low' ? 'aa' : MOBILE && this.qualityKey === 'low' && (this.gfx?.post ?? true) ? 'fxaa' : null; }   // ([render wave 3, V6] 'fxaa': phones on Light — no MSAA there)
+  _warmTarget() { return postFor(this)?._target() ?? null; }
   _draw() {
     this._drewOnce = true;
-    PBR_HEX.value = this.qualityKey === 'high' || this.qualityKey === 'ultra' ? 1 : 0;   // ([pixel reads, 4 Dec] hex-tiled surfaces on High and Ultra only)
-    const mode = this._mode();
-    this._postFor(mode);
-    // ([pixel reads, 4 Dec] 'aa' — Balanced once the governor has stepped down, a GPU short of time — at 2× MSAA, not 4×:
-    //  half the multisampled colour and depth written and resolved a frame)
-    if (mode === 'full' || mode === 'aa') this.post.setSamples(mode === 'aa' ? Math.min(2, msaaFor(this.renderer.getPixelRatio())) : msaaFor(this.renderer.getPixelRatio()));   // ([render wave 3, S10])
-    // [render wave 4] TAA (More graphics, off by default), the reflections' capture (water on a level without the planar
-    // reflection: Balanced and lower, phones) and the motion blur's speed — every post path
-    const fx = { speed: this._rideSpeed || 0, motionBlur: this.gfx?.motionBlur !== false && mode !== 'fxaa' };
-    if (this.post && mode) { this.post.setTAA(!!this.gfx?.taa && mode !== 'fxaa'); this.post.setReflect(this._wantsSSR(mode)); }
-    if (mode === 'full') {
-      // [sky] aerial perspective and sun shafts in the post pass; the scene's linear fog stands back (the post is the air)
-      const A = this._atmo ||= { sunDir: new THREE.Vector3(), sunColor: new THREE.Color(), haze: new THREE.Color() };
-      const sky = this.def?.sky || {};
-      A.density = sky.airDensity ?? 4.5e-4; A.falloff = sky.airFalloff ?? 1 / 220; A.baseY = sky.airBaseM ?? (this.waterY ?? 0) - 5;   // (a high map's air from its own valley floor: Out West's at 1,450 m)
-      A.farM = sky.airFarM ?? 0;   // ([5 Dec] Long Valley: the air gives way to the sky dome's and the horizon ring's own haze by the ring's radius, so the sea line shows)
-      A.strength = 1; A.shafts = sky.shafts ?? .75;   // ([vivid, 29 Nov] .5 → .75: riding into the sun)   // [review 27 Nov] (was behind the comment above: no sun shafts on any graph map)
-      A.sunDir.copy(this.sunDir); A.sunColor.copy(this.sun.color).multiplyScalar(this.sun.intensity * .35); A.haze.copy(this.scene.fog.color).multiplyScalar(.9);
-      this.post.setAtmosphere(A);
-      const fog = this.scene.fog, near = fog.near, far = fog.far; fog.near = near * 2.2; fog.far = far * 1.6;
-      this.post.render(this.scene, this.camera, { bloom: .22, threshold: 1.15, warm: this.timeKey === 'golden' ? 1 : 0, sharpen: this._sharpen(), ...fx });
-      fog.near = near; fog.far = far;
-    } else if (mode === 'lite') {
-      // [fidelity step 4] Balanced on a laptop or desktop, with headroom: the plain picture through 2× MSAA with the
-      // contact shading (the AO's 8 taps, near only) — no HDR, bloom or air; off again the moment the governor steps down
-      this.post.render(this.scene, this.camera, { grade: false, sharpen: this._sharpen(), ...fx });
-    } else if (mode === 'aa') this.post.render(this.scene, this.camera, { grade: false, sharpen: this._sharpen(), ...fx });
-    else if (mode === 'fxaa') this.post.render(this.scene, this.camera, { grade: false, fxaa: true, ...fx });
-    else this.renderer.render(this.scene, this.camera);
-  }
-  /** Balanced's lite post (AO + MSAA): desktop only, More graphics' post on, the governor at full resolution, and the
-   *  GPU's measured frame (where the timer exists) under 60 % of the budget (until it passes 80 %). */
-  _liteOn() {
-    if (this.qualityKey !== 'balanced' || MOBILE || !(this.gfx?.post ?? true) || (this.governor?.level ?? 0) > 0) return false;
-    const g = this.gpuTimer?.ms?.frame, b = 10.5;
-    if (g == null) return true;   // (no timer — Safari: the governor alone gates it)
-    // (hysteresis: on under 60 % of the budget, off over 80 %, so it doesn't flap with its own cost)
-    // [flash fix 27 Nov] and once its cost has switched it off, it stays off 30 s: the GPU time is smoothed and polled
-    // every 8 frames, so a pass costing more than the band could still blink its contact shading and MSAA on and off
-    const now = performance.now();
-    if (this._lite) { if (!(g < b * .8)) { this._lite = false; this._liteOffAt = now; } }
-    else if (g < b * .6 && now - (this._liteOffAt ?? -Infinity) > 30000) this._lite = true;
-    return !!this._lite;
+    PBR_HEX.value = this.qualityKey === 'high' ? 1 : 0;   // ([pixel reads, 4 Dec] hex-tiled surfaces on High only)
+    const w = this.effects?.handle?.('water');
+    drawFrame(this, { time: this.timeKey, sky: this.def?.sky || {}, baseY: this.waterY ?? 0, water: !!w, skipReflect: this.rider?.group ? [this.rider.group] : [] });
   }
 
   /** The rider's lane on a narrow way (a hero area's singletrack, under ~2 m): the middle of the tread, eased in and out

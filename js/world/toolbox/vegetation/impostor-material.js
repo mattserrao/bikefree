@@ -5,7 +5,7 @@
 import * as THREE from '../../../../vendor/three.js';
 import { TREE_GRADE, NEAR_TRUNK, NEAR_PLANT, CANOPY_LIFT, LEAF_INK } from './tree-engine.js';   // (used at call time only: the cycle is safe)
 import { SURFACE } from '../materials/surface-detail.js';
-import { BLUE, BLUE_GLSL, blueNoiseTexture } from './blue-noise.js';
+import { BLUE, BLUE_T, BLUE_GLSL, blueNoiseTexture } from './blue-noise.js';
 import { SKY_GAP } from '../atmosphere/canopy-light.js';   // [tree-depth] (stand shading: the stands' cover)
 
 /** Photos round each tree in the atlas (the engine's bake takes this many). */
@@ -288,7 +288,7 @@ export function impostorMaterial(atlas, rows, W, H, o) {
   m.customProgramCacheKey = () => `tree-engine-impostor-26-${o.ft}-${o.msaa ? 1 : 0}${A !== ANGLES ? `-a${A}` : ''}${D ? '-d' : ''}${B ? '-b' : ''}${S ? '-s' : ''}${ST ? `-st${ST}` : ''}${TF ? `-tf${TF.join('_')}` : ''}`;
   if (D) m.uniforms.uDepth = { value: o.depthAtlas.texture };
   if (ST) { m.uniforms.bfSkyTex = SKY_GAP.bfSkyTex; m.uniforms.bfSkyBox = SKY_GAP.bfSkyBox; }
-  if (B) { BLUE.value ||= blueNoiseTexture(); m.uniforms.uBlue = BLUE; }
+  if (B) { BLUE.value ||= blueNoiseTexture(); m.uniforms.uBlue = BLUE; m.uniforms.uBlueT = BLUE_T; }
   if (o.normAtlas) { const U = m.uniforms; U.uNorm.value = o.normAtlas.texture; U.uRelight.value = 1; U.uSunBake.value.copy(o.bakeSun); }
   return m;
 }

@@ -7,7 +7,7 @@ import * as THREE from '../../../../vendor/three.js';
 import { randomSequence } from '../core/random.js';
 import { HASH_GLSL } from '../materials/glsl-noise.js';   // [review 27 Nov] the shared sin-free hash and value noise
 import { anchor } from '../core/shader-patch.js';   // [review 27 Nov] T8: a missing shader anchor throws
-import { PREV, SSR_GLSL } from './post.js';   // [render wave 4] the wet road's reflection
+import { REFLECT as PREV, REFLECT_GLSL as SSR_GLSL } from './reflect-probe.js';   // [visual rework] the cube capture (High) replaces the screen-space reflections   // [render wave 4] the wet road's reflection
 
 export const WEATHER = {
   clear: { label: 'Clear', cloud: .12, shadow: .5, wind: .3, bank: 0, rain: 0, overcast: 0, bankTop: 140 },
@@ -204,7 +204,7 @@ export class Weather {
               float puddle = 0.;
             #endif
             float fr = pow(1. - clamp(dot(normalize(normal), normalize(vViewPosition)), 0., 1.), 4.), bfSsrA = 0.;
-            if (bfWet > .02 && bfPrevOn > .5) {
+            if (bfWet > .02 && bfCubeOn > .5) {   // ([visual rework] the cube capture, High)
               vec3 Vv = normalize(vViewPosition), Rv = reflect(-Vv, normalize(normal));
               vec3 Pw = (vec4(-vViewPosition - viewMatrix[3].xyz, 0.) * viewMatrix).xyz, Rw = normalize((vec4(Rv, 0.) * viewMatrix).xyz);
               float rough = 1. - clamp(puddle * 1.6, 0., 1.);

@@ -676,7 +676,7 @@ export function highModels(ctx) {
     g.setIndex(pos.length / 3 > 65535 ? new THREE.Uint32BufferAttribute(idx, 1) : new THREE.Uint16BufferAttribute(idx, 1));
     g.computeBoundingSphere();
     // ([pass 2] the albedo and the wrap light lower: pass 1's sheets summed past 1 in the sun and burned to flat white on Ultra's tone map)
-    const ultra = host.qualityKey === 'ultra';
+    const ultra = host.qualityKey === 'high';   // [visual rework] (Ultra folded into High)
     const m = new THREE.MeshStandardMaterial({ color: ultra ? '#d9dde3' : '#ececef', roughness: 1, metalness: 0, transparent: true, depthWrite: false, side: THREE.DoubleSide, envMapIntensity: ultra ? .3 : .45 });
     const uni = { uCT: uT, uLvDist: TRIM.dist, uLvCloud: TRIM.cloud, uFade: { value: fadeTex }, uFadeBox: { value: new THREE.Vector4(x0 - FT * .5, z0 - FT * .5, fw * FT, fh * FT) }, uFadeOn: { value: mapOn ? 1 : 0 } };
     m.onBeforeCompile = (sh) => {

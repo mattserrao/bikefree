@@ -29,13 +29,13 @@ function load() {
     const a = await loader.loadAsync(new URL(m['os-hero'].albedo.file, BASE).href);
     prep(a, true, r); a.wrapS = a.wrapT = THREE.ClampToEdgeWrapping; r.initTexture?.(a); HERO.albedo.value = a;
     for (const mt of mats) { mt.map = a; mt.needsUpdate = true; }
-    if (want === 'ultra') await loadNra(m, loader, r);
+    if (want === 'high') await loadNra(m, loader, r);
   }).catch((e) => { console.warn(`hero relief: ${e.message}`); }));
 }
 let nraP = null;
 function loadNra(m, loader, r) {
   return (nraP ||= loader.loadAsync(new URL(m['os-hero'].nra.file, BASE).href).then((t) => {
-    prep(t, false, r); t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; r.initTexture?.(t); HERO.nra.value = t; HERO.ultra.value = want === 'ultra' ? 1 : 0;
+    prep(t, false, r); t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; r.initTexture?.(t); HERO.nra.value = t; HERO.ultra.value = want === 'high' ? 1 : 0;
   }).catch((e) => { console.warn(`hero relief (Ultra): ${e.message}`); nraP = null; }));
 }
 /** [osn-v5] Behind the loader: fetch, transcode and upload the hero atlas now (it used to start when the first Dom or Rathaus panel
@@ -43,10 +43,10 @@ function loadNra(m, loader, r) {
 export function preloadRelief(q) { want = q; if (q !== 'low') load(); }
 /** The quality tier changed: Ultra loads and turns on the normal; Light hides the decals. */
 export function setReliefQuality(q) {
-  want = q; HERO.ultra.value = q === 'ultra' && HERO.nra.value ? 1 : 0;
+  want = q; HERO.ultra.value = q === 'high' && HERO.nra.value ? 1 : 0;
   for (const g of liveGroups) g.visible = q !== 'low';
   if (q !== 'low' && liveGroups.size) load();
-  if (q === 'ultra' && HERO.albedo.value && !nraP) manifest().then((m) => { const r = trimRenderer(); if (r && m['os-hero']) loadNra(m, loaderFor(r).loader, r); });
+  if (q === 'high' && HERO.albedo.value && !nraP) manifest().then((m) => { const r = trimRenderer(); if (r && m['os-hero']) loadNra(m, loaderFor(r).loader, r); });
 }
 const liveGroups = new Set();
 

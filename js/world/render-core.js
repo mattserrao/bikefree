@@ -30,7 +30,7 @@ THREE.ShaderChunk.shadowmap_pars_fragment = patchShader(THREE.ShaderChunk.shadow
   THREE.ShaderChunk.shadowmap_pars_fragment = patchShader(src, from, `shadow = ( ${three.join(' + ')} ) * ( 1.0 / 3.0 );`, 'replace');
 }
 /** [pixel reads] The sun shadow's PCF radius for a level (0: one read). */
-export const shadowRadiusFor = (key, soft) => (key === 'ultra' || key === 'high' ? soft : 0);
+export const shadowRadiusFor = (key, soft) => (key === 'high' ? soft : 0);
 import { disposeAnimalGeometries } from './toolbox/life/figures/animals.js';
 import { disposeVehicleGeometries } from './toolbox/life/figures/vehicles.js';
 import { disposeRiderAssets } from './rider.js';
@@ -40,7 +40,6 @@ export const TIERS = {
   low: { label: 'Phone', pixelRatio: 1, antialias: false, samples: 0, shadows: false, shadowMap: 1024, frameMs: 1000 / 30 },
   balanced: { label: 'Balanced', pixelRatio: 1.5, antialias: true, samples: 4, shadows: true, shadowMap: 1024, frameMs: 1000 / 60 },
   high: { label: 'High', pixelRatio: 2, antialias: true, samples: 4, shadows: true, shadowMap: 2048, frameMs: 1000 / 60 },
-  ultra: { label: 'Ultra', pixelRatio: 2, antialias: true, samples: 4, shadows: true, shadowMap: 2048, frameMs: 1000 / 60 },
 };
 export const TIER_KEYS = Object.keys(TIERS);
 export const tierOf = (key) => TIERS[key] || TIERS.balanced;

@@ -2671,3 +2671,16 @@ Review: Project doc `claude/culling-review-2026-12-04.md`. One shared test, `too
   - park life, morning light
   - every map: near leaves fade; new birds
 - Each pass reviewed by an independent Opus subagent; the user decided each next step. Open items stay in each pass's entry above.
+
+### v0.18.3 — Visual rework: one frame pipeline, the quality post stack, the asset catalog *(branch `visual-rework-test`, 6 Dec 2026)*
+User: "Ensure all assets that have been made across different maps and routes are available and cataloged for usage" and rework draws, shaders, shadows and reflections, post-processing — "the outcome image will be much higher quality. We're freeing compute by removing bloat, allowing for more and better post processing." Plan and status: Project docs `claude/visual-rework-plan.md`, `claude/visual-rework-status.md`.
+- [x] Bloat out: Route 28, Yosemite, Zion and eight old Pittsburgh areas' data, their docs, one-off tools (repo ~137 → ~102 MB)
+- [x] One frame pipeline for route scenes, graph maps and Endless (`js/world/pipeline.js`); Ultra folded into High
+- [x] Quality post stack (`post.js`): GTAO + contact shadows, air and sun shafts, TAA (moving things masked), energy-conserving bloom, LUT grade per time of day, CAS, fringing, grain
+- [x] Reflections: planar and SSR out; cube capture on High (`reflect-probe.js`)
+- [x] Fixed times of day: Long Valley and Endless at a baked/fixed golden hour
+- [x] Live shadow: one finer cascade (High 4096 / ±60 m, Balanced 2048 / ±40 m)
+- [x] Asset catalog (`ASSETS.md`, `tools/asset_catalog.mjs`), gallery (`tools/asset-gallery.html`), any model on any map (`"place"`, `toolbox/city/kit-place.js`)
+- [x] Root flares at the base of trees removed (user: "the effect doesn't work")
+- [x] `tools/visual_bench.mjs`: one fixed view per map, before/after counts and stills
+- [ ] Ride on the M4 Air and the Intel PC (owner): frame time on Balanced and High

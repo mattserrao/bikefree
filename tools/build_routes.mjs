@@ -96,7 +96,9 @@ for (const item of catalog) {
     if ((last % step) !== 0) outline.push([+ridden.lat[last].toFixed(5), +ridden.lon[last].toFixed(5)]);
     row.outline = outline;
   }
-  if (item.scene) {
+  // [visual rework] a retired route's scene is not built or precached: its city data and terrain grid are gone (the
+  // old Pittsburgh areas stay only as the network's test fixture: catalog entry, GPX, scene JSON)
+  if (item.scene && !item.retired) {
     const scene = normalizeScene(JSON.parse(read(item.scene)));
     if (scene.format !== 'bikefree-scene-1' || !['authored-coast', 'authored-region', 'authored-city', 'real-coast', 'real-mountain', 'wireframe'].includes(scene.terrain)) throw new Error(`${item.id}: unsupported scene format or terrain`);
     // a wireframe placeholder (new routes, before scenery): real terrain drawn as lines, no scenery kit

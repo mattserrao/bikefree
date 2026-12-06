@@ -5,7 +5,7 @@ import { patchShader, anchor } from '../core/shader-patch.js';   // [review 27 N
 import { vistaGroundGLSL, vistaCanopyGLSL } from '../atmosphere/vista.js';
 import { SURFACE, SURFACE_SUN, SURFACE_GLSL, SURFACE_A, SURFACE_A_ON } from './surface-detail.js';   // [suite]
 import { HASH_GLSL, TEX_NOISE_GLSL, NOISE_TEX, FBM_TEX_GLSL, fbmTexture } from './glsl-noise.js';
-import { PREV, SSR_GLSL } from '../atmosphere/post.js';   // [hh water] the lakes mirror last frame's picture (no second render)   // [review 27 Nov] the shared sin-free hash and value noise
+import { REFLECT as PREV, REFLECT_GLSL as SSR_GLSL } from '../atmosphere/reflect-probe.js';   // [visual rework] the cube capture (High) replaces the screen-space reflections   // [hh water] the lakes mirror last frame's picture (no second render)   // [review 27 Nov] the shared sin-free hash and value noise
 
 const FBM_FN = /* glsl */`
   float bfFbm(vec2 p) {

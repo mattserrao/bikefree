@@ -1,0 +1,172 @@
+[
+  {
+    "id": "yosemite",
+    "name": "Yosemite Valley Loop",
+    "park": "Yosemite National Park, California",
+    "file": "test/fixtures/gpx/yosemite.gpx",
+    "outAndBack": false,
+    "expectedKm": [
+      17,
+      23
+    ],
+    "routing": {
+      "profile": "fastbike",
+      "expect_km": [
+        17,
+        23
+      ],
+      "waypoints": [
+        [
+          37.7432,
+          -119.597
+        ],
+        [
+          37.7245,
+          -119.637
+        ],
+        [
+          37.7166,
+          -119.664
+        ],
+        [
+          37.7172,
+          -119.6465
+        ],
+        [
+          37.7366,
+          -119.6029
+        ],
+        [
+          37.7376,
+          -119.5717
+        ]
+      ],
+      "pois": {
+        "El Capitan Meadow": [
+          37.7245,
+          -119.637
+        ],
+        "Bridalveil Fall": [
+          37.7172,
+          -119.6465
+        ]
+      }
+    },
+    "scene": "routes/presets/sources/yosemite.json",
+    "stage": "draft",
+    "retired": true,
+    "retiredNote": "Off the app (user, 25 Nov): only PGH, CNY, SKAN and Endless in Production; files kept for the tools and tests"
+  },
+  {
+    "id": "zion",
+    "name": "Zion Canyon Scenic Drive",
+    "park": "Zion National Park, Utah",
+    "file": "test/fixtures/gpx/zion.gpx",
+    "outAndBack": true,
+    "expectedKm": [
+      20,
+      32
+    ],
+    "routing": {
+      "profile": "fastbike",
+      "expect_km": [
+        10,
+        16
+      ],
+      "waypoints": [
+        [
+          37.2002,
+          -112.9868
+        ],
+        [
+          37.2508,
+          -112.957
+        ],
+        [
+          37.2849,
+          -112.9478
+        ]
+      ],
+      "pois": {
+        "Zion Lodge": [
+          37.2508,
+          -112.957
+        ],
+        "Temple of Sinawava": [
+          37.2849,
+          -112.9478
+        ]
+      }
+    },
+    "scene": "routes/presets/sources/zion.json",
+    "stage": "draft",
+    "retired": true,
+    "retiredNote": "Off the app (user, 25 Nov): only PGH, CNY, SKAN and Endless in Production; files kept for the tools and tests"
+  },
+  {
+    "id": "route28",
+    "name": "Route 28 · Old Forge to Eighth Lake",
+    "park": "Fulton Chain of Lakes, Adirondacks, New York",
+    "file": "test/fixtures/route28/route28.gpx",
+    "outAndBack": true,
+    "expectedKm": [
+      44,
+      68
+    ],
+    "routing": {
+      "profile": "car-fast",
+      "expect_km": [
+        22,
+        34
+      ],
+      "waypoints": [
+        [
+          43.7108,
+          -74.9733
+        ],
+        [
+          43.7686,
+          -74.8181
+        ],
+        [
+          43.7475,
+          -74.7925
+        ],
+        [
+          43.74,
+          -74.755
+        ],
+        [
+          43.769,
+          -74.71
+        ]
+      ],
+      "pois": {
+        "Old Forge": [
+          43.7108,
+          -74.9733
+        ],
+        "Eagle Bay": [
+          43.7686,
+          -74.8181
+        ],
+        "Inlet": [
+          43.7475,
+          -74.7925
+        ],
+        "Seventh Lake": [
+          43.74,
+          -74.755
+        ],
+        "Eighth Lake": [
+          43.769,
+          -74.71
+        ]
+      }
+    },
+    "scene": "test/fixtures/route28/route28.json",
+    "stage": "draft",
+    "retired": true,
+    "retiredNote": "Off the app (user, 25 Nov): only PGH, CNY, SKAN and Endless in Production; files kept for the tools and tests"
+  }
+]

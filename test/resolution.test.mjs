@@ -38,8 +38,10 @@ test('More graphics: an Auto resolution toggle and a Resolution menu, saved with
 
 test('[taa shake] the TAA reprojection uses the unjittered projection (the jitter is the scene draw\'s only)', () => {
   const s = readFileSync(new URL('../js/world/toolbox/atmosphere/post.js', import.meta.url), 'utf8');
-  const restore = s.indexOf('e[8] = e8; e[9] = e9; camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();\n      const u = this.taaMat.uniforms; this._camUniforms(u, target, camera);');
-  assert.ok(restore > 0);
+  // [visual rework] the projection is put back right after the scene draw, before any pass reads it
+  const draw = s.indexOf('r.setRenderTarget(target); r.render(scene, camera);'), restore = s.indexOf('e[8] = e8; e[9] = e9; camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();');
+  const taa = s.indexOf('const T = this.taaMat.uniforms; this._depthU(T, target, camera, W, H);');
+  assert.ok(draw > 0 && restore > draw && taa > restore);
 });
 
 test('small things take and cast no live shadow on every map (a map can opt out with profile.lean.smallThings false)', () => {

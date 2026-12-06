@@ -13,7 +13,8 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const scene = (id) => JSON.parse(readFileSync(join(ROOT, 'routes/scenes', `${id}.json`), 'utf8'));
+// [visual rework] a retired route's scene lives on in routes/presets/sources/ as a preset source only
+const scene = (id) => { const src = join(ROOT, 'routes/presets/sources', `${id}.json`); return JSON.parse(readFileSync(existsSync(src) ? src : join(ROOT, 'routes/scenes', `${id}.json`), 'utf8')); };
 const pick = (s, keys) => Object.fromEntries(keys.filter((k) => k in s).map((k) => [k, structuredClone(s[k])]));
 
 // the toolbox standard for every new route (lean cartoon style, decided 16 Nov 2026)

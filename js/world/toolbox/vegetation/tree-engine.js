@@ -32,7 +32,7 @@ import { impostorMaterial, ANGLES } from './impostor-material.js';
 import { calibrateCards } from './card-match.js';   // [tree-match 29 Nov] the cards' colour matched to their models   // [review 27 Nov] the impostor cards' shader (T14)
 import { ruleTrees } from './tree-rules.js';   // [tree-look 30 Nov] the world-wide planting rules (half the trees, 25 % bigger, giants towering)
 import { anchor } from '../core/shader-patch.js';   // [review 27 Nov] T8: a missing shader anchor throws
-import { BLUE, BLUE_GLSL, blueNoiseTexture } from './blue-noise.js';   // [tree-depth 3 Dec] the swap's blue-noise dissolve
+import { BLUE, BLUE_T, BLUE_GLSL, blueNoiseTexture } from './blue-noise.js';   // [tree-depth 3 Dec] the swap's blue-noise dissolve
 
 // m: [near end, mid end] per quality; FADE: the crossfade's half width; IMP_END: where the impostors stop (the
 // tiles beyond are released anyway)
@@ -158,7 +158,7 @@ function engineMaterial(material, uTime, leaf, key, ft = FT, blue = false) {
   material.onBeforeCompile = (shader, r) => {
     prev?.call(material, shader, r);
     shader.uniforms.uTime = uTime; shader.uniforms.uLeaf = { value: leaf ? 1 : 0 }; shader.uniforms.uWindDir = WIND.uWindDir; shader.uniforms.uWindK = WIND.uWindK;
-    if (blue) { BLUE.value ||= blueNoiseTexture(); shader.uniforms.uBlue = BLUE; }
+    if (blue) { BLUE.value ||= blueNoiseTexture(); shader.uniforms.uBlue = BLUE; shader.uniforms.uBlueT = BLUE_T; }
     shader.vertexShader = shader.vertexShader.replace(anchor('#include <common>'), `#include <common>\n${TE_GLSL}${WIND_GLSL}${leaf || !/uniform float uTime/.test(shader.vertexShader) ? '\nuniform float uTime;' : ''}${blue ? '\nvarying float vTJ;' : ''}`)
       .replace(anchor('#include <begin_vertex>'), `#include <begin_vertex>
         {

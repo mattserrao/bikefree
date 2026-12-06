@@ -32,7 +32,7 @@ export function horizonModels(ctx) {
   void local;
   // [pass 4] the sea line's strength: High and Ultra's post pass (exposure, tone map, bloom over the bright haze) took it from a grey
   // line to a faint one (Ultra: 216 against 255 round it, Balanced 155), so there it is cooler and more opaque
-  const lineFor = (m, key) => { const post = key === 'high' || key === 'ultra'; m.uniforms.uLine.value.set(post ? .85 : .55, post ? .95 : .6); };
+  const lineFor = (m, key) => { const post = key === 'high'; m.uniforms.uLine.value.set(post ? .85 : .55, post ? .95 : .6); };
   return {
     models: {},
     finish() {

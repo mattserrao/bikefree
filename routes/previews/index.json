@@ -1,8 +1,8 @@
 {
  "format": "bikefree-previews-1",
  "size": "480x270",
- "images": 9,
- "bytes": 120604,
+ "images": 6,
+ "bytes": 78486,
  "routes": {
   "bigsur": [
    {
@@ -77,29 +77,6 @@
     "role": "highlight",
     "atM": 4950,
     "v": "126d2668"
-   }
-  ],
-  "yosemite": [
-   {
-    "file": "yosemite-20.webp",
-    "caption": "Start · Yosemite Valley Loop",
-    "role": "start",
-    "atM": 20,
-    "v": "653aad48"
-   },
-   {
-    "file": "yosemite-2550-el-capitan.webp",
-    "caption": "Highlight · El Capitan",
-    "role": "highlight",
-    "atM": 2550,
-    "v": "2fc8a2ae"
-   },
-   {
-    "file": "yosemite-12310.webp",
-    "caption": "Highlight · Bridalveil Fall",
-    "role": "highlight",
-    "atM": 12310,
-    "v": "2650f0a3"
    }
   ]
  }

@@ -18,12 +18,12 @@ import * as THREE from '../../vendor/three.js';
 import { inView } from './toolbox/core/in-view.js';
 import { dayAt } from './toolbox/atmosphere/sun-curve.js';
 import { litMaterial } from './toolbox/materials/lit.js';
-import { createRenderer, pixelRatioFor, QualityGovernor, teardownWorld, msaaFor, cutoutsLast } from './render-core.js';
+import { createRenderer, pixelRatioFor, QualityGovernor, teardownWorld, cutoutsLast } from './render-core.js';
 import { resolveMapDefinition } from './toolbox/map-definition.js';
 import { lockedChase, CAMERAS, CHASE, DEFAULT_CAMERA, leanAlong, stepLean } from './pose.js';
 import { loadRider, RIDER_RIM } from './rider.js';
 import { makeSkyDome } from './toolbox/atmosphere/sky-dome.js';
-import { PostFX, SHARPEN } from './toolbox/atmosphere/post.js';
+import { drawFrame, shadowFor, disposeFrame } from './pipeline.js';   // [visual rework] the shared frame pipeline
 import { installEffects } from './toolbox/effects/index.js';
 import { mapProfile } from './toolbox/map-profile.js';
 import { TreeEngine, corridorAlong } from './toolbox/vegetation/tree-engine.js';
@@ -50,7 +50,9 @@ const HALF = 3.3, LANE = -1.6;                 // the road's half width; the rid
 // how far things are built, by quality (Low: phones — the memory cap)
 const REACH = { low: { near: 520, far: 1700, trees: 520, road: 1800 }, balanced: { near: 760, far: 2600, trees: 800, road: 2800 }, high: { near: 900, far: 3000, trees: 950, road: 3200 } };
 const MORPH_S = 1.5;
-const CYCLE_S = 100 * 60;                       // a day in 100 minutes
+const CYCLE_S = 100 * 60;                       // (the old live day: 100 minutes)
+// [visual rework, 6 Dec] one fixed time of day (user: fixed times on every map): CNY's golden hour, as the other maps
+export const FIXED_DAY = 0.86;
 const LAND = { grass: 1, woods: 2, water: 3, crops: 10 };
 
 // the day: keyframes through the cycle (0–1) — toolbox/atmosphere/sun-curve.js (shared with Long Valley's ride day)
@@ -82,7 +84,7 @@ export class EndlessWorld {
 
     // [render wave 1, S1] no canvas MSAA on a desktop: High draws through PostFX's 4× HDR target, and Balanced through
     // its plain 4× target ('aa'), so the canvas buffer would only take one full-screen triangle. Phones keep it.
-    this.renderer = createRenderer({ container, quality: this.qualityKey, antialias: MOBILE ? undefined : false, postMSAA: !MOBILE && this.qualityKey !== 'low' });
+    this.renderer = createRenderer({ container, quality: this.qualityKey, antialias: MOBILE ? undefined : false });   // ([visual rework] no MSAA: the post pass's TAA)
     this.renderer.shadowMap.enabled = this.qualityKey !== 'low';
     this.renderer.shadowMap.type = THREE.PCFShadowMap;   // (PCFSoftShadowMap was removed in r186: three fell back to this anyway)
     this.governor = new QualityGovernor({ quality: this.qualityKey, onScale: () => this.setQuality() });
@@ -95,8 +97,8 @@ export class EndlessWorld {
     this.sunDir = new THREE.Vector3(0, 1, 0);
     if (this.renderer.shadowMap.enabled) {
       this.sun.castShadow = true;
-      const sz = this.qualityKey === 'ultra' && !MOBILE ? 4096 : this.qualityKey === 'high' && !MOBILE ? 2048 : 1024, sh = this.sun.shadow;
-      sh.mapSize.set(sz, sz); sh.bias = -0.0005; sh.normalBias = 0.04;
+      const S = shadowFor(MOBILE ? 'low' : this.qualityKey), sz = S.size, sh = this.sun.shadow;   // [visual rework] (pipeline.js)
+      sh.mapSize.set(sz, sz); sh.radius = S.radius; sh.bias = -0.0005; sh.normalBias = 0.04;
       Object.assign(sh.camera, { near: 1, far: 3000, left: -60, right: 60, top: 60, bottom: -60 }); sh.camera.updateProjectionMatrix();
     }
     this.scene.add(this.hemi, this.sun, this.sun.target);
@@ -143,7 +145,7 @@ export class EndlessWorld {
       .catch((err) => { this._riderModel = 'failed'; this.log('3d', `Using the simple rider: ${err.message}`, 'debug'); });
 
     this._t0 = performance.now();
-    this.dayAt = 0.12;   // (a ride starts in the morning)
+    this.dayAt = FIXED_DAY;   // [visual rework] a fixed golden hour (fixedDay overrides it: the preview's ?day=)
     this._applyDay(this.dayAt);
     this._resize = () => {
       const w = container.clientWidth || 1, h = container.clientHeight || 1;
@@ -637,7 +639,7 @@ export class EndlessWorld {
     this._place(this.p, LANE, out);
     this.crank += ((src.cadence || 0) / 60) * Math.PI * 2 * dt;
     // the day moves on (100 minutes from dawn to dawn), the biome's tint with it
-    this.dayAt = (0.12 + (now - this._t0) / 1000 / CYCLE_S) % 1;
+    this.dayAt = this.fixedDay ?? FIXED_DAY;   // [visual rework] fixed; the biome's tint still moves with the ride
     if ((this._frames & 7) === 0 || this._frames < 3) this._applyDay(this.dayAt);
     CLOUD_T.value = now / 1000; this.treeTime.value = now / 1000; this.uniforms.uTime.value = now / 1000;
     this.sky.tick(this.camera, now / 1000);
@@ -656,7 +658,7 @@ export class EndlessWorld {
     this.sea.position.x = Math.round(this.camera.position.x / 100) * 100; this.sea.position.z = Math.round(this.camera.position.z / 100) * 100;
     const rp = this.rider.group.position;
     this.sun.position.copy(rp).addScaledVector(this.sunDir, 1500); this.sun.target.position.copy(rp); this.sun.target.updateMatrixWorld();
-    if ((this._frames % 120) === 7) this.forest?.castShadows(this._postOn() && (this.gfx?.shadows ?? true));
+    if ((this._frames % 120) === 7) this.forest?.castShadows(this.qualityKey === 'high' && !MOBILE && (this.gfx?.shadows ?? true));
     if (this._preload && this._frames % 4) return;
     if ((this._frames % 60) === 31) cutoutsLast(this.scene);   // ([render wave 3, S7])
     this._draw();
@@ -677,47 +679,19 @@ export class EndlessWorld {
     else lockedChase(this, riderPos, pos, look, dt, K.back, (x, z) => this.heightAt(x, z) + K.ground);
     this.camera.lookAt(this.camTarget);
   }
-  /** Post-processing: desktop High (contact shading, bloom, grade), as the free-ride maps; elsewhere straight to the canvas. */
-  /** [render wave 4] TAA (More graphics), the sea's reflections from the last frame (where it has no planar one), the
-   *  motion blur's speed */
-  _wave4() { const w = this.effects?.handle?.('water'); this.post.setTAA(!!this.gfx?.taa); this.post.setReflect(!!w && !w.planar); }
-  _fx() { return { speed: this._rideSpeed || 0, motionBlur: this.gfx?.motionBlur !== false }; }
-  _postOn() { return (this.qualityKey === 'high' || this.qualityKey === 'ultra') && !MOBILE && (this.gfx?.post ?? true); }
   _draw() {
     this._drewOnce = true;
-    if (this._postOn()) {
-      if (this.post && this._postAA) { this.post.dispose(); this.post = null; }
-      if (!this.post) {
-        this.post = new PostFX(this.renderer, { samples: 4 }); this._postAA = false;
-        this.post.setAO({ strength: .75, radiusM: 1.3 });   // ([render wave 2, V5] was .8 m: wide enough now to seat a car or a house)
-        const w = this.container?.clientWidth || 1, h = this.container?.clientHeight || 1;
-        this.post.setSize(w * this.renderer.getPixelRatio(), h * this.renderer.getPixelRatio());
-      }
-      this.post.setSamples(msaaFor(this.renderer.getPixelRatio()));   // ([render wave 3, S10])
-      this._wave4();
-      this.post.render(this.scene, this.camera, { bloom: .25, threshold: 1.1, warm: this.golden ? 1 : 0, sharpen: SHARPEN, ...this._fx() });   // ([render wave 1, V4])
-    } else if (!MOBILE && this.qualityKey !== 'low') {
-      // [render wave 1, S1] the plain picture through 4× MSAA (what the canvas's own MSAA drew before)
-      if (this.post && this._postAA !== true) { this.post.dispose(); this.post = null; }
-      if (!this.post) {
-        this.post = new PostFX(this.renderer, { samples: 4 }); this._postAA = true;
-        const w = this.container?.clientWidth || 1, h = this.container?.clientHeight || 1;
-        this.post.setSize(w * this.renderer.getPixelRatio(), h * this.renderer.getPixelRatio());
-      }
-      this.post.setSamples(msaaFor(this.renderer.getPixelRatio()));
-      this._wave4();
-      this.post.render(this.scene, this.camera, { grade: false, sharpen: SHARPEN, ...this._fx() });
-    } else {
-      if (this.post) { this.post.dispose(); this.post = null; }
-      this.renderer.render(this.scene, this.camera);
-    }
+    // [visual rework] the shared pipeline (pipeline.js): the same post stack, air and grade as the maps
+    const w = this.effects?.handle?.('water');
+    drawFrame(this, { time: this.golden ? 'golden' : 'afternoon', sky: {}, baseY: this.course?.seaLevel?.(this.p) ?? 0, water: !!w && this.sea?.visible, skipReflect: this.rider?.group ? [this.rider.group] : [] });
   }
+
 
   dispose() {
     this.stop(); this.disposed = true;
     this.ride.removeEventListener('change', this._onChange);
     this._ro?.disconnect();
-    this.post?.dispose(); this.sky?.dispose(); this.effects?.dispose(); this.forest?.dispose?.();
+    disposeFrame(this); this.sky?.dispose(); this.effects?.dispose(); this.forest?.dispose?.();
     for (const t of [...this.tiles.values()]) this._releaseTile(t);
     for (const [c, r] of [...this.roads]) this._releaseRoad(c, r);
     for (const h of this.homes.values()) { h.mesh?.geometry.dispose(); h.detail?.geometry.dispose(); }

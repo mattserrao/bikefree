@@ -3,14 +3,14 @@ import { cutRouteRibbon, junctionPlan } from './toolbox/city/junction-mesh.js'; 
 import * as THREE from '../../vendor/three.js';
 import { inView } from './toolbox/core/in-view.js';
 import { chunkAlong } from './toolbox/core/chunk-mesh.js';
-import { createRenderer, pixelRatioFor, QualityGovernor, teardownWorld, msaaFor, cutoutsLast, shadowRadiusFor } from './render-core.js';
+import { createRenderer, pixelRatioFor, QualityGovernor, teardownWorld, cutoutsLast } from './render-core.js';
 import { litMaterial } from './toolbox/materials/lit.js';
 import { resolveMapDefinition } from './toolbox/map-definition.js';
 import { installEffects } from './toolbox/effects/index.js';   // [blocks]
 import { makeProjection, makeRouteIndex } from './geo.js';
 import { Terrain } from './terrain.js';
 import { Weather } from './toolbox/atmosphere/weather.js';
-import { PostFX, SHARPEN } from './toolbox/atmosphere/post.js';
+import { drawFrame, postFor, shadowFor, disposeFrame } from './pipeline.js';   // [visual rework] the shared frame pipeline
 import { SkyEnvironment } from './toolbox/atmosphere/environment.js';
 import { corridorAlong } from './toolbox/vegetation/tree-engine.js';   // [test ride 28 Nov]   // [one lighting model] the sky as environment light, as on the graph maps
 import { Look, LOOKS } from './toolbox/atmosphere/look.js';
@@ -149,7 +149,7 @@ export class World {
       this.renderer.shadowMap.enabled = SCENERY_QUALITY[this.qualityKey].shadows;
       this.renderer.shadowMap.type = THREE.PCFShadowMap;   // PCFSoftShadowMap was removed from three.js
       this.sun.castShadow = true;
-      const shadowResolution = this.qualityKey === 'ultra' ? 4096 : this.qualityKey === 'high' ? 2048 : 1024;
+      const shadowResolution = shadowFor(MOBILE_UA ? 'low' : this.qualityKey).size;   // [visual rework] the one live cascade (pipeline.js)
       this.sun.shadow.mapSize.set(shadowResolution, shadowResolution);
       Object.assign(this.sun.shadow.camera, { near: 10, far: 800, left: -170, right: 170, top: 170, bottom: -170 });
       this.sun.shadow.bias = -.00015; this.sun.shadow.normalBias = .055;
@@ -210,9 +210,9 @@ export class World {
     if (this.stylized) this.baked = BakedLighting.create(this, route.scene.lighting, tune ? { ...TIME_PRESETS, [bakedKey]: { ...TIME_PRESETS[bakedKey], ...tune } } : TIME_PRESETS);
     // hero scenery: HDR render with soft bloom, a gentle grade and vignette (off on Light detail)
     // every stylized scene goes through it; only hero scenes (scene.post) get the bloom, grade and vignette
-    if (this.stylized) this.post = new PostFX(this.renderer, { samples: SCENERY_QUALITY[this.qualityKey].samples });
-    this.heroPost = !!(this.stylized && route.scene.post);
-    this._postAO();   // [one lighting model] contact shading, as on the graph maps
+    // [visual rework] every stylized scene draws through the shared pipeline (pipeline.js drawFrame): the same post stack
+    // as the maps, made on the first frame for the tier
+    this.heroPost = !!this.stylized;
     // [blocks] the shared graphics effects (toolbox/effects, the same registry the free-ride maps use): a scene's
     // "effects" field; none when absent, so a scene without it draws exactly as before
     const fx = this.suite ? { sky: { clouds: this.suite.clouds ?? 0.4 }, ...(route.scene.effects || {}) } : this.stylized ? { ...(route.scene.effects || {}) } : route.scene.effects;
@@ -225,7 +225,6 @@ export class World {
     // vista kit: faint outlines on the far ridges (with or without the cartoon look's near outlines)
     this.vista = this.stylized ? vistaConfig(route.scene) : null;
     const ridge = this.suite ? null : this.vista?.ridgeInk || null;   // ([suite] no ink: the common suite draws no outlines)
-    if (this.look || ridge) this.post.setInk({ ...(this.look?.ink || { px: 1, strength: 0, thresh: 1, fadeM: 1 }), ridge });
     // Simple stand-in until the Blender model loads
     this.rider = makeRider();
     this.scene.add(this.rider.group);
@@ -658,27 +657,17 @@ export class World {
     this.governor?.setQuality(this.qualityKey);
     this.renderer.setPixelRatio(this._pixelRatio());
     this.renderer.shadowMap.enabled = quality.shadows && !(this.baked && this._time?.night);   // [baked-light]
-    const resolution = this.qualityKey === 'ultra' ? 4096 : this.qualityKey === 'high' ? 2048 : 1024;   // (the near cascade, as on the graph maps)
-    this.sun.shadow.radius = shadowRadiusFor(this.qualityKey, this.qualityKey === 'ultra' ? 3 : 2.2);   // ([pixel reads, 4 Dec] Balanced and lower: one hardware-filtered read)   // (PCF's Vogel disk: soft edges)
-    if (this.baked) this.baked.dynamicSpan = this.qualityKey === 'ultra' ? 80 : this.qualityKey === 'high' ? 60 : this.baked.opts.dynamicSpanM;
+    // [visual rework] the one live cascade round the rider (pipeline.js shadowFor), the bake beyond it
+    const S = shadowFor(MOBILE_UA ? 'low' : this.qualityKey), resolution = S.size;
+    this.sun.shadow.radius = S.radius;
+    if (this.baked) this.baked.dynamicSpan = S.span;
     if (this.sun.shadow.mapSize.x !== resolution) {
       this.sun.shadow.map?.dispose(); this.sun.shadow.map = null;
       this.sun.shadow.mapSize.set(resolution, resolution);
     }
-    this.post?.setSamples(quality.samples);
-    this._postAO();
     for (const a of this.areas.values()) a.terrain?.setQuality(this.qualityKey);
     this.scene.traverse((o) => { if (o.material) [].concat(o.material).forEach((m) => { m.needsUpdate = true; }); });
     this._resize?.();
-  }
-
-  /** [one lighting model] the graph maps' contact shading (post.js): High and Ultra on laptops and desktops at full
-   *  strength, Balanced lighter, none on Light or on phones. */
-  _postAO() {
-    if (!this.post) return;
-    const mobile = /iPhone|iPad|Android/i.test(globalThis.navigator?.userAgent || '');
-    const k = this.qualityKey;
-    this.post.setAO(mobile || k === 'low' ? null : k === 'balanced' ? { strength: .55, radiusM: 1.1 } : { strength: .7, radiusM: 1.3 });   // ([render wave 2, V5] radius was .6 / .7 m)
   }
 
   setTimeOfDay(key) {
@@ -881,7 +870,7 @@ export class World {
     // Fachwerk and shop-name programs), compile them in the background (compileAsync: no stall) instead of at their first draw
     if (this.baked && this.route.scene?.shaderWarm && !this.baked.preparing) {
       this._warm ||= new ShaderWarmer(this.renderer, this.scene, this.camera, { everyS: 1.2, before: () => this.baked?.patchAll?.(),
-        target: () => { const plain = !(this.heroPost && this.qualityKey !== 'low'); return this.post?._target ? this.post._target(!plain) : null; } });
+        target: () => postFor(this)?._target() ?? null });
       this._warm.tick(dt);
     }
     if (this.baked) { this._bakeLoader(); if (this.baked.frame.kind && !this.baked.preparing) this.perf?.flag(); }   // [w2-bake] loader; frames with bake work
@@ -1027,36 +1016,13 @@ export class World {
   /** The scene to the canvas (through the post pass where there is one). */
   _draw() {
     this._drewOnce = true;
-    // [render wave 1, V4] sharpened in the final pass, except on Light (phones: the copy stays a plain blit)
-    const sharpen = this.qualityKey === 'low' ? 0 : SHARPEN;
-    // ([render wave 3, S10]; [route-perf] High on a dense screen (≥ 2 device pixels per CSS pixel) keeps 2× MSAA at its
-    //  1.5 cap: 4× there would hold more samples than the old 2 × 2× did)
-    const dense = this.qualityKey === 'high' && (globalThis.window?.devicePixelRatio || 1) >= 2;
-    this.post?.setSamples(msaaFor(dense ? 2 : this.renderer.getPixelRatio(), SCENERY_QUALITY[this.qualityKey]?.samples ?? 4));
-    // [render wave 4] TAA (More graphics, off by default; not on Light), the reflections' capture (a wet road in the rain,
-    // or water without its planar reflection), the motion blur's speed
-    const fx = { speed: this._rideSpeed || 0, motionBlur: this.gfx?.motionBlur !== false && this.qualityKey !== 'low' };
-    if (this.post) {
-      const w = this.effects?.handle?.('water'), wet = (this.weather?.u?.bfWet?.value ?? 0) > .02;
-      this.post.setTAA(!!this.gfx?.taa && this.qualityKey !== 'low');
-      // ([hh water] a route scene's lakes mirror last frame's picture too: the capture is on wherever there are lakes)
-      const lakes = !!this.terrain?.lakeMaterial;
-      this.post.setReflect((wet || (!!w && !w.planar) || lakes) && !(MOBILE_UA && this.qualityKey === 'low'));
-    }
-    // [vivid routes] sun shafts and the halo/flare when riding into the sun (as the maps; no aerial perspective — strength 0)
-    if (this.post && this.sunDir) {   // (the hero pass only: the plain path has no composite to draw them in)
-      const A = this._atmo ||= { sunDir: new THREE.Vector3(), sunColor: new THREE.Color(), haze: new THREE.Color(), density: 0, falloff: 0, baseY: 0, strength: 0 };
-      A.shafts = !this.heroPost || this.qualityKey === 'low' || this.timeKey === 'night' ? 0 : (this.route?.scene?.sky?.shafts ?? .75);
-      A.sunDir.copy(this.sunDir); A.sunColor.copy(this.sun.color).multiplyScalar(this.sun.intensity * .35);
-      this.post.setAtmosphere(A.shafts > 0 ? A : null);
-    }
-    if (this.post && (!this.heroPost || this.qualityKey === 'low')) this.post.render(this.scene, this.camera, { grade: false, sharpen, ...fx });
-    else if (this.post) {
-      const k = this.timeKey, o = this._weatherLight?.overcast || 0;
-      this.post.render(this.scene, this.camera, {
-        bloom: (k === 'night' ? .38 : k === 'golden' ? .42 : .26) * (1 - o * .5),
-        threshold: k === 'night' ? .7 : 1.15, warm: k === 'golden' || k === 'morning' ? 1 - o : 0, sharpen, ...fx });
-    } else this.renderer.render(this.scene, this.camera);
+    if (!this.stylized) { this.renderer.render(this.scene, this.camera); return; }   // (a wireframe placeholder: no post)
+    // [visual rework] the shared pipeline (pipeline.js): the same post stack, air, grade and reflections as the maps.
+    // The route's air is lighter than a map's (a route scene keeps its own distance haze): sky.air 0.35 unless set.
+    const sc = this.route?.scene || {}, w = this.effects?.handle?.('water'), wet = (this.weather?.u?.bfWet?.value ?? 0) > .02;
+    this._airBase ??= (this.rider?.group?.position?.y ?? 0) - 40;
+    drawFrame(this, { time: this.timeKey, sky: { air: .35, ...(sc.sky || {}), grade: sc.grade || sc.sky?.grade }, baseY: this._airBase,
+      overcast: this._weatherLight?.overcast || 0, water: !!w || wet || !!this.terrain?.lakeMaterial, skipReflect: this.rider?.group ? [this.rider.group] : [] });
   }
 
   /** Performance overlay (fps, frame time, draw calls, triangles). Returns a summary line when switched off. */
@@ -1141,7 +1107,7 @@ export class World {
     this.effects?.dispose();   // [blocks]
     this.baked?.dispose();   // [baked-light]
     this._bakeEl?.remove();   // [w2-bake]
-    this.post?.dispose(); this.env?.dispose();
+    disposeFrame(this); this.env?.dispose();
     this.courseArches?.dispose();
     for (const a of this.areas.values()) if (a !== this.area) a.terrain?.dispose();
     this._fadeEl?.remove();

@@ -119,7 +119,6 @@ for these scenes.
 ```sh
 python3 tools/build_terrain_grid.py goingtothesun   # "lakes" mode: terrainBuild.lakes = true
 npm run routes:build
-node tools/glacier_sides.mjs 41700 44345             # which side of the road falls away at those metres (+1 = right)
 ```
 
 - **Terrain:** `terrainGridFile` (10 m within `fineM` of the road, 40 m out to `padM`), shipped as

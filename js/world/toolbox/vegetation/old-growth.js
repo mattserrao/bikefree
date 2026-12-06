@@ -34,6 +34,9 @@ import { decorateTreeMaterial } from '../packs/northern-rockies.js';
 import { ForestLife } from '../life/forest-life.js';
 import { NearTrunks, NearPlants, flareGeometry, flareMaterial } from './near-trunks.js';
 import { keepTree, growOf, ruleTree } from './tree-rules.js';   // [tree-look 30 Nov] the world-wide planting rules, applied here (the 3D trunks and root flares must match their cards)
+// [visual rework, 6 Dec] the 3D root flares and the ground's painted root tops round the big trees: off (user: the
+// effect doesn't work). Kept behind this switch, not deleted, in case a better flare comes back.
+const FLARES_ON = false;
 import { NEAR_TRUNK, NEAR_PLANT } from './tree-engine.js';
 import { inView } from '../core/in-view.js';   // [cull] the near pools: only what's in view
 import { LEAF_V } from './leaf-cards.js';
@@ -143,7 +146,7 @@ export class OldGrowth {
     this.uTime = city.treeTime;
     this.stats = { skirtBlocks: 0, finBlocks: 0, blades: 0, canopyCards: 0, rays: 0 };
     const q = world.qualityKey;
-    this.q = { cell: q === 'low' ? 2.5 : CELL, rays: q !== 'low', bladeS: q === 'low' ? .68 : q === 'high' || q === 'ultra' ? .46 : .52, };
+    this.q = { cell: q === 'low' ? 2.5 : CELL, rays: q !== 'low', bladeS: q === 'low' ? .68 : q === 'high' ? .46 : .52, };
   }
 
   /**
@@ -274,6 +277,7 @@ export class OldGrowth {
   }
   /** The ground shader's root tops and bare soil round the big trees nearest the camera (graph-world uRoots). */
   _drawRootGround(cx, cz) {
+    if (!FLARES_ON) return;   // [visual rework] (the painted root tops go with the flares)
     const U = this.world.mats?.ground?.userData?.land; if (!U?.uRoots || !this.city.land) return;
     if (!this._mounds) this._buildMounds();
     const near = this._mounds.map((m) => ({ m, d: Math.hypot(m.x - cx, m.z - cz) })).filter((a) => a.d < 90).sort((a, b) => a.d - b.d).slice(0, U.uRoots.value.length);
@@ -586,6 +590,7 @@ export class OldGrowth {
     return (this._flares = out);
   }
   _drawFlares(cx, cz) {
+    if (!FLARES_ON) return;   // [visual rework, user 6 Dec: "the root flare at the base of trees — remove this, the effect doesn't work"]
     const RR = 170, list = this.flares().filter((f) => Math.abs(f.x - cx) < RR && Math.abs(f.z - cz) < RR && Math.hypot(f.x - cx, f.z - cz) < RR);
     if (!this.flareMesh || this.flareMesh.instanceMatrix.count < list.length) {
       if (this.flareMesh) { this.group.remove(this.flareMesh); this.flareMesh.dispose(); }

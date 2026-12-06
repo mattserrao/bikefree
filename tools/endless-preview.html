@@ -18,7 +18,7 @@ const world = new EndlessWorld(document.getElementById('v'), route, { quality: q
 world.setCamera(q.get('camera') || 'closest');
 world.setSource(() => ({ pos: at, speed: 0, cadence: 0, riding: true }));
 world.p = at;
-if (q.has('day')) { const d = +q.get('day'); world._t0 = performance.now() - (d - 0.12) * 100 * 60 * 1000; }
+if (q.has('day')) world.fixedDay = +q.get('day');   // ([visual rework] the day is fixed: this picks another)
 window.bfWorld = world; window.route = route;
 world.setPreload(true);
 world.start();

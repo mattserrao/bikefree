@@ -8,7 +8,7 @@ import { loadSceneSync } from '../tools/qc_course.mjs';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const catalog = JSON.parse(read('routes/catalog.json'));
-for (const item of catalog.filter((r) => r.id !== 'bigsur')) {
+for (const item of catalog.filter((r) => r.id !== 'bigsur' && !r.retired)) {   // ([visual rework] retired areas keep no terrain or city data)
   test(`${item.id}: regional terrain, water and bridges keep the actual GPX rideable`, () => {
     const route = buildCatalogRoute(read(item.file), item), config = loadSceneSync(item.scene);
     const proj = makeProjection((Math.min(...route.lat) + Math.max(...route.lat)) / 2, (Math.min(...route.lon) + Math.max(...route.lon)) / 2);

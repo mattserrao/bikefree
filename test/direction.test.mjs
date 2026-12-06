@@ -5,8 +5,10 @@ import { buildCatalogRoute, mirrorRoute, routeStartM } from '../js/routes.js';
 import { routeAt, wrapDist } from '../js/gpx.js';
 import { parseWorkout, BUILT_IN_WORKOUTS, markFtpTest, ftpFromTwentyMinutes } from '../js/workout.js';
 
-const gpx = (id) => readFileSync(new URL(`../routes/parks/${id}.gpx`, import.meta.url), 'utf8');
-const index = JSON.parse(readFileSync(new URL('../routes/parks/index.json', import.meta.url), 'utf8'));
+// [visual rework] the retired routes' GPX (Yosemite, Zion, Route 28) are test fixtures now
+const FIX = { yosemite: 'test/fixtures/gpx/yosemite.gpx', zion: 'test/fixtures/gpx/zion.gpx', route28: 'test/fixtures/route28/route28.gpx' };
+const gpx = (id) => readFileSync(new URL(`../${FIX[id] || `routes/parks/${id}.gpx`}`, import.meta.url), 'utf8');
+const index = [...JSON.parse(readFileSync(new URL('../routes/parks/index.json', import.meta.url), 'utf8')), ...JSON.parse(readFileSync(new URL('./fixtures/retired-index.json', import.meta.url), 'utf8'))];
 const item = (id) => ({ ...index.find((r) => r.id === id), routeId: id });
 
 test('loops are mirrored into there-and-back laps on a 10 m grid', () => {
