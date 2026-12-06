@@ -1,4 +1,4 @@
-// A sky for the graph worlds (CNY, SKAN, Pittsburgh): a dome that follows the camera, its colour running from the
+// A sky for the graph worlds and Endless (and, through SKY_GLSL, the route scenes' sky effect): a dome that follows the camera, its colour running from the
 // fog's at the horizon (so the land fades into it without a seam) up to a deeper blue overhead; a glow round the sun;
 // and a layer of soft fair-weather cumulus painted in the shader (fbm on a plane at cloud height), drifting slowly
 // on the breeze and lit warm on their sun side. One draw call, no textures. (User, 24 Nov: Zwift parity, item 2 —
@@ -8,6 +8,66 @@ import { NOISE_GLSL } from '../materials/glsl-noise.js';   // [blocks] shared GL
 
 /** The sky's colours, for things that reflect it (the canal): the horizon's and overhead (linear), the sun's. */
 export const SKY_REFLECT = { horizon: { value: new THREE.Color('#cfdde8') }, zenith: { value: new THREE.Color('#5d8fd0') }, sun: { value: new THREE.Color('#ffffff') }, sunDir: { value: new THREE.Vector3(0, 1, 0) } };
+/**
+ * [fidelity2, user 6 Dec: "realistic sky, soft clouds"] The shared sky: single-scattering air (Rayleigh's blue that pales
+ * toward the horizon and warms as the sun gets low, Mie's forward glow round the sun — Henyey-Greenstein, g 0.76), the
+ * map's haze colour kept for the last few degrees above the horizon (the land still melts into the fog without a seam),
+ * and two cloud layers: soft cumulus with a light march toward the sun (lit tops, darker bellies, a silver lining round
+ * the sun) and thin high cirrus streaks. bfSky(d, sunDir, horizon, zenith, sunCol, cover, time, night).
+ */
+export const SKY_GLSL = /* glsl */`
+  vec3 bfSkyAir(vec3 d, vec3 sunDir, vec3 horizon, vec3 zenith, vec3 sunCol) {
+    float el = max(d.y, 0.), sunEl = sunDir.y;
+    // optical depth along the view (thicker toward the horizon): Rayleigh's blue fades to the haze, more so at a low sun
+    float od = 1. / (el + .08 * exp(-el * 12.) + .02);
+    vec3 ray = zenith * (1.05 - .25 * smoothstep(.0, .9, el));   // (deepest a little below the zenith)
+    vec3 air = mix(ray, horizon, 1. - exp(-od * .085));
+    // the low sun warms the lower sky on its side and the whole horizon a little (the light came the long way)
+    float mu = dot(d, sunDir);
+    float low = 1. - smoothstep(.05, .45, sunEl);
+    air += sunCol * low * (.18 + .3 * max(mu, 0.)) * exp(-el * 5.);
+    // Mie: the forward glow (Henyey-Greenstein, g .76), and the sun's disc
+    float g = .76, hg = (1. - g * g) / pow(1. + g * g - 2. * g * mu, 1.5) / (4. * 3.14159);
+    air += sunCol * hg * .055;
+    air += sunCol * smoothstep(.99985, .99993, mu) * 8.;
+    return air;
+  }
+  float bfCloudDensity(vec2 q, float cover, float t) {
+    vec2 w = q + vec2(t * .006, t * .0025);
+    float n = fbm(w * .9) * .68 + fbm(w * 2.7 + 5.3) * .24 + fbm(w * 7.9 + 11.) * .08;
+    return smoothstep(1. - cover * .78, 1.12 - cover * .55, n);
+  }
+  float bfCloudLo(vec2 q, float cover, float t) {   // (the light march's samples: the big shapes only)
+    return smoothstep(1. - cover * .78, 1.12 - cover * .55, fbm((q + vec2(t * .006, t * .0025)) * .9) * .92 + .04);
+  }
+  vec3 bfSky(vec3 d, vec3 sunDir, vec3 horizon, vec3 zenith, vec3 sunCol, float cover, float t, float night) {
+    vec3 col = bfSkyAir(d, sunDir, horizon, zenith, sunCol);
+    float mu = max(dot(d, sunDir), 0.);
+    if (d.y > .01 && night < .5) {
+      // cirrus: thin streaks high up, drawn along the wind
+      vec2 cq = d.xz / (d.y + .03) * .8;
+      float ci = smoothstep(.55, .85, fbm(vec2(cq.x * .7 + t * .002, cq.y * 3.2))) * smoothstep(.02, .25, d.y) * (.25 + cover * .35);
+      col = mix(col, mix(col, vec3(1.) * (.9 + sunCol * .1), .7), ci * .55);
+      // cumulus on a plane ~1.5 km up, seen from beneath
+      vec2 q = d.xz / (d.y + .05) * 1.6;
+      float dens = bfCloudDensity(q, cover, t);
+      if (dens > .001) {
+        // light: how much cloud lies toward the sun from here (two steps) — lit tops, dark bellies
+        vec2 sd2 = normalize(sunDir.xz + 1e-4) * .22;
+        float occ = bfCloudLo(q + sd2, cover, t) * .6 + bfCloudLo(q + sd2 * 2.2, cover, t) * .4;
+        float lit = exp(-occ * 1.6);
+        vec3 shade = mix(horizon, vec3(.58, .62, .7), .55) * (.62 + .25 * sunDir.y);
+        vec3 cc = mix(shade, vec3(1.) + sunCol * .25, lit);
+        // the silver lining: thin edges round the sun glow
+        cc += sunCol * pow(mu, 12.) * (1. - dens) * 1.4;
+        float fade = smoothstep(.01, .14, d.y);
+        col = mix(col, cc, dens * fade * .95);
+      }
+    }
+    col = mix(col, horizon, smoothstep(.045, .0, d.y));   // the haze's own colour at the horizon: land melts into it
+    return col;
+  }`;
+
 export function makeSkyDome({ radius = 8000 } = {}) {
   const uniforms = {
     uZenith: { value: new THREE.Color('#5d8fd0') },
@@ -31,27 +91,11 @@ export function makeSkyDome({ radius = 8000 } = {}) {
       uniform vec3 uZenith, uHorizon, uSunCol, uSunDir; uniform float uTime, uCloud, uNight;
       varying vec3 vDir;
       ${NOISE_GLSL}
+      ${SKY_GLSL}
       void main() {
         vec3 d = normalize(vDir);
-        float up = max(d.y, 0.);
-        // the gradient: the haze at the horizon, the deep blue higher up (a quick rise, then gentle)
-        vec3 col = mix(uHorizon, uZenith, pow(smoothstep(0., .55, up), .7));
-        col = mix(col, uHorizon * .9, smoothstep(0., -.08, d.y));   // (below the horizon: the haze, a shade darker)
-        // the sun: a bright disc, a tight glow and a broad warm one
-        float s = max(dot(d, uSunDir), 0.);
-        col += uSunCol * (pow(s, 900.) * 6. + pow(s, 64.) * .35 + pow(s, 6.) * .18) * (1. - uNight * .9);
-        // clouds: fair-weather cumulus on a plane ~1.5 km up, seen from beneath; thinning to the horizon
-        if (d.y > .015) {
-          vec2 q = d.xz / (d.y + .05) * 1.6 + uTime * vec2(.006, .0025);
-          float n = fbm(q * .9), detail = fbm(q * 3.1 + 5.);
-          float cov = smoothstep(1. - uCloud * .75, 1.05 - uCloud * .55, n + detail * .22);
-          cov *= smoothstep(.015, .16, d.y);
-          // lit: brighter and warm toward the sun, grey-blue on their shaded bellies
-          float lit = .55 + .45 * smoothstep(.35, .75, detail) ;
-          vec3 cc = mix(mix(uHorizon, vec3(.62, .66, .74), .5), vec3(1.), lit) * (1. + uSunCol * pow(s, 8.) * .45);
-          cc = mix(cc, cc * vec3(.35, .38, .5), uNight);
-          col = mix(col, cc, cov * .92);
-        }
+        // [fidelity2] the shared realistic sky (SKY_GLSL)
+        vec3 col = d.y < -.05 ? uHorizon * .9 : bfSky(d, normalize(uSunDir), uHorizon, uZenith, uSunCol * (1. - uNight * .85), uCloud, uTime, uNight);
         gl_FragColor = vec4(col, 1.);
         #include <colorspace_fragment>
         // [render wave 1, V1] ±1/255 triangular dither: the sky's long gradient without 8-bit steps where it's drawn

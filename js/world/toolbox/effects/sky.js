@@ -4,6 +4,7 @@
 // Options: { clouds: 0.42 (cover), glow: 1, speed: 1 }.
 import * as THREE from '../../../../vendor/three.js';
 import { NOISE_GLSL } from '../materials/glsl-noise.js';   // [blocks] shared GLSL
+import { SKY_GLSL } from '../atmosphere/sky-dome.js';   // [fidelity2] the shared realistic sky
 
 const VERT = /* glsl */`
   varying vec3 vDir;
@@ -17,28 +18,11 @@ const FRAG = /* glsl */`
   uniform float uTime, uCover, uGlow;
   varying vec3 vDir;
   ${NOISE_GLSL}
+  ${SKY_GLSL}
   void main() {
     vec3 d = normalize(vDir);
-    float el = max(d.y, 0.);
-    // the gradient: haze at the horizon, the sky's blue overhead (a little deeper at the top)
-    vec3 col = mix(uHorizon, uZenith, pow(smoothstep(0., .32, el), .55));
-    col = mix(col, uZenith * .88, smoothstep(.5, 1., el));
-    // the sun's glow: a wide warm halo along the horizon on its side, a tight bright one round the disc
-    float sd = max(dot(d, uSunDir), 0.);
-    col += uSunCol * uGlow * (pow(sd, 8.) * .16 * (1. - el) + pow(sd, 64.) * .45 + pow(sd, 900.) * 2.5);
-    // clouds: a layer seen from below (its texture spread with distance), fading into the haze at the horizon
-    if (d.y > .015) {
-      vec2 uv = d.xz / (d.y + .08) * 1.6 + vec2(uTime * .004, uTime * .0015);
-      float n = fbm(uv * .9) * .75 + fbm(uv * 3.1 + 5.) * .25;
-      float c = smoothstep(1. - uCover - .1, 1. - uCover + .22, n) * smoothstep(.015, .16, d.y);
-      // lit: warm where they face the sun, a lavender-grey shade beneath; their edges catch the light
-      float lit = .45 + .55 * pow(sd, 2.);
-      vec3 cc = mix(vec3(.62, .6, .68), mix(vec3(1.), uSunCol, .45), lit) * (.85 + .3 * (n - .5));
-      cc += uSunCol * pow(sd, 10.) * (1. - c) * .6;
-      col = mix(col, cc, c * .92);
-    }
-    // below the horizon (seen past the land's edge): the haze
-    col = mix(col, uHorizon, smoothstep(0., -.05, d.y));
+    // [fidelity2] the shared realistic sky (sky-dome.js SKY_GLSL), its glow scaled by the scene's option
+    vec3 col = d.y < -.05 ? uHorizon : bfSky(d, normalize(uSunDir), uHorizon, uZenith, uSunCol * uGlow, uCover, uTime, 0.);
     gl_FragColor = vec4(col, 1.);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>

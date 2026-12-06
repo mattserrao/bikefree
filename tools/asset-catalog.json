@@ -4861,9 +4861,10 @@
    "folder": "atmosphere",
    "exports": [
     "SKY_REFLECT",
+    "SKY_GLSL",
     "makeSkyDome"
    ],
-   "desc": "A sky for the graph worlds (CNY, SKAN, Pittsburgh): a dome that follows the camera, its colour running from the",
+   "desc": "A sky for the graph worlds and Endless (and, through SKY_GLSL, the route scenes' sky effect): a dome that follows the camera, its colour running from the",
    "mapOwned": false
   },
   {
