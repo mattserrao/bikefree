@@ -1018,10 +1018,10 @@ export class World {
     this._drewOnce = true;
     if (!this.stylized) { this.renderer.render(this.scene, this.camera); return; }   // (a wireframe placeholder: no post)
     // [visual rework] the shared pipeline (pipeline.js): the same post stack, air, grade and reflections as the maps.
-    // The route's air is lighter than a map's (a route scene keeps its own distance haze): sky.air 0.6 unless set.
+    // The route's air is lighter than a map's (a route scene keeps its own distance haze): sky.air 0.35 unless set.
     const sc = this.route?.scene || {}, w = this.effects?.handle?.('water'), wet = (this.weather?.u?.bfWet?.value ?? 0) > .02;
     this._airBase ??= (this.rider?.group?.position?.y ?? 0) - 40;
-    drawFrame(this, { time: this.timeKey, sky: { air: .6, ...(sc.sky || {}), grade: sc.grade || sc.sky?.grade }, baseY: this._airBase,
+    drawFrame(this, { time: this.timeKey, sky: { air: .35, ...(sc.sky || {}), grade: sc.grade || sc.sky?.grade }, baseY: this._airBase,
       overcast: this._weatherLight?.overcast || 0, water: !!w || wet || !!this.terrain?.lakeMaterial, skipReflect: this.rider?.group ? [this.rider.group] : [] });
   }
 

@@ -35,3 +35,9 @@ test('a map\'s grade block lays over its time\'s preset', () => {
   const g = gradeFor('golden', { saturation: 1.2 });
   assert.equal(g.saturation, 1.2); assert.equal(g.temperature, GRADES.golden.temperature);
 });
+
+test('no shader reads the removed screen-space reflection uniforms (bfPrev*): the cube capture replaced them', async () => {
+  const { readdirSync, readFileSync, statSync } = await import('node:fs');
+  const walk = (d) => readdirSync(d).flatMap((f) => { const p = `${d}/${f}`; return statSync(p).isDirectory() ? walk(p) : p.endsWith('.js') ? [p] : []; });
+  for (const p of walk(new URL('../js', import.meta.url).pathname)) assert.doesNotMatch(readFileSync(p, 'utf8'), /bfPrev(On|Tex|VP|V)\b/, p);
+});

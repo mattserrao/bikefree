@@ -121,6 +121,12 @@ export async function buildGraphHeroes(world, json) {
   if (json.kits?.length) { const { loadKits } = await import('./toolbox/city/kit-loader.js'); host.kits = await loadKits(host.qualityKey === 'low' ? json.kits.filter((k) => !/pillars/.test(k)) : json.kits); host.disposables.add(host.kits); }   // (Light: the pillars' hero meshes aren't fetched — its pillars are the cheap turned columns)
   // (NYC's front row: the pre-war co-op kit appended to the park-facing shells — toolbox/city/nyc-frontrow.js)
   if (world.profile.frontRow && host.kits && json.park?.outline) { const { makeFrontRow } = await import('./toolbox/city/nyc-frontrow.js'); host.frontRow = makeFrontRow(host, world.profile.frontRow, json.park.outline); }
+  // [visual rework] any catalogued model on any map: "place" in the heroes JSON (toolbox/city/kit-place.js, ASSETS.md)
+  if (json.place?.length && host.kits) {
+    const { placeKitAssets } = await import('./toolbox/city/kit-place.js');
+    host.placed = placeKitAssets(host.kits, json.place, { toLocal: (la, lo) => proj.toLocal(la, lo), heightAt: (x, z) => world.surfaceH(x, z) });
+    host.group.add(host.placed.group); host.disposables.add(host.placed);
+  }
   const heroes = buildHeroes(host);
   let landmarks = { count: 0, tick() {} };
   try { landmarks = buildPghLandmarks(host, json); } catch (err) { console.warn(`PGH landmarks: ${err.message}`); }
@@ -130,7 +136,7 @@ export async function buildGraphHeroes(world, json) {
     claimed,
     group: host.group, heroes, landmarks, host, json,
     addGlows: (list, name) => host.addGlows(list, name),
-    tick(time, dt) { host.uniforms.uTime.value = time; heroes.tick?.(time, dt); landmarks.tick(time); host.lvLandmarks?.tick(time, dt); },
+    tick(time, dt) { host.uniforms.uTime.value = time; heroes.tick?.(time, dt); host.placed?.tick(world.camera); landmarks.tick(time); host.lvLandmarks?.tick(time, dt); },
     setNight(v) { host.night.value = v; host.windowNight.value = v * 0.45; for (const m of host.nightOnly || []) m.visible = v > 0.01; heroes.setNight?.(v); host.lvLandmarks?.setNight(v); },
     /** [pass 3] A mid-ride tier switch (GraphWorld.setQuality): the trim sheet drops to the new tier's level at once (Light: released, nothing read; Balanced/High:
      *  Ultra's two sets released; Ultra: fetched), and the landmarks' pillars and ring take the tier's reach. */

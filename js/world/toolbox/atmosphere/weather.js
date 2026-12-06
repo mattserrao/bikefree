@@ -204,7 +204,7 @@ export class Weather {
               float puddle = 0.;
             #endif
             float fr = pow(1. - clamp(dot(normalize(normal), normalize(vViewPosition)), 0., 1.), 4.), bfSsrA = 0.;
-            if (bfWet > .02 && bfPrevOn > .5) {
+            if (bfWet > .02 && bfCubeOn > .5) {   // ([visual rework] the cube capture, High)
               vec3 Vv = normalize(vViewPosition), Rv = reflect(-Vv, normalize(normal));
               vec3 Pw = (vec4(-vViewPosition - viewMatrix[3].xyz, 0.) * viewMatrix).xyz, Rw = normalize((vec4(Rv, 0.) * viewMatrix).xyz);
               float rough = 1. - clamp(puddle * 1.6, 0., 1.);

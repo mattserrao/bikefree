@@ -133,6 +133,12 @@ export class CityScene {
       && (this.landscape.landAt(x, z) !== LAND.yards || !this.buildingNear(x, z, 3.5)); }   // no trees on the field; [s4-section] yard trees clear of houses
     if (due()) yield;
     this.landmarks = buildLandmarks(this);
+    // [visual rework] any catalogued model on a route scene: "place" (toolbox/city/kit-place.js, ASSETS.md)
+    if (this.route.scene?.place?.length && this.kits) {
+      let kp = null; yield { wait: import('./kit-place.js').then((m) => { kp = m; }) };
+      this.placed = kp.placeKitAssets(this.kits, this.route.scene.place, { toLocal: (la, lo) => this.D.proj.toLocal(la, lo), heightAt: (x, z) => this.landscape.heightAt(x, z) });
+      this.group.add(this.placed.group); this.disposables.add(this.placed);
+    }
     if (due()) yield;
     // [osnabrueck] the kits (fetched since the job began): a wait the job's runner settles (runSlice, or the at-once build in
     // stylized-terrain.js, which awaits it) — a plain `yield` here spun forever when the build ran straight through (drain)
@@ -1602,6 +1608,7 @@ export class CityScene {
     this.heroes?.tick?.(time, dt);
     this.stadiums?.tick?.(time, dt, camera);   // [7.8] the game on the field
     this.streetKit?.tick(camera);   // [street-kit] LOD
+    this.placed?.tick(camera);   // [visual rework] placed models' LODs
     this.buildingKit?.tick(camera);   // [buildings] near detail
     if ((this._lodFrame = (this._lodFrame || 0) + 1) % 10 === 1) { this._lampLod(camera); this._farLod(camera); }   // [w2-budget] [osn-j perf]
   }

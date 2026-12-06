@@ -35,10 +35,10 @@ export const SHARPEN = .28;
 
 /** The grade presets by time of day; a map's "grade" block is laid over its time's preset. */
 export const GRADES = {
-  midday: { exposure: 1, temperature: 0, tint: 0, contrast: 1.06, saturation: 1.04, lift: [0, 0, 0], gamma: 1, gain: [1, 1, 1], shadows: [.5, .5, .52], highlights: [.52, .51, .49], split: .25, bloom: .045, grain: .022, fringe: .0018, vignette: .2 },
+  midday: { exposure: 1, temperature: 0, tint: 0, contrast: 1.09, saturation: 1.04, lift: [0, 0, 0], gamma: 1, gain: [1, 1, 1], shadows: [.5, .5, .52], highlights: [.52, .51, .49], split: .25, bloom: .045, grain: .022, fringe: .0018, vignette: .2 },
   morning: { exposure: 1.02, temperature: .06, tint: 0, contrast: 1.05, saturation: 1.05, lift: [0, .003, .01], gamma: 1, gain: [1.02, 1, .97], shadows: [.47, .5, .56], highlights: [.56, .51, .45], split: .4, bloom: .055, grain: .024, fringe: .0018, vignette: .22 },
-  afternoon: { exposure: 1, temperature: .04, tint: 0, contrast: 1.06, saturation: 1.05, lift: [0, 0, .004], gamma: 1, gain: [1.01, 1, .98], shadows: [.48, .5, .54], highlights: [.54, .51, .47], split: .3, bloom: .05, grain: .022, fringe: .0018, vignette: .2 },
-  golden: { exposure: 1.02, temperature: .14, tint: .01, contrast: 1.08, saturation: 1.08, lift: [.004, 0, .012], gamma: .98, gain: [1.04, 1, .93], shadows: [.45, .48, .58], highlights: [.6, .52, .42], split: .55, bloom: .065, grain: .026, fringe: .002, vignette: .25 },
+  afternoon: { exposure: 1, temperature: .03, tint: 0, contrast: 1.09, saturation: 1.05, lift: [0, 0, .004], gamma: 1, gain: [1.01, 1, .98], shadows: [.48, .5, .54], highlights: [.54, .51, .47], split: .3, bloom: .05, grain: .022, fringe: .0018, vignette: .2 },
+  golden: { exposure: 1.02, temperature: .05, tint: 0, contrast: 1.1, saturation: 1.05, lift: [0, 0, .01], gamma: .99, gain: [1.02, 1, .97], shadows: [.46, .49, .56], highlights: [.56, .51, .45], split: .4, bloom: .065, grain: .026, fringe: .002, vignette: .25 },
   night: { exposure: 1.1, temperature: -.12, tint: 0, contrast: 1.04, saturation: .9, lift: [0, .004, .014], gamma: 1.04, gain: [.97, 1, 1.05], shadows: [.44, .49, .6], highlights: [.56, .52, .46], split: .5, bloom: .09, grain: .03, fringe: .0018, vignette: .28 },
 };
 /** The grade for a time of day with a map's overrides. */
@@ -179,7 +179,7 @@ const aoFrag = /* glsl */`
         vec2 uq = toUv(q);
         if (uq.x < 0. || uq.y < 0. || uq.x > 1. || uq.y > 1.) break;
         float dz = -q.z - viewZ(uq), th = uContact.z * (1. + z * .02);
-        if (dz > .02 && dz < th) { occ = 1. - float(i - 1) / float(CONTACT_STEPS) * .6; break; }
+        if (dz > .02 && dz < th) { occ = max(occ, (1. - float(i - 1) / float(CONTACT_STEPS) * .6) * smoothstep(.02, .08, dz) * (1. - smoothstep(th * .6, th, dz))); }
       }
       sun = 1. - occ * uContact.x * (1. - smoothstep(uContact.w * .6, uContact.w, z));
     }
@@ -410,7 +410,7 @@ export class PostFX {
     this.T = POST_TIERS[this.tier];
     this._size = [2, 2];
     this.ao = { strength: .85, radiusM: 1.6 };
-    this.contact = { strength: .75, lengthM: .55, thicknessM: .35, fadeM: 70 };
+    this.contact = { strength: .55, lengthM: .55, thicknessM: .35, fadeM: 70 };
     this.atmo = null;
     this.grade = gradeFor('midday');
     this._lutKey = null; this.lut = null;

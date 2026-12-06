@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>bikefree — asset gallery</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- [visual rework, 6 Dec 2026] Every baked model in tools/asset-catalog.json (node tools/asset_catalog.mjs), browsable
+     and placeable on any map ("place" — ASSETS.md). npm start, then open /tools/asset-gallery.html. -->
+<style>
+  :root { --bg: #f6f7f9; --panel: #fff; --ink: #1b2330; --mute: #64708a; --line: #e3e7ee; --accent: #2f6fe4; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #11151c; --panel: #171c25; --ink: #e8edf5; --mute: #8f9bb3; --line: #262e3b; --accent: #5b92ff; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.4 -apple-system, system-ui, sans-serif; background: var(--bg); color: var(--ink); display: grid; grid-template-columns: 360px 1fr; height: 100vh; }
+  aside { background: var(--panel); border-right: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; }
+  header { padding: 14px 16px 10px; border-bottom: 1px solid var(--line); }
+  h1 { font-size: 16px; margin: 0 0 8px; }
+  .row { display: flex; gap: 6px; }
+  input, select { flex: 1; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--ink); font: inherit; }
+  #count { color: var(--mute); font-size: 12px; margin-top: 6px; }
+  ul { list-style: none; margin: 0; padding: 0; overflow: auto; flex: 1; }
+  li { padding: 8px 16px; border-bottom: 1px solid var(--line); cursor: pointer; }
+  li:hover { background: var(--bg); } li.on { box-shadow: inset 3px 0 var(--accent); background: var(--bg); }
+  li b { font-weight: 600; } li span { display: block; color: var(--mute); font-size: 12px; }
+  main { position: relative; min-width: 0; }
+  canvas { display: block; width: 100%; height: 100%; }
+  #info { position: absolute; left: 16px; bottom: 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; max-width: 520px; }
+  #info code { background: var(--bg); padding: 1px 4px; border-radius: 4px; font-size: 12px; }
+  #lods { position: absolute; right: 16px; top: 16px; display: flex; gap: 4px; }
+  #lods button { border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 6px; padding: 5px 10px; cursor: pointer; }
+  #lods button.on { border-color: var(--accent); color: var(--accent); }
+</style>
+</head>
+<body>
+<aside>
+  <header>
+    <h1>Asset gallery</h1>
+    <div class="row"><input id="q" placeholder="Search id or kit…"><select id="kind"><option value="">All kinds</option></select></div>
+    <div id="count"></div>
+  </header>
+  <ul id="list"></ul>
+</aside>
+<main>
+  <canvas id="c"></canvas>
+  <div id="lods"></div>
+  <div id="info">Pick a model.</div>
+</main>
+<script type="module">
+import * as THREE from '../vendor/three.js';
+import { loadKits } from '../js/world/toolbox/city/kit-loader.js';
+
+const cat = await (await fetch('./asset-catalog.json')).json();
+const $ = (id) => document.getElementById(id);
+const kinds = [...new Set(cat.models.map((m) => m.kind))].sort();
+for (const k of kinds) $('kind').insertAdjacentHTML('beforeend', `<option>${k}</option>`);
+
+const canvas = $('c'), renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.NeutralToneMapping;
+const scene = new THREE.Scene(); scene.background = new THREE.Color('#cfd8e3');
+scene.add(new THREE.HemisphereLight('#eef4ff', '#6b6253', 1.4));
+const sun = new THREE.DirectionalLight('#fff1dc', 2.2); sun.position.set(3, 5, 2); scene.add(sun);
+const ground = new THREE.Mesh(new THREE.CircleGeometry(1, 64).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#9aa596', roughness: 1 })); scene.add(ground);
+const camera = new THREE.PerspectiveCamera(40, 1, .05, 5000);
+const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .86 });
+let mesh = null, radius = 5, yaw = .7, pitch = .35, current = null;
+const kitCache = new Map();
+
+function resize() { const r = canvas.parentElement.getBoundingClientRect(); renderer.setSize(r.width, r.height, false); camera.aspect = r.width / r.height; camera.updateProjectionMatrix(); }
+addEventListener('resize', resize); resize();
+let drag = null;
+canvas.addEventListener('pointerdown', (e) => { drag = [e.clientX, e.clientY, yaw, pitch]; canvas.setPointerCapture(e.pointerId); });
+canvas.addEventListener('pointermove', (e) => { if (!drag) return; yaw = drag[2] - (e.clientX - drag[0]) * .01; pitch = Math.max(-.2, Math.min(1.4, drag[3] + (e.clientY - drag[1]) * .01)); });
+canvas.addEventListener('pointerup', () => { drag = null; });
+canvas.addEventListener('wheel', (e) => { radius *= Math.exp(e.deltaY * .001); e.preventDefault(); }, { passive: false });
+(function frame() {
+  const c = mesh?.geometry.boundingSphere?.center || new THREE.Vector3();
+  camera.position.set(c.x + Math.cos(yaw) * Math.cos(pitch) * radius, c.y + Math.sin(pitch) * radius, c.z + Math.sin(yaw) * Math.cos(pitch) * radius);
+  camera.lookAt(c); renderer.render(scene, camera); requestAnimationFrame(frame);
+})();
+
+async function show(m, lod = 0) {
+  current = m;
+  document.querySelectorAll('li').forEach((li) => li.classList.toggle('on', li.dataset.id === m.id && li.dataset.kit === m.kit));
+  if (!kitCache.has(m.kit)) kitCache.set(m.kit, await loadKits([m.kit]));
+  const kits = kitCache.get(m.kit), name = lod ? (kits.get(`${m.id}-lod${lod}`) ? `${m.id}-lod${lod}` : `${m.id}-lod`) : m.id;
+  const g = kits.get(name);
+  if (mesh) scene.remove(mesh);
+  $('lods').innerHTML = m.lods.map((t, k) => t == null ? '' : `<button data-l="${k}" class="${k === lod ? 'on' : ''}">LOD ${k} · ${t.toLocaleString()} tris</button>`).join('');
+  $('lods').querySelectorAll('button').forEach((b) => b.onclick = () => show(m, +b.dataset.l));
+  if (!g) { $('info').innerHTML = `<b>${m.id}</b><br>Not drawable here (its kit's own format: ${m.format}).`; return; }
+  g.computeBoundingSphere(); mesh = new THREE.Mesh(g, mat); scene.add(mesh);
+  const s = g.boundingSphere; if (lod === 0) radius = Math.max(1, s.radius * 2.6);
+  ground.scale.setScalar(s.radius * 3); ground.position.set(s.center.x, 0, s.center.z);
+  $('info').innerHTML = `<b>${m.id}</b> · ${m.kind}${m.landmark ? ' (landmark)' : ''}<br>kit <code>${m.kit}</code> · used by ${m.users.join(', ') || '—'}<br>
+    place on any map: <code>"kits": ["${m.kit}"]</code>, <code>"place": [{ "asset": "${m.id}", "lat": …, "lon": …, "rot": 0 }]</code>`;
+}
+
+function list() {
+  const q = $('q').value.toLowerCase(), k = $('kind').value;
+  const ms = cat.models.filter((m) => (!k || m.kind === k) && (!q || m.id.toLowerCase().includes(q) || m.kit.includes(q)));
+  $('count').textContent = `${ms.length} of ${cat.models.length} models · ${cat.textures.length} textures · ${cat.kits.length} toolbox modules (ASSETS.md)`;
+  $('list').innerHTML = ms.map((m) => `<li data-id="${m.id}" data-kit="${m.kit}"><b>${m.id}</b><span>${m.kind} · ${m.kit.replace('models/', '')} · ${(m.lods[0] ?? 0).toLocaleString()} tris</span></li>`).join('');
+  $('list').querySelectorAll('li').forEach((li) => li.onclick = () => show(cat.models.find((m) => m.id === li.dataset.id && m.kit === li.dataset.kit)));
+}
+$('q').oninput = list; $('kind').onchange = list; list();
+const first = new URLSearchParams(location.search).get('id');
+show(cat.models.find((m) => m.id === first) || cat.models[0]);
+</script>
+</body>
+</html>
