@@ -800,7 +800,20 @@ export class GraphCity {
       // [nyc-alive, item 3] profile.treeStretches [{ lat, lon, r, mix }]: the drive's planted and mapped trees in species
       // stretches — the elms by the Mall, the London planes, the pin oaks, a run of ginkgos — not one mix stirred along it
       const st = !dead && (role === 'avenue' || role === 'osm') ? this._stretchAt(x, z) : null;
-      const name = dead ? (this.desert ? 'deadpj' : 'snag') : pick(st ? MIX[st] || MIX[role] : MIX[role], r1), sp = kit[name];   // (the desert's dead: silver pinyon and juniper)
+      // ([5 Dec, Long Valley's Pic des Brumes] profile.trees.alpine { fromM, fullM, sparseM, treelineM, mix }: by height,
+      //  the hardwoods give way to conifers — mixed from fromM, all conifer by fullM — thinning above sparseM, none past
+      //  the tree line)
+      const AL = this.profile.trees?.alpine;
+      let alp = false;
+      // (under the snow: conifers only — no hedge, yard or orchard tree, no brush)
+      const snowed = !!AL && !!this.world.snowedAt?.(x, z);
+      if (snowed && (role === 'hedge' || role === 'yard' || role === 'orn' || role === 'pasture' || role === 'wet')) return false;
+      if (AL && (snowed || (role !== 'street' && role !== 'osm'))) {
+        const h = this.world.heightAt(x, z) ?? 0;
+        if (h > AL.treelineM || (h > AL.sparseM && hash(seed * 2.31 + 5) < (h - AL.sparseM) / (AL.treelineM - AL.sparseM))) return false;
+        alp = snowed || hash(seed * 4.77 + 6) < Math.min(1, Math.max(0, (h - AL.fromM) / (AL.fullM - AL.fromM)));
+      }
+      const name = dead ? (this.desert ? 'deadpj' : 'snag') : pick(alp ? AL.mix : st ? MIX[st] || MIX[role] : MIX[role], r1), sp = kit[name];   // (the desert's dead: silver pinyon and juniper)
       if (!sp) return false;   // (a species this map doesn't build)
       // the age mix: saplings and young trees, mostly mature, a few old giants away from the road
       // ([tester feedback 29 Nov] "size of trees": a wider age mix — ~12 % young (0.32–0.6), ~20 % half grown, ~7 % big
@@ -829,6 +842,7 @@ export class GraphCity {
     const familyAt = (x, z) => THICKETS[Math.min(THICKETS.length - 1, Math.floor(hash(Math.floor((x + vnoise(x / 30, z / 30) * 25) / 45) * 7.31 + Math.floor((z + vnoise(x / 30 + 5, z / 30) * 25) / 45) * 3.17) * THICKETS.length))];
     const under = (x, z, name, seed, s = 1) => {
       if (!shrubs[name]) return;   // (a shrub this map doesn't build)
+      if (!/rock|stump|log/.test(name) && this.profile.trees?.alpine && W.snowedAt?.(x, z)) return;   // ([5 Dec] no shrub or fern under the snow)
       if (edgeOf(x, z) < 2.5 || !clearOf(x, z, 1.5) || (!/fern|rock|stump|log/.test(name) && nearCf(x, z))) return;
       out.push({ x, z, y: W.surfaceH(x, z) - .05, sp: name, v: 0, s: s * (.8 + hash(seed) * .5), rot: seed * 23 % 6.283, tint: .9 + hash(seed * 3) * .2 });
     };
@@ -1105,7 +1119,7 @@ export class GraphCity {
       const h = hash(Math.round(x) * 7.1 + Math.round(z) * 3.3), jx = x + (h - .5) * 16, jz = z + (hash(h * 91) - .5) * 16;
       const c = this._cropAt(jx, jz), lc = this.landAt(jx, jz);
       const p = c?.crop === 'hay' ? .3 : c?.crop === 'stubble' ? .12 : lc === LAND.pasture ? .03 : 0;
-      if (h >= p || this.onRoad(jx, jz, 6) || this.host.buildingNear(jx, jz, 4) || this.inWater(jx, jz)) continue;
+      if (h >= p || this.onRoad(jx, jz, 6) || this.host.buildingNear(jx, jz, 4) || this.inWater(jx, jz) || this.world.snowedAt?.(jx, jz)) continue;
       const n = 1 + Math.floor(hash(h * 13) * 3);   // ones and twos and threes, as the baler dropped them
       for (let k = 0; k < n; k++) bale(M, jx + k * 2.1 * Math.cos(h * 9), g(jx, jz), jz + k * 2.1 * Math.sin(h * 9), h * 9 + k * .2, hash(h * 5) < .3, hash(h * 17 + k));
       // now and then a hay wagon left out by the bales, half loaded
@@ -1135,7 +1149,7 @@ export class GraphCity {
           const lc = this.landAt(m.x + nx * side * 4, m.z + nz * side * 4), cr = this._cropAt(m.x + nx * side * 4, m.z + nz * side * 4);
           const pasture = lc === LAND.pasture || cr?.crop === 'hay', woodsOrCrop = lc === LAND.woods || (cr && cr.crop !== 'hay');
           const kind = pasture ? (hb < .55 ? 'wire' : hb < .7 ? 'board' : null) : woodsOrCrop ? (hb < .3 ? 'stone' : null) : null;
-          if (!kind || this._railCovers(m.x, m.z, 1) || this.urban(m.x, m.z) || this.inWater(m.x, m.z) || this.host.buildingNear(m.x, m.z, 2) || this._drivewayNear(m.x, m.z, 2) || this.onRoad(m.x, m.z, 1)) continue;
+          if (!kind || W.snowedAt?.(m.x, m.z) || this._railCovers(m.x, m.z, 1) || this.urban(m.x, m.z) || this.inWater(m.x, m.z) || this.host.buildingNear(m.x, m.z, 2) || this._drivewayNear(m.x, m.z, 2) || this.onRoad(m.x, m.z, 1)) continue;
           bay(M, kind, a, b, g(a.x, a.z), g(b.x, b.z), hb * 1000 + i);
           if (kind !== 'stone') { const mm = at(i, o), q = at(i + 1, o); bay(M, kind, { x: (mm.x + q.x) / 2, z: (mm.z + q.z) / 2 }, q, g((mm.x + q.x) / 2, (mm.z + q.z) / 2), g(q.x, q.z), hb); }
         }
@@ -1309,7 +1323,8 @@ export class GraphCity {
             const drive = this._drivewayNear(bx, bz, .6);
             const hard = deck || canalAt(bx, bz, 1) || lc === LAND.water || lc === LAND.paved || lc === LAND.building || lc === LAND.plaza || this.inWater(bx, bz) || this._railCovers(bx, bz, 1)
               || this.onRoad(bx, bz, .2) || this.onRoad(ox, oz, 0) || this.host.buildingNear(ox, oz, .8) || this.host.buildingNear(bx, bz, 0);   // ([ride test 29 Nov] bx too: no verge inside a landmark's rock — the tunnel's bore)
-            const ok = !hard && !drive && ditchFits(rY, base);
+            const snowed = W.snowedAt?.(bx, bz, rY);   // ([5 Dec] the Pic des Brumes: under the snow, no ditch's grass and no verge)
+            const ok = !hard && !drive && !snowed && ditchFits(rY, base);
             const seed = hash(px * .913 + pz * .377 + side * 5.1);
             // the ditch run (and a culvert's ends where a driveway breaks it)
             if (ok) {
@@ -1321,7 +1336,7 @@ export class GraphCity {
               close();
             }
             prevDrive = drive;
-            if (hard || drive || !grass) continue;
+            if (hard || drive || !grass || snowed) continue;
             const yAt = (d) => { const [x, z] = at(d); return ok && d <= 4.8 ? profileY(d, rY, base) : sH(x, z); };
             // (user, 23 Nov: "more randomization to their placement and height to appear more natural"): each plant
             // jittered along the road and out from it, the stand's density and height following slow patches (a lush

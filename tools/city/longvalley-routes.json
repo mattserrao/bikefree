@@ -653,6 +653,221 @@
      300
     ]
    }
+  },
+  {
+   "id": "lv-pic",
+   "name": "Ascension du Pic",
+   "tags": [
+    "climb",
+    "mountain",
+    "snow",
+    "long"
+   ],
+   "note": "From the Kerbrume line out of town up the Brume to Saint-Aubin and Valbrume, the Combe de Fer's hairpins to Les Granges, the flat balcony road and the Tunnel des Neiges, the Haut-Col's hairpins into the snow, the Corniche des Neiges along the bluffs, then the last hairpins to the summit and the finish line on the top",
+   "way": [
+    {
+     "near": [
+      44.3262801,
+      -3.4834569
+     ]
+    },
+    {
+     "near": [
+      44.3298534,
+      -3.4736416
+     ],
+     "prefer": [
+      "Rue des Halles",
+      "Rue de l'Écluse"
+     ]
+    },
+    {
+     "near": [
+      44.3717387,
+      -3.3609279
+     ],
+     "prefer": [
+      "Route de la Brume",
+      "Combe de Fer",
+      "Route des Granges",
+      "Montée du Haut-Col",
+      "Corniche des Neiges",
+      "Montée du Pic"
+     ]
+    },
+    {
+     "near": [
+      44.373548,
+      -3.3596728
+     ],
+     "prefer": [
+      "Boucle du Pic (est)"
+     ]
+    }
+   ],
+   "sprint": {
+    "near": [
+     44.373548,
+     -3.3596728
+    ],
+    "beforeM": 0,
+    "name": "Le Pic",
+    "lengths": [
+     1000,
+     300
+    ]
+   },
+   "open": true
+  },
+  {
+   "id": "lv-pic-retour",
+   "name": "Pic et Retour",
+   "tags": [
+    "climb",
+    "mountain",
+    "snow",
+    "out-and-back"
+   ],
+   "note": "Up from Kerbrume to the summit as the Ascension, round the summit loop past the cairns and the old tower, and back down the same road to the Kerbrume line",
+   "way": [
+    {
+     "near": [
+      44.3262801,
+      -3.4834569
+     ]
+    },
+    {
+     "near": [
+      44.3298534,
+      -3.4736416
+     ],
+     "prefer": [
+      "Rue des Halles",
+      "Rue de l'Écluse"
+     ]
+    },
+    {
+     "near": [
+      44.3717387,
+      -3.3609279
+     ],
+     "prefer": [
+      "Route de la Brume",
+      "Combe de Fer",
+      "Route des Granges",
+      "Montée du Haut-Col",
+      "Corniche des Neiges",
+      "Montée du Pic"
+     ]
+    },
+    {
+     "near": [
+      44.373548,
+      -3.3596728
+     ],
+     "prefer": [
+      "Boucle du Pic (est)"
+     ]
+    },
+    {
+     "near": [
+      44.3732766,
+      -3.36143
+     ],
+     "prefer": [
+      "Boucle du Pic (nord)"
+     ]
+    },
+    {
+     "near": [
+      44.3717387,
+      -3.3609279
+     ],
+     "prefer": [
+      "Boucle du Pic (ouest)"
+     ]
+    },
+    {
+     "near": [
+      44.3298534,
+      -3.4736416
+     ],
+     "prefer": [
+      "Montée du Pic",
+      "Corniche des Neiges",
+      "Montée du Haut-Col",
+      "Route des Granges",
+      "Combe de Fer",
+      "Route de la Brume"
+     ]
+    },
+    {
+     "near": [
+      44.3262801,
+      -3.4834569
+     ],
+     "prefer": [
+      "Rue de l'Écluse",
+      "Rue des Halles"
+     ]
+    }
+   ],
+   "outAndBack": true,
+   "open": true
+  },
+  {
+   "id": "lv-pic-haute",
+   "name": "Haute Route",
+   "tags": [
+    "climb",
+    "mountain",
+    "snow"
+   ],
+   "note": "Only the mountain: from the fountain in Valbrume up the Combe de Fer, through the Tunnel des Neiges, over the Haut-Col and along the snowy corniche to the summit finish",
+   "way": [
+    {
+     "near": [
+      44.3624208,
+      -3.4410073
+     ]
+    },
+    {
+     "near": [
+      44.3717387,
+      -3.3609279
+     ],
+     "prefer": [
+      "Route de la Brume",
+      "Combe de Fer",
+      "Route des Granges",
+      "Montée du Haut-Col",
+      "Corniche des Neiges",
+      "Montée du Pic"
+     ]
+    },
+    {
+     "near": [
+      44.373548,
+      -3.3596728
+     ],
+     "prefer": [
+      "Boucle du Pic (est)"
+     ]
+    }
+   ],
+   "sprint": {
+    "near": [
+     44.373548,
+     -3.3596728
+    ],
+    "beforeM": 0,
+    "name": "Le Pic",
+    "lengths": [
+     1000,
+     300
+    ]
+   },
+   "open": true
   }
  ]
 }

@@ -46,10 +46,13 @@ export function cityThumb(json, map = null, name = json.name) {
   for (const L of lines) for (let i = 0; i < L.lat.length; i++) { s = Math.min(s, L.lat[i]); n = Math.max(n, L.lat[i]); w = Math.min(w, L.lon[i]); e = Math.max(e, L.lon[i]); }
   const out = { lines: lines.map((L) => simplifyLatLon(pts(L))), box: [s, w, n, e].map((v) => Math.round(v * 1e5) / 1e5), water: map?.water || null, routes: {} };
   for (const pr of net.presets || []) {
-    const path = [];
+    const path = [], seen = new Set();
     for (const k of pr.path || []) {
       const m = /^(.+)([+-])$/.exec(k), L = m && byId.get(m[1]);
       if (!L) continue;
+      // ([5 Dec] an out-and-back — Long Valley's Pic et Retour — draws its way out: the way back is the same road)
+      if (pr.outAndBack && seen.has(m[1])) break;
+      seen.add(m[1]);
       const p = pts(L);
       path.push(...(m[2] === '+' ? p : p.reverse()));
     }

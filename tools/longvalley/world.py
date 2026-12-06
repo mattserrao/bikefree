@@ -358,11 +358,14 @@ def landcover(G, sea, dsea, S):
     L[basin & (n > 0.15)] = 10
     L[basin & (n <= 0.15)] = 60
     # the Pic des Brumes' massif (5 Dec): spruce woods from the valley to the treeline (~1,050 m, wandering), alpine turf
-    # and bare rock above it (the snow is drawn over them by height: js/world/toolbox/materials/lv-snow.js)
+    # and bare rock above it (the snow and the bare rock are drawn over them by height and slope: materials/graph-ground.js SNOW, profile.snow)
     pmk = poly_mask(LY.PIC_MASSIF) | ((XX > 3500) & (YY > 5200))
     L[pmk & (G > 120) & (G < 1050 + 90 * n) & ((n > -0.15) | (slope > 0.3))] = 10
     L[pmk & (G >= 1050 + 90 * n)] = 30
-    L[pmk & (slope > 0.9)] = 60
+    # (no rock cells on the massif: its steep faces' bare rock is the ground shader's, by slope and height — rock cells
+    #  here drew as a 20 m checker under the snow)
+    L[pmk & (L == 60) & (G < 1050 + 90 * n)] = 10
+    L[pmk & (L == 60)] = 30
     # towns
     for poly in TOWNS.values(): L[poly_mask(poly)] = 50
     L[sea] = 80

@@ -250,7 +250,7 @@ PIC_ROADS = [
      [PIC['valbrume'], (4950, 7000, None)] + _switchbacks(5050, 5650, 7050, 7750, 8) + [PIC['granges']], []),
     ('Route des Granges', 'tertiary', 'asphalt',
      [PIC['granges'], (6500, 8030, 665), (7100, 8100, 672), (7700, 8060, 690), PIC['col_foot']],
-     [(3.08, 3.92, 'tunnel', 'Tunnel des Neiges')]),
+     [(2.85, 3.7, 'tunnel', 'Tunnel des Neiges')]),
     ('Montée du Haut-Col', 'tertiary', 'asphalt',
      [PIC['col_foot'], (8450, 7920, None)] + _switchbacks(8550, 9100, 7850, 7150, 8) + [PIC['col']], []),
     ('Corniche des Neiges', 'tertiary', 'asphalt', [PIC['col'], (9800, 7020, 1150), PIC['ledge_end']], []),
