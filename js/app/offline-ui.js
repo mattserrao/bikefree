@@ -99,6 +99,11 @@ $('gpxFile').addEventListener('change', async (e) => {
 });
 session.addEventListener('routeFinished', () => openSummary(`Route complete — ${session.route.name}`));
 session.addEventListener('routeGoal', () => toast('Goal reached — keep riding, or finish when you like'));
+// (a race's line — Long Valley's Kerbrume: the last 1 km and 300 m before it, time and average power)
+session.addEventListener('sprint', (ev) => {
+  const { name, splits } = ev.detail, t = (s) => (s >= 60 ? `${Math.floor(s / 60)}:${(s % 60).toFixed(1).padStart(4, '0')}` : `${s.toFixed(1)} s`);
+  toast(splits.length ? `${name} line — ${splits.map((q) => `last ${q.m >= 1000 ? `${q.m / 1000} km` : `${q.m} m`} ${t(q.s)} (${Math.round(q.w)} W)`).join(' · ')}` : `${name} line`);
+});
 
 // ---------- A new version (sw.js) ----------
 /**

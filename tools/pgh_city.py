@@ -52,10 +52,10 @@ RURAL = CFG.get('landCover') == 'worldcover'
 from citylib import warp as _warp
 WARP = _warp.load(CITY)
 if WARP: elevation = WARP.elevation
-SURF = ['asphalt', 'brick', 'sett', 'concrete', 'paving', 'gravel', 'dirt', 'wood']
+SURF = ['asphalt', 'brick', 'sett', 'concrete', 'paving', 'gravel', 'dirt', 'wood', 'pave']   # (pave: Long Valley's rough pavé, 5 Dec — OSM never says 'pave', so only its own lanes)
 SURF_OF = {'asphalt': 0, 'paved': 0, 'chipseal': 0, 'brick': 1, 'bricks': 1, 'sett': 2, 'cobblestone': 2, 'unhewn_cobblestone': 2,
            'concrete': 3, 'concrete:plates': 3, 'concrete:lanes': 3, 'paving_stones': 4, 'gravel': 5, 'fine_gravel': 5, 'compacted': 5,
-           'pebblestone': 5, 'dirt': 6, 'ground': 6, 'earth': 6, 'grass': 6, 'unpaved': 6, 'mud': 6, 'wood': 7}
+           'pebblestone': 5, 'dirt': 6, 'ground': 6, 'earth': 6, 'grass': 6, 'unpaved': 6, 'mud': 6, 'wood': 7, 'pave': 8}
 
 
 def decode_edges(pgh):
@@ -682,6 +682,7 @@ def main():
         for r in merged: scount[SURF[r[2]]] += (r[1] - r[0] + 1) * 10
         rec = {}
         if merged != [[0, n - 1, 0]]: rec['s'] = merged
+        if e['name'] in CFG.get('widthByName', {}): rec['w'] = CFG['widthByName'][e['name']]   # (Long Valley's Kerbrume lanes, 5 Dec)
         o = ow.most_common(1)[0][0] if ow else 0
         if o: rec['ow'] = o
         if lanes: rec['lanes'] = lanes.most_common(1)[0][0]

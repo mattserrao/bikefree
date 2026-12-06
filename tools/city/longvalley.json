@@ -28,7 +28,16 @@
    "nearM": 55
   },
   "dayCycle": "distance",
-  "trims": "longvalley", "noCommerce": true, "gravelShoulder": [[44.3165, -3.3515, 44.3305, -3.3455]],
+  "trims": "longvalley",
+  "noCommerce": true,
+  "gravelShoulder": [
+   [
+    44.3165,
+    -3.3515,
+    44.3305,
+    -3.3455
+   ]
+  ],
   "paintStyle": "european",
   "modelBridges": [
    [
@@ -113,6 +122,21 @@
  "minLoopM": 40,
  "spurM": 30,
  "smoothM": 35,
+ "smoothMaxShiftByName": {
+  "Rue des Remparts": 1.5,
+  "Pont Vieux": 3,
+  "Quai de la Brume": 3,
+  "Rue du Faubourg": 3,
+  "Rue des Halles": 3
+ },
+ "keepNamedJoints": [
+  "Pavé des Moulins",
+  "Rue des Remparts"
+ ],
+ "widthByName": {
+  "Pavé des Moulins": 4.5,
+  "Rue des Remparts": 5.0
+ },
  "widths": {
   "primary": 12,
   "secondary": 10,

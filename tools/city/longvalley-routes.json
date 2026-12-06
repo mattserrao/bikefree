@@ -331,6 +331,328 @@
      ]
     }
    ]
+  },
+  {
+   "id": "lv-kerbrume-sprint",
+   "name": "Kerbrume Sprint",
+   "tags": [
+    "classic",
+    "cobbles",
+    "sprint",
+    "race"
+   ],
+   "note": "A sprint classic: from the lighthouse through Port Lantern onto the Boulevard de la Brume, then four laps of the Kerbrume circuit — the pavé past the paper mill, the cobbled Côte through the east gate, round the market square, down Rue Basse and over Pont Vieux — to the line on the boulevard, 420 m after the last corner",
+   "way": [
+    {
+     "near": [
+      44.3,
+      -3.5087861
+     ]
+    },
+    {
+     "near": [
+      44.30778,
+      -3.4992469
+     ],
+     "prefer": [
+      "Lighthouse Road"
+     ]
+    },
+    {
+     "near": [
+      44.3266872,
+      -3.495858
+     ],
+     "prefer": [
+      "Quai des Lanternes"
+     ]
+    },
+    {
+     "near": [
+      44.3262801,
+      -3.4889546
+     ],
+     "prefer": [
+      "Boulevard de la Brume"
+     ]
+    },
+    {
+     "near": [
+      44.3262801,
+      -3.4834569
+     ],
+     "prefer": [
+      "Boulevard de la Brume"
+     ]
+    }
+   ],
+   "sprint": {
+    "near": [
+     44.3262801,
+     -3.4834569
+    ],
+    "beforeM": 18,
+    "name": "Kerbrume",
+    "lengths": [
+     1000,
+     300
+    ]
+   },
+   "lap": [
+    {
+     "near": [
+      44.3262801,
+      -3.4717588
+     ],
+     "prefer": [
+      "Boulevard de la Brume"
+     ]
+    },
+    {
+     "near": [
+      44.31945,
+      -3.4648554
+     ],
+     "prefer": [
+      "Rue du Faubourg",
+      "Pavé des Moulins"
+     ]
+    },
+    {
+     "near": [
+      44.3262801,
+      -3.4889546
+     ],
+     "prefer": [
+      "Pavé des Moulins",
+      "Côte de la Ville-Close",
+      "Rue des Remparts",
+      "Rue Basse",
+      "Quai de la Brume",
+      "Pont Vieux"
+     ]
+    },
+    {
+     "near": [
+      44.3262801,
+      -3.4834569
+     ],
+     "prefer": [
+      "Boulevard de la Brume"
+     ]
+    }
+   ],
+   "laps": 4,
+   "open": true
+  },
+  {
+   "id": "lv-kerbrume-classic",
+   "name": "Kerbrume Classic",
+   "tags": [
+    "classic",
+    "cobbles",
+    "hilly",
+    "race"
+   ],
+   "note": "The longer classic: out along the cliff road, over the ridge on Mill Lane and down Chemin des Moulins onto the pavé, into Kerbrume through the east gate, then four laps of the circuit to the line on the boulevard",
+   "way": [
+    {
+     "near": [
+      44.3,
+      -3.5087861
+     ]
+    },
+    {
+     "near": [
+      44.294934,
+      -3.504142
+     ],
+     "prefer": [
+      "Montée du Phare"
+     ]
+    },
+    {
+     "near": [
+      44.2753935,
+      -3.4742692
+     ],
+     "prefer": [
+      "Corniche"
+     ]
+    },
+    {
+     "near": [
+      44.3217116,
+      -3.4564458
+     ],
+     "prefer": [
+      "Chemin du Moulin"
+     ]
+    },
+    {
+     "near": [
+      44.31945,
+      -3.4648554
+     ],
+     "prefer": [
+      "Chemin des Moulins"
+     ]
+    },
+    {
+     "near": [
+      44.3262801,
+      -3.4889546
+     ],
+     "prefer": [
+      "Pavé des Moulins",
+      "Côte de la Ville-Close",
+      "Rue des Remparts",
+      "Rue Basse",
+      "Quai de la Brume",
+      "Pont Vieux"
+     ]
+    },
+    {
+     "near": [
+      44.3262801,
+      -3.4834569
+     ],
+     "prefer": [
+      "Boulevard de la Brume"
+     ]
+    }
+   ],
+   "sprint": {
+    "near": [
+     44.3262801,
+     -3.4834569
+    ],
+    "beforeM": 18,
+    "name": "Kerbrume",
+    "lengths": [
+     1000,
+     300
+    ]
+   },
+   "lap": [
+    {
+     "near": [
+      44.3262801,
+      -3.4717588
+     ],
+     "prefer": [
+      "Boulevard de la Brume"
+     ]
+    },
+    {
+     "near": [
+      44.31945,
+      -3.4648554
+     ],
+     "prefer": [
+      "Rue du Faubourg",
+      "Pavé des Moulins"
+     ]
+    },
+    {
+     "near": [
+      44.3262801,
+      -3.4889546
+     ],
+     "prefer": [
+      "Pavé des Moulins",
+      "Côte de la Ville-Close",
+      "Rue des Remparts",
+      "Rue Basse",
+      "Quai de la Brume",
+      "Pont Vieux"
+     ]
+    },
+    {
+     "near": [
+      44.3262801,
+      -3.4834569
+     ],
+     "prefer": [
+      "Boulevard de la Brume"
+     ]
+    }
+   ],
+   "laps": 4,
+   "open": true
+  },
+  {
+   "id": "lv-kerbrume-circuit",
+   "name": "Circuit de Kerbrume",
+   "tags": [
+    "cobbles",
+    "laps",
+    "short",
+    "sprint"
+   ],
+   "note": "The town circuit, lap after lap from the line: the boulevard, the pavé, the Côte and the old town, Rue Basse and the last corner",
+   "way": [
+    {
+     "near": [
+      44.3262801,
+      -3.4834569
+     ]
+    },
+    {
+     "near": [
+      44.3262801,
+      -3.4717588
+     ],
+     "prefer": [
+      "Boulevard de la Brume"
+     ]
+    },
+    {
+     "near": [
+      44.31945,
+      -3.4648554
+     ],
+     "prefer": [
+      "Rue du Faubourg",
+      "Pavé des Moulins"
+     ]
+    },
+    {
+     "near": [
+      44.3262801,
+      -3.4889546
+     ],
+     "prefer": [
+      "Pavé des Moulins",
+      "Côte de la Ville-Close",
+      "Rue des Remparts",
+      "Rue Basse",
+      "Quai de la Brume",
+      "Pont Vieux"
+     ]
+    },
+    {
+     "near": [
+      44.3262801,
+      -3.4834569
+     ],
+     "prefer": [
+      "Boulevard de la Brume"
+     ]
+    }
+   ],
+   "sprint": {
+    "near": [
+     44.3262801,
+     -3.4834569
+    ],
+    "beforeM": 18,
+    "name": "Kerbrume",
+    "lengths": [
+     1000,
+     300
+    ]
+   }
   }
  ]
 }

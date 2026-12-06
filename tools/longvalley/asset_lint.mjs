@@ -25,7 +25,8 @@ export const OFF_GROUND = {
   lv_liftbridge: 'its abutments stand in the canal basin', lv_jetty: 'its piles stand in the lake', lv_boathouse: 'half in the water, on piles',
 };
 // real-size ranges (m) by name: [min height, max height]
-export const RANGE = { lv_lighthouse: [20, 45], lv_boat: [1.5, 12], lv_gate: [2, 9], lv_sign: [1, 6], lv_pine: [3, 25], lv_stall: [2, 5] };
+export const RANGE = { lv_lighthouse: [20, 45], lv_boat: [1.5, 12], lv_gate: [2, 9], lv_sign: [1, 6], lv_pine: [3, 25], lv_stall: [2, 5],
+  kb_os_altstadt_marien: [70, 90] };   // (Kerbrume's borrowed Marienkirche: Osnabrück's, its tower ~80 m — tools/longvalley/slice_kerbrume.py)
 
 const unpack = (b64, T) => { const b = Buffer.from(b64, 'base64'); return new T(b.buffer, b.byteOffset, b.byteLength / T.BYTES_PER_ELEMENT); };
 
@@ -73,7 +74,7 @@ export function lintKits(files = null) {
       if (!OFF_GROUND[name] && Math.abs(y0) > FOOT_M) add(f, name, 'foot', `lowest point ${y0.toFixed(2)} m (pivot not on the ground)`);
       const rk = Object.keys(RANGE).find((k) => name.startsWith(k));
       if (rk && (h < RANGE[rk][0] || h > RANGE[rk][1])) add(f, name, 'scale', `${h.toFixed(1)} m tall, outside ${RANGE[rk][0]}–${RANGE[rk][1]} m for ${rk}`);
-      else if (h < 0.15 || h > MAX_H || w > MAX_W) add(f, name, 'scale', `${h.toFixed(1)} m tall, ${w.toFixed(1)} m wide`);
+      else if (h < 0.15 || (!rk && h > MAX_H) || w > MAX_W) add(f, name, 'scale', `${h.toFixed(1)} m tall, ${w.toFixed(1)} m wide`);
       if (tris[name] > MAX_TRIS) add(f, name, 'budget', `${tris[name]} triangles > ${MAX_TRIS}`);
       if (nl < 100 || nl > 135) add(f, name, 'normals', `mean packed normal length ${nl.toFixed(0)} (≈127 expected)`);
     }

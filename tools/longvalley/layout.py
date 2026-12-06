@@ -104,7 +104,7 @@ LOOP = [
 SHORTCUTS = [
     # S1 Mill Lane: over the central ridge's low west end, from the aqueduct to the cliff road
     ('Chemin du Moulin', 'tertiary', 'asphalt',
-     [J['mill'], (3500, 2600, 30), (3380, 1800, 90), (3200, 1000, 150), (3050, 300, 182), (2900, -400, 175),
+     [J['mill'], (3500, 2600, 34), (3470, 2400, 45), (3380, 1800, 90), (3200, 1000, 150), (3050, 300, 182), (2900, -400, 175),
       (2650, -1200, 160), (2350, -2000, 148), J['mill_join']],
      [(0.0, 0.1, 'bridge', 'Pont de l\'Écluse'), (0.5, 0.74, 'bridge', 'Pont du Moulin')]),   # ([2 Dec, QC edgeLip] Mill Lane leaves the towpath straight over the canal: a bridge, not the water at its edge)
     # S2 Lakeshore Gorge: from the lake down its outflow's gorge through the central ridge to the descent
@@ -126,7 +126,90 @@ TOWN = [
 # lighthouse is a junction (the rides start and finish there)
 RING = [('Tour du Phare', 'residential', 'paving_stones', [J['lighthouse'], (-745, 55, 108), (-820, 62, 110), (-872, 5, 110), (-860, -75, 106), (-800, -120, 102)], [])]
 
-ROADS = LOOP + SHORTCUTS + TOWN + RING
+
+def _square(pts, r=9.0):
+    """Control points with tight corners: a point r m either side of each interior corner (z None) holds the spline's
+    radius near r (a street corner, not a sweep)."""
+    out = [pts[0]]
+    for a, b, c in zip(pts, pts[1:], pts[2:]):
+        for p, q in ((b, a),):
+            t = r / math.dist(p[:2], q[:2]); out.append((p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, None))
+        out.append(b)
+        t = r / math.dist(b[:2], c[:2]); out.append((b[0] + (c[0] - b[0]) * t, b[1] + (c[1] - b[1]) * t, None))
+    out.append(pts[-1])
+    return out
+
+
+# Kerbrume (user, 5 Dec 2026: "a town with cobblestone roads for a classic sprint"; Project doc
+# claude/long-valley-kerbrume.md): the inland market town on la Brume between Port Lantern and the canal — the boulevard on
+# the north bank (the finish straight, smooth setts), the walled old town (Ville-Close) on its knoll south of the river, a
+# rough pavé lane past the paper mill. The circuit (5.3 km, clockwise): Boulevard → Pont Neuf → Rue du Faubourg → Pavé des
+# Moulins → Côte de la Ville-Close (cobbles, 9 %) → Ville-Close (four square corners) → Rue Basse (cobbled descent) → Quai de
+# la Brume → Pont Vieux → the Boulevard: the last corner 420 m before the line (KB_FINISH).
+# Surfaces: paving_stones = smooth setts (the trim sheet's sett cell); sett = cobbles (its cobble cell); pave = the rough
+# pavé (its own look: graph-road.js and lv-trim.js surface 8).
+KB = {
+    'quai': (330, 2950, 7),            # Quai des Lanternes's control point north of Pont de la Marée
+    'w': (880, 2905, 9),               # the boulevard's west end: Pont Vieux comes in (the last corner)
+    'e': (2250, 2905, 10),             # its east end: Pont Neuf leaves south, Rue de l'Écluse north to the canal
+    'faub': (2150, 2520, 12),          # the faubourg's end: the pavé starts
+    'mill': (2800, 2150, 17),          # the pavé's turn by the mill: Chemin des Moulins leaves east for Mill Lane
+    'cote': (1950, 2020, 22),          # the foot of the Côte
+    'place': (1700, 2240, 52),         # Place du Marché, inside the east gate
+    'top': (1310, 2266, 48),           # the old town's west corner: Rue Basse drops north
+    'quaib': (1180, 2765, 10),         # the foot of Rue Basse on the river's south quay
+    'pv': (905, 2770, 9),              # the south end of Pont Vieux
+    'lane': (3470, 2400, 45),          # Mill Lane's control point where Chemin des Moulins meets it
+    'line': (1318, 2905, 9),           # 18 m past the finish line: Rue des Halles leaves north here, so a ride can end
+                                       # just over the line and the laps run junction to junction (the gantry's north leg
+                                       # stands clear of the street's mouth)
+    'ecl': (2190, 3110, 10),           # Rue de l'Écluse's control point where Rue des Halles comes in
+}
+KB_FINISH = (1300, 2905)               # the painted line and the gantry on the boulevard (eastbound)
+KB_FINISH_BEFORE_NODE = 18             # metres from the line to the junction after it (the sprint's timing)
+KERBRUME = [
+    ('Boulevard de la Brume', 'primary', 'paving_stones', [KB['quai'], (600, 2925, 8), KB['w'], KB['line'], (1800, 2905, 10), KB['e']], []),
+    ('Rue du Faubourg', 'tertiary', 'paving_stones', [KB['e'], (2252, 2830, 10), (2245, 2660, 11), KB['faub']], [(0.3, 1.25, 'bridge', 'Pont Neuf')]),
+    ('Pavé des Moulins', 'unclassified', 'pave',
+     [KB['faub'], (2400, 2380, 13), (2650, 2300, 15), KB['mill'], (2700, 2010, 18), (2400, 1960, 20), (2100, 1985, 21), KB['cote']], []),
+    ('Côte de la Ville-Close', 'residential', 'sett', [KB['cote'], (1860, 2090, 31), (1770, 2190, 45), KB['place']], []),
+    ('Rue des Remparts', 'unclassified', 'paving_stones',
+     _square([KB['place'], (1600, 2242, 53), (1598, 2345, 51), (1460, 2347, 50), (1456, 2268, 49), KB['top']]), []),
+    ('Rue Basse', 'residential', 'sett', [KB['top'], (1290, 2320, 46), (1250, 2400, 40), (1225, 2550, 25), (1200, 2690, 13), KB['quaib']], []),
+    ('Quai de la Brume', 'residential', 'paving_stones', [KB['quaib'], (1000, 2772, 9), KB['pv']], []),
+    ('Pont Vieux', 'residential', 'paving_stones', [KB['pv'], (885, 2840, 9), KB['w']], [(0.2, 1.4, 'bridge', 'Pont Vieux')]),
+    ('Rue de l\'Écluse', 'tertiary', 'asphalt', [KB['e'], KB['ecl'], J['canal_w']], []),
+    ('Rue des Halles', 'residential', 'paving_stones', [KB['line'], (1322, 2990, 10), (1380, 3040, 10), (1900, 3060, 10), KB['ecl']], []),
+    ('Chemin des Moulins', 'tertiary', 'asphalt', [KB['mill'], (3150, 2300, 30), KB['lane']], []),
+]
+# the OSM tags a way adds to its own (tools/longvalley/world.py write_osm); the lanes' narrow widths are the map config's
+# widthByName (tools/city/longvalley.json: the pavé 4.5 m, the old town's lane 5 m)
+EXTRA_TAGS = {}
+# the town's level ground (world.py: no hills rise in it) and its built-up cover: the boulevard's blocks, the knoll, the
+# faubourg and the mill's yard inside the pavé's bend
+KERBRUME_TOWN = [(800, 2700), (1100, 2720), (1150, 2160), (1850, 2120), (2150, 2120), (2700, 2150), (2900, 2350), (2850, 2700),
+                 (2400, 2780), (2350, 3150), (1900, 3170), (800, 3150)]
+# level pads (world.py: the ground fixed at z inside each ring) where the borrowed buildings stand: the market square
+# inside the old town's lanes, the church's terrace beside it, the paper mill's yard in the pavé's bend
+KB_PADS = [
+    {'name': 'Place du Marché', 'ring': [(1468, 2205), (1588, 2205), (1588, 2337), (1468, 2337)], 'z': 50.5},
+    {'name': 'Notre-Dame-de-la-Brume', 'ring': [(1612, 2258), (1720, 2258), (1720, 2372), (1612, 2372)], 'z': 52.5},
+    {'name': 'Moulin de la Brume', 'ring': [(2330, 2440), (2600, 2380), (2760, 2430), (2760, 2660), (2330, 2690)], 'z': 14.0},
+]
+# the old town's ring wall (placements/town.py builds it, broken by gates where a way runs through; world.py keeps the
+# plain houses 2 m off it)
+KB_WALL = [(1215, 2225), (1450, 2185), (1600, 2172), (1705, 2160), (1760, 2170), (1795, 2240), (1790, 2330), (1765, 2425),
+           (1500, 2428), (1200, 2422)]
+# no plain footprints here (world.py buildings): the pads, the finish esplanade (fan zone, podium), the chapel on the
+# boulevard, the east gate, the gable row facing the square (all heroes: placements/town.py)
+KB_KEEP = [p['ring'] for p in KB_PADS] + [
+    [(1120, 2840), (1530, 2840), (1530, 2897), (1120, 2897)],      # the esplanade
+    [(1870, 2840), (1975, 2840), (1975, 2897), (1870, 2897)],      # the chapel
+    [(1715, 2150), (1810, 2150), (1810, 2245), (1715, 2245)],      # the east gate
+    [(1455, 2349), (1605, 2349), (1605, 2385), (1455, 2385)],      # the gable row
+]
+
+ROADS = LOOP + SHORTCUTS + TOWN + RING + KERBRUME
 
 
 def catmull(pts, step=5.0):

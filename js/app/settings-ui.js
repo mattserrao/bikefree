@@ -42,6 +42,7 @@ function fillSettings() {
   $('diffOut').textContent = `${settings.difficulty}%`;
   f.realRatio.value = settings.realRatio;
   f.haptics.checked = settings.haptics;
+  f.cobbleShake.checked = !!settings.cobbleShake;
   f.worldSound.checked = settings.worldSound !== false;
   f.hudSize.value = settings.hudSize;
   f.hillFeel.value = String(settings.hillFeel ?? 50);
@@ -78,6 +79,7 @@ dlg.addEventListener('close', () => {
     difficulty: Number(f.difficulty.value),
     realRatio: Math.max(0, Number(f.realRatio.value) || 0),
     haptics: f.haptics.checked,
+    cobbleShake: f.cobbleShake.checked,
     worldSound: f.worldSound.checked,
     hudSize: f.hudSize.value,
     hillFeel: Number(f.hillFeel.value) || 50,

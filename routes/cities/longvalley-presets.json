@@ -59,5 +59,44 @@
   "note": "A short circuit round the lighthouse's headland: down to the harbour, along Rue du Port under the headland and back up the finish ramp",
   "lengthM": 3550,
   "climbM": 100
+ },
+ {
+  "id": "lv-kerbrume-sprint",
+  "name": "Kerbrume Sprint",
+  "tags": [
+   "classic",
+   "cobbles",
+   "sprint",
+   "race"
+  ],
+  "note": "A sprint classic: from the lighthouse through Port Lantern onto the Boulevard de la Brume, then four laps of the Kerbrume circuit — the pavé past the paper mill, the cobbled Côte through the east gate, round the market square, down Rue Basse and over Pont Vieux — to the line on the boulevard, 420 m after the last corner",
+  "lengthM": 25730,
+  "climbM": 192
+ },
+ {
+  "id": "lv-kerbrume-classic",
+  "name": "Kerbrume Classic",
+  "tags": [
+   "classic",
+   "cobbles",
+   "hilly",
+   "race"
+  ],
+  "note": "The longer classic: out along the cliff road, over the ridge on Mill Lane and down Chemin des Moulins onto the pavé, into Kerbrume through the east gate, then four laps of the circuit to the line on the boulevard",
+  "lengthM": 34810,
+  "climbM": 360
+ },
+ {
+  "id": "lv-kerbrume-circuit",
+  "name": "Circuit de Kerbrume",
+  "tags": [
+   "cobbles",
+   "laps",
+   "short",
+   "sprint"
+  ],
+  "note": "The town circuit, lap after lap from the line: the boulevard, the pavé, the Côte and the old town, Rue Basse and the last corner",
+  "lengthM": 5350,
+  "climbM": 46
  }
 ]

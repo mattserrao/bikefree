@@ -314,6 +314,9 @@ export class NetRide extends EventTarget {
   prompt(p = this.p, speed = 0) {
     const up = this.upcoming(p);
     if (up.distTo > Math.max(PROMPT_MIN_M, PROMPT_S * speed)) return null;
+    // ([5 Dec] a node with one way on — two named streets kept apart end to end, Long Valley's Kerbrume lanes — is no
+    //  choice: no prompt)
+    if (up.options.filter((o) => !o.back).length <= 1) return null;
     return up;
   }
 
@@ -724,6 +727,7 @@ export function makePathRoute(net, preset, { id, name, park } = {}) {
   route.netOpen = !!preset.path && !planCloses(net, preset.path);
   route.lapM = route.netRide.lapM;
   route.lapClimbM = route.netRide.lapClimbM;
+  route.sprints = preset.sprints || null;   // (a race's line: its distances along the ride — js/session.js _updateSprints)
   // named start points: the junctions along the first lap (a free ride: its first 25 km), then the base route's
   // own stops where the plan rides them forward
   const span = route.lapM || 25000;
