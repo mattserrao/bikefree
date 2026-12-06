@@ -3,7 +3,7 @@
 // almost the whole scene every 2nd–3rd frame) and the screen-space reflections from last frame's picture.
 //
 // The capture: a 256² half-float cube, one face drawn every few frames into the back cube while the front one is read
-// (no feedback), swapped when all six are done — the whole cube refreshes about every 1.5 s at 60 fps. Each face is a
+// (no feedback), swapped when all six are done — the whole cube refreshes about every 0.6 s at 60 fps (a face every 6th frame). Each face is a
 // small, cheap view: the far plane short of the horizon ring and no shadows of its own (the scene's are reused).
 //
 // Materials include REFLECT_GLSL with REFLECT's uniforms and call bfSSR(P, R) / bfSSRFar(P, R) (the old names, so the
@@ -24,7 +24,7 @@ export const REFLECT_GLSL = /* glsl */`
 
 /** The capture for a world on High: probe.update(renderer, scene, camera) once a frame; probe.dispose(). */
 export class ReflectProbe {
-  constructor({ size = 256, far = 2500, every = 4 } = {}) {
+  constructor({ size = 256, far = 1500, every = 6 } = {}) {
     const mk = () => new THREE.WebGLCubeRenderTarget(size, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
     this.front = mk(); this.back = mk();
     this.cam = new THREE.CubeCamera(1, far, this.back);

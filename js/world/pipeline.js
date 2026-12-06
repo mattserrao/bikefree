@@ -11,7 +11,12 @@ const UA = globalThis.navigator?.userAgent || '';
 export const MOBILE_DEVICE = /iPhone|iPad|iPod|Android|Mobile/.test(UA) || (/Macintosh/.test(UA) && (globalThis.navigator?.maxTouchPoints || 0) > 1);
 
 /** The names of the things that move on their own (traffic, riders, people, animals): the TAA masks them. */
-export const MOVING = /^(rider|pacer|Road rider|Highway traffic|Traffic|City traffic|Cars? ·|Park life|Park cyclists|Park people|Runners|Pedicab|Visitors|Forest life|Coast life|Birds|Ducks|Grizzly|Wildlife|Ghost|Other riders|Event day|TV helicopter|Cattle)/i;
+export const MOVING = /^(rider|pacer|Road rider|Highway traffic|Traffic|City traffic|Cars? ·|Park cyclists|Park people|Runners|Pedicab|Ghost|Other riders)/i;
+/** At most this many meshes in the TAA's mask a frame (the rider and the pacer first): far, small movers smear too
+ *  little to see, and each mesh is a draw call. */
+export const MOVING_MAX_MESHES = 24;
+/** What the reflection capture leaves out: small near detail a ripple-broken reflection never shows, and the life. */
+export const CAPTURE_SKIP = /^(Ground cover|Street furniture|Home detail|Driveways|Car contact|Ditches|Wires|Storefronts|Verge|Lamps|Lamp glows|Parked|Road riders?|Sun beams|Ground mist|Chimney smoke|Birds|Drifting leaves|Spill|Mailbox|Fence|Figures|People|Pedestrians|Weeds|Flowers|Leaf litter|Roadside businesses|Benches|Signs|Grass|Crowd|Visitors|Park life|Forest life|Coast life|Highway traffic|Traffic|Placed|Old growth|Tufts|rider|pacer)/i;
 
 /** The post tier a world draws with: 'high', 'balanced', or null (phones and Light: straight to the canvas). */
 export function postTierFor(world) {
@@ -75,15 +80,21 @@ export function drawFrame(world, { time = 'midday', sky = {}, baseY = 0, overcas
   // the things that move on their own, for the TAA's mask (looked for once a second: life pools come and go)
   if (!world._movingAt || ++world._movingAt > 60) {
     world._movingAt = 1;
-    const list = [], inMov = new Set(), others = [];
-    scene.traverse((o) => { if (o !== scene && MOVING.test(o.name || '') && !MOVING.test(o.parent?.name || '')) list.push(o); });
+    const found = [], inMov = new Set(), others = [];
+    scene.traverse((o) => { if (o !== scene && MOVING.test(o.name || '') && !MOVING.test(o.parent?.name || '')) found.push(o); });
+    // (the rider and the pacer first, then the others while the mesh budget lasts)
+    found.sort((a, b) => (/^(rider|pacer)$/i.test(b.name) ? 1 : 0) - (/^(rider|pacer)$/i.test(a.name) ? 1 : 0));
+    const list = []; let meshes = 0;
+    for (const g of found) { let n = 0; g.traverse((o) => { if (o.isMesh) n++; }); if (meshes + n > MOVING_MAX_MESHES && list.length) continue; list.push(g); meshes += n; }
     for (const g of list) g.traverse((o) => inMov.add(o));
     scene.traverse((o) => { if ((o.isMesh || o.isLine || o.isPoints || o.isSprite) && !inMov.has(o)) others.push(o); });
     world._moving = list; world._others = others;
+    const skip = []; scene.traverse((o) => { if (o !== scene && CAPTURE_SKIP.test(o.name || '') && !CAPTURE_SKIP.test(o.parent?.name || '')) skip.push(o); });
+    world._captureSkip = skip;
   }
   post.setMoving(world._moving, world._others);
   // reflections: the cube capture on High where there's water to show it
-  if (post.tier === 'high' && water) { (world._probe ||= new ReflectProbe()).update(r, scene, camera, skipReflect); }
+  if (post.tier === 'high' && water) { (world._probe ||= new ReflectProbe()).update(r, scene, camera, [...skipReflect, ...(world._captureSkip || [])]); }
   else if (world._probe) { world._probe.dispose(); world._probe = null; reflectOff(); }
   // sharpening: matched to the TAA, more as the governor lowers the resolution
   const k = world.governor?.scale ?? 1;
