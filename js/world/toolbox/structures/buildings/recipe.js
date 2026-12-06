@@ -143,15 +143,17 @@ export function* planBuildingsJob(plan, config, index, opts = {}, tierIndex = nu
   const kit = { detailM: 120, dressingM: 70, ...opts };
   const styles = (kit.styles?.length ? kit.styles : [{}]).map(resolveStyle);
   // a style can be limited to some kinds of map building ("kinds": ["rowhouse"]): cities pick by kind, routes by stretch
-  const fits = (st, kind) => !st.kinds || st.kinds.includes(kind);
+  // ([5 Dec, Long Valley's alpine villages] a style may hold to places too — "near": [{ x, z, r }], local metres (the
+  //  city converts the profile's [lat, lon, r]) — a building outside every circle doesn't take it)
+  const fits = (st, kind, b = null) => (!st.kinds || st.kinds.includes(kind)) && (!st.near || (!!b && st.near.some((q) => Math.hypot(b.x - q.x, b.z - q.z) < q.r)));
   // (styles with a "share" (Out West's adobe, user 26 Nov: half of Kanab's homes): one of them by the building's place)
   const styleAt = (s, kind, b = null) => {
-    const shared = b ? styles.filter((st) => st.share && fits(st, kind)) : [];
+    const shared = b ? styles.filter((st) => st.share && fits(st, kind, b)) : [];
     if (shared.length) {
       let h = Math.abs(Math.sin(b.x * 12.9898 + b.z * 78.233) * 43758.5453) % 1;
       for (const st of shared) { if (h < st.share) return st; h -= st.share; }
     }
-    return styles.find((st) => !st.share && fits(st, kind) && s >= st.fromM && s < st.toM) || styles.find((st) => !st.share && fits(st, kind)) || styles.find((st) => fits(st, kind)) || styles[0];
+    return styles.find((st) => !st.share && fits(st, kind, b) && s >= st.fromM && s < st.toM) || styles.find((st) => !st.share && fits(st, kind, b)) || styles.find((st) => fits(st, kind, b)) || styles.find((st) => !st.near) || styles[0];
   };
   const seed0 = ((config.seed || 1) * 7919 + 31) | 0;
   // neighbour grid (35 m density, 30 m scheme rule)

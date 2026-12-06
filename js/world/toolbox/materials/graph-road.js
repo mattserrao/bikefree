@@ -156,20 +156,30 @@ export function wornPaintMaterial() {
  * brick in running bond laid across the street; granite setts (Belgian block); concrete slabs with joints; pavers;
  * gravel and dirt. Patterns fade to their average when a brick is a few pixels, so nothing shimmers far off.
  */
+// ([6 Dec] user: "the street texture LOD is way too close") a paving joint, filtered by the pixel's footprint: a joint
+// w wide (in cells) at the cell's edges, u the coordinate across it, fw its footprint (fwidth of the unbroken
+// coordinate). Narrower than a pixel, it widens to the pixel and its contrast thins in step — the joints average out
+// with distance instead of shimmering, so the pattern needn't be cut off near the rider.
+const JOINT_GLSL = `float bfJoint(float u, float w, float fw) { fw = max(fw, 1e-4); float d = min(fract(u), 1. - fract(u)), s = max(w, fw); return (1. - smoothstep(s * .5, s * 1.5, d)) * clamp(w / fw, 0., 1.); }
+`;
 /** low (Light, phones): the patterns only up close (brick, setts, slabs, pavers), plain asphalt with one noise. */
-export function roadSurfaceMaterial(low = false, ny = false, spill = false) {
+export function roadSurfaceMaterial(low = false, ny = false, spill = false, snow = null) {
   const m = litMaterial({ vertexColors: true, side: THREE.DoubleSide, polygonOffset: spill, polygonOffsetFactor: spill ? -1 : 0, polygonOffsetUnits: spill ? -3 : 0 }, 'asphalt');
   m.defines = {};
   if (spill) m.defines.SPILL = '';
   if (low) m.defines.LOWQ = '';
   if (ny) m.defines.NYWEAR = '';
+  // ([6 Dec, Long Valley's Pic des Brumes] profile.snow: no autumn leaves on the road where the snow lies — the program
+  //  changes only when it's given)
+  if (snow) m.defines.SNOW = '';
   m.onBeforeCompile = (shader) => {
     shader.uniforms.uCloudT = CLOUD_T; shader.uniforms.uSurf = SURFACE; shader.uniforms.uSurfA = SURFACE_A; shader.uniforms.uSurfAOn = SURFACE_A_ON; shader.uniforms.uSurfSun = SURFACE_SUN;
     shader.uniforms.uRoadTone = ROAD_LOOK.tone; shader.uniforms.uRoadLeaves = ROAD_LOOK.leaves; shader.uniforms.uRoadWorn = ROAD_LOOK.worn;
+    if (snow) { shader.uniforms.uSnow = { value: new THREE.Vector4(snow.lineM, snow.fullM, snow.rockM, 0) }; shader.uniforms.uSnowBox = { value: new THREE.Vector4(...snow.box) }; }
     shader.uniforms.uPbrA = ROAD_PBR.albedo; shader.uniforms.uPbrN = ROAD_PBR.nra; shader.uniforms.uPbrOn = ROAD_PBR.on; shader.uniforms.bfPbrHex = PBR_HEX; shader.uniforms.uPbrMean = ROAD_PBR.mean;
     shader.vertexShader = patch(shader.vertexShader, ['#include <common>', 'attribute vec4 aRd; varying vec4 vRd; varying vec3 vGW;'],
       ['#include <begin_vertex>', 'vRd = aRd; vGW = (modelMatrix * vec4(transformed, 1.)).xyz;']);
-    shader.fragmentShader = patch(shader.fragmentShader, ['#include <common>', 'varying vec4 vRd; varying vec3 vGW; uniform float uCloudT; uniform vec3 uRoadTone; uniform float uRoadLeaves, uRoadWorn;\nuniform sampler2D uPbrA, uPbrN; uniform float uPbrOn; uniform vec3 uPbrMean;\nfloat bfPbrW = 0.; float bfPbrR = .85; vec3 bfPbrN = vec3(0., 0., 1.); float bfSheen = 0.;\n' + GW_NOISE_GLSL + SURFACE_GLSL + PBR_GLSL + (ny ? NY_ROAD_GLSL : '')],
+    shader.fragmentShader = patch(shader.fragmentShader, ['#include <common>', 'varying vec4 vRd; varying vec3 vGW; uniform float uCloudT; uniform vec3 uRoadTone; uniform float uRoadLeaves, uRoadWorn;\nuniform sampler2D uPbrA, uPbrN; uniform float uPbrOn; uniform vec3 uPbrMean;\nfloat bfPbrW = 0.; float bfPbrR = .85; vec3 bfPbrN = vec3(0., 0., 1.); float bfSheen = 0.;\n' + JOINT_GLSL + GW_NOISE_GLSL + SURFACE_GLSL + PBR_GLSL + (ny ? NY_ROAD_GLSL : '')],
       ['#include <roughnessmap_fragment>', 'roughnessFactor = mix(roughnessFactor, bfPbrR, bfPbrW);'],
       // [vivid, 29 Nov] (the Zwift reference's road): dark asphalt that shines toward a low sun — a broad sheen and a
       // brighter streak where the road reflects it, only where the sun reaches it (not in a shadow)
@@ -207,36 +217,40 @@ export function roadSurfaceMaterial(low = false, ny = false, spill = false) {
           }
           #endif
           float px = max(fwidth(q.y), fwidth(q.x)) + 1e-4, det = 1. - smoothstep(.015, .07, px);
+          // (the paving patterns' own fade: the pixel's area, not its longest side — looking down a street the footprint
+          //  stretches along it long before a stone shimmers; the joints are filtered (bfJoint), only the stones' own
+          //  tones fade with this)
+          float detP = 1. - smoothstep(.03, .14, sqrt(fwidth(q.y) * fwidth(q.x)) + 1e-4);
           float wear = .25 + .65 * gwN(vGW.xz * .004 + 3.1);
           float track = 1. - smoothstep(0., .45, abs(abs(abs(q.x) - rdw.w * .5) - .85));
           #ifdef LOWQ
-          if (det < .02 && sf >= 1 && sf <= 4) sf = sf == 1 ? 11 : 0;   // far off: brick as its plain colour, the others as asphalt
+          if (detP < .02 && sf == 1) sf = 11;   // far off: brick as its plain colour (setts and pavers keep their stone)
           if (sf == 11) c = pow(vec3(.38, .2, .15), vec3(2.2)); else
           #endif
           if (sf == 1) {           // red paving brick, running bond, laid across
             float row = floor(q.y / .105), u = q.x / .215 + .5 * mod(row, 2.);
-            vec2 cell = vec2(floor(u), row), f = vec2(fract(u), fract(q.y / .105));
-            vec3 br = mix(vec3(.36, .16, .12), vec3(.5, .25, .18), gwH(cell)) * (.82 + .25 * gwH(cell + 7.));
-            float mortar = max(1. - smoothstep(.0, .07, f.x) * smoothstep(.0, .07, 1. - f.x), 1. - smoothstep(.0, .12, f.y) * smoothstep(.0, .12, 1. - f.y));
+            vec2 cell = vec2(floor(u), row);
+            vec3 br = mix(vec3(.38, .2, .15), mix(vec3(.36, .16, .12), vec3(.5, .25, .18), gwH(cell)) * (.82 + .25 * gwH(cell + 7.)), detP);
+            float mortar = max(bfJoint(u, .07, fwidth(q.x / .215)), bfJoint(q.y / .105, .12, fwidth(q.y / .105)));
             vec3 pat = mix(br, vec3(.16, .14, .13), mortar * .8);
-            c = mix(vec3(.38, .2, .15), pat, det) * (1. - .14 * track);
+            c = pat * (1. - .14 * track);
             c = mix(c, vec3(.27, .28, .29), step(.9, gwN(vGW.xz * .3 + 5.)) * .85);   // an asphalt patch
             c = pow(c, vec3(2.2));
           } else if (sf == 2) {    // granite setts
             float row = floor(q.y / .16), u = q.x / .26 + .37 * mod(row, 3.);
-            vec2 cell = vec2(floor(u), row), f = vec2(fract(u), fract(q.y / .16));
-            vec3 st = vec3(.44, .43, .42) * (.78 + .32 * gwH(cell));
-            float jt = max(1. - smoothstep(.0, .09, f.x) * smoothstep(.0, .09, 1. - f.x), 1. - smoothstep(.0, .12, f.y) * smoothstep(.0, .12, 1. - f.y));
-            c = pow(mix(vec3(.4), mix(st, vec3(.2, .2, .19), jt * .8), det), vec3(2.2));
+            vec2 cell = vec2(floor(u), row);
+            vec3 st = vec3(.44, .43, .42) * mix(.94, .78 + .32 * gwH(cell), detP);
+            float jt = max(bfJoint(u, .09, fwidth(q.x / .26)), bfJoint(q.y / .16, .12, fwidth(q.y / .16)));
+            c = pow(mix(st, vec3(.2, .2, .19), jt * .8), vec3(2.2));
           } else if (sf == 3) {    // concrete slabs, joints every 4.5 m and down the middle
             float slab = floor(q.y / 4.5);
             c = c * (.94 + .1 * gwH(vec2(slab, floor(q.x / 3.)))) * (.95 + .08 * gwN(vGW.xz * 2.));
             float j = max(1. - smoothstep(0., .035, abs(fract(q.y / 4.5) - .5) * 4.5 - 2.22), 1. - smoothstep(0., .03, abs(q.x)));
             c *= 1. - .35 * j * det;
           } else if (sf == 4) {    // pavers
-            vec2 cell = floor(vec2(q.x, q.y) / .6), f = fract(vec2(q.x, q.y) / .6);
-            float jt = max(1. - smoothstep(0., .06, f.x) * smoothstep(0., .06, 1. - f.x), 1. - smoothstep(0., .06, f.y) * smoothstep(0., .06, 1. - f.y));
-            c = mix(c, c * (.82 + .3 * gwH(cell)) * (1. - .4 * jt), det);
+            vec2 cell = floor(vec2(q.x, q.y) / .6);
+            float jt = max(bfJoint(q.x / .6, .06, fwidth(q.x / .6)), bfJoint(q.y / .6, .06, fwidth(q.y / .6)));
+            c = c * mix(.97, .82 + .3 * gwH(cell), detP) * (1. - .4 * jt);
           } else if (sf == 5 || sf == 6) {   // gravel, dirt
             // (user, 22 Nov: a "gravel" texture for the towpath): stone dust, loose and darker toward the edges, pebbles.
             // (23 Nov: "too uniform … needs ruts, wandering, puddles"): the worn line wanders side to side along the
@@ -300,7 +314,7 @@ export function roadSurfaceMaterial(low = false, ny = false, spill = false) {
             float tuft = crown * smoothstep(.45, .7, gwN(vGW.xz * 2.3 + 9.));
             col = mix(col, vec3(.3, .38, .17) * (.8 + .4 * gwN(vGW.xz * 9.)), tuft * .85);
             col = mix(col, earth * .85, smoothstep(w8 - .7, w8, abs(q.x)) * .7);   // (the edges: earth and mud)
-            col = mix(vec3(.34, .31, .27), col, det);
+            col = mix(vec3(.34, .31, .27), col, detP);
             c = pow(col, vec3(2.2)) * (1. - .1 * track);
           } else {                 // asphalt
             #ifdef LOWQ
@@ -389,6 +403,10 @@ export function roadSurfaceMaterial(low = false, ny = false, spill = false) {
           diffuseColor.rgb *= .84;   // (thin over the ground: a shade darker, so it doesn't read as a pale band)
           #endif
         }`]);
+    if (snow) shader.fragmentShader = shader.fragmentShader
+      .replace('uniform float uRoadLeaves, uRoadWorn;', 'uniform float uRoadLeaves, uRoadWorn; uniform vec4 uSnow, uSnowBox;')
+      .replace('leaf * det * .85);', 'leaf * det * .85 * (1. - smoothstep(uSnow.x - 120., uSnow.x, w.y) * step(uSnowBox.x, w.x) * step(w.x, uSnowBox.z) * step(uSnowBox.y, w.z) * step(w.z, uSnowBox.w)));')   // (the worn roads' own leaves: nyWinterRoad, w its world position)
+      .replace('leaf * det * .85 * uRoadLeaves);', 'leaf * det * .85 * uRoadLeaves * (1. - smoothstep(uSnow.x - 120., uSnow.x, vGW.y) * step(uSnowBox.x, vGW.x) * step(vGW.x, uSnowBox.z) * step(uSnowBox.y, vGW.z) * step(vGW.z, uSnowBox.w)));');
   };
   m.customProgramCacheKey = () => `pgh-road-surface-15${low ? '-low' : ''}${ny ? '-ny1' : ''}${spill ? '-spill' : ''}${Object.keys(m.defines || {}).join('')}`;
   return m;

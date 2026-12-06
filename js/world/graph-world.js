@@ -410,9 +410,9 @@ export class GraphWorld {
     this.mats = {
       road: sideMaterial(this.qualityKey === 'low'),
       paint: this.profile.roads === 'worn' ? wornPaintMaterial() : litMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }, 'paint'),
-      ground: groundMaterial(this.qualityKey === 'low', this.profile.ground === 'upstate', !!this.profile.softCover, this.profile.ground === 'desert', this.profile.lean?.ground !== false),
-      roadSurface: roadSurfaceMaterial(this.qualityKey === 'low', this.profile.roads === 'worn'),
-      spill: roadSurfaceMaterial(this.qualityKey === 'low', this.profile.roads === 'worn', true),
+      ground: groundMaterial(this.qualityKey === 'low', this.profile.ground === 'upstate', !!this.profile.softCover, this.profile.ground === 'desert', this.profile.lean?.ground !== false, this._snowCfg()),
+      roadSurface: roadSurfaceMaterial(this.qualityKey === 'low', this.profile.roads === 'worn', false, this._snowCfg()),
+      spill: roadSurfaceMaterial(this.qualityKey === 'low', this.profile.roads === 'worn', true, this._snowCfg()),
       water: litMaterial({ color: '#4f7f97', transparent: true, opacity: 0.92 }, 'water'),
       // the dressed places and the river walls: textured from world position (toolbox/materials)
       // [review 27 Nov] the dressed places' materials made two-sided here, before they compile (the dressing job had
@@ -1024,6 +1024,27 @@ export class GraphWorld {
    * triangles run up to 1.8 m above the exact height between their corners (CNY: 1 house corner in 25 more than 15 cm
    * under). Things now stand on the ground as its mesh draws it (surfaceH), built or not yet built.
    */
+  /** [5 Dec, Long Valley's Pic des Brumes] profile.snow { lineM, fullM, rockM, box: [s, w, n, e] } → the ground's snow (local box). */
+  _snowCfg() {
+    const S = this.profile.snow; if (!S) return null;
+    const a = this.proj.toLocal(S.box[0], S.box[1]), b = this.proj.toLocal(S.box[2], S.box[3]);
+    return { lineM: S.lineM, fullM: S.fullM, rockM: S.rockM ?? S.lineM - 150, box: [Math.min(a.x, b.x), Math.min(a.z, b.z), Math.max(a.x, b.x), Math.max(a.z, b.z)] };
+  }
+
+  /** [5 Dec] Under the snow (profile.snow's box, above its line less 20 m): no grass tufts, verge grass or ditch there. */
+  snowedAt(x, z, h = null) {
+    const S = this._snowC ??= (this._snowCfg() || false); if (!S) return false;
+    const [x0, z0, x1, z1] = S.box; if (x < x0 || x > x1 || z < z0 || z > z1) return false;
+    if (h == null) { if (!this.ground) return false; h = this.surfaceH(x, z); }   // ([6 Dec] not before the ground is up)
+    return h > S.lineM - 20;
+  }
+
+  /** [6 Dec] Inside profile.snow's box at all (the massif): its verges below the snow are mountain grass, not the valley's. */
+  inSnowBox(x, z) {
+    const S = this._snowC ??= (this._snowCfg() || false); if (!S) return false;
+    const [x0, z0, x1, z1] = S.box; return x > x0 && x < x1 && z > z0 && z < z1;
+  }
+
   heightAt(x, z) {
     if (!this.ground) return null;
     return this.surfaceH(x, z);
@@ -1271,7 +1292,7 @@ export class GraphWorld {
             //  contact shading doesn't take a tuft's back card for a crease: ground-cover.js)
             const mat = grassMaterial(this.renderer, c.treeTime || { value: 0 }, this.qualityKey !== 'low'); mat.depthWrite = false; mat.side = THREE.FrontSide;
             this.groundCover = new GroundCover({ parent: this.scene, material: mat, radius: GRASS_REACH[this.qualityKey] ?? GRASS_REACH.balanced, density: 3.2,
-              isGrass: desert ? ((o) => (x, z) => desertTuft(c, x, z, GRASS, o))({}) : (x, z) => { const g = GRASS[c.landAt(x, z)] || 0; return g && !c.onRoad(x, z, 1.2) && !c.inWater?.(x, z) ? g : 0; },
+              isGrass: desert ? ((o) => (x, z) => desertTuft(c, x, z, GRASS, o))({}) : (x, z) => { const g = GRASS[c.landAt(x, z)] || 0; return g && !c.onRoad(x, z, 1.2) && !c.inWater?.(x, z) && !this.snowedAt(x, z) ? g : 0; },
               heightAt: (x, z) => this.surfaceH(x, z), tint: desert ? [1.45, 1.12, 1.05] : null });
           }
           for (const t of this.tiles.values()) if (t.built) this._release(t);

@@ -754,7 +754,9 @@ export class TreeEngine {
       const fi = this._free.findIndex((f) => f.len >= n);
       if (fi >= 0) { const f = this._free[fi]; start = f.start; f.start += n; f.len -= n; freeTotal -= n; if (!f.len) this._free.splice(fi, 1); }
       else {
-        if (this._used + n > this.impCap) this._growImpostors(this._used + n);   // ([hitch pass 30 Nov] grown in place, not rebuilt)
+        // ([hitch pass 30 Nov] grown in place, not rebuilt; [6 Dec] and made, when the first trees come after a bare
+        //  start had left the buffers unmade under a non-zero cap — the update threw on a missing attribute, each frame)
+        if (this._used + n > this.impCap || !this.impGeo.attributes.iA) this._growImpostors(Math.max(this._used + n, this.impCap));
         start = this._used; this._used += n;
       }
       this._writeCards(key, list, start);

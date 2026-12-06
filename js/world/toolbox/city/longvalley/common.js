@@ -13,7 +13,7 @@ export function commonModels({ S, local, host, L }) {
       let seed = 1;
       for (const run of l.runs || []) {
         const pts = run.path.map(([a, o, y]) => { const q = local(a, o); return { x: q.x, z: q.z, y }; });
-        const off = run.hw + 0.55, high = /Mur|Ponts|Corniche|Vignes/.test(run.name);
+        const off = run.hw + 0.55, high = /Mur|Ponts|Corniche|Vignes|Combe|Haut-Col|Pic/.test(run.name);
         for (let i = 0; i + 1 < pts.length; i++) {
           const p = pts[i], q = pts[i + 1];
           const dx = q.x - p.x, dz = q.z - p.z, len = Math.hypot(dx, dz) || 1;

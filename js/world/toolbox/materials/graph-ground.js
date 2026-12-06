@@ -13,6 +13,30 @@ import { CLOUD_T, GW_NOISE_GLSL, patch } from './graph-road.js';
 const CROP_GROW_GLSL = 'float cropGrow(vec2 p) { return .62 + .5 * (gwN(p * .025 + 1.3) * .7 + gwN(p * .11 + 5.1) * .3); }\n';
 
 const ROOTS_N = 24;
+// ([5 Dec, Long Valley's Pic des Brumes] the snow over the ground: groundMaterial's snow option, appended to its
+//  fragment only when it's on — the other maps' programs stay as they were)
+const SNOW_GLSL = `
+        {
+          vec2 bxA = smoothstep(uSnowBox.xy, uSnowBox.xy + 400., vGW.xz), bxB = 1. - smoothstep(uSnowBox.zw - 400., uSnowBox.zw, vGW.xz);
+          float inb = bxA.x * bxA.y * bxB.x * bxB.y;
+          if (inb > 0.) {
+            // (the slope from the interpolated normal: the faces' own normals made the far ground's big cells a checker)
+            float upN = normalize(vSnN).y;
+            float slope = 1. - clamp(upN, 0., 1.);
+            // (the line wanders: drifts down the gullies, bare tongues up the spurs, a few metres of grain near)
+            float y = vGW.y + (gwN(vGW.xz * .004) - .5) * 160. + (gwN(vGW.xz * .031) - .5) * 50. + (gwN(vGW.xz * .23) - .5) * 6.;
+            // (soft thresholds, wandered by noise: the far ground's 24 m cells' normals made hard ones a checker)
+            float sl = slope + (gwN(vGW.xz * .013 + 2.) - .5) * .3 + (gwN(vGW.xz * .071 + 5.) - .5) * .16;   // ([6 Dec] a finer wander too: the cells' traces at the line)
+            float rock = smoothstep(uSnow.z, uSnow.z + 180., y) * smoothstep(.22, .72, sl);
+            vec3 rockC = pow(mix(vec3(.40, .39, .37), vec3(.56, .54, .51), gwN(vGW.xz * .07 + vec2(0., vGW.y * .06))), vec3(2.2));
+            diffuseColor.rgb = mix(diffuseColor.rgb, rockC, rock * inb * .85);
+            float snow = smoothstep(uSnow.x, uSnow.y, y) * (1. - smoothstep(.3, .85, sl + (gwN(vGW.xz * .09) - .5) * .12));
+            vec3 snowC = pow(mix(vec3(.78, .83, .9), vec3(.95, .96, .98), gwN(vGW.xz * .05) * .7 + upN * .3), vec3(2.2));
+            diffuseColor.rgb = mix(diffuseColor.rgb, snowC, snow * inb);
+            bfPbrW *= 1. - snow * inb;
+          }
+        }
+`;
 // [tester feedback 29 Nov] the covers' colours as a function (bfLand: a cover's code → its colour, or −1: the ground's
 // own), so an edge can blend two of them
 const LAND_FN = `
@@ -172,24 +196,30 @@ vec3 bfLand(float k, float n) {
  * land cover's shading, no wobble on its edges; rural: the upstate grass; soft: the covers' edges only wander;
  * desert: the red-rock covers and layered cliffs. m.userData.land: its land-cover and root uniforms (set per world).
  */
-export function groundMaterial(low = false, rural = false, soft = false, desert = false, leanFar = false) {
+export function groundMaterial(low = false, rural = false, soft = false, desert = false, leanFar = false, snow = null) {
   const m = litMaterial({ vertexColors: true }, 'ground');
   m.defines = {};
   if (soft) m.defines.SOFTCOVER = '';   // (NYC: the covers' edges only wander — no scatter of grains, read as a blocky stipple)
   if (low) m.defines.LOWQ = '';
   if (rural) m.defines.NYGRASS = '';
   if (desert) m.defines.DESERT = '';   // (Out West: the red-rock covers, 40–42)
-  if (leanFar) m.defines.LEANFAR = '';   // ([lean light, 4 Dec] the covers' edge blend near only: profile.lean.ground)
+  if (leanFar) m.defines.LEANFAR = '';
+  // ([5 Dec, Long Valley's Pic des Brumes] profile.snow: snow over the ground above its line — patchy at the line, whole
+  //  by fullM, slid off the steep faces — and bare grey rock on the steep faces above rockM; only inside its box (local
+  //  metres, faded 400 m in from the edge), so the rest of the map's high country stays as it is)
+  if (snow) m.defines.SNOW = '';   // ([lean light, 4 Dec] the covers' edge blend near only: profile.lean.ground)
   const blank = new THREE.DataTexture(new Uint8Array([1]), 1, 1, THREE.RedFormat); blank.needsUpdate = true;
   const U = { uLand: { value: blank }, uLandBox: { value: new THREE.Vector4(0, 0, 1, 1) }, uLandOn: { value: 0 },
     // a hero area's big trees near the camera (old-growth.js): x, z, trunk radius, seed — their root tops and bare soil
     uRoots: { value: Array.from({ length: ROOTS_N }, () => new THREE.Vector4()) }, uRootN: { value: 0 } };
+  if (snow) { U.uSnow = { value: new THREE.Vector4(snow.lineM, snow.fullM, snow.rockM, 0) }; U.uSnowBox = { value: new THREE.Vector4(...snow.box) }; }
   m.userData.land = U;
   m.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, U, CANOPY); shader.uniforms.uPbrA = GROUND_PBR.albedo; shader.uniforms.uPbrN = GROUND_PBR.nra; shader.uniforms.uPbrOn = GROUND_PBR.on; shader.uniforms.bfPbrHex = PBR_HEX; shader.uniforms.uPbrMean = GROUND_PBR.mean; shader.uniforms.uLitter = GROUND_LOOK.litter; shader.uniforms.uCloudT = CLOUD_T; shader.uniforms.uSurf = SURFACE; shader.uniforms.uSurfA = SURFACE_A; shader.uniforms.uSurfAOn = SURFACE_A_ON; shader.uniforms.uSurfSun = SURFACE_SUN;
     shader.vertexShader = patch(shader.vertexShader, ['#include <common>', 'attribute float aLandW; attribute float aTread; varying float vLandW; varying vec3 vGW; varying float vTread;'],
       ['#include <begin_vertex>', 'vLandW = aLandW; vTread = aTread; vGW = (modelMatrix * vec4(transformed, 1.)).xyz;']);
-    shader.fragmentShader = patch(shader.fragmentShader, ['#include <common>', 'uniform sampler2D uLand; uniform vec4 uLandBox; uniform float uLandOn; uniform float uCloudT; uniform vec4 uRoots[24]; uniform float uRootN; varying float vLandW; varying vec3 vGW; varying float vTread;\nuniform sampler2D uPbrA, uPbrN; uniform float uPbrOn; uniform vec3 uPbrMean;\nfloat bfPbrW = 0.; float bfPbrR = .95; vec3 bfPbrN = vec3(0., 0., 1.);\n' + GW_NOISE_GLSL + CROP_GROW_GLSL + SURFACE_GLSL + PBR_GLSL + (m.defines.LITTER !== undefined ? CANOPY_GLSL + '\nuniform float uLitter;\n' : '') + LAND_FN],
+    if (m.defines.SNOW !== undefined) shader.vertexShader = patch(shader.vertexShader, ['#include <common>', 'varying vec3 vSnN;'], ['#include <begin_vertex>', 'vSnN = normalize(mat3(modelMatrix) * objectNormal);']);
+    shader.fragmentShader = patch(shader.fragmentShader, ['#include <common>', 'uniform sampler2D uLand; uniform vec4 uLandBox; uniform float uLandOn; uniform float uCloudT; uniform vec4 uRoots[24]; uniform float uRootN; varying float vLandW;' + (m.defines.SNOW !== undefined ? ' uniform vec4 uSnow, uSnowBox; varying vec3 vSnN;' : '') + ' varying vec3 vGW; varying float vTread;\nuniform sampler2D uPbrA, uPbrN; uniform float uPbrOn; uniform vec3 uPbrMean;\nfloat bfPbrW = 0.; float bfPbrR = .95; vec3 bfPbrN = vec3(0., 0., 1.);\n' + GW_NOISE_GLSL + CROP_GROW_GLSL + SURFACE_GLSL + PBR_GLSL + (m.defines.LITTER !== undefined ? CANOPY_GLSL + '\nuniform float uLitter;\n' : '') + LAND_FN],
       ['#include <roughnessmap_fragment>', 'roughnessFactor = mix(roughnessFactor, bfPbrR, bfPbrW);'],
       ['#include <emissivemap_fragment>', `        #if defined(DESERT) && !defined(LOWQ)
         {
@@ -410,8 +440,8 @@ export function groundMaterial(low = false, rural = false, soft = false, desert 
         #endif
         #ifdef NYGRASS
         diffuseColor.rgb *= 1. - .2 * smoothstep(.55, .75, gwN((vGW.xz + uCloudT * vec2(3., 1.2)) * .0025));   // a cloud's shadow drifting over (user, 23 Nov)
-        #endif`]);
+        #endif` + (m.defines.SNOW !== undefined ? SNOW_GLSL : '')]);
   };
-  m.customProgramCacheKey = () => `pgh-ground-land-25${leanFar ? '-lf' : ''}${low ? '-low' : ''}${rural ? '-ny2' : ''}${desert ? '-desert' : ''}`;
+  m.customProgramCacheKey = () => `pgh-ground-land-25${leanFar ? '-lf' : ''}${low ? '-low' : ''}${rural ? '-ny2' : ''}${desert ? '-desert' : ''}${snow ? '-snow' : ''}`;
   return m;
 }

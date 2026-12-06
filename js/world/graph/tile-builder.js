@@ -61,7 +61,7 @@ export class GraphTileBuilder {
     const R = new Mesher(true), P = new Mesher(), W = new Mesher(), P_ = P;
     const col = (k) => new THREE.Color(COLORS[k] || COLORS.residential);
     const side = col('side'), deckC = col('deck'), rail = col('rail'), under = col('under');
-    const verge = new THREE.Color(this.profile.verge), gravelC = new THREE.Color('#a59b84'), walkC = new THREE.Color('#b4afa4'), curbC = new THREE.Color('#c3beb3'), walkSide = new THREE.Color('#9d988e');
+    const verge = new THREE.Color(this.profile.verge), snowV = new THREE.Color('#e6ebf1'), mtnV = new THREE.Color(this.profile.snow?.verge || '#7a8150'), gravelC = new THREE.Color('#a59b84'), walkC = new THREE.Color('#b4afa4'), curbC = new THREE.Color('#c3beb3'), walkSide = new THREE.Color('#9d988e');
     for (const { e, a, b } of t.pieces) {
       if (due()) yield;
       // (a hero area's singletrack has no ribbon of its own: its path is the area's floor worn through where the tires go
@@ -170,7 +170,8 @@ export class GraphTileBuilder {
           } else {
           // ([Long Valley pass 2] profile.gravelShoulder: boxes [lat0, lon0, lat1, lon1] where the shoulder is gravel, not a grass verge — the Wall)
           const gb = this.profile.gravelShoulder && (this._gravelBoxes ||= this.profile.gravelShoulder.map(([a0, o0_, a1, o1_]) => { const p = this.proj.toLocal(a0, o0_), q = this.proj.toLocal(a1, o1_); return [Math.min(p.x, q.x), Math.min(p.z, q.z), Math.max(p.x, q.x), Math.max(p.z, q.z)]; }));
-          const gvl = gb && gb.some(([x0, z0, x1, z1]) => p0[0] >= x0 && p0[0] <= x1 && p0[2] >= z0 && p0[2] <= z1) ? gravelC : verge;
+          // ([5 Dec] the Pic des Brumes: under the snow, the verge is snow — graph-world.js snowedAt)
+          const gvl = gb && gb.some(([x0, z0, x1, z1]) => p0[0] >= x0 && p0[0] <= x1 && p0[2] >= z0 && p0[2] <= z1) ? gravelC : this.snowedAt?.(p0[0], p0[2], p0[1]) ? snowV : this.inSnowBox?.(p0[0], p0[2]) ? mtnV : verge;
           W.quad(out(p0, o0, 0, -0.01), out(p1, o1, 0, -0.01), out(p1, o1, band, -0.06), out(p0, o0, band, -0.06), path ? gravelC : gvl, !flip);
           W.quad(out(p0, o0, band, -0.06), out(p1, o1, band, -0.06), out(p1, o1, 1.6, -0.9), out(p0, o0, 1.6, -0.9), gvl, !flip);
           }
@@ -183,8 +184,9 @@ export class GraphTileBuilder {
           if (this.profile.roads === 'worn') t.spills.push({ a: ta, b: tb, o0, o1, s0: c0.s, s1: c1.s, half, sgn, surf: ext[k] === 5 || ext[k] === 6 ? ext[k] : 5 });
           // (over a pad — Bethesda's terrace, cut down below the drive — no embankment: the landmark's wall stands there)
           if (!(this.pads.length && (this._inPad(ta[0], ta[2]) || this._inPad(tb[0], tb[2])))) {
-          W.quad(out(p0, o0, 1.6, -0.9), out(p1, o1, 1.6, -0.9), tb, ta, verge, !flip);
-          W.quad(ta, tb, [tb[0], Math.min(tb[1], gb) - 1.5, tb[2]], [ta[0], Math.min(ta[1], ga) - 1.5, ta[2]], verge, flip);
+          const embC = this.snowedAt?.(p0[0], p0[2], p0[1]) ? snowV : this.inSnowBox?.(p0[0], p0[2]) ? mtnV : verge;   // ([6 Dec] the embankment under the snow too: it was the green line)
+          W.quad(out(p0, o0, 1.6, -0.9), out(p1, o1, 1.6, -0.9), tb, ta, embC, !flip);
+          W.quad(ta, tb, [tb[0], Math.min(tb[1], gb) - 1.5, tb[2]], [ta[0], Math.min(ta[1], ga) - 1.5, ta[2]], embC, flip);
           }
           W.wall(p0, p1, -0.6, -0.01, side, flip);
         }
