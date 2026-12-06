@@ -17,7 +17,10 @@ export function blueNoiseTexture() {
 }
 /** The shared uniform (filled on first use). */
 export const BLUE = { value: null };
+/** [visual rework] the stipple's offset this frame (pipeline.js steps it by the golden ratio when the TAA is on), so a
+ *  dissolve or a cut-out edge stipples differently each frame and the TAA resolves it into a smooth blend. */
+export const BLUE_T = { value: 0 };
 /** GLSL: teBN(j) — the tile's value at this pixel, turned by j (0–1, a tree's own offset); uniform in [0, 1). */
 export const BLUE_GLSL = /* glsl */`
-  uniform sampler2D uBlue;
-  float teBN(float j) { return fract((texelFetch(uBlue, ivec2(gl_FragCoord.xy) & 63, 0).r * 255. + .5) / 256. + j); }`;
+  uniform sampler2D uBlue; uniform float uBlueT;
+  float teBN(float j) { return fract((texelFetch(uBlue, ivec2(gl_FragCoord.xy) & 63, 0).r * 255. + .5) / 256. + j + uBlueT); }`;

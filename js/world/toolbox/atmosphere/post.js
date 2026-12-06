@@ -239,7 +239,7 @@ const resolveFrag = /* glsl */`
 // TAA
 const taaFrag = /* glsl */`
   ${depthChunk}
-  uniform sampler2D tCur, tHist; uniform float uReset; uniform mat4 uPrevVP, uCamWorld; varying vec2 vUv;
+  uniform sampler2D tCur, tHist, tMove; uniform float uReset, uMoveOn; uniform mat4 uPrevVP, uCamWorld; varying vec2 vUv;
   vec3 tm(vec3 c) { return c / (1. + max(c.r, max(c.g, c.b))); }
   vec3 itm(vec3 c) { return c / max(1. - max(c.r, max(c.g, c.b)), 1e-3); }
   vec3 toYC(vec3 c) { return vec3(.25 * c.r + .5 * c.g + .25 * c.b, .5 * c.r - .5 * c.b, -.25 * c.r + .5 * c.g - .25 * c.b); }
@@ -272,6 +272,13 @@ const taaFrag = /* glsl */`
     if (mx > 1.) h = ctr + (h - ctr) / mx;
     float w = off ? 1. : mix(.32, .08, smoothstep(5., 9., z));
     w = max(w, clipped * .14);
+    // things that move on their own (traffic, riders, people, animals): the camera's reprojection is wrong for them, so
+    // they take most of this frame (no smear behind a passing car); the mask read over a 3×3 for their edges
+    if (uMoveOn > 0.) {
+      float mv = 0.;
+      for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) mv = max(mv, texture2D(tMove, vUv + vec2(float(i), float(j)) * uTexel * 2.).r);
+      w = max(w, mv * .6);
+    }
     gl_FragColor = vec4(itm(fromYC(mix(h, c, w))), 1.);
   }`;
 
@@ -424,7 +431,7 @@ export class PostFX {
     this.resolveMat = mat(resolveFrag, { ...depthU(), tScene: { value: null }, tAO: { value: null }, uAOTexel: { value: new THREE.Vector2() }, uAOOn: { value: 0 }, tShaft: { value: null }, uShaft: { value: 0 },
       uAtmo: { value: new THREE.Vector4() }, uAtmoFar: { value: new THREE.Vector2() }, uSunDirW: { value: new THREE.Vector3(0, 1, 0) }, uSunCol: { value: new THREE.Color() }, uHaze: { value: new THREE.Color() },
       uCamPos: { value: new THREE.Vector3() }, uCamWorld: { value: new THREE.Matrix4() }, uShadeTint: { value: new THREE.Color(.42, .47, .58) } });
-    this.taaMat = mat(taaFrag, { ...depthU(), tCur: { value: null }, tHist: { value: null }, uReset: { value: 1 }, uPrevVP: { value: new THREE.Matrix4() }, uCamWorld: { value: new THREE.Matrix4() } });
+    this.taaMat = mat(taaFrag, { ...depthU(), tCur: { value: null }, tHist: { value: null }, tMove: { value: null }, uMoveOn: { value: 0 }, uReset: { value: 1 }, uPrevVP: { value: new THREE.Matrix4() }, uCamWorld: { value: new THREE.Matrix4() } });
     this.downMat = mat(downFrag, { tSrc: { value: null }, uTexel: { value: new THREE.Vector2() }, uKaris: { value: 0 } });
     this.upMat = mat(upFrag, { tSrc: { value: null }, tBase: { value: null }, uTexel: { value: new THREE.Vector2() }, uRadius: { value: 1 } });
     this.shaftMat = mat(shaftFrag, { tSrc: { value: null }, tDepth: { value: null }, uSun: { value: new THREE.Vector2(.5, .5) }, uSunCol: { value: new THREE.Color() }, uFirst: { value: 1 } }, { SHAFT_TAPS: this.T.shaftTaps });
@@ -450,6 +457,8 @@ export class PostFX {
   setGrade(g) { this.grade = g || gradeFor('midday'); }
   /** The sun's direction (world), for the contact shadows (also taken from the air settings when set). */
   setSun(dir) { this._sunW = dir; }
+  /** The objects that move on their own this frame (pipeline.js collects them): masked for the TAA. */
+  setMoving(list, others = null) { this.moving = list || []; this._others = others; }
   /** (kept for the old call sites: MSAA, TAA and reflections are the pipeline's now) */
   setSamples() {} setTAA() {} setReflect() {} setInk() {}
 
@@ -494,15 +503,36 @@ export class PostFX {
     e[8] += (hx - .5) * 2 / W; e[9] += (hy - .5) * 2 / H; camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
     r.setRenderTarget(target); r.render(scene, camera);
     e[8] = e8; e[9] = e9; camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
+    // 1b. the moving things' mask (half size, silhouettes, no depth test: one cheap draw each)
+    const mov = (this.moving || []).filter((o) => o.visible !== false && o.parent);
+    let moveT = null;
+    if (mov.length) {
+      moveT = this._rt('moveT', W / 2, H / 2, { type: THREE.UnsignedByteType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
+      this._maskMat ||= new THREE.MeshBasicMaterial({ color: 0xffffff, depthTest: false, depthWrite: false });
+      this._maskScene ||= new THREE.Scene();
+      const bg = scene.background, ov = scene.overrideMaterial, fog = scene.fog, auto = r.autoClear, clear = r.getClearColor(this._cc ||= new THREE.Color()), ca = r.getClearAlpha();
+      const was = [];
+      // (only the moving things drawn: everything else hidden for this one draw)
+      // (the drawables outside the moving groups: the pipeline's list, refreshed with the moving one; else a walk)
+      const others = this._others || (() => { const inMov = new Set(); for (const g of mov) g.traverse((o) => inMov.add(o)); const a = []; scene.traverse((o) => { if ((o.isMesh || o.isLine || o.isPoints || o.isSprite) && !inMov.has(o)) a.push(o); }); return a; })();
+      for (const o of others) if (o.visible) { was.push(o); o.visible = false; }
+      scene.background = null; scene.overrideMaterial = this._maskMat; scene.fog = null; r.setClearColor(0x000000, 1); r.autoClear = true;
+      const sm = r.shadowMap.autoUpdate; r.shadowMap.autoUpdate = false;
+      r.setRenderTarget(moveT); r.render(scene, camera);
+      r.shadowMap.autoUpdate = sm;
+      for (const o of was) o.visible = true;
+      scene.background = bg; scene.overrideMaterial = ov; scene.fog = fog; r.setClearColor(clear, ca); r.autoClear = auto;
+    }
     // 2. GTAO + contact shadows
     const sunW = this.atmo?.sunDir || this._sunW;
     let aoT = null;
-    if (this.ao || this.contact) {
+    const off = globalThis.BF_POST_OFF || {};   // (look review: { ao, contact, air, taa } switched off by hand)
+    if ((this.ao && !off.ao) || (this.contact && !off.contact)) {
       const s = this.T.aoScale; aoT = this._rt('aoT', W * s, H * s, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
       const u = this.aoMat.uniforms; this._depthU(u, target, camera, W, H);
       u.uTexel.value.set(1 / W, 1 / H);
-      const ao = this.ao; u.uAO.value.set(ao?.strength ?? 0, ao?.radiusM ?? 1, 64, 220);   // (radius capped at 64 full-size pixels)
-      const c = this.contact; u.uContact.value.set(c && sunW ? c.strength : 0, c?.lengthM ?? .5, c?.thicknessM ?? .35, c?.fadeM ?? 70);
+      const ao = off.ao ? null : this.ao; u.uAO.value.set(ao?.strength ?? 0, ao?.radiusM ?? 1, 64, 220);   // (radius capped at 64 full-size pixels)
+      const c = off.contact ? null : this.contact; u.uContact.value.set(c && sunW ? c.strength : 0, c?.lengthM ?? .5, c?.thicknessM ?? .35, c?.fadeM ?? 70);
       if (sunW) u.uSunV.value.copy(sunW).transformDirection(camera.matrixWorldInverse);
       u.uFrame.value = this._frame % 64; u.uFocalPx.value = camera.projectionMatrix.elements[5] * .5 * H;
       this._pass(this.aoMat, aoT);
@@ -541,7 +571,7 @@ export class PostFX {
     // 5. TAA
     const T = this.taaMat.uniforms; this._depthU(T, target, camera, W, H);
     const out = this._rt(this._ping ? 'hA' : 'hB', W, H, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter }), hist = this._rt(this._ping ? 'hB' : 'hA', W, H, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
-    T.tCur.value = lit.texture; T.tHist.value = hist.texture; T.uReset.value = jump || this._reset ? 1 : 0;
+    T.tCur.value = lit.texture; T.tHist.value = hist.texture; T.tMove.value = moveT?.texture || null; T.uMoveOn.value = moveT ? 1 : 0; T.uReset.value = jump || this._reset || off.taa ? 1 : 0;
     T.uPrevVP.value.copy(this._prevVP); T.uCamWorld.value.copy(camera.matrixWorld);
     this._pass(this.taaMat, out); this._ping = !this._ping; this._reset = false;
     this._vp.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);

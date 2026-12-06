@@ -645,7 +645,7 @@ Map-owned modules (built for one map; their pieces are still usable through thei
 
 | module | exports | what it is |
 |---|---|---|
-| `vegetation/blue-noise.js` | `blueNoiseTexture` `BLUE` `BLUE_GLSL` | A 64 × 64 blue-noise tile (void and cluster), written by tools/make_blue_noise.mjs — do not edit by hand. |
+| `vegetation/blue-noise.js` | `blueNoiseTexture` `BLUE` `BLUE_T` `BLUE_GLSL` | A 64 × 64 blue-noise tile (void and cluster), written by tools/make_blue_noise.mjs — do not edit by hand. |
 | `vegetation/card-match.js` | `calibrateCards` | [tree-match 29 Nov] Cards matched to their grown models (user, 29 Nov: "trees are dark and then pop in up close or |
 | `vegetation/desert-communities.js` | `DESERT_COMMUNITIES` `pickShrub` `desertCommunity` | Toolbox: the red-rock desert's plant communities (Out West; plants phase 4, 27 Nov 2026 — claude/desert-plant-life- |
 | `vegetation/endless-trees.js` | `makeEndlessTrees` | Toolbox vegetation: the endless map's tree kit — CNY's and SKAN's upstate kit (upstate-trees.js: the defaults) with |

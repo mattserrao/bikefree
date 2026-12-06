@@ -6942,6 +6942,7 @@
    "exports": [
     "blueNoiseTexture",
     "BLUE",
+    "BLUE_T",
     "BLUE_GLSL"
    ],
    "desc": "A 64 × 64 blue-noise tile (void and cluster), written by tools/make_blue_noise.mjs — do not edit by hand.",

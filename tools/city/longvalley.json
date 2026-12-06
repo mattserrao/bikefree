@@ -313,7 +313,9 @@
   "sky": {
    "clouds": 0.4,
    "airFalloff": 0.000667,
-   "airFarM": 7400
+   "airFarM": 7400,
+   "air": 0.6,
+   "grade": { "temperature": -0.05, "saturation": 1.0, "gain": [0.99, 1.0, 1.03], "split": 0.25 }
   },
   "atmosphere": {},
   "canopyShade": {},

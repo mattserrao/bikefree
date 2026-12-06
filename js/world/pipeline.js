@@ -5,9 +5,13 @@
 import * as THREE from '../../vendor/three.js';
 import { PostFX, gradeFor, SHARPEN } from './toolbox/atmosphere/post.js';
 import { ReflectProbe, reflectOff } from './toolbox/atmosphere/reflect-probe.js';
+import { BLUE_T } from './toolbox/vegetation/blue-noise.js';
 
 const UA = globalThis.navigator?.userAgent || '';
 export const MOBILE_DEVICE = /iPhone|iPad|iPod|Android|Mobile/.test(UA) || (/Macintosh/.test(UA) && (globalThis.navigator?.maxTouchPoints || 0) > 1);
+
+/** The names of the things that move on their own (traffic, riders, people, animals): the TAA masks them. */
+export const MOVING = /^(rider|pacer|Road rider|Highway traffic|Traffic|City traffic|Cars? ·|Park life|Park cyclists|Park people|Runners|Pedicab|Visitors|Forest life|Coast life|Birds|Ducks|Grizzly|Wildlife|Ghost|Other riders|Event day|TV helicopter|Cattle)/i;
 
 /** The post tier a world draws with: 'high', 'balanced', or null (phones and Light: straight to the canvas). */
 export function postTierFor(world) {
@@ -18,12 +22,13 @@ export function postTierFor(world) {
 
 /**
  * The live shadow near the rider (the bake covers the rest): map size, the box's half-width (m) and the filter radius.
- * One cascade, snapped to texels (render-core snapShadowBox): High 2048 over ±60 m (~6 cm a texel), Balanced 1024 over
- * ±45 m (~9 cm), phones 1024 over ±35 m.
+ * One cascade, snapped to texels (render-core snapShadowBox).
  */
 export function shadowFor(key) {
-  if (key === 'high') return { size: 2048, span: 60, radius: 2.2 };
-  if (key === 'balanced') return { size: 1024, span: 45, radius: 0 };
+  // (texels: High 4096 over ±60 m ≈ 2.9 cm, Balanced 2048 over ±40 m ≈ 3.9 cm — finer than the old 1024 over ±42 m,
+  //  whose 8 cm texels showed as a hatch in the rider's shadow once the TAA, not MSAA, smoothed the frame)
+  if (key === 'high') return { size: 4096, span: 60, radius: 2.2 };
+  if (key === 'balanced') return { size: 2048, span: 40, radius: 1.5 };
   return { size: 1024, span: 35, radius: 0 };
 }
 
@@ -51,7 +56,9 @@ export function postFor(world) {
 export function drawFrame(world, { time = 'midday', sky = {}, baseY = 0, overcast = 0, water = false, skipReflect = [] } = {}) {
   const r = world.renderer, scene = world.scene, camera = world.camera;
   const post = postFor(world);
-  if (!post) { reflectOff(); world._probe?.dispose(); world._probe = null; r.setRenderTarget(null); r.render(scene, camera); return; }
+  if (!post) { BLUE_T.value = 0; reflectOff(); world._probe?.dispose(); world._probe = null; r.setRenderTarget(null); r.render(scene, camera); return; }
+  // the stipples (blue-noise dissolves, cut-out edges) step each frame: the TAA blends them smooth
+  BLUE_T.value = (BLUE_T.value + .6180339887) % 1;
   // the look: the time's grade with the map's overrides
   const gkey = `${time}|${JSON.stringify(sky.grade || null)}`;
   if (world._gradeKey !== gkey) { post.setGrade(gradeFor(time, sky.grade)); world._gradeKey = gkey; }
@@ -62,9 +69,19 @@ export function drawFrame(world, { time = 'midday', sky = {}, baseY = 0, overcas
   const fog = scene.fog;
   if (fog?.color) A.haze.copy(fog.color).multiplyScalar(.9); else A.haze.setRGB(.7, .76, .84);
   A.density = sky.airDensity ?? 4.5e-4; A.falloff = sky.airFalloff ?? 1 / 220; A.baseY = sky.airBaseM ?? baseY - 5;
-  A.farM = sky.airFarM ?? 0; A.strength = sky.air ?? .8;   // (0.8: depth without milk — the look review, 6 Dec)
+  A.farM = sky.airFarM ?? 0; A.strength = sky.air ?? .65;   // (0.65: depth without milk — the look review, 6 Dec)
   A.shafts = time === 'night' ? 0 : (sky.shafts ?? .75) * (1 - overcast); A.flare = sky.flare ?? 1;
   post.setAtmosphere(A);
+  // the things that move on their own, for the TAA's mask (looked for once a second: life pools come and go)
+  if (!world._movingAt || ++world._movingAt > 60) {
+    world._movingAt = 1;
+    const list = [], inMov = new Set(), others = [];
+    scene.traverse((o) => { if (o !== scene && MOVING.test(o.name || '') && !MOVING.test(o.parent?.name || '')) list.push(o); });
+    for (const g of list) g.traverse((o) => inMov.add(o));
+    scene.traverse((o) => { if ((o.isMesh || o.isLine || o.isPoints || o.isSprite) && !inMov.has(o)) others.push(o); });
+    world._moving = list; world._others = others;
+  }
+  post.setMoving(world._moving, world._others);
   // reflections: the cube capture on High where there's water to show it
   if (post.tier === 'high' && water) { (world._probe ||= new ReflectProbe()).update(r, scene, camera, skipReflect); }
   else if (world._probe) { world._probe.dispose(); world._probe = null; reflectOff(); }
