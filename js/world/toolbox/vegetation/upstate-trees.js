@@ -120,7 +120,8 @@ function grow(seed, o, lod, turn, lodScale = 1) {
     // the root flare (user, 26 Nov — the five 3-sided cones read as spikes round every trunk): a smooth 10-sided skirt
     // widening into the ground, its foot sunk so it never shows an edge, slightly out of round
     // (five draws from the sequence as before, at every level of detail, so the near and far models grow alike)
-    if (lv === 0 && !o.stems) { const r5 = [rand(), rand(), rand(), rand(), rand()]; if (!lod) wood.add(cyl(br.r * 1.02, br.r * 1.6, .75, 10), M(0, -.2, 0, 1, 1, .88 + r5[0] * .2, r5[1] * 6.28), o.trunk); }
+    // [visual rework, user 6 Dec: removed — "the effect doesn't work"] (its five draws kept, so every tree after it grows as before)
+    if (lv === 0 && !o.stems) { rand(); rand(); rand(); rand(); rand(); }
     // children
     if (lv < maxLevel) {
       const [nc, start, angle, ratio] = L[lv];
