@@ -731,6 +731,7 @@ export class GraphWorld {
       // shadow at all past its 60 m box. Now baked like the landmarks; the live map keeps only moving things.
       get shoulder() { return self.bridges?.group || null; },
       _warmTarget: () => self._warmTarget(),   // ([render wave 3, S9] the bake's scene compile: into the frame's own target)
+      _render: () => self._draw(),   // ([fidelity 2, item 3] the loader's first frame drawn as a ride frame: it had drawn the scene straight to the screen, compiling every material a second time, tone-mapped, for a target the ride never uses)
       index: { xs: [-big, big], zs: [-big, big] }, route: { minEle: (self.json.waterLevelM ?? 100) - 5 },
       heroPost: false, post: null, get qualityKey() { return self.qualityKey; },
     };
