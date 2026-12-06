@@ -163,15 +163,19 @@ export function wornPaintMaterial() {
 const JOINT_GLSL = `float bfJoint(float u, float w, float fw) { fw = max(fw, 1e-4); float d = min(fract(u), 1. - fract(u)), s = max(w, fw); return (1. - smoothstep(s * .5, s * 1.5, d)) * clamp(w / fw, 0., 1.); }
 `;
 /** low (Light, phones): the patterns only up close (brick, setts, slabs, pavers), plain asphalt with one noise. */
-export function roadSurfaceMaterial(low = false, ny = false, spill = false) {
+export function roadSurfaceMaterial(low = false, ny = false, spill = false, snow = null) {
   const m = litMaterial({ vertexColors: true, side: THREE.DoubleSide, polygonOffset: spill, polygonOffsetFactor: spill ? -1 : 0, polygonOffsetUnits: spill ? -3 : 0 }, 'asphalt');
   m.defines = {};
   if (spill) m.defines.SPILL = '';
   if (low) m.defines.LOWQ = '';
   if (ny) m.defines.NYWEAR = '';
+  // ([6 Dec, Long Valley's Pic des Brumes] profile.snow: no autumn leaves on the road where the snow lies — the program
+  //  changes only when it's given)
+  if (snow) m.defines.SNOW = '';
   m.onBeforeCompile = (shader) => {
     shader.uniforms.uCloudT = CLOUD_T; shader.uniforms.uSurf = SURFACE; shader.uniforms.uSurfA = SURFACE_A; shader.uniforms.uSurfAOn = SURFACE_A_ON; shader.uniforms.uSurfSun = SURFACE_SUN;
     shader.uniforms.uRoadTone = ROAD_LOOK.tone; shader.uniforms.uRoadLeaves = ROAD_LOOK.leaves; shader.uniforms.uRoadWorn = ROAD_LOOK.worn;
+    if (snow) { shader.uniforms.uSnow = { value: new THREE.Vector4(snow.lineM, snow.fullM, snow.rockM, 0) }; shader.uniforms.uSnowBox = { value: new THREE.Vector4(...snow.box) }; }
     shader.uniforms.uPbrA = ROAD_PBR.albedo; shader.uniforms.uPbrN = ROAD_PBR.nra; shader.uniforms.uPbrOn = ROAD_PBR.on; shader.uniforms.bfPbrHex = PBR_HEX; shader.uniforms.uPbrMean = ROAD_PBR.mean;
     shader.vertexShader = patch(shader.vertexShader, ['#include <common>', 'attribute vec4 aRd; varying vec4 vRd; varying vec3 vGW;'],
       ['#include <begin_vertex>', 'vRd = aRd; vGW = (modelMatrix * vec4(transformed, 1.)).xyz;']);
@@ -399,6 +403,10 @@ export function roadSurfaceMaterial(low = false, ny = false, spill = false) {
           diffuseColor.rgb *= .84;   // (thin over the ground: a shade darker, so it doesn't read as a pale band)
           #endif
         }`]);
+    if (snow) shader.fragmentShader = shader.fragmentShader
+      .replace('uniform float uRoadLeaves, uRoadWorn;', 'uniform float uRoadLeaves, uRoadWorn; uniform vec4 uSnow, uSnowBox;')
+      .replace('leaf * det * .85);', 'leaf * det * .85 * (1. - smoothstep(uSnow.x - 120., uSnow.x, w.y) * step(uSnowBox.x, w.x) * step(w.x, uSnowBox.z) * step(uSnowBox.y, w.z) * step(w.z, uSnowBox.w)));')   // (the worn roads' own leaves: nyWinterRoad, w its world position)
+      .replace('leaf * det * .85 * uRoadLeaves);', 'leaf * det * .85 * uRoadLeaves * (1. - smoothstep(uSnow.x - 120., uSnow.x, vGW.y) * step(uSnowBox.x, vGW.x) * step(vGW.x, uSnowBox.z) * step(uSnowBox.y, vGW.z) * step(vGW.z, uSnowBox.w)));');
   };
   m.customProgramCacheKey = () => `pgh-road-surface-15${low ? '-low' : ''}${ny ? '-ny1' : ''}${spill ? '-spill' : ''}${Object.keys(m.defines || {}).join('')}`;
   return m;

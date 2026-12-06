@@ -68,6 +68,9 @@ def placements(road, ll, offset_line, LY):
     for k in range(10): put('fence', 'Route des Granges', 0.5 + k * 0.006, 1, 8)
     for k in range(6): put('haybale', 'Route des Granges', 0.55 + k * 0.01, -1, 25 + 12 * _h(k + 3), _h(k + 4) * 3)
     for k in range(4): put('log', 'Route des Granges', 0.27 + k * 0.003, -1, 7.5, math.pi / 2)
+    # ([6 Dec] race day) bunting across the road in the three villages
+    for nm, fs in (('Route de la Brume', (.5, .54, .58, .62, .9, .93, .96)), ('Route des Granges', (.24, .3, .36, .42))):
+        for f in fs: put('bunting', nm, f, 1, 0)
     # the col (Haut-Col): a cross on the pass
     put('cross', 'Montée du Haut-Col', 0.995, 1, 7)
 
@@ -77,8 +80,11 @@ def placements(road, ll, offset_line, LY):
     sy = (P_['summit'][1] + P_['summit_s'][1] + P_['summit_w'][1]) / 3
     # ([6 Dec] the tower drawn in toward the finish corner, so the line's shot has it: 45 % of the way from the line to
     #  the loop's middle; the stones ringed round it)
-    tx_, ty_ = P_['summit'][0], P_['summit'][1]
-    sx, sy = tx_ + (sx - tx_) * .45, ty_ + (sy - ty_) * .45
+    # ([6 Dec] still behind the rider at the line: now ahead of it, past the line on the right, where the finish's
+    #  picture looks)
+    name, kind, surf, E0, _, _ = road('Boucle du Pic (est)')
+    dx, dy = E0[-1][0] - E0[-4][0], E0[-1][1] - E0[-4][1]; dl = math.hypot(dx, dy) or 1; dx, dy = dx / dl, dy / dl
+    sx, sy = E0[-1][0] + dx * 40 + dy * 16, E0[-1][1] + dy * 40 - dx * 16
     ring = [ll(sx + 16 * math.cos(a), sy + 16 * math.sin(a)) + [round(a, 3)] for a in [k * math.tau / 9 + 0.3 for k in range(9)]]
     name, kind, surf, E_, es, ess = road('Boucle du Pic (est)')
     fx, fy, _ = E_[-1]; ex, ey, _ = E_[-3]

@@ -19,6 +19,52 @@ import { appendKit, placeAt } from '../kit-loader.js';
 import { makeAlpsPack } from '../../packs/alps.js';
 import { RockBuilder } from '../../landscape/redrock.js';
 import { setTrim } from '../../materials/lv-trim.js';
+import { MeshBuilder } from '../../core/mesh-builder.js';
+import { randomSequence } from '../../core/random.js';
+import { V } from '../hero-geom.js';
+import { litMaterial } from '../../materials/lit.js';
+
+// ---- race day (user, 6 Dec 2026: "Add the cycling event decorations along the route. Do not add spectators until the
+// final switchbacks and then at the summit"; km-to-go banners, flags and bunting, road paint, barriers; the crowd on the
+// Montée du Pic's hairpins, even and moderate, and on the summit; cheering as Kerbrume's). Fictional names only.
+// the sign atlas: 2 columns × 8 rows of 512 × 128 cells
+const SIGNS = [
+  ['10 KM', '#ffffff', '#1b2a4a'], ['5 KM', '#ffffff', '#1b2a4a'], ['3 KM', '#ffffff', '#1b2a4a'], ['2 KM', '#ffffff', '#1b2a4a'],
+  ['1 KM', '#c8102e', '#ffffff'], ['GRAND PRIX DU PIC DES BRUMES', '#1b2a4a', '#f2c12e'], ['REFUGE DU HAUT-COL', '#7a2e1d', '#ffffff'], ['FROMAGERIE DES GRANGES', '#f2c12e', '#2b2b2b'],
+  ['VÉLO-CLUB KERBRUME', '#c8102e', '#ffffff'], ['CIDRE DE LA BRUME', '#ffffff', '#1b2a4a'], ['EAU DES NEIGES', '#2a6fb0', '#ffffff'], ['ASCENSION DU PIC', '#ffffff', '#c8102e'],
+];
+const SKIRT_CELLS = [6, 7, 8, 9, 10, 11];
+// the road paint: white letters on clear, 4 columns × 8 rows of 256 × 128 cells (fans' names and cheers; fictional)
+const PAINT = ['ALLEZ !', 'VAS-Y', 'ALLEZ ÉLO', 'GO TOM', 'FORZA LUCA', 'VAS-Y PAPA', 'ALLEZ ALLEZ', 'COURAGE', 'PIC !', 'ANNA ♥', 'ALLEZ JULES', 'HOP HOP', 'BRAVO', 'KERBRUME', 'ALLEZ LÉA', 'PLUS QUE 5'];
+const canvasOf = (w, h) => (typeof document !== 'undefined' ? Object.assign(document.createElement('canvas'), { width: w, height: h }) : typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(w, h) : null);
+function signTex() {
+  const cv = canvasOf(1024, 1024), g = cv?.getContext?.('2d'); if (!g) return null;
+  SIGNS.forEach(([text, bg, fg], k) => {
+    const x = (k % 2) * 512, y = Math.floor(k / 2) * 128;
+    g.fillStyle = bg; g.fillRect(x, y, 512, 128); g.strokeStyle = fg; g.lineWidth = 6; g.strokeRect(x + 6, y + 6, 500, 116);
+    g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle';
+    let size = 76; g.font = `bold ${size}px sans-serif`;
+    while (g.measureText(text).width > 470 && size > 20) { size -= 4; g.font = `bold ${size}px sans-serif`; }
+    g.fillText(text, x + 256, y + 66);
+  });
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+}
+function paintTex() {
+  const cv = canvasOf(1024, 1024), g = cv?.getContext?.('2d'); if (!g) return null;
+  g.clearRect(0, 0, 1024, 1024);
+  PAINT.forEach((text, k) => {
+    const x = (k % 4) * 256, y = Math.floor(k / 4) * 128;
+    g.fillStyle = '#f2f2ee'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    let size = 70; g.font = `bold ${size}px sans-serif`;
+    while (g.measureText(text).width > 236 && size > 18) { size -= 4; g.font = `bold ${size}px sans-serif`; }
+    g.fillText(text, x + 128, y + 66);
+  });
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+}
+const signUV = (k) => { const c = k % 2, r = Math.floor(k / 2); return [c * .5, 1 - (r + 1) / 8, c * .5 + .5, 1 - r / 8]; };
+const paintUV = (k) => { const c = k % 4, r = Math.floor(k / 4); return [c * .25, 1 - (r + 1) / 8, c * .25 + .25, 1 - r / 8]; };
+const FLAG_COLS = [['#c8102e', '#ffffff'], ['#1b2a4a', '#f2c12e'], ['#007a3d', '#ffffff'], ['#f2c12e', '#c8102e'], ['#ffffff', '#2a6fb0'], ['#e8752a', '#1d1d1f']];
+const BUNT = ['#c8102e', '#ffffff', '#1b2a4a', '#f2c12e', '#ffffff', '#007a3d'];
 
 const TAU = Math.PI * 2;
 const hash = (k) => { const s = Math.sin(k * 12.9898 + 78.233) * 43758.5453; return s - Math.floor(s); };
@@ -78,6 +124,28 @@ export function picModels(ctx) {
       const edges = (L.edges || []).filter((e) => PIC_ROADS.test(e.name || ''));
       const wOf = (e) => (L.wOf ? L.wOf(e) : 7);
       const inDeck = (e, i) => (e.bridges || []).some(([a, b]) => i >= a - 6 && i <= b + 6);
+      // (race day: each climb sample's metres to the summit's line, walking the chain back from the line — the edges
+      //  oriented as they meet, whichever way the graph stored them)
+      {
+        const F = l.summit?.finish ? local(l.summit.finish[0], l.summit.finish[1]) : null;
+        const len = (e) => { let a = 0; for (let i = 1; i < e.x.length; i++) a += Math.hypot(e.x[i] - e.x[i - 1], e.z[i] - e.z[i - 1]); return a; };
+        let cur = F, acc = 0; const used = new Set();
+        while (cur) {
+          let hit = null, bd = acc ? 20 : 30;   // (the nearest unused end: the world's edges stop short of their junctions)
+          for (const e of edges) {
+            if (used.has(e) || /ouest|nord/.test(e.name)) continue;
+            const n = e.x.length - 1, d0 = Math.hypot(e.x[0] - cur.x, e.z[0] - cur.z), d1 = Math.hypot(e.x[n] - cur.x, e.z[n] - cur.z);
+            if (Math.min(d0, d1) < bd) { bd = Math.min(d0, d1); hit = { e, endAt0: d0 < d1, gap: bd }; }
+          }
+          if (hit) acc += hit.gap;
+          if (!hit) break;
+          const { e, endAt0 } = hit, n = e.x.length, L0 = len(e); used.add(e);
+          const tg = new Float32Array(n); let s0 = 0;
+          for (let i = 0; i < n; i++) { if (i) s0 += Math.hypot(e.x[i] - e.x[i - 1], e.z[i] - e.z[i - 1]); tg[i] = acc + (endAt0 ? s0 : L0 - s0); }
+          e._toGo = tg; e._toGoUp = endAt0 ? -1 : 1;   // (+1: the samples run toward the line)
+          acc += L0; cur = endAt0 ? { x: e.x[n - 1], z: e.z[n - 1] } : { x: e.x[0], z: e.z[0] };
+        }
+      }
 
       // ---- the plough banks and the marker poles, above the snow line
       count('lv_pic banks', () => {
@@ -91,7 +159,7 @@ export function picModels(ctx) {
               const a = e.x[Math.max(0, i - 1)], b = e.z[Math.max(0, i - 1)], c = e.x[Math.min(n - 1, i + 1)], d = e.z[Math.min(n - 1, i + 1)];
               const tl = Math.hypot(c - a, d - b) || 1, tx = (c - a) / tl, tz = (d - b) / tl, nx = -tz * sd, nz = tx * sd;
               const y = e.ele[i], sn = sstep(line + 20, full + 60, y);   // (banks only where the ground's snow lies whole: at its ragged line they read as a white kerb)
-              const ok = sn > .15 && !inDeck(e, i) && (L.wayDist ? L.wayDist(e.x[i] + nx * (hw + 1.6), e.z[i] + nz * (hw + 1.6), 3) > .9 : true);
+              const ok = sn > .15 && !(e._toGo && e._toGo[i] < 1060) && !inDeck(e, i) && (L.wayDist ? L.wayDist(e.x[i] + nx * (hw + 1.6), e.z[i] + nz * (hw + 1.6), 3) > .9 : true);
               if (!ok) { prev = null; continue; }
               if (prev && s - prev.s < 4.5) continue;
               // the bank's section: on the road's edge, up to its crest, down onto the verge
@@ -183,10 +251,12 @@ export function picModels(ctx) {
             // climbs hard — the bank between two legs of a hairpin stack — a band of rock along it, every ~10 m: low
             // crags long along the road, as tall as the bank allows, snow on their heads past the line, scree below
             if (/Combe|Montée/.test(e.name) && bands < 900) {
-              const ux = -tz * up, uz = tx * up, g1 = H(e.x[i] + ux * (hw + 3), e.z[i] + uz * (hw + 3)), g2 = H(e.x[i] + ux * (hw + 15), e.z[i] + uz * (hw + 15));
-              const rise = (g2 - g1) / 12;
-              if (rise > .42) {
-                const o = hw + 5 + r2 * 4, x = e.x[i] + ux * o, z = e.z[i] + uz * o, g = H(x, z);
+              // (the carve keeps the first metres off the road gentle, rising ~.3 at most: the bank's steep part is farther
+              //  up, 8–28 m out — measured there, the band set in it)
+              const ux = -tz * up, uz = tx * up, g1 = H(e.x[i] + ux * (hw + 8), e.z[i] + uz * (hw + 8)), g2 = H(e.x[i] + ux * (hw + 28), e.z[i] + uz * (hw + 28));
+              const rise = (g2 - g1) / 20;
+              if (rise > .3) {
+                const o = hw + 10 + r2 * 9, x = e.x[i] + ux * o, z = e.z[i] + uz * o, g = H(x, z);
                 const rr = 3 + r1 * 2.5, hh = Math.min(11, Math.max(3, (g2 - g1) * (.45 + .35 * r4)));
                 if (offWay(x, z, rr + 2.5)) {
                   const seed = k * 5.1 + 3, sn = snowAt(g + hh), ang = Math.atan2(tz, tx), R = new RockBuilder();
@@ -300,10 +370,200 @@ export function picModels(ctx) {
           S.box(f.x + nx * (k + .5) * .6 + dx / dl * (r - .5) * .6, fy + .04, f.z + nz * (k + .5) * .6 + dz / dl * (r - .5) * .6, .6, .02, .6, Math.atan2(-dz, dx));
         }
       });
+      raceDay(l, edges, wOf, inDeck);
       setTrim(S, null);
     },
   };
 
+  // ---- race day
+  const T = new MeshBuilder(), Pn = new MeshBuilder(), crowd = [];
+  const print = (a, b, c, d, k) => { const [u0, v0, u1, v1] = signUV(k), uv = [u0, v0, u1, v0, u1, v1, u0, v1]; T.quad(a, b, c, d, uv); T.quad(b, a, d, c, uv); };
+  function raceDay(l, edges, wOf, inDeck) {
+    const rand = randomSequence(1540);
+    const at = (e, i) => {   // the road's point, heading (toward the line) and normal at sample i
+      const n = e.x.length, a = Math.max(0, i - 1), b = Math.min(n - 1, i + 1), up = e._toGoUp || 1;
+      const dx = (e.x[b] - e.x[a]) * up, dz = (e.z[b] - e.z[a]) * up, dl = Math.hypot(dx, dz) || 1;
+      return { x: e.x[i], y: e.ele[i], z: e.z[i], dx: dx / dl, dz: dz / dl, nx: -dz / dl, nz: dx / dl };
+    };
+    const findToGo = (m) => { for (const e of edges) { const t = e._toGo; if (!t) continue; for (let i = 0; i + 1 < t.length; i++) if ((t[i] - m) * (t[i + 1] - m) <= 0) return [e, i]; } return null; };
 
-  return { models, finish() { host.lvPicStats = tris; } };
+    // km-to-go banners (10, 5, 3, 2) and the flamme rouge at 1 km: an arch over the road, the banner on both faces
+    count('race: arches', () => {
+      [[10000, 0], [5000, 1], [3000, 2], [2000, 3], [1000, 4]].forEach(([m, k]) => {
+        const hit = findToGo(m); if (!hit) return;
+        const [e, i] = hit; if (inDeck(e, i)) return;
+        const p = at(e, i), hh = wOf(e) / 2 + 1.6, red = k === 4;
+        S.color(red ? '#c8102e' : '#e8e8e6');
+        for (const sd of [-1, 1]) { const x = p.x + p.nx * sd * hh, z = p.z + p.nz * sd * hh, g0 = H(x, z); S.box(x, Math.min(g0, p.y) - .3, z, .5, p.y + 6.6 - Math.min(g0, p.y) + .3, .5, Math.atan2(p.dx, p.dz)); }
+        S.beam(V(p.x - p.nx * hh, p.y + 6.6, p.z - p.nz * hh), V(p.x + p.nx * hh, p.y + 6.6, p.z + p.nz * hh), .5, .5);
+        const w = Math.min(hh - .5, 3.4);
+        print(V(p.x - p.nx * w, p.y + 5.3, p.z - p.nz * w), V(p.x + p.nx * w, p.y + 5.3, p.z + p.nz * w), V(p.x + p.nx * w, p.y + 6.35, p.z + p.nz * w), V(p.x - p.nx * w, p.y + 6.35, p.z - p.nz * w), k);
+        if (red) { const a = V(p.x - p.nx * 2.2, p.y + 5.2, p.z - p.nz * 2.2), b = V(p.x + p.nx * 2.2, p.y + 5.2, p.z + p.nz * 2.2), m3 = V(p.x, p.y + 3.9, p.z); S.color('#c8102e'); S.triangle(a, b, m3); S.triangle(b, a, m3); }
+      });
+      // the event's banner over the road at the foot of the climb (out of Valbrume) and at the Haut-Col
+      for (const [m, k] of [[22000, 5], [12600, 11]]) {
+        const hit = findToGo(m); if (!hit) continue;
+        const [e, i] = hit; if (inDeck(e, i)) continue;
+        const p = at(e, i), hh = wOf(e) / 2 + 1.6;
+        S.color('#d9d9d6');
+        for (const sd of [-1, 1]) { const x = p.x + p.nx * sd * hh, z = p.z + p.nz * sd * hh, g0 = H(x, z); S.box(x, Math.min(g0, p.y) - .3, z, .4, p.y + 6.4 - Math.min(g0, p.y) + .3, .4, Math.atan2(p.dx, p.dz)); }
+        S.beam(V(p.x - p.nx * hh, p.y + 6.4, p.z - p.nz * hh), V(p.x + p.nx * hh, p.y + 6.4, p.z + p.nz * hh), .3, .3);
+        print(V(p.x - p.nx * (hh - .3), p.y + 5.0, p.z - p.nz * (hh - .3)), V(p.x + p.nx * (hh - .3), p.y + 5.0, p.z + p.nz * (hh - .3)), V(p.x + p.nx * (hh - .3), p.y + 6.2, p.z + p.nz * (hh - .3)), V(p.x - p.nx * (hh - .3), p.y + 6.2, p.z - p.nz * (hh - .3)), k);
+      }
+    });
+
+    // flags at the hairpins: two poles on the outside of each bend, the flag in two colours
+    count('race: flags', () => {
+      let f = 0;
+      for (const e of edges) {
+        if (!/Combe|Montée/.test(e.name)) continue;
+        const n = e.x.length, hw = wOf(e) / 2;
+        for (let i = 3; i + 3 < n; i++) {
+          if (i < 5 || i + 5 >= n) continue;   // (the samples are ~10 m: the heading 50 m either side)
+          const h0 = Math.atan2(e.z[i] - e.z[i - 5], e.x[i] - e.x[i - 5]), h1 = Math.atan2(e.z[i + 5] - e.z[i], e.x[i + 5] - e.x[i]);
+          let t = h1 - h0; t = Math.atan2(Math.sin(t), Math.cos(t));
+          if (Math.abs(t) < 1.3 || inDeck(e, i)) continue;
+          const p = at(e, i), out = (t > 0) === ((e._toGoUp || 1) > 0) ? -1 : 1;   // (outside of the bend)
+          for (const k of [-1, 1]) {
+            const x = p.x + p.nx * out * (hw + 2.2) + p.dx * k * 3, z = p.z + p.nz * out * (hw + 2.2) + p.dz * k * 3;
+            if (!offWay(x, z, 1.2)) continue;
+            const g = H(x, z), [c0, c1] = FLAG_COLS[(f++) % FLAG_COLS.length];
+            S.color('#d8d8d4'); S.cylinder(x, g - .2, z, .05, 5.4, 6, .04);
+            const top = g + 5, a = V(x, top, z), b = V(x + p.dx * 1.3, top, z + p.dz * 1.3), c = V(x + p.dx * 1.3, top - .45, z + p.dz * 1.3), d = V(x, top - .45, z);
+            const b2 = V(x + p.dx * 1.3, top - .9, z + p.dz * 1.3), d2 = V(x, top - .9, z);
+            S.color(c0); S.triangle(a, b, c); S.triangle(a, c, d); S.triangle(b, a, c); S.triangle(c, a, d);
+            S.color(c1); S.triangle(d, c, b2); S.triangle(d, b2, d2); S.triangle(c, d, b2); S.triangle(b2, d, d2);
+          }
+          i += 12;
+        }
+      }
+    });
+
+    // bunting across the road in the villages
+    count('race: bunting', () => {
+      let k = 0;
+      for (const p of l.props || []) {
+        if (p.k !== 'bunting') continue;
+        const c = local(p.at[0], p.at[1]), dir = { x: Math.cos(p.dir), z: -Math.sin(p.dir) }, nn = { x: -dir.z, z: dir.x }, y0 = H(c.x, c.z);
+        const ends = [];
+        for (const sd of [-1, 1]) {
+          let o = 5, q = null;
+          for (; o < 9; o += .5) { q = { x: c.x + nn.x * sd * o, z: c.z + nn.z * sd * o }; if (host.buildingNear?.(q.x, q.z, 0) || offWay(q.x, q.z, 1.4)) break; }
+          if (!host.buildingNear?.(q.x, q.z, 0)) { const g0 = H(q.x, q.z); S.color('#5d4a36'); S.cylinder(q.x, g0 - .1, q.z, .07, y0 + 6.6 - g0 + .1, 6, .05); }
+          ends.push(V(q.x, y0 + 6.4 + (k % 2) * .3, q.z));
+        }
+        const [A, B] = ends, nF = 16, len = A.distanceTo(B), sag = .7;
+        const pt = (t) => A.clone().lerp(B, t).setY(A.y + (B.y - A.y) * t - sag * 4 * t * (1 - t));
+        S.color('#e8e1d2'); for (let i = 0; i < 8; i++) S.beam(pt(i / 8), pt((i + 1) / 8), .02, .02);
+        for (let i = 1; i < nF; i++) { const a = pt(i / nF - .3 / len), b = pt(i / nF + .3 / len), m3 = pt(i / nF).setY(pt(i / nF).y - .5); S.color(BUNT[(i + k) % BUNT.length]); S.triangle(a, b, m3); S.triangle(b, a, m3); }
+        k++;
+      }
+    });
+
+    // road paint on the climbs: fans' words across the lane, every ~120 m now and then, reading toward the riders
+    count('race: paint', () => {
+      let k = 0;
+      for (const e of edges) {
+        if (!/Combe|Montée|Corniche/.test(e.name) || !e._toGo) continue;
+        const n = e.x.length;
+        for (let i = 4; i + 4 < n; i += 9) {
+          if (rand() > .6 || inDeck(e, i)) continue;
+          const p = at(e, i), side = rand() < .5 ? -1 : 1, off = side * (wOf(e) / 4) * (.3 + rand() * .7);
+          // (long letters, as painted on a climb: 6 m along the road, so they read at a rider's low angle)
+          const w = 3.2, h = 6.5, cx = p.x + p.nx * off, cz = p.z + p.nz * off, y = p.y + .1;   // (over the road mesh: it stands a little above the graph's heights)
+          // (the letters' bottom toward the riders coming up: the quad's v runs along the heading)
+          const [u0, v0, u1, v1] = paintUV((k++ * 7 + i) % PAINT.length);
+          const q = (a, b) => V(cx + p.nx * a + p.dx * b, y, cz + p.nz * a + p.dz * b);
+          Pn.quad(q(-w / 2, -h / 2), q(w / 2, -h / 2), q(w / 2, h / 2), q(-w / 2, h / 2), [u0, v0, u1, v0, u1, v1, u0, v1]);   // (the letters' foot toward the riders coming up)
+        }
+      }
+    });
+
+    // barriers along the last kilometre, both sides (their printed skirts toward the road), the crowd behind them;
+    // the crowd on the Montée du Pic's hairpins (behind the plough banks) and round the summit
+    count('race: barriers', () => {
+      let sk = 0;
+      for (const e of edges) {
+        if (!e._toGo || /ouest|nord/.test(e.name)) continue;
+        const n = e.x.length, hw = wOf(e) / 2;
+        for (const sd of [-1, 1]) {
+          let prev = null;
+          for (let i = 0; i < n; i++) {
+            const tg = e._toGo[i];
+            if (tg > 1000 || inDeck(e, i)) { prev = null; continue; }
+            const p = at(e, i), x = p.x + p.nx * sd * (hw + 1.0), z = p.z + p.nz * sd * (hw + 1.0);
+            if (!offWay(x, z, .6)) { prev = null; continue; }
+            const y = Math.max(H(x, z), p.y - .2);
+            if (prev) {
+              // (2.4 m sections between the samples)
+              const segs = Math.max(1, Math.round(Math.hypot(x - prev.x, z - prev.z) / 2.4));
+              for (let s = 0; s < segs; s++) {
+                const t0 = s / segs, t1 = (s + 1) / segs, e0 = { x: prev.x + (x - prev.x) * t0, y: prev.y + (y - prev.y) * t0, z: prev.z + (z - prev.z) * t0 }, e1 = { x: prev.x + (x - prev.x) * t1, y: prev.y + (y - prev.y) * t1, z: prev.z + (z - prev.z) * t1 };
+                S.color('#c9ccce');
+                S.beam(V(e0.x, e0.y + 1.1, e0.z), V(e1.x, e1.y + 1.1, e1.z), .05, .05); S.beam(V(e0.x, e0.y + .12, e0.z), V(e1.x, e1.y + .12, e1.z), .05, .05);
+                S.beam(V(e0.x, e0.y - .1, e0.z), V(e0.x, e0.y + 1.12, e0.z), .05, .05);
+                print(V(e0.x, e0.y + .2, e0.z), V(e1.x, e1.y + .2, e1.z), V(e1.x, e1.y + 1.0, e1.z), V(e0.x, e0.y + 1.0, e0.z), SKIRT_CELLS[sk++ % SKIRT_CELLS.length]);
+              }
+            }
+            prev = { x, y, z };
+          }
+        }
+      }
+    });
+
+    // the crowd: even along the Montée du Pic (behind the banks: past the bank's foot), behind the barriers in the last
+    // kilometre, a bigger crowd round the summit's line
+    const person = (x, z, nx, nz) => {
+      if (!offWay(x, z, .8) || host.buildingNear?.(x, z, .4)) return;
+      const g = H(x, z);
+      if (Math.abs(H(x + .5, z) - g) > .45 || Math.abs(H(x, z + .5) - g) > .45) return;   // (not on a steep bank)
+      crowd.push({ x, y: g, z, yaw: Math.atan2(-nx, -nz) + (rand() - .5) * .7 });   // (facing the road)
+    };
+    for (const e of edges) {
+      const pic = /Montée du Pic/.test(e.name), est = /\(est\)/.test(e.name), top = /Boucle/.test(e.name);
+      if (!pic && !top) continue;
+      const n = e.x.length, hw = wOf(e) / 2;
+      for (let i = 0; i + 1 < n; i++) {
+        const tg = e._toGo ? e._toGo[i] : 9e9, last = tg <= 1000;
+        if (top && !est && i > 10) continue;   // (the summit: the far side of the line, the loop's first 100 m)
+        const dens = top ? .75 : last ? .55 : .2;
+        const seg = Math.hypot(e.x[i + 1] - e.x[i], e.z[i + 1] - e.z[i]);
+        for (const sd of [-1, 1]) for (let j = 0; j < seg * 1.4; j++) {
+          if (rand() > dens) continue;
+          const f = rand(), p = at(e, i), back = last || top ? hw + 1.6 + rand() * 1.8 : hw + 3.9 + rand() * 2.2;
+          const x = e.x[i] + (e.x[i + 1] - e.x[i]) * f + p.nx * sd * back, z = e.z[i] + (e.z[i + 1] - e.z[i]) * f + p.nz * sd * back;
+          person(x, z, p.nx * sd, p.nz * sd);
+        }
+      }
+    }
+  }
+
+
+  return {
+    models,
+    finish() {
+      host.lvPicStats = tris;
+      // the race's printed faces (signs, skirts), the road paint (clear round its letters), the crowd (Kerbrume's static
+      // cheering crowd, in 600 m pieces so the far ones are culled)
+      const tex = T.count ? signTex() : null;
+      if (tex) { const m = new THREE.Mesh(host.own(T.geometry()), host.own(litMaterial({ map: host.own(tex) }))); m.name = 'Pic race signs'; host.group.add(m); tris['race: signs'] = T.i.length / 3; }
+      const pt = Pn.count ? paintTex() : null;
+      if (pt) {
+        const m = new THREE.Mesh(host.own(Pn.geometry()), host.own(litMaterial({ map: host.own(pt), alphaTest: .35, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }, 'paint')));
+        m.name = 'Pic road paint'; host.group.add(m); tris['race: paint'] = Pn.i.length / 3;
+      }
+      if (crowd.length) {
+        import('../../life/figures/people.js').then(({ staticCrowdMesh, figureMaterial, randomLook, CLIP, clipRate }) => {
+          const rand = randomSequence(1541), mat = host.own(figureMaterial(host.uniforms?.uTime || { value: 0 }));
+          const pieces = new Map();
+          for (const p of crowd) { const k = `${Math.floor(p.x / 600)},${Math.floor(p.z / 600)}`; (pieces.get(k) || pieces.set(k, []).get(k)).push(p); }
+          for (const list of pieces.values()) {
+            const people = list.map((p) => { const clip = [CLIP.cheer, CLIP.clap, CLIP.wave, CLIP.idle, CLIP.cheer][Math.floor(rand() * 5)]; return { look: randomLook(rand, { kids: .15, jackets: .2 }), ...p, clip, phase: rand(), rate: clipRate(clip) }; });
+            const m = staticCrowdMesh(people, mat, 'Pic crowd'); host.own(m.geometry); host.group.add(m);
+          }
+          tris['race: people'] = crowd.length;
+        }).catch((err) => console.warn(`Pic crowd: ${err.message}`));
+      }
+    },
+  };
 }

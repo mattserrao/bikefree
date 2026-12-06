@@ -352,7 +352,7 @@ export const atmosphere = {
         if (!placedAt || placedAt.distanceTo(world.camera.position) > 35 || t - lastPlace > 20) place(t);
         // ([6 Dec] the snowfall: by the snow lying under the camera — graph-world's profile.snow — eased in and out)
         const sc = world._snowC ??= (world._snowCfg?.() || false);
-        if (sc) {
+        if (sc && world.ground) {
           const c = world.camera.position, [x0, z0, x1, z1] = sc.box;
           const k = c.x > x0 && c.x < x1 && c.z > z0 && c.z < z1 ? THREE.MathUtils.smoothstep(world.surfaceH?.(c.x, c.z) ?? c.y, sc.lineM - 60, sc.fullM) : 0;
           uSnowK.value += (k - uSnowK.value) * .02;

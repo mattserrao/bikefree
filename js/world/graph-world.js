@@ -411,8 +411,8 @@ export class GraphWorld {
       road: sideMaterial(this.qualityKey === 'low'),
       paint: this.profile.roads === 'worn' ? wornPaintMaterial() : litMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }, 'paint'),
       ground: groundMaterial(this.qualityKey === 'low', this.profile.ground === 'upstate', !!this.profile.softCover, this.profile.ground === 'desert', this.profile.lean?.ground !== false, this._snowCfg()),
-      roadSurface: roadSurfaceMaterial(this.qualityKey === 'low', this.profile.roads === 'worn'),
-      spill: roadSurfaceMaterial(this.qualityKey === 'low', this.profile.roads === 'worn', true),
+      roadSurface: roadSurfaceMaterial(this.qualityKey === 'low', this.profile.roads === 'worn', false, this._snowCfg()),
+      spill: roadSurfaceMaterial(this.qualityKey === 'low', this.profile.roads === 'worn', true, this._snowCfg()),
       water: litMaterial({ color: '#4f7f97', transparent: true, opacity: 0.92 }, 'water'),
       // the dressed places and the river walls: textured from world position (toolbox/materials)
       // [review 27 Nov] the dressed places' materials made two-sided here, before they compile (the dressing job had
@@ -1035,7 +1035,14 @@ export class GraphWorld {
   snowedAt(x, z, h = null) {
     const S = this._snowC ??= (this._snowCfg() || false); if (!S) return false;
     const [x0, z0, x1, z1] = S.box; if (x < x0 || x > x1 || z < z0 || z > z1) return false;
-    return (h ?? this.surfaceH(x, z)) > S.lineM - 20;
+    if (h == null) { if (!this.ground) return false; h = this.surfaceH(x, z); }   // ([6 Dec] not before the ground is up)
+    return h > S.lineM - 20;
+  }
+
+  /** [6 Dec] Inside profile.snow's box at all (the massif): its verges below the snow are mountain grass, not the valley's. */
+  inSnowBox(x, z) {
+    const S = this._snowC ??= (this._snowCfg() || false); if (!S) return false;
+    const [x0, z0, x1, z1] = S.box; return x > x0 && x < x1 && z > z0 && z < z1;
   }
 
   heightAt(x, z) {
