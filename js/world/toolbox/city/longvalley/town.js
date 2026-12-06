@@ -58,6 +58,39 @@ export function townModels(ctx) {
   const D = (d) => ({ x: d[0], z: -d[1] });          // a map direction [east, north] → the scene's (x, z)
   const kit = (n) => host.kits?.get(n) || null;
   const wayD = (x, z, r) => (L.wayDist ? L.wayDist(x, z, r + 2) : 99);
+  // ([5 Dec] user: "street signs are too low as are crowds cheering") Where things stand: on a street's sidewalk top
+  // (0.15 m over the road, out to its width — the placements' walks by way name) when beside one, on the road itself in
+  // it, else on the ground (cut 0.35 m under the road beside a way, so a sidewalk beside them used to bury their feet)
+  let walks = {};
+  const segs = new Map();
+  const segGrid = () => {
+    if (segs.size || !L.edges) return segs;
+    for (const e of L.edges) for (let i = 0; i + 1 < e.x.length; i++) {
+      const k = `${Math.floor((e.x[i] + e.x[i + 1]) / 40)},${Math.floor((e.z[i] + e.z[i + 1]) / 40)}`;
+      if (!segs.has(k)) segs.set(k, []); segs.get(k).push(e, i);
+    }
+    return segs;
+  };
+  const standY = (x, z) => {
+    const g = H(x, z), G = segGrid();
+    let best = null;
+    const gx = Math.floor(x / 20), gz = Math.floor(z / 20);
+    for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) {
+      const arr = G.get(`${gx + a},${gz + b}`); if (!arr) continue;
+      for (let q = 0; q < arr.length; q += 2) {
+        const e = arr[q], i = arr[q + 1], ax = e.x[i], az = e.z[i], dx = e.x[i + 1] - ax, dz = e.z[i + 1] - az, l2 = dx * dx + dz * dz || 1;
+        const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / l2)), d = Math.hypot(x - ax - dx * t, z - az - dz * t);
+        if (!best || d < best.d) best = { d, e, y: e.ele ? e.ele[i] + (e.ele[i + 1] - e.ele[i]) * t : null };
+      }
+    }
+    if (!best || best.y == null) { standY.on = 'ground'; return g; }
+    const hw = (L.wOf ? L.wOf(best.e) : 7) / 2, walk = best.e._walk || walks[best.e.name] || 0;
+    if (best.d <= hw) { standY.on = 'road'; return Math.max(g, best.y + .03); }
+    if (best.d <= hw + walk + .05) { standY.on = 'walk'; return Math.max(g, best.y + .17); }
+    standY.on = 'ground';
+    return g;
+  };
+  host.kbStandY = (x, z) => [standY(x, z), standY.on];   // (QC and debugging)
   const tris = {};
   const counted = (name, f) => { const t0 = S.i.length; f(); tris[name] = (tris[name] || 0) + (S.i.length - t0) / 3; };
   const T = new MeshBuilder();    // the signs' printed faces (uv into the atlas)
@@ -92,7 +125,7 @@ export function townModels(ctx) {
   };
 
   /** The crowd along runs of points (each run a line beside a way): figures facing the way, scattered back from it. */
-  const crowdAlong = (runs, dens, rand) => {
+  const crowdAlong = (runs, dens, rand, backM = 1.3) => {
     for (const run of runs) {
       const pts = run.map(P);
       for (let i = 0; i + 1 < pts.length; i++) {
@@ -101,11 +134,12 @@ export function townModels(ctx) {
         if (wayD(a.x + nx * 2, a.z + nz * 2, 4) < wayD(a.x - nx * 2, a.z - nz * 2, 4)) { nx = -nx; nz = -nz; }   // (outward: away from the way)
         for (let j = 0; j < Math.ceil(l * 1.4); j++) {
           if (rand() > dens) continue;
-          const f = rand(), back = rand() * 1.3;
+          const f = rand(), back = rand() * backM;
           const x = a.x + dx * f + nx * back, z = a.z + dz * f + nz * back;
-          if (wayD(x, z, 3) < 1.3 || host.buildingNear?.(x, z, .4)) continue;
-          const g = H(x, z);
-          if (Math.abs(H(x + .5, z) - g) > .5 || Math.abs(H(x, z + .5) - g) > .5) continue;
+          if (host.buildingNear?.(x, z, .4)) continue;
+          const g = standY(x, z), on = standY.on;
+          if (on === 'road' || (on === 'ground' && wayD(x, z, 3) < 1.0)) continue;   // (off the carriageway; on a sidewalk up to its kerb)
+          if (on === 'ground' && (Math.abs(H(x + .5, z) - g) > .5 || Math.abs(H(x, z + .5) - g) > .5)) continue;   // (not on a bank)
           crowd.push({ x, y: g, z, yaw: Math.atan2(nx, nz) + (rand() - .5) * .7 });   // (the figures kit's yaw, as the coast's crowd: toward the way)
         }
       }
@@ -115,10 +149,10 @@ export function townModels(ctx) {
   const models = {
     lv_kerbrume(l) {
       spec = l;
+      walks = l.walks || {};
       const rand = randomSequence(9157);
       counted('pieces', () => { for (const pc of l.pieces) placePiece(pc); });
-      // the boulevard's sidewalks: no city tree on the barriers', the crowd's or the lamps' line
-      for (const run of l.keep || []) { const pts = run.map(P); for (let i = 0; i < pts.length; i++) host.addKeepOut?.(pts[i].x, pts[i].z, 3); }
+
 
       // ---- the squares' setts: a ground-hugging grid over each paved ring (the trim sheet's sett cell near the camera)
       counted('paving', () => {
@@ -177,7 +211,7 @@ export function townModels(ctx) {
         const lamp = kit('kb_nyc_lamp');
         for (const lp of l.lamps) {
           const q = P(lp.p); if (wayD(q.x, q.z, 2) < 1.2) continue;
-          const g = H(q.x, q.z);
+          const g = standY(q.x, q.z);
           if (lamp) appendKit(S, lamp, placeAt(q.x, g, q.z, 0)); else { S.color('#2d3b35'); S.cylinder(q.x, g, q.z, .08, 3.4, 6); }
           glows.push({ x: q.x, y: g + 3.3, z: q.z, size: 6, color: '#ffe2a8' });
         }
@@ -185,7 +219,7 @@ export function townModels(ctx) {
         if (aw) for (const a of l.awnings) {
           const q = P(a.p), n = D(a.wall);
           if (!host.buildingNear?.(q.x + n.x * 1.2, q.z + n.z * 1.2, 0)) continue;   // (a shop front behind it)
-          appendKit(S, aw, placeAt(q.x, H(q.x, q.z), q.z, Math.atan2(n.x, n.z)));
+          appendKit(S, aw, placeAt(q.x, standY(q.x, q.z), q.z, Math.atan2(n.x, n.z)));
         }
         // the market stalls on the square
         for (const st of l.stalls || []) {
@@ -208,7 +242,7 @@ export function townModels(ctx) {
             need -= l2 - t;
           }
           for (let i = 0; i + 1 < sec.length; i++) {
-            const p0 = sec[i], p1 = sec[i + 1], y0 = H(p0.x, p0.z), y1 = H(p1.x, p1.z);
+            const p0 = sec[i], p1 = sec[i + 1], y0 = standY(p0.x, p0.z), y1 = standY(p1.x, p1.z);
             const e0 = { x: p0.x + (p1.x - p0.x) * .02, z: p0.z + (p1.z - p0.z) * .02 }, e1 = { x: p1.x - (p1.x - p0.x) * .02, z: p1.z - (p1.z - p0.z) * .02 };
             S.color('#c9ccce');
             S.beam(V(e0.x, y0 + 1.1, e0.z), V(e1.x, y1 + 1.1, e1.z), .05, .05);
@@ -220,7 +254,7 @@ export function townModels(ctx) {
             print(V(e0.x, y0 + .2, e0.z), V(e1.x, y1 + .2, e1.z), V(e1.x, y1 + 1.0, e1.z), V(e0.x, y0 + 1.0, e0.z), SKIRTS[k++ % SKIRTS.length]);
           }
         }
-        for (const c of l.crowds) crowdAlong(c.runs, c.dens, rand);
+        for (const c of l.crowds) crowdAlong(c.runs, c.dens, rand, c.back ?? 1.3);
       });
 
       // ---- the finish: gantry, banner, line, podium; the boards; the flamme rouge
@@ -228,7 +262,7 @@ export function townModels(ctx) {
         const f = l.finish, c = P(f.p), d = D(f.dir), n = { x: -d.z, z: d.x }, y = H(c.x, c.z), half = f.hw + 1.6;
         const leg = (sd) => ({ x: c.x + n.x * sd * half, z: c.z + n.z * sd * half });
         S.color('#e8e8e6');
-        for (const sd of [-1, 1]) { const q = leg(sd); S.box(q.x, H(q.x, q.z), q.z, .8, y + 7.6 - H(q.x, q.z), .8, Math.atan2(d.x, d.z)); }
+        for (const sd of [-1, 1]) { const q = leg(sd), g0 = standY(q.x, q.z); S.box(q.x, g0, q.z, .8, y + 7.6 - g0, .8, Math.atan2(d.x, d.z)); }
         const A = leg(-1), B = leg(1);
         S.color('#d9d9d6'); S.beam(V(A.x, y + 7.3, A.z), V(B.x, y + 7.3, B.z), .9, .9);
         // the banner (both faces), and the clock box on top
@@ -258,22 +292,27 @@ export function townModels(ctx) {
         }
         // the boards: a post and a printed panel facing the riders
         for (const bd of l.boards) {
-          const q = P(bd.p), dd = D(bd.dir), nn = { x: -dd.z, z: dd.x }, g = H(q.x, q.z);
-          S.color('#4a4a4a'); S.beam(V(q.x, g, q.z), V(q.x, g + 2.2, q.z), .1, .1);
+          const q = P(bd.p), dd = D(bd.dir), nn = { x: -dd.z, z: dd.x }, g = standY(q.x, q.z);
+          // ([5 Dec] user: too low) the panel 2.5–3.4 m up, over the crowd's heads, on a post from the sidewalk
+          S.color('#4a4a4a'); S.beam(V(q.x, g, q.z), V(q.x, g + 3.45, q.z), .12, .12);
           const k = { 500: 1, 300: 2, 200: 3, 100: 4 }[bd.m];
-          print(V(q.x - nn.x * .9, g + 1.6, q.z - nn.z * .9), V(q.x + nn.x * .9, g + 1.6, q.z + nn.z * .9), V(q.x + nn.x * .9, g + 2.5, q.z + nn.z * .9), V(q.x - nn.x * .9, g + 2.5, q.z - nn.z * .9), k);
+          print(V(q.x - nn.x * 1.0, g + 2.5, q.z - nn.z * 1.0), V(q.x + nn.x * 1.0, g + 2.5, q.z + nn.z * 1.0), V(q.x + nn.x * 1.0, g + 3.4, q.z + nn.z * 1.0), V(q.x - nn.x * 1.0, g + 3.4, q.z - nn.z * 1.0), k);
         }
         // the flamme rouge: an arch over the way and the red triangle under it
         if (l.flamme) {
           const fl = l.flamme, q = P(fl.p), dd = D(fl.dir), nn = { x: -dd.z, z: dd.x }, g = H(q.x, q.z), hh = fl.hw + 1.4;
           S.color('#c8102e');
-          for (const sd of [-1, 1]) { const x = q.x + nn.x * sd * hh, z = q.z + nn.z * sd * hh; S.box(x, H(x, z) - .2, z, .6, g + 7 - H(x, z) + .2, .6, Math.atan2(dd.x, dd.z)); }
+          for (const sd of [-1, 1]) { const x = q.x + nn.x * sd * hh, z = q.z + nn.z * sd * hh, g0 = standY(x, z); S.box(x, g0 - .05, z, .6, g + 7 - g0 + .05, .6, Math.atan2(dd.x, dd.z)); }
           S.beam(V(q.x - nn.x * hh, g + 7, q.z - nn.z * hh), V(q.x + nn.x * hh, g + 7, q.z + nn.z * hh), .7, .7);
           const a = V(q.x - nn.x * 2.4, g + 6.65, q.z - nn.z * 2.4), b = V(q.x + nn.x * 2.4, g + 6.65, q.z + nn.z * 2.4), m = V(q.x, g + 5.3, q.z);
           S.triangle(a, b, m); S.triangle(b, a, m);
           print(V(q.x - nn.x * 1.2, g + 7.45, q.z - nn.z * 1.2), V(q.x + nn.x * 1.2, g + 7.45, q.z + nn.z * 1.2), V(q.x + nn.x * 1.2, g + 8.15, q.z + nn.z * 1.2), V(q.x - nn.x * 1.2, g + 8.15, q.z - nn.z * 1.2), 11);
         }
       });
+
+      // the boulevard's sidewalks: no city tree on the barriers', the crowd's or the lamps' line ([5 Dec] registered after
+      // the crowd: a keep-out reads as a building to buildingNear, which kept every spectator off the boulevard)
+      for (const run of l.keep || []) { const pts = run.map(P); for (let i = 0; i < pts.length; i++) host.addKeepOut?.(pts[i].x, pts[i].z, 3); }
 
       // ---- bunting over the Côte and Rue Basse
       counted('bunting', () => {
@@ -284,7 +323,7 @@ export function townModels(ctx) {
           for (const sd of [-1, 1]) {
             let o = 5, q = null;
             for (; o < 11; o += .5) { q = { x: c.x + n.x * sd * o, z: c.z + n.z * sd * o }; if (host.buildingNear?.(q.x, q.z, 0) || wayD(q.x, q.z, 1.6) >= 1.6) break; }
-            if (!host.buildingNear?.(q.x, q.z, 0)) { S.color('#5d4a36'); S.cylinder(q.x, H(q.x, q.z) - .3, q.z, .07, y0 + 6.9 - H(q.x, q.z) + .3, 6, .05); }
+            if (!host.buildingNear?.(q.x, q.z, 0)) { const g0 = standY(q.x, q.z); S.color('#5d4a36'); S.cylinder(q.x, g0 - .05, q.z, .07, y0 + 6.9 - g0 + .05, 6, .05); }
             ends.push(V(q.x, y0 + 6.7 + (k % 2) * .3, q.z));
           }
           const [A, B] = ends, nF = 18, len = A.distanceTo(B), sag = .8;

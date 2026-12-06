@@ -40,19 +40,32 @@ def placements(road, ll, offset_line, LY):
     L = lambda p: ll(p[0], p[1])
     out = {'label': 'Kerbrume', 'model': 'lv_kerbrume', 'center': ll(1500, 2600), 'pieces': [], 'walls': [], 'gates': [],
            'lamps': [], 'awnings': [], 'barriers': [], 'crowds': [], 'boards': [], 'bunting': []}
+    # the streets' sidewalks by way name (routes/cities/longvalley-city.json, written before this step): the builder stands
+    # the barriers, boards and crowds on the sidewalk's top, not on the ground cut 0.35 m under the road beside it
+    # (user, 5 Dec: "street signs are too low as are crowds cheering")
+    try:
+        CJ = json.load(open(os.path.join(HERE, '..', '..', '..', 'routes', 'cities', 'longvalley-city.json')))
+        GJ = json.load(open(os.path.join(HERE, '..', '..', '..', 'routes', 'cities', 'longvalley.json')))
+        names = {e['id']: e.get('name', '') for e in GJ['edges']}
+        out['walks'] = {}
+        for eid, d in CJ.get('edges', {}).items():
+            if d.get('walk', 0) > 0 and names.get(eid): out['walks'][names[eid]] = max(out['walks'].get(names[eid], 0), d['walk'])
+    except (OSError, ValueError):
+        out['walks'] = {}
     put = lambda k, p, **kw: out['pieces'].append({'k': f'kb_{k}', 'p': L(p), **{a: [round(v, 4) for v in b] for a, b in kw.items()}})
 
     # ---- the circuit, line to line (for the boards and the flamme rouge): the ways in riding order, joined
     order = [('Boulevard de la Brume', LY.KB_FINISH, KB['e']), ('Rue du Faubourg', None, None), ('Pavé des Moulins', None, None),
              ('Côte de la Ville-Close', None, None), ('Rue des Remparts', None, None), ('Rue Basse', None, None),
              ('Quai de la Brume', None, None), ('Pont Vieux', None, None), ('Boulevard de la Brume', KB['w'], LY.KB_FINISH)]
-    lap = []
+    lap, deck = [], []
     for nm, a, b in order:
-        P = road(nm)[3]
+        _, _, _, P, sp, _ = road(nm)
         i0 = 0 if a is None else min(range(len(P)), key=lambda i: _dist(P[i], a))
         i1 = len(P) - 1 if b is None else min(range(len(P)), key=lambda i: _dist(P[i], b))
-        seg = P[i0:i1 + 1]
-        lap += seg if not lap else seg[1:]
+        on = [any(x0 - 1 <= i <= x1 + 1 for x0, x1, k, _ in sp if k == 'bridge') for i in range(i0, i1 + 1)]
+        lap += P[i0:i1 + 1] if not lap else P[i0 + 1:i1 + 1]
+        deck += on if not deck else on[1:]
     s = [0.0]
     for p, q in zip(lap, lap[1:]): s.append(s[-1] + _dist(p, q))
     total = s[-1]
@@ -62,6 +75,7 @@ def placements(road, ll, offset_line, LY):
         """The circuit's point m metres before the line: (x, y, z), its direction of travel."""
         t = total - m
         i = max(1, min(len(s) - 2, next(k for k, v in enumerate(s) if v >= t)))
+        while deck[i] and i < len(s) - 2: i += 1   # (off a bridge's deck: on toward the line to its end)
         p, q = lap[i - 1], lap[i + 1]
         d = _dist(p, q) or 1
         return lap[i], ((q[0] - p[0]) / d, (q[1] - p[1]) / d)
@@ -151,7 +165,7 @@ def placements(road, ll, offset_line, LY):
     # the sidewalks kept clear (no city tree on the barriers' or the lamps' line): runs both sides, 6.5–10 m off
     out['keep'] = side_line(7.2, 880, 2250) + side_line(-7.2, 880, 2250) + side_line(9.4, 880, 2250) + side_line(-9.4, 880, 2250)
     out['barriers'] = [{'side': 'S', 'runs': side_line(6.7, 935, 1660)}, {'side': 'N', 'runs': side_line(-6.7, 935, 1660, mouth)}]
-    out['crowds'] = [{'runs': side_line(8.0, 940, 1650), 'dens': .9}, {'runs': side_line(-8.0, 940, 1650, mouth), 'dens': .8}]
+    out['crowds'] = [{'runs': side_line(7.35, 940, 1650), 'dens': .9, 'back': .8}, {'runs': side_line(-7.35, 940, 1650, mouth), 'dens': .8, 'back': .8}]   # (on the sidewalk, behind the barriers)
     # lamps both sides every 28 m (not in the junctions' mouths, not by the gantry's legs)
     for off, skip in ((7.7, [(870, 900), (1286, 1314), (2238, 2262)]), (-7.7, [(870, 900), (1288, 1340), (2238, 2262)])):
         last = None
@@ -197,7 +211,7 @@ def placements(road, ll, offset_line, LY):
             out['bunting'].append({'p': L(P[i]), 'dir': [round(dx / d, 4), round(dy / d, 4)]})
     # spectators on the Côte (the climb: both verges) and along the square's inner side of the lane
     P = road('Côte de la Ville-Close')[3]; n = len(P)
-    out['crowds'].append({'runs': [[L(p) for p in offset_line(P, 5.3, n // 5, n - 4, 1)], [L(p) for p in offset_line(P, -5.3, n // 5, n - 4, 1)]], 'dens': .7})
+    out['crowds'].append({'runs': [[L(p) for p in offset_line(P, 4.3, n // 5, n - 4, 1)], [L(p) for p in offset_line(P, -4.3, n // 5, n - 4, 1)]], 'dens': .7, 'back': .8})
     R = road('Rue des Remparts')[3]; n = len(R)
-    out['crowds'].append({'runs': [[L(p) for p in offset_line(R, -3.9, int(n * .2), int(n * .74), 1)]], 'dens': .45})
+    out['crowds'].append({'runs': [[L(p) for p in offset_line(R, -3.0, int(n * .2), int(n * .74), 1)]], 'dens': .45, 'back': 1.0})
     return [out]
