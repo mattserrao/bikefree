@@ -35,11 +35,13 @@ const ROUTE_HIGH_PR = 1.5;   // [route-perf] High's pixel-ratio cap on route sce
 export { setGeometryRelease, releaseStats } from './toolbox/core/release.js';   // [F399] (the app turns it on)
 
 export const TIME_PRESETS = {
-  morning: { label: 'Morning', elev: 14, az: 105, top: '#6f9fd8', horizon: '#f2d6b8', hemiSky: '#f6eedf', hemiGround: '#9a917e', sun: '#ffe2b8', sunI: 0.45, hemiI: 1.45, exposure: 1.0 },
-  midday: { label: 'Midday', elev: 58, az: 180, top: '#3f7fd0', horizon: '#c6dbef', hemiSky: '#ffffff', hemiGround: '#a39b88', sun: '#ffffff', sunI: 0.55, hemiI: 1.35, exposure: 1.0 },
+  // [fidelity2, 6 Dec] the key light against the sky's: the sun ×2.2, the sky ×0.72 (was about 0.4 : 1 — the gentle
+  // cartoon look's flat light; now ~1.3–1.6 : 1, as the graph maps): slopes facing the sun and away read as form again
+  morning: { label: 'Morning', elev: 14, az: 105, top: '#6f9fd8', horizon: '#f2d6b8', hemiSky: '#f6eedf', hemiGround: '#9a917e', sun: '#ffe2b8', sunI: 0.99, hemiI: 1.04, exposure: 1.0 },
+  midday: { label: 'Midday', elev: 58, az: 180, top: '#3f7fd0', horizon: '#c6dbef', hemiSky: '#ffffff', hemiGround: '#a39b88', sun: '#ffffff', sunI: 1.21, hemiI: 0.97, exposure: 1.0 },
   // lean cartoon pass: a candidate signature time for Route 28 (sun high enough to light the road between the trees)
-  afternoon: { label: 'Late afternoon', elev: 24, az: 248, top: '#5e93cf', horizon: '#ecd3b0', hemiSky: '#fbeedd', hemiGround: '#9a9179', sun: '#ffdcaa', sunI: 0.5, hemiI: 1.4, exposure: 1.02 },
-  golden: { label: 'Golden hour', elev: 7, az: 258, top: '#5c78b4', horizon: '#f7b77d', hemiSky: '#ffe6c8', hemiGround: '#9a8670', sun: '#ffc27a', sunI: 0.45, hemiI: 1.4, exposure: 1.05 },
+  afternoon: { label: 'Late afternoon', elev: 24, az: 248, top: '#5e93cf', horizon: '#ecd3b0', hemiSky: '#fbeedd', hemiGround: '#9a9179', sun: '#ffdcaa', sunI: 1.1, hemiI: 1.01, exposure: 1.02 },
+  golden: { label: 'Golden hour', elev: 7, az: 258, top: '#5c78b4', horizon: '#f7b77d', hemiSky: '#ffe6c8', hemiGround: '#9a8670', sun: '#ffc27a', sunI: 0.99, hemiI: 1.01, exposure: 1.05 },
   // v0.12: moonlight, a deep blue sky with stars, and (in a city) the lights come on
   night: { label: 'Night', elev: 40, az: 150, top: '#0a1226', horizon: '#2a3150', hemiSky: '#7d8fbf', hemiGround: '#2b2b35', sun: '#b4c6ea', sunI: 0.3, hemiI: 0.5, exposure: 1.2, night: true },
 };

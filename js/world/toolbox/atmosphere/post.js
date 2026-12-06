@@ -183,6 +183,11 @@ const aoFrag = /* glsl */`
       }
       sun = 1. - occ * uContact.x * (1. - smoothstep(uContact.w * .6, uContact.w, z));
     }
+    // [fidelity2] ambient occlusion only dims the ambient light: on a face lit by the sun (facing it, not in contact
+    // shadow) most of its light is direct, so the occlusion there is weaker — the sun's share from N·L and the contact
+    // shadow, the sky's from the rest (a forward renderer's stand-in for applying GTAO to the indirect term alone)
+    float direct = clamp(dot(N, uSunV), 0., 1.) * sun * uAO.x;
+    vis = mix(vis, 1., direct * .55);
     gl_FragColor = vec4(vis, sun, z, 1.);
   }`;
 
@@ -227,7 +232,11 @@ const resolveFrag = /* glsl */`
       float z = viewZ(vUv);
       if (uAOOn > 0.) {
         vec3 a = aoUp(vUv, z);
-        c *= a.x;
+        // [fidelity2] multi-bounce (Jimenez 2016): light bounced between lit surfaces fills their creases, more so the
+        // brighter the surface — the albedo stood in for by the pixel's own colour, normalised (no G-buffer here)
+        vec3 alb = clamp(c / max(max(c.r, max(c.g, c.b)), 1e-3) * .6, 0., .9);
+        vec3 ma = 2.0404 * alb - .3324, mb = -4.7951 * alb + .6417, mc = 2.7552 * alb + .6903;
+        c *= max(vec3(a.x), ((a.x * ma + mb) * a.x + mc) * a.x);
         c *= mix(uShadeTint, vec3(1.), a.y);
       }
       if (uAtmo.w > 0.) c = applyAtmo(c, vUv, z);
