@@ -525,7 +525,13 @@ def build(cfg):
     # join through degree-2 nodes (not a choice): walk chains
     g = build_graph(edges)
     def other_end(e, n): return find(e['refs'][-1]) if find(e['refs'][0]) == n else find(e['refs'][0])
-    joint = lambda n: len(g[n]) == 2 and g[n][0] != g[n][1]
+    # (cfg keepNamedJoints — Long Valley's Kerbrume, 5 Dec: where two of these streets meet end to end, keep the node, so
+    #  each stays its own edge with its own width and kind: the pavé lane, the old town's lane, not one merged chain)
+    keepj = set(cfg.get('keepNamedJoints', []))
+    def joint(n):
+        if not (len(g[n]) == 2 and g[n][0] != g[n][1]): return False
+        a, b = edges[g[n][0]]['name'], edges[g[n][1]]['name']
+        return not (keepj and a != b and (a in keepj or b in keepj))
     used, chains = set(), []
     def oriented(e, start):   # the edge's refs, bridge flags as ridden from cluster `start`
         if find(e['refs'][0]) == start: return e['refs'], e['bridge']
@@ -915,6 +921,7 @@ def _h(e, s):
 
 
 KEEP_KINDS = False   # (keepParallelKinds: set by build_all — ways of two kinds are never joined into one)
+KEEP_NAMED = set()   # (keepNamedJoints: set by build_all — these streets never joined end to end with another)
 
 
 def merge_through(E):
@@ -931,6 +938,8 @@ def merge_through(E):
             (k1, s1), (k2, s2) = l
             if k1 in used or k2 in used: continue
             if KEEP_KINDS and E[k1].get('kind') != E[k2].get('kind'): continue   # (NYC: a drive never becomes a path)
+            n1, n2 = E[k1].get('name'), E[k2].get('name')
+            if KEEP_NAMED and n1 != n2 and (n1 in KEEP_NAMED or n2 in KEEP_NAMED): continue   # (Long Valley's Kerbrume lanes)
             used.update((k1, k2))
             e1, e2 = E[k1], E[k2]
             if s1 == 0: e1 = flip(e1)   # e1 now ends at n
@@ -1466,10 +1475,12 @@ def smooth_lines(cfg, E):
     kept within smoothMaxShiftM of where it was mapped; zigzags go, sharp corners round, the last metres into a junction
     straighten. Lengths are measured again."""
     kx, ky = 111320 * math.cos(math.radians(E[0]['lat'][0])), 110540
-    lim = cfg['smoothMaxShiftM']
+    lim0, by_name = cfg['smoothMaxShiftM'], cfg.get('smoothMaxShiftByName', {})
     for e in E:
         n = e['n']
         if n < 2: continue
+        # (a map's own limit for some streets, by name — Long Valley's Kerbrume, 5 Dec: the old town's square corners)
+        lim = min([by_name.get(nm, lim0) for nm in (e.get('names') or [e.get('name')])] or [lim0])
         la0, lo0 = e['lat'][:], e['lon'][:]
         la, lo = la0[:], lo0[:]
         for _ in range(cfg['smoothPasses']):
@@ -1651,8 +1662,9 @@ def route_links(cfg, E, jpos, jh):
 
 def build_all(cfg):
     """The whole graph as written: built, heights, simplified, crossings cleared, joined, too-steep edges dropped."""
-    global KEEP_KINDS
+    global KEEP_KINDS, KEEP_NAMED
     KEEP_KINDS = bool(cfg.get('keepParallelKinds'))
+    KEEP_NAMED = set(cfg.get('keepNamedJoints', []))
     nodes, chains, jpos, cor = build(cfg)
     E, jh = heights(cfg, nodes, chains, jpos)
     E, nl, ml = route_links(cfg, E, jpos, jh)

@@ -286,6 +286,22 @@ export function roadSurfaceMaterial(low = false, ny = false, spill = false) {
               c = mix(c, stc, st * det);
               c = mix(c, pow(vec3(.27, .2, .14), vec3(2.2)), rt * det * .85);
             }
+          } else if (sf == 8) {    // [5 Dec, Kerbrume] rough pavé: big worn cobbles in uneven rows, earth in the joints, a grass crown
+            float w8 = max(rdw.w, 1.);
+            float row = floor(q.y / .2), u = q.x / .24 + gwH(vec2(row, 1.7)) * .9;
+            vec2 cell = vec2(floor(u), row), f = vec2(fract(u), fract(q.y / .2));
+            vec2 jit = (vec2(gwH(cell + 3.), gwH(cell + 8.)) - .5) * .18;
+            float rr = length((f - .5 - jit) * vec2(1., 1.15));
+            float stone = 1. - smoothstep(.36, .5, rr);
+            vec3 st = mix(vec3(.36, .34, .31), vec3(.5, .47, .42), gwH(cell)) * (.8 + .35 * (1. - rr));
+            vec3 earth = vec3(.27, .22, .16) * (.85 + .3 * gwN(vGW.xz * 6.));
+            vec3 col = mix(earth, st, stone);
+            float crown = 1. - smoothstep(.2, .45, abs(q.x + (gwN(vec2(q.y * .05, 4.)) - .5) * .4));
+            float tuft = crown * smoothstep(.45, .7, gwN(vGW.xz * 2.3 + 9.));
+            col = mix(col, vec3(.3, .38, .17) * (.8 + .4 * gwN(vGW.xz * 9.)), tuft * .85);
+            col = mix(col, earth * .85, smoothstep(w8 - .7, w8, abs(q.x)) * .7);   // (the edges: earth and mud)
+            col = mix(vec3(.34, .31, .27), col, det);
+            c = pow(col, vec3(2.2)) * (1. - .1 * track);
           } else {                 // asphalt
             #ifdef LOWQ
             c *= (.94 + .12 * wear) * (1. - wear * .1 * track);
@@ -368,7 +384,7 @@ export function roadSurfaceMaterial(low = false, ny = false, spill = false) {
           { float sdist = length(vGW - cameraPosition); c *= (bank && bankG < .5) ? surfaceDetail(vGW.xz, bankWoods ? 1 : 2, bankWoods ? 5. : 3., sdist, .8) : (sf == 5 || sf == 6) ? surfaceDetail(vGW.xz, 1, 3.5, sdist, .9) : surfaceDetail(vGW.xz, 0, 5., sdist, .75); }
           #endif
           diffuseColor.rgb = c * (1. - .2 * smoothstep(.55, .75, gwN((vGW.xz + uCloudT * vec2(3., 1.2)) * .0025)));   // (a cloud's shadow drifting over)
-          bfSheen = (bank || sf == 5 || sf == 6) ? 0. : 1.;   // ([vivid] paved: the sheen toward the sun below)
+          bfSheen = (bank || sf == 5 || sf == 6 || sf == 8) ? 0. : 1.;   // ([vivid] paved: the sheen toward the sun below)
           #ifdef SPILL
           diffuseColor.rgb *= .84;   // (thin over the ground: a shade darker, so it doesn't read as a pale band)
           #endif

@@ -634,6 +634,19 @@ for (const R of ROUTES) {
     if (args.includes('--legs')) console.log(`  leg ${ids[k]}→${ids[k + 1]}: ${leg.map((x) => `${x.e.name}(${x.e.id}${x.dir > 0 ? '+' : '-'})`).join(' ')}`);
     for (const s of leg) { steps.push(s); used.add(s.e.id); }
   }
+  // (laps — Long Valley's Kerbrume races, 5 Dec: R.lap, its waypoints from where R.way ends, routed once with nothing
+  //  ridden yet, then ridden R.laps times: the laps the same streets every time)
+  if (R.lap) {
+    const lids = [ids[ids.length - 1], ...R.lap.map(snap)], lsteps = [], lused = new Set();
+    for (let k = 0; k + 1 < lids.length; k++) {
+      if (lids[k] === lids[k + 1]) continue;
+      const last = lsteps[lsteps.length - 1] || steps[steps.length - 1];
+      const w = R.lap[k];
+      const leg = route(lids[k], lids[k + 1], lused, (typeof w === 'object' && w.prefer) || [], (typeof w === 'object' && w.avoid) || [], last ? heading(last.e, last.dir, true) : null, R.kindCost || {});
+      for (const st of leg) { lsteps.push(st); lused.add(st.e.id); }
+    }
+    for (let n = 0; n < (R.laps || 1); n++) steps.push(...lsteps);
+  }
   // tidy: a step straight back along the way just ridden (a spur out and back) is cut out
   // (R.outAndBack — a climb or a canyon ridden up and back the same road: its turnaround stays, and the road twice is the ride)
   if (!R.outAndBack) for (let k = 0; k + 1 < steps.length; ) { if (steps[k].e.id === steps[k + 1].e.id) { steps.splice(k, 2); k = Math.max(0, k - 1); } else k++; }
@@ -641,12 +654,20 @@ for (const R of ROUTES) {
   const preset = { id: R.id, name: R.name, path: keys, tags: R.tags, note: R.note, ...(R.outAndBack ? { outAndBack: true } : {}) };
   const r = makePathRoute(net, preset);
   preset.lengthM = Math.round(r.lapM); preset.climbM = Math.round(r.lapClimbM);
+  // (a route's sprint line — Long Valley's Kerbrume, 5 Dec: { near, beforeM, name, lengths } — the junction nearest it,
+  //  and each time the plan arrives there, less beforeM: the line's distances along the ride, for the ride's timing
+  //  (js/session.js: the times over the last `lengths` metres before each crossing))
+  if (R.sprint) {
+    const nid = snap(R.sprint); let at = 0; const atM = [];
+    for (const t of r.netRide.plan) { at += t.e.len; if ((t.dir > 0 ? t.e.to : t.e.from) === nid) atM.push(Math.round(at - (R.sprint.beforeM || 0))); }
+    preset.sprints = [{ name: R.sprint.name, atM, lengths: R.sprint.lengths || [1000, 300] }];
+  }
   // checks
   const issues = [];
-  if (!planCloses(net, keys)) issues.push('does not close');
+  if (!planCloses(net, keys) && !R.open) issues.push('does not close');   // (R.open: a ride that finishes elsewhere — a race to a line)
   const seen = new Map(); for (const s of steps) seen.set(s.e.id, (seen.get(s.e.id) || 0) + 1);
   const twice = [...seen].filter(([, n]) => n > 1).map(([id]) => `${G.byId.get(id).name || id}`);
-  if (twice.length && !R.outAndBack) issues.push(`ridden twice: ${[...new Set(twice)].join(', ')}`);
+  if (twice.length && !R.outAndBack && !R.lap) issues.push(`ridden twice: ${[...new Set(twice)].join(', ')}`);
   let turns = 0; for (let k = 0; k < steps.length; k++) { const s = steps[k], n = steps[(k + 1) % steps.length]; if (s.e.id === n.e.id) { turns++; if (!R.outAndBack) issues.push(`U-turn on ${s.e.name}`); } }
   if (R.outAndBack && turns > 2) issues.push(`${turns} turnarounds (an out-and-back has its one, and its start)`);
   for (let k = 0; k < steps.length; k++) {

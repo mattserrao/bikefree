@@ -498,9 +498,44 @@ export class Session extends EventTarget {
     }
 
     this._updateRoute();
+    this._updateSprints(dt);
     this._updateWorkout(now);
     this._record(now - (this._lagMs || 0), carry ? 0 : grade);
     this._control(nowPerf, p, grade, carry, dt);
+  }
+
+  /**
+   * A route's sprint lines (route.sprints: [{ name, atM: [metres along the route], lengths: [m…] }] — Long Valley's
+   * Kerbrume, 5 Dec 2026): each time the rider crosses one, the time and average power over the last `lengths` metres
+   * before it — a 'sprint' event { name, crossing, splits: [{ m, s, w }] } (a toast on the ride screen). On a loop the
+   * marks repeat every lap. About 1.5 km of distance, time and power is kept for it.
+   */
+  _updateSprints(dt) {
+    const S = this.mode === 'route' && this.route?.sprints;
+    if (!S?.length) { this._sprHist = null; return; }
+    this._sprT = (this._sprT || 0) + (dt || 0);
+    const at = this.routeRidden + this.routeStart, h = (this._sprHist ||= []);
+    if (h.length && at < h[h.length - 1][0] - 1) { h.length = 0; this._sprPrev = null; }   // (a restart or a jump back)
+    h.push([at, this._sprT, this.power || 0]);
+    while (h.length > 2 && at - h[1][0] > 1500) h.shift();
+    const prev = this._sprPrev ?? at; this._sprPrev = at;
+    if (!(at > prev)) return;
+    const lap = this.route.lapM || 0, loop = !!this.route.netRide && !this.route.netOpen && lap > 0;
+    // the time at position x (linear between the samples either side), or null before the history starts
+    const tAt = (x) => { for (let i = h.length - 1; i > 0; i--) if (h[i - 1][0] <= x) { const [a0, t0] = h[i - 1], [a1, t1] = h[i]; return a1 > a0 ? t0 + (t1 - t0) * (x - a0) / (a1 - a0) : t1; } return null; };
+    for (const sp of S) for (const m of sp.atM || []) {
+      const x = loop ? m + Math.ceil((prev - m + 1e-6) / lap) * lap : m;
+      if (!(x > prev && x <= at)) continue;
+      const tx = tAt(x), splits = [];
+      for (const L of sp.lengths || [1000, 300]) {
+        const t0 = tAt(x - L); if (t0 == null || tx == null) continue;
+        let pw = 0, n = 0; for (const [a, , p] of h) if (a >= x - L && a <= x) { pw += p; n++; }
+        splits.push({ m: L, s: tx - t0, w: n ? pw / n : 0 });
+      }
+      this._sprCount = (this._sprCount || 0) + 1;
+      this.log('app', `${sp.name} line: ${splits.map((q) => `${q.m} m ${q.s.toFixed(1)} s ${Math.round(q.w)} W`).join(' · ')}`, 'ok');
+      this.dispatchEvent(new CustomEvent('sprint', { detail: { name: sp.name, crossing: this._sprCount, splits } }));
+    }
   }
 
   _updateRoute() {

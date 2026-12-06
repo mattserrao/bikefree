@@ -16,7 +16,7 @@ const UP = new THREE.Vector3(0, 1, 0);   // (read only: the dressing's tree crow
 const GROUND_CELL = 12.8;           // m: the ground mesh's spacing (TILE / 31.25)
 const PIER_STEP = 7;                // samples (70 m) between a deck's piers
 const PROM_M = 6;                   // m of granite paving along the top of a river wall
-const SURF_CODE = { asphalt: 0, brick: 1, sett: 2, concrete: 3, paving: 4, gravel: 5, dirt: 6, wood: 7 };   // ([review 27 Nov] a stray comment for a constant long gone dropped here)
+const SURF_CODE = { asphalt: 0, brick: 1, sett: 2, concrete: 3, paving: 4, gravel: 5, dirt: 6, wood: 7, pave: 8 };   // (pave: Long Valley's Kerbrume pavé lane, 5 Dec)   // ([review 27 Nov] a stray comment for a constant long gone dropped here)
 
 const COLORS = {
   primary: '#4c4e52', secondary: '#4c4e52', tertiary: '#4c4e52', residential: '#4c4e52', alley: '#57554f',
@@ -105,7 +105,7 @@ export class GraphTileBuilder {
       for (let k = 0; k + 1 < n; k++) {
         // ([zwift-look] the paint drawn in the road's own shader — roadLook effect: crisp at any distance, no geometry —
         //  its lines' code in the surface code, × 64, where the paint runs: clear of the junctions, not on brick or setts)
-        const pc = spaint && atS(C[k]) >= r0 && atS(C[k + 1]) <= lenM - r1 && ext[k] !== 1 && ext[k] !== 2 ? spaint : 0;
+        const pc = spaint && atS(C[k]) >= r0 && atS(C[k + 1]) <= lenM - r1 && ext[k] !== 1 && ext[k] !== 2 && ext[k] !== 8 ? spaint : 0;
         const uv = (c, x) => [ext[k] + pc * 64, x, c.s, half];
         R.quadX(L[k], Rt[k], Rt[k + 1], L[k + 1], cols[k], [uv(C[k], -half), uv(C[k], half), uv(C[k + 1], half), uv(C[k + 1], -half)]);
       }

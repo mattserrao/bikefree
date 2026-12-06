@@ -4,6 +4,7 @@
 //
 //   coast.js    the lighthouse and its beam, the harbour (quay, breakwater, boats), the cliffs, the night market
 //   valley.js   the canal's locks and lift bridge, the aqueduct, the orchards, the village, the rail tunnel, the lake
+//   town.js     Kerbrume (5 Dec): the walled old town, the square, the mill, the boulevard and the sprint's finish
 //   high.js     the Wall (retaining walls, waterfall, KOM), the sandstone pillars, the suspension bridges, the cloud
 //               sea, the vineyards' terraces, the hill fort, the viaduct
 //
@@ -17,10 +18,11 @@ import { valleyModels } from './valley.js';
 import { highModels } from './high.js';
 import { commonModels } from './common.js';
 import { horizonModels } from './horizon.js';
+import { townModels } from './town.js';   // [5 Dec] Kerbrume: the town, its walls, the sprint's finish
 import { setTrim } from '../../materials/lv-trim.js';
 
 export function longvalleyLandmarkModels(ctx) {
-  const parts = [commonModels, coastModels, valleyModels, highModels, horizonModels].map((f) => { try { return f(ctx); } catch (err) { console.warn(`Long Valley landmarks: ${err.message}`); return { models: {} }; } });
+  const parts = [commonModels, coastModels, valleyModels, highModels, horizonModels, townModels].map((f) => { try { return f(ctx); } catch (err) { console.warn(`Long Valley landmarks: ${err.message}`); return { models: {} }; } });
   // ([4 Dec] each model starts and ends on plain: a trim cell set in one landmark never leaks into the next one's pieces)
   const models = Object.fromEntries(Object.entries(Object.assign({}, ...parts.map((p) => p.models))).map(([k, f]) => [k, (l) => { setTrim(ctx.S, null); try { return f(l); } finally { setTrim(ctx.S, null); } }]));
   return {

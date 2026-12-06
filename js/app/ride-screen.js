@@ -415,6 +415,7 @@ async function openWorld(route) {
   world.setTimeOfDay(settings.worldTime);
   world.setWeather(settings.worldWeather || 'clear', true);
   world.setCamera(settings.camera);
+  world.setCobbleShake?.(!!settings.cobbleShake);   // [5 Dec, Kerbrume] off by default
   world.setGfx?.(settings.gfx);
   wireWorld(route);
   watchGpu(world);

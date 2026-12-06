@@ -622,6 +622,8 @@ export class GraphWorld {
     } else apply(this.gfx.battery === 'on');
   }
   setCamera(key) { this.camKey = CAMERAS[key] ? key : DEFAULT_CAMERA; this._camInit = false; }
+  /** [5 Dec, Kerbrume] the view shakes a little over cobbles, setts, brick and pavé (settings.cobbleShake; off by default). */
+  setCobbleShake(on) { this.cobbleShake = !!on; }
   setTimeOfDay(key) {
     if (this.fixedTime) key = this.fixedTime;   // (CNY, SKAN: golden hour only, its shadows baked)
     // (a map whose day follows the ride — profile.dayCycle 'distance', Long Valley — opens in it; the rider's own time,
@@ -1148,6 +1150,7 @@ export class GraphWorld {
   }
 
   _updateCamera(riderPos, flat, fwd, dt) {
+    if (this._shakeY) { this.camera.position.y -= this._shakeY; this._shakeY = 0; }   // (last frame's shake out first: the chase smooths from the true spot)
     const K = CAMERAS[this.camKey] || CHASE;
     const pos = _v.copy(riderPos).addScaledVector(flat, -K.back).addScaledVector(UP, K.up);
     const look = (this._look ||= new THREE.Vector3()).copy(riderPos).addScaledVector(fwd, K.ahead).addScaledVector(UP, K.lookUp);
@@ -1157,6 +1160,24 @@ export class GraphWorld {
     if (!this._camInit) { this.camera.position.copy(pos); this.camTarget.copy(look); this._camInit = true; this._chaseOff = null; }
     else lockedChase(this, riderPos, pos, look, dt, K.back, (x, z) => { const h = this.heightAt(x, z); return h == null ? null : h + K.ground; });
     this.camera.lookAt(this.camTarget);
+    if (this.cobbleShake) this._shake(riderPos, dt);
+  }
+
+  /** [5 Dec, Kerbrume] the shake: the surface under the rider (its way's sample), the speed, a few centimetres of jolt
+   *  and a little roll at high frequency — rough pavé most, cobbles less, setts and brick a little. */
+  _shake(riderPos, dt) {
+    const prev = this._shakePos || (this._shakePos = riderPos.clone());
+    const v = dt > 0 ? Math.min(25, Math.hypot(riderPos.x - prev.x, riderPos.z - prev.z) / dt) : 0;
+    prev.copy(riderPos);
+    const hit = this.city?.roadNear?.(riderPos.x, riderPos.z, 4);
+    const surf = hit?.e?._surf?.[Math.round(hit.i ?? 0)];
+    const amp = { pave: .055, sett: .03, brick: .02, paving: .008 }[surf] || 0;
+    if (!amp || v < 1) return;
+    const t = (this._shakeT = (this._shakeT || 0) + dt), k = amp * Math.min(1, v / 9);
+    const n = Math.sin(t * 61.7) * .5 + Math.sin(t * 97.3 + 1.3) * .3 + Math.sin(t * 143.1 + 2.1) * .2;
+    this._shakeY = n * k;
+    this.camera.position.y += this._shakeY;
+    this.camera.rotateZ((Math.sin(t * 53.1) * .6 + Math.sin(t * 89.9 + .7) * .4) * k * .35);
   }
 
   // ---------- streaming ----------

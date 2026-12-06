@@ -108,7 +108,7 @@ def road_samples():
     rows, decks, tunnels = [], [], []
     for road in LY.ROADS:
         name, kind, surf, P, spans, s = LY.sample_road(road)
-        hw = {'secondary': 5.5, 'tertiary': 4.5, 'residential': 3.8}.get(kind, 4)
+        hw = {'primary': 6.5, 'secondary': 5.5, 'tertiary': 4.5, 'residential': 3.8, 'unclassified': 2.6}.get(kind, 4)
         sky = 1 if name.startswith('Route des Ponts') else 0
         coast_ = 1 if name in ('Corniche', 'Montée du Phare', 'Lighthouse Road') else 0
         skip = np.zeros(len(P), int)
@@ -185,6 +185,8 @@ def landforms():
     far = np.interp(XX, [-3500, 0, 4000, 9000, 12000, 16500], [-40, 120, 300, 620, 950, 1250])
     edge = np.zeros((NY, NX), bool); edge[[0, -1], :] = True; edge[:, [0, -1]] = True
     fixed |= edge & ~sea; vals = np.where(edge & ~sea, far + 150 * smoothstep(4000, 8000, np.abs(YY)), vals)
+    for pad in LY.KB_PADS:   # (Kerbrume's level pads: the square, the church's terrace, the mill's yard)
+        pm = poly_mask(pad['ring']); fixed |= pm; vals = np.where(pm, pad['z'], vals)
     M = membrane(fixed, vals, far)
     # hills: rising away from the roads — each road gets its valley, the ridges stand where valleys meet
     hmax = np.interp(XX, [-1000, 1000, 4000, 8000, 11000, 14000], [70, 150, 260, 380, 430, 380]) * (0.75 + 0.45 * (n1 + 0.4 * ridged))
@@ -192,6 +194,10 @@ def landforms():
     hill = hmax * (1 - np.exp(-(np.maximum(0, droad - 8) / w) ** 1.5))
     hill *= smoothstep(30, 300, dsea) * (lake_r > 1.3)
     hill *= np.where(basin, 0.0, 1.0)
+    # (Kerbrume, 5 Dec: the town's blocks on level ground between its streets — no hills rising in them; the old town's
+    #  knoll is its streets' own heights)
+    kb_town = ndimage.gaussian_filter(poly_mask(LY.KERBRUME_TOWN).astype(float), 6)
+    hill *= 1 - 0.9 * np.clip(kb_town * 1.6, 0, 1)
     # (the cliff and headland roads run along a slope, not up a valley of their own: their hills only on the land side,
     #  and low — the sea side falls away)
     hill *= np.where(near_coast, 0.12 * smoothstep(250, 600, dsea), 1.0)
@@ -353,7 +359,29 @@ TOWNS = {
     'Port Lantern': [(330, 1150), (720, 1250), (760, 2700), (380, 2700), (250, 1500)],
     'Pommeraye': [(7950, 3550), (8650, 3600), (8650, 4000), (7950, 3950)],
     'Vignes-Hautes': [(5250, -3350), (5800, -3350), (5800, -2900), (5250, -2900)],
+    'Kerbrume': LY.KERBRUME_TOWN,
 }
+
+
+KB_NAMES = {r_[0] for r_ in LY.KERBRUME}   # (the strict corner clearance: Kerbrume's streets only — the other towns as built)
+
+
+def _near_wall(pts, r):
+    """Any of pts within r of Kerbrume's ring wall."""
+    W = LY.KB_WALL + LY.KB_WALL[:1]
+    for px, py in pts:
+        for (x0, y0), (x1, y1) in zip(W, W[1:]):
+            dx, dy = x1 - x0, y1 - y0; t = max(0.0, min(1.0, ((px - x0) * dx + (py - y0) * dy) / (dx * dx + dy * dy)))
+            if math.hypot(px - x0 - dx * t, py - y0 - dy * t) < r: return True
+    return False
+
+
+def _inside(x, y, ring):
+    """Point in polygon (ray casting)."""
+    c = False
+    for (x0, y0), (x1, y1) in zip(ring, ring[1:] + ring[:1]):
+        if (y0 > y) != (y1 > y) and x < x0 + (y - y0) * (x1 - x0) / (y1 - y0): c = not c
+    return c
 
 
 def buildings(S):
@@ -369,7 +397,8 @@ def buildings(S):
         return [(cx + c * dx - s * dy, cy + s * dx + c * dy) for dx, dy in ((-w / 2, -h / 2), (w / 2, -h / 2), (w / 2, h / 2), (-w / 2, h / 2))]
 
     def along(road_name, f0, f1, side, off, gap, depth, kind, levels, start=0):
-        rd = [r_ for r_ in LY.ROADS if r_[0] == road_name][0]
+        # (a road by name, or — 'kb:<name>', a list of points — a line with no road: Kerbrume's rows along the walls' insides)
+        rd = [r_ for r_ in LY.ROADS if r_[0] == road_name][0] if isinstance(road_name, str) else ('kb:inner', 'residential', '', [(x, y, 0) for x, y in road_name], [])
         _, _, _, P, _, s = LY.sample_road(rd)
         L = s[-1]; t = f0 * L
         while t < f1 * L:
@@ -380,8 +409,15 @@ def buildings(S):
             w = r.uniform(*gap)
             cx, cy = x + nx * (off + depth / 2), y + ny * (off + depth / 2)
             dmin, _ = T.query((cx, cy))
-            if dmin > off - 1:
-                out.append({'ring': rect(cx, cy, w - 1.2, depth * r.uniform(.85, 1.1), ang), 'tags': {'building': kind, 'building:levels': str(r.choice(levels))}})
+            ring = rect(cx, cy, w - 1.2, depth * r.uniform(.85, 1.1), ang)
+            # ([5 Dec, Kerbrume QC] each corner and edge middle clear of every way's edge by 2 m (the graph resamples corners) — the centre's distance
+            #  alone let a house at a corner of the old town's lane stand on its kerb)
+            probe = ring + [((a[0] + b[0]) / 2, (a[1] + b[1]) / 2) for a, b in zip(ring, ring[1:] + ring[:1])]
+            dd, ii = T.query(probe)
+            clear = min(d - S[i, 3] for d, i in zip(dd, ii))
+            if _near_wall(probe, 2.0): t += w; continue   # (off Kerbrume's ramparts)
+            if dmin > off - 1 and (clear > 2.0 or (isinstance(road_name, str) and road_name not in KB_NAMES)) and not any(_inside(cx, cy, k) for k in LY.KB_KEEP):
+                out.append({'ring': ring, 'tags': {'building': kind, 'building:levels': str(r.choice(levels))}})
             t += w
     # Port Lantern: the quay's row of houses (sea on the other side), Rue Haute both sides, the market hall
     along('Quai des Lanternes', 0.12, 0.58, -1, 9, (8, 11), 11, 'house', [2, 3, 3])
@@ -396,6 +432,31 @@ def buildings(S):
     along('Route des Vignes', 0.725, 0.79, 1, 8, (9, 15), 12, 'house', [2, 2])
     along('Route des Vignes', 0.725, 0.79, -1, 9, (10, 16), 12, 'house', [1, 2])
     out.append({'ring': rect(5560, -3010, 30, 16, math.radians(-15)), 'tags': {'building': 'industrial', 'name': 'Cave des Brumes', 'building:levels': '2'}})
+    # Kerbrume (5 Dec): the boulevard's terraces (both sides, three and four storeys), the faubourg, the old town's lanes,
+    # the Côte and Rue Basse close-packed, the south quay's row facing the river (the heroes stand at the square, the gate
+    # and the mill: tools/longvalley/placements/town.py)
+    along('Boulevard de la Brume', 0.31, 0.97, 1, 9, (8, 12), 12, 'house', [3, 4, 4])
+    along('Boulevard de la Brume', 0.36, 0.97, -1, 9, (9, 13), 11, 'house', [3, 3, 4])   # (the esplanade and the chapel: KB_KEEP)
+    along('Rue du Faubourg', 0.55, 0.95, 1, 7.5, (8, 12), 11, 'house', [2, 3])
+    along('Rue du Faubourg', 0.55, 0.95, -1, 7.5, (8, 12), 11, 'house', [2, 3])
+    along('Côte de la Ville-Close', 0.25, 0.72, 1, 6, (6, 9), 10, 'house', [2, 3, 3])
+    along('Côte de la Ville-Close', 0.25, 0.72, -1, 6, (6, 9), 10, 'house', [2, 3])
+    # (the lane round the square: its left is the square on three sides; houses on its outer side, the gable row and
+    #  the church heroes where they stand)
+    along('Rue des Remparts', 0.03, 0.16, 1, 6.2, (6, 9), 9, 'house', [2, 3, 3])
+    along('Rue des Remparts', 0.76, 0.97, 1, 6.2, (6, 9), 9, 'house', [2, 3, 3])
+    along('Rue des Remparts', 0.03, 0.97, -1, 6.2, (6, 9), 9, 'house', [2, 3])
+    # the old town's back rows, their backs to the ramparts (the wall's line: placements/town.py)
+    along([(1262, 2410), (1500, 2414), (1745, 2411)], 0.0, 1.0, -1, 1.0, (6, 9), 10, 'house', [2, 3, 3])
+    along([(1238, 2220), (1450, 2198), (1600, 2186), (1700, 2176)], 0.0, 1.0, 1, 1.0, (6, 9), 10, 'house', [2, 3])
+    along([(1228, 2236), (1222, 2398)], 0.0, 1.0, -1, 1.0, (6, 9), 10, 'house', [2, 3])
+    along([(1778, 2255), (1775, 2398)], 0.0, 1.0, 1, 1.0, (6, 9), 10, 'house', [2, 3])
+    for f0, f1 in ((0.04, 0.26), (0.38, 0.6)):   # (the north gate in the wall between)
+        along('Rue Basse', f0, f1, 1, 6, (6, 10), 10, 'house', [2, 3])
+        along('Rue Basse', f0, f1, -1, 6, (6, 10), 10, 'house', [2, 3])
+    along('Quai de la Brume', 0.05, 0.9, 1, 6.5, (8, 11), 11, 'house', [3, 4])
+    along('Rue des Halles', 0.2, 0.95, 1, 7.5, (8, 12), 11, 'house', [2, 3, 3])
+    along('Rue des Halles', 0.12, 0.95, -1, 7.5, (8, 12), 11, 'house', [2, 3])
     # farms in Valley A and B: a farmhouse and a barn, 50–120 m off the road
     for (fx, fy) in [(2900, 3420), (4900, 3400), (5400, 2950), (6850, 3150), (7400, 4200), (1400, 3200), (9050, -2500), (7800, -3250), (4600, -2850), (3000, -2900), (1300, -2150)]:
         a = r.uniform(0, math.pi)
@@ -449,6 +510,7 @@ def write_osm(S_all, blds, pools, chan, L_unused=None):
             if span and span[2] == 'bridge': tags.update({'bridge': 'yes', 'layer': '1', 'bridge:name': span[3]})
             if span and span[2] == 'tunnel': tags.update({'tunnel': 'yes', 'layer': '-1', 'tunnel:name': span[3]})
             if name in ('Canal Towpath',): tags['bicycle'] = 'designated'
+            tags.update(LY.EXTRA_TAGS.get(name, {}))   # (Kerbrume's lanes: service ways a bike rides)
             way([(p[0], p[1]) for p in seg], tags)
     # the waters (lines and areas; the land cover draws them, the pools carry their levels)
     way([(x, y) for x, y in LY.RIVER], {'waterway': 'river', 'name': 'la Brume'})

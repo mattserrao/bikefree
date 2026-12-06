@@ -10,6 +10,7 @@ export const DEFAULT_SETTINGS = {
   hillFeel: 50,           // % of the road grade the trainer passes on (Zwift's trainer difficulty; 25/50/75/100)
   realRatio: 0,           // 0 = auto-estimate from the trainer
   haptics: true,
+  cobbleShake: false,     // [5 Dec, Kerbrume] the camera shakes a little on cobbles, setts and pavé (off by default)
   worldSound: true,       // ambience in the 3D world (the subway's trains, escalators, chimes): quiet; off = silent
   startGear: 12,
   ftp: 200,               // watts, for % FTP workouts
