@@ -44,13 +44,13 @@ function tuftGeometry() {
 }
 
 export class GroundCover {
-  constructor({ parent, material, isGrass, heightAt, density = 1.6, radius = 40, tint = null, sliceMs = 1.5 }) {
+  constructor({ parent, material, isGrass, heightAt, density = 1.6, radius = 40, tint = null, sliceMs = 1.5, geometry = null, name = 'Ground cover', depthSort = true }) {
     this.tint = tint;   // [evidence 27 Nov] (r, g, b) multiplier for the tufts' colour: the desert's are dry bunchgrass, not lawn
     this.parent = parent; this.isGrass = isGrass; this.heightAt = heightAt; this.radius = radius; this.density = density; this.sliceMs = sliceMs;
     const per = Math.ceil(CELL * CELL * density), cells = Math.ceil((2 * radius / CELL + 2) ** 2);
     this.capacity = per * cells;
-    this.mesh = new THREE.InstancedMesh(tuftGeometry(), material, this.capacity);
-    this.mesh.name = 'Ground cover'; this.mesh.count = 0; this.mesh.frustumCulled = false; this.mesh.renderOrder = 2;
+    this.mesh = new THREE.InstancedMesh(geometry || tuftGeometry(), material, this.capacity);   // (geometry: the near blades' clumps, grass-blades.js)
+    this.mesh.name = name; this.depthSort = depthSort; this.mesh.count = 0; this.mesh.frustumCulled = false; this.mesh.renderOrder = 2;
     this.mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); this.mesh.userData.dynamic = false; this.mesh.userData.bake = false;
     this.mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(this.capacity * 3), 3);
     this.cellAttr = new THREE.InstancedBufferAttribute(new Float32Array(this.capacity), 1); this.cellAttr.setUsage(THREE.DynamicDrawUsage);
@@ -149,7 +149,7 @@ export class GroundCover {
     //  crease behind its front one and painted it near-black, 27 Nov — so they're laid painter's-fashion instead.
     //  [review 27 Nov] a counting sort by BANDS distance bands (R / 1024: 4–6 cm) in place of a comparison sort of arrays)
     cnt.fill(0);
-    for (let n = 0; n < N; n++) { const b = BANDS - 1 - Math.min(BANDS - 1, Math.floor(D[n] / R * BANDS)); B[n] = b; cnt[b + 1]++; }
+    for (let n = 0; n < N; n++) { const f = Math.min(BANDS - 1, Math.floor(D[n] / R * BANDS)), b = this.depthSort ? BANDS - 1 - f : f; B[n] = b; cnt[b + 1]++; }   // (opaque blades, depthSort false: near to far, the cheaper overdraw)
     for (let b = 1; b <= BANDS; b++) cnt[b] += cnt[b - 1];
     for (let n = 0; n < N; n++) O[cnt[B[n]]++] = n;
     // (the matrix written straight in — a turn about Y, the scale, the place: what compose() makes of them, without its

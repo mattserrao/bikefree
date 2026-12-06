@@ -105,7 +105,7 @@ for (const spec of args) {
   }, [view, cam, preJs, frozen]);
   if (evalJs) console.log('  eval:', JSON.stringify(await page.evaluate(async (code) => { const w = window.bfWorld; const T = await import('/vendor/three.js'); return eval(code); }, evalJs)));
   const file = resolve(ROOT, out, `pgh-${name}${view || cam ? '-view' : ''}.png`);
-  await page.screenshot({ path: file });
+  await page.screenshot({ path: file, timeout: 180000 });
   const rel = relative(ROOT, file), shown = rel.startsWith('..') || isAbsolute(rel) ? file : rel;   // (an --out outside the repo: the absolute path, not a mangled slice)
   rows.push({ shot: spec, file: shown, calls: stats.calls, triangles: stats.triangles, errors: [...errors] });
   console.log(`${name}: bridges ${stats.bridges}, ${stats.calls} draw calls, ${(stats.triangles / 1e6).toFixed(2)} M triangles, ${stats.tiles} tiles · next ${stats.next} · ${((Date.now() - t0) / 1000).toFixed(1)} s → ${shown}${errors.length ? `\n  errors: ${errors.slice(0, 3).join(' | ')}` : ''}`);

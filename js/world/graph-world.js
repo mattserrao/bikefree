@@ -34,6 +34,7 @@ import { createRenderer, pixelRatioFor, QualityGovernor, GpuTimer, snapShadowBox
 import { PBR_HEX } from './toolbox/materials/pbr-sets.js';
 import { litMaterial } from './toolbox/materials/lit.js';
 import { GroundCover } from './toolbox/landscape/ground-cover.js';
+import { bladeClumpGeometry, bladeMaterial, BLADE_REACH } from './toolbox/landscape/grass-blades.js';
 import { grassMaterial } from './toolbox/landscape/grass-cards.js';
 import { loadPbrSets, ROAD_PBR, GROUND_PBR, ROCK_PBR, roadSetFor } from './toolbox/materials/pbr-sets.js';
 import { SkyEnvironment } from './toolbox/atmosphere/environment.js';
@@ -766,7 +767,7 @@ export class GraphWorld {
     this.roadRiders?.dispose(); this.roadRiders = null; this.roadLife?.dispose(); this.roadLife = null; this.parkLife?.dispose(); this.parkLife = null;
     this.commerce?.dispose(); this.commerce = null;
     if (this.far) { this.scene.remove(this.far.mesh); this.far.dispose(); this.far = null; }
-    disposeFrame(this); this.env?.dispose(); this.groundCover?.dispose(); this.sky?.dispose();
+    disposeFrame(this); this.env?.dispose(); this.groundCover?.dispose(); this.bladeField?.dispose(); this.sky?.dispose();
     this.effects?.dispose();
     this.tileBatch?.dispose();
     this.stop();
@@ -857,6 +858,7 @@ export class GraphWorld {
     this._stream(this.camera.position.x, this.camera.position.z, this._preload ? PRELOAD_BUDGET_MS : low ? 3 : BUDGET_MS);
     this.city?.stream(this.camera.position.x, this.camera.position.z, this._preload ? 30 : low ? 2.5 : 4);
     this.groundCover?.tick(this.camera.position, undefined, this.camera);   // ([culling] the camera: only the tufts in view)
+    this.bladeField?.tick(this.camera.position, undefined, this.camera);   // (fidelity 2: real blades within BLADE_REACH)
     this.water.position.x = Math.round(this.camera.position.x / 100) * 100;
     this.water.position.z = Math.round(this.camera.position.z / 100) * 100;
     if (!this.baked) { this.sun.position.copy(this.camera.position).addScaledVector(this.sunDir, 5000); this.sun.target.position.copy(this.camera.position); }
@@ -1228,12 +1230,21 @@ export class GraphWorld {
             // [evidence 27 Nov] the desert's flats are bunchgrass between the sage (the photos), not bare sand: pinyon-juniper
             // benches thin, sage flats thick, the town's gravel lots sparse
             const GRASS = desert ? { 5: .1, 40: .22, 41: .42, 42: .05, 43: .2 } : { 1: 1, 8: .7, 11: .9 };   // LAND.grass, yards, pasture: how thick
+            const PAVED = new Set(['plaza', 'sand', 'pool', 'fountain', 'walk', 'granite', 'green']);   // (dressed over the land grid's grass: no cover)
+            const dressed = (x, z) => { if (this.pads.length && this._inPad(x, z)) return true; const k = this.dressing?.kindAt?.(x, z); return !!k && PAVED.has(k); };   // (and the map's level pads: NYC's Bethesda Terrace)
             // (its own copy of the verge's material: no depth written — the tufts are sorted far to near instead, so the
             //  contact shading doesn't take a tuft's back card for a crease: ground-cover.js)
             const mat = grassMaterial(this.renderer, c.treeTime || { value: 0 }, this.qualityKey !== 'low'); mat.depthWrite = false; mat.side = THREE.FrontSide;
             this.groundCover = new GroundCover({ parent: this.scene, material: mat, radius: GRASS_REACH[this.qualityKey] ?? GRASS_REACH.balanced, density: 3.2,
-              isGrass: desert ? ((o) => (x, z) => desertTuft(c, x, z, GRASS, o))({}) : (x, z) => { const g = GRASS[c.landAt(x, z)] || 0; return g && !c.onRoad(x, z, 1.2) && !c.inWater?.(x, z) && !this.snowedAt(x, z) ? g : 0; },
+              isGrass: desert ? ((o) => (x, z) => desertTuft(c, x, z, GRASS, o))({}) : (x, z) => { const g = GRASS[c.landAt(x, z)] || 0; return g && !c.onRoad(x, z, 1.2) && !c.inWater?.(x, z) && !this.snowedAt(x, z) && !dressed(x, z) ? g : 0; },
               heightAt: (x, z) => this.surfaceH(x, z), tint: desert ? [1.45, 1.12, 1.05] : null });
+            // [fidelity 2, item 6] real blades on the lawns within BLADE_REACH (not the desert: its cover is bunchgrass and shrubs)
+            if (!desert && BLADE_REACH[this.qualityKey]) {
+              const isG = (x, z) => { const g = GRASS[c.landAt(x, z)] || 0; return g && !c.onRoad(x, z, .9) && !c.inWater?.(x, z) && !this.snowedAt(x, z) && !dressed(x, z) ? g : 0; };
+              this.bladeField = new GroundCover({ parent: this.scene, material: bladeMaterial(c.treeTime || { value: 0 }), geometry: bladeClumpGeometry(), name: 'Grass blades',
+                radius: BLADE_REACH[this.qualityKey], density: 12, depthSort: false, isGrass: isG, heightAt: (x, z) => this.surfaceH(x, z) });
+              this.bladeField.mesh.renderOrder = 0;
+            }
           }
           for (const t of this.tiles.values()) if (t.built) this._release(t);
           this._cityState = 'ok';
@@ -1460,5 +1471,22 @@ export function decodeDressing(json, proj, tile) {
   // the dressed places' extent (their 'park' areas): the bank's plain grass gives way to the dressing there
   const parks = json.areas.filter((a) => a.kind === 'park').map((a) => a.pts.map(P));
   const inside = (x, z) => parks.some((pts) => inPairs(pts, x, z));
-  return { areas, lines, trees, inside };
+  // [fidelity 2] what's dressed at a point (the topmost area's kind, or null): the ground cover keeps off the plazas,
+  // sand, pools and walks the dressing paves over grass (the land grid calls Bethesda Terrace lawn). Each area is
+  // indexed in every tile its box touches, unlike `areas` (drawn once, in its centre's tile).
+  const hit = new Map();
+  json.areas.forEach((a, n) => {
+    if (a.kind === 'park') return;
+    const pts = a.pts.map(P); let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+    for (const [x, z] of pts) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
+    const item = { kind: a.kind, pts, rank: ORDER.indexOf(a.kind), box: [x0, x1, z0, z1] };
+    for (let i = Math.floor(x0 / tile); i <= Math.floor(x1 / tile); i++) for (let j = Math.floor(z0 / tile); j <= Math.floor(z1 / tile); j++) { const k = `${i},${j}`; (hit.get(k) || hit.set(k, []).get(k)).push(item); }
+  });
+  const kindAt = (x, z) => {
+    const list = hit.get(`${Math.floor(x / tile)},${Math.floor(z / tile)}`); if (!list) return null;
+    let best = null;
+    for (const it of list) { const b = it.box; if (x < b[0] || x > b[1] || z < b[2] || z > b[3] || (best && it.rank <= best.rank) || !inPairs(it.pts, x, z)) continue; best = it; }
+    return best ? best.kind : null;
+  };
+  return { areas, lines, trees, inside, kindAt };
 }

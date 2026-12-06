@@ -4,7 +4,7 @@
  "counts": {
   "models": 273,
   "textures": 41,
-  "kits": 208
+  "kits": 209
  },
  "models": [
   {
@@ -6013,6 +6013,18 @@
     "hayWagon"
    ],
    "desc": "Toolbox landscape: the farm kit — the rural maps' fields and roadsides close up (CNY, SKAN; user, 22 Nov 2026:",
+   "mapOwned": false
+  },
+  {
+   "module": "landscape/grass-blades.js",
+   "folder": "landscape",
+   "exports": [
+    "BLADES",
+    "BLADE_REACH",
+    "bladeClumpGeometry",
+    "bladeMaterial"
+   ],
+   "desc": "Toolbox: real grass blades near the rider (fidelity 2, item 6). The picture-card tufts (ground-cover.js) read well from",
    "mapOwned": false
   },
   {
