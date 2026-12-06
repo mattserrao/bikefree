@@ -74,6 +74,7 @@
     ],
     "labels": {}
   },
+  "atmosphere": { "air": 0.4 },
   "post": true,
   "roadAlign": {
     "curve": true,

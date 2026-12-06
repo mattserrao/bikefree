@@ -138,7 +138,8 @@
   "post": true,
   "atmosphere": {
     "fogNearM": 1500,
-    "fogFarM": 18000
+    "fogFarM": 18000,
+    "air": 0.45, "airDensity": 0.00035, "airFalloff": 0.002
   },
   "vista": {
     "rock": {

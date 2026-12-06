@@ -65,7 +65,7 @@ export const SCENE_FIELDS = {
   trees: { type: 'object', tool: T + 'vegetation/tree-engine.js', keys: ['nearM', 'note'], doc: '[zwift-look] the near band: trees within nearM m drawn as their grown models, cards beyond (0: cards all the way in)' },
   lighting: { type: 'object', tool: T + 'atmosphere/baked-light.js', keys: ['baked', 'sun', 'cellM', 'marginM', 'reachM', 'maxTexels', 'windowM', 'windowMoveM', 'tune'], doc: 'fixed sun with baked shadows/AO: { "baked": "midday" }; tune: { elev, az, top, horizon, sun, hemiSky, hemiGround, sunI, hemiI, exposure } retunes the baked time\'s preset for this scene (sun, sky, haze)' },
   post: { type: 'any', tool: T + 'atmosphere/post.js', doc: 'hero post chain: bloom, grade, vignette' },
-  atmosphere: { type: 'object', keys: ['fogNearM', 'fogFarM', 'fogFarRealM', 'lakeMist'], doc: 'fog distances and lake mist' },
+  atmosphere: { type: 'object', keys: ['fogNearM', 'fogFarM', 'fogFarRealM', 'lakeMist', 'air', 'airDensity', 'airFalloff', 'airFarM'], doc: 'fog distances and lake mist; [fidelity 2] the post air (pipeline.js drawFrame): air (strength, 0.35 on routes), airDensity, airFalloff (1 / scale height, m), airFarM' },
   vista: { type: 'object', tool: T + 'atmosphere/vista.js', keys: ['rock', 'snow', 'meadow', 'forest', 'haze', 'ridgeInk', 'clouds'], doc: 'distance detail, aerial haze, ridge ink, cartoon cumulus' },
   weather: { type: 'object', tool: T + 'atmosphere/weather.js', keys: ['presets', 'labels', 'bankTop', 'bank'], doc: 'weather presets offered: clear | marine | clouds | rain | smoke' },
   season: { type: 'string', doc: 'summer | fall' },

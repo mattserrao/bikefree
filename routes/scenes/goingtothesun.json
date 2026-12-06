@@ -425,7 +425,8 @@
   },
   "atmosphere": {
     "fogNearM": 1600,
-    "fogFarM": 21000
+    "fogFarM": 21000,
+    "air": 0.5, "airDensity": 0.00032, "airFalloff": 0.0014
   },
   "bridgeColors": {
     "structure": "#8f8573",
