@@ -14,8 +14,8 @@ import { ROAD_WIDTH } from '../core/road-frame.js';
 import { V, TAU, centroid, area2, orient, scaleRing, lerp2, inPoly, prism, cap, block, chamfer } from './hero-geom.js';
 import { landmarkModels } from './landmark-heroes.js';
 import { withNightGlow } from '../materials/night-glow.js';
-import { northShoreModels } from './heroes-northshore.js';
-import { osnabrueckModels } from './osnabrueck/index.js';   // [osnabrueck] the route scene's heroes (docs/osnabrueck/AGENTS.md)   // [7.7] PPG Place, the PNC Park statues, Mister Rogers, USS Requin
+import { northShoreModels } from '../landmarks/heroes-northshore.js';
+import { osnabrueckModels } from '../landmarks/osnabrueck/index.js';   // [osnabrueck] the route scene's heroes (docs/osnabrueck/AGENTS.md)   // [7.7] PPG Place, the PNC Park statues, Mister Rogers, USS Requin
 
 // ---------------------------------------------------------------- materials
 /** Lit at night: an `aGlow` colour added as emission, scaled by the city's night. */

@@ -1,5 +1,5 @@
 """Osnabrück · town2 — work package G of Osnabrück v2 (docs/osnabrueck/AGENTS.md): more of the Altstadt and the station
-quarter (models/osnabrueck/town2.json, three authored LODs each), placed by js/world/toolbox/city/osnabrueck/town2.js.
+quarter (models/osnabrueck/town2.json, three authored LODs each), placed by js/world/toolbox/landmarks/osnabrueck/town2.js.
 It builds on package C's town kit (town.py: its helpers) and on package A's altstadt.py primitives.
 
   os_town2_ledenhof      the Ledenhof (Am Ledenhof): the 14th-century Steinwerk (9.15 × 9.13 m, raised to seven storeys,

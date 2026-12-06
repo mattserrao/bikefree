@@ -5,7 +5,7 @@
 // Each is a landmark entry { model, sk, center, ring } in routes/cities/nyc-heroes.json (tools/nyc_detail.py); the ring hides
 // the OSM shells under it (graph-city _landmarkCover). Quality: Light (low) draws the skyline's LOD 1 only.
 import * as THREE from '../../../../vendor/three.js';
-import { appendKit, placeAt } from './kit-loader.js';
+import { appendKit, placeAt } from '../city/kit-loader.js';
 import { anchor } from '../core/shader-patch.js';
 
 export function nycDetailModels({ S, local, L, host }) {

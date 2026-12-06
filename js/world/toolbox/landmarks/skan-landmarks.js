@@ -1,7 +1,7 @@
 // SKAN's landmarks (user, 22 Nov: "rework Skaneateles and Marcellus villages by adding landmarks and more real-world
 // copies … Skaneateles has sidewalks, a long pier etc. … examples of the mansions, golf course and other landmarks"),
 // each on its OSM outline or line (tools/skan_heroes.py → routes/cities/skan-heroes.json), built with the other
-// landmark models (js/world/toolbox/city/pgh-landmarks.js):
+// landmark models (js/world/toolbox/landmarks/pgh-landmarks.js):
 //
 //   pier        Clift Park's long pier into Skaneateles Lake: a plank deck on piles, a railing each side, lamp posts
 //               and benches along it
@@ -16,7 +16,7 @@
 //   dock        the club's docks: plank decks on piles over the water, boats tied up
 //   golfpins    a flag on every green (its hole's end)
 //   mill        the old Crown Mill at Marcellus Falls: four storeys of stone, rows of windows, a belfry, a stack
-import { V, centroid, orient, prism, cap, block, frameOf, makeFrame, lathe, gable, faceOut } from './hero-geom.js';
+import { V, centroid, orient, prism, cap, block, frameOf, makeFrame, lathe, gable, faceOut } from '../city/hero-geom.js';
 
 export function skanLandmarkModels({ S, N, glows, plan: plan0, ground, local, L, Wa = null }) {
   // a pile's wake: a ring of pale foam where it stands in the water (the lake moving past it)

@@ -18,7 +18,7 @@ import { corridorAlong } from './toolbox/vegetation/tree-engine.js';   // [test 
 import { setWind } from './toolbox/atmosphere/wind.js';
 import { makeProjection } from './geo.js';
 import { decodeTerrain } from './toolbox/landscape/real-terrain.js';
-import { CANAL, canalAt } from './toolbox/city/cny-landmarks.js';
+import { CANAL, canalAt } from './toolbox/landmarks/cny-landmarks.js';
 import { loadTerrainGrid } from '../terrain-grid.js';
 import { lockedChase, CAMERAS, CHASE, DEFAULT_CAMERA, leanAlong, stepLean, PACER_LANE } from './pose.js';
 import { loadRider, RIDER_RIM } from './rider.js';

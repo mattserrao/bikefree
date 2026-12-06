@@ -1,5 +1,5 @@
 """Long Valley — the valley area's Blender kit (models/longvalley/valley.json): the pieces the valley's landmarks
-(js/world/toolbox/city/longvalley/valley.js) set along the canal, in the orchards, the village, the forest and on
+(js/world/toolbox/landmarks/longvalley/valley.js) set along the canal, in the orchards, the village, the forest and on
 the lake. The parts that follow the ground or a way (the aqueduct's arches and trough, the locks' chambers, the
 tunnel's lining and its hill) are swept at runtime in valley.js; these are the fixed-shape pieces.
 

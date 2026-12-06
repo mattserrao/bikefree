@@ -28,7 +28,7 @@ Every model must cite at least one source here (photo, measured drawing or a des
 
 ## Fields, Westerberg and the university (package B)
 
-Built in `js/world/toolbox/city/osnabrueck/west.js` and the kit `tools/blender/osnabrueck/west.py`; the map's features come from `tools/osnabrueck/west_osm.py` (© OpenStreetMap contributors).
+Built in `js/world/toolbox/landmarks/osnabrueck/west.js` and the kit `tools/blender/osnabrueck/west.py`; the map's features come from `tools/osnabrueck/west_osm.py` (© OpenStreetMap contributors).
 
 - **Fields** (4200–6450 m): the OSM farmland, meadows and the open Westerberg's mapped grass (`landuse=farmland|meadow|grass`), in mid-October crops by the owner's decision of 3 Dec 2026 (stubble, ploughed earth, maize stubble, winter wheat just up, pasture). Hedgerows on the field edges away from the path, the OSM hedges (`barrier=hedge`) and tree rows (`natural=tree_row`).
   - No photo of these particular fields was found; the crops are the owner's choice, the outlines the map's.
@@ -124,7 +124,7 @@ Built in `js/world/toolbox/city/osnabrueck/west.js` and the kit `tools/blender/o
 
 ### Altstadt and station quarter, second kit (Osnabrück v2 package G)
 
-Built in `tools/blender/osnabrueck/town2.py` (footprints cut by `town2_osm.py` into `town2_osm.json`; © OpenStreetMap contributors, ODbL) → `models/osnabrueck/town2.json`, placed by `js/world/toolbox/city/osnabrueck/town2.js`. Lap metres from the outbound leg. Heights with no published figure were scaled from the photographs (people, doors, storeys) and are said below. Wikimedia's API rate-limited this package too (HTTP 429): Commons photos came one at a time through Special:FilePath, the rest from the sources named.
+Built in `tools/blender/osnabrueck/town2.py` (footprints cut by `town2_osm.py` into `town2_osm.json`; © OpenStreetMap contributors, ODbL) → `models/osnabrueck/town2.json`, placed by `js/world/toolbox/landmarks/osnabrueck/town2.js`. Lap metres from the outbound leg. Heights with no published figure were scaled from the photographs (people, doors, storeys) and are said below. Wikimedia's API rate-limited this package too (HTTP 429): Commons photos came one at a time through Special:FilePath, the rest from the sources named.
 
 - **Ledenhof** (os_town2_ledenhof, ~9.23 km, 45 m off; seen ahead from ~9.15 km): OSM way 36719352 split into the Steinwerk (its north-west square, 9.6 × 9.3 m on the map; published 9.15 × 9.13 m) and the palas. Steinwerk: limed white rubble, eaves 14 m, saddle roof to 20 m (scaled). Palas: eaves 8.5 m, two Welsch gables (three tiers of quarter-round shoulders and a round top, golden balls) 9 m over them, the yellow-and-white diamond plaster (one pale ochre), grey quoins, shuttered windows, two dormers; the octagonal stair tower (red-and-white plaster, a copper-green welsche Haube to 14 m) against the east wall by the south-east corner.
   - Photos: https://bundesstiftung-friedensforschung.de/wp-content/uploads/2017/08/ledenhof10.jpg, https://bundesstiftung-friedensforschung.de/wp-content/uploads/2017/08/ledenhof20.jpg, https://commons.wikimedia.org/wiki/File:Osnabr%C3%BCckLedenhof.jpg
@@ -155,7 +155,7 @@ Built in `tools/blender/osnabrueck/town2.py` (footprints cut by `town2_osm.py` i
 
 ## Artworks on the route (package D)
 
-Built in `js/world/toolbox/city/osnabrueck/art.js` and the kit `tools/blender/osnabrueck/art.py` (one kit, `models/osnabrueck/art.json`); anchored on the OSM nodes (© OpenStreetMap contributors). The city's list of its public art is the Kunsthalle Osnabrück's "Kunst im öffentlichen Raum" collection (https://sammlung.kunsthalle.osnabrueck.de/en/sammlung/); the de.wikipedia list (https://de.wikipedia.org/wiki/Kunst_im_%C3%B6ffentlichen_Raum_in_Osnabr%C3%BCck) gives artist, year and material. Where no size is published the size was read off the photo against people, paving and doors, and that is said below.
+Built in `js/world/toolbox/landmarks/osnabrueck/art.js` and the kit `tools/blender/osnabrueck/art.py` (one kit, `models/osnabrueck/art.json`); anchored on the OSM nodes (© OpenStreetMap contributors). The city's list of its public art is the Kunsthalle Osnabrück's "Kunst im öffentlichen Raum" collection (https://sammlung.kunsthalle.osnabrueck.de/en/sammlung/); the de.wikipedia list (https://de.wikipedia.org/wiki/Kunst_im_%C3%B6ffentlichen_Raum_in_Osnabr%C3%BCck) gives artist, year and material. Where no size is published the size was read off the photo against people, paving and doors, and that is said below.
 
 - **Die Lügner** (Nicolas Dings, 2005; OSM node 7783235104, ~7051 m, 28 m off): two kneeling bronze men in huge coats, long Pinocchio noses towards each other, on a round terrazzo stele in a flower bed on Rißmüllerplatz. Size from the photo (stele ~1.9 m, figures ~1.3 m).
   - https://sammlung.kunsthalle.osnabrueck.de/en/sammlung/die-luegner (description and photos)

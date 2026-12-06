@@ -1,5 +1,5 @@
 """NYC — the Fifth Avenue / Central Park West front row's pre-war limestone co-op kit (models/nyc/frontrow.json), user 5 Dec
-2026 (item 3). Pieces for the existing building shells (js/world/toolbox/city/nyc-frontrow.js appends them, instanced along
+2026 (item 3). Pieces for the existing building shells (js/world/toolbox/landmarks/nyc-frontrow.js appends them, instanced along
 each shell's own edges — into the building chunk's one mesh):
   nyc_fr_cornice   3 m of bracketed cornice: frieze band, modillion brackets, the overhanging corona and a crown moulding
                    (runs along +X, projects toward +Y, z = 0 the roofline's underside)

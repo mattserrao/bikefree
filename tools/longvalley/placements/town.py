@@ -1,6 +1,6 @@
 """Long Valley — Kerbrume's placements (user, 5 Dec 2026: "a town with cobblestone roads for a classic sprint"; Project doc
 claude/long-valley-kerbrume.md), merged into routes/cities/longvalley-heroes.json by heroes.py and built by
-js/world/toolbox/city/longvalley/town.js (model lv_kerbrume): the walled old town (ramparts, towers, two gates), the
+js/world/toolbox/landmarks/longvalley/town.js (model lv_kerbrume): the walled old town (ramparts, towers, two gates), the
 market square (town hall, weigh house, fountain, stalls), the church on its terrace, the gable row facing the square,
 the paper mill in the pavé's bend, the boulevard (lamps, awnings, barriers, crowds), the finish (gantry, line, podium,
 fan zone on the esplanade, the 500/300/200/100 m boards, the flamme rouge on Rue Basse), bunting over the Côte and

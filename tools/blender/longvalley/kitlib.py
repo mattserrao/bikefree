@@ -1,5 +1,5 @@
 """Long Valley's Blender kit helpers (Project doc claude/long-valley-plan.md §4): build hero models with bpy, export
-them as a vertex-colour kit ("bikefree-scenery-1", js/world/toolbox/city/longvalley/kit.js) with three LODs each.
+them as a vertex-colour kit ("bikefree-scenery-1", js/world/toolbox/landmarks/longvalley/kit.js) with three LODs each.
 
 Run a kit script with Blender itself, or with a Python 3.11 that has the Blender module (pip install bpy==5.0.1) — the
 npm scripts take that interpreter from $BLENDER_PY:

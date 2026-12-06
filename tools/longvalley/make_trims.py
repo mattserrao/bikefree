@@ -30,9 +30,9 @@ Writes (textures/src/, not committed; tools/longvalley/build_lv_textures.mjs enc
   lv-trim.json         the cells' mean linear colour (the Ultra albedo as a ratio to it: the palette stays) and tile sizes
 and the distance's two (user, 4 Dec: "distance/skyline"):
   lv-cloud.png         512 px, periodic over 2048 m of the cloud sea: R, G, B, A = four octaves of value noise (7, 19, 61 and 41
-                       cells a tile) — the cloud sea's four procedural 3D noises (js/world/toolbox/city/longvalley/high.js) as one read
+                       cells a tile) — the cloud sea's four procedural 3D noises (js/world/toolbox/landmarks/longvalley/high.js) as one read
   lv-ridge.png         2048 x 128, periodic round the horizon: R, G, B = three ranges' coverage (far, middle, near) below their
-                       skyline — the horizon ring's ranges (js/world/toolbox/city/longvalley/horizon.js), one read
+                       skyline — the horizon ring's ranges (js/world/toolbox/landmarks/longvalley/horizon.js), one read
     python3 tools/longvalley/make_trims.py
 """
 import json, os, sys

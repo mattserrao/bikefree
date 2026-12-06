@@ -101,7 +101,7 @@ test('every toolbox material factory patches only anchors its three.js shader ha
     vehicle: async () => (await import('../js/world/toolbox/life/figures/vehicles.js')).vehicleMaterial(),
     car: async () => (await import('../js/world/toolbox/life/figures/cars.js')).carMaterial(),
     figure: async () => (await import('../js/world/toolbox/life/figures/people.js')).figureMaterial({ value: 0 }),
-    canal: async () => (await import('../js/world/toolbox/city/cny-landmarks.js')).canalWaterMaterial({ value: 0 }),
+    canal: async () => (await import('../js/world/toolbox/landmarks/cny-landmarks.js')).canalWaterMaterial({ value: 0 }),
   };
   const mats = {};
   for (const [k, f] of Object.entries(made)) mats[k] = f();

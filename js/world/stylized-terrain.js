@@ -43,7 +43,7 @@ import { HairpinWalls } from './toolbox/structures/hairpin-walls.js';
 import { Boards } from './toolbox/roadside/boards.js';
 import { PHONE_UA } from './graph/device.js';
 import { installTrimSheet } from './toolbox/materials/trim-sheet.js';
-import { preloadRelief } from './toolbox/city/osnabrueck/relief.js';   // [osn detail]
+import { preloadRelief } from './toolbox/landmarks/osnabrueck/relief.js';   // [osn detail]
 
 // Tree cards stream in large tiles, at a fraction of the scatter's candidate density.
 const FAR_TREE_TILE_M = 768, FAR_TREE_DENSITY = .3;

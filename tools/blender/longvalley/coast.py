@@ -4,7 +4,7 @@ model's foot: the tower's base centre on its terrace, a boat's waterline centre 
 
     <bpy python> tools/blender/longvalley/coast.py      (the Blender Python module: see kitlib.py)
 
-The landmarks merge the static assets into their one solid draw (js/world/toolbox/city/longvalley/coast.js); the
+The landmarks merge the static assets into their one solid draw (js/world/toolbox/landmarks/longvalley/coast.js); the
 boats are their own meshes (they bob) and carry a -lod1.
 """
 import json, math, os, random, sys

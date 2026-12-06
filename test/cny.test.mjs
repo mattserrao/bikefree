@@ -74,7 +74,7 @@ test('CNY\'s landmarks (tools/cny_heroes.py): the aqueduct, Sims\' Store, the Oc
   const models = new Set(h.landmarks.map((l) => l.model));
   for (const m of ['aqueduct', 'canalstore', 'octagon', 'railbridge', 'canal']) assert.ok(models.has(m), m);
   assert.ok(h.heroes.filter((x) => x.model === 'church').length >= 3);
-  const { cnyLandmarkModels } = await import('../js/world/toolbox/city/cny-landmarks.js');
+  const { cnyLandmarkModels } = await import('../js/world/toolbox/landmarks/cny-landmarks.js');
   const M = cnyLandmarkModels({ S: {}, N: {}, glows: [], plan: () => ({}), ground: () => 0, local: () => ({ x: 0, z: 0 }), L: {} });
   for (const l of h.landmarks) assert.equal(typeof M[l.model], 'function', `no model for ${l.model}`);
 });

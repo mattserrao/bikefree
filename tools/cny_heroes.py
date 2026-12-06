@@ -5,7 +5,7 @@ its OSM outline (tools/.cache/osm-cny) → routes/cities/cny-heroes.json, which 
   heroes      the churches, by the city's church builder (js/world/toolbox/city/landmark-heroes.js): a white clapboard
               meeting house or a brick church, a front tower and spire, sized and turned from the footprint
   buildings   their footprints (claimed by the builder: the city data's box for them is hidden)
-  landmarks   CNY's own models (js/world/toolbox/city/cny-landmarks.js): the Nine Mile Creek Aqueduct, Sims' Store and
+  landmarks   CNY's own models (js/world/toolbox/landmarks/cny-landmarks.js): the Nine Mile Creek Aqueduct, Sims' Store and
               its steam-engine house, the Wilcox Octagon House, the canal boat at the park's dock, the Finger Lakes
               Railway bridge over Genesee Street, the Maxwell Memorial Library, the Warners firehouse
 
@@ -52,7 +52,7 @@ def main():
             elif el.tag == 'way': ways['w' + el.get('id')] = [x.get('ref') for x in el.iter('nd')]; el.clear()
     ring = lambda wid: [[round(nodes[r][0], 7), round(nodes[r][1], 7)] for r in ways[wid] if r in nodes][:-1] if ways[wid][0] == ways[wid][-1] else [[round(nodes[r][0], 7), round(nodes[r][1], 7)] for r in ways[wid] if r in nodes]
     centre = lambda R: [round(sum(p[0] for p in R) / len(R), 7), round(sum(p[1] for p in R) / len(R), 7)]
-    out = {'format': 'bikefree-heroes-1', 'note': 'tools/cny_heroes.py: CNY\'s landmarks on their OSM outlines (js/world/graph-heroes.js, js/world/toolbox/city/cny-landmarks.js)',
+    out = {'format': 'bikefree-heroes-1', 'note': 'tools/cny_heroes.py: CNY\'s landmarks on their OSM outlines (js/world/graph-heroes.js, js/world/toolbox/landmarks/cny-landmarks.js)',
            'heroes': [], 'buildings': [], 'landmarks': [], 'stadiums': [], 'inclines': [], 'overlooks': [], 'stations': []}
     for label, model, wid, extra in LANDMARKS:
         l = {'label': label, 'model': model, **{k: v for k, v in extra.items() if k not in ('canal', 'rail', 'at')}}
@@ -83,7 +83,7 @@ def main():
                               'lat': c[0], 'lon': c[1], 'lengthM': round(la_, 1), 'widthM': round(lb_, 1), 'axisDeg': round(axis, 1)})
         out['buildings'].append({'ring': R, 'h': st['ridge'], 'mh': 0, 'kind': 7, 'name': label})
     # the Erie Canal's water (user, 22 Nov: "the water in the canal … is cutting out"): OSM's canal ways as ribbons of
-    # water on the ground (js/world/toolbox/city/cny-landmarks.js canal) — not the aqueduct (its trunk has its own)
+    # water on the ground (js/world/toolbox/landmarks/cny-landmarks.js canal) — not the aqueduct (its trunk has its own)
     tags = {}
     for f in glob.glob(os.path.join(osm_source.city_dir('cny'), '*.osm')):
         for ev, el in ET.iterparse(f, events=('end',)):

@@ -1,5 +1,5 @@
 """The parapets along the drops (tools/longvalley/qc_longvalley.mjs --write-rails → tools/longvalley/rails.json): one
-lv_rails landmark with every run (js/world/toolbox/city/longvalley/common.js builds them)."""
+lv_rails landmark with every run (js/world/toolbox/landmarks/longvalley/common.js builds them)."""
 import json, os
 
 

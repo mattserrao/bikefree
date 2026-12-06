@@ -1,6 +1,6 @@
 """Osnabrück · schoeller — work package F (docs/osnabrueck/AGENTS.md, docs/osnabrueck/REFERENCES.md "Felix Schoeller and
 the east loop"): the Felix Schoeller works at Burg Gretesch and the Gretescher Steine (models/osnabrueck/schoeller.json,
-three authored LODs each), placed by js/world/toolbox/city/osnabrueck/schoeller.js from schoeller-plans.js (written here).
+three authored LODs each), placed by js/world/toolbox/landmarks/osnabrueck/schoeller.js from schoeller-plans.js (written here).
 
   the mill        the OSM outlines of the works (ways 131922721, 131922726, 131922725, 131922720, 802399052, 131922722-724)
                   as blocks of their own heights and claddings, read off the aerials: the white high-bay store (28 m, flat

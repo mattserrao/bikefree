@@ -4,7 +4,7 @@
 // bins, bollards, guide posts and a few people. One kit mesh.
 import * as THREE from '../../../../../vendor/three.js';
 import { hash } from '../../core/mesh-builder.js';
-import { centroid, inPoly, scaleRing, V } from '../hero-geom.js';
+import { centroid, inPoly, scaleRing, V } from '../../city/hero-geom.js';
 import { kitOf, col, person, rackRow, roundBin, bollard, car, curvedBench } from './extras-lib.js';
 
 export function stationModels(ctx) {

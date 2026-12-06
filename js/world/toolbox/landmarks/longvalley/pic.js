@@ -15,13 +15,13 @@
 // what stands on it. Every height is read at run time (L.heightAt, the graph's deck samples); everything goes into the
 // landmarks' solid builder (ctx.S, one draw), nothing of its own.
 import * as THREE from '../../../../../vendor/three.js';
-import { appendKit, placeAt } from '../kit-loader.js';
+import { appendKit, placeAt } from '../../city/kit-loader.js';
 import { makeAlpsPack } from '../../packs/alps.js';
 import { RockBuilder } from '../../landscape/redrock.js';
 import { setTrim } from '../../materials/lv-trim.js';
 import { MeshBuilder } from '../../core/mesh-builder.js';
 import { randomSequence } from '../../core/random.js';
-import { V } from '../hero-geom.js';
+import { V } from '../../city/hero-geom.js';
 import { litMaterial } from '../../materials/lit.js';
 
 // ---- race day (user, 6 Dec 2026: "Add the cycling event decorations along the route. Do not add spectators until the

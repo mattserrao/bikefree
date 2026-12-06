@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Long Valley's landmarks (routes/cities/longvalley-heroes.json): the waters drawn as ribbons (the canal under its
-towpath, the rivers in their cuts — js/world/toolbox/city/cny-landmarks.js 'canal'), and the hero models placed along
+towpath, the rivers in their cuts — js/world/toolbox/landmarks/cny-landmarks.js 'canal'), and the hero models placed along
 the roads (js/world/toolbox/city/longvalley-landmarks.js: lv_*). A build step of tools/build_map.mjs longvalley (after
 the graph: hero placements that ride a way carry its edge id).
 

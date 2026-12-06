@@ -32,8 +32,8 @@
 //                       Not built: "Das Rohe und das Gekochte" (Hawoli, 1986) and the Fledermausstollen's portal — no photo found
 import * as THREE from '../../../../../vendor/three.js';
 import { MeshBuilder } from '../../core/mesh-builder.js';
-import { appendKit, placeAt } from '../kit-loader.js';
-import { V, centroid, prism, cap, frameOf, faceOut, scaleRing, inPoly, gable } from '../hero-geom.js';
+import { appendKit, placeAt } from '../../city/kit-loader.js';
+import { V, centroid, prism, cap, frameOf, faceOut, scaleRing, inPoly, gable } from '../../city/hero-geom.js';
 import { routePoint } from '../../core/road-frame.js';
 import { HEDGES, TREE_ROWS, ALLOTMENTS, FARM_BUILDINGS, CAMPUS, HOCHBEHAELTER } from './west-osm.js';
 

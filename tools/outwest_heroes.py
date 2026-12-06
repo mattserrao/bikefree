@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Out West's hero landmarks (user, 26 Nov 2026: "Moody landscapes and detailed hero structures"; plan in the Project
 doc claude/out-west-map.md) → routes/cities/outwest-heroes.json, built in the graph world by
-js/world/toolbox/city/outwest-landmarks.js (the red-rock geometry: js/world/toolbox/landscape/redrock.js).
+js/world/toolbox/landmarks/outwest-landmarks.js (the red-rock geometry: js/world/toolbox/landscape/redrock.js).
 
   ow_tunnel     the Kanab Creek tunnel: US 89 bored through a sandstone fin above the East Fork descent, Zion-style
                 galleries cut through the downhill wall (the ride goes through it)

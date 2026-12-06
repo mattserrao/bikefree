@@ -7,7 +7,7 @@ cache and lattice). Two outputs:
      (the building kit and the pond system then draw them like every other: "through the building engine"). Idempotent:
      data["extras"] remembers the base counts and a rerun starts from them. After `python3 tools/build_city.py osnabrueck`
      run this again (it is not part of build_city.py: the city build needs the whole 96-tile bbox, this needs 18 tiles).
-  2. routes/scenes/osnabrueck-extras.json: the features the hero modules (js/world/toolbox/city/osnabrueck/extras-*.js) place:
+  2. routes/scenes/osnabrueck-extras.json: the features the hero modules (js/world/toolbox/landmarks/osnabrueck/extras-*.js) place:
      the Parkhaus footprint, platform canopies and station-front points, the Schlossgarten's outline, paths, fountain, grass and
      tree rows, the TSG 07 Burg Gretesch pitch, the Belmer Bach and Hase courses, the woods. Coordinates are [lat, lon] to 1e-6.
      (tools/osnabrueck/extras_features.py)

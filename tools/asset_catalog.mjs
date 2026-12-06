@@ -25,7 +25,7 @@ const DATA = [...walk('routes/scenes').filter((p) => p.endsWith('.json')), ...wa
 const CODE = walk('js').filter((p) => p.endsWith('.js'));
 const TEXT = new Map([...DATA, ...CODE].map((p) => [p, read(p)]));
 const mapOf = (p) => {
-  const m = p.match(/routes\/(?:scenes|cities)\/([a-z]+?)(?:-[a-z]+)?\.json$/) || p.match(/toolbox\/city\/(longvalley|osnabrueck)\//) || p.match(/toolbox\/city\/(nyc|pgh|cny|skan|outwest)-/);
+  const m = p.match(/routes\/(?:scenes|cities)\/([a-z]+?)(?:-[a-z]+)?\.json$/) || p.match(/toolbox\/(?:city|landmarks)\/(longvalley|osnabrueck)\//) || p.match(/toolbox\/(?:city|landmarks)\/(nyc|pgh|cny|skan|outwest)-/);
   return m ? { pittsburgh: 'pgh (old)', longvalley: 'longvalley' }[m[1]] || m[1] : null;
 };
 const usersOf = (needle) => { const u = new Set(); for (const [p, t] of TEXT) if (t.includes(needle)) u.add(mapOf(p) || relative(ROOT, join(ROOT, p))); return [...u].sort(); };
@@ -70,7 +70,7 @@ const kits = walk('js/world/toolbox').filter((p) => p.endsWith('.js')).map((p) =
   const t = read(p);
   const desc = (t.match(/^\/\/ ?(.+)$/m)?.[1] || '').replace(/\s+/g, ' ').slice(0, 160);
   const exports = [...t.matchAll(/^export (?:async )?(?:function\*?|class|const|let) (\w+)/gm)].map((m) => m[1]);
-  return { module: p.replace('js/world/toolbox/', ''), folder: p.split('/')[3], exports, desc, mapOwned: /toolbox\/city\/(longvalley|osnabrueck)\/|toolbox\/city\/(nyc|pgh|cny|skan|outwest)-/.test(p) };
+  return { module: p.replace('js/world/toolbox/', ''), folder: p.split('/')[3], exports, desc, mapOwned: /toolbox\/(?:city|landmarks)\/(longvalley|osnabrueck)\/|toolbox\/(?:city|landmarks)\/(nyc|pgh|cny|skan|outwest)-/.test(p) };
 });
 
 // ---- registries

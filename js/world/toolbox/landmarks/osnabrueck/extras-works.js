@@ -5,7 +5,7 @@
 // (tools/osnabrueck/extras_osm.py), dressed by the building engine.
 import * as THREE from '../../../../../vendor/three.js';
 import { hash } from '../../core/mesh-builder.js';
-import { centroid, inPoly, V } from '../hero-geom.js';
+import { centroid, inPoly, V } from '../../city/hero-geom.js';
 import { kitOf, col, railing, person, car, TAU } from './extras-lib.js';
 
 export function worksModels(ctx) {

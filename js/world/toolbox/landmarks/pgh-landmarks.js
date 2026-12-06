@@ -12,8 +12,8 @@ import { MeshBuilder, splitGeometryByCell } from '../core/mesh-builder.js';
 
 /** [render wave 2, S4] the cell size the merged landmark meshes are split by (frustum culling). */
 const LANDMARK_CELL_M = 2000;
-import { V, TAU, centroid, scaleRing, orient, prism, cap, block, chamfer, frameOf, makeFrame, lathe, disc, gable } from './hero-geom.js';
-import { buildStadiums } from './bridges.js';
+import { V, TAU, centroid, scaleRing, orient, prism, cap, block, chamfer, frameOf, makeFrame, lathe, disc, gable } from '../city/hero-geom.js';
+import { buildStadiums } from '../city/bridges.js';
 import { glasshouseFrame } from '../structures/glasshouse.js';
 import { cnyLandmarkModels, canalWaterMaterial } from './cny-landmarks.js';
 import { skanLandmarkModels } from './skan-landmarks.js';
@@ -22,7 +22,7 @@ import { nycDetailModels } from './nyc-detail.js';   // [nyc-detail 5 Dec]
 import { outwestLandmarkModels } from './outwest-landmarks.js';
 import { trimMaterial, projectTrimUVs } from '../materials/lv-trim.js';   // (Long Valley's trim sheet)
 import { longvalleyLandmarkModels } from './longvalley/index.js';   // (Long Valley's: lighthouse, aqueduct, pillars, bridges… — lv_*)   // (Out West's: the tunnel, hoodoos, arches, buttes, the movie set)
-import { qcOn, qcProbe } from './qc-probe.js';   // (a QC run: tools/qc_map.mjs)   // (NYC's: Central Park — Bethesda, Bow Bridge, Belvedere…, the wall and its gates)   // (SKAN's: Clift Park's pier and gazebo, the Sherwood Inn, mansions…)   // (CNY's: the aqueduct, Sims' Store, the Octagon House…)
+import { qcOn, qcProbe } from '../city/qc-probe.js';   // (a QC run: tools/qc_map.mjs)   // (NYC's: Central Park — Bethesda, Bow Bridge, Belvedere…, the wall and its gates)   // (SKAN's: Clift Park's pier and gazebo, the Sherwood Inn, mansions…)   // (CNY's: the aqueduct, Sims' Store, the Octagon House…)
 const _CAR = new THREE.Vector3();   // (the inclines' cars: tick's scratch)
 
 export function buildPghLandmarks(host, data) {

@@ -50,7 +50,7 @@ for (const [key, h] of heroes) {
 const list = [...heroes.values()];
 
 // ---- the rest of PGH's landmarks (user, 21 Nov: "work through them all"): each with its outline and height for the
-// bespoke models of js/world/toolbox/city/pgh-landmarks.js
+// bespoke models of js/world/toolbox/landmarks/pgh-landmarks.js
 const LM = JSON.parse(readFileSync(resolve(root, 'routes/cities/pgh-landmarks.json'), 'utf8')).landmarks;
 const MODEL = {
   'Koppers Tower': 'koppers', 'Frick Building': 'frick', 'Mellon National Bank Building': 'mellonbank', 'Tower at PNC Plaza': 'pncplaza',

@@ -1,5 +1,5 @@
 """Long Valley — the coast's hero placements (tools/longvalley/heroes.py merges them into longvalley-heroes.json; the
-models are built by js/world/toolbox/city/longvalley/coast.js).
+models are built by js/world/toolbox/landmarks/longvalley/coast.js).
 
     lv_lighthouse    the Phare des Brumes on the headland, its plaza at the Lighthouse Road's end
     lv_harbour       Port Lantern's quay wall, the Môle (breakwater) and its light, the slipway, bollards, lamps, boats

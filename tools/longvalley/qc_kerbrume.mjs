@@ -2,7 +2,7 @@
 // Kerbrume's clearance check (user, 5 Dec 2026: "one of your screenshots shows a house in the street"): every solid thing
 // the town puts beside its ways measured against the ways as the map draws them (routes/cities/longvalley.json: the
 // graph after its smoothing, each way at its own width) — the borrowed pieces' footprints (their kit bbox, turned as
-// js/world/toolbox/city/longvalley/town.js turns them), the gates' towers and piers, the ramparts, the lamps, stalls,
+// js/world/toolbox/landmarks/longvalley/town.js turns them), the gates' towers and piers, the ramparts, the lamps, stalls,
 // boards, the gantry's and the flamme rouge's legs, the barriers and every plain house footprint in the town (the OSM
 // the build read: tools/.cache/osm-longvalley). A thing fails when any of it comes within `clear` of a way's edge.
 //

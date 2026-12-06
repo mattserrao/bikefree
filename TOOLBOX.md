@@ -370,7 +370,7 @@ The full review, with duplicates and follow-ups, is in `docs/toolbox/INVENTORY.m
 - Config keys (opt-in): `footwaysRideable`, `nameKinds` (a name part → way kind), `keepParallelKinds`, `protectKinds`, `groundBaseM`, `bothWays`, `treeRows`/`treeRowM`, `cityReachM`, `cityPadM`.
 - Pools with a `ring` draw on their outline (`graph-world.js`); `tools/nyc_pools.py` makes them from OSM water.
 - Profile keys: `season: "peak-fall"`, `cars: false`, `openLawns`, `parkTrees`, `life: "park"`, `treeMix`.
-- Landmarks: `js/world/toolbox/city/nyc-landmarks.js` (`nyc_*` models) and `nycPark` (the wall and gates from the heroes JSON's `park`, lamps, benches, boats, ducks, squirrels).
+- Landmarks: `js/world/toolbox/landmarks/nyc-landmarks.js` (`nyc_*` models) and `nycPark` (the wall and gates from the heroes JSON's `park`, lamps, benches, boats, ducks, squirrels).
 
 ## Map QC (any graph map)
 - `npm run qc:map -- <map> [site …] [--auto N] [--sites f] [--json f] [--baseline f] [--out dir]` (tools/qc_map.mjs): at each site the preview page builds the world with the landmarks' QC probes on (`?qc=1`), tools/qc-map.js counts the visual faults round the camera, and the shot is saved. `npm run qc:nyc` = NYC's twelve review sites.

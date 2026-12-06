@@ -12,7 +12,7 @@ import { buildRiverfront } from './riverfront.js';   // [s1-riverfront]
 import { buildBridgesJob, buildStadiums, buildLandmarks } from './bridges.js';
 import { buildHeroes } from './heroes.js';
 import { withTrimSheet, withTrimGround, setTrimQuality } from '../materials/trim-sheet.js';
-import { setReliefQuality } from './osnabrueck/relief.js';   // [osn detail] the trim-sheet atlas (scene field trimSheet)
+import { setReliefQuality } from '../landmarks/osnabrueck/relief.js';   // [osn detail] the trim-sheet atlas (scene field trimSheet)
 import { buildGlasshousesJob } from '../structures/glasshouse.js';
 import { buildStadiumKit } from '../structures/stadium.js';   // [7.8]
 import { CityLife } from './life.js';

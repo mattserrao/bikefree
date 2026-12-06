@@ -16,7 +16,7 @@
 import * as THREE from '../../../../../vendor/three.js';
 import { MeshBuilder } from '../../core/mesh-builder.js';
 import { randomSequence } from '../../core/random.js';
-import { appendKit, placeAt } from '../kit-loader.js';
+import { appendKit, placeAt } from '../../city/kit-loader.js';
 import { HASH_GLSL } from '../../materials/glsl-noise.js';
 import { setTrim, trimUniforms, TRIM_GLSL } from '../../materials/lv-trim.js';   // [4 Dec] the trim sheet: each piece's cell (granite, ashlar, sett…) and waterline
 

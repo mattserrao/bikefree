@@ -7,7 +7,7 @@ tracery, the Rathaus's quatrefoil frieze and window hood-moulds), rendered with 
     height        the camera-axis position: the tangent normal comes from its gradient (nra's red, green; blue = roughness)
 The panels are packed into 2048² atlases:  textures/src/os-hero-albedo.png (2048²)  and  os-hero-nra.png (1024²).
 It reads relief_frames.json (written by altstadt.py: each panel's wall frame in the kit's own coordinates) and writes
-js/world/toolbox/city/osnabrueck/relief-plans.js (the quads and their atlas rectangles; generated).
+js/world/toolbox/landmarks/osnabrueck/relief-plans.js (the quads and their atlas rectangles; generated).
 
     $BLENDER_PY tools/blender/osnabrueck/relief_bake.py
 """

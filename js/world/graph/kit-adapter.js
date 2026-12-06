@@ -8,7 +8,7 @@ import { dress } from '../toolbox/structures/buildings/kit.js';
 import { Writer, NullWriter } from '../toolbox/structures/buildings/assemble.js';
 import { buildBuilding } from '../toolbox/structures/building-engine.js';
 import { makeFacadeMaterial } from '../toolbox/structures/buildings/facade-material.js';
-import { canalAt } from '../toolbox/city/cny-landmarks.js';
+import { canalAt } from '../toolbox/landmarks/cny-landmarks.js';
 import { gpuOnly } from './mesh.js';
 
 const HOUSE_CLOSE_M = 160;   // the house engine's close detail (casings, rails, brackets) drawn this far

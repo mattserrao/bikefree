@@ -25,7 +25,7 @@
 // ctx: { city, L, W, S, N, glows, beacons, out, claim, clearUnder, ground, groundMax, wall, local } (js/world/toolbox/city/heroes.js)
 import * as THREE from '../../../../../vendor/three.js';
 import { MeshBuilder } from '../../core/mesh-builder.js';
-import { appendKit, placeAt } from '../kit-loader.js';
+import { appendKit, placeAt } from '../../city/kit-loader.js';
 import { ALTSTADT } from './altstadt-plans.js';
 import { FAR_M } from './gates.js';
 import { reliefFor } from './relief.js';

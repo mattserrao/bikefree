@@ -1,5 +1,5 @@
 """Osnabrück · town — work package C (docs/osnabrueck/AGENTS.md): the station quarter and the Altstadt's extras
-(models/osnabrueck/town.json, three authored LODs each), placed by js/world/toolbox/city/osnabrueck/town.js.
+(models/osnabrueck/town.json, three authored LODs each), placed by js/world/toolbox/landmarks/osnabrueck/town.js.
 
   os_town_hbf          Osnabrück Hauptbahnhof (1890-95, Friedrich Schultze; a two-level Turmbahnhof): the entrance hall
                        (14 × 28 m inside) under its gable to Theodor-Heuss-Platz — the great round-arched window with the

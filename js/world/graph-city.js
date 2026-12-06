@@ -42,7 +42,7 @@ import { makeUpstateTrees, fallVariant, pickVariant } from './toolbox/vegetation
 import { OldGrowth } from './toolbox/vegetation/old-growth.js';
 import { planParkPlanting } from './toolbox/vegetation/park-planting.js';
 import { profileY, ditchFits, ditchGeometry, DITCH_DESERT, culvertEnd, goldenrod, laceAndChicory, tallGrass, cattails, utilityPole, wires, scrubClump, sageClump, roadSign, delineator, mileMarker } from './toolbox/landscape/roadside-ny.js';
-import { CANAL, canalAt } from './toolbox/city/cny-landmarks.js';
+import { CANAL, canalAt } from './toolbox/landmarks/cny-landmarks.js';
 import { DESERT_COMMUNITIES, pickShrub, desertCommunity as desertCommunityOf } from './toolbox/vegetation/desert-communities.js';   // [plants phase 4]
 import { ROAD_LIFT } from './pose.js';
 

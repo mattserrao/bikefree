@@ -9,8 +9,8 @@ import * as THREE from '../../vendor/three.js';
 
 export async function buildGraphHeroes(world, json) {
   const [{ CityScene }, { buildHeroes }, { buildPghLandmarks }, { frameOf, orient }] = await Promise.all([import('./toolbox/city/city.js'), import('./toolbox/city/heroes.js'),
-    import('./toolbox/city/pgh-landmarks.js'), import('./toolbox/city/hero-geom.js')]);
-  (await import('./toolbox/city/cny-landmarks.js')).resetCanal();
+    import('./toolbox/landmarks/pgh-landmarks.js'), import('./toolbox/city/hero-geom.js')]);
+  (await import('./toolbox/landmarks/cny-landmarks.js')).resetCanal();
   (await import('./toolbox/structures/houses/house-engine.js')).CHIMNEYS.clear();
   const proj = world.proj;
   const host = Object.create(CityScene.prototype);
@@ -119,8 +119,8 @@ export async function buildGraphHeroes(world, json) {
   host._materials();
   // (Long Valley: its Blender kits, loaded before the landmarks are built — toolbox/city/kit-loader.js)
   if (json.kits?.length) { const { loadKits } = await import('./toolbox/city/kit-loader.js'); host.kits = await loadKits(host.qualityKey === 'low' ? json.kits.filter((k) => !/pillars/.test(k)) : json.kits); host.disposables.add(host.kits); }   // (Light: the pillars' hero meshes aren't fetched — its pillars are the cheap turned columns)
-  // (NYC's front row: the pre-war co-op kit appended to the park-facing shells — toolbox/city/nyc-frontrow.js)
-  if (world.profile.frontRow && host.kits && json.park?.outline) { const { makeFrontRow } = await import('./toolbox/city/nyc-frontrow.js'); host.frontRow = makeFrontRow(host, world.profile.frontRow, json.park.outline); }
+  // (NYC's front row: the pre-war co-op kit appended to the park-facing shells — toolbox/landmarks/nyc-frontrow.js)
+  if (world.profile.frontRow && host.kits && json.park?.outline) { const { makeFrontRow } = await import('./toolbox/landmarks/nyc-frontrow.js'); host.frontRow = makeFrontRow(host, world.profile.frontRow, json.park.outline); }
   // [visual rework] any catalogued model on any map: "place" in the heroes JSON (toolbox/city/kit-place.js, ASSETS.md)
   if (json.place?.length && host.kits) {
     const { placeKitAssets } = await import('./toolbox/city/kit-place.js');

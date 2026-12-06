@@ -107,7 +107,7 @@ test('the ticks the review named allocate nothing per animal or per frame (T13)'
     return src.slice(k, j + 1);
   };
   for (const [file, head] of [['life/forest-life.js', '  tick(time) {'], ['life/wildlife.js', '  tick(dt, camera) {'], ['life/coast-life.js', '  tick(dt, camera) {'],
-    ['city/pgh-landmarks.js', '    tick(time) {'], ['landscape/far-terrain.js', '  tick(camera, '], ['structures/subway.js', '  update(sub, rider, dt) {']]) {
+    ['landmarks/pgh-landmarks.js', '    tick(time) {'], ['landscape/far-terrain.js', '  tick(camera, '], ['structures/subway.js', '  update(sub, rider, dt) {']]) {
     const b = body(file, head);
     for (const bad of [/new THREE\./, /[^a-zA-Z_.]V\(/, /\.clone\(\)/, /\.map\(/, /\[\.\.\./]) assert.ok(!bad.test(b), `${file} ${head.trim()}: ${bad}`);
   }

@@ -1,6 +1,6 @@
 """Osnabrück · west (work package B of v2, docs/osnabrueck/AGENTS.md): the Blender kit of the Westerberg's fields, the
 Büdchen and the allotments — models/osnabrueck/west.json ("bikefree-scenery-1", three hand-made LODs each), placed by
-js/world/toolbox/city/osnabrueck/west.js. Sources: docs/osnabrueck/REFERENCES.md, "Fields, Westerberg and the university".
+js/world/toolbox/landmarks/osnabrueck/west.js. Sources: docs/osnabrueck/REFERENCES.md, "Fields, Westerberg and the university".
 
   os_west_hedge      a field hedgerow, 6 m along +Y: hawthorn, blackthorn and field maple in mid-October (olive, russet, a
                      dull gold), ~2.2 m high, lumpy — the Westerberg's fields are edged by them (OSM barrier=hedge)

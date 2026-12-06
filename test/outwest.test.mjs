@@ -71,7 +71,7 @@ test('Out West\'s heroes: the tunnel on US 89, Hoodoo Rim, the Arch Garden, Butt
 
 test('Out West\'s red rock and desert kit stay inside their triangle budget', async () => {
   const { RockBuilder } = await import('../js/world/toolbox/landscape/redrock.js');
-  const { outwestLandmarkModels } = await import('../js/world/toolbox/city/outwest-landmarks.js');   // (it parses: a slip there loses every landmark and the city)
+  const { outwestLandmarkModels } = await import('../js/world/toolbox/landmarks/outwest-landmarks.js');   // (it parses: a slip there loses every landmark and the city)
   assert.equal(typeof outwestLandmarkModels, 'function');
   const R = new RockBuilder(), flat = () => 0;
   for (let k = 0; k < 10; k++) R.hoodoo(k * 10, 0, 0, 20, 2.5, k + 1, flat);

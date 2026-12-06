@@ -48,14 +48,14 @@ import { readFileSync as rf } from 'node:fs';
 const src = (p) => rf(R(p), 'utf8');
 
 test('pass 3: the pillar rock reads the sheet ONCE (the dominant projection, the detail faded where two tie), not up to three times', () => {
-  const s = src('js/world/toolbox/city/longvalley/high.js');
+  const s = src('js/world/toolbox/landmarks/longvalley/high.js');
   const body = s.slice(s.indexOf('function pillarMaterial'), s.indexOf('function pillarImpostorMaterial'));
   assert.equal((body.match(/bfTrimReadCap\(/g) || []).length, 1);
   assert.match(body, /marg = smoothstep/);
 });
 
 test('pass 3: the instanced pillars: one InstancedMesh per archetype and LOD, LOD0 alone casts shadows, an impostor draw beyond the LOD2 range', () => {
-  const s = src('js/world/toolbox/city/longvalley/high.js');
+  const s = src('js/world/toolbox/landmarks/longvalley/high.js');
   assert.match(s, /new THREE\.InstancedMesh\(geo, mat, rs\.length\)/);
   assert.match(s, /im\.castShadow = lod === 0/);
   assert.ok(!/new THREE\.LOD\(\); lod\.name = 'Ponts du Ciel pillar'/.test(s));
@@ -82,6 +82,6 @@ test('pass 3: the facade shader lights windows only where asked (BK_NIGHT), and 
   const f = src('js/world/toolbox/structures/buildings/facade-material.js');
   assert.match(f, /#ifdef BK_NIGHT/); assert.match(f, /night \? \{ BK_NIGHT: '' \}/);
   assert.match(src('js/world/graph/kit-adapter.js'), /profile\?\.trims \? \(self\.host\.windowNight \|\| self\.host\.night\) : null/);
-  const h = src('js/world/toolbox/city/longvalley/horizon.js');
+  const h = src('js/world/toolbox/landmarks/longvalley/horizon.js');
   assert.match(h, /#include <colorspace_fragment>/); assert.match(h, /pow\(col \* uLum, vec3\(2\.2\)\)/);
 });

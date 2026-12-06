@@ -56,9 +56,9 @@ Recompute these with the snippet in `docs/osnabrueck/REVIEW.md` if the lap moves
    - The foot is at the origin and the scale is real.
    - Asset names are prefixed `os_<area>_…`, because names share one namespace.
    - Look at `tools/blender/longvalley/kitlib.py` and copy what you need into `tools/blender/osnabrueck/kitlib.py`. The first package to do so owns that file; the others import it and don't edit it.
-3. **Hero code** goes in `js/world/toolbox/city/osnabrueck/<area>.js`.
+3. **Hero code** goes in `js/world/toolbox/landmarks/osnabrueck/<area>.js`.
    - Each module exports `<area>Models(ctx)`, returning `{ os_<model>: (pos, h) => … }`.
-   - `js/world/toolbox/city/osnabrueck/index.js` merges them, and `heroes.js` calls it (the coordinator wires it once).
+   - `js/world/toolbox/landmarks/osnabrueck/index.js` merges them, and `heroes.js` calls it (the coordinator wires it once).
    - Anchor each one in the scene's `heroes` list (`{model, lat, lon, …}`). Use `claim` / `clearUnder` to hide the OSM footprints the hero replaces.
 4. **Budget:** the whole route at Balanced is ≤ 600 draw calls and ~2.5M triangles. Your area's share is on your brief. Merge into the shared builders (one draw call per material), and give far LODs a real triangle cut.
 5. **The checks** must be clean for your area before you report:

@@ -1,6 +1,6 @@
 """Osnabrück · art (v2 work package D, docs/osnabrueck/AGENTS.md): the public artworks and monuments beside the route,
 small, in one kit — models/osnabrueck/art.json ("bikefree-scenery-1", three LODs each, built at three levels of detail,
-not decimated), placed by js/world/toolbox/city/osnabrueck/art.js. Sources: docs/osnabrueck/REFERENCES.md, "Artworks on
+not decimated), placed by js/world/toolbox/landmarks/osnabrueck/art.js. Sources: docs/osnabrueck/REFERENCES.md, "Artworks on
 the route" (each from a photo; sizes from the published figures where there are any, else read off the photo against
 people and paving, and said so there).
 

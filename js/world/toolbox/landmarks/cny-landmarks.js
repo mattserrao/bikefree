@@ -1,6 +1,6 @@
 // CNY's landmarks (user, 22 Nov: "Generate a list of landmarks in CNY. Then, work through improving these"), each from
 // its real form on its OSM outline (tools/cny_heroes.py → routes/cities/cny-heroes.json): built by
-// js/world/toolbox/city/pgh-landmarks.js with the other landmark models (the same builders, materials and night glows).
+// js/world/toolbox/landmarks/pgh-landmarks.js with the other landmark models (the same builders, materials and night glows).
 //
 //   aqueduct     the Nine Mile Creek Aqueduct (1841): four 30 ft Roman arches of stone on piers, 144 ft, the timber trunk
 //                carrying the canal over the creek (restored 2009), the 12 ft towpath along its side with a rail
@@ -13,7 +13,7 @@
 //   firehouse    the Warners Volunteer Fire Department: the apparatus bays and a hose tower
 import * as THREE from '../../../../vendor/three.js';
 import { SKY_REFLECT } from '../atmosphere/sky-dome.js';
-import { V, centroid, scaleRing, orient, prism, cap, block, frameOf, makeFrame, lathe, gable, faceOut } from './hero-geom.js';
+import { V, centroid, scaleRing, orient, prism, cap, block, frameOf, makeFrame, lathe, gable, faceOut } from '../city/hero-geom.js';
 import { HASH_GLSL } from '../materials/glsl-noise.js';   // [review 27 Nov] the shared sin-free hash and value noise
 import { anchor } from '../core/shader-patch.js';   // [review 27 Nov] T8: a missing shader anchor throws
 
