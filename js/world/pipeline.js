@@ -6,6 +6,7 @@ import * as THREE from '../../vendor/three.js';
 import { PostFX, gradeFor, SHARPEN } from './toolbox/atmosphere/post.js';
 import { ReflectProbe, reflectOff } from './toolbox/atmosphere/reflect-probe.js';
 import { BLUE_T } from './toolbox/vegetation/blue-noise.js';
+import { snapShadowBox } from './render-core.js';
 
 const UA = globalThis.navigator?.userAgent || '';
 export const MOBILE_DEVICE = /iPhone|iPad|iPod|Android|Mobile/.test(UA) || (/Macintosh/.test(UA) && (globalThis.navigator?.maxTouchPoints || 0) > 1);
@@ -16,7 +17,7 @@ export const MOVING = /^(rider|pacer|Road rider|Highway traffic|Traffic|City tra
  *  little to see, and each mesh is a draw call. */
 export const MOVING_MAX_MESHES = 24;
 /** What the reflection capture leaves out: small near detail a ripple-broken reflection never shows, and the life. */
-export const CAPTURE_SKIP = /^(Ground cover|Street furniture|Home detail|Driveways|Car contact|Ditches|Wires|Storefronts|Verge|Lamps|Lamp glows|Parked|Road riders?|Sun beams|Ground mist|Chimney smoke|Birds|Drifting leaves|Spill|Mailbox|Fence|Figures|People|Pedestrians|Weeds|Flowers|Leaf litter|Roadside businesses|Benches|Signs|Grass|Crowd|Visitors|Park life|Forest life|Coast life|Highway traffic|Traffic|Placed|Old growth|Tufts|rider|pacer)/i;
+export const CAPTURE_SKIP = /^(Ground cover|Grass blades|Street furniture|Home detail|Driveways|Car contact|Ditches|Wires|Storefronts|Verge|Lamps|Lamp glows|Parked|Road riders?|Sun beams|Ground mist|Chimney smoke|Birds|Drifting leaves|Spill|Mailbox|Fence|Figures|People|Pedestrians|Weeds|Flowers|Leaf litter|Roadside businesses|Benches|Signs|Grass|Crowd|Visitors|Park life|Forest life|Coast life|Highway traffic|Traffic|Placed|Old growth|Tufts|rider|pacer)/i;
 
 /** The post tier a world draws with: 'high', 'balanced', or null (phones and Light: straight to the canvas). */
 export function postTierFor(world) {
@@ -35,6 +36,41 @@ export function shadowFor(key) {
   if (key === 'high') return { size: 4096, span: 60, radius: 2.2 };
   if (key === 'balanced') return { size: 2048, span: 40, radius: 1.5 };
   return { size: 1024, span: 35, radius: 0 };
+}
+
+/**
+ * [fidelity 2, item 7] A second, far cascade on High: the moving things' shadows (traffic, riders, people) out to
+ * ±span m, where the near box (shadowFor / the bake's dynamicSpan) gives way. A shadow-only light (black, so it adds
+ * no light of its own) whose map the baked-light patch reads for the sun past the near box's edge (baked-light.js,
+ * FAR_CASCADE_GLSL); the static world's far shadows are the bake's. Placed next to the sun, so it is shadow light 1.
+ */
+export const FAR_CASCADE = { high: { size: 2048, span: 160 } };
+const _farAt = new THREE.Vector3();
+export function farCascade(world, centre) {
+  const F = FAR_CASCADE[world.qualityKey], sun = world.sun;
+  let L = world._farSun;
+  if (!F || !sun?.parent || !world.baked || !world.renderer?.shadowMap?.enabled) {
+    if (L) { L.parent?.remove(L); L.target.parent?.remove(L.target); L.shadow.dispose(); world._farSun = null; }
+    return null;
+  }
+  if (!L) {
+    L = world._farSun = new THREE.DirectionalLight(0x000000, 0);
+    L.name = 'Sun far cascade'; L.castShadow = true;
+    L.shadow.mapSize.set(F.size, F.size);
+    const c = L.shadow.camera, sc = sun.shadow.camera;
+    Object.assign(c, { left: -F.span, right: F.span, top: F.span, bottom: -F.span, near: sc.near, far: sc.far }); c.updateProjectionMatrix();
+    const k = (F.span / F.size) / ((sc.right || 40) / (sun.shadow.mapSize.x || 2048));   // (its texels against the near box's)
+    L.shadow.bias = sun.shadow.bias * Math.min(k, 4); L.shadow.normalBias = sun.shadow.normalBias * Math.min(k, 4); L.shadow.radius = 1;
+    const P = sun.parent, i = P.children.indexOf(sun);
+    P.add(L); P.children.splice(P.children.indexOf(L), 1); P.children.splice(i + 1, 0, L);   // (right after the sun: the order three gives the shadow maps)
+    P.add(L.target);
+  }
+  const d = world.sunDir || _farAt.copy(sun.position).sub(sun.target.position).normalize();
+  const at = snapShadowBox(centre, d, F.span, F.size, _farAt.clone());
+  const dist = sun.position.distanceTo(sun.target.position) || 2000;
+  L.position.copy(at).addScaledVector(d, dist); L.target.position.copy(at); L.target.updateMatrixWorld();
+  L.shadow.needsUpdate = true;
+  return L;
 }
 
 /** The post pass for a world's tier (made, or remade when the tier changes), sized to the canvas. */
@@ -107,4 +143,4 @@ export function drawFrame(world, { time = 'midday', sky = {}, baseY = 0, overcas
 }
 
 /** The world's teardown: the post pass and the reflection capture. */
-export function disposeFrame(world) { world.post?.dispose(); world.post = null; world._probe?.dispose(); world._probe = null; reflectOff(); }
+export function disposeFrame(world) { world._farSun?.shadow.dispose(); world._farSun = null; world.post?.dispose(); world.post = null; world._probe?.dispose(); world._probe = null; reflectOff(); }

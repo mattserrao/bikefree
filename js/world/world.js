@@ -10,7 +10,7 @@ import { installEffects } from './toolbox/effects/index.js';   // [blocks]
 import { makeProjection, makeRouteIndex } from './geo.js';
 import { Terrain } from './terrain.js';
 import { Weather } from './toolbox/atmosphere/weather.js';
-import { drawFrame, postFor, shadowFor, disposeFrame } from './pipeline.js';   // [visual rework] the shared frame pipeline
+import { drawFrame, postFor, shadowFor, disposeFrame, farCascade } from './pipeline.js';   // [visual rework] the shared frame pipeline
 import { SkyEnvironment } from './toolbox/atmosphere/environment.js';
 import { corridorAlong } from './toolbox/vegetation/tree-engine.js';   // [test ride 28 Nov]   // [one lighting model] the sky as environment light, as on the graph maps
 import { Look, LOOKS } from './toolbox/atmosphere/look.js';
@@ -914,6 +914,7 @@ export class World {
     this.sun.target.position.copy(target);
     if (cam.right !== span) { Object.assign(cam, { left: -span, right: span, top: span, bottom: -span }); cam.updateProjectionMatrix(); }
     (this._shadowAt ||= new THREE.Vector3()).copy(target);
+    if (this.baked?.ready) farCascade(this, target);   // ([fidelity 2, item 7] High: the movers' shadows out to 160 m)
     this._shadowFrame = (this._shadowFrame || 0) + 1;
     if (!sm.enabled) return;
     sm.autoUpdate = false;

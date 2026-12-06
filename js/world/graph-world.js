@@ -29,7 +29,7 @@ import { RoadRiders } from './toolbox/life/road-riders.js';   // [gap 15] other 
 import { RoadsideCommerce } from './toolbox/city/roadside-commerce.js';   // [business pass] gas stations, fast food, strip malls
 import { FarTerrain } from './toolbox/landscape/far-terrain.js';   // [evidence 27 Nov] the land beyond the ground, out to ~45 km
 import { makeSkyDome } from './toolbox/atmosphere/sky-dome.js';
-import { drawFrame, postFor, postTierFor, shadowFor, disposeFrame } from './pipeline.js';   // [visual rework] the shared frame pipeline
+import { drawFrame, postFor, postTierFor, shadowFor, disposeFrame, farCascade } from './pipeline.js';   // [visual rework] the shared frame pipeline
 import { createRenderer, pixelRatioFor, QualityGovernor, GpuTimer, snapShadowBox, teardownWorld, cutoutsLast, HORIZON_LEVEL } from './render-core.js';
 import { PBR_HEX } from './toolbox/materials/pbr-sets.js';
 import { litMaterial } from './toolbox/materials/lit.js';
@@ -872,6 +872,7 @@ export class GraphWorld {
       // _placeShadows), not with the rider's every centimetre: the shadows' edges had shimmered as you rode
       const at = snapShadowBox(this.rider.group.position, this.sunDir, span, this.sun.shadow.mapSize.x, this._shadowAt ||= new THREE.Vector3());
       this.sun.position.copy(at).addScaledVector(this.sunDir, 2000); this.sun.target.position.copy(at);
+      farCascade(this, this.rider.group.position);   // ([fidelity 2, item 7] High: the movers' shadows out to 160 m)
       if ((this._frames % 120) === 7) this._treeShadows();
       if (this.baked.preparing) { this.perf?.end(performance.now()); return; }   // (nothing drawn behind the loader: the bake has the GPU)
     }
