@@ -4580,6 +4580,7 @@
     "js/world/toolbox/materials/graph-ground.js",
     "js/world/toolbox/materials/graph-road.js",
     "js/world/toolbox/materials/lv-trim.js",
+    "js/world/toolbox/materials/pbr-sets.js",
     "js/world/toolbox/materials/surfaces.js",
     "js/world/toolbox/packs/alps.js",
     "js/world/toolbox/packs/blender-kits.js",
@@ -4646,6 +4647,7 @@
     "js/world/toolbox/materials/graph-ground.js",
     "js/world/toolbox/materials/graph-road.js",
     "js/world/toolbox/materials/lv-trim.js",
+    "js/world/toolbox/materials/pbr-sets.js",
     "js/world/toolbox/materials/surfaces.js",
     "js/world/toolbox/packs/alps.js",
     "js/world/toolbox/packs/blender-kits.js",
@@ -6458,6 +6460,7 @@
    "exports": [
     "ROAD_PBR",
     "GROUND_PBR",
+    "ROCK_PBR",
     "PBR_HEX",
     "setPbrHex",
     "PBR_NORMAL_GLSL",

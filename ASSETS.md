@@ -578,7 +578,7 @@ Map-owned modules (built for one map; their pieces are still usable through thei
 | `materials/lv-trim.js` | `TRIM_CELLS` `trimId` `GLASS` `TILE_M` `N_CELLS` `TRIM` … | Toolbox: Long Valley's trim sheet (Project doc claude/long-valley-plan.md §4, built 4 Dec 2026; user: "full PBR texture sets |
 | `materials/night-glow.js` | `nightGlowShader` `withNightGlow` | Toolbox materials: the night glow, the one copy. A lit material's lamps, windows, lenses and signs come up after |
 | `materials/park-surfaces.js` | `makeParkMaterial` | Park surfaces: procedural ground materials drawn from world position (they never stretch, and run on from one |
-| `materials/pbr-sets.js` | `ROAD_PBR` `GROUND_PBR` `PBR_HEX` `setPbrHex` `PBR_NORMAL_GLSL` `roadSetFor` … | Toolbox: the PBR surface sets (fidelity plan, steps 3 and 5) — KTX2 textures (textures/ktx2, tools/build_textures.mjs) |
+| `materials/pbr-sets.js` | `ROAD_PBR` `GROUND_PBR` `ROCK_PBR` `PBR_HEX` `setPbrHex` `PBR_NORMAL_GLSL` … | Toolbox: the PBR surface sets (fidelity plan, steps 3 and 5) — KTX2 textures (textures/ktx2, tools/build_textures.mjs) |
 | `materials/road-look.js` | `ROAD_LOOK` `GROUND_LOOK` | [zwift-look] The road look's shared shader knobs (graph-world's road surface reads them; the roadLook effect sets |
 | `materials/road-surface.js` | `frenchMarkings` `DE_SURFACES` `germanMarkings` `germanShoulder` `decorateRoad` | Road surface: the road changes with the place and its condition instead of one asphalt from end to end. |
 | `materials/stonework.js` | `makeMasonryMaterial` `makeParapetGeometry` | Stonework: procedural rubble masonry for walls, parapets and portals, drawn from world position so it |

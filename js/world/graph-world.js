@@ -35,7 +35,7 @@ import { PBR_HEX } from './toolbox/materials/pbr-sets.js';
 import { litMaterial } from './toolbox/materials/lit.js';
 import { GroundCover } from './toolbox/landscape/ground-cover.js';
 import { grassMaterial } from './toolbox/landscape/grass-cards.js';
-import { loadPbrSets, ROAD_PBR, GROUND_PBR, roadSetFor } from './toolbox/materials/pbr-sets.js';
+import { loadPbrSets, ROAD_PBR, GROUND_PBR, ROCK_PBR, roadSetFor } from './toolbox/materials/pbr-sets.js';
 import { SkyEnvironment } from './toolbox/atmosphere/environment.js';
 import { resolveMapDefinition } from './toolbox/map-definition.js';
 import { SURFACE_SUN, loadSurfaceDetail } from './toolbox/materials/surface-detail.js';
@@ -431,9 +431,10 @@ export class GraphWorld {
     // [surfaces] the road's PBR set (KTX2: toolbox/materials/pbr-sets.js), near the camera; not on Phone
     if (this.qualityKey !== 'low') {
       const set = this.def.assets.textures.find((n) => n.startsWith('asphalt')) || roadSetFor(this.profile);
-      loadPbrSets(this.renderer, [set, 'turf']).then((t) => {
+      loadPbrSets(this.renderer, [set, 'turf', 'rock']).then((t) => {
         if (this.disposed) return;
         if (t[set]) { ROAD_PBR.albedo.value = t[set].albedo; ROAD_PBR.nra.value = t[set].nra; ROAD_PBR.on.value = 1; if (t[set].mean) ROAD_PBR.mean.value.copy(t[set].mean); }
+        if (t.rock) { ROCK_PBR.albedo.value = t.rock.albedo; ROCK_PBR.nra.value = t.rock.nra; ROCK_PBR.on.value = 1; if (t.rock.mean) ROCK_PBR.mean.value.copy(t.rock.mean); }   // [fidelity2] steep ground
         if (t.turf) { GROUND_PBR.albedo.value = t.turf.albedo; GROUND_PBR.nra.value = t.turf.nra; GROUND_PBR.on.value = 1; if (t.turf.mean) GROUND_PBR.mean.value.copy(t.turf.mean); }
       })
         .catch((e) => this.log('3d', `road textures: ${e.message}`, 'debug'));

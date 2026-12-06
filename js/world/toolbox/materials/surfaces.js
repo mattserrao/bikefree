@@ -5,6 +5,7 @@ import { patchShader, anchor } from '../core/shader-patch.js';   // [review 27 N
 import { vistaGroundGLSL, vistaCanopyGLSL } from '../atmosphere/vista.js';
 import { SURFACE, SURFACE_SUN, SURFACE_GLSL, SURFACE_A, SURFACE_A_ON } from './surface-detail.js';   // [suite]
 import { HASH_GLSL, TEX_NOISE_GLSL, NOISE_TEX, FBM_TEX_GLSL, fbmTexture } from './glsl-noise.js';
+import { PBR_GLSL, GROUND_PBR, ROCK_PBR, PBR_HEX } from './pbr-sets.js';   // [fidelity2] turf and rock near the camera on the route maps
 import { REFLECT as PREV, REFLECT_GLSL as SSR_GLSL } from '../atmosphere/reflect-probe.js';   // [visual rework] the cube capture (High) replaces the screen-space reflections   // [hh water] the lakes mirror last frame's picture (no second render)   // [review 27 Nov] the shared sin-free hash and value noise
 
 const FBM_FN = /* glsl */`
@@ -43,7 +44,7 @@ export function makeGroundMaterial(palette, config = {}, farUniform = null, cano
   // [osn-v2e] opts.fields { tex, box: (x0, z0, cell) }: the scene's fields drawn in their crops' rows (stylized-terrain.js
   // from the landscape's fieldRaster: scene `fields`); none: the shader is unchanged
   const fields = opts.fields || null;
-  material.customProgramCacheKey = () => `bf-ground-vista-${!!vk}-${!!vkCanopy}-${vkAttr}-${sd}-tn2${opts.noCut ? '-nocut' : ''}${litter ? '-litter' : ''}${fields ? '-fields' : ''}`;
+  material.customProgramCacheKey = () => `bf-ground-pbr2-vista-${!!vk}-${!!vkCanopy}-${vkAttr}-${sd}-tn2${opts.noCut ? '-nocut' : ''}${litter ? '-litter' : ''}${fields ? '-fields' : ''}`;
   // [subway] holes in the ground (a station's escalator shaft opening): up to 4 rectangles, each {a: (centre x, z,
   // along x, z), b: (half length, half width, on, 0)}, set by the kit that draws what is under them
   const holes = material.userData.holes = { a: { value: Array.from({ length: 4 }, () => new THREE.Vector4()) }, b: { value: Array.from({ length: 4 }, () => new THREE.Vector4()) } };
@@ -92,6 +93,8 @@ export function makeGroundMaterial(palette, config = {}, farUniform = null, cano
       shader.uniforms.bfSnowColor = { value: new THREE.Color(palette.snow || '#eef2f3') };
     }
     shader.uniforms.uTime = uniforms.uTime || { value: 0 };
+    // [fidelity2] the PBR turf and rock sets (pbr-sets.js; loaded by the world, neutral until then)
+    Object.assign(shader.uniforms, { uGPA: GROUND_PBR.albedo, uGPN: GROUND_PBR.nra, uGPOn: GROUND_PBR.on, uGPMean: GROUND_PBR.mean, uRPA: ROCK_PBR.albedo, uRPN: ROCK_PBR.nra, uRPOn: ROCK_PBR.on, uRPMean: ROCK_PBR.mean, bfPbrHex: PBR_HEX });
     shader.uniforms.bfCloud = uniforms.bfCloud || { value: new THREE.Vector4(0, 0, 0, 0) };
     shader.uniforms.bfWet = uniforms.bfWet || { value: 0 };
     if (sd) { shader.uniforms.uSurf = SURFACE; shader.uniforms.uSurfA = SURFACE_A; shader.uniforms.uSurfAOn = SURFACE_A_ON; shader.uniforms.uSurfSun = SURFACE_SUN; shader.fragmentShader = shader.fragmentShader.replace(anchor('#include <common>'), `#include <common>\n${SURFACE_GLSL}`); }
@@ -114,6 +117,9 @@ export function makeGroundMaterial(palette, config = {}, farUniform = null, cano
         uniform vec3 bfArgRed; uniform vec3 bfArgGreen; uniform vec3 bfSnowColor;
         #endif
         ${groundNoise}
+        ${PBR_GLSL}
+        uniform sampler2D uGPA, uGPN, uRPA, uRPN; uniform float uGPOn, uRPOn; uniform vec3 uGPMean, uRPMean;
+        float bfPw = 0.; vec3 bfPn = vec3(0., 0., 1.); float bfPr = 1.;
         ${vk ? vk.pars : ''}`)
       .replace(anchor('#include <clipping_planes_fragment>'), `#include <clipping_planes_fragment>
         #ifndef BF_NOCUT
@@ -353,6 +359,26 @@ export function makeGroundMaterial(palette, config = {}, farUniform = null, cano
           vec3 meanCol = vec3(.52, .3, .07);
           diffuseColor.rgb = mix(diffuseColor.rgb, mix(meanCol, leafCol, nearL), mix(amount * .55, leaf, nearL));
         }` : ''}
+        // [fidelity2] the surface itself near the camera (within ~70 m): the PBR turf on the gentle ground and the rock set
+        // on the steep, as a ratio to each set's mean so the map's own colours stay; their relief and roughness in the light
+        {
+          float bfPk = 1. - smoothstep(55., 90., bfDistance);
+          if (bfPk > 0.) {
+            float bfRockW = smoothstep(.25, .5, bfSl2) * uRPOn, bfTurfW = (1. - bfRockW) * uGPOn * (1. - bfSnow);
+            if (bfTurfW > .01) {
+              PbrSample t = pbrSurface(uGPA, uGPN, bp.xz / 2.5);
+              vec3 m = max(uGPMean.x >= 0. ? uGPMean : vec3(.25), vec3(.01));
+              diffuseColor.rgb *= mix(vec3(1.), clamp(t.albedo / m, .4, 2.), bfTurfW * bfPk * .95) * mix(1., t.ao, bfTurfW * bfPk * .9);
+              bfPn = t.normal; bfPr = t.roughness; bfPw = bfTurfW * bfPk * .8;
+            }
+            if (bfRockW > .01) {
+              PbrSample r = pbrSurface(uRPA, uRPN, bfFd / 3.2);
+              vec3 m = max(uRPMean.x >= 0. ? uRPMean : vec3(.3), vec3(.01));
+              diffuseColor.rgb *= mix(vec3(1.), clamp(r.albedo / m, .4, 2.), bfRockW * bfPk * .8) * mix(1., r.ao, bfRockW * bfPk * .8);
+              bfPn = normalize(mix(bfPn, r.normal, bfRockW)); bfPr = mix(bfPr, r.roughness, bfRockW); bfPw = max(bfPw, bfRockW * bfPk * .9);
+            }
+          }
+        }
         // weather: cloud shadows drifting over the hills, and damp ground in the rain
         float bfShadowC = 0.;
         if (bfCloud.y > .001) bfShadowC = smoothstep(.66 - bfCloud.x * .42, .74 - bfCloud.x * .42, bfFbm((bp.xz - bfCloud.zw * uTime * 9.) * .0011)) * bfCloud.y;   // ([perf] only with cloud shadows on)
@@ -372,7 +398,13 @@ export function makeGroundMaterial(palette, config = {}, farUniform = null, cano
         vec3 bfNw = normalize(abs(bfDet) * bfN - bfGradW * 2.2);
         vec3 bfNv = normalize((viewMatrix * vec4(bfNw, 0.)).xyz) * (gl_FrontFacing ? 1. : -1.);
         normal = normalize(normal + (bfNv - normalize((viewMatrix * vec4(bfN, 0.)).xyz) * (gl_FrontFacing ? 1. : -1.)) * step(.01, bfRk));
+      }
+      if (bfPw > 0.) {   // [fidelity2] the PBR sets' relief, in a frame laid on the surface
+        vec3 nw = normalize(bfN), tw = normalize(abs(nw.y) > .7 ? vec3(1., 0., 0.) - nw * nw.x : vec3(0., 1., 0.) - nw * nw.y), bw = cross(nw, tw);
+        vec3 pw = normalize(tw * bfPn.x + bw * bfPn.y + nw * bfPn.z);
+        normal = normalize(mix(normal, normalize((viewMatrix * vec4(pw, 0.)).xyz) * (gl_FrontFacing ? 1. : -1.), bfPw));
       }`);
+    shader.fragmentShader = shader.fragmentShader.replace(anchor('#include <roughnessmap_fragment>'), '#include <roughnessmap_fragment>\n      roughnessFactor = mix(roughnessFactor, bfPr, bfPw);');
     if (vk) {
       // vista kit: object shadows fade on steep faces (vkShadowK, set with the colour)
       const line = 'directLight.color *= ( directLight.visible && receiveShadow ) ? getShadow( directionalShadowMap[ i ], directionalLightShadow.shadowMapSize, directionalLightShadow.shadowIntensity, directionalLightShadow.shadowBias, directionalLightShadow.shadowRadius, vDirectionalShadowCoord[ i ] ) : 1.0;';

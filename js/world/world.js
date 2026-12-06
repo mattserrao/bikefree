@@ -221,7 +221,12 @@ export class World {
     const VIVID_ONLY = { saturation: 1, contrast: 0, lift: 0, warm: 0, sun: 1, sky: 1, neutral: { exposure: 1, saturation: 1 } };
     if (this.stylized && fx && !fx.grade) fx.grade = VIVID_ONLY;
     this.effects = this.stylized && fx ? installEffects(this, fx) : null;
-    if (this.suite) loadSurfaceDetail(this.renderer);   // [suite] the shared detail tile (ground, road)
+    if (this.suite) loadSurfaceDetail(this.renderer);
+    // [fidelity2] the turf and rock PBR sets on the ground near the camera (surfaces.js; not on Light)
+    if (this.stylized && this.qualityKey !== 'low') import('./toolbox/materials/pbr-sets.js').then(({ loadPbrSets, GROUND_PBR, ROCK_PBR }) => loadPbrSets(this.renderer, ['turf', 'rock']).then((t) => {
+      if (this.disposed) return;
+      for (const [k, U] of [['turf', GROUND_PBR], ['rock', ROCK_PBR]]) if (t[k]) { U.albedo.value = t[k].albedo; U.nra.value = t[k].nra; U.on.value = 1; if (t[k].mean) U.mean.value.copy(t[k].mean); }
+    })).catch((e) => console.warn(`ground textures: ${e.message}`));   // [suite] the shared detail tile (ground, road)
     // vista kit: faint outlines on the far ridges (with or without the cartoon look's near outlines)
     this.vista = this.stylized ? vistaConfig(route.scene) : null;
     const ridge = this.suite ? null : this.vista?.ridgeInk || null;   // ([suite] no ink: the common suite draws no outlines)
