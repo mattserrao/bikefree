@@ -9,7 +9,7 @@
 //   const C = cardArrays(); pushCard(C, centre, w, h, roll, upright, normal, u0, v0, colour) …; const g = cardGeometry(C)
 //   billboardLeaves(material)   patches a leaf material (and returns it); leafDepthMaterial(map) for its shadow
 import * as THREE from '../../../../vendor/three.js';
-import { anchor } from '../core/shader-patch.js';   // [review 27 Nov] T8: a missing shader anchor throws
+import { anchor, patchShader } from '../core/shader-patch.js';   // [review 27 Nov] T8: a missing shader anchor throws
 
 const CORNERS = [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]], UVS = [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]];
 
@@ -98,5 +98,11 @@ export function billboardLeaves(m) {
 
 /** The leaves' shadow: a depth material cut by the leaf texture, its cards opened to the light. */
 export function leafDepthMaterial(map) {
-  return billboardLeaves(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map, alphaTest: .45, side: THREE.DoubleSide }));
+  const m = billboardLeaves(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map, alphaTest: .45, side: THREE.DoubleSide }));
+  // [fidelity2] the leaf shape read 2.5 mip levels coarser for the shadow: a crown's shade as soft dapples, not a texel-fine
+  // lattice that aliased into a hatch on the road under the trees (Osnabrück, 6 Dec)
+  const prev = m.onBeforeCompile, prevKey = m.customProgramCacheKey?.() || '';
+  m.onBeforeCompile = (shader, r) => { prev?.call(m, shader, r); shader.fragmentShader = patchShader(shader.fragmentShader, '#include <map_fragment>', '#ifdef USE_MAP\n  diffuseColor *= texture2D( map, vMapUv, 2.5 );\n#endif', 'replace'); };
+  m.customProgramCacheKey = () => `${prevKey}|leafdepth-soft`;
+  return m;
 }

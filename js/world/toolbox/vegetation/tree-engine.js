@@ -92,7 +92,7 @@ const FT = .6;           // s: a swap's dissolve
 // (the road ridden, setCorridor) only the trees within CORRIDOR_M of it are grown models — every other tree stays its
 // card at any distance — and those swap well ahead (REACH × the near band), where a tree is small on screen; the
 // dissolve then happens far from the rider instead of in the foreground.
-const CORRIDOR_M = 20;   // ([tree-look 30 Nov] 14 → 20: the trees 25 % bigger — a crown over the road had stayed its magnified card; half as many trees, so about as many grown)
+const CORRIDOR_M = 30;   // ([fidelity2, user 6 Dec: "real 3D trees within ~30 m of the road"] 20 → 30)   // ([tree-look 30 Nov] 14 → 20: the trees 25 % bigger — a crown over the road had stayed its magnified card; half as many trees, so about as many grown)
 export const REACH = 2.4;
 /** [tree-depth 3 Dec] (sizeBands) a tree's near band × its height over the typical tree's, within these; and × the screen's. */
 const SIZE_K = [.55, 1.7], RES_K = [.8, 1.2];
@@ -241,10 +241,12 @@ export const CANOPY_LIFT = .03;
 export const LEAF_INK = { value: 0 };
 export const CANOPY_TRANS = .4;
 
-function leafMaterial(map, a2c = false, opaque = false) {
+function leafMaterial(map, a2c = false, opaque = false, taa = false) {
   // alpha to coverage: under MSAA the cut-out edges get the multisample's soft coverage, not a stair-stepped cut (only
   // with MSAA on — see hasMSAA; a plain alpha test without it, and in the impostor atlas's bake)
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, map, alphaTest: .45, alphaToCoverage: a2c, side: THREE.DoubleSide, roughness: .9 });
+  // ([fidelity2] tried: three's hashed alpha under the TAA — the grown crowns came out darker than their cards (the
+  //  hash opened them to their shaded insides), so the near leaves keep the cut; the cards take the stochastic edge)
   m.userData.teCrown = { value: 5 };
   const size = map.image?.width || 512;
   m.onBeforeCompile = (shader) => {
@@ -350,9 +352,13 @@ export class TreeEngine {
     // without MSAA (Light: every phone) the screen-door dissolves read as speckle round the trees' edges (user, 23 Nov:
     // "speckled tree edges"): far shorter there — a swap in 0.2 s, a new tile's cards in 0.35 s
     this.msaa = hasMSAA(renderer);
-    this.ft = this.msaa ? FT : .2; this.tileIn = this.msaa ? 1.5 : .35;
+    // [fidelity2] frames resolved by the TAA (desktops): the cards' edges and the swaps' dissolves stochastic in time, so
+    // the long, soft dissolves and edges come back without MSAA
+    this.taa = !this.msaa && !!renderer?.bfTAA;
+    this.ft = this.msaa || this.taa ? FT : .2; this.tileIn = this.msaa || this.taa ? 1.5 : .35;
+    if (this.taa) this.blue = true;
     const wood = (key) => engineMaterial((this.nearM && key === 'w0' ? withBarkDetail : (m) => m)(decorateTreeMaterial(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95 }), { uTime })), uTime, false, key, this.ft, this.blue);
-    const leaves = (key) => engineMaterial(leafMaterial(this.leafTexture, this.msaa), uTime, true, key, this.ft, this.blue);
+    const leaves = (key) => engineMaterial(leafMaterial(this.leafTexture, this.msaa, false, this.taa), uTime, true, key, this.ft, this.blue);
     this.mats = [{ wood: wood('w0'), leaves: leaves('l0') }, { wood: wood('w1'), leaves: leaves('l1') }];
     // [test ride 28 Nov] "trees redraw as different colours" at the near band's edge: measured on CNY (the same view
     // drawn all cards, then all grown models), a grown crown came out ~25 % brighter than its own photo card (sRGB,
@@ -429,7 +435,7 @@ export class TreeEngine {
     // coverage, at full size — and the colour and normals go smaller (COLOUR_SCALE): the silhouette is what reads
     // ("what the picture depends on is the depth and coverage, not the colour": SmartImposter's asset study)
     const shape = this.fitCells && this.depthCards && !mobile;
-    const sC = shape ? COLOUR_SCALE : 1;
+    const sC = shape ? (quality === 'high' ? .9 : COLOUR_SCALE) : 1;   // ([fidelity2] High's photos sharper: .75 → .9 of the shape's size)
     let W, H, cell, cols = 1, per = 1;
     if (this.fitCells) {
       // [tree-depth 3 Dec] (idea 1: "fit each tree's picture to its shape") each entry's frame as wide and tall as its

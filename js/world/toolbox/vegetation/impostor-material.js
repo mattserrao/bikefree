@@ -20,7 +20,7 @@ export const ANGLES = 12;
  * tile, offset per tree, in place of the screen-space hash) }.
  */
 export function impostorMaterial(atlas, rows, W, H, o) {
-  const A = o.angles || ANGLES, D = !!o.depthAtlas, B = !!o.blue, S = D && !!o.shapeFromDepth;
+  const A = o.angles || ANGLES, D = !!o.depthAtlas, B = !!o.blue || !!o.taa, S = D && !!o.shapeFromDepth;   // ([fidelity2] the TAA's stochastic edge reads the blue noise too)
   // ([tree-depth 3 Dec] S: the outline from the depth atlas's coverage, at full size — the colour photos smaller:
   //  tree-engine.js fitCells; ST: far cards in a dense stand shaded as a mass, from the canopy sky light's map; TF: the far
   //  forest thinned, each tree at its own distance)
@@ -179,7 +179,9 @@ export function impostorMaterial(atlas, rows, W, H, o) {
           //  the photo is magnified (mag), so the outline reads soft and round)
           float cov = clamp((c.a - .5) / max(fwidth(c.a) * (vGrade > .5 ? 2.5 : 1.8) + mag * .22, 1e-4) + .5, 0., 1.);
           if (cov <= 0.) discard;
-          ${o.msaa ? '' : `// no alpha to coverage (phones): a plain cut at half alpha. The card's faint edge texels, drawn solid with their
+          ${o.taa ? `// [fidelity2] under the TAA: the coverage as a hashed cut that moves every frame (BLUE_T) — the TAA averages it into
+          // the same soft silhouette alpha to coverage gave under MSAA, with no fixed stipple
+          if (cov < fract(teBN(.37) + .5)) discard;` : o.msaa ? '' : `// no alpha to coverage (phones): a plain cut at half alpha. The card's faint edge texels, drawn solid with their
           // colour un-premultiplied from a few levels of 8-bit, came out near white: the light halo round the trees.
           if (c.a < .5) discard;`}
           float teDz = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715))));
@@ -285,7 +287,7 @@ export function impostorMaterial(atlas, rows, W, H, o) {
   m.uniforms.uLeafInk = LEAF_INK;   // ([leaf ink] tree-engine.js: 0 rolls it back)
   m.alphaToCoverage = !!o.msaa;
   m.userData.cutout = true;   // ([render wave 3, S7] it discards: drawn after the solid scenery — render-core cutoutsLast)
-  m.customProgramCacheKey = () => `tree-engine-impostor-26-${o.ft}-${o.msaa ? 1 : 0}${A !== ANGLES ? `-a${A}` : ''}${D ? '-d' : ''}${B ? '-b' : ''}${S ? '-s' : ''}${ST ? `-st${ST}` : ''}${TF ? `-tf${TF.join('_')}` : ''}`;
+  m.customProgramCacheKey = () => `tree-engine-impostor-26-${o.ft}-${o.msaa ? 1 : 0}${A !== ANGLES ? `-a${A}` : ''}${o.taa ? '-taa' : ''}${D ? '-d' : ''}${B ? '-b' : ''}${S ? '-s' : ''}${ST ? `-st${ST}` : ''}${TF ? `-tf${TF.join('_')}` : ''}`;
   if (D) m.uniforms.uDepth = { value: o.depthAtlas.texture };
   if (ST) { m.uniforms.bfSkyTex = SKY_GAP.bfSkyTex; m.uniforms.bfSkyBox = SKY_GAP.bfSkyBox; }
   if (B) { BLUE.value ||= blueNoiseTexture(); m.uniforms.uBlue = BLUE; m.uniforms.uBlueT = BLUE_T; }
