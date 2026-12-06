@@ -3,7 +3,7 @@
 // water plane (the main level and each pool) gets it. Options: { ripple: 1 (strength), glint: 1, sky: 0.4 (the most of the sky it shows, at grazing angles) }.
 import * as THREE from '../../../../vendor/three.js';
 import { anchor } from '../core/shader-patch.js';
-import { PREV, SSR_GLSL } from '../atmosphere/post.js';   // [render wave 4] screen-space reflections (from the last frame)   // [review 27 Nov] T8: a missing shader anchor throws
+import { REFLECT as PREV, REFLECT_GLSL as SSR_GLSL } from '../atmosphere/reflect-probe.js';   // [visual rework] the cube capture (High) replaces the screen-space reflections   // [render wave 4] screen-space reflections (from the last frame)   // [review 27 Nov] T8: a missing shader anchor throws
 
 export const waterSurface = {
   install(world, opts = {}) {
@@ -21,7 +21,7 @@ export const waterSurface = {
       tReflect: { value: null }, uReflectMat: { value: new THREE.Matrix4() }, uReflectOn: { value: 0 },
       uWaterOn: { value: 1 },   // [review 27 Nov] dispose() switches the surface off here (see below)
     };
-    const R = planarReflection(world, m, U, opts);
+    const R = null;   // [visual rework] no planar reflection: the cube capture (atmosphere/reflect-probe.js) on High, the sky elsewhere
     // [review 27 Nov] The wrapper stays on the material for good: dispose() used to put back the onBeforeCompile and
     // cache key from before install, dropping the baked-light and look patches chained on after it (their WeakSets
     // never patch a material twice, so they were lost for good). Off is a uniform now; a second install on the same
@@ -112,131 +112,6 @@ vec2 bfWave(vec2 p, vec2 d, float k, float a, float c) { return d * (a * k * cos
   m.needsUpdate = true;
 }
 
-/**
- * [reflections] (user, 26 Nov — Zwift Ultra reflects the world in water): a mirrored camera renders the scene, water
- * hidden and clipped at the surface, into a reduced target; the water samples it projectively. High and Ultra on
- * laptops and desktops: Ultra every frame at half size, High every other frame at a third. Off on phones and lower.
- * [review 27 Nov] Clipped by the mirrored camera's own projection (an oblique near plane: obliqueNear), not by
- * renderer.clippingPlanes: in r187 numClippingPlanes is a program parameter, so the old pass made every lit material
- * switch program twice a frame (parameters and cache key rebuilt each time) and compiled a clipped twin of each on the
- * first reflected frame (not shader-warmed).
- */
-function planarReflection(world, waterMat, U, opts) {
-  const nav = globalThis.navigator, ua = nav?.userAgent || '';
-  const mobile = /iPhone|iPad|iPod|Android|Mobile/.test(ua) || (/Macintosh/.test(ua) && nav?.maxTouchPoints > 1);
-  const q = world.qualityKey;
-  if (opts.reflect === false || mobile || !(q === 'high' || q === 'ultra') || !world.renderer) return null;
-  // [perf wave A, #1] High every third frame (was every other), Ultra every other (was every frame): the reflection is
-  // ripple-broken and moves slowly — the frames between reuse the last one
-  const scale = q === 'ultra' ? .5 : .34, every = q === 'ultra' ? 2 : 3;
-  const rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: q === 'ultra' ? 4 : 2 });   // (MSAA: the trees' alpha-to-coverage edges resolve smooth)
-  rt.texture.generateMipmaps = false;
-  const cam = new THREE.PerspectiveCamera(), plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), clip = new THREE.Vector4();
-  const P = new THREE.Vector3(), N = new THREE.Vector3(0, 1, 0), view = new THREE.Vector3(), target = new THREE.Vector3(),
-    look = new THREE.Vector3(), rot = new THREE.Matrix4(), size = new THREE.Vector2();
-  const bias = new THREE.Matrix4().set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1);
-  let frame = 0, waters = [], found = -Infinity, clearCol = new THREE.Color(), small = [];
-  // [perf wave A, #1] what the mirror leaves out: the small near detail a ripple-broken reflection never shows (the
-  // ground cover, the verges' plants, yard props, driveways, wires, lamps, parked cars, the life on the roads, the air's
-  // particles). The reflection had drawn ~90 % of the frame again (CNY canal: 191 calls vs 207 for the view itself).
-  const SMALL = /^(Ground cover|Street furniture|Home detail|Driveways|Car contact|Ditches|Wires|Storefronts|Verge|Lamps|Lamp glows|Parked cars|Road riders|Sun beams|Ground mist|Chimney smoke|Birds|Drifting leaves|Spill|Mailbox|Fence|Figures|People|Pedestrians|Weeds|Flowers|Leaf litter|Roadside businesses|Benches|Signs)/i;
-  // [perf wave A, #1] water on screen: a few rays from the camera through the lower part of the view to the water's
-  // level — any landing within 1.5 km on water (the world's own test) turns the mirror on; none: no reflection drawn
-  // (it had been drawn whenever water was within 900 m, seen or not). Worlds without the test: always on.
-  const ray = new THREE.Vector3(), ndc = new THREE.Vector3();
-  const fr = new THREE.Frustum(), pm = new THREE.Matrix4(), wb = new THREE.Box3();
-  const waterSeen = (y) => {
-    const W = world, cam = world.camera, c = cam.position;
-    // a pool, a canal, a park lake (its own mesh): its box in the view, within 1.5 km
-    pm.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); fr.setFromProjectionMatrix(pm);
-    let big = false;
-    for (const w of waters) {
-      if (!w.visible) continue;
-      w.geometry.boundingBox || w.geometry.computeBoundingBox();
-      const b = w.geometry.boundingBox;
-      if (b.max.x - b.min.x > 3000) { big = true; continue; }
-      wb.copy(b).applyMatrix4(w.matrixWorld);
-      if (wb.distanceToPoint(c) < 1500 && fr.intersectsBox(wb)) return true;
-    }
-    if (!big) return false;
-    // the map-wide river plane (under the ground everywhere but the river): rays to it, the world's own water test
-    const test = W.city?.inWater ? (x, z) => W.city.inWater(x, z) : null;
-    if (!test) return true;
-    for (let i = 0; i < 9; i++) for (let j = 0; j < 6; j++) {
-      ndc.set(-1 + (i + .5) / 9 * 2, -1 + (j + .5) / 6 * 1.4, .5).unproject(cam);
-      ray.copy(ndc).sub(c).normalize();
-      if (ray.y > -1e-3) continue;
-      const t = (y - c.y) / ray.y; if (t <= 0 || t > 1500) continue;
-      if (test(c.x + ray.x * t, c.z + ray.z * t)) return true;
-    }
-    return false;
-  };   // [review 27 Nov] (-1 left the first 60 frames without a water list: no reflection on a ride's first ~2 s, nor in a still)
-  U.tReflect.value = rt.texture;
-  const surfaceY = () => {
-    // the water plane the camera is over or nearest (the river level, or a pool's)
-    if (frame - found > 60) { found = frame; waters = []; small = []; world.scene.traverse((o) => { if (o.isMesh && o.material === waterMat) waters.push(o); if (o.name && SMALL.test(o.name)) small.push(o); }); }
-    const c = world.camera.position; let best = null, bd = Infinity;
-    for (const w of waters) {
-      if (!w.visible) continue;
-      w.geometry.boundingBox || w.geometry.computeBoundingBox();
-      const b = w.geometry.boundingBox, wp = w.getWorldPosition(P);
-      const dx = Math.max(0, wp.x + b.min.x - c.x, c.x - wp.x - b.max.x), dz = Math.max(0, wp.z + b.min.z - c.z, c.z - wp.z - b.max.z);
-      // (a pool — a park lake — before the map-wide river plane under it: the big plane only where no pool is near)
-      const big = (b.max.x - b.min.x) > 3000, y = wp.y + b.max.y, d = Math.hypot(dx, dz) + (y > c.y ? 1e6 : 0) + (big ? 400 : 0);
-      if (d < bd) { bd = d; best = y; }
-    }
-    return bd < 900 ? best : null;
-  };
-  return {
-    tick(force = false) {
-      frame++;
-      const r = world.renderer, camera = world.camera;
-      if (!camera || (frame % every && !force)) return;
-      const y = surfaceY();
-      if (y == null) { U.uReflectOn.value = 0; return; }
-      camera.updateMatrixWorld();
-      if (!waterSeen(y)) return;   // (nothing on screen to mirror: the last picture kept for when it shows again)
-      r.getDrawingBufferSize(size);
-      const w = Math.max(16, Math.round(size.x * scale)), h = Math.max(16, Math.round(size.y * scale));
-      if (rt.width !== w || rt.height !== h) rt.setSize(w, h);
-      // the mirrored camera (three's Reflector: the eye and its look-at point reflected in the plane)
-      camera.updateMatrixWorld();
-      const reflY = y;
-      P.set(camera.position.x, reflY, camera.position.z);
-      view.copy(P).sub(camera.position);
-      if (view.dot(N) > 0) { U.uReflectOn.value = 0; return; }
-      view.reflect(N).negate().add(P);
-      rot.extractRotation(camera.matrixWorld);
-      look.set(0, 0, -1).applyMatrix4(rot).add(camera.position);
-      target.copy(P).sub(look).reflect(N).negate().add(P);
-      cam.position.copy(view);
-      cam.up.set(0, 1, 0).applyMatrix4(rot).reflect(N);
-      cam.lookAt(target);
-      cam.near = camera.near; cam.far = camera.far; cam.projectionMatrix.copy(camera.projectionMatrix);
-      // (the renderer recomputes a camera's projection from fov and aspect the first time it meets a reversed depth
-      //  buffer: flag it as the world camera is, so it keeps the oblique matrix)
-      cam._reversedDepth = camera.reversedDepth === true;
-      cam.updateMatrixWorld(); cam.matrixWorldInverse.copy(cam.matrixWorld).invert();
-      U.uReflectMat.value.copy(bias).multiply(cam.projectionMatrix).multiply(cam.matrixWorldInverse);
-      // everything below the surface clipped by the projection's near plane (2 cm under it)
-      plane.constant = -reflY + .02;
-      obliqueNear(cam.projectionMatrix, plane, cam.matrixWorldInverse, cam.reversedDepth, clip);
-      cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
-      // draw: the water hidden, no shadow-map refresh
-      const prevT = r.getRenderTarget(), prevAuto = r.shadowMap.autoUpdate, prevVis = waterMat.visible;
-      r.getClearColor(clearCol); const prevA = r.getClearAlpha();
-      waterMat.visible = false; r.shadowMap.autoUpdate = false;
-      const hid = []; for (const o of small) if (o.visible) { o.visible = false; hid.push(o); }
-      r.setRenderTarget(rt); r.setClearColor(0x000000, 0); r.clear();
-      r.render(world.scene, cam);
-      for (const o of hid) o.visible = true;
-      r.setRenderTarget(prevT); r.shadowMap.autoUpdate = prevAuto; waterMat.visible = prevVis;
-      r.setClearColor(clearCol, prevA);
-      U.uReflectOn.value = 1;
-    },
-    dispose() { rt.dispose(); U.tReflect.value = null; U.uReflectOn.value = 0; },
-  };
-}
 
 /**
  * [review 27 Nov] Makes the perspective projection P's near plane the world plane `plane` (what is on its normal's side

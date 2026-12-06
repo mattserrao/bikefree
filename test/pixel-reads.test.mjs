@@ -62,6 +62,6 @@ test('High/Ultra: two-sample hex tiling, the PBR mean as a uniform, relief in on
   assert.doesNotMatch(THREE.ShaderChunk.shadowmap_pars_fragment, /vogelDiskSample\( 4, 5, phi \)/);
   const { sh } = patched(false, { roughness: .2 });
   assert.match(sh.fragmentShader, /vec2 fab = bfDFG\( roughness, dotNV \);/);
-  assert.match(read('js/world/toolbox/atmosphere/post.js'), /if \(abs\(t1\.y - z\) < \.01 \* z \+ \.03\) return t1\.x;/);
+  assert.match(read('js/world/toolbox/atmosphere/post.js'), /if \(abs\(t1\.z - z\) < \.01 \* z \+ \.03\) return t1;/);   // ([visual rework] the AO's one-read upsample where depths agree)
   assert.match(read('js/world/toolbox/vegetation/impostor-material.js'), /float teDs = vKeep >= 1\. \? \.5 : teBN\(vTJ\);/);
 });

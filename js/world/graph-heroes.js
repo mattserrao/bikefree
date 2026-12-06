@@ -22,7 +22,7 @@ export async function buildGraphHeroes(world, json) {
   host.profile = world.profile;   // ([4 Dec] Long Valley's trim sheet: profile.trims)
   // (Long Valley's detail pass: the trim sheet's textures — one read a surface on Balanced and High, the full sets on Ultra, none on Light)
   let trimLib = null, trimHeld = false;   // ([4 Dec, pass 2] released again in dispose(): a tier switch or another map must not keep Ultra's two sets)
-  if (world.profile?.trims && host.qualityKey !== 'low' && world.renderer) { trimLib = await import('./toolbox/materials/lv-trim.js'); trimLib.loadTrimSheet(world.renderer, { ultra: host.qualityKey === 'ultra' }); trimHeld = true; }
+  if (world.profile?.trims && host.qualityKey !== 'low' && world.renderer) { trimLib = await import('./toolbox/materials/lv-trim.js'); trimLib.loadTrimSheet(world.renderer, { ultra: host.qualityKey === 'high' }); trimHeld = true; }
   host.route = { scene: { heroes: json.heroes.map((h) => ({ ...h })) }, dist: [0], turnIdx: 0 };   // (no views, overlooks or fountain: PGH has its own Point)
   host.D = { proj };
   host.waterMaterial = world.mats.water; host.waterTime = world.cloudTime;   // (the creeks' surfaces: the water effect's ripples and glints)

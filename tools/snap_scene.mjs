@@ -125,6 +125,10 @@ for (const shot of shots) {
       return rbd.apply(this, arguments);
     };
     // the app's own frame: with the post-processing chain where the scene has one (Big Sur)
+    // [visual rework] 15 frames first (counted apart): the TAA's history and the auto-exposure settle
+    const auto = w.renderer.info.autoReset, rbd2 = w.renderer.renderBufferDirect; w.renderer.renderBufferDirect = rbd;
+    for (let k = 0; k < 15; k++) { w.renderer.shadowMap.needsUpdate = true; if (w._render) w._render(); else w.renderer.render(w.scene, w.camera); }
+    w.renderer.renderBufferDirect = rbd2; w.renderer.info.reset(); w.renderer.info.autoReset = auto;
     w.renderer.shadowMap.needsUpdate = true;   // the ride redraws shadows only as needed
     if (w._render) w._render(); else w.renderer.render(w.scene, w.camera);
     // read the frame back in the same task as the render (nothing asynchronous before this line: see above)

@@ -42,7 +42,7 @@ export const trimUniforms = () => ({ uTsA: TRIM.albedo, uTsN: TRIM.nra, uTsOn: T
 /** The renderer the sheet was installed for (the hero reliefs load their atlas with it). */
 export const trimRenderer = () => rendererRef;
 let want = 'balanced', started = null, rendererRef = null, ultraP = null, albedoLoaded = false;
-const isUltra = (q) => q === 'ultra';
+const isUltra = (q) => q === 'high';   // [visual rework] Ultra folded into High: the full PBR set loads on High
 /** Load the atlas for this renderer (not on Light); the nra only on Ultra. */
 export function installTrimSheet(renderer, quality) {
   want = quality; rendererRef = renderer;

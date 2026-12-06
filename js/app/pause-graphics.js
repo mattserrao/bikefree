@@ -9,7 +9,7 @@ import { applyHudPrefs, world } from './ride-screen.js';
 
 const TIMES = [['auto', "Route's default"], ['morning', 'Morning'], ['midday', 'Midday'], ['golden', 'Golden hour'], ['night', 'Night']];
 const WEATHER = [['clear', 'Clear'], ['marine', 'Marine layer'], ['clouds', 'Clouds'], ['rain', 'Rain']];
-const QUALITY_LABEL = { low: 'Light', balanced: 'Balanced', high: 'High', ultra: 'Ultra' };
+const QUALITY_LABEL = { low: 'Light', balanced: 'Balanced', high: 'High' };
 
 function options(select, list, value) {
   select.replaceChildren(...list.map(([v, label]) => { const o = document.createElement('option'); o.value = v; o.textContent = label; return o; }));

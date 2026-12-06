@@ -1,7 +1,7 @@
 {
  "profile": {
   "preset": "upstate",
-  "light": "free",
+  "light": "golden-upstate",
   "season": "summer",
   "clouds": 0.4,
   "verge": "#7c9a4c",
@@ -107,7 +107,6 @@
     "note": "the Pic des Brumes (5 Dec): conifers with height, thinning to the tree line"
    }
   },
-  "dayCycle": "distance",
   "trims": "longvalley",
   "noCommerce": true,
   "gravelShoulder": [

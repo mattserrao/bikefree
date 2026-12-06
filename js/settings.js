@@ -70,7 +70,7 @@ export function loadSettings() {
     // 21 Nov: phones ride on Light scenery (no antialiasing, pixel ratio 1, the simpler shaders, a nearer horizon) — set
     // once, so a phone already saved on Balanced moves to Light; a choice made after that is kept
     if (!s.phoneQuality) { if (isPhone()) s.worldQuality = 'low'; s.phoneQuality = true; }
-    if (s.worldQuality === 'ultra' && isTouchDevice()) s.worldQuality = 'high';   // (Ultra is for laptops and desktops)
+    if (s.worldQuality === 'ultra') s.worldQuality = 'high';   // [visual rework, 6 Dec] Ultra folded into High (its PBR trims and look are High's now)
     // 23 Nov (user: "on mobile set default to off"): phones ride without the minimap — set once; turning it on is kept
     if (!s.phoneMap) { if (isPhone()) { if (s.minimap !== 'off') s.minimapView = s.minimap; s.minimap = 'off'; } s.phoneMap = true; }
     return s;

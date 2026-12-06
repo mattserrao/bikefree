@@ -40,6 +40,8 @@ for (const spec of args) {
     if (view) { const [back, up] = view.split(',').map(Number), r = w.rider.group.position, f = w._pose.flat; w.camera.position.set(r.x - f.x * back, r.y + up, r.z - f.z * back); w.camera.lookAt(r.x + f.x * back, r.y, r.z + f.z * back); }
     w.camera.updateMatrixWorld();
     if (w.forest) { w.forest._at = null; w.forest._lastRebuild = -99; w.forest.tick(w.camera); w.forest.impMat && (w.forest.impMat.uniforms.uNow.value = 1e9); }
+    // [visual rework] 15 frames first: the TAA's history and the auto-exposure settle (the first is the unresolved one)
+    for (let k = 0; k < 15; k++) w._draw();
     w.renderer.info.autoReset = false; w.renderer.info.reset();
     w._draw();
     const i = w.renderer.info.render, st = window.route.endlessRide.stateAt(w.p);

@@ -126,8 +126,8 @@ function startLoad(renderer, ultra, delayMs = 2500) {
  */
 export function setTrimTier(renderer, key, held) {
   if (key === 'low') { if (held) releaseTrim(); return false; }
-  if (!held) { users++; startLoad(renderer, key === 'ultra'); return true; }
-  startLoad(renderer, key === 'ultra');
+  if (!held) { users++; startLoad(renderer, key === 'high'); return true; }
+  startLoad(renderer, key === 'high');   // [visual rework] Ultra folded into High
   return true;
 }
 /** A world's disposal: the last user frees the sheet's textures and the shaders go back to plain (the next world loads its own tier). */
