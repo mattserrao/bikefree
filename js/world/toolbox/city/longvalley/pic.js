@@ -41,9 +41,10 @@ export function picModels(ctx) {
   const _m = new THREE.Matrix4(), _n3 = new THREE.Matrix3(), _v = new THREE.Vector3(), _nv = new THREE.Vector3();
 
   /** An alps-pack piece into S, its upward faces dusted with `snow` (0–1) — the snow on the boughs. */
-  const put = (name, x, y, z, yaw = 0, scale = 1, snow = 0, tint = 1) => {
+  const _st = new THREE.Matrix4();
+  const put = (name, x, y, z, yaw = 0, scale = 1, snow = 0, tint = 1, slim = 1) => {
     const g = alps()[name]; if (!g) return 0;
-    _m.copy(placeAt(x, y, z, yaw, scale)); _n3.getNormalMatrix(_m);
+    _m.copy(placeAt(x, y, z, yaw, scale)); if (slim !== 1) _m.multiply(_st.makeScale(slim, 1, slim)); _n3.getNormalMatrix(_m);
     const P = g.attributes.position, N = g.attributes.normal, Cc = g.attributes.color, base = S.count;
     for (let i = 0; i < P.count; i++) {
       _v.fromBufferAttribute(P, i).applyMatrix4(_m); _nv.fromBufferAttribute(N, i).applyMatrix3(_n3).normalize();
@@ -132,11 +133,11 @@ export function picModels(ctx) {
 
       // ---- the high country by the road: conifers dusted with snow, dwarf pine, bluffs, boulders, scree
       count('lv_pic mountain', () => {
-        let k = 0, bluffs = 0;
+        let k = 0, bluffs = 0, bands = 0;
         for (const e of edges) {
           const hw = wOf(e) / 2, n = e.x.length;
           for (let i = 2; i + 2 < n; i += 3) {
-            const y = e.ele[i]; if (y < 640 || inDeck(e, i)) continue;
+            const y = e.ele[i]; if (y < 300 || inDeck(e, i)) continue;
             const tl = Math.hypot(e.x[i + 1] - e.x[i - 1], e.z[i + 1] - e.z[i - 1]) || 1, tx = (e.x[i + 1] - e.x[i - 1]) / tl, tz = (e.z[i + 1] - e.z[i - 1]) / tl;
             const r1 = hash(k * 1.7 + 3), r2 = hash(k * 2.3 + 5), r3 = hash(k * 3.1 + 7), r4 = hash(k * 4.9 + 11); k++;
             // (the uphill side for the bluffs; trees either side)
@@ -146,10 +147,11 @@ export function picModels(ctx) {
             if (r2 < .55 && y > 900) {
               const o = hw + 7 + r3 * 38, x = e.x[i] + nx * o, z = e.z[i] + nz * o, g = H(x, z), sn = snowAt(g);
               if (offWay(x, z, 5) && !host.buildingNear?.(x, z, 4)) {
-                const yaw = r4 * TAU, near = o < 26;
+                const yaw = r4 * TAU, near = o < 40, slim = .68 + r1 * .22, tn = .88 + r2 * .24;   // ([6 Dec] slimmer, each its own shade, full models to 40 m)
                 if (g > 1380 || (g > 1240 && r4 < .6)) { put(r4 < .5 ? 'pinmugo0' : 'pinmugo1', x, g - .1, z, yaw, .9 + r3 * .5, sn * .9); put(r4 < .5 ? 'pinmugo1' : 'pinmugo0', x + 2.2, H(x + 2.2, z + 1) - .1, z + 1, yaw + 2, .7 + r1 * .4, sn * .9); }
-                else if (g > 1100) put(near ? `arolle${r4 < .5 ? 0 : 1}` : `arolle${r4 < .5 ? 0 : 1}-lod`, x, g - .2, z, yaw, .9 + r3 * .5, sn * .85);
-                else put(near ? `aspruce${Math.floor(r4 * 3)}` : `aspruce${Math.floor(r4 * 3)}-lod`, x, g - .3, z, yaw, .42 + r3 * .28, sn * .85);
+                else if (g > 1100) put(near ? `arolle${r4 < .5 ? 0 : 1}` : `arolle${r4 < .5 ? 0 : 1}-lod`, x, g - .2, z, yaw, .9 + r3 * .5, sn * .7, tn, slim + .1);
+                else if (r3 < .3) put(near ? 'afir0' : 'afir0-lod', x, g - .3, z, yaw, .45 + r1 * .25, sn * .7, tn, slim);
+                else put(near ? `aspruce${Math.floor(r4 * 3)}` : `aspruce${Math.floor(r4 * 3)}-lod`, x, g - .3, z, yaw, .42 + r3 * .28, sn * .7, tn, slim);
               }
             }
             // granite crags on the uphill side above ~850 m, every ~110 m: a cluster of one to three, jointed and
@@ -177,6 +179,30 @@ export function picModels(ctx) {
                 for (let j = 0; j < 3; j++) { const a = ang + j * 2.1 + r4, q = rr + 1.5 + j * 1.2; const bx = x + Math.cos(a) * q, bz = z + Math.sin(a) * q; if (offWay(bx, bz, 2.5)) put(j % 2 ? 'ascree0' : 'ascree1', bx, H(bx, bz) - .1, bz, a, 1.4 + hash(j + seed) * 1.4, sn * .7); }
               }
             }
+            // ([6 Dec] user: keep the hairpins, dress their steep slopes as cliffs) where the ground above the road
+            // climbs hard — the bank between two legs of a hairpin stack — a band of rock along it, every ~10 m: low
+            // crags long along the road, as tall as the bank allows, snow on their heads past the line, scree below
+            if (/Combe|Montée/.test(e.name) && bands < 900) {
+              const ux = -tz * up, uz = tx * up, g1 = H(e.x[i] + ux * (hw + 3), e.z[i] + uz * (hw + 3)), g2 = H(e.x[i] + ux * (hw + 15), e.z[i] + uz * (hw + 15));
+              const rise = (g2 - g1) / 12;
+              if (rise > .42) {
+                const o = hw + 5 + r2 * 4, x = e.x[i] + ux * o, z = e.z[i] + uz * o, g = H(x, z);
+                const rr = 3 + r1 * 2.5, hh = Math.min(11, Math.max(3, (g2 - g1) * (.45 + .35 * r4)));
+                if (offWay(x, z, rr + 2.5)) {
+                  const seed = k * 5.1 + 3, sn = snowAt(g + hh), ang = Math.atan2(tz, tx), R = new RockBuilder();
+                  const moss = y < 700 ? .35 : 0;
+                  R.lathe(x, g, z, [[rr, 0], [rr * .96, hh * .3], [rr * .82, hh * .6], [rr * .6, hh * .85], [rr * .2, hh]], 8, {
+                    seed, rough: .5, freq: .4, sink: 1.5, ground: H,
+                    rOf: (a, t) => (1 - .45 * Math.abs(Math.cos(a - ang))) * (1 + .2 * Math.sin(a * 3 + seed)) * (1 - .12 * Math.sin(t * 8 + seed)),
+                    colorAt: (t, yy, a) => GRANITE[Math.floor(hash(seed + Math.floor(yy / 1.4)) * 4)].clone().offsetHSL(0, 0, (hash(a * 7 + seed + yy) - .5) * .08)
+                      .lerp(C('#4f5a3a'), moss * (1 - t)).lerp(SNOW, sn * sstep(.55, .85, t)),
+                  });
+                  putRock(R, x, g + hh * .35, z);
+                  bands++;
+                  if (r3 < .5) { const bx = x - ux * (rr + 1), bz = z - uz * (rr + 1); if (offWay(bx, bz, 1.5)) put(r4 < .5 ? 'ascree0' : 'ascree1', bx, H(bx, bz) - .1, bz, ang, 1 + r1, sn * .7); }
+                }
+              }
+            }
             // gneiss boulders near the road, above ~750 m
             if (y > 750 && r4 < .18) {
               const o = hw + 4 + r2 * 16, x = e.x[i] + nx * o, z = e.z[i] + nz * o;
@@ -184,7 +210,7 @@ export function picModels(ctx) {
             }
           }
         }
-        tris['bluffs (crags)'] = bluffs;
+        tris['bluffs (crags)'] = bluffs; tris['rock bands'] = bands;
       });
 
       // ---- the villages: the alps pack's farm edge, the valley kit's fountain and cross
@@ -219,7 +245,7 @@ export function picModels(ctx) {
         host.addKeepOut?.(c.x, c.z, 9);
         // the standing stones: tall flat slabs in a ring, leaning a little, snow on their heads
         for (const [la, lo, a] of S_.stones || []) {
-          const q = local(la, lo), g = H(q.x, q.z), seed = a * 17, hh = 3 + hash(seed) * 2.4, face = a + Math.PI / 2, R = new RockBuilder();
+          const q = local(la, lo), g = H(q.x, q.z), seed = a * 17, hh = (3 + hash(seed) * 2.4) * 1.5, face = a + Math.PI / 2, R = new RockBuilder();
           R.lathe(q.x, g, q.z, [[1.05, 0], [1, hh * .35], [.9, hh * .7], [.62, hh * .93], [.2, hh]], 7, {
             seed, rough: .1, freq: .6, sink: .8, ground: H,
             rOf: (b) => 1 - .62 * Math.abs(Math.sin(b - face)),
@@ -250,6 +276,22 @@ export function picModels(ctx) {
         for (const e of edges) for (let i = 0; i < e.x.length; i++) { const d = Math.hypot(e.x[i] - f.x, e.z[i] - f.z); if (d < best) { best = d; fy = e.ele[i]; } }
         const yaw = Math.atan2(-dx / dl, -dz / dl);
         if (!appendKit(S, kitG('lv_kom'), placeAt(f.x, fy, f.z, yaw, 1))) { S.color('#f4f2ee'); S.box(f.x, fy + 5.4, f.z, 13, 1.6, .1, Math.atan2(-dz, dx) + Math.PI / 2); }
+        // ([6 Dec] by the line, so it's in the finish's picture: a tall summit cross on one side, a big cairn on the other)
+        {
+          const hw = 4.2, cx = f.x - dz / dl * (hw + 4), cz = f.z + dx / dl * (hw + 4), kx = f.x + dz / dl * (hw + 3.5), kz = f.z - dx / dl * (hw + 3.5);
+          if (offWay(cx, cz, 1.5)) { put('cross0', cx, H(cx, cz) - .1, cz, yaw + Math.PI / 2, 2.4, .5); host.addKeepOut?.(cx, cz, 2); }
+          if (offWay(kx, kz, 1.5)) {
+            let y = H(kx, kz) - .2;
+            for (let k = 0; k < 8; k++) {
+              const r = 1.7 - k * .19, h = .5 - k * .035, seed = kx + k * 5.3, R = new RockBuilder();
+              R.lathe(kx + (hash(seed) - .5) * .25, y, kz + (hash(seed + 1) - .5) * .25, [[r * .8, 0], [r, h * .45], [r * .8, h], [r * .2, h * 1.05]], 7, {
+                seed, rough: .05, freq: 1.2, colorAt: (t) => (k >= 6 && t > .4 ? SNOW.clone() : GRANITE[(k + 2) % 4].clone()),
+              });
+              putRock(R, kx, y + h * .4, kz); y += h * .92;
+            }
+            host.addKeepOut?.(kx, kz, 2.2);
+          }
+        }
         // the line on the road: a chequered strip across it
         setTrim(S, null);
         const nx = -dz / dl, nz = dx / dl;

@@ -26,7 +26,7 @@ const SNOW_GLSL = `
             // (the line wanders: drifts down the gullies, bare tongues up the spurs, a few metres of grain near)
             float y = vGW.y + (gwN(vGW.xz * .004) - .5) * 160. + (gwN(vGW.xz * .031) - .5) * 50. + (gwN(vGW.xz * .23) - .5) * 6.;
             // (soft thresholds, wandered by noise: the far ground's 24 m cells' normals made hard ones a checker)
-            float sl = slope + (gwN(vGW.xz * .013 + 2.) - .5) * .28;
+            float sl = slope + (gwN(vGW.xz * .013 + 2.) - .5) * .3 + (gwN(vGW.xz * .071 + 5.) - .5) * .16;   // ([6 Dec] a finer wander too: the cells' traces at the line)
             float rock = smoothstep(uSnow.z, uSnow.z + 180., y) * smoothstep(.22, .72, sl);
             vec3 rockC = pow(mix(vec3(.40, .39, .37), vec3(.56, .54, .51), gwN(vGW.xz * .07 + vec2(0., vGW.y * .06))), vec3(2.2));
             diffuseColor.rgb = mix(diffuseColor.rgb, rockC, rock * inb * .85);

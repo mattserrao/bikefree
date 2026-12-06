@@ -184,8 +184,9 @@ export class GraphTileBuilder {
           if (this.profile.roads === 'worn') t.spills.push({ a: ta, b: tb, o0, o1, s0: c0.s, s1: c1.s, half, sgn, surf: ext[k] === 5 || ext[k] === 6 ? ext[k] : 5 });
           // (over a pad — Bethesda's terrace, cut down below the drive — no embankment: the landmark's wall stands there)
           if (!(this.pads.length && (this._inPad(ta[0], ta[2]) || this._inPad(tb[0], tb[2])))) {
-          W.quad(out(p0, o0, 1.6, -0.9), out(p1, o1, 1.6, -0.9), tb, ta, verge, !flip);
-          W.quad(ta, tb, [tb[0], Math.min(tb[1], gb) - 1.5, tb[2]], [ta[0], Math.min(ta[1], ga) - 1.5, ta[2]], verge, flip);
+          const embC = this.snowedAt?.(p0[0], p0[2], p0[1]) ? snowV : verge;   // ([6 Dec] the embankment under the snow too: it was the green line)
+          W.quad(out(p0, o0, 1.6, -0.9), out(p1, o1, 1.6, -0.9), tb, ta, embC, !flip);
+          W.quad(ta, tb, [tb[0], Math.min(tb[1], gb) - 1.5, tb[2]], [ta[0], Math.min(ta[1], ga) - 1.5, ta[2]], embC, flip);
           }
           W.wall(p0, p1, -0.6, -0.01, side, flip);
         }

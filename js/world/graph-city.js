@@ -1387,8 +1387,10 @@ export class GraphCity {
         close();
         // utility poles along one side, every 40 m; wires to the next pole (drawn by the tile with this one)
         if (side !== poleSide || !struct) continue;
+        // ([6 Dec] profile.noPoles: a regex of road names with no utility poles — Long Valley's Pic des Brumes climb)
+        const noPoles = this.profile.noPoles && (this._noPolesRe ||= new RegExp(this.profile.noPoles)).test(e.name || '');
         const pole = (k) => {
-          if (k < 1 || k > e.n - 1 || e._deck?.[k]) return null;
+          if (noPoles || k < 1 || k > e.n - 1 || e._deck?.[k]) return null;
           const n = nAt(k), nx = n[0] * side, nz = n[1] * side, x = e.x[k] + nx * (half + 4.4), z = e.z[k] + nz * (half + 4.4);
           if (this.onRoad(x, z, 1) || this.host.buildingNear(x, z, 1.5) || this._drivewayNear(x, z, 1) || this.inWater(x, z) || this._railCovers(x, z, 1)) return null;
           const lc = this.landAt(x, z); if (lc === LAND.paved || lc === LAND.plaza || lc === LAND.building) return null;

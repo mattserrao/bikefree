@@ -75,7 +75,11 @@ def placements(road, ll, offset_line, LY):
     # of standing stones round it, cairns on the loop's edge; the KOM banner over the finish at the loop's far corner
     sx = (P_['summit'][0] + P_['summit_s'][0] + P_['summit_w'][0]) / 3
     sy = (P_['summit'][1] + P_['summit_s'][1] + P_['summit_w'][1]) / 3
-    ring = [ll(sx + 21 * math.cos(a), sy + 21 * math.sin(a)) + [round(a, 3)] for a in [k * math.tau / 9 + 0.3 for k in range(9)]]
+    # ([6 Dec] the tower drawn in toward the finish corner, so the line's shot has it: 45 % of the way from the line to
+    #  the loop's middle; the stones ringed round it)
+    tx_, ty_ = P_['summit'][0], P_['summit'][1]
+    sx, sy = tx_ + (sx - tx_) * .45, ty_ + (sy - ty_) * .45
+    ring = [ll(sx + 16 * math.cos(a), sy + 16 * math.sin(a)) + [round(a, 3)] for a in [k * math.tau / 9 + 0.3 for k in range(9)]]
     name, kind, surf, E_, es, ess = road('Boucle du Pic (est)')
     fx, fy, _ = E_[-1]; ex, ey, _ = E_[-3]
     cairns = []

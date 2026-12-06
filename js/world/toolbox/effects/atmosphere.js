@@ -25,7 +25,7 @@ export const atmosphere = {
     const rand = randomSequence(opts.seed ?? 9173);
     const on = (k) => (opts[k] ?? 1) > 0;
     const group = new THREE.Group(); group.name = 'Atmosphere'; world.scene.add(group);
-    const uTime = { value: 0 }, uCam = { value: new THREE.Vector3() }, uSun = { value: new THREE.Vector3(0, 1, 0) }, uSunCol = { value: new THREE.Color(1, .9, .7) };
+    const uTime = { value: 0 }, uCam = { value: new THREE.Vector3() }, uSun = { value: new THREE.Vector3(0, 1, 0) }, uSunCol = { value: new THREE.Color(1, .9, .7) }, uSnowK = { value: 0 };
     const parts = [];
 
     // ---------------------------------------------------------------- sun beams
@@ -204,15 +204,18 @@ export const atmosphere = {
       for (let i = 0; i < n; i++) { seed.set([rand(), rand(), rand(), rand()], i * 4); const c = tones[i % tones.length]; col.set([c.r, c.g, c.b], i * 3); }
       g.setAttribute('iS', new THREE.InstancedBufferAttribute(seed, 4)); g.setAttribute('iC', new THREE.InstancedBufferAttribute(col, 3)); g.instanceCount = n;
       const mat = new THREE.ShaderMaterial({
-        uniforms: { uTime, uCam, uSunCol, uNear: { value: opts.leafNear ?? 2.2 }, ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog) }, side: THREE.DoubleSide, fog: true,
+        uniforms: { uTime, uCam, uSunCol, uNear: { value: opts.leafNear ?? 2.2 }, uSnowK, ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog) }, side: THREE.DoubleSide, fog: true,
         vertexShader: /* glsl */`
-          attribute vec4 iS; attribute vec3 iC; uniform float uTime, uNear; uniform vec3 uCam;
-          varying vec3 vC; varying vec2 vUv;
+          attribute vec4 iS; attribute vec3 iC; uniform float uTime, uNear, uSnowK; uniform vec3 uCam;
+          varying vec3 vC; varying vec2 vUv; varying float vFlake;
           #include <fog_pars_vertex>
           void main() {
             // a 36 × 9 × 36 m box round the camera; each leaf falls ~0.7 m/s, drifts with the wind, wraps round the box
             vec3 box = vec3(36., 9., 36.);
-            float t = uTime * (.55 + iS.w * .35) + iS.x * 40.;
+            // ([6 Dec, Long Valley's Pic des Brumes] uSnowK 0–1, by the ground's snow under the camera: the leaves thin out
+            //  and some become snowflakes — smaller, white, round, falling a little faster and barely tumbling)
+            float flake = step(iS.y, uSnowK * .85), leafOn = (1. - flake) * step(uSnowK, iS.w);
+            float t = uTime * (.55 + iS.w * .35) * (1. + flake * .4) + iS.x * 40.;
             vec3 o = vec3(iS.x, 1. - fract(t / box.y), iS.z) * box;
             o.x += uTime * .9 + sin(t * 1.3 + iS.y * 9.) * .8; o.z += uTime * .3 + cos(t * 1.1 + iS.x * 7.) * .6;
             vec3 base = uCam - vec3(box.x * .5, 5.5, box.z * .5);
@@ -220,22 +223,24 @@ export const atmosphere = {
             vec3 c = base + o;
             // flutter: tumbling about two axes
             float a = t * (2.5 + iS.y * 3.), b = t * (1.7 + iS.z * 2.);
-            vec3 p = position * (.06 + iS.y * .05);
+            vec3 p = position * (.06 + iS.y * .05) * leafOn + position * (.035 + iS.z * .02) * flake;
+            a *= 1. - flake * .9; b *= 1. - flake * .9;
+            vFlake = flake;
             // ([nyc-alive, review fix 5: every map] opts.leafNear (2.2 m; NYC 3.5): a leaf this close to the camera shrinks away — one drifting past the lens had
             //  filled the frame as a big orange diamond at fence height, NYC's shot E)
             if (uNear > 0.) p *= smoothstep(uNear * .45, uNear, length(c - uCam));
             p = vec3(p.x * cos(a), p.y * cos(b) + p.x * sin(a) * .3, p.x * sin(a) + p.y * sin(b));
-            vC = iC; vUv = position.xy;
+            vC = mix(iC, vec3(.96, .97, 1.), flake); vUv = position.xy;
             vec4 mvPosition = viewMatrix * vec4(c + p, 1.);
             gl_Position = projectionMatrix * mvPosition;
             #include <fog_vertex>
           }`,
         fragmentShader: /* glsl */`
-          uniform vec3 uSunCol; varying vec3 vC; varying vec2 vUv;
+          uniform vec3 uSunCol; varying vec3 vC; varying vec2 vUv; varying float vFlake;
           #include <fog_pars_fragment>
           void main() {
-            if (abs(vUv.x) + abs(vUv.y) * 1.4 > .55) discard;   // a leaf's diamond
-            gl_FragColor = vec4(vC * (.55 + .45 * uSunCol), 1.);
+            if (vFlake > .5 ? length(vUv) > .5 : abs(vUv.x) + abs(vUv.y) * 1.4 > .55) discard;   // a flake's disc, a leaf's diamond
+            gl_FragColor = vec4(vC * (vFlake > .5 ? .75 + .25 * uSunCol : .55 + .45 * uSunCol), 1.);
             #include <colorspace_fragment>
             #include <fog_fragment>
           }`,
@@ -345,6 +350,13 @@ export const atmosphere = {
         const el = uSun.value.y;
         if (beams) beams.material.uniforms.uLow.value = THREE.MathUtils.smoothstep(el, -.02, .08) * (1 - THREE.MathUtils.smoothstep(el, .45, .7));
         if (!placedAt || placedAt.distanceTo(world.camera.position) > 35 || t - lastPlace > 20) place(t);
+        // ([6 Dec] the snowfall: by the snow lying under the camera — graph-world's profile.snow — eased in and out)
+        const sc = world._snowC ??= (world._snowCfg?.() || false);
+        if (sc) {
+          const c = world.camera.position, [x0, z0, x1, z1] = sc.box;
+          const k = c.x > x0 && c.x < x1 && c.z > z0 && c.z < z1 ? THREE.MathUtils.smoothstep(world.surfaceH?.(c.x, c.z) ?? c.y, sc.lineM - 60, sc.fullM) : 0;
+          uSnowK.value += (k - uSnowK.value) * .02;
+        }
       },
       setVisible(v) { group.visible = v; },
       dispose() { for (const m of parts) { m.geometry.dispose(); m.material.dispose(); } group.removeFromParent(); },
