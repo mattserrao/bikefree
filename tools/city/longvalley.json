@@ -78,7 +78,8 @@
    7600
   ],
   "corridorM": 800,
-  "marginM": 1200
+  "marginM": 1200,
+  "lines": "longvalley-area-lines.json"
  },
  "corridorM": 0,
  "roads": {
@@ -131,7 +132,10 @@
  },
  "keepNamedJoints": [
   "Pavé des Moulins",
-  "Rue des Remparts"
+  "Rue des Remparts",
+  "Boucle du Pic (est)",
+  "Boucle du Pic (nord)",
+  "Boucle du Pic (ouest)"
  ],
  "widthByName": {
   "Pavé des Moulins": 4.5,
@@ -181,7 +185,7 @@
   -4.0,
   44.0
  ],
- "maxTunnelM": 400,
+ "maxTunnelM": 600,
  "waterLevelM": 0.0,
  "pools": [
   {

@@ -195,7 +195,7 @@ export class GraphCity {
     }
     host.index = { xs: Float64Array.from(xs), zs: Float64Array.from(zs), nearest: () => null };
     this.kitStreets = makeStreetIndex(lines);
-    this.kitScene = { ...host.route.scene, buildingKit: { ...KIT_CFG, styles: KIT_STYLES[world.json?.id] || world.profile?.buildingStyles || KIT_CFG.styles } };   // (Kanab 26 Nov: a map's own profile styles before Pittsburgh's)
+    this.kitScene = { ...host.route.scene, buildingKit: { ...KIT_CFG, styles: (KIT_STYLES[world.json?.id] || world.profile?.buildingStyles || KIT_CFG.styles).map((st) => (st.near ? { ...st, near: st.near.map(([la, lo, r]) => ({ ...world.proj.toLocal(la, lo), r })) } : st)) } };   // ([5 Dec] a style's "near" circles: local)   // (Kanab 26 Nov: a map's own profile styles before Pittsburgh's)
     this.kit = this._kitAdapter();
     host.buildingKit = this.kit;
     this._materials();

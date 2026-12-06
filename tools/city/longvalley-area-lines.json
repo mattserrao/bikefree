@@ -1,0 +1,58 @@
+{
+ "note": "Long Valley's corridor lines (user, 5 Dec 2026: the summit route out of Kerbrume \u2014 valley, villages, cols, the Tunnel des Neiges and the summit loop): the area is the circle plus area.corridorM either side of each line. Authored, fictional.",
+ "lines": [
+  {
+   "name": "Route du Pic",
+   "pts": [
+    [
+     44.356993,
+     -3.446028
+    ],
+    [
+     44.362421,
+     -3.441007
+    ],
+    [
+     44.366944,
+     -3.432849
+    ],
+    [
+     44.371015,
+     -3.427828
+    ],
+    [
+     44.373277,
+     -3.410883
+    ],
+    [
+     44.372191,
+     -3.395821
+    ],
+    [
+     44.367849,
+     -3.389546
+    ],
+    [
+     44.364049,
+     -3.383897
+    ],
+    [
+     44.364411,
+     -3.370718
+    ],
+    [
+     44.36812,
+     -3.365447
+    ],
+    [
+     44.371739,
+     -3.360928
+    ],
+    [
+     44.373548,
+     -3.359673
+    ]
+   ]
+  }
+ ]
+}

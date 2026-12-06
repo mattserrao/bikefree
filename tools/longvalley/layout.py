@@ -209,7 +209,64 @@ KB_KEEP = [p['ring'] for p in KB_PADS] + [
     [(1455, 2349), (1605, 2349), (1605, 2385), (1455, 2385)],      # the gable row
 ]
 
-ROADS = LOOP + SHORTCUTS + TOWN + RING + KERBRUME
+def _switchbacks(x0, x1, y0, y1, n):
+    """Hairpin legs across the slope between x0 and x1, alternately, climbing from y0 to y1 (either way: north or south)
+    with n semicircle hairpins (radius |y1 - y0| / n / 2) out past the legs' ends. Control points with z None: the climb
+    runs at one grade between the stack's ends."""
+    pts, dy = [], (y1 - y0) / n
+    for k in range(n + 1):
+        y = y0 + k * dy
+        a, b = (x0, x1) if k % 2 == 0 else (x1, x0)
+        pts.append((a, y, None)); pts.append((b, y, None))
+        if k < n:
+            r, side = dy / 2, (1 if b > a else -1)
+            for i in range(1, 8):
+                t = math.pi * i / 8
+                pts.append((b + side * abs(r) * math.sin(t), y + r - r * math.cos(t), None))
+    return pts
+
+
+# Route du Pic des Brumes (user, 5 Dec 2026: "a Skyrim inspired map … start in Kerbrume, leave out towards a valley, then
+# head towards a mountain … villages, gradually more alpine … snowy, rugged rocks, pine trees, snow banks and bluffs …
+# switchbacks then flats, a tunnel flat relax section … a climb to a summit peak"; revised to 25–30 km; Project doc
+# claude/long-valley-pic.md): from the canal junction by Kerbrume up la Brume's valley (Saint-Aubin, Valbrume), the Combe
+# de Fer's hairpins, the Plateau des Granges and the Tunnel des Neiges, the Haut-Col's hairpins into the snow, the snowy
+# ledge, the summit's hairpins and the loop round the top (two halves: a rider can turn round there and descend).
+PIC = {
+    'valbrume': (4700, 6900, 215),
+    'granges': (5750, 7850, 650),
+    'col_foot': (8300, 7980, 700),
+    'col': (9250, 7080, 1120),
+    'ledge_end': (10300, 7120, 1180),
+    'summit_s': (11080, 7930, 1540),    # the top of the climb: the loop leaves and comes back here
+    'summit': (11180, 8130, 1550),      # the loop's far side: the summit finish
+    'summit_w': (11040, 8100, 1548),    # the loop's west corner
+}
+PIC_ROADS = [
+    ('Route de la Brume', 'tertiary', 'asphalt',
+     [J['canal_w'], (3000, 3700, 35), (3850, 4400, 72), (3990, 4750, 85), (4070, 4900, 90), (4150, 5300, 110), (4300, 6300, 170),
+      PIC['valbrume']], [(2.85, 4.15, 'bridge', 'Pont de Saint-Aubin')]),
+    ('Combe de Fer', 'tertiary', 'asphalt',
+     [PIC['valbrume'], (4950, 7000, None)] + _switchbacks(5050, 5650, 7050, 7750, 8) + [PIC['granges']], []),
+    ('Route des Granges', 'tertiary', 'asphalt',
+     [PIC['granges'], (6500, 8030, 665), (7100, 8100, 672), (7700, 8060, 690), PIC['col_foot']],
+     [(3.08, 3.92, 'tunnel', 'Tunnel des Neiges')]),
+    ('Montée du Haut-Col', 'tertiary', 'asphalt',
+     [PIC['col_foot'], (8450, 7920, None)] + _switchbacks(8550, 9100, 7850, 7150, 8) + [PIC['col']], []),
+    ('Corniche des Neiges', 'tertiary', 'asphalt', [PIC['col'], (9800, 7020, 1150), PIC['ledge_end']], []),
+    ('Montée du Pic', 'tertiary', 'asphalt',
+     [PIC['ledge_end'], (10420, 7200, None)] + _switchbacks(10500, 10950, 7250, 7810, 8) + [(11010, 7880, None), PIC['summit_s']], []),
+    # (the loop in three named pieces: two ways between the same two nodes would be one too many for the graph's builder
+    #  — it keeps one of a pair of near-equal parallel ways)
+    ('Boucle du Pic (est)', 'residential', 'asphalt', [PIC['summit_s'], (11200, 8000, 1546), PIC['summit']], []),
+    ('Boucle du Pic (nord)', 'residential', 'asphalt', [PIC['summit'], (11110, 8165, 1549), PIC['summit_w']], []),
+    ('Boucle du Pic (ouest)', 'residential', 'asphalt', [PIC['summit_w'], (11030, 8000, 1543), PIC['summit_s']], []),
+]
+# the massif the route climbs into (world.py: its peaks and ridges rise here, the summit kept the top of its own knoll;
+# the snow cover's box: graph-world.js profile.snow)
+PIC_MASSIF = [(4600, 6600), (9000, 6300), (12600, 6300), (14500, 8000), (14500, 9500), (4600, 9500)]
+
+ROADS = LOOP + SHORTCUTS + TOWN + RING + KERBRUME + PIC_ROADS
 
 
 def catmull(pts, step=5.0):

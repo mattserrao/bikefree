@@ -201,6 +201,16 @@ def landforms():
     # (the cliff and headland roads run along a slope, not up a valley of their own: their hills only on the land side,
     #  and low — the sea side falls away)
     hill *= np.where(near_coast, 0.12 * smoothstep(250, 600, dsea), 1.0)
+    # (the Pic des Brumes' massif, 5 Dec: ridged peaks rising away from the route in the north-east, higher toward the box's
+    #  north edge (the box itself unchanged: user, 5 Dec); the summit kept the top of its own knoll: no hill or peak within ~400 m of it,
+    #  rising again past ~1.3 km)
+    pm = ndimage.gaussian_filter(poly_mask(LY.PIC_MASSIF).astype(float), 25)
+    sx, sy = (LY.PIC['summit'][0] + LY.PIC['summit_s'][0]) / 2, (LY.PIC['summit'][1] + LY.PIC['summit_s'][1]) / 2
+    keep_top = smoothstep(400, 1300, np.hypot(XX - sx, YY - sy))
+    amp = np.interp(YY, [6300, 8000, 9500], [250, 650, 950]) * (0.55 + 0.75 * np.clip(ridged, 0, 1)) * (0.8 + 0.4 * n1)
+    mtn = pm * amp * (1 - np.exp(-(np.maximum(0, droad - 12) / 380) ** 1.4))
+    mtn *= 1 - smoothstep(8700, 9450, YY)   # (down to the land's own height at the box's edge: no wall against the far ring)
+    hill = hill * (1 - pm * (1 - keep_top)) + mtn * keep_top
     H = M + hill + 6 * n2 * smoothstep(20, 80, droad)
     # the cliffs: a face from the cliff top down to the sea floor within ~35 m
     face = cliffy & ~sea & (dsea < 40)
@@ -347,6 +357,12 @@ def landcover(G, sea, dsea, S):
     basin = poly_mask(LY.BASIN)
     L[basin & (n > 0.15)] = 10
     L[basin & (n <= 0.15)] = 60
+    # the Pic des Brumes' massif (5 Dec): spruce woods from the valley to the treeline (~1,050 m, wandering), alpine turf
+    # and bare rock above it (the snow is drawn over them by height: js/world/toolbox/materials/lv-snow.js)
+    pmk = poly_mask(LY.PIC_MASSIF) | ((XX > 3500) & (YY > 5200))
+    L[pmk & (G > 120) & (G < 1050 + 90 * n) & ((n > -0.15) | (slope > 0.3))] = 10
+    L[pmk & (G >= 1050 + 90 * n)] = 30
+    L[pmk & (slope > 0.9)] = 60
     # towns
     for poly in TOWNS.values(): L[poly_mask(poly)] = 50
     L[sea] = 80
@@ -360,6 +376,9 @@ TOWNS = {
     'Pommeraye': [(7950, 3550), (8650, 3600), (8650, 4000), (7950, 3950)],
     'Vignes-Hautes': [(5250, -3350), (5800, -3350), (5800, -2900), (5250, -2900)],
     'Kerbrume': LY.KERBRUME_TOWN,
+    'Saint-Aubin': [(3700, 4150), (4150, 4250), (4300, 5450), (3900, 5400)],
+    'Valbrume': [(4100, 6050), (4550, 6100), (4900, 6950), (4450, 7050), (4100, 6650)],
+    'Les Granges': [(6300, 7900), (7350, 7950), (7350, 8250), (6300, 8200)],
 }
 
 
@@ -457,6 +476,19 @@ def buildings(S):
     along('Quai de la Brume', 0.05, 0.9, 1, 6.5, (8, 11), 11, 'house', [3, 4])
     along('Rue des Halles', 0.2, 0.95, 1, 7.5, (8, 12), 11, 'house', [2, 3, 3])
     along('Rue des Halles', 0.12, 0.95, -1, 7.5, (8, 12), 11, 'house', [2, 3])
+    # the Pic des Brumes' villages (5 Dec): Saint-Aubin's stone houses either side of the valley road, Valbrume's and Les
+    # Granges' chalets (profile buildingStyles: the Oisans style near them), a few barns
+    along('Route de la Brume', 0.45, 0.63, 1, 7.5, (9, 14), 11, 'house', [2, 2, 3])
+    along('Route de la Brume', 0.47, 0.62, -1, 7.5, (10, 15), 11, 'house', [2, 3])
+    along('Route de la Brume', 0.84, 0.99, 1, 8, (11, 17), 12, 'house', [2, 3])
+    along('Route de la Brume', 0.86, 0.99, -1, 8, (12, 18), 12, 'house', [2, 2])
+    along('Route des Granges', 0.2, 0.55, 1, 9, (14, 24), 13, 'house', [2, 2, 3])
+    along('Route des Granges', 0.24, 0.5, -1, 9, (15, 26), 13, 'house', [2])
+    for (fx, fy) in [(3500, 4900), (4700, 5700), (5000, 6400), (6900, 8350), (7300, 7800)]:
+        a = r.uniform(0, math.pi)
+        dmin, _ = T.query((fx, fy))
+        if dmin < 25: continue
+        out.append({'ring': rect(fx, fy, 22, 13, a), 'tags': {'building': 'barn', 'building:levels': '1'}})
     # farms in Valley A and B: a farmhouse and a barn, 50–120 m off the road
     for (fx, fy) in [(2900, 3420), (4900, 3400), (5400, 2950), (6850, 3150), (7400, 4200), (1400, 3200), (9050, -2500), (7800, -3250), (4600, -2850), (3000, -2900), (1300, -2150)]:
         a = r.uniform(0, math.pi)
