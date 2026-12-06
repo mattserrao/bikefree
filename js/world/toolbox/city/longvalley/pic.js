@@ -89,8 +89,8 @@ export function picModels(ctx) {
               if (i > 0) s += Math.hypot(e.x[i] - e.x[i - 1], e.z[i] - e.z[i - 1]);
               const a = e.x[Math.max(0, i - 1)], b = e.z[Math.max(0, i - 1)], c = e.x[Math.min(n - 1, i + 1)], d = e.z[Math.min(n - 1, i + 1)];
               const tl = Math.hypot(c - a, d - b) || 1, tx = (c - a) / tl, tz = (d - b) / tl, nx = -tz * sd, nz = tx * sd;
-              const y = e.ele[i], sn = snowAt(y);
-              const ok = sn > .02 && !inDeck(e, i) && (L.wayDist ? L.wayDist(e.x[i] + nx * (hw + 1.6), e.z[i] + nz * (hw + 1.6), 3) > .9 : true);
+              const y = e.ele[i], sn = sstep(line + 20, full + 60, y);   // (banks only where the ground's snow lies whole: at its ragged line they read as a white kerb)
+              const ok = sn > .15 && !inDeck(e, i) && (L.wayDist ? L.wayDist(e.x[i] + nx * (hw + 1.6), e.z[i] + nz * (hw + 1.6), 3) > .9 : true);
               if (!ok) { prev = null; continue; }
               if (prev && s - prev.s < 4.5) continue;
               // the bank's section: on the road's edge, up to its crest, down onto the verge
