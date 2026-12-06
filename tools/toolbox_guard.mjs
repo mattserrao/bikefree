@@ -22,12 +22,11 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 // Active routes get several spots and conditions; deprecated and rough-draft routes get one, to show they still build.
 export const GUARD_SHOTS = {
-  route28: ['route28@1200', 'route28@10650', 'route28@15200', 'route28@19050:morning:fall'],
   bigsur: ['bigsur@2100', 'bigsur@15420', 'bigsur@24000:golden:marine'],
   goingtothesun: ['goingtothesun@6000', 'goingtothesun@30000', 'goingtothesun@47200', 'goingtothesun@60000:clouds'],
   pittsburgh: ['pittsburgh@1500', 'pittsburgh@8000', 'pittsburgh@13100:golden'],
-  zion: ['zion@2500', 'zion@6700'],
-  yosemite: ['yosemite@7610'],
+  hetchhetchy: ['hetchhetchy@2000', 'hetchhetchy@9000'],
+  osnabrueck: ['osnabrueck@1500'],
   alpedhuez: ['alpedhuez@24480', 'alpedhuez@98300', 'alpedhuez@120800', 'alpedhuez@126700'],
 };
 

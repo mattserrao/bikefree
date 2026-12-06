@@ -87,18 +87,18 @@ const CHROME = findChrome();
 test('guard record of one scene gives a non-blank still (Chrome)', { skip: (!CHROME && 'no Chrome') || (process.env.BF_SKIP_BROWSER && 'BF_SKIP_BROWSER'), timeout: 300000 }, () => {
   const d = mkdtempSync(join(tmpdir(), 'bf-guard-'));
   try {
-    const r = spawnSync(process.execPath, [join(ROOT, 'tools/toolbox_guard.mjs'), 'record', d, 'yosemite'], { cwd: ROOT, encoding: 'utf8', timeout: 280000 });
-    const file = join(d, 'yosemite', 'yosemite-7610.png');
+    const r = spawnSync(process.execPath, [join(ROOT, 'tools/toolbox_guard.mjs'), 'record', d, 'hetchhetchy'], { cwd: ROOT, encoding: 'utf8', timeout: 280000 });
+    const file = join(d, 'hetchhetchy', 'hetchhetchy-2000.png');
     assert.ok(existsSync(file), r.stdout + r.stderr);
     const s = imageStats(readFileSync(file));
     assert.equal(s.blank, false, JSON.stringify(s));
     assert.ok(s.colours > 1000 && s.lit > .5, JSON.stringify(s));
     assert.doesNotMatch(r.stdout, /STILL (BLANK|MISSING)/);
-    const rows = JSON.parse(readFileSync(join(d, 'yosemite', 'snapshots.json'))).rows;
+    const rows = JSON.parse(readFileSync(join(d, 'hetchhetchy', 'snapshots.json'))).rows;
     assert.ok(rows[0].fingerprint?.objects > 0, 'the fingerprint still comes with the still');
     // and compare of a run with itself: same
     const c = spawnSync(process.execPath, [join(ROOT, 'tools/toolbox_guard.mjs'), 'compare', d, d], { cwd: ROOT, encoding: 'utf8' });
     assert.equal(c.status, 0, c.stdout);
-    assert.match(c.stdout, /same\s+yosemite@7610/);
+    assert.match(c.stdout, /same\s+hetchhetchy@2000/);
   } finally { rmSync(d, { recursive: true, force: true }); }
 });

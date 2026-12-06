@@ -21,7 +21,7 @@ export const DEFAULT_SETTINGS = {
   minimap: 'follow',      // ride-screen minimap: follow (zoomed in, ~3 km across: the default) | course (whole route) | off (phones: off, set once)
   minimapView: 'follow',  // the minimap's view when it's turned back on (Settings: Minimap on/off + its view)
   worldWeather: 'clear',  // 3D weather: clear | marine | clouds | rain
-  scenery: 'builtin-park-yosemite', // 3D loop shown behind free rides and workouts
+  scenery: 'builtin-park-goingtothesun', // 3D loop shown behind free rides and workouts
   mapLandmarks: true,
   fpsCounter: false,      // [test ride 28 Nov] a small frame-rate readout on the ride screen (More graphics)
   bugFinder: false,       // [test ride 28 Nov] handlebar Up flags a visual issue (saved for a .txt), Down saves a screenshot     // the city panel's map shows its landmarks (PLAN 7.9; the toggle at the map's bottom right)

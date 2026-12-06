@@ -10,7 +10,7 @@ import { ForestPlanner, TILE_M } from '../js/world/toolbox/vegetation/forest.js'
 import { loadSceneSync } from '../tools/qc_course.mjs';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
-const item = JSON.parse(read('routes/catalog.json')).find((r) => r.id === 'route28');
+const item = JSON.parse(read('test/fixtures/retired-catalog.json')).find((r) => r.id === 'route28');   // [visual rework] Route 28 retired: a fixture for the regional-landscape kit (the forest-lake preset's terrain)
 const route = buildCatalogRoute(read(item.file), item);
 const scene = loadSceneSync(item.scene);
 route.scene = scene;

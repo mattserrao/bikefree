@@ -6,8 +6,10 @@ import { routeAt, finishDistanceM, isPointToPoint, parseGpx, haversine } from '.
 import { startPosition, stopsForDirection, stopNear, simulateRide, planRide, legLength } from '../js/route-plan.js';
 import { DEFAULTS } from '../js/physics.js';
 
-const gpx = (id) => readFileSync(new URL(`../routes/parks/${id}.gpx`, import.meta.url), 'utf8');
-const index = JSON.parse(readFileSync(new URL('../routes/parks/index.json', import.meta.url), 'utf8'));
+// [visual rework] the retired routes' GPX (Yosemite, Zion, Route 28) are test fixtures now
+const FIX = { yosemite: 'test/fixtures/gpx/yosemite.gpx', zion: 'test/fixtures/gpx/zion.gpx', route28: 'test/fixtures/route28/route28.gpx' };
+const gpx = (id) => readFileSync(new URL(`../${FIX[id] || `routes/parks/${id}.gpx`}`, import.meta.url), 'utf8');
+const index = [...JSON.parse(readFileSync(new URL('../routes/parks/index.json', import.meta.url), 'utf8')), ...JSON.parse(readFileSync(new URL('./fixtures/retired-index.json', import.meta.url), 'utf8'))];
 const item = (id) => ({ ...index.find((r) => r.id === id), routeId: id });
 
 test('a start is a leg plus metres along it, snapped to the 10 m grid', () => {

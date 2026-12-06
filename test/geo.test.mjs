@@ -32,7 +32,7 @@ test('terrarium decode', () => {
 });
 
 test('route index finds the road', () => {
-  const r = buildRoute(parseGpx(readFileSync(new URL('../routes/parks/zion.gpx', import.meta.url), 'utf8')));
+  const r = buildRoute(parseGpx(readFileSync(new URL('./fixtures/gpx/zion.gpx', import.meta.url), 'utf8')));
   const p = makeProjection(r.lat[0], r.lon[0]);
   const idx = makeRouteIndex(r, p);
   const on = p.toLocal(r.lat[500], r.lon[500]);
