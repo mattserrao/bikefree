@@ -1238,11 +1238,11 @@ export class GraphWorld {
             //  contact shading doesn't take a tuft's back card for a crease: ground-cover.js)
             const mat = grassMaterial(this.renderer, c.treeTime || { value: 0 }, this.qualityKey !== 'low'); mat.depthWrite = false; mat.side = THREE.FrontSide;
             this.groundCover = new GroundCover({ parent: this.scene, material: mat, radius: GRASS_REACH[this.qualityKey] ?? GRASS_REACH.balanced, density: 3.2,
-              isGrass: desert ? ((o) => (x, z) => desertTuft(c, x, z, GRASS, o))({}) : (x, z) => { const g = GRASS[c.landAt(x, z)] || 0; return g && !c.onRoad(x, z, 1.2) && !c.inWater?.(x, z) && !this.snowedAt(x, z) && !dressed(x, z) ? g : 0; },
+              isGrass: desert ? ((o) => (x, z) => desertTuft(c, x, z, GRASS, o))({}) : (x, z) => { const g = GRASS[c.landAt(x, z)] || 0; return g && !c.onRoad(x, z, 1.2) && !c.waterNear(x, z) && !this.snowedAt(x, z) && !dressed(x, z) ? g : 0; },
               heightAt: (x, z) => this.surfaceH(x, z), tint: desert ? [1.45, 1.12, 1.05] : null });
             // [fidelity 2, item 6] real blades on the lawns within BLADE_REACH (not the desert: its cover is bunchgrass and shrubs)
             if (!desert && BLADE_REACH[this.qualityKey]) {
-              const isG = (x, z) => { const g = GRASS[c.landAt(x, z)] || 0; return g && !c.onRoad(x, z, .9) && !c.inWater?.(x, z) && !this.snowedAt(x, z) && !dressed(x, z) ? g : 0; };
+              const isG = (x, z) => { const g = GRASS[c.landAt(x, z)] || 0; return g && !c.onRoad(x, z, .9) && !c.waterNear(x, z) && !this.snowedAt(x, z) && !dressed(x, z) ? g : 0; };
               this.bladeField = new GroundCover({ parent: this.scene, material: bladeMaterial(c.treeTime || { value: 0 }), geometry: bladeClumpGeometry(), name: 'Grass blades',
                 radius: BLADE_REACH[this.qualityKey], density: 12, depthSort: false, isGrass: isG, heightAt: (x, z) => this.surfaceH(x, z) });
               this.bladeField.mesh.renderOrder = 0;

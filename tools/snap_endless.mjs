@@ -18,7 +18,7 @@ const evalJs = opt('--eval', null);   // run in the page after the frame (the wo
 const software = flag('--software'), seed = opt('--seed', '1'), quality = opt('--quality', 'balanced'), out = opt('--out', 'tools/snapshots'), view = opt('--view', null);
 const [width, height] = opt('--size', '1280x720').split('x').map(Number);
 const chrome = opt('--chrome', findChrome());
-const { server } = await serve(ROOT);   // (tools/lib/harness.mjs: code review P9)
+const { server } = await serve(ROOT, { onMissing: (p) => { if (process.env.SNAP_DEBUG) console.log('404', p); } });   // (tools/lib/harness.mjs: code review P9)
 const base = `http://127.0.0.1:${server.address().port}`;
 const { chromium } = await import('playwright-core');
 const browser = await chromium.launch({ executablePath: chrome, args: software ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] : ['--ignore-gpu-blocklist', '--enable-gpu'] });

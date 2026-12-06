@@ -154,8 +154,7 @@
   "files": {
     "ground": "routes/cities/outwest-ground.grid.bin.gz",
     "heroes": "routes/cities/outwest-heroes.json",
-    "cityData": "routes/cities/outwest-city.json",
-    "dressing": "routes/cities/outwest-dressing.json"
+    "cityData": "routes/cities/outwest-city.json"
   },
   "mapLabels": [
     [

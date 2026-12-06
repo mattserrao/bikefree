@@ -45,7 +45,7 @@ export function shadowFor(key) {
  * FAR_CASCADE_GLSL); the static world's far shadows are the bake's. Placed next to the sun, so it is shadow light 1.
  */
 export const FAR_CASCADE = { high: { size: 2048, span: 160 } };
-const _farAt = new THREE.Vector3();
+const _farAt = new THREE.Vector3(), _farDir = new THREE.Vector3();
 export function farCascade(world, centre) {
   const F = FAR_CASCADE[world.qualityKey], sun = world.sun;
   let L = world._farSun;
@@ -65,8 +65,8 @@ export function farCascade(world, centre) {
     P.add(L); P.children.splice(P.children.indexOf(L), 1); P.children.splice(i + 1, 0, L);   // (right after the sun: the order three gives the shadow maps)
     P.add(L.target);
   }
-  const d = world.sunDir || _farAt.copy(sun.position).sub(sun.target.position).normalize();
-  const at = snapShadowBox(centre, d, F.span, F.size, _farAt.clone());
+  const d = world.sunDir || _farDir.copy(sun.position).sub(sun.target.position).normalize();
+  const at = snapShadowBox(centre, d, F.span, F.size, _farAt);   // (scratch: no allocation a frame)
   const dist = sun.position.distanceTo(sun.target.position) || 2000;
   L.position.copy(at).addScaledVector(d, dist); L.target.position.copy(at); L.target.updateMatrixWorld();
   L.shadow.needsUpdate = true;

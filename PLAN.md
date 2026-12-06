@@ -2684,3 +2684,16 @@ User: "Ensure all assets that have been made across different maps and routes ar
 - [x] Root flares at the base of trees removed (user: "the effect doesn't work")
 - [x] `tools/visual_bench.mjs`: one fixed view per map, before/after counts and stills
 - [ ] Ride on the M4 Air and the Intel PC (owner): frame time on Balanced and High
+
+### v0.18.4 — Fidelity 2: sky, ambient, surfaces, trees, real grass, a far shadow cascade, half the heap *(branch `fidelity2-test`, 6 Dec 2026)*
+User: "Merge the open PR first, then work on a new test branch. List the action items and ensure they are accomplished." Answers: trees "Better cards + 3D near", textures "Procedural PBR", sky "Realistic sky, soft clouds", scope "Everything in". Project docs `claude/visual-rework-status.md` (next steps) and `claude/fidelity2-status.md`.
+- [x] 1 Trees: sharper depth+normal impostors with TAA-stable blue-noise dissolve, grown 3D trees within 30 m of the road; leaf shadow hatch fixed (LOD-biased leaf depth)
+- [x] 2 Surfaces: procedural PBR turf and rock near the rider, rock on steep ground (route maps and graph maps)
+- [x] 3 Shaders: the loader's first frame drawn through the pipeline — no second, screen-target copy of every material (graph maps 25–45 % fewer programs: CNY 110 → 73, PGH 133 → 87)
+- [x] 4 Ambient: GTAO dims only the ambient share, multi-bounce AO; route maps' sun against sky rebalanced
+- [x] 5 Sky: one single-scattering sky for every map, soft lit cumulus and cirrus (the cartoon cumulus gone)
+- [x] 6 Grass: real blade clumps (one instanced draw, wind, ground-shaded) on city lawns within 18 m (High 26 m); cover kept off plazas, level pads (Bethesda Terrace) and water (the Erie Canal)
+- [x] 7 Shadows and air: a far cascade on High (movers' shadows to ±160 m); route scenes set their own post air (`atmosphere.air / airDensity / airFalloff`). Not done: a velocity buffer (the TAA reprojects by depth and masks the movers)
+- [x] 8 Budgets and memory: per-tier budgets in `tools/visual_bench.mjs` (`tools/lib/budgets.mjs`; < 300 calls at peak, all maps pass); landmark builders and park props drop their build arrays (NYC heap ~1.1 GB → ~0.7, Long Valley 0.88 → 0.47, SKAN 0.66 → 0.41); `SNAP_HEAP=1` heap profile
+- [x] 9 Tidy: map-owned landmark builders in `toolbox/landmarks/`; Out West's dangling dressing reference and the previews' favicon 404s fixed. Kerbrume's borrowed pieces stay copies (they carry Long Valley's own colours)
+- [ ] Ride on the M4 Air and the Intel PC (owner): frame time on Balanced and High
