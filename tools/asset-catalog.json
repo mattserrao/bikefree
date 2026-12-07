@@ -4836,6 +4836,8 @@
    "exports": [
     "POST_TIERS",
     "SHARPEN",
+    "DOF",
+    "VIGNETTE_K",
     "GRADES",
     "gradeFor",
     "buildGradeLUT",
