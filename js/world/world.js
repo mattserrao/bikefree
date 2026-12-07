@@ -877,7 +877,7 @@ export class World {
     // Fachwerk and shop-name programs), compile them in the background (compileAsync: no stall) instead of at their first draw
     if (this.baked && this.route.scene?.shaderWarm && !this.baked.preparing) {
       this._warm ||= new ShaderWarmer(this.renderer, this.scene, this.camera, { everyS: 1.2, before: () => this.baked?.patchAll?.(),
-        target: () => postFor(this)?._target() ?? null });
+        target: () => this._warmTarget() });
       this._warm.tick(dt);
     }
     if (this.baked) { this._bakeLoader(); if (this.baked.frame.kind && !this.baked.preparing) this.perf?.flag(); }   // [w2-bake] loader; frames with bake work
@@ -1013,6 +1013,10 @@ export class World {
     const inf = this.renderer?.info, g = inf?.memory?.geometries ?? -1, p = inf?.programs?.length ?? -1;
     if (a !== R[0] || b !== R[1] || c !== R[2] || T !== R[3] || g !== R[4] || p !== R[5]) { R[0] = a; R[1] = b; R[2] = c; R[3] = T; R[4] = g; R[5] = p; this.look.dirty = true; }
   }
+  /** [open items, 6 Dec] the frame's own target (the post stack's HDR target where there is one): the bake's and the
+   *  warmer's compiles go into it — the bake had compiled every material for the screen too, before the post target
+   *  existed (a tone-mapped sRGB copy of each program the ride never draws: route maps ~30 % of their programs). */
+  _warmTarget() { return postFor(this)?._target() ?? null; }
   _render() {
     this._lookWatch();
     this.look?.sweep();   // patch any material that arrived since the last frame (new tiles reuse patched ones)
