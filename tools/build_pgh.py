@@ -528,9 +528,13 @@ def build(cfg):
     # (cfg keepNamedJoints — Long Valley's Kerbrume, 5 Dec: where two of these streets meet end to end, keep the node, so
     #  each stays its own edge with its own width and kind: the pavé lane, the old town's lane, not one merged chain)
     keepj = set(cfg.get('keepNamedJoints', []))
+    # (cfg keepJointPairs — Long Valley, 7 Dec: keep the node only where these two meet end to end, e.g. the towpath's
+    #  U-turn point at the head basin; their other ends join through as before, so no corner loses its curve)
+    keepp = {frozenset(p) for p in cfg.get('keepJointPairs', [])}
     def joint(n):
         if not (len(g[n]) == 2 and g[n][0] != g[n][1]): return False
         a, b = edges[g[n][0]]['name'], edges[g[n][1]]['name']
+        if frozenset((a, b)) in keepp: return False
         return not (keepj and a != b and (a in keepj or b in keepj))
     used, chains = set(), []
     def oriented(e, start):   # the edge's refs, bridge flags as ridden from cluster `start`
@@ -922,6 +926,7 @@ def _h(e, s):
 
 KEEP_KINDS = False   # (keepParallelKinds: set by build_all — ways of two kinds are never joined into one)
 KEEP_NAMED = set()   # (keepNamedJoints: set by build_all — these streets never joined end to end with another)
+KEEP_PAIRS = set()   # (keepJointPairs: set by build_all — only these two never joined end to end)
 
 
 def merge_through(E):
@@ -940,6 +945,8 @@ def merge_through(E):
             if KEEP_KINDS and E[k1].get('kind') != E[k2].get('kind'): continue   # (NYC: a drive never becomes a path)
             n1, n2 = E[k1].get('name'), E[k2].get('name')
             if KEEP_NAMED and n1 != n2 and (n1 in KEEP_NAMED or n2 in KEEP_NAMED): continue   # (Long Valley's Kerbrume lanes)
+            if KEEP_PAIRS and any(frozenset((x, y)) in KEEP_PAIRS for x in (E[k1].get('names') or [n1]) for y in (E[k2].get('names') or [n2])):
+                continue   # (Long Valley's basin U-turn point: by the chains' member names — a chain is named by its longest part)
             used.update((k1, k2))
             e1, e2 = E[k1], E[k2]
             if s1 == 0: e1 = flip(e1)   # e1 now ends at n
@@ -1665,6 +1672,7 @@ def build_all(cfg):
     global KEEP_KINDS, KEEP_NAMED
     KEEP_KINDS = bool(cfg.get('keepParallelKinds'))
     KEEP_NAMED = set(cfg.get('keepNamedJoints', []))
+    global KEEP_PAIRS; KEEP_PAIRS = {frozenset(p) for p in cfg.get('keepJointPairs', [])}
     nodes, chains, jpos, cor = build(cfg)
     E, jh = heights(cfg, nodes, chains, jpos)
     E, nl, ml = route_links(cfg, E, jpos, jh)

@@ -9,7 +9,7 @@
    "classic"
   ],
   "note": "The whole valley, dawn to night: from the lighthouse through Port Lantern, up the canal and over the aqueduct, the orchards and Pommeraye, the Hollow Forest and the old rail tunnel, the lake, the Wall's 21 hairpins, the Sky Bridges over the sea of cloud, down through the vineyards and home along the cliffs to the lighthouse",
-  "lengthM": 45240,
+  "lengthM": 45230,
   "climbM": 1056
  },
  {
@@ -21,7 +21,7 @@
    "lake"
   ],
   "note": "The loop without the high country: up the canal, through the orchards and the forest to the lake, then down the Lakeshore Gorge to the vineyards and home along the cliffs",
-  "lengthM": 33610,
+  "lengthM": 33600,
   "climbM": 520
  },
  {
@@ -136,5 +136,18 @@
   "note": "Only the mountain: from the fountain in Valbrume up the Combe de Fer, through the Tunnel des Neiges, over the Haut-Col and along the snowy corniche to the summit finish",
   "lengthM": 22770,
   "climbM": 1334
+ },
+ {
+  "id": "lv-quais-ecluses",
+  "name": "Quais et Écluses",
+  "tags": [
+   "flat",
+   "canal",
+   "harbour",
+   "out-and-back"
+  ],
+  "note": "The flat one: from the Kerbrume line down to the harbour front, round Port Lantern's Rue Haute, then out along the canal towpath past the locks and over the aqueduct to the head basin, a U-turn, and back to a sprint on the boulevard",
+  "lengthM": 17740,
+  "climbM": 55
  }
 ]

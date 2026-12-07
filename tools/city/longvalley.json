@@ -250,6 +250,12 @@
   "Corniche des Neiges",
   "Montée du Pic"
  ],
+ "keepJointPairs": [
+  [
+   "Canal Towpath",
+   "Quai du Bassin"
+  ]
+ ],
  "widthByName": {
   "Pavé des Moulins": 4.5,
   "Rue des Remparts": 5.0

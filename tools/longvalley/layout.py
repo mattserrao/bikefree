@@ -59,6 +59,11 @@ def hairpins(start, top, n_turns=21, x_w=11990, x_e=12215, r=30.0):
     return pts
 
 
+# (7 Dec, route A Quais et Écluses: the towpath's last stretch past the head basin under its own name, so the graph
+#  keeps a junction at the basin's end — the ride's U-turn — without moving a metre of road)
+WAY_SPLITS = {'Canal Towpath': ((6120, 3362), 'Quai du Bassin')}
+
+
 # The loop, in riding order. Each segment: (name, highway, surface, points, spans)
 #   spans: [(c0, c1, 'bridge' | 'tunnel', name)] in control-point index space (5.5: halfway from point 5 to point 6)
 LOOP = [

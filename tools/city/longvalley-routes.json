@@ -868,6 +868,139 @@
     ]
    },
    "open": true
+  },
+  {
+   "id": "lv-quais-ecluses",
+   "name": "Quais et Écluses",
+   "tags": [
+    "flat",
+    "canal",
+    "harbour",
+    "out-and-back"
+   ],
+   "note": "The flat one: from the Kerbrume line down to the harbour front, round Port Lantern's Rue Haute, then out along the canal towpath past the locks and over the aqueduct to the head basin, a U-turn, and back to a sprint on the boulevard",
+   "way": [
+    {
+     "near": [
+      44.3262801,
+      -3.4834569
+     ]
+    },
+    {
+     "near": [
+      44.3135697,
+      -3.495858
+     ],
+     "prefer": [
+      "Boulevard de la Brume",
+      "Quai des Lanternes"
+     ]
+    },
+    {
+     "near": [
+      44.3237018,
+      -3.4947283
+     ],
+     "prefer": [
+      "Rue Haute"
+     ]
+    },
+    {
+     "near": [
+      44.3298534,
+      -3.4736416
+     ],
+     "prefer": [
+      "Quai des Lanternes"
+     ]
+    },
+    {
+     "near": [
+      44.3304143,
+      -3.423184
+     ],
+     "prefer": [
+      "Canal Towpath"
+     ]
+    },
+    {
+     "near": [
+      44.3282251,
+      -3.4553162
+     ],
+     "prefer": [
+      "Canal Towpath"
+     ]
+    },
+    {
+     "near": [
+      44.3298534,
+      -3.4736416
+     ],
+     "prefer": [
+      "Canal Towpath"
+     ],
+     "avoid": [
+      "Chemin du Moulin",
+      "Chemin des Moulins",
+      "Pavé des Moulins",
+      "Rue du Faubourg",
+      "Rue de l'Écluse",
+      "Rue des Halles",
+      "Côte de la Ville-Close",
+      "Rue des Remparts",
+      "Rue Basse",
+      "Quai de la Brume",
+      "Pont Vieux",
+      "Boulevard de la Brume"
+     ]
+    },
+    {
+     "near": [
+      44.3266872,
+      -3.495858
+     ],
+     "prefer": [
+      "Quai des Lanternes"
+     ],
+     "avoid": [
+      "Chemin du Moulin",
+      "Chemin des Moulins",
+      "Pavé des Moulins",
+      "Rue du Faubourg",
+      "Rue de l'Écluse",
+      "Rue des Halles",
+      "Côte de la Ville-Close",
+      "Rue des Remparts",
+      "Rue Basse",
+      "Quai de la Brume",
+      "Pont Vieux",
+      "Boulevard de la Brume"
+     ]
+    },
+    {
+     "near": [
+      44.3262801,
+      -3.4834569
+     ],
+     "prefer": [
+      "Boulevard de la Brume"
+     ]
+    }
+   ],
+   "outAndBack": true,
+   "sprint": {
+    "near": [
+     44.3262801,
+     -3.4834569
+    ],
+    "beforeM": 18,
+    "name": "Kerbrume",
+    "lengths": [
+     1000,
+     300
+    ]
+   }
   }
  ]
 }

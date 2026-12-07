@@ -556,14 +556,20 @@ def write_osm(S_all, blds, pools, chan, L_unused=None):
         _, idx = LY.catmull(pts, 5.0)
         keep = set(range(0, len(P), 2)) | set(idx) | {len(P) - 1}
         cuts = sorted({0, len(P) - 1} | {a for a, b, _, _ in spans} | {b for a, b, _, _ in spans})
+        # (LY.WAY_SPLITS, 7 Dec: a road's tail under its own name, so the graph keeps a junction there — a U-turn point)
+        sp_at = sp_name = None
+        if name in LY.WAY_SPLITS:
+            (qx, qy), sp_name = LY.WAY_SPLITS[name]
+            sp_at = min(range(1, len(P) - 1), key=lambda i: math.hypot(P[i][0] - qx, P[i][1] - qy))
+            cuts = sorted(set(cuts) | {sp_at})
         keep |= set(cuts)
         for a, b in zip(cuts, cuts[1:]):
             seg = [P[i] for i in range(a, b + 1) if i in keep]
             span = next((sp for sp in spans if sp[0] == a and sp[1] == b), None)
-            tags = {'highway': kind, 'name': name, 'surface': surf}
+            tags = {'highway': kind, 'name': sp_name if sp_at is not None and a >= sp_at else name, 'surface': surf}
             if span and span[2] == 'bridge': tags.update({'bridge': 'yes', 'layer': '1', 'bridge:name': span[3]})
             if span and span[2] == 'tunnel': tags.update({'tunnel': 'yes', 'layer': '-1', 'tunnel:name': span[3]})
-            if name in ('Canal Towpath',): tags['bicycle'] = 'designated'
+            if tags['name'] in ('Canal Towpath', 'Quai du Bassin'): tags['bicycle'] = 'designated'
             tags.update(LY.EXTRA_TAGS.get(name, {}))   # (Kerbrume's lanes: service ways a bike rides)
             way([(p[0], p[1]) for p in seg], tags)
     # the waters (lines and areas; the land cover draws them, the pools carry their levels)
