@@ -240,12 +240,12 @@ export class GraphTileBuilder {
           bend = Math.PI - Math.acos(Math.max(-1, Math.min(1, d[0][0] * d[1][0] + d[0][1] * d[1][1]))) > 0.35;
         }
         const r = list.length ? Math.max(0.5, (list.length >= 3 || bend || this.profile.junctionCurbs ? Math.max : Math.min)(...list.map(({ e }) => this.wOf(e) / 2))) : 3.5;
-        const jc = this.profile.junctionCurbs ? joinLook(list) : null;
+        const jc = this.profile.junctionCurbs || this.profile.twoArmJoins ? joinLook(list) : null;   // (Long Valley, 7 Dec: a sett town's joins in setts, not asphalt)
         if (jc) R.discX(nd.x, nd.y + ROAD_LIFT + (jc.path ? -0.03 : 0) + 0.004, nd.z, r, jc.color, 24, jc.surf);
         else R.discX(nd.x, nd.y + ROAD_LIFT + 0.004, nd.z, r, asphalt, 16);
         continue;
       }
-      const jl = this.profile.junctionCurbs ? joinLook(J.arms) : null;
+      const jl = this.profile.junctionCurbs || this.profile.twoArmJoins ? joinLook(J.arms) : null;
       const P = J.poly, cy = J.y + ROAD_LIFT, RD = [jl ? jl.surf : 0, 0, 0, 40], jcol = jl ? jl.color : asphalt;
       for (let k = 0; k < P.length; k++) {
         const p = P[k], q = P[(k + 1) % P.length];

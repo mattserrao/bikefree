@@ -265,6 +265,13 @@ def roads(H, S, decks, tunnels):
     return G
 
 
+# la Brume's floor along its line (0…1 from the north hills): the ravine under the aqueduct, then ([7 Dec, Kerbrume review]
+# user: "the area near the river looks quite plain") a gentle fall down Valley A and through Kerbrume a few metres under
+# the town — its quays 2–4 m over the water, not a 10 m gorge at the sea's level — to the weir below Pont Vieux, where it
+# drops to the tide and the harbour (before: the sea's level from the ravine's foot, f 0.33, down)
+RIVER_FLOOR = [(0, 420), (.12, 140), (.2, 40), (.28, 14), (.4, 10), (.64, 7.5), (.913, 5.8), (.935, -2), (1, -2.5)]
+
+
 def gorges(G, n2):
     """The rivers' cuts, after the roads: the ravine under the aqueduct (and its flat run to the harbour), la Vive's gorge
     below the descent, la Bonne's side gorge under the viaduct. Each starts above the ground (no cut) and deepens."""
@@ -276,7 +283,7 @@ def gorges(G, n2):
         d = np.maximum(0, d + 18 * n2)   # (the walls wander)
         cg = np.minimum(G, floor + wall(np.maximum(0, d - bottom)))
         return G + (cg - G) * keep
-    G = cut(LY.RIVER, [(0, 420), (.12, 140), (.2, 40), (.28, 3), (.33, -2), (1, -2.5)], lambda d: 0.62 * d ** 1.08, 12)
+    G = cut(LY.RIVER, RIVER_FLOOR, lambda d: 0.62 * d ** 1.08, 12)
     G = cut(LY.VIVE, LY.VIVE_FLOOR, lambda d: 0.55 * d ** 1.08, 10)
     G = cut(LY.BONNE, [(0, 950), (.45, 700), (.7, 585), (1, 548)], lambda d: 0.8 * d ** 1.05, 9)
     return G
@@ -287,8 +294,8 @@ def waters(G, sea):
     pools = []
     # the river: a channel to −2 m (the sea fills it: its water is the sea's plane)
     d, f = line_field(LY.RIVER)
-    width = np.interp(f, [0, .3, .36, 1], [6, 9, 14, 18])
-    bed = np.interp(f, [0, .2, .3, 1], [100, 30, -2.0, -2.5])
+    width = np.interp(f, [0, .3, .92, .95, 1], [6, 6.5, 6.5, 14, 18])   # ([7 Dec] narrow from the ravine to Kerbrume's weir: the water fills it)
+    bed = np.interp(f, [p for p, _ in RIVER_FLOOR], [z for _, z in RIVER_FLOOR])
     G = np.where(d < width, np.minimum(G, bed), np.where(d < width + 8, np.minimum(G, bed + (d - width) * 0.6 + 0.0 + np.maximum(0, 0)), G))
     # the canal: LY.CANAL_OFF (18) m south of the towpath, 14 m wide, 2.5 m deep; the towpath at its pound's level + 1 m
     tow = [r for r in LY.LOOP if r[0] == 'Canal Towpath'][0]
@@ -454,31 +461,43 @@ def buildings(S):
     along('Route des Vignes', 0.725, 0.79, 1, 8, (9, 15), 12, 'house', [2, 2])
     along('Route des Vignes', 0.725, 0.79, -1, 9, (10, 16), 12, 'house', [1, 2])
     out.append({'ring': rect(5560, -3010, 30, 16, math.radians(-15)), 'tags': {'building': 'industrial', 'name': 'Cave des Brumes', 'building:levels': '2'}})
-    # Kerbrume (5 Dec): the boulevard's terraces (both sides, three and four storeys), the faubourg, the old town's lanes,
-    # the Côte and Rue Basse close-packed, the south quay's row facing the river (the heroes stand at the square, the gate
-    # and the mill: tools/longvalley/placements/town.py)
-    along('Boulevard de la Brume', 0.31, 0.97, 1, 9, (8, 12), 12, 'house', [3, 4, 4])
-    along('Boulevard de la Brume', 0.36, 0.97, -1, 9, (9, 13), 11, 'house', [3, 3, 4])   # (the esplanade and the chapel: KB_KEEP)
-    along('Rue du Faubourg', 0.55, 0.95, 1, 7.5, (8, 12), 11, 'house', [2, 3])
-    along('Rue du Faubourg', 0.55, 0.95, -1, 7.5, (8, 12), 11, 'house', [2, 3])
-    along('Côte de la Ville-Close', 0.25, 0.72, 1, 6, (6, 9), 10, 'house', [2, 3, 3])
-    along('Côte de la Ville-Close', 0.25, 0.72, -1, 6, (6, 9), 10, 'house', [2, 3])
+    # Kerbrume (5 Dec; terraces 7 Dec — tools/longvalley/kerbrume_rows.py, user: "houses are sunk below road level",
+    # "corners are sharp with disconnected pieces"): the corner houses at every junction and bend first, then the rows
+    # shoulder to shoulder, fronts on the sidewalks' back edges — the boulevard's terraces (three and four storeys), the
+    # faubourg, the old town's lanes, the Côte and Rue Basse, the south quay's row facing the river, Rue des Halles
+    # (the heroes stand at the square, the gate and the mill: tools/longvalley/placements/town.py)
+    from kerbrume_rows import Rows
+    KR = Rows(LY, np.random.default_rng(7707), _near_wall, _inside)
+    KR.corners()
+    KR.row('Boulevard de la Brume', 0.31, 0.97, 1, (6.5, 9.5), (11, 13), [3, 4, 4])
+    KR.row('Boulevard de la Brume', 0.36, 0.97, -1, (6.5, 9.5), (10, 12), [3, 3, 4])   # (the esplanade and the chapel: KB_KEEP)
+    KR.row('Rue du Faubourg', 0.55, 0.95, 1, (6, 9), (10, 12), [2, 3, 3])
+    KR.row('Rue du Faubourg', 0.55, 0.95, -1, (6, 9), (10, 12), [2, 3, 3])
+    KR.row('Côte de la Ville-Close', 0.2, 0.97, 1, (5, 7.5), (9, 11), [2, 3, 3])
+    KR.row('Côte de la Ville-Close', 0.2, 0.97, -1, (5, 7.5), (9, 11), [2, 3, 3])
     # (the lane round the square: its left is the square on three sides; houses on its outer side, the gable row and
     #  the church heroes where they stand)
-    along('Rue des Remparts', 0.03, 0.16, 1, 6.2, (6, 9), 9, 'house', [2, 3, 3])
-    along('Rue des Remparts', 0.76, 0.97, 1, 6.2, (6, 9), 9, 'house', [2, 3, 3])
-    along('Rue des Remparts', 0.03, 0.97, -1, 6.2, (6, 9), 9, 'house', [2, 3])
+    KR.row('Rue des Remparts', 0.0, 0.16, 1, (5, 7.5), (8.5, 10), [2, 3, 3])
+    KR.row('Rue des Remparts', 0.76, 1.0, 1, (5, 7.5), (8.5, 10), [2, 3, 3])
+    KR.row('Rue des Remparts', 0.0, 1.0, -1, (5, 7.5), (8.5, 10), [2, 3, 3])
     # the old town's back rows, their backs to the ramparts (the wall's line: placements/town.py)
-    along([(1262, 2410), (1500, 2414), (1745, 2411)], 0.0, 1.0, -1, 1.0, (6, 9), 10, 'house', [2, 3, 3])
-    along([(1238, 2220), (1450, 2198), (1600, 2186), (1700, 2176)], 0.0, 1.0, 1, 1.0, (6, 9), 10, 'house', [2, 3])
-    along([(1228, 2236), (1222, 2398)], 0.0, 1.0, -1, 1.0, (6, 9), 10, 'house', [2, 3])
-    along([(1778, 2255), (1775, 2398)], 0.0, 1.0, 1, 1.0, (6, 9), 10, 'house', [2, 3])
-    for f0, f1 in ((0.04, 0.26), (0.38, 0.6)):   # (the north gate in the wall between)
-        along('Rue Basse', f0, f1, 1, 6, (6, 10), 10, 'house', [2, 3])
-        along('Rue Basse', f0, f1, -1, 6, (6, 10), 10, 'house', [2, 3])
-    along('Quai de la Brume', 0.05, 0.9, 1, 6.5, (8, 11), 11, 'house', [3, 4])
-    along('Rue des Halles', 0.2, 0.95, 1, 7.5, (8, 12), 11, 'house', [2, 3, 3])
-    along('Rue des Halles', 0.12, 0.95, -1, 7.5, (8, 12), 11, 'house', [2, 3])
+    KR.row([(1262, 2410), (1500, 2414), (1745, 2411)], 0.0, 1.0, -1, (5.5, 8), (9, 10.5), [2, 3, 3], off=1.0)
+    KR.row([(1238, 2220), (1450, 2198), (1600, 2186), (1700, 2176)], 0.0, 1.0, 1, (5.5, 8), (9, 10.5), [2, 3], off=1.0)
+    KR.row([(1228, 2236), (1222, 2398)], 0.0, 1.0, -1, (5.5, 8), (9, 10.5), [2, 3], off=1.0)
+    KR.row([(1778, 2255), (1775, 2398)], 0.0, 1.0, 1, (5.5, 8), (9, 10.5), [2, 3], off=1.0)
+    for f0, f1 in ((0.0, 0.26), (0.38, 0.62)):   # (the north gate in the wall between)
+        KR.row('Rue Basse', f0, f1, 1, (5, 7.5), (9, 11), [2, 3, 3])
+        KR.row('Rue Basse', f0, f1, -1, (5, 7.5), (9, 11), [2, 3, 3])
+    KR.row('Rue Basse', 0.62, 1.0, 1, (6, 8.5), (9, 11), [2, 3])   # (its foot down to the south quay)
+    KR.row('Rue Basse', 0.62, 1.0, -1, (6, 8.5), (9, 11), [2, 3])
+    KR.row('Quai de la Brume', 0.0, 1.0, 1, (6.5, 9), (10, 12), [3, 4])
+    KR.row('Rue des Halles', 0.1, 0.97, 1, (6, 9), (10, 12), [2, 3, 3])
+    KR.row('Rue des Halles', 0.05, 0.97, -1, (6, 9), (10, 12), [2, 3, 3])
+    out += KR.out
+    # (the rows draw on their own random sequence; the shared one goes on from where the old detached rows left it — its
+    #  state then, as of 6 Dec — so the villages and farms after them come out exactly as before)
+    r.bit_generator.state = {'bit_generator': 'PCG64', 'state': {'state': 222901748438104752080497601852839028940, 'inc': 336983293413220778415499640756163231851},
+                             'has_uint32': 1, 'uinteger': 717710299}
     # the Pic des Brumes' villages (5 Dec): Saint-Aubin's stone houses either side of the valley road, Valbrume's and Les
     # Granges' chalets (profile buildingStyles: the Oisans style near them), a few barns
     along('Route de la Brume', 0.45, 0.63, 1, 7.5, (9, 14), 11, 'house', [2, 2, 3])

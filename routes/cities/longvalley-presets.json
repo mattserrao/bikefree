@@ -71,7 +71,7 @@
   ],
   "note": "A sprint classic: from the lighthouse through Port Lantern onto the Boulevard de la Brume, then four laps of the Kerbrume circuit — the pavé past the paper mill, the cobbled Côte through the east gate, round the market square, down Rue Basse and over Pont Vieux — to the line on the boulevard, 420 m after the last corner",
   "lengthM": 25730,
-  "climbM": 192
+  "climbM": 188
  },
  {
   "id": "lv-kerbrume-classic",
@@ -84,7 +84,7 @@
   ],
   "note": "The longer classic: out along the cliff road, over the ridge on Mill Lane and down Chemin des Moulins onto the pavé, into Kerbrume through the east gate, then four laps of the circuit to the line on the boulevard",
   "lengthM": 34810,
-  "climbM": 360
+  "climbM": 355
  },
  {
   "id": "lv-kerbrume-circuit",
@@ -97,7 +97,7 @@
   ],
   "note": "The town circuit, lap after lap from the line: the boulevard, the pavé, the Côte and the old town, Rue Basse and the last corner",
   "lengthM": 5350,
-  "climbM": 46
+  "climbM": 45
  },
  {
   "id": "lv-pic",

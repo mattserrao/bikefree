@@ -1163,7 +1163,7 @@ export class GraphWorld {
   /** The junctions' plan (graph/junction-plan.js): → this.jn (node id → { x, z, y, poly, corners, arms, J }), this.trim
    *  (edge id → [m cut at from, m cut at to]). [review 27 Nov] W14: a pure module now; re-run when the widths change. */
   _planJunctions() {
-    const { jn, trim } = planJunctions(this.arms, { wOf: this.wOf, walkOf: this.walkOf, curbs: this.profile.junctionCurbs });
+    const { jn, trim } = planJunctions(this.arms, { wOf: this.wOf, walkOf: this.walkOf, curbs: this.profile.junctionCurbs, joins: !!this.profile.twoArmJoins });
     this.jn = jn; this.trim = trim;
   }
 

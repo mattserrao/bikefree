@@ -174,7 +174,7 @@ KERBRUME = [
      [KB['faub'], (2400, 2380, 13), (2650, 2300, 15), KB['mill'], (2700, 2010, 18), (2400, 1960, 20), (2100, 1985, 21), KB['cote']], []),
     ('Côte de la Ville-Close', 'residential', 'sett', [KB['cote'], (1860, 2090, 31), (1770, 2190, 45), KB['place']], []),
     ('Rue des Remparts', 'unclassified', 'paving_stones',
-     _square([KB['place'], (1600, 2242, 53), (1598, 2345, 51), (1460, 2347, 50), (1456, 2268, 49), KB['top']]), []),
+     _square([KB['place'], (1600, 2242, 53), (1598, 2345, 51), (1460, 2347, 50), (1456, 2268, 49), KB['top']], r=12.0), []),
     ('Rue Basse', 'residential', 'sett', [KB['top'], (1290, 2320, 46), (1250, 2400, 40), (1225, 2550, 25), (1200, 2690, 13), KB['quaib']], []),
     ('Quai de la Brume', 'residential', 'paving_stones', [KB['quaib'], (1000, 2772, 9), KB['pv']], []),
     ('Pont Vieux', 'residential', 'paving_stones', [KB['pv'], (885, 2840, 9), KB['w']], [(0.2, 1.4, 'bridge', 'Pont Vieux')]),

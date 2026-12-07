@@ -28,7 +28,7 @@ for (const e of D.edges) {
   for (let i = 0; i + 1 < e.lat.length; i++) {
     if (br.has(i) && br.has(i + 1)) continue;
     const a = xy([e.lat[i], e.lon[i]]), b = xy([e.lat[i + 1], e.lon[i + 1]]), k = segs.length;
-    segs.push({ a, b, hw, name: e.name });
+    segs.push({ a, b, hw, name: e.name, walk: city.edges?.[e.id]?.walk || 0 });
     for (let gx = Math.floor((Math.min(a[0], b[0]) - 15) / C); gx <= Math.floor((Math.max(a[0], b[0]) + 15) / C); gx++)
       for (let gy = Math.floor((Math.min(a[1], b[1]) - 15) / C); gy <= Math.floor((Math.max(a[1], b[1]) + 15) / C); gy++) {
         const key = `${gx},${gy}`; if (!grid.has(key)) grid.set(key, []); grid.get(key).push(k);
@@ -39,10 +39,10 @@ for (const e of D.edges) {
 function clearOf(p) {
   let best = { d: 99, name: '' };
   for (let gx = -1; gx <= 1; gx++) for (let gy = -1; gy <= 1; gy++) for (const k of grid.get(`${Math.floor(p[0] / C) + gx},${Math.floor(p[1] / C) + gy}`) || []) {
-    const { a, b, hw, name } = segs[k], dx = b[0] - a[0], dy = b[1] - a[1], l2 = dx * dx + dy * dy || 1;
+    const { a, b, hw, name, walk } = segs[k], dx = b[0] - a[0], dy = b[1] - a[1], l2 = dx * dx + dy * dy || 1;
     const t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l2));
     const d = Math.hypot(p[0] - a[0] - dx * t, p[1] - a[1] - dy * t) - hw;
-    if (d < best.d) best = { d, name };
+    if (d < best.d) best = { d, name, walk };
   }
   return best;
 }
@@ -54,6 +54,7 @@ function check(what, pts, clear) {
   let worst = { d: 99 };
   for (const p of pts) { const c = clearOf(p); if (c.d < worst.d) worst = c; }
   if (worst.d < clear) fails.push(`${what}: ${worst.d.toFixed(1)} m from the edge of ${worst.name} (wants ${clear} m)`);
+  return worst;
 }
 /** A rectangle's samples: centre c, half sizes, turned so its local x runs along u. */
 const rect = (c, u, hx, hz, x0 = -hx, x1 = hx, z0 = -hz, z1 = hz) => {
@@ -114,7 +115,11 @@ for (const m of osm.matchAll(/<way id="[^"]+"[^>]*>([\s\S]*?)<\/way>/g)) {
   const pts = [];
   for (let i = 0; i + 1 < ring.length; i++) for (let t = 0; t <= 1; t += .25) pts.push([ring[i][0] + (ring[i + 1][0] - ring[i][0]) * t, ring[i][1] + (ring[i + 1][1] - ring[i][1]) * t]);
   houses++;
+  // ([7 Dec] the terraces' fronts on the sidewalks' back edges: a house not over its street's sidewalk, ±0.3 m)
+  let onWalk = null;
+  for (const p of pts) { const c = clearOf(p); if (c.walk && c.d < c.walk - 0.3 && (!onWalk || c.d - c.walk < onWalk.d - onWalk.walk)) onWalk = c; }
   check(`house at (${cx.toFixed(0)}, ${cy.toFixed(0)})`, pts, 0.8);
+  if (onWalk) fails.push(`house at (${cx.toFixed(0)}, ${cy.toFixed(0)}): over ${onWalk.name}'s sidewalk (${onWalk.d.toFixed(1)} m from the kerb, the sidewalk ${onWalk.walk} m)`);
   const hit = feet.find((f) => pts.some((p) => inQuad(f.quad, p)) || f.quad.some((p) => inQuad(ring, p)));
   if (hit) fails.push(`house at (${cx.toFixed(0)}, ${cy.toFixed(0)}) inside ${hit.what}`);
   for (const [a0, b0] of K.walls) { const a = xy(a0), b = xy(b0); for (const p of pts) { const dx = b[0] - a[0], dy = b[1] - a[1], t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy))); if (Math.hypot(p[0] - a[0] - dx * t, p[1] - a[1] - dy * t) < 1.5) { fails.push(`house at (${cx.toFixed(0)}, ${cy.toFixed(0)}) on the rampart`); break; } } }

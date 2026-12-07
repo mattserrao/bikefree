@@ -174,7 +174,7 @@ def placements(road, ll, offset_line, LY):
             if last is None or _dist(last, (x, y)) >= 28:
                 last = (x, y); out['lamps'].append({'p': L((x, y)), 'side': 1 if off > 0 else -1})
     # awnings on the north side's shop fronts (the builder keeps those with a wall behind)
-    for x, y, _ in offset_line(B, -9.0, iw, ie, 9):
+    for x, y, _ in offset_line(B, -8.8, iw, ie, 9):   # ([7 Dec] on the terraces' fronts: the sidewalk's back edge)
         if 1300 <= x <= 1340: continue
         out['awnings'].append({'p': L((x, y)), 'wall': [0, 1]})
     # the finish: the gantry and the line across the boulevard, the podium on the esplanade
@@ -214,4 +214,61 @@ def placements(road, ll, offset_line, LY):
     out['crowds'].append({'runs': [[L(p) for p in offset_line(P, 4.3, n // 5, n - 4, 1)], [L(p) for p in offset_line(P, -4.3, n // 5, n - 4, 1)]], 'dens': .7, 'back': .8})
     R = road('Rue des Remparts')[3]; n = len(R)
     out['crowds'].append({'runs': [[L(p) for p in offset_line(R, -3.0, int(n * .2), int(n * .74), 1)]], 'dens': .45, 'back': 1.0})
+    # ---- [7 Dec, the review: claude/kerbrume-review-2026-12-07.md] the river front, the lanes' detail, the square's
+    # trees and terraces, the street names
+    from kerbrume_rows import half_of, KB_WALK
+    # the river la Brume through the town: its line every 4 m, broken round the two bridges (Pont Vieux, Pont Neuf)
+    R = [p for p in LY.RIVER]
+    def cross_of(nm):
+        P = road(nm)[3]
+        best = None
+        for a, b in zip(R, R[1:]):
+            for q, r in zip(P, P[1:]):
+                c = _cross((q[0], q[1]), (r[0], r[1]), a, b)
+                if c: best = c[1]
+        return best
+    bridges = [c for c in (cross_of('Pont Vieux'), cross_of('Rue du Faubourg')) if c]
+    line, runs = [], []
+    for a, b in zip(R, R[1:]):
+        n = max(1, int(_dist(a, b) / 4))
+        for k in range(n):
+            x, y = a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n
+            if not (860 <= x <= 2290): continue
+            if any(_dist((x, y), c) < 18 for c in bridges):
+                if line: runs.append(line); line = []
+                continue
+            line.append((x, y))
+    if line: runs.append(line)
+    out['river'] = {'runs': [[L(p) for p in r] for r in runs if len(r) > 3], 'hw': 6.0}
+    # the town's streets: their lines every 6 m, half widths and sidewalks (wall lamps, street names, retaining walls)
+    out['lanes'] = []
+    for nm in ('Côte de la Ville-Close', 'Rue des Remparts', 'Rue Basse', 'Rue des Halles', 'Rue du Faubourg', 'Quai de la Brume', 'Boulevard de la Brume'):
+        rd = [r_ for r_ in LY.ROADS if r_[0] == nm][0]
+        _, kind, _, P, sp, _ = LY.sample_road(rd)
+        deck = set(i for a, b, k, _ in sp if k == 'bridge' for i in range(a - 2, b + 3))
+        out['lanes'].append({'name': nm, 'pts': [L(P[i]) for i in range(0, len(P), 1) if i not in deck][::1], 'half': half_of(nm, kind),
+                             'walk': KB_WALK.get(nm, 0), 'old': nm in ('Côte de la Ville-Close', 'Rue des Remparts', 'Rue Basse')})
+    # the square: two rows of pollarded planes along its free edges, a café's terrace by the weigh house, bollards
+    # round its edge where the lane passes
+    out['trees'] = [L((x, y)) for y in range(2244, 2334, 11) for x in (1474, 1582)] + [L((x, 2212)) for x in range(1478, 1586, 12)]
+    out['cafe'] = [{'p': L((1560 + 4.2 * (k % 4), 2252 + 3.4 * (k // 4))), 'x': [1, 0]} for k in range(8)]
+    sq = LY.KB_PADS[0]['ring']
+    out['bollards'] = []
+    for a, b in zip(sq, sq[1:] + sq[:1]):
+        n = int(_dist(a, b) / 4)
+        for k in range(1, n):
+            out['bollards'].append(L((a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n)))
+    # café terraces on the boulevard's north sidewalk (the shop side) and on Rue des Halles' mouth
+    out['terraces'] = []
+    for x0, x1 in ((1700, 1790), (2040, 2130), (1420, 1470)):
+        for x, y, _ in offset_line(B, -7.6, iw, ie, 1):
+            if x0 <= x <= x1 and int(x) % 6 == 0: out['terraces'].append({'p': L((x, y)), 'x': [1, 0]})
+    # laundry over the old town's back lanes (strings across Rue Basse's upper part and the Côte)
+    out['laundry'] = []
+    for nm, fr in (('Rue Basse', (.12, .2, .5)), ('Côte de la Ville-Close', (.42, .58))):
+        P = road(nm)[3]
+        for f in fr:
+            i = max(1, min(len(P) - 2, int(f * (len(P) - 1))))
+            dx, dy = P[i + 1][0] - P[i - 1][0], P[i + 1][1] - P[i - 1][1]; d = math.hypot(dx, dy) or 1
+            out['laundry'].append({'p': L(P[i]), 'dir': [round(dx / d, 4), round(dy / d, 4)]})
     return [out]
