@@ -602,7 +602,10 @@ export class PostFX {
     if (TU.ao) this.ao = { ...(this.ao || {}), ...TU.ao };
     if (TU.contact) this.contact = { ...(this.contact || {}), ...TU.contact };
     if (TU.air && this.atmo) this.atmo = { ...this.atmo, ...TU.air };
-    const o = { ...opts }; if (TU.sharpen != null) o.sharpen = TU.sharpen; if (TU.autoExposure != null) o.autoExposure = TU.autoExposure;
+    const o = { ...opts }; if (TU.sharpen != null) o.sharpen = TU.sharpen;
+    // ([7 Dec] the frame passes its bloom in — the map's, less any overcast — which had overruled the tuner's: the tuner's
+    //  value scaled by the same overcast share)
+    if (TU.grade?.bloom != null) o.bloom = TU.grade.bloom * (opts.bloom != null && keep[0]?.bloom ? opts.bloom / keep[0].bloom : 1); if (TU.autoExposure != null) o.autoExposure = TU.autoExposure;
     try { return this._render(scene, camera, o); } finally { [this.grade, this.ao, this.contact, this.atmo] = keep; }
   }
 
