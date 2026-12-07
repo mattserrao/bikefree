@@ -757,6 +757,7 @@ def main():
         if rec.get('walk', -1) != 0 and not long_deck and urban / cnt > 0.45:
             rec['walk'] = 1.8 if e['kind'] == 'residential' else 3.2 if shops / cnt > 0.3 else 2.4
         else: rec.pop('walk', None)
+        if e['name'] in CFG.get('walkByName', {}): rec['walk'] = CFG['walkByName'][e['name']]   # (Long Valley's Kerbrume, 7 Dec: the sidewalks run to the house fronts)
         if e['kind'] == 'residential' and CITY == 'pgh':   # (the Pittsburgh map's brick rule: steep side streets)
             run = 0
             for i in range(n + 1):

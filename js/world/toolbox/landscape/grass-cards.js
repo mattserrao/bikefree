@@ -151,6 +151,7 @@ export function grassAtlas(renderer) {
  */
 export function grassMaterial(renderer, uTime, msaa = true) {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95, metalness: 0, side: THREE.DoubleSide, map: grassAtlas(renderer), alphaTest: msaa ? .35 : .5, alphaToCoverage: msaa });
+  m.userData.bakeAtRoot = true;   // ([7 Dec] user: "grass and shrubs do not get shadows") the bake read at each plant's root (baked-light.js)
   m.onBeforeCompile = (shader) => {
     shader.uniforms.uTime = uTime; shader.uniforms.uWindDir = WIND.uWindDir; shader.uniforms.uWindK = WIND.uWindK;
     shader.vertexShader = shader.vertexShader.replace(anchor('#include <common>'), '#include <common>\nuniform float uTime;\n' + WIND_GLSL)

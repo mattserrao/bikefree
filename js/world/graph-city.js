@@ -1168,7 +1168,7 @@ export class GraphCity {
     // the wires: no shadow, baked or live (a 2.5 cm wire's shadow drew as a thick black line across the road)
     if (t.wireM?.count) { const m = gpuOnly(new THREE.Mesh(t.wireM.geometry(), this._wireMat())); m.name = `Wires ${t.key}`; m.castShadow = false; m.userData.bake = false; this._add(t, m); }
     t.wireM = null;
-    if (N.count) { const m = new THREE.Mesh(N.geometry(), this.vergeMat); m.name = `Verge ${t.key}`; m.userData.lodM = 240; const d = Math.hypot(t.cx - W.camera.position.x, t.cz - W.camera.position.z) - TILE * .71; m.visible = d < 240; this._add(t, this._gpuOnly(m), 'near'); t.vergeMesh = m; }
+    if (N.count) { const m = new THREE.Mesh(N.geometry(), this.vergeMat); m.name = `Verge ${t.key}`; m.receiveShadow = false; m.userData._rs = 1;   /* ([7 Dec] user: "grass and shrubs do not get shadows") */ m.userData.lodM = 240; const d = Math.hypot(t.cx - W.camera.position.x, t.cz - W.camera.position.z) - TILE * .71; m.visible = d < 240; this._add(t, this._gpuOnly(m), 'near'); t.vergeMesh = m; }
     // a farm stand by some farmhouses' drives (pumpkins and squash: it's September)
     for (const H of t.homes || []) {
       if (H.kind !== 'farmhouse-ny' || hash(H.key * 3.7) > .3) continue;
@@ -1270,7 +1270,7 @@ export class GraphCity {
     yield* this._canalScrub(t, N);
     t.vergePending = false;
     if (!N.count) return;
-    const m = new THREE.Mesh(N.geometry(), this.vergeMat); m.name = `Verge ${t.key}`; m.userData.lodM = 240;
+    const m = new THREE.Mesh(N.geometry(), this.vergeMat); m.name = `Verge ${t.key}`; m.receiveShadow = false; m.userData._rs = 1;   /* ([7 Dec] user: "grass and shrubs do not get shadows") */ m.userData.lodM = 240;
     m.visible = Math.hypot(t.cx - W.camera.position.x, t.cz - W.camera.position.z) - TILE * .71 < 240;
     this._add(t, this._gpuOnly(m), 'near'); t.vergeMesh = m;
   }

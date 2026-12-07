@@ -20,18 +20,25 @@ import { appendKit, placeAt } from '../../city/kit-loader.js';
 import { V } from '../../city/hero-geom.js';
 import { setTrim } from '../../materials/lv-trim.js';
 import { litMaterial } from '../../materials/lit.js';
+import { roadPaint } from '../../effects/road-paint.js';   // [7 Dec] the fans' spray paint on the Côte and the finish straight
 
-// the sign atlas: 2 columns × 8 rows of 512 × 128 cells (fictional names only)
+// the sign atlas: 2 columns × 16 rows of 512 × 128 cells (fictional names only)
 const CELLS = [
   ['ARRIVÉE · KERBRUME', '#c8102e', '#ffffff'], ['500 m', '#ffffff', '#1b2a4a'], ['300 m', '#ffffff', '#1b2a4a'], ['200 m', '#ffffff', '#1b2a4a'],
   ['100 m', '#ffffff', '#1b2a4a'], ['CIDRE DE LA BRUME', '#f2c12e', '#2b2b2b'], ['MOULIN DE LA BRUME', '#1b2a4a', '#ffffff'], ['PORT LANTERN', '#007a3d', '#ffffff'],
   ['CRÊPERIE KERBRUME', '#ffffff', '#c8102e'], ['VÉLO-CLUB KERBRUME', '#c8102e', '#ffffff'], ['GRAND PRIX DE KERBRUME', '#1b2a4a', '#f2c12e'], ['1 KM', '#c8102e', '#ffffff'],
+  // [7 Dec] the street names: blue enamel plates on the corner houses (cells 12–19, by STREET_CELL)
+  ['CÔTE DE LA VILLE-CLOSE', '#1d3f8f', '#ffffff'], ['RUE DES REMPARTS', '#1d3f8f', '#ffffff'], ['RUE BASSE', '#1d3f8f', '#ffffff'], ['RUE DES HALLES', '#1d3f8f', '#ffffff'],
+  ['RUE DU FAUBOURG', '#1d3f8f', '#ffffff'], ['QUAI DE LA BRUME', '#1d3f8f', '#ffffff'], ['BOULEVARD DE LA BRUME', '#1d3f8f', '#ffffff'], ['PLACE DU MARCHÉ', '#1d3f8f', '#ffffff'],
 ];
+const STREET_CELL = { 'Côte de la Ville-Close': 12, 'Rue des Remparts': 13, 'Rue Basse': 14, 'Rue des Halles': 15, 'Rue du Faubourg': 16, 'Quai de la Brume': 17, 'Boulevard de la Brume': 18 };
+const ROWS = 16;
+const hash = (v) => { const s = Math.sin(v * 12.9898 + 78.233) * 43758.5453; return s - Math.floor(s); };
 const SKIRTS = [5, 6, 7, 8, 9];
-const cellUV = (k) => { const c = k % 2, r = Math.floor(k / 2); return [c * .5, 1 - (r + 1) / 8, c * .5 + .5, 1 - r / 8]; };   // u0, v0, u1, v1 (flipY)
+const cellUV = (k) => { const c = k % 2, r = Math.floor(k / 2); return [c * .5, 1 - (r + 1) / ROWS, c * .5 + .5, 1 - r / ROWS]; };   // u0, v0, u1, v1 (flipY)
 
 function signAtlas() {
-  const W = 1024, Hh = 1024;
+  const W = 1024, Hh = 128 * ROWS;
   let cv = null;
   if (typeof document !== 'undefined') { cv = document.createElement('canvas'); cv.width = W; cv.height = Hh; }
   else if (typeof OffscreenCanvas !== 'undefined') cv = new OffscreenCanvas(W, Hh);
@@ -92,9 +99,17 @@ export function townModels(ctx) {
   };
   host.kbStandY = (x, z) => [standY(x, z), standY.on];   // (QC and debugging)
   const tris = {};
+  const placed = [];
+  const pieceNear = (x, z, pad = 0) => placed.some((o) => Math.hypot(x - o.x, z - o.z) < o.r + pad);
+  /** ([7 Dec]) A house's wall at (x, z) (within r): the town's footprints only — not the keep-out discs the paving and the
+   *  boulevard's sidewalks lay down for the city's trees (buildingNear answers those too). */
+  const wallAt = (x, z, r = 0) => { const kg = host.keepGrid; host.keepGrid = null; try { return host.buildingNear?.(x, z, r) || null; } finally { host.keepGrid = kg; } };
   const counted = (name, f) => { const t0 = S.i.length; f(); tris[name] = (tris[name] || 0) + (S.i.length - t0) / 3; };
   const T = new MeshBuilder();    // the signs' printed faces (uv into the atlas)
   const Dc = new MeshBuilder();   // the line on the road (a decal)
+  const Pn = new MeshBuilder();   // [7 Dec] the fans' spray paint on the road
+  const RP = roadPaint({ seed: 23, words: ['ALLEZ !', 'VAS-Y', 'KERBRUME', 'ALLEZ LA BRUME', 'COURAGE', 'HOP HOP', 'BRAVO', 'ALLEZ ALLEZ', 'LA CÔTE !', 'DANSE !',
+    'ALLEZ YANN', 'FORZA', 'ON Y VA', 'ALLEZ MAËLLE', 'ATTAQUE !', 'TOUS À FOND', 'GWENN ♥', 'KENAVO', 'MERCI !', 'GO GO GO'] });
   const crowd = [];               // figures for the static crowd
   const own = [];
   let spec = null;
@@ -121,6 +136,7 @@ export function townModels(ctx) {
     }
     appendKit(S, g, placeAt(q.x, lo - .12, q.z, yaw));
     const r = Math.max(b.max.x - b.min.x, b.max.z - b.min.z) / 2;
+    placed.push({ x: q.x, z: q.z, r: Math.min(b.max.x - b.min.x, b.max.z - b.min.z) / 2 + .5 });   // ([7 Dec] the square's trees and tables keep off them)
     if (r > 2) host.addKeepOut?.(q.x, q.z, r + 1);
   };
 
@@ -140,7 +156,7 @@ export function townModels(ctx) {
           const g = standY(x, z), on = standY.on;
           if (on === 'road' || (on === 'ground' && wayD(x, z, 3) < 1.0)) continue;   // (off the carriageway; on a sidewalk up to its kerb)
           if (on === 'ground' && (Math.abs(H(x + .5, z) - g) > .5 || Math.abs(H(x, z + .5) - g) > .5)) continue;   // (not on a bank)
-          crowd.push({ x, y: g, z, yaw: Math.atan2(nx, nz) + (rand() - .5) * .7 });   // (the figures kit's yaw, as the coast's crowd: toward the way)
+          crowd.push({ x, y: g, z, yaw: Math.atan2(-nx, -nz) + (rand() - .5) * .7 });   // ([7 Dec] user: "crowds facing wrong way" — n runs away from the way; the figure faces along its yaw)   // (the figures kit's yaw, as the coast's crowd: toward the way)
         }
       }
     }
@@ -335,6 +351,204 @@ export function townModels(ctx) {
           }
         });
       });
+
+      // ================================================================== [7 Dec] the review's pass
+      // (Project doc claude/kerbrume-review-2026-12-07.md; user: "the area near the river looks quite plain", "what else
+      //  is missing from ensuring this is a high quality part of the map?") Everything here merges into S — no new draws.
+      const face = (a, b, c, d, nx, ny, nz) => {   // a quad facing (nx, ny, nz), whichever way round its corners come
+        const ux = b.x - a.x, uy = b.y - a.y, uz = b.z - a.z, vx = d.x - a.x, vy = d.y - a.y, vz = d.z - a.z;
+        if ((uy * vz - uz * vy) * nx + (uz * vx - ux * vz) * ny + (ux * vy - uy * vx) * nz < 0) S.quad(a, d, c, b); else S.quad(a, b, c, d);
+      };
+      const life = L.lifeSpots || null;
+      const line = (pts) => pts.map((p, i) => { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], d = Math.hypot(b.x - a.x, b.z - a.z) || 1; return { x: p.x, z: p.z, tx: (b.x - a.x) / d, tz: (b.z - a.z) / d, nx: -(b.z - a.z) / d, nz: (b.x - a.x) / d }; });
+      // a plane tree: the valley kit's round-crowned apple tree grown to a street tree — its fruit taken off (the
+      // triangles in the apples' red and yellow) and its leaves darkened
+      const planes = {};
+      const planeOf = (v) => {
+        if (planes[v] !== undefined) return planes[v];
+        const g = kit(`lv_apple_${v}`); if (!g) return (planes[v] = null);
+        const P = g.attributes.position, C = g.attributes.color, keep = [];
+        for (let i = 0; i + 2 < P.count; i += 3) { let fruit = true; for (let j = i; j < i + 3; j++) if (!(C.getX(j) > .4 && C.getX(j) > C.getY(j) * 1.15)) fruit = false; if (!fruit) keep.push(i); }
+        const out = new THREE.BufferGeometry();
+        for (const [name, a] of Object.entries(g.attributes)) {
+          const arr = new a.array.constructor(keep.length * 3 * a.itemSize);
+          keep.forEach((i, k) => { for (let j = 0; j < 3 * a.itemSize; j++) arr[k * 3 * a.itemSize + j] = a.array[i * a.itemSize + j]; });
+          out.setAttribute(name, new THREE.BufferAttribute(arr, a.itemSize, a.normalized));
+        }
+        return (planes[v] = out);
+      };
+      const tree = (x, z, s, k) => {
+        const g = H(x, z), v = 'abc'[k % 3];
+        appendKit(S, planeOf(v), placeAt(x, g - .12, z, k * 2.39, s), [.5, .7 + (k % 5) * .03, .45]);
+        host.addKeepOut?.(x, z, 3.5);
+      };
+
+      // ---- the river front: granite quay walls along la Brume, a paved promenade with plane trees, lamps and benches,
+      // steps down to the water, bollards on the coping, boats moored along the walls
+      counted('quay', () => {
+        const rv = l.river; if (!rv) return;
+        const hw = rv.hw;
+        let nTree = 0, nBoat = 0;
+        for (const run of rv.runs) {
+          const Q = line(run.map(P));
+          // the water as the creek draws it (cny-landmarks.js: the highest of its middle and edges + 0.12, eased)
+          for (const q of Q) q.wy = Math.max(H(q.x, q.z), H(q.x + q.nx * hw, q.z + q.nz * hw), H(q.x - q.nx * hw, q.z - q.nz * hw)) + .12;
+          for (let pass = 0; pass < 3; pass++) for (let i = 1; i + 1 < Q.length; i++) Q[i].wy = Math.max(Q[i].wy - .3, (Q[i - 1].wy + Q[i].wy * 2 + Q[i + 1].wy) / 4);
+          for (const sd of [-1, 1]) {
+            const W0 = hw + .15, W1 = hw + 5.2;   // the wall's face, the promenade's back edge
+            const top = Q.map((q) => { let t = -Infinity; for (let d = W0 + .3; d <= W1 + 1.6; d += 1.1) t = Math.max(t, H(q.x + q.nx * sd * d, q.z + q.nz * sd * d)); return Math.max(t + .22, q.wy + .9); });
+            for (let pass = 0; pass < 2; pass++) for (let i = 1; i + 1 < top.length; i++) top[i] = Math.max(top[i], (top[i - 1] + top[i] + top[i + 1]) / 3);
+            const at = (i, d, y) => V(Q[i].x + Q[i].nx * sd * d, y, Q[i].z + Q[i].nz * sd * d);
+            const out = (i) => [Q[i].nx * sd, Q[i].nz * sd];
+            for (let i = 0; i + 1 < Q.length; i++) {
+              const [ox, oz] = out(i), gapStep = i % 38 === 19;   // (steps down every ~150 m)
+              setTrim(S, 'granite'); S.color(new THREE.Color('#8f8a80').offsetHSL(0, 0, (hash(i * 1.7 + sd) - .5) * .05));
+              face(at(i, W0, Q[i].wy - 1.4), at(i + 1, W0, Q[i + 1].wy - 1.4), at(i + 1, W0, top[i + 1]), at(i, W0, top[i]), -ox, 0, -oz);   // the wall's face to the water
+              setTrim(S, 'sett'); S.color('#a29d93');
+              face(at(i, W0, top[i]), at(i + 1, W0, top[i + 1]), at(i + 1, W1, top[i + 1]), at(i, W1, top[i]), 0, 1, 0);   // the promenade
+              S.color('#8a857b');
+              face(at(i, W1, top[i]), at(i + 1, W1, top[i + 1]), at(i + 1, W1, top[i + 1] - 1.6), at(i, W1, top[i] - 1.6), ox, 0, oz);   // its back edge, down into the bank
+              setTrim(S, 'granite'); S.color('#a8a296');
+              if (!gapStep) {   // the parapet: a low granite wall on the coping, 0.6 m over the promenade
+                const A = W0 - .05, B = W0 + .4, t0 = top[i] + .6, t1 = top[i + 1] + .6;
+                S.color('#a19c92');
+                face(at(i, A, t0), at(i + 1, A, t1), at(i + 1, B, t1), at(i, B, t0), 0, 1, 0);
+                face(at(i, B, top[i]), at(i + 1, B, top[i + 1]), at(i + 1, B, t1), at(i, B, t0), ox, 0, oz);
+                face(at(i, A, top[i] - .4), at(i + 1, A, top[i + 1] - .4), at(i + 1, A, t1), at(i, A, t0), -ox, 0, -oz);
+              }
+              else {   // the steps down the wall's face to the water, along it
+                const n = Math.max(2, Math.round((top[i] - Q[i].wy) / .2));
+                for (let k = 0; k < n; k++) { const f = k / n, y = top[i] - (top[i] - Q[i].wy) * (k + 1) / n, a = at(i, W0 - .6, y), b = at(i + 1, W0 - .6, y); const m = a.clone().lerp(b, .15 + f * .7); S.box(m.x, y - .02, m.z, 1.2, .22, .9, Math.atan2(ox, oz)); }
+              }
+              setTrim(S, null);
+              const m = at(i, W1 - 1.2, top[i]);
+              // plane trees every 12 m along the promenade's back, lamps between, benches facing the water
+              if (i % 3 === 0 && !wallAt(m.x, m.z, 2.5) && wayD(m.x, m.z, 6) > 4) tree(m.x, m.z, 2.3 + hash(i + sd) * .5, nTree++);
+              else if (i % 7 === 4) { const lp = kit('kb_nyc_lamp'); const g = top[i]; if (lp) appendKit(S, lp, placeAt(m.x, g, m.z, 0)); glows.push({ x: m.x, y: g + 3.3, z: m.z, size: 6, color: '#ffe2a8' }); }
+              else if (i % 7 === 1) { const bn = kit('kb_nyc_bench'), c = at(i, W0 + 1.4, top[i]); if (bn) appendKit(S, bn, placeAt(c.x, top[i], c.z, Math.atan2(-ox, -oz))); if (life && hash(i * 3.1 + sd) < .4) life.push({ x: c.x, z: c.z, y: top[i] + .45, yaw: Math.atan2(-ox, -oz), kind: 'sit' }); }
+              if (i % 4 === 0 && !gapStep) { const c = at(i, W0 + .8, top[i]); S.color('#3a3d40'); S.cylinder(c.x, c.y, c.z, .12, .55, 6, .09); }   // a cast-iron mooring post by the parapet
+              // boats alongside the wall, now and then a fisherman on the promenade
+              if (i % 9 === 5 && hash(i * 7.3 + sd * 2) < .7) {
+                const v = 1 + Math.floor(hash(i + sd * 9) * 5), g0 = kit(`lv_boat${v}-lod1`) || kit(`lv_boat${v}`), c = at(i, W0 - 2.1, Q[i].wy - .05);
+                const t = [Q[i].tx, Q[i].tz];
+                if (g0) { appendKit(S, g0, placeAt(c.x, c.y, c.z, Math.atan2(-t[0], -t[1]), .8)); nBoat++; }
+              } else if (life && i % 11 === 3) { const c = at(i, W0 + .6, top[i]); life.push({ x: c.x, z: c.z, y: top[i], yaw: Math.atan2(-ox, -oz), kind: 'fish' }); }
+              host.addKeepOut?.(m.x, m.z, 2.2);
+            }
+          }
+        }
+        tris.quayTrees = nTree; tris.quayBoats = nBoat;
+      });
+
+      // ---- the town's streets: lamps on brackets on the old town's walls, the street names on the corners, retaining
+      // walls where the Côte and Rue Basse cut into the knoll, laundry across the lanes
+      counted('lanes', () => {
+        const lamp = (x, y, z, ox, oz) => {   // a lantern on a bracket off the wall
+          S.color('#26282a'); S.beam(V(x, y, z), V(x + ox * .7, y, z + oz * .7), .06, .06); S.beam(V(x, y - .5, z), V(x + ox * .45, y - .02, z + oz * .45), .04, .04);
+          S.box(x + ox * .7, y - .55, z + oz * .7, .32, .5, .32, Math.atan2(ox, oz)); S.color('#f4e3b0'); S.box(x + ox * .7, y - .48, z + oz * .7, .26, .34, .26, Math.atan2(ox, oz));
+          glows.push({ x: x + ox * .7, y: y - .35, z: z + oz * .7, size: 4, color: '#ffd9a0' });
+        };
+        for (const ln of l.lanes || []) {
+          const Q = line(ln.pts.map(P)), edge = ln.half + ln.walk;
+          let lastLamp = -99, plaque = 0;
+          for (let i = 1; i + 1 < Q.length; i++) {
+            const q = Q[i];
+            for (const sd of [-1, 1]) {
+              const ox = q.nx * sd, oz = q.nz * sd, wx = q.x + ox * (edge + .05), wz = q.z + oz * (edge + .05);   // the sidewalk's back edge
+              const wall = wallAt(wx + ox * .5, wz + oz * .5);
+              const top = standY(q.x + ox * (edge - .4), q.z + oz * (edge - .4));
+              // a lantern every ~22 m, sides alternating (the old town; the boulevard has its standards)
+              if (ln.old && wall && i - lastLamp >= 4 && (i % 2 === (sd > 0 ? 0 : 1))) { lamp(wx, top + 4.1, wz, -ox, -oz); lastLamp = i; }
+              // the street's name on the first and last walls along it
+              if (wall && plaque < 2 && (i <= 3 || i >= Q.length - 4) && STREET_CELL[ln.name] != null) {
+                const tx = q.tx, tz = q.tz, y = top + 3.0;
+                print(V(wx - ox * .03 - tx * .45, y, wz - oz * .03 - tz * .45), V(wx - ox * .03 + tx * .45, y, wz - oz * .03 + tz * .45), V(wx - ox * .03 + tx * .45, y + .24, wz - oz * .03 + tz * .45), V(wx - ox * .03 - tx * .45, y + .24, wz - oz * .03 - tz * .45), STREET_CELL[ln.name]);
+                plaque++;
+              }
+              // a retaining wall at the sidewalk's back where there's no house and the knoll stands over it (or falls away)
+              if (!wall && ln.walk && (ln.old || ln.name === 'Rue Basse')) {
+                const g = H(wx + ox * 1.2, wz + oz * 1.2), q2 = Q[i + 1], wx2 = q2.x + q2.nx * sd * (edge + .05), wz2 = q2.z + q2.nz * sd * (edge + .05), top2 = standY(q2.x + q2.nx * sd * (edge - .4), q2.z + q2.nz * sd * (edge - .4));
+                if (wallAt(wx2 + ox * .5, wz2 + oz * .5)) continue;
+                setTrim(S, 'ashlar'); S.color(new THREE.Color('#9a9386').offsetHSL(0, 0, (hash(i * 2.1 + sd) - .5) * .05));
+                const g2 = H(wx2 + q2.nx * sd * 1.2, wz2 + q2.nz * sd * 1.2);
+                if (g > top + .5 && g2 > top2 + .5) {   // (only where the bank stands over the sidewalk at both ends)
+                  const y0 = Math.max(top + .6, g + .3), y1 = Math.max(top2 + .6, g2 + .3);   // (each end at its own bank: the next stretch starts where this one ends)
+                  face(V(wx, top - .1, wz), V(wx2, top2 - .1, wz2), V(wx2, y1, wz2), V(wx, y0, wz), -ox, 0, -oz);
+                  S.color('#a39c8f'); face(V(wx, y0, wz), V(wx2, y1, wz2), V(wx2 + ox * .45, y1, wz2 + oz * .45), V(wx + ox * .45, y0, wz + oz * .45), 0, 1, 0);   // its coping
+                }
+                setTrim(S, null);
+              }
+            }
+          }
+        }
+        // laundry: a line between the walls across the lane, shirts and sheets pegged on it
+        const CL = ['#f4f1ea', '#9fb7d6', '#d9a5a0', '#f2e3b3', '#ffffff', '#8aa68f'];
+        for (const [k, ld] of (l.laundry || []).entries()) {
+          const c = P(ld.p), d = D(ld.dir), n = { x: -d.z, z: d.x }, y0 = H(c.x, c.z) + 5.4;
+          const ends = [];
+          for (const sd of [-1, 1]) { let o = 4; for (; o < 10; o += .5) if (wallAt(c.x + n.x * sd * o, c.z + n.z * sd * o)) break; ends.push(V(c.x + n.x * sd * o, y0 + (k % 2) * .4, c.z + n.z * sd * o)); }
+          const [A, B] = ends, len = A.distanceTo(B), pt = (t) => A.clone().lerp(B, t).setY(A.y + (B.y - A.y) * t - .45 * 4 * t * (1 - t));
+          S.color('#d8d2c4'); for (let i = 0; i < 6; i++) S.beam(pt(i / 6), pt((i + 1) / 6), .015, .015);
+          for (let t = .12; t < .9; t += .9 / Math.max(3, len)) {
+            const a = pt(t), b = pt(Math.min(.95, t + .45 / len)), h = .55 + hash(t * 31 + k) * .5;
+            S.color(CL[Math.floor(hash(t * 17 + k) * CL.length)]);
+            face(a, b, V(b.x, b.y - h, b.z), V(a.x, a.y - h, a.z), d.x, 0, d.z); face(a, b, V(b.x, b.y - h, b.z), V(a.x, a.y - h, a.z), -d.x, 0, -d.z);
+          }
+        }
+      });
+
+      // ---- the square: its pollarded planes, a café's terrace, bollards round its edge; café terraces on the boulevard
+      counted('square', () => {
+        (l.trees || []).forEach((t, k) => { const q = P(t); if (!pieceNear(q.x, q.z, 3) && !wallAt(q.x, q.z, 2) && wayD(q.x, q.z, 4) > 3) tree(q.x, q.z, 1.7 + hash(k) * .3, k + 5); });
+        const set = kit('kb_os_west_beerset'), para = kit('kb_os_ends_parasol');
+        const table = (q, yaw, k) => {
+          const g = standY(q.x, q.z);
+          if (set) appendKit(S, set, placeAt(q.x, g, q.z, yaw, .85)); if (para && k % 2 === 0) appendKit(S, para, placeAt(q.x, g, q.z, yaw, .9));
+          if (life) for (const sd of [-1, 1]) if (hash(k * 5.3 + sd) < .55) life.push({ x: q.x + Math.sin(yaw) * sd * .55, z: q.z + Math.cos(yaw) * sd * .55, y: g + .45, yaw: Math.atan2(-Math.sin(yaw) * sd, -Math.cos(yaw) * sd), kind: 'sit' });
+        };
+        (l.cafe || []).forEach((c, k) => { const q = P(c.p); if (!pieceNear(q.x, q.z, 1.5)) table(q, Math.atan2(D(c.x).x, D(c.x).z) + Math.PI / 2, k); });
+        (l.terraces || []).forEach((c, k) => { const q = P(c.p); if (!wallAt(q.x, q.z, .6) && wayD(q.x, q.z, 2) > .6) table(q, Math.atan2(D(c.x).x, D(c.x).z), k); });
+        S.color('#4a4d50');
+        for (const b of l.bollards || []) { const q = P(b); if (pieceNear(q.x, q.z, .3)) continue; const g = H(q.x, q.z); S.cylinder(q.x, g, q.z, .13, .85, 6, .1); S.cylinder(q.x, g + .85, q.z, .1, .12, 6, .02); }
+        // people on the square: chatting by the fountain and the stalls, standing in the market
+        if (life && l.stalls) for (const [k, st] of l.stalls.entries()) { const q = P(st.p), f = D(st.face); for (const u of [-1.2, 1.3]) life.push({ x: q.x + f.x * 2.4 + f.z * u, z: q.z + f.z * 2.4 - f.x * u, y: H(q.x, q.z), yaw: Math.atan2(-f.x, -f.z), kind: k % 3 ? 'stand' : 'chat' }); }
+      });
+
+      // ---- [7 Dec] the fans' spray paint (user: "add item to cycling decor: logos or slogans spray painted on the
+      // ground"): words and symbols up the Côte and on the last 400 m of the boulevard, their foot toward the riders
+      counted('paint', () => {
+        const fin = l.finish ? P(l.finish.p) : null, fd = l.finish ? D(l.finish.dir) : null;
+        for (const ln of l.lanes || []) {
+          const climb = ln.name === 'Côte de la Ville-Close', straight = ln.name === 'Boulevard de la Brume';
+          if (!climb && !straight) continue;
+          const Q = line(ln.pts.map(P));
+          for (let i = 2; i + 2 < Q.length; i += climb ? 2 : 3) {   // (the Côte every ~10 m: its 335 m are the fans' wall)
+            const q = Q[i];
+            if (straight) { const to = fin ? (fin.x - q.x) * fd.x + (fin.z - q.z) * fd.z : -1; if (to < 15 || to > 420) continue; }   // (before the line, not on it)
+            if (rand() > (climb ? .75 : .45)) continue;
+            const off = (rand() - .5) * ln.half * .9, c = { x: q.x + q.nx * off, z: q.z + q.nz * off };
+            const y = standY(c.x, c.z); if (standY.on !== 'road') continue;
+            RP.place(Pn, { x: c.x, y, z: c.z }, { x: q.tx, z: q.tz }, RP.pick(rand), climb ? { w: 2.8, h: 5.6, lift: .13 } : { w: 3.6, h: 7, lift: .13 });   // (standY: the way's line + .03; its surface ROAD_LIFT .12 over the line)
+          }
+        }
+      });
+
+      // ---- the ramparts as a walk: an inner parapet along the wall-walk, arrow slits, a battered plinth outside
+      counted('rampartWalk', () => {
+        setTrim(S, 'ashlar');
+        for (const [a0, b0] of l.walls) {
+          const a = P(a0), b = P(b0), len = Math.hypot(b.x - a.x, b.z - a.z), n = Math.max(1, Math.ceil(len / 3)), ux = (b.x - a.x) / len, uz = (b.z - a.z) / len, nx = -uz, nz = ux;
+          for (let k = 0; k < n; k++) {
+            const p = { x: a.x + (b.x - a.x) * k / n, z: a.z + (b.z - a.z) * k / n }, q = { x: a.x + (b.x - a.x) * (k + 1) / n, z: a.z + (b.z - a.z) * (k + 1) / n }, gp = H(p.x, p.z), gq = H(q.x, q.z);
+            // (which side is the town: the side the wall's ring centre is on — the old town's houses)
+            const inSd = wallAt(p.x + nx * 4, p.z + nz * 4, 2) ? 1 : -1;
+            S.color('#a49d90'); S.beam(V(p.x + nx * inSd * .75, gp + 7.6, p.z + nz * inSd * .75), V(q.x + nx * inSd * .75, gq + 7.6, q.z + nz * inSd * .75), .3, .55);
+            S.color('#908a7e'); S.beam(V(p.x - nx * inSd * .2, gp - .5, p.z - nz * inSd * .2), V(q.x - nx * inSd * .2, gq - .5, q.z - nz * inSd * .2), 2.5, 2.2);   // the batter at its foot
+            if (k % 2 === 1) { const m = { x: (p.x + q.x) / 2 - nx * inSd * .92, z: (p.z + q.z) / 2 - nz * inSd * .92 }; S.color('#2a2723'); S.box(m.x, (gp + gq) / 2 + 4.2, m.z, .16, 1.1, .06, Math.atan2(ux, uz)); }
+          }
+        }
+        setTrim(S, null);
+      });
     },
   };
 
@@ -352,6 +566,10 @@ export function townModels(ctx) {
       if (Dc.count) {
         const m = new THREE.Mesh(host.own(Dc.geometry()), host.own(litMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }, 'paint')));
         m.name = 'Kerbrume finish line'; own.push(m);
+      }
+      if (Pn.count) {
+        const m = new THREE.Mesh(host.own(Pn.geometry()), host.own(RP.material()));
+        host.own(RP.texture()); m.name = 'Kerbrume road paint'; own.push(m); tris.paint = Pn.i.length / 3;
       }
       for (const m of own) host.group.add(m);
       if (crowd.length) {

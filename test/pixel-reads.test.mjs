@@ -58,7 +58,7 @@ test('High/Ultra: two-sample hex tiling, the PBR mean as a uniform, relief in on
   const sd = await import('../js/world/toolbox/materials/surface-detail.js');
   assert.match(sd.SURFACE_GLSL, /vec3 t = texture\(uSurfA, vec3\(uv, float\(ch\)\)\)\.rgb;/);
   assert.ok(sd.SURFACE_A && sd.SURFACE_A_ON);
-  assert.match(THREE.ShaderChunk.shadowmap_pars_fragment, /vogelDiskSample\( 2, 3, phi \)/);
+  assert.match(THREE.ShaderChunk.shadowmap_pars_fragment, /\) \* 0\.25;/);   // ([7 Dec] four fixed taps: no per-pixel noise to crawl)
   assert.doesNotMatch(THREE.ShaderChunk.shadowmap_pars_fragment, /vogelDiskSample\( 4, 5, phi \)/);
   const { sh } = patched(false, { roughness: .2 });
   assert.match(sh.fragmentShader, /vec2 fab = bfDFG\( roughness, dotNV \);/);

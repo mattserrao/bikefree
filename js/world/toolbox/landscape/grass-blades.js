@@ -14,19 +14,27 @@ import { anchor } from '../core/shader-patch.js';
 import { coverFade } from './cover-fade.js';
 
 export const BLADES = 9;
-export const BLADE_REACH = { low: 0, balanced: 40, high: 40 };   // ([user 7 Dec: "fade in further out even at gpu cost"] 18 / 26 → 40 m)
-/** [7 Dec] the blades' fade (GroundCover `fade`): scaled out over the last 15 m, and thinned past 16 m to 45 % by the edge. */
-export const BLADE_FADE = { from: 25, thin: [16, 40] };
+export const BLADE_REACH = { low: 0, balanced: 55, high: 60 };   // ([user 7 Dec: "fade in further out even at gpu cost"] 18 / 26 → 40 m; then "still too close to the rider" → 55 / 60 m)
+/** [7 Dec] the blades' fade (GroundCover `fade`): scaled out over the last ~20 m (past the tufts' full-size reach, so the
+ *  blades hand over to the tufts rather than to bare ground), and thinned past 20 m to 45 % by the edge. */
+export const BLADE_FADE = { from: 38, thin: [20, 55] };
 
 /** One clump of tapered blades round (0, 0, 0), about .3 m tall; uv.y is the height up the blade (0 root, 1 tip). */
-export function bladeClumpGeometry(blades = BLADES, seed = 1) {
+/** [7 Dec, grass item 2] past this the clumps are drawn with the far model (every other blade, two segments): a third of
+ *  the triangles where a blade is a few pixels. */
+export const BLADE_FAR_M = 15;
+
+/** opts (the far model): every — keep every n-th blade (the same blades, in the same places, as the near model's);
+ *  rings — the blade's segments + 1 (3 near, 2 far); widen — the kept blades a little wider, the clump as full. */
+export function bladeClumpGeometry(blades = BLADES, seed = 1, { every = 1, rings = 3, widen = 1 } = {}) {
   let s = seed;
   const rnd = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
   const P = [], N = [], U = [], I = [];
-  const LV = [0, .35, .7];   // (the blade's rings, then the tip)
+  const LV = rings >= 3 ? [0, .35, .7] : [0, .5];   // (the blade's rings, then the tip)
   for (let b = 0; b < blades; b++) {
     const a = b / blades * 6.283 + rnd() * .8, r = .02 + rnd() * .14, x0 = Math.cos(a) * r, z0 = Math.sin(a) * r;
-    const h = .24 + rnd() * .22, w = .016 + rnd() * .01, lean = .15 + rnd() * .35, face = a + 1.2 + rnd() * .8;
+    const h = .24 + rnd() * .22, w = (.016 + rnd() * .01) * widen, lean = .15 + rnd() * .35, face = a + 1.2 + rnd() * .8;
+    if (b % every) continue;   // (the same draws taken for a skipped blade: the kept ones are the near model's own)
     const lx = Math.cos(a) * lean * h, lz = Math.sin(a) * lean * h, fx = Math.cos(face), fz = Math.sin(face);
     const base = P.length / 3;
     for (const t of LV) {
@@ -49,6 +57,7 @@ export function bladeClumpGeometry(blades = BLADES, seed = 1) {
 /** The blades' material: lit as the ground (normal up), wind in the vertex shader, root-to-tip shading, back-lit tips. */
 export function bladeMaterial(uTime) {
   const m = new THREE.MeshStandardMaterial({ color: 0x86b04e, roughness: .9, metalness: 0, side: THREE.DoubleSide });   // (the lawn's green; each clump's own shade from GroundCover's instance colour)
+  m.userData.bakeAtRoot = true;   // ([7 Dec] user: "grass and shrubs do not get shadows") the bake read at each clump's root (baked-light.js)
   m.onBeforeCompile = (shader) => {
     shader.uniforms.uTime = uTime; shader.uniforms.uWindDir = WIND.uWindDir; shader.uniforms.uWindK = WIND.uWindK;
     shader.vertexShader = shader.vertexShader.replace(anchor('#include <common>'), '#include <common>\nuniform float uTime;\nvarying float vTip;\n' + WIND_GLSL)

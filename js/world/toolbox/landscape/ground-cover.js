@@ -43,7 +43,7 @@ function tuftGeometry() {
 }
 
 export class GroundCover {
-  constructor({ parent, material, isGrass, heightAt, density = 1.6, radius = 40, tint = null, sliceMs = 1.5, geometry = null, name = 'Ground cover', depthSort = true, fade = null }) {
+  constructor({ parent, material, isGrass, heightAt, density = 1.6, radius = 40, tint = null, sliceMs = 1.5, geometry = null, name = 'Ground cover', depthSort = true, fade = null, farGeometry = null, farFromM = 15 }) {
     this.tint = tint;   // [evidence 27 Nov] (r, g, b) multiplier for the tufts' colour: the desert's are dry bunchgrass, not lawn
     this.parent = parent; this.isGrass = isGrass; this.heightAt = heightAt; this.radius = radius; this.density = density; this.sliceMs = sliceMs;
     const per = Math.ceil(CELL * CELL * density), cells = Math.ceil((2 * radius / CELL + 2) ** 2);
@@ -61,7 +61,27 @@ export class GroundCover {
     this.mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(this.capacity * 3), 3);
     this.cellAttr = new THREE.InstancedBufferAttribute(new Float32Array(this.capacity), 1); this.cellAttr.setUsage(THREE.DynamicDrawUsage);
     this.mesh.geometry.setAttribute('iCell', this.cellAttr);
+    // ([7 Dec] grass items 1 and 2) each plant's own hash (its thinning: cover-fade.js reads it, and _write drops the
+    // plants the thinning hides before they're sent — they had been drawn at zero size); and a simpler model past
+    // farFromM (the blades: 5 two-segment blades for 9 three-segment ones), a second mesh drawing the far ones
+    this.seedAttr = new THREE.InstancedBufferAttribute(new Float32Array(this.capacity), 1); this.seedAttr.setUsage(THREE.DynamicDrawUsage);
+    this.mesh.geometry.setAttribute('iSeed', this.seedAttr);
+    // (user, 7 Dec: "grass and shrubs do not get shadows") no live shadow, cast or taken; the bake lights each plant at its
+    // root (baked-light.js bakeAtRoot): no moving, pixel-sized shadow on the blades
+    this.mesh.castShadow = false; this.mesh.receiveShadow = false; this.mesh.userData._rs = 1;
     parent.add(this.mesh);
+    this.farFromM = farFromM;
+    if (farGeometry) {
+      const fm = this.farMesh = new THREE.InstancedMesh(farGeometry, material, this.capacity);
+      fm.name = `${name} far`; fm.count = 0; fm.frustumCulled = false; fm.renderOrder = this.mesh.renderOrder;
+      fm.instanceMatrix.setUsage(THREE.DynamicDrawUsage); fm.userData.dynamic = false; fm.userData.bake = false;
+      fm.castShadow = false; fm.receiveShadow = false; fm.userData._rs = 1;
+      fm.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(this.capacity * 3), 3);
+      this.farCell = new THREE.InstancedBufferAttribute(new Float32Array(this.capacity), 1); this.farCell.setUsage(THREE.DynamicDrawUsage);
+      this.farSeed = new THREE.InstancedBufferAttribute(new Float32Array(this.capacity), 1); this.farSeed.setUsage(THREE.DynamicDrawUsage);
+      fm.geometry.setAttribute('iCell', this.farCell); fm.geometry.setAttribute('iSeed', this.farSeed);
+      parent.add(fm);
+    }
     this.cells = new Map(); this._at = null;
     // [review 27 Nov] the scratch of a rewrite, made once (it had made a [d, cell, k] array for every tuft, ~10–20 k, at
     // every cell crossed, and sorted them): the tufts' distances, their cell and offset, their far-to-near order
@@ -139,6 +159,7 @@ export class GroundCover {
   _write(cam) {
     const V = this._view && this._view.cos > -1 ? this._view : null;
     const R = this.radius, live = this._live, D = this._d, C = this._c, K = this._k, B = this._band, O = this._order, cnt = this._count, cap = this.capacity;
+    const thinZ = this.fadeU.value.z, thinW = this.fadeU.value.w;
     live.length = 0;
     let N = 0;
     for (const c of this.cells.values()) {
@@ -148,6 +169,10 @@ export class GroundCover {
         if (d >= R) continue;
         // ([culling] outside the view's wedge — its half-width plus VIEW_MARGIN, everything within NEAR_KEEP m kept)
         if (V && d > NEAR_KEEP && (dx * V.fx + dz * V.fz) < V.cos * d) continue;
+        // ([7 Dec] grass item 1) a plant the thinning hides (cover-fade.js: hidden where its hash is over the field's keep
+        // there) left out — reckoned a cell and a half nearer than it is (the camera may come that much closer before the
+        // next rewrite), so nothing that could show is dropped
+        if (thinZ < thinW) { const dn = Math.max(0, d - CELL * 1.5), keep = 1 - Math.min(1, Math.max(0, (dn - thinZ) / (thinW - thinZ))) ** 2 * (3 - 2 * Math.min(1, Math.max(0, (dn - thinZ) / (thinW - thinZ)))) * .55; if (tf[k + 5] > keep) continue; }
         D[N] = d; C[N] = ci; K[N] = k; N++;
       }
     }
@@ -160,25 +185,38 @@ export class GroundCover {
     for (let n = 0; n < N; n++) O[cnt[B[n]]++] = n;
     // (the matrix written straight in — a turn about Y, the scale, the place: what compose() makes of them, without its
     //  quaternion — and the colour likewise: ~12 k tufts on High)
-    const T = this.tint, A = this.cellAttr.array, IM = this.mesh.instanceMatrix.array, IC = this.mesh.instanceColor.array;
+    const T = this.tint, FM = this.farMesh;
+    // (the far model's plants: those past farFromM — the order runs near to far when depthSort is off, so they're a tail)
+    let nNear = N;
+    if (FM && !this.depthSort) { nNear = 0; while (nNear < N && D[O[nNear]] < this.farFromM) nNear++; }
     for (let o = 0; o < N; o++) {
+      const far = o >= nNear, j = far ? o - nNear : o, M = far ? FM : this.mesh;
+      const IM = M.instanceMatrix.array, IC = M.instanceColor.array, A = (far ? this.farCell : this.cellAttr).array, SD = (far ? this.farSeed : this.seedAttr).array;
       const n = O[o], tf = live[C[n]].tufts, k = K[n];
-      const f = tf[k + 4], sw = f * tf[k + 11], a = tf[k + 3], cs = Math.cos(a), sn = Math.sin(a), e = o * 16;
+      const f = tf[k + 4], sw = f * tf[k + 11], a = tf[k + 3], cs = Math.cos(a), sn = Math.sin(a), e = j * 16;
       IM[e] = cs * sw; IM[e + 1] = 0; IM[e + 2] = -sn * sw; IM[e + 3] = 0;
       IM[e + 4] = 0; IM[e + 5] = f * tf[k + 7]; IM[e + 6] = 0; IM[e + 7] = 0;
       IM[e + 8] = sn * sw; IM[e + 9] = 0; IM[e + 10] = cs * sw; IM[e + 11] = 0;
       IM[e + 12] = tf[k]; IM[e + 13] = tf[k + 1]; IM[e + 14] = tf[k + 2]; IM[e + 15] = 1;
-      const t = tf[k + 5], c3 = o * 3;
+      const t = tf[k + 5], c3 = j * 3;
+      SD[j] = t;
       if (tf[k + 8] >= 0) { IC[c3] = tf[k + 8]; IC[c3 + 1] = tf[k + 9]; IC[c3 + 2] = tf[k + 10]; }   // (its kind's own colour)
       else { IC[c3] = (.6 + .16 * t) * (T ? T[0] : 1); IC[c3 + 1] = (.74 + .14 * t) * (T ? T[1] : 1); IC[c3 + 2] = (.5 + .08 * (1 - t)) * (T ? T[2] : 1); }   // (a shade darker than the cards' green: tufts sit in the lawn)
-      A[o] = tf[k + 6];
+      A[j] = tf[k + 6];
     }
     live.length = 0;
-    this.mesh.count = N;
-    this.mesh.instanceMatrix.clearUpdateRanges(); this.mesh.instanceMatrix.addUpdateRange(0, N * 16); this.mesh.instanceMatrix.needsUpdate = true;
-    this.mesh.instanceColor.clearUpdateRanges(); this.mesh.instanceColor.addUpdateRange(0, N * 3); this.mesh.instanceColor.needsUpdate = true;
-    this.cellAttr.clearUpdateRanges(); this.cellAttr.addUpdateRange(0, N); this.cellAttr.needsUpdate = true;
+    const send = (M, cell, seed, n) => {
+      M.count = n;
+      M.instanceMatrix.clearUpdateRanges(); M.instanceMatrix.addUpdateRange(0, n * 16); M.instanceMatrix.needsUpdate = true;
+      M.instanceColor.clearUpdateRanges(); M.instanceColor.addUpdateRange(0, n * 3); M.instanceColor.needsUpdate = true;
+      for (const at of [cell, seed]) { at.clearUpdateRanges(); at.addUpdateRange(0, n); at.needsUpdate = true; }
+    };
+    send(this.mesh, this.cellAttr, this.seedAttr, nNear);
+    if (FM) send(FM, this.farCell, this.farSeed, N - nNear);
   }
-  get stats() { return { tufts: this.mesh.count, cells: this.cells.size, planting: this._todo.length }; }
-  dispose() { this._job = null; this.parent.remove(this.mesh); this.mesh.geometry.dispose(); this.mesh.material.dispose?.(); this.mesh.dispose(); }
+  get stats() { return { tufts: this.mesh.count + (this.farMesh?.count || 0), far: this.farMesh?.count || 0, cells: this.cells.size, planting: this._todo.length }; }
+  dispose() {
+    this._job = null; this.parent.remove(this.mesh); this.mesh.geometry.dispose(); this.mesh.material.dispose?.(); this.mesh.dispose();
+    if (this.farMesh) { this.parent.remove(this.farMesh); this.farMesh.geometry.dispose(); this.farMesh.dispose(); }
+  }
 }

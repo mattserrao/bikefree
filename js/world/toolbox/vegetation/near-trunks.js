@@ -235,7 +235,8 @@ export class NearPlants {
         if (im) { this.group.remove(im); im.dispose(); }
         const g = this.kit.understory[name], geo = g.isBufferGeometry ? g : g.wood;
         im = new THREE.InstancedMesh(geo, this._material(), Math.max(16, Math.ceil(ts.length * 1.5)));
-        im.name = `Near plants ${name}`; im.frustumCulled = false; im.receiveShadow = true; im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+        im.name = `Near plants ${name}`; im.frustumCulled = false; im.receiveShadow = false; im.userData._rs = 1;   // ([7 Dec] user: "grass and shrubs do not get shadows": the understory's near models take only the bake)
+        im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
         im.setColorAt(0, c.setScalar(1));
         this.group.add(im); this.meshes.set(name, im);
       }

@@ -81,7 +81,7 @@
  },
  "facade": {
   "vs": "283af184f2979ded",
-  "fs": "3182c947e4c6db2c",
+  "fs": "b28aacbea28b6665",
   "key": "9ce0d58cf08e747f"
  },
  "vehicle": {
@@ -145,7 +145,7 @@
   "key": "f051408711b5424c"
  },
  "grass": {
-  "vs": "fb3bfd9a1390f4c7",
+  "vs": "7e58d615c3780c3f",
   "fs": "aee7ef97c5c2790e",
   "key": "1e2bfcf41f9eda9d"
  },
@@ -211,8 +211,8 @@
  },
  "ground+bake": {
   "vs": "236bb4990e5b4065",
-  "fs": "13c93f8480d652ad",
-  "key": "d25b6b6f2c0035cb"
+  "fs": "a78bff1ef5565d3f",
+  "key": "a19782dbdf29bb93"
  },
  "ground+look": {
   "vs": "5ff754b6b4f783e3",
@@ -222,7 +222,7 @@
  "groundVista+bake": {
   "vs": "236bb4990e5b4065",
   "fs": "da4360c3dc121cc5",
-  "key": "7c6c7cc980b1dcbb"
+  "key": "df7ff6a8f90c6d7c"
  },
  "groundVista+look": {
   "vs": "5ff754b6b4f783e3",
@@ -231,8 +231,8 @@
  },
  "sceneryTree+bake": {
   "vs": "83daf725d4972a10",
-  "fs": "fe34033c356c9396",
-  "key": "7670c4e929b51fad"
+  "fs": "0e822272bb0be5e0",
+  "key": "b77f3146fe217db0"
  },
  "sceneryTree+look": {
   "vs": "d3257679d2240f66",
@@ -241,8 +241,8 @@
  },
  "lit+bake": {
   "vs": "83daf725d4972a10",
-  "fs": "fe34033c356c9396",
-  "key": "c467448cbcdeee2c"
+  "fs": "0e822272bb0be5e0",
+  "key": "b39b47f2e1628dcc"
  },
  "lit+look": {
   "vs": "d3257679d2240f66",
@@ -251,8 +251,8 @@
  },
  "tree+bake": {
   "vs": "9e82c414a8948a33",
-  "fs": "c37d225b5b1c7f0e",
-  "key": "aff60a779f6c6df2"
+  "fs": "0972dba1e9b49123",
+  "key": "bd4ff3871852198b"
  },
  "tree+look": {
   "vs": "08dd13e33223a994",

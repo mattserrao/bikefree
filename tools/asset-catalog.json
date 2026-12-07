@@ -4,7 +4,7 @@
  "counts": {
   "models": 273,
   "textures": 41,
-  "kits": 210
+  "kits": 211
  },
  "models": [
   {
@@ -4684,6 +4684,7 @@
     "js/world/graph-city.js",
     "js/world/graph-world.js",
     "js/world/stylized-terrain.js",
+    "js/world/toolbox/atmosphere/post.js",
     "js/world/toolbox/landscape/grass-cards.js",
     "js/world/toolbox/landscape/ground-cover.js",
     "js/world/toolbox/materials/graph-ground.js",
@@ -4703,6 +4704,7 @@
     "js/world/graph-city.js",
     "js/world/graph-world.js",
     "js/world/stylized-terrain.js",
+    "js/world/toolbox/atmosphere/post.js",
     "js/world/toolbox/landscape/grass-cards.js",
     "js/world/toolbox/landscape/ground-cover.js",
     "js/world/toolbox/materials/graph-ground.js",
@@ -5537,6 +5539,20 @@
    "mapOwned": false
   },
   {
+   "module": "effects/road-paint.js",
+   "folder": "effects",
+   "exports": [
+    "PAINT_COLS",
+    "PAINT_WORDS",
+    "PAINT_LOGOS",
+    "sprayAtlas",
+    "paintCellUV",
+    "roadPaint"
+   ],
+   "desc": "Toolbox: spray paint on the road (user, 7 Dec 2026: \"add item to cycling decor: logos or slogans spray painted on the",
+   "mapOwned": false
+  },
+  {
    "module": "effects/shoreline.js",
    "folder": "effects",
    "exports": [
@@ -6036,6 +6052,7 @@
     "BLADES",
     "BLADE_REACH",
     "BLADE_FADE",
+    "BLADE_FAR_M",
     "bladeClumpGeometry",
     "bladeMaterial"
    ],

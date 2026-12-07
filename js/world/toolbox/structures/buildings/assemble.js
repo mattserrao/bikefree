@@ -165,7 +165,8 @@ export function assemble(R, w, d, L) {
   const fm = frontMid(main, R.front);
   const gFront = L.heightAt(fm[0], fm[1]);
   lo -= .4;
-  const gv = Math.min(hi + .15, Math.max(lo + .55, gFront + .15));
+  let gv = Math.min(hi + .15, Math.max(lo + .55, gFront + .15));
+  if (R.sill != null && R.sill > gv) gv = R.sill;   // [kerbrume review, 7 Dec] the ground floor at the sidewalk's top (graph/kit-adapter.js walkSill)
   const knee = ['block', 'works', 'church', 'chapel', 'shed'].includes(R.archetype) ? .2 : .5;
   const top = gv + R.floors * R.floorH + knee;
   const ctx = { R, w, d, L, lo, gv, top, wall, stone, wood, roofC, st, C, codeColor, main, corner };

@@ -21,13 +21,17 @@ import { disposeCarGeometries } from './toolbox/life/figures/cars.js';
 THREE.ShaderChunk.shadowmap_pars_fragment = patchShader(THREE.ShaderChunk.shadowmap_pars_fragment,
   'if ( frustumTest ) {\n\t\t\t\tvec2 texelSize = vec2( 1.0 ) / shadowMapSize;\n\t\t\t\tvec2 radius = shadowRadius * texelSize;\n\t\t\t\tfloat phi',
   'if ( frustumTest && shadowRadius <= 0.0 ) {\n\t\t\t\tshadow = texture( shadowMap, shadowCoord.xyz );\n\t\t\t} else ', 'before');
-// ([pixel reads, High/Ultra 4 Dec] and the soft disk with three taps, not five: each tap is already a hardware 2×2
-//  filter, and the disk's rotation per pixel spreads them — High's and Ultra's edges as soft, two reads fewer)
+// ([pixel reads, High/Ultra 4 Dec] the soft filter with fewer taps than three's five: each tap is already a hardware 2×2
+//  filter — 4 Dec three taps on a per-pixel-turned disk; 7 Dec four on a fixed grid, below)
 {
   const five = [0, 1, 2, 3, 4].map((i) => `texture( shadowMap, vec3( shadowCoord.xy + vogelDiskSample( ${i}, 5, phi ) * radius, shadowCoord.z ) )`);
   const src = THREE.ShaderChunk.shadowmap_pars_fragment, from = `shadow = (\n\t\t\t\t\t${five.join(' +\n\t\t\t\t\t')}\n\t\t\t\t) * 0.2;`;
-  const three = [0, 1, 2].map((i) => `texture( shadowMap, vec3( shadowCoord.xy + vogelDiskSample( ${i}, 3, phi ) * radius, shadowCoord.z ) )`);
-  THREE.ShaderChunk.shadowmap_pars_fragment = patchShader(src, from, `shadow = ( ${three.join(' + ')} ) * ( 1.0 / 3.0 );`, 'replace');
+  // ([7 Dec] user: "the bike riders shadow is pixelated and jittering") four taps on a fixed rotated grid, not a disk
+  // turned by a per-pixel noise: that noise crawled as the camera moved and under the TAA's sub-pixel jitter. Each tap
+  // still a hardware 2×2 filter: a smooth edge that holds still
+  const RG = [[-.125, -.375], [.375, -.125], [.125, .375], [-.375, .125]];
+  const four = RG.map(([x, y]) => `texture( shadowMap, vec3( shadowCoord.xy + vec2( ${(x * 2).toFixed(3)}, ${(y * 2).toFixed(3)} ) * radius, shadowCoord.z ) )`);
+  THREE.ShaderChunk.shadowmap_pars_fragment = patchShader(src, from, `shadow = ( ${four.join(' + ')} ) * 0.25;`, 'replace');
 }
 /** [pixel reads] The sun shadow's PCF radius for a level (0: one read). */
 export const shadowRadiusFor = (key, soft) => (key === 'high' ? soft : 0);

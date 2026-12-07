@@ -11,7 +11,8 @@ import { makeFacadeMaterial } from '../toolbox/structures/buildings/facade-mater
 import { canalAt } from '../toolbox/landmarks/cny-landmarks.js';
 import { gpuOnly } from './mesh.js';
 
-const HOUSE_CLOSE_M = 160;   // the house engine's close detail (casings, rails, brackets) drawn this far
+const HOUSE_CLOSE_M = 160;
+const KERB_M = 0.35;   // (graph-world.js KERB: the ground's top this far under a way beside it)   // the house engine's close detail (casings, rails, brackets) drawn this far
 /** The landscape as a lakefront house reads it: never lower than `floor` (its footings go down into the water). */
 const dryLand = (L, floor) => { const o = Object.create(L); o.heightAt = (x, z) => Math.max(L.heightAt(x, z), floor); return o; };
 
@@ -41,6 +42,17 @@ export function makeKitAdapter(self, { detailReachM }) {
         if (!wet) continue;
         if (self.inWater(R.x, R.z) || wet > pts.length / 2) { R.inCanal = true; continue; }
         R.floorAbove = self.world.poolAt(R.x, R.z) + 0.9;
+      }
+      // [kerbrume review, 7 Dec] a terrace's ground floor at its sidewalk's top (user: "houses are suck down below road
+      // level"): the ground beside a way is cut 0.35 m under it (graph-world KERB) and the sidewalk drawn 0.15 m over it —
+      // a house stood on the cut opened its door half a metre down. The way's height read just off the front wall,
+      // on the sidewalk (the cut there is the way's height − KERB); the walls still go down to the ground.
+      const ws = self.world.profile?.walkSill;
+      if (ws && self.world.cut) for (const R of plan.buildings) {
+        if (R.inCanal || !R.rects.length || (ws.kinds && !ws.kinds.includes(R.kind))) continue;
+        const r = R.rects[0], [a, b] = [[0, -r.hv - 1], [r.hu + 1, 0], [0, r.hv + 1], [-r.hu - 1, 0]][R.front];
+        const cap = self.world.cut.cap(r.cx + r.ux * a + r.vx * b, r.cz + r.uz * a + r.vz * b, 16);
+        if (Number.isFinite(cap)) R.sill = cap + KERB_M + 0.15 + 0.02;
       }
       for (const R of plan.buildings) {
         plans.set(R.key, R);

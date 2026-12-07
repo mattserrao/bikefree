@@ -172,6 +172,33 @@ const GLSL_FRAG = /* glsl */`
     return g;
   }
 
+  // [kerbrume review, 7 Dec] the windows far off (user: "houses … visible at a distance … don't have any details"): past
+  // the fine windows' reach (px 0.1–0.3 m a pixel, ~300 m) each pane is still drawn — one dark box per window, its door
+  // and shop glass — box-filtered over the pixel's footprint (its exact average there: no shimmer) out to px ~1.6 m
+  // (~1.5 km), then the wall's average as before
+  float bkPulse(float a, float b, float x, float w) { return clamp((min(b, x + w * .5) - max(a, x - w * .5)) / w, 0., 1.); }
+  vec3 bkFarPanes(vec3 wall, float u, float v, float L, float px, float seed) {
+    float fh = vWin.x, bw = vWin.y, gv = vWin.z, p = floor(vWin.w + .5);
+    int ws = int(mod(p, 16.)); float doorBay = mod(floor(p / 16.), 16.); float flags = floor(p / 256.);
+    bool shop = mod(floor(flags / 16.), 2.) > .5, gable = mod(floor(flags / 32.), 2.) > .5, sparse = mod(floor(flags / 64.), 2.) > .5;
+    bool barn = mod(floor(flags / 128.), 2.) > .5, noGround = mod(floor(flags / 512.), 2.) > .5;
+    float vv = v - gv;
+    if (vv < 0. || fh <= 0. || barn || gable) return wall;
+    float bi = floor(u / bw), fi = floor(vv / fh), cu = u - (bi + .5) * bw, fv = vv - fi * fh;
+    float h = hw21(vec2(bi, fi) + seed * 91.7);
+    vec2 hw = vec2(.5, .7); float y0 = .95;
+    if (ws == 2) { hw = vec2(.33, .42); y0 = 1.; } else if (ws == 3) { hw = vec2(.6, .65); y0 = .85; }
+    else if (ws == 4) { hw = vec2(1.1, 1.12); y0 = .06; } else if (ws == 5) { hw = vec2(.42, (fh * .82 - 2.6) * .5); y0 = 2.6; }
+    else if (ws == 7) { hw = vec2(.45, .72); y0 = .8; } else if (ws == 9) { hw = vec2(1.15, .72); y0 = .8; }
+    else if (ws == 10) { hw = vec2(.4, 1.); y0 = .62; }
+    vec3 glassC = bkLin(mix(vec3(.16, .19, .23), vec3(.36, .44, .52), h * .6));   // a few panes catch the sky
+    float pu = max(px, .02);
+    if (fi < .5 && abs(bi - doorBay) < .5) return mix(wall, vTrim * .7, bkPulse(-.55, .55, cu, pu) * bkPulse(0., 2.25, fv, pu));
+    if (shop && fi < .5) { float sw = bw * .5 - .3; return mix(wall, bkLin(vec3(.17, .2, .23)), bkPulse(-sw, sw, cu, pu) * bkPulse(.45, 2.55, fv, pu)); }
+    if ((noGround && fi < .5) || (sparse && h < .45) || (fi > 0. && h > .985)) return wall;
+    float cov = bkPulse(-hw.x, hw.x, cu, pu) * bkPulse(y0, y0 + 2. * hw.y, fv, pu);
+    return mix(wall, glassC, cov);
+  }
   vec4 bkWindows(vec3 wall, float u, float v, float L, float px, float seed, float wear) {
     float fh = vWin.x, bw = vWin.y, gv = vWin.z, p = floor(vWin.w + .5);
     int ws = int(mod(p, 16.)); float doorBay = mod(floor(p / 16.), 16.); float flags = floor(p / 256.);
@@ -420,10 +447,12 @@ const GLSL_MAIN = /* glsl */`
       // windows, doors and shopfronts
       if (vWin.x > 0. || mod(floor(flags / 32.), 2.) > .5) {
         vec4 w = bkWindows(c, u, v, L, px, seed, wear);
-        // far off: the wall's average, windows and all
+        // far off: the panes as dark boxes (bkFarPanes), then — past ~1.5 km — the wall's average, windows and all
         float cov = .16;
         vec3 avg = mix(c, bkLin(vec3(.22, .26, .3)), cov);
-        c = mix(avg, w.rgb, detW);
+        float farW = 1. - smoothstep(.8, 1.6, px);
+        vec3 far = detW < 1. && farW > 0. ? mix(avg, bkFarPanes(c, u, v, L, px, seed), farW) : avg;
+        c = mix(far, w.rgb, detW);
         #ifdef BK_NIGHT
         bkGlow *= mix(.16, 1., detW);   // (far off the lit panes average with the wall: the same lamps, a fraction of the panes' area)
         #endif

@@ -17,14 +17,14 @@ test('post: one HDR path; the bloom chain halves from full size; resizing remake
   P.setSize(800, 600);
   P.render(scene, cam, {});
   assert.ok(P.sceneT && P.sceneT.depthTexture && P.sceneT.samples === 0, 'the scene: half float, depth texture, no MSAA (TAA)');
-  assert.ok(P.aoT && P.aoT.width === 400, 'Balanced: GTAO at half size');
+  assert.ok(P.aoT && P.aoT.width === 200, 'Balanced: GTAO at quarter size');
   assert.ok(P.litT && P.hA && P.hB, 'resolve and the TAA history pair');
   assert.deepEqual([P.bd0.width, P.bd0.height, P.bd1.width], [400, 300, 200], 'bloom: half, then halved');
   assert.ok(!P.shA, 'no shafts without the air');
   P.setSize(400, 300); P.render(scene, cam, {});
   assert.deepEqual([P.bd0.width, P.sceneT.width], [200, 400]);
   const H = new PostFX(fakeRenderer(), { tier: 'high' }); H.setSize(800, 600); H.render(scene, cam, {});
-  assert.equal(H.aoT.width, 800, 'High: GTAO at full size');
+  assert.equal(H.aoT.width, 400, 'High: GTAO at half size');
   P.dispose(); H.dispose();
 });
 

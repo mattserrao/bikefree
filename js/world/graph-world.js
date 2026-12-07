@@ -29,12 +29,12 @@ import { RoadRiders } from './toolbox/life/road-riders.js';   // [gap 15] other 
 import { RoadsideCommerce } from './toolbox/city/roadside-commerce.js';   // [business pass] gas stations, fast food, strip malls
 import { FarTerrain } from './toolbox/landscape/far-terrain.js';   // [evidence 27 Nov] the land beyond the ground, out to ~45 km
 import { makeSkyDome } from './toolbox/atmosphere/sky-dome.js';
-import { drawFrame, postFor, postTierFor, shadowFor, disposeFrame, farCascade } from './pipeline.js';   // [visual rework] the shared frame pipeline
+import { drawFrame, postFor, postTierFor, shadowFor, disposeFrame, farCascade, riderShadow } from './pipeline.js';   // [visual rework] the shared frame pipeline
 import { createRenderer, pixelRatioFor, QualityGovernor, GpuTimer, snapShadowBox, teardownWorld, cutoutsLast, HORIZON_LEVEL } from './render-core.js';
 import { PBR_HEX } from './toolbox/materials/pbr-sets.js';
 import { litMaterial } from './toolbox/materials/lit.js';
 import { GroundCover } from './toolbox/landscape/ground-cover.js';
-import { bladeClumpGeometry, bladeMaterial, BLADE_REACH, BLADE_FADE } from './toolbox/landscape/grass-blades.js';
+import { bladeClumpGeometry, bladeMaterial, BLADE_REACH, BLADE_FADE, BLADES, BLADE_FAR_M } from './toolbox/landscape/grass-blades.js';
 import { grassMaterial } from './toolbox/landscape/grass-cards.js';
 import { loadPbrSets, ROAD_PBR, GROUND_PBR, ROCK_PBR, roadSetFor } from './toolbox/materials/pbr-sets.js';
 import { SkyEnvironment } from './toolbox/atmosphere/environment.js';
@@ -76,7 +76,10 @@ const BED_BELOW = 1.2;              // ground this close above the pool (or unde
 // [test ride 28 Nov] "texture pop-in is happening too close to the rider": the grass tufts' reach (m), out from 38 / 48 /
 // 64, their fade-in spread over the outer half (ground-cover.js fadeAt) — they grow in well away from the bike
 const GRID_CELL = TILE / Math.round(TILE / 12.8);   // [test ride 28 Nov] the ground mesh's spacing (graph/tile-builder.js GROUND_CELL)
-const GRASS_REACH = { low: 38, balanced: 50, high: 66, ultra: 88 };
+const GRASS_REACH = { low: 38, balanced: 80, high: 100, ultra: 120 };   // ([7 Dec] user: "grass fade in still too close to the rider": 50 / 66 → 80 / 100)
+// ([7 Dec] the tufts thinned past 30 m to 45 % by the edge, as the blades are — the wider reach for about twice the tufts,
+//  not three times — and fading over the last 45 %)
+const GRASS_FADE = (R) => ({ from: R * .55, thin: [30, R] });
 const WANT_STEP = 50;                // m the camera goes before the wanted tiles are sorted again ([review 27 Nov] _stream)
 const SPILL_IN = 350, SPILL_OUT = 550;   // the ways' spill strips: built within, dropped past (m from a tile's edge)
 const KERB = 0.35;                  // the ground's top this far under the road beside it…
@@ -626,7 +629,7 @@ export class GraphWorld {
       }).catch(() => apply(false));
     } else apply(this.gfx.battery === 'on');
   }
-  _coverVisible() { const on = this.gfx?.verge !== false; for (const f of [this.groundCover, this.bladeField]) if (f) f.mesh.visible = on; }
+  _coverVisible() { const on = this.gfx?.verge !== false; for (const f of [this.groundCover, this.bladeField]) if (f) { f.mesh.visible = on; if (f.farMesh) f.farMesh.visible = on; } }
   setCamera(key) { this.camKey = CAMERAS[key] ? key : DEFAULT_CAMERA; this._camInit = false; }
   /** [5 Dec, Kerbrume] the view shakes a little over cobbles, setts, brick and pavé (settings.cobbleShake; off by default). */
   setCobbleShake(on) { this.cobbleShake = !!on; }
@@ -877,6 +880,7 @@ export class GraphWorld {
       // _placeShadows), not with the rider's every centimetre: the shadows' edges had shimmered as you rode
       const at = snapShadowBox(this.rider.group.position, this.sunDir, span, this.sun.shadow.mapSize.x, this._shadowAt ||= new THREE.Vector3());
       this.sun.position.copy(at).addScaledVector(this.sunDir, 2000); this.sun.target.position.copy(at);
+      riderShadow(this);   // ([7 Dec] the rider's own sharp shadow: shadow light 1)
       farCascade(this, this.rider.group.position);   // ([fidelity 2, item 7] High: the movers' shadows out to 160 m)
       if ((this._frames % 120) === 7) this._treeShadows();
       if (this.baked.preparing) { this.perf?.end(performance.now()); return; }   // (nothing drawn behind the loader: the bake has the GPU)
@@ -1163,7 +1167,7 @@ export class GraphWorld {
   /** The junctions' plan (graph/junction-plan.js): → this.jn (node id → { x, z, y, poly, corners, arms, J }), this.trim
    *  (edge id → [m cut at from, m cut at to]). [review 27 Nov] W14: a pure module now; re-run when the widths change. */
   _planJunctions() {
-    const { jn, trim } = planJunctions(this.arms, { wOf: this.wOf, walkOf: this.walkOf, curbs: this.profile.junctionCurbs });
+    const { jn, trim } = planJunctions(this.arms, { wOf: this.wOf, walkOf: this.walkOf, curbs: this.profile.junctionCurbs, joins: !!this.profile.twoArmJoins });
     this.jn = jn; this.trim = trim;
   }
 
@@ -1242,7 +1246,7 @@ export class GraphWorld {
             // (its own copy of the verge's material: no depth written — the tufts are sorted far to near instead, so the
             //  contact shading doesn't take a tuft's back card for a crease: ground-cover.js)
             const mat = grassMaterial(this.renderer, c.treeTime || { value: 0 }, this.qualityKey !== 'low'); mat.depthWrite = false; mat.side = THREE.FrontSide;
-            this.groundCover = new GroundCover({ parent: this.scene, material: mat, radius: GRASS_REACH[this.qualityKey] ?? GRASS_REACH.balanced, density: 3.2,
+            this.groundCover = new GroundCover({ parent: this.scene, material: mat, radius: GRASS_REACH[this.qualityKey] ?? GRASS_REACH.balanced, density: 3.2, fade: this.qualityKey === 'low' ? null : GRASS_FADE(GRASS_REACH[this.qualityKey] ?? GRASS_REACH.balanced),
               isGrass: desert ? ((o) => (x, z) => desertTuft(c, x, z, GRASS, o))({}) : (x, z) => { const g = GRASS[c.landAt(x, z)] || 0; return g && !c.onRoad(x, z, 1.2) && !c.waterNear(x, z) && !this.snowedAt(x, z) && !dressed(x, z) ? g : 0; },
               heightAt: (x, z) => this.surfaceH(x, z), tint: desert ? [1.45, 1.12, 1.05] : null });
             // [fidelity 2, item 6] real blades on the lawns within BLADE_REACH (not the desert: its cover is bunchgrass and shrubs)
@@ -1251,9 +1255,9 @@ export class GraphWorld {
               //  had read as an unmown meadow, 6 Dec)
               const BLADE_H = { 1: this.rural ? .8 : .5, 8: .65, 11: 1.15 }, bo = { d: 0, h: 1 };
               const isG = (x, z) => { const k = c.landAt(x, z), g = GRASS[k] || 0; if (!g || c.onRoad(x, z, .9) || c.waterNear(x, z) || this.snowedAt(x, z) || dressed(x, z)) return 0; bo.d = g; bo.h = BLADE_H[k] ?? 1; return bo; };
-              this.bladeField = new GroundCover({ parent: this.scene, material: bladeMaterial(c.treeTime || { value: 0 }), geometry: bladeClumpGeometry(), name: 'Grass blades',
+              this.bladeField = new GroundCover({ parent: this.scene, material: bladeMaterial(c.treeTime || { value: 0 }), geometry: bladeClumpGeometry(), farGeometry: bladeClumpGeometry(BLADES, 1, { every: 2, rings: 2, widen: 1.35 }), farFromM: BLADE_FAR_M, name: 'Grass blades',
                 radius: BLADE_REACH[this.qualityKey], density: 12, depthSort: false, fade: BLADE_FADE, isGrass: isG, heightAt: (x, z) => this.surfaceH(x, z) });
-              this.bladeField.mesh.renderOrder = 0;
+              this.bladeField.mesh.renderOrder = 0; if (this.bladeField.farMesh) this.bladeField.farMesh.renderOrder = 0;
             }
             this._coverVisible();
           }

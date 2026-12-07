@@ -10,17 +10,21 @@ import { curvePoint } from './curves.js';
  * surface is one polygon — the mouths joined by the curb returns — on a plane through the mouths' heights (each
  * mouth exactly at its ribbon's end); the sidewalks wrap round the corners, the verges where there are none.
  * armsAt: node id → [{ e, end (0 from, 1 to) }]; wOf(e), walkOf(e): a way's width and sidewalk (m); curbs: the map
- * profile's junctionCurbs (radius by kind, over the defaults).
+ * profile's junctionCurbs (radius by kind, over the defaults). joins (the profile's twoArmJoins; Long Valley's Kerbrume,
+ * user 7 Dec: "corners are sharp with disconnected pieces"): where only two ways meet but their widths or sidewalks
+ * differ, or they meet at a bend (over 20°), a joint as a junction's — the two mouths joined, the sidewalks wrapped round
+ * — instead of two ribbons ending on each other.
  * → { jn (node id → { x, z, y, poly, corners, arms, J }), trim (edge id → [m cut at from, m cut at to]) }.
  */
-export function planJunctions(armsAt, { wOf, walkOf, curbs = null }) {
+export function planJunctions(armsAt, { wOf, walkOf, curbs = null, joins = false }) {
   const CURB = { primary: 7, secondary: 6, tertiary: 5, residential: 4, alley: 2.5, plaza: 2, path: 1.5, ...(curbs || {}) };   // (NYC: rounder park corners)
   const left = (u) => ({ x: -u.z, z: u.x }), along = (p, u, t) => ({ x: p.x + u.x * t, z: p.z + u.z * t }), dot = (a, b) => a.x * b.x + a.z * b.z;
   const meet = (p, u, q, v) => { const den = u.x * v.z - u.z * v.x; if (Math.abs(den) < 1e-6) return null; const wx = q.x - p.x, wz = q.z - p.z; return [(wx * v.z - wz * v.x) / den, (wx * u.z - wz * u.x) / den]; };
   const jn = new Map(), trim = new Map();
   const deckEnd = (e, end) => e.bridges.some(([a, b]) => (end ? b >= e.n - 1 : a <= 1));
   for (const [id, list] of armsAt) {
-    if (list.length < 3 || list.some(({ e, end }) => deckEnd(e, end))) continue;
+    const two = joins && list.length === 2;
+    if ((list.length < 3 && !two) || list.some(({ e, end }) => deckEnd(e, end))) continue;
     if (list.every(({ e }) => e._cf)) continue;   // (singletrack meeting singletrack: the treads just run together)
     const e0 = list[0].e, N = { x: list[0].end ? e0.x[e0.n] : e0.x[0], z: list[0].end ? e0.z[e0.n] : e0.z[0] };
     // the arms, round the node
@@ -30,6 +34,10 @@ export function planJunctions(armsAt, { wOf, walkOf, curbs = null }) {
       const other = armsAt.get(end ? e.from : e.to)?.length >= 3;
       return { e, end, u: { x: ux / l, z: uz / l }, h: wOf(e) / 2, walk: walkOf(e) || 0, r: CURB[e.kind] || 4, len, other, theta: Math.atan2(uz, ux) };
     }).sort((a, b) => a.theta - b.theta);
+    if (two) {   // (only a joint that needs one: a step in width or sidewalk, or a bend)
+      const [a, b] = arms, bend = Math.PI - Math.acos(Math.max(-1, Math.min(1, a.u.x * b.u.x + a.u.z * b.u.z)));
+      if (Math.abs(a.h - b.h) < 0.2 && Math.abs(a.walk - b.walk) < 0.2 && bend < 0.35) continue;
+    }
     const n = arms.length, corners = [];
     // (how far each arm's mouth can sit from the node: a return whose tangent runs past it is dropped below)
     const maxT = (A) => Math.min(26, A.other ? A.len * 0.45 : Math.max(1.5, A.len - 4));

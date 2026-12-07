@@ -150,6 +150,27 @@ export const STYLE_PRESETS = {
     pitch: 38, pitchJitter: 6, eaveM: .35, rakeM: .2, surrounds: .55, quoins: .45, shutters: .65, flowerBoxes: .12,
     balconies: .12, dormers: .22, chimneys: .7, woodpile: .2, sundial: .02, maxFloors: 3,
   },
+  // Long Valley's Kerbrume (7 Dec: the town's terraces — tools/longvalley/kerbrume_rows.py): a Breton market town's
+  // houses shoulder to shoulder — granite and lime-wash, slate, dormers and tall chimneys, shops along the streets
+  'kerbrume-town': {
+    archetypes: { village: 1, block: .3, cottage: .15, farmhouse: 0, chalet: 0, mazot: 0, shed: 0 },
+    schemes: [
+      { wall: '#eeeae0', trim: '#2f5d7c', frame: '#f6f4ee', accent: '#d9d0bf' },   // lime-wash, harbour blue
+      { wall: '#e8dfcc', trim: '#8a2f2a', frame: '#f6f4ee', accent: '#cfc4ae' },   // cream, oxblood
+      { wall: '#ddd6c6', trim: '#2c4a3a', frame: '#f4f1ea', accent: '#c9bfab' },   // stone render, bottle green
+      { wall: '#a9a396', trim: '#6b4a35', frame: '#ece6da', accent: '#bdb6a8' },   // bare granite
+      { wall: '#b7ae9e', trim: '#3c4f66', frame: '#ece6da', accent: '#cbc3b2' },   // grey granite, slate blue
+      { wall: '#e9d8b4', trim: '#4b5560', frame: '#f2efe8', accent: '#d6c9ad' },   // ochre wash
+      { wall: '#d7c7c0', trim: '#5a3f5c', frame: '#f2efe8', accent: '#c7b8b0' },   // pink-grey wash, plum
+    ],
+    walls: { render: .5, ashlar: .3, rubble: .2 }, plinth: .6, upper: { timber: .06 }, gable: {}, barn: { rubble: 1 },
+    roofs: { slate: .85, tile: .15 }, forms: { gable: .7, hip: .1, halfHip: .05, mansard: .15 }, pitch: 45, pitchJitter: 5, eaveM: .25, rakeM: .1,
+    attached: true, shops: .55, blockShops: true, endShops: true, cornices: .35, balconies: .08, blockBalconies: .15,
+    dormers: .55, chimneys: .85, surrounds: .7, quoins: .35, shutters: .55, flowerBoxes: .3, lintels: .2, genoise: 0,
+    porch: 0, frontPorch: 0, leanTo: 0, garage: 0, woodpile: 0, stair: 0, solar: 0, ivy: .08, maxFloors: 4, maxRiseM: 7.5,
+    age: [.45, 1], upkeep: [.55, .97],
+    dressing: { steps: .7, shrubs: 0, bins: .25, bench: .1, pots: .45, garden: 0, fence: 0, laundry: 0, dish: .03, hay: 0, bikes: .25, trough: 0 },
+  },
   'atlantic-alpine-farm': {
     archetypes: { cottage: .4, village: .2, farmhouse: 1.2, chalet: 0, mazot: 0, block: 0, shed: 1 },
     schemes: [
