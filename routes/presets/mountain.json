@@ -124,7 +124,6 @@
     "atmosphere": {
       "fogNearM": 1600,
       "fogFarM": 21000,
-      "air": 0.5,
       "airDensity": 0.00032,
       "airFalloff": 0.0014
     },

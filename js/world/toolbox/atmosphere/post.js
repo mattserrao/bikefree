@@ -38,12 +38,12 @@ export const VIGNETTE_K = .6;
 // The grade: a 32³ LUT built from a few numbers, applied after the tone mapping (display space)
 
 /** The grade presets by time of day; a map's "grade" block is laid over its time's preset. */
-export const GRADES = {
-  midday: { exposure: 1, temperature: 0, tint: 0, contrast: 1.09, saturation: 1.04, lift: [0, 0, 0], gamma: 1, gain: [1, 1, 1], shadows: [.5, .5, .52], highlights: [.52, .51, .49], split: .25, bloom: .045, grain: .022, fringe: .0018, vignette: .2 },
-  morning: { exposure: 1.02, temperature: .06, tint: 0, contrast: 1.05, saturation: 1.05, lift: [0, .003, .01], gamma: 1, gain: [1.02, 1, .97], shadows: [.47, .5, .56], highlights: [.56, .51, .45], split: .4, bloom: .055, grain: .024, fringe: .0018, vignette: .22 },
-  afternoon: { exposure: 1, temperature: .03, tint: 0, contrast: 1.09, saturation: 1.05, lift: [0, 0, .004], gamma: 1, gain: [1.01, 1, .98], shadows: [.48, .5, .54], highlights: [.54, .51, .47], split: .3, bloom: .05, grain: .022, fringe: .0018, vignette: .2 },
-  golden: { exposure: 1.02, temperature: .05, tint: 0, contrast: 1.1, saturation: 1.05, lift: [0, 0, .01], gamma: .99, gain: [1.02, 1, .97], shadows: [.46, .49, .56], highlights: [.56, .51, .45], split: .4, bloom: .065, grain: .026, fringe: .002, vignette: .25 },
-  night: { exposure: 1.1, temperature: -.12, tint: 0, contrast: 1.04, saturation: .9, lift: [0, .004, .014], gamma: 1.04, gain: [.97, 1, 1.05], shadows: [.44, .49, .6], highlights: [.56, .52, .46], split: .5, bloom: .09, grain: .03, fringe: .0018, vignette: .28 },
+export const GRADES = {   // ([user 7 Dec, from the tuner] exposure 1.25, saturation 1.1, vignette 0.5 by day; night in the same proportion)
+  midday: { exposure: 1.25, temperature: 0, tint: 0, contrast: 1.09, saturation: 1.1, lift: [0, 0, 0], gamma: 1, gain: [1, 1, 1], shadows: [.5, .5, .52], highlights: [.52, .51, .49], split: .25, bloom: .045, grain: .022, fringe: .0018, vignette: .5 },
+  morning: { exposure: 1.25, temperature: .06, tint: 0, contrast: 1.05, saturation: 1.1, lift: [0, .003, .01], gamma: 1, gain: [1.02, 1, .97], shadows: [.47, .5, .56], highlights: [.56, .51, .45], split: .4, bloom: .055, grain: .024, fringe: .0018, vignette: .5 },
+  afternoon: { exposure: 1.25, temperature: .03, tint: 0, contrast: 1.09, saturation: 1.1, lift: [0, 0, .004], gamma: 1, gain: [1.01, 1, .98], shadows: [.48, .5, .54], highlights: [.54, .51, .47], split: .3, bloom: .05, grain: .022, fringe: .0018, vignette: .5 },
+  golden: { exposure: 1.25, temperature: .05, tint: 0, contrast: 1.1, saturation: 1.1, lift: [0, 0, .01], gamma: .99, gain: [1.02, 1, .97], shadows: [.46, .49, .56], highlights: [.56, .51, .45], split: .4, bloom: .065, grain: .026, fringe: .002, vignette: .5 },
+  night: { exposure: 1.375, temperature: -.12, tint: 0, contrast: 1.04, saturation: 0.952, lift: [0, .004, .014], gamma: 1.04, gain: [.97, 1, 1.05], shadows: [.44, .49, .6], highlights: [.56, .52, .46], split: .5, bloom: .09, grain: .03, fringe: .0018, vignette: .5 },
 };
 /** The grade for a time of day with a map's overrides. */
 export function gradeFor(time = 'midday', over = null) {
@@ -185,7 +185,7 @@ const aoFrag = /* glsl */`
         float dz = -q.z - viewZ(uq), th = uContact.z * (1. + z * .02);
         if (dz > .02 && dz < th) { occ = max(occ, (1. - float(i - 1) / float(CONTACT_STEPS) * .6) * smoothstep(.02, .08, dz) * (1. - smoothstep(th * .6, th, dz))); }
       }
-      sun = 1. - occ * uContact.x * (1. - smoothstep(uContact.w * .6, uContact.w, z));
+      sun = max(0., 1. - occ * uContact.x * (1. - smoothstep(uContact.w * .6, uContact.w, z)));
     }
     // [fidelity2] ambient occlusion only dims the ambient light: on a face lit by the sun (facing it, not in contact
     // shadow) most of its light is direct, so the occlusion there is weaker — the sun's share from N·L and the contact
@@ -511,8 +511,10 @@ export class PostFX {
     this.tier = POST_TIERS[tier] ? tier : 'high';
     this.T = POST_TIERS[this.tier];
     this._size = [2, 2];
-    this.ao = { strength: .85, radiusM: 1.6 };
-    this.contact = { strength: .55, lengthM: .55, thicknessM: .35, fadeM: 70 };
+    // [user 7 Dec, from the tuner] no ambient occlusion on any map (the GTAO loop is skipped: setAO() can still turn it on);
+    // contact shadows stronger and longer: 1.5 over 1 m
+    this.ao = null;
+    this.contact = { strength: 1.5, lengthM: 1, thicknessM: .35, fadeM: 70 };
     this.atmo = null;
     this.grade = gradeFor('midday');
     this._lutKey = null; this.lut = null;

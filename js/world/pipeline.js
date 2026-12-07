@@ -116,7 +116,7 @@ export function drawFrame(world, { time = 'midday', sky = {}, baseY = 0, overcas
   const fog = scene.fog;
   if (fog?.color) A.haze.copy(fog.color).multiplyScalar(.9); else A.haze.setRGB(.7, .76, .84);
   A.density = sky.airDensity ?? 4.5e-4; A.falloff = sky.airFalloff ?? 1 / 220; A.baseY = sky.airBaseM ?? baseY - 5;
-  A.farM = sky.airFarM ?? 0; A.strength = sky.air ?? .65;   // (0.65: depth without milk — the look review, 6 Dec)
+  A.farM = sky.airFarM ?? 0; A.strength = sky.air ?? 1;   // ([user 7 Dec, from the tuner] 1 on every map; was 0.65)
   A.shafts = time === 'night' ? 0 : (sky.shafts ?? .75) * (1 - overcast); A.flare = sky.flare ?? 1;
   post.setAtmosphere(A);
   // the things that move on their own, for the TAA's mask (looked for once a second: life pools come and go)

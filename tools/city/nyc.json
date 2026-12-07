@@ -3394,7 +3394,7 @@
  "routeLinkMaxM": 50,
  "effects": {
   "water": {},
-  "sky": { "grade": { "exposure": 0.88, "saturation": 0.98 } },
+  "sky": { "grade": { } },
   "atmosphere": {
    "leafNear": 3.5
   },

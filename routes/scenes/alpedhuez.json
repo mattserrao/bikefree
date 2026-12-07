@@ -325,8 +325,7 @@
   },
   "atmosphere": {
     "fogNearM": 1600,
-    "fogFarM": 21000,
-    "air": 0.4, "airDensity": 0.0003, "airFalloff": 0.0011
+    "fogFarM": 21000, "airDensity": 0.0003, "airFalloff": 0.0011
   },
   "weather": {
     "presets": [

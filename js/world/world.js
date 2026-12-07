@@ -1029,12 +1029,12 @@ export class World {
     this._drewOnce = true;
     if (!this.stylized) { this.renderer.render(this.scene, this.camera); return; }   // (a wireframe placeholder: no post)
     // [visual rework] the shared pipeline (pipeline.js): the same post stack, air, grade and reflections as the maps.
-    // The route's air is lighter than a map's (a route scene keeps its own distance haze): sky.air 0.35 unless set.
+    // The route's air as every map's ([user 7 Dec] 1; it had been lighter, 0.35): a scene's atmosphere block can still set it.
     const sc = this.route?.scene || {}, w = this.effects?.handle?.('water'), wet = (this.weather?.u?.bfWet?.value ?? 0) > .02;
     this._airBase ??= (this.rider?.group?.position?.y ?? 0) - 40;
     const A = sc.atmosphere || {}, air = {};   // ([fidelity 2, item 7] the scene's own air: atmosphere.air / airDensity / airFalloff / airFarM)
     for (const k of ['air', 'airDensity', 'airFalloff', 'airFarM']) if (A[k] != null) air[k] = A[k];
-    drawFrame(this, { time: this.timeKey, sky: { air: .35, ...air, ...(sc.sky || {}), grade: sc.grade || sc.sky?.grade }, baseY: this._airBase,
+    drawFrame(this, { time: this.timeKey, sky: { air: 1, ...air, ...(sc.sky || {}), grade: sc.grade || sc.sky?.grade }, baseY: this._airBase,
       overcast: this._weatherLight?.overcast || 0, water: !!w || wet || !!this.terrain?.lakeMaterial, skipReflect: this.rider?.group ? [this.rider.group] : [] });
   }
 

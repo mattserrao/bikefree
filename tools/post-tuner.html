@@ -75,9 +75,7 @@ textarea{width:100%;height:150px;margin-top:10px;background:#0d1012;color:var(--
   const O = (o, k, d) => [(p) => p[o]?.[k] ?? d, (t, v) => ((t[o === 'atmo' ? 'air' : o] ||= {})[k] = v)];
   const CONTROLS = [
     ['Lighting', 'bloom', 'Bloom', 0, .6, .005, ...G('bloom')],
-    ['Lighting', 'ao', 'AO strength', 0, 2, .05, ...O('ao', 'strength', 0)],
-    ['Lighting', 'aoR', 'AO radius (m)', .2, 4, .05, ...O('ao', 'radiusM', 1)],
-    ['Lighting', 'contact', 'Contact shadows', 0, 1.5, .05, ...O('contact', 'strength', 0)],
+    ['Lighting', 'contact', 'Contact shadows', 0, 2.5, .05, ...O('contact', 'strength', 0)],
     ['Lighting', 'contactL', 'Contact length (m)', .1, 2, .05, ...O('contact', 'lengthM', .5)],
     ['Lighting', 'air', 'Haze strength', 0, 1.5, .05, ...O('atmo', 'strength', .65)],
     ['Lighting', 'airD', 'Haze density', 0, .0015, .00001, ...O('atmo', 'density', 4.5e-4)],
@@ -98,7 +96,7 @@ textarea{width:100%;height:150px;margin-top:10px;background:#0d1012;color:var(--
     ['Colour grade', 'tint', 'Tint', -.6, .6, .01, ...G('tint')],
     ['Colour grade', 'split', 'Split toning', 0, 1, .01, ...G('split')],
   ];
-  const OFFS = [['taa', 'TAA'], ['ao', 'Ambient occlusion'], ['contact', 'Contact shadows'], ['air', 'Haze / air'], ['dof', 'Depth of field']];
+  const OFFS = [['taa', 'TAA'], ['contact', 'Contact shadows'], ['air', 'Haze / air'], ['dof', 'Depth of field']];
   const $ = (id) => document.getElementById(id), view = $('view');
   const base = {}, cur = {}, off = {};
   let autoExpo = true, post = null;
