@@ -571,16 +571,12 @@ export class PostFX {
       this._maskMat.userData.reset = !this._hasPrev || this._reset;
       this._maskScene ||= new THREE.Scene();
       const bg = scene.background, ov = scene.overrideMaterial, fog = scene.fog, auto = r.autoClear, clear = r.getClearColor(this._cc ||= new THREE.Color()), ca = r.getClearAlpha();
-      const was = [];
-      // (only the moving things drawn: everything else hidden for this one draw)
-      // (the drawables outside the moving groups: the pipeline's list, refreshed with the moving one; else a walk)
-      const others = this._others || (() => { const inMov = new Set(); for (const g of mov) g.traverse((o) => inMov.add(o)); const a = []; scene.traverse((o) => { if ((o.isMesh || o.isLine || o.isPoints || o.isSprite) && !inMov.has(o)) a.push(o); }); return a; })();
-      for (const o of others) if (o.visible) { was.push(o); o.visible = false; }
+      // ([open items, 6 Dec] the movers alone: their own layer (pipeline.js MOVER_LAYER), the camera set to it for this draw)
+      const layers = camera.layers.mask; camera.layers.set(30);
       scene.background = null; scene.overrideMaterial = this._maskMat; scene.fog = null; r.setClearColor(0x000000, 1); r.autoClear = true;
       const sm = r.shadowMap.autoUpdate; r.shadowMap.autoUpdate = false;
       r.setRenderTarget(moveT); r.render(scene, camera);
-      r.shadowMap.autoUpdate = sm;
-      for (const o of was) o.visible = true;
+      r.shadowMap.autoUpdate = sm; camera.layers.mask = layers;
       scene.background = bg; scene.overrideMaterial = ov; scene.fog = fog; r.setClearColor(clear, ca); r.autoClear = auto;
     }
     // 2. GTAO + contact shadows

@@ -16,8 +16,10 @@ export const MOVING = /^(rider|pacer|Road rider|Highway traffic|Traffic|City tra
 /** At most this many meshes in the TAA's mask a frame (the rider and the pacer first): far, small movers smear too
  *  little to see, and each mesh is a draw call. */
 export const MOVING_MAX_MESHES = 24;
+/** The render layer the movers are put on for the TAA's velocity pass (post.js). */
+export const MOVER_LAYER = 30;
 /** What the reflection capture leaves out: small near detail a ripple-broken reflection never shows, and the life. */
-export const CAPTURE_SKIP = /^(Ground cover|Grass blades|Street furniture|Home detail|Driveways|Car contact|Ditches|Wires|Storefronts|Verge|Lamps|Lamp glows|Parked|Road riders?|Sun beams|Ground mist|Chimney smoke|Birds|Drifting leaves|Spill|Mailbox|Fence|Figures|People|Pedestrians|Weeds|Flowers|Leaf litter|Roadside businesses|Benches|Signs|Grass|Crowd|Visitors|Park life|Forest life|Coast life|Highway traffic|Traffic|Placed|Old growth|Tufts|rider|pacer)/i;
+export const CAPTURE_SKIP = /^(House close detail|Car parks|Animals|Walkers|Cyclists|Locals|Dust motes|Ground cover|Grass blades|Street furniture|Home detail|Driveways|Car contact|Ditches|Wires|Storefronts|Verge|Lamps|Lamp glows|Parked|Road riders?|Sun beams|Ground mist|Chimney smoke|Birds|Drifting leaves|Spill|Mailbox|Fence|Figures|People|Pedestrians|Weeds|Flowers|Leaf litter|Roadside businesses|Benches|Signs|Grass|Crowd|Visitors|Park life|Forest life|Coast life|Highway traffic|Traffic|Placed|Old growth|Tufts|rider|pacer)/i;
 
 /** The post tier a world draws with: 'high', 'balanced', or null (phones and Light: straight to the canvas). */
 export function postTierFor(world) {
@@ -122,15 +124,24 @@ export function drawFrame(world, { time = 'midday', sky = {}, baseY = 0, overcas
     found.sort((a, b) => (/^(rider|pacer)$/i.test(b.name) ? 1 : 0) - (/^(rider|pacer)$/i.test(a.name) ? 1 : 0));
     const list = []; let meshes = 0;
     for (const g of found) { let n = 0; g.traverse((o) => { if (o.isMesh) n++; }); if (meshes + n > MOVING_MAX_MESHES && list.length) continue; list.push(g); meshes += n; }
-    for (const g of list) g.traverse((o) => inMov.add(o));
-    scene.traverse((o) => { if ((o.isMesh || o.isLine || o.isPoints || o.isSprite) && !inMov.has(o)) others.push(o); });
-    world._moving = list; world._others = others;
-    const skip = []; scene.traverse((o) => { if (o !== scene && CAPTURE_SKIP.test(o.name || '') && !CAPTURE_SKIP.test(o.parent?.name || '')) skip.push(o); });
-    world._captureSkip = skip;
+    // ([open items, 6 Dec] the movers on their own layer: the velocity pass draws that layer alone, so a tile streamed in
+    //  since this list was made isn't drawn into it — it had hidden a list of every other mesh, a second old)
+    for (const o of world._moverMeshes || []) o.layers.disable(MOVER_LAYER);
+    const mm = []; for (const g of list) g.traverse((o) => { inMov.add(o); if (o.isMesh || o.isLine || o.isPoints || o.isSprite) { o.layers.enable(MOVER_LAYER); mm.push(o); } });
+    world._moving = list; world._others = others; world._moverMeshes = mm;
   }
-  post.setMoving(world._moving, world._others);
+  post.setMoving(world._moving, null);
   // reflections: the cube capture on High where there's water to show it
-  if (post.tier === 'high' && water) { (world._probe ||= new ReflectProbe()).update(r, scene, camera, [...skipReflect, ...(world._captureSkip || [])]); }
+  if (post.tier === 'high' && water) {
+    const P = (world._probe ||= new ReflectProbe());
+    // ([open items, 6 Dec] what the capture leaves out, looked for at the start of each cube (every 36 frames): a list
+    //  made once a second had let tiles streamed in since then into the capture — ~85 more draws on a capture frame)
+    if (!world._captureSkip || (P.face === 0 && P.t % P.every === 0)) {
+      const skip = []; scene.traverse((o) => { if (o !== scene && CAPTURE_SKIP.test(o.name || '') && !CAPTURE_SKIP.test(o.parent?.name || '')) skip.push(o); });
+      world._captureSkip = skip;
+    }
+    P.update(r, scene, camera, [...skipReflect, ...world._captureSkip]);
+  }
   else if (world._probe) { world._probe.dispose(); world._probe = null; reflectOff(); }
   // sharpening: matched to the TAA, more as the governor lowers the resolution
   const k = world.governor?.scale ?? 1;
