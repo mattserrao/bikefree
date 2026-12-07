@@ -2733,3 +2733,6 @@ User: "Merge the open PR first, then work on a new test branch. List the action 
   - item 2: blades past 15 m drawn with a far model — every other blade, two segments, a little wider (15 triangles a clump for 45; one more draw)
   - Côte, Balanced: 4.94 M → 4.13 M triangles (below the 4.30 M before the reach went out), draw calls the same
   - no live shadow on the grass, the verge's cards, the understory (tree engine's shrubs) or the near plants; the grass and verge take the bake once per plant at its root (baked-light.js `bakeAtRoot`): their ground's light and shade, no shadow edge crawling over the swaying blades
+- [x] **Rider shadow (user, 7 Dec: "the bike riders shadow is pixelated and jittering"; plan approved):**
+  - its own map: a shadow-only light (pipeline.js `riderShadow`, 1024 px over ±2.2 m seen from the sun, ~4 mm texels) only the rider and bike draw into (render layer 29; the sun's and far cascade's shadow cameras keep to layers 0 + 28, so the rider is left out of them); baked-light.js multiplies the sun by it (shadow light 1; the far cascade is now light 2)
+  - a steady edge: the soft filter's four taps on a fixed rotated grid (render-core.js), not three on a disk turned by a per-pixel noise that crawled as the camera moved

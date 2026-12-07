@@ -47,6 +47,52 @@ export function shadowFor(key) {
  * FAR_CASCADE_GLSL); the static world's far shadows are the bake's. Placed next to the sun, so it is shadow light 1.
  */
 export const FAR_CASCADE = { high: { size: 2048, span: 160 } };
+
+/**
+ * [7 Dec] The rider's own shadow (user: "the bike riders shadow is pixelated and jittering"): a shadow-only light whose
+ * small map (RIDER_SHADOW.size px over ±span m, seen from the sun: ~4 mm texels) only the rider and the bike draw into —
+ * their own render layer (RIDER_LAYER, which the main camera sees and the other maps don't: the sun's and the far
+ * cascade's shadow cameras keep to layer 0 and the spare SHADOW_LAYER, three's WebGLShadowMap then reading their layers,
+ * not the camera's). The baked-light patch multiplies the sun by it (baked-light.js FAR_CASCADE_GLSL: map 1).
+ * Placed right after the sun, before the far cascade: shadow light 1.
+ */
+export const RIDER_SHADOW = { size: 1024, span: 2.2, radius: 3 };
+export const RIDER_LAYER = 29, SHADOW_LAYER = 28;
+const _riderAt = new THREE.Vector3();
+export function riderShadow(world) {
+  const sun = world.sun, rider = world.rider?.group;
+  let L = world._riderSun;
+  const on = !!(sun?.parent && rider && world.baked && world.renderer?.shadowMap?.enabled && sun.castShadow);
+  if (!on) {
+    if (L) {
+      L.parent?.remove(L); L.target.parent?.remove(L.target); L.shadow.dispose(); world._riderSun = null;
+      sun?.shadow.camera.layers.set(0); world._farSun?.shadow.camera.layers.set(0);   // (the rider back in the sun's map: the camera's layers again)
+    }
+    return null;
+  }
+  if (!L) {
+    L = world._riderSun = new THREE.DirectionalLight(0x000000, 0);
+    L.name = 'Sun rider shadow'; L.castShadow = true;
+    L.shadow.mapSize.set(RIDER_SHADOW.size, RIDER_SHADOW.size);
+    const S = RIDER_SHADOW.span, c = L.shadow.camera;
+    Object.assign(c, { left: -S, right: S, top: S, bottom: -S, near: 20, far: 40 }); c.updateProjectionMatrix();
+    c.layers.set(RIDER_LAYER);
+    L.shadow.bias = -0.0004; L.shadow.normalBias = .01; L.shadow.radius = RIDER_SHADOW.radius;
+    const P = sun.parent;
+    P.add(L); P.children.splice(P.children.indexOf(L), 1); P.children.splice(P.children.indexOf(sun) + 1, 0, L);   // (right after the sun)
+    P.add(L.target);
+    world.camera.layers.enable(RIDER_LAYER);
+  }
+  // the rider and the bike on their own layer (kept on the movers' layer too); the other maps without it
+  rider.traverse((o) => { if ((o.isMesh || o.isSkinnedMesh) && !o.userData._riderLayer) { o.userData._riderLayer = 1; o.layers.disable(0); o.layers.enable(RIDER_LAYER); } });
+  sun.shadow.camera.layers.set(0); sun.shadow.camera.layers.enable(SHADOW_LAYER);
+  if (world._farSun) { world._farSun.shadow.camera.layers.set(0); world._farSun.shadow.camera.layers.enable(SHADOW_LAYER); }
+  const d = world.sunDir || _farDir.copy(sun.position).sub(sun.target.position).normalize();
+  _riderAt.copy(rider.position); _riderAt.y += .9;   // (the box round the rider's middle)
+  const at = snapShadowBox(_riderAt, d, RIDER_SHADOW.span, RIDER_SHADOW.size, _riderAt);
+  L.position.copy(at).addScaledVector(d, 30); L.target.position.copy(at); L.target.updateMatrixWorld();
+  return L;
+}
 const _farAt = new THREE.Vector3(), _farDir = new THREE.Vector3();
 export function farCascade(world, centre) {
   const F = FAR_CASCADE[world.qualityKey], sun = world.sun;
@@ -63,8 +109,8 @@ export function farCascade(world, centre) {
     Object.assign(c, { left: -F.span, right: F.span, top: F.span, bottom: -F.span, near: sc.near, far: sc.far }); c.updateProjectionMatrix();
     const k = (F.span / F.size) / ((sc.right || 40) / (sun.shadow.mapSize.x || 2048));   // (its texels against the near box's)
     L.shadow.bias = sun.shadow.bias * Math.min(k, 4); L.shadow.normalBias = sun.shadow.normalBias * Math.min(k, 4); L.shadow.radius = 1;
-    const P = sun.parent, i = P.children.indexOf(sun);
-    P.add(L); P.children.splice(P.children.indexOf(L), 1); P.children.splice(i + 1, 0, L);   // (right after the sun: the order three gives the shadow maps)
+    const P = sun.parent, after = world._riderSun?.parent === P ? world._riderSun : sun;   // ([7 Dec] after the rider's own map: shadow light 2)
+    P.add(L); P.children.splice(P.children.indexOf(L), 1); P.children.splice(P.children.indexOf(after) + 1, 0, L);   // (the order three gives the shadow maps)
     P.add(L.target);
   }
   const d = world.sunDir || _farDir.copy(sun.position).sub(sun.target.position).normalize();
