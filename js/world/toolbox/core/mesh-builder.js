@@ -135,6 +135,13 @@ export class MeshBuilder {
     g.computeBoundingSphere();
     return g;
   }
+  /** [fidelity 2, item 8] Drop the build arrays once the geometry is made: a builder still reachable from a closure
+   *  (a landmark set's tick) had kept them for the whole ride — NYC's landmarks ~160 MB of plain number arrays. */
+  free() {
+    this.p = []; this.n = []; this.c = []; this.uv = []; this.i = []; this.members = [];
+    for (const e of Object.values(this.extra)) e.data = [];
+    return this;
+  }
 }
 
 /** Ribbon along a 3D polyline: points [{x, y, z}], width (or per-point widths), v = distance / repeat. */

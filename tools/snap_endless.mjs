@@ -18,7 +18,7 @@ const evalJs = opt('--eval', null);   // run in the page after the frame (the wo
 const software = flag('--software'), seed = opt('--seed', '1'), quality = opt('--quality', 'balanced'), out = opt('--out', 'tools/snapshots'), view = opt('--view', null);
 const [width, height] = opt('--size', '1280x720').split('x').map(Number);
 const chrome = opt('--chrome', findChrome());
-const { server } = await serve(ROOT);   // (tools/lib/harness.mjs: code review P9)
+const { server } = await serve(ROOT, { onMissing: (p) => { if (process.env.SNAP_DEBUG) console.log('404', p); } });   // (tools/lib/harness.mjs: code review P9)
 const base = `http://127.0.0.1:${server.address().port}`;
 const { chromium } = await import('playwright-core');
 const browser = await chromium.launch({ executablePath: chrome, args: software ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] : ['--ignore-gpu-blocklist', '--enable-gpu'] });
@@ -49,7 +49,7 @@ for (const spec of args) {
   }, view);
   if (evalJs) console.log('  eval:', JSON.stringify(await page.evaluate(async (code) => { const w = window.bfWorld; const T = await import('/vendor/three.js'); return eval(code); }, evalJs)));
   const file = resolve(ROOT, out, `endless-${name}.png`);
-  await page.screenshot({ path: file });
+  await page.screenshot({ path: file, timeout: 180000 });
   console.log(`${name}: ${stats.biome}, ${stats.mode}, day ${stats.day} · ${stats.calls} draw calls, ${(stats.triangles / 1e6).toFixed(2)} M triangles, ${stats.tiles} tiles · ${((Date.now() - t0) / 1000).toFixed(1)} s → ${file.slice(ROOT.length)}${errors.length ? `\n  errors: ${errors.slice(0, 4).join(' | ')}` : ''}`);
 }
 await browser.close();

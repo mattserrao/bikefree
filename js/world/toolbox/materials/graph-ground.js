@@ -4,7 +4,7 @@
 // key and generated shader unchanged byte for byte (test/world-materials.test.mjs); patches through patchShader.
 import * as THREE from '../../../../vendor/three.js';
 import { litMaterial } from './lit.js';
-import { PBR_GLSL, PBR_NORMAL_GLSL, GROUND_PBR, PBR_HEX } from './pbr-sets.js';
+import { PBR_GLSL, PBR_NORMAL_GLSL, GROUND_PBR, ROCK_PBR, PBR_HEX } from './pbr-sets.js';
 import { SURFACE, SURFACE_SUN, SURFACE_GLSL, SURFACE_A, SURFACE_A_ON } from './surface-detail.js';
 import { GROUND_LOOK } from './road-look.js';
 import { CANOPY, CANOPY_GLSL } from '../atmosphere/canopy-shade.js';
@@ -215,11 +215,11 @@ export function groundMaterial(low = false, rural = false, soft = false, desert 
   if (snow) { U.uSnow = { value: new THREE.Vector4(snow.lineM, snow.fullM, snow.rockM, 0) }; U.uSnowBox = { value: new THREE.Vector4(...snow.box) }; }
   m.userData.land = U;
   m.onBeforeCompile = (shader) => {
-    Object.assign(shader.uniforms, U, CANOPY); shader.uniforms.uPbrA = GROUND_PBR.albedo; shader.uniforms.uPbrN = GROUND_PBR.nra; shader.uniforms.uPbrOn = GROUND_PBR.on; shader.uniforms.bfPbrHex = PBR_HEX; shader.uniforms.uPbrMean = GROUND_PBR.mean; shader.uniforms.uLitter = GROUND_LOOK.litter; shader.uniforms.uCloudT = CLOUD_T; shader.uniforms.uSurf = SURFACE; shader.uniforms.uSurfA = SURFACE_A; shader.uniforms.uSurfAOn = SURFACE_A_ON; shader.uniforms.uSurfSun = SURFACE_SUN;
+    Object.assign(shader.uniforms, U, CANOPY); shader.uniforms.uRkA = ROCK_PBR.albedo; shader.uniforms.uRkN = ROCK_PBR.nra; shader.uniforms.uRkOn = ROCK_PBR.on; shader.uniforms.uRkMean = ROCK_PBR.mean; shader.uniforms.uPbrA = GROUND_PBR.albedo; shader.uniforms.uPbrN = GROUND_PBR.nra; shader.uniforms.uPbrOn = GROUND_PBR.on; shader.uniforms.bfPbrHex = PBR_HEX; shader.uniforms.uPbrMean = GROUND_PBR.mean; shader.uniforms.uLitter = GROUND_LOOK.litter; shader.uniforms.uCloudT = CLOUD_T; shader.uniforms.uSurf = SURFACE; shader.uniforms.uSurfA = SURFACE_A; shader.uniforms.uSurfAOn = SURFACE_A_ON; shader.uniforms.uSurfSun = SURFACE_SUN;
     shader.vertexShader = patch(shader.vertexShader, ['#include <common>', 'attribute float aLandW; attribute float aTread; varying float vLandW; varying vec3 vGW; varying float vTread;'],
       ['#include <begin_vertex>', 'vLandW = aLandW; vTread = aTread; vGW = (modelMatrix * vec4(transformed, 1.)).xyz;']);
     if (m.defines.SNOW !== undefined) shader.vertexShader = patch(shader.vertexShader, ['#include <common>', 'varying vec3 vSnN;'], ['#include <begin_vertex>', 'vSnN = normalize(mat3(modelMatrix) * objectNormal);']);
-    shader.fragmentShader = patch(shader.fragmentShader, ['#include <common>', 'uniform sampler2D uLand; uniform vec4 uLandBox; uniform float uLandOn; uniform float uCloudT; uniform vec4 uRoots[24]; uniform float uRootN; varying float vLandW;' + (m.defines.SNOW !== undefined ? ' uniform vec4 uSnow, uSnowBox; varying vec3 vSnN;' : '') + ' varying vec3 vGW; varying float vTread;\nuniform sampler2D uPbrA, uPbrN; uniform float uPbrOn; uniform vec3 uPbrMean;\nfloat bfPbrW = 0.; float bfPbrR = .95; vec3 bfPbrN = vec3(0., 0., 1.);\n' + GW_NOISE_GLSL + CROP_GROW_GLSL + SURFACE_GLSL + PBR_GLSL + (m.defines.LITTER !== undefined ? CANOPY_GLSL + '\nuniform float uLitter;\n' : '') + LAND_FN],
+    shader.fragmentShader = patch(shader.fragmentShader, ['#include <common>', 'uniform sampler2D uLand; uniform vec4 uLandBox; uniform float uLandOn; uniform float uCloudT; uniform vec4 uRoots[24]; uniform float uRootN; varying float vLandW;' + (m.defines.SNOW !== undefined ? ' uniform vec4 uSnow, uSnowBox; varying vec3 vSnN;' : '') + ' varying vec3 vGW; varying float vTread;\nuniform sampler2D uPbrA, uPbrN; uniform float uPbrOn; uniform vec3 uPbrMean;\nuniform sampler2D uRkA, uRkN; uniform float uRkOn; uniform vec3 uRkMean;\nfloat bfPbrW = 0.; float bfPbrR = .95; vec3 bfPbrN = vec3(0., 0., 1.);\n' + GW_NOISE_GLSL + CROP_GROW_GLSL + SURFACE_GLSL + PBR_GLSL + (m.defines.LITTER !== undefined ? CANOPY_GLSL + '\nuniform float uLitter;\n' : '') + LAND_FN],
       ['#include <roughnessmap_fragment>', 'roughnessFactor = mix(roughnessFactor, bfPbrR, bfPbrW);'],
       ['#include <emissivemap_fragment>', `        #if defined(DESERT) && !defined(LOWQ)
         {
@@ -435,6 +435,17 @@ export function groundMaterial(low = false, rural = false, soft = false, desert 
             bfPbrW = w * .8; bfPbrR = ps.roughness; bfPbrN = ps.normal;
           }
         }
+        if (uRkOn > .5) {
+          // [fidelity2] the rock set on steep ground near the camera (cut slopes, bluffs, banks), in the face's own plane
+          vec3 rn = normalize(cross(dFdx(vGW), dFdy(vGW)));
+          float rw = smoothstep(.3, .55, 1. - abs(rn.y)) * smoothstep(60., 25., length(vGW - cameraPosition));
+          if (rw > .01) {
+            PbrSample rs = pbrSurface(uRkA, uRkN, (abs(rn.x) > abs(rn.z) ? vGW.zy : vGW.xy) / 3.2);
+            vec3 rm = max(uRkMean.x >= 0. ? uRkMean : vec3(.3), vec3(.01));
+            diffuseColor.rgb *= mix(vec3(1.), clamp(rs.albedo / rm, .4, 2.), rw * .8) * mix(1., rs.ao, rw * .8);
+            bfPbrW = max(bfPbrW, rw * .85); bfPbrR = mix(bfPbrR, rs.roughness, rw); bfPbrN = normalize(mix(bfPbrN, rs.normal, rw));
+          }
+        }
         #else
         if (vTread > 10.) diffuseColor.rgb *= surfaceDetail(vGW.xz, sdCh, sdCh == 1 ? 5. : 3., length(vGW - cameraPosition), sdCh == 1 ? .6 : .8);   // (a hero area's floor: on Low too)
         #endif
@@ -442,6 +453,6 @@ export function groundMaterial(low = false, rural = false, soft = false, desert 
         diffuseColor.rgb *= 1. - .2 * smoothstep(.55, .75, gwN((vGW.xz + uCloudT * vec2(3., 1.2)) * .0025));   // a cloud's shadow drifting over (user, 23 Nov)
         #endif` + (m.defines.SNOW !== undefined ? SNOW_GLSL : '')]);
   };
-  m.customProgramCacheKey = () => `pgh-ground-land-25${leanFar ? '-lf' : ''}${low ? '-low' : ''}${rural ? '-ny2' : ''}${desert ? '-desert' : ''}${snow ? '-snow' : ''}`;
+  m.customProgramCacheKey = () => `pgh-ground-land-26${leanFar ? '-lf' : ''}${low ? '-low' : ''}${rural ? '-ny2' : ''}${desert ? '-desert' : ''}${snow ? '-snow' : ''}`;
   return m;
 }

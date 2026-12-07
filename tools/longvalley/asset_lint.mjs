@@ -39,7 +39,7 @@ export function lintKits(files = null) {
     const f = path.split('/').pop(), mb = statSync(path).size / 1e6;
     if (mb > MAX_MB) add(f, '*', 'budget', `${mb.toFixed(2)} MB > ${MAX_MB}`);
     const kit = JSON.parse(readFileSync(path, 'utf8')), sc = kit.positionScale || 100;
-    if (kit.format === 'bikefree-pillars-1') {   // [pass 2] indexed archetypes with LODs: js/world/toolbox/city/longvalley/pillar-kit.js
+    if (kit.format === 'bikefree-pillars-1') {   // [pass 2] indexed archetypes with LODs: js/world/toolbox/landmarks/longvalley/pillar-kit.js
       for (const [name, a] of Object.entries(kit.assets)) {
         if (seen.has(name)) add(f, name, 'names', `also in ${seen.get(name)}: one would replace the other when loaded`); seen.set(name, f);
         const ls = a.lods || [];

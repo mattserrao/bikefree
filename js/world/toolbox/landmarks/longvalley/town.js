@@ -16,8 +16,8 @@
 import * as THREE from '../../../../../vendor/three.js';
 import { MeshBuilder } from '../../core/mesh-builder.js';
 import { randomSequence } from '../../core/random.js';
-import { appendKit, placeAt } from '../kit-loader.js';
-import { V } from '../hero-geom.js';
+import { appendKit, placeAt } from '../../city/kit-loader.js';
+import { V } from '../../city/hero-geom.js';
 import { setTrim } from '../../materials/lv-trim.js';
 import { litMaterial } from '../../materials/lit.js';
 

@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import * as THREE from '../vendor/three.js';
 import { snapShadowBox, teardownWorld } from '../js/world/render-core.js';
 import { GraphWorld, makeStandIn } from '../js/world/graph-world.js';
-import { CANAL } from '../js/world/toolbox/city/cny-landmarks.js';
+import { CANAL } from '../js/world/toolbox/landmarks/cny-landmarks.js';
 
 const SUN = new THREE.Vector3(-0.6, 0.35, -0.7).normalize();
 

@@ -19,7 +19,7 @@ export async function loadKits(paths = []) {
       if (!r.ok) throw new Error(`${r.status}`);
       const data = await r.json();
       // ([4 Dec, pass 2] Long Valley's hero pillars: indexed archetypes with LODs, their own format — longvalley/pillar-kit.js)
-      if (data.format === 'bikefree-pillars-1') { for (const [k, v] of (await import('./longvalley/pillar-kit.js')).parsePillars(data)) pillars.set(k, v); return; }
+      if (data.format === 'bikefree-pillars-1') { for (const [k, v] of (await import('../landmarks/longvalley/pillar-kit.js')).parsePillars(data)) pillars.set(k, v); return; }
       if (data.format !== 'bikefree-scenery-1') throw new Error('not a scenery kit');
       const scale = data.positionScale || 100;
       for (const [name, part] of Object.entries(data.assets)) {

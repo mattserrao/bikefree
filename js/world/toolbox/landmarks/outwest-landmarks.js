@@ -15,7 +15,7 @@
 //   outwestLandmarkModels(ctx) → { models: { ow_*(l) }, finish() }   (finish: the rock meshes into the host's group)
 import * as THREE from '../../../../vendor/three.js';
 import { RockBuilder, redRockMaterial, ROCK } from '../landscape/redrock.js';
-import { makeFrame } from './hero-geom.js';
+import { makeFrame } from '../city/hero-geom.js';
 
 export function outwestLandmarkModels({ S, glows, local, L, host }) {
   const meshes = [];

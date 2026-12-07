@@ -5,7 +5,7 @@
 // a pergola on the axis, a sand area, coloured hills with trampolines.
 import * as THREE from '../../../../../vendor/three.js';
 import { hash, ribbon } from '../../core/mesh-builder.js';
-import { centroid, inPoly, V, cap } from '../hero-geom.js';
+import { centroid, inPoly, V, cap } from '../../city/hero-geom.js';
 import { kitOf, col, person, rackRow, roundBin, curvedBench, railing, tuft, TAU } from './extras-lib.js';
 
 const GRAVEL = '#b9a98a', AUTUMN = ['#b5512c', '#c9892d', '#8c3d2a', '#d1a63a', '#7d5a2c', '#a0602e'], GRASSES = ['#c9b27a', '#bfa566', '#d4c08a'];

@@ -233,6 +233,21 @@ const meshTris = (o) => {
   return Math.ceil(n / 3) * (o.isInstancedMesh ? o.count : 1) + 64;   // + a little per draw
 };
 
+/** [fidelity 2, item 7] the sun's live shadow: the near map inside its box, the far cascade's past its edge (pipeline.js
+ *  farCascade: shadow light 1, black), blended over the box's outer 15 %. Without a second shadow light, three's line. */
+const FAR_LINE = 'directLight.color *= ( directLight.visible && receiveShadow ) ? getShadow( directionalShadowMap[ i ], directionalLightShadow.shadowMapSize, directionalLightShadow.shadowIntensity, directionalLightShadow.shadowBias, directionalLightShadow.shadowRadius, vDirectionalShadowCoord[ i ] ) : 1.0;';
+const FAR_CASCADE_GLSL = `#if UNROLLED_LOOP_INDEX == 0 && NUM_DIR_LIGHT_SHADOWS > 1
+		if ( directLight.visible && receiveShadow ) {
+			vec3 bfP0 = vDirectionalShadowCoord[ 0 ].xyz / vDirectionalShadowCoord[ 0 ].w;
+			float bfNear = 1. - smoothstep( .85, 1., max( abs( bfP0.x - .5 ), abs( bfP0.y - .5 ) ) * 2. );
+			float bfSN = bfNear > 0. ? getShadow( directionalShadowMap[ 0 ], directionalLightShadows[ 0 ].shadowMapSize, directionalLightShadows[ 0 ].shadowIntensity, directionalLightShadows[ 0 ].shadowBias, directionalLightShadows[ 0 ].shadowRadius, vDirectionalShadowCoord[ 0 ] ) : 1.;
+			float bfSF = bfNear < 1. ? getShadow( directionalShadowMap[ 1 ], directionalLightShadows[ 1 ].shadowMapSize, directionalLightShadows[ 1 ].shadowIntensity, directionalLightShadows[ 1 ].shadowBias, directionalLightShadows[ 1 ].shadowRadius, vDirectionalShadowCoord[ 1 ] ) : 1.;
+			directLight.color *= mix( bfSF, bfSN, bfNear );
+		}
+		#else
+		${FAR_LINE}
+		#endif`;
+
 export class BakedLighting {
   /** A BakedLighting for the world, or null when the scene doesn't ask for it or the GPU can't bake. */
   static create(world, config, presets = {}) {
@@ -342,7 +357,7 @@ export class BakedLighting {
       const lfb = patchShader(THREE.ShaderChunk.lights_fragment_begin, 'material.dfg = texture2D( dfgLUT, vec2( material.roughness, dotNVms ) ).rg;', 'material.dfg = bfDFG( material.roughness, dotNVms );', 'replace');
       // [review 27 Nov] patchShader: the sun line and the chunk's start are exact lines of three's lights_fragment_begin
       // (a three.js update that rewords them throws here, and in test/shader-anchors.test.mjs, instead of dropping the bake)
-      if (fs.includes('#include <lights_fragment_begin>')) fs = patchShader(fs, '#include <lights_fragment_begin>', `${decl}\n          ${patchShader(lfb, sunLine, scaled, 'replace')}`, 'replace');
+      if (fs.includes('#include <lights_fragment_begin>')) fs = patchShader(fs, '#include <lights_fragment_begin>', `${decl}\n          ${patchShader(patchShader(lfb, sunLine, scaled, 'replace'), FAR_LINE, FAR_CASCADE_GLSL, 'replace')}`, 'replace');
       else {
         // [toolbox] another patch already inlined the light chunk (the vista kit's ground: shadows fade on steep
         // faces): declare the bake where the chunk starts and scale the sun where it's read
@@ -730,16 +745,22 @@ export class BakedLighting {
     // a long route bakes a window round the rider (the rest is unshadowed and far off, under the haze)
     let centre = null;
     if (O.windowM) {
-      const c = w.camera.position, h = O.windowM / 2;
-      centre = { x: c.x, z: c.z };
-      x0 = Math.max(x0, c.x - h); x1 = Math.min(x1, c.x + h); z0 = Math.max(z0, c.z - h); z1 = Math.min(z1, c.z + h);
+      const c = w.camera.position, h = O.windowM / 2, q = O.windowM / 32;   // (the window's centre on a coarse grid: the same size, so the same cell, bake to bake)
+      centre = { x: Math.round(c.x / q) * q, z: Math.round(c.z / q) * q };
+      x0 = Math.max(x0, centre.x - h); x1 = Math.min(x1, centre.x + h); z0 = Math.max(z0, centre.z - h); z1 = Math.min(z1, centre.z + h);
     }
     const reach = O.reachM;
-    const ex0 = Math.min(x0, x0 + ux * reach), ex1 = Math.max(x1, x1 + ux * reach), ez0 = Math.min(z0, z0 + uz * reach), ez1 = Math.max(z1, z1 + uz * reach);
+    let ex0 = Math.min(x0, x0 + ux * reach), ex1 = Math.max(x1, x1 + ux * reach), ez0 = Math.min(z0, z0 + uz * reach), ez1 = Math.max(z1, z1 + uz * reach);
     let cell = O.cellM;
     while (((ex1 - ex0) / cell) * ((ez1 - ez0) / cell) > O.maxTexels) cell *= 1.1;
     const maxTex = R.capabilities.maxTextureSize;
     cell = Math.max(cell, (ex1 - ex0) / maxTex, (ez1 - ez0) / maxTex);
+    // [user 7 Dec: "flickering of shadows"] the grid on whole cells of the world, not on wherever the window's centre
+    // fell: each re-bake (the window following the rider, or a tile streamed in) had laid its texels a fraction of a
+    // cell off the last bake's, so every baked shadow's edge jumped at the swap. Same cell, same texels: a re-bake
+    // changes only what changed.
+    cell = Math.round(cell * 1000) / 1000;
+    ex0 = Math.floor(ex0 / cell) * cell; ez0 = Math.floor(ez0 / cell) * cell; ex1 = Math.ceil(ex1 / cell) * cell; ez1 = Math.ceil(ez1 / cell) * cell;
     const EW = Math.ceil((ex1 - ex0) / cell), EH = Math.ceil((ez1 - ez0) / cell);
     const EX1 = ex0 + EW * cell, EZ1 = ez0 + EH * cell;   // exact grid edges
     // the view grid: a sub-rectangle of the work grid, on the same texels

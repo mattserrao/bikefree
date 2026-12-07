@@ -22,6 +22,8 @@ export const GROUND_PBR = { albedo: { value: neutral([128, 128, 128, 128], true)
 /** [pixel reads, 4 Dec] (user: "How can we reduce the pixel reads?") the hex tiling — three reads a texture, no visible
  *  repeat — on High and Ultra; on Balanced and lower one read, plainly tiled (the cover colour and the noise over it hide
  *  the 2.5–3.5 m repeat within the 45–60 m the sets show). The world sets it from its level (setPbrHex). */
+/** [fidelity2] the rock set (steep faces near the camera, every map): the same shape as ROAD_PBR. */
+export const ROCK_PBR = { albedo: { value: neutral([128, 128, 128, 128], true) }, nra: { value: neutral([128, 128, 230, 255], false) }, on: { value: 0 }, mean: { value: new THREE.Vector3(-1, -1, -1) } };
 export const PBR_HEX = { value: 1 };
 export const setPbrHex = (on) => { PBR_HEX.value = on ? 1 : 0; };
 /** The ground's relief and roughness from a set, in a frame laid on the ground (GLSL: after normal_fragment_maps). */

@@ -18,7 +18,7 @@ import { corridorAlong } from './toolbox/vegetation/tree-engine.js';   // [test 
 import { setWind } from './toolbox/atmosphere/wind.js';
 import { makeProjection } from './geo.js';
 import { decodeTerrain } from './toolbox/landscape/real-terrain.js';
-import { CANAL, canalAt } from './toolbox/city/cny-landmarks.js';
+import { CANAL, canalAt } from './toolbox/landmarks/cny-landmarks.js';
 import { loadTerrainGrid } from '../terrain-grid.js';
 import { lockedChase, CAMERAS, CHASE, DEFAULT_CAMERA, leanAlong, stepLean, PACER_LANE } from './pose.js';
 import { loadRider, RIDER_RIM } from './rider.js';
@@ -29,13 +29,14 @@ import { RoadRiders } from './toolbox/life/road-riders.js';   // [gap 15] other 
 import { RoadsideCommerce } from './toolbox/city/roadside-commerce.js';   // [business pass] gas stations, fast food, strip malls
 import { FarTerrain } from './toolbox/landscape/far-terrain.js';   // [evidence 27 Nov] the land beyond the ground, out to ~45 km
 import { makeSkyDome } from './toolbox/atmosphere/sky-dome.js';
-import { drawFrame, postFor, postTierFor, shadowFor, disposeFrame } from './pipeline.js';   // [visual rework] the shared frame pipeline
+import { drawFrame, postFor, postTierFor, shadowFor, disposeFrame, farCascade } from './pipeline.js';   // [visual rework] the shared frame pipeline
 import { createRenderer, pixelRatioFor, QualityGovernor, GpuTimer, snapShadowBox, teardownWorld, cutoutsLast, HORIZON_LEVEL } from './render-core.js';
 import { PBR_HEX } from './toolbox/materials/pbr-sets.js';
 import { litMaterial } from './toolbox/materials/lit.js';
 import { GroundCover } from './toolbox/landscape/ground-cover.js';
+import { bladeClumpGeometry, bladeMaterial, BLADE_REACH, BLADE_FADE } from './toolbox/landscape/grass-blades.js';
 import { grassMaterial } from './toolbox/landscape/grass-cards.js';
-import { loadPbrSets, ROAD_PBR, GROUND_PBR, roadSetFor } from './toolbox/materials/pbr-sets.js';
+import { loadPbrSets, ROAD_PBR, GROUND_PBR, ROCK_PBR, roadSetFor } from './toolbox/materials/pbr-sets.js';
 import { SkyEnvironment } from './toolbox/atmosphere/environment.js';
 import { resolveMapDefinition } from './toolbox/map-definition.js';
 import { SURFACE_SUN, loadSurfaceDetail } from './toolbox/materials/surface-detail.js';
@@ -403,7 +404,9 @@ export class GraphWorld {
       this.baked = BakedLighting.create(this._bakeView(), { lean: this.profile.lean?.light !== false, baked: 'golden', windowM: 3200, windowMoveM: 700, reachM: 900, cellM: phoneCity ? 3 : 2, marginM: 0, dynamicSpanM: 40,
         prepTimeoutS: 45, groundAt: (x, z) => (this.ground ? this._groundH(x, z) : 0) }, { golden: GOLDEN_UPSTATE });
       if (this.baked) {
-        const sh = this.sun.shadow; sh.mapSize.set(1024, 1024); sh.bias = -0.0006; sh.normalBias = 0.04; sh.camera.near = 1; sh.camera.far = 12000;
+        // [user 7 Dec: "the bike's shadows full shadows"] the depth range tight round the sun's 2 km: over 1–12 000 m the
+        // bias (-0.0006 of the range) was ~7 m — nothing under 7 m tall (the rider, cars, people) cast a live shadow
+        const sh = this.sun.shadow; sh.mapSize.set(1024, 1024); sh.bias = -0.00015; sh.normalBias = 0.04; sh.camera.near = 1700; sh.camera.far = 2300;
       }
     }
     this._reach();
@@ -431,9 +434,10 @@ export class GraphWorld {
     // [surfaces] the road's PBR set (KTX2: toolbox/materials/pbr-sets.js), near the camera; not on Phone
     if (this.qualityKey !== 'low') {
       const set = this.def.assets.textures.find((n) => n.startsWith('asphalt')) || roadSetFor(this.profile);
-      loadPbrSets(this.renderer, [set, 'turf']).then((t) => {
+      loadPbrSets(this.renderer, [set, 'turf', 'rock']).then((t) => {
         if (this.disposed) return;
         if (t[set]) { ROAD_PBR.albedo.value = t[set].albedo; ROAD_PBR.nra.value = t[set].nra; ROAD_PBR.on.value = 1; if (t[set].mean) ROAD_PBR.mean.value.copy(t[set].mean); }
+        if (t.rock) { ROCK_PBR.albedo.value = t.rock.albedo; ROCK_PBR.nra.value = t.rock.nra; ROCK_PBR.on.value = 1; if (t.rock.mean) ROCK_PBR.mean.value.copy(t.rock.mean); }   // [fidelity2] steep ground
         if (t.turf) { GROUND_PBR.albedo.value = t.turf.albedo; GROUND_PBR.nra.value = t.turf.nra; GROUND_PBR.on.value = 1; if (t.turf.mean) GROUND_PBR.mean.value.copy(t.turf.mean); }
       })
         .catch((e) => this.log('3d', `road textures: ${e.message}`, 'debug'));
@@ -609,6 +613,8 @@ export class GraphWorld {
     this.effects?.set?.('atmosphere', this.gfx.atmosphere);
     this._treeShadows();
     this.city?.setGfx(this.gfx);
+    // ([user 7 Dec] Settings → Roadside grass: the ground cover's tufts and the near blades go with it, as the verges do)
+    this._coverVisible();
     const apply = (saving) => { if (saving !== this._saving) { this._saving = saving; this._pixelRatio(); } };
     if (this.gfx.battery === 'auto' && globalThis.navigator?.getBattery) {
       // [review 27 Nov] the listener kept (battery, handler) so dispose() takes it off: it held `this` — every finished
@@ -620,6 +626,7 @@ export class GraphWorld {
       }).catch(() => apply(false));
     } else apply(this.gfx.battery === 'on');
   }
+  _coverVisible() { const on = this.gfx?.verge !== false; for (const f of [this.groundCover, this.bladeField]) if (f) f.mesh.visible = on; }
   setCamera(key) { this.camKey = CAMERAS[key] ? key : DEFAULT_CAMERA; this._camInit = false; }
   /** [5 Dec, Kerbrume] the view shakes a little over cobbles, setts, brick and pavé (settings.cobbleShake; off by default). */
   setCobbleShake(on) { this.cobbleShake = !!on; }
@@ -729,6 +736,7 @@ export class GraphWorld {
       // shadow at all past its 60 m box. Now baked like the landmarks; the live map keeps only moving things.
       get shoulder() { return self.bridges?.group || null; },
       _warmTarget: () => self._warmTarget(),   // ([render wave 3, S9] the bake's scene compile: into the frame's own target)
+      _render: () => self._draw(),   // ([fidelity 2, item 3] the loader's first frame drawn as a ride frame: it had drawn the scene straight to the screen, compiling every material a second time, tone-mapped, for a target the ride never uses)
       index: { xs: [-big, big], zs: [-big, big] }, route: { minEle: (self.json.waterLevelM ?? 100) - 5 },
       heroPost: false, post: null, get qualityKey() { return self.qualityKey; },
     };
@@ -765,7 +773,7 @@ export class GraphWorld {
     this.roadRiders?.dispose(); this.roadRiders = null; this.roadLife?.dispose(); this.roadLife = null; this.parkLife?.dispose(); this.parkLife = null;
     this.commerce?.dispose(); this.commerce = null;
     if (this.far) { this.scene.remove(this.far.mesh); this.far.dispose(); this.far = null; }
-    disposeFrame(this); this.env?.dispose(); this.groundCover?.dispose(); this.sky?.dispose();
+    disposeFrame(this); this.env?.dispose(); this.groundCover?.dispose(); this.bladeField?.dispose(); this.sky?.dispose();
     this.effects?.dispose();
     this.tileBatch?.dispose();
     this.stop();
@@ -855,7 +863,8 @@ export class GraphWorld {
     const low = this.qualityKey === 'low';
     this._stream(this.camera.position.x, this.camera.position.z, this._preload ? PRELOAD_BUDGET_MS : low ? 3 : BUDGET_MS);
     this.city?.stream(this.camera.position.x, this.camera.position.z, this._preload ? 30 : low ? 2.5 : 4);
-    this.groundCover?.tick(this.camera.position, undefined, this.camera);   // ([culling] the camera: only the tufts in view)
+    if (this.gfx?.verge !== false) this.groundCover?.tick(this.camera.position, undefined, this.camera);   // ([culling] the camera: only the tufts in view)
+    if (this.gfx?.verge !== false) this.bladeField?.tick(this.camera.position, undefined, this.camera);   // (fidelity 2: real blades within BLADE_REACH)
     this.water.position.x = Math.round(this.camera.position.x / 100) * 100;
     this.water.position.z = Math.round(this.camera.position.z / 100) * 100;
     if (!this.baked) { this.sun.position.copy(this.camera.position).addScaledVector(this.sunDir, 5000); this.sun.target.position.copy(this.camera.position); }
@@ -868,6 +877,7 @@ export class GraphWorld {
       // _placeShadows), not with the rider's every centimetre: the shadows' edges had shimmered as you rode
       const at = snapShadowBox(this.rider.group.position, this.sunDir, span, this.sun.shadow.mapSize.x, this._shadowAt ||= new THREE.Vector3());
       this.sun.position.copy(at).addScaledVector(this.sunDir, 2000); this.sun.target.position.copy(at);
+      farCascade(this, this.rider.group.position);   // ([fidelity 2, item 7] High: the movers' shadows out to 160 m)
       if ((this._frames % 120) === 7) this._treeShadows();
       if (this.baked.preparing) { this.perf?.end(performance.now()); return; }   // (nothing drawn behind the loader: the bake has the GPU)
     }
@@ -1227,12 +1237,25 @@ export class GraphWorld {
             // [evidence 27 Nov] the desert's flats are bunchgrass between the sage (the photos), not bare sand: pinyon-juniper
             // benches thin, sage flats thick, the town's gravel lots sparse
             const GRASS = desert ? { 5: .1, 40: .22, 41: .42, 42: .05, 43: .2 } : { 1: 1, 8: .7, 11: .9 };   // LAND.grass, yards, pasture: how thick
+            const PAVED = new Set(['plaza', 'sand', 'pool', 'fountain', 'walk', 'granite', 'green']);   // (dressed over the land grid's grass: no cover)
+            const dressed = (x, z) => { if (this.pads.length && this._inPad(x, z)) return true; const k = this.dressing?.kindAt?.(x, z); return !!k && PAVED.has(k); };   // (and the map's level pads: NYC's Bethesda Terrace)
             // (its own copy of the verge's material: no depth written — the tufts are sorted far to near instead, so the
             //  contact shading doesn't take a tuft's back card for a crease: ground-cover.js)
             const mat = grassMaterial(this.renderer, c.treeTime || { value: 0 }, this.qualityKey !== 'low'); mat.depthWrite = false; mat.side = THREE.FrontSide;
             this.groundCover = new GroundCover({ parent: this.scene, material: mat, radius: GRASS_REACH[this.qualityKey] ?? GRASS_REACH.balanced, density: 3.2,
-              isGrass: desert ? ((o) => (x, z) => desertTuft(c, x, z, GRASS, o))({}) : (x, z) => { const g = GRASS[c.landAt(x, z)] || 0; return g && !c.onRoad(x, z, 1.2) && !c.inWater?.(x, z) && !this.snowedAt(x, z) ? g : 0; },
+              isGrass: desert ? ((o) => (x, z) => desertTuft(c, x, z, GRASS, o))({}) : (x, z) => { const g = GRASS[c.landAt(x, z)] || 0; return g && !c.onRoad(x, z, 1.2) && !c.waterNear(x, z) && !this.snowedAt(x, z) && !dressed(x, z) ? g : 0; },
               heightAt: (x, z) => this.surfaceH(x, z), tint: desert ? [1.45, 1.12, 1.05] : null });
+            // [fidelity 2, item 6] real blades on the lawns within BLADE_REACH (not the desert: its cover is bunchgrass and shrubs)
+            if (!desert && BLADE_REACH[this.qualityKey]) {
+              // (blade height by the land: a mown park or city lawn short, yards a little longer, pasture long — the Great Lawn
+              //  had read as an unmown meadow, 6 Dec)
+              const BLADE_H = { 1: this.rural ? .8 : .5, 8: .65, 11: 1.15 }, bo = { d: 0, h: 1 };
+              const isG = (x, z) => { const k = c.landAt(x, z), g = GRASS[k] || 0; if (!g || c.onRoad(x, z, .9) || c.waterNear(x, z) || this.snowedAt(x, z) || dressed(x, z)) return 0; bo.d = g; bo.h = BLADE_H[k] ?? 1; return bo; };
+              this.bladeField = new GroundCover({ parent: this.scene, material: bladeMaterial(c.treeTime || { value: 0 }), geometry: bladeClumpGeometry(), name: 'Grass blades',
+                radius: BLADE_REACH[this.qualityKey], density: 12, depthSort: false, fade: BLADE_FADE, isGrass: isG, heightAt: (x, z) => this.surfaceH(x, z) });
+              this.bladeField.mesh.renderOrder = 0;
+            }
+            this._coverVisible();
           }
           for (const t of this.tiles.values()) if (t.built) this._release(t);
           this._cityState = 'ok';
@@ -1459,5 +1482,22 @@ export function decodeDressing(json, proj, tile) {
   // the dressed places' extent (their 'park' areas): the bank's plain grass gives way to the dressing there
   const parks = json.areas.filter((a) => a.kind === 'park').map((a) => a.pts.map(P));
   const inside = (x, z) => parks.some((pts) => inPairs(pts, x, z));
-  return { areas, lines, trees, inside };
+  // [fidelity 2] what's dressed at a point (the topmost area's kind, or null): the ground cover keeps off the plazas,
+  // sand, pools and walks the dressing paves over grass (the land grid calls Bethesda Terrace lawn). Each area is
+  // indexed in every tile its box touches, unlike `areas` (drawn once, in its centre's tile).
+  const hit = new Map();
+  json.areas.forEach((a, n) => {
+    if (a.kind === 'park') return;
+    const pts = a.pts.map(P); let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+    for (const [x, z] of pts) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
+    const item = { kind: a.kind, pts, rank: ORDER.indexOf(a.kind), box: [x0, x1, z0, z1] };
+    for (let i = Math.floor(x0 / tile); i <= Math.floor(x1 / tile); i++) for (let j = Math.floor(z0 / tile); j <= Math.floor(z1 / tile); j++) { const k = `${i},${j}`; (hit.get(k) || hit.set(k, []).get(k)).push(item); }
+  });
+  const kindAt = (x, z) => {
+    const list = hit.get(`${Math.floor(x / tile)},${Math.floor(z / tile)}`); if (!list) return null;
+    let best = null;
+    for (const it of list) { const b = it.box; if (x < b[0] || x > b[1] || z < b[2] || z > b[3] || (best && it.rank <= best.rank) || !inPairs(it.pts, x, z)) continue; best = it; }
+    return best ? best.kind : null;
+  };
+  return { areas, lines, trees, inside, kindAt };
 }

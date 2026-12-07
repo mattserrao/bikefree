@@ -9,8 +9,8 @@ import * as THREE from '../../vendor/three.js';
 
 export async function buildGraphHeroes(world, json) {
   const [{ CityScene }, { buildHeroes }, { buildPghLandmarks }, { frameOf, orient }] = await Promise.all([import('./toolbox/city/city.js'), import('./toolbox/city/heroes.js'),
-    import('./toolbox/city/pgh-landmarks.js'), import('./toolbox/city/hero-geom.js')]);
-  (await import('./toolbox/city/cny-landmarks.js')).resetCanal();
+    import('./toolbox/landmarks/pgh-landmarks.js'), import('./toolbox/city/hero-geom.js')]);
+  (await import('./toolbox/landmarks/cny-landmarks.js')).resetCanal();
   (await import('./toolbox/structures/houses/house-engine.js')).CHIMNEYS.clear();
   const proj = world.proj;
   const host = Object.create(CityScene.prototype);
@@ -119,8 +119,8 @@ export async function buildGraphHeroes(world, json) {
   host._materials();
   // (Long Valley: its Blender kits, loaded before the landmarks are built — toolbox/city/kit-loader.js)
   if (json.kits?.length) { const { loadKits } = await import('./toolbox/city/kit-loader.js'); host.kits = await loadKits(host.qualityKey === 'low' ? json.kits.filter((k) => !/pillars/.test(k)) : json.kits); host.disposables.add(host.kits); }   // (Light: the pillars' hero meshes aren't fetched — its pillars are the cheap turned columns)
-  // (NYC's front row: the pre-war co-op kit appended to the park-facing shells — toolbox/city/nyc-frontrow.js)
-  if (world.profile.frontRow && host.kits && json.park?.outline) { const { makeFrontRow } = await import('./toolbox/city/nyc-frontrow.js'); host.frontRow = makeFrontRow(host, world.profile.frontRow, json.park.outline); }
+  // (NYC's front row: the pre-war co-op kit appended to the park-facing shells — toolbox/landmarks/nyc-frontrow.js)
+  if (world.profile.frontRow && host.kits && json.park?.outline) { const { makeFrontRow } = await import('./toolbox/landmarks/nyc-frontrow.js'); host.frontRow = makeFrontRow(host, world.profile.frontRow, json.park.outline); }
   // [visual rework] any catalogued model on any map: "place" in the heroes JSON (toolbox/city/kit-place.js, ASSETS.md)
   if (json.place?.length && host.kits) {
     const { placeKitAssets } = await import('./toolbox/city/kit-place.js');
@@ -136,7 +136,7 @@ export async function buildGraphHeroes(world, json) {
     claimed,
     group: host.group, heroes, landmarks, host, json,
     addGlows: (list, name) => host.addGlows(list, name),
-    tick(time, dt) { host.uniforms.uTime.value = time; heroes.tick?.(time, dt); host.placed?.tick(world.camera); landmarks.tick(time); host.lvLandmarks?.tick(time, dt); },
+    tick(time, dt) { host.uniforms.uTime.value = time; heroes.tick?.(time, dt); host.placed?.tick(world.camera); distanceLods(host.distanceLods, world.camera); landmarks.tick(time); host.lvLandmarks?.tick(time, dt); },
     setNight(v) { host.night.value = v; host.windowNight.value = v * 0.45; for (const m of host.nightOnly || []) m.visible = v > 0.01; heroes.setNight?.(v); host.lvLandmarks?.setNight(v); },
     /** [pass 3] A mid-ride tier switch (GraphWorld.setQuality): the trim sheet drops to the new tier's level at once (Light: released, nothing read; Balanced/High:
      *  Ultra's two sets released; Ultra: fetched), and the landmarks' pillars and ring take the tier's reach. */
@@ -149,4 +149,15 @@ export async function buildGraphHeroes(world, json) {
     },
     dispose() { host.group.removeFromParent(); for (const d of host.disposables) d.dispose?.(); if (trimHeld) trimLib?.releaseTrim(); trimHeld = false; trimLib = null; },
   };
+}
+
+/** [open items, 6 Dec] Static sets drawn by distance: [{ x, z, r, bands: [[mesh, fromM, toM], …] }] — each mesh shown
+ *  while the camera's distance to the set's edge is in its band (the Pic's crowd: 'lo' figures near, 'far' further). */
+export function distanceLods(list, cam) {
+  if (!list || !cam) return;
+  const p = cam.position;
+  for (const s of list) {
+    const d = Math.max(0, Math.hypot(s.x - p.x, s.z - p.z) - s.r);
+    for (const [m, a, b] of s.bands) m.visible = d >= a && d < b;
+  }
 }

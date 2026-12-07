@@ -6,7 +6,7 @@ golf course and other landmarks"). From OSM (tools/.cache/osm-skan, fetched by b
   routes/cities/skan-heroes.json     js/world/graph-heroes.js:
     heroes      the churches, by the city's church builder (white clapboard, brick or stone; a front tower and spire)
     buildings   their footprints (the city data's boxes for them hidden)
-    landmarks   SKAN's own models (js/world/toolbox/city/skan-landmarks.js): Clift Park's pier and gazebo, the Sherwood
+    landmarks   SKAN's own models (js/world/toolbox/landmarks/skan-landmarks.js): Clift Park's pier and gazebo, the Sherwood
                 Inn, lakefront mansions (examples, by type), the country club's clubhouse and docks, the golf course's pin
                 flags, the old Crown Mill at Marcellus Falls; Skaneateles Creek and Nine Mile Creek as water ribbons
     shops       the village cores' commercial buildings on their OSM outlines (graph-city: storefront rows)
@@ -98,7 +98,7 @@ def main():
         if lb_ > la_: ux, uz, la_, lb_ = -uz, ux, lb_, la_
         return la_, lb_, math.degrees(math.atan2(ux, -uz)) % 360
     buildings = {wid: ring(wid) for wid, (nd, t) in ways.items() if t.get('building') and len(nd) >= 4}
-    out = {'format': 'bikefree-heroes-1', 'note': "tools/skan_heroes.py: Skaneateles and Marcellus — landmarks on their OSM outlines (js/world/graph-heroes.js, js/world/toolbox/city/skan-landmarks.js)",
+    out = {'format': 'bikefree-heroes-1', 'note': "tools/skan_heroes.py: Skaneateles and Marcellus — landmarks on their OSM outlines (js/world/graph-heroes.js, js/world/toolbox/landmarks/skan-landmarks.js)",
            'heroes': [], 'buildings': [], 'landmarks': [], 'stadiums': [], 'inclines': [], 'overlooks': [], 'stations': [],
            'shops': [], 'styles': [], 'villages': VILLAGES}
 

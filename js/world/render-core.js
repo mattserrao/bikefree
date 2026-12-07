@@ -81,6 +81,10 @@ export function createRenderer({ container, quality = 'balanced', antialias, pos
     ...(reversedDepth ? { reversedDepthBuffer: true } : {}), ...(logDepth ? { logarithmicDepthBuffer: true } : {}),
   });
   renderer.bfMSAA = !!(antialias ?? tier.antialias) || !!postMSAA;
+  // [fidelity2] frames resolved by the post pass's TAA (pipeline.js: desktops, not Light): cut-outs then use a temporal
+  // stochastic edge (a hashed coverage that changes every frame) the TAA blends soft — what alpha to coverage did under MSAA
+  const UAx = globalThis.navigator?.userAgent || '', touch = /iPhone|iPad|iPod|Android|Mobile/.test(UAx) || (/Macintosh/.test(UAx) && (globalThis.navigator?.maxTouchPoints || 0) > 1);
+  renderer.bfTAA = !touch && quality !== 'low';
   renderer.setPixelRatio(pixelRatioFor(quality));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = toneMappingFor();

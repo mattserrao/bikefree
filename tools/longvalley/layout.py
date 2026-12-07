@@ -328,7 +328,7 @@ RIVER = [(4060, 7600), (4040, 5200), (4010, 3800), (3995, 3110), (3960, 2860), (
 # The canal's pounds (towpath x ranges → water level) and its locks: computed below from the towpath's profile.
 # ([2 Dec, QC edgeLip] each lock at the TOP of its towpath ramp — the ramp beside the lower pound, the towpath already a
 #  metre over the upper pound where it starts; three locks, the canal's head basin where the last ramp begins)
-# (the canal's water is a ribbon under its towpath — js/world/toolbox/city/cny-landmarks.js 'canal' — not a pool)
+# (the canal's water is a ribbon under its towpath — js/world/toolbox/landmarks/cny-landmarks.js 'canal' — not a pool)
 AQUEDUCT = (3760, 4260)
 LAKE = {'c': (11470, 3380), 'a': 420, 'b': 240, 'level': 386.0, 'name': 'Lac des Brumes'}
 # The pillar basin under the Sky Bridges (the cloud sea's floor)

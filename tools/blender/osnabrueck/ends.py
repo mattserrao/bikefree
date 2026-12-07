@@ -1,6 +1,6 @@
 """Osnabrück · ends (work package D, docs/osnabrueck/AGENTS.md): the Blender kit of the lollipop's two ends and the
 sights along its stick — models/osnabrueck/ends.json ("bikefree-scenery-1", three LODs each), placed by
-js/world/toolbox/city/osnabrueck/ends.js.
+js/world/toolbox/landmarks/osnabrueck/ends.js.
 
   os_ends_reeds       a clump of common reed at the waterline, autumn straw with a few dark bulrush heads (~2 m)
   os_ends_bench       a park bench: oak slats on a black steel frame (Rubbenbruchsee: "numerous benches" round its path)

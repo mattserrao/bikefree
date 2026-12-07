@@ -6,6 +6,7 @@
 import * as THREE from '../../../../vendor/three.js';
 import { WIND, WIND_GLSL } from '../atmosphere/wind.js';
 import { anchor } from '../core/shader-patch.js';   // [review 27 Nov] T8: a missing shader anchor throws
+import { coverFade } from './cover-fade.js';
 
 const W = 3072, H = 256, CELLS = 12, CW = W / CELLS;   // ([meadow, 29 Nov] 12 cells: +1 MB, the four new weeds)
 // [plants phase 3] 5–7: the desert's — bunchgrass (Indian ricegrass, needle-and-thread, galleta), cheatgrass, forbs
@@ -176,6 +177,7 @@ export function grassMaterial(renderer, uTime, msaa = true) {
         #endif
       }
       #include <opaque_fragment>`);
+    coverFade(shader, m);   // ([7 Dec] the fade toward the edge of reach, each frame: cover-fade.js)
   };
   m.customProgramCacheKey = () => `grass-cards-5-${msaa}`;
   return m;

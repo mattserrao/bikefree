@@ -328,8 +328,15 @@ export function carMaterial({ dirt = 0.1, rust = 0, night = { value: 0 } } = {})
     shader.vertexShader = shader.vertexShader
       .replace(anchor('#include <common>'), `#include <common>
         attribute vec2 aCar; varying float vPart; varying vec3 vCarP; varying vec2 vWear;
+        #ifdef BF_CAR_ATLAS
+        attribute float aKind; attribute float iKind;
+        #endif
         uniform float uDirt; uniform float uRust;
         ${HASH_GLSL}`)
+      .replace(anchor('#include <begin_vertex>'), `#include <begin_vertex>
+        #ifdef BF_CAR_ATLAS
+          if (abs(aKind - iKind) > .5) transformed = vec3(0.);   // [open items, 6 Dec] the far atlas: only this car's kind drawn
+        #endif`)
       .replace(anchor('#include <color_vertex>'), `#include <color_vertex>
         vPart = aCar.x; vCarP = position;
         #ifdef USE_INSTANCING
@@ -373,6 +380,42 @@ export function carMaterial({ dirt = 0.1, rust = 0, night = { value: 0 } } = {})
   };
   m.customProgramCacheKey = () => 'bf-cars-2';
   return m;
+}
+
+/**
+ * [open items, 6 Dec] The far cars of every kind in one draw: carAtlas() is every kind's 'far' geometry end to end,
+ * each vertex marked with its kind (aKind); carAtlasMaterial(m) the cars' material that keeps only the vertices of an
+ * instance's own kind (iKind) and collapses the rest to a point. A far car is ~60 triangles, so drawing all seven
+ * kinds' worth and dropping six costs little; it saved one draw per kind per tile (~70 on SKAN).
+ */
+let ATLAS = null;
+export function carAtlas() {
+  if (ATLAS) return ATLAS;
+  const parts = CAR_KINDS.map((k) => carGeometry(k, 'far')), names = Object.keys(parts[0].attributes);
+  const n = parts.reduce((a, g) => a + g.attributes.position.count, 0), out = {};
+  for (const a of names) out[a] = new Float32Array(n * parts[0].attributes[a].itemSize);
+  const kind = new Float32Array(n), idx = [];
+  let v = 0;
+  parts.forEach((g, ki) => {
+    for (const a of names) out[a].set(g.attributes[a].array, v * g.attributes[a].itemSize);
+    kind.fill(ki, v, v + g.attributes.position.count);
+    for (const i of g.index.array) idx.push(i + v);
+    v += g.attributes.position.count;
+  });
+  const g = new THREE.BufferGeometry();
+  for (const a of names) g.setAttribute(a, new THREE.BufferAttribute(out[a], parts[0].attributes[a].itemSize));
+  g.setAttribute('aKind', new THREE.BufferAttribute(kind, 1));
+  g.setIndex(idx); g.computeBoundingSphere();
+  return (ATLAS = g);
+}
+const ATLAS_MATS = new WeakMap();
+export function carAtlasMaterial(m) {
+  if (ATLAS_MATS.has(m)) return ATLAS_MATS.get(m);
+  const a = m.clone();
+  a.userData = m.userData; a.onBeforeCompile = m.onBeforeCompile; a.defines = { ...(m.defines || {}), BF_CAR_ATLAS: 1 };
+  a.customProgramCacheKey = () => `${m.customProgramCacheKey()}-atlas`;
+  ATLAS_MATS.set(m, a);
+  return a;
 }
 
 /**
@@ -455,32 +498,52 @@ export class ParkedCars {
     for (const [key, list] of by) {
       const [kind, rk] = key.split('|'), mats = new Float32Array(list.length * 16), cols = new Float32Array(list.length * 3);
       list.forEach((c, i) => { carMatrix(m4, c).toArray(mats, i * 16); col.set(c.paint).toArray(cols, i * 3); });
-      const ims = ['hi', 'lo', 'far'].map((lod) => {
-        const im = new THREE.InstancedMesh(carGeometry(kind, lod, { rack: rk === '1' && lod !== 'far' }), material, list.length);
+      const ims = ['hi', 'lo'].map((lod) => {
+        const im = new THREE.InstancedMesh(carGeometry(kind, lod, { rack: rk === '1' }), material, list.length);
         im.setColorAt(0, col);   // (makes the colour buffer)
         im.count = 0; im.boundingSphere = sphere.clone();
         im.userData.shared = true; im.castShadow = lod !== 'far'; im.receiveShadow = true; im.name = `${name} ${lod} ${kind}${rk === '1' ? ' rack' : ''}`;
         meshes.push(im);
         return im;
       });
-      groups.push({ list, mats, cols, ims, band: new Uint8Array(list.length).fill(255) });
+      groups.push({ list, mats, cols, ims, kind: Math.max(0, CAR_KINDS.indexOf(kind)), band: new Uint8Array(list.length).fill(255) });
     }
+    // (every kind's far cars: one mesh, the atlas)
+    const far = new THREE.InstancedMesh(carAtlas(), carAtlasMaterial(material), Math.max(1, this.list.length));
+    far.setColorAt(0, col); far.count = 0; far.boundingSphere = sphere.clone();
+    const iKind = new THREE.InstancedBufferAttribute(new Float32Array(Math.max(1, this.list.length)), 1); far.geometry = far.geometry.clone();
+    far.geometry.setAttribute('iKind', iKind);
+    far.userData.shared = false; far.castShadow = false; far.receiveShadow = true; far.name = `${name} far`;
+    meshes.push(far);
     const write = (g, bandOf) => {
       let changed = false;
       for (let i = 0; i < g.list.length; i++) { const b = bandOf(g.list[i]); if (b !== g.band[i]) { g.band[i] = b; changed = true; } }
-      if (!changed) return;
-      const k = [0, 0, 0];
+      if (!changed) return false;
+      const k = [0, 0];
       for (let i = 0; i < g.list.length; i++) {
-        const b = g.band[i], im = g.ims[b], j = k[b]++;
+        const b = g.band[i]; if (b > 1) continue;
+        const im = g.ims[b], j = k[b]++;
         im.instanceMatrix.array.set(g.mats.subarray(i * 16, i * 16 + 16), j * 16);
         im.instanceColor.array.set(g.cols.subarray(i * 3, i * 3 + 3), j * 3);
       }
       g.ims.forEach((im, b) => { im.count = k[b]; im.visible = k[b] > 0; im.instanceMatrix.needsUpdate = true; im.instanceColor.needsUpdate = true; });
+      return true;
     };
+    const writeFar = () => {
+      let j = 0;
+      for (const g of groups) for (let i = 0; i < g.list.length; i++) {
+        if (g.band[i] !== 2) continue;
+        far.instanceMatrix.array.set(g.mats.subarray(i * 16, i * 16 + 16), j * 16);
+        far.instanceColor.array.set(g.cols.subarray(i * 3, i * 3 + 3), j * 3);
+        iKind.array[j++] = g.kind;
+      }
+      far.count = j; far.visible = j > 0; far.instanceMatrix.needsUpdate = true; far.instanceColor.needsUpdate = true; iKind.needsUpdate = true;
+    };
+    const run = (bandOf) => { let any = false; for (const g of groups) any = write(g, bandOf) || any; if (any) writeFar(); };
     return {
       meshes, sphere,
-      update(cam, hiM, loM) { for (const g of groups) write(g, (c) => { const d = Math.hypot(c.x - cam.x, c.z - cam.z); return d < hiM ? 0 : d < loM ? 1 : 2; }); },
-      allFar() { for (const g of groups) write(g, () => 2); },
+      update(cam, hiM, loM) { run((c) => { const d = Math.hypot(c.x - cam.x, c.z - cam.z); return d < hiM ? 0 : d < loM ? 1 : 2; }); },
+      allFar() { run(() => 2); },
     };
   }
 }

@@ -166,6 +166,7 @@ function makeShadow() {
   m.rotation.x = -Math.PI / 2;
   m.position.set(0, 0.02, 0.08);
   m.renderOrder = 3;
+  m.name = 'rider-ground-shadow';   // ([user 7 Dec] shown only where the sun casts no shadows: pipeline.js drawFrame)
   return m;
 }
 
@@ -256,6 +257,9 @@ export async function loadRider(opts = {}) {
   const mesh = new THREE.SkinnedMesh(geometry, riderMaterial(map, kit));
   mesh.name = checker ? 'pacer-body' : 'rider-body';
   mesh.frustumCulled = false;
+  // [user 7 Dec: "the bike's shadows full shadows, not AO or a drop shadow"] the rider and bike cast into the sun's live
+  // map on every world (only the route scenes had set it)
+  mesh.castShadow = true; mesh.receiveShadow = true;
   for (const b of bones) mesh.add(b);
   mesh.bind(new THREE.Skeleton(bones, inverses), new THREE.Matrix4());
   const group = new THREE.Group();

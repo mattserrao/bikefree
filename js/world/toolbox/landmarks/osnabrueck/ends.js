@@ -27,8 +27,8 @@
 //   os_ends_gretesch    the Gretescher Steine (OSM node 56979170, passage grave; Sprockhoff 920): the chamber, south-west to
 //                       north-east, its north-east end lost (de.wikipedia "Gretescher Steine")
 import * as THREE from '../../../../../vendor/three.js';
-import { appendKit, placeAt } from '../kit-loader.js';
-import { V, centroid, prism, cap, frameOf, faceOut, scaleRing } from '../hero-geom.js';
+import { appendKit, placeAt } from '../../city/kit-loader.js';
+import { V, centroid, prism, cap, frameOf, faceOut, scaleRing } from '../../city/hero-geom.js';
 import { routePoint, ROAD_WIDTH } from '../../core/road-frame.js';
 
 // ---------------------------------------------------------------- OSM (2 Dec 2026)

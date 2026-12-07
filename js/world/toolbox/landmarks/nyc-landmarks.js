@@ -2,7 +2,7 @@
 // landmarks are made and visible so the park is immediately familiar"; chose the heart of the park, the middle park, the
 // south end, the north and the Reservoir). Each model stands on its OSM outline (tools/nyc_heroes.py →
 // routes/cities/nyc-heroes.json), sized and turned from it, in the landmarks' shared builders (S: solid, N: lit, Wa:
-// water — js/world/toolbox/city/pgh-landmarks.js puts them in the scene).
+// water — js/world/toolbox/landmarks/pgh-landmarks.js puts them in the scene).
 //
 //   the heart     Bethesda Terrace (the arcade under the drive, the stairs, the balustrades) and the fountain with the
 //                 Angel of the Waters; Bow Bridge; the Loeb Boathouse and its rowboats; the Bandshell; Cherry Hill
@@ -18,8 +18,8 @@
 //   Object.assign(M, nycLandmarkModels(ctx)); … nycPark(ctx, data.park) → { tick(time) }
 import * as THREE from '../../../../vendor/three.js';
 import { litMaterial } from '../materials/lit.js';
-import { appendKit, placeAt } from './kit-loader.js';
-import { V, TAU, centroid, scaleRing, orient, inPoly, prism, cap, block, frameOf, makeFrame, lathe, gable } from './hero-geom.js';
+import { appendKit, placeAt } from '../city/kit-loader.js';
+import { V, TAU, centroid, scaleRing, orient, inPoly, prism, cap, block, frameOf, makeFrame, lathe, gable } from '../city/hero-geom.js';
 
 const SCHIST = '#7c7870', SANDSTONE = '#b9ae9a', LIMESTONE = '#d8ccb2', BRONZE = '#5d7a68', IRON = '#2c3a33', GILT = '#d2a634', BRICK = '#8c5a45';
 const hsh = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };

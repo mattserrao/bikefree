@@ -1,6 +1,6 @@
 """Long Valley — the Pic des Brumes' placements (5 Dec 2026; user: "start in Kerbrume, out to a valley, then a mountain …
 small villages, gradually more alpine … snowy, rugged rocks, pine trees, snow banks and bluffs … switchbacks, flats, a
-tunnel … a climb to a summit peak"). Built by js/world/toolbox/city/longvalley/pic.js (lv_pic) and valley.js (lv_tunnel,
+tunnel … a climb to a summit peak"). Built by js/world/toolbox/landmarks/longvalley/pic.js (lv_pic) and valley.js (lv_tunnel,
 reused as it is for the Tunnel des Neiges).
 
 The roads' lines go to the builder at 10 m (it puts the snow banks, the marker poles, the conifers, the bluffs and the

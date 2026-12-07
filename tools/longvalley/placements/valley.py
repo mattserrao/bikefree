@@ -1,6 +1,6 @@
 """Long Valley — the valley area's hero placements (merged into routes/cities/longvalley-heroes.json by heroes.py):
 the aqueduct, the four locks, the rail tunnel, the orchards, the village's dressing (with the barge and the lift
-bridge on the canal), the lake's jetty, boathouse, reeds and mist. Built by js/world/toolbox/city/longvalley/valley.js.
+bridge on the canal), the lake's jetty, boathouse, reeds and mist. Built by js/world/toolbox/landmarks/longvalley/valley.js.
 
 Everything here is in layout.py's local metres (x east, y north) turned to [lat, lon] with ll(); the builders take
 every height at runtime (the terrain may shift).

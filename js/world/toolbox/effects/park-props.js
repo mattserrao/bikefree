@@ -36,7 +36,7 @@ export const parkProps = {
       *tileJob(t) {
         const kits = world.heroes?.host?.kits; if (!world.ground || !kits?.get('nyc_bench')) { stats.skipped++; pending.add(t); return; }
         const kit = (n) => kits.get(n + lod) || kits.get(n);
-        const P = [], N = [], C = [], I = [];
+        let P = [], N = [], C = [], I = [];
         const add = (name, x, y, z, yaw, s = 1, sy = s, tone = 1) => {
           const g = kit(name); if (!g) return;
           _m.compose(_p.set(x, y, z), _q.setFromAxisAngle(UP, yaw), _s.set(s, sy, s)); _n3.getNormalMatrix(_m);
@@ -115,6 +115,7 @@ export const parkProps = {
         const g = new THREE.BufferGeometry();
         g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3));
         g.setIndex(I); g.computeBoundingSphere();
+        P = N = C = I = null;   // ([fidelity 2, item 8] the onRelease closure below keeps this scope alive: ~60 MB of arrays on NYC)
         const m = new THREE.Mesh(g, mat); m.name = `Park props ${t.key}`; m.castShadow = !light; m.receiveShadow = true; m.userData.bake = false; m.userData.mergeKey = 'vc-stone';
         world.group.add(m); (t.extra ||= []).push(m);
         // (the tile's spots go when it does)

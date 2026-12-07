@@ -214,6 +214,7 @@
       }
     ]
   },
+  "atmosphere": { "airDensity": 0.0006, "airFalloff": 0.0035 },
   "post": true,
   "suite": {
     "kit": "common",

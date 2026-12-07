@@ -26,8 +26,8 @@ import { litMaterial } from '../../materials/lit.js';
 import { HASH_GLSL } from '../../materials/glsl-noise.js';
 import { anchor } from '../../core/shader-patch.js';   // (a missing shader anchor throws: T8)
 import { figureMaterial, staticCrowdMesh, randomLook, CLIP } from '../../life/figures/people.js';
-import { appendKit, placeAt } from '../kit-loader.js';
-import { QC_HOOK } from '../hero-geom.js';
+import { appendKit, placeAt } from '../../city/kit-loader.js';
+import { QC_HOOK } from '../../city/hero-geom.js';
 import { inView } from '../../core/in-view.js';   // [pass 3] the pillars' instances are written for the view
 import { setTrim, deckUV, trimUniforms, TRIM_GLSL, TRIM } from '../../materials/lv-trim.js';   // [4 Dec] the trim sheet: each piece's cell (deck, iron, ashlar, lichen…)
 

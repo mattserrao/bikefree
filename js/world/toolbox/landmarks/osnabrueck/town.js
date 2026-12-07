@@ -18,7 +18,7 @@
 // rider's tube. ctx: { city, L, out, clearUnder, ground, groundMax, local } (js/world/toolbox/city/heroes.js)
 import * as THREE from '../../../../../vendor/three.js';
 import { MeshBuilder } from '../../core/mesh-builder.js';
-import { appendKit, placeAt } from '../kit-loader.js';
+import { appendKit, placeAt } from '../../city/kit-loader.js';
 import { TOWN } from './town-plans.js';
 import { FAR_M } from './gates.js';
 

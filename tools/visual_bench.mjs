@@ -6,6 +6,7 @@
 // Writes <out>/<map>.png|jpg and <out>/bench.json: per map { calls, triangles, programs, textures, geometries }.
 // Counts come from renderer.info after the frame (software GPU: counts are exact, times are not).
 import { spawnSync } from 'node:child_process';
+import { overBudget } from './lib/budgets.mjs';   // [fidelity 2, item 8] per-tier budgets
 import { mkdirSync, writeFileSync, readFileSync, existsSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -43,7 +44,8 @@ function run(map, v) {
     : v.kind === 'endless' ? ['tools/snap_endless.mjs', ...common, v.spec]
     : ['tools/snap_scene.mjs', ...common, v.spec];
   const t0 = Date.now();
-  const r = spawnSync('node', cmd, { cwd: ROOT, encoding: 'utf8', timeout: 20 * 60e3, maxBuffer: 64e6 });
+  // ([open items, 6 Dec] release=1: static geometry's CPU copy dropped after upload, as the app does — the heap as ridden)
+  const r = spawnSync('node', cmd, { cwd: ROOT, encoding: 'utf8', timeout: 20 * 60e3, maxBuffer: 64e6, env: { ...process.env, SNAP_QUERY: process.env.SNAP_QUERY ?? 'release=1' } });
   const text = `${r.stdout || ''}\n${r.stderr || ''}`;
   const calls = +(text.match(/(\d+) (?:draw )?calls/)?.[1] ?? NaN);
   const tris = +(text.match(/([\d.]+) ?M (?:tris|triangles)/)?.[1] ?? NaN);
@@ -53,8 +55,9 @@ function run(map, v) {
   const m = text.match(/(\d+) geometries, (\d+) textures, (\d+) programs, heap (\d+) MB/);   // (snap_scene prints its own)
   if (m) info = { geometries: +m[1], textures: +m[2], programs: +m[3], heapMB: +m[4], ...info };
   const row = { map, calls, triangles: tris * 1e6, ...info, seconds: Math.round((Date.now() - t0) / 1000), ok: r.status === 0 && !/ERR |errors:/.test(text) };
+  const over = overBudget(row, quality); if (over.length) row.over = over;
   if (!row.ok) row.log = text.split('\n').filter((l) => /err|not ready|Error/i.test(l)).slice(0, 5);
-  console.log(`${row.ok ? 'ok ' : 'ERR'} ${map.padEnd(14)} ${String(calls).padStart(4)} calls ${(tris || 0).toFixed(2).padStart(5)} M tris  programs ${info.programs ?? '?'}  textures ${info.textures ?? '?'}  ${row.seconds} s`);
+  console.log(`${row.ok ? (row.over ? 'OVR' : 'ok ') : 'ERR'} ${map.padEnd(14)} ${String(calls).padStart(4)} calls ${(tris || 0).toFixed(2).padStart(5)} M tris  programs ${info.programs ?? '?'}  textures ${info.textures ?? '?'}  ${row.seconds} s`);
   return row;
 }
 
@@ -64,3 +67,5 @@ const prev = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : { rows:
 const rows = prev.rows.filter((r) => !maps.includes(r.map));
 for (const m of maps) { rows.push(run(m, VIEWS[m])); writeFileSync(file, JSON.stringify({ label, quality, rows }, null, 2)); }
 console.log(`→ ${file}`);
+const overs = rows.filter((r) => r.over && maps.includes(r.map));
+if (overs.length) { for (const r of overs) console.log(`OVER budget (${quality}) ${r.map}: ${r.over.join(', ')}`); process.exitCode = 1; }

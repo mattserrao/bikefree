@@ -27,7 +27,7 @@ import { CoastLife } from './toolbox/life/coast-life.js';
 import { Wildlife } from './toolbox/life/wildlife.js';
 import { groundDrape, DRAPE_MAX_DROP, DRAPE_MAX_PATCH } from './toolbox/landscape/ground-drape.js';   // [w2-align]
 import { makeRouteIndex } from './geo.js';
-import { vistaConfig, makeCumulusAtlas, makeSoftCloudAtlas } from './toolbox/atmosphere/vista.js';
+import { vistaConfig, makeSoftCloudAtlas } from './toolbox/atmosphere/vista.js';
 import { Verge } from './toolbox/roadside/verge.js';
 import { buildGuardrail } from './toolbox/roadside/guardrail.js';
 import { Visitors } from './toolbox/life/visitors.js';
@@ -43,7 +43,7 @@ import { HairpinWalls } from './toolbox/structures/hairpin-walls.js';
 import { Boards } from './toolbox/roadside/boards.js';
 import { PHONE_UA } from './graph/device.js';
 import { installTrimSheet } from './toolbox/materials/trim-sheet.js';
-import { preloadRelief } from './toolbox/city/osnabrueck/relief.js';   // [osn detail]
+import { preloadRelief } from './toolbox/landmarks/osnabrueck/relief.js';   // [osn detail]
 
 // Tree cards stream in large tiles, at a fraction of the scatter's candidate density.
 const FAR_TREE_TILE_M = 768, FAR_TREE_DENSITY = .3;
@@ -348,7 +348,7 @@ export class StylizedTerrain {
     // one draw call for the whole ring: camera-facing quads drawn by a small shader (was a Sprite each)
     // vista kit: cartoon cumulus (four shapes in one texture), lower and closer, so they sit among the peaks;
     // elsewhere four soft heaps (the five-puff blob above is kept for the peak caps)
-    const C = this.vista?.clouds, atlas = C ? makeCumulusAtlas() : makeSoftCloudAtlas();
+    const C = this.vista?.clouds, atlas = makeSoftCloudAtlas();   // [fidelity2, user 6 Dec: realistic sky, soft clouds] the soft shapes for the vista kit's clouds too (was the cartoon cumulus)
     const rand = randomSequence(1101);
     const base = C ? (C.baseM ?? this.route.maxEle + 900) : Math.max(1800, this.route.maxEle + 1100);
     const centers = [], corners = [], sizes = [], cells = [], idx = [];

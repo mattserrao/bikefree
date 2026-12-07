@@ -10,7 +10,7 @@ import { installEffects } from './toolbox/effects/index.js';   // [blocks]
 import { makeProjection, makeRouteIndex } from './geo.js';
 import { Terrain } from './terrain.js';
 import { Weather } from './toolbox/atmosphere/weather.js';
-import { drawFrame, postFor, shadowFor, disposeFrame } from './pipeline.js';   // [visual rework] the shared frame pipeline
+import { drawFrame, postFor, shadowFor, disposeFrame, farCascade } from './pipeline.js';   // [visual rework] the shared frame pipeline
 import { SkyEnvironment } from './toolbox/atmosphere/environment.js';
 import { corridorAlong } from './toolbox/vegetation/tree-engine.js';   // [test ride 28 Nov]   // [one lighting model] the sky as environment light, as on the graph maps
 import { Look, LOOKS } from './toolbox/atmosphere/look.js';
@@ -35,11 +35,13 @@ const ROUTE_HIGH_PR = 1.5;   // [route-perf] High's pixel-ratio cap on route sce
 export { setGeometryRelease, releaseStats } from './toolbox/core/release.js';   // [F399] (the app turns it on)
 
 export const TIME_PRESETS = {
-  morning: { label: 'Morning', elev: 14, az: 105, top: '#6f9fd8', horizon: '#f2d6b8', hemiSky: '#f6eedf', hemiGround: '#9a917e', sun: '#ffe2b8', sunI: 0.45, hemiI: 1.45, exposure: 1.0 },
-  midday: { label: 'Midday', elev: 58, az: 180, top: '#3f7fd0', horizon: '#c6dbef', hemiSky: '#ffffff', hemiGround: '#a39b88', sun: '#ffffff', sunI: 0.55, hemiI: 1.35, exposure: 1.0 },
+  // [fidelity2, 6 Dec] the key light against the sky's: the sun ×2.2, the sky ×0.72 (was about 0.4 : 1 — the gentle
+  // cartoon look's flat light; now ~1.3–1.6 : 1, as the graph maps): slopes facing the sun and away read as form again
+  morning: { label: 'Morning', elev: 14, az: 105, top: '#6f9fd8', horizon: '#f2d6b8', hemiSky: '#f6eedf', hemiGround: '#9a917e', sun: '#ffe2b8', sunI: 0.99, hemiI: 1.04, exposure: 1.0 },
+  midday: { label: 'Midday', elev: 58, az: 180, top: '#3f7fd0', horizon: '#c6dbef', hemiSky: '#ffffff', hemiGround: '#a39b88', sun: '#ffffff', sunI: 1.21, hemiI: 0.97, exposure: 1.0 },
   // lean cartoon pass: a candidate signature time for Route 28 (sun high enough to light the road between the trees)
-  afternoon: { label: 'Late afternoon', elev: 24, az: 248, top: '#5e93cf', horizon: '#ecd3b0', hemiSky: '#fbeedd', hemiGround: '#9a9179', sun: '#ffdcaa', sunI: 0.5, hemiI: 1.4, exposure: 1.02 },
-  golden: { label: 'Golden hour', elev: 7, az: 258, top: '#5c78b4', horizon: '#f7b77d', hemiSky: '#ffe6c8', hemiGround: '#9a8670', sun: '#ffc27a', sunI: 0.45, hemiI: 1.4, exposure: 1.05 },
+  afternoon: { label: 'Late afternoon', elev: 24, az: 248, top: '#5e93cf', horizon: '#ecd3b0', hemiSky: '#fbeedd', hemiGround: '#9a9179', sun: '#ffdcaa', sunI: 1.1, hemiI: 1.01, exposure: 1.02 },
+  golden: { label: 'Golden hour', elev: 7, az: 258, top: '#5c78b4', horizon: '#f7b77d', hemiSky: '#ffe6c8', hemiGround: '#9a8670', sun: '#ffc27a', sunI: 0.99, hemiI: 1.01, exposure: 1.05 },
   // v0.12: moonlight, a deep blue sky with stars, and (in a city) the lights come on
   night: { label: 'Night', elev: 40, az: 150, top: '#0a1226', horizon: '#2a3150', hemiSky: '#7d8fbf', hemiGround: '#2b2b35', sun: '#b4c6ea', sunI: 0.3, hemiI: 0.5, exposure: 1.2, night: true },
 };
@@ -221,7 +223,12 @@ export class World {
     const VIVID_ONLY = { saturation: 1, contrast: 0, lift: 0, warm: 0, sun: 1, sky: 1, neutral: { exposure: 1, saturation: 1 } };
     if (this.stylized && fx && !fx.grade) fx.grade = VIVID_ONLY;
     this.effects = this.stylized && fx ? installEffects(this, fx) : null;
-    if (this.suite) loadSurfaceDetail(this.renderer);   // [suite] the shared detail tile (ground, road)
+    if (this.suite) loadSurfaceDetail(this.renderer);
+    // [fidelity2] the turf and rock PBR sets on the ground near the camera (surfaces.js; not on Light)
+    if (this.stylized && this.qualityKey !== 'low') import('./toolbox/materials/pbr-sets.js').then(({ loadPbrSets, GROUND_PBR, ROCK_PBR }) => loadPbrSets(this.renderer, ['turf', 'rock']).then((t) => {
+      if (this.disposed) return;
+      for (const [k, U] of [['turf', GROUND_PBR], ['rock', ROCK_PBR]]) if (t[k]) { U.albedo.value = t[k].albedo; U.nra.value = t[k].nra; U.on.value = 1; if (t[k].mean) U.mean.value.copy(t[k].mean); }
+    })).catch((e) => console.warn(`ground textures: ${e.message}`));   // [suite] the shared detail tile (ground, road)
     // vista kit: faint outlines on the far ridges (with or without the cartoon look's near outlines)
     this.vista = this.stylized ? vistaConfig(route.scene) : null;
     const ridge = this.suite ? null : this.vista?.ridgeInk || null;   // ([suite] no ink: the common suite draws no outlines)
@@ -870,7 +877,7 @@ export class World {
     // Fachwerk and shop-name programs), compile them in the background (compileAsync: no stall) instead of at their first draw
     if (this.baked && this.route.scene?.shaderWarm && !this.baked.preparing) {
       this._warm ||= new ShaderWarmer(this.renderer, this.scene, this.camera, { everyS: 1.2, before: () => this.baked?.patchAll?.(),
-        target: () => postFor(this)?._target() ?? null });
+        target: () => this._warmTarget() });
       this._warm.tick(dt);
     }
     if (this.baked) { this._bakeLoader(); if (this.baked.frame.kind && !this.baked.preparing) this.perf?.flag(); }   // [w2-bake] loader; frames with bake work
@@ -886,7 +893,7 @@ export class World {
 
   /**
    * The sun's shadow box follows the rider, moved only in whole shadow-map texels (so shadow edges stay
-   * still instead of shimmering), and the shadow map is redrawn only when that box moved, or every other
+   * still instead of shimmering), and the shadow map redrawn every frame (it holds the movers; [7 Dec] it had been every other
    * frame for the things that move by themselves (wind, traffic, a rider standing still).
    */
   _placeShadows(riderPos, flat) {
@@ -902,15 +909,15 @@ export class World {
     const a = Math.round(target.dot(right) / texel) * texel, b = Math.round(target.dot(up) / texel) * texel, c = target.dot(d);
     target.copy(right).multiplyScalar(a).addScaledVector(up, b).addScaledVector(d, c);
     const cam = this.sun.shadow.camera;
-    const moved = !this._shadowAt || this._shadowAt.distanceToSquared(target) > 1e-6 || cam.right !== span;
     this.sun.position.copy(target).addScaledVector(d, 350);
     this.sun.target.position.copy(target);
     if (cam.right !== span) { Object.assign(cam, { left: -span, right: span, top: span, bottom: -span }); cam.updateProjectionMatrix(); }
     (this._shadowAt ||= new THREE.Vector3()).copy(target);
+    if (this.baked?.ready) farCascade(this, target);   // ([fidelity 2, item 7] High: the movers' shadows out to 160 m)
     this._shadowFrame = (this._shadowFrame || 0) + 1;
     if (!sm.enabled) return;
     sm.autoUpdate = false;
-    sm.needsUpdate = moved || this._shadowFrame % 2 === 0;
+    sm.needsUpdate = true;   // ([user 7 Dec: shadow flicker] every frame: at every other frame the movers' shadows (pacer, riders) stepped at 30 Hz behind them — the live map holds only movers and the near box, a small draw)
   }
 
   /** Settings → Camera: 'closest' (default, PLAN 6.10), 'close' (speed feel) or 'classic' (the fixed 4.5 m camera). */
@@ -1005,6 +1012,10 @@ export class World {
     const inf = this.renderer?.info, g = inf?.memory?.geometries ?? -1, p = inf?.programs?.length ?? -1;
     if (a !== R[0] || b !== R[1] || c !== R[2] || T !== R[3] || g !== R[4] || p !== R[5]) { R[0] = a; R[1] = b; R[2] = c; R[3] = T; R[4] = g; R[5] = p; this.look.dirty = true; }
   }
+  /** [open items, 6 Dec] the frame's own target (the post stack's HDR target where there is one): the bake's and the
+   *  warmer's compiles go into it — the bake had compiled every material for the screen too, before the post target
+   *  existed (a tone-mapped sRGB copy of each program the ride never draws: route maps ~30 % of their programs). */
+  _warmTarget() { return postFor(this)?._target() ?? null; }
   _render() {
     this._lookWatch();
     this.look?.sweep();   // patch any material that arrived since the last frame (new tiles reuse patched ones)
@@ -1018,10 +1029,12 @@ export class World {
     this._drewOnce = true;
     if (!this.stylized) { this.renderer.render(this.scene, this.camera); return; }   // (a wireframe placeholder: no post)
     // [visual rework] the shared pipeline (pipeline.js): the same post stack, air, grade and reflections as the maps.
-    // The route's air is lighter than a map's (a route scene keeps its own distance haze): sky.air 0.35 unless set.
+    // The route's air as every map's ([user 7 Dec] 1; it had been lighter, 0.35): a scene's atmosphere block can still set it.
     const sc = this.route?.scene || {}, w = this.effects?.handle?.('water'), wet = (this.weather?.u?.bfWet?.value ?? 0) > .02;
     this._airBase ??= (this.rider?.group?.position?.y ?? 0) - 40;
-    drawFrame(this, { time: this.timeKey, sky: { air: .35, ...(sc.sky || {}), grade: sc.grade || sc.sky?.grade }, baseY: this._airBase,
+    const A = sc.atmosphere || {}, air = {};   // ([fidelity 2, item 7] the scene's own air: atmosphere.air / airDensity / airFalloff / airFarM)
+    for (const k of ['air', 'airDensity', 'airFalloff', 'airFarM']) if (A[k] != null) air[k] = A[k];
+    drawFrame(this, { time: this.timeKey, sky: { air: 1, ...air, ...(sc.sky || {}), grade: sc.grade || sc.sky?.grade }, baseY: this._airBase,
       overcast: this._weatherLight?.overcast || 0, water: !!w || wet || !!this.terrain?.lakeMaterial, skipReflect: this.rider?.group ? [this.rider.group] : [] });
   }
 

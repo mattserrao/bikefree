@@ -4,7 +4,7 @@ ones"): the pieces the town uses, copied out of the Osnabrück and NYC Blender k
 models/longvalley/kerbrume.json — so Long Valley loads ~1 MB, not the eight source kits (~14 MB).
 
 The pieces keep their own colours (user: "use as they are"); only their frame changes, so the town's builder
-(js/world/toolbox/city/longvalley/town.js) can place them by a spot and a facing:
+(js/world/toolbox/landmarks/longvalley/town.js) can place them by a spot and a facing:
   - centred on their footprint (x, z), the ground at y = 0 as in the source;
   - "house" pieces (the Altstadt's gable houses, Steinwerk, Ledenhof, Stadtwaage): turned so the ridge runs along z
     and the front — the gable end with the most detail (doors, windows, sills) — faces +z; the frontage is x;

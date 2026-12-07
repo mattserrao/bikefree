@@ -24,22 +24,26 @@ import * as THREE from '../../../../vendor/three.js';
 
 /** Per tier: AO resolution and taps, contact-shadow steps, shaft taps, bloom levels. Phone ('low') draws no post. */
 export const POST_TIERS = {
-  balanced: { aoScale: .5, aoSlices: 2, aoSteps: 4, contactSteps: 6, shaftTaps: 16, bloomLevels: 5 },
-  high: { aoScale: 1, aoSlices: 2, aoSteps: 6, contactSteps: 10, shaftTaps: 24, bloomLevels: 6 },
+  balanced: { aoScale: .25, aoSlices: 2, aoSteps: 4, contactSteps: 6, shaftTaps: 16, bloomLevels: 5, dofTaps: 12, dofRadius: 5 },
+  high: { aoScale: .5, aoSlices: 2, aoSteps: 6, contactSteps: 10, shaftTaps: 24, bloomLevels: 6, dofTaps: 20, dofRadius: 6 },
 };
 /** Kept for the worlds' old call sites: the finish pass's sharpening strength. */
 export const SHARPEN = .28;
+/** [user 7 Dec] depth of field: soft from `start` m, fully by `full` m (a grade's dof / dofStart / dofFull override; dof 0 = off). */
+export const DOF = { start: 150, full: 1200 };
+/** The grades' vignette, now applied after the tone mapping (where it shows): scaled to stay slight, ~12–17 % at the corners. */
+export const VIGNETTE_K = .6;
 
 // ---------------------------------------------------------------------------------------------------------------------
 // The grade: a 32³ LUT built from a few numbers, applied after the tone mapping (display space)
 
 /** The grade presets by time of day; a map's "grade" block is laid over its time's preset. */
-export const GRADES = {
-  midday: { exposure: 1, temperature: 0, tint: 0, contrast: 1.09, saturation: 1.04, lift: [0, 0, 0], gamma: 1, gain: [1, 1, 1], shadows: [.5, .5, .52], highlights: [.52, .51, .49], split: .25, bloom: .045, grain: .022, fringe: .0018, vignette: .2 },
-  morning: { exposure: 1.02, temperature: .06, tint: 0, contrast: 1.05, saturation: 1.05, lift: [0, .003, .01], gamma: 1, gain: [1.02, 1, .97], shadows: [.47, .5, .56], highlights: [.56, .51, .45], split: .4, bloom: .055, grain: .024, fringe: .0018, vignette: .22 },
-  afternoon: { exposure: 1, temperature: .03, tint: 0, contrast: 1.09, saturation: 1.05, lift: [0, 0, .004], gamma: 1, gain: [1.01, 1, .98], shadows: [.48, .5, .54], highlights: [.54, .51, .47], split: .3, bloom: .05, grain: .022, fringe: .0018, vignette: .2 },
-  golden: { exposure: 1.02, temperature: .05, tint: 0, contrast: 1.1, saturation: 1.05, lift: [0, 0, .01], gamma: .99, gain: [1.02, 1, .97], shadows: [.46, .49, .56], highlights: [.56, .51, .45], split: .4, bloom: .065, grain: .026, fringe: .002, vignette: .25 },
-  night: { exposure: 1.1, temperature: -.12, tint: 0, contrast: 1.04, saturation: .9, lift: [0, .004, .014], gamma: 1.04, gain: [.97, 1, 1.05], shadows: [.44, .49, .6], highlights: [.56, .52, .46], split: .5, bloom: .09, grain: .03, fringe: .0018, vignette: .28 },
+export const GRADES = {   // ([user 7 Dec, from the tuner] exposure 1.25, saturation 1.1, vignette 0.5 by day; night in the same proportion)
+  midday: { exposure: 1.25, temperature: 0, tint: 0, contrast: 1.09, saturation: 1.1, lift: [0, 0, 0], gamma: 1, gain: [1, 1, 1], shadows: [.5, .5, .52], highlights: [.52, .51, .49], split: .25, bloom: .045, grain: .022, fringe: .0018, vignette: .5 },
+  morning: { exposure: 1.25, temperature: .06, tint: 0, contrast: 1.05, saturation: 1.1, lift: [0, .003, .01], gamma: 1, gain: [1.02, 1, .97], shadows: [.47, .5, .56], highlights: [.56, .51, .45], split: .4, bloom: .055, grain: .024, fringe: .0018, vignette: .5 },
+  afternoon: { exposure: 1.25, temperature: .03, tint: 0, contrast: 1.09, saturation: 1.1, lift: [0, 0, .004], gamma: 1, gain: [1.01, 1, .98], shadows: [.48, .5, .54], highlights: [.54, .51, .47], split: .3, bloom: .05, grain: .022, fringe: .0018, vignette: .5 },
+  golden: { exposure: 1.25, temperature: .05, tint: 0, contrast: 1.1, saturation: 1.1, lift: [0, 0, .01], gamma: .99, gain: [1.02, 1, .97], shadows: [.46, .49, .56], highlights: [.56, .51, .45], split: .4, bloom: .065, grain: .026, fringe: .002, vignette: .5 },
+  night: { exposure: 1.375, temperature: -.12, tint: 0, contrast: 1.04, saturation: 0.952, lift: [0, .004, .014], gamma: 1.04, gain: [.97, 1, 1.05], shadows: [.44, .49, .6], highlights: [.56, .52, .46], split: .5, bloom: .09, grain: .03, fringe: .0018, vignette: .5 },
 };
 /** The grade for a time of day with a map's overrides. */
 export function gradeFor(time = 'midday', over = null) {
@@ -181,8 +185,13 @@ const aoFrag = /* glsl */`
         float dz = -q.z - viewZ(uq), th = uContact.z * (1. + z * .02);
         if (dz > .02 && dz < th) { occ = max(occ, (1. - float(i - 1) / float(CONTACT_STEPS) * .6) * smoothstep(.02, .08, dz) * (1. - smoothstep(th * .6, th, dz))); }
       }
-      sun = 1. - occ * uContact.x * (1. - smoothstep(uContact.w * .6, uContact.w, z));
+      sun = max(0., 1. - occ * uContact.x * (1. - smoothstep(uContact.w * .6, uContact.w, z)));
     }
+    // [fidelity2] ambient occlusion only dims the ambient light: on a face lit by the sun (facing it, not in contact
+    // shadow) most of its light is direct, so the occlusion there is weaker — the sun's share from N·L and the contact
+    // shadow, the sky's from the rest (a forward renderer's stand-in for applying GTAO to the indirect term alone)
+    float direct = clamp(dot(N, uSunV), 0., 1.) * sun * uAO.x;
+    vis = mix(vis, 1., direct * .55);
     gl_FragColor = vec4(vis, sun, z, 1.);
   }`;
 
@@ -227,7 +236,11 @@ const resolveFrag = /* glsl */`
       float z = viewZ(vUv);
       if (uAOOn > 0.) {
         vec3 a = aoUp(vUv, z);
-        c *= a.x;
+        // [fidelity2] multi-bounce (Jimenez 2016): light bounced between lit surfaces fills their creases, more so the
+        // brighter the surface — the albedo stood in for by the pixel's own colour, normalised (no G-buffer here)
+        vec3 alb = clamp(c / max(max(c.r, max(c.g, c.b)), 1e-3) * .6, 0., .9);
+        vec3 ma = 2.0404 * alb - .3324, mb = -4.7951 * alb + .6417, mc = 2.7552 * alb + .6903;
+        c *= max(vec3(a.x), ((a.x * ma + mb) * a.x + mc) * a.x);
         c *= mix(uShadeTint, vec3(1.), a.y);
       }
       if (uAtmo.w > 0.) c = applyAtmo(c, vUv, z);
@@ -263,6 +276,14 @@ const taaFrag = /* glsl */`
     vec3 wp = (uCamWorld * vec4(viewPos(vUv, min(z, 4000.)), 1.)).xyz;
     vec4 pc = uPrevVP * vec4(wp, 1.);
     vec2 puv = pc.xy / pc.w * .5 + .5;
+    // [open items, 6 Dec] the movers' own motion (the velocity pass: rg = this frame's uv − last frame's, b = a mover,
+    // a = its motion known): the nearest mover over a 3×3 (their edges), history read from where it was
+    float mv = 0., known = 0.;
+    if (uMoveOn > 0.) {
+      vec4 best = vec4(0.);
+      for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) { vec4 s = texture2D(tMove, vUv + vec2(float(i), float(j)) * uTexel * 2.); if (s.b > mv) { mv = s.b; best = s; } }
+      if (mv > 0. && best.a > .5) { known = 1.; puv = vUv - best.xy; pc.w = 1.; }
+    }
     bool off = uReset > .5 || pc.w <= 0. || puv.x < 0. || puv.y < 0. || puv.x > 1. || puv.y > 1.;
     vec3 h = toYC(tm(histAt(puv)));
     // variance clipping: toward the neighbourhood's mean, inside 1.25 sigma
@@ -274,11 +295,9 @@ const taaFrag = /* glsl */`
     w = max(w, clipped * .14);
     // things that move on their own (traffic, riders, people, animals): the camera's reprojection is wrong for them, so
     // they take most of this frame (no smear behind a passing car); the mask read over a 3×3 for their edges
-    if (uMoveOn > 0.) {
-      float mv = 0.;
-      for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) mv = max(mv, texture2D(tMove, vUv + vec2(float(i), float(j)) * uTexel * 2.).r);
-      w = max(w, mv * .6);
-    }
+    // (a mover whose motion is known keeps a history, a little shorter; one whose isn't — instanced traffic and crowds:
+    //  their previous instance matrices aren't kept — takes most of this frame, as before)
+    if (mv > 0.) w = known > .5 ? max(w, .16) : max(w, mv * .6);
     gl_FragColor = vec4(itm(fromYC(mix(h, c, w))), 1.);
   }`;
 
@@ -342,9 +361,38 @@ const adaptFrag = /* glsl */`
     gl_FragColor = vec4(mix(p.x, m, uK.x), mix(p.y, m, uK.y), 0., 1.);
   }`;
 
+// Depth of field ([user 7 Dec] "add depth of field"): the far distance softened, the rider and the road ahead sharp.
+// A half-size gather: a golden-angle spiral of DOF_TAPS samples within this pixel's circle of confusion, each sample
+// counted only as far as its own circle reaches (a sharp near thing isn't smeared over the blurred distance behind it);
+// the finish mixes it in by the full-size depth's own circle, so the edges stay crisp.
+const DOF_GLSL = /* glsl */`
+  uniform vec4 uDof;   // start m, full m, radius (px at full size), strength
+  float dofCoc(float z) { return clamp((z - uDof.x) / max(uDof.y - uDof.x, 1.), 0., 1.) * uDof.w; }`;
+const dofFrag = /* glsl */`
+  ${depthChunk}
+  uniform sampler2D tSrc; varying vec2 vUv;
+  ${DOF_GLSL}
+  float cocAt(vec2 uv) { return dofCoc(isSky(uv) ? 1e5 : viewZ(uv)); }
+  void main() {
+    float c0 = cocAt(vUv), R = c0 * uDof.z;
+    vec3 sum = texture2D(tSrc, vUv).rgb; float wsum = 1.;
+    if (R > .5) {
+      for (int i = 1; i <= DOF_TAPS; i++) {
+        float fi = float(i), r = sqrt(fi / float(DOF_TAPS)) * R, a = fi * 2.39996;
+        vec2 o = vec2(cos(a), sin(a)) * r * uTexel;
+        float cs = cocAt(vUv + o) * uDof.z, w = smoothstep(r - 1., r, cs);
+        sum += texture2D(tSrc, vUv + o).rgb * w; wsum += w;
+      }
+    }
+    gl_FragColor = vec4(sum / wsum, c0);
+  }`;
+
 // The finish
 const finishFrag = /* glsl */`
-  uniform sampler2D tSrc, tBloom, tExpo, tDepth; uniform highp sampler3D tLut;
+  ${depthChunk}
+  uniform sampler2D tSrc, tBloom, tExpo, tDof; uniform highp sampler3D tLut;
+  ${DOF_GLSL}
+  uniform float uDofOn;
   uniform vec3 uSharp;      // strength, texel x, y
   uniform vec4 uLook;       // bloom mix, exposure, vignette, fringe
   uniform vec2 uGrain;      // strength, frame
@@ -373,10 +421,11 @@ const finishFrag = /* glsl */`
     f += vec3(.55, .75, 1.) * g1 * .05 + vec3(1., .7, .45) * g2 * .07;
     return f * uFlare.z * vis;
   }
-  float ign(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(.06711056, .00583715)))); }
   void main() {
     vec2 d = vUv - .5; float r2 = dot(d, d);
     vec3 c = cas(vUv, texture2D(tSrc, vUv).rgb);
+    // depth of field: the half-size blur, mixed in by this pixel's own circle of confusion (full-size depth: crisp edges)
+    if (uDofOn > 0.) { float k = dofCoc(isSky(vUv) ? 1e5 : viewZ(vUv)) * uDof.z; c = mix(c, texture2D(tDof, vUv).rgb, clamp(k * .5, 0., 1.)); }
     // colour fringing at the corners only (a lens, not a glitch)
     if (uLook.w > 0.) {
       vec2 o = d * uLook.w * smoothstep(.12, .5, r2);
@@ -387,11 +436,14 @@ const finishFrag = /* glsl */`
     float ex = uLook.y;
     if (uExpoOn > 0.) { vec2 e = texelFetch(tExpo, ivec2(0), 0).rg; ex *= exp2(clamp((e.y - e.x) * .7, -.5, .5)); }
     c *= ex;
-    c *= 1. - uLook.z * smoothstep(.25, .85, r2 * 2.2);
     gl_FragColor = vec4(c, 1.);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
     if (uLutOn > 0.) gl_FragColor.rgb = texture(tLut, clamp(gl_FragColor.rgb, 0., 1.) * (31. / 32.) + .5 / 32.).rgb;
+    // [user 7 Dec: "slight vignette"] after the tone mapping and the grade (before them the bright sky had swallowed it),
+    // round on the screen whatever its shape: 1 at the corners
+    if (uLook.z > 0.) { float asp = uSharp.z > 0. ? uSharp.z / uSharp.y : 1.78; vec2 vd = d * vec2(asp, 1.) / (.5 * sqrt(asp * asp + 1.));
+      gl_FragColor.rgb *= 1. - uLook.z * smoothstep(.45, 1.05, length(vd)); }
     // film grain: fine, animated, strongest in the mid-tones (none in the blacks and whites)
     if (uGrain.x > 0.) {
       float l = dot(gl_FragColor.rgb, vec3(.2126, .7152, .0722));
@@ -409,6 +461,49 @@ const HALTON = Array.from({ length: 16 }, (_, i) => {
 const mat = (fragmentShader, uniforms, defines = {}) => new THREE.ShaderMaterial({ uniforms, vertexShader: quadVertex, fragmentShader, defines, depthTest: false, depthWrite: false });
 const depthU = () => ({ tDepth: { value: null }, uNearFar: { value: new THREE.Vector2() }, uProj: { value: new THREE.Matrix4() }, uInvProj: { value: new THREE.Matrix4() }, uTexel: { value: new THREE.Vector2() } });
 
+/**
+ * [open items, 6 Dec] The movers' velocity pass (the TAA's motion vectors): each moving mesh drawn with its this-frame
+ * and last-frame clip positions (its own matrix last frame, kept per object; the camera's last view-projection) →
+ * rg = uv now − uv then, b = 1 (a mover), a = 1 when the motion is known. Skinned meshes (the rider) use this frame's
+ * bones for both (the pedalling's own motion left to the clipping); instanced meshes (traffic, crowds) move instance by
+ * instance, and their last matrices aren't kept: a = 0, the TAA falls back to the mask.
+ */
+export function velocityMaterial() {
+  const prev = new WeakMap();
+  const m = new THREE.ShaderMaterial({
+    uniforms: { uPrevModel: { value: new THREE.Matrix4() }, uPrevVP: { value: new THREE.Matrix4() }, uValid: { value: 1 } },
+    vertexShader: /* glsl */`
+      #include <common>
+      #include <skinning_pars_vertex>
+      uniform mat4 uPrevModel, uPrevVP; varying vec4 vCur, vPrev;
+      void main() {
+        #include <skinbase_vertex>
+        #include <begin_vertex>
+        #include <skinning_vertex>
+        vec4 lp = vec4(transformed, 1.);
+        #ifdef USE_INSTANCING
+          lp = instanceMatrix * lp;
+        #endif
+        vCur = projectionMatrix * viewMatrix * (modelMatrix * lp); vPrev = uPrevVP * (uPrevModel * lp);
+        gl_Position = vCur;
+      }`,
+    fragmentShader: /* glsl */`
+      uniform float uValid; varying vec4 vCur, vPrev;
+      void main() { gl_FragColor = vec4(vCur.xy / vCur.w * .5 - vPrev.xy / vPrev.w * .5, 1., uValid); }`,
+    depthTest: false, depthWrite: false,
+  });
+  m.onBeforeRender = (renderer, scene, camera, geometry, object) => {
+    let p = prev.get(object);
+    const known = !!p && !m.userData.reset;
+    m.uniforms.uPrevModel.value.copy(known ? p : object.matrixWorld);
+    m.uniforms.uValid.value = object.isInstancedMesh || object.isBatchedMesh ? 0 : 1;
+    if (!p) prev.set(object, (p = new THREE.Matrix4()));
+    p.copy(object.matrixWorld);
+    m.uniformsNeedUpdate = true;
+  };
+  return m;
+}
+
 export class PostFX {
   /** tier: 'balanced' | 'high' (POST_TIERS). */
   constructor(renderer, { tier = 'high' } = {}) {
@@ -416,8 +511,10 @@ export class PostFX {
     this.tier = POST_TIERS[tier] ? tier : 'high';
     this.T = POST_TIERS[this.tier];
     this._size = [2, 2];
-    this.ao = { strength: .85, radiusM: 1.6 };
-    this.contact = { strength: .55, lengthM: .55, thicknessM: .35, fadeM: 70 };
+    // [user 7 Dec, from the tuner] no ambient occlusion on any map (the GTAO loop is skipped: setAO() can still turn it on);
+    // contact shadows stronger and longer: 1.5 over 1 m
+    this.ao = null;
+    this.contact = { strength: 1.5, lengthM: 1, thicknessM: .35, fadeM: 70 };
     this.atmo = null;
     this.grade = gradeFor('midday');
     this._lutKey = null; this.lut = null;
@@ -437,7 +534,8 @@ export class PostFX {
     this.shaftMat = mat(shaftFrag, { tSrc: { value: null }, tDepth: { value: null }, uSun: { value: new THREE.Vector2(.5, .5) }, uSunCol: { value: new THREE.Color() }, uFirst: { value: 1 } }, { SHAFT_TAPS: this.T.shaftTaps });
     this.lumMat = mat(lumFrag, { tSrc: { value: null } });
     this.adaptMat = mat(adaptFrag, { tLum: { value: null }, tPrev: { value: null }, uK: { value: new THREE.Vector3(1, 1, 1) } });
-    this.finishMat = mat(finishFrag, { tSrc: { value: null }, tBloom: { value: null }, tExpo: { value: null }, tDepth: { value: null }, tLut: { value: null },
+    this.dofMat = mat(dofFrag, { ...depthU(), tSrc: { value: null }, uDof: { value: new THREE.Vector4() } }, { DOF_TAPS: this.T.dofTaps });
+    this.finishMat = mat(finishFrag, { ...depthU(), tSrc: { value: null }, tBloom: { value: null }, tExpo: { value: null }, tDof: { value: null }, uDof: { value: new THREE.Vector4() }, uDofOn: { value: 0 }, tLut: { value: null },
       uSharp: { value: new THREE.Vector3() }, uLook: { value: new THREE.Vector4() }, uGrain: { value: new THREE.Vector2() }, uExpoOn: { value: 0 }, uLutOn: { value: 0 }, uDither: { value: 1 }, uBloomN: { value: 1 },
       uFlare: { value: new THREE.Vector4() }, uSunCol: { value: new THREE.Color() } });
     this.finishMat.toneMapped = true;
@@ -492,7 +590,28 @@ export class PostFX {
 
   // ------------------------------------------------------------------- the frame
   /** opts: { bloom?, exposure?, sharpen?, autoExposure? } — overrides on the grade for this frame. */
+  /**
+   * [user 7 Dec: the post-effects tuner, tools/post-tuner.html] `globalThis.BF_POST_TUNE`, when set, laid over the map's
+   * own look for this frame: { grade: {…GRADES fields, dof, dofStart, dofFull}, ao: { strength, radiusM },
+   * contact: { strength, lengthM }, air: { strength, density, falloff, farM, shafts, flare }, sharpen, autoExposure,
+   * off: { taa, ao, contact, air, dof } }. Nothing is kept: clear it and the map's look is back. Normal rides never set it.
+   */
   render(scene, camera, opts = {}) {
+    const TU = globalThis.BF_POST_TUNE;
+    if (!TU) return this._render(scene, camera, opts);
+    const keep = [this.grade, this.ao, this.contact, this.atmo];
+    if (TU.grade) this.grade = { ...this.grade, ...TU.grade };
+    if (TU.ao) this.ao = { ...(this.ao || {}), ...TU.ao };
+    if (TU.contact) this.contact = { ...(this.contact || {}), ...TU.contact };
+    if (TU.air && this.atmo) this.atmo = { ...this.atmo, ...TU.air };
+    const o = { ...opts }; if (TU.sharpen != null) o.sharpen = TU.sharpen;
+    // ([7 Dec] the frame passes its bloom in — the map's, less any overcast — which had overruled the tuner's: the tuner's
+    //  value scaled by the same overcast share)
+    if (TU.grade?.bloom != null) o.bloom = TU.grade.bloom * (opts.bloom != null && keep[0]?.bloom ? opts.bloom / keep[0].bloom : 1); if (TU.autoExposure != null) o.autoExposure = TU.autoExposure;
+    try { return this._render(scene, camera, o); } finally { [this.grade, this.ao, this.contact, this.atmo] = keep; }
+  }
+
+  _render(scene, camera, opts = {}) {
     const r = this.renderer, [W, H] = this._size, g = this.grade;
     camera.updateMatrixWorld();
     const jump = !this._hasPrev || this._prevPos.distanceTo(camera.position) > 30;
@@ -507,26 +626,24 @@ export class PostFX {
     const mov = (this.moving || []).filter((o) => o.visible !== false && o.parent);
     let moveT = null;
     if (mov.length) {
-      moveT = this._rt('moveT', W / 2, H / 2, { type: THREE.UnsignedByteType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
-      this._maskMat ||= new THREE.MeshBasicMaterial({ color: 0xffffff, depthTest: false, depthWrite: false });
+      moveT = this._rt('moveT', W / 2, H / 2, { type: THREE.HalfFloatType, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
+      this._maskMat ||= velocityMaterial();
+      this._maskMat.uniforms.uPrevVP.value.copy(this._hasPrev ? this._prevVP : this._vp.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+      this._maskMat.userData.reset = !this._hasPrev || this._reset;
       this._maskScene ||= new THREE.Scene();
       const bg = scene.background, ov = scene.overrideMaterial, fog = scene.fog, auto = r.autoClear, clear = r.getClearColor(this._cc ||= new THREE.Color()), ca = r.getClearAlpha();
-      const was = [];
-      // (only the moving things drawn: everything else hidden for this one draw)
-      // (the drawables outside the moving groups: the pipeline's list, refreshed with the moving one; else a walk)
-      const others = this._others || (() => { const inMov = new Set(); for (const g of mov) g.traverse((o) => inMov.add(o)); const a = []; scene.traverse((o) => { if ((o.isMesh || o.isLine || o.isPoints || o.isSprite) && !inMov.has(o)) a.push(o); }); return a; })();
-      for (const o of others) if (o.visible) { was.push(o); o.visible = false; }
+      // ([open items, 6 Dec] the movers alone: their own layer (pipeline.js MOVER_LAYER), the camera set to it for this draw)
+      const layers = camera.layers.mask; camera.layers.set(30);
       scene.background = null; scene.overrideMaterial = this._maskMat; scene.fog = null; r.setClearColor(0x000000, 1); r.autoClear = true;
       const sm = r.shadowMap.autoUpdate; r.shadowMap.autoUpdate = false;
       r.setRenderTarget(moveT); r.render(scene, camera);
-      r.shadowMap.autoUpdate = sm;
-      for (const o of was) o.visible = true;
+      r.shadowMap.autoUpdate = sm; camera.layers.mask = layers;
       scene.background = bg; scene.overrideMaterial = ov; scene.fog = fog; r.setClearColor(clear, ca); r.autoClear = auto;
     }
     // 2. GTAO + contact shadows
     const sunW = this.atmo?.sunDir || this._sunW;
     let aoT = null;
-    const off = globalThis.BF_POST_OFF || {};   // (look review: { ao, contact, air, taa } switched off by hand)
+    const off = { ...(globalThis.BF_POST_OFF || {}), ...(globalThis.BF_POST_TUNE?.off || {}) };   // (look review: { ao, contact, air, taa, dof } switched off by hand)
     if ((this.ao && !off.ao) || (this.contact && !off.contact)) {
       const s = this.T.aoScale; aoT = this._rt('aoT', W * s, H * s, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
       const u = this.aoMat.uniforms; this._depthU(u, target, camera, W, H);
@@ -593,9 +710,19 @@ export class PostFX {
     this._adapt(out, opts.autoExposure !== false);
     const key = JSON.stringify(g);
     if (key !== this._lutKey) { this.lut?.dispose(); this.lut = buildGradeLUT(g); this._lutKey = key; }
+    // 8. depth of field (half size): the far distance from DOF.start m, fully soft by DOF.full m
+    const dofOn = !off.dof && (g.dof ?? 1) > 0;
+    this._depthU(F, target, camera, W, H);
+    if (dofOn) {
+      const Q = this.dofMat.uniforms; this._depthU(Q, target, camera, W, H);
+      Q.uDof.value.set(g.dofStart ?? DOF.start, g.dofFull ?? DOF.full, this.T.dofRadius, g.dof ?? 1); F.uDof.value.copy(Q.uDof.value);
+      Q.tSrc.value = out.texture; const dofT = this._rt('dofT', W / 2, H / 2, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
+      this._pass(this.dofMat, dofT); F.tDof.value = dofT.texture;
+    }
+    F.uDofOn.value = dofOn ? 1 : 0;
     F.tSrc.value = out.texture; F.tBloom.value = src.texture; F.tDepth.value = target.depthTexture; F.tLut.value = this.lut; F.uLutOn.value = 1;
     F.uSharp.value.set(opts.sharpen ?? SHARPEN, 1 / W, 1 / H);
-    F.uBloomN.value = levels; F.uLook.value.set(opts.bloom ?? g.bloom, (opts.exposure ?? 1) * g.exposure, g.vignette, g.fringe);
+    F.uBloomN.value = levels; F.uLook.value.set(opts.bloom ?? g.bloom, (opts.exposure ?? 1) * g.exposure, g.vignette * VIGNETTE_K, g.fringe);
     F.uGrain.value.set(g.grain, this._frame % 997);
     this._pass(this.finishMat, null);
   }
@@ -621,13 +748,13 @@ export class PostFX {
     const [W, H] = this._size, s = this.T.aoScale, out = [['scene', W, H], ['ao+contact', W * s, H * s], ['resolve', W, H], ['taa', W, H]];
     let w = W, h = H; for (let k = 0; k < this.T.bloomLevels; k++) { w /= 2; h /= 2; out.push([`bloom down ${k}`, w, h]); }
     for (let k = this.T.bloomLevels - 2; k >= 0; k--) out.push([`bloom up ${k}`, W / 2 ** (k + 1), H / 2 ** (k + 1)]);
-    out.push(['shafts ×2', W / 4, H / 4], ['finish', W, H]);
+    out.push(['shafts ×2', W / 4, H / 4], ['dof', W / 2, H / 2], ['finish', W, H]);
     return out;
   }
 
   dispose() {
     for (const k of Object.keys(this)) if (this[k]?.isWebGLRenderTarget) { this[k].depthTexture?.dispose(); this[k].dispose(); this[k] = null; }
-    for (const m of [this.aoMat, this.resolveMat, this.taaMat, this.downMat, this.upMat, this.shaftMat, this.lumMat, this.adaptMat, this.finishMat]) m.dispose();
+    for (const m of [this.aoMat, this.resolveMat, this.taaMat, this.downMat, this.upMat, this.shaftMat, this.lumMat, this.adaptMat, this.dofMat, this.finishMat]) m.dispose();
     this.lut?.dispose(); this.geometry.dispose();
   }
 }

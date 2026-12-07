@@ -1,5 +1,5 @@
 """Long Valley — the HIGH COUNTRY's hero placements (tools/longvalley/heroes.py merges them into
-routes/cities/longvalley-heroes.json; js/world/toolbox/city/longvalley/high.js builds them):
+routes/cities/longvalley-heroes.json; js/world/toolbox/landmarks/longvalley/high.js builds them):
 
   lv_pillars     the Zhangjiajie-style sandstone pillars standing in the basin under the Sky Bridges (12 heroes, ~30 more)
   lv_skybridges  the three suspension bridges' towers, cables, hangers and railings round the graph's ridden decks

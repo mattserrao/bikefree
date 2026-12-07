@@ -24,7 +24,7 @@ export const REFLECT_GLSL = /* glsl */`
 
 /** The capture for a world on High: probe.update(renderer, scene, camera) once a frame; probe.dispose(). */
 export class ReflectProbe {
-  constructor({ size = 256, far = 1500, every = 6 } = {}) {
+  constructor({ size = 256, far = 900, every = 6 } = {}) {   // ([open items, 6 Dec] far 1500 → 900: past it a 256-px face shows the sky and the far terrain, which the capture keeps)
     const mk = () => new THREE.WebGLCubeRenderTarget(size, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
     this.front = mk(); this.back = mk();
     this.cam = new THREE.CubeCamera(1, far, this.back);

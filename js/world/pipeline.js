@@ -6,6 +6,7 @@ import * as THREE from '../../vendor/three.js';
 import { PostFX, gradeFor, SHARPEN } from './toolbox/atmosphere/post.js';
 import { ReflectProbe, reflectOff } from './toolbox/atmosphere/reflect-probe.js';
 import { BLUE_T } from './toolbox/vegetation/blue-noise.js';
+import { snapShadowBox } from './render-core.js';
 
 const UA = globalThis.navigator?.userAgent || '';
 export const MOBILE_DEVICE = /iPhone|iPad|iPod|Android|Mobile/.test(UA) || (/Macintosh/.test(UA) && (globalThis.navigator?.maxTouchPoints || 0) > 1);
@@ -15,8 +16,10 @@ export const MOVING = /^(rider|pacer|Road rider|Highway traffic|Traffic|City tra
 /** At most this many meshes in the TAA's mask a frame (the rider and the pacer first): far, small movers smear too
  *  little to see, and each mesh is a draw call. */
 export const MOVING_MAX_MESHES = 24;
+/** The render layer the movers are put on for the TAA's velocity pass (post.js). */
+export const MOVER_LAYER = 30;
 /** What the reflection capture leaves out: small near detail a ripple-broken reflection never shows, and the life. */
-export const CAPTURE_SKIP = /^(Ground cover|Street furniture|Home detail|Driveways|Car contact|Ditches|Wires|Storefronts|Verge|Lamps|Lamp glows|Parked|Road riders?|Sun beams|Ground mist|Chimney smoke|Birds|Drifting leaves|Spill|Mailbox|Fence|Figures|People|Pedestrians|Weeds|Flowers|Leaf litter|Roadside businesses|Benches|Signs|Grass|Crowd|Visitors|Park life|Forest life|Coast life|Highway traffic|Traffic|Placed|Old growth|Tufts|rider|pacer)/i;
+export const CAPTURE_SKIP = /^(House close detail|Car parks|Animals|Walkers|Cyclists|Locals|Dust motes|Ground cover|Grass blades|Street furniture|Home detail|Driveways|Car contact|Ditches|Wires|Storefronts|Verge|Lamps|Lamp glows|Parked|Road riders?|Sun beams|Ground mist|Chimney smoke|Birds|Drifting leaves|Spill|Mailbox|Fence|Figures|People|Pedestrians|Weeds|Flowers|Leaf litter|Roadside businesses|Benches|Signs|Grass|Crowd|Visitors|Park life|Forest life|Coast life|Highway traffic|Traffic|Placed|Old growth|Tufts|rider|pacer)/i;
 
 /** The post tier a world draws with: 'high', 'balanced', or null (phones and Light: straight to the canvas). */
 export function postTierFor(world) {
@@ -35,6 +38,41 @@ export function shadowFor(key) {
   if (key === 'high') return { size: 4096, span: 60, radius: 2.2 };
   if (key === 'balanced') return { size: 2048, span: 40, radius: 1.5 };
   return { size: 1024, span: 35, radius: 0 };
+}
+
+/**
+ * [fidelity 2, item 7] A second, far cascade on High: the moving things' shadows (traffic, riders, people) out to
+ * ±span m, where the near box (shadowFor / the bake's dynamicSpan) gives way. A shadow-only light (black, so it adds
+ * no light of its own) whose map the baked-light patch reads for the sun past the near box's edge (baked-light.js,
+ * FAR_CASCADE_GLSL); the static world's far shadows are the bake's. Placed next to the sun, so it is shadow light 1.
+ */
+export const FAR_CASCADE = { high: { size: 2048, span: 160 } };
+const _farAt = new THREE.Vector3(), _farDir = new THREE.Vector3();
+export function farCascade(world, centre) {
+  const F = FAR_CASCADE[world.qualityKey], sun = world.sun;
+  let L = world._farSun;
+  if (!F || !sun?.parent || !world.baked || !world.renderer?.shadowMap?.enabled) {
+    if (L) { L.parent?.remove(L); L.target.parent?.remove(L.target); L.shadow.dispose(); world._farSun = null; }
+    return null;
+  }
+  if (!L) {
+    L = world._farSun = new THREE.DirectionalLight(0x000000, 0);
+    L.name = 'Sun far cascade'; L.castShadow = true;
+    L.shadow.mapSize.set(F.size, F.size);
+    const c = L.shadow.camera, sc = sun.shadow.camera;
+    Object.assign(c, { left: -F.span, right: F.span, top: F.span, bottom: -F.span, near: sc.near, far: sc.far }); c.updateProjectionMatrix();
+    const k = (F.span / F.size) / ((sc.right || 40) / (sun.shadow.mapSize.x || 2048));   // (its texels against the near box's)
+    L.shadow.bias = sun.shadow.bias * Math.min(k, 4); L.shadow.normalBias = sun.shadow.normalBias * Math.min(k, 4); L.shadow.radius = 1;
+    const P = sun.parent, i = P.children.indexOf(sun);
+    P.add(L); P.children.splice(P.children.indexOf(L), 1); P.children.splice(i + 1, 0, L);   // (right after the sun: the order three gives the shadow maps)
+    P.add(L.target);
+  }
+  const d = world.sunDir || _farDir.copy(sun.position).sub(sun.target.position).normalize();
+  const at = snapShadowBox(centre, d, F.span, F.size, _farAt);   // (scratch: no allocation a frame)
+  const dist = sun.position.distanceTo(sun.target.position) || 2000;
+  L.position.copy(at).addScaledVector(d, dist); L.target.position.copy(at); L.target.updateMatrixWorld();
+  L.shadow.needsUpdate = true;
+  return L;
 }
 
 /** The post pass for a world's tier (made, or remade when the tier changes), sized to the canvas. */
@@ -61,6 +99,10 @@ export function postFor(world) {
 export function drawFrame(world, { time = 'midday', sky = {}, baseY = 0, overcast = 0, water = false, skipReflect = [] } = {}) {
   const r = world.renderer, scene = world.scene, camera = world.camera;
   const post = postFor(world);
+  // [user 7 Dec] the rider's and pacer's oval ground decal only where the sun casts no shadow (Phone / Low, or shadows
+  // off): elsewhere the bike's own shadow is drawn
+  const sunCasts = !!(r.shadowMap.enabled && world.sun?.castShadow);
+  for (const who of [world.rider, world.pacer]) { const b = who?.group?.getObjectByName?.('rider-ground-shadow'); if (b) b.visible = !sunCasts; }
   if (!post) { BLUE_T.value = 0; reflectOff(); world._probe?.dispose(); world._probe = null; r.setRenderTarget(null); r.render(scene, camera); return; }
   // the stipples (blue-noise dissolves, cut-out edges) step each frame: the TAA blends them smooth
   BLUE_T.value = (BLUE_T.value + .6180339887) % 1;
@@ -74,7 +116,7 @@ export function drawFrame(world, { time = 'midday', sky = {}, baseY = 0, overcas
   const fog = scene.fog;
   if (fog?.color) A.haze.copy(fog.color).multiplyScalar(.9); else A.haze.setRGB(.7, .76, .84);
   A.density = sky.airDensity ?? 4.5e-4; A.falloff = sky.airFalloff ?? 1 / 220; A.baseY = sky.airBaseM ?? baseY - 5;
-  A.farM = sky.airFarM ?? 0; A.strength = sky.air ?? .65;   // (0.65: depth without milk — the look review, 6 Dec)
+  A.farM = sky.airFarM ?? 0; A.strength = sky.air ?? 1;   // ([user 7 Dec, from the tuner] 1 on every map; was 0.65)
   A.shafts = time === 'night' ? 0 : (sky.shafts ?? .75) * (1 - overcast); A.flare = sky.flare ?? 1;
   post.setAtmosphere(A);
   // the things that move on their own, for the TAA's mask (looked for once a second: life pools come and go)
@@ -86,15 +128,24 @@ export function drawFrame(world, { time = 'midday', sky = {}, baseY = 0, overcas
     found.sort((a, b) => (/^(rider|pacer)$/i.test(b.name) ? 1 : 0) - (/^(rider|pacer)$/i.test(a.name) ? 1 : 0));
     const list = []; let meshes = 0;
     for (const g of found) { let n = 0; g.traverse((o) => { if (o.isMesh) n++; }); if (meshes + n > MOVING_MAX_MESHES && list.length) continue; list.push(g); meshes += n; }
-    for (const g of list) g.traverse((o) => inMov.add(o));
-    scene.traverse((o) => { if ((o.isMesh || o.isLine || o.isPoints || o.isSprite) && !inMov.has(o)) others.push(o); });
-    world._moving = list; world._others = others;
-    const skip = []; scene.traverse((o) => { if (o !== scene && CAPTURE_SKIP.test(o.name || '') && !CAPTURE_SKIP.test(o.parent?.name || '')) skip.push(o); });
-    world._captureSkip = skip;
+    // ([open items, 6 Dec] the movers on their own layer: the velocity pass draws that layer alone, so a tile streamed in
+    //  since this list was made isn't drawn into it — it had hidden a list of every other mesh, a second old)
+    for (const o of world._moverMeshes || []) o.layers.disable(MOVER_LAYER);
+    const mm = []; for (const g of list) g.traverse((o) => { inMov.add(o); if (o.isMesh || o.isLine || o.isPoints || o.isSprite) { o.layers.enable(MOVER_LAYER); mm.push(o); } });
+    world._moving = list; world._others = others; world._moverMeshes = mm;
   }
-  post.setMoving(world._moving, world._others);
+  post.setMoving(world._moving, null);
   // reflections: the cube capture on High where there's water to show it
-  if (post.tier === 'high' && water) { (world._probe ||= new ReflectProbe()).update(r, scene, camera, [...skipReflect, ...(world._captureSkip || [])]); }
+  if (post.tier === 'high' && water) {
+    const P = (world._probe ||= new ReflectProbe());
+    // ([open items, 6 Dec] what the capture leaves out, looked for at the start of each cube (every 36 frames): a list
+    //  made once a second had let tiles streamed in since then into the capture — ~85 more draws on a capture frame)
+    if (!world._captureSkip || (P.face === 0 && P.t % P.every === 0)) {
+      const skip = []; scene.traverse((o) => { if (o !== scene && CAPTURE_SKIP.test(o.name || '') && !CAPTURE_SKIP.test(o.parent?.name || '')) skip.push(o); });
+      world._captureSkip = skip;
+    }
+    P.update(r, scene, camera, [...skipReflect, ...world._captureSkip]);
+  }
   else if (world._probe) { world._probe.dispose(); world._probe = null; reflectOff(); }
   // sharpening: matched to the TAA, more as the governor lowers the resolution
   const k = world.governor?.scale ?? 1;
@@ -107,4 +158,4 @@ export function drawFrame(world, { time = 'midday', sky = {}, baseY = 0, overcas
 }
 
 /** The world's teardown: the post pass and the reflection capture. */
-export function disposeFrame(world) { world.post?.dispose(); world.post = null; world._probe?.dispose(); world._probe = null; reflectOff(); }
+export function disposeFrame(world) { world._farSun?.shadow.dispose(); world._farSun = null; world.post?.dispose(); world.post = null; world._probe?.dispose(); world._probe = null; reflectOff(); }

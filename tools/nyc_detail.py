@@ -11,7 +11,7 @@ path = os.path.join(ROOT, 'routes/cities/nyc-heroes.json')
 d = json.load(open(path))
 KITS = ['models/nyc/edges.json', 'models/nyc/skyline.json', 'models/nyc/museums.json', 'models/nyc/frontrow.json', 'models/nyc/stone.json', 'models/nyc/monuments.json']
 d['kits'] = KITS
-# the named skyline: one landmark each (model nyc_sk, js/world/toolbox/city/nyc-detail.js); its ring hides the OSM shells under it
+# the named skyline: one landmark each (model nyc_sk, js/world/toolbox/landmarks/nyc-detail.js); its ring hides the OSM shells under it
 d['landmarks'] = [l for l in d['landmarks'] if l.get('model') != 'nyc_sk']
 meta = json.load(open(os.path.join(ROOT, 'tools/blender/nyc/skyline_meta.json')))
 for k, m in meta.items():

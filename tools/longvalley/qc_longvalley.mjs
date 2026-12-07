@@ -6,7 +6,7 @@
 //   grade          the steepest 50 m of every way ≤ 12 % (fail over 13 %)
 //   unguardedDrop  a drop beside a way's edge (> 3 m within 3 m, or > 6 m within 8 m) with nothing to stop a rider:
 //                  the spans are written to tools/longvalley/rails.json, and the map's parapets (lv_rails,
-//                  js/world/toolbox/city/longvalley/common.js) are built from that list — the check passes only when
+//                  js/world/toolbox/landmarks/longvalley/common.js) are built from that list — the check passes only when
 //                  every drop has its rail (the fixer: --write-rails)
 //   bridgeDeck     the ground under each deck's middle at least 5 m below it (a bridge over something; 0.5 m for a
 //                  short one, under 70 m, over the canal or a stream)
@@ -29,7 +29,7 @@ import { fileURLToPath } from 'node:url';
 import { decodeGraph } from '../../js/graph.js';
 import { parseTerrainGrid } from '../../js/terrain-grid.js';
 import { dayAt, RIDE_DAY, rideFraction } from '../../js/world/toolbox/atmosphere/sun-curve.js';
-import { cnyLandmarkModels } from '../../js/world/toolbox/city/cny-landmarks.js';
+import { cnyLandmarkModels } from '../../js/world/toolbox/landmarks/cny-landmarks.js';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 
@@ -206,7 +206,7 @@ export function runChecks({ writeRails = false } = {}) {
     // each run with its line (lat, lon, the road's height) and the way's half width: what the parapet builder needs
     const out = rails.map((r) => { const e = G.byId.get(r.edge), a = Math.max(0, r.i0 - 2), b = Math.min(e.n, r.i1 + 2);
       return { ...r, hw: (json.widths[e.kind] || 7) / 2, path: Array.from({ length: b - a + 1 }, (_, k) => [+e.lat[a + k].toFixed(7), +e.lon[a + k].toFixed(7), +e.ele[a + k].toFixed(2)]) }; });
-    writeFileSync(railPath, JSON.stringify({ note: 'tools/longvalley/qc_longvalley.mjs --write-rails: the drops beside the ways, each with its parapet (lv_rails, js/world/toolbox/city/longvalley/common.js)', rails: out }) + '\n');
+    writeFileSync(railPath, JSON.stringify({ note: 'tools/longvalley/qc_longvalley.mjs --write-rails: the drops beside the ways, each with its parapet (lv_rails, js/world/toolbox/landmarks/longvalley/common.js)', rails: out }) + '\n');
   }
   let have = []; try { have = JSON.parse(readFileSync(railPath, 'utf8')).rails; } catch { /* none yet */ }
   const covered = (r) => have.some((h) => h.edge === r.edge && h.side === r.side && h.i0 <= r.i0 + 2 && h.i1 >= r.i1 - 2);

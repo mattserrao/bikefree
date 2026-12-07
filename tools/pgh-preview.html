@@ -8,8 +8,11 @@
 import { graphNetwork, nearestEdge } from '../js/graph.js';
 import { loadNetwork, makePathRoute } from '../js/network.js';
 import { GraphWorld } from '../js/world/graph-world.js';
+import { setGeometryRelease, releaseStats } from '../js/world/toolbox/core/release.js';
 const q = new URLSearchParams(location.search);
 if (q.has('qc')) globalThis.BF_QC = globalThis.BF_KEEP_GEOMETRY = 1;   // (a QC run, tools/qc_map.mjs: the landmarks' probes on)
+// ([fidelity 2, item 8] ?release=1: static geometry's CPU copy dropped after upload, as the app does — to measure the heap)
+if (q.get('release') === '1') { setGeometryRelease(true); window.bfReleaseStats = releaseStats; }
 const json = await (await fetch('../' + (q.get('graph') || 'routes/cities/pgh.json'))).json();
 const { base, network, graph } = graphNetwork(json);
 let first = network.freeRide.first;

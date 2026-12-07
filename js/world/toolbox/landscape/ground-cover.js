@@ -25,7 +25,6 @@ const VIEW_STEP = 15 * Math.PI / 180, VIEW_MARGIN = 28 * Math.PI / 180, NEAR_KEE
 // (1 − smoothstep(d, .55 R, R): the tufts' fade toward the edge of reach — [test ride 28 Nov] spread wider, from .7 R,
 //  so they grow in gradually rather than at a ring)
 const FADE_IN = .55;
-const fadeAt = (d, R) => { const u = (d - R * FADE_IN) / (R * (1 - FADE_IN)); return u <= 0 ? 1 : u >= 1 ? 0 : 1 - u * u * (3 - 2 * u); };
 const hash = (x, z, k) => { const s = Math.sin(x * 127.1 + z * 311.7 + k * 74.7) * 43758.5453; return s - Math.floor(s); };
 
 /** The tuft: three crossed pairs of turf cards round a point (a clump, not a single blade). */
@@ -44,13 +43,20 @@ function tuftGeometry() {
 }
 
 export class GroundCover {
-  constructor({ parent, material, isGrass, heightAt, density = 1.6, radius = 40, tint = null, sliceMs = 1.5 }) {
+  constructor({ parent, material, isGrass, heightAt, density = 1.6, radius = 40, tint = null, sliceMs = 1.5, geometry = null, name = 'Ground cover', depthSort = true, fade = null }) {
     this.tint = tint;   // [evidence 27 Nov] (r, g, b) multiplier for the tufts' colour: the desert's are dry bunchgrass, not lawn
     this.parent = parent; this.isGrass = isGrass; this.heightAt = heightAt; this.radius = radius; this.density = density; this.sliceMs = sliceMs;
     const per = Math.ceil(CELL * CELL * density), cells = Math.ceil((2 * radius / CELL + 2) ** 2);
     this.capacity = per * cells;
-    this.mesh = new THREE.InstancedMesh(tuftGeometry(), material, this.capacity);
-    this.mesh.name = 'Ground cover'; this.mesh.count = 0; this.mesh.frustumCulled = false; this.mesh.renderOrder = 2;
+    this.mesh = new THREE.InstancedMesh(geometry || tuftGeometry(), material, this.capacity);   // (geometry: the near blades' clumps, grass-blades.js)
+    this.mesh.name = name; this.depthSort = depthSort;
+    // [user 7 Dec: "grass pop in is distracting"] the fade toward the edge of reach in the vertex shader, from each
+    // plant's distance this frame (COVER_FADE_GLSL): it had been baked into the instance scale at each rewrite (a new cell
+    // or a turn), so the plants near the edge grew in steps. fade: { from: m, thin: [m, m] } (thin: the field thinned
+    // past thin[0] to 45 % by thin[1], each plant by its own hash and shrinking out, not blinking)
+    const F = fade || {};
+    this.fadeU = { value: new THREE.Vector4(F.from ?? radius * FADE_IN, radius, F.thin?.[0] ?? radius * 2, F.thin?.[1] ?? radius * 3) };
+    material.userData.coverFade = this.fadeU; material.defines = { ...(material.defines || {}), BF_COVER_FADE: 1 }; this.mesh.count = 0; this.mesh.frustumCulled = false; this.mesh.renderOrder = 2;
     this.mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); this.mesh.userData.dynamic = false; this.mesh.userData.bake = false;
     this.mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(this.capacity * 3), 3);
     this.cellAttr = new THREE.InstancedBufferAttribute(new Float32Array(this.capacity), 1); this.cellAttr.setUsage(THREE.DynamicDrawUsage);
@@ -139,7 +145,7 @@ export class GroundCover {
       const ci = live.length, tf = c.tufts; live.push(c);
       for (let k = 0; k < tf.length && N < cap; k += STRIDE) {
         const dx = tf[k] - cam.x, dz = tf[k + 2] - cam.z, d = Math.sqrt(dx * dx + dz * dz);
-        if (fadeAt(d, R) <= .02) continue;
+        if (d >= R) continue;
         // ([culling] outside the view's wedge — its half-width plus VIEW_MARGIN, everything within NEAR_KEEP m kept)
         if (V && d > NEAR_KEEP && (dx * V.fx + dz * V.fz) < V.cos * d) continue;
         D[N] = d; C[N] = ci; K[N] = k; N++;
@@ -149,7 +155,7 @@ export class GroundCover {
     //  crease behind its front one and painted it near-black, 27 Nov — so they're laid painter's-fashion instead.
     //  [review 27 Nov] a counting sort by BANDS distance bands (R / 1024: 4–6 cm) in place of a comparison sort of arrays)
     cnt.fill(0);
-    for (let n = 0; n < N; n++) { const b = BANDS - 1 - Math.min(BANDS - 1, Math.floor(D[n] / R * BANDS)); B[n] = b; cnt[b + 1]++; }
+    for (let n = 0; n < N; n++) { const f = Math.min(BANDS - 1, Math.floor(D[n] / R * BANDS)), b = this.depthSort ? BANDS - 1 - f : f; B[n] = b; cnt[b + 1]++; }   // (opaque blades, depthSort false: near to far, the cheaper overdraw)
     for (let b = 1; b <= BANDS; b++) cnt[b] += cnt[b - 1];
     for (let n = 0; n < N; n++) O[cnt[B[n]]++] = n;
     // (the matrix written straight in — a turn about Y, the scale, the place: what compose() makes of them, without its
@@ -157,7 +163,7 @@ export class GroundCover {
     const T = this.tint, A = this.cellAttr.array, IM = this.mesh.instanceMatrix.array, IC = this.mesh.instanceColor.array;
     for (let o = 0; o < N; o++) {
       const n = O[o], tf = live[C[n]].tufts, k = K[n];
-      const f = tf[k + 4] * fadeAt(D[n], R), sw = f * tf[k + 11], a = tf[k + 3], cs = Math.cos(a), sn = Math.sin(a), e = o * 16;
+      const f = tf[k + 4], sw = f * tf[k + 11], a = tf[k + 3], cs = Math.cos(a), sn = Math.sin(a), e = o * 16;
       IM[e] = cs * sw; IM[e + 1] = 0; IM[e + 2] = -sn * sw; IM[e + 3] = 0;
       IM[e + 4] = 0; IM[e + 5] = f * tf[k + 7]; IM[e + 6] = 0; IM[e + 7] = 0;
       IM[e + 8] = sn * sw; IM[e + 9] = 0; IM[e + 10] = cs * sw; IM[e + 11] = 0;

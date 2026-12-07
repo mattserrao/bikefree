@@ -2,7 +2,7 @@
 """NYC's landmarks (user, 25 Nov: "Ensure high detailed landmarks are made and visible so the park is immediately
 familiar"; chose all four groups — the heart of the park, the middle park, the south end, the north and the Reservoir):
 routes/cities/nyc-heroes.json, the models' places from OSM (each by its OSM id, so a rebuild finds the same thing),
-drawn by js/world/toolbox/city/nyc-landmarks.js. Also the park wall's entrances (where OSM's ways cross the park's
+drawn by js/world/toolbox/landmarks/nyc-landmarks.js. Also the park wall's entrances (where OSM's ways cross the park's
 outline: a pair of stone piers and a closed gate — the gates are closed, user 25 Nov) and the lawns where people sit.
 
   python3 tools/nyc_heroes.py      (after python3 tools/build_pgh.py --city nyc has fetched the OSM tiles)
@@ -154,7 +154,7 @@ for nd, t in ways.values():
                 gates.append((q, 'drive' if 'Drive' in t.get('name', '') or t.get('highway') in ('service', 'unclassified') else 'path'))
 gates_out = [{'at': q, 'kind': k} for q, k in gates]
 print(f'  landmarks: {len(out)}; entrances in the wall: {len(gates_out)}')
-json.dump({'format': 'bikefree-heroes-1', 'note': 'NYC landmarks (tools/nyc_heroes.py from OSM; models js/world/toolbox/city/nyc-landmarks.js). Data © OpenStreetMap contributors (ODbL).',
+json.dump({'format': 'bikefree-heroes-1', 'note': 'NYC landmarks (tools/nyc_heroes.py from OSM; models js/world/toolbox/landmarks/nyc-landmarks.js). Data © OpenStreetMap contributors (ODbL).',
            'heroes': [], 'buildings': [], 'landmarks': out, 'stadiums': [], 'inclines': [], 'overlooks': [], 'stations': [],
            'park': {'outline': poly, 'gates': gates_out}, 'pads': pads},
           open(os.path.join(ROOT, 'routes/cities/nyc-heroes.json'), 'w'), separators=(',', ':'))

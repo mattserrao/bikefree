@@ -64,7 +64,7 @@ export async function factories() {
     vehicle: async () => (await import(`${tb}life/figures/vehicles.js`)).vehicleMaterial(),
     car: async () => (await import(`${tb}life/figures/cars.js`)).carMaterial(),
     figure: async () => (await import(`${tb}life/figures/people.js`)).figureMaterial({ value: 0 }),
-    canal: async () => (await import(`${tb}city/cny-landmarks.js`)).canalWaterMaterial({ value: 0 }),
+    canal: async () => (await import(`${tb}landmarks/cny-landmarks.js`)).canalWaterMaterial({ value: 0 }),
     surfaceDetail: async () => (await import(`${tb}materials/surface-detail.js`)).withSurfaceDetail(litMaterial({ vertexColors: true })),
     parkPath: async () => (await import(`${tb}materials/park-surfaces.js`)).makeParkMaterial('path'),
     parkLawn: async () => (await import(`${tb}materials/park-surfaces.js`)).makeParkMaterial('lawn'),

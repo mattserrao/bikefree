@@ -18,7 +18,7 @@
 // The Kriegerdenkmal stands on the Bucksturm's west point (OSM), facing the old Wall: the route passes the tower's
 // east side, so it is seen from the west only.
 import { ROAD_WIDTH } from '../../core/road-frame.js';
-import { appendKit, placeAt } from '../kit-loader.js';
+import { appendKit, placeAt } from '../../city/kit-loader.js';
 
 const CLEAR = ROAD_WIDTH / 2 + .6 + .5;   // the rider's space (landscape.inRouteTube) and half a metre
 const NAMES = ['os_art_luegner', 'os_art_torso', 'os_art_gefesselte', 'os_art_krieger', 'os_art_pudel', 'os_art_toleranz', 'os_art_rad',

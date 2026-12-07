@@ -21,7 +21,7 @@
 // triangles are kept out of the rider's tube. ctx: { city, L, out, clearUnder, ground, groundMax, local } (heroes.js)
 import * as THREE from '../../../../../vendor/three.js';
 import { MeshBuilder } from '../../core/mesh-builder.js';
-import { appendKit, placeAt } from '../kit-loader.js';
+import { appendKit, placeAt } from '../../city/kit-loader.js';
 import { SCHOELLER, SCHOELLER_TREES, SCHOELLER_STEAM } from './schoeller-plans.js';
 import { CHIMNEYS } from '../../structures/houses/house-engine.js';   // [osn-v4] the steam outlets join the chimneys (atmosphere.js)
 import { FAR_M } from './gates.js';

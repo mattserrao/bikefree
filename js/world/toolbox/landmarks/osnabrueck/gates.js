@@ -21,8 +21,8 @@
 import * as THREE from '../../../../../vendor/three.js';
 import { MeshBuilder } from '../../core/mesh-builder.js';
 import { ROAD_WIDTH } from '../../core/road-frame.js';
-import { appendKit, placeAt } from '../kit-loader.js';
-import { QC_HOOK, centroid } from '../hero-geom.js';
+import { appendKit, placeAt } from '../../city/kit-loader.js';
+import { QC_HOOK, centroid } from '../../city/hero-geom.js';
 
 const CLEAR = ROAD_WIDTH / 2 + .6 + .5;   // the rider's space (landscape.inRouteTube) and half a metre
 const LODS = { os_gates_katharinen: [300, 900], os_gates_schloss: [260, 800], default: [180, 520] };
