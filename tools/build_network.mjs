@@ -27,6 +27,15 @@ const specPath = args.find((a) => !a.startsWith('--')) || 'tools/city/pittsburgh
 const read = (p) => readFileSync(resolve(root, p), 'utf8');
 const spec = JSON.parse(read(specPath));
 const index = JSON.parse(read('routes/catalog.json'));   // (the catalog itself: tools/build_routes.mjs checks the network against it)
+// [visual rework] a retired map's network is frozen: its areas' build data went with the map (4872bc7) and the shipped
+// network stays only as a test fixture. --check passes it as is (tools/build_routes.mjs still validates the file);
+// a rebuild says why it can't.
+const host = index.find((r) => r.network === spec.out);
+const missing = (spec.areas || []).filter((a) => a.spec && !existsSync(resolve(root, a.spec))).map((a) => a.id);
+if (host?.retired && missing.length) {
+  if (check) { console.log(`${spec.out}: frozen (${host.id} is retired; no build data for ${missing.join(', ')})`); process.exit(0); }
+  console.error(`${spec.out} is frozen: ${host.id} is retired and its areas' build data is gone (${missing.join(', ')})`); process.exit(1);
+}
 const REACH = 30;   // a pass is where the loop comes within this many metres of the node (a node's own "reachM" overrides it:
                     // a junction with a bridge deck passing overhead within 30 m, the GAP's GB under the Glenwood Bridge)
 

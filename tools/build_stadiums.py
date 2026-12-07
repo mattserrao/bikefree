@@ -332,7 +332,9 @@ def main():
         # only the areas whose grid holds the stadiums draw them (the others never see them); the kit replaces the
         # old blobs (`stadiumShapes`)
         cfg_p = os.path.join(ROOT, 'tools', 'city', f)
-        g = json.load(open(cfg_p)).get('gridBbox') if os.path.exists(cfg_p) else None
+        # a retired area whose city config is gone (visual rework, 4872bc7): its scene is a frozen fixture, left as is
+        if not os.path.exists(cfg_p): continue
+        g = json.load(open(cfg_p)).get('gridBbox')
         sees = g and any(g[1] < to_ll(*c)[0] < g[3] and g[0] < to_ll(*c)[1] < g[2] for c in centres)
         p = os.path.join(scenes, f); sc = json.load(open(p)); want = dict(sc)
         if sees: want.pop('stadiumShapes', None); want['stadiumKit'] = kit
