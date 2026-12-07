@@ -893,7 +893,7 @@ export class World {
 
   /**
    * The sun's shadow box follows the rider, moved only in whole shadow-map texels (so shadow edges stay
-   * still instead of shimmering), and the shadow map is redrawn only when that box moved, or every other
+   * still instead of shimmering), and the shadow map redrawn every frame (it holds the movers; [7 Dec] it had been every other
    * frame for the things that move by themselves (wind, traffic, a rider standing still).
    */
   _placeShadows(riderPos, flat) {
@@ -909,7 +909,6 @@ export class World {
     const a = Math.round(target.dot(right) / texel) * texel, b = Math.round(target.dot(up) / texel) * texel, c = target.dot(d);
     target.copy(right).multiplyScalar(a).addScaledVector(up, b).addScaledVector(d, c);
     const cam = this.sun.shadow.camera;
-    const moved = !this._shadowAt || this._shadowAt.distanceToSquared(target) > 1e-6 || cam.right !== span;
     this.sun.position.copy(target).addScaledVector(d, 350);
     this.sun.target.position.copy(target);
     if (cam.right !== span) { Object.assign(cam, { left: -span, right: span, top: span, bottom: -span }); cam.updateProjectionMatrix(); }
@@ -918,7 +917,7 @@ export class World {
     this._shadowFrame = (this._shadowFrame || 0) + 1;
     if (!sm.enabled) return;
     sm.autoUpdate = false;
-    sm.needsUpdate = moved || this._shadowFrame % 2 === 0;
+    sm.needsUpdate = true;   // ([user 7 Dec: shadow flicker] every frame: at every other frame the movers' shadows (pacer, riders) stepped at 30 Hz behind them — the live map holds only movers and the near box, a small draw)
   }
 
   /** Settings → Camera: 'closest' (default, PLAN 6.10), 'close' (speed feel) or 'classic' (the fixed 4.5 m camera). */

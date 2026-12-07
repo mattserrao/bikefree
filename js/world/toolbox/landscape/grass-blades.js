@@ -5,15 +5,18 @@
 //   - placement, culling, fading and the one draw: GroundCover's (its `geometry` option)
 //   - the wind: the shared field (bfWindAt), weighted by height², plus each blade's own flutter
 //   - shaded as the ground under them (normal up), dark at the root, bright and sun-lit at the tip
-// Cost: Balanced ~600–900 clumps × 5·BLADES triangles within 18 m (one draw); High 26 m. Not on Phone.
+// Cost: Balanced ~600–900 clumps × 5·BLADES triangles within 40 m (one draw), thinning past 16 m and fading over the last 15. Not on Phone.
 //
 //   const field = new GroundCover({ ..., geometry: bladeClumpGeometry(), material: bladeMaterial(uTime), radius: BLADE_REACH[q] })
 import * as THREE from '../../../../vendor/three.js';
 import { WIND, WIND_GLSL } from '../atmosphere/wind.js';
 import { anchor } from '../core/shader-patch.js';
+import { coverFade } from './cover-fade.js';
 
 export const BLADES = 9;
-export const BLADE_REACH = { low: 0, balanced: 18, high: 26 };
+export const BLADE_REACH = { low: 0, balanced: 40, high: 40 };   // ([user 7 Dec: "fade in further out even at gpu cost"] 18 / 26 → 40 m)
+/** [7 Dec] the blades' fade (GroundCover `fade`): scaled out over the last 15 m, and thinned past 16 m to 45 % by the edge. */
+export const BLADE_FADE = { from: 25, thin: [16, 40] };
 
 /** One clump of tapered blades round (0, 0, 0), about .3 m tall; uv.y is the height up the blade (0 root, 1 tip). */
 export function bladeClumpGeometry(blades = BLADES, seed = 1) {
@@ -71,6 +74,7 @@ export function bladeMaterial(uTime) {
           outgoingLight += diffuseColor.rgb * directionalLights[0].color * RECIPROCAL_PI * (vTip * vTip) * (.1 + gB * .8);
         #endif
         #include <opaque_fragment>`);
+    coverFade(shader, m);   // ([7 Dec] the fade toward the edge of reach, each frame: cover-fade.js)
   };
   m.customProgramCacheKey = () => 'grass-blades-1';
   return m;

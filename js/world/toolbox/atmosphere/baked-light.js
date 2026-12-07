@@ -745,16 +745,22 @@ export class BakedLighting {
     // a long route bakes a window round the rider (the rest is unshadowed and far off, under the haze)
     let centre = null;
     if (O.windowM) {
-      const c = w.camera.position, h = O.windowM / 2;
-      centre = { x: c.x, z: c.z };
-      x0 = Math.max(x0, c.x - h); x1 = Math.min(x1, c.x + h); z0 = Math.max(z0, c.z - h); z1 = Math.min(z1, c.z + h);
+      const c = w.camera.position, h = O.windowM / 2, q = O.windowM / 32;   // (the window's centre on a coarse grid: the same size, so the same cell, bake to bake)
+      centre = { x: Math.round(c.x / q) * q, z: Math.round(c.z / q) * q };
+      x0 = Math.max(x0, centre.x - h); x1 = Math.min(x1, centre.x + h); z0 = Math.max(z0, centre.z - h); z1 = Math.min(z1, centre.z + h);
     }
     const reach = O.reachM;
-    const ex0 = Math.min(x0, x0 + ux * reach), ex1 = Math.max(x1, x1 + ux * reach), ez0 = Math.min(z0, z0 + uz * reach), ez1 = Math.max(z1, z1 + uz * reach);
+    let ex0 = Math.min(x0, x0 + ux * reach), ex1 = Math.max(x1, x1 + ux * reach), ez0 = Math.min(z0, z0 + uz * reach), ez1 = Math.max(z1, z1 + uz * reach);
     let cell = O.cellM;
     while (((ex1 - ex0) / cell) * ((ez1 - ez0) / cell) > O.maxTexels) cell *= 1.1;
     const maxTex = R.capabilities.maxTextureSize;
     cell = Math.max(cell, (ex1 - ex0) / maxTex, (ez1 - ez0) / maxTex);
+    // [user 7 Dec: "flickering of shadows"] the grid on whole cells of the world, not on wherever the window's centre
+    // fell: each re-bake (the window following the rider, or a tile streamed in) had laid its texels a fraction of a
+    // cell off the last bake's, so every baked shadow's edge jumped at the swap. Same cell, same texels: a re-bake
+    // changes only what changed.
+    cell = Math.round(cell * 1000) / 1000;
+    ex0 = Math.floor(ex0 / cell) * cell; ez0 = Math.floor(ez0 / cell) * cell; ex1 = Math.ceil(ex1 / cell) * cell; ez1 = Math.ceil(ez1 / cell) * cell;
     const EW = Math.ceil((ex1 - ex0) / cell), EH = Math.ceil((ez1 - ez0) / cell);
     const EX1 = ex0 + EW * cell, EZ1 = ez0 + EH * cell;   // exact grid edges
     // the view grid: a sub-rectangle of the work grid, on the same texels

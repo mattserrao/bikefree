@@ -34,7 +34,7 @@ import { createRenderer, pixelRatioFor, QualityGovernor, GpuTimer, snapShadowBox
 import { PBR_HEX } from './toolbox/materials/pbr-sets.js';
 import { litMaterial } from './toolbox/materials/lit.js';
 import { GroundCover } from './toolbox/landscape/ground-cover.js';
-import { bladeClumpGeometry, bladeMaterial, BLADE_REACH } from './toolbox/landscape/grass-blades.js';
+import { bladeClumpGeometry, bladeMaterial, BLADE_REACH, BLADE_FADE } from './toolbox/landscape/grass-blades.js';
 import { grassMaterial } from './toolbox/landscape/grass-cards.js';
 import { loadPbrSets, ROAD_PBR, GROUND_PBR, ROCK_PBR, roadSetFor } from './toolbox/materials/pbr-sets.js';
 import { SkyEnvironment } from './toolbox/atmosphere/environment.js';
@@ -611,6 +611,8 @@ export class GraphWorld {
     this.effects?.set?.('atmosphere', this.gfx.atmosphere);
     this._treeShadows();
     this.city?.setGfx(this.gfx);
+    // ([user 7 Dec] Settings → Roadside grass: the ground cover's tufts and the near blades go with it, as the verges do)
+    this._coverVisible();
     const apply = (saving) => { if (saving !== this._saving) { this._saving = saving; this._pixelRatio(); } };
     if (this.gfx.battery === 'auto' && globalThis.navigator?.getBattery) {
       // [review 27 Nov] the listener kept (battery, handler) so dispose() takes it off: it held `this` — every finished
@@ -622,6 +624,7 @@ export class GraphWorld {
       }).catch(() => apply(false));
     } else apply(this.gfx.battery === 'on');
   }
+  _coverVisible() { const on = this.gfx?.verge !== false; for (const f of [this.groundCover, this.bladeField]) if (f) f.mesh.visible = on; }
   setCamera(key) { this.camKey = CAMERAS[key] ? key : DEFAULT_CAMERA; this._camInit = false; }
   /** [5 Dec, Kerbrume] the view shakes a little over cobbles, setts, brick and pavé (settings.cobbleShake; off by default). */
   setCobbleShake(on) { this.cobbleShake = !!on; }
@@ -858,8 +861,8 @@ export class GraphWorld {
     const low = this.qualityKey === 'low';
     this._stream(this.camera.position.x, this.camera.position.z, this._preload ? PRELOAD_BUDGET_MS : low ? 3 : BUDGET_MS);
     this.city?.stream(this.camera.position.x, this.camera.position.z, this._preload ? 30 : low ? 2.5 : 4);
-    this.groundCover?.tick(this.camera.position, undefined, this.camera);   // ([culling] the camera: only the tufts in view)
-    this.bladeField?.tick(this.camera.position, undefined, this.camera);   // (fidelity 2: real blades within BLADE_REACH)
+    if (this.gfx?.verge !== false) this.groundCover?.tick(this.camera.position, undefined, this.camera);   // ([culling] the camera: only the tufts in view)
+    if (this.gfx?.verge !== false) this.bladeField?.tick(this.camera.position, undefined, this.camera);   // (fidelity 2: real blades within BLADE_REACH)
     this.water.position.x = Math.round(this.camera.position.x / 100) * 100;
     this.water.position.z = Math.round(this.camera.position.z / 100) * 100;
     if (!this.baked) { this.sun.position.copy(this.camera.position).addScaledVector(this.sunDir, 5000); this.sun.target.position.copy(this.camera.position); }
@@ -1247,9 +1250,10 @@ export class GraphWorld {
               const BLADE_H = { 1: this.rural ? .8 : .5, 8: .65, 11: 1.15 }, bo = { d: 0, h: 1 };
               const isG = (x, z) => { const k = c.landAt(x, z), g = GRASS[k] || 0; if (!g || c.onRoad(x, z, .9) || c.waterNear(x, z) || this.snowedAt(x, z) || dressed(x, z)) return 0; bo.d = g; bo.h = BLADE_H[k] ?? 1; return bo; };
               this.bladeField = new GroundCover({ parent: this.scene, material: bladeMaterial(c.treeTime || { value: 0 }), geometry: bladeClumpGeometry(), name: 'Grass blades',
-                radius: BLADE_REACH[this.qualityKey], density: 12, depthSort: false, isGrass: isG, heightAt: (x, z) => this.surfaceH(x, z) });
+                radius: BLADE_REACH[this.qualityKey], density: 12, depthSort: false, fade: BLADE_FADE, isGrass: isG, heightAt: (x, z) => this.surfaceH(x, z) });
               this.bladeField.mesh.renderOrder = 0;
             }
+            this._coverVisible();
           }
           for (const t of this.tiles.values()) if (t.built) this._release(t);
           this._cityState = 'ok';

@@ -4,7 +4,7 @@
  "counts": {
   "models": 273,
   "textures": 41,
-  "kits": 209
+  "kits": 210
  },
  "models": [
   {
@@ -5991,6 +5991,17 @@
    "mapOwned": false
   },
   {
+   "module": "landscape/cover-fade.js",
+   "folder": "landscape",
+   "exports": [
+    "COVER_FADE_GLSL",
+    "COVER_FADE_DECL",
+    "coverFade"
+   ],
+   "desc": "The ground cover's fade toward the edge of its reach, in the vertex shader (ground-cover.js sets uCoverFade).",
+   "mapOwned": false
+  },
+  {
    "module": "landscape/far-terrain.js",
    "folder": "landscape",
    "exports": [
@@ -6022,6 +6033,7 @@
    "exports": [
     "BLADES",
     "BLADE_REACH",
+    "BLADE_FADE",
     "bladeClumpGeometry",
     "bladeMaterial"
    ],
