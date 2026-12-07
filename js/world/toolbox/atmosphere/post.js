@@ -272,6 +272,14 @@ const taaFrag = /* glsl */`
     vec3 wp = (uCamWorld * vec4(viewPos(vUv, min(z, 4000.)), 1.)).xyz;
     vec4 pc = uPrevVP * vec4(wp, 1.);
     vec2 puv = pc.xy / pc.w * .5 + .5;
+    // [open items, 6 Dec] the movers' own motion (the velocity pass: rg = this frame's uv − last frame's, b = a mover,
+    // a = its motion known): the nearest mover over a 3×3 (their edges), history read from where it was
+    float mv = 0., known = 0.;
+    if (uMoveOn > 0.) {
+      vec4 best = vec4(0.);
+      for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) { vec4 s = texture2D(tMove, vUv + vec2(float(i), float(j)) * uTexel * 2.); if (s.b > mv) { mv = s.b; best = s; } }
+      if (mv > 0. && best.a > .5) { known = 1.; puv = vUv - best.xy; pc.w = 1.; }
+    }
     bool off = uReset > .5 || pc.w <= 0. || puv.x < 0. || puv.y < 0. || puv.x > 1. || puv.y > 1.;
     vec3 h = toYC(tm(histAt(puv)));
     // variance clipping: toward the neighbourhood's mean, inside 1.25 sigma
@@ -283,11 +291,9 @@ const taaFrag = /* glsl */`
     w = max(w, clipped * .14);
     // things that move on their own (traffic, riders, people, animals): the camera's reprojection is wrong for them, so
     // they take most of this frame (no smear behind a passing car); the mask read over a 3×3 for their edges
-    if (uMoveOn > 0.) {
-      float mv = 0.;
-      for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) mv = max(mv, texture2D(tMove, vUv + vec2(float(i), float(j)) * uTexel * 2.).r);
-      w = max(w, mv * .6);
-    }
+    // (a mover whose motion is known keeps a history, a little shorter; one whose isn't — instanced traffic and crowds:
+    //  their previous instance matrices aren't kept — takes most of this frame, as before)
+    if (mv > 0.) w = known > .5 ? max(w, .16) : max(w, mv * .6);
     gl_FragColor = vec4(itm(fromYC(mix(h, c, w))), 1.);
   }`;
 
@@ -418,6 +424,49 @@ const HALTON = Array.from({ length: 16 }, (_, i) => {
 const mat = (fragmentShader, uniforms, defines = {}) => new THREE.ShaderMaterial({ uniforms, vertexShader: quadVertex, fragmentShader, defines, depthTest: false, depthWrite: false });
 const depthU = () => ({ tDepth: { value: null }, uNearFar: { value: new THREE.Vector2() }, uProj: { value: new THREE.Matrix4() }, uInvProj: { value: new THREE.Matrix4() }, uTexel: { value: new THREE.Vector2() } });
 
+/**
+ * [open items, 6 Dec] The movers' velocity pass (the TAA's motion vectors): each moving mesh drawn with its this-frame
+ * and last-frame clip positions (its own matrix last frame, kept per object; the camera's last view-projection) →
+ * rg = uv now − uv then, b = 1 (a mover), a = 1 when the motion is known. Skinned meshes (the rider) use this frame's
+ * bones for both (the pedalling's own motion left to the clipping); instanced meshes (traffic, crowds) move instance by
+ * instance, and their last matrices aren't kept: a = 0, the TAA falls back to the mask.
+ */
+export function velocityMaterial() {
+  const prev = new WeakMap();
+  const m = new THREE.ShaderMaterial({
+    uniforms: { uPrevModel: { value: new THREE.Matrix4() }, uPrevVP: { value: new THREE.Matrix4() }, uValid: { value: 1 } },
+    vertexShader: /* glsl */`
+      #include <common>
+      #include <skinning_pars_vertex>
+      uniform mat4 uPrevModel, uPrevVP; varying vec4 vCur, vPrev;
+      void main() {
+        #include <skinbase_vertex>
+        #include <begin_vertex>
+        #include <skinning_vertex>
+        vec4 lp = vec4(transformed, 1.);
+        #ifdef USE_INSTANCING
+          lp = instanceMatrix * lp;
+        #endif
+        vCur = projectionMatrix * viewMatrix * (modelMatrix * lp); vPrev = uPrevVP * (uPrevModel * lp);
+        gl_Position = vCur;
+      }`,
+    fragmentShader: /* glsl */`
+      uniform float uValid; varying vec4 vCur, vPrev;
+      void main() { gl_FragColor = vec4(vCur.xy / vCur.w * .5 - vPrev.xy / vPrev.w * .5, 1., uValid); }`,
+    depthTest: false, depthWrite: false,
+  });
+  m.onBeforeRender = (renderer, scene, camera, geometry, object) => {
+    let p = prev.get(object);
+    const known = !!p && !m.userData.reset;
+    m.uniforms.uPrevModel.value.copy(known ? p : object.matrixWorld);
+    m.uniforms.uValid.value = object.isInstancedMesh || object.isBatchedMesh ? 0 : 1;
+    if (!p) prev.set(object, (p = new THREE.Matrix4()));
+    p.copy(object.matrixWorld);
+    m.uniformsNeedUpdate = true;
+  };
+  return m;
+}
+
 export class PostFX {
   /** tier: 'balanced' | 'high' (POST_TIERS). */
   constructor(renderer, { tier = 'high' } = {}) {
@@ -516,8 +565,10 @@ export class PostFX {
     const mov = (this.moving || []).filter((o) => o.visible !== false && o.parent);
     let moveT = null;
     if (mov.length) {
-      moveT = this._rt('moveT', W / 2, H / 2, { type: THREE.UnsignedByteType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
-      this._maskMat ||= new THREE.MeshBasicMaterial({ color: 0xffffff, depthTest: false, depthWrite: false });
+      moveT = this._rt('moveT', W / 2, H / 2, { type: THREE.HalfFloatType, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
+      this._maskMat ||= velocityMaterial();
+      this._maskMat.uniforms.uPrevVP.value.copy(this._hasPrev ? this._prevVP : this._vp.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+      this._maskMat.userData.reset = !this._hasPrev || this._reset;
       this._maskScene ||= new THREE.Scene();
       const bg = scene.background, ov = scene.overrideMaterial, fog = scene.fog, auto = r.autoClear, clear = r.getClearColor(this._cc ||= new THREE.Color()), ca = r.getClearAlpha();
       const was = [];
