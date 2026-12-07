@@ -183,9 +183,13 @@ const aoFrag = /* glsl */`
         vec2 uq = toUv(q);
         if (uq.x < 0. || uq.y < 0. || uq.x > 1. || uq.y > 1.) break;
         float dz = -q.z - viewZ(uq), th = uContact.z * (1. + z * .02);
-        if (dz > .02 && dz < th) { occ = max(occ, (1. - float(i - 1) / float(CONTACT_STEPS) * .6) * smoothstep(.02, .08, dz) * (1. - smoothstep(th * .6, th, dz))); }
+        // ([7 Dec] user: "grasses and shrubs have black sparkle", "windows and shutters … also have the black sparkle") an
+        // occluder within a few cm of the surface — a shutter on its wall, a blade on the turf, a casing round a window —
+        // is the surface's own relief, not a thing standing in the sun's way: its speckle under the ray's jitter read as
+        // black sparkle. Only an occluder a hand's breadth clear shadows.
+        if (dz > .06 && dz < th) { occ = max(occ, (1. - float(i - 1) / float(CONTACT_STEPS) * .6) * smoothstep(.06, .16, dz) * (1. - smoothstep(th * .6, th, dz))); }
       }
-      sun = max(0., 1. - occ * uContact.x * (1. - smoothstep(uContact.w * .6, uContact.w, z)));
+      sun = max(.35, 1. - occ * uContact.x * (1. - smoothstep(uContact.w * .6, uContact.w, z)));   // ([7 Dec] never black: the sky still lights a contact shadow)
     }
     // [fidelity2] ambient occlusion only dims the ambient light: on a face lit by the sun (facing it, not in contact
     // shadow) most of its light is direct, so the occlusion there is weaker — the sun's share from N·L and the contact
@@ -208,14 +212,17 @@ const resolveFrag = /* glsl */`
     vec3 t1 = texture2D(tAO, uv).rgb;
     if (abs(t1.z - z) < .01 * z + .03) return t1;
     vec2 p = uv / uAOTexel - .5, f = fract(p), b = (floor(p) + .5) * uAOTexel;
-    vec3 s = vec3(0.); float ws = 0.;
+    vec3 s = vec3(0.); float ws = 0., best = 0.;
     for (int j = 0; j < 2; j++) for (int i = 0; i < 2; i++) {
       vec3 t = texture2D(tAO, b + vec2(float(i), float(j)) * uAOTexel).rgb;
       float wb = (i == 0 ? 1. - f.x : f.x) * (j == 0 ? 1. - f.y : f.y);
       float wz = 1. / (1. + abs(t.z - z) / (.02 * z + .05));
+      best = max(best, wz);
       float w = wb * wz * wz + 1e-4; s += t * w; ws += w;
     }
-    return s / ws;
+    // ([7 Dec] the black sparkle) a thin thing the small target never saw — a grass blade, a shutter's edge — took the
+    // shading of the surface behind it: none of the four texels at its depth, so it's left unshaded
+    return best < .5 ? vec3(1., 1., z) : s / ws;
   }
   vec3 worldDir(vec2 uv) { vec4 v = uInvProj * vec4(uv * 2. - 1., 1., 1.); v /= v.w; return normalize((uCamWorld * vec4(v.xyz, 0.)).xyz); }
   vec3 applyAtmo(vec3 col, vec2 uv, float z) {
@@ -560,7 +567,13 @@ export class PostFX {
   /** (kept for the old call sites: MSAA, TAA and reflections are the pipeline's now) */
   setSamples() {} setTAA() {} setReflect() {} setInk() {}
 
+  /** ([7 Dec] user: "riders shadow became very pixelated as the auto resolution dropped") The AO and contact-shadow
+   *  target's scale: the tier's, held to the same size as at the frame's full resolution when the governor lowers it
+   *  (at half resolution a quarter-size target was an eighth of the screen across: the rider's contact shadow in blocks). */
+  _aoScale(W) { return Math.min(1, this.T.aoScale * Math.max(1, (this._fullW || W) / Math.max(1, W))); }
+
   setSize(width, height) {
+    this._fullW = Math.max(this._fullW || 0, width);
     width = Math.max(2, Math.floor(width)); height = Math.max(2, Math.floor(height));
     if (width === this._size[0] && height === this._size[1]) return;
     this._size = [width, height]; this._reset = true;
@@ -645,7 +658,7 @@ export class PostFX {
     let aoT = null;
     const off = { ...(globalThis.BF_POST_OFF || {}), ...(globalThis.BF_POST_TUNE?.off || {}) };   // (look review: { ao, contact, air, taa, dof } switched off by hand)
     if ((this.ao && !off.ao) || (this.contact && !off.contact)) {
-      const s = this.T.aoScale; aoT = this._rt('aoT', W * s, H * s, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
+      const s = this._aoScale(W); aoT = this._rt('aoT', W * s, H * s, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
       const u = this.aoMat.uniforms; this._depthU(u, target, camera, W, H);
       u.uTexel.value.set(1 / W, 1 / H);
       const ao = off.ao ? null : this.ao; u.uAO.value.set(ao?.strength ?? 0, ao?.radiusM ?? 1, 64, 220);   // (radius capped at 64 full-size pixels)
@@ -745,7 +758,7 @@ export class PostFX {
 
   /** The passes and their sizes this frame (for the cost ledger and the tests). */
   passes() {
-    const [W, H] = this._size, s = this.T.aoScale, out = [['scene', W, H], ['ao+contact', W * s, H * s], ['resolve', W, H], ['taa', W, H]];
+    const [W, H] = this._size, s = this._aoScale(W), out = [['scene', W, H], ['ao+contact', W * s, H * s], ['resolve', W, H], ['taa', W, H]];
     let w = W, h = H; for (let k = 0; k < this.T.bloomLevels; k++) { w /= 2; h /= 2; out.push([`bloom down ${k}`, w, h]); }
     for (let k = this.T.bloomLevels - 2; k >= 0; k--) out.push([`bloom up ${k}`, W / 2 ** (k + 1), H / 2 ** (k + 1)]);
     out.push(['shafts ×2', W / 4, H / 4], ['dof', W / 2, H / 2], ['finish', W, H]);

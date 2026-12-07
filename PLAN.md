@@ -2721,3 +2721,10 @@ User: "Merge the open PR first, then work on a new test branch. List the action 
 - [x] 7 Life: café sitters, anglers, chatting at the stalls, laundry across Rue Basse and the Côte; the race crowd stays (user: always); not done: a delivery van, pigeons
 - [x] 8 Checks: `qc_kerbrume.mjs` — a house may not stand over its street's sidewalk (0 findings, 1,062 things); Long Valley checks 0 fail; network QC 0 fail (200 rides)
 - [ ] Ride on the M4 Air and a phone (owner)
+- [x] **Ride feedback (user, 7 Dec):**
+  - "grasses and shrubs have black sparkle", "windows and shutters on houses in Kerbrume also have the black sparkle": the contact shadows (post.js) — an occluder within a few cm of the surface (a shutter, a blade, a casing) no longer shadows (dz > 6 cm), the shading never goes below 35 % (the sky still lights it), and a thin thing the AO target never saw (no texel at its depth) is left unshaded instead of taking the surface's behind it
+  - "grass fade in still too close to the rider": tufts 50 / 66 → 80 / 100 m (Balanced / High; thinned past 30 m to 45 %), blades 40 → 55 / 60 m, fading past 38 m (+~0.6 M triangles on Balanced in the town's views; calls unchanged)
+  - "crowds facing wrong way": Kerbrume's crowd turned to face the road (as the Pic's)
+  - "riders shadow became very pixelated as the auto resolution dropped": the AO / contact-shadow target held at its full-resolution size when the governor lowers the resolution (at 50 % it had been an eighth of the screen across)
+  - "add item to cycling decor: logos or slogans spray painted on the ground": `toolbox/effects/road-paint.js` (portable: a sprayed atlas — fuzzy strokes, overspray, drips — of 20 slogans and 12 symbols: hearts, polka dots, chevrons, a bike, a wheel, a star, a club's ring, a smile, a bolt); on Kerbrume's Côte and the last 400 m before the line, and the Pic's climbs now use it
+  - (and the two shader lints failing on main: cover-fade.js's sin hash and plain replace)

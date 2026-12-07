@@ -14,6 +14,7 @@
 // The ground's snow and bare rock are the ground shader's (materials/graph-ground.js SNOW: profile.snow); this adds
 // what stands on it. Every height is read at run time (L.heightAt, the graph's deck samples); everything goes into the
 // landmarks' solid builder (ctx.S, one draw), nothing of its own.
+import { sprayAtlas, paintCellUV, PAINT_LOGOS } from '../../effects/road-paint.js';   // [7 Dec] the sprayed road paint
 import * as THREE from '../../../../../vendor/three.js';
 import { appendKit, placeAt } from '../../city/kit-loader.js';
 import { makeAlpsPack } from '../../packs/alps.js';
@@ -50,20 +51,11 @@ function signTex() {
   });
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
 }
-function paintTex() {
-  const cv = canvasOf(1024, 1024), g = cv?.getContext?.('2d'); if (!g) return null;
-  g.clearRect(0, 0, 1024, 1024);
-  PAINT.forEach((text, k) => {
-    const x = (k % 4) * 256, y = Math.floor(k / 4) * 128;
-    g.fillStyle = '#f2f2ee'; g.textAlign = 'center'; g.textBaseline = 'middle';
-    let size = 70; g.font = `bold ${size}px sans-serif`;
-    while (g.measureText(text).width > 236 && size > 18) { size -= 4; g.font = `bold ${size}px sans-serif`; }
-    g.fillText(text, x + 128, y + 66);
-  });
-  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
-}
+// ([7 Dec] user: "add item to cycling decor: logos or slogans spray painted on the ground") the fans' words and symbols
+// sprayed: the toolbox's road paint (effects/road-paint.js), this climb's own words in its slogan cells
+const paintTex = () => sprayAtlas(PAINT, PAINT_LOGOS, 11);
 const signUV = (k) => { const c = k % 2, r = Math.floor(k / 2); return [c * .5, 1 - (r + 1) / 8, c * .5 + .5, 1 - r / 8]; };
-const paintUV = (k) => { const c = k % 4, r = Math.floor(k / 4); return [c * .25, 1 - (r + 1) / 8, c * .25 + .25, 1 - r / 8]; };
+const paintUV = paintCellUV;
 const FLAG_COLS = [['#c8102e', '#ffffff'], ['#1b2a4a', '#f2c12e'], ['#007a3d', '#ffffff'], ['#f2c12e', '#c8102e'], ['#ffffff', '#2a6fb0'], ['#e8752a', '#1d1d1f']];
 const BUNT = ['#c8102e', '#ffffff', '#1b2a4a', '#f2c12e', '#ffffff', '#007a3d'];
 
@@ -471,9 +463,9 @@ export function picModels(ctx) {
           if (rand() > .6 || inDeck(e, i)) continue;
           const p = at(e, i), side = rand() < .5 ? -1 : 1, off = side * (wOf(e) / 4) * (.3 + rand() * .7);
           // (long letters, as painted on a climb: 6 m along the road, so they read at a rider's low angle)
-          const w = 3.2, h = 6.5, cx = p.x + p.nx * off, cz = p.z + p.nz * off, y = p.y + .1;   // (over the road mesh: it stands a little above the graph's heights)
+          const w = 3.2, h = 6.5, cx = p.x + p.nx * off, cz = p.z + p.nz * off, y = p.y + .15;   // (over the road mesh: it stands a little above the graph's heights)
           // (the letters' bottom toward the riders coming up: the quad's v runs along the heading)
-          const [u0, v0, u1, v1] = paintUV((k++ * 7 + i) % PAINT.length);
+          const [u0, v0, u1, v1] = paintUV((k++ * 7 + i) % (PAINT.length + PAINT_LOGOS.length));   // (words and symbols)
           const q = (a, b) => V(cx + p.nx * a + p.dx * b, y, cz + p.nz * a + p.dz * b);
           Pn.quad(q(-w / 2, -h / 2), q(w / 2, -h / 2), q(w / 2, h / 2), q(-w / 2, h / 2), [u0, v0, u1, v0, u1, v1, u0, v1]);   // (the letters' foot toward the riders coming up)
         }

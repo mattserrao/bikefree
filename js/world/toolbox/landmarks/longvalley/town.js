@@ -20,6 +20,7 @@ import { appendKit, placeAt } from '../../city/kit-loader.js';
 import { V } from '../../city/hero-geom.js';
 import { setTrim } from '../../materials/lv-trim.js';
 import { litMaterial } from '../../materials/lit.js';
+import { roadPaint } from '../../effects/road-paint.js';   // [7 Dec] the fans' spray paint on the Côte and the finish straight
 
 // the sign atlas: 2 columns × 16 rows of 512 × 128 cells (fictional names only)
 const CELLS = [
@@ -106,6 +107,9 @@ export function townModels(ctx) {
   const counted = (name, f) => { const t0 = S.i.length; f(); tris[name] = (tris[name] || 0) + (S.i.length - t0) / 3; };
   const T = new MeshBuilder();    // the signs' printed faces (uv into the atlas)
   const Dc = new MeshBuilder();   // the line on the road (a decal)
+  const Pn = new MeshBuilder();   // [7 Dec] the fans' spray paint on the road
+  const RP = roadPaint({ seed: 23, words: ['ALLEZ !', 'VAS-Y', 'KERBRUME', 'ALLEZ LA BRUME', 'COURAGE', 'HOP HOP', 'BRAVO', 'ALLEZ ALLEZ', 'LA CÔTE !', 'DANSE !',
+    'ALLEZ YANN', 'FORZA', 'ON Y VA', 'ALLEZ MAËLLE', 'ATTAQUE !', 'TOUS À FOND', 'GWENN ♥', 'KENAVO', 'MERCI !', 'GO GO GO'] });
   const crowd = [];               // figures for the static crowd
   const own = [];
   let spec = null;
@@ -152,7 +156,7 @@ export function townModels(ctx) {
           const g = standY(x, z), on = standY.on;
           if (on === 'road' || (on === 'ground' && wayD(x, z, 3) < 1.0)) continue;   // (off the carriageway; on a sidewalk up to its kerb)
           if (on === 'ground' && (Math.abs(H(x + .5, z) - g) > .5 || Math.abs(H(x, z + .5) - g) > .5)) continue;   // (not on a bank)
-          crowd.push({ x, y: g, z, yaw: Math.atan2(nx, nz) + (rand() - .5) * .7 });   // (the figures kit's yaw, as the coast's crowd: toward the way)
+          crowd.push({ x, y: g, z, yaw: Math.atan2(-nx, -nz) + (rand() - .5) * .7 });   // ([7 Dec] user: "crowds facing wrong way" — n runs away from the way; the figure faces along its yaw)   // (the figures kit's yaw, as the coast's crowd: toward the way)
         }
       }
     }
@@ -510,6 +514,25 @@ export function townModels(ctx) {
         if (life && l.stalls) for (const [k, st] of l.stalls.entries()) { const q = P(st.p), f = D(st.face); for (const u of [-1.2, 1.3]) life.push({ x: q.x + f.x * 2.4 + f.z * u, z: q.z + f.z * 2.4 - f.x * u, y: H(q.x, q.z), yaw: Math.atan2(-f.x, -f.z), kind: k % 3 ? 'stand' : 'chat' }); }
       });
 
+      // ---- [7 Dec] the fans' spray paint (user: "add item to cycling decor: logos or slogans spray painted on the
+      // ground"): words and symbols up the Côte and on the last 400 m of the boulevard, their foot toward the riders
+      counted('paint', () => {
+        const fin = l.finish ? P(l.finish.p) : null, fd = l.finish ? D(l.finish.dir) : null;
+        for (const ln of l.lanes || []) {
+          const climb = ln.name === 'Côte de la Ville-Close', straight = ln.name === 'Boulevard de la Brume';
+          if (!climb && !straight) continue;
+          const Q = line(ln.pts.map(P));
+          for (let i = 2; i + 2 < Q.length; i += 3) {
+            const q = Q[i];
+            if (straight) { const to = fin ? (fin.x - q.x) * fd.x + (fin.z - q.z) * fd.z : -1; if (to < 15 || to > 420) continue; }   // (before the line, not on it)
+            if (rand() > (climb ? .6 : .45)) continue;
+            const off = (rand() - .5) * ln.half * .9, c = { x: q.x + q.nx * off, z: q.z + q.nz * off };
+            const y = standY(c.x, c.z); if (standY.on !== 'road') continue;
+            RP.place(Pn, { x: c.x, y, z: c.z }, { x: q.tx, z: q.tz }, RP.pick(rand), climb ? { w: 2.8, h: 5.6, lift: .13 } : { w: 3.6, h: 7, lift: .13 });   // (standY: the way's line + .03; its surface ROAD_LIFT .12 over the line)
+          }
+        }
+      });
+
       // ---- the ramparts as a walk: an inner parapet along the wall-walk, arrow slits, a battered plinth outside
       counted('rampartWalk', () => {
         setTrim(S, 'ashlar');
@@ -543,6 +566,10 @@ export function townModels(ctx) {
       if (Dc.count) {
         const m = new THREE.Mesh(host.own(Dc.geometry()), host.own(litMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }, 'paint')));
         m.name = 'Kerbrume finish line'; own.push(m);
+      }
+      if (Pn.count) {
+        const m = new THREE.Mesh(host.own(Pn.geometry()), host.own(RP.material()));
+        host.own(RP.texture()); m.name = 'Kerbrume road paint'; own.push(m); tris.paint = Pn.i.length / 3;
       }
       for (const m of own) host.group.add(m);
       if (crowd.length) {

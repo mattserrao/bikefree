@@ -14,9 +14,10 @@ import { anchor } from '../core/shader-patch.js';
 import { coverFade } from './cover-fade.js';
 
 export const BLADES = 9;
-export const BLADE_REACH = { low: 0, balanced: 40, high: 40 };   // ([user 7 Dec: "fade in further out even at gpu cost"] 18 / 26 → 40 m)
-/** [7 Dec] the blades' fade (GroundCover `fade`): scaled out over the last 15 m, and thinned past 16 m to 45 % by the edge. */
-export const BLADE_FADE = { from: 25, thin: [16, 40] };
+export const BLADE_REACH = { low: 0, balanced: 55, high: 60 };   // ([user 7 Dec: "fade in further out even at gpu cost"] 18 / 26 → 40 m; then "still too close to the rider" → 55 / 60 m)
+/** [7 Dec] the blades' fade (GroundCover `fade`): scaled out over the last ~20 m (past the tufts' full-size reach, so the
+ *  blades hand over to the tufts rather than to bare ground), and thinned past 20 m to 45 % by the edge. */
+export const BLADE_FADE = { from: 38, thin: [20, 55] };
 
 /** One clump of tapered blades round (0, 0, 0), about .3 m tall; uv.y is the height up the blade (0 root, 1 tip). */
 export function bladeClumpGeometry(blades = BLADES, seed = 1) {
