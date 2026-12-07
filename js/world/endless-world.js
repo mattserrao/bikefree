@@ -18,7 +18,7 @@ import * as THREE from '../../vendor/three.js';
 import { inView } from './toolbox/core/in-view.js';
 import { dayAt } from './toolbox/atmosphere/sun-curve.js';
 import { litMaterial } from './toolbox/materials/lit.js';
-import { createRenderer, pixelRatioFor, QualityGovernor, teardownWorld, cutoutsLast } from './render-core.js';
+import { createRenderer, pixelRatioFor, QualityGovernor, teardownWorld, cutoutsLast, snapShadowBox } from './render-core.js';
 import { resolveMapDefinition } from './toolbox/map-definition.js';
 import { lockedChase, CAMERAS, CHASE, DEFAULT_CAMERA, leanAlong, stepLean } from './pose.js';
 import { loadRider, RIDER_RIM } from './rider.js';
@@ -98,8 +98,9 @@ export class EndlessWorld {
     if (this.renderer.shadowMap.enabled) {
       this.sun.castShadow = true;
       const S = shadowFor(MOBILE ? 'low' : this.qualityKey), sz = S.size, sh = this.sun.shadow;   // [visual rework] (pipeline.js)
-      sh.mapSize.set(sz, sz); sh.radius = S.radius; sh.bias = -0.0005; sh.normalBias = 0.04;
-      Object.assign(sh.camera, { near: 1, far: 3000, left: -60, right: 60, top: 60, bottom: -60 }); sh.camera.updateProjectionMatrix();
+      sh.mapSize.set(sz, sz); sh.radius = S.radius; sh.bias = -0.00015; sh.normalBias = 0.04;
+      // ([user 7 Dec] the depth range round the sun's 1.5 km, not 1–3000 m: the bias had been ~1.5 m, the rider's shadow lost)
+      Object.assign(sh.camera, { near: 1200, far: 1800, left: -60, right: 60, top: 60, bottom: -60 }); sh.camera.updateProjectionMatrix();
     }
     this.scene.add(this.hemi, this.sun, this.sun.target);
     this.sky = makeSkyDome({ radius: 6000 }); this.scene.add(this.sky.mesh);
@@ -657,7 +658,10 @@ export class EndlessWorld {
     this.forest?.tick(this.camera);
     this.sea.position.x = Math.round(this.camera.position.x / 100) * 100; this.sea.position.z = Math.round(this.camera.position.z / 100) * 100;
     const rp = this.rider.group.position;
-    this.sun.position.copy(rp).addScaledVector(this.sunDir, 1500); this.sun.target.position.copy(rp); this.sun.target.updateMatrixWorld();
+    // ([user 7 Dec: shadow flicker] the box moved in whole texels of the map, as on the other worlds: it had followed the
+    //  rider's every centimetre, so the shadows' edges crawled)
+    const at = snapShadowBox(rp, this.sunDir, this.sun.shadow.camera.right, this.sun.shadow.mapSize.x, this._shadowAt ||= new THREE.Vector3());
+    this.sun.position.copy(at).addScaledVector(this.sunDir, 1500); this.sun.target.position.copy(at); this.sun.target.updateMatrixWorld();
     if ((this._frames % 120) === 7) this.forest?.castShadows(this.qualityKey === 'high' && !MOBILE && (this.gfx?.shadows ?? true));
     if (this._preload && this._frames % 4) return;
     if ((this._frames % 60) === 31) cutoutsLast(this.scene);   // ([render wave 3, S7])

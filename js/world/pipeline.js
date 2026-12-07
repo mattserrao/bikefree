@@ -99,6 +99,10 @@ export function postFor(world) {
 export function drawFrame(world, { time = 'midday', sky = {}, baseY = 0, overcast = 0, water = false, skipReflect = [] } = {}) {
   const r = world.renderer, scene = world.scene, camera = world.camera;
   const post = postFor(world);
+  // [user 7 Dec] the rider's and pacer's oval ground decal only where the sun casts no shadow (Phone / Low, or shadows
+  // off): elsewhere the bike's own shadow is drawn
+  const sunCasts = !!(r.shadowMap.enabled && world.sun?.castShadow);
+  for (const who of [world.rider, world.pacer]) { const b = who?.group?.getObjectByName?.('rider-ground-shadow'); if (b) b.visible = !sunCasts; }
   if (!post) { BLUE_T.value = 0; reflectOff(); world._probe?.dispose(); world._probe = null; r.setRenderTarget(null); r.render(scene, camera); return; }
   // the stipples (blue-noise dissolves, cut-out edges) step each frame: the TAA blends them smooth
   BLUE_T.value = (BLUE_T.value + .6180339887) % 1;

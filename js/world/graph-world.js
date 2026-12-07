@@ -404,7 +404,9 @@ export class GraphWorld {
       this.baked = BakedLighting.create(this._bakeView(), { lean: this.profile.lean?.light !== false, baked: 'golden', windowM: 3200, windowMoveM: 700, reachM: 900, cellM: phoneCity ? 3 : 2, marginM: 0, dynamicSpanM: 40,
         prepTimeoutS: 45, groundAt: (x, z) => (this.ground ? this._groundH(x, z) : 0) }, { golden: GOLDEN_UPSTATE });
       if (this.baked) {
-        const sh = this.sun.shadow; sh.mapSize.set(1024, 1024); sh.bias = -0.0006; sh.normalBias = 0.04; sh.camera.near = 1; sh.camera.far = 12000;
+        // [user 7 Dec: "the bike's shadows full shadows"] the depth range tight round the sun's 2 km: over 1–12 000 m the
+        // bias (-0.0006 of the range) was ~7 m — nothing under 7 m tall (the rider, cars, people) cast a live shadow
+        const sh = this.sun.shadow; sh.mapSize.set(1024, 1024); sh.bias = -0.00015; sh.normalBias = 0.04; sh.camera.near = 1700; sh.camera.far = 2300;
       }
     }
     this._reach();
