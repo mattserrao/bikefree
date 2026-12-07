@@ -23,6 +23,7 @@ import { MeshBuilder } from '../../core/mesh-builder.js';
 import { randomSequence } from '../../core/random.js';
 import { V } from '../../city/hero-geom.js';
 import { litMaterial } from '../../materials/lit.js';
+const PIECE_M = 200, CROWD_LO_M = 260, CROWD_FAR_M = 1600;   // ([open items, 6 Dec] the summit crowd's pieces and LOD bands)
 
 // ---- race day (user, 6 Dec 2026: "Add the cycling event decorations along the route. Do not add spectators until the
 // final switchbacks and then at the summit"; km-to-go banners, flags and bunting, road paint, barriers; the crowd on the
@@ -556,10 +557,15 @@ export function picModels(ctx) {
         import('../../life/figures/people.js').then(({ staticCrowdMesh, figureMaterial, randomLook, CLIP, clipRate }) => {
           const rand = randomSequence(1541), mat = host.own(figureMaterial(host.uniforms?.uTime || { value: 0 }));
           const pieces = new Map();
-          for (const p of crowd) { const k = `${Math.floor(p.x / 600)},${Math.floor(p.z / 600)}`; (pieces.get(k) || pieces.set(k, []).get(k)).push(p); }
+          for (const p of crowd) { const k = `${Math.floor(p.x / PIECE_M)},${Math.floor(p.z / PIECE_M)}`; (pieces.get(k) || pieces.set(k, []).get(k)).push(p); }
           for (const list of pieces.values()) {
             const people = list.map((p) => { const clip = [CLIP.cheer, CLIP.clap, CLIP.wave, CLIP.idle, CLIP.cheer][Math.floor(rand() * 5)]; return { look: randomLook(rand, { kids: .15, jackets: .2 }), ...p, clip, phase: rand(), rate: clipRate(clip) }; });
-            const m = staticCrowdMesh(people, mat, 'Pic crowd'); host.own(m.geometry); host.group.add(m);
+            // ([open items, 6 Dec] by distance: the 'lo' figures near, the 'far' ones (~64 triangles) further, none past
+            //  CROWD_FAR_M — the whole crowd at 'lo' had been ~2.2 M of Long Valley's 3.9 M triangles from the lock)
+            const near = staticCrowdMesh(people, mat, 'Pic crowd'), far = staticCrowdMesh(people, mat, 'Pic crowd (far)', 'far');
+            for (const m of [near, far]) { host.own(m.geometry); host.group.add(m); }
+            const c = near.boundingSphere.center;
+            (host.distanceLods ||= []).push({ x: c.x, z: c.z, r: near.boundingSphere.radius, bands: [[near, 0, CROWD_LO_M], [far, CROWD_LO_M, CROWD_FAR_M]] });
           }
           tris['race: people'] = crowd.length;
         }).catch((err) => console.warn(`Pic crowd: ${err.message}`));

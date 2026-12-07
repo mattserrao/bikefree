@@ -57,3 +57,11 @@ test('far cars: one atlas of every kind\'s far car, each vertex marked with its 
   assert.deepEqual([...far.geometry.attributes.iKind.array.slice(0, 2)].sort(), [CAR_KINDS.indexOf('sedan'), CAR_KINDS.indexOf('van')].sort());
   assert.equal(set.meshes.filter((m) => m.visible !== false && m.count > 0).length, 1, 'all far: one draw');
 });
+
+test('distance LODs: each band\'s mesh shown only while the camera is in its range of the set\'s edge', async () => {
+  const { distanceLods } = await import('../js/world/graph-heroes.js');
+  const a = { visible: true }, b = { visible: true }, set = [{ x: 0, z: 0, r: 100, bands: [[a, 0, 260], [b, 260, 1600]] }];
+  distanceLods(set, { position: { x: 200, z: 0 } }); assert.deepEqual([a.visible, b.visible], [true, false]);
+  distanceLods(set, { position: { x: 1000, z: 0 } }); assert.deepEqual([a.visible, b.visible], [false, true]);
+  distanceLods(set, { position: { x: 5000, z: 0 } }); assert.deepEqual([a.visible, b.visible], [false, false]);
+});
