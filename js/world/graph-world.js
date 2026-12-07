@@ -1242,7 +1242,10 @@ export class GraphWorld {
               heightAt: (x, z) => this.surfaceH(x, z), tint: desert ? [1.45, 1.12, 1.05] : null });
             // [fidelity 2, item 6] real blades on the lawns within BLADE_REACH (not the desert: its cover is bunchgrass and shrubs)
             if (!desert && BLADE_REACH[this.qualityKey]) {
-              const isG = (x, z) => { const g = GRASS[c.landAt(x, z)] || 0; return g && !c.onRoad(x, z, .9) && !c.waterNear(x, z) && !this.snowedAt(x, z) && !dressed(x, z) ? g : 0; };
+              // (blade height by the land: a mown park or city lawn short, yards a little longer, pasture long — the Great Lawn
+              //  had read as an unmown meadow, 6 Dec)
+              const BLADE_H = { 1: this.rural ? .8 : .5, 8: .65, 11: 1.15 }, bo = { d: 0, h: 1 };
+              const isG = (x, z) => { const k = c.landAt(x, z), g = GRASS[k] || 0; if (!g || c.onRoad(x, z, .9) || c.waterNear(x, z) || this.snowedAt(x, z) || dressed(x, z)) return 0; bo.d = g; bo.h = BLADE_H[k] ?? 1; return bo; };
               this.bladeField = new GroundCover({ parent: this.scene, material: bladeMaterial(c.treeTime || { value: 0 }), geometry: bladeClumpGeometry(), name: 'Grass blades',
                 radius: BLADE_REACH[this.qualityKey], density: 12, depthSort: false, isGrass: isG, heightAt: (x, z) => this.surfaceH(x, z) });
               this.bladeField.mesh.renderOrder = 0;
