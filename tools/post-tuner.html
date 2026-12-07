@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Post-effects tuner</title>
+<style>
+/* [user 7 Dec] The post-effects tuner: a map live on the right (the previews, same origin), every post effect's level on
+   the left, laid over the map's own look through globalThis.BF_POST_TUNE (post.js PostFX.render). Nothing is saved:
+   Copy JSON takes what you changed. Open it from the branch: raw.githack.com/mattserrao/bikefree/<branch>/tools/post-tuner.html */
+:root{--bg:#111416;--panel:#191d20;--line:#2a3035;--ink:#e8ecef;--dim:#93a0a8;--acc:#ff7a1a;--chg:#ffd27a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;display:grid;grid-template-columns:360px minmax(0,1fr);overflow:hidden}
+aside{background:var(--panel);border-right:1px solid var(--line);overflow-y:auto;padding:14px 16px 40px}
+main{position:relative}
+iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
+h1{font-size:17px;margin:0 0 10px}
+h2{font-size:13px;color:var(--dim);font-weight:600;margin:18px 0 6px;padding-top:12px;border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:118px minmax(0,1fr) 58px 22px;gap:8px;align-items:center;min-height:30px}
+.row label{color:var(--dim);font-size:13px}
+.row.chg label{color:var(--chg)}
+.row output{font-variant-numeric:tabular-nums;text-align:right;font-size:12.5px}
+input[type=range]{width:100%;accent-color:var(--acc)}
+button,select{font:inherit;color:var(--ink);background:#22282c;border:1px solid var(--line);border-radius:6px;padding:7px 10px;cursor:pointer}
+button:hover,select:hover{border-color:#44505a}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.reset{padding:0;width:22px;height:22px;font-size:12px;line-height:1;border-radius:4px;visibility:hidden}
+.row.chg .reset{visibility:visible}
+.pick{display:grid;grid-template-columns:minmax(0,1fr) 108px;gap:8px;margin-bottom:8px}
+.pick select{width:100%}
+.toggles{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}
+.toggles label{display:flex;gap:8px;align-items:center;min-height:30px;color:var(--dim)}
+.toggles input{accent-color:var(--acc);width:16px;height:16px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.bar button.primary{background:var(--acc);border-color:var(--acc);color:#111;font-weight:600}
+textarea{width:100%;height:150px;margin-top:10px;background:#0d1012;color:var(--ink);border:1px solid var(--line);border-radius:6px;font:12px/1.4 ui-monospace,Menlo,monospace;padding:8px}
+#status{font-size:12.5px;color:var(--dim);margin:4px 0 0;min-height:18px}
+@media(max-width:760px){body{grid-template-columns:1fr;grid-template-rows:45vh minmax(0,1fr);overflow:auto}main{grid-row:1}aside{grid-row:2;border-right:0}}
+</style>
+</head>
+<body>
+<aside>
+  <h1>Post-effects tuner</h1>
+  <div class="pick"><select id="map" aria-label="Map"></select><select id="quality" aria-label="Quality"><option value="balanced">Balanced</option><option value="high">High</option></select></div>
+  <div class="pick"><select id="time" aria-label="Time of day"><option value="">Map's own time</option><option>morning</option><option>midday</option><option>afternoon</option><option>golden</option><option>night</option></select><button id="reload">Reload map</button></div>
+  <p id="status">Loading…</p>
+  <div id="controls"></div>
+  <h2>Passes off</h2>
+  <div class="toggles" id="toggles"></div>
+  <div class="bar"><button class="primary" id="copy">Copy JSON</button><button id="resetAll">Reset all to map</button></div>
+  <textarea id="json" readonly aria-label="Changed values as JSON"></textarea>
+</aside>
+<main><iframe id="view" title="Map preview"></iframe></main>
+<script>
+{
+  // the fixed views (tools/visual_bench.mjs VIEWS): graph maps by a spot, route maps by their scene's preview spot
+  const VIEWS = [
+    ['Pittsburgh — the Point', 'graph', { graph: 'routes/cities/pgh.json', lat: 40.4413, lon: -80.0105 }],
+    ['CNY — the canal', 'graph', { graph: 'routes/cities/cny.json', lat: 43.0496, lon: -76.2975 }],
+    ['Skaneateles — village', 'graph', { graph: 'routes/cities/skan.json', lat: 42.9471, lon: -76.4291 }],
+    ['NYC — Central Park', 'graph', { graph: 'routes/cities/nyc.json', lat: 40.7743, lon: -73.9708 }],
+    ['Out West — Kanab', 'graph', { graph: 'routes/cities/outwest.json', lat: 37.0475, lon: -112.5263 }],
+    ['Long Valley — the lock', 'graph', { graph: 'routes/cities/longvalley.json', lat: 44.32919, lon: -3.46792, at: 2994 }],
+    ['Endless', 'endless', { seed: 'farm', at: 800 }],
+    ["Alpe d'Huez", 'scene', { park: 'alpedhuez' }],
+    ['Big Sur', 'scene', { park: 'bigsur' }],
+    ['Hetch Hetchy', 'scene', { park: 'hetchhetchy' }],
+    ['Going-to-the-Sun', 'scene', { park: 'goingtothesun' }],
+    ['Osnabrück', 'scene', { park: 'osnabrueck' }],
+  ];
+  // every control: [group, key, label, min, max, step, read(post) → the map's value, write(tune, v)]
+  const G = (k) => [(p) => p.grade?.[k], (t, v) => ((t.grade ||= {})[k] = v)];
+  const O = (o, k, d) => [(p) => p[o]?.[k] ?? d, (t, v) => ((t[o === 'atmo' ? 'air' : o] ||= {})[k] = v)];
+  const CONTROLS = [
+    ['Lighting', 'bloom', 'Bloom', 0, .25, .005, ...G('bloom')],
+    ['Lighting', 'ao', 'AO strength', 0, 2, .05, ...O('ao', 'strength', 0)],
+    ['Lighting', 'aoR', 'AO radius (m)', .2, 4, .05, ...O('ao', 'radiusM', 1)],
+    ['Lighting', 'contact', 'Contact shadows', 0, 1.5, .05, ...O('contact', 'strength', 0)],
+    ['Lighting', 'contactL', 'Contact length (m)', .1, 2, .05, ...O('contact', 'lengthM', .5)],
+    ['Lighting', 'air', 'Haze strength', 0, 1.5, .05, ...O('atmo', 'strength', .65)],
+    ['Lighting', 'airD', 'Haze density', 0, .0015, .00001, ...O('atmo', 'density', 4.5e-4)],
+    ['Lighting', 'airH', 'Haze height (m)', 40, 3000, 10, (p) => 1 / (p.atmo?.falloff || 1 / 220), (t, v) => ((t.air ||= {}).falloff = 1 / v)],
+    ['Lighting', 'shafts', 'Sun shafts', 0, 2, .05, ...O('atmo', 'shafts', .75)],
+    ['Lighting', 'flare', 'Lens flare', 0, 3, .05, ...O('atmo', 'flare', 1)],
+    ['Lens', 'dof', 'Depth of field', 0, 1.5, .05, (p) => p.grade?.dof ?? 1, (t, v) => ((t.grade ||= {}).dof = v)],
+    ['Lens', 'dofS', 'DOF starts (m)', 10, 800, 5, (p) => p.grade?.dofStart ?? 150, (t, v) => ((t.grade ||= {}).dofStart = v)],
+    ['Lens', 'dofF', 'DOF full (m)', 100, 4000, 25, (p) => p.grade?.dofFull ?? 1200, (t, v) => ((t.grade ||= {}).dofFull = v)],
+    ['Lens', 'vignette', 'Vignette', 0, .8, .01, ...G('vignette')],
+    ['Lens', 'fringe', 'Colour fringe', 0, .008, .0001, ...G('fringe')],
+    ['Lens', 'grain', 'Film grain', 0, .1, .002, ...G('grain')],
+    ['Lens', 'sharpen', 'Sharpening', 0, 1, .01, () => .28, (t, v) => (t.sharpen = v)],
+    ['Colour grade', 'exposure', 'Exposure', .4, 2.5, .01, ...G('exposure')],
+    ['Colour grade', 'contrast', 'Contrast', .7, 1.5, .01, ...G('contrast')],
+    ['Colour grade', 'saturation', 'Saturation', .4, 1.6, .01, ...G('saturation')],
+    ['Colour grade', 'temperature', 'Temperature', -.6, .6, .01, ...G('temperature')],
+    ['Colour grade', 'tint', 'Tint', -.6, .6, .01, ...G('tint')],
+    ['Colour grade', 'split', 'Split toning', 0, 1, .01, ...G('split')],
+  ];
+  const OFFS = [['taa', 'TAA'], ['ao', 'Ambient occlusion'], ['contact', 'Contact shadows'], ['air', 'Haze / air'], ['dof', 'Depth of field']];
+  const $ = (id) => document.getElementById(id), view = $('view');
+  const base = {}, cur = {}, off = {};
+  let autoExpo = true, post = null;
+
+  $('map').innerHTML = VIEWS.map((v, i) => `<option value="${i}">${v[0]}</option>`).join('');
+  try { $('map').value = localStorage.getItem('bfTunerMap') || '5'; $('quality').value = localStorage.getItem('bfTunerQ') || 'high'; } catch {}
+
+  // the controls
+  let html = '', last = '';
+  for (const [grp, key, label, mn, mx, st] of CONTROLS) {
+    if (grp !== last) { html += `<h2>${grp}</h2>`; last = grp; }
+    html += `<div class="row" id="r-${key}"><label for="c-${key}">${label}</label><input type="range" id="c-${key}" min="${mn}" max="${mx}" step="${st}"><output id="o-${key}"></output><button class="reset" data-k="${key}" title="Back to the map's value" aria-label="Reset ${label}">↺</button></div>`;
+    if (key === 'exposure') html += `<div class="row"><label for="c-autoexpo">Auto-exposure</label><input type="checkbox" id="c-autoexpo" checked style="justify-self:start;accent-color:var(--acc);width:16px;height:16px"><span></span><span></span></div>`;
+  }
+  $('controls').innerHTML = html;
+  $('toggles').innerHTML = OFFS.map(([k, l]) => `<label><input type="checkbox" id="off-${k}">${l}</label>`).join('');
+
+  const fmt = (v, st) => { const d = st >= 1 ? 0 : Math.min(5, Math.max(0, -Math.floor(Math.log10(st)))); return (+v).toFixed(d); };
+  const changed = (k) => cur[k] != null && base[k] != null && Math.abs(cur[k] - base[k]) > 1e-9;
+
+  function tune() {
+    const t = {};
+    for (const c of CONTROLS) if (changed(c[1])) c[7](t, cur[c[1]]);
+    if (!autoExpo) t.autoExposure = false;
+    const o = Object.fromEntries(OFFS.filter(([k]) => off[k]).map(([k]) => [k, true]));
+    if (Object.keys(o).length) t.off = o;
+    return t;
+  }
+  function apply() {
+    const t = tune(), w = view.contentWindow;
+    if (w) w.BF_POST_TUNE = Object.keys(t).length ? t : null;
+    $('json').value = Object.keys(t).length ? JSON.stringify(t, null, 2) : '{}  (nothing changed: the map\'s own look)';
+    for (const c of CONTROLS) $('r-' + c[1]).classList.toggle('chg', changed(c[1]));
+  }
+  function show(k) { const c = CONTROLS.find((x) => x[1] === k); $('c-' + k).value = cur[k]; $('o-' + k).textContent = fmt(cur[k], c[5]); }
+
+  for (const c of CONTROLS) {
+    $('c-' + c[1]).addEventListener('input', (e) => { cur[c[1]] = +e.target.value; $('o-' + c[1]).textContent = fmt(cur[c[1]], c[5]); apply(); });
+  }
+  $('controls').addEventListener('click', (e) => { const k = e.target.closest('.reset')?.dataset.k; if (k) { cur[k] = base[k]; show(k); apply(); } });
+  $('c-autoexpo').addEventListener('change', (e) => { autoExpo = e.target.checked; apply(); });
+  for (const [k] of OFFS) $('off-' + k).addEventListener('change', (e) => { off[k] = e.target.checked; apply(); });
+  $('resetAll').addEventListener('click', () => { for (const c of CONTROLS) { cur[c[1]] = base[c[1]]; show(c[1]); } autoExpo = true; $('c-autoexpo').checked = true; for (const [k] of OFFS) { off[k] = false; $('off-' + k).checked = false; } apply(); });
+  $('copy').addEventListener('click', async () => {
+    const txt = JSON.stringify(tune(), null, 2);
+    try { await navigator.clipboard.writeText(txt); $('status').textContent = 'Copied the changed values.'; }
+    catch { $('json').select(); $('status').textContent = 'Copy blocked here: the values are selected in the box, copy them from there.'; }
+  });
+
+  // the map: loaded in the frame; its post stack read once it exists, for the map's own values
+  function load() {
+    const [, kind, p] = VIEWS[+$('map').value], q = $('quality').value, time = $('time').value;
+    try { localStorage.setItem('bfTunerMap', $('map').value); localStorage.setItem('bfTunerQ', q); } catch {}
+    const args = new URLSearchParams({ ...p, quality: q, ...(time ? { time } : {}) });
+    const page = kind === 'graph' ? 'pgh-preview.html' : kind === 'scene' ? 'world-preview.html' : 'endless-preview.html';
+    if (kind === 'scene') args.set('clean', '1');
+    post = null; $('status').textContent = `Loading ${VIEWS[+$('map').value][0]} (${q})…`;
+    for (const el of document.querySelectorAll('#controls input')) el.disabled = true;
+    view.src = `${page}?${args}`;
+    const t0 = performance.now();
+    const poll = setInterval(() => {
+      let w = null; try { w = view.contentWindow; } catch {}
+      const P = w?.bfWorld?.post;
+      if (P && P.grade) {
+        clearInterval(poll); post = P;
+        for (const c of CONTROLS) { const v = c[6](P); base[c[1]] = cur[c[1]] = v ?? +$('c-' + c[1]).min; show(c[1]); }
+        for (const el of document.querySelectorAll('#controls input')) el.disabled = false;
+        $('status').textContent = `${VIEWS[+$('map').value][0]} · ${q} · ${Math.round((performance.now() - t0) / 1000)} s to load. Sliders start at the map's own values.`;
+        apply();
+      } else if (performance.now() - t0 > 240000) { clearInterval(poll); $('status').textContent = 'The map has not started its post effects (still loading, or Phone quality). Try Reload map.'; }
+      else if (w?.bfWorld && !w.bfWorld.post && performance.now() - t0 > 8000) $('status').textContent = `Loading ${VIEWS[+$('map').value][0]} (${q})… (building the world)`;
+    }, 500);
+    view.dataset.poll = poll;
+  }
+  $('reload').addEventListener('click', () => { clearInterval(+view.dataset.poll); load(); });
+  for (const id of ['map', 'quality', 'time']) $(id).addEventListener('change', () => { clearInterval(+view.dataset.poll); load(); });
+  load();
+}
+</script>
+</body>
+</html>

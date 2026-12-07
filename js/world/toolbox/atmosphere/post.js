@@ -24,8 +24,8 @@ import * as THREE from '../../../../vendor/three.js';
 
 /** Per tier: AO resolution and taps, contact-shadow steps, shaft taps, bloom levels. Phone ('low') draws no post. */
 export const POST_TIERS = {
-  balanced: { aoScale: .5, aoSlices: 2, aoSteps: 4, contactSteps: 6, shaftTaps: 16, bloomLevels: 5, dofTaps: 12, dofRadius: 5 },
-  high: { aoScale: 1, aoSlices: 2, aoSteps: 6, contactSteps: 10, shaftTaps: 24, bloomLevels: 6, dofTaps: 20, dofRadius: 6 },
+  balanced: { aoScale: .25, aoSlices: 2, aoSteps: 4, contactSteps: 6, shaftTaps: 16, bloomLevels: 5, dofTaps: 12, dofRadius: 5 },
+  high: { aoScale: .5, aoSlices: 2, aoSteps: 6, contactSteps: 10, shaftTaps: 24, bloomLevels: 6, dofTaps: 20, dofRadius: 6 },
 };
 /** Kept for the worlds' old call sites: the finish pass's sharpening strength. */
 export const SHARPEN = .28;
@@ -588,7 +588,25 @@ export class PostFX {
 
   // ------------------------------------------------------------------- the frame
   /** opts: { bloom?, exposure?, sharpen?, autoExposure? } — overrides on the grade for this frame. */
+  /**
+   * [user 7 Dec: the post-effects tuner, tools/post-tuner.html] `globalThis.BF_POST_TUNE`, when set, laid over the map's
+   * own look for this frame: { grade: {…GRADES fields, dof, dofStart, dofFull}, ao: { strength, radiusM },
+   * contact: { strength, lengthM }, air: { strength, density, falloff, farM, shafts, flare }, sharpen, autoExposure,
+   * off: { taa, ao, contact, air, dof } }. Nothing is kept: clear it and the map's look is back. Normal rides never set it.
+   */
   render(scene, camera, opts = {}) {
+    const TU = globalThis.BF_POST_TUNE;
+    if (!TU) return this._render(scene, camera, opts);
+    const keep = [this.grade, this.ao, this.contact, this.atmo];
+    if (TU.grade) this.grade = { ...this.grade, ...TU.grade };
+    if (TU.ao) this.ao = { ...(this.ao || {}), ...TU.ao };
+    if (TU.contact) this.contact = { ...(this.contact || {}), ...TU.contact };
+    if (TU.air && this.atmo) this.atmo = { ...this.atmo, ...TU.air };
+    const o = { ...opts }; if (TU.sharpen != null) o.sharpen = TU.sharpen; if (TU.autoExposure != null) o.autoExposure = TU.autoExposure;
+    try { return this._render(scene, camera, o); } finally { [this.grade, this.ao, this.contact, this.atmo] = keep; }
+  }
+
+  _render(scene, camera, opts = {}) {
     const r = this.renderer, [W, H] = this._size, g = this.grade;
     camera.updateMatrixWorld();
     const jump = !this._hasPrev || this._prevPos.distanceTo(camera.position) > 30;
@@ -620,7 +638,7 @@ export class PostFX {
     // 2. GTAO + contact shadows
     const sunW = this.atmo?.sunDir || this._sunW;
     let aoT = null;
-    const off = globalThis.BF_POST_OFF || {};   // (look review: { ao, contact, air, taa, dof } switched off by hand)
+    const off = { ...(globalThis.BF_POST_OFF || {}), ...(globalThis.BF_POST_TUNE?.off || {}) };   // (look review: { ao, contact, air, taa, dof } switched off by hand)
     if ((this.ao && !off.ao) || (this.contact && !off.contact)) {
       const s = this.T.aoScale; aoT = this._rt('aoT', W * s, H * s, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
       const u = this.aoMat.uniforms; this._depthU(u, target, camera, W, H);
