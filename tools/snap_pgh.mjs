@@ -72,6 +72,14 @@ for (const spec of args) {
   await page.goto(`${base}/tools/pgh-preview.html?${new URLSearchParams({ ...Object.fromEntries(new URLSearchParams(process.env.SNAP_QUERY || '')), graph, lat, lon, dir: dir || '+', at: at || 40, time, quality, ...(qc ? { qc: 1 } : {}), ...(tone ? { tone } : {}) })}`);
   await page.waitForFunction(() => window.bfWorld && window.bfWorld.readiness().ready, null, { timeout: +(process.env.SNAP_WAIT || 240000), polling: 500 })
     .catch(async (e) => { console.log('  not ready:', await page.evaluate(() => JSON.stringify([window.bfWorld?._frames, window.bfWorld?._nearTiles?.length, window.bfWorld?.tiles?.size, window.bfWorld?.readiness?.()?.steps?.map((s) => s.p)])).catch(() => '?'), errors.slice(0, 3)); throw e; });
+  // ([open items, 6 Dec] the city round the camera built in full before the still: its sectors load asynchronously, so a
+  //  still taken while some were in flight caught a few tiles fewer — SKAN High read 179–281 draw calls run to run)
+  await page.waitForFunction(() => {
+    const w = window.bfWorld, c = w.camera.position;
+    for (let k = 0; k < 20; k++) { w._stream(c.x, c.z, 50); w.city?.stream(c.x, c.z, 50); }
+    const loading = w.city?.sectors ? [...w.city.sectors.values()].some((s) => s.state !== 'ready' && s.state !== 'failed' && s.state !== undefined && s.state !== 'idle') : false;
+    return !w._queued && !w.city?.queued && !loading;
+  }, null, { timeout: +(process.env.SNAP_WAIT || 240000), polling: 500 }).catch(() => console.log('  (the city was still streaming at the still)'));
   const stats = await page.evaluate(([view, cam, pre, frozen]) => {
     const w = window.bfWorld;
     w.stop();

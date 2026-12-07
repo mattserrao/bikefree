@@ -72,6 +72,8 @@ const vnoise = (x, z) => {
   const a = H(i, j), b = H(i + 1, j), c = H(i, j + 1), d = H(i + 1, j + 1), fu = f(u), fv = f(v);
   return a + (b - a) * fu + (c - a) * fv + (a - b - c + d) * fu * fv;
 };   // the verges' grass and brush: built within, dropped beyond (m from a tile's edge)
+/** [open items, 6 Dec] how far a tile's small detail is drawn (m, the camera to the tile's edge — city.js lods()). */
+const DETAIL_M = [[/^Driveways /, 450], [/^Wires /, 550], [/^Ditches /, 550], [/^Lamps /, 650], [/^Parked cars far /, 800], [/^Street furniture /, 1000]];
 const REACH = { low: { near: 1300, far: 1800, trees: 0.6, treeNear: 450 }, balanced: { near: 2300, far: 3100, trees: 1, treeNear: 750 }, high: { near: 2300, far: 3100, trees: 1.2, treeNear: 900 }, ultra: { near: 2600, far: 3500, trees: 1.4, treeNear: 1100 } };
 const CAR_HI = 40;              // m: parked cars at the kit's hi LOD within this of the camera (each car by its own distance)
 const CAR_LO = 150;             // m: the lo LOD within this, the far LOD beyond
@@ -710,6 +712,13 @@ export class GraphCity {
     this.host.group.add(mesh);
     t.meshes.push({ m: mesh, parent: this.host.group });
     if (lod === 'near') t.near.push(mesh); else if (lod === 'far') t.far.push(mesh);
+    else {
+      // [open items, 6 Dec] a tile's small detail drawn only so far (the bake keeps it): with every tile out to the
+      // 2.3 km reach built, SKAN's village drew ~520 calls on High, ~250 of them driveways, wires, ditches, lamps, far
+      // parked cars and street furniture a few pixels across
+      const k = DETAIL_M.find(([re]) => re.test(mesh.name));
+      if (k && mesh.userData.lodM == null) { mesh.userData.lodM = k[1]; t.near.push(mesh); }
+    }
   }
 
   /** LOD: detailed trees and cars near the camera, crowns and plain cars beyond; the kit's near detail. */

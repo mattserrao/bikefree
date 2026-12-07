@@ -395,7 +395,7 @@ Map-owned modules (built for one map; their pieces are still usable through thei
 | `atmosphere/environment.js` | `SKY_SH` `SKY_SH_GLSL` `SkyEnvironment` | Toolbox: the sky as environment light (fidelity plan, step 4). The world's own sky dome (sky-dome.js: its gradient, |
 | `atmosphere/haze.js` | `HAZE` `AERIAL` `AERIAL_COLOR` `installHaze` | Valley haze: the scene's distance fog gains a height term, so the air thickens low in the valleys and |
 | `atmosphere/look.js` | `LOOKS` `Look` | Cartoon look (lean cartoon style guide, 16 Nov 2026; direction chosen: gentle, midday). |
-| `atmosphere/post.js` | `POST_TIERS` `SHARPEN` `GRADES` `gradeFor` `buildGradeLUT` `PostFX` | The frame pipeline (visual rework, 6 Dec 2026): one quality post stack for every map, paid for by what the rework |
+| `atmosphere/post.js` | `POST_TIERS` `SHARPEN` `GRADES` `gradeFor` `buildGradeLUT` `velocityMaterial` … | The frame pipeline (visual rework, 6 Dec 2026): one quality post stack for every map, paid for by what the rework |
 | `atmosphere/reflect-probe.js` | `REFLECT` `REFLECT_GLSL` `ReflectProbe` `reflectOff` | Reflections (visual rework, 6 Dec 2026): water, lakes and the wet road reflect a small cube capture of the world round |
 | `atmosphere/sky-dome.js` | `SKY_REFLECT` `SKY_GLSL` `makeSkyDome` | A sky for the graph worlds and Endless (and, through SKY_GLSL, the route scenes' sky effect): a dome that follows the camera, its colour running from the |
 | `atmosphere/sun-curve.js` | `DAY` `RIDE_DAY` `dayAt` `FREE_CYCLE_S` `rideFraction` | Toolbox: the sun along a day (Long Valley plan, P2; user, 1 Dec 2026: "Live sun tied to distance … every ride runs |
