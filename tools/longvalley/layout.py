@@ -271,7 +271,12 @@ PIC_ROADS = [
 # the snow cover's box: graph-world.js profile.snow)
 PIC_MASSIF = [(4600, 6600), (9000, 6300), (12600, 6300), (14500, 8000), (14500, 9500), (4600, 9500)]
 
-ROADS = LOOP + SHORTCUTS + TOWN + RING + KERBRUME + PIC_ROADS
+# Île de Braise (7 Dec): the volcanic island off the headland — its viaduct, ring road, climb and crest loop
+# (tools/longvalley/island.py: one place for the island's shape and roads)
+import island as _ISL   # (tools/longvalley is on the path wherever layout is imported)
+ISLAND_ROADS = _ISL.ROADS
+
+ROADS = LOOP + SHORTCUTS + TOWN + RING + KERBRUME + PIC_ROADS + ISLAND_ROADS
 
 
 def catmull(pts, step=5.0):

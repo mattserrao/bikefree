@@ -28,6 +28,7 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 import layout as LY
+import island as ISL
 
 
 CACHE = os.path.join(ROOT, 'tools', '.cache')
@@ -103,6 +104,11 @@ SEA_POLY = [(-3500, 9500), (300, 9500), (200, 6000), (110, 4300), (250, 3700), (
             (2900, -3720), (3350, -3720), (3700, -3850), (4400, -4900), (5200, -6400), (5900, -9500), (-3500, -9500)]
 
 
+def sea_mask():
+    """The sea: the coast's polygon, less Île de Braise (7 Dec)."""
+    return poly_mask(SEA_POLY) & (ISL.rho(XX, YY) >= 1.0)
+
+
 def road_samples():
     """Every road's samples: (x, y, z, kind flags) with bridges' and tunnels' samples marked."""
     rows, decks, tunnels = [], [], []
@@ -150,7 +156,7 @@ def membrane(fixed, values, init, iters=(2500, 400)):
 def landforms():
     n1 = fbm(6, 6000, 0.5, 11); n2 = fbm(5, 1500, 0.55, 12); ridged = 1 - np.abs(fbm(5, 2500, 0.5, 13))
     S, decks, tunnels = road_samples()
-    sea = poly_mask(SEA_POLY)
+    sea = sea_mask()
     dsea = ndimage.distance_transform_edt(~sea) * CELL
     fixed = np.zeros((NY, NX), bool); vals = np.zeros((NY, NX))
     # the roads (not their bridges and tunnels: the ground runs on under and over those)
@@ -216,6 +222,11 @@ def landforms():
     face = cliffy & ~sea & (dsea < 40)
     H = np.where(face, np.minimum(H, -4 + (H + 4) * smoothstep(6, 38, dsea)), H)
     H = np.where(sea, np.minimum(H, -6 - 0.02 * ndimage.distance_transform_edt(sea) * CELL).clip(-60, None), H)
+    # Île de Braise (7 Dec): its own ground — the shelf, the cone, the crater — with a little texture on the flanks
+    # (the roads are fitted onto it next, like everywhere else; outside it the sea floor as it was)
+    isl = ISL.rho(XX, YY)
+    Hi = ISL.height(XX, YY) + 2.5 * n2 * smoothstep(0, 40, ISL.cone_z(XX, YY))
+    H = np.where(isl < 1.0, Hi, np.where(isl < 1.2, np.minimum(H, -6.0) * smoothstep(1.0, 1.2, isl) + -6.0 * (1 - smoothstep(1.0, 1.2, isl)), H))   # (the shore shelves off under the water)
     return H, n2, sea, dsea, S, decks, tunnels, droad
 
 
@@ -373,6 +384,10 @@ def landcover(G, sea, dsea, S):
     #  here drew as a 20 m checker under the snow)
     L[pmk & (L == 60) & (G < 1050 + 90 * n)] = 10
     L[pmk & (L == 60)] = 30
+    # Île de Braise (7 Dec): bare ash and lava (the ground shader's volcanic option draws them), heath in the shelf's hollows
+    isl = ISL.rho(XX, YY) < 1.0
+    L[isl] = 60
+    L[isl & (ISL.cone_z(XX, YY) < 1) & (n > 0.05)] = 30
     # towns
     for poly in TOWNS.values(): L[poly_mask(poly)] = 50
     L[sea] = 80
@@ -461,6 +476,9 @@ def buildings(S):
     along('Route des Vignes', 0.725, 0.79, 1, 8, (9, 15), 12, 'house', [2, 2])
     along('Route des Vignes', 0.725, 0.79, -1, 9, (10, 16), 12, 'house', [1, 2])
     out.append({'ring': rect(5560, -3010, 30, 16, math.radians(-15)), 'tags': {'building': 'industrial', 'name': 'Cave des Brumes', 'building:levels': '2'}})
+    # Port-Braise (7 Dec): a few dark-stone houses round the viaduct's foot on Île de Braise
+    along('Route de Braise (nord)', 0.84, 0.97, 1, 8, (9, 14), 10, 'house', [1, 2, 2])
+    along('Route de Braise (est)', 0.02, 0.12, 1, 8, (9, 14), 10, 'house', [1, 2])
     # Kerbrume (5 Dec; terraces 7 Dec — tools/longvalley/kerbrume_rows.py, user: "houses are sunk below road level",
     # "corners are sharp with disconnected pieces"): the corner houses at every junction and bend first, then the rows
     # shoulder to shoulder, fronts on the sidewalks' back edges — the boulevard's terraces (three and four storeys), the
@@ -683,6 +701,7 @@ def build_grid():
     G = gorges(G, n2)
     G, pools, chan = waters(G, sea)
     build_grid.free = smoothstep(30, 140, roads.d_onroad) * (~sea) * (np.hypot((XX - LY.LAKE['c'][0]) / LY.LAKE['a'], (YY - LY.LAKE['c'][1]) / LY.LAKE['b']) > 1.5)
+    build_grid.free *= ISL.rho(XX, YY) > 1.15   # (Île de Braise keeps its drawn cone and crater: Blender's smoothing would round them off)
     build_grid.relief = build_grid.free * smoothstep(500, 1400, dsea) * smoothstep(120, 300, roads.d_onroad)   # (the swells inland only: the coast stays open to the sea)
     return G, sea, dsea, S, pools, chan
 
@@ -693,7 +712,7 @@ def main():
         z = np.load(os.path.join(OUT, 'terrain-sculpted.npz'))
         G = z['G'].astype(np.float64)
         S, _, _ = road_samples()
-        sea = poly_mask(SEA_POLY); dsea = ndimage.distance_transform_edt(~sea) * CELL
+        sea = sea_mask(); dsea = ndimage.distance_transform_edt(~sea) * CELL
         _, pools, chan = waters(G.copy(), sea)
     else:
         G, sea, dsea, S, pools, chan = build_grid()

@@ -416,7 +416,7 @@ export class GraphWorld {
     this.mats = {
       road: sideMaterial(this.qualityKey === 'low'),
       paint: this.profile.roads === 'worn' ? wornPaintMaterial() : litMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }, 'paint'),
-      ground: groundMaterial(this.qualityKey === 'low', this.profile.ground === 'upstate', !!this.profile.softCover, this.profile.ground === 'desert', this.profile.lean?.ground !== false, this._snowCfg()),
+      ground: groundMaterial(this.qualityKey === 'low', this.profile.ground === 'upstate', !!this.profile.softCover, this.profile.ground === 'desert', this.profile.lean?.ground !== false, this._snowCfg(), this._volcCfg()),
       roadSurface: roadSurfaceMaterial(this.qualityKey === 'low', this.profile.roads === 'worn', false, this._snowCfg()),
       spill: roadSurfaceMaterial(this.qualityKey === 'low', this.profile.roads === 'worn', true, this._snowCfg()),
       water: litMaterial({ color: '#4f7f97', transparent: true, opacity: 0.92 }, 'water'),
@@ -984,6 +984,29 @@ export class GraphWorld {
     return { lineM: S.lineM, fullM: S.fullM, rockM: S.rockM ?? S.lineM - 150, box: [Math.min(a.x, b.x), Math.min(a.z, b.z), Math.max(a.x, b.x), Math.max(a.z, b.z)] };
   }
 
+  /** [7 Dec, Long Valley's Île de Braise] profile.volcanic { c: [lat, lon], a, b (half axes, m), rot (rad, anticlockwise from
+   *  east), cone: [lat, lon], rimM, footM } → the ground's volcanic option in local metres (its axes found by projecting
+   *  points along them, so the frame's handedness takes care of itself). */
+  _volcCfg() {
+    const V = this.profile.volcanic; if (!V) return null;
+    const kx = 111320 * Math.cos(V.c[0] * Math.PI / 180), ky = 110540;
+    const at = (lat, lon) => this.proj.toLocal(lat, lon);
+    const c = at(V.c[0], V.c[1]);
+    const along = (ang, m) => at(V.c[0] + Math.sin(ang) * m / ky, V.c[1] + Math.cos(ang) * m / kx);
+    const p1 = along(V.rot, 100), p2 = along(V.rot + Math.PI / 2, 100);
+    const u1 = [(p1.x - c.x) / 100, (p1.z - c.z) / 100], u2 = [(p2.x - c.x) / 100, (p2.z - c.z) / 100];
+    const k = at(V.cone[0], V.cone[1]);
+    return { c: [c.x, c.z], ab: [V.a, V.b], ax: [...u1, ...u2], cone: [k.x, k.z, V.rimM, V.footM] };
+  }
+
+  /** [7 Dec] On Île de Braise (profile.volcanic's ellipse): no grass tufts or verge grass on the ash and the lava. */
+  volcanicAt(x, z) {
+    const V = this._volcC ??= (this._volcCfg() || false); if (!V) return false;
+    const dx = x - V.c[0], dz = z - V.c[1];
+    const u = (dx * V.ax[0] + dz * V.ax[1]) / V.ab[0], v = (dx * V.ax[2] + dz * V.ax[3]) / V.ab[1];
+    return u * u + v * v < 1.02;
+  }
+
   /** [5 Dec] Under the snow (profile.snow's box, above its line less 20 m): no grass tufts, verge grass or ditch there. */
   snowedAt(x, z, h = null) {
     const S = this._snowC ??= (this._snowCfg() || false); if (!S) return false;
@@ -1247,14 +1270,14 @@ export class GraphWorld {
             //  contact shading doesn't take a tuft's back card for a crease: ground-cover.js)
             const mat = grassMaterial(this.renderer, c.treeTime || { value: 0 }, this.qualityKey !== 'low'); mat.depthWrite = false; mat.side = THREE.FrontSide;
             this.groundCover = new GroundCover({ parent: this.scene, material: mat, radius: GRASS_REACH[this.qualityKey] ?? GRASS_REACH.balanced, density: 3.2, fade: this.qualityKey === 'low' ? null : GRASS_FADE(GRASS_REACH[this.qualityKey] ?? GRASS_REACH.balanced),
-              isGrass: desert ? ((o) => (x, z) => desertTuft(c, x, z, GRASS, o))({}) : (x, z) => { const g = GRASS[c.landAt(x, z)] || 0; return g && !c.onRoad(x, z, 1.2) && !c.waterNear(x, z) && !this.snowedAt(x, z) && !dressed(x, z) ? g : 0; },
+              isGrass: desert ? ((o) => (x, z) => desertTuft(c, x, z, GRASS, o))({}) : (x, z) => { const g = GRASS[c.landAt(x, z)] || 0; return g && !c.onRoad(x, z, 1.2) && !c.waterNear(x, z) && !this.snowedAt(x, z) && !this.volcanicAt(x, z) && !dressed(x, z) ? g : 0; },
               heightAt: (x, z) => this.surfaceH(x, z), tint: desert ? [1.45, 1.12, 1.05] : null });
             // [fidelity 2, item 6] real blades on the lawns within BLADE_REACH (not the desert: its cover is bunchgrass and shrubs)
             if (!desert && BLADE_REACH[this.qualityKey]) {
               // (blade height by the land: a mown park or city lawn short, yards a little longer, pasture long — the Great Lawn
               //  had read as an unmown meadow, 6 Dec)
               const BLADE_H = { 1: this.rural ? .8 : .5, 8: .65, 11: 1.15 }, bo = { d: 0, h: 1 };
-              const isG = (x, z) => { const k = c.landAt(x, z), g = GRASS[k] || 0; if (!g || c.onRoad(x, z, .9) || c.waterNear(x, z) || this.snowedAt(x, z) || dressed(x, z)) return 0; bo.d = g; bo.h = BLADE_H[k] ?? 1; return bo; };
+              const isG = (x, z) => { const k = c.landAt(x, z), g = GRASS[k] || 0; if (!g || c.onRoad(x, z, .9) || c.waterNear(x, z) || this.snowedAt(x, z) || this.volcanicAt(x, z) || dressed(x, z)) return 0; bo.d = g; bo.h = BLADE_H[k] ?? 1; return bo; };
               this.bladeField = new GroundCover({ parent: this.scene, material: bladeMaterial(c.treeTime || { value: 0 }), geometry: bladeClumpGeometry(), farGeometry: bladeClumpGeometry(BLADES, 1, { every: 2, rings: 2, widen: 1.35 }), farFromM: BLADE_FAR_M, name: 'Grass blades',
                 radius: BLADE_REACH[this.qualityKey], density: 12, depthSort: false, fade: BLADE_FADE, isGrass: isG, heightAt: (x, z) => this.surfaceH(x, z) });
               this.bladeField.mesh.renderOrder = 0; if (this.bladeField.farMesh) this.bladeField.farMesh.renderOrder = 0;

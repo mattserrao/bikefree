@@ -1001,6 +1001,349 @@
      300
     ]
    }
+  },
+  {
+   "id": "lv-tour-braise",
+   "name": "Tour de Braise",
+   "tags": [
+    "flat",
+    "island",
+    "volcano",
+    "coast"
+   ],
+   "note": "Out to the volcano: from the Kerbrume line down the harbour front and under the headland on Rue du Port, over the sea on the Viaduc de Braise's arches, once round Île de Braise — the black-sand beach, the lava fields, the lava tube under the cone — and back the same way to a sprint on the boulevard",
+   "way": [
+    {
+     "near": [
+      44.3262801,
+      -3.4834569
+     ]
+    },
+    {
+     "near": [
+      44.3266872,
+      -3.495858
+     ],
+     "prefer": [
+      "Boulevard de la Brume"
+     ]
+    },
+    {
+     "near": [
+      44.30778,
+      -3.4992469
+     ],
+     "prefer": [
+      "Quai des Lanternes"
+     ],
+     "avoid": [
+      "Rue Haute",
+      "Rue de la Halle"
+     ]
+    },
+    {
+     "near": [
+      44.294934,
+      -3.504142
+     ],
+     "prefer": [
+      "Rue du Port"
+     ],
+     "avoid": [
+      "Lighthouse Road",
+      "Montée du Phare",
+      "Tour du Phare"
+     ]
+    },
+    {
+     "near": [
+      44.2863991,
+      -3.5116598
+     ],
+     "prefer": [
+      "Viaduc de Braise"
+     ]
+    },
+    {
+     "near": [
+      44.2784576,
+      -3.5102634
+     ],
+     "prefer": [
+      "Route de Braise (est)"
+     ]
+    },
+    {
+     "near": [
+      44.2830263,
+      -3.5273778
+     ],
+     "prefer": [
+      "Route de Braise (sud)"
+     ]
+    },
+    {
+     "near": [
+      44.2863991,
+      -3.5116598
+     ],
+     "prefer": [
+      "Route de Braise (nord)"
+     ]
+    },
+    {
+     "near": [
+      44.294934,
+      -3.504142
+     ],
+     "prefer": [
+      "Viaduc de Braise"
+     ]
+    },
+    {
+     "near": [
+      44.30778,
+      -3.4992469
+     ],
+     "prefer": [
+      "Rue du Port"
+     ],
+     "avoid": [
+      "Lighthouse Road",
+      "Montée du Phare",
+      "Tour du Phare",
+      "Corniche"
+     ]
+    },
+    {
+     "near": [
+      44.3266872,
+      -3.495858
+     ],
+     "prefer": [
+      "Quai des Lanternes"
+     ],
+     "avoid": [
+      "Rue Haute",
+      "Rue de la Halle",
+      "Chemin du Moulin",
+      "Chemin des Moulins",
+      "Pavé des Moulins",
+      "Rue du Faubourg",
+      "Rue de l'Écluse",
+      "Rue des Halles",
+      "Côte de la Ville-Close",
+      "Rue des Remparts",
+      "Rue Basse",
+      "Quai de la Brume",
+      "Pont Vieux"
+     ]
+    },
+    {
+     "near": [
+      44.3262801,
+      -3.4834569
+     ],
+     "prefer": [
+      "Boulevard de la Brume"
+     ],
+     "avoid": [
+      "Chemin du Moulin",
+      "Chemin des Moulins",
+      "Pavé des Moulins",
+      "Rue du Faubourg",
+      "Rue de l'Écluse",
+      "Rue des Halles",
+      "Côte de la Ville-Close",
+      "Rue des Remparts",
+      "Rue Basse",
+      "Quai de la Brume",
+      "Pont Vieux"
+     ]
+    }
+   ],
+   "outAndBack": true,
+   "sprint": {
+    "near": [
+     44.3262801,
+     -3.4834569
+    ],
+    "beforeM": 18,
+    "name": "Kerbrume",
+    "lengths": [
+     1000,
+     300
+    ]
+   }
+  },
+  {
+   "id": "lv-boucle-braise",
+   "name": "Boucle de Braise",
+   "tags": [
+    "flat",
+    "laps",
+    "short",
+    "island",
+    "volcano"
+   ],
+   "note": "Laps of Île de Braise from the viaduct's foot: the ring road round the volcano — the beach, the lava fields, the steam and the lava tube — lap after lap",
+   "way": [
+    {
+     "near": [
+      44.2863991,
+      -3.5116598
+     ]
+    },
+    {
+     "near": [
+      44.2784576,
+      -3.5102634
+     ],
+     "prefer": [
+      "Route de Braise (est)"
+     ]
+    },
+    {
+     "near": [
+      44.2830263,
+      -3.5273778
+     ],
+     "prefer": [
+      "Route de Braise (sud)"
+     ]
+    },
+    {
+     "near": [
+      44.2863991,
+      -3.5116598
+     ],
+     "prefer": [
+      "Route de Braise (nord)"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "lv-montee-cratere",
+   "name": "Montée du Cratère",
+   "tags": [
+    "climb",
+    "island",
+    "volcano",
+    "race"
+   ],
+   "note": "From the Kerbrume line out to Île de Braise over the viaduct, along the island's east shore, then up the cone on a steady spiral to the crater's edge and once round the crest above the lava lake to the finish",
+   "way": [
+    {
+     "near": [
+      44.3262801,
+      -3.4834569
+     ]
+    },
+    {
+     "near": [
+      44.3266872,
+      -3.495858
+     ],
+     "prefer": [
+      "Boulevard de la Brume"
+     ]
+    },
+    {
+     "near": [
+      44.30778,
+      -3.4992469
+     ],
+     "prefer": [
+      "Quai des Lanternes"
+     ],
+     "avoid": [
+      "Rue Haute",
+      "Rue de la Halle"
+     ]
+    },
+    {
+     "near": [
+      44.294934,
+      -3.504142
+     ],
+     "prefer": [
+      "Rue du Port"
+     ],
+     "avoid": [
+      "Lighthouse Road",
+      "Montée du Phare",
+      "Tour du Phare"
+     ]
+    },
+    {
+     "near": [
+      44.2863991,
+      -3.5116598
+     ],
+     "prefer": [
+      "Viaduc de Braise"
+     ]
+    },
+    {
+     "near": [
+      44.2784576,
+      -3.5102634
+     ],
+     "prefer": [
+      "Route de Braise (est)"
+     ]
+    },
+    {
+     "near": [
+      44.2781175,
+      -3.5204891
+     ],
+     "prefer": [
+      "Montée du Cratère"
+     ]
+    },
+    {
+     "near": [
+      44.2801402,
+      -3.519311
+     ],
+     "prefer": [
+      "Bord du Cratère (est)"
+     ]
+    },
+    {
+     "near": [
+      44.2798642,
+      -3.5223304
+     ],
+     "prefer": [
+      "Bord du Cratère (nord)"
+     ]
+    },
+    {
+     "near": [
+      44.2781175,
+      -3.5204891
+     ],
+     "prefer": [
+      "Bord du Cratère (ouest)"
+     ]
+    }
+   ],
+   "sprint": {
+    "near": [
+     44.2781175,
+     -3.5204891
+    ],
+    "beforeM": 0,
+    "name": "Le Cratère",
+    "lengths": [
+     1000,
+     300
+    ]
+   },
+   "open": true
   }
  ]
 }

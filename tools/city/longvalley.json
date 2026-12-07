@@ -18,6 +18,31 @@
     ],
     "near": [
      [
+      44.286399,
+      -3.51166,
+      450
+     ]
+    ],
+    "note": "Port-Braise (7 Dec): Île de Braise's hamlet — stone houses at the viaduct's foot",
+    "archetypes": {
+     "farmhouse": 1.0,
+     "village": 1.0,
+     "chalet": 0,
+     "block": 0
+    }
+   },
+   {
+    "preset": "hautes-alpes",
+    "kinds": [
+     "house",
+     "rowhouse",
+     "village-house",
+     "barn",
+     "shed",
+     "farmhouse-ny"
+    ],
+    "near": [
+     [
       44.359255,
       -3.443518,
       850
@@ -172,7 +197,23 @@
    ],
    "note": "Kerbrume (user, 7 Dec: \"houses are sunk below road level\"): a terrace's ground floor at its sidewalk's top (graph/kit-adapter.js)"
   },
-  "twoArmJoins": true
+  "twoArmJoins": true,
+  "volcanic": {
+   "c": [
+    44.2814547,
+    -3.5181999
+   ],
+   "a": 950.0,
+   "b": 800.0,
+   "rot": 0.3,
+   "cone": [
+    44.279374,
+    -3.5207102
+   ],
+   "rimM": 140.0,
+   "footM": 580.0,
+   "note": "Île de Braise (7 Dec; tools/longvalley/island.py): the ground shader's volcanic option — black sand, ash, basalt, lava tongues, the crater's lava lake"
+  }
  },
  "id": "longvalley",
  "name": "Long Valley",
@@ -248,7 +289,14 @@
   "Route des Granges",
   "Montée du Haut-Col",
   "Corniche des Neiges",
-  "Montée du Pic"
+  "Montée du Pic",
+  "Route de Braise (est)",
+  "Route de Braise (sud)",
+  "Route de Braise (nord)",
+  "Montée du Cratère",
+  "Bord du Cratère (est)",
+  "Bord du Cratère (nord)",
+  "Bord du Cratère (ouest)"
  ],
  "keepJointPairs": [
   [

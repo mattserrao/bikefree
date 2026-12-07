@@ -58,7 +58,7 @@
   ],
   "note": "A short circuit round the lighthouse's headland: down to the harbour, along Rue du Port under the headland and back up the finish ramp",
   "lengthM": 3550,
-  "climbM": 100
+  "climbM": 99
  },
  {
   "id": "lv-kerbrume-sprint",
@@ -149,5 +149,45 @@
   "note": "The flat one: from the Kerbrume line down to the harbour front, round Port Lantern's Rue Haute, then out along the canal towpath past the locks and over the aqueduct to the head basin, a U-turn, and back to a sprint on the boulevard",
   "lengthM": 17740,
   "climbM": 55
+ },
+ {
+  "id": "lv-tour-braise",
+  "name": "Tour de Braise",
+  "tags": [
+   "flat",
+   "island",
+   "volcano",
+   "coast"
+  ],
+  "note": "Out to the volcano: from the Kerbrume line down the harbour front and under the headland on Rue du Port, over the sea on the Viaduc de Braise's arches, once round Île de Braise — the black-sand beach, the lava fields, the lava tube under the cone — and back the same way to a sprint on the boulevard",
+  "lengthM": 16250,
+  "climbM": 110
+ },
+ {
+  "id": "lv-boucle-braise",
+  "name": "Boucle de Braise",
+  "tags": [
+   "flat",
+   "laps",
+   "short",
+   "island",
+   "volcano"
+  ],
+  "note": "Laps of Île de Braise from the viaduct's foot: the ring road round the volcano — the beach, the lava fields, the steam and the lava tube — lap after lap",
+  "lengthM": 4570,
+  "climbM": 27
+ },
+ {
+  "id": "lv-montee-cratere",
+  "name": "Montée du Cratère",
+  "tags": [
+   "climb",
+   "island",
+   "volcano",
+   "race"
+  ],
+  "note": "From the Kerbrume line out to Île de Braise over the viaduct, along the island's east shore, then up the cone on a steady spiral to the crater's edge and once round the crest above the lava lake to the finish",
+  "lengthM": 11050,
+  "climbM": 249
  }
 ]
