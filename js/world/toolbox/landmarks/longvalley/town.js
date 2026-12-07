@@ -522,10 +522,10 @@ export function townModels(ctx) {
           const climb = ln.name === 'Côte de la Ville-Close', straight = ln.name === 'Boulevard de la Brume';
           if (!climb && !straight) continue;
           const Q = line(ln.pts.map(P));
-          for (let i = 2; i + 2 < Q.length; i += 3) {
+          for (let i = 2; i + 2 < Q.length; i += climb ? 2 : 3) {   // (the Côte every ~10 m: its 335 m are the fans' wall)
             const q = Q[i];
             if (straight) { const to = fin ? (fin.x - q.x) * fd.x + (fin.z - q.z) * fd.z : -1; if (to < 15 || to > 420) continue; }   // (before the line, not on it)
-            if (rand() > (climb ? .6 : .45)) continue;
+            if (rand() > (climb ? .75 : .45)) continue;
             const off = (rand() - .5) * ln.half * .9, c = { x: q.x + q.nx * off, z: q.z + q.nz * off };
             const y = standY(c.x, c.z); if (standY.on !== 'road') continue;
             RP.place(Pn, { x: c.x, y, z: c.z }, { x: q.tx, z: q.tz }, RP.pick(rand), climb ? { w: 2.8, h: 5.6, lift: .13 } : { w: 3.6, h: 7, lift: .13 });   // (standY: the way's line + .03; its surface ROAD_LIFT .12 over the line)

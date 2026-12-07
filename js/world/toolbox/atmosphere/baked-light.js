@@ -95,7 +95,7 @@ const quadVertex = /* glsl */`
   void main() { vUv = position.xy * .5 + .5; gl_Position = vec4(position.xy, 0., 1.); }`;
 
 /** GLSL for lit materials: uniforms + bfBakedLight() giving (sun visibility, sky-light AO). */
-const BAKE_PARS = CANOPY_GLSL + SKY_GAP_GLSL + /* glsl */`
+const BAKE_BODY = /* glsl */`
   uniform sampler2D bfBakeSun;   // R: shadow height from up-sun occluders, G: top of whatever is in this column, B: ambient occlusion of the top surface
   // ([pixel reads, 4 Dec] user: "How can we reduce the pixel reads?" — the sun and the AO packed in one map: one read)
   uniform vec4 bfBakeBox;        // x0, z1, 1/width, 1/depth (m)
@@ -126,6 +126,7 @@ const BAKE_PARS = CANOPY_GLSL + SKY_GAP_GLSL + /* glsl */`
     lit = mix(lit, cn.x, smoothstep(.03, .25, cn.y));
     return vec2(mix(1., lit, bfBakeOn.x), mix(1., ao, bfBakeOn.y));
   }`;
+const BAKE_PARS = CANOPY_GLSL + SKY_GAP_GLSL + BAKE_BODY;
 
 // ---------------------------------------------------------------- the bake's GPU programs
 const OCC_VERTEX = /* glsl */`
@@ -323,7 +324,12 @@ export class BakedLighting {
     m.onBeforeCompile = (shader, renderer) => {
       prev.call(m, shader, renderer);
       Object.assign(shader.uniforms, u, CANOPY, SKY_GAP, SKY_SH);
-      const decl = `
+      // ([7 Dec] user: "grass and shrubs do not get shadows" — "pixelated, moving shadows" on the blades) a material
+      // with userData.bakeAtRoot — the grass and the verge's cards — reads the bake once per plant at its root, in the
+      // vertex shader: the plant takes its ground's light and shade, with no shadow edge crawling over its swaying blades
+      const root = !!m.userData.bakeAtRoot && shader.vertexShader.includes('#include <project_vertex>');
+      const decl = root ? `
+          vec2 bfBaked = vBfRoot;` : `
           mat3 bfVT = transpose(mat3(viewMatrix));
           vec2 bfBaked = bfBakedLight(bfVT * (-vViewPosition - viewMatrix[3].xyz), normalize(bfVT * normal));`;
       const sunLine = 'getDirectionalLightInfo( directionalLight, directLight );', scaled = `${sunLine}\n\t\tdirectLight.color *= bfBaked.x;`;
@@ -339,7 +345,18 @@ export class BakedLighting {
             bfWP = instanceMatrix * bfWP;
             #endif
             vBfSky = bfSkyGap((modelMatrix * bfWP).xyz); }`);
-      let fs = shader.fragmentShader.replace(anchor('#include <common>'), `#include <common>\n${vary ? '#define BF_SKY_VARY\nvarying float vBfSky;\n' : ''}${BAKE_PARS}${LEAN_PARS}${lean ? SKY_SH_GLSL : ''}`);
+      if (root) shader.vertexShader = shader.vertexShader.replace(anchor('#include <common>'), `#include <common>\n${CANOPY_GLSL}${SKY_GAP_GLSL}${BAKE_BODY}\nvarying vec2 vBfRoot;`)
+        .replace(anchor('#include <project_vertex>'), `#include <project_vertex>
+          { vec4 bfR = vec4(0., 0., 0., 1.);
+            #ifndef USE_INSTANCING
+            bfR = vec4(transformed.x, 0., transformed.z, 1.);   // (a card's foot under each corner)
+            #endif
+            #ifdef USE_INSTANCING
+            bfR = instanceMatrix * bfR;
+            #endif
+            vec3 bfRW = (modelMatrix * bfR).xyz;
+            vBfRoot = bfBakedLight(bfRW + vec3(0., .2, 0.), vec3(0., 1., 0.)); }`);
+      let fs = shader.fragmentShader.replace(anchor('#include <common>'), `#include <common>\n${vary ? '#define BF_SKY_VARY\nvarying float vBfSky;\n' : ''}${root ? 'varying vec2 vBfRoot;\n' : ''}${BAKE_PARS}${LEAN_PARS}${lean ? SKY_SH_GLSL : ''}`);
       // ([lean light] the environment's specular reflection as its irradiance ÷ π; the lookup table's reads as its fit)
       if (lean) {
         // ([pixel reads, 4 Dec] and the diffuse sky light from its spherical harmonics, not the cube — on a material lit
@@ -367,7 +384,7 @@ export class BakedLighting {
       shader.fragmentShader = fs.replace(anchor('#include <aomap_fragment>'), `reflectedLight.indirectDiffuse *= bfBaked.y; reflectedLight.indirectSpecular *= bfBaked.y;
           #include <aomap_fragment>`);
     };
-    m.customProgramCacheKey = () => `${prevKey}|bf-baked-5${lean ? `-lean${m.envMap ? '' : '-sh'}` : ''}`;
+    m.customProgramCacheKey = () => `${prevKey}|bf-baked-5${lean ? `-lean${m.envMap ? '' : '-sh'}` : ''}${m.userData.bakeAtRoot ? '-root' : ''}`;
     m.needsUpdate = true;
   }
 

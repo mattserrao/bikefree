@@ -399,7 +399,8 @@ export class TreeEngine {
         }
         const im = new THREE.InstancedMesh(geo, mat, 16);
         im.count = 0; im.visible = false; im.frustumCulled = false; im.name = `Trees ${key} ${part} ${tier ? 'mid' : 'near'}`;
-        im.castShadow = this.shadows && tier === 0 && !nearOnly; im.receiveShadow = this.shadows;
+        im.castShadow = this.shadows && tier === 0 && !nearOnly; im.receiveShadow = this.shadows && !nearOnly;   // ([7 Dec] user: "grass and shrubs do not get shadows": the understory takes only the bake)
+        if (nearOnly) im.userData._rs = 1;   // (graph-world receiveOnAdd leaves it as set)
         if (part === 'leaves' && geo.userData.cards) im.customDepthMaterial = (this._leafDepth ||= leafDepthMaterial(this.leafTexture));   // (its shadow: the clumps opened to the sun)
         im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); im.setColorAt(0, new THREE.Color(1, 1, 1));
         fadeAttr(im, 16);
@@ -974,7 +975,7 @@ export class TreeEngine {
         let im = e.pools[tier][pi];
         if (list.length > im.instanceMatrix.count) {
           const nim = new THREE.InstancedMesh(im.geometry, im.material, Math.ceil(list.length * 1.5));
-          nim.name = im.name; nim.frustumCulled = false; nim.castShadow = im.castShadow; nim.receiveShadow = im.receiveShadow; nim.instanceMatrix.setUsage(THREE.DynamicDrawUsage); nim.setColorAt(0, c.set(1, 1, 1));
+          nim.name = im.name; nim.frustumCulled = false; nim.castShadow = im.castShadow; nim.receiveShadow = im.receiveShadow; nim.userData._rs = im.userData._rs; nim.instanceMatrix.setUsage(THREE.DynamicDrawUsage); nim.setColorAt(0, c.set(1, 1, 1));
           fadeAttr(nim, nim.instanceMatrix.count);
           this.group.remove(im); im.dispose(); this.group.add(nim); e.pools[tier][pi] = im = nim;
         }

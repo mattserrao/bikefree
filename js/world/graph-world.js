@@ -34,7 +34,7 @@ import { createRenderer, pixelRatioFor, QualityGovernor, GpuTimer, snapShadowBox
 import { PBR_HEX } from './toolbox/materials/pbr-sets.js';
 import { litMaterial } from './toolbox/materials/lit.js';
 import { GroundCover } from './toolbox/landscape/ground-cover.js';
-import { bladeClumpGeometry, bladeMaterial, BLADE_REACH, BLADE_FADE } from './toolbox/landscape/grass-blades.js';
+import { bladeClumpGeometry, bladeMaterial, BLADE_REACH, BLADE_FADE, BLADES, BLADE_FAR_M } from './toolbox/landscape/grass-blades.js';
 import { grassMaterial } from './toolbox/landscape/grass-cards.js';
 import { loadPbrSets, ROAD_PBR, GROUND_PBR, ROCK_PBR, roadSetFor } from './toolbox/materials/pbr-sets.js';
 import { SkyEnvironment } from './toolbox/atmosphere/environment.js';
@@ -629,7 +629,7 @@ export class GraphWorld {
       }).catch(() => apply(false));
     } else apply(this.gfx.battery === 'on');
   }
-  _coverVisible() { const on = this.gfx?.verge !== false; for (const f of [this.groundCover, this.bladeField]) if (f) f.mesh.visible = on; }
+  _coverVisible() { const on = this.gfx?.verge !== false; for (const f of [this.groundCover, this.bladeField]) if (f) { f.mesh.visible = on; if (f.farMesh) f.farMesh.visible = on; } }
   setCamera(key) { this.camKey = CAMERAS[key] ? key : DEFAULT_CAMERA; this._camInit = false; }
   /** [5 Dec, Kerbrume] the view shakes a little over cobbles, setts, brick and pavé (settings.cobbleShake; off by default). */
   setCobbleShake(on) { this.cobbleShake = !!on; }
@@ -1254,9 +1254,9 @@ export class GraphWorld {
               //  had read as an unmown meadow, 6 Dec)
               const BLADE_H = { 1: this.rural ? .8 : .5, 8: .65, 11: 1.15 }, bo = { d: 0, h: 1 };
               const isG = (x, z) => { const k = c.landAt(x, z), g = GRASS[k] || 0; if (!g || c.onRoad(x, z, .9) || c.waterNear(x, z) || this.snowedAt(x, z) || dressed(x, z)) return 0; bo.d = g; bo.h = BLADE_H[k] ?? 1; return bo; };
-              this.bladeField = new GroundCover({ parent: this.scene, material: bladeMaterial(c.treeTime || { value: 0 }), geometry: bladeClumpGeometry(), name: 'Grass blades',
+              this.bladeField = new GroundCover({ parent: this.scene, material: bladeMaterial(c.treeTime || { value: 0 }), geometry: bladeClumpGeometry(), farGeometry: bladeClumpGeometry(BLADES, 1, { every: 2, rings: 2, widen: 1.35 }), farFromM: BLADE_FAR_M, name: 'Grass blades',
                 radius: BLADE_REACH[this.qualityKey], density: 12, depthSort: false, fade: BLADE_FADE, isGrass: isG, heightAt: (x, z) => this.surfaceH(x, z) });
-              this.bladeField.mesh.renderOrder = 0;
+              this.bladeField.mesh.renderOrder = 0; if (this.bladeField.farMesh) this.bladeField.farMesh.renderOrder = 0;
             }
             this._coverVisible();
           }

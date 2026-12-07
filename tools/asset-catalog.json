@@ -6052,6 +6052,7 @@
     "BLADES",
     "BLADE_REACH",
     "BLADE_FADE",
+    "BLADE_FAR_M",
     "bladeClumpGeometry",
     "bladeMaterial"
    ],
