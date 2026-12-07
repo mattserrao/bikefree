@@ -102,6 +102,8 @@ for (const shot of shots) {
   // [osn detail] a scene with a trim sheet: its atlas (Ultra: and the normal map) is in before the frame
   await page.waitForFunction(() => !window.bfWorld?.terrain?.config?.trimSheet || window.bfWorld.qualityKey === 'low' || window.__bfTrimReady, null, { timeout: +(process.env.SNAP_WAIT || 180000), polling: 500 });
   // stop the loop, let every queued scenery tile build, then draw one frame and read it back
+  // ([open items, 6 Dec] a garbage collection first: the heap the bench reads is what's kept, not what's waiting to go)
+  { const g = await page.context().newCDPSession(page); await g.send('HeapProfiler.collectGarbage').catch(() => {}); await g.detach().catch(() => {}); }
   const r = await page.evaluate(async (evalJs) => {
     const w = window.bfWorld, t = w.terrain, c = w.camera.position;
     // (--fingerprint needs THREE: imported here, before the frame — an await between the render and the readback

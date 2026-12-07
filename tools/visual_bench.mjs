@@ -44,7 +44,8 @@ function run(map, v) {
     : v.kind === 'endless' ? ['tools/snap_endless.mjs', ...common, v.spec]
     : ['tools/snap_scene.mjs', ...common, v.spec];
   const t0 = Date.now();
-  const r = spawnSync('node', cmd, { cwd: ROOT, encoding: 'utf8', timeout: 20 * 60e3, maxBuffer: 64e6 });
+  // ([open items, 6 Dec] release=1: static geometry's CPU copy dropped after upload, as the app does — the heap as ridden)
+  const r = spawnSync('node', cmd, { cwd: ROOT, encoding: 'utf8', timeout: 20 * 60e3, maxBuffer: 64e6, env: { ...process.env, SNAP_QUERY: process.env.SNAP_QUERY ?? 'release=1' } });
   const text = `${r.stdout || ''}\n${r.stderr || ''}`;
   const calls = +(text.match(/(\d+) (?:draw )?calls/)?.[1] ?? NaN);
   const tris = +(text.match(/([\d.]+) ?M (?:tris|triangles)/)?.[1] ?? NaN);
