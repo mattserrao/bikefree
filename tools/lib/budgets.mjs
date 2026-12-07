@@ -3,7 +3,10 @@
  *  any of them is flagged OVER and the bench exits 1. Triangles in millions, heap in MB (Chrome only). */
 export const BUDGETS = {
   balanced: { calls: 300, trisM: 4, programs: 140, heapMB: 900 },   // (triangles: Long Valley's 3.9 M is the peak)
-  high: { calls: 300, trisM: 4.5, programs: 150, heapMB: 1100 },
+  // (High triangles: an instanced draw counts all its instances, and the far tree cards are one instanced draw whose
+  //  thinned and off-screen cards are dropped in the vertex shader — Out West's desert forest ~5.5 M as counted; a
+  //  reflection-capture frame (one in six, maps with water) adds a cube face of the same: NYC ~4.3 M)
+  high: { calls: 300, trisM: 6, programs: 150, heapMB: 1100 },
   low: { calls: 220, trisM: 1.5, programs: 120, heapMB: 700 },
 };
 export function overBudget(row, q) {

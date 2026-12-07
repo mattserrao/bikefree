@@ -40,7 +40,7 @@ test('grass blades: a clump of BLADES tapered blades, root at y 0, tips marked b
 test('budgets: the bench flags a view over its tier\'s draw calls, triangles, programs or heap', async () => {
   const { overBudget, BUDGETS } = await import('../tools/lib/budgets.mjs');
   assert.deepEqual(overBudget({ calls: 180, triangles: 1.2e6, programs: 90, heapMB: 400 }, 'balanced'), []);
-  const o = overBudget({ calls: 320, triangles: 5e6, programs: 200, heapMB: 2000 }, 'high');
+  const o = overBudget({ calls: 320, triangles: 7e6, programs: 200, heapMB: 2000 }, 'high');
   assert.equal(o.length, 4);
   for (const q of ['low', 'balanced', 'high']) assert.ok(BUDGETS[q].calls <= 300, 'under 300 calls at peak on every tier');
 });
