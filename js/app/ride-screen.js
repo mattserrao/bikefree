@@ -388,6 +388,9 @@ async function openWorld(route) {
   }
   let WorldClass;
   try {
+    // ([open items, 6 Dec] every world's static geometry released after upload, not the route scenes' only — the bench
+    //  measures the heap this way; ?keepGeometry=1 keeps it)
+    (await import('../world/toolbox/core/release.js')).setGeometryRelease(!new URLSearchParams(location.search).has('keepGeometry'));
     if (base.graph) WorldClass = (await import('../world/graph-world.js')).GraphWorld;   // [pgh] a free-ride road graph: its own light world
     else if (base.endless) WorldClass = (await import('../world/endless-world.js')).EndlessWorld;   // [endless] generated as you ride
     else {
