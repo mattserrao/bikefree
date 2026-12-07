@@ -24,7 +24,7 @@ test('post: one HDR path; the bloom chain halves from full size; resizing remake
   P.setSize(400, 300); P.render(scene, cam, {});
   assert.deepEqual([P.bd0.width, P.sceneT.width], [200, 400]);
   const H = new PostFX(fakeRenderer(), { tier: 'high' }); H.setSize(800, 600); H.render(scene, cam, {});
-  assert.equal(H.aoT.width, 800, 'High: GTAO at full size');
+  assert.equal(H.aoT.width, 400, 'High: GTAO at half size');
   P.dispose(); H.dispose();
 });
 
