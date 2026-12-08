@@ -4,7 +4,7 @@
  "counts": {
   "models": 273,
   "textures": 41,
-  "kits": 216
+  "kits": 218
  },
  "models": [
   {
@@ -4767,6 +4767,17 @@
  ],
  "kits": [
   {
+   "module": "atmosphere/atmosphere-model.js",
+   "folder": "atmosphere",
+   "exports": [
+    "AP_MAX",
+    "AtmosphereModel",
+    "ATMO_GLSL"
+   ],
+   "desc": "[sky and atmosphere, 8 Dec 2026] (user: \"move forward with sky and atmosphere upgrades … best practices for Three.js\";",
+   "mapOwned": false
+  },
+  {
    "module": "atmosphere/baked-light.js",
    "folder": "atmosphere",
    "exports": [
@@ -4883,6 +4894,15 @@
     "rideFraction"
    ],
    "desc": "Toolbox: the sun along a day (Long Valley plan, P2; user, 1 Dec 2026: \"Live sun tied to distance … every ride runs",
+   "mapOwned": false
+  },
+  {
+   "module": "atmosphere/valley-mist.js",
+   "folder": "atmosphere",
+   "exports": [
+    "buildValleyMap"
+   ],
+   "desc": "[sky and atmosphere, 8 Dec 2026] (user chose \"C. Valley mist\": low mist pooling in valleys, on top of the distance haze)",
    "mapOwned": false
   },
   {

@@ -33,6 +33,8 @@ import { drawFrame, postFor, postTierFor, shadowFor, disposeFrame, farCascade, r
 import { createRenderer, pixelRatioFor, QualityGovernor, GpuTimer, snapShadowBox, teardownWorld, cutoutsLast, HORIZON_LEVEL } from './render-core.js';
 import { PBR_HEX } from './toolbox/materials/pbr-sets.js';
 import { litMaterial } from './toolbox/materials/lit.js';
+import { AtmosphereModel, AP_MAX } from './toolbox/atmosphere/atmosphere-model.js';
+import { buildValleyMap } from './toolbox/atmosphere/valley-mist.js';
 import { anchor } from './toolbox/core/shader-patch.js';
 import { GroundCover, tuftGeometry } from './toolbox/landscape/ground-cover.js';
 import { bladeClumpGeometry, bladeMaterial, BLADE_REACH, BLADE_FADE, BLADES, BLADE_FAR_M } from './toolbox/landscape/grass-blades.js';
@@ -111,8 +113,18 @@ const GOLDEN_UPSTATE = { label: 'Golden hour', elev: 16, az: 250, sky: '#a3b6d6'
 const PHOTO_DAY = { label: 'Daylight', elev: 30, az: 225, sky: '#9cb7d9', fog: '#c8cdcb', hemiSky: '#efe5cf', hemiGround: '#776a47', sun: '#ffe4c0', sunI: 3.4, hemiI: .84, exposure: 1.05 };
 // ([8 Dec, round 3] user: "the same saturation / warmth levels as the original game image" — the golden grade's warmth and
 //  saturation (measured: greens' hue ~71°, saturation ~.69, red over blue ~.23), with more contrast for the sunlight)
-const PHOTO_GRADE = { temperature: .1, contrast: 1.12, saturation: .9, gamma: .99, gain: [1.02, 1, .97], lift: [.004, .002, 0], shadows: [.5, .49, .48], highlights: [.56, .51, .45], split: .32, bloom: .05, vignette: .35 };
+const PHOTO_GRADE = { temperature: .1, contrast: 1.16, saturation: 1.04, gamma: .99, gain: [1.02, 1, .97], lift: [.004, .002, 0], shadows: [.5, .49, .48], highlights: [.56, .51, .45], split: .32, bloom: .05, vignette: .35 };
 const PHOTO_HAZE = { near: 650, far: 9000 };
+// [sky and atmosphere, 8 Dec] the model's settings: the aerosols × Earth's (a hazy summer valley), the aerial
+// perspective's strength, the valley mist's density at the floor of a deep valley (1/m), the clouds (user: "partly
+// cloudy, more drama" — more cover, darker bellies)
+/** [sky and atmosphere] the valley mist's colour: water droplets scatter every colour alike — the horizon's brightness, a
+ *  pale grey-white a touch toward the sky and the sun, not the air's Rayleigh blue. */
+function mistColour(out, A, k) {
+  const h = A.horizon, l = .2126 * h.r + .7152 * h.g + .0722 * h.b;
+  return out.setRGB(l, l, l).lerp(h, .18).multiply(new THREE.Color(1, 1, 1).lerp(A.sunColor, .25)).multiplyScalar(k * 1.1);
+}
+const PHOTO_AIR = { haze: 1.2, skyK: .6, apK: .6, mist: 1 / 2600, cover: .74, dark: .42 };
 /** [road edges] a stone: a squashed, faceted lump ~0.2 m across, sat a little into the ground (a few kinds by the seed). */
 function stoneGeometry() {
   const g = new THREE.IcosahedronGeometry(.17, 0), p = g.attributes.position;
@@ -707,6 +719,14 @@ export class GraphWorld {
     this.scene.background = new THREE.Color(t.sky);
     if (!this.sky) { this.sky = makeSkyDome({ radius: 8500 }); this.scene.add(this.sky.mesh); }
     this.sky.set(t, this.sunDir, this.profile.clouds);
+    // [sky and atmosphere, 8 Dec] ?look=photo: one atmosphere model (atmosphere-model.js) — the sky from its table, the
+    // sun's colour from its transmittance, the fog colour from its horizon; the environment below is captured from that
+    // sky, and the post pass's haze is its aerial perspective (pipeline.js). A partly cloudy, more dramatic sky (user)
+    if (this.photo && !t.night) {
+      this.atmo ||= new AtmosphereModel({ sunDir: this.sunDir, haze: PHOTO_AIR.haze });
+      this.atmo.update(this.camera?.position.y ?? 0);
+      this._applyAtmo(t);
+    }
     // [lighting] the sky as environment light (toolbox/atmosphere/environment.js): the PBR scenery's ambient and its
     // reflections come from the sky above and the ground below; the hemisphere light stays as a small fill
     this.env ||= new SkyEnvironment(this.renderer);
@@ -720,6 +740,42 @@ export class GraphWorld {
     this.heroes?.setNight(night ?? (t.night ? 1 : 0));
     this._nightV = night ?? (t.night ? 1 : 0);
     if (this.baked) { this.baked.setLight(t); this.sun.castShadow = (this.gfx?.shadows ?? true) && !!this.baked.world.terrain.quality.shadows; }
+  }
+
+  /** [sky and atmosphere] where the trees stand: a 512² cover map of the engine's trees over the land's box (each tree's
+   *  crown splatted on its cell and the next), for the ground's far canopy (graph-ground.js, ?look=photo). */
+  _forestMap() {
+    const F = this.city.forest, v = F.tileVersion || 0, now = performance.now();
+    if (v === this._fmV || now - (this._fmT || 0) < 2000) return;
+    this._fmV = v; this._fmT = now;
+    const b = this.city.landBox, N = 512, sx = N / (b.x1 - b.x0), sz = N / (b.z1 - b.z0);
+    const cell = Math.abs((b.x1 - b.x0) / N) * Math.abs((b.z1 - b.z0) / N), acc = this._fmAcc ||= new Float32Array(N * N); acc.fill(0);
+    for (const list of F.tiles.values()) for (const t of list) {
+      if (t.e?.nearOnly || !(t.h > 4)) continue;
+      const i = Math.floor((t.x - b.x0) * sx), j = Math.floor((t.z - b.z0) * sz); if (i < 0 || j < 0 || i >= N || j >= N) continue;
+      const a = Math.PI * Math.max(2, t.r || 3) ** 2 / cell;   // (the crown's share of its cell)
+      acc[j * N + i] += a * .6; if (i + 1 < N) acc[j * N + i + 1] += a * .1; if (i > 0) acc[j * N + i - 1] += a * .1; if (j + 1 < N) acc[(j + 1) * N + i] += a * .1; if (j > 0) acc[(j - 1) * N + i] += a * .1;
+    }
+    const U = this.mats.ground.userData.land;
+    let tex = this._fmTex;
+    if (!tex) { tex = this._fmTex = new THREE.DataTexture(new Uint8Array(N * N), N, N, THREE.RedFormat, THREE.UnsignedByteType); tex.minFilter = tex.magFilter = THREE.LinearFilter; tex.unpackAlignment = 1; }
+    const d = tex.image.data; for (let k = 0; k < N * N; k++) d[k] = Math.min(255, acc[k] * 255 * 3.5);   // (a stand reads closed at under a third of its ground under crowns, seen from km off)
+    tex.needsUpdate = true; U.uForest.value = tex; U.uForestBox.value.set(b.x0, b.z0, b.x1, b.z1);
+  }
+
+  /** [sky and atmosphere] the atmosphere model's results on the sky, the sun, the fog, the post pass's air. */
+  _applyAtmo(t) {
+    const A = this.atmo, k = this.sun.intensity;
+    this.sun.color.copy(A.sunColor);
+    // (the sky and the haze at one scale — the horizon seamless behind far hills — a little under the sunlit ground's:
+    //  a deeper sky for the clouds to stand out on; the user's "more drama")
+    this.sky.setAtmo(A, k * PHOTO_AIR.skyK, { cover: PHOTO_AIR.cover, dark: PHOTO_AIR.dark });
+    this.scene.fog.color.copy(A.horizon).multiplyScalar(k * PHOTO_AIR.skyK);   // (the linear fog where there's no post pass: the model's horizon)
+    RIDER_RIM.value.copy(A.sunColor);
+    const am = (this.airModel ||= { texture: null, k, reach: AP_MAX, mist: null });
+    am.texture = A.apTexture; am.k = k * PHOTO_AIR.apK;
+    if (am.mist) mistColour(am.mist.color, A, k * PHOTO_AIR.skyK);
+    void t;
   }
 
   start() {
@@ -845,6 +901,21 @@ export class GraphWorld {
     if (this.rideDay && (this._frames & 7) === 0) this._tickRideDay(src, now, dt * 8);
     CLOUD_T.value = now / 1000;
     this.sky?.tick(this.camera, now / 1000);
+    // ([sky and atmosphere] the map's own sky effect — Long Valley's "sky" in its effects, a second dome drawn over this
+    //  one — set aside: the model's sky is the one seen)
+    if (this.atmo && !this._skyFxOff) { const fx = this.scene.getObjectByName('Sky dome'); if (fx) { fx.visible = false; this._skyFxOff = true; } }
+    if (this.atmo && this.timeKey !== 'night' && this.atmo.update(this.camera.position.y)) {
+      this._applyAtmo();
+      // (the ambient light re-captured from the new sky, at most every ~150 m of climbing)
+      if (this.env && Math.abs(this.camera.position.y - (this._atmoEnvY ?? -1e9)) > 150) { this._atmoEnvY = this.camera.position.y; this.scene.environment = this.env.update(this.sky, this.hemi.groundColor); }
+    }
+    // ([sky and atmosphere] the trees' cover for the far canopy, rebuilt when the engine's tiles change — at most every 2 s)
+    if (this.photo && this.city?.forest && this.city.landBox && this.mats.ground.userData.land?.uForest && (!this._fmTex || (this._frames & 63) === 7)) this._forestMap();
+    if (this.atmo && !this._valleyAsked && this.ground && this.city?.landBox && this.airModel) {
+      this._valleyAsked = true;
+      const b = this.city.landBox, V = buildValleyMap((x, z) => this._groundH(x, z), { x0: b.x0, z0: b.z0, x1: b.x1, z1: b.z1 });
+      this.airModel.mist = { texture: V.texture, box: V.box, density: PHOTO_AIR.mist, reach: 3500, color: mistColour(new THREE.Color(), this.atmo, this.sun.intensity * PHOTO_AIR.skyK) };
+    }
     this.heroes?.tick(now / 1000, dt);
     this.effects.tick(now / 1000, dt);
     // [test ride 28 Nov] the trees' near band: only along the road ridden (tree-engine.js setCorridor)

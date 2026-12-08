@@ -5,6 +5,7 @@
 // "the sky is one flat colour".)
 import * as THREE from '../../../../vendor/three.js';
 import { NOISE_GLSL } from '../materials/glsl-noise.js';   // [blocks] shared GLSL
+import { ATMO_GLSL } from './atmosphere-model.js';
 
 /** The sky's colours, for things that reflect it (the canal): the horizon's and overhead (linear), the sun's. */
 export const SKY_REFLECT = { horizon: { value: new THREE.Color('#cfdde8') }, zenith: { value: new THREE.Color('#5d8fd0') }, sun: { value: new THREE.Color('#ffffff') }, sunDir: { value: new THREE.Vector3(0, 1, 0) } };
@@ -77,6 +78,9 @@ export function makeSkyDome({ radius = 8000 } = {}) {
     uTime: { value: 0 },
     uCloud: { value: .5 },     // cloud cover 0–1
     uNight: { value: 0 },
+    // [sky and atmosphere, 8 Dec] the atmosphere model's sky (atmosphere-model.js): its table, on/off, its scale (the
+    // sun's intensity: the sky in the lit ground's units), and the clouds' bellies darkened (a more dramatic sky)
+    uSkyLut: { value: null }, uSkyLutOn: { value: 0 }, uSkyK: { value: 1 }, uCloudDark: { value: 0 },
   };
   const material = new THREE.ShaderMaterial({
     uniforms, side: THREE.BackSide, depthWrite: false, depthTest: true, fog: false, toneMapped: false,   // (as the flat background was: not tone-mapped)
@@ -89,13 +93,21 @@ export function makeSkyDome({ radius = 8000 } = {}) {
       }`,
     fragmentShader: /* glsl */`
       uniform vec3 uZenith, uHorizon, uSunCol, uSunDir; uniform float uTime, uCloud, uNight;
+      uniform sampler2D uSkyLut; uniform float uSkyLutOn, uSkyK, uCloudDark;
       varying vec3 vDir;
       ${NOISE_GLSL}
-      ${SKY_GLSL}
+      ${ATMO_GLSL}
+      vec3 bfAirLut(vec3 d, vec3 s) { vec2 uv = atmoUV(d, s); uv = (uv * vec2(47., 63.) + .5) / vec2(48., 64.); return texture2D(uSkyLut, uv).rgb * uSkyK; }
+      ${SKY_GLSL
+        // ([sky and atmosphere] with the model on: the air from its table, the sun's disc on it; the clouds' bellies
+        //  darker; no authored horizon band — the model's own horizon is the haze the land fades into)
+        .replace('vec3 col = bfSkyAir(d, sunDir, horizon, zenith, sunCol);', 'vec3 col = uSkyLutOn > .5 ? bfAirLut(d, sunDir) + sunCol * smoothstep(.99985, .99993, dot(d, sunDir)) * 30. : bfSkyAir(d, sunDir, horizon, zenith, sunCol);')
+        .replace('vec3 cc = mix(shade, vec3(1.) + sunCol * .25, lit);', 'vec3 cc = mix(shade * (1. - uCloudDark), (vec3(1.) + sunCol * .25) * (1. + uCloudDark * 1.2), lit);')
+        .replace('col = mix(col, horizon, smoothstep(.045, .0, d.y));', 'col = mix(col, horizon, smoothstep(.045, .0, d.y) * (1. - uSkyLutOn));')}
       void main() {
         vec3 d = normalize(vDir);
         // [fidelity2] the shared realistic sky (SKY_GLSL)
-        vec3 col = d.y < -.05 ? uHorizon * .9 : bfSky(d, normalize(uSunDir), uHorizon, uZenith, uSunCol * (1. - uNight * .85), uCloud, uTime, uNight);
+        vec3 col = d.y < -.05 ? (uSkyLutOn > .5 ? bfAirLut(normalize(vec3(d.x, -.02, d.z)), normalize(uSunDir)) * .9 : uHorizon * .9) : bfSky(d, normalize(uSunDir), uHorizon, uZenith, uSunCol * (1. - uNight * .85), uCloud, uTime, uNight);
         gl_FragColor = vec4(col, 1.);
         #include <colorspace_fragment>
         // [render wave 1, V1] ±1/255 triangular dither: the sky's long gradient without 8-bit steps where it's drawn
@@ -120,6 +132,16 @@ export function makeSkyDome({ radius = 8000 } = {}) {
       uniforms.uNight.value = t.night ? 1 : 0;
       uniforms.uCloud.value = cloud;
       SKY_REFLECT.horizon.value.copy(uniforms.uHorizon.value); SKY_REFLECT.zenith.value.copy(uniforms.uZenith.value); SKY_REFLECT.sun.value.copy(uniforms.uSunCol.value); SKY_REFLECT.sunDir.value.copy(sunDir);
+    },
+    /** [sky and atmosphere] the atmosphere model's sky (null: the shader's own): k the sun's intensity; cover, dark the
+     *  clouds' share and how dark their bellies. The horizon colour (the clouds' shade, the reflections) from the model. */
+    setAtmo(atmo, k = 1, { cover = null, dark = 0 } = {}) {
+      uniforms.uSkyLutOn.value = atmo ? 1 : 0; uniforms.uSkyLut.value = atmo?.skyTexture || null; uniforms.uSkyK.value = k; uniforms.uCloudDark.value = atmo ? dark : 0;
+      if (!atmo) return;
+      if (cover != null) uniforms.uCloud.value = cover;
+      uniforms.uHorizon.value.copy(atmo.horizon).multiplyScalar(k); uniforms.uZenith.value.copy(atmo.zenith).multiplyScalar(k);
+      uniforms.uSunCol.value.copy(atmo.sunColor);
+      SKY_REFLECT.horizon.value.copy(uniforms.uHorizon.value); SKY_REFLECT.zenith.value.copy(uniforms.uZenith.value); SKY_REFLECT.sun.value.copy(atmo.sunColor);
     },
     tick(cam, seconds) { uniforms.uTime.value = seconds; },
     dispose() { mesh.geometry.dispose(); material.dispose(); },

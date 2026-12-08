@@ -21,6 +21,7 @@
 //
 // Each map's look is data (grade presets below, a map's own "grade" block on top), not code.
 import * as THREE from '../../../../vendor/three.js';
+import { ATMO_GLSL } from './atmosphere-model.js';
 
 /** Per tier: AO resolution and taps, contact-shadow steps, shaft taps, bloom levels. Phone ('low') draws no post. */
 export const POST_TIERS = {
@@ -207,6 +208,11 @@ const resolveFrag = /* glsl */`
   uniform vec2 uAtmoFar;     // the air gives way to the sky dome's own haze from x to y metres (0: off)
   uniform vec3 uSunDirW, uSunCol, uHaze, uCamPos; uniform mat4 uCamWorld;
   uniform vec3 uShadeTint;   // the colour a contact shadow darkens toward (the sky's light, not black)
+  // [sky and atmosphere, 8 Dec] the atmosphere model's aerial perspective (atmosphere-model.js: rgb in-scatter, a
+  // transmittance, by azimuth from the sun, elevation and √distance) and the valley mist (valley-mist.js)
+  uniform highp sampler3D tAP; uniform float uAPOn; uniform vec2 uAP;   // uAP: the scale (the sun's intensity), the table's reach (m)
+  uniform sampler2D tValley; uniform vec4 uValleyBox; uniform vec4 uMist; uniform vec3 uMistCol;   // uMist: on, density (1/m), jitter, reach (m)
+  ${ATMO_GLSL}
   varying vec2 vUv;
   vec3 aoUp(vec2 uv, float z) {
     vec3 t1 = texture2D(tAO, uv).rgb;
@@ -225,9 +231,33 @@ const resolveFrag = /* glsl */`
     return best < .5 ? vec3(1., 1., z) : s / ws;
   }
   vec3 worldDir(vec2 uv) { vec4 v = uInvProj * vec4(uv * 2. - 1., 1., 1.); v /= v.w; return normalize((uCamWorld * vec4(v.xyz, 0.)).xyz); }
+  vec3 applyAP(vec3 col, vec3 dir, float dist) {
+    vec2 ab = atmoUV(dir, uSunDirW);
+    float w = sqrt(clamp(dist / uAP.y, 0., 1.)) - .5 / 32.;
+    vec4 ap = texture(tAP, vec3((ab.x * 15. + .5) / 16., (ab.y * 23. + .5) / 24., max(w, .5 / 32.)));
+    vec3 res = col * ap.a + ap.rgb * uAP.x;
+    if (uMist.x > .5) {
+      // the valley mist: 8 steps along the ray (jittered each frame: the TAA smooths it), a thin layer over the
+      // valleys — thicker the deeper the valley, thinning out with height above the ground
+      float L = min(dist, uMist.w), od = 0.;
+      float j = fract(fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))) + uMist.z);
+      for (int i = 0; i < 8; i++) {
+        float t = L * (float(i) + j) / 8.;
+        vec3 p = uCamPos + dir * t;
+        vec2 vg = texture2D(tValley, (p.xz - uValleyBox.xy) / (uValleyBox.zw - uValleyBox.xy)).rg;
+        float hab = p.y - vg.g;
+        od += uMist.y * smoothstep(12., 70., vg.r) * exp(-max(hab, 0.) / (4. + vg.r * .2)) * (L / 8.);
+      }
+      float mT = exp(-od);
+      float mu = max(dot(dir, uSunDirW), 0.);
+      res = res * mT + uMistCol * (1. + .6 * pow(mu, 6.)) * (1. - mT);
+    }
+    return res;
+  }
   vec3 applyAtmo(vec3 col, vec2 uv, float z) {
     vec3 dir = worldDir(uv);
     float dist = z / max(dot(dir, -normalize(uCamWorld[2].xyz)), .05);
+    if (uAPOn > .5) return applyAP(col, dir, dist);
     float k = uAtmo.y, y0 = uCamPos.y - uAtmo.z, dy = dir.y * dist;
     float h = abs(dy) > .01 ? (exp(-k * y0) - exp(-k * (y0 + dy))) / (k * dy) : exp(-k * y0);
     float f = (1. - exp(-uAtmo.x * dist * clamp(h, 0., 4.))) * uAtmo.w;
@@ -534,7 +564,8 @@ export class PostFX {
       { AO_SLICES: this.T.aoSlices, AO_STEPS: this.T.aoSteps, CONTACT_STEPS: this.T.contactSteps });
     this.resolveMat = mat(resolveFrag, { ...depthU(), tScene: { value: null }, tAO: { value: null }, uAOTexel: { value: new THREE.Vector2() }, uAOOn: { value: 0 }, tShaft: { value: null }, uShaft: { value: 0 },
       uAtmo: { value: new THREE.Vector4() }, uAtmoFar: { value: new THREE.Vector2() }, uSunDirW: { value: new THREE.Vector3(0, 1, 0) }, uSunCol: { value: new THREE.Color() }, uHaze: { value: new THREE.Color() },
-      uCamPos: { value: new THREE.Vector3() }, uCamWorld: { value: new THREE.Matrix4() }, uShadeTint: { value: new THREE.Color(.42, .47, .58) } });
+      uCamPos: { value: new THREE.Vector3() }, uCamWorld: { value: new THREE.Matrix4() }, uShadeTint: { value: new THREE.Color(.42, .47, .58) },
+      tAP: { value: null }, uAPOn: { value: 0 }, uAP: { value: new THREE.Vector2(1, 40000) }, tValley: { value: null }, uValleyBox: { value: new THREE.Vector4(0, 0, 1, 1) }, uMist: { value: new THREE.Vector4() }, uMistCol: { value: new THREE.Color() } });
     this.taaMat = mat(taaFrag, { ...depthU(), tCur: { value: null }, tHist: { value: null }, tMove: { value: null }, uMoveOn: { value: 0 }, uReset: { value: 1 }, uPrevVP: { value: new THREE.Matrix4() }, uCamWorld: { value: new THREE.Matrix4() } });
     this.downMat = mat(downFrag, { tSrc: { value: null }, uTexel: { value: new THREE.Vector2() }, uKaris: { value: 0 } });
     this.upMat = mat(upFrag, { tSrc: { value: null }, tBase: { value: null }, uTexel: { value: new THREE.Vector2() }, uRadius: { value: 1 } });
@@ -693,7 +724,14 @@ export class PostFX {
       R.uAtmo.value.set(A.density, A.falloff, A.baseY, A.strength);
       if (A.farM > 0) R.uAtmoFar.value.set(A.farM * .75, A.farM); else R.uAtmoFar.value.set(0, 0);
       R.uSunDirW.value.copy(A.sunDir); R.uSunCol.value.copy(A.sunColor); R.uHaze.value.copy(A.haze);
-    } else R.uAtmo.value.set(0, 0, 0, 0);
+      // ([sky and atmosphere] the model's aerial perspective in place of the authored haze, and the valley mist)
+      const ap = A.ap; R.uAPOn.value = ap?.texture ? 1 : 0;
+      if (ap?.texture) {
+        R.tAP.value = ap.texture; R.uAP.value.set(ap.k, ap.reach);
+        const M = ap.mist; R.uMist.value.set(M ? 1 : 0, M?.density || 0, (this._frame * .6180339887) % 1, M?.reach || 3000);
+        if (M) { R.tValley.value = M.texture; R.uValleyBox.value.copy(M.box); R.uMistCol.value.copy(M.color); }
+      }
+    } else { R.uAtmo.value.set(0, 0, 0, 0); R.uAPOn.value = 0; }
     R.uCamPos.value.copy(camera.position); R.uCamWorld.value.copy(camera.matrixWorld);
     if (A?.haze) R.uShadeTint.value.copy(A.haze).multiplyScalar(.55).lerp(this._tint ||= new THREE.Color(.42, .47, .58), .5);
     const lit = this._rt('litT', W, H, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });

@@ -164,6 +164,9 @@ export function drawFrame(world, { time = 'midday', sky = {}, baseY = 0, overcas
   A.density = sky.airDensity ?? 4.5e-4; A.falloff = sky.airFalloff ?? 1 / 220; A.baseY = sky.airBaseM ?? baseY - 5;
   A.farM = sky.airFarM ?? 0; A.strength = sky.air ?? 1;   // ([user 7 Dec, from the tuner] 1 on every map; was 0.65)
   A.shafts = time === 'night' ? 0 : (sky.shafts ?? .75) * (1 - overcast); A.flare = sky.flare ?? 1;
+  // ([sky and atmosphere, 8 Dec] a world with an atmosphere model — Long Valley's ?look=photo — hands its aerial
+  //  perspective and valley mist to the post pass: world.airModel { texture, k, reach, mist })
+  A.ap = world.airModel || null;
   post.setAtmosphere(A);
   // the things that move on their own, for the TAA's mask (looked for once a second: life pools come and go)
   if (!world._movingAt || ++world._movingAt > 60) {
@@ -198,7 +201,7 @@ export function drawFrame(world, { time = 'midday', sky = {}, baseY = 0, overcas
   const sharpen = SHARPEN + (1 - k) * 1.1;
   // the scene's linear fog stands back: the post pass's air is the haze now (as the graph maps did on High)
   let near, far;
-  if (fog && 'near' in fog && A.strength > 0) { near = fog.near; far = fog.far; fog.near = near * 2.2; fog.far = far * 1.6; }
+  if (fog && 'near' in fog && A.strength > 0) { near = fog.near; far = fog.far; fog.near = A.ap ? 1e6 : near * 2.2; fog.far = A.ap ? 2e6 : far * 1.6; }   // ([sky and atmosphere] the model's haze: no linear fog under it)
   post.render(scene, camera, { sharpen, bloom: post.grade.bloom * (1 - overcast * .5) });
   if (near != null) { fog.near = near; fog.far = far; }
 }

@@ -297,6 +297,9 @@ export function groundMaterial(low = false, rural = false, soft = false, desert 
   if (snow) { U.uSnow = { value: new THREE.Vector4(snow.lineM, snow.fullM, snow.rockM, 0) }; U.uSnowBox = { value: new THREE.Vector4(...snow.box) }; }
   if (moor) { U.uMoor = { value: new THREE.Vector4(...moor.c, ...moor.ab) }; U.uMoorAx = { value: new THREE.Vector4(...moor.ax) }; }
   if (volc) { U.uLavaPulse = LAVA.pulse; U.uVolc = { value: new THREE.Vector4(...volc.c, ...volc.ab) }; U.uVolcAx = { value: new THREE.Vector4(...volc.ax) }; U.uCone = { value: new THREE.Vector4(...volc.cone) }; }
+  // ([sky and atmosphere, 8 Dec] ?look=photo: where the map's trees stand — a coverage map the world keeps from its tree
+  //  engine (graph-world.js _forestMap) — for the far canopy painted into the ground where the far tree cards thin out)
+  if (photo) { const e = new THREE.DataTexture(new Uint8Array([0]), 1, 1, THREE.RedFormat); e.needsUpdate = true; U.uForest = { value: e }; U.uForestBox = { value: new THREE.Vector4(0, 0, 1, 1) }; }
   m.userData.land = U;
   m.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, U, CANOPY); shader.uniforms.uRkA = ROCK_PBR.albedo; shader.uniforms.uRkN = ROCK_PBR.nra; shader.uniforms.uRkOn = ROCK_PBR.on; shader.uniforms.uRkMean = ROCK_PBR.mean; shader.uniforms.uPbrA = GROUND_PBR.albedo; shader.uniforms.uPbrN = GROUND_PBR.nra; shader.uniforms.uPbrOn = GROUND_PBR.on; shader.uniforms.bfPbrHex = PBR_HEX; shader.uniforms.uPbrMean = GROUND_PBR.mean; shader.uniforms.uLitter = GROUND_LOOK.litter; shader.uniforms.uCloudT = CLOUD_T; shader.uniforms.uSurf = SURFACE; shader.uniforms.uSurfA = SURFACE_A; shader.uniforms.uSurfAOn = SURFACE_A_ON; shader.uniforms.uSurfSun = SURFACE_SUN;
@@ -482,8 +485,12 @@ export function groundMaterial(low = false, rural = false, soft = false, desert 
           // [flashing, 8 Dec] (user: the far mountains flashing — their woods drawn as thousands of tree cards a pixel or
           // two wide) past ~1.1 km the woods are painted into the ground instead: a canopy of dark crowns and lighter tops,
           // in patches at scales a far pixel can hold; the tree engine thins its cards out over the same band (thinFar)
-          if (k > 1.5 && k < 2.5) {
+          {
             float cD = length(vGW - cameraPosition), cF = smoothstep(900., 1500., cD);
+            // ([sky and atmosphere] where the trees actually stand — the engine's own cover map — not only the woods' land:
+            //  the Pic's conifers stand on grass and pasture too, and had gone bare when their far cards thinned out)
+            float cov = texture2D(uForest, (vGW.xz - uForestBox.xy) / (uForestBox.zw - uForestBox.xy)).r;
+            cF *= smoothstep(.08, .45, cov);
             if (cF > 0.) {
               float cr = gwN(vGW.xz * .055 + 3.) * .6 + gwN(vGW.xz * .16 + 9.) * .4;
               vec3 can = mix(vec3(.028, .05, .02), vec3(.075, .12, .04), smoothstep(.3, .72, cr));
@@ -578,6 +585,7 @@ export function groundMaterial(low = false, rural = false, soft = false, desert 
         #ifdef NYGRASS
         diffuseColor.rgb *= 1. - .2 * smoothstep(.55, .75, gwN((vGW.xz + uCloudT * vec2(3., 1.2)) * .0025));   // a cloud's shadow drifting over (user, 23 Nov)
         #endif` + (m.defines.SNOW !== undefined ? SNOW_GLSL : '') + (m.defines.VOLC !== undefined ? VOLC_GLSL : '') + (m.defines.MOOR !== undefined ? MOOR_GLSL : '')]);
+    if (photo) shader.fragmentShader = shader.fragmentShader.replace('uniform sampler2D uLand;', 'uniform sampler2D uForest; uniform vec4 uForestBox;\nuniform sampler2D uLand;');   // ([sky and atmosphere] the trees' cover)
   };
   m.customProgramCacheKey = () => `pgh-ground-land-26${photo ? '-photo' : ''}${leanFar ? '-lf' : ''}${low ? '-low' : ''}${rural ? '-ny2' : ''}${desert ? '-desert' : ''}${snow ? '-snow' : ''}${volc ? '-volc' : ''}${moor ? '-moor' : ''}`;
   return m;
