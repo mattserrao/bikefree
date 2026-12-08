@@ -1,0 +1,39 @@
+<!doctype html><html><body style="margin:0;background:#bcd4e8">
+<script type="module">
+// [tree-growth 8 Dec] A lineup of grown trees (tree-growth.js) for look checks: ?sp=sugarmaple,redoak&kit=upstate|endless
+// &lod=0&v=0&elev=8 (the camera's elevation, degrees) &season=summer|fall. window.done when drawn; window.stats triangles.
+import * as THREE from '../vendor/three.js';
+import { makeUpstateTrees, makeLeafTexture } from '../js/world/toolbox/vegetation/upstate-trees.js';
+import { makeEndlessTrees } from '../js/world/toolbox/vegetation/endless-trees.js';
+import { decorateTreeMaterial } from '../js/world/toolbox/packs/northern-rockies.js';
+import { billboardLeaves } from '../js/world/toolbox/vegetation/leaf-cards.js';
+const P = new URLSearchParams(location.search), lod = +(P.get('lod') || 0), V = +(P.get('v') || 0), elev = +(P.get('elev') || 6) * Math.PI / 180;
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(innerWidth, innerHeight); document.body.appendChild(r.domElement);
+r.shadowMap.enabled = true; r.toneMapping = THREE.NeutralToneMapping;
+const s = new THREE.Scene(); s.background = new THREE.Color('#bcd4e8');
+s.add(new THREE.HemisphereLight('#dfefff', '#4a5a3a', 1.1));
+const sun = new THREE.DirectionalLight('#fff3dc', 2.4); sun.position.set(-60, 90, 70); sun.castShadow = true; Object.assign(sun.shadow.camera, { left: -150, right: 150, top: 80, bottom: -80, far: 400 }); sun.shadow.mapSize.set(2048, 2048); s.add(sun);
+const g = new THREE.Mesh(new THREE.PlaneGeometry(1600, 800), new THREE.MeshLambertMaterial({ color: '#6f9147' })); g.rotation.x = -Math.PI / 2; g.receiveShadow = true; s.add(g);
+const mat = decorateTreeMaterial(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95 }), { uTime: { value: 0 } });
+const opts = { summer: P.get('season') !== 'fall', limbColour: true, ...(P.has('desert') ? { desert: true } : {}), ...(P.has('park') ? { park: true } : {}) };
+const only = P.get('sp') ? new Set(P.get('sp').split(',')) : null;
+const kit = P.get('kit') === 'endless' ? makeEndlessTrees({ ...opts, only }) : makeUpstateTrees({ ...opts, only });
+const leafMat = billboardLeaves(new THREE.MeshStandardMaterial({ vertexColors: true, map: makeLeafTexture(), alphaTest: .45, side: THREE.DoubleSide, roughness: .9 }));
+const stats = {}; let x = 0, maxH = 0; const items = [];
+const names = only ? [...only].filter((n) => kit.species[n] || kit.understory[n]) : Object.keys(kit.species);
+for (const name of names) {
+  const sp = kit.species[name];
+  const geo = sp ? sp.variants[Math.min(V, sp.variants.length - 1)][lod] : kit.understory[name];
+  const parts = geo.isBufferGeometry ? [[geo, mat]] : [[geo.wood, mat], [geo.leaves, leafMat]];
+  const grp = new THREE.Group(); let n = 0, box = new THREE.Box3();
+  for (const [gg, mm] of parts) { if (!gg) continue; const m = new THREE.Mesh(gg, mm); m.castShadow = m.receiveShadow = true; grp.add(m); n += (gg.index ? gg.index.count : gg.attributes.position.count) / 3; gg.computeBoundingBox(); box.union(gg.boundingBox); }
+  const w = Math.max(box.max.x - box.min.x, 4);
+  x += w / 2; grp.position.x = x; x += w / 2 + 2; s.add(grp); stats[name] = n; maxH = Math.max(maxH, box.max.y);
+}
+s.position.x = -x / 2;
+const cam = new THREE.PerspectiveCamera(30, innerWidth / innerHeight, 1, 3000);
+const dist = Math.max(x * 1.05 / (2 * Math.tan(15 * Math.PI / 180) * cam.aspect), maxH * 2.2);
+cam.position.set(0, maxH * .45 + Math.sin(elev) * dist, Math.cos(elev) * dist); cam.lookAt(0, maxH * .45, 0);
+r.render(s, cam);
+window.stats = stats; window.done = true;
+</script></body></html>

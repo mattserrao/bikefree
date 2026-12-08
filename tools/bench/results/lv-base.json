@@ -1,0 +1,93 @@
+{
+ "label": "lv-base",
+ "when": "2026-12-08T10:24:09.205Z",
+ "commit": "08d8782",
+ "effects": "as the maps set them",
+ "size": "960x540",
+ "gpu": "ANGLE (Mesa, Vulkan 1.4.335 (llvmpipe (LLVM 20.1.2 256 bits) (0x00000000)), llvmpipe)",
+ "maps": {
+  "longvalley": {
+   "loadS": 62.8,
+   "stills": {
+    "foret-creuse": {
+     "calls": 87,
+     "triangles": 1929207,
+     "gpuMs": 2341.3,
+     "programs": 153,
+     "geometries": 543,
+     "textures": 73,
+     "heapMB": 496,
+     "loadS": 62.8,
+     "errors": 0
+    },
+    "foret-edge": {
+     "calls": 85,
+     "triangles": 1955653,
+     "gpuMs": 2326,
+     "programs": 153,
+     "geometries": 558,
+     "textures": 73,
+     "heapMB": 594,
+     "loadS": 53.6,
+     "errors": 0
+    },
+    "pommeraye": {
+     "calls": 83,
+     "triangles": 1954141,
+     "gpuMs": 2422.5,
+     "programs": 153,
+     "geometries": 552,
+     "textures": 73,
+     "heapMB": 590,
+     "loadS": 52.8,
+     "errors": 0
+    },
+    "lac": {
+     "calls": 54,
+     "triangles": 1465451,
+     "gpuMs": 2492.4,
+     "programs": 132,
+     "geometries": 524,
+     "textures": 66,
+     "heapMB": 547,
+     "loadS": 49.2,
+     "errors": 0
+    },
+    "pic-trees": {
+     "calls": 54,
+     "triangles": 1924859,
+     "gpuMs": 2672.8,
+     "programs": 137,
+     "geometries": 473,
+     "textures": 69,
+     "heapMB": 554,
+     "loadS": 50,
+     "errors": 0
+    },
+    "forest-overview": {
+     "calls": 26,
+     "triangles": 1342802,
+     "gpuMs": 330.1,
+     "programs": 135,
+     "geometries": 636,
+     "textures": 73,
+     "heapMB": 631,
+     "loadS": 47.8,
+     "errors": 0
+    }
+   },
+   "ride": {
+    "frames": 39,
+    "fps": 1.9,
+    "medianMs": 504.6,
+    "p95Ms": 777.7,
+    "worstMs": 1198.9,
+    "over16": 38,
+    "cpuMedianMs": 19.6,
+    "cpuP95Ms": 50.3,
+    "rodeM": 182,
+    "heapMB": 583
+   }
+  }
+ }
+}

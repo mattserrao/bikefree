@@ -17,7 +17,8 @@ import * as THREE from '../../../../vendor/three.js';
 import { randomSequence } from '../core/random.js';
 import { Builder, M, cyl, cone, blob, withSmooth } from '../core/model-builder.js';
 import { MOUNTAIN_BUILDERS } from '../packs/northern-rockies.js';
-import { cardArrays, pushCard, cardGeometry, SHRUB_CELL } from './leaf-cards.js';   // (camera-facing leaf clumps: user, 26 Nov)
+import { cardArrays, pushCard, cardGeometry, SHRUB_CELL } from './leaf-cards.js';
+import { growTree } from './tree-growth.js';   // [tree-growth 8 Dec] one way to grow every species   // (camera-facing leaf clumps: user, 26 Nov)
 
 // surface kinds (decorateTreeMaterial): 0 foliage clumps, 1 bark, 3 plated bark (pine), 4 white bark with eyes (birch),
 // 7 silver deadwood, 8 broadleaf shrub leaves
@@ -63,247 +64,74 @@ function tube(pts, radii, seg) {
 }
 
 /**
- * A broadleaf tree grown as a skeleton (the EZ-Tree / three.js TreeGenerator way): every branch a curved, tapered
- * tube built section by section — each section tilted a little at random (gnarliness, more on thin branches), pulled
- * toward the light (or down: willow), the children spread up the parent at the golden angle, splayed out, each much
- * thinner than its parent (the pipe model). Leaves hang in clusters along the outer branches.
- *   lod 0: trunk + 3 levels, leaf-cluster cards (returned apart: { wood, leaves, crown }); sparse sprays on inner limbs, no solid core
- *   lod 1: trunk + 2 levels, solid foliage clumps round the crown
- *   lod 2: trunk + crown masses
- * o (species): H, R, trunkR, levels' children / angle / length, gnarl, up (gravitropism), droop, leader, flat, stems.
+ * [tree-growth 8 Dec] Every species is grown by one method now: space colonization in the species' crown envelope,
+ * pipe-model limbs and foliage where the light reaches (tree-growth.js). The species tables below keep their old
+ * fields (H, R, fork, trunkR, leader, flat, droop, stems, gnarl, up, leaf, greens, fall, turn …): specOf reads them as a
+ * growth spec, and SHAPE gives each its crown's envelope — what a field guide would call its form.
  */
-// wood thickness: trunks and limbs twice the old build (user: ~100% beefier); foliage unchanged
-const BEEF = 2;
-function grow(seed, o, lod, turn, lodScale = 1) {
-  const rand = randomSequence(seed), H = o.H, R = o.R;
-  const wood = new Builder(); wood.as(o.bark);
-  const clusters = [];   // leaf cluster spots { p, d (outward dir), size }
-  const crown = { y: H * (o.fork + (1 - o.fork) * .52), ry: H * (1 - o.fork) * (o.flat ? .42 : .5) };
-  const up = new THREE.Vector3(0, 1, 0);
-  // one skeleton for every level of detail (user, 23 Nov: "the shape of the tree changes as you get closer"): the
-  // branches are always grown in full — the same random draws whatever the level — and a lower level draws fewer of
-  // them (mid: the trunk and main limbs, no twigs) and merges the near model's leaf clusters into fewer, larger cards
-  // that cover the same crown. So the outline and the limbs stay put as the tiers swap; only the detail changes.
-  const maxLevel = o.dead ? 2 : 3, woodLevel = lod === 0 ? 3 : lod === 1 ? 2 : 1;
-  const snapped = o.dead && turn !== 1 ? .55 + rand() * .15 : 1;   // (a snag: its top broken off)
-  const queue = [];
-  const stems = o.stems || 1;
-  let trunk = null;   // the first stem's skeleton (a near 3D trunk can be built along it: old-growth.js)
-  for (let s = 0; s < stems; s++) {
-    const a = s * 2.4 + rand(), tilt = stems > 1 ? .12 + rand() * .08 : rand() * .04;
-    queue.push({ level: 0, p: new THREE.Vector3(stems > 1 ? Math.cos(a) * .45 : 0, 0, stems > 1 ? Math.sin(a) * .45 : 0), d: new THREE.Vector3(Math.cos(a) * Math.sin(tilt), Math.cos(tilt), Math.sin(a) * Math.sin(tilt)),
-      len: H * (o.leader ? .86 : o.fork + .08) * (stems > 1 ? .95 : 1) * snapped, r: o.trunkR * BEEF * (stems > 1 ? .75 : 1), limb: -1 });
-  }
-  const L = o.levels;   // per level (1..3): [children, start (0–1 up the parent), angle (rad from the parent), length ratio]
-  let limbs = 0;   // ([leaf colour by limb] each main limb's id, inherited by every branch off it)
-  while (queue.length) {
-    const br = queue.shift(), lv = br.level;
-    const sections = Math.max(2, [8, 5, 3, 2][lv]), seg = lod ? [5, 4, 3, 3][lv] : [8, 6, 4, 3][lv];
-    const pts = [br.p.clone()], radii = [br.r], dirs = [br.d.clone()];
-    let p = br.p.clone(), d = br.d.clone();
-    const step = br.len / sections;
-    for (let i = 1; i <= sections; i++) {
-      // gnarliness: thin branches wander more; gravitropism: pulled toward the light (or hanging: willow)
-      const g = o.gnarl * (lv ? 1 : .35) / Math.max(.25, br.r / BEEF * 4);
-      d.x += (rand() - .5) * g; d.z += (rand() - .5) * g; d.y += (rand() - .5) * g * .5;
-      d.lerp(o.droop && lv >= 2 ? new THREE.Vector3(d.x, -1, d.z).normalize() : up, (o.droop && lv >= 2 ? .18 : o.up) * (lv ? 1 : .3)).normalize();
-      p = p.clone().addScaledVector(d, step);
-      pts.push(p); dirs.push(d.clone());
-      radii.push(br.r * Math.max(.06, 1 - (i / sections) * (lv === 0 && !o.leader ? .45 : .9)));
-    }
-    if (lv === 0 && !trunk) trunk = { pts: pts.map((q) => q.clone()), radii: radii.slice(), fork: L ? L[0][1] : 1 };
-    if (lv <= woodLevel) {
-      // (a lower level: every other point of the same branch — the same curve, fewer rings)
-      const keep = lod ? pts.map((_, i) => i).filter((i) => i % 2 === 0 || i === pts.length - 1) : null;
-      wood.add(keep ? tube(keep.map((i) => pts[i]), keep.map((i) => radii[i]), seg) : tube(pts, radii, seg), new THREE.Matrix4(), o.trunk);
-    }
-    // the root flare (user, 26 Nov — the five 3-sided cones read as spikes round every trunk): a smooth 10-sided skirt
-    // widening into the ground, its foot sunk so it never shows an edge, slightly out of round
-    // (five draws from the sequence as before, at every level of detail, so the near and far models grow alike)
-    // [visual rework, user 6 Dec: removed — "the effect doesn't work"] (its five draws kept, so every tree after it grows as before)
-    if (lv === 0 && !o.stems) { rand(); rand(); rand(); rand(); rand(); }
-    // children
-    if (lv < maxLevel) {
-      const [nc, start, angle, ratio] = L[lv];
-      const count = nc;
-      for (let c = 0; c < count; c++) {
-        const t = start + (1 - start) * (count > 1 ? c / (count - 1) : .5) * .94, fi = t * (pts.length - 1), i0 = Math.min(pts.length - 2, Math.floor(fi)), f = fi - i0;
-        const cp = pts[i0].clone().lerp(pts[i0 + 1], f), cd = dirs[i0].clone().lerp(dirs[i0 + 1], f).normalize(), cr = radii[i0] + (radii[i0 + 1] - radii[i0]) * f;
-        // golden-angle roll round the parent, splayed out by `angle`
-        const roll = c * 2.39996 + rand() * .6 + seed;
-        const side = new THREE.Vector3(1, 0, 0); if (Math.abs(cd.x) > .9) side.set(0, 0, 1);
-        const n1 = side.cross(cd).normalize(), n2 = cd.clone().cross(n1);
-        const out = n1.multiplyScalar(Math.cos(roll)).add(n2.multiplyScalar(Math.sin(roll)));
-        const ang = angle * (.8 + rand() * .4);
-        const nd = cd.clone().multiplyScalar(Math.cos(ang)).addScaledVector(out, Math.sin(ang)).normalize();
-        let len = H * ratio * (1 - (t - start) * .4) * (.8 + rand() * .4);
-        // [tester feedback 29 Nov] a lopsided crown (shapeOf): the main limbs longer toward one side — the light
-        if (lv === 0 && o.lop) len *= 1 + o.lop * Math.cos(roll - (o.lopA || 0));
-        queue.push({ level: lv + 1, p: cp, d: nd, len, r: Math.max(.04, cr * (lv ? .55 : .62)), limb: lv === 0 ? limbs++ : br.limb });
-      }
-    }
-    // leaf clusters along the outer branches (and at the tip of every branch at the last level)
-    // inner limbs: a few small sprays where light gets in (keeps the crown from reading hollow, without a solid core)
-    if (lv === 1 && maxLevel > 1 && !o.droop) {
-      const n = 2;
-      for (let k = 0; k < n; k++) {
-        const i = Math.min(pts.length - 1, Math.round((.5 + .4 * rand()) * (pts.length - 1)));
-        if (rand() < .7) clusters.push({ p: pts[i].clone(), size: .55 + rand() * .2, limb: br.limb });
-      }
-    }
-    if (lv >= maxLevel - 1 && lv > 0) {
-      const per = 2;
-      for (let k = 0; k < per; k++) {
-        const t = lv === maxLevel ? .45 + .55 * (k + 1) / per : .55 + .45 * (k + 1) / per, i = Math.min(pts.length - 1, Math.round(t * (pts.length - 1)));
-        clusters.push({ p: pts[i].clone(), size: (lv === maxLevel ? 1 : 1.25) * (.8 + rand() * .4), limb: br.limb });
-      }
-    }
-  }
-  if (o.dead) {
-    // bare: no leaves; the leaning one tipped over ~12° (the base stays put)
-    const g = wood.build();
-    if (turn === 2) g.rotateZ(.21);
-    return lod === 2 ? g : { wood: g, leaves: null };
-  }
-  // the crown's centre (for spherized normals and depth shading): the clusters' mean
-  const cc = new THREE.Vector3(); for (const c of clusters) cc.add(c.p); if (clusters.length) cc.divideScalar(clusters.length); else cc.set(0, crown.y, 0);
-  let rad = 0, radY = 0; for (const c of clusters) { rad = Math.max(rad, Math.hypot(c.p.x - cc.x, c.p.z - cc.z)); radY = Math.max(radY, Math.abs(c.p.y - cc.y)); }
-  rad = Math.max(rad, R * .5); radY = Math.max(radY, 1.5);
-  // [crowns, 29 Nov] (user: "simpler, softer"; "jagged little ends"): the odd cluster out on a long limb, past ~85 % of
-  // the crown's reach, drawn back in toward it — a calm outline, no tufts poking out of the mass
-  for (const c of clusters) {
-    const ex = (c.p.x - cc.x) / rad, ey = (c.p.y - cc.y) / radY, ez = (c.p.z - cc.z) / rad, e = Math.hypot(ex, ey, ez);
-    if (e > .85) { const f = (.85 + (e - .85) * .35) / e; c.p.set(cc.x + (c.p.x - cc.x) * f, cc.y + (c.p.y - cc.y) * f, cc.z + (c.p.z - cc.z) * f); }
-  }
-  // [tree-look 30 Nov] fix 1 — open crowns (the Zwift comparison: its crowns are clumps with sky between them and the
-  // limbs showing; ours one dense ball): three or four pockets cut into a tree's crown, part way out from its middle, the
-  // clusters inside them dropped — the limbs already grown through them show, and the light comes through. A tree only
-  // (not a shrub, a willow's curtain or a sapling), and never more than ~35 % of its clusters.
-  if (!o.fluff && !o.droop && !o.dead && H >= 6 && clusters.length > 8) {
-    const gaps = [], ng = 3 + Math.floor(rand() * 2);
-    for (let g = 0; g < ng; g++) {
-      const a = rand() * 6.283, el = (rand() - .35) * 1.1, f = .5 + rand() * .3;
-      gaps.push({ x: cc.x + Math.cos(a) * Math.cos(el) * rad * f, y: cc.y + Math.sin(el) * radY * f, z: cc.z + Math.sin(a) * Math.cos(el) * rad * f, r: (.34 + rand() * .12) });
-    }
-    const inGap = (c) => gaps.some((g) => Math.hypot((c.p.x - g.x) / rad, (c.p.y - g.y) / radY, (c.p.z - g.z) / rad) < g.r);
-    const keep = clusters.filter((c) => !inGap(c));
-    if (keep.length >= clusters.length * .65) { clusters.length = 0; clusters.push(...keep); }
-  }
+const SHAPE = {
+  sugarmaple: 'ovoid', redmaple: 'ovoid', redoak: 'spreading', whiteash: 'ovoid', blackcherry: 'flame', beech: 'spreading',
+  birch: 'flame', birchclump: 'flame', willow: 'weeping', jmaple: 'spreading', crabapple: 'round', redbud: 'spreading',
+  fdogwood: 'spreading', serviceberry: 'vase', pear: 'flame', snag: 'ovoid',
+  sugarmapleF: 'flame', beechF: 'ovoid', hickory: 'flame', basswood: 'ovoid',
+  elm: 'vase', plane: 'round', tupelo: 'ovoid', pinoak: 'narrowcone', ginkgo: 'flame',
+  cottonwood: 'spreading', aash: 'round', rolive: 'round', tamarisk: 'mound', cwillow: 'column', gambel: 'round', selm: 'vase',
+};
+/** The old species fields as a growth spec (tree-growth.js growTree). */
+function specOf(o, name) {
+  const shape = o.shape || SHAPE[name] || (o.droop ? 'weeping' : o.fluff ? 'mound' : o.flat ? 'spreading' : 'ovoid');
+  return {
+    H: o.H, R: o.R, shape, base: o.fluff ? 0 : Math.min(.62, (o.fork ?? .3) * (o.leader ? .95 : .8)),
+    leader: o.leader ? (shape === 'narrowcone' ? .95 : .78) : false, stems: o.stems, trunkR: o.trunkR, trunk: o.trunk, bark: o.bark,
+    up: .03 + (o.up ?? .05) * 1.4, droop: !!o.droop, sag: shape === 'narrowcone' ? .25 : 0, gnarl: Math.min(.9, (o.gnarl ?? .25) * 1.2),
+    lop: o.lop, lopA: o.lopA, fruit: o.fruit, fluff: o.fluff, dead: o.dead,
+    leaf: { kind: o.fluff ? 'shrub' : 'broad', size: o.leaf ?? 1 },
+    points: o.fluff ? 1.6 : 1,
+  };
+}
+// wood thickness: trunks and limbs twice the old build (user: ~100% beefier) — tree-growth.js keeps it (BEEF)
+function grow(seed, o, lod, turn) {
+  const crand = randomSequence(seed * 13 + 5);   // (the colours' own draws: the skeleton's are the grower's)
+  const hue = muteFall(o.fall[Math.floor(crand() * o.fall.length)]), hue2 = muteFall(o.fall[Math.floor(crand() * o.fall.length)]);
   // one tree turns one way (a maple orange, its neighbour red), the top and outside first
-  const hue = muteFall(o.fall[Math.floor(rand() * o.fall.length)]), hue2 = muteFall(o.fall[Math.floor(rand() * o.fall.length)]);
-  const colourAt = (p, limb = -1) => {
+  const colourAt = (p, limb, cc, rad, radY) => {
     const out = Math.min(1, Math.hypot((p.x - cc.x) / rad, (p.y - cc.y) / radY, (p.z - cc.z) / rad));
-    const g = o.greens[Math.floor(rand() * o.greens.length)], u = rand(), top = (p.y - cc.y) / radY;
+    const g = o.greens[Math.floor(crand() * o.greens.length)], u = crand(), top = (p.y - cc.y) / radY;
     if (LIMB_COLOUR && turn > 0 && turn <= 1) {
-      // [leaf colour by limb] (user, 29 Nov: "the random yellow contrasting mid branch with green is a bit jarring … branches
-      // should have more similarity on the leaf color changing spectrum"; chose by limb, a moderate spread, the fall maps
-      // only): the tree's stage (its variant's turn) with each main limb a little ahead or behind (±.2: about two steps of
-      // a green → fall ramp), the top and outside a touch further on, and only a faint jitter between a limb's clusters —
-      // no cluster jumps from green to full colour beside its neighbour. One green and one fall shade per limb.
+      // [leaf colour by limb] (user, 29 Nov) the tree's stage with each main limb a little ahead or behind, the top and
+      // outside a touch further on, a faint jitter between a limb's clusters — no lone yellow clump beside green
       const h = (k) => { const x = Math.sin((seed * 131 + (limb + 2) * 977 + k * 53) * 12.9898) * 43758.5453; return x - Math.floor(x); };
       const st = Math.min(1, Math.max(0, turn + (h(1) - .5) * .4 + top * .08 + out * .06 - .04 + (u - .5) * .06));
       const gl = o.greens[Math.floor(h(2) * o.greens.length)], fl = h(3) < .7 ? hue : mixHex(hue, hue2, .5);
       return { c: mixHex(gl, fl, st), out };
     }
-    let c = u < turn * (.75 + top * .35 + out * .3) ? (rand() < .7 ? hue : mixHex(hue, hue2, .5)) : u < turn * 1.4 ? mixHex(g, hue, .4) : g;
+    const c = u < turn * (.75 + top * .35 + out * .3) ? (crand() < .7 ? hue : mixHex(hue, hue2, .5)) : u < turn * 1.4 ? mixHex(g, hue, .4) : g;
     return { c, out };
   };
-  // every cluster's colour from the full set (so a merged card keeps the colour its part of the crown has near)
-  for (const c of clusters) c.col = colourAt(c.p, c.limb);
-  if (lod === 1) mergeClusters(clusters, rand);
-  const leafKind = o.droop ? SHRUB : LEAF, leafScale = Math.min(1, Math.max(.24, H / 12)) * (o.leaf ?? 1);   // ([tester feedback 29 Nov] o.leaf: the species' leaf size — oaks and maples chunkier, ash and birch finer)
-  if (lod === 2) {
-    // far: crown masses over the clusters' extent
-    wood.as(leafKind);
-    for (let k = 0; k < 3; k++) { const a = k * 2.1 + rand(), d = k ? rad * .35 : 0; wood.add(blob(0), M(cc.x + Math.cos(a) * d, cc.y + (k ? -radY * .15 : radY * .1), cc.z + Math.sin(a) * d, rad * (k ? .75 : .95), radY * (k ? .8 : 1), rad * (k ? .75 : .95)), colourAt(cc).c, 0, rand); }
-    return wood.build();
-  }
-  // near and mid: a hidden inner shell (darker: the canopy's shaded inside — keeps the crown from reading see-through),
-  // then leaf-cluster cards — three crossed quads near, two larger ones mid — normals spherized from the crown's centre
-  // (no inner shell any more: it read as a dense ball at the core. Sparse small sprays on the inner limbs fill instead.)
-  // then the leaf clumps (user, 26 Nov: the old three crossed quads per cluster read as "crosses"): each cluster one
-  // or two camera-facing cards (leaf-cards.js) — a main clump and a smaller one tucked beside it near, one larger mid —
-  // normals spherized from the crown's centre, so the crown shades as soft overlapping volumes from any side
-  wood.as(leafKind);
-  const C = cardArrays();
-  const qn = new THREE.Vector3(), p2 = new THREE.Vector3();
-  const nAt = (p, lift = .25) => qn.set((p.x - cc.x) / rad, (p.y - cc.y) / radY + lift, (p.z - cc.z) / rad).normalize();
-  for (const c of clusters) {
-    // depth: darker inside — [tree-look 30 Nov] fix 3: more so (the Zwift comparison: its crowns dark toward the trunk and
-    // underneath, lit on top, so they read round), and the crown's underside a shade darker again
-    const top = (c.p.y - cc.y) / radY, under = o.fluff ? 1 : .8 + .2 * Math.min(1, Math.max(0, (top + .7) / 1.05));
-    const { c: hex, out } = c.col, k = new THREE.Color(hex).multiplyScalar(((lod ? .8 : .72) + out * (lod ? .3 : .38)) * under);
-    // (a leaf cluster's size is a tree's: on a small plant — a shrub, a sapling, a seedling — scaled down with it)
-    // ([crowns, 29 Nov] near clusters a fifth larger: fewer, rounder masses — "simpler, softer")
-    const size = (lod ? (c.half ?? 2.3 * c.size) * .92 : 1.8 * c.size) * (o.droop ? .9 : 1) * leafScale;
-    const u0 = (Math.floor(rand() * 2)) * .5, v0 = (Math.floor(rand() * 2)) * .5;   // one of the texture's four leaf clusters
-    if (o.droop) {
-      // a willow's spray: an upright curtain hanging from the cluster
-      p2.copy(c.p); p2.y -= size * .9;
-      pushCard(C, p2, size, size * 1.5, (rand() - .5) * .25, true, nAt(p2), u0, v0, k);
-    } else pushCard(C, c.p, size, size, rand() * 6.283, false, nAt(c.p), u0, v0, k);
-    if (!lod) {
-      // a second, smaller clump tucked in beside it (outward and a little down), a shade darker: depth inside the mass
-      const a = rand() * 6.283, d = size * (.45 + rand() * .3);
-      p2.set(c.p.x + Math.cos(a) * d, c.p.y - size * (.1 + rand() * .3), c.p.z + Math.sin(a) * d);
-      const k2 = k.clone().multiplyScalar(.82 + rand() * .1);
-      pushCard(C, p2, size * (.6 + rand() * .2), size * (o.droop ? .9 : .6 + rand() * .2), rand() * 6.283, !!o.droop, nAt(p2), Math.floor(rand() * 2) * .5, Math.floor(rand() * 2) * .5, k2);
-      // [tester feedback 29 Nov] fine-leaved species: a third small clump, so the finer crown isn't thinner
-      // ([crowns, 29 Nov] only on the finest: the bigger clusters fill the rest)
-      if ((o.leaf ?? 1) < .8) {
-        const a3 = a + 2.1 + rand(), d3 = size * (.5 + rand() * .3);
-        p2.set(c.p.x + Math.cos(a3) * d3, c.p.y + size * (rand() - .4) * .4, c.p.z + Math.sin(a3) * d3);
-        pushCard(C, p2, size * (.7 + rand() * .2), size * (.7 + rand() * .2), rand() * 6.283, false, nAt(p2), Math.floor(rand() * 2) * .5, Math.floor(rand() * 2) * .5, k.clone().multiplyScalar(.9 + rand() * .12));
-      }
-      // an ornamental's fruit (crabapple): a few small dark-red clusters on the outside of the crown
-      if (o.fruit && out > .55 && rand() < .5) {
-        p2.set(c.p.x + (rand() - .5) * size * .6, c.p.y - size * .2, c.p.z + (rand() - .5) * size * .6);
-        pushCard(C, p2, size * .32, size * .32, rand() * 6.283, false, nAt(p2), Math.floor(rand() * 2) * .5, Math.floor(rand() * 2) * .5, new THREE.Color(o.fruit).multiplyScalar(.85 + rand() * .3));
-      }
-    }
-  }
-  // a bush's fluff (user, 24 Nov: "fluff them with 2D vertical sheets over various size to intermediate layers"):
-  // clumps in three nested shells round the crown's middle — small and dark deep inside, middling halfway, large and lit
-  // at the rim — upright and facing the camera, so the bush reads as a full, soft mass with depth from any side
-  if (o.fluff && lod === 0) {
-    const shells = [[.3, 7, .32, .55], [.62, 11, .42, .74], [.92, 15, .5, .96]];   // [radius fraction, sheets, size (× crown radius), shade]
-    for (const [fr, n, sz, shade] of shells) for (let q = 0; q < n * o.fluff; q++) {
-      const a = q * 2.39996 + rand() * .7, hf = rand() * 2 - 1, ring = Math.sqrt(Math.max(0, 1 - hf * hf * .8));
-      const size = rad * sz * (.75 + rand() * .5);
-      const p = new THREE.Vector3(cc.x + Math.cos(a) * rad * fr * ring, Math.max(size * .85, cc.y + hf * radY * fr * .9), cc.z + Math.sin(a) * rad * fr * ring);
-      const { c: hex } = colourAt(p), k = new THREE.Color(hex).multiplyScalar(shade * (.9 + rand() * .2));
-      pushCard(C, p, size, size * .85, (rand() - .5) * .5, true, nAt(p, .1), Math.floor(rand() * 2) * .5, Math.floor(rand() * 2) * .5, k);
-    }
-  }
-  const leaves = cardGeometry(C);
-  // (the crown's underside: the lowest leaves, a few strays aside — a near 3D trunk is cut a little below it)
-  if (trunk) { const ys = clusters.map((c) => c.p.y).sort((a, b) => a - b); trunk.crown = ys.length ? ys[Math.floor(ys.length * .03)] : H * .5; }
-  return { wood: wood.build(), leaves, trunk };
+  return growTree(seed, o.growth || (o.growth = specOf(o, o.name)), lod, turn, colourAt);
 }
 /**
- * The mid tier's foliage from the near tier's: the clusters gathered into about a third as many (k-means, seeded from
- * every third), each new card centred on its members and sized to reach the outer edge of their near cards — so the
- * crown's outline is the near model's, in fewer, larger cards. In place; sets c.half (the card's half size).
+ * [tree-growth 8 Dec] A conifer grown by the same method: a leader to the top, the laterals colonizing a cone (spruce,
+ * fir, hemlock), a column (arborvitae, poplar), a pine's layered tiers or a cypress's flat, wind-shorn top; the foliage
+ * as needle-spray cards along the laterals (leaf-cards.js NEEDLE_CELL), shaded by their exposure.
+ *   c: { H, R, shape, base, trunkR, trunk, colors, leaf ('needle' | 'pine' | 'scale' | 'tuft' | 'broad'), sag, up, gnarl,
+ *        stems, lop, lopA, dead, leaderK }
  */
-function mergeClusters(list, rand) {
-  const k = Math.max(3, Math.round(list.length / 3)), near = (m) => 1.75 * m.size;
-  let seeds = list.filter((_, i) => i % 3 === 0).slice(0, k).map((c) => c.p.clone());
-  let groups;
-  for (let it = 0; it < 4; it++) {
-    groups = seeds.map(() => []);
-    for (const c of list) { let bi = 0, bd = Infinity; seeds.forEach((s, i) => { const d = s.distanceToSquared(c.p); if (d < bd) { bd = d; bi = i; } }); groups[bi].push(c); }
-    seeds = groups.map((g, i) => g.length ? g.reduce((a, c) => a.add(c.p), new THREE.Vector3()).divideScalar(g.length) : seeds[i]);
-  }
-  const out = [];
-  groups.forEach((g, i) => {
-    if (!g.length) return;
-    const p = seeds[i];
-    // its reach: the farthest member's card edge, a little in (the crossed cards overlap); its colour: the biggest member's
-    let half = 0, big = g[0];
-    for (const m of g) { half = Math.max(half, p.distanceTo(m.p) + near(m) * .95); if (m.size > big.size) big = m; }
-    out.push({ p, size: big.size, half: Math.max(half, near(big)), col: big.col });
+export function growConifer(seed, c, lod) {
+  const crand = randomSequence(seed * 17 + 9);
+  const colourAt = (p, limb, cc, rad, radY) => {
+    const top = (p.y - cc.y) / radY, i = Math.floor(crand() * c.colors.length);
+    // (the tips and the top a little lighter: new growth)
+    return { c: mixHex(c.colors[i], c.colors[(i + 1) % c.colors.length], Math.max(0, Math.min(1, .3 + top * .3 + (crand() - .5) * .3))) };
+  };
+  const g = c.growth || (c.growth = {
+    H: c.H, R: c.R, shape: c.shape || 'cone', base: c.base ?? .12, leader: c.leaderK ?? .97, stems: c.stems, trunkR: c.trunkR ?? .3, trunk: c.trunk, bark: c.bark ?? PLATED,
+    up: c.up ?? .01, sag: c.sag ?? .12, gnarl: c.gnarl ?? .15, lop: c.lop, lopA: c.lopA, dead: c.dead, step: c.step,
+    leaf: { kind: c.leaf || 'needle', size: c.leafSize ?? 1, space: c.space, shed: c.shed }, leafFloor: c.leafFloor ?? .05, twigR: .03, points: c.points ?? 1.3, reach: c.reach,
+    // (an excurrent conifer: its leader's whorls — tree-growth.js; a decurrent one — juniper, pinyon, cypress — colonizes)
+    whorls: c.whorls === false || c.leaderK === false || c.dead ? null : { gap: .055, arms: 5, rise: .2, ...(c.whorls || {}) },
   });
-  list.length = 0; list.push(...out);
+  return growTree(seed, g, lod, 0, colourAt);
 }
 const shadeHex = (hex, k) => '#' + new THREE.Color(hex).multiplyScalar(k).getHexString();
 
@@ -474,54 +302,15 @@ function herb(seed) {
   return b.build();
 }
 
-/** Eastern white pine: tall, with long horizontal limbs carrying flat, layered sprays; a ragged, often flagged top. */
-function whitePine(v, lod) {
-  // eastern white pine: a tall straight trunk, long near-horizontal limbs in whorls, each carrying flat, ragged,
-  // layered sprays of needles (dark blue-green, lighter at the tips); the crown irregular and a little flat-topped.
-  // [test ride 28 Nov] ("pine trees"): it had read as a bare pole with a few discs and a hat on top — now a full,
-  // layered crown: more whorls from a third of the way up, a collar of needles round the trunk at each, four pads
-  // along each limb, a lifted, tufted top instead of the flat cap; the shape still open enough to see light through.
-  const rand = randomSequence(5101 + v), b = new Builder(), H = 28 + v * 3, lean = rand() * 6.28;
-  b.as(PLATED); limb(b, new THREE.Vector3(), dirOf(lean, Math.PI / 2 - .02), H * .97, .6, .12, lod ? 5 : 7, '#584536');
-  if (!lod) MOUNTAIN_BUILDERS.stubs(b, rand, 8, H * .08, H * .32, 1.2, .45);
-  b.as(LEAF);
-  if (lod === 2) {
-    b.add(blob(0), M(Math.cos(lean) * 1.2, H * .78, Math.sin(lean) * 1.2, 6, 4.2, 5.2, -lean), '#2f4d36');
-    b.add(blob(0), M(-Math.cos(lean) * .8, H * .56, -Math.sin(lean) * .8, 5.4, 3, 4.6, -lean), '#2a4630');
-    b.add(blob(0), M(0, H * .93, 0, 2.8, 2, 2.6, -lean), '#33513a');
-    return b.build();
-  }
-  const whorls = lod ? 7 : 12, greens = ['#2b4734', '#33523b', '#3d5f43', '#466a4a'];
-  for (let t = 0; t < whorls; t++) {
-    const tf = t / (whorls - 1), y = H * (.32 + .6 * tf) + (rand() - .5) * .8, arms = lod ? 4 : 5 + (rand() < .5 ? 1 : 0);
-    // the crown's outline: broad low down, still wide near the top (the mature pine's flat-topped, ragged look)
-    const R = 7.2 * (1 - tf * .62) * (.85 + rand() * .3);
-    // a collar of needles round the trunk: no bare pole between the limbs
-    b.add(MOUNTAIN_BUILDERS.whorl(R * .42, .5, lod ? 5 : 7, .25, .35, rand), M((rand() - .5) * .4, y + .2, (rand() - .5) * .4, 1, 1, 1, rand() * 6.28), greens[t % 2], 0, rand);
-    for (let a = 0; a < arms; a++) {
-      if (rand() < .08) continue;   // a missing limb now and then: the open, irregular crown
-      const az = lean * .4 + a / arms * 6.28 + (rand() - .5) * .9 + t * .9, reach = R * (.7 + rand() * .45);
-      if (reach < 1) continue;
-      const tilt = .08 + rand() * .14;
-      b.as(PLATED); limb(b, new THREE.Vector3(0, y - .3, 0), dirOf(az, tilt), reach, .2, .05, lod ? 3 : 4, '#584536'); b.as(LEAF);
-      // the spray: flat, overlapping pads along the outer limb, the outermost lightest, each a little lower (the droop)
-      const pads = lod ? 2 : 4;
-      for (let k = 0; k < pads; k++) {
-        const f = .3 + k * (.62 / pads), len = reach * (.5 - k * .05), x = Math.cos(az) * reach * f, z = Math.sin(az) * reach * f;
-        b.add(MOUNTAIN_BUILDERS.whorl(len, .6, lod ? 5 : 7, .22, .4, rand), M(x, y + reach * f * tilt + .1 + (rand() - .5) * .5 - k * .2, z, 1, 1.15, .75, -az + (rand() - .5) * .6), greens[Math.min(3, k)], 0, rand);
-        if (!lod && k < 2) b.add(MOUNTAIN_BUILDERS.underside(len * .95, .2, 7), M(x, y + .05 - k * .2, z, 1, 1, .75, -az), '#1f3528', 0, rand);
-      }
-    }
-  }
-  // the top: a lifted tuft of short tiers round the leader, leaning with the tree (not a flat cap)
-  for (let k = 0; k < 3; k++) b.add(MOUNTAIN_BUILDERS.whorl(2.4 - k * .65, .5, 6, .3, .35, rand), M(Math.cos(lean) * .5, H * (.93 + k * .025), Math.sin(lean) * .5, 1, 1, 1, rand() * 6.28), greens[2 + (k & 1)], 0, rand);
-  return b.build();
-}
-// eastern hemlock and Norway spruce: the Going-to-the-Sun conifer builder (tiers with drooping, jagged rims)
-const hemlock = (v, lod) => MOUNTAIN_BUILDERS.conifer(5201 + v, { H: 22 + v * 3, R: 4.2, colors: ['#2c4a38', '#355643', '#294536'], trunk: '#5b4636',
-  trunkBase: .5, trunkTop: .18, trunkH: .55, droop: .45, jag: .28, seg: 7, layers: 9, crown: .12, top: 'nod', stubs: 3 }, lod);
-const spruce = (v, lod) => MOUNTAIN_BUILDERS.conifer(5301 + v, { H: 20 + v * 3, R: 3.6, colors: ['#25412f', '#2d4b37', '#345440'], trunk: '#4d3b2e',
-  trunkBase: .36, droop: .5, jag: .3, seg: 7, layers: 10, crown: .03, top: 'leader', under: 5 }, lod);
+// [tree-growth 8 Dec] the conifers grown (growConifer): eastern white pine's broken, layered crown of long-needle
+// tufts; eastern hemlock's soft, nodding cone of fine sprays; Norway spruce's narrow spire of drooping branchlets
+const whitePine = (v, lod) => growConifer(5101 + v, CONIFERS[`whitepine${v}`] ||= { H: 28 + v * 3, R: 7, shape: 'layered', base: .32, trunkR: .3, trunk: '#584536', leaf: 'pine', leafSize: 1.15, gnarl: .35, sag: .04, lop: .3, lopA: v * 2.1, whorls: { gap: .075, arms: 4, skip: .22, rise: .12, tipUp: .5, bare: .45, sideK: .25 },
+  colors: ['#2b4734', '#33523b', '#3d5f43', '#466a4a'] }, lod);
+const hemlock = (v, lod) => growConifer(5201 + v, CONIFERS[`hemlock${v}`] ||= { H: 22 + v * 3, R: 4.2, shape: 'cone', base: .1, trunkR: .25, trunk: '#5b4636', leaf: 'needle', leafSize: 1.1, sag: .35, leaderK: .94,
+  colors: ['#2c4a38', '#355643', '#294536'] }, lod);
+const spruce = (v, lod) => growConifer(5301 + v, CONIFERS[`spruce${v}`] ||= { H: 20 + v * 3, R: 2.9, shape: 'narrowcone', base: .06, trunkR: .19, trunk: '#4d3b2e', leaf: 'needle', sag: .35, R0: 0,
+  colors: ['#25412f', '#2d4b37', '#345440'] }, lod);
+const CONIFERS = {};
 
 // shrubs as small multi-stemmed 'trees' for grow(): H and R at model size, a low fork, short dense branching
 const SHRUBS = {
@@ -797,45 +586,18 @@ const DESERT_SPECIES = {
 };
 // [shrub style, 27 Nov] faceted (flat-shaded, a shade per facet, ragged lumps): the kit is built smooth for the grown
 // trees' leaf clumps, and these read as bunches of balls ("circular balls … not the desired style")
-const desertConifer = (seed, o, lod) => withSmooth(false, () => desertConiferBody(seed, o, lod));
-function desertConiferBody(seed, o, lod) {
-  // a juniper or pinyon: short, twisted trunks splitting low, the foliage in many small, dense, irregular clumps from
-  // near the ground up (a ragged ovoid, flat in places, gaps you see the trunk through), darker underneath; the far
-  // tier a few blobs
-  const rand = randomSequence(seed), b = new Builder(), H = o.H, R = o.R;
-  const stems = o.stems ?? 1;
-  b.as(BARK);
-  for (let s = 0; s < stems; s++) {
-    const a = rand() * 6.28, lean = (stems > 1 ? .32 : .1) + rand() * .15;
-    b.add(cyl(.06, o.trunkR, H * .5, lod ? 4 : 6), M(Math.cos(a) * .12, 0, Math.sin(a) * .12, 1, 1, 1, -a, 0, lean), o.trunk);
-    if (!lod) for (let k = 0; k < 4; k++) { const ka = a + (rand() - .5) * 3; b.add(cyl(.025, .06, R * .75, 4), M(Math.cos(a) * H * .1, H * (.18 + rand() * .25), Math.sin(a) * H * .1, 1, 1, 1, -ka, 0, .8 + rand() * .6), o.trunk); }
-  }
-  b.as(0);
-  // (a dead one — pinyon die-off, an old juniper gone silver: user-facing plan, P1 — bare twisted limbs, no foliage)
-  if (o.dead) {
-    if (lod !== 2) for (let k = 0; k < (lod ? 4 : 9); k++) { const ka = rand() * 6.28, y = H * (.2 + rand() * .45); b.add(cyl(.02, .07, R * (.6 + rand() * .5), 3), M(Math.cos(ka) * .15, y, Math.sin(ka) * .15, 1, 1, 1, -ka, 0, .6 + rand() * .7), o.trunk); }
-    return b.build();
-  }
-  const n = lod === 2 ? 6 : lod ? 14 : 34, det = lod ? 0 : 1;   // (more, overlapping pads: one full ragged mass, not pads on sticks)
-  for (let k = 0; k < n; k++) {
-    // a point in a ragged ovoid (wider low on a juniper, higher on a pinyon), pushed out toward its skin
-    const a = k * 2.399 + rand() * .8, t = (k + rand()) / n, y = H * (o.low ?? .2) + t * H * (.95 - (o.low ?? .2));
-    const env = Math.sin(Math.min(1, t * 1.15) * Math.PI) * (o.bulge ?? 1);
-    const d = R * (.2 + .62 * env) * (.6 + rand() * .4);
-    const sc = (lod === 2 ? 1.6 : lod ? 1.3 : 1) * R * (.26 + rand() * .14);
-    b.add(lod === 2 ? blob(0) : lump(rand), M(Math.cos(a) * d, y, Math.sin(a) * d, sc * (1.1 + rand() * .35), sc * (.5 + rand() * .2), sc * (1 + rand() * .2), rand() * 6.28), o.colors[Math.floor(rand() * o.colors.length)], .3, rand);   // (flattened ragged pads)
-  }
-  return b.build();
-}
-const utahJuniper = (v, lod) => desertConifer(7101 + v, { H: 4.6 + v * 1.1, R: 2.3 + v * .3, stems: v === 1 ? 3 : 2, low: .08, bulge: 1.1, trunkR: .22, trunk: '#76604f', colors: ['#6b7d5c', '#758764', '#5f7253', '#7d8b66', '#66765a'] }, lod);
-// (dead: silver, bark-shed limbs — a pinyon or juniper killed by drought and beetles)
-const deadPJ = (v, lod) => desertConifer(7251 + v, { H: 4.4 + v * 2, R: 2 + v * .4, stems: v ? 1 : 2, trunkR: .2, trunk: v ? '#a39c90' : '#9a9286', dead: true }, lod);
-// ponderosa pine (the Moquith plateau above ~1,900 m): a tall straight orange-brown trunk, the crown open and flat-topped
-// in clumps from half its height up
-const ponderosa = (v, lod) => desertConifer(7271 + v, { H: 16 + v * 5, R: 3.8 + v * .6, low: .5, bulge: .85, trunkR: .42, trunk: '#8a5636', colors: ['#4f6b37', '#5a763d', '#466131', '#61793f'] }, lod);
-// curl-leaf mountain mahogany: a many-stemmed small tree, dark leathery clumps
-const mahogany = (v, lod) => desertConifer(7291 + v, { H: 3.6 + v, R: 1.9, stems: 3, low: .25, bulge: 1, trunkR: .1, trunk: '#5d4d42', colors: ['#4f5a3c', '#566142', '#4a5537'] }, lod);
-const pinyon = (v, lod) => desertConifer(7201 + v, { H: 6.5 + v * 1.4, R: 2.7 + v * .3, low: .22, bulge: .95, trunkR: .26, trunk: '#5f4c3e', colors: ['#4d6a3c', '#577440', '#466237', '#5e7a45', '#53703f'] }, lod);
+// [tree-growth 8 Dec] the desert's trees grown too: Utah juniper (twisted stems splitting low, dense scale-leaf fans in
+// a ragged mound), pinyon (a round, short-needled crown), the drought-killed snags, ponderosa (an open, flat-topped
+// crown of long-needle tufts from half its height up), curl-leaf mountain mahogany (a many-stemmed small tree)
+const utahJuniper = (v, lod) => growConifer(7101 + v, CONIFERS[`juniper${v}`] ||= { H: 4.6 + v * 1.1, R: 2.3 + v * .3, shape: 'round', base: .06, stems: v === 1 ? 3 : 2, leaderK: false, trunkR: .11, trunk: '#76604f', bark: BARK, leaf: 'scale', gnarl: .7, sag: 0, up: .05,
+  colors: ['#6b7d5c', '#758764', '#5f7253', '#7d8b66', '#66765a'] }, lod);
+const deadPJ = (v, lod) => growConifer(7251 + v, CONIFERS[`deadpj${v}`] ||= { H: 4.4 + v * 2, R: 2 + v * .4, shape: 'round', base: .1, stems: v ? 1 : 2, leaderK: false, trunkR: .1, trunk: v ? '#a39c90' : '#9a9286', bark: DEAD, dead: true, gnarl: .7, colors: ['#9a9286'] }, lod);
+const ponderosa = (v, lod) => growConifer(7271 + v, CONIFERS[`ponderosa${v}`] ||= { H: 16 + v * 5, R: 3.8 + v * .6, shape: 'layered', base: .5, trunkR: .21, trunk: '#8a5636', leaf: 'pine', leafSize: 1.25, gnarl: .35, sag: .02, lop: .2, lopA: v * 2.4, whorls: { gap: .08, arms: 4, skip: .25, rise: .15, tipUp: .6, bare: .5, sideK: .25 },
+  colors: ['#4f6b37', '#5a763d', '#466131', '#61793f'] }, lod);
+const mahogany = (v, lod) => growConifer(7291 + v, CONIFERS[`mahogany${v}`] ||= { H: 3.6 + v, R: 1.9, shape: 'round', base: .2, stems: 3, leaderK: false, trunkR: .05, trunk: '#5d4d42', bark: BARK, leaf: 'broad', leafSize: .55, gnarl: .6, up: .05,
+  colors: ['#4f5a3c', '#566142', '#4a5537'] }, lod);
+const pinyon = (v, lod) => growConifer(7201 + v, CONIFERS[`pinyon${v}`] ||= { H: 6.5 + v * 1.4, R: 2.7 + v * .3, shape: 'round', base: .18, leaderK: false, trunkR: .13, trunk: '#5f4c3e', bark: BARK, leaf: 'pine', leafSize: .8, gnarl: .55, up: .04,
+  colors: ['#4d6a3c', '#577440', '#466237', '#5e7a45', '#53703f'] }, lod);
 function sageBrush(seed, R, tones, bloom = null) {
   // big sagebrush (grey-green, silvery) or rubber rabbitbrush (yellow-green, gold in bloom): a low mound of small
   // clumps on a few woody stems
@@ -939,6 +701,8 @@ function muteFall(hex) {
   return '#' + _mc.setHSL(h, _hsl.s * (_hsl.h < .16 ? .58 : .8), Math.min(.6, _hsl.l * 1.04 + .02)).getHexString();
 }
 
+for (const T of [SPECIES, FOREST_FORMS, PARK_SPECIES, DESERT_SPECIES, SHRUBS]) for (const [n, o] of Object.entries(T)) o.name = n;   // ([tree-growth] each grows to its own crown shape: SHAPE)
+
 export function makeUpstateTrees({ oldGrowth = false, park = false, bushes = false, desert = false, only = null, limbColour = false, shapes = true, summer = false, fallMute = false } = {}) {
   LIMB_COLOUR = !!limbColour; FALL_MUTE = !!fallMute;
   try { return makeKit({ oldGrowth, park, bushes, desert, only, shapes, summer }); } finally { LIMB_COLOUR = false; FALL_MUTE = false; }
@@ -981,17 +745,14 @@ function makeKit({ oldGrowth = false, park = false, bushes = false, desert = fal
       if (want('ponderosa')) species.ponderosa = { h: 20, r: 4.2, variants: [0, 1].map((v) => [0, 1, 2].map((lod) => ponderosa(v, lod))), turn: [0, 0] };
       if (want('mahogany')) species.mahogany = { h: 4, r: 1.9, variants: [0].map((v) => [0, 1, 2].map((lod) => mahogany(v, lod))), turn: [0] };
       // (Lombardy poplar: the town's windbreaks and motel rows — a narrow column, gold in fall)
-      if (want('poplar')) species.poplar = { h: 16, r: 1.7, variants: [0, 1].map((v) => [0, 1, 2].map((lod) => MOUNTAIN_BUILDERS.conifer(7281 + v, { H: 14 + v * 3, R: 1.6, colors: v ? ['#c9a838', '#d4b445', '#b8983a'] : ['#a9a43c', '#b8ad45', '#9a9838'], trunk: '#5b5048',
-        trunkBase: .25, droop: 0, jag: .35, seg: 6, layers: 9, crown: .06, top: 'leader', under: 2 }, lod))), turn: [0, 0] };
+      if (want('poplar')) species.poplar = { h: 16, r: 1.7, variants: [0, 1].map((v) => [0, 1, 2].map((lod) => growConifer(7281 + v, CONIFERS[`poplar${v}`] ||= { H: 14 + v * 3, R: 1.6, shape: 'column', base: .05, leaderK: .9, trunkR: .14, trunk: '#5b5048', bark: BARK, leaf: 'broad', leafSize: .8, up: .2, sag: 0, colors: v ? ['#c9a838', '#d4b445', '#b8983a'] : ['#a9a43c', '#b8ad45', '#9a9838'] }, lod))), turn: [0, 0] };
     }
     if (want('whitepine')) species.whitepine = { h: 29, r: 7, variants: [0, 1].map((v) => [0, 1, 2].map((lod) => whitePine(v, lod))), turn: [0, 0] };
     if (want('hemlock')) species.hemlock = { h: 22, r: 4.2, variants: [0, 1].map((v) => [0, 1, 2].map((lod) => hemlock(v, lod))), turn: [0, 0] };
     if (want('spruce')) species.spruce = { h: 20, r: 3.6, variants: [0, 1].map((v) => [0, 1, 2].map((lod) => spruce(v, lod))), turn: [0, 0] };
     // yard evergreens: Colorado blue spruce (a blue-grey cone) and arborvitae (a narrow dark-green column)
-    if (want('bluespruce')) species.bluespruce = { h: 10, r: 2.8, variants: [0, 1].map((v) => [0, 1, 2].map((lod) => MOUNTAIN_BUILDERS.conifer(5401 + v, { H: 9 + v * 2, R: 2.8, colors: ['#62818a', '#6d8d94', '#57747c'], trunk: '#4d3b2e',
-      trunkBase: .22, droop: .25, jag: .25, seg: 7, layers: 9, crown: .02, top: 'leader', under: 3 }, lod))), turn: [0, 0] };
-    if (want('arborvitae')) species.arborvitae = { h: 6, r: 1.1, variants: [0, 1].map((v) => [0, 1, 2].map((lod) => MOUNTAIN_BUILDERS.conifer(5501 + v, { H: 5.5 + v, R: 1.1, colors: ['#3f5f33', '#4a6b3a', '#36552e'], trunk: '#4d3b2e',
-      trunkBase: .1, droop: .05, jag: .15, seg: 6, layers: 8, crown: .3, top: 'leader', under: 2 }, lod))), turn: [0, 0] };
+    if (want('bluespruce')) species.bluespruce = { h: 10, r: 2.8, variants: [0, 1].map((v) => [0, 1, 2].map((lod) => growConifer(5401 + v, CONIFERS[`bluespruce${v}`] ||= { H: 9 + v * 2, R: 2.8, shape: 'cone', base: .03, trunkR: .11, trunk: '#4d3b2e', leaf: 'needle', sag: .1, colors: ['#62818a', '#6d8d94', '#57747c'] }, lod))), turn: [0, 0] };
+    if (want('arborvitae')) species.arborvitae = { h: 6, r: 1.1, variants: [0, 1].map((v) => [0, 1, 2].map((lod) => growConifer(5501 + v, CONIFERS[`arborvitae${v}`] ||= { H: 5.5 + v, R: 1.1, shape: 'column', base: .02, trunkR: .05, trunk: '#4d3b2e', leaf: 'scale', sag: 0, up: .1, colors: ['#3f5f33', '#4a6b3a', '#36552e'] }, lod))), turn: [0, 0] };
     // every species' near and mid tiers as { wood, leaves } (leaves: the leaf-cluster cards, null for the conifers)
     for (const s of Object.values(species)) for (const t of s.variants) for (const k of [0, 1]) if (t[k].isBufferGeometry) t[k] = { wood: t[k], leaves: null };
     // (a desert map plants none of the upstate understory: its own is added below)
@@ -1002,14 +763,14 @@ function makeKit({ oldGrowth = false, park = false, bushes = false, desert = fal
       dogwood: grow(6101, SHRUBS.dogwood, 0, summer ? 0 : .55),
       viburnum: grow(6171, SHRUBS.viburnum, 0, summer ? 0 : .7), spicebush: grow(6181, SHRUBS.spicebush, 0, summer ? 0 : .8), hazel: grow(6191, SHRUBS.hazel, 0, summer ? 0 : .5),
       // (an eastern red cedar: a young dark column of the old fields and fence lines, bronzed a little in fall)
-      redcedar: MOUNTAIN_BUILDERS.conifer(6195, { H: 4.6, R: 1.05, colors: ['#3a5230', '#45603a', '#4c5a32'], trunk: '#5a3e2e', trunkBase: .12, droop: .05, jag: .3, seg: 6, layers: 8, crown: .25, top: 'leader', under: 2 }, 0),          // red-osier dogwood / honeysuckle: red stems, wine-red turning
+      redcedar: growConifer(6195, { H: 4.6, R: 1.05, shape: 'narrowcone', base: .03, trunkR: .05, trunk: '#5a3e2e', leaf: 'scale', sag: 0, colors: ['#3a5230', '#45603a', '#4c5a32'] }, 0),          // red-osier dogwood / honeysuckle: red stems, wine-red turning
       buckthorn: grow(6111, SHRUBS.buckthorn, 0, summer ? 0 : .15),      // buckthorn / honeysuckle thicket: stays green late
       goldenrod: MOUNTAIN_BUILDERS.spikes ? MOUNTAIN_BUILDERS.spikes(6121, 9, .9, '#6f8650', '#e2b931', '#d9a92c', .35) : shrubClump(6121, ['#d9b334'], 3, .6, .9),
       sumac: sumac(6131, .25), sumac2: sumac(6132, 0), sumac3: sumac(6133, -.25),
       fern: fern(6141), fern2: fern(6142),
       rock: rock(6161, .55, .4), rock2: rock(6162, .9, .55),
       sapling: grow(6151, { ...SPECIES.sugarmaple, H: 5, R: 1.6, trunkR: .07, fluff: .6 }, 0, .3),
-      saplingPine: whitePine(0, 1).scale(.24, .2, .24),
+      saplingPine: growConifer(6197, { H: 5.6, R: 1.5, shape: 'cone', base: .1, trunkR: .05, trunk: '#584536', leaf: 'pine', leafSize: .9, colors: ['#33523b', '#3d5f43', '#466a4a'] }, 0),
       log: MOUNTAIN_BUILDERS.log(0), stump: MOUNTAIN_BUILDERS.stump(0), stump2: MOUNTAIN_BUILDERS.stump(1),
     };
     if (oldGrowth) Object.assign(understory, {
@@ -1052,10 +813,10 @@ export function makeLeafTexture(size = 512) {
   // leaves a quadrant, each its own shade with a dark rib, read as single-pixel noise once photographed into the
   // impostor atlas and seen from the road
   // (two squares tall since 27 Nov: the leaf clusters below, the desert shrubs' pictures above — leaf-cards.js LEAF_V)
-  const cv = document.createElement('canvas'); cv.width = size; cv.height = size * 2;
+  const cv = document.createElement('canvas'); cv.width = size; cv.height = size * 3;   // ([tree-growth] three squares: needles on top)
   const g = cv.getContext('2d'), rand = randomSequence(777), h = size / 2;
   for (let q = 0; q < 4; q++) {
-    const ox = (q % 2) * h, oy = size + Math.floor(q / 2) * h;
+    const ox = (q % 2) * h, oy = size * 2 + Math.floor(q / 2) * h;
     // [tree-look 30 Nov] fix 2 — a cluster with depth (the near crowns read as flat cut-outs, one tone to the edge): a
     // back layer of leaves in shade first, a little wider and lower, so the lit leaves in front lie over darker ones and
     // the cluster's edge breaks up into leaves at two depths
@@ -1084,8 +845,65 @@ export function makeLeafTexture(size = 512) {
     }
   }
   drawShrubCells(g, size, randomSequence(911));
+  drawNeedleCells(g, size, randomSequence(913));
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
   return t;
+}
+
+/**
+ * [tree-growth 8 Dec] The top square of the leaf texture: the conifers' foliage as leaf-card pictures (NEEDLE_CELL), light
+ * and neutral like the leaf clusters (the card's vertex colour gives the species), each centred in its cell:
+ *   spruce  a flat, dense branchlet: a twig with short needles both sides, side twigs, the tips drooping a little
+ *   pine    long-needle tufts: bundles fanning from the ends of a few short shoots
+ *   scale   a cedar's / juniper's scale-leaf fans: flat lacy fronds, overlapping
+ *   tuft    a larch's or hemlock's soft tufts: many small rosettes of fine needles
+ */
+function drawNeedleCells(g, size, rand) {
+  const h = size / 2, corner = (u0, v0) => [u0 * size, (2.5 - v0) * size];
+  const grey = (v) => `rgb(${v},${v},${Math.round(v * .97)})`;
+  const stroke = (x0, y0, x1, y1, w, v) => { g.strokeStyle = grey(v); g.lineWidth = w; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); };
+  g.lineCap = 'round';
+  // spruce: three or four overlapping branchlets, each a drooping twig with needles both sides
+  { const [ox, oy] = corner(0, 2.5);
+    const twig = (x, y, len, a, depth, v) => {
+      const steps = 14, ex = Math.cos(a), ey = Math.sin(a);
+      let px = x, py = y;
+      for (let i = 0; i < steps; i++) {
+        const t = i / steps, nx = px + ex * len / steps, ny = py + ey * len / steps + t * t * len * .025;
+        stroke(px, py, nx, ny, 1.6 * (1 - t * .6), v - 50);
+        const nl = h * .085 * (1 - t * .45);
+        for (const sgn of [-1, 1]) for (let j = 0; j < 3; j++) { const na = a + sgn * (1.0 + rand() * .5), q = rand(); stroke(px + (nx - px) * q, py + (ny - py) * q, px + (nx - px) * q + Math.cos(na) * nl, py + (ny - py) * q + Math.sin(na) * nl + nl * .25, 1.15, v - 10 + Math.round(rand() * 35)); }
+        if (depth < 1 && i % 4 === 2) twig(nx, ny, len * .45, a + (rand() < .5 ? -.7 : .7), depth + 1, v + 8);
+        px = nx; py = ny;
+      }
+    };
+    for (let k = 0; k < 4; k++) twig(ox + h * (.08 + rand() * .1), oy + h * (.25 + k * .17 + rand() * .05), h * (.78 + rand() * .12), (rand() - .5) * .35 + .05, 0, 185 + Math.round(k * 12 + rand() * 20));
+  }
+  // pine: a few short shoots, each ending in a fan of long needles
+  { const [ox, oy] = corner(.5, 2.5), cx = ox + h / 2, cy = oy + h / 2;
+    for (let k = 0; k < 7; k++) {
+      const a = k / 7 * 6.283 + rand() * .5, d = h * (.08 + rand() * .14), tx = cx + Math.cos(a) * d, ty = cy + Math.sin(a) * d * .8;
+      stroke(cx, cy, tx, ty, 2.2, 120);
+      for (let j = 0; j < 46; j++) { const na = a + (rand() - .5) * 2.1, nl = h * (.17 + rand() * .14), v = 170 + Math.round(rand() * 70); stroke(tx, ty, tx + Math.cos(na) * nl, ty + Math.sin(na) * nl + nl * .1, 1.1, v); }
+    } }
+  // scale: flat, lacy fronds of scale leaves — branching sprays drawn as small overlapping ovals
+  { const [ox, oy] = corner(0, 2), cx = ox + h / 2, cy = oy + h / 2;
+    const frond = (x, y, len, a, depth) => {
+      const n = 10;
+      for (let i = 0; i < n; i++) {
+        const t = i / n, px = x + Math.cos(a) * len * t, py = y + Math.sin(a) * len * t, w = h * .028 * (1 - t * .5);
+        g.fillStyle = grey(165 + Math.round(t * 60 + rand() * 25)); g.beginPath(); g.ellipse(px, py, w * 1.6, w, a, 0, 6.283); g.fill();
+        if (depth < 2 && i % 3 === 1) for (const s of [-1, 1]) frond(px, py, len * .42, a + s * (.65 + rand() * .3), depth + 1);
+      }
+    };
+    for (let k = 0; k < 5; k++) { const a = -Math.PI / 2 + (k - 2) * .55 + (rand() - .5) * .2; frond(cx - Math.cos(a) * h * .15, cy + h * .3, h * (.55 + rand() * .15), a, 0); } }
+  // tuft: many small rosettes of fine needles (a larch's spurs, a hemlock's soft flat sprays)
+  { const [ox, oy] = corner(.5, 2), cx = ox + h / 2, cy = oy + h / 2;
+    for (let k = 0; k < 90; k++) {
+      const r = Math.pow(rand(), .6) * h * .38, a = rand() * 6.283, x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r * .85;
+      const v = 175 + Math.round((1 - (y - oy) / h) * 50 + rand() * 25);
+      for (let j = 0; j < 16; j++) { const na = j / 16 * 6.283 + rand() * .3, nl = h * (.045 + rand() * .03); stroke(x, y, x + Math.cos(na) * nl, y + Math.sin(na) * nl, 1.4, v); }
+    } }
 }
 
 /**
@@ -1099,7 +917,7 @@ export function makeLeafTexture(size = 512) {
  * Canvas y is down; the texture is flipped, so the top half of the canvas is the top half of v.
  */
 function drawShrubCells(g, size, rand) {
-  const h = size / 2, cell = (u0, v0) => [u0 * size, (1.5 - v0) * size];   // (SHRUB_CELL [u0, v0] → the cell's canvas corner)
+  const h = size / 2, cell = (u0, v0) => [u0 * size, (2.5 - v0) * size];   // (SHRUB_CELL [u0, v0] → the cell's canvas corner)
   const grey = (v) => `rgb(${v},${v},${Math.round(v * .97)})`;
   const sprig = (x, y, len, a, w, v) => {   // a short tapered sprig from (x, y) at angle a (0: straight up)
     const tx = x + Math.sin(a) * len, ty = y - Math.cos(a) * len, nx = Math.cos(a) * w, ny = Math.sin(a) * w;

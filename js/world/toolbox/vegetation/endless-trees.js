@@ -7,37 +7,28 @@
 import { Builder, M, blob, cone, cyl, withSmooth } from '../core/model-builder.js';
 import { randomSequence } from '../core/random.js';
 import { MOUNTAIN_BUILDERS as MB } from '../packs/northern-rockies.js';
-import { makeUpstateTrees } from './upstate-trees.js';
+import { makeUpstateTrees, growConifer } from './upstate-trees.js';
 
-const C = MB.conifer;
+// [tree-growth 8 Dec] every species here grown as the rest are (upstate-trees.js growConifer → tree-growth.js): a crown
+// envelope colonized by limbs, needle / scale-leaf / tuft cards where the light reaches
 const LOD3 = (fn) => [0, 1, 2].map((lod) => fn(lod));
+const G = (seed, c) => LOD3((lod) => growConifer(seed, c, lod));
+const EXTRA = {
+  fir: { h: 16, r: 1.5, make: (v) => G(7101 + v, { H: 14 + v * 3, R: 1.4 + v * .15, shape: 'narrowcone', base: .03, trunkR: .13, trunk: '#4d4036', leaf: 'needle', sag: .05, colors: ['#25412f', '#2c4936', '#33523d'] }) },
+  alpspruce: { h: 26, r: 2.7, make: (v) => G(7201 + v, { H: 24 + v * 4, R: 2.6 + v * .25, shape: 'narrowcone', base: .07, trunkR: .2, trunk: '#5a4434', leaf: 'needle', sag: .35, colors: ['#2c4a3d', '#345445', '#3b5b4a'] }) },
+  larch: { h: 24, r: 2.6, make: (v) => G(7301 + v, { H: 22 + v * 3, R: 2.6, shape: 'cone', base: .15, trunkR: .2, trunk: '#8a5434', leaf: 'tuft', leafSize: 1.5, whorls: { side: 1, sideK: .4 }, sag: .08, colors: ['#d2a53a', '#ddb54a', '#c3922e'] }) },
+  // ([alp trees] European larch in summer: the same open, airy crown, light green — Alpe d'Huez's midsummer)
+  summerlarch: { h: 24, r: 2.6, make: (v) => G(7351 + v, { H: 22 + v * 3, R: 2.6, shape: 'cone', base: .15, trunkR: .2, trunk: '#8a5434', leaf: 'tuft', leafSize: 1.5, whorls: { side: 1, sideK: .4 }, sag: .08, colors: ['#7c9a4c', '#87a556', '#718f45'] }) },
+  blackspruce: { h: 9, r: 1, make: (v) => G(7401 + v, { H: 7 + v * 2.5, R: .9 + v * .1, shape: 'narrowcone', base: .04, trunkR: .07, trunk: '#3e352d', leaf: 'needle', gnarl: .5, sag: .2, colors: ['#1f3529', '#26402f', '#2c4634'] }) },
+  tamarack: { h: 12, r: 1.6, make: (v) => G(7501 + v, { H: 10 + v * 2, R: 1.6, shape: 'cone', base: .12, trunkR: .1, trunk: '#6e4a32', leaf: 'tuft', leafSize: 1.5, whorls: { side: 1, sideK: .4 }, colors: ['#c9a440', '#d6b250', '#b88e34'] }) },
+  // Monterey cypress: a short leaning trunk, flat wind-shorn tiers of dark scale-leaf fans spreading to the lee
+  cypress: { h: 14, r: 5.5, make: (v) => G(7601 + v, { H: 12 + v * 3, R: 5.2, shape: 'flattop', base: .35, leaderK: false, trunkR: .24, trunk: '#5a4535', bark: 1, leaf: 'scale', leafSize: 1.2, gnarl: .55, lop: .55, lopA: .4, sag: 0, up: .02, colors: ['#24402d', '#2b4a33', '#1f3a29'] }) },
+  shorepine: { h: 12, r: 2.6, make: (v) => G(7701 + v, { H: 10 + v * 2, R: 2.4, shape: 'round', base: .25, leaderK: .75, trunkR: .15, trunk: '#5b4232', leaf: 'pine', gnarl: .5, lop: .35, lopA: v * 2, colors: ['#33502f', '#3d5a35', '#2e4a2b'] }) },
+  pinyon: { h: 7, r: 2.4, make: (v) => G(7801 + v, { H: 6 + v * 1.5, R: 2.3, shape: 'round', base: .18, leaderK: false, trunkR: .13, trunk: '#6a5240', bark: 1, leaf: 'pine', leafSize: .8, gnarl: .55, colors: ['#4a5f3c', '#536a43', '#425635'] }) },
+  juniperTree: { h: 5, r: 2, make: (v) => G(7901 + v, { H: 4.5 + v, R: 1.9, shape: 'round', base: .06, stems: 2, leaderK: false, trunkR: .1, trunk: '#7a6450', bark: 1, leaf: 'scale', gnarl: .7, colors: ['#5d735a', '#687e62', '#536850'] }) },
+};
 const tiers = (variants) => variants.map((t) => t.map((g, k) => (k < 2 && g.isBufferGeometry ? { wood: g, leaves: null } : g)));
 
-const EXTRA = {
-  fir: { h: 16, r: 1.5, make: (v) => LOD3((lod) => C(7101 + v, { H: 14 + v * 3, R: 1.4 + v * .15, colors: ['#25412f', '#2c4936', '#33523d'], trunk: '#4d4036', trunkBase: .22, droop: .18, jag: .32, seg: 6, layers: 10, crown: .03, top: 'leader', lichen: true, under: 3 }, lod)) },
-  alpspruce: { h: 26, r: 2.7, make: (v) => LOD3((lod) => C(7201 + v, { H: 24 + v * 4, R: 2.6 + v * .25, colors: ['#2c4a3d', '#345445', '#3b5b4a'], trunk: '#5a4434', trunkBase: .34, droop: .25, jag: .38, seg: 7, layers: 10, crown: .05, top: v ? 'broken' : 'leader', stubs: 2, lichen: true }, lod)) },
-  larch: { h: 24, r: 2.6, make: (v) => LOD3((lod) => C(7301 + v, { H: 22 + v * 3, R: 2.6, colors: ['#d2a53a', '#ddb54a', '#c3922e'], trunk: '#8a5434', trunkBase: .4, droop: .1, jag: .5, seg: 6, layers: 8, crown: .1, top: 'leader' }, lod)) },
-  // ([alp trees] European larch in summer: the same open, airy tiers, light green — Alpe d'Huez's midsummer)
-  summerlarch: { h: 24, r: 2.6, make: (v) => LOD3((lod) => C(7351 + v, { H: 22 + v * 3, R: 2.6, colors: ['#7c9a4c', '#87a556', '#718f45'], trunk: '#8a5434', trunkBase: .4, droop: .1, jag: .5, seg: 6, layers: 8, crown: .1, top: 'leader' }, lod)) },
-  blackspruce: { h: 9, r: 1, make: (v) => LOD3((lod) => C(7401 + v, { H: 7 + v * 2.5, R: .9 + v * .1, colors: ['#1f3529', '#26402f', '#2c4634'], trunk: '#3e352d', trunkBase: .12, droop: .35, jag: .6, seg: 5, layers: 9, crown: .18, top: 'nod', lichen: true }, lod)) },
-  tamarack: { h: 12, r: 1.6, make: (v) => LOD3((lod) => C(7501 + v, { H: 10 + v * 2, R: 1.6, colors: ['#c9a440', '#d6b250', '#b88e34'], trunk: '#6e4a32', trunkBase: .2, droop: .1, jag: .55, seg: 5, layers: 7, crown: .1, top: 'leader' }, lod)) },
-  cypress: { h: 14, r: 5.5, make: (v) => LOD3((lod) => cypress(7601 + v, v, lod)) },
-  shorepine: { h: 12, r: 2.6, make: (v) => LOD3((lod) => C(7701 + v, { H: 10 + v * 2, R: 2.4, colors: ['#33502f', '#3d5a35', '#2e4a2b'], trunk: '#5b4232', trunkBase: .3, droop: .05, jag: .7, seg: 6, layers: 6, crown: .3, top: 'nod', lopsided: true }, lod)) },
-  pinyon: { h: 7, r: 2.4, make: (v) => LOD3((lod) => C(7801 + v, { H: 6 + v * 1.5, R: 2.3, colors: ['#4a5f3c', '#536a43', '#425635'], trunk: '#6a5240', trunkBase: .28, droop: 0, jag: .8, seg: 6, layers: 5, crown: .45, top: 'nod', lopsided: v === 1 }, lod)) },
-  juniperTree: { h: 5, r: 2, make: (v) => LOD3((lod) => C(7901 + v, { H: 4.5 + v, R: 1.9, colors: ['#5d735a', '#687e62', '#536850'], trunk: '#7a6450', trunkBase: .3, droop: 0, jag: .9, seg: 5, layers: 5, crown: .5, top: 'fork', lopsided: true }, lod)) },
-};
-
-function cypress(seed, v, lod) {
-  // Monterey cypress: a short, leaning trunk and flat, wind-shorn tiers of dark green spreading to the lee
-  const rand = randomSequence(seed), b = new Builder(), H = 12 + v * 3;
-  b.add(cyl(.18, .45, H * .7, lod ? 4 : 6), M(0, 0, 0, 1, 1, 1, 0, 0, .18), '#5a4535');
-  const n = lod === 2 ? 2 : lod ? 4 : 7;
-  for (let k = 0; k < n; k++) {
-    const y = H * (.45 + k * .55 / n), d = 1.2 + rand() * 1.6;
-    b.add(blob(lod === 2 ? 0 : 1), M(1.4 + d * .6, y, (rand() - .5) * 2, 3.2 + rand() * 1.6, .9 + rand() * .5, 2.4 + rand(), rand() * .6), ['#24402d', '#2b4a33', '#1f3a29'][k % 3], .15, rand);
-  }
-  return b.build();
-}
 function sage(seed) {
   const rand = randomSequence(seed), b = new Builder();
   for (let k = 0; k < 7; k++) b.add(blob(0), M((rand() - .5) * 1.1, .3 + rand() * .2, (rand() - .5) * 1.1, .45 + rand() * .2, .3 + rand() * .15, .45 + rand() * .2), ['#8c9a7c', '#97a487', '#7f8e72'][k % 3], .12, rand);

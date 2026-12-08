@@ -17,8 +17,13 @@ export const cardArrays = () => ({ pos: [], nor: [], uv: [], col: [], card: [], 
 // [shrub style, 27 Nov] the leaf texture is two squares tall: the four leaf clusters in its lower half (v 0–0.5: every
 // caller's quadrant, (v0 + …) × LEAF_V), four desert-shrub pictures in its upper half (makeLeafTexture). A card names a
 // shrub picture by SHRUB_CELL's [u0, v0].
-export const LEAF_V = .5;
+// [tree-growth 8 Dec] three squares tall now: the needle sprays in the top square (NEEDLE_CELL: v0 2–2.5) — the conifers'
+// foliage as leaf cards too (makeLeafTexture draws them), so every species is grown and dressed one way (tree-growth.js)
+export const LEAF_V = 1 / 3;
 export const SHRUB_CELL = { sage: [0, 1.5], broom: [.5, 1.5], tips: [0, 1], twig: [.5, 1] };
+/** The conifer foliage cells: a spruce/fir branchlet (flat, dense, drooping), a pine's long-needle tufts, a cedar's or
+ *  juniper's scale-leaf fans, a larch's soft tufts. */
+export const NEEDLE_CELL = { spruce: [0, 2.5], pine: [.5, 2.5], scale: [0, 2], tuft: [.5, 2] };
 
 /** A card at `c` (Vector3), half sizes w × h (m), turned `roll` in its plane, `upright` to keep its y to world up (a
  *  drooping willow spray, a bush's upright sheet); n: its (spherized) normal; one of the texture's four clusters. */
