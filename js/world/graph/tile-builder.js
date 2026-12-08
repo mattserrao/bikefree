@@ -102,11 +102,14 @@ export class GraphTileBuilder {
         cols.push(surf === 0 || surf === 5 || surf === 6 ? base : surf === 3 ? new THREE.Color('#a7a399') : surf === 4 ? new THREE.Color('#a49c8f') : base);
         ext.push(surf);
       }
+      // ([road edges, 8 Dec] ?look=photo: a back lane or a mountain road rough at its edges, a main road neat — carried to
+      //  the road shader as .1 on the surface code: graph-road.js roadEdges)
+      const rough = this.photo && !e._cf && (!['primary', 'secondary'].includes(e.kind) || (C[0]?.y ?? 0) > 700) ? .1 : 0;
       for (let k = 0; k + 1 < n; k++) {
         // ([zwift-look] the paint drawn in the road's own shader — roadLook effect: crisp at any distance, no geometry —
         //  its lines' code in the surface code, × 64, where the paint runs: clear of the junctions, not on brick or setts)
         const pc = spaint && atS(C[k]) >= r0 && atS(C[k + 1]) <= lenM - r1 && ext[k] !== 1 && ext[k] !== 2 && ext[k] !== 8 ? spaint : 0;
-        const uv = (c, x) => [ext[k] + pc * 64, x, c.s, half];
+        const uv = (c, x) => [ext[k] + pc * 64 + rough, x, c.s, half];
         R.quadX(L[k], Rt[k], Rt[k + 1], L[k + 1], cols[k], [uv(C[k], -half), uv(C[k], half), uv(C[k + 1], half), uv(C[k + 1], -half)]);
       }
       // a trail's gravel or dirt carried out onto the road where it meets one (its end at a junction's mouth)
@@ -172,8 +175,22 @@ export class GraphTileBuilder {
           const gb = this.profile.gravelShoulder && (this._gravelBoxes ||= this.profile.gravelShoulder.map(([a0, o0_, a1, o1_]) => { const p = this.proj.toLocal(a0, o0_), q = this.proj.toLocal(a1, o1_); return [Math.min(p.x, q.x), Math.min(p.z, q.z), Math.max(p.x, q.x), Math.max(p.z, q.z)]; }));
           // ([5 Dec] the Pic des Brumes: under the snow, the verge is snow — graph-world.js snowedAt)
           const gvl = gb && gb.some(([x0, z0, x1, z1]) => p0[0] >= x0 && p0[0] <= x1 && p0[2] >= z0 && p0[2] <= z1) ? gravelC : this.snowedAt?.(p0[0], p0[2], p0[1]) ? snowV : this.inSnowBox?.(p0[0], p0[2]) ? mtnV : this.volcanicAt?.(p0[0], p0[2]) ? ashV : this.moorAt?.(p0[0], p0[2]) ? moorV : verge;   // ([7 Dec] Île de Braise: ash, not grass; the moor: its rough grass)
+          if (this.photo && !path && gvl === verge) {
+            // ([road edges, 8 Dec] ?look=photo) the shoulder and verge in the road's own surface — a band of gravel (the
+            // woods: earth and litter; the mountain: grit and stones) breaking up into the grass — by the land beside it
+            const lc = this.city?.landAt?.(p0[0] + o0[0] * 2, p0[2] + o0[1] * 2), mtn = p0[1] > 700 || this.inSnowBox?.(p0[0], p0[2]);
+            const code = (mtn ? 14 : lc === 2 ? 13 : 12) + rough;   // (graph-road.js roadEdges: meadow, woods, mountain)
+            const ring = (d, dy) => [out(p0, o0, d, dy), out(p1, o1, d, dy)], x = (d) => -sgn * (half + d);
+            const uvs = (d) => [[code, x(d), c0.s, half], [code, x(d), c1.s, half]];
+            for (const [d0, y0, d1, y1] of [[0, -0.01, band, -0.06], [band, -0.06, 1.6, -0.9]]) {
+              const [i0, i1] = ring(d0, y0), [e0, e1] = ring(d1, y1), [u0, u1] = uvs(d0), [v0, v1] = uvs(d1);
+              if (sgn > 0) R.quadX(e0, i0, i1, e1, verge, [v0, u0, u1, v1]);
+              else R.quadX(i0, e0, e1, i1, verge, [u0, v0, v1, u1]);
+            }
+          } else {
           W.quad(out(p0, o0, 0, -0.01), out(p1, o1, 0, -0.01), out(p1, o1, band, -0.06), out(p0, o0, band, -0.06), path ? gravelC : gvl, !flip);
           W.quad(out(p0, o0, band, -0.06), out(p1, o1, band, -0.06), out(p1, o1, 1.6, -0.9), out(p0, o0, 1.6, -0.9), gvl, !flip);
+          }
           }
           }
           // on an embankment, the slope runs on down (1 : 1.5) to meet the ground, then a short face below it

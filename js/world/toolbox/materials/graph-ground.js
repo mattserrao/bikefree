@@ -475,6 +475,18 @@ export function groundMaterial(low = false, rural = false, soft = false, desert 
             // ([round 3] "sunlight on slopes": the long grass's own shade — a fine, dark stipple of hollows between the clumps,
             //  so a sunlit slope keeps a texture instead of going flat)
             diffuseColor.rgb *= mix(.62, 1., smoothstep(.25, .6, gwN(vGW.xz * 2.7 + 3.) * .6 + gwN(vGW.xz * 7.3 + 1.) * .4));
+          }
+          {
+            // [road edges, 8 Dec] (user: "rocky … stones and rock cutbanks") the steepest banks bare: past ~45° the grass
+            // gives way, in ragged patches, to layered rock — the cut slopes beside the roads, a crag on a hillside
+            vec3 gn = normalize(cross(dFdx(vGW), dFdy(vGW)));
+            float stp = 1. - abs(gn.y) + (gwN(vGW.xz * .35 + 2.) - .5) * .12 + (gwN(vGW.xz * 1.6) - .5) * .05;
+            float bare = smoothstep(.27, .36, stp);
+            if (bare > 0.) {
+              float lay = gwN(vec2(vGW.y * 1.4 + gwN(vGW.xz * .08) * 3., (vGW.x + vGW.z) * .05));
+              vec3 rk = vec3(.52, .49, .44) * (.62 + .5 * lay) * (.85 + .3 * gwN(vGW.xz * 3.3 + vGW.y));
+              diffuseColor.rgb = mix(diffuseColor.rgb, pow(rk, vec3(2.2)), bare * .95);
+            }
           }` : ''}
         }
         // a hero area's singletrack, worn into the floor (old-growth.js: aTread = its signed distance from the line the

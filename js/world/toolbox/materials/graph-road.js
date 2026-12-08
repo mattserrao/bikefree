@@ -163,7 +163,7 @@ export function wornPaintMaterial() {
 const JOINT_GLSL = `float bfJoint(float u, float w, float fw) { fw = max(fw, 1e-4); float d = min(fract(u), 1. - fract(u)), s = max(w, fw); return (1. - smoothstep(s * .5, s * 1.5, d)) * clamp(w / fw, 0., 1.); }
 `;
 /** low (Light, phones): the patterns only up close (brick, setts, slabs, pavers), plain asphalt with one noise. */
-export function roadSurfaceMaterial(low = false, ny = false, spill = false, snow = null) {
+export function roadSurfaceMaterial(low = false, ny = false, spill = false, snow = null, edges = false) {
   const m = litMaterial({ vertexColors: true, side: THREE.DoubleSide, polygonOffset: spill, polygonOffsetFactor: spill ? -1 : 0, polygonOffsetUnits: spill ? -3 : 0 }, 'asphalt');
   m.defines = {};
   if (spill) m.defines.SPILL = '';
@@ -275,11 +275,11 @@ export function roadSurfaceMaterial(low = false, ny = false, spill = false, snow
             // (no grass creeping in at the edges: user, 23 Nov — the side carries the path's colour and texture; the
             // shoulder is drawn in this surface too, its across past the half-width: loose, a little darker)
             // puddles: in the worn line, a few per hundred metres; muddy rims, the sky's grey-blue in the middle
-            float pn = gwN(vec2(q.y * .42, (q.x - wan) * .62) + 53.) * step(.55, gwN(vec2(q.y * .03, 7.7))), pud = smoothstep(.8, .83, pn) * worn * (1. - edge);
-            float rim = smoothstep(.75, .8, pn) * worn * (1. - pud);
+            float pn = gwN(vec2(q.y * .42, (q.x - wan) * .62) + 53.) * step(.55, gwN(vec2(q.y * .03, 7.7))), pud = smoothstep(.9, .925, pn) * worn * (1. - edge);
+            float rim = smoothstep(.85, .9, pn) * worn * (1. - pud);
             col = mix(col, col * vec3(.62, .58, .52), rim * .8);
-            col = mix(col, vec3(.46, .5, .55) * (.85 + .2 * gwN(vGW.xz * 3.)), pud * .9);
-            col += vec3(1., .9, .7) * pud * step(.985, gwH(floor(vGW.xz * 24.) + floor(uCloudT * 3.) * 7.)) * 1.6 * det;   // (the low sun glinting on it)
+            col = mix(col, mix(col * .5, vec3(.44, .47, .5), .35) * (.85 + .2 * gwN(vGW.xz * 3.)), pud * .9);   // ([8 Dec] user: "a blue-grey patch … reads like a hole": wet, dark ground with a little sky in it, smaller)
+            col += vec3(1., .9, .7) * pud * step(.996, gwH(floor(vGW.xz * 24.) + floor(uCloudT * 3.) * 7.)) * .6 * det;   // (the low sun glinting on it)
             c = pow(col, vec3(2.2));
             if (bank) {
               // the embankment (user, 24 Nov): the trail's gravel spills over the crest and thins out in grains (how far
@@ -407,9 +407,68 @@ export function roadSurfaceMaterial(low = false, ny = false, spill = false, snow
       .replace('uniform float uRoadLeaves, uRoadWorn;', 'uniform float uRoadLeaves, uRoadWorn; uniform vec4 uSnow, uSnowBox;')
       .replace('leaf * det * .85);', 'leaf * det * .85 * (1. - smoothstep(uSnow.x - 120., uSnow.x, w.y) * step(uSnowBox.x, w.x) * step(w.x, uSnowBox.z) * step(uSnowBox.y, w.z) * step(w.z, uSnowBox.w)));')   // (the worn roads' own leaves: nyWinterRoad, w its world position)
       .replace('leaf * det * .85 * uRoadLeaves);', 'leaf * det * .85 * uRoadLeaves * (1. - smoothstep(uSnow.x - 120., uSnow.x, vGW.y) * step(uSnowBox.x, vGW.x) * step(vGW.x, uSnowBox.z) * step(uSnowBox.y, vGW.z) * step(vGW.z, uSnowBox.w)));');
+    if (edges) shader.fragmentShader = roadEdges(shader.fragmentShader, spill);   // ([road edges] ?look=photo)
   };
-  m.customProgramCacheKey = () => `pgh-road-surface-15${low ? '-low' : ''}${ny ? '-ny1' : ''}${spill ? '-spill' : ''}${Object.keys(m.defines || {}).join('')}`;
+  m.customProgramCacheKey = () => `pgh-road-surface-15${low ? '-low' : ''}${ny ? '-ny1' : ''}${spill ? '-spill' : ''}${edges ? '-edges1' : ''}${Object.keys(m.defines || {}).join('')}`;
   return m;
+}
+
+/**
+ * [road edges, 8 Dec] (user: "look at the textures blended at the side of the road … rocky, better blending"; answers: all
+ * of a worn edge, a gravel/dirt shoulder, stones and rock, grass over the edge — by biome and area; a soft noisy fade;
+ * main roads neat, back lanes and mountain roads rough). The ?look=photo build of the road shader:
+ *   - asphalt (code 0): its last metre ragged — the edge eaten back into crumbled tar and grit, a darker worn band, weeds
+ *     in the cracks; wider and rougher on a rough road (the code's fraction .1: tile-builder.js), a narrow, clean break on
+ *     a main road;
+ *   - the shoulder (codes 12 meadow, 13 woods, 14 mountain — 11 is the far brick's; across past the half width): a band of gravel (the woods:
+ *     earth and leaf litter; the mountain: grey grit and stones) whose width wanders, breaking up into scattered grains,
+ *     then the verge's grass (the vertex colour) — clumped, and darker where it meets the gravel; stones bedded along it.
+ * Injected into the source only when asked, so the default program stays the same byte for byte.
+ */
+function roadEdges(fs, spill) {
+  const shoulder = /* glsl */`} else if (sf >= 12 && sf <= 14) {   // [road edges] the shoulder
+            float rgh = step(.05, fract(vRd.x)) * step(fract(vRd.x), .2), sd = sign(q.x);
+            float o = abs(q.x) - rdw.w;                                                     // metres out from the edge
+            float wid = sf == 14 ? mix(.55, 1.3, gwN(vec2(q.y * .09, 3. + sd * 5.))) : mix(.3, .55, gwN(vec2(q.y * .11, 3. + sd * 5.))) + rgh * mix(.25, .8, gwN(vec2(q.y * .05, 11. + sd)));
+            float brk = (gwN(vGW.xz * 1.9 + 4.) - .5) * .35 + (gwN(vGW.xz * 6.5) - .5) * .12;
+            float solid = 1. - smoothstep(wid * .55, wid, o + brk);                         // the band, its edge broken
+            float grains = step(.55 + .4 * smoothstep(wid, wid + .7, o), gwH(floor(vGW.xz * 17.) + 5.)) * (1. - smoothstep(wid, wid + .8, o)) * (1. - solid);
+            vec3 gv = sf == 13 ? vec3(.44, .35, .25) : sf == 14 ? vec3(.62, .61, .58) : vec3(.68, .63, .54);
+            gv *= .86 + .28 * gwH(floor(vGW.xz * 24.)) * det + .12 * (gwN(vGW.xz * .9) - .5);
+            vec3 grass = c * vec3(.86, .9, .78) * (.62 + .5 * smoothstep(.2, .8, gwN(vGW.xz * .7 + 9.) * .6 + gwN(vGW.xz * 3.1) * .4));
+            grass *= mix(.62, 1., smoothstep(0., .35, o - wid * .8));                        // the grass's shade where it meets the gravel
+            if (sf == 13) {   // the woods' floor: leaves over the earth and up into the grass
+              vec2 lq = mat2(.8, -.6, .6, .8) * vGW.xz * 6., lf = floor(lq);
+              float lv = step(.72, gwH(lf + 33.)) * (1. - smoothstep(.2, .32, length(fract(lq) - .5)));
+              gv = mix(gv, mix(vec3(.5, .31, .15), vec3(.6, .47, .2), gwH(lf + 5.)), lv * det);
+              grass = mix(grass, pow(mix(vec3(.5, .31, .15), vec3(.55, .42, .2), gwH(lf + 7.)), vec3(2.2)), lv * det * .5);
+            }
+            vec3 col2 = mix(grass, pow(gv, vec3(2.2)), max(solid, grains * .9));
+            // stones bedded along it: a few, more on the mountain and on rough lanes
+            vec2 sq = vGW.xz * 2.2, sfl = floor(sq);
+            float sr = length(fract(sq) - .5 - (vec2(gwH(sfl + 2.), gwH(sfl + 9.)) - .5) * .35), sz = .13 + .18 * gwH(sfl + 4.);
+            float st = step(sf == 14 ? .72 : .86 - rgh * .06, gwH(sfl + 77.)) * (1. - smoothstep(sz - .04, sz, sr)) * (1. - smoothstep(wid + .3, wid + 1.2, o));
+            vec3 stc = pow(vec3(.55, .53, .49), vec3(2.2)) * (.75 + .45 * gwH(sfl + 5.)) * (1.2 - sr / sz * .55);
+            c = mix(col2, stc, st * det);
+          } else {                 // asphalt`;
+  const asphaltEdge = /* glsl */`
+            {   // [road edges] the edge's last metre: ragged, crumbled, a darker worn band; weeds in the cracks
+              float rgh = step(.05, fract(vRd.x)) * step(fract(vRd.x), .2), ax = abs(q.x), hw = rdw.w;
+              float reach = mix(.2, .85, rgh) * (.6 + .8 * gwN(vec2(q.y * .07, 4. + sign(q.x)))), rg = hw - ax - reach * gwN(vec2(q.y * .6, 9.)) - mix(.08, .35, rgh) * gwN(vGW.xz * 2.3 + 1.);
+              float cr2 = 1. - smoothstep(0., .14, rg);
+              c = mix(c, pow(vec3(.6, .56, .49), vec3(2.2)) * mix(.45, 1.15, step(.35, gwH(floor(vGW.xz * 22.)))), cr2 * .94);   // (grit, with dark gaps between the stones)
+              c *= 1. - mix(.12, .28, rgh) * (1. - smoothstep(.1, 1., rg)) * (1. - cr2);
+              float wd = step(.88 - rgh * .06, gwH(floor(vGW.xz * 14.) + 3.)) * (1. - smoothstep(0., mix(.15, .5, rgh), rg)) * det;
+              c = mix(c, pow(vec3(.3, .42, .16), vec3(2.2)) * (.8 + .4 * gwH(floor(vGW.xz * 14.) + 8.)), wd * .85);
+            }
+            #ifdef NYWEAR`;
+  const A = '} else {                 // asphalt', B = '            #ifdef NYWEAR\n            c = nyWinterRoad(';
+  if (!fs.includes(A) || !fs.includes(B)) throw new Error('roadEdges: the road shader changed');
+  fs = fs.replace(A, shoulder).replace(B, asphaltEdge.trimStart().replace(/^/, '            ') + '\n            c = nyWinterRoad(');
+  fs = fs.replace('bfSheen = (bank || sf == 5 || sf == 6 || sf == 8) ? 0. : 1.;', 'bfSheen = (bank || sf == 5 || sf == 6 || sf == 8 || sf >= 12) ? 0. : 1.;')
+    .replace('(sf == 5 || sf == 6) ? surfaceDetail(vGW.xz, 1, 3.5, sdist, .9)', '(sf == 5 || sf == 6 || sf >= 12) ? surfaceDetail(vGW.xz, 1, 3.5, sdist, .9)');
+  void spill;
+  return fs;
 }
 
 /** The ways' sides (verges, shoulders, kerbs, embankments): vertex colour, and near the camera the surface texture
