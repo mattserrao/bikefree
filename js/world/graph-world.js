@@ -104,6 +104,15 @@ const TIMES = {
 // CNY, SKAN's golden hour (fixed, baked): the sun a little higher than the generic golden (16°, not 8°) so it still
 // lights the fields and its baked shadows read, stronger and warmer against a softer sky light; long shadows to the ENE
 const GOLDEN_UPSTATE = { label: 'Golden hour', elev: 16, az: 250, sky: '#a3b6d6', fog: '#cfd3d4', hemiSky: '#ffe8cf', hemiGround: '#7d725e', sun: '#ffcf92', sunI: 2.7, hemiI: 1.12, exposure: 1.14 };
+// [photo look, 8 Dec] (user: move Long Valley toward their reference photos — a green valley on a clear day) ?look=photo:
+// a higher sun (30°) with a weaker, warm sky fill — clearer light and shade on canopies and slopes — haze further out, and
+// a grade with the game's own warmth and saturation. Stands in for the fixed golden hour (its shadows baked for this sun)
+const PHOTO_DAY = { label: 'Daylight', elev: 30, az: 225, sky: '#9cb7d9', fog: '#c8cdcb', hemiSky: '#efe5cf', hemiGround: '#776a47', sun: '#ffe4c0', sunI: 3.4, hemiI: .84, exposure: 1.05 };
+// ([8 Dec, round 3] user: "the same saturation / warmth levels as the original game image" — the golden grade's warmth and
+//  saturation (measured: greens' hue ~71°, saturation ~.69, red over blue ~.23), with more contrast for the sunlight)
+const PHOTO_GRADE = { temperature: .1, contrast: 1.12, saturation: .9, gamma: .99, gain: [1.02, 1, .97], lift: [.004, .002, 0], shadows: [.5, .49, .48], highlights: [.56, .51, .45], split: .32, bloom: .05, vignette: .35 };
+const PHOTO_HAZE = { near: 650, far: 9000 };
+const photoLook = () => typeof location !== 'undefined' && new URLSearchParams(location.search).get('look') === 'photo';
 
 const _v = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
 
@@ -399,13 +408,14 @@ export class GraphWorld {
     // for the static scenery — ground, roads, houses, barns, trees (each tile's crown proxies) — in a window round the
     // rider that re-bakes as the ride moves on; the live shadow map keeps only the moving things near the rider
     const goldenUpstate = this.profile.light === 'golden-upstate';
+    this.photo = goldenUpstate && photoLook(); this._golden = this.photo ? PHOTO_DAY : GOLDEN_UPSTATE;   // [photo look]
     this.fixedTime = goldenUpstate ? 'golden' : null;
     if (goldenUpstate) {
       // (a city's bake — PGH, user 26 Nov: "change the lighting style to match" — on a phone at 3 m cells: a third of
       //  the memory of the 2 m maps, for the map that has run phones out of memory before)
       const phoneCity = this.profile.preset === 'city' && PHONE_UA.test(globalThis.navigator?.userAgent || '');
       this.baked = BakedLighting.create(this._bakeView(), { lean: this.profile.lean?.light !== false, baked: 'golden', windowM: 3200, windowMoveM: 700, reachM: 900, cellM: phoneCity ? 3 : 2, marginM: 0, dynamicSpanM: 40,
-        prepTimeoutS: 45, groundAt: (x, z) => (this.ground ? this._groundH(x, z) : 0) }, { golden: GOLDEN_UPSTATE });
+        prepTimeoutS: 45, groundAt: (x, z) => (this.ground ? this._groundH(x, z) : 0) }, { golden: this._golden });
       if (this.baked) {
         // [user 7 Dec: "the bike's shadows full shadows"] the depth range tight round the sun's 2 km: over 1–12 000 m the
         // bias (-0.0006 of the range) was ~7 m — nothing under 7 m tall (the rider, cars, people) cast a live shadow
@@ -416,7 +426,7 @@ export class GraphWorld {
     this.mats = {
       road: sideMaterial(this.qualityKey === 'low'),
       paint: this.profile.roads === 'worn' ? wornPaintMaterial() : litMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }, 'paint'),
-      ground: groundMaterial(this.qualityKey === 'low', this.profile.ground === 'upstate', !!this.profile.softCover, this.profile.ground === 'desert', this.profile.lean?.ground !== false, this._snowCfg(), this._volcCfg(), this._moorCfg()),
+      ground: groundMaterial(this.qualityKey === 'low', this.profile.ground === 'upstate', !!this.profile.softCover, this.profile.ground === 'desert', this.profile.lean?.ground !== false, this._snowCfg(), this._volcCfg(), this._moorCfg(), this.photo),
       roadSurface: roadSurfaceMaterial(this.qualityKey === 'low', this.profile.roads === 'worn', false, this._snowCfg()),
       spill: roadSurfaceMaterial(this.qualityKey === 'low', this.profile.roads === 'worn', true, this._snowCfg()),
       water: litMaterial({ color: '#4f7f97', transparent: true, opacity: 0.92 }, 'water'),
@@ -644,7 +654,7 @@ export class GraphWorld {
     }
     this._timeSet = true; this.rideDay = null;
     if (!TIMES[key]) key = 'midday';
-    let t = this.profile.light === 'golden-upstate' && key === 'golden' ? GOLDEN_UPSTATE : TIMES[key];
+    let t = this.profile.light === 'golden-upstate' && key === 'golden' ? this._golden : TIMES[key];
     // [zwift-look] a map's key light (the grade effect: a stronger sun against a softer sky light)
     if (this.lightTune && !t.night) t = { ...t, sunI: t.sunI * this.lightTune.sun, hemiI: t.hemiI * this.lightTune.sky, exposure: t.exposure * this.lightTune.exposure };
     // (a map's own sun for its fixed time: NYC's early fall afternoon a little higher than upstate's golden hour)
@@ -951,7 +961,7 @@ export class GraphWorld {
     this._drewOnce = true;
     PBR_HEX.value = this.qualityKey === 'high' ? 1 : 0;   // ([pixel reads, 4 Dec] hex-tiled surfaces on High only)
     const w = this.effects?.handle?.('water');
-    drawFrame(this, { time: this.timeKey, sky: this.def?.sky || {}, baseY: this.waterY ?? 0, water: !!w, skipReflect: this.rider?.group ? [this.rider.group] : [] });
+    drawFrame(this, { time: this.timeKey, sky: this.photo ? this._photoSky ||= { ...(this.def?.sky || {}), grade: { ...(this.def?.sky?.grade || {}), ...PHOTO_GRADE } } : this.def?.sky || {}, baseY: this.waterY ?? 0, water: !!w, skipReflect: this.rider?.group ? [this.rider.group] : [] });
   }
 
   /** The rider's lane on a narrow way (a hero area's singletrack, under ~2 m): the middle of the tread, eased in and out
@@ -1227,7 +1237,7 @@ export class GraphWorld {
     if (this.scene?.fog) { this.scene.fog.near = lowReach ? 700 : 900; this.scene.fog.far = this.nearM + 200; }
     // [nyc-alive, item 13] a map's own haze (profile.haze { near, far }: NYC's soft morning — the skyline a pale backdrop
     // over the canopy, the park's far trees softened); never further than the tiles reach
-    const hz = this.profile.haze; if (hz && this.scene?.fog) { this.scene.fog.near = hz.near; this.scene.fog.far = Math.min(hz.far, this.nearM + 200); }
+    const hz = this.photo ? PHOTO_HAZE : this.profile.haze; if (hz && this.scene?.fog) { this.scene.fog.near = hz.near; this.scene.fog.far = Math.min(hz.far, this.nearM + 200); }
   }
 
   /**
@@ -1293,14 +1303,15 @@ export class GraphWorld {
             // (its own copy of the verge's material: no depth written — the tufts are sorted far to near instead, so the
             //  contact shading doesn't take a tuft's back card for a crease: ground-cover.js)
             const mat = grassMaterial(this.renderer, c.treeTime || { value: 0 }, this.qualityKey !== 'low'); mat.depthWrite = false; mat.side = THREE.FrontSide;
-            this.groundCover = new GroundCover({ parent: this.scene, material: mat, radius: GRASS_REACH[this.qualityKey] ?? GRASS_REACH.balanced, density: 3.2, fade: this.qualityKey === 'low' ? null : GRASS_FADE(GRASS_REACH[this.qualityKey] ?? GRASS_REACH.balanced),
+            this.groundCover = new GroundCover({ parent: this.scene, material: mat, radius: GRASS_REACH[this.qualityKey] ?? GRASS_REACH.balanced, density: this.photo ? 4.6 : 3.2,   // ([photo look] a thicker meadow)
+              fade: this.qualityKey === 'low' ? null : GRASS_FADE(GRASS_REACH[this.qualityKey] ?? GRASS_REACH.balanced),
               isGrass: desert ? ((o) => (x, z) => desertTuft(c, x, z, GRASS, o))({}) : (x, z) => { const g = GRASS[c.landAt(x, z)] || 0; return g && !c.onRoad(x, z, 1.2) && !c.waterNear(x, z) && !this.snowedAt(x, z) && !this.volcanicAt(x, z) && !dressed(x, z) ? g : 0; },
               heightAt: (x, z) => this.surfaceH(x, z), tint: desert ? [1.45, 1.12, 1.05] : null });
             // [fidelity 2, item 6] real blades on the lawns within BLADE_REACH (not the desert: its cover is bunchgrass and shrubs)
             if (!desert && BLADE_REACH[this.qualityKey]) {
               // (blade height by the land: a mown park or city lawn short, yards a little longer, pasture long — the Great Lawn
               //  had read as an unmown meadow, 6 Dec)
-              const BLADE_H = { 1: this.rural ? .8 : .5, 8: .65, 11: 1.15 }, bo = { d: 0, h: 1 };
+              const BLADE_H = this.photo ? { 1: 1.05, 8: .7, 11: 1.4 } : { 1: this.rural ? .8 : .5, 8: .65, 11: 1.15 }, bo = { d: 0, h: 1 };   // ([photo look] the reference's long, uncut grass)
               const isG = (x, z) => { const k = c.landAt(x, z), g = GRASS[k] || 0; if (!g || c.onRoad(x, z, .9) || c.waterNear(x, z) || this.snowedAt(x, z) || this.volcanicAt(x, z) || dressed(x, z)) return 0; bo.d = g; bo.h = BLADE_H[k] ?? 1; return bo; };
               this.bladeField = new GroundCover({ parent: this.scene, material: bladeMaterial(c.treeTime || { value: 0 }), geometry: bladeClumpGeometry(), farGeometry: bladeClumpGeometry(BLADES, 1, { every: 2, rings: 2, widen: 1.35 }), farFromM: BLADE_FAR_M, name: 'Grass blades',
                 radius: BLADE_REACH[this.qualityKey], density: 12, depthSort: false, fade: BLADE_FADE, isGrass: isG, heightAt: (x, z) => this.surfaceH(x, z) });

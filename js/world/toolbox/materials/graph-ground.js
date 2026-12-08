@@ -275,7 +275,7 @@ vec3 bfLand(float k, float n) {
  * land cover's shading, no wobble on its edges; rural: the upstate grass; soft: the covers' edges only wander;
  * desert: the red-rock covers and layered cliffs. m.userData.land: its land-cover and root uniforms (set per world).
  */
-export function groundMaterial(low = false, rural = false, soft = false, desert = false, leanFar = false, snow = null, volc = null, moor = null) {
+export function groundMaterial(low = false, rural = false, soft = false, desert = false, leanFar = false, snow = null, volc = null, moor = null, photo = false) {
   const m = litMaterial({ vertexColors: true }, 'ground');
   m.defines = {};
   if (soft) m.defines.SOFTCOVER = '';   // (NYC: the covers' edges only wander — no scatter of grains, read as a blocky stipple)
@@ -288,7 +288,8 @@ export function groundMaterial(low = false, rural = false, soft = false, desert 
   //  metres, faded 400 m in from the edge), so the rest of the map's high country stays as it is)
   if (snow) m.defines.SNOW = '';   // ([lean light, 4 Dec] the covers' edge blend near only: profile.lean.ground)
   if (volc) m.defines.VOLC = '';   // ([7 Dec] profile.volcanic: Long Valley's Île de Braise)
-  if (moor) m.defines.MOOR = '';   // ([7 Dec] profile.moor: Long Valley's Landes des Brumes)
+  if (moor) m.defines.MOOR = '';
+  if (photo) m.defines.PHOTO = '';   // ([photo look, 8 Dec] ?look=photo: a meadow's clumps and shade over the grass covers, far as near)   // ([7 Dec] profile.moor: Long Valley's Landes des Brumes)
   const blank = new THREE.DataTexture(new Uint8Array([1]), 1, 1, THREE.RedFormat); blank.needsUpdate = true;
   const U = { uLand: { value: blank }, uLandBox: { value: new THREE.Vector4(0, 0, 1, 1) }, uLandOn: { value: 0 },
     // a hero area's big trees near the camera (old-growth.js): x, z, trunk radius, seed — their root tops and bare soil
@@ -464,7 +465,17 @@ export function groundMaterial(low = false, rural = false, soft = false, desert 
             diffuseColor.rgb = mix(diffuseColor.rgb, pow(lacc, vec3(2.2)) * (.8 + .3 * gwN(vGW.xz * 3.)), lcov * ldet * .9);
             diffuseColor.rgb = mix(diffuseColor.rgb, lmean, (1. - ldet) * dens * .12);
           }
-          #endif
+          #endif${photo ? `
+          // [photo look, 8 Dec] (user's reference photos) a meadow, not a painted lawn: the grass covers (lawn, yards,
+          // pasture, woods' floor) broken into clumps and hollows — darker, cooler patches at three scales, so a hillside
+          // a few hundred metres off still reads as rough grass — and the whole a deeper green
+          if ((k > .5 && k < 2.5) || (k > 7.5 && k < 8.5) || (k > 10.5 && k < 11.5)) {
+            float mm = gwN(vGW.xz * .045 + 11.) * .45 + gwN(vGW.xz * .19 + 4.) * .35 + gwN(vGW.xz * .9 + 8.) * .2;
+            diffuseColor.rgb *= mix(vec3(.4, .45, .33), vec3(1., 1.03, .93), smoothstep(.2, .8, mm));
+            // ([round 3] "sunlight on slopes": the long grass's own shade — a fine, dark stipple of hollows between the clumps,
+            //  so a sunlit slope keeps a texture instead of going flat)
+            diffuseColor.rgb *= mix(.62, 1., smoothstep(.25, .6, gwN(vGW.xz * 2.7 + 3.) * .6 + gwN(vGW.xz * 7.3 + 1.) * .4));
+          }` : ''}
         }
         // a hero area's singletrack, worn into the floor (old-growth.js: aTread = its signed distance from the line the
         // tires take, + 50; 0 on every other ground): user, 24 Nov — "Start with the ground material and almost overlay
@@ -536,6 +547,6 @@ export function groundMaterial(low = false, rural = false, soft = false, desert 
         diffuseColor.rgb *= 1. - .2 * smoothstep(.55, .75, gwN((vGW.xz + uCloudT * vec2(3., 1.2)) * .0025));   // a cloud's shadow drifting over (user, 23 Nov)
         #endif` + (m.defines.SNOW !== undefined ? SNOW_GLSL : '') + (m.defines.VOLC !== undefined ? VOLC_GLSL : '') + (m.defines.MOOR !== undefined ? MOOR_GLSL : '')]);
   };
-  m.customProgramCacheKey = () => `pgh-ground-land-26${leanFar ? '-lf' : ''}${low ? '-low' : ''}${rural ? '-ny2' : ''}${desert ? '-desert' : ''}${snow ? '-snow' : ''}${volc ? '-volc' : ''}${moor ? '-moor' : ''}`;
+  m.customProgramCacheKey = () => `pgh-ground-land-26${photo ? '-photo' : ''}${leanFar ? '-lf' : ''}${low ? '-low' : ''}${rural ? '-ny2' : ''}${desert ? '-desert' : ''}${snow ? '-snow' : ''}${volc ? '-volc' : ''}${moor ? '-moor' : ''}`;
   return m;
 }
