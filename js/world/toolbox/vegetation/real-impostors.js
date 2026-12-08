@@ -10,7 +10,7 @@
 //   imp.light(sunDir, sunColor, skyColor, groundColor)   each frame (or when the light changes)
 import * as THREE from '../../../../vendor/three.js';
 import { anchor } from '../core/shader-patch.js';
-import { REAL_FOLIAGE, REAL_LOD, LOD_GLSL, DITHER_GLSL, realTreeTextures } from './real-trees.js';
+import { REAL_FOLIAGE, REAL_LOD, LOD_GLSL, DITHER_GLSL, realTreeTextures, realTreeMesh } from './real-trees.js';
 
 const K = 2, PAD = [1.04, .03];   // (elevations crowded toward the horizon; the frames' padding)
 function octDir(i, j, N) {
@@ -99,6 +99,7 @@ export function bakeRealImpostors(renderer, kit, { tier = 'balanced' } = {}) {
   list.forEach((e, k) => rect.image.data.set(e.rect, k * 4)); rect.needsUpdate = true; rect.minFilter = rect.magFilter = THREE.NearestFilter;
   const U = {
     uAlb: { value: albedo.texture }, uNor: { value: normal.texture }, uRect: { value: rect }, uAtlas: { value: new THREE.Vector2(W, H) },
+    uGain: { value: null },
     uSun: { value: new THREE.Vector3(0, 1, 0) }, uSunC: { value: new THREE.Color(1, 1, 1) }, uSky: { value: new THREE.Color(.6, .7, .9) }, uGnd: { value: new THREE.Color(.3, .3, .2) },
     uTrans: REAL_FOLIAGE.uTrans, uLeafK: REAL_FOLIAGE.uLeafK, ...REAL_LOD,
   };
@@ -106,13 +107,14 @@ export function bakeRealImpostors(renderer, kit, { tier = 'balanced' } = {}) {
     fog: true, uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, U]),
     vertexShader: /* glsl */`
       attribute vec4 iA; attribute vec3 iB;   // iA: x, y, z, rotation; iB: half width, height, row (scaled)
+      varying float vRow;
       uniform sampler2D uRect;
       varying vec4 vF0; varying vec4 vF1; varying vec4 vF2; varying vec2 vCell; varying vec3 vW; varying vec2 vRot; varying vec3 vWP; varying float vRtFade;
       ${OCT(N)}
       ${LOD_GLSL}
       #include <fog_pars_vertex>
       void main() {
-        vec3 o = iA.xyz; float hs = iB.x, ts = iB.y;
+        vec3 o = iA.xyz; float hs = iB.x, ts = iB.y; vRow = iB.z;
         vRtFade = uSwap > 0. ? rtFade(o) : 1.;   // ([tree-lab] the dissolve from the full model: 0 inside its band's start, 1 past it)
         vec3 tc = cameraPosition - (o + vec3(0., ts * .5, 0.)); tc /= max(length(tc), 1e-3);
         float cr = cos(iA.w), sr = sin(iA.w); vRot = vec2(cr, sr);
@@ -129,7 +131,7 @@ export function bakeRealImpostors(renderer, kit, { tier = 'balanced' } = {}) {
         #include <fog_vertex>
       }`,
     fragmentShader: /* glsl */`
-      uniform sampler2D uAlb, uNor; uniform vec2 uAtlas; uniform vec3 uSun, uSunC, uSky, uGnd; uniform float uTrans, uLeafK;
+      uniform sampler2D uAlb, uNor, uGain; uniform vec2 uAtlas; varying float vRow; uniform vec3 uSun, uSunC, uSky, uGnd; uniform float uTrans, uLeafK;
       varying vec4 vF0; varying vec4 vF1; varying vec4 vF2; varying vec2 vCell; varying vec3 vW; varying vec2 vRot; varying vec3 vWP; varying float vRtFade;
       ${DITHER_GLSL}
       #include <common>
@@ -155,6 +157,7 @@ export function bakeRealImpostors(renderer, kit, { tier = 'balanced' } = {}) {
         float back = (max(-ndl, 0.) * .6 + pow(max(dot(-V, uSun), 0.), 4.) * .9) * uTrans;
         vec3 col = alb * (uSunC * wrap * RECIPROCAL_PI * 1.35 + amb * .72 + uSunC * vec3(.85, 1., .75) * back * RECIPROCAL_PI);
         col *= mix(.55, 1., nn.a) * uLeafK;
+        col *= texelFetch(uGain, ivec2(0, int(vRow + .5)), 0).rgb;   // ([tree-lab round 2] matched to the full model: calibrate)
         gl_FragColor = vec4(col, cov);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
@@ -182,6 +185,8 @@ export function bakeRealImpostors(renderer, kit, { tier = 'balanced' } = {}) {
         gl_FragColor = packDepthToRGBA(gl_FragCoord.z);
       }`,
   });
+  const gain = new THREE.DataTexture(new Float32Array(list.length * 4).fill(1), 1, list.length, THREE.RGBAFormat, THREE.FloatType);
+  gain.minFilter = gain.magFilter = THREE.NearestFilter; gain.needsUpdate = true; material.uniforms.uGain.value = gain;
   material.alphaToCoverage = true;
   const rows2 = new Map(list.map((e, k) => [e.key, { row: k, half: e.half, top: e.top }]));
   return {
@@ -196,6 +201,56 @@ export function bakeRealImpostors(renderer, kit, { tier = 'balanced' } = {}) {
       m.setTree = (i, key, x, y, z, rot, s) => { const e = rows2.get(key) || rows2.get(key.replace(/:\d+$/, ':0')); A.set([x, y, z, rot], i * 4); B.set([e.half * s, e.top * s, e.row], i * 3); };
       m.commit = (n) => { g.instanceCount = n; g.attributes.iA.needsUpdate = true; g.attributes.iB.needsUpdate = true; };
       return m;
+    },
+    /**
+     * [tree-lab round 2] Measure each far version against its full model, under the scene's own lights (`scene`), seen
+     * from `dist` m (where they swap) from four sides round the sun; set a per-entry colour gain so the two match.
+     * Returns [{ key, before, after }] — each the far ÷ full luminance ratio. Re-run when the light changes.
+     */
+    calibrate(r, scene, dist = 70) {
+      const CELL = 64, SIDES = 4, rt = new THREE.WebGLRenderTarget(CELL * SIDES * 2, CELL, { type: THREE.HalfFloatType });
+      const cam = new THREE.PerspectiveCamera(30, 1, 1, 2000), far = this.mesh(1), sun = this.material.uniforms.uSun.value;
+      const lit = []; scene.traverse((o) => { if (o.isLight) { lit.push(o); o.layers.enable(31); } }); cam.layers.set(31);
+      const AT = new THREE.Vector3(30000, 0, 30000), prevT = r.getRenderTarget(), prevS = REAL_LOD.uSwap.value, bg = scene.background, fog = scene.fog;
+      scene.background = null; scene.fog = null; REAL_LOD.uSwap.value = 0; far.layers.set(31); scene.add(far);
+      const lum = (c) => c[0] * .2126 + c[1] * .7152 + c[2] * .0722, out = [];
+      const read = () => { const px = new Uint16Array(rt.width * rt.height * 4); r.readRenderTargetPixels(rt, 0, 0, rt.width, rt.height, px); return px; };
+      const H16 = (v) => THREE.DataUtils.fromHalfFloat(v);
+      for (const [key, e] of rows2) {
+        const [name, v] = key.split(':'), g = realTreeMesh(kit, name, +v, { shadows: false });
+        g.position.copy(AT); g.traverse((o) => o.layers.set(31)); scene.add(g);
+        far.setTree(0, key, AT.x, AT.y, AT.z, 0, 1); far.commit(1); far.material.uniforms.uView = REAL_LOD.uView;
+        r.setRenderTarget(rt); r.setClearColor(0, 0); r.clear(); r.setScissorTest(true);
+        const size = Math.max(e.top, e.half * 2), D = Math.max(dist, size * 2.2), az = Math.atan2(sun.x, sun.z);
+        cam.fov = THREE.MathUtils.radToDeg(2 * Math.atan(size * .55 / D)); cam.updateProjectionMatrix();
+        for (let k = 0; k < SIDES; k++) {
+          const a = az + k * Math.PI / 2;
+          cam.position.set(AT.x + Math.sin(a) * D, AT.y + e.top * .45, AT.z + Math.cos(a) * D); cam.lookAt(AT.x, AT.y + e.top * .45, AT.z); cam.updateMatrixWorld();
+          for (const [x, show] of [[0, 'g'], [1, 'f']]) {
+            g.visible = show === 'g'; far.visible = show === 'f';
+            r.setViewport((k * 2 + x) * CELL, 0, CELL, CELL); r.setScissor((k * 2 + x) * CELL, 0, CELL, CELL); r.render(scene, cam);
+          }
+        }
+        r.setScissorTest(false);
+        const px = read(), m = [[0, 0, 0, 0], [0, 0, 0, 0]];
+        for (let y = 0; y < CELL; y++) for (let x = 0; x < CELL * SIDES * 2; x++) {
+          const i = (y * rt.width + x) * 4, a = H16(px[i + 3]); if (a < .5) continue;
+          const which = Math.floor(x / CELL) % 2; m[which][0] += H16(px[i]); m[which][1] += H16(px[i + 1]); m[which][2] += H16(px[i + 2]); m[which][3]++;
+        }
+        scene.remove(g);
+        const full = m[0].slice(0, 3).map((c) => c / Math.max(1, m[0][3])), fr = m[1].slice(0, 3).map((c) => c / Math.max(1, m[1][3]));
+        const cur = gain.image.data.slice(e.row * 4, e.row * 4 + 3), before = lum(fr) / Math.max(1e-4, lum(full));
+        // the gain that brings the far's mean to the full's (luminance within ×0.6–1.6, the hue within ±15 %)
+        const gl = Math.min(1.6, Math.max(.6, lum(full) / Math.max(1e-4, lum(fr))));
+        const gk = [0, 1, 2].map((c) => cur[c] * gl * Math.min(1.15, Math.max(.87, (full[c] / Math.max(1e-4, fr[c])) / gl)));
+        if (m[0][3] > 30 && m[1][3] > 30) gain.image.data.set([...gk, 1], e.row * 4);
+        out.push({ key, before: +before.toFixed(3), gain: gk.map((x) => +x.toFixed(3)) });
+      }
+      gain.needsUpdate = true;
+      scene.remove(far); for (const o of lit) o.layers.disable(31);
+      scene.background = bg; scene.fog = fog; REAL_LOD.uSwap.value = prevS; r.setRenderTarget(prevT); rt.dispose();
+      const sz = new THREE.Vector2(); r.getSize(sz); r.setViewport(0, 0, sz.x, sz.y);
+      return out;
     },
     light(sunDir, sunC, sky, gnd) { const u = material.uniforms; u.uSun.value.copy(sunDir); u.uSunC.value.copy(sunC); u.uSky.value.copy(sky); u.uGnd.value.copy(gnd); },
     dispose() { albedo.dispose(); normal.dispose(); rect.dispose(); material.dispose(); depthMaterial.dispose(); },

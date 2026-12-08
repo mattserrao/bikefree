@@ -4801,14 +4801,14 @@
   },
   {
    "file": "textures/trees/foliage_color.png",
-   "kb": 2616,
+   "kb": 2467,
    "users": [
     "js/world/toolbox/vegetation/real-trees.js"
    ]
   },
   {
    "file": "textures/trees/foliage_normal.png",
-   "kb": 2159,
+   "kb": 2691,
    "users": [
     "js/world/toolbox/vegetation/real-trees.js"
    ]
@@ -7255,6 +7255,7 @@
     "REAL_WIND",
     "barkMaterial",
     "foliageMaterial",
+    "barkDepthMaterial",
     "foliageDepthMaterial",
     "makeRealTrees",
     "realTreeMesh"

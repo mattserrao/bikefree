@@ -329,6 +329,17 @@ def main():
     pine_t = [green_needles(crop(pine, b)) for b in [(30, 45, 230, 460), (660, 345, 965, 535)]]
     oak_l = [oak_leaf(rng) for _ in range(5)]
     print('pieces: maple', len(maple_l), 'birch', len(birch_l), 'fir', len(fir_t), 'pine', len(pine_t))
+    # [tree-lab round 2] the modelled cards (tools/trees/blender_tree_assets.py, user: "model all in Blender") in place of
+    # the painted oak, the scanned conifer twigs and the painted frond, when they've been rendered
+    B = os.path.join(CACHE, 'blender')
+    def blend(name, size=(CELL, CELL)):
+        p = os.path.join(B, name + '_c.png')
+        if not os.path.exists(p): return None
+        cd = Card(*size); c = Image.open(p).convert('RGBA').resize(size, Image.LANCZOS)
+        cd.c = c; cd.n = Image.open(os.path.join(B, name + '_n.png')).convert('RGB').resize(size, Image.LANCZOS)
+        ao = Image.open(os.path.join(B, name + '_ao.png')).convert('L').resize(size, Image.LANCZOS)
+        cd.ao = Image.eval(ao, lambda v: int(90 + v * 165 / 255))   # (AO 0–1 → .35–1: a spray's self-shadow, not black)
+        return cd
     cells = [
         spray(maple_l, rng, 20, (.26, .38), spread=1.5), spray(maple_l, rng, 18, (.28, .4), droop=.25, spread=1.4),
         spray(birch_l, rng, 26, (.15, .21), droop=.6, twig_col=(70, 52, 44), spread=1.4), spray(birch_l, rng, 24, (.16, .22), droop=.9, twig_col=(70, 52, 44), spread=1.3),
@@ -337,11 +348,25 @@ def main():
         pine_pad(pine_t, rng, 7), pine_pad(pine_t, rng, 8),
         conifer_card(fir_t, rng, 5), pine_pad(pine_t, rng, 6),
     ]
+    for i, name in {4: 'oak_0', 5: 'oak_1'}.items():
+        cards = blend(name)
+        if cards: cells[i] = cards
+    # the conifers: several modelled sprays fanned and overlapped in each cell (one spray alone left sky between its
+    # side twigs — the tree read thin from a few metres off)
+    sp_pieces = [(b.c, b.n) for b in (blend(f'spruce_{k}') for k in range(3)) if b]
+    pn_pieces = [(b.c, b.n) for b in (blend(f'pine_{k}') for k in range(3)) if b]
+    if sp_pieces:
+        for i, n in ((6, 4), (7, 5), (10, 6)): cells[i] = conifer_card(sp_pieces, rng, n)
+    if pn_pieces:
+        for i, n in ((8, 4), (9, 5), (11, 4)): cells[i] = pine_pad(pn_pieces, rng, n)
+    print('modelled cards:', 'yes' if os.path.exists(os.path.join(B, 'oak_0_c.png')) else 'no (run blender_tree_assets.py)')
     C = Image.new('RGBA', (2048, 2048), (0, 0, 0, 0)); N = Image.new('RGBA', (2048, 2048), (128, 128, 255, 255))
     for i, cd in enumerate(cells):
         x, y = (i % 4) * CELL, (i // 4) * CELL
         C.paste(cd.c, (x, y)); n = cd.n.convert('RGBA'); n.putalpha(cd.ao); N.paste(n, (x, y))
     fr, frn = palm_frond(rng)
+    pb = blend('palm', (2048, 512))
+    if pb: fr, frn = pb.c, Image.merge('RGB', pb.n.split())
     C.paste(fr, (0, 3 * CELL)); frn = frn.convert('RGBA'); frn.putalpha(255); N.paste(frn, (0, 3 * CELL))
     # bleed colour into the transparent texels (no dark fringe when the mips average leaf and empty)
     a = np.asarray(C).astype(np.float32); m = a[..., 3] > 8

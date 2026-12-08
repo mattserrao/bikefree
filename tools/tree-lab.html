@@ -22,7 +22,7 @@
   <div class="row" id="cam"></div>
   <label>Time of day <span id="todv"></span></label><input id="tod" type="range" min="6" max="19" step=".25">
   <label>Wind <span id="windv"></span></label><input id="wind" type="range" min="0" max="1.5" step=".05">
-  <div class="row" style="margin-top:8px"><button id="compare">Compare with game trees</button><button id="ride">Ride</button><button id="shadows">Shadows</button><button id="lod">Far LOD</button></div>
+  <div class="row" style="margin-top:8px"><button id="compare">Compare with game trees</button><button id="ride">Ride</button><button id="shadows">Shadows</button><button id="lod">Far LOD</button><button id="look">Long Valley look</button></div>
   <label>Far quality (memory)</label><div class="row" id="tier"></div>
   <label>Swap to impostor at <span id="swapv"></span> m</label><input id="swap" type="range" min="20" max="300" step="5">
   <div style="margin-top:8px;color:#8fa3b8">H hides this panel · drag to look (orbit) · reload keeps settings</div>
@@ -33,7 +33,9 @@
 // &tod=14&wind=.5&compare=1&ride=1&shadows=1&size=… — every control writes the URL, so a reload (or a snapshot:
 // tools/snap_tree_lab.mjs) shows the same view. window.done once the first frame is drawn; window.labStats its counts.
 import * as THREE from '../vendor/three.js';
-import { makeRealTrees, REAL_WIND } from '../js/world/toolbox/vegetation/real-trees.js';
+import { makeRealTrees, REAL_WIND, REAL_FOLIAGE } from '../js/world/toolbox/vegetation/real-trees.js';
+import { drawFrame } from '../js/world/pipeline.js';
+import { resolveMapDefinition } from '../js/world/toolbox/map-definition.js';
 import { plant, labPlan, LAB_SPECIES, LodForest } from '../js/world/toolbox/vegetation/tree-lab.js';
 import { makeUpstateTrees, makeLeafTexture } from '../js/world/toolbox/vegetation/upstate-trees.js';
 import { decorateTreeMaterial } from '../js/world/toolbox/packs/northern-rockies.js';
@@ -45,9 +47,9 @@ const st = {
   sp: (P.get('sp') || LAB_SPECIES.join(',')).split(',').filter((s) => LAB_SPECIES.includes(s)),
   layout: P.get('layout') || 'road', cam: P.get('cam') || 'ride', tod: +(P.get('tod') || 14), wind: +(P.get('wind') ?? .5),
   compare: P.get('compare') === '1', ride: P.get('ride') === '1', shadows: P.get('shadows') !== '0',
-  lod: P.get('lod') !== '0', swap: +(P.get('swap') || 70), tier: P.get('tier') || 'balanced',
+  lod: P.get('lod') !== '0', swap: +(P.get('swap') || 70), tier: P.get('tier') || 'balanced', look: P.get('look') || 'lab',
 };
-const save = () => { const q = new URLSearchParams({ sp: st.sp.join(','), layout: st.layout, cam: st.cam, tod: st.tod, wind: st.wind, compare: st.compare ? 1 : 0, ride: st.ride ? 1 : 0, shadows: st.shadows ? 1 : 0, lod: st.lod ? 1 : 0, swap: st.swap, tier: st.tier }); history.replaceState(null, '', `?${q}`); };
+const save = () => { const q = new URLSearchParams({ sp: st.sp.join(','), layout: st.layout, cam: st.cam, tod: st.tod, wind: st.wind, compare: st.compare ? 1 : 0, ride: st.ride ? 1 : 0, shadows: st.shadows ? 1 : 0, lod: st.lod ? 1 : 0, swap: st.swap, tier: st.tier, look: st.look }); history.replaceState(null, '', `?${q}`); };
 
 // ---- renderer, sky, light
 const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
@@ -65,6 +67,40 @@ const sun = new THREE.DirectionalLight(0xffffff, 3); sun.castShadow = true; scen
 Object.assign(sun.shadow.camera, { left: -70, right: 70, top: 70, bottom: -70, near: 1, far: 600 }); sun.shadow.mapSize.set(4096, 4096); sun.shadow.bias = -.0004; sun.shadow.normalBias = .03;
 scene.fog = new THREE.Fog(0xb8cbe0, 150, 1800);
 const pmrem = new THREE.PMREMGenerator(r);
+// [tree-lab round 2] Long Valley's look (user: "Long Valley game look switch"): the map's own fixed light (graph-world.js
+// GOLDEN_UPSTATE — copied: the lab doesn't load the world), its sky block, and the game's frame (pipeline.js drawFrame: the
+// post pass — air, sun shafts, bloom, the colour grade, TAA) on a stand-in world; the foliage light the spawn uses
+const LV_LIGHT = { elev: 16, az: 250, sky: '#a3b6d6', fog: '#cfd3d4', hemiSky: '#ffe8cf', hemiGround: '#7d725e', sun: '#ffcf92', sunI: 2.7, hemiI: 1.12, exposure: 1.14 };
+let lvDef = null, gameWorld = null;
+async function loadLook() {
+  if (st.look !== 'lv' || lvDef) return;
+  const json = await (await fetch('../routes/cities/longvalley.json')).json();
+  lvDef = resolveMapDefinition({ kind: 'graph', json });
+}
+function setLook() {
+  if (st.look === 'lv') {
+    const t = LV_LIGHT, el = THREE.MathUtils.degToRad(t.elev), az = THREE.MathUtils.degToRad(t.az);
+    const d = new THREE.Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el)).normalize();
+    sun.color.set(t.sun); sun.intensity = t.sunI; hemi.color.set(t.hemiSky); hemi.groundColor.set(t.hemiGround); hemi.intensity = t.hemiI;
+    r.toneMappingExposure = t.exposure; sun.userData.dir = d;
+    skyMat.uniforms.top.value.set(t.sky); skyMat.uniforms.hor.value.set(t.fog); skyMat.uniforms.sun.value.copy(d); scene.fog.color.set(t.fog);
+    REAL_FOLIAGE.uTrans.value = .35; REAL_FOLIAGE.uLeafK.value = .9;
+    gameWorld = { renderer: r, scene, camera: cam, sun, sunDir: d, hemi, qualityKey: 'high', container: document.body };
+  } else { r.toneMappingExposure = 1; REAL_FOLIAGE.uTrans.value = .55; REAL_FOLIAGE.uLeafK.value = 1; gameWorld = null; setTime(st.tod); }
+  recalibrate();
+}
+// [tree-lab round 2] the far versions' colour matched to the full models under this light (real-impostors.js calibrate),
+// again whenever the light changes
+let calTimer = 0;
+function recalibrate() {
+  clearTimeout(calTimer);
+  calTimer = setTimeout(() => {
+    if (!planted?.imp) return;
+    planted.imp.light(sun.userData.dir, sun.color.clone().multiplyScalar(sun.intensity / 3), hemi.color, hemi.groundColor);
+    window.labCalib = planted.imp.calibrate(r, scene, st.swap);
+    window.calibrated = true;
+  }, 150);
+}
 function setTime(h) {
   // the sun's path for a mid-latitude summer day: up in the east, south at noon, down in the west
   const t = (h - 6) / 13, el = Math.sin(t * Math.PI) * 62 * Math.PI / 180 + .03, az = Math.PI * (.5 + t);
@@ -100,7 +136,7 @@ async function rebuild() {
   const next = st.lod && st.layout !== 'lineup' ? await LodForest.create(r, kit, list, { swap: st.swap, shadows: st.shadows, tier: st.tier }) : plant(kit, list, { shadows: st.shadows });
   if (my !== building) return;
   planted?.group.removeFromParent(); old?.removeFromParent(); old = null;
-  planted = next; scene.add(planted.group);
+  planted = next; scene.add(planted.group); recalibrate();
   if (st.compare) old = oldTrees(st.layout === 'lineup' ? -1 : 0);
 }
 // the current game trees for comparison (their grown near models with the game's leaf cards — the same plan, mirrored
@@ -156,11 +192,12 @@ function syncUI() {
   $('tier').innerHTML = ''; for (const t of ['light', 'balanced', 'high']) btn($('tier'), t, st.tier === t, () => { st.tier = t; rebuild(); syncUI(); });
   $('tod').value = st.tod; $('todv').textContent = `${Math.floor(st.tod)}:${String(Math.round(st.tod % 1 * 60)).padStart(2, '0')}`;
   $('wind').value = st.wind; $('windv').textContent = st.wind.toFixed(2);
-  $('lod').className = st.lod ? 'on' : ''; $('swap').value = st.swap; $('swapv').textContent = st.swap;
+  $('lod').className = st.lod ? 'on' : ''; $('look').className = st.look === 'lv' ? 'on' : ''; $('swap').value = st.swap; $('swapv').textContent = st.swap;
   $('compare').className = st.compare ? 'on' : ''; $('ride').className = st.ride ? 'on' : ''; $('shadows').className = st.shadows ? 'on' : '';
   save();
 }
-$('tod').oninput = (e) => { st.tod = +e.target.value; setTime(st.tod); syncUI(); };
+$('tod').oninput = (e) => { st.tod = +e.target.value; if (st.look !== 'lv') { setTime(st.tod); recalibrate(); } syncUI(); };
+$('look').onclick = async () => { st.look = st.look === 'lv' ? 'lab' : 'lv'; await loadLook(); setLook(); syncUI(); };
 $('wind').oninput = (e) => { st.wind = +e.target.value; REAL_WIND.uGust.value = st.wind; syncUI(); };
 $('compare').onclick = () => { st.compare = !st.compare; rebuild(); syncUI(); };
 $('ride').onclick = () => { st.ride = !st.ride; syncUI(); };
@@ -169,7 +206,7 @@ $('lod').onclick = () => { st.lod = !st.lod; rebuild(); syncUI(); };
 $('swap').oninput = (e) => { st.swap = +e.target.value; if (planted?.update) { planted.swap = st.swap; planted.update(cam, true); } syncUI(); };
 
 // ---- go
-setTime(st.tod); REAL_WIND.uGust.value = st.wind; rebuild(); syncUI();
+setTime(st.tod); REAL_WIND.uGust.value = st.wind; await loadLook(); if (st.look === 'lv') setLook(); rebuild(); syncUI();
 let last = performance.now(), fps = 60, frames = 0;
 function frame(now) {
   const dt = Math.min(.1, (now - last) / 1000); last = now; fps = fps * .95 + (1 / Math.max(dt, 1e-3)) * .05;
@@ -178,12 +215,14 @@ function frame(now) {
   placeCamera();
   if (!planted) { requestAnimationFrame(frame); return; }
   if (planted.update) { planted.update(cam); planted.imp.light(sun.userData.dir, sun.color.clone().multiplyScalar(sun.intensity / 3), hemi.color, hemi.groundColor); }
-  r.render(scene, cam);
+  r.info.autoReset = false; r.info.reset();   // (the counts summed over the frame's passes: the game look draws several)
+  if (gameWorld && lvDef) drawFrame(gameWorld, { time: 'golden', sky: lvDef.sky || {} });
+  else r.render(scene, cam);
   const i = r.info.render, ps = planted.stats;
   window.labStats = { calls: i.calls, triangles: i.triangles, trees: ps.trees, near: ps.near, far: ps.far, treeTris: ps.triangles, fps: Math.round(fps), impMB: planted.imp?.atlasMB };
   if ((frames++ & 15) === 0) $('stats').textContent = `${Math.round(fps)} fps  ${(1000 / fps).toFixed(1)} ms\n${i.calls} draw calls\n${(i.triangles / 1e6).toFixed(2)} M triangles\n${ps.trees} trees${ps.far != null ? ` (${ps.near} full, ${ps.far} far)\nfar atlas ${planted.imp.atlasMB} MB (${planted.imp.tier})` : ''}`;
-  if (frames > 3) window.done = true;
-  if (P.get('still') !== '1' || frames < 4) requestAnimationFrame(frame);   // (still=1: a few frames then stop — headless snapshots)
+  if (frames > (st.look === 'lv' ? 24 : 3) && (window.calibrated || !planted.imp)) window.done = true;   // (the game look: the TAA's history settled first)
+  if (P.get('still') !== '1' || !window.done) requestAnimationFrame(frame);   // (still=1: a few frames then stop — headless snapshots)
 }
 requestAnimationFrame(frame);
 </script></body></html>

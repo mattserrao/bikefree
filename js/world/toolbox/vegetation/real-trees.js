@@ -98,7 +98,7 @@ function tube(M, pts, radii, seg, wind, barkScale) {
  * A branch card: a quad from `p` (its foot, on the shoot) along `dir` (its length), its face turned about that axis
  * toward `face` (the light, the outside), bent a little along its length so it isn't a flat pane. uv: the atlas cell.
  */
-function card(M, p, dir, face, w, h, uv, col, wind, bend = .12) {
+function card(M, p, dir, face, w, h, uv, col, wind, bend = .12, vol = null, volK = 0) {
   const t = dir.clone().normalize(), side = face.clone().cross(t); if (side.lengthSq() < 1e-6) side.set(1, 0, 0);
   side.normalize(); const nrm = t.clone().cross(side).normalize();
   if (nrm.dot(face) < 0) { side.negate(); nrm.negate(); }
@@ -106,12 +106,21 @@ function card(M, p, dir, face, w, h, uv, col, wind, bend = .12) {
   for (let j = 0; j <= rows; j++) {
     const f = j / rows, off = Math.sin(f * Math.PI * .5) * h * bend;
     const c = p.clone().addScaledVector(t, f * h).addScaledVector(nrm, -off);
-    for (const s of [-1, 1]) M.vert(c.clone().addScaledVector(side, s * w * .5), nrm, uv[0] + (s < 0 ? 0 : uv[2]), uv[1] + f * uv[3], col, [wind[0], wind[1], wind[2] * f]);
+    for (const s of [-1, 1]) {
+      const q = c.clone().addScaledVector(side, s * w * .5);
+      // ([tree-lab round 2] the lighting normal bent toward the crown's own rounded shape: the crown shades as one soft
+      //  volume — lit on the sun's side, dark on the other — not as a hundred separately lit panes)
+      const nn = vol ? nrm.clone().lerp(q.clone().sub(vol).normalize(), volK).normalize() : nrm;
+      M.vert(q, nn, uv[0] + (s < 0 ? 0 : uv[2]), uv[1] + f * uv[3], col, [wind[0], wind[1], wind[2] * f]);
+    }
   }
   for (let j = 0; j < rows; j++) { const a = base + j * 2; M.i.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
 }
 
 // ------------------------------------------------------------------ the grower
+// [tree-lab round 2] the crown: fewer, larger cards (PER_K × the cards per metre, SIZE_K × their size), and how far
+// their lighting normals bend toward the crown's rounded shape (VOL_K: 0 each card flat, 1 a smooth ball)
+const PER_K = .75, SIZE_K = 1.2, VOL_K = .55;
 function crownR(shape, y) {   // the crown's radius (× R) at height fraction y of the crown
   switch (shape) {
     case 'cone': return Math.max(.04, 1 - y);
@@ -198,7 +207,7 @@ function growTree(sp, seed) {
   for (const b of branches) {
     const outer = sp.whorl ? b.level >= 1 : b.level >= last - 1;   // (a conifer's laterals carry needles all along)
     if (!outer) continue;
-    const n = Math.max(1, Math.round(b.len * sp.card.per * (b.level === last ? 1 : .45)));
+    const n = Math.max(1, Math.round(b.len * sp.card.per * PER_K * (b.level === last ? 1 : .45)));
     for (let k = 0; k < n; k++) {
       const t0 = sp.card.tufts ? .6 : .2, t = t0 + (1 - t0) * Math.pow((k + rand() * .7) / n, sp.card.tufts ? .6 : 1), fi = t * (b.pts.length - 1), i0 = Math.min(b.pts.length - 2, Math.floor(fi));
       const p = b.pts[i0].clone().lerp(b.pts[i0 + 1], fi - i0), bd = b.pts[i0 + 1].clone().sub(b.pts[i0]).normalize();
@@ -211,11 +220,31 @@ function growTree(sp, seed) {
       // inside the crown darker: how deep this card sits (its distance in from the crown's skin, roughly)
       const depth = 1 - Math.min(1, p.clone().sub(centre).length() / Rc), under = Math.max(0, (centre.y - p.y) / Rc);
       const k0 = (1 - .5 * depth * depth) * (1 - .25 * under) * (.9 + rand() * .2);
-      const sz = sp.card.size * (.8 + rand() * .45), uv = cells[Math.floor(rand() * cells.length)], col = [tint[0] * k0, tint[1] * k0, tint[2] * k0], wnd = [b.phase + rand() * .3, Math.min(1, .45 + b.level * .25), 1];
-      card(leaves, p, dir, face, sz * .95, sz, uv, col, wnd);
+      // (each branch its own shade — a clump a touch yellower or bluer, lighter or darker than its neighbour: the crown
+      //  breaks into masses, as a real one does in the sun)
+      const bj = b.tintJ ||= [1 + (rand() - .5) * .14, 1 + (rand() - .5) * .1, 1 + (rand() - .5) * .16];
+      // (a conifer's cards smaller toward its narrow top, so the spire tapers to a point instead of ending in a mop)
+      const taper = sp.whorl ? .45 + .55 * crownR(sp.crown, Math.max(0, Math.min(1, (p.y - crownBase) / Math.max(1, H - crownBase)))) : 1;
+      const sz = sp.card.size * SIZE_K * taper * (.8 + rand() * .45), uv = cells[Math.floor(rand() * cells.length)], col = [tint[0] * k0 * bj[0], tint[1] * k0 * bj[1], tint[2] * k0 * bj[2]], wnd = [b.phase + rand() * .3, Math.min(1, .45 + b.level * .25), 1];
+      card(leaves, p, dir, face, sz * .95, sz, uv, col, wnd, .12, centre, VOL_K);
       // a second card crossed with it (turned ~75° about the shoot): no spray is ever seen only edge-on
-      if (sp.card.cross) card(leaves, p.clone().addScaledVector(dir, sz * .1), dir, face.clone().applyAxisAngle(dir, 1.3 * (rand() < .5 ? 1 : -1)), sz * .8, sz * .85, cells[Math.floor(rand() * cells.length)], col.map((c) => c * .9), wnd);
+      if (sp.card.cross) card(leaves, p.clone().addScaledVector(dir, sz * .1), dir, face.clone().applyAxisAngle(dir, 1.3 * (rand() < .5 ? 1 : -1)), sz * .8, sz * .85, cells[Math.floor(rand() * cells.length)], col.map((c) => c * .9), wnd, .12, centre, VOL_K);
       nCards++;
+    }
+  }
+  // ---- the inner fill (broadleaves): larger, darker clumps inside the crown, between its middle and its skin, so the
+  // crown reads as a mass with depth — the sky no longer shows through the middle of a maple
+  if (!sp.whorl && sp.fill !== 0) {
+    const nf = Math.round((sp.fill ?? 26) * Math.min(1.4, R / 6));
+    for (let k = 0; k < nf; k++) {
+      const a = rand() * 6.283, e = (rand() - .4) * 1.2, rr = .3 + rand() * .42;
+      const p = centre.clone().add(V(Math.cos(a) * Math.cos(e) * R * rr, Math.sin(e) * (H - crownBase) * .42 * rr, Math.sin(a) * Math.cos(e) * R * rr));
+      if (p.y < crownBase + .5) continue;
+      const dir = V((rand() - .5), 1, (rand() - .5)).normalize(), face = p.clone().sub(centre).setY(0).normalize().add(V(0, .5, 0)).normalize();
+      const k0 = .5 + rand() * .12, sz = sp.card.size * 1.55 * (.85 + rand() * .3), uv = cells[Math.floor(rand() * cells.length)];
+      card(leaves, p.clone().addScaledVector(dir, -sz * .4), dir, face, sz, sz, uv, [tint[0] * k0, tint[1] * k0, tint[2] * k0], [rand() * 6, .5, .6], .12, centre, VOL_K);
+      card(leaves, p.clone().addScaledVector(dir, -sz * .4), dir, face.clone().applyAxisAngle(dir, 1.4), sz * .9, sz * .9, cells[Math.floor(rand() * cells.length)], [tint[0] * k0 * .92, tint[1] * k0 * .92, tint[2] * k0 * .92], [rand() * 6, .5, .6], .12, centre, VOL_K);
+      nCards += 2;
     }
   }
   return { wood: wood.geometry(), leaves: leaves.geometry(), h: H, r: R, cards: nCards };
@@ -367,6 +396,13 @@ export function foliageMaterial({ instanced = false, a2c = true, translucency = 
   m.customProgramCacheKey = () => `rt-foliage-2-${instanced ? 'i' : ''}-${a2c ? 1 : 0}`;
   return m;
 }
+/** [tree-lab round 2] The bark's shadow: swaying, and handed to the impostor half way through the dissolve (as the leaves'). */
+export function barkDepthMaterial({ instanced = false } = {}) {
+  const m = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
+  m.onBeforeCompile = (s) => windPatch(s, instanced, instanced ? 2 : 0);
+  m.customProgramCacheKey = () => `rt-bark-depth-${instanced ? 'i' : ''}`;
+  return m;
+}
 /** The foliage's shadow: cut by the cards' alpha (and swaying with them). */
 export function foliageDepthMaterial({ instanced = false } = {}) {
   const m = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: textures().foliage, alphaTest: .42, side: THREE.DoubleSide });
@@ -394,7 +430,7 @@ export function realTreeMesh(kit, name, v = 0, { instances = 0, shadows = true }
   const bark = M[key(`bark-${sp.bark}`)] ||= barkMaterial(sp.bark, { instanced: inst }), fol = M[key('fol')] ||= foliageMaterial({ instanced: inst }), dep = M[key('dep')] ||= foliageDepthMaterial({ instanced: inst });
   const wood = inst ? new THREE.InstancedMesh(t.wood, bark, instances) : new THREE.Mesh(t.wood, bark);
   const leaves = inst ? new THREE.InstancedMesh(t.leaves, fol, instances) : new THREE.Mesh(t.leaves, fol);
-  leaves.customDepthMaterial = dep;
+  leaves.customDepthMaterial = dep; wood.customDepthMaterial = M[key('bdep')] ||= barkDepthMaterial({ instanced: inst });
   for (const m of [wood, leaves]) { m.castShadow = shadows; m.receiveShadow = true; if (inst) { m.count = 0; m.frustumCulled = false; } g.add(m); }
   g.userData = { wood, leaves, name, v };
   return g;

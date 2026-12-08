@@ -18,6 +18,7 @@ for (const [query, out] of shots) {
   await page.evaluate(() => document.getElementById('ui').classList.add('hide'));
   await page.waitForTimeout(400);
   console.log(query, JSON.stringify(await page.evaluate(() => window.labStats)), `${Date.now() - t0} ms`);
+  const cal = await page.evaluate(() => window.labCalib); if (cal) console.log('  calibration (far ÷ full before → gain):', cal.map((c) => `${c.key} ${c.before}→${c.gain.join('/')}`).join('  '));
   await page.screenshot({ path: out }); await page.close();
 }
 await browser.close(); server.close();
