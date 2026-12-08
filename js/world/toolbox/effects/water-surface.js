@@ -96,8 +96,10 @@ vec2 bfWave(vec2 p, vec2 d, float k, float a, float c) { return d * (a * k * cos
   if (uReflectOn < .5) {
     // [render wave 4] no planar reflection (Balanced and lower, phones): the last frame's picture along the reflected
     // ray, the banks and trees where it finds them, the sky where it doesn't
-    vec4 ssr = bfSSR(bfWaterP + vec3(0., .05, 0.), normalize(vec3(R.x, max(R.y, .02), R.z)));
-    mirrored = mix(mirrored, ssr.rgb, ssr.a); mirrorK = ssr.a;
+    // ([8 Dec] user: the sea read as sky — a crisp mirror of the clouds out to the horizon) the capture blurred with the
+    // distance (the waves' own roughness, a mip a doubling past ~50 m), and the far sea's mirror a little weaker
+    vec4 ssr = bfSSRLod(bfWaterP + vec3(0., .05, 0.), normalize(vec3(R.x, max(R.y, .02), R.z)), clamp(log2(1. + dist / 50.), 0., 5.5));
+    mirrored = mix(mirrored, ssr.rgb, ssr.a); mirrorK = ssr.a * (1. - .35 * smoothstep(150., 1500., dist));
   }
   outgoingLight = mix(outgoingLight, mirrored, fres * mix(uSkyMix, max(uSkyMix, 0.75), mirrorK));
   float s = max(dot(R, uSunDir), 0.0);
@@ -108,7 +110,7 @@ vec2 bfWave(vec2 p, vec2 d, float k, float a, float c) { return d * (a * k * cos
 }
 #include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => `${prevKey}|bf-water-4`;
+  m.customProgramCacheKey = () => `${prevKey}|bf-water-5`;
   m.needsUpdate = true;
 }
 
