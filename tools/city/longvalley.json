@@ -191,7 +191,7 @@
    "note": "the Pic des Brumes (5 Dec): snow above the line, bare rock on the steep faces — inside the massif's box only",
    "verge": "#7a8150"
   },
-  "noPoles": "^(Route de la Brume|Combe de Fer|Route des Granges|Montée du Haut-Col|Corniche des Neiges|Montée du Pic|Boucle du Pic|Viaduc de Braise|Route de Braise|Montée du Cratère|Bord du Cratère)",
+  "noPoles": "^(Route de la Brume|Combe de Fer|Route des Granges|Montée du Haut-Col|Corniche des Neiges|Montée du Pic|Boucle du Pic|Viaduc de Braise|Route de Braise|Montée du Cratère|Bord du Cratère|Chemin de la Lande|Boucle de la Lande)",
   "walkSill": {
    "kinds": [
     "rowhouse"
@@ -214,6 +214,16 @@
    "rimM": 140.0,
    "footM": 580.0,
    "note": "Île de Braise (7 Dec; tools/longvalley/island.py): the ground shader's volcanic option — black sand, ash, basalt, lava tongues, the crater's lava lake"
+  },
+  "moor": {
+   "c": [
+    44.3036186,
+    -3.4202971
+   ],
+   "a": 2900.0,
+   "b": 2350.0,
+   "rot": 0.0,
+   "note": "Landes des Brumes (7 Dec; tools/longvalley/moor.py): the ground shader's heather, gorse, bracken and bog; open ground (graph-world moorAt)"
   }
  },
  "id": "longvalley",
@@ -297,7 +307,10 @@
   "Montée du Cratère",
   "Bord du Cratère (est)",
   "Bord du Cratère (nord)",
-  "Bord du Cratère (ouest)"
+  "Bord du Cratère (ouest)",
+  "Boucle de la Lande (ouest)",
+  "Boucle de la Lande (nord)",
+  "Boucle de la Lande (est)"
  ],
  "keepJointPairs": [
   [

@@ -1407,6 +1407,71 @@
      300
     ]
    }
+  },
+  {
+   "id": "lv-tour-lande",
+   "name": "Tour de la Lande",
+   "tags": [
+    "rolling",
+    "moor",
+    "views",
+    "out-and-back"
+   ],
+   "note": "Up off the vineyard road where the Gorge road comes down onto the Landes des Brumes: under the moor's southern edge, then a loop of the open moor — heather and gorse, granite tors, the standing stones and the old chapel, the pillars and the Pic on the skyline — and back down to the vines",
+   "way": [
+    {
+     "near": [
+      44.2755745,
+      -3.4165316
+     ]
+    },
+    {
+     "near": [
+      44.2773838,
+      -3.4372418
+     ],
+     "prefer": [
+      "Chemin de la Lande"
+     ]
+    },
+    {
+     "near": [
+      44.3199023,
+      -3.4290833
+     ],
+     "prefer": [
+      "Boucle de la Lande (ouest)"
+     ]
+    },
+    {
+     "near": [
+      44.3018093,
+      -3.4391246
+     ],
+     "prefer": [
+      "Boucle de la Lande (nord)"
+     ]
+    },
+    {
+     "near": [
+      44.2773838,
+      -3.4372418
+     ],
+     "prefer": [
+      "Boucle de la Lande (est)"
+     ]
+    },
+    {
+     "near": [
+      44.2755745,
+      -3.4165316
+     ],
+     "prefer": [
+      "Chemin de la Lande"
+     ]
+    }
+   ],
+   "outAndBack": true
   }
  ]
 }

@@ -416,7 +416,7 @@ export class GraphWorld {
     this.mats = {
       road: sideMaterial(this.qualityKey === 'low'),
       paint: this.profile.roads === 'worn' ? wornPaintMaterial() : litMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }, 'paint'),
-      ground: groundMaterial(this.qualityKey === 'low', this.profile.ground === 'upstate', !!this.profile.softCover, this.profile.ground === 'desert', this.profile.lean?.ground !== false, this._snowCfg(), this._volcCfg()),
+      ground: groundMaterial(this.qualityKey === 'low', this.profile.ground === 'upstate', !!this.profile.softCover, this.profile.ground === 'desert', this.profile.lean?.ground !== false, this._snowCfg(), this._volcCfg(), this._moorCfg()),
       roadSurface: roadSurfaceMaterial(this.qualityKey === 'low', this.profile.roads === 'worn', false, this._snowCfg()),
       spill: roadSurfaceMaterial(this.qualityKey === 'low', this.profile.roads === 'worn', true, this._snowCfg()),
       water: litMaterial({ color: '#4f7f97', transparent: true, opacity: 0.92 }, 'water'),
@@ -997,6 +997,23 @@ export class GraphWorld {
     const u1 = [(p1.x - c.x) / 100, (p1.z - c.z) / 100], u2 = [(p2.x - c.x) / 100, (p2.z - c.z) / 100];
     const k = at(V.cone[0], V.cone[1]);
     return { c: [c.x, c.z], ab: [V.a, V.b], ax: [...u1, ...u2], cone: [k.x, k.z, V.rimM, V.footM] };
+  }
+
+  /** [7 Dec, Long Valley's Landes des Brumes] profile.moor { c: [lat, lon], a, b, rot } → the ground's moor option (local). */
+  _moorCfg() {
+    const V = this.profile.moor; if (!V) return null;
+    const kx = 111320 * Math.cos(V.c[0] * Math.PI / 180), ky = 110540, at = (lat, lon) => this.proj.toLocal(lat, lon), c = at(V.c[0], V.c[1]);
+    const along = (ang, m) => at(V.c[0] + Math.sin(ang) * m / ky, V.c[1] + Math.cos(ang) * m / kx);
+    const p1 = along(V.rot, 100), p2 = along(V.rot + Math.PI / 2, 100);
+    return { c: [c.x, c.z], ab: [V.a, V.b], ax: [(p1.x - c.x) / 100, (p1.z - c.z) / 100, (p2.x - c.x) / 100, (p2.z - c.z) / 100] };
+  }
+
+  /** [7 Dec] On the Landes des Brumes (profile.moor's ellipse): open moor — no hedges, fences, bales, few trees. */
+  moorAt(x, z) {
+    const V = this._moorC ??= (this._moorCfg() || false); if (!V) return false;
+    const dx = x - V.c[0], dz = z - V.c[1];
+    const u = (dx * V.ax[0] + dz * V.ax[1]) / V.ab[0], v = (dx * V.ax[2] + dz * V.ax[3]) / V.ab[1];
+    return u * u + v * v < .9;
   }
 
   /** [7 Dec] On Île de Braise (profile.volcanic's ellipse): no grass tufts or verge grass on the ash and the lava. */

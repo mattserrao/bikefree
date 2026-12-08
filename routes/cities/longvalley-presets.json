@@ -22,7 +22,7 @@
   ],
   "note": "The loop without the high country: up the canal, through the orchards and the forest to the lake, then down the Lakeshore Gorge to the vineyards and home along the cliffs",
   "lengthM": 33590,
-  "climbM": 520
+  "climbM": 521
  },
  {
   "id": "lv-coast-canal",
@@ -202,5 +202,18 @@
   "note": "The plateau's flat loop: from the lake down the Gorge road past the Étang des Gorges to the Pont des Gorges, across, and back up the far bank on Chemin de la Rive beside the stream, rejoining the Gorge road below the lake for the sprint to the shore",
   "lengthM": 13840,
   "climbM": 93
+ },
+ {
+  "id": "lv-tour-lande",
+  "name": "Tour de la Lande",
+  "tags": [
+   "rolling",
+   "moor",
+   "views",
+   "out-and-back"
+  ],
+  "note": "Up off the vineyard road where the Gorge road comes down onto the Landes des Brumes: under the moor's southern edge, then a loop of the open moor — heather and gorse, granite tors, the standing stones and the old chapel, the pillars and the Pic on the skyline — and back down to the vines",
+  "lengthM": 15130,
+  "climbM": 75
  }
 ]

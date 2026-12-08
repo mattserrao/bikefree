@@ -423,3 +423,13 @@ def _route_b():
 
 ROUTE_B_ROADS, BRUMETTE, ETANG, ROUTE_B_J = _route_b()
 ROADS += ROUTE_B_ROADS
+
+
+# The moor's road (7 Dec; tools/longvalley/moor.py): a stem off Route des Vignes, a loop round the Landes des Brumes
+def _moor():
+    import moor as _M
+    return _M.roads(catmull, J['gorge_join'])   # (off the junction already there — Route des Gorges meets the vineyard road: no new node on the rides' road)
+
+
+MOOR_ROADS = _moor()
+ROADS += MOOR_ROADS

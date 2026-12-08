@@ -817,6 +817,7 @@ export class GraphCity {
       // (under the snow: conifers only — no hedge, yard or orchard tree, no brush)
       const snowed = !!AL && !!this.world.snowedAt?.(x, z);
       if (this.world.volcanicAt?.(x, z)) return false;   // ([7 Dec] Île de Braise: no trees on the ash and the lava)
+      if (this.world.moorAt?.(x, z) && hash(x * .137 + z * .071) > .04) return false;   // ([7 Dec] the moor: open — a wind-bent tree now and then)
       if (snowed && (role === 'hedge' || role === 'yard' || role === 'orn' || role === 'pasture' || role === 'wet')) return false;
       if (AL && (snowed || (role !== 'street' && role !== 'osm'))) {
         const h = this.world.heightAt(x, z) ?? 0;
@@ -1129,7 +1130,7 @@ export class GraphCity {
       const h = hash(Math.round(x) * 7.1 + Math.round(z) * 3.3), jx = x + (h - .5) * 16, jz = z + (hash(h * 91) - .5) * 16;
       const c = this._cropAt(jx, jz), lc = this.landAt(jx, jz);
       const p = c?.crop === 'hay' ? .3 : c?.crop === 'stubble' ? .12 : lc === LAND.pasture ? .03 : 0;
-      if (h >= p || this.onRoad(jx, jz, 6) || this.host.buildingNear(jx, jz, 4) || this.inWater(jx, jz) || this.world.snowedAt?.(jx, jz) || this.world.volcanicAt?.(jx, jz)) continue;
+      if (h >= p || this.onRoad(jx, jz, 6) || this.host.buildingNear(jx, jz, 4) || this.inWater(jx, jz) || this.world.snowedAt?.(jx, jz) || this.world.volcanicAt?.(jx, jz) || this.world.moorAt?.(jx, jz)) continue;
       const n = 1 + Math.floor(hash(h * 13) * 3);   // ones and twos and threes, as the baler dropped them
       for (let k = 0; k < n; k++) bale(M, jx + k * 2.1 * Math.cos(h * 9), g(jx, jz), jz + k * 2.1 * Math.sin(h * 9), h * 9 + k * .2, hash(h * 5) < .3, hash(h * 17 + k));
       // now and then a hay wagon left out by the bales, half loaded
@@ -1159,7 +1160,7 @@ export class GraphCity {
           const lc = this.landAt(m.x + nx * side * 4, m.z + nz * side * 4), cr = this._cropAt(m.x + nx * side * 4, m.z + nz * side * 4);
           const pasture = lc === LAND.pasture || cr?.crop === 'hay', woodsOrCrop = lc === LAND.woods || (cr && cr.crop !== 'hay');
           const kind = pasture ? (hb < .55 ? 'wire' : hb < .7 ? 'board' : null) : woodsOrCrop ? (hb < .3 ? 'stone' : null) : null;
-          if (!kind || W.snowedAt?.(m.x, m.z) || W.volcanicAt?.(m.x, m.z) || this._railCovers(m.x, m.z, 1) || this.urban(m.x, m.z) || this.inWater(m.x, m.z) || this.host.buildingNear(m.x, m.z, 2) || this._drivewayNear(m.x, m.z, 2) || this.onRoad(m.x, m.z, 1)) continue;
+          if (!kind || W.snowedAt?.(m.x, m.z) || W.volcanicAt?.(m.x, m.z) || W.moorAt?.(m.x, m.z) || this._railCovers(m.x, m.z, 1) || this.urban(m.x, m.z) || this.inWater(m.x, m.z) || this.host.buildingNear(m.x, m.z, 2) || this._drivewayNear(m.x, m.z, 2) || this.onRoad(m.x, m.z, 1)) continue;
           bay(M, kind, a, b, g(a.x, a.z), g(b.x, b.z), hb * 1000 + i);
           if (kind !== 'stone') { const mm = at(i, o), q = at(i + 1, o); bay(M, kind, { x: (mm.x + q.x) / 2, z: (mm.z + q.z) / 2 }, q, g((mm.x + q.x) / 2, (mm.z + q.z) / 2), g(q.x, q.z), hb); }
         }

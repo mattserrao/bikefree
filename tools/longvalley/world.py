@@ -109,6 +109,13 @@ def sea_mask():
     return poly_mask(SEA_POLY) & (ISL.rho(XX, YY) >= 1.0)
 
 
+# (7 Dec) the expansion's roads (the moor, the gorge's east bank, the island) are fitted into the ground where they run,
+# but don't pin the valley-wide membrane: the Laplace sheet is global, so a new pinned road moved the ground — and the
+# bridges' decks over it — kilometres away. The rides already on the map keep their every metre.
+import moor as _MOOR_
+LOCAL_ROADS = set(_MOOR_.NAMES) | {'Chemin de la Rive', 'Pont des Gorges'} | set(ISL.NAMES)
+
+
 def road_samples():
     """Every road's samples: (x, y, z, kind flags) with bridges' and tunnels' samples marked."""
     rows, decks, tunnels = [], [], []
@@ -121,8 +128,9 @@ def road_samples():
         for a, b, k, nm in spans:
             skip[a + 1:b] = 1 if k == 'bridge' else 2   # (the ends stay: the abutments and portals at the road's own height)
             (decks if k == 'bridge' else tunnels).append((nm, P[a:b + 1]))
+        loc = 1 if name in LOCAL_ROADS else 0
         for i, (x, y, z) in enumerate(P):
-            rows.append((x, y, z, hw, sky, coast_, skip[i]))
+            rows.append((x, y, z, hw, sky, coast_, skip[i], loc))
     return np.array(rows), decks, tunnels
 
 
@@ -160,7 +168,7 @@ def landforms():
     dsea = ndimage.distance_transform_edt(~sea) * CELL
     fixed = np.zeros((NY, NX), bool); vals = np.zeros((NY, NX))
     # the roads (not their bridges and tunnels: the ground runs on under and over those)
-    on = S[:, 6] == 0
+    on = (S[:, 6] == 0) & (S[:, 7] == 0)
     ii = np.clip(np.round((S[on, 0] - X0) / CELL).astype(int), 0, NX - 1); jj = np.clip(np.round((S[on, 1] - Y0) / CELL).astype(int), 0, NY - 1)
     fixed[jj, ii] = True; vals[jj, ii] = S[on, 2] - 0.3
     # the sea: its floor; the coast's edge at its shore height (low in the bay and the north, cliff tops south of the headland)
@@ -306,6 +314,11 @@ def gorges(G, n2):
     cg = np.minimum(G, fz + 0.6 * dd ** 1.08)
     G = np.where(d < 400, G + (cg - G) * keep, G)
     G = np.where(d < 3.5, np.minimum(G, fz - 0.9), G)   # (the stream's own little channel)
+    # (under the Pont des Gorges: the stream's pool, ~3.5 m under the deck across its middle 30 m)
+    pb = [r_ for r_ in LY.ROUTE_B_ROADS if r_[0] == 'Pont des Gorges'][0][3]
+    pd, pf = line_field([(p[0], p[1]) for p in pb])
+    under = (pd < 9) & (pf > 0.28) & (pf < 0.72)
+    G = np.where(under, np.minimum(G, (pb[0][2] + pb[-1][2]) / 2 - 3.6), G)
     return G
 
 
@@ -402,6 +415,9 @@ def landcover(G, sea, dsea, S):
     #  here drew as a 20 m checker under the snow)
     L[pmk & (L == 60) & (G < 1050 + 90 * n)] = 10
     L[pmk & (L == 60)] = 30
+    # the Landes des Brumes (7 Dec): open moor — no woods (the ground shader draws the heather over its grass)
+    import moor as _MOOR
+    L[poly_mask(_MOOR.POLY) & (L == 10)] = 30
     # Île de Braise (7 Dec): bare ash and lava (the ground shader's volcanic option draws them), heath in the shelf's hollows
     isl = ISL.rho(XX, YY) < 1.0
     L[isl] = 60

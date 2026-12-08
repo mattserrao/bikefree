@@ -4,7 +4,7 @@
  "counts": {
   "models": 273,
   "textures": 41,
-  "kits": 212
+  "kits": 213
  },
  "models": [
   {
@@ -5663,6 +5663,15 @@
     "islandModels"
    ],
    "desc": "Long Valley — ÎLE DE BRAISE (7 Dec 2026; see index.js), placed by tools/longvalley/placements/braise.py:",
+   "mapOwned": true
+  },
+  {
+   "module": "landmarks/longvalley/moor.js",
+   "folder": "landmarks",
+   "exports": [
+    "moorModels"
+   ],
+   "desc": "Long Valley — the LANDES DES BRUMES (7 Dec 2026; see index.js), placed by tools/longvalley/placements/moor.py:",
    "mapOwned": true
   },
   {
