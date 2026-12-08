@@ -16,6 +16,7 @@
 //   realTreeMesh(kit, name, v)               → a THREE.Group (its two meshes) for the lab and spawns
 // Textures: textures/trees/ (tools/trees/build_tree_assets.py; credits in textures/trees/CREDITS.md).
 import * as THREE from '../../../../vendor/three.js';
+import { BLUE, BLUE_T, BLUE_GLSL, blueNoiseTexture } from './blue-noise.js';
 import { randomSequence } from '../core/random.js';
 import { anchor } from '../core/shader-patch.js';   // (a missing shader anchor throws: review T8)
 
@@ -324,12 +325,19 @@ export const REAL_FOLIAGE = { uTrans: { value: .55 }, uLeafK: { value: 1 } };
  * model dissolves into its impostor over uBand m — both drawn in the band with complementary screen-door dithers, so
  * no pop. Measured from uView (the riding camera, also in the shadow pass, where cameraPosition is the light). uSwap 0: off.
  */
-export const REAL_LOD = { uSwap: { value: 0 }, uBand: { value: 14 }, uView: { value: new THREE.Vector3() } };
+// (uShadow, 0 off: [LV ride] the full models cast within uShadow m of the camera and the impostors beyond — a full model's
+//  shadow pass is most of its cost, and past ~60 m the shadow map's texels don't show the difference)
+export const REAL_LOD = { uSwap: { value: 0 }, uBand: { value: 14 }, uView: { value: new THREE.Vector3() }, uShadow: { value: 0 } };
 export const LOD_GLSL = /* glsl */`
-  uniform float uSwap; uniform float uBand; uniform vec3 uView;
+  uniform float uSwap; uniform float uBand; uniform vec3 uView; uniform float uShadow;
   float rtJ(vec2 p) { vec2 q = floor(p * 4. + .5); vec3 p3 = fract(vec3(q.xyx) * .1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }   // (the tree engine's position hash)
   float rtFade(vec3 o) { if (uSwap <= 0.) return 0.; float d = length(o.xz - uView.xz), d0 = uSwap * (.85 + .3 * rtJ(o.xz)); return clamp((d - d0) / uBand, 0., 1.); }`;
-export const DITHER_GLSL = 'float rtDither() { return fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))); }';
+// ([LV ride, 8 Dec] the game's blue-noise tile, stepped every frame under the TAA (BLUE_T, pipeline.js): the dissolve and
+//  the far trees' cut-out edges stipple differently each frame and the TAA averages them — a fixed screen pattern read as
+//  a screen door, and the far trees' 1–2 px edges as flashing on the mountains)
+export const DITHER_GLSL = `${BLUE_GLSL}\n  float rtDither() { return teBN(0.); }`;
+/** The dither's uniforms on a material's shader (the blue-noise tile made on first use). */
+export function ditherUniforms(u) { BLUE.value ||= blueNoiseTexture(); u.uBlue = BLUE; u.uBlueT = BLUE_T; return u; }
 export const REAL_WIND = { uTime: { value: 0 }, uWind: { value: new THREE.Vector3(1, 0, .3).normalize() }, uGust: { value: .5 } };
 const WIND_VS = /* glsl */`
   attribute vec3 aWind; uniform float uTime; uniform vec3 uWind; uniform float uGust;
@@ -344,7 +352,7 @@ const WIND_VS = /* glsl */`
     return d;
   }`;
 function windPatch(shader, instanced, fade = 0) {
-  Object.assign(shader.uniforms, REAL_WIND, REAL_LOD);
+  Object.assign(shader.uniforms, REAL_WIND, REAL_LOD); if (fade === 1) ditherUniforms(shader.uniforms);
   shader.vertexShader = shader.vertexShader.replace(anchor('#include <common>'), `#include <common>\n${WIND_VS}\n${LOD_GLSL}\nvarying float vRtFade;`)
     .replace(anchor('#include <begin_vertex>'), `#include <begin_vertex>
       {

@@ -10,7 +10,7 @@
 //   imp.light(sunDir, sunColor, skyColor, groundColor)   each frame (or when the light changes)
 import * as THREE from '../../../../vendor/three.js';
 import { anchor } from '../core/shader-patch.js';
-import { REAL_FOLIAGE, REAL_LOD, LOD_GLSL, DITHER_GLSL, realTreeTextures, realTreeMesh } from './real-trees.js';
+import { REAL_FOLIAGE, REAL_LOD, LOD_GLSL, DITHER_GLSL, ditherUniforms, realTreeTextures, realTreeMesh } from './real-trees.js';
 
 const K = 2, PAD = [1.04, .03];   // (elevations crowded toward the horizon; the frames' padding)
 function octDir(i, j, N) {
@@ -24,6 +24,9 @@ const OCT = (N) => /* glsl */`
   void octBasis(vec3 d, out vec3 r, out vec3 u) { r = d.y > .999 ? vec3(1., 0., 0.) : normalize(cross(vec3(0., 1., 0.), d)); u = cross(d, r); }
   vec2 octV(vec3 d, float hs, float ts) { float se = d.y, ce = sqrt(max(0., 1. - se * se)); return vec2(-hs * se - ts * ${PAD[1].toFixed(3)}, ts * ce + hs * se + ts * ${PAD[1].toFixed(3)}); }
   vec4 octFrame(vec2 f, vec3 P, float hs, float ts) { vec3 d = octDir(f), r, u; octBasis(d, r, u); vec2 vv = octV(d, hs, ts); return vec4(f, dot(P, r) / (2. * hs * ${PAD[0].toFixed(3)}) + .5, (dot(P, u) - vv.x) / (vv.y - vv.x)); }`;
+
+/** [LV ride] the clock the far trees' fade-in reads (s; real-forest.js steps it). */
+export const REAL_NOW = { value: 0 };
 
 /** Bake every species' shapes. Returns { entries: Map('name:v' → row), mesh(capacity), light(…), dispose() }. */
 /**
@@ -107,6 +110,8 @@ export function bakeRealImpostors(renderer, kit, { tier = 'balanced' } = {}) {
     fog: true, uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, U]),
     vertexShader: /* glsl */`
       attribute vec4 iA; attribute vec3 iB;   // iA: x, y, z, rotation; iB: half width, height, row (scaled)
+      attribute float iC;   // ([LV ride] when its tile came, s: it dissolves in over 1.5 s — no pop at the far edge)
+      uniform float uNow; varying float vBorn;
       varying float vRow;
       uniform sampler2D uRect;
       varying vec4 vF0; varying vec4 vF1; varying vec4 vF2; varying vec2 vCell; varying vec3 vW; varying vec2 vRot; varying vec3 vWP; varying float vRtFade;
@@ -114,7 +119,7 @@ export function bakeRealImpostors(renderer, kit, { tier = 'balanced' } = {}) {
       ${LOD_GLSL}
       #include <fog_pars_vertex>
       void main() {
-        vec3 o = iA.xyz; float hs = iB.x, ts = iB.y; vRow = iB.z;
+        vec3 o = iA.xyz; float hs = iB.x, ts = iB.y; vRow = iB.z; vBorn = clamp((uNow - iC) / 1.5, 0., 1.);
         vRtFade = uSwap > 0. ? rtFade(o) : 1.;   // ([tree-lab] the dissolve from the full model: 0 inside its band's start, 1 past it)
         if (vRtFade <= 0.) { gl_Position = vec4(0., 0., 2., 1.); return; }   // (still the full model's: off screen, no fragments)
         vec3 tc = cameraPosition - (o + vec3(0., ts * .5, 0.)); tc /= max(length(tc), 1e-3);
@@ -133,7 +138,7 @@ export function bakeRealImpostors(renderer, kit, { tier = 'balanced' } = {}) {
       }`,
     fragmentShader: /* glsl */`
       uniform sampler2D uAlb, uNor, uGain; uniform vec2 uAtlas; varying float vRow; uniform vec3 uSun, uSunC, uSky, uGnd; uniform float uTrans, uLeafK;
-      varying vec4 vF0; varying vec4 vF1; varying vec4 vF2; varying vec2 vCell; varying vec3 vW; varying vec2 vRot; varying vec3 vWP; varying float vRtFade;
+      varying vec4 vF0; varying vec4 vF1; varying vec4 vF2; varying vec2 vCell; varying vec3 vW; varying vec2 vRot; varying vec3 vWP; varying float vRtFade; varying float vBorn;
       ${DITHER_GLSL}
       #include <common>
       #include <fog_pars_fragment>
@@ -144,7 +149,11 @@ export function bakeRealImpostors(renderer, kit, { tier = 'balanced' } = {}) {
         vec2 u0 = cuv(vF0), u1 = cuv(vF1), u2 = cuv(vF2), gx = dFdx(vF0.zw) * vCell, gy = dFdy(vF0.zw) * vCell;
         vec4 c = textureGrad(uAlb, u0, gx, gy) * w.x + (w.y > .03 ? textureGrad(uAlb, u1, gx, gy) * w.y : vec4(0.)) + (w.z > .03 ? textureGrad(uAlb, u2, gx, gy) * w.z : vec4(0.));
         float cov = clamp((c.a - .5) / max(fwidth(c.a) * 1.5, 1e-4) + .5, 0., 1.);
-        if (cov <= .02) discard;
+        // ([LV ride, 8 Dec] "distant mountain scenery flashing": every pixel with any coverage was drawn solid, so a far
+        //  tree's 1–2 px edge came and went as the camera moved. Now cut at a blue-noise threshold that moves every frame,
+        //  as the game's own tree cards do under the TAA (impostor-material.js), which averages it to a soft edge)
+        if (cov < ${renderer?.bfTAA ? 'rtDither()' : '.5'}) discard;   // (no TAA — phones, Low: a plain cut at half)
+        if (vBorn < 1. && vBorn <= teBN(.5)) discard;
         if (vRtFade <= rtDither()) discard;   // (the complement of the full model's dissolve: real-trees.js windPatch)
         vec3 alb = c.rgb / max(c.a, .3);
         vec4 nn = textureGrad(uNor, w.x >= w.y && w.x >= w.z ? u0 : w.y >= w.z ? u1 : u2, gx, gy);
@@ -166,13 +175,15 @@ export function bakeRealImpostors(renderer, kit, { tier = 'balanced' } = {}) {
       }`,
   });
   material.uniforms.uAlb.value = albedo.texture; material.uniforms.uNor.value = normal.texture; material.uniforms.uRect.value = rect;
-  material.uniforms.uTrans = REAL_FOLIAGE.uTrans; material.uniforms.uLeafK = REAL_FOLIAGE.uLeafK; Object.assign(material.uniforms, REAL_LOD);
+  material.uniforms.uTrans = REAL_FOLIAGE.uTrans; material.uniforms.uLeafK = REAL_FOLIAGE.uLeafK; Object.assign(material.uniforms, REAL_LOD); ditherUniforms(material.uniforms); material.uniforms.uNow = REAL_NOW;
   // [tree-lab] the far trees' shadows: the same card, turned to the light in the shadow pass (cameraPosition is the
   // light's there, so the frames chosen are the ones seen from the sun: the crown's shape from above), cut by the
   // frames' coverage; cast once the tree is past half its dissolve (the full model casts before that)
   const depthMaterial = new THREE.ShaderMaterial({
     uniforms: material.uniforms,
-    vertexShader: material.vertexShader.replace(anchor('#include <fog_pars_vertex>'), '').replace(anchor('#include <fog_vertex>'), ''),
+    vertexShader: material.vertexShader.replace(anchor('#include <fog_pars_vertex>'), '').replace(anchor('#include <fog_vertex>'), '')
+      // ([LV ride] uShadow: the impostor casts for every tree past uShadow m, where the full model stops casting)
+      .replace(anchor('vRtFade = uSwap > 0. ? rtFade(o) : 1.;'), 'vRtFade = uShadow > 0. ? step(uShadow, length(o.xz - uView.xz)) : uSwap > 0. ? rtFade(o) : 1.;'),
     fragmentShader: `#include <packing>
       uniform sampler2D uAlb; uniform vec2 uAtlas;
       varying vec4 vF0; varying vec4 vF1; varying vec4 vF2; varying vec2 vCell; varying vec3 vW; varying float vRtFade;
@@ -196,11 +207,12 @@ export function bakeRealImpostors(renderer, kit, { tier = 'balanced' } = {}) {
       const g = new THREE.InstancedBufferGeometry();
       g.setAttribute('position', new THREE.Float32BufferAttribute([-.5, 0, 0, .5, 0, 0, .5, 1, 0, -.5, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]);
       const A = new Float32Array(capacity * 4), B = new Float32Array(capacity * 3);
-      g.setAttribute('iA', new THREE.InstancedBufferAttribute(A, 4)); g.setAttribute('iB', new THREE.InstancedBufferAttribute(B, 3));
+      const C = new Float32Array(capacity).fill(-99);
+      g.setAttribute('iA', new THREE.InstancedBufferAttribute(A, 4)); g.setAttribute('iB', new THREE.InstancedBufferAttribute(B, 3)); g.setAttribute('iC', new THREE.InstancedBufferAttribute(C, 1));
       g.instanceCount = 0;
       const m = new THREE.Mesh(g, material); m.frustumCulled = false; m.name = 'Real tree impostors'; m.customDepthMaterial = depthMaterial; m.castShadow = true;
-      m.setTree = (i, key, x, y, z, rot, s) => { const e = rows2.get(key) || rows2.get(key.replace(/:\d+$/, ':0')); A.set([x, y, z, rot], i * 4); B.set([e.half * s, e.top * s, e.row], i * 3); };
-      m.commit = (n) => { g.instanceCount = n; g.attributes.iA.needsUpdate = true; g.attributes.iB.needsUpdate = true; };
+      m.setTree = (i, key, x, y, z, rot, s, born = -99) => { const e = rows2.get(key) || rows2.get(key.replace(/:\d+$/, ':0')); const a = i * 4, b = i * 3; A[a] = x; A[a + 1] = y; A[a + 2] = z; A[a + 3] = rot; B[b] = e.half * s; B[b + 1] = e.top * s; B[b + 2] = e.row; C[i] = born; };
+      m.commit = (n) => { g.instanceCount = n; g.attributes.iA.needsUpdate = true; g.attributes.iB.needsUpdate = true; g.attributes.iC.needsUpdate = true; };
       return m;
     },
     /**
