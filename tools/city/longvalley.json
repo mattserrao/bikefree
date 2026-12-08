@@ -7,6 +7,32 @@
   "verge": "#7c9a4c",
   "buildingStyles": [
    {
+    "preset": "braise-basalt",
+    "kinds": [
+     "house",
+     "rowhouse",
+     "village-house",
+     "barn",
+     "shed",
+     "farmhouse-ny"
+    ],
+    "near": [
+     [
+      44.286399,
+      -3.51166,
+      450
+     ]
+    ],
+    "note": "Port-Braise (7 Dec): Île de Braise's hamlet — basalt and limewash at the viaduct's foot",
+    "archetypes": {
+     "cottage": 1.3,
+     "village": 0.9,
+     "farmhouse": 0.4,
+     "chalet": 0,
+     "block": 0
+    }
+   },
+   {
     "preset": "hautes-alpes",
     "kinds": [
      "house",
@@ -165,14 +191,40 @@
    "note": "the Pic des Brumes (5 Dec): snow above the line, bare rock on the steep faces — inside the massif's box only",
    "verge": "#7a8150"
   },
-  "noPoles": "^(Route de la Brume|Combe de Fer|Route des Granges|Montée du Haut-Col|Corniche des Neiges|Montée du Pic|Boucle du Pic)",
+  "noPoles": "^(Route de la Brume|Combe de Fer|Route des Granges|Montée du Haut-Col|Corniche des Neiges|Montée du Pic|Boucle du Pic|Viaduc de Braise|Route de Braise|Montée du Cratère|Bord du Cratère|Chemin de la Lande|Boucle de la Lande)",
   "walkSill": {
    "kinds": [
     "rowhouse"
    ],
    "note": "Kerbrume (user, 7 Dec: \"houses are sunk below road level\"): a terrace's ground floor at its sidewalk's top (graph/kit-adapter.js)"
   },
-  "twoArmJoins": true
+  "twoArmJoins": true,
+  "volcanic": {
+   "c": [
+    44.2814547,
+    -3.5181999
+   ],
+   "a": 950.0,
+   "b": 800.0,
+   "rot": 0.3,
+   "cone": [
+    44.279374,
+    -3.5207102
+   ],
+   "rimM": 140.0,
+   "footM": 580.0,
+   "note": "Île de Braise (7 Dec; tools/longvalley/island.py): the ground shader's volcanic option — black sand, ash, basalt, lava tongues, the crater's lava lake"
+  },
+  "moor": {
+   "c": [
+    44.3031663,
+    -3.4290833
+   ],
+   "a": 2150.0,
+   "b": 2450.0,
+   "rot": 0.0,
+   "note": "Landes des Brumes (7 Dec; tools/longvalley/moor.py): the ground shader's heather, gorse, bracken and bog; open ground (graph-world moorAt)"
+  }
  },
  "id": "longvalley",
  "name": "Long Valley",
@@ -248,7 +300,23 @@
   "Route des Granges",
   "Montée du Haut-Col",
   "Corniche des Neiges",
-  "Montée du Pic"
+  "Montée du Pic",
+  "Route de Braise (est)",
+  "Route de Braise (sud)",
+  "Route de Braise (nord)",
+  "Montée du Cratère",
+  "Bord du Cratère (est)",
+  "Bord du Cratère (nord)",
+  "Bord du Cratère (ouest)",
+  "Boucle de la Lande (ouest)",
+  "Boucle de la Lande (nord)",
+  "Boucle de la Lande (est)"
+ ],
+ "keepJointPairs": [
+  [
+   "Canal Towpath",
+   "Quai du Bassin"
+  ]
  ],
  "widthByName": {
   "Pavé des Moulins": 4.5,
@@ -318,6 +386,17 @@
     -3.3614,
     44.33282,
     -3.35066
+   ],
+   "dam": false
+  },
+  {
+   "name": "Étang des Gorges",
+   "level": 330.5,
+   "box": [
+    44.30176,
+    -3.38995,
+    44.30474,
+    -3.38667
    ],
    "dam": false
   }

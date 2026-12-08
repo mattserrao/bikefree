@@ -59,6 +59,11 @@ def hairpins(start, top, n_turns=21, x_w=11990, x_e=12215, r=30.0):
     return pts
 
 
+# (7 Dec, route A Quais et Écluses: the towpath's last stretch past the head basin under its own name, so the graph
+#  keeps a junction at the basin's end — the ride's U-turn — without moving a metre of road)
+WAY_SPLITS = {'Canal Towpath': ((6120, 3362), 'Quai du Bassin')}
+
+
 # The loop, in riding order. Each segment: (name, highway, surface, points, spans)
 #   spans: [(c0, c1, 'bridge' | 'tunnel', name)] in control-point index space (5.5: halfway from point 5 to point 6)
 LOOP = [
@@ -266,7 +271,12 @@ PIC_ROADS = [
 # the snow cover's box: graph-world.js profile.snow)
 PIC_MASSIF = [(4600, 6600), (9000, 6300), (12600, 6300), (14500, 8000), (14500, 9500), (4600, 9500)]
 
-ROADS = LOOP + SHORTCUTS + TOWN + RING + KERBRUME + PIC_ROADS
+# Île de Braise (7 Dec): the volcanic island off the headland — its viaduct, ring road, climb and crest loop
+# (tools/longvalley/island.py: one place for the island's shape and roads)
+import island as _ISL   # (tools/longvalley is on the path wherever layout is imported)
+ISLAND_ROADS = _ISL.ROADS
+
+ROADS = LOOP + SHORTCUTS + TOWN + RING + KERBRUME + PIC_ROADS + ISLAND_ROADS
 
 
 def catmull(pts, step=5.0):
@@ -374,3 +384,67 @@ def _canal_flight(x_start=2150.0, x_end=6130.0, lift=2.5, head=1.0, base=10.0):
 
 
 POUNDS, LOCKS = _canal_flight()
+
+
+# Route B · Tour des Gorges (7 Dec; Project doc claude/long-valley-flat-routes-plan.md, revised: a 60–80 m valley floor,
+# not 250 m; the south-shore road dropped — the lake's south bank is the Wall's escarpment): the gorge road's east bank,
+# Chemin de la Rive, from the Pont des Gorges north to rejoin the gorge road below the lake; between the two roads the
+# stream (la Brumette) and, at the low point, the tarn (Étang des Gorges). The gorge road itself is not moved a metre.
+def _route_b():
+    gr = [r for r in ROADS if r[0] == 'Route des Gorges'][0]
+    _, _, _, P, _, s = sample_road(gr)
+    def near_s(t):
+        i = min(range(len(P)), key=lambda k: abs(s[k] - t))
+        return i - (i % 2)   # (an even sample: the gorge road's OSM ways keep every other one — the junction's node)
+    i_pont, i_join, i_tarn = near_s(6840), near_s(600), near_s(4020)
+    def nrm(i):
+        a, b = P[max(0, i - 2)], P[min(len(P) - 1, i + 2)]; dx, dy = b[0] - a[0], b[1] - a[1]; L = math.hypot(dx, dy) or 1
+        return -dy / L, dx / L   # (left of the samples' run south-west: the valley's east side)
+    def off(i):
+        t = s[i]
+        o = 70.0 + 50.0 * math.exp(-((t - s[i_tarn]) / 260.0) ** 2)   # (wider round the tarn)
+        return o
+    pts = []
+    for i in [k for k in range(i_pont, i_join, -30) if k > i_join + 45] + [i_join + 16, i_join]:   # (the last leg comes in across, at ~45°: not alongside — the builder drops a way drawn over another)
+        nx, ny = nrm(i); o = off(i) if i != i_pont else 70.0
+        if i == i_join + 16: o = 55.0
+        z = P[i][2] + (1.0 if i != i_join else 0.0)
+        pts.append((P[i][0] + nx * o, P[i][1] + ny * o, z) if i != i_join else tuple(P[i]))
+    nx, ny = nrm(i_pont)
+    pont = [tuple(P[i_pont]), (P[i_pont][0] + nx * 70, P[i_pont][1] + ny * 70, P[i_pont][2] + 1.0)]
+    mid = [(P[i][0] + nrm(i)[0] * off(i) * .5, P[i][1] + nrm(i)[1] * off(i) * .5, P[i][2]) for i in range(i_pont, i_join + 40, -10)]
+    tn = nrm(i_tarn); tc = (P[i_tarn][0] + tn[0] * 52, P[i_tarn][1] + tn[1] * 52)
+    a_ = P[min(len(P) - 1, i_tarn + 2)]; b_ = P[max(0, i_tarn - 2)]
+    tarn = {'c': tc, 'a': 170.0, 'b': 30.0, 'ang': math.atan2(a_[1] - b_[1], a_[0] - b_[0]), 'level': round(P[i_tarn][2] - 1.8, 1), 'name': 'Étang des Gorges'}
+    roads = [('Pont des Gorges', 'tertiary', 'asphalt', pont, [(0.25, 0.75, 'bridge', 'Pont des Gorges')]),
+             ('Chemin de la Rive', 'tertiary', 'asphalt', pts, [])]
+    return roads, mid, tarn, {'pont': tuple(P[i_pont]), 'join': tuple(P[i_join]), 'rive_s': pont[1]}
+
+
+ROUTE_B_ROADS, BRUMETTE, ETANG, ROUTE_B_J = _route_b()
+ROADS += ROUTE_B_ROADS
+
+
+def _gorge_places():
+    """(7 Dec, pass 2) the gorge's mill beside the stream (its wheel on the water), a hut by the tarn: (x, y, yaw)."""
+    i = len(BRUMETTE) * 3 // 10   # (the stream's line runs from the Pont north: the mill ~30 % up it)
+    (x, y, _), (x2, y2, _) = BRUMETTE[i], BRUMETTE[i + 1]
+    dx, dy = x2 - x, y2 - y; L = math.hypot(dx, dy) or 1; nx, ny = -dy / L, dx / L
+    mill = (x + nx * 10.5, y + ny * 10.5, math.atan2(dy, dx))   # (8 m deep: clear of the Route des Gorges' verge)
+    tx, ty = ETANG['c']; a = ETANG['ang']
+    b = a + math.pi / 2   # ([8 Dec] on the tarn's flank, clear of la Brumette's inflow at its end)
+    hut = (tx + math.cos(b) * (ETANG['b'] + 24), ty + math.sin(b) * (ETANG['b'] + 24), a)
+    return mill, hut, (x + nx * 1.9, y + ny * 1.9, math.atan2(dy, dx))   # (the wheel in the channel, against the mill's bank)
+
+
+GORGE_MILL, GORGE_HUT, GORGE_WHEEL = _gorge_places()
+
+
+# The moor's road (7 Dec; tools/longvalley/moor.py): a stem off Route des Vignes, a loop round the Landes des Brumes
+def _moor():
+    import moor as _M
+    return _M.roads(catmull, J['gorge_join'])   # (off the junction already there — Route des Gorges meets the vineyard road: no new node on the rides' road)
+
+
+MOOR_ROADS = _moor()
+ROADS += MOOR_ROADS

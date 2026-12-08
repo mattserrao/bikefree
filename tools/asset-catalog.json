@@ -4,7 +4,7 @@
  "counts": {
   "models": 273,
   "textures": 41,
-  "kits": 211
+  "kits": 216
  },
  "models": [
   {
@@ -5492,6 +5492,15 @@
    "mapOwned": false
   },
   {
+   "module": "effects/lava-clock.js",
+   "folder": "effects",
+   "exports": [
+    "LAVA"
+   ],
+   "desc": "The lava's shared clock (7 Dec 2026, Long Valley's Île de Braise): the volcano's eruption cycle, read by the ground",
+   "mapOwned": false
+  },
+  {
    "module": "effects/leaf-litter.js",
    "folder": "effects",
    "exports": [
@@ -5630,6 +5639,15 @@
    "mapOwned": true
   },
   {
+   "module": "landmarks/longvalley/gorge.js",
+   "folder": "landmarks",
+   "exports": [
+    "gorgeModels"
+   ],
+   "desc": "Long Valley — the GORGES DE LA BRUMETTE (7 Dec 2026, pass 2; route B), placed by tools/longvalley/placements/gorge.py:",
+   "mapOwned": true
+  },
+  {
    "module": "landmarks/longvalley/high.js",
    "folder": "landmarks",
    "exports": [
@@ -5657,6 +5675,24 @@
    "mapOwned": true
   },
   {
+   "module": "landmarks/longvalley/island.js",
+   "folder": "landmarks",
+   "exports": [
+    "islandModels"
+   ],
+   "desc": "Long Valley — ÎLE DE BRAISE (7 Dec 2026; see index.js), placed by tools/longvalley/placements/braise.py:",
+   "mapOwned": true
+  },
+  {
+   "module": "landmarks/longvalley/moor.js",
+   "folder": "landmarks",
+   "exports": [
+    "moorModels"
+   ],
+   "desc": "Long Valley — the LANDES DES BRUMES (7 Dec 2026; see index.js), placed by tools/longvalley/placements/moor.py:",
+   "mapOwned": true
+  },
+  {
    "module": "landmarks/longvalley/pic.js",
    "folder": "landmarks",
    "exports": [
@@ -5673,6 +5709,15 @@
     "parsePillars"
    ],
    "desc": "Long Valley's hero pillars (pass 2, 4 Dec 2026: tools/longvalley/pillar_sdf.py + tools/blender/longvalley/pillars.py →",
+   "mapOwned": true
+  },
+  {
+   "module": "landmarks/longvalley/race-dress.js",
+   "folder": "landmarks",
+   "exports": [
+    "dressRoute"
+   ],
+   "desc": "Long Valley — race-day dressing for a ride's roads ([8 Dec, pass 3]: the Tour de Braise and the Tour de la Lande).",
    "mapOwned": true
   },
   {
@@ -6913,6 +6958,7 @@
    "exports": [
     "glasshouseFrame",
     "makeGlasshousePads",
+    "plantModels",
     "buildGlasshousesJob"
    ],
    "desc": "Toolbox structures: the glasshouse kit — a Victorian conservatory ridden through (Phipps Conservatory in",

@@ -9,6 +9,7 @@ import { SURFACE, SURFACE_SUN, SURFACE_GLSL, SURFACE_A, SURFACE_A_ON } from './s
 import { GROUND_LOOK } from './road-look.js';
 import { CANOPY, CANOPY_GLSL } from '../atmosphere/canopy-shade.js';
 import { CLOUD_T, GW_NOISE_GLSL, patch } from './graph-road.js';
+import { LAVA } from '../effects/lava-clock.js';   // ([7 Dec] the volcano's eruption cycle: the lava lake's glow)
 /** [test ride 28 Nov] farm-kit.js cropGrow: how well a crop stands here (~0.7–1.15), the 3D rows and the ground alike. */
 const CROP_GROW_GLSL = 'float cropGrow(vec2 p) { return .62 + .5 * (gwN(p * .025 + 1.3) * .7 + gwN(p * .11 + 5.1) * .3); }\n';
 
@@ -34,6 +35,84 @@ const SNOW_GLSL = `
             vec3 snowC = pow(mix(vec3(.78, .83, .9), vec3(.95, .96, .98), gwN(vGW.xz * .05) * .7 + upN * .3), vec3(2.2));
             diffuseColor.rgb = mix(diffuseColor.rgb, snowC, snow * inb);
             bfPbrW *= 1. - snow * inb;
+          }
+        }
+`;
+// ([7 Dec, Long Valley's Île de Braise] the volcanic island's ground: groundMaterial's volcanic option, appended like the
+//  snow only when it's on. uVolc: the island's centre (x, z) and half axes; uVolcAx: its axes' unit vectors (major, minor);
+//  uCone: the cone's axis (x, z), its crest's radius and its foot's. Black sand on the beach, ash and old basalt on the shelf
+//  with heath in the hollows, the cone's flank in grey ash and scoria, tongues of young lava down it — near black, ropy,
+//  their cracks glowing — and the crater's floor a lava lake that moves.)
+// (the cells' seams: F2 − F1 of a jittered grid, 3 × 3 — the crust's plates)
+const VCRACK_GLSL = `float vCrack(vec2 p) {
+  vec2 i = floor(p); vec2 f = p - i; float d1 = 8., d2 = 8.;
+  for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { vec2 g = vec2(float(x), float(y)); vec2 o = vec2(gwH(i + g), gwH(i + g + 17.)); float d = length(g + o - f); if (d < d1) { d2 = d1; d1 = d; } else if (d < d2) d2 = d; }
+  return d2 - d1; }
+`;
+const VOLC_GLSL = `
+        {
+          vec2 vd = vGW.xz - uVolc.xy;
+          float vr = length(vec2(dot(vd, uVolcAx.xy), dot(vd, uVolcAx.zw)) / uVolc.zw);
+          float inI = 1. - smoothstep(1.05, 1.12, vr);   // (on past the shore: the 24 m land cells' pale sand must not show at the waterline)
+          if (inI > 0.) {
+            vec2 cd = vGW.xz - uCone.xy; float rc = length(cd), ang = atan(cd.y, cd.x);
+            float n1 = gwN(vGW.xz * .018), n2 = gwN(vGW.xz * .13 + 3.), n3 = gwN(vGW.xz * .6 + 9.);
+            vec3 ash = pow(mix(vec3(.30, .28, .27), vec3(.42, .39, .36), n1 * .7 + n3 * .3), vec3(2.2));
+            vec3 basalt = pow(mix(vec3(.13, .125, .13), vec3(.24, .22, .21), n2 * .6 + n3 * .4), vec3(2.2));
+            vec3 scoria = pow(mix(vec3(.30, .16, .12), vec3(.40, .24, .17), n2), vec3(2.2));
+            float cone = 1. - smoothstep(uCone.w * .9, uCone.w * 1.08, rc);
+            // the shelf: old basalt and ash, heath kept in the hollows (the land cover's own green, faded) — the older north
+            float heath = smoothstep(.55, .72, gwN(vGW.xz * .012 + 7.)) * (1. - cone) * smoothstep(.97, .8, vr);
+            vec3 g = mix(basalt, ash, smoothstep(.35, .65, n1));
+            g = mix(g, scoria, cone * smoothstep(.55, .8, gwN(vGW.xz * .03 + 11.)) * .7);
+            vec3 col = mix(g, diffuseColor.rgb * .8, heath * .75);
+            // the beach: black sand, wet and darker at the water
+            float beach = smoothstep(.9, .975, vr);
+            col = mix(col, pow(vec3(.11, .105, .1) + .04 * n3, vec3(2.2)) * mix(1., .7, smoothstep(.985, 1., vr)), beach);
+            // young lava: tongues down the flank from the crest (polar noise: long down the slope, narrow across it)
+            float tongue = smoothstep(.6, .7, gwN(vec2(ang * 5.3, rc * .0035) + 4.)) * smoothstep(uCone.z * .9, uCone.z * 1.15, rc) * (1. - smoothstep(uCone.w * .85, uCone.w * 1.25, rc));
+            vec3 lava = pow(vec3(.07, .065, .065) + .05 * gwN(vGW.xz * 1.9) * vec3(1., .9, .85), vec3(2.2));
+            col = mix(col, lava, tongue);
+            // ([7 Dec, pass 2] the crust as plates — a cell pattern, seams between them — not noise veins)
+            // the crater: its bowl's floor a lava lake — crust plates drifting, the glow in the seams and the open patches
+            float lake = 1. - smoothstep(uCone.z * .55, uCone.z * .72, rc);
+            vec2 lq = vGW.xz * .16 + vec2(uCloudT * .006, -uCloudT * .004);
+            float lseam = 1. - smoothstep(.03, .14, vCrack(lq));
+            float open_ = smoothstep(.62, .75, gwN(vGW.xz * .035 + vec2(uCloudT * .002)));
+            float crust = (1. - lseam) * (1. - open_);
+            col = mix(col, mix(pow(vec3(.55, .12, .03), vec3(2.2)), pow(vec3(.10, .07, .06), vec3(2.2)), crust), lake);
+            diffuseColor.rgb = mix(diffuseColor.rgb, col, inI);
+            bfPbrW *= 1. - inI * .7;
+            // the glow: the lake's seams and open lava (with the eruption's pulse), the upper tongues' seams, faintly
+            // ([8 Dec, pass 3] the flank's glow: a few thin broken streaks down the young lava — the cell seams read as a net)
+            float stq = gwN(vec2(ang * 38. + gwN(vGW.xz * .05) * 1.5, rc * .012) + 21.);
+            float streak = smoothstep(.72, .75, stq) * (1. - smoothstep(.76, .79, stq)) * smoothstep(.5, .65, gwN(vGW.xz * .04 + 31.));
+            float glowT = tongue * streak * (1. - smoothstep(uCone.z * 1.3, uCone.w * .7, rc)) * .45;
+            totalEmissiveRadiance += vec3(1., .32, .06) * (lake * (1. - crust) * 2.2 * uLavaPulse + glowT) * inI;
+          }
+        }
+`;
+// ([7 Dec, Long Valley's Landes des Brumes] the moor: groundMaterial's moor option, appended only when it's on. uMoor:
+//  its centre (x, z) and half axes; uMoorAx: the axes' unit vectors. Over the grass inside it: heather in purple and
+//  rust, gold gorse patches, brown bracken, the bog's wet green in the hollows — patchy, by noise, fading at its edge.)
+const MOOR_GLSL = `
+        {
+          vec2 md = vGW.xz - uMoor.xy;
+          float mr = length(vec2(dot(md, uMoorAx.xy), dot(md, uMoorAx.zw)) / uMoor.zw);
+          float inM = 1. - smoothstep(.82, 1.05, mr + (gwN(vGW.xz * .004 + 9.) - .5) * .25);
+          if (inM > 0.) {
+            float m1 = gwN(vGW.xz * .011 + 41.), m2 = gwN(vGW.xz * .05 + 3.), m3 = gwN(vGW.xz * .4 + 7.);
+            vec3 heather = pow(mix(vec3(.34, .27, .31), vec3(.41, .32, .36), m3), vec3(2.2));   // (muted: heather reads purple-brown, not violet)
+            vec3 rust = pow(vec3(.42, .30, .22) + .05 * m3, vec3(2.2));
+            vec3 gorse = pow(mix(vec3(.50, .47, .20), vec3(.58, .52, .22), m3), vec3(2.2));
+            vec3 bracken = pow(vec3(.45, .34, .20) + .04 * m3, vec3(2.2));
+            vec3 bog = pow(vec3(.30, .38, .22) + .04 * m3, vec3(2.2));
+            vec3 c = mix(heather, rust, smoothstep(.45, .7, m1));
+            c = mix(c, bracken, smoothstep(.6, .75, m2) * .8);
+            c = mix(c, gorse, smoothstep(.8, .9, gwN(vGW.xz * .08 + 17.)) * smoothstep(.4, .6, gwN(vGW.xz * .011 + 5.)) * .6);   // (small clumps, in some parts of the moor only)
+            c = mix(c, bog, smoothstep(.7, .85, gwN(vGW.xz * .02 + 29.)) * .7);
+            float w = inM * smoothstep(.0, .3, vLandW + .3) * .85;
+            diffuseColor.rgb = mix(diffuseColor.rgb, c, w);
           }
         }
 `;
@@ -196,7 +275,7 @@ vec3 bfLand(float k, float n) {
  * land cover's shading, no wobble on its edges; rural: the upstate grass; soft: the covers' edges only wander;
  * desert: the red-rock covers and layered cliffs. m.userData.land: its land-cover and root uniforms (set per world).
  */
-export function groundMaterial(low = false, rural = false, soft = false, desert = false, leanFar = false, snow = null) {
+export function groundMaterial(low = false, rural = false, soft = false, desert = false, leanFar = false, snow = null, volc = null, moor = null) {
   const m = litMaterial({ vertexColors: true }, 'ground');
   m.defines = {};
   if (soft) m.defines.SOFTCOVER = '';   // (NYC: the covers' edges only wander — no scatter of grains, read as a blocky stipple)
@@ -208,18 +287,22 @@ export function groundMaterial(low = false, rural = false, soft = false, desert 
   //  by fullM, slid off the steep faces — and bare grey rock on the steep faces above rockM; only inside its box (local
   //  metres, faded 400 m in from the edge), so the rest of the map's high country stays as it is)
   if (snow) m.defines.SNOW = '';   // ([lean light, 4 Dec] the covers' edge blend near only: profile.lean.ground)
+  if (volc) m.defines.VOLC = '';   // ([7 Dec] profile.volcanic: Long Valley's Île de Braise)
+  if (moor) m.defines.MOOR = '';   // ([7 Dec] profile.moor: Long Valley's Landes des Brumes)
   const blank = new THREE.DataTexture(new Uint8Array([1]), 1, 1, THREE.RedFormat); blank.needsUpdate = true;
   const U = { uLand: { value: blank }, uLandBox: { value: new THREE.Vector4(0, 0, 1, 1) }, uLandOn: { value: 0 },
     // a hero area's big trees near the camera (old-growth.js): x, z, trunk radius, seed — their root tops and bare soil
     uRoots: { value: Array.from({ length: ROOTS_N }, () => new THREE.Vector4()) }, uRootN: { value: 0 } };
   if (snow) { U.uSnow = { value: new THREE.Vector4(snow.lineM, snow.fullM, snow.rockM, 0) }; U.uSnowBox = { value: new THREE.Vector4(...snow.box) }; }
+  if (moor) { U.uMoor = { value: new THREE.Vector4(...moor.c, ...moor.ab) }; U.uMoorAx = { value: new THREE.Vector4(...moor.ax) }; }
+  if (volc) { U.uLavaPulse = LAVA.pulse; U.uVolc = { value: new THREE.Vector4(...volc.c, ...volc.ab) }; U.uVolcAx = { value: new THREE.Vector4(...volc.ax) }; U.uCone = { value: new THREE.Vector4(...volc.cone) }; }
   m.userData.land = U;
   m.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, U, CANOPY); shader.uniforms.uRkA = ROCK_PBR.albedo; shader.uniforms.uRkN = ROCK_PBR.nra; shader.uniforms.uRkOn = ROCK_PBR.on; shader.uniforms.uRkMean = ROCK_PBR.mean; shader.uniforms.uPbrA = GROUND_PBR.albedo; shader.uniforms.uPbrN = GROUND_PBR.nra; shader.uniforms.uPbrOn = GROUND_PBR.on; shader.uniforms.bfPbrHex = PBR_HEX; shader.uniforms.uPbrMean = GROUND_PBR.mean; shader.uniforms.uLitter = GROUND_LOOK.litter; shader.uniforms.uCloudT = CLOUD_T; shader.uniforms.uSurf = SURFACE; shader.uniforms.uSurfA = SURFACE_A; shader.uniforms.uSurfAOn = SURFACE_A_ON; shader.uniforms.uSurfSun = SURFACE_SUN;
     shader.vertexShader = patch(shader.vertexShader, ['#include <common>', 'attribute float aLandW; attribute float aTread; varying float vLandW; varying vec3 vGW; varying float vTread;'],
       ['#include <begin_vertex>', 'vLandW = aLandW; vTread = aTread; vGW = (modelMatrix * vec4(transformed, 1.)).xyz;']);
     if (m.defines.SNOW !== undefined) shader.vertexShader = patch(shader.vertexShader, ['#include <common>', 'varying vec3 vSnN;'], ['#include <begin_vertex>', 'vSnN = normalize(mat3(modelMatrix) * objectNormal);']);
-    shader.fragmentShader = patch(shader.fragmentShader, ['#include <common>', 'uniform sampler2D uLand; uniform vec4 uLandBox; uniform float uLandOn; uniform float uCloudT; uniform vec4 uRoots[24]; uniform float uRootN; varying float vLandW;' + (m.defines.SNOW !== undefined ? ' uniform vec4 uSnow, uSnowBox; varying vec3 vSnN;' : '') + ' varying vec3 vGW; varying float vTread;\nuniform sampler2D uPbrA, uPbrN; uniform float uPbrOn; uniform vec3 uPbrMean;\nuniform sampler2D uRkA, uRkN; uniform float uRkOn; uniform vec3 uRkMean;\nfloat bfPbrW = 0.; float bfPbrR = .95; vec3 bfPbrN = vec3(0., 0., 1.);\n' + GW_NOISE_GLSL + CROP_GROW_GLSL + SURFACE_GLSL + PBR_GLSL + (m.defines.LITTER !== undefined ? CANOPY_GLSL + '\nuniform float uLitter;\n' : '') + LAND_FN],
+    shader.fragmentShader = patch(shader.fragmentShader, ['#include <common>', 'uniform sampler2D uLand; uniform vec4 uLandBox; uniform float uLandOn; uniform float uCloudT; uniform vec4 uRoots[24]; uniform float uRootN; varying float vLandW;' + (m.defines.SNOW !== undefined ? ' uniform vec4 uSnow, uSnowBox; varying vec3 vSnN;' : '') + (m.defines.VOLC !== undefined ? ' uniform vec4 uVolc, uVolcAx, uCone; uniform float uLavaPulse;' : '') + (m.defines.MOOR !== undefined ? ' uniform vec4 uMoor, uMoorAx;' : '') + ' varying vec3 vGW; varying float vTread;\nuniform sampler2D uPbrA, uPbrN; uniform float uPbrOn; uniform vec3 uPbrMean;\nuniform sampler2D uRkA, uRkN; uniform float uRkOn; uniform vec3 uRkMean;\nfloat bfPbrW = 0.; float bfPbrR = .95; vec3 bfPbrN = vec3(0., 0., 1.);\n' + GW_NOISE_GLSL + CROP_GROW_GLSL + SURFACE_GLSL + PBR_GLSL + (m.defines.LITTER !== undefined ? CANOPY_GLSL + '\nuniform float uLitter;\n' : '') + LAND_FN + (m.defines.VOLC !== undefined ? VCRACK_GLSL : '')],
       ['#include <roughnessmap_fragment>', 'roughnessFactor = mix(roughnessFactor, bfPbrR, bfPbrW);'],
       ['#include <emissivemap_fragment>', `        #if defined(DESERT) && !defined(LOWQ)
         {
@@ -451,8 +534,8 @@ export function groundMaterial(low = false, rural = false, soft = false, desert 
         #endif
         #ifdef NYGRASS
         diffuseColor.rgb *= 1. - .2 * smoothstep(.55, .75, gwN((vGW.xz + uCloudT * vec2(3., 1.2)) * .0025));   // a cloud's shadow drifting over (user, 23 Nov)
-        #endif` + (m.defines.SNOW !== undefined ? SNOW_GLSL : '')]);
+        #endif` + (m.defines.SNOW !== undefined ? SNOW_GLSL : '') + (m.defines.VOLC !== undefined ? VOLC_GLSL : '') + (m.defines.MOOR !== undefined ? MOOR_GLSL : '')]);
   };
-  m.customProgramCacheKey = () => `pgh-ground-land-26${leanFar ? '-lf' : ''}${low ? '-low' : ''}${rural ? '-ny2' : ''}${desert ? '-desert' : ''}${snow ? '-snow' : ''}`;
+  m.customProgramCacheKey = () => `pgh-ground-land-26${leanFar ? '-lf' : ''}${low ? '-low' : ''}${rural ? '-ny2' : ''}${desert ? '-desert' : ''}${snow ? '-snow' : ''}${volc ? '-volc' : ''}${moor ? '-moor' : ''}`;
   return m;
 }

@@ -5,6 +5,7 @@ import { graphNetwork } from '../js/graph.js';
 import { loadNetwork, edgeLines } from '../js/network.js';
 
 const TOLERANCE_M = 12;
+const ROUTE_TOLERANCE_M = 18;   // ([7 Dec] the routes' lines over the network's: a card's pixel is ~40 m; the index stays under 400 kB)
 
 /** Douglas–Peucker on [lat, lon] points (metres from a local flat projection); returns the kept points, rounded. */
 export function simplifyLatLon(pts, tolM = TOLERANCE_M) {
@@ -50,13 +51,14 @@ export function cityThumb(json, map = null, name = json.name) {
     for (const k of pr.path || []) {
       const m = /^(.+)([+-])$/.exec(k), L = m && byId.get(m[1]);
       if (!L) continue;
-      // ([5 Dec] an out-and-back — Long Valley's Pic et Retour — draws its way out: the way back is the same road)
-      if (pr.outAndBack && seen.has(m[1])) break;
+      // ([5 Dec] an out-and-back — Long Valley's Pic et Retour — draws its way out: the way back is the same road;
+      //  [7 Dec] each road once — a ride that comes back along part of its way and goes on (Quais et Écluses) keeps the rest)
+      if (pr.outAndBack && seen.has(m[1])) continue;
       seen.add(m[1]);
       const p = pts(L);
       path.push(...(m[2] === '+' ? p : p.reverse()));
     }
-    out.routes[pr.id] = simplifyLatLon(path);
+    out.routes[pr.id] = simplifyLatLon(path, ROUTE_TOLERANCE_M);
   }
   return out;
 }

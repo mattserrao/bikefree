@@ -671,6 +671,7 @@ for (const R of ROUTES) {
   let turns = 0; for (let k = 0; k < steps.length; k++) { const s = steps[k], n = steps[(k + 1) % steps.length]; if (s.e.id === n.e.id) { turns++; if (!R.outAndBack) issues.push(`U-turn on ${s.e.name}`); } }
   if (R.outAndBack && turns > 2) issues.push(`${turns} turnarounds (an out-and-back has its one, and its start)`);
   for (let k = 0; k < steps.length; k++) {
+    if (R.open && k === steps.length - 1) continue;   // (an open ride finishes there: no turn from its end back onto its start)
     const s = steps[k], n = steps[(k + 1) % steps.length];
     let d = Math.abs(heading(n.e, n.dir, false) - heading(s.e, s.dir, true)); if (d > Math.PI) d = 2 * Math.PI - d;
     if (d > 2.6 && s.e.id !== n.e.id && !R.outAndBack) issues.push(`hairpin ${s.e.name || s.e.id} → ${n.e.name || n.e.id}`);

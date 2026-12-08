@@ -173,7 +173,7 @@ function fronds(B, n, len, droop, y, color, rand, width = .9) {
     }
   }
 }
-function plantModels() {
+export function plantModels() {
   const rand = randomSequence(77), out = {};
   withSmooth(true, () => {
     // palm: ringed trunk, a crown of drooping fronds, a few nuts (height 1 → scaled per instance)

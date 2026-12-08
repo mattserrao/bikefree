@@ -868,6 +868,610 @@
     ]
    },
    "open": true
+  },
+  {
+   "id": "lv-quais-ecluses",
+   "name": "Quais et Écluses",
+   "tags": [
+    "flat",
+    "canal",
+    "harbour",
+    "out-and-back"
+   ],
+   "note": "The flat one: from the Kerbrume line down to the harbour front, round Port Lantern's Rue Haute, then out along the canal towpath past the locks and over the aqueduct to the head basin, a U-turn, and back to a sprint on the boulevard",
+   "way": [
+    {
+     "near": [
+      44.3262801,
+      -3.4834569
+     ]
+    },
+    {
+     "near": [
+      44.3135697,
+      -3.495858
+     ],
+     "prefer": [
+      "Boulevard de la Brume",
+      "Quai des Lanternes"
+     ]
+    },
+    {
+     "near": [
+      44.3237018,
+      -3.4947283
+     ],
+     "prefer": [
+      "Rue Haute"
+     ]
+    },
+    {
+     "near": [
+      44.3298534,
+      -3.4736416
+     ],
+     "prefer": [
+      "Quai des Lanternes"
+     ]
+    },
+    {
+     "near": [
+      44.3304143,
+      -3.423184
+     ],
+     "prefer": [
+      "Canal Towpath"
+     ]
+    },
+    {
+     "near": [
+      44.3282251,
+      -3.4553162
+     ],
+     "prefer": [
+      "Canal Towpath"
+     ]
+    },
+    {
+     "near": [
+      44.3298534,
+      -3.4736416
+     ],
+     "prefer": [
+      "Canal Towpath"
+     ],
+     "avoid": [
+      "Chemin du Moulin",
+      "Chemin des Moulins",
+      "Pavé des Moulins",
+      "Rue du Faubourg",
+      "Rue de l'Écluse",
+      "Rue des Halles",
+      "Côte de la Ville-Close",
+      "Rue des Remparts",
+      "Rue Basse",
+      "Quai de la Brume",
+      "Pont Vieux",
+      "Boulevard de la Brume"
+     ]
+    },
+    {
+     "near": [
+      44.3266872,
+      -3.495858
+     ],
+     "prefer": [
+      "Quai des Lanternes"
+     ],
+     "avoid": [
+      "Chemin du Moulin",
+      "Chemin des Moulins",
+      "Pavé des Moulins",
+      "Rue du Faubourg",
+      "Rue de l'Écluse",
+      "Rue des Halles",
+      "Côte de la Ville-Close",
+      "Rue des Remparts",
+      "Rue Basse",
+      "Quai de la Brume",
+      "Pont Vieux",
+      "Boulevard de la Brume"
+     ]
+    },
+    {
+     "near": [
+      44.3262801,
+      -3.4834569
+     ],
+     "prefer": [
+      "Boulevard de la Brume"
+     ]
+    }
+   ],
+   "outAndBack": true,
+   "sprint": {
+    "near": [
+     44.3262801,
+     -3.4834569
+    ],
+    "beforeM": 18,
+    "name": "Kerbrume",
+    "lengths": [
+     1000,
+     300
+    ]
+   }
+  },
+  {
+   "id": "lv-tour-gorges",
+   "name": "Tour des Gorges",
+   "tags": [
+    "flat",
+    "gorge",
+    "lake",
+    "out-and-back"
+   ],
+   "note": "The plateau's flat loop: from the lake down the Gorge road past the Étang des Gorges to the Pont des Gorges, across, and back up the far bank on Chemin de la Rive beside the stream, rejoining the Gorge road below the lake for the sprint to the shore",
+   "way": [
+    {
+     "near": [
+      44.3325674,
+      -3.3604259
+     ]
+    },
+    {
+     "near": [
+      44.2817232,
+      -3.4070677
+     ],
+     "prefer": [
+      "Route des Gorges"
+     ]
+    },
+    {
+     "near": [
+      44.3275451,
+      -3.363162
+     ],
+     "prefer": [
+      "Pont des Gorges",
+      "Chemin de la Rive"
+     ],
+     "avoid": [
+      "Route des Gorges"
+     ]
+    },
+    {
+     "near": [
+      44.3325674,
+      -3.3604259
+     ],
+     "prefer": [
+      "Route des Gorges"
+     ]
+    }
+   ],
+   "outAndBack": true,
+   "sprint": {
+    "near": [
+     44.3325674,
+     -3.3604259
+    ],
+    "beforeM": 0,
+    "name": "Lac des Brumes",
+    "lengths": [
+     1000,
+     300
+    ]
+   }
+  },
+  {
+   "id": "lv-tour-lande",
+   "name": "Tour de la Lande",
+   "tags": [
+    "rolling",
+    "moor",
+    "views",
+    "out-and-back"
+   ],
+   "note": "Up off the vineyard road where the Gorge road comes down onto the Landes des Brumes: under the moor's southern edge, then a loop of the open moor — heather and gorse, granite tors, the standing stones and the old chapel, the pillars and the Pic on the skyline — and back down to the vines",
+   "way": [
+    {
+     "near": [
+      44.2755745,
+      -3.4165316
+     ]
+    },
+    {
+     "near": [
+      44.2773838,
+      -3.4372418
+     ],
+     "prefer": [
+      "Chemin de la Lande"
+     ]
+    },
+    {
+     "near": [
+      44.3199023,
+      -3.4290833
+     ],
+     "prefer": [
+      "Boucle de la Lande (ouest)"
+     ]
+    },
+    {
+     "near": [
+      44.3018093,
+      -3.4391246
+     ],
+     "prefer": [
+      "Boucle de la Lande (nord)"
+     ]
+    },
+    {
+     "near": [
+      44.2773838,
+      -3.4372418
+     ],
+     "prefer": [
+      "Boucle de la Lande (est)"
+     ]
+    },
+    {
+     "near": [
+      44.2755745,
+      -3.4165316
+     ],
+     "prefer": [
+      "Chemin de la Lande"
+     ]
+    }
+   ],
+   "outAndBack": true
+  },
+  {
+   "id": "lv-tour-braise",
+   "name": "Tour de Braise",
+   "tags": [
+    "flat",
+    "island",
+    "volcano",
+    "coast"
+   ],
+   "note": "Out to the volcano: from the Kerbrume line down the harbour front and under the headland on Rue du Port, over the sea on the Viaduc de Braise's arches, once round Île de Braise — Port-Braise, the lava flow under the Pont de la Coulée, the black-sand beach, the lava tube under the cone, the vineyards and the palms — and back the same way to a sprint on the boulevard",
+   "way": [
+    {
+     "near": [
+      44.3262801,
+      -3.4834569
+     ]
+    },
+    {
+     "near": [
+      44.3266872,
+      -3.495858
+     ],
+     "prefer": [
+      "Boulevard de la Brume"
+     ]
+    },
+    {
+     "near": [
+      44.30778,
+      -3.4992469
+     ],
+     "prefer": [
+      "Quai des Lanternes"
+     ],
+     "avoid": [
+      "Rue Haute",
+      "Rue de la Halle"
+     ]
+    },
+    {
+     "near": [
+      44.294934,
+      -3.504142
+     ],
+     "prefer": [
+      "Rue du Port"
+     ],
+     "avoid": [
+      "Lighthouse Road",
+      "Montée du Phare",
+      "Tour du Phare"
+     ]
+    },
+    {
+     "near": [
+      44.2863991,
+      -3.5116598
+     ],
+     "prefer": [
+      "Viaduc de Braise"
+     ]
+    },
+    {
+     "near": [
+      44.2784576,
+      -3.5102634
+     ],
+     "prefer": [
+      "Route de Braise (est)"
+     ]
+    },
+    {
+     "near": [
+      44.2830263,
+      -3.5273778
+     ],
+     "prefer": [
+      "Route de Braise (sud)"
+     ]
+    },
+    {
+     "near": [
+      44.2863991,
+      -3.5116598
+     ],
+     "prefer": [
+      "Route de Braise (nord)"
+     ]
+    },
+    {
+     "near": [
+      44.294934,
+      -3.504142
+     ],
+     "prefer": [
+      "Viaduc de Braise"
+     ]
+    },
+    {
+     "near": [
+      44.30778,
+      -3.4992469
+     ],
+     "prefer": [
+      "Rue du Port"
+     ],
+     "avoid": [
+      "Lighthouse Road",
+      "Montée du Phare",
+      "Tour du Phare",
+      "Corniche"
+     ]
+    },
+    {
+     "near": [
+      44.3266872,
+      -3.495858
+     ],
+     "prefer": [
+      "Quai des Lanternes"
+     ],
+     "avoid": [
+      "Rue Haute",
+      "Rue de la Halle",
+      "Chemin du Moulin",
+      "Chemin des Moulins",
+      "Pavé des Moulins",
+      "Rue du Faubourg",
+      "Rue de l'Écluse",
+      "Rue des Halles",
+      "Côte de la Ville-Close",
+      "Rue des Remparts",
+      "Rue Basse",
+      "Quai de la Brume",
+      "Pont Vieux"
+     ]
+    },
+    {
+     "near": [
+      44.3262801,
+      -3.4834569
+     ],
+     "prefer": [
+      "Boulevard de la Brume"
+     ],
+     "avoid": [
+      "Chemin du Moulin",
+      "Chemin des Moulins",
+      "Pavé des Moulins",
+      "Rue du Faubourg",
+      "Rue de l'Écluse",
+      "Rue des Halles",
+      "Côte de la Ville-Close",
+      "Rue des Remparts",
+      "Rue Basse",
+      "Quai de la Brume",
+      "Pont Vieux"
+     ]
+    }
+   ],
+   "outAndBack": true,
+   "sprint": {
+    "near": [
+     44.3262801,
+     -3.4834569
+    ],
+    "beforeM": 18,
+    "name": "Kerbrume",
+    "lengths": [
+     1000,
+     300
+    ]
+   }
+  },
+  {
+   "id": "lv-boucle-braise",
+   "name": "Boucle de Braise",
+   "tags": [
+    "flat",
+    "laps",
+    "short",
+    "island",
+    "volcano"
+   ],
+   "note": "Laps of Île de Braise from the viaduct's foot: the ring road round the volcano — the beach, the lava fields, the steam and the lava tube — lap after lap",
+   "way": [
+    {
+     "near": [
+      44.2863991,
+      -3.5116598
+     ]
+    },
+    {
+     "near": [
+      44.2784576,
+      -3.5102634
+     ],
+     "prefer": [
+      "Route de Braise (est)"
+     ]
+    },
+    {
+     "near": [
+      44.2830263,
+      -3.5273778
+     ],
+     "prefer": [
+      "Route de Braise (sud)"
+     ]
+    },
+    {
+     "near": [
+      44.2863991,
+      -3.5116598
+     ],
+     "prefer": [
+      "Route de Braise (nord)"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "lv-montee-cratere",
+   "name": "Montée du Cratère",
+   "tags": [
+    "climb",
+    "island",
+    "volcano",
+    "race"
+   ],
+   "note": "From the Kerbrume line out to Île de Braise over the viaduct, along the island's east shore and over the lava flow on the Pont de la Coulée, then up the cone on a steady spiral to the crater's edge and round the belvedere over the lava lake to the finish",
+   "way": [
+    {
+     "near": [
+      44.3262801,
+      -3.4834569
+     ]
+    },
+    {
+     "near": [
+      44.3266872,
+      -3.495858
+     ],
+     "prefer": [
+      "Boulevard de la Brume"
+     ]
+    },
+    {
+     "near": [
+      44.30778,
+      -3.4992469
+     ],
+     "prefer": [
+      "Quai des Lanternes"
+     ],
+     "avoid": [
+      "Rue Haute",
+      "Rue de la Halle"
+     ]
+    },
+    {
+     "near": [
+      44.294934,
+      -3.504142
+     ],
+     "prefer": [
+      "Rue du Port"
+     ],
+     "avoid": [
+      "Lighthouse Road",
+      "Montée du Phare",
+      "Tour du Phare"
+     ]
+    },
+    {
+     "near": [
+      44.2863991,
+      -3.5116598
+     ],
+     "prefer": [
+      "Viaduc de Braise"
+     ]
+    },
+    {
+     "near": [
+      44.2784576,
+      -3.5102634
+     ],
+     "prefer": [
+      "Route de Braise (est)"
+     ]
+    },
+    {
+     "near": [
+      44.2780889,
+      -3.5204841
+     ],
+     "prefer": [
+      "Montée du Cratère"
+     ]
+    },
+    {
+     "near": [
+      44.2779433,
+      -3.520003
+     ],
+     "prefer": [
+      "Bord du Cratère (est)"
+     ]
+    },
+    {
+     "near": [
+      44.2783164,
+      -3.5200686
+     ],
+     "prefer": [
+      "Bord du Cratère (nord)"
+     ]
+    },
+    {
+     "near": [
+      44.2780889,
+      -3.5204841
+     ],
+     "prefer": [
+      "Bord du Cratère (ouest)"
+     ]
+    }
+   ],
+   "sprint": {
+    "near": [
+     44.2780889,
+     -3.5204841
+    ],
+    "beforeM": 0,
+    "name": "Le Cratère",
+    "lengths": [
+     1000,
+     300
+    ]
+   },
+   "open": true
   }
  ]
 }

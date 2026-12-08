@@ -1,5 +1,5 @@
 {
- "note": "Long Valley's corridor lines (user, 5 Dec 2026: the summit route out of Kerbrume \u2014 valley, villages, cols, the Tunnel des Neiges and the summit loop): the area is the circle plus area.corridorM either side of each line. Authored, fictional.",
+ "note": "Long Valley's corridor lines (user, 5 Dec 2026: the summit route out of Kerbrume \u2014 valley, villages, cols, the Tunnel des Neiges and the summit loop): the area is the circle plus area.corridorM either side of each line. Authored, fictional. (7 Dec) \u00cele de Braise: the viaduct and the island.",
  "lines": [
   {
    "name": "Route du Pic",
@@ -51,6 +51,27 @@
     [
      44.373548,
      -3.359673
+    ]
+   ]
+  },
+  {
+   "name": "\u00cele de Braise",
+   "pts": [
+    [
+     44.294934,
+     -3.504142
+    ],
+    [
+     44.28643,
+     -3.511296
+    ],
+    [
+     44.281455,
+     -3.5182
+    ],
+    [
+     44.278288,
+     -3.525103
     ]
    ]
   }
