@@ -305,6 +305,9 @@ export function cnyLandmarkModels({ S, N, glows, plan, ground, local, L, Wa = nu
       });
       // a gentle smoothing of the level along it (no steps)
       for (let pass = 0; pass < 3; pass++) for (let i = 1; i + 1 < S2.length; i++) S2[i].y = Math.max(S2[i].y - .3, (S2[i - 1].y + S2[i].y * 2 + S2[i + 1].y) / 4);
+      // ([8 Dec, Long Valley's la Brumette] a stream cut into its own channel — l.inChannel: never over its lower bank;
+      //  the smoothing held it up past a drop and a bank was drawn standing on the meadow. Other maps unchanged)
+      if (l.creek && l.inChannel) for (const p of S2) { const o = hw + .3, gl = Math.min(L.heightAt(p.x + p.nx * o, p.z + p.nz * o), L.heightAt(p.x - p.nx * o, p.z - p.nz * o)); p.y = Math.max(Math.min(p.y, gl + .05), L.heightAt(p.x, p.z) + .1); }
       // at the aqueduct (user, 22 Nov: "the aqueduct water is not attached on both sides"): the ribbon runs on into the
       // trunk's end at the trunk's water level and width, and keeps that level for 25 m before it eases back to the
       // ground's; where that holds it over the ground, earth banks down to it

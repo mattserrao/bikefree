@@ -18,6 +18,7 @@ import { setTrim } from '../../materials/lv-trim.js';
 import { randomSequence } from '../../core/random.js';
 import { V } from '../../city/hero-geom.js';
 import { LAVA } from '../../effects/lava-clock.js';
+import { dressRoute } from './race-dress.js';   // ([8 Dec, pass 3]) race-day pennants and gantries
 import { plantModels } from '../../structures/glasshouse.js';   // ([7 Dec, pass 2] the palm house's palms, bananas, tree ferns and agaves)
 import { litMaterial } from '../../materials/lit.js';
 
@@ -47,13 +48,13 @@ function steamMaterial(uTime, color, far, uBurst = { value: 0 }) {
       varying float vA; varying float vDark;
       void main() {
         float t = fract(uTime / aSeed.y + aSeed.x);
-        float up = aSeed.z * (1. + 1.6 * uBurst);   // (an eruption: the plume boils up faster, bigger and darker)
+        float up = aSeed.z * (1. + 2.4 * uBurst);   // (an eruption: the plume boils up faster, bigger and darker)
         vec3 p = position + vec3(t * up * .35, t * up, t * up * .12);   // (up, and off with the wind)
         vDark = uBurst * (1. - t * .6);
         vec4 mv = modelViewMatrix * vec4(p, 1.);
         gl_Position = projectionMatrix * mv;
         float d = -mv.z;
-        gl_PointSize = aSeed.w * (.5 + 1.6 * t) * (1. + .8 * uBurst) * 600. / max(d, 1.);
+        gl_PointSize = aSeed.w * (.5 + 1.6 * t) * (1. + 1.2 * uBurst) * 600. / max(d, 1.);
         vA = smoothstep(0., .12, t) * (1. - smoothstep(.45, 1., t)) * (1. - smoothstep(uFar * .7, uFar, d));
       }`,
     fragmentShader: `
@@ -96,6 +97,54 @@ function sparkMaterial(uTime, cycle, burstS) {
         gl_FragColor = vec4(c, (1. - r * 2.) * (.4 + .6 * vHeat));
       }`,
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+  });
+}
+
+/** ([8 Dec, pass 3]) The surf on the island's black-sand shore: bands of foam running in on a ribbon at the sea's level,
+ *  uv.y 0 at the sand, 1 out at sea; fading out to sea. */
+function surfMaterial(uTime) {
+  return new THREE.ShaderMaterial({
+    uniforms: { uTime },
+    vertexShader: 'varying vec2 vUv; varying vec3 vW; void main() { vUv = uv; vec4 w = modelMatrix * vec4(position, 1.); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
+    fragmentShader: `uniform float uTime; varying vec2 vUv; varying vec3 vW;
+      ${HASH_GLSL}
+      void main() {
+        float v = vUv.y, n = vn2(vW.xz * .05) * .35 + vn2(vW.xz * .2) * .12;
+        float w = fract(v * 2.6 + uTime * .11 + n);            // (the bands come in: phase rises with time toward the sand)
+        float band = smoothstep(.0, .12, w) * (1. - smoothstep(.18, .42, w));
+        float lap = 1. - smoothstep(.0, .2, v);               // (the wash on the sand's edge, always)
+        float a = max(band * (1. - smoothstep(.35, 1., v)), lap * (.55 + .25 * sin(uTime * .9 + vW.x * .02))) * smoothstep(.0, .03, v + .03);
+        a *= .55 + .45 * vn2(vW.xz * .09 + uTime * .03);
+        gl_FragColor = vec4(vec3(.9, .94, .95), a * .8);
+      }`,
+    transparent: true, depthWrite: false,
+  });
+}
+
+/** ([8 Dec, pass 3]) Seabirds: each a point drawn as a gliding "V", circling its roost (aRoost: centre x, y, z, radius)
+ *  at its own speed and phase (aSeed: x phase, y speed, z bob, w size m), the wings' beat in the V's angle. */
+function birdMaterial(uTime) {
+  return new THREE.ShaderMaterial({
+    uniforms: { uTime },
+    vertexShader: `
+      attribute vec4 aRoost; attribute vec4 aSeed; uniform float uTime; varying float vFlap;
+      void main() {
+        float a = aSeed.x + uTime * aSeed.y;
+        vec3 p = aRoost.xyz + vec3(cos(a) * aRoost.w, sin(uTime * .3 + aSeed.x * 3.) * aSeed.z, sin(a * 1.07) * aRoost.w * .8);
+        vec4 mv = modelViewMatrix * vec4(p, 1.);
+        gl_Position = projectionMatrix * mv;
+        vFlap = sin(uTime * 7. + aSeed.x * 11.) * step(.6, fract(uTime * .07 + aSeed.x));
+        gl_PointSize = aSeed.w * 900. / max(-mv.z, 1.);
+      }`,
+    fragmentShader: `
+      varying float vFlap;
+      void main() {
+        vec2 q = gl_PointCoord - vec2(.5, .45); q.y = -q.y;
+        float k = .45 + .25 * vFlap, x = abs(q.x);
+        float d = abs(q.y - x * k + .02 * (1. - x * 4.));     // (two wings from the body, bent a little)
+        if (x > .48 || d > .045) discard;
+        gl_FragColor = vec4(vec3(.93, .94, .95) * (q.y > -.02 ? 1. : .8), 1.);
+      }`,
   });
 }
 
@@ -227,9 +276,14 @@ export function islandModels(ctx) {
       }
       // the eruption's sparks and bombs: thrown from the crater's floor in a burst every cycle
       { const g0 = l.floorZ ?? 160;
-        for (let k = 0; k < 420; k++) {
-          const a = rand() * TAU, sp = 14 + rand() * 30, up = 28 + rand() * 38;
-          sparks.push([cone.x + (rand() - .5) * 30, g0 + 2, cone.z + (rand() - .5) * 30, rand(), 3 + rand() * 4.5, 2 + rand() * 3, Math.cos(a) * sp, up, Math.sin(a) * sp]);
+        for (let k = 0; k < 560; k++) {
+          const a = rand() * TAU, sp = 14 + rand() * 32, up = 32 + rand() * 52;
+          sparks.push([cone.x + (rand() - .5) * 30, g0 + 2, cone.z + (rand() - .5) * 30, rand(), 3.5 + rand() * 5, 2 + rand() * 3, Math.cos(a) * sp, up, Math.sin(a) * sp]);
+        }
+        // ([8 Dec, pass 3] "a bit bigger") a lava fountain over the vent in the burst's first half: a tight column, short-lived
+        for (let k = 0; k < 480; k++) {
+          const a = rand() * TAU, sp = 1.5 + rand() * 5, up = 42 + rand() * 30, r = rand() * 7;
+          sparks.push([cone.x + Math.cos(a) * r, g0 + 1, cone.z + Math.sin(a) * r, rand() * .55, 2.2 + rand() * 2, 1.6 + rand() * 2.2, Math.cos(a) * sp, up, Math.sin(a) * sp]);
         } }
       cycle = l.eruptS || 210; burstS = l.burstS || 16;
       // the lava lake's glow after dark
@@ -310,6 +364,45 @@ export function islandModels(ctx) {
         const sm = new THREE.Mesh(host.own(gg), host.own(new THREE.MeshStandardMaterial({ color: '#1c1a19', roughness: .3, metalness: 0, side: THREE.DoubleSide })));
         sm.name = 'Île de Braise wet shore'; host.group.add(sm);
       }
+      // ([8 Dec, pass 3]) the surf: foam bands running in on the black sand all round, from the wet band out to sea
+      if (l.island && l.island.length > 8) {
+        const R0 = l.island.map(([la, lo]) => local(la, lo)), n0 = R0.length;
+        let cx = 0, cz = 0; for (const p of R0) { cx += p.x / n0; cz += p.z / n0; }
+        const ring = []; for (let i = 0; i < n0; i++) { const a = R0[i], b = R0[(i + 1) % n0]; for (let k = 0; k < 4; k++) ring.push({ x: a.x + (b.x - a.x) * k / 4, z: a.z + (b.z - a.z) * k / 4 }); }
+        const P = [], UV = [], I = [], m = ring.length, F = [.958, .972, .99, 1.015];
+        ring.forEach((p, i) => F.forEach((f, j) => { P.push(cx + (p.x - cx) * f, .09, cz + (p.z - cz) * f); UV.push(i / 8, j / (F.length - 1)); }));
+        for (let i = 0; i < m; i++) for (let j = 0; j < F.length - 1; j++) { const a = i * F.length + j, b = ((i + 1) % m) * F.length + j; I.push(a, b, a + 1, b, b + 1, a + 1); }
+        const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); gg.setAttribute('uv', new THREE.Float32BufferAttribute(UV, 2)); gg.setIndex(I);
+        const sm = new THREE.Mesh(host.own(gg), host.own(surfMaterial(host.uniforms?.uTime || { value: 0 }))); sm.material.side = THREE.DoubleSide;
+        sm.name = 'Île de Braise surf'; sm.renderOrder = 2; host.group.add(sm);
+      }
+      // ([8 Dec, pass 3]) the lighthouse on the island's west point: a white tower with a red band, its gallery and
+      // lantern, the keeper's house; the lamp's glow after dark
+      if (l.lighthouse) {
+        const c = local(l.lighthouse[0], l.lighthouse[1]), g = H(c.x, c.z) ?? 4, yaw = l.lighthouse[2] || 0;
+        S.color('#3b3734'); S.cylinder(c.x, g - 1.5, c.z, 4.6, 2.6, 12);
+        S.color('#f1efe8'); S.cylinder(c.x, g + 1, c.z, 3.4, 11, 12, 2.9);
+        S.color('#b3261e'); S.cylinder(c.x, g + 12, c.z, 2.9, 4, 12, 2.6);
+        S.color('#f1efe8'); S.cylinder(c.x, g + 16, c.z, 2.6, 6, 12, 2.3);
+        S.color('#2b2b2d'); S.cylinder(c.x, g + 22, c.z, 3.3, .45, 12);
+        for (let k = 0; k < 12; k++) { const a = k * TAU / 12; S.box(c.x + Math.cos(a) * 3.1, g + 22.45, c.z + Math.sin(a) * 3.1, .08, 1.0, .08); }
+        S.color('#fff2b8'); S.cylinder(c.x, g + 22.45, c.z, 1.7, 2.6, 10);
+        S.color('#b3261e'); S.cylinder(c.x, g + 25.05, c.z, 2.0, 1.4, 10, .2);
+        const hx = c.x + Math.cos(yaw) * 9, hz = c.z - Math.sin(yaw) * 9, hg = H(hx, hz) ?? g;
+        S.color('#f1efe8'); S.box(hx, hg - .8, hz, 9, 4.6, 6, yaw); S.color('#2e2d2c'); S.pyramid(hx, hg + 3.8, hz, 9.6, 2.4, 6.6, yaw);
+        glows.push({ x: c.x, y: g + 23.8, z: c.z, size: 26, color: '#fff0b0' });
+      }
+      // ([8 Dec, pass 3]) seabirds: gulls round the lighthouse, the sea stacks and the harbour
+      if (l.birds?.length) {
+        const pos = [], roost = [], seed = [];
+        for (const [la, lo, n, rad, hgt] of l.birds) {
+          const c = local(la, lo), g = Math.max(0, H(c.x, c.z) ?? 0);
+          for (let k = 0; k < n; k++) { pos.push(0, 0, 0); roost.push(c.x + (rand() - .5) * rad, g + hgt + rand() * 14, c.z + (rand() - .5) * rad, rad * (.4 + .6 * rand())); seed.push(rand() * TAU, (.08 + rand() * .1) * (rand() < .5 ? -1 : 1), 2 + rand() * 3, .9 + rand() * .5); }
+        }
+        const bg = new THREE.BufferGeometry(); bg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); bg.setAttribute('aRoost', new THREE.Float32BufferAttribute(roost, 4)); bg.setAttribute('aSeed', new THREE.Float32BufferAttribute(seed, 4));
+        bg.boundingSphere = new THREE.Sphere(new THREE.Vector3(cone.x, 40, cone.z), 2500);
+        const bp = new THREE.Points(host.own(bg), host.own(birdMaterial(host.uniforms?.uTime || { value: 0 }))); bp.name = 'Île de Braise seabirds'; bp.frustumCulled = false; host.group.add(bp);
+      }
       if (l.spring) {
         const c = local(l.spring[0], l.spring[1]), g = H(c.x, c.z) ?? 10;
         for (let k = 0; k < 26; k++) { const a = rand() * TAU, r = rand(); steam.push([c.x + Math.cos(a) * r * l.spring[2] * .8, g + .6, c.z + Math.sin(a) * r * l.spring[3] * .8, rand(), 6 + rand() * 3, 7, 3.5 + rand() * 2]); }
@@ -332,6 +425,8 @@ export function islandModels(ctx) {
 
       // race day on the Montée du Cratère
       count('race', () => raceDay(l, edges, wOf, inDeck));
+      // ([8 Dec, pass 3]) race day on the Tour de Braise too: pennants round the island's roads, two gantries
+      count('race', () => dressRoute({ S, H, offWay, V }, edges.filter((e) => /^Route de Braise/.test(e.name || '')), { wOf, inDeck, every: 220, gantries: [500, 2700] }));
     },
   };
 

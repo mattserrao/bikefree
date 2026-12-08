@@ -7,6 +7,7 @@
 import * as THREE from '../../../../../vendor/three.js';
 import { HASH_GLSL } from '../../materials/glsl-noise.js';
 import { RockBuilder } from '../../landscape/redrock.js';
+import { dressRoute } from './race-dress.js';   // ([8 Dec, pass 3]) race-day pennants and gantries
 import { setTrim } from '../../materials/lv-trim.js';
 import { Herds } from '../../life/figures/animals.js';   // ([7 Dec, pass 2] the moor's sheep and ponies)
 
@@ -117,6 +118,74 @@ export function moorModels(ctx) {
         S.color(col); S.triangle(new THREE.Vector3(a.x, g + 5.4, a.z), new THREE.Vector3(m.x, g + 8.4, m.z), new THREE.Vector3(b.x, g + 5.4, b.z));
         S.triangle(new THREE.Vector3(b.x, g + 5.4, b.z), new THREE.Vector3(m.x, g + 8.4, m.z), new THREE.Vector3(a.x, g + 5.4, a.z));
       });
+      // ([8 Dec, pass 3]) by the chapel: its holy well (a granite ring, dark water, a lintel stone) and a wayside cross
+      count('chapel', () => {
+        if (!l.well && !l.cross) return;
+        if (l.well) {
+          const c = local(l.well[0], l.well[1]), g = H(c.x, c.z);
+          if (g != null) {
+            S.color('#7b776f'); S.cylinder(c.x, g - .4, c.z, 1.6, 1.15, 10);
+            S.color('#1b2226'); S.cylinder(c.x, g + .72, c.z, 1.15, .04, 10);
+            S.color('#8a857c'); S.box(c.x - 1.4, g - .2, c.z, .5, 1.9, .5); S.box(c.x + 1.4, g - .2, c.z, .5, 1.9, .5); S.box(c.x, g + 1.7, c.z, 3.6, .45, .7);
+          }
+        }
+        if (l.cross) {
+          const c = local(l.cross[0], l.cross[1]), g = H(c.x, c.z), yaw = l.cross[2] || 0;
+          if (g != null) {
+            S.color('#7f7c75'); S.box(c.x, g - .5, c.z, 1.5, .9, 1.5, yaw);
+            S.color('#8e8a82'); S.box(c.x, g + .4, c.z, .42, 3.2, .3, yaw); S.box(c.x, g + 2.55, c.z, 1.6, .38, .3, yaw);
+            for (let k = 0; k < 8; k++) { const a = k * TAU / 8, x = Math.cos(a) * .62, y = Math.sin(a) * .62; S.box(c.x + Math.cos(yaw) * x, g + 2.74 + y - .09, c.z - Math.sin(yaw) * x, .26, .18, .3, yaw); }   /* (the ring) */
+          }
+        }
+      });
+      // ([8 Dec, pass 3]) boulder fields: low granite blocks strewn down a slope below the tors
+      count('boulders', () => {
+        (l.fields || []).forEach(([la, lo, r, n], f) => {
+          const c = local(la, lo);
+          for (let k = 0; k < n; k++) {
+            const a = hash(f * 31 + k) * TAU, d = Math.sqrt(hash(f * 17 + k * 3)) * r, x = c.x + Math.cos(a) * d, z = c.z + Math.sin(a) * d;
+            if (!offWay(x, z, 5)) continue;
+            const y = H(x, z); if (y == null) continue;
+            const rr = .5 + hash(k * 7 + f) * 1.4; block(x, y - .1, z, rr, rr * (.45 + .3 * hash(k + f * 5)), 9000 + f * 100 + k, H);
+          }
+        });
+      });
+      // ([8 Dec, pass 3]) hawthorns bent by the west wind: a leaning trunk and a crown swept east, flat on its windward side
+      count('hawthorns', () => {
+        (l.thorns || []).forEach(([la, lo, sz], k) => {
+          const c = local(la, lo); if (!offWay(c.x, c.z, 4)) return;
+          const g = H(c.x, c.z); if (g == null) return;
+          const h = (2.6 + 1.4 * hash(k * 3.7)) * sz, lean = (1.6 + hash(k * 5.1)) * sz, wx = Math.cos(l.windYaw ?? 0), wz = -Math.sin(l.windYaw ?? 0);
+          S.color('#4a3a2c'); S.beam(new THREE.Vector3(c.x, g - .2, c.z), new THREE.Vector3(c.x + wx * lean, g + h * .72, c.z + wz * lean), .28 * sz, .28 * sz);
+          const R = new RockBuilder(), cr = 1.5 * sz, ch = 1.6 * sz, cx = c.x + wx * (lean + cr * .55), cz = c.z + wz * (lean + cr * .55);
+          R.lathe(cx, g + h * .55, cz, [[cr * .6, 0], [cr, ch * .35], [cr * .8, ch * .75], [cr * .25, ch]], 7, {
+            seed: 700 + k, rough: .3, freq: .9, sink: 0,
+            rOf: (a) => (1 + .7 * Math.max(0, Math.cos(a - Math.atan2(wz, wx)))) * (.85 + .15 * Math.sin(a * 3 + k)),
+            colorAt: (t) => C(hash(k) < .5 ? '#3f4f2b' : '#4b5a30').lerp(C('#6b5a3a'), .15 * t),
+          });
+          putRock(R, cx, g + h * .55 + ch * .4, cz);
+        });
+      });
+      // ([8 Dec, pass 3]) a ruined farmstead: the longhouse and its byre in rubble walls to different heights, a fallen
+      // gable, and the line of its field's dry-stone wall, broken
+      count('farmstead', () => {
+        if (!l.farm) return;
+        const [la, lo, yaw] = l.farm, c = local(la, lo), g = H(c.x, c.z); if (g == null) return;
+        const at = (u, v) => ({ x: c.x + Math.cos(yaw) * u - Math.sin(yaw) * v, z: c.z - Math.sin(yaw) * u - Math.cos(yaw) * v });
+        const wall = (u0, v0, u1, v1, h, T, seed) => {
+          const L0 = Math.hypot(u1 - u0, v1 - v0), n = Math.max(1, Math.ceil(L0 / 1.4)), yw = yaw + Math.atan2(v1 - v0, u1 - u0);
+          for (let i = 0; i < n; i++) {
+            if (hash(seed + i * 1.3) < .12) continue;   // (gaps)
+            const t = (i + .5) / n, p = at(u0 + (u1 - u0) * t, v0 + (v1 - v0) * t), gg = H(p.x, p.z) ?? g;
+            const hh = h * (.35 + .65 * hash(seed * 3 + i)); S.color(hash(seed + i) < .5 ? '#7b776f' : '#8a857c');
+            S.box(p.x, gg - .3, p.z, L0 / n + .05, hh + .3, T, yw);
+          }
+        };
+        wall(-9, -3.5, 9, -3.5, 2.4, .8, 1); wall(9, -3.5, 9, 3.5, 3.6, .8, 2); wall(9, 3.5, -9, 3.5, 1.8, .8, 3); wall(-9, 3.5, -9, -3.5, 1.2, .8, 4);
+        wall(-9, -3.5, -17, -3.5, 1.5, .7, 5); wall(-17, -3.5, -17, 3.5, 1.1, .7, 6); wall(-17, 3.5, -9, 3.5, .9, .7, 7);
+        const F = [[12, -10], [60, -14], [66, 40], [14, 46], [12, 8]];
+        for (let i = 0; i + 1 < F.length; i++) wall(F[i][0], F[i][1], F[i + 1][0], F[i + 1][1], 1.25, .6, 20 + i * 7);
+      });
       // ([7 Dec, pass 2]) the stone circle: thirteen stones round a rise, one fallen, a taller one at its east
       count('circle', () => {
         if (!l.circle) return;
@@ -168,6 +237,12 @@ export function moorModels(ctx) {
       }
       for (const [la, lo, r] of l.mist || []) { const c = local(la, lo), g = H(c.x, c.z); if (g != null) mists.push({ x: c.x, y: g + 2.2, z: c.z, r }); }
 
+      // ([8 Dec, pass 3]) race day on the Tour de la Lande: pennants along the moor road, gantries at the stem and round the loop
+      count('race', () => {
+        const edges = (L.edges || []).filter((e) => (l.roads || []).includes(e.name));
+        const wOf = (e) => (L.wOf ? L.wOf(e) : 7), inDeck = (e, i) => (e.bridges || []).some(([a, b]) => i >= a - 6 && i <= b + 6);
+        dressRoute({ S, H, offWay, V: (x, y, z) => new THREE.Vector3(x, y, z) }, edges, { wOf, inDeck, every: 260, gantries: [400, 5200, 10400] });
+      });
       // the cuttings: where the moor road is cut into a rise, a dry-stone wall holds the bank back along its foot
       count('cutting walls', () => {
         const edges = (L.edges || []).filter((e) => (l.roads || []).includes(e.name));

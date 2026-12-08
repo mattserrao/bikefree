@@ -55,7 +55,7 @@ def main():
     out['landmarks'].append({'label': 'la Brume', 'model': 'canal', 'creek': 1, 'widthM': 12, 'path': [ll(x, y) for x, y in LY.RIVER[1:]]})
     out['landmarks'].append({'label': 'la Vive', 'model': 'canal', 'creek': 1, 'widthM': 7, 'path': [ll(x, y) for x, y in LY.VIVE[1:]]})
     out['landmarks'].append({'label': 'la Bonne', 'model': 'canal', 'creek': 1, 'widthM': 4, 'path': [ll(x, y) for x, y in LY.BONNE[1:]]})
-    out['landmarks'].append({'label': 'la Brumette', 'model': 'canal', 'creek': 1, 'widthM': 5.5, 'path': [ll(x, y) for x, y, _ in LY.BRUMETTE]})   # ([7 Dec] route B: the gorge's stream)
+    out['landmarks'].append({'label': 'la Brumette', 'model': 'canal', 'creek': 1, 'inChannel': 1, 'widthM': 5.5, 'path': [ll(x, y) for x, y, _ in LY.BRUMETTE]})   # ([7 Dec] route B: the gorge's stream)
     # the hero placements (built by longvalley-landmarks.js; each with what its builder needs)
     for spec in placements():
         out['landmarks'].append(spec)

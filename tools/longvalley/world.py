@@ -538,7 +538,6 @@ def buildings(S):
     out.append({'ring': rect(5560, -3010, 30, 16, math.radians(-15)), 'tags': {'building': 'industrial', 'name': 'Cave des Brumes', 'building:levels': '2'}})
     # ([7 Dec, pass 2] route B) the gorge's water mill by la Brumette, and a stone hut by the tarn
     # (the mill itself is drawn by gorge.js: an OSM barn here was hidden)
-    out.append({'ring': rect(*LY.GORGE_HUT[:2], 7, 5, LY.GORGE_HUT[2]), 'tags': {'building': 'shed', 'building:levels': '1'}})
     # Port-Braise (7 Dec): a few dark-stone houses round the viaduct's foot on Île de Braise; its church, white
     out.append({'ring': rect(ISL.CHURCH[0], ISL.CHURCH[1], 24, 11, math.radians(32)), 'tags': {'building': 'church', 'name': 'Notre-Dame-de-Braise', 'building:levels': '3'}})
     along('Route de Braise (nord)', 0.84, 0.97, 1, 8, (9, 14), 10, 'house', [1, 2, 2])

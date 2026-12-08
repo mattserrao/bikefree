@@ -108,7 +108,10 @@ def placements(road, ll, offset_line, LY):
                 'cone': ll(*ISL.CONE), 'rimM': ISL.RIM_R, 'footM': ISL.CONE_R, 'floorZ': ISL.FLOOR_Z, 'rimZ': ISL.RIM_Z,
                 'island': [ll(x, y) for x, y in ISL.coast(48)], 'vents': vents,
                 'finish': ll(*ISL.JUNCTIONS['crest'][:2]), 'crestM': round(crest_len, 1),
-                'flow': [ll(x, y) for x, y in ISL.FLOW], 'eruptS': 210, 'burstS': 16,
+                'lighthouse': ll(*ISL.ell_pt(ISL.A * .93, ISL.B * .93, math.pi)) + [round(math.pi + ISL.ROT + 1.2, 3)],
+                'birds': [ll(*ISL.ell_pt(ISL.A * .97, ISL.B * .97, math.pi)) + [14, 90, 26], ll(*ISL.ell_pt(ISL.A * 1.08, ISL.B * 1.08, 4.0)) + [16, 120, 18],
+                          ll(qx2, qy2) + [12, 80, 14]],
+                'flow': [ll(x, y) for x, y in ISL.FLOW], 'eruptS': 210, 'burstS': 20,
                 'plants': plants, 'currais': currais, 'currAng': round(ang, 3), 'quay': [ll(qx, qy), ll(qx2, qy2)],
                 'arches': arches, 'stacks': stacks, 'spring': ll(*sc) + [ISL.SPRING['a'], ISL.SPRING['b']]})
     return out

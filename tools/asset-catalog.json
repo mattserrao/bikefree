@@ -4,7 +4,7 @@
  "counts": {
   "models": 273,
   "textures": 41,
-  "kits": 215
+  "kits": 216
  },
  "models": [
   {
@@ -5709,6 +5709,15 @@
     "parsePillars"
    ],
    "desc": "Long Valley's hero pillars (pass 2, 4 Dec 2026: tools/longvalley/pillar_sdf.py + tools/blender/longvalley/pillars.py →",
+   "mapOwned": true
+  },
+  {
+   "module": "landmarks/longvalley/race-dress.js",
+   "folder": "landmarks",
+   "exports": [
+    "dressRoute"
+   ],
+   "desc": "Long Valley — race-day dressing for a ride's roads ([8 Dec, pass 3]: the Tour de Braise and the Tour de la Lande).",
    "mapOwned": true
   },
   {

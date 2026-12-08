@@ -93,7 +93,7 @@ export const shoreline = {
             if (code === 0 || code === 15) continue;
             const E = [() => edgePt(i, j, i + 1, j), () => edgePt(i + 1, j, i + 1, j + 1), () => edgePt(i, j + 1, i + 1, j + 1), () => edgePt(i, j, i, j + 1)];
             const pairs = { 1: [[3, 0]], 2: [[0, 1]], 3: [[3, 1]], 4: [[1, 2]], 5: [[3, 0], [1, 2]], 6: [[0, 2]], 7: [[3, 2]], 8: [[2, 3]], 9: [[0, 2]], 10: [[0, 1], [2, 3]], 11: [[1, 2]], 12: [[1, 3]], 13: [[0, 1]], 14: [[0, 3]] }[code];
-            for (const [p, q] of pairs) segs.push([E[p](), E[q]()]);
+            for (const [p, q] of pairs) { const sa = E[p](), sb = E[q](); if (world.volcanicShoreAt?.((sa[0] + sb[0]) / 2, (sa[1] + sb[1]) / 2)) continue; segs.push([sa, sb]); }   // ([8 Dec] not Île de Braise's: its pale sand and foam cut teeth on the 24 m water there)
           }
         }
         if (!segs.length) return;

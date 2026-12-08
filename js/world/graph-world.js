@@ -1023,6 +1023,13 @@ export class GraphWorld {
     const u = (dx * V.ax[0] + dz * V.ax[1]) / V.ab[0], v = (dx * V.ax[2] + dz * V.ax[3]) / V.ab[1];
     return u * u + v * v < 1.02;
   }
+  /** [8 Dec] Île de Braise and its near water (rho < 1.12): the shoreline effect leaves its shore to island.js (black sand, its own surf). */
+  volcanicShoreAt(x, z) {
+    const V = this._volcC ??= (this._volcCfg() || false); if (!V) return false;
+    const dx = x - V.c[0], dz = z - V.c[1];
+    const u = (dx * V.ax[0] + dz * V.ax[1]) / V.ab[0], v = (dx * V.ax[2] + dz * V.ax[3]) / V.ab[1];
+    return u * u + v * v < 1.25;
+  }
 
   /** [5 Dec] Under the snow (profile.snow's box, above its line less 20 m): no grass tufts, verge grass or ditch there. */
   snowedAt(x, z, h = null) {

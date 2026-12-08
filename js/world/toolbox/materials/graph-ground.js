@@ -74,7 +74,6 @@ const VOLC_GLSL = `
             vec3 lava = pow(vec3(.07, .065, .065) + .05 * gwN(vGW.xz * 1.9) * vec3(1., .9, .85), vec3(2.2));
             col = mix(col, lava, tongue);
             // ([7 Dec, pass 2] the crust as plates — a cell pattern, seams between them — not noise veins)
-            float seam = 1. - smoothstep(.02, .09, vCrack(vGW.xz * .11 + 3.));
             // the crater: its bowl's floor a lava lake — crust plates drifting, the glow in the seams and the open patches
             float lake = 1. - smoothstep(uCone.z * .55, uCone.z * .72, rc);
             vec2 lq = vGW.xz * .16 + vec2(uCloudT * .006, -uCloudT * .004);
@@ -85,7 +84,10 @@ const VOLC_GLSL = `
             diffuseColor.rgb = mix(diffuseColor.rgb, col, inI);
             bfPbrW *= 1. - inI * .7;
             // the glow: the lake's seams and open lava (with the eruption's pulse), the upper tongues' seams, faintly
-            float glowT = tongue * seam * (1. - smoothstep(uCone.z * 1.3, uCone.w * .7, rc)) * .3;
+            // ([8 Dec, pass 3] the flank's glow: a few thin broken streaks down the young lava — the cell seams read as a net)
+            float stq = gwN(vec2(ang * 38. + gwN(vGW.xz * .05) * 1.5, rc * .012) + 21.);
+            float streak = smoothstep(.72, .75, stq) * (1. - smoothstep(.76, .79, stq)) * smoothstep(.5, .65, gwN(vGW.xz * .04 + 31.));
+            float glowT = tongue * streak * (1. - smoothstep(uCone.z * 1.3, uCone.w * .7, rc)) * .45;
             totalEmissiveRadiance += vec3(1., .32, .06) * (lake * (1. - crust) * 2.2 * uLavaPulse + glowT) * inI;
           }
         }

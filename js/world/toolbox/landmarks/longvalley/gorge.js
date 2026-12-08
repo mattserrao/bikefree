@@ -101,17 +101,22 @@ export function gorgeModels(ctx) {
       }
       // the mill itself: granite walls and a slate roof on the bank behind the wheel (drawn here — as an OSM barn it was
       // taken for a farm's and hidden by the gorge's own cover)
-      if (l.mill) count('mill', () => {
-        const c = local(l.mill[0], l.mill[1]), yaw = l.mill[2], co = Math.cos(yaw), si = Math.sin(yaw);
-        const g0 = Math.min(...[[-7, -3.5], [7, -3.5], [7, 3.5], [-7, 3.5], [0, 0]].map(([u, v]) => H(c.x + u * co + v * si, c.z - u * si + v * co) ?? 0));
+      // a granite house with a slate roof: (centre, yaw, length, depth, eaves height, windows along each long side)
+      const stoneHouse = (c, yaw, Ln, D, eh, wins) => {
+        const co = Math.cos(yaw), si = Math.sin(yaw), hl = Ln / 2, hd = D / 2;
+        const g0 = Math.min(...[[-hl, -hd], [hl, -hd], [hl, hd], [-hl, hd], [0, 0]].map(([u, v]) => H(c.x + u * co + v * si, c.z - u * si + v * co) ?? 0));
         const P = (u, y, v) => new THREE.Vector3(c.x + u * co + v * si, y, c.z - u * si + v * co);
-        S.color('#8a8274'); S.box(c.x, g0 - 1, c.z, 14, 7.2, 7, yaw);
-        const e = g0 + 6.2, r = g0 + 9.4;
-        S.color('#4a4d52'); S.quad(P(-7.4, e, -3.9), P(7.4, e, -3.9), P(7.4, r, 0), P(-7.4, r, 0)); S.quad(P(7.4, e, 3.9), P(-7.4, e, 3.9), P(-7.4, r, 0), P(7.4, r, 0));
-        S.color('#8a8274'); S.triangle(P(-7, e, 3.5), P(-7, e, -3.5), P(-7, r, 0)); S.triangle(P(7, e, -3.5), P(7, e, 3.5), P(7, r, 0));
-        S.color('#2c2622'); for (const u of [-4, 0, 4]) { S.box(c.x + u * co - 3.52 * si, g0 + 3.6, c.z - u * si - 3.52 * co, 1.1, 1.3, .1, yaw); S.box(c.x + u * co + 3.52 * si, g0 + 3.6, c.z - u * si + 3.52 * co, 1.1, 1.3, .1, yaw); }
-        S.box(c.x - 3.52 * si, g0, c.z - 3.52 * co, 1.6, 2.4, .1, yaw);
-      });
+        S.color('#8a8274'); S.box(c.x, g0 - 1, c.z, Ln, eh + 1, D, yaw);
+        const e = g0 + eh - .05, r = e + D * .46, o = .4;
+        S.color('#4a4d52'); S.quad(P(-hl - o, e, -hd - o), P(hl + o, e, -hd - o), P(hl + o, r, 0), P(-hl - o, r, 0)); S.quad(P(hl + o, e, hd + o), P(-hl - o, e, hd + o), P(-hl - o, r, 0), P(hl + o, r, 0));
+        S.color('#8a8274'); S.triangle(P(-hl, e, hd), P(-hl, e, -hd), P(-hl, r, 0)); S.triangle(P(hl, e, -hd), P(hl, e, hd), P(hl, r, 0));
+        S.color('#2c2622');
+        for (let k = 0; k < wins; k++) { const u = (k + .5) * Ln / wins - hl; for (const sd of [-1, 1]) S.box(c.x + u * co + sd * (hd + .02) * si, g0 + eh * .5, c.z - u * si + sd * (hd + .02) * co, 1.1, 1.3, .1, yaw); }
+        S.box(c.x - (hd + .02) * si, g0, c.z - (hd + .02) * co, 1.6, 2.4, .1, yaw);
+      };
+      // the mill and the hut by the tarn: drawn here (as OSM barn and shed they're a farm's kinds, hidden by the gorge's cover)
+      if (l.mill) count('mill', () => stoneHouse(local(l.mill[0], l.mill[1]), l.mill[2], 14, 7, 6.2, 3));
+      if (l.hut) count('mill', () => stoneHouse(local(l.hut[0], l.hut[1]), l.hut[2], 7, 5, 2.8, 1));
       // the mill's wheel: an undershot wheel turning in the stream beside the mill
       if (l.wheel) {
         const c = local(l.wheel[0], l.wheel[1]), g = H(c.x, c.z) ?? 0, yaw = l.wheel[2];
