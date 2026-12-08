@@ -90,7 +90,7 @@ const MOOR_GLSL = `
           float inM = 1. - smoothstep(.82, 1.05, mr + (gwN(vGW.xz * .004 + 9.) - .5) * .25);
           if (inM > 0.) {
             float m1 = gwN(vGW.xz * .011 + 41.), m2 = gwN(vGW.xz * .05 + 3.), m3 = gwN(vGW.xz * .4 + 7.);
-            vec3 heather = pow(mix(vec3(.36, .24, .34), vec3(.46, .30, .40), m3), vec3(2.2));
+            vec3 heather = pow(mix(vec3(.34, .27, .31), vec3(.41, .32, .36), m3), vec3(2.2));   // (muted: heather reads purple-brown, not violet)
             vec3 rust = pow(vec3(.42, .30, .22) + .05 * m3, vec3(2.2));
             vec3 gorse = pow(mix(vec3(.50, .47, .20), vec3(.58, .52, .22), m3), vec3(2.2));
             vec3 bracken = pow(vec3(.45, .34, .20) + .04 * m3, vec3(2.2));
