@@ -229,7 +229,7 @@ export function islandModels(ctx) {
       { const g0 = l.floorZ ?? 160;
         for (let k = 0; k < 420; k++) {
           const a = rand() * TAU, sp = 14 + rand() * 30, up = 28 + rand() * 38;
-          sparks.push([cone.x + (rand() - .5) * 30, g0 + 2, cone.z + (rand() - .5) * 30, rand(), 3 + rand() * 4.5, .8 + rand() * 1.6, Math.cos(a) * sp, up, Math.sin(a) * sp]);
+          sparks.push([cone.x + (rand() - .5) * 30, g0 + 2, cone.z + (rand() - .5) * 30, rand(), 3 + rand() * 4.5, 2 + rand() * 3, Math.cos(a) * sp, up, Math.sin(a) * sp]);
         } }
       cycle = l.eruptS || 210; burstS = l.burstS || 16;
       // the lava lake's glow after dark
@@ -297,6 +297,19 @@ export function islandModels(ctx) {
           putRock(R, c.x, g + (top - g) * .4, c.z);
         });
       });
+      // the shore: a band of wet black sand at the sea's level from just inland to just past the waterline — the 24 m
+      // ground grid's triangles cut the water's edge into teeth on the gentle beach; this gives it one clean line
+      if (l.island && l.island.length > 8) {
+        const R0 = l.island.map(([la, lo]) => local(la, lo)), n0 = R0.length;
+        let cx = 0, cz = 0; for (const p of R0) { cx += p.x / n0; cz += p.z / n0; }
+        const ring = []; for (let i = 0; i < n0; i++) { const a = R0[i], b = R0[(i + 1) % n0]; for (let k = 0; k < 4; k++) ring.push({ x: a.x + (b.x - a.x) * k / 4, z: a.z + (b.z - a.z) * k / 4 }); }
+        const P = [], I = [], m = ring.length;
+        for (const p of ring) for (const f of [.935, .968]) P.push(cx + (p.x - cx) * f, .06, cz + (p.z - cz) * f);
+        for (let i = 0; i < m; i++) { const a = i * 2, b = ((i + 1) % m) * 2; I.push(a, b, a + 1, b, b + 1, a + 1); }
+        const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); gg.setIndex(I); gg.computeVertexNormals();
+        const sm = new THREE.Mesh(host.own(gg), host.own(new THREE.MeshStandardMaterial({ color: '#1c1a19', roughness: .3, metalness: 0, side: THREE.DoubleSide })));
+        sm.name = 'Île de Braise wet shore'; host.group.add(sm);
+      }
       if (l.spring) {
         const c = local(l.spring[0], l.spring[1]), g = H(c.x, c.z) ?? 10;
         for (let k = 0; k < 26; k++) { const a = rand() * TAU, r = rand(); steam.push([c.x + Math.cos(a) * r * l.spring[2] * .8, g + .6, c.z + Math.sin(a) * r * l.spring[3] * .8, rand(), 6 + rand() * 3, 7, 3.5 + rand() * 2]); }
@@ -314,7 +327,7 @@ export function islandModels(ctx) {
           const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); gg.setIndex(I); gg.computeVertexNormals();
           const wm = new THREE.Mesh(host.own(gg), host.own(new THREE.MeshStandardMaterial({ color: '#5fb7b0', roughness: .12, metalness: 0, transparent: true, opacity: .88 }))); wm.name = 'Source de Braise water'; host.group.add(wm); }
         // its rim: a ring of dressed basalt round the basin
-        for (let k = 0; k < 28; k++) { const a = k * TAU / 28, x = c.x + Math.cos(a) * (l.spring[2] + .8), z = c.z + Math.sin(a) * (l.spring[3] + .8), gg = H(x, z) ?? g, top = Math.max(gg + .45, level + .35), bot = gg - .3; S.color(k % 2 ? '#3a3633' : '#454039'); S.box(x, (top + bot) / 2, z, 3.6, top - bot, 1.1, -a + Math.PI / 2); }
+        for (let k = 0; k < 28; k++) { const a = k * TAU / 28, x = c.x + Math.cos(a) * (l.spring[2] + .8), z = c.z + Math.sin(a) * (l.spring[3] + .8), gg = H(x, z) ?? g, top = Math.max(gg + .45, level + .35), bot = gg - .3; S.color(k % 2 ? '#3a3633' : '#454039'); S.box(x, bot, z, 3.6, top - bot, 1.1, -a + Math.PI / 2); }   /* (box y: its foot) */
       }
 
       // race day on the Montée du Cratère
@@ -418,7 +431,7 @@ export function islandModels(ctx) {
       const force = globalThis.__lvEruptT;
       SPARK_OFF.value = force != null ? force - (time % cycle) : 0;
       const tc = force != null ? force : ((time % cycle) + cycle) % cycle;
-      const b = tc < burstS ? Math.sin(Math.PI * Math.min(1, tc / (burstS * .25))) * (1 - Math.max(0, tc - burstS * .25) / (burstS * .75)) : 0;
+      const b = tc < burstS ? Math.sin(Math.PI / 2 * Math.min(1, tc / (burstS * .25))) * (1 - Math.max(0, tc - burstS * .25) / (burstS * .75)) : 0;
       uBurst.value = Math.max(0, b + (tc >= burstS && tc < burstS + 20 ? .25 * (1 - (tc - burstS) / 20) : 0));
       LAVA.pulse.value = 1 + .7 * uBurst.value + .12 * Math.sin(time * .7) + .06 * Math.sin(time * 2.3);
       for (const b of boats) { b.o.position.y = .1 * Math.sin(time * .9 + b.ph); b.o.rotation.z = .03 * Math.sin(time * .7 + b.ph); b.o.rotation.x = .02 * Math.sin(time * .6 + b.ph * 1.3); }

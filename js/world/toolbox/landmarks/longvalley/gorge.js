@@ -99,6 +99,19 @@ export function gorgeModels(ctx) {
           herds.add(hash(x + z) < .7 ? 'holstein' : 'jersey', x, g, z, hash(x * 3) * TAU, { walk: hash(k * 5) < .25, radius: 5 });
         }
       }
+      // the mill itself: granite walls and a slate roof on the bank behind the wheel (drawn here — as an OSM barn it was
+      // taken for a farm's and hidden by the gorge's own cover)
+      if (l.mill) count('mill', () => {
+        const c = local(l.mill[0], l.mill[1]), yaw = l.mill[2], co = Math.cos(yaw), si = Math.sin(yaw);
+        const g0 = Math.min(...[[-7, -3.5], [7, -3.5], [7, 3.5], [-7, 3.5], [0, 0]].map(([u, v]) => H(c.x + u * co + v * si, c.z - u * si + v * co) ?? 0));
+        const P = (u, y, v) => new THREE.Vector3(c.x + u * co + v * si, y, c.z - u * si + v * co);
+        S.color('#8a8274'); S.box(c.x, g0 - 1, c.z, 14, 7.2, 7, yaw);
+        const e = g0 + 6.2, r = g0 + 9.4;
+        S.color('#4a4d52'); S.quad(P(-7.4, e, -3.9), P(7.4, e, -3.9), P(7.4, r, 0), P(-7.4, r, 0)); S.quad(P(7.4, e, 3.9), P(-7.4, e, 3.9), P(-7.4, r, 0), P(7.4, r, 0));
+        S.color('#8a8274'); S.triangle(P(-7, e, 3.5), P(-7, e, -3.5), P(-7, r, 0)); S.triangle(P(7, e, -3.5), P(7, e, 3.5), P(7, r, 0));
+        S.color('#2c2622'); for (const u of [-4, 0, 4]) { S.box(c.x + u * co - 3.52 * si, g0 + 3.6, c.z - u * si - 3.52 * co, 1.1, 1.3, .1, yaw); S.box(c.x + u * co + 3.52 * si, g0 + 3.6, c.z - u * si + 3.52 * co, 1.1, 1.3, .1, yaw); }
+        S.box(c.x - 3.52 * si, g0, c.z - 3.52 * co, 1.6, 2.4, .1, yaw);
+      });
       // the mill's wheel: an undershot wheel turning in the stream beside the mill
       if (l.wheel) {
         const c = local(l.wheel[0], l.wheel[1]), g = H(c.x, c.z) ?? 0, yaw = l.wheel[2];

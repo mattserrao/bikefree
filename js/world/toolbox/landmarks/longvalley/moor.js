@@ -25,8 +25,8 @@ function mistMaterial(uTime) {
       void main() {
         float r = length(vUv - .5) * 2.;
         vec2 p = vW.xz * .012 + vec2(uTime * .006, uTime * .002);
-        float d = (vn2(p) * .6 + vn2(p * 2.7 + 5.) * .4) * (1. - smoothstep(.45, 1., r));
-        gl_FragColor = vec4(vec3(.92, .93, .95), smoothstep(.25, .7, d) * .32);
+        float d = (vn2(p) * .6 + vn2(p * 2.7 + 5.) * .4) * (1. - smoothstep(.3, 1., r));
+        gl_FragColor = vec4(vec3(.92, .93, .95), smoothstep(.25, .7, d) * .22);
       }`,
     transparent: true, depthWrite: false,
   });

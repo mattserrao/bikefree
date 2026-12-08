@@ -21,4 +21,4 @@ def placements(road, ll, offset_line, LY):
         cows.append(ll(x - dy / L * 18 * side, y + dx / L * 18 * side) + [6 + int(4 * _h(k))])
     wx, wy, wa = LY.GORGE_WHEEL
     return [{'label': 'Gorges de la Brumette', 'model': 'lv_gorge', 'center': ll(*T['c']), 'stream': stream, 'falls': falls,
-             'tarn': ll(*T['c']) + [T['a'], T['b'], round(T['ang'], 3), T['level']], 'cows': cows, 'wheel': ll(wx, wy) + [round(wa, 3)]}]
+             'tarn': ll(*T['c']) + [T['a'], T['b'], round(T['ang'], 3), T['level']], 'cows': cows, 'wheel': ll(wx, wy) + [round(wa, 3)], 'mill': ll(*LY.GORGE_MILL[:2]) + [round(LY.GORGE_MILL[2], 3)]}]
