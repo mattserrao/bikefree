@@ -41,7 +41,7 @@ const DENSE = Math.max(0, Math.min(3, P.has('realdense') ? +P.get('realdense') :
 //  steeper — kept clear of roads, water, snow and the high moor. SLOPE_GAP m between candidates (a closed stand)
 const SLOPES = P.get('realslopes') !== '0', TILE = 400, SLOPE_GAP = 7.5, SLOPE_CAP = 2600, GRASSY = new Set([1, 8, 11]);   // (Long Valley's meadows: grass, yards, pasture)
 // (each tree its own shade: a little lighter or darker, warmer or cooler — a stand breaks into crowns as a real one does)
-const tintOf = (x, z) => { const l = .84 + .3 * hash(x * 1.3, z * .7), w = (hash(z * 2.1, x * 1.9) - .5) * .2; return [l * (1 + w), l, l * (1 - w * 1.3)]; };
+const tintOf = (x, z) => { const l = .84 + .3 * hash(x * 1.3, z * .7), w = .06 + (hash(z * 2.1, x * 1.9) - .5) * .2; return [l * (1 + w), l, l * (1 - w * 1.3)]; };   // (warmer on the whole: the game's golden greens)
 // (a stand's species by height: broadleaves low, a few pines and birches among them; conifers taking over higher)
 function standSpecies(y, r) {
   const up = Math.max(0, Math.min(1, (y - 450) / 500));

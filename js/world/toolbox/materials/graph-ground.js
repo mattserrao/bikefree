@@ -471,7 +471,10 @@ export function groundMaterial(low = false, rural = false, soft = false, desert 
           // a few hundred metres off still reads as rough grass — and the whole a deeper green
           if ((k > .5 && k < 2.5) || (k > 7.5 && k < 8.5) || (k > 10.5 && k < 11.5)) {
             float mm = gwN(vGW.xz * .045 + 11.) * .45 + gwN(vGW.xz * .19 + 4.) * .35 + gwN(vGW.xz * .9 + 8.) * .2;
-            diffuseColor.rgb *= mix(vec3(.5, .58, .52), vec3(1.02, 1.04, .98), smoothstep(.22, .78, mm)) * vec3(.9, .96, .9);
+            diffuseColor.rgb *= mix(vec3(.4, .45, .33), vec3(1., 1.03, .93), smoothstep(.2, .8, mm));
+            // ([round 3] "sunlight on slopes": the long grass's own shade — a fine, dark stipple of hollows between the clumps,
+            //  so a sunlit slope keeps a texture instead of going flat)
+            diffuseColor.rgb *= mix(.62, 1., smoothstep(.25, .6, gwN(vGW.xz * 2.7 + 3.) * .6 + gwN(vGW.xz * 7.3 + 1.) * .4));
           }` : ''}
         }
         // a hero area's singletrack, worn into the floor (old-growth.js: aTread = its signed distance from the line the

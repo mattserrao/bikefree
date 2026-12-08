@@ -107,8 +107,10 @@ const GOLDEN_UPSTATE = { label: 'Golden hour', elev: 16, az: 250, sky: '#a3b6d6'
 // [photo look, 8 Dec] (user: move Long Valley toward their reference photos — a green valley on a clear day) ?look=photo:
 // a neutral mid-morning sun higher in the sky, a cool sky light, blue-grey haze into the distance, a quieter grade. Stands in
 // for the fixed golden hour (its shadows baked for this sun instead)
-const PHOTO_DAY = { label: 'Daylight', elev: 40, az: 215, sky: '#8fb4e0', fog: '#a9bbcd', hemiSky: '#c3d6ee', hemiGround: '#55603f', sun: '#fff3e2', sunI: 3.1, hemiI: 1, exposure: .98 };
-const PHOTO_GRADE = { temperature: -.01, contrast: 1.16, saturation: .95, gamma: 1, gain: [1, 1, 1], lift: [0, 0, .004], shadows: [.49, .5, .53], highlights: [.52, .51, .49], split: .12, bloom: .03, vignette: .22, lime: 1 };
+const PHOTO_DAY = { label: 'Daylight', elev: 30, az: 225, sky: '#9cb7d9', fog: '#c8cdcb', hemiSky: '#efe5cf', hemiGround: '#776a47', sun: '#ffe4c0', sunI: 3.4, hemiI: .84, exposure: 1.05 };
+// ([8 Dec, round 3] user: "the same saturation / warmth levels as the original game image" — the golden grade's warmth and
+//  saturation (measured: greens' hue ~71°, saturation ~.69, red over blue ~.23), with more contrast for the sunlight)
+const PHOTO_GRADE = { temperature: .1, contrast: 1.12, saturation: .9, gamma: .99, gain: [1.02, 1, .97], lift: [.004, .002, 0], shadows: [.5, .49, .48], highlights: [.56, .51, .45], split: .32, bloom: .05, vignette: .35 };
 const PHOTO_HAZE = { near: 650, far: 9000 };
 const photoLook = () => typeof location !== 'undefined' && new URLSearchParams(location.search).get('look') === 'photo';
 

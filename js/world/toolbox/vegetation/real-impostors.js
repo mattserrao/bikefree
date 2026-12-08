@@ -169,6 +169,7 @@ export function bakeRealImpostors(renderer, kit, { tier = 'balanced' } = {}) {
         // ([photo look] the occlusion as the near leaves take it: the sky light by all of it, the sun by half)
         float oc = nn.a;
         vec3 col = alb * (uSunC * wrap * RECIPROCAL_PI * 1.35 * mix(1., oc, .45) + amb * .72 * oc + uSunC * vec3(.85, 1., .75) * back * RECIPROCAL_PI * mix(.35, 1., oc));
+        col += alb * uSunC * RECIPROCAL_PI * .45 * pow(max(ndl, 0.), 1.5) * oc * oc * vec3(1.08, 1., .62);   // (the sunlit caps: as the near leaves')
         col *= uLeafK;
         col *= texelFetch(uGain, ivec2(0, int(vRow + .5)), 0).rgb;   // ([tree-lab round 2] matched to the full model: calibrate)
         gl_FragColor = vec4(col, cov);

@@ -413,12 +413,15 @@ export function foliageMaterial({ instanced = false, a2c = true, translucency = 
             vec3 leafLit = diffuseColor.rgb * vec3(.85, 1., .75);
             outgoingLight += leafLit * directionalLights[0].color * RECIPROCAL_PI * back * uTrans * mix(.5, 1., rtAO) * mix(.35, 1., vOcc);
             outgoingLight += diffuseColor.rgb * directionalLights[0].color * RECIPROCAL_PI * .12 * max(0., .5 - dot(normal, L) * .5);
+            // ([8 Dec, round 3] "sunlight on canopies") the crown's sunlit side: the outer leaves facing the sun lifted and
+            // warmed — the bright yellow-green caps a canopy has in sun — by how much of the sun reaches them (vOcc)
+            outgoingLight += diffuseColor.rgb * directionalLights[0].color * RECIPROCAL_PI * .45 * pow(max(dot(normal, L), 0.), 1.5) * vOcc * vOcc * vec3(1.08, 1., .62);
           #endif
           outgoingLight *= mix(.55, 1., rtAO) * uLeafK;
         }
         #include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => `rt-foliage-3-${instanced ? 'i' : ''}-${a2c ? 1 : 0}`;
+  m.customProgramCacheKey = () => `rt-foliage-4-${instanced ? 'i' : ''}-${a2c ? 1 : 0}`;
   return m;
 }
 /** [tree-lab round 2] The bark's shadow: swaying, and handed to the impostor half way through the dissolve (as the leaves'). */
