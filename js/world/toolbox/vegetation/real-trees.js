@@ -17,6 +17,7 @@
 // Textures: textures/trees/ (tools/trees/build_tree_assets.py; credits in textures/trees/CREDITS.md).
 import * as THREE from '../../../../vendor/three.js';
 import { randomSequence } from '../core/random.js';
+import { anchor } from '../core/shader-patch.js';   // (a missing shader anchor throws: review T8)
 
 const TEX = new URL('../../../../textures/trees/', import.meta.url);
 /** The foliage atlas's cells (4 × 4 of 512 px; the palm frond the whole bottom row), [col, row] from the top left. */
@@ -299,8 +300,8 @@ const WIND_VS = /* glsl */`
   }`;
 function windPatch(shader, instanced) {
   Object.assign(shader.uniforms, REAL_WIND);
-  shader.vertexShader = shader.vertexShader.replace('#include <common>', `#include <common>\n${WIND_VS}`)
-    .replace('#include <begin_vertex>', `#include <begin_vertex>
+  shader.vertexShader = shader.vertexShader.replace(anchor('#include <common>'), `#include <common>\n${WIND_VS}`)
+    .replace(anchor('#include <begin_vertex>'), `#include <begin_vertex>
       {
         ${instanced ? 'vec3 rtO = (instanceMatrix * vec4(0., 0., 0., 1.)).xyz;' : 'vec3 rtO = (modelMatrix * vec4(0., 0., 0., 1.)).xyz;'}
         transformed += rtWind(transformed, rtO);
@@ -328,10 +329,10 @@ export function foliageMaterial({ instanced = false, a2c = true, translucency = 
   m.onBeforeCompile = (s) => {
     windPatch(s, instanced);
     s.uniforms.uTrans = REAL_FOLIAGE.uTrans; s.uniforms.uLeafK = REAL_FOLIAGE.uLeafK;
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uTrans; uniform float uLeafK;')
-      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+    s.fragmentShader = s.fragmentShader.replace(anchor('#include <common>'), '#include <common>\nuniform float uTrans; uniform float uLeafK;')
+      .replace(anchor('#include <normal_fragment_maps>'), `#include <normal_fragment_maps>
         float rtAO = texture2D(normalMap, vNormalMapUv).a;`)
-      .replace('#include <opaque_fragment>', `
+      .replace(anchor('#include <opaque_fragment>'), `
         {
           // translucency: the sun through the leaf (thin, so its own colour, warmer and stronger), strongest looking
           // toward the sun; a little wrap fill on the side away from it (light scattered through the crown)
