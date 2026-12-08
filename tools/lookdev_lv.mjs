@@ -33,7 +33,7 @@ await page.evaluate((c) => {
 }, cam);
 await page.waitForTimeout(+opt('--seconds', 6) * 1000);
 await page.screenshot({ path: SHOT, timeout: 240000 });
-console.log(JSON.stringify(await page.evaluate(() => ({ trees: window.bfWorld.city?.stats?.trees }))));
+console.log(JSON.stringify(await page.evaluate(() => ({ trees: window.bfWorld.city?.stats?.trees, stones: window.bfWorld.roadStones?.mesh.count, tufts: window.bfWorld.groundCover?.mesh.count }))));
 await browser.close(); server.close();
 // beside the reference (python's PIL: the repo's tools already lean on it)
 const { execFileSync } = await import('node:child_process');

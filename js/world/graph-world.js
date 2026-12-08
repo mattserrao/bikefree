@@ -20,7 +20,7 @@ import { makeProjection } from './geo.js';
 import { decodeTerrain } from './toolbox/landscape/real-terrain.js';
 import { CANAL, canalAt } from './toolbox/landmarks/cny-landmarks.js';
 import { loadTerrainGrid } from '../terrain-grid.js';
-import { lockedChase, CAMERAS, CHASE, DEFAULT_CAMERA, leanAlong, stepLean, PACER_LANE } from './pose.js';
+import { lockedChase, CAMERAS, CHASE, DEFAULT_CAMERA, leanAlong, stepLean, PACER_LANE, ROAD_LIFT } from './pose.js';
 import { loadRider, RIDER_RIM } from './rider.js';
 import { cyclists } from './toolbox/life/population.js';   // [27 Nov] half the cyclists
 import { RoadLife } from './toolbox/life/road-life.js';
@@ -112,6 +112,14 @@ const PHOTO_DAY = { label: 'Daylight', elev: 30, az: 225, sky: '#9cb7d9', fog: '
 //  saturation (measured: greens' hue ~71°, saturation ~.69, red over blue ~.23), with more contrast for the sunlight)
 const PHOTO_GRADE = { temperature: .1, contrast: 1.12, saturation: .9, gamma: .99, gain: [1.02, 1, .97], lift: [.004, .002, 0], shadows: [.5, .49, .48], highlights: [.56, .51, .45], split: .32, bloom: .05, vignette: .35 };
 const PHOTO_HAZE = { near: 650, far: 9000 };
+/** [road edges] a stone: a squashed, faceted lump ~0.2 m across, sat a little into the ground (a few kinds by the seed). */
+function stoneGeometry() {
+  const g = new THREE.IcosahedronGeometry(.17, 0), p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = 1 + .25 * Math.sin(x * 41 + y * 17 + z * 29); p.setXYZ(i, x * k * 1.1, y * .62 * k, z * k * .9); }
+  const f = g.toNonIndexed(); f.computeVertexNormals(); g.dispose(); f.translate(0, .03, 0);
+  return f;
+}
+const stoneMaterial = () => litMaterial({ color: 0xffffff, roughness: .92, flatShading: true }, 'default');
 const photoLook = () => typeof location !== 'undefined' && new URLSearchParams(location.search).get('look') === 'photo';
 
 const _v = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
@@ -639,7 +647,7 @@ export class GraphWorld {
       }).catch(() => apply(false));
     } else apply(this.gfx.battery === 'on');
   }
-  _coverVisible() { const on = this.gfx?.verge !== false; for (const f of [this.groundCover, this.bladeField]) if (f) { f.mesh.visible = on; if (f.farMesh) f.farMesh.visible = on; } }
+  _coverVisible() { const on = this.gfx?.verge !== false; for (const f of [this.groundCover, this.bladeField, this.roadStones]) if (f) { f.mesh.visible = on; if (f.farMesh) f.farMesh.visible = on; } }
   setCamera(key) { this.camKey = CAMERAS[key] ? key : DEFAULT_CAMERA; this._camInit = false; }
   /** [5 Dec, Kerbrume] the view shakes a little over cobbles, setts, brick and pavé (settings.cobbleShake; off by default). */
   setCobbleShake(on) { this.cobbleShake = !!on; }
@@ -786,7 +794,7 @@ export class GraphWorld {
     this.roadRiders?.dispose(); this.roadRiders = null; this.roadLife?.dispose(); this.roadLife = null; this.parkLife?.dispose(); this.parkLife = null;
     this.commerce?.dispose(); this.commerce = null;
     if (this.far) { this.scene.remove(this.far.mesh); this.far.dispose(); this.far = null; }
-    disposeFrame(this); this.env?.dispose(); this.groundCover?.dispose(); this.bladeField?.dispose(); this.sky?.dispose();
+    disposeFrame(this); this.env?.dispose(); this.groundCover?.dispose(); this.bladeField?.dispose(); this.roadStones?.dispose(); this.sky?.dispose();
     this.effects?.dispose();
     this.tileBatch?.dispose();
     this.stop();
@@ -878,6 +886,7 @@ export class GraphWorld {
     this.city?.stream(this.camera.position.x, this.camera.position.z, this._preload ? 30 : low ? 2.5 : 4);
     if (this.gfx?.verge !== false) this.groundCover?.tick(this.camera.position, undefined, this.camera);   // ([culling] the camera: only the tufts in view)
     if (this.gfx?.verge !== false) this.bladeField?.tick(this.camera.position, undefined, this.camera);   // (fidelity 2: real blades within BLADE_REACH)
+    if (this.gfx?.verge !== false) this.roadStones?.tick(this.camera.position, undefined, this.camera);   // ([road edges] ?look=photo)
     this.water.position.x = Math.round(this.camera.position.x / 100) * 100;
     this.water.position.z = Math.round(this.camera.position.z / 100) * 100;
     if (!this.baked) { this.sun.position.copy(this.camera.position).addScaledVector(this.sunDir, 5000); this.sun.target.position.copy(this.camera.position); }
@@ -1306,7 +1315,7 @@ export class GraphWorld {
             this.groundCover = new GroundCover({ parent: this.scene, material: mat, radius: GRASS_REACH[this.qualityKey] ?? GRASS_REACH.balanced, density: this.photo ? 4.6 : 3.2,   // ([photo look] a thicker meadow)
               fade: this.qualityKey === 'low' ? null : GRASS_FADE(GRASS_REACH[this.qualityKey] ?? GRASS_REACH.balanced),
               isGrass: desert ? ((o) => (x, z) => desertTuft(c, x, z, GRASS, o))({}) : (x, z) => { const g = GRASS[c.landAt(x, z)] || 0; return g && !c.onRoad(x, z, this.photo ? .85 : 1.2) && !c.waterNear(x, z) && !this.snowedAt(x, z) && !this.volcanicAt(x, z) && !dressed(x, z) ? g : 0; },
-              heightAt: (x, z) => this.surfaceH(x, z), tint: desert ? [1.45, 1.12, 1.05] : null });
+              heightAt: (x, z) => this.surfaceH(x, z), tint: desert ? [1.45, 1.12, 1.05] : this.photo ? [.84, .88, .7] : null });   // ([road edges] ?look=photo: the verge's tufts a deeper, drier green)
             // [fidelity 2, item 6] real blades on the lawns within BLADE_REACH (not the desert: its cover is bunchgrass and shrubs)
             if (!desert && BLADE_REACH[this.qualityKey]) {
               // (blade height by the land: a mown park or city lawn short, yards a little longer, pasture long — the Great Lawn
@@ -1316,6 +1325,28 @@ export class GraphWorld {
               this.bladeField = new GroundCover({ parent: this.scene, material: bladeMaterial(c.treeTime || { value: 0 }), geometry: bladeClumpGeometry(), farGeometry: bladeClumpGeometry(BLADES, 1, { every: 2, rings: 2, widen: 1.35 }), farFromM: BLADE_FAR_M, name: 'Grass blades',
                 radius: BLADE_REACH[this.qualityKey], density: 12, depthSort: false, fade: BLADE_FADE, isGrass: isG, heightAt: (x, z) => this.surfaceH(x, z) });
               this.bladeField.mesh.renderOrder = 0; if (this.bladeField.farMesh) this.bladeField.farMesh.renderOrder = 0;
+              if (this.photo) this.bladeField.mesh.material.color.set('#76984a');   // ([road edges] the blades too: less lime)
+            }
+            // [road edges, 8 Dec] ?look=photo (user: "stones … mostly vanish at riding distance"): real stones on the
+            // shoulders near the rider, instanced like the tufts — a few on a main road's verge, more on a back lane's and a
+            // mountain road's, now and then a big one — in the shoulder's band (0.1–1.6 m past the asphalt)
+            if (this.photo && !desert) {
+              const so = { d: 0, h: 1, w: 1, y: 0, tint: [0, 0, 0] }, rk = (x, z, k) => { const v = Math.sin(x * 12.9898 + z * 78.233 + k * 37.7) * 43758.5453; return v - Math.floor(v); };
+              const isStone = (x, z) => {
+                const r = c.roadNear(x, z, 1.6); if (!r || r.e._cf) return 0;
+                const o = r.d - r.half; if (o < .08 || o > 1.6) return 0;
+                so.y = r.y + ROAD_LIFT + (o < .2 ? -.01 - .25 * o : -.06 - (o - .2) * .6);   // (on the verge's own slope: tile-builder.js's shoulder, 0.2 m flat then down to -0.9 at 1.6 m)
+                if (c.waterNear(x, z) || this.snowedAt(x, z) || this.volcanicAt(x, z) || dressed(x, z)) return 0;
+                const mtn = r.y > 700, rough = mtn || !['primary', 'secondary'].includes(r.e.kind);
+                so.d = (mtn ? .65 : rough ? .38 : .14) * (1 - .5 * Math.min(1, o / 1.6));
+                const big = rk(x, z, 1) > .9 ? 1.8 + rk(x, z, 2) * 1.6 : 1;
+                so.h = big * (.7 + .5 * rk(x, z, 3)); so.w = big;
+                const g = .2 + .14 * rk(x, z, 4), wm = (rk(x, z, 5) - .5) * .1; so.tint[0] = g * (1.04 + wm); so.tint[1] = g; so.tint[2] = g * (.88 - wm);   // (grey-brown, linear: lit by a strong sun)
+                return so;
+              };
+              this.roadStones = new GroundCover({ parent: this.scene, material: stoneMaterial(), geometry: stoneGeometry(), radius: 75, density: 2.2, depthSort: false, fade: null, name: 'Road stones',
+                isGrass: isStone, heightAt: (x, z) => Math.max(this.surfaceH(x, z), so.y) - .04 });   // (heightAt follows isGrass for the same spot: GroundCover._plant)
+              this.roadStones.mesh.castShadow = true; this.roadStones.mesh.receiveShadow = true;
             }
             this._coverVisible();
           }

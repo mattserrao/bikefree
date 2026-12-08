@@ -435,7 +435,9 @@ function roadEdges(fs, spill) {
             float grains = step(.55 + .4 * smoothstep(wid, wid + .7, o), gwH(floor(vGW.xz * 17.) + 5.)) * (1. - smoothstep(wid, wid + .8, o)) * (1. - solid);
             vec3 gv = sf == 13 ? vec3(.44, .35, .25) : sf == 14 ? vec3(.62, .61, .58) : vec3(.68, .63, .54);
             gv *= .86 + .28 * gwH(floor(vGW.xz * 24.)) * det + .12 * (gwN(vGW.xz * .9) - .5);
-            vec3 grass = c * vec3(.86, .9, .78) * (.62 + .5 * smoothstep(.2, .8, gwN(vGW.xz * .7 + 9.) * .6 + gwN(vGW.xz * 3.1) * .4));
+            vec3 grass = c * vec3(.8, .86, .68) * (.6 + .52 * smoothstep(.2, .8, gwN(vGW.xz * .7 + 9.) * .6 + gwN(vGW.xz * 3.1) * .4));
+            grass *= mix(.6, 1., smoothstep(.25, .6, gwN(vGW.xz * 2.7 + 3.) * .6 + gwN(vGW.xz * 7.3 + 1.) * .4));   // (the long grass's hollows, as the meadow's)
+            grass = mix(grass, grass * vec3(1.15, 1.02, .7), smoothstep(.62, .8, gwN(vGW.xz * .21 + 17.)) * .6);   // (drier, straw-coloured patches)
             grass *= mix(.62, 1., smoothstep(0., .35, o - wid * .8));                        // the grass's shade where it meets the gravel
             if (sf == 13) {   // the woods' floor: leaves over the earth and up into the grass
               vec2 lq = mat2(.8, -.6, .6, .8) * vGW.xz * 6., lf = floor(lq);

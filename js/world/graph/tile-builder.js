@@ -149,6 +149,7 @@ export class GraphTileBuilder {
           }
           // a shoulder: a gravel edge on a trail, then the verge sloping down to the ground, then a short face
           const band = path ? 0.35 : 0.2;
+          let shCode = 0;   // ([road edges] ?look=photo: the shoulder's code, for the embankment below it too)
           // a raised trail (user, 24 Nov: "smooth the hard edge drop off"): a rounded embankment 3–5 m wide down to the
           // ground — its crest curving over, its foot easing in, its width wandering along the trail — in the trail's
           // own surface, the gravel thinning to ground cover down the slope (the shader: _bankJob's codes + 0.5 m)
@@ -179,7 +180,7 @@ export class GraphTileBuilder {
             // ([road edges, 8 Dec] ?look=photo) the shoulder and verge in the road's own surface — a band of gravel (the
             // woods: earth and litter; the mountain: grit and stones) breaking up into the grass — by the land beside it
             const lc = this.city?.landAt?.(p0[0] + o0[0] * 2, p0[2] + o0[1] * 2), mtn = p0[1] > 700 || this.inSnowBox?.(p0[0], p0[2]);
-            const code = (mtn ? 14 : lc === 2 ? 13 : 12) + rough;   // (graph-road.js roadEdges: meadow, woods, mountain)
+            const code = shCode = (mtn ? 14 : lc === 2 ? 13 : 12) + rough;   // (graph-road.js roadEdges: meadow, woods, mountain)
             const ring = (d, dy) => [out(p0, o0, d, dy), out(p1, o1, d, dy)], x = (d) => -sgn * (half + d);
             const uvs = (d) => [[code, x(d), c0.s, half], [code, x(d), c1.s, half]];
             for (const [d0, y0, d1, y1] of [[0, -0.01, band, -0.06], [band, -0.06, 1.6, -0.9]]) {
@@ -202,7 +203,16 @@ export class GraphTileBuilder {
           // (over a pad — Bethesda's terrace, cut down below the drive — no embankment: the landmark's wall stands there)
           if (!(this.pads.length && (this._inPad(ta[0], ta[2]) || this._inPad(tb[0], tb[2])))) {
           const embC = this.snowedAt?.(p0[0], p0[2], p0[1]) ? snowV : this.inSnowBox?.(p0[0], p0[2]) ? mtnV : this.volcanicAt?.(p0[0], p0[2]) ? ashV : this.moorAt?.(p0[0], p0[2]) ? moorV : verge;   // ([6 Dec] the embankment under the snow too: it was the green line)
-          W.quad(out(p0, o0, 1.6, -0.9), out(p1, o1, 1.6, -0.9), tb, ta, embC, !flip);
+          if (shCode && embC === verge) {
+            // ([road edges] the embankment in the road's surface too: the verge's grass clumped and shaded all the way down,
+            // not a flat green band — its across, the distance out from the asphalt)
+            const ia = out(p0, o0, 1.6, -0.9), ib = out(p1, o1, 1.6, -0.9), x = (d) => -sgn * (half + d);
+            const da = 1.6 + Math.hypot(ta[0] - ia[0], ta[2] - ia[2]), db = 1.6 + Math.hypot(tb[0] - ib[0], tb[2] - ib[2]);
+            const u0 = [shCode, x(1.6), c0.s, half], u1 = [shCode, x(1.6), c1.s, half], v0 = [shCode, x(da), c0.s, half], v1 = [shCode, x(db), c1.s, half];
+            if (sgn > 0) R.quadX(ta, ia, ib, tb, verge, [v0, u0, u1, v1]);
+            else R.quadX(ia, ta, tb, ib, verge, [u0, v0, v1, u1]);
+          } else W.quad(out(p0, o0, 1.6, -0.9), out(p1, o1, 1.6, -0.9), tb, ta, embC, !flip);
+
           W.quad(ta, tb, [tb[0], Math.min(tb[1], gb) - 1.5, tb[2]], [ta[0], Math.min(ta[1], ga) - 1.5, ta[2]], embC, flip);
           }
           W.wall(p0, p1, -0.6, -0.01, side, flip);

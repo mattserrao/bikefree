@@ -481,10 +481,13 @@ export function groundMaterial(low = false, rural = false, soft = false, desert 
             // gives way, in ragged patches, to layered rock — the cut slopes beside the roads, a crag on a hillside
             vec3 gn = normalize(cross(dFdx(vGW), dFdy(vGW)));
             float stp = 1. - abs(gn.y) + (gwN(vGW.xz * .35 + 2.) - .5) * .12 + (gwN(vGW.xz * 1.6) - .5) * .05;
-            float bare = smoothstep(.27, .36, stp);
+            float bare = smoothstep(.22, .32, stp + (gwN(vGW.xz * .06 + 31.) - .5) * .16);   // (outcrops: patchy, not every steep slope)
             if (bare > 0.) {
               float lay = gwN(vec2(vGW.y * 1.4 + gwN(vGW.xz * .08) * 3., (vGW.x + vGW.z) * .05));
-              vec3 rk = vec3(.52, .49, .44) * (.62 + .5 * lay) * (.85 + .3 * gwN(vGW.xz * 3.3 + vGW.y));
+              vec3 rk = vec3(.47, .46, .43) * (.5 + .75 * lay) * (.8 + .4 * gwN(vGW.xz * 3.3 + vGW.y));
+              float crk = 1. - smoothstep(.0, .035, abs(gwN(vec2(vGW.y * 2.6, (vGW.x - vGW.z) * .7)) - .5));   // (joints and ledges)
+              rk *= 1. - .55 * crk;
+              rk = mix(rk, rk * vec3(.8, .9, .7), smoothstep(.6, .75, gwN(vGW.xz * 1.1 + 5.)) * .6);   // (lichen and moss)
               diffuseColor.rgb = mix(diffuseColor.rgb, pow(rk, vec3(2.2)), bare * .95);
             }
           }` : ''}
