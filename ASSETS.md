@@ -537,7 +537,7 @@ Map-owned modules (built for one map; their pieces are still usable through thei
 | `landscape/farm-kit.js` | `skanCrop` `cropGrow` `cropMaterial` `cropCardsJob` `bale` `verge` … | Toolbox landscape: the farm kit — the rural maps' fields and roadsides close up (CNY, SKAN; user, 22 Nov 2026: |
 | `landscape/grass-blades.js` | `BLADES` `BLADE_REACH` `BLADE_FADE` `BLADE_FAR_M` `bladeClumpGeometry` `bladeMaterial` | Toolbox: real grass blades near the rider (fidelity 2, item 6). The picture-card tufts (ground-cover.js) read well from |
 | `landscape/grass-cards.js` | `CARD` `grassAtlas` `grassMaterial` `grassCard` | Soft roadside plants as alpha-cut picture cards (user, 24 Nov — Zwift parity, item 5: "soft grass"): the verge's |
-| `landscape/ground-cover.js` | `GroundCover` | Toolbox: ground cover on every lawn and field near the rider (fidelity plan, step 6). The verge already has its grass |
+| `landscape/ground-cover.js` | `tuftGeometry` `GroundCover` | Toolbox: ground cover on every lawn and field near the rider (fidelity plan, step 6). The verge already has its grass |
 | `landscape/ground-drape.js` | `groundDrape` `DRAPE_MAX_DROP` `DRAPE_MAX_PATCH` | [w2-align] Keep a coarse ground mesh off the streets. Pure functions (Node + browser). |
 | `landscape/index.js` | `landscapeBuilder` `landscapeJobBuilder` | Pick the landscape builder for a stylized scene (shared by the renderer and the QC sweep). |
 | `landscape/real-terrain.js` | `decodeTerrain` `makeRealCoastLandscape` | Real coastal landform for the stylized renderer (the Big Sur hero map): the ground is the real |

@@ -177,7 +177,10 @@ export function impostorMaterial(atlas, rows, W, H, o) {
           // ([crowns, 29 Nov] the user's "stair-stepped outlines": a card magnified past its photo cut its edge along the
           //  texels' bilinear contour — a staircase. The edge now ramps over at least ~two screen pixels, and wider the more
           //  the photo is magnified (mag), so the outline reads soft and round)
-          float cov = clamp((c.a - .5) / max(fwidth(c.a) * (vGrade > .5 ? 2.5 : 1.8) + mag * .22, 1e-4) + .5, 0., 1.);
+          float cov = clamp((c.a - .5) / max(fwidth(c.a) * (vGrade > .5 ? 2.5 : 1.8) + mag * .22, 1e-4) + .5, 0., 1.);${o.steadyFar ? `
+          // [flashing, 8 Dec] far off, a card a few pixels wide: its coverage the photo's own (mip-averaged) alpha, not the
+          // sharpened edge — a small tree fades in and out under the TAA's average instead of blinking whole pixels
+          cov = mix(cov, clamp(c.a * 1.3, 0., 1.), smoothstep(250., 700., length(vWP - cameraPosition)));` : ''}
           if (cov <= 0.) discard;
           ${o.taa ? `// [fidelity2] under the TAA: the coverage as a hashed cut that moves every frame (BLUE_T) — the TAA averages it into
           // the same soft silhouette alpha to coverage gave under MSAA, with no fixed stipple
@@ -287,7 +290,7 @@ export function impostorMaterial(atlas, rows, W, H, o) {
   m.uniforms.uLeafInk = LEAF_INK;   // ([leaf ink] tree-engine.js: 0 rolls it back)
   m.alphaToCoverage = !!o.msaa;
   m.userData.cutout = true;   // ([render wave 3, S7] it discards: drawn after the solid scenery — render-core cutoutsLast)
-  m.customProgramCacheKey = () => `tree-engine-impostor-26-${o.ft}-${o.msaa ? 1 : 0}${A !== ANGLES ? `-a${A}` : ''}${o.taa ? '-taa' : ''}${D ? '-d' : ''}${B ? '-b' : ''}${S ? '-s' : ''}${ST ? `-st${ST}` : ''}${TF ? `-tf${TF.join('_')}` : ''}`;
+  m.customProgramCacheKey = () => `tree-engine-impostor-26-${o.ft}-${o.msaa ? 1 : 0}${A !== ANGLES ? `-a${A}` : ''}${o.taa ? '-taa' : ''}${D ? '-d' : ''}${B ? '-b' : ''}${S ? '-s' : ''}${ST ? `-st${ST}` : ''}${TF ? `-tf${TF.join('_')}` : ''}${o.steadyFar ? '-sf' : ''}`;
   if (D) m.uniforms.uDepth = { value: o.depthAtlas.texture };
   if (ST) { m.uniforms.bfSkyTex = SKY_GAP.bfSkyTex; m.uniforms.bfSkyBox = SKY_GAP.bfSkyBox; }
   if (B) { BLUE.value ||= blueNoiseTexture(); m.uniforms.uBlue = BLUE; m.uniforms.uBlueT = BLUE_T; }

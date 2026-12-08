@@ -28,7 +28,7 @@ const FADE_IN = .55;
 const hash = (x, z, k) => { const s = Math.sin(x * 127.1 + z * 311.7 + k * 74.7) * 43758.5453; return s - Math.floor(s); };
 
 /** The tuft: three crossed pairs of turf cards round a point (a clump, not a single blade). */
-function tuftGeometry() {
+export function tuftGeometry(single = false) {   // ([8 Dec] single: each card once — drawn two-sided by the material: half the triangles)
   const M = new MeshBuilder({ aGlow: 1 });
   for (let k = 0; k < 2; k++) {
     const a = k * 1.1, r = k ? .12 : 0;
@@ -36,7 +36,8 @@ function tuftGeometry() {
   }
   // (both faces as front faces, drawn single-sided: a double-sided card's back came out lit as if facing down — every
   //  tuft half near-black against a low sun, 27 Nov)
-  const g = M.geometry(), ix = g.index.array, both = new (ix.constructor)(ix.length * 2);
+  const g = M.geometry(); if (single) return g;
+  const ix = g.index.array, both = new (ix.constructor)(ix.length * 2);
   both.set(ix); for (let k = 0; k < ix.length; k += 3) { both[ix.length + k] = ix[k]; both[ix.length + k + 1] = ix[k + 2]; both[ix.length + k + 2] = ix[k + 1]; }
   g.setIndex(new THREE.BufferAttribute(both, 1));
   return g;

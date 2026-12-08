@@ -33,7 +33,8 @@ import { drawFrame, postFor, postTierFor, shadowFor, disposeFrame, farCascade, r
 import { createRenderer, pixelRatioFor, QualityGovernor, GpuTimer, snapShadowBox, teardownWorld, cutoutsLast, HORIZON_LEVEL } from './render-core.js';
 import { PBR_HEX } from './toolbox/materials/pbr-sets.js';
 import { litMaterial } from './toolbox/materials/lit.js';
-import { GroundCover } from './toolbox/landscape/ground-cover.js';
+import { anchor } from './toolbox/core/shader-patch.js';
+import { GroundCover, tuftGeometry } from './toolbox/landscape/ground-cover.js';
 import { bladeClumpGeometry, bladeMaterial, BLADE_REACH, BLADE_FADE, BLADES, BLADE_FAR_M } from './toolbox/landscape/grass-blades.js';
 import { grassMaterial } from './toolbox/landscape/grass-cards.js';
 import { loadPbrSets, ROAD_PBR, GROUND_PBR, ROCK_PBR, roadSetFor } from './toolbox/materials/pbr-sets.js';
@@ -1312,7 +1313,15 @@ export class GraphWorld {
             // (its own copy of the verge's material: no depth written — the tufts are sorted far to near instead, so the
             //  contact shading doesn't take a tuft's back card for a crease: ground-cover.js)
             const mat = grassMaterial(this.renderer, c.treeTime || { value: 0 }, this.qualityKey !== 'low'); mat.depthWrite = false; mat.side = THREE.FrontSide;
-            this.groundCover = new GroundCover({ parent: this.scene, material: mat, radius: GRASS_REACH[this.qualityKey] ?? GRASS_REACH.balanced, density: this.photo ? 4.6 : 3.2,   // ([photo look] a thicker meadow)
+            // ([grass triangles, 8 Dec] ?look=photo: each tuft card drawn once, two-sided — the back face keeps the front's
+            //  normal, as the duplicated faces had it (a flipped normal lit the backs as if facing down, 27 Nov): half the
+            //  tufts' triangles, the same picture)
+            if (this.photo) {
+              mat.side = THREE.DoubleSide; const ob = mat.onBeforeCompile;
+              mat.onBeforeCompile = (sh, r) => { ob?.(sh, r); sh.fragmentShader = sh.fragmentShader.replace(anchor('#include <normal_fragment_begin>'), '#include <normal_fragment_begin>\nnormal *= faceDirection;'); };
+              const ck = mat.customProgramCacheKey?.bind(mat); mat.customProgramCacheKey = () => `${ck ? ck() : ''}-2s`;
+            }
+            this.groundCover = new GroundCover({ parent: this.scene, material: mat, geometry: this.photo ? tuftGeometry(true) : null, radius: GRASS_REACH[this.qualityKey] ?? GRASS_REACH.balanced, density: 3.2,
               fade: this.qualityKey === 'low' ? null : GRASS_FADE(GRASS_REACH[this.qualityKey] ?? GRASS_REACH.balanced),
               isGrass: desert ? ((o) => (x, z) => desertTuft(c, x, z, GRASS, o))({}) : (x, z) => { const g = GRASS[c.landAt(x, z)] || 0; return g && !c.onRoad(x, z, this.photo ? .85 : 1.2) && !c.waterNear(x, z) && !this.snowedAt(x, z) && !this.volcanicAt(x, z) && !dressed(x, z) ? g : 0; },
               heightAt: (x, z) => this.surfaceH(x, z), tint: desert ? [1.45, 1.12, 1.05] : this.photo ? [.84, .88, .7] : null });   // ([road edges] ?look=photo: the verge's tufts a deeper, drier green)
@@ -1322,8 +1331,11 @@ export class GraphWorld {
               //  had read as an unmown meadow, 6 Dec)
               const BLADE_H = this.photo ? { 1: 1.05, 8: .7, 11: 1.4 } : { 1: this.rural ? .8 : .5, 8: .65, 11: 1.15 }, bo = { d: 0, h: 1 };   // ([photo look] the reference's long, uncut grass)
               const isG = (x, z) => { const k = c.landAt(x, z), g = GRASS[k] || 0; if (!g || c.onRoad(x, z, this.photo ? .6 : .9) || c.waterNear(x, z) || this.snowedAt(x, z) || this.volcanicAt(x, z) || dressed(x, z)) return 0; bo.d = g; bo.h = BLADE_H[k] ?? 1; return bo; };
-              this.bladeField = new GroundCover({ parent: this.scene, material: bladeMaterial(c.treeTime || { value: 0 }), geometry: bladeClumpGeometry(), farGeometry: bladeClumpGeometry(BLADES, 1, { every: 2, rings: 2, widen: 1.35 }), farFromM: BLADE_FAR_M, name: 'Grass blades',
-                radius: BLADE_REACH[this.qualityKey], density: 12, depthSort: false, fade: BLADE_FADE, isGrass: isG, heightAt: (x, z) => this.surfaceH(x, z) });
+              // ([grass triangles, 8 Dec] ?look=photo: the mid-distance blades thinner and lighter — clumps of 3 blades, not 5,
+              //  a little wider; the field thinned from 12 m and reaching 48 m, the tufts beyond)
+              const bR = this.photo ? Math.min(48, BLADE_REACH[this.qualityKey]) : BLADE_REACH[this.qualityKey];
+              this.bladeField = new GroundCover({ parent: this.scene, material: bladeMaterial(c.treeTime || { value: 0 }), geometry: bladeClumpGeometry(), farGeometry: this.photo ? bladeClumpGeometry(BLADES, 1, { every: 3, rings: 2, widen: 1.6 }) : bladeClumpGeometry(BLADES, 1, { every: 2, rings: 2, widen: 1.35 }), farFromM: BLADE_FAR_M, name: 'Grass blades',
+                radius: bR, density: 12, depthSort: false, fade: this.photo ? { from: 32, thin: [12, bR] } : BLADE_FADE, isGrass: isG, heightAt: (x, z) => this.surfaceH(x, z) });
               this.bladeField.mesh.renderOrder = 0; if (this.bladeField.farMesh) this.bladeField.farMesh.renderOrder = 0;
               if (this.photo) this.bladeField.mesh.material.color.set('#76984a');   // ([road edges] the blades too: less lime)
             }

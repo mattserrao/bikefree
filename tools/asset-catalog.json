@@ -6120,6 +6120,7 @@
    "module": "landscape/ground-cover.js",
    "folder": "landscape",
    "exports": [
+    "tuftGeometry",
     "GroundCover"
    ],
    "desc": "Toolbox: ground cover on every lawn and field near the rider (fidelity plan, step 6). The verge already has its grass",

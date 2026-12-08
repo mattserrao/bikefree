@@ -470,23 +470,40 @@ export function groundMaterial(low = false, rural = false, soft = false, desert 
           // pasture, woods' floor) broken into clumps and hollows — darker, cooler patches at three scales, so a hillside
           // a few hundred metres off still reads as rough grass — and the whole a deeper green
           if ((k > .5 && k < 2.5) || (k > 7.5 && k < 8.5) || (k > 10.5 && k < 11.5)) {
-            float mm = gwN(vGW.xz * .045 + 11.) * .45 + gwN(vGW.xz * .19 + 4.) * .35 + gwN(vGW.xz * .9 + 8.) * .2;
+            // ([flashing, 8 Dec] each scale of the pattern only as near as it can be drawn without shimmering: the fine ones
+            //  fade to their mean with the distance — far off, a scale finer than a pixel flickered as the camera moved)
+            float gD = length(vGW - cameraPosition), fF = 1. - smoothstep(60., 220., gD), fM = 1. - smoothstep(300., 900., gD);
+            float mm = gwN(vGW.xz * .045 + 11.) * .45 + mix(.5, gwN(vGW.xz * .19 + 4.), fM) * .35 + mix(.5, gwN(vGW.xz * .9 + 8.), fF) * .2;
             diffuseColor.rgb *= mix(vec3(.4, .45, .33), vec3(1., 1.03, .93), smoothstep(.2, .8, mm));
             // ([round 3] "sunlight on slopes": the long grass's own shade — a fine, dark stipple of hollows between the clumps,
             //  so a sunlit slope keeps a texture instead of going flat)
-            diffuseColor.rgb *= mix(.62, 1., smoothstep(.25, .6, gwN(vGW.xz * 2.7 + 3.) * .6 + gwN(vGW.xz * 7.3 + 1.) * .4));
+            diffuseColor.rgb *= mix(mix(.88, .62, 1. - smoothstep(25., 110., gD)), 1., smoothstep(.25, .6, gwN(vGW.xz * 2.7 + 3.) * .6 + gwN(vGW.xz * 7.3 + 1.) * .4));   // (the hollows: their mean shade far off)
+          }
+          // [flashing, 8 Dec] (user: the far mountains flashing — their woods drawn as thousands of tree cards a pixel or
+          // two wide) past ~1.1 km the woods are painted into the ground instead: a canopy of dark crowns and lighter tops,
+          // in patches at scales a far pixel can hold; the tree engine thins its cards out over the same band (thinFar)
+          if (k > 1.5 && k < 2.5) {
+            float cD = length(vGW - cameraPosition), cF = smoothstep(900., 1500., cD);
+            if (cF > 0.) {
+              float cr = gwN(vGW.xz * .055 + 3.) * .6 + gwN(vGW.xz * .16 + 9.) * .4;
+              vec3 can = mix(vec3(.028, .05, .02), vec3(.075, .12, .04), smoothstep(.3, .72, cr));
+              diffuseColor.rgb = mix(diffuseColor.rgb, can, cF * .96);
+            }
           }
           {
             // [road edges, 8 Dec] (user: "rocky … stones and rock cutbanks") the steepest banks bare: past ~45° the grass
             // gives way, in ragged patches, to layered rock — the cut slopes beside the roads, a crag on a hillside
-            vec3 gn = normalize(cross(dFdx(vGW), dFdy(vGW)));
-            float stp = 1. - abs(gn.y) + (gwN(vGW.xz * .35 + 2.) - .5) * .12 + (gwN(vGW.xz * 1.6) - .5) * .05;
+            // ([flashing] the slope from the mesh's smooth normal, not the pixel's facet: far off, facets a pixel wide made
+            //  the rock come and go from one frame to the next)
+            float rD = length(vGW - cameraPosition), rF = 1. - smoothstep(80., 260., rD);
+            vec3 gn = normalize(inverseTransformDirection(vNormal, viewMatrix));
+            float stp = 1. - abs(gn.y) + (gwN(vGW.xz * .35 + 2.) - .5) * .12 * mix(.4, 1., rF) + (gwN(vGW.xz * 1.6) - .5) * .05 * rF;
             float bare = smoothstep(.22, .32, stp + (gwN(vGW.xz * .06 + 31.) - .5) * .16);   // (outcrops: patchy, not every steep slope)
             if (bare > 0.) {
-              float lay = gwN(vec2(vGW.y * 1.4 + gwN(vGW.xz * .08) * 3., (vGW.x + vGW.z) * .05));
-              vec3 rk = vec3(.47, .46, .43) * (.5 + .75 * lay) * (.8 + .4 * gwN(vGW.xz * 3.3 + vGW.y));
+              float lay = mix(.5, gwN(vec2(vGW.y * 1.4 + gwN(vGW.xz * .08) * 3., (vGW.x + vGW.z) * .05)), mix(.3, 1., rF));
+              vec3 rk = vec3(.47, .46, .43) * (.5 + .75 * lay) * (.8 + .4 * mix(.5, gwN(vGW.xz * 3.3 + vGW.y), rF));
               float crk = 1. - smoothstep(.0, .035, abs(gwN(vec2(vGW.y * 2.6, (vGW.x - vGW.z) * .7)) - .5));   // (joints and ledges)
-              rk *= 1. - .55 * crk;
+              rk *= 1. - .55 * crk * rF;
               rk = mix(rk, rk * vec3(.8, .9, .7), smoothstep(.6, .75, gwN(vGW.xz * 1.1 + 5.)) * .6);   // (lichen and moss)
               diffuseColor.rgb = mix(diffuseColor.rgb, pow(rk, vec3(2.2)), bare * .95);
             }

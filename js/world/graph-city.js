@@ -227,7 +227,9 @@ export class GraphCity {
       // (and the review's further ideas 1–6: fitted cells, the shape in the depth atlas, stand shading, far thinning,
       //  bands by size, even species — tree-engine.js constructor)
       fitCells: !!this.profile.trees?.fitCells, evenSpecies: !!this.profile.trees?.evenSpecies, standShade: this.profile.trees?.standShade || 0,
-      thinFar: this.profile.trees?.thinFar || null, sizeBands: !!this.profile.trees?.sizeBands });
+      // ([flashing, 8 Dec] ?look=photo: the far woods' cards thinned out from 1.05 to 1.55 km, where the ground paints the
+      //  canopy instead (graph-ground.js), and the remaining far cards' edges steadied — steadyFar)
+      thinFar: world.photo ? [1050, 1550, 1] : this.profile.trees?.thinFar || null, sizeBands: !!this.profile.trees?.sizeBands, steadyFar: !!world.photo });
   }
 
   /** The land cover's codes (a gzipped file of nx × ny bytes): then the ground shader and landAt have them. */
