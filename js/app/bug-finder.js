@@ -27,7 +27,8 @@ function sampleFps() {
   const tris = world.perf?.triangles;
   // ([8 Dec] the GPU's own time for a frame, where the browser has the timer — fps alone stops at the display's rate, so
   //  it can't show headroom: the number to compare between two looks or builds)
-  const gpu = world.gpuTimer?.ms?.frame;
+  //  ([8 Dec] not where the timer counts more than the GPU's work — Apple's Metal: render-core.js GpuTimer.frameMs)
+  const gpu = world.gpuTimer?.inflated ? null : world.gpuTimer?.ms?.frame;
   el.textContent = `${Math.round(fps)} fps${gpu != null ? ` · GPU ${gpu.toFixed(1)} ms` : ''}${tris ? ` · ${(tris / 1e6).toFixed(2)}M triangles` : ''}${world.photo ? ' · photo look' : ''}`;
   el.classList.toggle('slow', fps < 45);
 }

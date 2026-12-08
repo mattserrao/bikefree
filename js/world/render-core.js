@@ -228,8 +228,28 @@ export class GpuTimer {
     const gl = renderer.getContext?.();
     this.gl = gl; this.ext = gl?.getExtension?.('EXT_disjoint_timer_query_webgl2') || null;
     this.pending = []; this.ms = {}; this.open = null;
+    this.inflated = false; this._iv = 0; this._n = 0;
   }
   get available() { return !!this.ext; }
+  /**
+   * ([8 Dec] perf, user's Mac — Apple M4, ANGLE's Metal backend) The frame's GPU time when it can be believed, else null
+   * (the caller then goes by the frame interval). On Metal the timer spans the frame's command buffers from first to last,
+   * the gaps while the CPU still records included: it read ~28 ms for a frame the GPU finished in ~13, and the governor,
+   * taking that for an overloaded GPU, had dropped the ride to half resolution. A GPU's own time can't run longer than
+   * the frames come — a GPU that's the bottleneck sets the interval — so a timer that reads well past the interval for
+   * two seconds running is counting something else: it's set aside for the rest of the session.
+   * intervalMs: the time since the last frame.
+   */
+  frameMs(intervalMs) {
+    const g = this.ms.frame;
+    if (g == null || this.inflated) return null;
+    if (intervalMs > 0 && intervalMs < 250) {
+      this._iv = this._n ? this._iv * .95 + intervalMs * .05 : intervalMs;
+      this._over = (this._over || 0) * .95 + (g > this._iv * 1.15 ? .05 : 0);
+      if (++this._n > 120 && this._over > .9) { this.inflated = true; return null; }
+    }
+    return g;
+  }
   begin(name) {
     if (!this.ext || this.open) return;
     const q = this.gl.createQuery(); this.gl.beginQuery(this.ext.TIME_ELAPSED_EXT, q); this.open = { name, q };

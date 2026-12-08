@@ -62,3 +62,19 @@ test('governor: a level that holds after stepping back up keeps the normal retry
   assert.equal(g.level, 0);
   assert.equal(g.hold, 15);
 });
+
+// ([8 Dec] perf, Apple M4 / ANGLE Metal) the timer read ~28 ms for ~13 ms of GPU work (it spans the CPU's recording gaps);
+// the governor, believing it, had dropped the ride to half resolution
+test('GPU timer: believed while it reads under the frame interval; set aside when it reads well past it', async () => {
+  const { GpuTimer } = await import('../js/world/render-core.js');
+  const ok = new GpuTimer({});   // (no context: no extension; ms set by hand)
+  ok.ms.frame = 12;
+  for (let i = 0; i < 300; i++) assert.equal(ok.frameMs(16.7), 12);
+  assert.equal(ok.inflated, false);
+  const busy = new GpuTimer({}); busy.ms.frame = 33;   // a GPU that really is the bottleneck sets the interval
+  for (let i = 0; i < 300; i++) assert.equal(busy.frameMs(33.4), 33);
+  const apple = new GpuTimer({}); apple.ms.frame = 28;
+  let last; for (let i = 0; i < 300; i++) last = apple.frameMs(16.7);
+  assert.equal(last, null); assert.equal(apple.inflated, true);
+  apple.ms.frame = 5; assert.equal(apple.frameMs(16.7), null);   // (for the rest of the session)
+});
