@@ -72,12 +72,18 @@ export function horizonModels(ctx) {
       lineFor(m, host.qualityKey);
       mesh = new THREE.Mesh(g, m);
       mesh.renderOrder = -2; mesh.frustumCulled = false;
+      // ([8 Dec] the far mountain blinking on High, every 6th frame: the reflection capture draws the scene with the cube
+      //  camera's six cameras, whose .position is local — (0, 0, 0) — so the ring moved to the world's origin; and with its
+      //  matrix only brought up to date at the next render's start, the frame after each capture face drew the ranges
+      //  kilometres off. Now the camera's world position, and the matrix updated here.)
+      const cw = new THREE.Vector3();
       mesh.onBeforeRender = (renderer, scene, camera) => {
-        const camH = Math.max(1, camera.position.y - .35), D = Math.max(140, camH + 70);   // (a high camera: the ring lower, its ranges at the same angles)
-        mesh.position.set(camera.position.x, camera.position.y - D, camera.position.z);
+        const cp = cw.setFromMatrixPosition(camera.matrixWorld);
+        const camH = Math.max(1, cp.y - .35), D = Math.max(140, camH + 70);   // (a high camera: the ring lower, its ranges at the same angles)
+        mesh.position.set(cp.x, cp.y - D, cp.z); mesh.updateMatrixWorld();
         m.uniforms.uD.value = D; m.uniforms.uCamH.value = camH;
         if (scene.fog) m.uniforms.uFog.value.copy(scene.fog.color);
-        if (Math.hypot(camera.position.x - at.x, camera.position.z - at.z) > 150) { at = { x: camera.position.x, z: camera.position.z }; sampleMask(at.x, at.z); }
+        if (Math.hypot(cp.x - at.x, cp.z - at.z) > 150) { at = { x: cp.x, z: cp.z }; sampleMask(at.x, at.z); }
       };
       host.group.add(mesh); host.own?.(g); host.own?.(m); host.own?.(maskTex);
     },

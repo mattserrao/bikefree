@@ -118,7 +118,7 @@ export function makeSkyDome({ radius = 8000 } = {}) {
   });
   const mesh = new THREE.Mesh(new THREE.SphereGeometry(radius, 32, 16), material);
   // centred on whichever camera draws it (the world's, a snapshot's)
-  mesh.onBeforeRender = (r, sc, cam) => { mesh.position.copy(cam.position); mesh.updateMatrixWorld(); };
+  mesh.onBeforeRender = (r, sc, cam) => { mesh.position.setFromMatrixPosition(cam.matrixWorld); mesh.updateMatrixWorld(); };   // ([8 Dec] the camera's world position: a cube capture's cameras have a local one, (0, 0, 0))
   mesh.name = 'Sky'; mesh.frustumCulled = false; mesh.renderOrder = -1000; mesh.userData.bake = false;
   return {
     mesh,

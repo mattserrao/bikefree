@@ -38,7 +38,7 @@ export const sky = {
     const dome = new THREE.Mesh(new THREE.SphereGeometry(1000, 32, 16), mat);
     dome.name = 'Sky dome'; dome.frustumCulled = false; dome.renderOrder = -10; dome.userData.bake = false;
     // (it follows whichever camera draws it, before it draws)
-    dome.onBeforeRender = (r, sc, cam) => { dome.position.copy(cam.position); dome.updateMatrixWorld(); };
+    dome.onBeforeRender = (r, sc, cam) => { dome.position.setFromMatrixPosition(cam.matrixWorld); dome.updateMatrixWorld(); };   // ([8 Dec] the camera's world position: a cube capture's cameras have a local one, (0, 0, 0))
     world.scene.add(dome);
     const speed = opts.speed ?? 1;
     return {
