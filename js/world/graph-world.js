@@ -1011,7 +1011,12 @@ export class GraphWorld {
     this.gpuTimer?.end();
     if ((this._frames & 7) === 0) this.gpuTimer?.poll();
     // the governor reads the GPU's own time where the timer exists, else the frame interval
-    if (!this._preload) { const g = this.gpuTimer?.frameMs(dt * 1000) ?? null; this.governor?.sample(g ?? dt * 1000, dt, g == null); }   // ([8 Dec] null where the timer can't be believed: Apple's Metal)
+    if (!this._preload) {
+      const g = this.gpuTimer?.frameMs(dt * 1000) ?? null;
+      // ([8 Dec] when the timer is set aside, the average it fed is dropped: the interval starts the governor's afresh)
+      if (this.gpuTimer?.inflated && !this._timerAside) { this._timerAside = true; if (this.governor) { this.governor.frames = 0; this.governor.since = 0; } }
+      this.governor?.sample(g ?? dt * 1000, dt, g == null);   // (null where the timer can't be believed: Apple's Metal)
+    }   // ([8 Dec] null where the timer can't be believed: Apple's Metal)
     this.perf?.end(performance.now());
   }
 
