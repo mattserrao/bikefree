@@ -700,6 +700,10 @@ export function highModels(ctx) {
           diffuseColor.rgb *= .8 + .25 * lvCloudDens + .1 * billow;
           diffuseColor.a = vFade * lvCloudDens * (.9 - vLayer * .12);
           if (uFadeOn > .5) { vec4 fm = texture2D(uFade, (vCW.xz - uFadeBox.xy) / uFadeBox.zw); diffuseColor.a *= vLayer < .5 ? fm.r : vLayer < 1.5 ? fm.g : fm.b; }   // (the soft fade round the pillars' feet and over the ground, per sheet)
+          // ([8 Dec] user: "a horizontal line flashing in and out … just above the mountain") far off and seen edge-on, a
+          // sheet is a line under a pixel wide that comes and goes: it fades out as the view grazes it, past ~1.5 km (near
+          // by — riding through it on the Sky Bridges — it stays as it was)
+          { vec3 cv = vCW - cameraPosition; float cd = length(cv); diffuseColor.a *= mix(1., smoothstep(.015, .07, abs(cv.y) / max(cd, 1.)), smoothstep(1500., 4000., cd)); }
         }`)
         .replace(anchor('#include <lights_fragment_end>'), `#include <lights_fragment_end>
         #if NUM_DIR_LIGHTS > 0
@@ -710,7 +714,7 @@ export function highModels(ctx) {
         }
         #endif`);
     };
-    m.customProgramCacheKey = () => 'lv-cloudsea-4';
+    m.customProgramCacheKey = () => 'lv-cloudsea-5';
     const mesh = new THREE.Mesh(g, m); mesh.name = 'Mer de Nuages'; mesh.renderOrder = 3; mesh.castShadow = false; mesh.receiveShadow = false;
     meshes.push(mesh); host.own?.(g); host.own?.(m);
     tally('cloud sea (own mesh)', idx.length / 3);
