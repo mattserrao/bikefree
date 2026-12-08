@@ -28,7 +28,7 @@ import { billboardLeaves, leafDepthMaterial, CARD_PARS, CARD_OPEN } from './leaf
 import { decorateTreeMaterial } from '../packs/northern-rockies.js';
 import { makeLeafTexture } from './upstate-trees.js';
 import { withBarkDetail } from './near-trunks.js';
-import { impostorMaterial, ANGLES } from './impostor-material.js';
+import { impostorMaterial, OCT_PAD, octDir, IMPOSTOR_DEPTH_FRAGMENT } from './impostor-material.js';   // [tree-growth 8 Dec] hemi-octahedral impostors
 import { calibrateCards } from './card-match.js';   // [tree-match 29 Nov] the cards' colour matched to their models   // [review 27 Nov] the impostor cards' shader (T14)
 import { ruleTrees } from './tree-rules.js';   // [tree-look 30 Nov] the world-wide planting rules (half the trees, 25 % bigger, giants towering)
 import { anchor } from '../core/shader-patch.js';   // [review 27 Nov] T8: a missing shader anchor throws
@@ -323,7 +323,13 @@ export class TreeEngine {
     //   blue       — the near/card swap's dissolve from a blue-noise tile, offset per tree (both sides of the swap).
     const nav0 = globalThis.navigator, ua0 = nav0?.userAgent || '';
     const phone = /iPhone|iPad|iPod|Android|Mobile/.test(ua0) || (/Macintosh/.test(ua0) && nav0?.maxTouchPoints > 1);
-    this.angles = !phone && angles > 0 ? Math.round(angles) : ANGLES;
+    // [tree-growth 8 Dec] (user: "research … octahedral / smart impostors") each tree photographed from an N × N grid of
+    // directions over the upper hemisphere (hemi-octahedral: 4(N−1) round the horizon, rings above, one straight down),
+    // not 12 round the side: a card seen from a hill or a viaduct shows the crown from above, as it is; the three
+    // frames nearest the view blended (Brucks' octahedral impostors). Phones a smaller grid (their atlas is a quarter).
+    this.octN = phone ? 4 : 5;
+    this.angles = this.octN * this.octN;   // (frames a tree: the budget's count)
+    void angles;
     this.depthCards = !!depthCards && !phone && !renderer.capabilities?.logarithmicDepthBuffer;
     this.blue = !!blue;
     // [tree-depth 3 Dec, ideas 1–6 of the review's further suggestions] (user: "Implement ideas 1-6 on this test branch")
@@ -438,59 +444,39 @@ export class TreeEngine {
     const shape = this.fitCells && this.depthCards && !mobile;
     const sC = shape ? (quality === 'high' ? .9 : COLOUR_SCALE) : 1;   // ([fidelity2] High's photos sharper: .75 → .9 of the shape's size)
     let W, H, cell, cols = 1, per = 1;
-    if (this.fitCells) {
-      // [tree-depth 3 Dec] (idea 1: "fit each tree's picture to its shape") each entry's frame as wide and tall as its
-      // tree — its own aspect, 2 × half : top — so a texel covers as much of the tree across as up (a square cell had
-      // squeezed a tall tree's height into the width of a squat one's); the same area as before for each entry (a small
-      // plant a quarter), laid on shelves by height. The memory: colour (× sC²), normals (half the colour), and with
-      // `shape` the RG8 shape atlas at full size — all with their mipmaps — within one budget
+    const ON = this.octN;
+    {
+      // [tree-growth 8 Dec] each entry a block of ON × ON frames, each frame a cell of the tree's own aspect (2 × half :
+      // top, clamped — most frames look at it from the side; the top-down ones are squeezed into the same cell), shelf
+      // packed by height; the cell size the largest the memory budget allows (the same budget as the 12 photos had)
       const bytesPer = shape ? 4 * sC * sC + 4 * sC * sC / 4 + 2 : this.depthCards && !mobile ? 4 + 1 + .5 : mobile ? 4 : 5;
       const budgetB = (mobile ? 56e6 : 190e6 * (this.depthCards ? 1.375 : 1.25)) / 1.34;
       const areaOf = (e) => small(e) ? .25 : 1, A = list.reduce((a, e) => a + areaOf(e), 0);
       let base = Math.sqrt(budgetB / bytesPer / (ANGLES * Math.max(1, A)));
       base = Math.min(base, (CELL_2D[quality] || 192) * 1.15);
-      for (let tries = 0; tries < 20; tries++, base *= .96) {
-        const r8 = (v) => Math.max(16, Math.round(v / 8) * 8);
+      for (let tries = 0; tries < 30; tries++, base *= .96) {
+        const r4 = (v) => Math.max(12, Math.round(v / 4) * 4);
         for (const e of list) {
-          const asp = Math.min(2.5, Math.max(.4, 2 * e.imp.half / e.imp.top)), a = base * Math.sqrt(areaOf(e));
-          e._cw = r8(a * Math.sqrt(asp)); e._ch = Math.min(r8(a / Math.sqrt(asp)), max);
+          const asp = Math.min(2.2, Math.max(.45, 2 * e.imp.half / e.imp.top)), a = base * Math.sqrt(areaOf(e));
+          e._cw = r4(a * Math.sqrt(asp)); e._ch = Math.min(r4(a / Math.sqrt(asp)), Math.floor(max / ON));
         }
-        // shelves: tallest first, left to right, a new shelf when the row of photos won't fit across
         const order = [...list].sort((a, b) => b._ch - a._ch || a.imp.row - b.imp.row);
-        const area = list.reduce((a, e) => a + e._cw * ANGLES * e._ch, 0), widest = Math.max(...list.map((e) => e._cw * ANGLES));
+        const area = list.reduce((a, e) => a + e._cw * ON * e._ch * ON, 0), widest = Math.max(...list.map((e) => e._cw * ON));
         W = Math.min(max, Math.max(widest, Math.ceil(Math.sqrt(area) / 8) * 8));
         let x = 0, y = 0, sh = 0;
         for (const e of order) {
-          const w = e._cw * ANGLES;
+          const w = e._cw * ON, h = e._ch * ON;
           if (x + w > W) { y += sh; x = 0; sh = 0; }
-          e._px = [x, y, e._cw, e._ch]; x += w; sh = Math.max(sh, e._ch);
+          e._px = [x, y, e._cw, e._ch]; x += w; sh = Math.max(sh, h);
         }
         H = y + sh;
-        // (the budget is the atlases' real size — the shelves' gaps included: a first try counted only the photos and
-        //  came out ~25 % over, 316 MB against 250 on High)
         if (H <= max && W * H * bytesPer * 1.34 <= budgetB * 1.34) break;
       }
       cell = Math.max(...list.map((e) => e._ch));
-      this.fitStats = { base: Math.round(base), W, H };
-    } else {
-      const nSmall = list.filter(small).length, slots = list.length - nSmall + Math.ceil(nSmall / 4);
-      // ([tree-depth] more photos a tree: the budget grows with them on laptops and desktops, so each photo keeps its size)
-      const budgetPx = (mobile ? 56e6 : 190e6 * ANGLES / 12) / (4 * 1.34), fit = Math.floor(Math.sqrt(budgetPx / (ANGLES * Math.max(1, slots))) / 8) * 8;
-      cell = TREES_2D ? Math.max(64, Math.min(CELL_2D[quality] || 192, fit, Math.floor(max / ANGLES))) : quality === 'low' ? 64 : quality === 'ultra' ? 192 : quality === 'high' ? 160 : 128;
-      cols = Math.max(1, Math.min(Math.floor(max / (cell * ANGLES)), Math.ceil(slots * cell / max))); per = Math.ceil(slots / cols);
-      W = cell * ANGLES * cols; H = cell * per;
-      // each entry's place: its slot (column block, row in it), and for a small plant its quarter; px: x, y, cell w, h
-      const RW = cell * ANGLES;
-      let slot = 0, q = 4;
-      for (const e of list) {
-        if (small(e)) { if (q >= 4) { q = 0; e._slot = slot++; } else e._slot = slot - 1; e._q = q++; }
-        else { e._slot = slot++; e._q = -1; }
-        const bx = Math.floor(e._slot / per) * RW, by = (e._slot % per) * cell;
-        e._px = e._q < 0 ? [bx, by, cell, cell] : [bx + (e._q & 1) * RW / 2, by + (e._q >> 1) * cell / 2, cell / 2, cell / 2];
-      }
+      this.fitStats = { base: Math.round(base), W, H, frames: ON * ON };
     }
     this.atlasCols = cols; this.atlasPer = per; this.rows = list.length;
-    const RW = Math.max(...list.map((e) => e._px[2])) * ANGLES, RH = Math.max(...list.map((e) => e._px[3]));
+    const RW = Math.max(...list.map((e) => e._px[2])) * ON, RH = Math.max(...list.map((e) => e._px[3])) * ON;
     const r = this.renderer, prev = { target: r.getRenderTarget(), autoClear: r.autoClear, color: r.getClearColor(new THREE.Color()), alpha: r.getClearAlpha(), scissor: r.getScissorTest() };
     r.autoClear = false;
     const copy = rowCopier();
@@ -524,18 +510,23 @@ export class TreeEngine {
         const g = [];
         for (const im of e.pools[0]) { const m = new THREE.Mesh(im.geometry, o.mat(im)); g.push(m); scene.add(m); }
         o.before?.(e);
-        cam.left = -half; cam.right = half; cam.top = top; cam.bottom = 0; cam.updateProjectionMatrix();
-        for (let k = 0; k < ANGLES; k++) {
-          const a = k / ANGLES * Math.PI * 2;
-          cam.position.set(Math.sin(a) * 200, 0, Math.cos(a) * 200); cam.lookAt(0, 0, 0);
-          // the light keeps its place in the world: the tree turns, not the sun (one angle's photo is one side lit)
+        // [tree-growth 8 Dec] the ON × ON frames: frame (i, j) looks from octDir(i, j) (impostor-material.js — the card
+        // reads it back the same way), its ortho frame the tree's bounding cylinder seen from there
+        for (let j = 0; j < ON; j++) for (let i = 0; i < ON; i++) {
+          const d = octDir(i, j, ON), se = d.y, ce = Math.sqrt(Math.max(0, 1 - se * se));
+          cam.left = -half * OCT_PAD[0]; cam.right = half * OCT_PAD[0];
+          cam.bottom = -half * se - top * OCT_PAD[1]; cam.top = top * ce + half * se + top * OCT_PAD[1];
+          cam.position.set(d.x * 200, d.y * 200, d.z * 200);
+          cam.up.set(0, d.y > .999 ? 0 : 1, d.y > .999 ? -1 : 0); cam.lookAt(0, 0, 0); cam.updateProjectionMatrix();
+          // the light keeps its place in the world: the camera moves round the tree, not the sun
           sun.position.copy(sunDir).multiplyScalar(100);
-          r.setViewport(k * cw, 0, cw, ch); r.setScissor(k * cw, 0, cw, ch);
+          r.setViewport(i * cw, j * ch, cw, ch); r.setScissor(i * cw, j * ch, cw, ch);
           r.render(scene, cam);
         }
+        cam.up.set(0, 1, 0);
         for (const m of g) scene.remove(m);
         o.after?.(e, row, cw, ch, rw);
-        copy(r, row.texture, atlas, Math.round(e._px[1] * o.f), ch, i === list.length - 1, Math.round(e._px[0] * o.f), ANGLES * cw, [0, 0, ANGLES * cw / rw, ch / rh]);
+        copy(r, row.texture, atlas, Math.round(e._px[1] * o.f), ON * ch, i === list.length - 1, Math.round(e._px[0] * o.f), ON * cw, [0, 0, ON * cw / rw, ON * ch / rh]);
       });
       row.dispose();
       return atlas;
@@ -545,21 +536,17 @@ export class TreeEngine {
     // half is sky either side of the trunk — aren't drawn and discarded
     // ([tree-depth 3 Dec] and, idea 6, the photos' mean brightness: lum, linear, over their covered texels)
     const readRow = (e, row, cw, ch, rw) => {
-      const px = new Uint8Array(rw * ch * 4); r.readRenderTargetPixels(row, 0, 0, rw, ch, px);
-      const band = [0, 0, 0, 0]; let lum = 0, n = 0, cov = 0;
+      // ([tree-growth] the block of ON × ON frames: its covered share and, idea 6, the photos' mean brightness)
+      const bw = ON * cw, bh = ON * ch, px = new Uint8Array(rw * bh * 4); r.readRenderTargetPixels(row, 0, 0, rw, bh, px);
+      let lum = 0, n = 0, cov = 0;
       const lin = (v) => Math.pow(v / 255, 2.2);
-      for (let y = 0; y < ch; y += 2) {
-        const b = Math.min(3, Math.floor(y / ch * 4));
-        for (let x = 0; x < ANGLES * cw; x += 2) {
-          const k = (y * rw + x) * 4; if (px[k + 3] < 6) continue;
-          cov++;
-          const w = Math.abs((x % cw + .5) / cw - .5) * 2; if (w > band[b]) band[b] = w;
-          if (px[k + 3] > 200) { lum += .2126 * lin(px[k]) + .7152 * lin(px[k + 1]) + .0722 * lin(px[k + 2]); n++; }
-        }
+      for (let y = 0; y < bh; y += 2) for (let x = 0; x < bw; x += 2) {
+        const k = (y * rw + x) * 4; if (px[k + 3] < 6) continue;
+        cov++;
+        if (px[k + 3] > 200) { lum += .2126 * lin(px[k]) + .7152 * lin(px[k + 1]) + .0722 * lin(px[k + 2]); n++; }
       }
-      const m = .06;
-      e.imp.hull = [band[0], Math.max(band[0], band[1]), Math.max(band[1], band[2]), Math.max(band[2], band[3]), band[3]].map((w) => Math.min(1, w + m));
-      e.imp.lum = n ? lum / n : 0; e.imp.cover = cov / Math.max(1, Math.ceil(ch / 2) * Math.ceil(ANGLES * cw / 2));
+      e.imp.hull = [1, 1, 1, 1, 1];
+      e.imp.lum = n ? lum / n : 0; e.imp.cover = cov / Math.max(1, Math.ceil(bh / 2) * Math.ceil(bw / 2));
     };
     const woodM = decorateTreeMaterial(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95 }), { uTime: { value: 0 } });
     const leafM = leafMaterial(this.leafTexture, false, true);
@@ -586,7 +573,7 @@ export class TreeEngine {
     // really is, not where it was in the photo (a turned tree had its lit side turned with it); phones keep the photos
     let rtN = null, rtD = null;
     if (!mobile) {
-      const cN = Math.max(32, cell >> 1), fN = this.fitCells ? sC / 2 : cN / cell;
+      const fN = sC / 2;   // ([tree-growth] the normals at half the colour's size, every layout fitted now)
       const NV = 'varying vec3 vN; varying vec2 vUv; void main() { vN = normalize(mat3(modelMatrix) * normal); vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }';
       const woodN = new THREE.ShaderMaterial({ vertexShader: NV, fragmentShader: 'varying vec3 vN; varying vec2 vUv; void main() { gl_FragColor = vec4(normalize(vN) * .5 + .5, 0.); }' });
       const NVC = `${CARD_PARS} varying vec3 vN; varying vec2 vUv; void main() { vN = normalize(mat3(modelMatrix) * normal); vUv = uv; vec4 mvPosition = modelViewMatrix * vec4(position, 1.); gl_Position = projectionMatrix * mvPosition; ${CARD_OPEN} }`;
@@ -621,23 +608,25 @@ export class TreeEngine {
     const bytes = (t, b) => t ? t.width * t.height * b * 1.34 : 0;
     this.atlasMB = Math.round((bytes(rt, 4) + bytes(rtN, 4) + bytes(rtD, 2)) / 1e5) / 10;
     this.atlasCover = Math.round(list.reduce((a, e) => a + (e.imp.cover || 0) * e._px[2] * e._px[3], 0) / list.reduce((a, e) => a + e._px[2] * e._px[3], 0) * 1000) / 1000;
+    this.atlasFill = Math.round(list.reduce((a, e) => a + e._px[2] * e._px[3] * ON * ON, 0) / (W * H) * 1000) / 1000;
     this.atlas = rt;
     // the card: a unit quad standing on its base, turned to the camera about its vertical axis in the shader
     // ([render wave 4, S7x] five rungs up the card, each trimmed in the shader to the entry's silhouette there)
-    const geo = new THREE.InstancedBufferGeometry(), P = [], U = [], I = [];
-    for (let k = 0; k <= 4; k++) { P.push(-.5, k / 4, 0, .5, k / 4, 0); U.push(0, k / 4, 1, k / 4); if (k) { const a = (k - 1) * 2; I.push(a, a + 1, a + 3, a, a + 3, a + 2); } }
-    geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); geo.setIndex(I);
+    // ([tree-growth] a plain quad: turned square to the camera in the shader, sized to the tree's bounding cylinder as
+    //  seen from there)
+    const geo = new THREE.InstancedBufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute([-.5, 0, 0, .5, 0, 0, .5, 1, 0, -.5, 1, 0], 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 1], 2)); geo.setIndex([0, 1, 2, 0, 2, 3]);
     // each row's place in the atlas (x, y, cell w, cell h: of the atlas's size) and its card's five widths (× its half)
     const LT = new Float32Array(this.rows * 3 * 4);
     for (const e of list) {
       const [x, y, cw, ch] = e._px, h = e.imp.hull || [1, 1, 1, 1, 1], o = e.imp.row * 12;
-      LT.set([x / W, y / H, cw / W, ch / H, h[0], h[1], h[2], h[3], h[4], 0, 0, 0], o);
+      LT.set([x / W, y / H, cw / W, ch / H, h[0], h[1], h[2], h[3], h[4], 0, 0, 0], o);   // ([tree-growth] the frames' block at x, y; a frame cw × ch)
     }
     this.atlasRects = new THREE.DataTexture(LT, 3, this.rows, THREE.RGBAFormat, THREE.FloatType);
     this.atlasRects.minFilter = this.atlasRects.magFilter = THREE.NearestFilter; this.atlasRects.needsUpdate = true;
     this.impGeo = geo; this.impCap = 0;
     const [b0, b1] = [this.b0, this.b1];
-    this.impMat = impostorMaterial(rt.texture, this.rows, aW, aH, this);   // [review 27 Nov] vegetation/impostor-material.js
+    this.impMat = impostorMaterial(rt.texture, this.rows, aW, aH, this);   // ([tree-growth] this.octN: the frames' grid)   // [review 27 Nov] vegetation/impostor-material.js
     // ([tree-depth] this.angles, this.depthAtlas and this.blue ride along in `this`: impostor-material.js reads them)
     this.impMesh = new THREE.Mesh(geo, this.impMat);
     this.impMesh.frustumCulled = false; this.impMesh.name = 'Trees (impostors)';
@@ -668,14 +657,7 @@ export class TreeEngine {
       .replace(/vKeep \*= smoothstep\(-\.04, 0\., teJ[^\n]*\[thin far\]/, '');
     this.impMesh.customDepthMaterial = new THREE.ShaderMaterial({
       uniforms: src.uniforms, vertexShader: vs,
-      fragmentShader: /* glsl */`
-        #include <packing>
-        uniform sampler2D uAtlas; varying vec2 vUv; varying vec2 vUv2; varying float vBlend; varying float vKeep; varying float vOut; varying float vTint;
-        void main() {
-          vec4 c = mix(texture2D(uAtlas, vUv), texture2D(uAtlas, vUv2), vBlend);
-          if (c.a < .5 || vKeep < .5) discard;
-          gl_FragColor = packDepthToRGBA(gl_FragCoord.z);
-        }`,
+      fragmentShader: IMPOSTOR_DEPTH_FRAGMENT,
     });
   }
   /** Rebuild the impostors' instance data from every tile's trees (on tile changes only: the data is static). */
