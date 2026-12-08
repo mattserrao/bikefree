@@ -116,6 +116,7 @@ export function bakeRealImpostors(renderer, kit, { tier = 'balanced' } = {}) {
       void main() {
         vec3 o = iA.xyz; float hs = iB.x, ts = iB.y; vRow = iB.z;
         vRtFade = uSwap > 0. ? rtFade(o) : 1.;   // ([tree-lab] the dissolve from the full model: 0 inside its band's start, 1 past it)
+        if (vRtFade <= 0.) { gl_Position = vec4(0., 0., 2., 1.); return; }   // (still the full model's: off screen, no fragments)
         vec3 tc = cameraPosition - (o + vec3(0., ts * .5, 0.)); tc /= max(length(tc), 1e-3);
         float cr = cos(iA.w), sr = sin(iA.w); vRot = vec2(cr, sr);
         vec3 vl = normalize(vec3(tc.x * cr - tc.z * sr, max(tc.y, 0.) + 1e-4, tc.x * sr + tc.z * cr));

@@ -1,0 +1,49 @@
+{
+ "label": "lv-real",
+ "when": "2026-12-08T14:36:36.768Z",
+ "commit": "a232ee7+dirty",
+ "effects": "as the maps set them",
+ "size": "640x360",
+ "gpu": "ANGLE (Mesa, Vulkan 1.4.335 (llvmpipe (LLVM 20.1.2 256 bits) (0x00000000)), llvmpipe)",
+ "maps": {
+  "longvalley": {
+   "loadS": 66,
+   "stills": {
+    "foret-creuse": {
+     "calls": 83,
+     "triangles": 1710285,
+     "gpuMs": 1370.5,
+     "programs": 155,
+     "geometries": 504,
+     "textures": 92,
+     "heapMB": 523,
+     "loadS": 66,
+     "errors": 0
+    },
+    "forest-overview": {
+     "calls": 28,
+     "triangles": 1069261,
+     "gpuMs": 225.3,
+     "programs": 138,
+     "geometries": 474,
+     "textures": 92,
+     "heapMB": 550,
+     "loadS": 71.6,
+     "errors": 0
+    }
+   },
+   "ride": {
+    "frames": 67,
+    "fps": 3.4,
+    "medianMs": 413.4,
+    "p95Ms": 591,
+    "worstMs": 614.6,
+    "over16": 65,
+    "cpuMedianMs": 32.1,
+    "cpuP95Ms": 79.9,
+    "rodeM": 177,
+    "heapMB": 541
+   }
+  }
+ }
+}

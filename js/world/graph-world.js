@@ -754,6 +754,7 @@ export class GraphWorld {
     add('streets', 'Roads', (this._frames || 0) > 0 ? roads : 0);
     add('ground', 'Ground', ground);
     add('riders', 'Rider', this._riderModel !== 'loading' ? 1 : 0);
+    if (this.city?.forest && typeof location !== 'undefined' && new URLSearchParams(location.search).has('realtrees')) add('realtrees', 'Trees', this.realForest?.far ? 1 : 0);   // [tree-lab → LV] ?realtrees: its bake
     // [review 27 Nov] the bridges and the city wait on the ground, not on the landmarks: a failed landmarks load is
     // reported (its step marked failed, and in `degraded`), the rest of the map still loads
     if (this.json.heroes) { add('landmarks', this._heroesState === 'failed' ? 'Landmarks (failed to load)' : 'Landmarks', this._heroesState && this._heroesState !== 'loading' ? 1 : 0); if (this._heroesState === 'failed') steps.at(-1).failed = true; }

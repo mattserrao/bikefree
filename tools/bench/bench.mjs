@@ -1,6 +1,7 @@
 // The graphics bench: the same fixed views of a map measured before and after a change (tools/bench/views.json).
 //   node tools/bench/bench.mjs --label before [--maps cny,skan] [--only name,...,ride] [--size 640x360] [--ride-size 256x144]
 //       → tools/bench/results/<label>.json and a screenshot of every still in tools/bench/results/<label>/
+//       [--extra realtrees]   more URL parameters for the page (a=1&b: A/B a flag-gated feature on the same code)
 //       [--effects none | water,shoreline,…]   the maps' effects replaced for the run (A/B one effect on the same code)
 //   node tools/bench/bench.mjs --compare before after   → a table of the changes (and results/<before>-vs-<after>.md)
 // Per still: draw calls, triangles, GPU time of one frame (render + a pixel read back, mean of 6), the programs,
@@ -68,7 +69,7 @@ const open = async (graph, at, w = VW, h = VH) => {
   const errors = []; page.on('pageerror', (e) => errors.push(e.message));
   const [lat, lon] = at.split(',');
   const t0 = Date.now();
-  await page.goto(`${base}/tools/pgh-preview.html?${new URLSearchParams({ graph, lat, lon, dir: '+', at: 40, quality: opt('--quality', 'balanced') })}`);
+  await page.goto(`${base}/tools/pgh-preview.html?${new URLSearchParams({ graph, lat, lon, dir: '+', at: 40, quality: opt('--quality', 'balanced') })}${opt('--extra') ? '&' + opt('--extra') : ''}`);
   await page.waitForFunction(() => window.bfWorld && window.bfWorld.readiness().ready, null, { timeout: 300000, polling: 250 });
   return { page, errors, loadS: +((Date.now() - t0) / 1000).toFixed(1) };
 };

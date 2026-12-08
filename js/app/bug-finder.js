@@ -25,7 +25,10 @@ function sampleFps() {
   //  counter (perf.js, made hidden here) sums every pass of a frame; the draw count is dropped from the line.)
   if (!world.perf && world.togglePerf) world.togglePerf(false);
   const tris = world.perf?.triangles;
-  el.textContent = `${Math.round(fps)} fps${tris ? ` · ${(tris / 1e6).toFixed(2)}M triangles` : ''}`;
+  // ([tree-lab → LV, 8 Dec] the GPU's own time for a frame, where the browser has the timer — fps alone stops at the
+  //  display's rate, so it can't show headroom: the number to compare between ?realtrees and without)
+  const gpu = world.gpuTimer?.ms?.frame;
+  el.textContent = `${Math.round(fps)} fps${gpu != null ? ` · GPU ${gpu.toFixed(1)} ms` : ''}${tris ? ` · ${(tris / 1e6).toFixed(2)}M triangles` : ''}${world.realForest ? ' · new trees' : ''}`;
   el.classList.toggle('slow', fps < 45);
 }
 setInterval(sampleFps, 500);

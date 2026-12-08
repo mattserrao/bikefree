@@ -228,6 +228,20 @@ export class GraphCity {
       //  bands by size, even species — tree-engine.js constructor)
       fitCells: !!this.profile.trees?.fitCells, evenSpecies: !!this.profile.trees?.evenSpecies, standShade: this.profile.trees?.standShade || 0,
       thinFar: this.profile.trees?.thinFar || null, sizeBands: !!this.profile.trees?.sizeBands });
+    // [tree-lab → Long Valley, 8 Dec] ?realtrees: the Tree Lab's realistic trees in place of the engine's (real-forest.js).
+    // The tiles handed over before the module has loaded are noted and taken over when it has.
+    if (typeof location !== 'undefined' && new URLSearchParams(location.search).has('realtrees')) {
+      const E = this.forest, pending = new Set(), set0 = E.setTile.bind(E), rm0 = E.removeTile.bind(E);
+      E.setTile = (key, trees) => { set0(key, trees); pending.add(key); };
+      E.removeTile = (key) => { rm0(key); pending.delete(key); };
+      import('./toolbox/vegetation/real-forest.js').then(({ RealForest }) => {
+        if (this.disposed) return;
+        E.setTile = set0; E.removeTile = rm0;
+        const tier = new URLSearchParams(location.search).get('realtrees') || 'balanced';
+        this.realForest = RealForest.attach(world, E, { tier: ['light', 'balanced', 'high'].includes(tier) ? tier : MOBILE ? 'light' : 'balanced', pending });
+        world.realForest = this.realForest;
+      }).catch((e) => console.warn('real trees:', e));
+    }
   }
 
   /** The land cover's codes (a gzipped file of nx × ny bytes): then the ground shader and landAt have them. */

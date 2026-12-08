@@ -4,7 +4,7 @@
  "counts": {
   "models": 273,
   "textures": 55,
-  "kits": 219
+  "kits": 220
  },
  "models": [
   {
@@ -7229,6 +7229,16 @@
     "plantTile"
    ],
    "desc": "Toolbox vegetation: the planting API — the one way a planner hands trees to the tree engine (user, 24 Nov 2026:",
+   "mapOwned": false
+  },
+  {
+   "module": "vegetation/real-forest.js",
+   "folder": "vegetation",
+   "exports": [
+    "realOf",
+    "RealForest"
+   ],
+   "desc": "[tree-lab → Long Valley, 8 Dec 2026] (user: \"Load the new trees into Long Valley so I can test ride for performance",
    "mapOwned": false
   },
   {
