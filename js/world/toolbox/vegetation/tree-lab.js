@@ -6,7 +6,8 @@
 //   spawnTreeLab(world)   the same trees planted along the road ahead of the rider in a real map (Long Valley:
 //                         ?treelab in the app's URL, or from the console / a snapshot's --eval)
 import * as THREE from '../../../../vendor/three.js';
-import { makeRealTrees, realTreeMesh, REAL_WIND, SPECIES } from './real-trees.js';
+import { makeRealTrees, realTreeMesh, realTreeTexturesReady, REAL_WIND, REAL_FOLIAGE, SPECIES } from './real-trees.js';
+import { bakeRealImpostors } from './real-impostors.js';
 import { randomSequence } from '../core/random.js';
 
 export const LAB_SPECIES = Object.keys(SPECIES);
@@ -63,7 +64,9 @@ export function labPlan(layout, species, { side = 0, seed = 1 } = {}) {
  * avenue of the species from `ahead[0]` to `ahead[1]` m, each side, `off` m out from the road's centre, on the ground.
  * Returns the group (in world.scene).
  */
-export function spawnTreeLab(world, { species = LAB_SPECIES, ahead = [15, 420], step = 11, off = [8, 13], variants = 3 } = {}) {
+export function spawnTreeLab(world, { species = LAB_SPECIES, ahead = [15, 420], step = 11, off = [8, 13], variants = 3, translucency = .35, leafK = .9 } = {}) {
+  // (a map's warm, low sun through the leaves: less translucency than the lab's midday; its lighting a little brighter)
+  REAL_FOLIAGE.uTrans.value = translucency; REAL_FOLIAGE.uLeafK.value = leafK;
   const kit = world._treeLabKit ||= makeRealTrees({ variants });
   const r = randomSequence(7), out = { pos: new THREE.Vector3(), fwd: new THREE.Vector3(), flat: new THREE.Vector3() }, list = [];
   let i = 0;
@@ -77,8 +80,57 @@ export function spawnTreeLab(world, { species = LAB_SPECIES, ahead = [15, 420], 
     }
   }
   world._treeLab?.removeFromParent();
-  const { group, stats } = plant(kit, list, { shadows: true });
-  world.scene.add(group); world._treeLab = group;
-  console.log(`[tree lab] ${stats.trees} trees, ${Math.round(stats.triangles / 1000)} k triangles`);
-  return group;
+  return LodForest.create(world.renderer, kit, list, { swap: 70 }).then((f) => {
+    world.scene.add(f.group); world._treeLab = f.group; world._treeLabForest = f;
+    const sync = () => { f.update(world.camera); const sun = world.sun; if (sun) { const d = sun.position.clone().sub(sun.target.position).normalize(); f.imp.light(d, sun.color.clone().multiplyScalar(sun.intensity / 3), world.hemi?.color || new THREE.Color(.6, .7, .9), world.hemi?.groundColor || new THREE.Color(.3, .3, .2)); } };
+    f.far.onBeforeRender = sync; for (const g of f.pools.values()) g.userData.leaves.onBeforeRender = sync; sync();
+    console.log(`[tree lab] ${f.stats.trees} trees: ${f.stats.near} near, ${f.stats.far} far`);
+    return f.group;
+  });
+}
+
+/**
+ * [tree-lab] Trees with a far version: each tree its full model within `swap` m of the camera (± a jitter of its own,
+ * so the swaps don't make a ring) and its hemi-octahedral impostor beyond. update(camera) re-sorts when the camera has
+ * moved a couple of metres. The bake waits for the textures (async: `await LodForest.create(…)`).
+ */
+export class LodForest {
+  static async create(renderer, kit, list, { swap = 70, shadows = true } = {}) {
+    await realTreeTexturesReady();
+    const imp = kit._imp ||= bakeRealImpostors(renderer, kit);
+    return new LodForest(kit, imp, list, swap, shadows);
+  }
+  constructor(kit, imp, list, swap, shadows) {
+    this.kit = kit; this.imp = imp; this.list = list; this.swap = swap;
+    this.group = new THREE.Group(); this.group.name = 'Tree Lab trees (LOD)';
+    this.pools = new Map();
+    for (const t of list) { t.key = `${t.name}:${t.v % kit.species[t.name].variants.length}`; t.j = (((t.x * 12.9898 + t.z * 78.233) * 43758.5453) % 1 + 1) % 1; }
+    const counts = new Map(); for (const t of list) counts.set(t.key, (counts.get(t.key) || 0) + 1);
+    for (const [key, n] of counts) { const [name, v] = key.split(':'); const g = realTreeMesh(kit, name, +v, { instances: n, shadows }); this.pools.set(key, g); this.group.add(g); }
+    this.far = imp.mesh(list.length); this.group.add(this.far);
+    const first = this.group.children[0]?.children[0]; if (first) first.onBeforeRender = () => { REAL_WIND.uTime.value = performance.now() / 1000; };
+    this.stats = { trees: list.length, near: 0, far: 0, triangles: 0 };
+    this._at = null;
+  }
+  update(camera, force = false) {
+    const c = camera.position;
+    if (!force && this._at && this._at.distanceToSquared(c) < 4) return;
+    (this._at ||= new THREE.Vector3()).copy(c);
+    const m = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), s = new THREE.Vector3(), Yax = new THREE.Vector3(0, 1, 0);
+    const n = new Map(); let k = 0, near = 0, tris = 0;
+    for (const t of this.list) {
+      const d = Math.hypot(t.x - c.x, t.z - c.z);
+      if (d < this.swap * (.85 + t.j * .3)) {
+        const g = this.pools.get(t.key), i = n.get(t.key) || 0; n.set(t.key, i + 1);
+        q.setFromAxisAngle(Yax, t.rot); p.set(t.x, t.y, t.z); s.setScalar(t.s); m.compose(p, q, s);
+        g.userData.wood.setMatrixAt(i, m); g.userData.leaves.setMatrixAt(i, m); near++;
+      } else this.far.setTree(k++, t.key, t.x, t.y, t.z, t.rot, t.s);
+    }
+    for (const [key, g] of this.pools) {
+      const c2 = n.get(key) || 0;
+      for (const mm of [g.userData.wood, g.userData.leaves]) { mm.count = c2; mm.instanceMatrix.needsUpdate = true; tris += mm.geometry.index.count / 3 * c2; }
+    }
+    this.far.commit(k);
+    this.stats = { trees: this.list.length, near, far: k, triangles: tris + k * 2 };
+  }
 }

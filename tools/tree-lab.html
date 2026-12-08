@@ -22,7 +22,8 @@
   <div class="row" id="cam"></div>
   <label>Time of day <span id="todv"></span></label><input id="tod" type="range" min="6" max="19" step=".25">
   <label>Wind <span id="windv"></span></label><input id="wind" type="range" min="0" max="1.5" step=".05">
-  <div class="row" style="margin-top:8px"><button id="compare">Compare with game trees</button><button id="ride">Ride</button><button id="shadows">Shadows</button></div>
+  <div class="row" style="margin-top:8px"><button id="compare">Compare with game trees</button><button id="ride">Ride</button><button id="shadows">Shadows</button><button id="lod">Far LOD</button></div>
+  <label>Swap to impostor at <span id="swapv"></span> m</label><input id="swap" type="range" min="20" max="300" step="5">
   <div style="margin-top:8px;color:#8fa3b8">H hides this panel · drag to look (orbit) · reload keeps settings</div>
 </div>
 <div id="stats"></div>
@@ -32,7 +33,7 @@
 // tools/snap_tree_lab.mjs) shows the same view. window.done once the first frame is drawn; window.labStats its counts.
 import * as THREE from '../vendor/three.js';
 import { makeRealTrees, REAL_WIND } from '../js/world/toolbox/vegetation/real-trees.js';
-import { plant, labPlan, LAB_SPECIES } from '../js/world/toolbox/vegetation/tree-lab.js';
+import { plant, labPlan, LAB_SPECIES, LodForest } from '../js/world/toolbox/vegetation/tree-lab.js';
 import { makeUpstateTrees, makeLeafTexture } from '../js/world/toolbox/vegetation/upstate-trees.js';
 import { decorateTreeMaterial } from '../js/world/toolbox/packs/northern-rockies.js';
 import { billboardLeaves } from '../js/world/toolbox/vegetation/leaf-cards.js';
@@ -43,8 +44,9 @@ const st = {
   sp: (P.get('sp') || LAB_SPECIES.join(',')).split(',').filter((s) => LAB_SPECIES.includes(s)),
   layout: P.get('layout') || 'road', cam: P.get('cam') || 'ride', tod: +(P.get('tod') || 14), wind: +(P.get('wind') ?? .5),
   compare: P.get('compare') === '1', ride: P.get('ride') === '1', shadows: P.get('shadows') !== '0',
+  lod: P.get('lod') !== '0', swap: +(P.get('swap') || 70),
 };
-const save = () => { const q = new URLSearchParams({ sp: st.sp.join(','), layout: st.layout, cam: st.cam, tod: st.tod, wind: st.wind, compare: st.compare ? 1 : 0, ride: st.ride ? 1 : 0, shadows: st.shadows ? 1 : 0 }); history.replaceState(null, '', `?${q}`); };
+const save = () => { const q = new URLSearchParams({ sp: st.sp.join(','), layout: st.layout, cam: st.cam, tod: st.tod, wind: st.wind, compare: st.compare ? 1 : 0, ride: st.ride ? 1 : 0, shadows: st.shadows ? 1 : 0, lod: st.lod ? 1 : 0, swap: st.swap }); history.replaceState(null, '', `?${q}`); };
 
 // ---- renderer, sky, light
 const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
@@ -52,7 +54,7 @@ r.setPixelRatio(Math.min(2, devicePixelRatio)); r.setSize(innerWidth, innerHeigh
 r.toneMapping = THREE.NeutralToneMapping; r.toneMappingExposure = 1; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap;
 document.body.appendChild(r.domElement);
 const scene = new THREE.Scene();
-const cam = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, .3, 4000);
+const cam = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, .5, 4000);
 const skyMat = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: { top: { value: new THREE.Color() }, hor: { value: new THREE.Color() }, sun: { value: new THREE.Vector3() } },
   vertexShader: 'varying vec3 vD; void main() { vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
   fragmentShader: 'uniform vec3 top, hor, sun; varying vec3 vD; void main() { float h = max(vD.y, 0.); vec3 c = mix(hor, top, pow(h, .5)); c += vec3(1., .85, .6) * pow(max(dot(vD, sun), 0.), 64.) * .6; gl_FragColor = vec4(c, 1.); }' });
@@ -84,17 +86,20 @@ function groundTex() {
   const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(400, 400); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
 }
 const ground = new THREE.Mesh(new THREE.PlaneGeometry(4000, 4000), new THREE.MeshStandardMaterial({ map: groundTex(), roughness: 1 })); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
-const road = new THREE.Mesh(new THREE.PlaneGeometry(6, 1400), new THREE.MeshStandardMaterial({ color: '#3d3f42', roughness: .9 })); road.rotation.x = -Math.PI / 2; road.position.set(0, .02, -650); road.receiveShadow = true; scene.add(road);
-const line = new THREE.Mesh(new THREE.PlaneGeometry(.12, 1400), new THREE.MeshBasicMaterial({ color: '#d8d0a8' })); line.rotation.x = -Math.PI / 2; line.position.set(0, .03, -650); scene.add(line);
+const road = new THREE.Mesh(new THREE.PlaneGeometry(6, 1400), new THREE.MeshStandardMaterial({ color: '#3d3f42', roughness: .9, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 })); road.rotation.x = -Math.PI / 2; road.position.set(0, .02, -650); road.receiveShadow = true; scene.add(road);
+const line = new THREE.Mesh(new THREE.PlaneGeometry(.12, 1400), new THREE.MeshBasicMaterial({ color: '#d8d0a8', polygonOffset: true, polygonOffsetFactor: -8, polygonOffsetUnits: -8 })); line.rotation.x = -Math.PI / 2; line.position.set(0, .03, -650); scene.add(line);
 
 // ---- trees
 const kit = makeRealTrees({ variants: 3 });
-let planted = null, old = null;
-function rebuild() {
+let planted = null, old = null, building = 0;
+async function rebuild() {
+  const my = ++building;
+  const side = st.compare && st.layout !== 'lineup' ? 1 : 0, list = labPlan(st.layout, st.sp, { side });
+  // (far trees as impostors past `swap` m — the lineup always full models)
+  const next = st.lod && st.layout !== 'lineup' ? await LodForest.create(r, kit, list, { swap: st.swap, shadows: st.shadows }) : plant(kit, list, { shadows: st.shadows });
+  if (my !== building) return;
   planted?.group.removeFromParent(); old?.removeFromParent(); old = null;
-  const side = st.compare && st.layout !== 'lineup' ? 1 : 0;
-  planted = plant(kit, labPlan(st.layout, st.sp, { side }), { shadows: st.shadows });
-  scene.add(planted.group);
+  planted = next; scene.add(planted.group);
   if (st.compare) old = oldTrees(st.layout === 'lineup' ? -1 : 0);
 }
 // the current game trees for comparison (their grown near models with the game's leaf cards — the same plan, mirrored
@@ -149,6 +154,7 @@ function syncUI() {
   for (const c of ['ride', 'hill', 'lineup', 'orbit']) btn($('cam'), c, st.cam === c, () => { st.cam = c; syncUI(); });
   $('tod').value = st.tod; $('todv').textContent = `${Math.floor(st.tod)}:${String(Math.round(st.tod % 1 * 60)).padStart(2, '0')}`;
   $('wind').value = st.wind; $('windv').textContent = st.wind.toFixed(2);
+  $('lod').className = st.lod ? 'on' : ''; $('swap').value = st.swap; $('swapv').textContent = st.swap;
   $('compare').className = st.compare ? 'on' : ''; $('ride').className = st.ride ? 'on' : ''; $('shadows').className = st.shadows ? 'on' : '';
   save();
 }
@@ -157,6 +163,8 @@ $('wind').oninput = (e) => { st.wind = +e.target.value; REAL_WIND.uGust.value = 
 $('compare').onclick = () => { st.compare = !st.compare; rebuild(); syncUI(); };
 $('ride').onclick = () => { st.ride = !st.ride; syncUI(); };
 $('shadows').onclick = () => { st.shadows = !st.shadows; rebuild(); syncUI(); };
+$('lod').onclick = () => { st.lod = !st.lod; rebuild(); syncUI(); };
+$('swap').oninput = (e) => { st.swap = +e.target.value; if (planted?.update) { planted.swap = st.swap; planted.update(cam, true); } syncUI(); };
 
 // ---- go
 setTime(st.tod); REAL_WIND.uGust.value = st.wind; rebuild(); syncUI();
@@ -165,10 +173,13 @@ function frame(now) {
   const dt = Math.min(.1, (now - last) / 1000); last = now; fps = fps * .95 + (1 / Math.max(dt, 1e-3)) * .05;
   if (st.ride && (st.cam === 'ride' || st.cam === 'hill')) rideZ = (rideZ + dt * 9) % 560;
   REAL_WIND.uTime.value = now / 1000;
-  placeCamera(); r.render(scene, cam);
-  const i = r.info.render;
-  window.labStats = { calls: i.calls, triangles: i.triangles, trees: planted.stats.trees, treeTris: planted.stats.triangles, fps: Math.round(fps) };
-  if ((frames++ & 15) === 0) $('stats').textContent = `${Math.round(fps)} fps  ${(1000 / fps).toFixed(1)} ms\n${i.calls} draw calls\n${(i.triangles / 1e6).toFixed(2)} M triangles\n${planted.stats.trees} trees`;
+  placeCamera();
+  if (!planted) { requestAnimationFrame(frame); return; }
+  if (planted.update) { planted.update(cam); planted.imp.light(sun.userData.dir, sun.color.clone().multiplyScalar(sun.intensity / 3), hemi.color, hemi.groundColor); }
+  r.render(scene, cam);
+  const i = r.info.render, ps = planted.stats;
+  window.labStats = { calls: i.calls, triangles: i.triangles, trees: ps.trees, near: ps.near, far: ps.far, treeTris: ps.triangles, fps: Math.round(fps), impMB: planted.imp?.atlasMB };
+  if ((frames++ & 15) === 0) $('stats').textContent = `${Math.round(fps)} fps  ${(1000 / fps).toFixed(1)} ms\n${i.calls} draw calls\n${(i.triangles / 1e6).toFixed(2)} M triangles\n${ps.trees} trees${ps.far != null ? ` (${ps.near} full, ${ps.far} far)` : ''}`;
   if (frames > 3) window.done = true;
   if (P.get('still') !== '1' || frames < 4) requestAnimationFrame(frame);   // (still=1: a few frames then stop — headless snapshots)
 }

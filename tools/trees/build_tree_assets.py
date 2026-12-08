@@ -147,6 +147,20 @@ def spray(leaves, rng, n=11, size=(.22, .34), droop=.0, twig_col=(88, 72, 58), s
     return card
 
 
+def pine_pad(twigs, rng, n=7):
+    """A white pine's tuft pad: its twigs fanned out wide from one foot, overlapping — the soft, flat, upturned brush at
+    the end of every limb that makes a white pine's layered look (laid flat on its shoot, seen from the side and above)."""
+    card = Card(); W = CELL
+    for k in range(n):
+        rgba, nor = twigs[rng.randrange(len(twigs))]
+        w, h = rgba.size; base_deg = 0 if h >= w else 90
+        deg = base_deg + (k / (n - 1) - .5) * 130 + rng.uniform(-8, 8)
+        r2, n2 = rotate_piece(rgba, nor, deg, W * rng.uniform(.5, .62) / max(w, h))
+        a = math.radians(deg)
+        card.put(r2, n2, W / 2 - math.sin(a) * W * .16, W * .62 - math.cos(a) * W * .16, shade=.75 if k % 2 else 1., ao=180 if k % 2 else 255)
+    return card
+
+
 def conifer_card(twigs, rng, n=3, flat=True):
     """A conifer card: a few real branchlets fanned from the foot, overlapping (spruce/fir dense and flat, pine open)."""
     card = Card(); W = CELL
@@ -159,6 +173,20 @@ def conifer_card(twigs, rng, n=3, flat=True):
         r2, n2 = rotate_piece(rgba, nor, deg, sc)
         card.put(r2, n2, W / 2 + rng.uniform(-60, 60) * (k > 0), W * .55 + rng.uniform(-50, 30), shade=.72 if k < n - 1 else 1., ao=170 if k < n - 1 else 255)
     return card
+
+
+def green_needles(piece):
+    """The scan's needles are part dry brown: every needle pixel given the live blue-green of a white pine, its own
+    brightness kept (so the needles' light and shade stay), the twig's bark left alone where it's dark and red."""
+    rgba, nor = piece
+    a = np.asarray(rgba).astype(np.float32); r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    lum = .3 * r + .59 * g + .11 * b
+    bark = (r > g * 1.15) & (lum < 70)
+    tgt = np.array([76, 106, 56], np.float32)
+    k = np.clip(lum / 95., .35, 1.6)[..., None]
+    out = np.where(bark[..., None], a[..., :3], tgt * k)
+    a[..., :3] = out
+    return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), 'RGBA'), nor
 
 
 def crop(src, box):
@@ -298,7 +326,7 @@ def main():
     birch_l = pieces(birch['Color'], birch['Opacity'], birch['NormalGL'], 4000) 
     fir_t = pieces(fir['twig_diff'], fir['twig_alpha'], fir['twig_nor_gl'], 2500, green=True)
     # (the pine atlas's green pieces are mostly UV-stretched strips: its two whole twigs cut by their boxes)
-    pine_t = [crop(pine, b) for b in [(30, 45, 230, 460), (660, 345, 965, 535)]]
+    pine_t = [green_needles(crop(pine, b)) for b in [(30, 45, 230, 460), (660, 345, 965, 535)]]
     oak_l = [oak_leaf(rng) for _ in range(5)]
     print('pieces: maple', len(maple_l), 'birch', len(birch_l), 'fir', len(fir_t), 'pine', len(pine_t))
     cells = [
@@ -306,8 +334,8 @@ def main():
         spray(birch_l, rng, 26, (.15, .21), droop=.6, twig_col=(70, 52, 44), spread=1.4), spray(birch_l, rng, 24, (.16, .22), droop=.9, twig_col=(70, 52, 44), spread=1.3),
         spray(oak_l, rng, 18, (.28, .38), spread=1.4), spray(oak_l, rng, 16, (.3, .4), droop=.2, spread=1.3),
         conifer_card(fir_t, rng, 3), conifer_card(fir_t, rng, 4),
-        conifer_card(pine_t, rng, 2), conifer_card(pine_t, rng, 3),
-        conifer_card(fir_t, rng, 5), conifer_card(pine_t, rng, 4),
+        pine_pad(pine_t, rng, 7), pine_pad(pine_t, rng, 8),
+        conifer_card(fir_t, rng, 5), pine_pad(pine_t, rng, 6),
     ]
     C = Image.new('RGBA', (2048, 2048), (0, 0, 0, 0)); N = Image.new('RGBA', (2048, 2048), (128, 128, 255, 255))
     for i, cd in enumerate(cells):

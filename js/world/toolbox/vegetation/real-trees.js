@@ -31,9 +31,9 @@ const FROND_UV = [0, 0, 1, .25];
  * atlas cells, the card size (m), cards per metre of outer shoot, how strongly they turn to face up (0–1), droop.
  */
 export const SPECIES = {
-  sugarmaple: { H: 18, trunkR: .32, fork: .3, bark: 'maple', barkScale: 1, crown: 'ovoid', R: 6,
+  sugarmaple: { H: 18, trunkR: .32, fork: .3, bark: 'maple', barkScale: 1, crown: 'ovoid', R: 6,   // (tints a shade deeper: the scan's leaves are a young, light green)
     levels: [[6, .35, 42, .55, .55, 12], [8, .2, 48, .5, .5, 8], [6, .25, 50, .45, .5, -4]],
-    card: { cells: 'maple', size: 2.1, per: 2.6, up: .5, droop: 0, cross: true }, tint: [[.95, 1.02, .9], [1, 1, 1], [.9, .98, .85]] },
+    card: { cells: 'maple', size: 2.1, per: 2.6, up: .5, droop: 0, cross: true }, tint: [[.78, .86, .74], [.82, .88, .8], [.74, .84, .7]] },
   redoak: { H: 20, trunkR: .4, fork: .25, bark: 'oak', barkScale: 1.2, crown: 'spreading', R: 8,
     levels: [[5, .3, 58, .62, .6, 4], [7, .2, 55, .5, .5, 6], [5, .3, 55, .42, .5, -6]], gnarl: .35,
     card: { cells: 'oak', size: 2.2, per: 2.4, up: .45, droop: 0, cross: true }, tint: [[.92, .98, .9], [1, 1, .95], [.88, .95, .86]] },
@@ -41,14 +41,14 @@ export const SPECIES = {
     levels: [[9, .35, 50, .35, .45, -6], [6, .2, 40, .55, .5, -24], [4, .25, 35, .5, .5, -30]],
     card: { cells: 'birch', size: 1.6, per: 2.4, up: .2, droop: .55, cross: true }, tint: [[1, 1.04, .9], [1.05, 1.02, .85], [.95, 1, .92]] },
   whitepine: { H: 24, trunkR: .38, fork: .3, bark: 'pine', barkScale: 1.3, crown: 'pine', R: 6.5, leader: true,
-    whorl: { gap: 1.7, arms: 4, angle: 82, len: 1, rise: 10, skip: .2 },
-    levels: [[0], [5, .3, 55, .4, .5, 10], [2, .3, 45, .45, .5, 15]],
-    card: { cells: 'pine', size: 1.7, per: 2.2, up: .55, droop: 0, tufts: true, cross: true }, tint: [[.9, 1.05, .95], [.95, 1, 1], [.85, 1, .9]] },
+    whorl: { gap: 1.9, arms: 5, angle: 80, len: 1, rise: 14, skip: .15 },
+    levels: [[0], [3, .45, 55, .38, .5, 20], [0]],
+    card: { cells: 'pine', size: 2.6, per: 2.4, up: .8, droop: 0, tufts: true, flat: true, cross: true }, tint: [[.9, 1.05, .95], [.95, 1, 1], [.85, 1, .9]] },
   spruce: { H: 20, trunkR: .26, fork: .04, bark: 'spruce', barkScale: 1, crown: 'cone', R: 3.4, leader: true,
-    whorl: { gap: .75, arms: 5, angle: 95, len: 1, rise: -4, skip: 0 },
+    whorl: { gap: .85, arms: 5, angle: 95, len: 1.15, rise: -4, skip: 0 },
     levels: [[0], [4, .25, 60, .45, .5, -12], [0]],
-    card: { cells: 'spruce', size: 1.5, per: 1.4, up: .8, droop: .15, flat: true }, tint: [[.85, .95, .9], [.9, 1, .95], [.8, .92, .86]] },
-  palm: { H: 11, trunkR: .3, palm: true, bark: 'palm', R: 5, fronds: 26, frond: 5.6 },
+    card: { cells: 'spruce', size: 1.8, per: 1.6, up: .7, droop: .15, flat: true, cross: true }, tint: [[.85, .95, .9], [.9, 1, .95], [.8, .92, .86]] },
+  palm: { H: 13, trunkR: .32, palm: true, bark: 'palm', R: 6, fronds: 30, frond: 6.6 },
 };
 
 // ------------------------------------------------------------------ geometry helpers
@@ -195,11 +195,11 @@ function growTree(sp, seed) {
   const last = sp.levels.length;   // (the deepest level's depth: the shoots)
   let nCards = 0;
   for (const b of branches) {
-    const outer = b.level >= last - 1;
+    const outer = sp.whorl ? b.level >= 1 : b.level >= last - 1;   // (a conifer's laterals carry needles all along)
     if (!outer) continue;
     const n = Math.max(1, Math.round(b.len * sp.card.per * (b.level === last ? 1 : .45)));
     for (let k = 0; k < n; k++) {
-      const t = (sp.card.tufts ? .55 : .2) + (1 - (sp.card.tufts ? .55 : .2)) * (k + rand() * .7) / n, fi = t * (b.pts.length - 1), i0 = Math.min(b.pts.length - 2, Math.floor(fi));
+      const t0 = sp.card.tufts ? .6 : .2, t = t0 + (1 - t0) * Math.pow((k + rand() * .7) / n, sp.card.tufts ? .6 : 1), fi = t * (b.pts.length - 1), i0 = Math.min(b.pts.length - 2, Math.floor(fi));
       const p = b.pts[i0].clone().lerp(b.pts[i0 + 1], fi - i0), bd = b.pts[i0 + 1].clone().sub(b.pts[i0]).normalize();
       // the card's length: along the shoot, splayed out to one side or the other, dropping by the species' droop
       const out = p.clone().sub(centre).setY(0).normalize();
@@ -240,7 +240,7 @@ function growPalm(sp, seed) {
     const segs = 10, base = leaves.count, droop = .9 + ring * 1.4, fold = .35;
     let p = top.clone().addScaledVector(d0, .3), d = d0.clone();
     for (let i = 0; i <= segs; i++) {
-      const t = i / segs, wHalf = L * .3 * Math.pow(Math.sin(Math.PI * Math.min(1, .1 + t * .95)), .5);
+      const t = i / segs, wHalf = L * .36 * Math.pow(Math.sin(Math.PI * Math.min(1, .1 + t * .95)), .5);
       const nrm = side.clone().cross(d).normalize(); if (nrm.y < 0) nrm.negate();
       // the two halves of the frond folded up a little along the rachis (a V): each its own row of vertices
       const l = p.clone().addScaledVector(side, -wHalf).addScaledVector(nrm, wHalf * fold), r = p.clone().addScaledVector(side, wHalf).addScaledVector(nrm, wHalf * fold);
@@ -266,6 +266,12 @@ function growPalm(sp, seed) {
 
 // ------------------------------------------------------------------ materials
 let TEXCACHE = null;
+/** [tree-lab] The trees' textures (loaded once), and a promise for when every one of them is in (the impostor bake needs them). */
+export function realTreeTextures() { return textures(); }
+export function realTreeTexturesReady() {
+  const T = textures(), all = [T.foliage, T.foliageN, ...Object.values(T.bark).flatMap((b) => [b.map, b.n])];
+  return new Promise((res) => { const check = () => (all.every((t) => t.image && (t.image.complete ?? true)) ? res(T) : setTimeout(check, 50)); check(); });
+}
 function textures() {
   if (TEXCACHE) return TEXCACHE;
   const L = new THREE.TextureLoader(), load = (f, srgb, rep) => { const t = L.load(new URL(f, TEX).href); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; if (rep) t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; };
@@ -275,6 +281,9 @@ function textures() {
 }
 
 /** The wind (shared): its strength 0–1 and direction, and the clock. */
+/** [tree-lab] The foliage's light, shared: translucency (the sun through the leaves; a warm low sun on a map wants less),
+ *  and the leaves' brightness (a map's lighting may want the trees a little darker or lighter than the lab's). */
+export const REAL_FOLIAGE = { uTrans: { value: .55 }, uLeafK: { value: 1 } };
 export const REAL_WIND = { uTime: { value: 0 }, uWind: { value: new THREE.Vector3(1, 0, .3).normalize() }, uGust: { value: .5 } };
 const WIND_VS = /* glsl */`
   attribute vec3 aWind; uniform float uTime; uniform vec3 uWind; uniform float uGust;
@@ -315,11 +324,11 @@ export function barkMaterial(kind, { instanced = false } = {}) {
 export function foliageMaterial({ instanced = false, a2c = true, translucency = .9 } = {}) {
   const T = textures();
   const m = new THREE.MeshStandardMaterial({ map: T.foliage, normalMap: T.foliageN, side: THREE.DoubleSide, alphaTest: .42, alphaToCoverage: a2c, vertexColors: true, roughness: .78 });
-  m.userData.trans = { value: translucency };
+  void translucency;
   m.onBeforeCompile = (s) => {
     windPatch(s, instanced);
-    s.uniforms.uTrans = m.userData.trans;
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uTrans;')
+    s.uniforms.uTrans = REAL_FOLIAGE.uTrans; s.uniforms.uLeafK = REAL_FOLIAGE.uLeafK;
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uTrans; uniform float uLeafK;')
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         float rtAO = texture2D(normalMap, vNormalMapUv).a;`)
       .replace('#include <opaque_fragment>', `
@@ -329,11 +338,12 @@ export function foliageMaterial({ instanced = false, a2c = true, translucency = 
           #if NUM_DIR_LIGHTS > 0
             vec3 L = directionalLights[0].direction, Vw = normalize(-vViewPosition);
             float back = max(dot(-normal, L), 0.) * .6 + pow(max(dot(-Vw, L), 0.), 4.) * .9;
-            vec3 leafLit = diffuseColor.rgb * vec3(1.05, 1.1, .7);
+            // (the light through a leaf is the leaf's own green, a touch deeper — not yellowed: a warm sun already warms it)
+            vec3 leafLit = diffuseColor.rgb * vec3(.85, 1., .75);
             outgoingLight += leafLit * directionalLights[0].color * RECIPROCAL_PI * back * uTrans * mix(.5, 1., rtAO);
             outgoingLight += diffuseColor.rgb * directionalLights[0].color * RECIPROCAL_PI * .12 * max(0., .5 - dot(normal, L) * .5);
           #endif
-          outgoingLight *= mix(.55, 1., rtAO);
+          outgoingLight *= mix(.55, 1., rtAO) * uLeafK;
         }
         #include <opaque_fragment>`);
   };
