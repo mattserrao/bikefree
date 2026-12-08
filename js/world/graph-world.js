@@ -104,6 +104,13 @@ const TIMES = {
 // CNY, SKAN's golden hour (fixed, baked): the sun a little higher than the generic golden (16°, not 8°) so it still
 // lights the fields and its baked shadows read, stronger and warmer against a softer sky light; long shadows to the ENE
 const GOLDEN_UPSTATE = { label: 'Golden hour', elev: 16, az: 250, sky: '#a3b6d6', fog: '#cfd3d4', hemiSky: '#ffe8cf', hemiGround: '#7d725e', sun: '#ffcf92', sunI: 2.7, hemiI: 1.12, exposure: 1.14 };
+// [photo look, 8 Dec] (user: move Long Valley toward their reference photos — a green valley on a clear day) ?look=photo:
+// a neutral mid-morning sun higher in the sky, a cool sky light, blue-grey haze into the distance, a quieter grade. Stands in
+// for the fixed golden hour (its shadows baked for this sun instead)
+const PHOTO_DAY = { label: 'Daylight', elev: 40, az: 215, sky: '#8fb4e0', fog: '#a9bbcd', hemiSky: '#c3d6ee', hemiGround: '#55603f', sun: '#fff3e2', sunI: 3.1, hemiI: 1, exposure: .98 };
+const PHOTO_GRADE = { temperature: -.01, contrast: 1.16, saturation: .95, gamma: 1, gain: [1, 1, 1], lift: [0, 0, .004], shadows: [.49, .5, .53], highlights: [.52, .51, .49], split: .12, bloom: .03, vignette: .22, lime: 1 };
+const PHOTO_HAZE = { near: 650, far: 9000 };
+const photoLook = () => typeof location !== 'undefined' && new URLSearchParams(location.search).get('look') === 'photo';
 
 const _v = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
 
@@ -399,13 +406,14 @@ export class GraphWorld {
     // for the static scenery — ground, roads, houses, barns, trees (each tile's crown proxies) — in a window round the
     // rider that re-bakes as the ride moves on; the live shadow map keeps only the moving things near the rider
     const goldenUpstate = this.profile.light === 'golden-upstate';
+    this.photo = goldenUpstate && photoLook(); this._golden = this.photo ? PHOTO_DAY : GOLDEN_UPSTATE;   // [photo look]
     this.fixedTime = goldenUpstate ? 'golden' : null;
     if (goldenUpstate) {
       // (a city's bake — PGH, user 26 Nov: "change the lighting style to match" — on a phone at 3 m cells: a third of
       //  the memory of the 2 m maps, for the map that has run phones out of memory before)
       const phoneCity = this.profile.preset === 'city' && PHONE_UA.test(globalThis.navigator?.userAgent || '');
       this.baked = BakedLighting.create(this._bakeView(), { lean: this.profile.lean?.light !== false, baked: 'golden', windowM: 3200, windowMoveM: 700, reachM: 900, cellM: phoneCity ? 3 : 2, marginM: 0, dynamicSpanM: 40,
-        prepTimeoutS: 45, groundAt: (x, z) => (this.ground ? this._groundH(x, z) : 0) }, { golden: GOLDEN_UPSTATE });
+        prepTimeoutS: 45, groundAt: (x, z) => (this.ground ? this._groundH(x, z) : 0) }, { golden: this._golden });
       if (this.baked) {
         // [user 7 Dec: "the bike's shadows full shadows"] the depth range tight round the sun's 2 km: over 1–12 000 m the
         // bias (-0.0006 of the range) was ~7 m — nothing under 7 m tall (the rider, cars, people) cast a live shadow
@@ -644,7 +652,7 @@ export class GraphWorld {
     }
     this._timeSet = true; this.rideDay = null;
     if (!TIMES[key]) key = 'midday';
-    let t = this.profile.light === 'golden-upstate' && key === 'golden' ? GOLDEN_UPSTATE : TIMES[key];
+    let t = this.profile.light === 'golden-upstate' && key === 'golden' ? this._golden : TIMES[key];
     // [zwift-look] a map's key light (the grade effect: a stronger sun against a softer sky light)
     if (this.lightTune && !t.night) t = { ...t, sunI: t.sunI * this.lightTune.sun, hemiI: t.hemiI * this.lightTune.sky, exposure: t.exposure * this.lightTune.exposure };
     // (a map's own sun for its fixed time: NYC's early fall afternoon a little higher than upstate's golden hour)
@@ -958,7 +966,7 @@ export class GraphWorld {
     this._drewOnce = true;
     PBR_HEX.value = this.qualityKey === 'high' ? 1 : 0;   // ([pixel reads, 4 Dec] hex-tiled surfaces on High only)
     const w = this.effects?.handle?.('water');
-    drawFrame(this, { time: this.timeKey, sky: this.def?.sky || {}, baseY: this.waterY ?? 0, water: !!w, skipReflect: this.rider?.group ? [this.rider.group] : [] });
+    drawFrame(this, { time: this.timeKey, sky: this.photo ? this._photoSky ||= { ...(this.def?.sky || {}), grade: { ...(this.def?.sky?.grade || {}), ...PHOTO_GRADE } } : this.def?.sky || {}, baseY: this.waterY ?? 0, water: !!w, skipReflect: this.rider?.group ? [this.rider.group] : [] });
   }
 
   /** The rider's lane on a narrow way (a hero area's singletrack, under ~2 m): the middle of the tread, eased in and out
@@ -1234,7 +1242,7 @@ export class GraphWorld {
     if (this.scene?.fog) { this.scene.fog.near = lowReach ? 700 : 900; this.scene.fog.far = this.nearM + 200; }
     // [nyc-alive, item 13] a map's own haze (profile.haze { near, far }: NYC's soft morning — the skyline a pale backdrop
     // over the canopy, the park's far trees softened); never further than the tiles reach
-    const hz = this.profile.haze; if (hz && this.scene?.fog) { this.scene.fog.near = hz.near; this.scene.fog.far = Math.min(hz.far, this.nearM + 200); }
+    const hz = this.photo ? PHOTO_HAZE : this.profile.haze; if (hz && this.scene?.fog) { this.scene.fog.near = hz.near; this.scene.fog.far = Math.min(hz.far, this.nearM + 200); }
   }
 
   /**

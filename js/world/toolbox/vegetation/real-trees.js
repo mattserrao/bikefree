@@ -56,14 +56,14 @@ export const SPECIES = {
 
 // ------------------------------------------------------------------ geometry helpers
 class Mesh {
-  constructor() { this.p = []; this.n = []; this.u = []; this.c = []; this.w = []; this.i = []; }
+  constructor() { this.p = []; this.n = []; this.u = []; this.c = []; this.w = []; this.o = []; this.i = []; }
   get count() { return this.p.length / 3; }
-  vert(p, n, u, v, c, w) { this.p.push(p.x, p.y, p.z); this.n.push(n.x, n.y, n.z); this.u.push(u, v); this.c.push(c[0], c[1], c[2]); this.w.push(w[0], w[1], w[2]); return this.count - 1; }
+  vert(p, n, u, v, c, w, o = 1) { this.p.push(p.x, p.y, p.z); this.n.push(n.x, n.y, n.z); this.u.push(u, v); this.c.push(c[0], c[1], c[2]); this.w.push(w[0], w[1], w[2]); this.o.push(o); return this.count - 1; }
   geometry() {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3));
     g.setAttribute('uv', new THREE.Float32BufferAttribute(this.u, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3));
-    g.setAttribute('aWind', new THREE.Float32BufferAttribute(this.w, 3)); g.setIndex(this.i);
+    g.setAttribute('aWind', new THREE.Float32BufferAttribute(this.w, 3)); g.setAttribute('aOcc', new THREE.Float32BufferAttribute(this.o, 1)); g.setIndex(this.i);
     g.computeBoundingBox(); g.computeBoundingSphere();
     return g;
   }
@@ -100,7 +100,7 @@ function tube(M, pts, radii, seg, wind, barkScale) {
  * A branch card: a quad from `p` (its foot, on the shoot) along `dir` (its length), its face turned about that axis
  * toward `face` (the light, the outside), bent a little along its length so it isn't a flat pane. uv: the atlas cell.
  */
-function card(M, p, dir, face, w, h, uv, col, wind, bend = .12, vol = null, volK = 0) {
+function card(M, p, dir, face, w, h, uv, col, wind, bend = .12, vol = null, volK = 0, occ = 1) {
   const t = dir.clone().normalize(), side = face.clone().cross(t); if (side.lengthSq() < 1e-6) side.set(1, 0, 0);
   side.normalize(); const nrm = t.clone().cross(side).normalize();
   if (nrm.dot(face) < 0) { side.negate(); nrm.negate(); }
@@ -113,7 +113,7 @@ function card(M, p, dir, face, w, h, uv, col, wind, bend = .12, vol = null, volK
       // ([tree-lab round 2] the lighting normal bent toward the crown's own rounded shape: the crown shades as one soft
       //  volume — lit on the sun's side, dark on the other — not as a hundred separately lit panes)
       const nn = vol ? nrm.clone().lerp(q.clone().sub(vol).normalize(), volK).normalize() : nrm;
-      M.vert(q, nn, uv[0] + (s < 0 ? 0 : uv[2]), uv[1] + f * uv[3], col, [wind[0], wind[1], wind[2] * f]);
+      M.vert(q, nn, uv[0] + (s < 0 ? 0 : uv[2]), uv[1] + f * uv[3], col, [wind[0], wind[1], wind[2] * f], occ);
     }
   }
   for (let j = 0; j < rows; j++) { const a = base + j * 2; M.i.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
@@ -122,7 +122,7 @@ function card(M, p, dir, face, w, h, uv, col, wind, bend = .12, vol = null, volK
 // ------------------------------------------------------------------ the grower
 // [tree-lab round 2] the crown: fewer, larger cards (PER_K × the cards per metre, SIZE_K × their size), and how far
 // their lighting normals bend toward the crown's rounded shape (VOL_K: 0 each card flat, 1 a smooth ball)
-const PER_K = .75, SIZE_K = 1.2, VOL_K = .55;
+const PER_K = .75, SIZE_K = 1.2, VOL_K = .7;   // ([photo look, 8 Dec] VOL_K .55 → .7: the crown's lit and shaded sides read as two clear masses)
 function crownR(shape, y) {   // the crown's radius (× R) at height fraction y of the crown
   switch (shape) {
     case 'cone': return Math.max(.04, 1 - y);
@@ -223,18 +223,25 @@ function growTree(sp, seed) {
       if (sp.card.flat) face.lerp(Y, .5).normalize();
       // inside the crown darker: how deep this card sits (its distance in from the crown's skin, roughly)
       const depth = 1 - Math.min(1, p.clone().sub(centre).length() / Rc), under = Math.max(0, (centre.y - p.y) / Rc);
-      const k0 = (1 - .5 * depth * depth) * (1 - .25 * under) * (.9 + rand() * .2);
+      const k0 = (1 - .2 * depth * depth) * (1 - .1 * under) * (.9 + rand() * .2);
+      // ([photo look, 8 Dec] (user's reference photos: crowns bright on the outside, near black inside and under) the
+      //  crown's occlusion — how deep in from its skin at this height, and how far below its middle: the sky light it
+      //  gets (all of it at the skin, a sixth deep inside), and part of the sun (the shadow map is too coarse to shade a
+      //  crown's inside). aOcc: real-trees' foliage, and the far trees' bake)
+      const hyC = Math.max(0, Math.min(1, (p.y - crownBase) / Math.max(1, H - crownBase))), envC = Math.max(.5, crownR(sp.crown, hyC) * R);
+      const inC = Math.max(0, Math.min(1, 1 - Math.hypot(p.x - centre.x, p.z - centre.z) / envC));
+      const occ = Math.max(.16, Math.min(1, (1 - .85 * Math.pow(inC, 1.1) * (1 - .45 * hyC)) * (1 - .35 * Math.min(1, under))));
       // (each branch its own shade — a clump a touch yellower or bluer, lighter or darker than its neighbour: the crown
       //  breaks into masses, as a real one does in the sun)
       const bj = b.tintJ ||= [1 + (rand() - .5) * .14, 1 + (rand() - .5) * .1, 1 + (rand() - .5) * .16];
       // (a conifer's cards smaller toward its narrow top, so the spire tapers to a point instead of ending in a mop)
       const taper = sp.whorl ? .45 + .55 * crownR(sp.crown, Math.max(0, Math.min(1, (p.y - crownBase) / Math.max(1, H - crownBase)))) : 1;
       const sz = sp.card.size * SIZE_K * taper * (.8 + rand() * .45), uv = cells[Math.floor(rand() * cells.length)], col = [tint[0] * k0 * bj[0], tint[1] * k0 * bj[1], tint[2] * k0 * bj[2]], wnd = [b.phase + rand() * .3, Math.min(1, .45 + b.level * .25), 1];
-      card(leaves, p, dir, face, sz * .95, sz, uv, col, wnd, .12, centre, VOL_K);
+      card(leaves, p, dir, face, sz * .95, sz, uv, col, wnd, .12, centre, VOL_K, occ);
       // a second card crossed with it (turned ~75° about the shoot): no spray is ever seen only edge-on
       // (a tuft species: a star of three cards round the shoot, 60° apart — a white pine's brush has volume from every side)
-      if (sp.card.star) for (const ang of [1.15]) card(leaves, p.clone().addScaledVector(dir, sz * .08), dir, face.clone().applyAxisAngle(dir, ang), sz * .85, sz * .9, cells[Math.floor(rand() * cells.length)], col.map((c) => c * .92), wnd, .12, centre, VOL_K);
-      if (sp.card.cross) card(leaves, p.clone().addScaledVector(dir, sz * .1), dir, face.clone().applyAxisAngle(dir, 1.3 * (rand() < .5 ? 1 : -1)), sz * .8, sz * .85, cells[Math.floor(rand() * cells.length)], col.map((c) => c * .9), wnd, .12, centre, VOL_K);
+      if (sp.card.star) for (const ang of [1.15]) card(leaves, p.clone().addScaledVector(dir, sz * .08), dir, face.clone().applyAxisAngle(dir, ang), sz * .85, sz * .9, cells[Math.floor(rand() * cells.length)], col.map((c) => c * .92), wnd, .12, centre, VOL_K, occ * .9);
+      if (sp.card.cross) card(leaves, p.clone().addScaledVector(dir, sz * .1), dir, face.clone().applyAxisAngle(dir, 1.3 * (rand() < .5 ? 1 : -1)), sz * .8, sz * .85, cells[Math.floor(rand() * cells.length)], col.map((c) => c * .9), wnd, .12, centre, VOL_K, occ * .88);
       nCards++;
     }
   }
@@ -247,9 +254,9 @@ function growTree(sp, seed) {
       const p = centre.clone().add(V(Math.cos(a) * Math.cos(e) * R * rr, Math.sin(e) * (H - crownBase) * .42 * rr, Math.sin(a) * Math.cos(e) * R * rr));
       if (p.y < crownBase + .5) continue;
       const dir = V((rand() - .5), 1, (rand() - .5)).normalize(), face = p.clone().sub(centre).setY(0).normalize().add(V(0, .5, 0)).normalize();
-      const k0 = .5 + rand() * .12, sz = sp.card.size * 1.55 * (.85 + rand() * .3), uv = cells[Math.floor(rand() * cells.length)];
-      card(leaves, p.clone().addScaledVector(dir, -sz * .4), dir, face, sz, sz, uv, [tint[0] * k0, tint[1] * k0, tint[2] * k0], [rand() * 6, .5, .6], .12, centre, VOL_K);
-      card(leaves, p.clone().addScaledVector(dir, -sz * .4), dir, face.clone().applyAxisAngle(dir, 1.4), sz * .9, sz * .9, cells[Math.floor(rand() * cells.length)], [tint[0] * k0 * .92, tint[1] * k0 * .92, tint[2] * k0 * .92], [rand() * 6, .5, .6], .12, centre, VOL_K);
+      const k0 = .78 + rand() * .12, sz = sp.card.size * 1.55 * (.85 + rand() * .3), uv = cells[Math.floor(rand() * cells.length)];
+      card(leaves, p.clone().addScaledVector(dir, -sz * .4), dir, face, sz, sz, uv, [tint[0] * k0, tint[1] * k0, tint[2] * k0], [rand() * 6, .5, .6], .12, centre, VOL_K, .22 + rr * .3);
+      card(leaves, p.clone().addScaledVector(dir, -sz * .4), dir, face.clone().applyAxisAngle(dir, 1.4), sz * .9, sz * .9, cells[Math.floor(rand() * cells.length)], [tint[0] * k0 * .92, tint[1] * k0 * .92, tint[2] * k0 * .92], [rand() * 6, .5, .6], .12, centre, VOL_K, .2 + rr * .28);
       nCards += 2;
     }
   }
@@ -387,7 +394,12 @@ export function foliageMaterial({ instanced = false, a2c = true, translucency = 
   m.onBeforeCompile = (s) => {
     windPatch(s, instanced, instanced ? 1 : 0);
     s.uniforms.uTrans = REAL_FOLIAGE.uTrans; s.uniforms.uLeafK = REAL_FOLIAGE.uLeafK;
-    s.fragmentShader = s.fragmentShader.replace(anchor('#include <common>'), '#include <common>\nuniform float uTrans; uniform float uLeafK;')
+    s.vertexShader = s.vertexShader.replace(anchor('#include <color_pars_vertex>'), '#include <color_pars_vertex>\nattribute float aOcc; varying float vOcc;')
+      .replace(anchor('#include <color_vertex>'), '#include <color_vertex>\nvOcc = aOcc;');
+    s.fragmentShader = s.fragmentShader.replace(anchor('#include <common>'), '#include <common>\nuniform float uTrans; uniform float uLeafK; varying float vOcc;')
+      // ([photo look] the crown's occlusion: the sky light all but gone deep inside, the sun partly)
+      .replace(anchor('#include <aomap_fragment>'), `#include <aomap_fragment>
+        reflectedLight.indirectDiffuse *= vOcc; reflectedLight.indirectSpecular *= vOcc; reflectedLight.directDiffuse *= mix(1., vOcc, .45);`)
       .replace(anchor('#include <normal_fragment_maps>'), `#include <normal_fragment_maps>
         float rtAO = texture2D(normalMap, vNormalMapUv).a;`)
       .replace(anchor('#include <opaque_fragment>'), `
@@ -399,14 +411,14 @@ export function foliageMaterial({ instanced = false, a2c = true, translucency = 
             float back = max(dot(-normal, L), 0.) * .6 + pow(max(dot(-Vw, L), 0.), 4.) * .9;
             // (the light through a leaf is the leaf's own green, a touch deeper — not yellowed: a warm sun already warms it)
             vec3 leafLit = diffuseColor.rgb * vec3(.85, 1., .75);
-            outgoingLight += leafLit * directionalLights[0].color * RECIPROCAL_PI * back * uTrans * mix(.5, 1., rtAO);
+            outgoingLight += leafLit * directionalLights[0].color * RECIPROCAL_PI * back * uTrans * mix(.5, 1., rtAO) * mix(.35, 1., vOcc);
             outgoingLight += diffuseColor.rgb * directionalLights[0].color * RECIPROCAL_PI * .12 * max(0., .5 - dot(normal, L) * .5);
           #endif
           outgoingLight *= mix(.55, 1., rtAO) * uLeafK;
         }
         #include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => `rt-foliage-2-${instanced ? 'i' : ''}-${a2c ? 1 : 0}`;
+  m.customProgramCacheKey = () => `rt-foliage-3-${instanced ? 'i' : ''}-${a2c ? 1 : 0}`;
   return m;
 }
 /** [tree-lab round 2] The bark's shadow: swaying, and handed to the impostor half way through the dissolve (as the leaves'). */

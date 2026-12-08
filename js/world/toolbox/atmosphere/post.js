@@ -71,6 +71,16 @@ export function buildGradeLUT(g, N = 32) {
     const l = L(c);
     c = c.map((v) => l + (v - l) * g.saturation);
     // split toning: shadows and highlights pushed toward their tints, weighted by luminance
+    // ([photo look, 8 Dec] g.lime: the bright yellow-greens — the stylized grass — pulled toward a real meadow's deeper,
+    //  greyer green: less saturated and a little darker. 0 (every other grade): skipped)
+    if (g.lime) {
+      const mx = Math.max(...c), mn = Math.min(...c), d = mx - mn;
+      if (d > 1e-4 && mx === c[1]) {
+        const h = 60 * ((c[2] - c[0]) / d + 2), sat = d / mx;   // (hue in degrees: green's sector)
+        const w = Math.min(1, g.lime * Math.max(0, 1 - Math.abs(h - 80) / 40) * Math.min(1, Math.max(0, (sat - .3) / .3)) * Math.min(1, Math.max(0, (mx - .25) / .25)));
+        if (w > 0) { const L2 = L(c); c = c.map((v, k) => (L2 + (v - L2) * (1 - .4 * w)) * (1 - .3 * w) + (k === 2 ? .015 : k === 0 ? -.07 : 0) * w); }
+      }
+    }
     const ws = Math.pow(1 - l, 2) * g.split, wh = Math.pow(l, 2) * g.split;
     c = c.map((v, k) => v + (g.shadows[k] - .5) * ws * .35 + (g.highlights[k] - .5) * wh * .35);
     data[i++] = Math.round(lut01(c[0]) * 255); data[i++] = Math.round(lut01(c[1]) * 255); data[i++] = Math.round(lut01(c[2]) * 255); data[i++] = 255;

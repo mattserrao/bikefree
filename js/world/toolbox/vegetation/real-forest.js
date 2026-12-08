@@ -32,6 +32,9 @@ export function realOf(sp) {
 //  ?realswap=<m> to try others. The full models cast shadows within SHADOW m, the impostors beyond: real-impostors.js)
 const P = typeof location !== 'undefined' ? new URLSearchParams(location.search) : new URLSearchParams();
 const SWAP = Math.max(30, Math.min(300, +P.get('realswap') || 120)), BAND = 24, SHADOW = 60, STEP = 2;
+// ([photo look, 8 Dec] the reference photos' woods are closed stands, one canopy: the map's rules thin every planting to
+//  half. In the woods' land cover each tree gets DENSE more beside it (?realdense=0–3, default 1), a little smaller)
+const DENSE = Math.max(0, Math.min(3, P.has('realdense') ? +P.get('realdense') : 1)), WOODS = 2;
 const hash = (x, z) => { const s = Math.sin(x * 12.9898 + z * 78.233) * 43758.5453; return s - Math.floor(s); };
 
 export class RealForest {
@@ -81,6 +84,21 @@ export class RealForest {
       mine.push({ born, name, v: Math.floor(hash(t.x, t.z) * 97), x: t.x, y: t.y, z: t.z, rot: t.rot || 0, h: t.h, crown: top - bot >= 1.5 ? { r: r * .85, cy: (top + bot) / 2, ry: (top - bot) / 2, cb: bot + (top - bot) * .15 } : null });
     }
     list.length = k; list._bb = null; list._settled = 0;
+    // (the woods closed up: DENSE neighbours for each tree standing in woods, on woods, each its own species of the same mix)
+    const city = this.world.city, gh = this.world._groundH?.bind(this.world);
+    if (DENSE && city?.landAt && gh) {
+      const n0 = mine.length;
+      for (let i = 0; i < n0; i++) {
+        const t = mine[i]; if (city.landAt(t.x, t.z) !== WOODS) continue;
+        for (let d = 0; d < DENSE; d++) {
+          const h1 = hash(t.x + d * 7.1, t.z - d * 3.3), h2 = hash(t.z + d * 1.7, t.x + 11), a = h1 * 6.283, r = 3.6 + h2 * 3.2;
+          const x = t.x + Math.cos(a) * r, z = t.z + Math.sin(a) * r;
+          if (city.landAt(x, z) !== WOODS || city.inWater?.(x, z)) continue;
+          const o = mine[Math.floor(hash(x, z) * n0)], k2 = .72 + hash(z, x) * .26;
+          mine.push({ born, name: o.name, v: Math.floor(hash(z, x) * 97), x, y: gh(x, z) - .1, z, rot: h2 * 6.283, h: t.h * k2, crown: t.crown && { r: t.crown.r * k2, cy: t.crown.cy * k2, ry: t.crown.ry * k2, cb: t.crown.cb * k2 } });
+        }
+      }
+    }
     if (mine.length) { this.tiles.set(key, mine); mine._bb = bounds(mine); this._dirty = true; this.tileVersion++; if (this.kit) this._fit(mine); }
     else if (this.tiles.delete(key)) { this._dirty = true; this.tileVersion++; }
   }

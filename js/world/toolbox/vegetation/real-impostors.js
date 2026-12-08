@@ -54,16 +54,17 @@ export function bakeRealImpostors(renderer, kit, { tier = 'balanced' } = {}) {
   const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), copyMat); quad.frustumCulled = false; const qScene = new THREE.Scene(); qScene.add(quad); const qCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   // the bake materials: albedo (the textures and vertex colour, unlit) and object-space normal + the crown's occlusion
   const TX = realTreeTextures(), leafMap = TX.foliage, leafN = TX.foliageN, T = null;
-  const VS = 'attribute vec3 color; varying vec3 vC; varying vec2 vUv; varying vec3 vN; void main() { vC = color; vUv = uv; vN = normalize(mat3(modelMatrix) * normal); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }';
+  const VS = 'attribute vec3 color; attribute float aOcc; varying float vO; varying vec3 vC; varying vec2 vUv; varying vec3 vN; void main() { vO = aOcc; vC = color; vUv = uv; vN = normalize(mat3(modelMatrix) * normal); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }';
   const albedoMat = (map, cut) => new THREE.ShaderMaterial({ uniforms: { map: { value: map }, aoMap: { value: leafN } }, side: THREE.DoubleSide, vertexShader: VS,
     fragmentShader: `uniform sampler2D map, aoMap; varying vec3 vC; varying vec2 vUv; varying vec3 vN;
       void main() { vec4 c = texture2D(map, vUv); ${cut ? 'if (c.a < .42) discard; float ao = texture2D(aoMap, vUv).a;' : 'float ao = 1.;'}
         gl_FragColor = vec4(c.rgb * vC * mix(.55, 1., ao), 1.); }` });
   const normalMat = (map, cut) => new THREE.ShaderMaterial({ uniforms: { map: { value: map }, aoMap: { value: leafN } }, side: THREE.DoubleSide, vertexShader: VS,
     fragmentShader: `uniform sampler2D map, aoMap; varying vec3 vC; varying vec2 vUv; varying vec3 vN;
+      varying float vO;
       void main() { ${cut ? 'vec4 c = texture2D(map, vUv); if (c.a < .42) discard;' : ''} vec3 n = normalize(vN) * (gl_FrontFacing ? 1. : -1.);
-        // (alpha: how dark the vertex colour says this spot is — the crown's own occlusion, carried to the far light)
-        gl_FragColor = vec4(n * .5 + .5, clamp(dot(vC, vec3(.33)) * 1.15, 0., 1.)); }` });
+        // (alpha: the crown's occlusion, aOcc — the bark 1 — carried to the far light; [photo look])
+        gl_FragColor = vec4(n * .5 + .5, ${cut ? 'vO' : '1.'}); }` });
   const r = renderer, prev = { t: r.getRenderTarget(), ac: r.autoClear, cc: r.getClearColor(new THREE.Color()), ca: r.getClearAlpha(), sc: r.getScissorTest() };
   const scene = new THREE.Scene(), cam = new THREE.OrthographicCamera(-1, 1, 1, -1, .1, 500);
   r.autoClear = false;
@@ -165,8 +166,10 @@ export function bakeRealImpostors(renderer, kit, { tier = 'balanced' } = {}) {
         float ndl = dot(n, uSun), wrap = max(0., (ndl + .35) / 1.35);
         vec3 amb = mix(uGnd, uSky, n.y * .5 + .5);
         float back = (max(-ndl, 0.) * .6 + pow(max(dot(-V, uSun), 0.), 4.) * .9) * uTrans;
-        vec3 col = alb * (uSunC * wrap * RECIPROCAL_PI * 1.35 + amb * .72 + uSunC * vec3(.85, 1., .75) * back * RECIPROCAL_PI);
-        col *= mix(.55, 1., nn.a) * uLeafK;
+        // ([photo look] the occlusion as the near leaves take it: the sky light by all of it, the sun by half)
+        float oc = nn.a;
+        vec3 col = alb * (uSunC * wrap * RECIPROCAL_PI * 1.35 * mix(1., oc, .45) + amb * .72 * oc + uSunC * vec3(.85, 1., .75) * back * RECIPROCAL_PI * mix(.35, 1., oc));
+        col *= uLeafK;
         col *= texelFetch(uGain, ivec2(0, int(vRow + .5)), 0).rgb;   // ([tree-lab round 2] matched to the full model: calibrate)
         gl_FragColor = vec4(col, cov);
         #include <tonemapping_fragment>
