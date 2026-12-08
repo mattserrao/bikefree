@@ -743,24 +743,49 @@ export class GraphWorld {
   }
 
   /** [sky and atmosphere] where the trees stand: a 512² cover map of the engine's trees over the land's box (each tree's
-   *  crown splatted on its cell and the next), for the ground's far canopy (graph-ground.js, ?look=photo). */
+   *  crown splatted on its cell and the next), for the ground's far canopy (graph-ground.js, ?look=photo).
+   *  ([Mac fix, 8 Dec] written into the G channel of a copy of the land map — R the land's codes as before — so the ground
+   *  needs no texture unit of its own for it: Apple GPUs allow 16 and the photo ground had reached 19. Built a slice a
+   *  frame, ~1 ms, so no hitch; redrawn at most every 8 s as the trees stream in.) */
   _forestMap() {
+    if (this._fmJob) { const end = performance.now() + 1; let r; do r = this._fmJob.next(); while (!r.done && performance.now() < end); if (r.done) this._fmJob = null; return; }
     const F = this.city.forest, v = F.tileVersion || 0, now = performance.now();
-    if (v === this._fmV || now - (this._fmT || 0) < 2000) return;
+    if (v === this._fmV || now - (this._fmT || 0) < 8000 || !this.city.land) return;
     this._fmV = v; this._fmT = now;
-    const b = this.city.landBox, N = 512, sx = N / (b.x1 - b.x0), sz = N / (b.z1 - b.z0);
+    this._fmJob = this._forestJob();
+  }
+  *_forestJob() {
+    const F = this.city.forest, b = this.city.landBox, N = 512, sx = N / (b.x1 - b.x0), sz = N / (b.z1 - b.z0);
     const cell = Math.abs((b.x1 - b.x0) / N) * Math.abs((b.z1 - b.z0) / N), acc = this._fmAcc ||= new Float32Array(N * N); acc.fill(0);
-    for (const list of F.tiles.values()) for (const t of list) {
-      if (t.e?.nearOnly || !(t.h > 4)) continue;
-      const i = Math.floor((t.x - b.x0) * sx), j = Math.floor((t.z - b.z0) * sz); if (i < 0 || j < 0 || i >= N || j >= N) continue;
-      const a = Math.PI * Math.max(2, t.r || 3) ** 2 / cell;   // (the crown's share of its cell)
-      acc[j * N + i] += a * .6; if (i + 1 < N) acc[j * N + i + 1] += a * .1; if (i > 0) acc[j * N + i - 1] += a * .1; if (j + 1 < N) acc[(j + 1) * N + i] += a * .1; if (j > 0) acc[(j - 1) * N + i] += a * .1;
+    let n = 0;
+    for (const list of [...F.tiles.values()]) {
+      for (const t of list) {
+        if (t.e?.nearOnly || !(t.h > 4)) continue;
+        const i = Math.floor((t.x - b.x0) * sx), j = Math.floor((t.z - b.z0) * sz); if (i < 0 || j < 0 || i >= N || j >= N) continue;
+        const a = Math.PI * Math.max(2, t.r || 3) ** 2 / cell;   // (the crown's share of its cell)
+        acc[j * N + i] += a * .6; if (i + 1 < N) acc[j * N + i + 1] += a * .1; if (i > 0) acc[j * N + i - 1] += a * .1; if (j + 1 < N) acc[(j + 1) * N + i] += a * .1; if (j > 0) acc[(j - 1) * N + i] += a * .1;
+      }
+      if (++n % 8 === 0) yield;
     }
-    const U = this.mats.ground.userData.land;
+    const nx = b.nx, ny = b.ny, land = this.city.land;
     let tex = this._fmTex;
-    if (!tex) { tex = this._fmTex = new THREE.DataTexture(new Uint8Array(N * N), N, N, THREE.RedFormat, THREE.UnsignedByteType); tex.minFilter = tex.magFilter = THREE.LinearFilter; tex.unpackAlignment = 1; }
-    const d = tex.image.data; for (let k = 0; k < N * N; k++) d[k] = Math.min(255, acc[k] * 255 * 3.5);   // (a stand reads closed at under a third of its ground under crowns, seen from km off)
-    tex.needsUpdate = true; U.uForest.value = tex; U.uForestBox.value.set(b.x0, b.z0, b.x1, b.z1);
+    if (!tex) {
+      const d = new Uint8Array(nx * ny * 2);
+      for (let k = 0; k < nx * ny; k++) d[k * 2] = land[k];
+      tex = this._fmTex = new THREE.DataTexture(d, nx, ny, THREE.RGFormat, THREE.UnsignedByteType);
+      tex.magFilter = tex.minFilter = THREE.NearestFilter; tex.generateMipmaps = false; tex.unpackAlignment = 1;
+      yield;
+    }
+    const d = tex.image.data, ix = new Int32Array(nx);
+    for (let i = 0; i < nx; i++) ix[i] = Math.min(N - 1, Math.floor((i + .5) / nx * N));
+    for (let j = 0; j < ny; j++) {
+      const row = Math.min(N - 1, Math.floor((j + .5) / ny * N)) * N, o = j * nx;
+      for (let i = 0; i < nx; i++) d[(o + i) * 2 + 1] = Math.min(255, acc[row + ix[i]] * 255 * 3.5);   // (a stand reads closed at under a third of its ground under crowns, seen from km off)
+      if ((j & 63) === 63) yield;
+    }
+    tex.needsUpdate = true;
+    const U = this.mats.ground.userData.land;
+    if (U) { U.uLand.value = tex; U.uLandBox.value.set(b.x0, b.z0, b.x1, b.z1); U.uLandOn.value = 1; }
   }
 
   /** [sky and atmosphere] the atmosphere model's results on the sky, the sun, the fog, the post pass's air. */
@@ -910,7 +935,7 @@ export class GraphWorld {
       if (this.env && Math.abs(this.camera.position.y - (this._atmoEnvY ?? -1e9)) > 150) { this._atmoEnvY = this.camera.position.y; this.scene.environment = this.env.update(this.sky, this.hemi.groundColor); }
     }
     // ([sky and atmosphere] the trees' cover for the far canopy, rebuilt when the engine's tiles change — at most every 2 s)
-    if (this.photo && this.city?.forest && this.city.landBox && this.mats.ground.userData.land?.uForest && (!this._fmTex || (this._frames & 63) === 7)) this._forestMap();
+    if (this.photo && this.city?.forest && this.city.landBox && this.mats.ground.userData.land && (this._fmJob || (this._frames & 63) === 7)) this._forestMap();
     if (this.atmo && !this._valleyAsked && this.ground && this.city?.landBox && this.airModel) {
       this._valleyAsked = true;
       const b = this.city.landBox, V = buildValleyMap((x, z) => this._groundH(x, z), { x0: b.x0, z0: b.z0, x1: b.x1, z1: b.z1 });

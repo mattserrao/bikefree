@@ -49,7 +49,10 @@ export const TRIM = {
   impMeta: { value: null },
   fade: { value: new THREE.Vector2(45, 210) },   // (metres: full strength to none; Ultra's reach is set longer on load)
 };
-export const trimUniforms = () => ({ uTrimLevel: TRIM.level, uTrimLite: TRIM.lite, uTrimAlb: TRIM.albedo, uTrimNra: TRIM.nra, uTrimMean: TRIM.mean, uTrimTile: TRIM.tile, uTrimFade: TRIM.fade });
+// ([Mac fix, 8 Dec] one texture unit for the base sheet and Ultra's albedo: uTrimAlb is the albedo on Ultra, the base
+//  sheet below it — Apple GPUs give a shader 16 units, and Long Valley's photo ground had reached 19)
+const TRIM_A = { get value() { return TRIM.level.value > 1.5 ? TRIM.albedo.value : TRIM.lite.value; }, set value(v) { void v; } };
+export const trimUniforms = () => ({ uTrimLevel: TRIM.level, uTrimAlb: TRIM_A, uTrimNra: TRIM.nra, uTrimMean: TRIM.mean, uTrimTile: TRIM.tile, uTrimFade: TRIM.fade });
 
 let manifestP = null, litePromise = null, ultraPromise = null;
 const manifest = () => (manifestP ||= fetch(new URL('textures/ktx2/manifest-longvalley.json', BASE)).then((r) => (r.ok ? r.json() : null)).catch(() => null));
@@ -153,7 +156,7 @@ export function resetTrim() { TRIM.level.value = 0; TRIM.dist.value = 0; TRIM.im
  * the cell's 8-texel mip so a bilinear read never reaches the neighbour. One read on the base levels, two on Ultra.
  */
 export const TRIM_GLSL = /* glsl */`
-  uniform float uTrimLevel; uniform sampler2D uTrimLite, uTrimAlb, uTrimNra; uniform vec3 uTrimMean[20]; uniform float uTrimTile[20]; uniform vec2 uTrimFade;
+  uniform float uTrimLevel; uniform sampler2D uTrimAlb, uTrimNra; uniform vec3 uTrimMean[20]; uniform float uTrimTile[20]; uniform vec2 uTrimFade;
   struct BfTrim { vec3 mul; vec2 nxy; float rough; float ao; float pane; };
   BfTrim bfTrimReadCap(int cell, vec2 uvM, vec2 dux, vec2 duy, float capTexels) {
     BfTrim o;
@@ -169,7 +172,7 @@ export const TRIM_GLSL = /* glsl */`
       vec4 a = textureGrad(uTrimAlb, auv, gx, gy), r = textureGrad(uTrimNra, auv, gx, gy);
       o.mul = clamp(a.rgb / uTrimMean[cell], vec3(.25), vec3(2.6)); o.nxy = r.rg * 2. - 1.; o.rough = r.b; o.ao = r.a; o.pane = 1. - smoothstep(.1, .22, a.a);
     } else {
-      vec4 t = textureGrad(uTrimLite, auv, gx, gy);
+      vec4 t = textureGrad(uTrimAlb, auv, gx, gy);   // (the base sheet, in the albedo's unit below Ultra)
       o.mul = vec3(t.b * 2.); o.nxy = t.rg * 2. - 1.; o.rough = t.a; o.ao = 1.; o.pane = 1. - smoothstep(.05, .13, t.b);
     }
     return o;

@@ -55,20 +55,18 @@ export function loadSurfaceDetail(renderer) {
  * the channel × 2, its relief lit from the sun, faded out by 110 m (its mipmaps would only be mush there).
  */
 export const SURFACE_GLSL = /* glsl */`
-  uniform sampler2D uSurf; uniform vec3 uSurfSun; uniform highp sampler2DArray uSurfA; uniform float uSurfAOn;
+  uniform vec3 uSurfSun; uniform highp sampler2DArray uSurfA; uniform float uSurfAOn;
   float sdCh(vec4 t, int ch) { return ch == 0 ? t.r : ch == 1 ? t.g : ch == 2 ? t.b : t.a; }
   float surfaceDetail(vec2 xz, int ch, float tile, float dist, float k) {
     float f = (1. - smoothstep(40., 140., dist)) * k;
     if (f <= 0.) return 1.;
-    vec2 uv = xz / tile, e = vec2(1.5 / 512., 0.);
-    if (uSurfAOn > .5) {   // ([pixel reads] the channel's layer: height and both slopes in one read)
-      vec3 t = texture(uSurfA, vec3(uv, float(ch))).rgb;
-      float reliefA = clamp(1. + (((t.g - .5) * .25) * uSurfSun.x + ((t.b - .5) * .25) * uSurfSun.z) * 3.5, .75, 1.25);
-      return mix(1., (.3 + t.r * 1.4) * reliefA, f);
-    }
-    float h = sdCh(texture2D(uSurf, uv), ch), hx = sdCh(texture2D(uSurf, uv + e.xy), ch), hz = sdCh(texture2D(uSurf, uv + e.yx), ch);
-    float relief = clamp(1. + ((h - hx) * uSurfSun.x + (h - hz) * uSurfSun.z) * 3.5, .75, 1.25);
-    return mix(1., (.3 + h * 1.4) * relief, f);
+    // ([Mac fix, 8 Dec] the layered tile only — the flat tile's three-read path and its texture unit are gone: Apple GPUs
+    //  give a shader 16 units, and the ground had reached 19. Until the layers are built the surfaces go without detail.)
+    if (uSurfAOn < .5) return 1.;
+    vec2 uv = xz / tile;
+    vec3 t = texture(uSurfA, vec3(uv, float(ch))).rgb;
+    float reliefA = clamp(1. + (((t.g - .5) * .25) * uSurfSun.x + ((t.b - .5) * .25) * uSurfSun.z) * 3.5, .75, 1.25);
+    return mix(1., (.3 + t.r * 1.4) * reliefA, f);
   }`;
 
 /**

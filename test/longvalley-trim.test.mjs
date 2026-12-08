@@ -24,7 +24,9 @@ test('trim sheet: 20 cells with a tile size and a mean colour each; glass has no
 });
 
 test('trim sheet: the shader reads one texture on the base levels, two on Ultra', () => {
-  assert.match(TRIM_GLSL, /uTrimLevel > 1\.5[\s\S]*textureGrad\(uTrimAlb[\s\S]*textureGrad\(uTrimNra[\s\S]*else[\s\S]*textureGrad\(uTrimLite/);
+  assert.match(TRIM_GLSL, /uTrimLevel > 1\.5[\s\S]*textureGrad\(uTrimAlb[\s\S]*textureGrad\(uTrimNra[\s\S]*else[\s\S]*textureGrad\(uTrimAlb/);
+  // (one texture unit for the base sheet and Ultra's albedo: Apple GPUs give a shader 16)
+  assert.doesNotMatch(TRIM_GLSL, /uTrimLite/);
   assert.equal((TRIM_GLSL.match(/textureGrad\(/g) || []).length, 3);
 });
 
