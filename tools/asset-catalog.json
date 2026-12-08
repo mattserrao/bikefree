@@ -7245,6 +7245,7 @@
    "module": "vegetation/real-impostors.js",
    "folder": "vegetation",
    "exports": [
+    "REAL_NOW",
     "TIERS",
     "bakeRealImpostors"
    ],
@@ -7262,6 +7263,7 @@
     "REAL_LOD",
     "LOD_GLSL",
     "DITHER_GLSL",
+    "ditherUniforms",
     "REAL_WIND",
     "barkMaterial",
     "foliageMaterial",
