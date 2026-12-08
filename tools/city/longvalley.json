@@ -7,7 +7,7 @@
   "verge": "#7c9a4c",
   "buildingStyles": [
    {
-    "preset": "hautes-alpes",
+    "preset": "braise-basalt",
     "kinds": [
      "house",
      "rowhouse",
@@ -23,10 +23,11 @@
       450
      ]
     ],
-    "note": "Port-Braise (7 Dec): Île de Braise's hamlet — stone houses at the viaduct's foot",
+    "note": "Port-Braise (7 Dec): Île de Braise's hamlet — basalt and limewash at the viaduct's foot",
     "archetypes": {
-     "farmhouse": 1.0,
-     "village": 1.0,
+     "cottage": 1.3,
+     "village": 0.9,
+     "farmhouse": 0.4,
      "chalet": 0,
      "block": 0
     }
@@ -190,7 +191,7 @@
    "note": "the Pic des Brumes (5 Dec): snow above the line, bare rock on the steep faces — inside the massif's box only",
    "verge": "#7a8150"
   },
-  "noPoles": "^(Route de la Brume|Combe de Fer|Route des Granges|Montée du Haut-Col|Corniche des Neiges|Montée du Pic|Boucle du Pic)",
+  "noPoles": "^(Route de la Brume|Combe de Fer|Route des Granges|Montée du Haut-Col|Corniche des Neiges|Montée du Pic|Boucle du Pic|Viaduc de Braise|Route de Braise|Montée du Cratère|Bord du Cratère)",
   "walkSill": {
    "kinds": [
     "rowhouse"
@@ -372,6 +373,17 @@
     -3.3614,
     44.33282,
     -3.35066
+   ],
+   "dam": false
+  },
+  {
+   "name": "Étang des Gorges",
+   "level": 330.5,
+   "box": [
+    44.30176,
+    -3.38995,
+    44.30474,
+    -3.38667
    ],
    "dam": false
   }

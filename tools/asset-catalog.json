@@ -4,7 +4,7 @@
  "counts": {
   "models": 273,
   "textures": 41,
-  "kits": 211
+  "kits": 212
  },
  "models": [
   {
@@ -5654,6 +5654,15 @@
     "longvalleyLandmarkModels"
    ],
    "desc": "Long Valley's landmarks (Project doc claude/long-valley-plan.md; user, 1 Dec 2026): the fictional map's hero models,",
+   "mapOwned": true
+  },
+  {
+   "module": "landmarks/longvalley/island.js",
+   "folder": "landmarks",
+   "exports": [
+    "islandModels"
+   ],
+   "desc": "Long Valley — ÎLE DE BRAISE (7 Dec 2026; see index.js), placed by tools/longvalley/placements/braise.py:",
    "mapOwned": true
   },
   {

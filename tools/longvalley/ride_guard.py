@@ -85,7 +85,8 @@ def main():
         c = cur.get(rid)
         if not c: print(f'✗ {rid}: missing'); bad += 1; continue
         issues = []
-        if abs(c['len'] - b['len']) > 3 or abs(c['lengthM'] - b['lengthM']) > 10: issues.append(f"length {b['len']:.0f} → {c['len']:.0f} m")
+        # (lengthM: the app's corner rounding at a new straight-through junction moves it a step or two of 10 m)
+        if abs(c['len'] - b['len']) > 3 or abs(c['lengthM'] - b['lengthM']) > 20: issues.append(f"length {b['len']:.0f} → {c['len']:.0f} m")
         if abs(c['climbM'] - b['climbM']) > 2: issues.append(f"climb {b['climbM']} → {c['climbM']}")
         dp, dz = line_dev(b['pts'], c['pts'])
         if dp > 1.0: issues.append(f'moved {dp:.1f} m')

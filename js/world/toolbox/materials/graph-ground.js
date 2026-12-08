@@ -73,8 +73,9 @@ const VOLC_GLSL = `
             diffuseColor.rgb = mix(diffuseColor.rgb, col, inI);
             bfPbrW *= 1. - inI * .7;
             // the glow: the lake's open lava, and the fresh tongues' cracks (finer and fainter down the flank)
-            float crack = 1. - smoothstep(.0, .035, abs(gwN(vGW.xz * .21 + 17.) - .5));
-            float glowT = tongue * crack * (1. - smoothstep(uCone.z * 1.2, uCone.w * .9, rc)) * .55;
+            // (the cracks: thin, broken — a crust's plates, not a scribble — and only the upper flank's tongues still hot)
+            float crack = (1. - smoothstep(.0, .016, abs(gwN(vGW.xz * .16 + 17.) - .5))) * smoothstep(.45, .65, gwN(vGW.xz * .05 + 23.));
+            float glowT = tongue * crack * (1. - smoothstep(uCone.z * 1.3, uCone.w * .7, rc)) * .22;
             totalEmissiveRadiance += vec3(1., .32, .06) * (lake * (1. - crust) * 2.2 + glowT) * inI;
           }
         }

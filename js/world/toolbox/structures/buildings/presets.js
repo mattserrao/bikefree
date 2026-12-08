@@ -106,6 +106,20 @@ export const STYLE_PRESETS = {
     roofs: { seam: .35, slate: .25, tile: .2, lauze: .2 }, forms: { gable: .45, halfHip: .4, hip: .15 },
     pitch: 34, eaveM: .6, rakeM: .45, surrounds: .35, quoins: .35, sundial: .06, woodpile: .45, leanTo: .4, stair: .2,
   },
+  // ([7 Dec] Long Valley's Port-Braise on Île de Braise) an Azores-like island hamlet: black basalt rubble walls, some
+  // limewashed with dark quoins, slate roofs, bright shutters
+  'braise-basalt': {
+    archetypes: { cottage: 1.3, village: .9, farmhouse: .4, chalet: 0, mazot: 0, block: 0, shed: .6 },
+    schemes: [
+      { wall: '#4a4643', trim: '#8a2f24', frame: '#e9e4da', accent: '#5a5551' },
+      { wall: '#3f3c3a', trim: '#2f5a6a', frame: '#ece6da', accent: '#55504c' },
+      { wall: '#efe9df', trim: '#3a3634', frame: '#f4efe6', accent: '#3d3a38' },
+      { wall: '#ece4d6', trim: '#2a6f4a', frame: '#f4efe6', accent: '#46423f' },
+    ],
+    walls: { rubble: .6, rough: .25, render: .15 }, plinth: .6, gable: { boards: 0 }, barn: { boards: .3, rubble: .7 },
+    roofs: { slate: .7, seam: .3 }, forms: { gable: .8, hip: .2 },
+    pitch: 36, eaveM: .35, rakeM: .2, surrounds: .5, quoins: .45,
+  },
   // Trièves / Matheysine / Beaumont (Isère): rendered houses, steep fish-scale tile roofs, crow-stepped gables
   dauphine: {
     archetypes: { cottage: 1, village: 1, farmhouse: .9, chalet: .1, mazot: 0, block: .08, shed: 1 },

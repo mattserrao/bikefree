@@ -297,6 +297,15 @@ def gorges(G, n2):
     G = cut(LY.RIVER, RIVER_FLOOR, lambda d: 0.62 * d ** 1.08, 12)
     G = cut(LY.VIVE, LY.VIVE_FLOOR, lambda d: 0.55 * d ** 1.08, 10)
     G = cut(LY.BONNE, [(0, 950), (.45, 700), (.7, 585), (1, 548)], lambda d: 0.8 * d ** 1.05, 9)
+    # ([7 Dec] route B, Tour des Gorges) the gorge's floor between Route des Gorges and Chemin de la Rive: flat to just
+    # past both roads (the stream's line down the middle), its walls rising from there — the roads keep their heights
+    mid = [(x, y) for x, y, _ in LY.BRUMETTE]
+    d, f = line_field(mid)
+    fz = np.interp(f, np.linspace(0, 1, len(LY.BRUMETTE)), [z - 1.0 for _, _, z in LY.BRUMETTE])
+    dd = np.maximum(0, d + 10 * n2 - 52)
+    cg = np.minimum(G, fz + 0.6 * dd ** 1.08)
+    G = np.where(d < 400, G + (cg - G) * keep, G)
+    G = np.where(d < 3.5, np.minimum(G, fz - 0.9), G)   # (the stream's own little channel)
     return G
 
 
@@ -335,6 +344,15 @@ def waters(G, sea):
     G = np.where((r >= 1) & (r < 1.45), np.maximum(G, lvl + 0.6 + (r - 1) * 6), G)
     s_, w_ = to_ll(cx0 - a - 8, cy0 - b - 8); n_, e_ = to_ll(cx0 + a + 8, cy0 + b + 8)
     pools.append({'name': LY.LAKE['name'], 'level': lvl, 'box': [round(s_, 5), round(w_, 5), round(n_, 5), round(e_, 5)], 'dam': False})
+    # ([7 Dec] route B) the Étang des Gorges: a shallow tarn at the gorge's low point, between the two roads
+    T = LY.ETANG; (tx, ty), ta, tb, tl, ang = T['c'], T['a'], T['b'], T['level'], T['ang']
+    u = (XX - tx) * math.cos(ang) + (YY - ty) * math.sin(ang); v = -(XX - tx) * math.sin(ang) + (YY - ty) * math.cos(ang)
+    r = np.hypot(u / ta, v / tb)
+    G = np.where(r < 1, np.minimum(G, tl - 3.5 * (1 - r ** 2) - 0.5), G)
+    G = np.where((r >= 1) & (r < 1.25), np.maximum(G, tl + 0.4 + (r - 1) * 4), G)
+    ex = abs(ta * math.cos(ang)) + abs(tb * math.sin(ang)) + 8; ey = abs(ta * math.sin(ang)) + abs(tb * math.cos(ang)) + 8
+    s_, w_ = to_ll(tx - ex, ty - ey); n_, e_ = to_ll(tx + ex, ty + ey)
+    pools.append({'name': T['name'], 'level': tl, 'box': [round(s_, 5), round(w_, 5), round(n_, 5), round(e_, 5)], 'dam': False})
     return G, pools, chan
 
 

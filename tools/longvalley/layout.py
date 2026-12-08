@@ -384,3 +384,42 @@ def _canal_flight(x_start=2150.0, x_end=6130.0, lift=2.5, head=1.0, base=10.0):
 
 
 POUNDS, LOCKS = _canal_flight()
+
+
+# Route B · Tour des Gorges (7 Dec; Project doc claude/long-valley-flat-routes-plan.md, revised: a 60–80 m valley floor,
+# not 250 m; the south-shore road dropped — the lake's south bank is the Wall's escarpment): the gorge road's east bank,
+# Chemin de la Rive, from the Pont des Gorges north to rejoin the gorge road below the lake; between the two roads the
+# stream (la Brumette) and, at the low point, the tarn (Étang des Gorges). The gorge road itself is not moved a metre.
+def _route_b():
+    gr = [r for r in ROADS if r[0] == 'Route des Gorges'][0]
+    _, _, _, P, _, s = sample_road(gr)
+    def near_s(t):
+        i = min(range(len(P)), key=lambda k: abs(s[k] - t))
+        return i - (i % 2)   # (an even sample: the gorge road's OSM ways keep every other one — the junction's node)
+    i_pont, i_join, i_tarn = near_s(6840), near_s(600), near_s(4020)
+    def nrm(i):
+        a, b = P[max(0, i - 2)], P[min(len(P) - 1, i + 2)]; dx, dy = b[0] - a[0], b[1] - a[1]; L = math.hypot(dx, dy) or 1
+        return -dy / L, dx / L   # (left of the samples' run south-west: the valley's east side)
+    def off(i):
+        t = s[i]
+        o = 70.0 + 50.0 * math.exp(-((t - s[i_tarn]) / 260.0) ** 2)   # (wider round the tarn)
+        return o
+    pts = []
+    for i in [k for k in range(i_pont, i_join, -30) if k > i_join + 45] + [i_join + 16, i_join]:   # (the last leg comes in across, at ~45°: not alongside — the builder drops a way drawn over another)
+        nx, ny = nrm(i); o = off(i) if i != i_pont else 70.0
+        if i == i_join + 16: o = 55.0
+        z = P[i][2] + (1.0 if i != i_join else 0.0)
+        pts.append((P[i][0] + nx * o, P[i][1] + ny * o, z) if i != i_join else tuple(P[i]))
+    nx, ny = nrm(i_pont)
+    pont = [tuple(P[i_pont]), (P[i_pont][0] + nx * 70, P[i_pont][1] + ny * 70, P[i_pont][2] + 1.0)]
+    mid = [(P[i][0] + nrm(i)[0] * off(i) * .5, P[i][1] + nrm(i)[1] * off(i) * .5, P[i][2]) for i in range(i_pont, i_join + 40, -10)]
+    tn = nrm(i_tarn); tc = (P[i_tarn][0] + tn[0] * 52, P[i_tarn][1] + tn[1] * 52)
+    a_ = P[min(len(P) - 1, i_tarn + 2)]; b_ = P[max(0, i_tarn - 2)]
+    tarn = {'c': tc, 'a': 170.0, 'b': 30.0, 'ang': math.atan2(a_[1] - b_[1], a_[0] - b_[0]), 'level': round(P[i_tarn][2] - 1.8, 1), 'name': 'Étang des Gorges'}
+    roads = [('Pont des Gorges', 'tertiary', 'asphalt', pont, [(0.25, 0.75, 'bridge', 'Pont des Gorges')]),
+             ('Chemin de la Rive', 'tertiary', 'asphalt', pts, [])]
+    return roads, mid, tarn, {'pont': tuple(P[i_pont]), 'join': tuple(P[i_join]), 'rive_s': pont[1]}
+
+
+ROUTE_B_ROADS, BRUMETTE, ETANG, ROUTE_B_J = _route_b()
+ROADS += ROUTE_B_ROADS

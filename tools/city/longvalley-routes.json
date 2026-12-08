@@ -1344,6 +1344,69 @@
     ]
    },
    "open": true
+  },
+  {
+   "id": "lv-tour-gorges",
+   "name": "Tour des Gorges",
+   "tags": [
+    "flat",
+    "gorge",
+    "lake",
+    "out-and-back"
+   ],
+   "note": "The plateau's flat loop: from the lake down the Gorge road past the Étang des Gorges to the Pont des Gorges, across, and back up the far bank on Chemin de la Rive beside the stream, rejoining the Gorge road below the lake for the sprint to the shore",
+   "way": [
+    {
+     "near": [
+      44.3325674,
+      -3.3604259
+     ]
+    },
+    {
+     "near": [
+      44.2817232,
+      -3.4070677
+     ],
+     "prefer": [
+      "Route des Gorges"
+     ]
+    },
+    {
+     "near": [
+      44.3275451,
+      -3.363162
+     ],
+     "prefer": [
+      "Pont des Gorges",
+      "Chemin de la Rive"
+     ],
+     "avoid": [
+      "Route des Gorges"
+     ]
+    },
+    {
+     "near": [
+      44.3325674,
+      -3.3604259
+     ],
+     "prefer": [
+      "Route des Gorges"
+     ]
+    }
+   ],
+   "outAndBack": true,
+   "sprint": {
+    "near": [
+     44.3325674,
+     -3.3604259
+    ],
+    "beforeM": 0,
+    "name": "Lac des Brumes",
+    "lengths": [
+     1000,
+     300
+    ]
+   }
   }
  ]
 }

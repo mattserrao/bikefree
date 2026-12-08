@@ -21,7 +21,7 @@
    "lake"
   ],
   "note": "The loop without the high country: up the canal, through the orchards and the forest to the lake, then down the Lakeshore Gorge to the vineyards and home along the cliffs",
-  "lengthM": 33600,
+  "lengthM": 33590,
   "climbM": 520
  },
  {
@@ -45,8 +45,8 @@
    "views"
   ],
   "note": "The climber's ride: from the lake up the Wall's 21 hairpins, across the Sky Bridges, down the vineyards to the gorge road and back up it to the lake",
-  "lengthM": 27410,
-  "climbM": 657
+  "lengthM": 27400,
+  "climbM": 658
  },
  {
   "id": "lv-headland",
@@ -189,5 +189,18 @@
   "note": "From the Kerbrume line out to Île de Braise over the viaduct, along the island's east shore, then up the cone on a steady spiral to the crater's edge and once round the crest above the lava lake to the finish",
   "lengthM": 11050,
   "climbM": 249
+ },
+ {
+  "id": "lv-tour-gorges",
+  "name": "Tour des Gorges",
+  "tags": [
+   "flat",
+   "gorge",
+   "lake",
+   "out-and-back"
+  ],
+  "note": "The plateau's flat loop: from the lake down the Gorge road past the Étang des Gorges to the Pont des Gorges, across, and back up the far bank on Chemin de la Rive beside the stream, rejoining the Gorge road below the lake for the sprint to the shore",
+  "lengthM": 13840,
+  "climbM": 93
  }
 ]
