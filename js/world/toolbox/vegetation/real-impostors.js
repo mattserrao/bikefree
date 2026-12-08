@@ -9,6 +9,7 @@
 //   const mesh = imp.mesh(capacity)          an instanced mesh: mesh.setTree(i, entry, x, y, z, rot, s); mesh.count = n
 //   imp.light(sunDir, sunColor, skyColor, groundColor)   each frame (or when the light changes)
 import * as THREE from '../../../../vendor/three.js';
+import { anchor } from '../core/shader-patch.js';
 import { REAL_FOLIAGE, REAL_LOD, LOD_GLSL, DITHER_GLSL, realTreeTextures } from './real-trees.js';
 
 const K = 2, PAD = [1.04, .03];   // (elevations crowded toward the horizon; the frames' padding)
@@ -167,7 +168,7 @@ export function bakeRealImpostors(renderer, kit, { tier = 'balanced' } = {}) {
   // frames' coverage; cast once the tree is past half its dissolve (the full model casts before that)
   const depthMaterial = new THREE.ShaderMaterial({
     uniforms: material.uniforms,
-    vertexShader: material.vertexShader.replace('#include <fog_pars_vertex>', '').replace('#include <fog_vertex>', ''),
+    vertexShader: material.vertexShader.replace(anchor('#include <fog_pars_vertex>'), '').replace(anchor('#include <fog_vertex>'), ''),
     fragmentShader: `#include <packing>
       uniform sampler2D uAlb; uniform vec2 uAtlas;
       varying vec4 vF0; varying vec4 vF1; varying vec4 vF2; varying vec2 vCell; varying vec3 vW; varying float vRtFade;

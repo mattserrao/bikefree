@@ -293,7 +293,7 @@ export const REAL_FOLIAGE = { uTrans: { value: .55 }, uLeafK: { value: 1 } };
 export const REAL_LOD = { uSwap: { value: 0 }, uBand: { value: 14 }, uView: { value: new THREE.Vector3() } };
 export const LOD_GLSL = /* glsl */`
   uniform float uSwap; uniform float uBand; uniform vec3 uView;
-  float rtJ(vec2 p) { vec2 q = floor(p * 4. + .5); return fract(sin(dot(q, vec2(12.9898, 78.233))) * 43758.5453); }
+  float rtJ(vec2 p) { vec2 q = floor(p * 4. + .5); vec3 p3 = fract(vec3(q.xyx) * .1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }   // (the tree engine's position hash)
   float rtFade(vec3 o) { if (uSwap <= 0.) return 0.; float d = length(o.xz - uView.xz), d0 = uSwap * (.85 + .3 * rtJ(o.xz)); return clamp((d - d0) / uBand, 0., 1.); }`;
 export const DITHER_GLSL = 'float rtDither() { return fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))); }';
 export const REAL_WIND = { uTime: { value: 0 }, uWind: { value: new THREE.Vector3(1, 0, .3).normalize() }, uGust: { value: .5 } };
