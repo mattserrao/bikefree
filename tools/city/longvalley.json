@@ -217,11 +217,11 @@
   },
   "moor": {
    "c": [
-    44.3036186,
-    -3.4202971
+    44.3031663,
+    -3.4290833
    ],
-   "a": 2900.0,
-   "b": 2350.0,
+   "a": 2150.0,
+   "b": 2450.0,
    "rot": 0.0,
    "note": "Landes des Brumes (7 Dec; tools/longvalley/moor.py): the ground shader's heather, gorse, bracken and bog; open ground (graph-world moorAt)"
   }

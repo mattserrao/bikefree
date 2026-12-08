@@ -187,8 +187,10 @@ def landforms():
     # the pillar basin's floor (away from the fins the road runs on)
     basin = poly_mask(LY.BASIN)
     rm = np.zeros((NY, NX), bool); rl = np.full((NY, NX), -1, np.int64)
-    ri = np.clip(np.round((S[:, 0] - X0) / CELL).astype(int), 0, NX - 1); rj = np.clip(np.round((S[:, 1] - Y0) / CELL).astype(int), 0, NY - 1)
-    rm[rj, ri] = True; rl[rj, ri] = np.arange(len(S))
+    # (the hills rise away from the map's own roads — not from the expansion's: they're laid on the ground as it is)
+    keep_ = S[:, 7] == 0
+    ri = np.clip(np.round((S[keep_, 0] - X0) / CELL).astype(int), 0, NX - 1); rj = np.clip(np.round((S[keep_, 1] - Y0) / CELL).astype(int), 0, NY - 1)
+    rm[rj, ri] = True; rl[rj, ri] = np.arange(len(S))[keep_]
     droad, rind = ndimage.distance_transform_edt(~rm, return_indices=True)
     droad = droad * CELL
     near_k = rl[rind[0], rind[1]]

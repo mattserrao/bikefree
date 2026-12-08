@@ -92,12 +92,12 @@ const MOOR_GLSL = `
             float m1 = gwN(vGW.xz * .011 + 41.), m2 = gwN(vGW.xz * .05 + 3.), m3 = gwN(vGW.xz * .4 + 7.);
             vec3 heather = pow(mix(vec3(.36, .24, .34), vec3(.46, .30, .40), m3), vec3(2.2));
             vec3 rust = pow(vec3(.42, .30, .22) + .05 * m3, vec3(2.2));
-            vec3 gorse = pow(mix(vec3(.62, .55, .18), vec3(.70, .62, .22), m3), vec3(2.2));
+            vec3 gorse = pow(mix(vec3(.50, .47, .20), vec3(.58, .52, .22), m3), vec3(2.2));
             vec3 bracken = pow(vec3(.45, .34, .20) + .04 * m3, vec3(2.2));
             vec3 bog = pow(vec3(.30, .38, .22) + .04 * m3, vec3(2.2));
             vec3 c = mix(heather, rust, smoothstep(.45, .7, m1));
             c = mix(c, bracken, smoothstep(.6, .75, m2) * .8);
-            c = mix(c, gorse, smoothstep(.78, .86, gwN(vGW.xz * .03 + 17.)) * .9);
+            c = mix(c, gorse, smoothstep(.8, .9, gwN(vGW.xz * .08 + 17.)) * smoothstep(.4, .6, gwN(vGW.xz * .011 + 5.)) * .6);   // (small clumps, in some parts of the moor only)
             c = mix(c, bog, smoothstep(.7, .85, gwN(vGW.xz * .02 + 29.)) * .7);
             float w = inM * smoothstep(.0, .3, vLandW + .3) * .85;
             diffuseColor.rgb = mix(diffuseColor.rgb, c, w);
