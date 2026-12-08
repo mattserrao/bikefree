@@ -301,17 +301,20 @@ export function islandModels(ctx) {
         const c = local(l.spring[0], l.spring[1]), g = H(c.x, c.z) ?? 10;
         for (let k = 0; k < 26; k++) { const a = rand() * TAU, r = rand(); steam.push([c.x + Math.cos(a) * r * l.spring[2] * .8, g + .6, c.z + Math.sin(a) * r * l.spring[3] * .8, rand(), 6 + rand() * 3, 7, 3.5 + rand() * 2]); }
         for (let k = 0; k < 7; k++) { const a = k * TAU / 7 + rand() * .4, r = .55 + rand() * .2; bathers.push({ x: c.x + Math.cos(a) * l.spring[2] * r, y: g - .75, z: c.z + Math.sin(a) * l.spring[3] * r, yaw: a + Math.PI }); }
+        let level = g;
         // its water: a disc on the ground's own heights, milky turquoise, steaming
         { const a0 = l.spring[2], b0 = l.spring[3], P = [], I = [], NR = 6, NA = 28;
           P.push(c.x, g - .25, c.z);
           for (let r = 1; r <= NR; r++) for (let k = 0; k < NA; k++) { const t = k * TAU / NA, x = c.x + Math.cos(t) * a0 * r / NR, z = c.z + Math.sin(t) * b0 * r / NR; P.push(x, (H(x, z) ?? g) + .12, z); }
           for (let k = 0; k < NA; k++) I.push(0, 1 + (k + 1) % NA, 1 + k);
           for (let r = 1; r < NR; r++) for (let k = 0; k < NA; k++) { const a = 1 + (r - 1) * NA + k, b = 1 + (r - 1) * NA + (k + 1) % NA, c2 = a + NA, d2 = b + NA; I.push(a, b, c2, b, d2, c2); }
-          for (let i = 1; i < P.length / 3; i++) P[i * 3 + 1] = Math.min(P[i * 3 + 1], g + .15);   // (level: no water up the banks)
+          // (level, one surface: the basin's highest ground under it + a little; the outer ring tucked under the rim)
+          let lv = -1e9; for (let i = 1; i < P.length / 3 - NA; i++) lv = Math.max(lv, P[i * 3 + 1]); lv += .05; level = lv;
+          for (let i = 0; i < P.length / 3; i++) P[i * 3 + 1] = i >= P.length / 3 - NA ? Math.min(lv, P[i * 3 + 1] - .3) : lv;
           const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); gg.setIndex(I); gg.computeVertexNormals();
           const wm = new THREE.Mesh(host.own(gg), host.own(new THREE.MeshStandardMaterial({ color: '#5fb7b0', roughness: .12, metalness: 0, transparent: true, opacity: .88 }))); wm.name = 'Source de Braise water'; host.group.add(wm); }
         // its rim: a ring of dressed basalt round the basin
-        for (let k = 0; k < 28; k++) { const a = k * TAU / 28, x = c.x + Math.cos(a) * (l.spring[2] + .8), z = c.z + Math.sin(a) * (l.spring[3] + .8), gg = H(x, z) ?? g; S.color(k % 2 ? '#3a3633' : '#454039'); S.box(x, gg - .3, z, 3.6, .75, 1.1, -a + Math.PI / 2); }
+        for (let k = 0; k < 28; k++) { const a = k * TAU / 28, x = c.x + Math.cos(a) * (l.spring[2] + .8), z = c.z + Math.sin(a) * (l.spring[3] + .8), gg = H(x, z) ?? g, top = Math.max(gg + .45, level + .35), bot = gg - .3; S.color(k % 2 ? '#3a3633' : '#454039'); S.box(x, (top + bot) / 2, z, 3.6, top - bot, 1.1, -a + Math.PI / 2); }
       }
 
       // race day on the Montée du Cratère

@@ -53,7 +53,7 @@ const VOLC_GLSL = `
         {
           vec2 vd = vGW.xz - uVolc.xy;
           float vr = length(vec2(dot(vd, uVolcAx.xy), dot(vd, uVolcAx.zw)) / uVolc.zw);
-          float inI = 1. - smoothstep(.985, 1.02, vr);
+          float inI = 1. - smoothstep(1.05, 1.12, vr);   // (on past the shore: the 24 m land cells' pale sand must not show at the waterline)
           if (inI > 0.) {
             vec2 cd = vGW.xz - uCone.xy; float rc = length(cd), ang = atan(cd.y, cd.x);
             float n1 = gwN(vGW.xz * .018), n2 = gwN(vGW.xz * .13 + 3.), n3 = gwN(vGW.xz * .6 + 9.);

@@ -67,8 +67,10 @@ export function gorgeModels(ctx) {
           const a = st[Math.max(0, i - 1)], b = st[Math.min(st.length - 1, i + 1)], dx = b.x - a.x, dz = b.z - a.z, dl = Math.hypot(dx, dz) || 1, nx = -dz / dl, nz = dx / dl;
           const g = H(c.x, c.z) ?? 0, yaw = Math.atan2(-dz, dx);
           for (let j = -3; j <= 3; j++) boulder(c.x + nx * j * 1.7, c.z + nz * j * 1.7, .9 + hash(k * 9 + j) * .5, 500 + k * 10 + j);
-          S.color('#eef3f4'); S.box(c.x + dx / dl * 1.1, g - .2, c.z + dz / dl * 1.1, 1.6, .35, 5.5, yaw);
-          S.color('#dfe9ec'); S.box(c.x + dx / dl * 2.4, g - .5, c.z + dz / dl * 2.4, 1.8, .25, 6.2, yaw);
+          // (the white water at the water's own level, just under the banks' tops: the bed's height put it under the stream, and 6 m wide it ran up the banks)
+          const bank = Math.min(H(c.x + nx * 3.4, c.z + nz * 3.4) ?? g, H(c.x - nx * 3.4, c.z - nz * 3.4) ?? g), wl = Math.max(g + .3, bank - .5);
+          S.color('#eef3f4'); S.box(c.x + dx / dl * 1.1, wl + .05, c.z + dz / dl * 1.1, 1.6, .3, 4.6, yaw);
+          S.color('#dfe9ec'); S.box(c.x + dx / dl * 2.4, wl - .25, c.z + dz / dl * 2.4, 1.8, .22, 4.8, yaw);
         });
       });
       // reeds and rushes round the tarn: clumps of blades at its edge

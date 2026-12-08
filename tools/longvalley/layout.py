@@ -430,10 +430,10 @@ def _gorge_places():
     i = len(BRUMETTE) * 3 // 10   # (the stream's line runs from the Pont north: the mill ~30 % up it)
     (x, y, _), (x2, y2, _) = BRUMETTE[i], BRUMETTE[i + 1]
     dx, dy = x2 - x, y2 - y; L = math.hypot(dx, dy) or 1; nx, ny = -dy / L, dx / L
-    mill = (x + nx * 14, y + ny * 14, math.atan2(dy, dx))
+    mill = (x + nx * 10.5, y + ny * 10.5, math.atan2(dy, dx))   # (8 m deep: clear of the Route des Gorges' verge)
     tx, ty = ETANG['c']; a = ETANG['ang']
     hut = (tx + math.cos(a) * (ETANG['a'] + 26), ty + math.sin(a) * (ETANG['a'] + 26), a)
-    return mill, hut, (x + nx * 6, y + ny * 6, math.atan2(dy, dx))
+    return mill, hut, (x + nx * 1.9, y + ny * 1.9, math.atan2(dy, dx))   # (the wheel in the channel, against the mill's bank)
 
 
 GORGE_MILL, GORGE_HUT, GORGE_WHEEL = _gorge_places()

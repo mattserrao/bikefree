@@ -213,7 +213,7 @@ export function moorModels(ctx) {
       if (bogs.length) { const wm = host.own(new THREE.MeshStandardMaterial({ color: '#2b2a22', roughness: .08, metalness: 0 })); for (const g of bogs) { const m = new THREE.Mesh(host.own(g), wm); m.name = 'Moor bog pool'; host.group.add(m); } }
       if (mists.length) {
         const mat = host.own(mistMaterial(uTime));
-        for (const m0 of mists) { const g = new THREE.PlaneGeometry(m0.r * 2, m0.r * 2); g.rotateX(-Math.PI / 2); const m = new THREE.Mesh(host.own(g), mat); m.position.set(m0.x, m0.y, m0.z); m.name = 'Moor mist'; m.renderOrder = 2; host.group.add(m); }
+        for (const m0 of mists) { const g = new THREE.PlaneGeometry(m0.r * 2, m0.r * 2, 20, 20); g.rotateX(-Math.PI / 2); { const pa = g.attributes.position; for (let i = 0; i < pa.count; i++) { const h = H(m0.x + pa.getX(i), m0.z + pa.getZ(i)); pa.setY(i, (h ?? m0.y - 2.2) + 2.2 - m0.y); } }  /* (draped on the ground: a flat sheet cut the hollow's sides in hard lines) */ const m = new THREE.Mesh(host.own(g), mat); m.position.set(m0.x, m0.y, m0.z); m.name = 'Moor mist'; m.renderOrder = 2; host.group.add(m); }
       }
     },
   };
