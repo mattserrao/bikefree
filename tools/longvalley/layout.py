@@ -432,7 +432,8 @@ def _gorge_places():
     dx, dy = x2 - x, y2 - y; L = math.hypot(dx, dy) or 1; nx, ny = -dy / L, dx / L
     mill = (x + nx * 10.5, y + ny * 10.5, math.atan2(dy, dx))   # (8 m deep: clear of the Route des Gorges' verge)
     tx, ty = ETANG['c']; a = ETANG['ang']
-    hut = (tx + math.cos(a) * (ETANG['a'] + 26), ty + math.sin(a) * (ETANG['a'] + 26), a)
+    b = a + math.pi / 2   # ([8 Dec] on the tarn's flank, clear of la Brumette's inflow at its end)
+    hut = (tx + math.cos(b) * (ETANG['b'] + 24), ty + math.sin(b) * (ETANG['b'] + 24), a)
     return mill, hut, (x + nx * 1.9, y + ny * 1.9, math.atan2(dy, dx))   # (the wheel in the channel, against the mill's bank)
 
 

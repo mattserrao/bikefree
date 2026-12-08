@@ -134,7 +134,7 @@ function birdMaterial(uTime) {
         vec4 mv = modelViewMatrix * vec4(p, 1.);
         gl_Position = projectionMatrix * mv;
         vFlap = sin(uTime * 7. + aSeed.x * 11.) * step(.6, fract(uTime * .07 + aSeed.x));
-        gl_PointSize = aSeed.w * 900. / max(-mv.z, 1.);
+        gl_PointSize = aSeed.w * 1400. / max(-mv.z, 1.);
       }`,
     fragmentShader: `
       varying float vFlap;
@@ -358,7 +358,7 @@ export function islandModels(ctx) {
         let cx = 0, cz = 0; for (const p of R0) { cx += p.x / n0; cz += p.z / n0; }
         const ring = []; for (let i = 0; i < n0; i++) { const a = R0[i], b = R0[(i + 1) % n0]; for (let k = 0; k < 4; k++) ring.push({ x: a.x + (b.x - a.x) * k / 4, z: a.z + (b.z - a.z) * k / 4 }); }
         const P = [], I = [], m = ring.length;
-        for (const p of ring) for (const f of [.935, .968]) P.push(cx + (p.x - cx) * f, .06, cz + (p.z - cz) * f);
+        for (const p of ring) for (const f of [.935, .968]) P.push(cx + (p.x - cx) * f, .39, cz + (p.z - cz) * f);   /* (the sea's surface: its level + 0.35) */
         for (let i = 0; i < m; i++) { const a = i * 2, b = ((i + 1) % m) * 2; I.push(a, b, a + 1, b, b + 1, a + 1); }
         const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); gg.setIndex(I); gg.computeVertexNormals();
         const sm = new THREE.Mesh(host.own(gg), host.own(new THREE.MeshStandardMaterial({ color: '#1c1a19', roughness: .3, metalness: 0, side: THREE.DoubleSide })));
@@ -370,7 +370,7 @@ export function islandModels(ctx) {
         let cx = 0, cz = 0; for (const p of R0) { cx += p.x / n0; cz += p.z / n0; }
         const ring = []; for (let i = 0; i < n0; i++) { const a = R0[i], b = R0[(i + 1) % n0]; for (let k = 0; k < 4; k++) ring.push({ x: a.x + (b.x - a.x) * k / 4, z: a.z + (b.z - a.z) * k / 4 }); }
         const P = [], UV = [], I = [], m = ring.length, F = [.958, .972, .99, 1.015];
-        ring.forEach((p, i) => F.forEach((f, j) => { P.push(cx + (p.x - cx) * f, .09, cz + (p.z - cz) * f); UV.push(i / 8, j / (F.length - 1)); }));
+        ring.forEach((p, i) => F.forEach((f, j) => { P.push(cx + (p.x - cx) * f, .42, cz + (p.z - cz) * f); UV.push(i / 8, j / (F.length - 1)); }));
         for (let i = 0; i < m; i++) for (let j = 0; j < F.length - 1; j++) { const a = i * F.length + j, b = ((i + 1) % m) * F.length + j; I.push(a, b, a + 1, b, b + 1, a + 1); }
         const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); gg.setAttribute('uv', new THREE.Float32BufferAttribute(UV, 2)); gg.setIndex(I);
         const sm = new THREE.Mesh(host.own(gg), host.own(surfMaterial(host.uniforms?.uTime || { value: 0 }))); sm.material.side = THREE.DoubleSide;
