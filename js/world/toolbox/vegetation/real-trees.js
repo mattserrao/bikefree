@@ -285,6 +285,17 @@ function textures() {
 /** [tree-lab] The foliage's light, shared: translucency (the sun through the leaves; a warm low sun on a map wants less),
  *  and the leaves' brightness (a map's lighting may want the trees a little darker or lighter than the lab's). */
 export const REAL_FOLIAGE = { uTrans: { value: .55 }, uLeafK: { value: 1 } };
+/**
+ * [tree-lab] The near/far swap's dissolve (LodForest): past ~uSwap m (each tree at its own distance, ±15 %) a tree's full
+ * model dissolves into its impostor over uBand m — both drawn in the band with complementary screen-door dithers, so
+ * no pop. Measured from uView (the riding camera, also in the shadow pass, where cameraPosition is the light). uSwap 0: off.
+ */
+export const REAL_LOD = { uSwap: { value: 0 }, uBand: { value: 14 }, uView: { value: new THREE.Vector3() } };
+export const LOD_GLSL = /* glsl */`
+  uniform float uSwap; uniform float uBand; uniform vec3 uView;
+  float rtJ(vec2 p) { vec2 q = floor(p * 4. + .5); return fract(sin(dot(q, vec2(12.9898, 78.233))) * 43758.5453); }
+  float rtFade(vec3 o) { if (uSwap <= 0.) return 0.; float d = length(o.xz - uView.xz), d0 = uSwap * (.85 + .3 * rtJ(o.xz)); return clamp((d - d0) / uBand, 0., 1.); }`;
+export const DITHER_GLSL = 'float rtDither() { return fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))); }';
 export const REAL_WIND = { uTime: { value: 0 }, uWind: { value: new THREE.Vector3(1, 0, .3).normalize() }, uGust: { value: .5 } };
 const WIND_VS = /* glsl */`
   attribute vec3 aWind; uniform float uTime; uniform vec3 uWind; uniform float uGust;
@@ -298,22 +309,27 @@ const WIND_VS = /* glsl */`
     d += vec3(sin(uTime * 7.3 + aWind.x * 9. + p.y), sin(uTime * 8.1 + aWind.x * 7.), cos(uTime * 6.7 + aWind.x * 11.)) * aWind.z * .035 * g;
     return d;
   }`;
-function windPatch(shader, instanced) {
-  Object.assign(shader.uniforms, REAL_WIND);
-  shader.vertexShader = shader.vertexShader.replace(anchor('#include <common>'), `#include <common>\n${WIND_VS}`)
+function windPatch(shader, instanced, fade = 0) {
+  Object.assign(shader.uniforms, REAL_WIND, REAL_LOD);
+  shader.vertexShader = shader.vertexShader.replace(anchor('#include <common>'), `#include <common>\n${WIND_VS}\n${LOD_GLSL}\nvarying float vRtFade;`)
     .replace(anchor('#include <begin_vertex>'), `#include <begin_vertex>
       {
         ${instanced ? 'vec3 rtO = (instanceMatrix * vec4(0., 0., 0., 1.)).xyz;' : 'vec3 rtO = (modelMatrix * vec4(0., 0., 0., 1.)).xyz;'}
         transformed += rtWind(transformed, rtO);
+        vRtFade = ${instanced ? 'rtFade(rtO)' : '0.'};
       }`);
+  // (fade 1: the colour pass dissolves by the screen-door dither, the impostor's the complement; fade 2: the shadow
+  //  pass casts the near tree's shadow until half way through the band, the impostor's after)
+  if (fade) shader.fragmentShader = shader.fragmentShader.replace(anchor('#include <common>'), `#include <common>\nvarying float vRtFade;\n${DITHER_GLSL}`)
+    .replace(anchor('#include <clipping_planes_fragment>'), `#include <clipping_planes_fragment>\n${fade === 2 ? 'if (vRtFade >= .5) discard;' : 'if (vRtFade > rtDither()) discard;'}`);
 }
 
 /** Bark: the CC0 scan and its normal map, tiled along the limbs. */
 export function barkMaterial(kind, { instanced = false } = {}) {
   const T = textures().bark[kind];
   const m = new THREE.MeshStandardMaterial({ map: T.map, normalMap: T.n, normalScale: new THREE.Vector2(1.2, 1.2), roughness: .92, vertexColors: true });
-  m.onBeforeCompile = (s) => windPatch(s, instanced);
-  m.customProgramCacheKey = () => `rt-bark-${instanced ? 'i' : ''}`;
+  m.onBeforeCompile = (s) => windPatch(s, instanced, instanced ? 1 : 0);
+  m.customProgramCacheKey = () => `rt-bark-2-${instanced ? 'i' : ''}`;
   return m;
 }
 
@@ -327,7 +343,7 @@ export function foliageMaterial({ instanced = false, a2c = true, translucency = 
   const m = new THREE.MeshStandardMaterial({ map: T.foliage, normalMap: T.foliageN, side: THREE.DoubleSide, alphaTest: .42, alphaToCoverage: a2c, vertexColors: true, roughness: .78 });
   void translucency;
   m.onBeforeCompile = (s) => {
-    windPatch(s, instanced);
+    windPatch(s, instanced, instanced ? 1 : 0);
     s.uniforms.uTrans = REAL_FOLIAGE.uTrans; s.uniforms.uLeafK = REAL_FOLIAGE.uLeafK;
     s.fragmentShader = s.fragmentShader.replace(anchor('#include <common>'), '#include <common>\nuniform float uTrans; uniform float uLeafK;')
       .replace(anchor('#include <normal_fragment_maps>'), `#include <normal_fragment_maps>
@@ -348,14 +364,14 @@ export function foliageMaterial({ instanced = false, a2c = true, translucency = 
         }
         #include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => `rt-foliage-${instanced ? 'i' : ''}-${a2c ? 1 : 0}`;
+  m.customProgramCacheKey = () => `rt-foliage-2-${instanced ? 'i' : ''}-${a2c ? 1 : 0}`;
   return m;
 }
 /** The foliage's shadow: cut by the cards' alpha (and swaying with them). */
 export function foliageDepthMaterial({ instanced = false } = {}) {
   const m = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: textures().foliage, alphaTest: .42, side: THREE.DoubleSide });
-  m.onBeforeCompile = (s) => windPatch(s, instanced);
-  m.customProgramCacheKey = () => `rt-foliage-depth-${instanced ? 'i' : ''}`;
+  m.onBeforeCompile = (s) => windPatch(s, instanced, instanced ? 2 : 0);
+  m.customProgramCacheKey = () => `rt-foliage-depth-2-${instanced ? 'i' : ''}`;
   return m;
 }
 

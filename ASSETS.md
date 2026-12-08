@@ -683,8 +683,8 @@ Map-owned modules (built for one map; their pieces are still usable through thei
 | `vegetation/old-growth.js` | `GRASS_FADE` `OldGrowth` | Toolbox vegetation: an old-growth hero area — the Camillus Forest Unique Area on CNY first (user, 24 Nov 2026: |
 | `vegetation/park-planting.js` | `planParkPlanting` | Park planting along the ways (user, 25 Nov 2026 — the Zwift reference, Central Park Loop): two passes a map turns on |
 | `vegetation/planting.js` | `PLANNERS` `treeRecord` `recordsFromMatrices` `plantTile` | Toolbox vegetation: the planting API — the one way a planner hands trees to the tree engine (user, 24 Nov 2026: |
-| `vegetation/real-impostors.js` | `bakeRealImpostors` | Toolbox vegetation: the realistic trees' far version (tree-lab-test, 8 Dec 2026): each species' shapes photographed |
-| `vegetation/real-trees.js` | `SPECIES` `realTreeTextures` `realTreeTexturesReady` `REAL_FOLIAGE` `REAL_WIND` `barkMaterial` … | Toolbox vegetation: realistic trees (tree-lab-test, 8 Dec 2026 — user: "towards realism"; CC0 sources OK; first |
+| `vegetation/real-impostors.js` | `TIERS` `bakeRealImpostors` | Toolbox vegetation: the realistic trees' far version (tree-lab-test, 8 Dec 2026): each species' shapes photographed |
+| `vegetation/real-trees.js` | `SPECIES` `realTreeTextures` `realTreeTexturesReady` `REAL_FOLIAGE` `REAL_LOD` `LOD_GLSL` … | Toolbox vegetation: realistic trees (tree-lab-test, 8 Dec 2026 — user: "towards realism"; CC0 sources OK; first |
 | `vegetation/route-woods.js` | `RouteWoods` | Toolbox vegetation: route woods — the broadleaf woods along a route scene's park and forest paths, planted from the |
 | `vegetation/town-trees.js` | `TownTrees` | Toolbox vegetation: town trees as grown models — a city scene's street, park and yard trees handed to the tree |
 | `vegetation/tree-cards.js` | `makeTreeCards` | Toolbox: far tree cards — the flat, camera-facing silhouettes that carry a forest out past the real trees |

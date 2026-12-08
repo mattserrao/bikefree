@@ -5,11 +5,11 @@
 // the three frames nearest the view and is LIT LIVE with the same light model as the near foliage (sun with wrap, sky,
 // translucency, crown occlusion) — so the swap from near to far is a change of detail, not of colour.
 //
-//   const imp = bakeRealImpostors(renderer, kit, { N: 5, cell: 112 })
+//   const imp = bakeRealImpostors(renderer, kit, { tier: 'balanced' })   tiers: TIERS below (cell size, frames, shapes)
 //   const mesh = imp.mesh(capacity)          an instanced mesh: mesh.setTree(i, entry, x, y, z, rot, s); mesh.count = n
 //   imp.light(sunDir, sunColor, skyColor, groundColor)   each frame (or when the light changes)
 import * as THREE from '../../../../vendor/three.js';
-import { REAL_FOLIAGE, realTreeTextures } from './real-trees.js';
+import { REAL_FOLIAGE, REAL_LOD, LOD_GLSL, DITHER_GLSL, realTreeTextures } from './real-trees.js';
 
 const K = 2, PAD = [1.04, .03];   // (elevations crowded toward the horizon; the frames' padding)
 function octDir(i, j, N) {
@@ -25,17 +25,29 @@ const OCT = (N) => /* glsl */`
   vec4 octFrame(vec2 f, vec3 P, float hs, float ts) { vec3 d = octDir(f), r, u; octBasis(d, r, u); vec2 vv = octV(d, hs, ts); return vec4(f, dot(P, r) / (2. * hs * ${PAD[0].toFixed(3)}) + .5, (dot(P, u) - vv.x) / (vv.y - vv.x)); }`;
 
 /** Bake every species' shapes. Returns { entries: Map('name:v' → row), mesh(capacity), light(…), dispose() }. */
-export function bakeRealImpostors(renderer, kit, { N = 5, cell = 112 } = {}) {
+/**
+ * [tree-lab] Per quality tier: N (frames N × N), the cell (px), and how many of each species' shapes get their own far
+ * version (the rest borrow the first's). Memory: the colour atlas at full size and the normals at half, both mipmapped,
+ * no multisampled copies kept (each tree is photographed through a small multisampled target and copied in).
+ */
+export const TIERS = { light: { N: 4, cell: 64, shapes: 1 }, balanced: { N: 5, cell: 104, shapes: 3 }, high: { N: 5, cell: 128, shapes: 3 } };
+export function bakeRealImpostors(renderer, kit, { tier = 'balanced' } = {}) {
+  const { N, cell, shapes } = TIERS[tier] || TIERS.balanced;
   const list = [];
   for (const [name, sp] of Object.entries(kit.species)) sp.variants.forEach((t, v) => {
+    if (v >= shapes) return;
     const box = new THREE.Box3(); for (const g of [t.wood, t.leaves]) { g.computeBoundingBox(); box.union(g.boundingBox); }
     list.push({ key: `${name}:${v}`, t, bark: sp.bark, half: Math.max(-box.min.x, box.max.x, -box.min.z, box.max.z) * 1.02, top: box.max.y * 1.01 });
   });
   const cols = Math.ceil(Math.sqrt(list.length)), rows = Math.ceil(list.length / cols), BW = N * cell;
   const W = cols * BW, H = rows * BW;
-  const mk = () => { const t = new THREE.WebGLRenderTarget(W, H, { generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, samples: 4 }); return t; };
-  const albedo = mk(), normal = mk();
-  albedo.texture.colorSpace = THREE.SRGBColorSpace;
+  const mk = (w, h, srgb) => { const t = new THREE.WebGLRenderTarget(w, h, { generateMipmaps: false, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false }); if (srgb) t.texture.colorSpace = THREE.SRGBColorSpace; return t; };
+  const albedo = mk(W, H, true), normal = mk(W >> 1, H >> 1, false);
+  // (one block at a time through a small multisampled target — smooth leaf edges — then copied into the atlas)
+  const blockRT = (srgb) => { const t = new THREE.WebGLRenderTarget(BW, BW, { samples: 4 }); if (srgb) t.texture.colorSpace = THREE.SRGBColorSpace; return t; };
+  const copyMat = new THREE.ShaderMaterial({ uniforms: { t: { value: null } }, depthTest: false, depthWrite: false, blending: THREE.NoBlending,
+    vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }', fragmentShader: 'uniform sampler2D t; varying vec2 vUv; void main() { gl_FragColor = texture2D(t, vUv); }' });
+  const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), copyMat); quad.frustumCulled = false; const qScene = new THREE.Scene(); qScene.add(quad); const qCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   // the bake materials: albedo (the textures and vertex colour, unlit) and object-space normal + the crown's occlusion
   const TX = realTreeTextures(), leafMap = TX.foliage, leafN = TX.foliageN, T = null;
   const VS = 'attribute vec3 color; varying vec3 vC; varying vec2 vUv; varying vec3 vN; void main() { vC = color; vUv = uv; vN = normalize(mat3(modelMatrix) * normal); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }';
@@ -51,24 +63,33 @@ export function bakeRealImpostors(renderer, kit, { N = 5, cell = 112 } = {}) {
   const r = renderer, prev = { t: r.getRenderTarget(), ac: r.autoClear, cc: r.getClearColor(new THREE.Color()), ca: r.getClearAlpha(), sc: r.getScissorTest() };
   const scene = new THREE.Scene(), cam = new THREE.OrthographicCamera(-1, 1, 1, -1, .1, 500);
   r.autoClear = false;
-  const pass = (target, matOf, clear) => {
-    r.setRenderTarget(target); r.setScissorTest(false); r.setClearColor(clear[0], clear[1]); r.clear(); r.setScissorTest(true);
+  const pass = (target, matOf, clear, srgb) => {
+    const rt = blockRT(srgb), sc = target.width / W;
     list.forEach((e, k) => {
       const bx = (k % cols) * BW, by = Math.floor(k / cols) * BW;
+      r.setRenderTarget(rt); r.setScissorTest(false); r.setViewport(0, 0, BW, BW); r.setClearColor(clear[0], clear[1]); r.clear(); r.setScissorTest(true);
       const meshes = [new THREE.Mesh(e.t.wood, matOf(TX.bark[e.bark].map, false)), new THREE.Mesh(e.t.leaves, matOf(leafMap, true))];
       for (const m of meshes) scene.add(m);
       for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
         const d = octDir(i, j, N), se = d.y, ce = Math.sqrt(Math.max(0, 1 - se * se));
         cam.left = -e.half * PAD[0]; cam.right = e.half * PAD[0]; cam.bottom = -e.half * se - e.top * PAD[1]; cam.top = e.top * ce + e.half * se + e.top * PAD[1];
         cam.position.copy(d).multiplyScalar(200); cam.up.set(0, d.y > .999 ? 0 : 1, d.y > .999 ? -1 : 0); cam.lookAt(0, 0, 0); cam.updateProjectionMatrix();
-        r.setViewport(bx + i * cell, by + j * cell, cell, cell); r.setScissor(bx + i * cell, by + j * cell, cell, cell);
+        r.setViewport(i * cell, j * cell, cell, cell); r.setScissor(i * cell, j * cell, cell, cell);
         r.render(scene, cam);
       }
       for (const m of meshes) { scene.remove(m); m.material.dispose(); }
+      // the block into its place in the atlas (resolved, scaled for the half-size normal atlas)
+      copyMat.uniforms.t.value = rt.texture;
+      // (the atlas's storage made with its mip levels on the first copy; the mips built after the last)
+      target.texture.generateMipmaps = k === 0 || k === list.length - 1;
+      r.setRenderTarget(target); r.setScissorTest(true);
+      r.setViewport(bx * sc, by * sc, BW * sc, BW * sc); r.setScissor(bx * sc, by * sc, BW * sc, BW * sc); r.render(qScene, qCam);
       e.rect = [bx / W, by / H, cell / W, cell / H];
     });
+    rt.dispose();
   };
-  pass(albedo, albedoMat, [0x000000, 0]); pass(normal, normalMat, [0x8080ff, 0]);
+  pass(albedo, albedoMat, [0x000000, 0], true); pass(normal, normalMat, [0x8080ff, 0], false);
+  quad.geometry.dispose(); copyMat.dispose();
   r.setScissorTest(prev.sc); r.autoClear = prev.ac; r.setClearColor(prev.cc, prev.ca); r.setRenderTarget(prev.t);
   const sz = new THREE.Vector2(); r.getSize(sz); r.setViewport(0, 0, sz.x, sz.y);
   void T;
@@ -78,18 +99,20 @@ export function bakeRealImpostors(renderer, kit, { N = 5, cell = 112 } = {}) {
   const U = {
     uAlb: { value: albedo.texture }, uNor: { value: normal.texture }, uRect: { value: rect }, uAtlas: { value: new THREE.Vector2(W, H) },
     uSun: { value: new THREE.Vector3(0, 1, 0) }, uSunC: { value: new THREE.Color(1, 1, 1) }, uSky: { value: new THREE.Color(.6, .7, .9) }, uGnd: { value: new THREE.Color(.3, .3, .2) },
-    uTrans: REAL_FOLIAGE.uTrans, uLeafK: REAL_FOLIAGE.uLeafK,
+    uTrans: REAL_FOLIAGE.uTrans, uLeafK: REAL_FOLIAGE.uLeafK, ...REAL_LOD,
   };
   const material = new THREE.ShaderMaterial({
     fog: true, uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, U]),
     vertexShader: /* glsl */`
       attribute vec4 iA; attribute vec3 iB;   // iA: x, y, z, rotation; iB: half width, height, row (scaled)
       uniform sampler2D uRect;
-      varying vec4 vF0; varying vec4 vF1; varying vec4 vF2; varying vec2 vCell; varying vec3 vW; varying vec2 vRot; varying vec3 vWP;
+      varying vec4 vF0; varying vec4 vF1; varying vec4 vF2; varying vec2 vCell; varying vec3 vW; varying vec2 vRot; varying vec3 vWP; varying float vRtFade;
       ${OCT(N)}
+      ${LOD_GLSL}
       #include <fog_pars_vertex>
       void main() {
         vec3 o = iA.xyz; float hs = iB.x, ts = iB.y;
+        vRtFade = uSwap > 0. ? rtFade(o) : 1.;   // ([tree-lab] the dissolve from the full model: 0 inside its band's start, 1 past it)
         vec3 tc = cameraPosition - (o + vec3(0., ts * .5, 0.)); tc /= max(length(tc), 1e-3);
         float cr = cos(iA.w), sr = sin(iA.w); vRot = vec2(cr, sr);
         vec3 vl = normalize(vec3(tc.x * cr - tc.z * sr, max(tc.y, 0.) + 1e-4, tc.x * sr + tc.z * cr));
@@ -106,7 +129,8 @@ export function bakeRealImpostors(renderer, kit, { N = 5, cell = 112 } = {}) {
       }`,
     fragmentShader: /* glsl */`
       uniform sampler2D uAlb, uNor; uniform vec2 uAtlas; uniform vec3 uSun, uSunC, uSky, uGnd; uniform float uTrans, uLeafK;
-      varying vec4 vF0; varying vec4 vF1; varying vec4 vF2; varying vec2 vCell; varying vec3 vW; varying vec2 vRot; varying vec3 vWP;
+      varying vec4 vF0; varying vec4 vF1; varying vec4 vF2; varying vec2 vCell; varying vec3 vW; varying vec2 vRot; varying vec3 vWP; varying float vRtFade;
+      ${DITHER_GLSL}
       #include <common>
       #include <fog_pars_fragment>
       vec2 cuv(vec4 F) { vec2 h = .5 / uAtlas / vCell; return F.xy + clamp(F.zw, h, 1. - h) * vCell; }
@@ -117,6 +141,7 @@ export function bakeRealImpostors(renderer, kit, { N = 5, cell = 112 } = {}) {
         vec4 c = textureGrad(uAlb, u0, gx, gy) * w.x + (w.y > .03 ? textureGrad(uAlb, u1, gx, gy) * w.y : vec4(0.)) + (w.z > .03 ? textureGrad(uAlb, u2, gx, gy) * w.z : vec4(0.));
         float cov = clamp((c.a - .5) / max(fwidth(c.a) * 1.5, 1e-4) + .5, 0., 1.);
         if (cov <= .02) discard;
+        if (vRtFade <= rtDither()) discard;   // (the complement of the full model's dissolve: real-trees.js windPatch)
         vec3 alb = c.rgb / max(c.a, .3);
         vec4 nn = textureGrad(uNor, w.x >= w.y && w.x >= w.z ? u0 : w.y >= w.z ? u1 : u2, gx, gy);
         vec3 n = normalize(nn.xyz * 2. - 1.);
@@ -136,23 +161,42 @@ export function bakeRealImpostors(renderer, kit, { N = 5, cell = 112 } = {}) {
       }`,
   });
   material.uniforms.uAlb.value = albedo.texture; material.uniforms.uNor.value = normal.texture; material.uniforms.uRect.value = rect;
-  material.uniforms.uTrans = REAL_FOLIAGE.uTrans; material.uniforms.uLeafK = REAL_FOLIAGE.uLeafK;
+  material.uniforms.uTrans = REAL_FOLIAGE.uTrans; material.uniforms.uLeafK = REAL_FOLIAGE.uLeafK; Object.assign(material.uniforms, REAL_LOD);
+  // [tree-lab] the far trees' shadows: the same card, turned to the light in the shadow pass (cameraPosition is the
+  // light's there, so the frames chosen are the ones seen from the sun: the crown's shape from above), cut by the
+  // frames' coverage; cast once the tree is past half its dissolve (the full model casts before that)
+  const depthMaterial = new THREE.ShaderMaterial({
+    uniforms: material.uniforms,
+    vertexShader: material.vertexShader.replace('#include <fog_pars_vertex>', '').replace('#include <fog_vertex>', ''),
+    fragmentShader: `#include <packing>
+      uniform sampler2D uAlb; uniform vec2 uAtlas;
+      varying vec4 vF0; varying vec4 vF1; varying vec4 vF2; varying vec2 vCell; varying vec3 vW; varying float vRtFade;
+      vec2 cuv(vec4 F) { vec2 h = .5 / uAtlas / vCell; return F.xy + clamp(F.zw, h, 1. - h) * vCell; }
+      float cin(vec4 F) { return step(0., F.z) * step(F.z, 1.) * step(0., F.w) * step(F.w, 1.); }
+      void main() {
+        if (vRtFade < .5) discard;
+        vec3 w = vW * vec3(cin(vF0), cin(vF1), cin(vF2)); w /= max(w.x + w.y + w.z, 1e-4);
+        float a = texture2D(uAlb, cuv(vF0)).a * w.x + texture2D(uAlb, cuv(vF1)).a * w.y + texture2D(uAlb, cuv(vF2)).a * w.z;
+        if (a < .5) discard;
+        gl_FragColor = packDepthToRGBA(gl_FragCoord.z);
+      }`,
+  });
   material.alphaToCoverage = true;
   const rows2 = new Map(list.map((e, k) => [e.key, { row: k, half: e.half, top: e.top }]));
   return {
-    entries: rows2, material, atlasMB: Math.round(W * H * 8 * 1.33 / 1e5) / 10,
+    entries: rows2, material, depthMaterial, atlasMB: Math.round((W * H * 4 + W * H) * 1.33 / 1e5) / 10, tier, N, cell,
     mesh(capacity) {
       const g = new THREE.InstancedBufferGeometry();
       g.setAttribute('position', new THREE.Float32BufferAttribute([-.5, 0, 0, .5, 0, 0, .5, 1, 0, -.5, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]);
       const A = new Float32Array(capacity * 4), B = new Float32Array(capacity * 3);
       g.setAttribute('iA', new THREE.InstancedBufferAttribute(A, 4)); g.setAttribute('iB', new THREE.InstancedBufferAttribute(B, 3));
       g.instanceCount = 0;
-      const m = new THREE.Mesh(g, material); m.frustumCulled = false; m.name = 'Real tree impostors';
-      m.setTree = (i, key, x, y, z, rot, s) => { const e = rows2.get(key); A.set([x, y, z, rot], i * 4); B.set([e.half * s, e.top * s, e.row], i * 3); };
+      const m = new THREE.Mesh(g, material); m.frustumCulled = false; m.name = 'Real tree impostors'; m.customDepthMaterial = depthMaterial; m.castShadow = true;
+      m.setTree = (i, key, x, y, z, rot, s) => { const e = rows2.get(key) || rows2.get(key.replace(/:\d+$/, ':0')); A.set([x, y, z, rot], i * 4); B.set([e.half * s, e.top * s, e.row], i * 3); };
       m.commit = (n) => { g.instanceCount = n; g.attributes.iA.needsUpdate = true; g.attributes.iB.needsUpdate = true; };
       return m;
     },
     light(sunDir, sunC, sky, gnd) { const u = material.uniforms; u.uSun.value.copy(sunDir); u.uSunC.value.copy(sunC); u.uSky.value.copy(sky); u.uGnd.value.copy(gnd); },
-    dispose() { albedo.dispose(); normal.dispose(); rect.dispose(); material.dispose(); },
+    dispose() { albedo.dispose(); normal.dispose(); rect.dispose(); material.dispose(); depthMaterial.dispose(); },
   };
 }

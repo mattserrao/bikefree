@@ -7235,6 +7235,7 @@
    "module": "vegetation/real-impostors.js",
    "folder": "vegetation",
    "exports": [
+    "TIERS",
     "bakeRealImpostors"
    ],
    "desc": "Toolbox vegetation: the realistic trees' far version (tree-lab-test, 8 Dec 2026): each species' shapes photographed",
@@ -7248,6 +7249,9 @@
     "realTreeTextures",
     "realTreeTexturesReady",
     "REAL_FOLIAGE",
+    "REAL_LOD",
+    "LOD_GLSL",
+    "DITHER_GLSL",
     "REAL_WIND",
     "barkMaterial",
     "foliageMaterial",

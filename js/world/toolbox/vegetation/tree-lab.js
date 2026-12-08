@@ -6,7 +6,7 @@
 //   spawnTreeLab(world)   the same trees planted along the road ahead of the rider in a real map (Long Valley:
 //                         ?treelab in the app's URL, or from the console / a snapshot's --eval)
 import * as THREE from '../../../../vendor/three.js';
-import { makeRealTrees, realTreeMesh, realTreeTexturesReady, REAL_WIND, REAL_FOLIAGE, SPECIES } from './real-trees.js';
+import { makeRealTrees, realTreeMesh, realTreeTexturesReady, REAL_WIND, REAL_FOLIAGE, REAL_LOD, SPECIES } from './real-trees.js';
 import { bakeRealImpostors } from './real-impostors.js';
 import { randomSequence } from '../core/random.js';
 
@@ -95,9 +95,9 @@ export function spawnTreeLab(world, { species = LAB_SPECIES, ahead = [15, 420], 
  * moved a couple of metres. The bake waits for the textures (async: `await LodForest.create(…)`).
  */
 export class LodForest {
-  static async create(renderer, kit, list, { swap = 70, shadows = true } = {}) {
+  static async create(renderer, kit, list, { swap = 70, shadows = true, tier = 'balanced' } = {}) {
     await realTreeTexturesReady();
-    const imp = kit._imp ||= bakeRealImpostors(renderer, kit);
+    const imp = (kit._imp?.tier === tier ? kit._imp : null) || (kit._imp = bakeRealImpostors(renderer, kit, { tier }));
     return new LodForest(kit, imp, list, swap, shadows);
   }
   constructor(kit, imp, list, swap, shadows) {
@@ -114,17 +114,23 @@ export class LodForest {
   }
   update(camera, force = false) {
     const c = camera.position;
+    // ([tree-lab] the dissolve's distance and the riding camera, for the shaders: real-trees.js REAL_LOD)
+    REAL_LOD.uSwap.value = this.swap; REAL_LOD.uView.value.copy(c);
     if (!force && this._at && this._at.distanceToSquared(c) < 4) return;
     (this._at ||= new THREE.Vector3()).copy(c);
     const m = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), s = new THREE.Vector3(), Yax = new THREE.Vector3(0, 1, 0);
     const n = new Map(); let k = 0, near = 0, tris = 0;
     for (const t of this.list) {
       const d = Math.hypot(t.x - c.x, t.z - c.z);
-      if (d < this.swap * (.85 + t.j * .3)) {
+      // (a tree is in both lists through its dissolve band: the shaders pick each pixel's side — the bands' bounds here
+      //  are wide enough for any tree's own swap distance, which the shaders work out from its position)
+      const B = REAL_LOD.uBand.value;
+      if (d > this.swap * .84) this.far.setTree(k++, t.key, t.x, t.y, t.z, t.rot, t.s);
+      if (d < this.swap * 1.16 + B) {
         const g = this.pools.get(t.key), i = n.get(t.key) || 0; n.set(t.key, i + 1);
         q.setFromAxisAngle(Yax, t.rot); p.set(t.x, t.y, t.z); s.setScalar(t.s); m.compose(p, q, s);
         g.userData.wood.setMatrixAt(i, m); g.userData.leaves.setMatrixAt(i, m); near++;
-      } else this.far.setTree(k++, t.key, t.x, t.y, t.z, t.rot, t.s);
+      }
     }
     for (const [key, g] of this.pools) {
       const c2 = n.get(key) || 0;

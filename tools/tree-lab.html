@@ -23,6 +23,7 @@
   <label>Time of day <span id="todv"></span></label><input id="tod" type="range" min="6" max="19" step=".25">
   <label>Wind <span id="windv"></span></label><input id="wind" type="range" min="0" max="1.5" step=".05">
   <div class="row" style="margin-top:8px"><button id="compare">Compare with game trees</button><button id="ride">Ride</button><button id="shadows">Shadows</button><button id="lod">Far LOD</button></div>
+  <label>Far quality (memory)</label><div class="row" id="tier"></div>
   <label>Swap to impostor at <span id="swapv"></span> m</label><input id="swap" type="range" min="20" max="300" step="5">
   <div style="margin-top:8px;color:#8fa3b8">H hides this panel · drag to look (orbit) · reload keeps settings</div>
 </div>
@@ -44,9 +45,9 @@ const st = {
   sp: (P.get('sp') || LAB_SPECIES.join(',')).split(',').filter((s) => LAB_SPECIES.includes(s)),
   layout: P.get('layout') || 'road', cam: P.get('cam') || 'ride', tod: +(P.get('tod') || 14), wind: +(P.get('wind') ?? .5),
   compare: P.get('compare') === '1', ride: P.get('ride') === '1', shadows: P.get('shadows') !== '0',
-  lod: P.get('lod') !== '0', swap: +(P.get('swap') || 70),
+  lod: P.get('lod') !== '0', swap: +(P.get('swap') || 70), tier: P.get('tier') || 'balanced',
 };
-const save = () => { const q = new URLSearchParams({ sp: st.sp.join(','), layout: st.layout, cam: st.cam, tod: st.tod, wind: st.wind, compare: st.compare ? 1 : 0, ride: st.ride ? 1 : 0, shadows: st.shadows ? 1 : 0, lod: st.lod ? 1 : 0, swap: st.swap }); history.replaceState(null, '', `?${q}`); };
+const save = () => { const q = new URLSearchParams({ sp: st.sp.join(','), layout: st.layout, cam: st.cam, tod: st.tod, wind: st.wind, compare: st.compare ? 1 : 0, ride: st.ride ? 1 : 0, shadows: st.shadows ? 1 : 0, lod: st.lod ? 1 : 0, swap: st.swap, tier: st.tier }); history.replaceState(null, '', `?${q}`); };
 
 // ---- renderer, sky, light
 const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
@@ -96,7 +97,7 @@ async function rebuild() {
   const my = ++building;
   const side = st.compare && st.layout !== 'lineup' ? 1 : 0, list = labPlan(st.layout, st.sp, { side });
   // (far trees as impostors past `swap` m — the lineup always full models)
-  const next = st.lod && st.layout !== 'lineup' ? await LodForest.create(r, kit, list, { swap: st.swap, shadows: st.shadows }) : plant(kit, list, { shadows: st.shadows });
+  const next = st.lod && st.layout !== 'lineup' ? await LodForest.create(r, kit, list, { swap: st.swap, shadows: st.shadows, tier: st.tier }) : plant(kit, list, { shadows: st.shadows });
   if (my !== building) return;
   planted?.group.removeFromParent(); old?.removeFromParent(); old = null;
   planted = next; scene.add(planted.group);
@@ -152,6 +153,7 @@ function syncUI() {
   for (const s of LAB_SPECIES) btn($('species'), s, st.sp.includes(s), () => { st.sp = st.sp.includes(s) ? st.sp.filter((x) => x !== s) : [...st.sp, s]; if (!st.sp.length) st.sp = [s]; rebuild(); syncUI(); });
   for (const l of ['road', 'forest', 'lineup']) btn($('layout'), l, st.layout === l, () => { st.layout = l; if (l === 'lineup') st.cam = 'lineup'; rebuild(); syncUI(); });
   for (const c of ['ride', 'hill', 'lineup', 'orbit']) btn($('cam'), c, st.cam === c, () => { st.cam = c; syncUI(); });
+  $('tier').innerHTML = ''; for (const t of ['light', 'balanced', 'high']) btn($('tier'), t, st.tier === t, () => { st.tier = t; rebuild(); syncUI(); });
   $('tod').value = st.tod; $('todv').textContent = `${Math.floor(st.tod)}:${String(Math.round(st.tod % 1 * 60)).padStart(2, '0')}`;
   $('wind').value = st.wind; $('windv').textContent = st.wind.toFixed(2);
   $('lod').className = st.lod ? 'on' : ''; $('swap').value = st.swap; $('swapv').textContent = st.swap;
@@ -179,7 +181,7 @@ function frame(now) {
   r.render(scene, cam);
   const i = r.info.render, ps = planted.stats;
   window.labStats = { calls: i.calls, triangles: i.triangles, trees: ps.trees, near: ps.near, far: ps.far, treeTris: ps.triangles, fps: Math.round(fps), impMB: planted.imp?.atlasMB };
-  if ((frames++ & 15) === 0) $('stats').textContent = `${Math.round(fps)} fps  ${(1000 / fps).toFixed(1)} ms\n${i.calls} draw calls\n${(i.triangles / 1e6).toFixed(2)} M triangles\n${ps.trees} trees${ps.far != null ? ` (${ps.near} full, ${ps.far} far)` : ''}`;
+  if ((frames++ & 15) === 0) $('stats').textContent = `${Math.round(fps)} fps  ${(1000 / fps).toFixed(1)} ms\n${i.calls} draw calls\n${(i.triangles / 1e6).toFixed(2)} M triangles\n${ps.trees} trees${ps.far != null ? ` (${ps.near} full, ${ps.far} far)\nfar atlas ${planted.imp.atlasMB} MB (${planted.imp.tier})` : ''}`;
   if (frames > 3) window.done = true;
   if (P.get('still') !== '1' || frames < 4) requestAnimationFrame(frame);   // (still=1: a few frames then stop — headless snapshots)
 }
