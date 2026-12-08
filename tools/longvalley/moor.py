@@ -67,3 +67,13 @@ def roads(catmull, vignes_join):
 
 
 NAMES = ['Chemin de la Lande', 'Boucle de la Lande (ouest)', 'Boucle de la Lande (nord)', 'Boucle de la Lande (est)']
+
+
+# (7 Dec, pass 2) the moor's places: the stone circle on a rise, the bog's pools (a boardwalk across), the flocks and the
+# ponies, the mist's hollows
+CIRCLE = (5800, 600, 15.0)
+BOG = [((4520, 215), 15, 8, 0.4), ((4600, 300), 11, 7, -0.3), ((4575, 150), 9, 6, 1.1), ((4485, 300), 8, 5, 0.2)]
+BOARDWALK = [(4440, 175), (4500, 250), (4560, 235), (4620, 260), (4660, 330)]
+FLOCKS = [((5900, 1900), 'sheep', 12), ((5000, 1400), 'sheep', 9), ((4300, -1700), 'sheepSuffolk', 10), ((5200, -1400), 'sheep', 8),
+          ((4600, -300), 'pony', 4), ((6200, 1900), 'pony', 3)]
+MIST = [(4400, 1200, 260), (4300, -1700, 220), (4600, -300, 240), (5000, 1400, 200), (4560, 250, 180)]

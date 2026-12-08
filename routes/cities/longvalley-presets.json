@@ -151,6 +151,32 @@
   "climbM": 55
  },
  {
+  "id": "lv-tour-gorges",
+  "name": "Tour des Gorges",
+  "tags": [
+   "flat",
+   "gorge",
+   "lake",
+   "out-and-back"
+  ],
+  "note": "The plateau's flat loop: from the lake down the Gorge road past the Étang des Gorges to the Pont des Gorges, across, and back up the far bank on Chemin de la Rive beside the stream, rejoining the Gorge road below the lake for the sprint to the shore",
+  "lengthM": 13840,
+  "climbM": 92
+ },
+ {
+  "id": "lv-tour-lande",
+  "name": "Tour de la Lande",
+  "tags": [
+   "rolling",
+   "moor",
+   "views",
+   "out-and-back"
+  ],
+  "note": "Up off the vineyard road where the Gorge road comes down onto the Landes des Brumes: under the moor's southern edge, then a loop of the open moor — heather and gorse, granite tors, the standing stones and the old chapel, the pillars and the Pic on the skyline — and back down to the vines",
+  "lengthM": 15130,
+  "climbM": 78
+ },
+ {
   "id": "lv-tour-braise",
   "name": "Tour de Braise",
   "tags": [
@@ -159,7 +185,7 @@
    "volcano",
    "coast"
   ],
-  "note": "Out to the volcano: from the Kerbrume line down the harbour front and under the headland on Rue du Port, over the sea on the Viaduc de Braise's arches, once round Île de Braise — the black-sand beach, the lava fields, the lava tube under the cone — and back the same way to a sprint on the boulevard",
+  "note": "Out to the volcano: from the Kerbrume line down the harbour front and under the headland on Rue du Port, over the sea on the Viaduc de Braise's arches, once round Île de Braise — Port-Braise, the lava flow under the Pont de la Coulée, the black-sand beach, the lava tube under the cone, the vineyards and the palms — and back the same way to a sprint on the boulevard",
   "lengthM": 16250,
   "climbM": 110
  },
@@ -186,34 +212,8 @@
    "volcano",
    "race"
   ],
-  "note": "From the Kerbrume line out to Île de Braise over the viaduct, along the island's east shore, then up the cone on a steady spiral to the crater's edge and once round the crest above the lava lake to the finish",
-  "lengthM": 11050,
-  "climbM": 249
- },
- {
-  "id": "lv-tour-gorges",
-  "name": "Tour des Gorges",
-  "tags": [
-   "flat",
-   "gorge",
-   "lake",
-   "out-and-back"
-  ],
-  "note": "The plateau's flat loop: from the lake down the Gorge road past the Étang des Gorges to the Pont des Gorges, across, and back up the far bank on Chemin de la Rive beside the stream, rejoining the Gorge road below the lake for the sprint to the shore",
-  "lengthM": 13840,
-  "climbM": 92
- },
- {
-  "id": "lv-tour-lande",
-  "name": "Tour de la Lande",
-  "tags": [
-   "rolling",
-   "moor",
-   "views",
-   "out-and-back"
-  ],
-  "note": "Up off the vineyard road where the Gorge road comes down onto the Landes des Brumes: under the moor's southern edge, then a loop of the open moor — heather and gorse, granite tors, the standing stones and the old chapel, the pillars and the Pic on the skyline — and back down to the vines",
-  "lengthM": 15130,
-  "climbM": 78
+  "note": "From the Kerbrume line out to Île de Braise over the viaduct, along the island's east shore and over the lava flow on the Pont de la Coulée, then up the cone on a steady spiral to the crater's edge and round the belvedere over the lava lake to the finish",
+  "lengthM": 10330,
+  "climbM": 240
  }
 ]

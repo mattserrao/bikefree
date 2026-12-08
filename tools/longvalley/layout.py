@@ -425,6 +425,20 @@ ROUTE_B_ROADS, BRUMETTE, ETANG, ROUTE_B_J = _route_b()
 ROADS += ROUTE_B_ROADS
 
 
+def _gorge_places():
+    """(7 Dec, pass 2) the gorge's mill beside the stream (its wheel on the water), a hut by the tarn: (x, y, yaw)."""
+    i = len(BRUMETTE) * 3 // 10   # (the stream's line runs from the Pont north: the mill ~30 % up it)
+    (x, y, _), (x2, y2, _) = BRUMETTE[i], BRUMETTE[i + 1]
+    dx, dy = x2 - x, y2 - y; L = math.hypot(dx, dy) or 1; nx, ny = -dy / L, dx / L
+    mill = (x + nx * 14, y + ny * 14, math.atan2(dy, dx))
+    tx, ty = ETANG['c']; a = ETANG['ang']
+    hut = (tx + math.cos(a) * (ETANG['a'] + 26), ty + math.sin(a) * (ETANG['a'] + 26), a)
+    return mill, hut, (x + nx * 6, y + ny * 6, math.atan2(dy, dx))
+
+
+GORGE_MILL, GORGE_HUT, GORGE_WHEEL = _gorge_places()
+
+
 # The moor's road (7 Dec; tools/longvalley/moor.py): a stem off Route des Vignes, a loop round the Landes des Brumes
 def _moor():
     import moor as _M

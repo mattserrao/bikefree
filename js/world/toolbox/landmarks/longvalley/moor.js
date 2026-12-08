@@ -5,16 +5,36 @@
 //             The heather, gorse and bracken are the ground shader's (materials/graph-ground.js MOOR, profile.moor).
 // Heights are read at run time (L.heightAt); everything goes into the landmarks' solid builder (ctx.S, one draw).
 import * as THREE from '../../../../../vendor/three.js';
+import { HASH_GLSL } from '../../materials/glsl-noise.js';
 import { RockBuilder } from '../../landscape/redrock.js';
 import { setTrim } from '../../materials/lv-trim.js';
+import { Herds } from '../../life/figures/animals.js';   // ([7 Dec, pass 2] the moor's sheep and ponies)
 
 const TAU = Math.PI * 2;
 const hash = (k) => { const s = Math.sin(k * 12.9898 + 78.233) * 43758.5453; return s - Math.floor(s); };
 const C = (hex) => new THREE.Color(hex);
 const GRANITE = [C('#7f7c75'), C('#8e8a82'), C('#6f6c66'), C('#99948b')], LICHEN = C('#9a9a6a');
 
+/** Low mist in a hollow: a soft sheet a couple of metres up, its edges and holes by drifting noise, densest at dawn. */
+function mistMaterial(uTime) {
+  return new THREE.ShaderMaterial({
+    uniforms: { uTime },
+    vertexShader: 'varying vec2 vUv; varying vec3 vW; void main() { vUv = uv; vec4 w = modelMatrix * vec4(position, 1.); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
+    fragmentShader: `uniform float uTime; varying vec2 vUv; varying vec3 vW;
+      ${HASH_GLSL}
+      void main() {
+        float r = length(vUv - .5) * 2.;
+        vec2 p = vW.xz * .012 + vec2(uTime * .006, uTime * .002);
+        float d = (vn2(p) * .6 + vn2(p * 2.7 + 5.) * .4) * (1. - smoothstep(.45, 1., r));
+        gl_FragColor = vec4(vec3(.92, .93, .95), smoothstep(.25, .7, d) * .32);
+      }`,
+    transparent: true, depthWrite: false,
+  });
+}
+
 export function moorModels(ctx) {
   const { S, local, L } = ctx;
+  const host = ctx.host, herds = new Herds(), mists = [], bogs = [];
   const tris = {};
   const H = (x, z) => L.heightAt(x, z);
   const offWay = (x, z, r) => (L.wayDist ? L.wayDist(x, z, r + 2) >= r : true);
@@ -97,6 +117,76 @@ export function moorModels(ctx) {
         S.color(col); S.triangle(new THREE.Vector3(a.x, g + 5.4, a.z), new THREE.Vector3(m.x, g + 8.4, m.z), new THREE.Vector3(b.x, g + 5.4, b.z));
         S.triangle(new THREE.Vector3(b.x, g + 5.4, b.z), new THREE.Vector3(m.x, g + 8.4, m.z), new THREE.Vector3(a.x, g + 5.4, a.z));
       });
+      // ([7 Dec, pass 2]) the stone circle: thirteen stones round a rise, one fallen, a taller one at its east
+      count('circle', () => {
+        if (!l.circle) return;
+        const c = local(l.circle[0], l.circle[1]), rr = l.circle[2];
+        for (let k = 0; k < 13; k++) {
+          const a = k * TAU / 13 + .1, x = c.x + Math.cos(a) * rr, z = c.z + Math.sin(a) * rr, g = H(x, z); if (g == null) continue;
+          const tall = k === 0 ? 3.6 : 1.4 + hash(k * 2.7) * 1.3, w = .7 + hash(k * 1.3) * .4, R = new RockBuilder();
+          if (k === 7) { block(x, g - .2, z, 1.6, .9, 700 + k, H); continue; }   // (the fallen one)
+          R.lathe(x, g - .4, z, [[w, 0], [w * 1.03, tall * .45], [w * .82, tall * .85], [w * .35, tall]], 6, {
+            seed: 600 + k, rough: .25, freq: .5, rOf: (a2) => 1 - .6 * Math.abs(Math.sin(a2 - a)),
+            colorAt: (t, yy, a2) => GRANITE[Math.floor(hash(k + a2) * 4)].clone().lerp(LICHEN, .35 * t),
+          });
+          putRock(R, x, g + tall * .4, z);
+        }
+      });
+      // the boardwalk over the bog: oak planks on posts, a hand's breadth over the peat
+      count('boardwalk', () => {
+        const pts = (l.boardwalk || []).map(([la, lo]) => local(la, lo));
+        for (let i = 0; i + 1 < pts.length; i++) {
+          const a = pts[i], b = pts[i + 1], len = Math.hypot(b.x - a.x, b.z - a.z), n = Math.ceil(len / 1.2), yaw = Math.atan2(-(b.z - a.z), b.x - a.x);
+          for (let k = 0; k < n; k++) {
+            const t = (k + .5) / n, x = a.x + (b.x - a.x) * t, z = a.z + (b.z - a.z) * t, g = H(x, z); if (g == null) continue;
+            S.color(k % 3 ? '#7a6248' : '#6c5640'); S.box(x, Math.max(g, 0) + .35, z, .28 * 1.2 / .28 * .25, .08, 1.5, yaw);
+            if (k % 3 === 0) for (const sd of [-1, 1]) { S.color('#4f3e2d'); S.box(x - Math.sin(yaw) * sd * .7 * 0, g - .3, z + sd * .7 * Math.cos(yaw) * 0, .14, .7, .14, yaw); }
+          }
+        }
+      });
+      // the flocks and the ponies (the farm kit's sheep; ponies as small horses), grazing
+      for (const [la, lo, kind, n] of l.flocks || []) {
+        const c = local(la, lo);
+        for (let k = 0; k < n; k++) {
+          const a = hash(c.x + k) * TAU, r = 3 + hash(c.z + k * 3) * (kind === 'pony' ? 22 : 16), x = c.x + Math.cos(a) * r, z = c.z + Math.sin(a) * r;
+          if (!offWay(x, z, 4)) continue;
+          const g = H(x, z); if (g == null) continue;
+          const kd = kind === 'pony' ? ['horseGrey', 'horseBay', 'horseChestnut'][k % 3] : kind;
+          herds.add(kd, x, g, z, hash(x * 3 + z) * TAU, { walk: hash(k * 7) < .3, radius: kind === 'pony' ? 8 : 5 });
+        }
+      }
+      // the bog's pools: dark peat water on the ground's own heights, rimmed with bog grass
+      for (const [la, lo, a0, b0, ang] of l.bog || []) {
+        const c = local(la, lo), g = H(c.x, c.z); if (g == null) continue;
+        const ca = Math.cos(ang), sa = -Math.sin(ang), P = [c.x, g + .1, c.z], I = [], NR = 4, NA = 22;
+        for (let r = 1; r <= NR; r++) for (let k = 0; k < NA; k++) { const t = k * TAU / NA, u = Math.cos(t) * a0 * r / NR * (1 + .12 * Math.sin(t * 3 + a0)), v = Math.sin(t) * b0 * r / NR, x = c.x + u * ca - v * sa, z = c.z + u * sa + v * ca; P.push(x, Math.min((H(x, z) ?? g) + .1, g + .2), z); }
+        for (let k = 0; k < NA; k++) I.push(0, 1 + (k + 1) % NA, 1 + k);
+        for (let r = 1; r < NR; r++) for (let k = 0; k < NA; k++) { const a = 1 + (r - 1) * NA + k, b = 1 + (r - 1) * NA + (k + 1) % NA; I.push(a, b, a + NA, b, b + NA, a + NA); }
+        const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); gg.setIndex(I); gg.computeVertexNormals();
+        bogs.push(gg);
+        for (let k = 0; k < 30; k++) { const t = k * TAU / 30, u = Math.cos(t) * a0 * 1.08, v = Math.sin(t) * b0 * 1.08, x = c.x + u * ca - v * sa, z = c.z + u * sa + v * ca, gz = H(x, z) ?? g; S.color(k % 2 ? '#7d7a3e' : '#6a6b36'); S.box(x, gz - .05, z, .5, .45 + .3 * hash(k + a0), .5, k); }
+      }
+      for (const [la, lo, r] of l.mist || []) { const c = local(la, lo), g = H(c.x, c.z); if (g != null) mists.push({ x: c.x, y: g + 2.2, z: c.z, r }); }
+
+      // the cuttings: where the moor road is cut into a rise, a dry-stone wall holds the bank back along its foot
+      count('cutting walls', () => {
+        const edges = (L.edges || []).filter((e) => (l.roads || []).includes(e.name));
+        for (const e of edges) {
+          const n = e.x.length, hw = (L.wOf ? L.wOf(e) : 7) / 2;
+          for (const sd of [-1, 1]) {
+            for (let i = 1; i + 1 < n; i++) {
+              const tx = e.x[i + 1] - e.x[i - 1], tz = e.z[i + 1] - e.z[i - 1], tl = Math.hypot(tx, tz) || 1, nx = -tz / tl * sd, nz = tx / tl * sd;
+              const o = hw + 1.4, x = e.x[i] + nx * o, z = e.z[i] + nz * o, g6 = H(e.x[i] + nx * (hw + 7), e.z[i] + nz * (hw + 7));
+              if (g6 == null || g6 - e.ele[i] < 2.2 || !offWay(x, z, .4)) continue;
+              const hgt = Math.min(2.4, (g6 - e.ele[i]) * .55), seg = Math.hypot(e.x[i + 1] - e.x[i], e.z[i + 1] - e.z[i]);
+              const yaw = Math.atan2(-tz, tx);
+              for (let c = 0; c < 3; c++) { S.color(GRANITE[(i + c) % 4]); S.box(x + tx / tl * (c - 1) * seg / 3, e.ele[i] - .2 + (c % 2) * .05, z + tz / tl * (c - 1) * seg / 3, seg / 3 + .1, hgt, .7, yaw); }
+              S.color('#5e5a52'); S.box(x, e.ele[i] - .2 + hgt, z, seg + .2, .18, .8, yaw);   // (the coping)
+            }
+          }
+        }
+      });
+
       // boulders along the moor road
       count('boulders', () => {
         const edges = (L.edges || []).filter((e) => (l.roads || []).includes(e.name));
@@ -114,5 +204,17 @@ export function moorModels(ctx) {
       });
     },
   };
-  return { models, finish() { ctx.host.lvMoorStats = tris; } };
+  const uTime = host.uniforms?.uTime || { value: 0 };
+  return {
+    models,
+    finish() {
+      host.lvMoorStats = tris;
+      if (herds.count) { const mats = new Map(); for (const m of herds.meshes(mats, uTime, 'Moor')) { host.own(m.geometry); host.group.add(m); } tris.animals = herds.count; }
+      if (bogs.length) { const wm = host.own(new THREE.MeshStandardMaterial({ color: '#2b2a22', roughness: .08, metalness: 0 })); for (const g of bogs) { const m = new THREE.Mesh(host.own(g), wm); m.name = 'Moor bog pool'; host.group.add(m); } }
+      if (mists.length) {
+        const mat = host.own(mistMaterial(uTime));
+        for (const m0 of mists) { const g = new THREE.PlaneGeometry(m0.r * 2, m0.r * 2); g.rotateX(-Math.PI / 2); const m = new THREE.Mesh(host.own(g), mat); m.position.set(m0.x, m0.y, m0.z); m.name = 'Moor mist'; m.renderOrder = 2; host.group.add(m); }
+      }
+    },
+  };
 }

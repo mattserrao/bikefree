@@ -12,10 +12,14 @@
 //
 // Heights are read at run time (L.heightAt); the rocks and race pieces go into the landmarks' solid builder (ctx.S).
 import * as THREE from '../../../../../vendor/three.js';
+import { HASH_GLSL } from '../../materials/glsl-noise.js';
 import { RockBuilder } from '../../landscape/redrock.js';
 import { setTrim } from '../../materials/lv-trim.js';
 import { randomSequence } from '../../core/random.js';
 import { V } from '../../city/hero-geom.js';
+import { LAVA } from '../../effects/lava-clock.js';
+import { plantModels } from '../../structures/glasshouse.js';   // ([7 Dec, pass 2] the palm house's palms, bananas, tree ferns and agaves)
+import { litMaterial } from '../../materials/lit.js';
 
 const TAU = Math.PI * 2;
 const hash = (k) => { const s = Math.sin(k * 12.9898 + 78.233) * 43758.5453; return s - Math.floor(s); };
@@ -26,7 +30,7 @@ const PIECE_M = 200, CROWD_LO_M = 260, CROWD_FAR_M = 1600;
 const FLAG_COLS = [['#c8102e', '#ffffff'], ['#1b2a4a', '#f2c12e'], ['#e8752a', '#1d1d1f'], ['#ffffff', '#2a6fb0']];
 
 /** Steam (and the plume): points rising from their vents, growing and fading over their life, drifting downwind. */
-function steamMaterial(uTime, color, far) {
+function steamMaterial(uTime, color, far, uBurst = { value: 0 }) {
   const canvas = typeof document !== 'undefined' ? Object.assign(document.createElement('canvas'), { width: 64, height: 64 }) : null;
   let map = null;
   if (canvas) {
@@ -36,29 +40,89 @@ function steamMaterial(uTime, color, far) {
     map = new THREE.CanvasTexture(canvas);
   }
   return new THREE.ShaderMaterial({
-    uniforms: { uTime, uMap: { value: map }, uColor: { value: new THREE.Color(color) }, uFar: { value: far } },
+    uniforms: { uTime, uBurst, uMap: { value: map }, uColor: { value: new THREE.Color(color) }, uFar: { value: far } },
     vertexShader: `
       attribute vec4 aSeed;   // x: phase, y: life (s), z: rise (m), w: size (m)
-      uniform float uTime; uniform float uFar;
-      varying float vA;
+      uniform float uTime; uniform float uFar; uniform float uBurst;
+      varying float vA; varying float vDark;
       void main() {
         float t = fract(uTime / aSeed.y + aSeed.x);
-        vec3 p = position + vec3(t * aSeed.z * .35, t * aSeed.z, t * aSeed.z * .12);   // (up, and off with the wind)
+        float up = aSeed.z * (1. + 1.6 * uBurst);   // (an eruption: the plume boils up faster, bigger and darker)
+        vec3 p = position + vec3(t * up * .35, t * up, t * up * .12);   // (up, and off with the wind)
+        vDark = uBurst * (1. - t * .6);
         vec4 mv = modelViewMatrix * vec4(p, 1.);
         gl_Position = projectionMatrix * mv;
         float d = -mv.z;
-        gl_PointSize = aSeed.w * (.5 + 1.6 * t) * 600. / max(d, 1.);
+        gl_PointSize = aSeed.w * (.5 + 1.6 * t) * (1. + .8 * uBurst) * 600. / max(d, 1.);
         vA = smoothstep(0., .12, t) * (1. - smoothstep(.45, 1., t)) * (1. - smoothstep(uFar * .7, uFar, d));
       }`,
     fragmentShader: `
       uniform sampler2D uMap; uniform vec3 uColor;
-      varying float vA;
+      varying float vA; varying float vDark;
       void main() {
         float a = texture2D(uMap, gl_PointCoord).a * vA;
         if (a < .01) discard;
-        gl_FragColor = vec4(uColor, a * .55);
+        gl_FragColor = vec4(mix(uColor, vec3(.22, .2, .19), vDark), a * (.55 + .3 * vDark));
       }`,
     transparent: true, depthWrite: false,
+  });
+}
+
+/** The eruption's bombs and sparks: each point thrown from the crater's floor in the burst's first seconds, flying a
+ *  ballistic arc, glowing and cooling (orange → dark) as it falls; hidden between bursts. aSeed: x launch (0…1 of the
+ *  burst), y life (s), z size (m), w spare; aVel: its throw (m/s). The cycle: uCycle s, the burst uBurstS s at its start. */
+const SPARK_OFF = { value: 0 };   // (a still's eruption: globalThis.__lvEruptT puts the cycle there — snapshots and QC)
+function sparkMaterial(uTime, cycle, burstS) {
+  return new THREE.ShaderMaterial({
+    uniforms: { uTime, uCycle: { value: cycle }, uBurstS: { value: burstS }, uOff: SPARK_OFF },
+    vertexShader: `
+      attribute vec4 aSeed; attribute vec3 aVel;
+      uniform float uTime, uCycle, uBurstS, uOff;
+      varying float vHeat;
+      void main() {
+        float tc = mod(uTime + uOff, uCycle), age = tc - aSeed.x * uBurstS * .8;
+        float on = step(0., age) * step(age, aSeed.y);
+        vec3 p = position + aVel * age + vec3(0., -4.9 * age * age, 0.);
+        vec4 mv = modelViewMatrix * vec4(p, 1.);
+        gl_Position = projectionMatrix * mv;
+        vHeat = 1. - clamp(age / aSeed.y, 0., 1.);
+        gl_PointSize = on * aSeed.z * (.6 + .6 * vHeat) * 700. / max(-mv.z, 1.);
+      }`,
+    fragmentShader: `
+      varying float vHeat;
+      void main() {
+        float r = length(gl_PointCoord - .5); if (r > .5) discard;
+        vec3 c = mix(vec3(.35, .08, .02), vec3(1.6, .75, .25), vHeat);
+        gl_FragColor = vec4(c, (1. - r * 2.) * (.4 + .6 * vHeat));
+      }`,
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+  });
+}
+
+/** The lava flow: a ribbon down its channel — dark crust plates rafting downstream over the glow, brighter at the
+ *  vent and where the crust breaks, cooling toward the sea. uv: x across (0…1), y metres from the vent. */
+function lavaRiverMaterial(uTime) {
+  return new THREE.ShaderMaterial({
+    uniforms: { uTime, uLen: { value: 1 } },
+    vertexShader: `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
+    fragmentShader: `
+      uniform float uTime, uLen; varying vec2 vUv;
+      ${HASH_GLSL}
+      float cells(vec2 p) {   // (Voronoi: the crust's plates — F2 − F1; the cell hash is the shared hw21)
+        vec2 i = floor(p); vec2 f = p - i; float d1 = 8., d2 = 8.;
+        for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { vec2 g = vec2(float(x), float(y)); vec2 o = vec2(hw21(i + g), hw21(i + g + 17.)); float d = length(g + o - f); if (d < d1) { d2 = d1; d1 = d; } else if (d < d2) d2 = d; }
+        return d2 - d1; }
+      void main() {
+        float along = vUv.y, across = abs(vUv.x - .5) * 2.;
+        float speed = mix(2.2, .6, clamp(along / uLen, 0., 1.));   // (fast at the vent, sluggish by the sea)
+        vec2 q = vec2(vUv.x * 2.2, (along - uTime * speed) * .32);
+        float seam = 1. - smoothstep(.03, .16, cells(q));
+        float cool = clamp(along / uLen, 0., 1.);
+        float hot = max(seam, smoothstep(.55, .85, vn2(q * .7 + 3.)) * (1. - cool * .7)) * (1. - smoothstep(.6, 1., across));
+        vec3 crust = vec3(.05, .045, .045) * (.7 + .5 * vn2(q * 3.));
+        vec3 glow = mix(vec3(1.7, .5, .08), vec3(1.0, .25, .04), cool) * (1. - .55 * cool);
+        gl_FragColor = vec4(mix(crust, glow, hot), 1.);
+      }`,
   });
 }
 
@@ -68,7 +132,9 @@ export function islandModels(ctx) {
   const H = (x, z) => L.heightAt(x, z);
   const offWay = (x, z, r) => (L.wayDist ? L.wayDist(x, z, r + 2) >= r : true);
   const count = (label, f) => { const s0 = S.i.length; f(); tris[label] = (tris[label] || 0) + (S.i.length - s0) / 3; };
-  const steam = [], plume = [], crowd = [];
+  const steam = [], plume = [], crowd = [], sparks = [], plantSpots = [], boatSpots = [], bathers = [], boats = [];
+  let cycle = 210, burstS = 16;
+  const uBurst = { value: 0 };
   const rand = randomSequence(2061);
 
   /** A RockBuilder's triangles into S, flat-shaded, each face turned out from (ax, ay, az). (as pic.js) */
@@ -140,8 +206,113 @@ export function islandModels(ctx) {
       }
       { const g = l.floorZ ?? 160;
         for (let k = 0; k < 40; k++) { const a = rand() * TAU, r = rand() * l.rimM * .45; plume.push([cone.x + Math.cos(a) * r, g + 2, cone.z + Math.sin(a) * r, rand(), 16 + rand() * 10, 260, 34 + rand() * 20]); } }
+      // the lava flow: its ribbon down the channel (2 m up its levees' insides), steam where it meets the sea
+      if (l.flow?.length > 2) {
+        const pts = l.flow.map(([la, lo]) => local(la, lo)), P = [], UV = [], I = [];
+        let acc = 0, last = null;
+        for (let i = 0; i < pts.length; i++) {
+          const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], dx = b.x - a.x, dz = b.z - a.z, dl = Math.hypot(dx, dz) || 1;
+          const nx = -dz / dl, nz = dx / dl, p = pts[i]; if (last) acc += Math.hypot(p.x - last.x, p.z - last.z); last = p;
+          const g = H(p.x, p.z); if (g == null) continue;
+          const y = Math.max(g + .35, .25);   // (over the channel's floor; on the sea it ends at the water)
+          for (const sd of [-1, 1]) { P.push(p.x + nx * sd * 3.6, y, p.z + nz * sd * 3.6); UV.push(sd < 0 ? 0 : 1, acc); }
+          const k = P.length / 3 - 2; if (k >= 2) I.push(k - 2, k - 1, k, k - 1, k + 1, k);
+        }
+        const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(UV, 2)); g.setIndex(I); g.computeBoundingSphere();
+        const mat = lavaRiverMaterial(host.uniforms?.uTime || { value: 0 }); mat.uniforms.uLen.value = acc || 1;
+        const m = new THREE.Mesh(host.own(g), host.own(mat)); m.name = 'Braise lava flow'; host.group.add(m); tris['lava flow'] = I.length / 3;
+        const end = pts[pts.length - 1], e2 = pts[pts.length - 4] || end;
+        for (let k = 0; k < 30; k++) steam.push([end.x + (e2.x - end.x) * rand() + (rand() - .5) * 14, .5, end.z + (e2.z - end.z) * rand() + (rand() - .5) * 14, rand(), 4 + rand() * 3, 22, 7 + rand() * 4]);
+        for (let i = 2; i < pts.length - 4; i += 6) { const p = pts[i], g0 = H(p.x, p.z); if (g0 != null) glows.push({ x: p.x, y: g0 + 1.5, z: p.z, size: 10, color: '#ff5a14' }); }
+      }
+      // the eruption's sparks and bombs: thrown from the crater's floor in a burst every cycle
+      { const g0 = l.floorZ ?? 160;
+        for (let k = 0; k < 420; k++) {
+          const a = rand() * TAU, sp = 14 + rand() * 30, up = 28 + rand() * 38;
+          sparks.push([cone.x + (rand() - .5) * 30, g0 + 2, cone.z + (rand() - .5) * 30, rand(), 3 + rand() * 4.5, .8 + rand() * 1.6, Math.cos(a) * sp, up, Math.sin(a) * sp]);
+        } }
+      cycle = l.eruptS || 210; burstS = l.burstS || 16;
       // the lava lake's glow after dark
       for (let k = 0; k < 4; k++) { const a = k * TAU / 4; glows.push({ x: cone.x + Math.cos(a) * l.rimM * .3, y: (l.floorZ ?? 160) + 4, z: cone.z + Math.sin(a) * l.rimM * .3, size: 46, color: '#ff6a1c' }); }
+
+      // ([7 Dec, pass 2]) the planting (instanced at finish), the vineyards' walled plots, the quay and its boats, the
+      // sea arches and stacks, the hot spring's steam and bathers
+      for (const [la, lo, kind, hgt] of l.plants || []) { const q = local(la, lo), g = H(q.x, q.z); if (g == null || !offWay(q.x, q.z, 3)) continue; plantSpots.push({ x: q.x, y: g - .1, z: q.z, kind, hgt }); }
+      count('currais', () => {
+        const ca = l.currAng ?? 0, ux = Math.cos(ca), uz = -Math.sin(ca), vx = -uz, vz = ux;   // (the map's north is −z)
+        let k = 0;
+        for (const [la, lo, sz, turn = 0] of l.currais || []) {
+          const c = local(la, lo), g = H(c.x, c.z); if (g == null) continue; k++;
+          const hs = sz / 2, ux = Math.cos(ca + turn), uz = -Math.sin(ca + turn), vx = -uz, vz = ux;
+          const corner = (a, b) => ({ x: c.x + ux * a + vx * b, z: c.z + uz * a + vz * b });
+          const sides = [[corner(-hs, -hs), corner(hs, -hs)], [corner(hs, -hs), corner(hs, hs)], [corner(hs, hs), corner(-hs, hs)], [corner(-hs, hs), corner(-hs, -hs)]];
+          sides.forEach(([a, b], j) => {
+            if (hash(k * 3 + j) < .14) return;   // (a gap: the plot's way in)
+            const n = 4;
+            for (let i = 0; i < n; i++) {
+              const t0 = i / n, t1 = (i + 1) / n, x = a.x + (b.x - a.x) * (t0 + t1) / 2, z = a.z + (b.z - a.z) * (t0 + t1) / 2, gg = H(x, z) ?? g;
+              if (!offWay(x, z, 1.5)) continue;
+              S.color(BASALT[(k + i + j) % 4].getHexString ? '#' + BASALT[(k + i + j) % 4].getHexString() : '#2b2927');
+              S.box(x, gg - .2, z, sz / n + .05, .9 + .5 * hash(k * 9 + i + j), .7 + .2 * hash(k + i), Math.atan2(-(b.z - a.z), b.x - a.x));
+            }
+          });
+          // the vines inside: low clumps in rows, sheltered by the walls
+          for (let r = -1; r <= 1; r++) for (let q = -1; q <= 1; q++) {
+            if (hash(k * 13 + r * 3 + q) < .25) continue;
+            const x = c.x + ux * r * hs * .55 + vx * q * hs * .55, z = c.z + uz * r * hs * .55 + vz * q * hs * .55, gg = H(x, z) ?? g;
+            S.color(hash(k + r + q) < .5 ? '#4c6b2c' : '#5b7a34'); S.box(x, gg, z, 1.4, .7 + .3 * hash(k * 5 + r), 1.4, hash(k + q) * 3);
+          }
+        }
+      });
+      count('quay', () => {
+        if (!l.quay) return;
+        const a = local(l.quay[0][0], l.quay[0][1]), b = local(l.quay[1][0], l.quay[1][1]), dx = b.x - a.x, dz = b.z - a.z, dl = Math.hypot(dx, dz) || 1;
+        const ux = dx / dl, uz = dz / dl, len = 46, yaw = Math.atan2(-uz, ux);
+        // the quay: a basalt mole out from the beach, its top 1.6 m over the sea, bollards, the boats alongside
+        for (let i = 0; i < 12; i++) {
+          const t = (i + .5) / 12 * len, x = a.x + ux * (t - 6), z = a.z + uz * (t - 6);
+          S.color(i % 2 ? '#2e2b29' : '#35322f'); S.box(x, -6, z, len / 12 + .05, 7.6, 7, yaw);
+          S.color('#4a4643'); S.box(x, 1.55, z, len / 12 + .05, .12, 7.2, yaw);
+        }
+        for (let i = 1; i < 6; i++) { const t = i * len / 6 - 6; for (const sd of [-1, 1]) { const x = a.x + ux * t - uz * sd * 3.2, z = a.z + uz * t + ux * sd * 3.2; S.color('#1d1b1a'); S.cylinder(x, 1.6, z, .22, .7, 7, .26); } }
+        for (let i = 0; i < 4; i++) {
+          const sd = i % 2 ? 1 : -1, t = 10 + Math.floor(i / 2) * 16, x = a.x + ux * (t - 6) - uz * sd * 6.8, z = a.z + uz * (t - 6) + ux * sd * 6.8;
+          boatSpots.push({ x, z, yaw: Math.atan2(-ux, -uz), v: 1 + (i % 5) });
+        }
+      });
+      count('sea arches', () => {
+        const pal = [new THREE.Color('#2f2c2a'), new THREE.Color('#3c3835'), new THREE.Color('#57504a')];
+        const Hs = (x, z) => H(x, z) ?? -20;
+        (l.arches || []).forEach((a, k) => {
+          const c = local(a.at[0], a.at[1]), R = new RockBuilder();
+          R.arch({ o: c, u: { x: Math.cos(a.dir), z: -Math.sin(a.dir) } }, Hs, { span: a.span, height: a.h + Math.max(0, -(Hs(c.x, c.z))), thick: 5.5, deep: 7, foot: 1.6, seed: 31 + k, pal, pedestal: false });
+          putRock(R, c.x, (Hs(c.x, c.z)) + a.h * .5, c.z);
+        });
+        (l.stacks || []).forEach(([la, lo, rr, hh], k) => {
+          const c = local(la, lo), g = Hs(c.x, c.z), R = new RockBuilder(), top = 2 + hh;
+          R.lathe(c.x, g, c.z, [[rr, 0], [rr * .95, (top - g) * .4], [rr * .8, (top - g) * .75], [rr * .5, (top - g) * .95], [rr * .2, top - g]], 9, {
+            seed: 50 + k, rough: .45, freq: .3, rOf: (a2) => 1 + .2 * Math.sin(a2 * 3 + k),
+            colorAt: (t, yy, a2) => BASALT[Math.floor(hash(k + a2 + Math.floor(yy / 2)) * 4)].clone().lerp(new THREE.Color('#d8d4c8'), t > .9 ? .5 * hash(k + a2) : 0),   // (guano on the tops)
+          });
+          putRock(R, c.x, g + (top - g) * .4, c.z);
+        });
+      });
+      if (l.spring) {
+        const c = local(l.spring[0], l.spring[1]), g = H(c.x, c.z) ?? 10;
+        for (let k = 0; k < 26; k++) { const a = rand() * TAU, r = rand(); steam.push([c.x + Math.cos(a) * r * l.spring[2] * .8, g + .6, c.z + Math.sin(a) * r * l.spring[3] * .8, rand(), 6 + rand() * 3, 7, 3.5 + rand() * 2]); }
+        for (let k = 0; k < 7; k++) { const a = k * TAU / 7 + rand() * .4, r = .55 + rand() * .2; bathers.push({ x: c.x + Math.cos(a) * l.spring[2] * r, y: g - .75, z: c.z + Math.sin(a) * l.spring[3] * r, yaw: a + Math.PI }); }
+        // its water: a disc on the ground's own heights, milky turquoise, steaming
+        { const a0 = l.spring[2], b0 = l.spring[3], P = [], I = [], NR = 6, NA = 28;
+          P.push(c.x, g - .25, c.z);
+          for (let r = 1; r <= NR; r++) for (let k = 0; k < NA; k++) { const t = k * TAU / NA, x = c.x + Math.cos(t) * a0 * r / NR, z = c.z + Math.sin(t) * b0 * r / NR; P.push(x, (H(x, z) ?? g) + .12, z); }
+          for (let k = 0; k < NA; k++) I.push(0, 1 + (k + 1) % NA, 1 + k);
+          for (let r = 1; r < NR; r++) for (let k = 0; k < NA; k++) { const a = 1 + (r - 1) * NA + k, b = 1 + (r - 1) * NA + (k + 1) % NA, c2 = a + NA, d2 = b + NA; I.push(a, b, c2, b, d2, c2); }
+          for (let i = 1; i < P.length / 3; i++) P[i * 3 + 1] = Math.min(P[i * 3 + 1], g + .15);   // (level: no water up the banks)
+          const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); gg.setIndex(I); gg.computeVertexNormals();
+          const wm = new THREE.Mesh(host.own(gg), host.own(new THREE.MeshStandardMaterial({ color: '#5fb7b0', roughness: .12, metalness: 0, transparent: true, opacity: .88 }))); wm.name = 'Source de Braise water'; host.group.add(wm); }
+        // its rim: a ring of dressed basalt round the basin
+        for (let k = 0; k < 28; k++) { const a = k * TAU / 28, x = c.x + Math.cos(a) * (l.spring[2] + .8), z = c.z + Math.sin(a) * (l.spring[3] + .8), gg = H(x, z) ?? g; S.color(k % 2 ? '#3a3633' : '#454039'); S.box(x, gg - .3, z, 3.6, .75, 1.1, -a + Math.PI / 2); }
+      }
 
       // race day on the Montée du Cratère
       count('race', () => raceDay(l, edges, wOf, inDeck));
@@ -239,6 +410,16 @@ export function islandModels(ctx) {
 
   return {
     models,
+    /** The eruption's cycle (no camera shake: user, 7 Dec): the plume's burst and the lava lake's glow. */
+    tick(time) {
+      const force = globalThis.__lvEruptT;
+      SPARK_OFF.value = force != null ? force - (time % cycle) : 0;
+      const tc = force != null ? force : ((time % cycle) + cycle) % cycle;
+      const b = tc < burstS ? Math.sin(Math.PI * Math.min(1, tc / (burstS * .25))) * (1 - Math.max(0, tc - burstS * .25) / (burstS * .75)) : 0;
+      uBurst.value = Math.max(0, b + (tc >= burstS && tc < burstS + 20 ? .25 * (1 - (tc - burstS) / 20) : 0));
+      LAVA.pulse.value = 1 + .7 * uBurst.value + .12 * Math.sin(time * .7) + .06 * Math.sin(time * 2.3);
+      for (const b of boats) { b.o.position.y = .1 * Math.sin(time * .9 + b.ph); b.o.rotation.z = .03 * Math.sin(time * .7 + b.ph); b.o.rotation.x = .02 * Math.sin(time * .6 + b.ph * 1.3); }
+    },
     finish() {
       host.lvBraiseStats = tris;
       const uTime = host.uniforms?.uTime || { value: 0 };
@@ -248,10 +429,46 @@ export function islandModels(ctx) {
         list.forEach((s, k) => { P.set(s.slice(0, 3), k * 3); A.set(s.slice(3, 7), k * 4); });
         g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('aSeed', new THREE.BufferAttribute(A, 4));
         g.computeBoundingSphere(); g.boundingSphere.radius += 300;
-        const m = new THREE.Points(host.own(g), host.own(steamMaterial(uTime, color, far))); m.name = name; m.frustumCulled = true; m.renderOrder = 3;
+        const m = new THREE.Points(host.own(g), host.own(steamMaterial(uTime, color, far, name === 'Braise plume' ? uBurst : undefined))); m.name = name; m.frustumCulled = true; m.renderOrder = 3;
         host.group.add(m); tris[name] = list.length;
       }
-      if (crowd.length) {
+      // the planting: one instanced mesh per plant (the palm house's models), tints a little varied
+      if (plantSpots.length) {
+        let models = null; try { models = plantModels(); } catch (err) { console.warn(`Braise plants: ${err.message}`); }
+        if (models) {
+          const mat = host.own(litMaterial({ vertexColors: true }, 'foliage'));
+          const byKind = {}; for (const p of plantSpots) (byKind[p.kind] ||= []).push(p);
+          const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), pos = new THREE.Vector3(), col = new THREE.Color();
+          for (const [kind, list] of Object.entries(byKind)) {
+            const g = models[kind]; if (!g) continue;
+            g.computeBoundingBox(); const h0 = g.boundingBox.max.y || 1;
+            const im = new THREE.InstancedMesh(host.own(g), mat, list.length); im.name = `Braise ${kind}`;
+            list.forEach((p, i) => {
+              const f = p.hgt / h0; q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), hash(p.x * .1 + p.z) * TAU);
+              m4.compose(pos.set(p.x, p.y, p.z), q, sc.set(f * (.9 + .2 * hash(p.z)), f, f * (.9 + .2 * hash(p.x)))); im.setMatrixAt(i, m4);
+              im.setColorAt(i, col.setHSL(.22 + .06 * hash(p.x), .25, .8 + .15 * hash(p.x + p.z)));   // (a mild tint: it multiplies the trunk's colours too)
+            });
+            im.computeBoundingSphere(); host.group.add(im); tris[`plants: ${kind}`] = list.length;
+          }
+        }
+      }
+      // the boats at the quay (the harbour's kit boats), bobbing
+      for (const b of boatSpots) {
+        const g0 = host.kits?.get(`lv_boat${b.v}`), g1 = host.kits?.get(`lv_boat${b.v}-lod1`); if (!g0) continue;
+        const o = new THREE.LOD(), bm = host.lvTrimMaterial || host.solidMaterial;
+        o.addLevel(new THREE.Mesh(g0, bm), 0); if (g1) o.addLevel(new THREE.Mesh(g1, bm), 140);
+        o.position.set(b.x, 0, b.z); o.rotation.order = 'YXZ'; o.rotation.y = b.yaw; o.name = 'Port-Braise boat';
+        host.group.add(o); boats.push({ o, ph: hash(b.x * .13 + b.z * .07) * TAU });
+      }
+      if (sparks.length) {
+        const g = new THREE.BufferGeometry(), P = new Float32Array(sparks.length * 3), A = new Float32Array(sparks.length * 4), Vv = new Float32Array(sparks.length * 3);
+        sparks.forEach((s, k) => { P.set(s.slice(0, 3), k * 3); A.set([s[3], s[4], s[5], 0], k * 4); Vv.set(s.slice(6, 9), k * 3); });
+        g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('aSeed', new THREE.BufferAttribute(A, 4)); g.setAttribute('aVel', new THREE.BufferAttribute(Vv, 3));
+        g.computeBoundingSphere(); g.boundingSphere.radius += 250;
+        const m = new THREE.Points(host.own(g), host.own(sparkMaterial(uTime, cycle, burstS))); m.name = 'Braise eruption'; m.renderOrder = 4;
+        host.group.add(m); tris['eruption sparks'] = sparks.length;
+      }
+      if (crowd.length || bathers.length) {
         import('../../life/figures/people.js').then(({ staticCrowdMesh, figureMaterial, randomLook, CLIP, clipRate }) => {
           const r2 = randomSequence(2062), mat = host.own(figureMaterial(uTime));
           const pieces = new Map();
@@ -264,6 +481,10 @@ export function islandModels(ctx) {
             (host.distanceLods ||= []).push({ x: c.x, z: c.z, r: near.boundingSphere.radius, bands: [[near, 0, CROWD_LO_M], [far, CROWD_LO_M, CROWD_FAR_M]] });
           }
           tris['race: people'] = crowd.length;
+          if (bathers.length) {
+            const people = bathers.map((p) => ({ look: randomLook(r2, { kids: .1, jackets: 0 }), ...p, clip: CLIP.idle, phase: r2(), rate: clipRate(CLIP.idle) }));
+            const m = staticCrowdMesh(people, mat, 'Braise bathers'); host.own(m.geometry); host.group.add(m);
+          }
         }).catch((err) => console.warn(`Braise crowd: ${err.message}`));
       }
     },

@@ -130,7 +130,25 @@ def build():
 
     def piece(a, b, step=110):
         return _resample(R[a:b + 1], step)
-    east, south, north = piece(0, iS), piece(iS, iW), piece(iW, len(R) - 1)
+    south, north = piece(iS, iW), piece(iW, len(R) - 1)
+    # (7 Dec, pass 2) the lava flow: from a vent low on the cone's east flank down to the sea, under the ring road's
+    # east side on a short stone bridge (Pont de la Coulée) — the east piece's control points put at the bridge's ends
+    mid_e = R[iS // 2]; af = math.atan2(mid_e[1] - CONE[1], mid_e[0] - CONE[0])
+    flow = []
+    for k in range(200):
+        r = 520.0 + k * 6.0
+        a = af + 0.05 * math.sin(r / 70.0) + 0.03 * math.sin(r / 23.0)
+        x, y = CONE[0] + r * math.cos(a), CONE[1] + r * math.sin(a)
+        flow.append((x, y))
+        if rho(x, y) > 1.06: break
+    kx = min(range(iS), key=lambda i: min(math.dist(R[i][:2], f) for f in flow))
+    sR = [0.0]
+    for a_, b_ in zip(R, R[1:iS + 1]): sR.append(sR[-1] + math.dist(a_[:2], b_[:2]))
+    ka = max(1, next(i for i in range(iS) if sR[i] >= sR[kx] - 14)); kb = next(i for i in range(iS) if sR[i] >= sR[kx] + 14)
+    east = _resample(R[0:ka + 1], 110) + [R[kb]] + _resample(R[kb:iS + 1], 110)[1:]
+    ia = len(_resample(R[0:ka + 1], 110)) - 1
+    spans_e = [(ia, ia + 1, 'bridge', 'Pont de la Coulée')]
+    build.flow = [(round(x, 1), round(y, 1)) for x, y in flow]
     # the lava tube: where the cone stands well over the ring road (span in the piece's control-point index space)
     cover = [float(cone_z(x, y)) - z for x, y, z in south]
     deep = [i for i, c in enumerate(cover) if c > 14]
@@ -186,23 +204,26 @@ def build():
         sp.append((CONE[0] + r * math.cos(th), CONE[1] + r * math.sin(th), z))
     climb = _resample(sp, 90)
     top = sp[-1]
-    # the crest loop: on the crest from where the climb tops out, three pieces round the crater
+    # the top (7 Dec, pass 2: the crest loop had run 17–35 m above the spiral's last 300 m): a small belvedere loop on
+    # the crest where the climb tops out — a level terrace jutting over the crater, the lava lake below — to turn on
     th_top = math.atan2(top[1] - CONE[1], top[0] - CONE[0])
-    crest = []
-    for k in range(181):
-        t = th_top + 2 * math.pi * k / 180
-        crest.append((CONE[0] + RIM_R * math.cos(t), CONE[1] + RIM_R * math.sin(t), float(rim_z(t))))
-    # (the climb's top steps onto the crest's start: a few metres in, a metre and a half up)
+    rad = 24.0
+    tx_, ty_ = -math.sin(th_top), math.cos(th_top)   # (the climb arrives anticlockwise: the loop runs on along the crest, straddling it)
+    cx0, cy0 = top[0] + tx_ * rad, top[1] + ty_ * rad
+    ph0 = math.atan2(top[1] - cy0, top[0] - cx0)
+    zt = top[2]
+    crest = [(cx0 + rad * math.cos(ph0 + 2 * math.pi * k / 180), cy0 + rad * math.sin(ph0 + 2 * math.pi * k / 180), zt) for k in range(181)]
+    crest[0] = crest[-1] = (top[0], top[1], zt)
     if math.dist(climb[-1][:2], crest[0][:2]) < 25: climb[-1] = crest[0]
     else: climb.append(crest[0])
     c1, c2 = 60, 120
-    rim = [_resample(crest[0:c1 + 1], 60), _resample(crest[c1:c2 + 1], 60), _resample(crest[c2:], 60)]
+    rim = [_resample(crest[0:c1 + 1], 12), _resample(crest[c1:c2 + 1], 12), _resample(crest[c2:], 12)]
     rim[2][-1] = crest[0]
     J.update({'crest': crest[0], 'crest_b': crest[c1], 'crest_c': crest[c2]})
 
     roads = [
         ('Viaduc de Braise', 'secondary', 'asphalt', vcp, spans_v),
-        ('Route de Braise (est)', 'tertiary', 'asphalt', east, []),
+        ('Route de Braise (est)', 'tertiary', 'asphalt', east, spans_e),
         ('Route de Braise (sud)', 'tertiary', 'asphalt', south, spans_s),
         ('Route de Braise (nord)', 'tertiary', 'asphalt', north, []),
         ('Montée du Cratère', 'tertiary', 'asphalt', climb, []),
@@ -216,6 +237,11 @@ def build():
 
 
 ROADS, JUNCTIONS = build()
+FLOW = build.flow   # the lava flow's line (vent → sea)
+# (7 Dec, pass 2) Port-Braise's church, the hot spring's pool (a terraced basin on the north shelf), the vineyards' patch
+CHURCH = (-983.0, -1612.0)
+SPRING = {'c': (-1070.0, -1556.0), 'a': 16.0, 'b': 10.0, 'name': 'Source de Braise'}
+CURRAIS = {'t': (1.0, 1.95), 'rho': (0.5, 0.74), 'cell': 15.0}
 NAMES = [r[0] for r in ROADS]
 
 

@@ -10,4 +10,7 @@ def placements(road, ll, offset_line, LY):
     stones = [(5250 + k * 14, -2300 + k * 6) for k in range(9)]   # (a row beside the stem, toward the loop)
     return [{'label': 'Landes des Brumes', 'model': 'lv_moor', 'center': ll(5600, 300),
              'tors': [ll(x, y) + [s] for x, y, s in tors], 'stones': [ll(x, y) for x, y in stones],
-             'chapel': ll(5250, 1050) + [0.6], 'roads': M.NAMES}]
+             'chapel': ll(5250, 1050) + [0.6], 'roads': M.NAMES,
+             'circle': ll(M.CIRCLE[0], M.CIRCLE[1]) + [M.CIRCLE[2]], 'boardwalk': [ll(x, y) for x, y in M.BOARDWALK],
+             'flocks': [ll(x, y) + [kind, n] for (x, y), kind, n in M.FLOCKS], 'mist': [ll(x, y) + [r] for x, y, r in M.MIST],
+             'bog': [ll(x, y) + [a, b, ang] for (x, y), a, b, ang in M.BOG]}]

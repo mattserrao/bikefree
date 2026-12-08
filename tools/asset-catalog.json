@@ -4,7 +4,7 @@
  "counts": {
   "models": 273,
   "textures": 41,
-  "kits": 213
+  "kits": 215
  },
  "models": [
   {
@@ -5492,6 +5492,15 @@
    "mapOwned": false
   },
   {
+   "module": "effects/lava-clock.js",
+   "folder": "effects",
+   "exports": [
+    "LAVA"
+   ],
+   "desc": "The lava's shared clock (7 Dec 2026, Long Valley's Île de Braise): the volcano's eruption cycle, read by the ground",
+   "mapOwned": false
+  },
+  {
    "module": "effects/leaf-litter.js",
    "folder": "effects",
    "exports": [
@@ -5627,6 +5636,15 @@
     "commonModels"
    ],
    "desc": "Long Valley — the map-wide pieces (the coordinator's; see index.js):",
+   "mapOwned": true
+  },
+  {
+   "module": "landmarks/longvalley/gorge.js",
+   "folder": "landmarks",
+   "exports": [
+    "gorgeModels"
+   ],
+   "desc": "Long Valley — the GORGES DE LA BRUMETTE (7 Dec 2026, pass 2; route B), placed by tools/longvalley/placements/gorge.py:",
    "mapOwned": true
   },
   {
@@ -6931,6 +6949,7 @@
    "exports": [
     "glasshouseFrame",
     "makeGlasshousePads",
+    "plantModels",
     "buildGlasshousesJob"
    ],
    "desc": "Toolbox structures: the glasshouse kit — a Victorian conservatory ridden through (Phipps Conservatory in",

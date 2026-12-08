@@ -116,7 +116,7 @@ export const STYLE_PRESETS = {
       { wall: '#efe9df', trim: '#3a3634', frame: '#f4efe6', accent: '#3d3a38' },
       { wall: '#ece4d6', trim: '#2a6f4a', frame: '#f4efe6', accent: '#46423f' },
     ],
-    walls: { rubble: .6, rough: .25, render: .15 }, plinth: .6, gable: { boards: 0 }, barn: { boards: .3, rubble: .7 },
+    walls: { render: 1 }, plinth: .6, gable: { boards: 0 }, barn: { boards: .3, render: .7 },   // ([7 Dec, pass 2] render takes the scheme's colour: the stone atlas read pale)
     roofs: { slate: .7, seam: .3 }, forms: { gable: .8, hip: .2 },
     pitch: 36, eaveM: .35, rakeM: .2, surrounds: .5, quoins: .45,
   },

@@ -237,6 +237,10 @@ def landforms():
     isl = ISL.rho(XX, YY)
     Hi = ISL.height(XX, YY) + 2.5 * n2 * smoothstep(0, 40, ISL.cone_z(XX, YY))
     H = np.where(isl < 1.0, Hi, np.where(isl < 1.2, np.minimum(H, -6.0) * smoothstep(1.0, 1.2, isl) + -6.0 * (1 - smoothstep(1.0, 1.2, isl)), H))   # (the shore shelves off under the water)
+    # (7 Dec, pass 2) the lava flow's channel: 3 m down between low levees, vent to sea
+    fd, ff = line_field(ISL.FLOW)
+    chan_ = (fd < 4.5) & (isl < 1.0)
+    H = np.where(chan_, H - 3.0 * (1 - (fd / 4.5) ** 2), np.where((fd < 11) & (isl < 1.0), H + 1.4 * np.sin(np.clip((fd - 4.5) / 6.5, 0, 1) * math.pi), H))
     return H, n2, sea, dsea, S, decks, tunnels, droad
 
 
@@ -273,7 +277,7 @@ def roads(H, S, decks, tunnels):
         if 'Écluse' in nm: continue   # ([2 Dec] the low bridge over the canal: no gorge under it — the canal's own channel (waters) is the gap, its banks held over the pound)
         dd, ff = line_field([(p[0], p[1]) for p in pts])
         zd = np.interp(ff, np.linspace(0, 1, len(pts)), [p[2] for p in pts])
-        clear = 1.5 if 'Écluse' in nm else 7.0 if ('Marée' in nm or 'Moulin' in nm) else 16.0   # (the canal bridge: just over the water)
+        clear = 1.5 if 'Écluse' in nm else 4.0 if 'Coulée' in nm else 7.0 if ('Marée' in nm or 'Moulin' in nm) else 16.0   # (the canal bridge: just over the water)
         mid = 1 - np.abs(2 * ff - 1)   # (deepest mid-span; the abutments meet the ground at the ends)
         cutg = np.minimum(G, zd - clear * smoothstep(0.0, 0.25, mid) - 0.5 * np.maximum(0, dd - 10) * smoothstep(0, .2, mid))
         G = np.where(dd < 60, G + (cutg - G) * smoothstep(12, 35, d), G)   # (not into the approaches or the abutments)
@@ -315,7 +319,7 @@ def gorges(G, n2):
     dd = np.maximum(0, d + 10 * n2 - 52)
     cg = np.minimum(G, fz + 0.6 * dd ** 1.08)
     G = np.where(d < 400, G + (cg - G) * keep, G)
-    G = np.where(d < 3.5, np.minimum(G, fz - 0.9), G)   # (the stream's own little channel)
+    G = np.where(d < 5.0, np.minimum(G, fz - 1.1 + 0.6 * (d / 5.0) ** 2), G)   # (the stream's own channel: wide enough to read from the road)
     # (under the Pont des Gorges: the stream's pool, ~3.5 m under the deck across its middle 30 m)
     pb = [r_ for r_ in LY.ROUTE_B_ROADS if r_[0] == 'Pont des Gorges'][0][3]
     pd, pf = line_field([(p[0], p[1]) for p in pb])
@@ -359,6 +363,26 @@ def waters(G, sea):
     G = np.where((r >= 1) & (r < 1.45), np.maximum(G, lvl + 0.6 + (r - 1) * 6), G)
     s_, w_ = to_ll(cx0 - a - 8, cy0 - b - 8); n_, e_ = to_ll(cx0 + a + 8, cy0 + b + 8)
     pools.append({'name': LY.LAKE['name'], 'level': lvl, 'box': [round(s_, 5), round(w_, 5), round(n_, 5), round(e_, 5)], 'dam': False})
+    # ([7 Dec, pass 2] the moor) the bog's pools: shallow peat water a little under the moor's ground
+    import moor as _MR
+    for k, ((bx, by), ba, bb, bang) in enumerate(_MR.BOG):
+        u = (XX - bx) * math.cos(bang) + (YY - by) * math.sin(bang); v = -(XX - bx) * math.sin(bang) + (YY - by) * math.cos(bang)
+        rb = np.hypot(u / ba, v / bb)
+        if not (rb < 2).any(): continue
+        gl = float(np.median(G[(rb > 1.2) & (rb < 2)])); lv = round(gl - 0.5, 1)
+        G = np.where(rb < 1, np.minimum(G, lv - 0.9 * (1 - rb ** 2) - 0.2), np.where(rb < 1.4, np.maximum(np.minimum(G, gl), lv + 0.25), G))
+        s_, w_ = to_ll(bx - ba - 5, by - ba - 5); n_, e_ = to_ll(bx + ba + 5, by + ba + 5)
+        pass   # (the water: moor.js draws it on the ground — a pool this small is under the app's 24 m ground grid)
+    # ([7 Dec, pass 2] Île de Braise) the hot spring: a small basin let into the shelf, its water a little under the ground
+    (sx, sy), sa, sb = ISL.SPRING['c'], ISL.SPRING['a'], ISL.SPRING['b']
+    rs = np.hypot((XX - sx) / sa, (YY - sy) / sb)
+    near_s = rs < 3
+    if near_s.any():
+        gl = float(np.median(G[(rs > 1.3) & (rs < 2.2)]))
+        lvl_s = round(gl - 0.6, 1)
+        G = np.where(rs < 1, np.minimum(G, lvl_s - 1.4), np.where(rs < 1.6, np.maximum(np.minimum(G, gl), lvl_s + 0.3), G))
+        s_, w_ = to_ll(sx - sa - 6, sy - sb - 6); n_, e_ = to_ll(sx + sa + 6, sy + sb + 6)
+        pass   # (the water: island.js draws it on the ground — a pool this small is under the app's 24 m ground grid)
     # ([7 Dec] route B) the Étang des Gorges: a shallow tarn at the gorge's low point, between the two roads
     T = LY.ETANG; (tx, ty), ta, tb, tl, ang = T['c'], T['a'], T['b'], T['level'], T['ang']
     u = (XX - tx) * math.cos(ang) + (YY - ty) * math.sin(ang); v = -(XX - tx) * math.sin(ang) + (YY - ty) * math.cos(ang)
@@ -512,7 +536,11 @@ def buildings(S):
     along('Route des Vignes', 0.725, 0.79, 1, 8, (9, 15), 12, 'house', [2, 2])
     along('Route des Vignes', 0.725, 0.79, -1, 9, (10, 16), 12, 'house', [1, 2])
     out.append({'ring': rect(5560, -3010, 30, 16, math.radians(-15)), 'tags': {'building': 'industrial', 'name': 'Cave des Brumes', 'building:levels': '2'}})
-    # Port-Braise (7 Dec): a few dark-stone houses round the viaduct's foot on Île de Braise
+    # ([7 Dec, pass 2] route B) the gorge's water mill by la Brumette, and a stone hut by the tarn
+    out.append({'ring': rect(*LY.GORGE_MILL[:2], 16, 10, LY.GORGE_MILL[2]), 'tags': {'building': 'barn', 'name': 'Moulin de la Brumette', 'building:levels': '2'}})
+    out.append({'ring': rect(*LY.GORGE_HUT[:2], 7, 5, LY.GORGE_HUT[2]), 'tags': {'building': 'shed', 'building:levels': '1'}})
+    # Port-Braise (7 Dec): a few dark-stone houses round the viaduct's foot on Île de Braise; its church, white
+    out.append({'ring': rect(ISL.CHURCH[0], ISL.CHURCH[1], 24, 11, math.radians(32)), 'tags': {'building': 'church', 'name': 'Notre-Dame-de-Braise', 'building:levels': '3'}})
     along('Route de Braise (nord)', 0.84, 0.97, 1, 8, (9, 14), 10, 'house', [1, 2, 2])
     along('Route de Braise (est)', 0.02, 0.12, 1, 8, (9, 14), 10, 'house', [1, 2])
     # Kerbrume (5 Dec; terraces 7 Dec — tools/longvalley/kerbrume_rows.py, user: "houses are sunk below road level",
@@ -741,6 +769,9 @@ def build_grid():
     _pb = [r_ for r_ in LY.ROUTE_B_ROADS if r_[0] == 'Pont des Gorges'][0][3]
     _pm = ((_pb[0][0] + _pb[-1][0]) / 2, (_pb[0][1] + _pb[-1][1]) / 2)
     build_grid.free *= np.hypot(XX - _pm[0], YY - _pm[1]) > 70   # (the stream's pool under the Pont des Gorges: not smoothed shut)
+    import moor as _MR2
+    for (bx, by), ba, bb, _a in _MR2.BOG: build_grid.free *= np.hypot(XX - bx, YY - by) > ba + 30   # (the bog's pools, the hot spring: kept)
+    build_grid.free *= np.hypot(XX - ISL.SPRING['c'][0], YY - ISL.SPRING['c'][1]) > 50
     build_grid.relief = build_grid.free * smoothstep(500, 1400, dsea) * smoothstep(120, 300, roads.d_onroad)   # (the swells inland only: the coast stays open to the sea)
     return G, sea, dsea, S, pools, chan
 

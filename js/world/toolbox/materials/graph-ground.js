@@ -9,6 +9,7 @@ import { SURFACE, SURFACE_SUN, SURFACE_GLSL, SURFACE_A, SURFACE_A_ON } from './s
 import { GROUND_LOOK } from './road-look.js';
 import { CANOPY, CANOPY_GLSL } from '../atmosphere/canopy-shade.js';
 import { CLOUD_T, GW_NOISE_GLSL, patch } from './graph-road.js';
+import { LAVA } from '../effects/lava-clock.js';   // ([7 Dec] the volcano's eruption cycle: the lava lake's glow)
 /** [test ride 28 Nov] farm-kit.js cropGrow: how well a crop stands here (~0.7–1.15), the 3D rows and the ground alike. */
 const CROP_GROW_GLSL = 'float cropGrow(vec2 p) { return .62 + .5 * (gwN(p * .025 + 1.3) * .7 + gwN(p * .11 + 5.1) * .3); }\n';
 
@@ -42,6 +43,12 @@ const SNOW_GLSL = `
 //  uCone: the cone's axis (x, z), its crest's radius and its foot's. Black sand on the beach, ash and old basalt on the shelf
 //  with heath in the hollows, the cone's flank in grey ash and scoria, tongues of young lava down it — near black, ropy,
 //  their cracks glowing — and the crater's floor a lava lake that moves.)
+// (the cells' seams: F2 − F1 of a jittered grid, 3 × 3 — the crust's plates)
+const VCRACK_GLSL = `float vCrack(vec2 p) {
+  vec2 i = floor(p); vec2 f = p - i; float d1 = 8., d2 = 8.;
+  for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { vec2 g = vec2(float(x), float(y)); vec2 o = vec2(gwH(i + g), gwH(i + g + 17.)); float d = length(g + o - f); if (d < d1) { d2 = d1; d1 = d; } else if (d < d2) d2 = d; }
+  return d2 - d1; }
+`;
 const VOLC_GLSL = `
         {
           vec2 vd = vGW.xz - uVolc.xy;
@@ -66,17 +73,20 @@ const VOLC_GLSL = `
             float tongue = smoothstep(.6, .7, gwN(vec2(ang * 5.3, rc * .0035) + 4.)) * smoothstep(uCone.z * .9, uCone.z * 1.15, rc) * (1. - smoothstep(uCone.w * .85, uCone.w * 1.25, rc));
             vec3 lava = pow(vec3(.07, .065, .065) + .05 * gwN(vGW.xz * 1.9) * vec3(1., .9, .85), vec3(2.2));
             col = mix(col, lava, tongue);
-            // the crater: its bowl's floor a lava lake (crust plates drifting over the glow)
+            // ([7 Dec, pass 2] the crust as plates — a cell pattern, seams between them — not noise veins)
+            float seam = 1. - smoothstep(.02, .09, vCrack(vGW.xz * .11 + 3.));
+            // the crater: its bowl's floor a lava lake — crust plates drifting, the glow in the seams and the open patches
             float lake = 1. - smoothstep(uCone.z * .55, uCone.z * .72, rc);
-            float crust = smoothstep(.45, .62, gwN(vGW.xz * .09 + vec2(uCloudT * .004, -uCloudT * .003)));
-            col = mix(col, mix(pow(vec3(.55, .12, .03), vec3(2.2)), pow(vec3(.12, .08, .07), vec3(2.2)), crust), lake);
+            vec2 lq = vGW.xz * .16 + vec2(uCloudT * .006, -uCloudT * .004);
+            float lseam = 1. - smoothstep(.03, .14, vCrack(lq));
+            float open_ = smoothstep(.62, .75, gwN(vGW.xz * .035 + vec2(uCloudT * .002)));
+            float crust = (1. - lseam) * (1. - open_);
+            col = mix(col, mix(pow(vec3(.55, .12, .03), vec3(2.2)), pow(vec3(.10, .07, .06), vec3(2.2)), crust), lake);
             diffuseColor.rgb = mix(diffuseColor.rgb, col, inI);
             bfPbrW *= 1. - inI * .7;
-            // the glow: the lake's open lava, and the fresh tongues' cracks (finer and fainter down the flank)
-            // (the cracks: thin, broken — a crust's plates, not a scribble — and only the upper flank's tongues still hot)
-            float crack = (1. - smoothstep(.0, .016, abs(gwN(vGW.xz * .16 + 17.) - .5))) * smoothstep(.45, .65, gwN(vGW.xz * .05 + 23.));
-            float glowT = tongue * crack * (1. - smoothstep(uCone.z * 1.3, uCone.w * .7, rc)) * .22;
-            totalEmissiveRadiance += vec3(1., .32, .06) * (lake * (1. - crust) * 2.2 + glowT) * inI;
+            // the glow: the lake's seams and open lava (with the eruption's pulse), the upper tongues' seams, faintly
+            float glowT = tongue * seam * (1. - smoothstep(uCone.z * 1.3, uCone.w * .7, rc)) * .3;
+            totalEmissiveRadiance += vec3(1., .32, .06) * (lake * (1. - crust) * 2.2 * uLavaPulse + glowT) * inI;
           }
         }
 `;
@@ -283,14 +293,14 @@ export function groundMaterial(low = false, rural = false, soft = false, desert 
     uRoots: { value: Array.from({ length: ROOTS_N }, () => new THREE.Vector4()) }, uRootN: { value: 0 } };
   if (snow) { U.uSnow = { value: new THREE.Vector4(snow.lineM, snow.fullM, snow.rockM, 0) }; U.uSnowBox = { value: new THREE.Vector4(...snow.box) }; }
   if (moor) { U.uMoor = { value: new THREE.Vector4(...moor.c, ...moor.ab) }; U.uMoorAx = { value: new THREE.Vector4(...moor.ax) }; }
-  if (volc) { U.uVolc = { value: new THREE.Vector4(...volc.c, ...volc.ab) }; U.uVolcAx = { value: new THREE.Vector4(...volc.ax) }; U.uCone = { value: new THREE.Vector4(...volc.cone) }; }
+  if (volc) { U.uLavaPulse = LAVA.pulse; U.uVolc = { value: new THREE.Vector4(...volc.c, ...volc.ab) }; U.uVolcAx = { value: new THREE.Vector4(...volc.ax) }; U.uCone = { value: new THREE.Vector4(...volc.cone) }; }
   m.userData.land = U;
   m.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, U, CANOPY); shader.uniforms.uRkA = ROCK_PBR.albedo; shader.uniforms.uRkN = ROCK_PBR.nra; shader.uniforms.uRkOn = ROCK_PBR.on; shader.uniforms.uRkMean = ROCK_PBR.mean; shader.uniforms.uPbrA = GROUND_PBR.albedo; shader.uniforms.uPbrN = GROUND_PBR.nra; shader.uniforms.uPbrOn = GROUND_PBR.on; shader.uniforms.bfPbrHex = PBR_HEX; shader.uniforms.uPbrMean = GROUND_PBR.mean; shader.uniforms.uLitter = GROUND_LOOK.litter; shader.uniforms.uCloudT = CLOUD_T; shader.uniforms.uSurf = SURFACE; shader.uniforms.uSurfA = SURFACE_A; shader.uniforms.uSurfAOn = SURFACE_A_ON; shader.uniforms.uSurfSun = SURFACE_SUN;
     shader.vertexShader = patch(shader.vertexShader, ['#include <common>', 'attribute float aLandW; attribute float aTread; varying float vLandW; varying vec3 vGW; varying float vTread;'],
       ['#include <begin_vertex>', 'vLandW = aLandW; vTread = aTread; vGW = (modelMatrix * vec4(transformed, 1.)).xyz;']);
     if (m.defines.SNOW !== undefined) shader.vertexShader = patch(shader.vertexShader, ['#include <common>', 'varying vec3 vSnN;'], ['#include <begin_vertex>', 'vSnN = normalize(mat3(modelMatrix) * objectNormal);']);
-    shader.fragmentShader = patch(shader.fragmentShader, ['#include <common>', 'uniform sampler2D uLand; uniform vec4 uLandBox; uniform float uLandOn; uniform float uCloudT; uniform vec4 uRoots[24]; uniform float uRootN; varying float vLandW;' + (m.defines.SNOW !== undefined ? ' uniform vec4 uSnow, uSnowBox; varying vec3 vSnN;' : '') + (m.defines.VOLC !== undefined ? ' uniform vec4 uVolc, uVolcAx, uCone;' : '') + (m.defines.MOOR !== undefined ? ' uniform vec4 uMoor, uMoorAx;' : '') + ' varying vec3 vGW; varying float vTread;\nuniform sampler2D uPbrA, uPbrN; uniform float uPbrOn; uniform vec3 uPbrMean;\nuniform sampler2D uRkA, uRkN; uniform float uRkOn; uniform vec3 uRkMean;\nfloat bfPbrW = 0.; float bfPbrR = .95; vec3 bfPbrN = vec3(0., 0., 1.);\n' + GW_NOISE_GLSL + CROP_GROW_GLSL + SURFACE_GLSL + PBR_GLSL + (m.defines.LITTER !== undefined ? CANOPY_GLSL + '\nuniform float uLitter;\n' : '') + LAND_FN],
+    shader.fragmentShader = patch(shader.fragmentShader, ['#include <common>', 'uniform sampler2D uLand; uniform vec4 uLandBox; uniform float uLandOn; uniform float uCloudT; uniform vec4 uRoots[24]; uniform float uRootN; varying float vLandW;' + (m.defines.SNOW !== undefined ? ' uniform vec4 uSnow, uSnowBox; varying vec3 vSnN;' : '') + (m.defines.VOLC !== undefined ? ' uniform vec4 uVolc, uVolcAx, uCone; uniform float uLavaPulse;' : '') + (m.defines.MOOR !== undefined ? ' uniform vec4 uMoor, uMoorAx;' : '') + ' varying vec3 vGW; varying float vTread;\nuniform sampler2D uPbrA, uPbrN; uniform float uPbrOn; uniform vec3 uPbrMean;\nuniform sampler2D uRkA, uRkN; uniform float uRkOn; uniform vec3 uRkMean;\nfloat bfPbrW = 0.; float bfPbrR = .95; vec3 bfPbrN = vec3(0., 0., 1.);\n' + GW_NOISE_GLSL + CROP_GROW_GLSL + SURFACE_GLSL + PBR_GLSL + (m.defines.LITTER !== undefined ? CANOPY_GLSL + '\nuniform float uLitter;\n' : '') + LAND_FN + (m.defines.VOLC !== undefined ? VCRACK_GLSL : '')],
       ['#include <roughnessmap_fragment>', 'roughnessFactor = mix(roughnessFactor, bfPbrR, bfPbrW);'],
       ['#include <emissivemap_fragment>', `        #if defined(DESERT) && !defined(LOWQ)
         {

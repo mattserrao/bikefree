@@ -17,6 +17,12 @@ def _h(n):
     return x - math.floor(x)
 
 
+def CURRAIS_IN(x, y):
+    t0, t1 = ISL.CURRAIS['t']; r0, r1 = ISL.CURRAIS['rho']
+    u, v = ISL.local(x, y); t = math.atan2(v / ISL.B, u / ISL.A) % (2 * math.pi); r = ISL.rho(x, y)
+    return t0 <= t <= t1 and r0 <= r <= r1
+
+
 def placements(road, ll, offset_line, LY):
     out = []
     # ---- Viaduc de Braise: high.js's stone viaduct (piers down to the sea floor, round arches, parapets)
@@ -46,10 +52,63 @@ def placements(road, ll, offset_line, LY):
         x, y = ISL.CONE[0] + ISL.RIM_R * 0.55 * math.cos(t), ISL.CONE[1] + ISL.RIM_R * 0.55 * math.sin(t)
         vents.append(ll(x, y) + [1.4])
 
+    # ---- (7 Dec, pass 2) planting and the island's places
+    import layout as _L
+    road_pts = [(p[0], p[1]) for r in ISL.ROADS for p in _L.sample_road(r)[3][::3]]
+    def clear_of_roads(x, y, d):
+        return all((x - a) ** 2 + (y - b) ** 2 > d * d for a, b in road_pts)
+    def clear_of_flow(x, y, d):
+        return all((x - a) ** 2 + (y - b) ** 2 > d * d for a, b in ISL.FLOW)
+    sc, sa_ = ISL.SPRING['c'], ISL.SPRING['a']
+    plants = []   # [lat, lon, kind, height]
+    k = 0
+    while len(plants) < 260 and k < 6000:
+        k += 1
+        t = _h(k * 1.7) * 2 * math.pi; rr = 0.42 + 0.55 * _h(k * 2.3)
+        x, y = ISL.ell_pt(ISL.A * rr, ISL.B * rr, t)
+        if float(ISL.cone_z(x, y)) > 2 or not clear_of_roads(x, y, 9) or not clear_of_flow(x, y, 25): continue
+        north = math.sin(t - 0.3) > -0.15 or rr > 0.86   # (the sheltered north shelf and the shore)
+        if not north: continue
+        if CURRAIS_IN(x, y): continue
+        dl = math.dist((x, y), ISL.JUNCTIONS['landing'][:2]); ds = math.dist((x, y), sc)
+        u = _h(k * 5.3)
+        kind = 'treefern' if (ds < 90 and u < .7) else 'banana' if (dl < 260 and u < .45) else 'palm' if u < .7 else 'banana' if u < .82 else 'agave'
+        hgt = {'palm': 7 + 6 * _h(k * 7.1), 'banana': 3 + 2 * _h(k * 7.1), 'treefern': 3.5 + 2.5 * _h(k * 7.1), 'agave': 1.2 + .8 * _h(k)}[kind]
+        plants.append(ll(x, y) + [kind, round(hgt, 1)])
+    # the vineyards' walled plots (currais): a grid of cells in their patch, each a low lava-stone wall round its vines
+    currais = []
+    t0, t1 = ISL.CURRAIS['t']; r0, r1 = ISL.CURRAIS['rho']; cell = ISL.CURRAIS['cell']
+    cx, cy = ISL.ell_pt(ISL.A * (r0 + r1) / 2, ISL.B * (r0 + r1) / 2, (t0 + t1) / 2)
+    ang = math.atan2(cy - ISL.C[1], cx - ISL.C[0])
+    for i in range(-14, 15):
+        for j in range(-14, 15):
+            x = cx + (i * math.cos(ang) - j * math.sin(ang)) * cell; y = cy + (i * math.sin(ang) + j * math.cos(ang)) * cell
+            if not CURRAIS_IN(x, y) or not clear_of_roads(x, y, 14) or math.dist((x, y), sc) < sa_ + 18: continue
+            if _h(i * 31.7 + j * 7.3) < 0.32: continue   # (gaps: a fallow plot, a track, a ruin)
+            # (irregular: each plot a little off the grid, its own size and turn — walled by hand, field by field)
+            jx = (_h(i * 3.1 + j) - .5) * cell * .35; jy = (_h(i + j * 5.3) - .5) * cell * .35
+            currais.append(ll(x + jx, y + jy) + [round(cell * (0.7 + .35 * _h(i * 7 + j)), 1), round((_h(i * 13 + j * 3) - .5) * .5, 3)])
+    # the quay at the landing: from the shore nearest the landing out into the bay
+    L0 = ISL.JUNCTIONS['landing']
+    tq = min((2 * math.pi * k / 720 for k in range(720)), key=lambda t: math.dist(ISL.ell_pt(ISL.A, ISL.B, t), L0[:2]))
+    qx, qy = ISL.ell_pt(ISL.A, ISL.B, tq); qx2, qy2 = ISL.ell_pt(ISL.A * 1.06, ISL.B * 1.06, tq)
+    # the sea arches and stacks off the south-west, where the cone meets the sea
+    arches = []
+    for k, (t, rr, span, hgt) in enumerate([(3.95, 1.07, 22, 24), (4.25, 1.1, 16, 18)]):
+        x, y = ISL.ell_pt(ISL.A * rr, ISL.B * rr, t); x2, y2 = ISL.ell_pt(ISL.A * rr, ISL.B * rr, t + .05)
+        arches.append({'at': ll(x, y), 'dir': round(math.atan2(y2 - y, x2 - x), 3), 'span': span, 'h': hgt})
+    stacks = []
+    for k in range(7):
+        t = 3.7 + 0.12 * k + 0.05 * _h(k); rr = 1.05 + 0.1 * _h(k * 3)
+        x, y = ISL.ell_pt(ISL.A * rr, ISL.B * rr, t); stacks.append(ll(x, y) + [round(6 + 9 * _h(k * 5), 1), round(14 + 18 * _h(k * 7), 1)])
+
     # ---- the climb's line (for race day): the Montée du Cratère, its metres to the line (the crest loop after it)
     crest_len = sum(road(n)[5][-1] for n in ('Bord du Cratère (est)', 'Bord du Cratère (nord)', 'Bord du Cratère (ouest)'))
     out.append({'label': 'Île de Braise', 'model': 'lv_braise', 'center': ll(*ISL.C),
                 'cone': ll(*ISL.CONE), 'rimM': ISL.RIM_R, 'footM': ISL.CONE_R, 'floorZ': ISL.FLOOR_Z, 'rimZ': ISL.RIM_Z,
                 'island': [ll(x, y) for x, y in ISL.coast(48)], 'vents': vents,
-                'finish': ll(*ISL.JUNCTIONS['crest'][:2]), 'crestM': round(crest_len, 1)})
+                'finish': ll(*ISL.JUNCTIONS['crest'][:2]), 'crestM': round(crest_len, 1),
+                'flow': [ll(x, y) for x, y in ISL.FLOW], 'eruptS': 210, 'burstS': 16,
+                'plants': plants, 'currais': currais, 'currAng': round(ang, 3), 'quay': [ll(qx, qy), ll(qx2, qy2)],
+                'arches': arches, 'stacks': stacks, 'spring': ll(*sc) + [ISL.SPRING['a'], ISL.SPRING['b']]})
     return out
