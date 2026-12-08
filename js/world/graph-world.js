@@ -424,7 +424,7 @@ export class GraphWorld {
     this.mats = {
       road: sideMaterial(this.qualityKey === 'low'),
       paint: this.profile.roads === 'worn' ? wornPaintMaterial() : litMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }, 'paint'),
-      ground: groundMaterial(this.qualityKey === 'low', this.profile.ground === 'upstate', !!this.profile.softCover, this.profile.ground === 'desert', this.profile.lean?.ground !== false, this._snowCfg(), this._volcCfg(), this._moorCfg()),
+      ground: groundMaterial(this.qualityKey === 'low', this.profile.ground === 'upstate', !!this.profile.softCover, this.profile.ground === 'desert', this.profile.lean?.ground !== false, this._snowCfg(), this._volcCfg(), this._moorCfg(), this.photo),
       roadSurface: roadSurfaceMaterial(this.qualityKey === 'low', this.profile.roads === 'worn', false, this._snowCfg()),
       spill: roadSurfaceMaterial(this.qualityKey === 'low', this.profile.roads === 'worn', true, this._snowCfg()),
       water: litMaterial({ color: '#4f7f97', transparent: true, opacity: 0.92 }, 'water'),
@@ -762,7 +762,7 @@ export class GraphWorld {
     add('streets', 'Roads', (this._frames || 0) > 0 ? roads : 0);
     add('ground', 'Ground', ground);
     add('riders', 'Rider', this._riderModel !== 'loading' ? 1 : 0);
-    if (this.city?.forest && typeof location !== 'undefined' && new URLSearchParams(location.search).has('realtrees')) add('realtrees', 'Trees', this.realForest?.far ? 1 : 0);   // [tree-lab → LV] ?realtrees: its bake
+    if (this.city?.forest && typeof location !== 'undefined' && new URLSearchParams(location.search).has('realtrees')) add('realtrees', 'Trees', this.realForest?.far && !this.realForest._jobs?.length ? 1 : 0);   // [tree-lab → LV] ?realtrees: its bake
     // [review 27 Nov] the bridges and the city wait on the ground, not on the landmarks: a failed landmarks load is
     // reported (its step marked failed, and in `degraded`), the rest of the map still loads
     if (this.json.heroes) { add('landmarks', this._heroesState === 'failed' ? 'Landmarks (failed to load)' : 'Landmarks', this._heroesState && this._heroesState !== 'loading' ? 1 : 0); if (this._heroesState === 'failed') steps.at(-1).failed = true; }
@@ -1308,14 +1308,15 @@ export class GraphWorld {
             // (its own copy of the verge's material: no depth written — the tufts are sorted far to near instead, so the
             //  contact shading doesn't take a tuft's back card for a crease: ground-cover.js)
             const mat = grassMaterial(this.renderer, c.treeTime || { value: 0 }, this.qualityKey !== 'low'); mat.depthWrite = false; mat.side = THREE.FrontSide;
-            this.groundCover = new GroundCover({ parent: this.scene, material: mat, radius: GRASS_REACH[this.qualityKey] ?? GRASS_REACH.balanced, density: 3.2, fade: this.qualityKey === 'low' ? null : GRASS_FADE(GRASS_REACH[this.qualityKey] ?? GRASS_REACH.balanced),
+            this.groundCover = new GroundCover({ parent: this.scene, material: mat, radius: GRASS_REACH[this.qualityKey] ?? GRASS_REACH.balanced, density: this.photo ? 4.6 : 3.2,   // ([photo look] a thicker meadow)
+              fade: this.qualityKey === 'low' ? null : GRASS_FADE(GRASS_REACH[this.qualityKey] ?? GRASS_REACH.balanced),
               isGrass: desert ? ((o) => (x, z) => desertTuft(c, x, z, GRASS, o))({}) : (x, z) => { const g = GRASS[c.landAt(x, z)] || 0; return g && !c.onRoad(x, z, 1.2) && !c.waterNear(x, z) && !this.snowedAt(x, z) && !this.volcanicAt(x, z) && !dressed(x, z) ? g : 0; },
               heightAt: (x, z) => this.surfaceH(x, z), tint: desert ? [1.45, 1.12, 1.05] : null });
             // [fidelity 2, item 6] real blades on the lawns within BLADE_REACH (not the desert: its cover is bunchgrass and shrubs)
             if (!desert && BLADE_REACH[this.qualityKey]) {
               // (blade height by the land: a mown park or city lawn short, yards a little longer, pasture long — the Great Lawn
               //  had read as an unmown meadow, 6 Dec)
-              const BLADE_H = { 1: this.rural ? .8 : .5, 8: .65, 11: 1.15 }, bo = { d: 0, h: 1 };
+              const BLADE_H = this.photo ? { 1: 1.05, 8: .7, 11: 1.4 } : { 1: this.rural ? .8 : .5, 8: .65, 11: 1.15 }, bo = { d: 0, h: 1 };   // ([photo look] the reference's long, uncut grass)
               const isG = (x, z) => { const k = c.landAt(x, z), g = GRASS[k] || 0; if (!g || c.onRoad(x, z, .9) || c.waterNear(x, z) || this.snowedAt(x, z) || this.volcanicAt(x, z) || dressed(x, z)) return 0; bo.d = g; bo.h = BLADE_H[k] ?? 1; return bo; };
               this.bladeField = new GroundCover({ parent: this.scene, material: bladeMaterial(c.treeTime || { value: 0 }), geometry: bladeClumpGeometry(), farGeometry: bladeClumpGeometry(BLADES, 1, { every: 2, rings: 2, widen: 1.35 }), farFromM: BLADE_FAR_M, name: 'Grass blades',
                 radius: BLADE_REACH[this.qualityKey], density: 12, depthSort: false, fade: BLADE_FADE, isGrass: isG, heightAt: (x, z) => this.surfaceH(x, z) });

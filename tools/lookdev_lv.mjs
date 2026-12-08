@@ -31,7 +31,7 @@ await page.evaluate((c) => {
   if (w.rider?.group) w.rider.group.visible = false;
 }, cam);
 await page.waitForTimeout(+opt('--seconds', 6) * 1000);
-await page.screenshot({ path: SHOT });
+await page.screenshot({ path: SHOT, timeout: 240000 });
 console.log(JSON.stringify(await page.evaluate(() => ({ trees: window.bfWorld.realForest?.count?.(), near: window.bfWorld.realForest?.stats?.near }))));
 await browser.close(); server.close();
 // beside the reference (python's PIL: the repo's tools already lean on it)

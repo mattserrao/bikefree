@@ -111,7 +111,7 @@ export function bakeRealImpostors(renderer, kit, { tier = 'balanced' } = {}) {
     fog: true, uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, U]),
     vertexShader: /* glsl */`
       attribute vec4 iA; attribute vec3 iB;   // iA: x, y, z, rotation; iB: half width, height, row (scaled)
-      attribute float iC;   // ([LV ride] when its tile came, s: it dissolves in over 1.5 s — no pop at the far edge)
+      attribute float iC; attribute vec3 iD; varying vec3 vTint;   // (iD: the tree's own shade)   // ([LV ride] when its tile came, s: it dissolves in over 1.5 s — no pop at the far edge)
       uniform float uNow; varying float vBorn;
       varying float vRow;
       uniform sampler2D uRect;
@@ -120,7 +120,7 @@ export function bakeRealImpostors(renderer, kit, { tier = 'balanced' } = {}) {
       ${LOD_GLSL}
       #include <fog_pars_vertex>
       void main() {
-        vec3 o = iA.xyz; float hs = iB.x, ts = iB.y; vRow = iB.z; vBorn = clamp((uNow - iC) / 1.5, 0., 1.);
+        vec3 o = iA.xyz; float hs = iB.x, ts = iB.y; vRow = iB.z; vBorn = clamp((uNow - iC) / 1.5, 0., 1.); vTint = iD;
         vRtFade = uSwap > 0. ? rtFade(o) : 1.;   // ([tree-lab] the dissolve from the full model: 0 inside its band's start, 1 past it)
         if (vRtFade <= 0.) { gl_Position = vec4(0., 0., 2., 1.); return; }   // (still the full model's: off screen, no fragments)
         vec3 tc = cameraPosition - (o + vec3(0., ts * .5, 0.)); tc /= max(length(tc), 1e-3);
@@ -139,7 +139,7 @@ export function bakeRealImpostors(renderer, kit, { tier = 'balanced' } = {}) {
       }`,
     fragmentShader: /* glsl */`
       uniform sampler2D uAlb, uNor, uGain; uniform vec2 uAtlas; varying float vRow; uniform vec3 uSun, uSunC, uSky, uGnd; uniform float uTrans, uLeafK;
-      varying vec4 vF0; varying vec4 vF1; varying vec4 vF2; varying vec2 vCell; varying vec3 vW; varying vec2 vRot; varying vec3 vWP; varying float vRtFade; varying float vBorn;
+      varying vec4 vF0; varying vec4 vF1; varying vec4 vF2; varying vec2 vCell; varying vec3 vW; varying vec2 vRot; varying vec3 vWP; varying float vRtFade; varying float vBorn; varying vec3 vTint;
       ${DITHER_GLSL}
       #include <common>
       #include <fog_pars_fragment>
@@ -156,7 +156,7 @@ export function bakeRealImpostors(renderer, kit, { tier = 'balanced' } = {}) {
         if (cov < ${renderer?.bfTAA ? 'rtDither()' : '.5'}) discard;   // (no TAA — phones, Low: a plain cut at half)
         if (vBorn < 1. && vBorn <= teBN(.5)) discard;
         if (vRtFade <= rtDither()) discard;   // (the complement of the full model's dissolve: real-trees.js windPatch)
-        vec3 alb = c.rgb / max(c.a, .3);
+        vec3 alb = c.rgb / max(c.a, .3) * vTint;
         vec4 nn = textureGrad(uNor, w.x >= w.y && w.x >= w.z ? u0 : w.y >= w.z ? u1 : u2, gx, gy);
         vec3 n = normalize(nn.xyz * 2. - 1.);
         n = vec3(n.x * vRot.x + n.z * vRot.y, n.y, -n.x * vRot.y + n.z * vRot.x);   // (the tree's turn)
@@ -210,12 +210,12 @@ export function bakeRealImpostors(renderer, kit, { tier = 'balanced' } = {}) {
       const g = new THREE.InstancedBufferGeometry();
       g.setAttribute('position', new THREE.Float32BufferAttribute([-.5, 0, 0, .5, 0, 0, .5, 1, 0, -.5, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]);
       const A = new Float32Array(capacity * 4), B = new Float32Array(capacity * 3);
-      const C = new Float32Array(capacity).fill(-99);
-      g.setAttribute('iA', new THREE.InstancedBufferAttribute(A, 4)); g.setAttribute('iB', new THREE.InstancedBufferAttribute(B, 3)); g.setAttribute('iC', new THREE.InstancedBufferAttribute(C, 1));
+      const C = new Float32Array(capacity).fill(-99), D = new Float32Array(capacity * 3).fill(1);
+      g.setAttribute('iA', new THREE.InstancedBufferAttribute(A, 4)); g.setAttribute('iB', new THREE.InstancedBufferAttribute(B, 3)); g.setAttribute('iC', new THREE.InstancedBufferAttribute(C, 1)); g.setAttribute('iD', new THREE.InstancedBufferAttribute(D, 3));
       g.instanceCount = 0;
       const m = new THREE.Mesh(g, material); m.frustumCulled = false; m.name = 'Real tree impostors'; m.customDepthMaterial = depthMaterial; m.castShadow = true;
-      m.setTree = (i, key, x, y, z, rot, s, born = -99) => { const e = rows2.get(key) || rows2.get(key.replace(/:\d+$/, ':0')); const a = i * 4, b = i * 3; A[a] = x; A[a + 1] = y; A[a + 2] = z; A[a + 3] = rot; B[b] = e.half * s; B[b + 1] = e.top * s; B[b + 2] = e.row; C[i] = born; };
-      m.commit = (n) => { g.instanceCount = n; g.attributes.iA.needsUpdate = true; g.attributes.iB.needsUpdate = true; g.attributes.iC.needsUpdate = true; };
+      m.setTree = (i, key, x, y, z, rot, s, born = -99, tint = null) => { const e = rows2.get(key) || rows2.get(key.replace(/:\d+$/, ':0')); const a = i * 4, b = i * 3; A[a] = x; A[a + 1] = y; A[a + 2] = z; A[a + 3] = rot; B[b] = e.half * s; B[b + 1] = e.top * s; B[b + 2] = e.row; C[i] = born; if (tint) { D[b] = tint[0]; D[b + 1] = tint[1]; D[b + 2] = tint[2]; } else D[b] = D[b + 1] = D[b + 2] = 1; };
+      m.commit = (n) => { g.instanceCount = n; g.attributes.iA.needsUpdate = true; g.attributes.iB.needsUpdate = true; g.attributes.iC.needsUpdate = true; g.attributes.iD.needsUpdate = true; };
       return m;
     },
     /**

@@ -31,10 +31,30 @@ export function realOf(sp) {
 // (user, 8 Dec ride: "LOD change needs to happen further away from the rider": 70 → 120 m, its dissolve over 24 m;
 //  ?realswap=<m> to try others. The full models cast shadows within SHADOW m, the impostors beyond: real-impostors.js)
 const P = typeof location !== 'undefined' ? new URLSearchParams(location.search) : new URLSearchParams();
+const ONE = [1, 1, 1];
 const SWAP = Math.max(30, Math.min(300, +P.get('realswap') || 120)), BAND = 24, SHADOW = 60, STEP = 2;
 // ([photo look, 8 Dec] the reference photos' woods are closed stands, one canopy: the map's rules thin every planting to
 //  half. In the woods' land cover each tree gets DENSE more beside it (?realdense=0–3, default 1), a little smaller)
 const DENSE = Math.max(0, Math.min(3, P.has('realdense') ? +P.get('realdense') : 1)), WOODS = 2;
+// ([photo look, round 2] the reference's hillsides wooded, not bare: ?realslopes=0 off. Each city tile (TILE m) gets
+//  stands of trees on its open grass and pasture where the ground slopes — patches from a slow noise, thicker the
+//  steeper — kept clear of roads, water, snow and the high moor. SLOPE_GAP m between candidates (a closed stand)
+const SLOPES = P.get('realslopes') !== '0', TILE = 400, SLOPE_GAP = 7.5, SLOPE_CAP = 2600, GRASSY = new Set([1, 8, 11]);   // (Long Valley's meadows: grass, yards, pasture)
+// (each tree its own shade: a little lighter or darker, warmer or cooler — a stand breaks into crowns as a real one does)
+const tintOf = (x, z) => { const l = .84 + .3 * hash(x * 1.3, z * .7), w = (hash(z * 2.1, x * 1.9) - .5) * .2; return [l * (1 + w), l, l * (1 - w * 1.3)]; };
+// (a stand's species by height: broadleaves low, a few pines and birches among them; conifers taking over higher)
+function standSpecies(y, r) {
+  const up = Math.max(0, Math.min(1, (y - 450) / 500));
+  const mix = [['sugarmaple', .34 * (1 - up)], ['redoak', .28 * (1 - up)], ['birch', .1], ['whitepine', .13 + .1 * up], ['spruce', .15 + .55 * up]];
+  let tot = 0; for (const [, w] of mix) tot += w; let x = r * tot;
+  for (const [n, w] of mix) { if ((x -= w) <= 0) return n; }
+  return 'spruce';
+}
+const NOISE = (x, z) => {   // (value noise, 0–1: the patches)
+  const xi = Math.floor(x), zi = Math.floor(z), fx = x - xi, fz = z - zi, sx = fx * fx * (3 - 2 * fx), sz = fz * fz * (3 - 2 * fz);
+  const a = hash(xi, zi), b = hash(xi + 1, zi), c = hash(xi, zi + 1), d = hash(xi + 1, zi + 1);
+  return a + (b - a) * sx + (c - a) * sz + (a - b - c + d) * sx * sz;
+};
 const hash = (x, z) => { const s = Math.sin(x * 12.9898 + z * 78.233) * 43758.5453; return s - Math.floor(s); };
 
 export class RealForest {
@@ -60,7 +80,7 @@ export class RealForest {
     const E = engine, setTile = E.setTile.bind(E), removeTile = E.removeTile.bind(E), tick = E.tick.bind(E);
     const crownsNear = E.crownsNear.bind(E), crownDiscs = E.crownDiscs.bind(E), dispose = E.dispose.bind(E);
     E.setTile = (key, trees) => { setTile(key, trees); this._take(key); };
-    E.removeTile = (key) => { removeTile(key); if (this.tiles.delete(key)) { this._dirty = true; this.tileVersion++; } };
+    E.removeTile = (key) => { removeTile(key); if (this._jobs) this._jobs = this._jobs.filter((j) => j.key !== key); if (this.tiles.delete(key)) { this._dirty = true; this.tileVersion++; } };
     E.tick = (camera) => { tick(camera); this.update(camera); };
     E.crownsNear = (x, z, R) => crownsNear(x, z, R).concat(this.crownsNear(x, z, R));
     E.crownDiscs = function* (x, z, R) { yield* crownDiscs(x, z, R); yield* E._real.crownDiscs(x, z, R); };
@@ -99,8 +119,41 @@ export class RealForest {
         }
       }
     }
+    // (the stands planted a little each frame — a tile's few thousand ground reads were a 15–20 ms hitch at once)
+    if (SLOPES && city?.landAt && gh && /^-?\d+,-?\d+$/.test(key)) (this._jobs ||= []).push({ key, list: mine, n0: mine.length, it: this._slopeForest(key, mine, born) });
+    for (const t of mine) t.tint ||= tintOf(t.x, t.z);
     if (mine.length) { this.tiles.set(key, mine); mine._bb = bounds(mine); this._dirty = true; this.tileVersion++; if (this.kit) this._fit(mine); }
     else if (this.tiles.delete(key)) { this._dirty = true; this.tileVersion++; }
+  }
+
+  /** [photo look, round 2] Stands on the open slopes of city tile `key` ("i,j"), added to `out`. */
+  *_slopeForest(key, out, born) {
+    const [i, j] = key.split(',').map(Number), city = this.world.city, w = this.world, gh = w._groundH.bind(w);
+    const prof = w.profile?.trees?.alpine, tline = prof?.treelineM ?? 1300;
+    let n = 0;
+    // (the woods' own cover filled to a closed stand too — Long Valley's woods polygons carry a tree every ~15 m: room
+    //  between them; a candidate stays clear of the trees already there)
+    const occ = new Set(), cellOf = (x, z) => `${Math.floor(x / 4)},${Math.floor(z / 4)}`;
+    for (const t of out) occ.add(cellOf(t.x, t.z));
+    const clear = (x, z) => { const cx = Math.floor(x / 4), cz = Math.floor(z / 4); for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) if (occ.has(`${cx + a},${cz + b}`)) return false; return true; };
+    for (let z = j * TILE + SLOPE_GAP / 2; z < (j + 1) * TILE && n < SLOPE_CAP; z += SLOPE_GAP) {
+      yield;   // (a row of candidates at a time)
+      for (let x = i * TILE + SLOPE_GAP / 2; x < (i + 1) * TILE && n < SLOPE_CAP; x += SLOPE_GAP) {
+        const jx = x + (hash(x, z) - .5) * SLOPE_GAP * .9, jz = z + (hash(z, x) - .5) * SLOPE_GAP * .9;
+        const lc = city.landAt(jx, jz), woods = lc === WOODS; if (!woods && !GRASSY.has(lc)) continue;
+        // (patches: a slow noise, the steeper the more of it wooded; a flat meadow stays open — read before the ground)
+        const patch = NOISE(jx / 140, jz / 140) * .65 + NOISE(jx / 45 + 9, jz / 45 + 3) * .35;
+        if (woods ? patch < .18 : patch < .25) continue;
+        if (!clear(jx, jz)) continue;
+        const y = gh(jx, jz); if (!(y > -50) || y > tline - 80) continue;
+        const slope = woods ? 1 : Math.hypot((gh(jx + 4, jz) - y) / 4, (gh(jx, jz + 4) - y) / 4), steep = Math.max(0, Math.min(1, (slope - .1) / .3));
+        if (!woods && patch < 1 - .75 * steep) continue;   // (woods: a clearing now and then, above)
+        if (city.onRoad(jx, jz, 16) || city.waterNear(jx, jz) || w.snowedAt?.(jx, jz) || w.volcanicAt?.(jx, jz)) continue;
+        const name = standSpecies(y, hash(jx * .3, jz * .3)), H = { sugarmaple: 18, redoak: 21, birch: 15, whitepine: 22, spruce: 19 }[name] * (.75 + hash(jz, jx) * .45);
+        out.push({ born, name, v: Math.floor(hash(jx + 5, jz) * 97), x: jx, y: y - .15, z: jz, rot: hash(jx, jz + 1) * 6.283, h: H, crown: { r: H * .2, cy: H * .62, ry: H * .3, cb: H * .4 } });
+        occ.add(cellOf(jx, jz)); n++;
+      }
+    }
   }
 
   async _build(tier, variants) {
@@ -138,6 +191,7 @@ export class RealForest {
     const cap = Math.max(16, Math.ceil(need * 1.5)), [name, v] = key.split(':');
     if (g) { g.removeFromParent(); g.userData.wood.dispose(); g.userData.leaves.dispose(); }
     g = realTreeMesh(this.kit, name, +v, { instances: cap, shadows: true }); g.userData.cap = cap; g.userData.sc = 0;
+    g.userData.leaves.setColorAt(0, new THREE.Color(1, 1, 1));   // (each tree's own shade: the instance colour, made now so the program has it from the start)
     // (the shadow pass draws only the first userData.sc instances: the trees within SHADOW m, listed first)
     for (const im of [g.userData.wood, g.userData.leaves]) { im.onBeforeShadow = () => { im._n = im.count; im.count = Math.min(im._n, g.userData.sc); }; im.onAfterShadow = () => { im.count = im._n; }; }
     this.pools.set(key, g); this.group.add(g);
@@ -148,7 +202,7 @@ export class RealForest {
     const n = this.count();
     if (n > this.far.geometry.attributes.iA.count) { this.far.removeFromParent(); this.far.geometry.dispose(); this.far = this.imp.mesh(Math.ceil(n * 1.4)); this.group.add(this.far); }
     let k = 0;
-    for (const list of this.tiles.values()) for (const t of list) this.far.setTree(k++, t.key, t.x, t.y, t.z, t.rot, t.s, t.born);
+    for (const list of this.tiles.values()) for (const t of list) this.far.setTree(k++, t.key, t.x, t.y, t.z, t.rot, t.s, t.born, t.tint);
     this.far.commit(k);
     this.stats.far = k;
   }
@@ -159,6 +213,22 @@ export class RealForest {
     REAL_NOW.value = now; REAL_LOD.uSwap.value = SWAP; REAL_LOD.uBand.value = BAND; REAL_LOD.uShadow.value = SHADOW; REAL_LOD.uView.value.copy(c); REAL_WIND.uTime.value = now;
     const sun = this.world.sun, hemi = this.world.hemi;
     if (sun) { const d = (this._sd ||= new THREE.Vector3()).copy(sun.position).sub(sun.target.position).normalize(); this.imp.light(d, (this._sc ||= new THREE.Color()).copy(sun.color).multiplyScalar(sun.intensity / 3), hemi?.color || new THREE.Color(.6, .7, .9), hemi?.groundColor || new THREE.Color(.3, .3, .2)); }
+    // (the slope stands' jobs: ~2.5 ms a frame; a finished tile's trees fitted and its impostors rewritten)
+    if (this._jobs?.length) {
+      const t0 = performance.now();
+      const budget = this.world._preload ? 40 : 2.5;   // (while the map loads: as fast as it can)
+      while (this._jobs.length && performance.now() - t0 < budget) {
+        const J = this._jobs[0];
+        if (this.tiles.get(J.key) !== J.list && J.list.length) { this._jobs.shift(); continue; }   // (the tile gone or re-sent)
+        if (J.it.next().done) {
+          this._jobs.shift();
+          const nb = now; for (let q = J.n0; q < J.list.length; q++) J.list[q].born = nb;   // (they dissolve in as they come)
+          for (const t of J.list) t.tint ||= tintOf(t.x, t.z);
+          if (!this.tiles.has(J.key) && J.list.length) this.tiles.set(J.key, J.list);
+          J.list._bb = bounds(J.list); this._fit(J.list); this._dirty = true; this.tileVersion++; this._at = null;
+        }
+      }
+    }
     // (the impostors: rewritten when tiles came or went — at most twice a second)
     if (this._dirty && now - this._lastFar > .5) { this._dirty = false; this._lastFar = now; this._rebuildFar(); this._at = null; }
     camera.getWorldDirection(this._dir ||= new THREE.Vector3());
@@ -177,14 +247,15 @@ export class RealForest {
         let a = byKey.get(t.key); if (!a) byKey.set(t.key, (a = [])); a.push(t);
       }
     }
-    const m = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), s = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0);
+    const m = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), s = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0), col = new THREE.Color();
     let near = 0, tris = 0;
     if (this._warm > 0) this._warm--;
     for (const [key, g] of this.pools) if (!byKey.has(key) && !(this._warm > 0)) { g.userData.wood.count = 0; g.userData.leaves.count = 0; g.userData.sc = 0; }
     for (const [key, a] of byKey) {
       const g = this._pool(key, a.length), W = g.userData.wood, L = g.userData.leaves;
       a.sort((p1, p2) => p1._d - p2._d); let sc = 0; while (sc < a.length && a[sc]._d < SHADOW) sc++; g.userData.sc = sc;
-      a.forEach((t, i) => { q.setFromAxisAngle(Y, t.rot); p.set(t.x, t.y, t.z); s.setScalar(t.s); m.compose(p, q, s); W.setMatrixAt(i, m); L.setMatrixAt(i, m); });
+      a.forEach((t, i) => { q.setFromAxisAngle(Y, t.rot); p.set(t.x, t.y, t.z); s.setScalar(t.s); m.compose(p, q, s); W.setMatrixAt(i, m); L.setMatrixAt(i, m); const k = t.tint || ONE; L.setColorAt(i, col.setRGB(k[0], k[1], k[2])); });
+      if (L.instanceColor) L.instanceColor.needsUpdate = true;
       W.count = L.count = a.length; W.instanceMatrix.needsUpdate = L.instanceMatrix.needsUpdate = true;
       tris += (W.geometry.index.count + L.geometry.index.count) / 3 * a.length; near += a.length;
     }
