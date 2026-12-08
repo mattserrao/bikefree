@@ -85,8 +85,11 @@ function setLook() {
     r.toneMappingExposure = t.exposure; sun.userData.dir = d;
     skyMat.uniforms.top.value.set(t.sky); skyMat.uniforms.hor.value.set(t.fog); skyMat.uniforms.sun.value.copy(d); scene.fog.color.set(t.fog);
     REAL_FOLIAGE.uTrans.value = .35; REAL_FOLIAGE.uLeafK.value = .9;
+    // (the lab's sky light on top of the map's hemisphere had filled the shadows in: the map's balance is the sun and
+    //  the hemisphere, with only a little sky environment)
+    scene.environmentIntensity = .22;
     gameWorld = { renderer: r, scene, camera: cam, sun, sunDir: d, hemi, qualityKey: 'high', container: document.body };
-  } else { r.toneMappingExposure = 1; REAL_FOLIAGE.uTrans.value = .55; REAL_FOLIAGE.uLeafK.value = 1; gameWorld = null; setTime(st.tod); }
+  } else { r.toneMappingExposure = 1; scene.environmentIntensity = .55; REAL_FOLIAGE.uTrans.value = .55; REAL_FOLIAGE.uLeafK.value = 1; gameWorld = null; setTime(st.tod); }
   recalibrate();
 }
 // [tree-lab round 2] the far versions' colour matched to the full models under this light (real-impostors.js calibrate),
@@ -113,7 +116,7 @@ function setTime(h) {
   sun.userData.dir = d;
   // the sky as the scene's environment light (the trees' fill from every side)
   const envScene = new THREE.Scene(); envScene.add(new THREE.Mesh(new THREE.SphereGeometry(10, 32, 16), skyMat));
-  scene.environment?.dispose?.(); scene.environment = pmrem.fromScene(envScene, .02).texture; scene.environmentIntensity = .55;
+  scene.environment?.dispose?.(); scene.environment = pmrem.fromScene(envScene, .02).texture; scene.environmentIntensity = st.look === 'lv' ? .22 : .55;
 }
 // ---- ground and road
 function groundTex() {
@@ -208,6 +211,32 @@ $('swap').oninput = (e) => { st.swap = +e.target.value; if (planted?.update) { p
 // ---- go
 setTime(st.tod); REAL_WIND.uGust.value = st.wind; await loadLook(); if (st.look === 'lv') setLook(); rebuild(); syncUI();
 let last = performance.now(), fps = 60, frames = 0;
+// GPU frame time: fps is capped by the display (60/120 Hz), so it hides headroom. A timer query
+// (EXT_disjoint_timer_query_webgl2) measures what the GPU actually spent on the frame; results land
+// a few frames late, so queries rotate through a small pool. Averaged plus the 95th percentile over
+// the last 120 frames — the numbers to read on the M4 Air and the Windows iGPU.
+const gl = r.getContext(), tq = gl.getExtension('EXT_disjoint_timer_query_webgl2');
+const gpu = { pool: [], live: [], ms: [], avg: null, p95: null };
+function gpuBegin() {
+  if (!tq) return;
+  const q = gpu.pool.pop() || gl.createQuery();
+  gl.beginQuery(tq.TIME_ELAPSED_EXT, q); gpu.live.push(q);
+}
+function gpuEnd() {
+  if (!tq) return;
+  gl.endQuery(tq.TIME_ELAPSED_EXT);
+  const disjoint = gl.getParameter(tq.GPU_DISJOINT_EXT);
+  while (gpu.live.length && gl.getQueryParameter(gpu.live[0], gl.QUERY_RESULT_AVAILABLE)) {
+    const q = gpu.live.shift();
+    if (!disjoint) gpu.ms.push(gl.getQueryParameter(q, gl.QUERY_RESULT) / 1e6);
+    gpu.pool.push(q);
+  }
+  if (gpu.ms.length > 120) gpu.ms.splice(0, gpu.ms.length - 120);
+  if (gpu.ms.length >= 10) {
+    const s = [...gpu.ms].sort((a, b) => a - b);
+    gpu.avg = s.reduce((a, b) => a + b, 0) / s.length; gpu.p95 = s[Math.floor(s.length * .95) - 1] ?? s[s.length - 1];
+  }
+}
 function frame(now) {
   const dt = Math.min(.1, (now - last) / 1000); last = now; fps = fps * .95 + (1 / Math.max(dt, 1e-3)) * .05;
   if (st.ride && (st.cam === 'ride' || st.cam === 'hill')) rideZ = (rideZ + dt * 9) % 560;
@@ -215,12 +244,13 @@ function frame(now) {
   placeCamera();
   if (!planted) { requestAnimationFrame(frame); return; }
   if (planted.update) { planted.update(cam); planted.imp.light(sun.userData.dir, sun.color.clone().multiplyScalar(sun.intensity / 3), hemi.color, hemi.groundColor); }
-  r.info.autoReset = false; r.info.reset();   // (the counts summed over the frame's passes: the game look draws several)
-  if (gameWorld && lvDef) drawFrame(gameWorld, { time: 'golden', sky: lvDef.sky || {} });
+  r.info.autoReset = false; r.info.reset(); gpuBegin();   // (the counts summed over the frame's passes: the game look draws several)
+  if (gameWorld && lvDef && P.get('post') !== '0') drawFrame(gameWorld, { time: 'golden', sky: lvDef.sky || {} });
   else r.render(scene, cam);
+  gpuEnd();
   const i = r.info.render, ps = planted.stats;
-  window.labStats = { calls: i.calls, triangles: i.triangles, trees: ps.trees, near: ps.near, far: ps.far, treeTris: ps.triangles, fps: Math.round(fps), impMB: planted.imp?.atlasMB };
-  if ((frames++ & 15) === 0) $('stats').textContent = `${Math.round(fps)} fps  ${(1000 / fps).toFixed(1)} ms\n${i.calls} draw calls\n${(i.triangles / 1e6).toFixed(2)} M triangles\n${ps.trees} trees${ps.far != null ? ` (${ps.near} full, ${ps.far} far)\nfar atlas ${planted.imp.atlasMB} MB (${planted.imp.tier})` : ''}`;
+  window.labStats = { calls: i.calls, triangles: i.triangles, trees: ps.trees, near: ps.near, far: ps.far, treeTris: ps.triangles, fps: Math.round(fps), gpuMs: gpu.avg && +gpu.avg.toFixed(2), gpuP95: gpu.p95 && +gpu.p95.toFixed(2), impMB: planted.imp?.atlasMB };
+  if ((frames++ & 15) === 0) $('stats').textContent = `${Math.round(fps)} fps  ${(1000 / fps).toFixed(1)} ms\n${tq ? (gpu.avg != null ? `GPU ${gpu.avg.toFixed(2)} ms (p95 ${gpu.p95.toFixed(2)})` : 'GPU …') : 'GPU timer n/a'}\n${i.calls} draw calls\n${(i.triangles / 1e6).toFixed(2)} M triangles\n${ps.trees} trees${ps.far != null ? ` (${ps.near} full, ${ps.far} far)\nfar atlas ${planted.imp.atlasMB} MB (${planted.imp.tier})` : ''}`;
   if (frames > (st.look === 'lv' ? 24 : 3) && (window.calibrated || !planted.imp)) window.done = true;   // (the game look: the TAA's history settled first)
   if (P.get('still') !== '1' || !window.done) requestAnimationFrame(frame);   // (still=1: a few frames then stop — headless snapshots)
 }

@@ -4801,14 +4801,14 @@
   },
   {
    "file": "textures/trees/foliage_color.png",
-   "kb": 2467,
+   "kb": 2452,
    "users": [
     "js/world/toolbox/vegetation/real-trees.js"
    ]
   },
   {
    "file": "textures/trees/foliage_normal.png",
-   "kb": 2691,
+   "kb": 2663,
    "users": [
     "js/world/toolbox/vegetation/real-trees.js"
    ]

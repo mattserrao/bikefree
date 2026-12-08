@@ -389,8 +389,8 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | textures/trees/bark_pine_n.jpg | 118 | — |
 | textures/trees/bark_spruce.jpg | 86 | — |
 | textures/trees/bark_spruce_n.jpg | 66 | — |
-| textures/trees/foliage_color.png | 2467 | js/world/toolbox/vegetation/real-trees.js |
-| textures/trees/foliage_normal.png | 2691 | js/world/toolbox/vegetation/real-trees.js |
+| textures/trees/foliage_color.png | 2452 | js/world/toolbox/vegetation/real-trees.js |
+| textures/trees/foliage_normal.png | 2663 | js/world/toolbox/vegetation/real-trees.js |
 | models/nyc/skyline.webp | 617 | js/world/graph-world.js, js/world/toolbox/city/bridges.js, js/world/toolbox/city/city.js, js/world/toolbox/landscape/far-terrain.js, js/world/toolbox/landscape/redrock.js, longvalley |
 | models/pacer-atlas.png | 453 | — |
 | models/rider-atlas.png | 508 | — |

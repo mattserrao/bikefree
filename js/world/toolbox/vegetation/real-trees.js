@@ -41,10 +41,11 @@ export const SPECIES = {
   birch: { H: 15, trunkR: .14, stems: 2, fork: .4, bark: 'birch', barkScale: .8, crown: 'flame', R: 3.4, leader: true,
     levels: [[9, .35, 50, .35, .45, -6], [6, .2, 40, .55, .5, -24], [4, .25, 35, .5, .5, -30]],
     card: { cells: 'birch', size: 1.6, per: 2.4, up: .2, droop: .55, cross: true }, tint: [[1, 1.04, .9], [1.05, 1.02, .85], [.95, 1, .92]] },
-  whitepine: { H: 24, trunkR: .38, fork: .3, bark: 'pine', barkScale: 1.3, crown: 'pine', R: 6.5, leader: true,
-    whorl: { gap: 1.9, arms: 5, angle: 80, len: 1, rise: 14, skip: .15 },
+  whitepine: { H: 24, trunkR: .38, fork: .42,   // ([round 3] user: "lower branches are too low to the ground" — a roadside white pine's clear trunk is ~40 % of it)
+    bark: 'pine', barkScale: 1.3, crown: 'pine', R: 6.5, leader: true,
+    whorl: { gap: 2.1, arms: 6, angle: 82, len: 1.05, rise: 12, skip: .12 }, flatShoots: .3,
     levels: [[0], [3, .45, 55, .38, .5, 20], [0]],
-    card: { cells: 'pine', size: 2.6, per: 2.4, up: .8, droop: 0, tufts: true, flat: true, cross: true }, tint: [[.9, 1.05, .95], [.95, 1, 1], [.85, 1, .9]] },
+    card: { cells: 'pine', size: 2.8, per: 3, up: .75, droop: 0, tufts: true, flat: true, star: true }, tint: [[.9, 1.05, .95], [.95, 1, 1], [.85, 1, .9]] },
   spruce: { H: 20, trunkR: .26, fork: .04, bark: 'spruce', barkScale: 1, crown: 'cone', R: 3.4, leader: true,
     whorl: { gap: .85, arms: 5, angle: 95, len: 1.15, rise: -4, skip: 0 },
     levels: [[0], [4, .25, 60, .45, .5, -12], [0]],
@@ -167,6 +168,8 @@ function growTree(sp, seed) {
       const roll = k * 2.39996 + rand() * .8, side = (Math.abs(pd.y) > .9 ? V(1, 0, 0) : V(0, 1, 0)).cross(pd).normalize().applyAxisAngle(pd, roll);
       const a = THREE.MathUtils.degToRad(ang * (.8 + rand() * .4));
       const d = pd.clone().multiplyScalar(Math.cos(a)).addScaledVector(side, Math.sin(a)).normalize();
+      // (a layered conifer's side shoots stay near the plane of their tier: the tiers read as flat layers with air between)
+      if (sp.flatShoots && depth > 1) { d.y *= sp.flatShoots; d.normalize(); }
       // the crown's envelope shortens the shoots that would poke out of it
       const hy = Math.max(0, Math.min(1, (p.y - crownBase) / Math.max(1, H - crownBase))), env = crownR(sp.crown, hy) * R;
       const reach = Math.hypot(p.x, p.z);
@@ -228,6 +231,8 @@ function growTree(sp, seed) {
       const sz = sp.card.size * SIZE_K * taper * (.8 + rand() * .45), uv = cells[Math.floor(rand() * cells.length)], col = [tint[0] * k0 * bj[0], tint[1] * k0 * bj[1], tint[2] * k0 * bj[2]], wnd = [b.phase + rand() * .3, Math.min(1, .45 + b.level * .25), 1];
       card(leaves, p, dir, face, sz * .95, sz, uv, col, wnd, .12, centre, VOL_K);
       // a second card crossed with it (turned ~75° about the shoot): no spray is ever seen only edge-on
+      // (a tuft species: a star of three cards round the shoot, 60° apart — a white pine's brush has volume from every side)
+      if (sp.card.star) for (const ang of [1.15]) card(leaves, p.clone().addScaledVector(dir, sz * .08), dir, face.clone().applyAxisAngle(dir, ang), sz * .85, sz * .9, cells[Math.floor(rand() * cells.length)], col.map((c) => c * .92), wnd, .12, centre, VOL_K);
       if (sp.card.cross) card(leaves, p.clone().addScaledVector(dir, sz * .1), dir, face.clone().applyAxisAngle(dir, 1.3 * (rand() < .5 ? 1 : -1)), sz * .8, sz * .85, cells[Math.floor(rand() * cells.length)], col.map((c) => c * .9), wnd, .12, centre, VOL_K);
       nCards++;
     }

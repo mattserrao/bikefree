@@ -178,27 +178,31 @@ def leaf_plane(bm, origin, along, side, L, W, curl, rows=8, cols=6):
 
 
 # ---------------------------------------------------------------- the oak leaf's mask and veins (painted, then modelled)
-def oak_images():
+def oak_images(variant=0):
     """The red oak leaf's outline (alpha) and vein map, drawn as images for the modelled leaf planes."""
     import numpy as np
     from PIL import Image, ImageDraw, ImageFilter
     W, H = 256, 384; cx = W / 2; top, base = 22, H - 40
-    rng = random.Random(4)
+    rng = random.Random(4 + variant * 17)
     m = Image.new('L', (W, H), 0); d = ImageDraw.Draw(m); v = Image.new('L', (W, H), 0); dv = ImageDraw.Draw(v)
     d.ellipse([cx - W * .12, top, cx + W * .12, base], fill=255)
     dv.line([(cx, H), (cx, top)], fill=255, width=5)
-    for k in range(4):
-        t = (k + .6) / 4.4; y = base - (base - top) * t
-        L = W * .45 * math.sin(math.pi * (.2 + .8 * t)) ** .8
+    nl = rng.choice([3, 4, 4, 5])
+    for k in range(nl):
+        t = (k + .6) / (nl + .4); y = base - (base - top) * t
         for s in (-1, 1):
-            ang = math.radians(rng.uniform(30, 40)); ex, ey = cx + s * math.cos(ang) * L, y - math.sin(ang) * L; wl = max(10, L * .24)
+            # (each lobe its own: longer or shorter, steeper or flatter, one side a little offset from the other)
+            L = W * .45 * math.sin(math.pi * (.2 + .8 * t)) ** .8 * rng.uniform(.75, 1.1)
+            yk = y + (rng.uniform(-10, 10) if s > 0 else 0)
+            ang = math.radians(rng.uniform(24, 46)); ex, ey = cx + s * math.cos(ang) * L, yk - math.sin(ang) * L; wl = max(9, L * rng.uniform(.18, .28))
             for u in [i / 10 for i in range(11)]:
-                px, py = cx + (ex - cx) * u, y + (ey - y) * u; r = wl * (1 - .55 * u); d.ellipse([px - r, py - r, px + r, py + r], fill=255)
+                px, py = cx + (ex - cx) * u, yk + (ey - yk) * u; r = wl * (1 - .55 * u); d.ellipse([px - r, py - r, px + r, py + r], fill=255)
             d.polygon([(ex - s * 4, ey + 6), (ex + s * 14, ey - 11), (ex, ey + 2)], fill=255)
-            dv.line([(cx, y + 8), (ex, ey)], fill=255, width=3)
+            dv.line([(cx, yk + 8), (ex, ey)], fill=255, width=3)
+            if rng.random() < .5: d.polygon([(ex, ey), (ex - s * 10, ey - 12), (ex - s * 2, ey - 2)], fill=255)   # (a second point on the lobe)
     d.polygon([(cx - 10, top + 8), (cx, top - 18), (cx + 10, top + 8)], fill=255)
     m = m.filter(ImageFilter.GaussianBlur(1.2)); v = v.filter(ImageFilter.GaussianBlur(1.5))
-    pm, pv = os.path.join(OUT, '_oak_mask.png'), os.path.join(OUT, '_oak_veins.png')
+    pm, pv = os.path.join(OUT, f'_oak_mask{variant}.png'), os.path.join(OUT, f'_oak_veins{variant}.png')
     m.transpose(Image.FLIP_TOP_BOTTOM).save(pm); Image.eval(v, lambda x: 255 - x).transpose(Image.FLIP_TOP_BOTTOM).save(pv)
     return bpy.data.images.load(pm), bpy.data.images.load(pv)
 
@@ -206,24 +210,26 @@ def oak_images():
 # ---------------------------------------------------------------- the cards
 def oak(seed):
     sc = reset(); rand = random.Random(seed); camera(sc, .56, .56, (512, 512))
-    mask, veins = oak_images()
+    masks = [oak_images(v) for v in range(3)]
     bm = bmesh.new()
     twig = curve(Vector((0, 0, 0)), Vector((rand.uniform(-.1, .1), 1, 0)), .5, 10, Vector((rand.uniform(-.2, .2), 0, 0)), rand, .05)
     tube(bm, twig, [.006 * (1 - i / 12) + .0015 for i in range(len(twig))], 5)
     mesh_obj(sc, 'twig', bm).data.materials.append(material('bark', flat_colour(srgb('#5c4a3a'), .2, 80)))
-    bm = bmesh.new(); n = rand.randint(7, 9)
+    bms = [bmesh.new() for _ in range(3)]; n = rand.randint(7, 9)
     for k in range(n):
+        bm = bms[k % 3]
         t = .25 + .72 * k / (n - 1); i = int(t * (len(twig) - 1)); p = twig[i]
         a = (k * 2.4 + rand.uniform(-.4, .4)); side = 1 if k % 2 else -1
-        along = Vector((side * math.cos(.6 + rand.uniform(-.3, .3)), math.sin(.6 + rand.uniform(-.2, .4)), math.sin(a) * .35)).normalized()
+        ang = rand.uniform(.15, 1.1)
+        along = Vector((side * math.cos(ang), math.sin(ang), math.sin(a) * .45)).normalized()
         sidev = along.cross(Vector((0, 0, 1))).normalized()
-        L = rand.uniform(.17, .23) * (1 - .25 * (t - .25))
-        # the stalk, then the blade
-        stalk = [p, p + along * .02]; tube(bm, stalk, [.0018, .0014], 4)
+        L = rand.uniform(.14, .25) * (1 - .25 * (t - .25))
+        # the stalk, then the blade (each leaf a little turned, its own size)
+        stalk = [p, p + along * .02]; tube(bms[0], stalk, [.0018, .0014], 4)
         leaf_plane(bm, p + along * .02, along, sidev, L, L * .68, rand.uniform(.6, 1.2))
-    lf = mesh_obj(sc, 'leaves', bm)
-    green = [srgb('#4f7a30'), srgb('#5a8436'), srgb('#46702c')][seed % 3]
-    def oak_colour(nt, tex):
+    greens = [srgb('#4f7a30'), srgb('#5a8436'), srgb('#46702c'), srgb('#557c2e'), srgb('#4a7435')]
+    def oak_colour_of(green, veins):
+      def oak_colour(nt, tex):
         # the leaf's green, mottled, a little lighter toward its tip, the veins paler (yellow-green)
         N, L = nt.nodes, nt.links
         base = flat_colour(green, .16, 22)(nt, tex)
@@ -238,7 +244,12 @@ def oak(seed):
         cmb = N.new('ShaderNodeCombineColor'); [L.new(grad.outputs[0], cmb.inputs[i]) for i in range(3)]
         L.new(vein.outputs[2], mul.inputs[6]); L.new(cmb.outputs[0], mul.inputs[7])
         return mul.outputs[2]
-    lf.data.materials.append(material('oak', oak_colour, mask, veins))
+      return oak_colour
+    # three leaf shapes, each leaf mesh its own outline and its own green
+    for v, bm in enumerate(bms):
+        mask, veins = masks[v]
+        lf = mesh_obj(sc, f'leaves{v}', bm)
+        lf.data.materials.append(material(f'oak{v}', oak_colour_of(greens[(seed + v) % len(greens)], veins), mask, veins))
     render(f'oak_{seed % 2}')
 
 
