@@ -1,0 +1,176 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Tree Lab</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #9fb8d0; font: 13px/1.35 -apple-system, system-ui, sans-serif; }
+  #ui { position: fixed; top: 10px; left: 10px; width: 250px; background: rgba(18, 24, 32, .82); color: #e8eef5; border-radius: 10px; padding: 10px 12px; }
+  #ui h1 { font-size: 14px; margin: 0 0 6px; color: #8cc4ff; }
+  #ui label { display: block; margin: 6px 0 2px; color: #b8c6d4; }
+  #ui select, #ui input[type=range] { width: 100%; }
+  #ui .row { display: flex; flex-wrap: wrap; gap: 4px; }
+  #ui button { background: #2a3a4c; color: #e8eef5; border: 1px solid #3d5470; border-radius: 6px; padding: 3px 7px; cursor: pointer; }
+  #ui button.on { background: #2f7de1; border-color: #2f7de1; }
+  #stats { position: fixed; right: 10px; top: 10px; background: rgba(18, 24, 32, .82); color: #e8eef5; border-radius: 10px; padding: 8px 10px; font: 12px ui-monospace, monospace; white-space: pre; }
+  #ui.hide { display: none; }
+</style></head>
+<body>
+<div id="ui">
+  <h1>Tree Lab</h1>
+  <div class="row" id="species"></div>
+  <label>Layout</label>
+  <div class="row" id="layout"></div>
+  <label>Camera</label>
+  <div class="row" id="cam"></div>
+  <label>Time of day <span id="todv"></span></label><input id="tod" type="range" min="6" max="19" step=".25">
+  <label>Wind <span id="windv"></span></label><input id="wind" type="range" min="0" max="1.5" step=".05">
+  <div class="row" style="margin-top:8px"><button id="compare">Compare with game trees</button><button id="ride">Ride</button><button id="shadows">Shadows</button></div>
+  <div style="margin-top:8px;color:#8fa3b8">H hides this panel · drag to look (orbit) · reload keeps settings</div>
+</div>
+<div id="stats"></div>
+<script type="module">
+// The Tree Lab (js/world/toolbox/vegetation/tree-lab.js): ?sp=sugarmaple,redoak&layout=road|lineup|forest&cam=ride|hill|lineup|orbit
+// &tod=14&wind=.5&compare=1&ride=1&shadows=1&size=… — every control writes the URL, so a reload (or a snapshot:
+// tools/snap_tree_lab.mjs) shows the same view. window.done once the first frame is drawn; window.labStats its counts.
+import * as THREE from '../vendor/three.js';
+import { makeRealTrees, REAL_WIND } from '../js/world/toolbox/vegetation/real-trees.js';
+import { plant, labPlan, LAB_SPECIES } from '../js/world/toolbox/vegetation/tree-lab.js';
+import { makeUpstateTrees, makeLeafTexture } from '../js/world/toolbox/vegetation/upstate-trees.js';
+import { decorateTreeMaterial } from '../js/world/toolbox/packs/northern-rockies.js';
+import { billboardLeaves } from '../js/world/toolbox/vegetation/leaf-cards.js';
+import { randomSequence } from '../js/world/toolbox/core/random.js';
+
+const P = new URLSearchParams(location.search);
+const st = {
+  sp: (P.get('sp') || LAB_SPECIES.join(',')).split(',').filter((s) => LAB_SPECIES.includes(s)),
+  layout: P.get('layout') || 'road', cam: P.get('cam') || 'ride', tod: +(P.get('tod') || 14), wind: +(P.get('wind') ?? .5),
+  compare: P.get('compare') === '1', ride: P.get('ride') === '1', shadows: P.get('shadows') !== '0',
+};
+const save = () => { const q = new URLSearchParams({ sp: st.sp.join(','), layout: st.layout, cam: st.cam, tod: st.tod, wind: st.wind, compare: st.compare ? 1 : 0, ride: st.ride ? 1 : 0, shadows: st.shadows ? 1 : 0 }); history.replaceState(null, '', `?${q}`); };
+
+// ---- renderer, sky, light
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+r.setPixelRatio(Math.min(2, devicePixelRatio)); r.setSize(innerWidth, innerHeight);
+r.toneMapping = THREE.NeutralToneMapping; r.toneMappingExposure = 1; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap;
+document.body.appendChild(r.domElement);
+const scene = new THREE.Scene();
+const cam = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, .3, 4000);
+const skyMat = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: { top: { value: new THREE.Color() }, hor: { value: new THREE.Color() }, sun: { value: new THREE.Vector3() } },
+  vertexShader: 'varying vec3 vD; void main() { vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+  fragmentShader: 'uniform vec3 top, hor, sun; varying vec3 vD; void main() { float h = max(vD.y, 0.); vec3 c = mix(hor, top, pow(h, .5)); c += vec3(1., .85, .6) * pow(max(dot(vD, sun), 0.), 64.) * .6; gl_FragColor = vec4(c, 1.); }' });
+const sky = new THREE.Mesh(new THREE.SphereGeometry(3000, 32, 16), skyMat); scene.add(sky);
+const hemi = new THREE.HemisphereLight(0xcfe2ff, 0x4f5a36, 1); scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xffffff, 3); sun.castShadow = true; scene.add(sun, sun.target);
+Object.assign(sun.shadow.camera, { left: -70, right: 70, top: 70, bottom: -70, near: 1, far: 600 }); sun.shadow.mapSize.set(4096, 4096); sun.shadow.bias = -.0004; sun.shadow.normalBias = .03;
+scene.fog = new THREE.Fog(0xb8cbe0, 150, 1800);
+const pmrem = new THREE.PMREMGenerator(r);
+function setTime(h) {
+  // the sun's path for a mid-latitude summer day: up in the east, south at noon, down in the west
+  const t = (h - 6) / 13, el = Math.sin(t * Math.PI) * 62 * Math.PI / 180 + .03, az = Math.PI * (.5 + t);
+  const d = new THREE.Vector3(Math.cos(el) * Math.cos(az), Math.sin(el), Math.cos(el) * Math.sin(az));
+  const low = 1 - Math.min(1, el / .5);
+  sun.color.setRGB(1, .93 - .18 * low, .82 - .35 * low); sun.intensity = 2.6 + .8 * (1 - low);
+  skyMat.uniforms.top.value.setRGB(.32 - .1 * low, .52 - .1 * low, .86 - .15 * low); skyMat.uniforms.hor.value.setRGB(.74 + .15 * low, .82 + .02 * low, .9 - .15 * low); skyMat.uniforms.sun.value.copy(d);
+  scene.fog.color.copy(skyMat.uniforms.hor.value);
+  hemi.intensity = .9 - .3 * low;
+  sun.userData.dir = d;
+  // the sky as the scene's environment light (the trees' fill from every side)
+  const envScene = new THREE.Scene(); envScene.add(new THREE.Mesh(new THREE.SphereGeometry(10, 32, 16), skyMat));
+  scene.environment?.dispose?.(); scene.environment = pmrem.fromScene(envScene, .02).texture; scene.environmentIntensity = .55;
+}
+// ---- ground and road
+function groundTex() {
+  const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d'), rand = randomSequence(3);
+  g.fillStyle = '#5f7f3a'; g.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 9000; i++) { const v = rand(); g.fillStyle = `rgba(${60 + v * 60},${90 + v * 60},${30 + v * 30},.35)`; g.fillRect(rand() * 512, rand() * 512, 2 + rand() * 3, 1 + rand() * 4); }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(400, 400); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+}
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(4000, 4000), new THREE.MeshStandardMaterial({ map: groundTex(), roughness: 1 })); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+const road = new THREE.Mesh(new THREE.PlaneGeometry(6, 1400), new THREE.MeshStandardMaterial({ color: '#3d3f42', roughness: .9 })); road.rotation.x = -Math.PI / 2; road.position.set(0, .02, -650); road.receiveShadow = true; scene.add(road);
+const line = new THREE.Mesh(new THREE.PlaneGeometry(.12, 1400), new THREE.MeshBasicMaterial({ color: '#d8d0a8' })); line.rotation.x = -Math.PI / 2; line.position.set(0, .03, -650); scene.add(line);
+
+// ---- trees
+const kit = makeRealTrees({ variants: 3 });
+let planted = null, old = null;
+function rebuild() {
+  planted?.group.removeFromParent(); old?.removeFromParent(); old = null;
+  const side = st.compare && st.layout !== 'lineup' ? 1 : 0;
+  planted = plant(kit, labPlan(st.layout, st.sp, { side }), { shadows: st.shadows });
+  scene.add(planted.group);
+  if (st.compare) old = oldTrees(st.layout === 'lineup' ? -1 : 0);
+}
+// the current game trees for comparison (their grown near models with the game's leaf cards — the same plan, mirrored
+// to the left of the road; in the lineup, a row behind)
+const OLD_OF = { sugarmaple: 'sugarmaple', redoak: 'redoak', birch: 'birch', whitepine: 'whitepine', spruce: 'spruce' };
+let oldKit = null;
+function oldTrees(lineupRow) {
+  oldKit ||= makeUpstateTrees({ summer: true, only: new Set(Object.values(OLD_OF)), shapes: false });
+  const woodM = decorateTreeMaterial(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95 }), { uTime: { value: 0 } });
+  const leafM = billboardLeaves(new THREE.MeshStandardMaterial({ vertexColors: true, map: makeLeafTexture(), alphaTest: .45, side: THREE.DoubleSide, roughness: .9 }));
+  const g = new THREE.Group(), plan = labPlan(st.layout, st.sp, { side: -1 }).filter((t) => OLD_OF[t.name]);
+  const by = new Map(); for (const t of plan) { if (!by.has(t.name)) by.set(t.name, []); by.get(t.name).push(t); }
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), Yv = new THREE.Vector3(0, 1, 0);
+  for (const [name, ts] of by) {
+    const tier = oldKit.species[OLD_OF[name]].variants[0][0];
+    for (const [geo, mat] of [[tier.wood, woodM], [tier.leaves, leafM]]) {
+      if (!geo) continue;
+      const im = new THREE.InstancedMesh(geo, mat, ts.length); im.castShadow = st.shadows; im.receiveShadow = true; im.frustumCulled = false;
+      ts.forEach((t, i) => im.setMatrixAt(i, m.compose(new THREE.Vector3(t.x, 0, lineupRow ? t.z - 25 : t.z), q.setFromAxisAngle(Yv, t.rot), new THREE.Vector3(t.s, t.s, t.s))));
+      g.add(im);
+    }
+  }
+  scene.add(g); return g;
+}
+
+// ---- cameras
+let rideZ = 0, yaw = 0, pitch = -.08, dist = 60, drag = null;
+function placeCamera() {
+  const at = new THREE.Vector3();
+  if (st.cam === 'ride') { cam.position.set(.9, 1.7, 4.5 - rideZ); at.set(.9, 1.4, -20 - rideZ); }
+  else if (st.cam === 'hill') { cam.position.set(-40, 70, 60 - rideZ); at.set(10, 0, -160 - rideZ); }
+  else if (st.cam === 'lineup') { cam.position.set(0, 7, 30); at.set(0, 9, -30); }
+  else { at.set(0, 8, st.layout === 'lineup' ? -30 : -40); cam.position.set(at.x + Math.sin(yaw) * Math.cos(pitch) * dist, Math.max(1.5, at.y - Math.sin(pitch) * dist), at.z + Math.cos(yaw) * Math.cos(pitch) * dist); }
+  cam.lookAt(at);
+  sun.position.copy(cam.position).addScaledVector(sun.userData.dir, 200); sun.target.position.set(cam.position.x, 0, cam.position.z - 40); sun.position.add(new THREE.Vector3(0, 0, -40));
+  sky.position.copy(cam.position);
+}
+r.domElement.addEventListener('pointerdown', (e) => { drag = [e.clientX, e.clientY]; if (st.cam !== 'orbit') { st.cam = 'orbit'; syncUI(); } });
+addEventListener('pointerup', () => { drag = null; });
+addEventListener('pointermove', (e) => { if (!drag) return; yaw -= (e.clientX - drag[0]) * .005; pitch = Math.max(-1.2, Math.min(.3, pitch + (e.clientY - drag[1]) * .004)); drag = [e.clientX, e.clientY]; });
+r.domElement.addEventListener('wheel', (e) => { dist = Math.max(8, Math.min(600, dist * (1 + Math.sign(e.deltaY) * .1))); });
+addEventListener('keydown', (e) => { if (e.key === 'h' || e.key === 'H') document.getElementById('ui').classList.toggle('hide'); });
+addEventListener('resize', () => { r.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); });
+
+// ---- UI
+const $ = (id) => document.getElementById(id);
+const btn = (parent, label, on, fn) => { const b = document.createElement('button'); b.textContent = label; b.className = on ? 'on' : ''; b.onclick = fn; parent.appendChild(b); };
+function syncUI() {
+  for (const id of ['species', 'layout', 'cam']) $(id).innerHTML = '';
+  for (const s of LAB_SPECIES) btn($('species'), s, st.sp.includes(s), () => { st.sp = st.sp.includes(s) ? st.sp.filter((x) => x !== s) : [...st.sp, s]; if (!st.sp.length) st.sp = [s]; rebuild(); syncUI(); });
+  for (const l of ['road', 'forest', 'lineup']) btn($('layout'), l, st.layout === l, () => { st.layout = l; if (l === 'lineup') st.cam = 'lineup'; rebuild(); syncUI(); });
+  for (const c of ['ride', 'hill', 'lineup', 'orbit']) btn($('cam'), c, st.cam === c, () => { st.cam = c; syncUI(); });
+  $('tod').value = st.tod; $('todv').textContent = `${Math.floor(st.tod)}:${String(Math.round(st.tod % 1 * 60)).padStart(2, '0')}`;
+  $('wind').value = st.wind; $('windv').textContent = st.wind.toFixed(2);
+  $('compare').className = st.compare ? 'on' : ''; $('ride').className = st.ride ? 'on' : ''; $('shadows').className = st.shadows ? 'on' : '';
+  save();
+}
+$('tod').oninput = (e) => { st.tod = +e.target.value; setTime(st.tod); syncUI(); };
+$('wind').oninput = (e) => { st.wind = +e.target.value; REAL_WIND.uGust.value = st.wind; syncUI(); };
+$('compare').onclick = () => { st.compare = !st.compare; rebuild(); syncUI(); };
+$('ride').onclick = () => { st.ride = !st.ride; syncUI(); };
+$('shadows').onclick = () => { st.shadows = !st.shadows; rebuild(); syncUI(); };
+
+// ---- go
+setTime(st.tod); REAL_WIND.uGust.value = st.wind; rebuild(); syncUI();
+let last = performance.now(), fps = 60, frames = 0;
+function frame(now) {
+  const dt = Math.min(.1, (now - last) / 1000); last = now; fps = fps * .95 + (1 / Math.max(dt, 1e-3)) * .05;
+  if (st.ride && (st.cam === 'ride' || st.cam === 'hill')) rideZ = (rideZ + dt * 9) % 560;
+  REAL_WIND.uTime.value = now / 1000;
+  placeCamera(); r.render(scene, cam);
+  const i = r.info.render;
+  window.labStats = { calls: i.calls, triangles: i.triangles, trees: planted.stats.trees, treeTris: planted.stats.triangles, fps: Math.round(fps) };
+  if ((frames++ & 15) === 0) $('stats').textContent = `${Math.round(fps)} fps  ${(1000 / fps).toFixed(1)} ms\n${i.calls} draw calls\n${(i.triangles / 1e6).toFixed(2)} M triangles\n${planted.stats.trees} trees`;
+  if (frames > 3) window.done = true;
+  if (P.get('still') !== '1' || frames < 4) requestAnimationFrame(frame);   // (still=1: a few frames then stop — headless snapshots)
+}
+requestAnimationFrame(frame);
+</script></body></html>

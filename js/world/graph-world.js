@@ -841,6 +841,12 @@ export class GraphWorld {
     // [gap 15] company on the road: a few riders in other kits on the way you ride (none on Light, or where a map says so)
     if (this.path && !this.roadRiders && this.qualityKey !== 'low' && this.profile.riders !== false && !this.gfx?.noRiders)
       this.roadRiders = new RoadRiders(this, { count: cyclists({ ultra: 8, high: 6, balanced: 4 }[this.qualityKey] ?? 4) });
+    // [tree-lab] ?treelab in the URL: the Tree Lab's realistic trees planted along the road ahead (tree-lab.js), once the
+    // ground is in — a quick way to judge them in a real map (Long Valley)
+    if (!this._treeLabAsked && this.path && this.ground && typeof location !== 'undefined' && new URLSearchParams(location.search).has('treelab')) {
+      this._treeLabAsked = true;
+      import('./toolbox/vegetation/tree-lab.js').then((m) => m.spawnTreeLab(this)).catch((e) => console.warn('tree lab:', e));
+    }
     this.roadRiders?.tick(dt, this.p, src.speed || 0);
     if (this.path && !this.roadLife && this.profile.roadLife && this.qualityKey !== 'low' && !this.gfx?.noRiders) { const q = this.profile.roadLife, k = { ultra: 1, high: .75 }[this.qualityKey] ?? .6; this.roadLife = new RoadLife(this, { runners: Math.round(q.runners * k), pedicabs: Math.round(q.pedicabs * k) }); }
     // [nyc-alive] the park's life round the drive: carriages, pelotons, Citi Bikes, people on foot, vendors, wildlife (before
