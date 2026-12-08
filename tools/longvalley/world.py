@@ -319,7 +319,7 @@ def gorges(G, n2):
     # (under the Pont des Gorges: the stream's pool, ~3.5 m under the deck across its middle 30 m)
     pb = [r_ for r_ in LY.ROUTE_B_ROADS if r_[0] == 'Pont des Gorges'][0][3]
     pd, pf = line_field([(p[0], p[1]) for p in pb])
-    under = (pd < 9) & (pf > 0.28) & (pf < 0.72)
+    under = (pd < 22) & (pf > 0.22) & (pf < 0.78)   # (wide enough for the 24 m ground grid the app draws)
     G = np.where(under, np.minimum(G, (pb[0][2] + pb[-1][2]) / 2 - 3.6), G)
     return G
 
@@ -738,6 +738,9 @@ def build_grid():
     G, pools, chan = waters(G, sea)
     build_grid.free = smoothstep(30, 140, roads.d_onroad) * (~sea) * (np.hypot((XX - LY.LAKE['c'][0]) / LY.LAKE['a'], (YY - LY.LAKE['c'][1]) / LY.LAKE['b']) > 1.5)
     build_grid.free *= ISL.rho(XX, YY) > 1.15   # (Île de Braise keeps its drawn cone and crater: Blender's smoothing would round them off)
+    _pb = [r_ for r_ in LY.ROUTE_B_ROADS if r_[0] == 'Pont des Gorges'][0][3]
+    _pm = ((_pb[0][0] + _pb[-1][0]) / 2, (_pb[0][1] + _pb[-1][1]) / 2)
+    build_grid.free *= np.hypot(XX - _pm[0], YY - _pm[1]) > 70   # (the stream's pool under the Pont des Gorges: not smoothed shut)
     build_grid.relief = build_grid.free * smoothstep(500, 1400, dsea) * smoothstep(120, 300, roads.d_onroad)   # (the swells inland only: the coast stays open to the sea)
     return G, sea, dsea, S, pools, chan
 
