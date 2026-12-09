@@ -1,0 +1,47 @@
+<!doctype html>
+<!-- [shader plan, 9 Dec 2026] Before/after bench for any machine: loads a build (?sha=) of the Long Valley preview in a
+     frame at three views, times each with tools/lib/frame-bench.js (fence-timed, 1600×1200, High, photo look) and
+     downloads the results as JSON. ?lean=1 adds the BF_LEAN A/B (shader-plan-test builds only). Keep this tab in front. -->
+<html><head><meta charset="utf-8"><title>bikefree shader bench</title>
+<style>body{font:14px system-ui;margin:0;background:#111;color:#eee}#log{position:fixed;top:0;left:0;right:0;z-index:10;padding:8px 12px;background:#000c;white-space:pre-wrap}
+iframe{position:fixed;inset:0;width:100vw;height:100vh;border:0}</style></head>
+<body><div id="log">Starting… keep this tab in front and the window large. Takes about 3 minutes.</div>
+<script type="module">
+const q = new URLSearchParams(location.search), sha = q.get('sha') || 'shader-plan-test', label = q.get('label') || sha, lean = q.get('lean') === '1';
+const root = location.pathname.split('/tools/')[0].split('/').slice(0, 3).join('/');   // (/mattserrao/bikefree)
+const B = await import('./lib/frame-bench.js');
+const VIEWS = [['start', 'e7', 190], ['kerbrume', 'e17', 120], ['bridges', 'e38', 300]];
+const log = (s) => { document.getElementById('log').textContent += '\n' + s; };
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const gpu = (() => { const gl = document.createElement('canvas').getContext('webgl2'); const e = gl?.getExtension('WEBGL_debug_renderer_info'); return e ? gl.getParameter(e.UNMASKED_RENDERER_WEBGL) : gl?.getParameter(gl.RENDERER); })();
+const out = { label, sha, when: new Date().toISOString(), userAgent: navigator.userAgent, gpu, size: [1600, 1200], views: {} };
+for (const [name, edge, at] of VIEWS) {
+  log(`${name}: loading…`);
+  const f = document.createElement('iframe');
+  f.src = `${root}/${sha}/tools/pgh-preview.html?graph=routes/cities/longvalley.json&edge=${edge}%2B&at=${at}&quality=high&look=photo`;
+  document.body.appendChild(f);
+  const t0 = performance.now();
+  while (!f.contentWindow?.bfWorld && performance.now() - t0 < 120000) await sleep(500);
+  const W = f.contentWindow?.bfWorld;
+  if (!W) { out.views[name] = { error: 'did not load' }; log(`${name}: did not load`); f.remove(); continue; }
+  await sleep(25000);   // (settle: the bake, trees streaming, TAA)
+  const runs = [];
+  for (let i = 0; i < 3; i++) runs.push(await B.benchFrame(W, { rounds: 5 }));
+  const v = { ms: runs.map((r) => r.ms), spread: runs.map((r) => r.spread), programs: runs[0].programs, lights: B.lightReport(W).programsByLights };
+  if (lean) {
+    const L = await import(`${root}/${sha}/js/world/toolbox/materials/lean-lit.js`).catch(() => null);
+    if (L) {
+      const RE = /crowd|sheep|horse|cow|holstein|goat|pony|donkey|deer|animal|Street furniture|Wires|palm|Barge|Buildings|Homes|Home detail|Parked cars far|Road riders \(far\)|figures|spectators/i;
+      L.applyLean(W.scene, (n) => RE.test(n)); W.renderOnce(); await sleep(3000);   // (compile the lean programs first)
+      v.leanAB = await B.benchFrame(W, { ab: [() => L.applyLean(W.scene, (n) => RE.test(n)), () => L.restoreLean(W.scene)] });
+    }
+  }
+  out.views[name] = v;
+  log(`${name}: ${v.ms.join(' / ')} ms${v.leanAB ? ` · lean saves ${v.leanAB.saves} ms` : ''}`);
+  f.remove(); await sleep(2000);
+}
+const a = document.createElement('a');
+a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 1)], { type: 'application/json' }));
+a.download = `bikefree-bench-${label}.json`; a.textContent = 'Download again'; a.style.color = '#8cf';
+document.getElementById('log').append('\nDone — JSON downloaded. ', a); a.click();
+</script></body></html>

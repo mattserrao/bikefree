@@ -10,6 +10,7 @@
 //   leanOf(material)           → its Lambert copy (one per material), or the material itself where it can't have one
 //   applyLean(root, test)      → every mesh under root whose name passes test gets its materials' copies (idempotent)
 import * as THREE from '../../../../vendor/three.js';
+import { patchShader } from '../core/shader-patch.js';
 
 const COPIES = new WeakMap();
 const SHARED = ['name', 'side', 'transparent', 'opacity', 'alphaTest', 'alphaToCoverage', 'depthTest', 'depthWrite', 'fog', 'vertexColors',
@@ -36,8 +37,8 @@ export function leanOf(m) {
     c.onBeforeCompile = (shader, renderer) => {
       // the PBR shader's hooks a patch may anchor on (its roughness and metalness steps), as constants: what a patch
       // computes there is unused by the diffuse model and compiled away
-      shader.fragmentShader = shader.fragmentShader.replace('#include <normal_fragment_begin>',
-        'float roughness = 1.; float metalness = 0.;\n#include <roughnessmap_fragment>\n#include <metalnessmap_fragment>\n#include <normal_fragment_begin>');
+      shader.fragmentShader = patchShader(shader.fragmentShader, '#include <normal_fragment_begin>',
+        'float roughness = 1.; float metalness = 0.;\n#include <roughnessmap_fragment>\n#include <metalnessmap_fragment>', 'before');
       const vs = shader.vertexShader, fs = shader.fragmentShader;
       try { orig.call(m, shader, renderer); } catch (err) {
         // (a patch that needs more of the PBR shader: this copy is plain, and applyLean puts the PBR material back)
