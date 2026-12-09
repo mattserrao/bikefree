@@ -26,7 +26,7 @@ import { ATMO_GLSL } from './atmosphere-model.js';
 /** Per tier: AO resolution and taps, contact-shadow steps, shaft taps, bloom levels. Phone ('low') draws no post. */
 export const POST_TIERS = {
   balanced: { aoScale: .25, aoSlices: 2, aoSteps: 4, contactSteps: 6, shaftTaps: 16, bloomLevels: 5, dofTaps: 12, dofRadius: 5 },
-  high: { aoScale: .5, aoSlices: 2, aoSteps: 6, contactSteps: 10, shaftTaps: 24, bloomLevels: 6, dofTaps: 20, dofRadius: 6 },
+  high: { aoScale: .5, aoSlices: 2, aoSteps: 6, contactSteps: 10, shaftTaps: 24, bloomLevels: 4, dofTaps: 20, dofRadius: 6 },
 };
 /** Kept for the worlds' old call sites: the finish pass's sharpening strength. */
 export const SHARPEN = .28;
@@ -657,6 +657,9 @@ export class PostFX {
 
   _render(scene, camera, opts = {}) {
     const r = this.renderer, [W, H] = this._size, g = this.grade;
+    // ([perf pass, 8 Dec] every pass's program built on the first frame — the sun shafts' had first compiled mid-ride,
+    //  the first time the sun came into view)
+    if (!this._warm) { this._warm = true; const q = this.quad.material; for (const m of [this.aoMat, this.shaftMat, this.resolveMat, this.taaMat, this.downMat, this.upMat, this.dofMat, this.finishMat, this.lumMat, this.adaptMat]) { if (!m) continue; this.quad.material = m; try { r.compile(this.quadScene, this.camera); } catch { /* (compiled at its first draw instead) */ } } this.quad.material = q; }
     camera.updateMatrixWorld();
     const jump = !this._hasPrev || this._prevPos.distanceTo(camera.position) > 30;
     // 1. the scene, the camera jittered by a sub-pixel (Halton 2, 3) for the TAA
@@ -674,13 +677,19 @@ export class PostFX {
       this._maskMat ||= velocityMaterial();
       this._maskMat.uniforms.uPrevVP.value.copy(this._hasPrev ? this._prevVP : this._vp.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
       this._maskMat.userData.reset = !this._hasPrev || this._reset;
-      this._maskScene ||= new THREE.Scene();
+      this._maskScene ||= Object.assign(new THREE.Scene(), { matrixWorldAutoUpdate: false });
       const bg = scene.background, ov = scene.overrideMaterial, fog = scene.fog, auto = r.autoClear, clear = r.getClearColor(this._cc ||= new THREE.Color()), ca = r.getClearAlpha();
       // ([open items, 6 Dec] the movers alone: their own layer (pipeline.js MOVER_LAYER), the camera set to it for this draw)
       const layers = camera.layers.mask; camera.layers.set(30);
       scene.background = null; scene.overrideMaterial = this._maskMat; scene.fog = null; r.setClearColor(0x000000, 1); r.autoClear = true;
       const sm = r.shadowMap.autoUpdate; r.shadowMap.autoUpdate = false;
-      r.setRenderTarget(moveT); r.render(scene, camera);
+      // ([perf pass, 8 Dec] the movers drawn as their own little scene — the override material, no lights, no fog — not
+      //  the whole scene walked again to find the few on layer 30: thousands of objects culled and sorted for a dozen)
+      this._maskScene.overrideMaterial = this._maskMat;
+      r.setRenderTarget(moveT); r.clear();
+      const ac = r.autoClear; r.autoClear = false;
+      for (const o of mov) { const par = o.parent, ma = o.matrixWorldAutoUpdate; o.matrixWorldAutoUpdate = false; this._maskScene.children[0] = o; this._maskScene.children.length = 1; o.parent = this._maskScene; try { r.render(this._maskScene, camera); } finally { o.parent = par; o.matrixWorldAutoUpdate = ma; } }
+      this._maskScene.children.length = 0; r.autoClear = ac;
       r.shadowMap.autoUpdate = sm; camera.layers.mask = layers;
       scene.background = bg; scene.overrideMaterial = ov; scene.fog = fog; r.setClearColor(clear, ca); r.autoClear = auto;
     }

@@ -477,7 +477,7 @@ export function groundMaterial(low = false, rural = false, soft = false, desert 
             // ([flashing, 8 Dec] each scale of the pattern only as near as it can be drawn without shimmering: the fine ones
             //  fade to their mean with the distance — far off, a scale finer than a pixel flickered as the camera moved)
             float gD = length(vGW - cameraPosition), fF = 1. - smoothstep(60., 220., gD), fM = 1. - smoothstep(300., 900., gD);
-            float mm = gwN(vGW.xz * .045 + 11.) * .45 + mix(.5, gwN(vGW.xz * .19 + 4.), fM) * .35 + mix(.5, gwN(vGW.xz * .9 + 8.), fF) * .2;
+            float mm = gwN(vGW.xz * .045 + 11.) * .45 + (fM > 0. ? mix(.5, gwN(vGW.xz * .19 + 4.), fM) : .5) * .35 + (fF > 0. ? mix(.5, gwN(vGW.xz * .9 + 8.), fF) : .5) * .2;   // ([perf pass] each scale's noise only where it shows: the same value where it doesn't)
             diffuseColor.rgb *= mix(vec3(.4, .45, .33), vec3(1., 1.03, .93), smoothstep(.2, .8, mm));
             // ([round 3] "sunlight on slopes": the long grass's own shade — a fine, dark stipple of hollows between the clumps,
             //  so a sunlit slope keeps a texture instead of going flat)
@@ -490,7 +490,8 @@ export function groundMaterial(low = false, rural = false, soft = false, desert 
             float cD = length(vGW - cameraPosition), cF = smoothstep(900., 1500., cD);
             // ([sky and atmosphere] where the trees actually stand — the engine's own cover map — not only the woods' land:
             //  the Pic's conifers stand on grass and pasture too, and had gone bare when their far cards thinned out)
-            float cov = uLandOn > .5 ? texture2D(uLand, (vGW.xz - uLandBox.xy) / (uLandBox.zw - uLandBox.xy)).g : 0.;
+            // ([perf pass] the cover read only past 900 m, where the canopy shows)
+            float cov = cF > 0. && uLandOn > .5 ? texture2D(uLand, (vGW.xz - uLandBox.xy) / (uLandBox.zw - uLandBox.xy)).g : 0.;
             cF *= smoothstep(.08, .45, cov);
             if (cF > 0.) {
               float cr = gwN(vGW.xz * .055 + 3.) * .6 + gwN(vGW.xz * .16 + 9.) * .4;
@@ -505,6 +506,9 @@ export function groundMaterial(low = false, rural = false, soft = false, desert 
             //  the rock come and go from one frame to the next)
             float rD = length(vGW - cameraPosition), rF = 1. - smoothstep(80., 260., rD);
             vec3 gn = normalize(inverseTransformDirection(vNormal, viewMatrix));
+            // ([perf pass] the noise only where the slope could reach bare rock: the wanders add at most .06 + .025 + .08,
+            //  so under .05 of steepness bare is 0 whatever they read — the same picture, three noises fewer on the flat)
+            if (1. - abs(gn.y) > .05) {
             float stp = 1. - abs(gn.y) + (gwN(vGW.xz * .35 + 2.) - .5) * .12 * mix(.4, 1., rF) + (gwN(vGW.xz * 1.6) - .5) * .05 * rF;
             float bare = smoothstep(.22, .32, stp + (gwN(vGW.xz * .06 + 31.) - .5) * .16);   // (outcrops: patchy, not every steep slope)
             if (bare > 0.) {
@@ -514,6 +518,7 @@ export function groundMaterial(low = false, rural = false, soft = false, desert 
               rk *= 1. - .55 * crk * rF;
               rk = mix(rk, rk * vec3(.8, .9, .7), smoothstep(.6, .75, gwN(vGW.xz * 1.1 + 5.)) * .6);   // (lichen and moss)
               diffuseColor.rgb = mix(diffuseColor.rgb, pow(rk, vec3(2.2)), bare * .95);
+            }
             }
           }` : ''}
         }

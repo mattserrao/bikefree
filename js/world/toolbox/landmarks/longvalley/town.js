@@ -20,6 +20,7 @@ import { appendKit, placeAt } from '../../city/kit-loader.js';
 import { V } from '../../city/hero-geom.js';
 import { setTrim } from '../../materials/lv-trim.js';
 import { litMaterial } from '../../materials/lit.js';
+const CROWD_PIECE_M = 200, CROWD_LO_M = 260, CROWD_FAR_M = 1600;   // ([perf pass] the crowd's pieces and reach, as pic.js / island.js)
 import { roadPaint } from '../../effects/road-paint.js';   // [7 Dec] the fans' spray paint on the Côte and the finish straight
 
 // the sign atlas: 2 columns × 16 rows of 512 × 128 cells (fictional names only)
@@ -576,8 +577,17 @@ export function townModels(ctx) {
         import('../../life/figures/people.js').then(({ staticCrowdMesh, figureMaterial, randomLook, CLIP, clipRate }) => {
           const rand = randomSequence(733);
           const list = crowd.map((p) => { const clip = [CLIP.cheer, CLIP.clap, CLIP.wave, CLIP.idle, CLIP.cheer][Math.floor(rand() * 5)]; return { look: randomLook(rand, { kids: .15, jackets: .2 }), ...p, clip, phase: rand(), rate: clipRate(clip) }; });
-          const m = staticCrowdMesh(list, host.own(figureMaterial(host.uniforms?.uTime || { value: 0 })), 'Kerbrume crowd');
-          host.own(m.geometry); host.group.add(m); tris.crowd = list.length;
+          // ([perf pass, 8 Dec] as the Pic's and Braise's: in 200 m pieces, the 'lo' figures near, the 'far' ones (~64
+          //  triangles) to 1.6 km, none beyond — the whole crowd at 'lo' had been 1.1 M triangles wherever it was in view)
+          const mat = host.own(figureMaterial(host.uniforms?.uTime || { value: 0 })), pieces = new Map();
+          for (const p of list) { const k = `${Math.floor(p.x / CROWD_PIECE_M)},${Math.floor(p.z / CROWD_PIECE_M)}`; (pieces.get(k) || pieces.set(k, []).get(k)).push(p); }
+          for (const people of pieces.values()) {
+            const near = staticCrowdMesh(people, mat, 'Kerbrume crowd'), far = staticCrowdMesh(people, mat, 'Kerbrume crowd (far)', 'far');
+            for (const m of [near, far]) { host.own(m.geometry); host.group.add(m); }
+            const c = near.boundingSphere.center;
+            (host.distanceLods ||= []).push({ x: c.x, z: c.z, r: near.boundingSphere.radius, bands: [[near, 0, CROWD_LO_M], [far, CROWD_LO_M, CROWD_FAR_M]] });
+          }
+          tris.crowd = list.length;
         }).catch((err) => console.warn(`Kerbrume crowd: ${err.message}`));
       }
     },

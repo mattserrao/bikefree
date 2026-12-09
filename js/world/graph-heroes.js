@@ -136,7 +136,7 @@ export async function buildGraphHeroes(world, json) {
     claimed,
     group: host.group, heroes, landmarks, host, json,
     addGlows: (list, name) => host.addGlows(list, name),
-    tick(time, dt) { host.uniforms.uTime.value = time; heroes.tick?.(time, dt); host.placed?.tick(world.camera); distanceLods(host.distanceLods, world.camera); landmarks.tick(time); host.lvLandmarks?.tick(time, dt); },
+    tick(time, dt) { host.uniforms.uTime.value = time; heroes.tick?.(time, dt); host.placed?.tick(world.camera); distanceLods(host.distanceLods, world.camera); if (host.geoLods && (host._lodF = (host._lodF || 0) + 1) % 6 === 0) host.geoLods.update(world.camera); landmarks.tick(time); host.lvLandmarks?.tick(time, dt); },
     setNight(v) { host.night.value = v; host.windowNight.value = v * 0.45; for (const m of host.nightOnly || []) m.visible = v > 0.01; heroes.setNight?.(v); host.lvLandmarks?.setNight(v); },
     /** [pass 3] A mid-ride tier switch (GraphWorld.setQuality): the trim sheet drops to the new tier's level at once (Light: released, nothing read; Balanced/High:
      *  Ultra's two sets released; Ultra: fetched), and the landmarks' pillars and ring take the tier's reach. */

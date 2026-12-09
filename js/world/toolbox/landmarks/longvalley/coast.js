@@ -614,9 +614,15 @@ export function coastModels(ctx) {
         }
       }
       if (!list.length) return;
-      const m = staticCrowdMesh(list, host.own(figureMaterial(host.uniforms?.uTime || uTime)), 'Montée du Phare crowd');
-      host.own(m.geometry);
-      host.group.add(m);
+      // ([perf pass, 8 Dec] near and far figures by distance, as the Pic's, Braise's and Kerbrume's crowds)
+      const mat = host.own(figureMaterial(host.uniforms?.uTime || uTime)), pieces = new Map();
+      for (const p of list) { const k = `${Math.floor(p.x / 200)},${Math.floor(p.z / 200)}`; (pieces.get(k) || pieces.set(k, []).get(k)).push(p); }
+      for (const people of pieces.values()) {
+        const near = staticCrowdMesh(people, mat, 'Montée du Phare crowd'), far = staticCrowdMesh(people, mat, 'Montée du Phare crowd (far)', 'far');
+        for (const m of [near, far]) { host.own(m.geometry); host.group.add(m); }
+        const c = near.boundingSphere.center;
+        (host.distanceLods ||= []).push({ x: c.x, z: c.z, r: near.boundingSphere.radius, bands: [[near, 0, 260], [far, 260, 1600]] });
+      }
       tris.crowd = list.length;
     }).catch((err) => console.warn(`Long Valley crowd: ${err.message}`));
   }

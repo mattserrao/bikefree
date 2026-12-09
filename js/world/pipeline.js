@@ -19,7 +19,7 @@ export const MOVING_MAX_MESHES = 24;
 /** The render layer the movers are put on for the TAA's velocity pass (post.js). */
 export const MOVER_LAYER = 30;
 /** What the reflection capture leaves out: small near detail a ripple-broken reflection never shows, and the life. */
-export const CAPTURE_SKIP = /^(House close detail|Car parks|Animals|Walkers|Cyclists|Locals|Dust motes|Ground cover|Grass blades|Street furniture|Home detail|Driveways|Car contact|Ditches|Wires|Storefronts|Verge|Lamps|Lamp glows|Parked|Road riders?|Sun beams|Ground mist|Chimney smoke|Birds|Drifting leaves|Spill|Mailbox|Fence|Figures|People|Pedestrians|Weeds|Flowers|Leaf litter|Roadside businesses|Benches|Signs|Grass|Crowd|Visitors|Park life|Forest life|Coast life|Highway traffic|Traffic|Placed|Old growth|Tufts|rider|pacer)/i;
+export const CAPTURE_SKIP = /^(House close detail|Car parks|Animals|Walkers|Cyclists|Locals|Dust motes|Ground cover|Grass blades|Street furniture|Home detail|Driveways|Car contact|Ditches|Wires|Storefronts|Verge|Lamps|Lamp glows|Parked|Road riders?|Sun beams|Ground mist|Chimney smoke|Birds|Drifting leaves|Spill|Mailbox|Fence|Figures|People|Pedestrians|Weeds|Flowers|Leaf litter|Roadside businesses|Benches|Signs|Grass|Crowd|Visitors|Park life|Forest life|Coast life|Highway traffic|Traffic|Placed|Old growth|Tufts|rider|pacer|.*crowd|Road stones|Tree shadow proxies)/i;   // ([perf pass] the crowds, by any name)
 
 /** The post tier a world draws with: 'high', 'balanced', or null (phones and Light: straight to the canvas). */
 export function postTierFor(world) {
@@ -35,7 +35,9 @@ export function postTierFor(world) {
 export function shadowFor(key) {
   // (texels: High 4096 over ±60 m ≈ 2.9 cm, Balanced 2048 over ±40 m ≈ 3.9 cm — finer than the old 1024 over ±42 m,
   //  whose 8 cm texels showed as a hatch in the rider's shadow once the TAA, not MSAA, smoothed the frame)
-  if (key === 'high') return { size: 4096, span: 60, radius: 2.2 };
+  // ([perf pass, 8 Dec] High 4096 over ±60 m → 2048 over ±42 m, 4.1 cm texels: the shadow render and its reads at a quarter
+  //  of the memory traffic; the bake carries the shadows past 42 m as it does Balanced's past 40)
+  if (key === 'high') return { size: 2048, span: 42, radius: 1.8 };
   if (key === 'balanced') return { size: 2048, span: 40, radius: 1.5 };
   return { size: 1024, span: 35, radius: 0 };
 }

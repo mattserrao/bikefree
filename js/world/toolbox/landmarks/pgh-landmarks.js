@@ -9,9 +9,11 @@ import * as THREE from '../../../../vendor/three.js';
 import { litMaterial } from '../materials/lit.js';
 import { withNightGlow } from '../materials/night-glow.js';
 import { MeshBuilder, splitGeometryByCell } from '../core/mesh-builder.js';
+import { GeoLods } from '../core/geo-lod.js';
 
 /** [render wave 2, S4] the cell size the merged landmark meshes are split by (frustum culling). */
 const LANDMARK_CELL_M = 2000;
+const LV_CELL_M = 1000;   // ([perf pass] Long Valley's: finer, so its far versions start nearer the road)
 import { V, TAU, centroid, scaleRing, orient, prism, cap, block, chamfer, frameOf, makeFrame, lathe, disc, gable } from '../city/hero-geom.js';
 import { buildStadiums } from '../city/bridges.js';
 import { glasshouseFrame } from '../structures/glasshouse.js';
@@ -454,15 +456,18 @@ export function buildPghLandmarks(host, data) {
   // [render wave 2, S4] each merged set split into 2 km cells: one mesh spanning the whole map (CNY 134k, SKAN 95k
   // triangles, bounding radius 6.6–9.4 km) was never frustum-culled; the cells behind and beside the camera now are.
   // Names keep their prefix ("PGH landmarks 3,-2").
-  const add = (B, mat, name) => {
+  // ([perf pass, 8 Dec] Long Valley's landmarks — 1.5 M triangles — in 1 km cells, each given far versions simplified to an
+  //  error a pixel can't show at its distance (core/geo-lod.js): the cells far from the camera draw a fraction as many)
+  const lods = lvTrim ? (host.geoLods ||= (() => { const g = new GeoLods(); host.disposables.add(g); return g; })()) : null;
+  const add = (B, mat, name, lod = false) => {
     if (!B.count) return;
-    const g = B.geometry(), parts = g.index && g.index.count > 3000 ? splitGeometryByCell(g, LANDMARK_CELL_M) : [[null, g]];
+    const g = B.geometry(), parts = g.index && g.index.count > 3000 ? splitGeometryByCell(g, lod ? LV_CELL_M : LANDMARK_CELL_M) : [[null, g]];
     B.free();   // ([fidelity 2, item 8] the tick's closure keeps this scope alive: its arrays went with it)
     if (parts.length > 1) g.dispose();
-    for (const [key, pg] of parts) { const m = new THREE.Mesh(host.own(pg), mat); m.name = key ? `${name} ${key}` : name; host.group.add(m); }
+    for (const [key, pg] of parts) { const m = new THREE.Mesh(host.own(pg), mat); m.name = key ? `${name} ${key}` : name; host.group.add(m); if (lod && lods) lods.add(m); }
   };
   add(W, host.buildingMaterial, 'PGH landmark towers');
-  if (lvTrim) { projectTrimUVs(S); add(S, host.lvTrimMaterial, 'PGH landmarks'); }   // ([4 Dec] Long Valley's: the trim sheet)
+  if (lvTrim) { projectTrimUVs(S); add(S, host.lvTrimMaterial, 'PGH landmarks', true); }   // ([4 Dec] Long Valley's: the trim sheet)
   else add(S, host.solidMaterial, 'PGH landmarks');
   if (Wa.count) add(Wa, host.waterMaterial || host.solidMaterial, 'Landmark water');
   if (Ca.count) add(Ca, host.own(canalWaterMaterial(host.waterTime || { value: 0 })), 'Canal water');

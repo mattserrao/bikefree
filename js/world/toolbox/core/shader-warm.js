@@ -26,10 +26,13 @@ export class ShaderWarmer {
     this._sig = -1; this._t = 0; this._started = false;
   }
 
-  /** A cheap fingerprint of what the scene holds: visible meshes, and the distinct materials among them. */
+  /** A cheap fingerprint of what the scene holds: its meshes, shown or not, and the distinct materials among them.
+   *  ([perf pass, 8 Dec] every mesh, not only the visible ones: compileAsync builds the hidden ones' programs too, but a
+   *  tile streamed in with its far versions or night lamps hidden didn't change a visible-only count, so no compile ran
+   *  for them — they compiled at their first draw, mid-ride) */
   signature() {
     let n = 0; const mats = new Set();
-    this.scene.traverseVisible((o) => {
+    this.scene.traverse((o) => {
       if (!o.material) return;
       n++;
       if (Array.isArray(o.material)) for (const m of o.material) mats.add(m.id); else mats.add(o.material.id);

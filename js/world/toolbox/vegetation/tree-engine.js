@@ -190,7 +190,9 @@ function engineMaterial(material, uTime, leaf, key, ft = FT, blue = false) {
           if (vKeep0 <= 1. - teDz || vKeep1 <= teDz) discard;
         }`);
   };
-  material.customProgramCacheKey = () => `w1-${prevKey}|tree-engine-4-${key}-${ft}${blue ? '-b' : ''}`;
+  // ([perf pass, 8 Dec] the leaves' near and mid sets build the same source: one program — the tier was in the key only to
+  //  tell them apart. The wood keeps it: the near set's bark detail makes it a different shader)
+  material.customProgramCacheKey = () => `w1-${prevKey}|tree-engine-4-${leaf ? 'l' : key}-${ft}${blue ? '-b' : ''}`;
   return material;
 }
 
