@@ -30,7 +30,7 @@ import { RoadsideCommerce } from './toolbox/city/roadside-commerce.js';   // [bu
 import { FarTerrain } from './toolbox/landscape/far-terrain.js';   // [evidence 27 Nov] the land beyond the ground, out to ~45 km
 import { makeSkyDome } from './toolbox/atmosphere/sky-dome.js';
 import { applyLean } from './toolbox/materials/lean-lit.js';
-// ([shader plan P4, 9 Dec] what's lit the lighter way (lean-lit.js): the crowds, animals, street furniture, wires,
+// ([shader plan P4, 9 Dec] opt-in only (globalThis.BF_LEAN): measured 0.1 ms saved on the M4, under the 1 ms bar for a visible change. What's lit the lighter way (lean-lit.js): the crowds, animals, street furniture, wires,
 //  palms, buildings and their detail, the far cars and riders — not the rider, the road, the ground, water or the trees)
 const LEAN_NAMES = /crowd|sheep|horse|cow|holstein|goat|pony|donkey|deer|animal|Street furniture|Wires|palm|Barge|Buildings|Homes|Home detail|Parked cars far|Road riders \(far\)|figures|spectators/i;
 import { drawFrame, postFor, postTierFor, shadowFor, disposeFrame, farCascade, riderShadow } from './pipeline.js';   // [visual rework] the shared frame pipeline
@@ -981,7 +981,7 @@ export class GraphWorld {
       if (on) { this.headlight.position.copy(out.pos).addScaledVector(out.flat, .6).y += 1.1; this.headlight.target.position.copy(out.pos).addScaledVector(out.flat, 22); }
     }
     this._lampLights(out.pos);
-    if ((this._frames & 63) === 21 && !globalThis.BF_LEAN_OFF) applyLean(this.scene, (n) => LEAN_NAMES.test(n));
+    if ((this._frames & 63) === 21 && globalThis.BF_LEAN) applyLean(this.scene, (n) => LEAN_NAMES.test(n));
     // building as you ride: a few ms a frame (less on Light: phones, whose frames are tighter), all of it while loading
     const low = this.qualityKey === 'low';
     this._stream(this.camera.position.x, this.camera.position.z, this._preload ? PRELOAD_BUDGET_MS : low ? 3 : BUDGET_MS);

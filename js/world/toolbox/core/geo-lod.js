@@ -77,8 +77,8 @@ export class GeoLods {
       for (let i = c.levels.length - 1; i > 0; i--) if (d >= lodDistance(c.levels[i].userData.lodErr)) { k = i; break; }
       if (k !== c.at) {
         c.at = k; c.mesh.geometry = c.levels[k];
-        // ([shader plan P4] a far level is lit the lighter way too: diffuse only — BF_LEAN_OFF keeps PBR, for an A/B)
-        c.mesh.material = k > 0 && !globalThis.BF_LEAN_OFF ? leanOf(c.base) : c.base;
+        // ([shader plan P4] opt-in (BF_LEAN): a far level lit the lighter way. Off: measured 0.1 ms on the M4, under the 1 ms bar)
+        c.mesh.material = k > 0 && globalThis.BF_LEAN ? leanOf(c.base) : c.base;
       }
       lod[k]++;
     }
