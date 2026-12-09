@@ -44,6 +44,10 @@ async function shoot(root, tag) {
     await page.waitForFunction(() => window.bfWorld && window.bfWorld.readiness().ready, null, { timeout: 900000, polling: 500 });
     await page.evaluate(() => { const w = window.bfWorld; w.setPreload?.(false); const p = w.p; w.setSource(() => ({ pos: p, speed: 0, cadence: 0, riding: true })); if (w.governor) w.governor.enabled = false; });
     await page.waitForTimeout(SECONDS * 1000);
+    // (and until the light bake has nothing left to do: it runs in slices after the load, and a shot taken mid-bake had
+    //  its tree shadows and the verge's shade missing — a difference between two runs, not two builds)
+    await page.waitForFunction(() => { const b = window.bfWorld.baked; return !b || (!b._job && !b.preparing); }, null, { timeout: 300000, polling: 1000 }).catch(() => console.log(`[${tag} ${n}] the bake didn't settle`));
+    await page.waitForTimeout(2000);
     // the world stopped, then 90 frames at a fixed clock (the same for both builds): the wind, the clouds and the TAA's
     // history end in the same state whatever the load took
     await page.evaluate(() => { const w = window.bfWorld; w.stop(); for (let k = 0; k < 40; k++) { window.__vt = 5e6 + k * 1000 / 60; window.__ct = 0; w.renderOnce(); } });
