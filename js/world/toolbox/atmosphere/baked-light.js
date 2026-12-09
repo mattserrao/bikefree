@@ -257,6 +257,23 @@ const FAR_CASCADE_GLSL = `#if UNROLLED_LOOP_INDEX == 0 && NUM_DIR_LIGHT_SHADOWS 
 		${FAR_LINE}
 		#endif`;
 
+/**
+ * [shader plan P1, 9 Dec] The rider's map and the far cascade are shadow lights 1 and 2 only for their maps: black, at
+ * nothing. The sun's own step (FAR_CASCADE_GLSL) already reads all three maps and picks one by where the pixel is; their
+ * own steps of the light loop ran the whole lighting again at zero, and their shadows with it — three lighting passes
+ * and five shadow reads a pixel for one sun. Those steps are compiled out: a shadow light past the first is the sun's
+ * cascade, never a light. (A directional light without a shadow — after the shadow ones in three's order — still lights.)
+ */
+export function sunOnly(chunk) {
+  const at = chunk.indexOf('#if ( NUM_DIR_LIGHTS > 0 ) && defined( RE_Direct )');
+  const open = '\tfor ( int i = 0; i < NUM_DIR_LIGHTS; i ++ ) {\n', close = 'RE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );\n\t}';
+  const a = chunk.indexOf(open, at), b = chunk.indexOf(close, a);
+  if (at < 0 || a < 0 || b < 0) throw new Error('sunOnly: three\'s directional light loop changed');
+  const skip = '\t\t#if UNROLLED_LOOP_INDEX == 0 || NUM_DIR_LIGHT_SHADOWS < 2 || UNROLLED_LOOP_INDEX >= NUM_DIR_LIGHT_SHADOWS\n';
+  const end = b + close.length - 2;   // (before the loop's closing brace)
+  return chunk.slice(0, a + open.length) + skip + chunk.slice(a + open.length, end) + '\n\t\t#endif\n' + chunk.slice(end);
+}
+
 export class BakedLighting {
   /** A BakedLighting for the world, or null when the scene doesn't ask for it or the GPU can't bake. */
   static create(world, config, presets = {}) {
@@ -379,7 +396,7 @@ export class BakedLighting {
       //  and metal too: rider, cars, glass, water — as mobile renderers do; it was the rough ones' only)
       if (fs.includes('#include <lights_physical_pars_fragment>')) fs = fs.replace(anchor('#include <lights_physical_pars_fragment>'), patchShader(THREE.ShaderChunk.lights_physical_pars_fragment,
         'vec2 fab = texture2D( dfgLUT, vec2( roughness, dotNV ) ).rg;', 'vec2 fab = bfDFG( roughness, dotNV );', 'replace'));
-      const lfb = patchShader(THREE.ShaderChunk.lights_fragment_begin, 'material.dfg = texture2D( dfgLUT, vec2( material.roughness, dotNVms ) ).rg;', 'material.dfg = bfDFG( material.roughness, dotNVms );', 'replace');
+      const lfb = sunOnly(patchShader(THREE.ShaderChunk.lights_fragment_begin, 'material.dfg = texture2D( dfgLUT, vec2( material.roughness, dotNVms ) ).rg;', 'material.dfg = bfDFG( material.roughness, dotNVms );', 'replace'));
       // [review 27 Nov] patchShader: the sun line and the chunk's start are exact lines of three's lights_fragment_begin
       // (a three.js update that rewords them throws here, and in test/shader-anchors.test.mjs, instead of dropping the bake)
       if (fs.includes('#include <lights_fragment_begin>')) fs = patchShader(fs, '#include <lights_fragment_begin>', `${decl}\n          ${patchShader(patchShader(lfb, sunLine, scaled, 'replace'), FAR_LINE, FAR_CASCADE_GLSL, 'replace')}`, 'replace');

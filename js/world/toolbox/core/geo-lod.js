@@ -9,6 +9,7 @@
 //   const lods = new GeoLods(); lods.add(mesh) … ; lods.update(camera) once every few frames; lods.dispose()
 import * as THREE from '../../../../vendor/three.js';
 import { MeshoptSimplifier } from '../../../../vendor/meshopt_simplifier.module.js';
+import { leanOf } from '../materials/lean-lit.js';
 
 /** The levels: the error (m) each may move a surface. */
 export const LOD_ERRORS = [.2, .8, 3];
@@ -30,7 +31,7 @@ export class GeoLods {
     const g = mesh.geometry;
     if (!g?.index || g.index.count / 3 < MIN_TRIS || g.attributes.position.itemSize !== 3) return;
     if (!g.boundingBox) g.computeBoundingBox();
-    const c = { mesh, box: g.boundingBox.clone(), levels: [g], at: 0 };
+    const c = { mesh, box: g.boundingBox.clone(), levels: [g], at: 0, base: mesh.material };
     this.cells.push(c); this.queue.push(c);
     this._pump();
   }
@@ -74,7 +75,11 @@ export class GeoLods {
       const d = c.box.distanceToPoint(p);
       let k = 0;
       for (let i = c.levels.length - 1; i > 0; i--) if (d >= lodDistance(c.levels[i].userData.lodErr)) { k = i; break; }
-      if (k !== c.at) { c.at = k; c.mesh.geometry = c.levels[k]; }
+      if (k !== c.at) {
+        c.at = k; c.mesh.geometry = c.levels[k];
+        // ([shader plan P4] a far level is lit the lighter way too: diffuse only — BF_LEAN_OFF keeps PBR, for an A/B)
+        c.mesh.material = k > 0 && !globalThis.BF_LEAN_OFF ? leanOf(c.base) : c.base;
+      }
       lod[k]++;
     }
     this.stats.lod = lod;
@@ -82,7 +87,7 @@ export class GeoLods {
   /** The levels' own index buffers (the base geometry is its owner's to dispose). */
   dispose() {
     for (const c of this.cells) {
-      if (c.mesh.geometry !== c.levels[0]) c.mesh.geometry = c.levels[0];
+      if (c.mesh.geometry !== c.levels[0]) { c.mesh.geometry = c.levels[0]; c.mesh.material = c.base; }
       // (three frees a disposed geometry's attributes: the shared ones are the base's, so only the level's index goes)
       for (const lg of c.levels.slice(1)) { lg.attributes = {}; lg.dispose(); }
     }

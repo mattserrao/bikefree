@@ -31,6 +31,8 @@ world.setTimeOfDay(timeKey);
 world.setCamera(q.get('camera') || 'closest');
 world.p = at;
 window.bfWorld = world; window.route = route;
+// ([shader plan P0] the frame's real cost on this machine: await bfBench(), bfLights() — tools/lib/frame-bench.js)
+import('./lib/frame-bench.js').then((m) => { window.bfBench = (o) => m.benchFrame(world, o); window.bfLights = () => m.lightReport(world); });
 world.setPreload(true);
 world.start();
 </script></body></html>

@@ -23,7 +23,8 @@ test('every module takes three.js from vendor/three.js (one entry point for the 
 });
 
 test('the toolbox\'s lit surfaces come from the material factory (toolbox/materials/lit.js), never a bare Lambert', () => {
-  const hits = walk('js/world/toolbox').filter((f) => /new THREE\.MeshLambertMaterial/.test(read(f)));
+  // ([shader plan P4, 9 Dec] lean-lit.js is the one exception: its Lambert copies are made from factory materials, patches kept)
+  const hits = walk('js/world/toolbox').filter((f) => !f.endsWith('materials/lean-lit.js') && /new THREE\.MeshLambertMaterial/.test(read(f)));
   assert.deepEqual(hits, []);
 });
 

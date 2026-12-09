@@ -4,7 +4,7 @@
  "counts": {
   "models": 273,
   "textures": 41,
-  "kits": 219
+  "kits": 220
  },
  "models": [
   {
@@ -4781,6 +4781,7 @@
    "module": "atmosphere/baked-light.js",
    "folder": "atmosphere",
    "exports": [
+    "sunOnly",
     "BakedLighting"
    ],
    "desc": "Baked lighting: a fixed sun with baked sun shadows and ambient occlusion for the static scenery.",
@@ -6523,6 +6524,18 @@
     "sideMaterial"
    ],
    "desc": "The graph maps' road surfaces (js/world/graph-world.js; the endless map's roads too): the ribbons' and junctions'",
+   "mapOwned": false
+  },
+  {
+   "module": "materials/lean-lit.js",
+   "folder": "materials",
+   "exports": [
+    "canLean",
+    "leanOf",
+    "applyLean",
+    "restoreLean"
+   ],
+   "desc": "[shader plan P4, 9 Dec 2026] A lighter lighting model for the small and the far: a Lambert copy of a PBR material —",
    "mapOwned": false
   },
   {
