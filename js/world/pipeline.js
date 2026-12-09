@@ -35,9 +35,9 @@ export function postTierFor(world) {
 export function shadowFor(key) {
   // (texels: High 4096 over ±60 m ≈ 2.9 cm, Balanced 2048 over ±40 m ≈ 3.9 cm — finer than the old 1024 over ±42 m,
   //  whose 8 cm texels showed as a hatch in the rider's shadow once the TAA, not MSAA, smoothed the frame)
-  // ([perf pass, 8 Dec] High 4096 over ±60 m → 2048 over ±42 m, 4.1 cm texels: the shadow render and its reads at a quarter
-  //  of the memory traffic; the bake carries the shadows past 42 m as it does Balanced's past 40)
-  if (key === 'high') return { size: 2048, span: 42, radius: 1.8 };
+  // ([perf pass, 8 Dec] 2048 over ±42 m was tried: the verge's plants and flowers came out visibly darker — the coarser
+  //  texels shadowing the grass cards themselves — for a saving the Mac's timings couldn't tell from noise. Kept.)
+  if (key === 'high') return { size: 4096, span: 60, radius: 2.2 };
   if (key === 'balanced') return { size: 2048, span: 40, radius: 1.5 };
   return { size: 1024, span: 35, radius: 0 };
 }

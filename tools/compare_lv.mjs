@@ -12,16 +12,16 @@ import { serve, findChrome } from './lib/harness.mjs';
 export const VIEWS = {
   start: { edge: 'e7+', at: 190 },                        // the Loop's start: lighthouse road, the sea, the island
   kerbrume: { edge: 'e17+', at: 120 },                    // Kerbrume's circuit: the town, the crowd
-  wall: { lat: 44.32352, lon: -3.34813, at: 60 },         // Le Mur: steep banks (the ground's rock)
-  lake: { lat: 44.33012, lon: -3.35503, at: 60 },         // Lac des Brumes: water and its reflections
-  bridges: { lat: 44.3, lon: -3.34059, at: 60 },          // Ponts du Ciel over the cloud sea: far landmarks
+  wall: { edge: 'e32+', at: 400 },                        // up the valley toward Le Mur: steep banks (the ground's rock)
+  lake: { edge: 'e25+', at: 400 },                        // along the canal and the lake: water and its reflections
+  bridges: { edge: 'e38+', at: 300 },                     // up toward the Ponts du Ciel: the far landmarks
 };
 
 const args = process.argv.slice(2), opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
 const [A, B, OUT] = args.filter((a, i) => !a.startsWith('--') && !(i > 0 && args[i - 1].startsWith('--'))).map((p) => resolve(p));
 if (!A || !B || !OUT) { console.log('usage: node tools/compare_lv.mjs <before-root> <after-root> <out-dir> [--views a,b]'); process.exit(1); }
 const [W, H] = opt('--size', '960x540').split('x').map(Number), SECONDS = +opt('--seconds', 10), EXTRA = opt('--extra', 'look=photo'), Q = opt('--quality', 'high');
-const names = opt('--views', Object.keys(VIEWS).join(',')).split(',');
+const names = opt('--views', Object.keys(VIEWS).join(',')).split(','), INIT_B = opt('--init-after', '');   // (--init-after: script run in the after build's pages before load)
 mkdirSync(OUT, { recursive: true });
 const { chromium } = await import('playwright-core');
 
@@ -34,10 +34,11 @@ async function shoot(root, tag) {
     // (repeatable shots: Math.random seeded, and the clock held while the last frames are drawn — see below)
     await page.addInitScript(() => {
       let s = 12345; Math.random = () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-      globalThis.BF_POST_TUNE = { autoExposure: false };   // (auto-exposure adapts over real time — a 40 s component: off, so both builds expose alike)
+      globalThis.BF_POST_TUNE = { autoExposure: false };   // eslint-disable-line   // (auto-exposure adapts over real time — a 40 s component: off, so both builds expose alike)
       const real = performance.now.bind(performance); window.__vt = null; window.__ct = 0; performance.now = () => (window.__vt == null ? real() : window.__vt + (++window.__ct) * .01);   // (held, it still creeps 10 µs a read: a time-budgeted loop ends)
     });
     page.on('pageerror', (e) => console.log(`[${tag} ${n}] page error:`, e.message));
+    if (tag === 'after' && INIT_B) await page.addInitScript(INIT_B);
     const q = { graph: 'routes/cities/longvalley.json', at: v.at, quality: Q, ...(v.edge ? { edge: v.edge } : { lat: v.lat, lon: v.lon, dir: '+' }) };
     await page.goto(`${base}/tools/pgh-preview.html?${new URLSearchParams(q)}${EXTRA ? '&' + EXTRA : ''}`);
     await page.waitForFunction(() => window.bfWorld && window.bfWorld.readiness().ready, null, { timeout: 900000, polling: 500 });
