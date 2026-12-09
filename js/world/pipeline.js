@@ -170,6 +170,7 @@ export function drawFrame(world, { time = 'midday', sky = {}, baseY = 0, overcas
   //  perspective and valley mist to the post pass: world.airModel { texture, k, reach, mist })
   A.ap = world.airModel || null;
   post.setAtmosphere(A);
+  post.skyMesh = world.sky?.mesh || null;   // ([perf pass 2] drawn at half size, behind the scene: post.js step 1)
   // the things that move on their own, for the TAA's mask (looked for once a second: life pools come and go)
   if (!world._movingAt || ++world._movingAt > 60) {
     world._movingAt = 1;

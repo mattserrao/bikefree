@@ -667,7 +667,22 @@ export class PostFX {
     const e = camera.projectionMatrix.elements, e8 = e[8], e9 = e[9];
     const [hx, hy] = HALTON[this._frame++ % HALTON.length];
     e[8] += (hx - .5) * 2 / W; e[9] += (hy - .5) * 2 / H; camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
+    // ([perf pass 2, 9 Dec] the sky dome drawn alone at half size and laid behind the scene as its background: its
+    //  atmosphere table and clouds cost 0.7 ms a frame at full size on the user's Mac — per sky pixel, wherever it was
+    //  drawn in the order. It's smooth; the TAA, jittered at full size, keeps its edges against the land sharp, and the
+    //  land draws over it at full size as before)
+    const sky = this.skyMesh, skyLow = sky && sky.visible && sky.parent && !globalThis.BF_POST_OFF?.skyLow;
+    let bgWas;
+    if (skyLow) {
+      const skyT = this._rt('skyT', W / 2, H / 2, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
+      this._skyScene ||= Object.assign(new THREE.Scene(), { matrixWorldAutoUpdate: false });
+      const par = sky.parent; sky.parent = this._skyScene; this._skyScene.children[0] = sky; this._skyScene.children.length = 1;
+      const sm = r.shadowMap.autoUpdate; r.shadowMap.autoUpdate = false;
+      try { r.setRenderTarget(skyT); r.render(this._skyScene, camera); } finally { sky.parent = par; this._skyScene.children.length = 0; r.shadowMap.autoUpdate = sm; }
+      bgWas = scene.background; scene.background = skyT.texture; sky.visible = false;
+    }
     r.setRenderTarget(target); r.render(scene, camera);
+    if (skyLow) { sky.visible = true; scene.background = bgWas; }
     e[8] = e8; e[9] = e9; camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
     // 1b. the moving things' mask (half size, silhouettes, no depth test: one cheap draw each)
     const mov = (this.moving || []).filter((o) => o.visible !== false && o.parent);
