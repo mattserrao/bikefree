@@ -16,6 +16,7 @@
 //   makeShopMesh(list, name, night)  the tile's boards, signs and windows: a Mesh (null: none)
 import * as THREE from '../../../../../vendor/three.js';
 import { S } from './presets.js';
+import { anchor } from '../../core/shader-patch.js';
 
 export const SHOP_TYPES = [
   { type: 'boulangerie', names: ['Boulangerie Le Goff', 'Boulangerie Ty Bara', 'Fournil de la Brume'], awn: ['#b8862f', '#f1e6cc'], fascia: ['#6b3a22', '#f2e3bf'], life: 'crates' },
@@ -255,7 +256,8 @@ const upFacing = (tri) => (faceUp(tri) ? tri : [tri[0], tri[2], tri[1]]);
 // -------------------------------------------------------------------------------------------------- the mesh
 const SHOP_GLSL_V = /* glsl */`
 attribute vec4 aShop; attribute vec3 aTan; attribute vec4 aCell;
-varying vec4 vShop; varying vec3 vTanV; varying vec4 vCell; varying vec2 vLoc;`;
+varying vec4 vShop; varying vec3 vTanV; varying vec4 vCell; varying vec2 vLoc;
+vec2 uv2Loc(vec4 s, vec2 u) { return s.x > .5 ? vec2(s.y, s.z) : vec2(0.); }`;
 const SHOP_GLSL_F = /* glsl */`
 varying vec4 vShop; varying vec3 vTanV; varying vec4 vCell; varying vec2 vLoc;
 uniform float uShopNight;
@@ -284,14 +286,12 @@ export function shopMaterial(night) {
   const uN = night || { value: 0 };
   mat.onBeforeCompile = (sh) => {
     sh.uniforms.uShopNight = uN;
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\n${SHOP_GLSL_V}`)
-      .replace('#include <begin_vertex>', `#include <begin_vertex>
+    sh.vertexShader = sh.vertexShader.replace(anchor('#include <common>'), `#include <common>\n${SHOP_GLSL_V}`)
+      .replace(anchor('#include <begin_vertex>'), `#include <begin_vertex>
 vShop = aShop; vCell = aCell; vLoc = uv2Loc(aShop, uv);
-vTanV = normalize((modelViewMatrix * vec4(aTan, 0.)).xyz);`)
-      .replace('#include <common>', '#include <common>');
-    sh.vertexShader = sh.vertexShader.replace('varying vec2 vLoc;', 'varying vec2 vLoc;\nvec2 uv2Loc(vec4 s, vec2 u) { return s.x > .5 ? vec2(s.y, s.z) : vec2(0.); }');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <map_pars_fragment>', `#include <map_pars_fragment>\n${SHOP_GLSL_F}`)
-      .replace('#include <map_fragment>', `#include <map_fragment>
+vTanV = normalize((modelViewMatrix * vec4(aTan, 0.)).xyz);`);
+    sh.fragmentShader = sh.fragmentShader.replace(anchor('#include <map_pars_fragment>'), `#include <map_pars_fragment>\n${SHOP_GLSL_F}`)
+      .replace(anchor('#include <map_fragment>'), `#include <map_fragment>
 vec3 bfShopGlow = vec3(0.);
 if (vShop.x > .5) {
   // a display window: the room through the glass, its bars, the sky's sheen
@@ -308,7 +308,7 @@ if (vShop.x > .5) {
   diffuseColor.rgb = mix(vec3(.02), vec3(.13, .12, .11), max(bar, edge));
   bfShopGlow = (1. - max(bar, edge)) * (room * (.42 + 1.1 * uShopNight) * (1. - fres) + sheen * fres * (1. - uShopNight * .7));
 }`)
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += bfShopGlow;');
+      .replace(anchor('#include <emissivemap_fragment>'), '#include <emissivemap_fragment>\ntotalEmissiveRadiance += bfShopGlow;');
   };
   mat.customProgramCacheKey = () => 'bf-breton-shops-2';
   return mat;
