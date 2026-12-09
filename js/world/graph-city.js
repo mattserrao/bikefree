@@ -283,6 +283,9 @@ export class GraphCity {
       const b = { k: this.buildings.length, ring, h: h[q] / 10, mh: mh[q] / 10, kind: B.kind[q], name: B.names[q] || '', bb: [x0, x1, z0, z1], cx, cz, sector: key };
       if (this.covered(b) || this._underDeck(b)) b.hidden = true;
       if (this.profile.hideInWater && this.world.ground && this.inWater(cx, cz)) b.hidden = true;   // (a lakefront footprint past the drawn shore)
+      // [Long Valley junctions, 9 Dec] (profile.hideOnRoad) a footprint standing on a way — its middle, a corner or a wall's
+      // middle on the carriageway: a house in the middle of a junction (Kerbrume's Boulevard × Rue du Faubourg)
+      if (this.profile.hideOnRoad && !b.hidden && this._onWay(ring, cx, cz)) { b.hidden = true; this.stats.hiddenOnRoad = (this.stats.hiddenOnRoad || 0) + 1; }
       if (FARM_CODES.has(b.kind)) b.ownModel = 'farm';   // CNY's barns: js/world/toolbox/city/cny-farms.js (_farms), not boxes
       this.buildings.push(b); mine.push(b);
       const tk = `${Math.floor(cx / TILE)},${Math.floor(cz / TILE)}`;
@@ -420,6 +423,12 @@ export class GraphCity {
       if (inRing(ring, x, z)) return true;
       if (pad > 0) for (const [ox, oz] of [[pad, 0], [-pad, 0], [0, pad], [0, -pad]]) if (inRing(ring, x + ox, z + oz)) return true;
     }
+    return false;
+  }
+  /** [Long Valley junctions] Does a footprint stand on a way (its middle, a corner, a wall's middle within 0.3 m of the carriageway)? */
+  _onWay(ring, cx, cz) {
+    if (this.onRoad(cx, cz, 0.3)) return true;
+    for (let i = 0; i < ring.length; i++) { const a = ring[i], c = ring[(i + 1) % ring.length]; if (this.onRoad(a.x, a.z, 0.3) || this.onRoad((a.x + c.x) / 2, (a.z + c.z) / 2, 0.3)) return true; }
     return false;
   }
   onRoad(x, z, margin = 0.5) { const r = this.roadNear(x, z, margin); return !!r && r.d < r.half + margin; }

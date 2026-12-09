@@ -299,7 +299,10 @@ export class GraphTileBuilder {
           } else {
             const i0 = [p.x, yp - 0.01, p.z], i1 = [q.x, yq - 0.01, q.z], o0 = [p.x + nxp * 1.6, yp - 0.9, p.z + nzp * 1.6], o1 = [q.x + nxq * 1.6, yq - 0.9, q.z + nzq * 1.6];
             if (this.profile.edgeFlush) facing(i0, i1, [q.x + nxq * .18, yq - .02, q.z + nzq * .18], [p.x + nxp * .18, yp - .02, p.z + nzp * .18], curbC, 0, 1, 0);   // (the stone edging round the corner)
-            facing(i0, i1, o1, o0, verge, 0, 1, 0);                                                                                          // the verge
+            // ([Long Valley junctions, 9 Dec] the corner's verge in its area's colour, as the ways' own verges: ash on Île de
+            //  Braise, snow and mountain grass on the Pic, the moor's rough grass — it was the valley's green everywhere)
+            const vc = this.snowedAt?.(p.x, p.z, p.y) ? snowV : this.inSnowBox?.(p.x, p.z) ? mtnV : this.volcanicAt?.(p.x, p.z) ? ashV : this.moorAt?.(p.x, p.z) ? moorV : verge;
+            facing(i0, i1, o1, o0, vc, 0, 1, 0);                                                                                             // the verge
             facing([p.x, yp - 0.6, p.z], [q.x, yq - 0.6, q.z], i1, i0, side, -mdx, 0, -mdz);
           }
         }
