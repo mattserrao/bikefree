@@ -10,6 +10,7 @@ import { buildBuilding } from '../toolbox/structures/building-engine.js';
 import { makeFacadeMaterial } from '../toolbox/structures/buildings/facade-material.js';
 import { canalAt } from '../toolbox/landmarks/cny-landmarks.js';
 import { gpuOnly } from './mesh.js';
+import { makeShopMesh } from '../toolbox/structures/buildings/shop-dressing.js';   // [Long Valley visual pass, 9 Dec] Breton shop fronts
 
 const HOUSE_CLOSE_M = 160;
 const KERB_M = 0.35;   // (graph-world.js KERB: the ground's top this far under a way beside it)   // the house engine's close detail (casings, rails, brackets) drawn this far
@@ -99,6 +100,9 @@ export function makeKitAdapter(self, { detailReachM }) {
       yield;   // ([perf wave A, #2] the merge in a frame of its own: the job's last stretch ran past its slice)
       if (w.n) { const m = gpuOnly(new THREE.Mesh(w.geometry(), material)); m.name = `Homes ${key}`; m.castShadow = m.receiveShadow = true; group.add(m); }
       if (d.n) { const dm = gpuOnly(new THREE.Mesh(d.geometry(), material)); dm.userData.bake = false; dm.name = `Home detail ${key}`; dm.receiveShadow = true; dm.geometry.computeBoundingBox(); dm.userData.box = dm.geometry.boundingBox; group.add(dm); details.push(dm); }
+      // [Long Valley visual pass] the tile's Breton shop fronts (boards, signs, display windows: one draw) and their people
+      if (d.shops?.length && self.world.qualityKey !== 'low') { const sm = makeShopMesh(d.shops, `Shop fronts ${key}`, self.host.windowNight || self.host.night); if (sm) { group.add(gpuOnly(sm)); details.push(sm); } }
+      if (d.spots?.length) (self.kitSpots ||= new Map()).set(key, d.spots);
       for (const c of closeCells.values()) if (c.tile === key) c.box.expandByScalar(18);   // (the houses' own size round their centres)
     },
     tick(cam) {

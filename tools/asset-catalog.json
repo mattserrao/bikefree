@@ -4,7 +4,7 @@
  "counts": {
   "models": 273,
   "textures": 41,
-  "kits": 221
+  "kits": 222
  },
  "models": [
   {
@@ -6968,6 +6968,24 @@
     "bays"
    ],
    "desc": "Building kit: the recipe for every building, planned once from the map footprints (pure: no three.js, so",
+   "mapOwned": false
+  },
+  {
+   "module": "structures/buildings/shop-dressing.js",
+   "folder": "structures",
+   "exports": [
+    "SHOP_TYPES",
+    "SHOP_COUNT",
+    "fasciaUV",
+    "bladeUV",
+    "interiorUV",
+    "chalkUV",
+    "shopAtlas",
+    "bretonShop",
+    "shopMaterial",
+    "makeShopMesh"
+   ],
+   "desc": "Building kit: Breton shop fronts (Long Valley visual pass, 9 Dec 2026 — user: \"storefront/house details\", chose shop",
    "mapOwned": false
   },
   {

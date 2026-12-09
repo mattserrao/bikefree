@@ -35,6 +35,7 @@ for (const s of shots) {
   } else {
   page = await browser.newPage({ viewport: { width: W, height: H } });
   page.on('pageerror', (e) => console.log('page error:', e.message));
+  page.on('console', (m) => { if (m.type() === 'error' || /THREE/.test(m.text())) console.log('console:', m.text().slice(0, 1500)); });
   await page.goto(`${base}/tools/pgh-preview.html?${new URLSearchParams({ graph: 'routes/cities/longvalley.json', lat, lon, dir: '+', at: 40, quality: opt('--quality', 'high') })}${extra ? '&' + extra : ''}`);
   await page.waitForFunction(() => window.bfWorld && window.bfWorld.readiness().ready, null, { timeout: 900000, polling: 500 });
   }

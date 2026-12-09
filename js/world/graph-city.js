@@ -197,7 +197,7 @@ export class GraphCity {
     }
     host.index = { xs: Float64Array.from(xs), zs: Float64Array.from(zs), nearest: () => null };
     this.kitStreets = makeStreetIndex(lines);
-    this.kitScene = { ...host.route.scene, buildingKit: { ...KIT_CFG, styles: (KIT_STYLES[world.json?.id] || world.profile?.buildingStyles || KIT_CFG.styles).map((st) => (st.near ? { ...st, near: st.near.map(([la, lo, r]) => ({ ...world.proj.toLocal(la, lo), r })) } : st)) } };   // ([5 Dec] a style's "near" circles: local)   // (Kanab 26 Nov: a map's own profile styles before Pittsburgh's)
+    this.kitScene = { ...host.route.scene, buildingKit: { ...KIT_CFG, styles: (KIT_STYLES[world.json?.id] || (world.photo && world.profile?.photoBuildingStyles) || world.profile?.buildingStyles || KIT_CFG.styles).map((st) => (st.near ? { ...st, near: st.near.map(([la, lo, r]) => ({ ...world.proj.toLocal(la, lo), r })) } : st)) } };   // ([5 Dec] a style's "near" circles: local)   // (Kanab 26 Nov: a map's own profile styles before Pittsburgh's)
     this.kit = this._kitAdapter();
     host.buildingKit = this.kit;
     this._materials();
@@ -675,6 +675,7 @@ export class GraphCity {
       yield* host._chunkJob(key);
       for (const m of host.group.children) if (!before.has(m)) t.meshes.push({ m, parent: host.group });
       for (const m of kitGroup.children) if (!beforeKit.has(m)) t.meshes.push({ m, parent: kitGroup, kit: true });
+      const ks = this.kitSpots?.get(key); if (ks) { t.spots.push(...ks); this.kitSpots.delete(key); }   // [Long Valley visual pass] people at the shops
       this.stats.buildings += host.buildingChunks.get(key).length;
     }
     yield;
