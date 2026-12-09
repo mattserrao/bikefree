@@ -69,7 +69,7 @@ export const SKY_GLSL = /* glsl */`
     return col;
   }`;
 
-export function makeSkyDome({ radius = 8000 } = {}) {
+export function makeSkyDome({ radius = 8000, order = -1000 } = {}) {
   const uniforms = {
     uZenith: { value: new THREE.Color('#5d8fd0') },
     uHorizon: { value: new THREE.Color('#cfdde8') },
@@ -119,7 +119,11 @@ export function makeSkyDome({ radius = 8000 } = {}) {
   const mesh = new THREE.Mesh(new THREE.SphereGeometry(radius, 32, 16), material);
   // centred on whichever camera draws it (the world's, a snapshot's)
   mesh.onBeforeRender = (r, sc, cam) => { mesh.position.setFromMatrixPosition(cam.matrixWorld); mesh.updateMatrixWorld(); };   // ([8 Dec] the camera's world position: a cube capture's cameras have a local one, (0, 0, 0))
-  mesh.name = 'Sky'; mesh.frustumCulled = false; mesh.renderOrder = -1000; mesh.userData.bake = false;
+  // ([perf pass 2, 9 Dec] graph-world's drawn after the solid scene (order: 1), not first: it sits on the far plane and writes no depth,
+  //  so drawn first it was shaded under every pixel and then covered — 0.7 ms on the user's Mac; drawn after, the depth
+  //  test leaves it only the pixels where the sky shows. Before the grass tufts (order 2), which write no depth either.
+  //  The same picture, so no need to draw it at a reduced size.)
+  mesh.name = 'Sky'; mesh.frustumCulled = false; mesh.renderOrder = order; mesh.userData.bake = false;   // (graph-world: 1; the endless world keeps -1000)
   return {
     mesh,
     /** A time of day's colours: { sky, fog, sun, night } and the sun's direction. */

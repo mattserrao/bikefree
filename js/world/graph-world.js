@@ -717,7 +717,7 @@ export class GraphWorld {
     this.renderer.toneMappingExposure = t.exposure;
     RIDER_RIM.value.set(t.sun).multiplyScalar(t.night ? .08 : 1);
     this.scene.background = new THREE.Color(t.sky);
-    if (!this.sky) { this.sky = makeSkyDome({ radius: 8500 }); this.scene.add(this.sky.mesh); }
+    if (!this.sky) { this.sky = makeSkyDome({ radius: 8500, order: 1 }); this.scene.add(this.sky.mesh); }   // ([perf pass 2] after the solid scene, before the tufts (2): only the sky's own pixels shaded)
     this.sky.set(t, this.sunDir, this.profile.clouds);
     // [sky and atmosphere, 8 Dec] ?look=photo: one atmosphere model (atmosphere-model.js) — the sky from its table, the
     // sun's colour from its transmittance, the fog colour from its horizon; the environment below is captured from that

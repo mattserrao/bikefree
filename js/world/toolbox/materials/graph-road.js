@@ -72,6 +72,9 @@ const NY_ROAD_GLSL = /* glsl */`
     if (junc) return pow(lin * (.96 + .08 * gwN(w.xz * .3)), vec3(2.2));
     float worn = smoothstep(.35, .8, gwN(w.xz * .012 + 9.)) * (1. - fresh);
     // tar snakes: the centre joint, and the wheel paths' edges, wandering
+    // ([perf pass 2, 9 Dec] each of these shows only through det (and the cracking through the wheel paths' wear):
+    //  where that is 0 it's skipped — the same picture; on the user's Mac the road's shading was 2.6 ms of 12.7)
+    if (det > 0.) {
     float wob = (gwN(vec2(along * .12, 3.)) - .5) * .35 + (gwN(vec2(along * 1.3, 9.)) - .5) * .1;
     float tarW = .012 + .012 * gwN(vec2(along * .2, 1.));   // [surfaces] (was .022–.047: read as painted black lines)
     float snake = (1. - smoothstep(tarW * .6, tarW, abs(q.x - wob))) * step(.3, gwN(vec2(along * .025, 5.)));
@@ -89,11 +92,14 @@ const NY_ROAD_GLSL = /* glsl */`
     snake = max(snake * step(.25, age + worn), trans * sealed);
     lin = mix(lin, base * .62, snake * .5 * det);   // (tar: dark, not black — close up they read as cracks, not lines)
     lin *= 1. - trans * (1. - sealed) * .45 * det;
-    // alligator cracking in the wheel paths, in the worst stretches
+    }
+    // alligator cracking in the wheel paths, in the worst stretches (its 3×3 cell search only where both its terms can show)
+    if (track * worn * det > 0.) {
     vec2 cell = nyCell(vec2(q.x, along) * 4.2);
     float gator = (1. - smoothstep(.012, .04, cell.x)) * track * smoothstep(.65, .95, worn) * (1. - chip);
     lin *= 1. - gator * .35 * det;
     lin *= 1. + (cell.y - .5) * .08 * track * worn * det;   // the broken pieces, each a shade apart
+    }
     // patches: cut-in rectangles of newer, darker asphalt (a lane's width or less), and round cold-patched potholes
     float pb = floor(along / 23.), ph = gwH(vec2(pb, 21.));
     if (ph > .62) {
@@ -124,10 +130,12 @@ const NY_ROAD_GLSL = /* glsl */`
     lin = mix(lin, base * 1.9, grit * .22 * (.6 + .4 * gwN(w.xz * .5)));
     // fall leaves blown to the edges (user, 23 Nov: cheap wins): drifts in the last half metre, a few strays on
     // the lane, more where the woods come down to the road (by stretch)
+    if (det > 0.) {
     float drift = (1. - smoothstep(.2, .75, hw - ax)) * smoothstep(.35, .75, gwN(w.xz * .05 + 13.)) + .06;
     vec2 lq = mat2(.8, -.6, .6, .8) * w.xz * 6.5, lf = floor(lq);
     float leaf = step(1. - drift * .35, gwH(lf + 91.)) * (1. - smoothstep(.22, .34, length(fract(lq) - .5)));
     lin = mix(lin, mix(vec3(.55, .27, .1), vec3(.7, .52, .18), gwH(lf + 92.)) * (.75 + .3 * gwH(lf + 93.)), leaf * det * .85);
+    }
     return pow(lin, vec3(2.2));
   }
 `;
@@ -320,13 +328,13 @@ export function roadSurfaceMaterial(low = false, ny = false, spill = false, snow
             #ifdef LOWQ
             c *= (.94 + .12 * wear) * (1. - wear * .1 * track);
             #else
-            float g = gwN(vGW.xz * 4.1) * .5 + gwN(vGW.xz * 19.) * .5;
+            float g = det > 0. ? gwN(vGW.xz * 4.1) * .5 + gwN(vGW.xz * 19.) * .5 : .5;   // ([perf pass 2] read only where it shows)
             c *= .9 + .2 * mix(.5, g, det);
             c *= 1. - wear * .1 * track;                                                     // polished wheel tracks
             float pa = gwN(vGW.xz * .09 + 7.3);
             c = mix(c, c * 1.16, step(.74 - wear * .12, pa) * .7);                           // patches
-            float cr = abs(gwN(vGW.xz * .55 + 11.) - .5);
-            c *= 1. - wear * .22 * step(.62, gwN(vGW.xz * .05 + 2.)) * (1. - smoothstep(.0, .01, cr)) * det;   // sealed cracks (in the worn places)
+            if (det > 0.) { float cr = abs(gwN(vGW.xz * .55 + 11.) - .5);
+            c *= 1. - wear * .22 * step(.62, gwN(vGW.xz * .05 + 2.)) * (1. - smoothstep(.0, .01, cr)) * det; }   // sealed cracks (in the worn places)
             c *= 1. - .08 * (1. - smoothstep(0., .5, rdw.w - abs(q.x)));                     // the edge, darker
             if (uPbrOn > .5) {
               // [surfaces] the PBR asphalt (hex-tiled, 3.5 m): its aggregate and stains as a ratio to its own average (the
@@ -454,7 +462,8 @@ function roadEdges(fs, spill) {
             c = mix(col2, stc, st * det);
           } else {                 // asphalt`;
   const asphaltEdge = /* glsl */`
-            {   // [road edges] the edge's last metre: ragged, crumbled, a darker worn band; weeds in the cracks
+            if (rdw.w - abs(q.x) < 2.6) {   // [road edges] the edge's last metre: ragged, crumbled, a darker worn band; weeds in the cracks
+              // ([perf pass 2] the reach + its noise is at most 1.54 m and the band ends at rg = 1: past 2.6 m in, no change)
               float rgh = step(.05, fract(vRd.x)) * step(fract(vRd.x), .2), ax = abs(q.x), hw = rdw.w;
               float reach = mix(.2, .85, rgh) * (.6 + .8 * gwN(vec2(q.y * .07, 4. + sign(q.x)))), rg = hw - ax - reach * gwN(vec2(q.y * .6, 9.)) - mix(.08, .35, rgh) * gwN(vGW.xz * 2.3 + 1.);
               float cr2 = 1. - smoothstep(0., .14, rg);

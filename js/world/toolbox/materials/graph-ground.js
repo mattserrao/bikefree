@@ -369,12 +369,17 @@ export function groundMaterial(low = false, rural = false, soft = false, desert 
           #ifdef SOFTCOVER
           grains = 0.;
           #endif
-          vec2 uv = uv0 + ((vec2(gwN(vGW.xz * .21), gwN(vGW.xz * .21 + 19.)) - .5) * 7. + (vec2(gwN(vGW.xz * .9 + 5.), gwN(vGW.xz * .9 + 23.)) - .5) * (6. - grains) * .5 + (vec2(gwH(gr + 3.1), gwH(gr + 8.7)) - .5) * grains * (1. - smoothstep(60., 220., length(vGW - cameraPosition)))) / size;
+          // ([perf pass 2, 9 Dec] the fine wander (±1.5 m) eased out past 900–1400 m, where it's about a pixel, and read only
+          //  short of that; the cover's fine tone (0.4 m) eased to its mean past 450–800 m, where it was below a pixel —
+          //  only shimmer. The land blend was 1.5 ms of the user's 12.7 ms frame)
+          float lD = length(vGW - cameraPosition), wF = 1. - smoothstep(900., 1400., lD), nF = 1. - smoothstep(450., 800., lD);
+          vec2 fineW = wF > 0. ? (vec2(gwN(vGW.xz * .9 + 5.), gwN(vGW.xz * .9 + 23.)) - .5) * wF : vec2(0.);
+          vec2 uv = uv0 + ((vec2(gwN(vGW.xz * .21), gwN(vGW.xz * .21 + 19.)) - .5) * 7. + fineW * (6. - grains) * .5 + (vec2(gwH(gr + 3.1), gwH(gr + 8.7)) - .5) * grains * (1. - smoothstep(60., 220., length(vGW - cameraPosition)))) / size;
           float k = floor(texture2D(uLand, uv).r * 255. + .5);
           // water isn't wobbled: a canal or a creek is only a few cells wide, and the wobble broke it into pools
           // (user, 22 Nov: "the water in the canal … is cutting out")
           if (k0 > 2.5 && k0 < 3.5) k = 3.; else if (k > 2.5 && k < 3.5) k = k0;
-          float n = gwN(vGW.xz * .35) * .6 + gwN(vGW.xz * 2.3) * .4;
+          float n = gwN(vGW.xz * .35) * .6 + (nF > 0. ? mix(.5, gwN(vGW.xz * 2.3), nF) : .5) * .4;
           #endif
           vec3 lc = bfLand(k, n);
           float cw = 1.;

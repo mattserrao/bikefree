@@ -36,7 +36,7 @@ export const sky = {
     };
     const mat = new THREE.ShaderMaterial({ uniforms: U, vertexShader: VERT, fragmentShader: FRAG, side: THREE.BackSide, depthWrite: false, depthTest: true, fog: false });
     const dome = new THREE.Mesh(new THREE.SphereGeometry(1000, 32, 16), mat);
-    dome.name = 'Sky dome'; dome.frustumCulled = false; dome.renderOrder = -10; dome.userData.bake = false;
+    dome.name = 'Sky dome'; dome.frustumCulled = false; dome.renderOrder = 1.5; dome.userData.bake = false;   // ([perf pass 2] after the model's sky (1), over it as before; both after the solid scene, so only the sky's pixels are shaded)
     // (it follows whichever camera draws it, before it draws)
     dome.onBeforeRender = (r, sc, cam) => { dome.position.setFromMatrixPosition(cam.matrixWorld); dome.updateMatrixWorld(); };   // ([8 Dec] the camera's world position: a cube capture's cameras have a local one, (0, 0, 0))
     world.scene.add(dome);
