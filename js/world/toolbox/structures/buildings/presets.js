@@ -200,7 +200,7 @@ export const STYLE_PRESETS = {
     ],
     walls: { render: .6, ashlar: .25, rubble: .15 }, plinth: .6, upper: {}, gable: {}, barn: { rubble: 1 },
     roofs: { slate: .9, tile: .1 }, forms: { gable: .75, hip: .1, halfHip: .05, mansard: .1 }, pitch: 44, pitchJitter: 5, eaveM: .25, rakeM: .1,
-    shops: .85, blockShops: true, endShops: true, shopKit: 'breton', cornices: .25, balconies: .12, blockBalconies: .15,
+    shops: .85, blockShops: true, endShops: true, shopKit: 'breton', chimneysAlways: true, cornices: .25, balconies: .12, blockBalconies: .15,
     dormers: .5, chimneys: .85, surrounds: .65, quoins: .3, shutters: .6, flowerBoxes: .35, lintels: .15, genoise: 0,
     porch: 0, frontPorch: 0, leanTo: 0, garage: 0, woodpile: 0, stair: 0, solar: 0, ivy: .05, maxFloors: 3, maxRiseM: 7.5,
     age: [.4, 1], upkeep: [.6, .98],
@@ -448,7 +448,7 @@ export const STYLE_PRESETS = {
   },
 };
 // [Long Valley visual pass, 9 Dec] (the photo look: profile.photoBuildingStyles) Kerbrume's terraces with Breton shop fronts
-STYLE_PRESETS['kerbrume-shops'] = { ...STYLE_PRESETS['kerbrume-town'], shops: .8, shopKit: 'breton' };
+STYLE_PRESETS['kerbrume-shops'] = { ...STYLE_PRESETS['kerbrume-town'], shops: .8, shopKit: 'breton', chimneysAlways: true };
 
 // [osn-f] Osnabrück's north-german styles (buildingKit.style "north-german": structures/buildings/north-german.js)
 Object.assign(STYLE_PRESETS, NORTH_GERMAN_PRESETS);

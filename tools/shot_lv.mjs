@@ -55,10 +55,10 @@ for (const s of shots) {
   await page.waitForTimeout(+opt('--seconds', 6) * 1000);
   const file = join(out, `lv-${s.name}.png`);
   await page.screenshot({ path: file, timeout: 240000 });
-  const st = await page.evaluate((ev) => {
+  const st = await page.evaluate(async (ev) => {
     const w = window.bfWorld, i = w.renderer.info.render;
     const r = { calls: i.calls, tris: i.triangles };
-    if (ev) r.eval = (0, eval)(`(w) => (${ev})`)(w);
+    if (ev) r.eval = await (0, eval)(`(w) => (${ev})`)(w);
     return r;
   }, opt('--eval', null));
   console.log(s.name, JSON.stringify(st), '→', file);

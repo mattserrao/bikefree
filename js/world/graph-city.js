@@ -14,6 +14,7 @@
 // and the land cover itself (landAt, a texture for the ground shader) and what each edge is made of (edgeInfo).
 //
 //   const c = new GraphCity(world, heroes, index); await c.loadLand()   → c.stream(cx, cz, ms) (sectors fetched as the rider nears them), c.tick(cam)
+import { planBocage, hedgePlants, drawBocage } from './toolbox/landscape/bocage.js';   // [Long Valley visual pass, 9 Dec] the bocage
 import * as THREE from '../../vendor/three.js';
 import { litMaterial } from './toolbox/materials/lit.js';
 import { MeshBuilder, hash } from './toolbox/core/mesh-builder.js';
@@ -688,6 +689,7 @@ export class GraphCity {
     yield* this._farms(t); yield;
     yield* this._storefronts(t); yield;
     yield* this._lots(t); yield* this._lines(t);
+    if (t.bocage?.length && t.kitM) { this.stats.bocage = (this.stats.bocage || 0) + drawBocage(t.kitM, this.world, t.bocage); t.bocage = null; }   // [Long Valley visual pass] hedge banks and dry-stone walls along the lanes
     yield;   // ([perf wave A, #2] the furniture's merge in a frame of its own: the job's last stretch had run ~18 ms past its slice)
     // the street furniture, fences and walls: one mesh (one draw call) for the tile
     if (t.kitM.count) { const m = gpuOnly(new THREE.Mesh(t.kitM.geometry(), this.kitMaterial)); m.name = `Street furniture ${t.key}`; m.castShadow = true; m.receiveShadow = true; this._add(t, m); }
@@ -1045,6 +1047,14 @@ export class GraphCity {
       const landOk = (x, z) => { if (nearLm(x, z)) return false; const c = this.landAt(x, z); return c !== LAND.water && c !== LAND.building && c !== LAND.plaza && c !== LAND.paved && !this.inWater(x, z) && !(c >= LAND.oldGrowth && c <= LAND.ogBlowdown); };
       yield* planParkPlanting({ pieces: (W.tiles.get(t.key)?.pieces || []).filter((p) => !p.e._cf), half: (e) => W.wOf(e) / 2, walk: (e) => (W.walkOf ? W.walkOf(e) : 0),
         tree, under, occupied, landOk, avenue: this.profile.avenue, understory: this.profile.understory });
+    }
+    // [Long Valley visual pass, 9 Dec] (?look=photo, profile.bocage) the lanes' hedge banks and walls: planned here, their
+    // hedges planted with the rest (the understory's shrubs on the banks' tops), the banks drawn with the furniture
+    if (this.world.photo && this.profile.bocage) {
+      yield; t.bocage = yield* planBocage(this, t, { ...this.profile.bocage, LAND, TILE });
+      const HEDGE = [['buckthorn', 'buckthorn', 'hazel'], ['buckthorn', 'dogwood', 'buckthorn'], ['hazel', 'buckthorn', 'buckthorn'], ['buckthorn', 'viburnum', 'buckthorn']];   // (mostly buckthorn: it holds its green — the map's late summer)
+      hedgePlants(t.bocage, (x, y, z, name, s, seed) => { if (shrubs[name]) out.push({ x, z, y, sp: name, v: 0, s: s * (.8 + hash(seed) * .5), rot: seed * 23 % 6.283, tint: .85 + hash(seed * 3) * .2 }); },
+        (x, z, seed) => tree(x, z, 'hedge', Math.round(seed)), HEDGE);
     }
     yield;
     plantTile(this.forest, t.key, out);   // [blocks] the planting API

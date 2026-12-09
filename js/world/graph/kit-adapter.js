@@ -103,6 +103,7 @@ export function makeKitAdapter(self, { detailReachM }) {
       // [Long Valley visual pass] the tile's Breton shop fronts (boards, signs, display windows: one draw) and their people
       if (d.shops?.length && self.world.qualityKey !== 'low') { const sm = makeShopMesh(d.shops, `Shop fronts ${key}`, self.host.windowNight || self.host.night); if (sm) { group.add(gpuOnly(sm)); details.push(sm); } }
       if (d.spots?.length) (self.kitSpots ||= new Map()).set(key, d.spots);
+      if (d.chimneys?.length) (self.world.chimneys ||= new Map()).set(key, d.chimneys);   // [Long Valley visual pass] the chimneys' tops (the smoke: effects/coast-life.js)
       for (const c of closeCells.values()) if (c.tile === key) c.box.expandByScalar(18);   // (the houses' own size round their centres)
     },
     tick(cam) {
@@ -133,6 +134,6 @@ export function makeKitAdapter(self, { detailReachM }) {
       return true;
     },
     /** A tile's cells forgotten (graph-city _release). */
-    releaseTile(key) { for (const [k, c] of closeCells) if (c.tile === key) { if (c.mesh) { group.remove(c.mesh); c.mesh.geometry?.dispose(); } closeCells.delete(k); } },
+    releaseTile(key) { self.world.chimneys?.delete(key); for (const [k, c] of closeCells) if (c.tile === key) { if (c.mesh) { group.remove(c.mesh); c.mesh.geometry?.dispose(); } closeCells.delete(k); } },
   };
 }

@@ -28,6 +28,7 @@ export class Writer {
     this.n = 0; this.ni = 0; this._alloc(cap, cap * 2);
     this.signs = [];   // [osn pass 2] hanging shop signs recorded here (signs.js)
     this.shops = []; this.spots = [];   // [Long Valley visual pass] Breton shop fronts (shop-dressing.js) and their people
+    this.chimneys = [];   // [Long Valley visual pass] chimney tops (x, y, z) for the smoke (effects/coast-life.js)
     this.st = { col: [200, 200, 200], code: 0, win: [0, 0, 0, 0], b: [0, 0], trim: [100, 100, 100, 0], acc: [230, 230, 230, 0], L: 1 };
   }
   _alloc(nv, ni) {
@@ -634,7 +635,7 @@ function parts(ctx) {
     }
   }
   // chimneys (near the ride; far off they are a few pixels)
-  if (P.chimneys && R.full) {
+  if (P.chimneys && (R.full || R.style.chimneysAlways)) {   // ([Long Valley visual pass] chimneysAlways: the photo look's town styles, whose chimneys smoke)
     for (let k = 0; k < P.chimneys.n; k++) {
       const a = (k === 0 ? .45 : -.5) * r.hu * (R.seed > .5 ? 1 : -1), b = (R.seed * 7 % 1 - .5) * r.hv * .6;
       const yr = R.form === 'hip' || R.form === 'flat' ? top + 2.2 : R.form === 'mansard' ? top + mansardInset(r) * 2.6 + .6 : top + (r.hv - Math.abs(b)) * tan;
@@ -650,6 +651,7 @@ function parts(ctx) {
         w.set({ code: S.PLAIN, col: C(srgb('#77736d')) });
         w.box(f, -.38, .38, -.38, .38, yr + 1.0, yr + 1.1, { bottom: true });
         w.box(f, -.08, .08, -.3, .3, yr + 1.1, yr + 1.32);
+        ctx.d?.chimneys?.push(c[0], yr + 1.3, c[1]);   // [Long Valley visual pass] (the smoke)
       }
     }
   }

@@ -20,6 +20,7 @@
 //     (map exposure × slow auto-exposure), vignette, Neutral tone mapping, the map's 3D LUT grade, film grain, dither
 //
 // Each map's look is data (grade presets below, a map's own "grade" block on top), not code.
+import { HASH_GLSL } from '../materials/glsl-noise.js';   // [Long Valley visual pass] (the cloud shadows' value noise)
 import * as THREE from '../../../../vendor/three.js';
 import { ATMO_GLSL } from './atmosphere-model.js';
 
@@ -217,9 +218,7 @@ const resolveFrag = /* glsl */`
   // cumulus shadows drifting with the wind, cast along the sun from a layer 1.6 km up onto whatever the pixel shows
   // (the ground, the trees, the houses, the sea) — uCloudSh: strength (0: off), cover, time (s); uCloudWind m/s
   uniform vec4 uCloudSh; uniform vec2 uCloudWind;
-  float csH(vec2 p) { vec3 p3 = fract(vec3(p.xyx) * .1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
-  float csN(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
-    return mix(mix(csH(i), csH(i + vec2(1., 0.)), f.x), mix(csH(i + vec2(0., 1.)), csH(i + vec2(1., 1.)), f.x), f.y); }
+  ${HASH_GLSL}
   varying vec2 vUv;
   vec3 aoUp(vec2 uv, float z) {
     vec3 t1 = texture2D(tAO, uv).rgb;
@@ -244,7 +243,7 @@ const resolveFrag = /* glsl */`
     vec3 p = uCamPos + dir * dist, s = uSunDirW;
     vec2 c = p.xz + s.xz / max(s.y, .2) * (1600. - p.y) - uCloudWind * uCloudSh.z;
     vec2 q = c / 1100.;
-    float n = csN(q) * .55 + csN(q * 2.07 + vec2(7.3, 1.9)) * .28 + csN(q * 4.6 + vec2(1.7, 9.2)) * .17;
+    float n = vn2(q) * .55 + vn2(q * 2.07 + vec2(7.3, 1.9)) * .28 + vn2(q * 4.6 + vec2(1.7, 9.2)) * .17;
     float sh = smoothstep(1. - uCloudSh.y * .66, 1.1 - uCloudSh.y * .6, n) * (1. - smoothstep(7000., 16000., dist));
     float lum = dot(col, vec3(.2126, .7152, .0722));
     col *= 1. - sh * uCloudSh.x * (.28 + .2 * smoothstep(.03, .5, lum));   // (the sunlit parts lose more: the sun is what the cloud takes)
