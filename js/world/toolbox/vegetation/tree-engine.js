@@ -313,7 +313,7 @@ export function corridorAlong(engine, place, p, { back = 30, step = 8 } = {}) {
 
 export class TreeEngine {
   // (scene: the world's scene — [tree detail 29 Nov] its environment light, for the atlas's photos)
-  constructor({ renderer, parent, quality = 'balanced', uTime, lights, kit, shadows = false, near = 0, nearMarked = false, scene = null, releaseModels = false, depthCards = false, angles = 0, blue = false, fitCells = false, evenSpecies = false, standShade = 0, thinFar = null, sizeBands = false, steadyFar = false }) {
+  constructor({ renderer, parent, quality = 'balanced', uTime, lights, kit, shadows = false, near = 0, nearMarked = false, scene = null, releaseModels = false, depthCards = false, angles = 0, blue = false, fitCells = false, evenSpecies = false, standShade = 0, thinFar = null, sizeBands = false, steadyFar = false, volume = 0 }) {
     // [tree-depth 3 Dec] (user: "try 1–4 … only in the CNY map", from the SmartImposter-WebGPU review — Project doc
     // claude/smartimposter-review.md), each off unless a map's profile.trees turns it on; laptops and desktops only
     // (phones keep today's cards and memory):
@@ -337,7 +337,8 @@ export class TreeEngine {
     //   evenSpecies — the kinds' photos brought part-way to one brightness (idea 6)
     this.fitCells = !!fitCells; this.evenSpecies = !!evenSpecies; this.standShade = +standShade || 0;
     this.thinFar = Array.isArray(thinFar) && thinFar.length === 3 ? thinFar : null; this.sizeBands = !!sizeBands;
-    this.steadyFar = !!steadyFar;   // ([flashing, 8 Dec] far cards: their coverage from the photo's own (mip) alpha, not the sharpened edge — impostor-material.js)
+    this.steadyFar = !!steadyFar;
+    this.volume = +volume || 0;   // [Long Valley visual pass, 9 Dec] (?look=photo) cards shaded as round crowns: impostor-material.js   // ([flashing, 8 Dec] far cards: their coverage from the photo's own (mip) alpha, not the sharpened edge — impostor-material.js)
     // [osn-v2a] nearMarked: only the trees a planner flags `near` join the near band (a scene's routeWoods: its own
     // grown woods by the path; the scene's other trees stay their cards)
     this.nearMarked = nearMarked;

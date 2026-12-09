@@ -223,13 +223,15 @@ export class GraphCity {
     // ([zwift-look] a map's near band: its trees within ~nearM m drawn as their grown leaf-cluster models, not cards)
     this.forest = new TreeEngine({ renderer: world.renderer, parent: host.group, quality: world.qualityKey, uTime: this.treeTime, lights: { hemi: world.hemi, sun: world.sun }, kit: this.treeKit, near: (MOBILE ? .6 : 1) * (this.profile.trees?.nearM || 0), scene: world.scene,
       // [tree-depth 3 Dec] a map's opt-ins (CNY first): depth on the cards, more photos round each tree, the blue-noise swap
-      depthCards: !!this.profile.trees?.depthCards, angles: this.profile.trees?.angles || 0, blue: !!this.profile.trees?.blueDissolve,
+      // ([Long Valley visual pass, 9 Dec] ?look=photo: profile.photoTrees over profile.trees — the map's photo-look opt-ins)
+      ...(() => { const T = { ...(this.profile.trees || {}), ...(world.photo ? this.profile.photoTrees || {} : {}) }; return {
+      depthCards: !!T.depthCards, angles: T.angles || 0, blue: !!T.blueDissolve, fitCells: !!T.fitCells, evenSpecies: !!T.evenSpecies, standShade: T.standShade || 0,
+      sizeBands: !!T.sizeBands, volume: T.volume || 0 }; })(),
       // (and the review's further ideas 1–6: fitted cells, the shape in the depth atlas, stand shading, far thinning,
       //  bands by size, even species — tree-engine.js constructor)
-      fitCells: !!this.profile.trees?.fitCells, evenSpecies: !!this.profile.trees?.evenSpecies, standShade: this.profile.trees?.standShade || 0,
       // ([flashing, 8 Dec] ?look=photo: the far woods' cards thinned out from 1.05 to 1.55 km, where the ground paints the
       //  canopy instead (graph-ground.js), and the remaining far cards' edges steadied — steadyFar)
-      thinFar: world.photo ? [1050, 1550, 1] : this.profile.trees?.thinFar || null, sizeBands: !!this.profile.trees?.sizeBands, steadyFar: !!world.photo });
+      thinFar: world.photo ? [1050, 1550, 1] : this.profile.trees?.thinFar || null, steadyFar: !!world.photo });
   }
 
   /** The land cover's codes (a gzipped file of nx × ny bytes): then the ground shader and landAt have them. */

@@ -24,7 +24,7 @@ export function impostorMaterial(atlas, rows, W, H, o) {
   // ([tree-depth 3 Dec] S: the outline from the depth atlas's coverage, at full size — the colour photos smaller:
   //  tree-engine.js fitCells; ST: far cards in a dense stand shaded as a mass, from the canopy sky light's map; TF: the far
   //  forest thinned, each tree at its own distance)
-  const ST = +o.standShade || 0, TF = o.thinFar || null;
+  const ST = +o.standShade || 0, TF = o.thinFar || null, VO = +o.volume || 0;   // ([Long Valley visual pass] VO: the crowns' volume)
   const m = new THREE.ShaderMaterial({
     fog: true,
     uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { uAtlas: { value: atlas }, uRect: { value: o.atlasRects }, uNow: { value: 0 }, uAtlasSize: { value: new THREE.Vector2(W, H) }, uNorm: { value: null }, uRelight: { value: 0 }, uSunNow: { value: new THREE.Vector3(0, 1, 0) }, uSunBake: { value: new THREE.Vector3(0, 1, 0) }, uTrans: { value: new THREE.Vector4(1, .85, .55, 0) } }]),
@@ -37,7 +37,8 @@ export function impostorMaterial(atlas, rows, W, H, o) {
         uniform sampler2D uGain; uniform vec3 uSunNow;   // [tree-match 29 Nov] card-match.js: per row, the gain from the front, the side and the back
         varying vec3 vGain;
         varying vec2 vUv; varying vec2 vUv2; varying float vBlend; varying float vKeep; varying float vOut; varying float vTint; varying vec3 vHue;
-        varying float vH; varying float vCut; varying float vTrunk; varying float vGrade; varying vec3 vWP; varying vec2 vRot;${D ? `
+        varying float vH; varying float vCut; varying float vTrunk; varying float vGrade; varying vec3 vWP; varying vec2 vRot;${VO ? `
+        varying vec2 vCard; varying vec3 vSunC;   // [Long Valley visual pass] the card's own coordinates (−1…1 across, 0…1 up), the sun in its frame` : ''}${D ? `
         varying vec3 vVP; varying float vDK; varying vec4 vPZ;   // [tree-depth] the card's view position, its depth scale (m), the projection's z row` : ''}${B ? `
         varying float vTJ;   // [tree-depth] the tree's own offset for the swap's blue-noise dissolve (the grown models' teJ)` : ''}${B || TF ? `
         float teJ(vec2 p) { vec2 q = floor(p * 4. + .5); vec3 p3 = fract(vec3(q.xyx) * .1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }` : ''}${ST ? `
@@ -59,7 +60,8 @@ export function impostorMaterial(atlas, rows, W, H, o) {
           vKeep *= smoothstep(-.04, 0., teJ(o.xz + vec2(17.3, -9.1)) - smoothstep(${(+TF[0]).toFixed(1)}, ${(+TF[1]).toFixed(1)}, d) * ${(+TF[2]).toFixed(3)});   // [thin far]` : ''}
           if (iS.y < .5 || iS.y > 3.5 || vKeep <= 0. || iB.x <= 0.) { gl_Position = vec4(2., 2., 2., 1.); return; }   // (4: its grown model drawn instead — tree-engine.js castShadows still casts it)
           vec2 dir = to / max(d, 1e-3);
-          vec3 right = normalize(vec3(-dir.y, 0., dir.x));
+          vec3 right = normalize(vec3(-dir.y, 0., dir.x));${VO ? `
+          vCard = vec2(position.x * 2., uv.y); vSunC = vec3(dot(uSunNow, right), uSunNow.y, -dot(uSunNow.xz, dir));` : ''}
           // the side it's seen from, in the tree's own frame (its rotation about y), → one of the photos
           float cr = cos(iA.w), sr = sin(iA.w); vRot = vec2(cr, sr);
           vec2 vl = vec2(-dir.x * cr + dir.y * sr, -dir.x * sr - dir.y * cr);
@@ -110,7 +112,8 @@ export function impostorMaterial(atlas, rows, W, H, o) {
         }`,
     fragmentShader: /* glsl */`
         uniform sampler2D uAtlas; uniform sampler2D uSurf; uniform vec2 uAtlasSize; varying vec2 vUv; varying vec2 vUv2; varying float vBlend; varying float vKeep; varying float vOut; varying float vTint; varying vec3 vHue;
-        varying float vH; varying float vCut; varying float vTrunk; varying float vGrade; varying vec3 vWP; varying vec2 vRot; varying vec3 vGain;
+        varying float vH; varying float vCut; varying float vTrunk; varying float vGrade; varying vec3 vWP; varying vec2 vRot; varying vec3 vGain;${VO ? `
+        varying vec2 vCard; varying vec3 vSunC;` : ''}
         uniform sampler2D uNorm; uniform float uRelight; uniform float uLeafInk; uniform vec3 uSunNow, uSunBake; uniform vec4 uTrans;${D ? `
         uniform sampler2D uDepth; varying vec3 vVP; varying float vDK; varying vec4 vPZ;` : ''}${B ? `
         varying float vTJ;${BLUE_GLSL}` : ''}${ST ? `
@@ -220,12 +223,22 @@ export function impostorMaterial(atlas, rows, W, H, o) {
             vec3 sT = vec3(uSunNow.x * vRot.x - uSunNow.z * vRot.y, uSunNow.y, uSunNow.x * vRot.y + uSunNow.z * vRot.x);
             float d0 = max(dot(n, uSunBake), 0.), d1 = max(dot(n, sT), 0.);${ST ? `
             teSunK = d1;` : ''}
-            col *= clamp((.6 + d1) / (.6 + d0), .65, 1.5);
+            ${VO ? `// [Long Valley visual pass, 9 Dec] (user: "trees at a distance look flat"; ?look=photo) the crown relit harder:
+            // its shaded side and its underside darker, its lit side a touch brighter — a round mass, not a flat cut-out
+            col *= mix(clamp((.6 + d1) / (.6 + d0), .65, 1.5), clamp((.22 + d1 * 1.1) / (.22 + d0 * 1.1), .42, 1.6) * mix(.82, 1., smoothstep(-.55, .25, n.y)), ${VO.toFixed(2)} * leafK);` : `col *= clamp((.6 + d1) / (.6 + d0), .65, 1.5);`}
             // ([tree detail 29 Nov] up close the leaf detail is lit: stronger on the clusters facing the sun — their
             //  leaves catch it and their gaps fall dark — softer on the shaded side, so the crown reads as clusters)
             det *= mix(.7, 1.35, d1) * mix(1., 1.25, leafK);
           }
-          col *= 1. + det * .75;${ST ? `
+          col *= 1. + det * .75;${VO ? `
+          // [Long Valley visual pass] the whole crown shaded as a rounded mass (an ellipsoid over the card: across, up from
+          // ~a third of its height), so a crown 100–500 m off has a lit side and a shaded side, not one even tone
+          { float cy = (vCard.y - .62) / .4; vec3 cn = vec3(vCard.x, cy * .8, 0.); cn.z = sqrt(max(1. - dot(cn.xy, cn.xy), 0.)); cn = normalize(cn + vec3(0., .25, 0.));
+            float cs = dot(cn, normalize(vSunC)) * .5 + .5;
+            col *= mix(1., mix(.6, 1.16, cs) * mix(.86, 1., smoothstep(.15, .55, vCard.y)), ${(0.75).toFixed(2)} * ${VO.toFixed(2)} * leafK * smoothstep(45., 110., length(vWP - cameraPosition))); }` : ''}${VO && D ? `
+          // [Long Valley visual pass] the crown's depth: its far side (behind the card's plane) in its own shade, its near
+          // clusters out in the light — read from the depth atlas
+          { float dv = dM.y > .02 ? dM.x / dM.y * 2. - 1. : 0.; col *= mix(1., mix(.68, 1.08, smoothstep(-.7, .6, dv)), ${VO.toFixed(2)} * leafK); }` : ''}${ST ? `
           // [tree-depth 3 Dec] (idea 3: far stands as masses) in a closed stand a crown's lower part stands in its
           // neighbours' shade, and its side away from the sun deeper still: the woods read as a dark mass with lit tops
           // ("shadows are the picture" — SmartImposter's far forest was 16–39 levels too bright until stands were shaded)
@@ -243,7 +256,9 @@ export function impostorMaterial(atlas, rows, W, H, o) {
             // the photo's soft edge (its alpha under 1) glows in the sun's colour
             // (only toward the sun, and only the outermost fringe: broader, it outlined every gap inside the crown)
             float rimB = pow(max(dot(normalize(vWP - cameraPosition), uSunNow), 0.), 6.);
-            col += (col / max(lum, .02) * .5 + .5) * uTrans.rgb * (.4 * leafK * rimB * (1. - smoothstep(.3, .75, a0)));
+            ${VO ? `// [Long Valley visual pass] (user: "bright white edges of imposter cards in certain angles") the rim in the leaves'
+            // own hue and gentler: the white part lit every part-covered edge texel toward the sun
+            col += col * uTrans.rgb * (.35 * leafK * rimB * (1. - smoothstep(.3, .75, a0)));` : `col += (col / max(lum, .02) * .5 + .5) * uTrans.rgb * (.4 * leafK * rimB * (1. - smoothstep(.3, .75, a0)));`}
           }
           // [leaf ink, 29 Nov] a dark line round each leaf cluster, about a pixel or two wide on screen: where the photo is
           // more covered than its blurred self (a coarser mip: one more read), the cluster's edge — its silhouette and
@@ -290,7 +305,7 @@ export function impostorMaterial(atlas, rows, W, H, o) {
   m.uniforms.uLeafInk = LEAF_INK;   // ([leaf ink] tree-engine.js: 0 rolls it back)
   m.alphaToCoverage = !!o.msaa;
   m.userData.cutout = true;   // ([render wave 3, S7] it discards: drawn after the solid scenery — render-core cutoutsLast)
-  m.customProgramCacheKey = () => `tree-engine-impostor-26-${o.ft}-${o.msaa ? 1 : 0}${A !== ANGLES ? `-a${A}` : ''}${o.taa ? '-taa' : ''}${D ? '-d' : ''}${B ? '-b' : ''}${S ? '-s' : ''}${ST ? `-st${ST}` : ''}${TF ? `-tf${TF.join('_')}` : ''}${o.steadyFar ? '-sf' : ''}`;
+  m.customProgramCacheKey = () => `tree-engine-impostor-26-${o.ft}-${o.msaa ? 1 : 0}${A !== ANGLES ? `-a${A}` : ''}${o.taa ? '-taa' : ''}${D ? '-d' : ''}${B ? '-b' : ''}${S ? '-s' : ''}${ST ? `-st${ST}` : ''}${TF ? `-tf${TF.join('_')}` : ''}${o.steadyFar ? '-sf' : ''}${VO ? `-v${VO}` : ''}`;
   if (D) m.uniforms.uDepth = { value: o.depthAtlas.texture };
   if (ST) { m.uniforms.bfSkyTex = SKY_GAP.bfSkyTex; m.uniforms.bfSkyBox = SKY_GAP.bfSkyBox; }
   if (B) { BLUE.value ||= blueNoiseTexture(); m.uniforms.uBlue = BLUE; m.uniforms.uBlueT = BLUE_T; }
