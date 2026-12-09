@@ -34,6 +34,7 @@ async function shoot(root, tag) {
     // (repeatable shots: Math.random seeded, and the clock held while the last frames are drawn — see below)
     await page.addInitScript(() => {
       let s = 12345; Math.random = () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+      globalThis.BF_POST_TUNE = { autoExposure: false };   // (auto-exposure adapts over real time — a 40 s component: off, so both builds expose alike)
       const real = performance.now.bind(performance); window.__vt = null; window.__ct = 0; performance.now = () => (window.__vt == null ? real() : window.__vt + (++window.__ct) * .01);   // (held, it still creeps 10 µs a read: a time-budgeted loop ends)
     });
     page.on('pageerror', (e) => console.log(`[${tag} ${n}] page error:`, e.message));
