@@ -128,7 +128,7 @@ function mistColour(out, A, k) {
   const h = A.horizon, l = .2126 * h.r + .7152 * h.g + .0722 * h.b;
   return out.setRGB(l, l, l).lerp(h, .18).multiply(new THREE.Color(1, 1, 1).lerp(A.sunColor, .25)).multiplyScalar(k * 1.1);
 }
-const PHOTO_AIR = { haze: 1.2, skyK: .6, apK: .6, mist: 1 / 2600, cover: .74, dark: .42 };
+const PHOTO_AIR = { haze: 1.2, skyK: .6, apK: .6, mist: 1 / 2600, cover: .74, dark: .42, cloudShadow: 1 };   // ([Long Valley visual pass, 9 Dec] cloudShadow: the post pass's cloud shadows' strength)
 /** [road edges] a stone: a squashed, faceted lump ~0.2 m across, sat a little into the ground (a few kinds by the seed). */
 function stoneGeometry() {
   const g = new THREE.IcosahedronGeometry(.17, 0), p = g.attributes.position;
@@ -947,6 +947,7 @@ export class GraphWorld {
     }
     this.heroes?.tick(now / 1000, dt);
     this.effects.tick(now / 1000, dt);
+    if (this.photo && this.airModel && PHOTO_AIR.cloudShadow) this.airModel.clouds = { k: PHOTO_AIR.cloudShadow, cover: PHOTO_AIR.cover * .8, t: now / 1000 };   // [Long Valley visual pass] cloud shadows (post.js)
     // [test ride 28 Nov] the trees' near band: only along the road ridden (tree-engine.js setCorridor)
     if (this.city?.forest && (this._frames & 7) === 1) this.city.forest.setCorridor(this.path ? corridorAlong(this.city.forest, (s, o) => this._place(s, RIDER_LANE, o), this.p) : null);
     this.city?.tick(this.camera.position, now / 1000, this.path ? out : null, dt);
