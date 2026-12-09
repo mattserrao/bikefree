@@ -4,7 +4,7 @@
  "counts": {
   "models": 273,
   "textures": 41,
-  "kits": 220
+  "kits": 221
  },
  "models": [
   {
@@ -4568,6 +4568,7 @@
     "js/world/toolbox/core/model-builder.js",
     "js/world/toolbox/effects/park-props.js",
     "js/world/toolbox/effects/park-road-detail.js",
+    "js/world/toolbox/effects/sea-swell.js",
     "js/world/toolbox/landscape/biomes.js",
     "js/world/toolbox/landscape/far-terrain.js",
     "js/world/toolbox/landscape/real-terrain.js",
@@ -4635,6 +4636,7 @@
     "js/world/toolbox/core/model-builder.js",
     "js/world/toolbox/effects/park-props.js",
     "js/world/toolbox/effects/park-road-detail.js",
+    "js/world/toolbox/effects/sea-swell.js",
     "js/world/toolbox/landscape/biomes.js",
     "js/world/toolbox/landscape/far-terrain.js",
     "js/world/toolbox/landscape/real-terrain.js",
@@ -5593,6 +5595,18 @@
     "roadPaint"
    ],
    "desc": "Toolbox: spray paint on the road (user, 7 Dec 2026: \"add item to cycling decor: logos or slogans spray painted on the",
+   "mapOwned": false
+  },
+  {
+   "module": "effects/sea-swell.js",
+   "folder": "effects",
+   "exports": [
+    "SWELL",
+    "SWELL_GLSL",
+    "seaGeometry",
+    "seaSwell"
+   ],
+   "desc": "[Long Valley visual pass, 9 Dec 2026] The sea's swell (user: \"rolling swell\", \"breaking surf on beaches\", \"calm",
    "mapOwned": false
   },
   {
