@@ -40,9 +40,9 @@ uniform sampler2D tCoast; uniform vec4 uCoastBox; uniform float uSwellOn, uSeaY,
 vec4 bfCoast(vec2 p) {
   vec2 uv = (p - uCoastBox.xy) / (uCoastBox.zw - uCoastBox.xy);
   vec4 open = vec4(400., 30., 0., 0.);
-  if (uv.x < 0. || uv.y < 0. || uv.x > 1. || uv.y > 1.) return open;
-  vec4 c = texture2D(tCoast, uv);
-  float e = smoothstep(.5, .46, max(abs(uv.x - .5), abs(uv.y - .5)));   // (the map's edge eases to the open sea)
+  // (an explicit level, read unconditionally: no gradient inside a branch — Windows' shader compiler, Intel GPUs)
+  vec4 c = textureLod(tCoast, clamp(uv, 0., 1.), 0.);
+  float e = smoothstep(.5, .46, max(abs(uv.x - .5), abs(uv.y - .5)));   // (the map's edge eases to the open sea; 0 outside it)
   return mix(open, c, e);
 }
 // one train: height and its slope (d/dx, d/dz), crests sharpened by k
@@ -55,7 +55,6 @@ vec3 bfTrain(vec2 p, vec2 d, float L, float a, float sh, float t) {
 }
 // the swell at p: (height above the sea's level, slope x, slope z, foam 0–1)
 vec4 bfSwell(vec2 p, float t) {
-  if (uSwellOn < .5) return vec4(0.);
   vec4 c = bfCoast(p);
   float dist = c.r, calm = c.b, beach = c.a;
   // the shore's direction (toward the sea): the distance field's gradient
@@ -88,7 +87,7 @@ vec4 bfSwell(vec2 p, float t) {
   float swash = smoothstep(1.4, 0., abs(dist - .3 - .9 * sin(t * .9 + p.x * .05 + p.y * .03))) * (.55 + .45 * sin(p.x * .19 + p.y * .23));
   float foam = beach * max(crest, max(white * .8, swash)) + (1. - beach) * smoothstep(3.5, 0., dist) * smoothstep(-2., 0., dist) * smoothstep(.45, 1., q) * .8;
   foam *= (1. - .85 * calm);
-  return vec4(s, foam);
+  return vec4(s, foam) * step(.5, uSwellOn);
 }`;
 
 /** The same swell on the CPU (boats on it): height above the sea's level at (x, z), t s. */

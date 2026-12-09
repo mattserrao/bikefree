@@ -270,7 +270,7 @@ vec3 bfRoom(vec2 loc, vec2 WH, float D, vec3 V, vec4 cell) {
   float t = min(tz, min(tx, ty));
   vec3 h = vec3(loc, 0.) + d * t;
   vec2 uvB = vec2(clamp(h.x / WH.x, .02, .98), clamp(h.y / WH.y, .02, .98));
-  vec3 back = texture2D(map, cell.xy + uvB * cell.zw).rgb;
+  vec3 back = textureLod(map, cell.xy + uvB * cell.zw, 1.).rgb;   // (an explicit level: no gradient inside the branch — Windows' shader compiler)
   float depth = clamp(-h.z / D, 0., 1.);
   if (t == tz) return back;
   if (t == ty && d.y < 0.) return mix(vec3(.18, .12, .08), back * .5, .3) * (.6 + .4 * depth);   // the floor
@@ -310,7 +310,7 @@ if (vShop.x > .5) {
 }`)
       .replace(anchor('#include <emissivemap_fragment>'), '#include <emissivemap_fragment>\ntotalEmissiveRadiance += bfShopGlow;');
   };
-  mat.customProgramCacheKey = () => 'bf-breton-shops-2';
+  mat.customProgramCacheKey = () => 'bf-breton-shops-3';
   return mat;
 }
 

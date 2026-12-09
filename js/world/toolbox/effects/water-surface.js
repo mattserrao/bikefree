@@ -100,8 +100,8 @@ vec2 bfWave(vec2 p, vec2 d, float k, float a, float c) { return d * (a * k * cos
   // [Long Valley visual pass] the sea's swell (its slopes) and its foam; the ripples quieter in a calm harbour
   // (the open sea is choppier than a lake: the wind's trains stronger, which breaks up the sky's mirror)
   float bfSea = uSwellOn > .5 && abs(bfWaterP.y - uSeaY) < 2.5 ? 1. : 0.;
-  vec4 bfSw = bfSea > .5 ? bfSwell(p, uTime) : vec4(0.);
-  g = g * mix(1., 2.3 * (1. - .6 * bfCoast(p).b), bfSea) + bfSw.yz;
+  vec4 bfSw = bfSea > .5 ? bfSwell(p, uTime) : vec4(0.);   // (its reads at an explicit level: safe in the branch)
+  g = g * mix(1., 2.3 * (1. - .6 * (bfSea > .5 ? bfCoast(p).b : 0.)), bfSea) + bfSw.yz;
   vec3 N = normalize(vec3(-g.x * uRipple, 1.0, -g.y * uRipple));
   float ndv = max(dot(N, V), 0.0), fres = 0.03 + 0.97 * pow(1.0 - ndv, 5.0);
   vec3 mirrored = uSky;
@@ -141,7 +141,7 @@ vec2 bfWave(vec2 p, vec2 d, float k, float a, float c) { return d * (a * k * cos
 }
 #include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => `${prevKey}|bf-water-6`;
+  m.customProgramCacheKey = () => `${prevKey}|bf-water-7`;
   m.needsUpdate = true;
 }
 
