@@ -860,6 +860,11 @@ export class GraphCity {
       const over = !!extra?.overhang;
       if (de < (mapped ? 1.5 : over ? 3 : 4)) return false;   // trunks ≥ 4 m from the road's edge (3 m: an avenue's)
       if (k > 1.15 && de < 14) k = 1.15;
+      // ([10 Dec audit, Long Valley: "large dark flat tree cards right beside the road" at Les Granges and Le Mur] they were
+      //  the alpine mix's spruces and firs, grown models, their lowest boughs sweeping out as wide as the crown — at 4 m
+      //  from the edge the chase camera rode through them and big dark flat boughs filled the frame. An alpine conifer
+      //  keeps its skirt's width (1.25 × the crown's) and 4 m more off the road's edge, smaller if that is what fits there.)
+      if (alp && /spruce|hemlock|fir|pine/.test(name) && de < sp.r * k * 1.25 + 4) { k = Math.min(k, (de - 4) / (sp.r * 1.25)); if (k < .5) return false; }
       // a crown reaching over the road: smaller, so it clears the chase camera (an avenue's: let to arch over, its
       // crown high above the camera)
       if (sp.r * k > de + 1.5 && !mapped && !over) k = Math.max(.45, (de + 1.5) / sp.r);
