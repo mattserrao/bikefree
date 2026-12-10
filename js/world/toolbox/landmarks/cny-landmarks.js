@@ -147,7 +147,7 @@ export function cnyLandmarkModels({ S, N, glows, plan, ground, local, L, Wa = nu
     }
     return ts;
   };
-  const canalBanks = (P, wOf, trailSide) => {
+  const canalBanks = (P, wOf, trailSide, fixed = false) => {
     const GRAVEL = '#a99e86', H = .85, gap = GAP;
     const BANK = ['#5a6c3a', '#64733f', '#6e7745', '#5f6b3d', '#77774a', '#566638'];
     const Q = P.filter((_, i) => i % 2 === 0 || i === P.length - 1);
@@ -162,6 +162,11 @@ export function cnyLandmarkModels({ S, N, glows, plan, ground, local, L, Wa = nu
           if (g <= 2.6) return [[w - .2, y - .05], [w + run, y + top], [w + Math.max(run + .15, g - .1), Math.min(y + top, at(w + g) + .02)]];
           // (no way near: the bank, a little top, then down to the ground)
           if (g >= 13) return [[w - .2, y - .05], [w + 1, y + top], [w + 1.6, y + top], [w + 3.2, Math.min(y + top, at(w + 3.2) - .15)]];
+          // ([10 Dec audit, Long Valley: "a flat pale-green canal water surface" by the upper locks] a canal at its given
+          //  levels (fixed) whose ground falls away from it: that level top ran up to 12 m wide to the towpath in plain
+          //  olive, a flat sheet over the ground that read as a pound of pale water — there the bank keeps the far bank's
+          //  1.6 m top and goes down into the ground, the ground's own textured grass on to the towpath)
+          if (fixed) return [[w - .2, y - .05], [w + 1, y + top], [w + 1.6, y + top], [w + Math.min(3.2, g - .1), Math.min(y + top, at(w + Math.min(3.2, g - .1)) - .15)]];
           // (the towpath farther than the water reaches: the bank's top runs level to it, then 1 m down to the trail)
           return [[w - .2, y - .05], [w + 1, y + top], [w + g - 1.1, y + top], [w + g - .1, Math.min(y + top, at(w + g) + .02)]];
         }
@@ -381,7 +386,7 @@ export function cnyLandmarkModels({ S, N, glows, plan, ground, local, L, Wa = nu
             faceOut(S, [P(a, wa - ea), P(b, wb - eb), P(b, wb), P(a, wa)], up);
           }
         }
-        canalBanks(S2, wOf, trailSide);
+        canalBanks(S2, wOf, trailSide, fixedLv);
         registerCanal(S2, wOf, GAP, trailSide, false, fixedLv);   // (the channel, for the planters; fixed: its levels given — the ground's own banks hold it)
         (shared.canals ||= []).push([S2, wOf]);
         if (shared.boats) shared.boats = shared.boats.filter((b) => !mooredBoat(b, S2, wOf));   // (the tour boat, on its canal)
