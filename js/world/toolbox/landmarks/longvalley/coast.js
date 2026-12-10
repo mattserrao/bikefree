@@ -219,7 +219,12 @@ export function coastModels(ctx) {
         }
         // the Môle: a granite breakwater out into the bay, a parapet on its seaward side, a green light at its end
         {
-          const [m0, m1] = mole, dx = m1.x - m0.x, dz = m1.z - m0.z, len = Math.hypot(dx, dz), ux = dx / len, uz = dz / len;
+          // ([junctions pass, 9 Dec] user: "the road to the lighthouse … is disconnected": the root ran on to the shore — the
+          //  quay wall stands where the terrain's waterline is, metres in from the placement's line — and a little into it)
+          const [m0p, m1] = mole, ex = m0p.x - m1.x, ez = m0p.z - m1.z, el = Math.hypot(ex, ez);
+          let ext = 0; while (ext < 60 && H(m0p.x + ex / el * ext, m0p.z + ez / el * ext) < SEA + .45) ext += 1;
+          const m0 = { x: m0p.x + ex / el * (ext + 3), z: m0p.z + ez / el * (ext + 3) };
+          const dx = m1.x - m0.x, dz = m1.z - m0.z, len = Math.hypot(dx, dz), ux = dx / len, uz = dz / len;
           const nx = -uz, nz = ux;   // (its left: the open bay to the south-west — the parapet side)
           const top = 3.0, n = Math.ceil(len / 4);
           let pv = null;

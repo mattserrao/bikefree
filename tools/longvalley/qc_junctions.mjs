@@ -42,7 +42,7 @@ const along = (a, d) => {
 const head = (a, d0, d1) => { const p = along(a, d0), q = along(a, d1); return Math.atan2(q.x - p.x, q.z - p.z); };
 const dAng = (a, b) => { let d = Math.abs(a - b) % (2 * Math.PI); if (d > Math.PI) d = 2 * Math.PI - d; return d * 180 / Math.PI; };
 const inSpan = (e, i) => e.bridges.some(([a, b]) => i >= a - 1 && i <= b + 1);
-const DEAD_OK = /Phare|Pic|Belv|Cratère|Lighthouse|Tour du Phare/;
+const DEAD_OK = /Phare|Pic|Belv|Cratère|Lighthouse|Tour du Phare|Môle/;
 
 const issues = [];
 const add = (kind, where, detail, extra = {}) => issues.push({ kind, where, detail, ...extra });

@@ -529,7 +529,7 @@
   ]
  ],
  "osmMinNodes": 500,
- "buildSteps": ["tools/longvalley/smooth_joints.mjs", 
+ "buildSteps": ["tools/longvalley/smooth_joints.mjs", "tools/longvalley/mole_spur.mjs", 
   "tools/longvalley/qc_longvalley.mjs --write-rails",
   "tools/longvalley/heroes.py"
  ],
