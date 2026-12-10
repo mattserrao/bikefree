@@ -20,7 +20,7 @@ import { appendKit, placeAt } from '../../city/kit-loader.js';
 import { V } from '../../city/hero-geom.js';
 import { setTrim } from '../../materials/lv-trim.js';
 import { litMaterial } from '../../materials/lit.js';
-const CROWD_PIECE_M = 200, CROWD_LO_M = 130, CROWD_FAR_M = 1600;   // ([perf pass] the crowd's pieces and reach, as pic.js / island.js; [10 Dec, audit item 3] the full figures to 130 m, not 260: the boulevard's crowd had been ~0.8 M triangles of Balanced's 2.9 M)
+const CROWD_PIECE_M = 120, CROWD_LO_M = 60, CROWD_FAR_M = 1600;   // ([perf pass] the crowd's pieces and reach, as pic.js / island.js; [10 Dec, audit item 3] the crowd in 120 m pieces, the full figures to 60 m, not 260: the boulevard's crowd had been ~0.8 M triangles of Balanced's 2.9 M)
 import { roadPaint } from '../../effects/road-paint.js';   // [7 Dec] the fans' spray paint on the Côte and the finish straight
 
 // the sign atlas: 2 columns × 16 rows of 512 × 128 cells (fictional names only)

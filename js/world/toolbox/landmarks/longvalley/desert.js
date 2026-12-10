@@ -942,6 +942,7 @@ export function desertModels(ctx) {
             im.setColorAt(i, col.setHSL(.2 + .05 * hash(p.x), .3, .78 + .15 * hash(p.x + p.z)));
           });
           im.computeBoundingSphere(); G.add(im); tris['palms'] = palmSpots.length;
+          addLod({ x: im.boundingSphere.center.x, z: im.boundingSphere.center.z, r: im.boundingSphere.radius, bands: [[im, 0, 2500]] });   // ([10 Dec, audit item 3] not drawn from Kerbrume)
         }
       }
       if (reedSpots.length) {

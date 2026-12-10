@@ -2661,6 +2661,14 @@ Context: on an Intel integrated GPU (100 % busy, resolution already at the gover
   - oasis: date groves, reeds and papyrus round the pool, a stepped stone edge on the temple's side, wet mud at the water, walled garden plots, a well with its sweep; palms clear of the water
   - camp: paler tent edges, cushions, goods (`lv_dgoods`), a fire with its smoke and glow, a tether line
   - life: kites circling over the mesas and the escarpment, doves round the palms, four dust devils on the flats
+- [x] **Audit fixes** (v0.18.9, 10 Dec; Project docs `claude/long-valley-audit-2026-12-10.md`, `claude/long-valley-audit-fix-plan.md`):
+  - 1: the desert built only within ~3 km of the rider (its own builder and group, its kits fetched then, the relief with its first tile), released past ~5 km — away from it ~16 programs and 20–70 MB fewer (QC heap)
+  - 3: Kerbrume's crowd in 120 m pieces, full figures to 60 m — Balanced 2.53 → 2.42 M triangles; the desert's crowd to 130 m, its palms to 2.5 km
+  - 5: the floating pieces seated or marked hung (Pic snow poles, Port Lantern bollards, the lava tunnel lid's trees, the flamme rouge, the Lande gantry, the gorge reeds): 151 → 0
+  - 7: kit-loader `fixZeroNormals` (the black squares were NaN pixels from zero normals); the sumac a rounded green dome; `profile.shrubTurn` (Long Valley 0.2); alpine conifers off the road's edge; the upper locks' banks; rounder Pic boulders
+  - 8: the default look's haze and grade over the desert; the flags' limestone lighter
+  - QC tools: qc_map's evidence, view_qc's --out, shot_lv's --night
+  - open: the GL error 0x502 (item 4, not started), the Voie's 0.51 m edge (item 6: not in the ground grid — the mesh's interpolation), the Pont des Aigles' pale face, programs ~165–207 against the default 160 (item 2: one merge)
 - [ ] Open: the owner's look and performance test.
 
 ### Culling what's off screen (culling review 1–6) — branch `tree-depth-test` (every map) *(user, 4 Dec: "Review the non-screen-culled areas and propose action" → "Proceed")*
