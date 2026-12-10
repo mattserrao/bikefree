@@ -94,8 +94,9 @@ export function picModels(ctx) {
     for (let i = 0; i + 2 < P.count; i += 3) S.tri(base + i, base + i + 1, base + i + 2);
     return P.count / 3;
   };
-  /** A RockBuilder's triangles into S, flat-shaded, each face turned out from (ax, ay, az). */
-  const putRock = (R, ax, ay, az) => {
+  /** A RockBuilder's triangles into S, flat-shaded, each face turned out from (ax, ay, az); `soft` (0–1) bends each
+   *  corner's normal toward the way out from (ax, ay, az) — a rounded, weathered stone rather than cut facets. */
+  const putRock = (R, ax, ay, az, soft = 0) => {
     const p = R.pos, c = R.col, I = R.idx, A = new THREE.Vector3(), B = new THREE.Vector3(), D = new THREE.Vector3(), n = new THREE.Vector3(), e1 = new THREE.Vector3(), e2 = new THREE.Vector3();
     for (let t = 0; t + 2 < I.length; t += 3) {
       let [a, b, d] = [I[t], I[t + 1], I[t + 2]];
@@ -104,7 +105,11 @@ export function picModels(ctx) {
       const cx = (A.x + B.x + D.x) / 3 - ax, cy = (A.y + B.y + D.y) / 3 - ay, cz = (A.z + B.z + D.z) / 3 - az;
       if (n.x * cx + n.y * cy + n.z * cz < 0) { [b, d] = [d, b]; n.negate(); }
       const base = S.count;
-      for (const k of [a, b, d]) { S.cur.color = [c[k * 3], c[k * 3 + 1], c[k * 3 + 2]]; S.vertex(p[k * 3], p[k * 3 + 1], p[k * 3 + 2], n.x, n.y, n.z); }
+      for (const k of [a, b, d]) {
+        S.cur.color = [c[k * 3], c[k * 3 + 1], c[k * 3 + 2]];
+        if (soft) { e1.set(p[k * 3] - ax, (p[k * 3 + 1] - ay) * 1.3, p[k * 3 + 2] - az).normalize().multiplyScalar(soft).addScaledVector(n, 1 - soft).normalize(); S.vertex(p[k * 3], p[k * 3 + 1], p[k * 3 + 2], e1.x, e1.y, e1.z); }
+        else S.vertex(p[k * 3], p[k * 3 + 1], p[k * 3 + 2], n.x, n.y, n.z);
+      }
       S.tri(base, base + 1, base + 2);
     }
   };
@@ -254,17 +259,21 @@ export function picModels(ctx) {
               const rise = (g2 - g1) / 20;
               if (rise > .3) {
                 const o = hw + 10 + r2 * 9, x = e.x[i] + ux * o, z = e.z[i] + uz * o, g = H(x, z);
-                const rr = 3 + r1 * 2.5, hh = Math.min(11, Math.max(3, (g2 - g1) * (.45 + .35 * r4)));
+                // ([10 Dec audit] "blocky beige boulders": eight-sided columns as tall as 11 m, flat-faced, read as cut sandstone
+                //  blocks in the warm light — now weathered granite boulders: a lumpy dome lower than it is wide, twelve sides,
+                //  lumpier, the facets' light rounded (putRock soft), cool grey with lichen and a darker, earthy foot)
+                const rr = 2.6 + r1 * 2.6, hh = Math.min(rr * .9, Math.max(2, (g2 - g1) * (.35 + .3 * r4)));
                 if (offWay(x, z, rr + 2.5)) {
                   const seed = k * 5.1 + 3, sn = snowAt(g + hh), ang = Math.atan2(tz, tx), R = new RockBuilder();
-                  const moss = y < 700 ? .35 : 0;
-                  R.lathe(x, g, z, [[rr, 0], [rr * .96, hh * .3], [rr * .82, hh * .6], [rr * .6, hh * .85], [rr * .2, hh]], 8, {
-                    seed, rough: .5, freq: .4, sink: 1.5, ground: H,
-                    rOf: (a, t) => (1 - .45 * Math.abs(Math.cos(a - ang))) * (1 + .2 * Math.sin(a * 3 + seed)) * (1 - .12 * Math.sin(t * 8 + seed)),
-                    colorAt: (t, yy, a) => GRANITE[Math.floor(hash(seed + Math.floor(yy / 1.4)) * 4)].clone().offsetHSL(0, 0, (hash(a * 7 + seed + yy) - .5) * .08)
-                      .lerp(C('#4f5a3a'), moss * (1 - t)).lerp(SNOW, sn * sstep(.55, .85, t)),
+                  const moss = y < 700 ? .35 : .12, lich = hash(seed * 2.3);
+                  R.lathe(x, g, z, [[rr, 0], [rr * 1.04, hh * .2], [rr * .96, hh * .42], [rr * .83, hh * .62], [rr * .62, hh * .8], [rr * .34, hh * .94], [rr * .08, hh]], 12, {
+                    seed, rough: .42, freq: .7, sink: 1.5, ground: H,
+                    rOf: (a, t) => (1 - .3 * Math.abs(Math.cos(a - ang))) * (1 + .2 * Math.sin(a * 2 + seed) + .12 * Math.sin(a * 5 + seed * 1.7)) * (1 - .1 * Math.sin(t * 6 + seed + a)),
+                    colorAt: (t, yy, a) => GRANITE[Math.floor(hash(seed + Math.floor(yy / 1.4)) * 4)].clone().lerp(C('#7a8088'), .3).offsetHSL(0, 0, (hash(a * 7 + seed + yy) - .5) * .1 - .05)
+                      .lerp(C(lich < .5 ? '#7d8270' : '#8a8a7c'), .25 * hash(a * 3.1 + yy * .7 + seed))   // (grey-green and pale lichen in patches)
+                      .lerp(C('#4f5a3a'), moss * (1 - t) * (1 - t)).lerp(SNOW, sn * sstep(.55, .85, t)),
                   });
-                  putRock(R, x, g + hh * .35, z);
+                  putRock(R, x, g + hh * .3, z, .45);
                   bands++;
                   if (r3 < .5) { const bx = x - ux * (rr + 1), bz = z - uz * (rr + 1); if (offWay(bx, bz, 1.5)) put(r4 < .5 ? 'ascree0' : 'ascree1', bx, H(bx, bz) - .1, bz, ang, 1 + r1, sn * .7); }
                 }
