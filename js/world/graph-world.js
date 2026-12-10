@@ -967,7 +967,7 @@ export class GraphWorld {
       this.airModel.seaFog = { line, z: [za, zb], density: F.density, height: F.height, t: 0, color: new THREE.Color() };
     }
     if (this.airModel?.seaFog) { const SF = this.airModel.seaFog; SF.t = now / 1000; if (this.atmo) { const h = this.atmo.horizon, l = (.2126 * h.r + .7152 * h.g + .0722 * h.b) * this.sun.intensity * PHOTO_AIR.skyK * 1.75; SF.color.setRGB(l * .96, l, l * 1.05); } }   // (a cool white: sea fog, not the dust's beige)
-    if (this.photo && this.atmo && this.profile.desertShore && (this._frames & 15) === 3) this._desertSky();
+    if (this.profile.desertShore && (this.photo ? this.atmo : true) && (this._frames & 15) === 3) this._desertSky();
     if (this.photo && this.airModel && PHOTO_AIR.cloudShadow) { const q = this._dskyQ || 0; this.airModel.clouds = { k: PHOTO_AIR.cloudShadow * (1 - .9 * q), cover: (PHOTO_AIR.cover + (DESERT_AIR.cover - PHOTO_AIR.cover) * q) * .8, t: now / 1000 }; }   // [Long Valley visual pass] cloud shadows (post.js)
     // [test ride 28 Nov] the trees' near band: only along the road ridden (tree-engine.js setCorridor)
     if (this.city?.forest && (this._frames & 7) === 1) this.city.forest.setCorridor(this.path ? corridorAlong(this.city.forest, (s, o) => this._place(s, RIDER_LANE, o), this.p) : null);
@@ -1099,7 +1099,7 @@ export class GraphWorld {
     this._drewOnce = true;
     PBR_HEX.value = this.qualityKey === 'high' ? 1 : 0;   // ([pixel reads, 4 Dec] hex-tiled surfaces on High only)
     const w = this.effects?.handle?.('water');
-    drawFrame(this, { time: this.timeKey, sky: this.photo ? this._photoSky ||= { ...(this.def?.sky || {}), grade: { ...(this.def?.sky?.grade || {}), ...PHOTO_GRADE } } : this.def?.sky || {}, baseY: this.waterY ?? 0, water: !!w, skipReflect: this.rider?.group ? [this.rider.group] : [] });
+    drawFrame(this, { time: this.timeKey, sky: this.photo ? this._photoSky ||= { ...(this.def?.sky || {}), grade: { ...(this.def?.sky?.grade || {}), ...PHOTO_GRADE } } : this._defSky || this.def?.sky || {}, baseY: this.waterY ?? 0, water: !!w, skipReflect: this.rider?.group ? [this.rider.group] : [] });
   }
 
   /** The rider's lane on a narrow way (a hero area's singletrack, under ~2 m): the middle of the tread, eased in and out
@@ -1176,6 +1176,13 @@ export class GraphWorld {
     const sd = inP ? d : -d, w = Math.max(0, Math.min(1, (sd + 600) / 1000)), q = Math.round(w * w * (3 - 2 * w) * 10) / 10;
     if (q === (this._dskyQ || 0)) return;
     this._dskyQ = q;
+    if (!this.photo) {
+      // ([10 Dec, audit item 8] the default look: a thinner, less white haze over the desert and a cooler, less saturated
+      //  grade — its sand had read flat orange under a white veil)
+      const sk = this.def?.sky || {}, gr = sk.grade || {}, d0 = sk.airDensity ?? 4.5e-4;
+      this._defSky = q > 0 ? { ...sk, airDensity: d0 * (1 - .55 * q), grade: { ...gr, saturation: +((gr.saturation ?? 1) + (.9 - (gr.saturation ?? 1)) * q).toFixed(3), temperature: +((gr.temperature ?? 0) + (-.06 - (gr.temperature ?? 0)) * q).toFixed(3), contrast: +((gr.contrast ?? 1) + (1.1 - (gr.contrast ?? 1)) * q).toFixed(3) } } : null;
+      return;
+    }
     const G = PHOTO_GRADE, D = DESERT_AIR.grade, lerp = (a, b) => (Array.isArray(a) ? a.map((v, i) => +(v + (b[i] - v) * q).toFixed(3)) : +(a + (b - a) * q).toFixed(3));
     const g = { ...G }; for (const k of Object.keys(D)) g[k] = lerp(G[k], D[k]);
     this._photoSky = { ...(this.def?.sky || {}), grade: { ...(this.def?.sky?.grade || {}), ...g } };

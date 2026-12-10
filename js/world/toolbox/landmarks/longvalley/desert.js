@@ -43,7 +43,7 @@ const C = (hex) => new THREE.Color(hex);
 const STONE = ['#cfae80', '#c7a375', '#d8b98d', '#bf9a6c'];   // (the ruins' sandstone, sun-bleached)
 const ROSE = ['#c98466', '#bf785b', '#d19374', '#b56e52'];    // (the tombs' rose rock, cut)
 const DESERT_ROADS = /^(Route des Dunes|Voie des Colonnes|Piste des Caravanes|Montée des Sables|Circuit de l'Oasis)/;
-const PIECE_M = 200, CROWD_LO_M = 260, CROWD_FAR_M = 1600;
+const PIECE_M = 200, CROWD_LO_M = 130, CROWD_FAR_M = 1600;   // ([10 Dec] full figures to 130 m, as Kerbrume's)
 const FLAG_COLS = [['#c8102e', '#ffffff'], ['#1b2a4a', '#f2c12e'], ['#e8752a', '#1d1d1f'], ['#ffffff', '#2a6fb0']];
 
 /** Sand streaming off the dunes' crests: each point drifts downwind from its crest over its life, sinking a little,
@@ -896,6 +896,9 @@ export function desertModels(ctx) {
     },
   };
 
+  // ([10 Dec, audit item 2] one plant material for the reeds and the scrub: one shader program, not two)
+  let foliage = null;
+  const foliageMat = () => (foliage && owned.includes(foliage) ? foliage : (foliage = own(litMaterial({ side: THREE.DoubleSide }, 'foliage'))));
   function finishBuild() {
       host.lvDesertStats = tris;
       // the kit's sites: each three merged meshes by distance (the trim sheet's sandstone on the stone, where it's on)
@@ -950,7 +953,7 @@ export function desertModels(ctx) {
           P.push(bx - wx, 0, bz - wz, bx + wx, 0, bz + wz, tx, h, tz); N.push(Math.cos(a) * .3, .95, Math.sin(a) * .3, Math.cos(a) * .3, .95, Math.sin(a) * .3, Math.cos(a) * .3, .95, Math.sin(a) * .3);
         }
         const g0 = new THREE.BufferGeometry(); g0.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g0.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
-        const mat = own(litMaterial({ side: THREE.DoubleSide }, 'foliage'));
+        const mat = foliageMat();
         const im = new THREE.InstancedMesh(own(g0), mat, reedSpots.length); im.name = 'Oasis reeds';
         const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), pos = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), col = new THREE.Color();
         reedSpots.forEach((p, i) => { q.setFromAxisAngle(up, hash(p.x * .7 + p.z) * TAU); m4.compose(pos.set(p.x, p.y, p.z), q, sc.set(p.s * 1.3, p.s * (p.pap ? 1.6 : 1.1), p.s * 1.3)); im.setMatrixAt(i, m4); im.setColorAt(i, col.set(p.pap ? '#5d7a2e' : hash(p.x) < .4 ? '#8e8a4a' : '#6f8436')); });
@@ -987,7 +990,7 @@ export function desertModels(ctx) {
         const g0 = new THREE.IcosahedronGeometry(1, 0); const pa = g0.attributes.position;
         for (let i = 0; i < pa.count; i++) { const k = hash(pa.getX(i) * 7.1 + pa.getY(i) * 3.3 + pa.getZ(i)); pa.setXYZ(i, pa.getX(i) * (1 + .25 * k), Math.max(-.2, pa.getY(i)) * .62 + .18, pa.getZ(i) * (1.1 - .2 * k)); }
         g0.computeVertexNormals();
-        const mat = own(litMaterial({ flatShading: true }, 'foliage')), cols = [C('#8b8a62'), C('#79804f'), C('#a39a6e'), C('#9c8b5c'), C('#6f7448')];
+        const mat = foliageMat(), cols = [C('#8b8a62'), C('#79804f'), C('#a39a6e'), C('#9c8b5c'), C('#6f7448')];
         const pieces = new Map();
         for (const p of scrubSpots) { const k = `${Math.floor(p.x / 700)},${Math.floor(p.z / 700)}`; (pieces.get(k) || pieces.set(k, []).get(k)).push(p); }
         const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), pos = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
