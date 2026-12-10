@@ -5344,6 +5344,7 @@
    "folder": "city",
    "exports": [
     "loadKits",
+    "fixZeroNormals",
     "appendKit",
     "placeAt"
    ],

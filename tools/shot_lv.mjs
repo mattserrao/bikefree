@@ -13,7 +13,7 @@ import { serve, findChrome } from './lib/harness.mjs';
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const args = process.argv.slice(2);
 const opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
-const valued = new Set(['--extra', '--size', '--seconds', '--quality', '--out', '--pre', '--eval', '--chrome']);
+const valued = new Set(['--extra', '--size', '--seconds', '--quality', '--out', '--pre', '--eval', '--chrome', '--night']);   // ([10 Dec] --night takes a value)
 const shots = args.filter((a, i) => !a.startsWith('--') && !valued.has(args[i - 1])).map((s) => {
   const [name, spec] = s.split('='); const [c, t] = spec.split('>');
   const [x, y, up] = c.split(',').map(Number), [tx, ty, tup] = t.split(',').map(Number);
@@ -36,7 +36,7 @@ for (const s of shots) {
   page = await browser.newPage({ viewport: { width: W, height: H } });
   page.on('pageerror', (e) => console.log('page error:', e.message));
   page.on('console', (m) => { if (m.type() === 'error' || /THREE/.test(m.text())) console.log('console:', m.text().slice(0, 1500)); });
-  await page.goto(`${base}/tools/pgh-preview.html?${new URLSearchParams({ graph: 'routes/cities/longvalley.json', lat, lon, dir: '+', at: 40, quality: opt('--quality', 'high') })}${extra ? '&' + extra : ''}`);
+  await page.goto(`${base}/tools/pgh-preview.html?${new URLSearchParams({ graph: 'routes/cities/longvalley.json', lat, lon, dir: '+', at: 40, quality: opt('--quality', 'high'), ...(+opt('--night', 0) > .5 ? { time: 'night' } : {}) })}${extra ? '&' + extra : ''}`);
   await page.waitForFunction(() => window.bfWorld && window.bfWorld.readiness().ready, null, { timeout: 900000, polling: 500 });
   }
   await page.evaluate(({ s, c, t, pre }) => {

@@ -442,7 +442,7 @@ Map-owned modules (built for one map; their pieces are still usable through thei
 | `city/homesteads.js` | `planHomestead` `drawHomestead` `drawHomesteadJob` `driveStrips` `nearDrive` | Toolbox city: homesteads — what makes a rural house read as lived in (user, 22 Nov 2026, CNY / SKAN: "no driveways, |
 | `city/junction-mesh.js` | `junctionPlan` `drawnPieces` `buildJunctionMeshesJob` `cutRouteRibbon` | Junction meshes (three.js side of js/world/toolbox/city/junctions.js): the junction surfaces and the plain asphalt over the |
 | `city/junctions.js` | `DEFAULTS` `LIFT_BLEND_M` `drawnLiftMax` `routeLine` `planJunctions` `planJunctionsJob` … | Junctions: real intersection geometry for a city's street graph (route-agnostic, pure — no three.js, so the |
-| `city/kit-loader.js` | `loadKits` `appendKit` `placeAt` | The cities' Blender kits — Long Valley's (tools/blender/longvalley/*.py → models/longvalley/<area>.json) and a route |
+| `city/kit-loader.js` | `loadKits` `fixZeroNormals` `appendKit` `placeAt` | The cities' Blender kits — Long Valley's (tools/blender/longvalley/*.py → models/longvalley/<area>.json) and a route |
 | `city/kit-place.js` | `PLACE_LOD_M` `placeKitAssets` | Any catalogued model on any map (visual rework, 6 Dec 2026). A route scene or a graph map's heroes JSON lists the kit |
 | `city/landmark-heroes.js` | `landmarkModels` | [7.7] Landmark heroes outside downtown, hand-made in the downtown towers' style (city/heroes.js) and placed at |
 | `city/landscape.js` | `LAND` `FIELD_CODES` `POND_KINDS` `decodeCity` `makeCityLandscape` `makeCityLandscapeJob` … | City ground for the stylized renderer: real terrain (a height grid sampled from the same |

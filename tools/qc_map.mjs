@@ -99,7 +99,7 @@ export async function evidence(map, res, { out = qcOut(map), n = 12, frozen = fa
   const { closeup } = await import('./qc-defects.js');
   const seen = new Map();
   for (const [site, r] of Object.entries(res)) for (const d of r?.defects || []) if (!seen.has(d.id)) seen.set(d.id, { ...d, site });
-  const all = [...seen.values()], pick = all.slice(0, n), dir = resolve(out, 'defects');
+  const all = [...seen.values()].filter((d) => map === 'endless' || d.at), pick = all.slice(0, n), dir = resolve(out, 'defects');   // ([10 Dec] a defect with no spot — a budget or a GL error — has no close-up)
   await mkdir(dir, { recursive: true });
   if (pick.length) {
     const endless = map === 'endless';

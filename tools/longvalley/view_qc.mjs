@@ -50,7 +50,8 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const args = process.argv.slice(2), outI = args.indexOf('--out');
   const out = outI >= 0 ? args[outI + 1] : 'tools/.cache/qc/longvalley/views';
   const only = args.filter((a, i) => !a.startsWith('--') && (outI < 0 || i !== outI + 1));
-  mkdirSync(ROOT + out, { recursive: true });
+  const base = out.startsWith('/') ? '' : ROOT;   // ([10 Dec] an absolute --out as given)
+  mkdirSync(base + out, { recursive: true });
   const findings = [];
   for (const r of REVEALS.filter((r) => !only.length || only.includes(r.name))) {
     const cone = coneCheck(r);
@@ -80,7 +81,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   if (!only.length || only.includes('night')) {
     const [a, o] = ll(-600, -470);
     shot(`night@${a},${o},+@60`, 'ride:1', out, null);
-    const png = decodePng(readFileSync(ROOT + out + '/pgh-night.png'));
+    const png = decodePng(readFileSync(base + out + '/pgh-night.png'));
     const { width: W, height: H, channels: C, data } = png;
     let sum = 0, n = 0;
     // (the road ahead in the headlight's reach: the band past the rider, either side of the rider's own figure)
@@ -92,7 +93,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     if (lum < NIGHT_MIN) findings.push({ check: 'nightRead', severity: 'fail', name: 'night', note: `road ${lum.toFixed(3)} < ${NIGHT_MIN}` });
     console.log(`night: road luminance ${lum.toFixed(3)} (min ${NIGHT_MIN})`);
   }
-  writeFileSync(ROOT + out + '/view-qc.json', JSON.stringify(findings, null, 1));
+  writeFileSync(base + out + '/view-qc.json', JSON.stringify(findings, null, 1));
   console.log(`Long Valley view checks: ${findings.length} fail`); for (const f of findings) console.log(`  ${f.check} ${f.name}: ${f.note}`);
   process.exit(findings.length ? 1 : 0);
 }
