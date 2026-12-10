@@ -128,6 +128,9 @@ function mistColour(out, A, k) {
   const h = A.horizon, l = .2126 * h.r + .7152 * h.g + .0722 * h.b;
   return out.setRGB(l, l, l).lerp(h, .18).multiply(new THREE.Color(1, 1, 1).lerp(A.sunColor, .25)).multiplyScalar(k * 1.1);
 }
+/** [10 Dec, desert pass 3] Long Valley's north shore desert in the photo look (user: "clear and hot", blended by where
+ *  the rider is): almost no cloud, its shadows gone, a whiter haze, the shade less filled, a warmer harder grade. */
+const DESERT_AIR = { cover: .12, dark: .2, apUp: .35, shadeFill: .82, grade: { temperature: .17, contrast: 1.22, saturation: .98, gain: [1.04, 1, .93], highlights: [.6, .53, .44] } };
 const PHOTO_AIR = { haze: 1.2, skyK: .6, apK: .6, mist: 1 / 2600, cover: .74, dark: .42, cloudShadow: 1 };   // ([Long Valley visual pass, 9 Dec] cloudShadow: the post pass's cloud shadows' strength)
 /** [road edges] a stone: a squashed, faceted lump ~0.2 m across, sat a little into the ground (a few kinds by the seed). */
 function stoneGeometry() {
@@ -744,6 +747,7 @@ export class GraphWorld {
     // reflections come from the sky above and the ground below; the hemisphere light stays as a small fill
     this.env ||= new SkyEnvironment(this.renderer);
     if (env || !this.scene.environment) this.scene.environment = this.env.update(this.sky, t.hemiGround);
+    this._envI0 = null; this._dskyQ = null;
     this.scene.environmentIntensity = t.hemiI * (t.night ? .4 : .75);   // (tuned against the Lambert look: the sun-to-shade contrast kept, the shade a little cooler)
     this.hemi.intensity = t.hemiI * .3;
     SURFACE_SUN.value.copy(this.sunDir);
@@ -807,11 +811,12 @@ export class GraphWorld {
     this.sun.color.copy(A.sunColor);
     // (the sky and the haze at one scale — the horizon seamless behind far hills — a little under the sunlit ground's:
     //  a deeper sky for the clouds to stand out on; the user's "more drama")
-    this.sky.setAtmo(A, k * PHOTO_AIR.skyK, { cover: PHOTO_AIR.cover, dark: PHOTO_AIR.dark });
+    const q = this._dskyQ || 0;   // ([10 Dec, desert pass 3] the desert's clear, hot sky: 0 away from it … 1 inside it)
+    this.sky.setAtmo(A, k * PHOTO_AIR.skyK * (1 + .06 * q), { cover: PHOTO_AIR.cover + (DESERT_AIR.cover - PHOTO_AIR.cover) * q, dark: PHOTO_AIR.dark + (DESERT_AIR.dark - PHOTO_AIR.dark) * q });
     this.scene.fog.color.copy(A.horizon).multiplyScalar(k * PHOTO_AIR.skyK);   // (the linear fog where there's no post pass: the model's horizon)
     RIDER_RIM.value.copy(A.sunColor);
     const am = (this.airModel ||= { texture: null, k, reach: AP_MAX, mist: null });
-    am.texture = A.apTexture; am.k = k * PHOTO_AIR.apK;
+    am.texture = A.apTexture; am.k = k * PHOTO_AIR.apK * (1 + DESERT_AIR.apUp * q); am.shimmer = q;
     if (am.mist) mistColour(am.mist.color, A, k * PHOTO_AIR.skyK);
     void t;
   }
@@ -961,8 +966,9 @@ export class GraphWorld {
       const F = this.profile.desertShore.seaFog, line = F.line.map(([a, o]) => { const q = this.proj.toLocal(a, o); return [q.x, q.z]; }), za = this.proj.toLocal(F.from[0], F.from[1]).z, zb = this.proj.toLocal(F.to[0], F.to[1]).z;
       this.airModel.seaFog = { line, z: [za, zb], density: F.density, height: F.height, t: 0, color: new THREE.Color() };
     }
-    if (this.airModel?.seaFog) { const SF = this.airModel.seaFog; SF.t = now / 1000; if (this.atmo) { const h = this.atmo.horizon, l = (.2126 * h.r + .7152 * h.g + .0722 * h.b) * this.sun.intensity * PHOTO_AIR.skyK * 1.45; SF.color.setRGB(l * .95, l, l * 1.07); } }   // (a cool white: sea fog, not the dust's beige)
-    if (this.photo && this.airModel && PHOTO_AIR.cloudShadow) this.airModel.clouds = { k: PHOTO_AIR.cloudShadow, cover: PHOTO_AIR.cover * .8, t: now / 1000 };   // [Long Valley visual pass] cloud shadows (post.js)
+    if (this.airModel?.seaFog) { const SF = this.airModel.seaFog; SF.t = now / 1000; if (this.atmo) { const h = this.atmo.horizon, l = (.2126 * h.r + .7152 * h.g + .0722 * h.b) * this.sun.intensity * PHOTO_AIR.skyK * 1.75; SF.color.setRGB(l * .96, l, l * 1.05); } }   // (a cool white: sea fog, not the dust's beige)
+    if (this.photo && this.atmo && this.profile.desertShore && (this._frames & 15) === 3) this._desertSky();
+    if (this.photo && this.airModel && PHOTO_AIR.cloudShadow) { const q = this._dskyQ || 0; this.airModel.clouds = { k: PHOTO_AIR.cloudShadow * (1 - .9 * q), cover: (PHOTO_AIR.cover + (DESERT_AIR.cover - PHOTO_AIR.cover) * q) * .8, t: now / 1000 }; }   // [Long Valley visual pass] cloud shadows (post.js)
     // [test ride 28 Nov] the trees' near band: only along the road ridden (tree-engine.js setCorridor)
     if (this.city?.forest && (this._frames & 7) === 1) this.city.forest.setCorridor(this.path ? corridorAlong(this.city.forest, (s, o) => this._place(s, RIDER_LANE, o), this.p) : null);
     this.city?.tick(this.camera.position, now / 1000, this.path ? out : null, dt);
@@ -1153,7 +1159,27 @@ export class GraphWorld {
     // (the wind: a bearing from north in the map → an angle from +x toward −z, local's north)
     const n0 = at(V.coast[0], V.coast[1]), n1 = at(V.coast[0] + Math.cos(V.windDeg * Math.PI / 180) * 1e-3, V.coast[1] + Math.sin(V.windDeg * Math.PI / 180) * 1e-3 / Math.cos(V.coast[0] * Math.PI / 180));
     const wind = Math.atan2(-(n1.z - n0.z), n1.x - n0.x);
-    return { poly, box: [Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)], feather: V.feather ?? 300, wind, coast: [c.x, c.z], oasis: [o.x, o.z, V.oasis.a, V.oasis.b] };
+    return { poly, box: [Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)], feather: V.feather ?? 300, wind, coast: [c.x, c.z], oasis: [o.x, o.z, V.oasis.a, V.oasis.b], poolLevel: V.oasis.level };
+  }
+
+  /** [10 Dec, desert pass 3] The desert's weight where the camera is (0 more than ~600 m outside the outline … 1 from
+   *  ~400 m inside it), in steps of 0.1; on a step the sky, the haze, the shade's fill and the grade follow it. */
+  _desertSky() {
+    const V = this._sandsC ??= (this._sandsCfg() || false); if (!V) return;
+    const c = this.camera.position, P = V.poly; let inP = false, d = 1e9;
+    for (let i = 0, j = P.length - 1; i < P.length; j = i++) {
+      const a = P[j], b = P[i];
+      if ((a[1] > c.z) !== (b[1] > c.z) && c.x < a[0] + (c.z - a[1]) * (b[0] - a[0]) / (b[1] - a[1])) inP = !inP;
+      const ex = b[0] - a[0], ez = b[1] - a[1], t = Math.max(0, Math.min(1, ((c.x - a[0]) * ex + (c.z - a[1]) * ez) / (ex * ex + ez * ez || 1)));
+      d = Math.min(d, Math.hypot(c.x - a[0] - ex * t, c.z - a[1] - ez * t));
+    }
+    const sd = inP ? d : -d, w = Math.max(0, Math.min(1, (sd + 600) / 1000)), q = Math.round(w * w * (3 - 2 * w) * 10) / 10;
+    if (q === (this._dskyQ || 0)) return;
+    this._dskyQ = q;
+    const G = PHOTO_GRADE, D = DESERT_AIR.grade, lerp = (a, b) => (Array.isArray(a) ? a.map((v, i) => +(v + (b[i] - v) * q).toFixed(3)) : +(a + (b - a) * q).toFixed(3));
+    const g = { ...G }; for (const k of Object.keys(D)) g[k] = lerp(G[k], D[k]);
+    this._photoSky = { ...(this.def?.sky || {}), grade: { ...(this.def?.sky?.grade || {}), ...g } };
+    if (this.timeKey !== 'night') { this._applyAtmo(); this.scene.environmentIntensity = (this._envI0 ??= this.scene.environmentIntensity) * (1 - (1 - DESERT_AIR.shadeFill) * q); }
   }
 
   /** [10 Dec] The ground material for a tile: the desert's own where the tile reaches into the relief texture's box. */

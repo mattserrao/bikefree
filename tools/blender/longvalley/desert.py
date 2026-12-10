@@ -491,7 +491,9 @@ def tent():
     cloth = K.from_pydata(V, F, '#2f2622', 'cloth')
     m = cloth.modifiers.new('sol', 'SOLIDIFY'); m.thickness = .05; K._apply(cloth)
     def strips(co, n):
-        base = mix('#3b2e28', '#2a211c', 1 if math.sin(co.y * 7.5) > .2 else 0)
+        base = mix('#4a3b32', '#30261f', 1 if math.sin(co.y * 7.5) > .2 else 0)
+        edge = max(0., (abs(co.x) - (Wd / 2 - .9)) / .9, (abs(co.y) - (Dp / 2 - .7)) / .7)   # ([10 Dec] paler, sun-faded edges)
+        base = mix(base, '#8a7a66', min(1., edge) * .7)
         if abs(co.y) < .35: base = mix('#8a3a2a', '#c49a4a', 1 if math.sin(co.x * 9) > 0 else 0)   # (the woven band down its middle)
         return base
     K.tint_by(cloth, strips); smooth(cloth); parts.append(cloth)
@@ -503,11 +505,32 @@ def tent():
         ox, oy = math.copysign(1.8, px), math.copysign(1.4, py)
         parts.append(K.beam((px, py, ph - .1), (px + ox, py + oy, .02), .02, .02, '#c8b48c', 'rope'))
         parts.append(K.box((px + ox, py + oy, .1), (.06, .06, .25), '#5e4a38', 'peg'))
+    for k, x in enumerate((-1.6, -.5, .6, 1.7)):   # ([10 Dec] cushions along the back, the front open)
+        cu = K.box((x, -.9, .25), (.9, .5, .4), ['#8e2a2a', '#c49a4a', '#2a4a7a', '#6a2a5a'][k], 'cushion'); K.bevel(cu, .12); parts.append(cu)
     rug = K.box((0, .6, .03), (4.5, 2.6, .05), '#9a3324', 'rug')
     K.tint_by(rug, lambda co, n: mix('#9a3324', '#d9b35a', 1 if (int(co.x * 2) + int(co.y * 2)) % 2 else .2)); parts.append(rug)
     for o in parts: K.trim(o, None)
     return parts
 
+
+
+def goods():
+    """The camp's goods (pass 3): grain sacks, water jars, a camel saddle on its frame, rolled rugs, a brass tray."""
+    parts = []
+    random.seed(31)
+    for k in range(5):
+        sk = K.sphere((random.random() * 1.6 - .8, random.random() * 1.2 - .6, .32), 1, ['#b39a74', '#a58c66', '#c0a780'][k % 3], sub=2, scale=(.38, .3, .36), name='sack')
+        smooth(sk); K.displace(sk, .04, .4, seed=k); parts.append(sk)
+    for k in range(3):
+        x = 1.4 + k * .55
+        parts.append(smooth(K.lathe((x, .6, 0), [(.12, 0), (.28, .15), (.3, .4), (.2, .65), (.1, .75), (.13, .82), (0, .83)], ['#a8643c', '#9a5a36', '#b87348'][k], seg=12, name='jar')))
+    fr = K.box((-1.6, 1.0, .35), (.9, .6, .7), '#5e4a38', 'sframe'); parts.append(fr)
+    sd = K.sphere((-1.6, 1.0, .75), 1, '#8e2a2a', sub=2, scale=(.55, .4, .18), name='saddle'); smooth(sd); parts.append(sd)
+    for k in range(3):
+        r = K.cylinder((0, 0, 0), .16, 1.6, ['#9a3324', '#c49a4a', '#2a4a7a'][k], seg=10, name='roll'); r.rotation_euler = (0, math.pi / 2, 0); r.location = (.2, 1.4 + k * .1, .17 + k * .3); bake(r); smooth(r); parts.append(r)
+    parts.append(K.cylinder((-.4, -1.2, 0), .35, .06, '#b8913c', seg=16, name='tray'))
+    for o in parts: K.trim(o, None); K.dirt(o, .25)
+    return parts
 
 # ------------------------------------------------------------------ the wreck
 def wreck():
@@ -598,14 +621,156 @@ def dcapital():
     return ps
 
 
+
+# ------------------------------------------------------------------ the Cité des Sables: theatre, arch, statue (pass 3)
+def sector(r0, r1, a0, a1, z0, z1, tint, seg=3, name='sector'):
+    """A block of an annular sector: radii r0…r1, angles a0…a1 (0 = −Y, toward +X), from z0 to z1."""
+    V, F = [], []
+    for k in range(seg + 1):
+        a = a0 + (a1 - a0) * k / seg
+        for r in (r0, r1):
+            for z in (z0, z1): V.append((math.sin(a) * r, -math.cos(a) * r, z))
+    for k in range(seg):
+        b = k * 4; n = b + 4
+        F += [(b + 1, b + 3, n + 3, n + 1), (b, n, n + 2, b + 2), (b, b + 1, n + 1, n), (b + 2, n + 2, n + 3, b + 3)]
+    F += [(0, 2, 3, 1), (seg * 4, seg * 4 + 1, seg * 4 + 3, seg * 4 + 2)]
+    return K.from_pydata(V, F, tint, name)
+
+
+def theatre():
+    """The theatre (r 42 m): the cavea's 14 tiers in a half ring behind the orchestra (−Y), gaps where the seats fell,
+    more toward the top; a walkway half way up; the aisles; the orchestra's floor; the stage and the scaenae frons — its
+    three doors, two storeys of columns (some fallen), its top broken."""
+    random.seed(21)
+    parts, R = [], 42.0
+    r0 = R * .35
+    for row in range(14):
+        rad = r0 + row * 1.6 + (1.2 if row >= 7 else 0)
+        z1 = -.6 + (row + 1) * .62 + (.3 if row >= 7 else 0)
+        n = 22 + row * 2
+        for j in range(n):
+            if random.random() < .06 + row * .03: continue
+            a0 = -math.pi / 2 + math.pi * j / n; a1 = -math.pi / 2 + math.pi * (j + 1) / n
+            if j % 6 == 3: z1b = z1 - .4   # (an aisle: its steps a little lower)
+            else: z1b = z1
+            parts.append(sector(rad, rad + 1.6, a0 + .004, a1 - .004, -1.0, z1b, SAND if (row + j) % 3 else SAND2, seg=2, name='seat'))
+    # the walkway's wall at row 7 and the outer wall, broken
+    for rad, h in ((r0 + 7 * 1.6, 1.2), (r0 + 14 * 1.6 + 1.2, 2.5)):
+        n = 40
+        for j in range(n):
+            if random.random() < .35: continue
+            a0 = -math.pi / 2 + math.pi * j / n; a1 = a0 + math.pi / n
+            zt = -.6 + (14 if h > 2 else 7) * .62 + h * (.4 + .6 * random.random())
+            parts.append(sector(rad - .6, rad, a0, a1, -1.0, zt, SAND3, seg=2, name='wall'))
+    # the orchestra's floor, the stage, the frons
+    parts.append(sector(0, r0, -math.pi / 2, math.pi / 2, -.3, .05, '#d2b88f', seg=16, name='orchestra'))
+    st = K.box((0, 4.2, .6), (r0 * 2.4, 5.0, 1.3), SAND2, 'stage'); K.bevel(st, .04); parts.append(st)
+    fw = r0 * 2.6
+    for k in range(9):
+        x0 = -fw / 2 + k * fw / 9
+        top = 9 + 5 * random.random() if k not in (0, 8) else 4 + 3 * random.random()
+        b = K.box((x0 + fw / 18, 8.4, top / 2), (fw / 9 - .05, 2.2, top), SAND2 if k % 2 else SAND, 'frons'); parts.append(b)
+    for x, w, h in ((0, 3.6, 6.0), (-fw * .28, 2.4, 4.6), (fw * .28, 2.4, 4.6)):
+        parts.append(K.box((x, 7.25, 1.3 + h / 2), (w, .1, h), DARK, 'door'))
+        for sx in (-1, 1): parts.append(K.box((x + sx * (w / 2 + .35), 7.15, 1.3 + h / 2 + .2), (.7, .5, h + .4), SAND, 'jamb'))
+        parts.append(K.box((x, 7.15, 1.3 + h + .6), (w + 1.6, .6, .7), SAND, 'lintel'))
+    for k in range(-2, 3):   # the niches between the doors
+        if k == 0: continue
+        x = k * fw * .14
+        parts.append(K.box((x, 7.3, 3.6), (1.6, .1, 3.2), mix(SAND2, '#000000', .45), 'niche'))
+    for tier, (z0, h) in enumerate(((1.3, 5.6), (7.4, 4.2))):
+        for k in range(8):
+            x = -fw / 2 + 2 + k * (fw - 4) / 7
+            if random.random() < (.2 if tier == 0 else .5):
+                if tier == 0: parts.append(drum_obj((x + 1.5, 4.5 + random.random() * 4, .5), random.random() * 3, 1.6, .55))
+                continue
+            parts += column((x, 6.6, z0), .5, h, SAND, name='fc', flutes=10)
+        if tier == 0: parts += entab(0, 6.8, z0 + h, 1.6, fw - 2, SAND)
+    for o in parts:
+        t = o.get('tint')
+        if t and sum(t) > .6: weather(o, '#%02x%02x%02x' % tuple(int(c * 255) for c in t), .08, 12., .04, sandline=-.5); K.trim(o, 'sandstone')
+        else: K.trim(o, None)
+        K.dirt(o, .3)
+    return parts
+
+
+def arch():
+    """A triumphal arch over a 12 m way (the passage along Y): two piers with engaged columns on both faces, the barrel
+    vault, its keystone, the entablature, the attic with its inscription panel — one corner of it fallen."""
+    random.seed(22)
+    parts, span, pw, hgt, dep = [], 12.0, 4.4, 11.0, 6.4
+    for sx in (-1, 1):
+        x = sx * (span / 2 + pw / 2)
+        b = K.box((x, 0, (hgt + 1) / 2 - .5), (pw, dep, hgt + 1), SAND2, 'pier'); K.bevel(b, .05); parts.append(b)
+        b = K.box((x, 0, .4), (pw + .6, dep + .6, 1.6), SAND3, 'plinth'); K.bevel(b, .05); parts.append(b)
+        b = K.box((x, 0, hgt * .55), (pw + .3, dep + .3, .4), SAND, 'impost'); parts.append(b)
+        for sy in (-1, 1):
+            for cx in (x - pw * .3, x + pw * .3):
+                parts += column((cx, sy * (dep / 2 + .35), 1.2), .5, hgt + 1.2, SAND, name='ac', flutes=10)
+    # the vault: a half barrel, voussoirs in two tints
+    seg = 14; rr = span / 2; zc = hgt * .55
+    for k in range(seg):
+        a0, a1 = math.pi * k / seg, math.pi * (k + 1) / seg
+        V = []
+        for a in (a0, a1):
+            for r in (rr, rr + 1.3):
+                for y in (-dep / 2, dep / 2): V.append((math.cos(a) * r, y, zc + math.sin(a) * r))
+        F = [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)]
+        parts.append(K.from_pydata(V, F, SAND if k % 2 else SAND2, 'vous'))
+    parts.append(K.box((0, 0, zc + rr + .7), (1.2, dep + .3, 1.6), SAND, 'key'))
+    # the spandrels (the wall over the vault), the entablature, the attic and its panel
+    ztop = zc + rr + 1.6
+    # (the spandrels: the wall between the vault's back and the entablature, in vertical strips over the curve)
+    ro = rr + 1.3
+    for sx in (-1, 1):
+        for k in range(8):
+            a0, a1 = math.pi / 2 * k / 8, math.pi / 2 * (k + 1) / 8
+            x0, z0, x1, z1 = sx * math.cos(a0) * ro, zc + math.sin(a0) * ro, sx * math.cos(a1) * ro, zc + math.sin(a1) * ro
+            V = [(x0, y, z) for y in (-dep / 2, dep / 2) for z in (z0 - .05, ztop)] + [(x1, y, z) for y in (-dep / 2, dep / 2) for z in (z1 - .05, ztop)]
+            F = [(0, 1, 5, 4), (2, 6, 7, 3), (0, 2, 3, 1), (4, 5, 7, 6), (0, 4, 6, 2), (1, 3, 7, 5)]
+            parts.append(K.from_pydata(V, F, SAND2, 'spandrel'))
+    parts += entab(0, 0, ztop, dep + .6, span + pw * 2 + .6, SAND)
+    zat = ztop + 2.6
+    a = K.box((-1.4, 0, zat + 1.8), (span + pw * 2 - 3.0, dep, 3.6), SAND2, 'attic'); K.bevel(a, .05); parts.append(a)
+    a2 = K.box((span / 2 + pw - 1.6, 0, zat + .9), (2.6, dep, 1.8), SAND3, 'attic-broken'); parts.append(a2)
+    parts.append(K.box((-1.4, dep / 2 + .06, zat + 1.8), (8.0, .12, 2.2), SAND, 'panel'))
+    for k in range(6): parts.append(K.box((-4.4 + k * 1.2, dep / 2 + .13, zat + 1.8 + (.4 if k % 2 else -.4)), (.8, .04, .25), SAND3, 'letters'))
+    for k in range(5):   # (its fallen blocks)
+        b = K.box((0, 0, 0), (1.2 + random.random(), .9 + random.random(), .8), SAND2, 'block')
+        b.rotation_euler = (random.random() * .4, random.random() * .4, random.random() * 3); b.location = (span / 2 + pw + 1.5 + random.random() * 3, (random.random() - .5) * 8, .3); bake(b); parts.append(b)
+    for o in parts:
+        weather(o, '#%02x%02x%02x' % tuple(int(c * 255) for c in o['tint']), .08, 13., .05, sandline=0); K.trim(o, 'sandstone'); K.dirt(o, .35)
+    return parts
+
+
+def statue():
+    """A colossus's ruin: the plinth with its mouldings, two great legs standing to the knee, the torso fallen beside
+    it, the head lying in the sand (its face up)."""
+    parts = []
+    b = K.box((0, 0, .2), (4.6, 4.0, 1.4), SAND3, 'base'); K.bevel(b, .08); parts.append(b)
+    b = K.box((0, 0, 1.6), (4.0, 3.4, 1.4), SAND2, 'die'); K.bevel(b, .06); parts.append(b)
+    b = K.box((0, 0, 2.45), (4.4, 3.8, .3), SAND, 'cornice'); K.bevel(b, .04); parts.append(b)
+    for sx in (-1, 1):
+        parts.append(K.box((sx * .85, .5, 2.9), (1.0, 2.0, .5), SAND, 'foot'))
+        leg = K.lathe((sx * .85, 0, 2.6), [(.62, 0), (.58, .8), (.66, 1.8), (.6, 2.6), (.7, 3.2), (.74, 3.55), (.5, 3.7), (0, 3.75)], SAND, seg=12, name='leg')
+        smooth(leg); K.displace(leg, .05, .5, seed=3 + sx); parts.append(leg)
+    # the torso: a barrel of chest and belly on its back, the stumps of the arms; the head beside it
+    t = K.sphere((0, 0, 0), 1, SAND2, sub=3, scale=(1.5, 2.6, 1.1), name='torso'); smooth(t)
+    t.rotation_euler = (0, .25, .5); t.location = (5.2, -1.5, .8); bake(t); K.displace(t, .12, .8, seed=5); parts.append(t)
+    h = K.sphere((0, 0, 0), 1, SAND, sub=3, scale=(.9, .8, 1.05), name='headx'); smooth(h)
+    h.rotation_euler = (1.4, 0, -.6); h.location = (2.0, -4.6, .55); bake(h); parts.append(h)
+    for o in parts:
+        weather(o, '#%02x%02x%02x' % tuple(int(c * 255) for c in o['tint']), .1, 14., .06, sandline=0); K.trim(o, 'sandstone'); K.dirt(o, .4)
+    return parts
+
 # (each asset's three levels as ratios of its built triangles: the big ones held to the desert's budget — the head ~3k,
 #  the temple ~10k, the great tomb ~6k near; ~a third of that at the middle distance, a tenth far)
-LODS = {'lv_dhead': (.28, .1, .04), 'lv_dtemple': (.5, .17, .06), 'lv_dtomb_khazneh': (.5, .17, .07)}
+LODS = {'lv_dtheatre': (.6, .25, .1), 'lv_dhead': (.28, .1, .04), 'lv_dtemple': (.5, .17, .06), 'lv_dtomb_khazneh': (.5, .17, .07)}
 
 if __name__ == '__main__':
     assets = {}
     for name, fn in (('lv_dhead', head), ('lv_dtemple', temple), ('lv_dtomb_khazneh', tomb_khazneh), ('lv_dtomb_step', tomb_step), ('lv_dtomb_plain', tomb_plain),
-                     ('lv_dwreck', wreck), ('lv_dcolumn', dcolumn), ('lv_dcolumn_broken', dcolumn_broken), ('lv_ddrum', ddrum), ('lv_dcapital', dcapital), ('lv_dtent', tent)):
+                     ('lv_dwreck', wreck), ('lv_dtheatre', theatre), ('lv_darch', arch), ('lv_dstatue', statue), ('lv_dcolumn', dcolumn), ('lv_dcolumn_broken', dcolumn_broken), ('lv_ddrum', ddrum), ('lv_dcapital', dcapital), ('lv_dtent', tent), ('lv_dgoods', goods)):
         K.reset(7)
         assets[name] = fn()
         for o in assets[name]: outward(o)
@@ -616,7 +781,8 @@ if __name__ == '__main__':
     # three kit files (each under the asset lint's 2 MB): the parts written separately (each its own clean scene) and joined
     import json, glob
     FILES = {'desert-monuments.json': ('lv_dhead', 'lv_dtemple'), 'desert-tombs.json': ('lv_dtomb_khazneh', 'lv_dtomb_step', 'lv_dtomb_plain'),
-             'desert-life.json': ('lv_dcamel', 'lv_dcamel_kneel', 'lv_dtent', 'lv_dwreck', 'lv_dcolumn', 'lv_dcolumn_broken', 'lv_ddrum', 'lv_dcapital')}
+             'desert-city.json': ('lv_dtheatre', 'lv_darch', 'lv_dstatue'),
+             'desert-life.json': ('lv_dcamel', 'lv_dcamel_kneel', 'lv_dtent', 'lv_dgoods', 'lv_dwreck', 'lv_dcolumn', 'lv_dcolumn_broken', 'lv_ddrum', 'lv_dcapital')}
     parts = {}
     for f in sorted(glob.glob(os.path.join(K.ROOT, 'models/longvalley/desert-tmp-*.json'))):
         parts[os.path.basename(f)[len('desert-tmp-'):-5]] = json.load(open(f)); os.remove(f)

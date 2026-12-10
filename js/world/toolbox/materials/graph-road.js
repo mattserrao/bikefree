@@ -268,6 +268,9 @@ export function roadSurfaceMaterial(low = false, ny = false, spill = false, snow
             //  was the trim sheet's paving cell laying its own grey over them (lv-trim.js trimRoadMaterial: now limestone here too))
             vec3 lime = vec3(.80, .72, .58) * (.88 + .2 * gwH(cell)) * (.94 + .1 * gwN(vGW.xz * .4));
             c = mix(c, pow(mix(lime, vec3(.84, .72, .52), jt * .8), vec3(2.2)), bfSand4);
+            // ([10 Dec, desert pass 3] sand dusted in over the flags' edges and lying in the joints)
+            float dust = (1. - smoothstep(.3, 1.6, rdw.w - abs(q.x) + (gwN(vec2(q.y * .3, 6.)) - .5) * 1.2)) * .75 + jt * .25;
+            c = mix(c, pow(vec3(.85, .75, .58), vec3(2.2)), dust * bfSand4);
           } else if (sf == 5 || sf == 6) {   // gravel, dirt
             // (user, 22 Nov: a "gravel" texture for the towpath): stone dust, loose and darker toward the edges, pebbles.
             // (23 Nov: "too uniform … needs ruts, wandering, puddles"): the worn line wanders side to side along the
@@ -299,6 +302,19 @@ export function roadSurfaceMaterial(low = false, ny = false, spill = false, snow
             col = mix(col, col * vec3(.62, .58, .52), rim * .8);
             col = mix(col, mix(col * .5, vec3(.44, .47, .5), .35) * (.85 + .2 * gwN(vGW.xz * 3.)), pud * .9);   // ([8 Dec] user: "a blue-grey patch … reads like a hole": wet, dark ground with a little sky in it, smaller)
             col += vec3(1., .9, .7) * pud * step(.996, gwH(floor(vGW.xz * 24.) + floor(uCloudT * 3.) * 7.)) * .6 * det;   // (the low sun glinting on it)
+            if (sandW > 0.) {
+              // ([10 Dec, desert pass 3] the desert's ways: tongues of loose sand blown in over the edges, longer on one
+              //  side; now and then a drift right across; the tyre ruts either side of the worn line)
+              float ex = w - abs(q.x), sideK = step(0., q.x);
+              float reach = w * (.12 + .8 * smoothstep(.45, .85, gwN(vec2(q.y * .045, 21.3 + sideK * 7.)))) * mix(.55, 1.15, sideK);
+              float tongue = 1. - smoothstep(reach - .5, reach + .3, ex + (gwN(vec2(q.y * .6, sideK * 5. + 2.)) - .5) * .9);
+              float xing = smoothstep(.8, .87, gwN(vec2(q.y * .011, 44.))) * (.55 + .45 * gwN(vGW.xz * .3));
+              float drift = clamp(max(tongue, xing), 0., 1.) * sandW;
+              vec3 loose = vec3(.85, .75, .58) * (.95 + .08 * gwN(vGW.xz * 3.)) * (1. - .045 * (sin(dot(vGW.xz, vec2(1.7, .9)) * 3.2 + gwN(vGW.xz * .5) * 4.) * .5 + .5) * det);
+              col = mix(col, loose, drift * .92);
+              float rut = (1. - smoothstep(.07, .2, abs(abs(q.x - wan) - .85))) * (1. - drift) * sandW * det;
+              col *= 1. - .13 * rut;
+            }
             c = pow(col, vec3(2.2));
             if (bank) {
               // the embankment (user, 24 Nov): the trail's gravel spills over the crest and thins out in grains (how far

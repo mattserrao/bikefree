@@ -2653,6 +2653,14 @@ Context: on an Intel integrated GPU (100 % busy, resolution already at the gover
   - built pieces: the Blender kit `models/longvalley/desert.json` (`tools/blender/longvalley/desert.py`): the head, the temple, three tomb fronts, the colonnade's columns, drums and capitals, camels standing and couched, tents, the 40 m wreck; each site three meshes by distance (220 m / 900 m)
   - fog: the post pass's sea fog in the photo look (`post.js seaFog`, `profile.desertShore.seaFog`): low over the water, thinning ~20 m up and ~600 m inland, in drifting banks; the flat sheets over the road gone (the default look keeps only the offshore banks)
   - small: the Voie's flags limestone near and far (the trim sheet's paving cell had laid its grey over them); lower, pale race barriers
+- [x] **Pass 3** (v0.18.8, 10 Dec; Project doc `claude/long-valley-desert-pass3-plan.md`; owner: sky, sand and roads, oasis and camp, ruins and rock; birds and dust devils; a clear hot sky blended by position; thicker sea fog; no people):
+  - sky: `graph-world _desertSky` — the desert's weight where the camera is (eased over ~1 km of the outline, in steps of 0.1) takes the cloud cover to ~0.1, the cloud shadows off, a whiter haze, less shade fill and a warmer, harder grade (`DESERT_AIR`); a heat shimmer over far flats near the horizon (post.js `uShimmer`)
+  - sea fog thicker (0.009 /m), ~30 m deep with a torn top, off the land past ~400 m, a brighter white
+  - sand: reg (dark varnished gravel flats, pebbles near), pale wind streaks; the ways: sand tongues over the edges, drifts across, ruts; sand dusting the flags; verges in the ground's own sand
+  - ruins: Blender theatre, arch and colossus (`desert-city.json`); wall stubs and foundations across the city; the rock's beds thicken, thin and pinch out, with joints; the massif's foot red rock and scrub to ~600 m up; the mesas without their per-vertex speckle
+  - oasis: date groves, reeds and papyrus round the pool, a stepped stone edge on the temple's side, wet mud at the water, walled garden plots, a well with its sweep; palms clear of the water
+  - camp: paler tent edges, cushions, goods (`lv_dgoods`), a fire with its smoke and glow, a tether line
+  - life: kites circling over the mesas and the escarpment, doves round the palms, four dust devils on the flats
 - [ ] Open: the owner's look and performance test.
 
 ### Culling what's off screen (culling review 1–6) — branch `tree-depth-test` (every map) *(user, 4 Dec: "Review the non-screen-culled areas and propose action" → "Proceed")*

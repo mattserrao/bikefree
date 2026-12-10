@@ -63,7 +63,7 @@ export class GraphTileBuilder {
     const R = new Mesher(true), P = new Mesher(), W = new Mesher(), P_ = P;
     const col = (k) => new THREE.Color(COLORS[k] || COLORS.residential);
     const side = col('side'), deckC = col('deck'), rail = col('rail'), under = col('under');
-    const verge = new THREE.Color(this.profile.verge), ashV = new THREE.Color('#3a3634'), moorV = new THREE.Color('#6b6448'), sandV = new THREE.Color('#c9a26a'), snowV = new THREE.Color('#e6ebf1'), mtnV = new THREE.Color(this.profile.snow?.verge || '#7a8150'), gravelC = new THREE.Color('#a59b84'), walkC = new THREE.Color('#b4afa4'), curbC = new THREE.Color('#c3beb3'), walkSide = new THREE.Color('#9d988e');
+    const verge = new THREE.Color(this.profile.verge), ashV = new THREE.Color('#3a3634'), moorV = new THREE.Color('#6b6448'), sandV = new THREE.Color('#c8b08a'), snowV = new THREE.Color('#e6ebf1'), mtnV = new THREE.Color(this.profile.snow?.verge || '#7a8150'), gravelC = new THREE.Color('#a59b84'), walkC = new THREE.Color('#b4afa4'), curbC = new THREE.Color('#c3beb3'), walkSide = new THREE.Color('#9d988e');
     for (const { e, a, b } of t.pieces) {
       if (due()) yield;
       // (a hero area's singletrack has no ribbon of its own: its path is the area's floor worn through where the tires go
@@ -427,7 +427,7 @@ export class GraphTileBuilder {
     for (const [p, o, w] of [[p0, o0, w0], [p1, o1, w1]]) { const [x, z] = at(p, o, w * .6); const c = canalAt(x, z, 1); if (c && !c.creek) return false; }
     // the ground cover at the foot: woods (litter, roots) or open grass — the colour the slope's lower part takes
     const lc = this.city?.landAt?.(...at(p0, o0, w0 + 1));
-    const woods = lc === 2, cover = woods ? new THREE.Color('#54432e') : this.profile.ground === 'desert' ? new THREE.Color('#a8734c') : this.desertAt?.(p0[0], p0[2], 0) ? new THREE.Color('#c9a26a') : new THREE.Color('#5d7539');   // (desert: red sand, not grass; [9 Dec] Long Valley's north shore: its golden sand)
+    const woods = lc === 2, cover = woods ? new THREE.Color('#54432e') : this.profile.ground === 'desert' ? new THREE.Color('#a8734c') : this.desertAt?.(p0[0], p0[2], 0) ? new THREE.Color('#c8b08a') : new THREE.Color('#5d7539');   // (desert: red sand, not grass; [9 Dec] Long Valley's north shore: its golden sand)
     const RINGS = [0, .08, .2, .36, .55, .74, .9, 1];
     const ring = (p, o, w, g, f) => {
       // the profile: a smootherstep from the crest to the ground (convex at the top, concave at the foot)

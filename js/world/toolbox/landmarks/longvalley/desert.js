@@ -81,6 +81,112 @@ function sandMaterial(uTime, wind) {
 }
 
 /** Sea fog: a soft sheet at a height, its edges and holes by noise drifting in from the sea; the thicker the lower. */
+/** ([10 Dec, desert pass 3] the camp fire's smoke) Points rising from the fire, drifting downwind, growing and fading. */
+function smokeMaterial(uTime, wind) {
+  return new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, fog: true,
+    uniforms: { ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog), uTime, uWind: { value: new THREE.Vector2(wind.x, wind.z) } },
+    vertexShader: /* glsl */`
+      attribute vec2 aSeed; uniform float uTime; uniform vec2 uWind; varying float vA;
+      #include <fog_pars_vertex>
+      #include <logdepthbuf_pars_vertex>
+      void main() {
+        float t = fract(uTime / 9. + aSeed.x);
+        vec3 p = position + vec3(uWind.x * t * 9., t * 14. + sin(t * 6. + aSeed.y * 9.) * .6, uWind.y * t * 9.) + vec3(sin(aSeed.y * 40.), 0., cos(aSeed.y * 40.)) * t * 1.5;
+        vec4 mvPosition = modelViewMatrix * vec4(p, 1.);
+        gl_Position = projectionMatrix * mvPosition;
+        #include <logdepthbuf_vertex>
+        gl_PointSize = (1.2 + 5. * t) * 700. / max(-mvPosition.z, 1.);
+        vA = smoothstep(0., .08, t) * (1. - t) * .28 * (1. - smoothstep(300., 600., -mvPosition.z));
+        #include <fog_vertex>
+      }`,
+    fragmentShader: /* glsl */`
+      varying float vA;
+      #include <fog_pars_fragment>
+      #include <logdepthbuf_pars_fragment>
+      void main() {
+        #include <logdepthbuf_fragment>
+        vec2 q = gl_PointCoord * 2. - 1.; float r = dot(q, q); if (r > 1.) discard;
+        gl_FragColor = vec4(vec3(.78, .76, .73), vA * (1. - r));
+        #include <fog_fragment>
+      }`,
+  });
+}
+
+/** ([10 Dec, desert pass 3] the birds) Each bird a few triangles; aC: its circle's centre (x, y, z), aP: radius, angular
+ *  speed (rad/s, its sign the way round), phase, size. The wings flap now and then and the bird banks into the turn. */
+function birdMaterial(uTime) {
+  return new THREE.ShaderMaterial({
+    side: THREE.DoubleSide, fog: true,
+    uniforms: { ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog), uTime, uCol: { value: new THREE.Color('#2e2622') } },
+    vertexShader: /* glsl */`
+      attribute vec3 aC; attribute vec4 aP; uniform float uTime;
+      #include <fog_pars_vertex>
+      #include <logdepthbuf_pars_vertex>
+      void main() {
+        float a = aP.z + uTime * aP.y, s = sign(aP.y);
+        vec3 c = aC + vec3(cos(a) * aP.x, sin(uTime * .21 + aP.z * 3.) * 4., sin(a) * aP.x);
+        vec3 fw = normalize(vec3(-sin(a), 0., cos(a))) * s, rt = normalize(cross(fw, vec3(0., 1., 0.)));
+        float flap = sin(uTime * 7. + aP.z * 9.) * step(.75, fract(uTime * .07 + aP.z)) * .5;
+        vec3 p = position * aP.w;
+        float wing = abs(p.x);
+        p.y += wing * (flap + .12) - p.x * .35 * s;   // (the wings' dihedral and flap; the bank)
+        vec3 w = c + rt * p.x + vec3(0., p.y, 0.) + fw * p.z;
+        vec4 mvPosition = viewMatrix * vec4(w, 1.);
+        gl_Position = projectionMatrix * mvPosition;
+        #include <logdepthbuf_vertex>
+        #include <fog_vertex>
+      }`,
+    fragmentShader: /* glsl */`
+      uniform vec3 uCol;
+      #include <fog_pars_fragment>
+      #include <logdepthbuf_pars_fragment>
+      void main() {
+        #include <logdepthbuf_fragment>
+        gl_FragColor = vec4(uCol, 1.);
+        #include <fog_fragment>
+      }`,
+  });
+}
+
+/** ([10 Dec, desert pass 3] the dust devils) A tall open cone of swirling dust, wandering slowly about its spot (aC), a
+ *  few hundred metres high, fading in and out over its life. */
+function devilMaterial(uTime) {
+  return new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: true,
+    uniforms: { ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog), uTime },
+    vertexShader: /* glsl */`
+      attribute vec4 aC; uniform float uTime; varying vec2 vUv; varying float vLife;
+      #include <fog_pars_vertex>
+      #include <logdepthbuf_pars_vertex>
+      void main() {
+        vUv = uv;
+        float t = uTime * .02 + aC.w;
+        vec3 c = aC.xyz + vec3(sin(t * 1.3) * 160. + sin(t * 3.1) * 40., 0., cos(t * .9) * 160. + sin(t * 2.3) * 40.);
+        float sway = uv.y * uv.y * 18.;
+        vec3 p = position + vec3(sin(uTime * .4 + aC.w * 5.) * sway, 0., cos(uTime * .33 + aC.w * 3.) * sway);
+        vLife = smoothstep(0., .15, fract(t * .35)) * (1. - smoothstep(.6, .9, fract(t * .35)));
+        vec4 mvPosition = viewMatrix * vec4(c + p, 1.);
+        gl_Position = projectionMatrix * mvPosition;
+        #include <logdepthbuf_vertex>
+        #include <fog_vertex>
+      }`,
+    fragmentShader: /* glsl */`
+      uniform float uTime; varying vec2 vUv; varying float vLife;
+      #include <fog_pars_fragment>
+      #include <logdepthbuf_pars_fragment>
+      ${HASH_GLSL}
+      void main() {
+        #include <logdepthbuf_fragment>
+        vec2 q = vec2(vUv.x * 6. + vUv.y * 3. - uTime * .9, vUv.y * 9. - uTime * .6);
+        float n = vn2(q) * .6 + vn2(q * 2.3 + 4.) * .4;
+        float a = smoothstep(.3, .8, n) * smoothstep(0., .1, vUv.y) * (1. - smoothstep(.3, 1., vUv.y)) * .32 * vLife;
+        gl_FragColor = vec4(vec3(.74, .62, .46), a);
+        #include <fog_fragment>
+      }`,
+  });
+}
+
 function fogMaterial(uTime, density) {
   return new THREE.ShaderMaterial({
     uniforms: { uTime, uDen: { value: density } },
@@ -198,11 +304,11 @@ export function desertModels(ctx) {
       let x = c.x + lx * cy - lz * sy, z = c.z + lx * sy + lz * cy, y = g + yk * m.H;
       if (i === 0) y = H(x, z) - 3; else if (i < (low ? 4 : 6)) y = Math.max(y, (H(x, z) ?? g) + .4);
       let col;
-      if (i < (low ? 4 : 6)) col = tmp.copy(STRATA[2]).lerp(STRATA[1], .35 + .3 * hash(j * .37 + i)).multiplyScalar(.92 + .1 * hash(j + i * 7));
+      if (i < (low ? 4 : 6)) col = tmp.copy(STRATA[2]).lerp(STRATA[1], .35 + .3 * (.5 + .5 * Math.sin(a * 7 + sd))).multiplyScalar(.95 + .05 * Math.sin(a * 23 + i));   // ([10 Dec] smooth along the talus: no per-vertex speckle, which read as blocks near)
       else {
         const yy = yk * m.H + 1.6 * Math.sin(a * 3 + sd), sI = Math.floor(yy / 5.5 + sd) % STRATA.length;
         col = tmp.copy(STRATA[(sI + STRATA.length) % STRATA.length]).lerp(STRATA[(sI + 1 + STRATA.length) % STRATA.length], (yy / 5.5) % 1 * .5);
-        const notch = gully(a); col.multiplyScalar(1 + notch * 3.2 + .06 * (hash(j * 1.3 + i) - .5));   // (darker in the gullies)
+        const notch = gully(a); col.multiplyScalar(1 + notch * 3.2);   // (darker in the gullies; [10 Dec] no per-vertex speckle)
         if (yk > .97) col.lerp(STRATA[6], .45);
       }
       return [x, y, z, col.clone()];
@@ -282,6 +388,31 @@ export function desertModels(ctx) {
     clear(F.c.x, F.c.z, w * .7 + 4);
   }
 
+  /** ([10 Dec, desert pass 3] the Cité des Sables' ground plan) Wall stubs and foundations in the sand: rooms on a ~24 m
+   *  grid inside the city's outline, each two to four walls a few courses high, gaps where they fell, drifts against them. */
+  function cityStubs(poly) {
+    const P = poly.map(([a, o]) => local(a, o)), xs = P.map((q) => q.x), zs = P.map((q) => q.z);
+    const inside = (x, z) => { let r = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i].z > z) !== (P[j].z > z) && x < P[i].x + (z - P[i].z) * (P[j].x - P[i].x) / (P[j].z - P[i].z)) r = !r; return r; };
+    const CELL = 24;
+    for (let x = Math.min(...xs); x < Math.max(...xs); x += CELL) for (let z = Math.min(...zs); z < Math.max(...zs); z += CELL) {
+      const k = x * .013 + z * .029, cx = x + hash(k) * 6, cz = z + hash(k + 1) * 6;
+      if (hash(k + 2) > .5 || !inside(cx, cz) || !offWay(cx, cz, 14)) continue;
+      const w = 8 + hash(k + 3) * 7, d = 7 + hash(k + 4) * 6, yaw = .07 * (hash(k + 5) - .5), cy = Math.cos(yaw), sy = Math.sin(yaw), g = H(cx, cz); if (g == null) continue;
+      const walls = [[0, -d / 2, w, true], [0, d / 2, w, true], [-w / 2, 0, d, false], [w / 2, 0, d, false]];
+      walls.forEach(([ox, oz, L, alongX], j) => {
+        if (hash(k + 7 + j) < .3) return;
+        const n = Math.max(1, Math.round(L / 3.2));
+        for (let m = 0; m < n; m++) {
+          if (hash(k * 3 + j * 7 + m) < .2) continue;
+          const t = (m + .5) / n - .5, lx = ox + (alongX ? t * L : 0), lz = oz + (alongX ? 0 : t * L), px = cx + lx * cy - lz * sy, pz = cz + lx * sy + lz * cy;
+          const gh = H(px, pz) ?? g, h = .3 + 1.5 * hash(k + j * 11 + m * 3) * hash(k + 9 + m);
+          S.color(stone(k + j + m)); S.box(px, gh - .5, pz, alongX ? L / n - .15 : .75, h + .5, alongX ? .75 : L / n - .15, yaw);
+        }
+      });
+      if (hash(k + 12) < .5) { const gq = H(cx + w * .3, cz) ?? g; S.color('#d8b47c'); S.box(cx + w * .3, gq - 1.2, cz, 6 + hash(k) * 4, 1.6, 4 + hash(k + 1) * 3, yaw + .4); }   // (a drift banked against it)
+    }
+  }
+
   /** The Cité des Sables: the colonnade along the way's samples between two points, the arch over the way. */
   function colonnade(spec) {
     const e = edgeBy(spec.way); if (!e) return;
@@ -317,6 +448,7 @@ export function desertModels(ctx) {
     const F = makeFrame(c, { x: Math.sin(th), z: -Math.cos(th) });   // (u along the way)
     const e = (L.edges || []).find((x) => x.name === 'Voie des Colonnes'), hw = e ? wOf(e) / 2 : 4;
     const g = H(c.x, c.z) ?? 20, span = hw * 2 + 3, pierW = 4.2, hgt = 10.5, dep = 6;
+    if (putKit('lv_darch', place(c.x, g, c.z, kitYaw(F.u.x, F.u.z), span / 12), 'arch')) { clear(c.x, c.z, span); return; }   // ([10 Dec, desert pass 3] the kit's arch)
     for (const sd of [-1, 1]) {
       const q = F.at(0, sd * (span / 2 + pierW / 2));
       S.color(stone(sd + 3)); S.box(q.x, g - 1.2, q.z, pierW, hgt + 1.2, dep, F.yawU);
@@ -336,6 +468,7 @@ export function desertModels(ctx) {
   }
   function theatre(spec) {
     const c = local(spec.c[0], spec.c[1]), to = local(spec.toward[0], spec.toward[1]), F = frameTo(c, to), g0 = H(c.x, c.z) ?? 20, r0 = spec.r * .35;
+    if (putKit('lv_dtheatre', place(c.x, g0 - .2, c.z, kitYaw(F.u.x, F.u.z), spec.r / 42), 'theatre')) { clear(c.x, c.z, spec.r); return; }   // ([10 Dec, desert pass 3] the kit's theatre)
     // the tiers: a half ring of steps rising away from the stage, the sand drifted over the upper ones
     for (let r = 0; r < 14; r++) {
       const rad = r0 + r * 1.6, y = g0 - .6 + r * .62, n = Math.round(Math.PI * rad / 3.2);
@@ -429,6 +562,7 @@ export function desertModels(ctx) {
   /** A statue: a broken torso on its plinth, its head beside it. */
   function statue(p) {
     const c = local(p[0], p[1]), g = H(c.x, c.z) ?? 20;
+    if (putKit('lv_dstatue', place(c.x, g - .3, c.z, .4, 1.1))) { clear(c.x, c.z, 8); return; }   // ([10 Dec, desert pass 3] the kit's colossus)
     S.color('#c9a47a'); S.box(c.x, g - .5, c.z, 3.4, 2.8, 3.4, .4);
     S.color('#d6b387'); S.box(c.x, g + 2.3, c.z, 1.8, 3.1, 1.2, .4); S.box(c.x, g + 5.4, c.z, 2.4, .9, 1.3, .4);
     S.color('#cba67c'); S.box(c.x + 3, g - .3, c.z + 1.5, 1.2, 1.1, 1.2, 1.3);
@@ -646,7 +780,7 @@ export function desertModels(ctx) {
     const c = O(hw + 6.5, 0);
     S.color('#c9ad83'); S.box(c.x, p.y - 1.5, c.z, 11, 1.52, 30, yaw);
     for (const al of [-15.5, 15.5]) { const q = O(hw + 6.5, al); S.color('#c2a57b'); S.box(q.x, p.y - 1.5, q.z, 9, 1.4, 4, yaw + (al > 0 ? .25 : -.25) * sd); }
-    for (let k = -6; k <= 6; k++) { const q = O(hw + 12.4, k * 2.1), hh = .55 + .12 * hash(k + 3); S.color(stone(k + 5)); S.box(q.x, p.y - .2, q.z, .7, hh + .2, 2.08, yaw + (hash(k) - .5) * .08); }
+    for (let k = -6; k <= 6; k++) { const q = O(hw + 12.4, k * 2.1), hh = .55 + .12 * hash(k + 3); S.color(['#e2cda6', '#d8c19a', '#e8d6b2'][(k + 6) % 3]); /* ([10 Dec] pale limestone: it had read as a dark bar in its own shade) */ S.box(q.x, p.y - .2, q.z, .7, hh + .2, 2.08, yaw + (hash(k) - .5) * .08); }
     for (const al of [-5, 5]) { const q = O(hw + 10.2, al); S.color('#6e5740'); S.box(q.x, p.y + .42, q.z, .45, .06, 1.8, yaw); for (const e2 of [-.7, .7]) { const qq = O(hw + 10.2, al + e2); S.box(qq.x, p.y, qq.z, .38, .42, .1, yaw); } }
     { const q = O(hw + 3.2, -11); S.color('#5e4a38'); S.cylinder(q.x, p.y, q.z, .07, 1.5, 6); S.color('#e2d6bd'); S.box(q.x, p.y + 1.1, q.z, .08, .55, .8, yaw + Math.PI / 2); }
     clear(c.x, c.z, 18);
@@ -657,6 +791,57 @@ export function desertModels(ctx) {
   const scrubSpots = [];
   function scrubAt(list) { for (const [la, lo, s0] of list || []) { const q = local(la, lo), g = H(q.x, q.z); if (g != null && offWay(q.x, q.z, 3)) scrubSpots.push({ x: q.x, y: g, z: q.z, s: s0 }); } }
 
+  /** ([10 Dec, desert pass 3] the oasis's edge) Reeds and papyrus round the pool (instanced clumps), a stepped stone
+   *  edge on the temple's side, walled garden plots, a well with its sweep. */
+  const reedSpots = [], smokeSrc = [];
+  function oasisEdge(l) {
+    for (const [la, lo, s0, pap] of l.reeds || []) { const q = local(la, lo), g = H(q.x, q.z); if (g != null) reedSpots.push({ x: q.x, y: g - .1, z: q.z, s: s0, pap: !!pap }); }
+    // the stone edge: steps down to the water between two points per station (the water's edge, 12 % out)
+    const B = (l.basin || []).map(([a, o, ai, oi]) => ({ w: local(a, o), o: local(ai, oi) }));
+    for (let k = 0; k + 1 < B.length; k++) {
+      const a = B[k], b = B[k + 1], mx = (a.w.x + b.w.x) / 2, mz = (a.w.z + b.w.z) / 2, ox = (a.o.x + b.o.x) / 2 - mx, oz = (a.o.z + b.o.z) / 2 - mz, ol = Math.hypot(ox, oz) || 1;
+      const len = Math.hypot(b.w.x - a.w.x, b.w.z - a.w.z) + .2, yaw = Math.atan2(b.w.x - a.w.x, b.w.z - a.w.z), top = H(a.o.x, a.o.z) ?? 7;
+      for (let st = 0; st < 5; st++) { const f = st / 5, x = mx + ox / ol * (ol * f), z = mz + oz / ol * (ol * f), y = 4.6 + (top - 4.6) * (st + 1) / 5; S.color(st % 2 ? '#cdb08a' : '#c2a37b'); S.box(x, 3.8, z, len, y - 3.8, ol / 5 + .1, yaw); }
+    }
+    // the gardens: low mud walls round each plot, the crop inside in rows (green, a ripening one gold)
+    for (const [la, lo, deg, kind] of l.plots || []) {
+      const c = local(la, lo), yaw = deg * Math.PI / 180, cy = Math.cos(yaw), sy = Math.sin(yaw), g = H(c.x, c.z); if (g == null) continue;
+      const P = (u, v) => ({ x: c.x + u * cy - v * sy, z: c.z + u * sy + v * cy }), half = 7.2;
+      for (const [u, v, alongU] of [[0, -half, true], [0, half, true], [-half, 0, false], [half, 0, false]]) { const q = P(u, v); S.color('#9c7f5c'); S.box(q.x, (H(q.x, q.z) ?? g) - .3, q.z, alongU ? .6 : 14.4, .85, alongU ? 14.4 : .6, yaw + Math.PI / 2); }
+      const cropC = ['#5f7a33', '#6f8a3a', '#b4a046'][kind % 3];
+      for (let r = 0; r < 9; r++) { const q = P(-6 + r * 1.5, 0); S.color(cropC); S.box(q.x, (H(q.x, q.z) ?? g) - .1, q.z, .7, .45 + .2 * hash(r + kind), 12.6, yaw + Math.PI / 2); }
+      clear(c.x, c.z, 11);
+    }
+    // the well: its stone ring, the sweep (a post, the long pole on its pivot, the counterweight, the bucket on its rope)
+    if (l.well) {
+      const c = local(l.well[0], l.well[1]), g = H(c.x, c.z) ?? 6;
+      S.color('#b89a72'); S.cylinder(c.x, g - .3, c.z, 1.3, 1.1, 12, 1.25); S.color('#2a2420'); S.cylinder(c.x, g + .75, c.z, .95, .06, 12, .95);
+      const px = c.x + 2.4, pz = c.z; S.color('#5e4a38'); S.cylinder(px, g - .2, pz, .14, 3.4, 6, .12);
+      const a = V(px - 4.2, g + 4.6, pz), b = V(px + 2.6, g + 1.6, pz); S.beam(a, b, .12, .12);
+      S.color('#8a7a66'); S.box(b.x, b.y - .5, b.z, .7, .6, .7);
+      S.color('#c8b48c'); S.beam(a, V(c.x, g + 1.8, c.z), .03, .03); S.color('#6e5740'); S.cylinder(c.x, g + 1.4, c.z, .2, .4, 8, .25);
+      clear(c.x, c.z, 5);
+    }
+  }
+  function campLife(l) {
+    if (l.fire) {
+      const c = local(l.fire[0], l.fire[1]), g = H(c.x, c.z) ?? 6;
+      for (let k = 0; k < 9; k++) { const a = k / 9 * TAU; S.color(k % 2 ? '#6a5f52' : '#7d7062'); S.box(c.x + Math.cos(a) * .75, g - .1, c.z + Math.sin(a) * .75, .32, .28, .28, a); }
+      S.color('#3a2a1e'); for (let k = 0; k < 3; k++) { const a = k * 2.1; S.beam(V(c.x - Math.cos(a) * .55, g + .08, c.z - Math.sin(a) * .55), V(c.x + Math.cos(a) * .55, g + .25, c.z + Math.sin(a) * .55), .12, .12); }
+      S.color('#2a2420'); S.cylinder(c.x, g - .02, c.z, .55, .05, 10, .55);
+      glows.push({ x: c.x, y: g + .5, z: c.z, size: 2.2, color: '#ff8a3a' });
+      for (let k = 0; k < 40; k++) smokeSrc.push([c.x + (rand() - .5) * .4, g + .4, c.z + (rand() - .5) * .4, rand(), rand()]);
+      clear(c.x, c.z, 4);
+    }
+    for (const [la, lo, deg] of l.goods || []) { const q = local(la, lo), g = H(q.x, q.z); if (g != null && offWay(q.x, q.z, 3)) putKit('lv_dgoods', place(q.x, g - .05, q.z, deg * Math.PI / 180)); }
+    if (l.tether?.length === 2) {
+      const [a, b] = l.tether.map(([la, lo]) => local(la, lo)), ga = H(a.x, a.z) ?? 6, gb = H(b.x, b.z) ?? 6;
+      S.color('#5e4a38'); S.cylinder(a.x, ga - .2, a.z, .06, 1.2, 5, .05); S.cylinder(b.x, gb - .2, b.z, .06, 1.2, 5, .05);
+      S.color('#c8b48c'); S.beam(V(a.x, ga + .9, a.z), V(b.x, gb + .9, b.z), .03, .03);
+    }
+  }
+
+  const flyers = [], devils = [];
   const models = {
     lv_desert(l) {
       setTrim(S, null);
@@ -671,6 +856,7 @@ export function desertModels(ctx) {
         if (l.ruinTemple) ruinTemple(l.ruinTemple);
         for (const [la, lo, deg] of l.drums || []) { const q = local(la, lo); if (offWay(q.x, q.z, 4)) drum(q.x, q.z, deg * Math.PI / 180, 2 + hash(la * 1e4) * 2.5, .8, Math.round(deg)); }
         if (l.statue) statue(l.statue);
+        if (l.city) cityStubs(l.city);
       });
       count('temple', () => { if (l.temple) temple(l.temple); (l.obelisks || []).forEach(([la, lo], k) => { const q = local(la, lo); obelisk(q.x, q.z, k < 2 ? 15 : 21, k); }); });
       count('head', () => { if (l.head) head(l.head); });
@@ -679,6 +865,11 @@ export function desertModels(ctx) {
         (l.camels || []).forEach(([la, lo, deg, kn], k) => { const q = local(la, lo); camel(q.x, q.z, deg * Math.PI / 180, !!kn, k); });
       });
       count('wreck', () => { if (l.wreck) wreck(l.wreck); });
+      count('oasis edge', () => oasisEdge(l));
+      for (const [la, lo, h, r] of l.birds || []) { const q = local(la, lo); flyers.push([q.x, (H(q.x, q.z) ?? 30) + h, q.z, r, (hash(q.x) < .5 ? -1 : 1) * (6 / r + .02), hash(q.z) * TAU, 1.7]); }
+      for (const [la, lo, h, r] of l.doves || []) { const q = local(la, lo); flyers.push([q.x, (H(q.x, q.z) ?? 6) + h, q.z, r, (hash(q.z * 3) < .5 ? -1 : 1) * (9 / r + .1), hash(q.x * 3) * TAU, .45]); }
+      for (const [la, lo] of l.devils || []) { const q = local(la, lo); devils.push([q.x, H(q.x, q.z) ?? 20, q.z, hash(q.x + q.z) * 50]); }
+      count('camp life', () => campLife(l));
       count('lookouts', () => (l.lookouts || []).forEach(lookout));
       if (l.seaCliff) { try { seaCliff(l.seaCliff); } catch (err) { console.warn(`Désert sand cliff: ${err.message}`); } }
       scrubAt(l.scrub);
@@ -736,6 +927,48 @@ export function desertModels(ctx) {
           });
           im.computeBoundingSphere(); host.group.add(im); tris['palms'] = palmSpots.length;
         }
+      }
+      if (reedSpots.length) {
+        // a clump: nine thin blades leaning out, papyrus with a tuft on top (its own instance colour), drawn both sides
+        const P = [], N = [];
+        for (let k = 0; k < 9; k++) {
+          const a = k / 9 * TAU + hash(k) * .5, lean = .12 + .1 * hash(k + 3), h = 1.4 + hash(k + 5) * 1.2, r = .12 + .1 * hash(k + 7);
+          const bx = Math.cos(a) * r, bz = Math.sin(a) * r, tx = Math.cos(a) * (r + lean * h), tz = Math.sin(a) * (r + lean * h), wx = -Math.sin(a) * .035, wz = Math.cos(a) * .035;
+          P.push(bx - wx, 0, bz - wz, bx + wx, 0, bz + wz, tx, h, tz); N.push(Math.cos(a) * .3, .95, Math.sin(a) * .3, Math.cos(a) * .3, .95, Math.sin(a) * .3, Math.cos(a) * .3, .95, Math.sin(a) * .3);
+        }
+        const g0 = new THREE.BufferGeometry(); g0.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g0.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
+        const mat = host.own(litMaterial({ side: THREE.DoubleSide }, 'foliage'));
+        const im = new THREE.InstancedMesh(host.own(g0), mat, reedSpots.length); im.name = 'Oasis reeds';
+        const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), pos = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), col = new THREE.Color();
+        reedSpots.forEach((p, i) => { q.setFromAxisAngle(up, hash(p.x * .7 + p.z) * TAU); m4.compose(pos.set(p.x, p.y, p.z), q, sc.set(p.s * 1.3, p.s * (p.pap ? 1.6 : 1.1), p.s * 1.3)); im.setMatrixAt(i, m4); im.setColorAt(i, col.set(p.pap ? '#5d7a2e' : hash(p.x) < .4 ? '#8e8a4a' : '#6f8436')); });
+        im.computeBoundingSphere(); host.group.add(im);
+        (host.distanceLods ||= []).push({ x: im.boundingSphere.center.x, z: im.boundingSphere.center.z, r: im.boundingSphere.radius, bands: [[im, 0, 900]] });
+        tris['reeds'] = reedSpots.length * 9;
+      }
+      if (flyers.length) {
+        // one bird: a body and two swept wings (x across, z forward), a metre-scale shape scaled by aP.w
+        const shape = [[0, 0, .6, -.12, 0, -.5, .12, 0, -.5], [0, 0, .25, -1.6, 0, -.25, 0, 0, -.15], [0, 0, .25, 1.6, 0, -.25, 0, 0, -.15], [0, 0, -.45, -.25, 0, -.85, .25, 0, -.85]];
+        const n = flyers.length * 12, P = new Float32Array(n * 3), AC = new Float32Array(n * 3), AP = new Float32Array(n * 4);
+        flyers.forEach((f, i) => { for (let v = 0; v < 12; v++) { const t = shape[v / 3 | 0], o = (v % 3) * 3, k = i * 12 + v; P.set([t[o], t[o + 1], t[o + 2]], k * 3); AC.set(f.slice(0, 3), k * 3); AP.set(f.slice(3, 7), k * 4); } });
+        const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('aC', new THREE.BufferAttribute(AC, 3)); g.setAttribute('aP', new THREE.BufferAttribute(AP, 4));
+        g.boundingSphere = new THREE.Sphere(new THREE.Vector3(...flyers[0].slice(0, 3)), 1e5);
+        const m = new THREE.Mesh(host.own(g), host.own(birdMaterial(uTime))); m.name = 'Desert birds'; m.frustumCulled = false; host.group.add(m); tris['birds'] = n / 3;
+      }
+      if (devils.length) {
+        const cone = new THREE.CylinderGeometry(48, 7, 200, 18, 6, true); cone.translate(0, 100, 0);
+        const parts = devils.map((d) => { const c = cone.clone(); const a = new Float32Array(c.attributes.position.count * 4); for (let i = 0; i < a.length; i += 4) a.set(d, i); c.setAttribute('aC', new THREE.BufferAttribute(a, 4)); return c; });
+        let P = [], U = [], A = [], I = [], base = 0;
+        for (const c of parts) { P.push(...c.attributes.position.array); U.push(...c.attributes.uv.array); A.push(...c.attributes.aC.array); I.push(...Array.from(c.index.array, (x) => x + base)); base += c.attributes.position.count; c.dispose(); }
+        cone.dispose();
+        const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setAttribute('aC', new THREE.Float32BufferAttribute(A, 4)); g.setIndex(I);
+        const m = new THREE.Mesh(host.own(g), host.own(devilMaterial(uTime))); m.name = 'Dust devils'; m.frustumCulled = false; m.renderOrder = 4; host.group.add(m); tris['dust devils'] = I.length / 3;
+      }
+      if (smokeSrc.length) {
+        const g = new THREE.BufferGeometry(), P = new Float32Array(smokeSrc.length * 3), A = new Float32Array(smokeSrc.length * 2);
+        smokeSrc.forEach((s0, k) => { P.set(s0.slice(0, 3), k * 3); A.set(s0.slice(3, 5), k * 2); });
+        g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('aSeed', new THREE.BufferAttribute(A, 2));
+        g.computeBoundingSphere(); g.boundingSphere.radius += 40;
+        const m = new THREE.Points(host.own(g), host.own(smokeMaterial(uTime, windV))); m.name = 'Camp smoke'; m.renderOrder = 3; host.group.add(m);
       }
       if (scrubSpots.length) {
         const g0 = new THREE.IcosahedronGeometry(1, 0); const pa = g0.attributes.position;

@@ -79,6 +79,7 @@ def placements(road, ll, offset_line, LY):
     spec['ruinTemple'] = {'c': ll(1330, 8600), 'toward': ll(1300, 8740), 'w': 16, 'l': 30}
     spec['drums'] = [ll(1280 + 55 * _h(k), 8640 + 60 * _h(k * 2)) + [round(_h(k * 5) * 180, 1)] for k in range(10)]
     spec['statue'] = ll(1720, 8590)
+    spec['city'] = [ll(*q) for q in DS.CITY]   # ([10 Dec, desert pass 3] the city's ground plan: wall stubs and foundations in the sand
 
     # ---- the Temple d'Ammara: on the pool's west bank, facing the circuit (its finish line before its steps)
     spec['temple'] = {'c': ll(*DS.TEMPLE), 'toward': ll(*DS.T[:2]), 'w': 22, 'l': 38}
@@ -96,14 +97,46 @@ def placements(road, ll, offset_line, LY):
     (ox, oy), a, b, ang = DS.OASIS['c'], DS.OASIS['a'], DS.OASIS['b'], DS.OASIS['ang']
     palms = []
     for k in range(46):
-        t = k / 46 * 2 * math.pi + .1 * _h(k); r = 1.22 + .5 * _h(k * 3)
+        t = k / 46 * 2 * math.pi + .1 * _h(k); r = 1.45 + .5 * _h(k * 3)   # ([10 Dec] clear of the water's edge: the ground's 24 m grid widens the pool a little)
         u, v = a * r * math.cos(t), b * r * math.sin(t)
         x, y = ox + u * math.cos(ang) - v * math.sin(ang), oy + u * math.sin(ang) + v * math.cos(ang)
         if clear(x, y, 9) and math.dist((x, y), DS.TEMPLE) > 30: palms.append(ll(x, y) + [round(9 + 9 * _h(k * 7), 1)])
     for k in range(40):
         x, y = ox + (_h(k * 11) - .5) * 360, oy + 120 + _h(k * 13) * 170
         if clear(x, y, 9) and math.dist((x, y), DS.TEMPLE) > 30: palms.append(ll(x, y) + [round(8 + 10 * _h(k * 5), 1)])
+    # ([10 Dec, desert pass 3] date groves: three stands of mixed heights east and north of the pool, among the gardens)
+    for gx, gy, n_ in ((2640, 7600, 30), (2330, 7650, 26), (2700, 7380, 18)):
+        for k in range(n_):
+            x, y = gx + (_h(k * 3.1 + gx) - .5) * 150, gy + (_h(k * 4.7 + gy) - .5) * 110
+            if clear(x, y, 9) and math.dist((x, y), DS.TEMPLE) > 30 and DS._ell(x, y, (ox, oy), a * 1.05, b * 1.05, ang) > 1: palms.append(ll(x, y) + [round(5 + 13 * _h(k * 7.3 + gy) ** .8, 1)])
     spec['palms'] = palms
+
+    # ---- ([10 Dec, desert pass 3] the pool's edge: reeds and papyrus round it, a stepped stone edge on the temple's side;
+    # the gardens — walled plots — and a well with its sweep)
+    pr = lambda t, r: (ox + a * r * math.cos(t) * math.cos(ang) - b * r * math.sin(t) * math.sin(ang), oy + a * r * math.cos(t) * math.sin(ang) + b * r * math.sin(t) * math.cos(ang))
+    tdir = math.atan2(DS.TEMPLE[1] - oy, DS.TEMPLE[0] - ox)
+    reeds = []
+    for k in range(300):
+        t = k / 300 * 2 * math.pi + .02 * _h(k)
+        x, y = pr(t, .93 + .16 * _h(k * 1.9))
+        if abs((math.atan2(y - oy, x - ox) - tdir + math.pi) % (2 * math.pi) - math.pi) < .45: continue   # (none before the stone edge)
+        if clear(x, y, 6): reeds.append(ll(x, y) + [round(.7 + .7 * _h(k * 2.3), 2), 1 if _h(k * 5.1) < .3 else 0])
+    spec['reeds'] = reeds
+    basin = []
+    for k in range(13):
+        t = tdir + (k - 6) * .055
+        # (the ellipse's parameter nearest that bearing)
+        best = min(range(720), key=lambda m: abs((math.atan2(pr(m / 720 * 2 * math.pi, 1)[1] - oy, pr(m / 720 * 2 * math.pi, 1)[0] - ox) - t + math.pi) % (2 * math.pi) - math.pi))
+        tt = best / 720 * 2 * math.pi
+        basin.append(ll(*pr(tt, 1.0)) + ll(*pr(tt, 1.12)))
+    spec['basin'] = basin
+    plots = []
+    for i in range(3):
+        for j in range(3):
+            x, y = 2600 + i * 17, 7420 + j * 17
+            if clear(x, y, 14): plots.append(ll(x, y) + [round(math.degrees(ang) * .3, 1), int(_h(i * 3 + j) * 3)])
+    spec['plots'] = plots
+    spec['well'] = ll(2585, 7395)
 
     # ---- the caravans: a camp of tents by the water, camels standing and kneeling there and resting along the trails
     camp = (2560.0, 7270.0)
@@ -115,6 +148,10 @@ def placements(road, ll, offset_line, LY):
         for k in range(4):
             o = 14 + 4 * k; camels.append(ll(x + dy / L * o + dx / L * (k - 1.5) * 4, y - dx / L * o + dy / L * (k - 1.5) * 4) + [round(math.degrees(math.atan2(dx, dy)) + 90 * (k % 2), 1), 1 if k == 3 else 0])
     spec['camels'] = camels
+    # ([10 Dec, desert pass 3] the camp's fire (smoke by day, its glow at night), its goods before the tents, a tether line)
+    spec['fire'] = ll(camp[0] + 4, camp[1] - 6)
+    spec['goods'] = [ll(camp[0] + 40 * math.cos(k * 1.3) + 5 * math.cos(k * 1.3 + 1.2), camp[1] + 26 * math.sin(k * 1.3) + 5 * math.sin(k * 1.3 + 1.2)) + [round(k * 47 % 360, 1)] for k in range(5)]
+    spec['tether'] = [ll(camp[0] - 30, camp[1] - 38), ll(camp[0] + 25, camp[1] - 44)]
 
     # ---- the shipwreck on the beach (its bow to the dunes)
     spec['wreck'] = {'c': ll(*DS.WRECK), 'yawDeg': 18}   # ([10 Dec] along the beach, under the lookout)
@@ -169,6 +206,21 @@ def placements(road, ll, offset_line, LY):
     order = sorted(range(len(js)), key=lambda k: _h(k * 1.7))[:160]
     spec['spouts'] = [ll(float(XX[js[k], is_[k]]), float(YY[js[k], is_[k]])) + [round(float(Hd[js[k], is_[k]]), 1)] for k in order]
     spec['windDeg'] = 20
+
+    # ---- ([10 Dec, desert pass 3] life: kites circling on the thermals over the mesas and the escarpment, doves round the
+    # oasis's palms; dust devils wandering on the flats well away from the trails)
+    birds = []
+    for k, (mx, my, ha, hb, mh, yaw, _) in enumerate(DS.MESAS):
+        for j in range(2): birds.append(ll(mx + (_h(k * 5 + j) - .5) * 200, my + (_h(k * 7 + j) - .5) * 200) + [round(mh + 60 + 50 * _h(k + j * 3), 1), round(50 + 60 * _h(k * 3 + j), 1)])
+    for f in (.3, .6, .85): x, y = _esc_pt(f, DS.ESC_D[1]); birds.append(ll(x, y) + [round(DS.ESC_H + 90, 1), 80.0])
+    spec['birds'] = birds
+    spec['doves'] = [ll(ox + (_h(k * 2.2) - .5) * 260, oy + (_h(k * 3.3) - .5) * 200) + [round(14 + 10 * _h(k), 1), round(12 + 18 * _h(k * 1.7), 1)] for k in range(10)]
+    devils = []
+    for k in range(40):
+        x, y = 600 + _h(k * 9.1) * 3200, 4600 + _h(k * 6.7) * 4600
+        if DS.weight(x, y) > .9 and clear(x, y, 260) and DS._ell(x, y, DS.OASIS['c'], 430, 330, DS.OASIS['ang']) > 1.4: devils.append(ll(x, y))
+        if len(devils) >= 4: break
+    spec['devils'] = devils
 
     # ---- the sea fog: banks offshore along the coast, patches drifting in over Route des Dunes
     fog = []

@@ -153,16 +153,21 @@ const SANDS_GLSL = `
           inD *= 1. - smoothstep(150., 210., vGW.y) * smoothstep(700., 1100., abs(vGW.x - uDesF.z));
           // ([10 Dec look plan 5] beyond the outline on the east side, the massif's foot: its steep faces the same banded red
           //  rock, its gentler slopes dry scrub, fading out ~780 m out and above ~300 m — not a smooth grey wall behind the sand)
-          float rimW = (1. - inD) * smoothstep(-780., -60., dIn) * smoothstep(1500., 2200., abs(vGW.x - uDesF.z)) * (1. - smoothstep(260., 360., vGW.y));
+          float rimW = (1. - inD) * smoothstep(-780., -60., dIn) * smoothstep(1500., 2200., abs(vGW.x - uDesF.z)) * (1. - smoothstep(520., 680., vGW.y));
           if (rimW > 0.) {
             vec3 fr = normalize(cross(dFdx(vGW), dFdy(vGW))); if (fr.y < 0.) fr = -fr;
             float sl = 1. - fr.y, m3 = gwN(vGW.xz * .21 + 7.);
             float yr = vGW.y + (gwN(vGW.xz * .02) - .5) * 14. + (gwN(vGW.xz * .004 + 9.) - .5) * 30.;
-            float b1 = sin(yr * .55) * .5 + .5, b2 = sin(yr * 2.1 + 1.3) * .5 + .5;
+            float th = .7 + .6 * gwN(vGW.xz * .003 + 13.);   // ([10 Dec, desert pass 3] beds thickening, thinning, pinching out)
+            float b1 = sin(yr * .55 * th) * .5 + .5, b2 = sin(yr * 2.1 / th + 1.3) * .5 + .5;
+            b1 = mix(b1, .5, smoothstep(.62, .8, gwN(vec2(vGW.y * .05, dot(vGW.xz, vec2(.004, .003))) + 5.)) * .7);
             vec3 rk = mix(vec3(.56, .29, .18), vec3(.82, .66, .5), smoothstep(.3, .8, b1) * (.6 + .4 * m3));
             rk = mix(rk, vec3(.66, .4, .25), smoothstep(.6, .9, b2) * .5) * (.86 + .14 * b2);
             vec3 dr = mix(vec3(.6, .54, .39), vec3(.49, .48, .33), smoothstep(.35, .7, gwN(vGW.xz * .05 + 3.))) * (.9 + .2 * m3);
             float rkW = smoothstep(.1, .3, sl + (gwN(vGW.xz * .017 + 4.) - .5) * .1);
+            // (vertical joints and talus streaks down the faces)
+            float jn = gwN(vec2(dot(vGW.xz, vec2(.7, .7)) * .12, vGW.y * .02) + 3.), jt = (1. - smoothstep(.0, .05, abs(jn - .5))) * .35 + smoothstep(.65, .85, gwN(vec2(dot(vGW.xz, vec2(.7, -.7)) * .06, vGW.y * .008))) * .18;
+            rk *= 1. - jt;
             diffuseColor.rgb = mix(diffuseColor.rgb, pow(mix(dr, rk, rkW), vec3(2.2)), rimW * mix(.75, .95, rkW));
           }
           if (inD > 0.) {
@@ -192,6 +197,17 @@ const SANDS_GLSL = `
             float band = smoothstep(.35, .65, sin(dot(vGW.xz, vec2(.0021, .0047)) + n1 * 3.) * .5 + .5);   // (the shore's bands)
             float redW = clamp(smoothstep(650., 180., shoreD) * (.45 + .4 * band) + smoothstep(.7, .85, n1) * .2, 0., .8);
             sand = mix(sand, red, redW);
+            // ([10 Dec, desert pass 3] the reg: flats of dark, wind-varnished gravel here and there inland, its pebbles near
+            //  the camera; and pale wind streaks, long tails along the wind)
+            float flatW = 1. - smoothstep(.04, .12, slope);
+            float regW = smoothstep(.6, .72, gwN(vGW.xz * .0017 + 51.)) * flatW * (1. - redW) * smoothstep(400., 900., shoreD) * (1. - rl.a);
+            vec3 reg = mix(vec3(.52, .42, .32), vec3(.6, .5, .38), n3);
+            #ifndef LOWQ
+            if (regW > 0. && cam < 70.) { vec2 pc = floor(vGW.xz * 6.); reg = mix(reg, vec3(.3, .23, .17) * (.8 + .4 * gwH(pc + 7.)), step(.55, gwH(pc + 3.)) * .6 * (1. - smoothstep(30., 70., cam))); }
+            #endif
+            sand = mix(sand, reg, regW * .85);
+            float streak = gwN(vec2(dot(vGW.xz, wd) * .0035, dot(vGW.xz, across) * .045) + 61.);
+            sand = mix(sand, pale * 1.02, smoothstep(.62, .8, streak) * .3 * flatW * (1. - regW));
             // the slip faces: smoother, a touch darker; the brinks a little lighter (the relief's crest, A)
             sand *= 1. - .08 * lee * smoothstep(.12, .35, slope);
             sand *= 1. + .07 * rl.a * (1. - smoothstep(200., 900., cam));
@@ -206,7 +222,7 @@ const SANDS_GLSL = `
               float warp = gwN(vGW.xz * .07) * 6. + gwN(vGW.xz * .31 + 5.) * 1.4;
               float p1 = dot(vGW.xz, ax) * 5.24 + warp, p2 = dot(vGW.xz, ax) * 17.95 + warp * 2.1 + gwN(vGW.xz * 1.1) * 2.;
               float aa1 = 1. - clamp(fwidth(p1) * .4, 0., 1.), aa2 = (1. - clamp(fwidth(p2) * .4, 0., 1.)) * (1. - smoothstep(10., 28., cam));
-              float st = (.45 + .55 * smoothstep(.3, .7, gwN(vGW.xz * .045 + 19.))) * rN * (1. - lee * .9) * (1. - smoothstep(.25, .4, slope));
+              float st = (.45 + .55 * smoothstep(.3, .7, gwN(vGW.xz * .045 + 19.))) * rN * (1. - lee * .9) * (1. - smoothstep(.25, .4, slope)) * (1. - regW);
               // (an asymmetric ripple: a gentle stoss, a steeper lee — the derivative of sin(p) + .3 sin(2p))
               float d1 = (cos(p1) + .6 * cos(2. * p1)) * aa1 * .085, d2 = (cos(p2) + .6 * cos(2. * p2)) * aa2 * .05;
               bfDesG -= vec3(ax.x, 0., ax.y) * (d1 + d2) * st * inD;
@@ -217,10 +233,14 @@ const SANDS_GLSL = `
             sand = mix(sand, sand * vec3(.62, .58, .55), smoothstep(2.2, .7, vGW.y) * smoothstep(-.5, .4, vGW.y));
             // the steep faces: bare sandstone in bands (red and cream layers wandering a little in height)
             float yb = vGW.y + (gwN(vGW.xz * .02) - .5) * 12. + (gwN(vGW.xz * .004 + 9.) - .5) * 24.;
-            float bnd = sin(yb * .55) * .5 + .5, band2 = sin(yb * 2.1 + 1.3) * .5 + .5;
+            float thk = .7 + .6 * gwN(vGW.xz * .003 + 13.);   // ([10 Dec, desert pass 3] beds thickening, thinning, pinching out)
+            float bnd = sin(yb * .55 * thk) * .5 + .5, band2 = sin(yb * 2.1 / thk + 1.3) * .5 + .5;
+            bnd = mix(bnd, .5, smoothstep(.62, .8, gwN(vec2(vGW.y * .05, dot(vGW.xz, vec2(.004, .003))) + 5.)) * .7);
             vec3 rock = mix(vec3(.56, .29, .18), vec3(.84, .68, .5), smoothstep(.3, .8, bnd) * (.6 + .4 * n3));
             rock = mix(rock, vec3(.66, .4, .25), smoothstep(.6, .9, band2) * .5);
             rock *= .86 + .14 * band2;
+            float jnt = gwN(vec2(dot(vGW.xz, vec2(.7, .7)) * .12, vGW.y * .02) + 3.);
+            rock *= 1. - (1. - smoothstep(.0, .05, abs(jnt - .5))) * .3 - smoothstep(.65, .85, gwN(vec2(dot(vGW.xz, vec2(.7, -.7)) * .06, vGW.y * .008))) * .15;   // (joints, talus streaks)
             float rockW = smoothstep(.4, .58, slope + (n2 - .5) * .12);
             // ([10 Dec] the desert's rim: the hills it meets read as banded red rock where they rise, not as smooth sand walls)
             rockW = max(rockW, smoothstep(.08, .24, slope + (n2 - .5) * .08) * (1. - smoothstep(.45, .9, inD)));
@@ -241,6 +261,12 @@ const SANDS_GLSL = `
             diffuseColor.rgb = mix(diffuseColor.rgb, pow(dry, vec3(2.2)), smoothstep(0., 90., dIn) * (1. - oas) * (1. - inD));
             diffuseColor.rgb = mix(diffuseColor.rgb, col, inD);
             bfPbrW *= 1. - inD;
+          }
+          // ([10 Dec, desert pass 3] the oasis's pool: dark wet mud a hand's breadth above the water, greener just above)
+          if (oas > 0.) {
+            float wet = smoothstep(uDesLv + 1.1, uDesLv + .15, vGW.y) * oas;
+            diffuseColor.rgb = mix(diffuseColor.rgb, pow(vec3(.33, .29, .21) * (.9 + .2 * gwN(vGW.xz * .7)), vec3(2.2)), wet * .85);
+            diffuseColor.rgb *= mix(vec3(1.), vec3(.86, 1.06, .82), smoothstep(uDesLv + 3., uDesLv + 1.1, vGW.y) * (1. - wet) * oas * .7);
           }
         }
 `;
@@ -430,7 +456,7 @@ export function groundMaterial(low = false, rural = false, soft = false, desert 
   if (snow) { U.uSnow = { value: new THREE.Vector4(snow.lineM, snow.fullM, snow.rockM, 0) }; U.uSnowBox = { value: new THREE.Vector4(...snow.box) }; }
   if (moor) { U.uMoor = { value: new THREE.Vector4(...moor.c, ...moor.ab) }; U.uMoorAx = { value: new THREE.Vector4(...moor.ax) }; }
   if (sands) { U.uDesP = { value: sands.poly.map(([x, z]) => new THREE.Vector2(x, z)).concat(Array.from({ length: Math.max(0, 14 - sands.poly.length) }, () => new THREE.Vector2())) }; U.uDesN = { value: Math.min(14, sands.poly.length) }; U.uDesBox = { value: new THREE.Vector4(...sands.box) }; U.uDesF = { value: new THREE.Vector4(sands.feather, sands.wind, ...sands.coast) }; U.uDesO = { value: new THREE.Vector4(...sands.oasis) }; }
-  if (sands) { U.uDesRel = { value: blank }; U.uDesRelOn = { value: 0 }; U.uDesRB = { value: new THREE.Vector4(0, 0, 1, 1) }; U.uDesRS = { value: 1 }; }   // ([10 Dec] the relief texture: graph-world.js loads it)
+  if (sands) { U.uDesLv = { value: sands.poolLevel ?? -100 }; U.uDesRel = { value: blank }; U.uDesRelOn = { value: 0 }; U.uDesRB = { value: new THREE.Vector4(0, 0, 1, 1) }; U.uDesRS = { value: 1 }; }   // ([10 Dec] the relief texture: graph-world.js loads it)
   if (volc) { U.uLavaPulse = LAVA.pulse; U.uVolc = { value: new THREE.Vector4(...volc.c, ...volc.ab) }; U.uVolcAx = { value: new THREE.Vector4(...volc.ax) }; U.uCone = { value: new THREE.Vector4(...volc.cone) }; }
   // ([sky and atmosphere, 8 Dec] ?look=photo: where the map's trees stand — a coverage map the world keeps from its tree
   //  engine (graph-world.js _forestMap) — for the far canopy painted into the ground where the far tree cards thin out)
@@ -443,7 +469,7 @@ export function groundMaterial(low = false, rural = false, soft = false, desert 
     shader.vertexShader = patch(shader.vertexShader, ['#include <common>', 'attribute float aLandW; attribute float aTread; varying float vLandW; varying vec3 vGW; varying float vTread;'],
       ['#include <begin_vertex>', 'vLandW = aLandW; vTread = aTread; vGW = (modelMatrix * vec4(transformed, 1.)).xyz;']);
     if (m.defines.SNOW !== undefined) shader.vertexShader = patch(shader.vertexShader, ['#include <common>', 'varying vec3 vSnN;'], ['#include <begin_vertex>', 'vSnN = normalize(mat3(modelMatrix) * objectNormal);']);
-    shader.fragmentShader = patch(shader.fragmentShader, ['#include <common>', 'uniform sampler2D uLand; uniform vec4 uLandBox; uniform float uLandOn; uniform float uCloudT; uniform vec4 uRoots[24]; uniform float uRootN; varying float vLandW;' + (m.defines.SNOW !== undefined ? ' uniform vec4 uSnow, uSnowBox; varying vec3 vSnN;' : '') + (m.defines.VOLC !== undefined ? ' uniform vec4 uVolc, uVolcAx, uCone; uniform float uLavaPulse;' : '') + (m.defines.MOOR !== undefined ? ' uniform vec4 uMoor, uMoorAx;' : '') + (m.defines.SANDS !== undefined ? ' uniform vec2 uDesP[14]; uniform float uDesN; uniform vec4 uDesBox, uDesF, uDesO, uDesRB; uniform float uDesRelOn, uDesRS; vec3 bfDesG = vec3(0.);' + (m.defines.DESRELIEF !== undefined ? ' uniform sampler2D uDesRel;' : '') + '' : '') + ' varying vec3 vGW; varying float vTread;\nuniform sampler2D uPbrA, uPbrN; uniform float uPbrOn; uniform vec3 uPbrMean;\nuniform sampler2D uRkA, uRkN; uniform float uRkOn; uniform vec3 uRkMean;\nfloat bfPbrW = 0.; float bfPbrR = .95; vec3 bfPbrN = vec3(0., 0., 1.);\n' + GW_NOISE_GLSL + CROP_GROW_GLSL + SURFACE_GLSL + PBR_GLSL + (m.defines.LITTER !== undefined ? CANOPY_GLSL + '\nuniform float uLitter;\n' : '') + LAND_FN + (m.defines.VOLC !== undefined ? VCRACK_GLSL : '')],
+    shader.fragmentShader = patch(shader.fragmentShader, ['#include <common>', 'uniform sampler2D uLand; uniform vec4 uLandBox; uniform float uLandOn; uniform float uCloudT; uniform vec4 uRoots[24]; uniform float uRootN; varying float vLandW;' + (m.defines.SNOW !== undefined ? ' uniform vec4 uSnow, uSnowBox; varying vec3 vSnN;' : '') + (m.defines.VOLC !== undefined ? ' uniform vec4 uVolc, uVolcAx, uCone; uniform float uLavaPulse;' : '') + (m.defines.MOOR !== undefined ? ' uniform vec4 uMoor, uMoorAx;' : '') + (m.defines.SANDS !== undefined ? ' uniform vec2 uDesP[14]; uniform float uDesN; uniform vec4 uDesBox, uDesF, uDesO, uDesRB; uniform float uDesRelOn, uDesRS, uDesLv; vec3 bfDesG = vec3(0.);' + (m.defines.DESRELIEF !== undefined ? ' uniform sampler2D uDesRel;' : '') + '' : '') + ' varying vec3 vGW; varying float vTread;\nuniform sampler2D uPbrA, uPbrN; uniform float uPbrOn; uniform vec3 uPbrMean;\nuniform sampler2D uRkA, uRkN; uniform float uRkOn; uniform vec3 uRkMean;\nfloat bfPbrW = 0.; float bfPbrR = .95; vec3 bfPbrN = vec3(0., 0., 1.);\n' + GW_NOISE_GLSL + CROP_GROW_GLSL + SURFACE_GLSL + PBR_GLSL + (m.defines.LITTER !== undefined ? CANOPY_GLSL + '\nuniform float uLitter;\n' : '') + LAND_FN + (m.defines.VOLC !== undefined ? VCRACK_GLSL : '')],
       ['#include <roughnessmap_fragment>', 'roughnessFactor = mix(roughnessFactor, bfPbrR, bfPbrW);'],
       ['#include <emissivemap_fragment>', `        #if defined(DESERT) && !defined(LOWQ)
         {

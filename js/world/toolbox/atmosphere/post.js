@@ -217,6 +217,7 @@ const resolveFrag = /* glsl */`
   // time (s); uSeaLine: the coast (local x, z), west of it the sea; uSeaZ: the stretch of coast it covers (z from, to);
   // uSeaFogCol: its colour (lit)
   uniform vec4 uSeaFog; uniform vec2 uSeaLine[6]; uniform vec2 uSeaZ; uniform vec3 uSeaFogCol;
+  uniform vec2 uShimmer;   // [10 Dec, desert pass 3] the heat shimmer: strength (the desert's weight), time (s)
   ${ATMO_GLSL}
   // [Long Valley visual pass, 9 Dec] cloud shadows (user: "cloud shadows"; ?look=photo): a world-fixed field of soft
   // cumulus shadows drifting with the wind, cast along the sun from a layer 1.6 km up onto whatever the pixel shows
@@ -265,7 +266,10 @@ const resolveFrag = /* glsl */`
     vec2 q = p.xz * .0028 + vec2(uSeaFog.w * .009, uSeaFog.w * .0025);
     float n = vn2(q) * .6 + vn2(q * 2.7 + 5.1) * .4;
     float bank = smoothstep(.44, .76, n);   // (banks and clear lanes: the sea seen between them)
-    return uSeaFog.y * along * exp(-max(p.y - .5, 0.) / uSeaFog.z) * (1. - smoothstep(-50., 650., inl)) * (1. - smoothstep(-4200., -2400., inl) * .7) * bank;
+    // ([10 Dec, desert pass 3] thicker and seen: a layer ~30 m deep, its top torn by the noise so the banks stand up
+    //  (a soft top, not a flat lid); off the land beyond ~400 m)
+    float top = uSeaFog.z * (.55 + .9 * n);
+    return uSeaFog.y * along * exp(-max(p.y - .5, 0.) / top) * (1. - smoothstep(-60., 400., inl)) * (1. - smoothstep(-4200., -2400., inl) * .6) * bank;
   }
   vec3 seaFog(vec3 col, vec3 dir, float dist) {
     float L = min(dist, 2600.), od = 0.;
@@ -312,7 +316,17 @@ const resolveFrag = /* glsl */`
     return mix(col, ins, f);
   }
   void main() {
-    vec3 c = texture2D(tScene, vUv).rgb;
+    vec2 uvS = vUv;
+    // ([10 Dec, desert pass 3] the heat shimmer: over far ground near the horizon, the picture wavers a pixel or two)
+    if (uShimmer.x > 0. && !isSky(vUv)) {
+      float zs = viewZ(vUv);
+      if (zs > 250.) {
+        float g = smoothstep(.07, .005, abs(worldDir(vUv).y)) * smoothstep(250., 900., zs) * uShimmer.x;
+        vec2 sq = vUv * vec2(70., 260.) + vec2(0., uShimmer.y * 2.3);
+        uvS += (vec2(vn2(sq), vn2(sq + 17.3)) - .5) * uTexel * vec2(1.4, 3.2) * g;
+      }
+    }
+    vec3 c = texture2D(tScene, uvS).rgb;
     if (!isSky(vUv)) {
       float z = viewZ(vUv);
       if (uAOOn > 0.) {
@@ -611,7 +625,7 @@ export class PostFX {
     this.resolveMat = mat(resolveFrag, { ...depthU(), tScene: { value: null }, tAO: { value: null }, uAOTexel: { value: new THREE.Vector2() }, uAOOn: { value: 0 }, tShaft: { value: null }, uShaft: { value: 0 },
       uAtmo: { value: new THREE.Vector4() }, uAtmoFar: { value: new THREE.Vector2() }, uSunDirW: { value: new THREE.Vector3(0, 1, 0) }, uSunCol: { value: new THREE.Color() }, uHaze: { value: new THREE.Color() },
       uCamPos: { value: new THREE.Vector3() }, uCamWorld: { value: new THREE.Matrix4() }, uShadeTint: { value: new THREE.Color(.42, .47, .58) },
-      tAP: { value: null }, uAPOn: { value: 0 }, uAP: { value: new THREE.Vector2(1, 40000) }, tValley: { value: null }, uValleyBox: { value: new THREE.Vector4(0, 0, 1, 1) }, uCloudSh: { value: new THREE.Vector4() }, uCloudWind: { value: new THREE.Vector2(6.5, 2.5) }, uMist: { value: new THREE.Vector4() }, uMistCol: { value: new THREE.Color() }, uSeaFog: { value: new THREE.Vector4() }, uSeaLine: { value: Array.from({ length: 6 }, () => new THREE.Vector2()) }, uSeaZ: { value: new THREE.Vector2() }, uSeaFogCol: { value: new THREE.Color() } });
+      tAP: { value: null }, uAPOn: { value: 0 }, uAP: { value: new THREE.Vector2(1, 40000) }, tValley: { value: null }, uValleyBox: { value: new THREE.Vector4(0, 0, 1, 1) }, uCloudSh: { value: new THREE.Vector4() }, uCloudWind: { value: new THREE.Vector2(6.5, 2.5) }, uMist: { value: new THREE.Vector4() }, uMistCol: { value: new THREE.Color() }, uSeaFog: { value: new THREE.Vector4() }, uSeaLine: { value: Array.from({ length: 6 }, () => new THREE.Vector2()) }, uSeaZ: { value: new THREE.Vector2() }, uSeaFogCol: { value: new THREE.Color() }, uShimmer: { value: new THREE.Vector2() } });
     this.taaMat = mat(taaFrag, { ...depthU(), tCur: { value: null }, tHist: { value: null }, tMove: { value: null }, uMoveOn: { value: 0 }, uReset: { value: 1 }, uPrevVP: { value: new THREE.Matrix4() }, uCamWorld: { value: new THREE.Matrix4() } });
     this.downMat = mat(downFrag, { tSrc: { value: null }, uTexel: { value: new THREE.Vector2() }, uKaris: { value: 0 } });
     this.upMat = mat(upFrag, { tSrc: { value: null }, tBase: { value: null }, uTexel: { value: new THREE.Vector2() }, uRadius: { value: 1 } });
@@ -800,10 +814,11 @@ export class PostFX {
         R.tAP.value = ap.texture; R.uAP.value.set(ap.k, ap.reach);
         const M = ap.mist; R.uMist.value.set(M ? 1 : 0, M?.density || 0, (this._frame * .6180339887) % 1, M?.reach || 3000);
         if (M) { R.tValley.value = M.texture; R.uValleyBox.value.copy(M.box); R.uMistCol.value.copy(M.color); }
+        R.uShimmer.value.set(ap.shimmer || 0, (ap.clouds?.t || 0));
         const SF = ap.seaFog; R.uSeaFog.value.set(SF ? 1 : 0, SF?.density || 0, SF?.height || 20, SF?.t || 0);   // [10 Dec] Long Valley's desert coast
         if (SF) { SF.line.forEach((q, i) => R.uSeaLine.value[i].set(q[0], q[1])); R.uSeaZ.value.set(SF.z[0], SF.z[1]); R.uSeaFogCol.value.copy(SF.color); }
       }
-    } else { R.uAtmo.value.set(0, 0, 0, 0); R.uAPOn.value = 0; R.uSeaFog.value.x = 0; }
+    } else { R.uAtmo.value.set(0, 0, 0, 0); R.uAPOn.value = 0; R.uSeaFog.value.x = 0; R.uShimmer.value.x = 0; }
     const cs = A?.ap?.clouds; R.uCloudSh.value.set(cs ? cs.k : 0, cs?.cover || 0, cs?.t || 0, 0);   // [Long Valley visual pass] cloud shadows
     R.uCamPos.value.copy(camera.position); R.uCamWorld.value.copy(camera.matrixWorld);
     if (A?.haze) R.uShadeTint.value.copy(A.haze).multiplyScalar(.55).lerp(this._tint ||= new THREE.Color(.42, .47, .58), .5);

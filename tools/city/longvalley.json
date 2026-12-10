@@ -288,7 +288,8 @@
      -3.4695
     ],
     "a": 240,
-    "b": 170
+    "b": 170,
+    "level": 5.1
    },
    "note": "The north shore desert (9 Dec; tools/longvalley/desert.py): the ground shader's sands option — golden erg, the shore's dunes red-orange, ripples, banded sandstone on the steep faces; no grass, hedges or trees on the sand; the oasis keeps its green",
    "relief": {
@@ -340,9 +341,9 @@
      44.385942,
      -3.496235
     ],
-    "density": 0.004,
-    "height": 14,
-    "note": "[10 Dec look plan 4] the post pass's sea fog (photo look): dense low over the water west of the line, thinning ~22 m up and ~600 m inland, in drifting banks"
+    "density": 0.009,
+    "height": 30,
+    "note": "[10 Dec] the post pass's sea fog (photo look): dense low over the water west of the line, ~30 m deep with a torn top, gone ~400 m inland, in drifting banks"
    }
   }
  },
