@@ -175,7 +175,10 @@ export function coastModels(ctx) {
         // where the ground in is water (the river's mouth) or the slipway is
         // ([junctions pass, 9 Dec] the setts' depth: up to 10 m in, or to 0.3 m short of the road where it runs closer — it
         //  was a gap wherever the road came within 9 m, which left the quay in broken patches on the grass)
-        const depthIn = (p) => { for (let d = 1; d <= 10; d += .5) if (!offWay(p.x - p.nx * d, p.z - p.nz * d, .3)) return d - .5; return 10; };
+        // ([waterfront, 9 Dec] user: "the waterfront through that town … the cobblestone and grass": the setts run all the
+        //  way in to the quay road — one promenade, no strip of grass between — up to 60 m; only where no road is near
+        //  they keep to the 10 m they had)
+        const depthIn = (p) => { for (let d = 1; d <= 60; d += .5) if (!offWay(p.x - p.nx * d, p.z - p.nz * d, .3)) return d - .5; return 10; };
         const Q0 = sh.map((p) => {
           const gin = H(p.x - p.nx * 3, p.z - p.nz * 3);
           const gap = gin < .8 || nearSeg(p, slip[0], slip[1], 4.2);
@@ -200,22 +203,27 @@ export function coastModels(ctx) {
           // the quay's setts: 10 m in from the edge, on the ground or level with the coping
           tr('sett');
           const ia = -Math.max(1, a.din), ib = -Math.max(1, b.din);   // (each end's inner edge)
-          const rows = [.5, -3, -6.5, -10];
+          const rows = [.5, -3]; for (let d = -6.5; d > Math.min(ia, ib) - 3.4; d -= 3.5) rows.push(d);
+          // (the promenade's height: the coping's at the water, rising evenly to the road's edge where it meets it — the
+          //  ground between is not followed, so no bumps; never under the ground)
+          const yIn = (q, din) => H(q.x - q.nx * din, q.z - q.nz * din) + .05;
+          const ya = (q, d) => { if (d > 0) return q.top; const di = Math.max(1, q.din), f = Math.min(1, -d / di), road = q.din < 59 ? yIn(q, di) : q.top - .02 * di; return Math.max(q.top + (road - q.top) * f * f * (3 - 2 * f), H(q.x + q.nx * d, q.z + q.nz * d) + .07); };
           for (let r = 0; r + 1 < rows.length; r++) {
-            const ya = (q, d) => (d > 0 ? q.top : Math.max(q.top - .02 * -d, H(q.x + q.nx * d, q.z + q.nz * d) + .07));
             const a0 = Math.max(rows[r], ia), a1 = Math.max(rows[r + 1], ia), b0 = Math.max(rows[r], ib), b1 = Math.max(rows[r + 1], ib);
             if (a0 - a1 < .05 && b0 - b1 < .05) continue;
-            quadC(A(a, a0, ya(a, a0)), A(b, b0, ya(b, b0)), A(b, b1, ya(b, b1)), A(a, a1, ya(a, a1)), col(r ? '#a39d92' : '#b7b1a5', .9 + .14 * h2(i, r)));
+            quadC(A(a, a0, ya(a, a0)), A(b, b0, ya(b, b0)), A(b, b1, ya(b, b1)), A(a, a1, ya(a, a1)), col(r ? '#9b968d' : '#b3ada2', .93 + .08 * h2(i, r)));
           }
           // the inner edge's kerb down to the ground
           tr('granite');
           const ga = H(a.x + a.nx * ia, a.z + a.nz * ia), gb = H(b.x + b.nx * ib, b.z + b.nz * ib);
-          quadC(A(b, ib, gb - .4), A(a, ia, ga - .4), A(a, ia, Math.max(ga + .07, a.top - .2)), A(b, ib, Math.max(gb + .07, b.top - .2)), col('#8f8a81'));
+          quadC(A(b, ib, gb - .4), A(a, ia, ga - .4), A(a, ia, ya(a, ia)), A(b, ib, ya(b, ib)), col('#8f8a81'));
           // bollards every third point, a ladder now and then
           tr('iron');
           if (i % 3 === 1) { const q = A(a, -.6, a.top); S.color('#2c2f33'); S.cylinder(q.x, a.top - .05, q.z, .2, .5, 8, .17); S.cylinder(q.x, a.top + .45, q.z, .26, .1, 8, .26); }
           if (i % 11 === 6) { S.color('#3b3f42'); for (const s of [-.25, .25]) { const q = A(a, .45, 0); S.beam(V(q.x + a.tx * s, -1, q.z + a.tz * s), V(q.x + a.tx * s, a.top + .6, q.z + a.tz * s), .05, .05); } }
-          if (i % 2 === 0) keep(a.x - a.nx * 5, a.z - a.nz * 5, 6.5);
+          // (and no grass growing up through it: the land under is the town's yards)
+          for (let d = 0; d <= Math.max(1, a.din) + .5; d += 2) { const m = (a.x + b.x) / 2, n = (a.z + b.z) / 2; host.addBare?.(a.x - a.nx * d, a.z - a.nz * d, 3.2); host.addBare?.(m - a.nx * d, n - a.nz * d, 3.2); }
+          if (i % 2 === 0) for (let d = 5; d < Math.max(6, a.din - 3); d += 9) keep(a.x - a.nx * d, a.z - a.nz * d, 6.5);   // (no tree or car on the promenade)
         }
         // the Môle: a granite breakwater out into the bay, a parapet on its seaward side, a green light at its end
         {
