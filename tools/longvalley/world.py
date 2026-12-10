@@ -254,8 +254,10 @@ def desert_ground(H, sea):
     on = w > 0
     pts = np.array([p for r in LY.DESERT_ROADS for p in LY.sample_road(r)[3]])
     dd = ndimage.distance_transform_edt(~_mark(pts[:, 0], pts[:, 1])) * CELL
+    pc = np.array([p for r in LY.DESERT_ROADS if r[0] == 'Route des Dunes' for p in LY.sample_road(r)[3]])
+    dc = ndimage.distance_transform_edt(~_mark(pc[:, 0], pc[:, 1])) * CELL
     Hd = np.zeros_like(H)
-    Hd[on] = DS.ground(XX[on], YY[on], dd[on])
+    Hd[on] = DS.ground(XX[on], YY[on], dd[on], dc[on])
     desert_ground.w = w
     return np.where(sea, H, H * (1 - w) + Hd * w)
 

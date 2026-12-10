@@ -262,15 +262,9 @@ export function roadSurfaceMaterial(low = false, ny = false, spill = false, snow
             vec2 cell = floor(vec2(q.x, q.y) / .6);
             float jt = max(bfJoint(q.x / .6, .06, fwidth(q.x / .6)), bfJoint(q.y / .6, .06, fwidth(q.y / .6)));
             c = c * mix(.97, .82 + .3 * gwH(cell), detP) * (1. - .4 * jt);
-            // ([9 Dec] in Long Valley's desert: the Voie des Colonnes' old flags — big worn limestone slabs, sand in the joints)
-            float sW4 = uSandOn * step(uSandBox.x, vGW.x) * step(vGW.x, uSandBox.z) * step(uSandBox.y, vGW.z) * step(vGW.z, uSandBox.w);
-            bfSand4 = sW4;
-            if (sW4 > 0.) {
-              vec2 fq = vec2(q.x / 1.25 + .5 * mod(floor(q.y / .95), 2.), q.y / .95), fc = floor(fq);
-              float fj = max(bfJoint(fq.x, .05, fwidth(fq.x)), bfJoint(fq.y, .05, fwidth(fq.y)));
-              vec3 lime = vec3(.78, .69, .54) * mix(.95, .84 + .26 * gwH(fc + 3.), detP) * (.93 + .1 * gwN(vGW.xz * .7));
-              c = mix(c, pow(mix(lime, vec3(.86, .74, .52), fj * .85), vec3(2.2)), sW4);
-            }
+            // ([9 Dec] in Long Valley's desert — the Voie des Colonnes' old stone: no wet sheen on it; its pavers keep
+            //  their stone grey near and far)
+            bfSand4 = uSandOn * step(uSandBox.x, vGW.x) * step(vGW.x, uSandBox.z) * step(uSandBox.y, vGW.z) * step(vGW.z, uSandBox.w);
           } else if (sf == 5 || sf == 6) {   // gravel, dirt
             // (user, 22 Nov: a "gravel" texture for the towpath): stone dust, loose and darker toward the edges, pebbles.
             // (23 Nov: "too uniform … needs ruts, wandering, puddles"): the worn line wanders side to side along the

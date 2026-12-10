@@ -93,7 +93,7 @@ function fogMaterial(uTime, density) {
         float r = length(vUv - .5) * 2.;
         vec2 p = vW.xz * .006 + vec2(uTime * .012, uTime * .003);
         float d = (vn2(p) * .55 + vn2(p * 2.3 + 7.) * .3 + vn2(p * 6.1 + 3.) * .15) * (1. - smoothstep(.35, 1., r));
-        gl_FragColor = vec4(vec3(.93, .94, .95), smoothstep(.22, .68, d) * uDen);
+        gl_FragColor = vec4(vec3(.93, .94, .95), smoothstep(uDen < .3 ? .32 : .22, uDen < .3 ? .78 : .68, d) * uDen);
       }`,
     transparent: true, depthWrite: false,
   });
@@ -155,35 +155,42 @@ export function desertModels(ctx) {
 
   /** The mesas: banded sandstone on a talus (RockBuilder.butte); the tombs' cliff with a low talus, its west face flat. */
   function mesa(m) {
+    // ([10 Dec] one builder for all of them — the RockBuilder butte had read as a smooth pink dome from afar): a talus
+    // apron, then cliffs in three tiers stepping back at ledges, the outline lobed and cut by gullies, the rock in strata
+    // (red, rust, cream, a brown cap band); the Falaise's talus low and its west face calm for the tombs
     const c = local(m.c[0], m.c[1]), u0 = local(m.u[0], m.u[1]), yaw = Math.atan2(u0.z - c.z, u0.x - c.x), R = new RockBuilder();
-    if (!m.tombs) {
-      R.butte(c.x, c.z, H, { R: m.R, H: m.H, aspect: m.aspect, yaw, seed: m.seed, pal: ROCK.chelly, seg: 130 });
-      rocks.push([R, m.name]); clear(c.x, c.z, m.R * Math.max(1, m.aspect) * 1.2);
-      return;
-    }
-    // (the Falaise: a low talus — the tombs stand at its foot — and its west face kept smooth for them)
-    const pal = ROCK.chelly, tmp = new THREE.Color(), cy = Math.cos(yaw), sy = Math.sin(yaw), g = H(c.x, c.z);
-    const prof = [[1.32, -.03], [1.14, .0], [1.05, .025], [1.015, .06], [1.0, .14], [.995, .32], [.99, .5], [.985, .7], [.98, .84], [1.02, .88], [1.03, .92], [1.0, .95], [.97, .985], [.9, 1], [.6, 1.005], [.2, 1.01]];
-    const seg = 160;
-    // (the face toward the tombs — the side facing the oasis, west — calm; elsewhere lobed)
+    const cy = Math.cos(yaw), sy = Math.sin(yaw), g = H(c.x, c.z) ?? 20, tmp = new THREE.Color();
+    const low = !!m.tombs, sd = m.seed;
+    const prof = low
+      ? [[1.32, -.03], [1.14, 0], [1.05, .025], [1.015, .06], [1.0, .14], [.995, .3], [.99, .42], [.955, .44], [.95, .6], [.945, .72], [.92, .74], [.915, .86], [.94, .9], [.95, .93], [.92, .955], [.88, .985], [.82, 1], [.5, 1.006], [.15, 1.01]]
+      : [[2.1, -.04], [1.7, .02], [1.4, .07], [1.2, .14], [1.07, .22], [1.02, .28], [1.0, .34], [.995, .46], [.96, .48], [.955, .62], [.95, .7], [.915, .72], [.91, .86], [.935, .9], [.945, .93], [.915, .955], [.87, .985], [.82, 1], [.5, 1.006], [.15, 1.01]];
+    const seg = 200;
+    const gully = (a) => -.07 * Math.pow(Math.abs(Math.sin(a * 9 + sd)), 14) - .05 * Math.pow(Math.abs(Math.sin(a * 17 + 2.3 * sd)), 18) - .04 * Math.pow(Math.abs(Math.sin(a * 29 + .7 * sd)), 22);
     const shape = (a) => {
       const e = 1 / Math.hypot(Math.cos(a) / m.aspect, Math.sin(a));
-      const wx = Math.cos(a) * cy - Math.sin(a) * sy, calm = Math.min(1, Math.max(0, -wx * 1.6));
-      return e * (1 + (1 - calm) * (.12 * Math.sin(a * 5 + m.seed) + .06 * Math.sin(a * 13 + 2 * m.seed)));
+      const wx = Math.cos(a) * cy - Math.sin(a) * sy, calm = low ? Math.min(1, Math.max(0, -wx * 1.6)) : 0;
+      return e * (1 + (1 - calm) * (.11 * Math.sin(a * 5 + sd) + .05 * Math.sin(a * 13 + 2 * sd) + gully(a)));
     };
+    const STRATA = [C('#a4472b'), C('#b9603a'), C('#cf8a5a'), C('#e2c39a'), C('#9a4a2e'), C('#c2734a'), C('#7d3c25')];
     const first = R.grid(prof.length, seg, (i, j) => {
       const a = j / seg * TAU, [rk, yk] = prof[i];
-      const rr = m.R * rk * shape(a);
+      const sh = shape(a), rr = m.R * rk * sh * (i > 3 ? 1 + .012 * Math.sin(a * 41 + i * 3.1) : 1);
       const lx = Math.cos(a) * rr, lz = Math.sin(a) * rr;
       let x = c.x + lx * cy - lz * sy, z = c.z + lx * sy + lz * cy, y = g + yk * m.H;
-      if (i === 0) y = H(x, z) - 3; else if (i < 4) y = Math.max(y, H(x, z) + .4);
-      const band = .5 + .5 * Math.sin(yk * m.H * .33 + m.seed);
-      const col = i < 4 ? tmp.copy(pal[2]).lerp(pal[1], .3 + band * .2) : tmp.copy(pal[0]).lerp(pal[1], band * .55).lerp(C('#e3c49a'), band > .85 ? .35 : 0);
+      if (i === 0) y = H(x, z) - 3; else if (i < (low ? 4 : 6)) y = Math.max(y, (H(x, z) ?? g) + .4);
+      let col;
+      if (i < (low ? 4 : 6)) col = tmp.copy(STRATA[2]).lerp(STRATA[1], .35 + .3 * hash(j * .37 + i)).multiplyScalar(.92 + .1 * hash(j + i * 7));
+      else {
+        const yy = yk * m.H + 1.6 * Math.sin(a * 3 + sd), sI = Math.floor(yy / 5.5 + sd) % STRATA.length;
+        col = tmp.copy(STRATA[(sI + STRATA.length) % STRATA.length]).lerp(STRATA[(sI + 1 + STRATA.length) % STRATA.length], (yy / 5.5) % 1 * .5);
+        const notch = gully(a); col.multiplyScalar(1 + notch * 3.2 + .06 * (hash(j * 1.3 + i) - .5));   // (darker in the gullies)
+        if (yk > .97) col.lerp(STRATA[6], .45);
+      }
       return [x, y, z, col.clone()];
     });
-    R.fan(first + (prof.length - 1) * seg, seg, c.x, g + m.H * 1.012, c.z, pal[2].clone().multiplyScalar(.95));
-    rocks.push([R, m.name]); clear(c.x, c.z, m.R * m.aspect * 1.1);
-    tombCliff = { c, yaw, R: m.R, aspect: m.aspect, g, H: m.H, shape, cy, sy };
+    R.fan(first + (prof.length - 1) * seg, seg, c.x, g + m.H * 1.012, c.z, C('#b46a42'));
+    rocks.push([R, m.name]); clear(c.x, c.z, m.R * Math.max(1, m.aspect) * (low ? 1.1 : 1.6));
+    if (low) tombCliff = { c, yaw, R: m.R, aspect: m.aspect, g, H: m.H, shape, cy, sy };
   }
 
   /** A tomb cut in the cliff: its façade on the cliff's face at the point nearest `spec.c`, facing out. */
@@ -235,6 +242,14 @@ export function desertModels(ctx) {
       B(.8, 1.9, -w / 2 - .4, w / 2 + .4, g + h * .85, g + h * .9, col(2));
       door(0, w * .34, h * .42, g);
     }
+    // ([10 Dec] the details every tomb shares: shadowed recesses between its pilasters, a weathered dark wash at its foot,
+    //  steps cut up to its door, a frieze band, sand drifted against it)
+    const dark = (j) => { const cc = C(ROSE[(k + j) % 4]).multiplyScalar(.72); return '#' + cc.getHexString(); };
+    for (let j = 0; j < 4; j++) { const b0 = -w / 2 + .8 + j * (w - 1.6) / 4, b1 = b0 + (w - 1.6) / 4 - .9; if (Math.abs((b0 + b1) / 2) < w * .12) continue; B(1.18, 1.26, b0 + .45, b1 + .45, g + 1.2, g + h * (t.kind === 'khazneh' ? .44 : .6), dark(j)); }
+    B(1.22, 1.3, -w / 2 - .2, w / 2 + .2, g - .3, g + 2.6, dark(5));
+    for (let st = 0; st < 3; st++) B(1.6 + st * .7, 2.3 + st * .7, -w * .14 - .5, w * .14 + .5, g - .6, g + .55 - st * .35, col(st + 1));
+    if (t.kind !== 'plain') for (let j = 0; j < Math.floor(w / 2.4); j++) { const b = -w / 2 + 1.2 + j * 2.4; B(1.25, 1.45, b - .35, b + .35, g + h * (t.kind === 'khazneh' ? .5 : .74), g + h * (t.kind === 'khazneh' ? .5 : .74) + .8, dark(j + 2)); }
+    for (let j = 0; j < 3; j++) { const q = F.at(3 + j * 2.5, (hash(k * 7 + j) - .5) * w), gq = H(q.x, q.z) ?? g; S.color('#d8b37a'); S.box(q.x, gq - 1, q.z, 4 + hash(j + k) * 5, 1.4 + hash(j * 3 + k) * 1.2, 3 + hash(j * 5 + k) * 3, F.yawU + (hash(j) - .5)); }
     clear(F.c.x, F.c.z, w * .7 + 4);
   }
 
@@ -359,7 +374,13 @@ export function desertModels(ctx) {
       for (let k = 0; k < 5; k++) B(1.3, sd * (r + .5), 2.2, 2.4, g - 2.5 + k * 1.9, 1.9, k % 2 ? st : st2);
       B(-.4, sd * (r + .1), 1.2, 1.8, g + 3.4, 2.2, sk);   // the ears
     }
-    // the face: brow, eyes and their kohl lines, the nose (its tip broken), the mouth, the beard sunk in the sand
+    // the face: a flat plane on the round head (the features need one), cheeks, brow, eyes and their kohl lines, the
+    // nose (its tip broken), nostrils, lips, chin, the beard and its strap sunk in the sand
+    B(r - 1.2, 0, 6.6, 2.6, g - 1.2, 8.0, sk);
+    for (const sd of [-1, 1]) { B(r, sd * 2.2, 1.9, .5, g + 2.1, 1.9, '#c9a374'); B(r - .2, sd * 3.05, .6, .5, g - 1.2, 6.8, st2); }
+    B(r + .32, 0, 2.1, .3, g + .55, .42, '#b08455'); B(r + .32, 0, 1.6, .3, g + .98, .38, '#b98d5d');
+    B(r + .15, 0, 2.4, .5, g - .7, 1.0, sk);
+    for (const sd of [-1, 1]) B(r + .75, sd * .38, .35, .2, g + 2.6, .3, '#3a2a1e');
     B(r - .1, 0, 6.2, .9, g + 6.0, .7, dk);
     for (const sd of [-1, 1]) { B(r + .05, sd * 1.8, 2.0, .5, g + 4.7, .85, '#e3d1b0'); B(r + .25, sd * 1.8, .9, .3, g + 4.75, .7, '#2f2219'); B(r + .2, sd * 2.7, 1.1, .2, g + 4.9, .18, '#2f2219'); }
     B(r + .5, 0, 1.4, 1.2, g + 2.6, 2.1, sk);
@@ -578,12 +599,12 @@ export function desertModels(ctx) {
         const m = new THREE.Points(host.own(g), host.own(sandMaterial(uTime, windV))); m.name = 'Blowing sand'; m.renderOrder = 3; host.group.add(m); tris['sand points'] = spouts.length;
       }
       if (fogs.length) {
-        const sea = host.own(fogMaterial(uTime, .75)), road = host.own(fogMaterial(uTime, .42));
+        const sea = host.own(fogMaterial(uTime, .75)), road = host.own(fogMaterial(uTime, .2));
         for (const f of fogs) {
-          for (const [dy, s] of f.road ? [[1.2, 1], [4.5, .85]] : [[2, 1], [7, .9], [14, .75]]) {
+          for (const [dy, s] of f.road ? [[2.6, 1], [6.5, .85]] : [[2, 1], [7, .9], [14, .75]]) {
             const g = new THREE.PlaneGeometry(f.r * 2 * s, f.r * 2 * s, f.road ? 14 : 4, f.road ? 14 : 4); g.rotateX(-Math.PI / 2);
-            if (f.road) { const pa = g.attributes.position; for (let i = 0; i < pa.count; i++) { const h = H(f.x + pa.getX(i), f.z + pa.getZ(i)); pa.setY(i, Math.max(.4, h ?? 0)); } }
-            const m = new THREE.Mesh(host.own(g), f.road ? road : sea); m.position.set(f.x, f.road ? dy : .4 + dy, f.z); m.name = f.road ? 'Sea fog (coast road)' : 'Sea fog'; m.renderOrder = 9;   // (after the sea's surface: drawn before it, the water covered it) host.group.add(m);
+            if (f.road) { const pa = g.attributes.position; for (let i = 0; i < pa.count; i++) { const h = H(f.x + pa.getX(i), f.z + pa.getZ(i)), hr = L.wayDist && L.wayDist(f.x + pa.getX(i), f.z + pa.getZ(i), 12) < 12 ? (h ?? 0) + 1.2 : h; pa.setY(i, Math.max(.4, hr ?? 0)); } }   // (over the road's embankment too)
+            const m = new THREE.Mesh(host.own(g), f.road ? road : sea); m.position.set(f.x, f.road ? dy : .4 + dy, f.z); m.name = f.road ? 'Sea fog (coast road)' : 'Sea fog'; m.renderOrder = 9; host.group.add(m);   // (after the sea's surface: drawn before it, the water covered it)
           }
         }
         tris['fog sheets'] = fogs.length;

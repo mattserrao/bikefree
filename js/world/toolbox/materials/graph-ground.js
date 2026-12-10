@@ -141,6 +141,8 @@ const SANDS_GLSL = `
           float inD = smoothstep(0., uDesF.x, dIn + (gwN(vGW.xz * .004 + 3.) - .5) * 160.);
           vec2 od = (vGW.xz - uDesO.xy) / uDesO.zw; float oas = 1. - smoothstep(.75, 1.1, length(od) + (gwN(vGW.xz * .03) - .5) * .25);
           inD *= 1. - oas;
+          // ([10 Dec] the mountains at the desert's back — the massif, the box's rim — keep their own ground above ~170 m)
+          inD *= 1. - smoothstep(150., 210., vGW.y) * smoothstep(700., 1100., abs(vGW.x - uDesF.z));
           if (inD > 0.) {
             vec3 fn = normalize(cross(dFdx(vGW), dFdy(vGW))); if (fn.y < 0.) fn = -fn;
             float slope = 1. - fn.y;
@@ -168,9 +170,14 @@ const SANDS_GLSL = `
             // the steep faces: bare sandstone in bands (red and cream layers wandering a little in height)
             float yb = vGW.y + (gwN(vGW.xz * .02) - .5) * 6.;
             float band = sin(yb * .55) * .5 + .5, band2 = sin(yb * 2.1 + 1.3) * .5 + .5;
-            vec3 rock = mix(vec3(.70, .42, .27), vec3(.80, .60, .43), smoothstep(.3, .8, band) * (.6 + .4 * n3));
-            rock *= .9 + .1 * band2;
+            vec3 rock = mix(vec3(.56, .27, .16), vec3(.84, .68, .5), smoothstep(.3, .8, band) * (.6 + .4 * n3));
+            rock = mix(rock, vec3(.66, .38, .22), smoothstep(.6, .9, band2) * .5);
+            rock *= .86 + .14 * band2;
             float rockW = smoothstep(.4, .58, slope + (n2 - .5) * .12);
+            // ([10 Dec] the desert's rim: the hills it meets read as banded red rock where they rise, not as smooth sand walls)
+            rockW = max(rockW, smoothstep(.08, .24, slope + (n2 - .5) * .08) * (1. - smoothstep(.45, .9, inD)));
+            //  (and the high ground at its back — the massif's foot, the box's rim — the same, away from the shore's dunes)
+            rockW = max(rockW, smoothstep(.07, .2, slope + (n2 - .5) * .08) * smoothstep(75., 115., vGW.y) * smoothstep(700., 1100., shoreD));
             vec3 col = pow(mix(sand, rock, rockW), vec3(2.2));
             // the heat haze: on the flats far off at a grazing look, a pale shimmering sheen (the mirage's false water)
             vec3 vd = normalize(vGW - cameraPosition);

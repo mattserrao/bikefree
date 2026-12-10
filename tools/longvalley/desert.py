@@ -146,8 +146,9 @@ def floor_z(x, y):
     beach = 0.8 + 1.4 * _ss(0, 38, dc)
     scarp = beach + (top - beach) * _ss(34, 125, dc) ** 1.3
     back = top + (base - top) * _ss(260, 900, dc)
-    rampart = np.where(dc < 140, scarp, back)
-    z = np.maximum(base, rampart) * (dc < 950) + base * (dc >= 950)
+    # (the beach and the scarp are the coast's own — the flats' height doesn't reach the water; behind the crest the
+    #  rampart or the flats, whichever is higher)
+    z = np.where(dc < 140, scarp, np.where(dc < 950, np.maximum(base, back), base))
     # the Grande Dune: a long dome on the rampart, its sea side the steep scarp
     r = _ell(x, y, GRANDE['c'], GRANDE['a'], GRANDE['b'], GRANDE['ang'])
     gd = GRANDE['h'] * np.clip(1 - r, 0, 1) ** 1.25 * _ss(30, 140, dc)
@@ -167,7 +168,7 @@ def floor_z(x, y):
     return z
 
 
-def dunes(x, y, droad=None):
+def dunes(x, y, droad=None, dcoast=None):
     """The erg's relief over the floor: linear ridges along the wind (asymmetric: a gentle back, a steep lee face),
     star dunes, held down near the trails (droad: distance to the nearest desert road), in the oasis, the ruined city and
     on the ridge; big along the coast's rampart."""
@@ -188,9 +189,10 @@ def dunes(x, y, droad=None):
     for sx, sy, sh in STARS:   # star dunes: a peak with three or four arms
         r = np.hypot(x - sx, y - sy); a = np.arctan2(y - sy, x - sx)
         arms = 0.55 + 0.45 * np.cos(3 * a + sx * 0.01) ** 2
-        h = np.maximum(h, sh * np.clip(1 - r / (380 * arms), 0, 1) ** 1.6)
+        rr = np.clip(r / (380 * arms), 0, 1); h = np.maximum(h, sh * (1 - rr * rr) ** 1.7)   # ([10 Dec] a rounded crest, not a spike)
     hold = np.ones(np.shape(x))
     if droad is not None: hold = hold * _ss(22, 170, droad)
+    if dcoast is not None: hold = hold * _ss(50, 320, dcoast)   # ([10 Dec] Route des Dunes: the erg kept back from the coast road, the view open)
     hold = hold * _ss(0.8, 1.6, _ell(x, y, OASIS['c'], 430, 330, OASIS['ang']))
     hold = hold * (1 - _inside(x, y, CITY) * 0.85)
     dr, _ = _seg_dist(x, y, RIDGE); hold = hold * (0.35 + 0.65 * _ss(150, 420, dr))
@@ -198,8 +200,8 @@ def dunes(x, y, droad=None):
     return h * hold
 
 
-def ground(x, y, droad=None):
-    return floor_z(x, y) + dunes(x, y, droad)
+def ground(x, y, droad=None, dcoast=None):
+    return floor_z(x, y) + dunes(x, y, droad, dcoast)
 
 
 # ------------------------------------------------------------------ the roads
@@ -254,7 +256,10 @@ def build(catmull, quay_pt):
         za, zb = J[key[tuple(pts[0])]][2], J[key[tuple(pts[-1])]][2]
         fixed.add(key[tuple(pts[0])]); fixed.add(key[tuple(pts[-1])])
         L = s[-1]
-        z = [float(zz + (za - z[0]) * (1 - si / L) + (zb - z[-1]) * (si / L)) for zz, si in zip(z, s)]
+        # ([10 Dec] each end's difference eased out over its first ~400 m, not spread along the whole way: a long road
+        #  (Route des Dunes) had sunk ~10 m under the rampart it runs on)
+        ea = [math.exp(-si / 260) for si in s]; eb = [math.exp(-(L - si) / 260) for si in s]
+        z = [float(zz + (za - z[0]) * a_ + (zb - z[-1]) * b_) for zz, a_, b_ in zip(z, ea, eb)]
         # (no steeper than 7 % anywhere, the ends on their junctions: each sample within 7 % of both ends and of its
         #  neighbours — a forward and a backward pass from the pinned ends)
         z[0], z[-1] = za, zb
