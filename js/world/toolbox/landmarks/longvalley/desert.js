@@ -63,7 +63,7 @@ function sandMaterial(uTime, wind) {
         #include <logdepthbuf_vertex>
         float d = -mvPosition.z;
         gl_PointSize = aSeed.w * (.6 + 1.8 * t) * 600. / max(d, 1.);
-        vA = smoothstep(0., .15, t) * (1. - smoothstep(.4, 1., t)) * .32 * (1. - smoothstep(300., 520., d)); vS = aSeed.x;
+        vA = smoothstep(0., .15, t) * (1. - smoothstep(.4, 1., t)) * .42 * (1. - smoothstep(380., 650., d)); vS = aSeed.x;
         #include <fog_vertex>
       }`,
     fragmentShader: /* glsl */`
@@ -116,9 +116,27 @@ export function desertModels(ctx) {
   const at = (e, i) => { const m = e.x.length, a = Math.max(0, i - 1), b = Math.min(m - 1, i + 1), dx = e.x[b] - e.x[a], dz = e.z[b] - e.z[a], dl = Math.hypot(dx, dz) || 1; return { x: e.x[i], y: e.ele[i], z: e.z[i], dx: dx / dl, dz: dz / dl, nx: -dz / dl, nz: dx / dl }; };
   const wOf = (e) => (L.wOf ? L.wOf(e) : 7);
 
+  // ([10 Dec look plan 3] the Blender kit's pieces (tools/blender/longvalley/desert.py → models/longvalley/desert-*.json):
+  //  gathered by site (a ~250 m cell), each site three merged meshes shown by distance — the full piece near, its middle
+  //  level past ~220 m, its far one past ~900 m)
+  const kit = (n) => host.kits?.get(n) || null;
+  const sites = new Map();
+  const SITE_M = 250, LOD_M = [0, 220, 900, 9000];
+  /** Put kit asset `name` at matrix m (the site: the cell its position falls in, unless `key`). False if the kit isn't in. */
+  const putKit = (name, m, key) => {
+    if (!kit(name)) return false;
+    const x = m.elements[12], z = m.elements[14], k = key || `${Math.floor(x / SITE_M)},${Math.floor(z / SITE_M)}`;
+    (sites.get(k) || sites.set(k, []).get(k)).push([name, m.clone()]);
+    return true;
+  };
+  const kitYaw = (fx, fz) => Math.atan2(-fx, -fz);   // (the kit's front is −Z: the yaw that turns it to face (fx, fz))
+  const place = (x, y, z, yaw, sc = 1) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), yaw), new THREE.Vector3(sc, sc, sc));
+
   /** A column at (x, z): its base buried a little, shaft (drums), capital; h its standing height (broken if short). */
   const column = (x, z, h, r, k, full = true) => {
     const g = H(x, z); if (g == null) return null;
+    // ([10 Dec] the kit's fluted column, its capital and base — or a broken stump — scaled to the height asked)
+    if (full ? putKit('lv_dcolumn', place(x, g, z, hash(k) * TAU, h / 9.5)) : putKit('lv_dcolumn_broken', place(x, g, z, hash(k) * TAU, Math.max(.6, h / 3.9)))) return g;
     S.color(stone(k)); S.box(x, g - .8, z, r * 2.6, 1.1, r * 2.6);   // (the plinth, half in the sand)
     S.color(stone(k + 1)); S.cylinder(x, g + .3, z, r * 1.15, .35, 10, r);
     S.color(stone(k + 2)); S.cylinder(x, g + .6, z, r, h - (full ? 1.5 : .6), 10, r * .9);
@@ -129,6 +147,7 @@ export function desertModels(ctx) {
   /** A drum lying in the sand (an octagon of two crossed beams). */
   const drum = (x, z, yaw, len, r, k) => {
     const g = H(x, z); if (g == null) return;
+    if (putKit(hash(k * 3.7) < .2 ? 'lv_dcapital' : 'lv_ddrum', new THREE.Matrix4().compose(new THREE.Vector3(x, g - .25 * r, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), yaw + Math.PI / 2), new THREE.Vector3(r / .8, r / .8, len / 1.6)))) return;
     const ux = Math.cos(yaw), uz = Math.sin(yaw), y = g + r * .55;
     S.color(stone(k));
     S.beam(V(x - ux * len / 2, y, z - uz * len / 2), V(x + ux * len / 2, y, z + uz * len / 2), r * 1.7, r * 1.7);
@@ -205,6 +224,16 @@ export function desertModels(ctx) {
     const nx = (gx * M.cy - gz * M.sy) / nl, nz = (gx * M.sy + gz * M.cy) / nl;
     const F = makeFrame({ x: fx + nx * .2, z: fz + nz * .2 }, { x: nx, z: nz });   // (u: out of the rock; v: along the face)
     const g = Math.min(H(F.c.x, F.c.z) ?? M.g, M.g + 2), w = t.w, h = t.h, col = (j) => ROSE[(k + j) % 4];
+    // ([10 Dec look plan 3] the kit's fronts: carved columns, pediments, the tholos and its urn, deep doors — set into the
+    //  face; the forecourt cut level in front)
+    const kn = { khazneh: ['lv_dtomb_khazneh', 30], step: ['lv_dtomb_step', 20], plain: ['lv_dtomb_plain', 18] }[t.kind] || ['lv_dtomb_plain', 18];
+    if (putKit(kn[0], place(F.c.x + F.u.x * .9, g - .3, F.c.z + F.u.z * .9, kitYaw(F.u.x, F.u.z), w / kn[1]), `tomb${k}`)) {
+      const Bf = (a0, a1, b0, b1, y0, y1, c) => { const q = F.at((a0 + a1) / 2, (b0 + b1) / 2); S.color(c); S.box(q.x, y0, q.z, Math.abs(b1 - b0), y1 - y0, Math.abs(a1 - a0), F.yawU); };
+      Bf(1.2, 9, -w / 2 - 2, w / 2 + 2, g - 1.4, g - .2, '#b98a64');
+      if (t.kind === 'khazneh') glows.push({ x: F.at(3, 0).x, y: g + 2, z: F.at(3, 0).z, size: 3, color: '#ffb36a' });
+      clear(F.c.x, F.c.z, w * .7 + 4);
+      return;
+    }
     const B = (a0, a1, b0, b1, y0, y1, c) => { const q = F.at((a0 + a1) / 2, (b0 + b1) / 2); S.color(c); S.box(q.x, y0, q.z, Math.abs(b1 - b0), y1 - y0, Math.abs(a1 - a0), F.yawU); };
     // the façade's slab, run back into the rock; the forecourt cut level in front
     B(-7, 1.2, -w / 2 - 1.5, w / 2 + 1.5, g - .5, g + h + 2.5, col(0));
@@ -340,6 +369,10 @@ export function desertModels(ctx) {
   function temple(spec) {
     const c = local(spec.c[0], spec.c[1]), to = local(spec.toward[0], spec.toward[1]), F = frameTo(c, to), g = H(c.x, c.z) ?? 10;
     const w = spec.w, l = spec.l, top = g + 3.2, colH = 11.5;
+    if (putKit('lv_dtemple', place(c.x, g, c.z, kitYaw(F.u.x, F.u.z), w / 22), 'temple')) {
+      for (const sd of [-1, 1]) { const q = F.at(l / 2 + 9.5, sd * (w * .38)); S.color('#3b2a20'); S.cylinder(q.x, g - .2, q.z, .18, 3.2, 6, .14); S.color('#6a4a30'); S.cylinder(q.x, g + 3, q.z, .4, .5, 6, .55); glows.push({ x: q.x, y: g + 3.8, z: q.z, size: 2.6, color: '#ffa94d' }); }
+      clear(c.x, c.z, l * .75); return;
+    }
     const B = (a, b, wb, la, y0, hh, col) => { const q = F.at(a, b); S.color(col); S.box(q.x, y0, q.z, wb, hh, la, F.yawU); };
     B(0, 0, w + 2, l + 2, g - 1.5, 4.7, '#c9a477');                                    // the podium
     B(0, 0, w + 2.6, l + 2.6, top - .4, .45, '#d6b68a');                                // its cornice
@@ -365,6 +398,7 @@ export function desertModels(ctx) {
   function head(spec) {
     const c = local(spec.c[0], spec.c[1]), to = local(spec.toward[0], spec.toward[1]), F = frameTo(c, to), g = H(c.x, c.z) ?? 20;
     const B = (a, b, wb, la, y0, hh, col, yaw = F.yawU) => { const q = F.at(a, b); S.color(col); S.box(q.x, y0, q.z, wb, hh, la, yaw); };
+    if (putKit('lv_dhead', place(c.x, g - .4, c.z, kitYaw(F.u.x, F.u.z), 1.15), 'head')) { clear(c.x, c.z, 14); return; }
     const sk = '#c39c6c', dk = '#9c774f', st = '#d3af7d', st2 = '#b8935f', r = 4.6;
     // the head: round, its face turned to the way; the nemes over it in bands, flaring to the lappets
     S.color(sk); S.cylinder(c.x, g - 2.5, c.z, r, 10.2, 16, r * .93);
@@ -404,6 +438,8 @@ export function desertModels(ctx) {
   /** A camel: standing (legs, body, hump, neck and head) or kneeling (the body on the sand, legs folded under). */
   function camel(x, z, yaw, kneel, k) {
     const g = H(x, z); if (g == null || !offWay(x, z, 1.5)) return;
+    // ([10 Dec] the kit's camels: standing, or couched, their saddles and packs; a little varied in size)
+    if (putKit(kneel ? 'lv_dcamel_kneel' : 'lv_dcamel', place(x, g - .05, z, yaw, .92 + .16 * hash(k * 2.3)))) return;
     const ux = Math.sin(yaw), uz = -Math.cos(yaw), vx = -uz, vz = ux;
     const P = (a, b) => ({ x: x + ux * a + vx * b, z: z + uz * a + vz * b }), by = Math.atan2(ux, uz);
     const coat = ['#b88f5e', '#a87e50', '#c49b69', '#9c7449'][k % 4], y0 = kneel ? g + .35 : g + 1.55;
@@ -419,6 +455,7 @@ export function desertModels(ctx) {
   }
   function tent(x, z, yaw, k) {
     const g = H(x, z); if (g == null || !offWay(x, z, 5)) return;
+    if (putKit('lv_dtent', place(x, g - .05, z, yaw, .95 + .1 * hash(k)))) { clear(x, z, 7); return; }
     S.color(['#3b2e28', '#4a3a2f', '#2f2622'][k % 3]); S.box(x, g, z, 7, 1.7, 4.4, yaw);
     S.pyramid(x, g + 1.7, z, 7.6, 1.0, 4.9, yaw);
     S.color('#8a3a2a'); S.box(x + Math.cos(yaw) * .2, g, z - Math.sin(yaw) * .2, 7.05, .4, 4.45, yaw);    // (a woven band)
@@ -429,6 +466,8 @@ export function desertModels(ctx) {
   function wreck(spec) {
     const c = local(spec.c[0], spec.c[1]), th = (spec.yawDeg || 0) * Math.PI / 180, ux = Math.sin(th), uz = -Math.cos(th), vx = -uz, vz = ux;
     const g = Math.max(H(c.x, c.z) ?? .8, .4), heel = .45;
+    // ([10 Dec look plan 6.2] the kit's hull, 40 m — on the beach below the lookout, seen from the coast road)
+    if (putKit('lv_dwreck', place(c.x, g - .9, c.z, -th, 1), 'wreck')) { clear(c.x, c.z, 26); return; }
     const P = (a, b, y) => V(c.x + ux * a + vx * b * Math.cos(heel), g + y + b * Math.sin(heel), c.z + uz * a + vz * b * Math.cos(heel));
     S.color('#4a3a2c'); S.beam(P(-14, 0, -.2), P(14, 0, .3), .6, .6);   // the keel
     for (let j = -6; j <= 6; j++) {
@@ -513,8 +552,10 @@ export function desertModels(ctx) {
           if (!offWay(x, z, .6)) { prev = null; continue; }
           const y = Math.max(H(x, z) ?? p.y, p.y - .2);
           if (prev) {
-            S.color('#c9ccce'); S.beam(V(prev.x, prev.y + 1.1, prev.z), V(x, y + 1.1, z), .05, .05); S.beam(V(prev.x, prev.y + .12, prev.z), V(x, y + .12, z), .05, .05); S.beam(V(prev.x, prev.y - .1, prev.z), V(prev.x, prev.y + 1.12, prev.z), .05, .05);
-            S.color(sd > 0 ? '#c8102e' : '#1b2a4a'); S.beam(V(prev.x, prev.y + .6, prev.z), V(x, y + .6, z), .02, .8);
+            // ([10 Dec look plan 6.4] low pale crowd barriers — a metre high, bright rails, a light panel in plain stripes —
+            //  not the dark-red and navy sheets that had read as solid walls)
+            S.color('#dfe2e4'); S.beam(V(prev.x, prev.y + .98, prev.z), V(x, y + .98, z), .045, .045); S.beam(V(prev.x, prev.y + .14, prev.z), V(x, y + .14, z), .04, .04); S.beam(V(prev.x, prev.y - .1, prev.z), V(prev.x, prev.y + 1.0, prev.z), .05, .05);
+            S.color((i >> 1) % 2 ? '#f3f3f1' : '#a9c3db'); S.beam(V(prev.x, prev.y + .62, prev.z), V(x, y + .62, z), .015, .34);
           }
           prev = { x, y, z };
           const seg = i + 1 < n ? Math.hypot(e.x[i + 1] - e.x[i], e.z[i + 1] - e.z[i]) : 0;
@@ -539,6 +580,83 @@ export function desertModels(ctx) {
       S.beam(V(p.x - p.nx * hh, p.y + 6.7, p.z - p.nz * hh), V(p.x + p.nx * hh, p.y + 6.7, p.z + p.nz * hh), .4, .4); S.color('#c8102e'); S.box(p.x, p.y + 5.2, p.z, .12, 1.3, 2 * (hh - .5), Math.atan2(p.dx, p.dz) + Math.PI / 2); }
   }
 
+  /** ([10 Dec look plan 2.3] "dunes collapsing into the sea") The sand cliff: a face standing along the coast's line
+   *  between the beach and the rampart's top — its foot buried in the beach and the slumped fans, steep, its upper part
+   *  leaning out under an overhanging lip of crusted sand, the lip running back onto the ground behind; wet and dark at
+   *  the foot, cross-bedded in bands, streaked by runnels. spec: [[lat, lon, latIn, lonIn]…] (a point 100 m inland). */
+  function seaCliff(spec) {
+    const pts = spec.map(([a, o, ai, oi]) => { const c = local(a, o), q = local(ai, oi), dl = Math.hypot(q.x - c.x, q.z - c.z) || 1; return { x: c.x, z: c.z, nx: (q.x - c.x) / dl, nz: (q.z - c.z) / dl }; });
+    if (pts.length < 2) return;
+    // the line resampled every ~3.5 m, its inland normal eased round the corners
+    const cols = []; const STEP = 3.5;
+    for (let k = 0; k + 1 < pts.length; k++) {
+      const a = pts[k], b = pts[k + 1], L = Math.hypot(b.x - a.x, b.z - a.z), n = Math.max(1, Math.round(L / STEP));
+      for (let j = 0; j < n; j++) { const t = j / n; cols.push({ x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t, nx: a.nx + (b.nx - a.nx) * t, nz: a.nz + (b.nz - a.nz) * t }); }
+    }
+    cols.push(pts[pts.length - 1]);
+    // smooth 1-D noise along the line (wavelengths ~30 m and ~9 m)
+    const vn = (s, wl, sd) => { const u = s / wl, i = Math.floor(u), f = u - i, w = f * f * (3 - 2 * f); return hash(i * 1.7 + sd) * (1 - w) + hash((i + 1) * 1.7 + sd) * w; };
+    const ROWS = 7, CHUNK = 160, col = new THREE.Color(), sandA = C('#c9a676'), sandB = C('#d9bd8f'), sandC = C('#b98f62'), wet = C('#7d6449'), crust = C('#e0caa2');
+    const mat = host.own(litMaterial({ vertexColors: true }, 'ground'));
+    let tri = 0;
+    for (let c0 = 0; c0 + 1 < cols.length; c0 += CHUNK) {
+      const c1 = Math.min(cols.length - 1, c0 + CHUNK), P = [], Cc = [], I = [];
+      let s = c0 * STEP;
+      for (let k = c0; k <= c1; k++, s += STEP) {
+        const q = cols[k], nl = Math.hypot(q.nx, q.nz) || 1, nx = q.nx / nl, nz = q.nz / nl;
+        const at = (d) => H(q.x + nx * d, q.z + nz * d);
+        const B = at(28) ?? 1.5, T = Math.max(at(104) ?? B + 20, B + 6), D = T - B;
+        const a = (vn(s, 31, 3) - .5) * 7 + (vn(s, 9, 5) - .5) * 2.2, b = vn(s, 23, 9) * 2.5, over = vn(s, 40, 13);
+        const prof = [[40, (at(40) ?? B) - 1.4], [46 + a, B + .3 * D], [49.5 + a + b, B + .62 * D], [49 + a + b * .6 - over * 2.2, B + .88 * D], [52 + a - over * 1.6, T + .9], [64 + a * .5, T + .55], [88, (at(88) ?? T) + .12]];
+        const run = .9 + .14 * vn(s, 2.6, 17);   // (the runnels: streaks down the face)
+        for (let r = 0; r < ROWS; r++) {
+          const [d, y] = prof[r];
+          P.push(q.x + nx * d, y, q.z + nz * d);
+          // the colour: wet at the foot, cross-bedded bands up the face (golden, pale, a darker seam), the lip's crust
+          const yb = y + (vn(s, 60, 21) - .5) * 4, band = Math.sin(yb * 1.3) * .5 + .5, seam = Math.pow(Math.max(0, Math.sin(yb * .45 + 1.1)), 12);
+          col.copy(sandA).lerp(sandB, band * .7).lerp(sandC, seam * .8).multiplyScalar(run);
+          if (r >= 4) col.copy(crust).lerp(sandB, r === 6 ? .6 : .2);
+          if (y < B + 1.6) col.lerp(wet, Math.min(1, (B + 1.6 - y) / 2.2) * .85);
+          Cc.push(col.r, col.g, col.b);
+        }
+      }
+      const n = c1 - c0 + 1;
+      for (let k = 0; k + 1 < n; k++) for (let r = 0; r + 1 < ROWS; r++) {
+        const i0 = k * ROWS + r, i1 = i0 + 1, j0 = i0 + ROWS, j1 = j0 + 1;
+        I.push(i0, j0, i1, i1, j0, j1);
+      }
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(Cc, 3)); g.setIndex(I);
+      g.computeVertexNormals(); g.computeBoundingSphere();
+      // (the face's winding: its normals out to sea; turned if the first quad's normal points inland)
+      const nn = g.attributes.normal; if (nn.getX(ROWS + 2) * cols[c0].nx + nn.getZ(ROWS + 2) * cols[c0].nz > 0) { const ix = g.index.array; for (let k = 0; k < ix.length; k += 3) { const t = ix[k + 1]; ix[k + 1] = ix[k + 2]; ix[k + 2] = t; } g.computeVertexNormals(); }
+      const m = new THREE.Mesh(host.own(g), mat); m.name = 'Sand cliff'; m.castShadow = false; m.receiveShadow = true; host.group.add(m);
+      tri += I.length / 3;
+    }
+    tris['sand cliff'] = tri;
+  }
+
+  /** ([10 Dec look plan 2.4] the coast road's lookouts) A pull-off on Route des Dunes' sea side: a packed-sand apron, a
+   *  low dry-stone wall at its far edge, two benches and a post. */
+  function lookout(spec) {
+    const e = edgeBy('Route des Dunes'); if (!e) return;
+    const i = nearestI(e, local(spec.at[0], spec.at[1])), p = at(e, i), hw = wOf(e) / 2, yaw = Math.atan2(p.dx, p.dz);
+    const sd = p.nx < 0 ? 1 : -1;   // (the sea side: west)
+    const O = (off, along) => ({ x: p.x + p.nx * sd * off + p.dx * along, z: p.z + p.nz * sd * off + p.dz * along });
+    const c = O(hw + 6.5, 0);
+    S.color('#c9ad83'); S.box(c.x, p.y - 1.5, c.z, 11, 1.52, 30, yaw);
+    for (const al of [-15.5, 15.5]) { const q = O(hw + 6.5, al); S.color('#c2a57b'); S.box(q.x, p.y - 1.5, q.z, 9, 1.4, 4, yaw + (al > 0 ? .25 : -.25) * sd); }
+    for (let k = -6; k <= 6; k++) { const q = O(hw + 12.4, k * 2.1), hh = .55 + .12 * hash(k + 3); S.color(stone(k + 5)); S.box(q.x, p.y - .2, q.z, .7, hh + .2, 2.08, yaw + (hash(k) - .5) * .08); }
+    for (const al of [-5, 5]) { const q = O(hw + 10.2, al); S.color('#6e5740'); S.box(q.x, p.y + .42, q.z, .45, .06, 1.8, yaw); for (const e2 of [-.7, .7]) { const qq = O(hw + 10.2, al + e2); S.box(qq.x, p.y, qq.z, .38, .42, .1, yaw); } }
+    { const q = O(hw + 3.2, -11); S.color('#5e4a38'); S.cylinder(q.x, p.y, q.z, .07, 1.5, 6); S.color('#e2d6bd'); S.box(q.x, p.y + 1.1, q.z, .08, .55, .8, yaw + Math.PI / 2); }
+    clear(c.x, c.z, 18);
+  }
+
+  /** ([10 Dec look plan 5.3] the dry scrub on the escarpment's fans and round the oasis's edge): a few hundred low
+   *  bushes, each a squashed lumpy ball, sage, olive and straw, in ~700 m pieces shown within 1.1 km. */
+  const scrubSpots = [];
+  function scrubAt(list) { for (const [la, lo, s0] of list || []) { const q = local(la, lo), g = H(q.x, q.z); if (g != null && offWay(q.x, q.z, 3)) scrubSpots.push({ x: q.x, y: g, z: q.z, s: s0 }); } }
+
   const models = {
     lv_desert(l) {
       setTrim(S, null);
@@ -561,10 +679,13 @@ export function desertModels(ctx) {
         (l.camels || []).forEach(([la, lo, deg, kn], k) => { const q = local(la, lo); camel(q.x, q.z, deg * Math.PI / 180, !!kn, k); });
       });
       count('wreck', () => { if (l.wreck) wreck(l.wreck); });
+      count('lookouts', () => (l.lookouts || []).forEach(lookout));
+      if (l.seaCliff) { try { seaCliff(l.seaCliff); } catch (err) { console.warn(`Désert sand cliff: ${err.message}`); } }
+      scrubAt(l.scrub);
       count('boardwalk', () => { if (l.boardwalk) boardwalk(l.boardwalk); });
       count('race', () => { if (l.race) raceDay(l.race); });
       for (const [la, lo, h] of l.palms || []) { const q = local(la, lo), g = H(q.x, q.z); if (g != null && offWay(q.x, q.z, 3)) palmSpots.push({ x: q.x, y: g - .1, z: q.z, hgt: h }); }
-      for (const [la, lo, h] of l.spouts || []) { const q = local(la, lo), g = H(q.x, q.z); if (g == null) continue; for (let k = 0; k < 14; k++) spouts.push([q.x + (rand() - .5) * 30, g + .3 + rand() * .8, q.z + (rand() - .5) * 30, rand(), 4 + rand() * 4, 24 + rand() * 28, 1.6 + rand() * 2.4]); }
+      for (const [la, lo, h] of l.spouts || []) { const q = local(la, lo), g = H(q.x, q.z); if (g == null) continue; for (let k = 0; k < 22; k++) spouts.push([q.x + (rand() - .5) * 40, g + .3 + rand() * 1.2, q.z + (rand() - .5) * 40, rand(), 6 + rand() * 6, 30 + rand() * 40, 2.6 + rand() * 3.4]); }   // ([10 Dec look plan 6.3] bigger, slower plumes: seen from the trails)
       for (const [la, lo, r, road] of l.fog || []) { const q = local(la, lo); fogs.push({ x: q.x, z: q.z, r, road: !!road }); }
     },
   };
@@ -573,6 +694,31 @@ export function desertModels(ctx) {
     models,
     finish() {
       host.lvDesertStats = tris;
+      // the kit's sites: each three merged meshes by distance (the trim sheet's sandstone on the stone, where it's on)
+      for (const [key, list] of sites) {
+        const lods = [0, 1, 2].map((lv) => {
+          let n = 0; const geos = list.map(([nm, m]) => { const g = kit(lv ? `${nm}-lod${lv}` : nm) || kit(nm); n += g.attributes.position.count; return [g, m]; });
+          const P = new Float32Array(n * 3), N = new Float32Array(n * 3), Cc = new Float32Array(n * 3), TR = new Float32Array(n * 2), UV = new Float32Array(n * 2);
+          const v = new THREE.Vector3(), nn = new THREE.Vector3(), m3 = new THREE.Matrix3(); let o = 0;
+          for (const [g, m] of geos) {
+            m3.getNormalMatrix(m); const sc = m.getMaxScaleOnAxis(), gp = g.attributes.position, gn = g.attributes.normal, gc = g.attributes.color, gt = g.attributes.aTrim, gu = g.attributes.uv;
+            for (let i = 0; i < gp.count; i++, o++) {
+              v.fromBufferAttribute(gp, i).applyMatrix4(m); nn.fromBufferAttribute(gn, i); if (nn.lengthSq() < .25) nn.set(0, 1, 0); nn.applyMatrix3(m3).normalize();   // (a degenerate face's zero normal: up, not NaN)
+              P.set([v.x, v.y, v.z], o * 3); N.set([nn.x, nn.y, nn.z], o * 3); Cc.set([gc.getX(i), gc.getY(i), gc.getZ(i)], o * 3);
+              TR[o * 2] = gt ? gt.getX(i) : 0; TR[o * 2 + 1] = -1000; UV[o * 2] = gu ? gu.getX(i) * sc : 0; UV[o * 2 + 1] = gu ? gu.getY(i) * sc : 0;
+            }
+          }
+          const g = new THREE.BufferGeometry();
+          g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 3)); g.setAttribute('color', new THREE.BufferAttribute(Cc, 3));
+          g.setAttribute('aTrim', new THREE.BufferAttribute(TR, 2)); g.setAttribute('uv', new THREE.BufferAttribute(UV, 2));
+          g.computeBoundingSphere();
+          const mesh = new THREE.Mesh(host.own(g), host.lvTrimMaterial || host.solidMaterial); mesh.name = `Désert kit ${key}${lv ? ` lod${lv}` : ''}`; mesh.castShadow = lv === 0; mesh.receiveShadow = true;
+          host.group.add(mesh); tris[`kit ${key} lod${lv}`] = n / 3;
+          return mesh;
+        });
+        const bs = lods[0].geometry.boundingSphere;
+        (host.distanceLods ||= []).push({ x: bs.center.x, z: bs.center.z, r: bs.radius, bands: lods.map((m, i) => [m, LOD_M[i], LOD_M[i + 1]]) });
+      }
       const uTime = host.uniforms?.uTime || { value: 0 };
       for (const [R, name] of rocks) { const m = R.mesh(redRockMaterial(), name); if (m) { host.group.add(m); host.own?.(m.geometry); tris[`rock: ${name}`] = R.tris; } }
       if (palmSpots.length) {
@@ -591,6 +737,22 @@ export function desertModels(ctx) {
           im.computeBoundingSphere(); host.group.add(im); tris['palms'] = palmSpots.length;
         }
       }
+      if (scrubSpots.length) {
+        const g0 = new THREE.IcosahedronGeometry(1, 0); const pa = g0.attributes.position;
+        for (let i = 0; i < pa.count; i++) { const k = hash(pa.getX(i) * 7.1 + pa.getY(i) * 3.3 + pa.getZ(i)); pa.setXYZ(i, pa.getX(i) * (1 + .25 * k), Math.max(-.2, pa.getY(i)) * .62 + .18, pa.getZ(i) * (1.1 - .2 * k)); }
+        g0.computeVertexNormals();
+        const mat = host.own(litMaterial({ flatShading: true }, 'foliage')), cols = [C('#8b8a62'), C('#79804f'), C('#a39a6e'), C('#9c8b5c'), C('#6f7448')];
+        const pieces = new Map();
+        for (const p of scrubSpots) { const k = `${Math.floor(p.x / 700)},${Math.floor(p.z / 700)}`; (pieces.get(k) || pieces.set(k, []).get(k)).push(p); }
+        const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), pos = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
+        for (const list of pieces.values()) {
+          const im = new THREE.InstancedMesh(host.own(g0.clone()), mat, list.length); im.name = 'Desert scrub';
+          list.forEach((p, i) => { q.setFromAxisAngle(up, hash(p.x + p.z * 3) * TAU); m4.compose(pos.set(p.x, p.y - .15, p.z), q, sc.set(p.s * (1 + .4 * hash(p.x)), p.s * (.7 + .5 * hash(p.z)), p.s * (1 + .4 * hash(p.x * 2)))); im.setMatrixAt(i, m4); im.setColorAt(i, cols[Math.floor(hash(p.x * .3 + p.z) * cols.length) % cols.length]); });
+          im.computeBoundingSphere(); host.group.add(im);
+          const bs = im.boundingSphere; (host.distanceLods ||= []).push({ x: bs.center.x, z: bs.center.z, r: bs.radius, bands: [[im, 0, 1100]] });
+        }
+        tris['scrub'] = scrubSpots.length * 20;
+      }
       if (spouts.length) {
         const g = new THREE.BufferGeometry(), P = new Float32Array(spouts.length * 3), A = new Float32Array(spouts.length * 4);
         spouts.forEach((s, k) => { P.set(s.slice(0, 3), k * 3); A.set(s.slice(3, 7), k * 4); });
@@ -598,9 +760,13 @@ export function desertModels(ctx) {
         g.computeBoundingSphere(); g.boundingSphere.radius += 80;
         const m = new THREE.Points(host.own(g), host.own(sandMaterial(uTime, windV))); m.name = 'Blowing sand'; m.renderOrder = 3; host.group.add(m); tris['sand points'] = spouts.length;
       }
-      if (fogs.length) {
+      // ([10 Dec look plan 4] in the photo look the sea fog is the post pass's (post.js seaFog: a height fog over the
+      //  water drifting in over the coast road, a bank on the horizon) — no sheets; otherwise only the banks offshore, the
+      //  flat patches over the road gone)
+      if (fogs.length && !host.photo) {
         const sea = host.own(fogMaterial(uTime, .75)), road = host.own(fogMaterial(uTime, .2));
         for (const f of fogs) {
+          if (f.road) continue;
           for (const [dy, s] of f.road ? [[2.6, 1], [6.5, .85]] : [[2, 1], [7, .9], [14, .75]]) {
             const g = new THREE.PlaneGeometry(f.r * 2 * s, f.r * 2 * s, f.road ? 14 : 4, f.road ? 14 : 4); g.rotateX(-Math.PI / 2);
             if (f.road) { const pa = g.attributes.position; for (let i = 0; i < pa.count; i++) { const h = H(f.x + pa.getX(i), f.z + pa.getZ(i)), hr = L.wayDist && L.wayDist(f.x + pa.getX(i), f.z + pa.getZ(i), 12) < 12 ? (h ?? 0) + 1.2 : h; pa.setY(i, Math.max(.4, hr ?? 0)); } }   // (over the road's embankment too)

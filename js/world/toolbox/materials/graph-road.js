@@ -262,9 +262,12 @@ export function roadSurfaceMaterial(low = false, ny = false, spill = false, snow
             vec2 cell = floor(vec2(q.x, q.y) / .6);
             float jt = max(bfJoint(q.x / .6, .06, fwidth(q.x / .6)), bfJoint(q.y / .6, .06, fwidth(q.y / .6)));
             c = c * mix(.97, .82 + .3 * gwH(cell), detP) * (1. - .4 * jt);
-            // ([9 Dec] in Long Valley's desert — the Voie des Colonnes' old stone: no wet sheen on it; its pavers keep
-            //  their stone grey near and far)
+            // ([9 Dec] in Long Valley's desert — the Voie des Colonnes' old stone: no wet sheen on it)
             bfSand4 = uSandOn * step(uSandBox.x, vGW.x) * step(vGW.x, uSandBox.z) * step(uSandBox.y, vGW.z) * step(vGW.z, uSandBox.w);
+            // ([10 Dec look plan 6.1] its flags warm limestone, near and far, sand in the joints — the grey near the camera
+            //  was the trim sheet's paving cell laying its own grey over them (lv-trim.js trimRoadMaterial: now limestone here too))
+            vec3 lime = vec3(.80, .72, .58) * (.88 + .2 * gwH(cell)) * (.94 + .1 * gwN(vGW.xz * .4));
+            c = mix(c, pow(mix(lime, vec3(.84, .72, .52), jt * .8), vec3(2.2)), bfSand4);
           } else if (sf == 5 || sf == 6) {   // gravel, dirt
             // (user, 22 Nov: a "gravel" texture for the towpath): stone dust, loose and darker toward the edges, pebbles.
             // (23 Nov: "too uniform … needs ruts, wandering, puddles"): the worn line wanders side to side along the

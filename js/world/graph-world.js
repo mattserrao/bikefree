@@ -468,8 +468,16 @@ export class GraphWorld {
       trunk: litMaterial({ color: '#5b4636' }, 'wood'),
       crown: litMaterial({ color: '#ffffff', flatShading: true }, 'foliage'),
     };
+    // ([10 Dec, look plan 2.1] the desert's ground tiles: their own variant of the ground material — the relief texture in,
+    //  the turf set out — sharing the ground's uniforms; not on Light)
+    if (this.profile.desertShore?.relief && this.qualityKey !== 'low') {
+      this.mats.groundDesert = groundMaterial(false, this.profile.ground === 'upstate', !!this.profile.softCover, this.profile.ground === 'desert', this.profile.lean?.ground !== false, this._snowCfg(), this._volcCfg(), this._moorCfg(), this.photo, this._sandsCfg(), { relief: true, shareU: this.mats.ground.userData.land });
+      const V = this.profile.desertShore.relief, a = this.proj.toLocal(V.sw[0], V.sw[1]), b = this.proj.toLocal(V.ne[0], V.ne[1]);
+      this._desertBox = [Math.min(a.x, b.x), Math.min(a.z, b.z), Math.max(a.x, b.x), Math.max(a.z, b.z)];
+    }
+    this._loadDesertRelief();
     // ([4 Dec] Long Valley's trim sheet on its cobbles, setts, paving and shoulders: the cell's relief near the camera; not on Light)
-    if (this.profile.trims && this.qualityKey !== 'low') { trimRoadMaterial(this.mats.roadSurface); trimSideMaterial(this.mats.road); trimGroundMaterial(this.mats.ground); }
+    if (this.profile.trims && this.qualityKey !== 'low') { trimRoadMaterial(this.mats.roadSurface); trimSideMaterial(this.mats.road); trimGroundMaterial(this.mats.ground); if (this.mats.groundDesert) trimGroundMaterial(this.mats.groundDesert); }
     // [surfaces] the road's PBR set (KTX2: toolbox/materials/pbr-sets.js), near the camera; not on Phone
     if (this.qualityKey !== 'low') {
       const set = this.def.assets.textures.find((n) => n.startsWith('asphalt')) || roadSetFor(this.profile);
@@ -882,7 +890,7 @@ export class GraphWorld {
     this.commerce?.dispose(); this.commerce = null;
     if (this.far) { this.scene.remove(this.far.mesh); this.far.dispose(); this.far = null; }
     disposeFrame(this); this.env?.dispose(); this.groundCover?.dispose(); this.bladeField?.dispose(); this.roadStones?.dispose(); this.sky?.dispose();
-    this.effects?.dispose();
+    this.effects?.dispose(); this._desertRelief?.dispose();
     this.tileBatch?.dispose();
     this.stop();
     this.disposed = true;
@@ -948,6 +956,12 @@ export class GraphWorld {
     }
     this.heroes?.tick(now / 1000, dt);
     this.effects.tick(now / 1000, dt);
+    if (this.airModel && !this._seaFogAsked && this.profile.desertShore?.seaFog) {   // ([10 Dec] Long Valley's desert coast: the post pass's sea fog)
+      this._seaFogAsked = true;
+      const F = this.profile.desertShore.seaFog, line = F.line.map(([a, o]) => { const q = this.proj.toLocal(a, o); return [q.x, q.z]; }), za = this.proj.toLocal(F.from[0], F.from[1]).z, zb = this.proj.toLocal(F.to[0], F.to[1]).z;
+      this.airModel.seaFog = { line, z: [za, zb], density: F.density, height: F.height, t: 0, color: new THREE.Color() };
+    }
+    if (this.airModel?.seaFog) { const SF = this.airModel.seaFog; SF.t = now / 1000; if (this.atmo) { const h = this.atmo.horizon, l = (.2126 * h.r + .7152 * h.g + .0722 * h.b) * this.sun.intensity * PHOTO_AIR.skyK * 1.45; SF.color.setRGB(l * .95, l, l * 1.07); } }   // (a cool white: sea fog, not the dust's beige)
     if (this.photo && this.airModel && PHOTO_AIR.cloudShadow) this.airModel.clouds = { k: PHOTO_AIR.cloudShadow, cover: PHOTO_AIR.cover * .8, t: now / 1000 };   // [Long Valley visual pass] cloud shadows (post.js)
     // [test ride 28 Nov] the trees' near band: only along the road ridden (tree-engine.js setCorridor)
     if (this.city?.forest && (this._frames & 7) === 1) this.city.forest.setCorridor(this.path ? corridorAlong(this.city.forest, (s, o) => this._place(s, RIDER_LANE, o), this.p) : null);
@@ -1140,6 +1154,25 @@ export class GraphWorld {
     const n0 = at(V.coast[0], V.coast[1]), n1 = at(V.coast[0] + Math.cos(V.windDeg * Math.PI / 180) * 1e-3, V.coast[1] + Math.sin(V.windDeg * Math.PI / 180) * 1e-3 / Math.cos(V.coast[0] * Math.PI / 180));
     const wind = Math.atan2(-(n1.z - n0.z), n1.x - n0.x);
     return { poly, box: [Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)], feather: V.feather ?? 300, wind, coast: [c.x, c.z], oasis: [o.x, o.z, V.oasis.a, V.oasis.b] };
+  }
+
+  /** [10 Dec] The ground material for a tile: the desert's own where the tile reaches into the relief texture's box. */
+  groundMatFor(t) {
+    const B = this._desertBox, h = TILE / 2 + 2;
+    return B && this.mats.groundDesert && t.cx + h > B[0] && t.cx - h < B[2] && t.cz + h > B[1] && t.cz - h < B[3] ? this.mats.groundDesert : this.mats.ground;
+  }
+
+  /** [10 Dec, look plan 1.4 / 2.1] The desert's relief texture (tools/longvalley/desert_relief.py: the dunes' fine slope,
+   *  the outline as a signed distance, the crests) into the ground's SANDS uniforms, once it's loaded. */
+  _loadDesertRelief() {
+    const V = this.profile.desertShore?.relief, U = this.mats.ground?.userData?.land; if (!V || !U?.uDesRel) return;
+    const a = this.proj.toLocal(V.sw[0], V.sw[1]), b = this.proj.toLocal(V.ne[0], V.ne[1]);
+    new THREE.TextureLoader().load(new URL(`../../${V.url}`, import.meta.url).href, (t) => {
+      if (this.disposed) { t.dispose(); return; }
+      t.colorSpace = THREE.NoColorSpace; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = 4; t.needsUpdate = true;
+      U.uDesRel.value = t; U.uDesRB.value.set(a.x, a.z, b.x, b.z); U.uDesRS.value = Math.sign(b.z - a.z) || 1; U.uDesRelOn.value = 1;
+      this._desertRelief = t;
+    }, undefined, (e) => this.log?.('3d', `desert relief: ${e?.message || e}`, 'debug'));
   }
 
   /** [9 Dec] In the north shore desert (well inside its outline): no grass tufts, verge grass, hedges or trees on the sand. */

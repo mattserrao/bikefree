@@ -20,6 +20,7 @@ export async function buildGraphHeroes(world, json) {
   host.uniforms = { uSkyTop: { value: new THREE.Color('#7fb0e0') }, uTime: { value: 0 } };
   host.qualityKey = world.qualityKey || 'balanced';
   host.profile = world.profile;   // ([4 Dec] Long Valley's trim sheet: profile.trims)
+  host.photo = !!world.photo;   // ([10 Dec] the desert's sea fog: the post pass's in the photo look, sheets otherwise)
   // (Long Valley's detail pass: the trim sheet's textures — one read a surface on Balanced and High, the full sets on Ultra, none on Light)
   let trimLib = null, trimHeld = false;   // ([4 Dec, pass 2] released again in dispose(): a tier switch or another map must not keep Ultra's two sets)
   if (world.profile?.trims && host.qualityKey !== 'low' && world.renderer) { trimLib = await import('./toolbox/materials/lv-trim.js'); trimLib.loadTrimSheet(world.renderer, { ultra: host.qualityKey === 'high' }); trimHeld = true; }

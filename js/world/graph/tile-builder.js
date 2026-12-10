@@ -372,7 +372,7 @@ export class GraphTileBuilder {
     g.setAttribute('aLandW', new THREE.BufferAttribute(landW, 1));
     g.setIndex(new THREE.BufferAttribute(idx, 1));
     g.computeVertexNormals();
-    t.groundMesh = new THREE.Mesh(g, this.mats.ground); t.groundRows = false;
+    t.groundMesh = new THREE.Mesh(g, this.groundMatFor ? this.groundMatFor(t) : this.mats.ground); t.groundRows = false;   // ([10 Dec] the desert's tiles: their own variant)
     this.group.add(t.groundMesh); this.tileBatch?.add(t.groundMesh);
     this._spillPending(t, !!(t.spills?.length || t.endSpills?.length));   // (built when the camera comes near: _stream)
     yield* this._bankJob(t);

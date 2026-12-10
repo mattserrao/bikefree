@@ -290,7 +290,60 @@
     "a": 240,
     "b": 170
    },
-   "note": "The north shore desert (9 Dec; tools/longvalley/desert.py): the ground shader's sands option — golden erg, the shore's dunes red-orange, ripples, banded sandstone on the steep faces; no grass, hedges or trees on the sand; the oasis keeps its green"
+   "note": "The north shore desert (9 Dec; tools/longvalley/desert.py): the ground shader's sands option — golden erg, the shore's dunes red-orange, ripples, banded sandstone on the steep faces; no grass, hedges or trees on the sand; the oasis keeps its green",
+   "relief": {
+    "url": "models/longvalley/desert-relief.png",
+    "sw": [
+     44.33121,
+     -3.501883
+    ],
+    "ne": [
+     44.386394,
+     -3.431594
+    ],
+    "gScale": 1.6,
+    "dScale": 2000,
+    "dOff": 0.4
+   },
+   "seaFog": {
+    "line": [
+     [
+      44.330034,
+      -3.495356
+     ],
+     [
+      44.333472,
+      -3.496862
+     ],
+     [
+      44.3389,
+      -3.498619
+     ],
+     [
+      44.354279,
+      -3.49749
+     ],
+     [
+      44.385942,
+      -3.496235
+     ],
+     [
+      44.395893,
+      -3.495858
+     ]
+    ],
+    "from": [
+     44.335281,
+     -3.496235
+    ],
+    "to": [
+     44.385942,
+     -3.496235
+    ],
+    "density": 0.004,
+    "height": 14,
+    "note": "[10 Dec look plan 4] the post pass's sea fog (photo look): dense low over the water west of the line, thinning ~22 m up and ~600 m inland, in drifting banks"
+   }
   }
  },
  "id": "longvalley",
@@ -619,7 +672,8 @@
   "tools/longvalley/smooth_joints.mjs",
   "tools/longvalley/mole_spur.mjs",
   "tools/longvalley/qc_longvalley.mjs --write-rails",
-  "tools/longvalley/heroes.py"
+  "tools/longvalley/heroes.py",
+  "tools/longvalley/desert_relief.py"
  ],
  "groundBaseM": -80.0
 }

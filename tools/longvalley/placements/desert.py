@@ -21,6 +21,18 @@ def _h(n):
     return x - math.floor(x)
 
 
+def _esc_pt(f, inward):
+    """A point a fraction f along the east escarpment's line, `inward` metres in from it (into the desert: its left)."""
+    P = DS.ESC; L = [0.0]
+    for a, b in zip(P, P[1:]): L.append(L[-1] + math.dist(a, b))
+    t = f * L[-1]
+    for k in range(len(P) - 1):
+        if L[k + 1] >= t:
+            (ax, ay), (bx, by) = P[k], P[k + 1]; u = (t - L[k]) / (L[k + 1] - L[k]); dx, dy = bx - ax, by - ay; d = math.hypot(dx, dy)
+            return ax + dx * u - dy / d * inward, ay + dy * u + dx / d * inward
+    return P[-1]
+
+
 def placements(road, ll, offset_line, LY):
     out = []
     roads = {r[0]: LY.sample_road(r) for r in LY.DESERT_ROADS}
@@ -77,7 +89,7 @@ def placements(road, ll, offset_line, LY):
     # ---- the colossal head: half buried beside the Piste des Caravanes, looking at it
     P = roads['Piste des Caravanes'][3]; i = len(P) * 2 // 5; x, y, _ = P[i]
     dx, dy = P[i + 1][0] - P[i - 1][0], P[i + 1][1] - P[i - 1][1]; L = math.hypot(dx, dy)
-    hx, hy = x - dy / L * 34, y + dx / L * 34
+    hx, hy = x + dy / L * 34, y - dx / L * 34   # ([10 Dec] on the way's north side, its face to the sun)
     spec['head'] = {'c': ll(hx, hy), 'toward': ll(x, y)}
 
     # ---- the palms: a ring round the pool, a grove on its north side, a few out along the circuit
@@ -105,7 +117,41 @@ def placements(road, ll, offset_line, LY):
     spec['camels'] = camels
 
     # ---- the shipwreck on the beach (its bow to the dunes)
-    spec['wreck'] = {'c': ll(*DS.WRECK), 'yawDeg': 70}
+    spec['wreck'] = {'c': ll(*DS.WRECK), 'yawDeg': 18}   # ([10 Dec] along the beach, under the lookout)
+
+    # ---- ([10 Dec look plan 2.3] the sand cliff: the coast's line from north of Port Lantern to the box's edge, each
+    # point with a point 100 m inland — the landmark stands the cliff's face along it, the beach at its foot)
+    cl = []
+    C = DS.COAST
+    for (ax, ay), (bx, by) in zip(C, C[1:]):
+        if by < 3700: continue
+        n = max(1, int(math.dist((ax, ay), (bx, by)) // 40))
+        for k in range(n):
+            t = k / n; x, y = ax + (bx - ax) * t, ay + (by - ay) * t
+            if y < 3880 or y > 9460: continue
+            dx, dy = bx - ax, by - ay; L = math.hypot(dx, dy)
+            cl.append(ll(x, y) + ll(x + dy / L * 100, y - dx / L * 100))
+    spec['seaCliff'] = cl
+
+    # ---- ([10 Dec look plan 2.4] the coast road's lookouts: a pull-off on its sea side over the cliff)
+    look = []
+    Pd = roads['Route des Dunes'][3]
+    for lx, ly in DS.LOOKOUTS:
+        i = min(range(2, len(Pd) - 2), key=lambda k: math.dist(Pd[k][:2], (lx, ly)))
+        look.append({'at': ll(*Pd[i][:2])})
+    spec['lookouts'] = look
+
+    # ---- ([10 Dec look plan 5.3] dry scrub: on the escarpment's fans and ledges, round the oasis's edge (none on the dunes))
+    scrub = []
+    for k in range(2600):
+        x, y = -100 + _h(k * 1.31) * 4700, 3700 + _h(k * 2.77) * 5800
+        de, _ = DS._seg_dist(x, y, DS.ESC); de = float(de)
+        ro = float(DS._ell(x, y, DS.OASIS['c'], 430, 330, DS.OASIS['ang']))
+        fanB = DS.ESC_D[0] - 20 < de < DS.ESC_D[1] + 320
+        oas = 0.95 < ro < 1.6
+        if not (fanB or oas) or DS.weight(x, y) < .6 or not clear(x, y, 10): continue
+        scrub.append(ll(x, y) + [round(.6 + 1.2 * _h(k * 5.3), 2)])
+    spec['scrub'] = scrub
 
     # ---- the boardwalk over the soft sand: a stretch of the Piste des Caravanes where the dunes close in
     spec['boardwalk'] = {'way': 'Piste des Caravanes', 'from': ll(*P[int(len(P) * .52)][:2]), 'to': ll(*P[int(len(P) * .64)][:2])}
@@ -152,5 +198,8 @@ def placements(road, ll, offset_line, LY):
     out.append({'label': 'Aiguilles des Sables', 'model': 'ow_buttes', 'buttes': [
         {'name': 'Aiguille du Col', 'center': ll(2050, 6350), 'kind': 'spire', 'R': 22, 'H': 70},
         {'name': 'Les Trois Sœurs', 'center': ll(1350, 5550), 'kind': 'sisters', 'R': 30, 'H': 55},
-        {'name': 'La Moufle', 'center': ll(3400, 6200), 'kind': 'mitten', 'R': 70, 'H': 95}]})
+        {'name': 'La Moufle', 'center': ll(3400, 6200), 'kind': 'mitten', 'R': 70, 'H': 95},
+        # ([10 Dec look plan 5.3] spires standing off the east escarpment's face, on its fans)
+    ] + [{'name': nm, 'center': ll(*_esc_pt(f, DS.ESC_D[1] + 90)), 'kind': kd, 'R': r, 'H': h} for nm, f, kd, r, h in
+         (('Aiguille des Tombeaux', .55, 'spire', 18, 55), ('Les Gardiens', .82, 'sisters', 26, 48), ('Pouce de Sable', .14, 'spire', 16, 46))]})
     return out

@@ -56,6 +56,13 @@ CITY = [(1250.0, 8550.0), (2000.0, 8550.0), (2050.0, 8950.0), (1300.0, 9000.0)] 
 STARS = [(2050.0, 4750.0, 42.0), (1450.0, 7700.0, 36.0), (2850.0, 5000.0, 34.0), (1150.0, 9250.0, 34.0), (3700.0, 9150.0, 32.0)]   # star dunes (x, y, h)
 WRECK = (262.0, 7300.0)     # the shipwreck on the beach
 WIND = math.radians(20.0)   # the dunes' crests run NNE
+# ([10 Dec look plan 5] the east rim's escarpment: its line (the desert outline's inland edges), its height over the flats,
+#  and the band it rises in (metres in from the line: the top's edge, the foot))
+ESC = [(2300.0, 4150.0), (3150.0, 4650.0), (3450.0, 5600.0), (3700.0, 6500.0), (4250.0, 7250.0), (4450.0, 9500.0)]
+ESC_H = 62.0
+ESC_D = (300.0, 470.0)
+# ([10 Dec look plan 2.4] the coast road's three lookouts over the sand cliff (pads on its sea side; desert.js lookout))
+LOOKOUTS = [(300.0, 4700.0), (330.0, 7330.0), (330.0, 8250.0)]
 
 KX_ = 0.0
 
@@ -144,7 +151,11 @@ def floor_z(x, y):
     # the coast's rampart: the beach (1–2 m), a steep scarp of sand up to the rampart's top, easing back to the flats
     top = 27 + 5 * _fbm(x * 0 + 300, y, 900, 7) + 2.5 * _vnoise(x, y, 300, 9)
     beach = 0.8 + 1.4 * _ss(0, 38, dc)
-    scarp = beach + (top - beach) * _ss(34, 125, dc) ** 1.3
+    # ([10 Dec look plan 2.3] the scarp steep — the sand cliff's face is the landmark's (desert.js seaCliff), the ground
+    #  behind it rising over ~40 m — with slumped fans of fallen sand at its foot here and there)
+    scarp = beach + (top - beach) * _ss(40, 82, dc) ** 1.1
+    fan = (top - beach) * 0.42 * _ss(0.15, 0.6, _vnoise(x * 0 + 11, y, 140, 31)) * _ss(26, 58, dc)
+    scarp = np.maximum(scarp, beach + fan)
     back = top + (base - top) * _ss(260, 900, dc)
     # (the beach and the scarp are the coast's own — the flats' height doesn't reach the water; behind the crest the
     #  rampart or the flats, whichever is higher)
@@ -152,15 +163,29 @@ def floor_z(x, y):
     # the Grande Dune: a long dome on the rampart, its sea side the steep scarp
     r = _ell(x, y, GRANDE['c'], GRANDE['a'], GRANDE['b'], GRANDE['ang'])
     gd = GRANDE['h'] * np.clip(1 - r, 0, 1) ** 1.25 * _ss(30, 140, dc)
-    z = np.maximum(z, gd + 18 * _ss(0, 1, 1 - r))
+    z = np.maximum(z, gd + 18 * _ss(0, 1, 1 - r) * _ss(30, 140, dc))
+    # ([10 Dec] the inland shapes below (the ridge, the escarpment, the talus) all stand on the flats' base, ~15 m: kept off
+    #  the coast's own profile — they had lifted the beach to the flats' height all along the shore, a smooth slope into
+    #  the sea, not a beach under a cliff)
+    cz = _ss(90, 220, dc)
+    up = lambda z, v: z + np.clip(v - z, 0, None) * cz
     # the Col des Sables' ridge: a crest across the middle (its ends fall away)
     dr, fr = _seg_dist(x, y, RIDGE)
     ends = _ss(0, 0.18, fr) * _ss(0, 0.18, 1 - fr)
-    z = np.maximum(z, base + (RIDGE_Z - 14) * np.exp(-(dr / 650) ** 2) * (0.55 + 0.45 * ends) * (1 + 0.08 * _vnoise(x, y, 220, 11)))
+    z = up(z, base + (RIDGE_Z - 14) * np.exp(-(dr / 650) ** 2) * (0.55 + 0.45 * ends) * (1 + 0.08 * _vnoise(x, y, 220, 11)))
     # the mesas' talus: aprons of fallen rock and sand round each (the rock itself is the landmark's)
     for mx, my, ha, hb, mh, yaw, _ in MESAS:
         rm = _ell(x, y, (mx, my), ha * 1.15, hb * 1.25, yaw)
-        z = np.maximum(z, base + mh * 0.32 * _ss(1.9, 0.9, rm))
+        z = up(z, base + mh * 0.32 * _ss(1.9, 0.9, rm))
+    # ([10 Dec look plan 5] the east rim: a red sandstone escarpment, three steps of cliff and ledge, alluvial fans at its
+    #  foot — the massif's slopes start above it, not straight off the sand)
+    de, fe = _seg_dist(x, y, ESC)
+    hs = ESC_H + 22 * _vnoise(fe * 9000, x * 0, 700, 41)
+    t = _ss(ESC_D[1], ESC_D[0], de + 25 * _vnoise(x, y, 180, 42))
+    q = t * 3; stp = (np.floor(np.minimum(q, 2.999)) + _ss(0.62, 1.0, q - np.floor(np.minimum(q, 2.999)))) / 3
+    z = up(z, base + hs * stp)
+    fanE = 14 * _ss(ESC_D[1] + 300, ESC_D[1], de) * (0.45 + 0.55 * _ss(-0.3, 0.5, _vnoise(fe * 9000, x * 0, 260, 43)))
+    z = up(z, base + fanE * (1 - t))
     # the oasis's hollow
     ro = _ell(x, y, OASIS['c'], 430, 330, OASIS['ang'])
     k = _ss(0.55, 1.45, ro)
@@ -178,13 +203,20 @@ def dunes(x, y, droad=None, dcoast=None):
     u = x * wx - y * wy + 120 * _fbm(x, y, 1100, 21) + 40 * _vnoise(x, y, 260, 22)
     lam = 210 + 60 * _vnoise(x, y, 1500, 23)
     ph = (u / lam) % 1.0
-    prof = np.where(ph < 0.72, _ss(0, 0.72, ph), 1 - _ss(0.72, 1.0, ph)) ** 1.15   # (windward 72 %, lee 28 %)
+    # (windward 72 %, lee 28 %; [10 Dec look plan 2] a sharp brink: the back still rising at its top, the slip face
+    #  dropping steeply from it and easing out at its toe — not two smooth halves meeting in a round crest)
+    fw = np.clip(ph / 0.72, 0, 1); gl = np.clip((ph - 0.72) / 0.28, 0, 1)
+    prof = np.where(ph < 0.72, fw * fw * (1.9 - 0.9 * fw), (1 - gl) ** 1.7)
     # (crests broken along their length: barchan-like chains, not walls)
     along = x * wy + y * wx
     brk = 0.55 + 0.45 * _ss(-0.3, 0.4, _vnoise(along, u * 0.3, 420, 24))
     amp = (8 + 12 * _ss(-0.2, 0.6, _fbm(x, y, 1800, 25))) * brk
     dc = coast_d(x, y)
     amp = amp * _ss(260, 460, dc)   # (none between the coast road and the rampart's edge: the sea in view; the rampart is its own)
+    # ([10 Dec look plan 2.5] south of the Montée's junction the erg low and rolling, held back: the sea and Port Lantern
+    #  in view from the coast road, no dune walls either side of it)
+    south = _ss(5600, 5150, y)
+    amp = amp * (1 - 0.55 * south)
     h = amp * prof
     for sx, sy, sh in STARS:   # star dunes: a peak with three or four arms
         r = np.hypot(x - sx, y - sy); a = np.arctan2(y - sy, x - sx)
@@ -192,11 +224,13 @@ def dunes(x, y, droad=None, dcoast=None):
         rr = np.clip(r / (380 * arms), 0, 1); h = np.maximum(h, sh * (1 - rr * rr) ** 1.7)   # ([10 Dec] a rounded crest, not a spike)
     hold = np.ones(np.shape(x))
     if droad is not None: hold = hold * _ss(22, 170, droad)
-    if dcoast is not None: hold = hold * _ss(50, 320, dcoast)   # ([10 Dec] Route des Dunes: the erg kept back from the coast road, the view open)
+    if dcoast is not None: hold = hold * _ss(50, 320 + 260 * _ss(5600, 5150, y), dcoast)   # ([10 Dec] Route des Dunes: the erg kept back from the coast road, the view open)
     hold = hold * _ss(0.8, 1.6, _ell(x, y, OASIS['c'], 430, 330, OASIS['ang']))
-    hold = hold * (1 - _inside(x, y, CITY) * 0.85)
+    dci, _ = _seg_dist(x, y, CITY + CITY[:1]); sci = np.where(_inside(x, y, CITY), dci, -dci)
+    hold = hold * (1 - _ss(-90, 40, sci) * 0.85)   # ([10 Dec] eased, not cut at the city's edge)
     dr, _ = _seg_dist(x, y, RIDGE); hold = hold * (0.35 + 0.65 * _ss(150, 420, dr))
     for mx, my, ha, hb, mh, yaw, _ in MESAS: hold = hold * _ss(1.2, 2.2, _ell(x, y, (mx, my), ha, hb, yaw))
+    de, _ = _seg_dist(x, y, ESC); hold = hold * _ss(ESC_D[1] + 40, ESC_D[1] + 300, de)   # (none on the escarpment and its fans)
     return h * hold
 
 
