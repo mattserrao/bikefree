@@ -14,6 +14,7 @@
 // and the land cover itself (landAt, a texture for the ground shader) and what each edge is made of (edgeInfo).
 //
 //   const c = new GraphCity(world, heroes, index); await c.loadLand()   → c.stream(cx, cz, ms) (sectors fetched as the rider nears them), c.tick(cam)
+import { planBocage, hedgePlants, drawBocage } from './toolbox/landscape/bocage.js';   // [Long Valley visual pass, 9 Dec] the bocage
 import * as THREE from '../../vendor/three.js';
 import { litMaterial } from './toolbox/materials/lit.js';
 import { MeshBuilder, hash } from './toolbox/core/mesh-builder.js';
@@ -197,7 +198,7 @@ export class GraphCity {
     }
     host.index = { xs: Float64Array.from(xs), zs: Float64Array.from(zs), nearest: () => null };
     this.kitStreets = makeStreetIndex(lines);
-    this.kitScene = { ...host.route.scene, buildingKit: { ...KIT_CFG, styles: (KIT_STYLES[world.json?.id] || world.profile?.buildingStyles || KIT_CFG.styles).map((st) => (st.near ? { ...st, near: st.near.map(([la, lo, r]) => ({ ...world.proj.toLocal(la, lo), r })) } : st)) } };   // ([5 Dec] a style's "near" circles: local)   // (Kanab 26 Nov: a map's own profile styles before Pittsburgh's)
+    this.kitScene = { ...host.route.scene, buildingKit: { ...KIT_CFG, styles: (KIT_STYLES[world.json?.id] || (world.photo && world.profile?.photoBuildingStyles) || world.profile?.buildingStyles || KIT_CFG.styles).map((st) => (st.near ? { ...st, near: st.near.map(([la, lo, r]) => ({ ...world.proj.toLocal(la, lo), r })) } : st)) } };   // ([5 Dec] a style's "near" circles: local)   // (Kanab 26 Nov: a map's own profile styles before Pittsburgh's)
     this.kit = this._kitAdapter();
     host.buildingKit = this.kit;
     this._materials();
@@ -223,13 +224,15 @@ export class GraphCity {
     // ([zwift-look] a map's near band: its trees within ~nearM m drawn as their grown leaf-cluster models, not cards)
     this.forest = new TreeEngine({ renderer: world.renderer, parent: host.group, quality: world.qualityKey, uTime: this.treeTime, lights: { hemi: world.hemi, sun: world.sun }, kit: this.treeKit, near: (MOBILE ? .6 : 1) * (this.profile.trees?.nearM || 0), scene: world.scene,
       // [tree-depth 3 Dec] a map's opt-ins (CNY first): depth on the cards, more photos round each tree, the blue-noise swap
-      depthCards: !!this.profile.trees?.depthCards, angles: this.profile.trees?.angles || 0, blue: !!this.profile.trees?.blueDissolve,
+      // ([Long Valley visual pass, 9 Dec] ?look=photo: profile.photoTrees over profile.trees — the map's photo-look opt-ins)
+      ...(() => { const T = { ...(this.profile.trees || {}), ...(world.photo ? this.profile.photoTrees || {} : {}) }; return {
+      depthCards: !!T.depthCards, angles: T.angles || 0, blue: !!T.blueDissolve, fitCells: !!T.fitCells, evenSpecies: !!T.evenSpecies, standShade: T.standShade || 0,
+      sizeBands: !!T.sizeBands, volume: T.volume || 0 }; })(),
       // (and the review's further ideas 1–6: fitted cells, the shape in the depth atlas, stand shading, far thinning,
       //  bands by size, even species — tree-engine.js constructor)
-      fitCells: !!this.profile.trees?.fitCells, evenSpecies: !!this.profile.trees?.evenSpecies, standShade: this.profile.trees?.standShade || 0,
       // ([flashing, 8 Dec] ?look=photo: the far woods' cards thinned out from 1.05 to 1.55 km, where the ground paints the
       //  canopy instead (graph-ground.js), and the remaining far cards' edges steadied — steadyFar)
-      thinFar: world.photo ? [1050, 1550, 1] : this.profile.trees?.thinFar || null, sizeBands: !!this.profile.trees?.sizeBands, steadyFar: !!world.photo });
+      thinFar: world.photo ? [1050, 1550, 1] : this.profile.trees?.thinFar || null, steadyFar: !!world.photo });
   }
 
   /** The land cover's codes (a gzipped file of nx × ny bytes): then the ground shader and landAt have them. */
@@ -690,6 +693,7 @@ export class GraphCity {
       yield* host._chunkJob(key);
       for (const m of host.group.children) if (!before.has(m)) t.meshes.push({ m, parent: host.group });
       for (const m of kitGroup.children) if (!beforeKit.has(m)) t.meshes.push({ m, parent: kitGroup, kit: true });
+      const ks = this.kitSpots?.get(key); if (ks) { t.spots.push(...ks); this.kitSpots.delete(key); }   // [Long Valley visual pass] people at the shops
       this.stats.buildings += host.buildingChunks.get(key).length;
     }
     yield;
@@ -700,6 +704,7 @@ export class GraphCity {
     yield* this._farms(t); yield;
     yield* this._storefronts(t); yield;
     yield* this._lots(t); yield* this._lines(t);
+    if (t.bocage?.length && t.kitM) { this.stats.bocage = (this.stats.bocage || 0) + drawBocage(t.kitM, this.world, t.bocage); t.bocage = null; }   // [Long Valley visual pass] hedge banks and dry-stone walls along the lanes
     yield;   // ([perf wave A, #2] the furniture's merge in a frame of its own: the job's last stretch had run ~18 ms past its slice)
     // the street furniture, fences and walls: one mesh (one draw call) for the tile
     if (t.kitM.count) { const m = gpuOnly(new THREE.Mesh(t.kitM.geometry(), this.kitMaterial)); m.name = `Street furniture ${t.key}`; m.castShadow = true; m.receiveShadow = true; this._add(t, m); }
@@ -1057,6 +1062,14 @@ export class GraphCity {
       const landOk = (x, z) => { if (nearLm(x, z)) return false; const c = this.landAt(x, z); return c !== LAND.water && c !== LAND.building && c !== LAND.plaza && c !== LAND.paved && !this.inWater(x, z) && !(c >= LAND.oldGrowth && c <= LAND.ogBlowdown); };
       yield* planParkPlanting({ pieces: (W.tiles.get(t.key)?.pieces || []).filter((p) => !p.e._cf), half: (e) => W.wOf(e) / 2, walk: (e) => (W.walkOf ? W.walkOf(e) : 0),
         tree, under, occupied, landOk, avenue: this.profile.avenue, understory: this.profile.understory });
+    }
+    // [Long Valley visual pass, 9 Dec] (?look=photo, profile.bocage) the lanes' hedge banks and walls: planned here, their
+    // hedges planted with the rest (the understory's shrubs on the banks' tops), the banks drawn with the furniture
+    if (this.world.photo && this.profile.bocage) {
+      yield; t.bocage = yield* planBocage(this, t, { ...this.profile.bocage, LAND, TILE });
+      const HEDGE = [['buckthorn', 'buckthorn', 'hazel'], ['buckthorn', 'dogwood', 'buckthorn'], ['hazel', 'buckthorn', 'buckthorn'], ['buckthorn', 'viburnum', 'buckthorn']];   // (mostly buckthorn: it holds its green — the map's late summer)
+      hedgePlants(t.bocage, (x, y, z, name, s, seed) => { if (shrubs[name]) out.push({ x, z, y, sp: name, v: 0, s: s * (.8 + hash(seed) * .5), rot: seed * 23 % 6.283, tint: .85 + hash(seed * 3) * .2 }); },
+        (x, z, seed) => tree(x, z, 'hedge', Math.round(seed)), HEDGE);
     }
     yield;
     plantTile(this.forest, t.key, out);   // [blocks] the planting API

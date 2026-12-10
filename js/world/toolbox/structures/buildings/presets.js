@@ -185,6 +185,27 @@ export const STYLE_PRESETS = {
     age: [.45, 1], upkeep: [.55, .97],
     dressing: { steps: .7, shrubs: 0, bins: .25, bench: .1, pots: .45, garden: 0, fence: 0, laundry: 0, dish: .03, hay: 0, bikes: .25, trough: 0 },
   },
+  // [Long Valley visual pass, 9 Dec] (photo look: profile.photoBuildingStyles) Kerbrume's terraces with Breton shop fronts
+  // (shop-dressing.js: shop types, names on the fascia and a blade sign, display windows with depth, street life)
+  // Port Lantern's quay (the houses facing the bay on Quai des Lanternes): seaside town houses, shops along the quay
+  'port-lantern': {
+    archetypes: { village: 1.4, block: .25, cottage: .2, farmhouse: 0, chalet: 0, mazot: 0, shed: 0 },
+    schemes: [
+      { wall: '#f2efe6', trim: '#2f5d7c', frame: '#f6f4ee', accent: '#d9d0bf' },   // lime-wash, harbour blue
+      { wall: '#e9e0cb', trim: '#8a2f2a', frame: '#f6f4ee', accent: '#cfc4ae' },   // cream, oxblood
+      { wall: '#d9e2e2', trim: '#24344f', frame: '#f4f1ea', accent: '#c4cccc' },   // sea-grey wash, navy
+      { wall: '#a9a396', trim: '#3c4f66', frame: '#ece6da', accent: '#bdb6a8' },   // bare granite
+      { wall: '#f0dcb0', trim: '#2c4a3a', frame: '#f2efe8', accent: '#d6c9ad' },   // ochre wash, bottle green
+      { wall: '#e8d3cc', trim: '#5a3f5c', frame: '#f2efe8', accent: '#c7b8b0' },   // pink wash, plum
+    ],
+    walls: { render: .6, ashlar: .25, rubble: .15 }, plinth: .6, upper: {}, gable: {}, barn: { rubble: 1 },
+    roofs: { slate: .9, tile: .1 }, forms: { gable: .75, hip: .1, halfHip: .05, mansard: .1 }, pitch: 44, pitchJitter: 5, eaveM: .25, rakeM: .1,
+    shops: .85, blockShops: true, endShops: true, shopKit: 'breton', chimneysAlways: true, cornices: .25, balconies: .12, blockBalconies: .15,
+    dormers: .5, chimneys: .85, surrounds: .65, quoins: .3, shutters: .6, flowerBoxes: .35, lintels: .15, genoise: 0,
+    porch: 0, frontPorch: 0, leanTo: 0, garage: 0, woodpile: 0, stair: 0, solar: 0, ivy: .05, maxFloors: 3, maxRiseM: 7.5,
+    age: [.4, 1], upkeep: [.6, .98],
+    dressing: { steps: .5, shrubs: 0, bins: .2, bench: .15, pots: .5, garden: 0, fence: 0, laundry: 0, dish: 0, hay: 0, bikes: .2, trough: 0 },
+  },
   'atlantic-alpine-farm': {
     archetypes: { cottage: .4, village: .2, farmhouse: 1.2, chalet: 0, mazot: 0, block: 0, shed: 1 },
     schemes: [
@@ -426,6 +447,8 @@ export const STYLE_PRESETS = {
     dressing: { steps: 1, shrubs: .4, bins: .5, bench: .1, pots: .15, garden: .4, fence: .2, laundry: .2, dish: .2, hay: .2, bikes: .05, trough: .1 },
   },
 };
+// [Long Valley visual pass, 9 Dec] (the photo look: profile.photoBuildingStyles) Kerbrume's terraces with Breton shop fronts
+STYLE_PRESETS['kerbrume-shops'] = { ...STYLE_PRESETS['kerbrume-town'], shops: .8, shopKit: 'breton', chimneysAlways: true };
 
 // [osn-f] Osnabrück's north-german styles (buildingKit.style "north-german": structures/buildings/north-german.js)
 Object.assign(STYLE_PRESETS, NORTH_GERMAN_PRESETS);

@@ -3,6 +3,7 @@
 // water plane (the main level and each pool) gets it. Options: { ripple: 1 (strength), glint: 1, sky: 0.4 (the most of the sky it shows, at grazing angles) }.
 import * as THREE from '../../../../vendor/three.js';
 import { anchor } from '../core/shader-patch.js';
+import { SWELL, SWELL_GLSL } from './sea-swell.js';   // [Long Valley visual pass, 9 Dec] the sea's swell (off unless the seaSwell effect turns it on)
 import { REFLECT as PREV, REFLECT_GLSL as SSR_GLSL } from '../atmosphere/reflect-probe.js';   // [visual rework] the cube capture (High) replaces the screen-space reflections   // [render wave 4] screen-space reflections (from the last frame)   // [review 27 Nov] T8: a missing shader anchor throws
 
 export const waterSurface = {
@@ -52,9 +53,24 @@ function install(m, H) {
   const prev = m.onBeforeCompile, prevKey = m.customProgramCacheKey();
   m.onBeforeCompile = (shader, renderer) => {
     prev?.call(m, shader, renderer);
-    Object.assign(shader.uniforms, H.U, PREV);
+    Object.assign(shader.uniforms, H.U, PREV, SWELL);
     shader.vertexShader = shader.vertexShader
-      .replace(anchor('#include <common>'), '#include <common>\nvarying vec3 bfWaterP;')
+      .replace(anchor('#include <common>'), `#include <common>
+varying vec3 bfWaterP;
+uniform float uTime;
+${SWELL_GLSL}`)
+      // [Long Valley visual pass] the swell: the sea's fine grid (seaSwell) displaced, its normal tilted; pools (above the
+      // sea's level) and the far plane stay flat
+      .replace(anchor('#include <beginnormal_vertex>'), `#include <beginnormal_vertex>
+vec3 bfWp0 = (modelMatrix * vec4(position, 1.0)).xyz;
+float bfSwH = 0.;
+if (uSwellOn > .5 && abs(bfWp0.y - uSeaY) < .5) {
+  vec4 bfSw = bfSwell(bfWp0.xz, uTime);
+  float bfGf = 1. - smoothstep(320. - 60., 320. - 6., max(abs(bfWp0.x - uGridC.x), abs(bfWp0.z - uGridC.z)));
+  bfSwH = bfSw.x * bfGf;
+  objectNormal = normalize(vec3(-bfSw.y * bfGf, 1., -bfSw.z * bfGf));
+}`)
+      .replace(anchor('#include <begin_vertex>'), '#include <begin_vertex>\ntransformed.y += bfSwH;')
       .replace(anchor('#include <project_vertex>'), '#include <project_vertex>\nbfWaterP = (modelMatrix * vec4(transformed, 1.0)).xyz;');
     shader.fragmentShader = shader.fragmentShader
       .replace(anchor('#include <common>'), `#include <common>
@@ -63,6 +79,7 @@ uniform float uTime, uRipple, uGlint, uSkyMix;
 uniform vec3 uSunDir, uSunCol, uSky;
 uniform sampler2D tReflect; uniform mat4 uReflectMat; uniform float uReflectOn, uWaterOn;
 ${SSR_GLSL}
+${SWELL_GLSL}
 // a wave train's slope: amplitude a, wave number k (rad/m), along d, at speed c (m/s)
 vec2 bfWave(vec2 p, vec2 d, float k, float a, float c) { return d * (a * k * cos(dot(p, d) * k - uTime * c * k)); }`)
       .replace(anchor('#include <opaque_fragment>'), `if (uWaterOn > .5) {
@@ -80,6 +97,11 @@ vec2 bfWave(vec2 p, vec2 d, float k, float a, float c) { return d * (a * k * cos
   // cat's-paws: gusts that roughen patches of the lake and leave others glassy (breaks the trains' regular stripes)
   float gust = 0.55 + 0.45 * sin(p.x * 0.013 + uTime * 0.11 + sin(p.y * 0.017 - uTime * 0.07) * 2.3) * sin(p.y * 0.011 + p.x * 0.004 + uTime * 0.05);
   g *= gust;
+  // [Long Valley visual pass] the sea's swell (its slopes) and its foam; the ripples quieter in a calm harbour
+  // (the open sea is choppier than a lake: the wind's trains stronger, which breaks up the sky's mirror)
+  float bfSea = uSwellOn > .5 && abs(bfWaterP.y - uSeaY) < 2.5 ? 1. : 0.;
+  vec4 bfSw = bfSea > .5 ? bfSwell(p, uTime) : vec4(0.);   // (its reads at an explicit level: safe in the branch)
+  g = g * mix(1., 2.3 * (1. - .6 * (bfSea > .5 ? bfCoast(p).b : 0.)), bfSea) + bfSw.yz;
   vec3 N = normalize(vec3(-g.x * uRipple, 1.0, -g.y * uRipple));
   float ndv = max(dot(N, V), 0.0), fres = 0.03 + 0.97 * pow(1.0 - ndv, 5.0);
   vec3 mirrored = uSky;
@@ -106,11 +128,20 @@ vec2 bfWave(vec2 p, vec2 d, float k, float a, float c) { return d * (a * k * cos
   float sparkle = smoothstep(0.35, 1.0, sin(p.x * 3.1 + uTime * 2.3) * sin(p.y * 2.7 - uTime * 1.9) + 0.4 * sin(p.x * 7.3 - p.y * 5.9 + uTime * 3.1));
   float glint = pow(s, 600.0) * 9.0 * (0.25 + 1.5 * sparkle * fine + 0.3 * near) + pow(s, 60.0) * 0.07;
   outgoingLight += uSunCol * glint * uGlint;
+  if (bfSw.w > .001) {
+    // foam: broken up (two scales of moving blotches), lit by the sun and the sky
+    float fn = .5 + .5 * sin(p.x * .83 + uTime * .7 + sin(p.y * .61) * 2.) * sin(p.y * 1.13 - uTime * .5 + sin(p.x * .47) * 1.7);
+    fn = fn * .6 + .4 * (.5 + .5 * sin(p.x * 2.9 - p.y * 2.3 + uTime * 1.3) * sin(p.y * 3.7 + p.x * 1.1));
+    float fa = clamp(bfSw.w * smoothstep(.35, .85, fn + bfSw.w * .3), 0., 1.) * .9;
+    vec3 foamC = uSky * .5 + uSunCol * (.3 + .45 * max(uSunDir.y, 0.));
+    outgoingLight = mix(outgoingLight, foamC, fa);
+    diffuseColor.a = mix(diffuseColor.a, 1., fa);
+  }
   diffuseColor.a = mix(diffuseColor.a, 1.0, fres * 0.5);
 }
 #include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => `${prevKey}|bf-water-5`;
+  m.customProgramCacheKey = () => `${prevKey}|bf-water-7`;
   m.needsUpdate = true;
 }
 

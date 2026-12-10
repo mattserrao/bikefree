@@ -20,6 +20,7 @@
 //     (map exposure × slow auto-exposure), vignette, Neutral tone mapping, the map's 3D LUT grade, film grain, dither
 //
 // Each map's look is data (grade presets below, a map's own "grade" block on top), not code.
+import { HASH_GLSL } from '../materials/glsl-noise.js';   // [Long Valley visual pass] (the cloud shadows' value noise)
 import * as THREE from '../../../../vendor/three.js';
 import { ATMO_GLSL } from './atmosphere-model.js';
 
@@ -213,6 +214,11 @@ const resolveFrag = /* glsl */`
   uniform highp sampler3D tAP; uniform float uAPOn; uniform vec2 uAP;   // uAP: the scale (the sun's intensity), the table's reach (m)
   uniform sampler2D tValley; uniform vec4 uValleyBox; uniform vec4 uMist; uniform vec3 uMistCol;   // uMist: on, density (1/m), jitter, reach (m)
   ${ATMO_GLSL}
+  // [Long Valley visual pass, 9 Dec] cloud shadows (user: "cloud shadows"; ?look=photo): a world-fixed field of soft
+  // cumulus shadows drifting with the wind, cast along the sun from a layer 1.6 km up onto whatever the pixel shows
+  // (the ground, the trees, the houses, the sea) — uCloudSh: strength (0: off), cover, time (s); uCloudWind m/s
+  uniform vec4 uCloudSh; uniform vec2 uCloudWind;
+  ${HASH_GLSL}
   varying vec2 vUv;
   vec3 aoUp(vec2 uv, float z) {
     vec3 t1 = texture2D(tAO, uv).rgb;
@@ -231,6 +237,18 @@ const resolveFrag = /* glsl */`
     return best < .5 ? vec3(1., 1., z) : s / ws;
   }
   vec3 worldDir(vec2 uv) { vec4 v = uInvProj * vec4(uv * 2. - 1., 1., 1.); v /= v.w; return normalize((uCamWorld * vec4(v.xyz, 0.)).xyz); }
+  vec3 cloudShadow(vec3 col, vec2 uv, float z) {
+    vec3 dir = worldDir(uv);
+    float dist = z / max(dot(dir, -normalize(uCamWorld[2].xyz)), .05);
+    vec3 p = uCamPos + dir * dist, s = uSunDirW;
+    vec2 c = p.xz + s.xz / max(s.y, .2) * (1600. - p.y) - uCloudWind * uCloudSh.z;
+    vec2 q = c / 1100.;
+    float n = vn2(q) * .55 + vn2(q * 2.07 + vec2(7.3, 1.9)) * .28 + vn2(q * 4.6 + vec2(1.7, 9.2)) * .17;
+    float sh = smoothstep(1. - uCloudSh.y * .66, 1.1 - uCloudSh.y * .6, n) * (1. - smoothstep(7000., 16000., dist));
+    float lum = dot(col, vec3(.2126, .7152, .0722));
+    col *= 1. - sh * uCloudSh.x * (.28 + .2 * smoothstep(.03, .5, lum));   // (the sunlit parts lose more: the sun is what the cloud takes)
+    return mix(col, col * vec3(.93, .97, 1.06), sh * uCloudSh.x);
+  }
   vec3 applyAP(vec3 col, vec3 dir, float dist) {
     vec2 ab = atmoUV(dir, uSunDirW);
     float w = sqrt(clamp(dist / uAP.y, 0., 1.)) - .5 / 32.;
@@ -280,6 +298,7 @@ const resolveFrag = /* glsl */`
         c *= max(vec3(a.x), ((a.x * ma + mb) * a.x + mc) * a.x);
         c *= mix(uShadeTint, vec3(1.), a.y);
       }
+      if (uCloudSh.x > 0.) c = cloudShadow(c, vUv, z);
       if (uAtmo.w > 0.) c = applyAtmo(c, vUv, z);
     }
     if (uShaft > 0.) c += texture2D(tShaft, vUv).rgb * uShaft;
@@ -565,7 +584,7 @@ export class PostFX {
     this.resolveMat = mat(resolveFrag, { ...depthU(), tScene: { value: null }, tAO: { value: null }, uAOTexel: { value: new THREE.Vector2() }, uAOOn: { value: 0 }, tShaft: { value: null }, uShaft: { value: 0 },
       uAtmo: { value: new THREE.Vector4() }, uAtmoFar: { value: new THREE.Vector2() }, uSunDirW: { value: new THREE.Vector3(0, 1, 0) }, uSunCol: { value: new THREE.Color() }, uHaze: { value: new THREE.Color() },
       uCamPos: { value: new THREE.Vector3() }, uCamWorld: { value: new THREE.Matrix4() }, uShadeTint: { value: new THREE.Color(.42, .47, .58) },
-      tAP: { value: null }, uAPOn: { value: 0 }, uAP: { value: new THREE.Vector2(1, 40000) }, tValley: { value: null }, uValleyBox: { value: new THREE.Vector4(0, 0, 1, 1) }, uMist: { value: new THREE.Vector4() }, uMistCol: { value: new THREE.Color() } });
+      tAP: { value: null }, uAPOn: { value: 0 }, uAP: { value: new THREE.Vector2(1, 40000) }, tValley: { value: null }, uValleyBox: { value: new THREE.Vector4(0, 0, 1, 1) }, uCloudSh: { value: new THREE.Vector4() }, uCloudWind: { value: new THREE.Vector2(6.5, 2.5) }, uMist: { value: new THREE.Vector4() }, uMistCol: { value: new THREE.Color() } });
     this.taaMat = mat(taaFrag, { ...depthU(), tCur: { value: null }, tHist: { value: null }, tMove: { value: null }, uMoveOn: { value: 0 }, uReset: { value: 1 }, uPrevVP: { value: new THREE.Matrix4() }, uCamWorld: { value: new THREE.Matrix4() } });
     this.downMat = mat(downFrag, { tSrc: { value: null }, uTexel: { value: new THREE.Vector2() }, uKaris: { value: 0 } });
     this.upMat = mat(upFrag, { tSrc: { value: null }, tBase: { value: null }, uTexel: { value: new THREE.Vector2() }, uRadius: { value: 1 } });
@@ -756,6 +775,7 @@ export class PostFX {
         if (M) { R.tValley.value = M.texture; R.uValleyBox.value.copy(M.box); R.uMistCol.value.copy(M.color); }
       }
     } else { R.uAtmo.value.set(0, 0, 0, 0); R.uAPOn.value = 0; }
+    const cs = A?.ap?.clouds; R.uCloudSh.value.set(cs ? cs.k : 0, cs?.cover || 0, cs?.t || 0, 0);   // [Long Valley visual pass] cloud shadows
     R.uCamPos.value.copy(camera.position); R.uCamWorld.value.copy(camera.matrixWorld);
     if (A?.haze) R.uShadeTint.value.copy(A.haze).multiplyScalar(.55).lerp(this._tint ||= new THREE.Color(.42, .47, .58), .5);
     const lit = this._rt('litT', W, H, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });

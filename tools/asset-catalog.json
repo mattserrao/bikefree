@@ -4,7 +4,7 @@
  "counts": {
   "models": 273,
   "textures": 41,
-  "kits": 220
+  "kits": 224
  },
  "models": [
   {
@@ -4568,6 +4568,7 @@
     "js/world/toolbox/core/model-builder.js",
     "js/world/toolbox/effects/park-props.js",
     "js/world/toolbox/effects/park-road-detail.js",
+    "js/world/toolbox/effects/sea-swell.js",
     "js/world/toolbox/landscape/biomes.js",
     "js/world/toolbox/landscape/far-terrain.js",
     "js/world/toolbox/landscape/real-terrain.js",
@@ -4635,6 +4636,7 @@
     "js/world/toolbox/core/model-builder.js",
     "js/world/toolbox/effects/park-props.js",
     "js/world/toolbox/effects/park-road-detail.js",
+    "js/world/toolbox/effects/sea-swell.js",
     "js/world/toolbox/landscape/biomes.js",
     "js/world/toolbox/landscape/far-terrain.js",
     "js/world/toolbox/landscape/real-terrain.js",
@@ -5495,6 +5497,15 @@
    "mapOwned": false
   },
   {
+   "module": "effects/coast-life.js",
+   "folder": "effects",
+   "exports": [
+    "coastLife"
+   ],
+   "desc": "[Long Valley visual pass, 9 Dec 2026] Life on the coast and in the towns (user chose \"sailboats at sea, gulls, chimney",
+   "mapOwned": false
+  },
+  {
    "module": "effects/front-yards.js",
    "folder": "effects",
    "exports": [
@@ -5593,6 +5604,18 @@
     "roadPaint"
    ],
    "desc": "Toolbox: spray paint on the road (user, 7 Dec 2026: \"add item to cycling decor: logos or slogans spray painted on the",
+   "mapOwned": false
+  },
+  {
+   "module": "effects/sea-swell.js",
+   "folder": "effects",
+   "exports": [
+    "SWELL",
+    "SWELL_GLSL",
+    "seaGeometry",
+    "seaSwell"
+   ],
+   "desc": "[Long Valley visual pass, 9 Dec 2026] The sea's swell (user: \"rolling swell\", \"breaking surf on beaches\", \"calm",
    "mapOwned": false
   },
   {
@@ -6085,6 +6108,17 @@
     "rgb"
    ],
    "desc": "Toolbox landscape: the endless map's biomes — each one a recipe of the shared blocks (the tree engine's species, the",
+   "mapOwned": false
+  },
+  {
+   "module": "landscape/bocage.js",
+   "folder": "landscape",
+   "exports": [
+    "planBocage",
+    "hedgePlants",
+    "drawBocage"
+   ],
+   "desc": "Bocage (Long Valley visual pass, 9 Dec 2026 — user chose \"bocage hedgerows and walls along the fields and lanes\"; the",
    "mapOwned": false
   },
   {
@@ -6954,6 +6988,24 @@
     "bays"
    ],
    "desc": "Building kit: the recipe for every building, planned once from the map footprints (pure: no three.js, so",
+   "mapOwned": false
+  },
+  {
+   "module": "structures/buildings/shop-dressing.js",
+   "folder": "structures",
+   "exports": [
+    "SHOP_TYPES",
+    "SHOP_COUNT",
+    "fasciaUV",
+    "bladeUV",
+    "interiorUV",
+    "chalkUV",
+    "shopAtlas",
+    "bretonShop",
+    "shopMaterial",
+    "makeShopMesh"
+   ],
+   "desc": "Building kit: Breton shop fronts (Long Valley visual pass, 9 Dec 2026 — user: \"storefront/house details\", chose shop",
    "mapOwned": false
   },
   {
