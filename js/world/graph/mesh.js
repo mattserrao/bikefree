@@ -8,9 +8,10 @@ const ZERO4 = [0, 0, 0, 3];   // (a triangle with no road attribute: surface 0, 
 export class Mesher {
   /** `road`: the road surface's attribute too (aRd: surface code, metres across from the centre, metres along, half width). */
   constructor(road = false) { this.pos = []; this.col = []; this.nrm = []; this.rd = road ? [] : null; }
-  _tri(a, b, c, color, ra = null, rb = null, rc = null) {
+  _tri(a, b, c, color, ra = null, rb = null, rc = null, n = null) {
     const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
     let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+    if (n) [nx, ny, nz] = n;   // ([Long Valley junctions] a surface's own normal for all its triangles: no facets across a junction's fan)
     const l = Math.hypot(nx, ny, nz) || 1; nx /= l; ny /= l; nz /= l;
     for (const p of [a, b, c]) { this.pos.push(p[0], p[1], p[2]); this.col.push(color.r, color.g, color.b); this.nrm.push(nx, ny, nz); }
     if (this.rd) for (const r of [ra, rb, rc]) this.rd.push(...(r || ZERO4));

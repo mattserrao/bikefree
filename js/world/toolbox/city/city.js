@@ -228,6 +228,20 @@ export class CityScene {
     }
   }
 
+  /** [waterfront, 9 Dec] A round place paved by a landmark (Port Lantern's quay promenade): no grass tufts or blades
+   *  grow there (graph-world.js's cover tests bareAt). */
+  addBare(x, z, rad) {
+    const g = (this.bareGrid ||= new Map()), o = { x, z, r2: rad * rad };
+    for (let gx = Math.floor((x - rad) / 20); gx <= Math.floor((x + rad) / 20); gx++) for (let gz = Math.floor((z - rad) / 20); gz <= Math.floor((z + rad) / 20); gz++) {
+      const k = `${gx},${gz}`; if (!g.has(k)) g.set(k, []); g.get(k).push(o);
+    }
+  }
+  bareAt(x, z) {
+    if (!this.bareGrid) return false;
+    for (const o of this.bareGrid.get(`${Math.floor(x / 20)},${Math.floor(z / 20)}`) || []) if ((x - o.x) ** 2 + (z - o.z) ** 2 < o.r2) return true;
+    return false;
+  }
+
   /** [ride test 29 Nov] A capsule the ground is kept under (Out West's tunnel bore: the coarse ground's triangles had
    *  risen into it as a green slope): from (ax, az) to (bx, bz), r wide, the ground no higher than y there, easing back
    *  up over `ease` m (the world's ground height reads groundCuts). */

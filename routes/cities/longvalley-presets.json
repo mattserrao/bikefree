@@ -70,7 +70,7 @@
    "race"
   ],
   "note": "A sprint classic: from the lighthouse through Port Lantern onto the Boulevard de la Brume, then four laps of the Kerbrume circuit — the pavé past the paper mill, the cobbled Côte through the east gate, round the market square, down Rue Basse and over Pont Vieux — to the line on the boulevard, 420 m after the last corner",
-  "lengthM": 25730,
+  "lengthM": 26210,
   "climbM": 188
  },
  {
@@ -83,7 +83,7 @@
    "race"
   ],
   "note": "The longer classic: out along the cliff road, over the ridge on Mill Lane and down Chemin des Moulins onto the pavé, into Kerbrume through the east gate, then four laps of the circuit to the line on the boulevard",
-  "lengthM": 34810,
+  "lengthM": 35370,
   "climbM": 355
  },
  {
@@ -96,7 +96,7 @@
    "sprint"
   ],
   "note": "The town circuit, lap after lap from the line: the boulevard, the pavé, the Côte and the old town, Rue Basse and the last corner",
-  "lengthM": 5350,
+  "lengthM": 5470,
   "climbM": 45
  },
  {
@@ -109,7 +109,7 @@
    "long"
   ],
   "note": "From the Kerbrume line out of town up the Brume to Saint-Aubin and Valbrume, the Combe de Fer's hairpins to Les Granges, the flat balcony road and the Tunnel des Neiges, the Haut-Col's hairpins into the snow, the Corniche des Neiges along the bluffs, then the last hairpins to the summit and the finish line on the top",
-  "lengthM": 28760,
+  "lengthM": 28820,
   "climbM": 1540
  },
  {
@@ -122,7 +122,7 @@
    "out-and-back"
   ],
   "note": "Up from Kerbrume to the summit as the Ascension, round the summit loop past the cairns and the old tower, and back down the same road to the Kerbrume line",
-  "lengthM": 57770,
+  "lengthM": 57910,
   "climbM": 1540
  },
  {
@@ -134,7 +134,7 @@
    "snow"
   ],
   "note": "Only the mountain: from the fountain in Valbrume up the Combe de Fer, through the Tunnel des Neiges, over the Haut-Col and along the snowy corniche to the summit finish",
-  "lengthM": 22770,
+  "lengthM": 22820,
   "climbM": 1334
  },
  {
@@ -213,7 +213,7 @@
    "race"
   ],
   "note": "From the Kerbrume line out to Île de Braise over the viaduct, along the island's east shore and over the lava flow on the Pont de la Coulée, then up the cone on a steady spiral to the crater's edge and round the belvedere over the lava lake to the finish",
-  "lengthM": 10330,
+  "lengthM": 10370,
   "climbM": 240
  }
 ]
