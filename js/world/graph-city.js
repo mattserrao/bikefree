@@ -283,6 +283,9 @@ export class GraphCity {
       const b = { k: this.buildings.length, ring, h: h[q] / 10, mh: mh[q] / 10, kind: B.kind[q], name: B.names[q] || '', bb: [x0, x1, z0, z1], cx, cz, sector: key };
       if (this.covered(b) || this._underDeck(b)) b.hidden = true;
       if (this.profile.hideInWater && this.world.ground && this.inWater(cx, cz)) b.hidden = true;   // (a lakefront footprint past the drawn shore)
+      // [Long Valley junctions, 9 Dec] (profile.hideOnRoad) a footprint standing on a way — its middle, a corner or a wall's
+      // middle on the carriageway: a house in the middle of a junction (Kerbrume's Boulevard × Rue du Faubourg)
+      if (this.profile.hideOnRoad && !b.hidden && this._onWay(ring, cx, cz)) { b.hidden = true; this.stats.hiddenOnRoad = (this.stats.hiddenOnRoad || 0) + 1; }
       if (FARM_CODES.has(b.kind)) b.ownModel = 'farm';   // CNY's barns: js/world/toolbox/city/cny-farms.js (_farms), not boxes
       this.buildings.push(b); mine.push(b);
       const tk = `${Math.floor(cx / TILE)},${Math.floor(cz / TILE)}`;
@@ -420,6 +423,18 @@ export class GraphCity {
       if (inRing(ring, x, z)) return true;
       if (pad > 0) for (const [ox, oz] of [[pad, 0], [-pad, 0], [0, pad], [0, -pad]]) if (inRing(ring, x + ox, z + oz)) return true;
     }
+    return false;
+  }
+  /** [Long Valley junctions] Does a footprint stand on a way (its middle, a corner, a wall's middle within 0.3 m of the carriageway)? */
+  _onWay(ring, cx, cz) {
+    // (the way's paved width: its carriageway and its sidewalks — a corner house standing over the junction's sidewalk and
+    //  the bridge's mouth counts, 0.5 m of overlap allowed)
+    const on = (x, z) => { const r = this.roadNear(x, z, 6); return !!r && r.d < r.half + (this.world.walkOf ? this.world.walkOf(r.e) || 0 : 0) - 0.5; };
+    if (on(cx, cz)) return true;
+    // (and a junction's corner: within its widest way's paved half and 3 m of the node — the curb returns' reach)
+    const J = this._jnList ||= [...(this.world.arms || new Map())].filter(([, l]) => l.length >= 3).map(([id, l]) => { const { e, end } = l[0]; return { x: end ? e.x[e.n] : e.x[0], z: end ? e.z[e.n] : e.z[0], r: Math.max(...l.map(({ e: f }) => (this.world.wOf ? this.world.wOf(f) / 2 : 4) + (this.world.walkOf ? this.world.walkOf(f) || 0 : 0))) + 3 }; });
+    for (const j of J) if (Math.hypot(cx - j.x, cz - j.z) < j.r + 25) for (const q of ring) if (Math.hypot(q.x - j.x, q.z - j.z) < j.r) return true;
+    for (let i = 0; i < ring.length; i++) { const a = ring[i], c = ring[(i + 1) % ring.length]; if (on(a.x, a.z) || on((a.x + c.x) / 2, (a.z + c.z) / 2)) return true; }
     return false;
   }
   onRoad(x, z, margin = 0.5) { const r = this.roadNear(x, z, margin); return !!r && r.d < r.half + margin; }

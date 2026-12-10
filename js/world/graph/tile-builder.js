@@ -274,9 +274,14 @@ export class GraphTileBuilder {
       }
       const jl = this.profile.junctionCurbs || this.profile.twoArmJoins ? joinLook(J.arms) : null;
       const P = J.poly, cy = J.y + ROAD_LIFT, RD = [jl ? jl.surf : 0, 0, 0, 40], jcol = jl ? jl.color : asphalt;
+      // ([Long Valley junctions, 9 Dec] one normal for the whole surface — the plane through its outline (Newell's): a sharp
+      //  fork's long thin fan triangles, each tilted its own way, read as dark streaks across the junction)
+      let gx = 0, gy = 0, gz = 0;
+      for (let k = 0; k < P.length; k++) { const p = P[k], q = P[(k + 1) % P.length]; gx += (p.y - q.y) * (p.z + q.z); gy += (p.z - q.z) * (p.x + q.x); gz += (p.x - q.x) * (p.y + q.y); }
+      const JN = gy !== 0 ? [gx * Math.sign(gy), Math.abs(gy), gz * Math.sign(gy)] : [0, 1, 0];
       for (let k = 0; k < P.length; k++) {
         const p = P[k], q = P[(k + 1) % P.length];
-        R._tri([J.x, cy, J.z], [q.x, q.y + ROAD_LIFT, q.z], [p.x, p.y + ROAD_LIFT, p.z], jcol, RD, RD, RD);
+        R._tri([J.x, cy, J.z], [q.x, q.y + ROAD_LIFT, q.z], [p.x, p.y + ROAD_LIFT, p.z], jcol, RD, RD, RD, JN);
       }
       for (const c of J.corners) {
         const pts = c.curb; if (!pts || pts.length < 2 || c.gap < 0.3) continue;   // (a straight side too: the sidewalk runs on across the mouth of the way opposite)
@@ -299,7 +304,11 @@ export class GraphTileBuilder {
           } else {
             const i0 = [p.x, yp - 0.01, p.z], i1 = [q.x, yq - 0.01, q.z], o0 = [p.x + nxp * 1.6, yp - 0.9, p.z + nzp * 1.6], o1 = [q.x + nxq * 1.6, yq - 0.9, q.z + nzq * 1.6];
             if (this.profile.edgeFlush) facing(i0, i1, [q.x + nxq * .18, yq - .02, q.z + nzq * .18], [p.x + nxp * .18, yp - .02, p.z + nzp * .18], curbC, 0, 1, 0);   // (the stone edging round the corner)
-            facing(i0, i1, o1, o0, verge, 0, 1, 0);                                                                                          // the verge
+            // ([Long Valley junctions, 9 Dec] the corner's verge in its area's colour, as the ways' own verges: ash on Île de
+            //  Braise, snow and mountain grass on the Pic, the moor's rough grass — it was the valley's green everywhere)
+            if (c.gap < 0.8) continue;   // ([Long Valley junctions] a sharp fork's wedge: the ground between the ways, no verge piece over the road)
+            const vc = this.snowedAt?.(p.x, p.z, p.y) ? snowV : this.inSnowBox?.(p.x, p.z) ? mtnV : this.volcanicAt?.(p.x, p.z) ? ashV : this.moorAt?.(p.x, p.z) ? moorV : verge;
+            facing(i0, i1, o1, o0, vc, 0, 1, 0);                                                                                             // the verge
             facing([p.x, yp - 0.6, p.z], [q.x, yq - 0.6, q.z], i1, i0, side, -mdx, 0, -mdz);
           }
         }

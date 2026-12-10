@@ -338,6 +338,13 @@ export function cnyLandmarkModels({ S, N, glows, plan, ground, local, L, Wa = nu
       const MURK = ['#121c2e', '#142033', '#101827', '#162236', '#131d30'];
       const up = V(0, 1, 0), wOf = (p, sd = 1) => p.ws?.[sd] ?? p.w ?? hw;
       const trailSide = l.creek ? 1 : canalSides(S2, hw, fixedLv);
+      // ([Long Valley junctions, 9 Dec] a canal at given levels: its water ends where the ground comes up to within 0.25 m
+      //  of it — at the heads by the towpath's junctions it lay out over the near-level ground in thin pale sheets)
+      if (fixedLv) for (const p of S2) for (const sd of [1, -1]) {
+        const w = wOf(p, sd); let d = Math.min(w, hw * .5);
+        while (d < w && L.heightAt(p.x + p.nx * sd * (d + .5), p.z + p.nz * sd * (d + .5)) < p.y - .25) d += .5;
+        if (d < w) (p.ws ||= { 1: wOf(p, 1), [-1]: wOf(p, -1) })[sd] = Math.min(w, d + .6);
+      }
       // [test ride 28 Nov] "rivers intersecting roads end too early — need drainage culverts to go under": OSM leaves a
       // culvert out of the creek's line, so the water stopped a few metres short of the road (or, crossing it, climbed
       // the road's embankment). A creek now runs on to the foot of the road's bank, passes under in a culvert (a pipe
