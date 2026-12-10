@@ -1,0 +1,607 @@
+// Long Valley — THE NORTH SHORE DESERT (9 Dec 2026; see index.js), placed by tools/longvalley/placements/desert.py
+// (Project doc claude/long-valley-desert-plan.md; user: "desert dunes collapsing into the sea, winding trails around the
+// dunes, ancient ruins poking out of the sands here and there, winds towards an oasis … a marquee update"):
+//
+//   lv_desert   · the red mesas (banded sandstone on their talus) and the Falaise des Tombeaux, its foot low, with the
+//                 Nabataean tombs cut in its west face — two great two-storey façades (columns, pediments, the tholos
+//                 and its urn), smaller ones with crow-stepped tops or a plain frame, each door a dark hollow
+//               · the Cité des Sables: the colonnade along the Voie des Colonnes (whole columns with their architrave,
+//                 broken shafts, gaps where they fell), the arch over the way, the theatre's half-buried tiers, a
+//                 temple's podium and its last columns, fallen drums, a broken statue
+//               · the Temple d'Ammara on the oasis's pool: podium, steps down to the circuit, peristyle, pediment, the
+//                 cella, two obelisks before it (a third out under the cliffs); torches after dark
+//               · the colossal head half buried by the Piste des Caravanes
+//               · the palms round the pool (the palm house's model, instanced), the caravans' tents and their camels —
+//                 standing and kneeling (user: "standing only") at the camp and resting beside the trails
+//               · the shipwreck on the beach, a boardwalk over the soft sand on the Piste
+//               · sand blowing off the crests near the trails (one draw of points streaming downwind)
+//               · sea fog: banks over the water along the coast and patches drifting in over Route des Dunes (user:
+//                 "drifts over the coast road")
+//               · race day at the Montée de l'Oasis's finish (user: "climb finish"): banners at 3 and 2 km, the flamme
+//                 rouge, flags up the climb, barriers and the crowd for the last 400 m, the line before the temple
+//   (the hoodoos, the arches and the spires round the col are Out West's: outwest-landmarks.js ow_hoodoos, ow_arches,
+//    ow_buttes; the sand and the banded rock on the ground are the ground shader's: materials/graph-ground.js SANDS,
+//    profile.desertShore)
+//
+// Heights are read at run time (L.heightAt); the built pieces go into the landmarks' solid builder (ctx.S), the rock
+// into its own mesh in the shared red-rock material.
+import * as THREE from '../../../../../vendor/three.js';
+import { HASH_GLSL } from '../../materials/glsl-noise.js';
+import { RockBuilder, redRockMaterial, ROCK } from '../../landscape/redrock.js';
+import { setTrim } from '../../materials/lv-trim.js';
+import { randomSequence } from '../../core/random.js';
+import { V, makeFrame } from '../../city/hero-geom.js';
+import { plantModels } from '../../structures/glasshouse.js';
+import { litMaterial } from '../../materials/lit.js';
+
+const TAU = Math.PI * 2;
+const hash = (k) => { const s = Math.sin(k * 12.9898 + 78.233) * 43758.5453; return s - Math.floor(s); };
+const C = (hex) => new THREE.Color(hex);
+const STONE = ['#cfae80', '#c7a375', '#d8b98d', '#bf9a6c'];   // (the ruins' sandstone, sun-bleached)
+const ROSE = ['#c98466', '#bf785b', '#d19374', '#b56e52'];    // (the tombs' rose rock, cut)
+const DESERT_ROADS = /^(Route des Dunes|Voie des Colonnes|Piste des Caravanes|Montée des Sables|Circuit de l'Oasis)/;
+const PIECE_M = 200, CROWD_LO_M = 260, CROWD_FAR_M = 1600;
+const FLAG_COLS = [['#c8102e', '#ffffff'], ['#1b2a4a', '#f2c12e'], ['#e8752a', '#1d1d1f'], ['#ffffff', '#2a6fb0']];
+
+/** Sand streaming off the dunes' crests: each point drifts downwind from its crest over its life, sinking a little,
+ *  growing and fading. aSeed: x phase, y life (s), z run (m), w size (m); aWind: the wind's unit vector (x, z). */
+function sandMaterial(uTime, wind) {
+  return new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, fog: true,
+    uniforms: { ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog), uTime, uWind: { value: new THREE.Vector2(wind.x, wind.z) }, uCol: { value: new THREE.Color('#e3c79a') } },
+    vertexShader: /* glsl */`
+      attribute vec4 aSeed; uniform float uTime; uniform vec2 uWind; varying float vA; varying float vS;
+      #include <fog_pars_vertex>
+      #include <logdepthbuf_pars_vertex>
+      void main() {
+        float t = fract(uTime / aSeed.y + aSeed.x);
+        float gust = .75 + .25 * sin(uTime * .31 + aSeed.x * 20.);
+        vec3 p = position + vec3(uWind.x, 0., uWind.y) * t * aSeed.z * gust + vec3(0., -t * 1.4 + sin(t * 3.1416) * 1.1, 0.);
+        p.xz += vec2(-uWind.y, uWind.x) * sin(aSeed.x * 50. + t * 4.) * 1.4;
+        vec4 mvPosition = modelViewMatrix * vec4(p, 1.);
+        gl_Position = projectionMatrix * mvPosition;
+        #include <logdepthbuf_vertex>
+        float d = -mvPosition.z;
+        gl_PointSize = aSeed.w * (.6 + 1.8 * t) * 600. / max(d, 1.);
+        vA = smoothstep(0., .15, t) * (1. - smoothstep(.4, 1., t)) * .32 * (1. - smoothstep(300., 520., d)); vS = aSeed.x;
+        #include <fog_vertex>
+      }`,
+    fragmentShader: /* glsl */`
+      uniform vec3 uCol; varying float vA; varying float vS;
+      #include <fog_pars_fragment>
+      #include <logdepthbuf_pars_fragment>
+      void main() {
+        #include <logdepthbuf_fragment>
+        vec2 q = gl_PointCoord * 2. - 1.; float r = dot(q, q); if (r > 1.) discard;
+        float a = vA * (1. - r) * (1. - r) * (.7 + .3 * sin(q.x * 6. + vS * 30.));
+        gl_FragColor = vec4(uCol * (.92 + .08 * q.y), a);
+        #include <fog_fragment>
+      }`,
+  });
+}
+
+/** Sea fog: a soft sheet at a height, its edges and holes by noise drifting in from the sea; the thicker the lower. */
+function fogMaterial(uTime, density) {
+  return new THREE.ShaderMaterial({
+    uniforms: { uTime, uDen: { value: density } },
+    vertexShader: '#include <common>\n#include <logdepthbuf_pars_vertex>\nvarying vec2 vUv; varying vec3 vW; void main() { vUv = uv; vec4 w = modelMatrix * vec4(position, 1.); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w;\n#include <logdepthbuf_vertex>\n}',
+    fragmentShader: `uniform float uTime, uDen; varying vec2 vUv; varying vec3 vW;
+      #include <logdepthbuf_pars_fragment>
+      ${HASH_GLSL}
+      void main() {
+        #include <logdepthbuf_fragment>
+        float r = length(vUv - .5) * 2.;
+        vec2 p = vW.xz * .006 + vec2(uTime * .012, uTime * .003);
+        float d = (vn2(p) * .55 + vn2(p * 2.3 + 7.) * .3 + vn2(p * 6.1 + 3.) * .15) * (1. - smoothstep(.35, 1., r));
+        gl_FragColor = vec4(vec3(.93, .94, .95), smoothstep(.22, .68, d) * uDen);
+      }`,
+    transparent: true, depthWrite: false,
+  });
+}
+
+export function desertModels(ctx) {
+  const { S, glows, local, L, host } = ctx;
+  const tris = {};
+  const H = (x, z) => L.heightAt(x, z);
+  const offWay = (x, z, r) => (L.wayDist ? L.wayDist(x, z, r + 2) >= r : true);
+  const clear = (x, z, r) => host.addKeepOut?.(x, z, r);
+  const count = (label, f) => { const s0 = S.i.length; try { f(); } catch (err) { console.warn(`Désert ${label}: ${err.message}`); } tris[label] = (tris[label] || 0) + (S.i.length - s0) / 3; };
+  const rand = randomSequence(9091);
+  const rocks = [], palmSpots = [], crowd = [], spouts = [], fogs = [];
+  let windV = { x: 1, z: 0 }, tombCliff = null;
+  const stone = (k) => STONE[Math.floor(hash(k) * 4) % 4];
+  const frameTo = (c, to) => { const dx = to.x - c.x, dz = to.z - c.z, dl = Math.hypot(dx, dz) || 1; return makeFrame(c, { x: dx / dl, z: dz / dl }); };
+  const edgeBy = (name) => (L.edges || []).find((e) => e.name === name);
+  const nearestI = (e, p) => { let best = 0, bd = 1e18; for (let i = 0; i < e.x.length; i++) { const d = (e.x[i] - p.x) ** 2 + (e.z[i] - p.z) ** 2; if (d < bd) { bd = d; best = i; } } return best; };
+  const at = (e, i) => { const m = e.x.length, a = Math.max(0, i - 1), b = Math.min(m - 1, i + 1), dx = e.x[b] - e.x[a], dz = e.z[b] - e.z[a], dl = Math.hypot(dx, dz) || 1; return { x: e.x[i], y: e.ele[i], z: e.z[i], dx: dx / dl, dz: dz / dl, nx: -dz / dl, nz: dx / dl }; };
+  const wOf = (e) => (L.wOf ? L.wOf(e) : 7);
+
+  /** A column at (x, z): its base buried a little, shaft (drums), capital; h its standing height (broken if short). */
+  const column = (x, z, h, r, k, full = true) => {
+    const g = H(x, z); if (g == null) return null;
+    S.color(stone(k)); S.box(x, g - .8, z, r * 2.6, 1.1, r * 2.6);   // (the plinth, half in the sand)
+    S.color(stone(k + 1)); S.cylinder(x, g + .3, z, r * 1.15, .35, 10, r);
+    S.color(stone(k + 2)); S.cylinder(x, g + .6, z, r, h - (full ? 1.5 : .6), 10, r * .9);
+    if (full) { S.color(stone(k + 3)); S.cylinder(x, g + h - .9, z, r * .9, .5, 10, r * 1.25); S.box(x, g + h - .4, z, r * 2.7, .4, r * 2.7); }
+    else { S.color(stone(k + 3)); S.cylinder(x, g + h - .1, z, r * .88, .18, 7, r * .6); }   // (the break)
+    return g;
+  };
+  /** A drum lying in the sand (an octagon of two crossed beams). */
+  const drum = (x, z, yaw, len, r, k) => {
+    const g = H(x, z); if (g == null) return;
+    const ux = Math.cos(yaw), uz = Math.sin(yaw), y = g + r * .55;
+    S.color(stone(k));
+    S.beam(V(x - ux * len / 2, y, z - uz * len / 2), V(x + ux * len / 2, y, z + uz * len / 2), r * 1.7, r * 1.7);
+    S.beam(V(x - ux * len / 2, y, z - uz * len / 2), V(x + ux * len / 2, y, z + uz * len / 2), r * 1.7, r * 1.7, new THREE.Vector3(-uz, 1, ux).normalize());
+  };
+  /** A gable (a pediment's triangle and its two roof slopes) over a frame's (a0…a1) × (−hw…hw) at y0, h high. */
+  const gable = (F, a0, a1, hw, y0, h, col, eave = .4) => {
+    const P = (a, b, y) => { const q = F.at(a, b); return V(q.x, y, q.z); };
+    S.color(col);
+    for (const a of [a0, a1]) { const l = P(a, -hw - eave, y0), r = P(a, hw + eave, y0), t = P(a, 0, y0 + h); S.triangle(l, r, t); S.triangle(r, l, t); }
+    for (const sd of [-1, 1]) {
+      const e0 = P(a0 - eave, sd * (hw + eave), y0), e1 = P(a1 + eave, sd * (hw + eave), y0), r0 = P(a0 - eave, 0, y0 + h), r1 = P(a1 + eave, 0, y0 + h);
+      S.triangle(e0, e1, r1); S.triangle(e0, r1, r0); S.triangle(e1, e0, r1); S.triangle(r1, e0, r0);
+    }
+  };
+  /** An obelisk: a tapered square shaft on its base, the pyramidion. */
+  const obelisk = (x, z, h, k) => {
+    const g = H(x, z); if (g == null) return;
+    S.color('#b99569'); S.box(x, g - .6, z, 3.4, 1.6, 3.4, k);
+    S.color(STONE[k % 4]); S.cylinder(x, g + 1, z, 1.15, h, 4, .72);
+    S.color('#d9b46a'); S.cylinder(x, g + 1 + h, z, .72, 1.6, 4, .02);   // (gilded once)
+    clear(x, z, 4);
+  };
+
+  /** The mesas: banded sandstone on a talus (RockBuilder.butte); the tombs' cliff with a low talus, its west face flat. */
+  function mesa(m) {
+    const c = local(m.c[0], m.c[1]), u0 = local(m.u[0], m.u[1]), yaw = Math.atan2(u0.z - c.z, u0.x - c.x), R = new RockBuilder();
+    if (!m.tombs) {
+      R.butte(c.x, c.z, H, { R: m.R, H: m.H, aspect: m.aspect, yaw, seed: m.seed, pal: ROCK.chelly, seg: 130 });
+      rocks.push([R, m.name]); clear(c.x, c.z, m.R * Math.max(1, m.aspect) * 1.2);
+      return;
+    }
+    // (the Falaise: a low talus — the tombs stand at its foot — and its west face kept smooth for them)
+    const pal = ROCK.chelly, tmp = new THREE.Color(), cy = Math.cos(yaw), sy = Math.sin(yaw), g = H(c.x, c.z);
+    const prof = [[1.32, -.03], [1.14, .0], [1.05, .025], [1.015, .06], [1.0, .14], [.995, .32], [.99, .5], [.985, .7], [.98, .84], [1.02, .88], [1.03, .92], [1.0, .95], [.97, .985], [.9, 1], [.6, 1.005], [.2, 1.01]];
+    const seg = 160;
+    // (the face toward the tombs — the side facing the oasis, west — calm; elsewhere lobed)
+    const shape = (a) => {
+      const e = 1 / Math.hypot(Math.cos(a) / m.aspect, Math.sin(a));
+      const wx = Math.cos(a) * cy - Math.sin(a) * sy, calm = Math.min(1, Math.max(0, -wx * 1.6));
+      return e * (1 + (1 - calm) * (.12 * Math.sin(a * 5 + m.seed) + .06 * Math.sin(a * 13 + 2 * m.seed)));
+    };
+    const first = R.grid(prof.length, seg, (i, j) => {
+      const a = j / seg * TAU, [rk, yk] = prof[i];
+      const rr = m.R * rk * shape(a);
+      const lx = Math.cos(a) * rr, lz = Math.sin(a) * rr;
+      let x = c.x + lx * cy - lz * sy, z = c.z + lx * sy + lz * cy, y = g + yk * m.H;
+      if (i === 0) y = H(x, z) - 3; else if (i < 4) y = Math.max(y, H(x, z) + .4);
+      const band = .5 + .5 * Math.sin(yk * m.H * .33 + m.seed);
+      const col = i < 4 ? tmp.copy(pal[2]).lerp(pal[1], .3 + band * .2) : tmp.copy(pal[0]).lerp(pal[1], band * .55).lerp(C('#e3c49a'), band > .85 ? .35 : 0);
+      return [x, y, z, col.clone()];
+    });
+    R.fan(first + (prof.length - 1) * seg, seg, c.x, g + m.H * 1.012, c.z, pal[2].clone().multiplyScalar(.95));
+    rocks.push([R, m.name]); clear(c.x, c.z, m.R * m.aspect * 1.1);
+    tombCliff = { c, yaw, R: m.R, aspect: m.aspect, g, H: m.H, shape, cy, sy };
+  }
+
+  /** A tomb cut in the cliff: its façade on the cliff's face at the point nearest `spec.c`, facing out. */
+  function tomb(t, k) {
+    const M = tombCliff; if (!M) return;
+    const p = local(t.c[0], t.c[1]);
+    // (onto the cliff's face: the mesa's own frame, the radius there at the foot's height)
+    const dx = p.x - M.c.x, dz = p.z - M.c.z, lx = dx * M.cy + dz * M.sy, lz = -dx * M.sy + dz * M.cy, a = Math.atan2(lz, lx);
+    const rr = M.R * 1.0 * M.shape(a), fx = M.c.x + (Math.cos(a) * rr) * M.cy - (Math.sin(a) * rr) * M.sy, fz = M.c.z + (Math.cos(a) * rr) * M.sy + (Math.sin(a) * rr) * M.cy;
+    // the face's normal: out from the mesa's centre through the ellipse (its gradient)
+    const gx = Math.cos(a) / (M.aspect * M.aspect), gz = Math.sin(a), nl = Math.hypot(gx, gz);
+    const nx = (gx * M.cy - gz * M.sy) / nl, nz = (gx * M.sy + gz * M.cy) / nl;
+    const F = makeFrame({ x: fx + nx * .2, z: fz + nz * .2 }, { x: nx, z: nz });   // (u: out of the rock; v: along the face)
+    const g = Math.min(H(F.c.x, F.c.z) ?? M.g, M.g + 2), w = t.w, h = t.h, col = (j) => ROSE[(k + j) % 4];
+    const B = (a0, a1, b0, b1, y0, y1, c) => { const q = F.at((a0 + a1) / 2, (b0 + b1) / 2); S.color(c); S.box(q.x, y0, q.z, Math.abs(b1 - b0), y1 - y0, Math.abs(a1 - a0), F.yawU); };
+    // the façade's slab, run back into the rock; the forecourt cut level in front
+    B(-7, 1.2, -w / 2 - 1.5, w / 2 + 1.5, g - .5, g + h + 2.5, col(0));
+    B(1.2, 8, -w / 2 - 2, w / 2 + 2, g - 1.2, g + .15, '#b98a64');
+    const door = (cx, dw, dh, y0) => { B(.9, 1.6, cx - dw / 2 - .6, cx + dw / 2 + .6, y0, y0 + dh + .9, col(2)); B(1.35, 1.75, cx - dw / 2, cx + dw / 2, y0, y0 + dh, '#2a1a14'); };
+    const cols = (n, y0, y1, a = 1.8, r = .55) => { for (let j = 0; j < n; j++) { const b = -w / 2 + 1.4 + j * (w - 2.8) / (n - 1), q = F.at(a, b); S.color(col(j)); S.cylinder(q.x, y0, q.z, r, y1 - y0 - .8, 9, r * .92); S.color(col(j + 1)); S.box(q.x, y1 - .8, q.z, r * 2.6, .8, r * 2.6, F.yawU); } };
+    if (t.kind === 'khazneh') {
+      // two storeys: the lower portico (six columns, the pediment), the upper (the tholos between two half pediments, the urn)
+      const y1 = g + h * .48, y2 = g + h * .92;
+      B(1.0, 1.9, -w / 2, w / 2, g, g + .6, col(1));
+      cols(6, g + .6, y1);
+      B(.8, 2.6, -w / 2 - .4, w / 2 + .4, y1, y1 + 1.3, col(3));                     // (the entablature)
+      gable(F, .8, 2.6, w * .3, y1 + 1.3, 3.2, col(2), .3);
+      door(0, w * .16, h * .28, g + .6);
+      for (const sd of [-1, 1]) door(sd * w * .3, w * .08, h * .16, g + .6);
+      // the upper storey: the tholos (a round pavilion), its roof, the urn; half pediments either side
+      const tq = F.at(1.9, 0); S.color(col(1)); S.cylinder(tq.x, y1 + 1.3, tq.z, w * .13, h * .34, 14); S.color(col(3)); S.cylinder(tq.x, y1 + 1.3 + h * .34, tq.z, w * .14, .7, 14, w * .03);
+      S.color(col(2)); S.cylinder(tq.x, y1 + 2 + h * .34, tq.z, .9, 1.6, 8, .4);
+      for (const sd of [-1, 1]) { B(.9, 2.4, sd * w * .23, sd * w * .48, y1 + 1.3, y1 + 1.3 + h * .3, col(sd + 2)); const hq = F.at(1.4, sd * w * .36); S.color(col(3)); S.pyramid(hq.x, y1 + 1.3 + h * .3, hq.z, 2.8, 2.6, w * .22, F.yawU); }
+      for (let j = 0; j < 4; j++) { const b = -w * .45 + j * w * .3, q = F.at(1.8, b); S.color(col(j)); S.cylinder(q.x, y1 + 1.3, q.z, .42, h * .3, 8, .4); }
+      B(.6, 1.3, -w / 2, w / 2, y2, y2 + .5, col(1));
+      glows.push({ x: F.at(3, 0).x, y: g + 2, z: F.at(3, 0).z, size: 3, color: '#ffb36a' });
+    } else if (t.kind === 'step') {
+      // a plain front under two rows of crow-steps (the Assyrian battlements Petra's smaller tombs wear), pilasters at its edges
+      B(.9, 1.5, -w / 2, w / 2, g, g + h * .72, col(1));
+      for (const sd of [-1, 1]) B(1.3, 1.9, sd * w / 2 - .7 * sd - .35, sd * w / 2 - .7 * sd + .35, g, g + h * .72, col(3));
+      B(.8, 2.0, -w / 2 - .3, w / 2 + .3, g + h * .72, g + h * .78, col(2));
+      for (let r = 0; r < 2; r++) for (let j = 0; j < 4 - r; j++) {
+        const b = -w / 2 + w * (j + .5 + r * .5) / 4, sw = w / 9;
+        for (let s = 0; s < 3; s++) B(.9, 1.6, b - sw * (1 - s * .3), b + sw * (1 - s * .3), g + h * (.78 + r * .1) + s * .8, g + h * (.78 + r * .1) + (s + 1) * .8, col(s + j));
+      }
+      door(0, w * .3, h * .38, g);
+    } else {
+      B(.9, 1.5, -w / 2, w / 2, g, g + h * .85, col(1));
+      B(.8, 1.9, -w / 2 - .4, w / 2 + .4, g + h * .85, g + h * .9, col(2));
+      door(0, w * .34, h * .42, g);
+    }
+    clear(F.c.x, F.c.z, w * .7 + 4);
+  }
+
+  /** The Cité des Sables: the colonnade along the way's samples between two points, the arch over the way. */
+  function colonnade(spec) {
+    const e = edgeBy(spec.way); if (!e) return;
+    const a = local(spec.from[0], spec.from[1]), b = local(spec.to[0], spec.to[1]);
+    let i0 = nearestI(e, a), i1 = nearestI(e, b); if (i0 > i1) [i0, i1] = [i1, i0];
+    const hw = wOf(e) / 2, off = Math.max(spec.off, hw + 4);
+    let acc = 0, next = 0, k = 0, prev = { [-1]: null, [1]: null };
+    for (let i = i0 + 1; i <= i1; i++) {
+      acc += Math.hypot(e.x[i] - e.x[i - 1], e.z[i] - e.z[i - 1]);
+      if (acc < next) continue;
+      next += spec.step; k++;
+      const p = at(e, i);
+      for (const sd of [-1, 1]) {
+        const x = p.x + p.nx * sd * off, z = p.z + p.nz * sd * off, r = hash(k * 3.1 + sd);
+        if (!offWay(x, z, 1.5)) { prev[sd] = null; continue; }
+        if (r < .22) {   // (fallen: its drums in the sand beside the gap)
+          drum(x + p.nx * sd * 3, z + p.nz * sd * 3, Math.atan2(p.dz, p.dx) + (hash(k) - .5) * 1.2, 2.2 + hash(k * 7) * 2, .75, k);
+          prev[sd] = null; continue;
+        }
+        const whole = r > .5, h = whole ? 9.5 : 2 + hash(k * 5.3 + sd) * 4.5;
+        const g = column(x, z, h, .78, k + (sd > 0 ? 7 : 0), whole);
+        if (g == null) { prev[sd] = null; continue; }
+        if (whole && prev[sd] && prev[sd].whole) {   // (the architrave from the last whole column)
+          S.color(stone(k * 2 + sd)); S.beam(V(prev[sd].x, Math.min(prev[sd].y, g + h) + .2, prev[sd].z), V(x, Math.min(prev[sd].y, g + h) + .2, z), 1.5, .9);
+        }
+        prev[sd] = { x, z, y: g + h, whole };
+        clear(x, z, 3);
+      }
+    }
+  }
+  function arch(spec) {
+    const c = local(spec.c[0], spec.c[1]), th = spec.faceDeg * Math.PI / 180;
+    const F = makeFrame(c, { x: Math.sin(th), z: -Math.cos(th) });   // (u along the way)
+    const e = (L.edges || []).find((x) => x.name === 'Voie des Colonnes'), hw = e ? wOf(e) / 2 : 4;
+    const g = H(c.x, c.z) ?? 20, span = hw * 2 + 3, pierW = 4.2, hgt = 10.5, dep = 6;
+    for (const sd of [-1, 1]) {
+      const q = F.at(0, sd * (span / 2 + pierW / 2));
+      S.color(stone(sd + 3)); S.box(q.x, g - 1.2, q.z, pierW, hgt + 1.2, dep, F.yawU);
+      S.color(stone(sd + 4)); S.box(q.x, g + 3.2, q.z, pierW + .4, .4, dep + .4, F.yawU);
+      for (const s2 of [-1, 1]) { const cq = F.at(s2 * (dep / 2 + .5), sd * (span / 2 + pierW / 2)); S.color(stone(s2 + 6)); S.cylinder(cq.x, g, cq.z, .5, hgt - .4, 9, .45); }
+    }
+    // the vault: voussoirs round a half circle over the way, the attic on top (its far end fallen)
+    const rr = span / 2;
+    for (let j = 0; j <= 10; j++) {
+      const t0 = Math.PI * j / 11, t1 = Math.PI * (j + 1) / 11;
+      const p0 = F.at(0, Math.cos(t0) * rr), p1 = F.at(0, Math.cos(t1) * rr);
+      S.color(stone(j)); S.beam(V(p0.x, g + hgt - rr * .1 + Math.sin(t0) * rr * .55, p0.z), V(p1.x, g + hgt - rr * .1 + Math.sin(t1) * rr * .55, p1.z), dep, 1.2);
+    }
+    const aq = F.at(0, -2.5); S.color(stone(9)); S.box(aq.x, g + hgt, aq.z, span + pierW * 2 - 5, 3.2, dep + .6, F.yawU);
+    const bq = F.at(0, span / 2 + pierW - 1.8); S.color(stone(8)); S.box(bq.x, g + hgt, bq.z, 3.4, 1.6, dep + .6, F.yawU);
+    drum(F.at(4, span / 2 + 7).x, F.at(4, span / 2 + 7).z, th, 4, 1.1, 51);
+  }
+  function theatre(spec) {
+    const c = local(spec.c[0], spec.c[1]), to = local(spec.toward[0], spec.toward[1]), F = frameTo(c, to), g0 = H(c.x, c.z) ?? 20, r0 = spec.r * .35;
+    // the tiers: a half ring of steps rising away from the stage, the sand drifted over the upper ones
+    for (let r = 0; r < 14; r++) {
+      const rad = r0 + r * 1.6, y = g0 - .6 + r * .62, n = Math.round(Math.PI * rad / 3.2);
+      for (let j = 0; j <= n; j++) {
+        if (hash(r * 31 + j) < .08 + r * .025) continue;   // (gaps, more toward the top)
+        const a = Math.PI * (j / n) - Math.PI / 2, q = F.at(-Math.cos(a) * rad, Math.sin(a) * rad), gq = H(q.x, q.z) ?? g0;
+        const tx = F.u.x * Math.sin(a) + F.v.x * Math.cos(a), tz = F.u.z * Math.sin(a) + F.v.z * Math.cos(a); S.color(stone(r + j)); S.box(q.x, Math.min(gq, y) - .3, q.z, 1.6, y - Math.min(gq, y) + .9, 3.3, Math.atan2(tx, tz));
+      }
+    }
+    // the stage's wall, broken
+    for (let j = -4; j <= 4; j++) { const q = F.at(r0 * .2, j * 3.2), gq = H(q.x, q.z) ?? g0; if (hash(j + 77) < .25) continue; S.color(stone(j)); S.box(q.x, gq - .5, q.z, 1.2, 2.5 + hash(j * 3) * 4.5, 3.1, F.yawU); }
+    clear(c.x, c.z, spec.r);
+  }
+  function ruinTemple(spec) {
+    const c = local(spec.c[0], spec.c[1]), to = local(spec.toward[0], spec.toward[1]), F = frameTo(c, to), g = H(c.x, c.z) ?? 20;
+    S.color(stone(1)); const pq = F.at(0, 0); S.box(pq.x, g - 1, pq.z, spec.w, 2.4, spec.l, F.yawU);
+    const stand = [[-1, 1], [-1, 2], [1, 3], [0, 3]];
+    for (let j = 0; j < 6; j++) for (const sd of [-1, 1]) {
+      const a = -spec.l / 2 + 2 + j * (spec.l - 4) / 5, q = F.at(a, sd * (spec.w / 2 - 1.5));
+      const up = stand.some(([s, jj]) => s === sd && jj === j) || (sd > 0 && j === 5);
+      if (up) column(q.x, q.z, 12, .85, j * 2 + sd, true);
+      else if (hash(j * 9 + sd) < .6) { const gq = H(q.x, q.z) ?? g; S.color(stone(j)); S.cylinder(q.x, Math.max(gq, g + 1.4) - .2, q.z, .85, .6 + hash(j + sd) * 1.6, 9, .8); }
+    }
+    // the architrave over the two standing pairs
+    const a1 = F.at(-spec.l / 2 + 2 + 2 * (spec.l - 4) / 5, -(spec.w / 2 - 1.5)), a0 = F.at(-spec.l / 2 + 2 + (spec.l - 4) / 5, -(spec.w / 2 - 1.5));
+    S.color(stone(5)); S.beam(V(a0.x, g + 12.3, a0.z), V(a1.x, g + 12.3, a1.z), 1.7, 1.2);
+    clear(c.x, c.z, spec.l * .7);
+  }
+
+  /** The Temple d'Ammara: podium, steps down to the circuit, the peristyle, entablature and pediment, the cella. */
+  function temple(spec) {
+    const c = local(spec.c[0], spec.c[1]), to = local(spec.toward[0], spec.toward[1]), F = frameTo(c, to), g = H(c.x, c.z) ?? 10;
+    const w = spec.w, l = spec.l, top = g + 3.2, colH = 11.5;
+    const B = (a, b, wb, la, y0, hh, col) => { const q = F.at(a, b); S.color(col); S.box(q.x, y0, q.z, wb, hh, la, F.yawU); };
+    B(0, 0, w + 2, l + 2, g - 1.5, 4.7, '#c9a477');                                    // the podium
+    B(0, 0, w + 2.6, l + 2.6, top - .4, .45, '#d6b68a');                                // its cornice
+    for (let s = 0; s < 7; s++) B(l / 2 + 1.3 + s * .75 + .4, 0, w * .62, .8, g - 1.5, 4.7 - (s + 1) * .62, s % 2 ? '#cdaa7d' : '#d4b386');   // the steps
+    B(-3, 0, w - 7, l - 13, top, 9.5, '#c49e70');                                     // the cella
+    const dq = F.at(-3 + (l - 13) / 2 + .12, 0); S.color('#2b1c14'); S.box(dq.x, top, dq.z, 3.2, 6, .2, F.yawU);   // its door
+    // the peristyle: 6 across the front and back, 9 down each side
+    let k = 0;
+    const pc = (a, b) => { const q = F.at(a, b); k++; S.color(stone(k)); S.cylinder(q.x, top, q.z, .95, colH - 1.2, 12, .85); S.color(stone(k + 1)); S.cylinder(q.x, top + colH - 1.2, q.z, .85, .7, 12, 1.25); S.box(q.x, top + colH - .5, q.z, 2.8, .5, 2.8, F.yawU); };
+    for (let j = 0; j < 6; j++) for (const a of [l / 2 - 1.4, -l / 2 + 1.4]) pc(a, -w / 2 + 1.4 + j * (w - 2.8) / 5);
+    for (let j = 1; j < 8; j++) for (const sd of [-1, 1]) pc(-l / 2 + 1.4 + j * (l - 2.8) / 8, sd * (w / 2 - 1.4));
+    B(0, 0, w + .6, l + .6, top + colH, 1.6, '#d3b083');                                // the entablature
+    B(0, 0, w + 1.0, l + 1.0, top + colH + 1.6, .5, '#c9a477');
+    gable(F, -l / 2 - .2, l / 2 + .2, w / 2, top + colH + 2.1, 4.6, '#c7a274', .6);   // the pediment and the roof
+    // sand drifted against its back and sides
+    for (let j = 0; j < 6; j++) { const q = F.at(-l / 2 - 2 + hash(j) * 6 - 3, (hash(j * 3) - .5) * w * 1.4), gq = H(q.x, q.z) ?? g; S.color('#d8b47c'); S.box(q.x, gq - 1, q.z, 5 + hash(j * 5) * 6, 1.5 + hash(j * 7) * 1.5, 4 + hash(j * 2) * 5, F.yawU + hash(j) * .6); }
+    // torches by the steps after dark
+    for (const sd of [-1, 1]) { const q = F.at(l / 2 + 7.5, sd * (w * .38)); S.color('#3b2a20'); S.cylinder(q.x, g - .2, q.z, .18, 3.2, 6, .14); S.color('#6a4a30'); S.cylinder(q.x, g + 3, q.z, .4, .5, 6, .55); glows.push({ x: q.x, y: g + 3.8, z: q.z, size: 2.6, color: '#ffa94d' }); }
+    clear(c.x, c.z, l * .75);
+  }
+
+  /** The colossal head: a pharaoh's, sunk to the chin in the sand, the nemes' lappets, the beard, the broken nose. */
+  function head(spec) {
+    const c = local(spec.c[0], spec.c[1]), to = local(spec.toward[0], spec.toward[1]), F = frameTo(c, to), g = H(c.x, c.z) ?? 20;
+    const B = (a, b, wb, la, y0, hh, col, yaw = F.yawU) => { const q = F.at(a, b); S.color(col); S.box(q.x, y0, q.z, wb, hh, la, yaw); };
+    const sk = '#c39c6c', dk = '#9c774f', st = '#d3af7d', st2 = '#b8935f', r = 4.6;
+    // the head: round, its face turned to the way; the nemes over it in bands, flaring to the lappets
+    S.color(sk); S.cylinder(c.x, g - 2.5, c.z, r, 10.2, 16, r * .93);
+    for (let k = 0; k < 7; k++) { S.color(k % 2 ? st : st2); S.cylinder(c.x, g + 6.6 + k * .62, c.z, r * (1.1 - k * .055), .62, 16, r * (1.1 - (k + 1) * .055)); }
+    S.color(st); S.cylinder(c.x, g + 10.9, c.z, r * .72, 1.3, 16, r * .2);
+    for (const sd of [-1, 1]) {   // the lappets: falling in front of the shoulders, striped
+      for (let k = 0; k < 5; k++) B(1.3, sd * (r + .5), 2.2, 2.4, g - 2.5 + k * 1.9, 1.9, k % 2 ? st : st2);
+      B(-.4, sd * (r + .1), 1.2, 1.8, g + 3.4, 2.2, sk);   // the ears
+    }
+    // the face: brow, eyes and their kohl lines, the nose (its tip broken), the mouth, the beard sunk in the sand
+    B(r - .1, 0, 6.2, .9, g + 6.0, .7, dk);
+    for (const sd of [-1, 1]) { B(r + .05, sd * 1.8, 2.0, .5, g + 4.7, .85, '#e3d1b0'); B(r + .25, sd * 1.8, .9, .3, g + 4.75, .7, '#2f2219'); B(r + .2, sd * 2.7, 1.1, .2, g + 4.9, .18, '#2f2219'); }
+    B(r + .5, 0, 1.4, 1.2, g + 2.6, 2.1, sk);
+    B(r + .25, 0, 2.8, .5, g + 1.2, .45, dk);
+    B(r + .1, 0, 1.6, 1.6, g - 2.5, 3.2, st2);
+    B(r - 1, 0, 1.1, 1.0, g + 7.3, 1.6, '#a5823c');   // the uraeus on the brow (gilded once)
+    // the sand drifted up its sides and back
+    for (const sd of [-1, 1]) for (let j = 0; j < 3; j++) { const q = F.at(-3 + j * 2.5, sd * 7), gq = H(q.x, q.z) ?? g; S.color('#d6b27a'); S.box(q.x, gq - 1.5, q.z, 6, 2.6 + j * .8, 5, F.yawU + sd * .4); }
+    clear(c.x, c.z, 14);
+  }
+
+  /** A statue: a broken torso on its plinth, its head beside it. */
+  function statue(p) {
+    const c = local(p[0], p[1]), g = H(c.x, c.z) ?? 20;
+    S.color('#c9a47a'); S.box(c.x, g - .5, c.z, 3.4, 2.8, 3.4, .4);
+    S.color('#d6b387'); S.box(c.x, g + 2.3, c.z, 1.8, 3.1, 1.2, .4); S.box(c.x, g + 5.4, c.z, 2.4, .9, 1.3, .4);
+    S.color('#cba67c'); S.box(c.x + 3, g - .3, c.z + 1.5, 1.2, 1.1, 1.2, 1.3);
+    clear(c.x, c.z, 5);
+  }
+
+  /** A camel: standing (legs, body, hump, neck and head) or kneeling (the body on the sand, legs folded under). */
+  function camel(x, z, yaw, kneel, k) {
+    const g = H(x, z); if (g == null || !offWay(x, z, 1.5)) return;
+    const ux = Math.sin(yaw), uz = -Math.cos(yaw), vx = -uz, vz = ux;
+    const P = (a, b) => ({ x: x + ux * a + vx * b, z: z + uz * a + vz * b }), by = Math.atan2(ux, uz);
+    const coat = ['#b88f5e', '#a87e50', '#c49b69', '#9c7449'][k % 4], y0 = kneel ? g + .35 : g + 1.55;
+    S.color(coat); { const q = P(0, 0); S.box(q.x, y0, q.z, .95, .95, 2.2, by); }                       // the body
+    { const q = P(-.1, 0); S.cylinder(q.x, y0 + .85, q.z, .55, .7, 8, .12); }                              // the hump
+    if (!kneel) for (const [a, b] of [[.85, .3], [.85, -.3], [-.85, .3], [-.85, -.3]]) { const q = P(a, b); S.box(q.x, g, q.z, .2, 1.6, .22, by); }
+    else for (const sd of [-1, 1]) { const q = P(.2, sd * .55); S.box(q.x, g, q.z, .3, .35, 1.6, by); }
+    const n0 = P(1.0, 0), n1 = P(1.55, 0), hq = P(1.85, 0);
+    S.beam(V(n0.x, y0 + .7, n0.z), V(n1.x, y0 + 1.75, n1.z), .38, .38);                                   // the neck
+    S.color(['#a37a4c', '#94704a'][k % 2]); S.box(hq.x, y0 + 1.6, hq.z, .32, .38, .75, by);               // the head
+    if (hash(k * 3.1) < .6) { const q = P(0, 0); S.color(['#8e2a2a', '#2a4a7a', '#c07a2a', '#5a2a6a'][k % 4]); S.box(q.x, y0 + .92, q.z, 1.1, .12, 1.0, by); }   // a saddle cloth
+    if (hash(k * 5.7) < .4) { for (const sd of [-1, 1]) { const q = P(-.3, sd * .65); S.color('#7a5f43'); S.box(q.x, y0 + .3, q.z, .45, .7, .8, by); } }       // packs
+  }
+  function tent(x, z, yaw, k) {
+    const g = H(x, z); if (g == null || !offWay(x, z, 5)) return;
+    S.color(['#3b2e28', '#4a3a2f', '#2f2622'][k % 3]); S.box(x, g, z, 7, 1.7, 4.4, yaw);
+    S.pyramid(x, g + 1.7, z, 7.6, 1.0, 4.9, yaw);
+    S.color('#8a3a2a'); S.box(x + Math.cos(yaw) * .2, g, z - Math.sin(yaw) * .2, 7.05, .4, 4.45, yaw);    // (a woven band)
+    clear(x, z, 6);
+  }
+
+  /** The shipwreck: the keel and the ribs of a wooden hull heeled over, half in the sand, a broken mast. */
+  function wreck(spec) {
+    const c = local(spec.c[0], spec.c[1]), th = (spec.yawDeg || 0) * Math.PI / 180, ux = Math.sin(th), uz = -Math.cos(th), vx = -uz, vz = ux;
+    const g = Math.max(H(c.x, c.z) ?? .8, .4), heel = .45;
+    const P = (a, b, y) => V(c.x + ux * a + vx * b * Math.cos(heel), g + y + b * Math.sin(heel), c.z + uz * a + vz * b * Math.cos(heel));
+    S.color('#4a3a2c'); S.beam(P(-14, 0, -.2), P(14, 0, .3), .6, .6);   // the keel
+    for (let j = -6; j <= 6; j++) {
+      const a = j * 2.1, half = 4.2 * Math.cos(j / 7.5), hgt = 4.6 - Math.abs(j) * .12;
+      if (hash(j + 40) < .18) continue;   // (gone)
+      S.color(j % 2 ? '#5a4634' : '#4d3c2d');
+      for (const sd of [-1, 1]) {
+        const top = sd > 0 ? hgt * (hash(j * 3) < .4 ? .55 : 1) : hgt;
+        S.beam(P(a, 0, 0), P(a, sd * half, 1.4), .3, .35); S.beam(P(a, sd * half, 1.4), P(a, sd * half * 1.05, top), .3, .32);
+      }
+    }
+    for (let r = 0; r < 4; r++) for (const sd of [-1, 1]) { if (sd > 0 && r > 1) continue; const y = 1.4 + r * .9; S.color('#6a5440'); S.beam(P(-9 + r, sd * 4.2, y), P(8 - r * 1.5, sd * 4.2, y), .22, .45); }   // (planks left)
+    S.color('#3e3024'); S.beam(P(2, 0, 0), P(2.8, -1.5, 7.5), .45, .45);   // the mast's stump
+    for (let j = 0; j < 4; j++) { const q = P(-8 + j * 5, (hash(j) - .5) * 6, 0); const gq = H(q.x, q.z) ?? g; S.color('#dcc196'); S.box(q.x, gq - .6, q.z, 4 + hash(j * 2) * 3, 1 + hash(j * 3), 3 + hash(j * 5) * 3, th); }   // (sand in the hull)
+    clear(c.x, c.z, 18);
+  }
+
+  /** The boardwalk: planks laid over the soft sand along the way between two points, a rope rail on posts. */
+  function boardwalk(spec) {
+    const e = edgeBy(spec.way); if (!e) return;
+    let i0 = nearestI(e, local(spec.from[0], spec.from[1])), i1 = nearestI(e, local(spec.to[0], spec.to[1])); if (i0 > i1) [i0, i1] = [i1, i0];
+    const hw = wOf(e) / 2 - .3; let acc = 0, post = 0;
+    for (let i = i0; i < i1; i++) {
+      const p = at(e, i), q = at(e, i + 1), seg = Math.hypot(q.x - p.x, q.z - p.z), n = Math.max(1, Math.round(seg / 1.1));
+      for (let j = 0; j < n; j++) {
+        const t = (j + .5) / n, x = p.x + (q.x - p.x) * t, z = p.z + (q.z - p.z) * t, y = p.y + (q.y - p.y) * t + .09;
+        S.color(hash(i * 7 + j) < .5 ? '#8c7258' : '#7d6550'); S.box(x, y - .07, z, hw * 2, .08, seg / n - .12, Math.atan2(p.dx, p.dz));
+      }
+      acc += seg;
+      if (acc >= post) {
+        post += 4;
+        for (const sd of [-1, 1]) { const x = p.x + p.nx * sd * (hw + .25), z = p.z + p.nz * sd * (hw + .25); S.color('#5e4a38'); S.box(x, p.y - .2, z, .14, 1.1, .14); }
+      }
+    }
+    for (const sd of [-1, 1]) for (let i = i0; i + 4 <= i1; i += 4) { const p = at(e, i), q = at(e, i + 4); S.color('#b9a27a'); S.beam(V(p.x + p.nx * sd * (hw + .25), p.y + .85, p.z + p.nz * sd * (hw + .25)), V(q.x + q.nx * sd * (hw + .25), q.y + .85, q.z + q.nz * sd * (hw + .25)), .05, .05); }
+  }
+
+  /** Race day at the climb's finish: metres to the line along the Montée and the circuit's south piece. */
+  function raceDay(spec) {
+    const edges = spec.ways.map(edgeBy).filter(Boolean); if (edges.length < 2) return;
+    const F = local(spec.finish[0], spec.finish[1]);
+    // (each sample's metres to the line: the circuit's piece from the line back, then the Montée from its end at E)
+    const [mont, sud] = edges, dist = new Map();
+    const run = (e, endNear, base) => {
+      const n = e.x.length, top = Math.hypot(e.x[n - 1] - endNear.x, e.z[n - 1] - endNear.z) < Math.hypot(e.x[0] - endNear.x, e.z[0] - endNear.z) ? n - 1 : 0, dir = top === n - 1 ? 1 : -1;
+      const tg = new Float32Array(n); let acc = base;
+      for (let k = 0, i = top; k < n; k++, i -= dir) { if (k) acc += Math.hypot(e.x[i] - e.x[i + dir], e.z[i] - e.z[i + dir]); tg[i] = acc; }
+      dist.set(e, tg); return { acc, far: dir === 1 ? { x: e.x[0], z: e.z[0] } : { x: e.x[n - 1], z: e.z[n - 1] } };
+    };
+    const r1 = run(sud, F, 0); run(mont, r1.far, r1.acc);
+    let f = 0;
+    for (const e of edges) {
+      const tg = dist.get(e), n = e.x.length, hw = wOf(e) / 2;
+      // the banners and the flamme rouge
+      for (const [m, red] of [[3000, false], [2000, false], [1000, true]]) {
+        let i = 0; while (i + 1 < n && !((tg[i] - m) * (tg[i + 1] - m) <= 0)) i++;
+        if (i + 1 >= n) continue;
+        const p = at(e, i), hh = hw + 1.6;
+        S.color(red ? '#c8102e' : '#e8e8e6');
+        for (const sd of [-1, 1]) { const x = p.x + p.nx * sd * hh, z = p.z + p.nz * sd * hh, g0 = H(x, z) ?? p.y; S.box(x, Math.min(g0, p.y) - .3, z, .5, p.y + 6.6 - Math.min(g0, p.y) + .3, .5, Math.atan2(p.dx, p.dz)); }
+        S.beam(V(p.x - p.nx * hh, p.y + 6.6, p.z - p.nz * hh), V(p.x + p.nx * hh, p.y + 6.6, p.z + p.nz * hh), .5, .5);
+        S.color(red ? '#c8102e' : '#d9d9d6'); S.box(p.x, p.y + 5.8, p.z, .12, 1.0, 2 * (hh - .4), Math.atan2(p.dx, p.dz) + Math.PI / 2);
+        if (red) { const a = V(p.x - p.nx * 2.2, p.y + 5.2, p.z - p.nz * 2.2), b = V(p.x + p.nx * 2.2, p.y + 5.2, p.z + p.nz * 2.2), m3 = V(p.x, p.y + 3.9, p.z); S.triangle(a, b, m3); S.triangle(b, a, m3); }
+      }
+      // flags every ~200 m up the climb, both sides alternately
+      for (let i = 6; i + 6 < n; i += 20) {
+        if (tg[i] > 4500) continue;
+        const p = at(e, i), sd = (f % 2) ? 1 : -1, x = p.x + p.nx * sd * (hw + 2.2), z = p.z + p.nz * sd * (hw + 2.2);
+        if (!offWay(x, z, 1.2)) continue;
+        const g = H(x, z) ?? p.y, [c0, c1] = FLAG_COLS[(f++) % FLAG_COLS.length];
+        S.color('#d8d8d4'); S.cylinder(x, g - .2, z, .05, 5.4, 6, .04);
+        const t = g + 5, a = V(x, t, z), b = V(x + p.dx * 1.3, t, z + p.dz * 1.3), cc = V(x + p.dx * 1.3, t - .45, z + p.dz * 1.3), d = V(x, t - .45, z), b2 = V(x + p.dx * 1.3, t - .9, z + p.dz * 1.3), d2 = V(x, t - .9, z);
+        S.color(c0); S.triangle(a, b, cc); S.triangle(a, cc, d); S.triangle(b, a, cc); S.triangle(cc, a, d);
+        S.color(c1); S.triangle(d, cc, b2); S.triangle(d, b2, d2); S.triangle(cc, d, b2); S.triangle(b2, d, d2);
+      }
+      // barriers and the crowd: the last 400 m
+      for (const sd of [-1, 1]) {
+        let prev = null;
+        for (let i = 0; i < n; i++) {
+          if (tg[i] > 400) { prev = null; continue; }
+          const p = at(e, i), x = p.x + p.nx * sd * (hw + 1.0), z = p.z + p.nz * sd * (hw + 1.0);
+          if (!offWay(x, z, .6)) { prev = null; continue; }
+          const y = Math.max(H(x, z) ?? p.y, p.y - .2);
+          if (prev) {
+            S.color('#c9ccce'); S.beam(V(prev.x, prev.y + 1.1, prev.z), V(x, y + 1.1, z), .05, .05); S.beam(V(prev.x, prev.y + .12, prev.z), V(x, y + .12, z), .05, .05); S.beam(V(prev.x, prev.y - .1, prev.z), V(prev.x, prev.y + 1.12, prev.z), .05, .05);
+            S.color(sd > 0 ? '#c8102e' : '#1b2a4a'); S.beam(V(prev.x, prev.y + .6, prev.z), V(x, y + .6, z), .02, .8);
+          }
+          prev = { x, y, z };
+          const seg = i + 1 < n ? Math.hypot(e.x[i + 1] - e.x[i], e.z[i + 1] - e.z[i]) : 0;
+          for (let j = 0; j < seg * 1.2; j++) {
+            if (rand() > .5) continue;
+            const ff = rand(), back = hw + 1.6 + rand() * 1.8, px = e.x[i] + (e.x[Math.min(n - 1, i + 1)] - e.x[i]) * ff + p.nx * sd * back, pz = e.z[i] + (e.z[Math.min(n - 1, i + 1)] - e.z[i]) * ff + p.nz * sd * back;
+            if (!offWay(px, pz, .8)) continue;
+            const gg = H(px, pz); if (gg == null) continue;
+            crowd.push({ x: px, y: gg, z: pz, yaw: Math.atan2(-p.nx * sd, -p.nz * sd) + (rand() - .5) * .7 });
+          }
+        }
+      }
+    }
+    // the line: a chequered strip across the way at the temple
+    const i = nearestI(sud, F), p = at(sud, i), hw = wOf(sud) / 2;
+    for (let k = -Math.ceil(hw / .6); k < Math.ceil(hw / .6); k++) for (let r = 0; r < 2; r++) {
+      S.color((k + r) % 2 ? '#111111' : '#f4f4f4');
+      S.box(p.x + p.nx * (k + .5) * .6 + p.dx * (r - .5) * .6, p.y + .04, p.z + p.nz * (k + .5) * .6 + p.dz * (r - .5) * .6, .6, .02, .6, Math.atan2(-p.dz, p.dx));
+    }
+    // the gantry over the line
+    { const hh = hw + 1.6; S.color('#d9dbdc'); for (const sd of [-1, 1]) { const x = p.x + p.nx * sd * hh, z = p.z + p.nz * sd * hh; S.box(x, p.y - .3, z, .45, 7, .45, Math.atan2(p.dx, p.dz)); }
+      S.beam(V(p.x - p.nx * hh, p.y + 6.7, p.z - p.nz * hh), V(p.x + p.nx * hh, p.y + 6.7, p.z + p.nz * hh), .4, .4); S.color('#c8102e'); S.box(p.x, p.y + 5.2, p.z, .12, 1.3, 2 * (hh - .5), Math.atan2(p.dx, p.dz) + Math.PI / 2); }
+  }
+
+  const models = {
+    lv_desert(l) {
+      setTrim(S, null);
+      const wd = (l.windDeg || 20) * Math.PI / 180, o0 = local(44.36, -3.48), o1 = local(44.36 + Math.cos(wd) * 1e-3, -3.48 + Math.sin(wd) * 1e-3 / Math.cos(44.36 * Math.PI / 180)), wl = Math.hypot(o1.x - o0.x, o1.z - o0.z) || 1;
+      windV = { x: (o1.x - o0.x) / wl, z: (o1.z - o0.z) / wl };
+      count('mesas', () => { for (const m of l.mesas || []) mesa(m); });
+      count('tombs', () => (l.tombs || []).forEach((t, k) => tomb(t, k)));
+      count('city', () => {
+        if (l.colonnade) colonnade(l.colonnade);
+        if (l.arch) arch(l.arch);
+        if (l.theatre) theatre(l.theatre);
+        if (l.ruinTemple) ruinTemple(l.ruinTemple);
+        for (const [la, lo, deg] of l.drums || []) { const q = local(la, lo); if (offWay(q.x, q.z, 4)) drum(q.x, q.z, deg * Math.PI / 180, 2 + hash(la * 1e4) * 2.5, .8, Math.round(deg)); }
+        if (l.statue) statue(l.statue);
+      });
+      count('temple', () => { if (l.temple) temple(l.temple); (l.obelisks || []).forEach(([la, lo], k) => { const q = local(la, lo); obelisk(q.x, q.z, k < 2 ? 15 : 21, k); }); });
+      count('head', () => { if (l.head) head(l.head); });
+      count('camp', () => {
+        (l.tents || []).forEach(([la, lo, deg], k) => { const q = local(la, lo); tent(q.x, q.z, deg * Math.PI / 180, k); });
+        (l.camels || []).forEach(([la, lo, deg, kn], k) => { const q = local(la, lo); camel(q.x, q.z, deg * Math.PI / 180, !!kn, k); });
+      });
+      count('wreck', () => { if (l.wreck) wreck(l.wreck); });
+      count('boardwalk', () => { if (l.boardwalk) boardwalk(l.boardwalk); });
+      count('race', () => { if (l.race) raceDay(l.race); });
+      for (const [la, lo, h] of l.palms || []) { const q = local(la, lo), g = H(q.x, q.z); if (g != null && offWay(q.x, q.z, 3)) palmSpots.push({ x: q.x, y: g - .1, z: q.z, hgt: h }); }
+      for (const [la, lo, h] of l.spouts || []) { const q = local(la, lo), g = H(q.x, q.z); if (g == null) continue; for (let k = 0; k < 14; k++) spouts.push([q.x + (rand() - .5) * 30, g + .3 + rand() * .8, q.z + (rand() - .5) * 30, rand(), 4 + rand() * 4, 24 + rand() * 28, 1.6 + rand() * 2.4]); }
+      for (const [la, lo, r, road] of l.fog || []) { const q = local(la, lo); fogs.push({ x: q.x, z: q.z, r, road: !!road }); }
+    },
+  };
+
+  return {
+    models,
+    finish() {
+      host.lvDesertStats = tris;
+      const uTime = host.uniforms?.uTime || { value: 0 };
+      for (const [R, name] of rocks) { const m = R.mesh(redRockMaterial(), name); if (m) { host.group.add(m); host.own?.(m.geometry); tris[`rock: ${name}`] = R.tris; } }
+      if (palmSpots.length) {
+        let models = null; try { models = plantModels(); } catch (err) { console.warn(`Désert palms: ${err.message}`); }
+        const g = models?.palm;
+        if (g) {
+          const mat = host.own(litMaterial({ vertexColors: true }, 'foliage'));
+          g.computeBoundingBox(); const h0 = g.boundingBox.max.y || 1;
+          const im = new THREE.InstancedMesh(host.own(g), mat, palmSpots.length); im.name = 'Oasis palms';
+          const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), pos = new THREE.Vector3(), col = new THREE.Color();
+          palmSpots.forEach((p, i) => {
+            const f = p.hgt / h0; q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), hash(p.x * .1 + p.z) * TAU);
+            m4.compose(pos.set(p.x, p.y, p.z), q, sc.set(f * (.9 + .2 * hash(p.z)), f, f * (.9 + .2 * hash(p.x)))); im.setMatrixAt(i, m4);
+            im.setColorAt(i, col.setHSL(.2 + .05 * hash(p.x), .3, .78 + .15 * hash(p.x + p.z)));
+          });
+          im.computeBoundingSphere(); host.group.add(im); tris['palms'] = palmSpots.length;
+        }
+      }
+      if (spouts.length) {
+        const g = new THREE.BufferGeometry(), P = new Float32Array(spouts.length * 3), A = new Float32Array(spouts.length * 4);
+        spouts.forEach((s, k) => { P.set(s.slice(0, 3), k * 3); A.set(s.slice(3, 7), k * 4); });
+        g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('aSeed', new THREE.BufferAttribute(A, 4));
+        g.computeBoundingSphere(); g.boundingSphere.radius += 80;
+        const m = new THREE.Points(host.own(g), host.own(sandMaterial(uTime, windV))); m.name = 'Blowing sand'; m.renderOrder = 3; host.group.add(m); tris['sand points'] = spouts.length;
+      }
+      if (fogs.length) {
+        const sea = host.own(fogMaterial(uTime, .75)), road = host.own(fogMaterial(uTime, .42));
+        for (const f of fogs) {
+          for (const [dy, s] of f.road ? [[1.2, 1], [4.5, .85]] : [[2, 1], [7, .9], [14, .75]]) {
+            const g = new THREE.PlaneGeometry(f.r * 2 * s, f.r * 2 * s, f.road ? 14 : 4, f.road ? 14 : 4); g.rotateX(-Math.PI / 2);
+            if (f.road) { const pa = g.attributes.position; for (let i = 0; i < pa.count; i++) { const h = H(f.x + pa.getX(i), f.z + pa.getZ(i)); pa.setY(i, Math.max(.4, h ?? 0)); } }
+            const m = new THREE.Mesh(host.own(g), f.road ? road : sea); m.position.set(f.x, f.road ? dy : .4 + dy, f.z); m.name = f.road ? 'Sea fog (coast road)' : 'Sea fog'; m.renderOrder = 9;   // (after the sea's surface: drawn before it, the water covered it) host.group.add(m);
+          }
+        }
+        tris['fog sheets'] = fogs.length;
+      }
+      if (crowd.length) {
+        import('../../life/figures/people.js').then(({ staticCrowdMesh, figureMaterial, randomLook, CLIP, clipRate }) => {
+          const r2 = randomSequence(9092), mat = host.own(figureMaterial(uTime)), pieces = new Map();
+          for (const p of crowd) { const k = `${Math.floor(p.x / PIECE_M)},${Math.floor(p.z / PIECE_M)}`; (pieces.get(k) || pieces.set(k, []).get(k)).push(p); }
+          for (const list of pieces.values()) {
+            const people = list.map((p) => { const clip = [CLIP.cheer, CLIP.clap, CLIP.wave, CLIP.idle, CLIP.cheer][Math.floor(r2() * 5)]; return { look: randomLook(r2, { kids: .15, jackets: 0 }), ...p, clip, phase: r2(), rate: clipRate(clip) }; });
+            const near = staticCrowdMesh(people, mat, 'Désert crowd'), far = staticCrowdMesh(people, mat, 'Désert crowd (far)', 'far');
+            for (const m of [near, far]) { host.own(m.geometry); host.group.add(m); }
+            const c = near.boundingSphere.center;
+            (host.distanceLods ||= []).push({ x: c.x, z: c.z, r: near.boundingSphere.radius, bands: [[near, 0, CROWD_LO_M], [far, CROWD_LO_M, CROWD_FAR_M]] });
+          }
+          tris['race: people'] = crowd.length;
+        }).catch((err) => console.warn(`Désert crowd: ${err.message}`));
+      }
+    },
+  };
+}

@@ -1472,6 +1472,374 @@
     ]
    },
    "open": true
+  },
+  {
+   "id": "lv-traversee-dunes",
+   "name": "Traversée des Dunes",
+   "tags": [
+    "flat",
+    "desert",
+    "coast",
+    "ruins",
+    "views"
+   ],
+   "note": "North out of Port Lantern onto the desert shore: Route des Dunes along the sand rampart above the surf and the sea fog, round the Grande Dune, through the ruined Cité des Sables on the Voie des Colonnes' old paving, under the red cliffs' tombs to the Oasis d'Ammara, and home through the erg on the Piste des Caravanes past the colossal head",
+   "way": [
+    {
+     "near": [
+      44.3262801,
+      -3.4834569
+     ]
+    },
+    {
+     "near": [
+      44.3266872,
+      -3.495858
+     ],
+     "prefer": [
+      "Boulevard de la Brume"
+     ]
+    },
+    {
+     "near": [
+      44.3303126,
+      -3.4942085
+     ],
+     "prefer": [
+      "Quai des Lanternes"
+     ],
+     "avoid": [
+      "Rue Haute",
+      "Rue de la Halle"
+     ]
+    },
+    {
+     "near": [
+      44.3628732,
+      -3.4880759
+     ],
+     "prefer": [
+      "Route des Dunes"
+     ]
+    },
+    {
+     "near": [
+      44.3773476,
+      -3.4947283
+     ],
+     "prefer": [
+      "Route des Dunes"
+     ]
+    },
+    {
+     "near": [
+      44.369658,
+      -3.4723864
+     ],
+     "prefer": [
+      "Voie des Colonnes"
+     ]
+    },
+    {
+     "near": [
+      44.3640492,
+      -3.4692485
+     ],
+     "prefer": [
+      "Circuit de l'Oasis (nord)"
+     ],
+     "avoid": [
+      "Circuit de l'Oasis (ouest)",
+      "Circuit de l'Oasis (sud)"
+     ]
+    },
+    {
+     "near": [
+      44.3628732,
+      -3.4880759
+     ],
+     "prefer": [
+      "Piste des Caravanes"
+     ]
+    },
+    {
+     "near": [
+      44.3303126,
+      -3.4942085
+     ],
+     "prefer": [
+      "Route des Dunes"
+     ]
+    },
+    {
+     "near": [
+      44.3266872,
+      -3.495858
+     ],
+     "prefer": [
+      "Quai des Lanternes"
+     ],
+     "avoid": [
+      "Rue Haute",
+      "Rue de la Halle",
+      "Chemin du Moulin",
+      "Chemin des Moulins",
+      "Pavé des Moulins",
+      "Rue du Faubourg",
+      "Rue de l'Écluse",
+      "Rue des Halles",
+      "Côte de la Ville-Close",
+      "Rue des Remparts",
+      "Rue Basse",
+      "Quai de la Brume",
+      "Pont Vieux"
+     ]
+    },
+    {
+     "near": [
+      44.3262801,
+      -3.4834569
+     ],
+     "prefer": [
+      "Boulevard de la Brume"
+     ],
+     "avoid": [
+      "Chemin du Moulin",
+      "Chemin des Moulins",
+      "Pavé des Moulins",
+      "Rue du Faubourg",
+      "Rue de l'Écluse",
+      "Rue des Halles",
+      "Côte de la Ville-Close",
+      "Rue des Remparts",
+      "Rue Basse",
+      "Quai de la Brume",
+      "Pont Vieux"
+     ]
+    }
+   ],
+   "outAndBack": true,
+   "sprint": {
+    "near": [
+     44.3262801,
+     -3.4834569
+    ],
+    "beforeM": 18,
+    "name": "Kerbrume",
+    "lengths": [
+     1000,
+     300
+    ]
+   }
+  },
+  {
+   "id": "lv-montee-oasis",
+   "name": "Montée de l'Oasis",
+   "tags": [
+    "climb",
+    "desert",
+    "ruins",
+    "out-and-back",
+    "race"
+   ],
+   "note": "Up the desert coast to the foot of the Col des Sables, then the climb between the hoodoos and the sandstone ridge to the col, down past the Butte du Col into the oasis's hollow to the finish at the Temple d'Ammara — and back the same way",
+   "way": [
+    {
+     "near": [
+      44.3262801,
+      -3.4834569
+     ]
+    },
+    {
+     "near": [
+      44.3266872,
+      -3.495858
+     ],
+     "prefer": [
+      "Boulevard de la Brume"
+     ]
+    },
+    {
+     "near": [
+      44.3303126,
+      -3.4942085
+     ],
+     "prefer": [
+      "Quai des Lanternes"
+     ],
+     "avoid": [
+      "Rue Haute",
+      "Rue de la Halle"
+     ]
+    },
+    {
+     "near": [
+      44.3470418,
+      -3.496109
+     ],
+     "prefer": [
+      "Route des Dunes"
+     ]
+    },
+    {
+     "near": [
+      44.3640492,
+      -3.4692485
+     ],
+     "prefer": [
+      "Montée des Sables"
+     ]
+    },
+    {
+     "near": [
+      44.367125,
+      -3.4728257
+     ],
+     "prefer": [
+      "Circuit de l'Oasis (sud)"
+     ]
+    },
+    {
+     "near": [
+      44.3640492,
+      -3.4692485
+     ],
+     "prefer": [
+      "Circuit de l'Oasis (sud)"
+     ]
+    },
+    {
+     "near": [
+      44.3470418,
+      -3.496109
+     ],
+     "prefer": [
+      "Montée des Sables"
+     ],
+     "avoid": [
+      "Piste des Caravanes",
+      "Route des Dunes"
+     ]
+    },
+    {
+     "near": [
+      44.3303126,
+      -3.4942085
+     ],
+     "prefer": [
+      "Route des Dunes"
+     ]
+    },
+    {
+     "near": [
+      44.3266872,
+      -3.495858
+     ],
+     "prefer": [
+      "Quai des Lanternes"
+     ],
+     "avoid": [
+      "Rue Haute",
+      "Rue de la Halle",
+      "Chemin du Moulin",
+      "Chemin des Moulins",
+      "Pavé des Moulins",
+      "Rue du Faubourg",
+      "Rue de l'Écluse",
+      "Rue des Halles",
+      "Côte de la Ville-Close",
+      "Rue des Remparts",
+      "Rue Basse",
+      "Quai de la Brume",
+      "Pont Vieux"
+     ]
+    },
+    {
+     "near": [
+      44.3262801,
+      -3.4834569
+     ],
+     "prefer": [
+      "Boulevard de la Brume"
+     ],
+     "avoid": [
+      "Chemin du Moulin",
+      "Chemin des Moulins",
+      "Pavé des Moulins",
+      "Rue du Faubourg",
+      "Rue de l'Écluse",
+      "Rue des Halles",
+      "Côte de la Ville-Close",
+      "Rue des Remparts",
+      "Rue Basse",
+      "Quai de la Brume",
+      "Pont Vieux"
+     ]
+    }
+   ],
+   "outAndBack": true,
+   "sprint": {
+    "near": [
+     44.367125,
+     -3.4728257
+    ],
+    "beforeM": 0,
+    "name": "Temple d'Ammara",
+    "lengths": [
+     1000,
+     300
+    ]
+   }
+  },
+  {
+   "id": "lv-circuit-oasis",
+   "name": "Circuit de l'Oasis",
+   "tags": [
+    "laps",
+    "short",
+    "desert",
+    "ruins"
+   ],
+   "note": "Laps of the Oasis d'Ammara: out under the red cliffs and the Nabataean tombs cut in them, past the caravans resting at the water, the Temple d'Ammara on the pool's bank and the palms",
+   "way": [
+    {
+     "near": [
+      44.369658,
+      -3.4723864
+     ]
+    },
+    {
+     "near": [
+      44.3640492,
+      -3.4692485
+     ],
+     "prefer": [
+      "Circuit de l'Oasis (nord)"
+     ],
+     "avoid": [
+      "Circuit de l'Oasis (ouest)",
+      "Circuit de l'Oasis (sud)"
+     ]
+    },
+    {
+     "near": [
+      44.367125,
+      -3.4728257
+     ],
+     "prefer": [
+      "Circuit de l'Oasis (sud)"
+     ]
+    },
+    {
+     "near": [
+      44.369658,
+      -3.4723864
+     ],
+     "prefer": [
+      "Circuit de l'Oasis (ouest)"
+     ]
+    }
+   ]
   }
  ]
 }

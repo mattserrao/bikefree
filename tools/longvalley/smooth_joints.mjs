@@ -8,6 +8,7 @@
 // tunnels' ends. Kerbrume's old town and the crater's belvedere keep tight corners: a 12 m radius at most there.
 //
 //   node tools/longvalley/smooth_joints.mjs [--dry]      (a build step: tools/city/longvalley.json buildSteps)
+import { splice } from './json_splice.mjs';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
@@ -93,7 +94,7 @@ for (const r of E) {
 console.log(log.length ? log.join('\n') : 'no bends to round');
 if (!dry && log.some((l) => !l.startsWith('skip'))) {
   // (written in the file's own compact form, the rest of it untouched: only "nodes" and "edges" replaced)
-  const out = text.replace(/"nodes":\[.*?\],"edges":\[.*?\](?=,"presets")/s, `"nodes":${JSON.stringify(json.nodes)},"edges":${JSON.stringify(json.edges)}`);
+  const out = splice(text, { nodes: json.nodes, edges: json.edges });
   if (out === text) throw new Error('smooth_joints: nodes/edges not found in the file\'s layout');
   writeFileSync(FILE, out);
   console.log('→ routes/cities/longvalley.json');

@@ -47,6 +47,8 @@ export class GraphTileBuilder {
     }
     if (e.kind === 'plaza' || e.kind === 'alley') return { centre: null, edges: false, lanes: 0 };
     if (ow) return { centre: null, edges: e.kind !== 'residential', lanes: Math.max(1, lanes), oneway: true };
+    // ([9 Dec] a gravel or dirt way in Long Valley's desert has no paint, whatever its kind)
+    if (e.x && this.desertAt?.(e.x[e.x.length >> 1], e.z[e.x.length >> 1], 0) && /^(gravel|dirt)$/.test(e._surf?.[e.x.length >> 1] || '')) return { centre: null, edges: false, lanes: 0 };
     // (a European map — profile.paintStyle 'european', Long Valley: white dashed centre lines, white edge lines on the main roads)
     if (this.profile.paintStyle === 'european') return e.kind === 'primary' || e.kind === 'secondary' ? { centre: 'dash-white', edges: true, lanes: 0 } : e.kind === 'tertiary' ? { centre: 'dash-white', edges: false, lanes: 0 } : { centre: null, edges: false, lanes: 0 };
     if (e.kind === 'primary' || e.kind === 'secondary') return { centre: 'double', edges: true, lanes: 0 };
@@ -61,7 +63,7 @@ export class GraphTileBuilder {
     const R = new Mesher(true), P = new Mesher(), W = new Mesher(), P_ = P;
     const col = (k) => new THREE.Color(COLORS[k] || COLORS.residential);
     const side = col('side'), deckC = col('deck'), rail = col('rail'), under = col('under');
-    const verge = new THREE.Color(this.profile.verge), ashV = new THREE.Color('#3a3634'), moorV = new THREE.Color('#6b6448'), snowV = new THREE.Color('#e6ebf1'), mtnV = new THREE.Color(this.profile.snow?.verge || '#7a8150'), gravelC = new THREE.Color('#a59b84'), walkC = new THREE.Color('#b4afa4'), curbC = new THREE.Color('#c3beb3'), walkSide = new THREE.Color('#9d988e');
+    const verge = new THREE.Color(this.profile.verge), ashV = new THREE.Color('#3a3634'), moorV = new THREE.Color('#6b6448'), sandV = new THREE.Color('#c9a26a'), snowV = new THREE.Color('#e6ebf1'), mtnV = new THREE.Color(this.profile.snow?.verge || '#7a8150'), gravelC = new THREE.Color('#a59b84'), walkC = new THREE.Color('#b4afa4'), curbC = new THREE.Color('#c3beb3'), walkSide = new THREE.Color('#9d988e');
     for (const { e, a, b } of t.pieces) {
       if (due()) yield;
       // (a hero area's singletrack has no ribbon of its own: its path is the area's floor worn through where the tires go
@@ -175,7 +177,7 @@ export class GraphTileBuilder {
           // ([Long Valley pass 2] profile.gravelShoulder: boxes [lat0, lon0, lat1, lon1] where the shoulder is gravel, not a grass verge — the Wall)
           const gb = this.profile.gravelShoulder && (this._gravelBoxes ||= this.profile.gravelShoulder.map(([a0, o0_, a1, o1_]) => { const p = this.proj.toLocal(a0, o0_), q = this.proj.toLocal(a1, o1_); return [Math.min(p.x, q.x), Math.min(p.z, q.z), Math.max(p.x, q.x), Math.max(p.z, q.z)]; }));
           // ([5 Dec] the Pic des Brumes: under the snow, the verge is snow — graph-world.js snowedAt)
-          const gvl = gb && gb.some(([x0, z0, x1, z1]) => p0[0] >= x0 && p0[0] <= x1 && p0[2] >= z0 && p0[2] <= z1) ? gravelC : this.snowedAt?.(p0[0], p0[2], p0[1]) ? snowV : this.inSnowBox?.(p0[0], p0[2]) ? mtnV : this.volcanicAt?.(p0[0], p0[2]) ? ashV : this.moorAt?.(p0[0], p0[2]) ? moorV : verge;   // ([7 Dec] Île de Braise: ash, not grass; the moor: its rough grass)
+          const gvl = gb && gb.some(([x0, z0, x1, z1]) => p0[0] >= x0 && p0[0] <= x1 && p0[2] >= z0 && p0[2] <= z1) ? gravelC : this.snowedAt?.(p0[0], p0[2], p0[1]) ? snowV : this.inSnowBox?.(p0[0], p0[2]) ? mtnV : this.volcanicAt?.(p0[0], p0[2]) ? ashV : this.moorAt?.(p0[0], p0[2]) ? moorV : this.desertAt?.(p0[0], p0[2], 0) ? sandV : verge;   // ([7 Dec] Île de Braise: ash, not grass; the moor: its rough grass)
           if (this.photo && !path && gvl === verge) {
             // ([road edges, 8 Dec] ?look=photo) the shoulder and verge in the road's own surface — a band of gravel (the
             // woods: earth and litter; the mountain: grit and stones) breaking up into the grass — by the land beside it
@@ -202,7 +204,7 @@ export class GraphTileBuilder {
           if (this.profile.roads === 'worn') t.spills.push({ a: ta, b: tb, o0, o1, s0: c0.s, s1: c1.s, half, sgn, surf: ext[k] === 5 || ext[k] === 6 ? ext[k] : 5 });
           // (over a pad — Bethesda's terrace, cut down below the drive — no embankment: the landmark's wall stands there)
           if (!(this.pads.length && (this._inPad(ta[0], ta[2]) || this._inPad(tb[0], tb[2])))) {
-          const embC = this.snowedAt?.(p0[0], p0[2], p0[1]) ? snowV : this.inSnowBox?.(p0[0], p0[2]) ? mtnV : this.volcanicAt?.(p0[0], p0[2]) ? ashV : this.moorAt?.(p0[0], p0[2]) ? moorV : verge;   // ([6 Dec] the embankment under the snow too: it was the green line)
+          const embC = this.snowedAt?.(p0[0], p0[2], p0[1]) ? snowV : this.inSnowBox?.(p0[0], p0[2]) ? mtnV : this.volcanicAt?.(p0[0], p0[2]) ? ashV : this.moorAt?.(p0[0], p0[2]) ? moorV : this.desertAt?.(p0[0], p0[2], 0) ? sandV : verge;   // ([6 Dec] the embankment under the snow too: it was the green line)
           if (shCode && embC === verge) {
             // ([road edges] the embankment in the road's surface too: the verge's grass clumped and shaded all the way down,
             // not a flat green band — its across, the distance out from the asphalt)
@@ -307,7 +309,7 @@ export class GraphTileBuilder {
             // ([Long Valley junctions, 9 Dec] the corner's verge in its area's colour, as the ways' own verges: ash on Île de
             //  Braise, snow and mountain grass on the Pic, the moor's rough grass — it was the valley's green everywhere)
             if (c.gap < 0.8) continue;   // ([Long Valley junctions] a sharp fork's wedge: the ground between the ways, no verge piece over the road)
-            const vc = this.snowedAt?.(p.x, p.z, p.y) ? snowV : this.inSnowBox?.(p.x, p.z) ? mtnV : this.volcanicAt?.(p.x, p.z) ? ashV : this.moorAt?.(p.x, p.z) ? moorV : verge;
+            const vc = this.snowedAt?.(p.x, p.z, p.y) ? snowV : this.inSnowBox?.(p.x, p.z) ? mtnV : this.volcanicAt?.(p.x, p.z) ? ashV : this.moorAt?.(p.x, p.z) ? moorV : this.desertAt?.(p.x, p.z, 0) ? sandV : verge;
             facing(i0, i1, o1, o0, vc, 0, 1, 0);                                                                                             // the verge
             facing([p.x, yp - 0.6, p.z], [q.x, yq - 0.6, q.z], i1, i0, side, -mdx, 0, -mdz);
           }
@@ -425,7 +427,7 @@ export class GraphTileBuilder {
     for (const [p, o, w] of [[p0, o0, w0], [p1, o1, w1]]) { const [x, z] = at(p, o, w * .6); const c = canalAt(x, z, 1); if (c && !c.creek) return false; }
     // the ground cover at the foot: woods (litter, roots) or open grass — the colour the slope's lower part takes
     const lc = this.city?.landAt?.(...at(p0, o0, w0 + 1));
-    const woods = lc === 2, cover = woods ? new THREE.Color('#54432e') : this.profile.ground === 'desert' ? new THREE.Color('#a8734c') : new THREE.Color('#5d7539');   // (desert: red sand, not grass)
+    const woods = lc === 2, cover = woods ? new THREE.Color('#54432e') : this.profile.ground === 'desert' ? new THREE.Color('#a8734c') : this.desertAt?.(p0[0], p0[2], 0) ? new THREE.Color('#c9a26a') : new THREE.Color('#5d7539');   // (desert: red sand, not grass; [9 Dec] Long Valley's north shore: its golden sand)
     const RINGS = [0, .08, .2, .36, .55, .74, .9, 1];
     const ring = (p, o, w, g, f) => {
       // the profile: a smootherstep from the crest to the ground (convex at the top, concave at the foot)

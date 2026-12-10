@@ -215,5 +215,46 @@
   "note": "From the Kerbrume line out to Île de Braise over the viaduct, along the island's east shore and over the lava flow on the Pont de la Coulée, then up the cone on a steady spiral to the crater's edge and round the belvedere over the lava lake to the finish",
   "lengthM": 10370,
   "climbM": 240
+ },
+ {
+  "id": "lv-traversee-dunes",
+  "name": "Traversée des Dunes",
+  "tags": [
+   "flat",
+   "desert",
+   "coast",
+   "ruins",
+   "views"
+  ],
+  "note": "North out of Port Lantern onto the desert shore: Route des Dunes along the sand rampart above the surf and the sea fog, round the Grande Dune, through the ruined Cité des Sables on the Voie des Colonnes' old paving, under the red cliffs' tombs to the Oasis d'Ammara, and home through the erg on the Piste des Caravanes past the colossal head",
+  "lengthM": 19600,
+  "climbM": 154
+ },
+ {
+  "id": "lv-montee-oasis",
+  "name": "Montée de l'Oasis",
+  "tags": [
+   "climb",
+   "desert",
+   "ruins",
+   "out-and-back",
+   "race"
+  ],
+  "note": "Up the desert coast to the foot of the Col des Sables, then the climb between the hoodoos and the sandstone ridge to the col, down past the Butte du Col into the oasis's hollow to the finish at the Temple d'Ammara — and back the same way",
+  "lengthM": 16240,
+  "climbM": 249
+ },
+ {
+  "id": "lv-circuit-oasis",
+  "name": "Circuit de l'Oasis",
+  "tags": [
+   "laps",
+   "short",
+   "desert",
+   "ruins"
+  ],
+  "note": "Laps of the Oasis d'Ammara: out under the red cliffs and the Nabataean tombs cut in them, past the caravans resting at the water, the Temple d'Ammara on the pool's bank and the palms",
+  "lengthM": 3840,
+  "climbM": 34
  }
 ]

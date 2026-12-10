@@ -29,6 +29,7 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 import layout as LY
 import island as ISL
+import desert as DS
 
 
 CACHE = os.path.join(ROOT, 'tools', '.cache')
@@ -113,7 +114,7 @@ def sea_mask():
 # but don't pin the valley-wide membrane: the Laplace sheet is global, so a new pinned road moved the ground — and the
 # bridges' decks over it — kilometres away. The rides already on the map keep their every metre.
 import moor as _MOOR_
-LOCAL_ROADS = set(_MOOR_.NAMES) | {'Chemin de la Rive', 'Pont des Gorges'} | set(ISL.NAMES)
+LOCAL_ROADS = set(_MOOR_.NAMES) | {'Chemin de la Rive', 'Pont des Gorges'} | set(ISL.NAMES) | set(DS.NAMES)
 
 
 def road_samples():
@@ -241,7 +242,22 @@ def landforms():
     fd, ff = line_field(ISL.FLOW)
     chan_ = (fd < 4.5) & (isl < 1.0)
     H = np.where(chan_, H - 3.0 * (1 - (fd / 4.5) ** 2), np.where((fd < 11) & (isl < 1.0), H + 1.4 * np.sin(np.clip((fd - 4.5) / 6.5, 0, 1) * math.pi), H))
+    # ([9 Dec] the north shore desert: tools/longvalley/desert.py) its own ground — the coast's rampart and scarp, the
+    # erg's dunes (held down along its trails: they wind between them), the col's ridge, the mesas' talus, the oasis's
+    # hollow — over the hills it replaces, eased in over its edge; the sea stays the sea
+    H = desert_ground(H, sea)
     return H, n2, sea, dsea, S, decks, tunnels, droad
+
+
+def desert_ground(H, sea):
+    w = DS.weight(XX, YY)
+    on = w > 0
+    pts = np.array([p for r in LY.DESERT_ROADS for p in LY.sample_road(r)[3]])
+    dd = ndimage.distance_transform_edt(~_mark(pts[:, 0], pts[:, 1])) * CELL
+    Hd = np.zeros_like(H)
+    Hd[on] = DS.ground(XX[on], YY[on], dd[on])
+    desert_ground.w = w
+    return np.where(sea, H, H * (1 - w) + Hd * w)
 
 
 def _mark(xs, ys):
@@ -274,10 +290,20 @@ def roads(H, S, decks, tunnels):
     G = G * (1 - w) + H * w
     roads.d_onroad = d
     for nm, pts in decks:
-        if 'Écluse' in nm: continue   # ([2 Dec] the low bridge over the canal: no gorge under it — the canal's own channel (waters) is the gap, its banks held over the pound)
+        if 'Écluse' in nm:   # ([2 Dec] the low bridge over the canal: no gorge under it — the canal's own channel (waters) is the gap, its banks held over the pound)
+            # ([9 Dec] but the ground under its middle a metre and a half below the deck, as the map QC asks of a short
+            #  bridge — the 24 m ground grid had put a bank's height there)
+            dd, ff = line_field([(p[0], p[1]) for p in pts])
+            zd = np.interp(ff, np.linspace(0, 1, len(pts)), [p[2] for p in pts])
+            mid = 1 - np.abs(2 * ff - 1)
+            G = np.where((dd < 20) & (mid > .15), np.minimum(G, zd - 3.0 * smoothstep(.15, .4, mid)), G)
+            continue
         dd, ff = line_field([(p[0], p[1]) for p in pts])
         zd = np.interp(ff, np.linspace(0, 1, len(pts)), [p[2] for p in pts])
-        clear = 1.5 if 'Écluse' in nm else 4.0 if 'Coulée' in nm else 7.0 if ('Marée' in nm or 'Moulin' in nm) else 16.0   # (the canal bridge: just over the water)
+        if 'Coulée' in nm:   # ([9 Dec] its middle clear of the lava's channel by a few metres on the 24 m grid too)
+            dd0, ff0 = line_field([(p[0], p[1]) for p in pts]); zd0 = np.interp(ff0, np.linspace(0, 1, len(pts)), [p[2] for p in pts]); mid0 = 1 - np.abs(2 * ff0 - 1)
+            G = np.where((dd0 < 20) & (mid0 > .15), np.minimum(G, zd0 - 4.0 * smoothstep(.15, .4, mid0)), G)
+        clear = 1.5 if 'Écluse' in nm else 6.0 if 'Coulée' in nm else 7.0 if ('Marée' in nm or 'Moulin' in nm) else 16.0   # (the canal bridge: just over the water)
         mid = 1 - np.abs(2 * ff - 1)   # (deepest mid-span; the abutments meet the ground at the ends)
         cutg = np.minimum(G, zd - clear * smoothstep(0.0, 0.25, mid) - 0.5 * np.maximum(0, dd - 10) * smoothstep(0, .2, mid))
         G = np.where(dd < 60, G + (cutg - G) * smoothstep(12, 35, d), G)   # (not into the approaches or the abutments)
@@ -346,11 +372,18 @@ def waters(G, sea):
         o = LY.canal_off(x); chan.append((x + nx * o, y + ny * o))
     d, f = line_field(chan)
     cx = np.interp(f, np.linspace(0, 1, len(chan)), [c[0] for c in chan])
+    # ([9 Dec] under the Pont de l'Écluse the banks only just over the water: its deck is low over the canal, and a bank
+    #  held up 0.7 m met it — roads() dips the ground under its middle)
+    _ecl = [r_ for r_ in LY.ROADS if r_[0] == 'Chemin du Moulin'][0]
+    _, _, _, _eP, _esp, _ = LY.sample_road(_ecl)
+    _ea, _eb = [(a, b) for a, b, k, n in _esp if 'Écluse' in n][0]
+    _ed, _ = line_field([(p[0], p[1]) for p in _eP[_ea:_eb + 1]])
+    under_ecl = _ed < 26
     for x0, x1, lvl in LY.POUNDS:
         m = (cx >= x0) & (cx < x1) & (d < 7)
         G = np.where(m, np.minimum(G, lvl - 2.5), G)
         bank = (cx >= x0) & (cx < x1) & (d >= 7) & (d < 30)
-        G = np.where(bank, np.maximum(G, lvl + 0.7), G)
+        G = np.where(bank, np.maximum(G, lvl + np.where(under_ecl, 0.02, 0.7)), G)   # (under the bridge: just over the water)
         sel = [c for c in chan if x0 <= c[0] < x1]
         if not sel: continue
         xs, ys = [c[0] for c in sel], [c[1] for c in sel]
@@ -391,6 +424,15 @@ def waters(G, sea):
     G = np.where((r >= 1) & (r < 1.25), np.maximum(G, tl + 0.4 + (r - 1) * 4), G)
     ex = abs(ta * math.cos(ang)) + abs(tb * math.sin(ang)) + 8; ey = abs(ta * math.sin(ang)) + abs(tb * math.cos(ang)) + 8
     s_, w_ = to_ll(tx - ex, ty - ey); n_, e_ = to_ll(tx + ex, ty + ey)
+    pools.append({'name': T['name'], 'level': tl, 'box': [round(s_, 5), round(w_, 5), round(n_, 5), round(e_, 5)], 'dam': False})
+    # ([9 Dec] the desert) the oasis's pool: a spring-fed bowl in the hollow's floor
+    T = DS.OASIS; (tx, ty), ta, tb, ang = T['c'], T['a'], T['b'], T['ang']
+    r = DS._ell(XX, YY, (tx, ty), ta, tb, ang)
+    gl = float(np.median(G[(r > 1.15) & (r < 1.5)]))
+    tl = round(gl - 0.9, 1); DS.OASIS['level'] = tl
+    G = np.where(r < 1, np.minimum(G, tl - 3.0 * (1 - r ** 2) - 0.5), G)
+    G = np.where((r >= 1) & (r < 1.3), np.maximum(np.minimum(G, gl + 0.3), tl + 0.35 + (r - 1) * 3), G)
+    ex = ta + 10; s_, w_ = to_ll(tx - ex, ty - ex); n_, e_ = to_ll(tx + ex, ty + ex)
     pools.append({'name': T['name'], 'level': tl, 'box': [round(s_, 5), round(w_, 5), round(n_, 5), round(e_, 5)], 'dam': False})
     return G, pools, chan
 
@@ -448,6 +490,13 @@ def landcover(G, sea, dsea, S):
     isl = ISL.rho(XX, YY) < 1.0
     L[isl] = 60
     L[isl & (ISL.cone_z(XX, YY) < 1) & (n > 0.05)] = 30
+    # ([9 Dec] the north shore desert) bare sand and rock (the ground shader's desert option draws them); grass round the
+    # oasis's pool
+    wd = getattr(desert_ground, 'w', None)
+    if wd is None: wd = DS.weight(XX, YY)
+    L[wd > 0.45] = 60
+    ro = DS._ell(XX, YY, DS.OASIS['c'], DS.OASIS['a'] * 2.1, DS.OASIS['b'] * 2.4, DS.OASIS['ang'])
+    L[(ro < 1) & (wd > 0.45)] = 30
     # towns
     for poly in TOWNS.values(): L[poly_mask(poly)] = 50
     L[sea] = 80
@@ -700,7 +749,7 @@ def write_osm(S_all, blds, pools, chan, L_unused=None):
 def write_dem(G):
     """The height field as terrarium z14 tiles (and z13/z12 for any tool that falls back to a coarser zoom)."""
     from citylib.geo import global_px
-    s_, w_ = to_ll(X0, Y0); n_, e_ = to_ll(X1, Y1)
+    s_, w_ = to_ll(X0, Y0 - 1500); n_, e_ = to_ll(X1, Y1 + 1500)   # ([9 Dec] a margin: the desert's corridors reach past the box's north edge)
     count = 0
     for z in (14, 13, 12):
         x0, y1p = global_px(s_, w_, z); x1, y0p = global_px(n_, e_, z)
@@ -764,6 +813,7 @@ def build_grid():
     G = gorges(G, n2)
     G, pools, chan = waters(G, sea)
     build_grid.free = smoothstep(30, 140, roads.d_onroad) * (~sea) * (np.hypot((XX - LY.LAKE['c'][0]) / LY.LAKE['a'], (YY - LY.LAKE['c'][1]) / LY.LAKE['b']) > 1.5)
+    build_grid.free *= 1 - getattr(desert_ground, 'w', 0)   # ([9 Dec] the desert keeps its dunes' crests and slip faces)
     build_grid.free *= ISL.rho(XX, YY) > 1.15   # (Île de Braise keeps its drawn cone and crater: Blender's smoothing would round them off)
     _pb = [r_ for r_ in LY.ROUTE_B_ROADS if r_[0] == 'Pont des Gorges'][0][3]
     _pm = ((_pb[0][0] + _pb[-1][0]) / 2, (_pb[0][1] + _pb[-1][1]) / 2)

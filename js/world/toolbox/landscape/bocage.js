@@ -95,7 +95,7 @@ export function* planBocage(city, t, opts = {}) {
         if (land === L.woods || land === L.paved || land === L.plaza || land === L.yards || land === L.building || land === L.farmyard || land === L.water) continue;
         if (city.onRoad(mx, mz, 1.4) || city.onRoad(px, pz, 1.0) || city.onRoad(qx, qz, 1.0) || city.inWater(mx, mz)) continue;
         if (city.kit?.occupied?.(mx, mz, 1.5) || city.host?.buildingNear?.(mx, mz, 2)) continue;
-        if (W.snowedAt?.(mx, mz) || W.volcanicAt?.(mx, mz) || W.moorAt?.(mx, mz)) continue;
+        if (W.snowedAt?.(mx, mz) || W.volcanicAt?.(mx, mz) || W.moorAt?.(mx, mz) || W.desertAt?.(mx, mz, 0)) continue;
         const y0 = W.surfaceH(px, pz), y1 = W.surfaceH(qx, qz);
         if (!Number.isFinite(y0) || !Number.isFinite(y1) || Math.max(y0, y1) > maxY) continue;
         // (a cutting or an embankment: the road's level well off the ground's — no bank on a slope that steep)

@@ -448,3 +448,18 @@ def _moor():
 
 MOOR_ROADS = _moor()
 ROADS += MOOR_ROADS
+
+
+# The north shore desert (9 Dec; tools/longvalley/desert.py): Route des Dunes off the Quai des Lanternes, the trails to
+# the oasis, the circuit round it
+def _desert():
+    import desert as _D
+    q = [r for r in ROADS if r[0] == 'Quai des Lanternes'][0]
+    _, _, _, P, _, _ = sample_road(q)
+    i = min(range(len(P)), key=lambda k: math.dist(P[k][:2], _D.JQ))
+    i -= i % 2   # (an even sample: the quay's OSM ways keep every other one — the junction's node)
+    return _D.build(catmull, P[i])
+
+
+DESERT_ROADS, DESERT_J = _desert()
+ROADS += DESERT_ROADS
