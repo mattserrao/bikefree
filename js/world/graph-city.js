@@ -214,7 +214,7 @@ export class GraphCity {
     const only = this.desert ? new Set([...Object.values(this.profile.treeMix || {}).flat().map(([n]) => n)]) : null;
     // ([leaf colour by limb] CNY, SKAN, NYC and PGH (user, 29 Nov: PGH added — its early-turning species showed the
     //  same lone yellow clumps); not Out West's desert kit)
-    this.treeKit = makeUpstateTrees({ oldGrowth: !!world.json?.oldGrowth, park: !!this.profile.parkTrees, bushes: !!this.profile.understory, desert: this.desert, only, limbColour: !this.desert, shapes: !MOBILE, fallMute: !!this.profile.fallMute });
+    this.treeKit = makeUpstateTrees({ oldGrowth: !!world.json?.oldGrowth, park: !!this.profile.parkTrees, bushes: !!this.profile.understory, desert: this.desert, only, limbColour: !this.desert, shapes: !MOBILE, fallMute: !!this.profile.fallMute, shrubTurn: this.profile.shrubTurn ?? 1 });
     this.fall = this.profile.season === 'early-fall' || this.profile.season === 'peak-fall';
     this.peak = this.profile.season === 'peak-fall';   // (NYC: the canopy at its height — most trees turned)
     this.cars = this.profile.cars !== false;            // (NYC: no parked cars — the streets round the park stay empty)
@@ -1265,7 +1265,10 @@ export class GraphCity {
     else tint.setRGB(.62 + k * .18, .66 + hash(seed * 5.3) * .16, .58 + hash(seed * 2.9) * .14);
     if (cell === CARD.scrub && !this.desert) {   // (scrub: early-fall dogwood and sumac reds, olive and green)
       const SCRUB = [[.52, .62, .3], [.46, .58, .28], [.62, .26, .18], [.72, .42, .2], [.6, .56, .26], [.4, .52, .26]];
-      const c = SCRUB[Math.floor(hash(seed * 4.1) * SCRUB.length)]; tint.setRGB(c[0] * (.9 + k * .25), c[1] * (.9 + k * .25), c[2] * (.9 + k * .25));
+      // ([10 Dec audit] a late-summer map — profile.shrubTurn < 1, Long Valley — keeps that share of the reds; the rest green)
+      let ci = Math.floor(hash(seed * 4.1) * SCRUB.length);
+      if ((ci === 2 || ci === 3) && hash(seed * 8.3) > (this.profile.shrubTurn ?? 1)) ci = [0, 1, 4, 5][Math.floor(hash(seed * 9.7) * 4)];
+      const c = SCRUB[ci]; tint.setRGB(c[0] * (.9 + k * .25), c[1] * (.9 + k * .25), c[2] * (.9 + k * .25));
     }
     grassCard(N, x, y, z, cell, SZ[0] * (.8 + k * .4) * Math.min(1.3, sc), SZ[1] * sc, seed * 6.283, tint);
   }

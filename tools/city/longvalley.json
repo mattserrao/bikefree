@@ -3,6 +3,7 @@
   "preset": "upstate",
   "light": "golden-upstate",
   "season": "summer",
+  "shrubTurn": 0.2,
   "clouds": 0.4,
   "verge": "#7c9a4c",
   "buildingStyles": [
