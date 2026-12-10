@@ -427,8 +427,14 @@ export class GraphCity {
   }
   /** [Long Valley junctions] Does a footprint stand on a way (its middle, a corner, a wall's middle within 0.3 m of the carriageway)? */
   _onWay(ring, cx, cz) {
-    if (this.onRoad(cx, cz, 0.3)) return true;
-    for (let i = 0; i < ring.length; i++) { const a = ring[i], c = ring[(i + 1) % ring.length]; if (this.onRoad(a.x, a.z, 0.3) || this.onRoad((a.x + c.x) / 2, (a.z + c.z) / 2, 0.3)) return true; }
+    // (the way's paved width: its carriageway and its sidewalks — a corner house standing over the junction's sidewalk and
+    //  the bridge's mouth counts, 0.5 m of overlap allowed)
+    const on = (x, z) => { const r = this.roadNear(x, z, 6); return !!r && r.d < r.half + (this.world.walkOf ? this.world.walkOf(r.e) || 0 : 0) - 0.5; };
+    if (on(cx, cz)) return true;
+    // (and a junction's corner: within its widest way's paved half and 3 m of the node — the curb returns' reach)
+    const J = this._jnList ||= [...(this.world.arms || new Map())].filter(([, l]) => l.length >= 3).map(([id, l]) => { const { e, end } = l[0]; return { x: end ? e.x[e.n] : e.x[0], z: end ? e.z[e.n] : e.z[0], r: Math.max(...l.map(({ e: f }) => (this.world.wOf ? this.world.wOf(f) / 2 : 4) + (this.world.walkOf ? this.world.walkOf(f) || 0 : 0))) + 3 }; });
+    for (const j of J) if (Math.hypot(cx - j.x, cz - j.z) < j.r + 25) for (const q of ring) if (Math.hypot(q.x - j.x, q.z - j.z) < j.r) return true;
+    for (let i = 0; i < ring.length; i++) { const a = ring[i], c = ring[(i + 1) % ring.length]; if (on(a.x, a.z) || on((a.x + c.x) / 2, (a.z + c.z) / 2)) return true; }
     return false;
   }
   onRoad(x, z, margin = 0.5) { const r = this.roadNear(x, z, margin); return !!r && r.d < r.half + margin; }
