@@ -61,7 +61,7 @@ def main():
         out['landmarks'].append(spec)
     # the Blender kits the models use (tools/blender/longvalley/<area>.py → models/longvalley/<area>.json)
     kd = os.path.join(ROOT, 'models', 'longvalley')
-    out['kits'] = [f'models/longvalley/{f}' for f in sorted(os.listdir(kd)) if f.endswith('.json')] if os.path.isdir(kd) else []
+    out['kits'] = [f'models/longvalley/{f}' for f in sorted(os.listdir(kd)) if f.endswith('.json') and not f.startswith('desert-')] if os.path.isdir(kd) else []   # ([10 Dec] the desert's kits: fetched by the desert when the rider comes near — placements/desert.py 'kits')
     path = os.path.join(ROOT, 'routes', 'cities', 'longvalley-heroes.json')
     json.dump(out, open(path, 'w'), separators=(',', ':'), ensure_ascii=False)
     print(f"  wrote routes/cities/longvalley-heroes.json: {len(out['landmarks'])} landmarks")

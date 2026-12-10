@@ -49,6 +49,10 @@ def placements(road, ll, offset_line, LY):
         return math.degrees(math.atan2(dx, dy)) % 360, P[i]
 
     spec = {'label': 'Désert du Nord', 'model': 'lv_desert', 'center': ll(*DS.OASIS['c'])}
+    # ([10 Dec, audit item 1] its Blender kits: fetched by the desert itself when the rider comes within ~3 km)
+    import os as _os
+    _kd = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..', '..', 'models', 'longvalley')
+    spec['kits'] = [f'models/longvalley/{f}' for f in sorted(_os.listdir(_kd)) if f.startswith('desert-') and f.endswith('.json')]
 
     # ---- the mesas (one with a low talus: the tombs' cliff), each its long axis by a point along it
     spec['mesas'] = []

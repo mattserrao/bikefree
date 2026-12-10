@@ -33,6 +33,9 @@ import { randomSequence } from '../../core/random.js';
 import { V, makeFrame } from '../../city/hero-geom.js';
 import { plantModels } from '../../structures/glasshouse.js';
 import { litMaterial } from '../../materials/lit.js';
+import { MeshBuilder, splitGeometryByCell } from '../../core/mesh-builder.js';
+import { projectTrimUVs } from '../../materials/lv-trim.js';
+import { loadKits } from '../../city/kit-loader.js';
 
 const TAU = Math.PI * 2;
 const hash = (k) => { const s = Math.sin(k * 12.9898 + 78.233) * 43758.5453; return s - Math.floor(s); };
@@ -206,13 +209,17 @@ function fogMaterial(uTime, density) {
 }
 
 export function desertModels(ctx) {
-  const { S, glows, local, L, host } = ctx;
+  // ([10 Dec, audit item 1] built only near the rider: its own builder, group and owned resources, so it can be released)
+  let S = ctx.S, glows = ctx.glows, G = null, owned = [], lodsAdded = [];
+  const { local, L, host } = ctx;
+  const own = (x) => { owned.push(x); return x; };
+  const addLod = (e) => { (host.distanceLods ||= []).push(e); lodsAdded.push(e); };
   const tris = {};
   const H = (x, z) => L.heightAt(x, z);
   const offWay = (x, z, r) => (L.wayDist ? L.wayDist(x, z, r + 2) >= r : true);
   const clear = (x, z, r) => host.addKeepOut?.(x, z, r);
   const count = (label, f) => { const s0 = S.i.length; try { f(); } catch (err) { console.warn(`Désert ${label}: ${err.message}`); } tris[label] = (tris[label] || 0) + (S.i.length - s0) / 3; };
-  const rand = randomSequence(9091);
+  let rand = randomSequence(9091);
   const rocks = [], palmSpots = [], crowd = [], spouts = [], fogs = [];
   let windV = { x: 1, z: 0 }, tombCliff = null;
   const stone = (k) => STONE[Math.floor(hash(k) * 4) % 4];
@@ -225,7 +232,8 @@ export function desertModels(ctx) {
   // ([10 Dec look plan 3] the Blender kit's pieces (tools/blender/longvalley/desert.py → models/longvalley/desert-*.json):
   //  gathered by site (a ~250 m cell), each site three merged meshes shown by distance — the full piece near, its middle
   //  level past ~220 m, its far one past ~900 m)
-  const kit = (n) => host.kits?.get(n) || null;
+  let kitSet = null;
+  const kit = (n) => kitSet?.get(n) || host.kits?.get(n) || null;
   const sites = new Map();
   const SITE_M = 250, LOD_M = [0, 220, 900, 9000];
   /** Put kit asset `name` at matrix m (the site: the cell its position falls in, unless `key`). False if the kit isn't in. */
@@ -731,7 +739,7 @@ export function desertModels(ctx) {
     // smooth 1-D noise along the line (wavelengths ~30 m and ~9 m)
     const vn = (s, wl, sd) => { const u = s / wl, i = Math.floor(u), f = u - i, w = f * f * (3 - 2 * f); return hash(i * 1.7 + sd) * (1 - w) + hash((i + 1) * 1.7 + sd) * w; };
     const ROWS = 7, CHUNK = 160, col = new THREE.Color(), sandA = C('#c9a676'), sandB = C('#d9bd8f'), sandC = C('#b98f62'), wet = C('#7d6449'), crust = C('#e0caa2');
-    const mat = host.own(litMaterial({ vertexColors: true }, 'ground'));
+    const mat = own(litMaterial({ vertexColors: true }, 'ground'));
     let tri = 0;
     for (let c0 = 0; c0 + 1 < cols.length; c0 += CHUNK) {
       const c1 = Math.min(cols.length - 1, c0 + CHUNK), P = [], Cc = [], I = [];
@@ -764,7 +772,7 @@ export function desertModels(ctx) {
       g.computeVertexNormals(); g.computeBoundingSphere();
       // (the face's winding: its normals out to sea; turned if the first quad's normal points inland)
       const nn = g.attributes.normal; if (nn.getX(ROWS + 2) * cols[c0].nx + nn.getZ(ROWS + 2) * cols[c0].nz > 0) { const ix = g.index.array; for (let k = 0; k < ix.length; k += 3) { const t = ix[k + 1]; ix[k + 1] = ix[k + 2]; ix[k + 2] = t; } g.computeVertexNormals(); }
-      const m = new THREE.Mesh(host.own(g), mat); m.name = 'Sand cliff'; m.castShadow = false; m.receiveShadow = true; host.group.add(m);
+      const m = new THREE.Mesh(own(g), mat); m.name = 'Sand cliff'; m.castShadow = false; m.receiveShadow = true; G.add(m);
       tri += I.length / 3;
     }
     tris['sand cliff'] = tri;
@@ -842,8 +850,8 @@ export function desertModels(ctx) {
   }
 
   const flyers = [], devils = [];
-  const models = {
-    lv_desert(l) {
+  let spec = null, box = null, state = 'idle', lastCheck = -1e9;
+  function buildSpec(l) {
       setTrim(S, null);
       const wd = (l.windDeg || 20) * Math.PI / 180, o0 = local(44.36, -3.48), o1 = local(44.36 + Math.cos(wd) * 1e-3, -3.48 + Math.sin(wd) * 1e-3 / Math.cos(44.36 * Math.PI / 180)), wl = Math.hypot(o1.x - o0.x, o1.z - o0.z) || 1;
       windV = { x: (o1.x - o0.x) / wl, z: (o1.z - o0.z) / wl };
@@ -878,12 +886,17 @@ export function desertModels(ctx) {
       for (const [la, lo, h] of l.palms || []) { const q = local(la, lo), g = H(q.x, q.z); if (g != null && offWay(q.x, q.z, 3)) palmSpots.push({ x: q.x, y: g - .1, z: q.z, hgt: h }); }
       for (const [la, lo, h] of l.spouts || []) { const q = local(la, lo), g = H(q.x, q.z); if (g == null) continue; for (let k = 0; k < 22; k++) spouts.push([q.x + (rand() - .5) * 40, g + .3 + rand() * 1.2, q.z + (rand() - .5) * 40, rand(), 6 + rand() * 6, 30 + rand() * 40, 2.6 + rand() * 3.4]); }   // ([10 Dec look plan 6.3] bigger, slower plumes: seen from the trails)
       for (const [la, lo, r, road] of l.fog || []) { const q = local(la, lo); fogs.push({ x: q.x, z: q.z, r, road: !!road }); }
+  }
+  const models = {
+    lv_desert(l) {
+      // (the spec kept; the desert is built when the rider comes within LOAD_M of its box: load())
+      spec = l;
+      const pts = [...(l.seaCliff || []).map(([a, o]) => local(a, o)), ...(l.mesas || []).map((m) => local(m.c[0], m.c[1])), ...(l.city || []).map(([a, o]) => local(a, o))];
+      if (pts.length) box = [Math.min(...pts.map((q) => q.x)) - 800, Math.min(...pts.map((q) => q.z)) - 800, Math.max(...pts.map((q) => q.x)) + 800, Math.max(...pts.map((q) => q.z)) + 800];
     },
   };
 
-  return {
-    models,
-    finish() {
+  function finishBuild() {
       host.lvDesertStats = tris;
       // the kit's sites: each three merged meshes by distance (the trim sheet's sandstone on the stone, where it's on)
       for (const [key, list] of sites) {
@@ -903,29 +916,29 @@ export function desertModels(ctx) {
           g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 3)); g.setAttribute('color', new THREE.BufferAttribute(Cc, 3));
           g.setAttribute('aTrim', new THREE.BufferAttribute(TR, 2)); g.setAttribute('uv', new THREE.BufferAttribute(UV, 2));
           g.computeBoundingSphere();
-          const mesh = new THREE.Mesh(host.own(g), host.lvTrimMaterial || host.solidMaterial); mesh.name = `Désert kit ${key}${lv ? ` lod${lv}` : ''}`; mesh.castShadow = lv === 0; mesh.receiveShadow = true;
-          host.group.add(mesh); tris[`kit ${key} lod${lv}`] = n / 3;
+          const mesh = new THREE.Mesh(own(g), host.lvTrimMaterial || host.solidMaterial); mesh.name = `Désert kit ${key}${lv ? ` lod${lv}` : ''}`; mesh.castShadow = lv === 0; mesh.receiveShadow = true;
+          G.add(mesh); tris[`kit ${key} lod${lv}`] = n / 3;
           return mesh;
         });
         const bs = lods[0].geometry.boundingSphere;
-        (host.distanceLods ||= []).push({ x: bs.center.x, z: bs.center.z, r: bs.radius, bands: lods.map((m, i) => [m, LOD_M[i], LOD_M[i + 1]]) });
+        addLod({ x: bs.center.x, z: bs.center.z, r: bs.radius, bands: lods.map((m, i) => [m, LOD_M[i], LOD_M[i + 1]]) });
       }
       const uTime = host.uniforms?.uTime || { value: 0 };
-      for (const [R, name] of rocks) { const m = R.mesh(redRockMaterial(), name); if (m) { host.group.add(m); host.own?.(m.geometry); tris[`rock: ${name}`] = R.tris; } }
+      for (const [R, name] of rocks) { const m = R.mesh(redRockMaterial(), name); if (m) { G.add(m); own(m.geometry); tris[`rock: ${name}`] = R.tris; } }
       if (palmSpots.length) {
         let models = null; try { models = plantModels(); } catch (err) { console.warn(`Désert palms: ${err.message}`); }
         const g = models?.palm;
         if (g) {
-          const mat = host.own(litMaterial({ vertexColors: true }, 'foliage'));
+          const mat = own(litMaterial({ vertexColors: true }, 'foliage'));
           g.computeBoundingBox(); const h0 = g.boundingBox.max.y || 1;
-          const im = new THREE.InstancedMesh(host.own(g), mat, palmSpots.length); im.name = 'Oasis palms';
+          const im = new THREE.InstancedMesh(own(g), mat, palmSpots.length); im.name = 'Oasis palms';
           const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), pos = new THREE.Vector3(), col = new THREE.Color();
           palmSpots.forEach((p, i) => {
             const f = p.hgt / h0; q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), hash(p.x * .1 + p.z) * TAU);
             m4.compose(pos.set(p.x, p.y, p.z), q, sc.set(f * (.9 + .2 * hash(p.z)), f, f * (.9 + .2 * hash(p.x)))); im.setMatrixAt(i, m4);
             im.setColorAt(i, col.setHSL(.2 + .05 * hash(p.x), .3, .78 + .15 * hash(p.x + p.z)));
           });
-          im.computeBoundingSphere(); host.group.add(im); tris['palms'] = palmSpots.length;
+          im.computeBoundingSphere(); G.add(im); tris['palms'] = palmSpots.length;
         }
       }
       if (reedSpots.length) {
@@ -937,12 +950,12 @@ export function desertModels(ctx) {
           P.push(bx - wx, 0, bz - wz, bx + wx, 0, bz + wz, tx, h, tz); N.push(Math.cos(a) * .3, .95, Math.sin(a) * .3, Math.cos(a) * .3, .95, Math.sin(a) * .3, Math.cos(a) * .3, .95, Math.sin(a) * .3);
         }
         const g0 = new THREE.BufferGeometry(); g0.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g0.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
-        const mat = host.own(litMaterial({ side: THREE.DoubleSide }, 'foliage'));
-        const im = new THREE.InstancedMesh(host.own(g0), mat, reedSpots.length); im.name = 'Oasis reeds';
+        const mat = own(litMaterial({ side: THREE.DoubleSide }, 'foliage'));
+        const im = new THREE.InstancedMesh(own(g0), mat, reedSpots.length); im.name = 'Oasis reeds';
         const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), pos = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), col = new THREE.Color();
         reedSpots.forEach((p, i) => { q.setFromAxisAngle(up, hash(p.x * .7 + p.z) * TAU); m4.compose(pos.set(p.x, p.y, p.z), q, sc.set(p.s * 1.3, p.s * (p.pap ? 1.6 : 1.1), p.s * 1.3)); im.setMatrixAt(i, m4); im.setColorAt(i, col.set(p.pap ? '#5d7a2e' : hash(p.x) < .4 ? '#8e8a4a' : '#6f8436')); });
-        im.computeBoundingSphere(); host.group.add(im);
-        (host.distanceLods ||= []).push({ x: im.boundingSphere.center.x, z: im.boundingSphere.center.z, r: im.boundingSphere.radius, bands: [[im, 0, 900]] });
+        im.computeBoundingSphere(); G.add(im);
+        addLod({ x: im.boundingSphere.center.x, z: im.boundingSphere.center.z, r: im.boundingSphere.radius, bands: [[im, 0, 900]] });
         tris['reeds'] = reedSpots.length * 9;
       }
       if (flyers.length) {
@@ -952,7 +965,7 @@ export function desertModels(ctx) {
         flyers.forEach((f, i) => { for (let v = 0; v < 12; v++) { const t = shape[v / 3 | 0], o = (v % 3) * 3, k = i * 12 + v; P.set([t[o], t[o + 1], t[o + 2]], k * 3); AC.set(f.slice(0, 3), k * 3); AP.set(f.slice(3, 7), k * 4); } });
         const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('aC', new THREE.BufferAttribute(AC, 3)); g.setAttribute('aP', new THREE.BufferAttribute(AP, 4));
         g.boundingSphere = new THREE.Sphere(new THREE.Vector3(...flyers[0].slice(0, 3)), 1e5);
-        const m = new THREE.Mesh(host.own(g), host.own(birdMaterial(uTime))); m.name = 'Desert birds'; m.frustumCulled = false; host.group.add(m); tris['birds'] = n / 3;
+        const m = new THREE.Mesh(own(g), own(birdMaterial(uTime))); m.name = 'Desert birds'; m.frustumCulled = false; G.add(m); tris['birds'] = n / 3;
       }
       if (devils.length) {
         const cone = new THREE.CylinderGeometry(48, 7, 200, 18, 6, true); cone.translate(0, 100, 0);
@@ -961,28 +974,28 @@ export function desertModels(ctx) {
         for (const c of parts) { P.push(...c.attributes.position.array); U.push(...c.attributes.uv.array); A.push(...c.attributes.aC.array); I.push(...Array.from(c.index.array, (x) => x + base)); base += c.attributes.position.count; c.dispose(); }
         cone.dispose();
         const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setAttribute('aC', new THREE.Float32BufferAttribute(A, 4)); g.setIndex(I);
-        const m = new THREE.Mesh(host.own(g), host.own(devilMaterial(uTime))); m.name = 'Dust devils'; m.frustumCulled = false; m.renderOrder = 4; host.group.add(m); tris['dust devils'] = I.length / 3;
+        const m = new THREE.Mesh(own(g), own(devilMaterial(uTime))); m.name = 'Dust devils'; m.frustumCulled = false; m.renderOrder = 4; G.add(m); tris['dust devils'] = I.length / 3;
       }
       if (smokeSrc.length) {
         const g = new THREE.BufferGeometry(), P = new Float32Array(smokeSrc.length * 3), A = new Float32Array(smokeSrc.length * 2);
         smokeSrc.forEach((s0, k) => { P.set(s0.slice(0, 3), k * 3); A.set(s0.slice(3, 5), k * 2); });
         g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('aSeed', new THREE.BufferAttribute(A, 2));
         g.computeBoundingSphere(); g.boundingSphere.radius += 40;
-        const m = new THREE.Points(host.own(g), host.own(smokeMaterial(uTime, windV))); m.name = 'Camp smoke'; m.renderOrder = 3; host.group.add(m);
+        const m = new THREE.Points(own(g), own(smokeMaterial(uTime, windV))); m.name = 'Camp smoke'; m.renderOrder = 3; G.add(m);
       }
       if (scrubSpots.length) {
         const g0 = new THREE.IcosahedronGeometry(1, 0); const pa = g0.attributes.position;
         for (let i = 0; i < pa.count; i++) { const k = hash(pa.getX(i) * 7.1 + pa.getY(i) * 3.3 + pa.getZ(i)); pa.setXYZ(i, pa.getX(i) * (1 + .25 * k), Math.max(-.2, pa.getY(i)) * .62 + .18, pa.getZ(i) * (1.1 - .2 * k)); }
         g0.computeVertexNormals();
-        const mat = host.own(litMaterial({ flatShading: true }, 'foliage')), cols = [C('#8b8a62'), C('#79804f'), C('#a39a6e'), C('#9c8b5c'), C('#6f7448')];
+        const mat = own(litMaterial({ flatShading: true }, 'foliage')), cols = [C('#8b8a62'), C('#79804f'), C('#a39a6e'), C('#9c8b5c'), C('#6f7448')];
         const pieces = new Map();
         for (const p of scrubSpots) { const k = `${Math.floor(p.x / 700)},${Math.floor(p.z / 700)}`; (pieces.get(k) || pieces.set(k, []).get(k)).push(p); }
         const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), pos = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
         for (const list of pieces.values()) {
-          const im = new THREE.InstancedMesh(host.own(g0.clone()), mat, list.length); im.name = 'Desert scrub';
+          const im = new THREE.InstancedMesh(own(g0.clone()), mat, list.length); im.name = 'Desert scrub';
           list.forEach((p, i) => { q.setFromAxisAngle(up, hash(p.x + p.z * 3) * TAU); m4.compose(pos.set(p.x, p.y - .15, p.z), q, sc.set(p.s * (1 + .4 * hash(p.x)), p.s * (.7 + .5 * hash(p.z)), p.s * (1 + .4 * hash(p.x * 2)))); im.setMatrixAt(i, m4); im.setColorAt(i, cols[Math.floor(hash(p.x * .3 + p.z) * cols.length) % cols.length]); });
-          im.computeBoundingSphere(); host.group.add(im);
-          const bs = im.boundingSphere; (host.distanceLods ||= []).push({ x: bs.center.x, z: bs.center.z, r: bs.radius, bands: [[im, 0, 1100]] });
+          im.computeBoundingSphere(); G.add(im);
+          const bs = im.boundingSphere; addLod({ x: bs.center.x, z: bs.center.z, r: bs.radius, bands: [[im, 0, 1100]] });
         }
         tris['scrub'] = scrubSpots.length * 20;
       }
@@ -991,37 +1004,92 @@ export function desertModels(ctx) {
         spouts.forEach((s, k) => { P.set(s.slice(0, 3), k * 3); A.set(s.slice(3, 7), k * 4); });
         g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('aSeed', new THREE.BufferAttribute(A, 4));
         g.computeBoundingSphere(); g.boundingSphere.radius += 80;
-        const m = new THREE.Points(host.own(g), host.own(sandMaterial(uTime, windV))); m.name = 'Blowing sand'; m.renderOrder = 3; host.group.add(m); tris['sand points'] = spouts.length;
+        const m = new THREE.Points(own(g), own(sandMaterial(uTime, windV))); m.name = 'Blowing sand'; m.renderOrder = 3; G.add(m); tris['sand points'] = spouts.length;
       }
       // ([10 Dec look plan 4] in the photo look the sea fog is the post pass's (post.js seaFog: a height fog over the
       //  water drifting in over the coast road, a bank on the horizon) — no sheets; otherwise only the banks offshore, the
       //  flat patches over the road gone)
       if (fogs.length && !host.photo) {
-        const sea = host.own(fogMaterial(uTime, .75)), road = host.own(fogMaterial(uTime, .2));
+        const sea = own(fogMaterial(uTime, .75)), road = own(fogMaterial(uTime, .2));
         for (const f of fogs) {
           if (f.road) continue;
           for (const [dy, s] of f.road ? [[2.6, 1], [6.5, .85]] : [[2, 1], [7, .9], [14, .75]]) {
             const g = new THREE.PlaneGeometry(f.r * 2 * s, f.r * 2 * s, f.road ? 14 : 4, f.road ? 14 : 4); g.rotateX(-Math.PI / 2);
             if (f.road) { const pa = g.attributes.position; for (let i = 0; i < pa.count; i++) { const h = H(f.x + pa.getX(i), f.z + pa.getZ(i)), hr = L.wayDist && L.wayDist(f.x + pa.getX(i), f.z + pa.getZ(i), 12) < 12 ? (h ?? 0) + 1.2 : h; pa.setY(i, Math.max(.4, hr ?? 0)); } }   // (over the road's embankment too)
-            const m = new THREE.Mesh(host.own(g), f.road ? road : sea); m.position.set(f.x, f.road ? dy : .4 + dy, f.z); m.name = f.road ? 'Sea fog (coast road)' : 'Sea fog'; m.renderOrder = 9; host.group.add(m);   // (after the sea's surface: drawn before it, the water covered it)
+            const m = new THREE.Mesh(own(g), f.road ? road : sea); m.position.set(f.x, f.road ? dy : .4 + dy, f.z); m.name = f.road ? 'Sea fog (coast road)' : 'Sea fog'; m.renderOrder = 9; G.add(m);   // (after the sea's surface: drawn before it, the water covered it)
           }
         }
         tris['fog sheets'] = fogs.length;
       }
       if (crowd.length) {
         import('../../life/figures/people.js').then(({ staticCrowdMesh, figureMaterial, randomLook, CLIP, clipRate }) => {
-          const r2 = randomSequence(9092), mat = host.own(figureMaterial(uTime)), pieces = new Map();
+          const r2 = randomSequence(9092), mat = own(figureMaterial(uTime)), pieces = new Map();
           for (const p of crowd) { const k = `${Math.floor(p.x / PIECE_M)},${Math.floor(p.z / PIECE_M)}`; (pieces.get(k) || pieces.set(k, []).get(k)).push(p); }
           for (const list of pieces.values()) {
             const people = list.map((p) => { const clip = [CLIP.cheer, CLIP.clap, CLIP.wave, CLIP.idle, CLIP.cheer][Math.floor(r2() * 5)]; return { look: randomLook(r2, { kids: .15, jackets: 0 }), ...p, clip, phase: r2(), rate: clipRate(clip) }; });
             const near = staticCrowdMesh(people, mat, 'Désert crowd'), far = staticCrowdMesh(people, mat, 'Désert crowd (far)', 'far');
-            for (const m of [near, far]) { host.own(m.geometry); host.group.add(m); }
+            for (const m of [near, far]) { own(m.geometry); G.add(m); }
             const c = near.boundingSphere.center;
-            (host.distanceLods ||= []).push({ x: c.x, z: c.z, r: near.boundingSphere.radius, bands: [[near, 0, CROWD_LO_M], [far, CROWD_LO_M, CROWD_FAR_M]] });
+            addLod({ x: c.x, z: c.z, r: near.boundingSphere.radius, bands: [[near, 0, CROWD_LO_M], [far, CROWD_LO_M, CROWD_FAR_M]] });
           }
           tris['race: people'] = crowd.length;
         }).catch((err) => console.warn(`Désert crowd: ${err.message}`));
       }
+  }
+
+  const LOAD_M = 3000, DROP_M = 5000;
+  host.lvDesertDebug = () => ({ state, sites: [...sites.keys()], kits: kitSet?.names, err: host._desertErr });
+  const distTo = (p) => (box ? Math.hypot(Math.max(box[0] - p.x, 0, p.x - box[2]), Math.max(box[1] - p.z, 0, p.z - box[3])) : 1e9);
+  const pause = () => new Promise((r) => setTimeout(r, 0));
+  /** Build the desert: its kits fetched, the pieces built a section at a time (a pause between: no long frame), merged into
+   *  its own meshes under its own group. */
+  async function load() {
+    state = 'loading'; host.lvDesertBusy = true;
+    try {
+      if (spec.kits?.length) kitSet = await loadKits(spec.kits);
+      if (state !== 'loading') { kitSet?.dispose(); kitSet = null; return; }
+      G = new THREE.Group(); G.name = 'Désert du Nord'; host.group.add(G);
+      S = new MeshBuilder({ aTrim: 2 }); S.cur.aTrim = [0, -1000]; glows = []; owned = []; lodsAdded = []; rand = randomSequence(9091);
+      for (const a of [rocks, palmSpots, crowd, spouts, fogs, scrubSpots, reedSpots, smokeSrc, flyers, devils]) a.length = 0;
+      sites.clear(); tombCliff = null;
+      await pause();
+      buildSpec(spec);
+      await pause();
+      finishBuild();
+      if (S.count) {
+        projectTrimUVs(S);
+        const g = S.geometry(); S.free();
+        const parts = g.index && g.index.count > 3000 ? splitGeometryByCell(g, 1000) : [[null, g]];
+        if (parts.length > 1) g.dispose();
+        for (const [key, pg] of parts) { const m = new THREE.Mesh(own(pg), host.lvTrimMaterial || host.solidMaterial); m.name = `Désert${key ? ' ' + key : ''}`; G.add(m); }
+      }
+      const gl = host.addGlows(glows, 'Désert lamps');
+      if (gl) { host.group.remove(gl); G.add(gl); owned.push(gl.geometry); }
+      state = 'live';
+    } catch (err) { console.warn(`Désert: ${err.message}`); host._desertErr = String(err.stack || err); state = 'failed'; }
+    finally { host.lvDesertBusy = false; S = ctx.S; glows = ctx.glows; }
+  }
+  /** Release everything the desert built (its meshes, materials, kits, LOD entries, its night lamps). */
+  function unload() {
+    if (G) { host.group.remove(G); const lamps = new Set(G.children); if (host.nightOnly) host.nightOnly = host.nightOnly.filter((m) => !lamps.has(m)); }
+    for (const x of owned) x.dispose?.();
+    if (host.distanceLods && lodsAdded.length) { const drop = new Set(lodsAdded); host.distanceLods = host.distanceLods.filter((e) => !drop.has(e)); }
+    kitSet?.dispose(); kitSet = null; owned = []; lodsAdded = []; G = null; state = 'idle';
+    for (const a of [rocks, palmSpots, crowd, spouts, fogs, scrubSpots, reedSpots, smokeSrc, flyers, devils]) a.length = 0;
+    sites.clear();
+  }
+
+  return {
+    models,
+    finish() { /* (built near the rider: tick) */ },
+    tick(time) {
+      if (!spec || !host.camera || state === 'loading' || time - lastCheck < 1) return;
+      lastCheck = time;
+      const d = distTo(host.camera.position);
+      if (state === 'idle' && d < LOAD_M) load();
+      else if (state === 'live' && d > DROP_M) unload();
     },
+    /** (QC and stills: build now if the camera is near, and wait) */
+    async ready() { if (spec && host.camera && state === 'idle' && distTo(host.camera.position) < LOAD_M) await load(); },
   };
 }

@@ -44,5 +44,7 @@ export function longvalleyLandmarkModels(ctx) {
     setTier(key) { for (const p of parts) p.setTier?.(key); },
     /** [pass 3] write the instanced pillars for this camera now (a still or a jump; the frame loop does it from tick). */
     refresh(camera) { for (const p of parts) p.refresh?.(camera); },
+    /** [10 Dec] the areas built near the rider (the desert): built now if the camera is near. */
+    async ready() { for (const p of parts) await p.ready?.(); },
   };
 }

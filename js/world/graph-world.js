@@ -478,7 +478,6 @@ export class GraphWorld {
       const V = this.profile.desertShore.relief, a = this.proj.toLocal(V.sw[0], V.sw[1]), b = this.proj.toLocal(V.ne[0], V.ne[1]);
       this._desertBox = [Math.min(a.x, b.x), Math.min(a.z, b.z), Math.max(a.x, b.x), Math.max(a.z, b.z)];
     }
-    this._loadDesertRelief();
     // ([4 Dec] Long Valley's trim sheet on its cobbles, setts, paving and shoulders: the cell's relief near the camera; not on Light)
     if (this.profile.trims && this.qualityKey !== 'low') { trimRoadMaterial(this.mats.roadSurface); trimSideMaterial(this.mats.road); trimGroundMaterial(this.mats.ground); if (this.mats.groundDesert) trimGroundMaterial(this.mats.groundDesert); }
     // [surfaces] the road's PBR set (KTX2: toolbox/materials/pbr-sets.js), near the camera; not on Phone
@@ -874,6 +873,7 @@ export class GraphWorld {
     add('riders', 'Rider', this._riderModel !== 'loading' ? 1 : 0);
     // [review 27 Nov] the bridges and the city wait on the ground, not on the landmarks: a failed landmarks load is
     // reported (its step marked failed, and in `degraded`), the rest of the map still loads
+    if (this.heroes?.host?.lvDesertBusy) add('desert', 'The desert', 0);   // ([10 Dec] built near the rider)
     if (this.json.heroes) { add('landmarks', this._heroesState === 'failed' ? 'Landmarks (failed to load)' : 'Landmarks', this._heroesState && this._heroesState !== 'loading' ? 1 : 0); if (this._heroesState === 'failed') steps.at(-1).failed = true; }
     if (this.json.bridges && (this.ground || this.groundFailed)) add('bridges', 'Bridges', this.groundFailed || this._bridgesState && this._bridgesState !== 'loading' ? 1 : 0);
     if (this.json.cityData && (this.ground || this.groundFailed)) {
@@ -1185,7 +1185,9 @@ export class GraphWorld {
   /** [10 Dec] The ground material for a tile: the desert's own where the tile reaches into the relief texture's box. */
   groundMatFor(t) {
     const B = this._desertBox, h = TILE / 2 + 2;
-    return B && this.mats.groundDesert && t.cx + h > B[0] && t.cx - h < B[2] && t.cz + h > B[1] && t.cz - h < B[3] ? this.mats.groundDesert : this.mats.ground;
+    const inD = B && this.mats.groundDesert && t.cx + h > B[0] && t.cx - h < B[2] && t.cz + h > B[1] && t.cz - h < B[3];
+    if (inD && !this._reliefAsked) { this._reliefAsked = true; this._loadDesertRelief(); }   // ([10 Dec, audit item 1] fetched with the first desert tile)
+    return inD ? this.mats.groundDesert : this.mats.ground;
   }
 
   /** [10 Dec, look plan 1.4 / 2.1] The desert's relief texture (tools/longvalley/desert_relief.py: the dunes' fine slope,
