@@ -793,7 +793,9 @@ export class PostFX {
         const S = this.shaftMat.uniforms;
         S.uSun.value.set(sp.x * .5 + .5, sp.y * .5 + .5); S.uSunCol.value.copy(A.sunColor); S.tDepth.value = target.depthTexture;
         const C = this._rt('shA', W / 4, H / 4), D = this._rt('shB', W / 4, H / 4);
-        S.uFirst.value = 1; this._pass(this.shaftMat, C);
+        // (the first tap reads depth only, but tSrc stays bound: never the target being drawn — WebGL refuses a feedback
+        //  loop with INVALID_OPERATION and drops the draw, so the shafts' first step was lost every frame after the first)
+        S.uFirst.value = 1; S.tSrc.value = D.texture; this._pass(this.shaftMat, C);
         S.uFirst.value = 0; S.tSrc.value = C.texture; this._pass(this.shaftMat, D);
         const edge = 1 - Math.min(1, Math.max(0, Math.hypot(sp.x, sp.y) - .6));
         R.tShaft.value = D.texture; R.uShaft.value = A.shafts * edge;

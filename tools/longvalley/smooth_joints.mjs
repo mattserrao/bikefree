@@ -73,6 +73,10 @@ for (const [id, list] of arms) {
   // the ways' new samples: their far part as it was, then the arc to the node (in each way's own order)
   const rebuild = (arm, P, X, arc) => {
     const keep = P.slice(X.i);                       // from the node out: the samples past A
+    // ([10 Dec, audit item 6] the first sample past A dropped when A lands just short of it: the arc's end then a 0.2–
+    //  2.5 m step to it, and the drawn Catmull-Rom curve folded back over that stub — the Voie des Colonnes' shoulder
+    //  twisted under the ground there, a 0.5 m bare step at the road's edge. A then carries straight on to the next)
+    if (keep.length > 1 && Math.hypot(keep[0].x - X.x, keep[0].z - X.z) < STEP * .3) keep.shift();
     const near = arc.slice().reverse();              // M … A
     const fromN = [...near.slice(0, -1), { x: X.x, z: X.z, y: X.y }, ...keep];
     const shift = fromN.length - P.length;

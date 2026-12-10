@@ -4,6 +4,7 @@
   "light": "golden-upstate",
   "season": "summer",
   "shrubTurn": 0.2,
+  "cliffRock": true,
   "clouds": 0.4,
   "verge": "#7c9a4c",
   "buildingStyles": [

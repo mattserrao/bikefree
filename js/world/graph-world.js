@@ -455,7 +455,7 @@ export class GraphWorld {
     this.mats = {
       road: sideMaterial(this.qualityKey === 'low'),
       paint: this.profile.roads === 'worn' ? wornPaintMaterial() : litMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }, 'paint'),
-      ground: groundMaterial(this.qualityKey === 'low', this.profile.ground === 'upstate', !!this.profile.softCover, this.profile.ground === 'desert', this.profile.lean?.ground !== false, this._snowCfg(), this._volcCfg(), this._moorCfg(), this.photo, this._sandsCfg()),
+      ground: groundMaterial(this.qualityKey === 'low', this.profile.ground === 'upstate', !!this.profile.softCover, this.profile.ground === 'desert', this.profile.lean?.ground !== false, this._snowCfg(), this._volcCfg(), this._moorCfg(), this.photo, this._sandsCfg(), { cliffRock: !!this.profile.cliffRock }),   // ([10 Dec, audit] the default look's crags: profile.cliffRock)
       roadSurface: roadSurfaceMaterial(this.qualityKey === 'low', this.profile.roads === 'worn', false, this._snowCfg(), this.photo),   // ([road edges] ?look=photo)
       spill: roadSurfaceMaterial(this.qualityKey === 'low', this.profile.roads === 'worn', true, this._snowCfg()),
       water: litMaterial({ color: '#4f7f97', transparent: true, opacity: 0.92 }, 'water'),
@@ -474,7 +474,7 @@ export class GraphWorld {
     // ([10 Dec, look plan 2.1] the desert's ground tiles: their own variant of the ground material — the relief texture in,
     //  the turf set out — sharing the ground's uniforms; not on Light)
     if (this.profile.desertShore?.relief && this.qualityKey !== 'low') {
-      this.mats.groundDesert = groundMaterial(false, this.profile.ground === 'upstate', !!this.profile.softCover, this.profile.ground === 'desert', this.profile.lean?.ground !== false, this._snowCfg(), this._volcCfg(), this._moorCfg(), this.photo, this._sandsCfg(), { relief: true, shareU: this.mats.ground.userData.land });
+      this.mats.groundDesert = groundMaterial(false, this.profile.ground === 'upstate', !!this.profile.softCover, this.profile.ground === 'desert', this.profile.lean?.ground !== false, this._snowCfg(), this._volcCfg(), this._moorCfg(), this.photo, this._sandsCfg(), { relief: true, shareU: this.mats.ground.userData.land, cliffRock: !!this.profile.cliffRock });
       const V = this.profile.desertShore.relief, a = this.proj.toLocal(V.sw[0], V.sw[1]), b = this.proj.toLocal(V.ne[0], V.ne[1]);
       this._desertBox = [Math.min(a.x, b.x), Math.min(a.z, b.z), Math.max(a.x, b.x), Math.max(a.z, b.z)];
     }

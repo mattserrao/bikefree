@@ -16,6 +16,32 @@ const CROP_GROW_GLSL = 'float cropGrow(vec2 p) { return .62 + .5 * (gwN(p * .025
 const ROOTS_N = 24;
 // ([5 Dec, Long Valley's Pic des Brumes] the snow over the ground: groundMaterial's snow option, appended to its
 //  fragment only when it's on — the other maps' programs stay as they were)
+// ([road edges, 8 Dec] the photo look's bare rock on the steep banks and crags; [10 Dec, audit] the default look too
+//  where a map asks (profile.cliffRock: Long Valley — the Pont des Aigles' gorge wall was a blank pale cut-slope face)
+const CLIFF_ROCK_GLSL = `
+          {
+            // [road edges, 8 Dec] (user: "rocky … stones and rock cutbanks") the steepest banks bare: past ~45° the grass
+            // gives way, in ragged patches, to layered rock — the cut slopes beside the roads, a crag on a hillside
+            // ([flashing] the slope from the mesh's smooth normal, not the pixel's facet: far off, facets a pixel wide made
+            //  the rock come and go from one frame to the next)
+            float rD = length(vGW - cameraPosition), rF = 1. - smoothstep(80., 260., rD);
+            vec3 gn = normalize(inverseTransformDirection(vNormal, viewMatrix));
+            // ([perf pass] the noise only where the slope could reach bare rock: the wanders add at most .06 + .025 + .08,
+            //  so under .05 of steepness bare is 0 whatever they read — the same picture, three noises fewer on the flat)
+            if (1. - abs(gn.y) > .05) {
+            float stp = 1. - abs(gn.y) + (gwN(vGW.xz * .35 + 2.) - .5) * .12 * mix(.4, 1., rF) + (gwN(vGW.xz * 1.6) - .5) * .05 * rF;
+            float bare = smoothstep(.22, .32, stp + (gwN(vGW.xz * .06 + 31.) - .5) * .16);   // (outcrops: patchy, not every steep slope)
+            if (bare > 0.) {
+              float lay = mix(.5, gwN(vec2(vGW.y * 1.4 + gwN(vGW.xz * .08) * 3., (vGW.x + vGW.z) * .05)), mix(.3, 1., rF));
+              vec3 rk = vec3(.47, .46, .43) * (.5 + .75 * lay) * (.8 + .4 * mix(.5, gwN(vGW.xz * 3.3 + vGW.y), rF));
+              float crk = 1. - smoothstep(.0, .035, abs(gwN(vec2(vGW.y * 2.6, (vGW.x - vGW.z) * .7)) - .5));   // (joints and ledges)
+              rk *= 1. - .55 * crk * rF;
+              rk = mix(rk, rk * vec3(.8, .9, .7), smoothstep(.6, .75, gwN(vGW.xz * 1.1 + 5.)) * .6);   // (lichen and moss)
+              diffuseColor.rgb = mix(diffuseColor.rgb, pow(rk, vec3(2.2)), bare * .95);
+            }
+            }
+          }
+`;
 const SNOW_GLSL = `
         {
           vec2 bxA = smoothstep(uSnowBox.xy, uSnowBox.xy + 400., vGW.xz), bxB = 1. - smoothstep(uSnowBox.zw - 400., uSnowBox.zw, vGW.xz);
@@ -667,28 +693,7 @@ export function groundMaterial(low = false, rural = false, soft = false, desert 
               diffuseColor.rgb = mix(diffuseColor.rgb, can, cF * .96);
             }
           }
-          {
-            // [road edges, 8 Dec] (user: "rocky … stones and rock cutbanks") the steepest banks bare: past ~45° the grass
-            // gives way, in ragged patches, to layered rock — the cut slopes beside the roads, a crag on a hillside
-            // ([flashing] the slope from the mesh's smooth normal, not the pixel's facet: far off, facets a pixel wide made
-            //  the rock come and go from one frame to the next)
-            float rD = length(vGW - cameraPosition), rF = 1. - smoothstep(80., 260., rD);
-            vec3 gn = normalize(inverseTransformDirection(vNormal, viewMatrix));
-            // ([perf pass] the noise only where the slope could reach bare rock: the wanders add at most .06 + .025 + .08,
-            //  so under .05 of steepness bare is 0 whatever they read — the same picture, three noises fewer on the flat)
-            if (1. - abs(gn.y) > .05) {
-            float stp = 1. - abs(gn.y) + (gwN(vGW.xz * .35 + 2.) - .5) * .12 * mix(.4, 1., rF) + (gwN(vGW.xz * 1.6) - .5) * .05 * rF;
-            float bare = smoothstep(.22, .32, stp + (gwN(vGW.xz * .06 + 31.) - .5) * .16);   // (outcrops: patchy, not every steep slope)
-            if (bare > 0.) {
-              float lay = mix(.5, gwN(vec2(vGW.y * 1.4 + gwN(vGW.xz * .08) * 3., (vGW.x + vGW.z) * .05)), mix(.3, 1., rF));
-              vec3 rk = vec3(.47, .46, .43) * (.5 + .75 * lay) * (.8 + .4 * mix(.5, gwN(vGW.xz * 3.3 + vGW.y), rF));
-              float crk = 1. - smoothstep(.0, .035, abs(gwN(vec2(vGW.y * 2.6, (vGW.x - vGW.z) * .7)) - .5));   // (joints and ledges)
-              rk *= 1. - .55 * crk * rF;
-              rk = mix(rk, rk * vec3(.8, .9, .7), smoothstep(.6, .75, gwN(vGW.xz * 1.1 + 5.)) * .6);   // (lichen and moss)
-              diffuseColor.rgb = mix(diffuseColor.rgb, pow(rk, vec3(2.2)), bare * .95);
-            }
-            }
-          }` : ''}
+${CLIFF_ROCK_GLSL}` : opts.cliffRock ? CLIFF_ROCK_GLSL : ''}
         }
         // a hero area's singletrack, worn into the floor (old-growth.js: aTread = its signed distance from the line the
         // tires take, + 50; 0 on every other ground): user, 24 Nov — "Start with the ground material and almost overlay
