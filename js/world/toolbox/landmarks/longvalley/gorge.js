@@ -83,9 +83,11 @@ export function gorgeModels(ctx) {
           if (hash(k * 7) < .2 || !offWay(x, z, 2)) continue;
           const g = H(x, z); if (g == null) continue;
           for (let j = 0; j < 5; j++) {
-            const ox = (hash(k * 11 + j) - .5) * 1.6, oz = (hash(k * 13 + j) - .5) * 1.6, h = 1.1 + hash(k + j) * .9;
-            S.color(j % 3 ? '#6f8a3a' : '#8a8f45'); S.box(x + ox, g - .1, z + oz, .06, h, .06, hash(j + k) * 3);
-            if (j === 0 && hash(k * 5) < .4) { S.color('#5a3b22'); S.box(x + ox, g + h - .1, z + oz, .09, .28, .09, 0); }   // (a bulrush head)
+            // ([10 Dec audit, QC floating] each blade rooted at its own foot, in the ground itself (L.terrainAt: the
+            //  surface height is the tarn's water over its shallows) — a clump's middle stood 0.4 m over the bank)
+            const ox = (hash(k * 11 + j) - .5) * 1.6, oz = (hash(k * 13 + j) - .5) * 1.6, h = 1.1 + hash(k + j) * .9, gb = (L.terrainAt || H)(x + ox, z + oz) ?? g;
+            S.color(j % 3 ? '#6f8a3a' : '#8a8f45'); S.box(x + ox, gb - .1, z + oz, .06, h, .06, hash(j + k) * 3);
+            if (j === 0 && hash(k * 5) < .4) { S.color('#5a3b22'); S.box(x + ox, gb + h - .1, z + oz, .09, .28, .09, 0); }   // (a bulrush head)
           }
         }
       });

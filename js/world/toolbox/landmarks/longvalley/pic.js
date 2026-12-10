@@ -22,7 +22,7 @@ import { RockBuilder } from '../../landscape/redrock.js';
 import { setTrim } from '../../materials/lv-trim.js';
 import { MeshBuilder } from '../../core/mesh-builder.js';
 import { randomSequence } from '../../core/random.js';
-import { V } from '../../city/hero-geom.js';
+import { V, QC_HOOK } from '../../city/hero-geom.js';
 import { litMaterial } from '../../materials/lit.js';
 const PIECE_M = 200, CROWD_LO_M = 260, CROWD_FAR_M = 1600;   // ([open items, 6 Dec] the summit crowd's pieces and LOD bands)
 
@@ -181,10 +181,14 @@ export function picModels(ctx) {
               // a marker pole in the bank every ~32 m (staggered by side): orange and black bands, a reflector
               if (s >= poleAt && sn > .25) {
                 poleAt = s + 30 + 6 * hash(i + seed);
-                const px = e.x[i] + nx * (hw + .9), pz = e.z[i] + nz * (hw + .9), py = y + h * .8 - .3;
+                // ([10 Dec audit, QC floating] planted in the bank: its foot a quarter metre under the bank's face there — the
+                //  row's edge between its 0.7 m and 1.5 m points, y + .8125 h — and marked held (QC_HOOK.mount): the bank is one
+                //  sheet, so the map QC's rays from a foot inside it see nothing under it)
+                const px = e.x[i] + nx * (hw + .9), pz = e.z[i] + nz * (hw + .9), py = y + h * .8125 - .25;
                 setTrim(S, null);
-                for (let k = 0; k < 5; k++) { S.color(k % 2 ? '#1d1d1f' : '#e8752a'); S.box(px, py + .25 + k * .5, pz, .07, .5, .07); }
-                S.color('#f2f2ee'); S.box(px - nx * .04, py + 2.3, pz - nz * .04, .09, .12, .09);
+                for (let k = 0; k < 5; k++) { S.color(k % 2 ? '#1d1d1f' : '#e8752a'); S.box(px, py + k * .5, pz, .07, .5, .07); }
+                S.color('#f2f2ee'); S.box(px - nx * .04, py + 2.05, pz - nz * .04, .09, .12, .09);
+                QC_HOOK.mount?.(6);
               }
             }
             seed += 7;

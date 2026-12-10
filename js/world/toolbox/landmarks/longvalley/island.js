@@ -16,7 +16,7 @@ import { HASH_GLSL } from '../../materials/glsl-noise.js';
 import { RockBuilder } from '../../landscape/redrock.js';
 import { setTrim } from '../../materials/lv-trim.js';
 import { randomSequence } from '../../core/random.js';
-import { V } from '../../city/hero-geom.js';
+import { V, QC_HOOK } from '../../city/hero-geom.js';
 import { LAVA } from '../../effects/lava-clock.js';
 import { dressRoute } from './race-dress.js';   // ([8 Dec, pass 3]) race-day pennants and gantries
 import { plantModels } from '../../structures/glasshouse.js';   // ([7 Dec, pass 2] the palm house's palms, bananas, tree ferns and agaves)
@@ -454,6 +454,7 @@ export function islandModels(ctx) {
       S.beam(V(p.x - p.nx * hh, p.y + 6.6, p.z - p.nz * hh), V(p.x + p.nx * hh, p.y + 6.6, p.z + p.nz * hh), .5, .5);
       S.color(red ? '#c8102e' : '#d9d9d6');
       const w = hh - .4; S.box(p.x, p.y + 5.8, p.z, .12, 1.0, 2 * w, Math.atan2(p.dx, p.dz) + Math.PI / 2);
+      QC_HOOK.mount?.(1);   // ([10 Dec audit] the banner hangs from the beam, up into it: the map QC's floating check passes it)
       if (red) { const a = V(p.x - p.nx * 2.2, p.y + 5.2, p.z - p.nz * 2.2), b = V(p.x + p.nx * 2.2, p.y + 5.2, p.z + p.nz * 2.2), m3 = V(p.x, p.y + 3.9, p.z); S.triangle(a, b, m3); S.triangle(b, a, m3); }
     }
     // flags on the spiral (the outside: downhill), every ~250 m
