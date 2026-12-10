@@ -25,7 +25,12 @@ export async function runGpuQC(w, T, { budget = null, spector = true } = {}) {
   const prev = r.debug.onShaderError;
   r.debug.checkShaderErrors = true;
   r.debug.onShaderError = (glc, program, vs, fs) => { add('shaderErrors', (glc.getProgramInfoLog(program) || glc.getShaderInfoLog(fs) || glc.getShaderInfoLog(vs) || 'link failed').trim().slice(0, 160)); };
-  try { r.compile(w.scene, w.camera); } catch (e) { add('shaderErrors', String(e.message || e).slice(0, 160)); }
+  // ([10 Dec, shader/memory review] compiled into the target the frame draws into — the post's — as the game's own
+  //  warm-up does: on the screen target three.js builds output variants (sRGB, tone mapping) the game never uses, +82
+  //  programs at Kerbrume, read as "programs over budget")
+  const prevT = r.getRenderTarget?.() ?? null;
+  try { r.setRenderTarget?.(w._warmTarget ? w._warmTarget() : w.post?._target ? w.post._target(true) : null); r.compile(w.scene, w.camera); } catch (e) { add('shaderErrors', String(e.message || e).slice(0, 160)); }
+  finally { r.setRenderTarget?.(prevT); }
   while (gl.getError() !== gl.NO_ERROR) { /* clear what came before */ }
   // the frame, plain: its GL errors and three.js's counts
   r.info.autoReset = false; r.info.reset();
