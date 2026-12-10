@@ -219,7 +219,15 @@ export function coastModels(ctx) {
           quadC(A(b, ib, gb - .4), A(a, ia, ga - .4), A(a, ia, ya(a, ia)), A(b, ib, ya(b, ib)), col('#8f8a81'));
           // bollards every third point, a ladder now and then
           tr('iron');
-          if (i % 3 === 1) { const q = A(a, -.6, a.top); S.color('#2c2f33'); S.cylinder(q.x, a.top - .05, q.z, .2, .5, 8, .17); S.cylinder(q.x, a.top + .45, q.z, .26, .1, 8, .26); }
+          // ([10 Dec audit, QC floating] on the setts at its own foot — their first row's face as drawn, a straight slope from
+          //  the coping's edge to the row's inner edge: where the promenade falls away inland from a high coping to a low road
+          //  that face is up to 2 m under the coping 0.6 m in, and a bollard at the coping's height hung over it)
+          //  (half way along the segment, off the seam between two segments' quads)
+          if (i % 3 === 1) {
+            const slope = (p, r0) => { const r1 = Math.max(rows[1], r0), y0 = ya(p, .5); return y0 + (ya(p, r1) - y0) * (.5 + .6) / (.5 - r1); };
+            const qa = A(a, -.6, 0), qb = A(b, -.6, 0), yb = (slope(a, ia) + slope(b, ib)) / 2, q = { x: (qa.x + qb.x) / 2, z: (qa.z + qb.z) / 2 };
+            S.color('#2c2f33'); S.cylinder(q.x, yb - .03, q.z, .2, .5, 8, .17); S.cylinder(q.x, yb + .47, q.z, .26, .1, 8, .26);
+          }
           if (i % 11 === 6) { S.color('#3b3f42'); for (const s of [-.25, .25]) { const q = A(a, .45, 0); S.beam(V(q.x + a.tx * s, -1, q.z + a.tz * s), V(q.x + a.tx * s, a.top + .6, q.z + a.tz * s), .05, .05); } }
           // (and no grass growing up through it: the land under is the town's yards)
           for (let d = 0; d <= Math.max(1, a.din) + .5; d += 2) { const m = (a.x + b.x) / 2, n = (a.z + b.z) / 2; host.addBare?.(a.x - a.nx * d, a.z - a.nz * d, 3.2); host.addBare?.(m - a.nx * d, n - a.nz * d, 3.2); }

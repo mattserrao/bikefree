@@ -560,10 +560,16 @@ function shrubClump(seed, colors, n, r, h) {
 // fronds turned furthest — scarlet, orange — the inner and lower ones yellow or still green. `bias`: the clump's stage
 // (sumac +.25 mostly scarlet, sumac2 0 orange and red, sumac3 −.25 yellow and green with red tops).
 const SUMAC_RAMP = ['#6f8a3a', '#a39a3a', '#d8b03a', '#e5862f', '#df6a2a', '#d8432a', '#c62f1c', '#9e1f18'];
-function sumac(seed, bias = .25) {
+// ([10 Dec audit, Long Valley] `round`: late summer's sumac — Long Valley's "flat red discs on verges and hillsides": each
+// stem's umbrella read from a distance as one flat scarlet disc on a bare stalk. Round, the fronds rise and arch at many
+// angles all round each fork and a third tier grows lower down the stem, so the clump is a dome of leaves; the reds are
+// muted toward olive and rust (a turning sumac's, not a flower's), most of the clump still green.)
+const _sc = new THREE.Color(), _so = new THREE.Color('#6f7845');
+function sumac(seed, bias = .25, round = false) {
   const rand = randomSequence(seed), b = new Builder(), Q = new THREE.Quaternion(), S = new THREE.Vector3(.95, 1, .28);
   const leaflet = (p, dir, len, col) => { Q.setFromUnitVectors(Y, dir); b.add(cone(.075, len, 3), new THREE.Matrix4().compose(p, Q, S), col, 0, rand); };   // (broader leaflets than before: a full frond)
-  const ramp = (t) => muteFall(SUMAC_RAMP[Math.max(0, Math.min(SUMAC_RAMP.length - 1, Math.round(t * (SUMAC_RAMP.length - 1))))]);
+  const ramp0 = (t) => muteFall(SUMAC_RAMP[Math.max(0, Math.min(SUMAC_RAMP.length - 1, Math.round(t * (SUMAC_RAMP.length - 1))))]);
+  const ramp = round ? (t) => '#' + _sc.set(ramp0(t)).lerp(_so, t > .3 ? .35 : .1).getHexString() : ramp0;
   const frond = (base, az, el, L, pairs, stage) => {
     const d0 = dirOf(az, el), side = new THREE.Vector3().crossVectors(d0, Y).normalize();
     for (let j = 0; j < pairs; j++) {
@@ -590,13 +596,14 @@ function sumac(seed, bias = .25) {
       b.as(BARK); limb(b, fork, fd, fl, .04, .025, 3, '#6a5646');
       const top = fork.clone().addScaledVector(fd, fl);
       b.as(SHRUB);
-      const n = 4;
-      for (let q = 0; q < n; q++) frond(top, fa + (q - 1.5) * 1.05 + (rand() - .5) * .4, .3 + rand() * .3, .9 + rand() * .35, 7, st + (q === 1 || q === 2 ? .06 : 0));
+      const n = round ? 6 : 4;
+      if (round) for (let q = 0; q < n; q++) frond(top, fa + q * 1.047 + (rand() - .5) * .5, .4 + rand() * .65, .75 + rand() * .4, 7, st + (q % 3 === 1 ? .06 : 0));
+      else for (let q = 0; q < n; q++) frond(top, fa + (q - 1.5) * 1.05 + (rand() - .5) * .4, .3 + rand() * .3, .9 + rand() * .35, 7, st + (q === 1 || q === 2 ? .06 : 0));
       if (rand() < .55) b.add(cone(.07, .3, 4), M(top.x, top.y + .02, top.z), '#7a2418');   // the seed cone
     }
     // a frond lower down the stem (leaves all down the upper stem, not just a tuft on top), a stage behind
     b.as(SHRUB);
-    for (const at of [.38, .52]) { const low = base.clone().addScaledVector(lean, h * (at + rand() * .08)); frond(low, a + (rand() - .5) * 2.2, .2 + rand() * .2, .6 + rand() * .2, 5, st - .2); }
+    for (const at of round ? [.22, .34, .46, .56] : [.38, .52]) { const low = base.clone().addScaledVector(lean, h * (at + rand() * .08)); frond(low, a + (rand() - .5) * (round ? 4 : 2.2), .2 + rand() * (round ? .4 : .2), (.6 + rand() * .2) * (round ? 1.15 : 1), 5, st - .2); }
   }
   return b.build();
 }
@@ -939,13 +946,13 @@ function muteFall(hex) {
   return '#' + _mc.setHSL(h, _hsl.s * (_hsl.h < .16 ? .58 : .8), Math.min(.6, _hsl.l * 1.04 + .02)).getHexString();
 }
 
-export function makeUpstateTrees({ oldGrowth = false, park = false, bushes = false, desert = false, only = null, limbColour = false, shapes = true, summer = false, fallMute = false } = {}) {
+export function makeUpstateTrees({ oldGrowth = false, park = false, bushes = false, desert = false, only = null, limbColour = false, shapes = true, summer = false, fallMute = false, shrubTurn = 1 } = {}) {
   LIMB_COLOUR = !!limbColour; FALL_MUTE = !!fallMute;
-  try { return makeKit({ oldGrowth, park, bushes, desert, only, shapes, summer }); } finally { LIMB_COLOUR = false; FALL_MUTE = false; }
+  try { return makeKit({ oldGrowth, park, bushes, desert, only, shapes, summer, shrubTurn }); } finally { LIMB_COLOUR = false; FALL_MUTE = false; }
 }
 
 /** shapes: the main hardwoods in SHAPES forms (false: one each — phones, whose atlas memory is a quarter of a laptop's). */
-function makeKit({ oldGrowth = false, park = false, bushes = false, desert = false, only = null, shapes: manyShapes = true, summer = false } = {}) {
+function makeKit({ oldGrowth = false, park = false, bushes = false, desert = false, only = null, shapes: manyShapes = true, summer = false, shrubTurn = 1 } = {}) {
   // [plants phase 0, 27 Nov] `only`: the species a map actually plants (its tree mix, its snag). Every species and shrub
   // built is a row of the impostor atlas, whose memory is fixed, so a row nobody sees costs every tree that is seen
   // its sharpness: Out West built 85 rows and drew ~28 (the upstate hardwoods, conifers and understory never appear)
@@ -999,16 +1006,18 @@ function makeKit({ oldGrowth = false, park = false, bushes = false, desert = fal
       // the shrubs grown as the trees are (user, 23 Nov: "confirm shrubs are included in the new tree generating"): several
       // thin stems from the ground, short twiggy branching, leaf-cluster cards — not the old solid blobs
       // ([alp trees] `summer`: the shrubs all green — a midsummer map swapping its pack's shrubs onto these)
-      dogwood: grow(6101, SHRUBS.dogwood, 0, summer ? 0 : .55),
-      viburnum: grow(6171, SHRUBS.viburnum, 0, summer ? 0 : .7), spicebush: grow(6181, SHRUBS.spicebush, 0, summer ? 0 : .8), hazel: grow(6191, SHRUBS.hazel, 0, summer ? 0 : .5),
+      // ([10 Dec audit] `shrubTurn`: the share of the early-fall turn a map's shrubs show — Long Valley's late summer, .2:
+      //  summer greens, a few early-turning leaves; its sumacs mostly green with a red or orange top)
+      dogwood: grow(6101, SHRUBS.dogwood, 0, summer ? 0 : .55 * shrubTurn),
+      viburnum: grow(6171, SHRUBS.viburnum, 0, summer ? 0 : .7 * shrubTurn), spicebush: grow(6181, SHRUBS.spicebush, 0, summer ? 0 : .8 * shrubTurn), hazel: grow(6191, SHRUBS.hazel, 0, summer ? 0 : .5 * shrubTurn),
       // (an eastern red cedar: a young dark column of the old fields and fence lines, bronzed a little in fall)
       redcedar: MOUNTAIN_BUILDERS.conifer(6195, { H: 4.6, R: 1.05, colors: ['#3a5230', '#45603a', '#4c5a32'], trunk: '#5a3e2e', trunkBase: .12, droop: .05, jag: .3, seg: 6, layers: 8, crown: .25, top: 'leader', under: 2 }, 0),          // red-osier dogwood / honeysuckle: red stems, wine-red turning
-      buckthorn: grow(6111, SHRUBS.buckthorn, 0, summer ? 0 : .15),      // buckthorn / honeysuckle thicket: stays green late
+      buckthorn: grow(6111, SHRUBS.buckthorn, 0, summer ? 0 : .15 * shrubTurn),      // buckthorn / honeysuckle thicket: stays green late
       goldenrod: MOUNTAIN_BUILDERS.spikes ? MOUNTAIN_BUILDERS.spikes(6121, 9, .9, '#6f8650', '#e2b931', '#d9a92c', .35) : shrubClump(6121, ['#d9b334'], 3, .6, .9),
-      sumac: sumac(6131, .25), sumac2: sumac(6132, 0), sumac3: sumac(6133, -.25),
+      sumac: sumac(6131, .25 * shrubTurn - .8 * (1 - shrubTurn), shrubTurn < 1), sumac2: sumac(6132, -.8 * (1 - shrubTurn), shrubTurn < 1), sumac3: sumac(6133, -.25 * shrubTurn - .8 * (1 - shrubTurn), shrubTurn < 1),
       fern: fern(6141), fern2: fern(6142),
       rock: rock(6161, .55, .4), rock2: rock(6162, .9, .55),
-      sapling: grow(6151, { ...SPECIES.sugarmaple, H: 5, R: 1.6, trunkR: .07, fluff: .6 }, 0, .3),
+      sapling: grow(6151, { ...SPECIES.sugarmaple, H: 5, R: 1.6, trunkR: .07, fluff: .6 }, 0, .3 * shrubTurn),
       saplingPine: whitePine(0, 1).scale(.24, .2, .24),
       log: MOUNTAIN_BUILDERS.log(0), stump: MOUNTAIN_BUILDERS.stump(0), stump2: MOUNTAIN_BUILDERS.stump(1),
     };

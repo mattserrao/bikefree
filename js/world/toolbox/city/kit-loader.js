@@ -26,7 +26,7 @@ export async function loadKits(paths = []) {
         const pos = unpack(part.position, Int16Array), col = unpack(part.color, Uint8Array);
         const g = new THREE.BufferGeometry();
         g.setAttribute('position', new THREE.Float32BufferAttribute(Float32Array.from(pos, (v) => v / scale), 3));
-        g.setAttribute('normal', new THREE.BufferAttribute(unpack(part.normal, Int8Array), 3, true));
+        g.setAttribute('normal', new THREE.BufferAttribute(fixZeroNormals(unpack(part.normal, Int8Array), g.attributes.position.array), 3, true));
         const lin = new Float32Array(col.length), c = new THREE.Color();
         for (let i = 0; i < col.length; i += 3) { c.setRGB(col[i] / 255, col[i + 1] / 255, col[i + 2] / 255, THREE.SRGBColorSpace); lin[i] = c.r; lin[i + 1] = c.g; lin[i + 2] = c.b; }
         g.setAttribute('color', new THREE.BufferAttribute(lin, 3));
@@ -49,6 +49,34 @@ export async function loadKits(paths = []) {
     } catch (err) { console.warn(`kit ${p}: ${err.message}`); }
   }));
   return { get: (n) => geos.get(n) || null, names: [...geos.keys()], pillars, dispose() { for (const g of geos.values()) g.dispose(); for (const a of pillars.values()) for (const g of a.lods) g.dispose(); } };
+}
+
+/**
+ * [10 Dec audit: "black squares near the Pont des Brumes and the street lamps"] Some exported vertices carry a zero normal
+ * (int8 0, 0, 0: the export's degenerate or sliver faces — Kerbrume's lamp has 114, the tunnel portal 48, the pillars a few
+ * dozen a LOD). The lit shaders normalize it to NaN; the NaN pixel then spreads through the post pass's blur chain into
+ * black squares. Each such vertex gets its face's normal (from the positions, given as its index triples or, with none,
+ * as plain triangles), or straight up where the face has no area either. In place; returns the array.
+ */
+export function fixZeroNormals(n, pos, index = null) {
+  const tri = index ? index.length / 3 : pos.length / 9, at = (t, k) => (index ? index[t * 3 + k] : t * 3 + k);
+  let bad = 0;
+  for (let i = 0; i < n.length; i += 3) if (Math.abs(n[i]) + Math.abs(n[i + 1]) + Math.abs(n[i + 2]) < 3) bad++;
+  if (!bad) return n;
+  const acc = new Float32Array(n.length);
+  for (let t = 0; t < tri; t++) {
+    const a = at(t, 0) * 3, b = at(t, 1) * 3, c = at(t, 2) * 3;
+    const ux = pos[b] - pos[a], uy = pos[b + 1] - pos[a + 1], uz = pos[b + 2] - pos[a + 2], vx = pos[c] - pos[a], vy = pos[c + 1] - pos[a + 1], vz = pos[c + 2] - pos[a + 2];
+    const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+    for (const v of [a, b, c]) { acc[v] += nx; acc[v + 1] += ny; acc[v + 2] += nz; }
+  }
+  for (let i = 0; i < n.length; i += 3) {
+    if (Math.abs(n[i]) + Math.abs(n[i + 1]) + Math.abs(n[i + 2]) >= 3) continue;
+    const l = Math.hypot(acc[i], acc[i + 1], acc[i + 2]);
+    if (l < 1e-12) { n[i] = 0; n[i + 1] = 127; n[i + 2] = 0; continue; }
+    n[i] = Math.round(acc[i] / l * 127); n[i + 1] = Math.round(acc[i + 1] / l * 127); n[i + 2] = Math.round(acc[i + 2] / l * 127);
+  }
+  return n;
 }
 
 const _v = new THREE.Vector3(), _n = new THREE.Vector3(), _m3 = new THREE.Matrix3();

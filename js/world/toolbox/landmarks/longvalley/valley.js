@@ -442,7 +442,10 @@ export function valleyModels(ctx) {
         // (a tenth of the way across its cell, off the vertex where the triangles meet; its foot just at the turf — the
         //  lid is one-sided, a foot under it reads as hanging)
         const b = grid[i + 1].row[j + 1], x = a.x * .9 + b.x * .1, z = a.z * .9 + b.z * .1, yF = a.y * .9 + b.y * .1 - .05;
-        kit(`lv_apple_${'abc'[(i + j) % 3]}-lod1`, x, yF, z, h * 40, 2.4 + hsh(i * j + 1) * 1.4, [.3, .62 + h * .25, .4]);
+        const grown = kit(`lv_apple_${'abc'[(i + j) % 3]}-lod1`, x, yF, z, h * 40, 2.4 + hsh(i * j + 1) * 1.4, [.3, .62 + h * .25, .4]);
+        // ([10 Dec audit, QC floating] its foot is on the lid's diagonal edge, 5 cm into the turf — the lid is one sheet, so
+        //  the map QC's rays from there see nothing under it (the Tunnel de Lave's 9): marked held)
+        if (grown) QC_HOOK.mount?.(1);
         n++;
       }
     }); },

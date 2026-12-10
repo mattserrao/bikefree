@@ -214,7 +214,7 @@ export class GraphCity {
     const only = this.desert ? new Set([...Object.values(this.profile.treeMix || {}).flat().map(([n]) => n)]) : null;
     // ([leaf colour by limb] CNY, SKAN, NYC and PGH (user, 29 Nov: PGH added — its early-turning species showed the
     //  same lone yellow clumps); not Out West's desert kit)
-    this.treeKit = makeUpstateTrees({ oldGrowth: !!world.json?.oldGrowth, park: !!this.profile.parkTrees, bushes: !!this.profile.understory, desert: this.desert, only, limbColour: !this.desert, shapes: !MOBILE, fallMute: !!this.profile.fallMute });
+    this.treeKit = makeUpstateTrees({ oldGrowth: !!world.json?.oldGrowth, park: !!this.profile.parkTrees, bushes: !!this.profile.understory, desert: this.desert, only, limbColour: !this.desert, shapes: !MOBILE, fallMute: !!this.profile.fallMute, shrubTurn: this.profile.shrubTurn ?? 1 });
     this.fall = this.profile.season === 'early-fall' || this.profile.season === 'peak-fall';
     this.peak = this.profile.season === 'peak-fall';   // (NYC: the canopy at its height — most trees turned)
     this.cars = this.profile.cars !== false;            // (NYC: no parked cars — the streets round the park stay empty)
@@ -860,6 +860,11 @@ export class GraphCity {
       const over = !!extra?.overhang;
       if (de < (mapped ? 1.5 : over ? 3 : 4)) return false;   // trunks ≥ 4 m from the road's edge (3 m: an avenue's)
       if (k > 1.15 && de < 14) k = 1.15;
+      // ([10 Dec audit, Long Valley: "large dark flat tree cards right beside the road" at Les Granges and Le Mur] they were
+      //  the alpine mix's spruces and firs, grown models, their lowest boughs sweeping out as wide as the crown — at 4 m
+      //  from the edge the chase camera rode through them and big dark flat boughs filled the frame. An alpine conifer
+      //  keeps its skirt's width (1.25 × the crown's) and 4 m more off the road's edge, smaller if that is what fits there.)
+      if (alp && /spruce|hemlock|fir|pine/.test(name) && de < sp.r * k * 1.25 + 4) { k = Math.min(k, (de - 4) / (sp.r * 1.25)); if (k < .5) return false; }
       // a crown reaching over the road: smaller, so it clears the chase camera (an avenue's: let to arch over, its
       // crown high above the camera)
       if (sp.r * k > de + 1.5 && !mapped && !over) k = Math.max(.45, (de + 1.5) / sp.r);
@@ -1265,7 +1270,10 @@ export class GraphCity {
     else tint.setRGB(.62 + k * .18, .66 + hash(seed * 5.3) * .16, .58 + hash(seed * 2.9) * .14);
     if (cell === CARD.scrub && !this.desert) {   // (scrub: early-fall dogwood and sumac reds, olive and green)
       const SCRUB = [[.52, .62, .3], [.46, .58, .28], [.62, .26, .18], [.72, .42, .2], [.6, .56, .26], [.4, .52, .26]];
-      const c = SCRUB[Math.floor(hash(seed * 4.1) * SCRUB.length)]; tint.setRGB(c[0] * (.9 + k * .25), c[1] * (.9 + k * .25), c[2] * (.9 + k * .25));
+      // ([10 Dec audit] a late-summer map — profile.shrubTurn < 1, Long Valley — keeps that share of the reds; the rest green)
+      let ci = Math.floor(hash(seed * 4.1) * SCRUB.length);
+      if ((ci === 2 || ci === 3) && hash(seed * 8.3) > (this.profile.shrubTurn ?? 1)) ci = [0, 1, 4, 5][Math.floor(hash(seed * 9.7) * 4)];
+      const c = SCRUB[ci]; tint.setRGB(c[0] * (.9 + k * .25), c[1] * (.9 + k * .25), c[2] * (.9 + k * .25));
     }
     grassCard(N, x, y, z, cell, SZ[0] * (.8 + k * .4) * Math.min(1.3, sc), SZ[1] * sc, seed * 6.283, tint);
   }
