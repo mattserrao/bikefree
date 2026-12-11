@@ -3,7 +3,7 @@
 // driven by the map's config (tools/city/<id>.json) and its optional extra steps there ("buildSteps": ["tools/x.py", …]).
 //   node tools/build_map.mjs <id> [--offline] [--no-qc]      (npm run map:build -- <id>)
 // Steps: the road graph and ground (build_pgh.py), the city layer (pgh_city.py), the map's own extras (heroes, forests…),
-// the preset routes (pgh_routes.mjs --write), then the network QC (qc_pgh.mjs, 200 rides) unless --no-qc.
+// the preset routes (pgh_routes.mjs --write), the config's "afterRoutes" steps (those that read the rides), then the network QC (qc_pgh.mjs, 200 rides) unless --no-qc.
 import { spawnSync } from 'node:child_process';
 import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -17,11 +17,15 @@ const cfg = JSON.parse(readFileSync(ROOT + cfgPath, 'utf8'));
 //  too — tools/citylib/offline.py: a download stops the build instead)
 const offline = rest.includes('--offline') || !['', '0', undefined].includes(process.env.BIKEFREE_OFFLINE) ? ['--offline'] : [];
 const env = offline.length ? { ...process.env, BIKEFREE_OFFLINE: '1' } : process.env;
+const step = (s) => { const [f, ...args] = s.split(' '); return f.endsWith('.py') ? ['python3', [f, ...args, ...offline]] : ['node', [f, ...args]]; };   // (a step may carry its own arguments)
 const steps = [
   ['python3', ['tools/build_pgh.py', '--city', id, ...offline]],
   ['python3', ['tools/pgh_city.py', '--city', id, ...offline]],
-  ...(cfg.buildSteps || []).map((s) => { const [f, ...args] = s.split(' '); return f.endsWith('.py') ? ['python3', [f, ...args, ...offline]] : ['node', [f, ...args]]; }),   // (a step may carry its own arguments)
+  ...(cfg.buildSteps || []).map(step),
   ['node', ['tools/pgh_routes.mjs', '--city', id, '--write']],
+  // ([11 Dec rebuild check] steps that read the preset rides — Out West's range country walks them first — run once the
+  //  rides are laid out on the new graph: "afterRoutes" in the config; before, they saw the old map's rides)
+  ...(cfg.afterRoutes || []).map(step),
   // ([11 Dec] the map's timed segments and achievements, again from the new graph — tools/segments/maps.mjs; a map it
   //  doesn't know (Long Valley: its own buildSteps) is skipped)
   ['node', ['tools/segments/build_segments.mjs', id, '--known-only']],

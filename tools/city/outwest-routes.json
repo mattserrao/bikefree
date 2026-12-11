@@ -49,7 +49,7 @@
           "prefer": [
             "300 West",
             "US 89",
-            "Street",
+            "Unnamed road",
             "Powell Drive"
           ]
         },
@@ -235,7 +235,7 @@
             -112.657
           ],
           "prefer": [
-            "Street"
+            "Unnamed road"
           ],
           "avoid": [
             "US 89"
@@ -466,7 +466,7 @@
             "Vermillion Avenue",
             "East Zion Road",
             "6400 East",
-            "Street"
+            "Unnamed road"
           ]
         },
         {
@@ -564,7 +564,7 @@
             "Vermillion Avenue",
             "Grande Vermillion Avenue",
             "6400 East",
-            "Street",
+            "Unnamed road",
             "Bryce Canyon Way",
             "Kaibab Trail"
           ]
@@ -904,7 +904,7 @@
             -112.64997
           ],
           "prefer": [
-            "Street"
+            "Unnamed road"
           ],
           "avoid": [
             "BLM 106L"
@@ -1056,7 +1056,7 @@
           ],
           "prefer": [
             "El Valle Drive",
-            "Street",
+            "Unnamed road",
             "300 North",
             "100 East"
           ],
@@ -1262,7 +1262,7 @@
             -112.432554
           ],
           "prefer": [
-            "Street",
+            "Unnamed road",
             "East Mountain View Drive"
           ]
         },
@@ -1284,7 +1284,7 @@
             -112.431092
           ],
           "prefer": [
-            "Street"
+            "Unnamed road"
           ]
         },
         {

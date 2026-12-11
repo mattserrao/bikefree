@@ -1,6 +1,6 @@
 // Snapshots of a free-ride road graph's world (PGH), headless: tools/pgh-preview.html in Chrome.
 //
-//   node tools/snap_pgh.mjs <name>@<lat>,<lon>[,<dir +|->][@<metres>] …  [--software] [--size 1280x720] [--time midday] [--out tools/snapshots]
+//   node tools/snap_pgh.mjs <name>@<lat>,<lon>[,<dir +|->][@<metres>][#look:<lat>,<lon>[,<h>[,<m>]]] …   (#look: a rider's-eye view of a thing from the nearest road; --time night|morning|golden|ride:0.7)  [--software] [--size 1280x720] [--time midday] [--out tools/snapshots]
 //   node tools/snap_pgh.mjs point@40.4413,-80.0105 hotmetal@40.4300,-79.9605,+@60
 //   name@lat,lon@at#eyeLat,eyeLon,eyeUp,lookLat,lookLon,lookUp   a free camera: eye and target by lat/lon, each so
 //                  many metres above the ground (or the water) there
@@ -80,14 +80,55 @@ for (const spec of args) {
     const loading = w.city?.sectors ? [...w.city.sectors.values()].some((s) => s.state !== 'ready' && s.state !== 'failed' && s.state !== undefined && s.state !== 'idle') : false;
     return !w._queued && !w.city?.queued && !loading;
   }, null, { timeout: +(process.env.SNAP_WAIT || 240000), polling: 500 }).catch(() => console.log('  (the city was still streaming at the still)'));
-  const stats = await page.evaluate(([view, cam, pre, frozen]) => {
+  const stats = await page.evaluate(([view, cam, pre, frozen, time]) => {
     const w = window.bfWorld;
     w.stop();
+    // ([11 Dec] --time night|morning|golden: the world's own start-up re-applies its default time after the preview page
+    //  set ours, so every still came out at midday; set it again here, on the stopped world, before the frame)
+    if (time && time !== 'midday' && !time.startsWith('ride')) { const ft = w.fixedTime; w.fixedTime = null; w._timeSet = true; w.setTimeOfDay(time); w.fixedTime = ft; }   // (a map's fixed time would hold it)
     if (pre) (0, eval)(`(w) => { ${pre} }`)(w);
     // --frozen: the chase camera exactly on its pose (its smoothing otherwise depends on how many frames ran before
     // the world was ready, which follows wall time: two runs of the same code then differ by a few % of pixels)
     if (frozen && w._pose && w._updateCamera) { w._camInit = false; w._updateCamera(w._pose.pos, w._pose.flat, w._pose.fwd, 0); }
-    if (cam) {
+    if (cam && cam.startsWith('look:')) {
+      // ([11 Dec] open items: "free-camera snapshots misframe raised targets") #look:<lat>,<lon>[,<h>[,<m>]] — a rider's-eye
+      // view of a thing: the eye 2.2 m up on the road nearest the target, <m> (default 35) along it, looking at the
+      // target <h> m (default 2) above its ground. Never under the ground, never behind a hill the road doesn't see.
+      // (or a target found in the world: placed=<asset>/<i> — Long Valley's country pieces where they ended up;
+      //  moment=<ferries|boats|gliders|balloons|flocks>/<i> — a moving piece where it is now, looked at at its own height)
+      const parts = cam.slice(5).split(','), gy = (x, z) => Math.max(w._groundH(x, z), w.poolAt(x, z));
+      let t, lh, dm, absY = null;
+      if (/^(placed|moment)=/.test(parts[0])) {
+        const [kind, ref] = parts[0].split('='), [nm, idx = 0] = ref.split('/'), H = w.heroes?.host || {};
+        if (kind === 'placed') { const hit = (H.lvCountryPlaced || []).filter((q) => q[0] === nm)[+idx]; if (!hit) throw new Error(`no placed ${ref}`); t = { x: hit[1], z: hit[2] }; }
+        else {
+          const M = H.lvMomentSet, it = M?.[nm]?.[+idx]; if (!it) throw new Error(`no moment ${ref}`);
+          const a = it.herd?.instanceMatrix.array, p = it.o?.group?.position || { x: a[12], y: a[13], z: a[14] };
+          t = { x: p.x, z: p.z }; absY = p.y;
+        }
+        lh = +(parts[1] ?? 2); dm = +(parts[2] ?? 35);
+      } else { const [la, lo] = parts.map(Number); t = w.proj.toLocal(la, lo); lh = +(parts[2] ?? 2); dm = +(parts[3] ?? 35); }
+      let best = null;
+      for (const e of w.G.edges) for (let i = 0; i <= e.n; i++) { const d = Math.hypot(e.x[i] - t.x, e.z[i] - t.z); if (!best || d < best.d) best = { d, e, i }; }
+      const { e, i } = best, cum = [0];
+      for (let k = 1; k <= e.n; k++) cum.push(cum[k - 1] + Math.hypot(e.x[k] - e.x[k - 1], e.z[k] - e.z[k - 1]));
+      // (the eye up the road on the side with more road; on a short edge, as far as it goes)
+      const want = cum[i] + dm <= cum[e.n] ? cum[i] + dm : Math.max(0, cum[i] - dm);
+      let j = 0; while (j < e.n && cum[j + 1] < want) j++;
+      const f = Math.min(1, (want - cum[j]) / Math.max(1e-3, cum[j + 1] - cum[j])), ex = e.x[j] + (e.x[j + 1] - e.x[j]) * f, ez = e.z[j] + (e.z[j + 1] - e.z[j]) * f;
+      const ey = (e.ele ? e.ele[j] + (e.ele[j + 1] - e.ele[j]) * f : gy(ex, ez)) + 2.2;
+      if (absY != null) {
+        // (a moving piece in the air: looked at from <m> metres off, on the road's side of it, a little below it — the
+        //  road can be a kilometre from a balloon, where it is a dot)
+        //  (the side whose ground is lowest at that distance: a glider over a ridge is seen from the valley side)
+        let cx = 0, cz = 0, lo = Infinity;
+        for (let k = 0; k < 12; k++) { const a = k * Math.PI / 6, x = t.x + Math.cos(a) * dm, z = t.z + Math.sin(a) * dm, g = gy(x, z); if (g < lo) { lo = g; cx = x; cz = z; } }
+        w.camera.position.set(cx, Math.max(lo + 2, absY - dm * .2), cz);
+        const MS = w.heroes?.host?.lvMomentSet; w.camera.updateMatrixWorld(); for (const o of MS?.movers || []) MS.showLod?.(o, w.camera);   // (its LOD as seen from here, not from the rider)
+      } else w.camera.position.set(ex, Math.max(ey, gy(ex, ez) + 1.5), ez);
+      w.camera.lookAt(t.x, absY != null ? absY + lh : gy(t.x, t.z) + lh, t.z);
+      w._lookDebug = { roadM: +best.d.toFixed(1), edge: e.name, eye: [+ex.toFixed(1), +ez.toFixed(1)] };
+    } else if (cam) {
       const [ea, eo, eu, la, lo, lu] = cam.split(',').map(Number), y = (p) => Math.max(w._groundH(p.x, p.z), w.poolAt(p.x, p.z));
       const e = w.proj.toLocal(ea, eo), t = w.proj.toLocal(la, lo);
       w.camera.position.set(e.x, y(e) + eu, e.z); w.camera.lookAt(t.x, y(t) + lu, t.z);
@@ -114,7 +155,7 @@ for (const spec of args) {
     const i = w.renderer.info.render;
     const up = window.route.netRide.upcoming(w.p);
     return { bridges: `${w._bridgesState} ${w.bridges?.count ?? ''}`, calls: i.calls, triangles: i.triangles, tiles: [...w.tiles.values()].filter((t) => t.built).length, next: `${up.node.name} in ${Math.round(up.distTo)} m: ${up.options.map((o) => o.label).join(' / ')}` };
-  }, [view, cam, preJs, frozen]);
+  }, [view, cam, preJs, frozen, time]);
   // ([open items, 6 Dec] a garbage collection first: the heap the bench reads is what's kept, not what's waiting to go)
   { const g = await page.context().newCDPSession(page); await g.send('HeapProfiler.collectGarbage').catch(() => {}); await g.detach().catch(() => {}); }
   if (evalJs) console.log('  eval:', JSON.stringify(await page.evaluate(async (code) => { const w = window.bfWorld; const T = await import('/vendor/three.js'); return eval(code); }, evalJs)));

@@ -195,10 +195,11 @@ def placements(road, ll, offset_line, LY):
         sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
         import world as W
         from scipy.spatial import cKDTree
-        B = [b for b in W.buildings(W.road_samples()[0]) if b['tags']['building'] in ('house', 'farmhouse', 'church', 'retail')]
+        BA = W.buildings(W.road_samples()[0])
+        B = [b for b in BA if b['tags']['building'] in ('house', 'farmhouse', 'church', 'retail')]
         C = [(sum(q[0] for q in b['ring']) / len(b['ring']), sum(q[1] for q in b['ring']) / len(b['ring'])) for b in B]
     except Exception as err:   # (no scipy, no PIL: the build's python has both; a placement-only run has no village signs)
-        print('country.py: village signs skipped:', err); C = []
+        print('country.py: village signs skipped:', err); C = []; BA = []
     if C:
         par = list(range(len(C)))
         def root(i):
@@ -246,12 +247,46 @@ def placements(road, ll, offset_line, LY):
                 if d > 60: continue
                 rx, ry = RS[i]; ux, uy = (x - rx) / (d or 1), (y - ry) / (d or 1)
                 items.append({'a': 'lv_cletterbox', 'p': [ll(rx + ux * 5.5, ry + uy * 5.5), ll(rx + ux * 7.5, ry + uy * 7.5)], 'f': ll(rx, ry), 'reach': 'prop', 's': 1, 'r': 1, 'yaw': None})
+        # ([11 Dec, phase 1] a square's piece on the road's edge in front of the houses, never in one: the village's houses
+        #  are world.py's, known here — the game only meets them as its sectors stream in, after the pieces are placed)
+        BR = [b['ring'] for b in BA]; BC = cKDTree([(sum(q[0] for q in r_) / len(r_), sum(q[1] for q in r_) / len(r_)) for r_ in BR]) if BR else None
+        def seg_d(px, py, a, b):
+            dx, dy = b[0] - a[0], b[1] - a[1]; t = max(0, min(1, ((px - a[0]) * dx + (py - a[1]) * dy) / (dx * dx + dy * dy or 1)))
+            return math.hypot(a[0] + dx * t - px, a[1] + dy * t - py)
+        def house_clear(px, py, r):
+            if BC is None: return True
+            for k in BC.query_ball_point((px, py), r + 40):
+                ring = BR[k]; inside = False
+                for m in range(len(ring)):
+                    a, b = ring[m], ring[m - 1]
+                    if (a[1] > py) != (b[1] > py) and px < (b[0] - a[0]) * (py - a[1]) / (b[1] - a[1]) + a[0]: inside = not inside
+                    if seg_d(px, py, a, b) < r: return False
+                if inside: return False
+            return True
+        def front_spot(x, y, w, prefer=1, skip=None):   # (w: half its length along the road, half its depth)
+            d, i = RT.query((x, y)); rx, ry = RS[i]
+            j = i + 1 if i + 1 < len(RS) and math.hypot(RS[i + 1][0] - rx, RS[i + 1][1] - ry) < 12 else i - 1
+            tx, ty = RS[j][0] - rx, RS[j][1] - ry; l = math.hypot(tx, ty) or 1; tx, ty = tx / l, ty / l
+            nx, ny = -ty, tx
+            for along in (0, 8, -8, 16, -16, 24, -24, 34, -34, 46, -46, 60, -60, 75, -75, 90, -90, 110, -110):
+                for side in (prefer, -prefer):
+                    for off in (4.5 + w[1], 5.5 + w[1], 6.5 + w[1], 8 + w[1], 10 + w[1]):
+                        px, py = rx + tx * along + nx * off * side, ry + ty * along + ny * off * side
+                        # (the piece is wide along the road and shallow across it: its ends and its middle clear of the houses)
+                        if RT.query((px, py))[0] < 4.5 + w[1] or not all(house_clear(px + tx * a_ * w[0] + nx * side * b_ * w[1], py + ty * a_ * w[0] + ny * side * b_ * w[1], .8) for a_ in (-1, 0, 1) for b_ in (-1, 0, 1)): continue
+                        if skip and math.hypot(px - skip[0], py - skip[1]) < skip[2]: continue
+                        fx, fy = RS[RT.query((px, py))[1]]
+                        return (px, py), (fx, fy)
+            return None, None
         for (x, y) in [(5648, -3090), (8052, 3693)]:
-            d, i = RT.query((x, y)); rx, ry = RS[i]; ux, uy = (x - rx) / (d or 1), (y - ry) / (d or 1)
-            items.append({'a': 'lv_cmemorial', 'p': [ll(rx + ux * 10, ry + uy * 10), ll(rx - ux * 10, ry - uy * 10)], 'f': ll(rx, ry), 'reach': 'prop', 's': 1, 'r': 2.5, 'yaw': None})
+            pm, fm = front_spot(x, y, (1.8, 1.5))
+            if not pm: print(f'country.py: no front spot for the memorial near {x},{y}')
+            if pm: items.append({'a': 'lv_cmemorial', 'p': [ll(*pm)], 'f': ll(*fm), 'reach': 'prop', 's': 1, 'r': 2.5, 'yaw': None, 'front': True})
             # ([11 Dec]) the square round it: a café's terrace across the road, plane trees
-            tx_, ty_ = -uy, ux
-            items.append({'a': 'lv_lcafe', 'p': [ll(rx - ux * 9 + tx_ * 14, ry - uy * 9 + ty_ * 14), ll(rx + ux * 9 + tx_ * 16, ry + uy * 9 + ty_ * 16)], 'f': ll(rx + tx_ * 14, ry + ty_ * 14), 'reach': 'prop', 's': 1, 'r': 3, 'yaw': None})
+            pc, fc = front_spot(x, y, (3.2, 1.4), -1, (pm[0], pm[1], 12) if pm else None)
+            if not pc: print(f'country.py: no front spot for the café near {x},{y}')
+            if pc: items.append({'a': 'lv_lcafe', 'p': [ll(*pc)], 'f': ll(*fc), 'reach': 'prop', 's': 1, 'r': 3, 'yaw': None, 'front': True})
+            d, i = RT.query((x, y)); rx, ry = RS[i]; ux, uy = (x - rx) / (d or 1), (y - ry) / (d or 1); tx_, ty_ = -uy, ux
             for k, (a_, b_) in enumerate([(13, -12), (13, 12), (-13, -26), (-13, 28)]):
                 items.append({'a': 'lv_lplanetree', 'p': [ll(rx + ux * a_ + tx_ * b_, ry + uy * a_ + ty_ * b_)], 'f': None, 'reach': 'bldg', 's': .9 + .25 * _h(k * 3.3 + x), 'r': 2, 'yaw': round(_h(k * 7.7 + y) * 6.28, 3)})
 

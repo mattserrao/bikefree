@@ -52,7 +52,7 @@ const PGH_ROUTES = [
       { near: [40.43536, -80.01297], prefer: ['P J McArdle Roadway'] },                        // the climb, the whole roadway
       { near: [40.43064, -80.00637], prefer: ['Grandview Avenue'] },                           // Grandview Avenue's overlooks
       { near: [40.42181, -79.99252], prefer: ['Wyoming Street', 'Bailey Avenue', 'Beltzhoover Avenue', 'East Warrington Avenue'] },   // over the top through Allentown
-      { near: [40.43133, -80.00158], prefer: ['Brosville Street', 'South Brosville Street', 'Sarah Street', 'Bingham Street', 'McKean Street', 'Station Square Trail', 'Street'] },   // down Brosville Street to the South Side
+      { near: [40.43133, -80.00158], prefer: ['Brosville Street', 'South Brosville Street', 'Sarah Street', 'Bingham Street', 'McKean Street', 'Station Square Trail', 'Street', 'Unnamed road'] },   // down Brosville Street to the South Side ([11 Dec] an unnamed way: "Unnamed road" since the maps port, "Street" before)
     ],
   },
   {

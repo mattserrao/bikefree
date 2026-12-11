@@ -212,10 +212,12 @@
   "nameFromRef": true,
   "buildSteps": [
     "tools/outwest_heroes.py",
-    "tools/outwest/country.py",
-    "tools/outwest/landforms.py",
     "tools/outwest_warp.py",
     "tools/far_terrain.py outwest"
+  ],
+  "afterRoutes": [
+    "tools/outwest/country.py",
+    "tools/outwest/landforms.py"
   ],
   "surfaceByKind": {
     "primary": "asphalt"

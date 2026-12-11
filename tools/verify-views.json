@@ -1,0 +1,155 @@
+{
+  "note": "Saved verification views (11 Dec 2026, open items plan, Phase 1): rider's-eye stills of things built but easy to miss. Run: node tools/verify_views.mjs [--only <name,\u2026>] [--out dir]. Graph maps use snap_pgh's #look: camera (the eye on the nearest road); scenes use snap_scene at a route metre. Grouped by map, look and time: one browser per group.",
+  "views": [
+    {
+      "name": "lv-cafe-1",
+      "map": "longvalley",
+      "look": [
+        "placed=lv_lcafe/0",
+        1.2,
+        20
+      ],
+      "what": "caf\u00e9 terrace 1 (Vignes-Hautes square) and its seated customers",
+      "near": [
+        44.2717,
+        -3.429
+      ]
+    },
+    {
+      "name": "lv-cafe-2",
+      "map": "longvalley",
+      "look": [
+        "placed=lv_lcafe/1",
+        1.2,
+        20
+      ],
+      "what": "caf\u00e9 terrace 2 (Pommeraye square) and its seated customers",
+      "near": [
+        44.33324,
+        -3.39908
+      ]
+    },
+    {
+      "name": "lv-windmill-night",
+      "map": "longvalley",
+      "time": "night",
+      "look": [
+        "placed=lv_cwindmill/0",
+        10,
+        90
+      ],
+      "what": "windmill door lamp at night",
+      "near": [
+        44.2988,
+        -3.4641
+      ]
+    },
+    {
+      "name": "lv-chapel-night",
+      "map": "longvalley",
+      "time": "night",
+      "look": [
+        "placed=lv_cchapel_spire/0",
+        6,
+        80
+      ],
+      "what": "spire chapel's door lamp at night",
+      "near": [
+        44.31305,
+        -3.42781
+      ]
+    },
+    {
+      "name": "lv-cafe-night",
+      "map": "longvalley",
+      "time": "night",
+      "look": [
+        "placed=lv_lcafe/0",
+        2,
+        25
+      ],
+      "what": "caf\u00e9 lights and lit windows at night",
+      "near": [
+        44.2717,
+        -3.429
+      ]
+    },
+    {
+      "name": "lv-balloons",
+      "map": "longvalley",
+      "time": "morning",
+      "look": [
+        "moment=balloons/0",
+        0,
+        60
+      ],
+      "what": "morning balloons over the vineyards",
+      "near": [
+        44.2793,
+        -3.4095
+      ]
+    },
+    {
+      "name": "lv-paragliders",
+      "map": "longvalley",
+      "look": [
+        "moment=gliders/0",
+        0,
+        60
+      ],
+      "what": "paragliders over the Pic",
+      "near": [
+        44.3727,
+        -3.3589
+      ]
+    },
+    {
+      "name": "lv-flock",
+      "map": "longvalley",
+      "look": [
+        "moment=flocks/0",
+        1,
+        40
+      ],
+      "what": "the Lande flock and its collie (they move along the loop)",
+      "near": [
+        44.2983,
+        -3.4457
+      ]
+    },
+    {
+      "name": "ow-cattleguard",
+      "map": "outwest",
+      "look": [
+        37.053305,
+        -112.398169,
+        0.3,
+        25
+      ],
+      "what": "cattle guard across the BLM road"
+    },
+    {
+      "name": "ow-townsign",
+      "map": "outwest",
+      "look": [
+        37.062881,
+        -112.5370368,
+        1.8,
+        30
+      ],
+      "what": "Welcome to Kanab sign"
+    },
+    {
+      "name": "alpe-borne",
+      "scene": "alpedhuez",
+      "at": 114980,
+      "what": "a climb borne on the Alpe (summit, km to the top, gradient)"
+    },
+    {
+      "name": "alpe-borne-2",
+      "scene": "alpedhuez",
+      "at": 116980,
+      "what": "another Alpe climb borne"
+    }
+  ]
+}

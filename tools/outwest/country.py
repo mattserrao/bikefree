@@ -4,7 +4,7 @@
 (replacing any earlier one) and the kits it needs; built by js/world/toolbox/landmarks/outwest-country.js from the
 Blender kit models/outwest/country*.json (tools/blender/outwest/country.py).
 
-    python3 tools/outwest/country.py           (a build step after tools/outwest_heroes.py: tools/city/outwest.json)
+    python3 tools/outwest/country.py           (a build step once the rides are laid out: "afterRoutes" in tools/city/outwest.json)
     python3 tools/qc_emptiness.py --map outwest
 
 How: every ride (and then every way outside Kanab) is walked in 25 m steps against everything already there (the

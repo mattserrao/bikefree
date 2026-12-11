@@ -33,7 +33,10 @@ export function separations(run, map, tries = 4) {
 }
 const seps = () => separations(run, map);
 const steps = [
-  ['build', () => { run(`python3 tools/build_pgh.py${offline}`); map(); }],
+  // ([11 Dec rebuild check] the old Pittsburgh routes' lines on the new graph, tools/.cache/pgh-routes.json, which the
+  //  prune, the junction tidy and the crossings check keep to: written here, so a clean machine can build PGH; without
+  //  --write it leaves the presets alone)
+  ['build', () => { run(`python3 tools/build_pgh.py${offline}`); run('node tools/map_pgh_routes.mjs', true); map(); }],
   ['prune', () => { run('node tools/prune_pgh.mjs'); map(); }],
   ['neaten', () => { run('node tools/pgh_junctions.mjs'); run('node tools/neaten_pgh.mjs'); map(); }],
   ['riverside', () => { run('node tools/pgh_shore.mjs'); run('node tools/riverside_pgh.mjs'); map(); seps(); run('node tools/pgh_dressing.mjs'); run('node tools/pgh_bridges.mjs'); run(`python3 tools/pgh_city.py${offline}`); }],
