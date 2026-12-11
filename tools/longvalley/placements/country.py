@@ -278,4 +278,62 @@ def placements(road, ll, offset_line, LY):
                 nx, ny = dy / l * out, -dx / l * out
                 items.append({'a': 'lv_lparapet_end' if abs(k) == 3 else 'lv_lparapet', 'p': [ll(P[j][0] + nx * 4.6, P[j][1] + ny * 4.6)], 'f': ll(P[j][0], P[j][1]),
                               'reach': 'prop', 's': 1 if abs(k) == 3 else 1.25, 'r': .5, 'yaw': round(math.atan2(dy / l, dx / l), 4), 'edge': .35})   # (yaw: the kit's +X along the road — the scene's z is −y)
+
+    # ---- ([11 Dec] open items: "direction signs at junctions") a white French signpost at each road junction out in the
+    # country: on the approach of its first road, the places the other arms lead toward (the nearest town or village
+    # roughly that way, ×1.25 the straight distance, rounded to the km), each with its arrow
+    import math as _m
+    LAT0 = LY.ORIGIN[0]; KXd = 111320.0 * _m.cos(_m.radians(LAT0))
+    PLACES = [('KERBRUME', 1197, 2704), ('PORT LANTERN', 500, 2000), ('POMMERAYE', 8300, 3780), ('VIGNES-HAUTES', 5520, -3121),
+              ('VALBRUME', 4500, 6550), ('LES GRANGES', 6800, 8050), ('SAINT-AUBIN', 4036, 4868), ('PORT-BRAISE', -929, -1503),
+              ('PHARE DES BRUMES', -780, 0), ('LAC DES BRUMES', 11550, 3329), ('PIC DES BRUMES', 11188, 8172)]   # (from the map labels)
+    lines = []
+    for r_ in LY.ROADS:
+        if r_[1] in ('path', 'track', 'footway', 'service', 'cycleway'): continue
+        P = [(q[0], q[1]) for q in LY.sample_road(r_)[3]]
+        if len(P) > 4: lines.append((r_[0], P))
+    from scipy.spatial import cKDTree as _T
+    ends = [(i, end) for i, (_, P) in enumerate(lines) for end in (0, -1)]
+    allp = [(i, j) for i, (_, P) in enumerate(lines) for j in range(len(P))]
+    T = _T([lines[i][1][j] for i, j in allp])
+    done = []
+    for i, end in ends:
+        nm, P = lines[i]; q = P[end]
+        if any(_m.hypot(q[0] - d[0], q[1] - d[1]) < 120 for d in done): continue
+        # the arms here: this road's, and each other road passing within 10 m (both ways along a through road)
+        arms = {}
+        for k in T.query_ball_point(q, 10):
+            a, j = allp[k]
+            if a == i or a in arms: continue
+            arms[a] = j
+        if not arms: continue
+        def heading(a, j, sgn):
+            P2 = lines[a][1]; k2 = max(0, min(len(P2) - 1, j + sgn * 8))
+            return _m.atan2(P2[k2][1] - P2[j][1], P2[k2][0] - P2[j][0])
+        out = [heading(i, 0 if end == 0 else len(P) - 1, 1 if end == 0 else -1)]   # (arriving from this road: its arm leaves this way)
+        for a, j in arms.items():
+            for sgn in (1, -1):
+                if 0 <= j + sgn * 8 < len(lines[a][1]): out.append(heading(a, j, sgn))
+        approach = out[0] + _m.pi   # (the rider arrives along this road, heading away from its arm)
+        rows = []
+        for h in out[1:]:
+            best = None
+            for pn, px, py in PLACES:
+                dx, dy = px - q[0], py - q[1]; dist = _m.hypot(dx, dy)
+                if dist < 600 or dist > 16000: continue
+                da = abs((_m.atan2(dy, dx) - h + _m.pi) % (2 * _m.pi) - _m.pi)
+                if da < .9 and (not best or dist < best[1]): best = (pn, dist)
+            if not best: continue
+            turn = (h - approach + _m.pi) % (2 * _m.pi) - _m.pi
+            arrow = '↑' if abs(turn) < .5 else ('←' if turn > 0 else '→')
+            row = (arrow, best[0], max(1, round(best[1] * 1.25 / 1000)))
+            if all(r[1] != row[1] for r in rows): rows.append(row)
+        if len(rows) < 2: continue
+        done.append(q)
+        a = out[0]; back = (q[0] + _m.cos(a) * 30, q[1] + _m.sin(a) * 30)
+        nx, ny = -_m.sin(a), _m.cos(a)
+        side = (q[0] + _m.cos(a) * 12 - nx * 6.5, q[1] + _m.sin(a) * 12 - ny * 6.5)
+        alt = (q[0] + _m.cos(a) * 12 + nx * 6.5, q[1] + _m.sin(a) * 12 + ny * 6.5)
+        signs.append({'kind': 'direction', 'p': ll(*side), 'side': ll(*alt), 'c': ll(q[0] + _m.cos(a) * 12, q[1] + _m.sin(a) * 12), 'f': ll(*back),
+                      'lines': [f'{r[0]} {r[1]} {r[2]}' for r in rows[:3]]})
     return [{'label': 'Long Valley countryside', 'model': 'lv_country', 'items': items, 'signs': signs, 'paint': paint}]

@@ -18,13 +18,14 @@ import { appendKit, placeAt } from '../../city/kit-loader.js';
 import { MeshBuilder } from '../../core/mesh-builder.js';
 import { litMaterial } from '../../materials/lit.js';
 import { roadPaint } from '../../effects/road-paint.js';
+import { staticCrowdMesh, figureMaterial, randomLook, CLIP } from '../../life/figures/people.js';   // ([11 Dec] the cafés' customers)
 
 /** Distance bands per reach (m from the cell's bounding sphere): [LOD0 to, LOD1 to, LOD2 to]. */
 export const COUNTRY_BANDS = { prop: [110, 320, 650], bldg: [220, 800, 2400], hero: [380, 1500, 6500] };
 const CELL_M = 400;
 // the printed faces: an atlas of 8 × 8 cells of 128 × 128 (the bornes: white, a yellow cap with the summit's name; the bend
 // boards: the blue-on-white "VIRAGE n")
-const ATLAS = 1024, CELL = 128, COLS = ATLAS / CELL, MAX_FACES = COLS * 14;   // (up to 1024 × 1792)
+const ATLAS = 1024, CELL = 128, COLS = ATLAS / CELL, MAX_FACES = COLS * 16;   // (up to 1024 × 2048: the bornes, bends, village and direction signs)
 const canvasOf = (w, h) => (typeof document !== 'undefined' ? Object.assign(document.createElement('canvas'), { width: w, height: h }) : typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(w, h) : null);
 const fit = (g, text, size, w, weight = 'bold') => { g.font = `${weight} ${size}px sans-serif`; while (g.measureText(text).width > w && size > 8) { size -= 1; g.font = `${weight} ${size}px sans-serif`; } return size; };
 
@@ -46,7 +47,18 @@ function signAtlas(faces) {
       // (the boards' panel is 3:2: drawn in a 192 × 128 box squeezed into the cell, so the letters read upright on it)
       const W = 192; g.scale(CELL / W, 1);
       g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, CELL);
-      if (f.kind === 'virage') {
+      if (f.kind === 'direction') {   // ([11 Dec] the junctions' white French signs: a black border, a row per place with its arrow)
+        g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, CELL); g.strokeStyle = '#1d1d1f'; g.lineWidth = 5; g.strokeRect(4, 4, W - 8, CELL - 8);
+        const n = f.lines.length, rh = (CELL - 16) / n;
+        f.lines.forEach((ln, i) => {
+          const y = 8 + rh * (i + .5), [arrow, ...rest] = ln.split(' '), km = rest.pop(), name = rest.join(' ');
+          g.fillStyle = '#1d1d1f'; g.textAlign = 'left'; fit(g, arrow, Math.min(30, rh * .8), 28); g.fillText(arrow, 12, y + 1);
+          fit(g, name, Math.min(24, rh * .62), W - 90, '600'); g.fillText(name, 40, y + 1);
+          g.textAlign = 'right'; fit(g, km, Math.min(24, rh * .62), 40); g.fillText(km, W - 12, y + 1);
+          if (i) { g.fillRect(8, 8 + rh * i - 1, W - 16, 2); }
+        });
+        g.textAlign = 'center';
+      } else if (f.kind === 'virage') {
         g.strokeStyle = '#1f4fa0'; g.lineWidth = 8; g.strokeRect(7, 7, W - 14, CELL - 14);
         g.fillStyle = '#1f4fa0'; fit(g, f.lines[0], 26, W - 30); g.fillText(f.lines[0], W / 2, 34);
         fit(g, f.lines[1], 64, W - 40); g.fillText(f.lines[1], W / 2, 84);
@@ -78,6 +90,19 @@ export function countryModels(ctx) {
   const H = (x, z) => L.heightAt(x, z);
   const kitGeo = (name, lv = 0) => (lv ? host.kits?.get(`${name}-lod${lv}`) : null) || host.kits?.get(name) || null;
   const cells = new Map();       // `${reach}:${cx},${cz}` → { reach, lods: [MeshBuilder ×3] }
+  // ([11 Dec] user: "Seated café people") the café terraces' customers: the kit's chairs round its three tables (found in
+  // the lv_lcafe geometry: seats at ~0.47 m, tables at ~0.75 m), about three in five taken, facing their table
+  const CAFE = { tables: [[-2.1, -.3], [0, .1], [2, -.3]], seats: [[-2, .4, 0], [-2.1, -.75, 0], [-2.6, -.25, 0], [-.25, .68, 1], [.15, -.5, 1], [.65, .15, 1], [1.95, -.78, 2], [2.25, .3, 2]] };
+  const sitters = [];
+  let sRand = 9137; const rnd2 = () => { sRand = (sRand * 16807) % 2147483647; return sRand / 2147483647; };
+  const addCafePeople = (x, y, z, yaw, s) => {
+    const c = Math.cos(yaw), sn = Math.sin(yaw), W = (lx, lz) => [x + (lx * c + lz * sn) * s, z + (-lx * sn + lz * c) * s];
+    for (const [sx, sz, t] of CAFE.seats) {
+      if (rnd2() > .62) continue;
+      const [px, pz] = W(sx, sz), [tx, tz] = W(...CAFE.tables[t]);
+      sitters.push({ look: randomLook(rnd2, { kids: .08 }), x: px, y, z: pz, yaw: Math.atan2(tx - px, tz - pz), clip: CLIP.sit, phase: rnd2(), rate: 1 / 7 });
+    }
+  };
   const sails = [];              // the windmills' sails: { group, rotor, meshes }
   const T = new MeshBuilder();   // the signs' printed faces
   const Pn = new MeshBuilder();  // the road paint
@@ -156,6 +181,7 @@ export function countryModels(ctx) {
         if (gd.rise > Math.max(it.reach === 'bldg' ? 2 : 3, gd.r * (it.reach === 'bldg' ? .25 : .5))) continue;   // (too steep here: further off, or the other spot — a bank barn's uphill wall in the slope is fine, a hall floating is not)
         if (!put(it.a, it.reach, x, gd.lo - .12 * Math.max(1, gd.rise), z, yaw, s)) return;
         addGlows(it.a, x, gd.lo - .12 * Math.max(1, gd.rise), z, yaw, s);
+        if (it.a === 'lv_lcafe') addCafePeople(x, gd.lo - .12 * Math.max(1, gd.rise), z, yaw, s);
         host.addKeepOut?.(x, z, gd.r + (it.reach === 'hero' ? 22 : it.reach === 'bldg' ? 6 : 1));   // (a landmark stands in its own clearing: the woods keep back)
         (host.lvCountryPlaced ||= []).push([it.a, Math.round(x), Math.round(z)]);   // (QC: where each piece went)
         if (it.tag === 'windmill') addSails(x, gd.lo - .12 * Math.max(1, gd.rise), z, yaw, s);
@@ -173,7 +199,7 @@ export function countryModels(ctx) {
       if (best && best.gd.rise < Math.max(4, best.gd.r * .6)) {
         const { x, z, yaw, gd } = best, y = gd.lo - .12 * Math.max(1, gd.rise);
         if (put(it.a, it.reach, x, y, z, yaw, s)) {
-          addGlows(it.a, x, y, z, yaw, s); host.addKeepOut?.(x, z, gd.r + (it.reach === 'hero' ? 22 : 6));
+          addGlows(it.a, x, y, z, yaw, s); if (it.a === 'lv_lcafe') addCafePeople(x, y, z, yaw, s); host.addKeepOut?.(x, z, gd.r + (it.reach === 'hero' ? 22 : 6));
           (host.lvCountryPlaced ||= []).push([it.a, Math.round(x), Math.round(z)]);
           if (it.tag === 'windmill') addSails(x, y, z, yaw, s);
           return;
@@ -233,10 +259,11 @@ export function countryModels(ctx) {
       if (c0) { const ox = x - c0.x, oz = z - c0.z, ol = Math.hypot(ox, oz) || 1; for (let k = 0; k < 16 && L.wayDist && L.wayDist(x, z, 4) < 1.2; k++) { x += ox / ol * .5; z += oz / ol * .5; } }
       if (wet(x, z)) continue;
       const yaw = faceYaw(f.x - x, f.z - z), y = Math.min(H(x, z), roadY(x, z) + .3) - .08;
-      if (!put(name, 'prop', x, y, z, yaw)) return;
+      const ss = sg.kind === 'borne' ? 1.3 : 1;   // ([11 Dec] user: the km markers 1.3× — readable at ~25 m, still believable)
+      if (!put(name, 'prop', x, y, z, yaw, ss)) return;
       // the face: its atlas cell (one per text); a village's board has its back too (leaving: the name struck through)
       if (!g.boundingBox) g.computeBoundingBox();
-      const b = g.boundingBox, m = placeAt(x, y, z, yaw);
+      const b = g.boundingBox, m = placeAt(x, y, z, yaw, ss);
       // (the borne: the face on its front, the top half of the stone; the boards: the panel the kit leaves blank, 0.9 × 0.6 at 2 m)
       const [x0, x1, y0, y1, zf] = sg.kind === 'borne' ? [b.min.x * .82, b.max.x * .82, b.max.y * .4, b.max.y * .93, b.max.z + .012] : [-.45, .45, 1.7, 2.3, .062];
       const quad = (lines, out, back) => {
@@ -299,6 +326,13 @@ export function countryModels(ctx) {
       if (Pn.count) {
         const m = new THREE.Mesh(Pn.geometry(), host.own(RP.material())); m.name = 'Long Valley climb paint'; owned.push(m.geometry); host.group.add(m); tris.paint = Pn.i.length / 3;
         host.own(RP.texture());
+      }
+      if (sitters.length) {
+        const mesh = staticCrowdMesh(sitters, host.own(figureMaterial(host.uniforms.uTime)), 'Long Valley café people', 'lo');
+        host.group.add(mesh); owned.push(mesh.geometry);
+        const bs = mesh.boundingSphere;
+        (host.distanceLods ||= []).push({ x: bs.center.x, z: bs.center.z, r: bs.radius, bands: [[mesh, 0, 160]] });
+        tris.cafePeople = sitters.length;
       }
       for (const g of owned) host.own(g);
       host.lvCountryStats = { ...tris, missing, skipped, cells: Object.keys(tris).filter((k) => k.startsWith('cells')).length };

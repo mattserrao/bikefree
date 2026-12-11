@@ -5,6 +5,8 @@ edges' surface runs, and by tools/qc_surfaces.py (the lint, and --fix on a built
 Config keys (tools/city/<map>.json):
   surfaceByName   {name: surface}   every sample of the edges of that name (the older rule, pgh_city.py's own too)
   surfaceByKind   {kind: surface}   every sample of an edge of that kind (Out West: "primary": "asphalt" — the highway)
+  pavedKinds      [kind]            [11 Dec] an edge of that kind keeps its own surfaces but its unpaved runs become asphalt
+                                    (PGH: OSM's stray dirt/gravel tags on Penn Ave and River Rd; its brick and concrete kept)
   unpavedNames    regex             an edge whose name matches is never asphalt: its asphalt samples take the edge's own
                                     unpaved surface (its commonest), else gravel (Out West's BLM tracks and trails)
 Runs are [first, last, code] over an edge's samples; codes index SURF (tools/pgh_city.py).
@@ -32,6 +34,7 @@ def apply(runs, n, name, kind, cfg):
     if by_name: return [[0, n - 1, SURF.index(by_name)]]
     by_kind = (cfg.get('surfaceByKind') or {}).get(kind)
     if by_kind: return [[0, n - 1, SURF.index(by_kind)]]
+    if kind in (cfg.get('pavedKinds') or []): runs = [[a, b, 0 if k in UNPAVED else k] for a, b, k in runs]
     rx = cfg.get('unpavedNames')
     if rx and name and re.search(rx, name):
         c = Counter()

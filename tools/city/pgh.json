@@ -94,5 +94,6 @@
  "smoothPasses": 8,
  "junctionEaseM": 30,
  "routeKeepM": 18,
- "routeLinkMaxM": 50
+ "routeLinkMaxM": 50,
+  "pavedKinds": ["primary", "secondary"]
 }

@@ -8615,6 +8615,7 @@
    "module": "structures/buildings/facade-material.js",
    "folder": "structures",
    "exports": [
+    "BK_TIME",
     "FRAMES",
     "F",
     "FACADE_GLSL",

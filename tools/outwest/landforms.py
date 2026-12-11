@@ -171,7 +171,9 @@ def main():
                 if any(math.hypot(x - d['x'], y - d['y']) < 100 for d in dunes): continue
                 if pieces is not None and pieces.query((x, y))[0] < max(ln, wd) * .6 + 15: continue
                 if len(dunes) >= 320: continue
-                hh = min(wd * .18, 5 + 11 * h(k * 5.9) * min(1, rd / 250))
+                # ([11 Dec] open items: "the dunes don't read from the road") taller, steeper ridges — 8–22 m, still lower near the
+                #  tracks so none walls the road in — and the slip faces' shadow then shows against the backlight
+                hh = min(wd * .32, (8 + 14 * h(k * 5.9)) * min(1, .5 + rd / 220))
                 dunes.append({'x': x, 'y': y, 'len': ln, 'wid': wd, 'h': hh})
                 if rd < 300 and h(k * 7.3) < .4 and len(spouts) < 48: spouts.append(ll(x, y))
     # (the crests run across the wind: yaw is the crest's bearing from north, the slip face down-wind)
