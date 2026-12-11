@@ -366,7 +366,9 @@ export class GraphCity {
       const pts = b.ring.map((p) => [p.x, p.z]);
       let r = 0; for (const [px, pz] of pts) r = Math.max(r, Math.hypot(px - b.cx, pz - b.cz));
       // a brick row on a main street (East Carson, Butler, Penn…): a shop row, dressed by _storefronts, not a home
-      if (b.kind === 0 && b.h >= 6.5 && this._frontsOf(b, b.ring, null, !b.shop).length) b.shopRow = true;
+      // ([10 Dec, variety] profile.noShopRows — Long Valley: its town rows are the kit's, with its Breton shop fronts, never
+      //  the Pittsburgh brick storefronts: the quay, the boulevard and the faubourg had come out as American main streets)
+      if (!this.profile.noShopRows && b.kind === 0 && b.h >= 6.5 && this._frontsOf(b, b.ring, null, !b.shop).length) b.shopRow = true;
       if (this.profile.falseFronts && (b.kind === 2 || b.kind === 3) && !b.hidden) {
         b.falseFront = this._streetFace(b, 45);
         // (a share of the shop blocks Pueblo-style adobe instead — user, 26 Nov: adobe across the map)
@@ -1444,6 +1446,8 @@ export class GraphCity {
           if (noPoles || k < 1 || k > e.n - 1 || e._deck?.[k]) return null;
           const n = nAt(k), nx = n[0] * side, nz = n[1] * side, x = e.x[k] + nx * (half + 4.4), z = e.z[k] + nz * (half + 4.4);
           if (this.onRoad(x, z, 1) || this.host.buildingNear(x, z, 1.5) || this._drivewayNear(x, z, 1) || this.inWater(x, z) || this._railCovers(x, z, 1)) return null;
+          // ([10 Dec] profile.polesOffVillages: none through a village — houses on both sides of the road here)
+          if (this.profile.polesOffVillages && this.host.buildingNear(x, z, 28) && this.host.buildingNear(e.x[k] - nx * (half + 4.4), e.z[k] - nz * (half + 4.4), 28)) return null;
           const lc = this.landAt(x, z); if (lc === LAND.paved || lc === LAND.plaza || lc === LAND.building) return null;
           return { x, z, y: sH(x, z), yaw: Math.atan2(-nz, nx), seed: hash(x * .31 + z * .77) };
         };
@@ -1466,10 +1470,12 @@ export class GraphCity {
           const yaw = Math.atan2(-n[2] * side, -n[3] * side);
           if (i % 160 === 7) mileMarker(M, x + nx * .6, sH(x, z), z + nz * .6, yaw); else delineator(M, x, sH(x, z), z, yaw, side < 0);
         }
-        for (let i = Math.ceil(i0 / 4) * 4; i < i1; i += 4) {
+        // ([10 Dec] profile.poleStep: the poles' spacing in samples — Long Valley's lines are sparser, one every ~80 m)
+        const PS = this.profile.poleStep || 4;
+        for (let i = Math.ceil(i0 / PS) * PS; i < i1; i += PS) {
           const P = pole(i); if (!P) continue;
           const A = utilityPole(M, P.x, P.y, P.z, P.yaw, P.seed);
-          const Q = pole(i + 4); if (!Q) continue;
+          const Q = pole(i + PS); if (!Q) continue;
           const tmp = new MeshBuilder();   // (the next pole's attach points, without drawing it twice)
           wires(t.wireM ||= new MeshBuilder({ aGlow: 1 }), A, utilityPole(tmp, Q.x, Q.y, Q.z, Q.yaw, Q.seed));   // (their own mesh: no shadow)
         }

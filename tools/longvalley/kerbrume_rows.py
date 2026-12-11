@@ -68,6 +68,7 @@ class Rows:
     def __init__(self, LY, rng, near_wall, inside):
         self.LY, self.r, self.near_wall, self.inside = LY, rng, near_wall, inside
         self.out = []          # [{ring, tags}]
+        self._prev = None      # ([10 Dec, variety] the last house's storeys along the row being made)
         self.polys = []        # the accepted footprints (for the overlap test)
         # every way's samples with its half width and sidewalk (the clearance), the town's ways by name
         from scipy.spatial import cKDTree
@@ -112,6 +113,17 @@ class Rows:
         if any(self.inside(x, y, k) for x, y in ring + [c] for k in self.LY.KB_KEEP): return False
         if any(_convex_overlap(ring, q) for q in self.polys): return False
         return True
+
+    def variety_levels(self, levels):
+        """[10 Dec, variety] A house's storeys: drawn from the row's choices, but rarely the same as its neighbour's (the
+        roofline steps), and now and then one storey taller than the row allows (a tall narrow house, as on Burano)."""
+        lv = int(self.r.choice(levels))
+        if self._prev is not None and lv == self._prev and self.r.random() < .7:
+            alt = [int(v) for v in set(levels) if int(v) != self._prev] or [lv + (1 if lv < 3 else -1)]
+            lv = int(self.r.choice(alt))
+        if self.r.random() < .12: lv += 1
+        self._prev = lv
+        return lv
 
     def add(self, ring, levels, **tags):
         self.polys.append(ring)
@@ -190,18 +202,25 @@ class Rows:
             return _add(p, _mul(n, o)), n
 
         t, made = f0 * L, 0
+        self._prev = None
         while t < f1 * L:
             w0 = self.r.uniform(*widths)
             if t + w0 > f1 * L: w0 = f1 * L - t
             if w0 < min_w: break
-            dpt, lv, ok = self.r.uniform(*depth), self.r.choice(levels), False
+            dpt, lv, ok = self.r.uniform(*depth), self.variety_levels(levels), False
+            # ([10 Dec, variety — user's photo of a Burano street: "variation in height, exact front") now and then a front
+            #  stepped back off the line, 0.3–0.9 m: the row's face breaks into planes (only back: the sidewalk stays clear)
+            jog = 0.0 if self.r.random() < .55 else self.r.uniform(.3, .9)
             for w in (w0, max(min_w, w0 * .7), min_w):   # (narrower on a bend, where a wide front's chord cuts the sidewalk)
                 F0, n0 = at(t); F1, n1 = at(t + w)
                 u = _unit(_sub(F1, F0)); v = (-u[1] * side, u[0] * side)
                 if v[0] * n0[0] + v[1] * n0[1] < 0: v = (-v[0], -v[1])   # (away from the street)
-                ring = [F0, F1, _add(F1, _mul(v, dpt)), _add(F0, _mul(v, dpt))]
-                if math.dist(F0, F1) >= min_w - .3 and self.free(ring):
-                    self.add(ring, lv); made += 1; t += w; ok = True
-                    break
+                for j in ((jog, 0.0) if jog else (0.0,)):
+                    A, B = _add(F0, _mul(v, j)), _add(F1, _mul(v, j))
+                    ring = [A, B, _add(B, _mul(v, dpt - j * .5)), _add(A, _mul(v, dpt - j * .5))]
+                    if math.dist(F0, F1) >= min_w - .3 and self.free(ring):
+                        self.add(ring, lv); made += 1; t += w; ok = True
+                        break
+                if ok: break
             if not ok: t += 1.0   # (a bit on and try again: the row runs up to a corner house or a mouth, not a house short of it)
         return made

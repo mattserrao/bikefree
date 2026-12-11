@@ -575,8 +575,18 @@ def buildings(S):
                 out.append({'ring': ring, 'tags': {'building': kind, 'building:levels': str(r.choice(levels))}})
             t += w
     # Port Lantern: the quay's row of houses (sea on the other side), Rue Haute both sides, the market hall
+    # ([10 Dec, variety] the quay and Rue Haute as terraces, shoulder to shoulder with stepped fronts and roofs — a seaside
+    #  town's rows, not detached houses 1.2 m apart: kerbrume_rows.Rows on its own random sequence. The old detached rows
+    #  are still drawn and dropped, so the shared sequence goes on exactly as before for the villages after them)
+    _n0 = len(out)
     along('Quai des Lanternes', 0.12, 0.58, -1, 9, (8, 11), 11, 'house', [2, 3, 3])
     along('Rue Haute', 0.08, 0.9, 1, 7.5, (9, 14), 10, 'house', [2, 3])
+    del out[_n0:]
+    from kerbrume_rows import Rows as _Rows
+    PL = _Rows(LY, np.random.default_rng(7708), _near_wall, _inside)
+    PL.row('Quai des Lanternes', 0.12, 0.58, -1, (5.5, 8.5), (10, 12), [2, 3, 3, 4], off=9.0)
+    PL.row('Rue Haute', 0.08, 0.9, 1, (6, 9), (9, 11), [2, 3, 3], off=7.5)
+    out += PL.out
     out.append({'ring': rect(560, 2080, 34, 18, math.radians(85)), 'tags': {'building': 'retail', 'name': 'Halle aux Poissons', 'building:levels': '1'}})
     out.append({'ring': rect(700, 1700, 26, 12, math.radians(80)), 'tags': {'building': 'church', 'name': 'Notre-Dame-des-Flots', 'building:levels': '3'}})
     # Pommeraye: both sides of the orchard road through the village
@@ -650,6 +660,56 @@ def buildings(S):
         if dmin < 25: continue
         out.append({'ring': rect(fx, fy, 14, 10, a), 'tags': {'building': 'farmhouse', 'building:levels': '2'}})
         out.append({'ring': rect(fx + 26 * math.cos(a + .6), fy + 26 * math.sin(a + .6), 22, 13, a + 1.57), 'tags': {'building': 'barn', 'building:levels': '1'}})
+    # ([10 Dec, variety] user: "Adding small houses or little buildings that dot the countryside"; "Breton farmsteads") the
+    #  long empty stretches the variety audit measured (Project doc claude/long-valley-variety-plan.md): a farmstead — a
+    #  longère-like farmhouse and its barn at an angle across a yard (the barn brings the herds: graph-city _animals) — and
+    #  cottages, one or two storeys, now and then by the road. Their own random sequence: everything before is unchanged.
+    rf = np.random.default_rng(1012)
+
+    def spot(name, f, side, off):
+        rd = [r_ for r_ in LY.ROADS if r_[0] == name]
+        if not rd: return None
+        _, _, _, P, _, s_ = LY.sample_road(rd[0])
+        t = f * s_[-1]; i = min(len(P) - 2, next(k for k, v in enumerate(s_) if v >= t))
+        x, y, _ = P[i]; dx, dy = P[i + 1][0] - x, P[i + 1][1] - y; l = math.hypot(dx, dy) or 1
+        return x - dy / l * side * off, y + dx / l * side * off, math.atan2(dy, dx)
+
+    def free(ring, m):
+        dd, ii = T.query(ring + [(sum(p[0] for p in ring) / 4, sum(p[1] for p in ring) / 4)])
+        return min(d - S[i, 3] for d, i in zip(dd, ii)) > m
+
+    FARMSTEADS = [('Chemin du Moulin', .18, 1), ('Chemin du Moulin', .64, -1), ('Corniche', .52, -1), ('Corniche', .82, 1),
+                  ('Route de la Brume', .28, 1), ('Route des Vignes', .97, 1), ('Route de la Forêt', .14, -1),
+                  ('Boucle de la Lande (nord)', .22, -1), ('Route des Gorges', .36, 1), ('Route des Vergers', .62, -1),
+                  ('Combe de Fer', .12, 1), ('Pavé des Moulins', .72, 1)]
+    for name, f, side in FARMSTEADS:
+        sp = spot(name, f, side, rf.uniform(70, 105))
+        if not sp: continue
+        fx, fy, a = sp
+        house = rect(fx, fy, rf.uniform(15, 21), rf.uniform(7.5, 9), a + rf.uniform(-.15, .15))
+        bx, by = fx + math.cos(a + 1.2 * side) * 24, fy + math.sin(a + 1.2 * side) * 24
+        barn = rect(bx, by, rf.uniform(18, 24), rf.uniform(10, 13), a + 1.57 + rf.uniform(-.1, .1))
+        if free(house, 8): out.append({'ring': house, 'tags': {'building': 'farmhouse', 'building:levels': str(rf.choice([1, 2, 2]))}})
+        if free(barn, 8): out.append({'ring': barn, 'tags': {'building': 'barn', 'building:levels': '1'}})
+    COTTAGE_ROADS = [('Chemin du Moulin', 0, 1), ('Corniche', 0, 1), ('Route de la Brume', 0, .42), ('Route de la Forêt', 0, 1),
+                     ('Route des Vignes', .84, 1), ('Route des Gorges', 0, .8), ('Boucle de la Lande (ouest)', 0, 1),
+                     ('Boucle de la Lande (est)', 0, 1), ('Route des Vergers', 0, 1), ('Pavé des Moulins', 0, 1), ('Combe de Fer', 0, .35)]
+    for name, f0, f1 in COTTAGE_ROADS:
+        rd = [r_ for r_ in LY.ROADS if r_[0] == name]
+        if not rd: continue
+        L_ = LY.sample_road(rd[0])[5][-1]
+        t = f0 * L_ + rf.uniform(150, 450)
+        while t < f1 * L_ - 100:
+            side = 1 if rf.random() < .5 else -1
+            sp = spot(name, t / L_, side, rf.uniform(18, 40))
+            if sp:
+                cx, cy, a = sp
+                n = 1 if rf.random() < .7 else 2   # (now and then a pair: a cottage and its neighbour)
+                for k in range(n):
+                    ox, oy = math.cos(a) * k * 16, math.sin(a) * k * 16
+                    ring = rect(cx + ox, cy + oy, rf.uniform(8.5, 12), rf.uniform(6.5, 8), a + rf.uniform(-.12, .12))
+                    if free(ring, 6): out.append({'ring': ring, 'tags': {'building': 'house', 'building:levels': str(rf.choice([1, 1, 2, 2]))}})
+            t += rf.uniform(550, 950)
     # the lighthouse keeper's house is a hero (Wave 1), not a footprint
     return out
 

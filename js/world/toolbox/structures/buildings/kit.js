@@ -388,7 +388,7 @@ function cylinder(d, f, a0, a1, r, yc, seg = 8) {
 const cr = (t) => { const [a, b, c] = t; return [(b[1] - a[1]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[1] - a[1]), (b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]), (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])]; };
 
 export function dress(d, it, R, L, res) {
-  const g = it.porch && res?.gv != null ? res.gv - .08 : L.heightAt(it.x, it.z);
+  let g = it.porch && res?.gv != null ? res.gv - .08 : L.heightAt(it.x, it.z);
   const f = { cx: it.x, cz: it.z, ux: Math.cos(it.yaw), uz: Math.sin(it.yaw), vx: -Math.sin(it.yaw), vz: Math.cos(it.yaw) };
   const [len, dep, hgt] = it.size;
   const none = [0, 0, 0, 0];
@@ -441,7 +441,10 @@ export function dress(d, it, R, L, res) {
     }
     case 'laundry': {
       set(S.STEEL, '#8a8d90');
-      for (const a of [-len / 2, len / 2]) d.box(f, a - .04, a + .04, -.04, .04, g - .1, g + 1.85);
+      if (it.wall) {   // ([10 Dec, variety] on a front, an upper floor: the line on two short brackets out from the wall)
+        g += (it.y || 3) - 1.8;
+        for (const a of [-len / 2, len / 2]) d.box(f, a - .03, a + .03, -.05, .55, g + 1.76, g + 1.82);   // (+v: toward the wall — the item stands 0.5 m out)
+      } else for (const a of [-len / 2, len / 2]) d.box(f, a - .04, a + .04, -.04, .04, g - .1, g + 1.85);
       d.box(f, -len / 2, len / 2, -.01, .01, g + 1.78, g + 1.8);
       const cl = ['#e8e4dc', '#c0392b', '#3a6ea5', '#f1c40f', '#8e9aa6', '#e8a0b4'];
       for (let k = 0; k < 4; k++) {
