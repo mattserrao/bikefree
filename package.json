@@ -8,6 +8,7 @@
     "test": "node --test test/*.test.mjs",
     "routes:build": "node tools/build_routes.mjs",
     "routes:check": "node tools/build_routes.mjs --check",
+    "segments": "node tools/segments/build_segments.mjs",
     "qc": "node tools/qc_course.mjs",
     "qc:clipping": "node tools/qc_clipping.mjs",
     "qc:network": "node tools/qc_network.mjs",
@@ -42,6 +43,9 @@
     "map:build": "node tools/build_map.mjs",
     "longvalley:build": "python3 tools/longvalley/world.py --grid-only && ${BLENDER_PY:-blender --background --python} tools/blender/longvalley/sculpt.py && python3 tools/longvalley/world.py --from-blend && node tools/build_map.mjs longvalley --offline",
     "longvalley:emptiness": "python3 tools/longvalley/qc_emptiness.py",
+    "qc:emptiness": "python3 tools/qc_emptiness.py",
+    "qc:surfaces": "python3 tools/qc_surfaces.py",
+    "outwest:country": "${BLENDER_PY:-blender --background --python} tools/blender/outwest/country.py && python3 tools/outwest/country.py && python3 tools/outwest/landforms.py && python3 tools/qc_emptiness.py --map outwest",
     "longvalley:build:noblender": "python3 tools/longvalley/world.py && node tools/build_map.mjs longvalley --offline",
     "check": "node tools/build_network.mjs --check && node tools/build_routes.mjs --check && python3 tools/build_stadiums.py --check"
   },

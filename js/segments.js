@@ -238,6 +238,23 @@ export function liveGap(best, frac, elapsedS) {
   return elapsedS - best.elapsedS * Math.min(1, frac);
 }
 
+/**
+ * The map a route's segments come from (routes/cities/<map>-segments.json): a graph map's id ('longvalley', 'pgh': a free
+ * ride, a preset or a planned route on it), else a park route's scene id ('alpedhuez': its scene file's name, or its catalog
+ * id), else null (an endless ride, a GPX of your own, a network route over a city loop).
+ */
+export function segmentMapOf(route) {
+  return route?.base?.graph?.json?.id || route?.graph?.json?.id || sceneIdOf(route?.base || route) || null;
+}
+
+/** A park route's scene id: routes/scenes/<id>.json's <id>, else its catalog id when it is a park's (no graph, no network). */
+export function sceneIdOf(route) {
+  if (!route || route.graph || route.netRide || route.endless) return null;
+  const m = /([A-Za-z0-9_-]+)\.json$/.exec(route.sceneUrl || '');
+  if (m) return m[1];
+  return route.park && route.id ? String(route.id) : null;
+}
+
 /** Checks a segments file: the problems found (an empty list: fine). */
 export function validateSegments(doc) {
   const errs = [];

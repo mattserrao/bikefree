@@ -1,5 +1,5 @@
 {
-  "note": "Out West's rides (tools/pgh_routes.mjs --city outwest; plan in the Project doc claude/out-west-map.md). user, 26 Nov 2026: \"6+ well thought out rides for cycling (some flat, varied, climbs, rolling etc)\"; options chosen: ride through the tunnel, the gravel Butte Valley road, the Kolob Terrace climb. A waypoint: { near: [lat, lon], prefer: [way names] }; outAndBack: ridden up and back the same road (the corridors are canyons).",
+  "note": "Out West's rides (tools/pgh_routes.mjs --city outwest; plan in the Project doc claude/out-west-map.md). user, 26 Nov 2026: \"6+ well thought out rides for cycling (some flat, varied, climbs, rolling etc)\"; options chosen: ride through the tunnel, the gravel Butte Valley road, the Kanab Creek Canyon climb. A waypoint: { near: [lat, lon], prefer: [way names] }; outAndBack: ridden up and back the same road (the corridors are canyons).",
   "trails": [
     "Trail",
     "Pinnacles Trail",
@@ -78,13 +78,13 @@
     },
     {
       "id": "ow-kolob-climb",
-      "name": "Kolob Terrace Climb",
+      "name": "Kanab Creek Canyon Climb",
       "tags": [
         "climb",
         "long",
         "canyon"
       ],
-      "note": "The big one: 390 m up US 89 through Kanab Creek Canyon, between the Vermilion and White Cliffs, to the summit at 1,877 m \u2014 and the long descent home the same way",
+      "note": "The big one: 310 m of climbing up US 89 through Kanab Creek Canyon, between the Vermilion and White Cliffs, to the top at 1,770 m \u2014 and the long descent home the same way",
       "way": [
         {
           "near": [

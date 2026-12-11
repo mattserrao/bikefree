@@ -6,13 +6,20 @@
 // (js/data/: this device by default).
 // (Part of the app: js/app.js imports every module in js/app/.)
 import { routeAt } from '../gpx.js';
-import { SegmentTracker, segmentLabel, liveGap, fmtSegTime, fmtGap } from '../segments.js';
+import { SegmentTracker, segmentLabel, liveGap, fmtSegTime, fmtGap, segmentMapOf } from '../segments.js';
 import { AchievementTracker } from '../achievements.js';
 import { dataStore } from '../data/index.js';
 import { $, toast, log, profiles, session, imperial, fmtDist, distUnit, escapeHtml } from './core.js';
 
-/** The maps with segments or achievements (routes/cities/<map>-segments.json, -achievements.json): the panel lists these. */
-export const SEGMENT_MAPS = [{ id: 'longvalley', name: 'Long Valley' }];
+/** The maps with segments or achievements: routes/cities/segment-maps.json ("bikefree-segment-maps-1", written by
+ *  tools/segments/build_segments.mjs from the routes/cities/<map>-segments.json and -achievements.json files present —
+ *  graph maps and scene routes alike): [{ id, name, kind: 'graph' | 'scene', segments, achievements }]. */
+let mapsIndex = null;
+export function segmentMaps() {
+  mapsIndex ||= fetch('routes/cities/segment-maps.json').then((r) => (r.ok ? r.json() : null)).then((d) => (Array.isArray(d?.maps) ? d.maps : null))
+    .catch(() => null).then((list) => { if (!list) mapsIndex = null; return list; });   // (a failed load is tried again next time)
+  return mapsIndex;
+}
 const RESULT_S = 10;           // the finish's result stays up this long
 const SAVE_EVERY_MS = 20000;   // the achievements' progress is saved this often (and at the end of a ride)
 
@@ -24,10 +31,8 @@ function loadAchievementsDoc(map) {
   return achDocs.get(map);
 }
 
-/** The map a route rides on ('longvalley'), or null (a park's route, no map). */
-export function mapOf(route) {
-  return route?.base?.graph?.json?.id || route?.graph?.json?.id || null;
-}
+/** The map a route rides on (js/segments.js segmentMapOf: a graph map's id, else its scene's), or null. */
+export const mapOf = segmentMapOf;
 /** The route the rider is on now (a route, or a free ride's / workout's network scenery) and where on it. */
 function riderSpot() {
   const r = session.mode === 'route' ? session.route : session.sceneryRoute;
@@ -54,6 +59,9 @@ async function useMap(map) {
   if (!map) return;
   const want = map, user = S.achUser;
   S.loading = (async () => {
+    // (only the maps that have data: no request for one that hasn't — the list unknown (offline), try anyway)
+    const list = await segmentMaps();
+    if (list && !list.some((m) => m.id === map)) return;
     const [defs, doc, state] = await Promise.all([
       dataStore().getSegments(map).catch(() => []),
       loadAchievementsDoc(map),
@@ -212,8 +220,10 @@ async function renderAchievements() {
   const box = $('achList'), u = userId();
   $('achTitle').textContent = `${profiles.active?.name || 'Your'}${profiles.active?.name ? '’s' : ''} achievements`;
   const parts = [];
-  for (const m of SEGMENT_MAPS) {
+  const maps = (await segmentMaps()) || [{ id: 'longvalley', name: 'Long Valley' }];
+  for (const m of maps) {
     const [doc, defs, state] = await Promise.all([loadAchievementsDoc(m.id), dataStore().getSegments(m.id).catch(() => []), dataStore().getAchievements(u).catch(() => [])]);
+    if (!doc && !defs.length) continue;
     const t = new AchievementTracker(doc, { state, segments: defs });
     const items = t.defs.map((a) => ({ a, st: t.status(a), at: t.state.get(a.id)?.unlockedAt }))
       .sort((x, y) => (y.st.unlocked - x.st.unlocked) || (y.st.done / (y.st.total || 1) - x.st.done / (x.st.total || 1)));

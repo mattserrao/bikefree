@@ -33,10 +33,13 @@ export function buildHouse(R, P, w, d, n, L) {
   const old = ['greek', 'greekfarm', 'italianate', 'upright', 'gablefront', 'ihouse'].includes(P.type);
   // colours (sRGB: the shader linearises): the scheme's siding, white trim on the old houses and most others
   let wallHex = sc.wall;
-  if ((P.type === 'greek' || P.type === 'greekfarm') && rs() < .65) wallHex = WHITE;
+  // ([maps port, 11 Dec] style.greekWhite: the share of Greek Revival houses painted white — .65 before; style.oldTrim: the
+  //  share of old houses whose trim takes the scheme's accent, not white — 0 before. Camillus' village was all white)
+  const gw = R.style?.greekWhite ?? .65, ot = R.style?.oldTrim ?? 0;
+  if ((P.type === 'greek' || P.type === 'greekfarm') && rs() < gw) wallHex = WHITE;
   const wall = srgb(wallHex); wall.offsetHSL(0, 0, (rs() - .5) * .05);
   const brick = srgb(BRICKS[Math.floor(rs() * BRICKS.length)]);
-  const trimC = srgb(old || rs() < .7 ? WHITE : sc.accent || WHITE), shutterC = srgb(sc.trim);
+  const trimC = srgb((old ? !(ot && ((R.seed * 57.3) % 1) < ot) : rs() < .7) ? WHITE : sc.accent || WHITE), shutterC = srgb(sc.trim);
   const found = srgb(old ? '#8f8a7f' : '#aaa59b'), foundCode = old ? S.RUBBLE : S.CONCRETE;
   const roofC = srgb(R.roofColor);
   const wood = srgb('#7d6a58'), C = (c) => toU8(c);

@@ -10,6 +10,7 @@ import * as THREE from '../../../../vendor/three.js';
 import { MeshBuilder } from '../core/mesh-builder.js';
 import { randomSequence } from '../core/random.js';
 import { birdGeometry, birdMaterial } from './coast-life.js';
+import { animalGeometry, animalMaterial } from './figures/animals.js';   // ([11 Dec] mule deer)
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const _P = new THREE.Vector3(), ONE = new THREE.Vector3(1, 1, 1);   // (tick's scratch)
@@ -108,6 +109,14 @@ export class Wildlife {
     herds(config.squirrels, squirrel(), 'Ground squirrels', { maxSlope: .5, minRoad: 7 });
     herds(config.cows, alpineCow(), 'Cows', { maxSlope: .55, minRoad: 12 }, 'cow');
     herds(config.sheep, sheep(), 'Sheep', { maxSlope: .7, minRoad: 14 }, 'sheep');
+    // ([11 Dec, the maps port] mule deer grazing — Hetch Hetchy: the animals kit's, standing; its own material reads the
+    //  instance colour as data)
+    const deer = []; for (const h of config.deer || []) deer.push(...this._herd(h, { maxSlope: .75, minRoad: h.minRoadM ?? 16 }));
+    if (deer.length) {
+      const mesh = new THREE.InstancedMesh(animalGeometry('muleDeer'), this._own(animalMaterial('muleDeer', uniforms.uTime)), deer.length), c = new THREE.Color();
+      deer.forEach((mm, i) => { mesh.setMatrixAt(i, mm); mesh.setColorAt(i, c.setRGB(this.rand(), 0, 0)); });
+      mesh.castShadow = mesh.receiveShadow = true; mesh.customDepthMaterial = mesh.material.userData.depth; mesh.name = 'Mule deer'; mesh.computeBoundingSphere(); this.group.add(mesh);
+    }
     // the bear walks slowly back and forth across its meadow
     this.bears = (config.bears || []).map((b) => this._herd({ ...b, count: 1 }, { maxSlope: .6, minRoad: b.lateralM || 150 })[0]).filter(Boolean)
       .map((m) => { const p = V().setFromMatrixPosition(m); return { x: p.x, z: p.z, a: this.rand() * 6.28, t: this.rand() * 100 }; });

@@ -4,20 +4,31 @@
 // poles (minor lines) or lattice towers (high voltage) with sagging wires. Everything is merged: one draw for the
 // steel and stations, one for the wires, per kind. Portable: any route with a places file and "cables": {…}.
 //
-//   "cables": { "lifts": true, "power": true, "reachM": 7000 }
+//   "cables": { "lifts": true, "power": true, "reachM": 7000, "move": true }
+// [11 Dec, the maps port] With the scene's uniforms (uTime) the chairs and cabins move: up one strand, down the other, at
+// a lift's speed (chairs 2.3 m/s, gondolas 5) — one more draw, its carriers placed along their span in the vertex shader
+// (attributes aA, aB: the span's ends on its strand; aR: start fraction, span length, rope sag, direction).
 import * as THREE from '../../../../vendor/three.js';
 import { releaseAfterUpload } from '../core/release.js';   // [alp memory]
 import { Builder, M, cyl, box, cone } from '../core/model-builder.js';
+import { anchor } from '../core/shader-patch.js';
 
 const SPAN = { chair_lift: 110, gondola: 160, cable_car: 400, mixed_lift: 130, drag_lift: 80, t_bar: 80, j_bar: 80, platter: 70, rope_tow: 50, magic_carpet: 1e9 };
 const TALL = { chair_lift: 11, gondola: 15, cable_car: 30, mixed_lift: 12, drag_lift: 6, t_bar: 6, j_bar: 6, platter: 5, rope_tow: 3 };
 
 export class Cables {
-  constructor(parent, places, landscape, proj, index, config = {}) {
+  constructor(parent, places, landscape, proj, index, config = {}, uniforms = null) {
     this.group = new THREE.Group(); this.group.name = 'Lifts and power lines'; parent.add(this.group);
     this.reach = config.reachM ?? 7000;
     const L = landscape, local = (p) => proj.toLocal(p[0], p[1]);
     const steel = new Builder(), wires = [], meshes = [];
+    const ride = uniforms?.uTime && config.move !== false ? { b: new Builder(), A: [], B: [], R: [] } : null;
+    /** A carrier (its parts at the hang point, the origin) riding the span a → b on strand sd. */
+    const carrier = (parts, a, b, t, len, sag, sd, v) => {
+      const n0 = ride.b.pos.length / 3;
+      for (const [g, m, c] of parts) ride.b.add(g, m, c);
+      for (let k = ride.b.pos.length / 3 - n0; k > 0; k--) { ride.A.push(a.x, a.y, a.z); ride.B.push(b.x, b.y, b.z); ride.R.push(t, len, sag, sd * v); }
+    };
     const along = (pts, step, fn) => {
       // walk a polyline, calling fn at every `step` metres and at both ends
       const P = pts.map(local);
@@ -59,6 +70,11 @@ export class Cables {
             for (let t = .15; t < 1; t += 24 / len) {
               const sd = (Math.floor(t * len / 24) % 2) ? 1 : -1, x = a.x + dx * t + nx * sd, z = a.z + dz * t + nz * sd, y = a.y + (b.y - a.y) * t - Math.sin(t * Math.PI) * len * .015;
               const dir = Math.atan2(dx, dz);
+              if (ride) {
+                const parts = [[cyl(.03, .03, 2.2, 3), M(0, -2.2, 0), '#55595e'], lift.kind === 'gondola' ? [box(1.8, 1.9, 1.6), M(0, -4.1, 0, 1, 1, 1, dir), '#c0392b'] : [box(2.4, .5, .7), M(0, -2.7, 0, 1, 1, 1, dir), '#2e3d4f']];
+                carrier(parts, { x: a.x + nx * sd, y: a.y, z: a.z + nz * sd }, { x: b.x + nx * sd, y: b.y, z: b.z + nz * sd }, t, len, len * .015, sd, lift.kind === 'gondola' ? 5 : 2.3);
+                continue;
+              }
               steel.add(cyl(.03, .03, 2.2, 3), M(x, y - 2.2, z), '#55595e');
               if (lift.kind === 'gondola') steel.add(box(1.8, 1.9, 1.6), M(x, y - 4.1, z, 1, 1, 1, dir), '#c0392b');
               else steel.add(box(2.4, .5, .7), M(x, y - 2.7, z, 1, 1, 1, dir), '#2e3d4f');
@@ -102,6 +118,19 @@ export class Cables {
     if (steel.pos.length) {
       const mesh = new THREE.Mesh(releaseAfterUpload(steel.build()), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .7, metalness: .2 }));   // ([alp memory] static)
       mesh.name = 'Lift pylons, stations and power poles'; mesh.castShadow = true; mesh.receiveShadow = true;
+      this.group.add(mesh); meshes.push(mesh);
+    }
+    if (ride?.A.length) {
+      const g = ride.b.build();
+      g.setAttribute('aA', new THREE.Float32BufferAttribute(ride.A, 3)); g.setAttribute('aB', new THREE.Float32BufferAttribute(ride.B, 3)); g.setAttribute('aR', new THREE.Float32BufferAttribute(ride.R, 4));
+      const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .6, metalness: .2 });
+      mat.onBeforeCompile = (sh) => {
+        sh.uniforms.uTime = uniforms.uTime;
+        sh.vertexShader = sh.vertexShader.replace(anchor('#include <common>'), '#include <common>\nattribute vec3 aA;\nattribute vec3 aB;\nattribute vec4 aR;\nuniform float uTime;')
+          .replace(anchor('#include <begin_vertex>'), '#include <begin_vertex>\n{ float tt = fract(aR.x + aR.w * uTime / aR.y); vec3 hang = mix(aA, aB, tt); hang.y -= sin(tt * 3.14159265) * aR.z; transformed += hang; }');
+      };
+      mat.customProgramCacheKey = () => 'lift-carriers';
+      const mesh = new THREE.Mesh(g, mat); mesh.name = 'Lift chairs and cabins (moving)'; mesh.frustumCulled = false; mesh.userData.bake = false;
       this.group.add(mesh); meshes.push(mesh);
     }
     if (wires.length) {

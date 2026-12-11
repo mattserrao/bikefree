@@ -687,7 +687,7 @@ export class CityScene {
       for (const p of ring) { const g = this.landscape.heightAt(p.x, p.z); ground = Math.min(ground, g); top = Math.max(top, g); }
       // On steep ground the tall side shows: measure the height from the uphill corner for small buildings.
       const y0 = ground + b.mh - (b.mh ? 0 : .8), y1 = (b.h < 20 ? Math.max(ground + b.h, top + b.h * .7) : ground + b.h);
-      const palette = KIND_COLORS[b.kind] || KIND_COLORS[2];
+      const palette = this.kindColors?.[b.kind] || KIND_COLORS[b.kind] || KIND_COLORS[2];   // ([maps port, 11 Dec] a map's own: profile.kindColors)
       const seed = hash(b.k * 7919 + 13);
       const base = new THREE.Color(palette[Math.floor(seed * palette.length)]).multiplyScalar(.9 + hash(b.k) * .18);
       this.frontRow?.recolor(b, base);   // [nyc-detail] the park's front row: limestone and brick co-op tones

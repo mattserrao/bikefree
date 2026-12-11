@@ -132,15 +132,41 @@ export async function buildGraphHeroes(world, json) {
   }
   const heroes = buildHeroes(host);
   let landmarks = { count: 0, tick() {} };
-  try { landmarks = buildPghLandmarks(host, json); } catch (err) { console.warn(`PGH landmarks: ${err.message}`); }
+  // [11 Dec, segments on every map] the timed segments' gantries from the map's segments file (routes/cities/<map>-segments.json,
+  // tools/segments/build_segments.mjs): a `segarches` landmark (toolbox/roadside/segment-arches.js) — unless the map's
+  // own heroes place them (Long Valley's lv_segarches)
+  let data = json;
+  if (world.json?.id && !(json.landmarks || []).some((l) => /segarches$/.test(l.model))) {
+    try {
+      const { archesFromSegments, loadSegmentsFile } = await import('./toolbox/roadside/segment-arches.js');
+      const arches = archesFromSegments(await loadSegmentsFile(world.json.id));
+      if (arches.length) data = { ...json, landmarks: [...(json.landmarks || []), { label: 'Segment gantries', model: 'segarches', arches }] };
+    } catch { /* (no segments file, or offline: no gantries) */ }
+  }
+  try { landmarks = buildPghLandmarks(host, data); } catch (err) { console.warn(`PGH landmarks: ${err.message}`); }
+  // [maps port, 11 Dec] profile.roadside: climb signs, village entry signs, trail mile posts (toolbox/roadside/graph-roadside.js)
+  if (world.profile?.roadside && world.qualityKey !== 'low') {
+    try {
+      const R = world.profile.roadside, Gr = await import('./toolbox/roadside/graph-roadside.js'), E = world.G.edges.filter((e) => e.x);
+      const signs = [];
+      if (R.climbs) for (const s of Gr.planClimbSigns(Gr.planClimbs(Gr.chainEdges(E), R.climbs), R.climbs)) signs.push({ roadKind: 'residential', ...s });
+      if (R.villages?.length) signs.push(...Gr.planVillageSigns(E, R.villages.map((v) => ({ ...v, ...proj.toLocal(v.lat, v.lon) }))).map((s) => ({ ...s, roadKind: 'primary' })));
+      if (R.trailMiles) signs.push(...Gr.planTrailMiles(E, R.trailMiles).map((s) => ({ ...s, roadKind: 'path' })));
+      const side = world.profile.dressing === 'city' ? 2.6 : 1.8;
+      host.roadside = Gr.buildGraphRoadside(host, signs, { offsetOf: (s) => (world.widths?.[s.roadKind] || 7) / 2 + (s.roadKind === 'path' ? .9 : side) });
+      host.disposables.add(host.roadside);
+    } catch (err) { console.warn(`roadside signs: ${err.message}`); }
+  }
+  // [11 Dec, the maps port] the moving moments and the soundscape of the other maps (profile.moments, profile.soundscape: toolbox/life/map-life.js)
+  try { host.mapLife = await (await import('./toolbox/life/map-life.js')).graphLife(host, world); } catch (err) { console.warn(`map life: ${err.message}`); }
   // the footprints the heroes stand on (claimed) — for the clash check: a PGH way through one is a conflict
   const claimed = host.buildings.filter((b) => b.hero);
   return {
     claimed,
     group: host.group, heroes, landmarks, host, json,
     addGlows: (list, name) => host.addGlows(list, name),
-    tick(time, dt) { host.uniforms.uTime.value = time; heroes.tick?.(time, dt); host.placed?.tick(world.camera); distanceLods(host.distanceLods, world.camera); if (host.geoLods && (host._lodF = (host._lodF || 0) + 1) % 6 === 0) host.geoLods.update(world.camera, world.renderer); landmarks.tick(time); host.lvLandmarks?.tick(time, dt); },
-    setNight(v) { host.night.value = v; host.windowNight.value = v * 0.45; for (const m of host.nightOnly || []) m.visible = v > 0.01; heroes.setNight?.(v); host.lvLandmarks?.setNight(v); },
+    tick(time, dt) { host.uniforms.uTime.value = time; heroes.tick?.(time, dt); host.placed?.tick(world.camera); distanceLods(host.distanceLods, world.camera); if (host.geoLods && (host._lodF = (host._lodF || 0) + 1) % 6 === 0) host.geoLods.update(world.camera, world.renderer); landmarks.tick(time); host.lvLandmarks?.tick(time, dt); host.mapLife?.tick(time); },
+    setNight(v) { host.night.value = v; host.windowNight.value = v * 0.45; for (const m of host.nightOnly || []) m.visible = v > 0.01; heroes.setNight?.(v); host.lvLandmarks?.setNight(v); host.mapLife?.setNight(v); },
     /** [pass 3] A mid-ride tier switch (GraphWorld.setQuality): the trim sheet drops to the new tier's level at once (Light: released, nothing read; Balanced/High:
      *  Ultra's two sets released; Ultra: fetched), and the landmarks' pillars and ring take the tier's reach. */
     async setQuality(key) {
@@ -150,7 +176,7 @@ export async function buildGraphHeroes(world, json) {
       trimLib ||= await import('./toolbox/materials/lv-trim.js');
       trimHeld = trimLib.setTrimTier(world.renderer, key, trimHeld);
     },
-    dispose() { host.group.removeFromParent(); for (const d of host.disposables) d.dispose?.(); if (trimHeld) trimLib?.releaseTrim(); trimHeld = false; trimLib = null; },
+    dispose() { host.mapLife?.dispose(); host.group.removeFromParent(); for (const d of host.disposables) d.dispose?.(); if (trimHeld) trimLib?.releaseTrim(); trimHeld = false; trimLib = null; },
   };
 }
 

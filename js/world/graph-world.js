@@ -133,13 +133,18 @@ function mistColour(out, A, k) {
 const DESERT_AIR = { cover: .12, dark: .2, apUp: .35, shadeFill: .82, grade: { temperature: .17, contrast: 1.22, saturation: .98, gain: [1.04, 1, .93], highlights: [.6, .53, .44] } };
 const PHOTO_AIR = { haze: 1.2, skyK: .6, apK: .6, mist: 1 / 2600, cover: .74, dark: .42, cloudShadow: 1 };   // ([Long Valley visual pass, 9 Dec] cloudShadow: the post pass's cloud shadows' strength)
 /** [road edges] a stone: a squashed, faceted lump ~0.2 m across, sat a little into the ground (a few kinds by the seed). */
+// ([maps port, 11 Dec] urban.md: "flat-faceted grey boulders … read as paper shards", PGH's Schenley and every NYC path)
+// a rounded stone — the once-subdivided icosahedron, smooth normals, sunk a little — not 20 flat facets
 function stoneGeometry() {
-  const g = new THREE.IcosahedronGeometry(.17, 0), p = g.attributes.position;
-  for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = 1 + .25 * Math.sin(x * 41 + y * 17 + z * 29); p.setXYZ(i, x * k * 1.1, y * .62 * k, z * k * .9); }
-  const f = g.toNonIndexed(); f.computeVertexNormals(); g.dispose(); f.translate(0, .03, 0);
-  return f;
+  const g = new THREE.IcosahedronGeometry(.17, 1), p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = 1 + .18 * Math.sin(x * 41 + y * 17 + z * 29); p.setXYZ(i, x * k * 1.1, y * .55 * k, z * k * .9); }
+  // (smooth: each corner's normal from the stone's centre, the squashed height undone — the duplicated corners agree)
+  const nr = new Float32Array(p.count * 3);
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i) / .55, z = p.getZ(i), l = Math.hypot(x, y, z) || 1; nr.set([x / l, y / l, z / l], i * 3); }
+  g.setAttribute('normal', new THREE.BufferAttribute(nr, 3)); g.translate(0, .015, 0);
+  return g;
 }
-const stoneMaterial = () => litMaterial({ color: 0xffffff, roughness: .92, flatShading: true }, 'default');
+const stoneMaterial = () => litMaterial({ color: 0xffffff, roughness: .95 }, 'default');
 const photoLook = () => typeof location !== 'undefined' && new URLSearchParams(location.search).get('look') === 'photo';
 
 const _v = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
@@ -206,6 +211,26 @@ export function roadHash(edges, widths, cell = 32, kerbM = KERB) {
           const dx = arr[k] - x, dz = arr[k + 1] - z, d = Math.sqrt(dx * dx + dz * dz) - arr[k + 3];
           if (d > reach) continue;
           const c = arr[k + 2] + Math.max(0, d - SHELF) * CUT_EASE;
+          if (c < cap) cap = c;
+        }
+      }
+      return cap;
+    },
+    /**
+     * [maps port, 11 Dec] (profile.blockFlat) The highest a city block's ground may be at (x, z): level with the street for
+     * `shelf` m past its edge, then up at `ease`, and up steeply (`rise`) over the last `fade` m before `reach` — so the
+     * cut meets the ground again inside its reach (Infinity: no street near).
+     */
+    blockCap(x, z, o) {
+      const r = Math.ceil(o.reach / cell), cx = Math.floor(x / cell), cz = Math.floor(z / cell);
+      let cap = Infinity;
+      for (let i = -r; i <= r; i++) for (let j = -r; j <= r; j++) {
+        const arr = grid.get(cellKey(cx + i, cz + j));
+        if (!arr) continue;
+        for (let k = 0; k < arr.length; k += 5) {
+          const dx = arr[k] - x, dz = arr[k + 1] - z, d = Math.sqrt(dx * dx + dz * dz) - arr[k + 3];
+          if (d > o.reach) continue;
+          const c = arr[k + 2] + Math.max(0, d - o.shelf) * o.ease + Math.max(0, d - (o.reach - o.fade)) * o.rise;
           if (c < cap) cap = c;
         }
       }
@@ -451,7 +476,8 @@ export class GraphWorld {
       }
     }
     this._reach();
-    { const sd = this._sandsCfg(); ROAD_SAND.on.value = sd ? 1 : 0; if (sd) ROAD_SAND.box.value.set(...sd.box); }   // ([9 Dec] the desert's gravel and dirt ways: packed sand)
+    { const sd = this._sandsCfg(); ROAD_SAND.on.value = sd || this.profile.roadSand ? 1 : 0; if (sd) ROAD_SAND.box.value.set(...sd.box); else if (this.profile.roadSand) ROAD_SAND.box.value.set(-1e7, -1e7, 1e7, 1e7); }   // ([9 Dec] the desert's gravel and dirt ways: packed sand; [11 Dec] profile.roadSand: map-wide (Out West))
+    ROAD_SAND.noLeaves.value = this.profile.roadSand ? 1 : 0;   // ([11 Dec, map review] no fall leaf litter on a desert map's asphalt either)
     this.mats = {
       road: sideMaterial(this.qualityKey === 'low'),
       paint: this.profile.roads === 'worn' ? wornPaintMaterial() : litMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }, 'paint'),
@@ -983,7 +1009,7 @@ export class GraphWorld {
     if (this.path && !this.roadRiders && this.qualityKey !== 'low' && this.profile.riders !== false && !this.gfx?.noRiders)
       this.roadRiders = new RoadRiders(this, { count: cyclists({ ultra: 8, high: 6, balanced: 4 }[this.qualityKey] ?? 4) });
     this.roadRiders?.tick(dt, this.p, src.speed || 0);
-    if (this.path && !this.roadLife && this.profile.roadLife && this.qualityKey !== 'low' && !this.gfx?.noRiders) { const q = this.profile.roadLife, k = { ultra: 1, high: .75 }[this.qualityKey] ?? .6; this.roadLife = new RoadLife(this, { runners: Math.round(q.runners * k), pedicabs: Math.round(q.pedicabs * k) }); }
+    if (this.path && !this.roadLife && this.profile.roadLife && this.qualityKey !== 'low' && !this.gfx?.noRiders) { const q = this.profile.roadLife, k = { ultra: 1, high: .75 }[this.qualityKey] ?? .6; this.roadLife = new RoadLife(this, { runners: Math.round(q.runners * k), pedicabs: Math.round((q.pedicabs || 0) * k), ...(q.kinds ? { kinds: q.kinds } : {}), ...(q.names ? { names: q.names } : {}) }); }
     // [nyc-alive] the park's life round the drive: carriages, pelotons, Citi Bikes, people on foot, vendors, wildlife (before
     // the runners and pedicabs: they keep behind its right-lane traffic)
     if (this.path && !this.parkLife && this.profile.parkLife && this.qualityKey !== 'low' && !this.gfx?.noRiders) this.parkLife = new ParkLife(this, { ...this.profile.parkLife, scale: { ultra: 1.3, high: 1 }[this.qualityKey] ?? .8 });
@@ -1351,6 +1377,9 @@ export class GraphWorld {
       if (rb.s < 1) h = Math.min(h, want);
       if (rb.s > -0.5) h = Math.max(h, Math.min(want, top + 0.5));   // (a low shore filled to just over the water, no more)
     } else if (h < pool + BED_BELOW && !(this._bankGrid && pool > -1e3 && this.pools.some((p) => p.ring && p.level === pool))) h = Math.min(h, pool - 2.5);
+    // ([maps port, 11 Dec] urban.md: "the Reservoir … a darker, jagged-edged plane cuts across the surface": the raw
+    //  ground standing over the water out in the middle of a pool drawn on its outline, past its banks — kept under it)
+    else if (this._bankGrid && !rb) for (const p of this.pools) if (p.ring && x >= p.x0 && x <= p.x1 && z >= p.z0 && z <= p.z1 && inRing(p.ring, x, z)) { h = Math.min(h, p.level - 2.2); break; }
     // under the canal (CNY, once its water is built): the ground cut down below the water, so the coarse grid's
     // triangles — and the raised towpath's fill — never show through it as green streaks (user, 23 Nov)
     // (the grid's 12.8 m triangles span the water's edge: the ground rises from under the water gently — 12 cm a metre
@@ -1362,6 +1391,24 @@ export class GraphWorld {
       else if (c?.cut) { const o = (x - c.x) * c.nx + (z - c.z) * c.nz, s = Math.max(0, o > 0 ? o - c.w1 : -o - c.w2); if (s < 4) h = Math.min(h, c.y - .3 + s * .6); }
     }
     h = Math.min(h, this.cut.cap(x, z));
+    // [maps port, 11 Dec] (profile.blockFlat — PGH's review: "grassy mounds swell up to first-floor height between the
+    //  sidewalk and the buildings" on Butler Street) the city blocks' ground brought down to their streets: where the land
+    //  round (x, z) is buildings, paving or plazas, a mound over the street's level is cut by up to maxCut m (none where
+    //  the ground stands more than twice that over it: a hillside stays a hillside)
+    const BF = this._blockFlat;
+    if (BF && h > -1e3) {
+      // (the street level and the land's share per 4 m cell, kept: the ground asks for the same spots tile after tile)
+      const ck = cellKey(Math.floor(x / 4), Math.floor(z / 4));
+      let q = BF.cache.get(ck);
+      if (q === undefined) {
+        let n = 0; for (const [dx, dz] of BF.taps) if (BF.codes.has(this.city.landAt(x + dx, z + dz))) n++;
+        q = n ? [this.streetCut.blockCap(x, z, BF), n / BF.taps.length] : null;
+        if (BF.cache.size > 400000) BF.cache.clear();
+        BF.cache.set(ck, q);
+      }
+      const ex = q ? h - q[0] : 0;
+      if (ex > 0 && ex < 2 * BF.maxCut) h -= Math.min(ex, BF.maxCut) * Math.min(1, 2 - ex / BF.maxCut) * q[1];
+    }
     // [ride test 29 Nov] a landmark's ground cut (Out West's tunnel bore: city.js addGroundCut)
     const gcs = this.heroes?.host?.groundCuts;
     if (gcs) for (const q of gcs) {
@@ -1374,6 +1421,28 @@ export class GraphWorld {
     //  plane's rim never hangs over the cut — the deck stands well over the water anyway)
     if (rb && rb.s > -0.5 && rb.s < 2.5) h = Math.max(h, Math.min(rb.p.level + WATER_ABOVE + (rb.s - 1) * 0.45, rb.p.level + WATER_ABOVE + 0.2));
     return h;
+  }
+  /**
+   * [maps port, 11 Dec] profile.blockFlat { reach, shelf, ease, fade, rise, maxCut, codes }: the city blocks' ground
+   * levelled to their streets (_groundH), once the land cover is in — and again in the tiles already built (as _cutCanal).
+   */
+  _flattenBlocks() {
+    const o = this.profile.blockFlat;
+    if (!o || !this.city?.land || this._blockFlat) return;
+    const STREETS = new Set(['primary', 'secondary', 'tertiary', 'residential']);
+    this.streetCut = roadHash(this.G.edges.filter((e) => STREETS.has(e.kind)), this.wOf, 32, KERB);
+    const r = 14;
+    this._blockFlat = { reach: 50, shelf: 14, ease: .08, fade: 16, rise: .6, maxCut: 4, ...o, codes: new Set(o.codes || [0, 4, 6]),
+      taps: [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]], cache: new Map() };
+    this._gridHC?.clear();
+    if (this._tjob?.t.groundRows) { this._tjob.t.groundRows = false; this._tjob = null; }
+    for (const t of this.tiles.values()) {
+      const m = t.groundMesh; if (!m || !t.gridH) continue;
+      const P = m.geometry.attributes.position;
+      for (let k = 0; k < P.count; k++) { const y = this._groundH(P.getX(k), P.getZ(k)); P.setY(k, y); t.gridH[k] = y; }
+      P.needsUpdate = true; m.geometry.computeVertexNormals(); m.geometry.computeBoundingSphere();
+      this.tileBatch?.update(m);
+    }
   }
   /** The canal's built (the landmarks): cut the ground under it, and again in the tiles already built. */
   _cutCanal() {
@@ -1498,6 +1567,7 @@ export class GraphWorld {
         this._nodeWidths();
         return c.loadLand().then(() => {
           if (this.disposed) return;
+          this._flattenBlocks();   // [maps port, 11 Dec] (profile.blockFlat: needs the land cover)
           // [business pass] the roadside businesses OpenStreetMap maps here (tools/fetch_commerce.py): gas stations, fast food,
           // strip malls — not on Light
           if (this.qualityKey !== 'low' && !this.profile.noCommerce) fetch(new URL(`../../routes/cities/${this.json.id}-commerce.json`, import.meta.url)).then((r) => (r.ok ? r.json() : null))
@@ -1558,7 +1628,11 @@ export class GraphWorld {
                 if (c.waterNear(x, z) || this.snowedAt(x, z) || this.volcanicAt(x, z) || dressed(x, z)) return 0;
                 const mtn = r.y > 700, rough = mtn || !['primary', 'secondary'].includes(r.e.kind);
                 so.d = (mtn ? .65 : rough ? .38 : .14) * (1 - .5 * Math.min(1, o / 1.6));
-                const big = rk(x, z, 1) > .9 ? 1.8 + rk(x, z, 2) * 1.6 : 1;
+                // ([maps port] the big ones only on a country road's verge, and not as big: a park path's or a city street's
+                //  edge keeps small stones — the half-metre slabs sat on NYC's and Schenley's path edges)
+                const parky = r.e.kind === 'path' || this.profile.edgeFlush || this.profile.dressing === 'city';
+                const big = !parky && rk(x, z, 1) > .92 ? 1.5 + rk(x, z, 2) * .9 : 1;
+                if (parky && o < .35) return 0;
                 so.h = big * (.7 + .5 * rk(x, z, 3)); so.w = big;
                 const g = .2 + .14 * rk(x, z, 4), wm = (rk(x, z, 5) - .5) * .1; so.tint[0] = g * (1.04 + wm); so.tint[1] = g; so.tint[2] = g * (.88 - wm);   // (grey-brown, linear: lit by a strong sun)
                 return so;

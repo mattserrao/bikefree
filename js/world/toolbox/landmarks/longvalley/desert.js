@@ -37,6 +37,7 @@ import { MeshBuilder, splitGeometryByCell, packGeometry } from '../../core/mesh-
 import { releaseAfterUpload } from '../../core/release.js';   // ([10 Dec, memory pass] the cells are rebuilt from the spec on each load: their CPU copy goes once uploaded)
 import { projectTrimUVs } from '../../materials/lv-trim.js';
 import { loadKits } from '../../city/kit-loader.js';
+import { sandMaterial, devilMaterial, dustDevilGeometry } from '../../landscape/desert-air.js';   // ([11 Dec] the blowing sand and the dust devils, shared with Out West)
 
 const TAU = Math.PI * 2;
 const hash = (k) => { const s = Math.sin(k * 12.9898 + 78.233) * 43758.5453; return s - Math.floor(s); };
@@ -46,43 +47,6 @@ const ROSE = ['#c98466', '#bf785b', '#d19374', '#b56e52'];    // (the tombs' ros
 const DESERT_ROADS = /^(Route des Dunes|Voie des Colonnes|Piste des Caravanes|Montée des Sables|Circuit de l'Oasis)/;
 const PIECE_M = 200, CROWD_LO_M = 130, CROWD_FAR_M = 1600;   // ([10 Dec] full figures to 130 m, as Kerbrume's)
 const FLAG_COLS = [['#c8102e', '#ffffff'], ['#1b2a4a', '#f2c12e'], ['#e8752a', '#1d1d1f'], ['#ffffff', '#2a6fb0']];
-
-/** Sand streaming off the dunes' crests: each point drifts downwind from its crest over its life, sinking a little,
- *  growing and fading. aSeed: x phase, y life (s), z run (m), w size (m); aWind: the wind's unit vector (x, z). */
-function sandMaterial(uTime, wind) {
-  return new THREE.ShaderMaterial({
-    transparent: true, depthWrite: false, fog: true,
-    uniforms: { ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog), uTime, uWind: { value: new THREE.Vector2(wind.x, wind.z) }, uCol: { value: new THREE.Color('#e3c79a') } },
-    vertexShader: /* glsl */`
-      attribute vec4 aSeed; uniform float uTime; uniform vec2 uWind; varying float vA; varying float vS;
-      #include <fog_pars_vertex>
-      #include <logdepthbuf_pars_vertex>
-      void main() {
-        float t = fract(uTime / aSeed.y + aSeed.x);
-        float gust = .75 + .25 * sin(uTime * .31 + aSeed.x * 20.);
-        vec3 p = position + vec3(uWind.x, 0., uWind.y) * t * aSeed.z * gust + vec3(0., -t * 1.4 + sin(t * 3.1416) * 1.1, 0.);
-        p.xz += vec2(-uWind.y, uWind.x) * sin(aSeed.x * 50. + t * 4.) * 1.4;
-        vec4 mvPosition = modelViewMatrix * vec4(p, 1.);
-        gl_Position = projectionMatrix * mvPosition;
-        #include <logdepthbuf_vertex>
-        float d = -mvPosition.z;
-        gl_PointSize = aSeed.w * (.6 + 1.8 * t) * 600. / max(d, 1.);
-        vA = smoothstep(0., .15, t) * (1. - smoothstep(.4, 1., t)) * .42 * (1. - smoothstep(380., 650., d)); vS = aSeed.x;
-        #include <fog_vertex>
-      }`,
-    fragmentShader: /* glsl */`
-      uniform vec3 uCol; varying float vA; varying float vS;
-      #include <fog_pars_fragment>
-      #include <logdepthbuf_pars_fragment>
-      void main() {
-        #include <logdepthbuf_fragment>
-        vec2 q = gl_PointCoord * 2. - 1.; float r = dot(q, q); if (r > 1.) discard;
-        float a = vA * (1. - r) * (1. - r) * (.7 + .3 * sin(q.x * 6. + vS * 30.));
-        gl_FragColor = vec4(uCol * (.92 + .08 * q.y), a);
-        #include <fog_fragment>
-      }`,
-  });
-}
 
 /** Sea fog: a soft sheet at a height, its edges and holes by noise drifting in from the sea; the thicker the lower. */
 /** ([10 Dec, desert pass 3] the camp fire's smoke) Points rising from the fire, drifting downwind, growing and fading. */
@@ -148,44 +112,6 @@ function birdMaterial(uTime) {
       void main() {
         #include <logdepthbuf_fragment>
         gl_FragColor = vec4(uCol, 1.);
-        #include <fog_fragment>
-      }`,
-  });
-}
-
-/** ([10 Dec, desert pass 3] the dust devils) A tall open cone of swirling dust, wandering slowly about its spot (aC), a
- *  few hundred metres high, fading in and out over its life. */
-function devilMaterial(uTime) {
-  return new THREE.ShaderMaterial({
-    transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: true,
-    uniforms: { ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog), uTime },
-    vertexShader: /* glsl */`
-      attribute vec4 aC; uniform float uTime; varying vec2 vUv; varying float vLife;
-      #include <fog_pars_vertex>
-      #include <logdepthbuf_pars_vertex>
-      void main() {
-        vUv = uv;
-        float t = uTime * .02 + aC.w;
-        vec3 c = aC.xyz + vec3(sin(t * 1.3) * 160. + sin(t * 3.1) * 40., 0., cos(t * .9) * 160. + sin(t * 2.3) * 40.);
-        float sway = uv.y * uv.y * 18.;
-        vec3 p = position + vec3(sin(uTime * .4 + aC.w * 5.) * sway, 0., cos(uTime * .33 + aC.w * 3.) * sway);
-        vLife = smoothstep(0., .15, fract(t * .35)) * (1. - smoothstep(.6, .9, fract(t * .35)));
-        vec4 mvPosition = viewMatrix * vec4(c + p, 1.);
-        gl_Position = projectionMatrix * mvPosition;
-        #include <logdepthbuf_vertex>
-        #include <fog_vertex>
-      }`,
-    fragmentShader: /* glsl */`
-      uniform float uTime; varying vec2 vUv; varying float vLife;
-      #include <fog_pars_fragment>
-      #include <logdepthbuf_pars_fragment>
-      ${HASH_GLSL}
-      void main() {
-        #include <logdepthbuf_fragment>
-        vec2 q = vec2(vUv.x * 6. + vUv.y * 3. - uTime * .9, vUv.y * 9. - uTime * .6);
-        float n = vn2(q) * .6 + vn2(q * 2.3 + 4.) * .4;
-        float a = smoothstep(.3, .8, n) * smoothstep(0., .1, vUv.y) * (1. - smoothstep(.3, 1., vUv.y)) * .32 * vLife;
-        gl_FragColor = vec4(vec3(.74, .62, .46), a);
         #include <fog_fragment>
       }`,
   });
@@ -973,13 +899,8 @@ export function desertModels(ctx) {
         const m = new THREE.Mesh(own(g), own(birdMaterial(uTime))); m.name = 'Desert birds'; m.frustumCulled = false; G.add(m); tris['birds'] = n / 3;
       }
       if (devils.length) {
-        const cone = new THREE.CylinderGeometry(48, 7, 200, 18, 6, true); cone.translate(0, 100, 0);
-        const parts = devils.map((d) => { const c = cone.clone(); const a = new Float32Array(c.attributes.position.count * 4); for (let i = 0; i < a.length; i += 4) a.set(d, i); c.setAttribute('aC', new THREE.BufferAttribute(a, 4)); return c; });
-        let P = [], U = [], A = [], I = [], base = 0;
-        for (const c of parts) { P.push(...c.attributes.position.array); U.push(...c.attributes.uv.array); A.push(...c.attributes.aC.array); I.push(...Array.from(c.index.array, (x) => x + base)); base += c.attributes.position.count; c.dispose(); }
-        cone.dispose();
-        const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setAttribute('aC', new THREE.Float32BufferAttribute(A, 4)); g.setIndex(I);
-        const m = new THREE.Mesh(own(g), own(devilMaterial(uTime))); m.name = 'Dust devils'; m.frustumCulled = false; m.renderOrder = 4; G.add(m); tris['dust devils'] = I.length / 3;
+        const g = dustDevilGeometry(devils);
+        const m = new THREE.Mesh(own(g), own(devilMaterial(uTime))); m.name = 'Dust devils'; m.frustumCulled = false; m.renderOrder = 4; G.add(m); tris['dust devils'] = g.index.count / 3;
       }
       if (smokeSrc.length) {
         const g = new THREE.BufferGeometry(), P = new Float32Array(smokeSrc.length * 3), A = new Float32Array(smokeSrc.length * 2);

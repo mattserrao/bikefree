@@ -40,10 +40,12 @@ export const PROFILE_PRESETS = {
     // Kanab's old town (user, 26 Nov): a third of its houses the pioneer type; two storeys at most unless named; false fronts
     farTerrain: true, classifyHomes: 'town-core', townCore: { lat: 37.0475, lon: -112.5266, r: 650, share: .35 }, maxBuildingM: 10.5, falseFronts: true,
     // ([ride test 29 Nov] "fewer leafy trees": the town's and the fields' broadleaves mostly juniper and pinyon now)
-    treeMix: { woods: [['juniper', 60], ['pinyon', 40]], wet: [['cottonwood', 1]], hedge: [['juniper', 85], ['cottonwood', 15]],
+    // ([11 Dec, map review] no broadleaf crowns out on the dry benches: the hedgerows' and the pastures' cottonwoods are pinyon —
+    //  the cottonwoods keep to the washes (wet, riparian) and the town's yards and streets)
+    treeMix: { woods: [['juniper', 60], ['pinyon', 40]], wet: [['cottonwood', 1]], hedge: [['juniper', 85], ['pinyon', 15]],
       // (town, user 26 Nov: cottonwood, Arizona ash, Russian olive, juniper; plants plan 27 Nov: Siberian elm, poplars)
       yard: [['cottonwood', 12], ['aash', 8], ['rolive', 12], ['selm', 6], ['juniper', 40], ['pinyon', 22]], street: [['cottonwood', 25], ['aash', 25], ['selm', 15], ['rolive', 15], ['juniper', 20]],
-      pasture: [['juniper', 88], ['cottonwood', 12]],
+      pasture: [['juniper', 80], ['pinyon', 20]],
       orn: [['rolive', 30], ['juniper', 30], ['poplar', 30], ['pinyon', 10]], arbor: [['poplar', 1]], osm: [['cottonwood', 50], ['aash', 50]],
       // [plants phase 4] the desert's communities (graph-city.js DESERT_COMMUNITIES): the creek's thicket, the upper
       // benches with oak and mahogany, the plateau's ponderosa, and the dead

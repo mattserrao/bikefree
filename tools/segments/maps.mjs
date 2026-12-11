@@ -1,0 +1,303 @@
+// Each map's timed segments and achievements (tools/segments/build_segments.mjs; 11 Dec 2026, map review): the climbs and
+// sprints by road name (graph maps) or by outbound metres (scene routes), checked against the map's own heights by the
+// generator (a climb that doesn't climb is dropped, with its reason), and the achievements from the map's own landmark data.
+//
+// Graph climb:  { name, roads: [regex…], near?: [lat, lon], radiusM?, foot?: [lat, lon] (which climb on the road: the one
+//                 whose foot is nearest), minGain?, minAvg? }
+// Graph sprint: { name, roads, lengthM, near?, radiusM? }   (the flattest, straightest window of that length on the road)
+// Scene climb:  { name, fromM, toM, slackM? }   (outbound metres, rough: the foot and the top are found within slackM;
+//                 fromM > toM: climbed on the way back)
+// Scene sprint: { name, a, b, lengthM } | { name, near: [lat, lon], spanM, lengthM }
+// Achievements: achievements(ctx) → [{ id, name, description, icon, criteria }], ctx.sets filled with the visit points.
+
+const US = { kom: 'KOM', summit: 'SUMMIT', sprint: 'SPRINT', finish: 'FINISH' };
+const FR = { kom: 'KOM', summit: 'SOMMET', sprint: 'SPRINT', finish: 'ARRIVÉE' };
+const DE = { kom: 'KOM', summit: 'GIPFEL', sprint: 'SPRINT', finish: 'ZIEL' };
+
+/** The achievements every map gets: segments (first KOM, all KOMs, all sprints) and distance (one ride, in total). */
+export function standardAchievements(ctx, { name, ride = 40, total = [100, 500], firstKom = 'First climb', allKoms = null, allSprints = null }) {
+  const out = [];
+  const climbs = ctx.segments.filter((s) => s.kind === 'climb'), sprints = ctx.segments.filter((s) => s.kind === 'sprint');
+  if (climbs.length) out.push({ id: 'first-kom', name: firstKom, description: `Complete any timed climb in ${name}`, icon: 'kom', criteria: { type: 'segments', kind: 'climb', count: 1 } });
+  if (climbs.length > 1) out.push({ id: 'all-koms', name: allKoms || `King of ${name}`, description: `Complete every timed climb in ${name} (${climbs.length})`, icon: 'kom', criteria: { type: 'segments', kind: 'climb', all: true } });
+  if (sprints.length > 1) out.push({ id: 'all-sprints', name: allSprints || 'Sprinter', description: `Complete every sprint in ${name} (${sprints.length})`, icon: 'sprint', criteria: { type: 'segments', kind: 'sprint', all: true } });
+  else if (sprints.length === 1) out.push({ id: 'sprint', name: allSprints || 'Sprinter', description: `Complete the ${sprints[0].name}${/TT$|trial/i.test(sprints[0].name) ? '' : ' sprint'}`, icon: 'sprint', criteria: { type: 'segments', ids: [sprints[0].id] } });
+  out.push({ id: `ride-${ride}`, name: 'Big day out', description: `Ride ${ride} km in ${name} in one ride`, icon: 'distance', criteria: { type: 'distance', km: ride, scope: 'ride' } });
+  for (const km of total) out.push({ id: `total-${km}`, name: km >= 500 ? 'Regular' : `${km} km`, description: `Ride ${km} km in ${name}`, icon: 'distance', criteria: { type: 'distance', km, scope: 'total' } });
+  return out;
+}
+
+const visit = (...sets) => ({ type: 'visit', sets });
+const visitAny = (...sets) => ({ type: 'visit', sets, any: true });
+const seg = (ctx, name) => { const s = ctx.segments.find((x) => x.name === name); return s ? { type: 'segments', ids: [s.id] } : null; };
+
+export const MAPS = {
+  // ---------- Graph maps ----------
+  pgh: {
+    kind: 'graph', name: 'Pittsburgh', banner: US,
+    climbs: [
+      { name: 'Brosville Street', roads: ['^(South )?Brosville Street$'] },
+      { name: 'Greenleaf Street', roads: ['^Greenleaf Street$'] },
+      { name: 'Dagmar Avenue', roads: ['^Dagmar Avenue$'] },
+      { name: 'Pioneer Avenue', roads: ['^Pioneer Avenue$'] },
+      { name: 'Crane Avenue', roads: ['^Crane Avenue$'] },
+      { name: 'P J McArdle Roadway', sub: 'Mount Washington', roads: ['^P J McArdle Roadway$'] },
+      { name: 'South 18th Street', sub: 'South Side Slopes', roads: ['^South 18th Street$'] },
+      { name: 'East Sycamore Street', roads: ['^East Sycamore Street$'] },
+    ],
+    sprints: [
+      { name: 'Eliza Furnace Trail', roads: ['^Eliza Furnace Trail$'], lengthM: 1000 },
+      { name: 'North Shore Trail', roads: ['^North Shore Trail$'], lengthM: 1000 },
+    ],
+    achievements(ctx) {
+      const A = [], { sets } = ctx;
+      // the bridges a rider can ride over (a ridden deck of the graph within 30 m of the span's middle)
+      sets.bridges = ctx.bridgePoints();
+      const n = sets.bridges.length;
+      if (n) A.push({ id: 'bridges', name: 'City of Bridges', description: `Ride over all ${n} of Pittsburgh's rideable river and valley bridges`, icon: 'bridge', criteria: visit('bridges') });
+      // the three rivers: a bridge (or the trail) on each
+      const RIVERS = { allegheny: /Clemente|Warhol|Carson|Duquesne|Veterans|McCullough|31st|30th|40th|Fleming|Highland Park|Fort Wayne|33rd|Brilliant/, monongahela: /Fort Pitt|Smithfield|Panhandle|Liberty|10th|Birmingham|Hot Metal|Glenwood|Homestead/, ohio: /West End/ };
+      for (const [river, re] of Object.entries(RIVERS)) sets[`river-${river}`] = sets.bridges.filter((b) => re.test(b.name));
+      if (!sets['river-ohio'].length) sets['river-ohio'] = ctx.roadPoints([[40.4462, -80.0175], [40.4497, -80.0236]], 'Ohio riverfront', 60);
+      if (Object.keys(RIVERS).every((r) => sets[`river-${r}`].length)) A.push({ id: 'three-rivers', name: 'Three Rivers', description: 'Cross the Allegheny, the Monongahela and the Ohio', icon: 'river', criteria: visitAny('river-allegheny', 'river-monongahela', 'river-ohio') });
+      else for (const r of Object.keys(RIVERS)) delete sets[`river-${r}`];
+      // the inclines' upper stations (the top of each hill: the higher end)
+      sets.inclines = ctx.heroes.inclines.map((inc) => ctx.topOf(inc.name, inc.path)).filter(Boolean);
+      if (sets.inclines.length === 2) A.push({ id: 'inclines', name: 'Up the Inclines', description: 'Ride up to the tops of both inclines on Mount Washington', icon: 'landmark', criteria: visit('inclines') });
+      // Grandview Avenue's overlooks
+      sets.grandview = ctx.heroes.overlooks.map((o, k) => ctx.landmark(`overlook-${k + 1}`, o.name || `Grandview overlook ${k + 1}`, o.p, { pad: 50, maxRoad: 120 })).filter(Boolean);
+      if (sets.grandview.length >= 3) A.push({ id: 'grandview', name: 'Grandview', description: `Pass every overlook on Grandview Avenue (${sets.grandview.length})`, icon: 'view', criteria: visit('grandview') });
+      // the stadiums
+      sets.stadiums = ctx.heroes.stadiums.map((s) => ctx.landmark(`stadium-${ctx.slug(s.name)}`, s.name, ctx.centroid(s.ring), { pad: 120 })).filter(Boolean);
+      if (sets.stadiums.length === 2) A.push({ id: 'stadiums', name: 'Game Day', description: 'Ride past PNC Park and Acrisure Stadium', icon: 'landmark', criteria: visit('stadiums') });
+      const c = seg(ctx, 'Brosville Street'); if (c) A.push({ id: 'brosville', name: 'Dirty Dozen', description: 'Climb Brosville Street, the steepest timed climb in the city', icon: 'kom', criteria: c });
+      return [...A, ...standardAchievements(ctx, { name: 'Pittsburgh', ride: 40, allKoms: 'King of the Hills' })];
+    },
+  },
+
+  cny: {
+    kind: 'graph', name: 'Camillus', banner: US,
+    climbs: [
+      { name: 'Devoe Road', roads: ['^Devoe Road$'] },
+      { name: 'Munro Road', roads: ['^Munro Road$'] },
+      { name: 'Scenic Drive', roads: ['^Scenic Drive$'] },
+      { name: 'Howlett Hill Road', roads: ['^Howlett Hill Road$'] },
+      { name: 'Camillus Forest climb', sub: 'Trail #6', roads: ['^Camillus Forest Trail #6$'] },
+    ],
+    sprints: [{ name: 'Erie Canal TT', sub: 'Time trial', roads: ['^Erie Canalway Trail$'], lengthM: 5000 }],
+    achievements(ctx) {
+      const A = [], { sets } = ctx;
+      const L = Object.fromEntries(ctx.heroes.landmarks.filter((l) => l.center).map((l) => [l.label, l]));
+      for (const [sid, label, desc] of [['aqueduct', 'Nine Mile Creek Aqueduct', 'Ride the towpath over the Nine Mile Creek Aqueduct'], ['sims-store', "Sims' Store Museum", "Stop by Sims' Store on the canal"],
+        ['octagon', 'Wilcox Octagon House', 'Ride past the Wilcox Octagon House']]) {
+        const p = L[label] && ctx.landmark(sid, label, L[label].center, { pad: 70 });
+        if (p) { sets[sid] = [p]; A.push({ id: sid, name: label, description: desc, icon: 'landmark', criteria: visit(sid) }); }
+      }
+      // every towpath mile: a point each mile along the Erie Canalway Trail
+      sets.towpath = ctx.milePoints(['^Erie Canalway Trail$'], 'Towpath mile', 1609.344);
+      if (sets.towpath.length >= 3) A.push({ id: 'towpath', name: 'Towpath Miler', description: `Ride every mile of the Erie Canal towpath (${sets.towpath.length} markers)`, icon: 'river', criteria: visit('towpath') });
+      sets.villages = ctx.areaLabels({ maxRank: 1 });
+      if (sets.villages.length >= 2) A.push({ id: 'villages', name: 'Town and Country', description: `Ride through ${sets.villages.map((v) => v.name).join(', ')}`, icon: 'map', criteria: visit('villages') });
+      return [...A, ...standardAchievements(ctx, { name: 'Camillus', ride: 40 })];
+    },
+  },
+
+  skan: {
+    kind: 'graph', name: 'Skaneateles', banner: US,
+    climbs: [
+      { name: 'Glen Haven Road', sub: 'out of the south end', roads: ['^Glen Haven Road$'], foot: [42.758, -76.2667] },
+      { name: 'Moon Hill Road', sub: 'above Otisco', roads: ['^Moon Hill Road$', '^Sawmill Road$'] },
+      { name: 'Stanton Road', roads: ['^Stanton Road$'] },
+      { name: 'Willow Hill Road', sub: 'Spafford', roads: ['^Willow Hill Road$'] },
+      { name: 'Cherry Valley Turnpike', roads: ['^Cherry Valley Turnpike$'] },
+      { name: 'Old Seneca Turnpike', sub: 'out of Marcellus', roads: ['^Old Seneca Turnpike$'] },
+      { name: 'Seal Road', sub: 'Bishop Hill', roads: ['^Seal Road$'] },
+    ],
+    sprints: [{ name: 'Genesee Street', sub: 'into Skaneateles', roads: ['^(East |West )?Genesee Street$'], lengthM: 600 }],
+    achievements(ctx) {
+      const A = [], { sets } = ctx;
+      const L = Object.fromEntries(ctx.heroes.landmarks.filter((l) => l.center).map((l) => [l.label, l]));
+      for (const [sid, label, desc] of [['clift-park', 'Clift Park gazebo', 'Ride down to the lakefront at Clift Park'], ['sherwood', 'Sherwood Inn', 'Ride past the Sherwood Inn on the lakefront'],
+        ['crown-mill', 'Crown Mill, Marcellus Falls', 'Find the Crown Mill at Marcellus Falls']]) {
+        const p = L[label] && ctx.landmark(sid, label, L[label].center, { pad: 80 });
+        if (p) { sets[sid] = [p]; A.push({ id: sid, name: label.replace(/,.*| gazebo$/, ''), description: desc, icon: 'landmark', criteria: visit(sid) }); }
+      }
+      // the churches (the map's hero churches, each on its OSM footprint)
+      sets.churches = ctx.heroes.heroes.filter((h) => Number.isFinite(h.lat)).map((h) => ctx.landmark(`church-${ctx.slug(h.name)}`, h.name, [h.lat, h.lon], { pad: 80 })).filter(Boolean);
+      if (sets.churches.length >= 4) A.push({ id: 'churches', name: 'Steeple Chaser', description: `Ride past all ${sets.churches.length} village churches`, icon: 'chapel', criteria: visit('churches') });
+      // both lakes: the shore road nearest each lake's label
+      sets.lakes = ctx.areaLabels({ match: /Lake$/, pad: 400, maxRoad: 3000 });
+      if (sets.lakes.length === 2) A.push({ id: 'two-lakes', name: 'Two Lakes', description: 'Ride beside both Skaneateles Lake and Otisco Lake', icon: 'river', criteria: visit('lakes') });
+      sets.villages = (ctx.heroes.villages || []).map((v) => ctx.landmark(`village-${ctx.slug(v.name)}`, v.name, v.center, { pad: 150 })).filter(Boolean);
+      if (sets.villages.length >= 2) A.push({ id: 'villages', name: 'Main Street', description: 'Ride through the villages of Skaneateles and Marcellus', icon: 'map', criteria: visit('villages') });
+      const c = seg(ctx, 'Glen Haven Road'); if (c) A.push({ id: 'glen-haven', name: 'Glen Haven', description: 'Climb Glen Haven Road from the south end of the lake', icon: 'kom', criteria: c });
+      return [...A, ...standardAchievements(ctx, { name: 'Skaneateles', ride: 60, allKoms: 'Finger Lakes Climber' })];
+    },
+  },
+
+  nyc: {
+    kind: 'graph', name: 'Central Park', banner: US,
+    climbs: [
+      { name: 'Harlem Hill', sub: 'West Drive', roads: ['Drive$'], near: [40.7975, -73.9555], radiusM: 450, foot: [40.7977, -73.9543], minGain: 15, minAvg: 2 },
+      { name: 'Cat Hill', sub: 'East Drive', roads: ['^East Drive$'], near: [40.7765, -73.9670], radiusM: 450, foot: [40.7748, -73.9686], minGain: 8, minAvg: 1.5 },
+    ],
+    sprints: [{ name: 'West Drive', sub: 'the Sheep Meadow straight', roads: ['^West Drive$'], near: [40.7735, -73.9775], radiusM: 700, lengthM: 400 }],
+    achievements(ctx) {
+      const A = [], { sets } = ctx;
+      // the park's own landmarks within reach of its drives and paths (not the skyline)
+      const SKIP = /Tower|Street|One57|Plaza$|Essex|Trump|Deutsche|General Motors|Sherry|Pierre|Solow|Dakota|San Remo|Beresford|El Dorado|Guggenheim|Metropolitan Museum|Reservoir$|Sheep Meadow|Great Lawn/;
+      sets.landmarks = ctx.heroes.landmarks.filter((l) => l.center && !SKIP.test(l.label)).map((l) => ctx.landmark(ctx.slug(l.label), l.label, l.center, { pad: 60, maxRoad: 150 })).filter(Boolean);
+      if (sets.landmarks.length >= 5) A.push({ id: 'landmarks', name: 'Park Explorer', description: `Visit all ${sets.landmarks.length} of Central Park's landmarks`, icon: 'landmark', criteria: visit('landmarks') });
+      for (const [sid, label] of [['bethesda', 'Bethesda Terrace & Fountain'], ['belvedere', 'Belvedere Castle'], ['bow-bridge', 'Bow Bridge']]) {
+        const p = sets.landmarks.find((x) => x.name === label);
+        if (p) { sets[sid] = [p]; A.push({ id: sid, name: label.replace(/ &.*/, ''), description: `Ride to ${label}`, icon: 'landmark', criteria: visit(sid) }); }
+      }
+      // the loop: the park's four corners
+      const corners = [['Columbus Monument', 'Columbus Circle'], ['Pulitzer Fountain', 'Grand Army Plaza'], ["Engineers' Gate", "Engineers' Gate"], ['Blockhouse No. 1', 'Harlem Hill']];
+      sets.loop = corners.map(([label, name]) => { const l = ctx.heroes.landmarks.find((x) => x.label === label); return l && ctx.landmark(`corner-${ctx.slug(name)}`, name, l.center, { pad: 80, maxRoad: 250 }); }).filter(Boolean);
+      if (sets.loop.length === 4) A.push({ id: 'loop', name: 'The Full Loop', description: 'Ride to all four corners of Central Park', icon: 'map', criteria: visit('loop') });
+      return [...A, ...standardAchievements(ctx, { name: 'Central Park', ride: 30, total: [100, 500], allKoms: 'Both Hills' })];
+    },
+  },
+
+  outwest: {
+    kind: 'graph', name: 'Kanab', banner: US,
+    climbs: [
+      { name: 'US 89 Canyon', sub: 'from Kanab to Hoodoo Rim', roads: ['^US 89$'], foot: [37.0533, -112.5350] },
+      { name: 'US 89 from the Tunnel', sub: 'to Hoodoo Rim', roads: ['^US 89$'], foot: [37.1618, -112.6219] },
+      { name: 'Hancock Road', sub: 'to the Arch Garden bench', roads: ['^Hancock Road$'], foot: [37.1098, -112.5580] },
+      { name: 'BLM 48', sub: 'above the tunnel', roads: ['^BLM 48$'] },
+      { name: 'Sand Spring Road', roads: ['^Sand Spring Road$'] },
+      { name: 'Cliffs Trail', roads: ['^Cliffs Trail$'] },
+    ],
+    sprints: [
+      { name: 'Kanab Main Street', roads: ['^Main Street$'], near: [37.0475, -112.5263], radiusM: 1500, lengthM: 600 },
+      { name: 'US 89 East Flat', roads: ['^US 89$'], near: [37.03, -112.48], radiusM: 6000, lengthM: 1500 },
+    ],
+    achievements(ctx) {
+      const A = [], { sets } = ctx;
+      const heroes = ctx.heroes.landmarks.filter((l) => l.center);
+      for (const l of heroes) {
+        const sid = ctx.slug(l.label), p = ctx.landmark(sid, l.label, l.center, { pad: 90, maxRoad: 900 });
+        if (!p) continue;
+        sets[sid] = [p];
+        A.push({ id: sid, name: l.label, description: l.model === 'ow_tunnel' ? 'Ride through the Kanab Creek Tunnel' : `Ride to ${l.label}`, icon: 'landmark', criteria: visit(sid) });
+      }
+      const all = heroes.map((l) => ctx.slug(l.label)).filter((s) => sets[s]);
+      if (all.length >= 3) A.push({ id: 'all-sights', name: 'Grand Circle', description: `Visit all ${all.length} sights of the Kanab country`, icon: 'map', criteria: visit(...all) });
+      return [...A, ...standardAchievements(ctx, { name: 'Kanab', ride: 50, allKoms: 'Canyon King' })];
+    },
+  },
+
+  // ---------- Scene routes ----------
+  alpedhuez: {
+    kind: 'scene', name: "Alpe d'Huez", banner: FR,
+    climbs: [
+      { name: 'Col Bayard', fromM: 0, toM: 5061, slackM: 200 },
+      { name: 'Col du Noyer', fromM: 17000, toM: 24901, slackM: 400 },
+      { name: "Col d'Ornon", fromM: 89500, toM: 98593, slackM: 600 },
+      { name: "Alpe d'Huez", sub: '21 virages', fromM: 113600, toM: 126940, slackM: 300 },
+    ],
+    sprints: [{ name: "Sprint du Bourg-d'Oisans", sub: 'Sprint', a: 109800, b: 113500, lengthM: 1000 }],
+    achievements(ctx) {
+      const A = [], { sets } = ctx, sc = ctx.scene;
+      const bends = (sc.boards || []).filter((b) => b.kind === 'bend').sort((a, b) => b.number - a.number);
+      sets.virages = bends.map((b) => ctx.atPoint(`virage-${b.number}`, `Virage ${b.number}${b.title ? ` · ${b.title.replace(/^Virage (de la |du |des |de l’|de )?/, '')}` : ''}`, b.atM, 45));
+      if (sets.virages.length) A.push({ id: 'virages', name: 'Les 21 Virages', description: `Ride round all ${sets.virages.length} numbered hairpins of the Alpe`, icon: 'kom', criteria: visit('virages') });
+      const dutch = bends.find((b) => b.number === 7);
+      if (dutch) { sets['dutch-corner'] = [ctx.atPoint('dutch-corner', 'Dutch Corner', dutch.atM, 45)]; A.push({ id: 'dutch-corner', name: 'Dutch Corner', description: 'Ride through the orange wall at virage 7', icon: 'landmark', criteria: visit('dutch-corner') }); }
+      sets.cols = (sc.boards || []).filter((b) => b.kind === 'col').map((b) => ctx.atPoint(ctx.slug(b.title), b.title, b.atM, 60));
+      if (sets.cols.length === 3) A.push({ id: 'three-cols', name: 'Trois Cols', description: 'Reach the tops of the Col Bayard, the Col du Noyer and the Col d’Ornon', icon: 'kom', criteria: visit('cols') });
+      const alpe = seg(ctx, "Alpe d'Huez"); if (alpe) A.push({ id: 'alpe', name: "L'Alpe", description: "Climb Alpe d'Huez from Le Bourg-d'Oisans to the finish", icon: 'kom', criteria: alpe });
+      const fin = sc.raceDay?.finishM; if (fin) { sets.finish = [ctx.atPoint('finish', "Alpe d'Huez finish", Math.min(fin, ctx.outM - 5), 40)]; A.push({ id: 'stage', name: 'Stage Finisher', description: "Ride stage 19 to the finish line at Alpe d'Huez", icon: 'distance', criteria: visit('finish') }); }
+      return [...A, ...standardAchievements(ctx, { name: "the Alpe d'Huez stage", ride: 60, total: [127, 500], firstKom: 'Premier col', allKoms: 'Roi de la Montagne' })];
+    },
+  },
+
+  goingtothesun: {
+    kind: 'scene', name: 'Going-to-the-Sun Road', banner: US,
+    climbs: [
+      { name: 'Logan Pass (west)', sub: 'from Avalanche Creek', fromM: 22320, toM: 47330, slackM: 150 },
+      { name: 'Logan Pass (east)', sub: 'from Rising Sun', fromM: 66400, toM: 47330, slackM: 150 },
+    ],
+    sprints: [{ name: 'Lake McDonald', sub: 'Time trial', a: 1000, b: 13000, lengthM: 3000 }],
+    achievements(ctx) {
+      const A = [], { sets } = ctx, sc = ctx.scene;
+      const wall = (sc.mountainRoad?.waterfalls || []).find((w) => w.name === 'Weeping Wall');
+      if (wall) { sets['weeping-wall'] = [ctx.atPoint('weeping-wall', 'Weeping Wall', (wall.fromM + wall.toM) / 2, 60)]; A.push({ id: 'weeping-wall', name: 'Weeping Wall', description: 'Ride under the Weeping Wall', icon: 'river', criteria: visit('weeping-wall') }); }
+      const pass = ctx.stop('Logan Pass');
+      if (pass) { sets['logan-pass'] = [ctx.atPoint('logan-pass', 'Logan Pass', pass.atM, 80)]; A.push({ id: 'logan-pass', name: 'Continental Divide', description: 'Reach Logan Pass on the Continental Divide', icon: 'kom', criteria: visit('logan-pass') }); }
+      sets.tunnels = (sc.mountainRoad?.tunnels || []).map((t) => ctx.atPoint(ctx.slug(t.name), t.name, (t.fromM + t.toM) / 2, 40));
+      if (sets.tunnels.length >= 2) A.push({ id: 'tunnels', name: 'Both Tunnels', description: 'Ride through the West Side and East Side tunnels', icon: 'landmark', criteria: visit('tunnels') });
+      const arches = (sc.bridges || []).find((b) => /Triple Arches/.test(b.name || ''));
+      if (arches) { sets['triple-arches'] = [ctx.atPoint('triple-arches', 'Triple Arches', arches.fromM + 30, 50)]; A.push({ id: 'triple-arches', name: 'Triple Arches', description: 'Cross the Triple Arches below the Garden Wall', icon: 'bridge', criteria: visit('triple-arches') }); }
+      const sm = ctx.stop('St. Mary');
+      if (sm) { sets['st-mary'] = [ctx.atPoint('st-mary', 'St. Mary', Math.min(sm.atM, ctx.outM - 20), 120)]; A.push({ id: 'crossing', name: 'Sun Road Crossing', description: 'Ride the whole road from Apgar to St. Mary', icon: 'distance', criteria: visit('st-mary') }); }
+      const both = ['Logan Pass (west)', 'Logan Pass (east)'].map((n) => ctx.segments.find((s) => s.name === n)?.id).filter(Boolean);
+      if (both.length === 2) A.push({ id: 'logan-both', name: 'Both Sides of the Divide', description: 'Climb Logan Pass from the west and from the east', icon: 'kom', criteria: { type: 'segments', ids: both } });
+      return [...A, ...standardAchievements(ctx, { name: 'Glacier', ride: 75, total: [150, 500], allKoms: null })].filter((a) => a.id !== 'all-koms');
+    },
+  },
+
+  bigsur: {
+    kind: 'scene', name: 'Big Sur', banner: US,
+    climbs: [
+      { name: 'Hurricane Point (south)', sub: 'from Bixby Bridge', fromM: 15900, toM: 17450, slackM: 150 },
+      { name: 'Hurricane Point (north)', sub: 'from the Little Sur', fromM: 21000, toM: 17450, slackM: 200 },
+    ],
+    sprints: [],
+    achievements(ctx) {
+      const A = [], { sets } = ctx, sc = ctx.scene;
+      const bixby = (sc.bridges || []).find((b) => /Bixby/.test(b.name || ''));
+      if (bixby) { sets.bixby = [ctx.atPoint('bixby', 'Bixby Creek Bridge', bixby.fromM + 100, 40)]; A.push({ id: 'bixby', name: 'Bixby Bridge', description: 'Ride across Bixby Creek Bridge', icon: 'bridge', criteria: visit('bixby') }); }
+      sets.bridges = (sc.bridges || []).filter((b) => b.name).map((b) => ctx.atPoint(ctx.slug(b.name), b.name, b.fromM + 30, 50));
+      if (sets.bridges.length >= 3) A.push({ id: 'bridges', name: 'Highway 1 Bridges', description: `Cross all ${sets.bridges.length} named bridges on the coast road`, icon: 'bridge', criteria: visit('bridges') });
+      const hp = ctx.stop('Hurricane Point');
+      if (hp) { sets['hurricane-point'] = [ctx.atPoint('hurricane-point', 'Hurricane Point', hp.atM, 80)]; A.push({ id: 'hurricane-point', name: 'Hurricane Point', description: 'Reach the top of Hurricane Point', icon: 'view', criteria: visit('hurricane-point') }); }
+      const v = ctx.stop('Big Sur village');
+      if (v) { sets.village = [ctx.atPoint('village', 'Big Sur village', Math.min(v.atM, ctx.outM - 20), 150)]; A.push({ id: 'village', name: 'Big Sur Village', description: 'Ride the coast road all the way to Big Sur village', icon: 'distance', criteria: visit('village') }); }
+      const both = ctx.segments.filter((s) => s.kind === 'climb').map((s) => s.id);
+      if (both.length === 2) A.push({ id: 'hurricane-both', name: 'Both Ways', description: 'Climb Hurricane Point from the south and from the north', icon: 'kom', criteria: { type: 'segments', ids: both } });
+      return [...A, ...standardAchievements(ctx, { name: 'Big Sur', ride: 66, total: [100, 500] })].filter((a) => a.id !== 'all-koms');
+    },
+  },
+
+  hetchhetchy: {
+    kind: 'scene', name: 'Hetch Hetchy', banner: US,
+    climbs: [{ name: 'Tunnel Ramp', sub: "from O'Shaughnessy Dam", fromM: 1200, toM: 2050, slackM: 250, minGain: 30 }],
+    sprints: [],
+    achievements(ctx) {
+      const A = [], { sets } = ctx, sc = ctx.scene;
+      const dam = ctx.stop("O'Shaughnessy Dam");
+      if (dam) { sets.dam = [ctx.atPoint('dam', "O'Shaughnessy Dam", dam.atM, 60)]; A.push({ id: 'dam', name: "O'Shaughnessy Dam", description: "Ride across O'Shaughnessy Dam", icon: 'landmark', criteria: visit('dam') }); }
+      sets.falls = ['Tueeulala Falls', 'Wapama Falls'].map((n) => ctx.stop(n)).filter(Boolean).map((s) => ctx.atPoint(ctx.slug(s.name), s.name, s.atM, 80));
+      if (sets.falls.length === 2) A.push({ id: 'falls', name: 'Two Falls', description: 'Ride past Tueeulala Falls and Wapama Falls', icon: 'river', criteria: visit('falls') });
+      const head = ctx.stop('Head of the reservoir');
+      if (head) { sets.head = [ctx.atPoint('head', 'Head of the reservoir', head.atM, 100)]; A.push({ id: 'head', name: 'Round the Reservoir', description: 'Ride to the head of the reservoir', icon: 'map', criteria: visit('head') }); }
+      return [...A, ...standardAchievements(ctx, { name: 'Hetch Hetchy', ride: 29, total: [100, 300] })];
+    },
+  },
+
+  osnabrueck: {
+    kind: 'scene', name: 'Osnabrück', banner: DE,
+    climbs: [],
+    sprints: [
+      { name: 'Westerberg', sub: 'Sprint', a: 4200, b: 6450, lengthM: 800 },
+      { name: 'Hase-Ufer', sub: 'Sprint', near: [52.27305, 8.0545], spanM: 1200, lengthM: 500 },
+      { name: 'Rubbenbruchsee', sub: 'Sprint', near: [52.2875, 7.9885], spanM: 1500, lengthM: 600 },
+    ],
+    achievements(ctx) {
+      const A = [], { sets } = ctx, sc = ctx.scene;
+      // the heroes: the city's named buildings and monuments by the route (not the descriptive dressing entries)
+      const named = (sc.heroes || []).filter((h) => Number.isFinite(h.lat) && h.name && !/^the |:|dressing|parterres|fountain$|Hofladen|Kaserne|university/i.test(h.name));
+      sets.heroes = named.map((h) => ctx.landmark(ctx.slug(h.name.replace(/\s*\(.*\)$/, '')), h.name.replace(/\s*\(.*\)$/, ''), [h.lat, h.lon], { pad: 60, maxRoad: 220 })).filter(Boolean)
+        .filter((p, i, all) => all.findIndex((q) => q.id === p.id) === i);
+      for (const [sid, re, desc] of [['dom', /^Dom St\. Peter/, 'Ride past the Dom St. Peter'], ['heger-tor', /^Heger Tor/, 'Ride through the Heger Tor'], ['schloss', /^Schloss Osnabrück/, 'Ride past the Schloss'], ['schoeller', /^Schoeller gate/, 'Reach the Felix Schoeller gate']]) {
+        const p = sets.heroes.find((x) => re.test(x.name));
+        if (p) { sets[sid] = [p]; A.push({ id: sid, name: sid === 'schoeller' ? 'Felix Schoeller' : p.name, description: desc, icon: 'landmark', criteria: visit(sid) }); }
+      }
+      if (sets.heroes.length >= 5) A.push({ id: 'heroes', name: 'Stadtführer', description: `Ride past all ${sets.heroes.length} landmarks of the Osnabrück route`, icon: 'map', criteria: visit('heroes') });
+      return [...A, ...standardAchievements(ctx, { name: 'Osnabrück', ride: 28, total: [100, 300] })];
+    },
+  },
+};

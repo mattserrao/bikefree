@@ -22,6 +22,9 @@ const steps = [
   ['python3', ['tools/pgh_city.py', '--city', id, ...offline]],
   ...(cfg.buildSteps || []).map((s) => { const [f, ...args] = s.split(' '); return f.endsWith('.py') ? ['python3', [f, ...args, ...offline]] : ['node', [f, ...args]]; }),   // (a step may carry its own arguments)
   ['node', ['tools/pgh_routes.mjs', '--city', id, '--write']],
+  // ([11 Dec] the map's timed segments and achievements, again from the new graph — tools/segments/maps.mjs; a map it
+  //  doesn't know (Long Valley: its own buildSteps) is skipped)
+  ['node', ['tools/segments/build_segments.mjs', id, '--known-only']],
   ...(rest.includes('--no-qc') ? [] : [['node', ['tools/qc_pgh.mjs', `routes/cities/${id}.json`, '--rides', '200']]]),
 ];
 for (const [cmd, args] of steps) {

@@ -6,6 +6,7 @@
 //     achievements: [{ id, name, description, icon, criteria }] }
 // criteria:
 //   { type: 'visit', sets: [set…] }                          pass within r m of every point of the sets (any rides)
+//   { type: 'visit', sets: [set…], any: true }               …of at least one point of each set (e.g. a bridge on each river)
 //   { type: 'segments', ids: [segment id…] }                 complete each of these segments
 //   { type: 'segments', kind: 'climb' | 'sprint', count: n } complete n different segments of a kind
 //   { type: 'segments', kind, all: true }                    …every one of that kind on the map
@@ -64,6 +65,11 @@ export class AchievementTracker {
     }
     const targets = this._targets(a);
     const have = new Set(c.type === 'visit' ? p?.visited || [] : p?.done || []);
+    if (c.type === 'visit' && c.any) {   // (one point of each set is enough: the sets count, not the points)
+      const sets = (c.sets || []).filter((s) => this.sets[s]?.length);
+      const done = sets.filter((s) => this.sets[s].some((q) => have.has(q.id))).length;
+      return { done: unlocked ? sets.length : done, total: sets.length, unlocked };
+    }
     let total = targets.length;
     if (c.type === 'segments' && c.count) total = Math.min(c.count, targets.length || c.count);
     const done = Math.min(total, targets.filter((t) => have.has(t)).length);

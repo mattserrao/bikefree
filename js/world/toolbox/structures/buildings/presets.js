@@ -479,6 +479,110 @@ for (const [k, o] of Object.entries({ 'atlantic-alpine': { flowerBoxes: .3, shut
 }
 STYLE_PRESETS['kerbrume-shops'] = { ...STYLE_PRESETS['kerbrume-town'], shops: .8, shopKit: 'breton', chimneysAlways: true };
 
+// [maps port, 11 Dec] the same variety on the other maps' styles, each deliberately and in its own region's terms (review
+// /tmp/mapreview: PGH "48k homes in 2 styles, every cornice level"; CNY's village "identical white houses"; Alpe's provence,
+// dauphine and ski-resort had none of it). Long Valley's own overlay above stays on its own presets; 'hautes-alpes' and
+// 'oisans' are shared by Long Valley and Alpe d'Huez on purpose (both alpine; flower boxes and a little laundry fit both).
+//   floorHJitter  each house its own storey height (± share)
+//   storeyStep    the share of town houses a storey taller or lower than the footprint's height says (a row's eaves step)
+// Pittsburgh: painted brick (cream, grey, green, navy), formstone (ashlar) and vinyl beside the red brick; mixed upkeep
+const PGH_PAINTED = [
+  { wall: '#d9d1c0', trim: '#2f3a33', frame: '#efebe2', accent: '#8a3b2e' },   // cream-painted brick, red door
+  { wall: '#8d968c', trim: '#ece8de', frame: '#efebe2', accent: '#2f3a33' },   // grey-green paint
+  { wall: '#4d5a66', trim: '#e9e4d8', frame: '#efebe2', accent: '#e9e4d8' },   // navy paint, white trim
+  { wall: '#b9ad97', trim: '#3a2c26', frame: '#e4dac4', accent: '#cfc4ae' },   // formstone grey-tan
+  { wall: '#6e3a2e', trim: '#d9cfb8', frame: '#efebe2', accent: '#d9cfb8' },   // dark oxblood brick
+];
+Object.assign(STYLE_PRESETS['pittsburgh-rowhouse'], { schemes: [...STYLE_PRESETS['pittsburgh-rowhouse'].schemes, ...PGH_PAINTED],
+  walls: { brick: .74, ashlar: .08, lap: .12, render: .06 }, floorHJitter: .08, storeyStep: .28, maxFloors: 4, age: [.35, 1], upkeep: [.18, .95],
+  cornices: .25, flowerBoxes: .08 });
+Object.assign(STYLE_PRESETS['pittsburgh-frame'], { schemes: [...STYLE_PRESETS['pittsburgh-frame'].schemes,
+  { wall: '#c7b07a', trim: '#3a2c26', frame: '#f4f2ec', accent: '#f4f2ec' },   // mustard siding
+  { wall: '#7f9a8e', trim: '#f4f2ec', frame: '#f4f2ec', accent: '#f4f2ec' },   // teal-grey
+  { wall: '#a35a4a', trim: '#f4f2ec', frame: '#f4f2ec', accent: '#f4f2ec' }],  // barn-red siding
+  floorHJitter: .07, storeyStep: .2, maxFloors: 3, age: [.25, 1], upkeep: [.2, .97] });
+// Pittsburgh's neighbourhoods (profile.buildingStyles "near" circles: tools/city/pgh.json): the same base, each its own colours
+const pghVariant = (base, o) => ({ ...STYLE_PRESETS[base], ...o, dressing: { ...STYLE_PRESETS[base].dressing, ...(o.dressing || {}) } });
+Object.assign(STYLE_PRESETS, {
+  // South Side flats: tight brick rows, the most painted brick and formstone, many corner shops, two to three storeys
+  'pgh-southside': pghVariant('pittsburgh-rowhouse', { schemes: [
+    { wall: '#9a5a44', trim: '#2f3a33', frame: '#efebe2', accent: '#d8cfbd' }, { wall: '#7f4a3b', trim: '#4a3a2e', frame: '#efebe2', accent: '#c9bfaa' },
+    { wall: '#b9ad97', trim: '#3a2c26', frame: '#e4dac4', accent: '#cfc4ae' }, { wall: '#a7a196', trim: '#5a2e2a', frame: '#efebe2', accent: '#efe7d8' },
+    { wall: '#d9d1c0', trim: '#2f3a33', frame: '#efebe2', accent: '#8a3b2e' }, { wall: '#5c6a5a', trim: '#e9e4d8', frame: '#efebe2', accent: '#e9e4d8' },
+    { wall: '#a8664c', trim: '#24313d', frame: '#efebe2', accent: '#e2d8c4' }],
+    walls: { brick: .62, ashlar: .2, lap: .1, render: .08 }, maxFloors: 3, storeyStep: .3, shops: .45 }),
+  // Lawrenceville: brick rows with painted fronts in strong colours (teal, mustard, plum, brick red, sage, sky)
+  'pgh-lawrenceville': pghVariant('pittsburgh-rowhouse', { schemes: [
+    { wall: '#3f7f86', trim: '#f2efe6', frame: '#f2efe6', accent: '#f2efe6' }, { wall: '#c9a03f', trim: '#2b2e33', frame: '#f2efe6', accent: '#2b2e33' },
+    { wall: '#6a4a6e', trim: '#efe8da', frame: '#f2efe6', accent: '#efe8da' }, { wall: '#a8463a', trim: '#f2efe6', frame: '#f2efe6', accent: '#f2efe6' },
+    { wall: '#8fa58a', trim: '#2b2e33', frame: '#f2efe6', accent: '#2b2e33' }, { wall: '#8eb3c9', trim: '#2b2e33', frame: '#f2efe6', accent: '#2b2e33' },
+    { wall: '#9a5a44', trim: '#2f3a33', frame: '#efebe2', accent: '#d8cfbd' }, { wall: '#d9d1c0', trim: '#2f3a33', frame: '#efebe2', accent: '#8a3b2e' }],
+    walls: { brick: .6, lap: .3, render: .1 }, upkeep: [.45, 1], flowerBoxes: .15, storeyStep: .3 }),
+  // the Mexican War Streets: tall Victorian brick town houses, three storeys, cornices, painted trim in heritage colours
+  'pgh-warstreets': pghVariant('pittsburgh-rowhouse', { schemes: [
+    { wall: '#8a4c3a', trim: '#1f3a2e', frame: '#efebe2', accent: '#1f3a2e' }, { wall: '#9a5a44', trim: '#5a1f1c', frame: '#efebe2', accent: '#5a1f1c' },
+    { wall: '#7b3f30', trim: '#e6dcc4', frame: '#efebe2', accent: '#2a3340' }, { wall: '#b07a5c', trim: '#2a3340', frame: '#efebe2', accent: '#2a3340' },
+    { wall: '#c9bda4', trim: '#4a2a3a', frame: '#efebe2', accent: '#4a2a3a' }, { wall: '#6e3a2e', trim: '#c9a03f', frame: '#efebe2', accent: '#1f3a2e' },
+    { wall: '#5c6a5a', trim: '#efe8da', frame: '#efebe2', accent: '#7a1f24' }],
+    walls: { brick: .86, ashlar: .06, render: .08 }, maxFloors: 4, storeyStep: .25, floorHJitter: .09, cornices: .6, lintels: .95,
+    upkeep: [.4, 1], flowerBoxes: .18, shops: .2 }),
+  // Polish Hill: frame houses on the steep slope in vinyl and asbestos-shingle colours, a few brick
+  'pgh-polishhill': pghVariant('pittsburgh-frame', { schemes: [
+    { wall: '#c7b07a', trim: '#3a2c26', frame: '#f4f2ec', accent: '#f4f2ec' }, { wall: '#9fb2a0', trim: '#2f3540', frame: '#f4f2ec', accent: '#f4f2ec' },
+    { wall: '#d8c9b0', trim: '#6a2e2a', frame: '#f4f2ec', accent: '#f4f2ec' }, { wall: '#a9b7c9', trim: '#2f3540', frame: '#f4f2ec', accent: '#f4f2ec' },
+    { wall: '#e2d6a8', trim: '#4a5a44', frame: '#f4f2ec', accent: '#f4f2ec' }, { wall: '#b5644e', trim: '#2e2e2e', frame: '#efebe2', accent: '#d8cfbd' },
+    { wall: '#e8e4da', trim: '#7a2a22', frame: '#f4f2ec', accent: '#f4f2ec' }],
+    walls: { lap: .55, shingle: .25, brick: .14, render: .06 }, upkeep: [.15, .9], storeyStep: .3 }),
+  // Mount Washington: frame and brick houses along the ridge, kept up, a little grander (front porches, slate)
+  'pgh-mtwashington': pghVariant('pittsburgh-frame', {
+    walls: { lap: .5, brick: .36, shingle: .08, render: .06 }, roofs: { asphalt: .55, slate: .35, seam: .1 }, upkeep: [.45, 1], frontPorch: .8, dormers: .4 }),
+});
+// NYC's side streets (urban.md: "planned as Pittsburgh brick rows with dormers and side gables … should be brownstones and
+// limestone townhouses: a stoop, a bracketed cornice and a flat roof"): four- and five-storey rows of brownstone (smooth
+// render in the stone's colour), limestone (ashlar) and brick, flat roofs behind the Italianate cornice (assemble.js), tall
+// stone lintels and surrounds, the stoop's steps, no dormers or porches; each house its own height
+STYLE_PRESETS['nyc-brownstone'] = {
+  archetypes: { village: 1, cottage: .05, block: .1, shed: 0, farmhouse: 0, chalet: 0, mazot: 0 },
+  schemes: [
+    { wall: '#6e4a3a', trim: '#2a2622', frame: '#e9e2d4', accent: '#d8cdb8' },   // brownstone
+    { wall: '#7a5040', trim: '#1f2a24', frame: '#e9e2d4', accent: '#cfc2a8' },
+    { wall: '#5f4034', trim: '#2a2622', frame: '#efe9dc', accent: '#d8cdb8' },
+    { wall: '#cdbfa3', trim: '#2a2622', frame: '#efe9dc', accent: '#e6dcc6' },   // limestone
+    { wall: '#d8cdb6', trim: '#3a3632', frame: '#f2ede2', accent: '#ece4d2' },
+    { wall: '#8c4a37', trim: '#2a2622', frame: '#efebe2', accent: '#d8cfbd' },   // red brick
+    { wall: '#c9b48a', trim: '#2f3a33', frame: '#efebe2', accent: '#e6dcc4' },   // buff brick
+    { wall: '#9a6a52', trim: '#2a2622', frame: '#efebe2', accent: '#d8cdb8' },   // pale brownstone
+  ],
+  walls: { render: .45, ashlar: .25, brick: .3 }, plinth: .8, gable: {}, barn: { brick: 1 },
+  roofs: { flat: 1 }, forms: { flat: 1 }, pitch: 10, pitchJitter: 2, eaveM: 0, rakeM: 0,
+  windows: 'sash', shutters: 0, surrounds: .65, lintels: .9, quoins: .05, flowerBoxes: .15, genoise: 0, attached: true,
+  balconies: 0, galleries: 0, dormers: 0, chimneys: .1, solar: .02, leanTo: 0, garage: 0, porch: 0, frontPorch: 0, stair: 0, woodpile: 0,
+  sundial: 0, shops: .12, ivy: .1, age: [.35, 1], upkeep: [.5, 1], stone: '#8a7d6c',
+  floorHJitter: .06, storeyStep: .25, tallTownHouses: true, maxFloors: 5,
+  dressing: { steps: 1, shrubs: .2, bins: .5, bench: 0, pots: .4, garden: 0, fence: .35, laundry: 0, dish: .05, hay: 0, bikes: .15, trough: 0 },
+};
+// Upstate New York's houses (the house engine: house-plan.js reads floorHJitter, house-engine.js the colour keys): each its
+// own storey height; the village's Greek Revival houses not all white (greekWhite), trim in the scheme's colour now and
+// then (oldTrim), a wider spread of age and upkeep
+Object.assign(STYLE_PRESETS['cny-village'], { floorHJitter: .07, greekWhite: .35, oldTrim: .3, age: [.3, 1], upkeep: [.35, 1],
+  schemes: [...STYLE_PRESETS['cny-village'].schemes,
+    { wall: '#d6c08a', trim: '#3a2c26', frame: '#f6f5f0', accent: '#f4f1e8' },   // harvest gold
+    { wall: '#7d8f9e', trim: '#f4f1e8', frame: '#f6f5f0', accent: '#f4f1e8' },   // slate blue
+    { wall: '#b6a58e', trim: '#4a2e26', frame: '#f6f5f0', accent: '#efe6d4' },   // putty
+    { wall: '#6f7d62', trim: '#efe8d4', frame: '#f6f5f0', accent: '#efe8d4' },   // olive
+    { wall: '#e6dccb', trim: '#7a2a22', frame: '#f6f5f0', accent: '#7a2a22' }] });   // cream, oxblood
+Object.assign(STYLE_PRESETS['cny-suburban'], { floorHJitter: .05, age: [.1, .8], upkeep: [.45, 1] });
+Object.assign(STYLE_PRESETS['cny-farmhouse'], { floorHJitter: .06, greekWhite: .55, oldTrim: .15, age: [.35, 1], upkeep: [.3, .95] });
+// Alpe d'Huez's other stretches (the review: "provence, dauphine and ski-resort got none of it"): the Gap edge's houses in
+// their own heights and more shutters; the Trièves' and Beaumont's farms older; the resort's new blocks only a little
+for (const [k, o] of Object.entries({ provence: { floorHJitter: .07, shutters: .9, flowerBoxes: .3, age: [.3, 1], upkeep: [.35, .95], laundry: .06 },
+  dauphine: { floorHJitter: .07, flowerBoxes: .25, age: [.4, 1], upkeep: [.35, .95], laundry: .05 },
+  'ski-resort': { floorHJitter: .04, flowerBoxes: .45, age: [0, .45], upkeep: [.7, 1], laundry: 0 } })) {
+  const P = STYLE_PRESETS[k], { laundry, ...rest } = o;
+  Object.assign(P, rest);
+  P.dressing = { ...P.dressing, frontLaundry: laundry };
+}
+
 // [osn-f] Osnabrück's north-german styles (buildingKit.style "north-german": structures/buildings/north-german.js)
 Object.assign(STYLE_PRESETS, NORTH_GERMAN_PRESETS);
 

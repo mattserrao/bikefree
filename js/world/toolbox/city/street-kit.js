@@ -136,6 +136,19 @@ const SHOP_LABELS_DE = {
   service: ['FRISEUR', 'SCHNEIDEREI', 'OPTIKER', 'REISEBÜRO'],
   bank: ['BANK'], pharmacy: ['APOTHEKE'],
 };
+// [maps port, 11 Dec] an upstate (or New England) village's main street (profile.shopLabels "village": SKAN's Genesee
+// Street): the shops a lake village has — painted signs, no neon, no noodle bars
+const SHOP_LABELS_VILLAGE = {
+  food: ['DINER', 'PIZZA', 'BISTRO', 'FARM TABLE', 'ICE CREAM', 'FISH FRY'],
+  bar: ['TAVERN', 'WINE BAR', 'PUB', 'INN'],
+  cafe: ['COFFEE', 'BAKERY', 'TEA ROOM', 'CAFE', 'FUDGE'],
+  shop: ['BOOKS', 'ANTIQUES', 'GALLERY', 'GIFTS', 'OUTFITTERS', 'HARDWARE', 'FLOWERS', 'GENERAL STORE', 'QUILTS', 'TOYS', 'CANDLES', 'SHOES', 'WOOLENS', 'CHEESE', 'WINE'],
+  service: ['BARBER', 'REALTY', 'INSURANCE', 'SALON', 'LAW OFFICE'],
+  bank: ['BANK'], pharmacy: ['PHARMACY'],
+};
+// (painted boards: cream on green, gold on black, cream on oxblood, navy on cream…)
+const SIGN_COLORS_VILLAGE = [['#1f3a2e', '#efe6cf'], ['#1d1d1f', '#d6b25a'], ['#5a1f1c', '#efe6cf'], ['#efe6cf', '#1f3b57'], ['#1e2a3a', '#e9dcc0'],
+  ['#efe9da', '#5a1f1c'], ['#2f4a3c', '#d6b25a'], ['#3a3a3a', '#efe6cf']];
 const labelSet = (labels) => {
   const all = Object.values(labels).flat();
   return { labels, all, order: all.map((l, k) => [hash(k * 2654435761 + 97), l]).sort((a, b) => a[0] - b[0]).map((e) => e[1]) };
@@ -323,15 +336,16 @@ export class StreetKit {
     const cvs = document.createElement('canvas'); cvs.width = 1024; cvs.height = 512;
     const ctx = cvs.getContext('2d');
     // ([osnabrueck] scene streetKit.labels "de": German shop words; else the default set, as before)
-    const de = city.route?.scene?.streetKit?.labels === 'de';
-    this.labelSet = de ? labelSet(SHOP_LABELS_DE) : { labels: SHOP_LABELS, all: ALL_LABELS, order: SHOP_ORDER };
-    this.labels = this.labelSet.all;
+    const de = city.route?.scene?.streetKit?.labels === 'de', village = city.route?.scene?.streetKit?.labels === 'village';   // ([maps port] "village": SHOP_LABELS_VILLAGE)
+    this.labelSet = de ? labelSet(SHOP_LABELS_DE) : village ? labelSet(SHOP_LABELS_VILLAGE) : { labels: SHOP_LABELS, all: ALL_LABELS, order: SHOP_ORDER };
+    this.labels = [...new Set(this.labelSet.all)];
+    const signCols = village ? SIGN_COLORS_VILLAGE : SIGN_COLORS;
     this.labels.forEach((name, k) => {
-      const x = (k % 8) * 128, y = Math.floor(k / 8) * 85, [bg, fg] = SIGN_COLORS[k % SIGN_COLORS.length];
+      const x = (k % 8) * 128, y = Math.floor(k / 8) * 85, [bg, fg] = signCols[k % signCols.length];
       ctx.fillStyle = bg; ctx.fillRect(x + 2, y + 2, 124, 81);
       ctx.strokeStyle = fg; ctx.lineWidth = 3; ctx.strokeRect(x + 7, y + 7, 114, 71);
       ctx.fillStyle = fg; ctx.font = `bold ${name.length > 7 ? 17 : 24}px Georgia, serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      if (de) ctx.fillText(name, x + 64, y + 44, 108); else ctx.fillText(name, x + 64, y + 44);
+      if (de || village) ctx.fillText(name, x + 64, y + 44, 108); else ctx.fillText(name, x + 64, y + 44);
     });
     // the bottom strip stays white: everything else in the near mesh samples uv (0, 0) there (constant uv: mip 0)
     ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 440, 1024, 72);
@@ -1623,9 +1637,9 @@ function carBand(B) {
  *   const F = makeFacadeDresser(night, { lampNear }); const C = F.builders(); F.dress(C, b, fronts, ground, y1, 'victorian');
  *   → C.mid (with F.material), C.near (with F.nearMaterial: the signs)
  */
-export function makeFacadeDresser(night, { lampNear = () => false, glassNight = null } = {}) {
+export function makeFacadeDresser(night, { lampNear = () => false, glassNight = null, labels = null } = {}) {
   const sk = Object.create(StreetKit.prototype);
-  sk.city = { own: (x) => x, night };
+  sk.city = { own: (x) => x, night, route: labels ? { scene: { streetKit: { labels } } } : null };   // ([maps port] labels: 'village' | 'de' — the sign set)
   sk._materials();
   sk.walkMaterial.dispose();
   if (glassNight) {   // the glass (and the rest of the mid detail) under its own night level; the signs keep `night`

@@ -1,6 +1,7 @@
 {
   "format": "bikefree-scene-1",
   "style": "stylized",
+  "sound": {"note": "cowbells at the herds, sheep, the towns' church bells, the race-day crowd and the finish's loudspeaker, wind on the cols (auto from the blocks)", "base": {"woods": 0.3, "open": 0.3}, "rules": {"cowbells": true}},
   "trees": { "nearM": 50, "note": "user, 26 Nov: the Zwift look rolled out (near grown trees, dappled canopy shade, grade)" },
   "effects": {"canopyShade": {}, "grade": {"saturation": 1.1, "contrast": 0.08, "warm": 0.25, "lift": 0.015, "sun": 1.1, "sky": 0.92}},
   "title": "Alpe d'Huez · Tour de France 2026 Stage 19",
@@ -472,6 +473,12 @@
     "markers": {
       "units": "km",
       "style": "fr",
+      "climbs": [
+        { "name": "Col Bayard", "fromM": 0, "toM": 5060, "note": "maps port, 11 Dec: the cyclists' bornes (summit, km to the top, next km's gradient)" },
+        { "name": "Col du Noyer", "fromM": 17000, "toM": 24900 },
+        { "name": "Col d'Ornon", "fromM": 90000, "toM": 98600 },
+        { "name": "Alpe d'Huez", "fromM": 113600, "toM": 127000 }
+      ],
       "caps": [
         {
           "fromM": 0,
@@ -2056,6 +2063,7 @@
     ]
   },
   "life": {
+    "movers": [{"kind": "gliders", "kit": "mv_paraglider", "label": "paragliders over Alpe d'Huez", "center": [45.0905, 6.065], "count": 3, "alt": [250, 420], "r": [150, 260], "spread": 260, "when": "day"}, {"kind": "gliders", "kit": "mv_paraglider", "label": "paragliders over Bourg d'Oisans", "center": [45.058, 6.035], "count": 2, "alt": [650, 900], "r": [200, 280], "spread": 400, "when": "day"}, {"kind": "flock", "animal": "sheep", "dog": "collie", "n": 28, "label": "flock on the Col du Noyer", "path": [{"atM": 23900, "side": 1, "lateralM": 110}, {"atM": 24000, "side": 1, "lateralM": 110}, {"atM": 24100, "side": 1, "lateralM": 110}, {"atM": 24200, "side": 1, "lateralM": 110}, {"atM": 24300, "side": 1, "lateralM": 110}, {"atM": 24400, "side": 1, "lateralM": 110}, {"atM": 24500, "side": 1, "lateralM": 110}], "speed": 0.45, "drawM": 900}],
     "kit": "wildlife",
     "name": "Alpine wildlife",
     "moments": [
