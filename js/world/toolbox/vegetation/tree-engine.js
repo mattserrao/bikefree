@@ -33,6 +33,11 @@ import { calibrateCards } from './card-match.js';   // [tree-match 29 Nov] the c
 import { ruleTrees } from './tree-rules.js';   // [tree-look 30 Nov] the world-wide planting rules (half the trees, 25 % bigger, giants towering)
 import { anchor } from '../core/shader-patch.js';   // [review 27 Nov] T8: a missing shader anchor throws
 import { BLUE, BLUE_T, BLUE_GLSL, blueNoiseTexture } from './blue-noise.js';   // [tree-depth 3 Dec] the swap's blue-noise dissolve
+import { packGeometry } from '../core/mesh-builder.js';
+// ([10 Dec, shader/memory review] the impostor atlases' memory budget on laptops and desktops: 95 MB (was 190), × 1.375
+//  with the depth cards — Long Valley's colour, normal and depth atlases with their mips came to ~260 MB of GPU memory,
+//  the largest single item; half the budget is ~0.71× the texels a side, and the mips still serve the far cards)
+const ATLAS_B_DESKTOP = 95e6;
 
 // m: [near end, mid end] per quality; FADE: the crossfade's half width; IMP_END: where the impostors stop (the
 // tiles beyond are released anyway)
@@ -391,7 +396,7 @@ export class TreeEngine {
       if (!t) return;
       // ([gtts memory] the grown models' vertices are read only for the boxes below, before any upload: their CPU copy
       //  goes once the GPU has them — marked before the pools add their per-instance attribute)
-      if (this.releaseModels && !nearOnly) for (const g of [t.wood, t.leaves]) if (g) releaseAfterUpload(g);   // (trees only: the understory's models are the scatter's too)
+      if (this.releaseModels && !nearOnly) for (const g of [t.wood, t.leaves]) if (g) releaseAfterUpload(packGeometry(g));   // ([10 Dec, memory pass] packed too: normals and colours in bytes)   // (trees only: the understory's models are the scatter's too)
       const parts = [];
       for (const [part, geo] of [['wood', t.wood], ['leaves', t.leaves]]) {
         if (!geo) continue;
@@ -449,7 +454,7 @@ export class TreeEngine {
       // plant a quarter), laid on shelves by height. The memory: colour (× sC²), normals (half the colour), and with
       // `shape` the RG8 shape atlas at full size — all with their mipmaps — within one budget
       const bytesPer = shape ? 4 * sC * sC + 4 * sC * sC / 4 + 2 : this.depthCards && !mobile ? 4 + 1 + .5 : mobile ? 4 : 5;
-      const budgetB = (mobile ? 56e6 : 190e6 * (this.depthCards ? 1.375 : 1.25)) / 1.34;
+      const budgetB = (mobile ? 56e6 : ATLAS_B_DESKTOP * (this.depthCards ? 1.375 : 1.25)) / 1.34;
       const areaOf = (e) => small(e) ? .25 : 1, A = list.reduce((a, e) => a + areaOf(e), 0);
       let base = Math.sqrt(budgetB / bytesPer / (ANGLES * Math.max(1, A)));
       base = Math.min(base, (CELL_2D[quality] || 192) * 1.15);
@@ -479,7 +484,7 @@ export class TreeEngine {
     } else {
       const nSmall = list.filter(small).length, slots = list.length - nSmall + Math.ceil(nSmall / 4);
       // ([tree-depth] more photos a tree: the budget grows with them on laptops and desktops, so each photo keeps its size)
-      const budgetPx = (mobile ? 56e6 : 190e6 * ANGLES / 12) / (4 * 1.34), fit = Math.floor(Math.sqrt(budgetPx / (ANGLES * Math.max(1, slots))) / 8) * 8;
+      const budgetPx = (mobile ? 56e6 : ATLAS_B_DESKTOP * ANGLES / 12) / (4 * 1.34), fit = Math.floor(Math.sqrt(budgetPx / (ANGLES * Math.max(1, slots))) / 8) * 8;
       cell = TREES_2D ? Math.max(64, Math.min(CELL_2D[quality] || 192, fit, Math.floor(max / ANGLES))) : quality === 'low' ? 64 : quality === 'ultra' ? 192 : quality === 'high' ? 160 : 128;
       cols = Math.max(1, Math.min(Math.floor(max / (cell * ANGLES)), Math.ceil(slots * cell / max))); per = Math.ceil(slots / cols);
       W = cell * ANGLES * cols; H = cell * per;

@@ -5549,7 +5549,9 @@
     "PX_RAD",
     "PX_SHARE",
     "lodDistance",
-    "GeoLods"
+    "FAR_M",
+    "GeoLods",
+    "compactGeometry"
    ],
    "desc": "[perf pass, 8 Dec 2026] Far versions of merged landmark geometry, made in the browser (meshoptimizer's simplifier,",
    "mapOwned": false
@@ -5610,7 +5612,8 @@
     "resample",
     "makePath",
     "hash",
-    "splitGeometryByCell"
+    "splitGeometryByCell",
+    "packGeometry"
    ],
    "desc": "Small mesh-building helpers for the city: one merged buffer per material and chunk,",
    "mapOwned": false

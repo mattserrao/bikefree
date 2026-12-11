@@ -10,6 +10,7 @@
 import * as THREE from '../../../../vendor/three.js';
 import { MeshoptSimplifier } from '../../../../vendor/meshopt_simplifier.module.js';
 import { leanOf } from '../materials/lean-lit.js';
+import { releaseAfterUpload } from './release.js';
 
 /** The levels: the error (m) each may move a surface. */
 export const LOD_ERRORS = [.2, .8, 3];
@@ -19,6 +20,10 @@ export const PX_RAD = .0008;
 export const PX_SHARE = .6;
 /** The distance (m) from which a level's error is under PX_SHARE of a pixel. */
 export const lodDistance = (err) => err / (PX_RAD * PX_SHARE);
+/** [10 Dec, memory pass] Past FAR_M a cell draws a compact copy of its level (only the vertices that level uses) and its
+ *  full geometry's GPU buffers are let go; back within NEAR_M the full detail is uploaded again from the (packed) arrays
+ *  kept here. Long Valley: ~180 MB of the landmark cells' GPU memory at Kerbrume lies past 3 km. */
+export const FAR_M = 4000, NEAR_M = 3500;
 /** Below this many triangles a cell isn't simplified (the saving wouldn't pay for its draw's bookkeeping). */
 const MIN_TRIS = 2000;
 
@@ -65,18 +70,31 @@ export class GeoLods {
       lg.userData.lodErr = err;
       c.levels.push(lg); idx = out; prev = out.length;
     }
+    // the levels drawn past NEAR_M get a compact copy, made when the cell first goes far (_compactFor)
+    c.compact = c.levels.map((lg, i) => (i && (i + 1 < c.levels.length ? lodDistance(c.levels[i + 1].userData.lodErr) : Infinity) > NEAR_M ? 'todo' : null));
     this.stats.cells++; this.stats.tris += g.index.count / 3 - idx.length / 3;
   }
   /** Each cell's level for this camera: the coarsest one whose error is under PX_SHARE of a pixel at its nearest point. */
-  update(camera) {
+  update(camera, renderer = null) {
     const p = camera.getWorldPosition(_b);
     const lod = [0, 0, 0, 0];
+    let made = 0;   // (one compact copy made an update at most: a cell waiting stays whole a few frames longer)
     for (const c of this.cells) {
       const d = c.box.distanceToPoint(p);
       let k = 0;
       for (let i = c.levels.length - 1; i > 0; i--) if (d >= lodDistance(c.levels[i].userData.lodErr)) { k = i; break; }
+      // (far: the compact copy, the full geometry's buffers let go on the GPU; a margin so a cell doesn't flip at the line)
+      let far = c.compact?.[k] ? (c.far ? d >= NEAR_M : d >= FAR_M) : false;
+      if (far && c.compact[k] === 'todo') { if (made++) far = false; else c.compact[k] = this._compactFor(c, k, renderer); }
+      if (far && !c.compact[k]) far = false;
+      if (far !== !!c.far) {
+        c.far = far;
+        if (far) { for (const lg of c.levels) lg.dispose(); this.stats.far = (this.stats.far || 0) + 1; }
+        else this.stats.far = (this.stats.far || 1) - 1;
+        c.at = -1;
+      }
       if (k !== c.at) {
-        c.at = k; c.mesh.geometry = c.levels[k];
+        c.at = k; c.mesh.geometry = far ? c.compact[k] : c.levels[k];
         // ([shader plan P4] opt-in (BF_LEAN): a far level lit the lighter way. Off: measured 0.1 ms on the M4, under the 1 ms bar)
         c.mesh.material = k > 0 && globalThis.BF_LEAN ? leanOf(c.base) : c.base;
       }
@@ -84,13 +102,62 @@ export class GeoLods {
     }
     this.stats.lod = lod;
   }
+  /** A level's compact copy, uploaded at once (a 1 × 1 draw off screen) so its arrays go now where the app releases
+   *  geometry — a far cell out of view would otherwise keep them until it's first drawn. */
+  _compactFor(c, k, renderer) {
+    let cg = null;
+    try { cg = compactGeometry(c.levels[0], c.levels[k]); } catch (err) { console.warn(`landmark lods: ${err.message}`); }
+    if (cg && renderer) {
+      // (a plain material: three uploads every attribute of a drawn geometry whatever its material — the cell's own would
+      //  compile a lightless variant of its heavy program here)
+      const P = this._up ||= { scene: new THREE.Scene(), cam: new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), rt: new THREE.WebGLRenderTarget(1, 1, { depthBuffer: false }), mat: new THREE.MeshBasicMaterial() };
+      const m = new THREE.Mesh(cg, P.mat); m.frustumCulled = false; m.position.set(0, 0, -1e7); P.scene.add(m);
+      // (everything the draw could move put back as it was: another job — the bake — may be part-way through its own
+      //  target with its own viewport and scissor; setRenderTarget(prev) alone resets them to the target's whole)
+      const prev = renderer.getRenderTarget(), auto = renderer.autoClear, vp = renderer.getViewport(P.vp ||= new THREE.Vector4()).clone(),
+        sc = renderer.getScissor(P.sc ||= new THREE.Vector4()).clone(), sct = renderer.getScissorTest(), ar = renderer.info.autoReset;
+      // (and the shadow pass kept out of it: render() runs it, and a pending shadow update — needsUpdate — would be spent
+      //  on this lightless scene: the sun's map not redrawn that frame, blocky specks where it was stale; Pic, 10 Dec)
+      const SM = renderer.shadowMap, smA = SM.autoUpdate, smN = SM.needsUpdate;
+      renderer.info.autoReset = false; SM.autoUpdate = false; SM.needsUpdate = false;
+      try { renderer.setRenderTarget(P.rt); renderer.render(P.scene, P.cam); } catch { /* (uploaded at its first draw instead) */ }
+      finally { renderer.setRenderTarget(prev); renderer.setViewport(vp); renderer.setScissor(sc); renderer.setScissorTest(sct); renderer.autoClear = auto; renderer.info.autoReset = ar; SM.autoUpdate = smA; SM.needsUpdate = smN; P.scene.remove(m); }
+    }
+    return cg;
+  }
   /** The levels' own index buffers (the base geometry is its owner's to dispose). */
   dispose() {
     for (const c of this.cells) {
       if (c.mesh.geometry !== c.levels[0]) { c.mesh.geometry = c.levels[0]; c.mesh.material = c.base; }
+      for (const cg of c.compact || []) if (cg && cg !== 'todo') cg.dispose();
       // (three frees a disposed geometry's attributes: the shared ones are the base's, so only the level's index goes)
       for (const lg of c.levels.slice(1)) { lg.attributes = {}; lg.dispose(); }
     }
     this.cells = []; this.queue = [];
+    if (this._up) { this._up.rt.dispose(); this._up.mat.dispose(); this._up = null; }
   }
 }
+
+/**
+ * A level's own small geometry: the vertices its index uses, copied out of the base's attributes (their types kept:
+ * packed normals and colours stay packed), re-indexed. It stays on the GPU for the cell's life, so its arrays go once
+ * uploaded where the app releases geometry (core/release.js: the app; not the QC tools, whose probes read positions back).
+ */
+export function compactGeometry(g, lg) {
+  const idx = lg.index.array, n = g.attributes.position.count, map = new Int32Array(n).fill(-1), order = [];
+  for (let k = 0; k < idx.length; k++) { const v = idx[k]; if (map[v] < 0) { map[v] = order.length; order.push(v); } }
+  const cg = new THREE.BufferGeometry(), m = order.length;
+  for (const [name, a] of Object.entries(g.attributes)) {
+    if (a.isInterleavedBufferAttribute) return null;
+    const s = a.itemSize, src = a.array, dst = new src.constructor(m * s);
+    for (let i = 0; i < m; i++) { const o = order[i] * s; for (let j = 0; j < s; j++) dst[i * s + j] = src[o + j]; }
+    cg.setAttribute(name, new THREE.BufferAttribute(dst, s, a.normalized));
+  }
+  const ix = m > 65535 ? new Uint32Array(idx.length) : new Uint16Array(idx.length);
+  for (let k = 0; k < idx.length; k++) ix[k] = map[idx[k]];
+  cg.setIndex(new THREE.BufferAttribute(ix, 1));
+  cg.boundingBox = g.boundingBox; cg.boundingSphere = g.boundingSphere;
+  cg.userData.lodErr = lg.userData.lodErr; cg.userData.compact = true;
+  return releaseAfterUpload(cg);
+}
+

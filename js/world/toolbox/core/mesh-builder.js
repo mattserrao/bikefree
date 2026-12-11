@@ -243,3 +243,31 @@ export function splitGeometryByCell(g, cellM = 600) {
   return out;
 }
 
+/**
+ * [10 Dec, shader/memory review] A finished, static geometry's normals and colours packed to bytes: the normal as
+ * Int8 × 4 normalised (the 4th byte padding — Metal wants 4-byte vertex strides, ANGLE converts 3-byte ones), the colour
+ * as Uint8 × 4 normalised (alpha 255: three.js reads it through USE_COLOR_ALPHA, ×1). 12 + 12 bytes a vertex → 4 + 4, on
+ * the GPU and in memory: Long Valley's merged landmark cells ~100 MB less each side. For geometry nothing reads back but
+ * its positions (the landmark and desert cells: GeoLods shares the attributes and reads positions only). Returns g.
+ */
+export function packGeometry(g) {
+  const n = g.attributes.normal, c = g.attributes.color;
+  if (n && n.itemSize === 3 && n.array instanceof Float32Array) {
+    const src = n.array, cnt = n.count, out = new Int8Array(cnt * 4);
+    for (let i = 0; i < cnt; i++) {
+      const x = src[i * 3], y = src[i * 3 + 1], z = src[i * 3 + 2], l = Math.hypot(x, y, z) || 1;
+      out[i * 4] = Math.round(x / l * 127); out[i * 4 + 1] = Math.round(y / l * 127); out[i * 4 + 2] = Math.round(z / l * 127);
+    }
+    g.setAttribute('normal', new THREE.BufferAttribute(out, 4, true));
+  }
+  if (c && c.itemSize === 3 && c.array instanceof Float32Array) {
+    const src = c.array, cnt = c.count, out = new Uint8Array(cnt * 4);
+    for (let i = 0; i < cnt; i++) {
+      for (let k = 0; k < 3; k++) { const v = src[i * 3 + k]; out[i * 4 + k] = v <= 0 ? 0 : v >= 1 ? 255 : Math.round(v * 255); }
+      out[i * 4 + 3] = 255;
+    }
+    g.setAttribute('color', new THREE.BufferAttribute(out, 4, true));
+  }
+  return g;
+}
+

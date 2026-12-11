@@ -33,7 +33,8 @@ import { randomSequence } from '../../core/random.js';
 import { V, makeFrame } from '../../city/hero-geom.js';
 import { plantModels } from '../../structures/glasshouse.js';
 import { litMaterial } from '../../materials/lit.js';
-import { MeshBuilder, splitGeometryByCell } from '../../core/mesh-builder.js';
+import { MeshBuilder, splitGeometryByCell, packGeometry } from '../../core/mesh-builder.js';
+import { releaseAfterUpload } from '../../core/release.js';   // ([10 Dec, memory pass] the cells are rebuilt from the spec on each load: their CPU copy goes once uploaded)
 import { projectTrimUVs } from '../../materials/lv-trim.js';
 import { loadKits } from '../../city/kit-loader.js';
 
@@ -1065,7 +1066,7 @@ export function desertModels(ctx) {
         const g = S.geometry(); S.free();
         const parts = g.index && g.index.count > 3000 ? splitGeometryByCell(g, 1000) : [[null, g]];
         if (parts.length > 1) g.dispose();
-        for (const [key, pg] of parts) { const m = new THREE.Mesh(own(pg), host.lvTrimMaterial || host.solidMaterial); m.name = `Désert${key ? ' ' + key : ''}`; G.add(m); }
+        for (const [key, pg] of parts) { releaseAfterUpload(packGeometry(pg)); const m = new THREE.Mesh(own(pg), host.lvTrimMaterial || host.solidMaterial); m.name = `Désert${key ? ' ' + key : ''}`; G.add(m); }
       }
       const gl = host.addGlows(glows, 'Désert lamps');
       if (gl) { host.group.remove(gl); G.add(gl); owned.push(gl.geometry); }

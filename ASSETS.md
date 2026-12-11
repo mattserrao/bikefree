@@ -464,12 +464,12 @@ Map-owned modules (built for one map; their pieces are still usable through thei
 |---|---|---|
 | `core/chunk-mesh.js` | `chunkAlong` | A mesh laid along a whole route (the road, the trail, the shoulder) split into pieces of ~3 km, each with its own |
 | `core/frame-audit.js` | `auditFrame` `albedoView` |  |
-| `core/geo-lod.js` | `LOD_ERRORS` `PX_RAD` `PX_SHARE` `lodDistance` `GeoLods` | [perf pass, 8 Dec 2026] Far versions of merged landmark geometry, made in the browser (meshoptimizer's simplifier, |
+| `core/geo-lod.js` | `LOD_ERRORS` `PX_RAD` `PX_SHARE` `lodDistance` `FAR_M` `GeoLods` … | [perf pass, 8 Dec 2026] Far versions of merged landmark geometry, made in the browser (meshoptimizer's simplifier, |
 | `core/geo.js` | `EARTH_R` `makeProjection` `makeRouteIndex` | Toolbox core: the local metre frame and the route's spatial index. Pure functions (tested in Node). |
 | `core/ghost.js` | `ghostMask` `ghostAt` `undergroundAt` `offStreetAt` | Ghost stretches of a route: where a ride network's base tour rides a segment a second time to reach the next |
 | `core/in-view.js` | `inView` | The shared "is it on screen?" test the life pools and the near plant pools use when they pack their instances (culling review 4 Dec 2026). |
 | `core/jobs.js` | `clock` `due` `each` `drain` `runSlice` `mapJob` … | Jobs: long builds written as generators so they can run in frame-sized slices (PLAN F30 — an area built on the |
-| `core/mesh-builder.js` | `MeshBuilder` `ribbon` `resample` `makePath` `hash` `splitGeometryByCell` | Small mesh-building helpers for the city: one merged buffer per material and chunk, |
+| `core/mesh-builder.js` | `MeshBuilder` `ribbon` `resample` `makePath` `hash` `splitGeometryByCell` … | Small mesh-building helpers for the city: one merged buffer per material and chunk, |
 | `core/model-builder.js` | `linear` `withSmooth` `Builder` `M` `cyl` `cone` … | Toolbox core: the procedural model builder every regional pack and structure kit is made with. Low-poly, |
 | `core/pools.js` | `packMatrices` `GroundBlocks` `InstancePool` `proxyGroup` | Pooled drawing for the streamed stylized scenery. Ground patches and scattered plants used to be one |
 | `core/random.js` | `smoothstep` `ROAD_CORRIDOR_M` `randomSequence` `vhash` `vnoise` | Toolbox core: deterministic randomness and easing shared by every kit (seeded, so a scene builds the |
