@@ -55,7 +55,7 @@ import { planJunctions } from './graph/junction-plan.js';
 import { TILE, WATER_ABOVE, BANK_CAP, BANK_SLOPE } from './graph/constants.js';
 import { installTileJobs, bankProfile } from './graph/tile-builder.js';
 // [review 27 Nov] W13: the roads' and the ground's shaders live in the toolbox now (pure factories, cache keys as they were)
-import { CLOUD_T, roadSurfaceMaterial, wornPaintMaterial, sideMaterial } from './toolbox/materials/graph-road.js';
+import { CLOUD_T, ROAD_SAND, roadSurfaceMaterial, wornPaintMaterial, sideMaterial } from './toolbox/materials/graph-road.js';
 import { trimRoadMaterial, trimSideMaterial, trimGroundMaterial } from './toolbox/materials/lv-trim.js';   // (Long Valley's trim sheet on its ways: profile.trims)
 import { groundMaterial } from './toolbox/materials/graph-ground.js';
 /** The clouds' clock (their shadows drifting over the ground and the roads; puddles' glints): seconds. */
@@ -128,6 +128,9 @@ function mistColour(out, A, k) {
   const h = A.horizon, l = .2126 * h.r + .7152 * h.g + .0722 * h.b;
   return out.setRGB(l, l, l).lerp(h, .18).multiply(new THREE.Color(1, 1, 1).lerp(A.sunColor, .25)).multiplyScalar(k * 1.1);
 }
+/** [10 Dec, desert pass 3] Long Valley's north shore desert in the photo look (user: "clear and hot", blended by where
+ *  the rider is): almost no cloud, its shadows gone, a whiter haze, the shade less filled, a warmer harder grade. */
+const DESERT_AIR = { cover: .12, dark: .2, apUp: .35, shadeFill: .82, grade: { temperature: .17, contrast: 1.22, saturation: .98, gain: [1.04, 1, .93], highlights: [.6, .53, .44] } };
 const PHOTO_AIR = { haze: 1.2, skyK: .6, apK: .6, mist: 1 / 2600, cover: .74, dark: .42, cloudShadow: 1 };   // ([Long Valley visual pass, 9 Dec] cloudShadow: the post pass's cloud shadows' strength)
 /** [road edges] a stone: a squashed, faceted lump ~0.2 m across, sat a little into the ground (a few kinds by the seed). */
 function stoneGeometry() {
@@ -448,10 +451,11 @@ export class GraphWorld {
       }
     }
     this._reach();
+    { const sd = this._sandsCfg(); ROAD_SAND.on.value = sd ? 1 : 0; if (sd) ROAD_SAND.box.value.set(...sd.box); }   // ([9 Dec] the desert's gravel and dirt ways: packed sand)
     this.mats = {
       road: sideMaterial(this.qualityKey === 'low'),
       paint: this.profile.roads === 'worn' ? wornPaintMaterial() : litMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }, 'paint'),
-      ground: groundMaterial(this.qualityKey === 'low', this.profile.ground === 'upstate', !!this.profile.softCover, this.profile.ground === 'desert', this.profile.lean?.ground !== false, this._snowCfg(), this._volcCfg(), this._moorCfg(), this.photo),
+      ground: groundMaterial(this.qualityKey === 'low', this.profile.ground === 'upstate', !!this.profile.softCover, this.profile.ground === 'desert', this.profile.lean?.ground !== false, this._snowCfg(), this._volcCfg(), this._moorCfg(), this.photo, this._sandsCfg(), { cliffRock: !!this.profile.cliffRock }),   // ([10 Dec, audit] the default look's crags: profile.cliffRock)
       roadSurface: roadSurfaceMaterial(this.qualityKey === 'low', this.profile.roads === 'worn', false, this._snowCfg(), this.photo),   // ([road edges] ?look=photo)
       spill: roadSurfaceMaterial(this.qualityKey === 'low', this.profile.roads === 'worn', true, this._snowCfg()),
       water: litMaterial({ color: '#4f7f97', transparent: true, opacity: 0.92 }, 'water'),
@@ -467,8 +471,15 @@ export class GraphWorld {
       trunk: litMaterial({ color: '#5b4636' }, 'wood'),
       crown: litMaterial({ color: '#ffffff', flatShading: true }, 'foliage'),
     };
+    // ([10 Dec, look plan 2.1] the desert's ground tiles: their own variant of the ground material — the relief texture in,
+    //  the turf set out — sharing the ground's uniforms; not on Light)
+    if (this.profile.desertShore?.relief && this.qualityKey !== 'low') {
+      this.mats.groundDesert = groundMaterial(false, this.profile.ground === 'upstate', !!this.profile.softCover, this.profile.ground === 'desert', this.profile.lean?.ground !== false, this._snowCfg(), this._volcCfg(), this._moorCfg(), this.photo, this._sandsCfg(), { relief: true, shareU: this.mats.ground.userData.land, cliffRock: !!this.profile.cliffRock });
+      const V = this.profile.desertShore.relief, a = this.proj.toLocal(V.sw[0], V.sw[1]), b = this.proj.toLocal(V.ne[0], V.ne[1]);
+      this._desertBox = [Math.min(a.x, b.x), Math.min(a.z, b.z), Math.max(a.x, b.x), Math.max(a.z, b.z)];
+    }
     // ([4 Dec] Long Valley's trim sheet on its cobbles, setts, paving and shoulders: the cell's relief near the camera; not on Light)
-    if (this.profile.trims && this.qualityKey !== 'low') { trimRoadMaterial(this.mats.roadSurface); trimSideMaterial(this.mats.road); trimGroundMaterial(this.mats.ground); }
+    if (this.profile.trims && this.qualityKey !== 'low') { trimRoadMaterial(this.mats.roadSurface); trimSideMaterial(this.mats.road); trimGroundMaterial(this.mats.ground); if (this.mats.groundDesert) trimGroundMaterial(this.mats.groundDesert); }
     // [surfaces] the road's PBR set (KTX2: toolbox/materials/pbr-sets.js), near the camera; not on Phone
     if (this.qualityKey !== 'low') {
       const set = this.def.assets.textures.find((n) => n.startsWith('asphalt')) || roadSetFor(this.profile);
@@ -735,6 +746,7 @@ export class GraphWorld {
     // reflections come from the sky above and the ground below; the hemisphere light stays as a small fill
     this.env ||= new SkyEnvironment(this.renderer);
     if (env || !this.scene.environment) this.scene.environment = this.env.update(this.sky, t.hemiGround);
+    this._envI0 = null; this._dskyQ = null;
     this.scene.environmentIntensity = t.hemiI * (t.night ? .4 : .75);   // (tuned against the Lambert look: the sun-to-shade contrast kept, the shade a little cooler)
     this.hemi.intensity = t.hemiI * .3;
     SURFACE_SUN.value.copy(this.sunDir);
@@ -798,11 +810,12 @@ export class GraphWorld {
     this.sun.color.copy(A.sunColor);
     // (the sky and the haze at one scale — the horizon seamless behind far hills — a little under the sunlit ground's:
     //  a deeper sky for the clouds to stand out on; the user's "more drama")
-    this.sky.setAtmo(A, k * PHOTO_AIR.skyK, { cover: PHOTO_AIR.cover, dark: PHOTO_AIR.dark });
+    const q = this._dskyQ || 0;   // ([10 Dec, desert pass 3] the desert's clear, hot sky: 0 away from it … 1 inside it)
+    this.sky.setAtmo(A, k * PHOTO_AIR.skyK * (1 + .06 * q), { cover: PHOTO_AIR.cover + (DESERT_AIR.cover - PHOTO_AIR.cover) * q, dark: PHOTO_AIR.dark + (DESERT_AIR.dark - PHOTO_AIR.dark) * q });
     this.scene.fog.color.copy(A.horizon).multiplyScalar(k * PHOTO_AIR.skyK);   // (the linear fog where there's no post pass: the model's horizon)
     RIDER_RIM.value.copy(A.sunColor);
     const am = (this.airModel ||= { texture: null, k, reach: AP_MAX, mist: null });
-    am.texture = A.apTexture; am.k = k * PHOTO_AIR.apK;
+    am.texture = A.apTexture; am.k = k * PHOTO_AIR.apK * (1 + DESERT_AIR.apUp * q); am.shimmer = q;
     if (am.mist) mistColour(am.mist.color, A, k * PHOTO_AIR.skyK);
     void t;
   }
@@ -860,6 +873,7 @@ export class GraphWorld {
     add('riders', 'Rider', this._riderModel !== 'loading' ? 1 : 0);
     // [review 27 Nov] the bridges and the city wait on the ground, not on the landmarks: a failed landmarks load is
     // reported (its step marked failed, and in `degraded`), the rest of the map still loads
+    if (this.heroes?.host?.lvDesertBusy) add('desert', 'The desert', 0);   // ([10 Dec] built near the rider)
     if (this.json.heroes) { add('landmarks', this._heroesState === 'failed' ? 'Landmarks (failed to load)' : 'Landmarks', this._heroesState && this._heroesState !== 'loading' ? 1 : 0); if (this._heroesState === 'failed') steps.at(-1).failed = true; }
     if (this.json.bridges && (this.ground || this.groundFailed)) add('bridges', 'Bridges', this.groundFailed || this._bridgesState && this._bridgesState !== 'loading' ? 1 : 0);
     if (this.json.cityData && (this.ground || this.groundFailed)) {
@@ -881,7 +895,7 @@ export class GraphWorld {
     this.commerce?.dispose(); this.commerce = null;
     if (this.far) { this.scene.remove(this.far.mesh); this.far.dispose(); this.far = null; }
     disposeFrame(this); this.env?.dispose(); this.groundCover?.dispose(); this.bladeField?.dispose(); this.roadStones?.dispose(); this.sky?.dispose();
-    this.effects?.dispose();
+    this.effects?.dispose(); this._desertRelief?.dispose();
     this.tileBatch?.dispose();
     this.stop();
     this.disposed = true;
@@ -947,7 +961,14 @@ export class GraphWorld {
     }
     this.heroes?.tick(now / 1000, dt);
     this.effects.tick(now / 1000, dt);
-    if (this.photo && this.airModel && PHOTO_AIR.cloudShadow) this.airModel.clouds = { k: PHOTO_AIR.cloudShadow, cover: PHOTO_AIR.cover * .8, t: now / 1000 };   // [Long Valley visual pass] cloud shadows (post.js)
+    if (this.airModel && !this._seaFogAsked && this.profile.desertShore?.seaFog) {   // ([10 Dec] Long Valley's desert coast: the post pass's sea fog)
+      this._seaFogAsked = true;
+      const F = this.profile.desertShore.seaFog, line = F.line.map(([a, o]) => { const q = this.proj.toLocal(a, o); return [q.x, q.z]; }), za = this.proj.toLocal(F.from[0], F.from[1]).z, zb = this.proj.toLocal(F.to[0], F.to[1]).z;
+      this.airModel.seaFog = { line, z: [za, zb], density: F.density, height: F.height, t: 0, color: new THREE.Color() };
+    }
+    if (this.airModel?.seaFog) { const SF = this.airModel.seaFog; SF.t = now / 1000; if (this.atmo) { const h = this.atmo.horizon, l = (.2126 * h.r + .7152 * h.g + .0722 * h.b) * this.sun.intensity * PHOTO_AIR.skyK * 1.75; SF.color.setRGB(l * .96, l, l * 1.05); } }   // (a cool white: sea fog, not the dust's beige)
+    if (this.profile.desertShore && (this.photo ? this.atmo : true) && (this._frames & 15) === 3) this._desertSky();
+    if (this.photo && this.airModel && PHOTO_AIR.cloudShadow) { const q = this._dskyQ || 0; this.airModel.clouds = { k: PHOTO_AIR.cloudShadow * (1 - .9 * q), cover: (PHOTO_AIR.cover + (DESERT_AIR.cover - PHOTO_AIR.cover) * q) * .8, t: now / 1000 }; }   // [Long Valley visual pass] cloud shadows (post.js)
     // [test ride 28 Nov] the trees' near band: only along the road ridden (tree-engine.js setCorridor)
     if (this.city?.forest && (this._frames & 7) === 1) this.city.forest.setCorridor(this.path ? corridorAlong(this.city.forest, (s, o) => this._place(s, RIDER_LANE, o), this.p) : null);
     this.city?.tick(this.camera.position, now / 1000, this.path ? out : null, dt);
@@ -1078,7 +1099,7 @@ export class GraphWorld {
     this._drewOnce = true;
     PBR_HEX.value = this.qualityKey === 'high' ? 1 : 0;   // ([pixel reads, 4 Dec] hex-tiled surfaces on High only)
     const w = this.effects?.handle?.('water');
-    drawFrame(this, { time: this.timeKey, sky: this.photo ? this._photoSky ||= { ...(this.def?.sky || {}), grade: { ...(this.def?.sky?.grade || {}), ...PHOTO_GRADE } } : this.def?.sky || {}, baseY: this.waterY ?? 0, water: !!w, skipReflect: this.rider?.group ? [this.rider.group] : [] });
+    drawFrame(this, { time: this.timeKey, sky: this.photo ? this._photoSky ||= { ...(this.def?.sky || {}), grade: { ...(this.def?.sky?.grade || {}), ...PHOTO_GRADE } } : this._defSky || this.def?.sky || {}, baseY: this.waterY ?? 0, water: !!w, skipReflect: this.rider?.group ? [this.rider.group] : [] });
   }
 
   /** The rider's lane on a narrow way (a hero area's singletrack, under ~2 m): the middle of the tread, eased in and out
@@ -1124,6 +1145,84 @@ export class GraphWorld {
     const u1 = [(p1.x - c.x) / 100, (p1.z - c.z) / 100], u2 = [(p2.x - c.x) / 100, (p2.z - c.z) / 100];
     const k = at(V.cone[0], V.cone[1]);
     return { c: [c.x, c.z], ab: [V.a, V.b], ax: [...u1, ...u2], cone: [k.x, k.z, V.rimM, V.footM] };
+  }
+
+  /** [9 Dec, Long Valley's north shore desert] profile.desertShore { poly: [[lat, lon]…] (its sea side out over the water),
+   *  feather (m), windDeg (the dunes' crests' bearing from north), coast: [lat, lon], oasis: { c: [lat, lon], a, b } } → the
+   *  ground's sands option in local metres. */
+  _sandsCfg() {
+    const V = this.profile.desertShore; if (!V) return null;
+    const at = (lat, lon) => this.proj.toLocal(lat, lon);
+    const poly = V.poly.map(([a, o]) => { const q = at(a, o); return [q.x, q.z]; });
+    const xs = poly.map((p) => p[0]), zs = poly.map((p) => p[1]);
+    const c = at(V.coast[0], V.coast[1]), o = at(V.oasis.c[0], V.oasis.c[1]);
+    // (the wind: a bearing from north in the map → an angle from +x toward −z, local's north)
+    const n0 = at(V.coast[0], V.coast[1]), n1 = at(V.coast[0] + Math.cos(V.windDeg * Math.PI / 180) * 1e-3, V.coast[1] + Math.sin(V.windDeg * Math.PI / 180) * 1e-3 / Math.cos(V.coast[0] * Math.PI / 180));
+    const wind = Math.atan2(-(n1.z - n0.z), n1.x - n0.x);
+    return { poly, box: [Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)], feather: V.feather ?? 300, wind, coast: [c.x, c.z], oasis: [o.x, o.z, V.oasis.a, V.oasis.b], poolLevel: V.oasis.level };
+  }
+
+  /** [10 Dec, desert pass 3] The desert's weight where the camera is (0 more than ~600 m outside the outline … 1 from
+   *  ~400 m inside it), in steps of 0.1; on a step the sky, the haze, the shade's fill and the grade follow it. */
+  _desertSky() {
+    const V = this._sandsC ??= (this._sandsCfg() || false); if (!V) return;
+    const c = this.camera.position, P = V.poly; let inP = false, d = 1e9;
+    for (let i = 0, j = P.length - 1; i < P.length; j = i++) {
+      const a = P[j], b = P[i];
+      if ((a[1] > c.z) !== (b[1] > c.z) && c.x < a[0] + (c.z - a[1]) * (b[0] - a[0]) / (b[1] - a[1])) inP = !inP;
+      const ex = b[0] - a[0], ez = b[1] - a[1], t = Math.max(0, Math.min(1, ((c.x - a[0]) * ex + (c.z - a[1]) * ez) / (ex * ex + ez * ez || 1)));
+      d = Math.min(d, Math.hypot(c.x - a[0] - ex * t, c.z - a[1] - ez * t));
+    }
+    const sd = inP ? d : -d, w = Math.max(0, Math.min(1, (sd + 600) / 1000)), q = Math.round(w * w * (3 - 2 * w) * 10) / 10;
+    if (q === (this._dskyQ || 0)) return;
+    this._dskyQ = q;
+    if (!this.photo) {
+      // ([10 Dec, audit item 8] the default look: a thinner, less white haze over the desert and a cooler, less saturated
+      //  grade — its sand had read flat orange under a white veil)
+      const sk = this.def?.sky || {}, gr = sk.grade || {}, d0 = sk.airDensity ?? 4.5e-4;
+      this._defSky = q > 0 ? { ...sk, airDensity: d0 * (1 - .55 * q), grade: { ...gr, saturation: +((gr.saturation ?? 1) + (.9 - (gr.saturation ?? 1)) * q).toFixed(3), temperature: +((gr.temperature ?? 0) + (-.06 - (gr.temperature ?? 0)) * q).toFixed(3), contrast: +((gr.contrast ?? 1) + (1.1 - (gr.contrast ?? 1)) * q).toFixed(3) } } : null;
+      return;
+    }
+    const G = PHOTO_GRADE, D = DESERT_AIR.grade, lerp = (a, b) => (Array.isArray(a) ? a.map((v, i) => +(v + (b[i] - v) * q).toFixed(3)) : +(a + (b - a) * q).toFixed(3));
+    const g = { ...G }; for (const k of Object.keys(D)) g[k] = lerp(G[k], D[k]);
+    this._photoSky = { ...(this.def?.sky || {}), grade: { ...(this.def?.sky?.grade || {}), ...g } };
+    if (this.timeKey !== 'night') { this._applyAtmo(); this.scene.environmentIntensity = (this._envI0 ??= this.scene.environmentIntensity) * (1 - (1 - DESERT_AIR.shadeFill) * q); }
+  }
+
+  /** [10 Dec] The ground material for a tile: the desert's own where the tile reaches into the relief texture's box. */
+  groundMatFor(t) {
+    const B = this._desertBox, h = TILE / 2 + 2;
+    const inD = B && this.mats.groundDesert && t.cx + h > B[0] && t.cx - h < B[2] && t.cz + h > B[1] && t.cz - h < B[3];
+    if (inD && !this._reliefAsked) { this._reliefAsked = true; this._loadDesertRelief(); }   // ([10 Dec, audit item 1] fetched with the first desert tile)
+    return inD ? this.mats.groundDesert : this.mats.ground;
+  }
+
+  /** [10 Dec, look plan 1.4 / 2.1] The desert's relief texture (tools/longvalley/desert_relief.py: the dunes' fine slope,
+   *  the outline as a signed distance, the crests) into the ground's SANDS uniforms, once it's loaded. */
+  _loadDesertRelief() {
+    const V = this.profile.desertShore?.relief, U = this.mats.ground?.userData?.land; if (!V || !U?.uDesRel) return;
+    const a = this.proj.toLocal(V.sw[0], V.sw[1]), b = this.proj.toLocal(V.ne[0], V.ne[1]);
+    new THREE.TextureLoader().load(new URL(`../../${V.url}`, import.meta.url).href, (t) => {
+      if (this.disposed) { t.dispose(); return; }
+      t.colorSpace = THREE.NoColorSpace; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = 4; t.needsUpdate = true;
+      U.uDesRel.value = t; U.uDesRB.value.set(a.x, a.z, b.x, b.z); U.uDesRS.value = Math.sign(b.z - a.z) || 1; U.uDesRelOn.value = 1;
+      this._desertRelief = t;
+    }, undefined, (e) => this.log?.('3d', `desert relief: ${e?.message || e}`, 'debug'));
+  }
+
+  /** [9 Dec] In the north shore desert (well inside its outline): no grass tufts, verge grass, hedges or trees on the sand. */
+  desertAt(x, z, inset = 60, oasisGreen = true) {
+    const V = this._sandsC ??= (this._sandsCfg() || false); if (!V) return false;
+    const [x0, z0, x1, z1] = V.box; if (x < x0 || x > x1 || z < z0 || z > z1) return false;
+    const P = V.poly; let inP = false, d = 1e9;
+    for (let i = 0, j = P.length - 1; i < P.length; j = i++) {
+      const a = P[j], b = P[i];
+      if ((a[1] > z) !== (b[1] > z) && x < a[0] + (z - a[1]) * (b[0] - a[0]) / (b[1] - a[1])) inP = !inP;
+      const ex = b[0] - a[0], ez = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * ex + (z - a[1]) * ez) / (ex * ex + ez * ez || 1)));
+      d = Math.min(d, Math.hypot(x - a[0] - ex * t, z - a[1] - ez * t));
+    }
+    if (!inP || d < inset) return false;
+    const o = V.oasis; return !oasisGreen || Math.hypot((x - o[0]) / o[2], (z - o[1]) / o[3]) > 1.05;   // (the oasis keeps its green — its grass, not trees: oasisGreen false for those)
   }
 
   /** [7 Dec, Long Valley's Landes des Brumes] profile.moor { c: [lat, lon], a, b, rot } → the ground's moor option (local). */
@@ -1431,14 +1530,14 @@ export class GraphWorld {
             }
             this.groundCover = new GroundCover({ parent: this.scene, material: mat, geometry: this.photo ? tuftGeometry(true) : null, radius: GRASS_REACH[this.qualityKey] ?? GRASS_REACH.balanced, density: 3.2,
               fade: this.qualityKey === 'low' ? null : GRASS_FADE(GRASS_REACH[this.qualityKey] ?? GRASS_REACH.balanced),
-              isGrass: desert ? ((o) => (x, z) => desertTuft(c, x, z, GRASS, o))({}) : (x, z) => { const g = GRASS[c.landAt(x, z)] || 0; return g && !c.onRoad(x, z, this.photo ? .85 : 1.2) && !c.waterNear(x, z) && !this.snowedAt(x, z) && !this.volcanicAt(x, z) && !dressed(x, z) ? g : 0; },
+              isGrass: desert ? ((o) => (x, z) => desertTuft(c, x, z, GRASS, o))({}) : (x, z) => { const g = GRASS[c.landAt(x, z)] || 0; return g && !c.onRoad(x, z, this.photo ? .85 : 1.2) && !c.waterNear(x, z) && !this.snowedAt(x, z) && !this.volcanicAt(x, z) && !this.desertAt(x, z, 0) && !dressed(x, z) ? g : 0; },
               heightAt: (x, z) => this.surfaceH(x, z), tint: desert ? [1.45, 1.12, 1.05] : this.photo ? [.84, .88, .7] : null });   // ([road edges] ?look=photo: the verge's tufts a deeper, drier green)
             // [fidelity 2, item 6] real blades on the lawns within BLADE_REACH (not the desert: its cover is bunchgrass and shrubs)
             if (!desert && BLADE_REACH[this.qualityKey]) {
               // (blade height by the land: a mown park or city lawn short, yards a little longer, pasture long — the Great Lawn
               //  had read as an unmown meadow, 6 Dec)
               const BLADE_H = this.photo ? { 1: 1.05, 8: .7, 11: 1.4 } : { 1: this.rural ? .8 : .5, 8: .65, 11: 1.15 }, bo = { d: 0, h: 1 };   // ([photo look] the reference's long, uncut grass)
-              const isG = (x, z) => { const k = c.landAt(x, z), g = GRASS[k] || 0; if (!g || c.onRoad(x, z, this.photo ? .6 : .9) || c.waterNear(x, z) || this.snowedAt(x, z) || this.volcanicAt(x, z) || dressed(x, z)) return 0; bo.d = g; bo.h = BLADE_H[k] ?? 1; return bo; };
+              const isG = (x, z) => { const k = c.landAt(x, z), g = GRASS[k] || 0; if (!g || c.onRoad(x, z, this.photo ? .6 : .9) || c.waterNear(x, z) || this.snowedAt(x, z) || this.volcanicAt(x, z) || this.desertAt(x, z, 0) || dressed(x, z)) return 0; bo.d = g; bo.h = BLADE_H[k] ?? 1; return bo; };
               // ([grass triangles, 8 Dec] ?look=photo: the mid-distance blades thinner and lighter — clumps of 3 blades, not 5,
               //  a little wider; the field thinned from 12 m and reaching 48 m, the tufts beyond)
               const bR = this.photo ? Math.min(48, BLADE_REACH[this.qualityKey]) : BLADE_REACH[this.qualityKey];

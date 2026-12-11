@@ -9,6 +9,7 @@
 // Idempotent: nothing happens when the way is there. A build step (tools/city/longvalley.json buildSteps), after
 // smooth_joints.mjs; then the routes (tools/pgh_routes.mjs --city longvalley --write) find it like any other way.
 //   node tools/longvalley/mole_spur.mjs [--dry]
+import { splice } from './json_splice.mjs';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
@@ -80,8 +81,7 @@ const mid = toLL((R.x + end.x) / 2, (R.y + end.y) / 2);
 (json.profile.modelBridges ||= []).push([+mid[0].toFixed(6), +mid[1].toFixed(6), Math.round(total / 2 + 4)]);
 console.log(`${NAME}: Quai des Lanternes split at sample ${J} of ${Q.id} (${best.off.toFixed(1)} m off the line) → ${nJ}; ${S.id} ${total.toFixed(0)} m (${rootD.toFixed(0)} m across the quay, ${runD.toFixed(0)} m out along the breakwater), deck from sample ${k0}; ${Q2.id} the quay's far part`);
 if (!dry) {
-  const out = text.replace(/"profile":\{.*?\},"id"/s, () => `"profile":${JSON.stringify(json.profile)},"id"`)
-    .replace(/"nodes":\[.*?\],"edges":\[.*?\](?=,"presets")/s, () => `"nodes":${JSON.stringify(json.nodes)},"edges":${JSON.stringify(json.edges)}`);
+  const out = splice(text, { profile: json.profile, nodes: json.nodes, edges: json.edges });
   if (!out.includes(NAME) || !out.includes('"modelBridges"')) throw new Error('mole_spur: the file\'s layout changed');
   writeFileSync(FILE, out);
   console.log('→ routes/cities/longvalley.json');

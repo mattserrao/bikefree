@@ -12,7 +12,7 @@ const UA = globalThis.navigator?.userAgent || '';
 export const MOBILE_DEVICE = /iPhone|iPad|iPod|Android|Mobile/.test(UA) || (/Macintosh/.test(UA) && (globalThis.navigator?.maxTouchPoints || 0) > 1);
 
 /** The names of the things that move on their own (traffic, riders, people, animals): the TAA masks them. */
-export const MOVING = /^(rider|pacer|Road rider|Highway traffic|Traffic|City traffic|Cars? ·|Park cyclists|Park people|Runners|Pedicab|Ghost|Other riders)/i;
+export const MOVING = /^(rider|pacer|Road rider|Highway traffic|Traffic|City traffic|Cars? ·|Park cyclists|Park people|Runners|Pedicab|Ghost|Other riders|Desert birds)/i;
 /** At most this many meshes in the TAA's mask a frame (the rider and the pacer first): far, small movers smear too
  *  little to see, and each mesh is a draw call. */
 export const MOVING_MAX_MESHES = 24;

@@ -43,13 +43,20 @@ export function tuftGeometry(single = false) {   // ([8 Dec] single: each card o
   return g;
 }
 
+const GROW0 = 4096;   // (the instance buffers' first size: GroundCover._grow)
+
 export class GroundCover {
   constructor({ parent, material, isGrass, heightAt, density = 1.6, radius = 40, tint = null, sliceMs = 1.5, geometry = null, name = 'Ground cover', depthSort = true, fade = null, farGeometry = null, farFromM = 15 }) {
     this.tint = tint;   // [evidence 27 Nov] (r, g, b) multiplier for the tufts' colour: the desert's are dry bunchgrass, not lawn
     this.parent = parent; this.isGrass = isGrass; this.heightAt = heightAt; this.radius = radius; this.density = density; this.sliceMs = sliceMs;
     const per = Math.ceil(CELL * CELL * density), cells = Math.ceil((2 * radius / CELL + 2) ** 2);
     this.capacity = per * cells;
-    this.mesh = new THREE.InstancedMesh(geometry || tuftGeometry(), material, this.capacity);   // (geometry: the near blades' clumps, grass-blades.js)
+    // ([10 Dec, shader/memory review] the instance buffers start small and grow to what's planted, up to that worst case:
+    //  every cell full allocated 216,000 slots for the blades near and far, with ~730 and ~18,000 used — 27 MB of
+    //  matrices, colours, cells and seeds in memory twice over, on the GPU and here)
+    const c0 = Math.min(this.capacity, GROW0);
+    this._capN = c0; this._capF = 0;
+    this.mesh = new THREE.InstancedMesh(geometry || tuftGeometry(), material, c0);   // (geometry: the near blades' clumps, grass-blades.js)
     this.mesh.name = name; this.depthSort = depthSort;
     // [user 7 Dec: "grass pop in is distracting"] the fade toward the edge of reach in the vertex shader, from each
     // plant's distance this frame (COVER_FADE_GLSL): it had been baked into the instance scale at each rewrite (a new cell
@@ -59,13 +66,13 @@ export class GroundCover {
     this.fadeU = { value: new THREE.Vector4(F.from ?? radius * FADE_IN, radius, F.thin?.[0] ?? radius * 2, F.thin?.[1] ?? radius * 3) };
     material.userData.coverFade = this.fadeU; material.defines = { ...(material.defines || {}), BF_COVER_FADE: 1 }; this.mesh.count = 0; this.mesh.frustumCulled = false; this.mesh.renderOrder = 2;
     this.mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); this.mesh.userData.dynamic = false; this.mesh.userData.bake = false;
-    this.mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(this.capacity * 3), 3);
-    this.cellAttr = new THREE.InstancedBufferAttribute(new Float32Array(this.capacity), 1); this.cellAttr.setUsage(THREE.DynamicDrawUsage);
+    this.mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(c0 * 3), 3);
+    this.cellAttr = new THREE.InstancedBufferAttribute(new Float32Array(c0), 1); this.cellAttr.setUsage(THREE.DynamicDrawUsage);
     this.mesh.geometry.setAttribute('iCell', this.cellAttr);
     // ([7 Dec] grass items 1 and 2) each plant's own hash (its thinning: cover-fade.js reads it, and _write drops the
     // plants the thinning hides before they're sent — they had been drawn at zero size); and a simpler model past
     // farFromM (the blades: 5 two-segment blades for 9 three-segment ones), a second mesh drawing the far ones
-    this.seedAttr = new THREE.InstancedBufferAttribute(new Float32Array(this.capacity), 1); this.seedAttr.setUsage(THREE.DynamicDrawUsage);
+    this.seedAttr = new THREE.InstancedBufferAttribute(new Float32Array(c0), 1); this.seedAttr.setUsage(THREE.DynamicDrawUsage);
     this.mesh.geometry.setAttribute('iSeed', this.seedAttr);
     // (user, 7 Dec: "grass and shrubs do not get shadows") no live shadow, cast or taken; the bake lights each plant at its
     // root (baked-light.js bakeAtRoot): no moving, pixel-sized shadow on the blades
@@ -73,13 +80,14 @@ export class GroundCover {
     parent.add(this.mesh);
     this.farFromM = farFromM;
     if (farGeometry) {
-      const fm = this.farMesh = new THREE.InstancedMesh(farGeometry, material, this.capacity);
+      this._capF = c0;
+      const fm = this.farMesh = new THREE.InstancedMesh(farGeometry, material, c0);
       fm.name = `${name} far`; fm.count = 0; fm.frustumCulled = false; fm.renderOrder = this.mesh.renderOrder;
       fm.instanceMatrix.setUsage(THREE.DynamicDrawUsage); fm.userData.dynamic = false; fm.userData.bake = false;
       fm.castShadow = false; fm.receiveShadow = false; fm.userData._rs = 1;
-      fm.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(this.capacity * 3), 3);
-      this.farCell = new THREE.InstancedBufferAttribute(new Float32Array(this.capacity), 1); this.farCell.setUsage(THREE.DynamicDrawUsage);
-      this.farSeed = new THREE.InstancedBufferAttribute(new Float32Array(this.capacity), 1); this.farSeed.setUsage(THREE.DynamicDrawUsage);
+      fm.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(c0 * 3), 3);
+      this.farCell = new THREE.InstancedBufferAttribute(new Float32Array(c0), 1); this.farCell.setUsage(THREE.DynamicDrawUsage);
+      this.farSeed = new THREE.InstancedBufferAttribute(new Float32Array(c0), 1); this.farSeed.setUsage(THREE.DynamicDrawUsage);
       fm.geometry.setAttribute('iCell', this.farCell); fm.geometry.setAttribute('iSeed', this.farSeed);
       parent.add(fm);
     }
@@ -190,6 +198,7 @@ export class GroundCover {
     // (the far model's plants: those past farFromM — the order runs near to far when depthSort is off, so they're a tail)
     let nNear = N;
     if (FM && !this.depthSort) { nNear = 0; while (nNear < N && D[O[nNear]] < this.farFromM) nNear++; }
+    this._grow(false, nNear); if (FM) this._grow(true, N - nNear);
     for (let o = 0; o < N; o++) {
       const far = o >= nNear, j = far ? o - nNear : o, M = far ? FM : this.mesh;
       const IM = M.instanceMatrix.array, IC = M.instanceColor.array, A = (far ? this.farCell : this.cellAttr).array, SD = (far ? this.farSeed : this.seedAttr).array;
@@ -214,6 +223,18 @@ export class GroundCover {
     };
     send(this.mesh, this.cellAttr, this.seedAttr, nNear);
     if (FM) send(FM, this.farCell, this.farSeed, N - nNear);
+  }
+  /** The near (or far) mesh's instance buffers grown to hold n (doubling, up to the worst case): new attributes, the
+   *  rewrite then sends them whole. (The old ones' GPU buffers go with their WebGLBuffer objects when collected.) */
+  _grow(far, n) {
+    const have = far ? this._capF : this._capN; if (n <= have) return;
+    const M = far ? this.farMesh : this.mesh, c = Math.min(this.capacity, Math.max(n, have * 2, GROW0));
+    M.instanceMatrix = new THREE.InstancedBufferAttribute(new Float32Array(c * 16), 16); M.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    M.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(c * 3), 3);
+    const cell = new THREE.InstancedBufferAttribute(new Float32Array(c), 1), seed = new THREE.InstancedBufferAttribute(new Float32Array(c), 1);
+    cell.setUsage(THREE.DynamicDrawUsage); seed.setUsage(THREE.DynamicDrawUsage);
+    M.geometry.setAttribute('iCell', cell); M.geometry.setAttribute('iSeed', seed);
+    if (far) { this.farCell = cell; this.farSeed = seed; this._capF = c; } else { this.cellAttr = cell; this.seedAttr = seed; this._capN = c; }
   }
   get stats() { return { tufts: this.mesh.count + (this.farMesh?.count || 0), far: this.farMesh?.count || 0, cells: this.cells.size, planting: this._todo.length }; }
   dispose() {

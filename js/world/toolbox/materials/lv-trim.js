@@ -311,7 +311,7 @@ export function trimRoadMaterial(m) {
           float kT = ((sfT == 2 || sfT == 4 || sfT == 8) && uTrimLevel > .5) ? 1. - smoothstep(16., 58., length(vViewPosition)) : 0.;
           if (kT > 0.) {
             BfTrim t = bfTrimRead(sfT == 4 ? 9 : 8, uvT, dux, duy);
-            vec3 base = sfT == 2 ? vec3(.16, .145, .125) : vec3(.2, .19, .18);
+            vec3 base = sfT == 2 ? vec3(.16, .145, .125) : mix(vec3(.2, .19, .18), vec3(.66, .55, .4), bfSand4);   // ([10 Dec] the desert's limestone flags: graph-road.js bfSand4)
             // ([5 Dec] Kerbrume's pavé, surface 8: the cobble cell's relief and grain over its own pattern — the grass crown stays)
             if (sfT == 8) c *= mix(vec3(1.), t.mul * mix(1., t.ao, .8), kT * .6);
             else c = mix(c, base * t.mul * mix(1., t.ao, .8), kT * .92);
@@ -328,7 +328,7 @@ export function trimRoadMaterial(m) {
         }
       }`);
   };
-  m.customProgramCacheKey = () => `${pk}|lv-trim-road-2`;
+  m.customProgramCacheKey = () => `${pk}|lv-trim-road-3`;
   return m;
 }
 

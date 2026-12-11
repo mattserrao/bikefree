@@ -8,6 +8,7 @@
 //   pic.js      the Pic des Brumes (5 Dec): the alpine villages' props, snow banks and poles, conifers, bluffs, the summit
 //   gorge.js    the Gorges de la Brumette (7 Dec): stream rocks and falls, reeds, the mill's wheel, cows
 //   moor.js     the Landes des Brumes (7 Dec): granite tors, standing stones, a ruined chapel, boulders
+//   desert.js   the north shore desert (9 Dec): mesas, Nabataean tombs, the Cité des Sables, the temple oasis, camels
 //   island.js   Île de Braise (7 Dec): basalt boulders, steam and the crater's plume, the lava's glow, race day on the crater
 //   high.js     the Wall (retaining walls, waterfall, KOM), the sandstone pillars, the suspension bridges, the cloud
 //               sea, the vineyards' terraces, the hill fort, the viaduct
@@ -26,11 +27,12 @@ import { townModels } from './town.js';   // [5 Dec] Kerbrume: the town, its wal
 import { picModels } from './pic.js';     // [5 Dec] the Pic des Brumes: the villages, the snow, the bluffs, the summit
 import { islandModels } from './island.js';
 import { moorModels } from './moor.js';
-import { gorgeModels } from './gorge.js';   // [7 Dec] the Gorges de la Brumette: stream rocks and falls, reeds, the mill's wheel, cows   // [7 Dec] the Landes des Brumes: tors, standing stones, the chapel   // [7 Dec] Île de Braise: basalt, steam, the plume, race day on the crater climb
+import { gorgeModels } from './gorge.js';
+import { desertModels } from './desert.js';   // [9 Dec] the north shore desert: the mesas and the tombs, the ruined city, the temple oasis, the caravans, the wreck, blowing sand, sea fog, race day   // [7 Dec] the Gorges de la Brumette: stream rocks and falls, reeds, the mill's wheel, cows   // [7 Dec] the Landes des Brumes: tors, standing stones, the chapel   // [7 Dec] Île de Braise: basalt, steam, the plume, race day on the crater climb
 import { setTrim } from '../../materials/lv-trim.js';
 
 export function longvalleyLandmarkModels(ctx) {
-  const parts = [commonModels, coastModels, valleyModels, highModels, horizonModels, townModels, picModels, islandModels, moorModels, gorgeModels].map((f) => { try { return f(ctx); } catch (err) { console.warn(`Long Valley landmarks: ${err.message}`); return { models: {} }; } });
+  const parts = [commonModels, coastModels, valleyModels, highModels, horizonModels, townModels, picModels, islandModels, moorModels, gorgeModels, desertModels].map((f) => { try { return f(ctx); } catch (err) { console.warn(`Long Valley landmarks: ${err.message}`); return { models: {} }; } });
   // ([4 Dec] each model starts and ends on plain: a trim cell set in one landmark never leaks into the next one's pieces)
   const models = Object.fromEntries(Object.entries(Object.assign({}, ...parts.map((p) => p.models))).map(([k, f]) => [k, (l) => { setTrim(ctx.S, null); try { return f(l); } finally { setTrim(ctx.S, null); } }]));
   return {
@@ -42,5 +44,7 @@ export function longvalleyLandmarkModels(ctx) {
     setTier(key) { for (const p of parts) p.setTier?.(key); },
     /** [pass 3] write the instanced pillars for this camera now (a still or a jump; the frame loop does it from tick). */
     refresh(camera) { for (const p of parts) p.refresh?.(camera); },
+    /** [10 Dec] the areas built near the rider (the desert): built now if the camera is near. */
+    async ready() { for (const p of parts) await p.ready?.(); },
   };
 }

@@ -8,7 +8,7 @@
 import * as THREE from '../../../../vendor/three.js';
 import { litMaterial } from '../materials/lit.js';
 import { withNightGlow } from '../materials/night-glow.js';
-import { MeshBuilder, splitGeometryByCell } from '../core/mesh-builder.js';
+import { MeshBuilder, splitGeometryByCell, packGeometry } from '../core/mesh-builder.js';
 import { GeoLods } from '../core/geo-lod.js';
 
 /** [render wave 2, S4] the cell size the merged landmark meshes are split by (frustum culling). */
@@ -459,16 +459,17 @@ export function buildPghLandmarks(host, data) {
   // ([perf pass, 8 Dec] Long Valley's landmarks — 1.5 M triangles — in 1 km cells, each given far versions simplified to an
   //  error a pixel can't show at its distance (core/geo-lod.js): the cells far from the camera draw a fraction as many)
   const lods = lvTrim ? (host.geoLods ||= (() => { const g = new GeoLods(); host.disposables.add(g); return g; })()) : null;
-  const add = (B, mat, name, lod = false) => {
+  const add = (B, mat, name, lod = false, pack = false) => {
     if (!B.count) return;
     const g = B.geometry(), parts = g.index && g.index.count > 3000 ? splitGeometryByCell(g, lod ? LV_CELL_M : LANDMARK_CELL_M) : [[null, g]];
     B.free();   // ([fidelity 2, item 8] the tick's closure keeps this scope alive: its arrays went with it)
     if (parts.length > 1) g.dispose();
-    for (const [key, pg] of parts) { const m = new THREE.Mesh(host.own(pg), mat); m.name = key ? `${name} ${key}` : name; host.group.add(m); if (lod && lods) lods.add(m); }
+    for (const [key, pg] of parts) { if (pack) packGeometry(pg); const m = new THREE.Mesh(host.own(pg), mat);   // ([10 Dec, memory review] the merged scenery's normals and colours in bytes)
+      m.name = key ? `${name} ${key}` : name; host.group.add(m); if (lod && lods) lods.add(m); }
   };
   add(W, host.buildingMaterial, 'PGH landmark towers');
-  if (lvTrim) { projectTrimUVs(S); add(S, host.lvTrimMaterial, 'PGH landmarks', true); }   // ([4 Dec] Long Valley's: the trim sheet)
-  else add(S, host.solidMaterial, 'PGH landmarks');
+  if (lvTrim) { projectTrimUVs(S); add(S, host.lvTrimMaterial, 'PGH landmarks', true, true); }   // ([4 Dec] Long Valley's: the trim sheet)
+  else add(S, host.solidMaterial, 'PGH landmarks', false, true);
   if (Wa.count) add(Wa, host.waterMaterial || host.solidMaterial, 'Landmark water');
   if (Ca.count) add(Ca, host.own(canalWaterMaterial(host.waterTime || { value: 0 })), 'Canal water');
   if (N.count) { const nm = host.own(withNightGlow(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .5 }), () => host.night, 'vGlow * uNight * 2.', 'pgh-landmark-neon', { glow: 'vec3' })); add(N, nm, 'PGH landmark lights'); }   // [review 27 Nov] the shared night glow

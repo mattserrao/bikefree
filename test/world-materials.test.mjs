@@ -1,7 +1,7 @@
 // [review 27 Nov] W13: the graph world's road, paint, side and ground materials moved out of graph-world.js into
 // toolbox/materials/graph-road.js and graph-ground.js. Every variant's generated shader (onBeforeCompile on three's own
 // source), uniforms, cache key, defines and settings must match the snapshot taken from the old code
-// (test/fixtures/graph-materials.snapshot.json, by test/world-materials-snap.mjs) — the move changed no program. ([fidelity2, 6 Dec] snapshot retaken after the rock set joined the ground; [8 Dec] again for the gravel paths' smaller, darker puddles; again for the 16-texture-unit fix; again for perf pass 2: the road's wear and the ground's land blend skip what can't show.)
+// (test/fixtures/graph-materials.snapshot.json, by test/world-materials-snap.mjs) — the move changed no program. ([fidelity2, 6 Dec] snapshot retaken after the rock set joined the ground; [8 Dec] again for the gravel paths' smaller, darker puddles; again for the 16-texture-unit fix; again for perf pass 2: the road's wear and the ground's land blend skip what can't show; [9 Dec] again for the north shore desert: the road's packed sand and old flags, the ground's sands option; [10 Dec] again for its look pass: the relief, ripples and palette in the sands option, the flags' limestone.)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

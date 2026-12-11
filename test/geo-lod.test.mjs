@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from '../vendor/three.js';
-import { GeoLods, LOD_ERRORS, lodDistance, PX_RAD, PX_SHARE } from '../js/world/toolbox/core/geo-lod.js';
+import { GeoLods, LOD_ERRORS, lodDistance, PX_RAD, PX_SHARE, FAR_M } from '../js/world/toolbox/core/geo-lod.js';
 
 // a cell: a dense hill (simplifies well) and a scatter of small posts (pruned away at a coarse error)
 function cell() {
@@ -34,8 +34,20 @@ test('geo lods: levels made, fewer triangles, sharing the cell\'s vertex buffers
   const cam = new THREE.PerspectiveCamera(); cam.position.set(0, 2, 0); cam.updateMatrixWorld();
   L.update(cam); assert.equal(m.geometry, base, 'near: the full cell');
   cam.position.set(0, 2, 200 + lodDistance(c.levels.at(-1).userData.lodErr) + 10); cam.updateMatrixWorld();
-  L.update(cam); assert.equal(m.geometry, c.levels.at(-1), 'far: the coarsest level');
-  // disposing the levels never frees the shared buffers (three frees a disposed geometry's attributes)
+  // ([10 Dec, memory pass] past FAR_M: the compact copy of that level — fewer vertices, the same triangles — and the
+  //  full geometry let go on the GPU (its arrays kept); back within NEAR_M, the full cell again)
   let freed = 0; base.addEventListener('dispose', () => freed++);
-  L.dispose(); assert.equal(m.geometry, base); assert.equal(freed, 0); assert.ok(base.attributes.position);
+  const far = Math.max(lodDistance(c.levels.at(-1).userData.lodErr), FAR_M) + 300;
+  cam.position.set(0, 2, 200 + far); cam.updateMatrixWorld();
+  L.update(cam);   // (no renderer: made, not uploaded)
+  const cg = c.compact.at(-1);
+  assert.ok(cg?.userData.compact, 'a compact copy of the coarsest level');
+  assert.equal(m.geometry, cg, 'far: the compact copy');
+  assert.equal(cg.index.count, c.levels.at(-1).index.count);
+  assert.ok(cg.attributes.position.count < base.attributes.position.count * .8, 'only the vertices it uses');
+  assert.ok(freed >= 1, 'the full cell let go on the GPU'); assert.ok(base.attributes.position.array, 'its arrays kept');
+  cam.position.set(0, 2, 0); cam.updateMatrixWorld(); L.update(cam);
+  assert.equal(m.geometry, base, 'near again: the full cell');
+  // disposing the lods never frees the base's arrays (three frees a disposed geometry's attributes)
+  L.dispose(); assert.equal(m.geometry, base); assert.ok(base.attributes.position.array);
 });

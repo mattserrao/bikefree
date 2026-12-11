@@ -4,6 +4,8 @@
 //
 //   dressRoute({ S, H, offWay, V }, edges, { wOf, inDeck, every: 220, gantries: [600, 5200], cols })
 
+import { QC_HOOK } from '../../city/hero-geom.js';
+
 const FLAG_COLS = [['#c8102e', '#ffffff'], ['#1b2a4a', '#f2c12e'], ['#e8752a', '#1d1d1f'], ['#ffffff', '#2a6fb0']];
 
 export function dressRoute({ S, H, offWay, V }, edges, { wOf = () => 7, inDeck = () => false, every = 220, gantries = [], cols = FLAG_COLS } = {}) {
@@ -27,8 +29,10 @@ export function dressRoute({ S, H, offWay, V }, edges, { wOf = () => 7, inDeck =
         for (const sd of [-1, 1]) { const x = p.x + p.nx * sd * hh, z = p.z + p.nz * sd * hh, g0 = H(x, z) ?? p.y; S.box(x, Math.min(g0, p.y) - .3, z, .4, p.y + 6.4 - Math.min(g0, p.y) + .3, .4, yaw); }
         S.beam(V(p.x - p.nx * hh, p.y + 6.4, p.z - p.nz * hh), V(p.x + p.nx * hh, p.y + 6.4, p.z + p.nz * hh), .35, .35);
         const w = 2 * (hh - .5);
-        S.color(c0); S.box(p.x, p.y + 5.0, p.z, .1, 1.1, w, yaw + Math.PI / 2);
+        // (the cloth hung from the beam — up into it, no gap of sky — marked hung for the map QC's floating check: QC_HOOK.mount)
+        S.color(c0); S.box(p.x, p.y + 5.0, p.z, .1, 1.3, w, yaw + Math.PI / 2);
         S.color(c1); S.box(p.x, p.y + 4.75, p.z, .12, .25, w, yaw + Math.PI / 2);
+        QC_HOOK.mount?.(2);
         arches++;
       }
       if (acc < next) continue;

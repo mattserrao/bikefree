@@ -214,7 +214,7 @@ export class GraphCity {
     const only = this.desert ? new Set([...Object.values(this.profile.treeMix || {}).flat().map(([n]) => n)]) : null;
     // ([leaf colour by limb] CNY, SKAN, NYC and PGH (user, 29 Nov: PGH added — its early-turning species showed the
     //  same lone yellow clumps); not Out West's desert kit)
-    this.treeKit = makeUpstateTrees({ oldGrowth: !!world.json?.oldGrowth, park: !!this.profile.parkTrees, bushes: !!this.profile.understory, desert: this.desert, only, limbColour: !this.desert, shapes: !MOBILE, fallMute: !!this.profile.fallMute });
+    this.treeKit = makeUpstateTrees({ oldGrowth: !!world.json?.oldGrowth, park: !!this.profile.parkTrees, bushes: !!this.profile.understory, desert: this.desert, only, limbColour: !this.desert, shapes: !MOBILE, fallMute: !!this.profile.fallMute, shrubTurn: this.profile.shrubTurn ?? 1 });
     this.fall = this.profile.season === 'early-fall' || this.profile.season === 'peak-fall';
     this.peak = this.profile.season === 'peak-fall';   // (NYC: the canopy at its height — most trees turned)
     this.cars = this.profile.cars !== false;            // (NYC: no parked cars — the streets round the park stay empty)
@@ -222,7 +222,7 @@ export class GraphCity {
     //  the city preset's .25 — map-profile.js)
     this.carKeep = this.profile.carShare ?? 1;
     // ([zwift-look] a map's near band: its trees within ~nearM m drawn as their grown leaf-cluster models, not cards)
-    this.forest = new TreeEngine({ renderer: world.renderer, parent: host.group, quality: world.qualityKey, uTime: this.treeTime, lights: { hemi: world.hemi, sun: world.sun }, kit: this.treeKit, near: (MOBILE ? .6 : 1) * (this.profile.trees?.nearM || 0), scene: world.scene,
+    this.forest = new TreeEngine({ releaseModels: true, renderer: world.renderer, parent: host.group, quality: world.qualityKey, uTime: this.treeTime, lights: { hemi: world.hemi, sun: world.sun }, kit: this.treeKit, near: (MOBILE ? .6 : 1) * (this.profile.trees?.nearM || 0), scene: world.scene,
       // [tree-depth 3 Dec] a map's opt-ins (CNY first): depth on the cards, more photos round each tree, the blue-noise swap
       // ([Long Valley visual pass, 9 Dec] ?look=photo: profile.photoTrees over profile.trees — the map's photo-look opt-ins)
       ...(() => { const T = { ...(this.profile.trees || {}), ...(world.photo ? this.profile.photoTrees || {} : {}) }; return {
@@ -397,7 +397,9 @@ export class GraphCity {
     if (e._info) return e._info;
     const d = this.edgeData[e.id] || {}, S = this.surfaces;
     const runs = d.s || null;
-    const surf = (i) => { if (!runs) return S[0]; for (const r of runs) if (i >= r[0] && i <= r[1]) return S[r[2]]; return S[0]; };
+    // ([9 Dec] past the runs' ends — an edge the build's graph steps lengthened after the city data was written (Long
+    //  Valley's smooth_joints arcs at a rounded joint) — the nearest run's surface, not asphalt)
+    const surf = (i) => { if (!runs) return S[0]; for (const r of runs) if (i >= r[0] && i <= r[1]) return S[r[2]]; const last = runs[runs.length - 1]; return i > last[1] ? S[last[2]] : i < runs[0][0] ? S[runs[0][2]] : S[0]; };
     return (e._info = { surf, ow: d.ow || 0, lanes: d.lanes || 0, walk: d.walk ?? -1, runs });
   }
   /** The nearest way to (x, z) within r of its edge: { e, i, t, d (from its centre line), half, y, dx, dz, nx, nz } or null. */
@@ -838,7 +840,7 @@ export class GraphCity {
       let alp = false;
       // (under the snow: conifers only — no hedge, yard or orchard tree, no brush)
       const snowed = !!AL && !!this.world.snowedAt?.(x, z);
-      if (this.world.volcanicAt?.(x, z)) return false;   // ([7 Dec] Île de Braise: no trees on the ash and the lava)
+      if (this.world.volcanicAt?.(x, z) || this.world.desertAt?.(x, z, 0, false)) return false;   // ([7 Dec] Île de Braise: no trees on the ash and the lava)
       if (this.world.moorAt?.(x, z) && hash(x * .137 + z * .071) > .04) return false;   // ([7 Dec] the moor: open — a wind-bent tree now and then)
       if (snowed && (role === 'hedge' || role === 'yard' || role === 'orn' || role === 'pasture' || role === 'wet')) return false;
       if (AL && (snowed || (role !== 'street' && role !== 'osm'))) {
@@ -858,6 +860,11 @@ export class GraphCity {
       const over = !!extra?.overhang;
       if (de < (mapped ? 1.5 : over ? 3 : 4)) return false;   // trunks ≥ 4 m from the road's edge (3 m: an avenue's)
       if (k > 1.15 && de < 14) k = 1.15;
+      // ([10 Dec audit, Long Valley: "large dark flat tree cards right beside the road" at Les Granges and Le Mur] they were
+      //  the alpine mix's spruces and firs, grown models, their lowest boughs sweeping out as wide as the crown — at 4 m
+      //  from the edge the chase camera rode through them and big dark flat boughs filled the frame. An alpine conifer
+      //  keeps its skirt's width (1.25 × the crown's) and 4 m more off the road's edge, smaller if that is what fits there.)
+      if (alp && /spruce|hemlock|fir|pine/.test(name) && de < sp.r * k * 1.25 + 4) { k = Math.min(k, (de - 4) / (sp.r * 1.25)); if (k < .5) return false; }
       // a crown reaching over the road: smaller, so it clears the chase camera (an avenue's: let to arch over, its
       // crown high above the camera)
       if (sp.r * k > de + 1.5 && !mapped && !over) k = Math.max(.45, (de + 1.5) / sp.r);
@@ -875,7 +882,7 @@ export class GraphCity {
     const familyAt = (x, z) => THICKETS[Math.min(THICKETS.length - 1, Math.floor(hash(Math.floor((x + vnoise(x / 30, z / 30) * 25) / 45) * 7.31 + Math.floor((z + vnoise(x / 30 + 5, z / 30) * 25) / 45) * 3.17) * THICKETS.length))];
     const under = (x, z, name, seed, s = 1) => {
       if (!shrubs[name]) return;   // (a shrub this map doesn't build)
-      if (!/rock|stump|log/.test(name) && ((this.profile.trees?.alpine && W.snowedAt?.(x, z)) || W.volcanicAt?.(x, z))) return;   // ([7 Dec] none on Île de Braise either)   // ([5 Dec] no shrub or fern under the snow)
+      if (!/rock|stump|log/.test(name) && ((this.profile.trees?.alpine && W.snowedAt?.(x, z)) || W.volcanicAt?.(x, z) || W.desertAt?.(x, z, 0, false))) return;   // ([7 Dec] none on Île de Braise either)   // ([5 Dec] no shrub or fern under the snow)
       if (edgeOf(x, z) < 2.5 || !clearOf(x, z, 1.5) || (!/fern|rock|stump|log/.test(name) && nearCf(x, z))) return;
       out.push({ x, z, y: W.surfaceH(x, z) - .05, sp: name, v: 0, s: s * (.8 + hash(seed) * .5), rot: seed * 23 % 6.283, tint: .9 + hash(seed * 3) * .2 });
     };
@@ -1160,7 +1167,7 @@ export class GraphCity {
       const h = hash(Math.round(x) * 7.1 + Math.round(z) * 3.3), jx = x + (h - .5) * 16, jz = z + (hash(h * 91) - .5) * 16;
       const c = this._cropAt(jx, jz), lc = this.landAt(jx, jz);
       const p = c?.crop === 'hay' ? .3 : c?.crop === 'stubble' ? .12 : lc === LAND.pasture ? .03 : 0;
-      if (h >= p || this.onRoad(jx, jz, 6) || this.host.buildingNear(jx, jz, 4) || this.inWater(jx, jz) || this.world.snowedAt?.(jx, jz) || this.world.volcanicAt?.(jx, jz) || this.world.moorAt?.(jx, jz)) continue;
+      if (h >= p || this.onRoad(jx, jz, 6) || this.host.buildingNear(jx, jz, 4) || this.inWater(jx, jz) || this.world.snowedAt?.(jx, jz) || this.world.volcanicAt?.(jx, jz) || this.world.moorAt?.(jx, jz) || this.world.desertAt?.(jx, jz, 0, false)) continue;
       const n = 1 + Math.floor(hash(h * 13) * 3);   // ones and twos and threes, as the baler dropped them
       for (let k = 0; k < n; k++) bale(M, jx + k * 2.1 * Math.cos(h * 9), g(jx, jz), jz + k * 2.1 * Math.sin(h * 9), h * 9 + k * .2, hash(h * 5) < .3, hash(h * 17 + k));
       // now and then a hay wagon left out by the bales, half loaded
@@ -1190,7 +1197,7 @@ export class GraphCity {
           const lc = this.landAt(m.x + nx * side * 4, m.z + nz * side * 4), cr = this._cropAt(m.x + nx * side * 4, m.z + nz * side * 4);
           const pasture = lc === LAND.pasture || cr?.crop === 'hay', woodsOrCrop = lc === LAND.woods || (cr && cr.crop !== 'hay');
           const kind = pasture ? (hb < .55 ? 'wire' : hb < .7 ? 'board' : null) : woodsOrCrop ? (hb < .3 ? 'stone' : null) : null;
-          if (!kind || W.snowedAt?.(m.x, m.z) || W.volcanicAt?.(m.x, m.z) || W.moorAt?.(m.x, m.z) || this._railCovers(m.x, m.z, 1) || this.urban(m.x, m.z) || this.inWater(m.x, m.z) || this.host.buildingNear(m.x, m.z, 2) || this._drivewayNear(m.x, m.z, 2) || this.onRoad(m.x, m.z, 1)) continue;
+          if (!kind || W.snowedAt?.(m.x, m.z) || W.volcanicAt?.(m.x, m.z) || W.moorAt?.(m.x, m.z) || W.desertAt?.(m.x, m.z, 0) || this._railCovers(m.x, m.z, 1) || this.urban(m.x, m.z) || this.inWater(m.x, m.z) || this.host.buildingNear(m.x, m.z, 2) || this._drivewayNear(m.x, m.z, 2) || this.onRoad(m.x, m.z, 1)) continue;
           bay(M, kind, a, b, g(a.x, a.z), g(b.x, b.z), hb * 1000 + i);
           if (kind !== 'stone') { const mm = at(i, o), q = at(i + 1, o); bay(M, kind, { x: (mm.x + q.x) / 2, z: (mm.z + q.z) / 2 }, q, g((mm.x + q.x) / 2, (mm.z + q.z) / 2), g(q.x, q.z), hb); }
         }
@@ -1263,7 +1270,10 @@ export class GraphCity {
     else tint.setRGB(.62 + k * .18, .66 + hash(seed * 5.3) * .16, .58 + hash(seed * 2.9) * .14);
     if (cell === CARD.scrub && !this.desert) {   // (scrub: early-fall dogwood and sumac reds, olive and green)
       const SCRUB = [[.52, .62, .3], [.46, .58, .28], [.62, .26, .18], [.72, .42, .2], [.6, .56, .26], [.4, .52, .26]];
-      const c = SCRUB[Math.floor(hash(seed * 4.1) * SCRUB.length)]; tint.setRGB(c[0] * (.9 + k * .25), c[1] * (.9 + k * .25), c[2] * (.9 + k * .25));
+      // ([10 Dec audit] a late-summer map — profile.shrubTurn < 1, Long Valley — keeps that share of the reds; the rest green)
+      let ci = Math.floor(hash(seed * 4.1) * SCRUB.length);
+      if ((ci === 2 || ci === 3) && hash(seed * 8.3) > (this.profile.shrubTurn ?? 1)) ci = [0, 1, 4, 5][Math.floor(hash(seed * 9.7) * 4)];
+      const c = SCRUB[ci]; tint.setRGB(c[0] * (.9 + k * .25), c[1] * (.9 + k * .25), c[2] * (.9 + k * .25));
     }
     grassCard(N, x, y, z, cell, SZ[0] * (.8 + k * .4) * Math.min(1.3, sc), SZ[1] * sc, seed * 6.283, tint);
   }
@@ -1364,7 +1374,7 @@ export class GraphCity {
             const drive = this._drivewayNear(bx, bz, .6);
             const hard = deck || canalAt(bx, bz, 1) || lc === LAND.water || lc === LAND.paved || lc === LAND.building || lc === LAND.plaza || this.inWater(bx, bz) || this._railCovers(bx, bz, 1)
               || this.onRoad(bx, bz, .2) || this.onRoad(ox, oz, 0) || this.host.buildingNear(ox, oz, .8) || this.host.buildingNear(bx, bz, 0);   // ([ride test 29 Nov] bx too: no verge inside a landmark's rock — the tunnel's bore)
-            const snowed = W.snowedAt?.(bx, bz, rY) || W.volcanicAt?.(bx, bz);   // ([5 Dec] the Pic des Brumes: under the snow, no ditch's grass and no verge; [7 Dec] nor on Île de Braise's ash)
+            const snowed = W.snowedAt?.(bx, bz, rY) || W.volcanicAt?.(bx, bz) || W.desertAt?.(bx, bz, 0);   // ([5 Dec] the Pic des Brumes: under the snow, no ditch's grass and no verge; [7 Dec] nor on Île de Braise's ash)
             const ok = !hard && !drive && !snowed && ditchFits(rY, base);
             const seed = hash(px * .913 + pz * .377 + side * 5.1);
             // the ditch run (and a culvert's ends where a driveway breaks it)

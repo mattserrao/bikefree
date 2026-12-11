@@ -16,6 +16,9 @@ export const patch = (src, ...pairs) => pairs.reduce((s, [a, c]) => patchShader(
 
 /** The clouds' clock (their shadows drifting over the ground and the roads; puddles' glints): seconds. */
 export const CLOUD_T = { value: 0 };
+/** [9 Dec, Long Valley's north shore desert] the gravel and dirt ways inside this box (local x0, z0, x1, z1) are packed
+ *  sand: golden, no grey gravel patches, no leaf litter, no puddles (graph-world.js sets it from profile.desertShore). */
+export const ROAD_SAND = { on: { value: 0 }, box: { value: new THREE.Vector4() } };
 
 /** The graph shaders' own hash and value noise (gwH, gwN). [review 27 Nov] Kept, not swapped for glsl-noise.js
  *  HASH_GLSL: that hash is a different function (sin-free), so every grain, crack and patch of the graph maps' roads
@@ -182,12 +185,12 @@ export function roadSurfaceMaterial(low = false, ny = false, spill = false, snow
   if (snow) m.defines.SNOW = '';
   m.onBeforeCompile = (shader) => {
     shader.uniforms.uCloudT = CLOUD_T; shader.uniforms.uSurf = SURFACE; shader.uniforms.uSurfA = SURFACE_A; shader.uniforms.uSurfAOn = SURFACE_A_ON; shader.uniforms.uSurfSun = SURFACE_SUN;
-    shader.uniforms.uRoadTone = ROAD_LOOK.tone; shader.uniforms.uRoadLeaves = ROAD_LOOK.leaves; shader.uniforms.uRoadWorn = ROAD_LOOK.worn;
+    shader.uniforms.uSandOn = ROAD_SAND.on; shader.uniforms.uSandBox = ROAD_SAND.box; shader.uniforms.uRoadTone = ROAD_LOOK.tone; shader.uniforms.uRoadLeaves = ROAD_LOOK.leaves; shader.uniforms.uRoadWorn = ROAD_LOOK.worn;
     if (snow) { shader.uniforms.uSnow = { value: new THREE.Vector4(snow.lineM, snow.fullM, snow.rockM, 0) }; shader.uniforms.uSnowBox = { value: new THREE.Vector4(...snow.box) }; }
     shader.uniforms.uPbrA = ROAD_PBR.albedo; shader.uniforms.uPbrN = ROAD_PBR.nra; shader.uniforms.uPbrOn = ROAD_PBR.on; shader.uniforms.bfPbrHex = PBR_HEX; shader.uniforms.uPbrMean = ROAD_PBR.mean;
     shader.vertexShader = patch(shader.vertexShader, ['#include <common>', 'attribute vec4 aRd; varying vec4 vRd; varying vec3 vGW;'],
       ['#include <begin_vertex>', 'vRd = aRd; vGW = (modelMatrix * vec4(transformed, 1.)).xyz;']);
-    shader.fragmentShader = patch(shader.fragmentShader, ['#include <common>', 'varying vec4 vRd; varying vec3 vGW; uniform float uCloudT; uniform vec3 uRoadTone; uniform float uRoadLeaves, uRoadWorn;\nuniform sampler2D uPbrA, uPbrN; uniform float uPbrOn; uniform vec3 uPbrMean;\nfloat bfPbrW = 0.; float bfPbrR = .85; vec3 bfPbrN = vec3(0., 0., 1.); float bfSheen = 0.;\n' + JOINT_GLSL + GW_NOISE_GLSL + SURFACE_GLSL + PBR_GLSL + (ny ? NY_ROAD_GLSL : '')],
+    shader.fragmentShader = patch(shader.fragmentShader, ['#include <common>', 'varying vec4 vRd; varying vec3 vGW; uniform float uCloudT; uniform float uSandOn; uniform vec4 uSandBox; uniform vec3 uRoadTone; uniform float uRoadLeaves, uRoadWorn;\nuniform sampler2D uPbrA, uPbrN; uniform float uPbrOn; uniform vec3 uPbrMean;\nfloat bfPbrW = 0.; float bfPbrR = .85; vec3 bfPbrN = vec3(0., 0., 1.); float bfSheen = 0.; float bfSand4 = 0.;\n' + JOINT_GLSL + GW_NOISE_GLSL + SURFACE_GLSL + PBR_GLSL + (ny ? NY_ROAD_GLSL : '')],
       ['#include <roughnessmap_fragment>', 'roughnessFactor = mix(roughnessFactor, bfPbrR, bfPbrW);'],
       // [vivid, 29 Nov] (the Zwift reference's road): dark asphalt that shines toward a low sun — a broad sheen and a
       // brighter streak where the road reflects it, only where the sun reaches it (not in a shadow)
@@ -259,12 +262,23 @@ export function roadSurfaceMaterial(low = false, ny = false, spill = false, snow
             vec2 cell = floor(vec2(q.x, q.y) / .6);
             float jt = max(bfJoint(q.x / .6, .06, fwidth(q.x / .6)), bfJoint(q.y / .6, .06, fwidth(q.y / .6)));
             c = c * mix(.97, .82 + .3 * gwH(cell), detP) * (1. - .4 * jt);
+            // ([9 Dec] in Long Valley's desert — the Voie des Colonnes' old stone: no wet sheen on it)
+            bfSand4 = uSandOn * step(uSandBox.x, vGW.x) * step(vGW.x, uSandBox.z) * step(uSandBox.y, vGW.z) * step(vGW.z, uSandBox.w);
+            // ([10 Dec look plan 6.1] its flags warm limestone, near and far, sand in the joints — the grey near the camera
+            //  was the trim sheet's paving cell laying its own grey over them (lv-trim.js trimRoadMaterial: now limestone here too))
+            vec3 lime = vec3(.80, .72, .58) * (.88 + .2 * gwH(cell)) * (.94 + .1 * gwN(vGW.xz * .4));
+            c = mix(c, pow(mix(lime, vec3(.84, .72, .52), jt * .8), vec3(2.2)), bfSand4);
+            // ([10 Dec, desert pass 3] sand dusted in over the flags' edges and lying in the joints)
+            float dust = (1. - smoothstep(.3, 1.6, rdw.w - abs(q.x) + (gwN(vec2(q.y * .3, 6.)) - .5) * 1.2)) * .75 + jt * .25;
+            c = mix(c, pow(vec3(.85, .75, .58), vec3(2.2)), dust * bfSand4);
           } else if (sf == 5 || sf == 6) {   // gravel, dirt
             // (user, 22 Nov: a "gravel" texture for the towpath): stone dust, loose and darker toward the edges, pebbles.
             // (23 Nov: "too uniform … needs ruts, wandering, puddles"): the worn line wanders side to side along the
             // path, packed and a little darker; the edges are ragged into the grass; patches of fresh grey gravel, damp
             // dark spots and leaf litter come and go; now and then a shallow puddle in the worn line, the sky in it
             vec3 g = sf == 5 ? vec3(.62, .57, .48) : vec3(.54, .42, .28);
+            float sandW = uSandOn * step(uSandBox.x, vGW.x) * step(vGW.x, uSandBox.z) * step(uSandBox.y, vGW.z) * step(vGW.z, uSandBox.w);
+            g = mix(g, sf == 5 ? vec3(.78, .64, .45) : vec3(.82, .67, .45), sandW);   // ([9 Dec] the desert's packed sand)
             float w = max(rdw.w, 1.);
             float wan = (gwN(vec2(q.y * .021, 3.7)) - .5) * w * .5 + (gwN(vec2(q.y * .09, 8.1)) - .5) * w * .14;
             float lineD = abs(q.x - wan), worn = 1. - smoothstep(w * .2, w * .5, lineD);
@@ -276,18 +290,31 @@ export function roadSurfaceMaterial(low = false, ny = false, spill = false, snow
             col = mix(col, col * mix(.62, 1.25, peb), step(.001, peb) * det * (.4 + .6 * edge));
             // patches: fresh gravel (grey, lighter), damp ground (darker, browner), leaf litter (rust and ochre flecks)
             float pFresh = smoothstep(.66, .74, gwN(vGW.xz * .07 + 12.3)), pDamp = smoothstep(.62, .72, gwN(vGW.xz * .11 + 41.7));
-            col = mix(col, vec3(.66, .65, .62) * (.92 + .16 * grain), pFresh * (sf == 5 ? .7 : 0.));   // (fresh grey gravel: the gravel ways only — a dirt singletrack stays earth-brown)
-            col = mix(col, col * vec3(.68, .66, .6), pDamp * .8);
+            col = mix(col, vec3(.66, .65, .62) * (.92 + .16 * grain), pFresh * (sf == 5 ? .7 : 0.) * (1. - sandW));   // (fresh grey gravel: the gravel ways only — a dirt singletrack stays earth-brown)
+            col = mix(col, col * vec3(.68, .66, .6), pDamp * .8 * (1. - sandW * .7));
             float litter = smoothstep(.55, .75, gwN(vGW.xz * .05 + 27.)) * (.4 + .6 * edge), leafF = step(.92, gwH(floor(vGW.xz * 9.) + 61.));
-            col = mix(col, mix(vec3(.55, .33, .16), vec3(.62, .5, .22), gwH(floor(vGW.xz * 7.) + 5.)), leafF * litter * det);
+            col = mix(col, mix(vec3(.55, .33, .16), vec3(.62, .5, .22), gwH(floor(vGW.xz * 7.) + 5.)), leafF * litter * det * (1. - sandW));
             // (no grass creeping in at the edges: user, 23 Nov — the side carries the path's colour and texture; the
             // shoulder is drawn in this surface too, its across past the half-width: loose, a little darker)
             // puddles: in the worn line, a few per hundred metres; muddy rims, the sky's grey-blue in the middle
-            float pn = gwN(vec2(q.y * .42, (q.x - wan) * .62) + 53.) * step(.55, gwN(vec2(q.y * .03, 7.7))), pud = smoothstep(.9, .925, pn) * worn * (1. - edge);
+            float pn = gwN(vec2(q.y * .42, (q.x - wan) * .62) + 53.) * step(.55, gwN(vec2(q.y * .03, 7.7))) * (1. - sandW), pud = smoothstep(.9, .925, pn) * worn * (1. - edge);
             float rim = smoothstep(.85, .9, pn) * worn * (1. - pud);
             col = mix(col, col * vec3(.62, .58, .52), rim * .8);
             col = mix(col, mix(col * .5, vec3(.44, .47, .5), .35) * (.85 + .2 * gwN(vGW.xz * 3.)), pud * .9);   // ([8 Dec] user: "a blue-grey patch … reads like a hole": wet, dark ground with a little sky in it, smaller)
             col += vec3(1., .9, .7) * pud * step(.996, gwH(floor(vGW.xz * 24.) + floor(uCloudT * 3.) * 7.)) * .6 * det;   // (the low sun glinting on it)
+            if (sandW > 0.) {
+              // ([10 Dec, desert pass 3] the desert's ways: tongues of loose sand blown in over the edges, longer on one
+              //  side; now and then a drift right across; the tyre ruts either side of the worn line)
+              float ex = w - abs(q.x), sideK = step(0., q.x);
+              float reach = w * (.12 + .8 * smoothstep(.45, .85, gwN(vec2(q.y * .045, 21.3 + sideK * 7.)))) * mix(.55, 1.15, sideK);
+              float tongue = 1. - smoothstep(reach - .5, reach + .3, ex + (gwN(vec2(q.y * .6, sideK * 5. + 2.)) - .5) * .9);
+              float xing = smoothstep(.8, .87, gwN(vec2(q.y * .011, 44.))) * (.55 + .45 * gwN(vGW.xz * .3));
+              float drift = clamp(max(tongue, xing), 0., 1.) * sandW;
+              vec3 loose = vec3(.85, .75, .58) * (.95 + .08 * gwN(vGW.xz * 3.)) * (1. - .045 * (sin(dot(vGW.xz, vec2(1.7, .9)) * 3.2 + gwN(vGW.xz * .5) * 4.) * .5 + .5) * det);
+              col = mix(col, loose, drift * .92);
+              float rut = (1. - smoothstep(.07, .2, abs(abs(q.x - wan) - .85))) * (1. - drift) * sandW * det;
+              col *= 1. - .13 * rut;
+            }
             c = pow(col, vec3(2.2));
             if (bank) {
               // the embankment (user, 24 Nov): the trail's gravel spills over the crest and thins out in grains (how far
@@ -406,7 +433,7 @@ export function roadSurfaceMaterial(low = false, ny = false, spill = false, snow
           { float sdist = length(vGW - cameraPosition); c *= (bank && bankG < .5) ? surfaceDetail(vGW.xz, bankWoods ? 1 : 2, bankWoods ? 5. : 3., sdist, .8) : (sf == 5 || sf == 6) ? surfaceDetail(vGW.xz, 1, 3.5, sdist, .9) : surfaceDetail(vGW.xz, 0, 5., sdist, .75); }
           #endif
           diffuseColor.rgb = c * (1. - .2 * smoothstep(.55, .75, gwN((vGW.xz + uCloudT * vec2(3., 1.2)) * .0025)));   // (a cloud's shadow drifting over)
-          bfSheen = (bank || sf == 5 || sf == 6 || sf == 8) ? 0. : 1.;   // ([vivid] paved: the sheen toward the sun below)
+          bfSheen = (bank || sf == 5 || sf == 6 || sf == 8) ? 0. : 1. - bfSand4;   // ([vivid] paved: the sheen toward the sun below; [9 Dec] not the desert's dusty flags)
           #ifdef SPILL
           diffuseColor.rgb *= .84;   // (thin over the ground: a shade darker, so it doesn't read as a pale band)
           #endif
@@ -476,7 +503,7 @@ function roadEdges(fs, spill) {
   const A = '} else {                 // asphalt', B = '            #ifdef NYWEAR\n            c = nyWinterRoad(';
   if (!fs.includes(A) || !fs.includes(B)) throw new Error('roadEdges: the road shader changed');
   fs = fs.replace(A, shoulder).replace(B, asphaltEdge.trimStart().replace(/^/, '            ') + '\n            c = nyWinterRoad(');
-  fs = fs.replace('bfSheen = (bank || sf == 5 || sf == 6 || sf == 8) ? 0. : 1.;', 'bfSheen = (bank || sf == 5 || sf == 6 || sf == 8 || sf >= 12) ? 0. : 1.;')
+  fs = fs.replace('bfSheen = (bank || sf == 5 || sf == 6 || sf == 8) ? 0. : 1. - bfSand4;', 'bfSheen = (bank || sf == 5 || sf == 6 || sf == 8 || sf >= 12) ? 0. : 1. - bfSand4;')
     .replace('(sf == 5 || sf == 6) ? surfaceDetail(vGW.xz, 1, 3.5, sdist, .9)', '(sf == 5 || sf == 6 || sf >= 12) ? surfaceDetail(vGW.xz, 1, 3.5, sdist, .9)');
   void spill;
   return fs;

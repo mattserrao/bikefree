@@ -3,6 +3,8 @@
   "preset": "upstate",
   "light": "golden-upstate",
   "season": "summer",
+  "shrubTurn": 0.2,
+  "cliffRock": true,
   "clouds": 0.4,
   "verge": "#7c9a4c",
   "buildingStyles": [
@@ -191,7 +193,7 @@
    "note": "the Pic des Brumes (5 Dec): snow above the line, bare rock on the steep faces — inside the massif's box only",
    "verge": "#7a8150"
   },
-  "noPoles": "^(Route de la Brume|Combe de Fer|Route des Granges|Montée du Haut-Col|Corniche des Neiges|Montée du Pic|Boucle du Pic|Viaduc de Braise|Route de Braise|Montée du Cratère|Bord du Cratère|Chemin de la Lande|Boucle de la Lande)",
+  "noPoles": "^(Route de la Brume|Combe de Fer|Route des Granges|Montée du Haut-Col|Corniche des Neiges|Montée du Pic|Boucle du Pic|Viaduc de Braise|Route de Braise|Montée du Cratère|Bord du Cratère|Chemin de la Lande|Boucle de la Lande|Route des Dunes|Voie des Colonnes|Piste des Caravanes|Montée des Sables|Circuit de l'Oasis)",
   "walkSill": {
    "kinds": [
     "rowhouse"
@@ -224,6 +226,127 @@
    "b": 2450.0,
    "rot": 0.0,
    "note": "Landes des Brumes (7 Dec; tools/longvalley/moor.py): the ground shader's heather, gorse, bracken and bog; open ground (graph-world moorAt)"
+  },
+  "desertShore": {
+   "poly": [
+    [
+     44.333924,
+     -3.496862
+    ],
+    [
+     44.335281,
+     -3.484938
+    ],
+    [
+     44.337543,
+     -3.471131
+    ],
+    [
+     44.342066,
+     -3.460462
+    ],
+    [
+     44.35066,
+     -3.456697
+    ],
+    [
+     44.358802,
+     -3.453559
+    ],
+    [
+     44.365587,
+     -3.446656
+    ],
+    [
+     44.385942,
+     -3.444145
+    ],
+    [
+     44.394084,
+     -3.444145
+    ],
+    [
+     44.394084,
+     -3.506276
+    ],
+    [
+     44.337091,
+     -3.506276
+    ],
+    [
+     44.334558,
+     -3.501255
+    ]
+   ],
+   "feather": 300,
+   "windDeg": 20,
+   "coast": [
+    44.354279,
+    -3.49749
+   ],
+   "oasis": {
+    "c": [
+     44.367577,
+     -3.4695
+    ],
+    "a": 240,
+    "b": 170,
+    "level": 5.1
+   },
+   "note": "The north shore desert (9 Dec; tools/longvalley/desert.py): the ground shader's sands option — golden erg, the shore's dunes red-orange, ripples, banded sandstone on the steep faces; no grass, hedges or trees on the sand; the oasis keeps its green",
+   "relief": {
+    "url": "models/longvalley/desert-relief.png",
+    "sw": [
+     44.33121,
+     -3.501883
+    ],
+    "ne": [
+     44.386394,
+     -3.431594
+    ],
+    "gScale": 1.6,
+    "dScale": 2000,
+    "dOff": 0.4
+   },
+   "seaFog": {
+    "line": [
+     [
+      44.330034,
+      -3.495356
+     ],
+     [
+      44.333472,
+      -3.496862
+     ],
+     [
+      44.3389,
+      -3.498619
+     ],
+     [
+      44.354279,
+      -3.49749
+     ],
+     [
+      44.385942,
+      -3.496235
+     ],
+     [
+      44.395893,
+      -3.495858
+     ]
+    ],
+    "from": [
+     44.335281,
+     -3.496235
+    ],
+    "to": [
+     44.385942,
+     -3.496235
+    ],
+    "density": 0.009,
+    "height": 30,
+    "note": "[10 Dec] the post pass's sea fog (photo look): dense low over the water west of the line, ~30 m deep with a torn top, gone ~400 m inland, in drifting banks"
+   }
   }
  },
  "id": "longvalley",
@@ -316,6 +439,14 @@
   [
    "Canal Towpath",
    "Quai du Bassin"
+  ],
+  [
+   "Route des Dunes",
+   "Voie des Colonnes"
+  ],
+  [
+   "Circuit de l'Oasis (sud)",
+   "Circuit de l'Oasis (ouest)"
   ]
  ],
  "widthByName": {
@@ -397,6 +528,17 @@
     -3.38995,
     44.30474,
     -3.38667
+   ],
+   "dam": false
+  },
+  {
+   "name": "Oasis d'Ammara",
+   "level": 5.1,
+   "box": [
+    44.36645,
+    -3.47107,
+    44.36871,
+    -3.46793
    ],
    "dam": false
   }
@@ -529,9 +671,12 @@
   ]
  ],
  "osmMinNodes": 500,
- "buildSteps": ["tools/longvalley/smooth_joints.mjs", "tools/longvalley/mole_spur.mjs", 
+ "buildSteps": [
+  "tools/longvalley/smooth_joints.mjs",
+  "tools/longvalley/mole_spur.mjs",
   "tools/longvalley/qc_longvalley.mjs --write-rails",
-  "tools/longvalley/heroes.py"
+  "tools/longvalley/heroes.py",
+  "tools/longvalley/desert_relief.py"
  ],
  "groundBaseM": -80.0
 }
