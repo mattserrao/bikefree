@@ -223,18 +223,21 @@ export function roadHash(edges, widths, cell = 32, kerbM = KERB) {
      */
     blockCap(x, z, o) {
       const r = Math.ceil(o.reach / cell), cx = Math.floor(x / cell), cz = Math.floor(z / cell);
-      let cap = Infinity;
+      // (the block's own street — the near ones weighted by closeness, never a street on a deck or one far below — not
+      //  the lowest street in reach: beside a hollow's bridges that cut terraces into the slopes)
+      let sw = 0, sc = 0;
       for (let i = -r; i <= r; i++) for (let j = -r; j <= r; j++) {
         const arr = grid.get(cellKey(cx + i, cz + j));
         if (!arr) continue;
         for (let k = 0; k < arr.length; k += 5) {
-          const dx = arr[k] - x, dz = arr[k + 1] - z, d = Math.sqrt(dx * dx + dz * dz) - arr[k + 3];
+          if (!(arr[k + 4] > -Infinity)) continue;   // (a deck: no fill under it)
+          const dx = arr[k] - x, dz = arr[k + 1] - z, d = Math.max(0, Math.sqrt(dx * dx + dz * dz) - arr[k + 3]);
           if (d > o.reach) continue;
-          const c = arr[k + 2] + Math.max(0, d - o.shelf) * o.ease + Math.max(0, d - (o.reach - o.fade)) * o.rise;
-          if (c < cap) cap = c;
+          const c = arr[k + 2] + Math.max(0, d - o.shelf) * o.ease + Math.max(0, d - (o.reach - o.fade)) * o.rise, wgt = 1 / ((d + 4) * (d + 4) * (d + 4));
+          sw += wgt; sc += c * wgt;
         }
       }
-      return cap;
+      return sw ? sc / sw : Infinity;
     },
     /** The lowest the ground may be at (x, z): the embankments and abutments of the roads near it (-Infinity: none). */
     fill(x, z) {
