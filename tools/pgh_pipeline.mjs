@@ -17,7 +17,13 @@ const run = (cmd, quiet = false) => {
   console.log(`· ${cmd.replace(/^node tools\/|^python3 tools\//, '')} (${((Date.now() - t0) / 1000).toFixed(0)} s)${quiet ? '' : '\n    ' + lines.slice(-2).join('\n    ')}`);
   return out;
 };
-const map = () => run('node tools/pgh_routes.mjs --write', true);   // (PGH's routes, laid out on PGH: tools/pgh_routes.mjs)
+// ([11 Dec, rebuild drift] the map is shaped round the 48 Pittsburgh routes it was made for — the prune keeps what they
+//  ride and the streets off them, the tidies keep to them — so through the shaping steps those are the presets
+//  (tools/map_pgh_routes.mjs --write). Since 22 Nov (3b5bc823) the five PGH routes had stood in for them from the
+//  start: the prune then kept only what five routes touch, and a rebuild lost 149 ways and 83 street names (Browns
+//  Hill Road, East Waterfront Drive …). The five routes are laid out once the map is shaped: `map`, from 'gaps' on.)
+let laying = 'shape';
+const map = () => run(laying === 'shape' ? 'node tools/map_pgh_routes.mjs --write' : 'node tools/pgh_routes.mjs --write', true);   // (PGH's routes, laid out on PGH: tools/pgh_routes.mjs)
 // the grade separations: check (tools/pgh_crossings.mjs), fix, lay the routes out again — up to `tries` times; still
 // failing after the last fix is an error (code review P4: it used to fall out of the loop and carry on)
 export const SEPARATION_PROBLEM = /(low|clash|no-deck|level|kink)'?:/;
@@ -51,8 +57,8 @@ const steps = [
   // the gaps found laying out the routes (tools/fix_gaps_pgh.mjs: the Rachel Carson Bridge's north end, the David
   // McCullough Bridge, the North Shore Trail at Millvale and past Acrisure Stadium); then the bridge models and the city
   // data on the final edges, and the routes again (they read the city data's one-way streets)
-  ['gaps', () => { run('node tools/fix_gaps_pgh.mjs'); map(); seps(); run('node tools/pgh_bridges.mjs'); run(`python3 tools/pgh_city.py${offline}`); map(); }],
-  ['report', () => {
+  ['gaps', () => { laying = 'routes'; run('node tools/fix_gaps_pgh.mjs'); map(); seps(); run('node tools/pgh_bridges.mjs'); run(`python3 tools/pgh_city.py${offline}`); map(); }],
+  ['report', () => { laying = 'routes';
     run('node tools/pgh_shore.mjs'); run('node tools/riverside_pgh.mjs'); map(); seps();
     run('node tools/pgh_bridges.mjs'); run(`python3 tools/pgh_city.py${offline}`); map();   // (the city data is keyed by edge id: again after any renumbering)
     for (const c of ['node tools/pgh_junctions.mjs', 'node tools/pgh_stubs.mjs', 'node tools/pgh_loops.mjs', 'node tools/pgh_crossings.mjs', 'python3 tools/pgh_landmarks.py', 'python3 tools/pgh_riverbank.py', 'node tools/pgh_riverbank_check.mjs', 'node tools/qc_pgh.mjs', 'node tools/pgh_map_page.mjs']) run(c);

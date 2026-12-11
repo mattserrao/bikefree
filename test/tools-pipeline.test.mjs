@@ -150,3 +150,15 @@ test('P14: nothing git-ignored is tracked', { skip: spawnSync('git', ['rev-parse
   const r = spawnSync('git', ['ls-files', '-ci', '--exclude-standard'], { cwd: ROOT, encoding: 'utf8' });
   assert.equal(r.stdout.trim(), '', `tracked despite .gitignore (git rm --cached them):\n${r.stdout}`);
 });
+
+// [11 Dec, PGH rebuild drift] the map is shaped (prune, tidies, stubs, loops) round the 48 Pittsburgh routes it was made
+// for, and the five PGH routes laid out from 'gaps' on: with the five from the start, a rebuild lost 149 ways
+test('the PGH pipeline shapes the map round the mapped Pittsburgh routes, then lays out its own', async () => {
+  const { readFileSync: rf } = await import('node:fs');
+  const src = rf(new URL('../tools/pgh_pipeline.mjs', import.meta.url), 'utf8');
+  assert.match(src, /laying === 'shape' \? 'node tools\/map_pgh_routes\.mjs --write' : 'node tools\/pgh_routes\.mjs --write'/);
+  assert.match(src, /\['gaps', \(\) => \{ laying = 'routes';/);
+  assert.match(src, /\['report', \(\) => \{ laying = 'routes';/);
+  const order = [...src.matchAll(/\['(\w+)', \(\)/g)].map((m) => m[1]);
+  assert.ok(order.indexOf('prune') < order.indexOf('gaps') && order.indexOf('stubs') < order.indexOf('gaps'));
+});
