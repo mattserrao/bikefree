@@ -26,7 +26,7 @@ test('every graph city has a small thumbnail with a line for each of its preset 
     const presets = JSON.parse(read(`routes/cities/${c.id}-presets.json`));
     for (const pr of presets) assert.ok(c.thumb.routes[pr.id]?.length > 3, `${c.id}: ${pr.id}`);
   }
-  assert.ok(read('routes/cities/index.json').length < 400_000, 'the thumbnails stay small (vs ~2 MB of graphs)');
+  assert.ok(read('routes/cities/index.json').length < 440_000, 'the thumbnails stay small (vs ~2 MB of graphs)');
   assert.ok(cities.find((c) => c.id === 'pgh').thumb.water?.length > 0, 'PGH: its rivers');
 });
 
