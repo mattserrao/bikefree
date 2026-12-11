@@ -107,10 +107,12 @@ function renderPlanner() {
     ctx.globalAlpha = alpha; ctx.strokeStyle = color; ctx.lineWidth = width * dpr; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     ctx.beginPath(); pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.stroke(); ctx.globalAlpha = 1;
   };
-  // the roads: one quiet style (white on the picture), side ways thinner
-  ctx.strokeStyle = onImg ? '#ffffff' : muted; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-  for (const [minor, width, alpha] of [[true, 1.2, onImg ? .45 : .5], [false, 2, onImg ? .7 : .85]]) {
-    ctx.globalAlpha = alpha; ctx.lineWidth = width * dpr; ctx.beginPath();
+  // the roads: on the picture a cream line on a dark casing (owner, 11 Dec: "make the roads stand out more"), else one
+  // quiet style; side ways thinner
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  const passes = onImg ? [['#2a2a26', .55, 3.4, 4.8], ['#fff8e6', 1, 1.7, 2.8]] : [[muted, 1, 1.2, 2]];
+  for (const [color, alpha, wMinor, wMain] of passes) for (const minor of [true, false]) {
+    ctx.globalAlpha = onImg ? alpha : minor ? .5 : .85; ctx.strokeStyle = color; ctx.lineWidth = (minor ? wMinor : wMain) * dpr; ctx.beginPath();
     for (const L of lines) if (/^(service|footway|path|track)$/.test(L.e.kind || '') === minor) L.pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
     ctx.stroke();
   }

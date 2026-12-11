@@ -469,8 +469,24 @@ export function drawCityMap(canvas, { lines, rivers = [], waterAreas = null, lab
       for (const L of out) if (!L.frame && L.minor === minor) L.pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
       ctx.stroke(); ctx.globalAlpha = 1;
     };
-    tier(true, 1 * k, onImg ? .35 : 0.5);
-    tier(false, 1.5 * k, onImg ? .6 : 0.8);
+    if (onImg) {
+      // ([map picture, 11 Dec, owner: "Make the roads stand out more"] on the painted map: every road a cream line on a
+      //  dark casing, side ways thinner — a road map's look, not a faint white thread)
+      const road = (minor, casing, fill) => {
+        for (const [color, width, alpha] of [['#2a2a26', casing, .55], ['#fff8e6', fill, 1]]) {
+          ctx.globalAlpha = alpha; ctx.strokeStyle = color; ctx.lineWidth = width; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+          ctx.beginPath();
+          for (const L of out) if (!L.frame && L.minor === minor) L.pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+          ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+      };
+      road(true, 3.2 * k, 1.6 * k);
+      road(false, 4.6 * k, 2.6 * k);
+    } else {
+      tier(true, 1 * k, 0.5);
+      tier(false, 1.5 * k, 0.8);
+    }
   }
   // landmarks (PLAN 7.9): a dot in its kind's colour, ringed (the T's stations: a square), under the map's labels;
   // their own short labels where they fit, over the network, under the route's highlight (taps go to the lines
