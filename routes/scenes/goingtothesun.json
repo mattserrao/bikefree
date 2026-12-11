@@ -1,6 +1,7 @@
 {
   "format": "bikefree-scene-1",
   "style": "stylized",
+  "sound": {"note": "the falls (the Weeping Wall over the road), McDonald Creek, wind at Logan Pass, the visitors' murmur, birds in the valley forests (auto: falls, the creek)", "sources": [{"kind": "windy", "atM": 47300, "r": 1800, "gain": 1}, {"kind": "cafe", "at": [48.695772, -113.71878], "r": 140, "gain": 0.7}, {"kind": "woods", "fromM": 0, "toM": 33000, "step": 400, "r": 700, "gain": 0.7}, {"kind": "woods", "fromM": 58000, "toM": 75000, "step": 400, "r": 700, "gain": 0.6}, {"kind": "lap", "fromM": 0, "toM": 13300, "step": 150, "r": 260, "gain": 0.4}, {"kind": "ravens", "atM": 47300, "r": 900, "gain": 0.5}]},
   "trees": { "nearM": 50, "note": "user, 1 Dec: near grown trees as the other maps — the pack's faceted near models are swapped for the grown species (suite.trees)" },
   "effects": {"canopyShade": {}, "grade": {"saturation": 1.1, "contrast": 0.08, "warm": 0.25, "lift": 0.015, "sun": 1.1, "sky": 0.92}},
   "terrain": "real-mountain",
@@ -688,6 +689,7 @@
     }
   },
   "life": {
+    "movers": [{"kind": "ferry", "kit": "mv_launch", "label": "the DeSmet", "berth": [48.6168, -113.879], "triggerM": 1500, "minRun": 900, "maxRun": 3500, "speed": 4.5, "returnS": 480, "when": "day", "note": "the 1930 tour boat leaving Lake McDonald Lodge's dock"}, {"kind": "flock", "animal": "goatWhite", "dog": null, "n": 5, "label": "mountain goats at Logan Pass", "path": [{"atM": 47150, "side": 1, "lateralM": 40}, {"atM": 47225, "side": 1, "lateralM": 40}, {"atM": 47300, "side": 1, "lateralM": 40}, {"atM": 47375, "side": 1, "lateralM": 40}, {"atM": 47450, "side": 1, "lateralM": 40}], "speed": 0.18, "oval": [5, 3], "drawM": 600}],
     "moments": [
       { "kind": "goat", "atM": 43470, "count": 3, "where": "uphill", "lateralM": [13, 26], "spacingM": 9 },
       { "kind": "bighorn", "atM": 47060, "count": 1, "where": "shoulder" },

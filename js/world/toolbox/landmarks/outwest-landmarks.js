@@ -12,10 +12,16 @@
 //
 // The rock is one RockBuilder per landmark (its own mesh: culled on its own) in the shared red-rock material
 // (toolbox/landscape/redrock.js); the movie set's timber in the landmarks' solid builder (S).
-//   outwestLandmarkModels(ctx) → { models: { ow_*(l) }, finish() }   (finish: the rock meshes into the host's group)
+//   ow_landforms  (11 Dec) the canyon's walls, the Vermilion Cliffs, the Coral Pink dunes, blowing sand, dust devils
+//                 (outwest-landforms.js)
+//   ow_country    (11 Dec) the range country between them: windmills, corrals, ranch gates, line shacks, cattle guards,
+//                 mileposts… (outwest-country.js, the Blender kit models/outwest/country*.json)
+//   outwestLandmarkModels(ctx) → { models: { ow_*(l) }, finish(), tick(time) }   (finish: the rock meshes into the host's group)
 import * as THREE from '../../../../vendor/three.js';
 import { RockBuilder, redRockMaterial, ROCK } from '../landscape/redrock.js';
 import { makeFrame } from '../city/hero-geom.js';
+import { outwestCountryModels } from './outwest-country.js';   // ([11 Dec] ow_country: the range country's Blender kit between the heroes)
+import { outwestLandformModels } from './outwest-landforms.js';   // ([11 Dec] ow_landforms: the canyon walls, the Vermilion Cliffs, the Coral Pink dunes)
 
 export function outwestLandmarkModels({ S, glows, local, L, host }) {
   const meshes = [];
@@ -252,11 +258,16 @@ export function outwestLandmarkModels({ S, glows, local, L, host }) {
     },
   };
 
+  const country = outwestCountryModels({ S, glows, local, L, host });
+  const land = outwestLandformModels({ local, L, host });
   return {
-    models,
+    models: { ...models, ...country.models, ...land.models },
     finish() {
       for (const m of meshes) { host.group.add(m); host.own?.(m.geometry); }
+      country.finish();
+      land.finish();
       return meshes.reduce((s, m) => s + (m.userData.tris || 0), 0);
     },
+    tick(time) { country.tick(time); },
   };
 }

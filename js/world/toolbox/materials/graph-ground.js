@@ -302,7 +302,13 @@ const LAND_FN = `
 vec3 bfLand(float k, float n) {
           vec3 lc = vec3(-1.);
           if (k < .5) lc = mix(vec3(.43, .42, .4), vec3(.52, .5, .47), n);                   // paved: lots, yards of the works
+          #ifdef DESERT
+          // ([11 Dec, map review] Out West's lawns and parks: dry, sun-bleached grass over the sand, a watered patch now and
+          //  then — not CNY's green)
+          else if (k < 1.5) lc = mix(mix(vec3(.58, .54, .4), vec3(.64, .59, .44), n), vec3(.46, .49, .32), smoothstep(.62, .8, gwN(vGW.xz * .02 + 3.)) * .6);
+          #else
           else if (k < 1.5) lc = mix(vec3(.38, .52, .24), vec3(.47, .6, .3), n) * (1. - .16 * smoothstep(.62, .8, gwN(vGW.xz * .025 + 3.)));   // grass, parks (darker damp hollows)
+          #endif
           else if (k < 2.5) {
             // the woods' floor (user, 23 Nov: "areas under trees should be more brown dirt, with leaf litter texture"):
             // brown earth under last year's leaves, patches of moss, a light scatter of this fall's colour
@@ -327,7 +333,11 @@ vec3 bfLand(float k, float n) {
           else if (k < 6.5 && k > 5.5) lc = mix(vec3(.62, .59, .54), vec3(.68, .65, .6), n);  // plaza
           else if (k < 7.5 && k > 6.5) lc = mix(vec3(.3, .42, .22), vec3(.38, .44, .25), n);  // beyond: suburbs and hills
           else if (k > 7.5 && k < 8.5) {
+            #ifdef DESERT
+            lc = mix(mix(vec3(.6, .56, .43), vec3(.66, .6, .46), n), vec3(.47, .5, .33), smoothstep(.6, .78, gwN(vGW.xz * .03 + 11.)) * .55);   // ([11 Dec] Out West's yards: dry grass and gravel, a watered lawn here and there)
+            #else
             lc = mix(vec3(.4, .54, .27), vec3(.5, .58, .33), n);  // yards: lawns
+            #endif
           }
           else if (k > 9.5 && k < 10.5) {
             // crops (a rural map's WorldCover cropland, SKAN): field by field — corn, soybeans, a hay cutting, wheat
@@ -667,7 +677,11 @@ export function groundMaterial(low = false, rural = false, soft = false, desert 
           // [photo look, 8 Dec] (user's reference photos) a meadow, not a painted lawn: the grass covers (lawn, yards,
           // pasture, woods' floor) broken into clumps and hollows — darker, cooler patches at three scales, so a hillside
           // a few hundred metres off still reads as rough grass — and the whole a deeper green
+          #ifdef DESERT
+          if (k > 1.5 && k < 2.5) {   // ([11 Dec] not on the desert's dry lawns and yards: the meadow's deeper green)
+          #else
           if ((k > .5 && k < 2.5) || (k > 7.5 && k < 8.5) || (k > 10.5 && k < 11.5)) {
+          #endif
             // ([flashing, 8 Dec] each scale of the pattern only as near as it can be drawn without shimmering: the fine ones
             //  fade to their mean with the distance — far off, a scale finer than a pixel flickered as the camera moved)
             float gD = length(vGW - cameraPosition), fF = 1. - smoothstep(60., 220., gD), fM = 1. - smoothstep(300., 900., gD);
@@ -767,6 +781,6 @@ ${CLIFF_ROCK_GLSL}` : opts.cliffRock ? CLIFF_ROCK_GLSL : ''}
         diffuseColor.rgb *= 1. - .2 * smoothstep(.55, .75, gwN((vGW.xz + uCloudT * vec2(3., 1.2)) * .0025));   // a cloud's shadow drifting over (user, 23 Nov)
         #endif` + (m.defines.SNOW !== undefined ? SNOW_GLSL : '') + (m.defines.VOLC !== undefined ? VOLC_GLSL : '') + (m.defines.MOOR !== undefined ? MOOR_GLSL : '') + (m.defines.SANDS !== undefined ? SANDS_GLSL : '')]);
   };
-  m.customProgramCacheKey = () => `pgh-ground-land-26${photo ? '-photo' : ''}${leanFar ? '-lf' : ''}${low ? '-low' : ''}${rural ? '-ny2' : ''}${desert ? '-desert' : ''}${snow ? '-snow' : ''}${volc ? '-volc' : ''}${moor ? '-moor' : ''}${sands ? '-sands' : ''}${opts.relief ? '-desrel' : ''}`;
+  m.customProgramCacheKey = () => `pgh-ground-land-27${photo ? '-photo' : ''}${leanFar ? '-lf' : ''}${low ? '-low' : ''}${rural ? '-ny2' : ''}${desert ? '-desert' : ''}${snow ? '-snow' : ''}${volc ? '-volc' : ''}${moor ? '-moor' : ''}${sands ? '-sands' : ''}${opts.relief ? '-desrel' : ''}`;
   return m;
 }

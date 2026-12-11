@@ -36,11 +36,13 @@ import { BuildingKit } from './toolbox/structures/buildings/kit.js';
 import { Cables } from './toolbox/structures/cables.js';
 import { Dams } from './toolbox/structures/dam.js';
 import { RaceDay } from './toolbox/life/race-day.js';
+import { sceneLife } from './toolbox/life/map-life.js';   // [11 Dec] moving moments and the soundscape
 import { EventDay } from './toolbox/life/event-day.js';   // [osnabrueck] a city on event day
 import { RouteWoods } from './toolbox/vegetation/route-woods.js';
 import { TownTrees } from './toolbox/vegetation/town-trees.js';   // [osn-v3] streetTrees.engine.scatter   // [osn-v2a] a scene's routeWoods: broadleaf woods from the map's land use
 import { HairpinWalls } from './toolbox/structures/hairpin-walls.js';
 import { Boards } from './toolbox/roadside/boards.js';
+import { sceneIdOf } from '../segments.js';   // [11 Dec, segments on every map] the route's segments file
 import { PHONE_UA } from './graph/device.js';
 import { installTrimSheet } from './toolbox/materials/trim-sheet.js';
 import { preloadRelief } from './toolbox/landmarks/osnabrueck/relief.js';   // [osn detail]
@@ -212,7 +214,7 @@ export class StylizedTerrain {
       ? new BuildingKit(this.group, this.footprintPlan, this.landscape, this.config, this.uniforms, this.index)
       : new Footprints(this.group, this.footprintPlan, this.landscape, this.config, this.uniforms);
     // lifts and power lines, dams (toolbox/structures): from the map, when the scene has a places file
-    if (this.config.places && this.config.cables) this.cables = new Cables(this.group, this.config.places, this.landscape, this.proj, this.index, this.config.cables);
+    if (this.config.places && this.config.cables) this.cables = new Cables(this.group, this.config.places, this.landscape, this.proj, this.index, this.config.cables, this.uniforms);
     // ([hetchhetchy] or the scene's own crest lines — dams.lines [{ name, pts: [[lat, lon], …] }] — with no places file)
     const damPlaces = this.config.places?.dams?.length ? this.config.places : this.config.dams?.lines?.length ? { dams: this.config.dams.lines } : null;
     if (damPlaces && this.config.dams) this.dams = new Dams(this.group, damPlaces, this.landscape, this.proj, this.config.dams, this.kit);
@@ -224,6 +226,8 @@ export class StylizedTerrain {
     if (life === 'wildlife') this.life = new Wildlife(this.group, this.landscape, this.route, this.index, this.uniforms, this.config.life);
     else if (life === 'coast') this.life = new CoastLife(this.group, this.landscape, this.proj, this.route, this.index, this.uniforms, this.config.life);
     this.life?.setNight(this._night || 0);
+    // [11 Dec, the maps port] moving moments (life.movers) and the soundscape (`sound`, and what the blocks hold): toolbox/life/map-life.js
+    try { this.mapLife = sceneLife(this); this.mapLife?.setNight(this._night || 0); } catch (err) { console.warn(`scene life: ${err.message}`); }
     if (this.config.traffic) {
       this.traffic = new HighwayTraffic(this.group, this.route, this.index, this.landscape, this.uniforms, this.qualityKey, this.config.traffic);
       this.traffic.setNight(this._night || 0);
@@ -259,6 +263,21 @@ export class StylizedTerrain {
     else if (this.config.subway?.heads?.length) this.subway = new Subway(this.group, this.route, this.index, { heads: this._subwayHeads(), platforms: this.config.subway.platforms }, this.uniforms, this.config.subway, this.groundMaterial, this.landscape);
     this._lastX = Infinity;
     this.stats.loading = 0;
+    this._segmentArches();
+  }
+
+  /** [11 Dec, segments on every map] The timed segments' gantries (toolbox/roadside/segment-arches.js) from the route's
+   *  segments file (routes/cities/<scene>-segments.json, tools/segments/build_segments.mjs), when it has one — built
+   *  behind the scene (a small fetch); race day's own summit banners and finish keep their places. */
+  _segmentArches() {
+    const id = sceneIdOf(this.route);
+    if (!id) return;
+    import('./toolbox/roadside/segment-arches.js').then(async ({ SceneSegmentArches, loadSegmentsFile }) => {
+      const doc = await loadSegmentsFile(id);
+      if (!doc?.segments?.length || this.disposed || !this.landscape.frameAt) return;
+      const rd = this.config.raceDay, skipM = rd ? [...(rd.kom || []).map((k) => k.atM), rd.finishM ?? (this.route.turnS || this.route.total) - 40] : [];
+      this.segmentArches = new SceneSegmentArches(this.group, this.landscape, doc, { skipM });
+    }).catch(() => {});
   }
 
   /** [F123] The scene's subway.heads (another area's stations seen from the street): each a short piece of the subway
@@ -661,6 +680,7 @@ export class StylizedTerrain {
 
   /** Morning mist on the lakes, a little at golden hour. */
   setTime(key) {
+    this._timeKey = key;   // ([11 Dec] the moments' and the soundscape's time of day: toolbox/life/map-life.js)
     if (!this.mistOpacity) return;
     const mist = this.config.atmosphere?.lakeMist ?? 0;
     this.mistOpacity.value = mist * ({ morning: 1, golden: .55 }[key] || 0);
@@ -1473,10 +1493,11 @@ export class StylizedTerrain {
     this.raceDay?.tick(dt, camera);
     this.eventDay?.tick(dt, camera);
     this.subway?.tick(dt, rider);
+    this.mapLife?.tick(camera, dt, rider);
   }
 
   setNight(v) {
-    this._night = v; this.city?.setNight(v); this.landmarks?.setNight(v); this.traffic?.setNight(v); this.life?.setNight(v);
+    this._night = v; this.city?.setNight(v); this.landmarks?.setNight(v); this.traffic?.setNight(v); this.life?.setNight(v); this.mapLife?.setNight(v);
     this.clouds?.material.color.set(v ? '#3b4157' : '#ffffff');
   }
 
@@ -1507,10 +1528,11 @@ export class StylizedTerrain {
     this.details?.dispose(); this.verge?.dispose(); this.visitors?.dispose();
     this.city?.dispose(); this.subway?.dispose();
     this.landmarkGeometries.forEach((g) => g.dispose()); this.landmarkGeometries.clear();
-    this.surf?.geometry.dispose(); this.surf?.material.dispose(); this.landmarks?.dispose(); this.shoreTexture?.dispose(); this.bridges?.dispose(); this.traffic?.dispose(); this.life?.dispose();
+    this.surf?.geometry.dispose(); this.surf?.material.dispose(); this.landmarks?.dispose(); this.shoreTexture?.dispose(); this.bridges?.dispose(); this.traffic?.dispose(); this.life?.dispose(); this.mapLife?.dispose();
     this.ocean?.geometry.dispose(); this.ocean?.material.dispose();   // ([F30] ?.: a build released half way)
     this.lakeMeshes?.forEach((m) => m.geometry.dispose());
     this.lakeMaterial?.dispose(); this.mistMaterial?.dispose();
+    this.segmentArches?.dispose(); this.segmentArches = null;
     this.settlement?.dispose(); this.footprints?.dispose(); this.cables?.dispose(); this.dams?.dispose(); this.boards?.dispose(); this.raceDay?.dispose(); this.eventDay?.dispose(); this.hairpinWalls?.dispose();
     if (this.clouds) { this.clouds.material.uniforms.map.value.dispose(); this.clouds.material.dispose(); this.clouds.geometry.dispose(); }
     this.peakUniforms?.map.value?.dispose(); this.peakMaterial?.dispose(); this.peakClouds?.geometry.dispose();

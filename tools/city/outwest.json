@@ -1,10 +1,13 @@
 {
-  "profile": {
+  "profile": {"soundscape": {"note": "the desert: wind (stronger on the benches), ravens, cicadas by day and crickets at night, a coyote at dusk; the cattle lowing; Kanab's murmur", "base": {"desert": 0.8}, "sources": [{"kind": "cattle", "line": [[37.058961, -112.397401], [37.059572, -112.397326], [37.060188, -112.397138], [37.06079, -112.396883], [37.061321, -112.396545], [37.061861, -112.396088], [37.062318, -112.395586], [37.062796, -112.394991], [37.063253, -112.394396], [37.063731, -112.393771], [37.064376, -112.393179], [37.065194, -112.392936], [37.065925, -112.393025]], "step": 200, "r": 380, "gain": 0.9}, {"kind": "cattle", "at": [37.02595, -112.45503], "r": 600, "gain": 0.6}, {"kind": "ravens", "at": [37.12883, -112.58848], "r": 700, "gain": 0.9}, {"kind": "ravens", "at": [37.02595, -112.45503], "r": 800, "gain": 0.8}, {"kind": "ravens", "at": [37.0857361, -112.6230515], "r": 600, "gain": 0.8}, {"kind": "lap", "at": [37.1446, -112.6209], "r": 90, "gain": 0.5}, {"kind": "cafe", "at": [37.0475, -112.5263], "r": 300, "gain": 0.45}, {"kind": "town", "at": [37.0475, -112.5263], "r": 900, "gain": 1}, {"kind": "windy", "at": [37.12883, -112.58848], "r": 900, "gain": 0.7}, {"kind": "windy", "at": [37.02595, -112.45503], "r": 1200, "gain": 0.6}], "rules": {"desertCalls": true, "wind": 1.3}}, "moments": [{"kind": "balloons", "center": [37.0475, -112.5263], "when": "day", "drift": 1600, "items": [["mv_balloon_a", -420, 150, 260], ["mv_balloon_b", 120, -260, 380], ["mv_balloon_a", 520, 300, 470], ["mv_balloon_b", -80, 520, 330]], "note": "hot-air balloons over Kanab (its balloon festival)"}, {"kind": "flock", "animal": "jersey", "dog": "collie", "n": 18, "label": "cattle drive", "path": [[37.058961, -112.397401], [37.059572, -112.397326], [37.060188, -112.397138], [37.06079, -112.396883], [37.061321, -112.396545], [37.061861, -112.396088], [37.062318, -112.395586], [37.062796, -112.394991], [37.063253, -112.394396], [37.063731, -112.393771], [37.064376, -112.393179], [37.065194, -112.392936], [37.065925, -112.393025]], "speed": 0.55, "oval": [15, 7], "drawM": 900, "dogR": 20, "note": "range cattle moved up Johnson Canyon Road, a cattle dog working them"}], 
     "preset": "desert",
     "trees": {
       "nearM": 55,
       "thinFar": [800, 2400, 0.55]
-    }
+    },
+    "noShopRows": true,
+    "poleStep": 8,
+    "roadSand": true
   },
   "id": "outwest",
   "name": "Out West",
@@ -130,7 +133,9 @@
       "airBaseM": 1450,
       "shafts": 0.75
     },
-    "atmosphere": {},
+    "atmosphere": {
+      "leaves": 0
+    },
     "grade": {
       "saturation": 1.05,
       "contrast": 0.2,
@@ -207,10 +212,17 @@
   "nameFromRef": true,
   "buildSteps": [
     "tools/outwest_heroes.py",
+    "tools/outwest/country.py",
+    "tools/outwest/landforms.py",
     "tools/outwest_warp.py",
     "tools/far_terrain.py outwest"
   ],
+  "surfaceByKind": {
+    "primary": "asphalt"
+  },
+  "unpavedNames": "^BLM\\b|^Sand Spring Road$",
   "surfaceByName": {
+    "BLM 32B": "dirt",
     "Eight Mile Gap Road": "gravel",
     "Old US Highway 89": "gravel",
     "Hog Canyon Road": "gravel",

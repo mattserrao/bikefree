@@ -18,7 +18,7 @@ export const patch = (src, ...pairs) => pairs.reduce((s, [a, c]) => patchShader(
 export const CLOUD_T = { value: 0 };
 /** [9 Dec, Long Valley's north shore desert] the gravel and dirt ways inside this box (local x0, z0, x1, z1) are packed
  *  sand: golden, no grey gravel patches, no leaf litter, no puddles (graph-world.js sets it from profile.desertShore). */
-export const ROAD_SAND = { on: { value: 0 }, box: { value: new THREE.Vector4() } };
+export const ROAD_SAND = { on: { value: 0 }, box: { value: new THREE.Vector4() }, noLeaves: { value: 0 } };   // ([11 Dec] noLeaves: profile.roadSand — no leaf litter on the asphalt)
 
 /** The graph shaders' own hash and value noise (gwH, gwN). [review 27 Nov] Kept, not swapped for glsl-noise.js
  *  HASH_GLSL: that hash is a different function (sin-free), so every grain, crack and patch of the graph maps' roads
@@ -133,7 +133,7 @@ const NY_ROAD_GLSL = /* glsl */`
     lin = mix(lin, base * 1.9, grit * .22 * (.6 + .4 * gwN(w.xz * .5)));
     // fall leaves blown to the edges (user, 23 Nov: cheap wins): drifts in the last half metre, a few strays on
     // the lane, more where the woods come down to the road (by stretch)
-    if (det > 0.) {
+    if (det * (1. - uRoadNoLeaf) > 0.) {   // ([11 Dec] not on a desert map: profile.roadSand)
     float drift = (1. - smoothstep(.2, .75, hw - ax)) * smoothstep(.35, .75, gwN(w.xz * .05 + 13.)) + .06;
     vec2 lq = mat2(.8, -.6, .6, .8) * w.xz * 6.5, lf = floor(lq);
     float leaf = step(1. - drift * .35, gwH(lf + 91.)) * (1. - smoothstep(.22, .34, length(fract(lq) - .5)));
@@ -185,12 +185,12 @@ export function roadSurfaceMaterial(low = false, ny = false, spill = false, snow
   if (snow) m.defines.SNOW = '';
   m.onBeforeCompile = (shader) => {
     shader.uniforms.uCloudT = CLOUD_T; shader.uniforms.uSurf = SURFACE; shader.uniforms.uSurfA = SURFACE_A; shader.uniforms.uSurfAOn = SURFACE_A_ON; shader.uniforms.uSurfSun = SURFACE_SUN;
-    shader.uniforms.uSandOn = ROAD_SAND.on; shader.uniforms.uSandBox = ROAD_SAND.box; shader.uniforms.uRoadTone = ROAD_LOOK.tone; shader.uniforms.uRoadLeaves = ROAD_LOOK.leaves; shader.uniforms.uRoadWorn = ROAD_LOOK.worn;
+    shader.uniforms.uSandOn = ROAD_SAND.on; shader.uniforms.uSandBox = ROAD_SAND.box; shader.uniforms.uRoadNoLeaf = ROAD_SAND.noLeaves; shader.uniforms.uRoadTone = ROAD_LOOK.tone; shader.uniforms.uRoadLeaves = ROAD_LOOK.leaves; shader.uniforms.uRoadWorn = ROAD_LOOK.worn;
     if (snow) { shader.uniforms.uSnow = { value: new THREE.Vector4(snow.lineM, snow.fullM, snow.rockM, 0) }; shader.uniforms.uSnowBox = { value: new THREE.Vector4(...snow.box) }; }
     shader.uniforms.uPbrA = ROAD_PBR.albedo; shader.uniforms.uPbrN = ROAD_PBR.nra; shader.uniforms.uPbrOn = ROAD_PBR.on; shader.uniforms.bfPbrHex = PBR_HEX; shader.uniforms.uPbrMean = ROAD_PBR.mean;
     shader.vertexShader = patch(shader.vertexShader, ['#include <common>', 'attribute vec4 aRd; varying vec4 vRd; varying vec3 vGW;'],
       ['#include <begin_vertex>', 'vRd = aRd; vGW = (modelMatrix * vec4(transformed, 1.)).xyz;']);
-    shader.fragmentShader = patch(shader.fragmentShader, ['#include <common>', 'varying vec4 vRd; varying vec3 vGW; uniform float uCloudT; uniform float uSandOn; uniform vec4 uSandBox; uniform vec3 uRoadTone; uniform float uRoadLeaves, uRoadWorn;\nuniform sampler2D uPbrA, uPbrN; uniform float uPbrOn; uniform vec3 uPbrMean;\nfloat bfPbrW = 0.; float bfPbrR = .85; vec3 bfPbrN = vec3(0., 0., 1.); float bfSheen = 0.; float bfSand4 = 0.;\n' + JOINT_GLSL + GW_NOISE_GLSL + SURFACE_GLSL + PBR_GLSL + (ny ? NY_ROAD_GLSL : '')],
+    shader.fragmentShader = patch(shader.fragmentShader, ['#include <common>', 'varying vec4 vRd; varying vec3 vGW; uniform float uCloudT; uniform float uSandOn; uniform vec4 uSandBox; uniform float uRoadNoLeaf; uniform vec3 uRoadTone; uniform float uRoadLeaves, uRoadWorn;\nuniform sampler2D uPbrA, uPbrN; uniform float uPbrOn; uniform vec3 uPbrMean;\nfloat bfPbrW = 0.; float bfPbrR = .85; vec3 bfPbrN = vec3(0., 0., 1.); float bfSheen = 0.; float bfSand4 = 0.;\n' + JOINT_GLSL + GW_NOISE_GLSL + SURFACE_GLSL + PBR_GLSL + (ny ? NY_ROAD_GLSL : '')],
       ['#include <roughnessmap_fragment>', 'roughnessFactor = mix(roughnessFactor, bfPbrR, bfPbrW);'],
       // [vivid, 29 Nov] (the Zwift reference's road): dark asphalt that shines toward a low sun — a broad sheen and a
       // brighter streak where the road reflects it, only where the sun reaches it (not in a shadow)

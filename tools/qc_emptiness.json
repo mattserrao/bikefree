@@ -1,0 +1,186 @@
+{
+ "note": "tools/qc_emptiness.py: per-map limits on the rides' empty stretches (share of the ride with nothing within 150 m; the longest such stretch). 'default' applies to every map; a map's own keys override it.",
+ "default": {
+  "limit": 0.35,
+  "gapM": 2200
+ },
+ "maps": {
+  "longvalley": {
+   "openRides": [
+    "dunes",
+    "oasis",
+    "boucle-braise"
+   ],
+   "openLimit": 0.55,
+   "openGapM": 3000,
+   "exclude": [
+    [
+     "canal",
+     "levels"
+    ],
+    [
+     "canal",
+     "path"
+    ],
+    [
+     "lv_braise",
+     "birds"
+    ],
+    [
+     "lv_braise",
+     "flow"
+    ],
+    [
+     "lv_braise",
+     "island"
+    ],
+    [
+     "lv_braise",
+     "plants"
+    ],
+    [
+     "lv_braise",
+     "vents"
+    ],
+    [
+     "lv_cloudsea",
+     "ring"
+    ],
+    [
+     "lv_coastcliffs",
+     "coast"
+    ],
+    [
+     "lv_country",
+     "paint"
+    ],
+    [
+     "lv_desert",
+     "birds"
+    ],
+    [
+     "lv_desert",
+     "devils"
+    ],
+    [
+     "lv_desert",
+     "doves"
+    ],
+    [
+     "lv_desert",
+     "fog"
+    ],
+    [
+     "lv_desert",
+     "palms"
+    ],
+    [
+     "lv_desert",
+     "reeds"
+    ],
+    [
+     "lv_desert",
+     "scrub"
+    ],
+    [
+     "lv_desert",
+     "seaCliff"
+    ],
+    [
+     "lv_desert",
+     "spouts"
+    ],
+    [
+     "lv_gorge",
+     "stream"
+    ],
+    [
+     "lv_harbour",
+     "shore"
+    ],
+    [
+     "lv_lake",
+     "reeds"
+    ],
+    [
+     "lv_moments",
+     "balloons"
+    ],
+    [
+     "lv_moments",
+     "ferry"
+    ],
+    [
+     "lv_moments",
+     "flock"
+    ],
+    [
+     "lv_moments",
+     "paraglide"
+    ],
+    [
+     "lv_moor",
+     "mist"
+    ],
+    [
+     "lv_moor",
+     "thorns"
+    ],
+    [
+     "lv_pic",
+     "roads"
+    ],
+    [
+     "lv_rails",
+     "runs"
+    ]
+   ]
+  },
+  "outwest": {
+   "note": "red-rock desert: the desert limits on every ride (the 11 Dec map review). Not counted as a place: the range country's signs and cattle guards and its fill: false items (fences, mailboxes, kiosks); the landforms (cliff bands, dunes, blowing sand, dust devils)",
+   "limit": 0.55,
+   "gapM": 3000,
+   "exclude": [
+    [
+     "ow_country",
+     "signs"
+    ],
+    [
+     "ow_country",
+     "cross"
+    ],
+    [
+     "ow_landforms",
+     "cliffs"
+    ],
+    [
+     "ow_landforms",
+     "dunes"
+    ],
+    [
+     "ow_landforms",
+     "spouts"
+    ],
+    [
+     "ow_landforms",
+     "devils"
+    ]
+   ]
+  },
+  "pgh": {
+   "extra": [
+    "routes/cities/pgh-landmarks.json"
+   ]
+  },
+  "cny": {
+   "note": "the Camillus Forest ride is the woods' own trails, open on purpose (no buildings in a forest)",
+   "openRides": [
+    "camillus-forest"
+   ],
+   "openLimit": 0.85,
+   "openGapM": 3600
+  },
+  "skan": {},
+  "nyc": {}
+ }
+}

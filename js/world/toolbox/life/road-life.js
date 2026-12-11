@@ -29,8 +29,9 @@ function cabGeometry(hood) {
 }
 
 export class RoadLife {
-  constructor(world, { runners = 6, pedicabs = 2, seed = 11 } = {}) {
+  constructor(world, { runners = 6, pedicabs = 2, seed = 11, kinds = ['drive'], names = null } = {}) {
     this.world = world; this.disposed = false; let s = seed;
+    this.kinds = new Set(kinds); this.names = names ? new RegExp(names, 'i') : null;   // (names: other ways by name too — NYC's Reservoir running track)   // ([11 Dec, the maps port] the ways they keep to: NYC's drives; PGH's trails, profile.roadLife.kinds ['path'])
     this.rand = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
     this.uTime = { value: 0 };
     this.runners = Array.from({ length: runners }, (_, i) => ({ p: null, lane: RUN_LANE + (i % 2) * .03, base: 2.7 + this.rand() * 1.1, speed: 0, phase: this.rand(), look: randomLook(this.rand, { sporty: true, kids: 0, helmet: false, caps: .3 }), fwd: new THREE.Vector3(), pos: new THREE.Vector3() }));
@@ -47,7 +48,7 @@ export class RoadLife {
     const pose = W.path.pose(u.p, W.index, u.lane), slope = Math.max(-.12, Math.min(.12, pose.fwd.y || 0));
     // ([nyc-alive 2] on the drives only: where the ride leaves them for a path, whoever is there is put back in play
     //  further on — a pedicab had worked a 3.4 m path. The way under them looked up every 4 m of their own)
-    if (u.chk == null || Math.abs(u.p - u.chk) > 4) { u.chk = u.p; const r = W.city?.roadNear?.(pose.pos.x, pose.pos.z, 1); u.off = !!r && r.e.kind !== 'drive'; }
+    if (u.chk == null || Math.abs(u.p - u.chk) > 4) { u.chk = u.p; const r = W.city?.roadNear?.(pose.pos.x, pose.pos.z, 1); u.off = !!r && !this.kinds.has(r.e.kind) && !(this.names && this.names.test(r.e.name || '')); }
     if (u.off) { this._place(u, p, true); return false; }
     let want = u.base * (1 - slope * 4);
     // ([nyc-alive] a pedicab keeps behind the right lane's carriages and park vehicles: no passing in a lane)

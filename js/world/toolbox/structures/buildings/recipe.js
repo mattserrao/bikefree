@@ -262,6 +262,10 @@ export function* planBuildingsJob(plan, config, index, opts = {}, tierIndex = nu
     // ([10 Dec, variety] a style's floor-height spread: each house its own storey height, so a row's eaves and sills step)
     if (style.floorHJitter && ['village', 'cottage', 'block'].includes(archetype)) R.floorH *= 1 + (rand() * 2 - 1) * style.floorHJitter;
     if (b.height && b.height > 2) R.floors = Math.max(1, Math.round(b.height * .8 / R.floorH));
+    // ([maps port, 11 Dec] style.storeyStep: a share of town houses a storey up or down from what the footprint's height
+    //  says — a real row's houses were built one by one, so its eaves step; Pittsburgh's rows came out as one strip)
+    if (style.storeyStep && ['village', 'cottage'].includes(archetype) && R.floors >= 2 && rand() < style.storeyStep)
+      R.floors = R.floors + (R.floors >= 3 && rand() < .55 ? -1 : 1);
     // a style's storeys (CNY's suburbs: ranches and two-storey colonials, never the village's three): a share of one
     // storey (ranch), and a cap
     if (style.ranch && ['cottage', 'village', 'farmhouse'].includes(archetype) && rand() < style.ranch) R.floors = 1;

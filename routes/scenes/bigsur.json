@@ -1,6 +1,7 @@
 {
   "format": "bikefree-scene-1",
   "style": "stylized",
+  "sound": {"note": "the surf along the shore, gulls, sea lions at the stacks, a whale's blow, wind at Hurricane Point (the coast and stacks auto)", "base": {"open": 0.3}, "sources": [{"kind": "windy", "atM": 17600, "r": 1200, "gain": 1}, {"kind": "whales", "atM": 20000, "side": 1, "lateralM": 1500, "r": 2200, "gain": 0.8}, {"kind": "ravens", "atM": 17600, "r": 900, "gain": 0.5}]},
   "trees": { "nearM": 50, "note": "user, 26 Nov: the Zwift look rolled out (near grown trees, dappled canopy shade, grade)" },
   "effects": {"canopyShade": {}, "grade": {"saturation": 1.1, "contrast": 0.08, "warm": 0.25, "lift": 0.015, "sun": 1.1, "sky": 0.92}},
   "region": "california-coast",
@@ -198,6 +199,7 @@
     "perMinute": 4
   },
   "life": {
+    "movers": [{"kind": "gliders", "kit": "mv_condor", "label": "condors at Hurricane Point", "center": {"atM": 17600, "side": 1, "lateralM": 200}, "count": 3, "alt": [50, 140], "r": [70, 160], "speed": 11, "bank": 0.35, "bob": 20, "spread": 120, "followGround": true, "band": "bird", "when": "day"}, {"kind": "spouts", "kit": "mv_whale", "label": "whales", "center": {"atM": 20000, "side": 1, "lateralM": 1500}, "r": 900, "count": 2, "cycleS": 50}],
     "lighthouses": [
       {
         "name": "Point Sur Lighthouse",

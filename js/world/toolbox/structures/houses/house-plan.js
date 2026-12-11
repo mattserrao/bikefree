@@ -59,6 +59,10 @@ export function planHouse(R) {
   if (R.force?.wall) { for (const v of P.vols) if (v.name === 'body' || v.name === 'split') v.wall = R.force.wall; }
   // a style's own wall mix (Kanab, user 26 Nov: stucco, red brick, some sandstone or siding), for the whole house
   else if (R.style?.houseWalls) { const wl = pickW(R.style.houseWalls, rand()); for (const v of P.vols) if (v.wall && v.wall !== 'concrete') v.wall = wl; }
+  // ([maps port, 11 Dec] a style's floorHJitter reaches the house engine: each house its own storey height, so a village
+  //  street's eaves differ — its own number from the seed, so the type and parts above are unchanged)
+  const fj = R.style?.floorHJitter;
+  if (fj) { const k = 1 + (((Math.sin(R.seed * 91.7 + 3.1) * 43758.5453) % 1 + 1) % 1 * 2 - 1) * fj; for (const v of P.vols) if (!v.garage && v.name !== 'breezeway') v.fh *= k; P.fhK = k; }
   // the volumes as the kit's rects (u along the longer side, v = (−uz, ux)), the main body first
   P.rects = P.vols.filter((v) => !v.noRect).map((v) => volRect(P, v));
   return P;

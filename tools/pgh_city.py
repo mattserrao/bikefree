@@ -30,7 +30,7 @@ from scipy import ndimage
 from collections import Counter, defaultdict
 from PIL import Image, ImageDraw
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from citylib import street_kit, osm_tiles, osm_source, provenance
+from citylib import street_kit, osm_tiles, osm_source, provenance, surface_rules
 from citylib.skips import Skips
 from build_city import elevation, rings_of, parse_m, simplify, point_in, pack_int16, pack_uint16, pack_uint32, rle, BRICK_SURFACES
 UNIT = 3e-6          # coordinate unit (degrees): PGH is bigger than one city scene (±0.098° in Int16)
@@ -679,6 +679,7 @@ def main():
         for r in runs:
             if merged and merged[-1][2] == r[2]: merged[-1][1] = r[1]
             else: merged.append(r[:])
+        merged = surface_rules.apply(merged, n, e['name'], e['kind'], CFG)   # ([11 Dec] the map's surfaceByKind / unpavedNames: citylib/surface_rules.py)
         for r in merged: scount[SURF[r[2]]] += (r[1] - r[0] + 1) * 10
         rec = {}
         if merged != [[0, n - 1, 0]]: rec['s'] = merged

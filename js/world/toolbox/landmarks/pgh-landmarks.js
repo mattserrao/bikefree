@@ -479,6 +479,7 @@ export function buildPghLandmarks(host, data) {
     count: made, qc: L.qc || null,
     tick(time) {
       park?.tick(time);
+      ow.tick?.(time);   // ([11 Dec] Out West's windmills turning)
       for (const c of cars) {
         const t = (Math.sin((time / 90 + c.phase) * TAU) + 1) / 2;   // up and down, a trip every 45 s
         const p = _CAR.copy(c.a).addScaledVector(c.dir, t * c.len);   // [review 27 Nov] scratch (was a clone per car per frame)

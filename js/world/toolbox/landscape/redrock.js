@@ -220,6 +220,46 @@ export class RockBuilder {
   }
 
   /**
+   * ([11 Dec 2026, Out West's map review] a cliff band — an escarpment along a line: the Vermilion Cliffs, a canyon's
+   * wall.) cols: [{ x, z, bx, bz, base }] along its foot every ~50 m, (bx, bz) the unit direction back into the cliff,
+   * base the foot's height; the profile across (back, up): the talus out in front, the sheer banded wall from ~40 % of
+   * H to the rim, a mesa top running `depth` back, then down into the ground. The rim is level along the band (base + H,
+   * eased to nothing over the last 220 m at each end); buttresses and alcoves wander the wall in and out, joints flute it.
+   */
+  cliffBand(cols, ground, { H, depth = 180, seed = 41, pal = ROCK.chelly } = {}) {
+    const n = cols.length; if (n < 2) return;
+    const tmp = new THREE.Color(), s = [0];
+    for (let i = 1; i < n; i++) s.push(s[i - 1] + Math.hypot(cols[i].x - cols[i - 1].x, cols[i].z - cols[i - 1].z));
+    const L = s[n - 1];
+    // (back m, up as a share of H): the toe buried, the talus, the wall, the rim's lip, the top, the back slope
+    const prof = [[-.62, -.05], [-.5, .04], [-.38, .12], [-.26, .22], [-.16, .32], [-.1, .4], [-.075, .55], [-.055, .7], [-.04, .82], [-.022, .92], [-.006, .985], [.01, 1],
+      [.05, 1.004], [.35, 1.01], [.7, 1.0], [1, .99]];
+    const rows = prof.length + 1, FL = 6;   // (the last row: the back slope's foot, under the ground behind)
+    this.grid(n, rows, (i, j) => {
+      const c = cols[i], env = sm(Math.min(1, s[i] / 220)) * sm(Math.min(1, (L - s[i]) / 220));
+      const Hc = H * (.25 + .75 * env), lobe = (fbm(s[i] * .006 + seed, seed, 1, 3) - .5) * Hc * .55;   // (buttresses and alcoves)
+      let back, up, y;
+      if (j < prof.length) {
+        [back, up] = prof[j];
+        back = back <= .01 ? back * Hc : .01 * Hc + (back - .01) / .99 * depth;
+        const wall = j >= 5 && j <= 11;
+        if (wall) back += (fbm(s[i] * .09 + seed, up * 4, seed, 3) - .5) * Hc * .06;   // (the joints' fluting)
+        if (j <= 12) back += lobe;
+        const x = c.x + c.bx * back, z = c.z + c.bz * back;
+        y = c.base + up * Hc + (j >= 12 ? (fbm(x * .01, z * .01, seed, 2) - .5) * Hc * .04 : 0);
+        if (j === 0) y = ground(x, z) - 3;
+        else if (j <= 4) y = Math.max(y, ground(x, z) + .3);
+        const band = .5 + .5 * Math.sin(up * Hc * .3 + seed + fbm(s[i] * .01, 0, seed, 2) * 3);
+        const col = j <= 4 ? tmp.copy(pal[2]).lerp(pal[1], .25 + band * .2) : j >= 12 ? tmp.copy(pal[2]).lerp(pal[0], .3) : tmp.copy(pal[0]).lerp(pal[1], band * .6);
+        return [x, y, z, col.clone()];
+      }
+      back = .01 * Hc + depth + Hc * .5;
+      const x = c.x + c.bx * back, z = c.z + c.bz * back;
+      return [x, ground(x, z) - FL, z, tmp.copy(pal[2]).clone()];
+    }, false, (cols[1].x - cols[0].x) * -cols[0].bz + (cols[1].z - cols[0].z) * cols[0].bx < 0);   // (wound so its faces look out, whichever way the band runs)
+  }
+
+  /**
    * The tunnel: a sandstone fin swept along the road's centreline (pts: [{x, z}…] every few metres, y from yAt) with a
    * 12 m bore; hill (±1) the side the fin rises toward; galleries: fractions along where the downhill wall is open.
    * The profile in (across, up) metres from the road's centre: the bore's arch, the fin's flank and summit, the thin

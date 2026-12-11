@@ -28,6 +28,7 @@ gl_Position.z -= aSlot * 4e-7 * gl_Position.w;
  * blinds and curtains, a sky streak, stone lintels and sills. Sets bfWin / bfLit like the plain version.
  */
 const CITY_FACADE_GLSL = /* glsl */`
+  // ([maps port, 11 Dec] declared in the fragment's header: OFFICE_GLSL) a commercial block's window bay width
   if (abs(vWNorm.y) < .5) {
     vec2 t = normalize(vec2(-vWNorm.z, vWNorm.x));
     float along = dot(vWPos.xz, t), up = vWPos.y - vBld.z;
@@ -46,6 +47,15 @@ const CITY_FACADE_GLSL = /* glsl */`
       else if (stone) c = bfKind == 7 ? bkRubble(base, along, vWPos.y, det, sd) : bkCourses(base, along, vWPos.y, det, sd, .42, .9, .01, .12);
       else c = bkCourses(base, along, vWPos.y, det, sd, .075, .23, .006, painted ? .05 : .22);
       if (painted) c = mix(c, base * 1.12, .55);
+      // [maps port, 11 Dec] (the review: "big buildings are blank boxes", PGH's commercial blocks): per building, a
+      // rusticated stone ground storey on some, stone piers between the window bays on others
+      if (bfKind == 2) {
+        float oG = fract(vBld.y * 2.193 + .31), oP = fract(vBld.y * 3.71 + .17);
+        if (oG > .55 && up < 3.6) c = bkCourses(bkLin(vec3(.6, .58, .54)) * (.8 + .45 * fract(vBld.y * 4.9)), along, vWPos.y, det, sd, .48, 1.1, .014, .1);
+        if (oG > .55 && up >= 3.6 && up < 3.9) c = bkLin(vec3(.74, .71, .65)) * .95;
+        float oCw = bfOfficeCw(vBld.y), oN = oCw * (2. + floor(fract(vBld.y * 5.3) * 2.));
+        if (oP > .6 && up > 3.6 && abs(fract(along / oN + .5) - .5) * oN < .3) c = mix(c, bkLin(vec3(.8, .76, .68)) * (.85 + .2 * fract(vBld.y * 6.1)), .85);
+      }
       // weather: long streaks from the parapet, soot low down, big soft patches
       c *= .95 + .1 * bkF(vec2(along, vWPos.y) * .15 + sd * 9.);
       c *= 1. - wear * .16 * smoothstep(.55, 1., vn2(vec2(along * 1.6, vWPos.y * .08) + sd * 5.));
@@ -55,13 +65,17 @@ const CITY_FACADE_GLSL = /* glsl */`
     if (vBld.w < .5) {
       bool small = bfKind == 0 || bfKind == 1;
       float fh = small ? 3.1 : glass ? 3.9 : 3.6;
-      float cw = small ? 2.3 : glass ? 1.55 : bfKind == 9 ? 1.9 : 2.6;
+      float cw = small ? 2.3 : glass ? 1.55 : bfKind == 9 ? 1.9 : bfKind == 2 ? bfOfficeCw(vBld.y) : 2.6;
       vec2 cell = vec2(along / cw, up / fh), id = floor(cell), f = fract(cell);
       vec2 lo = glass ? vec2(.05, .1) : vec2(.24, .28), hi = glass ? vec2(.95, .94) : vec2(.76, .86);
+      // [maps port] a commercial block's own windows: ribbons (mid-century), tall and narrow (older), or the usual
+      float oW = fract(vBld.y * 1.4731 + .57);
+      if (bfKind == 2 && oW < .22) { lo = vec2(.06, .3); hi = vec2(.94, .76); }
+      else if (bfKind == 2 && oW < .5) { lo = vec2(.3, .18); hi = vec2(.7, .88); }
       bool shopRow = false;
       bfWin = step(lo.x, f.x) * step(f.x, hi.x) * step(lo.y, f.y) * step(f.y, hi.y);
       if (id.y < 1.) {
-        shopRow = bfKind == 2 || (bfKind == 0 && hw21(id + vBld.y) > .45);
+        shopRow = (bfKind == 2 && fract(vBld.y * 2.193 + .31) <= .55) || (bfKind == 0 && hw21(id + vBld.y) > .45);
         if (shopRow) { lo = vec2(.07, .12); hi = vec2(.93, .78); bfWin = step(lo.x, f.x) * step(f.x, hi.x) * step(lo.y, f.y) * step(f.y, hi.y); }
         else bfWin *= step(.5, hw21(id.xx + vBld.y));
       }
@@ -165,6 +179,11 @@ const CITY_FACADE_GLSL = /* glsl */`
   }
 `;
 
+// [maps port, 11 Dec] a commercial block's window bay (2.1, 2.6, 3.2 or 4.4 m) from its seed — read by the wall and the windows
+const OFFICE_GLSL = /* glsl */`
+  float bfOfficeCw(float sy) { float v = fract(sy * .8317 + .13); return v < .3 ? 2.1 : v < .62 ? 2.6 : v < .85 ? 3.2 : 4.4; }
+`;
+
 /**
  * Buildings: vertex colour + procedural windows (glass by day, some lit warm at night). [buildings] With a buildingKit in
  * the scene (`facades`), the walls also get the kit's brick, stone, render and metal, and the windows frames, sashes,
@@ -182,7 +201,8 @@ export function cityBuildingMaterial(U, nightOf, facades) {
       .replace(anchor('#include <common>'), `#include <common>
           uniform vec3 uSkyTop; varying vec4 vBld; varying vec3 vWPos; varying vec3 vWNorm;
           ${HASH_GLSL}
-          ${facades ? FACADE_GLSL : ''}`)
+          ${facades ? FACADE_GLSL : ''}
+          ${facades ? OFFICE_GLSL : ''}`)
       .replace(anchor('#include <color_fragment>'), `#include <color_fragment>
           float bfWin = 0., bfLit = 0.;
           int bfKind = int(mod(vBld.x + .5, 16.));   // (aBld.x: kind + 16 × the building's height in m, when known)
@@ -221,7 +241,7 @@ export function cityBuildingMaterial(U, nightOf, facades) {
     // (windowNight: a host's own, softer window light — js/world/graph-heroes.js) [review 27 Nov] the shared night glow
     nightGlowShader(shader, nightOf(), 'mix(vec3(1., .74, .42), vec3(.85, .9, 1.), step(.8, hw21(vWPos.xz * .01 + vBld.y))) * bfLit * uNight * 1.25');
   };
-  bm.customProgramCacheKey = () => facades ? 'city-buildings-facades-1' : 'city-buildings-2';
+  bm.customProgramCacheKey = () => facades ? 'city-buildings-facades-2' : 'city-buildings-2';
   return bm;
 }
 

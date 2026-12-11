@@ -1029,7 +1029,7 @@ def write(cfg, E, jpos, jh, cor):
         la = [round(v * 1e6) for v in e['lat']]; lo = [round(v * 1e6) for v in e['lon']]; el = [round(v * 10) for v in e['ele']]
         # first value absolute, then deltas (compact JSON)
         d = lambda a: [a[0]] + [a[k] - a[k - 1] for k in range(1, len(a))]
-        rec = {'id': f'e{i}', 'from': ids[e['a']], 'to': ids[e['b']], 'name': e['name'] or ('Trail' if e['kind'] == 'path' else 'Alley' if e['kind'] == 'alley' else 'Street'),
+        rec = {'id': f'e{i}', 'from': ids[e['a']], 'to': ids[e['b']], 'name': e['name'] or ('Trail' if e['kind'] == 'path' else 'Alley' if e['kind'] == 'alley' else 'Unnamed road'),   # ([maps port, 11 Dec] not "Street": a country lane read as one in the junction HUD)
                'kind': e['kind'], 'lat': d(la), 'lon': d(lo), 'ele': d(el)}
         if any(e['br']):
             runs, k = [], 0

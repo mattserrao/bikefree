@@ -1,6 +1,9 @@
 {
   "format": "bikefree-scene-1",
   "style": "stylized",
+  "sound": {"note": "the falls' roar (Tueeulala, Wapama \u2014 auto), the reservoir lapping, wind in the pines, ravens", "base": {"woods": 0.5}, "sources": [{"kind": "lap", "fromM": 500, "toM": 28500, "step": 150, "r": 240, "gain": 0.45}, {"kind": "ravens", "atM": 3800, "r": 1200, "gain": 0.5}, {"kind": "ravens", "atM": 14000, "r": 1200, "gain": 0.5}]},
+  "visitors": {"spots": [{"atM": 430, "side": 1, "lateralM": 5, "radiusM": 18, "count": 8}, {"atM": 3800, "side": -1, "lateralM": 8, "radiusM": 25, "count": 6}, {"atM": 3243, "side": -1, "lateralM": 8, "radiusM": 15, "count": 3}], "walking": 0.6},
+  "life": {"kit": "wildlife", "name": "Sierra wildlife", "ravens": 4, "eagles": 1, "deer": [{"atM": 2200, "radiusM": 260, "count": 4, "lateralM": 80}, {"atM": 9000, "radiusM": 300, "count": 5, "lateralM": 120}, {"atM": 17500, "radiusM": 300, "count": 4, "lateralM": 100}]},
   "title": "Hetch Hetchy · Round the Reservoir",
   "region": "sierra-nevada",
   "description": "Hetch Hetchy Reservoir in late spring (user, 30 Nov 2026): Hetch Hetchy Road's last stretch, O'Shaughnessy Dam, the north-shore trail past Tueeulala and Wapama Falls in full flow, then an invented shore path round the head of the reservoir and back along the roadless south shore — ridden in laps. Real landform and water (AWS Terrain Tiles), stylized materials and vegetation.",

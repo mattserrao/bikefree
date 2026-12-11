@@ -21,7 +21,8 @@ test('CNY and SKAN rules are the defaults; PGH pins the city preset (with the ot
   // SKAN pins what it drew before the profiles (no visual change): its lakefront rule, home classes and styles
   const skan = mapProfile(graph('skan'));
   assert.equal(skan.hideInWater, true); assert.equal(skan.classifyHomes, 'by-neighbours');
-  assert.equal(skan.buildingStyles[0].preset, 'pittsburgh-rowhouse');
+  // ([maps port, 11 Dec] the stale Pittsburgh styles dropped: graph-city's KIT_STYLES.skan always won; the profile default now)
+  assert.equal(skan.buildingStyles[0].preset, 'cny-suburban');
   assert.equal(mapProfile(graph('cny')).buildingStyles[0].preset, 'cny-suburban');
 });
 

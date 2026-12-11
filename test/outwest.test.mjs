@@ -54,7 +54,7 @@ test('Out West\'s eight rides each close and ride as presets: flat, rolling, cli
   }
   for (const t of ['flat', 'rolling', 'climb', 'gravel']) assert.ok(tags.has(t), t);
   const climb = json.presets.find((p) => p.id === 'ow-kolob-climb');
-  assert.ok(climb.climbM > 280, `the Kolob Terrace climb: ${climb.climbM} m`);   // (the warp cut part of the canyon climb: user, 26 Nov — "it can shrink")
+  assert.ok(climb.climbM > 280, `the Kanab Creek Canyon climb: ${climb.climbM} m`);   // (the warp cut part of the canyon climb: user, 26 Nov — "it can shrink")
   assert.ok(json.presets.some((p) => p.id === 'ow-tunnel-hoodoos'), 'the ride through the tunnel');
 });
 

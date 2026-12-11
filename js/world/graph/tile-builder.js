@@ -63,6 +63,11 @@ export class GraphTileBuilder {
     const R = new Mesher(true), P = new Mesher(), W = new Mesher(), P_ = P;
     const col = (k) => new THREE.Color(COLORS[k] || COLORS.residential);
     const side = col('side'), deckC = col('deck'), rail = col('rail'), under = col('under');
+    // ([maps port, 11 Dec] profile.vergeSlope — the upstate stills' "flat, uniformly lit lime-green band along the road edge":
+    //  the shoulder's slope and the embankment below it in a duller, earthier green than the mown verge, a little different
+    //  every few metres; none: the verge's colour, as before)
+    const vSlope = this.profile.vergeSlope ? new THREE.Color(this.profile.vergeSlope) : null, _vs = new THREE.Color();
+    const slopeC = (base, x, z) => (vSlope && base === verge ? _vs.copy(vSlope).lerp(verge, .35 * (((Math.sin(Math.floor(x / 6) * 12.9898 + Math.floor(z / 6) * 78.233) * 43758.5453) % 1 + 1) % 1)) : base);
     const verge = new THREE.Color(this.profile.verge), ashV = new THREE.Color('#3a3634'), moorV = new THREE.Color('#6b6448'), sandV = new THREE.Color('#c8b08a'), snowV = new THREE.Color('#e6ebf1'), mtnV = new THREE.Color(this.profile.snow?.verge || '#7a8150'), gravelC = new THREE.Color('#a59b84'), walkC = new THREE.Color('#b4afa4'), curbC = new THREE.Color('#c3beb3'), walkSide = new THREE.Color('#9d988e');
     for (const { e, a, b } of t.pieces) {
       if (due()) yield;
@@ -192,7 +197,7 @@ export class GraphTileBuilder {
             }
           } else {
           W.quad(out(p0, o0, 0, -0.01), out(p1, o1, 0, -0.01), out(p1, o1, band, -0.06), out(p0, o0, band, -0.06), path ? gravelC : gvl, !flip);
-          W.quad(out(p0, o0, band, -0.06), out(p1, o1, band, -0.06), out(p1, o1, 1.6, -0.9), out(p0, o0, 1.6, -0.9), gvl, !flip);
+          W.quad(out(p0, o0, band, -0.06), out(p1, o1, band, -0.06), out(p1, o1, 1.6, -0.9), out(p0, o0, 1.6, -0.9), slopeC(gvl, p0[0], p0[2]), !flip);
           }
           }
           }
@@ -213,9 +218,9 @@ export class GraphTileBuilder {
             const u0 = [shCode, x(1.6), c0.s, half], u1 = [shCode, x(1.6), c1.s, half], v0 = [shCode, x(da), c0.s, half], v1 = [shCode, x(db), c1.s, half];
             if (sgn > 0) R.quadX(ta, ia, ib, tb, verge, [v0, u0, u1, v1]);
             else R.quadX(ia, ta, tb, ib, verge, [u0, v0, v1, u1]);
-          } else W.quad(out(p0, o0, 1.6, -0.9), out(p1, o1, 1.6, -0.9), tb, ta, embC, !flip);
+          } else W.quad(out(p0, o0, 1.6, -0.9), out(p1, o1, 1.6, -0.9), tb, ta, slopeC(embC, p0[0], p0[2]), !flip);
 
-          W.quad(ta, tb, [tb[0], Math.min(tb[1], gb) - 1.5, tb[2]], [ta[0], Math.min(ta[1], ga) - 1.5, ta[2]], embC, flip);
+          W.quad(ta, tb, [tb[0], Math.min(tb[1], gb) - 1.5, tb[2]], [ta[0], Math.min(ta[1], ga) - 1.5, ta[2]], slopeC(embC, p0[0], p0[2]), flip);
           }
           W.wall(p0, p1, -0.6, -0.01, side, flip);
         }

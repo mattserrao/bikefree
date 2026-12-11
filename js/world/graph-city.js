@@ -174,6 +174,7 @@ export class GraphCity {
     this.landmarkClear = this._landmarkClear();
     this._deckGrid = this._deckIndex();
     host.buildings = this.buildings; host.buildingChunks = new Map(); host.buildingGrid = new Map();
+    host.kindColors = world.profile?.kindColors || null;   // ([maps port, 11 Dec] a map's own wall colours by footprint kind: toolbox/city/city.js)
     // a footprint reaching into a way's carriageway (at its level) isn't drawn
     host._onRoute = (b) => {
       const ring = b.ring;
@@ -340,6 +341,18 @@ export class GraphCity {
         if (n >= 13) b.kind = 23;
       }
     }
+    // ([maps port, 11 Dec] profile.farmBarns { barn, shed, freestall } (m²): SKAN's barns (13) and sheds (14) drawn as CNY's
+    //  farm buildings (toolbox/city/cny-farms.js: red boards, gambrels, silos) — a barn of `barn` m² or more, a long one of
+    //  `freestall` m² a free-stall barn, a shed of `shed` m² or more; smaller ones stay the kit's)
+    const FB = this.profile.farmBarns;
+    if (FB) for (const b of mine) {
+      if ((b.kind !== 13 && b.kind !== 14) || b.hidden) continue;
+      let a = 0; const R = b.ring; for (let i = 0; i < R.length; i++) { const p = R[i], q = R[(i + 1) % R.length]; a += p.x * q.z - q.x * p.z; }
+      a = Math.abs(a) / 2;
+      const long = Math.max(b.bb[1] - b.bb[0], b.bb[3] - b.bb[2]), short = Math.max(1, Math.min(b.bb[1] - b.bb[0], b.bb[3] - b.bb[2]));
+      const code = b.kind === 13 ? (a >= (FB.freestall ?? 1e9) && long / short > 2.2 ? 22 : a >= (FB.barn ?? 1e9) ? 21 : 0) : a >= (FB.shed ?? 1e9) ? 24 : 0;
+      if (code) { b.kind = code; b.ownModel = 'farm'; }
+    }
     // Kanab (classifyHomes 'town-core', user 26 Nov): about a third of the houses within the old town's blocks are the
     // pioneer brick and sandstone houses (village-house); every building capped at the map's height (three storeys at
     // most, the shops one or two — the defaults gave 15 m rows and a 25 m "tower"); the commercial blocks on the town's streets get false fronts
@@ -357,6 +370,19 @@ export class GraphCity {
     if (this.profile.shellCap?.length) {
       const boxes = this.profile.shellCap.map((q) => { const a = this.world.proj.toLocal(q.box[0], q.box[1]), c = this.world.proj.toLocal(q.box[2], q.box[3]); return { x0: Math.min(a.x, c.x), x1: Math.max(a.x, c.x), z0: Math.min(a.z, c.z), z1: Math.max(a.z, c.z), h: q.maxH }; });
       for (const b of mine) for (const q of boxes) if (b.cx >= q.x0 && b.cx <= q.x1 && b.cz >= q.z0 && b.cz <= q.z1 && b.h > q.h) b.h = q.h;
+    }
+    // [maps port, 11 Dec] profile.parkFrontStone: m — NYC's review ("the park-facing row is a blue glass curtain-wall slab
+    //  … CPW and Fifth are almost entirely pre-war masonry"): an unnamed glass shell (kind 5) within this far of the park's
+    //  outline is a masonry tower (kind 4) instead; the named towers keep their own look
+    const PF = this.profile.parkFrontStone, PO = PF && this.heroes.json?.park?.outline;
+    if (PO) {
+      const ring = this._parkRing ||= PO.map(([la, lo]) => this.world.proj.toLocal(la, lo));
+      for (const b of mine) {
+        if (b.kind !== 5 || b.name) continue;
+        let d = Infinity;
+        for (let i = 0; i < ring.length; i++) { const a = ring[i], c = ring[(i + 1) % ring.length], dx = c.x - a.x, dz = c.z - a.z, t = Math.max(0, Math.min(1, ((b.cx - a.x) * dx + (b.cz - a.z) * dz) / (dx * dx + dz * dz || 1))); d = Math.min(d, Math.hypot(a.x + dx * t - b.cx, a.z + dz * t - b.cz)); }
+        if (d < PF) b.kind = 4;
+      }
     }
     // the homes' plan: rowhouses and houses (the kit's), the rest as neighbours
     const kinds = MAP_KINDS, homes = [], neighbours = [];   // [blocks] the building engine's codes   // (13, 14: a rural map's barns and sheds, SKAN; 20, 23: CNY's farmhouses and village houses)
@@ -453,6 +479,39 @@ export class GraphCity {
   }
   urban(x, z) { const c = this.landAt(x, z); return c === LAND.paved || c === LAND.yards || c === LAND.building || c === LAND.plaza; }
   inWater(x, z) { const w = this.world; return w._groundH(x, z) < w.poolAt(x, z) + 0.3; }
+  /**
+   * [maps port, 11 Dec] profile.lakeViews { every, width, reach } (SKAN's review: the Lake Loop's west shore "a tunnel of
+   * trees with no water in sight"): along the roads with water within `reach` m on one side, a window `width` m wide every
+   * `every` m — no tree between the road and the water there. Planned once from the graph and the land cover.
+   */
+  _inLakeView(x, z) {
+    if (!this._lakeViewGrid) {
+      const o = { every: 420, width: 70, reach: 170, ...this.profile.lakeViews }, G = new Map(), C = 50;
+      for (const e of this.world.G.edges) {
+        if (!ROADS.has(e.kind) || e.kind === 'alley' || !e.x) continue;
+        let acc = 0;
+        for (let i = 0; i < e.n; i++) {
+          const dx = e.x[i + 1] - e.x[i], dz = e.z[i + 1] - e.z[i], L = Math.hypot(dx, dz) || 1;
+          acc += L;
+          if ((acc + hash(e.x[0] * .013 + e.z[0] * .007) * o.every) % o.every > o.width) continue;
+          for (const sg of [1, -1]) {
+            const nx = -dz / L * sg, nz = dx / L * sg;
+            let wet = 0; for (let d = 30; d <= o.reach && !wet; d += 20) if (this.landAt(e.x[i] + nx * d, e.z[i] + nz * d) === LAND.water) wet = d;
+            if (!wet) continue;
+            // the corridor from the road out to the water: its cells
+            for (let d = 0; d <= wet; d += 10) for (const t of [-.5, 0, .5]) {
+              const px = e.x[i] + nx * d + dx * t, pz = e.z[i] + nz * d + dz * t, k = `${Math.floor(px / C)},${Math.floor(pz / C)}`;
+              (G.get(k) || G.set(k, []).get(k)).push([e.x[i], e.z[i], nx, nz, dx / L, dz / L, wet]);
+            }
+          }
+        }
+      }
+      this._lakeViewGrid = G;
+    }
+    const L = this._lakeViewGrid.get(`${Math.floor(x / 50)},${Math.floor(z / 50)}`);
+    if (L) for (const [ax, az, nx, nz, tx, tz, wet] of L) { const u = (x - ax) * nx + (z - az) * nz, v = (x - ax) * tx + (z - az) * tz; if (u > -2 && u < wet + 5 && Math.abs(v) < 8) return true; }
+    return false;
+  }
   /** Water or wet ground here: a pond or lake, the canal, a creek's line, a marsh (the atmosphere effect's mist). */
   waterNear(x, z) { const c = this.landAt(x, z); return c === LAND.water || c === LAND.wetland || canalAt(x, z, 0) || this.inWater(x, z); }
 
@@ -570,7 +629,7 @@ export class GraphCity {
 
     // the street kit's facade dressing (shop fronts, signs, awnings, cornices, belt courses, sills)
     this.glassNight = { value: 0 };   // (the shop glass: lit, not floodlit; follows the night in tick; the signs: the windows' night)
-    this.facades = makeFacadeDresser(this.host.windowNight || night, { glassNight: this.glassNight,
+    this.facades = makeFacadeDresser(this.host.windowNight || night, { glassNight: this.glassNight, labels: this.world.profile?.shopLabels || null,   // ([maps port] SKAN: the village's painted signs)
       lampNear: (x, z, r) => { const a = this._lampPts; if (a) for (let k = 0; k < a.length; k += 2) if (Math.hypot(a[k] - x, a[k + 1] - z) < r) return true; return false; } });
     // the city's street lamp: pole, arm, head (its lens lit at night)
     const P = new MeshBuilder();
@@ -829,6 +888,7 @@ export class GraphCity {
     };
     const tree = (x, z, role, seed, age = null, extra = null) => {
       if (nearCf(x, z) || !offPaving(x, z, role)) return false;
+      if (this.profile.lakeViews && role !== 'osm' && this._inLakeView(x, z)) return false;   // [maps port] (profile.lakeViews)
       const r1 = hash(seed * 7.13 + 1), r2 = hash(seed * 3.71 + 2), r3 = hash(seed * 9.17 + 3), r4 = hash(seed * 1.93 + 4);
       // ~6% dead (user, 23 Nov): snags in the woods, wet ground, hedgerows and pastures, a few by the road; none in yards or on streets
       const dead = role !== 'yard' && role !== 'street' && role !== 'osm' && (kit.snag || kit.deadpj) && hash(seed * 5.37 + 9) < (this.desert ? .04 : .06);
@@ -1660,7 +1720,7 @@ export class GraphCity {
       if (due()) yield;
       // (a kit building is dressed by the kit, except a village shop row's: its awnings, signs and sidewalk furniture)
       if (b.hidden || b.onRoute || b.hero || b.kind === 12 || (this.kit.plans.has(b.k) && !(this.world.villageStreets && b.shopRow))) continue;
-      const style = b.kind === 2 ? (b.h < 22 ? 'victorian' : 'masonry') : b.kind === 0 ? (b.shopRow ? this.world.shopStyle || 'victorian' : 'rowhouse') : b.kind === 4 ? 'tower' : b.kind === 5 ? 'glass' : b.kind === 7 || b.kind === 11 ? 'masonry' : null;
+      const style = b.kind === 2 ? (this.world.profile?.shopLabels === 'village' && b.h < 16 ? this.world.shopStyle || 'village' : b.h < 22 ? 'victorian' : 'masonry') : b.kind === 0 ? (b.shopRow ? this.world.shopStyle || 'victorian' : 'rowhouse') : b.kind === 4 ? 'tower' : b.kind === 5 ? 'glass' : b.kind === 7 || b.kind === 11 ? 'masonry' : null;
       if (!style || b.h < 4) continue;
       let ring = b.ring, area = 0;
       for (let i = 0; i < ring.length; i++) { const a = ring[i], c = ring[(i + 1) % ring.length]; area += a.x * c.z - c.x * a.z; }
@@ -1670,6 +1730,13 @@ export class GraphCity {
       const y1 = b.h < 20 ? Math.max(ground + b.h, top + b.h * 0.7) : ground + b.h;
       const fronts = this._frontsOf(b, ring, ground, style === 'rowhouse');
       if (fronts.length && (this.facades.dress(C, b, fronts, ground, y1, style) || style !== 'rowhouse')) n++;
+      // ([maps port, 11 Dec] SKAN's review: "the shop fronts stand on grass rather than a sidewalk") a village core's shop set
+      // back from its street: the sidewalk carried on up to its door, a slab over the gap between the walk and the front
+      if (b.shop && b.shopRow) for (const f of fronts) {
+        const r = this.roadNear(f.mx + f.nx * 3, f.mz + f.nz * 3, 12); if (!r || f.base == null) continue;
+        const gap = Math.hypot(f.mx - r.px, f.mz - r.pz) - r.half - (f.walk || 0);
+        if (gap > .4 && gap < 10) C.mid.color('#b9b5ab').band(f.a.x, f.a.z, f.c.x, f.c.z, f.nx, f.nz, gap + .35, f.base - .45, .48);
+      }
       // a village main street's sidewalk furniture along the shop fronts (the "village" effect: toolbox/city/village-street.js)
       if (this.world.villageStreets && b.shopRow && t.kitM) furniture += villageFurniture(t.kitM, fronts, 0, b.k, { ...this.world.villageStreets, spots: t.spots });
       // a few people talking in twos and threes on the shop fronts' sidewalks

@@ -10,6 +10,9 @@
 //     "debris":  [{ "fromM": 30000, "toM": 56500, "density": 0.7 }],       // fallen rock below the road cuts
 //     "reachM": 1300
 //   }
+//   markers.climbs: [{ "name": "Col du Noyer", "fromM": 17000, "toM": 24900 }]   ([maps port, 11 Dec]) the cyclists' bornes
+//     on a col: every km down from the top, the col's name on a yellow head, the km to the summit, the next km's average
+//     gradient and the altitude (as Long Valley's climb bornes); the plain road bornes kept off those kilometres
 import * as THREE from '../../../../vendor/three.js';
 import { MeshBuilder } from '../core/mesh-builder.js';
 import { randomSequence } from '../core/random.js';
@@ -72,6 +75,27 @@ function frenchAtlas() {
   return t;
 }
 
+/** [maps port] The cyclists' climb bornes' faces (lines: name, to the top, gradient, altitude), 8 to a row of 128 px cells. */
+function climbAtlas(faces) {
+  const C = 128, rows = Math.max(1, Math.ceil(faces.length / 8)), c = document.createElement('canvas'); c.width = C * 8; c.height = C * rows;
+  const g = c.getContext('2d');
+  const fit = (t, size, w, wt = 'bold') => { g.font = `${wt} ${size}px sans-serif`; while (g.measureText(t).width > w && size > 8) g.font = `${wt} ${--size}px sans-serif`; };
+  faces.forEach((L, k) => {
+    const x = (k % 8) * C, y = Math.floor(k / 8) * C;
+    g.save(); g.translate(x, y); g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillStyle = '#f4f1ea'; g.fillRect(0, 0, C, C);
+    g.fillStyle = '#e3b21f'; g.fillRect(0, 0, C, 40);
+    g.fillStyle = '#1d1d1f'; fit(L[0], 17, C - 10); g.fillText(L[0], C / 2, 20);
+    fit(L[1], 15, C - 12, '600'); g.fillText(L[1], C / 2, 54);
+    g.fillStyle = '#b0261e'; fit(L[2], 18, C - 10); g.fillText(L[2], C / 2, 80);
+    g.fillStyle = '#1d1d1f'; fit(L[3], 16, C - 10); g.fillText(L[3], C / 2, 106);
+    g.strokeStyle = '#2a2a2a'; g.lineWidth = 3; g.strokeRect(1.5, 1.5, C - 3, C - 3);
+    g.restore();
+  });
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  return { tex: t, rows };
+}
+
 /** Numbers 0–63 in one texture: white on park brown. */
 function numberAtlas() {
   const S = 64, c = document.createElement('canvas'); c.width = c.height = S * 8;
@@ -111,12 +135,25 @@ export class Verge {
       list.push(m.compose(V(w.x, y, w.z), q, V(scale, scale, scale)).clone());
       return { p, w, y };
     };
+    // [maps port, 11 Dec] the cyclists' bornes up the cols (markers.climbs): every km down from each summit
+    const climbSpots = [];
+    for (const c of config.markers?.climbs || []) {
+      const top = Math.min(c.toM, this.oneWay - 1);
+      for (let n = 1; top - n * 1000 >= (c.fromM ?? 0) - 1; n++) {
+        const s = top - n * 1000;
+        if (s < 0 || bridge(s)) continue;
+        const p = F(s), q = F(s + 1000), g = (q.y - p.y) / 10;
+        const fmt = (v) => v.toFixed(1).replace('.', ',');
+        climbSpots.push({ s, lines: [c.name.toUpperCase(), `Sommet à ${n} km`, `Pente ${fmt(Math.max(0, g))} %`, `Altitude ${Math.round(p.y)} m`] });
+      }
+    }
+    if (climbSpots.length) this._climbBornes(climbSpots, F, at, bridge);
     // mile (or kilometre) markers, on the uphill side, facing the outbound rider
     if (config.markers) {
       const unit = config.markers.units === 'km' ? 1000 : 1609.344;
       for (let k = 1; k * unit < this.oneWay - 20 && k < (fr ? 128 : 64); k++) {
         const s = k * unit;
-        if (bridge(s) || config.skip?.(s)) continue;
+        if (bridge(s) || config.skip?.(s) || climbSpots.some((c) => Math.abs(c.s - s) < 150)) continue;
         // French bornes stand on the right, the plate facing the oncoming traffic
         const side = config.markers.side ?? (fr ? 1 : uphill(F(s))), off = ROAD_HALF + .9;
         const { p, w, y, skipped } = place(lists.markers, s, side, off);
@@ -186,6 +223,26 @@ export class Verge {
   }
 
   _own(x) { this.disposables.push(x); return x; }
+
+  /** [maps port] The climb bornes: a taller white post with a yellow head, its printed face toward the riders coming up. */
+  _climbBornes(spots, F, at, bridge) {
+    const atlas = climbAtlas(spots.map((c) => c.lines)), M = new MeshBuilder(), Fm = new MeshBuilder();
+    spots.forEach((c, k) => {
+      const p = F(c.s), off = ROAD_HALF + 1.1, w = at(p, 1, off), y = this.L.heightAt(w.x, w.z);
+      if (this.L.onRoadAt?.(w.x, w.z)) return;
+      const yaw = Math.atan2(-p.fx, -p.fz), ca = Math.cos(yaw), sa = Math.sin(yaw), P = (lx, ly, lz) => V(w.x + lx * ca + lz * sa, y + ly, w.z - lx * sa + lz * ca);
+      M.color('#f1efe8'); M.box(w.x, y - .3, w.z, .52, 1.32, .26, yaw);
+      M.color('#e3b21f'); M.box(w.x, y + 1.02, w.z, .53, .2, .27, yaw);
+      const col = k % 8, row = Math.floor(k / 8), u0 = col / 8, u1 = u0 + 1 / 8, v1 = 1 - row / atlas.rows, v0 = 1 - (row + 1) / atlas.rows;
+      Fm.quad(P(-.23, .5, .132), P(.23, .5, .132), P(.23, .96, .132), P(-.23, .96, .132), [u0 + .002, v0 + .002, u1 - .002, v0 + .002, u1 - .002, v1 - .002, u0 + .002, v1 - .002]);
+    });
+    if (!M.i.length) { atlas.tex.dispose(); return; }
+    const body = new THREE.Mesh(this._own(M.geometry()), this.material); body.name = 'Climb bornes'; body.castShadow = body.receiveShadow = true;
+    const face = new THREE.Mesh(this._own(Fm.geometry()), this._own(new THREE.MeshStandardMaterial({ map: this._own(atlas.tex), roughness: .7 }))); face.name = 'Climb borne faces';
+    this.group.add(body, face);
+    // (always drawn: two small meshes for the whole stage — not culled with the instanced stretches)
+    this.climbBornes = spots.length;
+  }
 
   /** One instanced mesh per ~1.5 km stretch (per-instance attributes added by `extra(geometry, ids)`). */
   _build(geometry, material, list, name, shadow, extra = null) {

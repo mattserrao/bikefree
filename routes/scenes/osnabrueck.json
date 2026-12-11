@@ -1,6 +1,7 @@
 {
   "format": "bikefree-scene-1",
   "style": "stylized",
+  "sound": {"note": "the Dom's and St. Marien's bells, St. Katharinen, the start/finish crowd and its loudspeaker (auto from eventDay), the Hase, a train through the Hauptbahnhof, ducks at the Rubbenbruchsee", "base": {"town": 0.3}, "sources": [{"kind": "bell", "at": [52.2775704, 8.0442612], "f": 196, "gain": 1}, {"kind": "bell", "at": [52.2776679, 8.0417606], "f": 262, "gain": 0.9}, {"kind": "bell", "at": [52.2732056, 8.042836], "f": 330, "gain": 0.8}, {"kind": "bell", "at": [52.278707, 8.099624], "f": 349, "gain": 0.7}, {"kind": "train", "at": [52.2726259, 8.0604941], "r": 800, "gain": 1}, {"kind": "lap", "line": [[52.2675, 8.0575], [52.2705, 8.0545], [52.2732, 8.0525], [52.276, 8.049], [52.279, 8.0465], [52.283, 8.042], [52.288, 8.037]], "step": 60, "r": 90, "gain": 0.5}, {"kind": "ducks", "at": [52.2875, 7.9885], "r": 300, "gain": 0.8}, {"kind": "lap", "at": [52.2875, 7.9885], "r": 260, "gain": 0.5}, {"kind": "birds", "at": [52.2708909, 8.0441745], "r": 250, "gain": 0.8}, {"kind": "birds", "at": [52.2817, 8.016], "r": 500, "gain": 0.8}]},
   "title": "Osnabrück",
   "region": "Osnabrück, Germany",
   "description": "Osnabrück on event day: the roads closed for a ride from Rubbenbruchsee through the Westerberg, the Altstadt — Heger Tor, the Marktplatz, the Dom, St. Katharinen, the Schloss — and Schinkel to the Felix Schoeller works, and back. A golden autumn afternoon.",

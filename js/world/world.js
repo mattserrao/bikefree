@@ -838,7 +838,7 @@ export class World {
     if (this.terrain.tick) {
       const turn = this.route.turnS || total, back = this.route.turnS && this.s > turn;
       const mirror = this.route.mirrorM ?? total;   // (a lollipop lap's way back maps onto its stick: js/routes.js)
-      const rider = { x: riderPos.x, z: riderPos.z, out: back ? mirror - this.s : this.s, dir: back ? -1 : 1, speed: src.speed };
+      const rider = { x: riderPos.x, z: riderPos.z, out: back ? mirror - this.s : this.s, dir: back ? -1 : 1, speed: src.speed, paused: !!src.paused };   // (paused: the scene's sounds go quiet)
       // [network] a U-turn ahead on the path, in the same frame (out metres): oncoming traffic doesn't pass you just before it
       const U = this.path?.uturnAhead?.(this.p);
       if (U != null) { const w = this.path.worldAt(Math.max(0, U - 1), this.area?.id ?? null); if (w.area === (this.area?.id ?? w.area)) rider.uturn = w.s > turn ? mirror - w.s : w.s; }
