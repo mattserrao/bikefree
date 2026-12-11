@@ -71,7 +71,7 @@ function renderPreview() {
     chart.classList.add('pickable');
     const at = routeAt(r, startM);
     $('pvHint').hidden = false;
-    $('pvHint').textContent = `Drag on the profile to move the start · starting ${fmtDist(cp.st.offsetM, 1)} ${distUnit()} in at ${fmtElev(at.ele).toLocaleString()} ${elevUnit()}`;
+    $('pvHint').textContent = `Start ${fmtDist(cp.st.offsetM, 1)} ${distUnit()} in · drag the profile to move it`;   // ([menu review] shorter)
   } else if (chosen === 'workout' && previewWorkout) {
     renderShots(null);
     $('planOpen').hidden = true;

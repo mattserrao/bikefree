@@ -55,7 +55,7 @@ function renderStart() {
   if (note.dataset.kind !== kind) {
     note.dataset.kind = kind;
     note.innerHTML = kind === 'ride' ? 'Ride in progress · <span id="startNoteRide"></span> · <button type="button" class="link" id="finishFromMenu">Finish ride</button>'
-      : kind === 'ready' ? 'Recording starts when you pedal.' : '<button type="button" class="link" id="pairFromMenu">Pair your trainer</button> · no bike handy? Turn on <b>Demo</b> in the top right.';
+      : kind === 'ready' ? 'Recording starts when you pedal.' : '<button type="button" class="link" id="pairFromMenu">Pair your trainer</button> or try <b>Demo</b>';
   }
   if (kind === 'ride') {
     const text = `${fmtTime(session.movingS)} · ${fmtDist(session.distanceM)} ${distUnit()}`, el = $('startNoteRide');

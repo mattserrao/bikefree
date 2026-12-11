@@ -150,6 +150,27 @@ function renderCity() {
   renderCityShots(sel ? sel.routeId : null);
   renderCityMap();
 }
+// [menu review, 11 Dec] a map's painted aerial picture under its lines (routes/places/<id>-map.json + .webp:
+// tools/longvalley/map_image.py), where it has one; loaded once, the map drawn again when it's in
+const BACKDROP_MAPS = ['longvalley'];
+const backdrops = new Map();
+function backdropOf(card) {
+  const id = /^builtin-graph-(.+)$/.exec(card?.baseId || '')?.[1];
+  if (!id || !BACKDROP_MAPS.includes(id)) return null;
+  if (!backdrops.has(id)) {
+    const b = { img: null, box: null };
+    backdrops.set(id, b);
+    fetch(`routes/places/${id}-map.json`).then((r) => (r.ok ? r.json() : null)).then((j) => {
+      if (!j?.box) return;
+      const img = new Image(); img.decoding = 'async';
+      img.onload = () => { b.img = img; b.box = j.box; if (cityCard() === card || city.inline) renderCityMap(); };
+      img.src = j.image;
+    }).catch(() => {});
+  }
+  const b = backdrops.get(id); return b.img ? b : null;
+}
+/** A picture's box [w, s, e, n] as a frame line: it sizes the view (the whole picture shown), not drawn. */
+const backdropFrame = ([bw, bs, be, bn]) => ({ id: '_frame', frame: true, lat: [bs, bn], lon: [bw, be] });
 function renderCityMap() {
   const card = cityCard(), d = card && cityMapData(card);
   if (!d) return;
@@ -160,17 +181,22 @@ function renderCityMap() {
   $('cityLm').hidden = !d.landmarks.length;
   $('cityLm').setAttribute('aria-pressed', String(showLm));
   $('cityLm').title = showLm ? 'Hide the landmarks' : 'Show the landmarks';
-  city.lines = drawCityMap($('cityMap'), { lines: d.lines, rivers: d.rivers, waterAreas: d.waterAreas, labels: d.labels.filter((lb) => !(lb.rank > 1) || $('cityMap').clientWidth >= 520 || (city.view?.k || 1) >= 1.5),   // (no junction dots: the roads alone)
+  // (on a picture: the view framed on the whole picture, the canvas its shape — css/style.css .has-picture)
+  const bd = backdropOf(card);
+  $('cityMap').classList.toggle('has-picture', !!bd);
+  const lines = bd ? [...d.lines, backdropFrame(bd.box)] : d.lines;
+  city.lines = drawCityMap($('cityMap'), { lines, rivers: d.rivers, waterAreas: d.waterAreas, labels: d.labels.filter((lb) => !(lb.rank > 1) || $('cityMap').clientWidth >= 520 || (city.view?.k || 1) >= 1.5),   // (no junction dots: the roads alone)
     landmarks: showLm ? d.landmarks : null, landmarkRank: landmarkRank(city.view?.k || 1, $('cityMap').clientWidth < 520),
     lit: city.goal === 'all' ? null : lit, route: city.sel ? d.paths.get(city.sel) : null, marked: city.seg, focus: city.focus,
-    project: (lines, w, h, pad) => zoomProjection(fitProjection(lines, w, h, pad), w, h, city.view) });
+    project: (ls, w, h, pad) => zoomProjection(fitProjection(bd ? [backdropFrame(bd.box)] : ls, w, h, bd ? 0 : pad), w, h, city.view), backdrop: bd });
   const zoomed = (city.view?.k || 1) > 1;
   $('cityMap').classList.toggle('zoomed', zoomed);
   $('cityFit').hidden = !zoomed;
   $('cityMap').lines = city.lines;   // (tools/snap_city.mjs taps a line by these)
   const sel = card.routes.find((x) => x.id === city.sel), fe = city.focus && d.net.edges.get(city.focus);
   $('cityMap').setAttribute('aria-label', `Map of ${card.name}${sel ? `, ${shortName(sel.name)} highlighted` : ''}${showLm && d.landmarks.length ? `, with ${d.landmarks.length} landmarks` : ''}. Arrow keys pick a segment, Enter lists the routes that ride it.`);
-  $('cityMapHint').textContent = city.hint || (fe ? `${fe.name} · Enter to see its routes` : 'Tap a line to see the routes that ride it');
+  $('cityMapHint').textContent = city.hint || (fe ? `${fe.name} · Enter to see its routes` : '');   // ([menu review] no standing how-to line: the lines are plainly tappable)
+  $('cityMapHint').hidden = !$('cityMapHint').textContent;
 }
 function citySelect(id, { scroll = true, fromMap = false, focusRide = false } = {}) {
   city.sel = id;
@@ -279,7 +305,7 @@ $('cityMap').addEventListener('pointermove', (e) => {
   const id = j >= 0 ? city.lines[j].id : null;
   if (id === city.hover) return;
   city.hover = id;
-  if (!id) { $('cityMapHint').textContent = city.hint || 'Tap a line to see the routes that ride it'; return; }
+  if (!id) { $('cityMapHint').textContent = city.hint || ''; $('cityMapHint').hidden = !$('cityMapHint').textContent; return; }
   const { byGoal } = cityShown(card);
   const n = (d.index.get(id) || []).filter((r) => byGoal.some((it) => it.id === r)).length;
   $('cityMapHint').textContent = `${d.net.edges.get(id)?.name || 'This segment'} · ${n ? `${n === 1 ? '1 route rides' : `${n} routes ride`} it — click to list them` : 'no route rides it — Free ride or Plan your own can'}`;

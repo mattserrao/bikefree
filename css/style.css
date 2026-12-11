@@ -908,6 +908,7 @@ fieldset.account legend { font-size: 13px; color: var(--muted); padding: 0 4px; 
 .pm-title span { font-size: 13.5px; }
 .pm-view { display: grid; gap: 6px; }
 .pm-place canvas.city-map { aspect-ratio: 16 / 10; max-height: 62vh; background: var(--surface); }
+.pm-place canvas.city-map.has-picture, canvas.city-map.has-picture { aspect-ratio: 1.22; max-height: none; background: #24577f; }   /* [menu review] a map's painted picture: the canvas its shape */
 canvas.pm-trace { width: 100%; aspect-ratio: 16 / 10; display: block; border-radius: 12px; background: var(--surface); }
 .pm-hero img, .pv-hero img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; display: block; border-radius: 12px; background: var(--inset); }
 .place-routes { display: grid; gap: 12px; }

@@ -392,21 +392,25 @@ export function drawNetworkMinimap(canvas, ride, p, { mode = 'course', pacerPos 
  * (PLAN 7.9: a marker each, a label up to landmarkRank as a leader-line callout where it fits, 7.9b; null: none; never on a thumbnail). Returns the
  * lines in CSS px ({ id, pts }) for hit testing (js/city-routes.js nearestLine), with .landmarks: the markers placed.
  */
-export function drawCityMap(canvas, { lines, rivers = [], waterAreas = null, labels = [], nodes = [], lit = null, route = null, marked = null, focus = null, thumb = false, landmarks = null, landmarkRank = 3, project }) {
+export function drawCityMap(canvas, { lines, rivers = [], waterAreas = null, labels = [], nodes = [], lit = null, route = null, marked = null, focus = null, thumb = false, landmarks = null, landmarkRank = 3, project, backdrop = null }) {
   const { ctx, w, h } = setup(canvas);
   if (!lines?.length || !w) return [];
   const small = !thumb && w < 520, k = small ? 0.7 : 1;   // a phone: thinner lines, smaller dots
   const { X, Y, scale } = project(lines, w, h, thumb ? 8 : small ? 12 : 26);
   const light = document.documentElement.dataset.theme === 'light';
-  const accent = tok('--accent', '#7aa9f5'), ink = tok('--ink', '#ece9e1'), muted = tok('--muted', '#a8a69d'), faint = tok('--faint', '#62615c');
-  const bg = tok('--inset', '#20201f'), water = tok('--map-water', light ? '#cfe0ea' : '#24343b');
+  // ([menu review, 11 Dec] backdrop: a map's painted aerial picture — Long Valley's, tools/longvalley/map_image.py —
+  //  laid under the lines by its box [west, south, east, north]; the roads then white, the labels white on a dark halo)
+  const onImg = !!(backdrop?.img?.complete && backdrop.img.naturalWidth);
+  if (onImg) { const [bw, bs, be, bn] = backdrop.box; ctx.drawImage(backdrop.img, X(bw), Y(bn), X(be) - X(bw), Y(bs) - Y(bn)); }
+  const accent = onImg ? '#ff6a2b' : tok('--accent', '#7aa9f5'), ink = onImg ? '#ffffff' : tok('--ink', '#ece9e1'), muted = onImg ? '#f4f1ea' : tok('--muted', '#a8a69d'), faint = onImg ? '#ffffff' : tok('--faint', '#62615c');
+  const bg = onImg ? 'rgba(24,28,22,.78)' : tok('--inset', '#20201f'), water = tok('--map-water', light ? '#cfe0ea' : '#24343b');
   const stroke = (pts, color, width, dash = null) => {
     ctx.strokeStyle = color; ctx.lineWidth = width; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.setLineDash(dash || []);
     ctx.beginPath(); pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.stroke(); ctx.setLineDash([]);
   };
   // rivers: the baked outline when the city has one (F101: its banks and islands, filled even-odd), else the scenes'
   // river lines as wide as they are (a few px at least); under everything
-  if (waterAreas?.length) {
+  if (onImg) { /* (the picture has its own water) */ } else if (waterAreas?.length) {
     ctx.fillStyle = water;
     for (const wa of waterAreas) {
       ctx.beginPath();
@@ -443,8 +447,8 @@ export function drawCityMap(canvas, { lines, rivers = [], waterAreas = null, lab
       for (const L of out) if (!L.frame && L.minor === minor) L.pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
       ctx.stroke(); ctx.globalAlpha = 1;
     };
-    tier(true, 1 * k, 0.5);
-    tier(false, 1.5 * k, 0.8);
+    tier(true, 1 * k, onImg ? .35 : 0.5);
+    tier(false, 1.5 * k, onImg ? .6 : 0.8);
   }
   // landmarks (PLAN 7.9): a dot in its kind's colour, ringed (the T's stations: a square), under the map's labels;
   // their own short labels where they fit, over the network, under the route's highlight (taps go to the lines
@@ -519,7 +523,7 @@ export function drawCityMap(canvas, { lines, rivers = [], waterAreas = null, lab
   }
   // the selected route, bold, an arrow on each step
   const steps = (route || []).map((k) => { const m = /^(.+)([+-])$/.exec(k); const L = m && byId.get(m[1]); return L && (m[2] === '+' ? L.pts : [...L.pts].reverse()); }).filter(Boolean);
-  for (const pts of steps) stroke(pts, light ? 'rgba(255,255,255,.85)' : 'rgba(0,0,0,.45)', thumb ? 5 : 9 * k);
+  for (const pts of steps) stroke(pts, onImg ? 'rgba(255,255,255,.95)' : light ? 'rgba(255,255,255,.85)' : 'rgba(0,0,0,.45)', thumb ? 5 : 9 * k);
   for (const pts of steps) stroke(pts, accent, thumb ? 3 : 5 * k);
   if (!thumb) for (const pts of steps) {
     if (pts.length < 3) continue;

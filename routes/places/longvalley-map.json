@@ -1,0 +1,10 @@
+{
+ "format": "bikefree-map-image-1",
+ "image": "routes/places/longvalley-map.webp",
+ "box": [
+  -3.533286,
+  44.265467,
+  -3.332852,
+  44.383551
+ ]
+}
