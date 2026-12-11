@@ -977,3 +977,6 @@ canvas.pm-trace { width: 100%; aspect-ratio: 16 / 10; display: block; border-rad
 .kom-banner.soon { opacity: .92; }
 .kom-banner.left { opacity: .85; }
 .kom-tally { font-size: 11px; color: var(--muted); }
+/* [map picture] each route's small crop of the map, at the row's start */
+.cr-thumb { width: 64px; height: 40px; flex: none; border-radius: 7px; margin: -4px 10px -4px -4px; background: #9fd062; }
+.city-row-btn:has(.cr-thumb) .cr-name { margin-right: auto; }

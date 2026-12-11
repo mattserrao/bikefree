@@ -135,10 +135,13 @@ function renderCity() {
     return r ? `${fmtDist(r.lapM, 1)} ${distUnit()} · ${fmtElev(r.lapClimbM).toLocaleString()} ${elevUnit()}`
       : it.lengthM ? `${fmtDist(it.lengthM, 1)} ${distUnit()} · ${fmtElev(it.climbM || 0).toLocaleString()} ${elevUnit()}` : '';   // ([menu-map] the preset's own numbers before it loads)
   };
+  // ([map picture, 11 Dec, owner: the picture on "Route cards"] each route a small crop of the map's picture with its line)
+  const cropsOn = !!(backdropOf(card) && graphCityOf(card.baseId)?.thumb);
   const rowHtml = (it) => {
     const r = routeCache.get(it.id), on = it.id === city.sel, tags = goalTags(it);
     const mine = it.custom ? '<span class="yours">yours</span>' : '';
-    const row = `<button type="button" class="city-row-btn" data-id="${escapeHtml(it.id)}" aria-pressed="${on}"><span class="cr-name">${escapeHtml(shortName(it.name))}${mine}</span><span class="cr-facts">${facts(it)}</span></button>`;
+    const crop = cropsOn ? `<canvas class="cr-thumb" data-crop="${escapeHtml(it.id)}" aria-hidden="true"></canvas>` : '';
+    const row = `<button type="button" class="city-row-btn" data-id="${escapeHtml(it.id)}" aria-pressed="${on}">${crop}<span class="cr-name">${escapeHtml(shortName(it.name))}${mine}</span><span class="cr-facts">${facts(it)}</span></button>`;
     if (!on) return `<li class="city-row">${row}</li>`;
     const kind = r ? (r.netOpen ? 'One way' : 'Loop') : '';
     // ([menu review] on a phone the route's picture in its card — the preview is far below the list there)
@@ -164,6 +167,7 @@ function renderCity() {
     return out.join('');
   };
   $('cityList').innerHTML = list.length ? (groups?.length && !city.seg ? grouped() : list.map(rowHtml).join('')) : `<li class="muted city-none">No ${city.goal === 'all' ? '' : `${label[city.goal].toLowerCase()} `}routes${city.seg ? ' on this segment' : ''} yet${byGoal.length ? '' : ' — try another goal, or plan your own'}.</li>`;
+  if (cropsOn) requestAnimationFrame(() => drawRouteCrops(card));
   const sel = list.find((it) => it.id === city.sel);
   $('citySel').textContent = sel ? `${shortName(sel.name)}: ${facts(sel)}` : '';
   renderCityShots(sel ? sel.routeId : null);
@@ -182,11 +186,22 @@ function backdropOf(card) {
     fetch(`routes/places/${id}-map.json`).then((r) => (r.ok ? r.json() : null)).then((j) => {
       if (!j?.box) return;
       const img = new Image(); img.decoding = 'async';
-      img.onload = () => { b.img = img; b.box = j.box; if (cityCard() === card || city.inline) renderCityMap(); };
+      img.onload = () => { b.img = img; b.box = j.box; if (cityCard() === card || city.inline) renderCity(); };
       img.src = j.image;
     }).catch(() => {});
   }
   const b = backdrops.get(id); return b.img ? b : null;
+}
+/** The route rows' crops: the map's picture round each route, its line on it (the card's baked line: no graph needed). */
+function drawRouteCrops(card) {
+  const bd = backdropOf(card), thumb = graphCityOf(card.baseId)?.thumb;
+  if (!bd || !thumb) return;
+  for (const c of document.querySelectorAll('#cityList canvas.cr-thumb')) {
+    const it = card.routes.find((x) => x.id === c.dataset.crop), r = it && thumb.routes?.[it.preset || it.routeId];
+    if (!r || r.length < 2 || !c.clientWidth) continue;
+    const lines = [{ id: 'route', lat: r.map((q) => q[0]), lon: r.map((q) => q[1]), minor: 0 }];
+    drawCityMap(c, { lines, route: ['route+'], thumb: true, backdrop: bd, project: (ls, w, h) => fitProjection(ls, w, h, 5) });
+  }
 }
 /** A picture's box [w, s, e, n] as a frame line: it sizes the view (the whole picture shown), not drawn. */
 /** The painted picture for a map's planner (js/app/planner.js), by its card's base id: { img, box } once loaded, else null. */
