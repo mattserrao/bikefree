@@ -575,8 +575,18 @@ def buildings(S):
                 out.append({'ring': ring, 'tags': {'building': kind, 'building:levels': str(r.choice(levels))}})
             t += w
     # Port Lantern: the quay's row of houses (sea on the other side), Rue Haute both sides, the market hall
+    # ([10 Dec, variety] the quay and Rue Haute as terraces, shoulder to shoulder with stepped fronts and roofs — a seaside
+    #  town's rows, not detached houses 1.2 m apart: kerbrume_rows.Rows on its own random sequence. The old detached rows
+    #  are still drawn and dropped, so the shared sequence goes on exactly as before for the villages after them)
+    _n0 = len(out)
     along('Quai des Lanternes', 0.12, 0.58, -1, 9, (8, 11), 11, 'house', [2, 3, 3])
     along('Rue Haute', 0.08, 0.9, 1, 7.5, (9, 14), 10, 'house', [2, 3])
+    del out[_n0:]
+    from kerbrume_rows import Rows as _Rows
+    PL = _Rows(LY, np.random.default_rng(7708), _near_wall, _inside)
+    PL.row('Quai des Lanternes', 0.12, 0.58, -1, (5.5, 8.5), (10, 12), [2, 3, 3, 4], off=9.0)
+    PL.row('Rue Haute', 0.08, 0.9, 1, (6, 9), (9, 11), [2, 3, 3], off=7.5)
+    out += PL.out
     out.append({'ring': rect(560, 2080, 34, 18, math.radians(85)), 'tags': {'building': 'retail', 'name': 'Halle aux Poissons', 'building:levels': '1'}})
     out.append({'ring': rect(700, 1700, 26, 12, math.radians(80)), 'tags': {'building': 'church', 'name': 'Notre-Dame-des-Flots', 'building:levels': '3'}})
     # Pommeraye: both sides of the orchard road through the village

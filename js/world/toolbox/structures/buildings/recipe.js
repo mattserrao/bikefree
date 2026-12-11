@@ -108,7 +108,7 @@ const SIZE = {   // area range (m²) and fewest neighbours (within 35 m) for eac
   chalet: [55, 380, 0], block: [260, 1e9, 0] };
 function archetypeOf(b, area, aspect, dens, style, r) {
   if (MAP_KIND[b.kind]) return MAP_KIND[b.kind] === 'village' && area > 400 ? 'works' : MAP_KIND[b.kind];
-  if (b.levels >= 4) return 'block';
+  if (b.levels >= 4 && !style.tallTownHouses) return 'block';   // ([10 Dec, variety] a style's tall town houses stay town houses: Long Valley's 4-storey rows had turned into American brick blocks)
   if (area < 26) return 'shed';
   const w = {};
   for (const [k, wt] of Object.entries(style.archetypes)) {
@@ -259,6 +259,8 @@ export function* planBuildingsJob(plan, config, index, opts = {}, tierIndex = nu
     R.floors = b.levels || (FLOORS[archetype] || FLOORS.cottage)(area, rand(), dens);
     R.floorH = archetype === 'block' ? 2.85 : archetype === 'village' || archetype === 'public' ? 3.15 : archetype === 'church' ? 9 + rand() * 3
       : archetype === 'chapel' ? 5 : archetype === 'shed' ? 2.5 + rand() * .5 : archetype === 'mazot' ? 2.4 : 3;
+    // ([10 Dec, variety] a style's floor-height spread: each house its own storey height, so a row's eaves and sills step)
+    if (style.floorHJitter && ['village', 'cottage', 'block'].includes(archetype)) R.floorH *= 1 + (rand() * 2 - 1) * style.floorHJitter;
     if (b.height && b.height > 2) R.floors = Math.max(1, Math.round(b.height * .8 / R.floorH));
     // a style's storeys (CNY's suburbs: ranches and two-storey colonials, never the village's three): a share of one
     // storey (ranch), and a cap

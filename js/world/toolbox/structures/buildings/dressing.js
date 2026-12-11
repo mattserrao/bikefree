@@ -68,6 +68,15 @@ export function planDressing(R, ctx) {
     const out = 2.4, off = (rand() - .5) * 3;
     add('laundry', back.c[0] + back.n[0] * out + back.t[0] * off, back.c[1] + back.n[1] * out + back.t[1] * off, Math.atan2(back.t[1], back.t[0]), [3, .1, 1.8], 1.6, { tone: rand() });
   }
+  // ([10 Dec, variety] the user's Burano photo) washing strung across an upper floor of the front, on two brackets at the
+  // wall — out over the sidewalk, so not held to the road's clearance as the ground items are
+  if (D.frontLaundry && R.floors >= 2 && rand() < D.frontLaundry) {
+    const len = Math.min(f.len - 1, 2.2 + rand() * 1.8);
+    if (len > 1.6) {
+      const u = .5 + len / 2 + rand() * Math.max(0, f.len - 1 - len), fl = 1 + Math.floor(rand() * (R.floors - 1)), [x, z] = at(u, .5);
+      if (!ctx.blocked(x, z, .2, R)) items.push({ kind: 'laundry', x, z, yaw: yawT, size: [len, .1, 1.8], tone: rand(), y: fl * R.floorH - .15, wall: true });
+    }
+  }
   // a dish on a side wall, a trough in a village square
   if (rand() < D.dish && R.floors >= 2) {
     const e = ends[rand() < .5 ? 0 : 1];
