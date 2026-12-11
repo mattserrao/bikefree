@@ -141,14 +141,15 @@ export function countryModels(ctx) {
         const yaw = it.yaw != null ? it.yaw : f ? faceYaw(f.x - x, f.z - z) : 0;
         const gd = ground(g, x, z, yaw, s);
         if (!clearOf(x, z, gd.r * .8) || wet(x, z)) continue;
-        if (gd.rise > Math.max(2.5, gd.r * (it.reach === 'hero' ? .9 : .55))) break;   // (too steep here: the other spot)
+        if (gd.rise > Math.max(it.reach === 'bldg' ? 2 : 3, gd.r * (it.reach === 'bldg' ? .25 : .5))) continue;   // (too steep here: further off, or the other spot — a bank barn's uphill wall in the slope is fine, a hall floating is not)
         if (!put(it.a, it.reach, x, gd.lo - .12 * Math.max(1, gd.rise), z, yaw, s)) return;
-        host.addKeepOut?.(x, z, gd.r + 1);
+        host.addKeepOut?.(x, z, gd.r + (it.reach === 'hero' ? 22 : it.reach === 'bldg' ? 6 : 1));   // (a landmark stands in its own clearing: the woods keep back)
+        (host.lvCountryPlaced ||= []).push([it.a, Math.round(x), Math.round(z)]);   // (QC: where each piece went)
         if (it.tag === 'windmill') addSails(x, gd.lo - .12 * Math.max(1, gd.rise), z, yaw, s);
         return;
       }
     }
-    skipped++;
+    skipped++; (host.lvCountrySkipped ||= []).push(it.a);
   }
   /** The pontoon: from the shore out over the water — the first wet ground on the line from the road through its spots. */
   function placeShore(it, g, f, spots) {

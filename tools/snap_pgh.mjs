@@ -101,6 +101,7 @@ for (const spec of args) {
     // the tree engine sorts its trees round the camera it last ticked with: once more for this (moved) camera
     w.camera.updateMatrixWorld();
     w.heroes?.host?.lvLandmarks?.refresh?.(w.camera);   // (Long Valley's instanced pillars written for this camera)
+    if (w.heroes?.host?.distanceLods) w.heroes.tick?.(0, 0);   // ([10 Dec] the heroes' distance LODs for this (moved) camera: a free camera's still had kept the rider's bands)
     w.city?.lods?.(w.camera.position);   // (the city's near / far pieces and the kit's home detail for this camera: chunks the loop above built are otherwise drawn with their defaults)
     w.city?.oldGrowth?.prepare(w.camera);   // (an old-growth hero area's near pieces: built now for this camera)
     if (w.city?.forest) { w.city.forest._at = null; w.city.forest._lastRebuild = -99; w.city.forest.tick(w.camera); w.city.forest.impMat.uniforms.uNow.value = 1e9; }   // (every tile's impostors in: no dissolve in a still)

@@ -44,7 +44,7 @@ def placements(road, ll, offset_line, LY):
                       'yaw': None if face else round(_h(len(items) * 3.7) * 6.283, 3), **({'tag': tag} if tag else {})})
 
     # ---- the Corniche plateau (Chemin du Moulin, the Corniche: 7.7 km with nothing near): a windmill on the ridge, a hamlet
-    put('lv_cwindmill', 'Chemin du Moulin', .55, 95, 1, 'hero', r=7, tag='windmill')
+    put('lv_cwindmill', 'Chemin du Moulin', .55, 95, 1, 'hero', r=8, tag='windmill', scale=1.25)
     put('lv_clongere', 'Chemin du Moulin', .35, 32, -1, r=10)
     put('lv_cfarmbarn', 'Chemin du Moulin', .35, 52, -1, r=9, shift=22)
     put('lv_coven', 'Chemin du Moulin', .35, 26, -1, 'prop', r=3, shift=-14)
@@ -58,14 +58,14 @@ def placements(road, ll, offset_line, LY):
     put('lv_cruin', 'Corniche', .18, 30, 1, r=7)
     put('lv_ccalvaire', 'Corniche', .05, 7.5, 1, 'prop', r=2)
     # ---- the abbey on its hill above the valley, seen from the main loop (Route de la Brume)
-    put('lv_cabbey', 'Route de la Brume', .5, 150, 1, 'hero', r=22)
+    put('lv_cabbey', 'Route de la Brume', .5, 130, 1, 'hero', r=22, scale=1.3)
     put('lv_cfieldbarn', 'Route de la Brume', .22, 40, -1, r=6)
     put('lv_ccalvaire', 'Route de la Brume', .78, 7.5, 1, 'prop', r=2)
     # ---- Pavé des Moulins (the Kerbrume circuit's back straight, ridden 5–6 times): a calvaire and a field barn
     put('lv_ccalvaire', 'Pavé des Moulins', .5, 7, 1, 'prop', r=2)
     put('lv_cfieldbarn', 'Pavé des Moulins', .3, 34, -1, r=6)
     # ---- the alpine climbs: a ruined keep on a spur (horizon), field barns, a wayside cross
-    put('lv_ckeep', 'Montée du Haut-Col', .55, 140, 1, 'hero', r=12)
+    put('lv_ckeep', 'Route des Granges', .72, 85, 1, 'hero', r=12, scale=1.15)
     put('lv_cfieldbarn', 'Montée du Haut-Col', .28, 32, -1, r=6)
     put('lv_cruin', 'Montée du Haut-Col', .78, 30, 1, r=7)
     put('lv_cfieldbarn', 'Route des Granges', .45, 30, 1, r=6)
@@ -124,6 +124,20 @@ def placements(road, ll, offset_line, LY):
     put('lv_carch', 'Montée des Sables', .4, 55, 1, 'hero', r=10, face=False)
     put('lv_carch', 'Route des Dunes', .75, 70, -1, 'hero', r=10, face=False)
     put('lv_cwell', 'Piste des Caravanes', .5, 16, -1, 'prop', r=3)
+    # ---- (re-measured gaps, 11 Dec) the Lande's loop and the desert's long pistes: something every ~700 m
+    LANDE = ['lv_cmenhir2', 'lv_ccalvaire', 'lv_cmenhir1', 'lv_cruin', 'lv_cmenhir3', 'lv_cdolmen', 'lv_cfieldbarn']
+    k = 0
+    for nm in ('Boucle de la Lande (ouest)', 'Boucle de la Lande (nord)', 'Boucle de la Lande (est)', 'Chemin de la Lande'):
+        for t in (.15, .35, .62, .85):
+            a = LANDE[k % len(LANDE)]; k += 1
+            reach = 'bldg' if a in ('lv_cruin', 'lv_cfieldbarn') else 'prop'
+            put(a, nm, t, 14 + 30 * _h(k * 2.3), 1 if k % 2 else -1, reach, r=6 if reach == 'bldg' else 3, face=reach == 'bldg' or a == 'lv_ccalvaire', scale=1 + .3 * _h(k * 4.7) if 'menhir' in a else 1)
+    k = 0
+    for nm in ('Route des Dunes', "Circuit de l'Oasis (nord)", 'Voie des Colonnes', 'Piste des Caravanes', 'Montée des Sables'):
+        for t in (.2, .45, .7, .92):
+            k += 1
+            a = 'lv_carch' if k % 3 == 0 else 'lv_cwell'
+            put(a, nm, t, (60 + 50 * _h(k)) if a == 'lv_carch' else 14, 1 if k % 2 else -1, 'hero' if a == 'lv_carch' else 'prop', r=10 if a == 'lv_carch' else 3, face=a != 'lv_carch', scale=.8 + .5 * _h(k * 3.1) if a == 'lv_carch' else 1)
     # ---- Pommeraye: the orchard farm's cider press and the roadside stall
     put('lv_cciderpress', 'Route des Vergers', .4, 26, 1, 'bldg', r=6)
     put('lv_cstall', 'Route des Vergers', .4, 7.5, 1, 'prop', r=2, shift=6)
@@ -221,4 +235,17 @@ def placements(road, ll, offset_line, LY):
                         rx, ry = ty, -tx
                         signs.append({'kind': 'village', 'p': ll(P[i][0] + rx * 6.5, P[i][1] + ry * 6.5), 'side': ll(P[i][0] - rx * 6.5, P[i][1] - ry * 6.5),
                                       'c': ll(P[i][0], P[i][1]), 'f': ll(P[j][0], P[j][1]), 'lines': [nm[0]]})
+        # the lone cottages' and farms' letterboxes at the road; the war memorials on Vignes-Hautes' and Pommeraye's squares
+        RS = [(q[0], q[1]) for r_ in LY.ROADS if r_[1] not in ('path', 'track', 'footway') for q in LY.sample_road(r_)[3]]
+        RT = cKDTree(RS)
+        for g in groups.values():
+            if len(g) >= 5: continue
+            for (x, y) in g:
+                d, i = RT.query((x, y))
+                if d > 60: continue
+                rx, ry = RS[i]; ux, uy = (x - rx) / (d or 1), (y - ry) / (d or 1)
+                items.append({'a': 'lv_cletterbox', 'p': [ll(rx + ux * 5.5, ry + uy * 5.5), ll(rx + ux * 7.5, ry + uy * 7.5)], 'f': ll(rx, ry), 'reach': 'prop', 's': 1, 'r': 1, 'yaw': None})
+        for (x, y) in [(5648, -3090), (8052, 3693)]:
+            d, i = RT.query((x, y)); rx, ry = RS[i]; ux, uy = (x - rx) / (d or 1), (y - ry) / (d or 1)
+            items.append({'a': 'lv_cmemorial', 'p': [ll(rx + ux * 10, ry + uy * 10), ll(rx - ux * 10, ry - uy * 10)], 'f': ll(rx, ry), 'reach': 'prop', 's': 1, 'r': 2.5, 'yaw': None})
     return [{'label': 'Long Valley countryside', 'model': 'lv_country', 'items': items, 'signs': signs, 'paint': paint}]
