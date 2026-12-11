@@ -45,6 +45,10 @@ def noise(scale, seed):
     return ndimage.zoom(r, scale, order=3)[:H, :W]
 n1, n2, n3 = noise(6, 1), noise(24, 2), noise(80, 3)
 
+# (the land cover's straight edges — the desert's survey line, the blocks — made to wander: a domain warp)
+wi = np.clip(np.arange(H)[:, None] + ((n3 - .5) * 22 + (n2 - .5) * 8).astype(int), 0, H - 1)
+wj = np.clip(np.arange(W)[None, :] + ((noise(80, 5) - .5) * 22 + (noise(24, 6) - .5) * 8).astype(int), 0, W - 1)
+land = land[wi, wj]
 C = np.zeros((H, W, 3), np.float32)
 def paint(mask, base, var=.08, nz=None):
     nz = n2 if nz is None else nz
@@ -52,10 +56,10 @@ def paint(mask, base, var=.08, nz=None):
 
 # the ground: pasture, grass, yards (villages), woods, crops, sand, water
 # fields: a patchwork of plots (a skewed grid, ~330 × 230 m, its lines wandering), each its own shade, hedges between
-wx, wy = X + 30 * (n2 - .5) * 2, Y + 30 * (n3 - .5) * 2
+wx, wy = X + 120 * (n3 - .5) * 2 + 40 * (n2 - .5), Y + 120 * (noise(80, 5) - .5) * 2 + 40 * (n2 - .5)
 fx, fy = np.floor((wx * .94 + wy * .34) / 330).astype(np.int64), np.floor((wy * .94 - wx * .34) / 230).astype(np.int64)
 fid = ((fx * 73856093) ^ (fy * 19349663)) & 0xffff
-PAST = [hexc('#93b85a'), hexc('#a6c463'), hexc('#86ad55'), hexc('#b5c76f'), hexc('#9fbe74'), hexc('#c2c27a')]
+PAST = [hexc('#9dbd62'), hexc('#a5c266'), hexc('#97b95e'), hexc('#adc56c'), hexc('#a2bf6c'), hexc('#b3c370')]
 past = land == 11
 for k, col in enumerate(PAST):
     m = past & (fid % len(PAST) == k); C[m] = col * (1 + .06 * (n1[m][:, None] - .5))
@@ -77,7 +81,7 @@ for k, col in enumerate(BLOOM):
     stripe = .94 + .06 * np.sin((X[m] * .7 + Y[m] * .45) * 1.3)
     C[m] = col * stripe[:, None]
 hedge &= ~(inbox_ := (LAT > prof['snow']['box'][0]) & (LON > prof['snow']['box'][1]) & (LON < prof['snow']['box'][3]))
-C[hedge] = C[hedge] * .6 + hexc('#4a6a34') * .4
+C[hedge] = C[hedge] * .82 + hexc('#56743c') * .18
 # the villages: roofs (slate and terracotta) in their yards
 vil = land == 8
 n0 = noise(2, 4)
@@ -101,11 +105,12 @@ cone = np.array([(vo['cone'][1] - LON0) * KX, (vo['cone'][0] - LAT0) * KY]); rc 
 C[(rc < vo['rimM'] * .55) & volc] = hexc('#e2582a')
 # the Pic: bare rock above the rock line, snow above the snow line
 sw = prof['snow']; box = sw['box']
-inbox = (LAT > box[0]) & (LAT < box[2]) & (LON > box[1]) & (LON < box[3]) & (land != 3)
+dbox = np.minimum.reduce([(LAT - box[0]) * KY, (box[2] - LAT) * KY, (LON - box[1]) * KX, (box[3] - LON) * KX])
+inbox = (dbox > 700 * n3 + 150) & (land != 3)   # (its edges ragged, 150–850 m in from the box)
 rock = inbox & (Z > sw['rockM'])
-C[rock] = C[rock] * .45 + hexc('#8f8a82') * .55
+C[rock] = C[rock] * .6 + hexc('#9a958c') * .4
 snow = inbox & (Z > sw['lineM'] + (sw['fullM'] - sw['lineM']) * n2) & (np.hypot(*np.gradient(Z, city['m'])) < .9)
-C[snow] = hexc('#f4f6f8') * (1 - .06 * n1[snow][:, None])
+C[snow] = hexc('#eef1f2') * (1 - .05 * n2[snow][:, None])
 
 # the sea and the lakes: deep to shallow by the distance to the shore
 water = land == 3
@@ -115,20 +120,32 @@ f = np.clip(d / 260, 0, 1)[..., None]
 Wc = turq * np.clip(1 - d / 40, 0, 1)[..., None] + (shallow * (1 - f) + deep * f) * (1 - np.clip(1 - d / 40, 0, 1)[..., None])
 C[water] = Wc[water] * (1 + .05 * (n3[water][:, None] - .5))
 
-# hill shading (light from the north-west), stronger on the land than on the water
-gy, gx = np.gradient(np.where(water, ndimage.uniform_filter(Z, 3), Z), city['m'])
-nx_, ny_, nz_ = -gx * 1.6, gy * 1.6, np.ones_like(Z)
+# ([11 Dec, user: "more stylized and blended so the harsh geography isn't so evident"]) the colours run into each other
+# (a soft blur over the biomes' edges, the fields' and woods' texture), the relief only a gentle wash from a smoothed
+# ground — the road cuts, the hairpins' terraces and the cliffs' steps gone from it
+for ch in range(3): C[..., ch] = ndimage.gaussian_filter(C[..., ch], 2.2)
+Zs = ndimage.gaussian_filter(Z, 9)
+# hill shading (light from the north-west), soft, on the land only
+gy, gx = np.gradient(Zs, city['m'])
+nx_, ny_, nz_ = -gx * 2.2, gy * 2.2, np.ones_like(Z)
 L = np.array([-.55, .55, .63]); L /= np.linalg.norm(L)
 shade = (nx_ * L[0] + ny_ * L[1] + nz_ * L[2]) / np.sqrt(nx_ ** 2 + ny_ ** 2 + 1)
 shade = np.clip(shade, 0, 1)
-k = np.where(water, .15, .85)[..., None]
-C = C * ((1 - k) + k * (.35 + .9 * shade[..., None]))
-# woods' canopy: a dappled texture of crowns, darker in their shade
-can = woods & (n1 < .35)
-C[can] *= .78
-# a soft painterly finish
-img = Image.fromarray(np.clip(C, 0, 255).astype(np.uint8))
-img = img.filter(ImageFilter.SMOOTH_MORE)
+k = np.where(water, 0, .5)[..., None]
+C = C * ((1 - k) + k * (.55 + .7 * shade[..., None]))
+# woods: a soft dapple of crowns
+can = ndimage.gaussian_filter((woods & (n1 < .35)).astype(np.float32), 1.2)
+C *= (1 - .14 * can)[..., None]
+# a painted finish: colours a little warmer and lighter, flattened into broad strokes (a median, then a bilateral
+# blend), a faint paper grain
+C = C * .92 + np.array([248, 240, 222], np.float32) * .08
+import cv2
+u8 = np.clip(C, 0, 255).astype(np.uint8)
+u8 = cv2.medianBlur(u8, 5)
+u8 = cv2.bilateralFilter(u8, 9, 40, 9)
+grain = (noise(1, 9) - .5) * 6
+u8 = np.clip(u8.astype(np.float32) + grain[..., None], 0, 255).astype(np.uint8)
+img = Image.fromarray(u8)
 
 if '--routes' in args:
     g = json.load(open(os.path.join(ROOT, 'routes/cities/longvalley.json')))

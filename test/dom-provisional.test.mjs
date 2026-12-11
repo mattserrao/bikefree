@@ -16,7 +16,7 @@ const { dataStore } = await import('../js/data/index.js');
 async function rideAndRecord(effortS) {
   if (!$('routeCards').querySelector('.rcard[data-id="builtin-park-bigsur"]')) $('pmBack')?.click();
   $('routeCards').querySelector('.rcard[data-id="builtin-park-bigsur"]').click();
-  await page.until(() => { const r = page.menu.routeCache.get('builtin-park-bigsur'); return r && page.loading.previewRoute === r && $('pvTitle').textContent === r.name; }, 8000, 'Big Sur');
+  await page.until(() => { const r = page.menu.routeCache.get('builtin-park-bigsur'); return r && page.loading.previewRoute === r && $('pvTitle').dataset.full === r.name; }, 8000, 'Big Sur');
   if ($('startBtn').disabled) { $('trainerBtn').click(); await page.until(() => !$('startBtn').disabled, 4000, 'the trainer'); }
   $('startBtn').click();
   await page.until(() => $('loadScreen').hidden, 8000, 'the loading screen');

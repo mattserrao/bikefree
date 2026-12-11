@@ -627,8 +627,8 @@
   }
  },
  "id": "longvalley",
- "name": "Long Valley",
- "cityName": "Long Valley (fictional)",
+ "name": "Côte des Brumes",
+ "cityName": "Côte des Brumes (fictional)",
  "note": "Long Valley (Project doc claude/long-valley-plan.md; user, 1 Dec 2026): a fictional Atlantic-Alpine valley built from authored data, not OSM — tools/longvalley/world.py writes the terrain (DEM tiles), the roads, waters, land use and buildings (OSM XML) and the land cover (a WorldCover tile) into tools/.cache, and the graph-map pipeline builds from them as from a real place. The 45 km Long Valley Loop from the lighthouse, plus three shortcuts.",
  "area": {
   "circle": [

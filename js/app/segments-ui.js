@@ -295,7 +295,7 @@ async function renderAchievements() {
   const box = $('achList'), u = userId();
   $('achTitle').textContent = `${profiles.active?.name || 'Your'}${profiles.active?.name ? '’s' : ''} achievements`;
   const parts = [];
-  const maps = (await segmentMaps()) || [{ id: 'longvalley', name: 'Long Valley' }];
+  const maps = (await segmentMaps()) || [{ id: 'longvalley', name: 'Côte des Brumes' }];
   for (const m of maps) {
     const [doc, defs, state] = await Promise.all([loadAchievementsDoc(m.id), dataStore().getSegments(m.id).catch(() => []), dataStore().getAchievements(u).catch(() => [])]);
     if (!doc && !defs.length) continue;

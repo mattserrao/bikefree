@@ -12,6 +12,7 @@ import { $, log, settings, trainer, fmtDist, distUnit, fmtElev, elevUnit, escape
 import { chosen, showPane } from './route-options.js';
 import { openPlanner } from './planner.js';
 import { renderCityShots } from './preview.js';
+import { routeHero } from './place-hero.js';
 import { startRide } from './ride-screen.js';
 import {
   graphCityOf, routeCache, selectedRouteId, setSelectedRouteId, GOALS, goalTags, routeGoal, routeCards,
@@ -111,6 +112,8 @@ function cityShown(card) {
   const byGoal = filterByGoal(card.routes, city.goal, goalTags);
   return { byGoal, list: city.segIds ? byGoal.filter((it) => city.segIds.includes(it.id)) : byGoal };
 }
+/** [menu review, user: "All, Flat, Hilly"] the goal chips shown over a map's routes (the rest still filter when set). */
+const SHOWN_GOALS = ['all', 'flat', 'hilly'];
 function renderCity() {
   const card = cityCard();
   if (!card) { $('cityDlg').close(); return; }
@@ -118,8 +121,8 @@ function renderCity() {
   const { byGoal, list } = cityShown(card);
   $('cityTitle').textContent = card.name;
   $('citySub').textContent = `${citySubline(card, 0)}${card.mine.length ? ` · ${card.mine.length} yours` : ''}`;
-  $('cityGoals').innerHTML = GOALS.map(([k, l]) => `<button type="button" data-goal="${k}" class="${k === city.goal ? 'on' : ''}" aria-pressed="${k === city.goal}">${k === 'new' ? 'New' : l}</button>`).join('');
-  $('cityFree').parentElement.hidden = !card.free;
+  $('cityGoals').innerHTML = GOALS.filter(([k]) => SHOWN_GOALS.includes(k) || k === city.goal).map(([k, l]) => `<button type="button" data-goal="${k}" class="${k === city.goal ? 'on' : ''}" aria-pressed="${k === city.goal}">${k === 'new' ? 'New' : l}</button>`).join('');
+  $('cityFree').parentElement.hidden = !card.free || !!city.inline;   // ([menu review] in the menu the Free ride tab is the one way in)
   const net = cityNet(card);
   // the tapped segment: which routes ride it
   $('citySeg').hidden = !city.seg;
@@ -138,13 +141,29 @@ function renderCity() {
     const row = `<button type="button" class="city-row-btn" data-id="${escapeHtml(it.id)}" aria-pressed="${on}"><span class="cr-name">${escapeHtml(shortName(it.name))}${mine}</span><span class="cr-facts">${facts(it)}</span></button>`;
     if (!on) return `<li class="city-row">${row}</li>`;
     const kind = r ? (r.netOpen ? 'One way' : 'Loop') : '';
-    const detail = `<div class="cr-detail"><div class="cr-tags">${[kind, ...tags.map((t) => label[t])].filter(Boolean).map((t) => `<span>${escapeHtml(t)}</span>`).join('')}</div>
+    // ([menu review] on a phone the route's picture in its card — the preview is far below the list there)
+    const pic = routeHero({ key: card.baseId }, { preset: it.routeId });
+    const detail = `<div class="cr-detail">${pic ? `<img class="cr-pic" src="${escapeHtml(pic)}" alt="" width="640" height="360" loading="lazy">` : ''}<div class="cr-tags">${[kind, ...tags.map((t) => label[t])].filter(Boolean).map((t) => `<span>${escapeHtml(t)}</span>`).join('')}</div>
       ${it.note && !it.custom ? `<p class="cr-note">${escapeHtml(it.note)}</p>` : ''}
       <div class="cr-actions">${it.custom ? `<button type="button" class="ghost danger" data-remove="${escapeHtml(it.id)}">Remove</button>` : ''}<button type="button" class="link" data-options="${escapeHtml(it.id)}" title="Choose where to start and how long to ride, then Start" aria-label="Options for ${escapeHtml(shortName(it.name))}: start and length">Options</button><button type="button" class="primary" data-ride="${escapeHtml(it.id)}" aria-label="Ride ${escapeHtml(shortName(it.name))} now" title="Start riding it now">Ride</button></div></div>`;
     return `<li class="city-row on">${row}${detail}</li>`;
   };
   if (!list.some((it) => it.id === city.sel)) city.sel = city.inline ? null : list[0]?.id || null;   // (the top of the list as shown; in the menu, only the chosen route is marked)
-  $('cityList').innerHTML = list.length ? list.map(rowHtml).join('') : `<li class="muted city-none">No ${city.goal === 'all' ? '' : `${label[city.goal].toLowerCase()} `}routes${city.seg ? ' on this segment' : ''} yet${byGoal.length ? '' : ' — try another goal, or plan your own'}.</li>`;
+  // ([menu review, user: "Grouped by area"] a map's routes under its areas' headings — graph-cities.json "groups"; your
+  //  own routes and any not in a group last)
+  const groups = graphCityOf(card.baseId)?.groups;
+  const grouped = () => {
+    const by = new Map(list.map((it) => [it.routeId, it])), done = new Set(), out = [];
+    for (const g of groups) {
+      const rows = g.ids.map((id) => by.get(id)).filter(Boolean);
+      if (!rows.length) continue;
+      out.push(`<li class="city-group" role="presentation">${escapeHtml(g.name)}</li>`, ...rows.map(rowHtml)); rows.forEach((it) => done.add(it));
+    }
+    const rest = list.filter((it) => !done.has(it));
+    if (rest.length) out.push(`<li class="city-group" role="presentation">${rest.every((it) => it.custom) ? 'Your routes' : 'More'}</li>`, ...rest.map(rowHtml));
+    return out.join('');
+  };
+  $('cityList').innerHTML = list.length ? (groups?.length && !city.seg ? grouped() : list.map(rowHtml).join('')) : `<li class="muted city-none">No ${city.goal === 'all' ? '' : `${label[city.goal].toLowerCase()} `}routes${city.seg ? ' on this segment' : ''} yet${byGoal.length ? '' : ' — try another goal, or plan your own'}.</li>`;
   const sel = list.find((it) => it.id === city.sel);
   $('citySel').textContent = sel ? `${shortName(sel.name)}: ${facts(sel)}` : '';
   renderCityShots(sel ? sel.routeId : null);

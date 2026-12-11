@@ -91,7 +91,7 @@ async function chooseMap(map) {
 
 /** Opens the leaderboards (on `map`, or the last one shown, or the first with segments). */
 export async function openLeaderboard(map = null) {
-  const maps = ((await segmentMaps()) || [{ id: 'longvalley', name: 'Long Valley', segments: 1 }]).filter((m) => m.segments || m.achievements);
+  const maps = ((await segmentMaps()) || [{ id: 'longvalley', name: 'Côte des Brumes', segments: 1 }]).filter((m) => m.segments || m.achievements);
   $('lbMap').innerHTML = maps.map((m) => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.name)}</option>`).join('');
   const pick = map || L.map || maps.find((m) => m.segments)?.id || maps[0]?.id || null;
   $('lbMap').value = pick || '';

@@ -30,7 +30,11 @@ function renderPreview() {
   if (chosen === 'route' && previewRoute) {
     const r = previewRoute;
     $('pvKicker').textContent = 'Route';
-    $('pvTitle').textContent = r.name;
+    // ([menu review] inside a map the route's own name — "Kerbrume Classic", not "Côte des Brumes · Kerbrume Classic":
+    //  the map's name is the line under it; the full name kept in data-full)
+    const pre = selectedPlace()?.name;
+    $('pvTitle').textContent = pre && r.name.startsWith(`${pre} · `) ? r.name.slice(pre.length + 3) : r.name;
+    $('pvTitle').dataset.full = r.name;
     $('pvSub').textContent = r.park || 'Your route';
     const leg = legLength(r), cp = chosenPlan(r), startM = cp.startM;
     // point to point (a one-way stage like Alpe d'Huez, or your own GPX): distance and climbing start to finish

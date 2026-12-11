@@ -134,7 +134,7 @@ function goalTags(it) {
 let routeGoal = GOALS.some(([k]) => k === settings.routeGoal) ? settings.routeGoal : 'all';
 // ([menu-simple 2] the goals as chips over the place's list, no dropdown)
 function renderGoalSeg() {
-  $('goalChips').innerHTML = GOALS.map(([k, label]) => `<button type="button" data-goal="${k}" class="${k === routeGoal ? 'on' : ''}" aria-pressed="${k === routeGoal}">${k === 'new' ? 'New' : label}</button>`).join('');
+  $('goalChips').innerHTML = GOALS.filter(([k]) => ['all', 'flat', 'hilly'].includes(k) || k === routeGoal).map(([k, label]) => `<button type="button" data-goal="${k}" class="${k === routeGoal ? 'on' : ''}" aria-pressed="${k === routeGoal}">${k === 'new' ? 'New' : label}</button>`).join('');
 }
 $('goalChips').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-goal]');
@@ -214,7 +214,7 @@ function renderPlaceView(place, shown) {
   $('placeList').hidden = !!cityHere;
   if (cityHere) {
     $('pmRoute').hidden = true; $('pmHeroBox').hidden = true; $('addGpxHere').hidden = true;
-    $('cityFree').parentElement.hidden = !cityHere.free;
+    $('cityFree').parentElement.hidden = true;   // ([menu review, user: one way in to Free ride] the Free ride tab rides the map's network)
     showCityInline(cityHere.baseId);
     return;
   }

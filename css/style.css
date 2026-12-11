@@ -947,4 +947,12 @@ canvas.pm-trace { width: 100%; aspect-ratio: 16 / 10; display: block; border-rad
   .setup button.start { position: fixed; left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom)); width: auto; z-index: 30; margin: 0;
     box-shadow: 0 6px 24px rgba(0, 0, 0, .18); }
   .setup button.start:disabled { background: var(--panel); border: 1px solid var(--line); }
+  .setup button.start:disabled { display: none; }   /* [menu review] not a bar over the list while it can't be pressed: the card's Ride and the pairing link stay */
 }
+/* [menu review, 11 Dec] a map's routes under its areas' headings; on a phone the route's picture in its card (the
+   preview is below the whole list there); on a laptop the description only once, in the preview beside the list */
+.city-group { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); padding: 14px 12px 4px; }
+.city-group:first-child { padding-top: 4px; }
+.cr-pic { display: none; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 10px; margin-bottom: 8px; }
+@media (max-width: 760px) { .place-routes .cr-pic { display: block; } }
+@media (min-width: 761px) { .place-routes .cr-note { display: none; } }
