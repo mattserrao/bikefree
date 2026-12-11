@@ -199,9 +199,23 @@ function stoneWall(M, px, py, pz, qx, qy, qz, nx, nz, seed) {
 
 /** A field gate's granite posts either side of the gap (centre at along-offset `at` from (ax, az)). */
 function gatePosts(M, W, ax, az, nx, nz, tx, tz, off, at) {
+  const P = [];
   for (const s of [-2.1, 2.1]) {
     const x = ax + tx * (at + s) + nx * (off - .6), z = az + tz * (at + s) + nz * (off - .6), y = W.surfaceH(x, z);
     if (!Number.isFinite(y)) continue;
     M.color('#8d877c'); M.box(x, y - .2, z, .32, 1.55, .32, Math.atan2(tx, tz));
+    P.push([x, y, z]);
   }
+  // ([11 Dec] user: "field gates in the hedgerows") the gate: five weathered bars and a brace, hung on the first post —
+  // shut across the gap, or (two in five) swung back into the field
+  if (P.length < 2) return;
+  const [hx, hy, hz] = P[0], seed = Math.abs(Math.round(ax * 3.7 + az * 1.3)), open = (seed % 5) < 2;
+  const a = open ? 1.25 : 0, cx = Math.cos(a), sx = Math.sin(a);
+  const ux = tx * cx + nx * sx, uz = tz * cx + nz * sx, L = 3.75, yaw = Math.atan2(ux, uz);
+  M.color(seed % 3 ? '#8a7558' : '#9a9384');   // (oak gone silver-grey, or a newer one still brown)
+  for (let b = 0; b < 5; b++) { const y = hy + .25 + b * .26; M.box(hx + ux * (.2 + L / 2), y, hz + uz * (.2 + L / 2), .06, .09, L, yaw); }
+  M.box(hx + ux * .28, hy + .2, hz + uz * .28, .09, 1.3, .1, yaw);
+  M.box(hx + ux * (L + .1), hy + .2, hz + uz * (L + .1), .09, 1.3, .1, yaw);
+  // the brace: from the hinge's foot to the latch's top, in short steps along the gate
+  for (let k = 0; k < 6; k++) { const f = (k + .5) / 6; M.box(hx + ux * (.3 + f * (L - .3)), hy + .25 + f * 1.0 - .05, hz + uz * (.3 + f * (L - .3)), .05, .12, L / 6 + .05, yaw); }
 }

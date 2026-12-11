@@ -25,6 +25,7 @@ export const OFF_GROUND = {
   lv_liftbridge: 'its abutments stand in the canal basin', lv_jetty: 'its piles stand in the lake', lv_boathouse: 'half in the water, on piles',
   lv_cwindmill_sails: "the sails are centred on their hub (set at the tower's axle, Blender (0, -3, 11)), not on the ground",
   lv_cpontoon: 'its posts stand in the water: the deck at z 0.6, the posts down to -1.5',
+  lv_lferry: 'placed by its waterline (z 0): the hull draws 1.6 m below it',   // (tools/blender/longvalley/life.py)
 };
 // real-size ranges (m) by name: [min height, max height]
 export const RANGE = { lv_lighthouse: [20, 45], lv_boat: [1.5, 12], lv_gate: [2, 9], lv_sign: [1, 6], lv_pine: [3, 25], lv_stall: [2, 5],

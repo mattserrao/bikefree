@@ -36,9 +36,10 @@ export function skanCrop(x, z) {
 export function cropGrow(x, z) { return .62 + .5 * (gwN(x * .025 + 1.3, z * .025 + 1.3) * .7 + gwN(x * .11 + 5.1, z * .11 + 5.1) * .3); }
 
 // ------------------------------------------------------------------ crops
-/** The row card texture: left half corn (tall stalks, arching leaves, tassels, a few ears), right half soybeans. */
+/** The row card texture: its top band left half corn (tall stalks, arching leaves, tassels, a few ears), right half
+ *  soybeans; its bottom band ([11 Dec, Long Valley] user: "sunflowers") two variants of a row of sunflowers. */
 function cropTexture() {
-  const cv = document.createElement('canvas'); cv.width = 512; cv.height = 256;
+  const cv = document.createElement('canvas'); cv.width = 512; cv.height = 512;
   const g = cv.getContext('2d');
   let s = 91; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
   // corn: early fall, gone tan with some green left
@@ -61,6 +62,22 @@ function cropTexture() {
     g.beginPath(); g.ellipse(x, y, 8 + r() * 6, 5 + r() * 4, r() * 3, 0, 6.28); g.fill();
   }
   g.fillStyle = '#7a5a36'; for (let k = 0; k < 120; k++) { g.fillRect(256 + r() * 256, 175 + r() * 80, 2, 5); }
+  // sunflowers (the bottom band, rows 256–511): stems, broad leaves, the heads turned to the morning sun — late summer,
+  // the heads heavy and the outer leaves going brown
+  for (let k = 0; k < 26; k++) {
+    const x = 6 + k * 19.4 + r() * 6, top = 256 + 26 + r() * 26, brown = r() < .25;
+    const green = (a) => brown ? `rgb(${120 - a * 20},${105 - a * 20},${50})` : `rgb(${Math.round(70 - a * 25)},${Math.round(115 - a * 30)},${Math.round(40 - a * 10)})`;
+    g.strokeStyle = green(.3); g.lineWidth = 3.5; g.beginPath(); g.moveTo(x, 512); g.lineTo(x + (r() - .5) * 5, top + 12); g.stroke();
+    for (let l = 0; l < 5; l++) {
+      const y = 490 - l * 38 - r() * 10, d = l % 2 ? -1 : 1, L = 14 + r() * 8;
+      g.fillStyle = green(r() * .6); g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + d * L, y - 14, x + d * L * 1.3, y + 6); g.quadraticCurveTo(x + d * L * .5, y + 10, x, y); g.fill();
+    }
+    // the head: petals round a brown disc, a little foreshortened (turned toward the card's face)
+    const hx = x + (r() - .5) * 4, hy = top + 4, R = 7 + r() * 3;
+    g.fillStyle = brown ? '#b8902a' : '#f2c21c';
+    for (let p = 0; p < 14; p++) { const a = p / 14 * 6.283; g.beginPath(); g.ellipse(hx + Math.cos(a) * R, hy + Math.sin(a) * R * .8, 4, 2, a, 0, 6.28); g.fill(); }
+    g.fillStyle = '#4a2e14'; g.beginPath(); g.ellipse(hx, hy, R * .75, R * .62, 0, 0, 6.28); g.fill();
+  }
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
   return t;
 }
@@ -71,9 +88,10 @@ export function cropMaterial(uTime) {
     shader.uniforms.uTime = uTime;
     shader.vertexShader = shader.vertexShader.replace(anchor('#include <common>'), '#include <common>\nuniform float uTime;')
       .replace(anchor('#include <begin_vertex>'), `#include <begin_vertex>
-        if (uv.y > .5) { vec3 wp = (modelMatrix * vec4(position, 1.)).xyz; transformed.xz += vec2(sin(uTime * 1.7 + wp.x * .3 + wp.z * .2), cos(uTime * 1.3 + wp.z * .25)) * .07 * (uv.y - .5); }`);
+        float vy = uv.y >= .5 ? (uv.y - .5) * 2. : uv.y * 2.04;   /* (the card's own height: the corn/soy band is v .5–1, the sunflowers' v 0–.49) */
+        if (vy > .5) { vec3 wp = (modelMatrix * vec4(position, 1.)).xyz; transformed.xz += vec2(sin(uTime * 1.7 + wp.x * .3 + wp.z * .2), cos(uTime * 1.3 + wp.z * .25)) * .07 * (vy - .5); }`);
   };
-  m.customProgramCacheKey = () => 'farm-kit-crops-1';
+  m.customProgramCacheKey = () => 'farm-kit-crops-2';
   return m;
 }
 /**
@@ -89,17 +107,18 @@ export function* cropCardsJob(x0, z0, size, crop, groundH, out) {
 function* cropCardsGen(x0, z0, size, crop, groundH) {
   const pos = [], uv = [], nrm = [];
   const seen = new Map();
-  const quad = (ax, az, bx, bz, ya, yb, h, u0) => {
-    const P = [[ax, ya, az], [bx, yb, bz], [bx, yb + h, bz], [ax, ya + h, az]], U = [[u0, 0], [u0 + .5, 0], [u0 + .5, 1], [u0, 1]];
+  const quad = (ax, az, bx, bz, ya, yb, h, u0, band) => {
+    const v0 = band ? 0 : .5, v1 = band ? .49 : 1;   // (band 1: the sunflowers' half of the texture)
+    const P = [[ax, ya, az], [bx, yb, bz], [bx, yb + h, bz], [ax, ya + h, az]], U = [[u0, v0], [u0 + .5, v0], [u0 + .5, v1], [u0, v1]];
     const nx = -(bz - az), nz = bx - ax, l = Math.hypot(nx, nz) || 1;
     for (const k of [0, 1, 2, 0, 2, 3]) { pos.push(...P[k]); uv.push(...U[k]); nrm.push(nx / l, .35, nz / l); }
   };
   // sample the tile on a 12 m grid for fields; each field's rows are laid on its own lattice
   for (let gx = x0; gx < x0 + size; gx += 12) for (let gz = z0; gz < z0 + size; gz += 12) {
     yield;   // (a 12 m cell: the job checks its slice here)
-    const c = crop(gx + 6, gz + 6); if (!c || (c.crop !== 'corn' && c.crop !== 'soy')) continue;
-    const ux = Math.cos(c.heading), uz = Math.sin(c.heading), vx = -uz, vz = ux, per = c.per || (c.crop === 'corn' ? .9 : .76);
-    const corn = c.crop === 'corn', h = corn ? 2.5 : .75, seg = corn ? 4 : 3;
+    const c = crop(gx + 6, gz + 6); if (!c || (c.crop !== 'corn' && c.crop !== 'soy' && c.crop !== 'sunflower')) continue;
+    const ux = Math.cos(c.heading), uz = Math.sin(c.heading), vx = -uz, vz = ux, per = c.per || (c.crop === 'corn' ? .9 : c.crop === 'sunflower' ? .8 : .76);
+    const corn = c.crop === 'corn', sun = c.crop === 'sunflower', h = corn ? 2.5 : sun ? 1.75 : .75, seg = corn ? 4 : sun ? 4 : 3;
     // rows crossing this 12 m cell: in the field's frame
     const cu = (gx + 6) * ux + (gz + 6) * uz, cv0 = (gx + 6) * vx + (gz + 6) * vz;
     for (let rv = Math.ceil((cv0 - 8.5) / per) * per; rv < cv0 + 8.5; rv += per) {
@@ -114,7 +133,7 @@ function* cropCardsGen(x0, z0, size, crop, groundH) {
         //  and then where it's thin)
         const grow = cropGrow(mx, mz), hr = hash(mx * .37 + mz * 1.9);
         if (hr < .03 + Math.max(0, .82 - grow) * .6) continue;
-        quad(ax + vx * j, az + vz * j, bx + vx * j, bz + vz * j, groundH(ax, az) - .05, groundH(bx, bz) - .05, h * grow * (.9 + hash(mx + mz) * .2), corn ? 0 : .5);
+        quad(ax + vx * j, az + vz * j, bx + vx * j, bz + vz * j, groundH(ax, az) - .05, groundH(bx, bz) - .05, h * grow * (.9 + hash(mx + mz) * .2), sun ? (hash(mx * 3.1 + mz) < .5 ? 0 : .5) : corn ? 0 : .5, sun ? 1 : 0);
       }
     }
   }

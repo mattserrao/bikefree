@@ -1151,7 +1151,7 @@ export class GraphCity {
       const a = (c - 20) * Math.PI / 4, ns = Math.sign(this.landBox.z0 - this.landBox.z1) || 1;
       return { crop: 'corn', heading: Math.atan2(ns * Math.sin(a), Math.cos(a)), per: .9 };
     }
-    if (c === LAND.crops) { const k = skanCrop(x, z); return { crop: k.crop, heading: k.heading + Math.PI / 2 }; }
+    if (c === LAND.crops) { const k = skanCrop(x, z); return { crop: this.profile.cropSwap?.[k.crop] || k.crop, heading: k.heading + Math.PI / 2 }; }   // ([11 Dec] profile.cropSwap: Long Valley's soy fields are sunflowers)
     if (c === 28) return { crop: 'hay', heading: 0 };
     if (c >= 24 && c <= 27) return { crop: 'stubble', heading: 0 };
     return null;

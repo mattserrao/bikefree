@@ -84,10 +84,10 @@ test('toolbox_guard.mjs: no Python in compare; refuses blank and missing stills'
 // The real thing: record one cheap route scene (Yosemite, one shot, ~15 s on a software GPU) and check its still.
 // Skipped without Chrome, or with BF_SKIP_BROWSER=1.
 const CHROME = findChrome();
-test('guard record of one scene gives a non-blank still (Chrome)', { skip: (!CHROME && 'no Chrome') || (process.env.BF_SKIP_BROWSER && 'BF_SKIP_BROWSER'), timeout: 300000 }, () => {
+test('guard record of one scene gives a non-blank still (Chrome)', { skip: (!CHROME && 'no Chrome') || (process.env.BF_SKIP_BROWSER && 'BF_SKIP_BROWSER'), timeout: 560000 }, () => {   // ([11 Dec] the runners took 154–256 s against the old 280 s: flaky on a slow one)
   const d = mkdtempSync(join(tmpdir(), 'bf-guard-'));
   try {
-    const r = spawnSync(process.execPath, [join(ROOT, 'tools/toolbox_guard.mjs'), 'record', d, 'hetchhetchy'], { cwd: ROOT, encoding: 'utf8', timeout: 280000 });
+    const r = spawnSync(process.execPath, [join(ROOT, 'tools/toolbox_guard.mjs'), 'record', d, 'hetchhetchy'], { cwd: ROOT, encoding: 'utf8', timeout: 540000 });
     const file = join(d, 'hetchhetchy', 'hetchhetchy-2000.png');
     assert.ok(existsSync(file), r.stdout + r.stderr);
     const s = imageStats(readFileSync(file));

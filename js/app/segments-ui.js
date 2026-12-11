@@ -1,0 +1,243 @@
+// Timed segments and achievements on the ride (11 Dec 2026, owner: "KOMs and sprints", "landmark achievements"): the map's
+// segments (js/segments.js) timed as you ride over them, a small banner while you're on one (its name, length and grade,
+// the time and the gap to your best), its result at the finish (the time, a PB or not, the gap to your best and to your last
+// attempt), the ride's segments in the summary, the achievements (js/achievements.js) unlocked with a toast, and the
+// Achievements panel on the menu (your achievements and your segment bests). Everything is kept through the data layer
+// (js/data/: this device by default).
+// (Part of the app: js/app.js imports every module in js/app/.)
+import { routeAt } from '../gpx.js';
+import { SegmentTracker, segmentLabel, liveGap, fmtSegTime, fmtGap } from '../segments.js';
+import { AchievementTracker } from '../achievements.js';
+import { dataStore } from '../data/index.js';
+import { $, toast, log, profiles, session, imperial, fmtDist, distUnit, escapeHtml } from './core.js';
+
+/** The maps with segments or achievements (routes/cities/<map>-segments.json, -achievements.json): the panel lists these. */
+export const SEGMENT_MAPS = [{ id: 'longvalley', name: 'Long Valley' }];
+const RESULT_S = 10;           // the finish's result stays up this long
+const SAVE_EVERY_MS = 20000;   // the achievements' progress is saved this often (and at the end of a ride)
+
+const achDocs = new Map();     // map → Promise<achievements file | null>
+function loadAchievementsDoc(map) {
+  if (!achDocs.has(map)) {
+    achDocs.set(map, fetch(`routes/cities/${map}-achievements.json`).then((r) => (r.ok ? r.json() : null)).catch(() => { achDocs.delete(map); return null; }));
+  }
+  return achDocs.get(map);
+}
+
+/** The map a route rides on ('longvalley'), or null (a park's route, no map). */
+export function mapOf(route) {
+  return route?.base?.graph?.json?.id || route?.graph?.json?.id || null;
+}
+/** The route the rider is on now (a route, or a free ride's / workout's network scenery) and where on it. */
+function riderSpot() {
+  const r = session.mode === 'route' ? session.route : session.sceneryRoute;
+  if (!r?.lat?.length) return null;
+  const pos = session.mode === 'route' ? session.routePos : session.sceneryPos;
+  return { route: r, map: mapOf(r), ...routeAt(r, pos) };
+}
+
+const userId = () => profiles.active?.id || 'local';
+const isDemo = () => session.demoSpeedMps != null;
+
+// ---------- The ride's state ----------
+const S = {
+  map: null, loading: null, tracker: null, ach: null, achUser: null,
+  live: new Map(),     // seg id → { def, best, last } (looked up at the start)
+  result: null,        // { html, until } the last finish's result on the banner
+  rideEfforts: [],     // this ride's finished segments, for the summary
+  lastDist: 0, lastPosAt: 0, lastSaveAt: 0,
+};
+
+async function useMap(map) {
+  if (S.map === map && S.achUser === userId()) return;
+  S.map = map; S.tracker = null; S.ach = null; S.live.clear(); S.achUser = userId();
+  if (!map) return;
+  const want = map, user = S.achUser;
+  S.loading = (async () => {
+    const [defs, doc, state] = await Promise.all([
+      dataStore().getSegments(map).catch(() => []),
+      loadAchievementsDoc(map),
+      dataStore().getAchievements(user).catch(() => []),
+    ]);
+    if (S.map !== want || S.achUser !== user) return;
+    S.tracker = defs.length ? new SegmentTracker(defs) : null;
+    S.ach = doc ? new AchievementTracker(doc, { state, segments: defs }) : null;
+    S.lastDist = session.distanceM;
+    if (defs.length || doc) log('app', `${map}: ${defs.length} timed segments, ${doc?.achievements?.length || 0} achievements`, 'debug');
+  })().finally(() => { S.loading = null; });
+}
+
+// ---------- The banner (ride screen, top centre) ----------
+function bannerHtml(def, elapsedS, frac, best) {
+  const gap = liveGap(best, frac, elapsedS);
+  const toGo = Math.max(0, def.lengthM * (1 - frac));
+  const pct = Math.max(0, Math.min(100, frac * 100));
+  return `<div class="kom-head"><span class="kom-kind ${def.kind}">${def.kind === 'climb' ? 'KOM' : 'Sprint'}</span>${escapeHtml(segmentLabel(def, { imperial: imperial() }).split(' · ').slice(1).join(' · '))}</div>
+    <div class="kom-line"><b>${fmtSegTime(elapsedS)}</b>${gap == null ? '<small>first attempt</small>' : `<small class="${gap <= 0 ? 'ahead' : 'behind'}">${fmtGap(gap)} vs best</small>`}<small>${fmtDist(toGo, 1)} ${distUnit()} to go</small></div>
+    <div class="kom-bar"><i style="width:${pct.toFixed(1)}%"></i></div>`;
+}
+function renderBanner() {
+  const el = $('hKom');
+  if (!el) return;
+  const now = performance.now();
+  const active = S.tracker?.active || [];
+  if (active.length) {
+    // (the one furthest along: segments seldom overlap)
+    const a = active.reduce((x, y) => (y.frac > x.frac ? y : x));
+    el.className = 'glass kom-banner';
+    el.innerHTML = bannerHtml(a.seg, a.elapsedS, a.frac, S.live.get(a.seg.id)?.best || null);
+    el.hidden = false;
+  } else if (S.result && now < S.result.until) {
+    el.className = `glass kom-banner done${S.result.pb ? ' pb' : ''}`;
+    if (el.innerHTML !== S.result.html) el.innerHTML = S.result.html;
+    el.hidden = false;
+  } else {
+    S.result = null;
+    el.hidden = true;
+  }
+}
+
+function resultHtml(def, r) {
+  const parts = [];
+  if (r.deltaBest != null) parts.push(`<small class="${r.deltaBest <= 0 ? 'ahead' : 'behind'}">${fmtGap(r.deltaBest)} vs best</small>`);
+  if (r.deltaLast != null) parts.push(`<small class="${r.deltaLast <= 0 ? 'ahead' : 'behind'}">${fmtGap(r.deltaLast)} vs last</small>`);
+  return `<div class="kom-head"><span class="kom-kind ${def.kind}">${def.kind === 'climb' ? 'KOM' : 'Sprint'}</span>${escapeHtml(def.name)}${r.pb && r.deltaBest != null ? ' <em class="kom-pb">PB</em>' : ''}</div>
+    <div class="kom-line"><b>${fmtSegTime(r.elapsedS)}</b>${parts.join('') || '<small>first attempt</small>'}${r.avgW ? `<small>${Math.round(r.avgW)} W</small>` : ''}</div>`;
+}
+
+// ---------- Segment events ----------
+async function onStart(def) {
+  const demo = isDemo(), u = userId();
+  const entry = { def, best: null, last: null };
+  S.live.set(def.id, entry);
+  log('app', `Segment: ${segmentLabel(def)}`, 'ok');
+  try {
+    const [best, last] = await Promise.all([dataStore().getBest(u, def.id, { demo }), dataStore().getLast(u, def.id, { demo })]);
+    entry.best = best; entry.last = last;
+  } catch (err) { log('app', `Segment history: ${err?.message || err}`, 'debug'); }
+}
+
+async function onFinish(ev) {
+  const def = ev.seg, entry = S.live.get(def.id) || { best: null, last: null };
+  S.live.delete(def.id);
+  const { best, last } = entry, demo = isDemo();
+  const r = { elapsedS: ev.elapsedS, avgW: ev.avgW, deltaBest: best ? ev.elapsedS - best.elapsedS : null, deltaLast: last ? ev.elapsedS - last.elapsedS : null };
+  r.pb = !best || ev.elapsedS < best.elapsedS;
+  S.result = { html: resultHtml(def, r), until: performance.now() + RESULT_S * 1000, pb: r.pb && !!best };
+  S.rideEfforts.push({ def, ...r, first: !best, demo });
+  log('app', `${def.name}: ${fmtSegTime(ev.elapsedS)}${r.pb ? (best ? ' — new PB' : ' — first time') : ''}${r.deltaBest != null ? ` (${fmtGap(r.deltaBest)} vs best)` : ''}`, 'ok');
+  if (r.pb && best) toast(`New PB · ${def.name} · ${fmtSegTime(ev.elapsedS)} (${fmtGap(r.deltaBest)})`);
+  try {
+    await dataStore().saveEffort({ userId: userId(), segmentId: def.id, map: def.map, elapsedS: ev.elapsedS, avgW: ev.avgW, lengthM: def.lengthM,
+      rideId: session.recorder.startedAt ?? null, startedAt: Date.now() - ev.elapsedS * 1000, demo });
+  } catch (err) { log('app', `Could not save the segment time: ${err?.message || err}`, 'error'); }
+  if (S.ach) unlocked(S.ach.onSegment(def.id));
+}
+
+function unlocked(list) {
+  for (const a of list || []) {
+    toast(`Achievement unlocked · ${a.name} — ${a.description}`);
+    log('app', `Achievement unlocked: ${a.name}`, 'ok');
+    dataStore().unlockAchievement(userId(), a.id, { rideId: session.recorder.startedAt ?? null }).catch((err) => log('app', `Could not save the achievement: ${err?.message || err}`, 'error'));
+  }
+  if (list?.length) saveProgress(true);
+}
+
+function saveProgress(force = false) {
+  const now = performance.now();
+  if (!S.ach || (!force && now - S.lastSaveAt < SAVE_EVERY_MS)) return;
+  S.lastSaveAt = now;
+  const u = S.achUser || userId();
+  for (const { achievementId, progress } of S.ach.takeDirty()) {
+    dataStore().saveAchievementProgress(u, achievementId, progress).catch((err) => log('app', `Could not save achievement progress: ${err?.message || err}`, 'debug'));
+  }
+}
+
+// ---------- Each clock tick ----------
+function onTick() {
+  const spot = riderSpot();
+  const map = spot?.map || null;
+  if (map !== S.map || (map && S.achUser !== userId())) useMap(map);
+  if (!spot || !map || S.loading) { renderBanner(); return; }
+  const distM = session.distanceM;
+  if (distM < S.lastDist - 1) { S.ach?.newRide(); S.tracker?.reset(); S.live.clear(); }   // (a new ride)
+  if (S.tracker) {
+    for (const ev of S.tracker.update({ lat: spot.lat, lon: spot.lon, distM, timeS: session.movingS, power: session.power })) {
+      if (ev.type === 'start') onStart(ev.seg);
+      else if (ev.type === 'finish') onFinish(ev);
+      else if (ev.type === 'abort') { S.live.delete(ev.seg.id); log('app', `Segment ${ev.seg.name}: left it (${ev.reason})`, 'debug'); }
+    }
+  }
+  if (S.ach && session.running) {
+    const dm = distM - S.lastDist;
+    if (dm > 0 && dm < 2000) unlocked(S.ach.onDistance(dm));
+    const now = performance.now();
+    if (now - S.lastPosAt > 1000) { S.lastPosAt = now; unlocked(S.ach.onPosition(spot.lat, spot.lon)); }
+    saveProgress();
+  }
+  S.lastDist = distM;
+  renderBanner();
+}
+session.addEventListener('tick', onTick);
+
+// ---------- The summary and the end of a ride ----------
+/** The ride's segments for the summary: a table, or '' when there were none. */
+export function segmentSummaryHtml() {
+  if (!S.rideEfforts.length) return '';
+  const rows = S.rideEfforts.map((e) => `<tr><td><span class="kom-kind ${e.def.kind}">${e.def.kind === 'climb' ? 'KOM' : 'Sprint'}</span> ${escapeHtml(e.def.name)}</td>` +
+    `<td>${fmtSegTime(e.elapsedS)}${e.pb ? ` <em class="kom-pb">${e.first ? 'first' : 'PB'}</em>` : ''}</td>` +
+    `<td>${e.deltaBest == null ? '—' : fmtGap(e.deltaBest)}</td><td>${e.deltaLast == null ? '—' : fmtGap(e.deltaLast)}</td>` +
+    `<td>${e.avgW ? `${Math.round(e.avgW)} W` : '—'}</td></tr>`).join('');
+  return `<table><thead><tr><th>Segment</th><th>Time</th><th>vs best</th><th>vs last</th><th>Avg</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+/** The ride is over (`ride`: the finished ride when it was saved, null when discarded): its summary to the data layer, the progress saved, the ride's list cleared. */
+export async function segmentsRideEnded(ride) {
+  saveProgress(true);
+  S.ach?.newRide();
+  S.tracker?.reset();
+  S.live.clear(); S.result = null; S.rideEfforts = [];
+  renderBanner();
+  if (!ride) return;
+  const s = ride.summary || {};
+  if (profiles.active) dataStore().saveProfile({ id: profiles.active.id, name: profiles.active.name || '' }).catch(() => {});   // (the leaderboards' names)
+  try {
+    await dataStore().saveRideSummary({ id: ride.id, userId: ride.profileId || userId(), map: S.map, routeId: null, name: ride.name || '',
+      startedAt: ride.startedAt, timerS: s.timerS || 0, distanceM: s.distanceM || 0, ascentM: s.ascentM || 0, avgPower: s.avgPower ?? null, demo: !!ride.demo });
+  } catch (err) { log('app', `Could not save the ride summary: ${err?.message || err}`, 'debug'); }
+}
+
+// ---------- The Achievements panel (menu) ----------
+async function renderAchievements() {
+  const box = $('achList'), u = userId();
+  $('achTitle').textContent = `${profiles.active?.name || 'Your'}${profiles.active?.name ? '’s' : ''} achievements`;
+  const parts = [];
+  for (const m of SEGMENT_MAPS) {
+    const [doc, defs, state] = await Promise.all([loadAchievementsDoc(m.id), dataStore().getSegments(m.id).catch(() => []), dataStore().getAchievements(u).catch(() => [])]);
+    const t = new AchievementTracker(doc, { state, segments: defs });
+    const items = t.defs.map((a) => ({ a, st: t.status(a), at: t.state.get(a.id)?.unlockedAt }))
+      .sort((x, y) => (y.st.unlocked - x.st.unlocked) || (y.st.done / (y.st.total || 1) - x.st.done / (x.st.total || 1)));
+    const got = items.filter((x) => x.st.unlocked).length;
+    parts.push(`<h3 class="ach-map">${escapeHtml(m.name)} <small>${got} / ${items.length}</small></h3><div class="ach-grid">` + items.map(({ a, st, at }) => {
+      const prog = a.criteria.type === 'distance' ? `${fmtDist(st.done, 0)} / ${fmtDist(st.total, 0)} ${distUnit()}` : `${st.done} / ${st.total}`;
+      return `<div class="ach${st.unlocked ? ' on' : ''}"><b>${escapeHtml(a.name)}</b><span>${escapeHtml(a.description)}</span>` +
+        `<small>${st.unlocked ? `Unlocked ${at ? new Date(at).toLocaleDateString([], { dateStyle: 'medium' }) : ''}` : prog}</small>` +
+        `${st.unlocked ? '' : `<i class="ach-bar"><i style="width:${st.total ? Math.round((st.done / st.total) * 100) : 0}%"></i></i>`}</div>`;
+    }).join('') + '</div>');
+    // the segments: your best and your last on each
+    const rows = await Promise.all(defs.map(async (d) => {
+      const [best, last] = await Promise.all([dataStore().getBest(u, d.id).catch(() => null), dataStore().getLast(u, d.id).catch(() => null)]);
+      return `<tr><td><span class="kom-kind ${d.kind}">${d.kind === 'climb' ? 'KOM' : 'Sprint'}</span> ${escapeHtml(d.name)}</td><td>${fmtDist(d.lengthM, 1)} ${distUnit()}${d.kind === 'climb' ? ` · ${d.avgGradePct.toFixed(1)} %` : ''}</td>` +
+        `<td>${best ? fmtSegTime(best.elapsedS) : '—'}</td><td>${last ? fmtSegTime(last.elapsedS) : '—'}</td></tr>`;
+    }));
+    if (rows.length) parts.push(`<div class="sum-laps"><table><thead><tr><th>Segment</th><th>Length</th><th>Best</th><th>Last</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>`);
+  }
+  box.innerHTML = parts.join('') || '<p class="muted">No achievements yet.</p>';
+}
+$('achBtn')?.addEventListener('click', async () => {
+  $('achList').innerHTML = '<p class="muted">Loading…</p>';
+  $('achievements').showModal();
+  try { await renderAchievements(); } catch (err) { $('achList').innerHTML = `<p class="muted">Could not load the achievements (${escapeHtml(err?.message || err)}).</p>`; }
+});
+
+export { renderAchievements };
