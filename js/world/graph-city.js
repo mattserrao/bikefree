@@ -222,7 +222,7 @@ export class GraphCity {
     //  the city preset's .25 — map-profile.js)
     this.carKeep = this.profile.carShare ?? 1;
     // ([zwift-look] a map's near band: its trees within ~nearM m drawn as their grown leaf-cluster models, not cards)
-    this.forest = new TreeEngine({ renderer: world.renderer, parent: host.group, quality: world.qualityKey, uTime: this.treeTime, lights: { hemi: world.hemi, sun: world.sun }, kit: this.treeKit, near: (MOBILE ? .6 : 1) * (this.profile.trees?.nearM || 0), scene: world.scene,
+    this.forest = new TreeEngine({ releaseModels: true, renderer: world.renderer, parent: host.group, quality: world.qualityKey, uTime: this.treeTime, lights: { hemi: world.hemi, sun: world.sun }, kit: this.treeKit, near: (MOBILE ? .6 : 1) * (this.profile.trees?.nearM || 0), scene: world.scene,
       // [tree-depth 3 Dec] a map's opt-ins (CNY first): depth on the cards, more photos round each tree, the blue-noise swap
       // ([Long Valley visual pass, 9 Dec] ?look=photo: profile.photoTrees over profile.trees — the map's photo-look opt-ins)
       ...(() => { const T = { ...(this.profile.trees || {}), ...(world.photo ? this.profile.photoTrees || {} : {}) }; return {

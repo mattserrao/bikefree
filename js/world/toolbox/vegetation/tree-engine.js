@@ -33,6 +33,7 @@ import { calibrateCards } from './card-match.js';   // [tree-match 29 Nov] the c
 import { ruleTrees } from './tree-rules.js';   // [tree-look 30 Nov] the world-wide planting rules (half the trees, 25 % bigger, giants towering)
 import { anchor } from '../core/shader-patch.js';   // [review 27 Nov] T8: a missing shader anchor throws
 import { BLUE, BLUE_T, BLUE_GLSL, blueNoiseTexture } from './blue-noise.js';   // [tree-depth 3 Dec] the swap's blue-noise dissolve
+import { packGeometry } from '../core/mesh-builder.js';
 // ([10 Dec, shader/memory review] the impostor atlases' memory budget on laptops and desktops: 95 MB (was 190), × 1.375
 //  with the depth cards — Long Valley's colour, normal and depth atlases with their mips came to ~260 MB of GPU memory,
 //  the largest single item; half the budget is ~0.71× the texels a side, and the mips still serve the far cards)
@@ -395,7 +396,7 @@ export class TreeEngine {
       if (!t) return;
       // ([gtts memory] the grown models' vertices are read only for the boxes below, before any upload: their CPU copy
       //  goes once the GPU has them — marked before the pools add their per-instance attribute)
-      if (this.releaseModels && !nearOnly) for (const g of [t.wood, t.leaves]) if (g) releaseAfterUpload(g);   // (trees only: the understory's models are the scatter's too)
+      if (this.releaseModels && !nearOnly) for (const g of [t.wood, t.leaves]) if (g) releaseAfterUpload(packGeometry(g));   // ([10 Dec, memory pass] packed too: normals and colours in bytes)   // (trees only: the understory's models are the scatter's too)
       const parts = [];
       for (const [part, geo] of [['wood', t.wood], ['leaves', t.leaves]]) {
         if (!geo) continue;

@@ -464,7 +464,7 @@ Map-owned modules (built for one map; their pieces are still usable through thei
 |---|---|---|
 | `core/chunk-mesh.js` | `chunkAlong` | A mesh laid along a whole route (the road, the trail, the shoulder) split into pieces of ~3 km, each with its own |
 | `core/frame-audit.js` | `auditFrame` `albedoView` |  |
-| `core/geo-lod.js` | `LOD_ERRORS` `PX_RAD` `PX_SHARE` `lodDistance` `GeoLods` | [perf pass, 8 Dec 2026] Far versions of merged landmark geometry, made in the browser (meshoptimizer's simplifier, |
+| `core/geo-lod.js` | `LOD_ERRORS` `PX_RAD` `PX_SHARE` `lodDistance` `FAR_M` `GeoLods` … | [perf pass, 8 Dec 2026] Far versions of merged landmark geometry, made in the browser (meshoptimizer's simplifier, |
 | `core/geo.js` | `EARTH_R` `makeProjection` `makeRouteIndex` | Toolbox core: the local metre frame and the route's spatial index. Pure functions (tested in Node). |
 | `core/ghost.js` | `ghostMask` `ghostAt` `undergroundAt` `offStreetAt` | Ghost stretches of a route: where a ride network's base tour rides a segment a second time to reach the next |
 | `core/in-view.js` | `inView` | The shared "is it on screen?" test the life pools and the near plant pools use when they pack their instances (culling review 4 Dec 2026). |
