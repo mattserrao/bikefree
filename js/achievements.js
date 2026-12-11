@@ -11,7 +11,10 @@
 //   { type: 'segments', kind: 'climb' | 'sprint', count: n } complete n different segments of a kind
 //   { type: 'segments', kind, all: true }                    …every one of that kind on the map
 //   { type: 'distance', km, scope: 'total' | 'ride' }        ride km on the map, all rides together or in one ride
-// Progress (kept per rider and achievement): { visited: [point id…] } | { done: [segment id…] } | { m: metres }.
+// scope: 'ride' on a visit or a segments one (11 Dec 2026, owner: "in-one-ride achievements"): all of it within a single
+// ride (e.g. both lakes, three cols, the Three Rivers in one ride); the default ('total') counts over any rides.
+// Progress (kept per rider and achievement): { visited: [point id…] } | { done: [segment id…] } | { m: metres } |
+// { best: n } (a one-ride one: the most of it done in a ride so far — metres for a distance, points / sets / segments else).
 
 export const ACHIEVEMENTS_FORMAT = 'bikefree-achievements-1';
 const R = 6371000, toRad = Math.PI / 180;
@@ -31,6 +34,8 @@ export class AchievementTracker {
     for (const s of state || []) this.state.set(s.achievementId, { unlockedAt: s.unlockedAt ?? null, progress: s.progress ?? null });
     this.dirty = new Set();   // achievements whose progress changed since takeDirty()
     this.rideM = 0;
+    this.rideSets = new Map();   // a one-ride achievement → the points / segments done in this ride (a Set)
+    this.base = new Map();       // an achievement → its progress before this ride first changed it (takeDirty: the ride's gain)
     // every point of every set, in a local frame (the first point's), for the position checks
     const first = Object.values(this.sets).flat()[0];
     this.lat0 = first?.lat ?? 0; this.lon0 = first?.lon ?? 0;
@@ -55,8 +60,20 @@ export class AchievementTracker {
     return [];
   }
 
-  /** How far along an achievement is: { done, total } (metres for a distance one). */
+  /** A visit or segments achievement counted within one ride. */
+  _perRide(a) { return a.criteria.scope === 'ride' && a.criteria.type !== 'distance'; }
+
+  /** How far along an achievement is: { done, total, unlocked } (metres for a distance one; a one-ride one: `ride`, this
+   *  ride's count, and `done` the best ride's). */
   status(a) {
+    if (this._perRide(a)) {
+      const cur = this._count(a, this.rideSets.get(a.id) || new Set(), false), best = this.progressOf(a.id)?.best || 0;
+      return { done: cur.unlocked ? cur.total : Math.min(cur.total, Math.max(cur.done, best)), total: cur.total, unlocked: cur.unlocked, ride: cur.done };
+    }
+    return this._count(a, null, true);
+  }
+
+  _count(a, haveSet, fromProgress) {
     const c = a.criteria, p = this.progressOf(a.id), unlocked = this.isUnlocked(a.id);
     if (c.type === 'distance') {
       const total = c.km * 1000;
@@ -64,7 +81,7 @@ export class AchievementTracker {
       return { done: unlocked ? total : Math.min(total, done), total, unlocked };
     }
     const targets = this._targets(a);
-    const have = new Set(c.type === 'visit' ? p?.visited || [] : p?.done || []);
+    const have = fromProgress ? new Set(c.type === 'visit' ? p?.visited || [] : p?.done || []) : haveSet;
     if (c.type === 'visit' && c.any) {   // (one point of each set is enough: the sets count, not the points)
       const sets = (c.sets || []).filter((s) => this.sets[s]?.length);
       const done = sets.filter((s) => this.sets[s].some((q) => have.has(q.id))).length;
@@ -78,13 +95,27 @@ export class AchievementTracker {
 
   _met(a) {
     const s = this.status(a);
-    return s.total > 0 && s.done >= s.total;
+    return s.total > 0 && (s.ride ?? s.done) >= s.total;
   }
 
   _progress(id, fn) {
     const st = this.state.get(id) || { unlockedAt: null, progress: null };
     const next = fn(st.progress);
-    if (next) { st.progress = next; this.state.set(id, st); this.dirty.add(id); }
+    if (next) {
+      if (!this.base.has(id)) this.base.set(id, st.progress ? JSON.parse(JSON.stringify(st.progress)) : null);
+      st.progress = next; this.state.set(id, st); this.dirty.add(id);
+    }
+  }
+
+  /** This ride did `ids` of a one-ride achievement → true when its count grew (the best ride's count kept as progress). */
+  _rideAdd(a, ids) {
+    const set = this.rideSets.get(a.id) || new Set(), n = set.size;
+    for (const h of ids) set.add(h);
+    this.rideSets.set(a.id, set);
+    if (set.size === n) return false;
+    const { ride } = this.status(a);
+    this._progress(a.id, (p) => (ride > (p?.best || 0) ? { ...(p || {}), best: ride } : null));
+    return true;
   }
 
   /** Mark achievements met now as unlocked (at `at`) → the newly unlocked definitions. */
@@ -112,6 +143,7 @@ export class AchievementTracker {
       const want = new Set(this._targets(a));
       const hits = near.filter((id) => want.has(id));
       if (!hits.length) continue;
+      if (this._perRide(a)) { if (this._rideAdd(a, hits)) changed = true; continue; }
       this._progress(a.id, (p) => {
         const v = new Set(p?.visited || []), n = v.size;
         for (const h of hits) v.add(h);
@@ -129,6 +161,7 @@ export class AchievementTracker {
     for (const a of this.defs) {
       if (a.criteria.type !== 'segments' || this.isUnlocked(a.id)) continue;
       if (!this._targets(a).includes(segmentId)) continue;
+      if (this._perRide(a)) { if (this._rideAdd(a, [segmentId])) changed = true; continue; }
       this._progress(a.id, (p) => {
         const d = new Set(p?.done || []);
         if (d.has(segmentId)) return null;
@@ -154,12 +187,13 @@ export class AchievementTracker {
     return this._unlock(at);
   }
 
-  /** A new ride: the one-ride distance starts again. */
-  newRide() { this.rideM = 0; }
+  /** A new ride: the one-ride distance, points and segments start again. */
+  newRide() { this.rideM = 0; this.rideSets.clear(); this.base.clear(); }
 
-  /** The achievements whose progress changed since the last call: [{ achievementId, progress }]. */
+  /** The achievements whose progress changed since the last call: [{ achievementId, progress, base }] (base: before this
+   *  ride first changed it — js/data/ride-journal.js mergeProgress). */
   takeDirty() {
-    const out = [...this.dirty].map((id) => ({ achievementId: id, progress: this.progressOf(id) }));
+    const out = [...this.dirty].map((id) => ({ achievementId: id, progress: this.progressOf(id), base: this.base.get(id) ?? null }));
     this.dirty.clear();
     return out;
   }
@@ -174,6 +208,7 @@ export function validateAchievements(doc, segments = []) {
     if (!a.id || ids.has(a.id)) errs.push(`duplicate or missing id ${a.id}`);
     ids.add(a.id);
     const c = a.criteria || {};
+    if (c.scope != null && !['ride', 'total'].includes(c.scope)) errs.push(`${a.id}: scope ${c.scope}`);
     if (c.type === 'visit') for (const s of c.sets || []) { if (!doc.sets?.[s]?.length) errs.push(`${a.id}: no set ${s}`); }
     else if (c.type === 'segments') { for (const s of c.ids || []) if (segments.length && !segIds.has(s)) errs.push(`${a.id}: no segment ${s}`); }
     else if (c.type === 'distance') { if (!(c.km > 0)) errs.push(`${a.id}: km`); }

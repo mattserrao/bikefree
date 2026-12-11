@@ -97,6 +97,10 @@ def main():
     if 'Le Mur' in seg_ids: add('le-mur', 'Le Mur', 'Climb Le Mur from bottom to top', {'type': 'segments', 'ids': [seg_ids['Le Mur']]}, 'kom')
     if 'Montée du Pic' in seg_ids: add('pic', 'Montée du Pic', 'Climb the Montée du Pic from bottom to top', {'type': 'segments', 'ids': [seg_ids['Montée du Pic']]}, 'kom')
     add('all-koms', 'Roi de la Vallée', 'Complete every timed climb in Long Valley', {'type': 'segments', 'kind': 'climb', 'all': True}, 'kom')
+    # in one ride (11 Dec 2026, owner: "in-one-ride achievements")
+    add('three-cols-ride', 'Trois cols', 'Complete three timed climbs in one ride', {'type': 'segments', 'kind': 'climb', 'count': 3, 'scope': 'ride'}, 'kom')
+    if 'Le Mur' in seg_ids and 'Montée du Pic' in seg_ids:
+        add('pic-mur-ride', 'Le Pic et le Mur', 'Climb the Montée du Pic and Le Mur in one ride', {'type': 'segments', 'ids': [seg_ids['Montée du Pic'], seg_ids['Le Mur']], 'scope': 'ride'}, 'kom')
     add('all-sprints', 'Sprinteur', 'Complete every sprint in Long Valley', {'type': 'segments', 'kind': 'sprint', 'all': True}, 'sprint')
     add('ride-50', 'Grande journée', 'Ride 50 km in Long Valley in one ride', {'type': 'distance', 'km': 50, 'scope': 'ride'}, 'distance')
     add('total-100', 'Cent bornes', 'Ride 100 km in Long Valley', {'type': 'distance', 'km': 100, 'scope': 'total'}, 'distance')

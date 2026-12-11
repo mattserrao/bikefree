@@ -5,8 +5,11 @@
 //   bikefree.data.v1.achievements.<userId>           { <achievementId>: { unlockedAt, rideId, progress } }
 //   bikefree.data.v1.rides.<userId>                  [summary…] oldest first, the newest MAX_RIDES kept
 //   bikefree.data.v1.profiles                        { <id>: { id, name } }
+//   bikefree.data.v1.achievementUsers                ["<userId>"…] (the achievement counts' index)
+//   bikefree.data.v1.pending / .queue                a ride's provisional records (js/data/ride-journal.js), the sync
+//                                                    queue to Supabase (js/data/sync-queue.js)
 // Segment definitions come from the map's file (routes/cities/<map>-segments.json), fetched once per map.
-import { normEffort, fastest, assertContract } from './contract.js';
+import { normEffort, fastest, assertContract, monthStart } from './contract.js';
 
 const P = 'bikefree.data.v1.';
 export const MAX_EFFORTS = 200;   // per rider and segment
@@ -75,17 +78,32 @@ export function createLocalAdapter({ storage = null, loadSegments = fetchSegment
       return last;
     },
 
-    async getLeaderboard(segmentId, { limit = 10 } = {}) {
+    async getLeaderboard(segmentId, { limit = 10, period = 'all' } = {}) {
       // (on this device: its riders — the profiles — each with their best)
-      const names = read('profiles', {});
+      const names = read('profiles', {}), from = period === 'month' ? monthStart(now()) : -Infinity;
       const rows = [];
       for (const key of read('effortKeys', [])) {
         const [userId, seg] = key.split('|');
         if (seg !== segmentId) continue;
-        const b = fastest(pick(effortsOf(userId, segmentId), false));
+        const b = fastest(pick(effortsOf(userId, segmentId), false).filter((e) => (e.startedAt ?? e.createdAt) >= from));
         if (b) rows.push({ userId, name: names[userId]?.name || null, elapsedS: b.elapsedS, effortId: b.id, startedAt: b.startedAt });
       }
       rows.sort((a, b) => a.elapsedS - b.elapsedS);
+      return rows.slice(0, limit).map((r, i) => ({ rank: i + 1, ...r }));
+    },
+
+    async getAchievementCounts(map, { limit = 10, ids = null } = {}) {
+      // (on this device: its riders — the profiles, and any rider with achievements kept here — counted over `ids`, else
+      // over the achievement ids that start with the map's prefix: 'lv-' for Long Valley, '<map>-' for the others)
+      const names = read('profiles', {}), want = ids ? new Set(ids) : null;
+      const prefix = map === 'longvalley' ? 'lv-' : `${map}-`;
+      const users = new Set([...Object.keys(names), ...read('achievementUsers', [])]);
+      const rows = [];
+      for (const userId of users) {
+        const unlocked = Object.entries(read(`achievements.${userId}`, {})).filter(([id, a]) => a?.unlockedAt && (want ? want.has(id) : !map || id.startsWith(prefix))).length;
+        if (unlocked) rows.push({ userId, name: names[userId]?.name || null, unlocked });
+      }
+      rows.sort((a, b) => b.unlocked - a.unlocked);
       return rows.slice(0, limit).map((r, i) => ({ rank: i + 1, ...r }));
     },
 
@@ -106,6 +124,8 @@ export function createLocalAdapter({ storage = null, loadSegments = fetchSegment
       if (was?.unlockedAt) return { achievementId, unlockedAt: was.unlockedAt, isNew: false };
       all[achievementId] = { ...(was || {}), unlockedAt: at, rideId };
       write(`achievements.${userId}`, all);
+      const users = read('achievementUsers', []);
+      if (!users.includes(String(userId))) { users.push(String(userId)); write('achievementUsers', users); }
       return { achievementId, unlockedAt: at, isNew: true };
     },
 

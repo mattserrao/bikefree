@@ -383,6 +383,22 @@
    }
   },
   {
+   "id": "pgh-three-rivers-ride",
+   "name": "Three Rivers in a Day",
+   "description": "Cross the Allegheny, the Monongahela and the Ohio in one ride",
+   "icon": "river",
+   "criteria": {
+    "type": "visit",
+    "sets": [
+     "river-allegheny",
+     "river-monongahela",
+     "river-ohio"
+    ],
+    "any": true,
+    "scope": "ride"
+   }
+  },
+  {
    "id": "pgh-inclines",
    "name": "Up the Inclines",
    "description": "Ride up to the tops of both inclines on Mount Washington",

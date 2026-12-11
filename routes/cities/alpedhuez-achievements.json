@@ -232,6 +232,19 @@
    }
   },
   {
+   "id": "alpedhuez-three-cols-ride",
+   "name": "Trois Cols en un jour",
+   "description": "Reach the tops of the Col Bayard, the Col du Noyer and the Col d’Ornon in one ride",
+   "icon": "kom",
+   "criteria": {
+    "type": "visit",
+    "sets": [
+     "cols"
+    ],
+    "scope": "ride"
+   }
+  },
+  {
    "id": "alpedhuez-alpe",
    "name": "L'Alpe",
    "description": "Climb Alpe d'Huez from Le Bourg-d'Oisans to the finish",

@@ -131,6 +131,20 @@
    }
   },
   {
+   "id": "bigsur-hurricane-both-ride",
+   "name": "There and Back",
+   "description": "Climb Hurricane Point from the south and from the north in one ride",
+   "icon": "kom",
+   "criteria": {
+    "type": "segments",
+    "ids": [
+     "bigsur-climb-hurricane-point-south",
+     "bigsur-climb-hurricane-point-north"
+    ],
+    "scope": "ride"
+   }
+  },
+  {
    "id": "bigsur-first-kom",
    "name": "First climb",
    "description": "Complete any timed climb in Big Sur",
