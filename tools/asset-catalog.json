@@ -4,7 +4,7 @@
  "counts": {
   "models": 290,
   "textures": 42,
-  "kits": 225
+  "kits": 226
  },
  "models": [
   {
@@ -5961,6 +5961,16 @@
     "commonModels"
    ],
    "desc": "Long Valley — the map-wide pieces (the coordinator's; see index.js):",
+   "mapOwned": true
+  },
+  {
+   "module": "landmarks/longvalley/country.js",
+   "folder": "landmarks",
+   "exports": [
+    "COUNTRY_BANDS",
+    "countryModels"
+   ],
+   "desc": "Long Valley — the countryside (10 Dec 2026, Project doc claude/long-valley-variety-plan.md; user: \"Find other areas that",
    "mapOwned": true
   },
   {

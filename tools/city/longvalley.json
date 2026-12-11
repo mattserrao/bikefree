@@ -414,6 +414,8 @@
    "verge": "#7a8150"
   },
   "noPoles": "^(Route de la Brume|Combe de Fer|Route des Granges|Montée du Haut-Col|Corniche des Neiges|Montée du Pic|Boucle du Pic|Viaduc de Braise|Route de Braise|Montée du Cratère|Bord du Cratère|Chemin de la Lande|Boucle de la Lande|Route des Dunes|Voie des Colonnes|Piste des Caravanes|Montée des Sables|Circuit de l'Oasis)",
+  "poleStep": 8,
+  "polesOffVillages": true,
   "walkSill": {
    "kinds": [
     "rowhouse"

@@ -467,6 +467,16 @@ for (const k of ['kerbrume-town', 'port-lantern']) {
     age: [.45, 1], upkeep: [.42, .95], maxFloors: 4, tallTownHouses: true, archetypes: { ...P.archetypes, block: 0 } });
   P.dressing = { ...P.dressing, frontLaundry: .22 };
 }
+// ([10 Dec] user: "Increase the variation in the house… height, exact front"; colours: keep each style's own mix) the
+// villages and farms: storey heights that differ house to house, more flower boxes and shutters, mixed age and upkeep,
+// a little washing out in the villages
+for (const [k, o] of Object.entries({ 'atlantic-alpine': { flowerBoxes: .3, shutters: .72, laundry: .1 }, 'braise-basalt': { flowerBoxes: .2, shutters: .6, laundry: .12 },
+  'hautes-alpes': { flowerBoxes: .35, laundry: .06 }, oisans: { laundry: .05 }, 'atlantic-alpine-farm': { laundry: .08 } })) {
+  const P = STYLE_PRESETS[k]; if (!P) continue;
+  const { laundry, ...rest } = o;
+  Object.assign(P, { floorHJitter: .07, age: P.age || [.35, 1], upkeep: P.upkeep || [.4, .95], ...rest });
+  P.dressing = { ...P.dressing, frontLaundry: laundry };
+}
 STYLE_PRESETS['kerbrume-shops'] = { ...STYLE_PRESETS['kerbrume-town'], shops: .8, shopKit: 'breton', chimneysAlways: true };
 
 // [osn-f] Osnabrück's north-german styles (buildingKit.style "north-german": structures/buildings/north-german.js)
