@@ -587,10 +587,11 @@
   <dialog id="planDlg" class="plan-dlg">
     <form method="dialog">
       <h2 id="planTitle">Plan your own route</h2>
-      <div class="sum-sub" id="planSub">Tap a junction to start, then each segment to ride.</div>
-      <canvas id="planMap" class="plan-map"></canvas>
+      <div class="sum-sub" id="planSub">Tap the map where you want to start.</div>
+      <div class="plan-mapwrap"><canvas id="planMap" class="plan-map" aria-label="Map: tap to add a point, drag to change the route"></canvas><button type="button" class="city-fit" id="planFit" hidden>Whole map</button></div>
+      <div class="plan-tools"><button type="button" id="planLoop" disabled>Back to the start</button><button type="button" id="planReverse" disabled>Reverse</button></div>
       <div class="plan-facts" id="planFacts"></div>
-      <ol class="plan-steps" id="planSteps"></ol>
+      <canvas id="planProfile" class="plan-profile" hidden></canvas>
       <label><b>Name</b><input type="text" id="planName" maxlength="40" placeholder="My route"></label>
       <div class="dialog-actions">
         <button value="save" class="primary" id="planSave" disabled>Save route</button>

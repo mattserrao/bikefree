@@ -189,6 +189,8 @@ function backdropOf(card) {
   const b = backdrops.get(id); return b.img ? b : null;
 }
 /** A picture's box [w, s, e, n] as a frame line: it sizes the view (the whole picture shown), not drawn. */
+/** The painted picture for a map's planner (js/app/planner.js), by its card's base id: { img, box } once loaded, else null. */
+export function mapBackdrop(baseId) { return backdropOf({ baseId }); }
 const backdropFrame = ([bw, bs, be, bn]) => ({ id: '_frame', frame: true, lat: [bs, bn], lon: [bw, be] });
 function renderCityMap() {
   const card = cityCard(), d = card && cityMapData(card);

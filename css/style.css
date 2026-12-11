@@ -688,7 +688,15 @@ dialog input[type=number], dialog input[type=text], dialog select, dialog input[
 dialog .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 #summary, #history, #achievements { width: min(680px, 94vw); }
 #planDlg { width: min(760px, 96vw); }
-.plan-map { width: 100%; aspect-ratio: 4 / 3; max-height: 52vh; border-radius: 12px; background: var(--hover); border: 1px solid var(--line); cursor: pointer; touch-action: manipulation; }
+.plan-map { width: 100%; aspect-ratio: 1.22; max-height: 60vh; display: block; border-radius: 12px; background: #24577f; border: 1px solid var(--line); cursor: crosshair; touch-action: none; }
+/* [menu review] the reworked planner: wide, the map's own shape, its tools and the profile under it */
+.plan-dlg { width: min(980px, 96vw); }
+.plan-mapwrap { position: relative; }
+.plan-mapwrap .city-fit { position: absolute; right: 10px; top: 10px; }
+.plan-tools { display: flex; gap: 8px; flex-wrap: wrap; }
+.plan-tools button { font-size: 13px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); }
+.plan-tools button:disabled { opacity: .45; }
+.plan-profile { width: 100%; height: 110px; display: block; }
 .plan-facts { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--muted); }
 .plan-facts b { color: var(--text); font-size: 15px; }
 .plan-steps { margin: 0; padding-left: 20px; font-size: 12px; color: var(--muted); max-height: 9em; overflow: auto; }
