@@ -4,12 +4,23 @@
 // attempt), the ride's segments in the summary, the achievements (js/achievements.js) unlocked with a toast, and the
 // Achievements panel on the menu (your achievements and your segment bests). Everything is kept through the data layer
 // (js/data/: this device by default).
+// [11 Dec, owner: discarded rides "Remove them"] A ride's efforts and the achievement progress and unlocks it earns are
+// provisional (js/data/ride-journal.js, tagged with the ride's id) until the ride is saved; a discarded ride's are dropped,
+// and an unfinished one's go with it (saved or dropped at the next start: js/app/summary.js checkRecovery).
+// [11 Dec] Efforts keep split times (js/segments.js timeAt: the live gap follows your best's own pace), and passing a
+// climb's km marker shows a message (js/markers.js; Settings › Climb marker messages).
 // (Part of the app: js/app.js imports every module in js/app/.)
 import { routeAt } from '../gpx.js';
 import { SegmentTracker, segmentLabel, liveGap, fmtSegTime, fmtGap, segmentMapOf } from '../segments.js';
 import { AchievementTracker } from '../achievements.js';
-import { dataStore } from '../data/index.js';
-import { $, toast, log, profiles, session, imperial, fmtDist, distUnit, escapeHtml } from './core.js';
+import { dataStore, createRideJournal } from '../data/index.js';
+import { collectClimbMarkers, MarkerTracker, markerMessage } from '../markers.js';
+import { $, toast, log, profiles, session, settings, imperial, fmtDist, distUnit, escapeHtml } from './core.js';
+
+/** The rides' provisional records (js/data/ride-journal.js). */
+export const rideJournal = createRideJournal();
+/** The ride under way's id (the recorder's: its start time), or null before it starts. */
+const rideIdNow = () => session.recorder?.startedAt ?? null;
 
 /** The maps with segments or achievements: routes/cities/segment-maps.json ("bikefree-segment-maps-1", written by
  *  tools/segments/build_segments.mjs from the routes/cities/<map>-segments.json and -achievements.json files present —
@@ -24,6 +35,16 @@ const RESULT_S = 10;           // the finish's result stays up this long
 const SAVE_EVERY_MS = 20000;   // the achievements' progress is saved this often (and at the end of a ride)
 
 const achDocs = new Map();     // map → Promise<achievements file | null>
+const markerDocs = new Map();  // map → Promise<[climb km marker] | null>
+/** A map's climb km markers (js/markers.js), from its heroes file — graph maps have one (Long Valley's bornes today). */
+function loadMarkers(map, kind) {
+  if (kind && kind !== 'graph') return Promise.resolve(null);
+  if (!markerDocs.has(map)) {
+    markerDocs.set(map, fetch(`routes/cities/${map}-heroes.json`).then((r) => (r.ok ? r.json() : null)).then((d) => { const m = collectClimbMarkers(d); return m.length ? m : null; })
+      .catch(() => { markerDocs.delete(map); return null; }));
+  }
+  return markerDocs.get(map);
+}
 function loadAchievementsDoc(map) {
   if (!achDocs.has(map)) {
     achDocs.set(map, fetch(`routes/cities/${map}-achievements.json`).then((r) => (r.ok ? r.json() : null)).catch(() => { achDocs.delete(map); return null; }));
@@ -46,7 +67,7 @@ const isDemo = () => session.demoSpeedMps != null;
 
 // ---------- The ride's state ----------
 const S = {
-  map: null, loading: null, tracker: null, ach: null, achUser: null,
+  map: null, loading: null, tracker: null, ach: null, achUser: null, markers: null,
   live: new Map(),     // seg id → { def, best, last } (looked up at the start)
   result: null,        // { html, until } the last finish's result on the banner
   rideEfforts: [],     // this ride's finished segments, for the summary
@@ -55,24 +76,41 @@ const S = {
 
 async function useMap(map) {
   if (S.map === map && S.achUser === userId()) return;
-  S.map = map; S.tracker = null; S.ach = null; S.live.clear(); S.achUser = userId();
+  S.map = map; S.tracker = null; S.ach = null; S.markers = null; S.live.clear(); S.achUser = userId();
   if (!map) return;
   const want = map, user = S.achUser;
   S.loading = (async () => {
     // (only the maps that have data: no request for one that hasn't — the list unknown (offline), try anyway)
     const list = await segmentMaps();
-    if (list && !list.some((m) => m.id === map)) return;
-    const [defs, doc, state] = await Promise.all([
+    const entry = list?.find((m) => m.id === map);
+    if (list && !entry) return;
+    const [defs, doc, state, markers] = await Promise.all([
       dataStore().getSegments(map).catch(() => []),
       loadAchievementsDoc(map),
       dataStore().getAchievements(user).catch(() => []),
+      settings.kmMarkers === false ? null : loadMarkers(map, entry?.kind),
     ]);
     if (S.map !== want || S.achUser !== user) return;
     S.tracker = defs.length ? new SegmentTracker(defs) : null;
-    S.ach = doc ? new AchievementTracker(doc, { state, segments: defs }) : null;
+    S.ach = doc ? new AchievementTracker(doc, { state: withPending(state, user), segments: defs }) : null;
+    S.markers = markers ? new MarkerTracker(markers) : null;
     S.lastDist = session.distanceM;
     if (defs.length || doc) log('app', `${map}: ${defs.length} timed segments, ${doc?.achievements?.length || 0} achievements`, 'debug');
   })().finally(() => { S.loading = null; });
+}
+
+/** The saved achievement records with the ride under way's provisional ones on top (a reload mid-ride keeps them). */
+function withPending(state, user) {
+  const p = rideIdNow() != null ? rideJournal.get(rideIdNow()) : null;
+  if (!p || p.userId !== String(user)) return state;
+  const byId = new Map((state || []).map((r) => [r.achievementId, { ...r }]));
+  for (const [id, a] of Object.entries(p.ach)) {
+    const r = byId.get(id) || { achievementId: id, unlockedAt: null, rideId: null, progress: null };
+    if (a.progress) r.progress = a.progress;
+    if (a.unlockedAt && !r.unlockedAt) r.unlockedAt = a.unlockedAt;
+    byId.set(id, r);
+  }
+  return [...byId.values()];
 }
 
 // ---------- The banner (ride screen, top centre) ----------
@@ -121,7 +159,8 @@ async function onStart(def) {
   log('app', `Segment: ${segmentLabel(def)}`, 'ok');
   try {
     const [best, last] = await Promise.all([dataStore().getBest(u, def.id, { demo }), dataStore().getLast(u, def.id, { demo })]);
-    entry.best = best; entry.last = last;
+    // (and this ride's own efforts, still provisional: a second time up the same climb is against the first)
+    Object.assign(entry, rideIdNow() != null ? rideJournal.withRide(rideIdNow(), u, def.id, { best, last, demo }) : { best, last });
   } catch (err) { log('app', `Segment history: ${err?.message || err}`, 'debug'); }
 }
 
@@ -135,10 +174,14 @@ async function onFinish(ev) {
   S.rideEfforts.push({ def, ...r, first: !best, demo });
   log('app', `${def.name}: ${fmtSegTime(ev.elapsedS)}${r.pb ? (best ? ' — new PB' : ' — first time') : ''}${r.deltaBest != null ? ` (${fmtGap(r.deltaBest)} vs best)` : ''}`, 'ok');
   if (r.pb && best) toast(`New PB · ${def.name} · ${fmtSegTime(ev.elapsedS)} (${fmtGap(r.deltaBest)})`);
-  try {
-    await dataStore().saveEffort({ userId: userId(), segmentId: def.id, map: def.map, elapsedS: ev.elapsedS, avgW: ev.avgW, lengthM: def.lengthM,
-      rideId: session.recorder.startedAt ?? null, startedAt: Date.now() - ev.elapsedS * 1000, demo });
-  } catch (err) { log('app', `Could not save the segment time: ${err?.message || err}`, 'error'); }
+  // (provisional until the ride is saved: js/data/ride-journal.js; a ride not being recorded keeps nothing)
+  const rid = rideIdNow();
+  if (rid != null) {
+    try {
+      rideJournal.addEffort(rid, { userId: userId(), segmentId: def.id, map: def.map, elapsedS: ev.elapsedS, avgW: ev.avgW, lengthM: def.lengthM,
+        splits: ev.splits?.length ? ev.splits : null, startedAt: Date.now() - ev.elapsedS * 1000, demo });
+    } catch (err) { log('app', `Could not keep the segment time: ${err?.message || err}`, 'error'); }
+  }
   if (S.ach) unlocked(S.ach.onSegment(def.id));
 }
 
@@ -146,18 +189,19 @@ function unlocked(list) {
   for (const a of list || []) {
     toast(`Achievement unlocked · ${a.name} — ${a.description}`);
     log('app', `Achievement unlocked: ${a.name}`, 'ok');
-    dataStore().unlockAchievement(userId(), a.id, { rideId: session.recorder.startedAt ?? null }).catch((err) => log('app', `Could not save the achievement: ${err?.message || err}`, 'error'));
+    if (rideIdNow() != null) rideJournal.unlock(rideIdNow(), S.achUser || userId(), a.id);   // (saved with the ride)
   }
   if (list?.length) saveProgress(true);
 }
 
-function saveProgress(force = false) {
+function saveProgress(force = false, rid = rideIdNow()) {
   const now = performance.now();
   if (!S.ach || (!force && now - S.lastSaveAt < SAVE_EVERY_MS)) return;
+  if (rid == null) return;   // (no ride recorded yet: kept in the tracker until there is one)
   S.lastSaveAt = now;
   const u = S.achUser || userId();
-  for (const { achievementId, progress } of S.ach.takeDirty()) {
-    dataStore().saveAchievementProgress(u, achievementId, progress).catch((err) => log('app', `Could not save achievement progress: ${err?.message || err}`, 'debug'));
+  for (const { achievementId, progress, base } of S.ach.takeDirty()) {
+    try { rideJournal.setProgress(rid, u, achievementId, progress, base); } catch (err) { log('app', `Could not keep achievement progress: ${err?.message || err}`, 'debug'); }
   }
 }
 
@@ -168,12 +212,19 @@ function onTick() {
   if (map !== S.map || (map && S.achUser !== userId())) useMap(map);
   if (!spot || !map || S.loading) { renderBanner(); return; }
   const distM = session.distanceM;
-  if (distM < S.lastDist - 1) { S.ach?.newRide(); S.tracker?.reset(); S.live.clear(); }   // (a new ride)
+  if (distM < S.lastDist - 1) { S.ach?.newRide(); S.tracker?.reset(); S.markers?.reset(); S.live.clear(); }   // (a new ride)
   if (S.tracker) {
     for (const ev of S.tracker.update({ lat: spot.lat, lon: spot.lon, distM, timeS: session.movingS, power: session.power })) {
       if (ev.type === 'start') onStart(ev.seg);
       else if (ev.type === 'finish') onFinish(ev);
       else if (ev.type === 'abort') { S.live.delete(ev.seg.id); log('app', `Segment ${ev.seg.name}: left it (${ev.reason})`, 'debug'); }
+    }
+  }
+  // a climb's km marker passed on the way up: its message (Settings › Climb marker messages)
+  if (S.markers && session.running && settings.kmMarkers !== false) {
+    for (const m of S.markers.update({ lat: spot.lat, lon: spot.lon, ele: spot.ele })) {
+      toast(markerMessage(m, { imperial: imperial() }));
+      log('app', `Marker: ${markerMessage(m)}`, 'debug');
     }
   }
   if (S.ach && session.running) {
@@ -199,20 +250,44 @@ export function segmentSummaryHtml() {
   return `<table><thead><tr><th>Segment</th><th>Time</th><th>vs best</th><th>vs last</th><th>Avg</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 
-/** The ride is over (`ride`: the finished ride when it was saved, null when discarded): its summary to the data layer, the progress saved, the ride's list cleared. */
-export async function segmentsRideEnded(ride) {
-  saveProgress(true);
+/**
+ * The ride is over. `ride`: the finished ride when it was saved (null otherwise); `outcome`: 'saved' (its provisional
+ * efforts and achievements committed to the data layer, its summary saved), 'discarded' (they're dropped) or 'kept' (the
+ * save failed and the ride is the recovery copy: they wait for the next start's recovery to decide); `rideId`: the ride's
+ * id (the recorder's start time). The trackers start again from the saved records.
+ */
+export async function segmentsRideEnded(ride, { outcome = ride ? 'saved' : 'discarded', rideId = ride?.id ?? null } = {}) {
+  if (rideId != null) saveProgress(true, rideId);
+  const map = S.map;
   S.ach?.newRide();
   S.tracker?.reset();
+  S.markers?.reset();
   S.live.clear(); S.result = null; S.rideEfforts = [];
   renderBanner();
+  if (rideId != null && outcome === 'saved') {
+    try { await rideJournal.commit(rideId, dataStore()); } catch (err) { log('app', `Could not save the ride's segment times and achievements: ${err?.message || err}`, 'error'); }
+  } else if (rideId != null && outcome === 'discarded') rideJournal.rollback(rideId);
+  // (the achievements' state again from what's saved: a discarded ride's unlocks and progress gone)
+  S.map = null; S.achUser = null; S.ach = null; S.tracker = null; S.markers = null;
   if (!ride) return;
   const s = ride.summary || {};
   if (profiles.active) dataStore().saveProfile({ id: profiles.active.id, name: profiles.active.name || '' }).catch(() => {});   // (the leaderboards' names)
   try {
-    await dataStore().saveRideSummary({ id: ride.id, userId: ride.profileId || userId(), map: S.map, routeId: null, name: ride.name || '',
+    await dataStore().saveRideSummary({ id: ride.id, userId: ride.profileId || userId(), map, routeId: null, name: ride.name || '',
       startedAt: ride.startedAt, timerS: s.timerS || 0, distanceM: s.distanceM || 0, ascentM: s.ascentM || 0, avgPower: s.avgPower ?? null, demo: !!ride.demo });
   } catch (err) { log('app', `Could not save the ride summary: ${err?.message || err}`, 'debug'); }
+}
+
+/**
+ * At the start (js/app/summary.js checkRecovery): the provisional records of rides that never finished. `keep`: the
+ * unfinished ride that was just saved (its records committed); every other one's dropped (discarded, or lost).
+ */
+export async function settleUnfinishedRides(keep = null) {
+  try {
+    const r = await rideJournal.settle(dataStore(), { keep, except: session.hasRide ? rideIdNow() : null });
+    if (r.committed.length || r.dropped.length) log('app', `Unfinished rides' segment times: ${r.committed.length} saved, ${r.dropped.length} dropped`, 'debug');
+    return r;
+  } catch (err) { log('app', `Could not settle the unfinished rides' segment times: ${err?.message || err}`, 'error'); return null; }
 }
 
 // ---------- The Achievements panel (menu) ----------

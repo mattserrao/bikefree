@@ -87,7 +87,8 @@ function across(p, qx, qy, dir) {
  * The segments' detector over a ride. `update({ lat, lon, distM, timeS, power })` once a clock tick (distM: the ride's
  * distance, timeS: the ride clock, power: watts now) → the events of that tick:
  *   { type: 'start', seg, at }                      the rider crossed a start line
- *   { type: 'finish', seg, elapsedS, avgW, at }     …and its finish line (elapsedS on the ride clock)
+ *   { type: 'finish', seg, elapsedS, avgW, splits, at }   …and its finish line (elapsedS on the ride clock; splits: the
+ *                                                   times at each split along the line, splitsOf / splitCount)
  *   { type: 'abort', seg, reason }                  'off' (left the road), 'back' (turned back), 'long' (wandered), 'reset'
  * `active`: the attempts under way — [{ seg, s (metres done along the line), frac (0–1), elapsedS, lengthM }] for the HUD.
  */
@@ -150,13 +151,14 @@ export class SegmentTracker {
           : Math.max(0, Math.min(1 + END_M / Math.max(1, moved), (seg.L - a.s) / Math.max(1e-6, pr.s - a.s)));   // (to the line's very end: a few metres on at this step's pace)
         const elapsedS = Math.max(0, last.timeS + dt * f - a.t0);
         this.attempts.delete(id);
-        events.push({ type: 'finish', seg: seg.def, elapsedS, avgW: elapsedS > 0 ? a.wSum / Math.max(elapsedS, timeS - a.t0) : 0, at: { lat, lon } });
+        addSplits(a, seg.L, a.t0 + elapsedS);
+        events.push({ type: 'finish', seg: seg.def, elapsedS, avgW: elapsedS > 0 ? a.wSum / Math.max(elapsedS, timeS - a.t0) : 0, splits: a.splits.slice(0, a.n - 1), at: { lat, lon } });
         continue;
       }
       if (pr.d > OFF_M) { this.attempts.delete(id); events.push({ type: 'abort', seg: seg.def, reason: 'off' }); continue; }
       if (pr.s < a.s - BACK_M) { this.attempts.delete(id); events.push({ type: 'abort', seg: seg.def, reason: 'back' }); continue; }
       if (distM - a.d0 > seg.L * 1.5 + 500) { this.attempts.delete(id); events.push({ type: 'abort', seg: seg.def, reason: 'long' }); continue; }
-      a.s = Math.max(a.s, pr.s);
+      if (pr.s > a.s) { a.s = pr.s; addSplits(a, a.s, timeS); }
     }
 
     // starts on the way to being confirmed: on the line CONFIRM_M in (or dropped)
@@ -174,7 +176,9 @@ export class SegmentTracker {
         const [sa, ta, da] = h[i], [sb, tb, db] = h[i + 1], f = sb > sa ? Math.max(0, Math.min(1, (0.5 - sa) / (sb - sa))) : 0;
         t0 = ta + (tb - ta) * f; d0 = da + (db - da) * f;
       }
-      this.attempts.set(id, { seg: q.seg, s: pr.s, t0, d0, wSum: q.wSum });
+      const a = { seg: q.seg, s: pr.s, t0, d0, wSum: q.wSum, n: splitCount(q.seg.L), splits: [], lastS: 0, lastT: t0 };
+      addSplits(a, pr.s, timeS);
+      this.attempts.set(id, a);
       events.push({ type: 'start', seg: q.seg.def, at: { lat, lon } });
     }
 
@@ -198,6 +202,38 @@ export class SegmentTracker {
     }
     return events;
   }
+}
+
+// ---------- Splits (11 Dec 2026, owner: "split times along each effort") ----------
+// An effort keeps its times at n − 1 evenly spaced points along the segment's line (k / n of the way, k = 1 … n − 1; the
+// n-th is the effort's own time): every ~100 m, at least every 10 % and at most every 2 % of the length. The live gap to a
+// best then follows the best's own pace up the climb instead of an even one.
+export const SPLIT_M = 100, SPLITS_MIN = 10, SPLITS_MAX = 50;
+/** How many parts a segment of L metres is split into. */
+export function splitCount(L) { return Math.max(SPLITS_MIN, Math.min(SPLITS_MAX, Math.ceil((L || 0) / SPLIT_M))); }
+
+/** The attempt reached sNew metres along at ride time tNew: the split times passed since its last step, interpolated. */
+function addSplits(a, sNew, tNew) {
+  const L = a.seg.L;
+  if (!(L > 0) || !(sNew > a.lastS)) return;
+  for (let k = a.splits.length + 1; k < a.n; k++) {
+    const b = (k / a.n) * L;
+    if (b > sNew) break;
+    const t = a.lastT + (tNew - a.lastT) * ((b - a.lastS) / (sNew - a.lastS));
+    a.splits.push(Math.round(Math.max(0, t - a.t0) * 10) / 10);
+  }
+  a.lastS = sNew; a.lastT = tNew;
+}
+
+/** An effort's time `frac` (0–1) of the way along: from its splits, else its time prorated over the distance. */
+export function timeAt(effort, frac) {
+  if (!effort || !(effort.elapsedS > 0)) return null;
+  const f = Math.max(0, Math.min(1, frac));
+  const sp = Array.isArray(effort.splits) && effort.splits.length && effort.splits.every(Number.isFinite) ? effort.splits : null;
+  if (!sp) return effort.elapsedS * f;
+  const n = sp.length + 1, x = f * n, k = Math.min(n - 1, Math.floor(x));
+  const at = (i) => (i <= 0 ? 0 : i >= n ? effort.elapsedS : sp[i - 1]);
+  return at(k) + (at(k + 1) - at(k)) * (x - k);
 }
 
 /** Seconds → "m:ss.s" (under an hour) or "h:mm:ss". */
@@ -230,12 +266,12 @@ export function segmentLabel(def, { imperial = false } = {}) {
 }
 
 /**
- * The live gap to a best effort `frac` (0–1) of the way along, `elapsedS` seconds into the attempt: the best's time
- * prorated over the distance (an effort keeps only its total time). Negative: ahead of the best.
+ * The live gap to a best effort `frac` (0–1) of the way along, `elapsedS` seconds into the attempt: the best's own time
+ * there, from its splits (timeAt); an older effort without splits: its time prorated over the distance. Negative: ahead.
  */
 export function liveGap(best, frac, elapsedS) {
   if (!best || !(frac > 0)) return null;
-  return elapsedS - best.elapsedS * Math.min(1, frac);
+  return elapsedS - timeAt(best, frac);
 }
 
 /**

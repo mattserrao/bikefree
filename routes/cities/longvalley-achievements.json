@@ -416,6 +416,32 @@
    }
   },
   {
+   "id": "lv-three-cols-ride",
+   "name": "Trois cols",
+   "description": "Complete three timed climbs in one ride",
+   "icon": "kom",
+   "criteria": {
+    "type": "segments",
+    "kind": "climb",
+    "count": 3,
+    "scope": "ride"
+   }
+  },
+  {
+   "id": "lv-pic-mur-ride",
+   "name": "Le Pic et le Mur",
+   "description": "Climb the Montée du Pic and Le Mur in one ride",
+   "icon": "kom",
+   "criteria": {
+    "type": "segments",
+    "ids": [
+     "longvalley-climb-montee-du-pic",
+     "longvalley-climb-le-mur"
+    ],
+    "scope": "ride"
+   }
+  },
+  {
    "id": "lv-all-sprints",
    "name": "Sprinteur",
    "description": "Complete every sprint in Long Valley",

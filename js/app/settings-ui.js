@@ -44,6 +44,7 @@ function fillSettings() {
   f.haptics.checked = settings.haptics;
   f.cobbleShake.checked = !!settings.cobbleShake;
   f.worldSound.checked = settings.worldSound !== false;
+  f.kmMarkers.checked = settings.kmMarkers !== false;
   f.hudSize.value = settings.hudSize;
   f.hillFeel.value = String(settings.hillFeel ?? 50);
   f.camera.value = settings.camera || 'close';
@@ -81,6 +82,7 @@ dlg.addEventListener('close', () => {
     haptics: f.haptics.checked,
     cobbleShake: f.cobbleShake.checked,
     worldSound: f.worldSound.checked,
+    kmMarkers: f.kmMarkers.checked,
     hudSize: f.hudSize.value,
     hillFeel: Number(f.hillFeel.value) || 50,
     camera: f.camera.value,

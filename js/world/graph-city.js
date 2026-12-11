@@ -14,6 +14,7 @@
 // and the land cover itself (landAt, a texture for the ground shader) and what each edge is made of (edgeInfo).
 //
 //   const c = new GraphCity(world, heroes, index); await c.loadLand()   → c.stream(cx, cz, ms) (sectors fetched as the rider nears them), c.tick(cam)
+import { BK_TIME } from './toolbox/structures/buildings/facade-material.js';
 import { planBocage, hedgePlants, drawBocage } from './toolbox/landscape/bocage.js';   // [Long Valley visual pass, 9 Dec] the bocage
 import * as THREE from '../../vendor/three.js';
 import { litMaterial } from './toolbox/materials/lit.js';
@@ -808,7 +809,7 @@ export class GraphCity {
 
   /** LOD: detailed trees and cars near the camera, crowns and plain cars beyond; the kit's near detail. */
   tick(cam, time, rider = null, dt = 0) {
-    this.treeTime.value = time;
+    this.treeTime.value = time; BK_TIME.value = time;   // ([11 Dec] the facades' cloth: laundry and flags in the wind)
     if (this.gfx.life) this.life?.tick(cam, rider?.pos || null, rider?.fwd || null, dt);
     this.glassNight.value = this.host.night.value * 0.05;
     this.forest.tick(this.world.camera);

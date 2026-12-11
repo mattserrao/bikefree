@@ -8,7 +8,7 @@ import { showSetup } from './ride-screen.js';
 import { ftpRun } from './hud.js';
 import { riderName, statFacts, renderProfile, useActiveProfile } from './profiles-ui.js';
 import { rideFinished } from './bug-finder.js';
-import { segmentSummaryHtml, segmentsRideEnded } from './segments-ui.js';
+import { segmentSummaryHtml, segmentsRideEnded, settleUnfinishedRides } from './segments-ui.js';
 
 // ---------- Ride summary / finishing ----------
 function statCells(sum) {
@@ -90,7 +90,8 @@ function openSummary(title) {
       return;
     }
     const finished = session.finish();
-    if (!finished || v === 'discard') { segmentsRideEnded(null); rideFinished('discard'); await store.saveCurrent(null).catch(() => {}); log('app', 'Ride discarded'); showSetup(); return; }
+    // ([11 Dec] a discarded ride's segment times and achievements go with it: js/data/ride-journal.js)
+    if (!finished || v === 'discard') { segmentsRideEnded(null, { outcome: 'discarded', rideId: finished?.id ?? snap.id }); rideFinished('discard'); await store.saveCurrent(null).catch(() => {}); log('app', 'Ride discarded'); showSetup(); return; }
     finished.profileId = profiles.active.id;
     // [review 27 Nov] save first; the crash-recovery copy is cleared only once the ride is saved (it was cleared
     // before, so a failed save — a full disk — lost the ride). On failure the ride stays the recovery copy, and its
@@ -103,7 +104,8 @@ function openSummary(title) {
     } catch (err) {
       log('app', `Could not save ride: ${err?.message || err}`, 'error');
     }
-    segmentsRideEnded(saved ? finished : null);
+    // (saved: its segment times and achievements saved too; not saved: they wait with the recovery copy)
+    segmentsRideEnded(saved ? finished : null, { outcome: saved ? 'saved' : 'kept', rideId: finished.id });
     if (v === 'download' || (!saved && confirm('This ride couldn\'t be saved in the browser (is the disk full?). Download its .fit file so it isn\'t lost?'))) downloadFit(finished);
     // [test ride 28 Nov] the ride's screenshots (and any bug flags) download next to its .fit, named after it
     rideFinished(v === 'download' ? 'download' : 'save', fitFilename(finished).replace(/\.fit$/i, ''));
@@ -179,15 +181,18 @@ async function checkRecovery() {
   // ([review 27 Nov] caught and logged: it ran at boot with no catch, so a failed save was an unhandled rejection —
   // and the copy is kept, to be offered again, when it can't be saved)
   try {
+    // ([11 Dec] the segment times and achievements of a ride that never finished go the way the ride goes: saved with
+    // it, or dropped with it — and dropped when there's no ride to save: js/data/ride-journal.js)
     const cur = await store.getCurrent().catch(() => null);
-    if (!cur || !cur.samples?.length) return;
+    if (!cur || !cur.samples?.length) { await settleUnfinishedRides(null); return; }
     const when = new Date(cur.startedAt).toLocaleString();
     if (confirm(`An unfinished ride from ${when} (${fmtTime(cur.summary.timerS)}) was found. Save it to your rides?`)) {
       cur.profileId ??= profiles.active.id;
       await store.saveRide(cur, { clearCurrent: true });
       log('app', 'Recovered unfinished ride and saved it', 'ok');
+      await settleUnfinishedRides(cur.id);
       renderProfile();
-    } else await store.saveCurrent(null);
+    } else { await store.saveCurrent(null); await settleUnfinishedRides(null); }
   } catch (err) {
     log('app', `Could not recover the unfinished ride: ${err?.message || err}`, 'error');
   }

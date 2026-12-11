@@ -20,7 +20,11 @@ import { SHOP_NAME_TEX } from './signs.js';   // [osn pass 3] the fascia letteri
 import { HASH_GLSL } from '../../materials/glsl-noise.js';   // [review 27 Nov] the shared sin-free hash and value noise
 import { anchor } from '../../core/shader-patch.js';   // [review 27 Nov] T8: a missing shader anchor throws
 import { OSN_EDITS_FRAG, OSN_EDITS_MAIN } from './facade-osnabrueck.js';   // [osn pass 2] interiors, Fachwerk, shopfronts
-import { TRIM_GLSL, trimUniforms } from '../../materials/trim-sheet.js';   // [osn detail] the trim-sheet atlas (scene field trimSheet)
+import { TRIM_GLSL, trimUniforms } from '../../materials/trim-sheet.js';
+import { WIND, WIND_GLSL } from '../../atmosphere/wind.js';   // ([11 Dec] laundry and flags in the shared wind)
+
+/** [11 Dec] The facades' clock (s): the world sets it each frame (graph-city tick); the cloth on the lines moves with it. */
+export const BK_TIME = { value: 0 };   // [osn detail] the trim-sheet atlas (scene field trimSheet)
 
 export const FRAMES = ['#efebe2', '#e4dac4', '#6b4a32', '#3b3d3f', '#9ea4a8'];
 /** Flags (aWin.w / 256). */
@@ -570,17 +574,27 @@ export function makeFacadeMaterial(uniforms = {}, opts = {}) {
   const sun = uniforms.uSunDir || { value: new THREE.Vector3(.3, .8, .2) };
   m.defines = { ...(m.defines || {}), BK_SKY: '', ...(night ? { BK_NIGHT: '' } : {}) };
   m.onBeforeCompile = (shader) => {
-    shader.uniforms.uSunDir = sun;
+    shader.uniforms.uSunDir = sun; shader.uniforms.uBkTime = BK_TIME; shader.uniforms.uWindDir = WIND.uWindDir; shader.uniforms.uWindK = WIND.uWindK;
     if (night) shader.uniforms.uBkNight = night;
     shader.uniforms.uBkHor = SKY_REFLECT.horizon; shader.uniforms.uBkZen = SKY_REFLECT.zenith;
     if (opts.trim) { Object.assign(shader.uniforms, trimUniforms()); shader.uniforms.uBkName = SHOP_NAME_TEX; }
     shader.vertexShader = shader.vertexShader
-      .replace(anchor('#include <common>'), `#include <common>\n${GLSL_COMMON}`)
+      .replace(anchor('#include <common>'), `#include <common>\n${GLSL_COMMON}\n${WIND_GLSL}\nuniform float uBkTime;`)
       .replace(anchor('#include <color_vertex>'), `#include <color_vertex>
         #ifdef USE_COLOR
           vColor.rgb = pow(color.rgb, vec3(2.2));
         #endif
         vSurf = aSurf; vWin = aWin; vB = aB; vTrim = pow(aTrim.rgb, vec3(2.2)); vFrame = aTrim.a * 255.; vAcc = pow(aAcc.rgb, vec3(2.2));`)
+      .replace(anchor('#include <begin_vertex>'), `#include <begin_vertex>
+        // ([11 Dec] user: "flags, laundry and trees in the wind") cloth (surface code 32): its free edge (v = 1) swings
+        // with the shared gusts and flutters; its hem on the line (v = 0) stays put
+        if (abs(aSurf.w - 32.) < .5) {
+          vec3 wp0 = (modelMatrix * vec4(position, 1.)).xyz;
+          vec2 push = bfWindAt(wp0.xz, uBkTime);
+          float k = aSurf.y, fl = sin(uBkTime * 7.3 + wp0.x * 1.7 + wp0.z * 1.3) * .5 + sin(uBkTime * 11.1 + wp0.z * 2.3) * .25;
+          vec3 d = vec3(push.x, 0., push.y) * (.22 + .1 * fl) * k;
+          transformed += (inverse(mat3(modelMatrix)) * d) + vec3(0., abs(length(push)) * .05 * k, 0.);
+        }`)
       .replace(anchor('#include <worldpos_vertex>'), `#include <worldpos_vertex>
         vWP = (modelMatrix * vec4(transformed, 1.)).xyz; vWN = normalize(mat3(modelMatrix) * objectNormal);`);
     shader.fragmentShader = shader.fragmentShader
@@ -594,7 +608,7 @@ export function makeFacadeMaterial(uniforms = {}, opts = {}) {
       .replace(anchor('#include <roughnessmap_fragment>'), '#include <roughnessmap_fragment>\n if (gTsW > 0.) roughnessFactor = mix(roughnessFactor, gTsRough, gTsW);')
       .replace(anchor('#include <normal_fragment_maps>'), '#include <normal_fragment_maps>\n if (gTsW > 0.) normal = normalize(mix(normal, gTsNv, gTsW * .85));');
   };
-  m.customProgramCacheKey = () => 'bf-building-kit-2' + (opts.trim ? '-trim3' : '') + (night ? '-night' : '');
+  m.customProgramCacheKey = () => 'bf-building-kit-3' + (opts.trim ? '-trim3' : '') + (night ? '-night' : '');
   m.userData.buildingKit = true;
   return m;
 }

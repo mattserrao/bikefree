@@ -1,7 +1,8 @@
-// The data layer on Supabase (js/data/contract.js) — written ahead, NOT wired in (11 Dec 2026, owner: "prepare for
-// eventual Supabase hosting"). It talks to the tables of supabase/schema.sql over Supabase's REST API (PostgREST) with
-// plain fetch: no SDK, no dependency. Nothing here runs until the app makes an adapter with a project's URL and key and
-// hands it to setDataStore (docs/supabase.md); without them every call throws before any request is made.
+// The data layer on Supabase (js/data/contract.js; 11 Dec 2026, owner: "prepare for eventual Supabase hosting"). It talks
+// to the tables of supabase/schema.sql over Supabase's REST API (PostgREST) with plain fetch: no SDK, no dependency.
+// js/app/account-ui.js makes one only when a project is configured (js/data/config.js): signed in, behind the write queue
+// (js/data/sync-queue.js); signed out, for the leaderboards' reads. Without a URL and key every call throws before any
+// request is made (docs/supabase.md).
 //
 //   createSupabaseAdapter({ url: 'https://<ref>.supabase.co', anonKey, getAccessToken?: async () => jwt | null,
 //                           userId?: the signed-in user's id (the default for the calls' userId), fetch? })
@@ -18,12 +19,12 @@ const num = (v) => (v == null ? null : Number(v));
 export const toEffortRow = (e) => ({
   client_id: e.id != null ? String(e.id) : null, user_id: e.userId, segment_id: e.segmentId, map: e.map,
   ride_client_id: e.rideId != null ? String(e.rideId) : null, elapsed_s: e.elapsedS, avg_w: e.avgW, length_m: e.lengthM,
-  started_at: iso(e.startedAt), created_at: iso(e.createdAt), demo: !!e.demo,
+  splits: Array.isArray(e.splits) && e.splits.length ? e.splits : null, started_at: iso(e.startedAt), created_at: iso(e.createdAt), demo: !!e.demo,
 });
 export const fromEffortRow = (r) => ({
   id: r.client_id ?? r.id, serverId: r.id, userId: r.user_id, segmentId: r.segment_id, map: r.map ?? null,
   rideId: r.ride_client_id ?? null, elapsedS: num(r.elapsed_s), avgW: num(r.avg_w), lengthM: num(r.length_m),
-  startedAt: ms(r.started_at), createdAt: ms(r.created_at), demo: !!r.demo,
+  splits: Array.isArray(r.splits) && r.splits.length ? r.splits.map(Number) : null, startedAt: ms(r.started_at), createdAt: ms(r.created_at), demo: !!r.demo,
 });
 export const fromSegmentRow = (r) => ({
   id: r.id, name: r.name, sub: r.sub ?? null, kind: r.kind, map: r.map, start: [r.start_lat, r.start_lon], end: [r.end_lat, r.end_lon],
@@ -66,7 +67,7 @@ export function createSupabaseAdapter({ url = '', anonKey = '', getAccessToken =
     if (!res.ok) {
       let msg = `${res.status}`;
       try { const j = await res.json(); msg = `${res.status} ${j.message || j.error || ''}`.trim(); } catch { /* not JSON */ }
-      throw new Error(`Supabase ${method} ${path}: ${msg}`);
+      throw Object.assign(new Error(`Supabase ${method} ${path}: ${msg}`), { status: res.status });
     }
     if (res.status === 204) return null;
     const text = await res.text();
@@ -109,9 +110,15 @@ export function createSupabaseAdapter({ url = '', anonKey = '', getAccessToken =
       return rows?.[0] ? fromEffortRow(rows[0]) : null;
     },
 
-    async getLeaderboard(segmentId, { limit = 10 } = {}) {
-      const rows = await rest('segment_leaderboard', { query: { select: '*', segment_id: eq(segmentId), order: 'rank.asc', limit } });
+    async getLeaderboard(segmentId, { limit = 10, period = 'all' } = {}) {
+      const rows = await rest(period === 'month' ? 'segment_leaderboard_month' : 'segment_leaderboard', { query: { select: '*', segment_id: eq(segmentId), order: 'rank.asc', limit } });
       return (rows || []).map((r) => ({ rank: Number(r.rank), userId: r.user_id, name: r.display_name || null, elapsedS: num(r.elapsed_s), effortId: r.effort_id, startedAt: ms(r.started_at) }));
+    },
+
+    async getAchievementCounts(map, { limit = 10 } = {}) {
+      // (a function, not a table read: each rider's achievements are private to them, so only the counts come out)
+      const rows = await rest('rpc/achievement_counts', { method: 'POST', body: { p_map: map ?? null, p_limit: limit } });
+      return (rows || []).map((r) => ({ rank: Number(r.rank), userId: r.user_id, name: r.display_name || null, unlocked: Number(r.unlocked) }));
     },
 
     async getAchievements(userId) {

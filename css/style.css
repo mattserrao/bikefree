@@ -720,6 +720,19 @@ dialog .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .ach.on small { color: var(--accent-ink); }
 .ach-bar { display: block; height: 3px; border-radius: 2px; background: var(--line); overflow: hidden; }
 .ach-bar i { display: block; height: 100%; background: var(--accent); }
+/* [11 Dec] Leaderboards (js/app/leaderboard-ui.js) and the online account (js/app/account-ui.js) */
+.lb-dlg { width: min(640px, 94vw); }
+.lb-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; margin-bottom: 8px; }
+.lb-controls label { flex: 1 1 160px; }
+.lb-tabs { flex: 0 0 auto; }
+.lb-table { max-height: 260px; margin-bottom: 10px; }
+.lb-table tr.me td { color: var(--accent-ink); font-weight: 600; }
+.lb-table td.rank { width: 2.5em; color: var(--muted); }
+fieldset.account { border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px 10px; margin: 6px 0 0; }
+fieldset.account legend { font-size: 13px; color: var(--muted); padding: 0 4px; }
+.acct-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 13px; }
+.acct-row input[type="email"] { flex: 1 1 200px; }
+.acct-config { margin-bottom: 10px; }
 
 
 @media (max-width: 1080px) {

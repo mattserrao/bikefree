@@ -39,3 +39,39 @@ test('the Achievements panel: Long Valley\'s achievements, locked, with their pr
   assert.match(alpe.nextElementSibling.nextElementSibling.textContent, /Col du Noyer/);
   assert.deepEqual(page.errors.map(String), []);
 });
+
+test('no online account set up: the account box says so, and the leaderboards show only your own times (no request to Supabase)', async () => {
+  $('achievements').close();
+  $('settingsBtn').click();
+  assert.match($('acctBody').textContent, /isn't set up/);
+  assert.equal($('sbUrl').value, '');
+  $('settings').close();
+  // a time of your own on Long Valley's first segment (this device)
+  const { dataStore } = await import('../js/data/index.js');
+  const defs = await dataStore().getSegments('longvalley');
+  const me = page.bike.profiles.active;
+  await dataStore().saveEffort({ userId: me.id, segmentId: defs[0].id, map: 'longvalley', elapsedS: 321.5 });
+  $('achBtn').click();
+  $('lbBtn').click();
+  await page.until(() => $('leaderboard').open && $('lbMap').options.length > 1 && !/Loading/.test($('lbAch').textContent), 8000, 'the leaderboard open');
+  $('lbMap').value = 'longvalley'; $('lbMap').dispatchEvent(new page.window.Event('change'));
+  await page.until(() => /5:21\.5/.test($('lbTable').textContent), 8000, 'Long Valley\'s leaderboard');
+  assert.equal($('lbMap').value, 'longvalley');
+  assert.equal($('lbSeg').value, defs[0].id);
+  assert.equal($('lbNote').hidden, false);
+  assert.match($('lbNote').textContent, /Leaderboards need an online account/);
+  const rows = [...$('lbTable').querySelectorAll('tbody tr')];
+  assert.equal(rows.length, 1);
+  assert.ok(rows[0].classList.contains('me'));
+  assert.match(rows[0].textContent, /5:21\.5/);
+  assert.match($('lbAch').textContent, /no achievements on this map yet/);
+  // this month: the time is this month's
+  $('leaderboard').querySelector('[data-period="month"]').click();
+  await page.until(() => $('leaderboard').querySelector('[data-period="month"]').classList.contains('on'), 2000, 'the tab');
+  await page.until(() => /5:21\.5/.test($('lbTable').textContent), 2000, 'this month\'s');
+  // another segment: none of yours
+  $('lbSeg').value = defs[1].id; $('lbSeg').dispatchEvent(new page.window.Event('change'));
+  await page.until(() => /no times on it/.test($('lbTable').textContent), 2000, 'none on the other segment');
+  assert.ok(!page.fetched.some((p) => /supabase|rest\/v1|auth\/v1/.test(p)), 'no request to Supabase');
+  assert.deepEqual(page.errors.map(String), []);
+});

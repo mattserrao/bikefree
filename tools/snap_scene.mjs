@@ -104,12 +104,16 @@ for (const shot of shots) {
   // stop the loop, let every queued scenery tile build, then draw one frame and read it back
   // ([open items, 6 Dec] a garbage collection first: the heap the bench reads is what's kept, not what's waiting to go)
   { const g = await page.context().newCDPSession(page); await g.send('HeapProfiler.collectGarbage').catch(() => {}); await g.detach().catch(() => {}); }
-  const r = await page.evaluate(async (evalJs) => {
+  const r = await page.evaluate(async ([evalJs, SOFTWARE]) => {
     const w = window.bfWorld, t = w.terrain, c = w.camera.position;
     // (--fingerprint needs THREE: imported here, before the frame — an await between the render and the readback
     // lets the browser present and clear the WebGL drawing buffer, and every still came back blank)
     const THREE = window.__fingerprint ? await import('/vendor/three.js') : null;
     w.stop();
+    // ([11 Dec] --software: the effects' sky dome (toolbox/effects/sky.js, gl_Position.xyww on the far plane) passes the
+    //  depth test over the whole scene under SwiftShader, so every solid surface came out the sky's haze colour — the
+    //  scenes' "washed white" stills. Hidden for software stills only: the model's sky behind it still draws the sky.)
+    if (SOFTWARE) w.scene.traverse((o) => { if (o.name === 'Sky dome') o.visible = false; });
     if (evalJs) new Function('w', evalJs)(w);
     for (let k = 0; k < 600 && (t.forestQueue?.length || k < 2); k++) { t._lastX = Infinity; t.update(c.x, c.z); }
     t.city?.streetKit?.flush();   // [street-kit] chunks whose kit work is still queued
@@ -180,7 +184,7 @@ for (const shot of shots) {
     }
     return { fp, breakdown, url, calls: info.calls, triangles: info.triangles, bake: window.__bake || null,
       areas: w._multi ? [...w.areas.values()].map((a) => `${a.id}${a === w.area ? '*' : ''}`).join(' ') : null, memory: { ...w.renderer.info.memory, programs: (w.renderer.info.programs || []).length, heapMB: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1e6) : null } };
-  }, evalJs);
+  }, [evalJs, software]);
   const file = join(out, `${shot.name}.${png ? 'png' : 'jpg'}`);
   await writeFile(resolve(ROOT, file), Buffer.from(r.url.split(',')[1], 'base64'));
   rows.push({ shot: shot.spec, file, calls: r.calls, triangles: r.triangles, seconds: Math.round((Date.now() - t0) / 1000), errors: [...errors], ...(r.areas ? { areas: r.areas } : {}), memory: r.memory, ...(r.bake ? { bake: r.bake } : {}), ...(r.fp ? { fingerprint: r.fp } : {}) });   // [baked-light] bake stats

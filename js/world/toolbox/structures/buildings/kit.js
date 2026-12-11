@@ -449,9 +449,10 @@ export function dress(d, it, R, L, res) {
       const cl = ['#e8e4dc', '#c0392b', '#3a6ea5', '#f1c40f', '#8e9aa6', '#e8a0b4'];
       for (let k = 0; k < 4; k++) {
         const a = -len / 2 + .4 + k * (len - .8) / 3.5, w = .45 + (k % 2) * .25, h = .5 + (k % 3) * .15;
-        set(S.PLAIN, cl[(Math.floor(it.tone * 6) + k) % 6]);
+        set(S.CLOTH, cl[(Math.floor(it.tone * 6) + k) % 6]);   // ([11 Dec] cloth: v 1 at the hem, swinging in the wind; 0 on the line)
         const P = [[a, 0, 1.78 - h], [a + w, 0, 1.78 - h], [a + w, 0, 1.78], [a, 0, 1.78]].map(([aa, bb, y]) => [f.cx + f.ux * aa + f.vx * bb, g + y, f.cz + f.uz * aa + f.vz * bb]);
-        d.poly(P, P.map(() => [0, 0])); d.poly(P.slice().reverse(), P.map(() => [0, 0]));
+        const UV = [[0, 1], [1, 1], [1, 0], [0, 0]];
+        d.poly(P, UV); d.poly(P.slice().reverse(), UV.slice().reverse());
       }
       break;
     }

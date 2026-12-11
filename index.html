@@ -443,6 +443,12 @@
       <label class="check"><input type="checkbox" name="haptics"> Buzz handlebars on shift and workout steps</label>
       <label class="check"><input type="checkbox" name="cobbleShake"> Shake the view on cobbles and pavé</label>
       <label class="check"><input type="checkbox" name="worldSound"> World sounds (quiet: trains, escalators and chimes in the subway)</label>
+      <label class="check"><input type="checkbox" name="kmMarkers"> Climb marker messages (km to the top and the gradient as you pass a climb's km posts)</label>
+      <!-- Online account (js/app/account-ui.js): inert unless a Supabase project is set up (docs/supabase.md) -->
+      <fieldset class="account" id="acct">
+        <legend>Online account</legend>
+        <div id="acctBody"><p class="muted small">Leaderboards and syncing need an online account, which isn't set up on this copy of bikefree.</p></div>
+      </fieldset>
       <details class="advanced">
         <summary>Advanced</summary>
         <div class="adv-body">
@@ -462,6 +468,13 @@
             <label>Starting gear
               <input type="number" name="startGear" min="1" max="24" step="1">
             </label>
+          </div>
+          <div class="acct-config">
+            <p class="muted small">Online account (Supabase): the project's URL and its public anon key. Leave empty to keep everything on this device. Reload after changing.</p>
+            <div class="two">
+              <label>Project URL <input type="url" id="sbUrl" placeholder="https://&lt;project-ref&gt;.supabase.co" autocomplete="off" spellcheck="false"></label>
+              <label>Anon key <input type="text" id="sbKey" placeholder="public anon key" autocomplete="off" spellcheck="false"></label>
+            </div>
           </div>
           <div class="diag" id="diag">
             <div class="diag-grid">
@@ -606,6 +619,29 @@
     <form method="dialog">
       <h2 id="achTitle">Achievements</h2>
       <div class="ach-list" id="achList"></div>
+      <div class="dialog-actions">
+        <button type="button" id="lbBtn">Leaderboards</button>
+        <button value="close" class="ghost">Close</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Leaderboards (js/app/leaderboard-ui.js): per segment all-time and this month, and who has the most achievements -->
+  <dialog id="leaderboard" class="lb-dlg">
+    <form method="dialog">
+      <h2>Leaderboards</h2>
+      <div class="lb-controls">
+        <label>Map <select id="lbMap"></select></label>
+        <label>Segment <select id="lbSeg"></select></label>
+        <div class="seg lb-tabs" role="tablist">
+          <button type="button" role="tab" data-period="all" aria-selected="true" class="on">All time</button>
+          <button type="button" role="tab" data-period="month" aria-selected="false">This month</button>
+        </div>
+      </div>
+      <p class="muted small" id="lbNote" hidden></p>
+      <div class="sum-laps lb-table" id="lbTable"></div>
+      <h3 class="ach-map">Achievements <small>who has the most</small></h3>
+      <div class="sum-laps lb-table" id="lbAch"></div>
       <div class="dialog-actions">
         <button value="close" class="ghost">Close</button>
       </div>

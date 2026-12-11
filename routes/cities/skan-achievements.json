@@ -197,6 +197,19 @@
    }
   },
   {
+   "id": "skan-two-lakes-ride",
+   "name": "Two Lakes in a Day",
+   "description": "Ride beside both Skaneateles Lake and Otisco Lake in one ride",
+   "icon": "river",
+   "criteria": {
+    "type": "visit",
+    "sets": [
+     "lakes"
+    ],
+    "scope": "ride"
+   }
+  },
+  {
    "id": "skan-villages",
    "name": "Main Street",
    "description": "Ride through the villages of Skaneateles and Marcellus",

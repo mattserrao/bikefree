@@ -29,6 +29,7 @@ export function standardAchievements(ctx, { name, ride = 40, total = [100, 500],
 
 const visit = (...sets) => ({ type: 'visit', sets });
 const visitAny = (...sets) => ({ type: 'visit', sets, any: true });
+const oneRide = (criteria) => ({ ...criteria, scope: 'ride' });   // (11 Dec, owner: "in-one-ride achievements")
 const seg = (ctx, name) => { const s = ctx.segments.find((x) => x.name === name); return s ? { type: 'segments', ids: [s.id] } : null; };
 
 export const MAPS = {
@@ -60,6 +61,7 @@ export const MAPS = {
       for (const [river, re] of Object.entries(RIVERS)) sets[`river-${river}`] = sets.bridges.filter((b) => re.test(b.name));
       if (!sets['river-ohio'].length) sets['river-ohio'] = ctx.roadPoints([[40.4462, -80.0175], [40.4497, -80.0236]], 'Ohio riverfront', 60);
       if (Object.keys(RIVERS).every((r) => sets[`river-${r}`].length)) A.push({ id: 'three-rivers', name: 'Three Rivers', description: 'Cross the Allegheny, the Monongahela and the Ohio', icon: 'river', criteria: visitAny('river-allegheny', 'river-monongahela', 'river-ohio') });
+      if (A.some((a) => a.id === 'three-rivers')) A.push({ id: 'three-rivers-ride', name: 'Three Rivers in a Day', description: 'Cross the Allegheny, the Monongahela and the Ohio in one ride', icon: 'river', criteria: oneRide(visitAny('river-allegheny', 'river-monongahela', 'river-ohio')) });
       else for (const r of Object.keys(RIVERS)) delete sets[`river-${r}`];
       // the inclines' upper stations (the top of each hill: the higher end)
       sets.inclines = ctx.heroes.inclines.map((inc) => ctx.topOf(inc.name, inc.path)).filter(Boolean);
@@ -128,6 +130,7 @@ export const MAPS = {
       // both lakes: the shore road nearest each lake's label
       sets.lakes = ctx.areaLabels({ match: /Lake$/, pad: 400, maxRoad: 3000 });
       if (sets.lakes.length === 2) A.push({ id: 'two-lakes', name: 'Two Lakes', description: 'Ride beside both Skaneateles Lake and Otisco Lake', icon: 'river', criteria: visit('lakes') });
+      if (sets.lakes.length === 2) A.push({ id: 'two-lakes-ride', name: 'Two Lakes in a Day', description: 'Ride beside both Skaneateles Lake and Otisco Lake in one ride', icon: 'river', criteria: oneRide(visit('lakes')) });
       sets.villages = (ctx.heroes.villages || []).map((v) => ctx.landmark(`village-${ctx.slug(v.name)}`, v.name, v.center, { pad: 150 })).filter(Boolean);
       if (sets.villages.length >= 2) A.push({ id: 'villages', name: 'Main Street', description: 'Ride through the villages of Skaneateles and Marcellus', icon: 'map', criteria: visit('villages') });
       const c = seg(ctx, 'Glen Haven Road'); if (c) A.push({ id: 'glen-haven', name: 'Glen Haven', description: 'Climb Glen Haven Road from the south end of the lake', icon: 'kom', criteria: c });
@@ -208,6 +211,7 @@ export const MAPS = {
       if (dutch) { sets['dutch-corner'] = [ctx.atPoint('dutch-corner', 'Dutch Corner', dutch.atM, 45)]; A.push({ id: 'dutch-corner', name: 'Dutch Corner', description: 'Ride through the orange wall at virage 7', icon: 'landmark', criteria: visit('dutch-corner') }); }
       sets.cols = (sc.boards || []).filter((b) => b.kind === 'col').map((b) => ctx.atPoint(ctx.slug(b.title), b.title, b.atM, 60));
       if (sets.cols.length === 3) A.push({ id: 'three-cols', name: 'Trois Cols', description: 'Reach the tops of the Col Bayard, the Col du Noyer and the Col d’Ornon', icon: 'kom', criteria: visit('cols') });
+      if (sets.cols.length === 3) A.push({ id: 'three-cols-ride', name: 'Trois Cols en un jour', description: 'Reach the tops of the Col Bayard, the Col du Noyer and the Col d’Ornon in one ride', icon: 'kom', criteria: oneRide(visit('cols')) });
       const alpe = seg(ctx, "Alpe d'Huez"); if (alpe) A.push({ id: 'alpe', name: "L'Alpe", description: "Climb Alpe d'Huez from Le Bourg-d'Oisans to the finish", icon: 'kom', criteria: alpe });
       const fin = sc.raceDay?.finishM; if (fin) { sets.finish = [ctx.atPoint('finish', "Alpe d'Huez finish", Math.min(fin, ctx.outM - 5), 40)]; A.push({ id: 'stage', name: 'Stage Finisher', description: "Ride stage 19 to the finish line at Alpe d'Huez", icon: 'distance', criteria: visit('finish') }); }
       return [...A, ...standardAchievements(ctx, { name: "the Alpe d'Huez stage", ride: 60, total: [127, 500], firstKom: 'Premier col', allKoms: 'Roi de la Montagne' })];
@@ -235,6 +239,7 @@ export const MAPS = {
       if (sm) { sets['st-mary'] = [ctx.atPoint('st-mary', 'St. Mary', Math.min(sm.atM, ctx.outM - 20), 120)]; A.push({ id: 'crossing', name: 'Sun Road Crossing', description: 'Ride the whole road from Apgar to St. Mary', icon: 'distance', criteria: visit('st-mary') }); }
       const both = ['Logan Pass (west)', 'Logan Pass (east)'].map((n) => ctx.segments.find((s) => s.name === n)?.id).filter(Boolean);
       if (both.length === 2) A.push({ id: 'logan-both', name: 'Both Sides of the Divide', description: 'Climb Logan Pass from the west and from the east', icon: 'kom', criteria: { type: 'segments', ids: both } });
+      if (both.length === 2) A.push({ id: 'logan-both-ride', name: 'Over and Back', description: 'Climb Logan Pass from the west and from the east in one ride', icon: 'kom', criteria: oneRide({ type: 'segments', ids: both }) });
       return [...A, ...standardAchievements(ctx, { name: 'Glacier', ride: 75, total: [150, 500], allKoms: null })].filter((a) => a.id !== 'all-koms');
     },
   },
@@ -258,6 +263,7 @@ export const MAPS = {
       if (v) { sets.village = [ctx.atPoint('village', 'Big Sur village', Math.min(v.atM, ctx.outM - 20), 150)]; A.push({ id: 'village', name: 'Big Sur Village', description: 'Ride the coast road all the way to Big Sur village', icon: 'distance', criteria: visit('village') }); }
       const both = ctx.segments.filter((s) => s.kind === 'climb').map((s) => s.id);
       if (both.length === 2) A.push({ id: 'hurricane-both', name: 'Both Ways', description: 'Climb Hurricane Point from the south and from the north', icon: 'kom', criteria: { type: 'segments', ids: both } });
+      if (both.length === 2) A.push({ id: 'hurricane-both-ride', name: 'There and Back', description: 'Climb Hurricane Point from the south and from the north in one ride', icon: 'kom', criteria: oneRide({ type: 'segments', ids: both }) });
       return [...A, ...standardAchievements(ctx, { name: 'Big Sur', ride: 66, total: [100, 500] })].filter((a) => a.id !== 'all-koms');
     },
   },

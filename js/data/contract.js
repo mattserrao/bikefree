@@ -9,11 +9,15 @@
 //
 //   getSegments(map)                                  → [segment definition] (routes/cities/<map>-segments.json's segments)
 //   saveEffort(effort)                                → the effort saved, with its id and createdAt
-//       effort: { userId, segmentId, map, elapsedS, avgW?, lengthM?, rideId?, startedAt?, demo? }
+//       effort: { userId, segmentId, map, elapsedS, avgW?, lengthM?, splits?, rideId?, startedAt?, demo? }
+//       (splits: the times at k / n of the way, k = 1 … n − 1 — js/segments.js timeAt; older efforts have none)
 //   getSegmentEfforts(userId, segmentId, { limit, demo })   → efforts, newest first
 //   getBest(userId, segmentId, { demo })              → the fastest effort, or null
 //   getLast(userId, segmentId, { demo, before })      → the latest effort (before `before`, a createdAt), or null
-//   getLeaderboard(segmentId, { limit })              → [{ rank, userId, name, elapsedS, effortId, startedAt }] each rider's best
+//   getLeaderboard(segmentId, { limit, period })      → [{ rank, userId, name, elapsedS, effortId, startedAt }] each rider's best
+//                                                       (period 'all' (default) | 'month': efforts started this calendar month)
+//   getAchievementCounts(map, { limit, ids })         → [{ rank, userId, name, unlocked }] who has unlocked the most on a map
+//                                                       (ids: the map's achievement ids, for an adapter that can't tell)
 //   getAchievements(userId)                           → [{ achievementId, unlockedAt (null: not yet), rideId, progress }]
 //   saveAchievementProgress(userId, achievementId, progress)
 //   unlockAchievement(userId, achievementId, { at, rideId })  → { achievementId, unlockedAt, isNew }
@@ -27,7 +31,7 @@
 // real efforts unless asked for demo ones, and never mix the two; leaderboards never show them.
 
 export const DATA_METHODS = [
-  'getSegments', 'saveEffort', 'getSegmentEfforts', 'getBest', 'getLast', 'getLeaderboard',
+  'getSegments', 'saveEffort', 'getSegmentEfforts', 'getBest', 'getLast', 'getLeaderboard', 'getAchievementCounts',
   'getAchievements', 'saveAchievementProgress', 'unlockAchievement',
   'saveRideSummary', 'getRideSummaries', 'getStats', 'saveProfile',
 ];
@@ -46,8 +50,15 @@ export function normEffort(e, now = Date.now()) {
   return {
     id: e.id ?? null, userId: String(e.userId), segmentId: String(e.segmentId), map: e.map ?? null,
     elapsedS: e.elapsedS, avgW: Number.isFinite(e.avgW) ? e.avgW : null, lengthM: Number.isFinite(e.lengthM) ? e.lengthM : null,
+    splits: Array.isArray(e.splits) && e.splits.length && e.splits.every(Number.isFinite) ? e.splits : null,
     rideId: e.rideId ?? null, startedAt: e.startedAt ?? now, createdAt: e.createdAt ?? now, demo: !!e.demo,
   };
+}
+
+/** The start of the calendar month (local time) that `t` (ms) falls in, in ms. */
+export function monthStart(t = Date.now()) {
+  const d = new Date(t);
+  return new Date(d.getFullYear(), d.getMonth(), 1).getTime();
 }
 
 /** The fastest of a list of efforts (ties: the earlier). */

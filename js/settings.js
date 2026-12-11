@@ -12,6 +12,7 @@ export const DEFAULT_SETTINGS = {
   haptics: true,
   cobbleShake: false,     // [5 Dec, Kerbrume] the camera shakes a little on cobbles, setts and pavé (off by default)
   worldSound: true,       // ambience in the 3D world (the subway's trains, escalators, chimes): quiet; off = silent
+  kmMarkers: true,        // [11 Dec] a message as you pass a climb's km marker ("PIC DES BRUMES · 3 km to the top · 8.2 %")
   startGear: 12,
   ftp: 200,               // watts, for % FTP workouts
   worldTime: 'auto',      // 3D time of day: auto (the route's default) | morning | midday | golden | night
