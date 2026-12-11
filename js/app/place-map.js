@@ -225,6 +225,20 @@ export function onPlace(fn) { onPick = fn; }
 export const selectedPlace = () => current.find((p) => p.key === selected) || null;
 export function setSelectedPlace(key) { selected = key; }
 
+// [menu home, 11 Dec] (user: "Main menu should now show 'long valley' map by default, with a small option for 'legacy
+// maps' in the bottom right. That should open the US and Europe map, as well as Endless Map Option") The menu opens on
+// Long Valley's own map and routes; "Legacy maps" (bottom right) opens the map of every other place — the US map, Europe,
+// Endless and your own routes — and "Long Valley" there comes home.
+export const HOME_PLACE = 'builtin-graph-longvalley';
+let legacy = false, homeAnnounced = false;
+export const inLegacy = () => legacy;
+/** 'home' (Long Valley) or 'legacy' (every other place). */
+export function setMenuView(v) {
+  legacy = v === 'legacy';
+  selected = legacy ? null : HOME_PLACE;
+  onPick(selectedPlace());
+}
+
 // [europe inset] which map fills the map's space: 'us' (Europe in its corner) or 'eu' (the whole of Europe)
 let view = 'us';
 let lastArgs = null;
@@ -254,6 +268,18 @@ export function renderPlaceMap(cards, cities, selectedRouteId = null) {
   //  place opens in the map's space (e746ee3), the default route's place — PGH, the first city's first route — opened
   //  over the US map. The menu opens on all places; the chosen route stays chosen for the preview.)
   if (selected && !current.some((p) => p.key === selected)) selected = null;
+  // ([menu home] Long Valley is the menu's own place: shown when nothing else is picked, outside the legacy maps)
+  const home = current.find((p) => p.key === HOME_PLACE);
+  if (!legacy && !selected && home) {
+    selected = HOME_PLACE;
+    // (its routes picked as a tap on it would: once, after this render)
+    if (!homeAnnounced) { homeAnnounced = true; queueMicrotask(() => onPick(selectedPlace())); }
+  }
+  if (legacy && home) current = current.filter((p) => p !== home);
+  const atHome = !!home && selected === HOME_PLACE;
+  const lb = document.getElementById('pmLegacy'), pb = document.getElementById('pmBack');
+  if (lb) lb.hidden = !atHome;
+  if (pb) pb.hidden = atHome;
   const { width: W, height: H } = US_MAP, { width: EW, height: EH } = EU_MAP;
   const usPins = current.filter((p) => p.onMap), euPins = current.filter((p) => p.onEU);
   if (!euPins.length) view = 'us';
@@ -300,7 +326,8 @@ export function renderPlaceMap(cards, cities, selectedRouteId = null) {
       ${bubbles.length ? `<div class="pm-bubbles">${bubbles.map((p) => `<button type="button" class="pm-bubble ${p.key === selected ? 'on' : ''}" data-place="${esc(p.key)}" aria-pressed="${p.key === selected}">
         <small>${esc(p.bubble)}</small><b>${esc(p.name)}</b><span>${esc(p.sub)}</span></button>`).join('')}</div>` : ''}
     </div></div>
-    ${selected ? '' : '<p class="pm-hint">Pick a place to ride</p>'}`;
+    ${selected ? '' : '<p class="pm-hint">Pick a place to ride</p>'}
+    ${legacy && home ? `<button type="button" class="pm-corner" data-menu="home"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>${esc(home.name)}</button>` : ''}`;
   root.classList.toggle('has-place', !!selected);
   // the labels placed again with their sizes as drawn (the estimate from the name runs short in bold at a phone's size:
   // CNY under SKAN, Going-to-the-Sun under Hetch Hetchy), their sides swapped in place
@@ -329,6 +356,9 @@ if (typeof document !== 'undefined') {
       onPick(selectedPlace());
       return;
     }
+    // [menu home] "Long Valley" on the legacy maps: home
+    const mv = e.target.closest('[data-menu]');
+    if (mv) { setMenuView(mv.dataset.menu === 'legacy' ? 'legacy' : 'home'); return; }
     // [europe inset] the inset (outside a pin) opens the whole of Europe; "United States" goes back
     const v = e.target.closest('[data-view]');
     if (v) setPlaceView(v.dataset.view);

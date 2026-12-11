@@ -9,7 +9,7 @@ import { $, log, settings, imperial, fmtDist, distUnit, fmtElev, elevUnit, fmtTi
 import { chosen, renderStart, fmtPlanTime, chosenPlan, renderOptsSummary, renderRouteSelector, lapView } from './route-options.js';
 import { parkItems, netItems, cityScenery, routeOutline, drawThumbs } from './routes-menu.js';
 import { selectedPlace } from './place-map.js';   // [place map]
-import { placeHero } from './place-hero.js';   // [menu-map]
+import { placeHero, routeHero } from './place-hero.js';   // [menu-map]
 import { previewRoute, loadRouteItem } from './route-loading.js';
 import { previewWorkout, workoutStats } from './workouts-ui.js';
 
@@ -19,7 +19,7 @@ const fact = (v, label) => `<div class="fact"><b>${v}</b><small>${label}</small>
 function renderPreview() {
   const map = $('pvMap'), chart = $('pvChart');
   // [menu-map] the place's picture where the route's line was (the line is on the place's map, on the left now)
-  const hero = chosen !== 'workout' && selectedPlace()?.key !== 'endless' ? placeHero(selectedPlace()) : null;   // (Endless: its picture is its map, on the left)
+  const hero = chosen !== 'workout' && selectedPlace()?.key !== 'endless' ? ((chosen === 'route' && routeHero(selectedPlace(), previewRoute)) || placeHero(selectedPlace())) : null;   // ([menu home] a preset's own picture first)   // (Endless: its picture is its map, on the left)
   $('pvHeroBox').hidden = !hero;
   if (hero && $('pvHero').getAttribute('src') !== hero) { $('pvHero').src = hero; $('pvHero').alt = `${selectedPlace()?.name || ''}`; }
   $('routeOpts').hidden = true;

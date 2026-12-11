@@ -897,6 +897,12 @@ fieldset.account legend { font-size: 13px; color: var(--muted); padding: 0 4px; 
 .pm-bar { display: flex; align-items: center; gap: 12px; min-height: 40px; }
 .pm-back { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 6px 12px 6px 8px; border-radius: 10px; background: var(--surface); font-size: 13.5px; font-weight: 600; }
 .pm-back .ic { width: 16px; height: 16px; }
+/* [menu home] "Legacy maps" on Long Valley's map, "Long Valley" on the legacy maps: small, bottom right */
+.place-map, .pm-place { position: relative; }
+.pm-corner { position: absolute; right: 10px; bottom: 10px; z-index: 4; display: inline-flex; align-items: center; gap: 4px; min-height: 30px; padding: 4px 10px;
+  border-radius: 999px; background: var(--surface); border: 1px solid var(--line, rgba(0,0,0,.12)); font-size: 12px; font-weight: 600; opacity: .9; }
+.pm-corner .ic { width: 14px; height: 14px; }
+.pm-corner:hover { background: var(--hover-2); opacity: 1; }
 .pm-title { display: flex; align-items: baseline; gap: 10px; min-width: 0; flex-wrap: wrap; }
 .pm-title b { font-size: 20px; letter-spacing: -.01em; }
 .pm-title span { font-size: 13.5px; }

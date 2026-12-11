@@ -19,7 +19,9 @@ let first = network.freeRide.first;
 if (q.has('lat')) { const at = nearestEdge(graph, +q.get('lat'), +q.get('lon')); first = at.e.id + (q.get('dir') || '+'); }
 if (q.has('edge')) first = q.get('edge');
 const net = loadNetwork(network, base);
-const route = makePathRoute(net, { id: 'preview', name: 'PGH', path: null, first });
+// (?preset=<id>: ride a preset's plan — the route previews, tools/route_previews.mjs — ?at= metres along it)
+const preset = q.has('preset') ? (json.presets || []).find((p) => p.id === q.get('preset')) : null;
+const route = preset ? makePathRoute(net, preset) : makePathRoute(net, { id: 'preview', name: 'PGH', path: null, first });
 const at = +(q.get('at') || 40);
 const world = new GraphWorld(document.getElementById('v'), base, { path: route.netRide, quality: q.get('quality') || 'balanced', log: (a, m, l) => console.log(a, m, l || '') });
 // (a map whose day follows the ride opens in it; a preview's ?time= is the shot's own time — ?time=ride:0.7 (snap_pgh
