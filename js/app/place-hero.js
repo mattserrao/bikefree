@@ -4,7 +4,7 @@
 // kept in routes/places/. The place's map — on the left, where the US map was — shows its routes; this shows the place.
 export const PLACE_HERO_DIR = 'routes/places/';
 /** The places that have a picture (routes/places/<id>.webp). */
-export const PLACE_HEROES = ['pgh', 'cny', 'skan', 'nyc', 'outwest', 'bigsur', 'hetchhetchy', 'goingtothesun', 'alpedhuez', 'endless'];
+export const PLACE_HEROES = ['longvalley', 'pgh', 'cny', 'skan', 'nyc', 'outwest', 'bigsur', 'hetchhetchy', 'goingtothesun', 'alpedhuez', 'endless'];
 
 /** A map place's picture id: a road-graph city's id, a scenic route's catalog id, 'endless'; else null. */
 export function placeHeroId(place) {
@@ -18,4 +18,13 @@ export function placeHeroId(place) {
 export function placeHero(place) {
   const id = placeHeroId(place);
   return id && PLACE_HEROES.includes(id) ? `${PLACE_HERO_DIR}${id}.webp` : null;
+}
+
+// [menu home, 11 Dec] (user: "when clicking on a route for long valley each route has a preview image from it") a preset
+// route's own picture (tools/route_previews.mjs: routes/places/<map>/<preset id>.webp), in place of its map's
+import { ROUTE_HEROES } from './route-heroes.js';
+/** The picture of the route picked in a place (a road-graph map's preset), or null when it has none. */
+export function routeHero(place, route) {
+  const map = placeHeroId(place), id = route?.preset;
+  return map && id && ROUTE_HEROES[map]?.includes(id) ? `${PLACE_HERO_DIR}${map}/${id}.webp` : null;
 }

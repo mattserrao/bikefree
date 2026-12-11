@@ -20,3 +20,25 @@ test('every listed picture is in the repo, and small', () => {
     assert.ok(statSync(f).size < 60 * 1024, `${id}.webp under 60 KB`);
   }
 });
+
+// [menu home, 11 Dec] each Long Valley route's own picture (tools/route_previews.mjs)
+import { ROUTE_HEROES } from '../js/app/route-heroes.js';
+import { routeHero } from '../js/app/place-hero.js';
+import { readFileSync } from 'node:fs';
+test('a preset route with a picture shows it; others fall back to the place', () => {
+  const lv = { key: 'builtin-graph-longvalley' };
+  const ids = ROUTE_HEROES.longvalley || [];
+  if (ids.length) assert.equal(routeHero(lv, { preset: ids[0] }), `${PLACE_HERO_DIR}longvalley/${ids[0]}.webp`);
+  assert.equal(routeHero(lv, { preset: 'no-such-route' }), null);
+  assert.equal(routeHero(lv, null), null);
+  assert.equal(routeHero({ key: 'mine' }, { preset: ids[0] }), null);
+});
+test('every Long Valley preset has its picture, in the repo and small', () => {
+  const presets = JSON.parse(readFileSync(new URL('../routes/cities/longvalley.json', import.meta.url), 'utf8')).presets.map((p) => p.id);
+  assert.deepEqual([...(ROUTE_HEROES.longvalley || [])].sort(), [...presets].sort(), 'tools/route_previews.mjs --map longvalley');
+  for (const id of presets) {
+    const f = new URL(`../${PLACE_HERO_DIR}longvalley/${id}.webp`, import.meta.url);
+    assert.ok(existsSync(f), `${id}.webp`);
+    assert.ok(statSync(f).size < 90 * 1024, `${id}.webp under 90 KB`);
+  }
+});

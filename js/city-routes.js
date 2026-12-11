@@ -46,7 +46,8 @@ export function cityCardsFirst(cards) {
  * its free ride), else the first route of the list. items: the route list before it is folded into city cards.
  */
 export function defaultRouteId(items) {
-  const card = groupCityItems(items).find((c) => c.city);
+  // ([menu home, 11 Dec] Long Valley's first, the menu's own place: js/app/place-map.js HOME_PLACE)
+  const cards = groupCityItems(items).filter((c) => c.city), card = cards.find((c) => c.baseId === 'builtin-graph-longvalley') || cards[0];
   const first = card && (card.routes.find((r) => !r.custom) || card.routes[0] || card.free);
   return first ? first.id : items[0]?.id ?? null;
 }

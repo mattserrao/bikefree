@@ -63,13 +63,15 @@ await mkdir(resolve(ROOT, out), { recursive: true });
 for (const spec of args) {
   const [main, cam] = spec.split('#');
   const [name, where, at] = main.split('@');
-  const [lat, lon, dir] = where.split(',');
+  // (<name>@preset:<id>@<metres>: a preset route's own line, the rider <metres> along it)
+  const preset = where.startsWith('preset:') ? where.slice(7) : null;
+  const [lat, lon, dir] = preset ? [] : where.split(',');
   errors.length = 0;
   const t0 = Date.now();
   // ([fidelity 2, item 8] SNAP_HEAP=1: the heap after a forced GC, and the top live allocation sites — how NYC's
   //  landmark builders were found holding ~160 MB)
   const cdp = process.env.SNAP_HEAP ? await page.context().newCDPSession(page) : null; if (cdp) { await cdp.send('HeapProfiler.enable'); await cdp.send('HeapProfiler.startSampling', { samplingInterval: 65536 }); }
-  await page.goto(`${base}/tools/pgh-preview.html?${new URLSearchParams({ ...Object.fromEntries(new URLSearchParams(process.env.SNAP_QUERY || '')), graph, lat, lon, dir: dir || '+', at: at || 40, time, quality, ...(qc ? { qc: 1 } : {}), ...(tone ? { tone } : {}) })}`);
+  await page.goto(`${base}/tools/pgh-preview.html?${new URLSearchParams({ ...Object.fromEntries(new URLSearchParams(process.env.SNAP_QUERY || '')), graph, ...(preset ? { preset } : { lat, lon, dir: dir || '+' }), at: at || 40, time, quality, ...(qc ? { qc: 1 } : {}), ...(tone ? { tone } : {}) })}`);
   await page.waitForFunction(() => window.bfWorld && window.bfWorld.readiness().ready, null, { timeout: +(process.env.SNAP_WAIT || 240000), polling: 500 })
     .catch(async (e) => { console.log('  not ready:', await page.evaluate(() => JSON.stringify([window.bfWorld?._frames, window.bfWorld?._nearTiles?.length, window.bfWorld?.tiles?.size, window.bfWorld?.readiness?.()?.steps?.map((s) => s.p)])).catch(() => '?'), errors.slice(0, 3)); throw e; });
   // ([open items, 6 Dec] the city round the camera built in full before the still: its sectors load asynchronously, so a

@@ -255,3 +255,10 @@ test('a route picked on the map: the list scrolls only when its row is not fully
   assert.equal(revealScrollTop(100, 500, 0, 300), 92);             // taller than the view: its top
   assert.equal(revealScrollTop(2, 80, 40, 300), 0);                // never negative
 });
+
+// [menu home, 11 Dec] the menu opens on Long Valley: its first preset is the route selected at start
+test('the route selected at start is Long Valley\'s first preset when Long Valley is there', () => {
+  const lv = [{ id: 'builtin-graph-lv-loop', routeId: 'lv-loop', kind: 'route', name: 'Long Valley · Long Valley Loop', baseId: 'builtin-graph-longvalley', network: 'routes/cities/longvalley.json', graph: true, preset: true }];
+  assert.equal(defaultRouteId([other, ...presets, ...lv]), lv[0].id);
+  assert.equal(defaultRouteId([other, ...presets]), presets[0].id);
+});
