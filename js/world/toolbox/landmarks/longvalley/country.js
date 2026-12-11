@@ -170,6 +170,7 @@ export function countryModels(ctx) {
     if (it.tag === 'seaward' && spots.length > 1) spots.sort((a, b) => H(a.x, a.z) - H(b.x, b.z));
     if (it.tag === 'shore') return placeShore(it, g, f, spots);
     if (it.edge != null) return placeEdge(it, g, f, spots[0]);
+    if (it.front) return placeFront(it, g, f, spots[0]);
     for (const p0 of spots) {
       // (pushed away from the road in steps until it's clear: a piece never sits on a way)
       const ox = f ? p0.x - f.x : 0, oz = f ? p0.z - f.z : 0, ol = Math.hypot(ox, oz) || 1;
@@ -205,6 +206,23 @@ export function countryModels(ctx) {
           return;
         }
       }
+    }
+    skipped++; (host.lvCountrySkipped ||= []).push(it.a);
+  }
+  /** ([11 Dec] Phase 1 check: the cafés had been pushed back behind the houses, out of sight) a piece that belongs on the
+   *  street — a café terrace, a memorial: in the open between the road and the houses, 5–12 m from the road's centre,
+   *  looked for up to 70 m either way along the road; facing it. */
+  function placeFront(it, g, f, p0) {
+    const s = it.s || 1, ox = p0.x - f.x, oz = p0.z - f.z, ol = Math.hypot(ox, oz) || 1, nx = ox / ol, nz = oz / ol, tx = -nz, tz = nx;
+    for (const along of [0, 8, -8, 16, -16, 24, -24, 34, -34, 46, -46, 58, -58, 70, -70]) for (const side of [1, -1]) for (const d of [Math.min(ol, 16), 6, 8, 10, 12]) {
+      const x = f.x + tx * along + nx * d * side, z = f.z + tz * along + nz * d * side, yaw = faceYaw(-nx * side, -nz * side);
+      const gd = ground(g, x, z, yaw, s);
+      if (wet(x, z) || gd.rise > 1.2 || houseAt(x, z, gd.r * .9) || (L.wayDist && L.wayDist(x, z, gd.r + 3) < gd.r * .7)) continue;
+      const y = gd.lo - .04;
+      if (!put(it.a, it.reach, x, y, z, yaw, s)) return;
+      addGlows(it.a, x, y, z, yaw, s); if (it.a === 'lv_lcafe') addCafePeople(x, y, z, yaw, s);
+      host.addKeepOut?.(x, z, gd.r + 1); (host.lvCountryPlaced ||= []).push([it.a, Math.round(x), Math.round(z)]);
+      return;
     }
     skipped++; (host.lvCountrySkipped ||= []).push(it.a);
   }

@@ -42,7 +42,8 @@ export function momentsModels(ctx) {
 
   return {
     models: { lv_moments },
-    finish() { for (const g of owned) host.own(g); const s = M.stats(); host.lvMoments = { ferry: s.ferries > 0, gliders: s.gliders, balloons: s.balloons, flock: s.flocks > 0 }; },
+    finish() { for (const g of owned) host.own(g); const s = M.stats(); host.lvMomentSet = M;   // ([11 Dec] the verification views find a moving piece's current place: tools/snap_pgh.mjs #look:moment=…)
+      host.lvMoments = { ferry: s.ferries > 0, gliders: s.gliders, balloons: s.balloons, flock: s.flocks > 0 }; },
     tick(time) { M.tick(time, host.camera?.position || host.world?.camera?.position); },
   };
 }

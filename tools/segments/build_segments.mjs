@@ -152,7 +152,7 @@ function graphSegments(id, cfg, ctx, log) {
 
 function findGraphClimbs(id) {
   const G = S.decodeGraph(read(`routes/cities/${id}.json`)), res = [];
-  for (const n of [...new Set(G.edges.map((e) => e.name))].filter((x) => x && x !== 'Street' && x !== 'Trail')) {
+  for (const n of [...new Set(G.edges.map((e) => e.name))].filter((x) => x && !['Street', 'Trail', 'Unnamed road', 'Alley', 'Bridle Path', 'Plaza'].includes(x))) {   // (not the unnamed ways' fallback names)
     const P = S.chainProfile(S.chainFor(G, { roads: [`^${n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`] }));
     if (P.length < 5) continue;
     for (const Q of [P, S.reverseProfile(P)]) for (const c of S.findClimbs(Q, { minGain: 30, dipM: 15 })) {

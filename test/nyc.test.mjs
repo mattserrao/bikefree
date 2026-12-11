@@ -76,3 +76,15 @@ test('NYC\'s four rides: the Full Loop, the Lower Loop, the Landmarks tour, the 
   const full = list.find((x) => x.id === 'nyc-full-loop');
   assert.ok(full.lengthM > 9300 && full.lengthM < 10600, `the Full Loop ${full.lengthM} m (6.1 mi)`);
 });
+
+// [11 Dec] the full rebuild check: npm run nyc:build left out the detail and alive passes (23 landmarks: the named
+// skyline, the museums, the edge landmarks) and the drive's elevation fix (the presets' climb 80 → 116 m) — all three
+// are build steps now, and the bridle path is named for what it is
+test('nyc:build runs every step that writes the built map: detail, alive, the elevation fix from fresh tile heights', () => {
+  const s = read('package.json').scripts['nyc:build'];
+  const order = ['nyc_pools.py', 'pgh_city.py', 'nyc_heroes.py', 'nyc_detail.py', 'nyc_alive.py', 'nyc_sync.py', 'pgh_routes.mjs', 'nyc_elevation.mjs --fresh', 'qc_pgh.mjs'];
+  const at = order.map((k) => s.indexOf(k));
+  assert.ok(at.every((v, i) => v >= 0 && (i === 0 || v > at[i - 1])), `nyc:build order: ${s}`);
+  assert.ok(heroes.landmarks.some((l) => l.model === 'nyc_sk') && heroes.landmarks.some((l) => l.model === 'nyc_museum'));
+  assert.ok(json.edges.filter((e) => e.kind === 'bridle').every((e) => e.name !== 'Street' && e.name !== 'Unnamed road'));
+});

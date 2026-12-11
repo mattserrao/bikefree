@@ -3,7 +3,7 @@
 the park (natural=water) gets its level from the elevation tiles (the lowest tenth of the DEM over it: 3DEP draws a lake
 as its flat surface) plus 0.3 m, its box and its outline (ring: the graph world draws and tests the water by it). Run once after the OSM tiles are fetched (python3 tools/build_pgh.py --city
 nyc), then build again. Data © OpenStreetMap contributors (ODbL); elevation: AWS Terrain Tiles."""
-import glob, json, math, os, sys, xml.etree.ElementTree as ET
+import re, glob, json, math, os, sys, xml.etree.ElementTree as ET
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 sys.argv = [sys.argv[0], '--city', 'nyc']
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
@@ -84,6 +84,16 @@ if os.path.exists(net_path):
         if low is not None and p['level'] > low - 0.9:
             print(f"  {p['name']}: level {p['level']} → {round(low - 0.9, 2)} (under the way along its shore)"); p['level'] = round(low - 0.9, 2)
 pools.sort(key=lambda p: -p['areaM2'])
-cfg['pools'] = pools
-json.dump(cfg, open(cfg_path, 'w'), indent=1)
-print(f'wrote {len(pools)} pools to tools/city/nyc.json')
+# (only the "pools" entry is rewritten, in place: the rest of the config keeps its own layout — the profile on one line —
+#  and an unchanged pool list leaves the file as it is; the rebuild check of 11 Dec found every build reflowing the file)
+text = open(cfg_path).read()
+if cfg.get('pools') == pools:
+    print(f'{len(pools)} pools unchanged in tools/city/nyc.json')
+else:
+    cfg['pools'] = pools
+    block = '\n'.join(' ' + l for l in json.dumps(pools, indent=1).split('\n'))[1:]
+    m = re.search(r'^ "pools": .*?(?=^ "\w+": |^}\s*$)', text, re.S | re.M)
+    text = text[:m.start()] + f' "pools": {block},\n' + text[m.end():] if m else json.dumps(cfg, indent=1)
+    json.loads(text)   # (still a valid config)
+    open(cfg_path, 'w').write(text)
+    print(f'wrote {len(pools)} pools to tools/city/nyc.json')

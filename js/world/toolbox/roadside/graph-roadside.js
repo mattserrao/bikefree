@@ -25,7 +25,7 @@ const ROADS = new Set(['primary', 'secondary', 'tertiary', 'residential']);
 /** Named ways joined end to end into chains: [{ name, kind, pts: [{ x, z, y }] }] (samples every ~10 m). */
 export function chainEdges(edges, keep = (e) => ROADS.has(e.kind)) {
   const byName = new Map();
-  for (const e of edges) { if (!e.name || !keep(e) || /^(Unnamed road|Street|Trail|Alley)$/.test(e.name)) continue; (byName.get(e.name) || byName.set(e.name, []).get(e.name)).push(e); }
+  for (const e of edges) { if (!e.name || !keep(e) || /^(Unnamed road|Street|Trail|Alley|Bridle Path|Plaza)$/.test(e.name)) continue; (byName.get(e.name) || byName.set(e.name, []).get(e.name)).push(e); }
   const out = [];
   for (const [name, list] of byName) {
     const at = new Map();   // node → [edge, …]

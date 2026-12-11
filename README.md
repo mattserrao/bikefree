@@ -54,7 +54,7 @@ pip install -r tools/requirements.txt
 
 | Command | Builds |
 | --- | --- |
-| `npm run map:build -- <id> [--offline] [--no-qc]` | any map from its config `tools/city/<id>.json` (graph, city layer, the config's `buildSteps`, preset routes, QC) |
+| `npm run map:build -- <id> [--offline] [--no-qc]` | any map from its config `tools/city/<id>.json` (graph, city layer, the config's `buildSteps`, preset routes, its `afterRoutes` steps — those that read the rides —, QC) |
 | `npm run cny:build` / `skan:build` / `nyc:build` | the same chain for CNY, Skaneateles, NYC (their older one-line scripts) |
 | `npm run pgh:build -- [--offline] [--from <step>]` | Pittsburgh from scratch, every clean-up step in order (`tools/pgh_pipeline.mjs`) |
 

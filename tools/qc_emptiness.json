@@ -1,5 +1,5 @@
 {
- "note": "tools/qc_emptiness.py: per-map limits on the rides' empty stretches (share of the ride with nothing within 150 m; the longest such stretch). 'default' applies to every map; a map's own keys override it.",
+ "note": "tools/qc_emptiness.py: per-map limits on the rides' empty stretches (share of the ride with nothing within 150 m; the longest such stretch). 'default' applies to every map; a map's own keys override it. 'scenes': the fixed-route scenes (routes/scenes/<id>.json, their GPX): the same measure on the one route (tools/qc_emptiness.py scene_things(): what counts); `exclude` there names the kinds a scene doesn't count.",
  "default": {
   "limit": 0.35,
   "gapM": 2200
@@ -182,5 +182,32 @@
   },
   "skan": {},
   "nyc": {}
+ },
+ "scenes": {
+  "alpedhuez": {
+   "note": "Tour stage through the Alps: villages, lifts and the race town at the top; the gorges and the Col du Noyer climb are the open stretches (today 40 % / 3.8 km)",
+   "limit": 0.45,
+   "gapM": 4200
+  },
+  "osnabrueck": {
+   "note": "a city ride: buildings nearly all the way; the Rubbenbruchsee loop and the Heger Holz are the open stretch (today 12 % / 1.4 km)",
+   "limit": 0.18,
+   "gapM": 1800
+  },
+  "bigsur": {
+   "note": "wilderness by design: a national park / coast road whose empty stretches are the point (forest, cliffs, lake shore) — loose limits that pass today (12 Dec 2026) so the scene can't lose its few places unnoticed (today 82 % / 7.3 km, Point Sur to the village)",
+   "limit": 0.9,
+   "gapM": 8500
+  },
+  "goingtothesun": {
+   "note": "wilderness by design: a national park / coast road whose empty stretches are the point (forest, cliffs, lake shore) — loose limits that pass today (12 Dec 2026) so the scene can't lose its few places unnoticed (today 84 % / 12.6 km, Apgar along Lake McDonald)",
+   "limit": 0.9,
+   "gapM": 13500
+  },
+  "hetchhetchy": {
+   "note": "wilderness by design: a national park / coast road whose empty stretches are the point (forest, cliffs, lake shore) — loose limits that pass today (12 Dec 2026) so the scene can't lose its few places unnoticed (today 80 % / 9.3 km, the reservoir's far shore)",
+   "limit": 0.88,
+   "gapM": 10000
+  }
  }
 }

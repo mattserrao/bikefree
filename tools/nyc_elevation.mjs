@@ -13,7 +13,7 @@
 //   4. every other edge meeting a moved junction takes the offset there, faded out along it over ≤150 m.
 // Then each preset's climbM is recounted (nyc.json and nyc-presets.json). Idempotent from the cached original:
 // tools/city/nyc-ele-tiles.json (the tiles' heights, written on the first run) — re-running starts from the tiles' heights again.
-//   node tools/nyc_elevation.mjs [--dry]
+//   node tools/nyc_elevation.mjs [--dry] [--fresh]
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { decodeGraph, graphNetwork } from '../js/graph.js';
 import { loadNetwork } from '../js/network.js';
@@ -24,7 +24,10 @@ const dry = process.argv.includes('--dry');
 const FILE = P('routes/cities/nyc.json'), CACHE = P('tools/city/nyc-ele-tiles.json');
 const json = JSON.parse(readFileSync(FILE, 'utf8'));
 mkdirSync(P('tools/.cache/'), { recursive: true });
-if (!existsSync(CACHE)) writeFileSync(CACHE, JSON.stringify({ edges: Object.fromEntries(json.edges.map((e) => [e.id, e.ele])), nodes: Object.fromEntries(json.nodes.map((n) => [n.id, n.ele])) }));
+// (--fresh, as npm run nyc:build runs it: the map was just built from source, so its heights are the tiles' own — the cache is
+//  written again from them; [11 Dec rebuild check] a rebuild renumbers the edges, and the old cache keyed by edge id
+//  would put one way's heights on another)
+if (!existsSync(CACHE) || process.argv.includes('--fresh')) writeFileSync(CACHE, JSON.stringify({ edges: Object.fromEntries(json.edges.map((e) => [e.id, e.ele])), nodes: Object.fromEntries(json.nodes.map((n) => [n.id, n.ele])) }));
 const orig = JSON.parse(readFileSync(CACHE, 'utf8'));
 for (const e of json.edges) e.ele = orig.edges[e.id]; for (const n of json.nodes) n.ele = orig.nodes[n.id];
 const before = summary(loopProfile(json));

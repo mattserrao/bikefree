@@ -36,12 +36,13 @@
     "qc:all": "node tools/qc.mjs",
     "qc:fix": "node tools/qc_fix.mjs",
     "qc:nyc": "node tools/qc_map.mjs nyc",
-    "nyc:build": "python3 tools/build_pgh.py --city nyc && python3 tools/nyc_pools.py && python3 tools/pgh_city.py --city nyc && python3 tools/nyc_heroes.py && python3 tools/nyc_sync.py && node tools/pgh_routes.mjs --city nyc --write && node tools/qc_pgh.mjs routes/cities/nyc.json --rides 200",
+    "nyc:build": "python3 tools/build_pgh.py --city nyc && python3 tools/nyc_pools.py && python3 tools/pgh_city.py --city nyc && python3 tools/nyc_heroes.py && python3 tools/nyc_detail.py && python3 tools/nyc_alive.py && python3 tools/nyc_sync.py && node tools/pgh_routes.mjs --city nyc --write && node tools/nyc_elevation.mjs --fresh && node tools/qc_pgh.mjs routes/cities/nyc.json --rides 200",
     "skan:routes": "node tools/pgh_routes.mjs --city skan",
     "textures": "python3 tools/make_pbr_sets.py && node tools/build_textures.mjs",
     "gate": "node tools/webgpu_gate.mjs",
     "map:build": "node tools/build_map.mjs",
     "longvalley:build": "python3 tools/longvalley/world.py --grid-only && ${BLENDER_PY:-blender --background --python} tools/blender/longvalley/sculpt.py && python3 tools/longvalley/world.py --from-blend && node tools/build_map.mjs longvalley --offline",
+    "verify:views": "node tools/verify_views.mjs",
     "longvalley:emptiness": "python3 tools/longvalley/qc_emptiness.py",
     "qc:emptiness": "python3 tools/qc_emptiness.py",
     "qc:surfaces": "python3 tools/qc_surfaces.py",
@@ -63,5 +64,5 @@
     "us-atlas": "^3.0.1",
     "world-atlas": "^2.0.2"
   },
-  "version": "0.20.0"
+  "version": "0.20.1"
 }
