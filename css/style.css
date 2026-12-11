@@ -688,7 +688,15 @@ dialog input[type=number], dialog input[type=text], dialog select, dialog input[
 dialog .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 #summary, #history, #achievements { width: min(680px, 94vw); }
 #planDlg { width: min(760px, 96vw); }
-.plan-map { width: 100%; aspect-ratio: 4 / 3; max-height: 52vh; border-radius: 12px; background: var(--hover); border: 1px solid var(--line); cursor: pointer; touch-action: manipulation; }
+.plan-map { width: 100%; aspect-ratio: 1.22; max-height: 60vh; display: block; border-radius: 12px; background: #24577f; border: 1px solid var(--line); cursor: crosshair; touch-action: none; }
+/* [menu review] the reworked planner: wide, the map's own shape, its tools and the profile under it */
+.plan-dlg { width: min(980px, 96vw); }
+.plan-mapwrap { position: relative; }
+.plan-mapwrap .city-fit { position: absolute; right: 10px; top: 10px; }
+.plan-tools { display: flex; gap: 8px; flex-wrap: wrap; }
+.plan-tools button { font-size: 13px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); }
+.plan-tools button:disabled { opacity: .45; }
+.plan-profile { width: 100%; height: 110px; display: block; }
 .plan-facts { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--muted); }
 .plan-facts b { color: var(--text); font-size: 15px; }
 .plan-steps { margin: 0; padding-left: 20px; font-size: 12px; color: var(--muted); max-height: 9em; overflow: auto; }
@@ -908,6 +916,7 @@ fieldset.account legend { font-size: 13px; color: var(--muted); padding: 0 4px; 
 .pm-title span { font-size: 13.5px; }
 .pm-view { display: grid; gap: 6px; }
 .pm-place canvas.city-map { aspect-ratio: 16 / 10; max-height: 62vh; background: var(--surface); }
+.pm-place canvas.city-map.has-picture, canvas.city-map.has-picture { aspect-ratio: 1.22; max-height: none; background: #24577f; }   /* [menu review] a map's painted picture: the canvas its shape */
 canvas.pm-trace { width: 100%; aspect-ratio: 16 / 10; display: block; border-radius: 12px; background: var(--surface); }
 .pm-hero img, .pv-hero img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; display: block; border-radius: 12px; background: var(--inset); }
 .place-routes { display: grid; gap: 12px; }
@@ -946,4 +955,28 @@ canvas.pm-trace { width: 100%; aspect-ratio: 16 / 10; display: block; border-rad
   .setup button.start { position: fixed; left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom)); width: auto; z-index: 30; margin: 0;
     box-shadow: 0 6px 24px rgba(0, 0, 0, .18); }
   .setup button.start:disabled { background: var(--panel); border: 1px solid var(--line); }
+  .setup button.start:disabled { display: none; }   /* [menu review] not a bar over the list while it can't be pressed: the card's Ride and the pairing link stay */
 }
+/* [menu review, 11 Dec] a map's routes under its areas' headings; on a phone the route's picture in its card (the
+   preview is below the whole list there); on a laptop the description only once, in the preview beside the list */
+.city-group { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); padding: 14px 12px 4px; }
+.city-group:first-child { padding-top: 4px; }
+.cr-pic { display: none; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 10px; margin-bottom: 8px; }
+@media (max-width: 760px) { .place-routes .cr-pic { display: block; } }
+@media (min-width: 761px) { .place-routes .cr-note { display: none; } }
+/* [menu review, 11 Dec] the route's timed segments under the preview's profile; on the ride: a segment coming up, your
+   best as a ghost on the bar, a segment left part-way, the route's tally */
+.pv-segs { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.pv-segs li { display: flex; align-items: baseline; gap: 8px; font-size: 12.5px; min-width: 0; }
+.pv-segs li b { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pv-segs li small { color: var(--muted); white-space: nowrap; }
+.pv-segs .pv-seg-best { margin-left: auto; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.pv-segs .kom-kind { flex: none; }
+.kom-bar { position: relative; overflow: visible; }
+.kom-ghost { position: absolute; top: -3px; width: 3px; height: 9px; margin-left: -1px; border-radius: 2px; background: #e8b923; box-shadow: 0 0 0 1px rgba(0,0,0,.35); }
+.kom-banner.soon { opacity: .92; }
+.kom-banner.left { opacity: .85; }
+.kom-tally { font-size: 11px; color: var(--muted); }
+/* [map picture] each route's small crop of the map, at the row's start */
+.cr-thumb { width: 64px; height: 40px; flex: none; border-radius: 7px; margin: -4px 10px -4px -4px; background: #9fd062; }
+.city-row-btn:has(.cr-thumb) .cr-name { margin-right: auto; }

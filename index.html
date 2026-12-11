@@ -72,7 +72,7 @@
                 <button type="button" class="city-fit" id="cityFit" hidden>Whole map</button>
                 <button type="button" class="city-lm" id="cityLm" aria-pressed="true" aria-label="Landmarks" hidden><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.6-6-11a6 6 0 0 1 12 0c0 5.4-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/></svg><span>Landmarks</span></button>
               </div>
-              <div class="city-maphint" id="cityMapHint">Tap a line to see the routes that ride it</div>
+              <div class="city-maphint" id="cityMapHint" hidden></div>
             </div>
             <div class="pm-view" id="pmRoute" hidden><canvas class="pm-trace" id="pmTrace" role="img" aria-label="The route's line"></canvas></div>
             <div class="pm-view pm-hero" id="pmHeroBox" hidden><img id="pmHero" alt="" width="640" height="360"></div>
@@ -138,6 +138,7 @@
         <canvas id="pvMap" class="pv-map"></canvas>
         <canvas id="pvChart" class="pv-chart"></canvas>
         <div class="pv-hint" id="pvHint" hidden></div>
+        <ul class="pv-segs" id="pvSegs" aria-label="Timed segments on this route" hidden></ul>
         <details class="ride-opts" id="rideOpts">
         <summary><b>Ride options</b><span class="ro-sum" id="rideOptsSum"></span></summary>
         <div class="ro-body">
@@ -586,10 +587,11 @@
   <dialog id="planDlg" class="plan-dlg">
     <form method="dialog">
       <h2 id="planTitle">Plan your own route</h2>
-      <div class="sum-sub" id="planSub">Tap a junction to start, then each segment to ride.</div>
-      <canvas id="planMap" class="plan-map"></canvas>
+      <div class="sum-sub" id="planSub">Tap the map where you want to start.</div>
+      <div class="plan-mapwrap"><canvas id="planMap" class="plan-map" aria-label="Map: tap to add a point, drag to change the route"></canvas><button type="button" class="city-fit" id="planFit" hidden>Whole map</button></div>
+      <div class="plan-tools"><button type="button" id="planLoop" disabled>Back to the start</button><button type="button" id="planReverse" disabled>Reverse</button></div>
       <div class="plan-facts" id="planFacts"></div>
-      <ol class="plan-steps" id="planSteps"></ol>
+      <canvas id="planProfile" class="plan-profile" hidden></canvas>
       <label><b>Name</b><input type="text" id="planName" maxlength="40" placeholder="My route"></label>
       <div class="dialog-actions">
         <button value="save" class="primary" id="planSave" disabled>Save route</button>

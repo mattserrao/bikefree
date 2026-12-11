@@ -34,7 +34,7 @@ export function gradeColor(g) {
  * selector). finishAt: route metres of a chequered finish line, labelled endLabel. ticks: route metres of named stops. Returns the layout, so a pointer
  * x can be turned back into route metres (profileDistAt).
  */
-export function drawProfile(canvas, route, pos, { metric = false, compact = false, ahead = 805, span = null, selection = null, finishAt = null, ticks = null, endLabel = null, eleRange = null } = {}) {
+export function drawProfile(canvas, route, pos, { metric = false, compact = false, ahead = 805, span = null, selection = null, finishAt = null, ticks = null, endLabel = null, eleRange = null, bands = null } = {}) {
   const { ctx, w, h } = setup(canvas);
   if (!route) return null;
   // compact: the ride-screen strip — no axis labels, the stretch just ahead is brightest.
@@ -51,6 +51,16 @@ export function drawProfile(canvas, route, pos, { metric = false, compact = fals
   const Y = (e) => padT + ph - ((e - lo) / (hi - lo)) * ph;
 
   const light = document.documentElement.dataset.theme === 'light';
+  // ([menu review, 11 Dec] bands: the timed segments on this stretch — [{ from, to, kind: 'climb' | 'sprint', name,
+  //  state: 'done' | 'pb' | null }]: a faint column behind the profile and a bar along its top, a climb orange, a sprint
+  //  blue, a done one with a tick, a PB gold)
+  const BAND = { climb: '#f08a3c', sprint: '#3c9df0' };
+  const shownBands = (bands || []).filter((b) => b.to > from && b.from < to);
+  for (const b of shownBands) {
+    ctx.fillStyle = BAND[b.kind] || BAND.climb; ctx.globalAlpha = light ? .1 : .14;
+    ctx.fillRect(X(Math.max(from, b.from)), padT, X(Math.min(to, b.to)) - X(Math.max(from, b.from)), Y(lo) - padT);
+  }
+  ctx.globalAlpha = 1;
   // Filled profile, coloured by grade, in ~100 columns
   const i0 = Math.max(0, Math.floor(from / 10)), i1 = Math.min(route.dist.length - 1, Math.ceil(to / 10));
   const step = Math.max(1, Math.floor((i1 - i0) / Math.max(60, pw / 3)));
@@ -74,6 +84,18 @@ export function drawProfile(canvas, route, pos, { metric = false, compact = fals
   ctx.globalAlpha = 1;
   const layout = { from, to, padL, pw, w, h };
 
+  for (const b of shownBands) {
+    const x0 = X(Math.max(from, b.from)), x1 = X(Math.min(to, b.to)), y = compact ? 1 : padT;
+    ctx.fillStyle = b.state === 'pb' ? '#e8b923' : BAND[b.kind] || BAND.climb;
+    ctx.globalAlpha = b.state ? .75 : 1;
+    ctx.fillRect(x0, y, Math.max(2, x1 - x0), compact ? 4 : 3);
+    ctx.globalAlpha = 1;
+    if (!compact && x1 - x0 > 30) {
+      ctx.font = '600 10px -apple-system, sans-serif'; ctx.fillStyle = tok('--ink-2', '#c2c0b6');
+      const t = `${b.state ? '✓ ' : ''}${b.name || ''}`, tw = ctx.measureText(t).width;
+      if (tw < x1 - x0 + 20) ctx.fillText(t, Math.min(x0 + 2, w - tw - 2), y + 13);
+    }
+  }
   // named stops: small ticks on the baseline
   if (ticks?.length) {
     ctx.fillStyle = tok('--ink-2', '#c2c0b6');
@@ -392,21 +414,25 @@ export function drawNetworkMinimap(canvas, ride, p, { mode = 'course', pacerPos 
  * (PLAN 7.9: a marker each, a label up to landmarkRank as a leader-line callout where it fits, 7.9b; null: none; never on a thumbnail). Returns the
  * lines in CSS px ({ id, pts }) for hit testing (js/city-routes.js nearestLine), with .landmarks: the markers placed.
  */
-export function drawCityMap(canvas, { lines, rivers = [], waterAreas = null, labels = [], nodes = [], lit = null, route = null, marked = null, focus = null, thumb = false, landmarks = null, landmarkRank = 3, project }) {
+export function drawCityMap(canvas, { lines, rivers = [], waterAreas = null, labels = [], nodes = [], lit = null, route = null, marked = null, focus = null, thumb = false, landmarks = null, landmarkRank = 3, project, backdrop = null }) {
   const { ctx, w, h } = setup(canvas);
   if (!lines?.length || !w) return [];
   const small = !thumb && w < 520, k = small ? 0.7 : 1;   // a phone: thinner lines, smaller dots
   const { X, Y, scale } = project(lines, w, h, thumb ? 8 : small ? 12 : 26);
   const light = document.documentElement.dataset.theme === 'light';
-  const accent = tok('--accent', '#7aa9f5'), ink = tok('--ink', '#ece9e1'), muted = tok('--muted', '#a8a69d'), faint = tok('--faint', '#62615c');
-  const bg = tok('--inset', '#20201f'), water = tok('--map-water', light ? '#cfe0ea' : '#24343b');
+  // ([menu review, 11 Dec] backdrop: a map's painted aerial picture — Long Valley's, tools/longvalley/map_image.py —
+  //  laid under the lines by its box [west, south, east, north]; the roads then white, the labels white on a dark halo)
+  const onImg = !!(backdrop?.img?.complete && backdrop.img.naturalWidth);
+  if (onImg) { const [bw, bs, be, bn] = backdrop.box; ctx.drawImage(backdrop.img, X(bw), Y(bn), X(be) - X(bw), Y(bs) - Y(bn)); }
+  const accent = onImg ? '#ff6a2b' : tok('--accent', '#7aa9f5'), ink = onImg ? '#ffffff' : tok('--ink', '#ece9e1'), muted = onImg ? '#f4f1ea' : tok('--muted', '#a8a69d'), faint = onImg ? '#ffffff' : tok('--faint', '#62615c');
+  const bg = onImg ? 'rgba(24,28,22,.78)' : tok('--inset', '#20201f'), water = tok('--map-water', light ? '#cfe0ea' : '#24343b');
   const stroke = (pts, color, width, dash = null) => {
     ctx.strokeStyle = color; ctx.lineWidth = width; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.setLineDash(dash || []);
     ctx.beginPath(); pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.stroke(); ctx.setLineDash([]);
   };
   // rivers: the baked outline when the city has one (F101: its banks and islands, filled even-odd), else the scenes'
   // river lines as wide as they are (a few px at least); under everything
-  if (waterAreas?.length) {
+  if (onImg) { /* (the picture has its own water) */ } else if (waterAreas?.length) {
     ctx.fillStyle = water;
     for (const wa of waterAreas) {
       ctx.beginPath();
@@ -443,13 +469,31 @@ export function drawCityMap(canvas, { lines, rivers = [], waterAreas = null, lab
       for (const L of out) if (!L.frame && L.minor === minor) L.pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
       ctx.stroke(); ctx.globalAlpha = 1;
     };
-    tier(true, 1 * k, 0.5);
-    tier(false, 1.5 * k, 0.8);
+    if (onImg) {
+      // ([map picture, 11 Dec, owner: "Make the roads stand out more"] on the painted map: every road a cream line on a
+      //  dark casing, side ways thinner — a road map's look, not a faint white thread)
+      const road = (minor, casing, fill) => {
+        for (const [color, width, alpha] of [['#2a2a26', casing, .55], ['#fff8e6', fill, 1]]) {
+          ctx.globalAlpha = alpha; ctx.strokeStyle = color; ctx.lineWidth = width; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+          ctx.beginPath();
+          for (const L of out) if (!L.frame && L.minor === minor) L.pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+          ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+      };
+      road(true, 3.2 * k, 1.6 * k);
+      road(false, 4.6 * k, 2.6 * k);
+    } else {
+      tier(true, 1 * k, 0.5);
+      tier(false, 1.5 * k, 0.8);
+    }
   }
   // landmarks (PLAN 7.9): a dot in its kind's colour, ringed (the T's stations: a square), under the map's labels;
   // their own short labels where they fit, over the network, under the route's highlight (taps go to the lines
   // first: js/app.js). Rank 3 (the T's stations, the ones beside another) only once zoomed in
-  const labelFont = (lb) => `${lb.kind === 'river' ? 'italic ' : lb.kind === 'area' ? '600 ' : ''}${Math.round((lb.kind === 'river' ? 12 : lb.kind === 'area' ? 11.5 : 10.5) * (small ? .9 : 1))}px system-ui, sans-serif`;
+  // ([map picture, 11 Dec, owner: "Same treatment for the names for legibility"] on the painted map the names bolder and a
+  //  size up, cream on a dark casing like the roads)
+  const labelFont = (lb) => `${lb.kind === 'river' ? 'italic ' : ''}${onImg ? '700 ' : lb.kind === 'area' ? '600 ' : ''}${Math.round((lb.kind === 'river' ? 12 : lb.kind === 'area' ? 11.5 : 10.5) * (small ? .9 : 1) * (onImg ? 1.15 : 1))}px system-ui, sans-serif`;
   let placed = [];
   const color = { city: '#e8b04a', park: '#6cc06a', sport: '#4fb0a0', view: '#5fa6e8', culture: '#d98fd0', church: '#a58cf0', steel: '#e07a4f', transit: '#9aa3ad' };
   if (!thumb && landmarks?.length) {
@@ -479,6 +523,8 @@ export function drawCityMap(canvas, { lines, rivers = [], waterAreas = null, lab
   // labels (F101): the rivers along their banks, the areas at their segments, places; over the network, under the route
   // ([ride test 29 Nov, menus pass] two labels that would overlap — "Camillus Forest" over "Amboy" — the first kept,
   //  the other left out; rivers, set along their banks, always drawn)
+  // ([map picture] on the painted map the names go over the route, so none is hidden under its line)
+  const drawLabels = () => {
   const lbBoxes = [];
   if (!thumb) for (const lb of labels) {
     const river = lb.kind === 'river';
@@ -492,11 +538,14 @@ export function drawCityMap(canvas, { lines, rivers = [], waterAreas = null, lab
     ctx.save(); ctx.translate(X(lb.lon), Y(lb.lat)); if (lb.angle) ctx.rotate((lb.angle * Math.PI) / 180);
     ctx.font = labelFont(lb);
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+    if (onImg) { ctx.lineWidth = 4; ctx.strokeStyle = '#2a2a26'; ctx.globalAlpha = .8; ctx.strokeText(lb.text, 0, 0); ctx.globalAlpha = 1; ctx.fillStyle = '#fff8e6'; ctx.fillText(lb.text, 0, 0); ctx.restore(); continue; }
     ctx.lineWidth = 3; ctx.strokeStyle = river ? water : bg; ctx.globalAlpha = .85; ctx.strokeText(lb.text, 0, 0);
     ctx.globalAlpha = 1; ctx.fillStyle = river ? tok('--map-water-ink', light ? '#5d8199' : '#7fa3b5') : lb.kind === 'area' ? ink : muted;
     ctx.fillText(lb.text, 0, 0);
     ctx.restore();
   }
+  };
+  if (!onImg) drawLabels();
   if (placed.length) {
     ctx.font = `600 ${small ? 10 : 11}px system-ui, sans-serif`; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
     // the leaders (PLAN 7.9b): a thin line from each callout to its dot in the dot's colour (not to be taken for a
@@ -519,7 +568,7 @@ export function drawCityMap(canvas, { lines, rivers = [], waterAreas = null, lab
   }
   // the selected route, bold, an arrow on each step
   const steps = (route || []).map((k) => { const m = /^(.+)([+-])$/.exec(k); const L = m && byId.get(m[1]); return L && (m[2] === '+' ? L.pts : [...L.pts].reverse()); }).filter(Boolean);
-  for (const pts of steps) stroke(pts, light ? 'rgba(255,255,255,.85)' : 'rgba(0,0,0,.45)', thumb ? 5 : 9 * k);
+  for (const pts of steps) stroke(pts, onImg ? 'rgba(255,255,255,.95)' : light ? 'rgba(255,255,255,.85)' : 'rgba(0,0,0,.45)', thumb ? 5 : 9 * k);
   for (const pts of steps) stroke(pts, accent, thumb ? 3 : 5 * k);
   if (!thumb) for (const pts of steps) {
     if (pts.length < 3) continue;
@@ -528,6 +577,7 @@ export function drawCityMap(canvas, { lines, rivers = [], waterAreas = null, lab
     ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(6, 0); ctx.lineTo(-4, 4.5); ctx.lineTo(-4, -4.5); ctx.closePath(); ctx.fill();
     ctx.restore();
   }
+  if (onImg) drawLabels();
   if (focus && byId.has(focus)) { stroke(byId.get(focus).pts, bg, 5); stroke(byId.get(focus).pts, ink, 2.5, [5, 4]); }
   // junctions
   if (!thumb) for (const nd of nodes) {

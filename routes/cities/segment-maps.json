@@ -7,7 +7,7 @@
   {"id":"skan","name":"SKAN","kind":"graph","segments":8,"achievements":14},
   {"id":"nyc","name":"NYC","kind":"graph","segments":3,"achievements":11},
   {"id":"outwest","name":"Out West","kind":"graph","segments":8,"achievements":13},
-  {"id":"longvalley","name":"Long Valley","kind":"graph","segments":13,"achievements":25},
+  {"id":"longvalley","name":"Côte des Brumes","kind":"graph","segments":13,"achievements":25},
   {"id":"bigsur","name":"Big Sur","kind":"scene","segments":2,"achievements":10},
   {"id":"goingtothesun","name":"Going-to-the-Sun Road","kind":"scene","segments":3,"achievements":12},
   {"id":"alpedhuez","name":"Alpe d'Huez","kind":"scene","segments":5,"achievements":12},

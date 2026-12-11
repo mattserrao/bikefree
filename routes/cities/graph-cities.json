@@ -36,9 +36,66 @@
  },
  {
   "id": "longvalley",
-  "name": "Long Valley",
-  "park": "Long Valley (fictional)",
-  "note": "A fictional Atlantic-Alpine valley, dawn to dusk: from the lighthouse through Port Lantern's harbour, up the canal and its aqueduct, the orchards, the Hollow Forest and the lake, up the Wall's 21 hairpins to the Sky Bridges between sandstone pillars over a sea of cloud, then down the vineyards and home along the cliffs. Straight on at every junction unless you choose a turn",
-  "stage": "progress"
+  "name": "Côte des Brumes",
+  "park": "Côte des Brumes (fictional)",
+  "note": "A fictional Atlantic coast, dawn to dusk: from the lighthouse through Port Lantern's harbour, up the canal and its aqueduct, the orchards, the moor and the Hollow Forest, the Pic des Brumes' hairpins over a sea of cloud, the dunes and their oasis, Île de Braise's crater, and home along the cliffs. Straight on at every junction unless you choose a turn",
+  "stage": "progress",
+  "groups": [
+   {
+    "name": "Grand tours",
+    "ids": [
+     "lv-loop",
+     "lv-valley"
+    ]
+   },
+   {
+    "name": "Coast & canal",
+    "ids": [
+     "lv-coast-canal",
+     "lv-headland",
+     "lv-quais-ecluses"
+    ]
+   },
+   {
+    "name": "Kerbrume",
+    "ids": [
+     "lv-kerbrume-sprint",
+     "lv-kerbrume-classic",
+     "lv-kerbrume-circuit"
+    ]
+   },
+   {
+    "name": "Pic des Brumes",
+    "ids": [
+     "lv-pic",
+     "lv-pic-retour",
+     "lv-pic-haute",
+     "lv-wall-sky"
+    ]
+   },
+   {
+    "name": "Moor & gorges",
+    "ids": [
+     "lv-tour-gorges",
+     "lv-tour-lande"
+    ]
+   },
+   {
+    "name": "Île de Braise",
+    "ids": [
+     "lv-tour-braise",
+     "lv-boucle-braise",
+     "lv-montee-cratere"
+    ]
+   },
+   {
+    "name": "The dunes",
+    "ids": [
+     "lv-traversee-dunes",
+     "lv-montee-oasis",
+     "lv-circuit-oasis"
+    ]
+   }
+  ]
  }
 ]

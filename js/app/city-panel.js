@@ -12,6 +12,7 @@ import { $, log, settings, trainer, fmtDist, distUnit, fmtElev, elevUnit, escape
 import { chosen, showPane } from './route-options.js';
 import { openPlanner } from './planner.js';
 import { renderCityShots } from './preview.js';
+import { routeHero } from './place-hero.js';
 import { startRide } from './ride-screen.js';
 import {
   graphCityOf, routeCache, selectedRouteId, setSelectedRouteId, GOALS, goalTags, routeGoal, routeCards,
@@ -111,6 +112,8 @@ function cityShown(card) {
   const byGoal = filterByGoal(card.routes, city.goal, goalTags);
   return { byGoal, list: city.segIds ? byGoal.filter((it) => city.segIds.includes(it.id)) : byGoal };
 }
+/** [menu review, user: "All, Flat, Hilly"] the goal chips shown over a map's routes (the rest still filter when set). */
+const SHOWN_GOALS = ['all', 'flat', 'hilly'];
 function renderCity() {
   const card = cityCard();
   if (!card) { $('cityDlg').close(); return; }
@@ -118,8 +121,8 @@ function renderCity() {
   const { byGoal, list } = cityShown(card);
   $('cityTitle').textContent = card.name;
   $('citySub').textContent = `${citySubline(card, 0)}${card.mine.length ? ` · ${card.mine.length} yours` : ''}`;
-  $('cityGoals').innerHTML = GOALS.map(([k, l]) => `<button type="button" data-goal="${k}" class="${k === city.goal ? 'on' : ''}" aria-pressed="${k === city.goal}">${k === 'new' ? 'New' : l}</button>`).join('');
-  $('cityFree').parentElement.hidden = !card.free;
+  $('cityGoals').innerHTML = GOALS.filter(([k]) => SHOWN_GOALS.includes(k) || k === city.goal).map(([k, l]) => `<button type="button" data-goal="${k}" class="${k === city.goal ? 'on' : ''}" aria-pressed="${k === city.goal}">${k === 'new' ? 'New' : l}</button>`).join('');
+  $('cityFree').parentElement.hidden = !card.free || !!city.inline;   // ([menu review] in the menu the Free ride tab is the one way in)
   const net = cityNet(card);
   // the tapped segment: which routes ride it
   $('citySeg').hidden = !city.seg;
@@ -132,24 +135,78 @@ function renderCity() {
     return r ? `${fmtDist(r.lapM, 1)} ${distUnit()} · ${fmtElev(r.lapClimbM).toLocaleString()} ${elevUnit()}`
       : it.lengthM ? `${fmtDist(it.lengthM, 1)} ${distUnit()} · ${fmtElev(it.climbM || 0).toLocaleString()} ${elevUnit()}` : '';   // ([menu-map] the preset's own numbers before it loads)
   };
+  // ([map picture, 11 Dec, owner: the picture on "Route cards"] each route a small crop of the map's picture with its line)
+  const cropsOn = !!(backdropOf(card) && graphCityOf(card.baseId)?.thumb);
   const rowHtml = (it) => {
     const r = routeCache.get(it.id), on = it.id === city.sel, tags = goalTags(it);
     const mine = it.custom ? '<span class="yours">yours</span>' : '';
-    const row = `<button type="button" class="city-row-btn" data-id="${escapeHtml(it.id)}" aria-pressed="${on}"><span class="cr-name">${escapeHtml(shortName(it.name))}${mine}</span><span class="cr-facts">${facts(it)}</span></button>`;
+    const crop = cropsOn ? `<canvas class="cr-thumb" data-crop="${escapeHtml(it.id)}" aria-hidden="true"></canvas>` : '';
+    const row = `<button type="button" class="city-row-btn" data-id="${escapeHtml(it.id)}" aria-pressed="${on}">${crop}<span class="cr-name">${escapeHtml(shortName(it.name))}${mine}</span><span class="cr-facts">${facts(it)}</span></button>`;
     if (!on) return `<li class="city-row">${row}</li>`;
     const kind = r ? (r.netOpen ? 'One way' : 'Loop') : '';
-    const detail = `<div class="cr-detail"><div class="cr-tags">${[kind, ...tags.map((t) => label[t])].filter(Boolean).map((t) => `<span>${escapeHtml(t)}</span>`).join('')}</div>
+    // ([menu review] on a phone the route's picture in its card — the preview is far below the list there)
+    const pic = routeHero({ key: card.baseId }, { preset: it.routeId });
+    const detail = `<div class="cr-detail">${pic ? `<img class="cr-pic" src="${escapeHtml(pic)}" alt="" width="640" height="360" loading="lazy">` : ''}<div class="cr-tags">${[kind, ...tags.map((t) => label[t])].filter(Boolean).map((t) => `<span>${escapeHtml(t)}</span>`).join('')}</div>
       ${it.note && !it.custom ? `<p class="cr-note">${escapeHtml(it.note)}</p>` : ''}
       <div class="cr-actions">${it.custom ? `<button type="button" class="ghost danger" data-remove="${escapeHtml(it.id)}">Remove</button>` : ''}<button type="button" class="link" data-options="${escapeHtml(it.id)}" title="Choose where to start and how long to ride, then Start" aria-label="Options for ${escapeHtml(shortName(it.name))}: start and length">Options</button><button type="button" class="primary" data-ride="${escapeHtml(it.id)}" aria-label="Ride ${escapeHtml(shortName(it.name))} now" title="Start riding it now">Ride</button></div></div>`;
     return `<li class="city-row on">${row}${detail}</li>`;
   };
   if (!list.some((it) => it.id === city.sel)) city.sel = city.inline ? null : list[0]?.id || null;   // (the top of the list as shown; in the menu, only the chosen route is marked)
-  $('cityList').innerHTML = list.length ? list.map(rowHtml).join('') : `<li class="muted city-none">No ${city.goal === 'all' ? '' : `${label[city.goal].toLowerCase()} `}routes${city.seg ? ' on this segment' : ''} yet${byGoal.length ? '' : ' — try another goal, or plan your own'}.</li>`;
+  // ([menu review, user: "Grouped by area"] a map's routes under its areas' headings — graph-cities.json "groups"; your
+  //  own routes and any not in a group last)
+  const groups = graphCityOf(card.baseId)?.groups;
+  const grouped = () => {
+    const by = new Map(list.map((it) => [it.routeId, it])), done = new Set(), out = [];
+    for (const g of groups) {
+      const rows = g.ids.map((id) => by.get(id)).filter(Boolean);
+      if (!rows.length) continue;
+      out.push(`<li class="city-group" role="presentation">${escapeHtml(g.name)}</li>`, ...rows.map(rowHtml)); rows.forEach((it) => done.add(it));
+    }
+    const rest = list.filter((it) => !done.has(it));
+    if (rest.length) out.push(`<li class="city-group" role="presentation">${rest.every((it) => it.custom) ? 'Your routes' : 'More'}</li>`, ...rest.map(rowHtml));
+    return out.join('');
+  };
+  $('cityList').innerHTML = list.length ? (groups?.length && !city.seg ? grouped() : list.map(rowHtml).join('')) : `<li class="muted city-none">No ${city.goal === 'all' ? '' : `${label[city.goal].toLowerCase()} `}routes${city.seg ? ' on this segment' : ''} yet${byGoal.length ? '' : ' — try another goal, or plan your own'}.</li>`;
+  if (cropsOn) requestAnimationFrame(() => drawRouteCrops(card));
   const sel = list.find((it) => it.id === city.sel);
   $('citySel').textContent = sel ? `${shortName(sel.name)}: ${facts(sel)}` : '';
   renderCityShots(sel ? sel.routeId : null);
   renderCityMap();
 }
+// [menu review, 11 Dec] a map's painted aerial picture under its lines (routes/places/<id>-map.json + .webp:
+// tools/longvalley/map_image.py), where it has one; loaded once, the map drawn again when it's in
+const BACKDROP_MAPS = ['longvalley'];
+const backdrops = new Map();
+function backdropOf(card) {
+  const id = /^builtin-graph-(.+)$/.exec(card?.baseId || '')?.[1];
+  if (!id || !BACKDROP_MAPS.includes(id)) return null;
+  if (!backdrops.has(id)) {
+    const b = { img: null, box: null };
+    backdrops.set(id, b);
+    fetch(`routes/places/${id}-map.json`).then((r) => (r.ok ? r.json() : null)).then((j) => {
+      if (!j?.box) return;
+      const img = new Image(); img.decoding = 'async';
+      img.onload = () => { b.img = img; b.box = j.box; if (cityCard() === card || city.inline) renderCity(); };
+      img.src = j.image;
+    }).catch(() => {});
+  }
+  const b = backdrops.get(id); return b.img ? b : null;
+}
+/** The route rows' crops: the map's picture round each route, its line on it (the card's baked line: no graph needed). */
+function drawRouteCrops(card) {
+  const bd = backdropOf(card), thumb = graphCityOf(card.baseId)?.thumb;
+  if (!bd || !thumb) return;
+  for (const c of document.querySelectorAll('#cityList canvas.cr-thumb')) {
+    const it = card.routes.find((x) => x.id === c.dataset.crop), r = it && thumb.routes?.[it.preset || it.routeId];
+    if (!r || r.length < 2 || !c.clientWidth) continue;
+    const lines = [{ id: 'route', lat: r.map((q) => q[0]), lon: r.map((q) => q[1]), minor: 0 }];
+    drawCityMap(c, { lines, route: ['route+'], thumb: true, backdrop: bd, project: (ls, w, h) => fitProjection(ls, w, h, 5) });
+  }
+}
+/** A picture's box [w, s, e, n] as a frame line: it sizes the view (the whole picture shown), not drawn. */
+/** The painted picture for a map's planner (js/app/planner.js), by its card's base id: { img, box } once loaded, else null. */
+export function mapBackdrop(baseId) { return backdropOf({ baseId }); }
+const backdropFrame = ([bw, bs, be, bn]) => ({ id: '_frame', frame: true, lat: [bs, bn], lon: [bw, be] });
 function renderCityMap() {
   const card = cityCard(), d = card && cityMapData(card);
   if (!d) return;
@@ -160,17 +217,22 @@ function renderCityMap() {
   $('cityLm').hidden = !d.landmarks.length;
   $('cityLm').setAttribute('aria-pressed', String(showLm));
   $('cityLm').title = showLm ? 'Hide the landmarks' : 'Show the landmarks';
-  city.lines = drawCityMap($('cityMap'), { lines: d.lines, rivers: d.rivers, waterAreas: d.waterAreas, labels: d.labels.filter((lb) => !(lb.rank > 1) || $('cityMap').clientWidth >= 520 || (city.view?.k || 1) >= 1.5),   // (no junction dots: the roads alone)
+  // (on a picture: the view framed on the whole picture, the canvas its shape — css/style.css .has-picture)
+  const bd = backdropOf(card);
+  $('cityMap').classList.toggle('has-picture', !!bd);
+  const lines = bd ? [...d.lines, backdropFrame(bd.box)] : d.lines;
+  city.lines = drawCityMap($('cityMap'), { lines, rivers: d.rivers, waterAreas: d.waterAreas, labels: d.labels.filter((lb) => !(lb.rank > 1) || $('cityMap').clientWidth >= 520 || (city.view?.k || 1) >= 1.5),   // (no junction dots: the roads alone)
     landmarks: showLm ? d.landmarks : null, landmarkRank: landmarkRank(city.view?.k || 1, $('cityMap').clientWidth < 520),
     lit: city.goal === 'all' ? null : lit, route: city.sel ? d.paths.get(city.sel) : null, marked: city.seg, focus: city.focus,
-    project: (lines, w, h, pad) => zoomProjection(fitProjection(lines, w, h, pad), w, h, city.view) });
+    project: (ls, w, h, pad) => zoomProjection(fitProjection(bd ? [backdropFrame(bd.box)] : ls, w, h, bd ? 0 : pad), w, h, city.view), backdrop: bd });
   const zoomed = (city.view?.k || 1) > 1;
   $('cityMap').classList.toggle('zoomed', zoomed);
   $('cityFit').hidden = !zoomed;
   $('cityMap').lines = city.lines;   // (tools/snap_city.mjs taps a line by these)
   const sel = card.routes.find((x) => x.id === city.sel), fe = city.focus && d.net.edges.get(city.focus);
   $('cityMap').setAttribute('aria-label', `Map of ${card.name}${sel ? `, ${shortName(sel.name)} highlighted` : ''}${showLm && d.landmarks.length ? `, with ${d.landmarks.length} landmarks` : ''}. Arrow keys pick a segment, Enter lists the routes that ride it.`);
-  $('cityMapHint').textContent = city.hint || (fe ? `${fe.name} · Enter to see its routes` : 'Tap a line to see the routes that ride it');
+  $('cityMapHint').textContent = city.hint || (fe ? `${fe.name} · Enter to see its routes` : '');   // ([menu review] no standing how-to line: the lines are plainly tappable)
+  $('cityMapHint').hidden = !$('cityMapHint').textContent;
 }
 function citySelect(id, { scroll = true, fromMap = false, focusRide = false } = {}) {
   city.sel = id;
@@ -279,7 +341,7 @@ $('cityMap').addEventListener('pointermove', (e) => {
   const id = j >= 0 ? city.lines[j].id : null;
   if (id === city.hover) return;
   city.hover = id;
-  if (!id) { $('cityMapHint').textContent = city.hint || 'Tap a line to see the routes that ride it'; return; }
+  if (!id) { $('cityMapHint').textContent = city.hint || ''; $('cityMapHint').hidden = !$('cityMapHint').textContent; return; }
   const { byGoal } = cityShown(card);
   const n = (d.index.get(id) || []).filter((r) => byGoal.some((it) => it.id === r)).length;
   $('cityMapHint').textContent = `${d.net.edges.get(id)?.name || 'This segment'} · ${n ? `${n === 1 ? '1 route rides' : `${n} routes ride`} it — click to list them` : 'no route rides it — Free ride or Plan your own can'}`;

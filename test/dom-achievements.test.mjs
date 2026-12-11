@@ -24,8 +24,8 @@ test('the Achievements panel: Long Valley\'s achievements, locked, with their pr
   await page.until(() => list.querySelectorAll('.ach-map').length === index.maps.length, 8000, 'every map listed');
   const heads = [...list.querySelectorAll('.ach-map')];
   assert.deepEqual(heads.map((h) => h.textContent.replace(/\s*\d+ \/ \d+$/, '').trim()), index.maps.map((m) => m.name));
-  const lv = heads.find((h) => /^Long Valley/.test(h.textContent));
-  assert.match(lv.textContent, /Long Valley\s*0 \/ \d+/);
+  const lv = heads.find((h) => /^Côte des Brumes/.test(h.textContent));
+  assert.match(lv.textContent, /Côte des Brumes\s*0 \/ \d+/);
   assert.equal(list.querySelectorAll('.ach.on').length, 0);
   const grid = lv.nextElementSibling, table = grid.nextElementSibling;
   const chapels = [...grid.querySelectorAll('.ach')].find((a) => /Pèlerin/.test(a.textContent));

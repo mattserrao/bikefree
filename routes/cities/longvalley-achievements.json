@@ -178,7 +178,7 @@
   {
    "id": "lv-chapels",
    "name": "Pèlerin",
-   "description": "Visit all 6 chapels of Long Valley",
+   "description": "Visit all 6 chapels of the Côte des Brumes",
    "icon": "chapel",
    "criteria": {
     "type": "visit",
@@ -346,7 +346,7 @@
   {
    "id": "lv-grand-tour",
    "name": "Grand Tour",
-   "description": "Visit every landmark and chapel in Long Valley",
+   "description": "Visit every landmark and chapel on the Côte des Brumes",
    "icon": "map",
    "criteria": {
     "type": "visit",
@@ -406,8 +406,8 @@
   },
   {
    "id": "lv-all-koms",
-   "name": "Roi de la Vallée",
-   "description": "Complete every timed climb in Long Valley",
+   "name": "Roi des Brumes",
+   "description": "Complete every timed climb on the Côte des Brumes",
    "icon": "kom",
    "criteria": {
     "type": "segments",
@@ -444,7 +444,7 @@
   {
    "id": "lv-all-sprints",
    "name": "Sprinteur",
-   "description": "Complete every sprint in Long Valley",
+   "description": "Complete every sprint on the Côte des Brumes",
    "icon": "sprint",
    "criteria": {
     "type": "segments",
@@ -455,7 +455,7 @@
   {
    "id": "lv-ride-50",
    "name": "Grande journée",
-   "description": "Ride 50 km in Long Valley in one ride",
+   "description": "Ride 50 km on the Côte des Brumes in one ride",
    "icon": "distance",
    "criteria": {
     "type": "distance",
@@ -466,7 +466,7 @@
   {
    "id": "lv-total-100",
    "name": "Cent bornes",
-   "description": "Ride 100 km in Long Valley",
+   "description": "Ride 100 km on the Côte des Brumes",
    "icon": "distance",
    "criteria": {
     "type": "distance",
@@ -477,7 +477,7 @@
   {
    "id": "lv-total-500",
    "name": "Habitué",
-   "description": "Ride 500 km in Long Valley",
+   "description": "Ride 500 km on the Côte des Brumes",
    "icon": "distance",
    "criteria": {
     "type": "distance",

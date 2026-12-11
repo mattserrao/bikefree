@@ -25,7 +25,7 @@ const card0 = (id) => $('routeCards').querySelector(`.rcard[data-id="${id}"]`);
 /** Picks a route card and waits for the preview to show it. */
 async function pick(id) {
   card(id).click();
-  const shown = () => { const r = page.menu.routeCache.get(id); return r && page.loading.previewRoute === r && $('pvTitle').textContent === r.name; };
+  const shown = () => { const r = page.menu.routeCache.get(id); return r && page.loading.previewRoute === r && $('pvTitle').dataset.full === r.name; };
   await page.until(shown, 8000, `${id} in the preview`);
   assert.ok(card(id).classList.contains('on'));
 }
@@ -43,7 +43,7 @@ test('the menu boots: one ride-type tab row, Routes first and on; the city\'s fi
   assert.ok(city.classList.contains('on'));
   assert.match(city.querySelector('.rsel').textContent, new RegExp(`^Selected · ${cnyFirst.name}`));
   assert.equal($('pvKicker').textContent, 'Route');
-  assert.match($('pvTitle').textContent, new RegExp(cnyFirst.name));
+  assert.match($('pvTitle').dataset.full, new RegExp(cnyFirst.name));
   assert.equal($('startBtn').textContent, 'Connect the trainer to start');
   assert.ok($('startBtn').disabled);
 });

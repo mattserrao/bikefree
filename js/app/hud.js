@@ -12,6 +12,7 @@ import {
 import { pausedByUser, renderStart } from './route-options.js';
 import { pacer, stepPacer, pacerGap, fmtGap } from './pacer-ui.js';
 import { onRideScreen, loadRun, holdForWorld, renderMinimap, world } from './ride-screen.js';
+import { segmentBands } from './segments-ui.js';   // ([menu review] the timed segments on the ride's profile)
 
 // ---------- Ride HUD ----------
 const ZONES = [[0, 0.55, 'Z1'], [0.55, 0.76, 'Z2'], [0.76, 0.9, 'Z3'], [0.9, 1.05, 'Z4'], [1.05, 1.19, 'Z5'], [1.19, 99, 'Z6']];
@@ -192,7 +193,7 @@ function renderHud() {
     lastProfileKey = pv?.key ?? '';
     const c = $('hudProfile');
     if (pv) drawProfile(c, session.route, session.routePos, { metric: !imperial(), compact: true, span: pv.span, eleRange: pv.eleRange,
-      finishAt: session.routeFinishM != null ? session.routeStart + session.routeFinishM : null });
+      finishAt: session.routeFinishM != null ? session.routeStart + session.routeFinishM : null, bands: segmentBands(session.route, session.routePos) });
     else if (session.mode === 'workout' && session.workout) drawWorkout(c, session.workout, session.workoutT, settings.ftp, session.workoutBias, { compact: true });
     else c.getContext('2d').clearRect(0, 0, c.width, c.height);
   }

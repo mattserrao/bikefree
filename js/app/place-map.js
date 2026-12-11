@@ -308,7 +308,7 @@ export function renderPlaceMap(cards, cities, selectedRouteId = null) {
   const sp0 = selected ? current.find((p) => p.key === selected) : null;
   if (us && place) {
     us.hidden = !!sp0; place.hidden = !sp0;
-    if (sp0) { document.getElementById('pmName').textContent = sp0.name; document.getElementById('pmSub').textContent = sp0.sub || ''; }
+    if (sp0) { document.getElementById('pmName').textContent = sp0.name; document.getElementById('pmSub').textContent = sp0.sub && !String(sp0.sub).startsWith(sp0.name) ? sp0.sub : ''; }   // ([menu review] the subtitle: not the name again)
   }
   const map = view === 'eu'
     ? `<div class="pm-box pm-eu-full">${euSvg()}${euPins.map((p) => pinHtml(p, EW, EH)).join('')}</div>

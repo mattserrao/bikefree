@@ -73,7 +73,7 @@ test('the menu: a lollipop lap is measured by its whole lap (not "Hilly"), and h
   const card = () => { if (!$('routeCards').querySelector('.rcard[data-id="builtin-park-osnabrueck"]')) $('pmBack')?.click(); return $('routeCards').querySelector('.rcard[data-id="builtin-park-osnabrueck"]'); };
   assert.doesNotMatch(card().querySelector('.rtags')?.textContent || '', /Hilly/);
   card().click();
-  await page.until(() => { const r = page.menu.routeCache.get('builtin-park-osnabrueck'); return r && page.loading.previewRoute === r && $('pvTitle').textContent === r.name; }, 15000, 'Osnabrück in the preview');
+  await page.until(() => { const r = page.menu.routeCache.get('builtin-park-osnabrueck'); return r && page.loading.previewRoute === r && $('pvTitle').dataset.full === r.name; }, 15000, 'Osnabrück in the preview');
   assert.ok($('dirSeg').hidden, 'no Forward/Reverse on a lap loop');
   assert.match($('pvFacts').textContent, /(28\.5 ?km|17\.7 ?mi) lap/, 'the whole lap (the test DOM is en-US: miles)');
   assert.doesNotMatch($('startStops').textContent, /Far end/);

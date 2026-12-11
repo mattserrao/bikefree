@@ -11,7 +11,7 @@
 // climb's km marker shows a message (js/markers.js; Settings › Climb marker messages).
 // (Part of the app: js/app.js imports every module in js/app/.)
 import { routeAt } from '../gpx.js';
-import { SegmentTracker, segmentLabel, liveGap, fmtSegTime, fmtGap, segmentMapOf } from '../segments.js';
+import { SegmentTracker, segmentLabel, liveGap, fmtSegTime, fmtGap, segmentMapOf, segmentsOnLine, timeAt } from '../segments.js';
 import { AchievementTracker } from '../achievements.js';
 import { dataStore, createRideJournal } from '../data/index.js';
 import { collectClimbMarkers, MarkerTracker, markerMessage } from '../markers.js';
@@ -117,10 +117,18 @@ function withPending(state, user) {
 function bannerHtml(def, elapsedS, frac, best) {
   const gap = liveGap(best, frac, elapsedS);
   const toGo = Math.max(0, def.lengthM * (1 - frac));
-  const pct = Math.max(0, Math.min(100, frac * 100));
+  const pct = Math.max(0, Math.min(100, frac * 100)), ghost = ghostFrac(best, elapsedS);
   return `<div class="kom-head"><span class="kom-kind ${def.kind}">${def.kind === 'climb' ? 'KOM' : 'Sprint'}</span>${escapeHtml(segmentLabel(def, { imperial: imperial() }).split(' · ').slice(1).join(' · '))}</div>
     <div class="kom-line"><b>${fmtSegTime(elapsedS)}</b>${gap == null ? '<small>first attempt</small>' : `<small class="${gap <= 0 ? 'ahead' : 'behind'}">${fmtGap(gap)} vs best</small>`}<small>${fmtDist(toGo, 1)} ${distUnit()} to go</small></div>
-    <div class="kom-bar"><i style="width:${pct.toFixed(1)}%"></i></div>`;
+    <div class="kom-bar"><i style="width:${pct.toFixed(1)}%"></i>${ghost == null ? '' : `<b class="kom-ghost" style="left:${(ghost * 100).toFixed(1)}%" title="Your best"></b>`}</div>`;
+}
+/** [menu review] Where your best was at this time into the segment (0–1), or null. */
+function ghostFrac(best, elapsedS) {
+  if (!best || !(best.elapsedS > 0)) return null;
+  if (elapsedS >= best.elapsedS) return 1;
+  let a = 0, b = 1;
+  for (let k = 0; k < 18; k++) { const m = (a + b) / 2; if (timeAt(best, m) < elapsedS) a = m; else b = m; }
+  return a;
 }
 function renderBanner() {
   const el = $('hKom');
@@ -134,8 +142,14 @@ function renderBanner() {
     el.innerHTML = bannerHtml(a.seg, a.elapsedS, a.frac, S.live.get(a.seg.id)?.best || null);
     el.hidden = false;
   } else if (S.result && now < S.result.until) {
-    el.className = `glass kom-banner done${S.result.pb ? ' pb' : ''}`;
+    el.className = `glass kom-banner done${S.result.pb ? ' pb' : ''}${S.result.left ? ' left' : ''}`;
     if (el.innerHTML !== S.result.html) el.innerHTML = S.result.html;
+    el.hidden = false;
+  } else if (S.soon) {
+    // ([menu review] a segment coming up: its name and how far, from 800 m out)
+    const html = `<div class="kom-head"><span class="kom-kind ${S.soon.kind}">${S.soon.kind === 'climb' ? 'KOM' : 'Sprint'}</span>${escapeHtml(S.soon.name)}</div><div class="kom-line"><small>starts in ${fmtDist(S.soon.inM, 1)} ${distUnit()}</small>${S.soon.best ? `<small>best ${fmtSegTime(S.soon.best)}</small>` : ''}</div>`;
+    el.className = 'glass kom-banner soon';
+    if (el.innerHTML !== html) el.innerHTML = html;
     el.hidden = false;
   } else {
     S.result = null;
@@ -170,8 +184,12 @@ async function onFinish(ev) {
   const { best, last } = entry, demo = isDemo();
   const r = { elapsedS: ev.elapsedS, avgW: ev.avgW, deltaBest: best ? ev.elapsedS - best.elapsedS : null, deltaLast: last ? ev.elapsedS - last.elapsedS : null };
   r.pb = !best || ev.elapsedS < best.elapsedS;
-  S.result = { html: resultHtml(def, r), until: performance.now() + RESULT_S * 1000, pb: r.pb && !!best };
   S.rideEfforts.push({ def, ...r, first: !best, demo });
+  // ([menu review] a route with several segments: how many of them this ride has done)
+  const onR = session.mode === 'route' ? segmentsOnRoute(session.route) || [] : [];
+  const ids = new Set(onR.map((x) => x.def.id)), doneN = new Set(S.rideEfforts.filter((e) => ids.has(e.def.id)).map((e) => e.def.id)).size;
+  const tally = ids.size > 1 ? `<div class="kom-tally">${doneN} of ${ids.size} segments on this route</div>` : '';
+  S.result = { html: resultHtml(def, r) + tally, until: performance.now() + RESULT_S * 1000, pb: r.pb && !!best };
   log('app', `${def.name}: ${fmtSegTime(ev.elapsedS)}${r.pb ? (best ? ' — new PB' : ' — first time') : ''}${r.deltaBest != null ? ` (${fmtGap(r.deltaBest)} vs best)` : ''}`, 'ok');
   if (r.pb && best) toast(`New PB · ${def.name} · ${fmtSegTime(ev.elapsedS)} (${fmtGap(r.deltaBest)})`);
   // (provisional until the ride is saved: js/data/ride-journal.js; a ride not being recorded keeps nothing)
@@ -217,7 +235,11 @@ function onTick() {
     for (const ev of S.tracker.update({ lat: spot.lat, lon: spot.lon, distM, timeS: session.movingS, power: session.power })) {
       if (ev.type === 'start') onStart(ev.seg);
       else if (ev.type === 'finish') onFinish(ev);
-      else if (ev.type === 'abort') { S.live.delete(ev.seg.id); log('app', `Segment ${ev.seg.name}: left it (${ev.reason})`, 'debug'); }
+      else if (ev.type === 'abort') {
+        S.live.delete(ev.seg.id); log('app', `Segment ${ev.seg.name}: left it (${ev.reason})`, 'debug');
+        // ([menu review] not gone without a word: a line for a few seconds; a ride's restart says nothing)
+        if (ev.reason !== 'reset') S.result = { html: `<div class="kom-head"><span class="kom-kind ${ev.seg.kind}">${ev.seg.kind === 'climb' ? 'KOM' : 'Sprint'}</span>${escapeHtml(ev.seg.name)}</div><div class="kom-line"><small>${ev.reason === 'back' ? 'Turned back' : 'Left the segment'} · not timed</small></div>`, until: performance.now() + 3500, pb: false, left: true };
+      }
     }
   }
   // a climb's km marker passed on the way up: its message (Settings › Climb marker messages)
@@ -235,9 +257,67 @@ function onTick() {
     saveProgress();
   }
   S.lastDist = distM;
+  updateSoon();
   renderBanner();
 }
 session.addEventListener('tick', onTick);
+
+// ---------- [menu review, 11 Dec] where the segments are on a route ----------
+// (the route's line every 20 m against the map's segments: js/segments.js segmentsOnLine; once per route and path
+//  version, kept here for the ride's profile and the menu's preview)
+const defsByMap = new Map();
+/** A map's segment definitions (cached). */
+export function segmentDefs(map) {
+  if (!map) return Promise.resolve([]);
+  if (!defsByMap.has(map)) defsByMap.set(map, dataStore().getSegments(map).catch(() => { defsByMap.delete(map); return []; }));
+  return defsByMap.get(map);
+}
+const onRoute = new WeakMap();   // route → { key, list, pending }
+const routeKey = (r) => `${r.dist?.length || 0}:${r.netRide?.version ?? ''}`;
+/** The segments on a route: [{ def, fromM, toM }] in its own metres — at once from the cache (null while it's worked out;
+ *  `onReady` is called when it is). */
+export function segmentsOnRoute(r, onReady = null) {
+  if (!r?.lat?.length || !r.dist?.length) return [];
+  const map = mapOf(r); if (!map) return [];
+  const key = routeKey(r), c = onRoute.get(r);
+  if (c?.key === key) { if (c.list) return c.list; if (onReady) c.waiting.add(onReady); return null; }
+  const entry = { key, list: null, waiting: new Set(onReady ? [onReady] : []) };
+  onRoute.set(r, entry);
+  segmentDefs(map).then((defs) => {
+    const pts = [];
+    for (let i = 0; i < r.dist.length; i += 2) pts.push({ lat: r.lat[i], lon: r.lon[i], m: r.dist[i] });
+    entry.list = defs.length ? segmentsOnLine(defs, pts) : [];
+    for (const f of entry.waiting) f(entry.list);
+    entry.waiting.clear();
+  });
+  return null;
+}
+/** The profile's bands for a route (views.js drawProfile `bands`), the ride's own results marking the ones done. */
+export function segmentBands(r, pos = null) {
+  const list = segmentsOnRoute(r) || [];
+  const done = new Map(S.rideEfforts.map((e) => [e.def.id, e]));
+  return list.map((x) => {
+    const e = pos != null && x.toM <= pos + 5 ? done.get(x.def.id) : null;
+    return { from: x.fromM, to: x.toM, kind: x.def.kind, name: x.def.name, state: e ? (e.pb && !e.first ? 'pb' : 'done') : null };
+  });
+}
+/** Your best on a segment as "m:ss.s", or null. */
+export async function bestOf(segId) {
+  try { const b = await dataStore().getBest(userId(), segId, { demo: false }); return b?.elapsedS > 0 ? fmtSegTime(b.elapsedS) : null; } catch { return null; }
+}
+function updateSoon() {
+  S.soon = null;
+  const r = session.mode === 'route' ? session.route : null;
+  if (!r || S.tracker?.active?.length) return;
+  const pos = session.routePos, list = segmentsOnRoute(r) || [];
+  const next = list.find((x) => x.fromM > pos && x.fromM - pos < 800);
+  if (!next) return;
+  S.soon = { name: next.def.name, kind: next.def.kind, inM: next.fromM - pos, best: S.bestCache?.get(next.def.id) ?? null };
+  if (!S.bestCache?.has(next.def.id)) {
+    (S.bestCache ||= new Map()).set(next.def.id, null);
+    dataStore().getBest(userId(), next.def.id, { demo: isDemo() }).then((b) => S.bestCache.set(next.def.id, b?.elapsedS ?? null)).catch(() => {});
+  }
+}
 
 // ---------- The summary and the end of a ride ----------
 /** The ride's segments for the summary: a table, or '' when there were none. */
@@ -262,7 +342,7 @@ export async function segmentsRideEnded(ride, { outcome = ride ? 'saved' : 'disc
   S.ach?.newRide();
   S.tracker?.reset();
   S.markers?.reset();
-  S.live.clear(); S.result = null; S.rideEfforts = [];
+  S.live.clear(); S.result = null; S.rideEfforts = []; S.bestCache = null;
   renderBanner();
   if (rideId != null && outcome === 'saved') {
     try { await rideJournal.commit(rideId, dataStore()); } catch (err) { log('app', `Could not save the ride's segment times and achievements: ${err?.message || err}`, 'error'); }
@@ -295,7 +375,7 @@ async function renderAchievements() {
   const box = $('achList'), u = userId();
   $('achTitle').textContent = `${profiles.active?.name || 'Your'}${profiles.active?.name ? '’s' : ''} achievements`;
   const parts = [];
-  const maps = (await segmentMaps()) || [{ id: 'longvalley', name: 'Long Valley' }];
+  const maps = (await segmentMaps()) || [{ id: 'longvalley', name: 'Côte des Brumes' }];
   for (const m of maps) {
     const [doc, defs, state] = await Promise.all([loadAchievementsDoc(m.id), dataStore().getSegments(m.id).catch(() => []), dataStore().getAchievements(u).catch(() => [])]);
     if (!doc && !defs.length) continue;

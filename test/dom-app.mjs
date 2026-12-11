@@ -164,6 +164,6 @@ export async function bootApp({ files = {}, confirm = () => true } = {}) {
   // booted: the route list is in and the selected route is in the preview
   page.loading = await import('../js/app/route-loading.js');
   page.menu = await import('../js/app/routes-menu.js');
-  await page.until(() => page.loading.previewRoute && $('pvTitle').textContent === page.loading.previewRoute.name, 10000, 'the selected route\'s preview');
+  await page.until(() => page.loading.previewRoute && $('pvTitle').dataset.full === page.loading.previewRoute.name, 10000, 'the selected route\'s preview');
   return page;
 }
