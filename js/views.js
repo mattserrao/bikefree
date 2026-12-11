@@ -491,7 +491,9 @@ export function drawCityMap(canvas, { lines, rivers = [], waterAreas = null, lab
   // landmarks (PLAN 7.9): a dot in its kind's colour, ringed (the T's stations: a square), under the map's labels;
   // their own short labels where they fit, over the network, under the route's highlight (taps go to the lines
   // first: js/app.js). Rank 3 (the T's stations, the ones beside another) only once zoomed in
-  const labelFont = (lb) => `${lb.kind === 'river' ? 'italic ' : lb.kind === 'area' ? '600 ' : ''}${Math.round((lb.kind === 'river' ? 12 : lb.kind === 'area' ? 11.5 : 10.5) * (small ? .9 : 1))}px system-ui, sans-serif`;
+  // ([map picture, 11 Dec, owner: "Same treatment for the names for legibility"] on the painted map the names bolder and a
+  //  size up, cream on a dark casing like the roads)
+  const labelFont = (lb) => `${lb.kind === 'river' ? 'italic ' : ''}${onImg ? '700 ' : lb.kind === 'area' ? '600 ' : ''}${Math.round((lb.kind === 'river' ? 12 : lb.kind === 'area' ? 11.5 : 10.5) * (small ? .9 : 1) * (onImg ? 1.15 : 1))}px system-ui, sans-serif`;
   let placed = [];
   const color = { city: '#e8b04a', park: '#6cc06a', sport: '#4fb0a0', view: '#5fa6e8', culture: '#d98fd0', church: '#a58cf0', steel: '#e07a4f', transit: '#9aa3ad' };
   if (!thumb && landmarks?.length) {
@@ -521,6 +523,8 @@ export function drawCityMap(canvas, { lines, rivers = [], waterAreas = null, lab
   // labels (F101): the rivers along their banks, the areas at their segments, places; over the network, under the route
   // ([ride test 29 Nov, menus pass] two labels that would overlap — "Camillus Forest" over "Amboy" — the first kept,
   //  the other left out; rivers, set along their banks, always drawn)
+  // ([map picture] on the painted map the names go over the route, so none is hidden under its line)
+  const drawLabels = () => {
   const lbBoxes = [];
   if (!thumb) for (const lb of labels) {
     const river = lb.kind === 'river';
@@ -534,11 +538,14 @@ export function drawCityMap(canvas, { lines, rivers = [], waterAreas = null, lab
     ctx.save(); ctx.translate(X(lb.lon), Y(lb.lat)); if (lb.angle) ctx.rotate((lb.angle * Math.PI) / 180);
     ctx.font = labelFont(lb);
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+    if (onImg) { ctx.lineWidth = 4; ctx.strokeStyle = '#2a2a26'; ctx.globalAlpha = .8; ctx.strokeText(lb.text, 0, 0); ctx.globalAlpha = 1; ctx.fillStyle = '#fff8e6'; ctx.fillText(lb.text, 0, 0); ctx.restore(); continue; }
     ctx.lineWidth = 3; ctx.strokeStyle = river ? water : bg; ctx.globalAlpha = .85; ctx.strokeText(lb.text, 0, 0);
     ctx.globalAlpha = 1; ctx.fillStyle = river ? tok('--map-water-ink', light ? '#5d8199' : '#7fa3b5') : lb.kind === 'area' ? ink : muted;
     ctx.fillText(lb.text, 0, 0);
     ctx.restore();
   }
+  };
+  if (!onImg) drawLabels();
   if (placed.length) {
     ctx.font = `600 ${small ? 10 : 11}px system-ui, sans-serif`; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
     // the leaders (PLAN 7.9b): a thin line from each callout to its dot in the dot's colour (not to be taken for a
@@ -570,6 +577,7 @@ export function drawCityMap(canvas, { lines, rivers = [], waterAreas = null, lab
     ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(6, 0); ctx.lineTo(-4, 4.5); ctx.lineTo(-4, -4.5); ctx.closePath(); ctx.fill();
     ctx.restore();
   }
+  if (onImg) drawLabels();
   if (focus && byId.has(focus)) { stroke(byId.get(focus).pts, bg, 5); stroke(byId.get(focus).pts, ink, 2.5, [5, 4]); }
   // junctions
   if (!thumb) for (const nd of nodes) {

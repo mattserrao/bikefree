@@ -206,7 +206,7 @@ if cairo:
     for f_, x, y in marks:
         cr.save(); cr.translate(x, y); cr.scale(S_, S_); f_(0, 0); cr.restore()
     # the areas' names: spaced capitals, white with a soft dark edge
-    def name(text, la, lo, size=20, spacing=4.0, color='#ffffff', italic=False):
+    def name(text, la, lo, size=20, spacing=4.0, color='#fff8e6', italic=False):
         x, y = px(la, lo)
         cr.select_font_face('Lora' if italic else 'DejaVu Serif', cairo.FONT_SLANT_ITALIC if italic else cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
         cr.set_font_size(size)
@@ -216,13 +216,13 @@ if cairo:
             cx = x - total / 2
             for ch, wd in zip(text, widths):
                 cr.move_to(cx, y); cr.text_path(ch); cx += wd + spacing
-            if pass_ == 0: cr.set_line_width(3.2); rgb('#1e2a22', .45); cr.stroke()
-            else: rgb(color, .96); cr.fill()
-    name('PIC DES BRUMES', 44.3648, -3.366, 34, 8)
+            if pass_ == 0: cr.set_line_width(6); rgb('#2a2a26', .8); cr.stroke()   # (a dark casing, as the roads: legible on any ground)
+            else: rgb(color, 1); cr.fill()
+    name('PIC DES BRUMES', 44.3598, -3.392, 34, 8)
     name('LANDES', 44.2935, -3.4300, 32, 9)
     name('LES DUNES', 44.358, -3.482, 34, 9)
     name('ÎLE DE BRAISE', 44.2672, -3.5085, 24, 5)
-    name('Océan', 44.33, -3.5215, 40, 2, '#e6f3fb', True)
+    name('Océan', 44.33, -3.5215, 40, 2, '#fff8e6', True)
     surf.flush()
     a = np.frombuffer(surf.get_data(), np.uint8).reshape(H, surf.get_stride() // 4, 4)[:, :W].astype(np.float32)
     al = a[..., 3:4] / 255
