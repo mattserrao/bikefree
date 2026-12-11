@@ -12,10 +12,23 @@ import { selectedPlace } from './place-map.js';   // [place map]
 import { placeHero, routeHero } from './place-hero.js';   // [menu-map]
 import { previewRoute, loadRouteItem } from './route-loading.js';
 import { previewWorkout, workoutStats } from './workouts-ui.js';
+import { segmentsOnRoute, segmentBands, bestOf } from './segments-ui.js';   // [menu review] the route's timed segments
 
 // ---------- Preview panel (right column) ----------
 let pvLayout = null;   // the preview profile's layout (the route selector's drag reads it)
 const fact = (v, label) => `<div class="fact"><b>${v}</b><small>${label}</small></div>`;
+/** [menu review] The route's timed segments under its profile: kind, name, length and grade, your best. */
+function renderSegList(list) {
+  const el = $('pvSegs');
+  const seen = new Set(), rows = (list || []).filter((x) => !seen.has(x.def.id) && seen.add(x.def.id));
+  el.hidden = !rows.length;
+  if (!rows.length) { el.innerHTML = ''; return; }
+  const key = rows.map((x) => x.def.id).join(',');
+  if (el.dataset.key === key) return;
+  el.dataset.key = key;
+  el.innerHTML = rows.map((x) => `<li><span class="kom-kind ${x.def.kind}">${x.def.kind === 'climb' ? 'KOM' : 'Sprint'}</span><b>${escapeHtml(x.def.name)}</b><small>${fmtDist(x.def.lengthM, 1)} ${distUnit()}${x.def.avgGradePct != null ? ` · ${x.def.avgGradePct.toFixed(1)} %` : ''}</small><small class="pv-seg-best" data-seg="${escapeHtml(x.def.id)}"></small></li>`).join('');
+  for (const x of rows) bestOf(x.def.id).then((b) => { const s = el.querySelector(`[data-seg="${CSS.escape(x.def.id)}"]`); if (s && b) s.textContent = `best ${b}`; });
+}
 function renderPreview() {
   const map = $('pvMap'), chart = $('pvChart');
   // [menu-map] the place's picture where the route's line was (the line is on the place's map, on the left now)
@@ -25,6 +38,7 @@ function renderPreview() {
   $('routeOpts').hidden = true;
   renderOptsSummary();
   $('pvHint').hidden = true;
+  $('pvSegs').hidden = true;
   chart.classList.remove('pickable');
   $('offlineStatus').hidden = chosen !== 'route';
   if (chosen === 'route' && previewRoute) {
@@ -69,7 +83,10 @@ function renderPreview() {
     const end = endM != null ? stopNear(r, r.stops, endM) : null;
     const ticks = (r.stops || []).map((st) => (r.netRide || span[0] === 0 ? st.atM : r.total - st.atM));
     drawTrace(map, lapView(r), startM, { markerOnly: true, section: endM != null ? [startM, endM] : null });
-    pvLayout = drawProfile(chart, r, startM, { metric: !imperial(), span, selection: [startM, selEnd], ticks,
+    // ([menu review] the route's timed segments: on its profile and listed under it with your best on each)
+    const segList = segmentsOnRoute(r, () => { if (previewRoute === r) renderPreview(); });
+    renderSegList(segList);
+    pvLayout = drawProfile(chart, r, startM, { metric: !imperial(), span, selection: [startM, selEnd], ticks, bands: segList ? segmentBands(r) : null,
       finishAt: endM != null && endM <= span[1] + 1 ? Math.min(endM, span[1]) : null,
       endLabel: endM == null ? null : end && end.d < 600 ? end.name : `~${fmtPlanTime(cp.plan.timeS)}` });
     chart.classList.add('pickable');

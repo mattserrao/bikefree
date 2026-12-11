@@ -306,3 +306,30 @@ export function validateSegments(doc) {
   }
   return errs;
 }
+
+/**
+ * [menu review, 11 Dec] The segments a route rides, in riding order: `pts` the route's line sampled every ~20 m as
+ * [{ lat, lon, m }] (m: the route's own metres) → [{ def, fromM, toM }]. A segment counts where the line comes onto its
+ * start (within START_SIDE_M) and follows it (within OFF_M, never turning back) to its end; a lap riding it again
+ * lists it again. For the menu's preview and the ride's profile (where they are, before you get there).
+ */
+export function segmentsOnLine(defs, pts) {
+  if (!defs?.length || !pts?.length) return [];
+  const f = localFrame(pts[0].lat, pts[0].lon), P = pts.map((p) => ({ ...f.xy(p.lat, p.lon), m: p.m })), out = [];
+  for (const def of defs) {
+    const seg = prepareSegment(def, f);
+    for (let i = 0; i < P.length; i++) {
+      if (Math.hypot(P[i].x - seg.x[0], P[i].y - seg.y[0]) > START_SIDE_M + 10) continue;
+      let s = 0, end = -1;
+      for (let k = i; k < P.length; k++) {
+        const pr = project(seg, P[k], s - BACK_M, s + 120);
+        if (pr.d > OFF_M) break;
+        s = Math.max(s, pr.s);
+        if (s >= seg.L - Math.max(END_M, 25)) { end = k; break; }
+        if (P[k].m - P[i].m > seg.L * 1.5 + 200) break;
+      }
+      if (end >= 0) { out.push({ def, fromM: P[i].m, toM: P[end].m }); i = end; }
+    }
+  }
+  return out.sort((a, b) => a.fromM - b.fromM);
+}

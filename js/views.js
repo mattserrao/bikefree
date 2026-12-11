@@ -34,7 +34,7 @@ export function gradeColor(g) {
  * selector). finishAt: route metres of a chequered finish line, labelled endLabel. ticks: route metres of named stops. Returns the layout, so a pointer
  * x can be turned back into route metres (profileDistAt).
  */
-export function drawProfile(canvas, route, pos, { metric = false, compact = false, ahead = 805, span = null, selection = null, finishAt = null, ticks = null, endLabel = null, eleRange = null } = {}) {
+export function drawProfile(canvas, route, pos, { metric = false, compact = false, ahead = 805, span = null, selection = null, finishAt = null, ticks = null, endLabel = null, eleRange = null, bands = null } = {}) {
   const { ctx, w, h } = setup(canvas);
   if (!route) return null;
   // compact: the ride-screen strip — no axis labels, the stretch just ahead is brightest.
@@ -51,6 +51,16 @@ export function drawProfile(canvas, route, pos, { metric = false, compact = fals
   const Y = (e) => padT + ph - ((e - lo) / (hi - lo)) * ph;
 
   const light = document.documentElement.dataset.theme === 'light';
+  // ([menu review, 11 Dec] bands: the timed segments on this stretch — [{ from, to, kind: 'climb' | 'sprint', name,
+  //  state: 'done' | 'pb' | null }]: a faint column behind the profile and a bar along its top, a climb orange, a sprint
+  //  blue, a done one with a tick, a PB gold)
+  const BAND = { climb: '#f08a3c', sprint: '#3c9df0' };
+  const shownBands = (bands || []).filter((b) => b.to > from && b.from < to);
+  for (const b of shownBands) {
+    ctx.fillStyle = BAND[b.kind] || BAND.climb; ctx.globalAlpha = light ? .1 : .14;
+    ctx.fillRect(X(Math.max(from, b.from)), padT, X(Math.min(to, b.to)) - X(Math.max(from, b.from)), Y(lo) - padT);
+  }
+  ctx.globalAlpha = 1;
   // Filled profile, coloured by grade, in ~100 columns
   const i0 = Math.max(0, Math.floor(from / 10)), i1 = Math.min(route.dist.length - 1, Math.ceil(to / 10));
   const step = Math.max(1, Math.floor((i1 - i0) / Math.max(60, pw / 3)));
@@ -74,6 +84,18 @@ export function drawProfile(canvas, route, pos, { metric = false, compact = fals
   ctx.globalAlpha = 1;
   const layout = { from, to, padL, pw, w, h };
 
+  for (const b of shownBands) {
+    const x0 = X(Math.max(from, b.from)), x1 = X(Math.min(to, b.to)), y = compact ? 1 : padT;
+    ctx.fillStyle = b.state === 'pb' ? '#e8b923' : BAND[b.kind] || BAND.climb;
+    ctx.globalAlpha = b.state ? .75 : 1;
+    ctx.fillRect(x0, y, Math.max(2, x1 - x0), compact ? 4 : 3);
+    ctx.globalAlpha = 1;
+    if (!compact && x1 - x0 > 30) {
+      ctx.font = '600 10px -apple-system, sans-serif'; ctx.fillStyle = tok('--ink-2', '#c2c0b6');
+      const t = `${b.state ? '✓ ' : ''}${b.name || ''}`, tw = ctx.measureText(t).width;
+      if (tw < x1 - x0 + 20) ctx.fillText(t, Math.min(x0 + 2, w - tw - 2), y + 13);
+    }
+  }
   // named stops: small ticks on the baseline
   if (ticks?.length) {
     ctx.fillStyle = tok('--ink-2', '#c2c0b6');

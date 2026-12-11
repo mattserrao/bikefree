@@ -956,3 +956,16 @@ canvas.pm-trace { width: 100%; aspect-ratio: 16 / 10; display: block; border-rad
 .cr-pic { display: none; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 10px; margin-bottom: 8px; }
 @media (max-width: 760px) { .place-routes .cr-pic { display: block; } }
 @media (min-width: 761px) { .place-routes .cr-note { display: none; } }
+/* [menu review, 11 Dec] the route's timed segments under the preview's profile; on the ride: a segment coming up, your
+   best as a ghost on the bar, a segment left part-way, the route's tally */
+.pv-segs { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.pv-segs li { display: flex; align-items: baseline; gap: 8px; font-size: 12.5px; min-width: 0; }
+.pv-segs li b { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pv-segs li small { color: var(--muted); white-space: nowrap; }
+.pv-segs .pv-seg-best { margin-left: auto; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.pv-segs .kom-kind { flex: none; }
+.kom-bar { position: relative; overflow: visible; }
+.kom-ghost { position: absolute; top: -3px; width: 3px; height: 9px; margin-left: -1px; border-radius: 2px; background: #e8b923; box-shadow: 0 0 0 1px rgba(0,0,0,.35); }
+.kom-banner.soon { opacity: .92; }
+.kom-banner.left { opacity: .85; }
+.kom-tally { font-size: 11px; color: var(--muted); }
