@@ -32,7 +32,7 @@ test('More graphics: an Auto resolution toggle and a Resolution menu, saved with
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   assert.match(html, /id="pAutoRes"/);
   assert.match(html, /<select id="pRes">(<option value="[\d.]+">\d+%<\/option>){6}<\/select>/);
-  assert.match(readFileSync(new URL('../js/settings.js', import.meta.url), 'utf8'), /autoRes: true, res: 1/);
+  assert.match(readFileSync(new URL('../js/settings.js', import.meta.url), 'utf8'), /autoRes: false, res: 1/);
   for (const f of ['graph-world', 'world', 'endless-world']) assert.match(readFileSync(new URL(`../js/world/${f}.js`, import.meta.url), 'utf8'), /setForced\(this\.gfx\.autoRes === false \? this\.gfx\.res : null\)/, f);
 });
 
@@ -47,4 +47,17 @@ test('[taa shake] the TAA reprojection uses the unjittered projection (the jitte
 test('small things take and cast no live shadow on every map (a map can opt out with profile.lean.smallThings false)', () => {
   const g = readFileSync(new URL('../js/world/graph-world.js', import.meta.url), 'utf8');
   assert.equal((g.match(/this\.profile\.lean\?\.smallThings !== false \? THIN_THINGS : null/g) || []).length, 2);
+});
+
+test('[11 Dec, user: auto resolution off by default, 100 %] a saved auto resolution goes off at 100 % once; turning it on after is kept', async () => {
+  const store = new Map();
+  globalThis.localStorage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k) };
+  const { loadSettings, saveSettings, DEFAULT_SETTINGS } = await import('../js/settings.js');
+  assert.equal(DEFAULT_SETTINGS.gfx.autoRes, false);
+  assert.equal(DEFAULT_SETTINGS.gfx.res, 1);
+  store.set('bikefree.settings.v1', JSON.stringify({ gfx: { autoRes: true, res: 0.7 } }));   // (saved before: auto on, 70 %)
+  let s = loadSettings();
+  assert.equal(s.gfx.autoRes, false); assert.equal(s.gfx.res, 1);
+  s.gfx = { ...s.gfx, autoRes: true }; saveSettings(s);
+  assert.equal(loadSettings().gfx.autoRes, true);
 });

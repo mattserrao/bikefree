@@ -16,17 +16,18 @@
 //           to as far ahead as they've ridden, plus a margin: a hairpin's other side or a shortcut can't count); further
 //           than OFF_M from it, or turning back, or riding much further than the segment is long: the attempt is dropped
 //   finish  the rider crosses the end line, or reaches the line's last END_M; the time is interpolated within the tick
-// Time is the ride clock (the session's moving time: it stops with a pause or an auto-pause).
+// Time is the ride clock: [segments fix, 11 Dec, owner: "count all time"] the session's elapsed ride time (session.rideS),
+// stops and pauses included, as Strava times a segment.
 
 export const SEGMENTS_FORMAT = 'bikefree-segments-1';
 export const START_SIDE_M = 22;     // how far from the road's centre line a start (or finish) crossing still counts
 export const OFF_M = 35;            // how far off the line the rider may be (the map's road vs the line: ≤ 12 m on Long Valley)
 export const BACK_M = 40;           // turning back this far: dropped
 export const AHEAD_M = 60;          // the window's margin ahead of the distance ridden
-export const MAX_JUMP_M = 400;
+export const MAX_JUMP_M = 400;      // a step further than this (a jump: a new route, a restart) starts nothing
 export const START_IN_M = 30;       // a start: the rider comes onto the line within this far of its start…
 export const CONFIRM_M = 30;        // …and is timed once they're this far along it (a rider just passing through isn't)
-export const END_M = 8;             // the finish: the end line crossed, or the rider within this far of the line's end      // a start crossing from further than this (a jump: a new route, a restart) doesn't count
+export const END_M = 8;             // the finish: the end line crossed, or the rider within this far of the line's end
 
 const R = 6371000;
 const toRad = Math.PI / 180;
@@ -106,6 +107,12 @@ export class SegmentTracker {
   get active() {
     const t = this.prev?.timeS ?? 0;
     return [...this.attempts.values()].map((a) => ({ seg: a.seg.def, s: a.s, frac: a.seg.L > 0 ? Math.min(1, a.s / a.seg.L) : 0, elapsedS: Math.max(0, t - a.t0), lengthM: a.seg.def.lengthM || a.seg.L }));
+  }
+
+  /** [segments fix] Starts crossed but not yet confirmed (the first CONFIRM_M): [{ seg, s, elapsedS }] — the HUD's "GO". */
+  get starting() {
+    const t = this.prev?.timeS ?? 0;
+    return [...this.pending.values()].map((q) => ({ seg: q.seg.def, s: q.hist.at(-1)?.[0] ?? 0, elapsedS: Math.max(0, t - q.t0) }));
   }
 
   /** Forget the ride (a new ride, a route change): every attempt under way is dropped. */
@@ -313,6 +320,17 @@ export function validateSegments(doc) {
  * start (within START_SIDE_M) and follows it (within OFF_M, never turning back) to its end; a lap riding it again
  * lists it again. For the menu's preview and the ride's profile (where they are, before you get there).
  */
+/** [segments fix] Where the line crosses the segment's start line (square to its first ~20 m), in the line's metres,
+ *  interpolated between its points: the first point near the start can be up to ~30 m before it. */
+function startCrossM(seg, P, i) {
+  const at = (k) => across(P[k], seg.x[0], seg.y[0], seg.dir0).along;
+  for (let k = Math.max(1, i - 3); k < Math.min(P.length, i + 8); k++) {
+    const a = at(k - 1), b = at(k);
+    if (a < 0 && b >= 0) return P[k - 1].m + (P[k].m - P[k - 1].m) * (b - a > 1e-9 ? -a / (b - a) : 0);
+  }
+  return P[i].m + Math.max(0, -at(i));
+}
+
 export function segmentsOnLine(defs, pts) {
   if (!defs?.length || !pts?.length) return [];
   const f = localFrame(pts[0].lat, pts[0].lon), P = pts.map((p) => ({ ...f.xy(p.lat, p.lon), m: p.m })), out = [];
@@ -328,8 +346,24 @@ export function segmentsOnLine(defs, pts) {
         if (s >= seg.L - Math.max(END_M, 25)) { end = k; break; }
         if (P[k].m - P[i].m > seg.L * 1.5 + 200) break;
       }
-      if (end >= 0) { out.push({ def, fromM: P[i].m, toM: P[end].m }); i = end; }
+      if (end >= 0) { out.push({ def, fromM: startCrossM(seg, P, i), toM: P[end].m }); i = end; }
     }
   }
   return out.sort((a, b) => a.fromM - b.fromM);
+}
+
+/**
+ * [segments fix, 11 Dec] The segment a junction's way on leads onto: the one whose first graph edge is that arm, ridden the
+ * same way — `t` { e: { id, len }, dir: ±1 } (js/network.js optionsAt) → { def, inM: metres from the junction to its
+ * start } or null. (The segments' `edges` are in the edge's own forward metres.)
+ */
+export function segmentOnTraversal(defs, t) {
+  if (!defs?.length || !t?.e) return null;
+  const dir = t.dir > 0 ? '+' : '-';
+  for (const def of defs) {
+    const e0 = def.edges?.[0];
+    if (!e0 || String(e0.edge) !== String(t.e.id) || e0.dir !== dir) continue;
+    return { def, inM: Math.max(0, dir === '+' ? e0.fromM : (t.e.len || 0) - e0.fromM) };
+  }
+  return null;
 }
