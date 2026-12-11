@@ -415,6 +415,9 @@
   },
   "noPoles": "^(Route de la Brume|Combe de Fer|Route des Granges|Montée du Haut-Col|Corniche des Neiges|Montée du Pic|Boucle du Pic|Viaduc de Braise|Route de Braise|Montée du Cratère|Bord du Cratère|Chemin de la Lande|Boucle de la Lande|Route des Dunes|Voie des Colonnes|Piste des Caravanes|Montée des Sables|Circuit de l'Oasis)",
   "poleStep": 8,
+  "cropSwap": {
+   "soy": "sunflower"
+  },
   "polesOffVillages": true,
   "walkSill": {
    "kinds": [
@@ -1290,7 +1293,9 @@
   "tools/longvalley/smooth_joints.mjs",
   "tools/longvalley/mole_spur.mjs",
   "tools/longvalley/qc_longvalley.mjs --write-rails",
+  "tools/longvalley/segments.py",
   "tools/longvalley/heroes.py",
+  "tools/longvalley/achievements.py",
   "tools/longvalley/desert_relief.py"
  ],
  "groundBaseM": -80.0

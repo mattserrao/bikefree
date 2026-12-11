@@ -21,6 +21,7 @@ import './app/settings-ui.js';
 import './app/pause-graphics.js';
 import './app/hud-layout.js';
 import './app/bug-finder.js';
+import './app/segments-ui.js';   // [11 Dec] timed segments (KOMs, sprints) and achievements
 
 // ---------- Boot ----------
 renderPacerChoice();

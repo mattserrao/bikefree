@@ -1,0 +1,144 @@
+// The data layer on this device (the default; js/data/contract.js): segment efforts, achievements, ride summaries and
+// profiles in localStorage (like the profiles: js/profiles.js), one key per rider and segment so a save writes a little.
+//   bikefree.data.v1.efforts.<userId>.<segmentId>   [effort…] oldest first, the newest MAX_EFFORTS kept (and the bests)
+//   bikefree.data.v1.effortKeys                      ["<userId>|<segmentId>"…] (the leaderboard's index)
+//   bikefree.data.v1.achievements.<userId>           { <achievementId>: { unlockedAt, rideId, progress } }
+//   bikefree.data.v1.rides.<userId>                  [summary…] oldest first, the newest MAX_RIDES kept
+//   bikefree.data.v1.profiles                        { <id>: { id, name } }
+// Segment definitions come from the map's file (routes/cities/<map>-segments.json), fetched once per map.
+import { normEffort, fastest, assertContract } from './contract.js';
+
+const P = 'bikefree.data.v1.';
+export const MAX_EFFORTS = 200;   // per rider and segment
+export const MAX_RIDES = 2000;    // per rider
+
+/** A storage that forgets (no localStorage: a private window that refuses it, the tests). */
+export function memoryStorage() {
+  const m = new Map();
+  return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => { m.set(k, String(v)); }, removeItem: (k) => { m.delete(k); }, _map: m };
+}
+
+/** Fetches a map's segments file: [] when it has none. */
+export async function fetchSegments(map, { fetch = globalThis.fetch, base = '' } = {}) {
+  if (!map || typeof fetch !== 'function') return [];
+  const res = await fetch(`${base}routes/cities/${map}-segments.json`);
+  if (!res.ok) return [];
+  const doc = await res.json();
+  return Array.isArray(doc?.segments) ? doc.segments : [];
+}
+
+export function createLocalAdapter({ storage = null, loadSegments = fetchSegments, now = () => Date.now() } = {}) {
+  const st = storage || (() => { try { return globalThis.localStorage || memoryStorage(); } catch { return memoryStorage(); } })();
+  const read = (k, fallback) => { try { const v = st.getItem(P + k); return v == null ? fallback : JSON.parse(v); } catch { return fallback; } };
+  const write = (k, v) => { try { st.setItem(P + k, JSON.stringify(v)); return true; } catch { return false; } };   // (full / refused: best effort)
+  const segCache = new Map();
+  let seq = 0;
+  const newId = (pre) => `${pre}${now().toString(36)}${(seq++).toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+  const effortsOf = (userId, segmentId) => read(`efforts.${userId}.${segmentId}`, []);
+  const pick = (list, demo) => list.filter((e) => !!e.demo === !!demo);
+
+  const adapter = {
+    kind: 'local',
+
+    async getSegments(map) {
+      if (!segCache.has(map)) segCache.set(map, Promise.resolve(loadSegments(map)).catch(() => { segCache.delete(map); return []; }));
+      return segCache.get(map);
+    },
+
+    async saveEffort(effort) {
+      const e = normEffort({ ...effort, id: effort.id ?? newId('e') }, now());
+      let list = effortsOf(e.userId, e.segmentId);
+      list.push(e);
+      if (list.length > MAX_EFFORTS) {
+        // the newest MAX_EFFORTS, and each kind's best (a PB is never forgotten)
+        const keep = new Set([fastest(pick(list, false)), fastest(pick(list, true))].filter(Boolean));
+        const cut = list.length - MAX_EFFORTS;
+        list = list.filter((x, i) => i >= cut || keep.has(x));
+      }
+      write(`efforts.${e.userId}.${e.segmentId}`, list);
+      const keys = read('effortKeys', []), key = `${e.userId}|${e.segmentId}`;
+      if (!keys.includes(key)) { keys.push(key); write('effortKeys', keys); }
+      return e;
+    },
+
+    async getSegmentEfforts(userId, segmentId, { limit = 50, demo = false } = {}) {
+      return pick(effortsOf(userId, segmentId), demo).sort((a, b) => b.createdAt - a.createdAt).slice(0, limit);
+    },
+
+    async getBest(userId, segmentId, { demo = false } = {}) {
+      return fastest(pick(effortsOf(userId, segmentId), demo));
+    },
+
+    async getLast(userId, segmentId, { demo = false, before = Infinity } = {}) {
+      let last = null;
+      for (const e of pick(effortsOf(userId, segmentId), demo)) if (e.createdAt < before && (!last || e.createdAt >= last.createdAt)) last = e;
+      return last;
+    },
+
+    async getLeaderboard(segmentId, { limit = 10 } = {}) {
+      // (on this device: its riders — the profiles — each with their best)
+      const names = read('profiles', {});
+      const rows = [];
+      for (const key of read('effortKeys', [])) {
+        const [userId, seg] = key.split('|');
+        if (seg !== segmentId) continue;
+        const b = fastest(pick(effortsOf(userId, segmentId), false));
+        if (b) rows.push({ userId, name: names[userId]?.name || null, elapsedS: b.elapsedS, effortId: b.id, startedAt: b.startedAt });
+      }
+      rows.sort((a, b) => a.elapsedS - b.elapsedS);
+      return rows.slice(0, limit).map((r, i) => ({ rank: i + 1, ...r }));
+    },
+
+    async getAchievements(userId) {
+      return Object.entries(read(`achievements.${userId}`, {})).map(([achievementId, a]) => ({
+        achievementId, unlockedAt: a.unlockedAt ?? null, rideId: a.rideId ?? null, progress: a.progress ?? null }));
+    },
+
+    async saveAchievementProgress(userId, achievementId, progress) {
+      const all = read(`achievements.${userId}`, {});
+      all[achievementId] = { ...(all[achievementId] || {}), progress };
+      write(`achievements.${userId}`, all);
+    },
+
+    async unlockAchievement(userId, achievementId, { at = now(), rideId = null } = {}) {
+      const all = read(`achievements.${userId}`, {});
+      const was = all[achievementId];
+      if (was?.unlockedAt) return { achievementId, unlockedAt: was.unlockedAt, isNew: false };
+      all[achievementId] = { ...(was || {}), unlockedAt: at, rideId };
+      write(`achievements.${userId}`, all);
+      return { achievementId, unlockedAt: at, isNew: true };
+    },
+
+    async saveRideSummary(summary) {
+      if (!summary?.userId) throw new Error('A ride summary needs a userId');
+      const s = { id: summary.id ?? newId('r'), map: null, routeId: null, demo: false, ...summary };
+      let list = read(`rides.${s.userId}`, []).filter((r) => r.id !== s.id);
+      list.push(s);
+      if (list.length > MAX_RIDES) list = list.slice(list.length - MAX_RIDES);
+      write(`rides.${s.userId}`, list);
+      return s;
+    },
+
+    async getRideSummaries(userId, { map = null, limit = 100 } = {}) {
+      return read(`rides.${userId}`, []).filter((r) => !map || r.map === map).sort((a, b) => b.startedAt - a.startedAt).slice(0, limit);
+    },
+
+    async getStats(userId, { map = null } = {}) {
+      const out = { rides: 0, distanceM: 0, timeS: 0, ascentM: 0 };
+      for (const r of read(`rides.${userId}`, [])) {
+        if (map && r.map !== map) continue;
+        out.rides++; out.distanceM += r.distanceM || 0; out.timeS += r.timerS || 0; out.ascentM += r.ascentM || 0;
+      }
+      return out;
+    },
+
+    async saveProfile(profile) {
+      if (!profile?.id) throw new Error('A profile needs an id');
+      const all = read('profiles', {});
+      all[profile.id] = { id: profile.id, name: profile.name || '' };
+      write('profiles', all);
+      return all[profile.id];
+    },
+  };
+  return assertContract(adapter);
+}

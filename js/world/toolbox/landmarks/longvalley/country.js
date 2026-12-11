@@ -62,7 +62,18 @@ function signAtlas(faces) {
 }
 
 export function countryModels(ctx) {
-  const { local, L, host } = ctx;
+  const { local, L, host, glows } = ctx;
+  // ([11 Dec] user: "time-of-day life — lit windows and lamps at dusk") the lamps by the doors and the lit windows on the
+  // kit's lived-in buildings: across the front as fractions of the piece's width, at a height in m (the night glows)
+  const GLOW = { lv_clongere: [[-.25, 1.9], [.22, 1.9]], lv_cchateau: [[-.3, 2.2], [0, 2.4], [.3, 2.2], [-.15, 5.6], [.15, 5.6]],
+    lv_cchapel_gable: [[0, 2.7]], lv_cchapel_spire: [[0, 2.7]], lv_csailors_chapel: [[0, 2.5]], lv_ccustoms_hut: [[.2, 1.8]],
+    lv_cwindmill: [[0, 2.4]], lv_cciderpress: [[0, 2.3]], lv_lcafe: [[-.35, 2.4], [0, 2.4], [.35, 2.4]] };
+  const addGlows = (name, x, y, z, yaw, s) => {
+    const G = GLOW[name], g = kitGeo(name); if (!G || !g || !glows) return;
+    if (!g.boundingBox) g.computeBoundingBox();
+    const b = g.boundingBox, w = (b.max.x - b.min.x) * s, c = Math.cos(yaw), sn = Math.sin(yaw), fz = b.max.z * s + .25;
+    for (const [fx, h] of G) { const lx = fx * w; glows.push({ x: x + lx * c + fz * sn, y: y + h * s, z: z - lx * sn + fz * c, size: 1.7, color: '#ffd49a' }); }
+  };
   const tris = {};
   const H = (x, z) => L.heightAt(x, z);
   const kitGeo = (name, lv = 0) => (lv ? host.kits?.get(`${name}-lod${lv}`) : null) || host.kits?.get(name) || null;
@@ -133,6 +144,7 @@ export function countryModels(ctx) {
     let spots = it.p.map(([la, lo]) => local(la, lo));
     if (it.tag === 'seaward' && spots.length > 1) spots.sort((a, b) => H(a.x, a.z) - H(b.x, b.z));
     if (it.tag === 'shore') return placeShore(it, g, f, spots);
+    if (it.edge != null) return placeEdge(it, g, f, spots[0]);
     for (const p0 of spots) {
       // (pushed away from the road in steps until it's clear: a piece never sits on a way)
       const ox = f ? p0.x - f.x : 0, oz = f ? p0.z - f.z : 0, ol = Math.hypot(ox, oz) || 1;
@@ -143,13 +155,41 @@ export function countryModels(ctx) {
         if (!clearOf(x, z, gd.r * .8) || wet(x, z)) continue;
         if (gd.rise > Math.max(it.reach === 'bldg' ? 2 : 3, gd.r * (it.reach === 'bldg' ? .25 : .5))) continue;   // (too steep here: further off, or the other spot — a bank barn's uphill wall in the slope is fine, a hall floating is not)
         if (!put(it.a, it.reach, x, gd.lo - .12 * Math.max(1, gd.rise), z, yaw, s)) return;
+        addGlows(it.a, x, gd.lo - .12 * Math.max(1, gd.rise), z, yaw, s);
         host.addKeepOut?.(x, z, gd.r + (it.reach === 'hero' ? 22 : it.reach === 'bldg' ? 6 : 1));   // (a landmark stands in its own clearing: the woods keep back)
         (host.lvCountryPlaced ||= []).push([it.a, Math.round(x), Math.round(z)]);   // (QC: where each piece went)
         if (it.tag === 'windmill') addSails(x, gd.lo - .12 * Math.max(1, gd.rise), z, yaw, s);
         return;
       }
     }
+    // (no spot as given: a landmark or a building looks round its first spot, 20–90 m out, for the flattest clear ground)
+    if (it.reach !== 'prop' && f) {
+      let best = null;
+      for (let r = 20; r <= 90; r += 14) for (let a = 0; a < 6.283; a += .5236) {
+        const x = spots[0].x + Math.cos(a) * r, z = spots[0].z + Math.sin(a) * r, yaw = it.yaw != null ? it.yaw : faceYaw(f.x - x, f.z - z);
+        const gd = ground(g, x, z, yaw, s); if (!clearOf(x, z, gd.r * .8) || wet(x, z)) continue;
+        if (!best || gd.rise < best.gd.rise) best = { x, z, yaw, gd };
+      }
+      if (best && best.gd.rise < Math.max(4, best.gd.r * .6)) {
+        const { x, z, yaw, gd } = best, y = gd.lo - .12 * Math.max(1, gd.rise);
+        if (put(it.a, it.reach, x, y, z, yaw, s)) {
+          addGlows(it.a, x, y, z, yaw, s); host.addKeepOut?.(x, z, gd.r + (it.reach === 'hero' ? 22 : 6));
+          (host.lvCountryPlaced ||= []).push([it.a, Math.round(x), Math.round(z)]);
+          if (it.tag === 'windmill') addSails(x, y, z, yaw, s);
+          return;
+        }
+      }
+    }
     skipped++; (host.lvCountrySkipped ||= []).push(it.a);
+  }
+  /** A piece at the road's edge (snow poles, the bends' parapets): stepped out from the road's centre until it's `edge` m
+   *  clear of the way, at the ground there; its yaw as given (along the road). */
+  function placeEdge(it, g, f, p) {
+    let { x, z } = p; const ox = x - f.x, oz = z - f.z, ol = Math.hypot(ox, oz) || 1;
+    for (let k = 0; k < 12 && L.wayDist && L.wayDist(x, z, it.edge + 2) < it.edge; k++) { x += ox / ol * .4; z += oz / ol * .4; }
+    if (wet(x, z)) { skipped++; return; }
+    const y = Math.min(H(x, z), roadY(x, z) + .2) - .06;
+    put(it.a, 'prop', x, y, z, it.yaw ?? 0, it.s || 1);
   }
   /** The pontoon: from the shore out over the water — the first wet ground on the line from the road through its spots. */
   function placeShore(it, g, f, spots) {

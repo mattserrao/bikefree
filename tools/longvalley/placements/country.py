@@ -147,7 +147,7 @@ def placements(road, ll, offset_line, LY):
     # foot (the summit's name, its height, the km to the top, the next km's mean gradient), numbered bends (from the top
     # down, as the Alpine climbs number them) where a climb turns hard, the fans' words on the road. (Le Mur's 21 hairpins
     # are numbered by high.js; the Pic's race climb has its own paint in pic.js — no paint here on those roads.)
-    signs, paint = [], []
+    signs, paint, BENDS = [], [], {}
     CLIMBS = {'Route de la Forêt': 'CÔTE DE LA FORÊT', 'Le Mur': 'LE MUR', 'Route des Vignes': 'CÔTE DES VIGNES',
               'Route de la Brume': 'CÔTE DE LA BRUME', 'Combe de Fer': 'COMBE DE FER', 'Montée du Haut-Col': 'COL DU HAUT-COL',
               'Montée du Pic': 'PIC DES BRUMES', 'Montée du Cratère': 'CRATÈRE DE BRAISE', 'Chemin du Moulin': 'CÔTE DU MOULIN'}
@@ -176,6 +176,7 @@ def placements(road, ll, offset_line, LY):
             a = math.atan2(P[i][1] - P[i - W][1], P[i][0] - P[i - W][0]); b = math.atan2(P[i + W][1] - P[i][1], P[i + W][0] - P[i][0])
             t = (b - a + math.pi) % (2 * math.pi) - math.pi
             if abs(t) > 1.65 and i - last > 2 * W: bends.append((i, t)); last = i
+        if nm != 'Le Mur': BENDS[nm] = bends
         if nm != 'Le Mur':
             for n, (i, t) in enumerate(reversed(bends)):
                 j = max(0, i - 9)   # (the board ~45 m before the bend, on the outside of the turn)
@@ -248,4 +249,33 @@ def placements(road, ll, offset_line, LY):
         for (x, y) in [(5648, -3090), (8052, 3693)]:
             d, i = RT.query((x, y)); rx, ry = RS[i]; ux, uy = (x - rx) / (d or 1), (y - ry) / (d or 1)
             items.append({'a': 'lv_cmemorial', 'p': [ll(rx + ux * 10, ry + uy * 10), ll(rx - ux * 10, ry - uy * 10)], 'f': ll(rx, ry), 'reach': 'prop', 's': 1, 'r': 2.5, 'yaw': None})
+            # ([11 Dec]) the square round it: a café's terrace across the road, plane trees
+            tx_, ty_ = -uy, ux
+            items.append({'a': 'lv_lcafe', 'p': [ll(rx - ux * 9 + tx_ * 14, ry - uy * 9 + ty_ * 14), ll(rx + ux * 9 + tx_ * 16, ry + uy * 9 + ty_ * 16)], 'f': ll(rx + tx_ * 14, ry + ty_ * 14), 'reach': 'prop', 's': 1, 'r': 3, 'yaw': None})
+            for k, (a_, b_) in enumerate([(13, -12), (13, 12), (-13, -26), (-13, 28)]):
+                items.append({'a': 'lv_lplanetree', 'p': [ll(rx + ux * a_ + tx_ * b_, ry + uy * a_ + ty_ * b_)], 'f': None, 'reach': 'bldg', 's': .9 + .25 * _h(k * 3.3 + x), 'r': 2, 'yaw': round(_h(k * 7.7 + y) * 6.28, 3)})
+
+    # ---- ([11 Dec] user: "ground-level detail on the climbs") snow poles above ~900 m, a stone parapet with its striped
+    # ends on the outside of each numbered bend, a spring's trough half-way up each climb (life.py's pieces)
+    for nm in CLIMBS:
+        try: _, _, _, P, _, s2 = road(nm)
+        except IndexError: continue
+        for i in range(0, len(P) - 1, 9):   # (every ~45 m, the sides alternating)
+            if P[i][2] < 900: continue
+            a, b = P[max(0, i - 1)], P[min(len(P) - 1, i + 1)]; dx, dy = b[0] - a[0], b[1] - a[1]; l = math.hypot(dx, dy) or 1
+            sd = 1 if (i // 9) % 2 else -1
+            items.append({'a': 'lv_lsnowpole', 'p': [ll(P[i][0] + dy / l * 5.2 * sd, P[i][1] - dx / l * 5.2 * sd)], 'f': ll(P[i][0], P[i][1]), 'reach': 'prop', 's': 1, 'r': .3, 'yaw': 0.0, 'edge': .6})
+        im = len(P) // 2
+        a, b = P[im - 1], P[im + 1]; dx, dy = b[0] - a[0], b[1] - a[1]; l = math.hypot(dx, dy) or 1
+        items.append({'a': 'lv_ltrough', 'p': [ll(P[im][0] + dy / l * 7.5, P[im][1] - dx / l * 7.5), ll(P[im][0] - dy / l * 7.5, P[im][1] + dx / l * 7.5)], 'f': ll(P[im][0], P[im][1]), 'reach': 'prop', 's': 1, 'r': 1.6, 'yaw': None})
+    for nm, bends in BENDS.items():
+        _, _, _, P, _, _ = road(nm)
+        for i, t in bends:
+            out = -1 if t > 0 else 1   # (the outside of the turn: away from its centre)
+            for k in range(-3, 4):
+                j = max(1, min(len(P) - 2, i + k))
+                a, b = P[j - 1], P[j + 1]; dx, dy = b[0] - a[0], b[1] - a[1]; l = math.hypot(dx, dy) or 1
+                nx, ny = dy / l * out, -dx / l * out
+                items.append({'a': 'lv_lparapet_end' if abs(k) == 3 else 'lv_lparapet', 'p': [ll(P[j][0] + nx * 4.6, P[j][1] + ny * 4.6)], 'f': ll(P[j][0], P[j][1]),
+                              'reach': 'prop', 's': 1 if abs(k) == 3 else 1.25, 'r': .5, 'yaw': round(math.atan2(dy / l, dx / l), 4), 'edge': .35})   # (yaw: the kit's +X along the road — the scene's z is −y)
     return [{'label': 'Long Valley countryside', 'model': 'lv_country', 'items': items, 'signs': signs, 'paint': paint}]

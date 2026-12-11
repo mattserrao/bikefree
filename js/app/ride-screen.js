@@ -455,7 +455,7 @@ function watchGpu(w) {
   canvas.addEventListener('webglcontextrestored', rebuild);
 }
 function wireWorld(route) {
-  world.setSource(() => ({ pos: riderPosOn(route), speed: session.speedMps, cadence: session.cadence, riding: true,
+  world.setSource(() => ({ pos: riderPosOn(route), speed: session.speedMps, cadence: session.cadence, riding: true, paused: !session.running,   // (paused: the world's sounds go quiet)
     grade: session.gradePct, power: session.power3s, ftp: settings.ftp,
     // (a map whose sun follows the ride — Long Valley: how far into the planned ride the rider is)
     ridden: session.mode === 'route' ? session.routeRidden : session.distanceM,

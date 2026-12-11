@@ -1,0 +1,58 @@
+// The data layer's contract (11 Dec 2026, owner: "prepare for eventual Supabase hosting of segments, achievements, users,
+// stats"): what the app asks of wherever its records live. Two adapters implement it — js/data/local-adapter.js (this
+// device: localStorage, the default) and js/data/supabase-adapter.js (a Supabase project over its REST API: written, not
+// wired in) — and the app only ever talks to the contract (js/data/index.js dataStore()). docs/supabase.md: switching over.
+//
+// Every method is async. Records are plain objects in camelCase (the Supabase adapter maps them to the snake_case columns
+// of supabase/schema.sql). Times: ms since the epoch. `userId`: the rider (on this device: the profile's id; on Supabase:
+// the signed-in user's id).
+//
+//   getSegments(map)                                  → [segment definition] (routes/cities/<map>-segments.json's segments)
+//   saveEffort(effort)                                → the effort saved, with its id and createdAt
+//       effort: { userId, segmentId, map, elapsedS, avgW?, lengthM?, rideId?, startedAt?, demo? }
+//   getSegmentEfforts(userId, segmentId, { limit, demo })   → efforts, newest first
+//   getBest(userId, segmentId, { demo })              → the fastest effort, or null
+//   getLast(userId, segmentId, { demo, before })      → the latest effort (before `before`, a createdAt), or null
+//   getLeaderboard(segmentId, { limit })              → [{ rank, userId, name, elapsedS, effortId, startedAt }] each rider's best
+//   getAchievements(userId)                           → [{ achievementId, unlockedAt (null: not yet), rideId, progress }]
+//   saveAchievementProgress(userId, achievementId, progress)
+//   unlockAchievement(userId, achievementId, { at, rideId })  → { achievementId, unlockedAt, isNew }
+//   saveRideSummary(summary)                          → the summary saved
+//       summary: { id, userId, map?, routeId?, name, startedAt, timerS, distanceM, ascentM, avgPower, demo? }
+//   getRideSummaries(userId, { map, limit })          → summaries, newest first
+//   getStats(userId, { map })                         → { rides, distanceM, timeS, ascentM }
+//   saveProfile(profile)                              → { id, name, … } (a rider's public name for the leaderboards)
+//
+// `demo` efforts (Demo mode: the rider holds a set speed) are kept apart: getBest / getLast / getSegmentEfforts see only
+// real efforts unless asked for demo ones, and never mix the two; leaderboards never show them.
+
+export const DATA_METHODS = [
+  'getSegments', 'saveEffort', 'getSegmentEfforts', 'getBest', 'getLast', 'getLeaderboard',
+  'getAchievements', 'saveAchievementProgress', 'unlockAchievement',
+  'saveRideSummary', 'getRideSummaries', 'getStats', 'saveProfile',
+];
+
+/** Throws unless `adapter` has every method of the contract. Returns it. */
+export function assertContract(adapter) {
+  const missing = DATA_METHODS.filter((m) => typeof adapter?.[m] !== 'function');
+  if (missing.length) throw new Error(`Data adapter ${adapter?.kind || '?'} is missing ${missing.join(', ')}`);
+  return adapter;
+}
+
+/** An effort as the contract has it (fills defaults, checks the essentials). */
+export function normEffort(e, now = Date.now()) {
+  if (!e?.userId || !e?.segmentId) throw new Error('An effort needs a userId and a segmentId');
+  if (!(Number.isFinite(e.elapsedS) && e.elapsedS > 0)) throw new Error('An effort needs a time');
+  return {
+    id: e.id ?? null, userId: String(e.userId), segmentId: String(e.segmentId), map: e.map ?? null,
+    elapsedS: e.elapsedS, avgW: Number.isFinite(e.avgW) ? e.avgW : null, lengthM: Number.isFinite(e.lengthM) ? e.lengthM : null,
+    rideId: e.rideId ?? null, startedAt: e.startedAt ?? now, createdAt: e.createdAt ?? now, demo: !!e.demo,
+  };
+}
+
+/** The fastest of a list of efforts (ties: the earlier). */
+export function fastest(list) {
+  let best = null;
+  for (const e of list) if (!best || e.elapsedS < best.elapsedS || (e.elapsedS === best.elapsedS && e.createdAt < best.createdAt)) best = e;
+  return best;
+}

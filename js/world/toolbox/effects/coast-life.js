@@ -207,9 +207,11 @@ export const coastLife = {
       const cam = world.camera.position, map = world.chimneys; if (!map) return;
       const pos = smoke.geometry.attributes.position, puff = smoke.geometry.attributes.aPuff;
       const list = [];
+      // ([11 Dec] user: "time-of-day life — bread-oven smoke in the morning") more hearths lit at breakfast and at dusk
+      const share = { morning: .55, golden: .45, night: .4 }[world.timeKey] ?? .25;
       for (const arr of map.values()) for (let i = 0; i < arr.length; i += 3) {
         const x = arr[i], y = arr[i + 1], z = arr[i + 2], d = Math.hypot(x - cam.x, z - cam.z);
-        if (d > SMOKE_REACH || hash(Math.round(x * 3.1) + Math.round(z * 7.7) * 13) > .32) continue;   // (a third of the chimneys smoke)
+        if (d > SMOKE_REACH || hash(Math.round(x * 3.1) + Math.round(z * 7.7) * 13) > share) continue;   // (a quarter to a half of the chimneys smoke)
         list.push([d, x, y, z]);
       }
       list.sort((a, b) => a[0] - b[0]);

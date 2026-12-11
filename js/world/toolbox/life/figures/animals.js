@@ -138,8 +138,7 @@ function jackrabbit(M) {
   M.legs(0.05, 0.12, 0.1, -0.05, 0.016, fur, '#8a7458', 0.2, 3);
 }
 /** [out-west] A coyote: lean, grizzled grey-tan, a bushy black-tipped tail hanging low, the nose down to scent. */
-function coyote(M) {
-  const fur = '#9c8466', pale = '#d9cbb4';
+function coyote(M, { fur = '#9c8466', pale = '#d9cbb4' } = {}) {   // ([11 Dec] the colours: the Lande's border collie is a black-and-white coyote)
   M.shadow(0.22, 0.5);
   M.paint(fur).blob([0, 0.5, 0], [0.13, 0.15, 0.4], 0, 5, 9);
   M.paint(pale).blob([0, 0.42, 0.05], [0.1, 0.07, 0.3], 0, 3, 7);
@@ -241,6 +240,7 @@ export const ANIMALS = {
   muleDeerBuck: { build: (M) => muleDeer(M, { buck: true }), walk: 0.5 },
   jackrabbit: { build: (M) => jackrabbit(M), walk: 0.35, peck: true },
   coyote: { build: (M) => coyote(M), walk: 0.6 },
+  collie: { build: (M) => coyote(M, { fur: '#1c1a1a', pale: '#eeeae2' }), walk: 1.1 },   // ([11 Dec] Long Valley's sheepdog)
   lizard: { build: (M) => lizard(M), walk: 0 },
   goose: { build: (M) => goose(M), walk: 0.18, swim: true },
   gooseGrey: { build: (M) => goose(M, { plumage: '#8f8a80', bill: '#d27a2a' }), walk: 0.18, swim: true },
