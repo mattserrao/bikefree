@@ -5,7 +5,7 @@
   "season": "summer",
   "shrubTurn": 0.2,
   "cliffRock": true,
-  "clouds": 0.4,
+  "clouds": 0.6,
   "verge": "#6d7d48",
   "buildingStyles": [
    {
@@ -789,7 +789,10 @@
     ]
    ]
   },
-  "treeMixNote": "[cdb polish, 11 Dec] the Breton set (review item 18: tall conifers over Kerbrume's roofs and on the coast): broadleaves below the Pic's alpine woods — oak, beech, ash, birch, cherry; a pine now and then in the woods, no spruce, hemlock or blue spruce in the yards, streets and hedges"
+  "treeMixNote": "[cdb polish, 11 Dec] the Breton set (review item 18: tall conifers over Kerbrume's roofs and on the coast): broadleaves below the Pic's alpine woods — oak, beech, ash, birch, cherry; a pine now and then in the woods, no spruce, hemlock or blue spruce in the yards, streets and hedges",
+  "surfByName": {
+   "Jetée du Môle": "sett"
+  }
  },
  "id": "longvalley",
  "name": "Côte des Brumes",
@@ -997,7 +1000,7 @@
   "village": {},
   "frontYards": {},
   "sky": {
-   "clouds": 0.4,
+   "clouds": 0.6,
    "airFalloff": 0.000667,
    "airFarM": 7400,
    "grade": {
@@ -1027,7 +1030,9 @@
    "leafCanopy": true,
    "sat": 0.4,
    "hex": true,
-   "patches": false
+   "patches": false,
+   "sheen": 0.35,
+   "paintPaved": false
   },
   "grade": {
    "shadows": [

@@ -1667,6 +1667,8 @@ export class GraphWorld {
       const d = c.edgeData[e.id] || {}, info = c.edgeInfo(e);
       e._surf = new Array(e.n + 1);
       for (let i = 0; i <= e.n; i++) e._surf[i] = info.surf(i);
+      // ([cdb polish, 11 Dec] profile.surfByName: a way's surface by name — Côte des Brumes' Jetée du Môle in setts, not an asphalt strip down the breakwater's paving)
+      const sbn = this.profile.surfByName?.[e.name]; if (sbn) e._surf.fill(sbn);
       if (d.w) e._w = d.w;
       if (d.rw) e._rw = true;
       if (d.cf) e._cf = true;   // (an old-growth hero area's singletrack: tools/cny_forest.py — drawn narrow, on the area's own floor)

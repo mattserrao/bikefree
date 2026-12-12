@@ -21,7 +21,7 @@ export const roadLook = {
     ROAD_LOOK.leaves.value = opts.leaves ?? .8;
     ROAD_LOOK.worn.value = opts.worn ?? 0;
     // ([cdb polish, 11 Dec] sat, leafCanopy, hex: Côte des Brumes' neutral asphalt, leaves only under the trees, no visible repeat)
-    ROAD_LOOK.sat.value = opts.sat ?? 1; ROAD_LOOK.leafCanopy.value = opts.leafCanopy ? 1 : 0; ROAD_LOOK.hex.value = opts.hex ? 1 : 0; ROAD_LOOK.patches.value = opts.patches === false ? 0 : 1;
-    return { dispose() { ROAD_LOOK.tone.value.set(1, 1, 1); ROAD_LOOK.leaves.value = 0; ROAD_LOOK.worn.value = 0; ROAD_LOOK.sat.value = 1; ROAD_LOOK.leafCanopy.value = 0; ROAD_LOOK.hex.value = 0; ROAD_LOOK.patches.value = 1; } };
+    ROAD_LOOK.sat.value = opts.sat ?? 1; ROAD_LOOK.leafCanopy.value = opts.leafCanopy ? 1 : 0; ROAD_LOOK.hex.value = opts.hex ? 1 : 0; ROAD_LOOK.patches.value = opts.patches === false ? 0 : 1; ROAD_LOOK.sheen.value = opts.sheen ?? 1; ROAD_LOOK.paved.value = opts.paintPaved === false ? 0 : 1;
+    return { dispose() { ROAD_LOOK.tone.value.set(1, 1, 1); ROAD_LOOK.leaves.value = 0; ROAD_LOOK.worn.value = 0; ROAD_LOOK.sat.value = 1; ROAD_LOOK.leafCanopy.value = 0; ROAD_LOOK.hex.value = 0; ROAD_LOOK.patches.value = 1; ROAD_LOOK.sheen.value = 1; ROAD_LOOK.paved.value = 1; } };
   },
 };

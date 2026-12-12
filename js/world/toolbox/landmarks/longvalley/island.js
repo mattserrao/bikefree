@@ -55,7 +55,7 @@ function steamMaterial(uTime, color, far, uBurst = { value: 0 }) {
         gl_Position = projectionMatrix * mv;
         float d = -mv.z;
         gl_PointSize = aSeed.w * (.5 + 1.6 * t) * (1. + 1.2 * uBurst) * 600. / max(d, 1.);
-        vA = smoothstep(0., .12, t) * (1. - smoothstep(.45, 1., t)) * (1. - smoothstep(uFar * .7, uFar, d));
+        vA = smoothstep(0., .12, t) * (1. - smoothstep(.45, 1., t)) * (1. - smoothstep(uFar * .7, uFar, d)) * smoothstep(5., 22., d);   // ([cdb polish, 11 Dec] review item 38: a puff by the lens faded out — white blobs read as dirt on it)
       }`,
     fragmentShader: `
       uniform sampler2D uMap; uniform vec3 uColor;
@@ -494,7 +494,11 @@ export function islandModels(ctx) {
             S.color('#c9ccce');
             S.beam(V(prev.x, prev.y + 1.1, prev.z), V(x, y + 1.1, z), .05, .05); S.beam(V(prev.x, prev.y + .12, prev.z), V(x, y + .12, z), .05, .05);
             S.beam(V(prev.x, prev.y - .1, prev.z), V(prev.x, prev.y + 1.12, prev.z), .05, .05);
-            S.color(sd > 0 ? '#c8102e' : '#1b2a4a'); S.beam(V(prev.x, prev.y + .6, prev.z), V(x, y + .6, z), .02, .8);
+            // ([cdb polish, 11 Dec] review item 37, "flat pure-red planes": a deeper red panel with the race's white band and a
+            //  dark foot strip, like a printed barrier skirt)
+            S.color(sd > 0 ? '#a8202b' : '#1b2a4a'); S.beam(V(prev.x, prev.y + .6, prev.z), V(x, y + .6, z), .02, .8);
+            S.color('#ecebe6'); S.beam(V(prev.x, prev.y + .72, prev.z), V(x, y + .72, z), .03, .16);
+            S.color('#2a2a2c'); S.beam(V(prev.x, prev.y + .26, prev.z), V(x, y + .26, z), .03, .08);
           }
           prev = { x, y, z };
           // the crowd behind the barrier

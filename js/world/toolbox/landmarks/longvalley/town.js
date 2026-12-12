@@ -511,8 +511,10 @@ export function townModels(ctx) {
         };
         (l.cafe || []).forEach((c, k) => { const q = P(c.p); if (!pieceNear(q.x, q.z, 1.5)) table(q, Math.atan2(D(c.x).x, D(c.x).z) + Math.PI / 2, k); });
         (l.terraces || []).forEach((c, k) => { const q = P(c.p); if (!wallAt(q.x, q.z, .6) && wayD(q.x, q.z, 2) > .6) table(q, Math.atan2(D(c.x).x, D(c.x).z), k); });
-        S.color('#4a4d50');
-        for (const b of l.bollards || []) { const q = P(b); if (pieceNear(q.x, q.z, .3)) continue; const g = H(q.x, q.z); S.cylinder(q.x, g, q.z, .13, .85, 6, .1); S.cylinder(q.x, g + .85, q.z, .1, .12, 6, .02); }
+        // ([cdb polish, 11 Dec] review item 32, "bollards black pills": granite bornes — a squared stone post, a domed top, a
+        //  ring cut under it)
+        for (const b of l.bollards || []) { const q = P(b); if (pieceNear(q.x, q.z, .3)) continue; const g = H(q.x, q.z), tn = hash(b[0] * 977 + b[1] * 331);
+          S.color(tn < .5 ? '#9a958a' : '#8a867d'); S.box(q.x, g - .05, q.z, .3, .78, .3, tn * 3); S.color('#7b776f'); S.box(q.x, g + .62, q.z, .32, .05, .32, tn * 3); S.color(tn < .5 ? '#a39e93' : '#938f86'); S.cylinder(q.x, g + .73, q.z, .16, .1, 8, .04); }
         // people on the square: chatting by the fountain and the stalls, standing in the market
         if (life && l.stalls) for (const [k, st] of l.stalls.entries()) { const q = P(st.p), f = D(st.face); for (const u of [-1.2, 1.3]) life.push({ x: q.x + f.x * 2.4 + f.z * u, z: q.z + f.z * 2.4 - f.x * u, y: H(q.x, q.z), yaw: Math.atan2(-f.x, -f.z), kind: k % 3 ? 'stand' : 'chat' }); }
       });
