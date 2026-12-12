@@ -532,7 +532,7 @@ export function highModels(ctx) {
       const p = along(pts, cum, s), q = along(pts, cum, Math.min(len, s + step));
       const nx = -p.dz, nz = p.dx;
       for (const sd of [-1, 1]) {
-        const w0 = half + .25, w1 = G - .35, wm = (w0 + w1) / 2;
+        const w0 = half + .25, w1 = G - .2, wm = (w0 + w1) / 2;   // ([cdb polish, bridges review item 9] the walkway on to the girder's inner face: no open slot)
         setTrim(S, 'deck'); const dk0 = S.count;   // (the timber deck: planks laid along the way — the sheet's deck cell, turned to it)
         S.color(TIMBER); S.beam(V(p.x + nx * sd * wm, p.y - .12, p.z + nz * sd * wm), V(q.x + nx * sd * wm, q.y - .12, q.z + nz * sd * wm), w1 - w0, .22);
         deckUV(S, dk0, q.x - p.x, q.z - p.z);
