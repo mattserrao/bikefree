@@ -320,7 +320,7 @@ export function townModels(ctx) {
           const fl = l.flamme, q = P(fl.p), dd = D(fl.dir), nn = { x: -dd.z, z: dd.x }, g = H(q.x, q.z), hh = fl.hw + 1.4;
           S.color('#c8102e');
           // ([cdb polish, 11 Dec] review item 6: its legs run down to the ground under the sidewalk too — 1.6 m up in the QC)
-          for (const sd of [-1, 1]) { const x = q.x + nn.x * sd * hh, z = q.z + nn.z * sd * hh, g0 = Math.min(standY(x, z), H(x, z)); S.box(x, g0 - .05, z, .6, g + 7 - g0 + .05, .6, Math.atan2(dd.x, dd.z)); }
+          for (const sd of [-1, 1]) { const x = q.x + nn.x * sd * hh, z = q.z + nn.z * sd * hh, g0 = Math.min(standY(x, z), H(x, z), L.terrainAt?.(x, z) ?? 1e9) - .3; S.box(x, g0 - .05, z, .6, g + 7 - g0 + .05, .6, Math.atan2(dd.x, dd.z)); }
           S.beam(V(q.x - nn.x * hh, g + 7, q.z - nn.z * hh), V(q.x + nn.x * hh, g + 7, q.z + nn.z * hh), .7, .7);
           const a = V(q.x - nn.x * 2.4, g + 6.65, q.z - nn.z * 2.4), b = V(q.x + nn.x * 2.4, g + 6.65, q.z + nn.z * 2.4), m = V(q.x, g + 5.3, q.z);
           S.triangle(a, b, m); S.triangle(b, a, m);
@@ -342,7 +342,7 @@ export function townModels(ctx) {
             let o = 5, q = null;
             for (; o < 11; o += .5) { q = { x: c.x + n.x * sd * o, z: c.z + n.z * sd * o }; if (host.buildingNear?.(q.x, q.z, 0) || wayD(q.x, q.z, 1.6) >= 1.6) break; }
             // ([cdb polish, 11 Dec] review item 6, "cylinders 1.1–1.9 m up" on the Côte and the Remparts: the pole into the ground)
-            if (!host.buildingNear?.(q.x, q.z, 0)) { const g0 = Math.min(standY(q.x, q.z), H(q.x, q.z)); S.color('#5d4a36'); S.cylinder(q.x, g0 - .05, q.z, .07, y0 + 6.9 - g0 + .05, 6, .05); }
+            if (!host.buildingNear?.(q.x, q.z, 0)) { const g0 = Math.min(standY(q.x, q.z), H(q.x, q.z), H(q.x + 1, q.z), H(q.x - 1, q.z), H(q.x, q.z + 1), H(q.x, q.z - 1), L.terrainAt?.(q.x, q.z) ?? 1e9) - .3; S.color('#5d4a36'); S.cylinder(q.x, g0 - .05, q.z, .07, y0 + 6.9 - g0 + .05, 6, .05); }
             ends.push(V(q.x, y0 + 6.7 + (k % 2) * .3, q.z));
           }
           const [A, B] = ends, nF = 18, len = A.distanceTo(B), sag = .8;

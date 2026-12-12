@@ -455,7 +455,7 @@ export function picModels(ctx) {
         for (const sd of [-1, 1]) {
           let o = 5, q = null;
           for (; o < 9; o += .5) { q = { x: c.x + nn.x * sd * o, z: c.z + nn.z * sd * o }; if (host.buildingNear?.(q.x, q.z, 0) || offWay(q.x, q.z, 1.4)) break; }
-          if (!host.buildingNear?.(q.x, q.z, 0)) { const g0 = H(q.x, q.z); S.color('#5d4a36'); S.cylinder(q.x, g0 - .1, q.z, .07, y0 + 6.6 - g0 + .1, 6, .05); }
+          if (!host.buildingNear?.(q.x, q.z, 0)) { const g0 = Math.min(H(q.x, q.z), H(q.x + 1, q.z), H(q.x - 1, q.z), H(q.x, q.z + 1), H(q.x, q.z - 1), L.terrainAt?.(q.x, q.z) ?? 1e9) - .3; S.color('#5d4a36'); S.cylinder(q.x, g0 - .1, q.z, .07, y0 + 6.6 - g0 + .1, 6, .05); }   // ([cdb polish, 11 Dec] review item 6: into the lowest ground round its foot — on a bank's slope it stood 2.5 m up)
           ends.push(V(q.x, y0 + 6.4 + (k % 2) * .3, q.z));
         }
         const [A, B] = ends, nF = 16, len = A.distanceTo(B), sag = .7;

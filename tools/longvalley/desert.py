@@ -48,7 +48,7 @@ RIDGE_Z = 150.0
 COL = (1850.0, 6100.0)      # where the climb crosses it
 # the red mesas: (x, y, half-length, half-width, height, yaw rad (the long axis from east), name) — the rock is
 # js/world/toolbox/landmarks/longvalley/desert.js's (RockBuilder buttes on talus the ground raises)
-MESAS = [(3180.0, 7350.0, 480.0, 150.0, 50.0, 1.45, 'Falaise des Tombeaux'),
+MESAS = [(3180.0, 7350.0, 390.0, 150.0, 50.0, 1.45, 'Falaise des Tombeaux'),   # ([cdb polish, 11 Dec] 480 → 390: its north end had stood over Circuit de l'Oasis (nord) — QC riderClip)
          (3520.0, 8420.0, 290.0, 230.0, 78.0, 0.4, 'Mesa Rouge'),
          (2950.0, 8820.0, 140.0, 110.0, 55.0, 1.0, 'La Table'),
          (2720.0, 6170.0, 170.0, 140.0, 50.0, 0.6, 'Butte du Col')]
