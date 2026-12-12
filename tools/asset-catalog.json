@@ -4,7 +4,7 @@
  "counts": {
   "models": 374,
   "textures": 42,
-  "kits": 238
+  "kits": 239
  },
  "models": [
   {
@@ -8121,6 +8121,17 @@
     "RaceDay"
    ],
    "desc": "Race day: the road as it is when the Tour comes through — closed to traffic and lined with people. Crowds by",
+   "mapOwned": false
+  },
+  {
+   "module": "life/race-riders.js",
+   "folder": "life",
+   "exports": [
+    "RACE_NEAR",
+    "RACE_SHADOWS",
+    "RaceRiders"
+   ],
+   "desc": "A race's field in the 3D world ([features, 12 Dec 2026], owner: \"bots must be cheap (instanced/LOD figures; physics at",
    "mapOwned": false
   },
   {

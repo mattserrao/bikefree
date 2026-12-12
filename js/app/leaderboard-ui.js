@@ -7,7 +7,7 @@
 import { dataStore, monthStart } from '../data/index.js';
 import { fmtSegTime } from '../segments.js';
 import { $, log, profiles, fmtDist, distUnit, escapeHtml } from './core.js';
-import { segmentMaps } from './segments-ui.js';
+import { segmentMaps, currentMenuMap } from './segments-ui.js';
 import { account } from './account-ui.js';
 
 const L = { map: null, seg: null, period: 'all', defs: [], achIds: null };
@@ -93,7 +93,7 @@ async function chooseMap(map) {
 export async function openLeaderboard(map = null) {
   const maps = ((await segmentMaps()) || [{ id: 'longvalley', name: 'Côte des Brumes', segments: 1 }]).filter((m) => m.segments || m.achievements);
   $('lbMap').innerHTML = maps.map((m) => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.name)}</option>`).join('');
-  const pick = map || L.map || maps.find((m) => m.segments)?.id || maps[0]?.id || null;
+  const pick = (maps.some((m) => m.id === map) ? map : null) || L.map || maps.find((m) => m.segments)?.id || maps[0]?.id || null;
   $('lbMap').value = pick || '';
   $('lbTable').innerHTML = $('lbAch').innerHTML = '<p class="muted small">Loading…</p>';
   if (!$('leaderboard').open) $('leaderboard').showModal();
@@ -101,7 +101,8 @@ export async function openLeaderboard(map = null) {
   await renderLeaderboard();
 }
 
-$('lbBtn')?.addEventListener('click', () => { openLeaderboard().catch((err) => { $('lbTable').innerHTML = `<p class="muted small">Could not load the leaderboards (${escapeHtml(err?.message || err)}).</p>`; }); });
+// [features, 12 Dec] (menu review) the leaderboards open on the map the menu has selected, not the list's first (PGH)
+$('lbBtn')?.addEventListener('click', () => { openLeaderboard(currentMenuMap()).catch((err) => { $('lbTable').innerHTML = `<p class="muted small">Could not load the leaderboards (${escapeHtml(err?.message || err)}).</p>`; }); });
 $('lbMap')?.addEventListener('change', async (e) => { await chooseMap(e.target.value); await renderLeaderboard(); });
 $('lbSeg')?.addEventListener('change', (e) => { L.seg = e.target.value; renderLeaderboard(); });
 for (const b of document.querySelectorAll('#leaderboard [data-period]')) b.addEventListener('click', () => { L.period = b.dataset.period; renderLeaderboard(); });

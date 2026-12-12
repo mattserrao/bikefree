@@ -25,9 +25,11 @@ to Supabase at all.
 | Achievement definitions (per map) | `routes/cities/<map>-achievements.json` (`tools/longvalley/achievements.py`) |
 
 Tables: `profiles` (one per auth user, made on sign-up by a trigger), `rides` (ride summaries), `segments`,
-`segment_efforts` (with `splits`, the effort's split times), `achievements`, `user_achievements`. Views:
+`segment_efforts` (with `splits`, the effort's split times), `achievements`, `user_achievements`, `xp_awards` (one per
+saved ride: its XP lines and total, `js/xp.js`; [features, 12 Dec]). Views:
 `segment_leaderboard` (each rider's best real effort per segment, ranked), `segment_leaderboard_month` (the same over
-efforts started this calendar month, UTC) and `user_stats` (totals per rider, overall as `map = 'all'` and per map).
+efforts started this calendar month, UTC), `user_stats` (totals per rider, overall as `map = 'all'` and per map) and
+`user_xp` (each rider's XP total over real rides; the level is worked out from it on the device: `js/xp.js levelFor`).
 Function: `achievement_counts(p_map, p_limit)` (who has unlocked the most achievements on a map: `POST
 /rest/v1/rpc/achievement_counts`). It is a `security definer` function rather than a view because each rider's
 `user_achievements` rows are private to them; it returns only the counts and the public display names. Row-level security: riders
@@ -88,11 +90,12 @@ Signed in, `js/app/account-ui.js` hands the app a synced store (`createSyncedSto
 
 ## A ride's efforts and achievements are provisional
 
-A ride's segment efforts and the achievement progress and unlocks it earns are kept in `js/data/ride-journal.js`
+A ride's segment efforts, the achievement progress and unlocks it earns, and its XP award ([features, 12 Dec]) are kept in `js/data/ride-journal.js`
 (localStorage `bikefree.data.v1.pending`, tagged with the ride's id) and only written to the data layer (and so queued
 for Supabase) when the ride is saved. A discarded ride's are dropped. A ride left neither saved nor discarded goes the way
 the app's crash recovery takes it at the next start: saved with the recovered ride, or dropped. So nothing from a
-discarded ride ever reaches the leaderboards.
+discarded ride ever reaches the leaderboards, and a discarded ride earns no XP (the award is written with `saveXpAward`,
+id `xp-<ride id>`, when the ride is saved; the same id again replaces it, so a retried commit counts once).
 
 ## Leaderboard screen
 

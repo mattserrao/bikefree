@@ -139,6 +139,7 @@
         <canvas id="pvChart" class="pv-chart"></canvas>
         <div class="pv-hint" id="pvHint" hidden></div>
         <ul class="pv-segs" id="pvSegs" aria-label="Timed segments on this route" hidden></ul>
+        <div class="xp-line" id="xpLine" hidden></div>
         <details class="ride-opts" id="rideOpts">
         <summary><b>Ride options</b><span class="ro-sum" id="rideOptsSum"></span></summary>
         <div class="ro-body">
@@ -176,6 +177,31 @@
             <button type="button" data-w="0" class="on">Off</button><button type="button" data-w="75">75</button><button type="button" data-w="100">100</button><button type="button" data-w="125">125</button><button type="button" data-w="150">150</button><button type="button" data-w="175">175</button><button type="button" data-w="200">200 W</button>
           </div>
         </div>
+        <!-- [features, 12 Dec] a race against bot riders (js/app/race-ui.js): field size, teams or free-for-all, difficulty -->
+        <div class="race-opt" id="raceOpt" title="Race a field of bot riders to the ride&#39;s finish line">
+          <span class="pacer-label">Race</span>
+          <div class="seg tight" id="raceSeg" role="group" aria-label="Race">
+            <button type="button" data-race="0" class="on">Off</button><button type="button" data-race="1">Race bots</button>
+          </div>
+          <div class="race-ctl" id="raceCtl" hidden>
+            <label class="race-size">Riders <input type="range" id="raceSize" min="5" max="40" step="1" value="20" aria-label="Riders in the race (you included)"><output id="raceSizeOut">20</output></label>
+            <div class="seg tight" id="raceModeSeg" role="group" aria-label="Race kind">
+              <button type="button" data-mode="ffa" class="on">Free-for-all</button><button type="button" data-mode="teams">Teams</button>
+            </div>
+            <div class="seg tight" id="raceDiffSeg" role="group" aria-label="Difficulty">
+              <button type="button" data-diff="easy">Easy</button><button type="button" data-diff="medium" class="on">Medium</button><button type="button" data-diff="hard">Hard</button>
+            </div>
+            <small class="race-note" id="raceNote"></small>
+          </div>
+        </div>
+        </div>
+        </details>
+        <!-- [features, 12 Dec] the selected map's achievements (js/app/segments-ui.js renderAchFold), closed by default -->
+        <details class="ride-opts ach-fold" id="achFold" hidden>
+        <summary><b>Achievements</b><span class="ach-count" id="achFoldCount"></span><span class="ro-sum" id="achFoldSum"></span></summary>
+        <div class="ro-body">
+          <div class="ach-grid" id="achFoldList"></div>
+          <button type="button" class="link" id="achFoldAll">Every map and your segment bests…</button>
         </div>
         </details>
         <p class="pv-desc" id="pvDesc"></p>
@@ -208,6 +234,7 @@
         <div class="pill warn" id="hAlert" hidden></div>
         <div class="hud-title" id="hTitle"></div>
         <div class="pill pacer" id="hPacer" hidden><i class="chk"></i><span id="hPacerT">Pacer</span></div>
+        <div class="pill draft" id="hDraft" hidden><span>Drafting</span><b id="hDraftV"></b></div>
         <div class="pill big" id="hState">Pedal to start</div>
         <div class="glass turn-prompt" id="hTurn" hidden></div>
         <div class="glass kom-banner" id="hKom" aria-hidden="true" hidden></div>
@@ -223,6 +250,8 @@
             <div class="tr-row" id="hRow3Box"><small id="hRow3L">to go</small><b id="hRow3">—</b></div>
           </div>
         </div>
+        <!-- [features, 12 Dec] the race: your place, the gaps, the riders round you (js/app/race-ui.js) -->
+        <div class="glass hud-race" id="hRace" hidden></div>
         <div class="hud-buttons">
           <button id="shotBtn" class="hud-btn" title="Screenshot (▼ on a route · C)" aria-label="Screenshot"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
           <button id="pauseBtn" class="hud-btn" title="Pause (A button / Space)" aria-label="Pause"><svg class="ic" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
@@ -554,7 +583,10 @@
     <form method="dialog">
       <h2 id="sumTitle">Ride summary</h2>
       <div class="sum-sub" id="sumSub"></div>
+      <!-- [features, 12 Dec] the race's placings at the top (js/app/race-ui.js), the ride's XP (js/app/xp-ui.js) under the stats -->
+      <div class="sum-laps sum-race" id="sumRace" hidden></div>
       <div class="sum-grid" id="sumGrid"></div>
+      <div class="sum-xp" id="sumXp"></div>
       <div class="sum-laps" id="sumLaps"></div>
       <div class="sum-laps sum-segs" id="sumSegs" hidden></div>
       <div class="ftp-result" id="sumFtp" hidden></div>

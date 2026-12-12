@@ -6,10 +6,11 @@
 //   bikefree.data.v1.rides.<userId>                  [summary…] oldest first, the newest MAX_RIDES kept
 //   bikefree.data.v1.profiles                        { <id>: { id, name } }
 //   bikefree.data.v1.achievementUsers                ["<userId>"…] (the achievement counts' index)
+//   bikefree.data.v1.xp.<userId>                     [award…] ([features, 12 Dec] js/xp.js: one per saved ride, by id)
 //   bikefree.data.v1.pending / .queue                a ride's provisional records (js/data/ride-journal.js), the sync
 //                                                    queue to Supabase (js/data/sync-queue.js)
 // Segment definitions come from the map's file (routes/cities/<map>-segments.json), fetched once per map.
-import { normEffort, fastest, assertContract, monthStart } from './contract.js';
+import { normEffort, normXpAward, fastest, assertContract, monthStart } from './contract.js';
 
 const P = 'bikefree.data.v1.';
 export const MAX_EFFORTS = 200;   // per rider and segment
@@ -150,6 +151,20 @@ export function createLocalAdapter({ storage = null, loadSegments = fetchSegment
         out.rides++; out.distanceM += r.distanceM || 0; out.timeS += r.timerS || 0; out.ascentM += r.ascentM || 0;
       }
       return out;
+    },
+
+    // [features, 12 Dec] XP: a saved ride's award (the same id again replaces it: a retried commit counts once)
+    async saveXpAward(award) {
+      const a = normXpAward(award, now());
+      const list = read(`xp.${a.userId}`, []).filter((x) => x.id !== a.id);
+      list.push(a);
+      write(`xp.${a.userId}`, list.length > MAX_RIDES ? list.slice(list.length - MAX_RIDES) : list);
+      return a;
+    },
+
+    async getXp(userId) {
+      const list = read(`xp.${userId}`, []).filter((a) => !a.demo);
+      return { xp: list.reduce((t, a) => t + (a.xp || 0), 0), awards: list.length };
     },
 
     async saveProfile(profile) {

@@ -5,7 +5,10 @@
 // unfinished ride at the next start (js/app/summary.js checkRecovery): saved with it, or dropped with it.
 //
 // Kept in localStorage (one key, a few kB a ride) so a reload doesn't lose them:
-//   bikefree.data.v1.pending   { <rideId>: { userId, efforts: [effort…], ach: { <achievementId>: { progress, base, unlockedAt } } } }
+//   bikefree.data.v1.pending   { <rideId>: { userId, efforts: [effort…], ach: { <achievementId>: { progress, base, unlockedAt } },
+//                                            xp?: { xp, items, map, demo } } }
+// [features, 12 Dec] `xp`: the ride's XP award so far (js/xp.js rideAward, kept up to date by js/app/xp-ui.js), written
+// with saveXpAward (id 'xp-<rideId>') when the ride is saved — a discarded ride earns nothing.
 // `base`: the achievement's progress when the ride first changed it — the commit merges the ride's gain into whatever is
 // saved by then (mergeProgress), so a distance total isn't overwritten by an older copy.
 import { memoryStorage } from './local-adapter.js';
@@ -72,6 +75,13 @@ export function createRideJournal({ storage = null, now = () => Date.now() } = {
       save(all);
     },
 
+    /** [features, 12 Dec] The ride's XP award so far ({ xp, items, map?, demo? }: js/xp.js rideAward), replacing the last. */
+    setXp(rideId, userId, award) {
+      const all = load(), e = entry(all, rideId, userId);
+      e.xp = { xp: Math.round(award?.xp || 0), items: award?.items || [], map: award?.map ?? null, demo: !!award?.demo };
+      save(all);
+    },
+
     /** Drop a ride's provisional records (a discarded ride). */
     rollback(rideId) {
       const all = load();
@@ -86,9 +96,9 @@ export function createRideJournal({ storage = null, now = () => Date.now() } = {
      */
     async commit(rideId, store) {
       const id = String(rideId), e = load()[id];
-      if (!e) return { efforts: 0, achievements: 0 };
+      if (!e) return { efforts: 0, achievements: 0, xp: 0 };
       let efforts = 0, achievements = 0;
-      const drop = (fn) => { const all = load(); if (all[id]) { fn(all[id]); if (!all[id].efforts.length && !Object.keys(all[id].ach).length) delete all[id]; save(all); } };
+      const drop = (fn) => { const all = load(); if (all[id]) { fn(all[id]); if (!all[id].efforts.length && !Object.keys(all[id].ach).length && !all[id].xp) delete all[id]; save(all); } };
       for (const ef of [...e.efforts]) {
         await store.saveEffort(ef);
         efforts++;
@@ -101,7 +111,13 @@ export function createRideJournal({ storage = null, now = () => Date.now() } = {
         achievements++;
         drop((x) => { delete x.ach[achId]; });
       }
-      return { efforts, achievements };
+      let xp = 0;
+      if (e.xp && typeof store.saveXpAward === 'function') {   // [features, 12 Dec]
+        await store.saveXpAward({ id: `xp-${id}`, userId: e.userId, rideId: Number.isFinite(+rideId) ? +rideId : rideId, ...e.xp, at: now() });
+        xp = e.xp.xp;
+        drop((x) => { delete x.xp; });
+      }
+      return { efforts, achievements, xp };
     },
 
     /**

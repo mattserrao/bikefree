@@ -39,7 +39,7 @@ test('saved: committed to the store (the same effort id), progress merged, unloc
   j.setProgress(222, 'u', 'a-total', { m: 1000 }, { m: 600 });
   j.setProgress(222, 'u', 'a-visit', { visited: ['p1'] }, null);
   j.unlock(222, 'u', 'a-visit', 7000);
-  assert.deepEqual(await j.commit(222, db), { efforts: 1, achievements: 2 });
+  assert.deepEqual(await j.commit(222, db), { efforts: 1, achievements: 2, xp: 0 });   // ([features, 12 Dec] and the ride's XP: none here)
   assert.deepEqual(j.rides(), []);
   const best = await db.getBest('u', 's');
   assert.equal(best.id, e.id); assert.deepEqual(best.splits, [100, 200]); assert.equal(best.rideId, 222);

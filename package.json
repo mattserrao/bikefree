@@ -46,6 +46,7 @@
     "longvalley:emptiness": "python3 tools/longvalley/qc_emptiness.py",
     "qc:emptiness": "python3 tools/qc_emptiness.py",
     "check:segments": "node tools/segments_app_check.mjs",
+    "check:race": "node tools/race_app_check.mjs",
     "qc:surfaces": "python3 tools/qc_surfaces.py",
     "outwest:country": "${BLENDER_PY:-blender --background --python} tools/blender/outwest/country.py && python3 tools/outwest/country.py && python3 tools/outwest/landforms.py && python3 tools/qc_emptiness.py --map outwest",
     "longvalley:build:noblender": "python3 tools/longvalley/world.py && node tools/build_map.mjs longvalley --offline",
@@ -65,5 +66,5 @@
     "us-atlas": "^3.0.1",
     "world-atlas": "^2.0.2"
   },
-  "version": "0.23.4"
+  "version": "0.24.0"
 }

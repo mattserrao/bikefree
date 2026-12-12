@@ -130,6 +130,24 @@ create table if not exists public.user_achievements (
 create index if not exists user_achievements_unlocked on public.user_achievements (user_id, unlocked_at desc);
 
 -- ---------------------------------------------------------------------------------------------------------------------
+-- [features, 12 Dec 2026] XP: one award per saved ride (js/xp.js rideAward: its lines and total). The level is worked
+-- out from the total on the device (js/xp.js levelFor); a discarded ride never gets a row.
+create table if not exists public.xp_awards (
+  id              uuid primary key default gen_random_uuid(),
+  user_id         uuid not null default auth.uid() references public.profiles (id) on delete cascade,
+  client_id       text not null,                    -- the device's id for the award ('xp-<ride id>'): idempotent sync
+  ride_client_id  text,
+  xp              integer not null check (xp >= 0),
+  items           jsonb not null default '[]',      -- [{ kind, label, xp }]: distance, finish, segment, achievement, race
+  map             text,
+  awarded_at      timestamptz not null default now(),
+  demo            boolean not null default false,
+  created_at      timestamptz not null default now(),
+  unique (user_id, client_id)
+);
+create index if not exists xp_awards_user on public.xp_awards (user_id, awarded_at desc);
+
+-- ---------------------------------------------------------------------------------------------------------------------
 -- Views (security_invoker: the reader's own row-level security applies)
 
 -- Each rider's best real effort on each segment, ranked
@@ -186,6 +204,13 @@ select user_id, case when grouping(map) = 1 then 'all' else coalesce(map, '') en
 from public.rides
 group by grouping sets ((user_id), (user_id, map));
 
+-- [features, 12 Dec] each rider's XP total (real rides only)
+create or replace view public.user_xp with (security_invoker = true) as
+select user_id, sum(xp)::bigint as xp, count(*)::bigint as awards
+from public.xp_awards
+where not demo
+group by user_id;
+
 -- ---------------------------------------------------------------------------------------------------------------------
 -- Row-level security
 alter table public.profiles enable row level security;
@@ -194,6 +219,7 @@ alter table public.segments enable row level security;
 alter table public.segment_efforts enable row level security;
 alter table public.achievements enable row level security;
 alter table public.user_achievements enable row level security;
+alter table public.xp_awards enable row level security;
 
 drop policy if exists "profiles: everyone reads" on public.profiles;
 create policy "profiles: everyone reads" on public.profiles for select using (true);
@@ -228,9 +254,15 @@ drop policy if exists "user achievements: own" on public.user_achievements;
 create policy "user achievements: own" on public.user_achievements for all to authenticated
   using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
 
+drop policy if exists "xp: own" on public.xp_awards;
+create policy "xp: own" on public.xp_awards for all to authenticated
+  using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
+
 -- the API roles: reads for everyone on the public tables and views, writes for signed-in riders (RLS decides which rows)
 grant select on public.profiles, public.segments, public.segment_efforts, public.achievements, public.segment_leaderboard, public.segment_leaderboard_month to anon, authenticated;
 grant select, insert, update on public.profiles to authenticated;
 grant select, insert, update, delete on public.rides, public.user_achievements to authenticated;
 grant insert, delete on public.segment_efforts to authenticated;
 grant select on public.user_stats to authenticated;
+grant select, insert, update on public.xp_awards to authenticated;   -- [features, 12 Dec]
+grant select on public.user_xp to authenticated;

@@ -12,7 +12,7 @@ import { selectedPlace } from './place-map.js';   // [place map]
 import { placeHero, routeHero } from './place-hero.js';   // [menu-map]
 import { previewRoute, loadRouteItem } from './route-loading.js';
 import { previewWorkout, workoutStats } from './workouts-ui.js';
-import { segmentsOnRoute, segmentBands, bestOf } from './segments-ui.js';   // [menu review] the route's timed segments
+import { segmentsOnRoute, segmentBands, bestOf, renderAchFold, mapOf } from './segments-ui.js';   // [menu review] the route's timed segments
 
 // ---------- Preview panel (right column) ----------
 let pvLayout = null;   // the preview profile's layout (the route selector's drag reads it)
@@ -119,7 +119,14 @@ function renderPreview() {
     const line = scene && routeOutline(scene);
     if (line) drawTrace(map, line, 0);
   }
+  renderAchFold(menuMapId());
   renderStart();
+}
+/** [features, 12 Dec] The map the menu is on (its Achievements fold, the leaderboards): the previewed route's, else the picked place's. */
+function menuMapId() {
+  if (chosen === 'route' && previewRoute) { const m = mapOf(previewRoute); if (m) return m; }
+  const g = /^builtin-graph-(.+)$/.exec(selectedPlace()?.key || '');
+  return g ? g[1] : null;
 }
 
 // ---------- Route pictures (PLAN 6.8): start, highlight, a climb — pre-rendered (tools/build_previews.mjs) ----------

@@ -24,9 +24,13 @@ import './app/bug-finder.js';
 import './app/segments-ui.js';   // [11 Dec] timed segments (KOMs, sprints) and achievements
 import './app/account-ui.js';    // [11 Dec] the online account (inert without a Supabase project: docs/supabase.md)
 import './app/leaderboard-ui.js';   // [11 Dec] leaderboards (per segment, this month, achievements)
+import { renderRaceChoice, currentRace } from './app/race-ui.js';   // [features, 12 Dec] races against bot riders
+import { refreshXp } from './app/xp-ui.js';   // [features, 12 Dec] XP and levels
 
 // ---------- Boot ----------
 renderPacerChoice();
+renderRaceChoice();
+refreshXp();
 applyHudPrefs();
 renderProfile();
 session.autoStart = false;
@@ -41,4 +45,4 @@ listShown.catch((err) => log('app', `Could not show the routes: ${err?.message |
 log('app', 'Ready. Close Zwift, Zwift Companion and the Wahoo app, then connect your devices.');
 
 // For debugging in the browser console.
-window.bikefree = { pacer, session, trainer, ride, hrStrap, store, profiles, get world() { return world; }, get ftpRun() { return ftpRun; }, get plan() { return plan; } };
+window.bikefree = { pacer, session, trainer, ride, hrStrap, store, profiles, get world() { return world; }, get race() { return currentRace(); }, get ftpRun() { return ftpRun; }, get plan() { return plan; } };

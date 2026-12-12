@@ -260,7 +260,7 @@ function riderArrow(ctx, x, y, ang, fill) {
   ctx.restore();
 }
 
-export function drawMinimap(canvas, route, pos, { mode = 'course', pacerPos = null, spanM = SPAN_M, now = null } = {}) {
+export function drawMinimap(canvas, route, pos, { mode = 'course', pacerPos = null, others = null, spanM = SPAN_M, now = null } = {}) {
   const { ctx, w, h } = setup(canvas);
   if (!route || !route.lat?.length) return;
   const m = mapPoints(route), L = m.L, n = L.x.length;
@@ -299,6 +299,11 @@ export function drawMinimap(canvas, route, pos, { mode = 'course', pacerPos = nu
   mark(0, ink);
   if (turn && route.mirrored) mark(turn, tok('--hud-muted', '#a8a69d'));
 
+  // [features, 12 Dec] a race's field: a small dot each, in its kit's colour
+  if (others?.length) {
+    ctx.strokeStyle = '#1d1d1c'; ctx.lineWidth = 1;
+    for (const o of others) { const [x, y] = P(idx(o.pos)); ctx.fillStyle = o.color || '#ddd'; ctx.beginPath(); ctx.arc(x, y, 3, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+  }
   // Pacer: a yellow dot
   if (pacerPos != null) {
     const [x, y] = P(idx(pacerPos));
@@ -347,7 +352,7 @@ function pathPoints(ride, r, kx, ky) {
  * the rider's arrow and the pacer. mode 'follow' shows about `spanM` across, following the rider a little
  * behind centre (js/minimap-view.js); 'course' fits the whole network. Only the chunks in view are drawn.
  */
-export function drawNetworkMinimap(canvas, ride, p, { mode = 'course', pacerPos = null, spanM = SPAN_M, up = null, aheadTo = null, now = null } = {}) {
+export function drawNetworkMinimap(canvas, ride, p, { mode = 'course', pacerPos = null, others = null, spanM = SPAN_M, up = null, aheadTo = null, now = null } = {}) {
   const { ctx, w, h } = setup(canvas);
   const r = ride.route, N = netPoints(ride.edgeLines()), { kx, ky } = N;
   const R = pathPoints(ride, r, kx, ky), n = R.x.length;
@@ -388,6 +393,11 @@ export function drawNetworkMinimap(canvas, ride, p, { mode = 'course', pacerPos 
     const x = X(up.node.lon), y = Y(up.node.lat);
     ctx.fillStyle = ink; ctx.strokeStyle = bg; ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.arc(x, y, 4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  }
+  // [features, 12 Dec] a race's field (path metres): a small dot each, in its kit's colour
+  if (others?.length) {
+    ctx.strokeStyle = '#1d1d1c'; ctx.lineWidth = 1;
+    for (const o of others) { const j = Math.max(0, Math.min(n - 1, Math.round(o.pos / 10))); const [x, y] = toPx(v, R.x[j], R.y[j]); ctx.fillStyle = o.color || '#ddd'; ctx.beginPath(); ctx.arc(x, y, 3, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
   }
   // pacer (a path metre, or {lat, lon}: where it is on its own way)
   if (pacerPos != null) {
