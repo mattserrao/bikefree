@@ -1022,13 +1022,13 @@
   "roadLook": {
    "paint": true,
    "tone": [
-    1.05,
-    1.01,
-    0.95
+    1.08,
+    1.02,
+    0.93
    ],
    "leaves": 0.15,
    "leafCanopy": true,
-   "sat": 0.4,
+   "sat": 0.25,
    "hex": true,
    "patches": false,
    "sheen": 0.35,

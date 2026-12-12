@@ -447,12 +447,20 @@ export function dress(d, it, R, L, res) {
       } else for (const a of [-len / 2, len / 2]) d.box(f, a - .04, a + .04, -.04, .04, g - .1, g + 1.85);
       d.box(f, -len / 2, len / 2, -.01, .01, g + 1.78, g + 1.8);
       const cl = ['#e8e4dc', '#c0392b', '#3a6ea5', '#f1c40f', '#8e9aa6', '#e8a0b4'];
-      for (let k = 0; k < 4; k++) {
-        const a = -len / 2 + .4 + k * (len - .8) / 3.5, w = .45 + (k % 2) * .25, h = .5 + (k % 3) * .15;
-        set(S.CLOTH, cl[(Math.floor(it.tone * 6) + k) % 6]);   // ([11 Dec] cloth: v 1 at the hem, swinging in the wind; 0 on the line)
-        const P = [[a, 0, 1.78 - h], [a + w, 0, 1.78 - h], [a + w, 0, 1.78], [a, 0, 1.78]].map(([aa, bb, y]) => [f.cx + f.ux * aa + f.vx * bb, g + y, f.cz + f.uz * aa + f.vz * bb]);
-        const UV = [[0, 1], [1, 1], [1, 0], [0, 0]];
+      // ([cdb polish, 11 Dec] review item 36, "laundry reads as blank rectangles": shapes — a sheet with a striped hem, a
+      //  shirt with its sleeves, a pair of trousers, a towel — each piece a quad or three, both faces)
+      const cloth = (a0, a1, y0, y1, H) => {   // (y: down from the line; v: 0 on the line, 1 at the piece's hem)
+        const P = [[a0, 1.78 - y1], [a1, 1.78 - y1], [a1, 1.78 - y0], [a0, 1.78 - y0]].map(([aa, y]) => [f.cx + f.ux * aa, g + y, f.cz + f.uz * aa]);
+        const UV = [[0, y1 / H], [1, y1 / H], [1, y0 / H], [0, y0 / H]];
         d.poly(P, UV); d.poly(P.slice().reverse(), UV.slice().reverse());
+      };
+      for (let k = 0; k < 4; k++) {
+        const a = -len / 2 + .4 + k * (len - .8) / 3.5, kind = (Math.floor(it.tone * 7) + k) % 4, c0 = cl[(Math.floor(it.tone * 6) + k) % 6], c1 = cl[(Math.floor(it.tone * 6) + k + 3) % 6];
+        set(S.CLOTH, c0);   // ([11 Dec] cloth: v 1 at the hem, swinging in the wind; 0 on the line)
+        if (kind === 0) { const w = .7, h = .72; cloth(a, a + w, 0, h - .1, h); set(S.CLOTH, c1); cloth(a, a + w, h - .1, h, h); }   // a sheet, a band at its hem
+        else if (kind === 1) { const w = .42, h = .6; cloth(a, a + w, 0, h, h); cloth(a - .16, a, 0, .2, h); cloth(a + w, a + w + .16, 0, .2, h); }   // a shirt: body and sleeves
+        else if (kind === 2) { const h = .78; cloth(a, a + .38, 0, .14, h); cloth(a, a + .17, .14, h, h); cloth(a + .21, a + .38, .14, h, h); }   // trousers: waist and legs
+        else { const h = .45; cloth(a, a + .36, 0, h, h); set(S.CLOTH, c1); cloth(a, a + .36, .3, .36, h); }   // a towel with a stripe
       }
       break;
     }
