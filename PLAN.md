@@ -1959,6 +1959,31 @@ moderate grades; a slow day cycle. Built on the building-blocks branch.
 - [ ] Look on a real GPU and a phone (High's post, the shadows, phone memory).
 - [ ] Later: mile posts by the road, cyclists and walkers (graph-life needs a road graph), villages in the farmland.
 
+### Côte des Brumes · polish review — branch `cdb-polish-test` (v0.23.2) *(user, 11 Dec 2026: "work through the whole Côte des Brumes polish review" — Project doc claude/cote-des-brumes-polish-review-2026-12-11.md; answers: the whole report; a Breton set in place of the upstate leftovers, this map only; leaves only under the trees, fewer, late-summer green-gold; every name French (display names only, ids kept); asphalt a neutral grey-charcoal with no visible crack repeat; the Strava task with its two tests, the activity name and an optional ride picture; no check-ins)*
+- [x] **Broken (A):**
+  - 1 dunes: the sands option's slope from the mesh's smooth normal (graph-ground.js `vDsN`), not each 24 m triangle's — no flat facets or streaks
+  - 2 Port-Lanterne's black squares: not reproduced in the re-shoots (north and south along the quay); the cobra heads there are post lanterns now
+  - 3 foliage sheets: `profile.trees.roadClear` — trunks ≥ 6 m off the edge (8 m a conifer), no crown (a conifer's 1.3 × skirt) over it
+  - 4 the oasis plain's "paving": the reg's pebbles round and scattered, not a grid of 16 cm squares
+  - 5 the Falaise des Tombeaux shortened (desert.py 480 → 390 m, heroes json aspect 3.2 → 2.6): clear of Circuit de l'Oasis; the segment gantries stand 25 m back from a junction (the Pic's summit finish had its legs in Boucle du Pic (ouest))
+  - 6 floating: Kerbrume's bunting poles, the flamme's legs and the Pic's bunting poles run down to the lowest ground round their feet — 0 in the QC
+  - 7 the 1.5 m edge step: a house's dressing (woodpile) on Route de la Brume's edge — `style.dressRoadGap` 2.6 m on the map's own styles
+  - 8 leaves: atmosphere `leafCover` (falling leaves only with ≥ 1 crown within 20 m at the camera's height — none over the sea, snow, sand, in a tunnel or a bare street), `leafTones: 'late-summer'`, half as many; the road's edge leaves only under the canopy map (`roadLook.leafCanopy`)
+  - 9 glare: `roadLook.sheen` .35; 10 the sun's disc near white with a soft edge (sky-dome.js, every map: the green ring was a warm colour × 30 clipping red first); 11 the dark rectangles were the worn asphalt's cut-in patches: `roadLook.patches: false`
+  - [ ] 12 stair-stepped eave shadows and the speckled snow/sand shoulder band: not done (shadow-map resolution — budget)
+- [x] **The Breton set (B, items 13–19):** `profile.kit: 'breton'` (map-profile.js) — the bocage's hedge banks, dry-stone walls and granite gate posts in the default look too, no board or wire fences; no utility poles (`noPoles: '^'`); post lanterns, not cobra heads; homesteads with gravel cours, no mailboxes, parked cars or American yard props, granite sheds under slate, none on the moor; the map's styles without board storeys, porches or garages (granite and lime-wash, slate); real round bales; a broadleaf tree mix below the Pic's alpine woods (`profile.treeMix`); the lawn blades off the moor, the tufts and verge a drier green, the ditches a duller one
+- [x] **Surfaces (B):** 20 asphalt `roadLook.sat` .25 and a warm tone, the PBR asphalt hex-tiled on every level (`roadLook.hex`); 23 the drier greens; 25 no shader paint on gravel or dirt (every map) nor on the cobbles (`roadLook.paintPaved: false`); 26 no dark stripe on the desert tracks; 27 the Môle in setts (`profile.surfByName`)
+  - [ ] 21 sidewalks, 22 stretched parapet textures, 24 the hillside blotches: not done
+- [x] **Towns and life (B):** 32 granite bornes for bollards; 36 laundry in shapes (houses' lines and Kerbrume's across the lanes); 37 printed barriers on Braise; 38 no steam puffs by the lens
+  - [ ] 28–31, 33–35 (facades, shop windows, house bases, the fallen blocks, empty streets, the crowd's poses): not done
+- [x] **Sky (C):** 39 clouds .6; [ ] 40–43 (horizon line, Braise from the causeway, the tunnel, the Pic's snow): not done
+- [ ] **Trees and plants (C) 44–47:** not done (beyond the conifers off the road)
+- [x] **Names (C):** 48 French display names (Chemin de Halage, Route du Phare, Port-Lanterne, Boucle de la Vallée, Côte et Canal, Le Mur et le Ciel, Tours du Cap, Sprint / Classique de Kerbrume, the menu's groups); ids, presets' ids and segment ids unchanged; 49 junctions by place (`tools/longvalley/place_names.mjs`, a build step; tools/city/longvalley.json `junctionPlaces`); 50 labels for Kerbrume, the Pic, Landes, Île de Braise, Les Dunes (`painted`: not lettered again over the picture that paints them); 51 a fictional map's own attribution and provenance sources; 52 every preset already carries its description (`note`) — renamed in place
+- [x] **Budgets (C):** Côte de la Ville-Close 2.43 M triangles (was 2.54 M), 300 calls; heap 740 MB there (target 600; was 680–730)
+- [x] **Strava:** `test/cdb-strava.test.mjs` — the box ≥ 50 km from every real coast (≈ 77 km: Cabo de Ajo) with every way and junction inside it; a ride recorded on the map writes its positions in the box and sub_sport virtual; the .fit's sport message names the activity "Côte des Brumes · <route>" (the file name's accents folded); the summary offers the ride's line on the map picture as a JPEG (js/ride-map.js)
+- [ ] Ride it on the Mac (owner); the remaining (C) items
+
+
 ## Running it
 
 Web Bluetooth needs Chrome and either `localhost` or HTTPS.
