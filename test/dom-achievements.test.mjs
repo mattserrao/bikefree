@@ -23,7 +23,12 @@ test('the Achievements panel: Long Valley\'s achievements, locked, with their pr
   const index = JSON.parse(readFileSync(new URL('../routes/cities/segment-maps.json', import.meta.url), 'utf8'));
   await page.until(() => list.querySelectorAll('.ach-map').length === index.maps.length, 8000, 'every map listed');
   const heads = [...list.querySelectorAll('.ach-map')];
-  assert.deepEqual(heads.map((h) => h.textContent.replace(/\s*\d+ \/ \d+$/, '').trim()), index.maps.map((m) => m.name));
+  // ([features, 12 Dec] the map the menu is on first — CNY here, the only city listed — then the rest in order)
+  const here = $('achFold').dataset.map;
+  assert.equal(here, 'cny');
+  const order = [index.maps.find((m) => m.id === here), ...index.maps.filter((m) => m.id !== here)];
+  assert.deepEqual(heads.map((h) => h.textContent.replace(/\s*\d+ \/ \d+$/, '').trim()), order.map((m) => m.name));
+  assert.ok(heads[0].classList.contains('here'));
   const lv = heads.find((h) => /^Côte des Brumes/.test(h.textContent));
   assert.match(lv.textContent, /Côte des Brumes\s*0 \/ \d+/);
   assert.equal(list.querySelectorAll('.ach.on').length, 0);
@@ -38,6 +43,21 @@ test('the Achievements panel: Long Valley\'s achievements, locked, with their pr
   assert.match(alpe.nextElementSibling.textContent, /Les 21 Virages[\s\S]*0 \/ 21/);
   assert.match(alpe.nextElementSibling.nextElementSibling.textContent, /Col du Noyer/);
   assert.deepEqual(page.errors.map(String), []);
+});
+
+test('[features] the menu\'s Achievements fold: closed, the selected map\'s achievements and "n of m"; the button opens every map', async () => {
+  $('achievements').close();
+  const fold = $('achFold');
+  await page.until(() => !fold.hidden && $('achFoldList').children.length, 8000, 'the fold filled');
+  assert.equal(fold.open, false, 'closed by default');
+  const doc = JSON.parse(readFileSync(new URL('../routes/cities/cny-achievements.json', import.meta.url), 'utf8'));
+  assert.equal($('achFoldList').querySelectorAll('.ach').length, doc.achievements.length);
+  assert.equal($('achFoldCount').textContent, `· 0 of ${doc.achievements.length}`);
+  assert.equal($('achFoldSum').textContent, 'CNY');
+  $('achFoldAll').click();
+  assert.equal($('achievements').open, true);
+  await page.until(() => $('achList').querySelector('.ach-map.here'), 8000, 'the panel open on CNY');
+  assert.match($('achList').querySelector('.ach-map').textContent, /^CNY/);
 });
 
 test('no online account set up: the account box says so, and the leaderboards show only your own times (no request to Supabase)', async () => {

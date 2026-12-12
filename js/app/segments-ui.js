@@ -411,6 +411,7 @@ export async function segmentsRideEnded(ride, { outcome = ride ? 'saved' : 'disc
   } else if (rideId != null && outcome === 'discarded') rideJournal.rollback(rideId);
   // (the achievements' state again from what's saved: a discarded ride's unlocks and progress gone)
   S.map = null; S.achUser = null; S.ach = null; S.tracker = null; S.markers = null;
+  renderAchFold();   // [features, 12 Dec] (the menu's fold: what the ride unlocked, or nothing after a discard)
   if (!ride) return;
   const s = ride.summary || {};
   if (profiles.active) dataStore().saveProfile({ id: profiles.active.id, name: profiles.active.name || '' }).catch(() => {});   // (the leaderboards' names)
@@ -433,24 +434,40 @@ export async function settleUnfinishedRides(keep = null) {
 }
 
 // ---------- The Achievements panel (menu) ----------
+// [features, 12 Dec] (menu review: "Achievements panel opens on PGH, not the map you're on") the map the menu has selected
+// comes first in the panel, and the menu has its own closed fold with that map's achievements (renderAchFold).
+let menuMap = null;   // the map the menu's preview is on (renderAchFold), or null
+/** The map the menu has selected (the leaderboards open on it), or null. */
+export const currentMenuMap = () => menuMap;
+/** One map's achievements as the panel's and the fold's cards: { html, got, total }. */
+function achCards(doc, defs, state) {
+  const t = new AchievementTracker(doc, { state, segments: defs });
+  const items = t.defs.map((a) => ({ a, st: t.status(a), at: t.state.get(a.id)?.unlockedAt }))
+    .sort((x, y) => (y.st.unlocked - x.st.unlocked) || (y.st.done / (y.st.total || 1) - x.st.done / (x.st.total || 1)));
+  const got = items.filter((x) => x.st.unlocked).length;
+  const html = items.map(({ a, st, at }) => {
+    const prog = a.criteria.type === 'distance' ? `${fmtDist(st.done, 0)} / ${fmtDist(st.total, 0)} ${distUnit()}` : `${st.done} / ${st.total}`;
+    return `<div class="ach${st.unlocked ? ' on' : ''}"><b>${escapeHtml(a.name)}</b><span>${escapeHtml(a.description)}</span>` +
+      `<small>${st.unlocked ? `Unlocked ${at ? new Date(at).toLocaleDateString([], { dateStyle: 'medium' }) : ''}` : prog}</small>` +
+      `${st.unlocked ? '' : `<i class="ach-bar"><i style="width:${st.total ? Math.round((st.done / st.total) * 100) : 0}%"></i></i>`}</div>`;
+  }).join('');
+  return { html, got, total: items.length };
+}
+/** The maps for the panel: the menu's map first (the rest in their usual order). */
+export function mapsInOrder(maps, first = menuMap) {
+  const i = first ? maps.findIndex((m) => m.id === first) : -1;
+  return i <= 0 ? maps : [maps[i], ...maps.slice(0, i), ...maps.slice(i + 1)];
+}
 async function renderAchievements() {
   const box = $('achList'), u = userId();
   $('achTitle').textContent = `${profiles.active?.name || 'Your'}${profiles.active?.name ? '’s' : ''} achievements`;
   const parts = [];
-  const maps = (await segmentMaps()) || [{ id: 'longvalley', name: 'Côte des Brumes' }];
+  const maps = mapsInOrder((await segmentMaps()) || [{ id: 'longvalley', name: 'Côte des Brumes' }]);
   for (const m of maps) {
     const [doc, defs, state] = await Promise.all([loadAchievementsDoc(m.id), dataStore().getSegments(m.id).catch(() => []), dataStore().getAchievements(u).catch(() => [])]);
     if (!doc && !defs.length) continue;
-    const t = new AchievementTracker(doc, { state, segments: defs });
-    const items = t.defs.map((a) => ({ a, st: t.status(a), at: t.state.get(a.id)?.unlockedAt }))
-      .sort((x, y) => (y.st.unlocked - x.st.unlocked) || (y.st.done / (y.st.total || 1) - x.st.done / (x.st.total || 1)));
-    const got = items.filter((x) => x.st.unlocked).length;
-    parts.push(`<h3 class="ach-map">${escapeHtml(m.name)} <small>${got} / ${items.length}</small></h3><div class="ach-grid">` + items.map(({ a, st, at }) => {
-      const prog = a.criteria.type === 'distance' ? `${fmtDist(st.done, 0)} / ${fmtDist(st.total, 0)} ${distUnit()}` : `${st.done} / ${st.total}`;
-      return `<div class="ach${st.unlocked ? ' on' : ''}"><b>${escapeHtml(a.name)}</b><span>${escapeHtml(a.description)}</span>` +
-        `<small>${st.unlocked ? `Unlocked ${at ? new Date(at).toLocaleDateString([], { dateStyle: 'medium' }) : ''}` : prog}</small>` +
-        `${st.unlocked ? '' : `<i class="ach-bar"><i style="width:${st.total ? Math.round((st.done / st.total) * 100) : 0}%"></i></i>`}</div>`;
-    }).join('') + '</div>');
+    const c = achCards(doc, defs, state);
+    parts.push(`<h3 class="ach-map${m.id === menuMap ? ' here' : ''}">${escapeHtml(m.name)} <small>${c.got} / ${c.total}</small></h3><div class="ach-grid">${c.html}</div>`);
     // the segments: your best and your last on each
     const rows = await Promise.all(defs.map(async (d) => {
       const [best, last] = await Promise.all([dataStore().getBest(u, d.id).catch(() => null), dataStore().getLast(u, d.id).catch(() => null)]);
@@ -461,10 +478,42 @@ async function renderAchievements() {
   }
   box.innerHTML = parts.join('') || '<p class="muted">No achievements yet.</p>';
 }
-$('achBtn')?.addEventListener('click', async () => {
+async function openAchievements() {
   $('achList').innerHTML = '<p class="muted">Loading…</p>';
-  $('achievements').showModal();
+  if (!$('achievements').open) $('achievements').showModal();
   try { await renderAchievements(); } catch (err) { $('achList').innerHTML = `<p class="muted">Could not load the achievements (${escapeHtml(err?.message || err)}).</p>`; }
-});
+}
+$('achBtn')?.addEventListener('click', openAchievements);
 
-export { renderAchievements };
+/**
+ * [features, 12 Dec, owner: "an achievements fold on the main menu … with a count … for the map currently selected"] The
+ * menu's Achievements fold (closed by default, like Ride options): the selected map's achievements and "n of m" unlocked.
+ * `map`: the map id (js/segments.js segmentMapOf; a graph map's id), or undefined to redraw the last one (after a ride, a
+ * profile change). Hidden for a map with no achievements.
+ */
+let foldRun = 0;
+export async function renderAchFold(map) {
+  const fold = $('achFold');
+  if (!fold) return;
+  // (the preview redraws often: the same map for the same rider is left as drawn; no map given = redraw)
+  if (map !== undefined && (map || null) === menuMap && fold.dataset.user === String(userId())) return;
+  if (map !== undefined) menuMap = map || null;
+  fold.dataset.user = String(userId());
+  const run = ++foldRun, want = menuMap, u = userId();
+  const list = want ? await segmentMaps() : null;
+  const entry = list?.find((m) => m.id === want);
+  const doc = entry?.achievements || (!list && want) ? await loadAchievementsDoc(want) : null;
+  if (run !== foldRun) return;
+  if (!doc?.achievements?.length) { fold.hidden = true; return; }
+  const [defs, state] = await Promise.all([dataStore().getSegments(want).catch(() => []), dataStore().getAchievements(u).catch(() => [])]);
+  if (run !== foldRun) return;
+  const c = achCards(doc, defs, state);
+  $('achFoldCount').textContent = `· ${c.got} of ${c.total}`;
+  $('achFoldSum').textContent = entry?.name || '';
+  $('achFoldList').innerHTML = c.html;
+  fold.dataset.map = want;
+  fold.hidden = false;
+}
+$('achFoldAll')?.addEventListener('click', openAchievements);
+
+export { renderAchievements, openAchievements };

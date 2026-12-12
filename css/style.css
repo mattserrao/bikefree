@@ -786,6 +786,12 @@ fieldset.account legend { font-size: 13px; color: var(--muted); padding: 0 4px; 
 .ride-opts .ro-sum { color: var(--muted); font-size: 12.5px; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .ride-opts[open] .ro-sum { display: none; }
 .ride-opts .ro-body { display: grid; gap: 10px; padding: 0 12px 12px; }
+/* [features, 12 Dec] the menu's Achievements fold: the count stays when open; a narrower grid in the preview column */
+.ach-fold { margin-top: 8px; }
+.ach-fold .ach-count { color: var(--muted); font-size: 12.5px; font-variant-numeric: tabular-nums; flex: none; }
+.ach-fold .ach-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); max-height: 46vh; overflow: auto; }
+.ach-fold .link { justify-self: start; }
+.ach-map.here { color: var(--accent-ink); }
 /* a phone: the header's buttons as icons (with Demo's label), so the menu fits the screen width */
 @media (max-width: 560px) {
   header .hbtn > span:not(.avatar):not(.tdot):not(.dc-dot):not(#demoLabel), header .pb-text { display: none; }

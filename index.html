@@ -178,6 +178,14 @@
         </div>
         </div>
         </details>
+        <!-- [features, 12 Dec] the selected map's achievements (js/app/segments-ui.js renderAchFold), closed by default -->
+        <details class="ride-opts ach-fold" id="achFold" hidden>
+        <summary><b>Achievements</b><span class="ach-count" id="achFoldCount"></span><span class="ro-sum" id="achFoldSum"></span></summary>
+        <div class="ro-body">
+          <div class="ach-grid" id="achFoldList"></div>
+          <button type="button" class="link" id="achFoldAll">Every map and your segment bests…</button>
+        </div>
+        </details>
         <p class="pv-desc" id="pvDesc"></p>
         <button type="button" class="link plan-open" id="planOpen" hidden>Plan your own route on the map…</button>
         <div class="pv-links"><button type="button" class="link" id="routeOffline" hidden>Save for offline</button><button type="button" class="link danger" id="routeDelete" hidden>Remove this route</button></div>
