@@ -501,7 +501,7 @@ export class GraphWorld {
       park: Object.fromEntries(['lawn', 'plaza', 'granite', 'walk', 'garden', 'wood', 'scrub', 'fairway', 'green', 'sand'].map((k) => [k, twoSided(makeParkMaterial(k))])),
       promenade: makeParkMaterial('granite'),
       // ([cdb polish 2, 12 Dec] two-sided: the bridges' stone — parapets, piers, abutments — is drawn in it too, wound as the road sides are)
-      riverWall: Object.assign(makeMasonryMaterial({ stones: ['#8f897d', '#9b9487', '#857f74', '#a29b8e', '#8a8376', '#7f796f'], mortar: '#b3ada1', courseM: 0.45, moss: '#4f5a3c', mossM: 1.2 }), { side: THREE.DoubleSide }),
+      riverWall: Object.assign(makeMasonryMaterial({ stones: ['#8f897d', '#9b9487', '#857f74', '#a29b8e', '#8a8376', '#7f796f'], mortar: '#b3ada1', courseM: 0.45, moss: '#4f5a3c', mossM: 1.2, flagTops: this.profile.kit === 'breton' }), { side: THREE.DoubleSide }),
       parkWall: twoSided(makeMasonryMaterial({ stones: ['#a39a8a', '#958c7c', '#ab9f8c', '#8f8576', '#9c9282', '#b0a693'], mortar: '#c2b9a8', courseM: 0.3, mossM: 0.4 })),
       fountainWater: litMaterial({ color: '#5d93ad', transparent: true, opacity: 0.88, side: THREE.DoubleSide }, 'water'),
       spray: litMaterial({ color: '#f4f8fb', transparent: true, opacity: 0.55, depthWrite: false }),

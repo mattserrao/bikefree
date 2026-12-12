@@ -250,7 +250,10 @@ export class GraphTileBuilder {
           const [ta, ga] = toe(p0, o0), [tb, gb] = toe(p1, o1);
           // the spill beyond the shoulder's foot (user, 23 Nov: "texture blending … gravel dust blowing onto a road"):
           // drawn with the tile's ground (_spillJob), draped on it
-          if (this.profile.roads === 'worn') t.spills.push({ a: ta, b: tb, o0, o1, s0: c0.s, s1: c1.s, half, sgn, surf: ext[k] === 5 || ext[k] === 6 ? ext[k] : 5 });
+          // ([cdb polish 2, 12 Dec] review item 12's "speckled dark band where snow or sand meets the shoulder" — the Pic, Braise,
+          //  Voie des Colonnes: this apron of road grit drawn over the snow, the sand and the ash; none there now)
+          const bareEdge = this.snowedAt?.(p0[0], p0[2], p0[1]) || this.desertAt?.(p0[0], p0[2], 0) || this.volcanicAt?.(p0[0], p0[2]);
+          if (this.profile.roads === 'worn' && !bareEdge) t.spills.push({ a: ta, b: tb, o0, o1, s0: c0.s, s1: c1.s, half, sgn, surf: ext[k] === 5 || ext[k] === 6 ? ext[k] : 5 });
           // (over a pad — Bethesda's terrace, cut down below the drive — no embankment: the landmark's wall stands there)
           if (!(this.pads.length && (this._inPad(ta[0], ta[2]) || this._inPad(tb[0], tb[2])))) {
           const embC = this.snowedAt?.(p0[0], p0[2], p0[1]) ? snowV : this.inSnowBox?.(p0[0], p0[2]) ? mtnV : this.volcanicAt?.(p0[0], p0[2]) ? ashV : this.moorAt?.(p0[0], p0[2]) ? moorV : this.desertAt?.(p0[0], p0[2], 0) ? sandV : verge;   // ([6 Dec] the embankment under the snow too: it was the green line)

@@ -22,6 +22,9 @@ export function makeMasonryMaterial(opts = {}) {
     msMoss: { value: lin(opts.moss || '#56613f') },
     msCourse: { value: opts.courseM || .2 },
     msMossH: { value: opts.mossM ?? .9 },   // moss and damp up to this far above the wall's foot (0 = none)
+    // ([cdb polish 2, 12 Dec] opts.flagTops: a top as laid flags — straight courses, square joints, the joints darker than the
+    //  stone — not the faces' rubble with pale mortar: Côte des Brumes' sidewalks and bridge copings drawn in it)
+    msFlags: { value: opts.flagTops ? 1 : 0 },
   };
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, uniforms);
@@ -44,7 +47,7 @@ export function makeMasonryMaterial(opts = {}) {
     shader.fragmentShader = shader.fragmentShader
       .replace(anchor('#include <common>'), `#include <common>
         varying vec3 vMsP; varying vec3 vMsN; varying float vMsFoot;
-        uniform vec3 msStones[6]; uniform vec3 msMortar; uniform vec3 msMoss; uniform float msCourse; uniform float msMossH;
+        uniform vec3 msStones[6]; uniform vec3 msMortar; uniform vec3 msMoss; uniform float msCourse; uniform float msMossH; uniform float msFlags;
 ${HASH_GLSL}`)
       .replace(anchor('#include <color_fragment>'), `#include <color_fragment>
         {
@@ -56,14 +59,15 @@ ${HASH_GLSL}`)
           float H = top ? msCourse * 1.8 : msCourse;
           // rubble, not brick: wavy courses, stones of very different lengths, and every other stone
           // split or raised so the courses don't run straight through
-          float v = uv.y / H + (vn2(vec2(uv.x * 1.3, floor(uv.y / H))) - .5) * .6;
+          float flg = top ? msFlags : 0.;
+          float v = uv.y / H + (vn2(vec2(uv.x * 1.3, floor(uv.y / H))) - .5) * .6 * (1. - flg);
           float row = floor(v), fv = fract(v);
           float L = H * (1.2 + hw21(vec2(row, 3.1)) * 1.3);
           float u0 = (uv.x + hw21(vec2(row, 7.7)) * L) / L;
           float id = floor(u0);
-          float u = u0 + (vn2(vec2(fv * 2., id)) - .5) * .35;        // ragged vertical joints
+          float u = u0 + (vn2(vec2(fv * 2., id)) - .5) * .35 * (1. - flg);        // ragged vertical joints
           id = floor(u); float fu = fract(u);
-          if (hw21(vec2(id, row) + 5.5) < .3) { fv = fract(v * 2.); }  // two small stones stacked
+          if (hw21(vec2(id, row) + 5.5) < .3 * (1. - flg)) { fv = fract(v * 2.); }  // two small stones stacked
 
           // distance to the stone's edge in metres (rounded corners), mortar in the joints
           float eu = min(fu, 1. - fu) * L, ev = min(fv, 1. - fv) * H;
@@ -78,7 +82,7 @@ ${HASH_GLSL}`)
           stone *= .78 + .22 * smoothstep(0., .05, edge);                // rounded: darker toward the joints
           float small = 1. - smoothstep(.12 * H, .35 * H, px);               // stones still several pixels wide?
           vec3 avg = mix((msStones[0] + msStones[1] + msStones[2] + msStones[3] + msStones[4] + msStones[5]) / 6., msMortar, .25);
-          vec3 c = mix(avg, mix(stone, msMortar, joint), small);
+          vec3 c = mix(avg, mix(stone, mix(msMortar, stone * .55, flg), joint * (1. - .35 * flg)), small);
           // weather streaks down the faces, moss and damp toward the foot
           float streak = vn2(vec2(uv.x * 2.3, vMsP.y * .4));
           if (!top) c *= .9 + streak * .14;

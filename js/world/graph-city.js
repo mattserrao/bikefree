@@ -36,7 +36,7 @@ import { planFrontYard, drawFrontYard } from './toolbox/city/front-yards.js';
 import { FURNITURE, makeFacadeDresser } from './toolbox/city/street-kit.js';
 import { farmBuilding } from './toolbox/city/cny-farms.js';
 import { GraphLife } from './toolbox/city/graph-life.js';
-import { TreeEngine, LEAF_INK } from './toolbox/vegetation/tree-engine.js';
+import { TreeEngine, LEAF_INK, LEAF_UNDER } from './toolbox/vegetation/tree-engine.js';
 import { plantTile } from './toolbox/vegetation/planting.js';   // [blocks]
 import { planHomestead, drawHomestead, drawHomesteadJob, driveStrips, nearDrive } from './toolbox/city/homesteads.js';
 import { skanCrop, cropMaterial, cropCardsJob, bale, roundBale, verge, bay, farmStand, hayWagon } from './toolbox/landscape/farm-kit.js';
@@ -226,6 +226,7 @@ export class GraphCity {
     // ([zwift-look] a map's near band: its trees within ~nearM m drawn as their grown leaf-cluster models, not cards)
     // ([cdb polish, 11 Dec] profile.leafInk: the leaf cards' edges inked (review item 44, "white card edges"); 0 on a map without it)
     LEAF_INK.value = this.profile.leafInk ?? 0;
+    LEAF_UNDER.value = this.profile.leafUnder ?? 0;   // ([cdb polish 2] the crowns' undersides in the impostor photos)
     this.forest = new TreeEngine({ releaseModels: true, renderer: world.renderer, parent: host.group, quality: world.qualityKey, uTime: this.treeTime, lights: { hemi: world.hemi, sun: world.sun }, kit: this.treeKit, near: (MOBILE ? .6 : 1) * (this.profile.trees?.nearM || 0), scene: world.scene,
       // [tree-depth 3 Dec] a map's opt-ins (CNY first): depth on the cards, more photos round each tree, the blue-noise swap
       // ([Long Valley visual pass, 9 Dec] ?look=photo: profile.photoTrees over profile.trees — the map's photo-look opt-ins)
@@ -1194,10 +1195,14 @@ export class GraphCity {
       roadNear: (x, z, r) => this._roadNearFar(x, z, r),
       free: (x, z, pad) => !canalAt(x, z, pad + 1) && !this.host.buildingNear(x, z, pad) && !this.kit.occupied(x, z, pad) && !this.onRoad(x, z, pad + 1) && !this.inWater(x, z) && !this._railCovers(x, z, pad),
       breton: this.profile.kit === 'breton',   // ([cdb polish, 11 Dec] gravel cours, no mailboxes, cars or American yard props)
+      groundH: (x, z) => this.world.surfaceH(x, z),   // ([cdb polish 2] no drive up to a deck)
     };
-    t.homes = [];
+    t.homes = []; t.aprons = [];
     for (const b of this.host.buildingChunks.get(t.key) || []) {
       const R = this.kit.plans.get(b.k);
+      // ([cdb polish 2, 12 Dec] review item 31) the Breton kit: every house, row and farm building stands on a strip of
+      //  chippings and flags round its main block (homesteads.js driveStrips) — not straight on the grass
+      if (ctx.breton && R && !b.hidden && !R.inCanal && R.rects?.[0] && !['church', 'works', 'ruin'].includes(R.archetype)) t.aprons.push({ r: R.rects[0], w: R.kind === 'rowhouse' ? 1.1 : .9 });
       if (!R || b.hidden || R.inCanal || !['house', 'village-house', 'farmhouse-ny'].includes(R.kind)) continue;
       if (ctx.breton && R.rects?.[0] && this.world.moorAt?.(R.rects[0].cx, R.rects[0].cz)) continue;   // ([cdb polish, 11 Dec] the moor: open heather, no drives)
       const H = planHomestead(R, ctx);
@@ -1208,7 +1213,7 @@ export class GraphCity {
   }
   _drivewayNear(x, z, r) { return nearDrive(this._curHomes || [], x, z, r); }
   *_drawHomesteads(t) {
-    if (!t.homes?.length) return;
+    if (!t.homes?.length && !t.aprons?.length) return;
     const g = (x, z) => this.world.surfaceH(x, z);   // ([test ride 28 Nov] the ground as drawn: driveways and homes no longer sunk)
     for (const H of t.homes) { yield* drawHomesteadJob(t.kitM, H, g, due); if (due()) yield; }   // ([hitch pass 30 Nov] paused between props)
     // the homes' parked cars (on the drive by the house; a farm's often a truck)
@@ -1222,7 +1227,7 @@ export class GraphCity {
       for (const H of t.homes) { if (due()) yield; const R = this.kit.plans.get(H.key); if (R && drawFrontYard(t.kitM, planFrontYard(R, H, ctx, this.world.frontYards), g)) n++; }
       this.stats.frontYards = (this.stats.frontYards || 0) + n;
     }
-    const geo = driveStrips(t.homes, g);
+    const geo = driveStrips(t.homes, g, t.aprons || []);
     if (geo) { const m = new THREE.Mesh(geo, this.lotMaterial); m.name = `Driveways ${t.key}`; m.receiveShadow = true; this._add(t, m); }
     this.stats.driveways = (this.stats.driveways || 0) + t.homes.length;
   }

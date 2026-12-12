@@ -86,7 +86,9 @@ export function withSurfaceDetail(m, key = 'sd') {
       .replace(anchor('#include <color_fragment>'), `#include <color_fragment>
         { bool green = diffuseColor.g > diffuseColor.r * 1.12 && diffuseColor.g > diffuseColor.b * 1.3;
           vec2 sdP = vSN.y > .55 * length(vSN) ? vSW.xz : vSN.x > vSN.z ? vSW.zy : vSW.xy;
-          diffuseColor.rgb *= surfaceDetail(sdP, green ? 2 : 1, 3., length(vSW - cameraPosition), green ? .85 : .7); }`);
+          // ([cdb polish 2] the grit far fainter on a pale surface — snow, sand: it read as a speckled dark band beside the road)
+          float sdL = dot(diffuseColor.rgb, vec3(.2126, .7152, .0722));
+          diffuseColor.rgb *= surfaceDetail(sdP, green ? 2 : 1, 3., length(vSW - cameraPosition), green ? .85 : .7 * (1. - .7 * smoothstep(.28, .6, sdL))); }`);
   };
   m.customProgramCacheKey = () => `${prevKey}|${key}-surf2`;
   return m;

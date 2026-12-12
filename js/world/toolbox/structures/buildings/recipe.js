@@ -298,6 +298,7 @@ export function* planBuildingsJob(plan, config, index, opts = {}, tierIndex = nu
     R.wall = WALLS[o.wall || wallName] ?? S.RENDER;   // [osn-f] (building:material)
     R.rendered = R.wall === S.RENDER || R.wall === S.ROUGH;
     R.plinth = R.rendered && rand() < style.plinth ? .7 + rand() * .5 : archetype === 'mazot' ? 1.1 : archetype === 'chalet' ? 1.2 : 0;
+    if (!R.plinth && style.baseCourse && R.rendered) R.plinth = style.baseCourse;   // ([cdb polish 2] review item 31: a low granite base course under the wash)
     const upperName = archetype === 'chalet' ? (pick(style.upper, rand()) || 'boards') : archetype === 'block' ? null : rand() < sum(style.upper) ? pick(style.upper, rand()) : null;
     R.upper = upperName && R.floors >= 2 ? WALLS[upperName] : null;
     if (o.upper !== undefined) R.upper = o.upper && R.floors >= 2 ? WALLS[o.upper] : null;   // [osn-f] (Fachwerk, or none)

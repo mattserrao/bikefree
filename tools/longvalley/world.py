@@ -559,7 +559,10 @@ def buildings(S):
     def along(road_name, f0, f1, side, off, gap, depth, kind, levels, start=0):
         # (a road by name, or — 'kb:<name>', a list of points — a line with no road: Kerbrume's rows along the walls' insides)
         rd = [r_ for r_ in LY.ROADS if r_[0] == road_name][0] if isinstance(road_name, str) else ('kb:inner', 'residential', '', [(x, y, 0) for x, y in road_name], [])
-        _, _, _, P, _, s = LY.sample_road(rd)
+        _, _, _, P, SPN, s = LY.sample_road(rd)
+        # ([cdb polish 2, 12 Dec] none beside a bridge or a tunnel: Saint-Aubin's houses stood in the gorge under its bridge,
+        #  their drives run up to the deck as tall "piers" — dropped after their draws, so the sequence goes on as before)
+        on_span = lambda i: any(a - 4 <= i <= b + 4 for a, b, k_, _n in SPN if k_ in ('bridge', 'tunnel'))
         L = s[-1]; t = f0 * L
         while t < f1 * L:
             i = min(len(P) - 2, next(k for k, v in enumerate(s) if v >= t))
@@ -577,7 +580,8 @@ def buildings(S):
             clear = min(d - S[i, 3] for d, i in zip(dd, ii))
             if _near_wall(probe, 2.0): t += w; continue   # (off Kerbrume's ramparts)
             if dmin > off - 1 and (clear > 2.0 or (isinstance(road_name, str) and road_name not in KB_NAMES)) and not any(_inside(cx, cy, k) for k in LY.KB_KEEP):
-                out.append({'ring': ring, 'tags': {'building': kind, 'building:levels': str(r.choice(levels))}})
+                lv_ = str(r.choice(levels))   # (drawn either way: the shared sequence after a dropped house goes on unchanged)
+                if not on_span(i): out.append({'ring': ring, 'tags': {'building': kind, 'building:levels': lv_}})
             t += w
     # Port-Lanterne: the quay's row of houses (sea on the other side), Rue Haute both sides, the market hall
     # ([10 Dec, variety] the quay and Rue Haute as terraces, shoulder to shoulder with stepped fronts and roofs — a seaside

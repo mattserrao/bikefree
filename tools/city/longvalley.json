@@ -824,6 +824,8 @@
    "note": "[cdb polish, 11 Dec] review items 29-30: lime-wash with grain, weather and bare stone; shop windows with reflections and goods"
   },
   "leafInk": 0.6,
+  "leafUnder": 0.35,
+  "leafUnderNote": "[cdb polish 2, 12 Dec] review item 44: the crowns' undersides in the impostor photos darkened (tree-engine.js LEAF_UNDER), not pale",
   "abutments": true,
   "modelBridgesNote": "[cdb polish, 11 Dec, bridges review 3-5, 8] + the Môle (mole_spur.mjs's own entry, kept in the config now), the Viaduc de Braise, the Tunnel de Lave, the Tunnel des Neiges, the Aqueduc de la Gorge: their models draw the sides; no world slab, parapets or piers",
   "stoneParapets": {
