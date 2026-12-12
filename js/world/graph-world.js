@@ -503,7 +503,7 @@ export class GraphWorld {
       // ([cdb polish 2, 12 Dec] two-sided: the bridges' stone — parapets, piers, abutments — is drawn in it too, wound as the road sides are)
       riverWall: Object.assign(makeMasonryMaterial({ stones: ['#8f897d', '#9b9487', '#857f74', '#a29b8e', '#8a8376', '#7f796f'], mortar: '#b3ada1', courseM: 0.45, moss: '#4f5a3c', mossM: 1.2, flagTops: this.profile.kit === 'breton' }), { side: THREE.DoubleSide }),
       // ([cdb polish 2] a deep deck's piers: big dressed blocks that still read as stone from across a gorge — tile-builder.js PS)
-      pierStone: this.profile.deepDecks ? Object.assign(makeMasonryMaterial({ stones: ['#a39d90', '#968f82', '#aaa396', '#8d877b', '#9d968a', '#b0a99b'], mortar: '#5f5a52', courseM: 1.05, mossM: 0 }), { side: THREE.DoubleSide }) : null,
+      pierStone: this.profile.deepDecks ? Object.assign(makeMasonryMaterial({ stones: ['#b3ab9c', '#857e72', '#a69f92', '#767065', '#9c9588', '#c0b8a8'], mortar: '#48443e', courseM: 1.05, mossM: 0 }), { side: THREE.DoubleSide }) : null,
       parkWall: twoSided(makeMasonryMaterial({ stones: ['#a39a8a', '#958c7c', '#ab9f8c', '#8f8576', '#9c9282', '#b0a693'], mortar: '#c2b9a8', courseM: 0.3, mossM: 0.4 })),
       fountainWater: litMaterial({ color: '#5d93ad', transparent: true, opacity: 0.88, side: THREE.DoubleSide }, 'water'),
       spray: litMaterial({ color: '#f4f8fb', transparent: true, opacity: 0.55, depthWrite: false }),

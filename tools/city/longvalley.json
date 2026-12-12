@@ -910,7 +910,7 @@
   "leafInk": 0.6,
   "leafUnder": 0.35,
   "farTerrain": {
-   "visibilityM": 14000,
+   "visibilityM": 30000,
    "note": "[cdb polish 2, 12 Dec] review item 43: the map's own land past the streamed tiles (routes/cities/longvalley-far.json, world.py write_far) — the Pic's massif and its snow on the skyline, not the horizon ring's generic ranges"
   },
   "leafUnderNote": "[cdb polish 2, 12 Dec] review item 44: the crowns' undersides in the impostor photos darkened (tree-engine.js LEAF_UNDER), not pale",
