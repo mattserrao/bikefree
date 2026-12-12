@@ -157,6 +157,14 @@ const MOOR_GLSL = `
             c = mix(c, bracken, smoothstep(.6, .75, m2) * .8);
             c = mix(c, gorse, smoothstep(.8, .9, gwN(vGW.xz * .08 + 17.)) * smoothstep(.4, .6, gwN(vGW.xz * .011 + 5.)) * .6);   // (small clumps, in some parts of the moor only)
             c = mix(c, bog, smoothstep(.7, .85, gwN(vGW.xz * .02 + 29.)) * .7);
+            // ([cdb polish, 11 Dec] review item 47, "bare brown hills with a stripe of grass": the moor's own grasses in
+            //  broad drifts (moor grass green and straw), the heather a touch more purple in bloom, and near the camera its
+            //  clumps — dark crowns, lit tops — so the hills read as moorland, not bare earth)
+            vec3 mgrass = pow(mix(vec3(.40, .45, .26), vec3(.55, .52, .33), m3), vec3(2.2));
+            c = mix(c, mgrass, smoothstep(.38, .62, gwN(vGW.xz * .007 + 61.)) * .55);
+            c = mix(c, pow(vec3(.43, .30, .42), vec3(2.2)), smoothstep(.62, .8, gwN(vGW.xz * .03 + 77.)) * (1. - smoothstep(.45, .7, m1)) * .45);
+            float mcD = 1. - smoothstep(40., 110., length(vGW - cameraPosition));
+            if (mcD > 0.) { vec2 mq = vGW.xz * 2.2, mf = floor(mq); float mr2 = length(fract(mq) - .5 - (vec2(gwH(mf + 3.), gwH(mf + 5.)) - .5) * .4); c *= mix(1., .78 + .4 * smoothstep(.45, .15, mr2) * gwH(mf + 9.), mcD * .8); }
             float w = inM * smoothstep(.0, .3, vLandW + .3) * .85;
             diffuseColor.rgb = mix(diffuseColor.rgb, c, w);
           }
