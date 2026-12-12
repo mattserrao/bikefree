@@ -245,6 +245,10 @@ function body(ctx, r, k) {
       const packed = ws + 16 * (R.parts.stair && isFront && !barn ? bb.n - 1 : doorBay) + 256 * flags;
       const win = winOn ? [fh, bb.w, gv - lo, packed] : [0, 0, gv - lo, 0];
       w.set({ win, L: sl });
+      // ([cdb polish 2, 12 Dec] review item 28) a party wall over a lower neighbour (recipe.js R.partyNb): windows from the storey
+      //  above its eaves up — its roof hides any behind it — and the wall below blank as before
+      const nb = party && R.partyNb?.[i] != null && R.partyNb[i] + 1 < R.floors && R.archetype !== 'ruin' ? gv + (R.partyNb[i] + 1) * fh - .05 : null;
+      const winUp = nb !== null ? [fh, bb.w, gv - lo, ws + 16 * 15 + 256 * (flags | F.SPARSE)] : null;
       // zones up the wall: plinth, body, timber upper storeys
       const bodyCode = barn ? (R.barnWall === S.BOARDS ? S.RUBBLE : R.barnWall) : R.wall;
       const upperCode = barn ? (R.barnWall || S.BOARDS) : R.upper;
@@ -258,6 +262,11 @@ function body(ctx, r, k) {
       for (const [y0, y1, code] of zones) {
         if (y1 - y0 < .02) continue;
         w.set({ code, col: C(codeColor(code)) });
+        if (nb !== null && nb > y0 + .02 && nb < y1 - .02) {   // (split at the neighbour's eaves: blank below, windows above)
+          w.wall(sg.p, sg.q, y0, nb, 0, lo); w.set({ win: winUp }); w.wall(sg.p, sg.q, nb, y1, 0, lo); w.set({ win });
+          continue;
+        }
+        if (nb !== null && y0 >= nb - .02) { w.set({ win: winUp }); w.wall(sg.p, sg.q, y0, y1, 0, lo); w.set({ win }); continue; }
         w.wall(sg.p, sg.q, y0, y1, Math.hypot(sg.p[0] - p[0], sg.p[1] - p[1]) * 0, lo);
       }
       // génoise under the eaves of the long walls
@@ -327,7 +336,8 @@ function gable(ctx, r, p, q, len, k, i) {
   const barnEnd = code === R.barnWall && R.barnEnd && k === 0;
   const flags = F.GABLE | (barnEnd || R.archetype === 'barn' ? F.BARN : 0) | (R.shutters ? F.SHUTTERS : 0);
   const ws = barnEnd || R.archetype === 'barn' || R.archetype === 'shed' ? W.BARN : R.archetype === 'church' ? W.CHURCH : W.FARM;
-  const blank = k === 0 && R.party?.[i];
+  // ([cdb polish 2] a party gable over a neighbour two storeys lower stands clear of its roof: its attic window, as any end's)
+  const blank = k === 0 && R.party?.[i] && !(R.partyNb?.[i] != null && R.partyNb[i] + 2 <= R.floors);
   w.set({ code, col: C(codeColor(code)), win: [0, 0, top - lo, ws + 16 * 15 + 256 * (rise > 2.2 && R.form !== 'stepped' && !blank ? flags : 0)], L: len });
   const mid = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
   if (R.form === 'halfHip' && r.halfHipOk) {

@@ -467,7 +467,8 @@ const WARM_WASHES = [
 for (const k of ['kerbrume-town', 'port-lantern']) {
   const P = STYLE_PRESETS[k];
   Object.assign(P, { schemes: [...P.schemes, ...WARM_WASHES], floorHJitter: .08, shutters: .72, flowerBoxes: .55, balconies: .2,
-    age: [.45, 1], upkeep: [.42, .95], maxFloors: 4, tallTownHouses: true, archetypes: { ...P.archetypes, block: 0 } });
+    age: [.45, 1], upkeep: [.42, .95], maxFloors: 4, tallTownHouses: true, archetypes: { ...P.archetypes, block: 0 },
+    partyWindows: true });   // ([cdb polish 2, 12 Dec] review item 28: windows on a party wall over a lower neighbour — recipe.js R.partyNb)
   P.dressing = { ...P.dressing, frontLaundry: .22 };
 }
 // ([10 Dec] user: "Increase the variation in the house… height, exact front"; colours: keep each style's own mix) the

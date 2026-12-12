@@ -76,6 +76,8 @@ export const NEAR_M = 2400;         // tiles whose centre is within this of the 
 export const FAR_M = 3200;          // …and released beyond this
 const REACH_LOW = { near: 1700, far: 2300 };   // Low (phones): fewer tiles, the fog nearer
 const BUDGET_MS = 6, PRELOAD_BUDGET_MS = 40;
+// ([cdb polish 2, 12 Dec] High: the static meshes cast into the live map near the rider — the building kit's (baked-light.js nearCast))
+const NEAR_CAST = /^Buildings /;
 const RIDER_LANE = 0.22;
 const BED_BELOW = 1.2;              // ground this close above the pool (or under it) is pushed down to river bed
 // ([review 27 Nov] the drawing buffer's pixel ratio by quality — 1.5 on a 2× screen with 4× MSAA, the anti-aliasing
@@ -498,7 +500,8 @@ export class GraphWorld {
       // flipped .side on them after, with no needsUpdate — and on the granite the promenade draws one-sided: its own)
       park: Object.fromEntries(['lawn', 'plaza', 'granite', 'walk', 'garden', 'wood', 'scrub', 'fairway', 'green', 'sand'].map((k) => [k, twoSided(makeParkMaterial(k))])),
       promenade: makeParkMaterial('granite'),
-      riverWall: makeMasonryMaterial({ stones: ['#8f897d', '#9b9487', '#857f74', '#a29b8e', '#8a8376', '#7f796f'], mortar: '#b3ada1', courseM: 0.45, moss: '#4f5a3c', mossM: 1.2 }),
+      // ([cdb polish 2, 12 Dec] two-sided: the bridges' stone — parapets, piers, abutments — is drawn in it too, wound as the road sides are)
+      riverWall: Object.assign(makeMasonryMaterial({ stones: ['#8f897d', '#9b9487', '#857f74', '#a29b8e', '#8a8376', '#7f796f'], mortar: '#b3ada1', courseM: 0.45, moss: '#4f5a3c', mossM: 1.2 }), { side: THREE.DoubleSide }),
       parkWall: twoSided(makeMasonryMaterial({ stones: ['#a39a8a', '#958c7c', '#ab9f8c', '#8f8576', '#9c9282', '#b0a693'], mortar: '#c2b9a8', courseM: 0.3, mossM: 0.4 })),
       fountainWater: litMaterial({ color: '#5d93ad', transparent: true, opacity: 0.88, side: THREE.DoubleSide }, 'water'),
       spray: litMaterial({ color: '#f4f8fb', transparent: true, opacity: 0.55, depthWrite: false }),
@@ -1057,6 +1060,8 @@ export class GraphWorld {
       // _placeShadows), not with the rider's every centimetre: the shadows' edges had shimmered as you rode
       const at = snapShadowBox(this.rider.group.position, this.sunDir, span, this.sun.shadow.mapSize.x, this._shadowAt ||= new THREE.Vector3());
       this.sun.position.copy(at).addScaledVector(this.sunDir, 2000); this.sun.target.position.copy(at);
+      // ([cdb polish 2, 12 Dec] High: the near buildings in the live map and the bake eroded under them — baked-light.js bfBakeNear)
+      this.baked.uniforms.bfBakeNear.value.set(at.x, at.z, this.baked.nearCast && this.renderer.shadowMap.enabled ? span : 0, 0);
       riderShadow(this);   // ([7 Dec] the rider's own sharp shadow: shadow light 1)
       farCascade(this, this.rider.group.position);   // ([fidelity 2, item 7] High: the movers' shadows out to 160 m)
       if ((this._frames % 120) === 7) this._treeShadows();
@@ -1091,6 +1096,10 @@ export class GraphWorld {
   _treeShadows() {
     const on = this.qualityKey === 'high' && !MOBILE && (this.gfx?.shadows ?? true) && !!this.baked;
     this.city?.forest?.castShadows(on);
+    // ([cdb polish 2, 12 Dec] review item 12, owner: "sharper shadows on the High tier only") the buildings near the rider
+    //  cast into the live 4096 map over ±60 m (2.9 cm texels), not only the bake's 2 m cells: the eaves' shadows crisp.
+    //  Balanced and Light as before (their budgets); grass and shrubs never cast live
+    if (this.baked) this.baked.nearCast = on ? NEAR_CAST : null;
     // [visual rework] the one live cascade round the rider (pipeline.js shadowFor): the bake has the rest
     if (this.baked) {
       const S = shadowFor(MOBILE ? 'low' : this.qualityKey);

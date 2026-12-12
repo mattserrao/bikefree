@@ -78,13 +78,16 @@ export function withSurfaceDetail(m, key = 'sd') {
   m.onBeforeCompile = (shader, r) => {
     prev?.call(m, shader, r);
     Object.assign(shader.uniforms, surfaceUniforms());
-    shader.vertexShader = shader.vertexShader.replace(anchor('#include <common>'), '#include <common>\nvarying vec3 vSW;')
-      .replace(anchor('#include <begin_vertex>'), '#include <begin_vertex>\nvSW = (modelMatrix * vec4(transformed, 1.)).xyz;');
-    shader.fragmentShader = shader.fragmentShader.replace(anchor('#include <common>'), '#include <common>\nvarying vec3 vSW;\n' + SURFACE_GLSL)
+    // ([cdb polish 2, 12 Dec] review item 21, "smeared, stretched texture") the tile laid in the face's own plane — a wall's
+    //  across and up, a top's x and z — not x and z shifted by the height, which on a wall ran the grit out into long streaks
+    shader.vertexShader = shader.vertexShader.replace(anchor('#include <common>'), '#include <common>\nvarying vec3 vSW; varying vec3 vSN;')
+      .replace(anchor('#include <begin_vertex>'), '#include <begin_vertex>\nvSW = (modelMatrix * vec4(transformed, 1.)).xyz; vSN = abs(mat3(modelMatrix) * objectNormal);');
+    shader.fragmentShader = shader.fragmentShader.replace(anchor('#include <common>'), '#include <common>\nvarying vec3 vSW; varying vec3 vSN;\n' + SURFACE_GLSL)
       .replace(anchor('#include <color_fragment>'), `#include <color_fragment>
         { bool green = diffuseColor.g > diffuseColor.r * 1.12 && diffuseColor.g > diffuseColor.b * 1.3;
-          diffuseColor.rgb *= surfaceDetail(vSW.xz + vSW.y * .7, green ? 2 : 1, 3., length(vSW - cameraPosition), green ? .85 : .7); }`);
+          vec2 sdP = vSN.y > .55 * length(vSN) ? vSW.xz : vSN.x > vSN.z ? vSW.zy : vSW.xy;
+          diffuseColor.rgb *= surfaceDetail(sdP, green ? 2 : 1, 3., length(vSW - cameraPosition), green ? .85 : .7); }`);
   };
-  m.customProgramCacheKey = () => `${prevKey}|${key}-surf1`;
+  m.customProgramCacheKey = () => `${prevKey}|${key}-surf2`;
   return m;
 }

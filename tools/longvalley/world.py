@@ -382,10 +382,15 @@ def waters(G, sea):
     _ed, _ = line_field([(p[0], p[1]) for p in _eP[_ea:_eb + 1]])
     under_ecl = _ed < 26
     for x0, x1, lvl in LY.POUNDS:
-        m = (cx >= x0) & (cx < x1) & (d < 7)
-        G = np.where(m, np.minimum(G, lvl - 2.5), G)
-        bank = (cx >= x0) & (cx < x1) & (d >= 7) & (d < 30)
-        G = np.where(bank, np.maximum(G, lvl + np.where(under_ecl, 0.02, 0.7)), G)   # (under the bridge: just over the water)
+        # ([cdb polish 2, 12 Dec] review item 46, "the canal's blocky strips") the channel and its banks as a profile of the
+        #  distance from the canal's line, not 10 m cells in or out of a 7 m band: the bed to 5 m, its side up to the bank
+        #  by 7.5 m (the water's edge at ~7 m, under the 14 m ribbon's), the bank level to 22 m, then easing down 1 : 3 to the
+        #  land — the 10 m grid's bilinear ground follows the line instead of stepping along it in squares
+        bk = lvl + np.where(under_ecl, 0.02, 0.7)   # (under the bridge: just over the water)
+        inp = (cx >= x0) & (cx < x1)
+        chan_y = lvl - 2.5 + np.clip((d - 5) / 2.5, 0, 1) * (bk - lvl + 2.5)
+        G = np.where(inp & (d < 7.5), np.minimum(G, chan_y), G)
+        G = np.where(inp & (d >= 7.5) & (d < 40), np.maximum(G, bk - np.maximum(0, d - 22) / 3), G)
         sel = [c for c in chan if x0 <= c[0] < x1]
         if not sel: continue
         xs, ys = [c[0] for c in sel], [c[1] for c in sel]
