@@ -30,7 +30,7 @@ export const SKY_GLSL = /* glsl */`
     // Mie: the forward glow (Henyey-Greenstein, g .76), and the sun's disc
     float g = .76, hg = (1. - g * g) / pow(1. + g * g - 2. * g * mu, 1.5) / (4. * 3.14159);
     air += sunCol * hg * .055;
-    air += sunCol * smoothstep(.99985, .99993, mu) * 8.;
+    air += mix(sunCol, vec3(dot(sunCol, vec3(.333))), .75) * (smoothstep(.99982, .99994, mu) * 8. + smoothstep(.999, .99994, mu) * .6);   // ([cdb polish] near white, soft edged: no green rim)
     return air;
   }
   float bfCloudDensity(vec2 q, float cover, float t) {
