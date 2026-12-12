@@ -522,6 +522,28 @@ export function townModels(ctx) {
         for (const b of l.bollards || []) { const q = P(b); if (pieceNear(q.x, q.z, .3)) continue; const g = H(q.x, q.z), tn = hash(b[0] * 977 + b[1] * 331);
           S.color(tn < .5 ? '#9a958a' : '#8a867d'); S.box(q.x, g - .05, q.z, .3, .78, .3, tn * 3); S.color('#7b776f'); S.box(q.x, g + .62, q.z, .32, .05, .32, tn * 3); S.color(tn < .5 ? '#a39e93' : '#938f86'); S.cylinder(q.x, g + .73, q.z, .16, .1, 8, .04); }
         // people on the square: chatting by the fountain and the stalls, standing in the market
+        // ([cdb polish, 11 Dec] review item 34, "empty streets next to a full crowd": townsfolk on the sidewalks of the
+        //  boulevard, Rue des Halles and Rue Basse — standing at a door, chatting in twos, on the phone — every ~14 m, a side each)
+        if (life) {
+          const STREETS = new Set(['Boulevard de la Brume', 'Rue des Halles', 'Rue Basse', 'Rue du Faubourg', 'Rue Haute', 'Quai des Lanternes']), KINDS = ['stand', 'chat', 'stand', 'phone', 'chat'];
+          let nLife = 0;
+          for (const e of L.edges || []) {
+            if (!STREETS.has(e.name)) continue;
+            const hw = (L.wOf ? L.wOf(e) : 7) / 2, walk = e._walk || walks[e.name] || 0; if (!walk) continue;
+            let acc = 0;
+            for (let i = 1; i + 1 < e.x.length; i++) {
+              acc += Math.hypot(e.x[i] - e.x[i - 1], e.z[i] - e.z[i - 1]); if (acc < 14) continue; acc = 0;
+              const dx = e.x[i + 1] - e.x[i - 1], dz = e.z[i + 1] - e.z[i - 1], l2 = Math.hypot(dx, dz) || 1, nx = -dz / l2, nz = dx / l2, sd = hash(i * 1.7 + e.x[0]) < .5 ? -1 : 1;
+              if (hash(i * 3.3 + e.z[0]) > .7) continue;
+              const o = hw + walk * (.45 + .3 * hash(i * 9.1)), x = e.x[i] + nx * sd * o, z = e.z[i] + nz * sd * o;
+              if (host.buildingNear?.(x, z, .5)) continue;
+              const y = standY(x, z); if (standY.on !== 'walk') continue;
+              const kind = KINDS[Math.floor(hash(i * 5.7 + sd) * KINDS.length)], yaw = Math.atan2(-nx * sd, -nz * sd) + (hash(i * 2.9) - .5) * 1.6;
+              life.push({ x, z, y, yaw, kind }); nLife++;
+              if (kind === 'chat') life.push({ x: x + Math.sin(yaw) * .9, z: z + Math.cos(yaw) * .9, y, yaw: yaw + Math.PI, kind: 'chat' });
+            }
+          }
+        }
         if (life && l.stalls) for (const [k, st] of l.stalls.entries()) { const q = P(st.p), f = D(st.face); for (const u of [-1.2, 1.3]) life.push({ x: q.x + f.x * 2.4 + f.z * u, z: q.z + f.z * 2.4 - f.x * u, y: H(q.x, q.z), yaw: Math.atan2(-f.x, -f.z), kind: k % 3 ? 'stand' : 'chat' }); }
       });
 
@@ -586,7 +608,13 @@ export function townModels(ctx) {
       if (crowd.length) {
         import('../../life/figures/people.js').then(({ staticCrowdMesh, figureMaterial, randomLook, CLIP, clipRate }) => {
           const rand = randomSequence(733);
-          const list = crowd.map((p) => { const clip = [CLIP.cheer, CLIP.clap, CLIP.wave, CLIP.idle, CLIP.cheer][Math.floor(rand() * 5)]; return { look: randomLook(rand, { kids: .15, jackets: .2 }), ...p, clip, phase: rand(), rate: clipRate(clip) }; });
+          // ([cdb polish, 11 Dec] review item 35, "nearly all both arms raised in the same pose; some overlap": a mixed crowd —
+          //  a quarter cheering, the rest clapping, waving, watching, looking down the road, taking a photo — and no two
+          //  closer than 0.55 m)
+          const POSES = [CLIP.cheer, CLIP.clap, CLIP.wave, CLIP.idle, CLIP.idle, CLIP.look ?? CLIP.idle, CLIP.photo ?? CLIP.idle, CLIP.clap].filter((c) => c != null);
+          const kept = [], cellOf = (p) => `${Math.floor(p.x / .55)},${Math.floor(p.z / .55)}`, used = new Set();
+          for (const p of crowd) { const k = cellOf(p); if (used.has(k)) continue; used.add(k); kept.push(p); }
+          const list = kept.map((p) => { const clip = POSES[Math.floor(rand() * POSES.length)]; const look = randomLook(rand, { kids: .15, jackets: .2 }); return { look, ...p, yaw: p.yaw + (rand() - .5) * .5, clip, phase: rand(), rate: clipRate(clip) * (.8 + rand() * .4) }; });
           // ([perf pass, 8 Dec] as the Pic's and Braise's: in 200 m pieces, the 'lo' figures near, the 'far' ones (~64
           //  triangles) to 1.6 km, none beyond — the whole crowd at 'lo' had been 1.1 M triangles wherever it was in view)
           const mat = host.own(figureMaterial(host.uniforms?.uTime || { value: 0 })), pieces = new Map();

@@ -25,7 +25,7 @@ const ROAD_PATHS = new Set(['primary', 'secondary', 'tertiary', 'residential', '
 const PARK_PATHS = new Set(['drive', 'path', 'bridle', 'plaza']);
 const LIFT = 0.1;
 const LOCAL_M = 260;   // locals drawn this close
-const LOCAL_CLIP = { fish: 'fish', chat: 'chat', sit: 'sit', stand: 'look', idle: 'idle' };
+const LOCAL_CLIP = { fish: 'fish', chat: 'chat', sit: 'sit', stand: 'look', idle: 'idle', phone: 'phone' };   // ([cdb polish, 11 Dec] phone: Kerbrume's townsfolk)
 
 export class GraphLife {
   constructor(world, parent, { quality = 'balanced', uTime, park = false }) {
