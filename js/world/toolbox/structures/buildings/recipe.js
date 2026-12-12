@@ -247,14 +247,16 @@ export function* planBuildingsJob(plan, config, index, opts = {}, tierIndex = nu
       R.party = P0;
       R.attached = P0.some(Boolean);
       // ([cdb polish 2, 12 Dec] review item 28, "blank windowless gables and long grey walls" over a lower neighbour) each party
-      //  wall's neighbour's storeys — its recipe's if planned already, else its tagged levels + 1 (a style's storey step can add
-      //  one) — so the wall above its roof can have windows (assemble.js body / gable); null: unknown, blank as before
+      //  wall's neighbour's storeys — its recipe's if planned already, else read from its tags — so the wall above its roof can
+      //  have windows (assemble.js body / gable); null: unknown, blank as before
       if (style.partyWindows) R.partyNb = [0, 1, 2, 3].map((i) => {
         if (!P0[i]) return null;
         const r = R.rects[0], n2 = i === 0 ? [-r.vx, -r.vz] : i === 2 ? [r.vx, r.vz] : i === 1 ? [r.ux, r.uz] : [-r.ux, -r.uz];
         const out = (i % 2 === 0 ? r.hv : r.hu) + .7, x = r.cx + n2[0] * out, z = r.cz + n2[1] * out;
         let fl = null;
-        around(x, z, 40, (o) => { if (fl === null && o !== b && Math.hypot(o.x - x, o.z - z) <= o.r + 1 && inside(x, z, o.pts)) { const q = done.get(o); fl = q?.floors ?? (o.levels ? o.levels + 1 : 99); } });
+        // (unplanned: its tagged levels, or its height as the recipe reads it — floored: a window under its real eaves is behind
+        //  its own wall, hidden; one over its roof would be a window in the air)
+        around(x, z, 40, (o) => { if (fl === null && o !== b && Math.hypot(o.x - x, o.z - z) <= o.r + 1 && inside(x, z, o.pts)) { const q = done.get(o); fl = q?.floors ?? (o.levels ? o.levels : o.height > 2 ? Math.max(1, Math.floor(o.height * .8 / 3.1)) : 99); } });
         return fl === 99 ? null : fl;
       });
     }

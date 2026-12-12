@@ -757,9 +757,19 @@ export function highModels(ctx) {
           const yw = Math.atan2(x - prev.x, z - prev.z);
           // dry stone in courses of uneven shade (each course a little set back: the batter), a rough coping
           setTrim(S, 'lichen');   // (the shared granite, lichened: the Wall's retaining walls, as the hill fort's and the coast's)
+          // ([cdb polish 2, 12 Dec] review item 22, "the long blank grey concrete wall at the top of the Wall": its courses were
+          //  one block a segment, 0.9–1.6 m tall and the whole segment long — slabs. Now dry stone: courses of 0.4–0.7 m, each
+          //  laid in stones 0.9–2.1 m long with broken joints, each its own shade and a few centimetres in or out of the face)
+          const ax = Math.sin(yw), az = Math.cos(yw);
           for (let y = bot, q = 0; y < top - .05; q++) {
-            const hh = Math.min(top - y, Math.max(.9 + hash(k * 3 + q + pin.n) * .7, (top - bot) / 5)), sh = hash(k * 5.3 + q * 1.7 + pin.n * 2.1);
-            S.color(new THREE.Color(STONE).lerp(new THREE.Color(STONE_D), sh).multiplyScalar(.92 + .12 * hash(q + k))); S.box(mx, y, mz, .95 - Math.min(.25, (y - bot) * .02), hh, len, yw); y += hh;
+            const hh = Math.min(top - y, Math.max(.4 + hash(k * 3 + q + pin.n) * .3, (top - bot) / 14)), wq = .95 - Math.min(.25, (y - bot) * .02);
+            for (let u = -len / 2 + (q % 2 ? .45 : 0) * hash(q * 7 + k), b = 0; u < len / 2 - .05; b++) {
+              const sl = Math.min(len / 2 - u, .9 + hash(k * 11.7 + q * 3.1 + b * 1.9 + pin.n) * 1.2), uc = u + sl / 2, sh = hash(k * 5.3 + q * 1.7 + b * 2.3 + pin.n * 2.1);
+              S.color(new THREE.Color(STONE).lerp(new THREE.Color(STONE_D), sh).multiplyScalar(.86 + .2 * hash(q + k + b * 4.1)));
+              S.box(mx + ax * uc, y, mz + az * uc, wq + (hash(b * 3.7 + q) - .5) * .06, hh, Math.max(.2, sl - .03), yw);
+              u += sl;
+            }
+            y += hh;
           }
           setTrim(S, 'granite'); S.color('#7f786d'); S.box(mx, top, mz, 1.1, .22, len, yw);   // (the coping)
         }

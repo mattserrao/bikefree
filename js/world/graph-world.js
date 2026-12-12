@@ -1592,7 +1592,7 @@ export class GraphWorld {
           // [evidence 27 Nov] the land beyond the ground (tools/far_terrain.py): the mesas and mountains the photos'
           // skylines are made of, 4–45 km off, one mesh (a map's profile asks for it: farTerrain)
           if (this.profile.farTerrain && !this.far) fetch(new URL(`../../routes/cities/${this.json.id}-far.json`, import.meta.url)).then((r) => (r.ok ? r.json() : null))
-            .then((j) => { if (!j || this.disposed) return; this.far = new FarTerrain(j, this.proj, { desert: this.profile.ground === 'desert', farPlane: this.camera.far * .95 }); this.scene.add(this.far.mesh); }).catch(() => {});
+            .then((j) => { if (!j || this.disposed) return; this.far = new FarTerrain(j, this.proj, { desert: this.profile.ground === 'desert', farPlane: this.camera.far * .95, ...(this.profile.farTerrain?.visibilityM ? { visibilityM: this.profile.farTerrain.visibilityM } : {}) });   /* ([cdb polish 2] a map's own haze for it: profile.farTerrain { visibilityM }) */ this.scene.add(this.far.mesh); }).catch(() => {});
           const b = c.landBox, U = this.mats.ground.userData.land;
           if (U) { U.uLand.value = c.landTexture; U.uLandBox.value.set(b.x0, b.z0, b.x1, b.z1); U.uLandOn.value = 1; }
           // [vegetation] tufts on every lawn, yard and pasture near the rider (toolbox/landscape/ground-cover.js); not on Phone
