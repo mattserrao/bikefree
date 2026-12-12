@@ -5848,6 +5848,7 @@
     "js/world/toolbox/structures/houses/house-plan.js",
     "js/world/toolbox/structures/mountain-road.js",
     "js/world/toolbox/structures/stadium.js",
+    "longvalley",
     "osnabrueck",
     "pgh"
    ]
@@ -5879,6 +5880,7 @@
     "js/world/toolbox/structures/houses/house-plan.js",
     "js/world/toolbox/structures/mountain-road.js",
     "js/world/toolbox/structures/stadium.js",
+    "longvalley",
     "osnabrueck",
     "pgh"
    ]
