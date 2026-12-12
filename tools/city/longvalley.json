@@ -792,6 +792,11 @@
   "treeMixNote": "[cdb polish, 11 Dec] the Breton set (review item 18: tall conifers over Kerbrume's roofs and on the coast): broadleaves below the Pic's alpine woods — oak, beech, ash, birch, cherry; a pine now and then in the woods, no spruce, hemlock or blue spruce in the yards, streets and hedges",
   "surfByName": {
    "Jetée du Môle": "sett"
+  },
+  "facade": {
+   "render": 1,
+   "shops": 1,
+   "note": "[cdb polish, 11 Dec] review items 29-30: lime-wash with grain, weather and bare stone; shop windows with reflections and goods"
   }
  },
  "id": "longvalley",

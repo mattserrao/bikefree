@@ -1601,9 +1601,12 @@ export class GraphWorld {
               mat.onBeforeCompile = (sh, r) => { ob?.(sh, r); sh.fragmentShader = sh.fragmentShader.replace(anchor('#include <normal_fragment_begin>'), '#include <normal_fragment_begin>\nnormal *= faceDirection;'); };
               const ck = mat.customProgramCacheKey?.bind(mat); mat.customProgramCacheKey = () => `${ck ? ck() : ''}-2s`;
             }
+            // ([cdb polish, 11 Dec] the Breton kit, review item 31: no tufts against a house's walls or through a sidewalk)
+            const bretT = this.profile.kit === 'breton', walkOf = this.walkOf?.bind(this);
+            const offWalk = (x, z) => { if (c.host?.buildingNear?.(x, z, .9)) return true; const r = c.roadNear(x, z, 4); const wk = r && walkOf ? walkOf(r.e) : 0; return !!(r && wk && r.d < r.half + wk + .4); };
             this.groundCover = new GroundCover({ parent: this.scene, material: mat, geometry: this.photo ? tuftGeometry(true) : null, radius: GRASS_REACH[this.qualityKey] ?? GRASS_REACH.balanced, density: 3.2,
               fade: this.qualityKey === 'low' ? null : GRASS_FADE(GRASS_REACH[this.qualityKey] ?? GRASS_REACH.balanced),
-              isGrass: desert ? ((o) => (x, z) => desertTuft(c, x, z, GRASS, o))({}) : (x, z) => { const g = GRASS[c.landAt(x, z)] || 0; return g && !c.onRoad(x, z, this.photo ? .85 : 1.2) && !c.waterNear(x, z) && !this.snowedAt(x, z) && !this.volcanicAt(x, z) && !this.desertAt(x, z, 0) && !dressed(x, z) ? g : 0; },
+              isGrass: desert ? ((o) => (x, z) => desertTuft(c, x, z, GRASS, o))({}) : (x, z) => { const g = GRASS[c.landAt(x, z)] || 0; return g && !c.onRoad(x, z, this.photo ? .85 : 1.2) && !c.waterNear(x, z) && !this.snowedAt(x, z) && !this.volcanicAt(x, z) && !this.desertAt(x, z, 0) && !dressed(x, z) && !(bretT && offWalk(x, z)) ? g : 0; },
               heightAt: (x, z) => this.surfaceH(x, z), tint: desert ? [1.45, 1.12, 1.05] : this.photo || this.profile.kit === 'breton' ? [.84, .88, .7] : null });   // ([cdb polish, 11 Dec] the Breton kit: the photo look's drier green, not neon)   // ([road edges] ?look=photo: the verge's tufts a deeper, drier green)
             // [fidelity 2, item 6] real blades on the lawns within BLADE_REACH (not the desert: its cover is bunchgrass and shrubs)
             if (!desert && BLADE_REACH[this.qualityKey]) {

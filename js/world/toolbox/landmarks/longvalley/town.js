@@ -421,7 +421,7 @@ export function townModels(ctx) {
               }
               else {   // the steps down the wall's face to the water, along it
                 const n = Math.max(2, Math.round((top[i] - Q[i].wy) / .2));
-                for (let k = 0; k < n; k++) { const f = k / n, y = top[i] - (top[i] - Q[i].wy) * (k + 1) / n, a = at(i, W0 - .6, y), b = at(i + 1, W0 - .6, y); const m = a.clone().lerp(b, .15 + f * .7); S.box(m.x, y - .02, m.z, 1.2, .22, .9, Math.atan2(ox, oz)); }
+                for (let k = 0; k < n; k++) { const f = k / n, y = top[i] - (top[i] - Q[i].wy) * (k + 1) / n, a = at(i, W0 - .6, y), b = at(i + 1, W0 - .6, y); const m = a.clone().lerp(b, .15 + f * .7); S.box(m.x, y - .02, m.z, 1.2, .22, .9, Math.atan2(ox, oz)); QC_HOOK.mount?.(1); }   // ([cdb polish, 11 Dec] each step set into the quay wall: held by it — the QC's 0.9 m 'floating' box in the Faubourg)
               }
               setTrim(S, null);
               const m = at(i, W1 - 1.2, top[i]);
