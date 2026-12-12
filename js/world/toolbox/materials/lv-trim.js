@@ -247,13 +247,16 @@ export function trimMaterial(base, night) {
  */
 export function projectTrimUVs(B) {
   const T = B.extra?.aTrim?.data; if (!T) return 0;
-  const done = B.authoredUV || []; let di = 0, n = 0;
-  for (let i = 0; i < B.count; i++) {
+  // ([mobile load, 12 Dec] a compacted builder (mesh-builder.js compact): only the vertices still in its arrays, from
+  //  B.base on, at (number − base) — the ones before were projected before they were moved)
+  const done = B.authoredUV || [], b0 = B.base || 0; let di = 0, n = 0;
+  for (let i = b0; i < B.count; i++) {
     while (di < done.length && done[di][1] <= i) di++;
     if (di < done.length && i >= done[di][0]) continue;
-    if (T[i * 2] <= 0 || B.uvLock?.has(i)) continue;
-    const x = B.p[i * 3], y = B.p[i * 3 + 1], z = B.p[i * 3 + 2], nx = Math.abs(B.n[i * 3]), ny = Math.abs(B.n[i * 3 + 1]), nz = Math.abs(B.n[i * 3 + 2]);
-    if (ny >= nx && ny >= nz) { B.uv[i * 2] = x; B.uv[i * 2 + 1] = z; } else if (nx >= nz) { B.uv[i * 2] = z; B.uv[i * 2 + 1] = y; } else { B.uv[i * 2] = x; B.uv[i * 2 + 1] = y; }
+    const j = i - b0;
+    if (T[j * 2] <= 0 || B.uvLock?.has(i)) continue;
+    const x = B.p[j * 3], y = B.p[j * 3 + 1], z = B.p[j * 3 + 2], nx = Math.abs(B.n[j * 3]), ny = Math.abs(B.n[j * 3 + 1]), nz = Math.abs(B.n[j * 3 + 2]);
+    if (ny >= nx && ny >= nz) { B.uv[j * 2] = x; B.uv[j * 2 + 1] = z; } else if (nx >= nz) { B.uv[j * 2] = z; B.uv[j * 2 + 1] = y; } else { B.uv[j * 2] = x; B.uv[j * 2 + 1] = y; }
     n++;
   }
   return n;
@@ -266,10 +269,12 @@ export function projectTrimUVs(B) {
 export function deckUV(B, from, dx, dz) {
   const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l;
   const lock = (B.uvLock ||= new Set());
-  for (let i = from; i < B.count; i++) {
-    if (Math.abs(B.n[i * 3 + 1]) < .7 || !(B.extra.aTrim.data[i * 2] > 0)) continue;
-    const x = B.p[i * 3], z = B.p[i * 3 + 2];
-    B.uv[i * 2] = x * dx + z * dz; B.uv[i * 2 + 1] = -x * dz + z * dx; lock.add(i);
+  const b0 = B.base || 0;   // ([mobile load] a compacted builder's arrays start at vertex b0)
+  for (let i = Math.max(from, b0); i < B.count; i++) {
+    const j = i - b0;
+    if (Math.abs(B.n[j * 3 + 1]) < .7 || !(B.extra.aTrim.data[j * 2] > 0)) continue;
+    const x = B.p[j * 3], z = B.p[j * 3 + 2];
+    B.uv[j * 2] = x * dx + z * dz; B.uv[j * 2 + 1] = -x * dz + z * dx; lock.add(i);
   }
 }
 

@@ -6,12 +6,15 @@ import { drain, due } from './jobs.js';   // [F30] keepOutOf as a job
 export class MeshBuilder {
   constructor(extra = {}) {
     this.p = []; this.n = []; this.c = []; this.uv = []; this.i = [];
+    // [mobile load, 12 Dec] vertices already moved to typed segments by compact(): `base` of them; the arrays above hold
+    // vertex `base` on (an index into them is the vertex number − base). Indices (this.i) stay whole and global.
+    this.base = 0; this.segs = [];
     this.extra = Object.fromEntries(Object.entries(extra).map(([k, size]) => [k, { size, data: [] }]));
     this.cur = { color: [1, 1, 1] };
     this.members = [];   // [first, end) index ranges of each beam / box / pyramid / cylinder (whole-member culling)
     for (const [k, v] of Object.entries(this.extra)) this.cur[k] = new Array(v.size).fill(0);
   }
-  get count() { return this.p.length / 3; }
+  get count() { return this.base + this.p.length / 3; }
   set(attrs) { Object.assign(this.cur, attrs); return this; }
   color(c) { const col = c instanceof THREE.Color ? c : new THREE.Color(c); this.cur.color = [col.r, col.g, col.b]; return this; }
   vertex(x, y, z, nx, ny, nz, u = 0, v = 0) {
@@ -81,6 +84,7 @@ export class MeshBuilder {
   keepOutOf(inside, opts = {}) { return drain(this.keepOutOfJob(inside, opts)); }
   /** keepOutOf as a job ([F30]: js/world/toolbox/core/jobs.js): pauses every few hundred triangles when its slice is used up. */
   *keepOutOfJob(inside, { whole = false } = {}) {
+    if (this.base) throw new Error('keepOutOf on a compacted builder');   // [mobile load] (its positions are partly in segments)
     const P = this.p, kept = [];
     let dropped = 0;
     const hit = (A, B, C) => {
@@ -124,21 +128,46 @@ export class MeshBuilder {
     return dropped;
   }
 
-  geometry() {
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3));
-    g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3));
-    g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3));
-    g.setAttribute('uv', new THREE.Float32BufferAttribute(this.uv, 2));
-    for (const [k, e] of Object.entries(this.extra)) g.setAttribute(k, new THREE.Float32BufferAttribute(e.data, e.size));
-    if (this.count > 65535) g.setIndex(new THREE.Uint32BufferAttribute(this.i, 1)); else g.setIndex(this.i);
+  /**
+   * [mobile load, 12 Dec] Move the vertices built so far into typed arrays (Float32: half a plain number array's 8 bytes a
+   * value, and no spare capacity): a map-wide builder — Long Valley's landmarks, ~4 M vertices even on Low — had held
+   * every one as plain numbers until the end, ~0.5–0.75 GB, and phones closed the tab while the map loaded. Call it only
+   * between pieces: code still holding a vertex number reads the arrays at (number − base). Indices are untouched.
+   */
+  compact() {
+    const n = this.p.length / 3;
+    if (!n) return this;
+    const seg = { n, p: new Float32Array(this.p), nr: new Float32Array(this.n), c: new Float32Array(this.c), uv: new Float32Array(this.uv), extra: {} };
+    this.p = []; this.n = []; this.c = []; this.uv = [];
+    for (const [k, e] of Object.entries(this.extra)) { seg.extra[k] = new Float32Array(e.data); e.data = []; }
+    this.segs.push(seg); this.base += n;
+    return this;
+  }
+  /** The finished geometry. `consume`: [mobile load, 12 Dec] each build array is dropped as soon as its typed copy is
+   *  made (the builder is empty after: free()), not held beside every copy to the end. */
+  geometry({ consume = false } = {}) {
+    const g = new THREE.BufferGeometry(), n = this.count;
+    const attr = (key, size, segKey, arr) => {
+      if (!this.segs.length) return new THREE.Float32BufferAttribute(arr, size);
+      const out = new Float32Array(n * size); let o = 0;
+      for (const sg of this.segs) { const a = segKey === 'extra' ? sg.extra[key] : sg[segKey]; out.set(a, o); o += a.length; }
+      for (let k = 0; k < arr.length; k++) out[o + k] = arr[k];
+      return new THREE.BufferAttribute(out, size);
+    };
+    g.setAttribute('position', attr('p', 3, 'p', this.p)); if (consume) { this.p = []; for (const sg of this.segs) sg.p = null; }
+    g.setAttribute('normal', attr('n', 3, 'nr', this.n)); if (consume) { this.n = []; for (const sg of this.segs) sg.nr = null; }
+    g.setAttribute('color', attr('c', 3, 'c', this.c)); if (consume) { this.c = []; for (const sg of this.segs) sg.c = null; }
+    g.setAttribute('uv', attr('uv', 2, 'uv', this.uv)); if (consume) { this.uv = []; for (const sg of this.segs) sg.uv = null; }
+    for (const [k, e] of Object.entries(this.extra)) { g.setAttribute(k, attr(k, e.size, 'extra', e.data)); if (consume) { e.data = []; for (const sg of this.segs) sg.extra[k] = null; } }
+    if (n > 65535) g.setIndex(new THREE.Uint32BufferAttribute(this.i, 1)); else g.setIndex(n ? new THREE.Uint16BufferAttribute(this.i, 1) : this.i);
+    if (consume) this.free();
     g.computeBoundingSphere();
     return g;
   }
   /** [fidelity 2, item 8] Drop the build arrays once the geometry is made: a builder still reachable from a closure
    *  (a landmark set's tick) had kept them for the whole ride — NYC's landmarks ~160 MB of plain number arrays. */
   free() {
-    this.p = []; this.n = []; this.c = []; this.uv = []; this.i = []; this.members = [];
+    this.p = []; this.n = []; this.c = []; this.uv = []; this.i = []; this.members = []; this.base = 0; this.segs = [];
     for (const e of Object.values(this.extra)) e.data = [];
     return this;
   }
@@ -216,7 +245,7 @@ export const hash = (n) => { n = (n ^ 61) ^ (n >>> 16); n = n + (n << 3) | 0; n 
  * map-wide merged mesh can be frustum-culled cell by cell instead of drawn whole every frame. Every attribute is
  * carried over; vertices are re-indexed per cell. Returns [[key, geometry], …] (key "i,j").
  */
-export function splitGeometryByCell(g, cellM = 600) {
+export function splitGeometryByCell(g, cellM = 600, { pack = false } = {}) {   // pack: [mobile load] each cell packed (packGeometry) as it's made
   const idx = g.index ? g.index.array : null, pos = g.attributes.position.array;
   const nTri = (idx ? idx.length : pos.length / 3) / 3, vi = (k) => (idx ? idx[k] : k);
   const cells = new Map();
@@ -238,6 +267,7 @@ export function splitGeometryByCell(g, cellM = 600) {
     }
     cg.setIndex(order.length > 65535 ? new THREE.Uint32BufferAttribute(index, 1) : new THREE.Uint16BufferAttribute(index, 1));
     cg.computeBoundingSphere();
+    if (pack) packGeometry(cg);   // ([mobile load, 12 Dec] its float normals and colours let go now, not after every cell exists)
     out.push([key, cg]);
   }
   return out;

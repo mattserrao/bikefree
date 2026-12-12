@@ -458,7 +458,7 @@ export function coastModels(ctx) {
           if (!g) continue;
           // ([pass 2] the stacks are granite on the sheet's cliff cell, wet and weeded at the sea's level like the cliffs they stood in)
           tr('cliff', SEA); const sb0 = S.count; appendKit(S, g, placeAt(q.x, SEA - .35, q.z, s.yaw * Math.PI / 180, s.s));
-          if (S.extra?.aTrim) for (let i = sb0; i < S.count; i++) S.extra.aTrim.data[i * 2 + 1] = SEA;
+          if (S.extra?.aTrim) for (let i = sb0; i < S.count; i++) S.extra.aTrim.data[(i - (S.base || 0)) * 2 + 1] = SEA;   // ([mobile load] (number − base): mesh-builder.js compact)
           // [pass 3] the ring starts inside the rock's flare (r0 .72) and runs 20 m out; v 1 - the surf bands break on the stone and spread outward
           const r0 = [9, 7, 5.5][s.v - 1] * s.s * .72, n = 28, base = foam.count;
           for (let k = 0; k <= n; k++) {
