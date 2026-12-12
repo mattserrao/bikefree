@@ -228,7 +228,7 @@ export class CityScene {
     }
   }
 
-  /** [waterfront, 9 Dec] A round place paved by a landmark (Port Lantern's quay promenade): no grass tufts or blades
+  /** [waterfront, 9 Dec] A round place paved by a landmark (Port-Lanterne's quay promenade): no grass tufts or blades
    *  grow there (graph-world.js's cover tests bareAt). */
   addBare(x, z, rad) {
     const g = (this.bareGrid ||= new Map()), o = { x, z, r2: rad * rad };

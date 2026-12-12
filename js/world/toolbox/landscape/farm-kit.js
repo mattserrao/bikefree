@@ -155,6 +155,32 @@ export function bale(M, x, y, z, yaw, wrapped, seed) {
   M.color(body).beam(A, B, r * 1.85, r * 1.85);
   M.color(end).beam(A.clone().lerp(B, -.01), A.clone().lerp(B, .04), r * 1.5, r * 1.5).beam(B.clone().lerp(A, .04), B.clone().lerp(A, -.01), r * 1.5, r * 1.5);
 }
+/** [cdb polish, 11 Dec] A round bale as a round bale (Côte des Brumes' Breton kit; bale() is a box): a 12-sided drum
+ *  lying on its side, ~1.5 m across and 1.2 m long, its curved face a little lighter on top; the ends the rolled straw's
+ *  rings (a darker centre); wrapped ones in plastic, the ends puckered. */
+export function roundBale(M, x, y, z, yaw, wrapped, seed) {
+  const r = .74 + seed * .06, L = 1.2, N = 12, c = Math.cos(yaw), s = Math.sin(yaw), cy = y + r - .06;
+  const wrapC = seed < .55 ? '#e6e8e3' : seed < .7 ? '#d9ddd9' : seed < .85 ? '#4c6643' : '#26292b';
+  const body = new THREE.Color(wrapped ? wrapC : seed < .5 ? '#bfa266' : '#b39860'), endC = new THREE.Color(wrapped ? wrapC : '#a68a55'), core = new THREE.Color(wrapped ? wrapC : '#8f7546');
+  const ax = c, az = -s;   // (along the drum)
+  const P = (a, u, rr) => { const ca = Math.cos(a), sa = Math.sin(a); return [x + ax * u + (-az) * ca * rr, cy + sa * rr, z + az * u + ax * ca * rr]; };
+  const tmp = new THREE.Color();
+  // the curved face
+  for (let k = 0; k < N; k++) {
+    const a0 = k / N * Math.PI * 2, a1 = (k + 1) / N * Math.PI * 2, am = (a0 + a1) / 2, base = M.p.length / 3;
+    tmp.copy(body).multiplyScalar(.82 + .22 * (Math.sin(am) * .5 + .5) + (hash(seed * 31 + k) - .5) * .06); M.color(tmp);
+    const nx = -az * Math.cos(am), ny = Math.sin(am), nz = ax * Math.cos(am);
+    for (const [a, u] of [[a0, -L / 2], [a0, L / 2], [a1, L / 2], [a1, -L / 2]]) { const p = P(a, u, r); M.vertex(p[0], p[1], p[2], nx, ny, nz); }
+    M.tri(base, base + 1, base + 2); M.tri(base, base + 2, base + 3);   // (outward: counter-clockwise seen from outside)
+  }
+  // the two ends: a fan of rings, darker at the core
+  for (const e of [-1, 1]) {
+    const u = e * L / 2, base = M.p.length / 3;
+    M.color(core); { const p = P(0, u + e * .01, 0); M.vertex(p[0], p[1], p[2], ax * e, 0, az * e); }
+    for (let k = 0; k <= N; k++) { const a = k / N * Math.PI * 2, p = P(a, u, r * (wrapped ? .97 : 1)); tmp.copy(endC).multiplyScalar(.9 + .14 * hash(seed * 17 + k)); M.color(tmp); M.vertex(p[0], p[1], p[2], ax * e, 0, az * e); }
+    for (let k = 0; k < N; k++) { if (e > 0) M.tri(base, base + 2 + k, base + 1 + k); else M.tri(base, base + 1 + k, base + 2 + k); }
+  }
+}
 const FLOWERS = ['#8090b8', '#d9d5c8', '#c2a444', '#8a7aa6', '#cfcabc', '#a98a3e'];   // (muted, September: user, 23 Nov)
 /** A clump of roadside wildflowers (chicory blue, Queen Anne's lace white, goldenrod, asters), or a grass tuft. */
 export function verge(M, x, y, z, seed, flower, s = 1) {

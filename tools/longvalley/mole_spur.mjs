@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Port Lantern's Môle as a ride (user, 9 Dec 2026: "the road to the lighthouse … is disconnected and should be fixed. As
+// Port-Lanterne's Môle as a ride (user, 9 Dec 2026: "the road to the lighthouse … is disconnected and should be fixed. As
 // well as make the road out a rideable option"): a way out along the breakwater from Quai des Lanternes to the green
 // light at its end — "Jetée du Môle", a path ridden out and back (a dead end: the U-turn under the light).
 //   - Quai des Lanternes is split where the breakwater's line meets it (a new junction);
@@ -68,7 +68,7 @@ for (let k = 0; k <= n; k++) {
   P.push({ ...p, z: R.z + (DECK - R.z) * s });
 }
 const nE = freshN(), [ela, elo] = toLL(end.x, end.y);
-json.nodes.push({ id: nE, name: `${NAME} (the light)`, lat: +ela.toFixed(6), lon: +elo.toFixed(6), ele: DECK });
+json.nodes.push({ id: nE, name: `${NAME} (le feu)`, lat: +ela.toFixed(6), lon: +elo.toFixed(6), ele: DECK });
 const S = { id: freshE(), from: nJ, to: nE, name: NAME, kind: 'path', lat: [], lon: [], ele: [] };
 enc(S, P);
 // every sample but the junction's mouth: a deck — over the water nothing filled under it, and across the quay no

@@ -5,8 +5,8 @@
   "season": "summer",
   "shrubTurn": 0.2,
   "cliffRock": true,
-  "clouds": 0.4,
-  "verge": "#7c9a4c",
+  "clouds": 0.6,
+  "verge": "#6d7d48",
   "buildingStyles": [
    {
     "preset": "braise-basalt",
@@ -296,7 +296,7 @@
       75
      ]
     ],
-    "note": "Port Lantern (photo look, 9 Dec): the quay houses facing the bay, Breton shops along Quai des Lanternes",
+    "note": "Port-Lanterne (photo look, 9 Dec): the quay houses facing the bay, Breton shops along Quai des Lanternes",
     "archetypes": {
      "village": 1.4,
      "block": 0.25,
@@ -360,6 +360,11 @@
      ]
     ],
     "note": "the Pic des Brumes (5 Dec): conifers with height, thinning to the tree line"
+   },
+   "roadClear": {
+    "trunkM": 6,
+    "crownGapM": 1.0,
+    "note": "[cdb polish, 11 Dec] review item 3: no crown over the road, trunks 6 m off the edge (the chase camera rode inside the crowns on the Combe de Fer and the Haut-Col)"
    }
   },
   "trims": "longvalley",
@@ -398,6 +403,31 @@
     44.33828,
     -3.3644,
     120
+   ],
+   [
+    44.315559,
+    -3.496159,
+    85
+   ],
+   [
+    44.2910344,
+    -3.5081115,
+    400
+   ],
+   [
+    44.2759877,
+    -3.5220004,
+    300
+   ],
+   [
+    44.3727078,
+    -3.4012711,
+    300
+   ],
+   [
+    44.3281798,
+    -3.449668,
+    220
    ]
   ],
   "snow": {
@@ -413,7 +443,7 @@
    "note": "the Pic des Brumes (5 Dec): snow above the line, bare rock on the steep faces — inside the massif's box only",
    "verge": "#7a8150"
   },
-  "noPoles": "^(Route de la Brume|Combe de Fer|Route des Granges|Montée du Haut-Col|Corniche des Neiges|Montée du Pic|Boucle du Pic|Viaduc de Braise|Route de Braise|Montée du Cratère|Bord du Cratère|Chemin de la Lande|Boucle de la Lande|Route des Dunes|Voie des Colonnes|Piste des Caravanes|Montée des Sables|Circuit de l'Oasis)",
+  "noPoles": "^",
   "poleStep": 8,
   "cropSwap": {
    "soy": "sunflower"
@@ -624,6 +654,189 @@
    "evenSpecies": true,
    "sizeBands": true,
    "volume": 1
+  },
+  "kit": "breton",
+  "treeMix": {
+   "woods": [
+    [
+     "redoak",
+     24
+    ],
+    [
+     "beech",
+     20
+    ],
+    [
+     "whiteash",
+     14
+    ],
+    [
+     "birch",
+     10
+    ],
+    [
+     "blackcherry",
+     9
+    ],
+    [
+     "sugarmaple",
+     8
+    ],
+    [
+     "redmaple",
+     7
+    ],
+    [
+     "whitepine",
+     5
+    ],
+    [
+     "willow",
+     3
+    ]
+   ],
+   "hedge": [
+    [
+     "whiteash",
+     22
+    ],
+    [
+     "blackcherry",
+     22
+    ],
+    [
+     "redoak",
+     18
+    ],
+    [
+     "redmaple",
+     14
+    ],
+    [
+     "sugarmaple",
+     12
+    ],
+    [
+     "birch",
+     12
+    ]
+   ],
+   "yard": [
+    [
+     "sugarmaple",
+     22
+    ],
+    [
+     "redoak",
+     16
+    ],
+    [
+     "birch",
+     16
+    ],
+    [
+     "blackcherry",
+     16
+    ],
+    [
+     "redmaple",
+     14
+    ],
+    [
+     "whiteash",
+     16
+    ]
+   ],
+   "street": [
+    [
+     "sugarmaple",
+     30
+    ],
+    [
+     "redmaple",
+     25
+    ],
+    [
+     "whiteash",
+     20
+    ],
+    [
+     "redoak",
+     25
+    ]
+   ],
+   "pasture": [
+    [
+     "redoak",
+     45
+    ],
+    [
+     "sugarmaple",
+     25
+    ],
+    [
+     "whiteash",
+     20
+    ],
+    [
+     "willow",
+     10
+    ]
+   ],
+   "orn": [
+    [
+     "crabapple",
+     20
+    ],
+    [
+     "pear",
+     15
+    ],
+    [
+     "jmaple",
+     10
+    ],
+    [
+     "serviceberry",
+     15
+    ],
+    [
+     "birchclump",
+     20
+    ],
+    [
+     "fdogwood",
+     10
+    ],
+    [
+     "redbud",
+     10
+    ]
+   ]
+  },
+  "treeMixNote": "[cdb polish, 11 Dec] the Breton set (review item 18: tall conifers over Kerbrume's roofs and on the coast): broadleaves below the Pic's alpine woods — oak, beech, ash, birch, cherry; a pine now and then in the woods, no spruce, hemlock or blue spruce in the yards, streets and hedges",
+  "surfByName": {
+   "Jetée du Môle": "sett"
+  },
+  "facade": {
+   "render": 1,
+   "shops": 1,
+   "note": "[cdb polish, 11 Dec] review items 29-30: lime-wash with grain, weather and bare stone; shop windows with reflections and goods"
+  },
+  "leafInk": 0.6,
+  "abutments": true,
+  "modelBridgesNote": "[cdb polish, 11 Dec, bridges review 3-5, 8] + the Môle (mole_spur.mjs's own entry, kept in the config now), the Viaduc de Braise, the Tunnel de Lave, the Tunnel des Neiges, the Aqueduc de la Gorge: their models draw the sides; no world slab, parapets or piers",
+  "stoneParapets": {
+   "thick": 0.45,
+   "height": 0.9,
+   "note": "[cdb polish, 11 Dec, bridges review 6-7] box-section stone parapets with coping and end posts on the world-drawn decks (Kerbrume, the Moulin bridges, Route de la Brume, Pont des Gorges, Route de Braise)"
+  },
+  "deepDecks": {
+   "names": [
+    "Route de la Brume"
+   ],
+   "depth": 2,
+   "note": "[cdb polish, 11 Dec, bridges review 7] the gorge bridge: a 2 m deck on tapered piers"
   }
  },
  "id": "longvalley",
@@ -714,7 +927,7 @@
  ],
  "keepJointPairs": [
   [
-   "Canal Towpath",
+   "Chemin de Halage",
    "Quai du Bassin"
   ],
   [
@@ -827,12 +1040,14 @@
   "note": "the lighthouse, Phare des Brumes"
  },
  "effects": {
-  "water": {},
+  "water": {
+   "horizon": 1
+  },
   "shoreline": {},
   "village": {},
   "frontYards": {},
   "sky": {
-   "clouds": 0.4,
+   "clouds": 0.6,
    "airFalloff": 0.000667,
    "airFarM": 7400,
    "grade": {
@@ -845,16 +1060,26 @@
     "split": 0.25
    }
   },
-  "atmosphere": {},
+  "atmosphere": {
+   "leaves": 0.5,
+   "leafCover": true,
+   "leafTones": "late-summer"
+  },
   "canopyShade": {},
   "roadLook": {
    "paint": true,
    "tone": [
+    1.08,
     1.02,
-    1.02,
-    1.02
+    0.93
    ],
-   "leaves": 0.2
+   "leaves": 0.15,
+   "leafCanopy": true,
+   "sat": 0.25,
+   "hex": true,
+   "patches": false,
+   "sheen": 0.35,
+   "paintPaved": false
   },
   "grade": {
    "shadows": [
@@ -1222,7 +1447,7 @@
  },
  "mapLabels": [
   [
-   "Port Lantern",
+   "Port-Lanterne",
    44.31809,
    -3.49372,
    1
@@ -1286,17 +1511,323 @@
    44.28372,
    -3.48996,
    2
+  ],
+  [
+   "Kerbrume",
+   44.3236,
+   -3.4805,
+   1
+  ],
+  [
+   "Pic des Brumes",
+   44.3598,
+   -3.392,
+   1,
+   1
+  ],
+  [
+   "Landes",
+   44.2935,
+   -3.43,
+   1,
+   1
+  ],
+  [
+   "Île de Braise",
+   44.2672,
+   -3.5085,
+   1,
+   1
+  ],
+  [
+   "Les Dunes",
+   44.358,
+   -3.482,
+   1,
+   1
   ]
  ],
  "osmMinNodes": 500,
  "buildSteps": [
   "tools/longvalley/smooth_joints.mjs",
   "tools/longvalley/mole_spur.mjs",
+  "tools/longvalley/place_names.mjs",
   "tools/longvalley/qc_longvalley.mjs --write-rails",
   "tools/longvalley/segments.py",
   "tools/longvalley/heroes.py",
   "tools/longvalley/achievements.py",
   "tools/longvalley/desert_relief.py"
  ],
- "groundBaseM": -80.0
+ "groundBaseM": -80.0,
+ "attribution": "Côte des Brumes is fictional: its roads, terrain, towns and names are authored for bikefree (tools/longvalley) — no real-world map or elevation data",
+ "sources": [
+  "Authored: tools/longvalley/world.py and layout.py (a fictional map; no OpenStreetMap or elevation data)"
+ ],
+ "junctionPlaces": [
+  [
+   44.275393,
+   -3.474269,
+   "Carrefour de la Corniche"
+  ],
+  [
+   44.275574,
+   -3.416532,
+   "Croix des Vignes"
+  ],
+  [
+   44.277384,
+   -3.437242,
+   "Croix de la Lande"
+  ],
+  [
+   44.277974,
+   -3.520036,
+   "Belvédère du Cratère"
+  ],
+  [
+   44.278089,
+   -3.520484,
+   "Sommet du Cratère"
+  ],
+  [
+   44.278281,
+   -3.520089,
+   "Les Fumerolles"
+  ],
+  [
+   44.278458,
+   -3.510264,
+   "Plage Noire"
+  ],
+  [
+   44.281723,
+   -3.407068,
+   "Pont des Gorges"
+  ],
+  [
+   44.283026,
+   -3.527378,
+   "Les Coulées"
+  ],
+  [
+   44.2864,
+   -3.511659,
+   "Port-Braise"
+  ],
+  [
+   44.294934,
+   -3.504142,
+   "Pied du Phare"
+  ],
+  [
+   44.298914,
+   -3.510041,
+   "Maison du Gardien"
+  ],
+  [
+   44.3,
+   -3.508786,
+   "Phare des Brumes"
+  ],
+  [
+   44.301807,
+   -3.439097,
+   "Haut de la Lande"
+  ],
+  [
+   44.30778,
+   -3.499247,
+   "Entrée du Port"
+  ],
+  [
+   44.31357,
+   -3.495858,
+   "Cale du Port"
+  ],
+  [
+   44.317007,
+   -3.494728,
+   "Marché de Nuit"
+  ],
+  [
+   44.317188,
+   -3.491967,
+   "Haut de la Halle"
+  ],
+  [
+   44.318276,
+   -3.475523,
+   "Pied de la Côte"
+  ],
+  [
+   44.31945,
+   -3.464855,
+   "Moulin de la Brume"
+  ],
+  [
+   44.319877,
+   -3.429078,
+   "Chapelle de la Lande"
+  ],
+  [
+   44.32026,
+   -3.478664,
+   "Porte de l'Est"
+  ],
+  [
+   44.32052,
+   -3.483537,
+   "Remparts Ouest"
+  ],
+  [
+   44.321712,
+   -3.456446,
+   "Croix des Moulins"
+  ],
+  [
+   44.322808,
+   -3.47294,
+   "Bas du Faubourg"
+  ],
+  [
+   44.323702,
+   -3.494728,
+   "Quai Nord"
+  ],
+  [
+   44.32628,
+   -3.488955,
+   "Pont Vieux"
+  ],
+  [
+   44.32628,
+   -3.483457,
+   "Les Halles"
+  ],
+  [
+   44.32628,
+   -3.471759,
+   "Place du Faubourg"
+  ],
+  [
+   44.326687,
+   -3.495858,
+   "Entrée de Kerbrume"
+  ],
+  [
+   44.327545,
+   -3.363162,
+   "Bout du Lac"
+  ],
+  [
+   44.328135,
+   -3.472512,
+   "Place de l'Écluse"
+  ],
+  [
+   44.328225,
+   -3.455316,
+   "Pont de l'Écluse"
+  ],
+  [
+   44.329853,
+   -3.473642,
+   "Pont-levis du Bassin"
+  ],
+  [
+   44.330313,
+   -3.494209,
+   "Bout du Quai"
+  ],
+  [
+   44.330414,
+   -3.423184,
+   "Bassin des Vergers"
+  ],
+  [
+   44.332567,
+   -3.360426,
+   "Rive du Lac"
+  ],
+  [
+   44.347042,
+   -3.496109,
+   "Pied des Sables"
+  ],
+  [
+   44.362392,
+   -3.440974,
+   "Valbrume"
+  ],
+  [
+   44.362873,
+   -3.488076,
+   "Grande Dune"
+  ],
+  [
+   44.364049,
+   -3.469248,
+   "Temple d'Ammara"
+  ],
+  [
+   44.364067,
+   -3.383889,
+   "Haut-Col"
+  ],
+  [
+   44.36443,
+   -3.370729,
+   "Refuge des Neiges"
+  ],
+  [
+   44.367125,
+   -3.472826,
+   "Puits d'Ammara"
+  ],
+  [
+   44.369658,
+   -3.472386,
+   "Falaise des Tombeaux"
+  ],
+  [
+   44.37098,
+   -3.427798,
+   "Les Granges"
+  ],
+  [
+   44.371739,
+   -3.360928,
+   "Sommet du Pic"
+  ],
+  [
+   44.372183,
+   -3.395825,
+   "Pied du Haut-Col"
+  ],
+  [
+   44.373262,
+   -3.361385,
+   "Vieille Tour"
+  ],
+  [
+   44.373515,
+   -3.359736,
+   "Les Cairns"
+  ],
+  [
+   44.377291,
+   -3.494609,
+   "Cité des Sables"
+  ],
+  [
+   44.315234,
+   -3.495243,
+   "Pied du Môle"
+  ],
+  [
+   44.315885,
+   -3.497075,
+   "Jetée du Môle (le feu)"
+  ]
+ ]
 }

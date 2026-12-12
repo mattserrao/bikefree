@@ -532,7 +532,7 @@ export function highModels(ctx) {
       const p = along(pts, cum, s), q = along(pts, cum, Math.min(len, s + step));
       const nx = -p.dz, nz = p.dx;
       for (const sd of [-1, 1]) {
-        const w0 = half + .25, w1 = G - .35, wm = (w0 + w1) / 2;
+        const w0 = half + .25, w1 = G - .2, wm = (w0 + w1) / 2;   // ([cdb polish, bridges review item 9] the walkway on to the girder's inner face: no open slot)
         setTrim(S, 'deck'); const dk0 = S.count;   // (the timber deck: planks laid along the way — the sheet's deck cell, turned to it)
         S.color(TIMBER); S.beam(V(p.x + nx * sd * wm, p.y - .12, p.z + nz * sd * wm), V(q.x + nx * sd * wm, q.y - .12, q.z + nz * sd * wm), w1 - w0, .22);
         deckUV(S, dk0, q.x - p.x, q.z - p.z);
@@ -914,6 +914,20 @@ export function highModels(ctx) {
         arch(pts, cum, sa + 1, sb - 1, () => yt - rr, () => yt + 3, Wv - .6, STONE_D);
       }
     }
+    // ([cdb polish, 11 Dec, bridges review item 2] the spandrel over each pier: both faces from the impost up to the deck,
+    //  across the pier's 4.4 m — between the arches' faces the slot over every pier had been open to the sky)
+    S.color(STONE);
+    for (const sp of piers) {
+      const A = along(pts, cum, Math.max(0, sp - 2.25)), B = along(pts, cum, Math.min(len, sp + 2.25));
+      for (const sd of [-1, 1]) {
+        const off = (q, y) => V(q.x - q.dz * sd * Wv, y, q.z + q.dx * sd * Wv);
+        const ya = springOf(A) - .5, yb = springOf(B) - .5;
+        if (sd > 0) S.quad(off(A, ya), off(B, yb), off(B, B.y - .4), off(A, A.y - .4)); else S.quad(off(B, yb), off(A, ya), off(A, A.y - .4), off(B, B.y - .4));
+      }
+      // its top between the faces, under the deck (no light through the joint)
+      const a1 = V(A.x + A.dz * Wv, A.y - .4, A.z - A.dx * Wv), a2 = V(A.x - A.dz * Wv, A.y - .4, A.z + A.dx * Wv), b1 = V(B.x + B.dz * Wv, B.y - .4, B.z - B.dx * Wv), b2 = V(B.x - B.dz * Wv, B.y - .4, B.z + B.dx * Wv);
+      S.quad(a1, b1, b2, a2);
+    }
     // the deck's edge: a cornice and the parapets (the world's own slab and parapets are switched off here)
     setTrim(S, 'granite');
     for (let s = 0; s < len - .5; s += 5) {
@@ -923,6 +937,11 @@ export function highModels(ctx) {
         S.color(STONE); S.beam(V(p.x + nx * sd * (half + .75), p.y + .45, p.z + nz * sd * (half + .75)), V(q.x + nx * sd * (half + .75), q.y + .45, q.z + nz * sd * (half + .75)), .5, 1.05);
       }
       S.color('#77706a'); S.beam(V(p.x, p.y - .45, p.z), V(q.x, q.y - .45, q.z), 2 * half + .4, .6);
+    }
+    // ([cdb polish, bridges review item 10] the parapets' and cornices' ends closed: a pier post at each end, not an open tube)
+    for (const s2 of [0, len]) {
+      const p = along(pts, cum, s2), nx = -p.dz, nz = p.dx;
+      for (const sd of [-1, 1]) { S.color(STONE_D); S.box(p.x + nx * sd * (half + .8), p.y - 1.05, p.z + nz * sd * (half + .8), .8, 2.75, .8, Math.atan2(p.dx, p.dz)); }
     }
     setTrim(S, null);
     tally('viaduct (S)', sCount() - s0);

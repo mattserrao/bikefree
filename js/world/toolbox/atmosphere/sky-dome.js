@@ -30,7 +30,7 @@ export const SKY_GLSL = /* glsl */`
     // Mie: the forward glow (Henyey-Greenstein, g .76), and the sun's disc
     float g = .76, hg = (1. - g * g) / pow(1. + g * g - 2. * g * mu, 1.5) / (4. * 3.14159);
     air += sunCol * hg * .055;
-    air += sunCol * smoothstep(.99985, .99993, mu) * 8.;
+    air += mix(sunCol, vec3(dot(sunCol, vec3(.333))), .75) * (smoothstep(.99982, .99994, mu) * 8. + smoothstep(.999, .99994, mu) * .6);   // ([cdb polish] near white, soft edged: no green rim)
     return air;
   }
   float bfCloudDensity(vec2 q, float cover, float t) {
@@ -97,11 +97,17 @@ export function makeSkyDome({ radius = 8000, order = -1000 } = {}) {
       varying vec3 vDir;
       ${NOISE_GLSL}
       ${ATMO_GLSL}
+      // ([cdb polish, 11 Dec] review item 10, "the sun is a small disc with a green ring": the disc's core near white (a warm
+      //  colour × 30 clipped channel by channel, red first, and its rim went yellow-green), its edge soft, a small aureole)
+      vec3 bfSunDisc(float mu, vec3 sunCol) {
+        vec3 w = mix(sunCol, vec3(dot(sunCol, vec3(.333))), .75);
+        return w * (smoothstep(.99982, .99994, mu) * 22. + smoothstep(.9990, .99994, mu) * 1.6);
+      }
       vec3 bfAirLut(vec3 d, vec3 s) { vec2 uv = atmoUV(d, s); uv = (uv * vec2(47., 63.) + .5) / vec2(48., 64.); return texture2D(uSkyLut, uv).rgb * uSkyK; }
       ${SKY_GLSL
         // ([sky and atmosphere] with the model on: the air from its table, the sun's disc on it; the clouds' bellies
         //  darker; no authored horizon band — the model's own horizon is the haze the land fades into)
-        .replace('vec3 col = bfSkyAir(d, sunDir, horizon, zenith, sunCol);', 'vec3 col = uSkyLutOn > .5 ? bfAirLut(d, sunDir) + sunCol * smoothstep(.99985, .99993, dot(d, sunDir)) * 30. : bfSkyAir(d, sunDir, horizon, zenith, sunCol);')
+        .replace('vec3 col = bfSkyAir(d, sunDir, horizon, zenith, sunCol);', 'vec3 col = uSkyLutOn > .5 ? bfAirLut(d, sunDir) + bfSunDisc(dot(d, sunDir), sunCol) : bfSkyAir(d, sunDir, horizon, zenith, sunCol);')
         .replace('vec3 cc = mix(shade, vec3(1.) + sunCol * .25, lit);', 'vec3 cc = mix(shade * (1. - uCloudDark), (vec3(1.) + sunCol * .25) * (1. + uCloudDark * 1.2), lit);')
         .replace('col = mix(col, horizon, smoothstep(.045, .0, d.y));', 'col = mix(col, horizon, smoothstep(.045, .0, d.y) * (1. - uSkyLutOn));')}
       void main() {

@@ -807,6 +807,7 @@ fieldset.account legend { font-size: 13px; color: var(--muted); padding: 0 4px; 
 .sum-extras .shots { display: flex; gap: 6px; overflow-x: auto; }
 .sum-extras .shots img { height: 64px; border-radius: 6px; cursor: pointer; }
 .sum-extras .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.sum-map img { width: 100%; max-height: 180px; object-fit: contain; border-radius: 8px; cursor: pointer; }   /* [cdb polish, 11 Dec] the ride on the map picture */
 .bug-line button { margin-left: 8px; }
 
 /* ---------- [place map] the main menu's map of places (js/app/place-map.js) ---------- */

@@ -221,7 +221,8 @@ function renderCityMap() {
   const bd = backdropOf(card);
   $('cityMap').classList.toggle('has-picture', !!bd);
   const lines = bd ? [...d.lines, backdropFrame(bd.box)] : d.lines;
-  city.lines = drawCityMap($('cityMap'), { lines, rivers: d.rivers, waterAreas: d.waterAreas, labels: d.labels.filter((lb) => !(lb.rank > 1) || $('cityMap').clientWidth >= 520 || (city.view?.k || 1) >= 1.5),   // (no junction dots: the roads alone)
+  city.lines = drawCityMap($('cityMap'), { lines, rivers: d.rivers, waterAreas: d.waterAreas, labels: d.labels.filter((lb) => !(bd && lb.painted) && (!(lb.rank > 1) || $('cityMap').clientWidth >= 520 || (city.view?.k || 1) >= 1.5)),   // ([cdb polish, 11 Dec] a name the picture paints itself isn't lettered over it again)
+      // (no junction dots: the roads alone)
     landmarks: showLm ? d.landmarks : null, landmarkRank: landmarkRank(city.view?.k || 1, $('cityMap').clientWidth < 520),
     lit: city.goal === 'all' ? null : lit, route: city.sel ? d.paths.get(city.sel) : null, marked: city.seg, focus: city.focus,
     project: (ls, w, h, pad) => zoomProjection(fitProjection(bd ? [backdropFrame(bd.box)] : ls, w, h, bd ? 0 : pad), w, h, city.view), backdrop: bd });

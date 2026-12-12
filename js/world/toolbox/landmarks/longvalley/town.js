@@ -319,7 +319,8 @@ export function townModels(ctx) {
         if (l.flamme) {
           const fl = l.flamme, q = P(fl.p), dd = D(fl.dir), nn = { x: -dd.z, z: dd.x }, g = H(q.x, q.z), hh = fl.hw + 1.4;
           S.color('#c8102e');
-          for (const sd of [-1, 1]) { const x = q.x + nn.x * sd * hh, z = q.z + nn.z * sd * hh, g0 = standY(x, z); S.box(x, g0 - .05, z, .6, g + 7 - g0 + .05, .6, Math.atan2(dd.x, dd.z)); }
+          // ([cdb polish, 11 Dec] review item 6: its legs run down to the ground under the sidewalk too — 1.6 m up in the QC)
+          for (const sd of [-1, 1]) { const x = q.x + nn.x * sd * hh, z = q.z + nn.z * sd * hh, g0 = Math.min(standY(x, z), H(x, z), L.terrainAt?.(x, z) ?? 1e9) - .3; S.box(x, g0 - .05, z, .6, g + 7 - g0 + .05, .6, Math.atan2(dd.x, dd.z)); }
           S.beam(V(q.x - nn.x * hh, g + 7, q.z - nn.z * hh), V(q.x + nn.x * hh, g + 7, q.z + nn.z * hh), .7, .7);
           const a = V(q.x - nn.x * 2.4, g + 6.65, q.z - nn.z * 2.4), b = V(q.x + nn.x * 2.4, g + 6.65, q.z + nn.z * 2.4), m = V(q.x, g + 5.3, q.z);
           S.triangle(a, b, m); S.triangle(b, a, m);
@@ -340,7 +341,8 @@ export function townModels(ctx) {
           for (const sd of [-1, 1]) {
             let o = 5, q = null;
             for (; o < 11; o += .5) { q = { x: c.x + n.x * sd * o, z: c.z + n.z * sd * o }; if (host.buildingNear?.(q.x, q.z, 0) || wayD(q.x, q.z, 1.6) >= 1.6) break; }
-            if (!host.buildingNear?.(q.x, q.z, 0)) { const g0 = standY(q.x, q.z); S.color('#5d4a36'); S.cylinder(q.x, g0 - .05, q.z, .07, y0 + 6.9 - g0 + .05, 6, .05); }
+            // ([cdb polish, 11 Dec] review item 6, "cylinders 1.1–1.9 m up" on the Côte and the Remparts: the pole into the ground)
+            if (!host.buildingNear?.(q.x, q.z, 0)) { const g0 = Math.min(standY(q.x, q.z), H(q.x, q.z), H(q.x + 1, q.z), H(q.x - 1, q.z), H(q.x, q.z + 1), H(q.x, q.z - 1), L.terrainAt?.(q.x, q.z) ?? 1e9) - .3; S.color('#5d4a36'); S.cylinder(q.x, g0 - .05, q.z, .07, y0 + 6.9 - g0 + .05, 6, .05); }
             ends.push(V(q.x, y0 + 6.7 + (k % 2) * .3, q.z));
           }
           const [A, B] = ends, nF = 18, len = A.distanceTo(B), sag = .8;
@@ -419,7 +421,7 @@ export function townModels(ctx) {
               }
               else {   // the steps down the wall's face to the water, along it
                 const n = Math.max(2, Math.round((top[i] - Q[i].wy) / .2));
-                for (let k = 0; k < n; k++) { const f = k / n, y = top[i] - (top[i] - Q[i].wy) * (k + 1) / n, a = at(i, W0 - .6, y), b = at(i + 1, W0 - .6, y); const m = a.clone().lerp(b, .15 + f * .7); S.box(m.x, y - .02, m.z, 1.2, .22, .9, Math.atan2(ox, oz)); }
+                for (let k = 0; k < n; k++) { const f = k / n, y = top[i] - (top[i] - Q[i].wy) * (k + 1) / n, a = at(i, W0 - .6, y), b = at(i + 1, W0 - .6, y); const m = a.clone().lerp(b, .15 + f * .7); const yb = Math.min(H(m.x, m.z), Q[i].wy - .3); S.box(m.x, yb, m.z, 1.2, y + .2 - yb, .9, Math.atan2(ox, oz)); }   // ([cdb polish, 11 Dec] each step a solid block down to the water and the bank — a slab in the air had been the QC's 'floating' box in the Faubourg)
               }
               setTrim(S, null);
               const m = at(i, W1 - 1.2, top[i]);
@@ -447,6 +449,7 @@ export function townModels(ctx) {
         const lamp = (x, y, z, ox, oz) => {   // a lantern on a bracket off the wall
           S.color('#26282a'); S.beam(V(x, y, z), V(x + ox * .7, y, z + oz * .7), .06, .06); S.beam(V(x, y - .5, z), V(x + ox * .45, y - .02, z + oz * .45), .04, .04);
           S.box(x + ox * .7, y - .55, z + oz * .7, .32, .5, .32, Math.atan2(ox, oz)); S.color('#f4e3b0'); S.box(x + ox * .7, y - .48, z + oz * .7, .26, .34, .26, Math.atan2(ox, oz));
+          QC_HOOK.mount?.(2);   // ([cdb polish, 11 Dec] hung from its bracket on the wall: the map QC's "box 1.6 m up" in the Faubourg)
           glows.push({ x: x + ox * .7, y: y - .35, z: z + oz * .7, size: 4, color: '#ffd9a0' });
         };
         for (const ln of l.lanes || []) {
@@ -492,8 +495,14 @@ export function townModels(ctx) {
           S.color('#d8d2c4'); for (let i = 0; i < 6; i++) S.beam(pt(i / 6), pt((i + 1) / 6), .015, .015);
           for (let t = .12; t < .9; t += .9 / Math.max(3, len)) {
             const a = pt(t), b = pt(Math.min(.95, t + .45 / len)), h = .55 + hash(t * 31 + k) * .5;
-            S.color(CL[Math.floor(hash(t * 17 + k) * CL.length)]);
-            face(a, b, V(b.x, b.y - h, b.z), V(a.x, a.y - h, a.z), d.x, 0, d.z); face(a, b, V(b.x, b.y - h, b.z), V(a.x, a.y - h, a.z), -d.x, 0, -d.z);
+            // ([cdb polish, 11 Dec] review item 36, "blank rectangles": shapes — a sheet with a band at its hem, a shirt with
+            //  sleeves, trousers in two legs — each quad both faces)
+            const q2 = (u0, u1, y0, y1) => { const A0 = a.clone().lerp(b, u0), A1 = a.clone().lerp(b, u1); const P0 = V(A0.x, A0.y - y0, A0.z), P1 = V(A1.x, A1.y - y0, A1.z), P2 = V(A1.x, A1.y - y1, A1.z), P3 = V(A0.x, A0.y - y1, A0.z); face(P0, P1, P2, P3, d.x, 0, d.z); face(P0, P1, P2, P3, -d.x, 0, -d.z); };
+            const kind = Math.floor(hash(t * 23 + k) * 3), ci = Math.floor(hash(t * 17 + k) * CL.length);
+            S.color(CL[ci]);
+            if (kind === 0) { q2(0, 1, 0, h - .1); S.color(CL[(ci + 3) % CL.length]); q2(0, 1, h - .1, h); }
+            else if (kind === 1) { q2(.15, .85, 0, h * .8); q2(0, .15, 0, .22); q2(.85, 1, 0, .22); }
+            else { q2(.1, .9, 0, .14); q2(.1, .45, .14, h); q2(.55, .9, .14, h); }
           }
         }
       });
@@ -509,9 +518,33 @@ export function townModels(ctx) {
         };
         (l.cafe || []).forEach((c, k) => { const q = P(c.p); if (!pieceNear(q.x, q.z, 1.5)) table(q, Math.atan2(D(c.x).x, D(c.x).z) + Math.PI / 2, k); });
         (l.terraces || []).forEach((c, k) => { const q = P(c.p); if (!wallAt(q.x, q.z, .6) && wayD(q.x, q.z, 2) > .6) table(q, Math.atan2(D(c.x).x, D(c.x).z), k); });
-        S.color('#4a4d50');
-        for (const b of l.bollards || []) { const q = P(b); if (pieceNear(q.x, q.z, .3)) continue; const g = H(q.x, q.z); S.cylinder(q.x, g, q.z, .13, .85, 6, .1); S.cylinder(q.x, g + .85, q.z, .1, .12, 6, .02); }
+        // ([cdb polish, 11 Dec] review item 32, "bollards black pills": granite bornes — a squared stone post, a domed top, a
+        //  ring cut under it)
+        for (const b of l.bollards || []) { const q = P(b); if (pieceNear(q.x, q.z, .3)) continue; const g = H(q.x, q.z), tn = hash(b[0] * 977 + b[1] * 331);
+          S.color(tn < .5 ? '#9a958a' : '#8a867d'); S.box(q.x, g - .05, q.z, .3, .78, .3, tn * 3); S.color('#7b776f'); S.box(q.x, g + .62, q.z, .32, .05, .32, tn * 3); S.color(tn < .5 ? '#a39e93' : '#938f86'); S.cylinder(q.x, g + .73, q.z, .16, .1, 8, .04); }
         // people on the square: chatting by the fountain and the stalls, standing in the market
+        // ([cdb polish, 11 Dec] review item 34, "empty streets next to a full crowd": townsfolk on the sidewalks of the
+        //  boulevard, Rue des Halles and Rue Basse — standing at a door, chatting in twos, on the phone — every ~14 m, a side each)
+        if (life) {
+          const STREETS = new Set(['Boulevard de la Brume', 'Rue des Halles', 'Rue Basse', 'Rue du Faubourg', 'Rue Haute', 'Quai des Lanternes']), KINDS = ['stand', 'chat', 'stand', 'phone', 'chat'];
+          let nLife = 0;
+          for (const e of L.edges || []) {
+            if (!STREETS.has(e.name)) continue;
+            const hw = (L.wOf ? L.wOf(e) : 7) / 2, walk = e._walk || walks[e.name] || 0; if (!walk) continue;
+            let acc = 0;
+            for (let i = 1; i + 1 < e.x.length; i++) {
+              acc += Math.hypot(e.x[i] - e.x[i - 1], e.z[i] - e.z[i - 1]); if (acc < 14) continue; acc = 0;
+              const dx = e.x[i + 1] - e.x[i - 1], dz = e.z[i + 1] - e.z[i - 1], l2 = Math.hypot(dx, dz) || 1, nx = -dz / l2, nz = dx / l2, sd = hash(i * 1.7 + e.x[0]) < .5 ? -1 : 1;
+              if (hash(i * 3.3 + e.z[0]) > .7) continue;
+              const o = hw + walk * (.45 + .3 * hash(i * 9.1)), x = e.x[i] + nx * sd * o, z = e.z[i] + nz * sd * o;
+              if (host.buildingNear?.(x, z, .5)) continue;
+              const y = standY(x, z); if (standY.on !== 'walk') continue;
+              const kind = KINDS[Math.floor(hash(i * 5.7 + sd) * KINDS.length)], yaw = Math.atan2(-nx * sd, -nz * sd) + (hash(i * 2.9) - .5) * 1.6;
+              life.push({ x, z, y, yaw, kind }); nLife++;
+              if (kind === 'chat') life.push({ x: x + Math.sin(yaw) * .9, z: z + Math.cos(yaw) * .9, y, yaw: yaw + Math.PI, kind: 'chat' });
+            }
+          }
+        }
         if (life && l.stalls) for (const [k, st] of l.stalls.entries()) { const q = P(st.p), f = D(st.face); for (const u of [-1.2, 1.3]) life.push({ x: q.x + f.x * 2.4 + f.z * u, z: q.z + f.z * 2.4 - f.x * u, y: H(q.x, q.z), yaw: Math.atan2(-f.x, -f.z), kind: k % 3 ? 'stand' : 'chat' }); }
       });
 
@@ -576,7 +609,13 @@ export function townModels(ctx) {
       if (crowd.length) {
         import('../../life/figures/people.js').then(({ staticCrowdMesh, figureMaterial, randomLook, CLIP, clipRate }) => {
           const rand = randomSequence(733);
-          const list = crowd.map((p) => { const clip = [CLIP.cheer, CLIP.clap, CLIP.wave, CLIP.idle, CLIP.cheer][Math.floor(rand() * 5)]; return { look: randomLook(rand, { kids: .15, jackets: .2 }), ...p, clip, phase: rand(), rate: clipRate(clip) }; });
+          // ([cdb polish, 11 Dec] review item 35, "nearly all both arms raised in the same pose; some overlap": a mixed crowd —
+          //  a quarter cheering, the rest clapping, waving, watching, looking down the road, taking a photo — and no two
+          //  closer than 0.55 m)
+          const POSES = [CLIP.cheer, CLIP.clap, CLIP.wave, CLIP.idle, CLIP.idle, CLIP.look ?? CLIP.idle, CLIP.photo ?? CLIP.idle, CLIP.clap].filter((c) => c != null);
+          const kept = [], cellOf = (p) => `${Math.floor(p.x / .55)},${Math.floor(p.z / .55)}`, used = new Set();
+          for (const p of crowd) { const k = cellOf(p); if (used.has(k)) continue; used.add(k); kept.push(p); }
+          const list = kept.map((p) => { const clip = POSES[Math.floor(rand() * POSES.length)]; const look = randomLook(rand, { kids: .15, jackets: .2 }); return { look, ...p, yaw: p.yaw + (rand() - .5) * .5, clip, phase: rand(), rate: clipRate(clip) * (.8 + rand() * .4) }; });
           // ([perf pass, 8 Dec] as the Pic's and Braise's: in 200 m pieces, the 'lo' figures near, the 'far' ones (~64
           //  triangles) to 1.6 km, none beyond — the whole crowd at 'lo' had been 1.1 M triangles wherever it was in view)
           const mat = host.own(figureMaterial(host.uniforms?.uTime || { value: 0 })), pieces = new Map();

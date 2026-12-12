@@ -40,7 +40,7 @@ def offset_line(P, off, i0=0, i1=None, step=2):
 def main():
     out = {'format': 'bikefree-pgh-heroes-1', 'note': 'Long Valley landmarks (tools/longvalley/heroes.py)', 'heroes': [], 'buildings': [], 'landmarks': []}
     # the canal: 12 m right of the towpath (south), the aqueduct's trunk left to its model
-    name, kind, surf, P, spans, s = road('Canal Towpath')
+    name, kind, surf, P, spans, s = road('Chemin de Halage')
     a0, a1 = [(a, b) for a, b, k, n in spans if k == 'bridge'][0]
     def level(x):   # (the pound's water level at towpath x; None past the canal's head)
         return next((lv for x0, x1, lv in LY.POUNDS if x0 <= x < x1), None)

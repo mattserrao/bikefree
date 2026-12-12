@@ -5797,6 +5797,7 @@
     "js/world/graph-world.js",
     "js/world/toolbox/materials/graph-road.js",
     "js/world/toolbox/materials/lv-trim.js",
+    "js/world/toolbox/materials/road-look.js",
     "js/world/toolbox/materials/road-surface.js",
     "js/world/toolbox/scene-schema.js",
     "longvalley",
@@ -5813,6 +5814,7 @@
     "js/world/graph-world.js",
     "js/world/toolbox/materials/graph-road.js",
     "js/world/toolbox/materials/lv-trim.js",
+    "js/world/toolbox/materials/road-look.js",
     "js/world/toolbox/materials/road-surface.js",
     "js/world/toolbox/scene-schema.js",
     "longvalley",
@@ -5908,6 +5910,7 @@
     "js/world/toolbox/city/materials.js",
     "js/world/toolbox/landscape/real-terrain.js",
     "js/world/toolbox/landscape/roadside-ny.js",
+    "js/world/toolbox/map-profile.js",
     "js/world/toolbox/materials/graph-ground.js",
     "js/world/toolbox/materials/graph-road.js",
     "js/world/toolbox/materials/lv-trim.js",
@@ -5940,6 +5943,7 @@
     "js/world/toolbox/city/materials.js",
     "js/world/toolbox/landscape/real-terrain.js",
     "js/world/toolbox/landscape/roadside-ny.js",
+    "js/world/toolbox/map-profile.js",
     "js/world/toolbox/materials/graph-ground.js",
     "js/world/toolbox/materials/graph-road.js",
     "js/world/toolbox/materials/lv-trim.js",
@@ -7028,6 +7032,7 @@
    "module": "effects/atmosphere.js",
    "folder": "effects",
    "exports": [
+    "leafCoverAt",
     "atmosphere"
    ],
    "desc": "Atmosphere (user, 23 Nov 2026: \"what other effects? sun beams etc.\"; chose sun beams through trees, ground mist in",
@@ -7780,6 +7785,7 @@
     "cropMaterial",
     "cropCardsJob",
     "bale",
+    "roundBale",
     "verge",
     "bay",
     "farmStand",
@@ -7871,6 +7877,7 @@
    "module": "landscape/roadside-ny.js",
    "folder": "landscape",
    "exports": [
+    "DITCH_BRETON",
     "DITCH_DESERT",
     "profileY",
     "ditchFits",
@@ -8616,6 +8623,7 @@
    "folder": "structures",
    "exports": [
     "BK_TIME",
+    "FACADE_LOOK",
     "FRAMES",
     "F",
     "FACADE_GLSL",

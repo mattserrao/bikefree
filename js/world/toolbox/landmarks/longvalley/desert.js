@@ -42,7 +42,7 @@ import { sandMaterial, devilMaterial, dustDevilGeometry } from '../../landscape/
 const TAU = Math.PI * 2;
 const hash = (k) => { const s = Math.sin(k * 12.9898 + 78.233) * 43758.5453; return s - Math.floor(s); };
 const C = (hex) => new THREE.Color(hex);
-const STONE = ['#cfae80', '#c7a375', '#d8b98d', '#bf9a6c'];   // (the ruins' sandstone, sun-bleached)
+const STONE = ['#c4ad8c', '#b9a283', '#cfb999', '#ae977a'];   // (the ruins' sandstone, sun-bleached; [cdb polish, 11 Dec] review item 33: greyer, less yellow — the fallen blocks read as plain yellow boxes)
 const ROSE = ['#c98466', '#bf785b', '#d19374', '#b56e52'];    // (the tombs' rose rock, cut)
 const DESERT_ROADS = /^(Route des Dunes|Voie des Colonnes|Piste des Caravanes|Montée des Sables|Circuit de l'Oasis)/;
 const PIECE_M = 200, CROWD_LO_M = 130, CROWD_FAR_M = 1600;   // ([10 Dec] full figures to 130 m, as Kerbrume's)

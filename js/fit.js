@@ -9,6 +9,8 @@ const BASE = {
   sint32: [0x85, 4, 0x7fffffff],
   uint32: [0x86, 4, 0xffffffff],
   uint32z: [0x8c, 4, 0x00000000],
+  // ([cdb polish, 11 Dec] the activity's name: a UTF-8 string, null-terminated in a fixed 64 bytes)
+  str64: [0x07, 64, 0],
 };
 
 // [name, fieldNum, baseType, scale=1, offset=0]
@@ -34,6 +36,8 @@ const MESSAGES = {
     ['avg_cadence', 18, 'uint8'], ['max_cadence', 19, 'uint8'], ['avg_power', 20, 'uint16'],
     ['max_power', 21, 'uint16'], ['total_ascent', 22, 'uint16'], ['first_lap_index', 25, 'uint16'],
     ['num_laps', 26, 'uint16']] },
+  // ([cdb polish, 11 Dec] the sport message carries the activity's name: "Côte des Brumes · Tour des Brumes")
+  sport: { num: 12, fields: [['sport', 0, 'enum'], ['sub_sport', 1, 'enum'], ['name', 3, 'str64']] },
   activity: { num: 34, fields: [['timestamp', 253, 'uint32'], ['total_timer_time', 0, 'uint32', 1000],
     ['num_sessions', 1, 'uint16'], ['type', 2, 'enum'], ['event', 3, 'enum'], ['event_type', 4, 'enum'],
     ['local_timestamp', 5, 'uint32']] },
@@ -60,6 +64,15 @@ export function fitCrc(bytes, crc = 0) {
     crc = crc ^ tmp ^ CRC_TABLE[(b >> 4) & 0xf];
   }
   return crc;
+}
+
+/** A FIT string field: UTF-8, cut on a character boundary to leave room for the null, zero-padded to len bytes. */
+export function fitString(text, len) {
+  const out = new Uint8Array(len);
+  let u = new TextEncoder().encode(String(text ?? ''));
+  if (u.length > len - 1) { let n = len - 1; while (n > 0 && (u[n] & 0xc0) === 0x80) n--; u = u.subarray(0, n); }
+  out.set(u, 0);
+  return out;
 }
 
 export class FitWriter {
@@ -105,6 +118,7 @@ export class FitWriter {
     for (const [fname, , type, scale = 1, offset = 0] of spec.fields) {
       const [, len, invalid] = BASE[type];
       const raw = values[fname];
+      if (type.startsWith('str')) { b.set(fitString(raw, len), i); i += len; continue; }
       let v = raw == null || Number.isNaN(raw) ? invalid : Math.round((raw + offset) * scale);
       const max = type.startsWith('sint') ? 2 ** (len * 8 - 1) - 2 : 2 ** (len * 8) - 2;
       const min = type.startsWith('sint') ? -(2 ** (len * 8 - 1)) + 1 : 0;

@@ -182,6 +182,9 @@ export function rideToFit(ride) {
     sub_sport: hasGps ? SUB_SPORT_VIRTUAL : SUB_SPORT_INDOOR, first_lap_index: 0, num_laps: laps.length,
     ...lapMsg(total, ride.startedAt, ride.endedAt) });
 
+  // ([cdb polish, 11 Dec] the activity's name — "Côte des Brumes · <route>" for a ride on the map: the sport message's)
+  if (ride.name) w.write('sport', { sport: SPORT_CYCLING, sub_sport: hasGps ? SUB_SPORT_VIRTUAL : SUB_SPORT_INDOOR, name: ride.name });
+
   const tzOffsetS = -new Date(ride.endedAt).getTimezoneOffset() * 60;
   w.write('activity', { timestamp: tEnd, total_timer_time: total.timerS, num_sessions: 1, type: 0,
     event: 26, event_type: 1, local_timestamp: tEnd + tzOffsetS });
@@ -192,6 +195,7 @@ export function rideToFit(ride) {
 export function fitFilename(ride) {
   const d = new Date(ride.startedAt);
   const pad = (n) => String(n).padStart(2, '0');
-  const slug = (ride.name || 'ride').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  // ([cdb polish, 11 Dec] accents folded: "Côte des Brumes" → cote-des-brumes, not c-te-des-brumes)
+  const slug = (ride.name || 'ride').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   return `bikefree-${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}-${slug}.fit`;
 }

@@ -7,7 +7,7 @@ import { due } from '../toolbox/core/jobs.js';
 import { dress } from '../toolbox/structures/buildings/kit.js';
 import { Writer, NullWriter } from '../toolbox/structures/buildings/assemble.js';
 import { buildBuilding } from '../toolbox/structures/building-engine.js';
-import { makeFacadeMaterial } from '../toolbox/structures/buildings/facade-material.js';
+import { makeFacadeMaterial, FACADE_LOOK } from '../toolbox/structures/buildings/facade-material.js';
 import { canalAt } from '../toolbox/landmarks/cny-landmarks.js';
 import { gpuOnly } from './mesh.js';
 import { makeShopMesh } from '../toolbox/structures/buildings/shop-dressing.js';   // [Long Valley visual pass, 9 Dec] Breton shop fronts
@@ -19,6 +19,8 @@ const dryLand = (L, floor) => { const o = Object.create(L); o.heightAt = (x, z) 
 
 /** self: the GraphCity; detailReachM: how far the homes' detail meshes draw (a mesh's userData.reach overrides). */
 export function makeKitAdapter(self, { detailReachM }) {
+  // ([cdb polish, 11 Dec] profile.facade { render, shops }: the map's facade knobs — 0 on a map without them)
+  FACADE_LOOK.render.value = self.world.profile?.facade?.render ?? 0; FACADE_LOOK.shops.value = self.world.profile?.facade?.shops ?? 0;
   const material = makeFacadeMaterial(self.host.uniforms, { night: self.world.profile?.trims ? (self.host.windowNight || self.host.night) : null }), group = new THREE.Group();
   group.name = 'Buildings (building kit)'; self.host.group.add(group);
   const plans = new Map(), lists = new Map(), extents = new Map(), details = [];

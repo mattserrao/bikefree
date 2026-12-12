@@ -569,7 +569,7 @@ Map-owned modules (built for one map; their pieces are still usable through thei
 
 | module | exports | what it is |
 |---|---|---|
-| `effects/atmosphere.js` | `atmosphere` | Atmosphere (user, 23 Nov 2026: "what other effects? sun beams etc."; chose sun beams through trees, ground mist in |
+| `effects/atmosphere.js` | `leafCoverAt` `atmosphere` | Atmosphere (user, 23 Nov 2026: "what other effects? sun beams etc."; chose sun beams through trees, ground mist in |
 | `effects/canopy-light.js` | `canopyLight` | The canopy sky light effect: the forest floor sees less of the sky the more crowns stand over it |
 | `effects/canopy-shade.js` | `canopyShade` | The canopy shade effect: dappled sun under the trees round the rider (toolbox/atmosphere/canopy-shade.js). It reads |
 | `effects/coast-life.js` | `coastLife` | [Long Valley visual pass, 9 Dec 2026] Life on the coast and in the towns (user chose "sailboats at sea, gulls, chimney |
@@ -656,7 +656,7 @@ Map-owned modules (built for one map; their pieces are still usable through thei
 | `landscape/cover-fade.js` | `COVER_FADE_GLSL` `COVER_FADE_DECL` `coverFade` | The ground cover's fade toward the edge of its reach, in the vertex shader (ground-cover.js sets uCoverFade). |
 | `landscape/desert-air.js` | `sandMaterial` `devilMaterial` `dustDevilGeometry` | Toolbox: the desert's air — sand blowing off the dunes' crests and dust devils (11 Dec 2026: lifted out of Long Valley's |
 | `landscape/far-terrain.js` | `FarTerrain` |  |
-| `landscape/farm-kit.js` | `skanCrop` `cropGrow` `cropMaterial` `cropCardsJob` `bale` `verge` … | Toolbox landscape: the farm kit — the rural maps' fields and roadsides close up (CNY, SKAN; user, 22 Nov 2026: |
+| `landscape/farm-kit.js` | `skanCrop` `cropGrow` `cropMaterial` `cropCardsJob` `bale` `roundBale` … | Toolbox landscape: the farm kit — the rural maps' fields and roadsides close up (CNY, SKAN; user, 22 Nov 2026: |
 | `landscape/grass-blades.js` | `BLADES` `BLADE_REACH` `BLADE_FADE` `BLADE_FAR_M` `bladeClumpGeometry` `bladeMaterial` | Toolbox: real grass blades near the rider (fidelity 2, item 6). The picture-card tufts (ground-cover.js) read well from |
 | `landscape/grass-cards.js` | `CARD` `grassAtlas` `grassMaterial` `grassCard` | Soft roadside plants as alpha-cut picture cards (user, 24 Nov — Zwift parity, item 5: "soft grass"): the verge's |
 | `landscape/ground-cover.js` | `tuftGeometry` `GroundCover` | Toolbox: ground cover on every lawn and field near the rider (fidelity plan, step 6). The verge already has its grass |
@@ -664,7 +664,7 @@ Map-owned modules (built for one map; their pieces are still usable through thei
 | `landscape/index.js` | `landscapeBuilder` `landscapeJobBuilder` | Pick the landscape builder for a stylized scene (shared by the renderer and the QC sweep). |
 | `landscape/real-terrain.js` | `decodeTerrain` `makeRealCoastLandscape` | Real coastal landform for the stylized renderer (the Big Sur hero map): the ground is the real |
 | `landscape/redrock.js` | `ROCK` `RockBuilder` `redRockMaterial` `disposeRedRock` | Red-rock geometry and its material (Out West, 26 Nov 2026 — "Moody landscapes and detailed hero structures"): |
-| `landscape/roadside-ny.js` | `DITCH_DESERT` `profileY` `ditchFits` `ditchGeometry` `culvertEnd` `goldenrod` … | Upstate New York country-road edges (CNY, SKAN): the cross-section a town highway crew leaves behind, and what |
+| `landscape/roadside-ny.js` | `DITCH_BRETON` `DITCH_DESERT` `profileY` `ditchFits` `ditchGeometry` `culvertEnd` … | Upstate New York country-road edges (CNY, SKAN): the cross-section a town highway crew leaves behind, and what |
 
 ### life
 
@@ -763,7 +763,7 @@ Map-owned modules (built for one map; their pieces are still usable through thei
 | `structures/building-engine.js` | `GENERATORS` `MAP_KINDS` `FARM_CODES` `kindOfCode` `generatorOf` `buildBuilding` … | Toolbox: the building engine — one front door for every building in the game (user, 24 Nov 2026: "modernize all |
 | `structures/buildings/assemble.js` | `Writer` `NullWriter` `assemble` `frontSegment` | Building kit: geometry. Turns a recipe (recipe.js) into faces for the facade shader: walls in zones |
 | `structures/buildings/dressing.js` | `planDressing` | Building kit: ground dressing round the houses near the road — the things that make a house lived in. |
-| `structures/buildings/facade-material.js` | `BK_TIME` `FRAMES` `F` `FACADE_GLSL` `makeFacadeMaterial` | Building kit: the facade shader. One material for every building, part and prop of the kit, so a whole |
+| `structures/buildings/facade-material.js` | `BK_TIME` `FACADE_LOOK` `FRAMES` `F` `FACADE_GLSL` `makeFacadeMaterial` | Building kit: the facade shader. One material for every building, part and prop of the kit, so a whole |
 | `structures/buildings/facade-osnabrueck.js` | `OSN_FACADE_GLSL` `OSN_EDITS_FRAG` `OSN_EDITS_MAIN` | Building kit: the Osnabrück look of the facade shader (detail pass 2, 4 Dec 2026). Patches applied to the kit's facade shader |
 | `structures/buildings/kit.js` | `planBuildingKit` `planBuildingKitJob` `BuildingKit` `makeStreetIndex` `planCityHomes` `CityBuildingKit` … | The building kit (scene field "buildingKit"): map footprints turned into varied, textured buildings. |
 | `structures/buildings/north-german.js` | `NORTH_GERMAN_PRESETS` `northGerman` | [osn-f] The north-german building style (scene field buildingKit.style "north-german", Osnabrück): every ordinary |

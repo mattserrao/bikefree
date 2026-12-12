@@ -57,7 +57,7 @@ const rows = [];
 const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
 page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
-page.on('console', (m) => { if (process.env.SNAP_DEBUG && ['error', 'warning'].includes(m.type())) console.log('  console:', m.text().slice(0, 300)); });
+page.on('console', (m) => { if (process.env.SNAP_DEBUG && (['error', 'warning'].includes(m.type()) || (process.env.SNAP_DEBUG === '2' && /city|error|Error/.test(m.text())))) console.log('  console:', m.text().slice(0, 300)); });
 page.on('pageerror', (e) => { if (process.env.SNAP_DEBUG) console.log('  pageerror:', e.message, (e.stack || '').split('\n').slice(0, 3).join(' | ')); });
 await mkdir(resolve(ROOT, out), { recursive: true });
 for (const spec of args) {

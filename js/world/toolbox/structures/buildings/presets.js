@@ -159,8 +159,10 @@ export const STYLE_PRESETS = {
       { wall: '#d9d3c8', trim: '#4b5560', frame: '#f2efe8', accent: '#c9c2b4' },   // grey render, slate trim
       { wall: '#a9a396', trim: '#6b4a35', frame: '#ece6da', accent: '#bdb6a8' },   // bare granite
     ],
-    walls: { render: .62, rough: .18, rubble: .2 }, plinth: .45, upper: { boards: .12 }, gable: { boards: .08 }, barn: { rubble: .6, boards: .4 },
-    roofs: { slate: .7, tile: .2, seam: .1 }, forms: { gable: .78, halfHip: .12, hip: .1 },
+    // ([cdb polish, 11 Dec] the Breton set, review item 15: "American clapboard houses and sheds in the fields" — no board
+    //  storeys, gables or barn ends, no porches, garages or solar; granite and lime-wash under slate: the longère)
+    walls: { render: .5, rough: .15, rubble: .35 }, plinth: .55, upper: {}, gable: {}, barn: { rubble: 1 },
+    roofs: { slate: .85, tile: .1, seam: .05 }, forms: { gable: .82, halfHip: .1, hip: .08 }, porch: 0, frontPorch: 0, garage: 0, solar: 0, leanTo: .15, dressRoadGap: 2.6,
     pitch: 38, pitchJitter: 6, eaveM: .35, rakeM: .2, surrounds: .55, quoins: .45, shutters: .65, flowerBoxes: .12,
     balconies: .12, dormers: .22, chimneys: .7, woodpile: .2, sundial: .02, maxFloors: 3,
   },
@@ -187,7 +189,7 @@ export const STYLE_PRESETS = {
   },
   // [Long Valley visual pass, 9 Dec] (photo look: profile.photoBuildingStyles) Kerbrume's terraces with Breton shop fronts
   // (shop-dressing.js: shop types, names on the fascia and a blade sign, display windows with depth, street life)
-  // Port Lantern's quay (the houses facing the bay on Quai des Lanternes): seaside town houses, shops along the quay
+  // Port-Lanterne's quay (the houses facing the bay on Quai des Lanternes): seaside town houses, shops along the quay
   'port-lantern': {
     archetypes: { village: 1.4, block: .25, cottage: .2, farmhouse: 0, chalet: 0, mazot: 0, shed: 0 },
     schemes: [
@@ -213,8 +215,9 @@ export const STYLE_PRESETS = {
       { wall: '#e9e3d6', trim: '#8a2f2a', frame: '#f4f1ea', accent: '#d9cfbc' },
       { wall: '#b8b1a3', trim: '#3c4a3a', frame: '#ece6da', accent: '#c9c2b4' },
     ],
-    walls: { rubble: .6, rough: .25, render: .15 }, plinth: .5, barn: { rubble: .5, boards: .5 },
-    roofs: { slate: .6, seam: .3, tile: .1 }, forms: { gable: .7, halfHip: .3 }, pitch: 36, eaveM: .6, rakeM: .4,
+    // ([cdb polish, 11 Dec] the Breton set: granite farm buildings, slate roofs — no plank barn ends, porches or garages)
+    walls: { rubble: .75, rough: .15, render: .1 }, plinth: .5, upper: {}, gable: {}, barn: { rubble: 1 },
+    roofs: { slate: .85, seam: .1, tile: .05 }, forms: { gable: .75, halfHip: .25 }, pitch: 40, eaveM: .4, rakeM: .25, porch: 0, frontPorch: 0, garage: 0, solar: 0, dressRoadGap: 2.6,
     surrounds: .3, quoins: .5, woodpile: .5, leanTo: .4, hay: .4, trough: .5,
   },
   // a modern ski resort (L'Alpe d'Huez, Superdévoluy): apartment blocks with balcony bands, newer chalets with

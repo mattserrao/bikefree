@@ -172,7 +172,10 @@ export function liftGround(ground, lifts, proj) {
   return ground;
 }
 
-export function roadHash(edges, widths, cell = 32, kerbM = KERB) {
+// ([cdb polish, 11 Dec, bridges review item 1] opts.abutments — Côte des Brumes: under a deck's last metres the abutment's fill
+//  stands (deck − 1.2 m), not the span's 7 m clearance: the cap had dug a ~7 m pit at every deck end, overriding the fill.
+//  Only where the deck is long enough to have a span between its abutments (a short deck keeps its clearance end to end).)
+export function roadHash(edges, widths, cell = 32, kerbM = KERB, opts = {}) {
   const grid = new Map(), wf = typeof widths === 'function' ? widths : (e) => widths[e.kind] || 7;
   for (const e of edges) {
     const half = wf(e) / 2 + (e._walk ? e._walk : 0);   // (a sidewalk: the ground keeps under it too)
@@ -181,10 +184,12 @@ export function roadHash(edges, widths, cell = 32, kerbM = KERB) {
     // (a hero area's singletrack: the coarse ground kept well under it — the area's fine floor, old-growth.js, is drawn
     //  over the cut and meets the trail's tread)
     const kerb = e._cf ? 0.6 : kerbM;
-    const fillAt = (k) => (!deck[k] ? e.ele[k] - kerb : toEnd[k] <= ABUT_M ? e.ele[k] - 1.2 : NaN);
+    let abut = null;
+    if (opts.abutments) { abut = new Uint8Array(e.n + 1); for (const [a, b] of e.bridges || []) { const lim = Math.min(ABUT_M, (b - a) * 5 - 8); for (let k = a + 1; k < b; k++) if (toEnd[k] <= lim) abut[k] = 1; } }
+    const fillAt = (k) => (!deck[k] ? e.ele[k] - kerb : (abut ? abut[k] : toEnd[k] <= ABUT_M) ? e.ele[k] - 1.2 : NaN);
     for (let i = 0; i <= e.n; i++) {
       // the sample and, between samples, the midpoint (10 m samples: a 5 m cut-off would leave notches)
-      const below = (k) => (deck[k] ? CLEAR : kerb);
+      const below = (k) => (deck[k] ? (abut?.[k] ? 1.2 : CLEAR) : kerb);
       const pts = [[e.x[i], e.z[i], e.ele[i] - below(i), fillAt(i)]];
       if (i < e.n) pts.push([(e.x[i] + e.x[i + 1]) / 2, (e.z[i] + e.z[i + 1]) / 2, (e.ele[i] + e.ele[i + 1]) / 2 - Math.max(below(i), below(i + 1)), (fillAt(i) + fillAt(i + 1)) / 2]);
       for (const [x, z, y, f] of pts) {
@@ -410,7 +415,7 @@ export class GraphWorld {
     }
     for (const [key, t] of this.tiles) { const [i, j] = key.split(',').map(Number); t.cx = (i + 0.5) * TILE; t.cz = (j + 0.5) * TILE; t.i = i; t.j = j; }
     this._grainOn = !this.profile.softCover;   // (tools/qc-park.js)
-    this.cut = roadHash(this.G.edges, this.widths, 32, this.profile.edgeFlush ? 0.05 : KERB);   // (NYC: the lawns flush with the paths' edges, no step down)
+    this.cut = roadHash(this.G.edges, this.widths, 32, this.profile.edgeFlush ? 0.05 : KERB, { abutments: !!this.profile.abutments });   // (NYC: the lawns flush with the paths' edges, no step down)
     this.waterY = (this.json.waterLevelM ?? 216.6) + WATER_ABOVE;
     // upper pools (above a dam: the Allegheny above Lock & Dam 2) — their own water level inside their box
     // (a pool may carry its outline — "ring": NYC's park lakes — and then it's water only inside it, drawn by its shape)
@@ -1566,7 +1571,7 @@ export class GraphWorld {
         this.city = c;
         if (this.gfx) c.setGfx(this.gfx);
         this._classify(c);
-        this.cut = roadHash(this.G.edges, this.wOf, 32, this.profile.edgeFlush ? 0.05 : KERB);
+        this.cut = roadHash(this.G.edges, this.wOf, 32, this.profile.edgeFlush ? 0.05 : KERB, { abutments: !!this.profile.abutments });
         this._nodeWidths();
         return c.loadLand().then(() => {
           if (this.disposed) return;
@@ -1601,23 +1606,27 @@ export class GraphWorld {
               mat.onBeforeCompile = (sh, r) => { ob?.(sh, r); sh.fragmentShader = sh.fragmentShader.replace(anchor('#include <normal_fragment_begin>'), '#include <normal_fragment_begin>\nnormal *= faceDirection;'); };
               const ck = mat.customProgramCacheKey?.bind(mat); mat.customProgramCacheKey = () => `${ck ? ck() : ''}-2s`;
             }
+            // ([cdb polish, 11 Dec] the Breton kit, review item 31: no tufts against a house's walls or through a sidewalk)
+            const bretT = this.profile.kit === 'breton', walkOf = this.walkOf?.bind(this);
+            const offWalk = (x, z) => { if (c.host?.buildingNear?.(x, z, .9)) return true; const r = c.roadNear(x, z, 4); const wk = r && walkOf ? walkOf(r.e) : 0; return !!(r && wk && r.d < r.half + wk + .4); };
             this.groundCover = new GroundCover({ parent: this.scene, material: mat, geometry: this.photo ? tuftGeometry(true) : null, radius: GRASS_REACH[this.qualityKey] ?? GRASS_REACH.balanced, density: 3.2,
               fade: this.qualityKey === 'low' ? null : GRASS_FADE(GRASS_REACH[this.qualityKey] ?? GRASS_REACH.balanced),
-              isGrass: desert ? ((o) => (x, z) => desertTuft(c, x, z, GRASS, o))({}) : (x, z) => { const g = GRASS[c.landAt(x, z)] || 0; return g && !c.onRoad(x, z, this.photo ? .85 : 1.2) && !c.waterNear(x, z) && !this.snowedAt(x, z) && !this.volcanicAt(x, z) && !this.desertAt(x, z, 0) && !dressed(x, z) ? g : 0; },
-              heightAt: (x, z) => this.surfaceH(x, z), tint: desert ? [1.45, 1.12, 1.05] : this.photo ? [.84, .88, .7] : null });   // ([road edges] ?look=photo: the verge's tufts a deeper, drier green)
+              isGrass: desert ? ((o) => (x, z) => desertTuft(c, x, z, GRASS, o))({}) : (x, z) => { const g = GRASS[c.landAt(x, z)] || 0; return g && !c.onRoad(x, z, this.photo ? .85 : 1.2) && !c.waterNear(x, z) && !this.snowedAt(x, z) && !this.volcanicAt(x, z) && !this.desertAt(x, z, 0) && !dressed(x, z) && !(bretT && offWalk(x, z)) ? g : 0; },
+              heightAt: (x, z) => this.surfaceH(x, z), tint: desert ? [1.45, 1.12, 1.05] : this.photo || this.profile.kit === 'breton' ? [.84, .88, .7] : null });   // ([cdb polish, 11 Dec] the Breton kit: the photo look's drier green, not neon)   // ([road edges] ?look=photo: the verge's tufts a deeper, drier green)
             // [fidelity 2, item 6] real blades on the lawns within BLADE_REACH (not the desert: its cover is bunchgrass and shrubs)
             if (!desert && BLADE_REACH[this.qualityKey]) {
               // (blade height by the land: a mown park or city lawn short, yards a little longer, pasture long — the Great Lawn
               //  had read as an unmown meadow, 6 Dec)
               const BLADE_H = this.photo ? { 1: 1.05, 8: .7, 11: 1.4 } : { 1: this.rural ? .8 : .5, 8: .65, 11: 1.15 }, bo = { d: 0, h: 1 };   // ([photo look] the reference's long, uncut grass)
-              const isG = (x, z) => { const k = c.landAt(x, z), g = GRASS[k] || 0; if (!g || c.onRoad(x, z, this.photo ? .6 : .9) || c.waterNear(x, z) || this.snowedAt(x, z) || this.volcanicAt(x, z) || this.desertAt(x, z, 0) || dressed(x, z)) return 0; bo.d = g; bo.h = BLADE_H[k] ?? 1; return bo; };
+              const bret = this.profile.kit === 'breton';   // ([cdb polish, 11 Dec] no lawn blades on the moor's heather)
+              const isG = (x, z) => { const k = c.landAt(x, z), g = GRASS[k] || 0; if (!g || c.onRoad(x, z, this.photo ? .6 : .9) || c.waterNear(x, z) || this.snowedAt(x, z) || this.volcanicAt(x, z) || this.desertAt(x, z, 0) || dressed(x, z) || (bret && this.moorAt(x, z))) return 0; bo.d = g; bo.h = BLADE_H[k] ?? 1; return bo; };
               // ([grass triangles, 8 Dec] ?look=photo: the mid-distance blades thinner and lighter — clumps of 3 blades, not 5,
               //  a little wider; the field thinned from 12 m and reaching 48 m, the tufts beyond)
               const bR = this.photo ? Math.min(48, BLADE_REACH[this.qualityKey]) : BLADE_REACH[this.qualityKey];
               this.bladeField = new GroundCover({ parent: this.scene, material: bladeMaterial(c.treeTime || { value: 0 }), geometry: bladeClumpGeometry(), farGeometry: this.photo ? bladeClumpGeometry(BLADES, 1, { every: 3, rings: 2, widen: 1.6 }) : bladeClumpGeometry(BLADES, 1, { every: 2, rings: 2, widen: 1.35 }), farFromM: BLADE_FAR_M, name: 'Grass blades',
                 radius: bR, density: 12, depthSort: false, fade: this.photo ? { from: 32, thin: [12, bR] } : BLADE_FADE, isGrass: isG, heightAt: (x, z) => this.surfaceH(x, z) });
               this.bladeField.mesh.renderOrder = 0; if (this.bladeField.farMesh) this.bladeField.farMesh.renderOrder = 0;
-              if (this.photo) this.bladeField.mesh.material.color.set('#76984a');   // ([road edges] the blades too: less lime)
+              if (this.photo || this.profile.kit === 'breton') this.bladeField.mesh.material.color.set('#76984a');   // ([cdb polish] the Breton kit too)   // ([road edges] the blades too: less lime)
             }
             // [road edges, 8 Dec] ?look=photo (user: "stones … mostly vanish at riding distance"): real stones on the
             // shoulders near the rider, instanced like the tufts — a few on a main road's verge, more on a back lane's and a
@@ -1666,6 +1675,8 @@ export class GraphWorld {
       const d = c.edgeData[e.id] || {}, info = c.edgeInfo(e);
       e._surf = new Array(e.n + 1);
       for (let i = 0; i <= e.n; i++) e._surf[i] = info.surf(i);
+      // ([cdb polish, 11 Dec] profile.surfByName: a way's surface by name — Côte des Brumes' Jetée du Môle in setts, not an asphalt strip down the breakwater's paving)
+      const sbn = this.profile.surfByName?.[e.name]; if (sbn) e._surf.fill(sbn);
       if (d.w) e._w = d.w;
       if (d.rw) e._rw = true;
       if (d.cf) e._cf = true;   // (an old-growth hero area's singletrack: tools/cny_forest.py — drawn narrow, on the area's own floor)

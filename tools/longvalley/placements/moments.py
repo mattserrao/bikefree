@@ -3,7 +3,7 @@ port", "Paraglider + balloons", "Sheepdog herding"): things that happen while yo
 js/world/toolbox/landmarks/longvalley/moments.js (lv_moments) with the Blender kit's lv_lferry, lv_lparaglider,
 lv_lballoon_a/b and the animals kit's sheep and collie.
 
-  ferry       Port Lantern's island ferry: from its berth out to sea (the course is found at run time: the most open
+  ferry       Port-Lanterne's island ferry: from its berth out to sea (the course is found at run time: the most open
               water from the harbour mouth), back unseen; it casts off when you come within ~2 km of the harbour
   paraglide   two wings riding the thermals off the Pic des Brumes' summit, by day
   balloons    three hot-air balloons drifting over the Route des Vignes' vineyards in the morning

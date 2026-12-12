@@ -24,7 +24,11 @@ import { TRIM_GLSL, trimUniforms } from '../../materials/trim-sheet.js';
 import { WIND, WIND_GLSL } from '../../atmosphere/wind.js';   // ([11 Dec] laundry and flags in the shared wind)
 
 /** [11 Dec] The facades' clock (s): the world sets it each frame (graph-city tick); the cloth on the lines moves with it. */
-export const BK_TIME = { value: 0 };   // [osn detail] the trim-sheet atlas (scene field trimSheet)
+export const BK_TIME = { value: 0 };
+/** [cdb polish, 11 Dec] A map's facade knobs (graph-world sets them from its profile; 0 elsewhere): render — lime-wash with
+ *  a trowelled grain, weather and a little bare stone at any upkeep (Côte des Brumes' flat single-colour washes, review
+ *  item 29); shops — the shop windows' reflections and the goods behind them (item 30: "dark smears"). */
+export const FACADE_LOOK = { render: { value: 0 }, shops: { value: 0 } };   // [osn detail] the trim-sheet atlas (scene field trimSheet)
 
 export const FRAMES = ['#efebe2', '#e4dac4', '#6b4a32', '#3b3d3f', '#9ea4a8'];
 /** Flags (aWin.w / 256). */
@@ -167,6 +171,7 @@ const GLSL_FRAG = /* glsl */`
   // [pass 3] lit windows at night (opt-in: BK_NIGHT, a map's profile.trims): the window's glow, written by bkWindows, added after the emissive map
   #ifdef BK_NIGHT
   uniform float uBkNight; vec3 bkGlow = vec3(0.);
+  uniform float uBkRenderK, uBkShopK;
   #endif
   vec3 bkGlass(vec2 q, vec2 hw, float h, float px) {
     vec3 g = bkLin(vec3(.2, .25, .3));
@@ -407,7 +412,19 @@ const GLSL_MAIN = /* glsl */`
     // big soft patches so no wall is one flat colour, even new
     float blot = bkF(vec2(u, v) * .18 + seed * 11.);
     if (code >= 1 && code <= 13) {
-      if (code == 1) c = base * (.95 + .1 * bkF(vec2(u, v) * .9 + seed) * det + .03);
+      if (code == 1) {
+        c = base * (.95 + .1 * bkF(vec2(u, v) * .9 + seed) * det + .03);
+        if (uBkRenderK > 0.) {
+          // ([cdb polish] lime-wash: the trowel's grain, washes of a lighter and a darker coat, rain runs under the sills and
+          //  eaves, and where the render has come away the granite rubble behind it — whatever the house's upkeep)
+          float tr = bkF(vec2(u * 2.3, v * 3.1) + seed * 3.) * .6 + bkF(vec2(u, v) * 7.7 + seed) * .4;
+          c *= mix(1., .9 + .16 * tr, uBkRenderK * (.4 + .6 * det));
+          c *= mix(1., .9 + .2 * bkF(vec2(u * .35, v * .25) + seed * 9.), uBkRenderK);
+          c *= 1. - uBkRenderK * .12 * smoothstep(.62, .9, bkF(vec2(u * 2.4, v * .07) + seed * 5.));
+          float off = smoothstep(.78, .84, bkF(vec2(u * .4, v * .55) + seed * 7.)) * (1. - smoothstep(1.2, 3.5, v - vWin.z) * .6);
+          c = mix(c, bkRubble(base * vec3(.72, .7, .66), u, v, det, seed), off * uBkRenderK * .9);
+        }
+      }
       else if (code == 2) {
         c = base * (.9 + .2 * bkF(vec2(u, v) * 1.7 + seed));
         float bare = smoothstep(.74 - wear * .3, .8 - wear * .3, bkF(vec2(u * .3, v * .45) + seed * 3.));
@@ -427,7 +444,18 @@ const GLSL_MAIN = /* glsl */`
       }
       else if (code == 11) { c = base * (.88 + .16 * sin(6.2832 * u / .076) * det); c = mix(c, bkLin(vec3(.5, .3, .18)), wear * smoothstep(.6, .9, vn2(vec2(u * 2., v * .2) + seed)) * .6); }
       else if (code == 12) { c = bkCourses(base, u, v, detW, seed, 2.85, 3., .015, .08); }
-      else if (code == 13) { c = mix(bkLin(vec3(.16, .2, .24)), bkLin(vec3(.55, .66, .78)), .2 + .2 * vn2(vec2(u, v) * .2)); c = mix(c, base, max(bkLine(u, 1.5, .08, px), bkLine(v, vWin.x > 0. ? vWin.x : 3.6, .12, px)) * detW); }
+      else if (code == 13) { c = mix(bkLin(vec3(.16, .2, .24)), bkLin(vec3(.55, .66, .78)), .2 + .2 * vn2(vec2(u, v) * .2));
+        if (uBkShopK > 0.) {
+          // ([cdb polish] a shop window: the street and sky reflected in a band across the glass, the goods on shelves behind
+          //  it — warm-lit blocks of colour in rows — so it reads as a window, not a dark smear)
+          float row = floor(v / .42), cell = floor(u / .3 + hw21(vec2(row, seed)) * 3.);
+          vec3 good = bkLin(mix(vec3(.75, .55, .35), vec3(.45, .6, .72), hw21(vec2(cell, row + seed)))) * (.55 + .5 * hw21(vec2(cell + 3., row)));
+          float shelf = step(.12, fract(v / .42)) * step(fract(v / .42), .78) * step(.1, fract(u / .3)) * step(fract(u / .3), .9) * step(.35, hw21(vec2(cell, row * 7. + seed)));
+          c = mix(c, good, shelf * .7 * uBkShopK * detW);
+          float refl = smoothstep(.2, .6, fract(u * .07 + v * .18 + seed)) * (1. - smoothstep(.6, 1., fract(u * .07 + v * .18 + seed)));
+          c = mix(c, bkLin(vec3(.74, .8, .86)), refl * .3 * uBkShopK);
+        }
+        c = mix(c, base, max(bkLine(u, 1.5, .08, px), bkLine(v, vWin.x > 0. ? vWin.x : 3.6, .12, px)) * detW); }
       // soft patches, sun fade high up, damp at the foot, long weather streaks
       c *= .95 + .1 * blot;
       float vv = v - vWin.z;
@@ -559,7 +587,7 @@ const TRIM_EDITS_FACADE = [   // the roofs (FACADE_GLSL's bkRoof)
 ];
 const TRIM_EDITS_MAIN = [   // the walls (GLSL_MAIN)
   ['    float px = max(length(vec2(dFdx(u), dFdy(u))), length(vec2(dFdx(v), dFdy(v)))) + 1e-5;', '    gTsDu = vec2(dFdx(u), dFdy(u)); gTsDv = vec2(dFdx(v), dFdy(v)); gTsWN = vWN;   // (the trim sheet\'s footprint, outside the branches)\n    float px = max(length(vec2(dFdx(u), dFdy(u))), length(vec2(dFdx(v), dFdy(v)))) + 1e-5;'],
-  ['if (code == 1) c = base * (.95 + .1 * bkF(vec2(u, v) * .9 + seed) * det + .03);', 'if (code == 1) c = base * (.95 + .1 * bkF(vec2(u, v) * .9 + seed) * det + .03) * (uTsOn > .5 ? bkTs(3, u, v, wear * .35) : vec3(1.));'],
+  ['        c = base * (.95 + .1 * bkF(vec2(u, v) * .9 + seed) * det + .03);\n        if (uBkRenderK', '        c = base * (.95 + .1 * bkF(vec2(u, v) * .9 + seed) * det + .03) * (uTsOn > .5 ? bkTs(3, u, v, wear * .35) : vec3(1.));\n        if (uBkRenderK'],
   ['else if (code == 4) c = bkCourses(base, u, v, det, seed, .36, .72, .012, .16);', 'else if (code == 4) c = uTsOn > .5 ? base * bkTs(2, u, v, wear * .35) : bkCourses(base, u, v, det, seed, .36, .72, .012, .16);'],
   ['else if (code == 5) c = bkCourses(base, u, v, det, seed, .075, .23, .006, .22);', 'else if (code == 5) c = uTsOn > .5 ? base * bkTs(1, u, v, wear * .35) : bkCourses(base, u, v, det, seed, .075, .23, .006, .22);'],
   ];
@@ -574,7 +602,7 @@ export function makeFacadeMaterial(uniforms = {}, opts = {}) {
   const sun = uniforms.uSunDir || { value: new THREE.Vector3(.3, .8, .2) };
   m.defines = { ...(m.defines || {}), BK_SKY: '', ...(night ? { BK_NIGHT: '' } : {}) };
   m.onBeforeCompile = (shader) => {
-    shader.uniforms.uSunDir = sun; shader.uniforms.uBkTime = BK_TIME; shader.uniforms.uWindDir = WIND.uWindDir; shader.uniforms.uWindK = WIND.uWindK;
+    shader.uniforms.uSunDir = sun; shader.uniforms.uBkTime = BK_TIME; shader.uniforms.uBkRenderK = FACADE_LOOK.render; shader.uniforms.uBkShopK = FACADE_LOOK.shops; shader.uniforms.uWindDir = WIND.uWindDir; shader.uniforms.uWindK = WIND.uWindK;
     if (night) shader.uniforms.uBkNight = night;
     shader.uniforms.uBkHor = SKY_REFLECT.horizon; shader.uniforms.uBkZen = SKY_REFLECT.zenith;
     if (opts.trim) { Object.assign(shader.uniforms, trimUniforms()); shader.uniforms.uBkName = SHOP_NAME_TEX; }

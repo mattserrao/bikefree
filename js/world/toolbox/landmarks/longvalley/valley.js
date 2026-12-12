@@ -205,7 +205,15 @@ export function valleyModels(ctx) {
           if (Math.max(y0, y1) < solid((s0 + s1) / 2) + .2) continue;
           const p = at(St, s0), q = at(St, s1), big = k === n / 2 - 1 || k === n / 2;
           S.color(k % 2 ? '#a39b8a' : '#d2c9b5');
-          for (const [o, sd] of [[-4.9, -1], [18, 1]]) S.beam(P3(p, o + sd * .1, y0 + .6), P3(q, o + sd * .1, y1 + .6), .3, big ? 1.5 : 1.2);
+          // ([cdb polish, 11 Dec, bridges review item 8] each voussoir a wedge in the face's plane — intrados to extrados along
+          //  the arch's radius — not a beam held level, which went to a thin pale sliver up the arch's sides)
+          const D = big ? 1.5 : 1.2, rad = (ss, yy) => { const ux = ss - b.sc, uy = yy - b.cy, ul = Math.hypot(ux, uy) || 1; return [ux / ul, uy / ul]; };
+          const [ua, va] = rad(s0, y0), [ub, vb] = rad(s1, y1);
+          const pa2 = at(St, s0 + ua * D), pb2 = at(St, s1 + ub * D);
+          for (const [o, sd] of [[-4.9, -1], [18, 1]]) {
+            const oo = o + sd * .12, A = P3(p, oo, y0), B = P3(q, oo, y1), C = P3(pb2, oo, y1 + vb * D), E = P3(pa2, oo, y0 + va * D);
+            S.quad(A, B, C, E); S.quad(B, A, E, C);
+          }
         }
         // the piers' cutwaters (both faces): a diamond prism and its cap, up to the springing
         for (const s of [b.s1 + pw / 2]) {
@@ -321,7 +329,7 @@ export function valleyModels(ctx) {
     }); },
 
     // ------------------------------------------------------------------ Tunnel du Chemin de Fer
-    lv_tunnel(l) { count('lv_tunnel', () => {
+    lv_tunnel(l) { const lavaT = /Lave/.test(l.label || ''); count('lv_tunnel', () => {
       const c = local(l.center[0], l.center[1]);
       const run = deckRun(c.x, c.z, 200);
       if (!run) throw new Error('tunnel: no bore run near');
@@ -385,7 +393,9 @@ export function valleyModels(ctx) {
       for (let k = 0; k <= NA; k++) { const a = Math.PI * k / NA; prof.push([-R * Math.cos(a), WALLH + R * Math.sin(a)]); }
       const ring = [[-R, .15], ...prof, [R, .15]];
       for (let i = 0; i + 1 < St.length; i++) {
-        setTrim(S, 'sootbrick');   // (the soot-stained brick lining: the sheet's courses and soot, the vertex colours' sooty crown)
+        // ([cdb polish, 11 Dec] review item 42: the lava tube on Île de Braise is no railway bore — its lining the cliff's
+        //  rock in a lighter grey basalt, not dark sooty brick that read as brown noise)
+        setTrim(S, lavaT ? 'cliff' : 'sootbrick');   // (the soot-stained brick lining: the sheet's courses and soot, the vertex colours' sooty crown)
         const p = St[i], q = St[i + 1];
         if (q.s < 1.5) continue;
         const a = p.s < 1.5 ? at(St, 1.5) : p;
@@ -394,7 +404,7 @@ export function valleyModels(ctx) {
           // ([pass 2] the soot grades smoothly up the arch and no longer changes per 4 m panel: pass 1's per-panel lightness jitter
           //  and the 80 % soot read as a brown-and-black chequerboard once the sheet's brick lay over it)
           const soot = Math.min(1, Math.max(0, (hm - 2) / 5)), t = hsh(i * 13 + k) * .012;
-          S.color(new THREE.Color('#6a4a3c').lerp(new THREE.Color('#3a2f2a'), soot * .6).offsetHSL(0, 0, t - .03));
+          S.color(lavaT ? new THREE.Color('#77736c').lerp(new THREE.Color('#5a5753'), soot * .5).offsetHSL(0, 0, t) : new THREE.Color('#6a4a3c').lerp(new THREE.Color('#3a2f2a'), soot * .6).offsetHSL(0, 0, t - .03));
           const inw = V(-(p.nx * (o0 + o1) / 2), -(hm - WALLH) * .2, -(p.nz * (o0 + o1) / 2));
           faceOut(S, [P3(a, o0, a.y + h0), P3(q, o0, q.y + h0), P3(q, o1, q.y + h1), P3(a, o1, a.y + h1)], inw.lengthSq() > 1e-6 ? inw : DOWN);
         }

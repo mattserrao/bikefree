@@ -1,8 +1,8 @@
 """Long Valley — the coast's hero placements (tools/longvalley/heroes.py merges them into longvalley-heroes.json; the
 models are built by js/world/toolbox/landmarks/longvalley/coast.js).
 
-    lv_lighthouse    the Phare des Brumes on the headland, its plaza at the Lighthouse Road's end
-    lv_harbour       Port Lantern's quay wall, the Môle (breakwater) and its light, the slipway, bollards, lamps, boats
+    lv_lighthouse    the Phare des Brumes on the headland, its plaza at the Route du Phare's end
+    lv_harbour       Port-Lanterne's quay wall, the Môle (breakwater) and its light, the slipway, bollards, lamps, boats
     lv_coastcliffs   the granite cliffs under the Corniche, the sea stacks, the foam, la Vive's waterfall into its cove
     lv_market        the night market on the quay by the Halle aux Poissons
     lv_crowd         spectators at the finish ramp (Montée du Phare)
@@ -67,7 +67,7 @@ def placements(road, ll, offset_line, LY):
     # the quay lamps: west of the road, between the road and the quay's edge
     P = road('Quai des Lanternes')[3]
     lamps = [ll(x, y) for x, y, _ in offset_line(P, -9.5, 50, 470, 5)]   # every ~25 m (samples are 5 m)
-    out.append({'label': 'Port Lantern', 'model': 'lv_harbour', 'center': ll(300, 1900),
+    out.append({'label': 'Port-Lanterne', 'model': 'lv_harbour', 'center': ll(300, 1900),
                 'shore': [ll(x, y) for x, y in shore], 'mole': [ll(*m0), ll(*m1)], 'slip': [ll(*s0), ll(*s1)],
                 'boats': boats, 'lamps': lamps})
 

@@ -124,7 +124,7 @@ def road_samples():
         name, kind, surf, P, spans, s = LY.sample_road(road)
         hw = {'primary': 6.5, 'secondary': 5.5, 'tertiary': 4.5, 'residential': 3.8, 'unclassified': 2.6}.get(kind, 4)
         sky = 1 if name.startswith('Route des Ponts') else 0
-        coast_ = 1 if name in ('Corniche', 'Montée du Phare', 'Lighthouse Road') else 0
+        coast_ = 1 if name in ('Corniche', 'Montée du Phare', 'Route du Phare') else 0
         skip = np.zeros(len(P), int)
         for a, b, k, nm in spans:
             skip[a + 1:b] = 1 if k == 'bridge' else 2   # (the ends stay: the abutments and portals at the road's own height)
@@ -365,7 +365,7 @@ def waters(G, sea):
     bed = np.interp(f, [p for p, _ in RIVER_FLOOR], [z for _, z in RIVER_FLOOR])
     G = np.where(d < width, np.minimum(G, bed), np.where(d < width + 8, np.minimum(G, bed + (d - width) * 0.6 + 0.0 + np.maximum(0, 0)), G))
     # the canal: LY.CANAL_OFF (18) m south of the towpath, 14 m wide, 2.5 m deep; the towpath at its pound's level + 1 m
-    tow = [r for r in LY.LOOP if r[0] == 'Canal Towpath'][0]
+    tow = [r for r in LY.LOOP if r[0] == 'Chemin de Halage'][0]
     _, _, _, P, spans, _ = LY.sample_road(tow)
     chan = []
     for i in range(1, len(P) - 1):
@@ -459,7 +459,7 @@ def landcover(G, sea, dsea, S):
         return d < r * (1 + 0.35 * n)
     orch = near('Route des Vergers', 420) & (G < 175) & (slope < .35)
     L[orch] = 30   # ([2 Dec] grass under the orchards' trees (lv_orchards), not a cereal crop)
-    fields = (near('Canal Towpath', 380) | near('Quai des Lanternes', 300, .7, 1)) & (G < 80) & (slope < .2)
+    fields = (near('Chemin de Halage', 380) | near('Quai des Lanternes', 300, .7, 1)) & (G < 80) & (slope < .2)
     L[fields & (n > -0.25)] = 40
     # the vineyards: Valley B's lower slopes, both sides of the road between the viaduct and the hamlet
     vine = near('Route des Vignes', 380, .4, .92) & (G < 720) & (slope < .6) & (G > 150)
@@ -508,7 +508,7 @@ def landcover(G, sea, dsea, S):
 
 
 TOWNS = {
-    'Port Lantern': [(330, 1150), (720, 1250), (760, 2700), (380, 2700), (250, 1500)],
+    'Port-Lanterne': [(330, 1150), (720, 1250), (760, 2700), (380, 2700), (250, 1500)],
     'Pommeraye': [(7950, 3550), (8650, 3600), (8650, 4000), (7950, 3950)],
     'Vignes-Hautes': [(5250, -3350), (5800, -3350), (5800, -2900), (5250, -2900)],
     'Kerbrume': LY.KERBRUME_TOWN,
@@ -574,7 +574,7 @@ def buildings(S):
             if dmin > off - 1 and (clear > 2.0 or (isinstance(road_name, str) and road_name not in KB_NAMES)) and not any(_inside(cx, cy, k) for k in LY.KB_KEEP):
                 out.append({'ring': ring, 'tags': {'building': kind, 'building:levels': str(r.choice(levels))}})
             t += w
-    # Port Lantern: the quay's row of houses (sea on the other side), Rue Haute both sides, the market hall
+    # Port-Lanterne: the quay's row of houses (sea on the other side), Rue Haute both sides, the market hall
     # ([10 Dec, variety] the quay and Rue Haute as terraces, shoulder to shoulder with stepped fronts and roofs — a seaside
     #  town's rows, not detached houses 1.2 m apart: kerbrume_rows.Rows on its own random sequence. The old detached rows
     #  are still drawn and dropped, so the shared sequence goes on exactly as before for the villages after them)
@@ -761,7 +761,7 @@ def write_osm(S_all, blds, pools, chan, L_unused=None):
             tags = {'highway': kind, 'name': sp_name if sp_at is not None and a >= sp_at else name, 'surface': surf}
             if span and span[2] == 'bridge': tags.update({'bridge': 'yes', 'layer': '1', 'bridge:name': span[3]})
             if span and span[2] == 'tunnel': tags.update({'tunnel': 'yes', 'layer': '-1', 'tunnel:name': span[3]})
-            if tags['name'] in ('Canal Towpath', 'Quai du Bassin'): tags['bicycle'] = 'designated'
+            if tags['name'] in ('Chemin de Halage', 'Quai du Bassin'): tags['bicycle'] = 'designated'
             tags.update(LY.EXTRA_TAGS.get(name, {}))   # (Kerbrume's lanes: service ways a bike rides)
             way([(p[0], p[1]) for p in seg], tags)
     # the waters (lines and areas; the land cover draws them, the pools carry their levels)

@@ -19,12 +19,29 @@ import { CHIMNEYS } from '../structures/houses/house-engine.js';
 
 const BEAMS = 14, MIST = 12, LEAVES = 160, MOTES = 420, SMOKERS = 12, PUFFS = 9, FLOCKS = 3, BIRDS = 9;
 
+/** [cdb polish, 11 Dec] How much tree cover is over the camera (0–1): leafy crowns within 20 m whose foot is near the
+ *  camera's height (not a wood on the hill over a tunnel), none on snow, sand or over water. */
+export function leafCoverAt(world, cam) {
+  if (world.snowedAt?.(cam.x, cam.z) || world.desertAt?.(cam.x, cam.z, 0) || world.city?.inWater?.(cam.x, cam.z)) return 0;
+  let n = 0;
+  for (const list of world.city?.forest?.tiles?.values() || []) for (const tr of list) {
+    if (tr.sp === 'snag' || !(tr.h > 4)) continue;
+    const dx = tr.x - cam.x, dz = tr.z - cam.z;
+    if (dx * dx + dz * dz > 400 || Math.abs(tr.y - cam.y) > 12) continue;
+    if (++n >= 5) return 1;
+  }
+  return n / 5;
+}
+
 export const atmosphere = {
   install(world, opts = {}) {
     // [review 27 Nov] seeded (TOOLBOX rule 3): the leaves, motes, beams, mist and flocks the same on every build and ride
     const rand = randomSequence(opts.seed ?? 9173);
     const on = (k) => (opts[k] ?? 1) > 0;
     const group = new THREE.Group(); group.name = 'Atmosphere'; world.scene.add(group);
+    // ([cdb polish, 11 Dec] uCover: the share of the falling leaves shown — 1 on every map but one with opts.leafCover,
+    //  where it follows the trees round the camera: none over the sea, the snow, the sand, in a tunnel or a treeless street)
+    const uCover = { value: opts.leafCover ? 0 : 1 };
     const uTime = { value: 0 }, uCam = { value: new THREE.Vector3() }, uSun = { value: new THREE.Vector3(0, 1, 0) }, uSunCol = { value: new THREE.Color(1, .9, .7) }, uSnowK = { value: 0 };
     const parts = [];
 
@@ -200,13 +217,14 @@ export const atmosphere = {
       g.setAttribute('position', new THREE.Float32BufferAttribute([-.5, -.5, 0, .5, -.5, 0, .5, .5, 0, -.5, .5, 0], 3));
       g.setIndex([0, 1, 2, 0, 2, 3]);
       const n = Math.round(LEAVES * Math.min(1.5, opts.leaves ?? 1)), seed = new Float32Array(n * 4), col = new Float32Array(n * 3);
-      const tones = ['#c4561f', '#d8892a', '#b3341d', '#c9a43a', '#8a5a2a', '#9c7a2c'].map((h) => new THREE.Color(h));
+      // ([cdb polish, 11 Dec] opts.leafTones 'late-summer': Côte des Brumes' August — green-gold, a few turning, no reds)
+      const tones = (opts.leafTones === 'late-summer' ? ['#7c8a36', '#9a9b3c', '#b3a04a', '#6c7a30', '#a8903e', '#8d8a3a'] : ['#c4561f', '#d8892a', '#b3341d', '#c9a43a', '#8a5a2a', '#9c7a2c']).map((h) => new THREE.Color(h));
       for (let i = 0; i < n; i++) { seed.set([rand(), rand(), rand(), rand()], i * 4); const c = tones[i % tones.length]; col.set([c.r, c.g, c.b], i * 3); }
       g.setAttribute('iS', new THREE.InstancedBufferAttribute(seed, 4)); g.setAttribute('iC', new THREE.InstancedBufferAttribute(col, 3)); g.instanceCount = n;
       const mat = new THREE.ShaderMaterial({
-        uniforms: { uTime, uCam, uSunCol, uNear: { value: opts.leafNear ?? 2.2 }, uSnowK, ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog) }, side: THREE.DoubleSide, fog: true,
+        uniforms: { uTime, uCam, uSunCol, uNear: { value: opts.leafNear ?? 2.2 }, uSnowK, uCover, ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog) }, side: THREE.DoubleSide, fog: true,
         vertexShader: /* glsl */`
-          attribute vec4 iS; attribute vec3 iC; uniform float uTime, uNear, uSnowK; uniform vec3 uCam;
+          attribute vec4 iS; attribute vec3 iC; uniform float uTime, uNear, uSnowK, uCover; uniform vec3 uCam;
           varying vec3 vC; varying vec2 vUv; varying float vFlake;
           #include <fog_pars_vertex>
           void main() {
@@ -215,6 +233,8 @@ export const atmosphere = {
             // ([6 Dec, Long Valley's Pic des Brumes] uSnowK 0–1, by the ground's snow under the camera: the leaves thin out
             //  and some become snowflakes — smaller, white, round, falling a little faster and barely tumbling)
             float flake = step(iS.y, uSnowK * .85), leafOn = (1. - flake) * step(uSnowK, iS.w);
+            // ([cdb polish, 11 Dec] opts.leafCover: the leaves only under the trees — uCover 0–1, the crowns round the camera)
+            leafOn *= step(fract(iS.x * 7.13 + iS.z * 3.71), uCover);
             float t = uTime * (.55 + iS.w * .35) * (1. + flake * .4) + iS.x * 40.;
             vec3 o = vec3(iS.x, 1. - fract(t / box.y), iS.z) * box;
             o.x += uTime * .9 + sin(t * 1.3 + iS.y * 9.) * .8; o.z += uTime * .3 + cos(t * 1.1 + iS.x * 7.) * .6;
@@ -282,6 +302,7 @@ export const atmosphere = {
 
     // ---------------------------------------------------------------- placement round the rider
     let lastPlace = -99, placedAt = null;
+    let coverAt = -1, coverK = 0;
     const place = (t) => {
       const cam = world.camera.position, sd = world.sunDir || uSun.value;
       if (beams) {
@@ -350,6 +371,8 @@ export const atmosphere = {
         const el = uSun.value.y;
         if (beams) beams.material.uniforms.uLow.value = THREE.MathUtils.smoothstep(el, -.02, .08) * (1 - THREE.MathUtils.smoothstep(el, .45, .7));
         if (!placedAt || placedAt.distanceTo(world.camera.position) > 35 || t - lastPlace > 20) place(t);
+        if (opts.leafCover && t - coverAt > .5) { coverAt = t; coverK = leafCoverAt(world, world.camera.position); }
+        if (opts.leafCover) uCover.value += (coverK - uCover.value) * .03;
         // ([6 Dec] the snowfall: by the snow lying under the camera — graph-world's profile.snow — eased in and out)
         const sc = world._snowC ??= (world._snowCfg?.() || false);
         if (sc && world.ground) {

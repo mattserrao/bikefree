@@ -29,6 +29,9 @@ const DITCH = [
   [4.8, '#7ea045'],   // back down into the field
 ];
 /** [out-west] The desert's: the same profile in red sand and gravel, the bottom a darker wash (no mown grass). */
+/** [cdb polish, 11 Dec] Côte des Brumes' Breton lanes (review item 23, "a bright green strip along every road edge"): the
+ *  same profile in a duller, darker summer green, the lip grey granite grit. */
+export const DITCH_BRETON = ['#87826f', '#5d6e3f', '#58693a', '#4f6036', '#556639', '#5c6b3c', '#617440'];
 export const DITCH_DESERT = ['#b4936c', '#b98258', '#b27a52', '#9f6b47', '#ad774f', '#b98459', '#c08a5c'];
 /** Height at d m from the edge, given the road's surface rY and the ground's surface base. */
 export function profileY(d, rY, base) {

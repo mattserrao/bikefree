@@ -113,10 +113,10 @@ def placements(road, ll, offset_line, LY):
     put('lv_ccustoms_hut', 'Rue du Port', .45, 30, 1, 'bldg', r=7, tag='seaward')
     for k in range(7):
         put(f'lv_cboulder{1 + k % 3}', 'Rue du Port', .45 + (k - 3) * .012, 22 + 14 * _h(k * 1.7), 1, 'prop', r=4, face=False, scale=.8 + .7 * _h(k * 6.1), tag='seaward')
-    put('lv_csailors_chapel', 'Lighthouse Road', .7, 34, 1, 'hero', r=8, tag='seaward')
-    put('lv_ccabins', 'Lighthouse Road', .3, 24, 1, 'bldg', r=8, tag='seaward')
+    put('lv_csailors_chapel', 'Route du Phare', .7, 34, 1, 'hero', r=8, tag='seaward')
+    put('lv_ccabins', 'Route du Phare', .3, 24, 1, 'bldg', r=8, tag='seaward')
     put('lv_cfishhut', 'Rue du Port', .15, 22, 1, 'bldg', r=4, tag='seaward')
-    put('lv_cfishhut', 'Lighthouse Road', .55, 22, 1, 'bldg', r=4, tag='seaward')
+    put('lv_cfishhut', 'Route du Phare', .55, 22, 1, 'bldg', r=4, tag='seaward')
     put('lv_ccabins', 'Quai des Lanternes', .7, 16, -1, 'bldg', r=8, tag='seaward')
     # ---- the desert: a caravanserai ruin, a well, wind-carved arches
     put('lv_ccaravanserai', "Circuit de l'Oasis (nord)", .5, 62, 1, 'hero', r=22)

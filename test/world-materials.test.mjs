@@ -1,7 +1,7 @@
 // [review 27 Nov] W13: the graph world's road, paint, side and ground materials moved out of graph-world.js into
 // toolbox/materials/graph-road.js and graph-ground.js. Every variant's generated shader (onBeforeCompile on three's own
 // source), uniforms, cache key, defines and settings must match the snapshot taken from the old code
-// (test/fixtures/graph-materials.snapshot.json, by test/world-materials-snap.mjs) — the move changed no program. ([fidelity2, 6 Dec] snapshot retaken after the rock set joined the ground; [8 Dec] again for the gravel paths' smaller, darker puddles; again for the 16-texture-unit fix; again for perf pass 2: the road's wear and the ground's land blend skip what can't show; [9 Dec] again for the north shore desert: the road's packed sand and old flags, the ground's sands option; [10 Dec] again for its look pass: the relief, ripples and palette in the sands option, the flags' limestone; [11 Dec] again for Out West's map review: profile.roadSand's no-leaves uniform on the worn asphalt, the desert's dry lawns and yards.)
+// (test/fixtures/graph-materials.snapshot.json, by test/world-materials-snap.mjs) — the move changed no program. ([fidelity2, 6 Dec] snapshot retaken after the rock set joined the ground; [8 Dec] again for the gravel paths' smaller, darker puddles; again for the 16-texture-unit fix; again for perf pass 2: the road's wear and the ground's land blend skip what can't show; [9 Dec] again for the north shore desert: the road's packed sand and old flags, the ground's sands option; [10 Dec] again for its look pass: the relief, ripples and palette in the sands option, the flags' limestone; [11 Dec] again for Out West's map review: profile.roadSand's no-leaves uniform on the worn asphalt, the desert's dry lawns and yards; [cdb polish, 11 Dec] again for Côte des Brumes' road knobs (sat, leafCanopy, hex, patches, sheen, paved), no paint on gravel, the sands option's smooth normal.)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -16,7 +16,7 @@ import { CANOPY } from '../js/world/toolbox/atmosphere/canopy-shade.js';
 const SNAP = JSON.parse(readFileSync(new URL('./fixtures/graph-materials.snapshot.json', import.meta.url), 'utf8'));
 
 test('the graph materials, moved to the toolbox, build the same programs as before the move (51 variants)', () => {
-  const shared = [R.CLOUD_T, SURFACE, SURFACE_SUN, ROAD_LOOK.tone, ROAD_LOOK.leaves, ROAD_LOOK.worn, GROUND_LOOK.litter, ...Object.values(ROAD_PBR), ...Object.values(GROUND_PBR), ...Object.values(ROCK_PBR), ...Object.values(CANOPY)];
+  const shared = [R.CLOUD_T, SURFACE, SURFACE_SUN, ROAD_LOOK.tone, ROAD_LOOK.leaves, ROAD_LOOK.worn, ROAD_LOOK.sat, ROAD_LOOK.leafCanopy, ROAD_LOOK.hex, ROAD_LOOK.patches, ROAD_LOOK.sheen, ROAD_LOOK.paved, GROUND_LOOK.litter, ...Object.values(ROAD_PBR), ...Object.values(GROUND_PBR), ...Object.values(ROCK_PBR), ...Object.values(CANOPY)];
   const now = snapshotGraphMaterials({ ...R, ...G }, shared);
   assert.deepEqual(Object.keys(now), Object.keys(SNAP));
   for (const k of Object.keys(SNAP)) assert.deepEqual(now[k], SNAP[k], k);

@@ -332,6 +332,9 @@ export function cnyLandmarkModels({ S, N, glows, plan, ground, local, L, Wa = nu
           if (acc < 10) q.w = shared.aq.w / 2 + (hw - shared.aq.w / 2) * acc / 10;
         }
       }
+      // ([cdb polish, 11 Dec, bridges review item 10] a stream cut into its channel (Long Valley's la Brumette) rises from a
+      //  spring: its first 18 m narrow from a trickle to its width — it had begun as a flat square slab under the Pont des Gorges)
+      if (l.creek && l.inChannel) { let acc = 0; for (let i = 0; i < S2.length; i++) { if (i) acc += Math.hypot(S2[i].x - S2[i - 1].x, S2[i].z - S2[i - 1].z); if (acc >= 18) break; S2[i].w = hw * (.15 + .85 * (acc / 18) ** .8); } }
       // (Long Valley, 2 Dec: a canal with its levels given — l.levels, one per path point — sits at them: each pound
       //  flat, a step at each lock; nothing else here moves it. Maps without them are unchanged)
       const fixedLv = !l.creek && l.levels?.length === l.path.length;
