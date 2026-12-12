@@ -77,6 +77,8 @@ export const NEAR_M = 2400;         // tiles whose centre is within this of the 
 export const FAR_M = 3200;          // …and released beyond this
 const REACH_LOW = { near: 1700, far: 2300 };   // Low (phones): fewer tiles, the fog nearer
 const BUDGET_MS = 6, PRELOAD_BUDGET_MS = 40;
+// ([cdb polish 2, 12 Dec] High: the static meshes cast into the live map near the rider — the building kit's (baked-light.js nearCast))
+const NEAR_CAST = /^Buildings /;
 const RIDER_LANE = 0.22;
 const BED_BELOW = 1.2;              // ground this close above the pool (or under it) is pushed down to river bed
 // ([review 27 Nov] the drawing buffer's pixel ratio by quality — 1.5 on a 2× screen with 4× MSAA, the anti-aliasing
@@ -500,7 +502,10 @@ export class GraphWorld {
       // flipped .side on them after, with no needsUpdate — and on the granite the promenade draws one-sided: its own)
       park: Object.fromEntries(['lawn', 'plaza', 'granite', 'walk', 'garden', 'wood', 'scrub', 'fairway', 'green', 'sand'].map((k) => [k, twoSided(makeParkMaterial(k))])),
       promenade: makeParkMaterial('granite'),
-      riverWall: makeMasonryMaterial({ stones: ['#8f897d', '#9b9487', '#857f74', '#a29b8e', '#8a8376', '#7f796f'], mortar: '#b3ada1', courseM: 0.45, moss: '#4f5a3c', mossM: 1.2 }),
+      // ([cdb polish 2, 12 Dec] two-sided: the bridges' stone — parapets, piers, abutments — is drawn in it too, wound as the road sides are)
+      riverWall: Object.assign(makeMasonryMaterial({ stones: ['#8f897d', '#9b9487', '#857f74', '#a29b8e', '#8a8376', '#7f796f'], mortar: '#b3ada1', courseM: 0.45, moss: '#4f5a3c', mossM: 1.2, flagTops: this.profile.kit === 'breton' }), { side: THREE.DoubleSide }),
+      // ([cdb polish 2] a deep deck's piers: big dressed blocks that still read as stone from across a gorge — tile-builder.js PS)
+      pierStone: this.profile.deepDecks ? Object.assign(makeMasonryMaterial({ stones: ['#b3ab9c', '#857e72', '#a69f92', '#767065', '#9c9588', '#c0b8a8'], mortar: '#48443e', courseM: 1.05, mossM: 0 }), { side: THREE.DoubleSide }) : null,
       parkWall: twoSided(makeMasonryMaterial({ stones: ['#a39a8a', '#958c7c', '#ab9f8c', '#8f8576', '#9c9282', '#b0a693'], mortar: '#c2b9a8', courseM: 0.3, mossM: 0.4 })),
       fountainWater: litMaterial({ color: '#5d93ad', transparent: true, opacity: 0.88, side: THREE.DoubleSide }, 'water'),
       spray: litMaterial({ color: '#f4f8fb', transparent: true, opacity: 0.55, depthWrite: false }),
@@ -1076,6 +1081,8 @@ export class GraphWorld {
       // _placeShadows), not with the rider's every centimetre: the shadows' edges had shimmered as you rode
       const at = snapShadowBox(this.rider.group.position, this.sunDir, span, this.sun.shadow.mapSize.x, this._shadowAt ||= new THREE.Vector3());
       this.sun.position.copy(at).addScaledVector(this.sunDir, 2000); this.sun.target.position.copy(at);
+      // ([cdb polish 2, 12 Dec] High: the near buildings in the live map and the bake eroded under them — baked-light.js bfBakeNear)
+      this.baked.uniforms.bfBakeNear.value.set(at.x, at.z, this.baked.nearCast && this.renderer.shadowMap.enabled ? span : 0, 0);
       riderShadow(this);   // ([7 Dec] the rider's own sharp shadow: shadow light 1)
       farCascade(this, this.rider.group.position);   // ([fidelity 2, item 7] High: the movers' shadows out to 160 m)
       if ((this._frames % 120) === 7) this._treeShadows();
@@ -1110,6 +1117,10 @@ export class GraphWorld {
   _treeShadows() {
     const on = this.qualityKey === 'high' && !MOBILE && (this.gfx?.shadows ?? true) && !!this.baked;
     this.city?.forest?.castShadows(on);
+    // ([cdb polish 2, 12 Dec] review item 12, owner: "sharper shadows on the High tier only") the buildings near the rider
+    //  cast into the live 4096 map over ±60 m (2.9 cm texels), not only the bake's 2 m cells: the eaves' shadows crisp.
+    //  Balanced and Light as before (their budgets); grass and shrubs never cast live
+    if (this.baked) this.baked.nearCast = on ? NEAR_CAST : null;
     // [visual rework] the one live cascade round the rider (pipeline.js shadowFor): the bake has the rest
     if (this.baked) {
       const S = shadowFor(MOBILE ? 'low' : this.qualityKey);
@@ -1602,7 +1613,7 @@ export class GraphWorld {
           // [evidence 27 Nov] the land beyond the ground (tools/far_terrain.py): the mesas and mountains the photos'
           // skylines are made of, 4–45 km off, one mesh (a map's profile asks for it: farTerrain)
           if (this.profile.farTerrain && !this.far) fetch(new URL(`../../routes/cities/${this.json.id}-far.json`, import.meta.url)).then((r) => (r.ok ? r.json() : null))
-            .then((j) => { if (!j || this.disposed) return; this.far = new FarTerrain(j, this.proj, { desert: this.profile.ground === 'desert', farPlane: this.camera.far * .95 }); this.scene.add(this.far.mesh); }).catch(() => {});
+            .then((j) => { if (!j || this.disposed) return; this.far = new FarTerrain(j, this.proj, { desert: this.profile.ground === 'desert', farPlane: this.camera.far * .95, ...(this.profile.farTerrain?.visibilityM ? { visibilityM: this.profile.farTerrain.visibilityM } : {}) });   /* ([cdb polish 2] a map's own haze for it: profile.farTerrain { visibilityM }) */ this.scene.add(this.far.mesh); }).catch(() => {});
           const b = c.landBox, U = this.mats.ground.userData.land;
           if (U) { U.uLand.value = c.landTexture; U.uLandBox.value.set(b.x0, b.z0, b.x1, b.z1); U.uLandOn.value = 1; }
           // [vegetation] tufts on every lawn, yard and pasture near the rider (toolbox/landscape/ground-cover.js); not on Phone
@@ -1627,7 +1638,7 @@ export class GraphWorld {
             }
             // ([cdb polish, 11 Dec] the Breton kit, review item 31: no tufts against a house's walls or through a sidewalk)
             const bretT = this.profile.kit === 'breton', walkOf = this.walkOf?.bind(this);
-            const offWalk = (x, z) => { if (c.host?.buildingNear?.(x, z, .9)) return true; const r = c.roadNear(x, z, 4); const wk = r && walkOf ? walkOf(r.e) : 0; return !!(r && wk && r.d < r.half + wk + .4); };
+            const offWalk = (x, z) => { if (c.host?.buildingNear?.(x, z, 1.2)) return true;   /* ([cdb polish 2] off the houses' aprons: graph-city t.aprons) */ const r = c.roadNear(x, z, 4); const wk = r && walkOf ? walkOf(r.e) : 0; return !!(r && wk && r.d < r.half + wk + .4); };
             this.groundCover = new GroundCover({ parent: this.scene, material: mat, geometry: this.photo ? tuftGeometry(true) : null, radius: GRASS_REACH[this.qualityKey] ?? GRASS_REACH.balanced, density: 3.2,
               fade: this.qualityKey === 'low' ? null : GRASS_FADE(GRASS_REACH[this.qualityKey] ?? GRASS_REACH.balanced),
               isGrass: desert ? ((o) => (x, z) => desertTuft(c, x, z, GRASS, o))({}) : (x, z) => { const g = GRASS[c.landAt(x, z)] || 0; return g && !c.onRoad(x, z, this.photo ? .85 : 1.2) && !c.waterNear(x, z) && !this.snowedAt(x, z) && !this.volcanicAt(x, z) && !this.desertAt(x, z, 0) && !dressed(x, z) && !(bretT && offWalk(x, z)) ? g : 0; },
@@ -1638,7 +1649,7 @@ export class GraphWorld {
               //  had read as an unmown meadow, 6 Dec)
               const BLADE_H = this.photo ? { 1: 1.05, 8: .7, 11: 1.4 } : { 1: this.rural ? .8 : .5, 8: .65, 11: 1.15 }, bo = { d: 0, h: 1 };   // ([photo look] the reference's long, uncut grass)
               const bret = this.profile.kit === 'breton';   // ([cdb polish, 11 Dec] no lawn blades on the moor's heather)
-              const isG = (x, z) => { const k = c.landAt(x, z), g = GRASS[k] || 0; if (!g || c.onRoad(x, z, this.photo ? .6 : .9) || c.waterNear(x, z) || this.snowedAt(x, z) || this.volcanicAt(x, z) || this.desertAt(x, z, 0) || dressed(x, z) || (bret && this.moorAt(x, z))) return 0; bo.d = g; bo.h = BLADE_H[k] ?? 1; return bo; };
+              const isG = (x, z) => { const k = c.landAt(x, z), g = GRASS[k] || 0; if (!g || c.onRoad(x, z, this.photo ? .6 : .9) || c.waterNear(x, z) || this.snowedAt(x, z) || this.volcanicAt(x, z) || this.desertAt(x, z, 0) || dressed(x, z) || (bret && (this.moorAt(x, z) || c.host?.buildingNear?.(x, z, 1.2)))) return 0;   /* ([cdb polish 2] nor on the houses' aprons) */ bo.d = g; bo.h = BLADE_H[k] ?? 1; return bo; };
               // ([grass triangles, 8 Dec] ?look=photo: the mid-distance blades thinner and lighter — clumps of 3 blades, not 5,
               //  a little wider; the field thinned from 12 m and reaching 48 m, the tufts beyond)
               const bR = this.photo ? Math.min(48, BLADE_REACH[this.qualityKey]) : BLADE_REACH[this.qualityKey];

@@ -92,7 +92,7 @@ export async function runMapQC(w, T, { radius = 420, heroes = null } = {}) {
   if (w.profile?.pathPaint === false) for (const e of E) if (['path', 'bridle'].includes(e.kind) && w._paintOf(e).centre) add('pathPaint', e.x[e.n >> 1], e.z[e.n >> 1], e.name || e.kind);
   // 9 edges: rays down at 0.4, 1.2 and 2.5 m beyond each way's edge, against everything drawn there
   // (not the see-through effects either — mist, cloud, spray: [2 Dec] Long Valley's lake mist read as a lip)
-  const meshes = []; w.scene.traverseVisible((o) => { if (o.isMesh && !o.isInstancedMesh && o.geometry?.attributes?.position?.array && !/rider|Rowboats|Ducks|Squirrels|sky|mist|cloud|spray|beam/i.test(o.name)) meshes.push(o); });
+  const meshes = []; w.scene.traverseVisible((o) => { if (o.isMesh && !o.isInstancedMesh && o.geometry?.attributes?.position?.array && !/rider|Rowboats|Ducks|Squirrels|sky|mist|cloud|spray|beam|Far terrain/i.test(o.name)) meshes.push(o); });
   // (BVH raycasts over a grid of the meshes' bounds: tools/qc-bvh.js)
   const cast = await bvhCaster(T, meshes);
   const topAt = (x, z, y0) => cast.down(x, y0 + 6, z, 30);
@@ -230,7 +230,8 @@ export async function runMapQC(w, T, { radius = 420, heroes = null } = {}) {
     //  once uploaded, so they can't be tested here — [2 Dec] their bounds alone gave false hits)
     // (not the road's own surface and its soft edges either — the tiles' spill pieces, the verge, the grass and crops: a
     //  rider rides on and through those)
-    w.scene.traverse((o) => { if (o.isMesh && !o.isInstancedMesh && o.visible && o.geometry?.attributes?.position?.array && !o.material?.transparent && !/rider|sky|cloud|mist|beam|spray|foam|shade|glow|water|spill|verge|grass|crops|cover|leaves|road|paint/i.test(`${o.name} ${o.parent?.name || ''}`)) solids.push(o); });
+    // ([cdb polish 2, 12 Dec] nor the far terrain: a backdrop past the tiles, its true-position grid over gorges they cut — never drawn there)
+    w.scene.traverse((o) => { if (o.isMesh && !o.isInstancedMesh && o.visible && o.geometry?.attributes?.position?.array && !o.material?.transparent && !/rider|sky|cloud|mist|beam|spray|foam|shade|glow|water|spill|verge|grass|crops|cover|leaves|road|paint|Far terrain/i.test(`${o.name} ${o.parent?.name || ''}`)) solids.push(o); });
     const cc = await bvhCaster(T, solids);
     const ride = new Set(); w.rider?.group?.traverse?.((o) => ride.add(o));
     const skip = (o) => ride.has(o);

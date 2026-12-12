@@ -246,6 +246,10 @@ export const CANOPY_LIFT = .03;
 // ([crown outline, 30 Nov] rolled back to 0 — user: "the odd outline tree crowns have": the dark line round every
 //  cluster read as a cartoon outline on the crowns, not as depth. The code stays: a value above 0 turns it back on)
 export const LEAF_INK = { value: 0 };
+// ([cdb polish 2, 12 Dec] review item 44, "pale undersides on the crowns": a map's profile.leafUnder, 0–1) in the impostor
+//  atlas's photos, the leaves facing down — the crown's underside, lit only by the hemisphere's ground colour and the sky
+//  from below, which read pale against the shaded mass — darkened by up to this much. 0: the photos as before (other maps)
+export const LEAF_UNDER = { value: 0 };
 export const CANOPY_TRANS = .4;
 
 function leafMaterial(map, a2c = false, opaque = false, taa = false) {
@@ -273,12 +277,13 @@ function leafMaterial(map, a2c = false, opaque = false, taa = false) {
     //  outlined by its own shade), and the leaves deeper in the crown — seen through its gaps — darker than the ones on
     //  its face (teCrown: the crown's half width; the bake camera stands 200 m out). Load time only: the photos carry it)
     if (opaque) {
-      shader.uniforms.teCrown = m.userData.teCrown;
+      shader.uniforms.teCrown = m.userData.teCrown; shader.uniforms.uLeafUnder = LEAF_UNDER;
       shader.fragmentShader = shader.fragmentShader
-        .replace(anchor('#include <common>'), '#include <common>\nuniform float teCrown; float teEdge = 1.;')
+        .replace(anchor('#include <common>'), '#include <common>\nuniform float teCrown; uniform float uLeafUnder; float teEdge = 1.;')
         .replace(anchor('vec2 teTx = vMapUv'), 'teEdge = diffuseColor.a; vec2 teTx = vMapUv')
         .replace(anchor('#include <opaque_fragment>'), `
           outgoingLight *= mix(.8, 1., smoothstep(.5, 1., teEdge)) *   /* ([crown outline, 30 Nov] .55 → .8: each cluster's dark rim in the photos read as an outline) */ mix(1., .6, smoothstep(-.3, .7, (vViewPosition.z - 200.) / max(teCrown, 1.)));
+          outgoingLight *= 1. - uLeafUnder * (1. - smoothstep(-.55, .15, normal.y));   /* ([cdb polish 2] the underside: the bake camera is level, so view y is up) */
           diffuseColor.a = 1.0;
           #include <opaque_fragment>`);
     }

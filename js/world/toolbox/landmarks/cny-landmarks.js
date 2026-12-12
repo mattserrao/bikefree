@@ -343,12 +343,20 @@ export function cnyLandmarkModels({ S, N, glows, plan, ground, local, L, Wa = nu
       // reflections, keep render cost low"): flat quads in a few greens, patchy
       // (user, 22 Nov: "too green. A murky blue green black would appear better"): dark murky greens, a little scum
       // (user, 23 Nov: "Water in the canal should be an inky blue / black. The green was too much")
-      const MURK = ['#121c2e', '#142033', '#101827', '#162236', '#131d30'];
+      // ([cdb polish 2, 12 Dec] a landmark's own `murk` — Côte des Brumes' canal: slate green-blue; the inky blue-black read
+      //  as a flat black strip from above)
+      const MURK = l.murk?.length ? l.murk : ['#121c2e', '#142033', '#101827', '#162236', '#131d30'];
       const up = V(0, 1, 0), wOf = (p, sd = 1) => p.ws?.[sd] ?? p.w ?? hw;
       const trailSide = l.creek ? 1 : canalSides(S2, hw, fixedLv);
       // ([Long Valley junctions, 9 Dec] a canal at given levels: its water ends where the ground comes up to within 0.25 m
       //  of it — at the heads by the towpath's junctions it lay out over the near-level ground in thin pale sheets)
-      if (fixedLv) for (const p of S2) for (const sd of [1, -1]) {
+      // ([cdb polish 2, 12 Dec] owner: "a long yellow-green strip down the middle of the canal") only near its heads: along the
+      //  pounds the towpath's fill lifts the ground in the channel to the water, so the search stopped ~3.5 m out and the banks
+      //  stood inside the channel; the full width there, and the ground cut under it (registerCanal: the water's widths)
+      const sAt = []; for (let i = 0, acc = 0; i < S2.length; i++) { if (i) acc += Math.hypot(S2[i].x - S2[i - 1].x, S2[i].z - S2[i - 1].z); sAt.push(acc); }
+      const sTot = sAt[sAt.length - 1] || 0;
+      if (fixedLv) for (const [pi, p] of S2.entries()) for (const sd of [1, -1]) {
+        if (l.headsOnly && sAt[pi] > 45 && sAt[pi] < sTot - 45) continue;
         const w = wOf(p, sd); let d = Math.min(w, hw * .5);
         while (d < w && L.heightAt(p.x + p.nx * sd * (d + .5), p.z + p.nz * sd * (d + .5)) < p.y - .25) d += .5;
         if (d < w) (p.ws ||= { 1: wOf(p, 1), [-1]: wOf(p, -1) })[sd] = Math.min(w, d + .6);
@@ -380,7 +388,7 @@ export function cnyLandmarkModels({ S, N, glows, plan, ground, local, L, Wa = nu
       }
       // open dark water along the edges, where the duckweed thins
       if (!l.creek) {
-        S.color('#0a0f19');
+        S.color(l.murkEdge || '#0a0f19');
         for (let i = 0; i + 1 < S2.length; i++) {
           const a = S2[i], b = S2[i + 1];
           for (const sd of [1, -1]) {

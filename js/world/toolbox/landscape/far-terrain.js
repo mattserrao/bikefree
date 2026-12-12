@@ -28,7 +28,7 @@ const VERT = /* glsl */`
   }`;
 
 const FRAG = /* glsl */`
-  uniform vec3 uSunDir, uSunCol, uAmb, uHaze, uHazeFar; uniform float uVis, uDesert;
+  uniform vec3 uSunDir, uSunCol, uAmb, uHaze, uHazeFar; uniform float uVis, uDesert; uniform vec2 uSnow;
   varying vec3 vN; varying float vD; varying vec3 vW;
 ${HASH_GLSL}
   void main() {
@@ -49,6 +49,8 @@ ${HASH_GLSL}
       vec3 grass = vec3(.12, .2, .06), forest = vec3(.045, .075, .03), rockg = vec3(.25, .24, .21);
       c = mix(grass, forest, smoothstep(.4, .6, vn2(vW.xz * .0012)));
       c = mix(c, rockg, smoothstep(.45, .8, sl));
+      // ([cdb polish 2, 12 Dec] a map's snow line — data.snow: Côte des Brumes' Pic — snow over it, the steepest faces bare rock)
+      if (uSnow.y > uSnow.x) c = mix(c, vec3(.62, .66, .72), smoothstep(uSnow.x, uSnow.y, h + (vn2(vW.xz * .002) - .5) * 60.) * (1. - .85 * smoothstep(.22, .5, sl)) * (.55 + .45 * smoothstep(.3, .7, vn2(vW.xz * .006))));   /* (rock ribs and bare faces through it) */
     }
     c *= .9 + .2 * vn2(vW.xz * .003);
     vec3 L = c * (uSunCol * max(dot(n, uSunDir), 0.) + uAmb * (.6 + .4 * n.y));
@@ -75,11 +77,16 @@ export class FarTerrain {
       pos[3 * k] = p.x; pos[3 * k + 1] = data.base + H[k]; pos[3 * k + 2] = p.z;
       maxR = Math.max(maxR, Math.hypot(dx, dzN));
     }
-    const idx = new Uint32Array((n - 1) * (n - 1) * 6);
-    for (let j = 0, q = 0; j < n - 1; j++) for (let i = 0; i < n - 1; i++) {
+    let idx = new Uint32Array((n - 1) * (n - 1) * 6), q = 0;
+    // ([cdb polish 2, 12 Dec] data.seaCut: a triangle wholly under it is open sea — not drawn: the sea plane and the horizon
+    //  ring's sea line are there; a fictional map's grid has no sea floor worth drawing)
+    const cut = data.seaCut, low = (k) => cut != null && pos[3 * k + 1] < cut;
+    for (let j = 0; j < n - 1; j++) for (let i = 0; i < n - 1; i++) {
       const a = j * n + i, b = a + 1, c = a + n, d = c + 1;
-      idx[q++] = a; idx[q++] = c; idx[q++] = b; idx[q++] = b; idx[q++] = c; idx[q++] = d;
+      if (!(low(a) && low(c) && low(b))) { idx[q++] = a; idx[q++] = c; idx[q++] = b; }
+      if (!(low(b) && low(c) && low(d))) { idx[q++] = b; idx[q++] = c; idx[q++] = d; }
     }
+    idx = n * n < 65536 ? Uint16Array.from(idx.subarray(0, q)) : idx.slice(0, q);   // ([cdb polish 2] 16-bit where it fits: half the memory)
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     g.setIndex(new THREE.BufferAttribute(idx.slice(), 1));   // (a copy: the hole is cut from `idx`)
@@ -91,11 +98,13 @@ export class FarTerrain {
       uCam: { value: new THREE.Vector3() }, uNear: { value: nearM }, uK: { value: (farPlane - nearM) / Math.max(1, maxR * 1.5 - nearM) }, uSinkM: { value: 80 },
       uSunDir: { value: new THREE.Vector3(0, 1, 0) }, uSunCol: { value: new THREE.Color(1, 1, 1) }, uAmb: { value: new THREE.Color(.3, .32, .36) },
       uHaze: { value: new THREE.Color(.6, .6, .65) }, uHazeFar: { value: new THREE.Color(.45, .55, .72) }, uVis: { value: visibilityM }, uDesert: { value: desert ? 1 : 0 },
+      uSnow: { value: new THREE.Vector2(...(data.snow || [0, 0])) },   // ([cdb polish 2] the snow line and where it's full, m)
     };
     const m = new THREE.ShaderMaterial({ uniforms: this.uniforms, vertexShader: VERT, fragmentShader: FRAG, fog: false });
     m.side = THREE.DoubleSide;
     this.mesh = new THREE.Mesh(g, m);
     this.mesh.name = 'Far terrain';
+    this.mesh.raycast = () => {};   // ([cdb polish 2] a backdrop: its true-position grid fills gorges the tiles cut — no picks, no QC clips)
     this.mesh.frustumCulled = false;
     // [evidence 27 Nov] drawn after the scenery (it had renderOrder −1: first, so every near ground pixel shaded the far
     // land too before the ground covered it — the frame audit's overdraw up a layer), and with a hole round the camera

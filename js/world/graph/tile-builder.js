@@ -9,12 +9,13 @@ import { ROAD_LIFT } from '../toolbox/core/road-frame.js';   // [review 27 Nov] 
 import { canalAt } from '../toolbox/landmarks/cny-landmarks.js';
 import { due } from '../toolbox/core/jobs.js';
 import { deckSpans } from './curves.js';
-import { Mesher } from './mesh.js';
+import { Mesher, gpuOnly } from './mesh.js';
 import { TILE, WATER_ABOVE, BANK_CAP, BANK_SLOPE } from './constants.js';
 
 const UP = new THREE.Vector3(0, 1, 0);   // (read only: the dressing's tree crowns turn round it)
 const GROUND_CELL = 12.8;           // m: the ground mesh's spacing (TILE / 31.25)
 const PIER_STEP = 7;                // samples (70 m) between a deck's piers
+const DEEP_PIER_STEP = 5;           // ([cdb polish 2] a deep stone deck's: 50 m spans)
 const PROM_M = 6;                   // m of granite paving along the top of a river wall
 const SURF_CODE = { asphalt: 0, brick: 1, sett: 2, concrete: 3, paving: 4, gravel: 5, dirt: 6, wood: 7, pave: 8 };   // (pave: Long Valley's Kerbrume pavé lane, 5 Dec)   // ([review 27 Nov] a stray comment for a constant long gone dropped here)
 
@@ -61,6 +62,12 @@ export class GraphTileBuilder {
     t.built = true; t.spills = []; t.endSpills = []; this._built.add(t);
     if (!t.pieces.length && !t.nodes.length) return;
     const R = new Mesher(true), P = new Mesher(), W = new Mesher(), P_ = P;
+    // ([cdb polish 2, 12 Dec] bridges: "the new stone parapets are colour-only") the stone parapets, their end posts and a deep
+    //  deck's fascia in their own mesh with the quay walls' masonry (world-projected coursed stone: no UVs needed), batched
+    //  with every tile's (graph/tile-batch.js): one draw for the map's
+    //  (and, review item 21, the Breton kit's sidewalks: their walk in granite flags and their outer face coursed, not the side
+    //  material's smeared grit)
+    const St = (this.profile.stoneParapets || this.profile.kit === 'breton') && this.mats.riverWall ? new Mesher() : W;
     const col = (k) => new THREE.Color(COLORS[k] || COLORS.residential);
     const side = col('side'), deckC = col('deck'), rail = col('rail'), under = col('under');
     // ([cdb polish, 11 Dec] profile.stoneParapets { thick, height }: stone parapets on the decks; profile.deepDecks { names, depth }:
@@ -141,7 +148,7 @@ export class GraphTileBuilder {
           const out = (p, o, d, dy) => [p[0] + o[0] * d, p[1] + dy, p[2] + o[1] * d];
           if (br) {
             if (bm && (bm[i0] & 4) && (bm[i1] & 4)) continue;   // (a landmark model's deck: it draws the sides)
-            W.wall(p0, p1, -deckD, 0, deckC, flip);
+            (deckD > 1.5 ? St : W).wall(p0, p1, -deckD, 0, deckC, flip);   // ([cdb polish 2] a deep deck's fascia in stone)
             const parOK = !this.profile.kitParapets && !(bm && (bm[i0] & 2) && (bm[i1] & 2));
             if (parOK && SP) {
               // ([cdb polish, 11 Dec, bridges review item 6] profile.stoneParapets — Côte des Brumes: a box-section stone
@@ -149,20 +156,20 @@ export class GraphTileBuilder {
               //  either side, each 2.4 m length its own shade; an end post at each end of the deck; not a 0 m-thick plane)
               const ins = (p, o, d) => [p[0] - o[0] * d, p[1], p[2] - o[1] * d], tk = SP.thick, hh = SP.height;
               const q0 = ins(p0, o0, tk), q1 = ins(p1, o1, tk), sh = stoneC((p0[0] + p1[0]) * .5, (p0[2] + p1[2]) * .5);
-              W.wall(p0, p1, 0, hh, sh, flip);                       // the outer face (on down as the fascia)
-              W.wall(q0, q1, 0, hh, sh, !flip);                      // the inner face, toward the road
+              St.wall(p0, p1, 0, hh, sh, flip);                      // the outer face (on down as the fascia)
+              St.wall(q0, q1, 0, hh, sh, !flip);                     // the inner face, toward the road
               const cA = ins(p0, o0, tk + .05), cB = ins(p1, o1, tk + .05), dA = ins(p0, o0, -.05), dB = ins(p1, o1, -.05);
               const up = (p, y) => [p[0], p[1] + y, p[2]];
-              W.quad(up(dA, hh), up(dB, hh), up(cB, hh), up(cA, hh), copeC, flip);   // the coping's underside lip
-              W.quad(up(dA, hh + .12), up(dB, hh + .12), up(cB, hh + .12), up(cA, hh + .12), copeC, !flip);   // its top
-              W.wall(dA, dB, hh, hh + .12, copeC, flip); W.wall(cA, cB, hh, hh + .12, copeC, !flip);
+              St.quad(up(dA, hh), up(dB, hh), up(cB, hh), up(cA, hh), copeC, flip);   // the coping's underside lip
+              St.quad(up(dA, hh + .12), up(dB, hh + .12), up(cB, hh + .12), up(cA, hh + .12), copeC, !flip);   // its top
+              St.wall(dA, dB, hh, hh + .12, copeC, flip); St.wall(cA, cB, hh, hh + .12, copeC, !flip);
               // end posts where the deck begins or ends on this side
               const endAt = (c, cOther) => { const ii = Math.floor(c.i); return !deck[Math.max(0, ii - 1)] || !deck[Math.min(e.n, ii + 1)]; };
               for (const [pp, oo, c] of [[p0, o0, c0], [p1, o1, c1]]) if (endAt(c)) {
                 const m = ins(pp, oo, tk * .5), w2 = .32, a = [c.dx * w2, c.dz * w2], b = [oo[0] * w2, oo[1] * w2];
                 const corner = (sa, sb, y) => [m[0] + a[0] * sa + b[0] * sb, m[1] + y, m[2] + a[1] * sa + b[1] * sb];
-                for (const [sa0, sb0, sa1, sb1] of [[-1, -1, 1, -1], [1, -1, 1, 1], [1, 1, -1, 1], [-1, 1, -1, -1]]) W.quad(corner(sa0, sb0, -deckD), corner(sa1, sb1, -deckD), corner(sa1, sb1, hh + .35), corner(sa0, sb0, hh + .35), copeC, flip);
-                W.quad(corner(-1, -1, hh + .35), corner(1, -1, hh + .35), corner(1, 1, hh + .35), corner(-1, 1, hh + .35), copeC, !flip);
+                for (const [sa0, sb0, sa1, sb1] of [[-1, -1, 1, -1], [1, -1, 1, 1], [1, 1, -1, 1], [-1, 1, -1, -1]]) St.quad(corner(sa0, sb0, -deckD), corner(sa1, sb1, -deckD), corner(sa1, sb1, hh + .35), corner(sa0, sb0, hh + .35), copeC, flip);
+                St.quad(corner(-1, -1, hh + .35), corner(1, -1, hh + .35), corner(1, 1, hh + .35), corner(-1, 1, hh + .35), copeC, !flip);
               }
             } else if (parOK) W.wall(p0, p1, 0, 0.9, rail, flip);   // [nyc-detail] kitParapets: the Blender schist parapets (effect parkStone) stand there
             continue;
@@ -182,9 +189,9 @@ export class GraphTileBuilder {
               // ([cdb polish, 11 Dec] profile.kit 'breton', review item 21, "no kerb stone; on Rue Haute a tall blank slab": a
               //  granite kerb's dressed top, 25 cm, then the sidewalk; its outer face in coursed stone tones, not one grey)
               W.quad(out(p0, o0, 0, 0.15), out(p1, o1, 0, 0.15), out(p1, o1, .25, 0.15), out(p0, o0, .25, 0.15), kerbTop, !flip);
-              W.quad(out(p0, o0, .25, 0.15), out(p1, o1, .25, 0.15), out(p1, o1, walk, 0.15), out(p0, o0, walk, 0.15), walkC, !flip);
+              St.quad(out(p0, o0, .25, 0.15), out(p1, o1, .25, 0.15), out(p1, o1, walk, 0.15), out(p0, o0, walk, 0.15), walkC, !flip);   // ([cdb polish 2] flags)
               W.quad(out(p0, o0, walk, 0.15), out(p1, o1, walk, 0.15), out(p1, o1, walk, -0.35), out(p0, o0, walk, -0.35), kerbTop, flip);
-              W.quad(out(p0, o0, walk, -0.35), out(p1, o1, walk, -0.35), out(p1, o1, walk, -1.4), out(p0, o0, walk, -1.4), walkStone, flip);
+              St.quad(out(p0, o0, walk, -0.35), out(p1, o1, walk, -0.35), out(p1, o1, walk, -1.4), out(p0, o0, walk, -1.4), walkStone, flip);
             } else {
             W.quad(out(p0, o0, 0, 0.15), out(p1, o1, 0, 0.15), out(p1, o1, walk, 0.15), out(p0, o0, walk, 0.15), walkC, !flip);   // the sidewalk
             W.quad(out(p0, o0, walk, 0.15), out(p1, o1, walk, 0.15), out(p1, o1, walk, -1.4), out(p0, o0, walk, -1.4), walkSide, flip);
@@ -243,7 +250,10 @@ export class GraphTileBuilder {
           const [ta, ga] = toe(p0, o0), [tb, gb] = toe(p1, o1);
           // the spill beyond the shoulder's foot (user, 23 Nov: "texture blending … gravel dust blowing onto a road"):
           // drawn with the tile's ground (_spillJob), draped on it
-          if (this.profile.roads === 'worn') t.spills.push({ a: ta, b: tb, o0, o1, s0: c0.s, s1: c1.s, half, sgn, surf: ext[k] === 5 || ext[k] === 6 ? ext[k] : 5 });
+          // ([cdb polish 2, 12 Dec] review item 12's "speckled dark band where snow or sand meets the shoulder" — the Pic, Braise,
+          //  Voie des Colonnes: this apron of road grit drawn over the snow, the sand and the ash; none there now)
+          const bareEdge = this.snowedAt?.(p0[0], p0[2], p0[1]) || this.desertAt?.(p0[0], p0[2], 0) || this.volcanicAt?.(p0[0], p0[2]);
+          if (this.profile.roads === 'worn' && !bareEdge) t.spills.push({ a: ta, b: tb, o0, o1, s0: c0.s, s1: c1.s, half, sgn, surf: ext[k] === 5 || ext[k] === 6 ? ext[k] : 5 });
           // (over a pad — Bethesda's terrace, cut down below the drive — no embankment: the landmark's wall stands there)
           if (!(this.pads.length && (this._inPad(ta[0], ta[2]) || this._inPad(tb[0], tb[2])))) {
           const embC = this.snowedAt?.(p0[0], p0[2], p0[1]) ? snowV : this.inSnowBox?.(p0[0], p0[2]) ? mtnV : this.volcanicAt?.(p0[0], p0[2]) ? ashV : this.moorAt?.(p0[0], p0[2]) ? moorV : this.desertAt?.(p0[0], p0[2], 0) ? sandV : verge;   // ([6 Dec] the embankment under the snow too: it was the green line)
@@ -342,9 +352,10 @@ export class GraphTileBuilder {
           if (wA || wB) {
             const w0 = (wA || wB) + ((wB || wA) - (wA || wB)) * k / (pts.length - 1), w1 = (wA || wB) + ((wB || wA) - (wA || wB)) * (k + 1) / (pts.length - 1);
             const i0 = [p.x, yp + 0.15, p.z], i1 = [q.x, yq + 0.15, q.z], o0 = [p.x + nxp * w0, yp + 0.15, p.z + nzp * w0], o1 = [q.x + nxq * w1, yq + 0.15, q.z + nzq * w1];
-            facing(i0, i1, o1, o0, walkC, 0, 1, 0);                                                                                         // the sidewalk
+            const kM = kerbStone ? St : W;   // ([cdb polish 2] the Breton kit's corners in flags and coursed stone too)
+            facing(i0, i1, o1, o0, walkC, 0, 1, 0, kM);                                                                                     // the sidewalk
             facing([p.x, yp - 0.05, p.z], [q.x, yq - 0.05, q.z], i1, i0, curbC, -mdx, 0, -mdz);                                             // the curb's face
-            facing(o0, o1, [o1[0], yq - 1.4, o1[2]], [o0[0], yp - 1.4, o0[2]], walkSide, mdx, 0, mdz);                                       // its outer side
+            facing(o0, o1, [o1[0], yq - 1.4, o1[2]], [o0[0], yp - 1.4, o0[2]], walkSide, mdx, 0, mdz, kM);                                   // its outer side
           } else {
             const i0 = [p.x, yp - 0.01, p.z], i1 = [q.x, yq - 0.01, q.z], o0 = [p.x + nxp * 1.6, yp - 0.9, p.z + nzp * 1.6], o1 = [q.x + nxq * 1.6, yq - 0.9, q.z + nzq * 1.6];
             if (this.profile.edgeFlush) facing(i0, i1, [q.x + nxq * .18, yq - .02, q.z + nzq * .18], [p.x + nxp * .18, yp - .02, p.z + nzp * .18], curbC, 0, 1, 0);   // (the stone edging round the corner)
@@ -373,6 +384,11 @@ export class GraphTileBuilder {
     if (t.paintMesh) { this.group.add(t.paintMesh); this.tileBatch?.add(t.paintMesh); }
     const sm = W.mesh(this.mats.road);
     if (sm) { this.group.add(sm); (t.extraRoad ||= []).push(sm); this.tileBatch?.add(sm); }
+    const stm = St !== W ? St.mesh(this.mats.riverWall) : null;   // ([cdb polish 2] the parapets' masonry)
+    // ([cdb polish 2, owner: memory] batched, as the road sides are — unbatched, the water's reflection drew each tile's again:
+    //  Kerbrume over its 2.5 M triangles — and the tile's own copy let go once the bake has drawn it (the batch keeps its own);
+    //  kept whole for the QC tools, which raycast them)
+    if (stm) { stm.name = 'Bridge stone'; this.group.add(stm); (t.extraRoad ||= []).push(stm); if (this.tileBatch?.add(stm)) gpuOnly(stm); }
   }
 
   /** A tile's ground, its river banks and the dressed places in it, as a job (row by row, a shore at a time). */
@@ -653,13 +669,20 @@ export class GraphTileBuilder {
     // bridge piers: under every deck that stands over a hollow or the water, one every PIER_M (not within 20 m of the
     // deck's ends — the abutments hold those), a slab as wide as the road, from the deck's underside to the ground
     const pier = new THREE.Color('#9a968c'), pierCap = new THREE.Color('#aaa69c'), abutC = new THREE.Color('#8c877c');
+    // ([cdb polish 2, 12 Dec] bridges: "the abutment reads as a plain grey block", the gorge bridge's "piers still read as thin")
+    //  on a map with stone bridges (profile.stoneParapets) the piers, the abutments and their wing walls in the quay walls'
+    //  coursed masonry (the tile's Face mesh), not one flat colour
+    const SB = this.profile.stoneParapets ? Face : M;
+    // ([cdb polish 2, owner: "the piers still read as thin poles") a deep deck's tall piers in big dressed blocks (mats.pierStone:
+    //  1 m courses, dark joints) — the quay walls' 0.45 m rubble faded to a flat grey from across the gorge
+    const PS = this.profile.deepDecks && this.mats.pierStone ? new Mesher() : SB;
     for (const { e, a, b } of t.pieces) {
       if (!e.bridges.length) continue;
       const { deck, toEnd } = deckSpans(e);
       const half = this.wOf(e) / 2 - 0.4, pm = this.bridgeMask?.get(e.id) || this.modelDecks?.get(e.id);
       const deckD = this.profile.deepDecks?.names?.includes(e.name) ? this.profile.deepDecks.depth : 1.0, taper = deckD > 1.5;
       for (let i = Math.max(a, 1); i <= Math.min(b, e.n - 1); i++) {
-        if (!deck[i] || toEnd[i] < 20 || i % PIER_STEP) continue;
+        if (!deck[i] || toEnd[i] < 20 || i % (taper ? DEEP_PIER_STEP : PIER_STEP)) continue;
         if (pm && pm[i] & 1) continue;   // a bridge model stands here (its own piers)
         const gy = this._groundH(e.x[i], e.z[i]), top = e.ele[i] - deckD;
         if (top - gy < 3) continue;   // (low over the ground: the fill and the abutments are enough)
@@ -667,17 +690,25 @@ export class GraphTileBuilder {
         const nx = -dz, nz = dx, t2 = 0.9, bot = Math.min(gy, this.poolAt(e.x[i], e.z[i]) - 1) - 0.5;
         const c = (u, v, y) => [e.x[i] + dx * u + nx * v, y, e.z[i] + dz * u + nz * v];
         if (taper) {
-          // ([cdb polish, 11 Dec, bridges review item 7] a tall pier tapering: 1.4 m × the deck's width less 1.6 m at its
-          //  head, ~1 : 40 wider each way to its foot — a cap stone under the deck)
-          const fall = top - bot, tb = .7 + fall / 40, hb = half - .8 + fall / 40;
+          // ([cdb polish, 11 Dec, bridges review item 7] a tall pier tapering, a cap stone under the deck)
+          // ([cdb polish 2, 12 Dec] owner: "stone piers, wider, with batter — masonry piers ~5–6 m wide at the base tapering
+          //  up, stone texture, still a flat deck") 3.2 m along the way at the head, battered ~1 : 40 each face to ≤ 6.2 m at
+          //  the foot (60 m over the gorge: 6.2 m); across, the deck's width less 0.4 m at the head, ~1 : 30 out each side; a
+          //  footing course 0.4 m proud at the foot, string courses up the shaft and under the cap — all in the coursed masonry
+          const fall = top - bot, tb = Math.min(3.1, 1.6 + fall / 40), hb = half - .2 + fall / 30;   // ([cdb polish 2, owner] 3.2 m at the head, ≤ 6.2 at the foot)
           const cc = (u, v, y, w, h) => c(u * w, v * h, y);
-          for (const [u0, v0, u1, v1] of [[-1, -1, 1, -1], [1, -1, 1, 1], [1, 1, -1, 1], [-1, 1, -1, -1]])
-            M.quad(cc(u0, v0, bot, tb, hb), cc(u1, v1, bot, tb, hb), cc(u1, v1, top - .5, .7, half - .8), cc(u0, v0, top - .5, .7, half - .8), pier);
-          for (const [u0, v0, u1, v1] of [[-1, -1, 1, -1], [1, -1, 1, 1], [1, 1, -1, 1], [-1, 1, -1, -1]])
-            M.quad(cc(u0, v0, top - .5, 1, half - .4), cc(u1, v1, top - .5, 1, half - .4), cc(u1, v1, top, 1, half - .4), cc(u0, v0, top, 1, half - .4), pierCap);
+          const box = (y0, y1, w0, h0, w1, h1, col) => { for (const [u0, v0, u1, v1] of [[-1, -1, 1, -1], [1, -1, 1, 1], [1, 1, -1, 1], [-1, 1, -1, -1]]) PS.quad(cc(u0, v0, y0, w0, h0), cc(u1, v1, y0, w0, h0), cc(u1, v1, y1, w1, h1), cc(u0, v0, y1, w1, h1), col); };
+          const foot = Math.min(bot + 2.5, top - 3);
+          box(bot, foot, tb + .4, hb + .4, tb + .4, hb + .4, pier);                                       // the footing
+          PS.quad(cc(-1, -1, foot, tb + .4, hb + .4), cc(-1, 1, foot, tb + .4, hb + .4), cc(1, 1, foot, tb + .4, hb + .4), cc(1, -1, foot, tb + .4, hb + .4), pier);   // its top
+          box(foot, top - .9, tb, hb, 1.6, half - .2, pier);                                              // the battered shaft
+          // (string courses every ~7 m up the shaft, 10 cm proud: it reads as coursed masonry from across the gorge, not a pole)
+          for (let y = foot + 7; y < top - 4; y += 7) { const f = (y - foot) / Math.max(1, top - .9 - foot), w = tb + (1.6 - tb) * f + .1, h = hb + (half - .2 - hb) * f + .1; box(y, y + .35, w, h, w, h, pierCap); PS.quad(cc(-1, -1, y + .35, w, h), cc(-1, 1, y + .35, w, h), cc(1, 1, y + .35, w, h), cc(1, -1, y + .35, w, h), pierCap); }
+          box(top - .9, top - .6, 1.85, half + .05, 1.85, half + .05, pierCap);                           // the string course
+          box(top - .6, top, 1.75, half, 1.75, half, pierCap);                                            // the cap
         } else
         for (const [u0, v0, u1, v1] of [[-t2, -half, t2, -half], [t2, -half, t2, half], [t2, half, -t2, half], [-t2, half, -t2, -half]])
-          M.quad(c(u0, v0, bot), c(u1, v1, bot), c(u1, v1, top), c(u0, v0, top), pier);
+          SB.quad(c(u0, v0, bot), c(u1, v1, bot), c(u1, v1, top), c(u0, v0, top), pier);
       }
       // ([cdb polish, 11 Dec, bridges review item 1] profile.abutments: at each end of a deck a stone abutment — its face
       //  across the way's width from under the deck down into the ground, and a wing wall each side flaring back 2.5 m
@@ -696,20 +727,20 @@ export class GraphTileBuilder {
           // the face, in four strips across (each down to its own ground)
           for (let k = 0; k < 4; k++) {
             const v0 = -hw + 2 * hw * k / 4, v1 = -hw + 2 * hw * (k + 1) / 4, a0 = P(0, v0, 0), a1 = P(0, v1, 0);
-            M.quad(P(0, v0, g(a0[0], a0[2])), P(0, v1, g(a1[0], a1[2])), P(0, v1, ty), P(0, v0, ty), abutC); M.quad(P(0, v0, g(a0[0], a0[2])), P(0, v1, g(a1[0], a1[2])), P(0, v1, ty), P(0, v0, ty), abutC, true);
+            SB.quad(P(0, v0, g(a0[0], a0[2])), P(0, v1, g(a1[0], a1[2])), P(0, v1, ty), P(0, v0, ty), abutC); SB.quad(P(0, v0, g(a0[0], a0[2])), P(0, v1, g(a1[0], a1[2])), P(0, v1, ty), P(0, v0, ty), abutC, true);
           }
           // the wing walls: from the face's corners back and out
           for (const sd of [-1, 1]) {
             const A = P(0, sd * hw, 0), B = P(-6, sd * (hw + 2.5), 0), yA = ty, yB = Math.max(g(B[0], B[2]) + .3, ty - 2.5);
-            M.quad(P(0, sd * hw, g(A[0], A[2])), P(-6, sd * (hw + 2.5), g(B[0], B[2])), P(-6, sd * (hw + 2.5), yB), P(0, sd * hw, yA), abutC);
-            M.quad(P(-6, sd * (hw + 2.5), g(B[0], B[2])), P(0, sd * hw, g(A[0], A[2])), P(0, sd * hw, yA), P(-6, sd * (hw + 2.5), yB), abutC);
+            SB.quad(P(0, sd * hw, g(A[0], A[2])), P(-6, sd * (hw + 2.5), g(B[0], B[2])), P(-6, sd * (hw + 2.5), yB), P(0, sd * hw, yA), abutC);
+            SB.quad(P(-6, sd * (hw + 2.5), g(B[0], B[2])), P(0, sd * hw, g(A[0], A[2])), P(0, sd * hw, yA), P(-6, sd * (hw + 2.5), yB), abutC);
           }
         }
       }
     }
     t.bankMesh = M.mesh(this.mats.road);
     if (t.bankMesh) this.group.add(t.bankMesh);
-    t.extra = [Face.mesh(this.mats.riverWall), Prom.mesh(this.mats.promenade)].filter(Boolean);   // (the railings: in the bank's mesh, the same material)
+    t.extra = [Face.mesh(this.mats.riverWall), Prom.mesh(this.mats.promenade), PS !== SB ? PS.mesh(this.mats.pierStone) : null].filter(Boolean);   // (the railings: in the bank's mesh, the same material)
     for (const m of t.extra) this.group.add(m);
     if (this.dressing) yield* this._dressingJob(t);
   }

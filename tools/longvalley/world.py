@@ -18,7 +18,7 @@ the east massif and its plateau, the pillar basin, the coast and its cliffs), th
 height drawn into the ground round it, cut and fill held to a slope; bridges and tunnels left to the ground below and
 above), then the waters cut in (sea, the river, the canal's pounds, the lake). Seeded: the same build every time.
 """
-import json, math, os, sys
+import base64, json, math, os, sys
 import numpy as np
 from scipy import ndimage
 from PIL import Image, ImageDraw
@@ -382,10 +382,15 @@ def waters(G, sea):
     _ed, _ = line_field([(p[0], p[1]) for p in _eP[_ea:_eb + 1]])
     under_ecl = _ed < 26
     for x0, x1, lvl in LY.POUNDS:
-        m = (cx >= x0) & (cx < x1) & (d < 7)
-        G = np.where(m, np.minimum(G, lvl - 2.5), G)
-        bank = (cx >= x0) & (cx < x1) & (d >= 7) & (d < 30)
-        G = np.where(bank, np.maximum(G, lvl + np.where(under_ecl, 0.02, 0.7)), G)   # (under the bridge: just over the water)
+        # ([cdb polish 2, 12 Dec] review item 46, "the canal's blocky strips") the channel and its banks as a profile of the
+        #  distance from the canal's line, not 10 m cells in or out of a 7 m band: the bed to 5 m, its side up to the bank
+        #  by 7.5 m (the water's edge at ~7 m, under the 14 m ribbon's), the bank level to 22 m, then easing down 1 : 3 to the
+        #  land — the 10 m grid's bilinear ground follows the line instead of stepping along it in squares
+        bk = lvl + np.where(under_ecl, 0.02, 0.7)   # (under the bridge: just over the water)
+        inp = (cx >= x0) & (cx < x1)
+        chan_y = lvl - 2.5 + np.clip((d - 5) / 2.5, 0, 1) * (bk - lvl + 2.5)
+        G = np.where(inp & (d < 7.5), np.minimum(G, chan_y), G)
+        G = np.where(inp & (d >= 7.5) & (d < 40), np.maximum(G, bk - np.maximum(0, d - 22) / 3), G)
         sel = [c for c in chan if x0 <= c[0] < x1]
         if not sel: continue
         xs, ys = [c[0] for c in sel], [c[1] for c in sel]
@@ -554,7 +559,10 @@ def buildings(S):
     def along(road_name, f0, f1, side, off, gap, depth, kind, levels, start=0):
         # (a road by name, or — 'kb:<name>', a list of points — a line with no road: Kerbrume's rows along the walls' insides)
         rd = [r_ for r_ in LY.ROADS if r_[0] == road_name][0] if isinstance(road_name, str) else ('kb:inner', 'residential', '', [(x, y, 0) for x, y in road_name], [])
-        _, _, _, P, _, s = LY.sample_road(rd)
+        _, _, _, P, SPN, s = LY.sample_road(rd)
+        # ([cdb polish 2, 12 Dec] none beside a bridge or a tunnel: Saint-Aubin's houses stood in the gorge under its bridge,
+        #  their drives run up to the deck as tall "piers" — dropped after their draws, so the sequence goes on as before)
+        on_span = lambda i: any(a - 4 <= i <= b + 4 for a, b, k_, _n in SPN if k_ in ('bridge', 'tunnel'))
         L = s[-1]; t = f0 * L
         while t < f1 * L:
             i = min(len(P) - 2, next(k for k, v in enumerate(s) if v >= t))
@@ -572,7 +580,8 @@ def buildings(S):
             clear = min(d - S[i, 3] for d, i in zip(dd, ii))
             if _near_wall(probe, 2.0): t += w; continue   # (off Kerbrume's ramparts)
             if dmin > off - 1 and (clear > 2.0 or (isinstance(road_name, str) and road_name not in KB_NAMES)) and not any(_inside(cx, cy, k) for k in LY.KB_KEEP):
-                out.append({'ring': ring, 'tags': {'building': kind, 'building:levels': str(r.choice(levels))}})
+                lv_ = str(r.choice(levels))   # (drawn either way: the shared sequence after a dropped house goes on unchanged)
+                if not on_span(i): out.append({'ring': ring, 'tags': {'building': kind, 'building:levels': lv_}})
             t += w
     # Port-Lanterne: the quay's row of houses (sea on the other side), Rue Haute both sides, the market hall
     # ([10 Dec, variety] the quay and Rue Haute as terraces, shoulder to shoulder with stepped fronts and roofs — a seaside
@@ -808,6 +817,42 @@ def write_osm(S_all, blds, pools, chan, L_unused=None):
     print(f'  OSM: {len(nodes)} nodes, {len(ways)} ways over {len(tiles)} tiles → {folder}')
 
 
+def write_far(G, sea, cell=100.0):
+    """([cdb polish 2, 12 Dec] review item 43, "the Pic's mountains a blurred smear from a distance") the map's own land past the
+    streamed tiles (2.4 km): routes/cities/longvalley-far.json for js/world/toolbox/landscape/far-terrain.js (profile.farTerrain)
+    — a square grid of `cell` m over the box, its heights from the sculpted field (the mean of each cell's 10 m samples, the
+    peaks kept: the max blended in), the open sea under `seaCut` (its triangles not drawn: the sea plane and the horizon
+    ring's line show there), the snow line the Pic's (profile.snow), so its massif stands on the skyline as it is."""
+    k = int(round(cell / CELL)); ny, nx = (NY // k), (NX // k)
+    Gs = G[:ny * k, :nx * k].reshape(ny, k, nx, k)
+    H = .35 * Gs.mean(axis=(1, 3)) + .65 * Gs.max(axis=(1, 3))   # (the ridges and peaks kept sharp)
+    S_ = sea[:ny * k, :nx * k].reshape(ny, k, nx, k).mean(axis=(1, 3)) > .5
+    H = np.where(S_, -5.0, np.maximum(H, 1.0))
+    n = max(nx, ny) + 1   # (square; its centre at (n − 1) / 2, as far-terrain.js lays the vertices)
+    px, py = (n - nx) // 2, (n - ny) // 2
+    Hq = np.pad(H, ((py, n - ny - py), (px, n - nx - px)), mode='edge')
+    # (the box's edge: the land eased down under the sea's cut over its outer 1 km — from afar the grid had ended in a hard
+    #  flat line, a pale plate on the skyline; the horizon ring's ranges stand beyond)
+    jj, ii = np.mgrid[0:n, 0:n]
+    d_edge = np.minimum.reduce([jj - py, (py + ny - 1) - jj, ii - px, (px + nx - 1) - ii]) * cell
+    fade = np.clip(d_edge / 1000.0, 0, 1); fade = fade * fade * (3 - 2 * fade)   # (1 km: the Pic stands 1.3 km in)
+    Hq = np.where(Hq > 0, Hq * fade + (-5.0) * (1 - fade), Hq)
+    # rows north → south; the centre of the square in map metres
+    c = (n - 1) / 2
+    cx = X0 + ((c - px) * k + (k - 1) / 2) * CELL
+    cy = Y0 + ((c - py) * k + (k - 1) / 2) * CELL
+    clat, clon = to_ll(cx, cy)
+    base = float(np.floor(Hq.min()))
+    q = np.clip(np.round(Hq[::-1] - base), 0, 32767).astype('<i2')
+    snow = json.load(open(os.path.join(ROOT, 'tools', 'city', 'longvalley.json'))).get('snow') or {}
+    out = {'format': 'bikefree-far-terrain-1', 'note': 'GENERATED by tools/longvalley/world.py write_far: Côte des Brumes\' land past the streamed tiles (fictional)',
+           'attribution': 'Côte des Brumes is fictional (tools/longvalley)', 'center': [round(clat, 6), round(clon, 6)], 'n': int(n), 'cellM': cell, 'base': base,
+           'seaCut': 0.5, 'snow': [snow.get('lineM', 1000), snow.get('fullM', 1140)], 'h': base64.b64encode(q.tobytes()).decode()}
+    path = os.path.join(ROOT, 'routes', 'cities', 'longvalley-far.json')
+    json.dump(out, open(path, 'w'), separators=(',', ':'))
+    print(f'  far terrain: {n}×{n} at {cell:.0f} m → routes/cities/longvalley-far.json ({os.path.getsize(path) / 1024:.0f} KB)')
+
+
 def write_dem(G):
     """The height field as terrarium z14 tiles (and z13/z12 for any tool that falls back to a coarser zoom)."""
     from citylib.geo import global_px
@@ -912,6 +957,7 @@ def main():
     json.dump(cfg, open(cp, 'w'), indent=1, ensure_ascii=False); open(cp, 'a').write('\n')
     write_osm(S, blds, pools, chan)
     write_dem(G)
+    write_far(G, sea)
     write_worldcover(Lc)
     # a preview of the ground (hillshade + land cover) for the review
     gy, gx = np.gradient(G, CELL)
