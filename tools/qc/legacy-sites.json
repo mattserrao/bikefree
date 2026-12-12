@@ -1,0 +1,14 @@
+{
+ "_doc": "tools/qc_legacy.mjs: the legacy maps' town centres and route-scene spots. Graph maps: name → tools/snap_pgh.mjs spec (lat,lon[,dir][@m]); route scenes: name → metres along the route; endless: name → metres.",
+ "skan": { "village": "42.9471,-76.4290", "homes": "42.9500,-76.4250", "marcellus": "42.9826,-76.3405" },
+ "cny": { "camillus": "43.0390,-76.3040", "warners": "43.0805,-76.3330" },
+ "pgh": { "downtown": "40.4406,-79.9959" },
+ "nyc": { "fifth": "40.7680,-73.9718" },
+ "outwest": { "kanab": "37.0475,-112.5263" },
+ "osnabrueck": { "markt": "7600", "dom": "7760" },
+ "goingtothesun": { "logan": "47200", "creek": "22000" },
+ "bigsur": { "bixby": "15420" },
+ "alpedhuez": { "preview": "121900" },
+ "hetchhetchy": { "preview": "440" },
+ "endless": { "town": "800" }
+}

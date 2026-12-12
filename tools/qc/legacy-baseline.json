@@ -1,0 +1,131 @@
+{
+ "_doc": "tools/qc_legacy.mjs: per site, the buildings drawn (thousands of triangles: building kit, city blocks) and the frame's mean brightness / saturation. Rewritten with --write.",
+ "skan:village": {
+  "kitK": 605,
+  "cityK": 18,
+  "frame": {
+   "luma": 0.393,
+   "sat": 0.416
+  }
+ },
+ "skan:homes": {
+  "kitK": 613,
+  "cityK": 11,
+  "frame": {
+   "luma": 0.476,
+   "sat": 0.387
+  }
+ },
+ "skan:marcellus": {
+  "kitK": 536,
+  "cityK": 7,
+  "frame": {
+   "luma": 0.509,
+   "sat": 0.293
+  }
+ },
+ "cny:camillus": {
+  "kitK": 673,
+  "cityK": 31,
+  "frame": {
+   "luma": 0.546,
+   "sat": 0.258
+  }
+ },
+ "cny:warners": {
+  "kitK": 189,
+  "cityK": 5,
+  "frame": {
+   "luma": 0.369,
+   "sat": 0.377
+  }
+ },
+ "pgh:downtown": {
+  "kitK": 305,
+  "cityK": 409,
+  "frame": {
+   "luma": 0.41,
+   "sat": 0.349
+  }
+ },
+ "nyc:fifth": {
+  "kitK": 181,
+  "cityK": 392,
+  "frame": {
+   "luma": 0.382,
+   "sat": 0.336
+  }
+ },
+ "outwest:kanab": {
+  "kitK": 399,
+  "cityK": 28,
+  "frame": {
+   "luma": 0.39,
+   "sat": 0.39
+  }
+ },
+ "osnabrueck:markt": {
+  "kitK": 761,
+  "cityK": 4,
+  "frame": {
+   "luma": 0.463,
+   "sat": 0.426
+  }
+ },
+ "osnabrueck:dom": {
+  "kitK": 777,
+  "cityK": 4,
+  "frame": {
+   "luma": 0.365,
+   "sat": 0.39
+  }
+ },
+ "goingtothesun:logan": {
+  "kitK": 0,
+  "cityK": 0,
+  "frame": {
+   "luma": 0.597,
+   "sat": 0.255
+  }
+ },
+ "goingtothesun:creek": {
+  "kitK": 0,
+  "cityK": 0,
+  "frame": {
+   "luma": 0.372,
+   "sat": 0.294
+  }
+ },
+ "bigsur:bixby": {
+  "kitK": 0,
+  "cityK": 0,
+  "frame": {
+   "luma": 0.456,
+   "sat": 0.703
+  }
+ },
+ "alpedhuez:preview": {
+  "kitK": 200,
+  "cityK": 0,
+  "frame": {
+   "luma": 0.482,
+   "sat": 0.208
+  }
+ },
+ "hetchhetchy:preview": {
+  "kitK": 0,
+  "cityK": 0,
+  "frame": {
+   "luma": 0.558,
+   "sat": 0.099
+  }
+ },
+ "endless:town": {
+  "kitK": 2,
+  "cityK": 0,
+  "frame": {
+   "luma": 0.416,
+   "sat": 0.667
+  }
+ }
+}
