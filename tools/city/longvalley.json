@@ -6,7 +6,7 @@
   "shrubTurn": 0.2,
   "cliffRock": true,
   "clouds": 0.4,
-  "verge": "#7c9a4c",
+  "verge": "#6d7d48",
   "buildingStyles": [
    {
     "preset": "braise-basalt",
@@ -360,6 +360,11 @@
      ]
     ],
     "note": "the Pic des Brumes (5 Dec): conifers with height, thinning to the tree line"
+   },
+   "roadClear": {
+    "trunkM": 6,
+    "crownGapM": 1.0,
+    "note": "[cdb polish, 11 Dec] review item 3: no crown over the road, trunks 6 m off the edge (the chase camera rode inside the crowns on the Combe de Fer and the Haut-Col)"
    }
   },
   "trims": "longvalley",
@@ -413,7 +418,7 @@
    "note": "the Pic des Brumes (5 Dec): snow above the line, bare rock on the steep faces — inside the massif's box only",
    "verge": "#7a8150"
   },
-  "noPoles": "^(Route de la Brume|Combe de Fer|Route des Granges|Montée du Haut-Col|Corniche des Neiges|Montée du Pic|Boucle du Pic|Viaduc de Braise|Route de Braise|Montée du Cratère|Bord du Cratère|Chemin de la Lande|Boucle de la Lande|Route des Dunes|Voie des Colonnes|Piste des Caravanes|Montée des Sables|Circuit de l'Oasis)",
+  "noPoles": "^",
   "poleStep": 8,
   "cropSwap": {
    "soy": "sunflower"
@@ -624,7 +629,167 @@
    "evenSpecies": true,
    "sizeBands": true,
    "volume": 1
-  }
+  },
+  "kit": "breton",
+  "treeMix": {
+   "woods": [
+    [
+     "redoak",
+     24
+    ],
+    [
+     "beech",
+     20
+    ],
+    [
+     "whiteash",
+     14
+    ],
+    [
+     "birch",
+     10
+    ],
+    [
+     "blackcherry",
+     9
+    ],
+    [
+     "sugarmaple",
+     8
+    ],
+    [
+     "redmaple",
+     7
+    ],
+    [
+     "whitepine",
+     5
+    ],
+    [
+     "willow",
+     3
+    ]
+   ],
+   "hedge": [
+    [
+     "whiteash",
+     22
+    ],
+    [
+     "blackcherry",
+     22
+    ],
+    [
+     "redoak",
+     18
+    ],
+    [
+     "redmaple",
+     14
+    ],
+    [
+     "sugarmaple",
+     12
+    ],
+    [
+     "birch",
+     12
+    ]
+   ],
+   "yard": [
+    [
+     "sugarmaple",
+     22
+    ],
+    [
+     "redoak",
+     16
+    ],
+    [
+     "birch",
+     16
+    ],
+    [
+     "blackcherry",
+     16
+    ],
+    [
+     "redmaple",
+     14
+    ],
+    [
+     "whiteash",
+     16
+    ]
+   ],
+   "street": [
+    [
+     "sugarmaple",
+     30
+    ],
+    [
+     "redmaple",
+     25
+    ],
+    [
+     "whiteash",
+     20
+    ],
+    [
+     "redoak",
+     25
+    ]
+   ],
+   "pasture": [
+    [
+     "redoak",
+     45
+    ],
+    [
+     "sugarmaple",
+     25
+    ],
+    [
+     "whiteash",
+     20
+    ],
+    [
+     "willow",
+     10
+    ]
+   ],
+   "orn": [
+    [
+     "crabapple",
+     20
+    ],
+    [
+     "pear",
+     15
+    ],
+    [
+     "jmaple",
+     10
+    ],
+    [
+     "serviceberry",
+     15
+    ],
+    [
+     "birchclump",
+     20
+    ],
+    [
+     "fdogwood",
+     10
+    ],
+    [
+     "redbud",
+     10
+    ]
+   ]
+  },
+  "treeMixNote": "[cdb polish, 11 Dec] the Breton set (review item 18: tall conifers over Kerbrume's roofs and on the coast): broadleaves below the Pic's alpine woods — oak, beech, ash, birch, cherry; a pine now and then in the woods, no spruce, hemlock or blue spruce in the yards, streets and hedges"
  },
  "id": "longvalley",
  "name": "Côte des Brumes",
@@ -845,16 +1010,23 @@
     "split": 0.25
    }
   },
-  "atmosphere": {},
+  "atmosphere": {
+   "leaves": 0.5,
+   "leafCover": true,
+   "leafTones": "late-summer"
+  },
   "canopyShade": {},
   "roadLook": {
    "paint": true,
    "tone": [
-    1.02,
-    1.02,
-    1.02
+    1.05,
+    1.01,
+    0.95
    ],
-   "leaves": 0.2
+   "leaves": 0.15,
+   "leafCanopy": true,
+   "sat": 0.4,
+   "hex": true
   },
   "grade": {
    "shadows": [

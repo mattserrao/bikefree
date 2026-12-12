@@ -133,8 +133,12 @@ const NY_ROAD_GLSL = /* glsl */`
     lin = mix(lin, base * 1.9, grit * .22 * (.6 + .4 * gwN(w.xz * .5)));
     // fall leaves blown to the edges (user, 23 Nov: cheap wins): drifts in the last half metre, a few strays on
     // the lane, more where the woods come down to the road (by stretch)
-    if (det * (1. - uRoadNoLeaf) > 0.) {   // ([11 Dec] not on a desert map: profile.roadSand)
-    float drift = (1. - smoothstep(.2, .75, hw - ax)) * smoothstep(.35, .75, gwN(w.xz * .05 + 13.)) + .06;
+    float lcanW = 1.;
+    #ifdef BF_CANOPY
+    if (uRoadLeafCanopy > .5) lcanW = smoothstep(.08, .45, bfCanopy(w).y);   // ([cdb polish, 11 Dec] Côte des Brumes: the edge leaves only under the crowns)
+    #endif
+    if (det * (1. - uRoadNoLeaf) * lcanW > 0.) {   // ([11 Dec] not on a desert map: profile.roadSand)
+    float drift = ((1. - smoothstep(.2, .75, hw - ax)) * smoothstep(.35, .75, gwN(w.xz * .05 + 13.)) + .06) * lcanW;
     vec2 lq = mat2(.8, -.6, .6, .8) * w.xz * 6.5, lf = floor(lq);
     float leaf = step(1. - drift * .35, gwH(lf + 91.)) * (1. - smoothstep(.22, .34, length(fract(lq) - .5)));
     lin = mix(lin, mix(vec3(.55, .27, .1), vec3(.7, .52, .18), gwH(lf + 92.)) * (.75 + .3 * gwH(lf + 93.)), leaf * det * .85);
@@ -185,12 +189,12 @@ export function roadSurfaceMaterial(low = false, ny = false, spill = false, snow
   if (snow) m.defines.SNOW = '';
   m.onBeforeCompile = (shader) => {
     shader.uniforms.uCloudT = CLOUD_T; shader.uniforms.uSurf = SURFACE; shader.uniforms.uSurfA = SURFACE_A; shader.uniforms.uSurfAOn = SURFACE_A_ON; shader.uniforms.uSurfSun = SURFACE_SUN;
-    shader.uniforms.uSandOn = ROAD_SAND.on; shader.uniforms.uSandBox = ROAD_SAND.box; shader.uniforms.uRoadNoLeaf = ROAD_SAND.noLeaves; shader.uniforms.uRoadTone = ROAD_LOOK.tone; shader.uniforms.uRoadLeaves = ROAD_LOOK.leaves; shader.uniforms.uRoadWorn = ROAD_LOOK.worn;
+    shader.uniforms.uSandOn = ROAD_SAND.on; shader.uniforms.uSandBox = ROAD_SAND.box; shader.uniforms.uRoadNoLeaf = ROAD_SAND.noLeaves; shader.uniforms.uRoadTone = ROAD_LOOK.tone; shader.uniforms.uRoadLeaves = ROAD_LOOK.leaves; shader.uniforms.uRoadWorn = ROAD_LOOK.worn; shader.uniforms.uRoadSat = ROAD_LOOK.sat; shader.uniforms.uRoadLeafCanopy = ROAD_LOOK.leafCanopy; shader.uniforms.uRoadHex = ROAD_LOOK.hex;
     if (snow) { shader.uniforms.uSnow = { value: new THREE.Vector4(snow.lineM, snow.fullM, snow.rockM, 0) }; shader.uniforms.uSnowBox = { value: new THREE.Vector4(...snow.box) }; }
     shader.uniforms.uPbrA = ROAD_PBR.albedo; shader.uniforms.uPbrN = ROAD_PBR.nra; shader.uniforms.uPbrOn = ROAD_PBR.on; shader.uniforms.bfPbrHex = PBR_HEX; shader.uniforms.uPbrMean = ROAD_PBR.mean;
     shader.vertexShader = patch(shader.vertexShader, ['#include <common>', 'attribute vec4 aRd; varying vec4 vRd; varying vec3 vGW;'],
       ['#include <begin_vertex>', 'vRd = aRd; vGW = (modelMatrix * vec4(transformed, 1.)).xyz;']);
-    shader.fragmentShader = patch(shader.fragmentShader, ['#include <common>', 'varying vec4 vRd; varying vec3 vGW; uniform float uCloudT; uniform float uSandOn; uniform vec4 uSandBox; uniform float uRoadNoLeaf; uniform vec3 uRoadTone; uniform float uRoadLeaves, uRoadWorn;\nuniform sampler2D uPbrA, uPbrN; uniform float uPbrOn; uniform vec3 uPbrMean;\nfloat bfPbrW = 0.; float bfPbrR = .85; vec3 bfPbrN = vec3(0., 0., 1.); float bfSheen = 0.; float bfSand4 = 0.;\n' + JOINT_GLSL + GW_NOISE_GLSL + SURFACE_GLSL + PBR_GLSL + (ny ? NY_ROAD_GLSL : '')],
+    shader.fragmentShader = patch(shader.fragmentShader, ['#include <common>', 'varying vec4 vRd; varying vec3 vGW; uniform float uCloudT; uniform float uSandOn; uniform vec4 uSandBox; uniform float uRoadNoLeaf; uniform vec3 uRoadTone; uniform float uRoadLeaves, uRoadWorn; uniform float uRoadSat, uRoadLeafCanopy, uRoadHex;\nuniform sampler2D uPbrA, uPbrN; uniform float uPbrOn; uniform vec3 uPbrMean;\nfloat bfPbrW = 0.; float bfPbrR = .85; vec3 bfPbrN = vec3(0., 0., 1.); float bfSheen = 0.; float bfSand4 = 0.;\n' + JOINT_GLSL + GW_NOISE_GLSL + SURFACE_GLSL + PBR_GLSL + (ny ? NY_ROAD_GLSL : '')],
       ['#include <roughnessmap_fragment>', 'roughnessFactor = mix(roughnessFactor, bfPbrR, bfPbrW);'],
       // [vivid, 29 Nov] (the Zwift reference's road): dark asphalt that shines toward a low sun — a broad sheen and a
       // brighter streak where the road reflects it, only where the sun reaches it (not in a shadow)
@@ -370,6 +374,7 @@ export function roadSurfaceMaterial(low = false, ny = false, spill = false, snow
               //  on every far road pixel)
               float w = det * smoothstep(60., 25., length(vGW - cameraPosition));
               if (w > 0.) {
+                bfPbrHexForce = uRoadHex;
                 PbrSample ps = pbrSurface(uPbrA, uPbrN, vGW.xz / 3.5);
                 vec3 mean = max(uPbrMean.x >= 0. ? uPbrMean : textureLod(uPbrA, vec2(.5), 12.).rgb, vec3(.01));   // ([pixel reads] the set's mean, read back once)
                 c *= mix(vec3(1.), clamp(ps.albedo / mean, .3, 2.5), w * .85) * mix(1., ps.ao, w);
@@ -386,7 +391,7 @@ export function roadSurfaceMaterial(low = false, ny = false, spill = false, snow
             // [zwift-look] a park drive's asphalt (roadLook): a shade lighter and warmer, the aggregate's speckle, a
             // darker gutter along each edge where the leaves gather, a few strays on the lanes
             float ax = abs(q.x), hw = rdw.w;
-            c *= uRoadTone;
+            c = mix(vec3(dot(c, vec3(.2126, .7152, .0722))), c, uRoadSat) * uRoadTone;   // ([cdb polish, 11 Dec] uRoadSat: Côte des Brumes' asphalt a neutral warm grey, not blue)
             c *= 1. + uRoadWorn * track;   // ([nyc-alive 2] the wheel paths a shade lighter: arithmetic only, no read)
             float gut = 1. - smoothstep(.15, .55, hw - ax);
             c *= 1. - .18 * gut;
@@ -394,8 +399,12 @@ export function roadSurfaceMaterial(low = false, ny = false, spill = false, snow
             float spk = gwH(floor(vGW.xz * 26.)), spk2 = gwH(floor(vGW.xz * 43.) + 7.);
             c *= mix(1., .9 + .2 * spk * .7 + .12 * spk2, det);
             #endif
-            if (uRoadLeaves > 0.) {
-              float drift = gut * smoothstep(.3, .7, gwN(vGW.xz * .07 + 13.)) * 1.2 + .012;
+            float lcan = 1.;
+            #ifdef BF_CANOPY
+            if (uRoadLeafCanopy > .5) lcan = smoothstep(.08, .45, bfCanopy(vGW).y);   // ([cdb polish, 11 Dec] only under the crowns)
+            #endif
+            if (uRoadLeaves * lcan > 0.) {
+              float drift = (gut * smoothstep(.3, .7, gwN(vGW.xz * .07 + 13.)) * 1.2 + .012) * lcan;
               vec2 lq = mat2(.8, -.6, .6, .8) * vGW.xz * 6.5, lf = floor(lq);
               float leaf = step(1. - drift * .4, gwH(lf + 91.)) * (1. - smoothstep(.22, .34, length(fract(lq) - .5)));
               c = mix(c, pow(mix(vec3(.62, .32, .1), vec3(.78, .6, .2), gwH(lf + 92.)) * (.75 + .3 * gwH(lf + 93.)), vec3(2.2)), leaf * det * .85 * uRoadLeaves);
@@ -444,7 +453,7 @@ export function roadSurfaceMaterial(low = false, ny = false, spill = false, snow
       .replace('leaf * det * .85 * uRoadLeaves);', 'leaf * det * .85 * uRoadLeaves * (1. - smoothstep(uSnow.x - 120., uSnow.x, vGW.y) * step(uSnowBox.x, vGW.x) * step(vGW.x, uSnowBox.z) * step(uSnowBox.y, vGW.z) * step(vGW.z, uSnowBox.w)));');
     if (edges) shader.fragmentShader = roadEdges(shader.fragmentShader, spill);   // ([road edges] ?look=photo)
   };
-  m.customProgramCacheKey = () => `pgh-road-surface-15${low ? '-low' : ''}${ny ? '-ny1' : ''}${spill ? '-spill' : ''}${edges ? '-edges1' : ''}${Object.keys(m.defines || {}).join('')}`;
+  m.customProgramCacheKey = () => `pgh-road-surface-16${low ? '-low' : ''}${ny ? '-ny1' : ''}${spill ? '-spill' : ''}${edges ? '-edges1' : ''}${Object.keys(m.defines || {}).join('')}`;
   return m;
 }
 

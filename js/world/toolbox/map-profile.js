@@ -25,6 +25,10 @@
 //   hideInWater      hide map footprints standing past the drawn shore (SKAN's lakefront)
 //   classifyHomes    'town-core': houses within townCore.r of townCore's centre are a share (townCore.share) village
 //                    houses, heights capped at maxBuildingM; falseFronts: commercial blocks get Western false fronts
+//   kit        'breton' ([cdb polish, 11 Dec], Côte des Brumes): the Breton set in place of the upstate kit — the bocage's
+//              hedge banks and dry-stone walls (in the default look too) and no board or wire fences, post lanterns not
+//              cobra heads, gravel cours with no mailboxes, parked cars or American yard props, granite sheds, round
+//              bales; the lawn blades off the moor, the grass a drier green (graph-city.js, homesteads.js, graph-world.js)
 //   classifyHomes    'by-neighbours': a house with a barn near is a farmhouse, one in a dozen a village house, and
 //                    the village cores' shops become storefront rows (SKAN's data has every house as kind 1)
 const PITTSBURGH_STYLES = [{ preset: 'pittsburgh-rowhouse', kinds: ['rowhouse'] }, { preset: 'pittsburgh-frame', kinds: ['house', 'barn', 'shed'] }];

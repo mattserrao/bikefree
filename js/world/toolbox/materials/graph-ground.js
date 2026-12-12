@@ -181,7 +181,7 @@ const SANDS_GLSL = `
           //  rock, its gentler slopes dry scrub, fading out ~780 m out and above ~300 m — not a smooth grey wall behind the sand)
           float rimW = (1. - inD) * smoothstep(-780., -60., dIn) * smoothstep(1500., 2200., abs(vGW.x - uDesF.z)) * (1. - smoothstep(520., 680., vGW.y));
           if (rimW > 0.) {
-            vec3 fr = normalize(cross(dFdx(vGW), dFdy(vGW))); if (fr.y < 0.) fr = -fr;
+            vec3 fr = normalize(vDsN);   // ([cdb polish, 11 Dec] the smooth normal: the facet's broke the bands at every triangle)
             float sl = 1. - fr.y, m3 = gwN(vGW.xz * .21 + 7.);
             float yr = vGW.y + (gwN(vGW.xz * .02) - .5) * 14. + (gwN(vGW.xz * .004 + 9.) - .5) * 30.;
             float th = .7 + .6 * gwN(vGW.xz * .003 + 13.);   // ([10 Dec, desert pass 3] beds thickening, thinning, pinching out)
@@ -202,7 +202,10 @@ const SANDS_GLSL = `
             //  off) into the light: the texture's slope, as a world gradient for normal_fragment_maps)
             vec2 rg = (rl.rg - .5) * 1.6; rg.y *= uDesRS;
             bfDesG = -vec3(rg.x, 0., rg.y) * inD;
-            vec3 fn = normalize(cross(dFdx(vGW), dFdy(vGW))); if (fn.y < 0.) fn = -fn;
+            // ([cdb polish, 11 Dec] review item 1, "dune slopes drawn as giant flat triangles with colour streaks": the slope
+            //  — and with it the rock bands, the slip faces' shade and the ripples' fade — from the mesh's smooth normal, not
+            //  the 24 m triangle's own (each triangle had taken its own colour))
+            vec3 fn = normalize(vDsN); if (fn.y < 0.) fn = -fn;
             fn = normalize(fn - vec3(rg.x, 0., rg.y) * .8);
             float slope = 1. - fn.y;
             vec2 wd = vec2(cos(uDesF.y), -sin(uDesF.y));               // (along the crests)
@@ -229,7 +232,10 @@ const SANDS_GLSL = `
             float regW = smoothstep(.6, .72, gwN(vGW.xz * .0017 + 51.)) * flatW * (1. - redW) * smoothstep(400., 900., shoreD) * (1. - rl.a);
             vec3 reg = mix(vec3(.52, .42, .32), vec3(.6, .5, .38), n3);
             #ifndef LOWQ
-            if (regW > 0. && cam < 70.) { vec2 pc = floor(vGW.xz * 6.); reg = mix(reg, vec3(.3, .23, .17) * (.8 + .4 * gwH(pc + 7.)), step(.55, gwH(pc + 3.)) * .6 * (1. - smoothstep(30., 70., cam))); }
+            // ([cdb polish, 11 Dec] review item 4, "a paving-stone texture either side of the track": the pebbles round and
+            //  scattered, not a grid of 16 cm squares; fainter)
+            if (regW > 0. && cam < 70.) { vec2 pq = vGW.xz * 6., pc = floor(pq); float pr = length(fract(pq) - .5 - (vec2(gwH(pc + 11.), gwH(pc + 13.)) - .5) * .4) * (.8 + .5 * gwH(pc + 5.));
+              reg = mix(reg, vec3(.36, .29, .22) * (.8 + .4 * gwH(pc + 7.)), step(.72, gwH(pc + 3.)) * (1. - smoothstep(.16, .26, pr)) * .45 * (1. - smoothstep(25., 60., cam))); }
             #endif
             sand = mix(sand, reg, regW * .85);
             float streak = gwN(vec2(dot(vGW.xz, wd) * .0035, dot(vGW.xz, across) * .045) + 61.);
@@ -505,7 +511,8 @@ export function groundMaterial(low = false, rural = false, soft = false, desert 
     shader.vertexShader = patch(shader.vertexShader, ['#include <common>', 'attribute float aLandW; attribute float aTread; varying float vLandW; varying vec3 vGW; varying float vTread;'],
       ['#include <begin_vertex>', 'vLandW = aLandW; vTread = aTread; vGW = (modelMatrix * vec4(transformed, 1.)).xyz;']);
     if (m.defines.SNOW !== undefined) shader.vertexShader = patch(shader.vertexShader, ['#include <common>', 'varying vec3 vSnN;'], ['#include <begin_vertex>', 'vSnN = normalize(mat3(modelMatrix) * objectNormal);']);
-    shader.fragmentShader = patch(shader.fragmentShader, ['#include <common>', 'uniform sampler2D uLand; uniform vec4 uLandBox; uniform float uLandOn; uniform float uCloudT; uniform vec4 uRoots[24]; uniform float uRootN; varying float vLandW;' + (m.defines.SNOW !== undefined ? ' uniform vec4 uSnow, uSnowBox; varying vec3 vSnN;' : '') + (m.defines.VOLC !== undefined ? ' uniform vec4 uVolc, uVolcAx, uCone; uniform float uLavaPulse;' : '') + (m.defines.MOOR !== undefined ? ' uniform vec4 uMoor, uMoorAx;' : '') + (m.defines.SANDS !== undefined ? ' uniform vec2 uDesP[14]; uniform float uDesN; uniform vec4 uDesBox, uDesF, uDesO, uDesRB; uniform float uDesRelOn, uDesRS, uDesLv; vec3 bfDesG = vec3(0.);' + (m.defines.DESRELIEF !== undefined ? ' uniform sampler2D uDesRel;' : '') + '' : '') + ' varying vec3 vGW; varying float vTread;\nuniform sampler2D uPbrA, uPbrN; uniform float uPbrOn; uniform vec3 uPbrMean;\nuniform sampler2D uRkA, uRkN; uniform float uRkOn; uniform vec3 uRkMean;\nfloat bfPbrW = 0.; float bfPbrR = .95; vec3 bfPbrN = vec3(0., 0., 1.);\n' + GW_NOISE_GLSL + CROP_GROW_GLSL + SURFACE_GLSL + PBR_GLSL + (m.defines.LITTER !== undefined ? CANOPY_GLSL + '\nuniform float uLitter;\n' : '') + LAND_FN + (m.defines.VOLC !== undefined ? VCRACK_GLSL : '')],
+    if (m.defines.SANDS !== undefined) shader.vertexShader = patch(shader.vertexShader, ['#include <common>', 'varying vec3 vDsN;'], ['#include <begin_vertex>', 'vDsN = normalize(mat3(modelMatrix) * objectNormal);']);   // ([cdb polish, 11 Dec] the desert's smooth normal)
+    shader.fragmentShader = patch(shader.fragmentShader, ['#include <common>', 'uniform sampler2D uLand; uniform vec4 uLandBox; uniform float uLandOn; uniform float uCloudT; uniform vec4 uRoots[24]; uniform float uRootN; varying float vLandW;' + (m.defines.SNOW !== undefined ? ' uniform vec4 uSnow, uSnowBox; varying vec3 vSnN;' : '') + (m.defines.VOLC !== undefined ? ' uniform vec4 uVolc, uVolcAx, uCone; uniform float uLavaPulse;' : '') + (m.defines.MOOR !== undefined ? ' uniform vec4 uMoor, uMoorAx;' : '') + (m.defines.SANDS !== undefined ? ' varying vec3 vDsN; uniform vec2 uDesP[14]; uniform float uDesN; uniform vec4 uDesBox, uDesF, uDesO, uDesRB; uniform float uDesRelOn, uDesRS, uDesLv; vec3 bfDesG = vec3(0.);' + (m.defines.DESRELIEF !== undefined ? ' uniform sampler2D uDesRel;' : '') + '' : '') + ' varying vec3 vGW; varying float vTread;\nuniform sampler2D uPbrA, uPbrN; uniform float uPbrOn; uniform vec3 uPbrMean;\nuniform sampler2D uRkA, uRkN; uniform float uRkOn; uniform vec3 uRkMean;\nfloat bfPbrW = 0.; float bfPbrR = .95; vec3 bfPbrN = vec3(0., 0., 1.);\n' + GW_NOISE_GLSL + CROP_GROW_GLSL + SURFACE_GLSL + PBR_GLSL + (m.defines.LITTER !== undefined ? CANOPY_GLSL + '\nuniform float uLitter;\n' : '') + LAND_FN + (m.defines.VOLC !== undefined ? VCRACK_GLSL : '')],
       ['#include <roughnessmap_fragment>', 'roughnessFactor = mix(roughnessFactor, bfPbrR, bfPbrW);'],
       ['#include <emissivemap_fragment>', `        #if defined(DESERT) && !defined(LOWQ)
         {
@@ -781,6 +788,6 @@ ${CLIFF_ROCK_GLSL}` : opts.cliffRock ? CLIFF_ROCK_GLSL : ''}
         diffuseColor.rgb *= 1. - .2 * smoothstep(.55, .75, gwN((vGW.xz + uCloudT * vec2(3., 1.2)) * .0025));   // a cloud's shadow drifting over (user, 23 Nov)
         #endif` + (m.defines.SNOW !== undefined ? SNOW_GLSL : '') + (m.defines.VOLC !== undefined ? VOLC_GLSL : '') + (m.defines.MOOR !== undefined ? MOOR_GLSL : '') + (m.defines.SANDS !== undefined ? SANDS_GLSL : '')]);
   };
-  m.customProgramCacheKey = () => `pgh-ground-land-27${photo ? '-photo' : ''}${leanFar ? '-lf' : ''}${low ? '-low' : ''}${rural ? '-ny2' : ''}${desert ? '-desert' : ''}${snow ? '-snow' : ''}${volc ? '-volc' : ''}${moor ? '-moor' : ''}${sands ? '-sands' : ''}${opts.relief ? '-desrel' : ''}`;
+  m.customProgramCacheKey = () => `pgh-ground-land-28${photo ? '-photo' : ''}${leanFar ? '-lf' : ''}${low ? '-low' : ''}${rural ? '-ny2' : ''}${desert ? '-desert' : ''}${snow ? '-snow' : ''}${volc ? '-volc' : ''}${moor ? '-moor' : ''}${sands ? '-sands' : ''}${opts.relief ? '-desrel' : ''}`;
   return m;
 }

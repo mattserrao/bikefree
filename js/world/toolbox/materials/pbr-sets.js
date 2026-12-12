@@ -105,8 +105,9 @@ function meanOf(renderer, tex) {
 export const PBR_GLSL = /* glsl */`
 ${HASH_GLSL}
   uniform float bfPbrHex;
+  float bfPbrHexForce = 0.;   // ([cdb polish, 11 Dec] a material may ask for the hex tiling on any level: graph-road's uRoadHex)
   vec4 hexSample(sampler2D tex, vec2 uv) {
-    if (bfPbrHex < .5) return texture2D(tex, uv);   // ([pixel reads] Balanced and lower: one read)
+    if (bfPbrHex < .5 && bfPbrHexForce < .5) return texture2D(tex, uv);   // ([pixel reads] Balanced and lower: one read)
     vec2 st = uv * mat2(1., 0., -.57735027, 1.15470054) * 3.4641016;   // skew onto the hex lattice (cells ≈ 1/2 tile)
     vec2 ip = floor(st), f = fract(st);
     vec3 w; vec2 v1, v2, v3;

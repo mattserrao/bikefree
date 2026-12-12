@@ -43,16 +43,18 @@ export function planHomestead(R, ctx) {
     pts.push(corner(r, s * (r.hu + 2.5), toward * (r.hv + 2.5)));
   }
   pts.push([ex, ez]);
-  const gravel = farm ? h(2) < .85 : village ? h(2) < .2 : h(2) < .12;
+  // ([cdb polish, 11 Dec] ctx.breton — Côte des Brumes: a farmyard's gravel cour, no asphalt drive, no mailbox, no car)
+  const breton = !!ctx.breton;
+  const gravel = breton || (farm ? h(2) < .85 : village ? h(2) < .2 : h(2) < .12);
   const drive = { pts, w: farm ? 2.8 : 2.8, gravel, pad: pad ? { x: sx, z: sz, yaw: Math.atan2(r.ux, r.uz), w: 3.4, l: 6 } : null, roadY: road.y };
   // the mailbox: at the road end, a step to the side, facing the road
   const tx = road.dx, tz = road.dz, side = h(3) < .5 ? -1 : 1;
   const mailbox = { x: ex + tx * side * 2 + ox / od * .7, z: ez + tz * side * 2 + oz / od * .7, yaw: Math.atan2(-ox / od, -oz / od) };
-  if (!ctx.free(mailbox.x, mailbox.z, .3)) mailbox.x = NaN;
+  if (breton || !ctx.free(mailbox.x, mailbox.z, .3)) mailbox.x = NaN;
   // outbuildings: in the back yard (away from the road), clear of everything
   const extras = [];
   const back = [[0, 1], [-1, 0], [0, -1], [1, 0]][front];
-  const want = farm ? [['shed', .3]] : village ? [['garage', gar ? 0 : .25], ['shed', .3], ['swing', .08]] : [['shed', .38], ['garage', gar ? 0 : .12], ['pool', .14], ['swing', .16]];
+  const want = breton ? [['shed', farm ? .45 : .25]] : farm ? [['shed', .3]] : village ? [['garage', gar ? 0 : .25], ['shed', .3], ['swing', .08]] : [['shed', .38], ['garage', gar ? 0 : .12], ['pool', .14], ['swing', .16]];
   want.forEach(([kind, p], q) => {
     if (h(10 + q) >= p) return;
     for (let tries = 0; tries < 4; tries++) {
@@ -90,28 +92,31 @@ export function planHomestead(R, ctx) {
   };
   const span = fu ? r.hv : r.hu;
   // by the front steps: the fall display (pumpkins, mums, a corn-stalk bundle), often
-  if (h(70) < (farm ? .55 : .75)) for (const o of [1.8, 2.6, 3.4]) if (tryPut('fall', o, (h(71) - .5) * span * .6, .3, 1)) break;
+  const BRETON_PROPS = new Set(['woodpile', 'laundry', 'wheelbarrow', 'planter', 'tractor']);   // (a Breton yard: no pumpkins, flags, gnomes, trampolines)
+  const tryPut0 = tryPut;
+  const tryPutB = (kind, ...a) => (breton && !BRETON_PROPS.has(kind) ? false : tryPut0(kind, ...a));
+  if (!breton && h(70) < (farm ? .55 : .75)) for (const o of [1.8, 2.6, 3.4]) if (tryPut('fall', o, (h(71) - .5) * span * .6, .3, 1)) break;
   // a porch flag on the front wall, now and then
-  if (h(72) < .3) props.push({ kind: 'flag', ...(() => { const [x, z] = at(.15, (h(73) - .5) * span * 1.2); return { x, z }; })(), yaw: faceRoad, seed: h(74) });
+  if (!breton && h(72) < .3) props.push({ kind: 'flag', ...(() => { const [x, z] = at(.15, (h(73) - .5) * span * 1.2); return { x, z }; })(), yaw: faceRoad, seed: h(74) });
   // out front: a birdbath, a gnome and planters, a lawn sign, a house-number post, a hay-bale display
   const FRONT = [['birdbath', .25], ['gnome', .2], ['sign', .18], ['number', .25], ['bale', farm ? .3 : .12], ['planter', .25]];
-  FRONT.forEach(([kind, p], q) => { if (h(100 + q) < p) for (let tries = 0; tries < 3; tries++) if (tryPut(kind, 3 + h(110 + q * 3 + tries) * 6, (h(120 + q * 3 + tries) - .5) * span * 2, .6, 10 + q)) break; });
+  FRONT.forEach(([kind, p], q) => { if (h(100 + q) < p) for (let tries = 0; tries < 3; tries++) if (tryPutB(kind, 3 + h(110 + q * 3 + tries) * 6, (h(120 + q * 3 + tries) - .5) * span * 2, .6, 10 + q)) break; });
   // a split-rail fence along the front lawn now and then (rural homes; user, 23 Nov cheap wins)
-  if (!village && h(160) < .2) { const [x, z] = at(7 + h(161) * 3, (h(162) - .5) * span); if (ctx.free(x, z, 3)) props.push({ kind: 'rails', x, z, yaw: faceRoad, seed: h(163) }); }
+  if (!breton && !village && h(160) < .2) { const [x, z] = at(7 + h(161) * 3, (h(162) - .5) * span); if (ctx.free(x, z, 3)) props.push({ kind: 'rails', x, z, yaw: faceRoad, seed: h(163) }); }
   // round the back: Adirondack chairs and a firepit, a trampoline, a woodpile, a kids' bike, a wheelbarrow, a lawn tractor
   const BACK = [['laundry', village ? .12 : .22], ['firepit', village ? .2 : .32], ['trampoline', village ? .1 : .16], ['woodpile', farm ? .5 : .28], ['bike', .2], ['wheelbarrow', farm ? .35 : .18], ['tractor', farm ? .3 : .14]];
-  BACK.forEach(([kind, p], q) => { if (h(130 + q) < p) for (let tries = 0; tries < 3; tries++) if (tryPut(kind, -((fu ? r.hu : r.hv) * 2 + 3 + h(140 + q * 3 + tries) * 8), (h(150 + q * 3 + tries) - .5) * span * 2.2, kind === 'trampoline' ? 2.2 : kind === 'laundry' ? 2.6 : 1, 30 + q)) break; });
+  BACK.forEach(([kind, p], q) => { if (h(130 + q) < p) for (let tries = 0; tries < 3; tries++) if (tryPutB(kind, -((fu ? r.hu : r.hv) * 2 + 3 + h(140 + q * 3 + tries) * 8), (h(150 + q * 3 + tries) - .5) * span * 2.2, kind === 'trampoline' ? 2.2 : kind === 'laundry' ? 2.6 : 1, 30 + q)) break; });
   // a parked car (user, 23 Nov: parked cars everywhere, from the shared car kit): on the drive by the house, nose
   // in (a few backed in); most homes have one, a farm more often a truck (life/figures/cars.js pickCar 'farm')
   let car = null;
-  if (h(60) < (farm ? .8 : .62) && drive.pts.length > 1) {
+  if (!breton && h(60) < (farm ? .8 : .62) && drive.pts.length > 1) {
     const [ax, az] = drive.pts[0], [bx, bz] = drive.pts[1], dl = Math.hypot(bx - ax, bz - az);
     if (dl > 7) {
       const dx = (bx - ax) / dl, dz = (bz - az) / dl, off = 3.3 + h(61) * 1.5, x = ax + dx * off, z = az + dz * off;
       if (ctx.free(x, z, 1.1)) car = { x, z, yaw: Math.atan2(-dx, -dz) + (h(62) < .25 ? Math.PI : 0), seed: h(63), setting: farm ? 'farm' : 'driveway' };
     }
   }
-  return { drive, mailbox, extras, car, props, key: R.key, kind: R.kind, road: { px: road.px, pz: road.pz, dx: road.dx, dz: road.dz, ox: ox / od, oz: oz / od } };
+  return { drive, mailbox, extras, car, props, breton, key: R.key, kind: R.kind, road: { px: road.px, pz: road.pz, dx: road.dx, dz: road.dz, ox: ox / od, oz: oz / od } };
 }
 
 /** A small gable-roofed building into M: walls w × l (l along yaw), eaves at h, ridge `rise` above them. */
@@ -128,6 +133,8 @@ function gableHut(M, x, y, z, w, l, h, rise, yaw, wall, roof, door) {
   if (door) { M.color(door.c); const d = P(0, 0, l / 2 + .02); M.box(d.x, y, d.z, door.w, door.h, .06, yaw); }
 }
 
+// ([cdb polish, 11 Dec] the Breton kit's outbuildings: granite rubble under slate)
+const SHEDS_BRETON = [['#8f8a80', '#3d4248'], ['#a39d90', '#43484e'], ['#7f7a72', '#3a3f45'], ['#b2ab9c', '#474b50']];
 const SHEDS = [['#c9c2ae', '#5b4c42'], ['#8c3a2f', '#3e3a37'], ['#e4e1d8', '#4a4f55'], ['#9fae9a', '#3e4a44'], ['#a98d6d', '#4b4038']];
 const POOLS = ['#4f86b3', '#6c95b8', '#3d73a3'];
 
@@ -206,8 +213,8 @@ export function* drawHomesteadJob(M, H, groundH, due) {
     M.color('#b8322a').box(mb.x + s * .05 + c * .13, y + 1.17, mb.z + c * .05 - s * .13, .03, .16, .05, mb.yaw);
   }
   for (const e of H.extras) {
-    const y = groundH(e.x, e.z), [wall, roof] = SHEDS[Math.floor(e.seed * SHEDS.length) % SHEDS.length];
-    if (e.kind === 'shed') gableHut(M, e.x, y, e.z, 2.4 + e.seed, 3 + e.seed * 1.2, 2.1, .9, e.yaw, wall, roof, { c: '#efece4', w: 1.3, h: 1.85 });
+    const SH = H.breton ? SHEDS_BRETON : SHEDS, y = groundH(e.x, e.z), [wall, roof] = SH[Math.floor(e.seed * SH.length) % SH.length];
+    if (e.kind === 'shed') gableHut(M, e.x, y, e.z, 2.4 + e.seed, 3 + e.seed * 1.2, 2.1, H.breton ? 1.5 : .9, e.yaw, wall, roof, { c: H.breton ? '#5a4632' : '#efece4', w: H.breton ? 1.1 : 1.3, h: 1.85 });
     else if (e.kind === 'garage') gableHut(M, e.x, y, e.z, 4, 6.2, 2.6, 1.3, e.yaw, wall, roof, { c: '#e6e3dc', w: 2.6, h: 2.2 });
     else if (e.kind === 'pool') {
       // an above-ground pool: a round wall of blue-grey panels, the water just under the rim, a little ladder

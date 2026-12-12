@@ -16,7 +16,10 @@ export function planDressing(R, ctx) {
   const items = [];
   const at = (u, out) => [f.p[0] + f.t[0] * u + f.n[0] * out, f.p[1] + f.t[1] * u + f.n[1] * out];
   const yawT = Math.atan2(f.t[1], f.t[0]);
-  const ok = (x, z, rr) => !ctx.index.nearest(x, z, ROAD_HALF + 1.2 + rr) && !ctx.blocked(x, z, rr, R);
+  // ([cdb polish, 11 Dec] style.dressRoadGap — Côte des Brumes' wider country roads, review item 7: a woodpile 1.5 m tall at
+  //  Route de la Brume's edge; ROAD_HALF is a 7 m street's)
+  const gap = R.style.dressRoadGap ?? 1.2;
+  const ok = (x, z, rr) => !ctx.index.nearest(x, z, ROAD_HALF + gap + rr) && !ctx.blocked(x, z, rr, R);
   const add = (kind, x, z, yaw, size, rr, extra = {}) => { if (ok(x, z, rr)) { items.push({ kind, x, z, yaw, size, ...extra }); return true; } return false; };
   const door = R.parts.stair ? null : (doorU(R, f));
   const po = R.parts.frontPorch ? R.parts.frontPorch.depth + .15 : 0;   // in front of a porch

@@ -39,7 +39,7 @@ import { GraphLife } from './toolbox/city/graph-life.js';
 import { TreeEngine } from './toolbox/vegetation/tree-engine.js';
 import { plantTile } from './toolbox/vegetation/planting.js';   // [blocks]
 import { planHomestead, drawHomestead, drawHomesteadJob, driveStrips, nearDrive } from './toolbox/city/homesteads.js';
-import { skanCrop, cropMaterial, cropCardsJob, bale, verge, bay, farmStand, hayWagon } from './toolbox/landscape/farm-kit.js';
+import { skanCrop, cropMaterial, cropCardsJob, bale, roundBale, verge, bay, farmStand, hayWagon } from './toolbox/landscape/farm-kit.js';
 import { makeUpstateTrees, fallVariant, pickVariant } from './toolbox/vegetation/upstate-trees.js';
 import { OldGrowth } from './toolbox/vegetation/old-growth.js';
 import { planParkPlanting } from './toolbox/vegetation/park-planting.js';
@@ -644,6 +644,15 @@ export class GraphCity {
     A.color('#fff4d6'); A.cylinder(0, 3.98, 0, 0.2, 0.55, 8, 0.12);
     A.color('#1f2326'); A.cylinder(0, 4.53, 0, 0.14, 0.12, 8, 0.02);
     this.acornGeo = A.geometry();
+    // ([cdb polish, 11 Dec] profile.kit 'breton': the old towns' lamps a black post lantern — a square glazed head under a
+    //  little pyramid roof, like the harbour's own lantern posts — not the cobra head)
+    if ((this.profile || this.world?.profile)?.kit === 'breton') {   // (the profile isn't set yet here: the world's)
+      const B = new MeshBuilder();
+      B.color('#1d2124'); B.cylinder(0, 0, 0, 0.13, 0.45, 8, 0.1); B.cylinder(0, 0.45, 0, 0.065, 3.05, 8, 0.055); B.box(0, 3.45, 0, 0.3, 0.08, 0.3, 0);
+      B.color('#fff4d6'); B.box(0, 3.53, 0, 0.28, 0.48, 0.28, 0);
+      B.color('#1d2124'); B.box(0, 4.0, 0, 0.36, 0.05, 0.36, 0); B.pyramid(0, 4.05, 0, 0.36, 0.24, 0.36); B.cylinder(0, 4.27, 0, 0.03, 0.12, 6);
+      this.acornGeo = B.geometry();
+    }
     const lampMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, metalness: 0.4 });
     lampMat.onBeforeCompile = (shader) => {
       shader.uniforms.uNight = night;
@@ -931,6 +940,15 @@ export class GraphCity {
       // a crown reaching over the road: smaller, so it clears the chase camera (an avenue's: let to arch over, its
       // crown high above the camera)
       if (sp.r * k > de + 1.5 && !mapped && !over) k = Math.max(.45, (de + 1.5) / sp.r);
+      // ([cdb polish, 11 Dec] profile.trees.roadClear { trunkM, crownGapM } — Côte des Brumes, review item 3: on the Combe de
+      //  Fer and the Haut-Col the chase camera rode inside the crowns, flat leaf sheets over a third of the frame: the
+      //  trunks further off the edge and no crown reaching over it — smaller to fit, or none)
+      const RC = !mapped && !over && this.profile.trees?.roadClear;
+      if (RC) {
+        if (de < RC.trunkM) return false;
+        const reach = de - RC.crownGapM;
+        if (sp.r * k > reach) { k = reach / sp.r; if (k < .45) return false; }
+      }
       let crown = sp.r * k * .85;
       if (!clearOf(x, z, crown, mapped)) { k *= .6; crown = sp.r * k * .85; if (k < .35 || !clearOf(x, z, crown, mapped)) return false; }
       const T = { x, z, y: W.surfaceH(x, z) - .15, sp: name, v: pickVariant(sp, this.fall ? this._capFall(name, fallVariant(sp, r4, this.peak)) : 0, hash(seed * 2.31 + 5)), s: k, sy: k * (.84 + hash(seed * 4.77 + 6) * .3), rot: seed * 40 % 6.283, tint: .9 + r3 * .18, deep: de > 30 };
@@ -1135,7 +1153,7 @@ export class GraphCity {
     }
     // [Long Valley visual pass, 9 Dec] (?look=photo, profile.bocage) the lanes' hedge banks and walls: planned here, their
     // hedges planted with the rest (the understory's shrubs on the banks' tops), the banks drawn with the furniture
-    if (this.world.photo && this.profile.bocage) {
+    if ((this.world.photo || this.profile.kit === 'breton') && this.profile.bocage) {   // ([cdb polish, 11 Dec] the Breton kit: in the default look too)
       yield; t.bocage = yield* planBocage(this, t, { ...this.profile.bocage, LAND, TILE });
       const HEDGE = [['buckthorn', 'buckthorn', 'hazel'], ['buckthorn', 'dogwood', 'buckthorn'], ['hazel', 'buckthorn', 'buckthorn'], ['buckthorn', 'viburnum', 'buckthorn']];   // (mostly buckthorn: it holds its green — the map's late summer)
       hedgePlants(t.bocage, (x, y, z, name, s, seed) => { if (shrubs[name]) out.push({ x, z, y, sp: name, v: 0, s: s * (.8 + hash(seed) * .5), rot: seed * 23 % 6.283, tint: .85 + hash(seed * 3) * .2 }); },
@@ -1171,11 +1189,13 @@ export class GraphCity {
     const ctx = {
       roadNear: (x, z, r) => this._roadNearFar(x, z, r),
       free: (x, z, pad) => !canalAt(x, z, pad + 1) && !this.host.buildingNear(x, z, pad) && !this.kit.occupied(x, z, pad) && !this.onRoad(x, z, pad + 1) && !this.inWater(x, z) && !this._railCovers(x, z, pad),
+      breton: this.profile.kit === 'breton',   // ([cdb polish, 11 Dec] gravel cours, no mailboxes, cars or American yard props)
     };
     t.homes = [];
     for (const b of this.host.buildingChunks.get(t.key) || []) {
       const R = this.kit.plans.get(b.k);
       if (!R || b.hidden || R.inCanal || !['house', 'village-house', 'farmhouse-ny'].includes(R.kind)) continue;
+      if (ctx.breton && R.rects?.[0] && this.world.moorAt?.(R.rects[0].cx, R.rects[0].cz)) continue;   // ([cdb polish, 11 Dec] the moor: open heather, no drives)
       const H = planHomestead(R, ctx);
       if (H) t.homes.push(H);
       if (due()) yield;
@@ -1232,9 +1252,9 @@ export class GraphCity {
       const p = c?.crop === 'hay' ? .3 : c?.crop === 'stubble' ? .12 : lc === LAND.pasture ? .03 : 0;
       if (h >= p || this.onRoad(jx, jz, 6) || this.host.buildingNear(jx, jz, 4) || this.inWater(jx, jz) || this.world.snowedAt?.(jx, jz) || this.world.volcanicAt?.(jx, jz) || this.world.moorAt?.(jx, jz) || this.world.desertAt?.(jx, jz, 0, false)) continue;
       const n = 1 + Math.floor(hash(h * 13) * 3);   // ones and twos and threes, as the baler dropped them
-      for (let k = 0; k < n; k++) bale(M, jx + k * 2.1 * Math.cos(h * 9), g(jx, jz), jz + k * 2.1 * Math.sin(h * 9), h * 9 + k * .2, hash(h * 5) < .3, hash(h * 17 + k));
+      for (let k = 0; k < n; k++) (this.profile.kit === 'breton' ? roundBale : bale)(M, jx + k * 2.1 * Math.cos(h * 9), g(jx, jz), jz + k * 2.1 * Math.sin(h * 9), h * 9 + k * .2, hash(h * 5) < .3, hash(h * 17 + k));   // ([cdb polish, 11 Dec] the Breton kit: real round bales)
       // now and then a hay wagon left out by the bales, half loaded
-      if (c?.crop === 'hay' && hash(h * 23) < .12) { const wx = jx + Math.cos(h * 9 + 1.6) * 5, wz = jz + Math.sin(h * 9 + 1.6) * 5; if (!this.onRoad(wx, wz, 4) && !this.host.buildingNear(wx, wz, 4)) hayWagon(M, wx, g(wx, wz), wz, h * 9 + .4, hash(h * 29)); }
+      if (c?.crop === 'hay' && hash(h * 23) < .12 && this.profile.kit !== 'breton') { const wx = jx + Math.cos(h * 9 + 1.6) * 5, wz = jz + Math.sin(h * 9 + 1.6) * 5; if (!this.onRoad(wx, wz, 4) && !this.host.buildingNear(wx, wz, 4)) hayWagon(M, wx, g(wx, wz), wz, h * 9 + .4, hash(h * 29)); }
     }
     yield;
     // the country roads' edges: the ditch, its grass and brush, the poles (_roadsides); then fence and wall runs
@@ -1259,7 +1279,8 @@ export class GraphCity {
           const o = half + 5.5, a = at(i, o), b = at(i + 1, o), m = { x: (a.x + b.x) / 2, z: (a.z + b.z) / 2 };
           const lc = this.landAt(m.x + nx * side * 4, m.z + nz * side * 4), cr = this._cropAt(m.x + nx * side * 4, m.z + nz * side * 4);
           const pasture = lc === LAND.pasture || cr?.crop === 'hay', woodsOrCrop = lc === LAND.woods || (cr && cr.crop !== 'hay');
-          const kind = pasture ? (hb < .55 ? 'wire' : hb < .7 ? 'board' : null) : woodsOrCrop ? (hb < .3 ? 'stone' : null) : null;
+          let kind = pasture ? (hb < .55 ? 'wire' : hb < .7 ? 'board' : null) : woodsOrCrop ? (hb < .3 ? 'stone' : null) : null;
+          if (this.profile.kit === 'breton') kind = null;   // ([cdb polish, 11 Dec] no ranch fences: the lanes' hedge banks and dry-stone walls — planBocage)
           if (!kind || W.snowedAt?.(m.x, m.z) || W.volcanicAt?.(m.x, m.z) || W.moorAt?.(m.x, m.z) || W.desertAt?.(m.x, m.z, 0) || this._railCovers(m.x, m.z, 1) || this.urban(m.x, m.z) || this.inWater(m.x, m.z) || this.host.buildingNear(m.x, m.z, 2) || this._drivewayNear(m.x, m.z, 2) || this.onRoad(m.x, m.z, 1)) continue;
           bay(M, kind, a, b, g(a.x, a.z), g(b.x, b.z), hb * 1000 + i);
           if (kind !== 'stone') { const mm = at(i, o), q = at(i + 1, o); bay(M, kind, { x: (mm.x + q.x) / 2, z: (mm.z + q.z) / 2 }, q, g((mm.x + q.x) / 2, (mm.z + q.z) / 2), g(q.x, q.z), hb); }
@@ -1273,7 +1294,7 @@ export class GraphCity {
     if (N.count) { const m = new THREE.Mesh(N.geometry(), this.vergeMat); m.name = `Verge ${t.key}`; m.receiveShadow = false; m.userData._rs = 1;   /* ([7 Dec] user: "grass and shrubs do not get shadows") */ m.userData.lodM = 240; const d = Math.hypot(t.cx - W.camera.position.x, t.cz - W.camera.position.z) - TILE * .71; m.visible = d < 240; this._add(t, this._gpuOnly(m), 'near'); t.vergeMesh = m; }
     // a farm stand by some farmhouses' drives (pumpkins and squash: it's September)
     for (const H of t.homes || []) {
-      if (H.kind !== 'farmhouse-ny' || hash(H.key * 3.7) > .3) continue;
+      if (H.kind !== 'farmhouse-ny' || hash(H.key * 3.7) > .3 || H.breton) continue;
       const r = H.road, x = r.px + r.ox * (W.wOf ? 6 : 6) + r.dx * 6, z = r.pz + r.oz * 6 + r.dz * 6;
       if (this.onRoad(x, z, 1.5) || this.host.buildingNear(x, z, 2) || this._drivewayNear(x, z, 1)) continue;
       farmStand(M, x, g(x, z), z, Math.atan2(r.ox, r.oz));
@@ -1873,7 +1894,7 @@ export class GraphCity {
           const x = e.x[i] + nx * off * side, z = e.z[i] + nz * off * side;
           if (!this.onRoad(x, z, 0.3) && !this.host.buildingNear(x, z, 0.6) && !this.inWater(x, z) && !deck) {
             const y = walk && !riverwalk ? e.ele[i] + 0.15 : Math.min(W._groundH(x, z), e.ele[i]);
-            (riverwalk ? acorns : lamps).push({ x, y, z, yaw: Math.atan2(-nx * side, -nz * side) });
+            (riverwalk || this.profile.kit === 'breton' ? acorns : lamps).push({ x, y, z, yaw: Math.atan2(-nx * side, -nz * side) });   // ([cdb polish, 11 Dec] the Breton kit: post lanterns)
             (t.lampPts ||= []).push(x, z);
           }
         }
