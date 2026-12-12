@@ -659,7 +659,7 @@ export class GraphWorld {
     if (!field?.length) { if (this.raceRiders) { this.raceRiders.dispose(); this.raceRiders = null; } return; }
     if (this.raceRiders && this.raceRiders.capacity < field.length) { this.raceRiders.dispose(); this.raceRiders = null; }
     if (!this.raceRiders) {
-      this.raceRiders = new RaceRiders(this, { capacity: field.length, near: RACE_NEAR[this.qualityKey] ?? 5 });
+      this.raceRiders = new RaceRiders(this, { capacity: field.length, near: RACE_NEAR[this.qualityKey] ?? 5, loadRider });
       this.roadRiders?.dispose(); this.roadRiders = null;
     }
     const follow = (cur, target, speed, t) => { const x = cur + speed * t, err = target - x; return Math.max(0, Math.abs(err) > 60 ? target : x + err * Math.min(1, t * 1.5)); };

@@ -4,14 +4,14 @@
 // on the climbs, its kit turned to the rider's colours in the shader — a small pool, reassigned as the field moves), every
 // other one as the figures kit's cyclist in one instanced draw (people.js Crowd: its own near / far LOD), culled off screen.
 //
-//   const R = new RaceRiders(world, { capacity, near })   world: { scene, camera, log?, disposed? }
+//   const R = new RaceRiders(world, { capacity, near, loadRider })   world: { scene, camera, log?, disposed? }; loadRider:
+//     the app's rider model loader (js/world/rider.js, passed in: the toolbox imports nothing from the app's world)
 //   R.tick(dt, riders, place, follow)
 //     riders: [{ id, pos (route / path metre), x (m across, + right of the rider's own line), speed, cadence, grade, power, ftp, hue, light }]
 //     place(pos, lane, out) → out { pos, fwd } at `lane` × road width right of the centre line (the world's own)
 //     follow(cur, target, speed, dt) → the shown metre, eased toward the race's (the world's own wrap rule)
 //   R.dispose()
 import * as THREE from '../../../../vendor/three.js';
-import { loadRider } from '../../rider.js';
 import { Crowd, CLIP, randomLook, clipRate } from './figures/people.js';
 import { ROAD_WIDTH } from '../core/road-frame.js';
 
@@ -24,7 +24,7 @@ const _o = { pos: new THREE.Vector3(), fwd: new THREE.Vector3(), flat: new THREE
 const _f = new THREE.Vector3();
 
 export class RaceRiders {
-  constructor(world, { capacity = 40, near = 5, seed = 11 } = {}) {
+  constructor(world, { capacity = 40, near = 5, seed = 11, loadRider = null } = {}) {
     this.world = world; this.capacity = capacity; this.disposed = false;
     let s = seed;
     this.rand = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
@@ -32,7 +32,7 @@ export class RaceRiders {
     this.far = new Crowd(world.scene, { uTime: this.uTime, name: 'Race riders (far)', kind: 'cyclist', capacity, nearM: 60 });
     this.pool = [];          // [{ model, id }] the full models
     this.state = new Map();  // rider id → { ps, crank, phase, look, pos, fwd, sf, near }
-    for (let i = 0; i < near; i++) {
+    for (let i = 0; i < (loadRider ? near : 0); i++) {
       loadRider({ kitHue: 0, kitLight: 1 }).then((m) => {
         if (this.disposed) { m.dispose(); return; }
         m.group.name = `Race rider ${i + 1}`; m.group.visible = false; world.scene.add(m.group);

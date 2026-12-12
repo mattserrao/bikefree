@@ -560,7 +560,7 @@ export class World {
     const field = this.raceSource?.() || null;
     if (!field?.length) { if (this.raceRiders) { this.raceRiders.dispose(); this.raceRiders = null; } return; }
     if (this.raceRiders && this.raceRiders.capacity < field.length) { this.raceRiders.dispose(); this.raceRiders = null; }
-    this.raceRiders ||= new RaceRiders(this, { capacity: field.length, near: RACE_NEAR[this.qualityKey] ?? 5 });
+    this.raceRiders ||= new RaceRiders(this, { capacity: field.length, near: RACE_NEAR[this.qualityKey] ?? 5, loadRider });
     const R = this.route, total = R.total;
     if (this.path) { this.raceRiders.tick(dt, field, (p, lane, out) => this._placePath(p, lane, out), (c, t, v, h) => this._followPath(c, t, v, h)); return; }
     // (the route's own line: as the pacer, wrapped round a loop)
