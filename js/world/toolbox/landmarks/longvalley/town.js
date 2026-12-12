@@ -449,6 +449,7 @@ export function townModels(ctx) {
         const lamp = (x, y, z, ox, oz) => {   // a lantern on a bracket off the wall
           S.color('#26282a'); S.beam(V(x, y, z), V(x + ox * .7, y, z + oz * .7), .06, .06); S.beam(V(x, y - .5, z), V(x + ox * .45, y - .02, z + oz * .45), .04, .04);
           S.box(x + ox * .7, y - .55, z + oz * .7, .32, .5, .32, Math.atan2(ox, oz)); S.color('#f4e3b0'); S.box(x + ox * .7, y - .48, z + oz * .7, .26, .34, .26, Math.atan2(ox, oz));
+          QC_HOOK.mount?.(2);   // ([cdb polish, 11 Dec] hung from its bracket on the wall: the map QC's "box 1.6 m up" in the Faubourg)
           glows.push({ x: x + ox * .7, y: y - .35, z: z + oz * .7, size: 4, color: '#ffd9a0' });
         };
         for (const ln of l.lanes || []) {
