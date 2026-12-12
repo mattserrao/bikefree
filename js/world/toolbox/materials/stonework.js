@@ -73,7 +73,8 @@ ${HASH_GLSL}`)
           float eu = min(fu, 1. - fu) * L, ev = min(fv, 1. - fv) * H;
           float edge = min(eu, ev);
           float px = length(fwidth(uv)) + 1e-4;
-          float joint = 1. - smoothstep(.018, .018 + px, edge);
+          float jw = mix(.018, .008, flg);   // ([cdb polish 2] a flag's joint finer)
+          float joint = 1. - smoothstep(jw, jw + px, edge);
           float k = hw21(vec2(id, row) + 11.3);
           int ci = int(k * 5.999);
           vec3 stone = msStones[0];
@@ -82,7 +83,7 @@ ${HASH_GLSL}`)
           stone *= .78 + .22 * smoothstep(0., .05, edge);                // rounded: darker toward the joints
           float small = 1. - smoothstep(.12 * H, .35 * H, px);               // stones still several pixels wide?
           vec3 avg = mix((msStones[0] + msStones[1] + msStones[2] + msStones[3] + msStones[4] + msStones[5]) / 6., msMortar, .25);
-          vec3 c = mix(avg, mix(stone, mix(msMortar, stone * .55, flg), joint * (1. - .35 * flg)), small);
+          vec3 c = mix(avg, mix(stone, mix(msMortar, stone * .7, flg), joint * (1. - .45 * flg)), small);
           // weather streaks down the faces, moss and damp toward the foot
           float streak = vn2(vec2(uv.x * 2.3, vMsP.y * .4));
           if (!top) c *= .9 + streak * .14;

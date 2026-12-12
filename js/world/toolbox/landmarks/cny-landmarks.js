@@ -343,7 +343,9 @@ export function cnyLandmarkModels({ S, N, glows, plan, ground, local, L, Wa = nu
       // reflections, keep render cost low"): flat quads in a few greens, patchy
       // (user, 22 Nov: "too green. A murky blue green black would appear better"): dark murky greens, a little scum
       // (user, 23 Nov: "Water in the canal should be an inky blue / black. The green was too much")
-      const MURK = ['#121c2e', '#142033', '#101827', '#162236', '#131d30'];
+      // ([cdb polish 2, 12 Dec] a landmark's own `murk` — Côte des Brumes' canal: slate green-blue; the inky blue-black read
+      //  as a flat black strip from above)
+      const MURK = l.murk?.length ? l.murk : ['#121c2e', '#142033', '#101827', '#162236', '#131d30'];
       const up = V(0, 1, 0), wOf = (p, sd = 1) => p.ws?.[sd] ?? p.w ?? hw;
       const trailSide = l.creek ? 1 : canalSides(S2, hw, fixedLv);
       // ([Long Valley junctions, 9 Dec] a canal at given levels: its water ends where the ground comes up to within 0.25 m
@@ -380,7 +382,7 @@ export function cnyLandmarkModels({ S, N, glows, plan, ground, local, L, Wa = nu
       }
       // open dark water along the edges, where the duckweed thins
       if (!l.creek) {
-        S.color('#0a0f19');
+        S.color(l.murkEdge || '#0a0f19');
         for (let i = 0; i + 1 < S2.length; i++) {
           const a = S2[i], b = S2[i + 1];
           for (const sd of [1, -1]) {

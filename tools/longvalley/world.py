@@ -386,7 +386,9 @@ def waters(G, sea):
         #  distance from the canal's line, not 10 m cells in or out of a 7 m band: the bed to 5 m, its side up to the bank
         #  by 7.5 m (the water's edge at ~7 m, under the 14 m ribbon's), the bank level to 22 m, then easing down 1 : 3 to the
         #  land — the 10 m grid's bilinear ground follows the line instead of stepping along it in squares
-        bk = lvl + np.where(under_ecl, 0.02, 0.7)   # (under the bridge: just over the water)
+        # (under the bridge: just over the water — [cdb polish 2] easing up to the bank's 0.7 m from 6 to 14 m off the deck's
+        #  line, not held low 26 m out: the towpath's edge beside the bridge had a 0.81 m drop, the map QC's edgeDitch)
+        bk = lvl + 0.02 + 0.68 * np.clip((_ed - 6) / 8, 0, 1) ** 2 * (3 - 2 * np.clip((_ed - 6) / 8, 0, 1))
         inp = (cx >= x0) & (cx < x1)
         chan_y = lvl - 2.5 + np.clip((d - 5) / 2.5, 0, 1) * (bk - lvl + 2.5)
         G = np.where(inp & (d < 7.5), np.minimum(G, chan_y), G)
@@ -831,6 +833,12 @@ def write_far(G, sea, cell=150.0):
     n = max(nx, ny) + 1   # (square; its centre at (n − 1) / 2, as far-terrain.js lays the vertices)
     px, py = (n - nx) // 2, (n - ny) // 2
     Hq = np.pad(H, ((py, n - ny - py), (px, n - nx - px)), mode='edge')
+    # (the box's edge: the land eased down under the sea's cut over its outer 1 km — from afar the grid had ended in a hard
+    #  flat line, a pale plate on the skyline; the horizon ring's ranges stand beyond)
+    jj, ii = np.mgrid[0:n, 0:n]
+    d_edge = np.minimum.reduce([jj - py, (py + ny - 1) - jj, ii - px, (px + nx - 1) - ii]) * cell
+    fade = np.clip(d_edge / 1000.0, 0, 1); fade = fade * fade * (3 - 2 * fade)   # (1 km: the Pic stands 1.3 km in)
+    Hq = np.where(Hq > 0, Hq * fade + (-5.0) * (1 - fade), Hq)
     # rows north → south; the centre of the square in map metres
     c = (n - 1) / 2
     cx = X0 + ((c - px) * k + (k - 1) / 2) * CELL

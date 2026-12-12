@@ -2000,14 +2000,16 @@ moderate grades; a slow day cycle. Built on the building-blocks branch.
   - the speckled band: the worn-road grit apron (`t.spills`) was drawn over snow, sand and ash — none there now; and the side material's grit is faint on pale colours
 - [x] **21 sidewalks:** the Breton kit's walks in granite flags (the masonry's top as laid flags: straight courses, dark joints — `makeMasonryMaterial({ flagTops })`), their outer faces coursed; the side material's detail laid in each face's own plane (every map: walls had smeared it into streaks)
 - [x] **22, bridges:** the stone parapets, their copings and end posts, a deep deck's fascia, every pier and every abutment with its wing walls in the quay walls' coursed masonry (world-projected, no UVs; the parapets one batched draw for the map) — Quai des Lanternes' abutment, the colour-only parapets
-  - Route de la Brume's piers: 2.4 m along the way at the head, battered ~1 : 36 to ≤ 6 m at the foot (5.7 m over the gorge), a footing course, a string course and a cap; every 50 m (was 70)
+  - Route de la Brume's piers: 3.2 m along the way at the head, battered ~1 : 40 to 6.2 m at the foot over the gorge, a footing course, string courses every 7 m up the shaft and a cap; every 50 m (was 70)
   - the "thin piers" there were mostly not piers: world.py had put 49 of Saint-Aubin's houses in the gorge under the bridge and their drives stood up to the deck as tall grey strips — no house beside a bridge or tunnel span now (the shared random sequence kept: nothing else moved) and no drive up to a road far over its house
 - [x] **28 party walls:** a party wall over a lower neighbour has windows from the neighbour's eaves up (its roof hides those behind it), and its gable its attic window when the neighbour is a storey lower (`style.partyWindows`, Kerbrume's and Port-Lanterne's rows; recipe.js `R.partyNb`)
 - [x] **31 bases:** every Breton house, row and farm building on a strip of chippings and flags round its main block (homesteads.js `driveStrips` aprons; no grass on it), the town washes on a low granite base course (`style.baseCourse`)
 - [x] **43 the Pic from afar:** the map's own land past the tiles — `routes/cities/longvalley-far.json` (world.py `write_far`, 150 m) drawn by far-terrain.js with the Pic's snow line and the open sea cut out (`profile.farTerrain`), not only the horizon ring's generic ranges
 - [x] **44 crowns:** `profile.leafUnder` .35 — the impostor photos' downward leaves darkened (tree-engine.js `LEAF_UNDER`; the photos are taken in the browser at load, not in Blender)
 - [x] **46 canal:** world.py cuts the channel and its banks as a profile of the distance from the canal's line (bed to 5 m, side to 7.5 m, bank, then 1 : 3 down), not 10 m cells in or out of a 7 m band
-- [x] **47 the lone tower:** the mill's stair tower against the mill's east gable, not alone on the Faubourg's lawn
+- [x] **47 the lone tower:** removed (set against the mill it read as one more blank box: owner)
+- [x] **Granges (owner):** no board siding there — the Côte's oisans and hautes-alpes styles take the Breton set's granite, lime-wash and slate (no chalets, mazots, board storeys, gables or barn ends; config overrides, Alpe d'Huez's presets unchanged)
+- [x] **Canal water (owner: "a flat black rectangle"):** the canal's own slate green-blue (`murk` on its landmark), not the CNY canal's inky black
 - [x] **Falaise:** rebuilt — its ground bump at the cliff's 390 m
 - [ ] Ride it on the Mac (owner)
 

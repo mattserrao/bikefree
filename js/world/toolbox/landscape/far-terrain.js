@@ -104,6 +104,7 @@ export class FarTerrain {
     m.side = THREE.DoubleSide;
     this.mesh = new THREE.Mesh(g, m);
     this.mesh.name = 'Far terrain';
+    this.mesh.raycast = () => {};   // ([cdb polish 2] a backdrop: its true-position grid fills gorges the tiles cut — no picks, no QC clips)
     this.mesh.frustumCulled = false;
     // [evidence 27 Nov] drawn after the scenery (it had renderOrder −1: first, so every near ground pixel shaded the far
     // land too before the ground covered it — the frame audit's overdraw up a layer), and with a hole round the camera

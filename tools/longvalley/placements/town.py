@@ -142,9 +142,8 @@ def placements(road, ll, offset_line, LY):
     put('os_schoeller_silos', (2660, 2600), x=(1, 0))
     put('os_schoeller_chimney', (2690, 2520))
     put('os_schoeller_boiler', (2690, 2452))
-    # ([cdb polish 2, 12 Dec] review item 47, "the lone tower on a lawn in the Faubourg": it stood 70 m west of the mill, alone
-    #  in the grass — now the mill's stair tower, against the east gable of the main block)
-    put('os_schoeller_tower', (2480.5, 2597))
+    # ([cdb polish 2, 12 Dec] review item 47, "the lone tower on a lawn in the Faubourg": it stood 70 m west of the mill, alone in
+    #  the grass; set against the mill it read as one more blank box (owner) — removed)
     put('os_schoeller_yard', (2500, 2470), x=(1, 0))
 
     # ---- the chapel on the boulevard's river side

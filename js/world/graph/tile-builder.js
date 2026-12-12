@@ -686,18 +686,20 @@ export class GraphTileBuilder {
         if (taper) {
           // ([cdb polish, 11 Dec, bridges review item 7] a tall pier tapering, a cap stone under the deck)
           // ([cdb polish 2, 12 Dec] owner: "stone piers, wider, with batter — masonry piers ~5–6 m wide at the base tapering
-          //  up, stone texture, still a flat deck") 2.4 m along the way at the head, battered ~1 : 36 each face to ≤ 6 m at the
-          //  foot (60 m over the gorge: 5.7 m); across, the deck's width less 1 m at the head, ~1 : 30 out each side; a
-          //  footing course 0.4 m proud at the foot, a string course under the cap — all in the coursed masonry
-          const fall = top - bot, tb = Math.min(3, 1.2 + fall / 36), hb = half - .5 + fall / 30;
+          //  up, stone texture, still a flat deck") 3.2 m along the way at the head, battered ~1 : 40 each face to ≤ 6.2 m at
+          //  the foot (60 m over the gorge: 6.2 m); across, the deck's width less 0.4 m at the head, ~1 : 30 out each side; a
+          //  footing course 0.4 m proud at the foot, string courses up the shaft and under the cap — all in the coursed masonry
+          const fall = top - bot, tb = Math.min(3.1, 1.6 + fall / 40), hb = half - .2 + fall / 30;   // ([cdb polish 2, owner] 3.2 m at the head, ≤ 6.2 at the foot)
           const cc = (u, v, y, w, h) => c(u * w, v * h, y);
           const box = (y0, y1, w0, h0, w1, h1, col) => { for (const [u0, v0, u1, v1] of [[-1, -1, 1, -1], [1, -1, 1, 1], [1, 1, -1, 1], [-1, 1, -1, -1]]) SB.quad(cc(u0, v0, y0, w0, h0), cc(u1, v1, y0, w0, h0), cc(u1, v1, y1, w1, h1), cc(u0, v0, y1, w1, h1), col); };
           const foot = Math.min(bot + 2.5, top - 3);
           box(bot, foot, tb + .4, hb + .4, tb + .4, hb + .4, pier);                                       // the footing
           SB.quad(cc(-1, -1, foot, tb + .4, hb + .4), cc(-1, 1, foot, tb + .4, hb + .4), cc(1, 1, foot, tb + .4, hb + .4), cc(1, -1, foot, tb + .4, hb + .4), pier);   // its top
-          box(foot, top - .9, tb, hb, 1.2, half - .5, pier);                                              // the battered shaft
-          box(top - .9, top - .6, 1.45, half - .25, 1.45, half - .25, pierCap);                           // the string course
-          box(top - .6, top, 1.35, half - .3, 1.35, half - .3, pierCap);                                  // the cap
+          box(foot, top - .9, tb, hb, 1.6, half - .2, pier);                                              // the battered shaft
+          // (string courses every ~7 m up the shaft, 10 cm proud: it reads as coursed masonry from across the gorge, not a pole)
+          for (let y = foot + 7; y < top - 4; y += 7) { const f = (y - foot) / Math.max(1, top - .9 - foot), w = tb + (1.6 - tb) * f + .1, h = hb + (half - .2 - hb) * f + .1; box(y, y + .35, w, h, w, h, pierCap); SB.quad(cc(-1, -1, y + .35, w, h), cc(-1, 1, y + .35, w, h), cc(1, 1, y + .35, w, h), cc(1, -1, y + .35, w, h), pierCap); }
+          box(top - .9, top - .6, 1.85, half + .05, 1.85, half + .05, pierCap);                           // the string course
+          box(top - .6, top, 1.75, half, 1.75, half, pierCap);                                            // the cap
         } else
         for (const [u0, v0, u1, v1] of [[-t2, -half, t2, -half], [t2, -half, t2, half], [t2, half, -t2, half], [-t2, half, -t2, -half]])
           SB.quad(c(u0, v0, bot), c(u1, v1, bot), c(u1, v1, top), c(u0, v0, top), pier);
