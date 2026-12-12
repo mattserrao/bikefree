@@ -37,7 +37,7 @@ def main():
     AV = ["Circuit de l'Oasis (ouest)", "Circuit de l'Oasis (sud)"]
     R = [
         {"id": "lv-traversee-dunes", "name": "Traversée des Dunes", "tags": ["flat", "desert", "coast", "ruins", "views"],
-         "note": "North out of Port Lantern onto the desert shore: Route des Dunes along the sand rampart above the surf and the sea fog, round the Grande Dune, through the ruined Cité des Sables on the Voie des Colonnes' old paving, under the red cliffs' tombs to the Oasis d'Ammara, and home through the erg on the Piste des Caravanes past the colossal head",
+         "note": "North out of Port-Lanterne onto the desert shore: Route des Dunes along the sand rampart above the surf and the sea fog, round the Grande Dune, through the ruined Cité des Sables on the Voie des Colonnes' old paving, under the red cliffs' tombs to the Oasis d'Ammara, and home through the erg on the Piste des Caravanes past the colossal head",
          "way": [line, boul, quai_n, {"near": ll(J['F']), "prefer": ["Route des Dunes"]}, {"near": ll(J['C']), "prefer": ["Route des Dunes"]},
                  {"near": ll(J['D']), "prefer": ["Voie des Colonnes"]}, {"near": ll(J['E']), "prefer": ["Circuit de l'Oasis (nord)"], "avoid": AV},
                  {"near": ll(J['F']), "prefer": ["Piste des Caravanes"]}, {"near": ll(J['JQ']), "prefer": ["Route des Dunes"]}, quai_s, back],

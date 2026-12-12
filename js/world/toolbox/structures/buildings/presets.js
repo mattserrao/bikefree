@@ -187,7 +187,7 @@ export const STYLE_PRESETS = {
   },
   // [Long Valley visual pass, 9 Dec] (photo look: profile.photoBuildingStyles) Kerbrume's terraces with Breton shop fronts
   // (shop-dressing.js: shop types, names on the fascia and a blade sign, display windows with depth, street life)
-  // Port Lantern's quay (the houses facing the bay on Quai des Lanternes): seaside town houses, shops along the quay
+  // Port-Lanterne's quay (the houses facing the bay on Quai des Lanternes): seaside town houses, shops along the quay
   'port-lantern': {
     archetypes: { village: 1.4, block: .25, cottage: .2, farmhouse: 0, chalet: 0, mazot: 0, shed: 0 },
     schemes: [

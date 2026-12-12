@@ -1050,17 +1050,17 @@ def write(cfg, E, jpos, jh, cor):
     labels = cfg.get('mapLabels') or PGH_MAP_LABELS
     start = cfg.get('start')
     if WARP:
-        labels = [[t, *WARP.fwd_any(la, lo), r] for t, la, lo, r in labels]
+        labels = [[t, *WARP.fwd_any(la, lo), r, *x] for t, la, lo, r, *x in labels]
         if start: la_, lo_ = WARP.fwd_any(start['lat'], start['lon']); start = {**start, 'lat': round(la_, 6), 'lon': round(lo_, 6)}
     out = {'format': 'bikefree-graph-1', **({'profile': cfg['profile']} if cfg.get('profile') else {}), 'id': CITY, 'name': cfg.get('name', 'PGH'), 'city': cfg.get('cityName', 'Pittsburgh, PA'),
-           'attribution': 'Map data © OpenStreetMap contributors (ODbL); elevation: AWS Terrain Tiles (USGS 3DEP)',
+           'attribution': cfg.get('attribution') or 'Map data © OpenStreetMap contributors (ODbL); elevation: AWS Terrain Tiles (USGS 3DEP)',   # ([cdb polish, 11 Dec] a fictional map says so: tools/city/longvalley.json)
            'provenance': provenance(cfg),
            'origin': {'lat': round(lat0, 6), 'lon': round(lon0, 6)}, 'unit': {'latlon': 1e-6, 'ele': 0.1},
            'widths': cfg['widths'], 'waterLevelM': cfg['waterLevelM'], **files,
            # the graphics effects the map switches on (js/world/toolbox/effects)
            **({'effects': cfg['effects']} if cfg.get('effects') else {}),
            # the card's map (js/app.js): a few neighbourhoods named, no landmark dots (user, 21 Nov: "greatly simplify")
-           'mapLabels': [{'text': t, 'lat': la, 'lon': lo, 'kind': 'area', 'rank': r} for t, la, lo, r in labels], 'pools': cfg.get('pools', []), 'start': start,
+           'mapLabels': [{'text': t, 'lat': la, 'lon': lo, 'kind': 'area', 'rank': r, **({'painted': True} if x and x[0] else {})} for t, la, lo, r, *x in labels], 'pools': cfg.get('pools', []), 'start': start,
            'nodes': nodes_out, 'edges': edges_out}
     path = os.path.join(ROOT, 'routes', 'cities', f'{CITY}.json')
     open(path, 'w').write(json.dumps(out, separators=(',', ':')))

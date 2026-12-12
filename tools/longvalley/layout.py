@@ -61,19 +61,19 @@ def hairpins(start, top, n_turns=21, x_w=11990, x_e=12215, r=30.0):
 
 # (7 Dec, route A Quais et Écluses: the towpath's last stretch past the head basin under its own name, so the graph
 #  keeps a junction at the basin's end — the ride's U-turn — without moving a metre of road)
-WAY_SPLITS = {'Canal Towpath': ((6120, 3362), 'Quai du Bassin')}
+WAY_SPLITS = {'Chemin de Halage': ((6120, 3362), 'Quai du Bassin')}
 
 
 # The loop, in riding order. Each segment: (name, highway, surface, points, spans)
 #   spans: [(c0, c1, 'bridge' | 'tunnel', name)] in control-point index space (5.5: halfway from point 5 to point 6)
 LOOP = [
-    ('Lighthouse Road', 'secondary', 'asphalt',
+    ('Route du Phare', 'secondary', 'asphalt',
      [J['lighthouse'], (-520, 180, None), (-300, 420, None), (-90, 640, None), J['harbour_s']], []),
     ('Quai des Lanternes', 'secondary', 'paving_stones',
      [J['harbour_s'], (200, 1150, 6), (330, 1500, 5), (420, 1880, 5), (470, 2250, 5), (420, 2620, 6), (330, 2950, 7),
       (420, 3300, 8), (760, 3540, 9), (1250, 3600, 10), (1700, 3460, 10), J['canal_w']],
      [(5.4, 5.64, 'bridge', 'Pont de la Marée')]),
-    ('Canal Towpath', 'tertiary', 'compacted',
+    ('Chemin de Halage', 'tertiary', 'compacted',
      [J['canal_w'], (2420, 3240, 11), (2700, 3215, 21), (3100, 3160, 21), (3400, 3130, 21), J['mill'],
       (3760, 3110, 21), (4060, 3110, 21), (4260, 3120, 21), (4500, 3140, 21), (4760, 3160, 31), (5200, 3220, 31),
       (5500, 3275, 31), (5760, 3312, 41), (6050, 3350, 41), (6120, 3362, 41), J['orchard_w']],
@@ -146,7 +146,7 @@ def _square(pts, r=9.0):
 
 
 # Kerbrume (user, 5 Dec 2026: "a town with cobblestone roads for a classic sprint"; Project doc
-# claude/long-valley-kerbrume.md): the inland market town on la Brume between Port Lantern and the canal — the boulevard on
+# claude/long-valley-kerbrume.md): the inland market town on la Brume between Port-Lanterne and the canal — the boulevard on
 # the north bank (the finish straight, smooth setts), the walled old town (Ville-Close) on its knoll south of the river, a
 # rough pavé lane past the paper mill. The circuit (5.3 km, clockwise): Boulevard → Pont Neuf → Rue du Faubourg → Pavé des
 # Moulins → Côte de la Ville-Close (cobbles, 9 %) → Ville-Close (four square corners) → Rue Basse (cobbled descent) → Quai de
@@ -369,7 +369,7 @@ def _canal_flight(x_start=2150.0, x_end=6130.0, lift=2.5, head=1.0, base=10.0):
     """The canal's pounds and locks from the towpath's own profile ([2 Dec, QC edgeDitch]: a flight of small locks, not
     three 10 m ones — the towpath climbs beside each pound only `lift` m before the next lock, at the top of its ramp,
     so it is never more than lift + head over the water beside it). Pounds: [(x0, x1, level)]; locks: [x]."""
-    tow = [r for r in LOOP if r[0] == 'Canal Towpath'][0]
+    tow = [r for r in LOOP if r[0] == 'Chemin de Halage'][0]
     P = sample_road(tow)[3]
     pounds, locks, x0, lv = [], [], x_start, base
     for x, _, z in P:

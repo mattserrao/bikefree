@@ -38,18 +38,18 @@
   "id": "longvalley",
   "name": "Côte des Brumes",
   "park": "Côte des Brumes (fictional)",
-  "note": "A fictional Atlantic coast, dawn to dusk: from the lighthouse through Port Lantern's harbour, up the canal and its aqueduct, the orchards, the moor and the Hollow Forest, the Pic des Brumes' hairpins over a sea of cloud, the dunes and their oasis, Île de Braise's crater, and home along the cliffs. Straight on at every junction unless you choose a turn",
+  "note": "A fictional Atlantic coast, dawn to dusk: from the lighthouse through Port-Lanterne's harbour, up the canal and its aqueduct, the orchards, the moor and the Forêt Creuse, the Pic des Brumes' hairpins over a sea of cloud, the dunes and their oasis, Île de Braise's crater, and home along the cliffs. Straight on at every junction unless you choose a turn",
   "stage": "progress",
   "groups": [
    {
-    "name": "Grand tours",
+    "name": "Grands tours",
     "ids": [
      "lv-loop",
      "lv-valley"
     ]
    },
    {
-    "name": "Coast & canal",
+    "name": "Côte et canal",
     "ids": [
      "lv-coast-canal",
      "lv-headland",
@@ -74,7 +74,7 @@
     ]
    },
    {
-    "name": "Moor & gorges",
+    "name": "Lande et gorges",
     "ids": [
      "lv-tour-gorges",
      "lv-tour-lande"
@@ -89,7 +89,7 @@
     ]
    },
    {
-    "name": "The dunes",
+    "name": "Les dunes",
     "ids": [
      "lv-traversee-dunes",
      "lv-montee-oasis",

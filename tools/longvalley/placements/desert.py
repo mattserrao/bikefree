@@ -160,7 +160,7 @@ def placements(road, ll, offset_line, LY):
     # ---- the shipwreck on the beach (its bow to the dunes)
     spec['wreck'] = {'c': ll(*DS.WRECK), 'yawDeg': 18}   # ([10 Dec] along the beach, under the lookout)
 
-    # ---- ([10 Dec look plan 2.3] the sand cliff: the coast's line from north of Port Lantern to the box's edge, each
+    # ---- ([10 Dec look plan 2.3] the sand cliff: the coast's line from north of Port-Lanterne to the box's edge, each
     # point with a point 100 m inland — the landmark stands the cliff's face along it, the beach at its foot)
     cl = []
     C = DS.COAST

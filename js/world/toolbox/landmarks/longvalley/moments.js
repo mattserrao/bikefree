@@ -2,7 +2,7 @@
 // port", "Paraglider + balloons", "Sheepdog herding"): things that happen while you ride by. Placed by
 // tools/longvalley/placements/moments.py:
 //
-//   lv_moments   ferry      Port Lantern's island ferry casts off when you come within ~2 km of the harbour and heads
+//   lv_moments   ferry      Port-Lanterne's island ferry casts off when you come within ~2 km of the harbour and heads
 //                           out to sea (its course: the most open water from the berth, found here), then is gone —
 //                           back at its berth, unseen, some minutes later
 //                paraglide  two wings circling in the thermals off the Pic des Brumes' summit, by day

@@ -3,7 +3,7 @@
 //   lv_lighthouse    the Phare des Brumes: the Blender tower and keeper's house (models/longvalley/coast.json) seated on
 //                    a granite terrace on the flattest ground near its spot, the headland wall round the road's end,
 //                    the lantern's glass (lit at night), the beam (two soft cones turning once in 10 s, at dusk/night)
-//   lv_harbour       Port Lantern: the granite quay wall and its setts along the bay, the Môle (breakwater) with its
+//   lv_harbour       Port-Lanterne: the granite quay wall and its setts along the bay, the Môle (breakwater) with its
 //                    green light, the slipway, bollards, the quay's lamps, the fishing boats (their own meshes: they bob)
 //   lv_coastcliffs   a granite skin over the terrain's cliff faces (wet foot, barnacles, lichen), boulders at their feet,
 //                    the sea stacks, the surf's foam line (animated), la Vive's waterfall into its cove (water + spray)
@@ -158,7 +158,7 @@ export function coastModels(ctx) {
       });
     },
 
-    // ---------------------------------------------------------------- Port Lantern's harbour
+    // ---------------------------------------------------------------- Port-Lanterne's harbour
     lv_harbour(l) {
       counted('harbour', () => {
         // the shore as the terrain draws it (the placements' coastline is the authored one: the ground's waterline can sit
@@ -331,7 +331,7 @@ export function coastModels(ctx) {
           o.addLevel(new THREE.Mesh(g0, bm), 0);
           if (g1) o.addLevel(new THREE.Mesh(g1, bm), 140);
           o.position.set(q.x, SEA, q.z); o.rotation.order = 'YXZ'; o.rotation.y = Math.atan2(-bx, -bz);
-          o.name = 'Port Lantern boat';
+          o.name = 'Port-Lanterne boat';
           own.push(o);
           boats.push({ o, ph: hash(q.x * .13 + q.z * .07) * TAU, s: .7 + .5 * hash(q.x) });
           glows.push({ x: q.x + bx * 2, y: SEA + 6.5, z: q.z + bz * 2, size: 1.2, color: '#ffe6b8' });   // (a masthead light)

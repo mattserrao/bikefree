@@ -28,7 +28,7 @@ import numpy as np
 POLY = [(250, 3750), (1200, 3900), (2300, 4150), (3150, 4650), (3450, 5600), (3700, 6500), (4250, 7250), (4450, 9500),
         (300, 9500), (200, 6000), (110, 4300)]
 FEATHER = 320.0             # (the desert's edge: sand to grass over this)
-# the coast's line (the sea polygon's shore from Port Lantern's north end to the box's edge: world.SEA_POLY)
+# the coast's line (the sea polygon's shore from Port-Lanterne's north end to the box's edge: world.SEA_POLY)
 COAST = [(380, 2620), (330, 2950), (370, 3320), (250, 3700), (110, 4300), (200, 6000), (300, 9500)]
 
 # the places (x, y)
@@ -213,7 +213,7 @@ def dunes(x, y, droad=None, dcoast=None):
     amp = (8 + 12 * _ss(-0.2, 0.6, _fbm(x, y, 1800, 25))) * brk
     dc = coast_d(x, y)
     amp = amp * _ss(260, 460, dc)   # (none between the coast road and the rampart's edge: the sea in view; the rampart is its own)
-    # ([10 Dec look plan 2.5] south of the Montée's junction the erg low and rolling, held back: the sea and Port Lantern
+    # ([10 Dec look plan 2.5] south of the Montée's junction the erg low and rolling, held back: the sea and Port-Lanterne
     #  in view from the coast road, no dune walls either side of it)
     south = _ss(5600, 5150, y)
     amp = amp * (1 - 0.55 * south)

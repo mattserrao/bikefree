@@ -20,7 +20,7 @@ def placements(road, ll, offset_line, LY):
     global CANAL_OFF
     CANAL_OFF = LY.CANAL_OFF
     out = []
-    name, kind, surf, P, spans, s = road('Canal Towpath')
+    name, kind, surf, P, spans, s = road('Chemin de Halage')
     a0, a1 = [(a, b) for a, b, k, n in spans if k == 'bridge'][0]
 
     def near_x(x):
