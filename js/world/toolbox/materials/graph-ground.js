@@ -10,6 +10,7 @@ import { GROUND_LOOK } from './road-look.js';
 import { CANOPY, CANOPY_GLSL } from '../atmosphere/canopy-shade.js';
 import { CLOUD_T, GW_NOISE_GLSL, patch } from './graph-road.js';
 import { LAVA } from '../effects/lava-clock.js';   // ([7 Dec] the volcano's eruption cycle: the lava lake's glow)
+import { patchShader } from '../core/shader-patch.js';   // ([cdb polish] the default look's softer crags)
 /** [test ride 28 Nov] farm-kit.js cropGrow: how well a crop stands here (~0.7–1.15), the 3D rows and the ground alike. */
 const CROP_GROW_GLSL = 'float cropGrow(vec2 p) { return .62 + .5 * (gwN(p * .025 + 1.3) * .7 + gwN(p * .11 + 5.1) * .3); }\n';
 
@@ -42,6 +43,12 @@ const CLIFF_ROCK_GLSL = `
             }
           }
 `;
+// ([cdb polish, 11 Dec] review item 24, "grey rectangular blotches on the hillside above Route de la Brume": the default
+//  look's crags (profile.cliffRock) only on the steeper ground, and ringed by a band of earth and scree, so an outcrop sits in
+//  the slope instead of a grey patch laid on the grass; the photo look keeps its own)
+const CLIFF_ROCK_SOFT_GLSL = patchShader(CLIFF_ROCK_GLSL, 'float bare = smoothstep(.22, .32, stp + (gwN(vGW.xz * .06 + 31.) - .5) * .16);', `float bare = smoothstep(.29, .4, stp + (gwN(vGW.xz * .06 + 31.) - .5) * .16);
+            float scree = smoothstep(.2, .3, stp + (gwN(vGW.xz * .06 + 31.) - .5) * .16) * (1. - bare);
+            diffuseColor.rgb = mix(diffuseColor.rgb, pow(vec3(.44, .39, .31) * (.85 + .3 * gwN(vGW.xz * 2.1)), vec3(2.2)), scree * .45);`, 'replace');
 const SNOW_GLSL = `
         {
           vec2 bxA = smoothstep(uSnowBox.xy, uSnowBox.xy + 400., vGW.xz), bxB = 1. - smoothstep(uSnowBox.zw - 400., uSnowBox.zw, vGW.xz);
@@ -727,7 +734,7 @@ export function groundMaterial(low = false, rural = false, soft = false, desert 
               diffuseColor.rgb = mix(diffuseColor.rgb, can, cF * .96);
             }
           }
-${CLIFF_ROCK_GLSL}` : opts.cliffRock ? CLIFF_ROCK_GLSL : ''}
+${CLIFF_ROCK_GLSL}` : opts.cliffRock ? CLIFF_ROCK_SOFT_GLSL : ''}
         }
         // a hero area's singletrack, worn into the floor (old-growth.js: aTread = its signed distance from the line the
         // tires take, + 50; 0 on every other ground): user, 24 Nov — "Start with the ground material and almost overlay

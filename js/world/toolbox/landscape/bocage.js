@@ -20,8 +20,10 @@ const SEG = 3;   // m: the bank's pieces
 const hash = (n) => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
 const H2 = (a, b) => hash(a * 157.31 + b * 31.7);
 
-const GREENS = ['#3d5a2a', '#46652f', '#355024', '#4f6e34', '#41602c', '#2f4a22'].map((c) => new THREE.Color(c));
-const FLOWER = [['#f1efe6', .5], ['#efe7cf', .25], ['#e3c437', .15], ['#b26aa8', .1]].map(([c, w]) => [new THREE.Color(c), w]);
+// ([cdb polish, 11 Dec] review item 45, "shrubs dark blobs; a flowering shrub white blobs": the masses a lighter, warmer
+//  green; the blossom mostly cream and pink, the pure white rarer)
+const GREENS = ['#4a6a32', '#557638', '#43602e', '#5e7d3c', '#4d6d34', '#3b5a2b'].map((c) => new THREE.Color(c));
+const FLOWER = [['#f1efe6', .2], ['#e8dcc0', .3], ['#e3b8b8', .2], ['#e3c437', .18], ['#b26aa8', .12]].map(([c, w]) => [new THREE.Color(c), w]);
 const STONES = ['#77746d', '#837f76', '#6c6963', '#8b867b', '#666660', '#7d7a70'].map((c) => new THREE.Color(c));
 const _c = new THREE.Color();
 
