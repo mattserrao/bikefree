@@ -172,7 +172,10 @@ export function liftGround(ground, lifts, proj) {
   return ground;
 }
 
-export function roadHash(edges, widths, cell = 32, kerbM = KERB) {
+// ([cdb polish, 11 Dec, bridges review item 1] opts.abutments — Côte des Brumes: under a deck's last metres the abutment's fill
+//  stands (deck − 1.2 m), not the span's 7 m clearance: the cap had dug a ~7 m pit at every deck end, overriding the fill.
+//  Only where the deck is long enough to have a span between its abutments (a short deck keeps its clearance end to end).)
+export function roadHash(edges, widths, cell = 32, kerbM = KERB, opts = {}) {
   const grid = new Map(), wf = typeof widths === 'function' ? widths : (e) => widths[e.kind] || 7;
   for (const e of edges) {
     const half = wf(e) / 2 + (e._walk ? e._walk : 0);   // (a sidewalk: the ground keeps under it too)
@@ -181,10 +184,12 @@ export function roadHash(edges, widths, cell = 32, kerbM = KERB) {
     // (a hero area's singletrack: the coarse ground kept well under it — the area's fine floor, old-growth.js, is drawn
     //  over the cut and meets the trail's tread)
     const kerb = e._cf ? 0.6 : kerbM;
-    const fillAt = (k) => (!deck[k] ? e.ele[k] - kerb : toEnd[k] <= ABUT_M ? e.ele[k] - 1.2 : NaN);
+    let abut = null;
+    if (opts.abutments) { abut = new Uint8Array(e.n + 1); for (const [a, b] of e.bridges || []) { const lim = Math.min(ABUT_M, (b - a) * 5 - 8); for (let k = a + 1; k < b; k++) if (toEnd[k] <= lim) abut[k] = 1; } }
+    const fillAt = (k) => (!deck[k] ? e.ele[k] - kerb : (abut ? abut[k] : toEnd[k] <= ABUT_M) ? e.ele[k] - 1.2 : NaN);
     for (let i = 0; i <= e.n; i++) {
       // the sample and, between samples, the midpoint (10 m samples: a 5 m cut-off would leave notches)
-      const below = (k) => (deck[k] ? CLEAR : kerb);
+      const below = (k) => (deck[k] ? (abut?.[k] ? 1.2 : CLEAR) : kerb);
       const pts = [[e.x[i], e.z[i], e.ele[i] - below(i), fillAt(i)]];
       if (i < e.n) pts.push([(e.x[i] + e.x[i + 1]) / 2, (e.z[i] + e.z[i + 1]) / 2, (e.ele[i] + e.ele[i + 1]) / 2 - Math.max(below(i), below(i + 1)), (fillAt(i) + fillAt(i + 1)) / 2]);
       for (const [x, z, y, f] of pts) {
@@ -410,7 +415,7 @@ export class GraphWorld {
     }
     for (const [key, t] of this.tiles) { const [i, j] = key.split(',').map(Number); t.cx = (i + 0.5) * TILE; t.cz = (j + 0.5) * TILE; t.i = i; t.j = j; }
     this._grainOn = !this.profile.softCover;   // (tools/qc-park.js)
-    this.cut = roadHash(this.G.edges, this.widths, 32, this.profile.edgeFlush ? 0.05 : KERB);   // (NYC: the lawns flush with the paths' edges, no step down)
+    this.cut = roadHash(this.G.edges, this.widths, 32, this.profile.edgeFlush ? 0.05 : KERB, { abutments: !!this.profile.abutments });   // (NYC: the lawns flush with the paths' edges, no step down)
     this.waterY = (this.json.waterLevelM ?? 216.6) + WATER_ABOVE;
     // upper pools (above a dam: the Allegheny above Lock & Dam 2) — their own water level inside their box
     // (a pool may carry its outline — "ring": NYC's park lakes — and then it's water only inside it, drawn by its shape)
@@ -1566,7 +1571,7 @@ export class GraphWorld {
         this.city = c;
         if (this.gfx) c.setGfx(this.gfx);
         this._classify(c);
-        this.cut = roadHash(this.G.edges, this.wOf, 32, this.profile.edgeFlush ? 0.05 : KERB);
+        this.cut = roadHash(this.G.edges, this.wOf, 32, this.profile.edgeFlush ? 0.05 : KERB, { abutments: !!this.profile.abutments });
         this._nodeWidths();
         return c.loadLand().then(() => {
           if (this.disposed) return;

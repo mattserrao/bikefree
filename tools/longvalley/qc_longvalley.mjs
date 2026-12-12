@@ -204,7 +204,17 @@ export function runChecks({ writeRails = false } = {}) {
   const railPath = ROOT + 'tools/longvalley/rails.json';
   if (writeRails) {
     // each run with its line (lat, lon, the road's height) and the way's half width: what the parapet builder needs
-    const out = rails.map((r) => { const e = G.byId.get(r.edge), a = Math.max(0, r.i0 - 2), b = Math.min(e.n, r.i1 + 2);
+    // ([cdb polish, 11 Dec, bridges review items 7, 9] a run that stops short of a deck runs on to the deck's end (the
+    //  gorge bridge's north end had ~10 m with no parapet), and no run's 20 m pad reaches onto a deck (the Sky Bridges'
+    //  timber rail had stood on the model's walkway beside its own railing))
+    const deckEnds = (e) => { const s = [], t = []; for (const [p, q] of e.bridges || []) { s.push(p); t.push(q); } return { s, t }; };
+    const out = rails.map((r) => { const e = G.byId.get(r.edge), { s: starts, t: ends } = deckEnds(e);
+      let i0 = r.i0, i1 = r.i1;
+      for (const p of starts) if (p > i1 && p <= i1 + 3) i1 = p;
+      for (const q of ends) if (q < i0 && q >= i0 - 3) i0 = q;
+      let a = Math.max(0, i0 - 2), b = Math.min(e.n, i1 + 2);
+      for (const q of ends) if (q <= i0 && q > a) a = q;
+      for (const p of starts) if (p >= i1 && p < b) b = p;
       return { ...r, hw: (json.widths[e.kind] || 7) / 2, path: Array.from({ length: b - a + 1 }, (_, k) => [+e.lat[a + k].toFixed(7), +e.lon[a + k].toFixed(7), +e.ele[a + k].toFixed(2)]) }; });
     writeFileSync(railPath, JSON.stringify({ note: 'tools/longvalley/qc_longvalley.mjs --write-rails: the drops beside the ways, each with its parapet (lv_rails, js/world/toolbox/landmarks/longvalley/common.js)', rails: out }) + '\n');
   }

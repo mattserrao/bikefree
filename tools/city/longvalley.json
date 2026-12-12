@@ -403,6 +403,31 @@
     44.33828,
     -3.3644,
     120
+   ],
+   [
+    44.315559,
+    -3.496159,
+    85
+   ],
+   [
+    44.2910344,
+    -3.5081115,
+    400
+   ],
+   [
+    44.2759877,
+    -3.5220004,
+    300
+   ],
+   [
+    44.3727078,
+    -3.4012711,
+    300
+   ],
+   [
+    44.3281798,
+    -3.449668,
+    220
    ]
   ],
   "snow": {
@@ -798,7 +823,21 @@
    "shops": 1,
    "note": "[cdb polish, 11 Dec] review items 29-30: lime-wash with grain, weather and bare stone; shop windows with reflections and goods"
   },
-  "leafInk": 0.6
+  "leafInk": 0.6,
+  "abutments": true,
+  "modelBridgesNote": "[cdb polish, 11 Dec, bridges review 3-5, 8] + the Môle (mole_spur.mjs's own entry, kept in the config now), the Viaduc de Braise, the Tunnel de Lave, the Tunnel des Neiges, the Aqueduc de la Gorge: their models draw the sides; no world slab, parapets or piers",
+  "stoneParapets": {
+   "thick": 0.45,
+   "height": 0.9,
+   "note": "[cdb polish, 11 Dec, bridges review 6-7] box-section stone parapets with coping and end posts on the world-drawn decks (Kerbrume, the Moulin bridges, Route de la Brume, Pont des Gorges, Route de Braise)"
+  },
+  "deepDecks": {
+   "names": [
+    "Route de la Brume"
+   ],
+   "depth": 2,
+   "note": "[cdb polish, 11 Dec, bridges review 7] the gorge bridge: a 2 m deck on tapered piers"
+  }
  },
  "id": "longvalley",
  "name": "Côte des Brumes",
