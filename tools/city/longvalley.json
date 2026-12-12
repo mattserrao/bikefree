@@ -1000,7 +1000,9 @@
   "note": "the lighthouse, Phare des Brumes"
  },
  "effects": {
-  "water": {},
+  "water": {
+   "horizon": 1
+  },
   "shoreline": {},
   "village": {},
   "frontYards": {},

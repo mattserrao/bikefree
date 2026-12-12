@@ -59,6 +59,15 @@ const SNOW_GLSL = `
             diffuseColor.rgb = mix(diffuseColor.rgb, rockC, rock * inb * .85);
             float snow = smoothstep(uSnow.x, uSnow.y, y) * (1. - smoothstep(.3, .85, sl + (gwN(vGW.xz * .09) - .5) * .12));
             vec3 snowC = pow(mix(vec3(.78, .83, .9), vec3(.95, .96, .98), gwN(vGW.xz * .05) * .7 + upN * .3), vec3(2.2));
+            // ([cdb polish, 11 Dec] review item 43, "snow slopes blank white with stretched streaks": the wind's drifts in
+            //  long soft bands, the steeper faces bluer (the sky in the shade), old grey snow in the hollows, and rock ribs
+            //  showing through on the steep ground — the white no longer one sheet that merges with the sky)
+            float wdr = gwN(vec2(dot(vGW.xz, vec2(.8, .6)) * .021, dot(vGW.xz, vec2(-.6, .8)) * .0065) + 9.);
+            snowC *= .88 + .14 * wdr;
+            snowC = mix(snowC, pow(vec3(.66, .74, .86), vec3(2.2)), smoothstep(.12, .5, slope) * .55);
+            snowC = mix(snowC, pow(vec3(.72, .73, .74), vec3(2.2)), smoothstep(.62, .78, gwN(vGW.xz * .011 + 17.)) * .35);
+            float ribs = smoothstep(.56, .64, gwN(vec2(vGW.x * .045, vGW.z * .011) + vGW.y * .012)) * smoothstep(.14, .38, sl);
+            snowC = mix(snowC, rockC * .8, ribs * .75);
             diffuseColor.rgb = mix(diffuseColor.rgb, snowC, snow * inb);
             bfPbrW *= 1. - snow * inb;
           }
@@ -88,10 +97,14 @@ const VOLC_GLSL = `
             vec3 scoria = pow(mix(vec3(.30, .16, .12), vec3(.40, .24, .17), n2), vec3(2.2));
             float cone = 1. - smoothstep(uCone.w * .9, uCone.w * 1.08, rc);
             // the shelf: old basalt and ash, heath kept in the hollows (the land cover's own green, faded) — the older north
-            float heath = smoothstep(.55, .72, gwN(vGW.xz * .012 + 7.)) * (1. - cone) * smoothstep(.97, .8, vr);
+            // ([cdb polish, 11 Dec] review item 41, "a flat disc, plain bare grey-green": more heath in drifts and the old
+            //  basalt's dark flows across the shelf, so the island has a pattern from the causeway)
+            float heath = smoothstep(.45, .66, gwN(vGW.xz * .012 + 7.)) * (1. - cone) * smoothstep(.97, .8, vr);
             vec3 g = mix(basalt, ash, smoothstep(.35, .65, n1));
             g = mix(g, scoria, cone * smoothstep(.55, .8, gwN(vGW.xz * .03 + 11.)) * .7);
             vec3 col = mix(g, diffuseColor.rgb * .8, heath * .75);
+            float flow = smoothstep(.58, .66, gwN(vec2(ang * 3.1 + 2., rc * .0022) + 21.)) * (1. - cone) * smoothstep(.95, .7, vr);
+            col = mix(col, basalt * .8, flow * .7);
             // the beach: black sand, wet and darker at the water
             float beach = smoothstep(.9, .975, vr);
             col = mix(col, pow(vec3(.11, .105, .1) + .04 * n3, vec3(2.2)) * mix(1., .7, smoothstep(.985, 1., vr)), beach);

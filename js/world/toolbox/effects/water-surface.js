@@ -21,6 +21,7 @@ export const waterSurface = {
       // matrix, on (0/1)
       tReflect: { value: null }, uReflectMat: { value: new THREE.Matrix4() }, uReflectOn: { value: 0 },
       uWaterOn: { value: 1 },   // [review 27 Nov] dispose() switches the surface off here (see below)
+      uHorizonK: { value: opts.horizon ?? 0 },   // ([cdb polish, 11 Dec] the far sea's horizon line)
     };
     const R = null;   // [visual rework] no planar reflection: the cube capture (atmosphere/reflect-probe.js) on High, the sky elsewhere
     // [review 27 Nov] The wrapper stays on the material for good: dispose() used to put back the onBeforeCompile and
@@ -75,7 +76,7 @@ if (uSwellOn > .5 && abs(bfWp0.y - uSeaY) < .5) {
     shader.fragmentShader = shader.fragmentShader
       .replace(anchor('#include <common>'), `#include <common>
 varying vec3 bfWaterP;
-uniform float uTime, uRipple, uGlint, uSkyMix;
+uniform float uTime, uRipple, uGlint, uSkyMix, uHorizonK;
 uniform vec3 uSunDir, uSunCol, uSky;
 uniform sampler2D tReflect; uniform mat4 uReflectMat; uniform float uReflectOn, uWaterOn;
 ${SSR_GLSL}
@@ -139,9 +140,12 @@ vec2 bfWave(vec2 p, vec2 d, float k, float a, float c) { return d * (a * k * cos
   }
   diffuseColor.a = mix(diffuseColor.a, 1.0, fres * 0.5);
 }
-#include <opaque_fragment>`);
+#include <opaque_fragment>`)
+      // ([cdb polish, 11 Dec] opts.horizon: the far sea a shade deeper than the haze over it, so a horizon line shows — Côte
+      //  des Brumes' sea and sky had merged, review item 40)
+      .replace(anchor('#include <fog_fragment>'), '#include <fog_fragment>\n  gl_FragColor.rgb *= 1. - uHorizonK * .14 * smoothstep(600., 3500., length(bfWaterP - cameraPosition));');
   };
-  m.customProgramCacheKey = () => `${prevKey}|bf-water-7`;
+  m.customProgramCacheKey = () => `${prevKey}|bf-water-8`;
   m.needsUpdate = true;
 }
 
