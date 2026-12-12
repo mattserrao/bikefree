@@ -483,7 +483,7 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | textures/ktx2/turf-nra.ktx2 | 316 | js/world/graph-city.js, js/world/graph-world.js, js/world/stylized-terrain.js, js/world/toolbox/atmosphere/post.js, js/world/toolbox/landscape/grass-cards.js, js/world/toolbox/landscape/ground-cover.js |
 | textures/nyc-decals.png | 97 | js/world/toolbox/effects/park-road-detail.js |
 | textures/surface-detail.png | 792 | js/world/endless-world.js, js/world/graph-city.js, js/world/graph-world.js, js/world/toolbox/materials/graph-ground.js, js/world/toolbox/materials/graph-road.js, js/world/toolbox/materials/surface-detail.js |
-| models/longvalley/desert-relief.png | 541 | longvalley |
+| models/longvalley/desert-relief.png | 543 | longvalley |
 | models/nyc/skyline.webp | 617 | js/world/graph-world.js, js/world/toolbox/city/bridges.js, js/world/toolbox/city/city.js, js/world/toolbox/landscape/far-terrain.js, js/world/toolbox/landscape/redrock.js, longvalley |
 | models/pacer-atlas.png | 453 | — |
 | models/rider-atlas.png | 508 | — |

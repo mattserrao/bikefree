@@ -1617,7 +1617,7 @@ export class GraphWorld {
             }
             // ([cdb polish, 11 Dec] the Breton kit, review item 31: no tufts against a house's walls or through a sidewalk)
             const bretT = this.profile.kit === 'breton', walkOf = this.walkOf?.bind(this);
-            const offWalk = (x, z) => { if (c.host?.buildingNear?.(x, z, .9)) return true; const r = c.roadNear(x, z, 4); const wk = r && walkOf ? walkOf(r.e) : 0; return !!(r && wk && r.d < r.half + wk + .4); };
+            const offWalk = (x, z) => { if (c.host?.buildingNear?.(x, z, 1.2)) return true;   /* ([cdb polish 2] off the houses' aprons: graph-city t.aprons) */ const r = c.roadNear(x, z, 4); const wk = r && walkOf ? walkOf(r.e) : 0; return !!(r && wk && r.d < r.half + wk + .4); };
             this.groundCover = new GroundCover({ parent: this.scene, material: mat, geometry: this.photo ? tuftGeometry(true) : null, radius: GRASS_REACH[this.qualityKey] ?? GRASS_REACH.balanced, density: 3.2,
               fade: this.qualityKey === 'low' ? null : GRASS_FADE(GRASS_REACH[this.qualityKey] ?? GRASS_REACH.balanced),
               isGrass: desert ? ((o) => (x, z) => desertTuft(c, x, z, GRASS, o))({}) : (x, z) => { const g = GRASS[c.landAt(x, z)] || 0; return g && !c.onRoad(x, z, this.photo ? .85 : 1.2) && !c.waterNear(x, z) && !this.snowedAt(x, z) && !this.volcanicAt(x, z) && !this.desertAt(x, z, 0) && !dressed(x, z) && !(bretT && offWalk(x, z)) ? g : 0; },
@@ -1628,7 +1628,7 @@ export class GraphWorld {
               //  had read as an unmown meadow, 6 Dec)
               const BLADE_H = this.photo ? { 1: 1.05, 8: .7, 11: 1.4 } : { 1: this.rural ? .8 : .5, 8: .65, 11: 1.15 }, bo = { d: 0, h: 1 };   // ([photo look] the reference's long, uncut grass)
               const bret = this.profile.kit === 'breton';   // ([cdb polish, 11 Dec] no lawn blades on the moor's heather)
-              const isG = (x, z) => { const k = c.landAt(x, z), g = GRASS[k] || 0; if (!g || c.onRoad(x, z, this.photo ? .6 : .9) || c.waterNear(x, z) || this.snowedAt(x, z) || this.volcanicAt(x, z) || this.desertAt(x, z, 0) || dressed(x, z) || (bret && this.moorAt(x, z))) return 0; bo.d = g; bo.h = BLADE_H[k] ?? 1; return bo; };
+              const isG = (x, z) => { const k = c.landAt(x, z), g = GRASS[k] || 0; if (!g || c.onRoad(x, z, this.photo ? .6 : .9) || c.waterNear(x, z) || this.snowedAt(x, z) || this.volcanicAt(x, z) || this.desertAt(x, z, 0) || dressed(x, z) || (bret && (this.moorAt(x, z) || c.host?.buildingNear?.(x, z, 1.2)))) return 0;   /* ([cdb polish 2] nor on the houses' aprons) */ bo.d = g; bo.h = BLADE_H[k] ?? 1; return bo; };
               // ([grass triangles, 8 Dec] ?look=photo: the mid-distance blades thinner and lighter — clumps of 3 blades, not 5,
               //  a little wider; the field thinned from 12 m and reaching 48 m, the tufts beyond)
               const bR = this.photo ? Math.min(48, BLADE_REACH[this.qualityKey]) : BLADE_REACH[this.qualityKey];

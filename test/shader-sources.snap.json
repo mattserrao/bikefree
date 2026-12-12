@@ -105,9 +105,9 @@
   "key": "dc8b2bf89db40475"
  },
  "surfaceDetail": {
-  "vs": "5ed3380339abd943",
-  "fs": "511540166a1e5735",
-  "key": "c65488a260155d1d"
+  "vs": "0f2c341be7e8678e",
+  "fs": "f0f5629b9f10a827",
+  "key": "bfc84168400a1b1a"
  },
  "parkPath": {
   "vs": "7b1675644745055e",
@@ -126,8 +126,8 @@
  },
  "masonry": {
   "vs": "3aae41c3e6688354",
-  "fs": "44d7ab0fe508a507",
-  "key": "ff71cfecb1b020e2"
+  "fs": "bc7085b9a90737a0",
+  "key": "b64f30f2a04c806f"
  },
  "roadWorn": {
   "vs": "d3257679d2240f66",
@@ -211,8 +211,8 @@
  },
  "ground+bake": {
   "vs": "236bb4990e5b4065",
-  "fs": "24113232564f3eae",
-  "key": "a19782dbdf29bb93"
+  "fs": "acf95fa9a2608964",
+  "key": "b049820ab6bea7f6"
  },
  "ground+look": {
   "vs": "5ff754b6b4f783e3",
@@ -221,8 +221,8 @@
  },
  "groundVista+bake": {
   "vs": "236bb4990e5b4065",
-  "fs": "dc998c6b3a8f6022",
-  "key": "df7ff6a8f90c6d7c"
+  "fs": "e30b8057dabeb010",
+  "key": "c76a7ca02f1ff770"
  },
  "groundVista+look": {
   "vs": "5ff754b6b4f783e3",
@@ -231,8 +231,8 @@
  },
  "sceneryTree+bake": {
   "vs": "83daf725d4972a10",
-  "fs": "3995dcbc90727bdf",
-  "key": "b77f3146fe217db0"
+  "fs": "422fb1e3c8f799ae",
+  "key": "d1b593bf4e333c9f"
  },
  "sceneryTree+look": {
   "vs": "d3257679d2240f66",
@@ -241,8 +241,8 @@
  },
  "lit+bake": {
   "vs": "83daf725d4972a10",
-  "fs": "3995dcbc90727bdf",
-  "key": "b39b47f2e1628dcc"
+  "fs": "422fb1e3c8f799ae",
+  "key": "51e2aa2b8c2fec1b"
  },
  "lit+look": {
   "vs": "d3257679d2240f66",
@@ -251,8 +251,8 @@
  },
  "tree+bake": {
   "vs": "9e82c414a8948a33",
-  "fs": "2ccf32a6217ecb1a",
-  "key": "bd4ff3871852198b"
+  "fs": "1ec906d0466f696c",
+  "key": "44e66e11f0a81534"
  },
  "tree+look": {
   "vs": "08dd13e33223a994",

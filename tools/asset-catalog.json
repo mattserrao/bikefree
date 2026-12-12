@@ -6264,7 +6264,7 @@
   },
   {
    "file": "models/longvalley/desert-relief.png",
-   "kb": 541,
+   "kb": 543,
    "users": [
     "longvalley"
    ]
@@ -9005,6 +9005,7 @@
     "REACH",
     "CANOPY_LIFT",
     "LEAF_INK",
+    "LEAF_UNDER",
     "CANOPY_TRANS",
     "corridorAlong",
     "TreeEngine",
