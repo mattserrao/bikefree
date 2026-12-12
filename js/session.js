@@ -144,6 +144,7 @@ export class Session extends EventTarget {
     this.altitudeM = FREE_START_ALT;
     this.elevGainM = 0;
     this.movingS = 0;
+    this.rideS = 0;              // [segments fix, 11 Dec] the ride's elapsed time, stops and pauses included (segment times)
     this.running = false;
     this.autoPaused = false;
     this.held = false; this._resumeAfterHold = false;   // [phase 8]
@@ -435,6 +436,9 @@ export class Session extends EventTarget {
     const now = Date.now();
     const dt = TICK_MS / 1000;
     if (this.trainer.demo) this.trainer.pollDemo();
+    // [segments fix, 11 Dec, owner: "count all time"] once the ride has started, every step counts — stopped, auto-paused or
+    // paused — until the summary opens (held: the loading screen's clock hold, before the ride)
+    if (this.movingS > 0 && !this.held && !this.holdResume) this.rideS = (this.rideS || 0) + dt;
     const d = this.trainer.data;
     const fresh = this.trainer.connected && nowPerf - this.trainer.lastDataAt < DATA_STALE_MS;
     this._fresh = fresh;
