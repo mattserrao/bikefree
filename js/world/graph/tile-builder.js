@@ -385,9 +385,10 @@ export class GraphTileBuilder {
     const sm = W.mesh(this.mats.road);
     if (sm) { this.group.add(sm); (t.extraRoad ||= []).push(sm); this.tileBatch?.add(sm); }
     const stm = St !== W ? St.mesh(this.mats.riverWall) : null;   // ([cdb polish 2] the parapets' masonry)
-    // ([cdb polish 2, owner: memory] not batched: the batch keeps a second copy of every tile's arrays on the CPU — its own
-    //  draw a tile instead (a few), its arrays let go once drawn; kept whole for the QC tools, which raycast them)
-    if (stm) { stm.name = 'Bridge stone'; this.group.add(stm); (t.extraRoad ||= []).push(stm); if (this.tileBatch?.on) gpuOnly(stm); }
+    // ([cdb polish 2, owner: memory] batched, as the road sides are — unbatched, the water's reflection drew each tile's again:
+    //  Kerbrume over its 2.5 M triangles — and the tile's own copy let go once the bake has drawn it (the batch keeps its own);
+    //  kept whole for the QC tools, which raycast them)
+    if (stm) { stm.name = 'Bridge stone'; this.group.add(stm); (t.extraRoad ||= []).push(stm); if (this.tileBatch?.add(stm)) gpuOnly(stm); }
   }
 
   /** A tile's ground, its river banks and the dressed places in it, as a job (row by row, a shore at a time). */
