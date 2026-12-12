@@ -205,7 +205,15 @@ export function valleyModels(ctx) {
           if (Math.max(y0, y1) < solid((s0 + s1) / 2) + .2) continue;
           const p = at(St, s0), q = at(St, s1), big = k === n / 2 - 1 || k === n / 2;
           S.color(k % 2 ? '#a39b8a' : '#d2c9b5');
-          for (const [o, sd] of [[-4.9, -1], [18, 1]]) S.beam(P3(p, o + sd * .1, y0 + .6), P3(q, o + sd * .1, y1 + .6), .3, big ? 1.5 : 1.2);
+          // ([cdb polish, 11 Dec, bridges review item 8] each voussoir a wedge in the face's plane — intrados to extrados along
+          //  the arch's radius — not a beam held level, which went to a thin pale sliver up the arch's sides)
+          const D = big ? 1.5 : 1.2, rad = (ss, yy) => { const ux = ss - b.sc, uy = yy - b.cy, ul = Math.hypot(ux, uy) || 1; return [ux / ul, uy / ul]; };
+          const [ua, va] = rad(s0, y0), [ub, vb] = rad(s1, y1);
+          const pa2 = at(St, s0 + ua * D), pb2 = at(St, s1 + ub * D);
+          for (const [o, sd] of [[-4.9, -1], [18, 1]]) {
+            const oo = o + sd * .12, A = P3(p, oo, y0), B = P3(q, oo, y1), C = P3(pb2, oo, y1 + vb * D), E = P3(pa2, oo, y0 + va * D);
+            S.quad(A, B, C, E); S.quad(B, A, E, C);
+          }
         }
         // the piers' cutwaters (both faces): a diamond prism and its cap, up to the springing
         for (const s of [b.s1 + pw / 2]) {

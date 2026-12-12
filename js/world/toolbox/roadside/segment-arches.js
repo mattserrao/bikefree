@@ -115,9 +115,11 @@ function gantryKit(S) {
       // the posts, down to the ground beside the road (or the road's own height where the ground falls away: a deck)
       for (const side of [-1, 1]) {
         const px = c.x + rx * X * side, pz = c.z + rz * X * side;
-        const g = H(px, pz), foot = Math.min(road, Number.isFinite(g) ? g : road) - .3;
-        S.color('#3a414c'); S.box(px, Math.max(foot, road - 3), pz, .9, .35, .9, yaw);   // (a ballast foot)
-        S.color(st.post); S.box(px, Math.max(foot, road - 3), pz, post, top - Math.max(foot, road - 3), post, yaw);
+        // ([cdb polish, 11 Dec, bridges review item 10] over a deck or a drop — the ground more than 1.5 m under the road — the
+        //  leg stands on the deck, not down through it toward the water)
+        const g = H(px, pz), onDeck = Number.isFinite(g) && g < road - 1.5, foot = onDeck ? road - .05 : Math.max(Math.min(road, Number.isFinite(g) ? g : road) - .3, road - 3);
+        S.color('#3a414c'); S.box(px, foot, pz, .9, .35, .9, yaw);   // (a ballast foot)
+        S.color(st.post); S.box(px, foot, pz, post, top - foot, post, yaw);
       }
       S.color('#2b2f36'); S.box(c.x, top - beamH, c.z, 2 * X + post, beamH, beamD, yaw);
       // the banner, both faces, hung under the beam (the front faces the riders coming: −travel)
