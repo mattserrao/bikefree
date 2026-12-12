@@ -2011,6 +2011,12 @@ moderate grades; a slow day cycle. Built on the building-blocks branch.
 - [x] **Granges (owner):** no board siding there — the Côte's oisans and hautes-alpes styles take the Breton set's granite, lime-wash and slate (no chalets, mazots, board storeys, gables or barn ends; config overrides, Alpe d'Huez's presets unchanged)
 - [x] **Canal water (owner: "a flat black rectangle"):** the canal's own slate green-blue (`murk` on its landmark), not the CNY canal's inky black
 - [x] **Falaise:** rebuilt — its ground bump at the cliff's 390 m
+- [x] **22, the Wall's top:** its retaining walls in dry-stone courses (0.4–0.7 m, stones 0.9–2.1 m with broken joints, each its own shade: high.js `lvWall`), not one slab a segment
+- [x] **Canal (owner: "a strip down the middle"):** along the pounds the water at its full width (`headsOnly` on the landmark: the ground search only near its heads) — the towpath's fill had lifted the channel's ground to the water and the banks stood inside it
+- [x] **Field gates (owner: "a wooden gate on the grass by the quay"):** bocage.js placed them before its keep-clear tests — now only where their hedge could stand, never in town or by the water
+- [x] Bridges checked: the lift bridge, Pont du Ciel and the rail tunnel as they were; the stone in night and `?look=photo` stills
+- [ ] the 0.81 m edgeDitch by the Pont de l'Écluse (the towpath's edge, 9 m east of the junction): a bank ramp off the deck's line didn't move it and cost the deck its clearance (qc_longvalley bridgeDeck) — reverted, still open
+- [ ] the Faubourg's aprons and base courses read only up close; the mill's own blank walls (the Schoeller kit) unchanged
 - [ ] Ride it on the Mac (owner)
 
 
