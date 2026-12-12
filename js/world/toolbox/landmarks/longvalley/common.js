@@ -30,8 +30,14 @@ export function commonModels({ S, local, host, L }) {
             // a dry-stone parapet: 0.65 m, a cap of flat stones
             const g = hash(seed++) * .08;
             setTrim(S, 'lichen');   // (the dry-stone parapets: the shared granite, lichened)
-            S.color(new THREE.Color('#8f8a80').offsetHSL(0, 0, g - .04)); S.beam(a.clone().setY(a.y - 0.3), b.clone().setY(b.y - 0.3), 0.45, 1.8);   // (from 1.2 m down the drop to 0.6 m up)
-            S.color('#a7a296'); S.beam(a.clone().setY(a.y + 0.65), b.clone().setY(b.y + 0.65), 0.55, 0.12);
+            // ([cdb polish, 11 Dec] review item 22, "stretched pebble texture": in ~2.4 m lengths — the sheet's stone at its own
+            //  scale on each, each length its own shade, the cap's stones set apart — not one face stretched over 10 m)
+            const nP = Math.max(1, Math.round(len / 2.4));
+            for (let k = 0; k < nP; k++) {
+              const A = a.clone().lerp(b, k / nP), B = a.clone().lerp(b, (k + 1) / nP), gk = hash(seed * 7.3 + k) * .07;
+              S.color(new THREE.Color('#8f8a80').offsetHSL(0, 0, g + gk - .07)); S.beam(A.clone().setY(A.y - 0.3), B.clone().setY(B.y - 0.3), 0.45, 1.8);   // (from 1.2 m down the drop to 0.6 m up)
+              S.color(new THREE.Color('#a7a296').offsetHSL(0, 0, gk - .035)); S.beam(A.clone().lerp(B, .02).setY(A.y + 0.65), B.clone().lerp(A, .02).setY(B.y + 0.65), 0.55, 0.12);
+            }
           }
         }
       }

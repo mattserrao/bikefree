@@ -36,7 +36,7 @@ import { planFrontYard, drawFrontYard } from './toolbox/city/front-yards.js';
 import { FURNITURE, makeFacadeDresser } from './toolbox/city/street-kit.js';
 import { farmBuilding } from './toolbox/city/cny-farms.js';
 import { GraphLife } from './toolbox/city/graph-life.js';
-import { TreeEngine } from './toolbox/vegetation/tree-engine.js';
+import { TreeEngine, LEAF_INK } from './toolbox/vegetation/tree-engine.js';
 import { plantTile } from './toolbox/vegetation/planting.js';   // [blocks]
 import { planHomestead, drawHomestead, drawHomesteadJob, driveStrips, nearDrive } from './toolbox/city/homesteads.js';
 import { skanCrop, cropMaterial, cropCardsJob, bale, roundBale, verge, bay, farmStand, hayWagon } from './toolbox/landscape/farm-kit.js';
@@ -224,6 +224,8 @@ export class GraphCity {
     //  the city preset's .25 — map-profile.js)
     this.carKeep = this.profile.carShare ?? 1;
     // ([zwift-look] a map's near band: its trees within ~nearM m drawn as their grown leaf-cluster models, not cards)
+    // ([cdb polish, 11 Dec] profile.leafInk: the leaf cards' edges inked (review item 44, "white card edges"); 0 on a map without it)
+    LEAF_INK.value = this.profile.leafInk ?? 0;
     this.forest = new TreeEngine({ releaseModels: true, renderer: world.renderer, parent: host.group, quality: world.qualityKey, uTime: this.treeTime, lights: { hemi: world.hemi, sun: world.sun }, kit: this.treeKit, near: (MOBILE ? .6 : 1) * (this.profile.trees?.nearM || 0), scene: world.scene,
       // [tree-depth 3 Dec] a map's opt-ins (CNY first): depth on the cards, more photos round each tree, the blue-noise swap
       // ([Long Valley visual pass, 9 Dec] ?look=photo: profile.photoTrees over profile.trees — the map's photo-look opt-ins)

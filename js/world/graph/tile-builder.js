@@ -69,6 +69,7 @@ export class GraphTileBuilder {
     const vSlope = this.profile.vergeSlope ? new THREE.Color(this.profile.vergeSlope) : null, _vs = new THREE.Color();
     const slopeC = (base, x, z) => (vSlope && base === verge ? _vs.copy(vSlope).lerp(verge, .35 * (((Math.sin(Math.floor(x / 6) * 12.9898 + Math.floor(z / 6) * 78.233) * 43758.5453) % 1 + 1) % 1)) : base);
     const verge = new THREE.Color(this.profile.verge), ashV = new THREE.Color('#3a3634'), moorV = new THREE.Color('#6b6448'), sandV = new THREE.Color('#c8b08a'), snowV = new THREE.Color('#e6ebf1'), mtnV = new THREE.Color(this.profile.snow?.verge || '#7a8150'), gravelC = new THREE.Color('#a59b84'), walkC = new THREE.Color('#b4afa4'), curbC = new THREE.Color('#c3beb3'), walkSide = new THREE.Color('#9d988e');
+    const kerbStone = this.profile.kit === 'breton', kerbTop = new THREE.Color('#a8a397'), walkStone = new THREE.Color('#857f74');   // ([cdb polish] the Breton kit's granite kerbs)
     for (const { e, a, b } of t.pieces) {
       if (due()) yield;
       // (a hero area's singletrack has no ribbon of its own: its path is the area's floor worn through where the tires go
@@ -150,8 +151,17 @@ export class GraphTileBuilder {
           }
           if (walk) {
             W.wall(p0, p1, -0.05, 0.15, curbC, flip);                                                            // the curb's face
+            if (kerbStone) {
+              // ([cdb polish, 11 Dec] profile.kit 'breton', review item 21, "no kerb stone; on Rue Haute a tall blank slab": a
+              //  granite kerb's dressed top, 25 cm, then the sidewalk; its outer face in coursed stone tones, not one grey)
+              W.quad(out(p0, o0, 0, 0.15), out(p1, o1, 0, 0.15), out(p1, o1, .25, 0.15), out(p0, o0, .25, 0.15), kerbTop, !flip);
+              W.quad(out(p0, o0, .25, 0.15), out(p1, o1, .25, 0.15), out(p1, o1, walk, 0.15), out(p0, o0, walk, 0.15), walkC, !flip);
+              W.quad(out(p0, o0, walk, 0.15), out(p1, o1, walk, 0.15), out(p1, o1, walk, -0.35), out(p0, o0, walk, -0.35), kerbTop, flip);
+              W.quad(out(p0, o0, walk, -0.35), out(p1, o1, walk, -0.35), out(p1, o1, walk, -1.4), out(p0, o0, walk, -1.4), walkStone, flip);
+            } else {
             W.quad(out(p0, o0, 0, 0.15), out(p1, o1, 0, 0.15), out(p1, o1, walk, 0.15), out(p0, o0, walk, 0.15), walkC, !flip);   // the sidewalk
             W.quad(out(p0, o0, walk, 0.15), out(p1, o1, walk, 0.15), out(p1, o1, walk, -1.4), out(p0, o0, walk, -1.4), walkSide, flip);
+            }
             continue;
           }
           // a shoulder: a gravel edge on a trail, then the verge sloping down to the ground, then a short face

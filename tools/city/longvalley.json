@@ -797,7 +797,8 @@
    "render": 1,
    "shops": 1,
    "note": "[cdb polish, 11 Dec] review items 29-30: lime-wash with grain, weather and bare stone; shop windows with reflections and goods"
-  }
+  },
+  "leafInk": 0.6
  },
  "id": "longvalley",
  "name": "Côte des Brumes",
