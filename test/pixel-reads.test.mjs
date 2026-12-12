@@ -47,7 +47,7 @@ test('ground: the cover read once under the point, four blend taps, the far blen
   assert.doesNotMatch(g, /float kh = /);
   assert.match(g, /for \(int q = 0; q < 4; q\+\+\)/);
   assert.match(read('js/world/graph-world.js'), /this\.profile\.lean\?\.ground !== false/);
-  assert.match(read('js/world/toolbox/materials/pbr-sets.js'), /if \(bfPbrHex < \.5\) return texture2D\(tex, uv\);/);
+  assert.match(read('js/world/toolbox/materials/pbr-sets.js'), /if \(bfPbrHex < \.5 && bfPbrHexForce < \.5\) return texture2D\(tex, uv\);/);   // ([cdb polish] a material may force the hex tiling: the road's uRoadHex)
 });
 
 test('High/Ultra: two-sample hex tiling, the PBR mean as a uniform, relief in one read, three shadow taps, analytic DFG everywhere', async () => {

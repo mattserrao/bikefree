@@ -373,8 +373,8 @@ export function roadSurfaceMaterial(low = false, ny = false, spill = false, snow
               // ([lean light, 4 Dec] read only where it shows: past 60 m its weight is 0 — the same picture, 7 reads fewer
               //  on every far road pixel)
               float w = det * smoothstep(60., 25., length(vGW - cameraPosition));
+              bfPbrHexForce = uRoadHex;   // ([cdb polish, 11 Dec] Côte des Brumes: hex-tiled on every level — no 3.5 m crack repeat)
               if (w > 0.) {
-                bfPbrHexForce = uRoadHex;
                 PbrSample ps = pbrSurface(uPbrA, uPbrN, vGW.xz / 3.5);
                 vec3 mean = max(uPbrMean.x >= 0. ? uPbrMean : textureLod(uPbrA, vec2(.5), 12.).rgb, vec3(.01));   // ([pixel reads] the set's mean, read back once)
                 c *= mix(vec3(1.), clamp(ps.albedo / mean, .3, 2.5), w * .85) * mix(1., ps.ao, w);
