@@ -30,6 +30,7 @@ const _CAR = new THREE.Vector3();   // (the inclines' cars: tick's scratch)
 export function buildPghLandmarks(host, data) {
   const L = host.landscape, proj = host.D.proj;
   // ([4 Dec, Long Valley's detail pass] its landmarks' builder carries a trim cell and a waterline per vertex (materials/lv-trim.js))
+  const lvMap = (data.landmarks || []).some((l) => /^lv_/.test(l.model));   // [mobile load] (compact S as it fills)
   const lvTrim = !!host.profile?.trims && host.qualityKey !== 'low' && (data.landmarks || []).some((l) => /^lv_/.test(l.model));
   const W = new MeshBuilder({ aBld: 4 }), S = new MeshBuilder(lvTrim ? { aTrim: 2 } : {}), N = new MeshBuilder({ aGlow: 3 }), Wa = new MeshBuilder(), Ca = new MeshBuilder();   // (Wa: water surfaces, in the world's water material; Ca: the canal's)
   if (lvTrim) { S.cur.aTrim = [0, -1000]; host.lvTrimMaterial = host.own(trimMaterial(host.solidMaterial, host.night)); }   // (the boats and the barge take this material too)
@@ -368,6 +369,10 @@ export function buildPghLandmarks(host, data) {
       if (best) for (let t = .06; t <= .88; t += .04) host.addKeepOut(best.x + (c.x - best.x) * t, best.z + (c.z - best.z) * t, 4);
     }
     try { f(l); made++; if (L.qc && !/lawn|reservoir|view|conservatory|nyc_sk|nyc_cover|nyc_museum/.test(l.model) && l.center) { const c = local(l.center[0], l.center[1]); L.qc.views.push({ x: c.x, z: c.z, name: l.label }); if (/bowbridge|gapstow/.test(l.model)) L.qc.bridges.push({ x: c.x, z: c.z, name: l.label, onWay: !!L.qc.onWay?.includes(l.label) }); } } catch (err) { console.warn(`PGH landmark ${l.label}: ${err.message}`); }
+    // [mobile load, 12 Dec] Long Valley's pieces moved to typed arrays as they're built (mesh-builder.js compact): the
+    // whole map's landmarks had been held as plain numbers to the end, ~0.5–0.75 GB at the load's peak (phones closed the
+    // tab). Their trim UVs are projected first (lv-trim.js projectTrimUVs reads the builder's arrays).
+    if (lvMap && S.p.length > 3 * 150000) { if (lvTrim) projectTrimUVs(S); S.compact(); }
   }
 
   ow.finish();   // (the red rock's own meshes, one per landmark)
@@ -461,10 +466,13 @@ export function buildPghLandmarks(host, data) {
   const lods = lvTrim ? (host.geoLods ||= (() => { const g = new GeoLods(); host.disposables.add(g); return g; })()) : null;
   const add = (B, mat, name, lod = false, pack = false) => {
     if (!B.count) return;
-    const g = B.geometry(), parts = g.index && g.index.count > 3000 ? splitGeometryByCell(g, lod ? LV_CELL_M : LANDMARK_CELL_M) : [[null, g]];
-    B.free();   // ([fidelity 2, item 8] the tick's closure keeps this scope alive: its arrays went with it)
+    // ([mobile load, 12 Dec] the build arrays dropped as the geometry is made — before the cells are cut, not after: the
+    //  arrays, the merged geometry and its cells had all been alive at once; [fidelity 2, item 8] the tick's closure
+    //  keeps this scope alive, so the arrays must go either way)
+    const g = B.geometry({ consume: true }), parts = g.index && g.index.count > 3000 ? splitGeometryByCell(g, lod ? LV_CELL_M : LANDMARK_CELL_M, { pack }) : [[null, g]];
     if (parts.length > 1) g.dispose();
-    for (const [key, pg] of parts) { if (pack) packGeometry(pg); const m = new THREE.Mesh(host.own(pg), mat);   // ([10 Dec, memory review] the merged scenery's normals and colours in bytes)
+    for (const [key, pg] of parts) { if (pack && !key) packGeometry(pg);   // (a cell was packed as it was cut)
+      const m = new THREE.Mesh(host.own(pg), mat);   // ([10 Dec, memory review] the merged scenery's normals and colours in bytes)
       m.name = key ? `${name} ${key}` : name; host.group.add(m); if (lod && lods) lods.add(m); }
   };
   add(W, host.buildingMaterial, 'PGH landmark towers');

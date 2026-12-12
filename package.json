@@ -46,6 +46,7 @@
     "verify:views": "node tools/verify_views.mjs",
     "longvalley:emptiness": "python3 tools/longvalley/qc_emptiness.py",
     "qc:emptiness": "python3 tools/qc_emptiness.py",
+    "check:phone": "node tools/phone_memory_check.mjs",
     "check:segments": "node tools/segments_app_check.mjs",
     "check:race": "node tools/race_app_check.mjs",
     "qc:surfaces": "python3 tools/qc_surfaces.py",
@@ -67,5 +68,5 @@
     "us-atlas": "^3.0.1",
     "world-atlas": "^2.0.2"
   },
-  "version": "0.24.1"
+  "version": "0.24.2"
 }
