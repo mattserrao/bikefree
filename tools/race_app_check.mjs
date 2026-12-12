@@ -36,7 +36,8 @@ await page.click('#demoBtn');
 await page.click('#startBtn');
 await page.waitForFunction(() => window.bikefree?.race && document.getElementById('loadScreen').hidden, null, { polling: 500 });
 const fails = [];
-const setup = await page.evaluate(() => { const r = window.bikefree.race; return { riders: r.riders.length, mode: r.mode, teams: r.field.teams.length, startLineM: r.startLineM, finishM: r.finishM, phase: r.phase }; });
+// (the rider held at the grid while the frame is measured: the field stays round the start, the race not yet on)
+const setup = await page.evaluate(() => { window.bikefree.session.demoSpeedMps = 0; const r = window.bikefree.race; return { riders: r.riders.length, mode: r.mode, teams: r.field.teams.length, startLineM: r.startLineM, finishM: r.finishM, phase: r.phase }; });
 console.log('race:', JSON.stringify(setup));
 if (setup.riders !== size) fails.push(`${setup.riders} riders, not ${size}`);
 
@@ -46,7 +47,7 @@ if (frame) {
   cost = await page.evaluate(async () => {
     const w = window.bikefree.world, sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     const measure = () => { const r = w.renderer; r.info.autoReset = false; r.info.reset(); r.shadowMap.needsUpdate = true; w._draw(); return { calls: r.info.render.calls, triangles: r.info.render.triangles, programs: r.info.programs?.length ?? 0 }; };
-    for (let k = 0; k < 120 && !(w.raceRiders?.pool.length >= 5); k++) await sleep(250);   // (the pool's full models loaded: Balanced has 5)
+    for (let k = 0; k < 120 && !(w.raceRiders?.pool.length >= 3); k++) await sleep(250);   // (the pool's full models loaded: Balanced has 3)
     await sleep(1500);
     const withField = measure(), stats = w.raceRiders?.stats;
     const src = w.raceSource; w.setRaceSource(() => null); await sleep(1200);
@@ -56,7 +57,7 @@ if (frame) {
   });
   console.log('frame:', JSON.stringify(cost));
   const add = { calls: cost.withField.calls - cost.without.calls, triangles: cost.withField.triangles - cost.without.triangles };
-  console.log(`the field's cost: +${add.calls} calls, +${(add.triangles / 1e6).toFixed(2)} M triangles (with it ${cost.withField.calls} calls, ${(cost.withField.triangles / 1e6).toFixed(2)} M; budget ${budget.calls} / ${(budget.triangles / 1e6).toFixed(2)} M)`);
+  console.log(`the field's cost against a normal ride there (the road's own riders): +${add.calls} calls, +${(add.triangles / 1e6).toFixed(2)} M triangles (with it ${cost.withField.calls} calls, ${(cost.withField.triangles / 1e6).toFixed(2)} M; budget ${budget.calls} / ${(budget.triangles / 1e6).toFixed(2)} M)`);
   if (cost.withField.calls > budget.calls) fails.push(`calls ${cost.withField.calls} > ${budget.calls}`);
   if (cost.withField.triangles > budget.triangles) fails.push(`triangles ${cost.withField.triangles} > ${budget.triangles}`);
 }
@@ -67,10 +68,10 @@ const out = await page.evaluate(async () => {
   const { session, race } = window.bikefree, sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const { overlapping } = await import('/js/race/lanes.js');
   const log = { neutral: race.phase === 'neutral', overlaps: 0, hud: '', drafted: 0, maxDraft: 0, cue: false };
-  session.demoSpeedMps = 9;
+  race.finishM = race.startLineM + 1000;   // (a 1 km race)
+  session.demoSpeedMps = 11;
   for (let k = 0; k < 400 && race.phase === 'neutral'; k++) await sleep(100);
   log.started = race.phase === 'race';
-  race.finishM = race.user.s + 900;
   for (let k = 0; k < 2400 && race.user.finishT == null; k++) {
     await sleep(50);
     if (overlapping(race.riders).length) log.overlaps++;
@@ -80,6 +81,8 @@ const out = await page.evaluate(async () => {
     if (!log.hud && !document.getElementById('hRace').hidden && /\d+ \/ \d+/.test(document.getElementById('hRace').textContent)) log.hud = document.getElementById('hRace').textContent.replace(/\s+/g, ' ').trim().slice(0, 120);
   }
   log.finished = race.user.finishT != null;
+  const res = race.result();
+  log.times = { you: race.user.finishT, place: res.place, winner: res.rows[0].time, last: res.rows.at(-1).time, kmh: +(3.6 * 1000 / res.rows[0].time).toFixed(1) };
   session.demoSpeedMps = 0;
   const { openSummary } = await import('/js/app/summary.js');
   openSummary('Race check');

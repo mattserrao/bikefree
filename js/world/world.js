@@ -17,7 +17,7 @@ import { Look, LOOKS } from './toolbox/atmosphere/look.js';
 import { StylizedTerrain, SCENERY_QUALITY } from './stylized-terrain.js';
 import { lockedChase, riderPose, routePoint, ROAD_WIDTH, CHASE, CHASE_CLOSE, CAMERAS, DEFAULT_CAMERA, PACER_LANE, leanAlong, stepLean } from './pose.js';
 import { loadRider } from './rider.js';
-import { RaceRiders, RACE_NEAR } from './toolbox/life/race-riders.js';   // [features, 12 Dec] a race's field
+import { RaceRiders, RACE_NEAR, RACE_SHADOWS } from './toolbox/life/race-riders.js';   // [features, 12 Dec] a race's field
 import { PerfMonitor } from './perf.js';
 import { HAZE, AERIAL, AERIAL_COLOR, installHaze } from './toolbox/atmosphere/haze.js';
 import { vistaConfig } from './toolbox/atmosphere/vista.js';
@@ -560,7 +560,7 @@ export class World {
     const field = this.raceSource?.() || null;
     if (!field?.length) { if (this.raceRiders) { this.raceRiders.dispose(); this.raceRiders = null; } return; }
     if (this.raceRiders && this.raceRiders.capacity < field.length) { this.raceRiders.dispose(); this.raceRiders = null; }
-    this.raceRiders ||= new RaceRiders(this, { capacity: field.length, near: RACE_NEAR[this.qualityKey] ?? 5, loadRider });
+    this.raceRiders ||= new RaceRiders(this, { capacity: field.length, near: RACE_NEAR[this.qualityKey] ?? 3, shadows: !!RACE_SHADOWS[this.qualityKey], loadRider });
     const R = this.route, total = R.total;
     if (this.path) { this.raceRiders.tick(dt, field, (p, lane, out) => this._placePath(p, lane, out), (c, t, v, h) => this._followPath(c, t, v, h)); return; }
     // (the route's own line: as the pacer, wrapped round a loop)

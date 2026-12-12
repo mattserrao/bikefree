@@ -26,7 +26,7 @@ import { cyclists } from './toolbox/life/population.js';   // [27 Nov] half the 
 import { RoadLife } from './toolbox/life/road-life.js';
 import { ParkLife } from './toolbox/life/park-life.js';   // [nyc-alive] the park's life round the drive (profile.parkLife)   // [nyc-detail] runners and pedicabs on Central Park's drives (profile.roadLife)
 import { RoadRiders } from './toolbox/life/road-riders.js';   // [gap 15] other riders on the road
-import { RaceRiders, RACE_NEAR } from './toolbox/life/race-riders.js';   // [features, 12 Dec] a race's field
+import { RaceRiders, RACE_NEAR, RACE_SHADOWS } from './toolbox/life/race-riders.js';   // [features, 12 Dec] a race's field
 import { RoadsideCommerce } from './toolbox/city/roadside-commerce.js';   // [business pass] gas stations, fast food, strip malls
 import { FarTerrain } from './toolbox/landscape/far-terrain.js';   // [evidence 27 Nov] the land beyond the ground, out to ~45 km
 import { makeSkyDome } from './toolbox/atmosphere/sky-dome.js';
@@ -659,7 +659,7 @@ export class GraphWorld {
     if (!field?.length) { if (this.raceRiders) { this.raceRiders.dispose(); this.raceRiders = null; } return; }
     if (this.raceRiders && this.raceRiders.capacity < field.length) { this.raceRiders.dispose(); this.raceRiders = null; }
     if (!this.raceRiders) {
-      this.raceRiders = new RaceRiders(this, { capacity: field.length, near: RACE_NEAR[this.qualityKey] ?? 5, loadRider });
+      this.raceRiders = new RaceRiders(this, { capacity: field.length, near: RACE_NEAR[this.qualityKey] ?? 3, shadows: !!RACE_SHADOWS[this.qualityKey], loadRider });
       this.roadRiders?.dispose(); this.roadRiders = null;
     }
     const follow = (cur, target, speed, t) => { const x = cur + speed * t, err = target - x; return Math.max(0, Math.abs(err) > 60 ? target : x + err * Math.min(1, t * 1.5)); };

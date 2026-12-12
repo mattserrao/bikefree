@@ -84,6 +84,7 @@ export function prepareRace() {
   R = { key, route: r, startM, setup, finishedNoted: false, toastAt: 0 };
   session.turnsLocked = !!r.netRide;
   session.draft = 0;
+  toast(`Race: ${field.size} riders · ${field.mode === 'teams' ? `${field.teams.length} teams` : 'free-for-all'} · ${DIFFICULTY[field.difficulty].label}${r.netRide ? ' · the course follows the route (no turns)' : ''}`);
   log('app', `Race: ${field.size} riders, ${field.mode === 'teams' ? `${field.teams.length} teams` : 'free-for-all'}, ${DIFFICULTY[field.difficulty].label} (bots average ${Math.round(field.avgW)} W), ${fmtDist(finishM, 1)} ${distUnit()}`, 'ok');
 }
 

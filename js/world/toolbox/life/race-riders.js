@@ -4,7 +4,7 @@
 // on the climbs, its kit turned to the rider's colours in the shader — a small pool, reassigned as the field moves), every
 // other one as the figures kit's cyclist in one instanced draw (people.js Crowd: its own near / far LOD), culled off screen.
 //
-//   const R = new RaceRiders(world, { capacity, near, loadRider })   world: { scene, camera, log?, disposed? }; loadRider:
+//   const R = new RaceRiders(world, { capacity, near, shadows, loadRider })   world: { scene, camera, log?, disposed? }; loadRider:
 //     the app's rider model loader (js/world/rider.js, passed in: the toolbox imports nothing from the app's world)
 //   R.tick(dt, riders, place, follow)
 //     riders: [{ id, pos (route / path metre), x (m across, + right of the rider's own line), speed, cadence, grade, power, ftp, hue, light }]
@@ -17,25 +17,28 @@ import { ROAD_WIDTH } from '../core/road-frame.js';
 
 const RIDER_LANE_FRAC = 0.22;   // the rider's own line (× road width right of the centre: graph-world.js / world.js RIDER_LANE)
 
-/** Full rider models for the nearest riders, by quality (the rest are the instanced figure). */
-export const RACE_NEAR = { low: 2, balanced: 5, high: 6, ultra: 8 };
+/** Full rider models for the nearest riders, by quality (the rest are the instanced figure); live shadows from High up
+ *  (Light and Balanced: the models' soft contact shadow only — the budget check, tools/race_app_check.mjs). */
+export const RACE_NEAR = { low: 1, balanced: 3, high: 5, ultra: 8 };
+export const RACE_SHADOWS = { low: false, balanced: false, high: true, ultra: true };
 const NEAR_M = 45, HYST = 6;   // full model within this of the camera (with hysteresis: no flicker at the edge)
 const _o = { pos: new THREE.Vector3(), fwd: new THREE.Vector3(), flat: new THREE.Vector3() };
 const _f = new THREE.Vector3();
 
 export class RaceRiders {
-  constructor(world, { capacity = 40, near = 5, seed = 11, loadRider = null } = {}) {
+  constructor(world, { capacity = 40, near = 3, shadows = false, seed = 11, loadRider = null } = {}) {
     this.world = world; this.capacity = capacity; this.disposed = false;
     let s = seed;
     this.rand = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
     this.uTime = { value: 0 };
-    this.far = new Crowd(world.scene, { uTime: this.uTime, name: 'Race riders (far)', kind: 'cyclist', capacity, nearM: 60 });
+    this.far = new Crowd(world.scene, { uTime: this.uTime, name: 'Race riders (far)', kind: 'cyclist', capacity, nearM: 60, shadows });
     this.pool = [];          // [{ model, id }] the full models
     this.state = new Map();  // rider id → { ps, crank, phase, look, pos, fwd, sf, near }
     for (let i = 0; i < (loadRider ? near : 0); i++) {
       loadRider({ kitHue: 0, kitLight: 1 }).then((m) => {
         if (this.disposed) { m.dispose(); return; }
         m.group.name = `Race rider ${i + 1}`; m.group.visible = false; world.scene.add(m.group);
+        if (!shadows) m.mesh.castShadow = false;   // (its contact shadow stays: rider.js makeShadow)
         this.pool.push({ model: m, id: null });
       }).catch((err) => world.log?.('3d', `Race rider model: ${err.message}`, 'debug'));
     }
