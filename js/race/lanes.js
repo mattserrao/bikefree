@@ -56,17 +56,17 @@ export function maxS(me, riders, want) {
 }
 
 /**
- * Is the corridor from me.x to lane `k` clear: no rider with x between (± WIDTH_M) within `aheadM` ahead or `behindM`
- * behind? (A lane change starts only into a clear corridor.)
+ * Is the way to lane `k` clear: nobody in the target lane (± WIDTH_M) from `behindM` behind to `aheadM` ahead, and nobody
+ * alongside (within a bike's length and a bit) in the strip swept on the way over? (A lane change starts only when it is.)
  */
 export function corridorClear(me, riders, k, { aheadM = BIKE_M + 1.2, behindM = BIKE_M + 0.8 } = {}) {
   if (k < LANE_MIN || k > LANE_MAX) return false;
-  const x0 = Math.min(me.x, laneX(k)) - WIDTH_M, x1 = Math.max(me.x, laneX(k)) + WIDTH_M;
+  const tx = laneX(k), x0 = Math.min(me.x, tx) - WIDTH_M, x1 = Math.max(me.x, tx) + WIDTH_M;
   for (const o of riders) {
     if (o === me) continue;
     const ds = o.s - me.s;
-    if (ds > aheadM || ds < -behindM) continue;
-    if (o.x > x0 + EPS && o.x < x1 - EPS) return false;
+    if (Math.abs(o.x - tx) < WIDTH_M - EPS && ds <= aheadM && ds >= -behindM) return false;    // the lane itself
+    if (Math.abs(ds) < BIKE_M + 0.3 && o.x > x0 + EPS && o.x < x1 - EPS && o.x !== me.x) return false;   // alongside, on the way over
   }
   return true;
 }
