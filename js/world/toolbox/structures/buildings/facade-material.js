@@ -171,8 +171,11 @@ const GLSL_FRAG = /* glsl */`
   // [pass 3] lit windows at night (opt-in: BK_NIGHT, a map's profile.trims): the window's glow, written by bkWindows, added after the emissive map
   #ifdef BK_NIGHT
   uniform float uBkNight; vec3 bkGlow = vec3(0.);
-  uniform float uBkRenderK, uBkShopK;
   #endif
+  // [legacy restore, 12 Dec] declared for every map, not only inside BK_NIGHT (cdb polish, a7383cbd, had them there): on a
+  //  map without lit windows (PGH, CNY, SKAN, NYC, Out West, Osnabrück…) the facade shader failed to compile —
+  //  "'uBkRenderK' : undeclared identifier" — and three.js skipped every building drawn with it ("whole towns empty")
+  uniform float uBkRenderK, uBkShopK;
   vec3 bkGlass(vec2 q, vec2 hw, float h, float px) {
     vec3 g = bkLin(vec3(.2, .25, .3));
     float streak = smoothstep(.15, .5, fract((q.x + q.y * .7) * .6 + h * 3.)) * (1. - smoothstep(.5, .85, fract((q.x + q.y * .7) * .6 + h * 3.)));

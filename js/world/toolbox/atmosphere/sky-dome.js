@@ -90,6 +90,10 @@ export function makeSkyDome({ radius = 8000, order = -1000 } = {}) {
         vDir = normalize(position);
         vec4 p = projectionMatrix * modelViewMatrix * vec4(position, 1.);
         gl_Position = p.xyww;   // (on the far plane: behind everything)
+        // [legacy restore, 12 Dec] a reversed depth buffer's far plane is 0 (toolbox/effects/sky.js: the same fix)
+        #ifdef USE_REVERSED_DEPTH_BUFFER
+        gl_Position.z = 0.;
+        #endif
       }`,
     fragmentShader: /* glsl */`
       uniform vec3 uZenith, uHorizon, uSunCol, uSunDir; uniform float uTime, uCloud, uNight;

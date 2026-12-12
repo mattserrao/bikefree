@@ -12,6 +12,12 @@ const VERT = /* glsl */`
     vDir = normalize(position);
     vec4 p = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
     gl_Position = p.xyww;   // (on the far plane: behind everything)
+    // [legacy restore, 12 Dec] the far plane is depth 0 with a reversed depth buffer (the route scenes' renderer where
+    //  EXT_clip_control exists: world.js): at w/w = 1 the dome sat on the NEAR plane and, drawn after the solid scene
+    //  since perf pass 2 (renderOrder 1.5), passed the depth test over every pixel — Going-to-the-Sun "bright white"
+    #ifdef USE_REVERSED_DEPTH_BUFFER
+    gl_Position.z = 0.;
+    #endif
   }`;
 const FRAG = /* glsl */`
   uniform vec3 uZenith, uHorizon, uSunCol, uSunDir;
