@@ -9,6 +9,7 @@ import { ftpRun } from './hud.js';
 import { riderName, statFacts, renderProfile, useActiveProfile } from './profiles-ui.js';
 import { rideFinished } from './bug-finder.js';
 import { segmentSummaryHtml, segmentsRideEnded, settleUnfinishedRides } from './segments-ui.js';
+import { MAP_PICTURES, ridePositions, rideOnPicture, drawRideLine } from '../ride-map.js';
 
 // ---------- Ride summary / finishing ----------
 function statCells(sum) {
@@ -76,6 +77,7 @@ function openSummary(title) {
   $('sumSegs').innerHTML = segmentSummaryHtml();   // (the ride's timed segments: js/app/segments-ui.js)
   $('sumSegs').hidden = !$('sumSegs').innerHTML;
   renderFtpResult();
+  renderRideMap(snap).catch(() => {});
   const dlg = $('summary');
   dlg.returnValue = '';
   dlg.onclose = async () => {
@@ -113,6 +115,39 @@ function openSummary(title) {
     showSetup();
   };
   dlg.showModal();
+}
+
+// [cdb polish, 11 Dec] the ride's line on the map's painted picture (js/ride-map.js), offered as a download in the
+// summary when the ride rode a map that has one (Côte des Brumes)
+const pictures = new Map();
+function mapPicture(id) {
+  if (!pictures.has(id)) pictures.set(id, fetch(`routes/places/${id}-map.json`).then((r) => (r.ok ? r.json() : null)).then((j) => new Promise((ok) => {
+    if (!j?.box) { ok(null); return; }
+    const img = new Image(); img.onload = () => ok({ img, box: j.box }); img.onerror = () => ok(null); img.src = j.image;
+  })).catch(() => null));
+  return pictures.get(id);
+}
+async function renderRideMap(snap) {
+  const box = $('sumMap'); box.hidden = true; box.innerHTML = '';
+  const pts = ridePositions(snap);
+  if (pts.length < 2 || typeof document === 'undefined') return;
+  for (const id of MAP_PICTURES) {
+    const pic = await mapPicture(id);
+    if (!pic || !rideOnPicture(pts, pic.box) || !$('summary').open) continue;
+    const c = document.createElement('canvas'), W = c.width = pic.img.naturalWidth, H = c.height = pic.img.naturalHeight, ctx = c.getContext('2d');
+    if (!ctx) return;
+    ctx.drawImage(pic.img, 0, 0, W, H);
+    drawRideLine(ctx, pts, pic.box, W, H, `${snap.name} · ${fmtDist(snap.summary.distanceM)} ${distUnit()} · ${fmtTime(snap.summary.timerS)}`);
+    c.toBlob((blob) => {
+      if (!blob) return;
+      const url = URL.createObjectURL(blob), name = fitFilename(snap).replace(/\.fit$/i, '-map.jpg');
+      box.innerHTML = `<div class="row"><b>Your ride on the map</b><span class="muted small">a picture to share with the .fit</span><button type="button" id="sumMapDl">Download picture</button></div><img src="${url}" alt="The ride's line on the map">`;
+      box.hidden = false;
+      const dl = () => { const a = document.createElement('a'); a.href = url; a.download = name; document.body.append(a); a.click(); a.remove(); log('app', `Downloaded ${name}`, 'ok'); };
+      $('sumMapDl').addEventListener('click', dl); box.querySelector('img').addEventListener('click', dl);
+    }, 'image/jpeg', 0.9);
+    return;
+  }
 }
 
 function downloadFit(r) {
