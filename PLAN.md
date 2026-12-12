@@ -2015,8 +2015,8 @@ moderate grades; a slow day cycle. Built on the building-blocks branch.
 - [x] **Canal (owner: "a strip down the middle"):** along the pounds the water at its full width (`headsOnly` on the landmark: the ground search only near its heads) — the towpath's fill had lifted the channel's ground to the water and the banks stood inside it
 - [x] **Field gates (owner: "a wooden gate on the grass by the quay"):** bocage.js placed them before its keep-clear tests — now only where their hedge could stand, never in town or by the water
 - [x] Bridges checked: the lift bridge, Pont du Ciel and the rail tunnel as they were; the stone in night and `?look=photo` stills
-- [ ] the 0.81 m edgeDitch by the Pont de l'Écluse (the towpath's edge, 9 m east of the junction): a bank ramp off the deck's line didn't move it and cost the deck its clearance (qc_longvalley bridgeDeck) — reverted, still open
-- [ ] the Faubourg's aprons and base courses read only up close; the mill's own blank walls (the Schoeller kit) unchanged
+- Known, left as is (owner, 12 Dec): the 0.81 m edgeDitch by the Pont de l'Écluse (the towpath's edge, 9 m east of the junction; a bank ramp didn't move it and cost the deck its clearance — reverted); the Faubourg's aprons and base courses, which read only up close; the mill's own blank walls (the Schoeller kit). The side material's detail in each face's plane stays map-wide
+- Checks: npm test 754/754; qc_longvalley 0 fail; segments OK; emptiness OK; map QC (Balanced, --gpu) at 15 sites — floating, edgeLip, riderClip, cameraClip, glErrors, shaderErrors, overBudget 0 (the Écluse's known edgeDitch 1); at most 365 calls, 2.44 M triangles. Heap (same sites, main → branch): harbour 713 → 754, Kerbrume 735 → 783, Route de la Brume 736 → 797, Écluse 729 → 780, lift bridge 767 → 789 MB; after a forced GC at the harbour 642 → 665 MB (no single new allocation over ~1 MB)
 - [ ] Ride it on the Mac (owner)
 
 
