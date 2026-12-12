@@ -12,7 +12,7 @@ import {
 import { pausedByUser, renderStart } from './route-options.js';
 import { pacer, stepPacer, pacerGap, fmtGap } from './pacer-ui.js';
 import { onRideScreen, loadRun, holdForWorld, renderMinimap, world } from './ride-screen.js';
-import { segmentBands } from './segments-ui.js';   // ([menu review] the timed segments on the ride's profile)
+import { segmentBands, segmentOnArm } from './segments-ui.js';   // ([menu review] the timed segments on the ride's profile)
 
 // ---------- Ride HUD ----------
 const ZONES = [[0, 0.55, 'Z1'], [0.55, 0.76, 'Z2'], [0.76, 0.9, 'Z3'], [0.9, 1.05, 'Z4'], [1.05, 1.19, 'Z5'], [1.19, 99, 'Z6']];
@@ -225,9 +225,14 @@ function renderTurnPrompt(force = false) {
   box.hidden = false;
   box.classList.toggle('locked', up.locked);
   const sel = up.options[up.selected];
+  // ([segments fix] a way on that leads onto a timed segment says so: its kind on the option, its name under the choice)
+  const segOf = (o) => (o.back ? null : segmentOnArm(net.net?.id ?? net.id, o.t));
+  const segTag = (o) => { const x = segOf(o); return x ? `<span class="turn-seg">${x.def.kind === 'climb' ? 'KOM' : 'SPRINT'}</span>` : ''; };
+  const selSeg = segOf(sel);
+  const segLine = selSeg ? `<div class="turn-sel"><span class="kom-kind ${selSeg.def.kind}">${selSeg.def.kind === 'climb' ? 'KOM' : 'Sprint'}</span>${escapeHtml(selSeg.def.name)}${selSeg.inM > 50 ? ` · in ${fmtLen(selSeg.inM)}` : ''}</div>` : '';
   box.innerHTML = `<div class="turn-head"><b>${escapeHtml(up.node.name)}</b><span>${up.distTo > 5 ? `in ${Math.round(imperial() ? up.distTo * 3.28084 / 10 : up.distTo / 5) * (imperial() ? 10 : 5)} ${imperial() ? 'ft' : 'm'}` : 'now'}</span></div>
-    <div class="turn-opts">${up.options.map((o, j) => `<div class="turn-opt ${j === up.selected ? 'on' : ''} ${o.back ? 'back' : ''}"><i>${o.glyph}</i><b>${o.label}</b></div>`).join('')}</div>
-    <div class="turn-sel">${up.onPlan ? '<em>Plan</em> ' : ''}${escapeHtml(sel.toward.charAt(0).toUpperCase() + sel.toward.slice(1))} · ${fmtLen(sel.lengthM)} · ${fmtElev(sel.climbM).toLocaleString()} ${elevUnit()} up</div>
+    <div class="turn-opts">${up.options.map((o, j) => `<div class="turn-opt ${j === up.selected ? 'on' : ''} ${o.back ? 'back' : ''}"><i>${o.glyph}</i><b>${o.label}</b>${segTag(o)}</div>`).join('')}</div>
+    <div class="turn-sel">${up.onPlan ? '<em>Plan</em> ' : ''}${escapeHtml(sel.toward.charAt(0).toUpperCase() + sel.toward.slice(1))} · ${fmtLen(sel.lengthM)} · ${fmtElev(sel.climbM).toLocaleString()} ${elevUnit()} up</div>${segLine}
     <div class="turn-hint">${up.locked ? 'Locked in' : '◀ ▶ on the handlebars · <kbd>A</kbd> <kbd>D</kbd>'}</div>`;
 }
 

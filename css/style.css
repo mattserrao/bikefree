@@ -981,3 +981,18 @@ canvas.pm-trace { width: 100%; aspect-ratio: 16 / 10; display: block; border-rad
 /* [map picture] each route's small crop of the map, at the row's start */
 .cr-thumb { width: 64px; height: 40px; flex: none; border-radius: 7px; margin: -4px 10px -4px -4px; background: #9fd062; }
 .city-row-btn:has(.cr-thumb) .cr-name { margin-right: auto; }
+
+/* [segments fix, 11 Dec] the GO flash, the last-100 m countdown, a result kept under the next banner, the screen reader's line */
+.kom-go { font-size: 26px; font-weight: 900; letter-spacing: 3px; line-height: 1; color: var(--accent-ink); }
+.kom-banner.go { animation: kom-go-flash .9s ease-out 1; border-color: var(--accent-line); }
+@keyframes kom-go-flash { 0% { box-shadow: 0 0 0 0 var(--accent-line), 0 0 0 999px rgba(255,255,255,.0) inset; transform: scale(1.08); } 30% { box-shadow: 0 0 0 10px transparent, 0 0 0 999px rgba(255,255,255,.18) inset; } 100% { box-shadow: 0 0 0 0 transparent; transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .kom-banner.go { animation: none; } }
+.kom-count { font-size: 26px; font-weight: 800; line-height: 1.05; font-variant-numeric: tabular-nums; }
+.kom-banner.near { opacity: 1; }
+.kom-prev { font-size: 11.5px; color: var(--muted); border-top: 1px solid var(--hud-div); padding-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kom-prev b { font-variant-numeric: tabular-nums; color: var(--ink, inherit); }
+.kom-prev small.ahead { color: var(--accent-ink); } .kom-prev small.behind { color: var(--attn-ink); }
+.sum-segs tr.muted td { color: var(--muted); }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.turn-opt .turn-seg { display: block; font-size: 10px; font-weight: 800; letter-spacing: .5px; margin-top: 2px; }
+.turn-sel .kom-kind { margin-right: 4px; }

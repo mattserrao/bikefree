@@ -11,7 +11,7 @@
 // climb's km marker shows a message (js/markers.js; Settings › Climb marker messages).
 // (Part of the app: js/app.js imports every module in js/app/.)
 import { routeAt } from '../gpx.js';
-import { SegmentTracker, segmentLabel, liveGap, fmtSegTime, fmtGap, segmentMapOf, segmentsOnLine, timeAt } from '../segments.js';
+import { SegmentTracker, segmentLabel, liveGap, fmtSegTime, fmtGap, segmentMapOf, segmentsOnLine, segmentOnTraversal, timeAt } from '../segments.js';
 import { AchievementTracker } from '../achievements.js';
 import { dataStore, createRideJournal } from '../data/index.js';
 import { collectClimbMarkers, MarkerTracker, markerMessage } from '../markers.js';
@@ -31,7 +31,8 @@ export function segmentMaps() {
     .catch(() => null).then((list) => { if (!list) mapsIndex = null; return list; });   // (a failed load is tried again next time)
   return mapsIndex;
 }
-const RESULT_S = 10;           // the finish's result stays up this long
+const RESULT_S = 10;           // the finish's result stays up this long (under the next segment's banner if one starts)
+const COUNT_M = 100;           // [segments fix, owner: "countdown in the last 100 m"] the "starts in" banner counts down from here
 const SAVE_EVERY_MS = 20000;   // the achievements' progress is saved this often (and at the end of a ride)
 
 const achDocs = new Map();     // map → Promise<achievements file | null>
@@ -69,6 +70,7 @@ const isDemo = () => session.demoSpeedMps != null;
 const S = {
   map: null, loading: null, tracker: null, ach: null, achUser: null, markers: null,
   live: new Map(),     // seg id → { def, best, last } (looked up at the start)
+  hist: new Map(),     // [segments fix] seg id → { best, last, loaded }: looked up as you come to it (no "first attempt" flicker)
   result: null,        // { html, until } the last finish's result on the banner
   rideEfforts: [],     // this ride's finished segments, for the summary
   lastDist: 0, lastPosAt: 0, lastSaveAt: 0,
@@ -76,7 +78,7 @@ const S = {
 
 async function useMap(map) {
   if (S.map === map && S.achUser === userId()) return;
-  S.map = map; S.tracker = null; S.ach = null; S.markers = null; S.live.clear(); S.achUser = userId();
+  S.map = map; S.tracker = null; S.ach = null; S.markers = null; S.live.clear(); S.hist.clear(); S.achUser = userId();
   if (!map) return;
   const want = map, user = S.achUser;
   S.loading = (async () => {
@@ -113,13 +115,32 @@ function withPending(state, user) {
   return [...byId.values()];
 }
 
+/** [segments fix] Your best and last on a segment (this ride's provisional efforts included), looked up once and kept:
+ *  { best, last, loaded } — `loaded` false while the lookup runs. */
+function history(def) {
+  let h = S.hist.get(def.id);
+  if (h) return h;
+  h = { best: null, last: null, loaded: false };
+  S.hist.set(def.id, h);
+  const demo = isDemo(), u = userId();
+  Promise.all([dataStore().getBest(u, def.id, { demo }), dataStore().getLast(u, def.id, { demo })]).then(([best, last]) => {
+    Object.assign(h, rideIdNow() != null ? rideJournal.withRide(rideIdNow(), u, def.id, { best, last, demo }) : { best, last });
+  }).catch((err) => log('app', `Segment history: ${err?.message || err}`, 'debug')).finally(() => { h.loaded = true; });
+  return h;
+}
+
+/** [segments fix] What a screen reader hears: the start, the finish and leaving a segment — not every tick's redraw. */
+function say(text) { const el = $('hKomSay'); if (el) el.textContent = text; }
+const kindTag = (def) => `<span class="kom-kind ${def.kind}">${def.kind === 'climb' ? 'KOM' : 'Sprint'}</span>`;
+const kindWord = (def) => (def.kind === 'climb' ? 'KOM' : 'Sprint');
+
 // ---------- The banner (ride screen, top centre) ----------
-function bannerHtml(def, elapsedS, frac, best) {
+function bannerHtml(def, elapsedS, frac, best, loaded = true) {
   const gap = liveGap(best, frac, elapsedS);
   const toGo = Math.max(0, def.lengthM * (1 - frac));
   const pct = Math.max(0, Math.min(100, frac * 100)), ghost = ghostFrac(best, elapsedS);
   return `<div class="kom-head"><span class="kom-kind ${def.kind}">${def.kind === 'climb' ? 'KOM' : 'Sprint'}</span>${escapeHtml(segmentLabel(def, { imperial: imperial() }).split(' · ').slice(1).join(' · '))}</div>
-    <div class="kom-line"><b>${fmtSegTime(elapsedS)}</b>${gap == null ? '<small>first attempt</small>' : `<small class="${gap <= 0 ? 'ahead' : 'behind'}">${fmtGap(gap)} vs best</small>`}<small>${fmtDist(toGo, 1)} ${distUnit()} to go</small></div>
+    <div class="kom-line"><b>${fmtSegTime(elapsedS)}</b>${gap == null ? (!loaded ? '<small>&nbsp;</small>' : best ? `<small>best ${fmtSegTime(best.elapsedS)}</small>` : '<small>first attempt</small>') : `<small class="${gap <= 0 ? 'ahead' : 'behind'}">${fmtGap(gap)} vs best</small>`}<small>${fmtDist(toGo, 1)} ${distUnit()} to go</small></div>
     <div class="kom-bar"><i style="width:${pct.toFixed(1)}%"></i>${ghost == null ? '' : `<b class="kom-ghost" style="left:${(ghost * 100).toFixed(1)}%" title="Your best"></b>`}</div>`;
 }
 /** [menu review] Where your best was at this time into the segment (0–1), or null. */
@@ -130,33 +151,49 @@ function ghostFrac(best, elapsedS) {
   for (let k = 0; k < 18; k++) { const m = (a + b) / 2; if (timeAt(best, m) < elapsedS) a = m; else b = m; }
   return a;
 }
+function setBanner(el, cls, html) {
+  if (el.className !== cls) el.className = cls;
+  if (el.innerHTML !== html) el.innerHTML = html;   // (only on a change: no redraw for nothing)
+  el.hidden = false;
+}
 function renderBanner() {
   const el = $('hKom');
   if (!el) return;
   const now = performance.now();
-  const active = S.tracker?.active || [];
-  if (active.length) {
-    // (the one furthest along: segments seldom overlap)
-    const a = active.reduce((x, y) => (y.frac > x.frac ? y : x));
-    el.className = 'glass kom-banner';
-    el.innerHTML = bannerHtml(a.seg, a.elapsedS, a.frac, S.live.get(a.seg.id)?.best || null);
-    el.hidden = false;
-  } else if (S.result && now < S.result.until) {
-    el.className = `glass kom-banner done${S.result.pb ? ' pb' : ''}${S.result.left ? ' left' : ''}`;
-    if (el.innerHTML !== S.result.html) el.innerHTML = S.result.html;
-    el.hidden = false;
+  const result = S.result && now < S.result.until ? S.result : null;
+  if (!result) S.result = null;
+  const active = S.tracker?.active || [], starting = S.tracker?.starting || [];
+  if (active.length || starting.length) {
+    // (the one furthest along: segments seldom overlap; an attempt under way before a start still being confirmed)
+    const live = active.length ? active.reduce((x, y) => (y.frac > x.frac ? y : x)) : null;
+    const go = live ? null : starting[0];
+    const def = live ? live.seg : go.seg, h = history(def);
+    const frac = live ? live.frac : Math.min(1, go.s / Math.max(1, def.lengthM || 1));
+    // [segments fix] a result still on show (back-to-back segments): one line under the new banner, not gone
+    const prev = result && result.segId !== def.id ? `<div class="kom-prev">${result.line}</div>` : '';
+    // [segments fix, owner: "GO banner flash"] across the start line: GO, then the live banner once you're on it
+    const goNow = go || (live && live.elapsedS < 2.5);
+    setBanner(el, `glass kom-banner live${goNow ? ' go' : ''}`, (goNow ? '<div class="kom-go">GO</div>' : '') + bannerHtml(def, live ? live.elapsedS : go.elapsedS, frac, h.best, h.loaded) + prev);
+  } else if (result) {
+    setBanner(el, `glass kom-banner done${result.pb ? ' pb' : ''}${result.left ? ' left' : ''}`, result.html);
   } else if (S.soon) {
-    // ([menu review] a segment coming up: its name and how far, from 800 m out)
-    const html = `<div class="kom-head"><span class="kom-kind ${S.soon.kind}">${S.soon.kind === 'climb' ? 'KOM' : 'Sprint'}</span>${escapeHtml(S.soon.name)}</div><div class="kom-line"><small>starts in ${fmtDist(S.soon.inM, 1)} ${distUnit()}</small>${S.soon.best ? `<small>best ${fmtSegTime(S.soon.best)}</small>` : ''}</div>`;
-    el.className = 'glass kom-banner soon';
-    if (el.innerHTML !== html) el.innerHTML = html;
-    el.hidden = false;
+    // ([menu review] a segment coming up: its name and how far, from 800 m out; [segments fix] counting down the last 100 m)
+    const near = S.soon.inM <= COUNT_M, step = imperial() ? 10 / 3.28084 : 10;
+    const count = near ? `${imperial() ? Math.ceil(S.soon.inM * 3.28084 / 10) * 10 : Math.ceil(S.soon.inM / 10) * 10} ${imperial() ? 'ft' : 'm'}` : null;
+    const html = `<div class="kom-head">${kindTag(S.soon)}${escapeHtml(S.soon.name)}</div>` +
+      (near ? `<div class="kom-count">${S.soon.inM < step / 2 ? 'GO' : count}</div>` : '') +
+      `<div class="kom-line"><small>${near ? 'to the start' : `starts in ${fmtDist(S.soon.inM, 1)} ${distUnit()}`}</small>${S.soon.best ? `<small>best ${fmtSegTime(S.soon.best)}</small>` : ''}</div>`;
+    setBanner(el, `glass kom-banner soon${near ? ' near' : ''}`, html);
   } else {
-    S.result = null;
     el.hidden = true;
   }
 }
 
+/** One line for a result shown under the next segment's banner: "✓ Quai des Lanternes 1:02.3 · PB". */
+function resultLine(def, r) {
+  const tag = r.pb && r.deltaBest != null ? ' <em class="kom-pb">PB</em>' : r.deltaBest != null ? ` <small class="${r.deltaBest <= 0 ? 'ahead' : 'behind'}">${fmtGap(r.deltaBest)}</small>` : '';
+  return `✓ ${escapeHtml(def.name)} <b>${fmtSegTime(r.elapsedS)}</b>${tag}`;
+}
 function resultHtml(def, r) {
   const parts = [];
   if (r.deltaBest != null) parts.push(`<small class="${r.deltaBest <= 0 ? 'ahead' : 'behind'}">${fmtGap(r.deltaBest)} vs best</small>`);
@@ -166,32 +203,31 @@ function resultHtml(def, r) {
 }
 
 // ---------- Segment events ----------
-async function onStart(def) {
-  const demo = isDemo(), u = userId();
-  const entry = { def, best: null, last: null };
-  S.live.set(def.id, entry);
+function onStart(def) {
+  // (the history: looked up as you came to the start — history() — and this ride's own provisional efforts with it, so a
+  //  second time up the same climb is against the first)
+  S.live.set(def.id, history(def));
   log('app', `Segment: ${segmentLabel(def)}`, 'ok');
-  try {
-    const [best, last] = await Promise.all([dataStore().getBest(u, def.id, { demo }), dataStore().getLast(u, def.id, { demo })]);
-    // (and this ride's own efforts, still provisional: a second time up the same climb is against the first)
-    Object.assign(entry, rideIdNow() != null ? rideJournal.withRide(rideIdNow(), u, def.id, { best, last, demo }) : { best, last });
-  } catch (err) { log('app', `Segment history: ${err?.message || err}`, 'debug'); }
+  say(`${kindWord(def)} ${def.name} started`);
 }
 
 async function onFinish(ev) {
   const def = ev.seg, entry = S.live.get(def.id) || { best: null, last: null };
   S.live.delete(def.id);
+  S.hist.delete(def.id);   // (looked up again next time: this effort is in the ride's journal now)
   const { best, last } = entry, demo = isDemo();
   const r = { elapsedS: ev.elapsedS, avgW: ev.avgW, deltaBest: best ? ev.elapsedS - best.elapsedS : null, deltaLast: last ? ev.elapsedS - last.elapsedS : null };
   r.pb = !best || ev.elapsedS < best.elapsedS;
-  S.rideEfforts.push({ def, ...r, first: !best, demo });
+  // ([segments fix] where on the route it finished: a lap's second time over it ticks its own band, not the first's)
+  S.rideEfforts.push({ def, ...r, first: !best, demo, pos: session.mode === 'route' ? session.routePos : null });
   // ([menu review] a route with several segments: how many of them this ride has done)
   const onR = session.mode === 'route' ? segmentsOnRoute(session.route) || [] : [];
   const ids = new Set(onR.map((x) => x.def.id)), doneN = new Set(S.rideEfforts.filter((e) => ids.has(e.def.id)).map((e) => e.def.id)).size;
   const tally = ids.size > 1 ? `<div class="kom-tally">${doneN} of ${ids.size} segments on this route</div>` : '';
-  S.result = { html: resultHtml(def, r) + tally, until: performance.now() + RESULT_S * 1000, pb: r.pb && !!best };
+  S.result = { segId: def.id, html: resultHtml(def, r) + tally, line: resultLine(def, r), until: performance.now() + RESULT_S * 1000, pb: r.pb && !!best };
+  say(`${def.name}: ${fmtSegTime(ev.elapsedS)}${r.pb ? (best ? ', new PB' : ', first time') : r.deltaBest != null ? `, ${fmtGap(r.deltaBest)} versus best` : ''}`);
   log('app', `${def.name}: ${fmtSegTime(ev.elapsedS)}${r.pb ? (best ? ' — new PB' : ' — first time') : ''}${r.deltaBest != null ? ` (${fmtGap(r.deltaBest)} vs best)` : ''}`, 'ok');
-  if (r.pb && best) toast(`New PB · ${def.name} · ${fmtSegTime(ev.elapsedS)} (${fmtGap(r.deltaBest)})`);
+  // ([segments fix, owner: "banner only"] a PB is the banner's: no toast as well)
   // (provisional until the ride is saved: js/data/ride-journal.js; a ride not being recorded keeps nothing)
   const rid = rideIdNow();
   if (rid != null) {
@@ -230,15 +266,20 @@ function onTick() {
   if (map !== S.map || (map && S.achUser !== userId())) useMap(map);
   if (!spot || !map || S.loading) { renderBanner(); return; }
   const distM = session.distanceM;
-  if (distM < S.lastDist - 1) { S.ach?.newRide(); S.tracker?.reset(); S.markers?.reset(); S.live.clear(); }   // (a new ride)
+  if (distM < S.lastDist - 1) { S.ach?.newRide(); S.tracker?.reset(); S.markers?.reset(); S.live.clear(); S.hist.clear(); }   // (a new ride)
   if (S.tracker) {
-    for (const ev of S.tracker.update({ lat: spot.lat, lon: spot.lon, distM, timeS: session.movingS, power: session.power })) {
+    for (const ev of S.tracker.update({ lat: spot.lat, lon: spot.lon, distM, timeS: session.rideS ?? session.movingS, power: session.power })) {
       if (ev.type === 'start') onStart(ev.seg);
       else if (ev.type === 'finish') onFinish(ev);
       else if (ev.type === 'abort') {
         S.live.delete(ev.seg.id); log('app', `Segment ${ev.seg.name}: left it (${ev.reason})`, 'debug');
         // ([menu review] not gone without a word: a line for a few seconds; a ride's restart says nothing)
-        if (ev.reason !== 'reset') S.result = { html: `<div class="kom-head"><span class="kom-kind ${ev.seg.kind}">${ev.seg.kind === 'climb' ? 'KOM' : 'Sprint'}</span>${escapeHtml(ev.seg.name)}</div><div class="kom-line"><small>${ev.reason === 'back' ? 'Turned back' : 'Left the segment'} · not timed</small></div>`, until: performance.now() + 3500, pb: false, left: true };
+        if (ev.reason !== 'reset') {
+          const why = ev.reason === 'back' ? 'Turned back' : 'Left the segment';
+          S.result = { segId: ev.seg.id, html: `<div class="kom-head">${kindTag(ev.seg)}${escapeHtml(ev.seg.name)}</div><div class="kom-line"><small>${why} · not timed</small></div>`,
+            line: `${escapeHtml(ev.seg.name)} · not timed`, until: performance.now() + 3500, pb: false, left: true };
+          say(`${ev.seg.name}: ${why.toLowerCase()}, not timed`);
+        }
       }
     }
   }
@@ -292,12 +333,27 @@ export function segmentsOnRoute(r, onReady = null) {
   });
   return null;
 }
+/**
+ * [segments fix, owner: "name it on the junction prompt"] The segment a junction's way on leads onto: the map's segment
+ * whose first edge is that arm (same edge, same direction) — { def, inM: metres from the junction to its start } or null.
+ * `t`: the arm's traversal { e: { id, len }, dir: ±1 } (js/network.js optionsAt). From the cached definitions (null the
+ * first time, while they load).
+ */
+const defsNow = new Map();   // map → definitions, once loaded
+export function segmentOnArm(map, t) {
+  if (!map || !t?.e) return null;
+  if (!defsNow.has(map)) { defsNow.set(map, null); segmentDefs(map).then((d) => defsNow.set(map, d || [])); return null; }
+  const defs = defsNow.get(map);
+  if (!defs) return null;
+  return segmentOnTraversal(defs, t);
+}
+
 /** The profile's bands for a route (views.js drawProfile `bands`), the ride's own results marking the ones done. */
 export function segmentBands(r, pos = null) {
   const list = segmentsOnRoute(r) || [];
-  const done = new Map(S.rideEfforts.map((e) => [e.def.id, e]));
   return list.map((x) => {
-    const e = pos != null && x.toM <= pos + 5 ? done.get(x.def.id) : null;
+    // ([segments fix] the effort that finished at this band's end: a lap's band isn't ticked by an earlier lap's effort)
+    const e = pos != null && x.toM <= pos + 5 ? S.rideEfforts.findLast((f) => f.def.id === x.def.id && (f.pos == null || Math.abs(f.pos - x.toM) < 150)) : null;
     return { from: x.fromM, to: x.toM, kind: x.def.kind, name: x.def.name, state: e ? (e.pb && !e.first ? 'pb' : 'done') : null };
   });
 }
@@ -310,9 +366,12 @@ function updateSoon() {
   const r = session.mode === 'route' ? session.route : null;
   if (!r || S.tracker?.active?.length) return;
   const pos = session.routePos, list = segmentsOnRoute(r) || [];
-  const next = list.find((x) => x.fromM > pos && x.fromM - pos < 800);
-  if (!next) return;
-  S.soon = { name: next.def.name, kind: next.def.kind, inM: next.fromM - pos, best: S.bestCache?.get(next.def.id) ?? null };
+  // ([segments fix] kept up to the start line — and a little past it, till the tracker takes over — so the banner never
+  //  goes blank at the gantry)
+  const next = list.find((x) => x.fromM > pos - 15 && x.fromM - pos < 800);
+  if (!next || S.tracker?.starting?.length) return;
+  history(next.def);   // (looked up now: the banner has your best from the first metre)
+  S.soon = { name: next.def.name, kind: next.def.kind, inM: Math.max(0, next.fromM - pos), best: S.bestCache?.get(next.def.id) ?? null };
   if (!S.bestCache?.has(next.def.id)) {
     (S.bestCache ||= new Map()).set(next.def.id, null);
     dataStore().getBest(userId(), next.def.id, { demo: isDemo() }).then((b) => S.bestCache.set(next.def.id, b?.elapsedS ?? null)).catch(() => {});
@@ -322,12 +381,15 @@ function updateSoon() {
 // ---------- The summary and the end of a ride ----------
 /** The ride's segments for the summary: a table, or '' when there were none. */
 export function segmentSummaryHtml() {
-  if (!S.rideEfforts.length) return '';
+  // ([segments fix] a segment you were on when the ride ended: listed, not timed)
+  const open = S.tracker?.active || [];
+  if (!S.rideEfforts.length && !open.length) return '';
+  const unfinished = open.map((a) => `<tr class="muted"><td>${kindTag(a.seg)} ${escapeHtml(a.seg.name)}</td><td colspan="4">Ride ended · not timed (${Math.round(a.frac * 100)} % done)</td></tr>`).join('');
   const rows = S.rideEfforts.map((e) => `<tr><td><span class="kom-kind ${e.def.kind}">${e.def.kind === 'climb' ? 'KOM' : 'Sprint'}</span> ${escapeHtml(e.def.name)}</td>` +
     `<td>${fmtSegTime(e.elapsedS)}${e.pb ? ` <em class="kom-pb">${e.first ? 'first' : 'PB'}</em>` : ''}</td>` +
     `<td>${e.deltaBest == null ? '—' : fmtGap(e.deltaBest)}</td><td>${e.deltaLast == null ? '—' : fmtGap(e.deltaLast)}</td>` +
     `<td>${e.avgW ? `${Math.round(e.avgW)} W` : '—'}</td></tr>`).join('');
-  return `<table><thead><tr><th>Segment</th><th>Time</th><th>vs best</th><th>vs last</th><th>Avg</th></tr></thead><tbody>${rows}</tbody></table>`;
+  return `<table><thead><tr><th>Segment</th><th>Time</th><th>vs best</th><th>vs last</th><th>Avg</th></tr></thead><tbody>${rows}${unfinished}</tbody></table>`;
 }
 
 /**
@@ -342,7 +404,7 @@ export async function segmentsRideEnded(ride, { outcome = ride ? 'saved' : 'disc
   S.ach?.newRide();
   S.tracker?.reset();
   S.markers?.reset();
-  S.live.clear(); S.result = null; S.rideEfforts = []; S.bestCache = null;
+  S.live.clear(); S.hist.clear(); S.result = null; S.rideEfforts = []; S.bestCache = null; say('');
   renderBanner();
   if (rideId != null && outcome === 'saved') {
     try { await rideJournal.commit(rideId, dataStore()); } catch (err) { log('app', `Could not save the ride's segment times and achievements: ${err?.message || err}`, 'error'); }

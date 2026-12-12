@@ -2819,3 +2819,17 @@ User: "Merge the open PR first, then work on a new test branch. List the action 
 - [x] **Rider shadow (user, 7 Dec: "the bike riders shadow is pixelated and jittering"; plan approved):**
   - its own map: a shadow-only light (pipeline.js `riderShadow`, 1024 px over ±2.2 m seen from the sun, ~4 mm texels) only the rider and bike draw into (render layer 29; the sun's and far cascade's shadow cameras keep to layers 0 + 28, so the rider is left out of them); baked-light.js multiplies the sun by it (shadow light 1; the far cascade is now light 2)
   - a steady edge: the soft filter's four taps on a fixed rotated grid (render-core.js), not three on a disk turned by a per-pixel noise that crawled as the camera moved
+
+### v0.23.2 — Segments audit fixes — branch `segments-fix-test` *(user, 11 Dec 2026: "Perform an audit of bikefree. How do players see segments? Start during end", then "Work on the issues on a test bench"; answers: count all time, a GO flash + a countdown in the last 100 m, name segments on the junction prompt, PB on the banner only; Project doc claude/segments-audit-2026-12-11.md)*
+- [x] **Timing:** a segment's time is the ride's elapsed time (`session.rideS`: stops, auto-pauses and pauses count, from the first pedal stroke until the summary opens), as Strava times one; the leaderboards compare like with like
+- [x] **Start:** "starts in" counts down the last 100 m (big figure, 10 m / 10 ft steps), then **GO** across the line (a flash; none with reduced motion), then the live banner — no blank between the gantry and the confirmation 30 m on (`SegmentTracker.starting`); the route's start metre is the start line's (`segmentsOnLine` interpolates the crossing), so the countdown hits 0 at the gantry
+- [x] **Back-to-back segments:** a result still on show (10 s) stays as a line under the next segment's banner (Quai des Lanternes → Route de la Brume → Combe de Fer)
+- [x] **Your best from the first metre:** looked up as you come to the start (no "first attempt" flicker); before the first split the banner shows your best's time
+- [x] **PB:** the banner only (no toast); achievement toasts unchanged
+- [x] **Screen readers:** the banner is no longer a live region redrawn every 250 ms; a hidden line (`#hKomSay`) says "… started", the result, or "left the segment, not timed"
+- [x] **Free ride:** a junction way that leads onto a segment shows KOM / SPRINT on the option and the segment's name (and how far in) under the choice (`segmentOnTraversal`, from the segments' graph edges; graph maps)
+- [x] **End of a ride inside a segment:** listed in the summary as "Ride ended · not timed (n % done)"
+- [x] **Laps:** a profile band is ticked by the effort that finished at its end, not an earlier lap's
+- [x] Checks: `test/segments-fix.test.mjs`; `npm run check:segments` (tools/segments_app_check.mjs: a demo ride through the segments in headless Chrome — countdown, GO, no blank, the stop counted, the result kept under the next banner, no PB toast, the screen reader's lines, junction arms, the summary)
+- [x] **Graphics (user, 11 Dec: "by default, auto resolution adjustment unchecked. Resolution starts at 100%"):** Auto resolution off and Resolution 100 % by default; a saved setting moves there once (`resFixed`), turning Auto back on after that is kept
+- [ ] Ride it on the M4 Air (owner)
