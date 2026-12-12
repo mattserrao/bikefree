@@ -494,8 +494,14 @@ export function townModels(ctx) {
           S.color('#d8d2c4'); for (let i = 0; i < 6; i++) S.beam(pt(i / 6), pt((i + 1) / 6), .015, .015);
           for (let t = .12; t < .9; t += .9 / Math.max(3, len)) {
             const a = pt(t), b = pt(Math.min(.95, t + .45 / len)), h = .55 + hash(t * 31 + k) * .5;
-            S.color(CL[Math.floor(hash(t * 17 + k) * CL.length)]);
-            face(a, b, V(b.x, b.y - h, b.z), V(a.x, a.y - h, a.z), d.x, 0, d.z); face(a, b, V(b.x, b.y - h, b.z), V(a.x, a.y - h, a.z), -d.x, 0, -d.z);
+            // ([cdb polish, 11 Dec] review item 36, "blank rectangles": shapes — a sheet with a band at its hem, a shirt with
+            //  sleeves, trousers in two legs — each quad both faces)
+            const q2 = (u0, u1, y0, y1) => { const A0 = a.clone().lerp(b, u0), A1 = a.clone().lerp(b, u1); const P0 = V(A0.x, A0.y - y0, A0.z), P1 = V(A1.x, A1.y - y0, A1.z), P2 = V(A1.x, A1.y - y1, A1.z), P3 = V(A0.x, A0.y - y1, A0.z); face(P0, P1, P2, P3, d.x, 0, d.z); face(P0, P1, P2, P3, -d.x, 0, -d.z); };
+            const kind = Math.floor(hash(t * 23 + k) * 3), ci = Math.floor(hash(t * 17 + k) * CL.length);
+            S.color(CL[ci]);
+            if (kind === 0) { q2(0, 1, 0, h - .1); S.color(CL[(ci + 3) % CL.length]); q2(0, 1, h - .1, h); }
+            else if (kind === 1) { q2(.15, .85, 0, h * .8); q2(0, .15, 0, .22); q2(.85, 1, 0, .22); }
+            else { q2(.1, .9, 0, .14); q2(.1, .45, .14, h); q2(.55, .9, .14, h); }
           }
         }
       });
