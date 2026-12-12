@@ -89,8 +89,7 @@ export function* planBocage(city, t, opts = {}) {
         const px = ax + nx * off, pz = az + nz * off, qx = bx + nx * off, qz = bz + nz * off, mx = (px + qx) / 2, mz = (pz + qz) / 2;
         if (mx < x0 || mx >= x1 || mz < z0 || mz >= z1) continue;   // (the piece belongs to the tile its middle is in)
         // gaps: a field gate now and then (granite posts either side), the bridges, the junction mouths
-        const gi = Math.floor(s / gateM), gs = (gi + .3 + .4 * H2(eid * side, gi)) * gateM;
-        if (Math.abs(s - gs) < 2.2) { if (Math.abs(s - gs) < SEG / 2 + .01 && s < gs) out.push({ gate: true, ax, az, nx, nz, tx, tz, off, at: gs - s }); continue; }
+        const gi = Math.floor(s / gateM), gs = (gi + .3 + .4 * H2(eid * side, gi)) * gateM, atGate = Math.abs(s - gs) < 2.2;
         if (e.bridges?.some(([a, b]) => i >= a - 1 && i <= b + 1)) continue;
         // keep clear: the road and others, water, houses and their yards, woods, the town's paving, snow, island, moor
         const land = city.landAt(mx, mz);
@@ -102,6 +101,9 @@ export function* planBocage(city, t, opts = {}) {
         if (!Number.isFinite(y0) || !Number.isFinite(y1) || Math.max(y0, y1) > maxY) continue;
         // (a cutting or an embankment: the road's level well off the ground's — no bank on a slope that steep)
         const ry = W.surfaceH(ax, az); if (Math.abs((y0 + y1) / 2 - ry) > 2.6) continue;
+        // ([cdb polish 2, 12 Dec] owner: "a wooden gate on the grass by Port-Lanterne's quay") a field gate only where its hedge
+        //  could stand — it was placed before the tests above, so gates stood alone in town, on the quays and by the water
+        if (atGate) { if (Math.abs(s - gs) < SEG / 2 + .01 && s < gs && !city.urban?.(mx, mz) && !city.waterNear?.(mx, mz)) out.push({ gate: true, ax, az, nx, nz, tx, tz, off, at: gs - s }); continue; }
         // a stretch's kind: walls in about a third of the ~60 m stretches (more on the higher ground)
         const st = Math.floor(s / 60), high = Math.max(0, Math.min(1, ((y0 + y1) / 2 - 120) / 300));
         const wall = H2(eid * 3 + side, st) < wallShare + high * .25;

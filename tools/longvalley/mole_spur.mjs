@@ -78,7 +78,9 @@ S.bridges = [[k0, n]];
 json.edges.push(Q2, S);
 // the deck drawn by the landmark: no slab, parapets or piers of the world's own (profile.modelBridges)
 const mid = toLL((R.x + end.x) / 2, (R.y + end.y) / 2);
-(json.profile.modelBridges ||= []).push([+mid[0].toFixed(6), +mid[1].toFixed(6), Math.round(total / 2 + 4)]);
+// ([cdb polish 2, 12 Dec] once only: the config carries the same entry since the first pass — a full rebuild had doubled it)
+const MB = (json.profile.modelBridges ||= []), mb = [+mid[0].toFixed(6), +mid[1].toFixed(6), Math.round(total / 2 + 4)];
+if (!MB.some(([a, o]) => Math.abs(a - mb[0]) < 2e-5 && Math.abs(o - mb[1]) < 2e-5)) MB.push(mb);
 console.log(`${NAME}: Quai des Lanternes split at sample ${J} of ${Q.id} (${best.off.toFixed(1)} m off the line) → ${nJ}; ${S.id} ${total.toFixed(0)} m (${rootD.toFixed(0)} m across the quay, ${runD.toFixed(0)} m out along the breakwater), deck from sample ${k0}; ${Q2.id} the quay's far part`);
 if (!dry) {
   const out = splice(text, { profile: json.profile, nodes: json.nodes, edges: json.edges });

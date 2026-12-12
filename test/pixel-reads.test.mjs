@@ -19,7 +19,11 @@ const patched = (lean, opts = {}) => {
 
 test('the bake: sun and AO in one map (one read); the sky gap read per vertex; the canopy read only within 116 m', () => {
   const { sh } = patched(false);
-  assert.equal((sh.fragmentShader.match(/texture2D\(bfBakeSun/g) || []).length, 1);
+  // ([cdb polish 2, 12 Dec] one read; four more only in High's near box — the bake eroded under the live map's buildings)
+  const fsB = sh.fragmentShader, near = fsB.indexOf('if (bfBakeNear.z > 0.'), nearEnd = fsB.indexOf('s.x = mix(s.x, min(s.x, e), nk);');
+  assert.equal((fsB.match(/texture2D\(bfBakeSun/g) || []).length, 5);
+  assert.equal((fsB.slice(0, near).match(/texture2D\(bfBakeSun/g) || []).length, 1);
+  assert.ok(near > 0 && nearEnd > near && (fsB.slice(near, nearEnd).match(/texture2D\(bfBakeSun/g) || []).length === 4);
   assert.doesNotMatch(sh.fragmentShader, /texture2D\(bfBakeAO/);
   assert.match(sh.vertexShader, /vBfSky = bfSkyGap\(/);
   assert.match(sh.fragmentShader, /#define BF_SKY_VARY/);

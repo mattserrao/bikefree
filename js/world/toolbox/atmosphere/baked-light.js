@@ -101,11 +101,26 @@ const BAKE_BODY = /* glsl */`
   uniform vec4 bfBakeBox;        // x0, z1, 1/width, 1/depth (m)
   uniform vec4 bfBakeK;          // base height, softness, bias, normal offset (m)
   uniform vec4 bfBakeOn;         // sun-shadow amount, AO amount, AO fade height (m), cover darkening
+  // ([cdb polish 2, 12 Dec] review item 12, "stair-stepped eave shadows" — owner: sharper on High only) High: the live box's
+  //  centre (x, z) and radius (m; 0 off). Inside it the near buildings cast into the live 4096 map (sweep: nearCast), and
+  //  the bake's shadow is eroded by 1.5 of its 2 m cells — the min of four diagonal reads — so its stair-stepped edge lies
+  //  inside the live map's crisp one and doesn't show; faded out over the box's outer quarter. bfNearOK: the pixel takes
+  //  the live map (receiveShadow), set by the caller; 0 in the vertex shader's root reads (grass), which keep the bake's.
+  uniform vec4 bfBakeNear;
+  float bfNearOK = 0.;
   vec2 bfBakedLight(vec3 w, vec3 n) {
     vec3 p = w + vec3(n.x, 0., n.z) * bfBakeK.w;
     vec2 uv = vec2((p.x - bfBakeBox.x) * bfBakeBox.z, (bfBakeBox.y - p.z) * bfBakeBox.w);
     if (bfBakeOn.x + bfBakeOn.y < .001 || uv.x <= 0. || uv.y <= 0. || uv.x >= 1. || uv.y >= 1.) return vec2(1.);
     vec4 s4 = texture2D(bfBakeSun, uv); vec2 s = s4.rg;
+    if (bfBakeNear.z > 0. && bfNearOK > .5) {
+      float nk = 1. - smoothstep(.72, .95, length(w.xz - bfBakeNear.xy) / bfBakeNear.z);
+      if (nk > 0.) {
+        vec2 d = 1.5 / vec2(textureSize(bfBakeSun, 0));
+        float e = min(min(texture2D(bfBakeSun, uv + d).r, texture2D(bfBakeSun, uv - d).r), min(texture2D(bfBakeSun, uv + vec2(d.x, -d.y)).r, texture2D(bfBakeSun, uv + vec2(-d.x, d.y)).r));
+        s.x = mix(s.x, min(s.x, e), nk);
+      }
+    }
     float y = w.y - bfBakeK.x;
     float lit = smoothstep(s.x - bfBakeK.y, s.x + bfBakeK.y, y + bfBakeK.z);
     float cover = smoothstep(1.5, 4., s.y - y);            // under a deck or a crown
@@ -300,7 +315,9 @@ export class BakedLighting {
       bfBakeBox: { value: new THREE.Vector4(0, 0, 0, 0) },
       bfBakeK: { value: new THREE.Vector4(0, this.opts.soft, this.opts.bias, 0) },
       bfBakeOn: { value: new THREE.Vector4(0, 0, this.opts.aoFadeM, this.opts.cover) },
+      bfBakeNear: { value: new THREE.Vector4(0, 0, 0, 0) },   // ([cdb polish 2] High: the live box, see BAKE_BODY)
     };
+    this.nearCast = null;   // ([cdb polish 2] High: a RegExp of the static meshes that cast into the live map near the rider)
     this._empty = empty;
     this.patched = new WeakSet();
     this.target = { sun: 0, ao: 0 };   // what bfBakeOn eases to once a bake is ready
@@ -356,6 +373,7 @@ export class BakedLighting {
       const decl = root ? `
           vec2 bfBaked = vBfRoot;` : `
           mat3 bfVT = transpose(mat3(viewMatrix));
+          bfNearOK = receiveShadow ? 1. : 0.;
           vec2 bfBaked = bfBakedLight(bfVT * (-vViewPosition - viewMatrix[3].xyz), normalize(bfVT * normal));`;
       const sunLine = 'getDirectionalLightInfo( directionalLight, directLight );', scaled = `${sunLine}\n\t\tdirectLight.color *= bfBaked.x;`;
       // ([pixel reads, 4 Dec] the canopy's sky gap per vertex: its cells are 10 m, a vertex's read is as good and far fewer)
@@ -409,7 +427,7 @@ export class BakedLighting {
       shader.fragmentShader = fs.replace(anchor('#include <aomap_fragment>'), `reflectedLight.indirectDiffuse *= bfBaked.y; reflectedLight.indirectSpecular *= bfBaked.y;
           #include <aomap_fragment>`);
     };
-    m.customProgramCacheKey = () => `${prevKey}|bf-baked-6${lean ? `-lean${m.envMap ? '' : '-sh'}` : ''}${m.userData.bakeAtRoot ? '-root' : ''}`;
+    m.customProgramCacheKey = () => `${prevKey}|bf-baked-7${lean ? `-lean${m.envMap ? '' : '-sh'}` : ''}${m.userData.bakeAtRoot ? '-root' : ''}`;
     m.needsUpdate = true;
   }
 
@@ -452,7 +470,9 @@ export class BakedLighting {
       if (o.userData.bakeOcc === undefined) o.userData.bakeOcc = this._isOccluder(o);
       if (o.userData.bakeOcc && o.visible) occ.push(o);
       // only moving things (and streamed plants, which the bake leaves out) keep casting live
-      if (this.ready && o.castShadow && !this._isDynamic(o) && !o.userData.pooled) o.castShadow = false;
+      // ([cdb polish 2] and on High the near buildings: nearCast — the live box's frustum keeps it to those round the rider)
+      if (this.nearCast && o.userData.bakeCast && o.userData.bakeOcc && this.nearCast.test(o.name || '')) o.castShadow = this.ready;
+      else if (this.ready && o.castShadow && !this._isDynamic(o) && !o.userData.pooled) o.castShadow = false;
     });
     let sig = occ.length;
     for (const o of occ) sig = (sig * 31 + o.id * 7 + (o.geometry.id || 0) + (o.count ?? 0)) % 2147483647;

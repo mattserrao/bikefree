@@ -33,6 +33,9 @@ export function planHomestead(R, ctx) {
   else { const s = h(1) < .5 ? -1 : 1; [sx, sz] = corner(r, sideSign(front) * (r.hu - 1.5), s * (r.hv + 2.2)); pad = true; }
   const road = ctx.roadNear(sx, sz, farm ? 160 : 70);
   if (!road) return null;
+  // ([cdb polish 2, 12 Dec] no drive up to a road far over the house's ground — a bridge's deck: the strip had stood up to it
+  //  as a tall grey "pier")
+  if (ctx.groundH && road.y - ctx.groundH(sx, sz) > 3.5) return null;
   const ox = sx - road.px, oz = sz - road.pz, od = Math.hypot(ox, oz) || 1;
   const ex = road.px + ox / od * (road.half + .15), ez = road.pz + oz / od * (road.half + .15);
   const pts = [[sx, sz]];
@@ -235,10 +238,30 @@ export function* drawHomesteadJob(M, H, groundH, due) {
 }
 
 /** The driveways (and pads) as draped strips: one geometry for a tile. */
-export function driveStrips(list, groundH) {
+export function driveStrips(list, groundH, aprons = []) {
   const pos = [], col = [];
   const asphalt = new THREE.Color('#55565a'), gravel = new THREE.Color('#a89e88');
   const push = (a, b, c, k) => { for (const p of [a, b, c]) pos.push(p[0], p[1], p[2]); for (let i = 0; i < 3; i++) col.push(k.r, k.g, k.b); };
+  // ([cdb polish 2, 12 Dec] review item 31, "houses standing straight on grass, no base, path or yard" — the Breton kit) a
+  //  strip of granite chippings and flags round each house's main block, `w` m out from its walls, each 2 m piece on the
+  //  ground under it (the side against a neighbour is under the neighbour). aprons: [{ r (a building-kit rect), w }]
+  const flagC = new THREE.Color('#8e877b');
+  for (const { r, w } of aprons) {
+    for (let i = 0; i < 4; i++) {
+      const c = (a, b) => [r.cx + r.ux * a + r.vx * b, r.cz + r.uz * a + r.vz * b];
+      const e = [[-r.hu, -r.hv, r.hu, -r.hv, 0, -1], [r.hu, -r.hv, r.hu, r.hv, 1, 0], [r.hu, r.hv, -r.hu, r.hv, 0, 1], [-r.hu, r.hv, -r.hu, -r.hv, -1, 0]][i];
+      const [a0, b0, a1, b1, na, nb] = e, L = Math.hypot((a1 - a0) * 1, (b1 - b0) * 1), n = Math.max(1, Math.ceil(L / 3));   // ([cdb polish 2, memory] 3 m pieces)
+      for (let k = 0; k < n; k++) {
+        const t0 = k / n, t1 = (k + 1) / n, s0 = [a0 + (a1 - a0) * t0, b0 + (b1 - b0) * t0], s1 = [a0 + (a1 - a0) * t1, b0 + (b1 - b0) * t1];
+        // (the outer corners carried round: the pieces at each end reach out to the next side's strip)
+        const ex0 = k === 0 ? w : 0, ex1 = k === n - 1 ? w : 0, ta = [(a1 - a0) / L, (b1 - b0) / L];
+        const P = (sa, sb, out, ext) => { const [x, z] = c(sa + na * out + ta[0] * ext, sb + nb * out + ta[1] * ext); return [x, groundH(x, z) + .06, z]; };
+        const A = P(s0[0], s0[1], .02, -ex0), B = P(s1[0], s1[1], .02, ex1), C = P(s1[0], s1[1], w, ex1), D = P(s0[0], s0[1], w, -ex0);
+        const kc = flagC.clone().multiplyScalar(1 + (hash(A[0] * .7 + A[2] * 1.3) - .5) * .12);
+        push(A, C, B, kc); push(A, D, C, kc);
+      }
+    }
+  }
   for (const H of list) {
     const d = H.drive, base = d.gravel ? gravel : asphalt, w = d.w / 2;
     for (let s = 0; s + 1 < d.pts.length; s++) {

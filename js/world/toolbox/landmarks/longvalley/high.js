@@ -757,9 +757,29 @@ export function highModels(ctx) {
           const yw = Math.atan2(x - prev.x, z - prev.z);
           // dry stone in courses of uneven shade (each course a little set back: the batter), a rough coping
           setTrim(S, 'lichen');   // (the shared granite, lichened: the Wall's retaining walls, as the hill fort's and the coast's)
+          // ([cdb polish 2, 12 Dec] review item 22, "the long blank grey concrete wall at the top of the Wall": its courses were
+          //  one block a segment, 0.9–1.6 m tall and the whole segment long — slabs. Now dry stone: courses of 0.4–0.7 m, each
+          //  laid in stones 0.9–2.1 m long with broken joints, each its own shade and a few centimetres in or out of the face)
+          const ax = Math.sin(yw), az = Math.cos(yw);
+          // ([cdb polish 2, owner: memory] a stone's two faces — toward the road and the drop — its top on the top course and its
+          //  ends at a segment's ends; a whole box a stone (its hidden top, bottom and ends: 24 corners, 6 here) had cost ~13 MB)
+          const stone = (x, y, z, w, h, l, yaw, topC, end0, end1) => {
+            const c = Math.cos(yaw), s_ = Math.sin(yaw), P = (dx, dy, dz) => new THREE.Vector3(x + dx * c + dz * s_, y + dy, z - dx * s_ + dz * c);
+            const v = [P(-w / 2, 0, -l / 2), P(w / 2, 0, -l / 2), P(w / 2, 0, l / 2), P(-w / 2, 0, l / 2), P(-w / 2, h, -l / 2), P(w / 2, h, -l / 2), P(w / 2, h, l / 2), P(-w / 2, h, l / 2)];
+            S.quad(v[1], v[5], v[6], v[2]); S.quad(v[3], v[7], v[4], v[0]);
+            if (topC) S.quad(v[4], v[7], v[6], v[5]);
+            if (end0) S.quad(v[0], v[4], v[5], v[1]);
+            if (end1) S.quad(v[2], v[6], v[7], v[3]);
+          };
           for (let y = bot, q = 0; y < top - .05; q++) {
-            const hh = Math.min(top - y, Math.max(.9 + hash(k * 3 + q + pin.n) * .7, (top - bot) / 5)), sh = hash(k * 5.3 + q * 1.7 + pin.n * 2.1);
-            S.color(new THREE.Color(STONE).lerp(new THREE.Color(STONE_D), sh).multiplyScalar(.92 + .12 * hash(q + k))); S.box(mx, y, mz, .95 - Math.min(.25, (y - bot) * .02), hh, len, yw); y += hh;
+            const hh = Math.min(top - y, Math.max(.4 + hash(k * 3 + q + pin.n) * .3, (top - bot) / 14)), wq = .95 - Math.min(.25, (y - bot) * .02);
+            for (let u = -len / 2 + (q % 2 ? .45 : 0) * hash(q * 7 + k), b = 0; u < len / 2 - .05; b++) {
+              const sl = Math.min(len / 2 - u, .9 + hash(k * 11.7 + q * 3.1 + b * 1.9 + pin.n) * 1.2), uc = u + sl / 2, sh = hash(k * 5.3 + q * 1.7 + b * 2.3 + pin.n * 2.1);
+              S.color(new THREE.Color(STONE).lerp(new THREE.Color(STONE_D), sh).multiplyScalar(.86 + .2 * hash(q + k + b * 4.1)));
+              stone(mx + ax * uc, y, mz + az * uc, wq + (hash(b * 3.7 + q) - .5) * .06, hh, Math.max(.2, sl - .03), yw, y + hh >= top - .05, b === 0, u + sl >= len / 2 - .05);
+              u += sl;
+            }
+            y += hh;
           }
           setTrim(S, 'granite'); S.color('#7f786d'); S.box(mx, top, mz, 1.1, .22, len, yw);   // (the coping)
         }
