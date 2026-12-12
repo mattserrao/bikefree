@@ -670,6 +670,9 @@ export class GraphTileBuilder {
     //  on a map with stone bridges (profile.stoneParapets) the piers, the abutments and their wing walls in the quay walls'
     //  coursed masonry (the tile's Face mesh), not one flat colour
     const SB = this.profile.stoneParapets ? Face : M;
+    // ([cdb polish 2, owner: "the piers still read as thin poles") a deep deck's tall piers in big dressed blocks (mats.pierStone:
+    //  1 m courses, dark joints) — the quay walls' 0.45 m rubble faded to a flat grey from across the gorge
+    const PS = this.profile.deepDecks && this.mats.pierStone ? new Mesher() : SB;
     for (const { e, a, b } of t.pieces) {
       if (!e.bridges.length) continue;
       const { deck, toEnd } = deckSpans(e);
@@ -691,13 +694,13 @@ export class GraphTileBuilder {
           //  footing course 0.4 m proud at the foot, string courses up the shaft and under the cap — all in the coursed masonry
           const fall = top - bot, tb = Math.min(3.1, 1.6 + fall / 40), hb = half - .2 + fall / 30;   // ([cdb polish 2, owner] 3.2 m at the head, ≤ 6.2 at the foot)
           const cc = (u, v, y, w, h) => c(u * w, v * h, y);
-          const box = (y0, y1, w0, h0, w1, h1, col) => { for (const [u0, v0, u1, v1] of [[-1, -1, 1, -1], [1, -1, 1, 1], [1, 1, -1, 1], [-1, 1, -1, -1]]) SB.quad(cc(u0, v0, y0, w0, h0), cc(u1, v1, y0, w0, h0), cc(u1, v1, y1, w1, h1), cc(u0, v0, y1, w1, h1), col); };
+          const box = (y0, y1, w0, h0, w1, h1, col) => { for (const [u0, v0, u1, v1] of [[-1, -1, 1, -1], [1, -1, 1, 1], [1, 1, -1, 1], [-1, 1, -1, -1]]) PS.quad(cc(u0, v0, y0, w0, h0), cc(u1, v1, y0, w0, h0), cc(u1, v1, y1, w1, h1), cc(u0, v0, y1, w1, h1), col); };
           const foot = Math.min(bot + 2.5, top - 3);
           box(bot, foot, tb + .4, hb + .4, tb + .4, hb + .4, pier);                                       // the footing
-          SB.quad(cc(-1, -1, foot, tb + .4, hb + .4), cc(-1, 1, foot, tb + .4, hb + .4), cc(1, 1, foot, tb + .4, hb + .4), cc(1, -1, foot, tb + .4, hb + .4), pier);   // its top
+          PS.quad(cc(-1, -1, foot, tb + .4, hb + .4), cc(-1, 1, foot, tb + .4, hb + .4), cc(1, 1, foot, tb + .4, hb + .4), cc(1, -1, foot, tb + .4, hb + .4), pier);   // its top
           box(foot, top - .9, tb, hb, 1.6, half - .2, pier);                                              // the battered shaft
           // (string courses every ~7 m up the shaft, 10 cm proud: it reads as coursed masonry from across the gorge, not a pole)
-          for (let y = foot + 7; y < top - 4; y += 7) { const f = (y - foot) / Math.max(1, top - .9 - foot), w = tb + (1.6 - tb) * f + .1, h = hb + (half - .2 - hb) * f + .1; box(y, y + .35, w, h, w, h, pierCap); SB.quad(cc(-1, -1, y + .35, w, h), cc(-1, 1, y + .35, w, h), cc(1, 1, y + .35, w, h), cc(1, -1, y + .35, w, h), pierCap); }
+          for (let y = foot + 7; y < top - 4; y += 7) { const f = (y - foot) / Math.max(1, top - .9 - foot), w = tb + (1.6 - tb) * f + .1, h = hb + (half - .2 - hb) * f + .1; box(y, y + .35, w, h, w, h, pierCap); PS.quad(cc(-1, -1, y + .35, w, h), cc(-1, 1, y + .35, w, h), cc(1, 1, y + .35, w, h), cc(1, -1, y + .35, w, h), pierCap); }
           box(top - .9, top - .6, 1.85, half + .05, 1.85, half + .05, pierCap);                           // the string course
           box(top - .6, top, 1.75, half, 1.75, half, pierCap);                                            // the cap
         } else
@@ -734,7 +737,7 @@ export class GraphTileBuilder {
     }
     t.bankMesh = M.mesh(this.mats.road);
     if (t.bankMesh) this.group.add(t.bankMesh);
-    t.extra = [Face.mesh(this.mats.riverWall), Prom.mesh(this.mats.promenade)].filter(Boolean);   // (the railings: in the bank's mesh, the same material)
+    t.extra = [Face.mesh(this.mats.riverWall), Prom.mesh(this.mats.promenade), PS !== SB ? PS.mesh(this.mats.pierStone) : null].filter(Boolean);   // (the railings: in the bank's mesh, the same material)
     for (const m of t.extra) this.group.add(m);
     if (this.dressing) yield* this._dressingJob(t);
   }

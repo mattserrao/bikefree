@@ -52,7 +52,8 @@ def main():
         out['landmarks'].append({'label': 'Canal des Lanternes', 'model': 'canal', 'path': [ll(x, y) for x, y, _ in line], 'widthM': 13,
                                  'levels': [level(x) for x, _, _ in line],
                                  # ([cdb polish 2, 12 Dec] owner: "the water reads as a flat black rectangle") a slate green-blue
-                                 'murk': ['#3a4f55', '#36494f', '#3d5358', '#33464c', '#384c52'], 'murkEdge': '#25343a'})
+                                 'murk': ['#3a4f55', '#36494f', '#3d5358', '#33464c', '#384c52'], 'murkEdge': '#25343a',
+                                 'headsOnly': 1})   # (its water the full width along the pounds: cny-landmarks.js canal)
     # the rivers (creeks: ribbons on their beds)
     out['landmarks'].append({'label': 'la Brume', 'model': 'canal', 'creek': 1, 'widthM': 12, 'path': [ll(x, y) for x, y in LY.RIVER[1:]]})
     out['landmarks'].append({'label': 'la Vive', 'model': 'canal', 'creek': 1, 'widthM': 7, 'path': [ll(x, y) for x, y in LY.VIVE[1:]]})

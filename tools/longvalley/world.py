@@ -819,7 +819,7 @@ def write_osm(S_all, blds, pools, chan, L_unused=None):
     print(f'  OSM: {len(nodes)} nodes, {len(ways)} ways over {len(tiles)} tiles → {folder}')
 
 
-def write_far(G, sea, cell=150.0):
+def write_far(G, sea, cell=100.0):
     """([cdb polish 2, 12 Dec] review item 43, "the Pic's mountains a blurred smear from a distance") the map's own land past the
     streamed tiles (2.4 km): routes/cities/longvalley-far.json for js/world/toolbox/landscape/far-terrain.js (profile.farTerrain)
     — a square grid of `cell` m over the box, its heights from the sculpted field (the mean of each cell's 10 m samples, the
@@ -827,7 +827,7 @@ def write_far(G, sea, cell=150.0):
     ring's line show there), the snow line the Pic's (profile.snow), so its massif stands on the skyline as it is."""
     k = int(round(cell / CELL)); ny, nx = (NY // k), (NX // k)
     Gs = G[:ny * k, :nx * k].reshape(ny, k, nx, k)
-    H = .6 * Gs.mean(axis=(1, 3)) + .4 * Gs.max(axis=(1, 3))
+    H = .35 * Gs.mean(axis=(1, 3)) + .65 * Gs.max(axis=(1, 3))   # (the ridges and peaks kept sharp)
     S_ = sea[:ny * k, :nx * k].reshape(ny, k, nx, k).mean(axis=(1, 3)) > .5
     H = np.where(S_, -5.0, np.maximum(H, 1.0))
     n = max(nx, ny) + 1   # (square; its centre at (n − 1) / 2, as far-terrain.js lays the vertices)

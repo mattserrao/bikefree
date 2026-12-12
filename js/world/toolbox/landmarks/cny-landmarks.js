@@ -350,7 +350,13 @@ export function cnyLandmarkModels({ S, N, glows, plan, ground, local, L, Wa = nu
       const trailSide = l.creek ? 1 : canalSides(S2, hw, fixedLv);
       // ([Long Valley junctions, 9 Dec] a canal at given levels: its water ends where the ground comes up to within 0.25 m
       //  of it — at the heads by the towpath's junctions it lay out over the near-level ground in thin pale sheets)
-      if (fixedLv) for (const p of S2) for (const sd of [1, -1]) {
+      // ([cdb polish 2, 12 Dec] owner: "a long yellow-green strip down the middle of the canal") only near its heads: along the
+      //  pounds the towpath's fill lifts the ground in the channel to the water, so the search stopped ~3.5 m out and the banks
+      //  stood inside the channel; the full width there, and the ground cut under it (registerCanal: the water's widths)
+      const sAt = []; for (let i = 0, acc = 0; i < S2.length; i++) { if (i) acc += Math.hypot(S2[i].x - S2[i - 1].x, S2[i].z - S2[i - 1].z); sAt.push(acc); }
+      const sTot = sAt[sAt.length - 1] || 0;
+      if (fixedLv) for (const [pi, p] of S2.entries()) for (const sd of [1, -1]) {
+        if (l.headsOnly && sAt[pi] > 45 && sAt[pi] < sTot - 45) continue;
         const w = wOf(p, sd); let d = Math.min(w, hw * .5);
         while (d < w && L.heightAt(p.x + p.nx * sd * (d + .5), p.z + p.nz * sd * (d + .5)) < p.y - .25) d += .5;
         if (d < w) (p.ws ||= { 1: wOf(p, 1), [-1]: wOf(p, -1) })[sd] = Math.min(w, d + .6);

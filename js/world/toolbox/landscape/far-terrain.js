@@ -50,7 +50,7 @@ ${HASH_GLSL}
       c = mix(grass, forest, smoothstep(.4, .6, vn2(vW.xz * .0012)));
       c = mix(c, rockg, smoothstep(.45, .8, sl));
       // ([cdb polish 2, 12 Dec] a map's snow line — data.snow: Côte des Brumes' Pic — snow over it, the steepest faces bare rock)
-      if (uSnow.y > uSnow.x) c = mix(c, vec3(.72, .76, .82), smoothstep(uSnow.x, uSnow.y, h + (vn2(vW.xz * .002) - .5) * 60.) * (1. - .75 * smoothstep(.5, .85, sl)));
+      if (uSnow.y > uSnow.x) c = mix(c, vec3(.62, .66, .72), smoothstep(uSnow.x, uSnow.y, h + (vn2(vW.xz * .002) - .5) * 60.) * (1. - .85 * smoothstep(.22, .5, sl)) * (.55 + .45 * smoothstep(.3, .7, vn2(vW.xz * .006))));   /* (rock ribs and bare faces through it) */
     }
     c *= .9 + .2 * vn2(vW.xz * .003);
     vec3 L = c * (uSunCol * max(dot(n, uSunDir), 0.) + uAmb * (.6 + .4 * n.y));
