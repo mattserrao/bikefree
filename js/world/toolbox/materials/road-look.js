@@ -7,6 +7,8 @@ export const ROAD_LOOK = { tone: { value: new THREE.Vector3(1, 1, 1) }, leaves: 
   // ([cdb polish, 11 Dec] Côte des Brumes' asphalt: sat — the asphalt's saturation (1: as it is; .4: near neutral grey);
   //  leafCanopy — 1: the gutter leaves only under the crowns (the canopy map); hex — 1: the PBR asphalt's hex tiling even
   //  on Balanced, so its cracks don't repeat every 3.5 m)
-  sat: { value: 1 }, leafCanopy: { value: 0 }, hex: { value: 0 } };
+  sat: { value: 1 }, leafCanopy: { value: 0 }, hex: { value: 0 },
+  // ([cdb polish, 11 Dec] patches — 0: the worn roads' cut-in patch rectangles left out (review item 11: they read as hard-edged shadows))
+  patches: { value: 1 } };
 /** [zwift-look] The ground's: fall leaves on the grass (0–1; the leafLitter effect). */
 export const GROUND_LOOK = { litter: { value: 0 } };

@@ -43,7 +43,7 @@ import { skanCrop, cropMaterial, cropCardsJob, bale, roundBale, verge, bay, farm
 import { makeUpstateTrees, fallVariant, pickVariant } from './toolbox/vegetation/upstate-trees.js';
 import { OldGrowth } from './toolbox/vegetation/old-growth.js';
 import { planParkPlanting } from './toolbox/vegetation/park-planting.js';
-import { profileY, ditchFits, ditchGeometry, DITCH_DESERT, culvertEnd, goldenrod, laceAndChicory, tallGrass, cattails, utilityPole, wires, scrubClump, sageClump, roadSign, delineator, mileMarker } from './toolbox/landscape/roadside-ny.js';
+import { profileY, ditchFits, ditchGeometry, DITCH_DESERT, DITCH_BRETON, culvertEnd, goldenrod, laceAndChicory, tallGrass, cattails, utilityPole, wires, scrubClump, sageClump, roadSign, delineator, mileMarker } from './toolbox/landscape/roadside-ny.js';
 import { CANAL, canalAt } from './toolbox/landmarks/cny-landmarks.js';
 import { DESERT_COMMUNITIES, pickShrub, desertCommunity as desertCommunityOf } from './toolbox/vegetation/desert-communities.js';   // [plants phase 4]
 import { ROAD_LIFT } from './pose.js';
@@ -1563,7 +1563,7 @@ export class GraphCity {
         }
       }
     }
-    const geo = struct ? ditchGeometry(runs, this.desert ? DITCH_DESERT : null) : null;
+    const geo = struct ? ditchGeometry(runs, this.desert ? DITCH_DESERT : this.profile.kit === 'breton' ? DITCH_BRETON : null) : null;   // ([cdb polish] the Breton kit's duller green)
     if (geo) { const m = new THREE.Mesh(geo, this.ditchMat ||= (this.world.qualityKey === 'low' ? (x) => x : withSurfaceDetail)(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 }), 'ditch')); m.name = `Ditches ${t.key}`; m.receiveShadow = true; m.userData.lodM = 700; this._add(t, m); }
   }
   /**
