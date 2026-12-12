@@ -6,6 +6,7 @@ import { profileDistAt } from '../views.js';
 import { legLength, startPosition, stopsForDirection, stopNear, planRide } from '../route-plan.js';
 import { $, settings, trainer, session, imperial, fmtDist, distUnit, fmtElev, elevUnit, fmtTime } from './core.js';
 import { pacer } from './pacer-ui.js';
+import { raceOptsText } from './race-ui.js';   // [features, 12 Dec]
 import { pvLayout, renderPreview } from './preview.js';
 import { drawThumbs } from './routes-menu.js';
 import { previewRoute } from './route-loading.js';
@@ -172,7 +173,9 @@ function namedChips(list, max) {
 let optsRouteParts = [];
 function renderOptsSummary() {
   const route = $('routeOpts').hidden ? [] : optsRouteParts;
-  $('rideOptsSum').textContent = [...route, pacer.watts ? `pacer ${pacer.watts} W` : 'no pacer'].filter(Boolean).join(' · ');
+  // ([features, 12 Dec] a race: routes only)
+  if ($('raceOpt')) $('raceOpt').hidden = chosen !== 'route';
+  $('rideOptsSum').textContent = [...route, pacer.watts ? `pacer ${pacer.watts} W` : 'no pacer', chosen === 'route' ? raceOptsText() : ''].filter(Boolean).join(' · ');
 }
 /** The route-selector controls for a route: direction, start chips, length, and the plan's estimate. */
 function renderRouteSelector(r, cp) {

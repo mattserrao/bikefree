@@ -148,6 +148,7 @@ export class Session extends EventTarget {
     this.running = false;
     this.autoPaused = false;
     this.held = false; this._resumeAfterHold = false;   // [phase 8]
+    this.draft = 0;              // [features, 12 Dec] the CdA cut from riding in a race bot's slipstream (js/race/draft.js: 0–0.42)
     this.power = 0;
     this.cadence = 0;
     this.hr = null;
@@ -227,6 +228,7 @@ export class Session extends EventTarget {
   get turnPos() { return this.mode === 'route' ? this.routePos : this.sceneryPos; }
   /** On a network route (or network scenery): change the way you'll go at the next junction (−1 left, +1 right). */
   turn(dir) {
+    if (this.turnsLocked && this.mode === 'route') return false;   // [features, 12 Dec] a race keeps to its course (js/app/race-ui.js)
     const net = this.turnRide;
     if (!net || !net.choose(dir, this.turnPos)) return false;
     if (this.settings.haptics) this.ride.vibrate();
@@ -249,6 +251,19 @@ export class Session extends EventTarget {
 
   physicsParams() {
     return { ...DEFAULTS, riderKg: this.settings.riderKg, bikeKg: this.settings.bikeKg };
+  }
+  /**
+   * [features, 12 Dec, owner: "drafting must lighten the trainer's resistance (like Zwift)"] The rider's own physics: the
+   * params with the draft's CdA cut (a race: js/app/race-ui.js sets `draft`). The on-screen speed and the trainer's load
+   * both come from these — SIM: a lower simulated grade (simGradeForGear), ERG: a lower gear target (ergTargetForBike) —
+   * while a workout's ERG target and a conveyor's lightest resistance stay as they are. (The pacer and the plan's
+   * estimates keep physicsParams: no draft.)
+   */
+  riderParams() {
+    const p = this.physicsParams();
+    const cut = Math.min(0.5, Math.max(0, Number(this.draft) || 0));
+    if (cut > 0) p.cda *= 1 - cut;
+    return p;
   }
 
   _changed() { this.dispatchEvent(new Event('change')); }
@@ -469,8 +484,8 @@ export class Session extends EventTarget {
     }
     if (this.autoPaused && pedalling && !this.held && !this.holdResume) this.start();
 
-    // Physics
-    const p = this.physicsParams();
+    // Physics ([features] the draft's cut included: riderParams)
+    const p = this.riderParams();
     const grade = this.gradePct;
     // An assisted conveyor (an escalator) carries you at its own pace (no road physics on it), and you slow gently onto it.
     const carry = this.carry;

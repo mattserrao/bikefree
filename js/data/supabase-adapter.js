@@ -9,7 +9,7 @@
 //
 // Writes need a signed-in user (getAccessToken: the session's access token; row-level security checks user_id against
 // it). Reads of public things (segments, achievements, leaderboards) work with the anon key alone.
-import { normEffort, assertContract } from './contract.js';
+import { normEffort, normXpAward, assertContract } from './contract.js';
 
 const iso = (ms) => (ms == null ? null : new Date(ms).toISOString());
 const ms = (t) => (t == null ? null : typeof t === 'number' ? t : Date.parse(t));
@@ -45,6 +45,16 @@ export const toRideRow = (s) => ({
 export const fromRideRow = (r) => ({
   id: r.client_id, serverId: r.id, userId: r.user_id, map: r.map, routeId: r.route_id, name: r.name, startedAt: ms(r.started_at),
   timerS: num(r.timer_s), distanceM: num(r.distance_m), ascentM: num(r.ascent_m), avgPower: num(r.avg_power), demo: !!r.demo,
+});
+
+// [features, 12 Dec] XP awards (supabase/schema.sql xp_awards)
+export const toXpRow = (a) => ({
+  client_id: String(a.id), user_id: a.userId, ride_client_id: a.rideId != null ? String(a.rideId) : null, xp: a.xp,
+  items: a.items || [], map: a.map ?? null, awarded_at: iso(a.at), demo: !!a.demo,
+});
+export const fromXpRow = (r) => ({
+  id: r.client_id, serverId: r.id, userId: r.user_id, rideId: r.ride_client_id ?? null, xp: Number(r.xp), items: r.items || [],
+  map: r.map ?? null, at: ms(r.awarded_at), demo: !!r.demo,
 });
 
 export function createSupabaseAdapter({ url = '', anonKey = '', getAccessToken = null, userId = null, fetch: fetchFn = null } = {}) {
@@ -157,6 +167,17 @@ export function createSupabaseAdapter({ url = '', anonKey = '', getAccessToken =
       const query = { select: '*', user_id: eq(uid(userId)), map: eq(map || 'all') };
       const r = (await rest('user_stats', { query }))?.[0];
       return { rides: r ? Number(r.rides) : 0, distanceM: num(r?.distance_m) || 0, timeS: num(r?.timer_s) || 0, ascentM: num(r?.ascent_m) || 0 };
+    },
+
+    async saveXpAward(award) {
+      const a = normXpAward({ ...award, userId: uid(award.userId) });
+      const rows = await rest('xp_awards', { method: 'POST', query: { on_conflict: 'user_id,client_id' }, prefer: 'resolution=merge-duplicates,return=representation', body: toXpRow(a) });
+      return rows?.[0] ? fromXpRow(rows[0]) : a;
+    },
+
+    async getXp(userId) {
+      const r = (await rest('user_xp', { query: { select: '*', user_id: eq(uid(userId)) } }))?.[0];
+      return { xp: r ? Number(r.xp) : 0, awards: r ? Number(r.awards) : 0 };
     },
 
     async saveProfile(profile) {

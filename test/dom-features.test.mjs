@@ -1,0 +1,100 @@
+// [features, 12 Dec 2026] XP and races in the page (test/dom-app.mjs): a ride's XP shows in the summary and counts only
+// when the ride is saved (a discarded ride earns nothing); the menu shows the level; a race against bots set up in Ride
+// options runs with the ride (the field in the 3D world's source, the HUD's place, the user's draft into the session) and
+// its placings reach the summary.
+import { test, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { bootApp } from './dom-app.mjs';
+import { fakeWorld } from './fake-world.mjs';
+
+const page = await bootApp({ files: { 'routes/cities/index.json': { cities: [] } } });
+const { $ } = page;
+const { session, profiles } = page.bike;
+after(() => page.restore());
+const { dataStore } = await import('../js/data/index.js');
+const { rideJournal } = await import('../js/app/segments-ui.js');
+
+async function startBigSur() {
+  if (!$('routeCards').querySelector('.rcard[data-id="builtin-park-bigsur"]')) $('pmBack')?.click();
+  $('routeCards').querySelector('.rcard[data-id="builtin-park-bigsur"]').click();
+  await page.until(() => { const r = page.menu.routeCache.get('builtin-park-bigsur'); return r && page.loading.previewRoute === r && $('pvTitle').dataset.full === r.name; }, 8000, 'Big Sur');
+  if ($('startBtn').disabled) { $('trainerBtn').click(); await page.until(() => !$('startBtn').disabled, 4000, 'the trainer'); }
+  $('startBtn').click();
+  await page.until(() => $('loadScreen').hidden, 8000, 'the loading screen');
+}
+async function finishWith(button) {
+  $('pauseBtn').click();
+  await page.until(() => !$('pauseOverlay').hidden, 2000, 'the pause card');
+  $('finishBtn').click();
+  assert.ok($('summary').open);
+  const xp = $('sumXp').textContent;
+  $(button).click();
+  await page.until(() => !$('setup').hidden, 4000, 'back on the menu');
+  return xp;
+}
+
+test('XP: the summary shows the ride\'s XP; a discarded ride earns nothing, a saved one counts; the menu shows the level', async () => {
+  assert.deepEqual(page.errors.map(String), [], 'errors while booting');
+  await page.until(() => !$('xpLine').hidden, 4000, 'the menu\'s level line');
+  assert.match($('xpLine').textContent, /Level 1/);
+  const u = profiles.active.id;
+  assert.equal((await dataStore().getXp(u)).xp, 0);
+  await startBigSur();
+  await page.pedal(400, { kph: 36, rpm: 90, watts: 300 });   // (over a km)
+  assert.ok(session.distanceM > 1000, `ridden ${session.distanceM} m`);
+  const shown = await finishWith('sumDiscard');
+  assert.match(shown, /\+\d+ XP/);
+  assert.match(shown, /km ridden/);
+  await page.settle(20);
+  assert.equal((await dataStore().getXp(u)).xp, 0, 'a discarded ride earns nothing');
+  assert.deepEqual(rideJournal.rides(), [], 'nothing left provisional');
+
+  await startBigSur();
+  await page.pedal(400, { kph: 36, rpm: 90, watts: 300 });
+  const km = Math.floor(session.distanceM / 1000);
+  const saved = await finishWith('sumSave');
+  const plus = Number(/\+([\d,]+) XP/.exec(saved)[1].replace(/,/g, ''));
+  assert.ok(plus >= km * 10, `+${plus} XP for ${km} km`);
+  await page.until(async () => (await dataStore().getXp(u)).xp === plus, 4000, 'the award saved');
+  await page.until(() => new RegExp(`${plus.toLocaleString('en-US')} XP`).test($('xpLine').textContent), 4000, 'the menu\'s total');
+  assert.deepEqual(page.errors.map(String), []);
+});
+
+test('a race: set up in Ride options, the field in the world, the place on the HUD, the draft in the session, the placings in the summary', async () => {
+  // Ride options › Race: on, 12 riders, Teams, Hard
+  $('raceSeg').querySelector('[data-race="1"]').click();
+  assert.equal($('raceCtl').hidden, false);
+  $('raceSize').value = '12'; $('raceSize').dispatchEvent(new page.window.Event('change'));
+  $('raceModeSeg').querySelector('[data-mode="teams"]').click();
+  $('raceDiffSeg').querySelector('[data-diff="hard"]').click();
+  assert.match($('rideOptsSum').textContent, /race 12 · teams · hard/);
+  await startBigSur();
+  const race = page.bike.race;
+  assert.ok(race, 'a race');
+  assert.equal(race.riders.length, 12);
+  assert.equal(race.mode, 'teams');
+  const w = fakeWorld.instances.at(-1);
+  assert.equal(w.raceSource().length, 11, 'the 11 bots in the world');
+  await page.pedal(60, { kph: 34, rpm: 90, watts: 220 });
+  assert.equal(race.phase, 'race', 'past the start line');
+  assert.equal($('hRace').hidden, false);
+  assert.match($('hRace').textContent, /\d+ \/ 12/);
+  assert.equal(session.draft, race.userDraft);
+  // a short race: the finish brought near
+  const s0 = race.user.s; race.finishM = race.user.s + 40;
+  await page.pedal(30, { kph: 34, rpm: 90, watts: 220 });
+  assert.ok(race.user.finishT != null, `the user finished (${s0} → ${race.user.s}, ${race.phase}, ${session.running}, ${page.bike.race === race})`);
+  $('pauseBtn').click();
+  await page.until(() => !$('pauseOverlay').hidden, 2000, 'the pause card');
+  $('finishBtn').click();
+  assert.equal($('sumRace').hidden, false);
+  assert.match($('sumRace').textContent, /Race · \d+(st|nd|rd|th) of 12/);
+  assert.equal($('sumRace').querySelectorAll('tbody tr').length, 12);
+  assert.match($('sumXp').textContent, /Race · \d+(st|nd|rd|th) of 12/, 'the placing\'s XP');
+  $('sumDiscard').click();
+  await page.until(() => !$('setup').hidden, 4000, 'back on the menu');
+  assert.equal(page.bike.race, null, 'the race is over');
+  assert.equal(session.draft, 0);
+  $('raceSeg').querySelector('[data-race="0"]').click();
+  assert.deepEqual(page.errors.map(String), []);
+});

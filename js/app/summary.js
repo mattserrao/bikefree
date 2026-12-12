@@ -9,6 +9,8 @@ import { ftpRun } from './hud.js';
 import { riderName, statFacts, renderProfile, useActiveProfile } from './profiles-ui.js';
 import { rideFinished } from './bug-finder.js';
 import { segmentSummaryHtml, segmentsRideEnded, settleUnfinishedRides } from './segments-ui.js';
+import { xpSummaryHtml } from './xp-ui.js';   // [features, 12 Dec] the ride's XP
+import { raceSummaryHtml } from './race-ui.js';   // [features, 12 Dec] the race's placings
 import { MAP_PICTURES, ridePositions, rideOnPicture, drawRideLine } from '../ride-map.js';
 
 // ---------- Ride summary / finishing ----------
@@ -76,6 +78,10 @@ function openSummary(title) {
   $('sumLaps').innerHTML = lapTable(snap);
   $('sumSegs').innerHTML = segmentSummaryHtml();   // (the ride's timed segments: js/app/segments-ui.js)
   $('sumSegs').hidden = !$('sumSegs').innerHTML;
+  // [features, 12 Dec] the race's placings (its XP is in the ride's) and the ride's XP: provisional until it's saved
+  $('sumRace').innerHTML = raceSummaryHtml();
+  $('sumRace').hidden = !$('sumRace').innerHTML;
+  $('sumXp').innerHTML = xpSummaryHtml(snap.summary.distanceM);
   renderFtpResult();
   renderRideMap(snap).catch(() => {});
   const dlg = $('summary');

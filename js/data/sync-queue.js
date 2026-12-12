@@ -21,7 +21,7 @@ import { memoryStorage } from './local-adapter.js';
 import { assertContract } from './contract.js';
 
 const KEY = 'bikefree.data.v1.queue';
-export const SYNCED_WRITES = ['saveEffort', 'saveAchievementProgress', 'unlockAchievement', 'saveRideSummary', 'saveProfile'];
+export const SYNCED_WRITES = ['saveEffort', 'saveAchievementProgress', 'unlockAchievement', 'saveRideSummary', 'saveProfile', 'saveXpAward'];
 
 /** The queue's key for a write: the same key = the same record (a later one replaces it, or is the same). */
 export function writeKey(method, args) {
@@ -30,6 +30,7 @@ export function writeKey(method, args) {
     case 'saveEffort': return `effort:${a?.userId}:${a?.id}`;
     case 'saveRideSummary': return `ride:${a?.userId}:${a?.id}`;
     case 'saveProfile': return `profile:${a?.id}`;
+    case 'saveXpAward': return `xp:${a?.userId}:${a?.id}`;   // [features, 12 Dec]
     case 'saveAchievementProgress': return `progress:${a}:${b}`;
     case 'unlockAchievement': return `unlock:${a}:${b}`;
     default: return `${method}:${JSON.stringify(args)}`;
@@ -116,7 +117,7 @@ export function createSyncedStore({ local, remote, queue }) {
   const write = (method) => async (...args) => {
     const r = await local[method](...args);
     // (the effort and the ride as the device saved them: their ids are the client ids)
-    queue.enqueue(method, method === 'saveEffort' || method === 'saveRideSummary' ? [r] : args);
+    queue.enqueue(method, method === 'saveEffort' || method === 'saveRideSummary' || method === 'saveXpAward' ? [r] : args);
     return r;
   };
   const remoteFirst = (method) => async (...args) => {
@@ -142,6 +143,8 @@ export function createSyncedStore({ local, remote, queue }) {
     getRideSummaries: (...a) => local.getRideSummaries(...a),
     getStats: (...a) => local.getStats(...a),
     saveProfile: write('saveProfile'),
+    saveXpAward: write('saveXpAward'),            // [features, 12 Dec] XP: kept on the device, queued for Supabase
+    getXp: (...a) => local.getXp(...a),
   };
   return assertContract(store);
 }

@@ -20,6 +20,7 @@ class FakeWorld {
   dispose() { this.disposed = true; this.calls.push('dispose'); }
   setSource(fn) { this.source = fn; }
   setPacerSource(fn) { this.pacerSource = fn; }
+  setRaceSource(fn) { this.raceSource = fn; }
   setCourseMarks(m) { this.marks = m; }
   setPath(p) { this.path = p; }
   setPreload() {}

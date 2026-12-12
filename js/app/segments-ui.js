@@ -16,6 +16,7 @@ import { AchievementTracker } from '../achievements.js';
 import { dataStore, createRideJournal } from '../data/index.js';
 import { collectClimbMarkers, MarkerTracker, markerMessage } from '../markers.js';
 import { $, toast, log, profiles, session, settings, imperial, fmtDist, distUnit, escapeHtml } from './core.js';
+import { noteEffort, noteAchievement, xpRideEnded } from './xp-ui.js';   // [features, 12 Dec] XP
 
 /** The rides' provisional records (js/data/ride-journal.js). */
 export const rideJournal = createRideJournal();
@@ -237,13 +238,18 @@ async function onFinish(ev) {
     } catch (err) { log('app', `Could not keep the segment time: ${err?.message || err}`, 'error'); }
   }
   if (S.ach) unlocked(S.ach.onSegment(def.id));
+  // [features, 12 Dec] XP: the effort (a first time, a PB, the top time on the segment's leaderboard: the KOM / the win)
+  if (rid != null) {
+    const top = demo ? Promise.resolve(false) : dataStore().getLeaderboard(def.id, { limit: 1 }).then((rows) => !rows?.[0] || ev.elapsedS < rows[0].elapsedS).catch(() => false);
+    top.then((t) => noteEffort({ name: def.name, kind: def.kind, first: !best, pb: r.pb && !!best, top: t && r.pb, map: def.map }));
+  }
 }
 
 function unlocked(list) {
   for (const a of list || []) {
     toast(`Achievement unlocked · ${a.name} — ${a.description}`);
     log('app', `Achievement unlocked: ${a.name}`, 'ok');
-    if (rideIdNow() != null) rideJournal.unlock(rideIdNow(), S.achUser || userId(), a.id);   // (saved with the ride)
+    if (rideIdNow() != null) { rideJournal.unlock(rideIdNow(), S.achUser || userId(), a.id); noteAchievement(a); }   // (saved with the ride; [features] its XP too)
   }
   if (list?.length) saveProgress(true);
 }
@@ -412,6 +418,7 @@ export async function segmentsRideEnded(ride, { outcome = ride ? 'saved' : 'disc
   // (the achievements' state again from what's saved: a discarded ride's unlocks and progress gone)
   S.map = null; S.achUser = null; S.ach = null; S.tracker = null; S.markers = null;
   renderAchFold();   // [features, 12 Dec] (the menu's fold: what the ride unlocked, or nothing after a discard)
+  xpRideEnded();     // [features, 12 Dec] (the ride's XP was committed with the journal, or dropped: the menu's level again)
   if (!ride) return;
   const s = ride.summary || {};
   if (profiles.active) dataStore().saveProfile({ id: profiles.active.id, name: profiles.active.name || '' }).catch(() => {});   // (the leaderboards' names)

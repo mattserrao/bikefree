@@ -16,6 +16,7 @@ import { renderHudStatic, renderHud, renderTurnPrompt } from './hud.js';
 import { previewRoute } from './route-loading.js';
 import { previewWorkout } from './workouts-ui.js';
 import { openSummary } from './summary.js';
+import { prepareRace, raceRidersFor, raceDots } from './race-ui.js';   // [features, 12 Dec] races against bots
 
 // ---------- Start and finish arches in the 3D world ----------
 // START about ten seconds of easy pedalling in, named for where you are; FINISH (or GOAL, when you keep
@@ -69,6 +70,7 @@ async function startRide() {
   if (run !== loadRun) return;   // (cancelled meanwhile)
   session.setScenery(session.mode === 'route' ? null : route);
   if (!session.hasRide || pacerKey !== rideKey()) resetPacer();
+  prepareRace();   // [features, 12 Dec] (a race, when on, for this route ride: its grid round you)
   setLoadInfo(run, route);
   await openWorld(route);
   if (run !== loadRun) return;
@@ -342,13 +344,13 @@ function renderMinimap(now = performance.now(), force = false) {
     const up = net.prompt(pos, session.speedMps);
     const span = net.profileSpan(pos);
     drawNetworkMinimap($('hMapCanvas'), net, pos, { mode: settings.minimap === 'course' ? 'course' : 'follow', now,
-      pacerPos: !pacer.on ? null : pacerPath(route) ? pacerPath(route).latLon(pacerPosOn(route)) : pacerPosOn(route), up,
+      pacerPos: !pacer.on ? null : pacerPath(route) ? pacerPath(route).latLon(pacerPosOn(route)) : pacerPosOn(route), up, others: raceDots(route),
       aheadTo: Math.max(span[1], net.endOf(Math.min(net.entries.length - 1, net.entryAt(pos) + 1))) });
     return;
   }
   drawMinimap($('hMapCanvas'), route, riderPosOn(route), {
     mode: settings.minimap === 'course' ? 'course' : 'follow', now,
-    pacerPos: pacer.on ? pacerPosOn(route) : null,
+    pacerPos: pacer.on ? pacerPosOn(route) : null, others: raceDots(route),   // ([features] the race's field)
   });
 }
 function applyHudPrefs() {
@@ -465,6 +467,8 @@ function wireWorld(route) {
     return { pos: pacerPosOn(route), speed: session.running ? pacer.speed : 0, cadence: session.running ? pacer.cadence : 0,
       grade: pacer.grade, power: session.running ? pacer.watts : 0, ftp: settings.ftp, path: pacerPath(route) };
   });
+  // [features, 12 Dec] the race's field (js/app/race-ui.js): each bot's route metre, lane, speed and kit
+  world.setRaceSource?.(() => raceRidersFor(route));
 }
 function cycleWeather() {
   // The route decides which presets it offers and what they're called (Pittsburgh: Clear, River fog, Clouds).

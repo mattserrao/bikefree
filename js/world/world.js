@@ -17,6 +17,7 @@ import { Look, LOOKS } from './toolbox/atmosphere/look.js';
 import { StylizedTerrain, SCENERY_QUALITY } from './stylized-terrain.js';
 import { lockedChase, riderPose, routePoint, ROAD_WIDTH, CHASE, CHASE_CLOSE, CAMERAS, DEFAULT_CAMERA, PACER_LANE, leanAlong, stepLean } from './pose.js';
 import { loadRider } from './rider.js';
+import { RaceRiders, RACE_NEAR } from './toolbox/life/race-riders.js';   // [features, 12 Dec] a race's field
 import { PerfMonitor } from './perf.js';
 import { HAZE, AERIAL, AERIAL_COLOR, installHaze } from './toolbox/atmosphere/haze.js';
 import { vistaConfig } from './toolbox/atmosphere/vista.js';
@@ -552,6 +553,25 @@ export class World {
 
   /** The virtual pacer: a function returning {pos, speed, cadence, path?} along the route, or null when off (path: its own PathFollower on a network ride). */
   setPacerSource(fn) { this.pacerSource = fn; this._pacerInit = false; }
+  /** [features, 12 Dec] A race's field: a function returning [{ id, pos, x, speed, cadence, … }] or null (no race). */
+  setRaceSource(fn) { this.raceSource = fn; }
+  /** [features] The field drawn (js/world/toolbox/life/race-riders.js), on the network path or the route's own line. */
+  _updateRace(dt) {
+    const field = this.raceSource?.() || null;
+    if (!field?.length) { if (this.raceRiders) { this.raceRiders.dispose(); this.raceRiders = null; } return; }
+    if (this.raceRiders && this.raceRiders.capacity < field.length) { this.raceRiders.dispose(); this.raceRiders = null; }
+    this.raceRiders ||= new RaceRiders(this, { capacity: field.length, near: RACE_NEAR[this.qualityKey] ?? 5 });
+    const R = this.route, total = R.total;
+    if (this.path) { this.raceRiders.tick(dt, field, (p, lane, out) => this._placePath(p, lane, out), (c, t, v, h) => this._followPath(c, t, v, h)); return; }
+    // (the route's own line: as the pacer, wrapped round a loop)
+    const follow = (cur, target, v, h) => {
+      let x = cur + v * h, err = target - wrapDist(R, x);
+      if (R.closed) { if (err > total / 2) err -= total; if (err < -total / 2) err += total; }
+      x = Math.abs(err) > 60 ? target : x + err * Math.min(1, h * 1.5);
+      return R.closed ? wrapDist(R, x) : Math.max(0, Math.min(total, x));
+    };
+    this.raceRiders.tick(dt, field, (p, lane, out) => this._place(p, lane, out), follow);
+  }
 
   /** Point on the road at distance s, `lane` × road width right of the centre line (with the U-turn drifts). */
   _place(s, lane, out = { pos: new THREE.Vector3(), fwd: new THREE.Vector3(), flat: new THREE.Vector3() }) {
@@ -829,6 +849,7 @@ export class World {
 
     this._updateCamera(riderPos, flat, fwd, dt, src.speed || 0);
     inView.frame(this.camera);   // [cull] the view the life pools test against (core/in-view.js)
+    this._updateRace(dt);   // [features, 12 Dec] (after the view: its far figures are culled against it)
     this.terrain.uniforms.uTime.value = now / 1000;
     this.weather?.tick(dt);
     this.effects?.tick(now / 1000, dt);   // [blocks]
@@ -1127,6 +1148,7 @@ export class World {
     this.terrain.dispose();
     this.farTerrain?.dispose();
     this.sun.shadow.map?.dispose(); this.sun.shadow.mapPass?.dispose();
+    this.raceRiders?.dispose(); this.raceRiders = null;   // [features]
     this.rider?.dispose?.(); this.pacer?.dispose?.();
     // [review 27 Nov] the scene sweep, the figures' shared caches, then the renderer and forceContextLoss()
     // (render-core.js teardownWorld: the GPU memory freed now, not when the canvas is collected)

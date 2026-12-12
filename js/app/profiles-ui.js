@@ -5,6 +5,8 @@ import * as store from '../store.js';
 import { GENDERS, initials, cmToFtIn, ftInToCm } from '../profiles.js';
 import { $, log, settings, profiles, session, imperial, fmtDist, distUnit, fmtElev, elevUnit, escapeHtml } from './core.js';
 import { fact } from './preview.js';
+import { refreshXp } from './xp-ui.js';   // [features, 12 Dec] the level on the menu
+import { renderAchFold } from './segments-ui.js';
 
 // ---------- Profiles ----------
 const riderName = (p) => p.name?.trim() || `Rider ${profiles.all.indexOf(p) + 1}`;
@@ -30,6 +32,7 @@ async function renderProfile() {
   $('welcome').hidden = !welcome;
   if (welcome) { settings.welcomeSeen = true; saveSettings(settings); }
   if ($('profileDlg').open) fillProfileStats();
+  refreshXp(); renderAchFold();   // [features, 12 Dec] (this rider's level and achievements)
 }
 
 const pform = $('profileDlg').querySelector('form');

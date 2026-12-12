@@ -26,6 +26,9 @@
 //   getRideSummaries(userId, { map, limit })          → summaries, newest first
 //   getStats(userId, { map })                         → { rides, distanceM, timeS, ascentM }
 //   saveProfile(profile)                              → { id, name, … } (a rider's public name for the leaderboards)
+//   saveXpAward(award)                                → the award saved ([features, 12 Dec] js/xp.js: one per saved ride)
+//       award: { id, userId, rideId?, xp, items: [{ kind, label, xp }], map?, at, demo? }   (the same id again replaces it)
+//   getXp(userId)                                     → { xp, awards } the rider's total (demo rides' awards not counted)
 //
 // `demo` efforts (Demo mode: the rider holds a set speed) are kept apart: getBest / getLast / getSegmentEfforts see only
 // real efforts unless asked for demo ones, and never mix the two; leaderboards never show them.
@@ -34,6 +37,7 @@ export const DATA_METHODS = [
   'getSegments', 'saveEffort', 'getSegmentEfforts', 'getBest', 'getLast', 'getLeaderboard', 'getAchievementCounts',
   'getAchievements', 'saveAchievementProgress', 'unlockAchievement',
   'saveRideSummary', 'getRideSummaries', 'getStats', 'saveProfile',
+  'saveXpAward', 'getXp',   // [features, 12 Dec] XP (js/xp.js)
 ];
 
 /** Throws unless `adapter` has every method of the contract. Returns it. */
@@ -53,6 +57,15 @@ export function normEffort(e, now = Date.now()) {
     splits: Array.isArray(e.splits) && e.splits.length && e.splits.every(Number.isFinite) ? e.splits : null,
     rideId: e.rideId ?? null, startedAt: e.startedAt ?? now, createdAt: e.createdAt ?? now, demo: !!e.demo,
   };
+}
+
+/** [features, 12 Dec] An XP award as the contract has it (fills defaults, checks the essentials). */
+export function normXpAward(a, now = Date.now()) {
+  if (!a?.userId || a.id == null) throw new Error('An XP award needs a userId and an id');
+  const xp = Math.round(Number(a.xp));
+  if (!(Number.isFinite(xp) && xp >= 0)) throw new Error('An XP award needs its XP');
+  const items = Array.isArray(a.items) ? a.items.filter((i) => i && Number.isFinite(i.xp)).map((i) => ({ kind: String(i.kind || ''), label: String(i.label || ''), xp: Math.round(i.xp) })) : [];
+  return { id: String(a.id), userId: String(a.userId), rideId: a.rideId ?? null, xp, items, map: a.map ?? null, at: a.at ?? now, demo: !!a.demo };
 }
 
 /** The start of the calendar month (local time) that `t` (ms) falls in, in ms. */

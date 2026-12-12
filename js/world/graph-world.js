@@ -26,6 +26,7 @@ import { cyclists } from './toolbox/life/population.js';   // [27 Nov] half the 
 import { RoadLife } from './toolbox/life/road-life.js';
 import { ParkLife } from './toolbox/life/park-life.js';   // [nyc-alive] the park's life round the drive (profile.parkLife)   // [nyc-detail] runners and pedicabs on Central Park's drives (profile.roadLife)
 import { RoadRiders } from './toolbox/life/road-riders.js';   // [gap 15] other riders on the road
+import { RaceRiders, RACE_NEAR } from './toolbox/life/race-riders.js';   // [features, 12 Dec] a race's field
 import { RoadsideCommerce } from './toolbox/city/roadside-commerce.js';   // [business pass] gas stations, fast food, strip malls
 import { FarTerrain } from './toolbox/landscape/far-terrain.js';   // [evidence 27 Nov] the land beyond the ground, out to ~45 km
 import { makeSkyDome } from './toolbox/atmosphere/sky-dome.js';
@@ -371,6 +372,7 @@ export class GraphWorld {
     this.running = false;
     this.source = null;
     this.pacerSource = null;
+    this.raceSource = null;   // [features, 12 Dec] the race's field (js/app/race-ui.js raceRidersFor), or null
     this.qualityKey = opts.quality || 'balanced';
     this.weatherKey = 'clear';
     const o = this.json.origin;
@@ -647,6 +649,21 @@ export class GraphWorld {
     this.pacerCrank += ((src.cadence || 0) / 60) * Math.PI * 2 * dt;
     this.pacer.group.visible = true;
     this.pacer.update(P.pos, P.fwd, this.pacerCrank, src.speed || 0, Math.min(dt, 0.1), src);
+  }
+  /** [features, 12 Dec] A race's field: a function returning [{ id, pos, x, speed, cadence, … }] or null (no race). */
+  setRaceSource(fn) { this.raceSource = fn; }
+  /** [features] The field drawn (js/world/toolbox/life/race-riders.js): made with the first race, gone with it. The road's
+   *  company (RoadRiders) gives way to it — the field is the company. */
+  _updateRace(dt) {
+    const field = this.path ? this.raceSource?.() || null : null;
+    if (!field?.length) { if (this.raceRiders) { this.raceRiders.dispose(); this.raceRiders = null; } return; }
+    if (this.raceRiders && this.raceRiders.capacity < field.length) { this.raceRiders.dispose(); this.raceRiders = null; }
+    if (!this.raceRiders) {
+      this.raceRiders = new RaceRiders(this, { capacity: field.length, near: RACE_NEAR[this.qualityKey] ?? 5 });
+      this.roadRiders?.dispose(); this.roadRiders = null;
+    }
+    const follow = (cur, target, speed, t) => { const x = cur + speed * t, err = target - x; return Math.max(0, Math.abs(err) > 60 ? target : x + err * Math.min(1, t * 1.5)); };
+    this.raceRiders.tick(dt, field, (p, lane, out) => this._place(p, lane, out), follow);
   }
   setPath(path) { this.path = path || null; }
   setCourseMarks() {}                             // (no arches on a free ride)
@@ -925,6 +942,7 @@ export class GraphWorld {
 
   dispose() {
     if (this.disposed) return;
+    this.raceRiders?.dispose(); this.raceRiders = null;   // [features]
     this.roadRiders?.dispose(); this.roadRiders = null; this.roadLife?.dispose(); this.roadLife = null; this.parkLife?.dispose(); this.parkLife = null;
     this.commerce?.dispose(); this.commerce = null;
     if (this.far) { this.scene.remove(this.far.mesh); this.far.dispose(); this.far = null; }
@@ -1014,7 +1032,8 @@ export class GraphWorld {
     this._rideSpeed = src.speed || 0;   // ([render wave 4] the motion blur's speed)
     this._updatePacer(dt);
     // [gap 15] company on the road: a few riders in other kits on the way you ride (none on Light, or where a map says so)
-    if (this.path && !this.roadRiders && this.qualityKey !== 'low' && this.profile.riders !== false && !this.gfx?.noRiders)
+    this._updateRace(dt);   // [features, 12 Dec]
+    if (this.path && !this.roadRiders && !this.raceRiders && this.qualityKey !== 'low' && this.profile.riders !== false && !this.gfx?.noRiders)
       this.roadRiders = new RoadRiders(this, { count: cyclists({ ultra: 8, high: 6, balanced: 4 }[this.qualityKey] ?? 4) });
     this.roadRiders?.tick(dt, this.p, src.speed || 0);
     if (this.path && !this.roadLife && this.profile.roadLife && this.qualityKey !== 'low' && !this.gfx?.noRiders) { const q = this.profile.roadLife, k = { ultra: 1, high: .75 }[this.qualityKey] ?? .6; this.roadLife = new RoadLife(this, { runners: Math.round(q.runners * k), pedicabs: Math.round((q.pedicabs || 0) * k), ...(q.kinds ? { kinds: q.kinds } : {}), ...(q.names ? { names: q.names } : {}) }); }
