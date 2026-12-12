@@ -945,9 +945,11 @@ export class GraphCity {
       //  trunks further off the edge and no crown reaching over it — smaller to fit, or none)
       const RC = !mapped && !over && this.profile.trees?.roadClear;
       if (RC) {
-        if (de < RC.trunkM) return false;
+        // (a conifer's lowest boughs sweep out ~1.3 × its crown's radius, at the camera's height on a hillside above the road)
+        const cf = /spruce|hemlock|fir|pine/.test(name), rr = sp.r * (cf ? 1.3 : 1);
+        if (de < RC.trunkM + (cf ? 2 : 0)) return false;
         const reach = de - RC.crownGapM;
-        if (sp.r * k > reach) { k = reach / sp.r; if (k < .45) return false; }
+        if (rr * k > reach) { k = reach / rr; if (k < .45) return false; }
       }
       let crown = sp.r * k * .85;
       if (!clearOf(x, z, crown, mapped)) { k *= .6; crown = sp.r * k * .85; if (k < .35 || !clearOf(x, z, crown, mapped)) return false; }
