@@ -110,10 +110,9 @@ for (const shot of shots) {
     // lets the browser present and clear the WebGL drawing buffer, and every still came back blank)
     const THREE = window.__fingerprint ? await import('/vendor/three.js') : null;
     w.stop();
-    // ([11 Dec] --software: the effects' sky dome (toolbox/effects/sky.js, gl_Position.xyww on the far plane) passes the
-    //  depth test over the whole scene under SwiftShader, so every solid surface came out the sky's haze colour — the
-    //  scenes' "washed white" stills. Hidden for software stills only: the model's sky behind it still draws the sky.)
-    if (SOFTWARE) w.scene.traverse((o) => { if (o.name === 'Sky dome') o.visible = false; });
+    // ([legacy restore, 12 Dec] the 11 Dec "hide the sky dome in software stills" is gone: the white-out it hid wasn't
+    //  SwiftShader's — the dome sat on a reversed depth buffer's near plane on every GPU with EXT_clip_control (fixed in
+    //  toolbox/effects/sky.js); stills show the dome again, so they show what the rider sees)
     if (evalJs) new Function('w', evalJs)(w);
     for (let k = 0; k < 600 && (t.forestQueue?.length || k < 2); k++) { t._lastX = Infinity; t.update(c.x, c.z); }
     t.city?.streetKit?.flush();   // [street-kit] chunks whose kit work is still queued
