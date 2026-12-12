@@ -86,7 +86,7 @@ export class FarTerrain {
       if (!(low(a) && low(c) && low(b))) { idx[q++] = a; idx[q++] = c; idx[q++] = b; }
       if (!(low(b) && low(c) && low(d))) { idx[q++] = b; idx[q++] = c; idx[q++] = d; }
     }
-    idx = idx.slice(0, q);
+    idx = n * n < 65536 ? Uint16Array.from(idx.subarray(0, q)) : idx.slice(0, q);   // ([cdb polish 2] 16-bit where it fits: half the memory)
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     g.setIndex(new THREE.BufferAttribute(idx.slice(), 1));   // (a copy: the hole is cut from `idx`)

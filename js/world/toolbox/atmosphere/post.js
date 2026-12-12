@@ -524,7 +524,9 @@ const finishFrag = /* glsl */`
     // depth of field: the half-size blur, mixed in by this pixel's own circle of confusion (full-size depth: crisp edges)
     if (uDofOn > 0.) { float k = dofCoc(isSky(vUv) ? 1e5 : viewZ(vUv)) * uDof.z; c = mix(c, texture2D(tDof, vUv).rgb, clamp(k * .5, 0., 1.)); }
     // colour fringing at the corners only (a lens, not a glitch)
-    if (uLook.w > 0.) {
+    // ([cdb polish 2, 12 Dec] owner: "a faint green ring round the sun" — not on the sky: the sun's disc near a corner split
+    //  into its red and blue outward and inward, leaving a green circle at its rim (every map; the land's edges keep it))
+    if (uLook.w > 0. && !isSky(vUv)) {
       vec2 o = d * uLook.w * smoothstep(.12, .5, r2);
       c.r = mix(c.r, texture2D(tSrc, vUv + o).r, .85); c.b = mix(c.b, texture2D(tSrc, vUv - o).b, .85);
     }

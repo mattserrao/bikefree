@@ -1228,7 +1228,7 @@ export class GraphCity {
       this.stats.frontYards = (this.stats.frontYards || 0) + n;
     }
     const geo = driveStrips(t.homes, g, t.aprons || []);
-    if (geo) { const m = new THREE.Mesh(geo, this.lotMaterial); m.name = `Driveways ${t.key}`; m.receiveShadow = true; this._add(t, m); }
+    if (geo) { const m = gpuOnly(new THREE.Mesh(geo, this.lotMaterial)); m.name = `Driveways ${t.key}`; m.receiveShadow = true; this._add(t, m); }   // ([cdb polish 2, owner: memory] the arrays let go once drawn: the Breton aprons had kept ~6 MB on the CPU)
     this.stats.driveways = (this.stats.driveways || 0) + t.homes.length;
   }
 

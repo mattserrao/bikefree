@@ -250,7 +250,7 @@ export function driveStrips(list, groundH, aprons = []) {
     for (let i = 0; i < 4; i++) {
       const c = (a, b) => [r.cx + r.ux * a + r.vx * b, r.cz + r.uz * a + r.vz * b];
       const e = [[-r.hu, -r.hv, r.hu, -r.hv, 0, -1], [r.hu, -r.hv, r.hu, r.hv, 1, 0], [r.hu, r.hv, -r.hu, r.hv, 0, 1], [-r.hu, r.hv, -r.hu, -r.hv, -1, 0]][i];
-      const [a0, b0, a1, b1, na, nb] = e, L = Math.hypot((a1 - a0) * 1, (b1 - b0) * 1), n = Math.max(1, Math.ceil(L / 2));
+      const [a0, b0, a1, b1, na, nb] = e, L = Math.hypot((a1 - a0) * 1, (b1 - b0) * 1), n = Math.max(1, Math.ceil(L / 3));   // ([cdb polish 2, memory] 3 m pieces)
       for (let k = 0; k < n; k++) {
         const t0 = k / n, t1 = (k + 1) / n, s0 = [a0 + (a1 - a0) * t0, b0 + (b1 - b0) * t0], s1 = [a0 + (a1 - a0) * t1, b0 + (b1 - b0) * t1];
         // (the outer corners carried round: the pieces at each end reach out to the next side's strip)

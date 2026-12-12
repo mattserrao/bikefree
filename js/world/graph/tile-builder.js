@@ -9,7 +9,7 @@ import { ROAD_LIFT } from '../toolbox/core/road-frame.js';   // [review 27 Nov] 
 import { canalAt } from '../toolbox/landmarks/cny-landmarks.js';
 import { due } from '../toolbox/core/jobs.js';
 import { deckSpans } from './curves.js';
-import { Mesher } from './mesh.js';
+import { Mesher, gpuOnly } from './mesh.js';
 import { TILE, WATER_ABOVE, BANK_CAP, BANK_SLOPE } from './constants.js';
 
 const UP = new THREE.Vector3(0, 1, 0);   // (read only: the dressing's tree crowns turn round it)
@@ -385,7 +385,9 @@ export class GraphTileBuilder {
     const sm = W.mesh(this.mats.road);
     if (sm) { this.group.add(sm); (t.extraRoad ||= []).push(sm); this.tileBatch?.add(sm); }
     const stm = St !== W ? St.mesh(this.mats.riverWall) : null;   // ([cdb polish 2] the parapets' masonry)
-    if (stm) { stm.name = 'Bridge stone'; this.group.add(stm); (t.extraRoad ||= []).push(stm); this.tileBatch?.add(stm); }
+    // ([cdb polish 2, owner: memory] not batched: the batch keeps a second copy of every tile's arrays on the CPU — its own
+    //  draw a tile instead (a few), its arrays let go once drawn; kept whole for the QC tools, which raycast them)
+    if (stm) { stm.name = 'Bridge stone'; this.group.add(stm); (t.extraRoad ||= []).push(stm); if (this.tileBatch?.on) gpuOnly(stm); }
   }
 
   /** A tile's ground, its river banks and the dressed places in it, as a job (row by row, a shore at a time). */
