@@ -80,17 +80,34 @@ test('a race: set up in Ride options, the field in the world, the place on the H
   assert.equal($('hRace').hidden, false);
   assert.match($('hRace').textContent, /\d+ \/ 12/);
   assert.equal(session.draft, race.userDraft);
-  // a short race: the finish brought near
+  // a short race: the finish brought near (Big Sur rides on past it: the ride itself doesn't end there)
   const s0 = race.user.s; race.finishM = race.user.s + 40;
   await page.pedal(30, { kph: 34, rpm: 90, watts: 220 });
+  assert.ok(session.routeFinishM == null && session.route.closed, 'a loop: the ride goes on past the race\'s finish');
   assert.ok(race.user.finishT != null, `the user finished (${s0} → ${race.user.s}, ${race.phase}, ${session.running}, ${page.bike.race === race})`);
+  // [features] the results pop up by themselves a few seconds after the line: placings at the top, the .fit offered
+  const { RESULTS_AFTER_S } = await import('../js/app/race-ui.js');
+  await page.until(async () => { await page.pedal(1, { kph: 34, rpm: 90, watts: 220 }); return $('summary').open; }, 8000, 'the results');
+  assert.ok(RESULTS_AFTER_S >= 6 && RESULTS_AFTER_S <= 8);
+  assert.match($('sumTitle').textContent, /^Race finished — \d+(st|nd|rd|th) of 12$/);
+  const body = $('summary').querySelector('form');
+  const kids = [...body.children];
+  assert.ok(kids.indexOf($('sumRace')) < kids.indexOf($('sumGrid')), 'the placings above the stats');
+  assert.equal($('sumRace').hidden, false);
+  assert.match($('sumRace').textContent, /Race · \d+(st|nd|rd|th) of 12/);
+  assert.equal($('sumRace').querySelectorAll('tbody tr').length, 12);
+  assert.ok($('sumDownload').classList.contains('primary'));
+  assert.match($('sumXp').textContent, /Race · \d+(st|nd|rd|th) of 12/, 'the placing\'s XP');
+  // Keep riding: ride on; the results don't come back
+  $('sumResume').click();
+  await page.until(() => !$('summary').open, 2000, 'the summary closed');
+  await page.pedal(20, { kph: 34, rpm: 90, watts: 220 });
+  assert.equal($('summary').open, false, 'not reopened');
+  assert.ok(page.bike.race, 'the race stays (finished)');
   $('pauseBtn').click();
   await page.until(() => !$('pauseOverlay').hidden, 2000, 'the pause card');
   $('finishBtn').click();
   assert.equal($('sumRace').hidden, false);
-  assert.match($('sumRace').textContent, /Race · \d+(st|nd|rd|th) of 12/);
-  assert.equal($('sumRace').querySelectorAll('tbody tr').length, 12);
-  assert.match($('sumXp').textContent, /Race · \d+(st|nd|rd|th) of 12/, 'the placing\'s XP');
   $('sumDiscard').click();
   await page.until(() => !$('setup').hidden, 4000, 'back on the menu');
   assert.equal(page.bike.race, null, 'the race is over');

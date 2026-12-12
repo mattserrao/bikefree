@@ -14,6 +14,7 @@ import { Race } from '../race/race.js';
 import { $, toast, log, settings, session, profiles, fmtDist, distUnit, escapeHtml } from './core.js';
 import { noteRace } from './xp-ui.js';
 import { renderOptsSummary } from './route-options.js';
+import { openSummary } from './summary.js';   // [features, 12 Dec] the race's results pop up at its finish
 
 // ---------- The setup (Ride options) ----------
 const MODES = ['ffa', 'teams'];
@@ -98,13 +99,19 @@ export function endRace() {
 
 export const currentRace = () => race;
 
+/** [features, 12 Dec, owner: "when the race concludes for the user, a pop-up with the race results and a prompt to save /
+ *  export the .fit"] The summary opens this long after you cross the line (the riders round you cross meanwhile). */
+export const RESULTS_AFTER_S = 7;
+
 // the race's step: as the pacer's (js/app/pacer-ui.js), the same fixed steps as the session, after them
 session.addEventListener('tick', (e) => {
   if (!race) return;
   if (session.mode !== 'route' || session.route !== R.route) { endRace(); return; }
-  const { runSteps = 0 } = e.detail || {};
+  const { runSteps = 0, steps = runSteps } = e.detail || {};
   const dt = TICK_MS / 1000;
-  for (let i = 0; i < runSteps; i++) race.step(dt, { s: session.routeRidden, v: session.speedMps, power: session.power });
+  // ([features] once you're over the line the race runs on even while the summary holds the ride: the others finish)
+  const n = race.user.finishT != null ? steps : runSteps;
+  for (let i = 0; i < n; i++) race.step(dt, { s: session.routeRidden, v: session.speedMps, power: session.power });
   session.draft = race.userDraft;
   for (const ev of race.takeEvents()) {
     log('app', `Race: ${ev.text}`, ev.kind === 'finish' || ev.kind === 'win' ? 'ok' : 'info');
@@ -115,7 +122,20 @@ session.addEventListener('tick', (e) => {
     const res = race.result();
     noteRace({ place: res.place, field: res.field, difficulty: race.difficulty });
     toast(`Race finished: ${ordinal(res.place)} of ${res.field}${res.place === 1 ? ' — you win!' : ''}`);
+    R.resultsAt = performance.now() + RESULTS_AFTER_S * 1000;
   }
+  // a DNF: the whole field home and you never crossed (stopped short): the results all the same, once
+  if (!R.finishedNoted && R.resultsAt == null && race.phase === 'race' && race.bots.every((b) => b.finishT != null)) R.resultsAt = performance.now() + RESULTS_AFTER_S * 1000;
+  // the results pop up once (Keep riding closes them for good); not over a summary already open (a ride's own finish)
+  if (R.resultsAt != null && !R.resultsShown && performance.now() >= R.resultsAt) {
+    R.resultsShown = true;
+    if (!$('summary').open) {
+      const res = race.result();
+      openSummary(res.place != null ? `Race finished — ${ordinal(res.place)} of ${res.field}` : 'Race — did not finish');
+    }
+  }
+  // the placings kept up to date while the summary shows them (riders still out on course finish)
+  if ($('summary').open && !$('sumRace').hidden && performance.now() - (R.tableAt || 0) > 1000) { R.tableAt = performance.now(); $('sumRace').innerHTML = raceSummaryHtml(); }
   renderRaceHud();
 });
 // the ride over (the summary's finish resets the session): no race behind the menu
