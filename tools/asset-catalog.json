@@ -8623,6 +8623,7 @@
    "folder": "structures",
    "exports": [
     "BK_TIME",
+    "FACADE_LOOK",
     "FRAMES",
     "F",
     "FACADE_GLSL",
