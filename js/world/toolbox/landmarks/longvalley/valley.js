@@ -321,7 +321,7 @@ export function valleyModels(ctx) {
     }); },
 
     // ------------------------------------------------------------------ Tunnel du Chemin de Fer
-    lv_tunnel(l) { count('lv_tunnel', () => {
+    lv_tunnel(l) { const lavaT = /Lave/.test(l.label || ''); count('lv_tunnel', () => {
       const c = local(l.center[0], l.center[1]);
       const run = deckRun(c.x, c.z, 200);
       if (!run) throw new Error('tunnel: no bore run near');
@@ -385,7 +385,9 @@ export function valleyModels(ctx) {
       for (let k = 0; k <= NA; k++) { const a = Math.PI * k / NA; prof.push([-R * Math.cos(a), WALLH + R * Math.sin(a)]); }
       const ring = [[-R, .15], ...prof, [R, .15]];
       for (let i = 0; i + 1 < St.length; i++) {
-        setTrim(S, 'sootbrick');   // (the soot-stained brick lining: the sheet's courses and soot, the vertex colours' sooty crown)
+        // ([cdb polish, 11 Dec] review item 42: the lava tube on Île de Braise is no railway bore — its lining the cliff's
+        //  rock in a lighter grey basalt, not dark sooty brick that read as brown noise)
+        setTrim(S, lavaT ? 'cliff' : 'sootbrick');   // (the soot-stained brick lining: the sheet's courses and soot, the vertex colours' sooty crown)
         const p = St[i], q = St[i + 1];
         if (q.s < 1.5) continue;
         const a = p.s < 1.5 ? at(St, 1.5) : p;
@@ -394,7 +396,7 @@ export function valleyModels(ctx) {
           // ([pass 2] the soot grades smoothly up the arch and no longer changes per 4 m panel: pass 1's per-panel lightness jitter
           //  and the 80 % soot read as a brown-and-black chequerboard once the sheet's brick lay over it)
           const soot = Math.min(1, Math.max(0, (hm - 2) / 5)), t = hsh(i * 13 + k) * .012;
-          S.color(new THREE.Color('#6a4a3c').lerp(new THREE.Color('#3a2f2a'), soot * .6).offsetHSL(0, 0, t - .03));
+          S.color(lavaT ? new THREE.Color('#77736c').lerp(new THREE.Color('#5a5753'), soot * .5).offsetHSL(0, 0, t) : new THREE.Color('#6a4a3c').lerp(new THREE.Color('#3a2f2a'), soot * .6).offsetHSL(0, 0, t - .03));
           const inw = V(-(p.nx * (o0 + o1) / 2), -(hm - WALLH) * .2, -(p.nz * (o0 + o1) / 2));
           faceOut(S, [P3(a, o0, a.y + h0), P3(q, o0, q.y + h0), P3(q, o1, q.y + h1), P3(a, o1, a.y + h1)], inw.lengthSq() > 1e-6 ? inw : DOWN);
         }
