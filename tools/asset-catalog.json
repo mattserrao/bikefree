@@ -8126,6 +8126,7 @@
    "folder": "life",
    "exports": [
     "RACE_NEAR",
+    "RACE_SHADOWS",
     "RaceRiders"
    ],
    "desc": "A race's field in the 3D world ([features, 12 Dec 2026], owner: \"bots must be cheap (instanced/LOD figures; physics at",
