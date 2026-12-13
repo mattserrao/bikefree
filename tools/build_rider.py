@@ -637,30 +637,38 @@ E += [('ball', (0.058, -0.205, 1.02), 0.083), ('ball', (-0.058, -0.205, 1.02), 0
 # abdomen and ribcage (two columns so the trunk is wider than it is deep)
 for x in (-0.048, 0.048):
     E += [('cap', ((x, -0.155, 1.085), (x * 1.05, 0.03, 1.21)), 0.093),
-          ('cap', ((x * 1.05, 0.0, 1.2), (x * 1.1, 0.185, 1.312)), 0.103)]
-E += [('ball', (0.098, 0.09, 1.282), 0.07), ('ball', (-0.098, 0.09, 1.282), 0.07),      # lats
+          ('cap', ((x * 1.05, 0.0, 1.2), (x * 1.12, 0.185, 1.312)), 0.108)]   # ([rider body] a deeper ribcage)
+E += [('ball', (0.102, 0.09, 1.282), 0.075), ('ball', (-0.102, 0.09, 1.282), 0.075),      # lats ([rider body] broader)
       ('cap', ((0, -0.06, 1.2), (0, 0.13, 1.33)), 0.07)]                                  # spine/back line
 for s in (-1, 1):
     sh = J['SH' + ('R' if s > 0 else 'L')]; el = J['ELB' + ('R' if s > 0 else 'L')]; wr = J['WR' + ('R' if s > 0 else 'L')]
-    E += [('ball', tuple(sh), 0.058),
+    E += [('ball', tuple(sh), 0.062), ('ball', tuple(sh + V(s * 0.012, 0.012, -0.03)), 0.05),   # ([rider body] a rounder shoulder, the deltoid)
           ('cap', ((s * 0.07, 0.22, 1.372), (s * 0.15, 0.235, 1.355)), 0.043),               # trapezius
-          ('cap', (tuple(sh), tuple(sh.lerp(el, 0.55))), 0.05),
-          ('cap', (tuple(sh.lerp(el, 0.5)), tuple(el)), 0.041),
+          ('cap', (tuple(sh), tuple(sh.lerp(el, 0.55))), 0.053),
+          ('cap', (tuple(sh.lerp(el, 0.5)), tuple(el)), 0.044),
           ('ball', tuple(el), 0.038),
-          ('cap', (tuple(el), tuple(el.lerp(wr, 0.45))), 0.038),
+          ('cap', (tuple(el), tuple(el.lerp(wr, 0.45))), 0.04),
           ('cap', (tuple(el.lerp(wr, 0.4)), tuple(wr)), 0.029)]
-E += [('cap', ((0, 0.235, 1.36), (0, 0.34, 1.43)), 0.05)]                                    # neck
+E += [('cap', ((0, 0.235, 1.36), (0, 0.345, 1.43)), 0.056),                                   # neck ([rider body] thicker)
+      ('cap', ((0.03, 0.27, 1.37), (0.02, 0.37, 1.43)), 0.024), ('cap', ((-0.03, 0.27, 1.37), (-0.02, 0.37, 1.43)), 0.024)]   # its side muscles
 P = Piece('trunk', cands=TRUNK_BONES, ao='body', classify=classify_trunk, smooth_weights=3)
 P.add(meta(E, 0.0085, ratio=0.42), SKIN)
 
 # head (rigid): skull, jaw, cheeks, nose, ears
 HEAD_P = Sph('head', HEADC)
 P = Piece('head', bone='head', ao='body')
-P.add(meta([('ball', (0, 0.405, 1.505), 0.09), ('ball', (0, 0.37, 1.49), 0.082),
-            ('cap', ((0, 0.44, 1.44), (0, 0.475, 1.452)), 0.052), ('ball', (0.044, 0.462, 1.462), 0.04),
-            ('ball', (-0.044, 0.462, 1.462), 0.04), ('ball', (0, 0.48, 1.418), 0.03),
-            ('cap', ((0, 0.497, 1.483), (0, 0.513, 1.463)), 0.013),
-            ('ball', (0.088, 0.402, 1.476), 0.021), ('ball', (-0.088, 0.402, 1.476), 0.021)], 0.006, ratio=0.3), HEAD_P)
+# [rider body, 13 Dec] (owner: "body and face shape") a fuller skull, a brow, cheekbones, a squarer jaw and chin, a mouth
+# area, a proper nose with nostrils and ears; finer metaball resolution and less decimation so the features hold
+HEAD_E = [('ball', (0, 0.398, 1.507), 0.092), ('ball', (0, 0.362, 1.494), 0.084),                     # cranium, back of skull
+          ('cap', ((-0.034, 0.462, 1.497), (0.034, 0.462, 1.497)), 0.026),                              # brow ridge
+          ('ball', (0.047, 0.452, 1.464), 0.036), ('ball', (-0.047, 0.452, 1.464), 0.036),              # cheekbones
+          ('cap', ((-0.042, 0.428, 1.418), (0.042, 0.428, 1.418)), 0.04),                               # jaw
+          ('cap', ((-0.016, 0.468, 1.402), (0.016, 0.468, 1.402)), 0.026),                              # chin
+          ('ball', (0, 0.472, 1.438), 0.032),                                                            # mouth, upper lip
+          ('cap', ((0, 0.493, 1.487), (0, 0.513, 1.462)), 0.013), ('ball', (0, 0.505, 1.458), 0.014),   # nose bridge, tip
+          ('ball', (0.011, 0.502, 1.455), 0.009), ('ball', (-0.011, 0.502, 1.455), 0.009),              # nostrils
+          ('cap', ((0.088, 0.398, 1.492), (0.087, 0.406, 1.462)), 0.017), ('cap', ((-0.088, 0.398, 1.492), (-0.087, 0.406, 1.462)), 0.017)]   # ears
+P.add(meta(HEAD_E, 0.0048, ratio=0.36), HEAD_P)
 
 # helmet: shell with vents (solidified), straps, rear retention dial
 P = Piece('helmet', bone='head', ao='body')
@@ -711,12 +719,12 @@ for side, s in SIDES.items():
     fwd_t = (knee - hip).normalized(); kneefront = V(0, 1, 0) - fwd_t * fwd_t.y; kneefront.normalize()
     shin_d = (ank - knee).normalized(); calfback = -(V(0, 1, 0) - shin_d * shin_d.y).normalized()
     E = [('ball', tuple(hip + V(0, -0.01, 0)), 0.076),
-         ('cap', (tuple(hip), tuple(hip.lerp(knee, 0.55))), 0.07),
-         ('ball', tuple(hip.lerp(knee, 0.42) + kneefront * 0.018), 0.064),                 # quads
+         ('cap', (tuple(hip), tuple(hip.lerp(knee, 0.55))), 0.073),
+         ('ball', tuple(hip.lerp(knee, 0.42) + kneefront * 0.02), 0.068),                  # quads ([rider body] a cyclist's)
          ('cap', (tuple(hip.lerp(knee, 0.5)), tuple(hip.lerp(knee, 0.9))), 0.056),
          ('ball', tuple(knee), 0.047), ('ball', tuple(knee + kneefront * 0.026), 0.028),   # knee, kneecap
          ('cap', (tuple(knee), tuple(knee.lerp(ank, 0.4))), 0.041),
-         ('ball', tuple(knee.lerp(ank, 0.3) + calfback * 0.022), 0.047),                    # calf
+         ('ball', tuple(knee.lerp(ank, 0.3) + calfback * 0.024), 0.051),                    # calf ([rider body] fuller)
          ('cap', (tuple(knee.lerp(ank, 0.35)), tuple(knee.lerp(ank, 0.8))), 0.033),
          ('cap', (tuple(knee.lerp(ank, 0.75)), tuple(ank)), 0.028), ('ball', tuple(ank), 0.03)]
     THP, SHP = THIGH_P[side], SHIN_P[side]
