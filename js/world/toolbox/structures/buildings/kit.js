@@ -121,7 +121,7 @@ export class BuildingKit {
       this.group.add(dm); this.details.push(dm); ch.detail = dm;
       this.stats.detailTris += d.triangles;
     } else ch.detail = true;
-    if (d.signs?.length && this.city?.qualityKey !== 'low') { const sm = makeSignMesh(d.signs, `Shop signs ${ch.km}`); this.group.add(sm); this.details.push(sm); }   // [osn pass 2]
+    if (d.signs?.length && (this.city?.qualityKey ?? this.qualityKey) !== 'low') { const sm = makeSignMesh(d.signs, `Shop signs ${ch.km}`); this.group.add(sm); this.details.push(sm); }   // [osn pass 2] ([ascenso polish] a route's kit: its own qualityKey — no sign atlas on Light either)
   }
 
   /** Show the stretches within reach of the camera; build the near detail of the ones coming into reach. */

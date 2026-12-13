@@ -57,7 +57,7 @@ S['treelineM'] = 4200
 S['vegetation'] = {
     'layout': 'forest-edge', 'canopyM': 22, 'edge': {'mownM': 6.5, 'shrubM': 10}, 'treeScale': [0.85, 1.15],
     'cover': ['pastocorto', 'guinea', 'helecho', 'pastocorto', 'guineaseca', 'guinea'], 'coverScale': [0.6, 1.1],
-    'vergeDensity': 0.85, 'forestDensity': 0.9, 'rich': True, 'coverBoost': 2.2, 'tierKeep': [1, 0.66, 0.5],
+    'vergeDensity': 0.85, 'forestDensity': 0.9, 'rich': True, 'coverBoost': 2.2, 'sliceScatter': True, 'tierKeep': [1, 0.66, 0.5],
     # the view of Cali: the trees on the valley side open up now and then above the barrios
     'windows': {'everyM': 700, 'lengthM': 190, 'reachM': 280, 'downhill': True, 'downhillM': 160, 'keep': 0.12, 'atLengthM': 220,
                 'at': [6400, 7600, 8900, 9600, 12300]},
@@ -138,7 +138,9 @@ S['lighting'] = {'baked': 'morning', 'windowM': 6000}
 # [ascenso polish, 12 Dec] concrete kerb walls along the cut banks (the drops get W-beam guardrail: settlement.js, the
 # andes pack's guardrail0); utility poles of grey concrete with the street lights (the andes pack's pole0)
 S['poles'] = {'side': 'left', 'spacingM': 40, 'lateralM': 6.4}
-S['mountainRoad'] = {'tunnels': [], 'waterfalls': [], 'guardwalls': {'fromM': 600, 'toM': END, 'where': 'cut', 'style': 'concrete', 'riseM': 2.2}, 'culverts': {'fromM': 0, 'toM': END, 'minDepthM': 3.5, 'maxCount': 30}}
+S['mountainRoad'] = {'tunnels': [], 'waterfalls': [], 'guardwalls': [{'fromM': 600, 'toM': END, 'where': 'cut', 'style': 'concrete', 'riseM': 2.2},
+    # [ascenso polish] galvanised W-beam on the drop past the barrios; open at El Saladito and the restaurants at the top
+    {'fromM': 6600, 'toM': END, 'style': 'wbeam', 'dropM': 3, 'gaps': [{'fromM': SALADITO - 150, 'toM': SALADITO + 150}, {'fromM': 16300, 'toM': END}]}], 'culverts': {'fromM': 0, 'toM': END, 'minDepthM': 3.5, 'maxCount': 30}}
 S['bridges'] = []
 S['signs'] = []
 S['lookouts'] = [{'atM': 8240, 'side': 'left', 'widthM': 5, 'lengthM': 26, 'style': 'concrete'}]
@@ -150,7 +152,7 @@ S['places'] = {'buildingsM': 400, 'liftsM': 0, 'powerM': 300, 'landcoverCellM': 
 S['placesFile'] = 'routes/scenes/km18-places.bin.gz'
 S['buildings'] = {'reachM': 6000, 'chunkM': 1500}
 # [ascenso polish] chunkM 400: each stretch's near detail is a smaller last step (it was a 16 ms frame per km)
-S['buildingKit'] = {'detailM': 120, 'dressingM': 70, 'chunkM': 400, 'detailBudgetMs': 2, 'styles': [
+S['buildingKit'] = {'detailM': 120, 'dressingM': 70, 'chunkM': 400, 'detailBudgetMs': 2, 'lowKeepM': 220, 'styles': [
     {'fromM': 0, 'toM': 620, 'preset': 'cali-norte'},
     {'fromM': 620, 'toM': 6600, 'preset': 'cali-ladera'},
     {'fromM': 6600, 'toM': 11700, 'preset': 'valle-vereda'},

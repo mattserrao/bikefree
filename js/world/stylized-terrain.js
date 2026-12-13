@@ -239,15 +239,22 @@ export class StylizedTerrain {
       yield { wait: Promise.all([fetch(new URL(`../../${this.config.farCity.file}`, import.meta.url)).then((r) => r.json()), import('./toolbox/landmarks/far-city.js')]).then(([d, mod]) => { data = d; FarCity = mod.FarCity; }, () => {}) };
       if (data && FarCity) this.farCity = new FarCity(this.group, data, this.config.farCity, (la, lo) => this.proj.toLocal(la, lo), (x, z) => this.heightAt(x, z));
     }
+    // [ascenso polish, 12 Dec] buildingKit.lowKeepM: on Light, only the buildings within that distance of the road (the
+    // phone's memory: Ascenso's split barrio lots added ~110 MB on Light; the hillsides beyond stay as land cover)
+    const lowKeep = this.qualityKey === 'low' && this.config.buildingKit?.lowKeepM;
+    if (lowKeep && this.footprintPlan?.buildings) {
+      const keep = this.footprintPlan.buildings.filter((b) => this.index.nearest(b.x, b.z, lowKeep));
+      this.footprintPlan = { ...this.footprintPlan, buildings: keep };
+    }
     // map footprints: the building kit when the scene asks for it (toolbox/structures/buildings), else the plain extrusions
     if (this.footprintPlan) this.footprints = this.config.buildingKit
       ? new BuildingKit(this.group, this.footprintPlan, this.landscape, this.config, this.uniforms, this.index)
       : new Footprints(this.group, this.footprintPlan, this.landscape, this.config, this.uniforms);
+    if (this.footprints) this.footprints.qualityKey = this.qualityKey;   // [ascenso polish] (the kit's shop signs: not on Light)
     // [ascenso polish, 12 Dec] the street under a roadside town: sidewalks, aprons, retaining walls, side streets
     if (this.config.andenes && this.footprintPlan) {
       const fronts = [...this.footprintPlan.buildings, ...heroPlace.map((h) => ({ x: h.x, z: h.z, s: h.s, r: 4.5 * h.scale }))];
       this.andenes = new Andenes(this.group, this.route, this.index, this.landscape, fronts, this.config.andenes, this.config.places, this.proj);
-      this.raceDay?.setSidewalk?.(this.andenes);   // [ascenso polish] the crowd on the walks
     }
     if (this.routeKits && (heroPlace.length || this._routePlace?.length)) {
       const { placeKitAssets } = yield* (function* () { let m = null; yield { wait: import('./toolbox/city/kit-place.js').then((x) => { m = x; }) }; return m; })();
@@ -279,6 +286,7 @@ export class StylizedTerrain {
     if (this.config.verge && this.landscape.frameAt) this.verge = new Verge(this.group, this.landscape, this.route, this.config.verge);
     if (this.config.hairpinWalls) this.hairpinWalls = new HairpinWalls(this.group, this.landscape, this.route, this.config.hairpinWalls);   // retaining walls on switchbacks (toolbox/structures)
     if (this.config.raceDay && this.landscape.frameAt) this.raceDay = new RaceDay(this.group, this.landscape, this.route, this.index, this.uniforms, this.config.raceDay, this.qualityKey, this.renderer);   // race day (toolbox/life; the renderer bakes the crowd's impostors)
+    if (this.raceDay && this.andenes) this.raceDay.setSidewalk(this.andenes);   // [ascenso polish] the crowd on the walks (the walks are built first)
     if (this.config.visitors && this.landscape.frameAt) this.visitors = new Visitors(this.group, this.landscape, this.route, this.index, this.uniforms, this.config.visitors, this.qualityKey, this.config.lookouts || []);
     if (this.config.mountainRoad) {   // tunnels, masonry guardwalls, arches, waterfalls (toolbox/structures)
       this.landmarks = new MountainRoad(this.group, this.landscape, this.route, this.index, this.proj, this.config, kit, this.uniforms);
@@ -1138,11 +1146,14 @@ export class StylizedTerrain {
         this.group.add(cards);
       }
     }
-    yield;   // [ascenso polish, 12 Dec] the verge cards' build and the packing below were one ~19 ms step
+    // [ascenso polish, 12 Dec] vegetation.sliceScatter: the verge cards' build and the packing below were one ~19 ms step on
+    // Ascenso's dense verges; sliced there (a scene key: other routes keep their tile timing, the guard's stills unchanged)
+    const slice = !!this.config.vegetation?.sliceScatter;
+    if (slice) yield;
     const packed = {};
     let packedN = 0;
     for (const [name, matrices] of Object.entries(lists)) {
-      if ((packedN += matrices.length) > 3000) { packedN = 0; yield; }
+      if (slice && (packedN += matrices.length) > 3000) { packedN = 0; yield; }
       let colors = null;
       if (name !== 'shadow') {
         const tint = this.config.biome === 'desert' && /^(rock|outcrop)/.test(name) ? new THREE.Color(this.config.palette.rock) : new THREE.Color(1, 1, 1);
