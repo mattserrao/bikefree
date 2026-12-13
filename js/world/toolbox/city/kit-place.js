@@ -18,7 +18,7 @@ export function placeKitAssets(kits, list = [], { toLocal = null, heightAt = () 
   for (const p of list) {
     if (!kits?.get(p.asset)) { missing.push(p.asset); continue; }
     const at = p.lat != null && toLocal ? toLocal(p.lat, p.lon) : { x: p.x ?? 0, z: p.z ?? 0 };
-    const y = heightAt(at.x, at.z) + (p.y ?? 0);
+    const y = p.yAbs != null ? p.yAbs : heightAt(at.x, at.z) + (p.y ?? 0);   // ([km18 open items] yAbs: a height of its own — a deck at the road's height over a slope)
     const m = new THREE.Matrix4().compose(new THREE.Vector3(at.x, y, at.z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), THREE.MathUtils.degToRad(p.rot || 0)), new THREE.Vector3().setScalar(p.scale || 1));
     (byAsset.get(p.asset) || byAsset.set(p.asset, []).get(p.asset)).push({ m, x: at.x, z: at.z });
   }

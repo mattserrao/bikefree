@@ -12,7 +12,7 @@ import { lintScene } from '../tools/lint_scene.mjs';
 import { buildPresets } from '../tools/build_presets.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const sceneFiles = readdirSync(join(ROOT, 'routes/scenes')).filter((f) => f.endsWith('.json') && !f.endsWith('-city.json') && !f.endsWith('-woods.json') && !f.endsWith('-extras.json') && !f.endsWith('-farcity.json'));
+const sceneFiles = readdirSync(join(ROOT, 'routes/scenes')).filter((f) => f.endsWith('.json') && !f.endsWith('-city.json') && !f.endsWith('-woods.json') && !f.endsWith('-extras.json') && !f.endsWith('-farcity.json') && !f.endsWith('-far.json'));   // ([km18 open items] -far.json: far land, not a scene)
 
 test('every pack in meta.js is registered and lists exactly the models it builds', () => {
   assert.deepEqual(Object.keys(PACKS).sort(), Object.keys(PACK_META).sort());

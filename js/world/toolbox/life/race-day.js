@@ -212,6 +212,26 @@ export class RaceDay {
       const c = F(s0 + BUCKET_M / 2);
       this.buckets.push({ s0, x: c.x, y: c.y, z: c.z, people: null, block: null, used: 0 });
     }
+    // [km18 open items, 13 Dec] perches: { atM, line: [[lat, along, up], …], n, face: 'riders' | 'road' } — people at fixed
+    // spots off the ground (fans along a footbridge's rail, on its stairs). lat: m right of the centre line; along: m up the
+    // road; up: m over the ground at the line's foot. atM may lie past a one-way stage's end (along the last heading).
+    // They join the bucket they stand in (else the last one), the same seed, look and moods as the crowd.
+    this.perches = [];
+    for (const pc of config.perches || []) {
+      const e = this.end - .5, f = F(Math.min(pc.atM, e)), over = Math.max(0, pc.atM - e);
+      const ox = f.x + f.fx * over, oz = f.z + f.fz * over, oy = landscape.heightAt(ox, oz) ?? f.y;
+      const L = pc.line, n = pc.n ?? 6, seg = [];
+      let tot = 0; for (let k = 1; k < L.length; k++) { const d = Math.hypot(L[k][0] - L[k - 1][0], L[k][1] - L[k - 1][1], L[k][2] - L[k - 1][2]); seg.push(d); tot += d; }
+      for (let i = 0; i < n; i++) {
+        let t = (i + .5) / n * tot, k = 0; while (k < seg.length - 1 && t > seg[k]) { t -= seg[k]; k++; }
+        const u = seg[k] ? t / seg[k] : 0, a = L[k], b = L[k + 1] || L[k];
+        const lat = a[0] + (b[0] - a[0]) * u, al = a[1] + (b[1] - a[1]) * u, up = a[2] + (b[2] - a[2]) * u;
+        // (right of the road: (−fz, fx); a three.js yaw faces (sin, cos))
+        const x = ox - f.fz * lat + f.fx * al, z = oz + f.fx * lat + f.fz * al;
+        const yaw = pc.face === 'road' ? Math.atan2(f.fz * Math.sign(lat || 1), -f.fx * Math.sign(lat || 1)) : Math.atan2(-f.fx, -f.fz);
+        this.perches.push({ s: pc.atM, x, y: oy + up, z, yaw });
+      }
+    }
     this.cache = 0;
     const Q = { low: [1500, 160, 0, 10], balanced: [4000, 250, 40, 12], high: [6000, 320, 80, 12], ultra: [8000, 380, 80, 12] }[quality] || [4000, 250, 40, 12];
     [this.poolCap, this.poolR, this.frontCap, this.frontR] = [Q[0], config.peopleReachM ?? Q[1], Q[2], Q[3]];
@@ -535,6 +555,17 @@ export class RaceDay {
           people.push({ x, y, z, yaw, look, clip, pose: Math.max(0, POSE_OF[clip]), phase: rand(), rate: clipRate(clip) * (.85 + rand() * .3), flagId, flagPattern: flag ? flagPattern : 0, flag: flag ? new THREE.Color(FL[flagId][1 + Math.floor(rand() * (FL[flagId].length - 1))]) : null });
         }
       }
+    }
+    const last = this.buckets[this.buckets.length - 1];
+    for (const q of this.perches) {
+      if (!(q.s >= bk.s0 && q.s < bk.s0 + BUCKET_M) && !(bk === last && q.s >= bk.s0 + BUCKET_M)) continue;
+      const mood = rand() < .8 ? 1 : 2, flag = rand() < .2, look = randomLook(rand, { kids: .08, caps: .25, packs: .1, skirts: .1 });
+      const table = MOODS[mood] || MOODS[0], clip = flag ? CLIP.flag : table[Math.floor(rand() * table.length)];
+      if (clip === CLIP.photo) look.bits |= FIT.PROP;
+      if (flag) { look.h = 1; look.g = 1; look.kid = false; }
+      const FL = this.flags, flagId = Math.floor(rand() * FL.length);
+      const flagPattern = FL[flagId][0] === 'co' ? 1 : FL[flagId][0] === 'cali' ? 2 : FL[flagId][0] === 'valle' ? 3 : 0;
+      people.push({ x: q.x, y: q.y, z: q.z, yaw: q.yaw + (rand() - .5) * .5, look, clip, pose: Math.max(0, POSE_OF[clip]), phase: rand(), rate: clipRate(clip) * (.85 + rand() * .3), flagId, flagPattern: flag ? flagPattern : 0, flag: flag ? new THREE.Color(FL[flagId][1 + Math.floor(rand() * (FL[flagId].length - 1))]) : null });
     }
     bk.people = people;
     bk.block = new Float32Array(people.length * STRIDE);

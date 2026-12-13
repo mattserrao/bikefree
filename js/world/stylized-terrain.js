@@ -186,6 +186,41 @@ export class StylizedTerrain {
       }
     }
     if (this._stub) this._buildStub();
+    // [km18 open items, 13 Dec] finishView.clear: { fromDeg, toDeg, rM, dipDeg } — (owner: the view left from the top, toward the
+    // coast side) the map buildings and planting that would stand in the stopped rider's view: a cone from fromDeg to toDeg
+    // left of the last heading (right with side 'right'), out to rM; a building or a tree goes only where it would reach
+    // over a sight line dipping dipDeg from the lifted camera (the ground falls away; the low roofs further down stay)
+    const fvc = this.config.finishView?.clear;
+    if (fvc && endS && this.footprintPlan) {
+      const f = roadFrame(this.route, routeIndex, endS - .5), fx = f.position.x, fz = f.position.z;
+      const fb = roadFrame(this.route, routeIndex, endS - 12), a0 = Math.atan2(-(fz - fb.position.z), fx - fb.position.x);
+      const sg = this.config.finishView.side === 'right' ? -1 : 1, eye = f.position.y + 4.5, dip = Math.tan((fvc.dipDeg ?? 2) * Math.PI / 180), R = fvc.rM ?? 160;
+      const angOf = (x, z) => { let d = (Math.atan2(-(z - fz), x - fx) - a0) * sg; return Math.atan2(Math.sin(d), Math.cos(d)) * 180 / Math.PI; };
+      const inCone = (x, z) => {
+        const r = Math.hypot(x - fx, z - fz); if (r > R || r < 3) return 0;
+        const d = angOf(x, z);
+        return d >= fvc.fromDeg && d <= fvc.toDeg ? r : 0;
+      };
+      // (buildM, nearDeg: [from, to] — every building that near, in the camera's whole frame round its glide, goes)
+      const BM = fvc.buildM ?? 0, ND = fvc.nearDeg || [fvc.fromDeg, fvc.toDeg];
+      const nearCut = (b) => { const r = Math.hypot(b.x - fx, b.z - fz); if (r > BM + b.r) return false; const d = angOf(b.x, b.z); return d >= ND[0] && d <= ND[1]; };
+      const before = this.footprintPlan.buildings.length;
+      this.footprintPlan.buildings = this.footprintPlan.buildings.filter((b) => { if (BM && nearCut(b)) return false; const r = inCone(b.x, b.z); return !r || this.heightAt(b.x, b.z) + (b.height || (b.levels || 2) * 3) < eye - r * dip; });
+      let n = 0;
+      // (pastureM: out to there the slope below is open pasture whatever its height — (owner: "see the valley below", the
+      //  photo from the top: fields falling away, a few clumps and hedges); a hash leaves one cell in seven to its trees)
+      const PM = fvc.pastureM ?? 0, keep = fvc.keep ?? .14;
+      for (let r = 6; r <= Math.max(R, PM); ) {
+        const dr = Math.max(8, r * .06), da = dr * .9 / r * 180 / Math.PI;
+        for (let d = fvc.fromDeg - 4; d <= fvc.toDeg + 4; d += da) {
+          const a = a0 + sg * d * Math.PI / 180, x = fx + Math.cos(a) * r, z = fz - Math.sin(a) * r;
+          const h = Math.sin(x * 12.9898 + z * 78.233) * 43758.5453, rnd = h - Math.floor(h);
+          if ((r <= PM && rnd > keep) || (r <= R && this.heightAt(x, z) + 12 > eye - r * dip)) { this.footprintPlan.clearings.push({ x, z, r: dr * .8 }); n++; }
+        }
+        r += dr;
+      }
+      this.finishClear = { buildings: before - this.footprintPlan.buildings.length, clearings: n };   // (for the checks)
+    }
     if (this.footprintPlan) {
       const yards = makeClearings(this.footprintPlan.clearings);
       const prev = this.landscape.canPlant;

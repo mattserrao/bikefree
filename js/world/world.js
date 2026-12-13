@@ -9,6 +9,7 @@ import { resolveMapDefinition } from './toolbox/map-definition.js';
 import { installEffects } from './toolbox/effects/index.js';   // [blocks]
 import { makeProjection, makeRouteIndex } from './geo.js';
 import { Terrain } from './terrain.js';
+import { FarTerrain } from './toolbox/landscape/far-terrain.js';   // [km18 open items, 13 Dec] a route scene's far land (scene.farLand)
 import { Weather } from './toolbox/atmosphere/weather.js';
 import { drawFrame, postFor, shadowFor, disposeFrame, farCascade } from './pipeline.js';   // [visual rework] the shared frame pipeline
 import { SkyEnvironment } from './toolbox/atmosphere/environment.js';
@@ -189,6 +190,15 @@ export class World {
       this.farTerrain.group.visible = false;   // shown once it covers the whole area
       this.terrain.realHeightAt = (x, z) => this.farTerrain.heightAt(x, z);
     }
+    // [km18 open items, 13 Dec] scene.farLand: { file, nearM, visibilityM } — (owner, KM 18: "I'd like to be able to see the
+    // valley below") the land out to ~45 km beyond the scene's own ground grid (tools/far_terrain_route.py): one mesh, one
+    // draw call, sunk under the ground inside nearM, at its true distance beyond (the camera's far plane is 150 km)
+    const FL = this.stylized && route.scene?.farLand;
+    if (FL?.file) fetch(new URL(`../../${FL.file}`, import.meta.url)).then((r) => (r.ok ? r.json() : null)).then((j) => {
+      if (!j || this.disposed) return;
+      this.farLand = new FarTerrain(j, this.proj, { nearM: FL.nearM ?? 8000, holeM: FL.holeM, compress: false, visibilityM: FL.visibilityM ?? 40000 });
+      this.scene.add(this.farLand.mesh);
+    }).catch(() => {});
 
     const city = route.scene?.terrain === 'authored-city';
     const widthAt = city ? streetWidthAt(this.terrain.landscape) : null;   // [F133]
@@ -859,6 +869,7 @@ export class World {
     this._updateRace(dt);   // [features, 12 Dec] (after the view: its far figures are culled against it)
     this.terrain.uniforms.uTime.value = now / 1000;
     this.weather?.tick(dt);
+    if (this.farLand) this.farLand.tick(this.camera, { sunDir: this.sunDir, sun: this.sun, fogColor: this.scene.fog?.color, ambient: (this._farAmb ||= new THREE.Color()).copy(this.hemi.color).multiplyScalar(this.hemi.intensity * .55) });
     this.effects?.tick(now / 1000, dt);   // [blocks]
     this._underground(riderPos, dt);   // [subway]
     this.terrain.update(this.camera.position.x, this.camera.position.z, this._preload ? PRELOAD_MS : this.terrain.quality?.buildMs);
@@ -969,7 +980,7 @@ export class World {
   _finishView(fv, placed, total, src, dt, k) {
     const F = (this._fin ||= { t: 0, bikeFwd: new THREE.Vector3(), camFwd: new THREE.Vector3(), camFlat: new THREE.Vector3(), view: null });
     const { pos, fwd } = placed, side = fv.side === 'right' ? -1 : 1;   // (+1: a turn to the left, counter-clockwise from above)
-    if (F.view == null) F.view = fv.bearingDeg != null ? (90 - fv.bearingDeg) * Math.PI / 180 : this._openView(pos, fwd, side);   // (a compass bearing b: x east, −z north → 90° − b)
+    if (F.view == null) F.view = fv.bearingDeg != null ? (90 - fv.bearingDeg) * Math.PI / 180 : fv.viewDeg != null ? Math.atan2(-fwd.z, fwd.x) + side * fv.viewDeg * Math.PI / 180 : this._openView(pos, fwd, side);   // ([km18 open items] viewDeg: a fixed turn off the road's heading, the cleared view)   // (a compass bearing b: x east, −z north → 90° − b)
     const ang = (v) => Math.atan2(-v.z, v.x);   // compass-free: the angle of a level vector, counter-clockwise from +x seen from above
     const a0 = ang(fwd), turnMax = (fv.turnDeg ?? 35) * Math.PI / 180;
     let d = F.view - a0; d = Math.atan2(Math.sin(d), Math.cos(d));
@@ -982,6 +993,10 @@ export class World {
     const camA = bikeA + dv * e;
     F.camFlat.set(Math.cos(camA), 0, -Math.sin(camA)); F.camFwd.copy(F.camFlat);
     F.lift = e * (fv.liftM ?? 3);
+    F.push = e * (fv.pushM ?? 0); F.pitch = fv.pitchDeg != null ? fv.pitchDeg * e : null;   // ([km18 open items] out over the slope's edge, looking down into the valley)
+    F.clear = Math.max(k * .5, e);
+    if (this._haze0 == null) { this._haze0 = HAZE.z; this._aerial0 = AERIAL.y; }
+    HAZE.z = this._haze0 * (1 - .8 * e); AERIAL.y = this._aerial0 * (1 - .65 * e);   // ([km18 open items] the morning's valley haze thins as the view comes up)   // ([km18 open items] the summit mist thins over the roll-out and is gone once the view is up: weather.js)
   }
 
   /** The most open level bearing toward `side` of the road at the finish: rays every 10° from 20° to 160° off the heading,
@@ -1036,8 +1051,12 @@ export class World {
     const back = mix(K.back, CHASE_CLOSE.back), camUp = mix(K.up, CHASE_CLOSE.up), lookUp = mix(K.lookUp, CHASE_CLOSE.lookUp), ahead = mix(K.ahead, CHASE_CLOSE.ahead);
     // Aim a little low so the rider sits above the HUD strip at the bottom of the screen.
     const lift = this._fin?.lift || 0;   // ([km18 realism] the finish view: up over the roofs, a little farther back)
-    pos.copy(riderPos).addScaledVector(flat, -(back + pull + lift * .8)).addScaledVector(up, camUp + lift);
-    look.copy(riderPos).addScaledVector(fwd, ahead + lift * 6).addScaledVector(up, lookUp + lift * .9);
+    // ([km18 open items, 13 Dec] finishView.pushM: the camera glides out past the rider toward the view, to the slope's edge —
+    //  (owner: "see the valley below") from the summit's shelf the drop only shows from its lip; pitchDeg: then looks down)
+    const push = this._fin?.push || 0, dist = back + pull + (push ? -push : lift * .8);
+    pos.copy(riderPos).addScaledVector(flat, -dist).addScaledVector(up, camUp + lift);
+    look.copy(riderPos).addScaledVector(fwd, ahead + lift * 6 + push).addScaledVector(up, lookUp + lift * .9);
+    if (this._fin?.pitch != null && this._fin.pitch !== 0) { const hd = Math.hypot(look.x - pos.x, look.z - pos.z); look.y = pos.y + Math.tan(this._fin.pitch * Math.PI / 180) * hd; }
     look.y += this.terrain.cameraLookUp?.(riderPos.x, riderPos.z) || 0;   // [F111] e.g. up into a glasshouse's dome
     // Keep the camera above ground (not underground: in a tunnel or an escalator shaft the ground is overhead)
     const g = this._underS ? null : this.terrain.heightAt(pos.x, pos.z);
@@ -1054,7 +1073,7 @@ export class World {
       this.camTarget.copy(look);
       this._camInit = true;
       this._chaseOff = null;
-    } else lockedChase(this, riderPos, pos, look, dt, back + pull + lift * .8, this._underS ? null : (x, z) => { const h = this.terrain.heightAt(x, z); return h == null ? null : h + K.ground; });
+    } else lockedChase(this, riderPos, pos, look, dt, Math.abs(dist), this._underS ? null : (x, z) => { const h = this.terrain.heightAt(x, z); return h == null ? null : h + K.ground; });
     // road buzz: a centimetre or less, two out-of-step frequencies so it never looks like a regular bounce
     if (K.buzz && speed > 1) {
       const amp = K.buzz * Math.min(1, speed / 12);
@@ -1121,6 +1140,7 @@ export class World {
     this._airBase ??= (this.rider?.group?.position?.y ?? 0) - 40;
     const A = sc.atmosphere || {}, air = {};   // ([fidelity 2, item 7] the scene's own air: atmosphere.air / airDensity / airFalloff / airFarM)
     for (const k of ['air', 'airDensity', 'airFalloff', 'airFarM']) if (A[k] != null) air[k] = A[k];
+    if (this._fin?.clear) air.air = (A.air ?? 1) * (1 - .6 * this._fin.clear);   // ([km18 open items] the valley's air clears as the view comes up)
     drawFrame(this, { time: this.timeKey, sky: { air: 1, ...air, ...(sc.sky || {}), grade: sc.grade || sc.sky?.grade }, baseY: this._airBase,
       overcast: this._weatherLight?.overcast || 0, water: !!w || wet || !!this.terrain?.lakeMaterial, skipReflect: this.rider?.group ? [this.rider.group] : [] });
   }
@@ -1200,6 +1220,7 @@ export class World {
 
   dispose() {
     this.perf?.dispose();
+    if (this.farLand) { this.scene.remove(this.farLand.mesh); this.farLand.dispose(); this.farLand = null; }
     this.disposed = true;
     this.stop();
     this._ro.disconnect();
