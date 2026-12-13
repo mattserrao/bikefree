@@ -2,6 +2,7 @@
 // the choice cleaned against what's earned, the colours resolved, bots' outfits.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
 import { KIT_ITEMS, KIT_SLOTS, DEFAULT_KIT, kitFacts, unlockedKit, cleanChoice, resolveKit, botKit, newlyUnlocked } from '../js/kit/catalog.js';
 import { LEVEL_UNLOCKS } from '../js/xp.js';
 
@@ -15,12 +16,16 @@ test('every item: a slot, a name, how to earn it, rules and colours; one default
     if (i.slot === 'jersey') assert.ok(PATTERNS.includes(i.pattern), i.id);
   }
   for (const s of KIT_SLOTS) assert.equal(KIT_ITEMS.filter((i) => i.slot === s && i.unlock.some((r) => r.type === 'default')).length, 1, s);
+  assert.equal(KIT_ITEMS.filter((i) => i.slot === 'skin').length, 6, 'six skin tones, all free');
+  for (const i of KIT_ITEMS.filter((x) => x.logo)) assert.ok(existsSync(new URL(`../models/logos/${i.logo}.png`, import.meta.url)), i.id);
   assert.ok(KIT_ITEMS.length >= 15);
 });
 
 test('a new rider has the defaults only; the choice falls back to them', () => {
   const u = unlockedKit(kitFacts());
-  assert.deepEqual([...u].sort(), Object.values(DEFAULT_KIT).sort());
+  assert.deepEqual([...u].filter((id) => !id.startsWith('skin-') && !['jersey-smurfit-westrock', 'jersey-schoeller'].includes(id)).sort(), Object.values(DEFAULT_KIT).filter((id) => !id.startsWith('skin-')).sort());
+  assert.ok(['skin-1', 'skin-6', 'jersey-smurfit-westrock', 'jersey-schoeller'].every((id) => u.has(id)), 'every skin tone and the two logo jerseys free');
+  assert.equal(resolveKit({ jersey: 'jersey-schoeller' }).jersey.logo, 'schoeller');
   assert.deepEqual(cleanChoice({ jersey: 'jersey-tricolor', frame: 'nope', shorts: 'jersey-club' }, u), DEFAULT_KIT);
 });
 

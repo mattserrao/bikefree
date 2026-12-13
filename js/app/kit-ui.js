@@ -7,7 +7,7 @@
 //   - what's worn: the choice per rider (localStorage), cleaned against what's earned, resolved to colours and handed to
 //     the worlds (js/kit/current.js setPlayerKit → js/world/rider.js setKit)
 // (Part of the app: js/app.js imports it.)
-import { KIT_ITEMS, KIT_BY_ID, KIT_SLOTS, DEFAULT_KIT, kitFacts, unlockedKit, cleanChoice, resolveKit, newlyUnlocked } from '../kit/catalog.js';
+import { KIT_ITEMS, KIT_BY_ID, KIT_SLOTS, DEFAULT_KIT, EARNABLE, kitFacts, unlockedKit, cleanChoice, resolveKit, newlyUnlocked } from '../kit/catalog.js';
 import { setPlayerKit, playerKit } from '../kit/current.js';
 import { levelFor } from '../xp.js';
 import { dataStore } from '../data/index.js';
@@ -35,7 +35,7 @@ async function facts(extra = null) {
   return kitFacts({ level: levelFor(total).level, achievements, awards: extra?.award ? [...awards, extra.award] : awards });
 }
 
-let unlocked = new Set(KIT_ITEMS.filter((i) => i.unlock.some((r) => r.type === 'default')).map((i) => i.id));
+let unlocked = new Set(KIT_ITEMS.filter((i) => i.unlock.some((r) => r.type === 'default' || r.type === 'free')).map((i) => i.id));
 let choice = cleanChoice(storedChoice(), unlocked);
 
 /** Work out what's earned and dress the rider in the (cleaned) choice. Called at start, on a rider change, after a ride. */
@@ -50,9 +50,10 @@ export async function refreshKit() {
 // ---------- a swatch: the item drawn in CSS ----------
 export function swatchCss(it) {
   if (!it) return '#333';
-  if (it.slot === 'shorts' || it.slot === 'wheels') return it.color;
+  if (it.slot === 'shorts' || it.slot === 'wheels' || it.slot === 'skin') return it.color;
   if (it.slot === 'frame') return `linear-gradient(135deg, ${it.a} 0 62%, ${it.b} 62% 74%, ${it.a} 74%)`;
   const a = it.a, p = it.p || it.b, q = it.q || it.b;
+  if (it.logo) return `url(models/logos/${it.logo}.png) center / 92% auto no-repeat, ${a}`;   // ([rider kit] a logo jersey)
   switch (it.pattern) {
     case 'bands3': return `linear-gradient(${a} 0 50%, ${p} 50% 75%, ${q} 75%)`;
     case 'hoops': return `repeating-linear-gradient(${a} 0 7px, ${p} 7px 14px)`;
@@ -65,10 +66,12 @@ export function swatchCss(it) {
   }
 }
 
+const earnedCount = () => EARNABLE.filter((i) => unlocked.has(i.id)).length;
+
 function renderProfileKit() {
   const sw = $('pdKitSw'), sum = $('pdKitSum');
   if (sw) sw.style.background = swatchCss(KIT_BY_ID[choice.jersey]);
-  if (sum) sum.textContent = `${KIT_BY_ID[choice.jersey]?.name} · ${unlocked.size - 4} of ${KIT_ITEMS.length - 4} earned`;
+  if (sum) sum.textContent = `${KIT_BY_ID[choice.jersey]?.name} · ${earnedCount()} of ${EARNABLE.length} earned`;
 }
 
 // ---------- the picker ----------
@@ -78,13 +81,13 @@ function renderGrid() {
   const g = $('kitGrid'); if (!g) return;
   g.innerHTML = KIT_ITEMS.filter((i) => i.slot === slot).map((i) => {
     const got = unlocked.has(i.id), on = choice[slot] === i.id;
-    return `<button type="button" class="kit-item${on ? ' on' : ''}${got ? '' : ' locked'}" data-id="${i.id}" title="${escapeHtml(got ? i.name : `${i.name} — ${i.how}`)}">` +
+    return `<button type="button" class="kit-item${on ? ' on' : ''}${got ? '' : ' locked'}${i.slot === 'skin' ? ' skin' : ''}" data-id="${i.id}" title="${escapeHtml(got ? i.name : `${i.name} — ${i.how}`)}">` +
       `<span class="kit-sw" style="background:${swatchCss(i)}"></span><span>${escapeHtml(i.name)}</span>${got ? '' : '<span class="lock">🔒 Locked</span>'}</button>`;
   }).join('');
   for (const t of $('kitTabs').querySelectorAll('button')) t.classList.toggle('on', t.dataset.slot === slot);
   const cur = KIT_BY_ID[choice[slot]];
   $('kitDetail').textContent = cur ? `Wearing: ${cur.name}` : '';
-  $('kitCount').textContent = `${unlocked.size - 4} of ${KIT_ITEMS.length - 4} earned`;
+  $('kitCount').textContent = `${earnedCount()} of ${EARNABLE.length} earned`;
 }
 
 function pick(id) {

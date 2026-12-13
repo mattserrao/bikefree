@@ -1062,3 +1062,4 @@ canvas.pm-trace { width: 100%; aspect-ratio: 16 / 10; display: block; border-rad
 .sum-kit { margin: 10px 0; padding: 10px 12px; border-radius: 12px; background: rgba(255,122,26,.12); border: 1px solid rgba(255,122,26,.35); }
 .sum-kit .kit-new { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
 .sum-kit .kit-new b { flex: 1; }
+.kit-item.skin .kit-sw { border-radius: 50%; }   /* [rider body] skin tones as round swatches */
