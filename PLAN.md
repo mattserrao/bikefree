@@ -3042,3 +3042,12 @@ Owner: "competing KM18 you earn a Colombia national jersey. Completion of routes
 - js/kit/current.js + the three worlds: the player's rider wears the chosen kit, live. Bots: free-for-all race fields and road riders wear random catalog kits (teams keep their colours); far figures match.
 - js/app/kit-ui.js: Rider kit button in the profile → picker (rider turning and pedalling in 3D on its own small renderer, tabs per slot, locked items with how to earn them); summary card with "Wear it". Choice per rider on this device. Data layer: getXpAwards (local, Supabase, sync queue).
 - Tests: test/kit.test.mjs (7), test/dom-kit.test.mjs (picker), xp/segment-data/race/toolbox/shader tests pass.
+
+## v0.26.1 — Rider body, aero helmet, skin tone (branch `rider-body`, on `rider-kit`, 13 Dec)
+Owner: "send the main rider model to Blender to continue to improve it" (Blender through Python here: bpy 5.3 running tools/build_rider.py); semi-realistic like Zwift; "make the face be covered by a helmet" → an aero helmet with a visor; skin tone to choose. (The two company-logo jerseys: owner skipped.)
+- Body: fuller skull, brow, cheekbones, jaw, chin, nose with nostrils, ears (finer metaballs); thicker neck with its side muscles; deeper ribcage, broader lats, rounder deltoids; fuller arms, quads and calves.
+- Helmet: smooth aero shell — longer, tail over the neck, sides over the ears, three front vents — and a curved visor from temple to temple over the eyes and nose (the glasses gone), hinged at the sides.
+- The chest under the neck painted as jersey (it was skin: the "pale jersey front").
+- Skin tone: six tones, all free, a Skin tab in the kit picker; the shader recolours the atlas's skin on arms, head and legs (bots get a random tone).
+- tools/rider-preview.html: face and body cameras, &skin=; tools/rider_shots.mjs: stills of it.
+- Model: 69,836 triangles (was 64,918). Tests: rider, kit, dom-kit, toolbox, sw pass.

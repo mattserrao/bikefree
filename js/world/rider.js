@@ -117,7 +117,7 @@ export const RIDER_RIM = { value: new THREE.Color('#ffcf92') };
  *  (main) and B (accents), wheels — linear RGB. */
 function kitUniforms() {
   const c = () => ({ value: new THREE.Color(0, 0, 0) });
-  return { uKS: { value: new THREE.Vector4(0, 0, 0, 1) }, uJA: c(), uJB: c(), uJP: c(), uJQ: c(), uSh: c(), uFA: c(), uFB: c(), uWh: c() };
+  return { uKS: { value: new THREE.Vector4(0, 0, 0, 1) }, uJA: c(), uJB: c(), uJP: c(), uJQ: c(), uSh: c(), uFA: c(), uFB: c(), uWh: c(), uSk: { value: new THREE.Vector4(0, 0, 0, 0) } };
 }
 const PATTERNS = { plain: 0, bands3: 1, hoops: 2, polka: 3, sash: 4, panel: 5, rainbow: 6, fade: 7 };
 
@@ -158,7 +158,7 @@ function riderMaterial(map, kit = null) {
         // [rider kit, 13 Dec] the kit's slots: the atlas's orange, navy and black texels, told apart by colour, recoloured by
         // part (aPart: js/world/rider.js PART_IDS) — the shading inside each (folds, letters' edges) kept as a lightness ratio
         varying float vPart; varying vec3 vRest;
-        uniform vec4 uKS; uniform vec3 uJA, uJB, uJP, uJQ, uSh, uFA, uFB, uWh;
+        uniform vec4 uKS; uniform vec3 uJA, uJB, uJP, uJQ, uSh, uFA, uFB, uWh; uniform vec4 uSk;
         float bfLum(vec3 l) { return dot(l, vec3(.2126, .7152, .0722)); }
         vec3 bfTo(vec3 lin, vec3 refLin, vec3 target) { return target * clamp(bfLum(lin) / max(bfLum(refLin), 1e-4), .55, 1.45); }
         vec3 bfPattern() {
@@ -182,6 +182,10 @@ function riderMaterial(map, kit = null) {
           float wN = smoothstep(.04, .08, c.b - c.r) * (1. - smoothstep(.36, .46, mx)) * smoothstep(.05, .09, mx);   // the navy
           float wD = (1. - smoothstep(.1, .16, mx)) * (1. - smoothstep(.05, .1, ch));        // the black
           float p = floor(vPart + .5);
+          // ([rider body, 13 Dec] owner: skin tone — the atlas's skin (#d6a07c: chroma ≈ .35, warm) on the arms, head and legs)
+          float wS = uSk.w * smoothstep(.18, .24, ch) * (1. - smoothstep(.44, .5, ch)) * smoothstep(.42, .5, mx) * step(c.b, c.g) * step(c.g, c.r)
+                   * (p == 4. || p == 5. || p == 7. || p == 8. ? 1. : 0.);
+          if (wS > 0.) lin = mix(lin, bfTo(lin, bfToLin(vec3(.84, .627, .486)), uSk.rgb), wS);
           vec3 O = bfToLin(vec3(.98, .47, .11)), N = bfToLin(vec3(.12, .16, .27)), D = bfToLin(vec3(.07, .075, .08));
           vec3 o = lin;
           if (p == 4. || p == 6.) {   // the trunk (jersey and shorts) and the helmet
@@ -503,6 +507,7 @@ export async function loadRider(opts = {}) {
       const set = (u, css, fb) => u.value.set(css || fb);   // (three's colour management: CSS sRGB in, linear stored)
       set(U.uJA, kit.jersey?.a, '#ff7a1a'); set(U.uJB, kit.jersey?.b, '#1f2a44'); set(U.uJP, kit.jersey?.p, '#ffffff'); set(U.uJQ, kit.jersey?.q, '#000000');
       set(U.uSh, kit.shorts, '#121418'); set(U.uFA, kit.frame?.a, '#1f2a44'); set(U.uFB, kit.frame?.b, '#ff7a1a'); set(U.uWh, kit.wheels, '#16171a');
+      if (kit.skin) { const sc = new THREE.Color(kit.skin); U.uSk.value.set(sc.r, sc.g, sc.b, 1); } else U.uSk.value.w = 0;
       uk.z = 0;
     },
     get lean() { return mesh.rotation.z; },

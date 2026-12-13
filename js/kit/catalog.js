@@ -7,11 +7,11 @@
 //   botKit(rand)     a random outfit for a bot (any item, locked or not: the road shows what there is to earn)
 // Slots (owner's answer): jersey, shorts, frame, wheels. Designs are inspired by each place — no real crests, federation
 // kits or sponsors' marks (owner's answer; the invented-names rule).
-// Unlock rules: { type: 'default' } | { type: 'level', level } | { type: 'achievement', ids: [...] } (any of them; '*-x'
+// Unlock rules: { type: 'default' } | { type: 'free' } (a skin tone) | { type: 'level', level } | { type: 'achievement', ids: [...] } (any of them; '*-x'
 // matches an id ending in -x) | { type: 'segmentTop', kind: 'climb' | 'sprint' } | { type: 'race', place, minField }
 // (that place or better, in a field of at least minField) — a list of rules: any one earns it.
 
-export const KIT_SLOTS = ['jersey', 'shorts', 'frame', 'wheels'];
+export const KIT_SLOTS = ['jersey', 'shorts', 'frame', 'wheels', 'skin'];   // ([rider body, 13 Dec] skin tone: every one free)
 
 export const KIT_ITEMS = [
   // ---------- jerseys: the house kit
@@ -54,10 +54,19 @@ export const KIT_ITEMS = [
   // ---------- wheels (the rims)
   { id: 'wheels-black', slot: 'wheels', name: 'Black rims', how: 'Your first wheels', unlock: [{ type: 'default' }], color: '#16171a' },
   { id: 'wheels-white', slot: 'wheels', name: 'White rims', how: 'Reach level 8', unlock: [{ type: 'level', level: 8 }], color: '#e9e9e6' },
+  // ---------- skin tones ([rider body, 13 Dec] owner: "skin tone"; all free to choose)
+  { id: 'skin-1', slot: 'skin', name: 'Light', how: 'Free', unlock: [{ type: 'free' }], color: '#f1cfb3' },
+  { id: 'skin-2', slot: 'skin', name: 'Fair', how: 'Free', unlock: [{ type: 'free' }], color: '#e5b893' },
+  { id: 'skin-3', slot: 'skin', name: 'Medium', how: 'Free', unlock: [{ type: 'default' }], color: '#d6a07c' },
+  { id: 'skin-4', slot: 'skin', name: 'Olive', how: 'Free', unlock: [{ type: 'free' }], color: '#b98260' },
+  { id: 'skin-5', slot: 'skin', name: 'Brown', how: 'Free', unlock: [{ type: 'free' }], color: '#8d5a3c' },
+  { id: 'skin-6', slot: 'skin', name: 'Deep', how: 'Free', unlock: [{ type: 'free' }], color: '#5e3a26' },
 ];
 
 export const KIT_BY_ID = Object.fromEntries(KIT_ITEMS.map((i) => [i.id, i]));
-export const DEFAULT_KIT = { jersey: 'jersey-bikefree', shorts: 'shorts-black', frame: 'frame-bikefree', wheels: 'wheels-black' };
+export const DEFAULT_KIT = { jersey: 'jersey-bikefree', shorts: 'shorts-black', frame: 'frame-bikefree', wheels: 'wheels-black', skin: 'skin-3' };
+/** Items to earn (not the defaults, not the free skin tones). */
+export const EARNABLE = KIT_ITEMS.filter((i) => !i.unlock.some((r) => r.type === 'default' || r.type === 'free'));
 
 const idMatch = (pat, id) => (pat.startsWith('*') ? id.endsWith(pat.slice(1)) : id === pat);
 
@@ -78,7 +87,7 @@ export function kitFacts({ level = 1, achievements = [], awards = [] } = {}) {
 /** Does one rule hold for these facts? */
 function ruleHolds(r, f) {
   switch (r.type) {
-    case 'default': return true;
+    case 'default': case 'free': return true;
     case 'level': return f.level >= r.level;
     case 'achievement': return r.ids.some((p) => [...f.achievements].some((id) => idMatch(p, id)));
     case 'segmentTop': return !!f.segmentTop?.[r.kind];
@@ -105,16 +114,16 @@ export function cleanChoice(choice = {}, unlocked = null) {
 /** The colours for js/world/rider.js setKit from a cleaned choice. */
 export function resolveKit(choice) {
   const c = cleanChoice(choice), J = KIT_BY_ID[c.jersey], F = KIT_BY_ID[c.frame];
-  return { jersey: { a: J.a, b: J.b, p: J.p || J.a, q: J.q || J.b, pattern: J.pattern || 'plain' }, shorts: KIT_BY_ID[c.shorts].color, frame: { a: F.a, b: F.b }, wheels: KIT_BY_ID[c.wheels].color };
+  return { jersey: { a: J.a, b: J.b, p: J.p || J.a, q: J.q || J.b, pattern: J.pattern || 'plain' }, shorts: KIT_BY_ID[c.shorts].color, frame: { a: F.a, b: F.b }, wheels: KIT_BY_ID[c.wheels].color, skin: KIT_BY_ID[c.skin].color };
 }
 
 /** A random outfit for a bot: any items (locked ones too). rand: () → [0, 1). */
 export function botKit(rand = Math.random) {
   const pick = (slot) => { const l = KIT_ITEMS.filter((i) => i.slot === slot); return l[Math.floor(rand() * l.length)].id; };
-  return resolveKit({ jersey: pick('jersey'), shorts: rand() < .7 ? 'shorts-black' : pick('shorts'), frame: pick('frame'), wheels: pick('wheels') });
+  return resolveKit({ jersey: pick('jersey'), shorts: rand() < .7 ? 'shorts-black' : pick('shorts'), frame: pick('frame'), wheels: pick('wheels'), skin: pick('skin') });
 }
 
 /** Items newly earned: in `after` and not in `before` (for the summary's card). */
 export function newlyUnlocked(before, after) {
-  return KIT_ITEMS.filter((i) => after.has(i.id) && !before.has(i.id) && !i.unlock.some((r) => r.type === 'default'));
+  return EARNABLE.filter((i) => after.has(i.id) && !before.has(i.id));
 }

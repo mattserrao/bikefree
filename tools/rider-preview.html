@@ -75,6 +75,8 @@ const riders = {};
 let rider = null;
 async function useKit(kit) {
   riders[kit] ||= await loadRider(kit === 'pacer' ? { jersey: 'checker' } : {});
+  // [rider kit / body, 13 Dec] &skin=<css> (with the house kit): a skin tone on the rider
+  if (q.get('skin') && kit !== 'pacer') riders[kit].setKit?.({ jersey: { a: '#ff7a1a', b: '#1f2a44', pattern: 'plain' }, skin: q.get('skin') });
   if (rider) scene.remove(rider.group);
   rider = riders[kit];
   rider.group.traverse((o) => { if (o.isMesh && !o.material.transparent) { o.castShadow = true; o.receiveShadow = true; } });

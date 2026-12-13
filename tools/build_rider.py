@@ -626,6 +626,8 @@ TRUNK_BONES = ['pelvis', 'chest', 'head', 'upperArmL', 'forearmL', 'handL', 'upp
 def classify_trunk(c):
     b = nearest_seg(c, [x for x in TRUNK_BONES if not x.startswith('hand')])
     if b in ('pelvis', 'chest'): return TORSO_P
+    # [rider body, 13 Dec] the chest under the neck is jersey, not skin (its front read as skin: nearest the neck's segment)
+    if b == 'head' and c.z < NB.z - 0.005: return TORSO_P
     if b.startswith('upperArm'): return ARM_P[b[-1]]
     return SKIN
 
@@ -674,17 +676,18 @@ P.add(meta(HEAD_E, 0.0048, ratio=0.36), HEAD_P)
 P = Piece('helmet', bone='head', ao='body')
 HELM_C = V(0, 0.4, 1.525)
 bm = new_bm(); bmesh.ops.create_uvsphere(bm, u_segments=44, v_segments=22, radius=1.0)
-bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z < -0.2], context='VERTS')
+# [rider body, 13 Dec] (owner: "make the face be covered by a helmet" → an aero helmet with a visor) a smooth aero shell:
+# longer, its tail drawn back over the neck, the sides coming down over the ears, three small vents at the front only
+bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z < (-0.2 if v.co.y > 0.55 else -0.5)], context='VERTS')
 for v in bm.verts:
-    v.co.x *= 0.118; v.co.y *= 0.156; v.co.z *= 0.112
-    v.co.y -= 0.03 * max(0, -v.co.y / 0.156) ** 2          # tail
-    v.co.z -= 0.012 * max(0, v.co.y / 0.156)                # front dips toward the brow
+    back = max(0, -v.co.y)
+    v.co.x *= 0.123 * (1 - 0.18 * back ** 2); v.co.y *= 0.172; v.co.z *= 0.115
+    v.co.y -= 0.075 * back ** 2.2                            # the tail
+    v.co.z += 0.03 * back ** 2 - 0.012 * max(0, v.co.y / 0.172)   # the tail rides up a little, the front dips to the brow
 vent = []
 for f in bm.faces:
-    c = f.calc_center_median(); az = math.atan2(c.x, -c.y); el = math.atan2(c.z, math.hypot(c.x, c.y))
-    lane = abs(az) / 0.32
-    if 0.25 < el < 1.15 and abs(lane - round(lane)) < 0.17 and round(lane) <= 3 and (int(el / 0.2) % 2 == 0):
-        vent.append(f)
+    c = f.calc_center_median(); az = math.atan2(c.x, c.y); el = math.atan2(c.z, math.hypot(c.x, c.y))
+    if 0.3 < el < 0.62 and min(abs(az - k * 0.34) for k in (-1, 0, 1)) < 0.06: vent.append(f)
 bmesh.ops.delete(bm, geom=vent, context='FACES')
 bmesh.ops.rotate(bm, cent=(0, 0, 0), matrix=Matrix.Rotation(math.radians(14), 3, 'X'), verts=bm.verts)
 bmesh.ops.translate(bm, vec=HELM_C, verts=bm.verts)
@@ -706,12 +709,13 @@ P.add(box(V(0, 0.255, 1.47), (0.05, 0.02, 0.018), bevel=0.006), Swatch('strap'))
 for s in (-1, 1):
     P.add(tube([V(s * 0.1, 0.36, 1.47), V(s * 0.093, 0.43, 1.40), V(s * 0.04, 0.475, 1.385)], 0.0025, 0.007, 6, 6, lateral=V(0, 1, 0)), Swatch('strap'))
     P.add(tube([V(s * 0.1, 0.47, 1.49), V(s * 0.09, 0.44, 1.42)], 0.0025, 0.006, 6, 4, lateral=V(0, 1, 0)), Swatch('strap'))
-# glasses: wrap lens + arms
-lens = tube([(-0.09, 0.455, 1.488), (-0.05, 0.508, 1.49), (0, 0.522, 1.494), (0.05, 0.508, 1.49), (0.09, 0.455, 1.488)],
-            0.022, 0.003, 8, 8, lateral=V(0, 0, 1))
-P.add(lens, Swatch('lens'))
+# the visor: a curved shield from temple to temple, from under the helmet's brow down past the nose (the mouth and chin
+# show), clipped to the shell by small black hinges at the sides
+visor = tube([(-0.112, 0.43, 1.478), (-0.093, 0.49, 1.476), (-0.055, 0.528, 1.474), (0, 0.542, 1.472), (0.055, 0.528, 1.474),
+              (0.093, 0.49, 1.476), (0.112, 0.43, 1.478)], 0.035, 0.0028, 10, 14, lateral=V(0, 0, 1))
+P.add(visor, Swatch('lens'))
 for s in (-1, 1):
-    P.add(tube([V(s * 0.09, 0.455, 1.495), V(s * 0.098, 0.39, 1.49)], 0.004, 0.0025, 6, 3), BLACK)
+    P.add(cyl(V(s * 0.113, 0.425, 1.488), V(s * 0.124, 0.425, 1.488), 0.011, 10), BLACK)
 
 # legs (one blob each, skinned to pelvis/thigh/shin/foot)
 for side, s in SIDES.items():

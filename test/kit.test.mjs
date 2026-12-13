@@ -15,12 +15,14 @@ test('every item: a slot, a name, how to earn it, rules and colours; one default
     if (i.slot === 'jersey') assert.ok(PATTERNS.includes(i.pattern), i.id);
   }
   for (const s of KIT_SLOTS) assert.equal(KIT_ITEMS.filter((i) => i.slot === s && i.unlock.some((r) => r.type === 'default')).length, 1, s);
+  assert.equal(KIT_ITEMS.filter((i) => i.slot === 'skin').length, 6, 'six skin tones, all free');
   assert.ok(KIT_ITEMS.length >= 15);
 });
 
 test('a new rider has the defaults only; the choice falls back to them', () => {
   const u = unlockedKit(kitFacts());
-  assert.deepEqual([...u].sort(), Object.values(DEFAULT_KIT).sort());
+  assert.deepEqual([...u].filter((id) => !id.startsWith('skin-')).sort(), Object.values(DEFAULT_KIT).filter((id) => !id.startsWith('skin-')).sort());
+  assert.ok(['skin-1', 'skin-6'].every((id) => u.has(id)), 'every skin tone free');
   assert.deepEqual(cleanChoice({ jersey: 'jersey-tricolor', frame: 'nope', shorts: 'jersey-club' }, u), DEFAULT_KIT);
 });
 
