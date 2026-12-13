@@ -321,13 +321,13 @@ S['raceDay'] = {
     # banner, a few at the far rail, on both stair flights and the top landing, two on the bank; [lat, along, up] in m from
     # the bridge's foot (puente(): deck 5.1 m, rails at ±1 m, the stair tower at lat 7.5–10.7)
     'perches': [
-        {'atM': BRIDGE, 'line': [[-8.8, -0.55, 5.14], [-3.0, -0.55, 5.14]], 'n': 5},
-        {'atM': BRIDGE, 'line': [[2.2, -0.55, 5.14], [6.8, -0.55, 5.14]], 'n': 4},
-        {'atM': BRIDGE, 'line': [[-6.0, 0.45, 5.14], [4.0, 0.45, 5.14]], 'n': 3},
-        {'atM': BRIDGE, 'line': [[8.3, 1.0, 0.6], [8.3, -1.0, 2.0]], 'n': 2, 'face': 'road'},
-        {'atM': BRIDGE, 'line': [[9.85, -1.0, 3.1], [9.85, 1.0, 4.5]], 'n': 2, 'face': 'road'},
-        {'atM': BRIDGE, 'line': [[8.2, -1.2, 5.1], [10.2, -1.2, 5.1]], 'n': 2},
-        {'atM': BRIDGE, 'line': [[-12.6, -1.6, 4.68], [-10.6, -1.6, 4.68]], 'n': 2},
+        {'atM': BRIDGE, 'asset': 'as_puente', 'line': [[-8.8, -0.55, 5.14], [-3.0, -0.55, 5.14]], 'n': 5},
+        {'atM': BRIDGE, 'asset': 'as_puente', 'line': [[2.2, -0.55, 5.14], [6.8, -0.55, 5.14]], 'n': 4},
+        {'atM': BRIDGE, 'asset': 'as_puente', 'line': [[-6.0, 0.45, 5.14], [4.0, 0.45, 5.14]], 'n': 3},
+        {'atM': BRIDGE, 'asset': 'as_puente', 'line': [[8.3, 1.0, 0.6], [8.3, -1.0, 2.0]], 'n': 2, 'face': 'road'},
+        {'atM': BRIDGE, 'asset': 'as_puente', 'line': [[9.85, -1.0, 3.1], [9.85, 1.0, 4.5]], 'n': 2, 'face': 'road'},
+        {'atM': BRIDGE, 'asset': 'as_puente', 'line': [[8.2, -1.2, 5.1], [10.2, -1.2, 5.1]], 'n': 2},
+        {'atM': BRIDGE, 'asset': 'as_puente', 'line': [[-12.6, -1.6, 4.68], [-10.6, -1.6, 4.68]], 'n': 2},
     ],
     'barriers': [{'fromM': 0, 'toM': 420}, {'fromM': FINISH - 900, 'toM': END}],
     # [ascenso polish] the gran premio de montaña's banner just before the line; the SALIDA gantry at the start

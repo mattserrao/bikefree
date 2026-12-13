@@ -226,6 +226,15 @@ export class RaceDay {
         let t = (i + .5) / n * tot, k = 0; while (k < seg.length - 1 && t > seg[k]) { t -= seg[k]; k++; }
         const u = seg[k] ? t / seg[k] : 0, a = L[k], b = L[k + 1] || L[k];
         const lat = a[0] + (b[0] - a[0]) * u, al = a[1] + (b[1] - a[1]) * u, up = a[2] + (b[2] - a[2]) * u;
+        if (pc.anchor) {
+          // ([km18 finish] on the placed model: its local (lat, along, up) → three (lat, up, −along), turned by its rot)
+          const A = pc.anchor, c = Math.cos(A.rot), sn = Math.sin(A.rot), lx = lat, lz = -al;
+          const x = A.x + lx * c + lz * sn, z = A.z - lx * sn + lz * c;
+          const fl = pc.face === 'road' ? [-Math.sign(lat || 1), 0] : [0, 1];   // (local: toward the road's centre, or down the road to the riders, −along)
+          const vx = fl[0] * c + fl[1] * sn, vz = -fl[0] * sn + fl[1] * c;
+          this.perches.push({ s: pc.atM, x, y: A.y + up, z, yaw: Math.atan2(vx, vz) });
+          continue;
+        }
         // (right of the road: (−fz, fx); a three.js yaw faces (sin, cos))
         const x = ox - f.fz * lat + f.fx * al, z = oz + f.fx * lat + f.fz * al;
         const yaw = pc.face === 'road' ? Math.atan2(f.fz * Math.sign(lat || 1), -f.fx * Math.sign(lat || 1)) : Math.atan2(-f.fx, -f.fz);

@@ -715,7 +715,7 @@ def oquad(M, pts, col, out):
 
 def bank(M, X0, Z, lod):
     """The footbridge's raised bank on the road's left (x < 0): retaining wall, grass slope, flat top, back slope."""
-    GR, GR_L, GR_D, FOOT, HW = '#56702f', '#62793a', '#4a6229', -1.5, 3.2   # (kikuyo grass, sun-dulled; the paler top worn)
+    GR, GR_L, GR_D, FOOT, HW = '#3f5a26', '#486330', '#344d20', -1.5, 3.2   # (kikuyo grass; [km18 finish, 14 Dec] owner: a natural darker green — it read lime)
     top = Z - .46                                     # the deck's underside sits on the top
     mid = (1.2 + top) / 2
     prof = [(-6.4, FOOT), (-6.4, 1.2), ((-6.4 + X0 + .6) / 2 - .3, mid), (X0 + .6, top), (X0 - 4.0, top), (X0 - 11.0, FOOT)]   # (x, z) across, road side first
