@@ -10,14 +10,17 @@
 //                stretch off the main road, as concrete ribbons (steps: a flight of risers)
 // One mesh per 400 m, vertex-coloured, shown within `reachM`.
 //
-//   "andenes": { "fromM": 600, "toM": 16800, "widthM": 1.8, "frontM": 30, "reachM": 1400, "streetsM": 45 }
+//   "andenes": { "fromM": 600, "toM": 16800, "widthM": 1.8, "frontM": 30, "reachM": 1400, "streetsM": 45,
+//                "zones": [[0, 3500]], "forecourts": [[3500, 6600]] }   (zones: where the walk is; forecourts: no walk, gravel fronts)
 import * as THREE from '../../../../vendor/three.js';
 import { roadFrame } from './details.js';
 import { randomSequence } from '../core/random.js';
 
 const ROAD_HALF = 3.5, BIN = 4, CHUNK = 400;
 const CONC = new THREE.Color('#b1aca2'), CONC2 = new THREE.Color('#a29d93'), KERB = new THREE.Color('#c2beb4'),
-  WALL = new THREE.Color('#9d988e'), EARTH = new THREE.Color('#8f7b62'), STREET = new THREE.Color('#7f7b74');
+  WALL = new THREE.Color('#9d988e'), EARTH = new THREE.Color('#8f7b62'),
+  GRAVEL = new THREE.Color('#968c7c'), GRAVEL2 = new THREE.Color('#a39a8a'),   // ([km18 feel] forecourts)
+  STREET = new THREE.Color('#7f7b74');
 
 class Quads {
   constructor() { this.p = []; this.c = []; this.n = []; }
@@ -52,12 +55,18 @@ export class Andenes {
       if (b.s < o.fromM || b.s > end) continue;
       // ([km18 realism, 13 Dec] zones: [[fromM, toM], …] — only where the real road has its walks: the barrios, the villages,
       //  the summit; a finca in open country has a verge, not a concrete walk)
-      if (o.zones && !o.zones.some(([a, z]) => b.s >= a && b.s <= z)) continue;
+      // ([km18 feel, 13 Dec] forecourts: [[fromM, toM], …] — no walk there: the fronts get gravel or packed earth from the road's
+      //  edge to the door, at ground level (Street View: Vista Hermosa's dirt verge, El Saladito's and the forest restaurants'
+      //  gravel pull-offs))
+      const walk = !o.zones || o.zones.some(([a, z]) => b.s >= a && b.s <= z);
+      const court = !walk && o.forecourts?.some(([a, z]) => b.s >= a && b.s <= z);
+      if (!walk && !court) continue;
       const { position: p, right } = roadFrame(route, index, b.s);
       const lat = (b.x - p.x) * right.x + (b.z - p.z) * right.z;
       const off = Math.abs(lat) - ROAD_HALF - Math.min(b.r, 8) * .6;
       if (off > o.frontM) continue;
       const side = lat > 0 ? 1 : 0;
+      if (court) { fronts.push({ b, s: b.s, lat, side, court: true }); continue; }
       for (let k = Math.floor((b.s - 10) / BIN); k <= Math.ceil((b.s + 10) / BIN); k++) if (k >= 0 && k < nb) built[side][k] = 1;
       fronts.push({ b, s: b.s, lat, side });
     }
@@ -104,10 +113,10 @@ export class Andenes {
     // the aprons: from the walk's outer edge to each house's front, paved or packed earth
     this.aprons = 0;
     for (const f of fronts) {
-      const { b, s, side } = f, sg = side ? 1 : -1, half = Math.max(1.6, Math.min(b.r * .8, 6));
-      const l0 = ROAD_HALF + W, l1 = Math.max(l0 + .5, Math.abs(f.lat) - Math.min(b.r, 8) * .55);
+      const { b, s, side } = f, sg = side ? 1 : -1, half = Math.max(1.6, Math.min(b.r * .8, 6)) * (f.court ? 1.25 : 1);
+      const l0 = f.court ? ROAD_HALF + .35 : ROAD_HALF + W, l1 = Math.max(l0 + .5, Math.abs(f.lat) - Math.min(b.r, 8) * .55);
       if (l1 - l0 > o.frontM) continue;
-      const col = rand() < .65 ? (rand() < .5 ? CONC : CONC2) : EARTH, q = Q(s), N = 3;
+      const col = f.court ? (rand() < .6 ? GRAVEL : rand() < .5 ? EARTH : GRAVEL2) : rand() < .65 ? (rand() < .5 ? CONC : CONC2) : EARTH, q = Q(s), N = 3;
       const P = (a, l) => { const v = at(s + a, sg * l); v.y = L.heightAt(v.x, v.z) + .05; return v; };
       for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
         const a0 = -half + 2 * half * i / N, a1 = -half + 2 * half * (i + 1) / N, m0 = l0 + (l1 - l0) * j / N, m1 = l0 + (l1 - l0) * (j + 1) / N;
