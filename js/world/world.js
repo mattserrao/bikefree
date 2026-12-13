@@ -902,6 +902,10 @@ export class World {
       this._warm.tick(dt);
     }
     if (this.baked) { this._bakeLoader(); if (this.baked.frame.kind && !this.baked.preparing) this.perf?.flag(); }   // [w2-bake] loader; frames with bake work
+    // [ascenso polish, 12 Dec] the sun's direction set behind the loader too: the tree engine matches its cards to the
+    // lights when they're first seen — with the sun still at its default straight up it matched them, then did it again
+    // on the ride's first frame (~0.6 s stall on a software GPU, the "stutter as you set off")
+    if (this.stylized && this.sunDir) this.sun.position.copy(this.sun.target.position).addScaledVector(this.sunDir, 350);
     if (this.baked?.preparing) return;   // [w2-bake] nothing drawn behind the loader (the bake has the GPU)
     if (this._preload && this._frames % PRELOAD_DRAW_EVERY) return;   // [phase 8] behind the loading screen: drawn now and then only
     if (this.stylized) this._placeShadows(riderPos, flat);
@@ -1268,7 +1272,7 @@ function makeRoad(route, index, opts = {}) {
       ctx.fillStyle = `rgba(${g},${g + 3},${g + 5},.3)`;
       ctx.fillRect(Math.random() * c.width, Math.random() * c.height, .6, 1);
     }
-    if (route.scene?.road?.markings === 'fr' || route.scene?.road?.markings === 'de') {
+    if (route.scene?.road?.markings === 'fr' || route.scene?.road?.markings === 'de' || route.scene?.road?.markings === 'co') {   // ([ascenso polish] co: Colombia)
       // French roads: no paint in the texture; road-surface.js draws it in metres by the French rules
       // ([osnabrueck] German roads, "de": the paint and the surface by stretch, from the scene's road.stretches)
     } else if (route.scene?.road?.markings === 'eu') {
@@ -1292,7 +1296,8 @@ function makeRoad(route, index, opts = {}) {
   const mat = stylized ? new THREE.MeshStandardMaterial({ ...roadOptions, roughness: .94, metalness: .015 }) : new THREE.MeshLambertMaterial(roadOptions);
   // road surface by area and condition (js/world/toolbox/materials/road-surface.js): the scene's "road" block
   const de = stylized && route.scene.road?.markings === 'de';   // [osnabrueck] German markings and surfaces by stretch
-  const marks = stylized && route.scene.road?.markings === 'fr' ? frenchMarkings(route.scene.road, route, index, { widthM: ROAD_WIDTH, boards: route.scene.boards || [] })
+  const mk = route.scene.road?.markings;
+  const marks = stylized && (mk === 'fr' || mk === 'co') ? frenchMarkings(route.scene.road, route, index, { widthM: ROAD_WIDTH, boards: route.scene.boards || [], co: mk === 'co' })
     : de ? germanMarkings(route.scene.road, route, { widthM: ROAD_WIDTH }) : null;
   if (stylized && route.scene.road) decorateRoad(mat, route.scene.road, { widthM: ROAD_WIDTH, repeatM: 24, marks });
   if (stylized && route.scene?.suite?.kit === 'common') addSurfaceDetail(mat, 0, 3.2);   // [suite] the asphalt's aggregate, lit by the sun (the free-ride maps' road detail)

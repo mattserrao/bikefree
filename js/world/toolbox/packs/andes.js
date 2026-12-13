@@ -123,6 +123,28 @@ function tanque() {
   return b.build();
 }
 
+// [ascenso polish, 12 Dec] the road furniture the settlement planner places by name (structures/settlement.js): the
+// Valle's grey concrete electricity poles (wires at 9.35 m: Settlement._wires) and galvanised W-beam guardrail on
+// steel posts where the road runs above a drop
+function poste() {
+  const b = new Builder();
+  b.add(cyl(.11, .19, 11, 8), M(0, -.6, 0), '#a8a59d');
+  b.add(box(2.2, .14, .14), M(0, 9.1, 0), '#9c998f');
+  for (const x of [-1, 0, 1]) b.add(cyl(.05, .06, .22, 6), M(x, 9.24, 0), '#d8dcd8');
+  b.add(box(.5, .02, .02), M(0, 6.4, .14), '#2a2a2a');   // the street light's arm…
+  b.add(box(.32, .1, .18), M(.25, 6.4, .22), '#3a3c3e');  // …and its lamp
+  return b.build();
+}
+function defensa() {
+  // one 4 m bay: an I-section steel post and the W-beam (two rounded ribs), x across, z along
+  const b = new Builder();
+  b.add(box(.1, .95, .14), M(0, -.25, 0), '#7d8184');
+  b.add(box(.05, .14, 4.1), M(-.11, .66, 2), '#c3c7c9');
+  b.add(box(.05, .14, 4.1), M(-.11, .5, 2), '#b4b8ba');
+  b.add(box(.03, .3, 4.1), M(-.08, .44, 2), '#a3a7a9');
+  return b.build();
+}
+
 export function makeAndesPack(opts = {}) {
   return withSmooth(opts.smooth, () => buildAndes());
 }
@@ -145,7 +167,7 @@ function buildAndes() {
     lirio: flower(9831, 9, .65, '#5f8a3a', ['#e8622a', '#f07a30', '#d8521f'], .06), besito: flower(9832, 12, .3, '#4f7a32', ['#e84a8a', '#d8283a', '#f07ab0', '#f4f2ec'], .055),
     margarita: flower(9833, 10, .45, '#5f8a3a', ['#f4f2ea', '#f4f2ea', '#f2d03a'], .06), botoncillo: flower(9834, 10, .5, '#5f8a3a', ['#f2c81e', '#f4f2ea'], .05),
     andesita0: boulder(9821, 1.1, '#7c7a72'), andesita1: boulder(9822, 1.8, '#8a877e'),
-    gruta0: gruta(), cerca0: cerca(), tanque0: tanque(),
+    gruta0: gruta(), cerca0: cerca(), tanque0: tanque(), pole0: poste(), guardrail0: defensa(),
   });
   return geos;
 }

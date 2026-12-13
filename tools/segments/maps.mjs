@@ -285,10 +285,10 @@ export const MAPS = {
     },
   },
 
-  // [km18, 12 Dec] KM 18 (Cali): the whole climb, its three parts, the sprint for the line; the barrios, the hairpin, the
+  // [km18, 12 Dec] Ascenso (KM 18, Cali): the whole climb, its three parts, the sprint for the line; the barrios, the hairpin, the
   // mirador and the top as places to reach; under the hour and under 45 minutes (timed: criteria.maxS)
   km18: {
-    kind: 'scene', name: 'KM 18', banner: ES,
+    kind: 'scene', name: 'Ascenso', banner: ES,   // ([ascenso polish] the route's name; the climb keeps its own, KM 18)
     climbs: [
       { name: 'KM 18', sub: 'Santa Rita → Kilómetro 18', fromM: 0, toM: 16790, slackM: 150 },
       { name: 'Terrón Colorado', sub: 'Los barrios', fromM: 620, toM: 6600, slackM: 150 },
@@ -311,7 +311,7 @@ export const MAPS = {
         A.push({ id: 'km18-45', name: 'Escarabajo', description: 'Climb KM 18 in under 45 minutes, like the climbers of the Clásica', icon: 'kom', criteria: { ...km18, maxS: 2700 } });
       }
       const fin = sc.raceDay?.finishM; if (fin) { sets.finish = [ctx.atPoint('finish', 'Meta, KM 18', Math.min(fin, ctx.outM - 5), 40)]; A.push({ id: 'stage', name: 'Etapa reina', description: 'Ride the Clásica Farallones queen stage to the line at KM 18', icon: 'distance', criteria: visit('finish') }); }
-      return [...A, ...standardAchievements(ctx, { name: 'KM 18', ride: 17, total: [100, 500], firstKom: 'Primer premio de montaña', allKoms: 'Rey de la montaña', allSprints: 'Embalador' })];
+      return [...A, ...standardAchievements(ctx, { name: 'Ascenso', ride: 17, total: [100, 500], firstKom: 'Primer premio de montaña', allKoms: 'Rey de la montaña', allSprints: 'Embalador' })];
     },
   },
 

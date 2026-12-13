@@ -78,6 +78,7 @@ export const DEFAULT_STYLE = {
   // black water tank, with the corner columns and their rebar left standing, with the next storey begun in bare brick
   roofTanks: 0, rebar: 0, unfinished: 0,
   balconyStyle: 'wood',   // [km18, 12 Dec] 'concrete': a cast slab with a parapet or an iron rail
+  signLocale: null,       // [ascenso polish] 'es': painted Spanish boards over the shops (signs.js)
 };
 
 /** Regional presets (data only). Scenes pick one per stretch and override what the real place needs. */
@@ -248,7 +249,7 @@ export const STYLE_PRESETS = {
   // concrete roofs with the black water tank and the next floor's rebar, or low pitches of zinc and fibre-cement; a
   // tienda's roll-up shutter on the ground floor, washing on the balconies, a satellite dish
   'cali-ladera': {
-    archetypes: { village: 1, block: .08, cottage: .35, shed: .25, farmhouse: 0, chalet: 0, mazot: 0 },
+    archetypes: { village: 1, block: .03, cottage: .4, shed: .25, farmhouse: 0, chalet: 0, mazot: 0 }, maxFloors: 3,   // ([ascenso polish] 1–3 storeys)
     schemes: [
       { wall: '#f1e7d2', trim: '#2f6fa8', frame: '#e9e6df', accent: '#f4efe4' },
       { wall: '#e9c35a', trim: '#5a3a2a', frame: '#e9e6df', accent: '#f4efe4' },
@@ -265,7 +266,7 @@ export const STYLE_PRESETS = {
     windows: 'farm', shutters: 0, surrounds: .05, lintels: 0, quoins: 0, flowerBoxes: .15, genoise: 0, attached: true,
     balconies: .25, blockBalconies: .25, galleries: 0, dormers: 0, chimneys: 0, solar: .02, leanTo: .2, garage: .12, porch: .08, frontPorch: 0, stair: .2, woodpile: 0,
     sundial: 0, shops: .45, ivy: .05, age: [.3, 1], upkeep: [.25, .85], stone: '#a8a196',
-    roofTanks: .7, rebar: .55, unfinished: .18, balconyStyle: 'concrete',
+    roofTanks: .7, rebar: .55, unfinished: .18, balconyStyle: 'concrete', signLocale: 'es',
     dressing: { steps: .9, shrubs: .3, bins: .3, bench: .1, pots: .5, garden: 0, fence: .1, laundry: .45, dish: .45, hay: 0, bikes: .2, trough: 0 },
   },
   // Santa Rita and Normandía at the foot of the climb: walled villas and apartment towers in white and cream render,
@@ -303,7 +304,7 @@ export const STYLE_PRESETS = {
     windows: 'farm', shutters: .25, surrounds: .1, lintels: 0, quoins: 0, flowerBoxes: .35, genoise: 0,
     balconies: .1, galleries: .2, dormers: 0, chimneys: .05, solar: .02, leanTo: .35, garage: .1, porch: .45, frontPorch: .35, stair: .1, woodpile: .1,
     sundial: 0, shops: .3, ivy: .1, age: [.3, 1], upkeep: [.3, .9], stone: '#a39c90',
-    roofTanks: .3, rebar: .2, unfinished: .08, balconyStyle: 'concrete',
+    roofTanks: .3, rebar: .2, unfinished: .08, balconyStyle: 'concrete', signLocale: 'es',
     dressing: { steps: .8, shrubs: .5, bins: .25, bench: .35, pots: .7, garden: .35, fence: .4, laundry: .35, dish: .3, hay: 0, bikes: .15, trough: 0 },
   },
   // the cloud-forest fincas below KM 18: whitewashed walls, deep eaves of red clay tile against the rain, corredores
@@ -323,7 +324,7 @@ export const STYLE_PRESETS = {
     windows: 'farm', shutters: .55, surrounds: .15, lintels: 0, quoins: 0, flowerBoxes: .6, genoise: 0,
     balconies: .15, galleries: .4, dormers: 0, chimneys: .2, solar: .03, leanTo: .3, garage: .15, porch: .35, frontPorch: .55, stair: .05, woodpile: .25,
     sundial: 0, shops: .2, ivy: .3, age: [.25, .9], upkeep: [.5, 1], stone: '#9c968a',
-    roofTanks: .15, rebar: 0, unfinished: 0,
+    roofTanks: .15, rebar: 0, unfinished: 0, signLocale: 'es',
     dressing: { steps: .9, shrubs: .7, bins: .2, bench: .45, pots: .8, garden: .55, fence: .45, laundry: .2, dish: .2, hay: 0, bikes: .1, trough: 0 },
   },
   'pittsburgh-rowhouse': {

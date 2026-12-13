@@ -57,7 +57,12 @@ const MARK_BIN = 2, MARK_W = 4096;
 const CENTRE = { none: 0, t1: 1, town: 2, t3: 3, solid: 4 };
 
 /** French markings along the road, one texel per 2 m: R = centre line kind, G = edge lines (dashed / solid). */
-export function frenchMarkings(road, route, index, { widthM = 7, boards = [] } = {}) {
+// [ascenso polish, 12 Dec] Colombian roads ("markings": "co", KM 18 first; Manual de Señalización Vial 2015, ch. 3):
+// a yellow centre line separating the two directions — a double continuous yellow line wherever overtaking is barred
+// (round bends you can't see through, as the French solid line), a single segmented yellow line where it is allowed
+// (4.5 m on, 7.5 m off; 3 m on, 5 m off between a town board and its end) — and continuous white edge lines,
+// 12 cm wide. The same texture as the French markings (co: true): R = 1 dash, 2 town dash, 4 double; G = edges.
+export function frenchMarkings(road, route, index, { widthM = 7, boards = [], co = false } = {}) {
   const total = route.dist[route.dist.length - 1], n = Math.ceil(total / MARK_BIN) + 1;
   const H = Math.ceil(n / MARK_W), data = new Uint8Array(MARK_W * H * 4);
   const zones = road.zones || [];
@@ -84,14 +89,14 @@ export function frenchMarkings(road, route, index, { widthM = 7, boards = [] } =
     const s = k * MARK_BIN, z = zoneAt(s), town = inTown(s);
     let c = z.centre > 0 && z.pavedM >= 5.2 ? CENTRE.t1 : CENTRE.none;
     if (c && town) c = CENTRE.town;
-    if (c && warn[k]) c = CENTRE.t3;
+    if (c && warn[k] && !co) c = CENTRE.t3;
     if (c && (solid[k] || z.tunnel)) c = CENTRE.solid;
-    const edge = z.edges !== false && z.pavedM >= 6.6 && !town ? (z.tunnel ? 2 : 1) : 0;
+    const edge = co ? (z.edges !== false && z.pavedM >= 6 ? 2 : 0) : z.edges !== false && z.pavedM >= 6.6 && !town ? (z.tunnel ? 2 : 1) : 0;
     data.set([c * 50, edge * 100, 0, 255], k * 4);
   }
   const tex = new THREE.DataTexture(data, MARK_W, H);
   tex.magFilter = tex.minFilter = THREE.NearestFilter; tex.generateMipmaps = false; tex.needsUpdate = true;
-  return { texture: tex, dims: new THREE.Vector3(MARK_W, H, MARK_BIN) };
+  return { texture: tex, dims: new THREE.Vector3(MARK_W, H, MARK_BIN), co };
 }
 
 /** [osnabrueck] German surfaces by stretch (codes in the markings texture's G channel). */
@@ -239,13 +244,21 @@ ${HASH_GLSL}
             float pxs = max(rsPx2.y, 1e-4);
             // a dash of length on in every period, antialiased at its ends
             #define RS_DASH(per, on) (smoothstep(0., pxs, mod(s, per)) * (1. - smoothstep(on - pxs, on, mod(s, per))))
-            float cOn = ck > 3.5 ? 1. : ck > 2.5 ? RS_DASH(4.33, 3.) : ck > 1.5 ? RS_DASH(6.5, 1.5) : ck > .5 ? RS_DASH(13., 3.) : 0.;
+${marks?.co ? `            // [ascenso polish] Colombia: yellow centre (double continuous where overtaking is barred, else segmented),
+            // continuous white edges, 12 cm
+            float cOn = ck > 3.5 ? 1. : ck > 1.5 ? RS_DASH(8., 3.) : ck > .5 ? RS_DASH(12., 4.5) : 0.;
+            float cLine = ck > 3.5 ? max(rsLine(xc - .1, .12, px), rsLine(xc + .1, .12, px)) : rsLine(xc, .12, px);
+            float centreP = cLine * cOn * keepCentre;
+            float eOn = ek > .5 ? 1. : 0.;
+            float edgeP = rsLine(abs(xc) - (C.z * .5 - .3), .12, px) * eOn * mix(1., keepCentre, .5);
+            paintRaw = 0.; paint = max(centreP, edgeP);
+            paintCol = mix(vec3(.80, .79, .74), vec3(.86, .66, .14), step(edgeP, centreP));` : `            float cOn = ck > 3.5 ? 1. : ck > 2.5 ? RS_DASH(4.33, 3.) : ck > 1.5 ? RS_DASH(6.5, 1.5) : ck > .5 ? RS_DASH(13., 3.) : 0.;
             float centreP = rsLine(xc, .12, px) * cOn * keepCentre;   // a zone's faded centre still breaks up
             float eOn = ek > 1.5 ? 1. : ek > .5 ? RS_DASH(6.5, 3.) : 0.;
             float edgeP = rsLine(abs(xc) - (C.z * .5 - .35), .18, px) * eOn;
             paintRaw = 0.; paint = max(centreP, edgeP);
             // road paint: a little off-white, dirtier toward the shoulder
-            paintCol = vec3(.80, .79, .74) * (1. - edgeP * .06);
+            paintCol = vec3(.80, .79, .74) * (1. - edgeP * .06);`}
           }` : ''}${de ? `
           {
             // the Leitlinie: 3 m line, 6 m gap, 12 cm wide, white; nothing else is painted
@@ -423,7 +436,7 @@ ${HASH_GLSL}
         }
         #endif`);
   };
-  material.customProgramCacheKey = () => `${prevKey}|road-surface-4${fr ? '-fr' : de ? '-de' : ''}`;
+  material.customProgramCacheKey = () => `${prevKey}|road-surface-4${fr ? (marks?.co ? '-co' : '-fr') : de ? '-de' : ''}`;
   material.needsUpdate = true;
   return material;
 }

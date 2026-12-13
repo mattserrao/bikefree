@@ -24,9 +24,9 @@ MAMMA_MIA = 15464    # the restaurants below the top
 S = {}
 S['format'] = 'bikefree-scene-1'
 S['style'] = 'stylized'
-S['title'] = 'KM 18 · Clásica Farallones, etapa reina'
+S['title'] = 'Ascenso'   # [ascenso polish, 12 Dec] (owner: "Rename the route 'Ascenso'"; the race keeps its name on the banners)
 S['region'] = 'Cali, Valle del Cauca, Colombia'
-S['description'] = ('Race day on Cali\'s own climb: from Santa Rita up the Vía al Mar through the hillside barrios of Terrón Colorado and '
+S['description'] = ('Ascenso: the Clásica Farallones\' queen stage on Cali\'s own climb, KM 18: from Santa Rita up the Vía al Mar through the hillside barrios of Terrón Colorado and '
                     'Vista Hermosa, over the dry west hills with the city below, through El Saladito and the cloud forest of La Elvira to '
                     'the top at Kilómetro 18 (1,989 m). A morning fog that clears as you climb. Real ground, real houses '
                     '(Microsoft footprints), drawn in the gentle cartoon look.')
@@ -43,11 +43,13 @@ S['realHorizon'] = False
 S['assets'] = 'models/scenery/coastal.json'
 S['extraAssets'] = ['models/scenery/regional.json']
 S['biome'] = 'tropical'
+# [ascenso polish, 12 Dec] no 'argillite' (it turned on Glacier's red-and-green cliff formations: the flat orange cut
+# banks); the road cuts in red-brown laterite, grassed over toward their foot (vista rock.cuts)
 S['palette'] = {
-    'grass': '#5f8a3e', 'meadow': '#8f9c52', 'rock': '#7d786e', 'cliff': '#8e6a54', 'argillite': '#806a58', 'snow': '#f1f4f5',
+    'grass': '#5f8a3e', 'meadow': '#8f9c52', 'rock': '#7d786e', 'cliff': '#7a6656', 'snow': '#f1f4f5',
     'water': '#3d7f86', 'shallowWater': '#7f9a86', 'forest': '#284a2c', 'canopy': '#21412a', 'sand': '#b48a62',
-    'farTint': '#8aa0ae', 'farTintAmount': 0.34, 'ice': '#dfe9ef', 'scree': '#a8907a', 'cutRock': '#9a6a50', 'burn': '#a6a196',
-    'fireweed': '#c4669c', 'shrub': '#3f6a35', 'hay': '#b4ab5e', 'farmland': '#a8a05a', 'village': '#a59d90',
+    'farTint': '#8aa0ae', 'farTintAmount': 0.34, 'ice': '#dfe9ef', 'scree': '#a8907a', 'cutRock': '#80604c', 'burn': '#a6a196',
+    'fireweed': '#c4669c', 'shrub': '#3f6a35', 'hay': '#b4ab5e', 'farmland': '#a8a05a', 'village': '#9a8e7e', 'villageAmount': 0.75,
 }
 S['snowLineM'] = 9000
 S['treelineM'] = 4200
@@ -90,7 +92,7 @@ S['vegetation'] = {
     },
 }
 S['vista'] = {
-    'rock': {'ribs': 0.6, 'ledges': 0.5, 'scree': 0.3, 'cuts': 0.9}, 'meadow': {'mottle': 0.8}, 'forest': {'crowns': 0.9, 'boost': 1.7},
+    'rock': {'ribs': 0.4, 'ledges': 0.35, 'scree': 0.2, 'cuts': 0.65}, 'meadow': {'mottle': 0.8}, 'forest': {'crowns': 0.9, 'boost': 1.7},
     'haze': {'strength': 0.66, 'rangeM': 5200, 'falloffM': 900, 'blue': 0.32},
     'ridgeInk': {'strength': 0.3, 'thresh': 0.22, 'startM': 450},
     'clouds': {'count': 28, 'minM': 5000, 'maxM': 15000, 'spanM': 1300},
@@ -105,16 +107,20 @@ S['water'] = {'lakeReachM': 4000}
 S['packs'] = ['andes']
 S['post'] = True
 S['bridgeColors'] = {'structure': '#9a948a', 'rail': '#b0aba2'}
-S['road'] = {'surface': 'worn', 'zones': [
+# [ascenso polish, 12 Dec] (owner: "The road paint in the center and the edges: is this accurate to the road in Colombia?")
+# markings "co" (road-surface.js): yellow centre line — double continuous where overtaking is barred (bends you can't
+# see through), segmented elsewhere — and continuous white edge lines, 12 cm (Manual de Señalización Vial 2015, ch. 3);
+# in the barrios the paint is faded and broken (centre 0.55)
+S['road'] = {'surface': 'worn', 'markings': 'co', 'zones': [
     # the 6.2 km repaved in Oct 2026 (Portada al Mar to the San Ignacio church): fresh black
     {'fromM': 0, 'toM': CHURCH + 150, 'surface': 'fresh', 'tone': 1.12, 'warm': 0.08},
-    {'fromM': CHURCH + 150, 'toM': 6600, 'surface': 'patched', 'tone': 1.25, 'warm': 0.15},
+    {'fromM': CHURCH + 150, 'toM': 6600, 'surface': 'patched', 'tone': 1.25, 'warm': 0.15, 'centre': 0.55},
     {'fromM': 6600, 'toM': 12000, 'surface': 'worn', 'patches': 0.5, 'tone': 1.3, 'warm': 0.2},
     {'fromM': 12000, 'toM': END, 'surface': 'worn', 'patches': 0.35, 'tone': 1.22, 'warm': 0.12},
 ]}
 S['verge'] = {
     'markers': {'units': 'km', 'climbs': [{'name': 'KM 18', 'fromM': 0, 'toM': FINISH}]},
-    'poles': [{'fromM': 0, 'toM': END, 'spacingM': 38}],
+    'poles': [],   # [ascenso polish] (those were snow poles)
     'posts': [],
     'debris': [{'fromM': 6600, 'toM': 10300, 'density': 0.4}],
     'reachM': 1300,
@@ -123,17 +129,22 @@ S['terrainBuild'] = old.get('terrainBuild', {})
 S['look'] = 'gentle'
 S['timeOfDay'] = 'morning'
 S['lighting'] = {'baked': 'morning', 'windowM': 6000}
-S['mountainRoad'] = {'tunnels': [], 'waterfalls': [], 'guardwalls': {'fromM': 6600, 'toM': END, 'dropM': 4}, 'culverts': {'fromM': 0, 'toM': END, 'minDepthM': 3.5, 'maxCount': 30}}
+# [ascenso polish, 12 Dec] concrete kerb walls along the cut banks (the drops get W-beam guardrail: settlement.js, the
+# andes pack's guardrail0); utility poles of grey concrete with the street lights (the andes pack's pole0)
+S['poles'] = {'side': 'left', 'spacingM': 40, 'lateralM': 6.4}
+S['mountainRoad'] = {'tunnels': [], 'waterfalls': [], 'guardwalls': {'fromM': 600, 'toM': END, 'where': 'cut', 'style': 'concrete', 'riseM': 2.2}, 'culverts': {'fromM': 0, 'toM': END, 'minDepthM': 3.5, 'maxCount': 30}}
 S['bridges'] = []
 S['signs'] = []
 S['lookouts'] = [{'atM': 8240, 'side': 'left', 'widthM': 5, 'lengthM': 26}]
 S['preview'] = {'positionM': 2400, 'camera': 'chase'}
 S['terrainGridFile'] = 'routes/scenes/km18-terrain.grid.bin.gz'
 S['osm'] = {'corridorM': 1500, 'tileDeg': 0.02}
-S['places'] = {'buildingsM': 400, 'liftsM': 0, 'powerM': 300, 'landcoverCellM': 20, 'footprints': ['osm', 'ms'], 'landcover': 'worldcover'}
+S['places'] = {'buildingsM': 400, 'liftsM': 0, 'powerM': 300, 'landcoverCellM': 20, 'footprints': ['osm', 'ms'], 'landcover': 'worldcover',
+               'splitLots': {'minAreaM2': 120, 'lotM': [5, 8]}, 'streets': True}   # [ascenso polish] the merged terraces cut into house lots
 S['placesFile'] = 'routes/scenes/km18-places.bin.gz'
 S['buildings'] = {'reachM': 6000, 'chunkM': 1500}
-S['buildingKit'] = {'detailM': 120, 'dressingM': 70, 'styles': [
+# [ascenso polish] chunkM 400: each stretch's near detail is a smaller last step (it was a 16 ms frame per km)
+S['buildingKit'] = {'detailM': 120, 'dressingM': 70, 'chunkM': 400, 'detailBudgetMs': 2, 'styles': [
     {'fromM': 0, 'toM': 620, 'preset': 'cali-norte'},
     {'fromM': 620, 'toM': 6600, 'preset': 'cali-ladera'},
     {'fromM': 6600, 'toM': 11700, 'preset': 'valle-vereda'},
@@ -141,6 +152,47 @@ S['buildingKit'] = {'detailM': 120, 'dressingM': 70, 'styles': [
     # the top: the weekend restaurants and arepa stands, their awnings and tables out front
     {'fromM': 16200, 'preset': 'valle-finca', 'shops': 0.75, 'frontPorch': 0.7},
 ]}
+# [ascenso polish, 12 Dec] sidewalks, aprons, retaining walls and side streets where houses front the road
+S['andenes'] = {'fromM': 0, 'toM': END, 'widthM': 1.8, 'frontM': 30, 'reachM': 1400, 'streetsM': 45}
+# [ascenso polish, 12 Dec] (owner: "Building detail is poor, needs more blender work") the route's Blender kit
+# (tools/blender/ascenso/ascenso.py → models/ascenso/kit.json): the barrio houses that front the road drawn as whole hero
+# houses (roadside/route-place.js heroFronts), the landmarks at their real places, the stands up at KM 18, the race kit
+S['kits'] = ['models/ascenso/kit.json']
+S['heroFronts'] = {'fromM': 620, 'toM': 6600, 'maxOffM': 14, 'maxAreaM2': 150, 'share': 0.9,
+                   'assets': {'as_casa0': [5.6, 9.0], 'as_casa1': [6.2, 8.5], 'as_casa2': [6.8, 10.0], 'as_casa3': [5.8, 8.0],
+                              'as_casa4': [7.2, 9.5], 'as_casa5': [6.0, 9.0], 'as_casa6': [6.6, 10.5], 'as_casa7': [5.4, 8.5]}}
+S['place'] = [
+    # the landmarks (OSM positions; turned to the road, set back clear of it)
+    {'asset': 'as_iglesia', 'lat': 3.453498, 'lon': -76.570371, 'faceRoad': True, 'frontM': 18, 'clearM': 22},
+    {'asset': 'as_escuela', 'lat': 3.464854, 'lon': -76.588042, 'faceRoad': True, 'frontM': 11, 'clearM': 22},
+    {'asset': 'as_bomberos', 'lat': 3.489615, 'lon': -76.603197, 'faceRoad': True, 'frontM': 6.5, 'clearM': 12},
+    {'asset': 'as_bomba', 'lat': 3.457936, 'lon': -76.582632, 'faceRoad': True, 'frontM': 9.5, 'clearM': 14},
+    {'asset': 'as_bomba', 'atM': 140, 'side': 'right', 'lateralM': 16, 'clearM': 14},
+    # the Mirador's bench
+    {'asset': 'as_banca', 'atM': 8238, 'side': 'left', 'lateralM': 6.2, 'rot': 180},
+    {'asset': 'as_banca', 'atM': 8250, 'side': 'left', 'lateralM': 6.2, 'rot': 180},
+    # El Saladito and La Elvira: a fruit stand, a kiosk, motos
+    {'asset': 'as_frutas', 'atM': SALADITO + 120, 'side': 'right', 'lateralM': 6.4, 'clearM': 3},
+    {'asset': 'as_moto', 'atM': SALADITO + 128, 'side': 'right', 'lateralM': 6.2, 'facing': 'along'},
+    {'asset': 'as_frutas', 'atM': 13460, 'side': 'left', 'lateralM': 6.4, 'clearM': 3},
+    # the top (16.2–16.8 km): restaurants, arepa stands, tables, motos (Mamma Mia II's spot: an invented restaurant)
+    {'asset': 'as_restaurante', 'lat': 3.507221, 'lon': -76.620117, 'faceRoad': True, 'frontM': 8, 'clearM': 14},
+    {'asset': 'as_restaurante', 'atM': 16420, 'side': 'left', 'lateralM': 17, 'clearM': 14},
+    {'asset': 'as_restaurante', 'atM': 16610, 'side': 'right', 'lateralM': 18, 'clearM': 14},
+    {'asset': 'as_kiosko', 'atM': 16330, 'side': 'right', 'lateralM': 6.8, 'clearM': 3},
+    {'asset': 'as_kiosko', 'atM': 16520, 'side': 'left', 'lateralM': 6.8, 'clearM': 3},
+    {'asset': 'as_mesas', 'atM': 16535, 'side': 'left', 'lateralM': 10, 'clearM': 4},
+    {'asset': 'as_frutas', 'atM': 16270, 'side': 'left', 'lateralM': 6.6, 'clearM': 3},
+    {'asset': 'as_moto', 'atM': 16340, 'side': 'right', 'lateralM': 9.5, 'facing': 'along'},
+    {'asset': 'as_moto', 'atM': 16344, 'side': 'right', 'lateralM': 9.8, 'facing': 'along', 'rot': 15},
+    {'asset': 'as_moto', 'atM': 16515, 'side': 'left', 'lateralM': 9.4, 'facing': 'along', 'rot': -10},
+    # the race: the SALIDA arch over the road, the podium, the TV scaffold and the team cars at the line
+    {'asset': 'as_arco', 'atM': 25, 'side': 'right', 'lateralM': 0, 'facing': 'along'},
+    {'asset': 'as_podio', 'atM': FINISH + 12, 'side': 'right', 'lateralM': 9.5, 'clearM': 5},
+    {'asset': 'as_andamio', 'atM': FINISH - 8, 'side': 'left', 'lateralM': 9.5, 'clearM': 4},
+    {'asset': 'as_carro', 'atM': FINISH + 4, 'side': 'left', 'lateralM': 7.5, 'facing': 'along', 'clearM': 4},
+    {'asset': 'as_carro', 'atM': FINISH + 13, 'side': 'left', 'lateralM': 7.5, 'facing': 'along', 'clearM': 4},
+]
 S['cables'] = {'lifts': False, 'power': True, 'reachM': 4000}
 S['groundMesh'] = {'fineCells': 32}
 S['hairpinWalls'] = {'minDropM': 1, 'parapetM': 0.6, 'color': '#b9b3a6'}

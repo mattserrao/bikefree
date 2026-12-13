@@ -94,7 +94,11 @@ export class MountainRoad {
     if (!c) return;
     const rand = randomSequence(77), L = this.L, walls = [], feet = [], tints = [], footTints = [];
     const lookouts = this.config.lookouts || [], gaps = c.gaps || [];
-    const segM = c.segmentM ?? 2.35, gapM = c.openingM ?? .75, step = segM + gapM;
+    // [ascenso polish, 12 Dec] style "concrete": the low cast kerb-wall (bordillo / cuneta) of a Colombian mountain road —
+    // continuous, plain grey; where "cut": along the cut bank on the uphill side (riseM: the bank's rise 8 m out), not
+    // the drop
+    const concrete = c.style === 'concrete', cut = c.where === 'cut';
+    const segM = c.segmentM ?? (concrete ? 3 : 2.35), gapM = c.openingM ?? (concrete ? .02 : .75), step = segM + gapM;
     const m = new THREE.Matrix4(), up = V(0, 1, 0);
     for (let s = c.fromM; s < Math.min(c.toM, this.oneWay) - 3; s += step) {
       if (this._inTunnel(s, 4)) continue;
@@ -107,17 +111,17 @@ export class MountainRoad {
         if (gaps.some((g) => s > g.fromM && s < g.toM && (!g.side || g.side === side))) continue;
         const rx = -p.fz * side, rz = p.fx * side;
         const drop = p.y - L.heightAt(p.x + rx * 18, p.z + rz * 18);   // beyond the flat bench the road is pressed into
-        if (drop < (c.dropM ?? 2.4)) continue;
-        const off = ROAD_HALF + 1.1;
+        if (cut ? L.heightAt(p.x + rx * 8, p.z + rz * 8) - p.y < (c.riseM ?? 2.5) : drop < (c.dropM ?? 2.4)) continue;
+        const off = ROAD_HALF + (concrete ? .55 : 1.1);
         // the wall follows the road's grade (a sheared box), so it never steps
         const a = V(p.x + rx * off, p.y - .08, p.z + rz * off), b = V(q.x - q.fz * side * off, q.y - .08, q.z + q.fx * side * off);
         const f = b.clone().sub(a); if (Math.hypot(f.x, f.z) < .5) continue;
         const x = V(f.z, 0, -f.x).normalize();   // right-handed with (up, along): no mirrored faces
-        const height = .62 + rand() * .08, width = .52;
+        const height = concrete ? .42 : .62 + rand() * .08, width = concrete ? .32 : .52;
         m.makeBasis(x.clone().multiplyScalar(width), up.clone().multiplyScalar(height), f).setPosition(a);
         walls.push(m.clone()); tints.push(.93 + rand() * .12);
         // footing: down to the ground where it falls away under the wall (on the arches the arcade carries it)
-        if (b0?.style) continue;
+        if (b0?.style || cut) continue;
         const ground = Math.min(L.heightAt(a.x, a.z), L.heightAt(b.x, b.z));
         const depth = Math.min(7, Math.min(a.y, b.y) - ground + 1.3);
         if (depth < .2) continue;
@@ -127,7 +131,8 @@ export class MountainRoad {
       }
     }
     if (!walls.length) return;
-    const material = makeMasonryMaterial({ stones: c.stones || STONEWORK, mortar: c.mortar || '#6f6a62', courseM: .27 });
+    const material = concrete ? new THREE.MeshStandardMaterial({ color: c.color || '#b3afa6', roughness: .95 })
+      : makeMasonryMaterial({ stones: c.stones || STONEWORK, mortar: c.mortar || '#6f6a62', courseM: .27 });
     // one mesh per ~1.5 km of road, so the walls out of view are culled (a call or two per visible stretch)
     const build = (geometry, list, tint, name) => {
       const chunks = new Map(), col = new THREE.Color(), p3 = V(0, 0, 0);
@@ -141,7 +146,7 @@ export class MountainRoad {
       }
       this.disposables.push(geometry);
     };
-    build(makeParapetGeometry(), walls, tints, 'Stone guardwalls');
+    build(concrete ? new THREE.BoxGeometry(1, 1, 1).translate(0, .5, .5) : makeParapetGeometry(), walls, tints, concrete ? 'Concrete kerb walls' : 'Stone guardwalls');
     if (feet.length) build(new THREE.BoxGeometry(1, 1, 1).translate(0, .5, .5), feet, footTints, 'Guardwall footings');
     this.disposables.push(material);
     this.guardwallCount = walls.length;

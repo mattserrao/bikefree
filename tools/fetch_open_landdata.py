@@ -74,6 +74,35 @@ def main():
         json.dump({'source': 'Microsoft Global ML Building Footprints (ODbL)', 'buildings': rings}, open(out, 'w'))
         print(f'{rid}: {len(rings)} footprints within {reach} m')
 
+    # ---- [ascenso polish, 12 Dec] the side streets and stair alleys that meet the road (OSM, Overpass): their geometry, for
+    # roadside/andenes.js (the first stretch of each off the main road)
+    sp = os.path.join(folder, 'osm-streets.json')
+    if not os.path.exists(sp):
+        import urllib.parse
+        pts_q = ','.join(f'{a:.5f},{b:.5f}' for a, b in pts[::8])
+        q = (f'[out:json][timeout:120];way(around:25,{pts_q})["highway"~"^(residential|service|steps|footway|living_street|'
+             f'unclassified|track|path|pedestrian|tertiary)$"];out tags geom;')
+        raw = None
+        for ep in ('https://maps.mail.ru/osm/tools/overpass/api/interpreter', 'https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter'):
+            try:
+                raw = net.http_post(ep, ('data=' + urllib.parse.quote(q)).encode(), timeout=180) if hasattr(net, 'http_post') else None
+                if raw is None:
+                    import urllib.request
+                    offline.guard(ep)
+                    raw = urllib.request.urlopen(urllib.request.Request(ep, data=('data=' + urllib.parse.quote(q)).encode(), headers=net.UA), timeout=180).read()
+                json.loads(raw); break
+            except Exception as err:   # (one endpoint busy or down: the next)
+                print(f'  overpass {ep}: {err}'); raw = None
+        streets = []
+        for e in (json.loads(raw)['elements'] if raw else []):
+            g = e.get('geometry') or []
+            if len(g) < 2: continue
+            hw = e['tags'].get('highway')
+            streets.append({'kind': 'steps' if hw == 'steps' else 'footway' if hw in ('footway', 'path', 'pedestrian') else 'street',
+                            'name': e['tags'].get('name', ''), 'pts': [[round(p['lat'], 7), round(p['lon'], 7)] for p in g]})
+        json.dump({'source': 'OpenStreetMap contributors (ODbL), Overpass', 'streets': streets}, open(sp, 'w'))
+        print(f'{rid}: {len(streets)} side streets and alleys touching the road')
+
     # ---- land cover: one window of the WorldCover tile
     png = os.path.join(folder, 'worldcover.png')
     if not os.path.exists(png):

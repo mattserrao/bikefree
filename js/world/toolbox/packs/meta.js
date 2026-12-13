@@ -110,7 +110,7 @@ export const PACK_META = {
       grasses: ['guinea', 'guineaseca', 'pastocorto', 'helecho'],
       flowers: ['lirio', 'besito', 'margarita', 'botoncillo'],
       rocks: ['andesita0', 'andesita1'],
-      roadside: ['gruta0', 'cerca0', 'tanque0'],
+      roadside: ['gruta0', 'cerca0', 'tanque0', 'pole0', 'guardrail0'],
     },
     options: { decorate: 'near trees get the bark/foliage surface shader' },
   },

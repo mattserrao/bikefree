@@ -96,7 +96,7 @@ function cardMaterial(uTime, near) {
   // a crowd card: a strip of people seen from the road, drawn in the shader (heads, shirts, raised arms)
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .9, side: THREE.DoubleSide, alphaTest: .5, transparent: false });
   m.onBeforeCompile = (shader) => {
-    shader.uniforms.uTime = uTime; shader.uniforms.uNear = near;
+    shader.uniforms.uTime = uTime; shader.uniforms.uNear = near; shader.uniforms.uCardFar = { value: m.userData.farM ?? 2600 };
     shader.uniforms.uShirts = { value: linearArray(PALETTES.shirts) }; shader.uniforms.uPants = { value: linearArray(PALETTES.pants) }; shader.uniforms.uSkins = { value: linearArray(PALETTES.skin) }; shader.uniforms.uOrange = { value: linearArray(ORANGE) };
     shader.vertexShader = shader.vertexShader
       .replace(anchor('#include <common>'), '#include <common>\nattribute vec3 aCard; varying vec3 vCard; varying float vCamD;')
@@ -104,7 +104,7 @@ function cardMaterial(uTime, near) {
     shader.fragmentShader = shader.fragmentShader
       .replace(anchor('#include <common>'), `#include <common>
         uniform float uTime; varying vec3 vCard;
-        uniform float uNear; varying float vCamD;
+        uniform float uNear; uniform float uCardFar; varying float vCamD;
         uniform vec3 uShirts[16]; uniform vec3 uPants[9]; uniform vec3 uSkins[7]; uniform vec3 uOrange[4];
         ${HASH_GLSL}
         float cH(float n) { n = mod(n, 1009.); return hw21(vec2(n, 4.1)); }   // [review 27 Nov] the shared sin-free hash`)
@@ -112,6 +112,10 @@ function cardMaterial(uTime, near) {
         {
           // vCard: x metres along the strip, y metres up, z seed (+ orange share in the integer part)
           if (vCamD < uNear) discard;   // near the camera the crowd is people
+          // ([ascenso polish, 12 Dec] owner: "pop-in of crowds" — the strips dissolve in over 40 m past the people's
+          //  edge and over the last 400 m of their reach, a screen-door dither, instead of switching on at a line)
+          float cFade = smoothstep(uNear, uNear + 40., vCamD) * (1. - smoothstep(uCardFar - 400., uCardFar, vCamD));
+          if (hw21(floor(gl_FragCoord.xy)) > cFade) discard;
           float slot = floor(vCard.x / .55), seed = fract(vCard.z) * 97. + mod(slot, 1009.);
           float lx = fract(vCard.x / .55) - .5;
           float h = 1.55 + cH(seed) * .3 + floor(vCard.z) * 0. ;
@@ -125,7 +129,7 @@ function cardMaterial(uTime, near) {
           diffuseColor.rgb = head > .5 ? uSkins[int(min(6., floor(cH(seed + 5.) * 7.)))] : legs > .5 ? uPants[int(min(8., floor(cH(seed + 6.) * 9.)))] : shirt;
         }`);
   };
-  m.customProgramCacheKey = () => 'bf-raceday-cards-2';
+  m.customProgramCacheKey = () => 'bf-raceday-cards-3';
   return m;
 }
 
@@ -253,7 +257,7 @@ export class RaceDay {
       }
     }
     this.cardNear = { value: this.atlas ? this.poolR * .8 : 0 };
-    const cardMat = this._own(cardMaterial(uniforms.uTime, this.cardNear));
+    const cardMat = this._own(cardMaterial(uniforms.uTime, this.cardNear)); cardMat.userData.farM = this.reach.cards;   // [ascenso polish]
     for (const [key, list] of cards) {
       const P = [], N = [], Cc = [], K = [], I = [];
       for (const c of list) {

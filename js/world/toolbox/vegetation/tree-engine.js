@@ -901,7 +901,9 @@ export class TreeEngine {
     }
     // [tree-match 29 Nov] the cards matched to their grown models under the world's lights: once they're known, and
     // again when they change (a new time of day)
-    if (this.nearM && L) {
+    // ([ascenso polish] not while the sun is still at its default, straight up: nothing has placed it yet)
+    const unplaced = L && L.position.x === L.target.position.x && L.position.z === L.target.position.z;
+    if (this.nearM && L && !unplaced) {
       const H = this._lights.hemi, sig = [L.color.r, L.color.g, L.color.b, L.intensity, ...this.impMat.uniforms.uSunNow.value.toArray(), H?.intensity ?? 0, H?.color.r ?? 0, H?.color.g ?? 0, H?.color.b ?? 0];
       // (and the scene's environment light, which the grown models take: a new time of day builds a new one)
       let root = this.group; while (root.parent) root = root.parent;

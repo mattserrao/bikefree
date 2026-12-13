@@ -305,8 +305,8 @@
   },
   {
     "id": "km18",
-    "name": "KM 18 · Clásica Farallones",
-    "park": "Cali → Kilómetro 18, Vía al Mar, Valle del Cauca, Colombia",
+    "name": "Ascenso",
+    "park": "Cali → Kilómetro 18 (KM 18), Vía al Mar, Valle del Cauca, Colombia",
     "km": 16.8,
     "climbM": 941,
     "file": "routes/parks/km18.gpx",
