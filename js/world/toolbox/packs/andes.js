@@ -31,12 +31,11 @@ const BROAD = {
   roble: { H: 24, R: 6.5, fork: .4, trunkR: .5, trunk: '#4a423a', colors: ['#2c4f2c', '#33582f'] },
   encenillo: { H: 14, R: 5, fork: .35, trunkR: .3, trunk: '#5b4a3e', colors: ['#3c5e34', '#56603a'] },
   eucalipto: { H: 28, R: 4, fork: .55, trunkR: .38, trunk: '#c9c2b0', colors: ['#6f8a74', '#7a957d'] },
+  mango: { H: 10, R: 5.5, fork: .28, trunkR: .36, trunk: '#4e443a', colors: ['#1f4224', '#264a28'] },   // [km18 realism] yard trees
+  guayabo: { H: 6, R: 3.5, fork: .25, trunkR: .16, trunk: '#9a7a5a', colors: ['#5a7a38', '#64843e'] },
   guayacan: { H: 13, R: 6, fork: .32, trunkR: .34, trunk: '#5e544a', colors: ['#f2c418', '#e8b912'] },
   gualanday: { H: 14, R: 6.5, fork: .32, trunkR: .34, trunk: '#5a5048', colors: ['#6f8a4a', '#9a8cb8'] },
 };
-// plantation pine (Pinus patula by KM 18): the Rockies' conifer builder, a soft light crown
-const pine = (v, lod) => B.conifer(9601 + v, { H: 24 + v * 3, R: 3, colors: ['#3f5f3a', '#486a40', '#36553a'], trunk: '#5e4636',
-  trunkBase: .38, droop: .3, jag: .3, seg: 7, layers: 9, crown: .05, top: 'leader', under: 3 }, lod);
 
 // ---- understory and ground cover ----
 function heliconia() {
@@ -62,6 +61,20 @@ function fique() {
   // fique (Furcraea): a rosette of stiff grey-green swords, the old fibre crop of the Andes
   const rand = randomSequence(9731), b = new Builder();
   for (let k = 0; k < 18; k++) { const a = k * 2.4 + rand() * .3, t = .25 + (k / 18) * .9; b.add(cone(.07, 1.3, 3), M(0, .1, 0, 1, 1, 1, a, 0, t), ['#7d9070', '#86997a', '#71866a'][k % 3], .08, rand); }
+  return b.build();
+}
+function bromelia() {
+  // [km18 realism, 13 Dec] a ground bromeliad (Guzmania / Tillandsia on the cloud forest's banks): a cup of broad strap leaves,
+  // green going wine-red at the heart, a scarlet flower spike in some
+  const rand = randomSequence(9761), b = new Builder();
+  for (let k = 0; k < 14; k++) { const a = k * 2.4 + rand() * .3, t = .35 + (k / 14) * .8; b.add(cone(.09, .75, 3), M(0, .04, 0, 1.6, 1, .5, a, 0, t), k < 5 ? ['#7a2a3a', '#8a3442'][k % 2] : ['#4f7a34', '#5a8a3a', '#46703a'][k % 3], .08, rand); }
+  b.add(cone(.05, .5, 4), M(0, .2, 0), '#d8342a', .05, rand);
+  return b.build();
+}
+function musgo() {
+  // [km18 realism] moss cushions and the low fern-and-moss mat of the cloud forest floor and its road cuts
+  const rand = randomSequence(9771), b = new Builder();
+  for (let k = 0; k < 6; k++) b.add(blob(0), M((rand() - .5) * .7, 0, (rand() - .5) * .7, .35 + rand() * .25, .12 + rand() * .06, .35 + rand() * .25), ['#4a6a2a', '#56782e', '#3f5f28'][k % 3], .1, rand);
   return b.build();
 }
 function cafeto() {
@@ -159,9 +172,8 @@ function buildAndes() {
   for (let v = 0; v < 2; v++) tree(`guadua${v}`, (l) => guaduaForm(v, l));
   for (let v = 0; v < 2; v++) tree(`platano${v}`, (l) => platanoForm(v, l));
   for (let v = 0; v < 2; v++) tree(`yarumo${v}`, (l) => yarumoForm(v, l));
-  for (let v = 0; v < 2; v++) tree(`pino${v}`, (l) => pine(v, l));
   Object.assign(geos, {
-    heliconia: heliconia(), helecho: helecho(), bore: bore(), fique: fique(), cafeto: cafeto(),
+    heliconia: heliconia(), helecho: helecho(), bore: bore(), fique: fique(), cafeto: cafeto(), bromelia: bromelia(), musgo: musgo(),
     guinea: guinea(9811, 1.4, ['#8c8f4e', '#9d995c', '#83884a'])   /* [ascenso polish] olive, straw */, guineaseca: guinea(9812, 1.3, ['#c2aa66', '#cdb672', '#b49c5a']),
     pastocorto: guinea(9813, .45, ['#6c7f40', '#788745']),
     lirio: flower(9831, 9, .65, '#5f8a3a', ['#e8622a', '#f07a30', '#d8521f'], .06), besito: flower(9832, 12, .3, '#4f7a32', ['#e84a8a', '#d8283a', '#f07ab0', '#f4f2ec'], .055),

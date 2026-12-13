@@ -205,6 +205,32 @@ def beam_mesh(a, b, w, h, col):
     return M
 
 
+# ---------------------------------------------------------------- [km18 realism, 13 Dec] leaves (owner: "a low polygon tree
+# planted in some front yards — needs to be reworked": the living posts' and the tins' green cubes)
+def leaf(M, x, y, z, ang, tilt, L, W, col):
+    """One leaf: a lance-shaped blade (two faces), from its base at (x, y, z) out along ang (radians, round Z), tipped tilt (+ up)."""
+    ca, sa, ct, st = math.cos(ang), math.sin(ang), math.cos(tilt), math.sin(tilt)
+    tip = (x + ca * ct * L, y + sa * ct * L, z + st * L - L * .18)
+    mid = lambda f, side: (x + ca * ct * L * f - sa * W * side, y + sa * ct * L * f + ca * W * side, z + st * L * f)
+    a, b, c = mid(.45, 1), mid(.45, -1), (x, y, z)
+    M.face([c, a, tip], col); M.face([c, tip, b], col)
+    M.face([c, tip, a], col); M.face([c, b, tip], col)
+
+
+def shoots(M, x, y, z, n, h, cols, lod, rnd, leaves=6):
+    """A head of sprouting shoots (a living fence post's, a pot plant's): n thin stems fanning up, leaves along each."""
+    for k in range(n):
+        a = k / n * 6.2832 + rnd.random() * .6
+        lean = .35 + rnd.random() * .45
+        top = (x + math.cos(a) * h * lean * .6, y + math.sin(a) * h * lean * .6, z + h * (.7 + rnd.random() * .3))
+        M.merge(beam_mesh((x, y, z), top, .025, .025, '#6a7a3a'))
+        for j in range(leaves if lod == 0 else max(2, leaves // 2)):
+            f = .3 + .7 * (j + .5) / leaves
+            px, py, pz = x + (top[0] - x) * f, y + (top[1] - y) * f, z + (top[2] - z) * f
+            for side in (-1, 1):
+                leaf(M, px, py, pz, a + side * 1.25 + (rnd.random() - .5) * .4, -.15 + rnd.random() * .35, .16 + rnd.random() * .08, .035, cols[(j + k) % len(cols)])
+
+
 # ---------------------------------------------------------------- the barrio house
 def casa(v, lod):
     """House v (0…7) at a level of detail. Origin: the footprint's centre at the foot; the front (+Y) faces the road."""
@@ -456,7 +482,9 @@ def restaurante(lod):
         for k in range(3): mesa(M, -3.8 + k * 3.8, D / 2 + 1.5, lod, '#d8282e' if k % 2 else '#ffffff')
     # plants in tins along the edge
     if lod == 0:
-        for k in range(10): cyl(M, -W / 2 + .5 + k * 1.2, D / 2 + 3.3, .2, .6, .2, '#c46a3a', 6); bx(M, -W / 2 + .3 + k * 1.2, -W / 2 + .7 + k * 1.2, D / 2 + 3.1, D / 2 + 3.5, .6, 1.0, '#3f7a3a')
+        for k in range(10):   # ([km18 realism] leafy plants in the tins, not green cubes)
+            cyl(M, -W / 2 + .5 + k * 1.2, D / 2 + 3.3, .2, .6, .2, '#c46a3a', 6)
+            shoots(M, -W / 2 + .5 + k * 1.2, D / 2 + 3.3, .6, 5, .5, ['#3f7a3a', '#4f8a3a', '#2f6a32'] if k % 3 else ['#b83a2a', '#e2b82a', '#3f7a3a'], lod, random.Random(77 + k), 4)
     return M
 
 
@@ -647,8 +675,8 @@ def cerca(lod):
     for k, x in enumerate((-3.0, 0.0, 3.0)):
         cyl(M, x, 0, -.3, 1.5, .07, '#6a5a48', 6 if lod == 0 else 4)
         if lod <= 1:
-            for j in range(3 if lod == 0 else 1):
-                bx(M, x - .35 + j * .2, x - .05 + j * .2, -.25 + j * .1, .15 + j * .1, 1.45 + j * .1, 1.85 + j * .12, ['#5a8237', '#4f7a32', '#668a3c'][j])
+            # ([km18 realism] the stake's sprouting head: thin shoots with leaves, where it was three green cubes)
+            shoots(M, x, 0, 1.45, 6 if lod == 0 else 3, .9, ['#5a8237', '#4f7a32', '#668a3c', '#74963f'], lod, random.Random(1818 + k))
     for z in (.45, .85, 1.2):
         bx(M, -3.0, 3.0, -.006, .006, z - .006, z + .006, '#5b5650')
     return M

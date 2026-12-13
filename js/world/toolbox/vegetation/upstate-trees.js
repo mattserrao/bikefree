@@ -795,6 +795,14 @@ const ANDES_SPECIES = {
   eucalipto: { H: 28, R: 4, fork: .55, trunkR: .38, trunk: '#c9c2b0', bark: WHITE, leader: true, gnarl: .25, up: .1,
     levels: [[5, .35, .6, .32], [3, .35, .6, .2], [3, .35, .6, .1]],
     greens: ['#6f8a74', '#7a957d', '#64806a'], fall: ['#6f8a74', '#7a957d'], turn: [0] },
+  // [km18 realism, 13 Dec] the barrio's yard trees: mango (a dense dark dome on a short trunk, the commonest yard tree in
+  // Cali's barrios) and guayabo (guava: low, crooked, a mottled tan trunk, light green)
+  mango: { H: 10, R: 5.5, fork: .28, trunkR: .36, trunk: '#4e443a', bark: BARK, gnarl: .3, up: .03,
+    levels: [[6, .3, 1, .5], [4, .3, .75, .28], [3, .35, .6, .14]],
+    greens: ['#1f4224', '#264a28', '#2c5230'], fall: ['#1f4224', '#3a5a2c'], turn: [0] },
+  guayabo: { H: 6, R: 3.5, fork: .25, trunkR: .16, trunk: '#9a7a5a', bark: BARK, gnarl: .7, up: .05, stems: 2,
+    levels: [[5, .35, .9, .45], [3, .35, .7, .26], [3, .35, .6, .12]],
+    greens: ['#5a7a38', '#64843e', '#4f7032'], fall: ['#5a7a38', '#64843e'], turn: [0] },
   guayacan: { H: 13, R: 6, fork: .32, trunkR: .34, trunk: '#5e544a', bark: BARK, gnarl: .5, up: .06,
     levels: [[5, .35, .95, .45], [4, .3, .7, .24], [3, .35, .6, .12]],
     greens: ['#e9c22a', '#dcb530', '#6f8a3e', '#e2bc28'], fall: ['#e9c22a', '#f0cc35'], turn: [0] },

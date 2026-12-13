@@ -24,9 +24,9 @@ MAMMA_MIA = 15464    # the restaurants below the top
 S = {}
 S['format'] = 'bikefree-scene-1'
 S['style'] = 'stylized'
-S['title'] = 'Ascenso'   # [ascenso polish, 12 Dec] (owner: "Rename the route 'Ascenso'"; the race keeps its name on the banners)
+S['title'] = 'KM18'   # [km18 realism, 13 Dec] (owner: "Rename back to KM18"; the race keeps its name on the banners)
 S['region'] = 'Cali, Valle del Cauca, Colombia'
-S['description'] = ('Ascenso: the Clásica Farallones\' queen stage on Cali\'s own climb, KM 18: from Santa Rita up the Vía al Mar through the hillside barrios of Terrón Colorado and '
+S['description'] = ('KM18: the Clásica Farallones\' queen stage on Cali\'s own climb, KM 18: from Santa Rita up the Vía al Mar through the hillside barrios of Terrón Colorado and '
                     'Vista Hermosa, over the dry west hills with the city below, through El Saladito and the cloud forest of La Elvira to '
                     'the top at Kilómetro 18 (1,989 m). A morning fog that clears as you climb. Real ground, real houses '
                     '(Microsoft footprints), drawn in the gentle cartoon look.')
@@ -72,7 +72,7 @@ S['vegetation'] = {
             {'maxM': 1700, 'mix': {'guamo': 0.2, 'yarumo': 0.16, 'encenillo': 0.16, 'roble': 0.12, 'guadua': 0.12, 'eucalipto': 0.1, 'palma': 0.04, 'platano': 0.06, 'sarro': 0.04},
              'wet': {'guadua': 0.45, 'sarro': 0.2, 'yarumo': 0.35}, 'shady': {'encenillo': 0.35, 'roble': 0.3, 'sarro': 0.15, 'yarumo': 0.2}},
             # the cloud forest of La Elvira: roble andino and encenillo, tree ferns in the damp, plantation pine and eucalyptus by KM 18
-            {'maxM': 9000, 'mix': {'roble': 0.3, 'encenillo': 0.24, 'yarumo': 0.1, 'sarro': 0.14, 'eucalipto': 0.1, 'pino': 0.12},
+            {'maxM': 9000, 'mix': {'roble': 0.34, 'encenillo': 0.27, 'yarumo': 0.13, 'sarro': 0.16, 'eucalipto': 0.1},   # [km18 realism] no pines (owner)
              'wet': {'sarro': 0.45, 'yarumo': 0.2, 'encenillo': 0.35}, 'shady': {'roble': 0.4, 'sarro': 0.3, 'encenillo': 0.3}},
         ],
         # [ascenso polish, 12 Dec] (owner: "Purple trees?" → keep a few) the flowering guayacán and gualanday only in the
@@ -81,18 +81,18 @@ S['vegetation'] = {
         # below 5.5 m — upstate-trees.js ANDES_SPECIES, andes-forms.js
         'crowns': {'saman': [12, 4.5], 'guamo': [5.5, 3.3], 'roble': [6.5, 9.6], 'encenillo': [5, 4.9], 'eucalipto': [4, 15.4],
                    'guayacan': [6, 4.2], 'gualanday': [6.5, 4.5], 'palma': [4.5, 13], 'sarro': [3.6, 3.5], 'guadua': [6, 2],
-                   'platano': [2.8, 1.2], 'yarumo': [5, 9], 'pino': [3, 3]},
-        'town': {'guamo': 0.28, 'palma': 0.22, 'platano': 0.2, 'yarumo': 0.14, 'guayacan': 0.09, 'gualanday': 0.07},
+                   'platano': [2.8, 1.2], 'mango': [5.5, 2.2], 'guayabo': [3.5, 1.4], 'yarumo': [5, 9]},
+        'town': {'mango': .24, 'guayabo': .14, 'platano': .2, 'palma': .14, 'guamo': .12, 'yarumo': .06, 'guayacan': .06, 'gualanday': .04},
         # [ascenso polish, 12 Dec] no Rockies leftovers from the generic mountain scatter
         'swap': {'alpineflowers': 'botoncillo', 'sage': 'fique', 'shrub0': 'bore', 'shrub1': 'cafeto', 'rock0': 'fique', 'rock1': 'helecho',
-                 'fern': 'helecho', 'grass': 'guinea', 'beargrass': 'fique', 'paintbrush': 'lirio', 'glacierlily': 'margarita', 'huckleberry': 'cafeto'},
+                 'fern': 'helecho', 'grass': 'guinea', 'beargrass': 'fique', 'paintbrush': 'lirio', 'glacierlily': 'margarita', 'huckleberry': 'cafeto', 'lupine': 'besito'},
         'roles': {'snag': ['eucalipto0', 'eucalipto0'], 'regrowth': ['guamo0', 'guamo1'], 'fireweed': 'heliconia', 'log': ['tronco0', 'tronco1'],   # [ascenso polish] logs, stumps, branches; no grey boulders in the pastures
-                  'stump': 'tocon', 'moss': 'helecho', 'branch': 'rama', 'stone': 'fique', 'creekShrub': 'heliconia', 'dryShrub': 'fique',
-                  'moistShrub': ['bore', 'cafeto'], 'krummholz': ['cafeto', 'cafeto'], 'chute': ['bore', 'heliconia'], 'talus': ['helecho', 'lirio'],
+                  'stump': 'tocon', 'moss': 'musgo', 'branch': 'rama', 'stone': 'fique', 'creekShrub': 'heliconia', 'dryShrub': 'fique',
+                  'moistShrub': ['bore', 'cafeto'], 'krummholz': ['cafeto', 'cafeto'], 'chute': ['bore', 'heliconia'], 'talus': ['bromelia', 'helecho'],
                   'openPlant': ['helecho', 'heliconia'], 'dryPlant': 'fique', 'giants': 'roble|saman|eucalipto', 'broadCrowns': 'saman|guamo'},
-        'grasses': {'east': [['guineaseca', 0.5], ['guinea', 0.8], ['pastocorto', 1]], 'alpine': [['pastocorto', 0.7], ['helecho', 1]],
+        'grasses': {'east': [['guineaseca', 0.5], ['guinea', 0.8], ['pastocorto', 1]], 'alpine': [['pastocorto', 0.55], ['helecho', 0.85], ['bromelia', 1]],
                     'subalpine': [['pastocorto', 0.5], ['helecho', 0.75], ['guinea', 1]], 'valley': [['guinea', 0.55], ['pastocorto', 0.85], ['guineaseca', 1]]},
-        'under': ['helecho', 'fern', 'pastocorto', 'helecho'],
+        'under': ['helecho', 'bromelia', 'pastocorto', 'musgo'],   # [km18 realism] the cloud forest floor: fern, bromeliads, moss
     },
 }
 S['vista'] = {
@@ -231,7 +231,7 @@ S['coastRocks'] = False   # [ascenso polish] no shoreline rocks: Cali is 100 km 
 
 # ---- boards: Colombia's green INVÍAS signs
 S['boards'] = [
-    {'atM': 70, 'kind': 'info', 'style': 'co', 'title': 'Clásica Farallones', 'lines': ['Etapa reina · Ascenso a KM 18', '16,8 km · 945 m de desnivel'], 'side': 'right'},
+    {'atM': 70, 'kind': 'info', 'style': 'co', 'title': 'Clásica Farallones', 'lines': ['Etapa reina · Subida al KM 18', '16,8 km · 945 m de desnivel'], 'side': 'right'},
     {'atM': 880, 'kind': 'town', 'style': 'co', 'title': 'Terrón Colorado'},
     {'atM': 3700, 'kind': 'town', 'style': 'co', 'title': 'Vista Hermosa'},
     {'atM': 5150, 'kind': 'town', 'style': 'co', 'title': 'Patio Bonito'},
@@ -291,7 +291,7 @@ S['life'] = {
 }
 S['suite'] = {
     'kit': 'common', 'note': 'km18, 12 Dec: the common scenery suite, the Valle del Cauca\'s grown trees and forms (upstate-trees.js andes)',
-    'trees': {'saman0': 'saman', 'guamo0': 'guamo', 'guamo1': 'guamo', 'roble0': 'roble', 'roble1': 'roble', 'encenillo0': 'encenillo', 'encenillo1': 'encenillo',
+    'trees': {'saman0': 'saman', 'guamo0': 'guamo', 'guamo1': 'guamo', 'mango0': 'mango', 'guayabo0': 'guayabo', 'roble0': 'roble', 'roble1': 'roble', 'encenillo0': 'encenillo', 'encenillo1': 'encenillo',
               'eucalipto0': 'eucalipto', 'guayacan0': 'guayacan', 'gualanday0': 'gualanday', 'palma0': 'palm', 'palma1': 'palm', 'sarro0': 'treefern', 'sarro1': 'treefern',
               'guadua0': 'guadua', 'guadua1': 'guadua', 'platano0': 'platano', 'platano1': 'platano', 'yarumo0': 'yarumo', 'yarumo1': 'yarumo'},
     'clouds': 0.4,

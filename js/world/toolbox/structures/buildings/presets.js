@@ -249,7 +249,7 @@ export const STYLE_PRESETS = {
   // four storeys built a floor at a time, wall to wall up the slope — painted render or bare orange hollow brick, flat
   // concrete roofs with the black water tank and the next floor's rebar, or low pitches of zinc and fibre-cement; a
   // tienda's roll-up shutter on the ground floor, washing on the balconies, a satellite dish
-  'cali-ladera': {
+  'cali-ladera': { shrubForm: 'tropical',   /* [km18 realism] */
     archetypes: { village: 1, block: .03, cottage: .4, shed: .25, farmhouse: 0, chalet: 0, mazot: 0 }, maxFloors: 3,   // ([ascenso polish] 1–3 storeys)
     schemes: [
       { wall: '#f1e7d2', trim: '#2f6fa8', frame: '#e9e6df', accent: '#f4efe4' },
@@ -272,7 +272,7 @@ export const STYLE_PRESETS = {
   },
   // Santa Rita and Normandía at the foot of the climb: walled villas and apartment towers in white and cream render,
   // red clay roofs and flat terraces, balconies, gardens
-  'cali-norte': {
+  'cali-norte': { shrubForm: 'tropical',   /* [km18 realism] */
     archetypes: { block: .7, cottage: .8, village: .3, shed: .1, farmhouse: 0, chalet: 0, mazot: 0 },
     schemes: [
       { wall: '#f3efe6', trim: '#6b4a35', frame: '#e9e6df', accent: '#f6f2ea' },
@@ -289,7 +289,7 @@ export const STYLE_PRESETS = {
   },
   // the veredas along the Vía al Mar (El Saladito, La Elvira's roadside): one or two storeys, whitewash or bare brick,
   // a corredor on wooden posts, zinc or clay-tile roofs; the roadside tiendas and fruit stands
-  'valle-vereda': {
+  'valle-vereda': { shrubForm: 'tropical',   /* [km18 realism] */
     archetypes: { cottage: 1, village: .55, shed: .45, farmhouse: 0, block: .03, chalet: 0, mazot: 0 },
     schemes: [
       { wall: '#f4f1ea', trim: '#2f6fa8', frame: '#e9e6df', accent: '#f4efe4' },
@@ -310,7 +310,7 @@ export const STYLE_PRESETS = {
   },
   // the cloud-forest fincas below KM 18: whitewashed walls, deep eaves of red clay tile against the rain, corredores
   // on turned posts painted in the trim colour, flowers everywhere; the weekend restaurants with their awnings
-  'valle-finca': {
+  'valle-finca': { shrubForm: 'tropical',   /* [km18 realism] */
     archetypes: { cottage: 1, farmhouse: 0, village: .3, shed: .35, block: 0, chalet: 0, mazot: 0 },   // ([ascenso polish] no Alpine barn ends)
     schemes: [
       { wall: '#f6f3ec', trim: '#a8322c', frame: '#f2efe8', accent: '#f6f3ec' },
