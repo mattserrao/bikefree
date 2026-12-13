@@ -95,6 +95,8 @@ const CAMS = {
   // [rider body, 13 Dec] close-ups for the body and face pass: the head and shoulders three-quarter, the torso and legs side-on
   face: () => [new THREE.Vector3(-0.36, 1.52, 0.98), new THREE.Vector3(0, 1.46, 0.42)],
   body: () => [new THREE.Vector3(-1.7, 1.15, 0.9), new THREE.Vector3(0, 0.95, 0.15)],
+  legs: () => [new THREE.Vector3(-1.05, 0.9, 0.55), new THREE.Vector3(0, 0.72, 0.05)],
+  visor: () => [new THREE.Vector3(-0.42, 1.5, 1.05), new THREE.Vector3(0, 1.48, 0.4)],
 };
 const mkButtons = (id, list, key, after) => {
   const el = document.getElementById(id);

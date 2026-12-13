@@ -711,8 +711,10 @@ for s in (-1, 1):
     P.add(tube([V(s * 0.1, 0.47, 1.49), V(s * 0.09, 0.44, 1.42)], 0.0025, 0.006, 6, 4, lateral=V(0, 1, 0)), Swatch('strap'))
 # the visor: a curved shield from temple to temple, from under the helmet's brow down past the nose (the mouth and chin
 # show), clipped to the shell by small black hinges at the sides
-visor = tube([(-0.112, 0.43, 1.478), (-0.093, 0.49, 1.476), (-0.055, 0.528, 1.474), (0, 0.542, 1.472), (0.055, 0.528, 1.474),
-              (0.093, 0.49, 1.476), (0.112, 0.43, 1.478)], 0.035, 0.0028, 10, 14, lateral=V(0, 0, 1))
+# ([rider body, 13 Dec] owner: "increase the size of the visor so it connects to the top of the helmet": taller, its top
+#  leaning forward into the shell's front edge — no gap above it)
+visor = tube([(-0.112, 0.432, 1.494), (-0.093, 0.494, 1.494), (-0.055, 0.533, 1.493), (0, 0.548, 1.493), (0.055, 0.533, 1.493),
+              (0.093, 0.494, 1.494), (0.112, 0.432, 1.494)], 0.053, 0.0028, 10, 16, lateral=V(0, 0.25, 1).normalized())
 P.add(visor, Swatch('lens'))
 for s in (-1, 1):
     P.add(cyl(V(s * 0.113, 0.425, 1.488), V(s * 0.124, 0.425, 1.488), 0.011, 10), BLACK)
@@ -722,15 +724,17 @@ for side, s in SIDES.items():
     hip, knee, ank = J['HIP' + side], J['KNEE' + side], J['ANKLE' + side]
     fwd_t = (knee - hip).normalized(); kneefront = V(0, 1, 0) - fwd_t * fwd_t.y; kneefront.normalize()
     shin_d = (ank - knee).normalized(); calfback = -(V(0, 1, 0) - shin_d * shin_d.y).normalized()
-    E = [('ball', tuple(hip + V(0, -0.01, 0)), 0.076),
-         ('cap', (tuple(hip), tuple(hip.lerp(knee, 0.55))), 0.073),
-         ('ball', tuple(hip.lerp(knee, 0.42) + kneefront * 0.02), 0.068),                  # quads ([rider body] a cyclist's)
-         ('cap', (tuple(hip.lerp(knee, 0.5)), tuple(hip.lerp(knee, 0.9))), 0.056),
-         ('ball', tuple(knee), 0.047), ('ball', tuple(knee + kneefront * 0.026), 0.028),   # knee, kneecap
-         ('cap', (tuple(knee), tuple(knee.lerp(ank, 0.4))), 0.041),
-         ('ball', tuple(knee.lerp(ank, 0.3) + calfback * 0.024), 0.051),                    # calf ([rider body] fuller)
-         ('cap', (tuple(knee.lerp(ank, 0.35)), tuple(knee.lerp(ank, 0.8))), 0.033),
-         ('cap', (tuple(knee.lerp(ank, 0.75)), tuple(ank)), 0.028), ('ball', tuple(ank), 0.03)]
+    # ([rider body, 13 Dec] owner: the quads "a bit too popeye" — the low thigh, a big kneecap and a round calf stacked into one
+    #  blob at the knee: now long tapering capsules — the quad a long front muscle, a small knee, the calf spread down the shin)
+    E = [('ball', tuple(hip + V(0, -0.01, 0)), 0.074),
+         ('cap', (tuple(hip), tuple(hip.lerp(knee, 0.6))), 0.068),
+         ('cap', (tuple(hip.lerp(knee, 0.22) + kneefront * 0.012), tuple(hip.lerp(knee, 0.74) + kneefront * 0.012)), 0.048),   # quads
+         ('cap', (tuple(hip.lerp(knee, 0.55)), tuple(hip.lerp(knee, 0.95))), 0.05),
+         ('ball', tuple(knee), 0.043), ('ball', tuple(knee + kneefront * 0.022), 0.02),    # knee, kneecap
+         ('cap', (tuple(knee), tuple(knee.lerp(ank, 0.4))), 0.039),
+         ('cap', (tuple(knee.lerp(ank, 0.15) + calfback * 0.018), tuple(knee.lerp(ank, 0.5) + calfback * 0.012)), 0.037),   # calf
+         ('cap', (tuple(knee.lerp(ank, 0.4)), tuple(knee.lerp(ank, 0.8))), 0.031),
+         ('cap', (tuple(knee.lerp(ank, 0.75)), tuple(ank)), 0.027), ('ball', tuple(ank), 0.029)]
     THP, SHP = THIGH_P[side], SHIN_P[side]
     P = Piece('leg' + side, cands=['pelvis', 'thigh' + side, 'shin' + side, 'foot' + side], ao='body', smooth_weights=3,
               classify=lambda c, side=side, THP=THP, SHP=SHP: THP if nearest_seg(c, ['thigh' + side, 'shin' + side]) == 'thigh' + side else SHP)

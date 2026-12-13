@@ -3051,3 +3051,4 @@ Owner: "send the main rider model to Blender to continue to improve it" (Blender
 - Skin tone: six tones, all free, a Skin tab in the kit picker; the shader recolours the atlas's skin on arms, head and legs (bots get a random tone).
 - tools/rider-preview.html: face and body cameras, &skin=; tools/rider_shots.mjs: stills of it.
 - Model: 69,836 triangles (was 64,918). Tests: rider, kit, dom-kit, toolbox, sw pass.
+- [13 Dec, pass 2] The visor taller, its top leaning into the helmet's front edge (owner: "connects to the top of the helmet"); the legs rebuilt from long tapering capsules — a long quad, a small knee, the calf spread down the shin (owner: the quads "a bit too popeye").
