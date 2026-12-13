@@ -185,6 +185,18 @@
    }
   },
   {
+   "id": "km18-sprint",
+   "name": "Embalador",
+   "description": "Complete the Zebra amarilla sprint",
+   "icon": "sprint",
+   "criteria": {
+    "type": "segments",
+    "ids": [
+     "km18-sprint-zebra-amarilla"
+    ]
+   }
+  },
+  {
    "id": "km18-ride-17",
    "name": "Big day out",
    "description": "Ride 17 km in KM18 in one ride",

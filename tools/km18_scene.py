@@ -58,9 +58,10 @@ S['palette'] = {
 S['snowLineM'] = 9000
 S['treelineM'] = 4200
 S['vegetation'] = {
-    'layout': 'forest-edge', 'canopyM': 22, 'edge': {'mownM': 6.5, 'shrubM': 10}, 'treeScale': [0.85, 1.15],
+    'layout': 'forest-edge', 'canopyM': 22, 'edge': {'mownM': 5.0, 'shrubM': 7.5}, 'treeScale': [0.85, 1.15],   # [km18 feel, 13 Dec] edge 6.5/10 → 5/7.5: green to the road's edge (Street View 13.4, 15.8 km), not parkland
+   
     'cover': ['pastocorto', 'guinea', 'helecho', 'pastocorto', 'guineaseca', 'guinea'], 'coverScale': [0.6, 1.1],
-    'vergeDensity': 0.85, 'forestDensity': 0.9, 'rich': True, 'coverBoost': 2.2, 'sliceScatter': True, 'tierKeep': [1, 0.66, 0.5],
+    'vergeDensity': 0.85, 'forestDensity': 1.0, 'rich': True, 'coverBoost': 2.2, 'sliceScatter': True, 'tierKeep': [1, 0.66, 0.5],
     # the view of Cali: the trees on the valley side open up now and then above the barrios
     'windows': {'everyM': 700, 'lengthM': 190, 'reachM': 280, 'downhill': True, 'downhillM': 160, 'keep': 0.12, 'atLengthM': 220,
                 'at': [6400, 7600, 8900, 9600, 12300]},
@@ -84,7 +85,11 @@ S['vegetation'] = {
         # below 5.5 m — upstate-trees.js ANDES_SPECIES, andes-forms.js
         'crowns': {'saman': [12, 4.5], 'guamo': [5.5, 3.3], 'roble': [6.5, 9.6], 'encenillo': [5, 4.9], 'eucalipto': [4, 15.4],
                    'guayacan': [6, 4.2], 'gualanday': [6.5, 4.5], 'palma': [4.5, 13], 'sarro': [3.6, 3.5], 'guadua': [6, 2],
-                   'platano': [2.8, 1.2], 'mango': [5.5, 2.2], 'guayabo': [3.5, 1.4], 'yarumo': [5, 9]},
+                   'platano': [2.8, 1.2], 'mango': [5.5, 2.2], 'guayabo': [3.5, 1.4], 'yarumo': [5, 9], 'pino': [3, 3]},
+        # [km18 feel, 13 Dec] (owner: "Los Pinos: add some back in here") the Pinus patula plantations the place is named for, from
+        # the Los Pinos segment's start (3.2 km below the bridge) to past the tall conifers of Street View's 15.8 km frame; a third
+        # of the trees within 60 m of the road (vegetation/forest.js stands)
+        'stands': [{'fromM': 13300, 'toM': 16200, 'reachM': 60, 'share': 0.33, 'mix': {'pino': 1}}],
         'town': {'mango': .24, 'guayabo': .14, 'platano': .2, 'palma': .14, 'guamo': .12, 'yarumo': .06, 'guayacan': .06, 'gualanday': .04},
         # [ascenso polish, 12 Dec] no Rockies leftovers from the generic mountain scatter
         'swap': {'alpineflowers': 'botoncillo', 'sage': 'fique', 'shrub0': 'bore', 'shrub1': 'cafeto', 'rock0': 'fique', 'rock1': 'helecho',
@@ -235,6 +240,15 @@ S['place'] = [
     # on both sides, cars and motos on the shoulders, the postres tent by the stairs, a merengón stall, the yellow hump
     {'asset': 'as_puente', 'atM': BRIDGE, 'side': 'right', 'lateralM': 0, 'facing': 'along', 'clearM': 11, 'overRoad': True},
     *[{'asset': 'as_valla', 'atM': BRIDGE + .2, 'side': sd, 'lateralM': l, 'facing': 'along', 'overRoad': True} for sd in ('left', 'right') for l in (1.25, 3.75)],
+    # [km18 feel, 13 Dec] (Street View, 13.4 km) the forest road's weekend restaurants: a zinc-roofed shed back from a gravel
+    # pull-off, motos parked out front
+    {'asset': 'as_galpon', 'atM': 13230, 'side': 'left', 'lateralM': 12, 'clearM': 9},
+    {'asset': 'as_moto', 'atM': 13222, 'side': 'left', 'lateralM': 6.4, 'facing': 'along', 'rot': 12},
+    {'asset': 'as_moto', 'atM': 13226, 'side': 'left', 'lateralM': 6.6, 'facing': 'along', 'rot': -8},
+    {'asset': 'as_galpon', 'atM': 14380, 'side': 'right', 'lateralM': 12, 'clearM': 9},
+    {'asset': 'as_moto', 'atM': 14372, 'side': 'right', 'lateralM': 6.5, 'facing': 'along'},
+    {'asset': 'as_galpon', 'atM': 15520, 'side': 'left', 'lateralM': 12, 'clearM': 9},
+    {'asset': 'as_auto', 'atM': 15530, 'side': 'left', 'lateralM': 7.2, 'facing': 'along'},
     {'asset': 'as_galpon', 'atM': END - 125, 'side': 'right', 'lateralM': 11.5, 'clearM': 9},
     {'asset': 'as_galpon', 'atM': END - 72, 'side': 'right', 'lateralM': 11.5, 'clearM': 9},
     {'asset': 'as_galpon', 'atM': END - 140, 'side': 'left', 'lateralM': 11.5, 'clearM': 9},
