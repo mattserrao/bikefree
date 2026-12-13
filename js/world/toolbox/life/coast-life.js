@@ -19,13 +19,15 @@ export function birdGeometry(kind) {
   const M = new MeshBuilder({ aWing: 1 });
   const W = (w) => M.set({ aWing: [w] });
   // (Glacier: ravens and a golden eagle)
-  const span = { condor: 2.9, pelican: 2.2, eagle: 2.1, raven: 1.2 }[kind] || 1.1;
-  const body = { condor: '#1d1d1d', pelican: '#8a7f70', eagle: '#4a3524', raven: '#141416' }[kind] || '#f1f1ee';
-  const wing = { condor: '#202020', pelican: '#6f6659', eagle: '#3f2d1f', raven: '#18181b' }[kind] || '#e4e6e8';
-  const tip = { condor: '#e8e2d2', pelican: '#3a342c', eagle: '#2a1f17', raven: '#0e0e10' }[kind] || '#3b3f44';
+  // ([ascenso polish, 12 Dec] gallinazo: the black vulture over Cali — black, the primaries' tips silvery white)
+  const span = { condor: 2.9, pelican: 2.2, eagle: 2.1, raven: 1.2, gallinazo: 1.45 }[kind] || 1.1;
+  const body = { condor: '#1d1d1d', pelican: '#8a7f70', eagle: '#4a3524', raven: '#141416', gallinazo: '#161616' }[kind] || '#f1f1ee';
+  const wing = { condor: '#202020', pelican: '#6f6659', eagle: '#3f2d1f', raven: '#18181b', gallinazo: '#1a1a1a' }[kind] || '#e4e6e8';
+  const tip = { condor: '#e8e2d2', pelican: '#3a342c', eagle: '#2a1f17', raven: '#0e0e10', gallinazo: '#cfcbc2' }[kind] || '#3b3f44';
   const L = span * .42;
   W(0); M.color(body); M.beam(V(0, 0, -L * .5), V(0, 0, L * .55), span * .09, span * .08);
   if (kind === 'pelican') { M.color('#c9a24a'); M.beam(V(0, -.02, L * .55), V(0, -.06, L * 1.05), .07, .06); }
+  if (kind === 'gallinazo') { M.color('#3a3a3a'); M.box(0, -.02, L * .6, .08, .08, .1); }
   if (kind === 'condor') { M.color('#c46a52'); M.box(0, -.06, L * .62, .1, .1, .12); }
   if (kind === 'eagle') { M.color('#b08a4a'); M.box(0, -.02, L * .6, .16, .14, .2); }
   // wings: inner and outer panels, flat, with darker tips

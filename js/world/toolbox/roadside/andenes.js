@@ -62,6 +62,7 @@ export class Andenes {
     for (const B of built) { let last = -99; for (let k = 0; k < nb; k++) if (B[k]) { if (k - last > 1 && k - last <= 6) for (let q = last + 1; q < k; q++) B[q] = 1; last = k; } }
     const chunks = new Map(), Q = (s) => { const k = Math.floor(s / CHUNK); return chunks.get(k) || chunks.set(k, new Quads()).get(k); };
     const W = o.widthM, top = .14;
+    Object.assign(this, { built, W, BIN, fromM: o.fromM, end, route, index });   // (topAt)
     const at = (s, lat) => roadFrame(route, index, s, lat).position;
     this.sidewalkM = 0;
     // the andén, its kerb and its retaining wall, bin by bin
@@ -150,6 +151,15 @@ export class Andenes {
       m.receiveShadow = true; m.castShadow = false;
       this.group.add(m); this.meshes.push(m);
     }
+  }
+
+  /** [ascenso polish, 12 Dec] The walk's top at (s, lat) (lat + to the road's right), or null off it (race-day's crowd). */
+  topAt(s, lat) {
+    const a = Math.abs(lat);
+    if (a < ROAD_HALF - .05 || a > ROAD_HALF + this.W + .1) return null;
+    const k = Math.floor(s / BIN), B = this.built[lat > 0 ? 1 : 0];
+    if (!B[k] || s < this.fromM || s > this.end) return null;
+    return roadFrame(this.route, this.index, s, lat).position.y + .14;
   }
 
   cull(cx, cz) {

@@ -55,6 +55,11 @@ function flagAtlas(flags = FLAGS) {
     const x = i * 64;
     if (dir === 'v') cols.forEach((col, k) => { ctx.fillStyle = col; ctx.fillRect(x + k * 64 / cols.length, 0, 64 / cols.length + 1, 48); });
     else if (dir === 'h' || dir === 'ns' || dir === 'os') cols.forEach((col, k) => { ctx.fillStyle = col; ctx.fillRect(x, k * 48 / cols.length, 64, 48 / cols.length + 1); });
+    // ([ascenso polish, 12 Dec] 'co': Colombia — yellow over blue over red, 2:1:1; 'cali': Santiago de Cali — blue, red, white,
+    //  red, green, the red stripes a third of the others)
+    else if (dir === 'co') { ctx.fillStyle = '#fcd116'; ctx.fillRect(x, 0, 64, 24); ctx.fillStyle = '#003893'; ctx.fillRect(x, 24, 64, 12); ctx.fillStyle = '#ce1126'; ctx.fillRect(x, 36, 64, 12); }
+    else if (dir === 'cali') { [['#1b2a7a', 0, 13.1], ['#c8102e', 13.1, 4.4], ['#ffffff', 17.5, 13.1], ['#c8102e', 30.6, 4.4], ['#0a7a3c', 35, 13]].forEach(([col, y0, h]) => { ctx.fillStyle = col; ctx.fillRect(x, y0, 64, h + .5); }); }
+    else if (dir === 'valle') { ctx.fillStyle = '#c9ccd0'; ctx.fillRect(x, 0, 64, 48); ctx.fillStyle = '#6cb4e4'; ctx.fillRect(x + 2, 2, 60, 22); ctx.fillStyle = '#ffffff'; ctx.fillRect(x + 2, 24, 60, 22); }   // (Valle del Cauca: celeste over white, a silver edge; ordinance 146, 1960)
     else if (dir === 'd') { ctx.fillStyle = cols[0]; ctx.fillRect(x, 0, 64, 48); ctx.fillStyle = cols[1]; ctx.fillRect(x + 20, 0, 8, 48); ctx.fillRect(x, 20, 64, 8); }
     else { ctx.fillStyle = cols[2]; ctx.fillRect(x, 0, 64, 48); ctx.fillStyle = cols[0]; ctx.fillRect(x, 0, 64, 16); ctx.fillStyle = cols[1]; ctx.fillRect(x, 32, 64, 16); }
     // ([osnabrueck] 'ns': Lower Saxony, the stripes and a red shield with the white Saxon steed, reduced to a shape;
@@ -97,7 +102,7 @@ function cardMaterial(uTime, near) {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .9, side: THREE.DoubleSide, alphaTest: .5, transparent: false });
   m.onBeforeCompile = (shader) => {
     shader.uniforms.uTime = uTime; shader.uniforms.uNear = near; shader.uniforms.uCardFar = { value: m.userData.farM ?? 2600 };
-    shader.uniforms.uShirts = { value: linearArray(PALETTES.shirts) }; shader.uniforms.uPants = { value: linearArray(PALETTES.pants) }; shader.uniforms.uSkins = { value: linearArray(PALETTES.skin) }; shader.uniforms.uOrange = { value: linearArray(ORANGE) };
+    shader.uniforms.uShirts = { value: linearArray(PALETTES.shirts) }; shader.uniforms.uPants = { value: linearArray(PALETTES.pants) }; shader.uniforms.uSkins = { value: linearArray(PALETTES.skin) }; shader.uniforms.uOrange = { value: linearArray(m.userData.fanShirts || ORANGE) };   // ([ascenso polish] raceDay.fanShirts)
     shader.vertexShader = shader.vertexShader
       .replace(anchor('#include <common>'), '#include <common>\nattribute vec3 aCard; varying vec3 vCard; varying float vCamD;')
       .replace(anchor('#include <begin_vertex>'), '#include <begin_vertex>\nvCard = aCard; vCamD = distance((modelMatrix * vec4(position, 1.)).xyz, cameraPosition);');
@@ -161,6 +166,11 @@ function bannerTexture(texts, labels = {}) {   // ([km18, 12 Dec] labels: { fini
     } else if (t.kind === 'flamme') {
       ctx.fillStyle = '#c8102e'; ctx.fillRect(x, y, 512, 128);
       ctx.fillStyle = '#ffffff'; ctx.font = 'bold 48px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(labels.flamme || '1 KM', x + 256, y + 66);
+    } else if (t.kind === 'start') {
+      // ([ascenso polish, 12 Dec] the start: yellow, a chequered band on top, the race's word for it)
+      for (let k = 0; k < 32; k++) for (let j = 0; j < 2; j++) { ctx.fillStyle = (k + j) % 2 ? '#111' : '#fff'; ctx.fillRect(x + k * 16, y + j * 16, 16, 16); }
+      ctx.fillStyle = '#f2c418'; ctx.fillRect(x, y + 32, 512, 96);
+      ctx.fillStyle = '#1e2a6a'; ctx.font = 'bold 56px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(labels.start || 'START', x + 256, y + 82);
     } else if (t.kind === 'finish') {
       for (let k = 0; k < 32; k++) for (let j = 0; j < 2; j++) { ctx.fillStyle = (k + j) % 2 ? '#111' : '#fff'; ctx.fillRect(x + k * 16, y + 96 + j * 16, 16, 16); }
       ctx.fillStyle = '#ffdd00'; ctx.fillRect(x, y, 512, 96);
@@ -177,6 +187,8 @@ function bannerTexture(texts, labels = {}) {   // ([km18, 12 Dec] labels: { fini
 export class RaceDay {
   constructor(parent, landscape, route, index, uniforms, config = {}, quality = 'balanced', renderer = null) {
     this.L = landscape; this.route = route; this.index = index; this.u = uniforms; this.cfg = config;
+    // [ascenso polish, 12 Dec] fanShirts: the 'orange' share's colours (four; Ascenso: the national team's yellow and kit)
+    { const f = config.fanShirts?.length ? config.fanShirts : ORANGE; this.fanShirts = [0, 1, 2, 3].map((k) => f[k % f.length]); }
     this.group = new THREE.Group(); this.group.name = 'Race day'; parent.add(this.group);
     this.end = route.turnS || route.total;
     this.chunks = []; this.dispose_ = [];
@@ -257,7 +269,7 @@ export class RaceDay {
       }
     }
     this.cardNear = { value: this.atlas ? this.poolR * .8 : 0 };
-    const cardMat = this._own(cardMaterial(uniforms.uTime, this.cardNear)); cardMat.userData.farM = this.reach.cards;   // [ascenso polish]
+    const cardMat = this._own(cardMaterial(uniforms.uTime, this.cardNear)); cardMat.userData.farM = this.reach.cards; cardMat.userData.fanShirts = this.fanShirts;   // [ascenso polish]
     for (const [key, list] of cards) {
       const P = [], N = [], Cc = [], K = [], I = [];
       for (const c of list) {
@@ -425,7 +437,7 @@ export class RaceDay {
    * between the words) at the same spacing as the plain paint: the scene's paintWords take the slogan cells.
    */
   _spray(F, rand) {
-    const RP = roadPaint({ seed: (this.cfg.paintSeed ?? 31), ...(this.cfg.paintWords ? { words: this.cfg.paintWords } : {}) });
+    const RP = roadPaint({ seed: (this.cfg.paintSeed ?? 31), ...(this.cfg.paintWords ? { words: this.cfg.paintWords } : {}), ...(this.cfg.paintLogos ? { logos: this.cfg.paintLogos } : {}), inks: this.cfg.paintInks, clean: !!this.cfg.paintClean });   // ([ascenso polish] inks, logos, clean)
     const B = new MeshBuilder();
     for (const r of this.cfg.paint) {
       for (let s = r.fromM; s < Math.min(r.toM, this.end - 20); s += 1000 / (r.perKm || 20) * (.5 + rand())) {
@@ -443,6 +455,7 @@ export class RaceDay {
     // banners across the road on gantries: polka-dot summit banners, kilometres to go, the red flame, the finish
     const items = [];
     for (const k of this.cfg.kom || []) items.push({ atM: k.atM, kind: 'kom', text: k.title });
+    if (this.cfg.startM != null) items.push({ atM: this.cfg.startM, kind: 'start', text: 'start' });   // [ascenso polish] a start gantry
     const finish = this.cfg.finishM ?? this.end - 40;
     for (const km of this.cfg.kmToGo || []) if (finish - km * 1000 > 0) items.push({ atM: finish - km * 1000, kind: 'km', text: (this.cfg.labels?.km || '{n} km').replace('{n}', km) });
     if (this.cfg.flammeRouge) items.push({ atM: finish - 1000, kind: 'flamme', text: '1 km' });
@@ -506,17 +519,20 @@ export class RaceDay {
         for (let r = 0; r < rows; r++) {
           if (r && rand() > .75) continue;
           const fenced = barrierAt(s), lat = ROAD_HALF + (fenced ? 1.6 : .9) + r * .75 + rand() * .35;
-          const j = (rand() - .5) * .5, x = p.x - p.fz * side * lat + p.fx * j, z = p.z + p.fx * side * lat + p.fz * j, y = L.heightAt(x, z);   // jitter along the road, never toward it
+          const j = (rand() - .5) * .5, x = p.x - p.fz * side * lat + p.fx * j, z = p.z + p.fx * side * lat + p.fz * j;   // jitter along the road, never toward it
+          // ([ascenso polish, 12 Dec] on a raised sidewalk, stand on its top, not the ground under it: andenes.js)
+          const y = this.sidewalk?.topAt?.(s, side * lat) ?? L.heightAt(x, z);
           if (Math.abs(y - p.y) > 2.5 || !free(x, z, y, fenced ? .9 : .3)) continue;   // behind the barriers, also on the inside of a bend
           const yaw = Math.atan2(p.fz * side, -p.fx * side) + (rand() - .5) * .9;   // facing the road
           const orange = rand() < (c.orange ?? 0), flag = rand() < (c.flags ?? .08), mood = rand() < (c.cheer ?? .55) ? (rand() < .7 ? 1 : 2) : 0;
-          const look = randomLook(rand, { kids: .1, caps: .25, packs: .12, skirts: .1, ...(orange ? { shirt: ORANGE[people.length % ORANGE.length] } : {}) });
+          const look = randomLook(rand, { kids: .1, caps: .25, packs: .12, skirts: .1, ...(orange ? { shirt: this.fanShirts[people.length % this.fanShirts.length] } : {}) });
           if (orange && rand() < .5) look.pants = new THREE.Color('#ff8c1a');
           const table = MOODS[mood] || MOODS[0], clip = flag ? CLIP.flag : table[Math.floor(rand() * table.length)];
           if (clip === CLIP.photo) look.bits |= FIT.PROP;
           if (flag) { look.h = 1; look.g = 1; look.kid = false; }   // the flag's pole is built for an adult's raised hand
           const FL = this.flags, flagId = orange && FL === FLAGS ? 6 : Math.floor(rand() * FL.length);
-          people.push({ x, y, z, yaw, look, clip, pose: Math.max(0, POSE_OF[clip]), phase: rand(), rate: clipRate(clip) * (.85 + rand() * .3), flagId, flag: flag ? new THREE.Color(FL[flagId][1 + Math.floor(rand() * (FL[flagId].length - 1))]) : null });
+          const flagPattern = FL[flagId][0] === 'co' ? 1 : FL[flagId][0] === 'cali' ? 2 : FL[flagId][0] === 'valle' ? 3 : 0;   // ([ascenso polish] the cards' striped flags)
+          people.push({ x, y, z, yaw, look, clip, pose: Math.max(0, POSE_OF[clip]), phase: rand(), rate: clipRate(clip) * (.85 + rand() * .3), flagId, flagPattern: flag ? flagPattern : 0, flag: flag ? new THREE.Color(FL[flagId][1 + Math.floor(rand() * (FL[flagId].length - 1))]) : null });
         }
       }
     }
@@ -524,6 +540,12 @@ export class RaceDay {
     bk.block = new Float32Array(people.length * STRIDE);
     people.forEach((p, k) => writePerson(bk.block, k, p));
     this.cache++;
+  }
+
+  /** [ascenso polish, 12 Dec] The town's sidewalks (topAt(s, lat)): the people made so far are made again, standing on them. */
+  setSidewalk(sw) {
+    this.sidewalk = sw;
+    for (const b of this.buckets) if (b.people) { b.people = null; b.block = null; this.cache--; }
   }
 
   /** Buckets within the pool's reach, nearest first; made as needed (all at once the first time, then a few ms a frame). */

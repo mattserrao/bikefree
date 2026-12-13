@@ -45,11 +45,12 @@ S['extraAssets'] = ['models/scenery/regional.json']
 S['biome'] = 'tropical'
 # [ascenso polish, 12 Dec] no 'argillite' (it turned on Glacier's red-and-green cliff formations: the flat orange cut
 # banks); the road cuts in red-brown laterite, grassed over toward their foot (vista rock.cuts)
+# [ascenso polish, 12 Dec] the dry west hills in December: straw and olive pasture, not a lawn green
 S['palette'] = {
-    'grass': '#5f8a3e', 'meadow': '#8f9c52', 'rock': '#7d786e', 'cliff': '#7a6656', 'snow': '#f1f4f5',
+    'grass': '#6c7c44', 'meadow': '#9a9258', 'rock': '#7d786e', 'cliff': '#7a6656', 'snow': '#f1f4f5',
     'water': '#3d7f86', 'shallowWater': '#7f9a86', 'forest': '#284a2c', 'canopy': '#21412a', 'sand': '#b48a62',
     'farTint': '#8aa0ae', 'farTintAmount': 0.34, 'ice': '#dfe9ef', 'scree': '#a8907a', 'cutRock': '#80604c', 'burn': '#a6a196',
-    'fireweed': '#c4669c', 'shrub': '#3f6a35', 'hay': '#b4ab5e', 'farmland': '#a8a05a', 'village': '#9a8e7e', 'villageAmount': 0.75,
+    'fireweed': '#c4669c', 'shrub': '#3f6a35', 'hay': '#b9a868', 'farmland': '#a69c63', 'village': '#9a8e7e', 'villageAmount': 0.75,
 }
 S['snowLineM'] = 9000
 S['treelineM'] = 4200
@@ -82,9 +83,12 @@ S['vegetation'] = {
                    'guayacan': [6, 4.2], 'gualanday': [6.5, 4.5], 'palma': [4.5, 13], 'sarro': [3.6, 3.5], 'guadua': [6, 2],
                    'platano': [2.8, 1.2], 'yarumo': [5, 9], 'pino': [3, 3]},
         'town': {'guamo': 0.28, 'palma': 0.22, 'platano': 0.2, 'yarumo': 0.14, 'guayacan': 0.09, 'gualanday': 0.07},
-        'roles': {'snag': ['eucalipto0', 'eucalipto0'], 'regrowth': ['guamo0', 'guamo1'], 'fireweed': 'heliconia', 'log': ['andesita0', 'andesita0'],
-                  'stump': 'andesita0', 'moss': 'helecho', 'branch': 'helecho', 'stone': 'andesita0', 'creekShrub': 'heliconia', 'dryShrub': 'fique',
-                  'moistShrub': ['bore', 'cafeto'], 'krummholz': ['cafeto', 'cafeto'], 'chute': ['bore', 'heliconia'], 'talus': ['andesita0', 'andesita1'],
+        # [ascenso polish, 12 Dec] no Rockies leftovers from the generic mountain scatter
+        'swap': {'alpineflowers': 'botoncillo', 'sage': 'fique', 'shrub0': 'bore', 'shrub1': 'cafeto', 'rock0': 'tocon', 'rock1': 'tronco0',
+                 'fern': 'helecho', 'grass': 'guinea', 'beargrass': 'fique', 'paintbrush': 'lirio', 'glacierlily': 'margarita', 'huckleberry': 'cafeto'},
+        'roles': {'snag': ['eucalipto0', 'eucalipto0'], 'regrowth': ['guamo0', 'guamo1'], 'fireweed': 'heliconia', 'log': ['tronco0', 'tronco1'],   # [ascenso polish] logs, stumps, branches; no grey boulders in the pastures
+                  'stump': 'tocon', 'moss': 'helecho', 'branch': 'rama', 'stone': 'fique', 'creekShrub': 'heliconia', 'dryShrub': 'fique',
+                  'moistShrub': ['bore', 'cafeto'], 'krummholz': ['cafeto', 'cafeto'], 'chute': ['bore', 'heliconia'], 'talus': ['helecho', 'lirio'],
                   'openPlant': ['helecho', 'heliconia'], 'dryPlant': 'fique', 'giants': 'roble|saman|eucalipto', 'broadCrowns': 'saman|guamo'},
         'grasses': {'east': [['guineaseca', 0.5], ['guinea', 0.8], ['pastocorto', 1]], 'alpine': [['pastocorto', 0.7], ['helecho', 1]],
                     'subalpine': [['pastocorto', 0.5], ['helecho', 0.75], ['guinea', 1]], 'valley': [['guinea', 0.55], ['pastocorto', 0.85], ['guineaseca', 1]]},
@@ -135,7 +139,7 @@ S['poles'] = {'side': 'left', 'spacingM': 40, 'lateralM': 6.4}
 S['mountainRoad'] = {'tunnels': [], 'waterfalls': [], 'guardwalls': {'fromM': 600, 'toM': END, 'where': 'cut', 'style': 'concrete', 'riseM': 2.2}, 'culverts': {'fromM': 0, 'toM': END, 'minDepthM': 3.5, 'maxCount': 30}}
 S['bridges'] = []
 S['signs'] = []
-S['lookouts'] = [{'atM': 8240, 'side': 'left', 'widthM': 5, 'lengthM': 26}]
+S['lookouts'] = [{'atM': 8240, 'side': 'left', 'widthM': 5, 'lengthM': 26, 'style': 'concrete'}]
 S['preview'] = {'positionM': 2400, 'camera': 'chase'}
 S['terrainGridFile'] = 'routes/scenes/km18-terrain.grid.bin.gz'
 S['osm'] = {'corridorM': 1500, 'tileDeg': 0.02}
@@ -169,8 +173,8 @@ S['place'] = [
     {'asset': 'as_bomba', 'lat': 3.457936, 'lon': -76.582632, 'faceRoad': True, 'frontM': 9.5, 'clearM': 14},
     {'asset': 'as_bomba', 'atM': 140, 'side': 'right', 'lateralM': 16, 'clearM': 14},
     # the Mirador's bench
-    {'asset': 'as_banca', 'atM': 8238, 'side': 'left', 'lateralM': 6.2, 'rot': 180},
-    {'asset': 'as_banca', 'atM': 8250, 'side': 'left', 'lateralM': 6.2, 'rot': 180},
+    {'asset': 'as_banca', 'atM': 8238, 'side': 'right', 'lateralM': 6.2, 'rot': 180},
+    {'asset': 'as_banca', 'atM': 8250, 'side': 'right', 'lateralM': 6.2, 'rot': 180},
     # El Saladito and La Elvira: a fruit stand, a kiosk, motos
     {'asset': 'as_frutas', 'atM': SALADITO + 120, 'side': 'right', 'lateralM': 6.4, 'clearM': 3},
     {'asset': 'as_moto', 'atM': SALADITO + 128, 'side': 'right', 'lateralM': 6.2, 'facing': 'along'},
@@ -187,17 +191,30 @@ S['place'] = [
     {'asset': 'as_moto', 'atM': 16344, 'side': 'right', 'lateralM': 9.8, 'facing': 'along', 'rot': 15},
     {'asset': 'as_moto', 'atM': 16515, 'side': 'left', 'lateralM': 9.4, 'facing': 'along', 'rot': -10},
     # the race: the SALIDA arch over the road, the podium, the TV scaffold and the team cars at the line
-    {'asset': 'as_arco', 'atM': 25, 'side': 'right', 'lateralM': 0, 'facing': 'along'},
     {'asset': 'as_podio', 'atM': FINISH + 12, 'side': 'right', 'lateralM': 9.5, 'clearM': 5},
     {'asset': 'as_andamio', 'atM': FINISH - 8, 'side': 'left', 'lateralM': 9.5, 'clearM': 4},
     {'asset': 'as_carro', 'atM': FINISH + 4, 'side': 'left', 'lateralM': 7.5, 'facing': 'along', 'clearM': 4},
     {'asset': 'as_carro', 'atM': FINISH + 13, 'side': 'left', 'lateralM': 7.5, 'facing': 'along', 'clearM': 4},
+    # Virgins' grottoes at the bends (the barrios' and the veredas')
+    {'asset': 'as_gruta', 'atM': HAIRPIN + 40, 'side': 'left', 'lateralM': 6.2, 'clearM': 2},
+    {'asset': 'as_gruta', 'atM': 7848, 'side': 'right', 'lateralM': 6.4, 'clearM': 2},
+    {'asset': 'as_gruta', 'atM': 12470, 'side': 'left', 'lateralM': 6.3, 'clearM': 2},
 ]
+# fences on living posts along the dry hills' pastures (6 m bays, a gap now and then for a gate)
+import random as _r
+_rf = _r.Random(18)
+for (a, b, side) in ((6700, 7720, 'right'), (8420, 9820, 'left'), (8900, 9600, 'right'), (12900, 13380, 'right')):
+    m = a
+    while m < b:
+        if _rf.random() > .06:
+            S['place'].append({'asset': 'as_cerca', 'atM': m, 'side': side, 'lateralM': 8.6 + _rf.random() * .4, 'facing': 'along', 'rot': 90})
+        m += 6.05
 S['cables'] = {'lifts': False, 'power': True, 'reachM': 4000}
 S['groundMesh'] = {'fineCells': 32}
 S['hairpinWalls'] = {'minDropM': 1, 'parapetM': 0.6, 'color': '#b9b3a6'}
 S['switchbacks'] = True
 S['reflectorPosts'] = False
+S['coastRocks'] = False   # [ascenso polish] no shoreline rocks: Cali is 100 km from the sea
 
 # ---- boards: Colombia's green INVÍAS signs
 S['boards'] = [
@@ -218,34 +235,41 @@ S['raceDay'] = {
     # key locations, beginning end etc") the start, La curva de San Ignacio, El Saladito's fire station, the last 2 km
     # and the line; nothing on the open hills or along the barrios; (owner: "no camper vans") no camps
     'crowd': [
-        {'fromM': 0, 'toM': 400, 'perM': 0.6, 'rows': 2, 'flags': 0.14, 'name': 'La salida, Santa Rita'},
-        {'fromM': HAIRPIN - 260, 'toM': CHURCH + 140, 'perM': 0.9, 'rows': 3, 'flags': 0.2, 'cheer': 0.9, 'name': 'La curva de San Ignacio'},
-        {'fromM': SALADITO - 150, 'toM': SALADITO + 150, 'perM': 0.55, 'rows': 2, 'flags': 0.14, 'cheer': 0.75, 'name': 'El Saladito'},
-        {'fromM': FINISH - 2000, 'toM': FINISH - 400, 'perM': 0.55, 'rows': 2, 'flags': 0.14, 'cheer': 0.85, 'name': 'Los últimos 2 km'},
-        {'fromM': FINISH - 400, 'toM': END, 'perM': 1.1, 'rows': 3, 'flags': 0.2, 'cheer': 0.9, 'name': 'La meta, KM 18'},
+        {'fromM': 0, 'toM': 400, 'perM': 0.6, 'rows': 2, 'flags': 0.09, 'orange': 0.2, 'name': 'La salida, Santa Rita'},
+        {'fromM': HAIRPIN - 260, 'toM': CHURCH + 140, 'perM': 0.9, 'rows': 3, 'flags': 0.12, 'orange': 0.2, 'cheer': 0.9, 'name': 'La curva de San Ignacio'},
+        {'fromM': SALADITO - 150, 'toM': SALADITO + 150, 'perM': 0.55, 'rows': 2, 'flags': 0.09, 'orange': 0.2, 'cheer': 0.75, 'name': 'El Saladito'},
+        {'fromM': FINISH - 2000, 'toM': FINISH - 400, 'perM': 0.55, 'rows': 2, 'flags': 0.08, 'orange': 0.2, 'cheer': 0.85, 'name': 'Los últimos 2 km'},
+        {'fromM': FINISH - 400, 'toM': END, 'perM': 1.1, 'rows': 3, 'flags': 0.12, 'orange': 0.2, 'cheer': 0.9, 'name': 'La meta, KM 18'},
     ],
     'noCrowd': [],
     'barriers': [{'fromM': 0, 'toM': 420}, {'fromM': FINISH - 900, 'toM': END}],
-    'kom': [],
+    # [ascenso polish] the gran premio de montaña's banner just before the line; the SALIDA gantry at the start
+    'kom': [{'atM': FINISH - 150, 'title': 'Gran Premio de Montaña'}], 'startM': 30,
     'kmToGo': [10, 5, 4, 3, 2],
     'flammeRouge': True,
     'finishM': FINISH,
     'helicopter': True,
-    'labels': {'finish': 'META', 'flamme': 'ÚLTIMO KM', 'km': 'FALTAN {n} KM'},
+    'labels': {'finish': 'META', 'flamme': 'ÚLTIMO KM', 'km': 'FALTAN {n} KM', 'start': 'SALIDA'},
     # the Colombian tricolour (yellow, blue, red), Cali's football greens and reds, plain fan colours
-    'flags': [['h', '#fcd116', '#fcd116', '#003893', '#ce1126'], ['h', '#fcd116', '#003893', '#ce1126'], ['h', '#fcd116', '#fcd116', '#003893', '#ce1126'],
-              ['h', '#0a7a3c', '#ffffff', '#0a7a3c'], ['h', '#c8102e', '#c8102e', '#c8102e'], ['h', '#ffffff', '#d4151c', '#ffffff'],
-              ['d', '#fcd116', '#003893'], ['h', '#0a7a3c', '#0a7a3c', '#0a7a3c']],
+    # [ascenso polish, 12 Dec] Colombia's tricolour (2:1:1) most of all, Santiago de Cali's five stripes, a plain yellow
+    # (the national team's shirt colour); no plain rectangles in other colours
+    'flags': [['co', '#fcd116', '#003893', '#ce1126']] * 4 + [['cali', '#1b2a7a', '#c8102e', '#ffffff', '#0a7a3c']] * 2 + [['valle', '#6cb4e4', '#ffffff']] + [['h', '#fcd116']],
     'spray': True, 'paintSeed': 18,
+    # [ascenso polish, 12 Dec] legible from the saddle: white and yellow cans (one red), heavy letters, little overspray, the
+    # symbols that read (hearts, a star, a bike, dots — no arrows or chevrons, which read as blobs)
+    'paintInks': ['#f4f2ea', '#f4f2ea', '#f2c418', '#f4f2ea', '#f2c418', '#e23a32'], 'paintLogos': ['heart', 'star', 'bike', 'hearts'], 'paintClean': True,
+    # the 'orange' share: the national team's yellow shirts and a club kit or two
+    'fanShirts': ['#f6c800', '#ffd21a', '#e9b800', '#1d3f9a'],
     # written by the fans (user, 12 Dec: Spanish, invented names and slang only — no real riders)
     'paintWords': ['¡DALE!', '¡VAMOS!', '¡HÁGALE!', 'ESCARABAJOS', 'CALI ES CALI', '¡FUERZA!', '¡VAMOS MIJO!', 'KM 18', 'SÍ SE PUEDE', '¡DALE PUES!',
                    'VAMOS JUANCHO', 'FUERZA VALEN', 'DALE MAFE', 'VAMOS PIPE', '¡ÁNIMO!', '¡BERRACO!', 'COLOMBIA ♥', '¡A FONDO!', 'OÍS, ¡DALE!', 'SUBE, SUBE'],
-    'paint': [{'fromM': 620, 'toM': 6600, 'perKm': 16}, {'fromM': 6600, 'toM': FINISH - 2000, 'perKm': 10},
-              {'fromM': HAIRPIN - 300, 'toM': CHURCH + 100, 'perKm': 40}, {'fromM': FINISH - 2000, 'toM': FINISH - 30, 'perKm': 42}],
+    'paint': [{'fromM': 0, 'toM': 400, 'perKm': 30, 'words': .9}, {'fromM': HAIRPIN - 260, 'toM': CHURCH + 140, 'perKm': 34, 'words': .85},
+              {'fromM': SALADITO - 150, 'toM': SALADITO + 150, 'perKm': 26, 'words': .85}, {'fromM': FINISH - 3000, 'toM': FINISH - 2000, 'perKm': 8, 'words': .9},
+              {'fromM': FINISH - 2000, 'toM': FINISH - 30, 'perKm': 30, 'words': .85}],
 }
 S['life'] = {
     'kit': 'wildlife', 'name': 'Valle del Cauca',
-    'movers': [{'kind': 'gliders', 'kit': 'mv_paraglider', 'label': 'paragliders over Cali', 'center': [3.468, -76.566], 'count': 3, 'alt': [300, 520], 'r': [180, 280], 'spread': 500, 'when': 'day'}],
+    'birds': {'low': 'gallinazo', 'high': 'gallinazo'}, 'ravens': 5, 'eagles': 3,
     'moments': [{'kind': 'cow', 'atM': 7400, 'count': 3, 'where': 'valley', 'lateralM': [14, 30], 'spacingM': 12},
                 {'kind': 'cow', 'atM': 9300, 'count': 2, 'where': 'uphill', 'lateralM': [12, 22], 'spacingM': 10}],
     'cows': [{'atM': 8000, 'radiusM': 300, 'count': 8, 'lateralM': 120}, {'atM': 12900, 'radiusM': 250, 'count': 5, 'lateralM': 110}],

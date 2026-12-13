@@ -162,12 +162,15 @@ function buildAndes() {
   for (let v = 0; v < 2; v++) tree(`pino${v}`, (l) => pine(v, l));
   Object.assign(geos, {
     heliconia: heliconia(), helecho: helecho(), bore: bore(), fique: fique(), cafeto: cafeto(),
-    guinea: guinea(9811, 1.4, ['#8f9a4a', '#9aa252', '#86924a']), guineaseca: guinea(9812, 1.3, ['#c2aa66', '#cdb672', '#b49c5a']),
-    pastocorto: guinea(9813, .45, ['#6d8f3c', '#77983f']),
+    guinea: guinea(9811, 1.4, ['#8c8f4e', '#9d995c', '#83884a'])   /* [ascenso polish] olive, straw */, guineaseca: guinea(9812, 1.3, ['#c2aa66', '#cdb672', '#b49c5a']),
+    pastocorto: guinea(9813, .45, ['#6c7f40', '#788745']),
     lirio: flower(9831, 9, .65, '#5f8a3a', ['#e8622a', '#f07a30', '#d8521f'], .06), besito: flower(9832, 12, .3, '#4f7a32', ['#e84a8a', '#d8283a', '#f07ab0', '#f4f2ec'], .055),
     margarita: flower(9833, 10, .45, '#5f8a3a', ['#f4f2ea', '#f4f2ea', '#f2d03a'], .06), botoncillo: flower(9834, 10, .5, '#5f8a3a', ['#f2c81e', '#f4f2ea'], .05),
     andesita0: boulder(9821, 1.1, '#7c7a72'), andesita1: boulder(9822, 1.8, '#8a877e'),
     gruta0: gruta(), cerca0: cerca(), tanque0: tanque(), pole0: poste(), guardrail0: defensa(),
+    // [ascenso polish, 12 Dec] the forest floor: fallen trunks, stumps and branches (the shared mountain builders), where
+    // the roles had put grey boulders
+    tronco0: B.log(0), tronco1: B.log(1), tocon: B.stump(1), rama: B.deadBranch(1),
   });
   return geos;
 }

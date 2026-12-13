@@ -241,6 +241,7 @@ export class StylizedTerrain {
     if (this.config.andenes && this.footprintPlan) {
       const fronts = [...this.footprintPlan.buildings, ...heroPlace.map((h) => ({ x: h.x, z: h.z, s: h.s, r: 4.5 * h.scale }))];
       this.andenes = new Andenes(this.group, this.route, this.index, this.landscape, fronts, this.config.andenes, this.config.places, this.proj);
+      this.raceDay?.setSidewalk?.(this.andenes);   // [ascenso polish] the crowd on the walks
     }
     if (this.routeKits && (heroPlace.length || this._routePlace?.length)) {
       const { placeKitAssets } = yield* (function* () { let m = null; yield { wait: import('./toolbox/city/kit-place.js').then((x) => { m = x; }) }; return m; })();
@@ -893,7 +894,11 @@ export class StylizedTerrain {
     const te = coverOnly ? null : this._treeEngine(), engineTrees = te ? [] : null;
     const noRocks = this.config.vegetation?.rocks === false;   // [osn-k] a lowland city's parks: no scattered rocks or outcrops
     let dropped = false;   // ([tree-look 30 Nov] the last tree thinned out by the world-wide rules: its shadow decal goes with it)
+    // ([ascenso polish, 12 Dec] vegetation.zones.swap: { kitName: packName } — the generic mountain scatter's Rockies plants
+    //  (alpine flowers, sage, the kit's shrubs and rocks) as the scene's own; Ascenso: botoncillo, fique, bore, café)
+    const swap = this.config.vegetation?.zones?.swap;
     const add = (name, x, y, z, width, height = width) => {
+      if (swap?.[name]) name = swap[name];
       if (!this.kit.assets[name] && name !== 'shadow') return;
       const turn = rand() * Math.PI * 2;
       if (noRocks && /^(rock|outcrop)\d$/.test(name)) return;   // [osn-k] vegetation.rocks false (after the draw: the rest stay put)

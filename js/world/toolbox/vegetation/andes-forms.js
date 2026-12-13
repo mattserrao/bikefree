@@ -39,6 +39,41 @@ function frond(len, w, droop, seg, fold = .25, taper = 1) {
   return g;
 }
 
+/**
+ * [ascenso polish, 12 Dec] A pinnate frond (owner: leaf forms at the right scale): a thin rib along the same arc as
+ * frond() and `n` pairs of narrow leaflets off it, `leaf` m long at the middle, hanging `hang` below the rib's plane —
+ * a palm's or a tree fern's feather, where the solid ribbon read as a paddle. Both faces. Indexed.
+ */
+function pinnate(len, leaf, droop, n, hang = .45, taper = .6, lw = .07) {
+  const pos = [], idx = [];
+  const at = (t) => [len * t, len * (.35 * t - droop * t * t)];
+  const quad = (a, b, c, d) => {   // two faces: a b c d round, then reversed (its own vertices)
+    for (const back of [0, 1]) {
+      const o = pos.length / 3;
+      for (const v of [a, b, c, d]) pos.push(v[0], v[1] - back * .004, v[2]);
+      if (back) idx.push(o, o + 2, o + 1, o, o + 3, o + 2); else idx.push(o, o + 1, o + 2, o, o + 2, o + 3);
+    }
+  };
+  // the rib, a narrow strip
+  const S = 6;
+  for (let i = 0; i < S; i++) { const [x0, y0] = at(i / S), [x1, y1] = at((i + 1) / S); quad([x0, y0, -.03], [x1, y1, -.02], [x1, y1, .02], [x0, y0, .03]); }
+  for (let k = 0; k < n; k++) {
+    const t = .08 + .9 * (k + .5) / n, [x, y] = at(t), [x2, y2] = at(Math.min(1, t + .01));
+    const L = leaf * Math.sin(Math.PI * Math.min(1, t * (1 + (1 - taper)) + .05)) * (.6 + .4 * (1 - t));
+    const dx = x2 - x, dy = y2 - y, dl = Math.hypot(dx, dy) || 1, fx = dx / dl, fy = dy / dl;   // along the rib
+    for (const side of [-1, 1]) {
+      // a leaflet: out to the side, swept a little forward, its tip hanging
+      const tip = [x + fx * L * .35, y + fy * L * .35 - L * hang, side * L * .85];
+      const w = lw * (.7 + .3 * Math.sin(Math.PI * t));
+      quad([x, y, side * .02], [x + fx * w, y + fy * w, side * .02], [tip[0] + fx * w * .3, tip[1], tip[2]], [tip[0] - fx * w * .3, tip[1], tip[2]]);
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setIndex(idx); g.computeVertexNormals();
+  return g;
+}
+
 /** A flat-ish leaf disc: `n` lobes round a centre, cupped down at the rim (Cecropia, plantain). Indexed. */
 function lobedDisc(r, n, cup, lobe = .35) {
   const pos = [], idx = [], ring = n * 2, per = ring + 1;
@@ -69,7 +104,9 @@ export function palm(v, lod) {
   for (let k = 0; k < n; k++) {
     const a = k * 2.399 + rand() * .3, up = k < n * .25 ? -.6 : k > n * .8 ? .35 : -.1 + rand() * .2;
     const len = (v ? 3.6 : 4.2) * (.85 + rand() * .3);
-    b.add(frond(len, lod === 2 ? 1.6 : 1.3, .55 + rand() * .2 + (up > 0 ? .25 : 0), seg, .3), M(0, top, 0, 1, 1, 1, a, 0, up), greens[k % greens.length]);
+    const dr = .55 + rand() * .2 + (up > 0 ? .25 : 0);
+    // ([ascenso polish] a royal palm's frond: 4 m, ~1 m leaflets; the far tier keeps the ribbon)
+    b.add(lod === 2 ? frond(len, 1.6, dr, seg, .3) : pinnate(len, v ? .85 : 1, dr, lod ? 9 : 18, .5, .7, lod ? .14 : .08), M(0, top, 0, 1, 1, 1, a, 0, up), greens[k % greens.length]);
   }
   // a few dead fronds hanging under the crown (near only)
   if (!lod) for (let k = 0; k < 2; k++) b.add(frond(3, .8, 1.1, 4, .2), M(0, top - .3, 0, 1, 1, 1, rand() * 6.28, 0, -1.1), '#8f7a4a');
@@ -86,7 +123,8 @@ export function treefern(v, lod) {
   const n = lod === 2 ? 7 : lod ? 10 : 16, seg = lod === 2 ? 2 : lod ? 4 : 6;
   for (let k = 0; k < n; k++) {
     const a = k * 2.399 + rand() * .4, up = .35 + rand() * .4;
-    b.add(frond(3.6 + rand() * 1, 1.25, .62 + rand() * .2, seg, .15, .6), M(0, H, 0, 1, 1, 1, a, 0, up), ['#4e7a34', '#57843a', '#466e2f'][k % 3]);
+    const fl = 2.6 + rand() * .8, dr = .62 + rand() * .2;   // ([ascenso polish] Cyathea: fronds 2.5–3.5 m, pinnae ~.5 m)
+    b.add(lod === 2 ? frond(fl, 1.1, dr, seg, .15, .6) : pinnate(fl, .55, dr, lod ? 8 : 14, .25, .55, lod ? .12 : .09), M(0, H, 0, 1, 1, 1, a, 0, up), ['#4e7a34', '#57843a', '#466e2f'][k % 3]);
   }
   if (!lod) for (let k = 0; k < 3; k++) b.add(blob(0), M(Math.cos(k * 2.1) * .2, H + .35, Math.sin(k * 2.1) * .2, .14, .2, .14), '#7b8a45');   // fiddleheads
   return b.build();
@@ -130,7 +168,7 @@ export function platano(v, lod) {
   for (let k = 0; k < n; k++) {
     const a = k * 2.399 + rand() * .3, up = .75 - rand() * .4 - (k < 2 ? .6 : 0);
     const col = k < 2 && !lod ? '#9a9450' : ['#5f8f3a', '#6a9a40', '#558534'][k % 3];   // the old leaves yellowing
-    b.add(frond(2.6 + rand() * .6, .95, .32 + rand() * .2, seg, .08, .3), M(0, H - .1, 0, 1, 1, 1, a, 0, up), col);
+    b.add(frond(2.1 + rand() * .5, .62, .32 + rand() * .2, seg, .12, .15), M(0, H - .1, 0, 1, 1, 1, a, 0, up), col);   // ([ascenso polish] 2–2.6 m by ~.6 m)
   }
   if (!lod && v === 0) b.add(blob(0), M(.25, H - .9, 0, .16, .34, .16), '#6d3a4a');   // the purple flower bud
   return b.build();
@@ -150,10 +188,12 @@ export function yarumo(v, lod) {
     b.as(BARK).add(cyl(.06, .1, len, lod ? 4 : 5), new THREE.Matrix4().compose(base, q, new THREE.Vector3(1, 1, 1)), '#b3b0a4');
     const tip = base.clone().addScaledVector(d, len);
     b.as(LEAF);
-    const leaves = lod === 2 ? 1 : lod ? 2 : 4;
+    // ([ascenso polish, 12 Dec] Cecropia leaves are 30–60 cm across, in clusters at the limb tips: the 2.5 m discs read
+    //  as white umbrellas. The far tiers: fewer, a little larger, standing for the cluster)
+    const leaves = lod === 2 ? 3 : lod ? 6 : 11, lr = lod === 2 ? .7 : lod ? .5 : .32;
     for (let l = 0; l < leaves; l++) {
-      const silver = l % 2 === 1;   // the silver undersides, turned up by the wind
-      b.add(lobedDisc(1.1 + rand() * .3, 8, .35), M(tip.x + (rand() - .5) * .6, tip.y + .1 + l * .12, tip.z + (rand() - .5) * .6, 1, 1, 1, rand() * 6.28, (rand() - .5) * .4, (rand() - .5) * .4), silver ? '#b7c2ad' : ['#5d7a44', '#6a8649'][l % 2]);
+      const silver = l % 4 === 3;   // the silver undersides, turned up by the wind
+      b.add(lobedDisc(lr + rand() * lr * .4, lod === 2 ? 6 : 8, lr * .3), M(tip.x + (rand() - .5) * 1.4, tip.y - .2 + rand() * .6, tip.z + (rand() - .5) * 1.4, 1, 1, 1, rand() * 6.28, (rand() - .5) * .7, (rand() - .5) * .7), silver ? '#b7c2ad' : ['#5d7a44', '#6a8649'][l % 2]);
     }
   }
   return b.build();

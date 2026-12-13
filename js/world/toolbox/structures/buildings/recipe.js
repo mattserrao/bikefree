@@ -334,7 +334,7 @@ export function* planBuildingsJob(plan, config, index, opts = {}, tierIndex = nu
     R.rake = archetype === 'shed' ? .2 : archetype === 'chalet' ? Math.max(style.rakeM, .8) : style.rakeM * (.8 + rand() * .4);
     if (form === 'stepped') R.rake = 0;
     // windows and their dressing
-    R.windows = archetype === 'church' || archetype === 'chapel' ? W.CHURCH : archetype === 'block' ? (rand() < .6 ? W.RESORT : WINDOW_SETS[style.windows] || W.FRENCH)
+    R.windows = archetype === 'church' || archetype === 'chapel' ? W.CHURCH : archetype === 'block' ? (rand() < .6 ? (style.blockWindows ? WINDOW_SETS[style.blockWindows] : W.RESORT) : WINDOW_SETS[style.windows] || W.FRENCH)   // ([ascenso polish] style.blockWindows: a town's own windows on its blocks, not the ski resort's)
       : archetype === 'barn' || archetype === 'shed' || archetype === 'works' ? W.BARN : archetype === 'mazot' ? W.FARM
       : archetype === 'chalet' ? W.CHALET : archetype === 'farmhouse' && rand() < .4 ? W.FARM : WINDOW_SETS[style.windows] || W.FRENCH;
     if (o.windows) R.windows = WINDOW_SETS[o.windows] ?? R.windows;   // [osn-f]

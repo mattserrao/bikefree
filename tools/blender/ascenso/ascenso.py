@@ -24,6 +24,8 @@ and roadside heroFronts):
   as_mesas              a set of plastic tables and chairs
   as_moto               a parked motorbike
   as_banca              a plain concrete bench (the Mirador)
+  as_gruta              a Virgin's grotto at a bend
+  as_cerca              6 m of pasture fence on living posts, barbed wire
   as_arco               the SALIDA arch (two legs and a beam; the lettering is the race's banner atlas, not here)
   as_podio              the finish podium (three steps)
   as_carro              a team car with bikes on its roof rack
@@ -620,6 +622,38 @@ def andamio(lod):
     return M
 
 
+def gruta(lod):
+    """A Virgin's grotto at a bend: a whitewashed niche on a stepped plinth, the blue-and-white figure, plastic flowers."""
+    M = K.Mesh(f'gruta-{lod}')
+    bx(M, -.7, .7, -.5, .5, -.6, .45, '#bdb6a8')
+    bx(M, -.6, .6, -.4, .4, .45, 2.0, '#f1efe8')
+    bx(M, -.42, .42, .38, .42, .7, 1.75, '#5d87b8')
+    M.face([(-.7, .5, 2.0), (.7, .5, 2.0), (0, .5, 2.55)], '#f1efe8')
+    M.quad((-.75, .55, 1.95), (0, .55, 2.6), (0, -.5, 2.6), (-.75, -.5, 1.95), '#9a4a36')
+    M.quad((.75, -.5, 1.95), (0, -.5, 2.6), (0, .55, 2.6), (.75, .55, 1.95), '#9a4a36')
+    if lod <= 1:
+        cyl(M, 0, .2, .75, 1.45, .12, '#f4f2ec', 8 if lod == 0 else 5)
+        bx(M, -.1, .1, .12, .3, 1.15, 1.45, '#6a9ad0')
+        bx(M, -.06, .06, .14, .26, 1.45, 1.58, '#e8cfb2')
+        for k, c in enumerate(('#e0405a', '#f0c040', '#ffffff', '#e0405a')):
+            bx(M, -.5 + k * .3, -.38 + k * .3, .45, .6, .45, .62, c)
+        bx(M, -.03, .03, .4, .44, 2.05, 2.4, IRON); bx(M, -.14, .14, .4, .44, 2.25, 2.29, IRON)
+    return M
+
+
+def cerca(lod):
+    """6 m of pasture fence: three living posts (matarratón, sprouting) and three strands of barbed wire. x along."""
+    M = K.Mesh(f'cerca-{lod}')
+    for k, x in enumerate((-3.0, 0.0, 3.0)):
+        cyl(M, x, 0, -.3, 1.5, .07, '#6a5a48', 6 if lod == 0 else 4)
+        if lod <= 1:
+            for j in range(3 if lod == 0 else 1):
+                bx(M, x - .35 + j * .2, x - .05 + j * .2, -.25 + j * .1, .15 + j * .1, 1.45 + j * .1, 1.85 + j * .12, ['#5a8237', '#4f7a32', '#668a3c'][j])
+    for z in (.45, .85, 1.2):
+        bx(M, -3.0, 3.0, -.006, .006, z - .006, z + .006, '#5b5650')
+    return M
+
+
 # ---------------------------------------------------------------- the facade pieces on their own (gallery)
 def piece(fn, lod):
     M = K.Mesh('p'); fn(M, lod); return M
@@ -643,7 +677,7 @@ def main():
         assets[f'as_casa{v}'] = tuple([casa(v, l).obj()] for l in range(3))
     for name, fn in (('as_iglesia', iglesia), ('as_bomberos', bomberos), ('as_escuela', escuela), ('as_bomba', bomba), ('as_restaurante', restaurante),
                      ('as_kiosko', kiosko), ('as_frutas', frutas), ('as_mesas', mesas), ('as_moto', moto), ('as_banca', banca),
-                     ('as_arco', arco), ('as_podio', podio), ('as_carro', carro), ('as_andamio', andamio)):
+                     ('as_arco', arco), ('as_podio', podio), ('as_carro', carro), ('as_andamio', andamio), ('as_gruta', gruta), ('as_cerca', cerca)):
         assets[name] = tuple([fn(l).obj()] for l in range(3))
     for name, fn in PIECES.items():
         assets[name] = tuple([piece(fn, l).obj()] for l in range(3))
