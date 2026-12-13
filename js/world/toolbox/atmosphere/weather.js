@@ -274,6 +274,12 @@ export class Weather {
     const reach = Number.isFinite(this.options.bankBaseM) ? 1 : 1 - Math.min(1, Math.max(0, (inland - 300) / 900));   // ([km18, 12 Dec] a bank at a set height lies everywhere, not just near a shore)
     // ([km18, 12 Dec] bankFadeM: a deeper, gradual top — the fog thins over that height as the road climbs out of it)
     const inside = s.bank * reach * Math.min(1, Math.max(0, (this.base + s.bankTop - cam.y) / (this.options.bankFadeM || 35)));
+    // ([ascenso polish, 12 Dec] bankBurnM: the bank burns off as the road climbs — over that height above its top the layers
+    //  thin to a third, wisps over the valley, the city showing through: the owner's morning fog that clears as you ascend)
+    if (this.options.bankBurnM && s.bank > .01) {
+      const burn = Math.min(1, Math.max(0, (cam.y - this.base - s.bankTop) / this.options.bankBurnM)), a = s.bank * (1 - .66 * burn);
+      for (const l of this.bankLayers) l.material.uniforms.bfBank.value.x = a;
+    }
     const fog = this.world.scene.fog, base = this.world._fogBase;
     if (fog && base) {
       const thick = Math.max(inside, s.rain * .55);
@@ -281,6 +287,13 @@ export class Weather {
       const close = inside > s.rain * .55 ? (this.options.fogInM || 650) : 2600 * (1 - s.rain * .4);
       fog.far = base.far + (Math.max(450, close) - base.far) * Math.max(thick, s.overcast * .25);
       fog.color.copy(base.color).lerp(this.bankUniforms.bfShade.value, Math.max(inside * .85, s.overcast * .6));
+      // ([ascenso polish, 12 Dec] bankSky: inside the bank the sky greys to the fog's colour, the sun a pale disc)
+      const sb = this.world._skyBase, su = this.world.sky?.material?.uniforms;
+      if (this.options.bankSky && sb && su) {
+        su.topColor.value.copy(sb.top).lerp(fog.color, inside * .7);
+        su.horizonColor.value.copy(sb.horizon).lerp(fog.color, inside * .92);
+        su.sunColor.value.copy(sb.sun).lerp(fog.color, inside * .6);
+      }
       if (s.smoke > .001) {
         // smoke: the near ridges go brown-grey, the far ones disappear
         fog.near += (60 - fog.near) * s.smoke;

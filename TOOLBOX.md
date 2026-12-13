@@ -165,6 +165,7 @@ js/world/toolbox/
 | `northeast` | `adirondack` | Adirondacks / northern New England | white pine, red spruce, hemlock, maple, birch (×3 LOD, fall colour); saplings, goldenrod, blueberry, boulders; houses, camps, store, church, motel, boathouse, dock, canoes, motorboat, poles, mailbox, guardrail |
 | `alps` | – | Western Alps (Alpe d'Huez first) | Norway spruce, silver fir, larch, Scots pine, black pine, arolle, beech, ash, walnut, field maple, downy oak (×3 LOD); hazel, alpenrose, broom, lavender, mountain pine, green alder, juniper, willow; hay and alpine grasses; gentian, arnica, campanula, marguerite, willowherb, martagon, umbels (+ drifts); limestone, gneiss and scree; logs, stumps, moss; hay bales, fences, stone walls, a wayside cross, a trough |
 | `northern-rockies` | `glacier` | Glacier NP / northern Rockies | cedar, hemlock, spruce, subalpine fir, lodgepole, larch, aspen, snags (×3 LOD), krummholz; logs, stumps, moss, stones; grasses, shrubs, alder; 8 wildflowers + drifts; talus. Near trees get the bark/foliage surface shader |
+| `andes` | – | Valle del Cauca, Colombia (Ascenso / KM 18 first) | samán, guamo, roble andino, encenillo, eucalipto, guayacán, gualanday stand-ins (grown in `upstate-trees.js { andes: true }`); palm, tree fern, guadua, plantain and yarumo as `vegetation/andes-forms.js` (pinnate fronds, leaves at real scale, ×3 LOD); heliconia, bore, fique, café; guinea and short pasture grass; lirio, besito, margarita, botoncillo; andesite boulders; fallen trunks, stumps, branches (`tronco0/1`, `tocon`, `rama`); roadside grotto, living-post fence, roof tank, concrete pole with lamp, W-beam guardrail |
 | Blender `coastal.json` | `"assets"` | Big Sur first | cypress, pine, shrubs, rocks, outcrops, grass, flowers, succulent, poppy, lupine, bench, bridge |
 | Blender `regional.json` | `"extraAssets"` | all early routes | broadleaf, fir, palm, yucca, sage, fern, alpine flowers, viaduct |
 
@@ -190,6 +191,8 @@ js/world/toolbox/
 | `vegetation/upstate-trees.js` `makeUpstateTrees({ oldGrowth: true })` | Adds the forest-grown forms (long clean boles, high crowns): `sugarmapleF`, `beechF`, `hickory`, `basswood`. It also adds the understory `herb`, `seedling` and `beechSapling`, and the 3D `logs` (`bigLog`, `nurseLog`, `tipup`, `log`). |
 | `stylized-terrain.js` (scatter) | Other layouts: plants scattered per tile from `trees`, `shrubs` and `cover`, with ground-cover tiles near the camera. |
 
+| `vegetation/forest.js` `zones.crowns`, `zones.town`, `zones.swap` | [ascenso polish] `crowns: { species: [crown radius, crown base] }` keeps a tree its crown's radius + 1.5 m clear of the road (unless its crown starts 5.5 m up) and stops it leaning in; `town`: the species mix on built-up land cover (a few flowering trees there only); `swap: { kitName: packName }` replaces the generic mountain scatter's Rockies plants. `npm run qc:trees` lists crowns over the road. |
+
 ### Structures
 
 | Module | Scene field | What it does |
@@ -203,6 +206,7 @@ js/world/toolbox/
 | `structures/hairpin-walls.js` | `hairpinWalls` | Dry-stone retaining walls under the upper leg where two legs of a switchback climb close together. |
 | `structures/glasshouse.js` | `glasshouses` | A conservatory the route rides through (Phipps Conservatory at ~5×, Oakland first): barrel-vaulted glass ranges and a domed palm court laid out in their own u/v frame, white frames on a stone plinth, glass partitions between themed rooms, a door wherever the route crosses a wall; themed instanced planting in peak bloom (palms, rain forest, desert, orchids, a sunken parterre, outdoor borders), hanging glass art, a waterfall, fountains and pools, benches. The ground is levelled under the footprint and follows the path (`makeGlasshousePads`, read by the city landscape); `sheltered(x, z)` keeps rain and street lamps out. The route itself is a `detours` stretch in the city config, and `clearAreas` clears map buildings, streets, trees and furniture under it (`tools/build_city.py`). About 20 draws. |
 | `structures/subway.js` | `subway` | A light-rail tunnel with a lit cycle path beside the tracks (railing, tiled walls with a colour band, light strips; aqua under a river), platforms with name boards, benches and people, escalator shafts with moving treads and glass balustrades, glass headhouses over the shafts' tops (the ground opens there: the ground material's `userData.holes`), two-car trains on a timetable. Built from the city data's `routeUnderground` / `routeConveyors` / `subway` (tools/build_city.py `underground`); unlit, light baked into vertex colours, ~8 draw calls. The escalators are assisted conveyors for the ride (js/gpx.js `carryAt`). A neighbouring area that rides past the stations on the street draws only the headhouses and the shafts' tops (`subway.heads`, `subway.platforms`: baked from the subway line by `tools/bake_subway_heads.mjs`; ~6 draw calls). |
+| `structures/mountain-road.js` `guardwalls.style: "concrete"`, `where: "cut"` | `mountainRoad` | [ascenso polish] Low continuous concrete kerb walls (in place of masonry) on the uphill cut side only (`riseM`: how much the ground rises 8 m out). |
 | `structures/arch-bridges.js` | (real terrain) | A deck and parapets over every gorge, and open-spandrel concrete arches on the deep ones. `bridgeColors` restyles them, for example as masonry. |
 
 ### roadside
@@ -212,6 +216,9 @@ js/world/toolbox/
 | `roadside/details.js` | `signs`, `lookouts`, `bridges` | Guide, warning, DEC and diamond signs; turnouts; bridge decks bent to the GPX. Also `roadFrame()`, the outbound-road frame every kit uses to place things by distance and side. |
 | `roadside/verge.js` | `verge` | Mile or km markers, snow poles, delineator posts, rockfall on the shoulder, by stretch. `markers.style: "fr"` draws French *bornes* with coloured caps by stretch. |
 | `roadside/boards.js` | `boards` | Boards beside the road: hairpin bend signs (number, altitude, winners), town entry and exit, col summits, info. `tools/place_boards.py` places towns and cols from the map. |
+| `roadside/andenes.js` | `andenes` | [ascenso polish] The street under a roadside town: raised concrete sidewalks with kerbs on built sides, retaining walls where the ground parts from the walk, aprons to each house front, stubs of side streets and stair alleys from `places.streets`. `topAt(s, lat)`: the walk's height (the race crowd stands on it). |
+| `roadside/route-place.js` | `place`, `heroFronts` | [ascenso polish] Kit models set by distance along the route (`atM`, `side`, `lateralM`, `facing`, `alongM`) or by lat/lon (`faceRoad`, `frontM`, `clearM` clears map buildings there); `heroFronts` swaps small map houses that front the road for whole Blender houses facing it. |
+| `roadside/details.js` `lookouts[].style: "concrete"`, `coastRocks: false` | `lookouts`, `coastRocks` | [ascenso polish] A poured pad and concrete balustrade (no timber, no benches); no shoreline rocks on an inland road. |
 | `roadside/guardrail.js` | `roadside` | Post-and-rail guardrail by stretch, with gaps at overlooks and on bridges. |
 
 ### Atmosphere
@@ -223,6 +230,8 @@ js/world/toolbox/
 | `atmosphere/vista.js` | `vista` | Rock ribs, ledges and scree, snow in gullies, meadow mottle, forest crowns far off, aerial haze, ridge ink, cartoon cumulus. Costs no extra draw calls. |
 | `atmosphere/haze.js` | (with vista) | Height fog: thick in the valleys, thin on the ridges. |
 | `atmosphere/weather.js` | `weather` | Clear, marine layer or valley fog, clouds with sweeping shadows, rain on a wet road, wildfire smoke, wind. |
+| `atmosphere/weather.js` `bankSky`, `bankBurnM` | `weather` | [ascenso polish] Inside a bank the sky greys to the fog colour; above its top the bank thins to a third over `bankBurnM` m (fog that clears as you climb). |
+| `landmarks/far-city.js` | `farCity` | [ascenso polish] A distant city below a climb: one instanced box per WorldCover built-up cell (`tools/build_far_city.py`, ≤ 6,000 blocks, 10 triangles each, one draw call), taller toward `cores`; landmarks on its hills (`cristo`, `cruces`). Balanced and High only. |
 | `atmosphere/post.js` | `post` | HDR pipeline, bloom, grade, vignette and the ink pass. |
 | `atmosphere/canopy-shade.js` | (effect `canopyShade`) | Dappled sun under the crowns: a canopy-plane map of every crown near the camera along the sun ray; `bfCanopy()` in every baked-lit material (sun flecks through the leaves). |
 
@@ -234,6 +243,8 @@ js/world/toolbox/
 | `life/traffic.js` | `traffic` | Two-lane traffic both ways: overtaking, waiting, pulling into overlooks. Cars, hatchbacks, SUVs, pickups, camper vans, motorhomes, motorbikes and road cyclists from the figures kit. `mix` adds kinds such as `jammer`. |
 | `life/wildlife.js` | `life` (kit `wildlife`, the default on real mountains) | Goats, bighorn, marmots, squirrels, a bear, ducks, ravens, an eagle, alpine cows and sheep at `moments` or in zones. |
 | `life/coast-life.js` | `life` (kit `coast`, the default on a real coast) | Pelicans, gulls, a condor, grazing cattle, lighthouses. Its bird geometry is shared with wildlife. |
+| `life/race-day.js` (Ascenso keys) | `raceDay` | [ascenso polish] `flags` kinds `co` (Colombia, 2:1:1), `cali` (five stripes, the reds a third), `valle` (celeste over white) — striped on the impostor cards too; `paintInks`, `paintLogos`, `paintClean` (legible spray, little overspray); `fanShirts` (the four colours of the `orange` share); `startM` + `labels.start` (a start gantry); `kom` banners. `setSidewalk(andenes)` stands the crowd on the walks. |
+| `life/wildlife.js` `birds` | `life` | [ascenso polish] `{ low, high }`: the kinds circling low and soaring high (`gallinazo`: the black vulture). |
 | `life/visitors.js` | `visitors` | People at overlooks and sites: looking, taking photos, on the phone or strolling, some with a dog or a stroller (`kids`, `dogs`, `strollers` shares). |
 | `life/race-day.js` | `raceDay` | Race day: crowds by stretch (cheering people near, crowd cards far, an orange corner), fan flags, camper vans, tents and cars, crowd barriers, painted words on the road, polka-dot summit banners, km-to-go banners, the red flame, the finish gantry and a TV helicopter. Generic colours and words, no brands. |
 

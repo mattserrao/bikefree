@@ -25,7 +25,9 @@ function frond(len, w, droop, seg, fold = .25, taper = 1) {
   const pos = [], idx = [], per = (seg + 1) * 3;
   for (const back of [0, 1]) for (let i = 0; i <= seg; i++) {
     const t = i / seg, x = len * t, y = len * (.35 * t - droop * t * t) - back * .004;
-    const half = w * Math.sin(Math.PI * Math.min(1, t * (1 + (1 - taper)) + .04)) * .5;
+    // ([ascenso polish, 12 Dec] taper < 1 widens the shoulders toward a paddle; it used to squeeze the outer half to nothing
+    //  — a plantain leaf of .3 taper was a sliver past its middle)
+    const half = w * Math.min(1, Math.sin(Math.PI * Math.min(1, t + .04)) * (1 + (1 - taper) * 3)) * .5;
     pos.push(x, y, 0, x, y - half * fold, half, x, y - half * fold, -half);
   }
   for (let i = 0; i < seg; i++) {
@@ -133,7 +135,7 @@ export function treefern(v, lod) {
 /** Guadua: a clump of giant bamboo, culms arching out from the base, nodes banded, feathery foliage up the top half. */
 export function guadua(v, lod) {
   const rand = randomSequence(9301 + v * 19), b = new Builder();
-  const n = lod === 2 ? 5 : lod ? 8 : 12, H = v ? 15 : 19;
+  const n = lod === 2 ? 5 : lod ? 8 : 10, H = v ? 15 : 19;
   for (let k = 0; k < n; k++) {
     const a = k * 2.399 + rand() * .5, lean = .06 + (k / n) * .32 + rand() * .06, h = H * (.7 + rand() * .35);
     const segs = lod ? 3 : 5;
@@ -147,10 +149,12 @@ export function guadua(v, lod) {
       if (s >= segs / 2 - .5) {
         // feathery sprays: narrow drooping fronds off the upper culm, out to its sides
         b.as(LEAF);
-        const sprays = lod === 2 ? 1 : lod ? 2 : 4;
+        const sprays = lod === 2 ? 1 : lod ? 3 : 5;
         for (let t = 0; t < sprays; t++) {
           const sa = a + (t % 2 ? 1 : -1) * (.9 + rand() * .7);
-          b.add(frond(1.8 + rand() * .8, lod === 2 ? 1.1 : .7, .9 + rand() * .3, lod ? 2 : 4, .1, .5), M(p.x, p.y - t * .5, p.z, 1, 1, 1, -sa, 0, -.1 - rand() * .3), ['#7f9a3e', '#8aa446', '#73903a'][(k + t) % 3]);
+          // ([ascenso polish] guadua's leaves are 15–25 cm, in feathery sprays: leaflets near, a ribbon far)
+          const sl = 1.8 + rand() * .8, sd = .9 + rand() * .3;
+          b.add(lod === 2 ? frond(sl, 1.1, sd, 2, .1, .5) : pinnate(sl, lod ? .5 : .45, sd, lod ? 4 : 5, .2, .8, lod ? .16 : .13), M(p.x, p.y - t * .5, p.z, 1, 1, 1, -sa, 0, -.1 - rand() * .3), ['#7f9a3e', '#8aa446', '#73903a'][(k + t) % 3]);
         }
       }
     }
@@ -168,7 +172,7 @@ export function platano(v, lod) {
   for (let k = 0; k < n; k++) {
     const a = k * 2.399 + rand() * .3, up = .75 - rand() * .4 - (k < 2 ? .6 : 0);
     const col = k < 2 && !lod ? '#9a9450' : ['#5f8f3a', '#6a9a40', '#558534'][k % 3];   // the old leaves yellowing
-    b.add(frond(2.1 + rand() * .5, .62, .32 + rand() * .2, seg, .12, .15), M(0, H - .1, 0, 1, 1, 1, a, 0, up), col);   // ([ascenso polish] 2–2.6 m by ~.6 m)
+    b.add(frond(2.1 + rand() * .5, .7, .45 + rand() * .2, seg, .12, .15), M(0, H - .1, 0, 1, 1, 1, a, 0, up), col);   // ([ascenso polish] 2–2.6 m by ~.6 m)
   }
   if (!lod && v === 0) b.add(blob(0), M(.25, H - .9, 0, .16, .34, .16), '#6d3a4a');   // the purple flower bud
   return b.build();

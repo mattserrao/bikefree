@@ -746,6 +746,7 @@ export class World {
     u.topColor.value.set(t.top);
     u.horizonColor.value.set(t.horizon);
     u.sunColor.value.set(t.sun);
+    this._skyBase = { top: u.topColor.value.clone(), horizon: u.horizonColor.value.clone(), sun: u.sunColor.value.clone() };   // ([ascenso polish] weather's bankSky greys from these)
     u.sunDir.value.copy(dir);
     u.uNight.value = t.night ? 1 : 0;
     // [one lighting model] the sky as environment light (environment.js, as on the graph maps): the PBR scenery's

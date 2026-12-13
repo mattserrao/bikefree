@@ -791,7 +791,7 @@ const ANDES_SPECIES = {
     greens: ['#2c4f2c', '#33582f', '#284828'], fall: ['#2c4f2c', '#33582f'], turn: [0] },
   encenillo: { H: 14, R: 5, fork: .35, trunkR: .3, trunk: '#5b4a3e', bark: BARK, gnarl: .55, up: .04, stems: 2,
     levels: [[5, .35, .9, .42], [4, .35, .7, .24], [3, .35, .6, .12]],
-    greens: ['#3c5e34', '#4a6236', '#6e5434', '#44663a'], fall: ['#3c5e34', '#7a4a32'], turn: [0] },
+    greens: ['#3c5e34', '#4a6236', '#5c5e38', '#44663a'], fall: ['#3c5e34', '#5a5636'], turn: [0] },
   eucalipto: { H: 28, R: 4, fork: .55, trunkR: .38, trunk: '#c9c2b0', bark: WHITE, leader: true, gnarl: .25, up: .1,
     levels: [[5, .35, .6, .32], [3, .35, .6, .2], [3, .35, .6, .1]],
     greens: ['#6f8a74', '#7a957d', '#64806a'], fall: ['#6f8a74', '#7a957d'], turn: [0] },

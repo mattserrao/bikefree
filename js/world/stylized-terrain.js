@@ -233,6 +233,12 @@ export class StylizedTerrain {
         heroPlace = hf.place;
       }
     }
+    // [ascenso polish, 12 Dec] a far city below the climb (toolbox/landmarks/far-city.js): its blocks file loaded here
+    if (this.config.farCity?.file && (this.config.farCity.tiers || ['balanced', 'high']).includes(this.qualityKey)) {
+      let data = null, FarCity = null;
+      yield { wait: Promise.all([fetch(new URL(`../../${this.config.farCity.file}`, import.meta.url)).then((r) => r.json()), import('./toolbox/landmarks/far-city.js')]).then(([d, mod]) => { data = d; FarCity = mod.FarCity; }, () => {}) };
+      if (data && FarCity) this.farCity = new FarCity(this.group, data, this.config.farCity, (la, lo) => this.proj.toLocal(la, lo), (x, z) => this.heightAt(x, z));
+    }
     // map footprints: the building kit when the scene asks for it (toolbox/structures/buildings), else the plain extrusions
     if (this.footprintPlan) this.footprints = this.config.buildingKit
       ? new BuildingKit(this.group, this.footprintPlan, this.landscape, this.config, this.uniforms, this.index)
@@ -898,20 +904,21 @@ export class StylizedTerrain {
     //  (alpine flowers, sage, the kit's shrubs and rocks) as the scene's own; Ascenso: botoncillo, fique, bore, café)
     const swap = this.config.vegetation?.zones?.swap;
     const add = (name, x, y, z, width, height = width) => {
-      if (swap?.[name]) name = swap[name];
+      let swapped = false;
+      if (swap?.[name]) { name = swap[name]; swapped = true; }   // (a swapped plant stays a plain instance, never the tree engine's)
       if (!this.kit.assets[name] && name !== 'shadow') return;
       const turn = rand() * Math.PI * 2;
       if (noRocks && /^(rock|outcrop)\d$/.test(name)) return;   // [osn-k] vegetation.rocks false (after the draw: the rest stay put)
       if (thin && fract(Math.sin(x * 12.9898 + z * 78.233) * 43758.5453) < .5) return;
       if (name === 'shadow' && te) { if (dropped) { dropped = false; return; } width *= TREE_RULES.grow; height *= TREE_RULES.grow; }
-      if (te && this._townScatter && this.config.vegetation?.trees?.includes(name.replace(/-lod$/, ''))) {
+      if (te && !swapped && this._townScatter && this.config.vegetation?.trees?.includes(name.replace(/-lod$/, ''))) {
         // [osn-v3] streetTrees.engine.scatter: the scene's scattered trees grown as the town's (town-trees.js)
         const r = this.index.nearest(x, z, 60);
         engineTrees.push(this._townScatter.record({ x, z, s: width }, r ? r.d : Infinity, y, () => true));
         const last = engineTrees.at(-1); last.v = Math.min(last.v, (this._townStages?.[last.sp] ?? 1) - 1);
         return;
       }
-      if (te) {
+      if (te && !swapped) {
         const sp = name.replace(/-lod$/, ''), e = te.index.get(`${sp}:0`);
         // (the engine applies the rules — tree-rules.js; here only whether this one goes, for its shadow)
         if (e) { dropped = e.box.max.y * height >= TREE_RULES.smallM && !keepTree(x, z); engineTrees.push({ x, y, z, sp, v: 0, s: width, sy: height, rot: turn }); return; }
@@ -1573,6 +1580,7 @@ export class StylizedTerrain {
     for (const pool of Object.values(this.pools || {})) pool.dispose();
     this.farCards?.dispose();
     this.details?.dispose(); this.verge?.dispose(); this.visitors?.dispose();
+    this.farCity?.dispose(); this.andenes?.dispose?.();   // [ascenso polish]
     this.city?.dispose(); this.subway?.dispose();
     this.landmarkGeometries.forEach((g) => g.dispose()); this.landmarkGeometries.clear();
     this.surf?.geometry.dispose(); this.surf?.material.dispose(); this.landmarks?.dispose(); this.shoreTexture?.dispose(); this.bridges?.dispose(); this.traffic?.dispose(); this.life?.dispose(); this.mapLife?.dispose();

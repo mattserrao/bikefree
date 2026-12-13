@@ -29,7 +29,7 @@ const BROAD = {
   saman: { H: 16, R: 12, fork: .3, trunkR: .7, trunk: '#5a4e42', colors: ['#4f7733', '#58803a'] },
   guamo: { H: 11, R: 5.5, fork: .3, trunkR: .32, trunk: '#5d554b', colors: ['#2f5a2c', '#376331'] },
   roble: { H: 24, R: 6.5, fork: .4, trunkR: .5, trunk: '#4a423a', colors: ['#2c4f2c', '#33582f'] },
-  encenillo: { H: 14, R: 5, fork: .35, trunkR: .3, trunk: '#5b4a3e', colors: ['#3c5e34', '#6e5434'] },
+  encenillo: { H: 14, R: 5, fork: .35, trunkR: .3, trunk: '#5b4a3e', colors: ['#3c5e34', '#56603a'] },
   eucalipto: { H: 28, R: 4, fork: .55, trunkR: .38, trunk: '#c9c2b0', colors: ['#6f8a74', '#7a957d'] },
   guayacan: { H: 13, R: 6, fork: .32, trunkR: .34, trunk: '#5e544a', colors: ['#f2c418', '#e8b912'] },
   gualanday: { H: 14, R: 6.5, fork: .32, trunkR: .34, trunk: '#5a5048', colors: ['#6f8a4a', '#9a8cb8'] },

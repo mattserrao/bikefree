@@ -60,7 +60,7 @@ S['vegetation'] = {
     'vergeDensity': 0.85, 'forestDensity': 0.9, 'rich': True, 'coverBoost': 2.2, 'tierKeep': [1, 0.66, 0.5],
     # the view of Cali: the trees on the valley side open up now and then above the barrios
     'windows': {'everyM': 700, 'lengthM': 190, 'reachM': 280, 'downhill': True, 'downhillM': 160, 'keep': 0.12, 'atLengthM': 220,
-                'at': [7600, 8900, 12300]},
+                'at': [6400, 7600, 8900, 9600, 12300]},
     'zones': {
         'pack': 'andes', 'dryBelowM': 1500,
         'bands': [
@@ -84,7 +84,7 @@ S['vegetation'] = {
                    'platano': [2.8, 1.2], 'yarumo': [5, 9], 'pino': [3, 3]},
         'town': {'guamo': 0.28, 'palma': 0.22, 'platano': 0.2, 'yarumo': 0.14, 'guayacan': 0.09, 'gualanday': 0.07},
         # [ascenso polish, 12 Dec] no Rockies leftovers from the generic mountain scatter
-        'swap': {'alpineflowers': 'botoncillo', 'sage': 'fique', 'shrub0': 'bore', 'shrub1': 'cafeto', 'rock0': 'tocon', 'rock1': 'tronco0',
+        'swap': {'alpineflowers': 'botoncillo', 'sage': 'fique', 'shrub0': 'bore', 'shrub1': 'cafeto', 'rock0': 'fique', 'rock1': 'helecho',
                  'fern': 'helecho', 'grass': 'guinea', 'beargrass': 'fique', 'paintbrush': 'lirio', 'glacierlily': 'margarita', 'huckleberry': 'cafeto'},
         'roles': {'snag': ['eucalipto0', 'eucalipto0'], 'regrowth': ['guamo0', 'guamo1'], 'fireweed': 'heliconia', 'log': ['tronco0', 'tronco1'],   # [ascenso polish] logs, stumps, branches; no grey boulders in the pastures
                   'stump': 'tocon', 'moss': 'helecho', 'branch': 'rama', 'stone': 'fique', 'creekShrub': 'heliconia', 'dryShrub': 'fique',
@@ -106,7 +106,9 @@ S['atmosphere'] = {'fogNearM': 1700, 'fogFarM': 24000, 'airDensity': 0.00034, 'a
 # bank from 900 m to 1,450 m; the road starts inside it at 1,045 m and climbs out over the last 300 m of its depth
 # (fully thick below 1,150 m, gone by 1,450 m, about km 7), with the city under a thinning sea of cloud behind
 S['weather'] = {'presets': ['clear', 'clouds', 'rain'], 'labels': {'clear': 'Morning fog, clearing', 'clouds': 'Clouds on the Farallones', 'rain': 'Afternoon rain'},
-                'bankBaseM': 900, 'bankTop': 550, 'bank': 1, 'bankIn': ['clear', 'clouds'], 'bankFadeM': 300, 'fogInM': 520}
+                'bankBaseM': 900, 'bankTop': 550, 'bank': 1, 'bankIn': ['clear', 'clouds'], 'bankFadeM': 300, 'fogInM': 300,
+    # [ascenso polish, 12 Dec] a visible morning: the sky greys inside the bank; above it the bank burns off over 500 m
+    'bankSky': True, 'bankBurnM': 500}
 S['water'] = {'lakeReachM': 4000}
 S['packs'] = ['andes']
 S['post'] = True
@@ -214,6 +216,15 @@ S['groundMesh'] = {'fineCells': 32}
 S['hairpinWalls'] = {'minDropM': 1, 'parapetM': 0.6, 'color': '#b9b3a6'}
 S['switchbacks'] = True
 S['reflectorPosts'] = False
+S['farCity'] = {   # [ascenso polish, 12 Dec] owner: build the far view of Cali (tools/build_far_city.py, toolbox landmarks/far-city.js)
+    'box': [-76.575, 3.33, -76.46, 3.50], 'cellM': 135, 'clearM': 1500, 'file': 'routes/scenes/km18-farcity.json',
+    'cores': [[3.4516, -76.5320, 2500], [3.4720, -76.5300, 1800], [3.3750, -76.5350, 2500]],
+    'maxBlocks': 6000, 'tiers': ['balanced', 'high'],
+    # the hills' landmarks, from the city's geodetic sheets: Cristo Rey (26 m, Cerro de los Cristales), Las Tres Cruces
+    # (26 m and 22 m crosses, 1938)
+    'landmarks': [{'kind': 'cristo', 'lat': 3.4363944, 'lon': -76.5651167, 'heightM': 26},
+                  {'kind': 'cruces', 'lat': 3.467405, 'lon': -76.544266, 'heightM': 26}],
+}
 S['coastRocks'] = False   # [ascenso polish] no shoreline rocks: Cali is 100 km from the sea
 
 # ---- boards: Colombia's green INVÍAS signs

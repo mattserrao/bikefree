@@ -281,7 +281,7 @@ export const STYLE_PRESETS = {
       { wall: '#d9c9ad', trim: '#4a5a4a', frame: '#e9e6df', accent: '#f4efe4' },
     ],
     walls: { render: .85, brick: .15 }, plinth: .4, gable: {}, barn: { render: 1 },
-    roofs: { canal: .5, flat: .5 }, forms: { hip: .5, gable: .3, flat: .2 }, pitch: 22, pitchJitter: 3, eaveM: .7, rakeM: .4, blockShops: false, blockWindows: 'sash',
+    roofs: { canal: .5, flat: .5 }, forms: { hip: .5, gable: .3, flat: .2 }, pitch: 22, pitchJitter: 3, eaveM: .7, rakeM: .4, blockShops: false, blockWindows: 'sash', signLocale: 'es',   /* [ascenso polish] */
     windows: 'sash', shutters: 0, surrounds: .25, lintels: 0, quoins: 0, flowerBoxes: .3, genoise: 0,
     balconies: .6, blockBalconies: .9, balconyStyle: 'concrete', galleries: 0, dormers: 0, chimneys: 0, solar: .05, leanTo: 0, garage: .4, porch: .3, frontPorch: .1, stair: 0, woodpile: 0,
     sundial: 0, shops: .1, ivy: .15, age: [.2, .7], upkeep: [.7, 1], stone: '#c2b8a4',

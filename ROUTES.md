@@ -571,6 +571,21 @@ PGH is a whole road network rather than a route: every street, trail and bridge 
 - **Drawing it:** `js/world/toolbox/vegetation/old-growth.js` (see TOOLBOX.md). `graph-world.js` draws `cf` edges as a narrow tread with a soft edge, with no shoulder or spill, and keeps the coarse ground 0.6 m under them. The area's floor skirt covers that cut. The rider rides the middle of any way narrower than 2 m.
 - **Snapshots:** `node tools/snap_pgh.mjs --graph routes/cities/cny.json north@43.07264,-76.2846,+@300`. The tool calls `oldGrowth.prepare(camera)`, so the near pieces are built for the shot.
 
+## Colombian roads, a roadside barrio and a far city (Ascenso, v0.25.1)
+
+Ascenso (route id `km18`, Cali → Kilómetro 18) added keys any route can use. The scene is written by `tools/km18_scene.py`.
+
+- **Road paint `road.markings: "co"`.** Colombia's *Manual de Señalización Vial* (2015, ch. 3): a yellow centre line — a double continuous line where overtaking is barred (blind bends; §3.11.2), a dashed line where it is allowed — and continuous white edge lines. Here: a double 0.12 m yellow at ±0.1 m on the solid stretches, a 4.5 m / 12 m dash elsewhere (3 m / 8 m in town), white 0.12 m edges. No speed bumps: imagery of the Vía al Mar was not checked for them.
+- **Curves.** `roadAlign.turns: { minRadiusM: 25, maxShiftM: 6 }`; `test/smooth-turns.test.mjs` has a `km18` case.
+- **Town.** `places.splitLots` (`{ minAreaM2, lotM: [min, max] }`) splits big footprints into street lots in `tools/build_places.py`; `places.streets` adds the side streets that `tools/fetch_open_landdata.py` fetched from OSM. `andenes` draws sidewalks, kerbs, retaining walls, aprons and side-street stubs. `kits` + `heroFronts` + `place` set the Blender pieces of `tools/blender/ascenso/ascenso.py` (`models/ascenso/kit.json`): hero houses, the church, the fire station, the school, the fuel station, stalls, the start arch, podium, team cars, TV scaffold, grottoes and living-post fences. Building presets: `signLocale: "es"` (Spanish shop signs), `blockWindows`.
+- **Trees by the road.** `vegetation.zones.crowns` keeps crowns off the carriageway; check with `npm run qc:trees` (0 overhangs on Ascenso). `zones.town` puts the flowering trees in the barrios only; `zones.swap` replaces leftover Rockies scatter plants.
+- **Race day.** Flags `co`, `cali`, `valle` (see TOOLBOX.md); crowds only at the start, La curva de San Ignacio, El Saladito, the last 2 km and the line; `fanShirts` for the national team's yellow; spray paint in white and yellow (`paintInks`, `paintClean`) inside those zones only; a SALIDA gantry (`startM`, `labels.start`) and a *Gran Premio de Montaña* banner (`kom`).
+- **Fog.** `weather.bankSky` greys the sky inside the bank; `bankBurnM` thins it above its top.
+- **Far city.** `farCity` + `python3 tools/build_far_city.py <id>` → `routes/scenes/<id>-farcity.json` from ESA WorldCover (CC BY 4.0). One draw call, ≤ 60k triangles, Balanced and High.
+- **Wildlife.** `life.birds: { low: "gallinazo", high: "gallinazo" }`; no paragliders.
+
+Credits added to `index.html`: Microsoft Building Footprints (ODbL), ESA WorldCover 2021 (CC BY 4.0).
+
 ## Rendering performance (perf-test)
 
 How the stylized scenes are drawn, for anyone adding scenery:
