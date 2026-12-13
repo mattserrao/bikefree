@@ -340,7 +340,8 @@ export class StylizedTerrain {
       };
       const list = [...heroPlace, ...(this._routePlace || [])].filter((q) => q.overRoad || clearOfStreet(q));   // (overRoad: a footbridge, the finish barriers, a painted hump)
       this.placedOutOfStreet = heroPlace.length + (this._routePlace?.length || 0) - list.length;
-      this.placed = placeKitAssets(this.routeKits, list, { heightAt: (x, z) => this.landscape.heightAt(x, z) });
+      // ([km18 perf, 13 Dec] placeLodM: the scene's LOD distances for its placed models; default kit-place PLACE_LOD_M)
+      this.placed = placeKitAssets(this.routeKits, list, { heightAt: (x, z) => this.landscape.heightAt(x, z), ...(this.config.placeLodM ? { lodM: this.config.placeLodM } : {}) });
       this.placed.group.name = 'Placed models (route kit)';
       this.group.add(this.placed.group);
     }
