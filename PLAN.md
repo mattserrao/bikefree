@@ -3031,3 +3031,4 @@ Owner: smooth camera and finish; arc around the rider; valley only; coast and br
 - Hold 4 s (holdS), then world.onFinishView → the summary (offline-ui waits for it; summaryDelayS 30 the longest wait). The ride ends there even if the trainer's distance stopped short of the end.
 - The mirador is now a two-storey restaurant with its roof terrace (it read as a lifeguard tower on stilts), placed for the new camera end; the view is measured off the end's own heading (viewDeg 112).
 - Checks: targeted tests 28/28, lint 0 errors; finish 76 calls / 0.81 M tris.
+- [14 Dec] The bridge bank's retaining wall and pier in concrete grey (they read cream), textured: board-formed panels in four greys, form-tie holes, a cap, a wet line, drip stains.

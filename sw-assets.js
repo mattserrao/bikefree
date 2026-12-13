@@ -409,7 +409,7 @@ self.BIKEFREE_APP_FILES = [
 ];
 // route data and models: path → content hash (fetched and cached the first time a ride uses them)
 self.BIKEFREE_DATA_FILES = {
- "models/ascenso/kit.json": "cd80b5576b",
+ "models/ascenso/kit.json": "bdab1ff5ca",
  "models/life/air.json": "eaf5a8bf97",
  "models/life/boats.json": "99baa2a600",
  "models/life/tow.json": "50835d4dca",
