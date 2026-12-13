@@ -670,7 +670,7 @@
   },
   {
     "id": "km18",
-    "name": "Ascenso",
+    "name": "KM18",
     "park": "Cali → Kilómetro 18 (KM 18), Vía al Mar, Valle del Cauca, Colombia",
     "file": "routes/parks/km18.gpx",
     "outAndBack": false,

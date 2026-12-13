@@ -422,6 +422,21 @@ export function dress(d, it, R, L, res) {
       break;
     }
     case 'shrub': {
+      // [km18 realism, 13 Dec] style.shrubForm 'tropical' (owner: a low-polygon "tree" in the front yards): a clump of small
+      // crowns — croton in red, yellow and green, hibiscus green with red flowers, bougainvillea magenta — not one ball
+      if (R.style.shrubForm === 'tropical') {
+        const kinds = [['#8a2a24', '#d8a42a', '#3f6a2e'], ['#2f5a2c', '#3d6a2e', '#3d6a2e'], ['#3d6a2e', '#c8246a', '#4f7d38']];
+        const K = kinds[Math.floor(it.tone * 3)], n = 4 + Math.floor(it.tone * 7) % 3;
+        for (let k = 0; k < n; k++) {
+          const a = k * 2.4 + it.tone * 6, rr = Math.min(len, dep) * .32, x = it.x + Math.cos(a) * rr * .8, z = it.z + Math.sin(a) * rr * .8;
+          const h = hgt * (.55 + ((k * 37 + it.tone * 100) % 10) / 22);
+          set(S.LEAF, K[k % 3], { b: [it.tone, 0] });
+          blob(d, x, g + h * .5, z, rr, h * .5, rr);
+        }
+        // flowers on the hibiscus and bougainvillea: little bright tufts on top
+        if (K !== kinds[0]) { set(S.PLAIN, K === kinds[1] ? '#d8283a' : '#e23a8a'); for (let k = 0; k < 5; k++) { const a = k * 1.9 + it.tone * 3; blob(d, it.x + Math.cos(a) * len * .25, g + hgt * .85, it.z + Math.sin(a) * dep * .25, .09, .07, .09); } }
+        break;
+      }
       const greens = ['#3d6a2e', '#4f7d38', '#2f5a2c', '#5d7a3a'];
       set(S.LEAF, greens[Math.floor(it.tone * 4)], { b: [it.tone, 0] });
       blob(d, it.x, g + hgt * .45, it.z, len / 2, hgt * .55, dep / 2);

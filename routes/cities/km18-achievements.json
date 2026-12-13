@@ -69,8 +69,8 @@
    {
     "id": "finish",
     "name": "Meta, KM 18",
-    "lat": 3.517347,
-    "lon": -76.621527,
+    "lat": 3.517189,
+    "lon": -76.621613,
     "r": 40
    }
   ]
@@ -165,7 +165,7 @@
   {
    "id": "km18-first-kom",
    "name": "Primer premio de montaña",
-   "description": "Complete any timed climb in Ascenso",
+   "description": "Complete any timed climb in KM18",
    "icon": "kom",
    "criteria": {
     "type": "segments",
@@ -176,7 +176,7 @@
   {
    "id": "km18-all-koms",
    "name": "Rey de la montaña",
-   "description": "Complete every timed climb in Ascenso (4)",
+   "description": "Complete every timed climb in KM18 (4)",
    "icon": "kom",
    "criteria": {
     "type": "segments",
@@ -187,7 +187,7 @@
   {
    "id": "km18-ride-17",
    "name": "Big day out",
-   "description": "Ride 17 km in Ascenso in one ride",
+   "description": "Ride 17 km in KM18 in one ride",
    "icon": "distance",
    "criteria": {
     "type": "distance",
@@ -198,7 +198,7 @@
   {
    "id": "km18-total-100",
    "name": "100 km",
-   "description": "Ride 100 km in Ascenso",
+   "description": "Ride 100 km in KM18",
    "icon": "distance",
    "criteria": {
     "type": "distance",
@@ -209,7 +209,7 @@
   {
    "id": "km18-total-500",
    "name": "Regular",
-   "description": "Ride 500 km in Ascenso",
+   "description": "Ride 500 km in KM18",
    "icon": "distance",
    "criteria": {
     "type": "distance",

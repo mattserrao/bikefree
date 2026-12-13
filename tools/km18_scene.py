@@ -13,8 +13,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PATH = os.path.join(ROOT, 'routes', 'scenes', 'km18.json')
 old = json.load(open(PATH))
 
-END = 16825          # the route's length (routes/parks/km18.gpx)
-FINISH = 16790       # the line, at the top
+END = 16830          # the stage's end (the route's turn, routes/parks/km18.gpx)
+FINISH = 16770       # the line, at the top ([km18 realism] 55 m before the ride stops under the footbridge: the roll-out)
+BRIDGE = END + 3.5   # the KM 18 footbridge (owner's photo; the satellite puts it at the route's end): the ride stops 2.5 m short of its barriers
 # landmarks (metres along the route; GPX and OSM, 12 Dec 2026)
 CHURCH = 3357        # Iglesia San Ignacio de Loyola (the hairpin below it at 2929)
 HAIRPIN = 2929
@@ -24,9 +25,9 @@ MAMMA_MIA = 15464    # the restaurants below the top
 S = {}
 S['format'] = 'bikefree-scene-1'
 S['style'] = 'stylized'
-S['title'] = 'Ascenso'   # [ascenso polish, 12 Dec] (owner: "Rename the route 'Ascenso'"; the race keeps its name on the banners)
+S['title'] = 'KM18'   # [km18 realism, 13 Dec] (owner: "Rename back to KM18"; the race keeps its name on the banners)
 S['region'] = 'Cali, Valle del Cauca, Colombia'
-S['description'] = ('Ascenso: the Clásica Farallones\' queen stage on Cali\'s own climb, KM 18: from Santa Rita up the Vía al Mar through the hillside barrios of Terrón Colorado and '
+S['description'] = ('KM18: the Clásica Farallones\' queen stage on Cali\'s own climb, KM 18: from Santa Rita up the Vía al Mar through the hillside barrios of Terrón Colorado and '
                     'Vista Hermosa, over the dry west hills with the city below, through El Saladito and the cloud forest of La Elvira to '
                     'the top at Kilómetro 18 (1,989 m). A morning fog that clears as you climb. Real ground, real houses '
                     '(Microsoft footprints), drawn in the gentle cartoon look.')
@@ -72,7 +73,7 @@ S['vegetation'] = {
             {'maxM': 1700, 'mix': {'guamo': 0.2, 'yarumo': 0.16, 'encenillo': 0.16, 'roble': 0.12, 'guadua': 0.12, 'eucalipto': 0.1, 'palma': 0.04, 'platano': 0.06, 'sarro': 0.04},
              'wet': {'guadua': 0.45, 'sarro': 0.2, 'yarumo': 0.35}, 'shady': {'encenillo': 0.35, 'roble': 0.3, 'sarro': 0.15, 'yarumo': 0.2}},
             # the cloud forest of La Elvira: roble andino and encenillo, tree ferns in the damp, plantation pine and eucalyptus by KM 18
-            {'maxM': 9000, 'mix': {'roble': 0.3, 'encenillo': 0.24, 'yarumo': 0.1, 'sarro': 0.14, 'eucalipto': 0.1, 'pino': 0.12},
+            {'maxM': 9000, 'mix': {'roble': 0.34, 'encenillo': 0.27, 'yarumo': 0.13, 'sarro': 0.16, 'eucalipto': 0.1},   # [km18 realism] no pines (owner)
              'wet': {'sarro': 0.45, 'yarumo': 0.2, 'encenillo': 0.35}, 'shady': {'roble': 0.4, 'sarro': 0.3, 'encenillo': 0.3}},
         ],
         # [ascenso polish, 12 Dec] (owner: "Purple trees?" → keep a few) the flowering guayacán and gualanday only in the
@@ -81,18 +82,18 @@ S['vegetation'] = {
         # below 5.5 m — upstate-trees.js ANDES_SPECIES, andes-forms.js
         'crowns': {'saman': [12, 4.5], 'guamo': [5.5, 3.3], 'roble': [6.5, 9.6], 'encenillo': [5, 4.9], 'eucalipto': [4, 15.4],
                    'guayacan': [6, 4.2], 'gualanday': [6.5, 4.5], 'palma': [4.5, 13], 'sarro': [3.6, 3.5], 'guadua': [6, 2],
-                   'platano': [2.8, 1.2], 'yarumo': [5, 9], 'pino': [3, 3]},
-        'town': {'guamo': 0.28, 'palma': 0.22, 'platano': 0.2, 'yarumo': 0.14, 'guayacan': 0.09, 'gualanday': 0.07},
+                   'platano': [2.8, 1.2], 'mango': [5.5, 2.2], 'guayabo': [3.5, 1.4], 'yarumo': [5, 9]},
+        'town': {'mango': .24, 'guayabo': .14, 'platano': .2, 'palma': .14, 'guamo': .12, 'yarumo': .06, 'guayacan': .06, 'gualanday': .04},
         # [ascenso polish, 12 Dec] no Rockies leftovers from the generic mountain scatter
         'swap': {'alpineflowers': 'botoncillo', 'sage': 'fique', 'shrub0': 'bore', 'shrub1': 'cafeto', 'rock0': 'fique', 'rock1': 'helecho',
-                 'fern': 'helecho', 'grass': 'guinea', 'beargrass': 'fique', 'paintbrush': 'lirio', 'glacierlily': 'margarita', 'huckleberry': 'cafeto'},
+                 'fern': 'helecho', 'grass': 'guinea', 'beargrass': 'fique', 'paintbrush': 'lirio', 'glacierlily': 'margarita', 'huckleberry': 'cafeto', 'lupine': 'besito'},
         'roles': {'snag': ['eucalipto0', 'eucalipto0'], 'regrowth': ['guamo0', 'guamo1'], 'fireweed': 'heliconia', 'log': ['tronco0', 'tronco1'],   # [ascenso polish] logs, stumps, branches; no grey boulders in the pastures
-                  'stump': 'tocon', 'moss': 'helecho', 'branch': 'rama', 'stone': 'fique', 'creekShrub': 'heliconia', 'dryShrub': 'fique',
-                  'moistShrub': ['bore', 'cafeto'], 'krummholz': ['cafeto', 'cafeto'], 'chute': ['bore', 'heliconia'], 'talus': ['helecho', 'lirio'],
+                  'stump': 'tocon', 'moss': 'musgo', 'branch': 'rama', 'stone': 'fique', 'creekShrub': 'heliconia', 'dryShrub': 'fique',
+                  'moistShrub': ['bore', 'cafeto'], 'krummholz': ['cafeto', 'cafeto'], 'chute': ['bore', 'heliconia'], 'talus': ['bromelia', 'helecho'],
                   'openPlant': ['helecho', 'heliconia'], 'dryPlant': 'fique', 'giants': 'roble|saman|eucalipto', 'broadCrowns': 'saman|guamo'},
-        'grasses': {'east': [['guineaseca', 0.5], ['guinea', 0.8], ['pastocorto', 1]], 'alpine': [['pastocorto', 0.7], ['helecho', 1]],
+        'grasses': {'east': [['guineaseca', 0.5], ['guinea', 0.8], ['pastocorto', 1]], 'alpine': [['pastocorto', 0.55], ['helecho', 0.85], ['bromelia', 1]],
                     'subalpine': [['pastocorto', 0.5], ['helecho', 0.75], ['guinea', 1]], 'valley': [['guinea', 0.55], ['pastocorto', 0.85], ['guineaseca', 1]]},
-        'under': ['helecho', 'fern', 'pastocorto', 'helecho'],
+        'under': ['helecho', 'bromelia', 'pastocorto', 'musgo'],   # [km18 realism] the cloud forest floor: fern, bromeliads, moss
     },
 }
 S['vista'] = {
@@ -108,7 +109,9 @@ S['atmosphere'] = {'fogNearM': 1700, 'fogFarM': 24000, 'airDensity': 0.00034, 'a
 S['weather'] = {'presets': ['clear', 'clouds', 'rain'], 'labels': {'clear': 'Morning fog, clearing', 'clouds': 'Clouds on the Farallones', 'rain': 'Afternoon rain'},
                 'bankBaseM': 900, 'bankTop': 550, 'bank': 1, 'bankIn': ['clear', 'clouds'], 'bankFadeM': 300, 'fogInM': 300,
     # [ascenso polish, 12 Dec] a visible morning: the sky greys inside the bank; above it the bank burns off over 500 m
-    'bankSky': True, 'bankBurnM': 500}
+    'bankSky': True, 'bankBurnM': 500,
+    # [km18 realism] the cloud forest's thin mist over the last 2 km (owner: clear top, light mist)
+    'mist': {'fromM': END - 2000, 'amount': 0.5}}
 S['water'] = {'lakeReachM': 4000}
 S['packs'] = ['andes']
 S['post'] = True
@@ -138,7 +141,8 @@ S['lighting'] = {'baked': 'morning', 'windowM': 6000}
 # [ascenso polish, 12 Dec] concrete kerb walls along the cut banks (the drops get W-beam guardrail: settlement.js, the
 # andes pack's guardrail0); utility poles of grey concrete with the street lights (the andes pack's pole0)
 S['poles'] = {'side': 'left', 'spacingM': 40, 'lateralM': 6.4}
-S['mountainRoad'] = {'tunnels': [], 'waterfalls': [], 'guardwalls': [{'fromM': 600, 'toM': END, 'where': 'cut', 'style': 'concrete', 'riseM': 2.2},
+S['mountainRoad'] = {'tunnels': [], 'waterfalls': [], 'chevrons': {'fromM': 600, 'chevronDeg': 40},   # [km18 realism] yellow-black curve chevrons on the sharp bends
+    'guardwalls': [{'fromM': 600, 'toM': END, 'where': 'cut', 'style': 'concrete', 'riseM': 2.2},
     # [ascenso polish] galvanised W-beam on the drop past the barrios; open at El Saladito and the restaurants at the top
     {'fromM': 6600, 'toM': END, 'style': 'wbeam', 'dropM': 3, 'openAtBuildingsM': 14, 'gaps': [{'fromM': SALADITO - 150, 'toM': SALADITO + 150}, {'fromM': 16300, 'toM': END}]}], 'culverts': {'fromM': 0, 'toM': END, 'minDepthM': 3.5, 'maxCount': 30}}
 S['bridges'] = []
@@ -161,7 +165,9 @@ S['buildingKit'] = {'detailM': 120, 'dressingM': 70, 'chunkM': 400, 'detailBudge
     {'fromM': 16200, 'preset': 'valle-finca', 'shops': 0.75, 'frontPorch': 0.7},
 ]}
 # [ascenso polish, 12 Dec] sidewalks, aprons, retaining walls and side streets where houses front the road
-S['andenes'] = {'fromM': 0, 'toM': END, 'widthM': 1.8, 'frontM': 30, 'reachM': 1400, 'streetsM': 45}
+S['andenes'] = {'fromM': 0, 'toM': END, 'widthM': 1.8, 'frontM': 30, 'reachM': 1400, 'streetsM': 45,
+               # [km18 realism] walks only in the barrios, at El Saladito and at the summit (the owner's photo); a verge elsewhere
+               'zones': [[0, 6600], [SALADITO - 250, SALADITO + 250], [END - 350, END]]}
 # [ascenso polish, 12 Dec] (owner: "Building detail is poor, needs more blender work") the route's Blender kit
 # (tools/blender/ascenso/ascenso.py → models/ascenso/kit.json): the barrio houses that front the road drawn as whole hero
 # houses (roadside/route-place.js heroFronts), the landmarks at their real places, the stands up at KM 18, the race kit
@@ -186,7 +192,7 @@ S['place'] = [
     # the top (16.2–16.8 km): restaurants, arepa stands, tables, motos (Mamma Mia II's spot: an invented restaurant)
     {'asset': 'as_restaurante', 'lat': 3.507221, 'lon': -76.620117, 'faceRoad': True, 'frontM': 8, 'clearM': 14},
     {'asset': 'as_restaurante', 'atM': 16420, 'side': 'left', 'lateralM': 17, 'clearM': 14},
-    {'asset': 'as_restaurante', 'atM': 16610, 'side': 'right', 'lateralM': 18, 'clearM': 14},
+
     {'asset': 'as_kiosko', 'atM': 16330, 'side': 'right', 'lateralM': 6.8, 'clearM': 3},
     {'asset': 'as_kiosko', 'atM': 16520, 'side': 'left', 'lateralM': 6.8, 'clearM': 3},
     {'asset': 'as_mesas', 'atM': 16535, 'side': 'left', 'lateralM': 10, 'clearM': 4},
@@ -194,11 +200,33 @@ S['place'] = [
     {'asset': 'as_moto', 'atM': 16340, 'side': 'right', 'lateralM': 9.5, 'facing': 'along'},
     {'asset': 'as_moto', 'atM': 16344, 'side': 'right', 'lateralM': 9.8, 'facing': 'along', 'rot': 15},
     {'asset': 'as_moto', 'atM': 16515, 'side': 'left', 'lateralM': 9.4, 'facing': 'along', 'rot': -10},
-    # the race: the SALIDA arch over the road, the podium, the TV scaffold and the team cars at the line
-    {'asset': 'as_podio', 'atM': FINISH + 12, 'side': 'right', 'lateralM': 9.5, 'clearM': 5},
-    {'asset': 'as_andamio', 'atM': FINISH - 8, 'side': 'left', 'lateralM': 9.5, 'clearM': 4},
-    {'asset': 'as_carro', 'atM': FINISH + 4, 'side': 'left', 'lateralM': 7.5, 'facing': 'along', 'clearM': 4},
-    {'asset': 'as_carro', 'atM': FINISH + 13, 'side': 'left', 'lateralM': 7.5, 'facing': 'along', 'clearM': 4},
+    # [km18 realism, 13 Dec] the summit as in the owner's photo and the satellite view: the yellow footbridge over the road,
+    # the finish barriers set across the road under it (the backstop), restaurant sheds with zinc roofs hard against the road
+    # on both sides, cars and motos on the shoulders, the postres tent by the stairs, a merengón stall, the yellow hump
+    {'asset': 'as_puente', 'atM': BRIDGE, 'side': 'right', 'lateralM': 0, 'facing': 'along', 'clearM': 11, 'overRoad': True},
+    *[{'asset': 'as_valla', 'atM': BRIDGE + .2, 'side': sd, 'lateralM': l, 'facing': 'along', 'overRoad': True} for sd in ('left', 'right') for l in (1.25, 3.75)],
+    {'asset': 'as_galpon', 'atM': END - 125, 'side': 'right', 'lateralM': 11.5, 'clearM': 9},
+    {'asset': 'as_galpon', 'atM': END - 72, 'side': 'right', 'lateralM': 11.5, 'clearM': 9},
+    {'asset': 'as_galpon', 'atM': END - 140, 'side': 'left', 'lateralM': 11.5, 'clearM': 9},
+    {'asset': 'as_galpon', 'atM': END - 88, 'side': 'left', 'lateralM': 11.5, 'clearM': 9},
+    {'asset': 'as_galpon', 'atM': END - 30, 'side': 'left', 'lateralM': 12, 'clearM': 9},
+    {'asset': 'as_toldo', 'atM': END - 5, 'side': 'right', 'lateralM': 7.9},
+    {'asset': 'as_kiosko', 'atM': END - 42, 'side': 'right', 'lateralM': 6.8, 'clearM': 3},
+    {'asset': 'as_resalto', 'atM': END - 26, 'side': 'right', 'lateralM': 1.75, 'facing': 'along', 'overRoad': True},
+    {'asset': 'as_moto', 'atM': END - 13, 'side': 'right', 'lateralM': 6.1, 'facing': 'along', 'rot': 20},
+    {'asset': 'as_moto', 'atM': END - 15, 'side': 'right', 'lateralM': 6.3, 'facing': 'along', 'rot': 25},
+    {'asset': 'as_moto', 'atM': END - 58, 'side': 'left', 'lateralM': 6.2, 'facing': 'along', 'rot': -15},
+    {'asset': 'as_auto', 'atM': END - 112, 'side': 'left', 'lateralM': 5.6, 'facing': 'along'},
+    {'asset': 'as_auto', 'atM': END - 104, 'side': 'right', 'lateralM': 5.6, 'facing': 'along'},
+    {'asset': 'as_auto', 'atM': END - 160, 'side': 'left', 'lateralM': 5.7, 'facing': 'along'},
+    # the race: the podium, the TV scaffold at the line, the team cars past it
+    {'asset': 'as_podio', 'atM': FINISH - 14, 'side': 'right', 'lateralM': 8.8, 'clearM': 5},
+    {'asset': 'as_andamio', 'atM': FINISH - 6, 'side': 'left', 'lateralM': 8.6, 'clearM': 4},
+    {'asset': 'as_carro', 'atM': FINISH - 30, 'side': 'right', 'lateralM': 5.8, 'facing': 'along', 'clearM': 4},
+    {'asset': 'as_carro', 'atM': FINISH - 38, 'side': 'right', 'lateralM': 5.8, 'facing': 'along', 'clearM': 4},
+    # the start: María Mulata (1997, black steel, 5 m) on the Portada al Mar roundabout behind the start line (the city's
+    # survey point 76001014 on the roundabout, the monument 10 m off it)
+    {'asset': 'as_mulata', 'lat': 3.453760, 'lon': -76.549976, 'rot': 70},
     # Virgins' grottoes at the bends (the barrios' and the veredas')
     {'asset': 'as_gruta', 'atM': HAIRPIN + 40, 'side': 'left', 'lateralM': 6.2, 'clearM': 2},
     {'asset': 'as_gruta', 'atM': 7848, 'side': 'right', 'lateralM': 6.4, 'clearM': 2},
@@ -227,11 +255,15 @@ S['farCity'] = {   # [ascenso polish, 12 Dec] owner: build the far view of Cali 
     'landmarks': [{'kind': 'cristo', 'lat': 3.4363944, 'lon': -76.5651167, 'heightM': 26},
                   {'kind': 'cruces', 'lat': 3.467405, 'lon': -76.544266, 'heightM': 26}],
 }
+S['finishView'] = {   # [km18 realism, 13 Dec] the roll-out past the line: across to the left, turned toward the view, stopped at the
+    # barriers under the footbridge; the camera swings to the most open bearing on the left (world.js _finishView)
+    'coastM': 50, 'lane': -0.28, 'turnDeg': 70, 'side': 'left', 'swingS': 3.5, 'liftM': 2.4, 'summaryDelayS': 6.5}
+S['roadStub'] = {'lengthM': 90}   # [km18 realism] the road on past the footbridge toward Dagua
 S['coastRocks'] = False   # [ascenso polish] no shoreline rocks: Cali is 100 km from the sea
 
 # ---- boards: Colombia's green INVÍAS signs
 S['boards'] = [
-    {'atM': 70, 'kind': 'info', 'style': 'co', 'title': 'Clásica Farallones', 'lines': ['Etapa reina · Ascenso a KM 18', '16,8 km · 945 m de desnivel'], 'side': 'right'},
+    {'atM': 70, 'kind': 'info', 'style': 'co', 'title': 'Clásica Farallones', 'lines': ['Etapa reina · Subida al KM 18', '16,8 km · 945 m de desnivel'], 'side': 'right'},
     {'atM': 880, 'kind': 'town', 'style': 'co', 'title': 'Terrón Colorado'},
     {'atM': 3700, 'kind': 'town', 'style': 'co', 'title': 'Vista Hermosa'},
     {'atM': 5150, 'kind': 'town', 'style': 'co', 'title': 'Patio Bonito'},
@@ -239,7 +271,13 @@ S['boards'] = [
     {'atM': 10150, 'kind': 'town', 'style': 'co', 'title': 'El Saladito', 'lines': ['Corregimiento'], 'side': 'right'},
     {'atM': 12700, 'kind': 'town', 'style': 'co', 'title': 'La Elvira', 'lines': ['Corregimiento']},
     {'atM': 16420, 'kind': 'town', 'style': 'co', 'title': 'Kilómetro 18'},
-    {'atM': FINISH + 15, 'kind': 'col', 'style': 'co', 'title': 'Alto de KM 18', 'alt': 1989, 'side': 'right'},
+    {'atM': FINISH - 25, 'kind': 'col', 'style': 'co', 'title': 'Alto de KM 18', 'alt': 1989, 'side': 'left'},
+    # [km18 realism] the summit's signs in the owner's photo, the national road's shields, curve warnings before the sharp bends
+    {'atM': END - 40, 'kind': 'warn', 'symbol': 'descent', 'side': 'right'},
+    {'atM': END - 16, 'kind': 'limit', 'number': 20, 'side': 'right', 'lateralM': 5.2},
+    *[{'atM': m, 'kind': 'ruta', 'number': 19, 'side': 'right'} for m in (600, 6400, 12100)],
+    *[{'atM': b - 90, 'kind': 'warn', 'symbol': 'curveR' if d > 0 else 'curveL', 'side': 'right'} for b, d in
+      ((2372, -50), (2922, 79), (3370, -55), (6332, 65), (6612, 47), (7582, -67), (7802, -61), (8172, -56), (8582, 52), (9041, -48), (10231, -47))],
 ]
 
 # ---- race day: the invented Clásica Farallones (user, 12 Dec: an invented Colombian race, Vuelta and Clásico RCN style)
@@ -270,7 +308,7 @@ S['raceDay'] = {
     'spray': True, 'paintSeed': 18,
     # [ascenso polish, 12 Dec] legible from the saddle: white and yellow cans (one red), heavy letters, little overspray, the
     # symbols that read (hearts, a star, a bike, dots — no arrows or chevrons, which read as blobs)
-    'paintInks': ['#f4f2ea', '#f4f2ea', '#f2c418', '#f4f2ea', '#f2c418', '#e23a32'], 'paintLogos': ['heart', 'star', 'bike', 'hearts'], 'paintClean': True,
+    'paintInks': ['#f4f2ea', '#f4f2ea', '#f2c418', '#f4f2ea', '#f2c418'],   # ([km18 realism] no red: it smeared into blobs at a rider's angle) 'paintLogos': ['heart', 'star', 'bike', 'hearts'], 'paintClean': True,
     # the 'orange' share: the national team's yellow shirts and a club kit or two
     'fanShirts': ['#f6c800', '#ffd21a', '#e9b800', '#1d3f9a'],
     # written by the fans (user, 12 Dec: Spanish, invented names and slang only — no real riders)
@@ -291,7 +329,7 @@ S['life'] = {
 }
 S['suite'] = {
     'kit': 'common', 'note': 'km18, 12 Dec: the common scenery suite, the Valle del Cauca\'s grown trees and forms (upstate-trees.js andes)',
-    'trees': {'saman0': 'saman', 'guamo0': 'guamo', 'guamo1': 'guamo', 'roble0': 'roble', 'roble1': 'roble', 'encenillo0': 'encenillo', 'encenillo1': 'encenillo',
+    'trees': {'saman0': 'saman', 'guamo0': 'guamo', 'guamo1': 'guamo', 'mango0': 'mango', 'guayabo0': 'guayabo', 'roble0': 'roble', 'roble1': 'roble', 'encenillo0': 'encenillo', 'encenillo1': 'encenillo',
               'eucalipto0': 'eucalipto', 'guayacan0': 'guayacan', 'gualanday0': 'gualanday', 'palma0': 'palm', 'palma1': 'palm', 'sarro0': 'treefern', 'sarro1': 'treefern',
               'guadua0': 'guadua', 'guadua1': 'guadua', 'platano0': 'platano', 'platano1': 'platano', 'yarumo0': 'yarumo', 'yarumo1': 'yarumo'},
     'clouds': 0.4,

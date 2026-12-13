@@ -79,10 +79,14 @@ export function placeAlongRoute(list, route, index, toLocal = null, sidewalkM = 
     }
     if (p.atM == null) return p;
     const sg = p.side === 'left' ? -1 : 1, lat = sg * (p.lateralM ?? 12);
-    const { position: q, right } = roadFrame(route, index, p.atM, lat);
+    // ([km18 realism, 13 Dec] past the route's end (a finish backstop a metre beyond where the ride stops): straight on along
+    //  the last heading)
+    const endS = (route.turnS || route.total) - .5, over = Math.max(0, p.atM - endS);
+    const fr = roadFrame(route, index, Math.min(p.atM, endS), lat), right = fr.right;
+    const q = over ? { x: fr.position.x + right.z * over, y: fr.position.y, z: fr.position.z - right.x * over } : fr.position;
     // facing the road: from the model toward the road's centre line (−right × side); "along": its front up the road
     const fx = p.facing === 'along' ? right.z : -right.x * sg, fz = p.facing === 'along' ? -right.x : -right.z * sg;   // (forward = (right.z, −right.x))
-    return { asset: p.asset, x: q.x + (p.alongM ? right.z * p.alongM : 0), z: q.z + (p.alongM ? -right.x * p.alongM : 0), rot: faceYaw(fx, fz) + (p.rot || 0), scale: p.scale, y: p.y, clearM: p.clearM, ...(p.unlessBuilt ? { unlessBuilt: p.unlessBuilt } : {}) };
+    return { asset: p.asset, x: q.x + (p.alongM ? right.z * p.alongM : 0), z: q.z + (p.alongM ? -right.x * p.alongM : 0), rot: faceYaw(fx, fz) + (p.rot || 0), scale: p.scale, y: p.y, clearM: p.clearM, ...(p.unlessBuilt ? { unlessBuilt: p.unlessBuilt } : {}), ...(p.overRoad ? { overRoad: true } : {}) };
   });
 }
 

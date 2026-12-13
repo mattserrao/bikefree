@@ -28,6 +28,7 @@ ${HASH_GLSL}
   float wFbm(vec2 p) { return vn2(p) * .5 + vn2(p * 2.03 + 7.) * .27 + vn2(p * 4.1 - 3.) * .15 + vn2(p * 8.3 + 1.) * .08; }
 `;
 
+const MIST = new THREE.Color('#dfe3e2');   // [km18 realism]
 const SMOKE = new THREE.Color('#b7987a');
 
 export class Weather {
@@ -293,6 +294,13 @@ export class Weather {
         su.topColor.value.copy(sb.top).lerp(fog.color, inside * .7);
         su.horizonColor.value.copy(sb.horizon).lerp(fog.color, inside * .92);
         su.sunColor.value.copy(sb.sun).lerp(fog.color, inside * .6);
+      }
+      // ([km18 realism, 13 Dec] mist: { fromM, toM, amount } — thin cloud-forest mist over that stretch of road: the near air
+      //  greys a little and the far edge comes in by up to a third — the views stay open; owner: "clear top, light mist")
+      const M = this.options.mist, rs = this.world.s;
+      if (M && rs != null && !this.world.path) {
+        const k = Math.min(1, Math.max(0, (rs - M.fromM) / 300)) * Math.min(1, Math.max(0, ((M.toM ?? Infinity) - rs) / 150)) * (M.amount ?? .5);
+        if (k > 0) { fog.near += (25 - fog.near) * k * .6; fog.far += (base.far * .6 - fog.far) * k; fog.color.lerp(MIST, k * .45); }
       }
       if (s.smoke > .001) {
         // smoke: the near ridges go brown-grey, the far ones disappear

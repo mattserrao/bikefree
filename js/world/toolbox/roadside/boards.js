@@ -12,11 +12,41 @@ import * as THREE from '../../../../vendor/three.js';
 import { roadFrame } from './details.js';
 
 const SW = 256, SH = 128, COLS = 8;
-const SIZE = { bend: [1.05, .66, 1.75], town: [1.4, .6, 1.5], townEnd: [1.4, .6, 1.5], col: [1.6, .8, 1.8], info: [1.4, .7, 1.6] };   // width, height, height of the board's foot
+const SIZE = { warn: [.8, .8, 1.55], limit: [.62, .62, 1.75], ruta: [.5, .56, 1.7], bend: [1.05, .66, 1.75], town: [1.4, .6, 1.5], townEnd: [1.4, .6, 1.5], col: [1.6, .8, 1.8], info: [1.4, .7, 1.6] };   // width, height, height of the board's foot
 
 function drawBoard(ctx, x, y, b) {
   const W = SW, H = SH, k = b.kind;
   ctx.save(); ctx.translate(x, y);
+  // [km18 realism, 13 Dec] shaped signs (cut out on the board's alpha): "warn" a yellow diamond (Colombia's SP signs;
+  // b.symbol 'descent' — the truck on a steep slope — or 'curveL' / 'curveR'), "limit" a round speed limit (b.number), "ruta" the
+  // national road's shield (b.number). Drawn in a square at the cell's left; the board quad takes that square only.
+  if (k === 'warn' || k === 'limit' || k === 'ruta') {
+    const S = H, c = S / 2;
+    if (k === 'warn') {
+      ctx.fillStyle = '#16161a'; ctx.beginPath(); ctx.moveTo(c, 2); ctx.lineTo(S - 2, c); ctx.lineTo(c, S - 2); ctx.lineTo(2, c); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#f2c418'; ctx.beginPath(); ctx.moveTo(c, 9); ctx.lineTo(S - 9, c); ctx.lineTo(c, S - 9); ctx.lineTo(9, c); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#16161a';
+      if (b.symbol === 'descent') {
+        ctx.beginPath(); ctx.moveTo(30, 82); ctx.lineTo(98, 82); ctx.lineTo(98, 58); ctx.closePath(); ctx.fill();   // the slope
+        ctx.save(); ctx.translate(58, 62); ctx.rotate(-.33); ctx.fillRect(-16, -14, 26, 13); ctx.fillRect(12, -10, 10, 9);   // the truck
+        ctx.beginPath(); ctx.arc(-9, 1, 4, 0, 7); ctx.arc(14, 1, 4, 0, 7); ctx.fill(); ctx.restore();
+        ctx.font = 'bold 15px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(b.label || '', 70, 100);
+      } else {
+        const d = b.symbol === 'curveL' ? -1 : 1;
+        ctx.lineWidth = 10; ctx.strokeStyle = '#16161a'; ctx.beginPath(); ctx.moveTo(c, 96); ctx.lineTo(c, 66); ctx.quadraticCurveTo(c, 44, c + d * 20, 36); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(c + d * 30, 30); ctx.lineTo(c + d * 12, 26); ctx.lineTo(c + d * 20, 46); ctx.closePath(); ctx.fill();
+      }
+    } else if (k === 'limit') {
+      ctx.fillStyle = '#f7f6f1'; ctx.beginPath(); ctx.arc(c, c, c - 2, 0, 7); ctx.fill();
+      ctx.lineWidth = 12; ctx.strokeStyle = '#d02a24'; ctx.beginPath(); ctx.arc(c, c, c - 9, 0, 7); ctx.stroke();
+      ctx.fillStyle = '#16161a'; ctx.textAlign = 'center'; ctx.font = 'bold 48px sans-serif'; ctx.fillText(String(b.number ?? ''), c, c + 2);
+    } else {
+      ctx.fillStyle = '#f7f6f1'; ctx.beginPath(); ctx.moveTo(10, 8); ctx.lineTo(S - 10, 8); ctx.lineTo(S - 10, 70); ctx.quadraticCurveTo(S - 14, 108, c, S - 4); ctx.quadraticCurveTo(14, 108, 10, 70); ctx.closePath(); ctx.fill();
+      ctx.lineWidth = 5; ctx.strokeStyle = '#16161a'; ctx.stroke();
+      ctx.fillStyle = '#16161a'; ctx.textAlign = 'center'; ctx.font = 'bold 42px sans-serif'; ctx.fillText(String(b.number ?? ''), c, 60);
+    }
+    ctx.restore(); return;
+  }
   ctx.fillStyle = '#f7f6f1'; ctx.fillRect(0, 0, W, H);
   ctx.textBaseline = 'middle';
   if (k === 'bend') {
@@ -82,7 +112,8 @@ export class Boards {
       const fx = -f.x, fz = -f.z, L = Math.hypot(fx, fz) || 1, nx = fx / L, nz = fz / L, rx = -nz, rz = nx;
       const y0 = p.y + foot, y1 = y0 + h;
       const c = [[-w / 2, y0], [w / 2, y0], [w / 2, y1], [-w / 2, y1]].map(([a, y]) => [p.x + rx * a, y, p.z + rz * a]);
-      const u0 = cx / canvas.width, u1 = (cx + SW) / canvas.width, v1 = 1 - cy / H, v0 = 1 - (cy + SH) / H;
+      const shaped = b.kind === 'warn' || b.kind === 'limit' || b.kind === 'ruta';   // (their square, the cell's left half)
+      const u0 = cx / canvas.width, u1 = (cx + (shaped ? SH : SW)) / canvas.width, v1 = 1 - cy / H, v0 = 1 - (cy + SH) / H;
       const base = pos.length / 3;
       for (const [v, t] of [[c[0], [u0, v0]], [c[1], [u1, v0]], [c[2], [u1, v1]], [c[3], [u0, v1]]]) { pos.push(...v); uv.push(...t); nor.push(nx, 0, nz); }
       idx.push(base, base + 1, base + 2, base, base + 2, base + 3);
@@ -101,7 +132,7 @@ export class Boards {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
     g.setIndex(idx); g.computeBoundingSphere();
-    this.mesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: tex, roughness: .6 }));
+    this.mesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: tex, roughness: .6, alphaTest: .5 }));   // ([km18 realism] the shaped signs cut out)
     this.mesh.name = `Road boards (${list.length})`; this.mesh.castShadow = true; this.mesh.receiveShadow = true; this.mesh.userData.sign = true;
     const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.Float32BufferAttribute(post, 3)); pg.setIndex(postIdx); pg.computeVertexNormals();
     this.posts = new THREE.Mesh(pg, new THREE.MeshStandardMaterial({ color: '#9aa0a5', roughness: .5, metalness: .4, side: THREE.DoubleSide }));

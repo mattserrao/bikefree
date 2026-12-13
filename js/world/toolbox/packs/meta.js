@@ -93,8 +93,8 @@ export const PACK_META = {
     name: 'Andean slopes of the Valle del Cauca',
     region: 'Western Cordillera above Cali, Colombia',
     firstUsedBy: 'km18',
-    description: 'The dry west hills (guinea-grass pasture, guamo and samán, guadua in the gullies), the cloud forest from ~1,700 m (roble andino, encenillo, yarumo, tree ferns, eucalyptus and pine plantations) and the town and finca edge (royal palms, plantain, guayacán and gualanday in flower); heliconia, bracken, elephant ear, fique and coffee in the understory; andesite boulders; a Virgin\'s grotto, living-post fences and black water tanks by the road. The trees are stand-ins for the grown species of upstate-trees.js ({ andes: true }), swapped in by a scene\'s suite.trees.',
-    variants: { saman: 1, guamo: 2, roble: 2, encenillo: 2, eucalipto: 1, guayacan: 1, gualanday: 1, palma: 2, sarro: 2, guadua: 2, platano: 2, yarumo: 2, pino: 2 },
+    description: 'The dry west hills (guinea-grass pasture, guamo and samán, guadua in the gullies), the cloud forest from ~1,700 m (roble andino, encenillo, yarumo, tree ferns, eucalyptus plantations) and the town and finca edge (royal palms, plantain, guayacán and gualanday in flower); heliconia, bracken, elephant ear, fique and coffee in the understory; andesite boulders; a Virgin\'s grotto, living-post fences and black water tanks by the road. The trees are stand-ins for the grown species of upstate-trees.js ({ andes: true }), swapped in by a scene\'s suite.trees.',
+    variants: { saman: 1, guamo: 2, mango: 1, guayabo: 1, roble: 2, encenillo: 2, eucalipto: 1, guayacan: 1, gualanday: 1, palma: 2, sarro: 2, guadua: 2, platano: 2, yarumo: 2 },   // ([km18 realism] no pines)
     flowerZones: {
       valley: ['botoncillo', 'lirio', 'margarita', 'botoncillo'],
       subalpine: ['besito', 'lirio', 'margarita', 'besito'],
@@ -102,15 +102,15 @@ export const PACK_META = {
       east: ['botoncillo', 'margarita', 'lirio'],
       creek: ['besito', 'besito', 'lirio'],
     },
-    groundcover: ['guinea', 'guineaseca', 'pastocorto', 'helecho', 'lirio', 'besito', 'margarita', 'botoncillo'],
+    groundcover: ['guinea', 'guineaseca', 'pastocorto', 'helecho', 'lirio', 'besito', 'margarita', 'botoncillo', 'bromelia', 'musgo'],
     models: {
-      trees: lods(['saman0', 'guamo0', 'guamo1', 'roble0', 'roble1', 'encenillo0', 'encenillo1', 'eucalipto0', 'guayacan0', 'gualanday0',
-        'palma0', 'palma1', 'sarro0', 'sarro1', 'guadua0', 'guadua1', 'platano0', 'platano1', 'yarumo0', 'yarumo1', 'pino0', 'pino1']),
+      trees: lods(['saman0', 'guamo0', 'guamo1', 'mango0', 'guayabo0', 'roble0', 'roble1', 'encenillo0', 'encenillo1', 'eucalipto0', 'guayacan0', 'gualanday0',
+        'palma0', 'palma1', 'sarro0', 'sarro1', 'guadua0', 'guadua1', 'platano0', 'platano1', 'yarumo0', 'yarumo1']),
       shrubs: ['heliconia', 'bore', 'fique', 'cafeto'],
       grasses: ['guinea', 'guineaseca', 'pastocorto', 'helecho'],
       flowers: ['lirio', 'besito', 'margarita', 'botoncillo'],
       rocks: ['andesita0', 'andesita1'],
-      floor: ['tronco0', 'tronco1', 'tocon', 'rama'],
+      floor: ['tronco0', 'tronco1', 'tocon', 'rama', 'bromelia', 'musgo'],   // ([km18 realism] bromeliads and moss)
       roadside: ['gruta0', 'cerca0', 'tanque0', 'pole0', 'guardrail0'],
     },
     options: { decorate: 'near trees get the bark/foliage surface shader' },
