@@ -322,9 +322,9 @@ export const STYLE_PRESETS = {
     walls: { render: .55, rough: .2, brick: .25 }, plinth: .6, gable: {}, barn: { render: .6, brick: .4 },   // ([ascenso polish] whitewashed gables, not dark boards)
     roofs: { canal: .55, corrugated: .45 }, forms: { hip: .45, gable: .45, halfHip: .1 }, pitch: 26, pitchJitter: 4, eaveM: 1.05, rakeM: .7,
     roofColors: { canal: ['#a85a40', '#b0664a', '#9a503a', '#b97a5c'], corrugated: ['#7a6250', '#8a8d8f', '#5a6b5a'] },
-    windows: 'farm', shutters: .2, surrounds: .15, lintels: 0, quoins: 0, flowerBoxes: .6, genoise: 0,
-    balconies: .15, galleries: .55, dormers: 0, chimneys: 0, solar: .03, leanTo: .3, garage: .15, porch: .35, frontPorch: .75, stair: .05, woodpile: .25,
-    sundial: 0, shops: .2, ivy: .3, age: [.25, .9], upkeep: [.5, 1], stone: '#9c968a',
+    windows: 'farm', shutters: .2, surrounds: .15, lintels: 0, quoins: 0, flowerBoxes: .08, genoise: 0,
+    balconies: .15, galleries: .12, dormers: 0, chimneys: 0, solar: .03, leanTo: .3, garage: .15, porch: .35, frontPorch: .85, stair: .05, woodpile: .25,
+    sundial: 0, shops: .2, ivy: .1, age: [.25, .9], upkeep: [.5, 1], stone: '#9c968a',
     roofTanks: .15, rebar: 0, unfinished: 0, signLocale: 'es',
     dressing: { steps: .9, shrubs: .7, bins: .2, bench: .45, pots: .8, garden: .55, fence: .45, laundry: .2, dish: .2, hay: 0, bikes: .1, trough: 0 },
   },

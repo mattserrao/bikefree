@@ -86,7 +86,7 @@ export function placeAlongRoute(list, route, index, toLocal = null, sidewalkM = 
     const q = over ? { x: fr.position.x + right.z * over, y: fr.position.y, z: fr.position.z - right.x * over } : fr.position;
     // facing the road: from the model toward the road's centre line (−right × side); "along": its front up the road
     const fx = p.facing === 'along' ? right.z : -right.x * sg, fz = p.facing === 'along' ? -right.x : -right.z * sg;   // (forward = (right.z, −right.x))
-    return { asset: p.asset, x: q.x + (p.alongM ? right.z * p.alongM : 0), z: q.z + (p.alongM ? -right.x * p.alongM : 0), rot: faceYaw(fx, fz) + (p.rot || 0), scale: p.scale, y: p.y, clearM: p.clearM, ...(p.unlessBuilt ? { unlessBuilt: p.unlessBuilt } : {}) };
+    return { asset: p.asset, x: q.x + (p.alongM ? right.z * p.alongM : 0), z: q.z + (p.alongM ? -right.x * p.alongM : 0), rot: faceYaw(fx, fz) + (p.rot || 0), scale: p.scale, y: p.y, clearM: p.clearM, ...(p.unlessBuilt ? { unlessBuilt: p.unlessBuilt } : {}), ...(p.overRoad ? { overRoad: true } : {}) };
   });
 }
 

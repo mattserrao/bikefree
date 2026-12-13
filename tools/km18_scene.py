@@ -13,9 +13,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PATH = os.path.join(ROOT, 'routes', 'scenes', 'km18.json')
 old = json.load(open(PATH))
 
-END = 16825          # the route's length (routes/parks/km18.gpx)
+END = 16830          # the stage's end (the route's turn, routes/parks/km18.gpx)
 FINISH = 16770       # the line, at the top ([km18 realism] 55 m before the ride stops under the footbridge: the roll-out)
-BRIDGE = END + 0.4   # the KM 18 footbridge (owner's photo; the satellite puts it at the route's end)
+BRIDGE = END + 3.5   # the KM 18 footbridge (owner's photo; the satellite puts it at the route's end): the ride stops 2.5 m short of its barriers
 # landmarks (metres along the route; GPX and OSM, 12 Dec 2026)
 CHURCH = 3357        # Iglesia San Ignacio de Loyola (the hairpin below it at 2929)
 HAIRPIN = 2929
@@ -203,16 +203,16 @@ S['place'] = [
     # [km18 realism, 13 Dec] the summit as in the owner's photo and the satellite view: the yellow footbridge over the road,
     # the finish barriers set across the road under it (the backstop), restaurant sheds with zinc roofs hard against the road
     # on both sides, cars and motos on the shoulders, the postres tent by the stairs, a merengón stall, the yellow hump
-    {'asset': 'as_puente', 'atM': BRIDGE, 'side': 'right', 'lateralM': 0, 'facing': 'along', 'clearM': 11},
-    *[{'asset': 'as_valla', 'atM': END + 1.4, 'side': sd, 'lateralM': l, 'facing': 'along'} for sd in ('left', 'right') for l in (1.25, 3.75)],
+    {'asset': 'as_puente', 'atM': BRIDGE, 'side': 'right', 'lateralM': 0, 'facing': 'along', 'clearM': 11, 'overRoad': True},
+    *[{'asset': 'as_valla', 'atM': BRIDGE + .2, 'side': sd, 'lateralM': l, 'facing': 'along', 'overRoad': True} for sd in ('left', 'right') for l in (1.25, 3.75)],
     {'asset': 'as_galpon', 'atM': END - 125, 'side': 'right', 'lateralM': 11.5, 'clearM': 9},
     {'asset': 'as_galpon', 'atM': END - 72, 'side': 'right', 'lateralM': 11.5, 'clearM': 9},
     {'asset': 'as_galpon', 'atM': END - 140, 'side': 'left', 'lateralM': 11.5, 'clearM': 9},
     {'asset': 'as_galpon', 'atM': END - 88, 'side': 'left', 'lateralM': 11.5, 'clearM': 9},
     {'asset': 'as_galpon', 'atM': END - 30, 'side': 'left', 'lateralM': 12, 'clearM': 9},
-    {'asset': 'as_toldo', 'atM': END - 8, 'side': 'right', 'lateralM': 7.9},
+    {'asset': 'as_toldo', 'atM': END - 5, 'side': 'right', 'lateralM': 7.9},
     {'asset': 'as_kiosko', 'atM': END - 42, 'side': 'right', 'lateralM': 6.8, 'clearM': 3},
-    {'asset': 'as_resalto', 'atM': END - 26, 'side': 'right', 'lateralM': 1.75, 'facing': 'along'},
+    {'asset': 'as_resalto', 'atM': END - 26, 'side': 'right', 'lateralM': 1.75, 'facing': 'along', 'overRoad': True},
     {'asset': 'as_moto', 'atM': END - 13, 'side': 'right', 'lateralM': 6.1, 'facing': 'along', 'rot': 20},
     {'asset': 'as_moto', 'atM': END - 15, 'side': 'right', 'lateralM': 6.3, 'facing': 'along', 'rot': 25},
     {'asset': 'as_moto', 'atM': END - 58, 'side': 'left', 'lateralM': 6.2, 'facing': 'along', 'rot': -15},
@@ -257,7 +257,8 @@ S['farCity'] = {   # [ascenso polish, 12 Dec] owner: build the far view of Cali 
 }
 S['finishView'] = {   # [km18 realism, 13 Dec] the roll-out past the line: across to the left, turned toward the view, stopped at the
     # barriers under the footbridge; the camera swings to the most open bearing on the left (world.js _finishView)
-    'coastM': 50, 'lane': -0.28, 'turnDeg': 40, 'side': 'left', 'swingS': 3.5, 'summaryDelayS': 6.5}
+    'coastM': 50, 'lane': -0.28, 'turnDeg': 70, 'side': 'left', 'swingS': 3.5, 'liftM': 2.4, 'summaryDelayS': 6.5}
+S['roadStub'] = {'lengthM': 90}   # [km18 realism] the road on past the footbridge toward Dagua
 S['coastRocks'] = False   # [ascenso polish] no shoreline rocks: Cali is 100 km from the sea
 
 # ---- boards: Colombia's green INVÍAS signs

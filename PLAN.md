@@ -2991,3 +2991,24 @@ User: "Merge the open PR first, then work on a new test branch. List the action 
 - [x] (owner, 13 Dec) No building in the street: every footprint's edges, sampled each metre and measured to the centre line between route samples, kept off the carriageway (sidewalk overlap allowed); placed kit models checked the same way by their boxes. 0 of 10,121 left in the street (route-place.js `streetDist`, `inStreet`)
 - [x] (owner) Spectators lit up as you rode toward them: the impostor cards were lit as the ground (normal up) — pale in a low sun beside the shaded 3D figures. Now lit with a normal turned to the viewer and tipped up (shared: every race crowd)
 - [x] (owner) Road paint fading too close: the Colombian lines are antialiased across their width, not along the road, so they reach far ahead; the spray paint keeps its coverage with distance (mip-level alpha boost and sharpening)
+
+### v0.25.3 — KM18 true-to-life pass — branch `km18-realism` *(user, 13 Dec 2026: review PR #161 for real-life accuracy; plan `claude/km18-realism-plan-2026-12-13.md`; "Proceed.")*
+**Decisions:** rename back to KM18; no pines (eucalyptus stays); clear top with light mist; free-turning camera at the finish only; the summit from the owner's ground photo of the footbridge and a satellite view.
+- [x] Rename to KM18 (catalog, scene, segment map, achievements)
+- [x] No pines (pack, bands, crowns); bromeliads and moss on the cloud-forest floor and cuts; the leftover lupine swapped
+- [x] Low-polygon yard plants: tropical clumps (croton, hibiscus, bougainvillea) for the kit's yard shrubs (`shrubForm: 'tropical'`); leafy shoots on the living-fence stakes and in the restaurant's tins (Blender)
+- [x] Yard trees: mango and guayabo in the town mix
+- [x] Barrio: bare brick and grey block the majority, zinc roofs, more unfinished floors; fincas one or two storeys, corredores, zinc or clay tile (no tall white blocks)
+- [x] Sidewalks only in the barrios, El Saladito and the summit (`andenes.zones`)
+- [x] W-beam profile (corrugated section), curve chevrons on the sharp bends (`mountainRoad.chevrons`)
+- [x] Road surface by stretch: already as asked (fresh to the church, older above)
+- [x] María Mulata on the Portada al Mar roundabout (the city's survey point 76001014), behind the start
+- [x] Signs: steep-descent warning and 20 km/h limit at the summit, Ruta 19 shields, curve warnings before 11 bends (boards `warn`, `limit`, `ruta`)
+- [x] Curved-arm street lamps on the concrete poles
+- [x] Sun: checked — the morning sun (az 105°) is ahead on the ESE stretches, behind on the westward ones; no change
+- [x] The yellow footbridge (Blender: truss, lattice sides, stair tower, banner, graffiti) over the road at the stage's end; finish barriers across the road under it; zinc-roofed restaurant sheds, cars, motos, the postres tent, a merengón stall, the yellow hump
+- [x] The line 55 m before the bridge (FINISH 16,770 m; segments rebuilt); podium, TV scaffold, team cars moved to it
+- [x] Roll-out: the last 50 m ease to the left lane, the bike turns 40° toward the view and stops at the barriers; the camera's heading is set apart from the bike's and swings over 3.5 s to the most open bearing on the left (`finishView`, world.js); the summary waits 6.5 s
+- [x] Light mist in the forest over the last 2 km (`weather.mist`)
+- [ ] People on the footbridge deck and its stairs: not done (the crowd kit stands on the ground and sidewalks only)
+- [ ] Epiphytes on trunks: bromeliads on the ground and banks only (the tree engine has no trunk decorations)

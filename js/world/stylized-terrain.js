@@ -170,6 +170,22 @@ export class StylizedTerrain {
       this.footprintPlan.buildings = this.footprintPlan.buildings.filter((b) => !cut.some((q) => Math.hypot(b.x - q.x, b.z - q.z) < q.clearM + b.r * .5));
       for (const q of this._routePlace) this.footprintPlan.clearings.push({ x: q.x, z: q.z, r: q.clearM || 4 });
     }
+    // [km18 realism, 13 Dec] roadStub: { lengthM } — the real road goes on past a one-way stage's end (KM 18's road on to Dagua):
+    // a stretch of the same road straight on along the last heading, its corridor cleared of map buildings and planting
+    this._stub = null;
+    const stub = this.config.roadStub, endS = this.route.turnS;
+    if (stub && endS) {
+      const L = stub.lengthM ?? 80, f0 = roadFrame(this.route, routeIndex, endS - .5), f1 = roadFrame(this.route, routeIndex, endS - 12);
+      const dx = f0.position.x - f1.position.x, dz = f0.position.z - f1.position.z, dl = Math.hypot(dx, dz) || 1;
+      const g = (f0.position.y - f1.position.y) / dl;
+      this._stub = { x: f0.position.x, z: f0.position.z, y: f0.position.y + (stub.liftM ?? .14), fx: dx / dl, fz: dz / dl, g, L };   // (liftM: the drawn road's own lift over its centre line)
+      const pts = []; for (let d = 0; d <= L; d += 6) pts.push({ x: this._stub.x + this._stub.fx * d, z: this._stub.z + this._stub.fz * d });
+      if (this.footprintPlan) {
+        this.footprintPlan.buildings = this.footprintPlan.buildings.filter((b) => !pts.some((p) => Math.hypot(b.x - p.x, b.z - p.z) < 6 + b.r * .6));
+        for (const p of pts) this.footprintPlan.clearings.push({ x: p.x, z: p.z, r: 7 });
+      }
+    }
+    if (this._stub) this._buildStub();
     if (this.footprintPlan) {
       const yards = makeClearings(this.footprintPlan.clearings);
       const prev = this.landscape.canPlant;
@@ -284,7 +300,7 @@ export class StylizedTerrain {
         const ox = q.x + cx * Math.cos(a) + cz * Math.sin(a), oz = q.z - cx * Math.sin(a) + cz * Math.cos(a);
         return !inStreet(this.index, boxPts(ox, oz, q.rot || 0, bb.max.x - bb.min.x, bb.max.z - bb.min.z, sc));
       };
-      const list = [...heroPlace, ...(this._routePlace || [])].filter(clearOfStreet);
+      const list = [...heroPlace, ...(this._routePlace || [])].filter((q) => q.overRoad || clearOfStreet(q));   // (overRoad: a footbridge, the finish barriers, a painted hump)
       this.placedOutOfStreet = heroPlace.length + (this._routePlace?.length || 0) - list.length;
       this.placed = placeKitAssets(this.routeKits, list, { heightAt: (x, z) => this.landscape.heightAt(x, z) });
       this.placed.group.name = 'Placed models (route kit)';
@@ -775,6 +791,30 @@ export class StylizedTerrain {
       mist.userData = mesh.userData; mist.visible = false;
       (this.mistMeshes ||= []).push(mist); this.group.add(mist);
     }
+  }
+
+  /** [km18 realism, 13 Dec] The road on past the stage's end (roadStub): 7 m of asphalt, a double yellow centre line, white
+   *  edges, on the last grade, never under the ground. One mesh. */
+  _buildStub() {
+    const S = this._stub, cv = document.createElement('canvas'); cv.width = 64; cv.height = 256;
+    const g = cv.getContext('2d'); g.fillStyle = '#505257'; g.fillRect(0, 0, 64, 256);
+    for (let i = 0; i < 900; i++) { const v = 70 + Math.random() * 25; g.fillStyle = `rgb(${v},${v},${v + 3})`; g.fillRect(Math.random() * 64, Math.random() * 256, 1, 1); }
+    g.fillStyle = '#d9b02a'; g.fillRect(30, 0, 1.2, 256); g.fillRect(33, 0, 1.2, 256);
+    g.fillStyle = '#d8d8d2'; g.fillRect(3, 0, 1.2, 256); g.fillRect(60, 0, 1.2, 256);
+    const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.wrapT = THREE.RepeatWrapping; tex.anisotropy = 8;
+    const pos = [], uv = [], idx = [], W = 3.5, rx = -S.fz, rz = S.fx;
+    for (let d = 0, k = 0; d <= S.L; d += 3, k++) {
+      const cx = S.x + S.fx * d, cz = S.z + S.fz * d, line = S.y + S.g * d;
+      for (const side of [-1, 1]) {
+        const x = cx + rx * W * side, z = cz + rz * W * side, y = Math.max(line, this.landscape.heightAt(x, z) + .04) + .02;
+        pos.push(x, y, z); uv.push(side < 0 ? 0 : 1, d / 14);
+      }
+      if (k) { const a = (k - 1) * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx); geo.computeVertexNormals();
+    const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: tex, roughness: .92, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1 }));
+    mesh.name = 'Road on past the end'; mesh.receiveShadow = true; this.group.add(mesh);
   }
 
   /** Morning mist on the lakes, a little at golden hour. */
