@@ -108,6 +108,9 @@ S['atmosphere'] = {'fogNearM': 1700, 'fogFarM': 24000, 'airDensity': 0.00034, 'a
 # (fully thick below 1,150 m, gone by 1,450 m, about km 7), with the city under a thinning sea of cloud behind
 S['weather'] = {'presets': ['clear', 'clouds', 'rain'], 'labels': {'clear': 'Morning fog, clearing', 'clouds': 'Clouds on the Farallones', 'rain': 'Afternoon rain'},
                 'bankBaseM': 900, 'bankTop': 550, 'bank': 1, 'bankIn': ['clear', 'clouds'], 'bankFadeM': 300, 'fogInM': 300,
+    # [km18 feel, 13 Dec] (owner: "foggier at the base, clear as you climb") thick to ~1,200 m (about km 3), not 1,150 m,
+    # the far edge in to 240 m there (it stopped at 450 m), still gone by 1,450 m (about km 7)
+    'bankFadeM': 250, 'fogInM': 240, 'fogMinM': 240,
     # [ascenso polish, 12 Dec] a visible morning: the sky greys inside the bank; above it the bank burns off over 500 m
     'bankSky': True, 'bankBurnM': 500,
     # [km18 realism] the cloud forest's thin mist over the last 2 km (owner: clear top, light mist)

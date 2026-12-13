@@ -286,7 +286,7 @@ export class Weather {
       const thick = Math.max(inside, s.rain * .55);
       fog.near = base.near + (8 - base.near) * thick;
       const close = inside > s.rain * .55 ? (this.options.fogInM || 650) : 2600 * (1 - s.rain * .4);
-      fog.far = base.far + (Math.max(450, close) - base.far) * Math.max(thick, s.overcast * .25);
+      fog.far = base.far + (Math.max(this.options.fogMinM ?? 450, close) - base.far) * Math.max(thick, s.overcast * .25);   // ([km18 feel, 13 Dec] fogMinM: a route's thicker bank)
       fog.color.copy(base.color).lerp(this.bankUniforms.bfShade.value, Math.max(inside * .85, s.overcast * .6));
       // ([ascenso polish, 12 Dec] bankSky: inside the bank the sky greys to the fog's colour, the sun a pale disc)
       const sb = this.world._skyBase, su = this.world.sky?.material?.uniforms;
