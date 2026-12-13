@@ -53,6 +53,7 @@ export function swatchCss(it) {
   if (it.slot === 'shorts' || it.slot === 'wheels' || it.slot === 'skin') return it.color;
   if (it.slot === 'frame') return `linear-gradient(135deg, ${it.a} 0 62%, ${it.b} 62% 74%, ${it.a} 74%)`;
   const a = it.a, p = it.p || it.b, q = it.q || it.b;
+  if (it.logo) return `url(models/logos/${it.logo}.png) center / 92% auto no-repeat, ${a}`;   // ([rider kit] a logo jersey)
   switch (it.pattern) {
     case 'bands3': return `linear-gradient(${a} 0 50%, ${p} 50% 75%, ${q} 75%)`;
     case 'hoops': return `repeating-linear-gradient(${a} 0 7px, ${p} 7px 14px)`;

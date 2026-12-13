@@ -117,7 +117,18 @@ export const RIDER_RIM = { value: new THREE.Color('#ffcf92') };
  *  (main) and B (accents), wheels — linear RGB. */
 function kitUniforms() {
   const c = () => ({ value: new THREE.Color(0, 0, 0) });
-  return { uKS: { value: new THREE.Vector4(0, 0, 0, 1) }, uJA: c(), uJB: c(), uJP: c(), uJQ: c(), uSh: c(), uFA: c(), uFB: c(), uWh: c(), uSk: { value: new THREE.Vector4(0, 0, 0, 0) } };
+  return { uKS: { value: new THREE.Vector4(0, 0, 0, 1) }, uJA: c(), uJB: c(), uJP: c(), uJQ: c(), uSh: c(), uFA: c(), uFB: c(), uWh: c(), uSk: { value: new THREE.Vector4(0, 0, 0, 0) },
+    uLogo: { value: BLANK_LOGO }, uLogoOn: { value: 0 } };   // ([rider kit, 13 Dec] a jersey's logo: chest and back decals)
+}
+const BLANK_LOGO = new THREE.DataTexture(new Uint8Array([0, 0, 0, 0]), 1, 1); BLANK_LOGO.needsUpdate = true;
+const LOGOS = {};
+/** [rider kit, 13 Dec] A jersey logo's texture (models/logos/<name>.png, 512 × 256, transparent round the mark), loaded once. */
+function logoTexture(name) {
+  return LOGOS[name] ||= new Promise((resolve, reject) => {
+    new THREE.TextureLoader().load(new URL(`../../models/logos/${name}.png`, import.meta.url).href, (t) => {
+      t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; LOADED.add(t); resolve(t);
+    }, undefined, () => { delete LOGOS[name]; reject(new Error(`logo ${name} failed to load`)); });
+  });
 }
 const PATTERNS = { plain: 0, bands3: 1, hoops: 2, polka: 3, sash: 4, panel: 5, rainbow: 6, fade: 7 };
 
@@ -159,6 +170,21 @@ function riderMaterial(map, kit = null) {
         // part (aPart: js/world/rider.js PART_IDS) — the shading inside each (folds, letters' edges) kept as a lightness ratio
         varying float vPart; varying vec3 vRest;
         uniform vec4 uKS; uniform vec3 uJA, uJB, uJP, uJQ, uSh, uFA, uFB, uWh; uniform vec4 uSk;
+        uniform sampler2D uLogo; uniform float uLogoOn;
+        // the jersey's logo ([rider kit, 13 Dec]): a decal on the back (large) and the chest (small), projected on the rest pose
+        // across the trunk's axis (from the pelvis up to the shoulders, three.js axes), reading the right way round from
+        // behind and from in front; 512 × 256, so each box is twice as wide as it is tall
+        vec4 bfLogo() {
+          vec3 A0 = vec3(0., .955, -.255), D = vec3(0., .640, .768), Nb = vec3(0., .768, -.640);
+          vec3 r = vRest - A0; float along = dot(r, D), side = dot(r - D * along, Nb);
+          vec2 uv; float W;
+          if (side > .02) { W = .3; uv = vec2(-vRest.x / W + .5, (along - .41) / (W * .5) + .5); }
+          else if (side < -.02) { W = .21; uv = vec2(vRest.x / W + .5, (along - .585) / (W * .5) + .5); }
+          else return vec4(0.);
+          if (uv.x < 0. || uv.x > 1. || uv.y < 0. || uv.y > 1.) return vec4(0.);
+          vec4 t = texture2D(uLogo, uv);
+          return vec4(t.rgb, t.a + 2.);   // (a ≥ 2: inside the box — the house print under it is cleared to the jersey's colour)
+        }
         float bfLum(vec3 l) { return dot(l, vec3(.2126, .7152, .0722)); }
         vec3 bfTo(vec3 lin, vec3 refLin, vec3 target) { return target * clamp(bfLum(lin) / max(bfLum(refLin), 1e-4), .55, 1.45); }
         vec3 bfPattern() {
@@ -192,6 +218,16 @@ function riderMaterial(map, kit = null) {
             o = mix(o, bfTo(lin, O, p == 4. ? bfPattern() : uJA), wO);
             o = mix(o, bfTo(lin, N, uJB), wN);
             if (p == 4.) o = mix(o, bfTo(lin, D, uSh), wD);
+            if (p == 4. && uLogoOn > .5) {
+              vec4 L = bfLogo();
+              if (L.a >= 2.) {
+                // in the logo's box: anything but skin becomes the plain jersey (no "BIKEFREE" under the logo), then the logo
+                float skin0 = smoothstep(.18, .24, ch) * (1. - smoothstep(.44, .5, ch)) * smoothstep(.42, .5, mx) * step(c.b, c.g) * step(c.g, c.r);
+                float keep = 1. - skin0;
+                o = mix(o, uJA, keep * (1. - wN));
+                o = mix(o, L.rgb, (L.a - 2.) * keep);
+              }
+            }
           } else if (p == 7. || p == 8.) {   // the legs: the shorts' legs and their grippers
             o = mix(o, bfTo(lin, D, uSh), wD);
             o = mix(o, bfTo(lin, O, uJA), wO);
@@ -226,7 +262,7 @@ function riderMaterial(map, kit = null) {
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(.6, .28, smoothstep(.1, .6, vShade.y));')   // ([vivid] the fabric satin, not matte: Zwift kit catches the light)
       .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n#ifdef USE_CLEARCOAT\nmaterial.clearcoat *= smoothstep(.55, .8, vShade.y);\n#endif');
   };
-  m.customProgramCacheKey = () => 'bf-rider-8';
+  m.customProgramCacheKey = () => 'bf-rider-9';
   return m;
 }
 
@@ -500,7 +536,7 @@ export async function loadRider(opts = {}) {
      */
     setKit(kit) {
       const U = mesh.material.userData.kitU, uk = mesh.material.userData.uKit.value;
-      if (!kit) { U.uKS.value.x = 0; return; }
+      if (!kit) { U.uKS.value.x = 0; U.uLogoOn.value = 0; return Promise.resolve(); }
       const tb = geometry.userData.partBox?.trunk;
       const h = tb ? tb.max[1] - tb.min[1] : 1;   // (the jersey's own height on the trunk: from 30 % up to 13 % under its top — the shorts below)
       U.uKS.value.set(1, PATTERNS[kit.jersey?.pattern] ?? 0, tb ? tb.min[1] + h * .3 : 0, tb ? tb.max[1] - h * .13 : 1);
@@ -508,6 +544,10 @@ export async function loadRider(opts = {}) {
       set(U.uJA, kit.jersey?.a, '#ff7a1a'); set(U.uJB, kit.jersey?.b, '#1f2a44'); set(U.uJP, kit.jersey?.p, '#ffffff'); set(U.uJQ, kit.jersey?.q, '#000000');
       set(U.uSh, kit.shorts, '#121418'); set(U.uFA, kit.frame?.a, '#1f2a44'); set(U.uFB, kit.frame?.b, '#ff7a1a'); set(U.uWh, kit.wheels, '#16171a');
       if (kit.skin) { const sc = new THREE.Color(kit.skin); U.uSk.value.set(sc.r, sc.g, sc.b, 1); } else U.uSk.value.w = 0;
+      const logo = kit.jersey?.logo;
+      U.uLogoOn.value = 0; U.uLogo.value = BLANK_LOGO; this._logo = logo || null;
+      // (returns when the logo is on: a still that renders once — tools/rider-preview.html — waits for it)
+      return logo ? logoTexture(logo).then((t) => { if (this._logo === logo) { U.uLogo.value = t; U.uLogoOn.value = 1; } }).catch(() => {}) : Promise.resolve();
       uk.z = 0;
     },
     get lean() { return mesh.rotation.z; },

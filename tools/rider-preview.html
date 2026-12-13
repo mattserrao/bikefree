@@ -76,7 +76,12 @@ let rider = null;
 async function useKit(kit) {
   riders[kit] ||= await loadRider(kit === 'pacer' ? { jersey: 'checker' } : {});
   // [rider kit / body, 13 Dec] &skin=<css> (with the house kit): a skin tone on the rider
-  if (q.get('skin') && kit !== 'pacer') riders[kit].setKit?.({ jersey: { a: '#ff7a1a', b: '#1f2a44', pattern: 'plain' }, skin: q.get('skin') });
+  if ((q.get('skin') || q.get('jersey')) && kit !== 'pacer') {   // (&jersey=<kit catalog id>, &skin=<css>)
+    const { resolveKit } = await import('../js/kit/catalog.js');
+    const k = resolveKit({ jersey: q.get('jersey') || 'jersey-bikefree' });
+    if (q.get('skin')) k.skin = q.get('skin');
+    await riders[kit].setKit?.(k);
+  }
   if (rider) scene.remove(rider.group);
   rider = riders[kit];
   rider.group.traverse((o) => { if (o.isMesh && !o.material.transparent) { o.castShadow = true; o.receiveShadow = true; } });
@@ -97,6 +102,8 @@ const CAMS = {
   body: () => [new THREE.Vector3(-1.7, 1.15, 0.9), new THREE.Vector3(0, 0.95, 0.15)],
   legs: () => [new THREE.Vector3(-1.05, 0.9, 0.55), new THREE.Vector3(0, 0.72, 0.05)],
   visor: () => [new THREE.Vector3(-0.42, 1.5, 1.05), new THREE.Vector3(0, 1.48, 0.4)],
+  backlogo: () => [new THREE.Vector3(0.0, 1.95, -1.25), new THREE.Vector3(0, 1.2, 0.0)],
+  chest: () => [new THREE.Vector3(0.15, 1.35, 1.25), new THREE.Vector3(0, 1.2, 0.15)],
 };
 const mkButtons = (id, list, key, after) => {
   const el = document.getElementById(id);

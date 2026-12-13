@@ -16,6 +16,10 @@ export const KIT_SLOTS = ['jersey', 'shorts', 'frame', 'wheels', 'skin'];   // (
 export const KIT_ITEMS = [
   // ---------- jerseys: the house kit
   { id: 'jersey-bikefree', slot: 'jersey', name: 'bikefree', how: 'Your first kit', unlock: [{ type: 'default' }], a: '#ff7a1a', b: '#1f2a44', pattern: 'plain' },
+  // ---------- jerseys: the owner's two, free from the start ([rider kit, 13 Dec] owner: "add the as jerseys. Unlocked by
+  // default" — their logos from the owner's own files, models/logos/)
+  { id: 'jersey-smurfit-westrock', slot: 'jersey', name: 'Smurfit WestRock', how: 'Free', unlock: [{ type: 'free' }], a: '#0e2350', b: '#4aa3f0', pattern: 'plain', logo: 'smurfit-westrock' },
+  { id: 'jersey-schoeller', slot: 'jersey', name: 'Schoeller', how: 'Free', unlock: [{ type: 'free' }], a: '#f4f4f2', b: '#c8202a', pattern: 'plain', logo: 'schoeller' },
   // ---------- jerseys: the routes (each by its finish or summit achievement, so a ride done before this counts)
   { id: 'jersey-tricolor', slot: 'jersey', name: 'Tricolor del 18', how: 'Climb KM18 to the top', unlock: [{ type: 'achievement', ids: ['km18-km18', 'km18-stage'] }],
     a: '#fcd116', b: '#003893', p: '#003893', q: '#ce1126', pattern: 'bands3' },
@@ -114,7 +118,7 @@ export function cleanChoice(choice = {}, unlocked = null) {
 /** The colours for js/world/rider.js setKit from a cleaned choice. */
 export function resolveKit(choice) {
   const c = cleanChoice(choice), J = KIT_BY_ID[c.jersey], F = KIT_BY_ID[c.frame];
-  return { jersey: { a: J.a, b: J.b, p: J.p || J.a, q: J.q || J.b, pattern: J.pattern || 'plain' }, shorts: KIT_BY_ID[c.shorts].color, frame: { a: F.a, b: F.b }, wheels: KIT_BY_ID[c.wheels].color, skin: KIT_BY_ID[c.skin].color };
+  return { jersey: { a: J.a, b: J.b, p: J.p || J.a, q: J.q || J.b, pattern: J.pattern || 'plain', ...(J.logo ? { logo: J.logo } : {}) }, shorts: KIT_BY_ID[c.shorts].color, frame: { a: F.a, b: F.b }, wheels: KIT_BY_ID[c.wheels].color, skin: KIT_BY_ID[c.skin].color };
 }
 
 /** A random outfit for a bot: any items (locked ones too). rand: () → [0, 1). */
