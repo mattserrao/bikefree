@@ -228,7 +228,7 @@ S['place'] = [
     # survey point 76001014 on the roundabout, the monument 10 m off it)
     # [km18 open items, 13 Dec] (owner's photo from the top) a restaurant terrace's balustrade in the view's foreground,
     # 54 m out at the view's bearing (just past the camera's glide) (117° left of the heading); the terrace on the camera's side
-    {'asset': 'as_mirador', 'atM': END, 'alongM': -27.7, 'side': 'left', 'lateralM': 62.4, 'facing': 'along', 'rot': -63, 'roadYM': 2.4},   # (alongM: in the end's own frame: the road bends before it)
+    {'asset': 'as_mirador', 'atM': END, 'alongM': -21.8, 'side': 'left', 'lateralM': 60.1, 'facing': 'along', 'rot': -63, 'roadYM': 2.4},   # (alongM: in the end's own frame: the road bends before it)
     # two red-and-white telecom masts on the slope across, half a kilometre out in the view
     {'asset': 'as_torre', 'atM': END, 'alongM': -250, 'side': 'left', 'lateralM': 490, 'facing': 'along'},
     {'asset': 'as_torre', 'atM': END, 'alongM': -400, 'side': 'left', 'lateralM': 575, 'facing': 'along', 'rot': 30},
@@ -263,13 +263,17 @@ S['farCity'] = {   # [ascenso polish, 12 Dec] owner: build the far view of Cali 
 }
 S['finishView'] = {   # [km18 realism, 13 Dec] the roll-out past the line: across to the left, turned toward the view, stopped at the
     # barriers under the footbridge; the camera swings to the most open bearing on the left (world.js _finishView)
-    'coastM': 50, 'lane': -0.28, 'turnDeg': 70, 'side': 'left', 'swingS': 3.5, 'liftM': 2.2, 'summaryDelayS': 6.5,
-    # [km18 open items, 13 Dec] the summit is a shelf: the drop only shows from its lip, ~80 m out — the camera glides 60 m
-    # out past the rider toward the view onto a restaurant's mirador (eye 1.6 m over its floor), looking 6° down
-    'pushM': 63.3, 'pitchDeg': -6,
-    # [km18 open items, 13 Dec] (owner: keep the turn left, toward the coast side) the camera settles 117° off the heading,
+    # [km18 finish, 13 Dec] (owner: smooth; coast and brake; arc round the rider; valley only; ~10 s) from the line (60 m) the
+    # bike rolls on at its crossing speed and brakes at 2.6 m/s² to stop at the end; as it brakes the camera curves out round
+    # the rider's side (9 m out, rising) over 6 s, holds the view 4 s, then the summary (summaryDelayS: the longest wait)
+    'coastM': 60, 'brakeMps2': 2.6, 'lane': -0.28, 'turnDeg': 70, 'side': 'left', 'swingS': 6, 'holdS': 4, 'arcM': 9, 'arcUpM': 10,
+    'liftM': 2.2, 'summaryDelayS': 30,
+    # [km18 open items, 13 Dec] the summit is a shelf: the drop only shows from its lip, ~80 m out — the camera ends 60 m
+    # out from the rider toward the view, beside a restaurant's mirador (eye 1.6 m over its floor), looking 6° down
+    'pushM': 60, 'pitchDeg': -6,
+    # [km18 open items, 13 Dec] (owner: keep the turn left, toward the coast side) the camera settles 112° off the end's heading,
     # behind the bridge's bank, where the ground falls 100–200 m within 600 m; what would stand in that view is cleared
-    'viewDeg': 117, 'clear': {'fromDeg': 92, 'toDeg': 142, 'rM': 320, 'dipDeg': 4,
+    'viewDeg': 112, 'clear': {'fromDeg': 92, 'toDeg': 142, 'rM': 320, 'dipDeg': 4,
               # (owner: "I'd like to be able to see the valley below"; photo: pasture falling away, clumps and hedges) the
               # slope below open pasture out to 750 m, one cell in seven left to its trees
               'pastureM': 750, 'keep': 0.14,

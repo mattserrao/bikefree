@@ -42,6 +42,7 @@ K.reset(1818)
 R = random.Random(1818)
 
 CONC, CONC_D, SLAB = '#b6b1a7', '#9c978d', '#a8a399'
+GRY = ('#8c8e90', '#85878a', '#939597', '#7e8083')   # ([km18 finish, 14 Dec] owner: the bridge's bank and pier concrete grey, textured — it read cream)
 BRICK, BRICK_D, MORTAR = '#b4643f', '#9c5333', '#c8a688'
 IRON, ZINC, ZINC_D, GLASS, DARK = '#26282b', '#a9adb0', '#8c9093', '#2c3a44', '#1c1e20'
 TANK = '#1e2124'
@@ -718,7 +719,8 @@ def bank(M, X0, Z, lod):
     top = Z - .46                                     # the deck's underside sits on the top
     mid = (1.2 + top) / 2
     prof = [(-6.4, FOOT), (-6.4, 1.2), ((-6.4 + X0 + .6) / 2 - .3, mid), (X0 + .6, top), (X0 - 4.0, top), (X0 - 11.0, FOOT)]   # (x, z) across, road side first
-    cols = [CONC, GR_D, GR, GR_L, GR_D]
+    WALL = '#8a8c8e'
+    cols = [WALL, GR_D, GR, GR_L, GR_D]
     for i in range(len(prof) - 1):
         (xa, za), (xb, zb) = prof[i], prof[i + 1]
         cx = (prof[0][0] + prof[-1][0]) / 2   # (the front faces away from the bank's middle, at its foot)
@@ -728,7 +730,28 @@ def bank(M, X0, Z, lod):
         for i in range(len(prof) - 1):
             (xa, za), (xb, zb) = prof[i], prof[i + 1]
             ya, yb = sy * (HW + (za - FOOT) * 1.25), sy * (HW + (zb - FOOT) * 1.25)
-            oquad(M, [(xa, sy * HW, za), (xb, sy * HW, zb), (xb, yb, FOOT), (xa, ya, FOOT)], CONC if i == 0 else GR_D, (0, sy, .6) if i else (1, 0, 0))
+            oquad(M, [(xa, sy * HW, za), (xb, sy * HW, zb), (xb, yb, FOOT), (xa, ya, FOOT)], WALL if i == 0 else GR_D, (0, sy, .6) if i else (1, 0, 0))
+    # [km18 finish, 14 Dec] the retaining wall's face, textured: board-formed panels in four greys, the form-tie holes, a
+    # cap, a dark wet line along its foot and a few drip stains (relief 1–3 cm proud of the face, toward the road, +x)
+    Wx = -6.4
+    if lod <= 1:
+        rnd = random.Random(1830)
+        ytop = HW + (1.2 - FOOT) * 1.25
+        y = -ytop
+        while y < ytop - .05:
+            w = rnd.uniform(1.1, 1.6); y1 = min(ytop, y + w)
+            ext = lambda yy: 1.2 - max(0, abs(yy) - HW) / 1.25   # (the wall's top falls along the flared ends)
+            top = min(ext(y), ext(y1))
+            if top > -.2: bx(M, Wx, Wx + .015, y + .02, y1 - .02, -.2, top - .04, rnd.choice(GRY))
+            if lod == 0 and top > .3:
+                for zz in (.15, .75):
+                    if zz < top - .1:
+                        for yy in (y + .3, y1 - .3): bx(M, Wx + .015, Wx + .025, yy - .03, yy + .03, zz - .03, zz + .03, '#5f6164')   # tie holes
+            y = y1
+        bx(M, Wx - .05, Wx + .06, -HW, HW, 1.2, 1.32, '#9a9c9e')            # the cap along the straight top
+        bx(M, Wx, Wx + .02, -ytop, ytop, -.2, .12, '#6c6e70')                # the wet line at its foot
+        for k in range(5):
+            yy = rnd.uniform(-HW, HW); bx(M, Wx + .015, Wx + .028, yy - .08, yy + .08, rnd.uniform(.1, .5), 1.18, '#76787b')   # drip stains
     # a worn path along the top to the deck, and a rail on the road side of the top
     bx(M, X0 - 4.0, X0 + .4, -.6, .6, top, top + .03, '#a4917a')
     if lod <= 1:
@@ -752,7 +775,10 @@ def puente(lod):
         bx(M, -2.3, 1.3, -W / 2 - .13, -W / 2 - .12, Z + .55, Z + .75, '#f4f4ee')
         bx(M, -8.5, -5.0, -W / 2 - .1, -W / 2 - .09, Z + .3, Z + 1.0, '#d86aa8')
     # the left end: a pier into the bank
-    bx(M, X0 - .4, X0 + .4, -.6, .6, 0, Z - .45, CONC)
+    bx(M, X0 - .4, X0 + .4, -.6, .6, 0, Z - .45, GRY[0])
+    if lod <= 1:   # the pier's board-form lifts and a rust streak under the deck's bearing
+        for k in range(int((Z - .45) / .9)): bx(M, X0 + .4, X0 + .41, -.6, .6, k * .9 + .86, k * .9 + .9, GRY[3])
+        bx(M, X0 + .4, X0 + .415, -.1, .06, 1.6, Z - .5, '#7a6a5a')
     # [km18 open items, 13 Dec] (owner: "raise a bank under it") the raised bank the deck lands on: a low concrete retaining
     # wall at the back of the left sidewalk, a grassy slope up to a flat top level with the deck, a path on it, then the
     # slope down behind; its foot runs 1.5 m under the ground so it sits on any terrain
@@ -918,10 +944,20 @@ def mirador(lod):
     bx(M, -X + .05, X - .05, -Y + .05, Y - .05, 0, .02, '#b4644a')          # terracotta tiles
     if lod == 0:
         for k in range(1, 8): bx(M, -X + k, -X + k + .02, -Y + .05, Y - .05, .02, .025, '#9c5842')   # tile joints
-    for x in (-X + .3, 0, X - .3):
-        for y in (-Y + .3, Y - .3): bx(M, x - .2, x + .2, y - .2, y + .2, -16, -.32, '#a9a296')   # the columns
+    # [km18 finish, 13 Dec] the restaurant under it, not bare columns (on stilts over flat ground it read as a lifeguard tower):
+    # two storeys of painted render and brick stepping down the slope, windows, a door, an awning; the walls run 16 m down
+    bx(M, -X + .15, X - .15, -Y + .15, Y - .15, -16, -.32, '#e9dcc0')
     if lod <= 1:
-        bx(M, -X + .3, X - .3, -Y + .2, -Y + .4, -4.5, -4.2, '#a9a296'); bx(M, -X + .3, X - .3, Y - .4, Y - .2, -4.5, -4.2, '#a9a296')   # a tie beam
+        bx(M, -X + .14, X - .14, -Y + .14, Y - .14, -16, -5.6, '#b0644a')          # the lower storey in bare brick
+        for fl in (-2.9, -5.6 - 2.7):
+            for k in range(3):
+                x = -X + 1.2 + k * 2.8
+                bx(M, x, x + 1.4, -Y + .12, -Y + .14, fl + .6, fl + 1.9, '#2f3b46')  # windows to the view
+                bx(M, x, x + 1.4, Y - .14, Y - .12, fl + .6, fl + 1.9, '#2f3b46')     # and to the land side
+                bx(M, -X + .12, -X + .14, -Y + 1.0 + k * 1.6, -Y + 1.9 + k * 1.6, fl + .6, fl + 1.9, '#2f3b46')
+                bx(M, X - .14, X - .12, -Y + 1.0 + k * 1.6, -Y + 1.9 + k * 1.6, fl + .6, fl + 1.9, '#2f3b46') if k < 2 else None
+        bx(M, X - .14, X - .12, Y - 2.2, Y - 1.1, -2.9, -.6, '#6b4630')            # a door on the land side
+        M.quad((-X - .1, -Y - .9, -2.75), (X + .1, -Y - .9, -2.75), (X + .1, -Y + .15, -2.4), (-X - .1, -Y + .15, -2.4), '#9aa3a6')   # a zinc awning
     balusters(M, -X, X, lod, .02, 'x', -Y + .2)                            # the view edge
     balusters(M, -Y + .2, Y - .6, lod, .02, 'y', -X + .2); balusters(M, -Y + .2, Y - .6, lod, .02, 'y', X - .2)
     for x in (-X + .2, X - .2): cyl(M, x, -Y + .2, 1.0, 1.3, .18, '#e3b23c', 8 if lod == 0 else 5)   # ball finials on the corners

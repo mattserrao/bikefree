@@ -82,6 +82,7 @@ if (fingerprint) await page.addInitScript(() => {
 page.setDefaultTimeout(0);
 const errors = [];
 page.on('pageerror', (e) => errors.push(e.message + ' @ ' + (e.stack || '').split('\n').slice(1, 4).join(' | ')));
+if (process.env.SNAP_ERRS) { page.on('pageerror', (e) => console.error('PAGEERROR', e.message, (e.stack || '').split('\n').slice(1, 3).join(' | '))); page.on('console', (m) => { if (m.type() === 'error') console.error('CONSOLE', m.text()); }); }
 page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
 await mkdir(resolve(ROOT, out), { recursive: true });
 const rows = [];

@@ -3023,3 +3023,12 @@ Owner answers: keep the finish turn left (coast side); fans on the deck and stai
 - Models: as_mirador (stilted terrace, white balustrade, yellow cap), as_balaustrada, as_torre (red/white mast); route-place roadYM (a deck at the road's height).
 - Checks: finish 78 calls / 0.84 M tris (Balanced); phone low tier renderer peak 828 MB; qc_course strict OK; targeted tests pass.
 - Open: the camera glides through the rider early in the swing; the near slope is in morning shadow.
+
+## v0.25.5 — KM18 finish sequence (branch `km18-finish`, 13 Dec)
+Owner: smooth camera and finish; arc around the rider; valley only; coast and brake; ~10 s.
+- Coast and brake (world.js _coastTo): from the line (coastM 60) the shown position is the world's own — the crossing speed held (5–16 m/s), then 2.6 m/s² to stop exactly at the end. The bike turns toward the view as it slows (it had ridden off the road's edge turning at speed); the lean and wheels follow the coast's speed.
+- Camera (world.js _updateCamera): as the bike brakes it leaves the chase on a smootherstep clock (swingS 6) — a curve round the rider's side (arcM 9), high enough to pass 3 m over the summit's hump (worked out once), to pushM 60 out along the view; its aim turns and levels to pitchDeg with it. Started from last frame's camera against last frame's rider (no stall). Simulated: no frame-to-frame acceleration over 0.15 m/frame², at least 3.3 m from the rider, the aim turning at most 0.46 rad/s.
+- Hold 4 s (holdS), then world.onFinishView → the summary (offline-ui waits for it; summaryDelayS 30 the longest wait). The ride ends there even if the trainer's distance stopped short of the end.
+- The mirador is now a two-storey restaurant with its roof terrace (it read as a lifeguard tower on stilts), placed for the new camera end; the view is measured off the end's own heading (viewDeg 112).
+- Checks: targeted tests 28/28, lint 0 errors; finish 76 calls / 0.81 M tris.
+- [14 Dec] The bridge bank's retaining wall and pier in concrete grey (they read cream), textured: board-formed panels in four greys, form-tie holes, a cap, a wet line, drip stains.
