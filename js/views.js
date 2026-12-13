@@ -52,13 +52,16 @@ export function drawProfile(canvas, route, pos, { metric = false, compact = fals
 
   const light = document.documentElement.dataset.theme === 'light';
   // ([menu review, 11 Dec] bands: the timed segments on this stretch — [{ from, to, kind: 'climb' | 'sprint', name,
-  //  state: 'done' | 'pb' | null }]: a faint column behind the profile and a bar along its top, a climb orange, a sprint
-  //  blue, a done one with a tick, a PB gold)
+  //  state: 'done' | 'pb' | null }]: a climb orange, a sprint blue, a done one with a tick, a PB gold)
+  // ([13 Dec] owner: "segments should be a bar at the bottom, not shaded over the whole elevation profile" — bars along the
+  //  profile's foot, drawn after it; overlapping segments stacked in lanes, the longest at the bottom)
   const BAND = { climb: '#f08a3c', sprint: '#3c9df0' };
   const shownBands = (bands || []).filter((b) => b.to > from && b.from < to);
-  for (const b of shownBands) {
-    ctx.fillStyle = BAND[b.kind] || BAND.climb; ctx.globalAlpha = light ? .1 : .14;
-    ctx.fillRect(X(Math.max(from, b.from)), padT, X(Math.min(to, b.to)) - X(Math.max(from, b.from)), Y(lo) - padT);
+  const lanes = [];
+  for (const b of [...shownBands].sort((a, c) => (c.to - c.from) - (a.to - a.from))) {
+    let k = lanes.findIndex((L) => L.every((o) => o.to <= b.from || o.from >= b.to));
+    if (k < 0) { lanes.push([]); k = lanes.length - 1; }
+    lanes[k].push(b); b._lane = k;
   }
   ctx.globalAlpha = 1;
   // Filled profile, coloured by grade, in ~100 columns
@@ -84,16 +87,23 @@ export function drawProfile(canvas, route, pos, { metric = false, compact = fals
   ctx.globalAlpha = 1;
   const layout = { from, to, padL, pw, w, h };
 
+  const barH = compact ? 3 : 4, labelled = [];
   for (const b of shownBands) {
-    const x0 = X(Math.max(from, b.from)), x1 = X(Math.min(to, b.to)), y = compact ? 1 : padT;
+    const x0 = X(Math.max(from, b.from)), x1 = X(Math.min(to, b.to)), y = Y(lo) - (b._lane + 1) * (barH + 1);
+    ctx.fillStyle = tok('--panel', light ? '#ffffff' : '#1b1b19');   // a backing, so a bar reads over any grade colour
+    ctx.fillRect(x0 - 1, y - 1, Math.max(2, x1 - x0) + 2, barH + 2);
     ctx.fillStyle = b.state === 'pb' ? '#e8b923' : BAND[b.kind] || BAND.climb;
     ctx.globalAlpha = b.state ? .75 : 1;
-    ctx.fillRect(x0, y, Math.max(2, x1 - x0), compact ? 4 : 3);
+    ctx.fillRect(x0, y, Math.max(2, x1 - x0), barH);
     ctx.globalAlpha = 1;
     if (!compact && x1 - x0 > 30) {
-      ctx.font = '600 10px -apple-system, sans-serif'; ctx.fillStyle = tok('--ink-2', '#c2c0b6');
-      const t = `${b.state ? '✓ ' : ''}${b.name || ''}`, tw = ctx.measureText(t).width;
-      if (tw < x1 - x0 + 20) ctx.fillText(t, Math.min(x0 + 2, w - tw - 2), y + 13);
+      // its name just above the top lane, where it doesn't run into another's
+      ctx.font = '600 10px -apple-system, sans-serif';
+      const t = `${b.state ? '✓ ' : ''}${b.name || ''}`, tw = ctx.measureText(t).width, tx = Math.min(x0 + 2, w - tw - 2);
+      const ty = Y(lo) - lanes.length * (barH + 1) - 3;
+      if (tw < x1 - x0 + 20 && !labelled.some(([a, z]) => tx < z + 6 && tx + tw > a - 6)) {
+        ctx.fillStyle = tok('--ink', '#ece9e1'); ctx.fillText(t, tx, ty); labelled.push([tx, tx + tw]);
+      }
     }
   }
   // named stops: small ticks on the baseline

@@ -251,6 +251,9 @@ details.more .menu { position: absolute; z-index: 5; top: calc(100% + 6px); left
 .menu-item:hover { background: var(--hover-2); }
 
 .preview { position: sticky; top: 24px; display: grid; gap: 12px; padding: 22px; border-radius: 18px; background: var(--panel); border: 1px solid var(--line); }
+/* [13 Dec] owner: the route panel couldn't scroll until the page reached its bottom — a sticky panel taller than the window;
+   now its own scroller, as tall as the window */
+.preview { max-height: calc(100vh - 48px); max-height: calc(100dvh - 48px); overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
 .pv-kicker { font-size: 12px; text-transform: uppercase; letter-spacing: 1.2px; color: var(--accent); font-weight: 700; }
 .pv-title { margin: -4px 0 0; font-size: 24px; letter-spacing: -0.3px; }
 .pv-sub { color: var(--muted); font-size: 13.5px; margin-top: -6px; }
@@ -365,7 +368,11 @@ canvas.pv-chart.pickable { cursor: ew-resize; touch-action: none; }
 .profile-dlg { width: min(520px, 94vw); }
 .prof-top { display: flex; align-items: center; gap: 14px; }
 .prof-id { flex: 1; min-width: 0; }
-.prof-title { margin: 0; font-size: 20px; color: var(--ink); text-transform: none; letter-spacing: -.2px; font-weight: 700; }
+.prof-title { margin: 0; font-size: 20px; color: var(--ink); text-transform: none; letter-spacing: -.2px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* [13 Dec] owner: the rider switcher overlapped the stats — it grew to the longest name and squeezed the name column into a
+   tall wrap; capped, the name kept on one line */
+#pdSwitch { flex: 0 1 190px; min-width: 0; max-width: 42%; text-overflow: ellipsis; }
+.prof-id .muted { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .prof-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
 .prof-stats .fact { min-width: 0; }
 .hrow { display: flex; align-items: center; gap: 6px; }
@@ -745,7 +752,7 @@ fieldset.account legend { font-size: 13px; color: var(--muted); padding: 0 4px; 
 
 @media (max-width: 1080px) {
   .setup-grid { grid-template-columns: 1fr; }
-  .preview { position: static; }
+  .preview { position: static; max-height: none; overflow: visible; }
 }
 @media (max-width: 760px) {
   .devices, .modes { grid-template-columns: 1fr; }
