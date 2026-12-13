@@ -181,6 +181,8 @@ S['buildingKit'] = {'detailM': 120, 'dressingM': 70, 'chunkM': 400, 'detailBudge
     {'fromM': 6600, 'toM': SALADITO - 300, 'preset': 'valle-vereda'},
     # [km18 feel, 13 Dec] (Street View, 10.4 km) El Saladito: a row of open-fronted shops under red awnings
     {'fromM': SALADITO - 300, 'toM': SALADITO + 300, 'preset': 'valle-vereda', 'shops': 0.85, 'frontFloors': {'withinM': 22, 'max': 2},
+     # (a shop is a 'village' house's: the row's houses mostly that type, shops on the gable ends too)
+     'archetypes': {'village': 1, 'cottage': .15, 'shed': .1, 'farmhouse': 0, 'block': 0, 'chalet': 0, 'mazot': 0}, 'endShops': True,
      'awningColors': ['#a7372f', '#b3392e', '#c0412f', '#8f2f2a', '#a7372f', '#2f5d7a']},
     {'fromM': SALADITO + 300, 'toM': 11700, 'preset': 'valle-vereda'},
     {'fromM': 11700, 'toM': 16200, 'preset': 'valle-finca'},
