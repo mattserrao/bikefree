@@ -1,0 +1,64 @@
+// [rider kit, 13 Dec 2026] js/kit/catalog.js: the items, what earns them (routes by achievement, races, segments, levels),
+// the choice cleaned against what's earned, the colours resolved, bots' outfits.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { KIT_ITEMS, KIT_SLOTS, DEFAULT_KIT, kitFacts, unlockedKit, cleanChoice, resolveKit, botKit, newlyUnlocked } from '../js/kit/catalog.js';
+import { LEVEL_UNLOCKS } from '../js/xp.js';
+
+const HEX = /^#[0-9a-f]{6}$/i, PATTERNS = ['plain', 'bands3', 'hoops', 'polka', 'sash', 'panel', 'rainbow', 'fade'];
+
+test('every item: a slot, a name, how to earn it, rules and colours; one default per slot; ids unique', () => {
+  assert.equal(new Set(KIT_ITEMS.map((i) => i.id)).size, KIT_ITEMS.length);
+  for (const i of KIT_ITEMS) {
+    assert.ok(KIT_SLOTS.includes(i.slot), i.id); assert.ok(i.name && i.how && i.unlock.length, i.id);
+    for (const c of [i.a, i.b, i.p, i.q, i.color].filter(Boolean)) assert.match(c, HEX, i.id);
+    if (i.slot === 'jersey') assert.ok(PATTERNS.includes(i.pattern), i.id);
+  }
+  for (const s of KIT_SLOTS) assert.equal(KIT_ITEMS.filter((i) => i.slot === s && i.unlock.some((r) => r.type === 'default')).length, 1, s);
+  assert.ok(KIT_ITEMS.length >= 15);
+});
+
+test('a new rider has the defaults only; the choice falls back to them', () => {
+  const u = unlockedKit(kitFacts());
+  assert.deepEqual([...u].sort(), Object.values(DEFAULT_KIT).sort());
+  assert.deepEqual(cleanChoice({ jersey: 'jersey-tricolor', frame: 'nope', shorts: 'jersey-club' }, u), DEFAULT_KIT);
+});
+
+test('KM18 to the top earns the tricolour (also from a ride saved before the kit existed: its achievement)', () => {
+  const f = kitFacts({ achievements: [{ achievementId: 'km18-km18', unlockedAt: 1 }, { achievementId: 'km18-km18-hour', unlockedAt: null }] });
+  const u = unlockedKit(f);
+  assert.ok(u.has('jersey-tricolor'));
+  assert.ok(!u.has('jersey-lacets'));
+  assert.equal(cleanChoice({ jersey: 'jersey-tricolor' }, u).jersey, 'jersey-tricolor');
+});
+
+test('races, segment top times, every-climb achievements and levels', () => {
+  const awards = [{ items: [{ kind: 'race', label: 'Race · 2nd of 12', xp: 1 }, { kind: 'segment', label: 'KOM · La curva (first time, top time)', xp: 1 }] }];
+  let u = unlockedKit(kitFacts({ level: 5, awards }));
+  for (const id of ['jersey-podium', 'jersey-climber', 'jersey-club', 'shorts-navy', 'frame-rosso']) assert.ok(u.has(id), id);
+  for (const id of ['jersey-champion', 'jersey-sprinter', 'wheels-white']) assert.ok(!u.has(id), id);
+  u = unlockedKit(kitFacts({ awards: [{ items: [{ kind: 'race', label: 'Race · 1st of 20' }, { kind: 'segment', label: 'Sprint · Kerbrume (top time)' }] }] }));
+  assert.ok(u.has('jersey-champion') && u.has('jersey-sprinter'));
+  assert.ok(unlockedKit(kitFacts({ achievements: [{ achievementId: 'alpedhuez-all-koms', unlockedAt: 1 }] })).has('jersey-climber'));
+  assert.ok(!unlockedKit(kitFacts({ awards: [{ items: [{ kind: 'race', label: 'Race · 1st of 9' }] }] })).has('jersey-champion'), 'a small field is not a championship');
+});
+
+test('resolved colours for the rider model; a locked pick never shows', () => {
+  const k = resolveKit({ jersey: 'jersey-tricolor', shorts: 'shorts-white', frame: 'frame-rosso', wheels: 'wheels-white' });
+  assert.equal(k.jersey.pattern, 'bands3'); assert.equal(k.jersey.a, '#fcd116'); assert.equal(k.shorts, '#e8e7e2'); assert.equal(k.frame.a, '#b3121f'); assert.equal(k.wheels, '#e9e9e6');
+  const d = resolveKit(cleanChoice({ jersey: 'jersey-tricolor' }, unlockedKit(kitFacts())));
+  assert.equal(d.jersey.a, '#ff7a1a');
+});
+
+test('bots wear any item (locked ones too); newly unlocked leaves the defaults out', () => {
+  let s = 1; const rand = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
+  const seen = new Set(); for (let i = 0; i < 200; i++) seen.add(botKit(rand).jersey.a);
+  assert.ok(seen.size >= 8);
+  const before = unlockedKit(kitFacts()), after = unlockedKit(kitFacts({ level: 3, achievements: [{ achievementId: 'km18-stage', unlockedAt: 1 }] }));
+  assert.deepEqual(newlyUnlocked(before, after).map((i) => i.id).sort(), ['jersey-club', 'jersey-tricolor']);
+});
+
+test('the levels\' rewards in js/xp.js are the catalog\'s', () => {
+  const ids = LEVEL_UNLOCKS.flatMap((u) => u.unlocks.map((x) => x.id));
+  assert.deepEqual(ids.sort(), KIT_ITEMS.filter((i) => i.unlock.some((r) => r.type === 'level')).map((i) => i.id).sort());
+});

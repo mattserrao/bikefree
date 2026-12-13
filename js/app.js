@@ -26,11 +26,13 @@ import './app/account-ui.js';    // [11 Dec] the online account (inert without a
 import './app/leaderboard-ui.js';   // [11 Dec] leaderboards (per segment, this month, achievements)
 import { renderRaceChoice, currentRace } from './app/race-ui.js';   // [features, 12 Dec] races against bot riders
 import { refreshXp } from './app/xp-ui.js';   // [features, 12 Dec] XP and levels
+import { refreshKit } from './app/kit-ui.js';   // [rider kit, 13 Dec] the rider's kit
 
 // ---------- Boot ----------
 renderPacerChoice();
 renderRaceChoice();
 refreshXp();
+refreshKit();
 applyHudPrefs();
 renderProfile();
 session.autoStart = false;

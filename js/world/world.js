@@ -17,6 +17,7 @@ import { corridorAlong } from './toolbox/vegetation/tree-engine.js';   // [test 
 import { Look, LOOKS } from './toolbox/atmosphere/look.js';
 import { StylizedTerrain, SCENERY_QUALITY } from './stylized-terrain.js';
 import { lockedChase, riderPose, routePoint, ROAD_WIDTH, CHASE, CHASE_CLOSE, CAMERAS, DEFAULT_CAMERA, PACER_LANE, leanAlong, stepLean } from './pose.js';
+import { wearPlayerKit } from '../kit/current.js';   // [rider kit] the player's kit
 import { loadRider } from './rider.js';
 import { RaceRiders, RACE_NEAR, RACE_SHADOWS } from './toolbox/life/race-riders.js';   // [features, 12 Dec] a race's field
 import { PerfMonitor } from './perf.js';
@@ -253,6 +254,7 @@ export class World {
       this.scene.remove(this.rider.group);
       this.rider.group.traverse((o) => { o.geometry?.dispose(); o.material?.dispose?.(); });   // [review 27 Nov] (the stand-in's parts)
       this.rider = r;
+      this._kitOff = wearPlayerKit(() => this.rider);   // [rider kit, 13 Dec] the player's kit (js/kit/current.js)
       if (this.stylized) r.group.traverse((o) => { if (o.isMesh && !o.material.transparent) { o.castShadow = true; o.receiveShadow = true; } });
       this.scene.add(r.group);
       this.log('3d', `Rider model loaded (${r.triangles.toLocaleString()} triangles)`, 'debug');
@@ -1299,6 +1301,7 @@ export class World {
   }
 
   dispose() {
+    this._kitOff?.();
     this.perf?.dispose();
     if (this.farLand) { this.scene.remove(this.farLand.mesh); this.farLand.dispose(); this.farLand = null; }
     this.disposed = true;

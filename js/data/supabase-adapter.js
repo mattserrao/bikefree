@@ -180,6 +180,11 @@ export function createSupabaseAdapter({ url = '', anonKey = '', getAccessToken =
       return { xp: r ? Number(r.xp) : 0, awards: r ? Number(r.awards) : 0 };
     },
 
+    async getXpAwards(userId, { limit = 500 } = {}) {
+      const rows = await rest('xp_awards', { query: { select: '*', user_id: eq(uid(userId)), demo: 'eq.false', order: 'awarded_at.desc', limit: String(limit) } });
+      return (rows || []).map(fromXpRow);
+    },
+
     async saveProfile(profile) {
       const id = profile?.id ?? userId;
       if (!id) throw new Error('A profile needs an id');

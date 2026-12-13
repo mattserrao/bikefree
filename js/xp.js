@@ -6,6 +6,8 @@
 // Every number to tune is in XP (what a ride earns) and LEVEL_CURVE (what a level costs); LEVEL_UNLOCKS is where a level's
 // rewards will go (none have UI yet).
 
+import { KIT_ITEMS } from './kit/catalog.js';   // [rider kit] what the levels unlock
+
 /** What a ride earns. */
 export const XP = {
   perKm: 10,              // distance ridden, per whole km (demo rides: shown, never counted)
@@ -32,17 +34,14 @@ export const XP = {
 export const LEVEL_CURVE = { base: 400, step: 200, maxLevel: 50 };
 
 /**
- * [features] What each level will unlock (kits, bikes, wheels …): designed now, no UI yet. Entries are placeholders
- * ({ kind, id, name, placeholder: true }) until the items exist; a level with nothing is simply absent.
+ * [features] What each level unlocks ({ kind: the kit slot, id, name }): [rider kit, 13 Dec] the kit catalog's level
+ * rewards; a level with nothing is simply absent.
  */
-export const LEVEL_UNLOCKS = [
-  { level: 3, unlocks: [{ kind: 'kit', id: 'kit-club', name: 'Club kit', placeholder: true }] },
-  { level: 5, unlocks: [{ kind: 'bike', id: 'bike-climber', name: 'Climbing bike', placeholder: true }] },
-  { level: 8, unlocks: [{ kind: 'wheels', id: 'wheels-deep', name: 'Deep-section wheels', placeholder: true }] },
-  { level: 10, unlocks: [{ kind: 'kit', id: 'kit-pro', name: 'Pro team kit', placeholder: true }] },
-  { level: 15, unlocks: [{ kind: 'helmet', id: 'helmet-aero', name: 'Aero helmet', placeholder: true }] },
-  { level: 20, unlocks: [{ kind: 'bike', id: 'bike-aero', name: 'Aero bike', placeholder: true }] },
-];
+export const LEVEL_UNLOCKS = (() => {   // ([rider kit, 13 Dec] the kit catalog's level rewards: js/kit/catalog.js)
+  const by = new Map();
+  for (const it of KIT_ITEMS) for (const r of it.unlock) if (r.type === 'level') (by.get(r.level) || by.set(r.level, []).get(r.level)).push({ kind: it.slot, id: it.id, name: it.name });
+  return [...by.entries()].sort((a, b) => a[0] - b[0]).map(([level, unlocks]) => ({ level, unlocks }));
+})();
 
 /** Total XP needed to reach `level` (level 1: 0). */
 export function xpForLevel(level, C = LEVEL_CURVE) {

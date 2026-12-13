@@ -22,6 +22,7 @@ import { createRenderer, pixelRatioFor, QualityGovernor, teardownWorld, cutoutsL
 import { resolveMapDefinition } from './toolbox/map-definition.js';
 import { lockedChase, CAMERAS, CHASE, DEFAULT_CAMERA, leanAlong, stepLean } from './pose.js';
 import { loadRider, RIDER_RIM } from './rider.js';
+import { wearPlayerKit } from '../kit/current.js';   // [rider kit] the player's kit
 import { makeSkyDome } from './toolbox/atmosphere/sky-dome.js';
 import { drawFrame, shadowFor, disposeFrame } from './pipeline.js';   // [visual rework] the shared frame pipeline
 import { installEffects } from './toolbox/effects/index.js';
@@ -142,7 +143,7 @@ export class EndlessWorld {
     }, 30);
 
     this.rider = makeStandIn(); this.scene.add(this.rider.group); this._riderModel = 'loading';
-    loadRider().then((r) => { this._riderModel = 'ok'; if (this.disposed) { r.dispose(); return; } this.scene.remove(this.rider.group); this.rider.dispose?.(); this.rider = r; this.scene.add(r.group); })
+    loadRider().then((r) => { this._riderModel = 'ok'; if (this.disposed) { r.dispose(); return; } this.scene.remove(this.rider.group); this.rider.dispose?.(); this.rider = r; this._kitOff = wearPlayerKit(() => this.rider); this.scene.add(r.group); })
       .catch((err) => { this._riderModel = 'failed'; this.log('3d', `Using the simple rider: ${err.message}`, 'debug'); });
 
     this._t0 = performance.now();
@@ -692,6 +693,7 @@ export class EndlessWorld {
 
 
   dispose() {
+    this._kitOff?.();
     this.stop(); this.disposed = true;
     this.ride.removeEventListener('change', this._onChange);
     this._ro?.disconnect();

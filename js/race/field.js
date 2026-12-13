@@ -9,6 +9,7 @@
 //     cp: its threshold (baseW is ~90 % of it), wPrime: its anaerobic reserve (J) for attacks and the sprint.
 
 /** Difficulty → the field's average power as a share of your FTP. */
+import { botKit } from '../kit/catalog.js';   // [rider kit] bots' outfits
 export const DIFFICULTY = {
   easy: { mult: 0.65, label: 'Easy' },
   medium: { mult: 0.8, label: 'Medium' },
@@ -88,7 +89,10 @@ export function makeField({ size = 20, mode = 'ffa', difficulty = 'medium', ftp 
       t.leader = leader ? leader.id : 'you';
     }
   } else {
-    bots.forEach((b, i) => { const [hue, light] = SOLO_KITS[i % SOLO_KITS.length]; b.hue = hue; b.light = light; b.css = kitCss(hue, light); });
+    // ([rider kit, 13 Dec] owner: "bots wear a mix, including locked kits": each its own outfit from the kit catalog; the hue
+    //  kept for anything that draws the old way)
+    const kr = seeded((seed || 1) * 7 + 3);
+    bots.forEach((b, i) => { const [hue, light] = SOLO_KITS[i % SOLO_KITS.length]; b.hue = hue; b.light = light; b.kit = botKit(kr); b.css = b.kit.jersey.a; });
   }
   return { bots, teams, avgW, mode: teams.length ? 'teams' : 'ffa', difficulty: DIFFICULTY[difficulty] ? difficulty : 'medium', size: n + 1 };
 }

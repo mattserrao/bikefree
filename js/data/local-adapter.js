@@ -167,6 +167,10 @@ export function createLocalAdapter({ storage = null, loadSegments = fetchSegment
       return { xp: list.reduce((t, a) => t + (a.xp || 0), 0), awards: list.length };
     },
 
+    async getXpAwards(userId, { limit = 500 } = {}) {
+      return read(`xp.${userId}`, []).filter((a) => !a.demo).sort((a, b) => (b.at || 0) - (a.at || 0)).slice(0, limit);
+    },
+
     async saveProfile(profile) {
       if (!profile?.id) throw new Error('A profile needs an id');
       const all = read('profiles', {});

@@ -1,0 +1,120 @@
+// The rider's kit ([rider kit, 13 Dec 2026], owner: "competing KM18 you earn a Colombia national jersey. Completion of
+// routes, races, xp should all contribute to earning new kit"). Pure data and rules — no DOM, no three.js:
+//   KIT_ITEMS        every item: { id, slot, name, how (the line shown while it's locked), unlock, ...colours }
+//   unlockedKit(f)   the ids a rider has earned, from their facts (kitFacts below): routes (by their achievements, so past
+//                    rides count), races, segments, XP levels and achievements
+//   resolveKit(c, u) the chosen ids → the colours the rider model wears (js/world/rider.js setKit), locked picks dropped
+//   botKit(rand)     a random outfit for a bot (any item, locked or not: the road shows what there is to earn)
+// Slots (owner's answer): jersey, shorts, frame, wheels. Designs are inspired by each place — no real crests, federation
+// kits or sponsors' marks (owner's answer; the invented-names rule).
+// Unlock rules: { type: 'default' } | { type: 'level', level } | { type: 'achievement', ids: [...] } (any of them; '*-x'
+// matches an id ending in -x) | { type: 'segmentTop', kind: 'climb' | 'sprint' } | { type: 'race', place, minField }
+// (that place or better, in a field of at least minField) — a list of rules: any one earns it.
+
+export const KIT_SLOTS = ['jersey', 'shorts', 'frame', 'wheels'];
+
+export const KIT_ITEMS = [
+  // ---------- jerseys: the house kit
+  { id: 'jersey-bikefree', slot: 'jersey', name: 'bikefree', how: 'Your first kit', unlock: [{ type: 'default' }], a: '#ff7a1a', b: '#1f2a44', pattern: 'plain' },
+  // ---------- jerseys: the routes (each by its finish or summit achievement, so a ride done before this counts)
+  { id: 'jersey-tricolor', slot: 'jersey', name: 'Tricolor del 18', how: 'Climb KM18 to the top', unlock: [{ type: 'achievement', ids: ['km18-km18', 'km18-stage'] }],
+    a: '#fcd116', b: '#003893', p: '#003893', q: '#ce1126', pattern: 'bands3' },
+  { id: 'jersey-lacets', slot: 'jersey', name: 'Les Lacets', how: "Finish the Alpe d'Huez stage", unlock: [{ type: 'achievement', ids: ['alpedhuez-stage', 'alpedhuez-alpe'] }],
+    a: '#f3f3ee', b: '#1f4fa8', p: '#1f4fa8', pattern: 'sash' },
+  { id: 'jersey-mariniere', slot: 'jersey', name: 'Marinière des Brumes', how: 'Ride through Kerbrume on the Côte des Brumes', unlock: [{ type: 'achievement', ids: ['lv-kerbrume', 'lv-grand-tour'] }],
+    a: '#eef1f4', b: '#1d3f66', p: '#1d5a8c', pattern: 'hoops' },
+  { id: 'jersey-canyon', slot: 'jersey', name: 'Kanab Canyon', how: 'Visit every sight of the Kanab country', unlock: [{ type: 'achievement', ids: ['outwest-all-sights'] }],
+    a: '#e3a24a', b: '#4a2c22', p: '#a8432a', pattern: 'fade' },
+  { id: 'jersey-logan', slot: 'jersey', name: 'Logan Pass', how: 'Reach Logan Pass on Going-to-the-Sun Road', unlock: [{ type: 'achievement', ids: ['goingtothesun-logan-pass', 'goingtothesun-crossing'] }],
+    a: '#2c6e49', b: '#173d29', p: '#f2b134', pattern: 'fade' },
+  { id: 'jersey-bixby', slot: 'jersey', name: 'Bixby Coast', how: 'Cross Bixby Bridge on Big Sur', unlock: [{ type: 'achievement', ids: ['bigsur-bixby'] }],
+    a: '#1f6f8b', b: '#123f50', p: '#f2efe6', pattern: 'panel' },
+  { id: 'jersey-three-rivers', slot: 'jersey', name: 'Three Rivers', how: 'Ride the Three Rivers loop in Pittsburgh', unlock: [{ type: 'achievement', ids: ['pgh-three-rivers', 'pgh-three-rivers-ride'] }],
+    a: '#111214', b: '#111214', p: '#f5b800', pattern: 'hoops' },
+  // ---------- jerseys: racing and segments
+  { id: 'jersey-climber', slot: 'jersey', name: 'Climber', how: 'Set the top time on a timed climb, or complete every climb on a map', unlock: [{ type: 'segmentTop', kind: 'climb' }, { type: 'achievement', ids: ['*-all-koms'] }],
+    a: '#f6f6f2', b: '#d11f2a', p: '#d11f2a', pattern: 'polka' },
+  { id: 'jersey-sprinter', slot: 'jersey', name: 'Sprinter', how: 'Set the top time on a sprint, or complete every sprint on a map', unlock: [{ type: 'segmentTop', kind: 'sprint' }, { type: 'achievement', ids: ['*-all-sprints'] }],
+    a: '#2fa84f', b: '#16602b', pattern: 'plain' },
+  { id: 'jersey-podium', slot: 'jersey', name: 'Podium', how: 'Finish a race in the top three', unlock: [{ type: 'race', place: 3, minField: 2 }],
+    a: '#e6b422', b: '#7a5a0e', p: '#fbf7ea', pattern: 'panel' },
+  { id: 'jersey-champion', slot: 'jersey', name: 'Champion', how: 'Win a race of 15 riders or more', unlock: [{ type: 'race', place: 1, minField: 15 }],
+    a: '#f8f8f6', b: '#f8f8f6', pattern: 'rainbow' },
+  // ---------- jerseys: levels
+  { id: 'jersey-club', slot: 'jersey', name: 'Club', how: 'Reach level 3', unlock: [{ type: 'level', level: 3 }], a: '#1f3f7a', b: '#14284f', p: '#7ec8e3', pattern: 'hoops' },
+  { id: 'jersey-pro', slot: 'jersey', name: 'Pro team', how: 'Reach level 10', unlock: [{ type: 'level', level: 10 }], a: '#101113', b: '#101113', p: '#c7f000', pattern: 'sash' },
+  // ---------- shorts
+  { id: 'shorts-black', slot: 'shorts', name: 'Black', how: 'Your first kit', unlock: [{ type: 'default' }], color: '#121418' },
+  { id: 'shorts-navy', slot: 'shorts', name: 'Navy', how: 'Reach level 4', unlock: [{ type: 'level', level: 4 }], color: '#1c2b4a' },
+  { id: 'shorts-white', slot: 'shorts', name: 'White', how: 'Reach level 12', unlock: [{ type: 'level', level: 12 }], color: '#e8e7e2' },
+  // ---------- frames (main colour, accents)
+  { id: 'frame-bikefree', slot: 'frame', name: 'bikefree', how: 'Your first bike', unlock: [{ type: 'default' }], a: '#1f2a44', b: '#ff7a1a' },
+  { id: 'frame-rosso', slot: 'frame', name: 'Rosso', how: 'Reach level 5', unlock: [{ type: 'level', level: 5 }], a: '#b3121f', b: '#f4f4f0' },
+  { id: 'frame-carbon-gold', slot: 'frame', name: 'Carbon and gold', how: 'Reach level 15', unlock: [{ type: 'level', level: 15 }], a: '#1a1a1c', b: '#d4a72c' },
+  // ---------- wheels (the rims)
+  { id: 'wheels-black', slot: 'wheels', name: 'Black rims', how: 'Your first wheels', unlock: [{ type: 'default' }], color: '#16171a' },
+  { id: 'wheels-white', slot: 'wheels', name: 'White rims', how: 'Reach level 8', unlock: [{ type: 'level', level: 8 }], color: '#e9e9e6' },
+];
+
+export const KIT_BY_ID = Object.fromEntries(KIT_ITEMS.map((i) => [i.id, i]));
+export const DEFAULT_KIT = { jersey: 'jersey-bikefree', shorts: 'shorts-black', frame: 'frame-bikefree', wheels: 'wheels-black' };
+
+const idMatch = (pat, id) => (pat.startsWith('*') ? id.endsWith(pat.slice(1)) : id === pat);
+
+/**
+ * The facts a rider's unlocks come from: { level, achievements: Set of unlocked ids, segmentTop: { climb, sprint },
+ * races: [{ place, field }] }. awards: saved XP awards ([{ items: [{ kind, label }] }]); achievements: the data layer's
+ * records ([{ achievementId, unlockedAt }]). (Read from the award lines: a ride saved before this counts too.)
+ */
+export function kitFacts({ level = 1, achievements = [], awards = [] } = {}) {
+  const f = { level, achievements: new Set(achievements.filter((a) => a.unlockedAt).map((a) => a.achievementId)), segmentTop: { climb: false, sprint: false }, races: [] };
+  for (const a of awards) for (const i of a.items || []) {
+    if (i.kind === 'segment' && /top time/.test(i.label)) f.segmentTop[/^KOM/.test(i.label) ? 'climb' : 'sprint'] = true;
+    if (i.kind === 'race') { const m = /(\d+)\D+of (\d+)/.exec(i.label); if (m) f.races.push({ place: +m[1], field: +m[2] }); }
+  }
+  return f;
+}
+
+/** Does one rule hold for these facts? */
+function ruleHolds(r, f) {
+  switch (r.type) {
+    case 'default': return true;
+    case 'level': return f.level >= r.level;
+    case 'achievement': return r.ids.some((p) => [...f.achievements].some((id) => idMatch(p, id)));
+    case 'segmentTop': return !!f.segmentTop?.[r.kind];
+    case 'race': return (f.races || []).some((x) => x.place <= r.place && x.field >= (r.minField || 1));
+    default: return false;
+  }
+}
+
+/** The set of item ids these facts have earned. */
+export function unlockedKit(f) {
+  return new Set(KIT_ITEMS.filter((i) => i.unlock.some((r) => ruleHolds(r, f))).map((i) => i.id));
+}
+
+/** The chosen ids ({ jersey, shorts, frame, wheels }), each kept only if earned (else the default) — the choice cleaned. */
+export function cleanChoice(choice = {}, unlocked = null) {
+  const out = {};
+  for (const slot of KIT_SLOTS) {
+    const id = choice?.[slot], it = KIT_BY_ID[id];
+    out[slot] = it && it.slot === slot && (!unlocked || unlocked.has(id)) ? id : DEFAULT_KIT[slot];
+  }
+  return out;
+}
+
+/** The colours for js/world/rider.js setKit from a cleaned choice. */
+export function resolveKit(choice) {
+  const c = cleanChoice(choice), J = KIT_BY_ID[c.jersey], F = KIT_BY_ID[c.frame];
+  return { jersey: { a: J.a, b: J.b, p: J.p || J.a, q: J.q || J.b, pattern: J.pattern || 'plain' }, shorts: KIT_BY_ID[c.shorts].color, frame: { a: F.a, b: F.b }, wheels: KIT_BY_ID[c.wheels].color };
+}
+
+/** A random outfit for a bot: any items (locked ones too). rand: () → [0, 1). */
+export function botKit(rand = Math.random) {
+  const pick = (slot) => { const l = KIT_ITEMS.filter((i) => i.slot === slot); return l[Math.floor(rand() * l.length)].id; };
+  return resolveKit({ jersey: pick('jersey'), shorts: rand() < .7 ? 'shorts-black' : pick('shorts'), frame: pick('frame'), wheels: pick('wheels') });
+}
+
+/** Items newly earned: in `after` and not in `before` (for the summary's card). */
+export function newlyUnlocked(before, after) {
+  return KIT_ITEMS.filter((i) => after.has(i.id) && !before.has(i.id) && !i.unlock.some((r) => r.type === 'default'));
+}

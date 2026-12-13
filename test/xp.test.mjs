@@ -52,7 +52,7 @@ test('levels: a curve that gets steeper, the level for a total, its progress; un
   // the unlocks: ascending levels, each a list of { kind, id, name } (placeholders for now)
   const levels = LEVEL_UNLOCKS.map((u) => u.level);
   assert.deepEqual(levels, [...levels].sort((a, b) => a - b));
-  for (const u of LEVEL_UNLOCKS) for (const x of u.unlocks) assert.ok(x.kind && x.id && x.name && x.placeholder);
+  for (const u of LEVEL_UNLOCKS) for (const x of u.unlocks) assert.ok(x.kind && x.id && x.name);   // ([rider kit] real items now, not placeholders)
   assert.deepEqual(unlocksAt(2), []);
   assert.deepEqual(unlockedBy(1), []);
   assert.equal(unlockedBy(LEVEL_CURVE.maxLevel).length, LEVEL_UNLOCKS.flatMap((u) => u.unlocks).length);

@@ -80,6 +80,7 @@ function useActiveProfile() {
   saveSettings(settings);
   session.settingsChanged();
   renderProfile();
+  import('./kit-ui.js').then((m) => m.refreshKit()).catch(() => {});   // ([rider kit] this rider's kit)
 }
 $('pdSwitch').addEventListener('change', (e) => {
   profiles.setActive(e.target.value);

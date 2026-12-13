@@ -25,6 +25,7 @@ const KITS = [[205, 1], [115, .9], [-28, .95], [255, 1], [160, .95], [30, 1.1], 
 const LANES = [.07, .37];
 const _f = new THREE.Vector3();   // (either side of the rider's own line, .22)
 
+import { botKit } from '../../../kit/catalog.js';   // [rider kit]
 export class RoadRiders {
   constructor(world, { count = 6, seed = 7 } = {}) {
     this.world = world; this.count = count; this.riders = []; this.disposed = false;
@@ -40,8 +41,11 @@ export class RoadRiders {
       const r = { look, phase: this.rand(), model: null, p: null, lane: LANES[i % LANES.length], base: 7.2 + this.rand() * 3.6, speed: 0, crank: this.rand() * 6, cadence: 82 + this.rand() * 14,
         pose: { pos: new THREE.Vector3(), fwd: new THREE.Vector3() } };
       this.riders.push(r);
+      const kit = botKit(this.rand);   // ([rider kit, 13 Dec] the riders on the road wear the catalog's kits, earned or not)
+      look.shirt = new THREE.Color(kit.jersey.a); look.pants = new THREE.Color(kit.shorts);
       loadRider({ kitHue: hue, kitLight: light }).then((m) => {
         if (this.disposed) return;
+        m.setKit?.(kit);
         m.group.name = `Road rider ${i + 1}`; m.group.visible = false; r.model = m; world.scene.add(m.group);
       }).catch((err) => world.log?.('3d', `Road rider model: ${err.message}`, 'debug'));
     }
