@@ -109,6 +109,9 @@ const CASES = {
   // (a right-angle corner eased to the 8 m radius: 7.2°/m)
   // (the shift: the lap's far turn at J2, 16.65 km, where the east loop's end turns back onto the stick)
   osnabrueck: { maxStep: 6.5, minRadius: 7.5, maxRate: 7.5, maxAccel: 1.5, maxShift: 4 },
+  // [ascenso polish, 12 Dec] KM 18 (owner: "some curves in the road are too sharp"): every bend eased to ~25 m, the San
+  // Ignacio hairpin (2.92 km) the tightest; unsmoothed the rider's turn rate jumped 10 °/m per m at the samples
+  km18: { maxStep: 6.5, minRadius: 20, maxRate: 3.5, maxAccel: 1, maxShift: 6.5 },
 };
 
 for (const [id, L] of Object.entries(CASES)) {

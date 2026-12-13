@@ -35,7 +35,10 @@ S['sound'] = {'note': 'race-day crowd and the finish loudspeaker; birdsong in th
 S['trees'] = {'nearM': 50}
 S['effects'] = {'canopyShade': {}, 'grade': {'saturation': 1.14, 'contrast': 0.07, 'warm': 0.2, 'lift': 0.02, 'sun': 1.05, 'sky': 0.95}}
 S['terrain'] = 'real-mountain'
-# (no roadAlign.turns: one hairpin, drawn as mapped — test/smooth-turns.test.mjs keeps the smoothing to its own routes)
+# [ascenso polish, 12 Dec] (owner: "some curves in the road are too sharp") the 10 m samples turned the rider in
+# snaps (10 °/m per m without easing); every bend eased to a 25 m radius at most 6 m off the mapped line
+# (rider ≤ 2.5 °/m, change ≤ 0.4 °/m per m: test/smooth-turns.test.mjs km18)
+S['roadAlign'] = {'turns': {'minRadiusM': 25, 'maxShiftM': 6}}
 S['realHorizon'] = False
 S['assets'] = 'models/scenery/coastal.json'
 S['extraAssets'] = ['models/scenery/regional.json']
@@ -59,19 +62,27 @@ S['vegetation'] = {
         'pack': 'andes', 'dryBelowM': 1500,
         'bands': [
             # the dry west hills above the barrios: guamo and samán, guadua and plantain in the gullies, blossom here and there
-            {'maxM': 1350, 'mix': {'guamo': 0.24, 'saman': 0.12, 'guadua': 0.14, 'palma': 0.1, 'guayacan': 0.08, 'gualanday': 0.08, 'platano': 0.1, 'yarumo': 0.14},
-             'sunny': {'guamo': 0.3, 'guayacan': 0.18, 'gualanday': 0.12, 'yarumo': 0.2, 'saman': 0.2},
+            {'maxM': 1350, 'mix': {'guamo': 0.3, 'saman': 0.14, 'guadua': 0.16, 'palma': 0.08, 'platano': 0.12, 'yarumo': 0.2},
+             'sunny': {'guamo': 0.4, 'yarumo': 0.3, 'saman': 0.3},
              'wet': {'guadua': 0.55, 'platano': 0.2, 'yarumo': 0.25}},
             # the transition (Patio Bonito to El Saladito)
-            {'maxM': 1700, 'mix': {'guamo': 0.18, 'yarumo': 0.16, 'encenillo': 0.16, 'roble': 0.1, 'guadua': 0.12, 'eucalipto': 0.1, 'palma': 0.04, 'platano': 0.06, 'gualanday': 0.04, 'sarro': 0.04},
+            {'maxM': 1700, 'mix': {'guamo': 0.2, 'yarumo': 0.16, 'encenillo': 0.16, 'roble': 0.12, 'guadua': 0.12, 'eucalipto': 0.1, 'palma': 0.04, 'platano': 0.06, 'sarro': 0.04},
              'wet': {'guadua': 0.45, 'sarro': 0.2, 'yarumo': 0.35}, 'shady': {'encenillo': 0.35, 'roble': 0.3, 'sarro': 0.15, 'yarumo': 0.2}},
             # the cloud forest of La Elvira: roble andino and encenillo, tree ferns in the damp, plantation pine and eucalyptus by KM 18
             {'maxM': 9000, 'mix': {'roble': 0.3, 'encenillo': 0.24, 'yarumo': 0.1, 'sarro': 0.14, 'eucalipto': 0.1, 'pino': 0.12},
              'wet': {'sarro': 0.45, 'yarumo': 0.2, 'encenillo': 0.35}, 'shady': {'roble': 0.4, 'sarro': 0.3, 'encenillo': 0.3}},
         ],
+        # [ascenso polish, 12 Dec] (owner: "Purple trees?" → keep a few) the flowering guayacán and gualanday only in the
+        # barrios and veredas (built-up land cover), a few among the yards' guamos, palms and plantains
+        # [ascenso polish, 12 Dec] crown radius and crown base (m, the grown models' at scale 1): no branches over the road
+        # below 5.5 m — upstate-trees.js ANDES_SPECIES, andes-forms.js
+        'crowns': {'saman': [12, 4.5], 'guamo': [5.5, 3.3], 'roble': [6.5, 9.6], 'encenillo': [5, 4.9], 'eucalipto': [4, 15.4],
+                   'guayacan': [6, 4.2], 'gualanday': [6.5, 4.5], 'palma': [4.5, 13], 'sarro': [3.6, 3.5], 'guadua': [6, 2],
+                   'platano': [2.8, 1.2], 'yarumo': [5, 9], 'pino': [3, 3]},
+        'town': {'guamo': 0.28, 'palma': 0.22, 'platano': 0.2, 'yarumo': 0.14, 'guayacan': 0.09, 'gualanday': 0.07},
         'roles': {'snag': ['eucalipto0', 'eucalipto0'], 'regrowth': ['guamo0', 'guamo1'], 'fireweed': 'heliconia', 'log': ['andesita0', 'andesita0'],
                   'stump': 'andesita0', 'moss': 'helecho', 'branch': 'helecho', 'stone': 'andesita0', 'creekShrub': 'heliconia', 'dryShrub': 'fique',
-                  'moistShrub': ['bore', 'cafeto'], 'krummholz': ['cafeto', 'cafeto'], 'chute': ['guadua0', 'guadua1'], 'talus': ['andesita0', 'andesita1'],
+                  'moistShrub': ['bore', 'cafeto'], 'krummholz': ['cafeto', 'cafeto'], 'chute': ['bore', 'heliconia'], 'talus': ['andesita0', 'andesita1'],
                   'openPlant': ['helecho', 'heliconia'], 'dryPlant': 'fique', 'giants': 'roble|saman|eucalipto', 'broadCrowns': 'saman|guamo'},
         'grasses': {'east': [['guineaseca', 0.5], ['guinea', 0.8], ['pastocorto', 1]], 'alpine': [['pastocorto', 0.7], ['helecho', 1]],
                     'subalpine': [['pastocorto', 0.5], ['helecho', 0.75], ['guinea', 1]], 'valley': [['guinea', 0.55], ['pastocorto', 0.85], ['guineaseca', 1]]},
@@ -151,21 +162,17 @@ S['boards'] = [
 
 # ---- race day: the invented Clásica Farallones (user, 12 Dec: an invented Colombian race, Vuelta and Clásico RCN style)
 S['raceDay'] = {
+    # [ascenso polish, 12 Dec] (owner: "crowds are too large in non-important parts of the race. Should only feature at
+    # key locations, beginning end etc") the start, La curva de San Ignacio, El Saladito's fire station, the last 2 km
+    # and the line; nothing on the open hills or along the barrios; (owner: "no camper vans") no camps
     'crowd': [
-        {'fromM': 0, 'toM': END, 'perM': 0.03, 'rows': 1, 'cheer': 0.45},
-        {'fromM': 0, 'toM': 420, 'perM': 0.6, 'rows': 2, 'flags': 0.18, 'name': 'La salida, Santa Rita'},
-        {'fromM': 900, 'toM': 2700, 'perM': 0.5, 'rows': 2, 'flags': 0.16, 'cheer': 0.7, 'name': 'Terrón Colorado'},
-        {'fromM': HAIRPIN - 260, 'toM': CHURCH + 140, 'perM': 1.05, 'rows': 3, 'flags': 0.28, 'cheer': 0.9, 'name': 'La curva de San Ignacio'},
-        {'fromM': 3700, 'toM': 4900, 'perM': 0.45, 'rows': 2, 'flags': 0.14, 'name': 'Vista Hermosa'},
-        {'fromM': 5150, 'toM': 6450, 'perM': 0.45, 'rows': 2, 'flags': 0.14, 'name': 'Patio Bonito'},
-        {'fromM': 8100, 'toM': 8400, 'perM': 0.5, 'rows': 2, 'flags': 0.12, 'name': 'Mirador de Cali'},
-        {'fromM': 10150, 'toM': 11500, 'perM': 0.6, 'rows': 2, 'flags': 0.18, 'cheer': 0.75, 'name': 'El Saladito'},
-        {'fromM': 13300, 'toM': 14000, 'perM': 0.4, 'rows': 2, 'flags': 0.12, 'name': 'La Elvira'},
-        {'fromM': FINISH - 2000, 'toM': FINISH - 400, 'perM': 0.8, 'rows': 3, 'flags': 0.2, 'cheer': 0.85, 'name': 'Los últimos 2 km'},
-        {'fromM': FINISH - 400, 'toM': END, 'perM': 1.2, 'rows': 3, 'flags': 0.26, 'cheer': 0.9, 'name': 'La meta, KM 18'},
+        {'fromM': 0, 'toM': 400, 'perM': 0.6, 'rows': 2, 'flags': 0.14, 'name': 'La salida, Santa Rita'},
+        {'fromM': HAIRPIN - 260, 'toM': CHURCH + 140, 'perM': 0.9, 'rows': 3, 'flags': 0.2, 'cheer': 0.9, 'name': 'La curva de San Ignacio'},
+        {'fromM': SALADITO - 150, 'toM': SALADITO + 150, 'perM': 0.55, 'rows': 2, 'flags': 0.14, 'cheer': 0.75, 'name': 'El Saladito'},
+        {'fromM': FINISH - 2000, 'toM': FINISH - 400, 'perM': 0.55, 'rows': 2, 'flags': 0.14, 'cheer': 0.85, 'name': 'Los últimos 2 km'},
+        {'fromM': FINISH - 400, 'toM': END, 'perM': 1.1, 'rows': 3, 'flags': 0.2, 'cheer': 0.9, 'name': 'La meta, KM 18'},
     ],
     'noCrowd': [],
-    'camps': [{'fromM': 6800, 'toM': 9900, 'perKm': 5}, {'fromM': 14500, 'toM': 16700, 'perKm': 10}],
     'barriers': [{'fromM': 0, 'toM': 420}, {'fromM': FINISH - 900, 'toM': END}],
     'kom': [],
     'kmToGo': [10, 5, 4, 3, 2],

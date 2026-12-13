@@ -797,10 +797,10 @@ const ANDES_SPECIES = {
     greens: ['#6f8a74', '#7a957d', '#64806a'], fall: ['#6f8a74', '#7a957d'], turn: [0] },
   guayacan: { H: 13, R: 6, fork: .32, trunkR: .34, trunk: '#5e544a', bark: BARK, gnarl: .5, up: .06,
     levels: [[5, .35, .95, .45], [4, .3, .7, .24], [3, .35, .6, .12]],
-    greens: ['#f2c418', '#f7d22c', '#e8b912'], fall: ['#e9c22a', '#f0cc35'], turn: [0] },
+    greens: ['#e9c22a', '#dcb530', '#6f8a3e', '#e2bc28'], fall: ['#e9c22a', '#f0cc35'], turn: [0] },
   gualanday: { H: 14, R: 6.5, fork: .32, trunkR: .34, trunk: '#5a5048', bark: BARK, flat: true, gnarl: .45, up: .03,
     levels: [[5, .35, 1, .46], [4, .3, .7, .24], [3, .35, .6, .12]],
-    greens: ['#9c7ec4', '#a888cf', '#8f72b8', '#6f8a4a'], fall: ['#9c7ec4', '#a888cf'], turn: [0] },
+    greens: ['#6f8a4a', '#9a8cb8', '#64823f', '#a596c2', '#6a8645'], fall: ['#6f8a4a', '#9a8cb8'], turn: [0] },
 };
 
 // [out-west] the red-rock desert's trees (makeUpstateTrees({ desert: true }), Out West 26 Nov 2026): Fremont cottonwood

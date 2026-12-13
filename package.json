@@ -34,6 +34,7 @@
     "skan:build": "python3 tools/build_pgh.py --city skan && python3 tools/pgh_city.py --city skan && python3 tools/skan_heroes.py && node tools/pgh_routes.mjs --city skan --write && node tools/qc_pgh.mjs routes/cities/skan.json --rides 200",
     "qc:map": "node tools/qc_map.mjs",
     "qc:legacy": "node tools/qc_legacy.mjs",
+    "qc:trees": "node tools/qc_tree_road.mjs",
     "qc:all": "node tools/qc.mjs",
     "qc:fix": "node tools/qc_fix.mjs",
     "qc:nyc": "node tools/qc_map.mjs nyc",

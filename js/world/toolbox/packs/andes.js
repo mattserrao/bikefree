@@ -32,7 +32,7 @@ const BROAD = {
   encenillo: { H: 14, R: 5, fork: .35, trunkR: .3, trunk: '#5b4a3e', colors: ['#3c5e34', '#6e5434'] },
   eucalipto: { H: 28, R: 4, fork: .55, trunkR: .38, trunk: '#c9c2b0', colors: ['#6f8a74', '#7a957d'] },
   guayacan: { H: 13, R: 6, fork: .32, trunkR: .34, trunk: '#5e544a', colors: ['#f2c418', '#e8b912'] },
-  gualanday: { H: 14, R: 6.5, fork: .32, trunkR: .34, trunk: '#5a5048', colors: ['#9c7ec4', '#8f72b8'] },
+  gualanday: { H: 14, R: 6.5, fork: .32, trunkR: .34, trunk: '#5a5048', colors: ['#6f8a4a', '#9a8cb8'] },
 };
 // plantation pine (Pinus patula by KM 18): the Rockies' conifer builder, a soft light crown
 const pine = (v, lod) => B.conifer(9601 + v, { H: 24 + v * 3, R: 3, colors: ['#3f5f3a', '#486a40', '#36553a'], trunk: '#5e4636',
