@@ -192,6 +192,7 @@ export class ForestPlanner {
       }
       // open ground: avalanche-chute alder, treeline krummholz, talus on the steep, meadow flowers by the road
       if (tier === 2) continue;
+      if (rich && tier === 0 && this.crowns && roadD < this.roadHalf + 4.5) continue;   // ([ascenso polish] a zones.crowns scene: the open ground's shrubs and agaves stand clear of the rider, 8 m out)
       if (rich && tier === 0) {
         // the forest floor near the road: down logs and stumps, moss, fallen branches, mossy stones;
         // shrubs by kind: willow by the creeks, thimbleberry in the moist valley, juniper on the dry rocks

@@ -151,6 +151,11 @@ export class StylizedTerrain {
     // go, now — their clearM takes the map's buildings out, and the trees keep clear of them
     this._routePlace = this.config.kits?.length && this.config.place?.length && !this.config.city
       ? placeAlongRoute(this.config.place, this.route, routeIndex, (la, lo) => this.proj.toLocal(la, lo), this.config.andenes?.widthM ?? 1.8) : [];
+    // [ascenso polish, 12 Dec] a town with sidewalks (andenes): no map building reaching onto the carriageway (a split lot's
+    // corner; qc:clipping found the rider riding through one at Santa Rita)
+    if (this.footprintPlan && this.config.andenes) {
+      this.footprintPlan.buildings = this.footprintPlan.buildings.filter((b) => !routeIndex.nearest(b.x, b.z, 3.5 + Math.min(b.r, 8) * .6));
+    }
     if (this.footprintPlan && this._routePlace.length) {
       const cut = this._routePlace.filter((q) => q.clearM);
       this.footprintPlan.buildings = this.footprintPlan.buildings.filter((b) => !cut.some((q) => Math.hypot(b.x - q.x, b.z - q.z) < q.clearM + b.r * .5));
@@ -233,11 +238,12 @@ export class StylizedTerrain {
         heroPlace = hf.place;
       }
     }
-    // [ascenso polish, 12 Dec] a far city below the climb (toolbox/landmarks/far-city.js): its blocks file loaded here
+    // [ascenso polish, 12 Dec] a far city below the climb (toolbox/landmarks/far-city.js): its blocks file loaded beside the
+    // build, never holding it up (a stalled fetch held the whole kit job once: no buildings, no crowd)
     if (this.config.farCity?.file && (this.config.farCity.tiers || ['balanced', 'high']).includes(this.qualityKey)) {
-      let data = null, FarCity = null;
-      yield { wait: Promise.all([fetch(new URL(`../../${this.config.farCity.file}`, import.meta.url)).then((r) => r.json()), import('./toolbox/landmarks/far-city.js')]).then(([d, mod]) => { data = d; FarCity = mod.FarCity; }, () => {}) };
-      if (data && FarCity) this.farCity = new FarCity(this.group, data, this.config.farCity, (la, lo) => this.proj.toLocal(la, lo), (x, z) => this.heightAt(x, z));
+      Promise.all([fetch(new URL(`../../${this.config.farCity.file}`, import.meta.url)).then((r) => r.json()), import('./toolbox/landmarks/far-city.js')])
+        .then(([data, { FarCity }]) => { if (!this.disposed && this.group) this.farCity = new FarCity(this.group, data, this.config.farCity, (la, lo) => this.proj.toLocal(la, lo), (x, z) => this.heightAt(x, z)); })
+        .catch((err) => console.warn(`far city: ${err.message}`));
     }
     // [ascenso polish, 12 Dec] buildingKit.lowKeepM: on Light, only the buildings within that distance of the road (the
     // phone's memory: Ascenso's split barrio lots added ~110 MB on Light; the hillsides beyond stay as land cover)

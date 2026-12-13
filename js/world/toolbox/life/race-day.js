@@ -446,7 +446,7 @@ export class RaceDay {
       }
     }
     if (!B.count) return;
-    const mesh = new THREE.Mesh(this._own(B.geometry()), this._own(RP.material())); mesh.name = 'Road paint (sprayed)'; mesh.userData.bake = false; mesh.renderOrder = 20;
+    const mesh = new THREE.Mesh(this._own(B.geometry()), this._own(RP.material())); mesh.name = 'Road paint (sprayed)'; mesh.userData.bake = false; mesh.userData.decal = true;   /* ([ascenso polish] flat on the tarmac: qc-clipping skips decals) */ mesh.renderOrder = 20;
     this._own(RP.texture());
     this.group.add(mesh);
   }
