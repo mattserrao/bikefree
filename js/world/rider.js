@@ -222,10 +222,10 @@ function riderMaterial(map, kit = null) {
               vec4 L = bfLogo();
               if (L.a >= 2.) {
                 // in the logo's box: anything but skin becomes the plain jersey (no "BIKEFREE" under the logo), then the logo
-                float skin0 = smoothstep(.18, .24, ch) * (1. - smoothstep(.44, .5, ch)) * smoothstep(.42, .5, mx) * step(c.b, c.g) * step(c.g, c.r);
-                float keep = 1. - skin0;
-                o = mix(o, uJA, keep * (1. - wN));
-                o = mix(o, L.rgb, (L.a - 2.) * keep);
+                // (all of it, skin test or not: the print's soft white-on-orange edges read as skin and left a ghost of its
+                //  letters; the boxes sit on the back and chest, clear of the neck and arms)
+                o = uJA;
+                o = mix(o, L.rgb, L.a - 2.);
               }
             }
           } else if (p == 7. || p == 8.) {   // the legs: the shorts' legs and their grippers
