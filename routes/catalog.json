@@ -792,8 +792,7 @@
         ]
       ],
       "profile_opts": {
-        "smooth_m": 160,
-        "max_grade": 12
+        "smooth_m": 160
       },
       "pois": {
         "San Ignacio de Loyola": [
@@ -808,6 +807,11 @@
           3.50722,
           -76.62012
         ]
+      },
+      "ele_gpx": "tools/data/km18/virtual-ascenso-km18.gpx",
+      "ele_opts": {
+        "close_m": 200,
+        "sigma_m": 90
       }
     },
     "scene": "routes/scenes/km18.json"

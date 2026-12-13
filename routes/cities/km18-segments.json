@@ -26,11 +26,11 @@
     -76.6213
    ],
    "lengthM": 16830,
-   "gainM": 941,
+   "gainM": 939,
    "avgGradePct": 5.6,
-   "maxGradePct": 11.7,
-   "eleStart": 1047.4,
-   "eleEnd": 1988.5,
+   "maxGradePct": 13.7,
+   "eleStart": 1049.3,
+   "eleEnd": 1988.2,
    "route": {
     "fromM": 0,
     "toM": 16830
@@ -53,11 +53,11 @@
     -76.589285
    ],
    "lengthM": 6280,
-   "gainM": 346,
-   "avgGradePct": 5.5,
-   "maxGradePct": 11.7,
-   "eleStart": 1069,
-   "eleEnd": 1415.3,
+   "gainM": 339,
+   "avgGradePct": 5.4,
+   "maxGradePct": 11.1,
+   "eleStart": 1070.9,
+   "eleEnd": 1409.7,
    "route": {
     "fromM": 470,
     "toM": 6750
@@ -80,11 +80,11 @@
     -76.603649
    ],
    "lengthM": 4100,
-   "gainM": 269,
-   "avgGradePct": 6.6,
-   "maxGradePct": 10.8,
-   "eleStart": 1389.6,
-   "eleEnd": 1658.9,
+   "gainM": 267,
+   "avgGradePct": 6.5,
+   "maxGradePct": 13.7,
+   "eleStart": 1390.5,
+   "eleEnd": 1657.5,
    "route": {
     "fromM": 6450,
     "toM": 10550
@@ -107,11 +107,11 @@
     -76.6213
    ],
    "lengthM": 6580,
-   "gainM": 347,
-   "avgGradePct": 5.3,
-   "maxGradePct": 10.3,
-   "eleStart": 1641.5,
-   "eleEnd": 1988.5,
+   "gainM": 342,
+   "avgGradePct": 5.2,
+   "maxGradePct": 9.1,
+   "eleStart": 1645.8,
+   "eleEnd": 1988.2,
    "route": {
     "fromM": 10250,
     "toM": 16830

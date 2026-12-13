@@ -17,7 +17,7 @@ Three kinds:
     python3 tools/build_park_routes.py bigsur zion  # build some (index.json is merged)
     python3 tools/build_park_routes.py --prune-existing [ids]   # offline: cut spurs and smooth jogs in existing GPX
 """
-import io, json, math, os, sys, urllib.request, urllib.parse
+import io, json, math, os, re, sys, urllib.request, urllib.parse
 from xml.sax.saxutils import escape
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from citylib import dem, geo, net, provenance  # noqa: E402
@@ -253,6 +253,46 @@ def road_profile(eles, bridge_m=400, cliff_m=200, smooth_m=60, step=10, max_grad
     return limit_grade(e, max_grade, step=step) if max_grade else e
 
 
+def profile_from_gpx(pts, gpx_path, close_m=200, sigma_m=90, step=10):
+    """[km18 feel, 13 Dec] The road's heights from a recorded GPX (the owner's ride or Strava route) in place of the
+    terrain model: each of our points takes the height of the nearest spot on the recorded line (walked forward, so a
+    hairpin never jumps to the other leg), dips narrower than close_m are filled (a 'closing'), then a light Gaussian
+    (sigma_m). No grade cap: the recorded climb keeps its own ramps. Only heights change: the line, and so the road's
+    surfaces, paint and everything placed by metre, stay where they are."""
+    path = gpx_path if os.path.isabs(gpx_path) else os.path.join(ROOT, gpx_path)
+    rec = [(float(a), float(b), float(e)) for a, b, e in
+           re.findall(r'lat="([-\d.]+)" lon="([-\d.]+)"[^>]*>\s*<ele>([-\d.]+)', open(path).read())]
+    lat0 = rec[0][0]
+    kx, ky = 111320 * math.cos(math.radians(lat0)), 110574
+    R = [(lon * kx, lat * ky) for lat, lon, _ in rec]
+    P = [(lon * kx, lat * ky) for lat, lon in pts]
+    out, j = [], 0
+    for g in P:
+        best = None
+        for k in range(max(0, j - 50), min(len(R) - 1, j + 400)):
+            (ax, ay), (bx, by) = R[k], R[k + 1]
+            vx, vy = bx - ax, by - ay
+            l2 = vx * vx + vy * vy or 1e-9
+            t = max(0.0, min(1.0, ((g[0] - ax) * vx + (g[1] - ay) * vy) / l2))
+            d = math.hypot(g[0] - ax - t * vx, g[1] - ay - t * vy)
+            if best is None or d < best[0]:
+                best = (d, k, t)
+        _, j, t = best
+        out.append(rec[j][2] + t * (rec[j + 1][2] - rec[j][2]))
+    if close_m:
+        b = max(1, close_m // step // 2)
+        pad = [out[0]] * (2 * b + 1) + out + [out[-1]] * (2 * b + 1)
+        out = _window(_window(pad, b, max), b, min)[2 * b + 1:-(2 * b + 1)]
+    if sigma_m:
+        s = sigma_m / step
+        r = int(3 * s) + 1
+        w = [math.exp(-0.5 * (i / s) ** 2) for i in range(-r, r + 1)]
+        pad = [out[0]] * r + out + [out[-1]] * r
+        tw = sum(w)
+        out = [sum(w[q] * pad[i + q] for q in range(len(w))) / tw for i in range(len(out))]
+    return out
+
+
 def write_gpx(key, park, pts, eles, oab):
     os.makedirs(OUT, exist_ok=True)
     with open(os.path.join(OUT, f'{key}.gpx'), 'w') as f:
@@ -361,7 +401,10 @@ def build(key):
         print(f'{key}: pruned {removed/1000:.1f} km of spurs')
     total = sum(haversine(a, b) for a, b in zip(pts, pts[1:]))
     gap = haversine(pts[0], pts[-1])
-    if one:
+    if one and park.get('ele_gpx'):
+        # [km18 feel, 13 Dec] heights from a recorded GPX (routing.ele_gpx, routing.ele_opts)
+        eles = profile_from_gpx(pts, park['ele_gpx'], **park.get('ele_opts', {}))
+    elif one:
         eles = road_profile([max(park.get('min_ele', -1e9), elevation(lat, lon)) for lat, lon in pts], **park.get('profile_opts', {}))
     elif oab:
         # road profile on the outbound leg, mirrored for the way back (both legs identical)

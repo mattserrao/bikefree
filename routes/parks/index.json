@@ -308,7 +308,7 @@
     "name": "KM18",
     "park": "Cali → Kilómetro 18 (KM 18), Vía al Mar, Valle del Cauca, Colombia",
     "km": 16.8,
-    "climbM": 941,
+    "climbM": 939,
     "file": "routes/parks/km18.gpx",
     "oneWay": true,
     "stops": [
@@ -327,10 +327,10 @@
     ],
     "stats": {
       "total": 33660,
-      "ascent": 941.3043180428369,
+      "ascent": 939.1252003532156,
       "turnS": 16830,
       "oneWay": {
-        "ascent": 941.3043180428369
+        "ascent": 939.0745794721875
       },
       "stageRoute": true
     },
