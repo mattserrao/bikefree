@@ -4,7 +4,7 @@
  "counts": {
   "models": 374,
   "textures": 42,
-  "kits": 239
+  "kits": 241
  },
  "models": [
   {
@@ -5167,7 +5167,8 @@
     "goingtothesun",
     "hetchhetchy",
     "osnabrueck",
-    "pgh (old)"
+    "pgh (old)",
+    "routes/scenes/km18.json"
    ],
    "landmark": false
   },
@@ -5186,7 +5187,8 @@
     "goingtothesun",
     "hetchhetchy",
     "osnabrueck",
-    "pgh (old)"
+    "pgh (old)",
+    "routes/scenes/km18.json"
    ],
    "landmark": false
   },
@@ -5206,7 +5208,8 @@
     "goingtothesun",
     "hetchhetchy",
     "osnabrueck",
-    "pgh (old)"
+    "pgh (old)",
+    "routes/scenes/km18.json"
    ],
    "landmark": false
   },
@@ -5226,7 +5229,8 @@
     "goingtothesun",
     "hetchhetchy",
     "osnabrueck",
-    "pgh (old)"
+    "pgh (old)",
+    "routes/scenes/km18.json"
    ],
    "landmark": false
   },
@@ -5246,7 +5250,8 @@
     "goingtothesun",
     "hetchhetchy",
     "osnabrueck",
-    "pgh (old)"
+    "pgh (old)",
+    "routes/scenes/km18.json"
    ],
    "landmark": false
   },
@@ -5265,7 +5270,8 @@
     "goingtothesun",
     "hetchhetchy",
     "osnabrueck",
-    "pgh (old)"
+    "pgh (old)",
+    "routes/scenes/km18.json"
    ],
    "landmark": false
   },
@@ -5284,7 +5290,8 @@
     "goingtothesun",
     "hetchhetchy",
     "osnabrueck",
-    "pgh (old)"
+    "pgh (old)",
+    "routes/scenes/km18.json"
    ],
    "landmark": false
   },
@@ -5303,7 +5310,8 @@
     "goingtothesun",
     "hetchhetchy",
     "osnabrueck",
-    "pgh (old)"
+    "pgh (old)",
+    "routes/scenes/km18.json"
    ],
    "landmark": false
   },
@@ -5322,7 +5330,8 @@
     "goingtothesun",
     "hetchhetchy",
     "osnabrueck",
-    "pgh (old)"
+    "pgh (old)",
+    "routes/scenes/km18.json"
    ],
    "landmark": false
   },
@@ -5341,7 +5350,8 @@
     "goingtothesun",
     "hetchhetchy",
     "osnabrueck",
-    "pgh (old)"
+    "pgh (old)",
+    "routes/scenes/km18.json"
    ],
    "landmark": false
   },
@@ -5361,7 +5371,8 @@
     "goingtothesun",
     "hetchhetchy",
     "osnabrueck",
-    "pgh (old)"
+    "pgh (old)",
+    "routes/scenes/km18.json"
    ],
    "landmark": false
   },
@@ -5381,7 +5392,8 @@
     "goingtothesun",
     "hetchhetchy",
     "osnabrueck",
-    "pgh (old)"
+    "pgh (old)",
+    "routes/scenes/km18.json"
    ],
    "landmark": false
   },
@@ -5400,7 +5412,8 @@
     "goingtothesun",
     "hetchhetchy",
     "osnabrueck",
-    "pgh (old)"
+    "pgh (old)",
+    "routes/scenes/km18.json"
    ],
    "landmark": false
   },
@@ -5419,7 +5432,8 @@
     "goingtothesun",
     "hetchhetchy",
     "osnabrueck",
-    "pgh (old)"
+    "pgh (old)",
+    "routes/scenes/km18.json"
    ],
    "landmark": false
   },
@@ -5438,7 +5452,8 @@
     "goingtothesun",
     "hetchhetchy",
     "osnabrueck",
-    "pgh (old)"
+    "pgh (old)",
+    "routes/scenes/km18.json"
    ],
    "landmark": false
   },
@@ -5457,7 +5472,8 @@
     "goingtothesun",
     "hetchhetchy",
     "osnabrueck",
-    "pgh (old)"
+    "pgh (old)",
+    "routes/scenes/km18.json"
    ],
    "landmark": false
   },
@@ -5476,7 +5492,8 @@
     "goingtothesun",
     "hetchhetchy",
     "osnabrueck",
-    "pgh (old)"
+    "pgh (old)",
+    "routes/scenes/km18.json"
    ],
    "landmark": false
   },
@@ -5495,7 +5512,8 @@
     "goingtothesun",
     "hetchhetchy",
     "osnabrueck",
-    "pgh (old)"
+    "pgh (old)",
+    "routes/scenes/km18.json"
    ],
    "landmark": false
   },
@@ -5528,7 +5546,8 @@
     "hetchhetchy",
     "js/world/toolbox/scene-schema.js",
     "osnabrueck",
-    "pgh (old)"
+    "pgh (old)",
+    "routes/scenes/km18.json"
    ],
    "landmark": false
   },
@@ -5549,7 +5568,8 @@
     "hetchhetchy",
     "js/world/toolbox/scene-schema.js",
     "osnabrueck",
-    "pgh (old)"
+    "pgh (old)",
+    "routes/scenes/km18.json"
    ],
    "landmark": false
   },
@@ -5570,7 +5590,8 @@
     "hetchhetchy",
     "js/world/toolbox/scene-schema.js",
     "osnabrueck",
-    "pgh (old)"
+    "pgh (old)",
+    "routes/scenes/km18.json"
    ],
    "landmark": false
   },
@@ -5590,7 +5611,8 @@
     "hetchhetchy",
     "js/world/toolbox/scene-schema.js",
     "osnabrueck",
-    "pgh (old)"
+    "pgh (old)",
+    "routes/scenes/km18.json"
    ],
    "landmark": false
   },
@@ -5611,7 +5633,8 @@
     "hetchhetchy",
     "js/world/toolbox/scene-schema.js",
     "osnabrueck",
-    "pgh (old)"
+    "pgh (old)",
+    "routes/scenes/km18.json"
    ],
    "landmark": false
   },
@@ -5632,7 +5655,8 @@
     "hetchhetchy",
     "js/world/toolbox/scene-schema.js",
     "osnabrueck",
-    "pgh (old)"
+    "pgh (old)",
+    "routes/scenes/km18.json"
    ],
    "landmark": false
   },
@@ -5653,7 +5677,8 @@
     "hetchhetchy",
     "js/world/toolbox/scene-schema.js",
     "osnabrueck",
-    "pgh (old)"
+    "pgh (old)",
+    "routes/scenes/km18.json"
    ],
    "landmark": false
   },
@@ -5673,7 +5698,8 @@
     "hetchhetchy",
     "js/world/toolbox/scene-schema.js",
     "osnabrueck",
-    "pgh (old)"
+    "pgh (old)",
+    "routes/scenes/km18.json"
    ],
    "landmark": false
   },
@@ -5693,7 +5719,8 @@
     "hetchhetchy",
     "js/world/toolbox/scene-schema.js",
     "osnabrueck",
-    "pgh (old)"
+    "pgh (old)",
+    "routes/scenes/km18.json"
    ],
    "landmark": false
   },
@@ -5713,7 +5740,8 @@
     "hetchhetchy",
     "js/world/toolbox/scene-schema.js",
     "osnabrueck",
-    "pgh (old)"
+    "pgh (old)",
+    "routes/scenes/km18.json"
    ],
    "landmark": false
   }
@@ -5840,6 +5868,7 @@
     "js/world/toolbox/packs/blender-kits.js",
     "js/world/toolbox/scene-schema.js",
     "js/world/toolbox/structures/arch-bridges.js",
+    "js/world/toolbox/structures/buildings/assemble.js",
     "js/world/toolbox/structures/buildings/north-german.js",
     "js/world/toolbox/structures/buildings/presets.js",
     "js/world/toolbox/structures/buildings/recipe.js",
@@ -5872,6 +5901,7 @@
     "js/world/toolbox/packs/blender-kits.js",
     "js/world/toolbox/scene-schema.js",
     "js/world/toolbox/structures/arch-bridges.js",
+    "js/world/toolbox/structures/buildings/assemble.js",
     "js/world/toolbox/structures/buildings/north-german.js",
     "js/world/toolbox/structures/buildings/presets.js",
     "js/world/toolbox/structures/buildings/recipe.js",
@@ -6107,6 +6137,7 @@
     "js/world/toolbox/materials/pbr-sets.js",
     "js/world/toolbox/materials/surfaces.js",
     "js/world/toolbox/packs/alps.js",
+    "js/world/toolbox/packs/andes.js",
     "js/world/toolbox/packs/blender-kits.js",
     "js/world/toolbox/packs/index.js",
     "js/world/toolbox/packs/meta.js",
@@ -6131,6 +6162,7 @@
     "outwest",
     "pgh",
     "pgh (old)",
+    "routes/scenes/km18.json",
     "routes/scenes/pittsburgh-oakland-city.json"
    ]
   },
@@ -6175,6 +6207,7 @@
     "js/world/toolbox/materials/pbr-sets.js",
     "js/world/toolbox/materials/surfaces.js",
     "js/world/toolbox/packs/alps.js",
+    "js/world/toolbox/packs/andes.js",
     "js/world/toolbox/packs/blender-kits.js",
     "js/world/toolbox/packs/index.js",
     "js/world/toolbox/packs/meta.js",
@@ -6199,6 +6232,7 @@
     "outwest",
     "pgh",
     "pgh (old)",
+    "routes/scenes/km18.json",
     "routes/scenes/pittsburgh-oakland-city.json"
    ]
   },
@@ -8442,6 +8476,15 @@
    "mapOwned": false
   },
   {
+   "module": "packs/andes.js",
+   "folder": "packs",
+   "exports": [
+    "makeAndesPack"
+   ],
+   "desc": "Regional pack \"andes\" (first used by KM 18; see ./meta.js): the Valle del Cauca's slopes above Cali — the dry west",
+   "mapOwned": false
+  },
+  {
    "module": "packs/blender-kits.js",
    "folder": "packs",
    "exports": [
@@ -8856,6 +8899,20 @@
    "mapOwned": false
   },
   {
+   "module": "vegetation/andes-forms.js",
+   "folder": "vegetation",
+   "exports": [
+    "palm",
+    "treefern",
+    "guadua",
+    "platano",
+    "yarumo",
+    "makeAndesForms"
+   ],
+   "desc": "Toolbox vegetation: the Andean forms the grown-tree recipe can't make (KM 18, Cali's west hills; user, 12 Dec 2026:",
+   "mapOwned": false
+  },
+  {
    "module": "vegetation/blue-noise.js",
    "folder": "vegetation",
    "exports": [
@@ -9082,6 +9139,7 @@
   ],
   "packs": [
    "alps",
+   "andes",
    "blender-kits",
    "northeast",
    "northern-rockies"

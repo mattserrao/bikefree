@@ -16,10 +16,10 @@ old = json.load(open(PATH))
 END = 16825          # the route's length (routes/parks/km18.gpx)
 FINISH = 16790       # the line, at the top
 # landmarks (metres along the route; GPX and OSM, 12 Dec 2026)
-CHURCH = 3382        # Iglesia San Ignacio de Loyola (the hairpin above it at 2954)
-HAIRPIN = 2954
-SALADITO = 10396     # Estación de Bomberos X9, El Saladito
-MAMMA_MIA = 15489    # the restaurants below the top
+CHURCH = 3357        # Iglesia San Ignacio de Loyola (the hairpin below it at 2929)
+HAIRPIN = 2929
+SALADITO = 10371     # Estación de Bomberos X9, El Saladito
+MAMMA_MIA = 15464    # the restaurants below the top
 
 S = {}
 S['format'] = 'bikefree-scene-1'
@@ -35,7 +35,7 @@ S['sound'] = {'note': 'race-day crowd and the finish loudspeaker; birdsong in th
 S['trees'] = {'nearM': 50}
 S['effects'] = {'canopyShade': {}, 'grade': {'saturation': 1.14, 'contrast': 0.07, 'warm': 0.2, 'lift': 0.02, 'sun': 1.05, 'sky': 0.95}}
 S['terrain'] = 'real-mountain'
-S['roadAlign'] = {'turns': {'minRadiusM': 8}}
+# (no roadAlign.turns: one hairpin, drawn as mapped — test/smooth-turns.test.mjs keeps the smoothing to its own routes)
 S['realHorizon'] = False
 S['assets'] = 'models/scenery/coastal.json'
 S['extraAssets'] = ['models/scenery/regional.json']

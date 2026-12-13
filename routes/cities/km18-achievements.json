@@ -7,43 +7,43 @@
    {
     "id": "terron-colorado",
     "name": "Terrón Colorado",
-    "lat": 3.450153,
-    "lon": -76.558655,
+    "lat": 3.450255,
+    "lon": -76.558968,
     "r": 45
    },
    {
     "id": "vista-hermosa",
     "name": "Vista Hermosa",
-    "lat": 3.453717,
-    "lon": -76.573562,
+    "lat": 3.453806,
+    "lon": -76.57385,
     "r": 45
    },
    {
     "id": "patio-bonito",
     "name": "Patio Bonito",
-    "lat": 3.460024,
-    "lon": -76.583695,
+    "lat": 3.460262,
+    "lon": -76.583881,
     "r": 45
    },
    {
     "id": "el-saladito",
     "name": "El Saladito",
-    "lat": 3.489901,
-    "lon": -76.602456,
+    "lat": 3.490194,
+    "lon": -76.60241,
     "r": 45
    },
    {
     "id": "la-elvira",
     "name": "La Elvira",
-    "lat": 3.490945,
-    "lon": -76.611674,
+    "lat": 3.491141,
+    "lon": -76.611903,
     "r": 45
    },
    {
     "id": "kilometro-18",
     "name": "Kilómetro 18",
-    "lat": 3.514209,
-    "lon": -76.622093,
+    "lat": 3.51451,
+    "lon": -76.622125,
     "r": 45
    }
   ],
@@ -51,8 +51,8 @@
    {
     "id": "curva-san-ignacio",
     "name": "La curva de San Ignacio",
-    "lat": 3.4523,
-    "lon": -76.573884,
+    "lat": 3.452415,
+    "lon": -76.57387,
     "r": 40
    }
   ],
@@ -60,8 +60,8 @@
    {
     "id": "mirador",
     "name": "Mirador de Cali",
-    "lat": 3.477638,
-    "lon": -76.596925,
+    "lat": 3.477575,
+    "lon": -76.597208,
     "r": 45
    }
   ],
@@ -69,8 +69,8 @@
    {
     "id": "finish",
     "name": "Meta, KM 18",
-    "lat": 3.517081,
-    "lon": -76.62167,
+    "lat": 3.517347,
+    "lon": -76.621527,
     "r": 40
    }
   ]

@@ -300,7 +300,7 @@ export const MAPS = {
       const A = [], { sets } = ctx, sc = ctx.scene;
       sets.barrios = (sc.boards || []).filter((b) => b.kind === 'town').map((b) => ctx.atPoint(ctx.slug(b.title), b.title, b.atM + 40, 45));
       if (sets.barrios.length) A.push({ id: 'barrios', name: 'De barrio en barrio', description: `Ride through all ${sets.barrios.length} barrios and veredas on the way up`, icon: 'distance', criteria: visit('barrios') });
-      sets.curva = [ctx.atPoint('curva-san-ignacio', 'La curva de San Ignacio', 2954, 40)];
+      sets.curva = [ctx.atPoint('curva-san-ignacio', 'La curva de San Ignacio', 2929, 40)];
       A.push({ id: 'curva', name: 'La curva de San Ignacio', description: 'Ride round the hairpin under the San Ignacio church, through the loudest crowd on the climb', icon: 'kom', criteria: visit('curva') });
       sets.mirador = [ctx.atPoint('mirador', 'Mirador de Cali', 8240, 45)];
       A.push({ id: 'mirador', name: 'Cali a tus pies', description: 'Reach the Mirador de Cali, the city spread out below', icon: 'distance', criteria: visit('mirador') });

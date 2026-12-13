@@ -2910,19 +2910,24 @@ User: "Merge the open PR first, then work on a new test branch. List the action 
 
 ## KM 18 (`km18-test`)
 
-**Goal:** a new route from the `mountain` preset (Mountain pass) with the toolbox standard look (gentle cartoon, baked midday light).
+### v0.25.0 — KM 18 · Clásica Farallones — branch `km18-test` *(user, 12 Dec 2026: "Begin with KM18. We need to achieve a high level of polish and accuracy to the route, buildings, materials, and feel. It should be kitted with a cycling race day feel. Language accurate graffiti on the road, achievements etc. everything to make this a marque route and race.")*
 
-**Decisions:**
-- Real road: _which road, which direction, one way or out and back_
-- Art level, weather, traffic, life: _from the preset unless decided otherwise_
+**Goal:** Cali's own climb — Santa Rita up the Vía al Mar through Terrón Colorado, Vista Hermosa and Patio Bonito, over the dry west hills, through El Saladito and the cloud forest of La Elvira to the top at Kilómetro 18 (1,989 m) — as a marque route on race day. Route-only climb, listed with the legacy maps (a "Colombia" bubble under the US map).
 
-**Passes** (claude/new_route.md):
-- [ ] 2 Road: GPX within 30 m of the chosen road, course QC clean (`python3 tools/build_park_routes.py km18`, `npm run routes:build`, `npm run qc -- km18`)
-- [ ] 2b Wireframe ride (optional)
-- [ ] 3 Baseline review in docs/km18/REVIEW.md
-- [ ] 4 Terrain and water (python3 tools/build_terrain_grid.py km18)
-- [ ] 5 Vegetation (regional pack: northern-rockies)
-- [ ] 6 Atmosphere (fog layers, vista kit)
-- [ ] 7 Towns and landmarks (placed by distance once the road is final)
-- [ ] 8 Life and polish
-- [ ] 9 Check and ship: `npm run lint:scenes`, `npm test`, `qc --strict`, snapshots, ride on the M4 Air
+**Decisions** (user, 12 Dec):
+- Race: an invented Colombian race (Vuelta / Clásico RCN style) → the *Clásica Farallones*, etapa reina
+- Road paint: Spanish, invented names and slang only — no real riders
+- Mood: morning, with fog that clears as you climb so the views open up
+- Town: all the real footprints (Microsoft ML footprints), cheap far levels
+
+**Done:**
+- [x] Road: BRouter on the Strava "Virtual – Ascenso KM 18" line (25 waypoints off it), ≤14 m from it all the way; 16.8 km, 942 m, grade capped at 12 % (`profile_opts`); course QC strict clean
+- [x] Terrain grid (AWS, 10 m near the road); places: OSM + 5,753 Microsoft footprints (`tools/fetch_open_landdata.py`, `places.footprints: ["osm", "ms"]`) and ESA WorldCover land cover where OSM is silent (`places.landcover: "worldcover"`) — build_places.py
+- [x] `andes` pack (`packs/andes.js`, meta): stand-ins for the grown Valle del Cauca trees of `upstate-trees.js` `{ andes: true }` — samán, guamo, roble andino, encenillo, eucalipto, guayacán amarillo, gualanday — and the modelled forms (`vegetation/andes-forms.js`): royal palm, tree fern, guadua, plantain, yarumo; heliconia, bracken, elephant ear, fique, coffee; montbretia, busy lizzie, daisies, botoncillo; andesite boulders; grotto, living-post fence, water tank. Vegetation zones by height (dry hills → transition → cloud forest)
+- [x] Building presets `cali-norte`, `cali-ladera`, `valle-vereda`, `valle-finca`; new style keys `roofTanks`, `rebar`, `unfinished` (self-built flat roofs: the black tank, the next storey's columns and rebar, bare brick courses — `assemble.js selfBuiltRoof`) and `balconyStyle: "concrete"`
+- [x] Morning fog: weather `bankBaseM` / `bankIn` / `bankFadeM` / `fogInM` — a bank from 900 m to 1,450 m in the clear preset, thick at the start, gone by ~km 7
+- [x] Race day in Spanish: `raceDay.labels` (META, ÚLTIMO KM, FALTAN n KM), `spray` (the sprayed road-paint atlas with Spanish words), Colombian flags; crowds at La curva de San Ignacio, the barrios, El Saladito and the last 2 km
+- [x] Green INVÍAS boards (`boards[].style: "co"`): the barrios, El Saladito, La Elvira, the Mirador, "Alto de KM 18 · 1.989 m.s.n.m."
+- [x] Segments (GPM / CUMBRE / META): KM 18, Terrón Colorado, Los Cerros, La Elvira; 12 achievements incl. timed ones (`criteria.maxS`: under the hour, *Escarabajo* under 45 min — js/achievements.js onSegment takes the time)
+- [x] Phone: `node tools/phone_memory_check.mjs --scene km18` — loads on Low, renderer peak 820 MB, heap 184 MB
+- [ ] Ride it on the Mac and the iPhone 15 (githack link)
