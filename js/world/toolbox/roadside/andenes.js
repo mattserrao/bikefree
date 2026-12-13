@@ -50,6 +50,9 @@ export class Andenes {
     // which bins are built-up on which side: a house within frontM of the road edge
     for (const b of buildings || []) {
       if (b.s < o.fromM || b.s > end) continue;
+      // ([km18 realism, 13 Dec] zones: [[fromM, toM], …] — only where the real road has its walks: the barrios, the villages,
+      //  the summit; a finca in open country has a verge, not a concrete walk)
+      if (o.zones && !o.zones.some(([a, z]) => b.s >= a && b.s <= z)) continue;
       const { position: p, right } = roadFrame(route, index, b.s);
       const lat = (b.x - p.x) * right.x + (b.z - p.z) * right.z;
       const off = Math.abs(lat) - ROAD_HALF - Math.min(b.r, 8) * .6;

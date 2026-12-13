@@ -682,6 +682,153 @@ def cerca(lod):
     return M
 
 
+# ---------------------------------------------------------------- [km18 realism, 13 Dec] the summit (owner's photo and
+# satellite view): the yellow footbridge over the road, the finish barriers under it, the restaurant sheds, the postres tent
+YEL, YEL_D = '#e2b62a', '#c49a22'
+
+
+def lattice(M, x0, x1, y, z0, z1, lod, col=YEL, bay=1.5):
+    """A lattice railing side along x at y: top and bottom chords, posts every bay, a mid rail, a diagonal in each bay."""
+    t = .07
+    bx(M, x0, x1, y - t, y + t, z1 - .1, z1, col); bx(M, x0, x1, y - t, y + t, z0, z0 + .1, col)
+    n = max(1, round((x1 - x0) / bay))
+    for k in range(n + 1):
+        x = x0 + (x1 - x0) * k / n
+        bx(M, x - .05, x + .05, y - t, y + t, z0, z1, col)
+    if lod <= 1:
+        bx(M, x0, x1, y - .04, y + .04, (z0 + z1) / 2 - .03, (z0 + z1) / 2 + .03, col)
+        if lod == 0:
+            for k in range(n):
+                xa, xb = x0 + (x1 - x0) * k / n, x0 + (x1 - x0) * (k + 1) / n
+                M.merge(beam_mesh((xa, y, z0 + .1), (xb, y, z1 - .1), .04, .04, col))
+
+
+def puente(lod):
+    """The KM 18 footbridge. Origin: the road's centre line on the ground; x across the road (+x the uphill rider's right),
+    y along it (+y up the road). One truss span of 17 m, the deck 5.1 m over the road, lattice sides 1.3 m; on the right a
+    stair tower with two switchback flights on the sidewalk, on the left the deck lands on the raised bank."""
+    M = K.Mesh(f'puente-{lod}')
+    Z, W, X0, X1 = 5.1, 2.0, -9.5, 7.5
+    # the deck (a steel box girder, weathered yellow) and its lattice sides
+    bx(M, X0, X1, -W / 2, W / 2, Z - .45, Z, YEL_D)
+    bx(M, X0, X1, -W / 2 + .05, W / 2 - .05, Z, Z + .04, '#8e8a82')
+    for y in (-W / 2, W / 2): lattice(M, X0, X1, y, Z, Z + 1.3, lod)
+    # the green banner at mid-span, on the side the riders come up to (−y), and a patch of pink graffiti on the left third
+    bx(M, -2.6, 1.6, -W / 2 - .12, -W / 2 - .08, Z + .15, Z + 1.15, '#1d7a3a')
+    if lod <= 1:
+        bx(M, -2.3, 1.3, -W / 2 - .13, -W / 2 - .12, Z + .55, Z + .75, '#f4f4ee')
+        bx(M, -8.5, -5.0, -W / 2 - .1, -W / 2 - .09, Z + .3, Z + 1.0, '#d86aa8')
+    # the left end: a pier into the bank
+    bx(M, X0 - .4, X0 + .4, -.6, .6, 0, Z - .45, CONC)
+    # the stair tower on the right: four columns, two flights round a landing, the same lattice railings
+    T0, T1 = X1, X1 + 3.2
+    for x in (T0, T1):
+        for y in (-1.6, 1.6): bx(M, x - .12, x + .12, y - .12, y + .12, 0, Z + 1.3, YEL)
+    bx(M, T0, T1, -1.6, 1.6, Z - .3, Z, YEL_D)                       # the top landing
+    bx(M, T0, T1, -1.6, -.4, Z / 2 - .2, Z / 2, YEL_D)              # the half landing
+    steps = 14 if lod == 0 else 6 if lod == 1 else 2
+    for fl, (ya, yb, za, zb, xa, xb) in enumerate(((1.6, -1.6, 0, Z / 2, T0 + .1, T0 + 1.5), (-1.6, 1.6, Z / 2, Z, T0 + 1.7, T1 - .1))):
+        for k in range(steps):
+            f0, f1 = k / steps, (k + 1) / steps
+            y0_, y1_ = ya + (yb - ya) * f0, ya + (yb - ya) * f1
+            bx(M, xa, xb, min(y0_, y1_), max(y0_, y1_), za + (zb - za) * f0, za + (zb - za) * f1, YEL_D if lod else '#9c968a')
+        if lod <= 1:
+            M.merge(beam_mesh((xa, ya, za + 1.0), (xa, yb, zb + 1.0), .06, .06, YEL)); M.merge(beam_mesh((xb, ya, za + 1.0), (xb, yb, zb + 1.0), .06, .06, YEL))
+    lattice(M, T0, T1, -1.6, Z, Z + 1.3, lod); lattice(M, T0, T1, 1.6, Z, Z + 1.3, lod)
+    return M
+
+
+def valla(lod):
+    """A steel crowd barrier, 2.5 m (x), 1.1 m tall, on flat feet; the finish's backstop."""
+    M = K.Mesh(f'valla-{lod}')
+    col = '#c8ccd0'
+    bx(M, -1.25, 1.25, -.03, .03, 1.0, 1.08, col); bx(M, -1.25, 1.25, -.03, .03, .12, .2, col)
+    bx(M, -1.25, -1.17, -.03, .03, .12, 1.08, col); bx(M, 1.17, 1.25, -.03, .03, .12, 1.08, col)
+    if lod <= 1:
+        for k in range(1, 12 if lod == 0 else 6): x = -1.25 + 2.5 * k / (12 if lod == 0 else 6); bx(M, x - .012, x + .012, -.012, .012, .2, 1.0, col)
+        bx(M, -1.2, 1.2, -.035, -.03, .45, .85, '#f2c418')   # the race's banner on the front
+    for x in (-1.0, 1.0): bx(M, x - .05, x + .05, -.35, .35, 0, .04, col)
+    return M
+
+
+def galpon(lod):
+    """A summit restaurant shed: open to the road (−y… no, +y faces the road), posts, a long zinc roof sloping back, a counter,
+    a grill, plastic tables, a plain painted board for its name. 14 × 9 m."""
+    M = K.Mesh(f'galpon-{lod}')
+    W, D, H = 14.0, 9.0, 3.4
+    bx(M, -W / 2, W / 2, -D / 2, D / 2, -1.5, .15, '#9c968a')
+    bx(M, -W / 2, W / 2, -D / 2, -D / 2 + .2, .15, H - .4, '#e8e2d6')            # the back wall
+    for x in (-W / 2, W / 2): bx(M, x - .1, x + .1, -D / 2, D / 2, .15, H - .6, '#e8e2d6')
+    for k in range(6):
+        x = -W / 2 + .2 + k * (W - .4) / 5
+        bx(M, x - .09, x + .09, D / 2 - .2, D / 2, .15, H, '#6a5040')
+    # the roof: zinc sheets, a slope down to the back, ribbed
+    M.quad((-W / 2 - .4, D / 2 + .8, H + .2), (-W / 2 - .4, -D / 2 - .3, H - .7), (W / 2 + .4, -D / 2 - .3, H - .7), (W / 2 + .4, D / 2 + .8, H + .2), ZINC)
+    M.quad((-W / 2 - .4, D / 2 + .8, H + .18), (W / 2 + .4, D / 2 + .8, H + .18), (W / 2 + .4, -D / 2 - .3, H - .72), (-W / 2 - .4, -D / 2 - .3, H - .72), ZINC_D)
+    if lod == 0:
+        for k in range(20):
+            x = -W / 2 + k * W / 19
+            M.merge(beam_mesh((x, D / 2 + .8, H + .24), (x, -D / 2 - .3, H - .66), .05, .04, ZINC_D))
+    # the name board along the front and the counter with its grill and the smoke hood
+    bx(M, -4, 4, D / 2 + .7, D / 2 + .8, H - .3, H + .5, R.choice(['#f2c418', '#d8282e', '#1f5fae', '#2f7a3a']))
+    bx(M, -W / 2 + .8, -W / 2 + 5, D / 2 - 1.6, D / 2 - .9, .15, 1.05, '#c9c2b0')
+    if lod <= 1:
+        bx(M, -W / 2 + 1.0, -W / 2 + 2.6, D / 2 - 1.5, D / 2 - 1.0, 1.05, 1.2, DARK)
+        bx(M, -W / 2 + 1.2, -W / 2 + 2.4, D / 2 - 1.4, D / 2 - 1.1, 1.2, 2.8, '#5a5a58')
+        for k in range(4): mesa(M, -1.5 + k * 2.4, D / 2 - 2.5 - (k % 2) * 2.2, lod, '#ffffff' if k % 2 else '#d8282e')
+    return M
+
+
+def toldo(lod):
+    """The postres tent: a pink folding canopy 3 × 3 m on four legs, a table of desserts under it."""
+    M = K.Mesh(f'toldo-{lod}')
+    pink = '#e05aa0'
+    for x in (-1.5, 1.5):
+        for y in (-1.5, 1.5): bx(M, x - .03, x + .03, y - .03, y + .03, 0, 2.3, '#c8ccd0')
+    for a, b, c, d in (((-1.5, -1.5), (1.5, -1.5), (0, 0), None), ((1.5, -1.5), (1.5, 1.5), (0, 0), None), ((1.5, 1.5), (-1.5, 1.5), (0, 0), None), ((-1.5, 1.5), (-1.5, -1.5), (0, 0), None)):
+        M.face([(a[0], a[1], 2.3), (b[0], b[1], 2.3), (0, 0, 2.95)], pink); M.face([(b[0], b[1], 2.28), (a[0], a[1], 2.28), (0, 0, 2.93)], pink)
+    for y, sk in ((-1.5, 1), (1.5, -1)): bx(M, -1.5, 1.5, y - .01, y + .01, 2.05, 2.3, pink)
+    for x in (-1.5, 1.5): bx(M, x - .01, x + .01, -1.5, 1.5, 2.05, 2.3, pink)
+    bx(M, -1.1, 1.1, .2, .9, 0, .8, '#f4f1ea')
+    if lod <= 1:
+        for k in range(6): bx(M, -.95 + k * .36, -.75 + k * .36, .35, .75, .8, .92, ['#f6e6c8', '#c88a5a', '#f4f1ea', '#e8b4c8', '#f2d07a', '#8a5a3a'][k])
+    return M
+
+
+def auto(lod):
+    """A parked car (no rack): a small sedan or hatchback in a common colour."""
+    M = K.Mesh(f'auto-{lod}')
+    col = R.choice(['#c8ccd0', '#f4f1ea', '#2a2c30', '#8a1e1e', '#3a5a8a'])
+    bx(M, -.85, .85, -2.0, 2.0, .3, .95, col)
+    bx(M, -.8, .8, -1.1, .8, .95, 1.42, col)
+    bx(M, -.81, .81, -1.0, .7, 1.0, 1.36, GLASS)
+    for sx in (-1, 1):
+        for sy in (-1.3, 1.3): bx(M, sx * .78 - (.12 if sx < 0 else 0), sx * .78 + (.12 if sx > 0 else 0), sy - .3, sy + .3, 0, .6, DARK)
+    if lod <= 1:
+        for sx in (-.6, .6): bx(M, sx - .15, sx + .15, 2.0, 2.02, .6, .75, '#f4f0d8'); bx(M, sx - .15, sx + .15, -2.02, -2.0, .65, .78, '#c82a2a')
+    return M
+
+
+def resalto(lod):
+    """The summit's painted hump: a yellow band across one lane, 3.6 × 4 m, a few cm proud of the road (x across)."""
+    M = K.Mesh(f'resalto-{lod}')
+    bx(M, -1.8, 1.8, -2.0, 2.0, 0, .05, '#e8c42a', skip=('b',))
+    return M
+
+
+def mulata(lod):
+    """María Mulata (1997) at the Portada al Mar roundabout: the great-tailed grackle in black steel, 5 m with its pedestal."""
+    M = K.Mesh(f'mulata-{lod}')
+    bx(M, -1.2, 1.2, -1.2, 1.2, 0, 1.6, '#b8b2a6')
+    blk = '#16181c'
+    M.merge(beam_mesh((0, -.9, 2.6), (0, .7, 3.1), .7, .8, blk))       # the body
+    M.merge(beam_mesh((0, .7, 3.1), (0, 1.25, 3.6), .4, .45, blk))     # neck and head
+    M.merge(beam_mesh((0, 1.25, 3.6), (0, 1.75, 3.5), .12, .1, blk))   # the beak
+    M.merge(beam_mesh((0, -.9, 2.6), (0, -2.0, 3.6), .5, .08, blk))    # the long keeled tail
+    for sx in (-.15, .15): M.merge(beam_mesh((sx, 0, 2.3), (sx, .05, 1.6), .06, .06, blk))   # the legs
+    return M
+
+
 # ---------------------------------------------------------------- the facade pieces on their own (gallery)
 def piece(fn, lod):
     M = K.Mesh('p'); fn(M, lod); return M
@@ -705,7 +852,8 @@ def main():
         assets[f'as_casa{v}'] = tuple([casa(v, l).obj()] for l in range(3))
     for name, fn in (('as_iglesia', iglesia), ('as_bomberos', bomberos), ('as_escuela', escuela), ('as_bomba', bomba), ('as_restaurante', restaurante),
                      ('as_kiosko', kiosko), ('as_frutas', frutas), ('as_mesas', mesas), ('as_moto', moto), ('as_banca', banca),
-                     ('as_arco', arco), ('as_podio', podio), ('as_carro', carro), ('as_andamio', andamio), ('as_gruta', gruta), ('as_cerca', cerca)):
+                     ('as_arco', arco), ('as_podio', podio), ('as_carro', carro), ('as_andamio', andamio), ('as_gruta', gruta), ('as_cerca', cerca),
+                     ('as_puente', puente), ('as_valla', valla), ('as_galpon', galpon), ('as_toldo', toldo), ('as_auto', auto), ('as_resalto', resalto), ('as_mulata', mulata)):
         assets[name] = tuple([fn(l).obj()] for l in range(3))
     for name, fn in PIECES.items():
         assets[name] = tuple([piece(fn, l).obj()] for l in range(3))

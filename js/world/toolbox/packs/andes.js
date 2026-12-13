@@ -144,8 +144,15 @@ function poste() {
   b.add(cyl(.11, .19, 11, 8), M(0, -.6, 0), '#a8a59d');
   b.add(box(2.2, .14, .14), M(0, 9.1, 0), '#9c998f');
   for (const x of [-1, 0, 1]) b.add(cyl(.05, .06, .22, 6), M(x, 9.24, 0), '#d8dcd8');
-  b.add(box(.5, .02, .02), M(0, 6.4, .14), '#2a2a2a');   // the street light's arm…
-  b.add(box(.32, .1, .18), M(.25, 6.4, .22), '#3a3c3e');  // …and its lamp
+  // [km18 realism, 13 Dec] the street light: a galvanised arm curving up and out over the road (the owner's photo), its
+  // lamp head at the end — not a short straight bracket
+  const arm = [[-.12, 7.6, 0], [-.45, 8.1, 0], [-.95, 8.45, 0], [-1.5, 8.6, 0], [-1.95, 8.62, 0]];   // (−X: toward the road for the left-side poles, settlement.js)
+  for (let k = 0; k < arm.length - 1; k++) {
+    const [x0, y0, z0] = arm[k], [x1, y1, z1] = arm[k + 1], L = Math.hypot(x1 - x0, y1 - y0, z1 - z0);
+    b.add(cyl(.035, .04, L, 6), M(x0, y0, z0, 1, 1, 1, 0, 0, Math.atan2(-(x1 - x0), y1 - y0)), '#9aa0a5');
+  }
+  b.add(box(.55, .1, .22), M(-2.1, 8.52, 0), '#7d8388');   // the lamp head
+  b.add(box(.4, .02, .16), M(-2.1, 8.5, 0), '#f2ecd8');   // its lens
   return b.build();
 }
 function defensa() {

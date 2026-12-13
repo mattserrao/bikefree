@@ -254,20 +254,20 @@ export const STYLE_PRESETS = {
     schemes: [
       { wall: '#f1e7d2', trim: '#2f6fa8', frame: '#e9e6df', accent: '#f4efe4' },
       { wall: '#e9c35a', trim: '#5a3a2a', frame: '#e9e6df', accent: '#f4efe4' },
-      { wall: '#7fb7d6', trim: '#f4f1ea', frame: '#e9e6df', accent: '#f4f1ea' },
+      { wall: '#93b6c6', trim: '#f4f1ea', frame: '#e9e6df', accent: '#f4f1ea' },
       { wall: '#e2836a', trim: '#f2ede2', frame: '#e9e6df', accent: '#f2ede2' },
-      { wall: '#9fd0b4', trim: '#3a5a48', frame: '#e9e6df', accent: '#f4efe4' },
-      { wall: '#e9a0b4', trim: '#f4f1ea', frame: '#e9e6df', accent: '#f4f1ea' },
+      { wall: '#a9c4b0', trim: '#3a5a48', frame: '#e9e6df', accent: '#f4efe4' },
+      { wall: '#d9b0b0', trim: '#f4f1ea', frame: '#e9e6df', accent: '#f4f1ea' },
       { wall: '#f4f1ea', trim: '#c83a32', frame: '#e9e6df', accent: '#e6dfd0' },
       { wall: '#d8cdb6', trim: '#3d6e4a', frame: '#e9e6df', accent: '#efe9dc' },
     ],
-    walls: { render: .5, brick: .4, concrete: .1 }, plinth: .3, gable: {}, barn: { brick: 1 },
-    roofs: { flat: .55, corrugated: .35, canal: .1 }, forms: { shed: .45, gable: .4, hip: .15 }, pitch: 12, pitchJitter: 4, eaveM: .45, rakeM: .25,
+    walls: { brick: .5, concrete: .25, render: .25 }   /* [km18 realism] bare brick and grey block the majority, a quarter painted */, plinth: .3, gable: {}, barn: { brick: 1 },
+    roofs: { corrugated: .5, flat: .42, canal: .08 }, forms: { shed: .45, gable: .4, hip: .15 }, pitch: 12, pitchJitter: 4, eaveM: .45, rakeM: .25,
     roofColors: { corrugated: ['#8a8d8f', '#7a8287', '#4f6f93', '#a5a8aa', '#8e5a44', '#9b9a94'], canal: ['#b0664a', '#a4604a', '#b97a5c'] },
-    windows: 'farm', shutters: 0, surrounds: .05, lintels: 0, quoins: 0, flowerBoxes: .15, genoise: 0, attached: true,
+    windows: 'farm', shutters: 0, surrounds: .05, lintels: 0, quoins: 0, flowerBoxes: .05, genoise: 0, attached: true,
     balconies: .25, blockBalconies: .25, galleries: 0, dormers: 0, chimneys: 0, solar: .02, leanTo: .2, garage: .12, porch: .08, frontPorch: 0, stair: .2, woodpile: 0,
     sundial: 0, shops: .45, ivy: .05, age: [.3, 1], upkeep: [.25, .85], stone: '#a8a196',
-    roofTanks: .7, rebar: .55, unfinished: .18, balconyStyle: 'concrete', signLocale: 'es',
+    roofTanks: .7, rebar: .65, unfinished: .32, balconyStyle: 'concrete', signLocale: 'es',
     dressing: { steps: .9, shrubs: .3, bins: .3, bench: .1, pots: .5, garden: 0, fence: .1, laundry: .45, dish: .45, hay: 0, bikes: .2, trough: 0 },
   },
   // Santa Rita and Normandía at the foot of the climb: walled villas and apartment towers in white and cream render,
@@ -299,8 +299,8 @@ export const STYLE_PRESETS = {
       { wall: '#a8d0e0', trim: '#f4f1ea', frame: '#e9e6df', accent: '#f4f1ea' },
       { wall: '#e6b4a0', trim: '#4a5a48', frame: '#e9e6df', accent: '#f4efe4' },
     ],
-    walls: { render: .55, brick: .3, rough: .15 }, plinth: .55, gable: {}, barn: { brick: .6, render: .4 },
-    roofs: { corrugated: .55, canal: .35, flat: .1 }, forms: { gable: .6, hip: .25, shed: .15 }, pitch: 18, pitchJitter: 4, eaveM: .8, rakeM: .5,
+    walls: { brick: .4, render: .45, rough: .15 }   /* [km18 realism] */, plinth: .55, gable: {}, barn: { brick: .6, render: .4 },
+    roofs: { corrugated: .62, canal: .3, flat: .08 }, forms: { gable: .6, hip: .25, shed: .15 }, pitch: 18, pitchJitter: 4, eaveM: .8, rakeM: .5,
     roofColors: { corrugated: ['#8a8d8f', '#7a6250', '#a5a8aa', '#8e5a44', '#4f6f93'], canal: ['#b0664a', '#a4604a', '#9a5a44'] },
     windows: 'farm', shutters: .25, surrounds: .1, lintels: 0, quoins: 0, flowerBoxes: .35, genoise: 0,
     balconies: .1, galleries: .2, dormers: 0, chimneys: .05, solar: .02, leanTo: .35, garage: .1, porch: .45, frontPorch: .35, stair: .1, woodpile: .1,
@@ -311,7 +311,7 @@ export const STYLE_PRESETS = {
   // the cloud-forest fincas below KM 18: whitewashed walls, deep eaves of red clay tile against the rain, corredores
   // on turned posts painted in the trim colour, flowers everywhere; the weekend restaurants with their awnings
   'valle-finca': { shrubForm: 'tropical',   /* [km18 realism] */
-    archetypes: { cottage: 1, farmhouse: 0, village: .3, shed: .35, block: 0, chalet: 0, mazot: 0 },   // ([ascenso polish] no Alpine barn ends)
+    archetypes: { cottage: 1, farmhouse: 0, village: .12, shed: .35, block: 0, chalet: 0, mazot: 0 }, maxFloors: 2,   // [km18 realism] fincas and roadside restaurants: one or two storeys, never the tall white blocks that read as Alpine   // ([ascenso polish] no Alpine barn ends)
     schemes: [
       { wall: '#f6f3ec', trim: '#a8322c', frame: '#f2efe8', accent: '#f6f3ec' },
       { wall: '#f6f3ec', trim: '#2f5f8a', frame: '#f2efe8', accent: '#f6f3ec' },
@@ -319,11 +319,11 @@ export const STYLE_PRESETS = {
       { wall: '#efe2c0', trim: '#6a3a2a', frame: '#f2efe8', accent: '#f6f3ec' },
       { wall: '#f6f3ec', trim: '#d8a23a', frame: '#f2efe8', accent: '#f6f3ec' },
     ],
-    walls: { render: .8, rough: .2 }, plinth: .6, gable: {}, barn: { render: .6, brick: .4 },   // ([ascenso polish] whitewashed gables, not dark boards)
-    roofs: { canal: .7, corrugated: .25, tile: .05 }, forms: { hip: .45, gable: .45, halfHip: .1 }, pitch: 26, pitchJitter: 4, eaveM: 1.05, rakeM: .7,
+    walls: { render: .55, rough: .2, brick: .25 }, plinth: .6, gable: {}, barn: { render: .6, brick: .4 },   // ([ascenso polish] whitewashed gables, not dark boards)
+    roofs: { canal: .55, corrugated: .45 }, forms: { hip: .45, gable: .45, halfHip: .1 }, pitch: 26, pitchJitter: 4, eaveM: 1.05, rakeM: .7,
     roofColors: { canal: ['#a85a40', '#b0664a', '#9a503a', '#b97a5c'], corrugated: ['#7a6250', '#8a8d8f', '#5a6b5a'] },
-    windows: 'farm', shutters: .55, surrounds: .15, lintels: 0, quoins: 0, flowerBoxes: .6, genoise: 0,
-    balconies: .15, galleries: .4, dormers: 0, chimneys: .2, solar: .03, leanTo: .3, garage: .15, porch: .35, frontPorch: .55, stair: .05, woodpile: .25,
+    windows: 'farm', shutters: .2, surrounds: .15, lintels: 0, quoins: 0, flowerBoxes: .6, genoise: 0,
+    balconies: .15, galleries: .55, dormers: 0, chimneys: 0, solar: .03, leanTo: .3, garage: .15, porch: .35, frontPorch: .75, stair: .05, woodpile: .25,
     sundial: 0, shops: .2, ivy: .3, age: [.25, .9], upkeep: [.5, 1], stone: '#9c968a',
     roofTanks: .15, rebar: 0, unfinished: 0, signLocale: 'es',
     dressing: { steps: .9, shrubs: .7, bins: .2, bench: .45, pots: .8, garden: .55, fence: .45, laundry: .2, dish: .2, hay: 0, bikes: .1, trough: 0 },

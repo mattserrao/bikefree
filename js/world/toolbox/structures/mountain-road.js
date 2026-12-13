@@ -49,6 +49,18 @@ ${HASH_GLSL}
   float gFbm(vec2 p) { return vn2(p) * .55 + vn2(p * 2.1 + 5.) * .3 + vn2(p * 4.3 - 2.) * .15; }
 `;
 
+/**
+ * [km18 realism, 13 Dec] A W-beam rail section: the corrugated sheet (two valleys between three crests, 31 cm tall, 8 cm
+ * deep), a unit tile — x across (the depth), y up, z along (0…1) — scaled by the instance like the plain boxes.
+ */
+function wBeamGeometry() {
+  const N = 12, pos = [], idx = [];
+  for (let k = 0; k <= N; k++) { const y = k / N, x = .5 * Math.cos(y * Math.PI * 4); for (const z of [0, 1]) pos.push(x, y, z); }
+  for (let k = 0; k < N; k++) { const a = k * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+  return g;
+}
+
 export class MountainRoad {
   constructor(parent, landscape, route, index, proj, config, kit, uniforms) {
     this.group = new THREE.Group(); this.group.name = 'Going-to-the-Sun landmarks'; parent.add(this.group);
@@ -59,7 +71,8 @@ export class MountainRoad {
     this.material = decorateSceneryMaterial(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .93, side: THREE.DoubleSide }), 'concrete', uniforms);
     this.disposables = [this.material];
     this.tunnels = this.cfg.tunnels || [];
-    for (const g of [].concat(this.cfg.guardwalls || [])) this._guardwalls(g);   // ([ascenso polish] a list: concrete on the cut, W-beam on the drop)
+    for (const g of [].concat(this.cfg.guardwalls || [])) this._guardwalls(g);
+    if (this.cfg.chevrons) this._chevrons({ fromM: 0, toM: Infinity, ...this.cfg.chevrons });   // [km18 realism] curve chevrons   // ([ascenso polish] a list: concrete on the cut, W-beam on the drop)
     for (const t of this.tunnels) this._tunnel(t);
     for (const b of landscape.bridges || []) if (b.style === 'arches') this._arches(b);
     this._waterfalls(this.cfg.waterfalls || []);
@@ -140,7 +153,7 @@ export class MountainRoad {
       }
     }
     if (!walls.length) return;
-    const material = wbeam ? new THREE.MeshStandardMaterial({ color: c.color || '#8d959b', roughness: .38, metalness: .7 })
+    const material = wbeam ? new THREE.MeshStandardMaterial({ color: c.color || '#9aa1a6', roughness: .42, metalness: .6, side: THREE.DoubleSide })
       : concrete ? new THREE.MeshStandardMaterial({ color: c.color || '#b3afa6', roughness: .95 })
       : makeMasonryMaterial({ stones: c.stones || STONEWORK, mortar: c.mortar || '#6f6a62', courseM: .27 });
     // one mesh per ~1.5 km of road, so the walls out of view are culled (a call or two per visible stretch)
@@ -156,10 +169,41 @@ export class MountainRoad {
       }
       this.disposables.push(geometry);
     };
-    build((concrete || wbeam) ? new THREE.BoxGeometry(1, 1, 1).translate(0, .5, .5) : makeParapetGeometry(), walls, tints, wbeam ? 'W-beam guardrail' : concrete ? 'Concrete kerb walls' : 'Stone guardwalls');
+    build(wbeam ? wBeamGeometry() : concrete ? new THREE.BoxGeometry(1, 1, 1).translate(0, .5, .5) : makeParapetGeometry(), walls, tints, wbeam ? 'W-beam guardrail' : concrete ? 'Concrete kerb walls' : 'Stone guardwalls');
     if (feet.length) build(new THREE.BoxGeometry(1, 1, 1).translate(0, .5, .5), feet, footTints, wbeam ? 'W-beam guardrail posts' : 'Guardwall footings');
     this.disposables.push(material);
     this.guardwallCount = (this.guardwallCount || 0) + walls.length;
+  }
+
+  /**
+   * [km18 realism, 13 Dec] Curve chevrons: yellow boards with a black chevron on posts round the outside of the sharp bends
+   * (heading change over 30 m above `chevronDeg`, default 35°), every 10 m, pointing the way the road turns.
+   */
+  _chevrons(c) {
+    const R = this.route, tot = Math.min(c.toM, this.oneWay) - 15, list = [], dirs = [], up = V(0, 1, 0), m = new THREE.Matrix4();
+    const head = (s) => { const p = this.F(s); return Math.atan2(p.fx, p.fz); };
+    const lim = (c.chevronDeg ?? 35) * Math.PI / 180;
+    for (let s = Math.max(c.fromM, 15); s < tot; s += 10) {
+      let d = head(s + 15) - head(s - 15); d = Math.atan2(Math.sin(d), Math.cos(d));
+      if (Math.abs(d) < lim || this._inTunnel(s, 4)) continue;
+      const side = d > 0 ? -1 : 1, p = this.F(s), off = 3.5 + 1.6;   // the outside of the bend
+      const x = p.x - p.fz * side * off, z = p.z + p.fx * side * off, y = Math.max(p.y, this.L.heightAt(x, z));
+      const q = new THREE.Quaternion().setFromAxisAngle(up, Math.atan2(p.fz * side, -p.fx * side) + Math.PI / 2);
+      list.push(m.compose(V(x, y, z), q, V(side, 1, 1)).clone());
+    }
+    if (!list.length) return;
+    const cv = document.createElement('canvas'); cv.width = 64; cv.height = 80; const g = cv.getContext('2d');
+    g.fillStyle = '#f2c418'; g.fillRect(0, 0, 64, 80); g.fillStyle = '#111';
+    g.beginPath(); g.moveTo(14, 10); g.lineTo(34, 10); g.lineTo(52, 40); g.lineTo(34, 70); g.lineTo(14, 70); g.lineTo(32, 40); g.closePath(); g.fill();
+    const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
+    const board = new THREE.PlaneGeometry(.6, .75).translate(0, 1.25, 0), post = new THREE.BoxGeometry(.06, 1.25, .06).translate(0, .62, -.02);
+    const mats = [new THREE.MeshStandardMaterial({ map: tex, roughness: .6, side: THREE.DoubleSide }), new THREE.MeshStandardMaterial({ color: '#8d959b', roughness: .5, metalness: .5 })];
+    [[board, mats[0], 'Curve chevrons'], [post, mats[1], 'Curve chevron posts']].forEach(([geo, mat, name]) => {
+      const mesh = new THREE.InstancedMesh(geo, mat, list.length); list.forEach((mm, i) => mesh.setMatrixAt(i, mm));
+      mesh.name = name; mesh.castShadow = true; mesh.computeBoundingSphere(); this.group.add(mesh); this.disposables.push(geo, mat);
+    });
+    this.disposables.push(tex);
+    this.chevronCount = list.length;
   }
 
   /** Knee-high walls are a pixel tall past ~2 km: hide those stretches (called as the camera moves). */

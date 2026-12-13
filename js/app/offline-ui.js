@@ -97,7 +97,11 @@ $('gpxFile').addEventListener('change', async (e) => {
     log('app', `Could not load GPX: ${err.message}`, 'error');
   }
 });
-session.addEventListener('routeFinished', () => openSummary(`Route complete — ${session.route.name}`));
+session.addEventListener('routeFinished', () => {
+  // [km18 realism, 13 Dec] a scene with a finish view (KM18): the roll-out and the camera's swing to the view first
+  const fv = session.route?.scene?.finishView, go = () => openSummary(`Route complete — ${session.route.name}`);
+  if (fv) setTimeout(go, (fv.summaryDelayS ?? 6) * 1000); else go();
+});
 session.addEventListener('routeGoal', () => toast('Goal reached — keep riding, or finish when you like'));
 // (a race's line — Long Valley's Kerbrume: the last 1 km and 300 m before it, time and average power)
 session.addEventListener('sprint', (ev) => {

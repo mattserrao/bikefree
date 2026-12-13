@@ -285,15 +285,15 @@ export const MAPS = {
     },
   },
 
-  // [km18, 12 Dec] Ascenso (KM 18, Cali): the whole climb, its three parts, the sprint for the line; the barrios, the hairpin, the
+  // [km18, 12 Dec] KM18 (Cali): the whole climb, its three parts, the sprint for the line; the barrios, the hairpin, the
   // mirador and the top as places to reach; under the hour and under 45 minutes (timed: criteria.maxS)
   km18: {
     kind: 'scene', name: 'KM18', banner: ES,   // ([ascenso polish] the route's name; the climb keeps its own, KM 18)
     climbs: [
-      { name: 'KM 18', sub: 'Santa Rita → Kilómetro 18', fromM: 0, toM: 16790, slackM: 150 },
+      { name: 'KM 18', sub: 'Santa Rita → Kilómetro 18', fromM: 0, toM: 16770, slackM: 150 },
       { name: 'Terrón Colorado', sub: 'Los barrios', fromM: 620, toM: 6600, slackM: 150 },
       { name: 'Los Cerros', sub: 'Patio Bonito → El Saladito', fromM: 6600, toM: 10400, slackM: 150 },
-      { name: 'La Elvira', sub: 'El Saladito → KM 18', fromM: 10400, toM: 16790, slackM: 150 },
+      { name: 'La Elvira', sub: 'El Saladito → KM 18', fromM: 10400, toM: 16770, slackM: 150 },
     ],
     sprints: [],   // (the line is on a 2–3 % ramp: no flat window for a sprint)
     achievements(ctx) {
