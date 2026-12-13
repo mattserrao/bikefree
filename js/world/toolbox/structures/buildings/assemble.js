@@ -951,7 +951,8 @@ function door(ctx) {
   if (R.shop) {
     const along = R.front % 2 === 0 ? R.rects[0].hu : R.rects[0].hv;
     const y = gv + 2.7;
-    const col = srgb(['#a7372f', '#2f5d7a', '#3f6b3a', '#b8862f'][Math.floor(R.seed * 4)]);
+    const AW = R.style.awningColors || ['#a7372f', '#2f5d7a', '#3f6b3a', '#b8862f'];   // ([km18 feel, 13 Dec] style.awningColors: El Saladito's reds)
+    const col = srgb(AW[Math.floor(R.seed * AW.length) % AW.length]);
     d.set({ code: S.AWNING, col: C(col), win: [0, 0, 0, 0] });
     const pts = [[-along * .8, .05, y], [along * .8, .05, y], [along * .8, 1.1, y - .55], [-along * .8, 1.1, y - .55]].map(([a, b, yy]) => [f.cx + f.ux * (a - (dp.x - R.rects[0].cx) * f.ux - (dp.z - R.rects[0].cz) * f.uz) + f.vx * b, yy, f.cz + f.uz * (a - (dp.x - R.rects[0].cx) * f.ux - (dp.z - R.rects[0].cz) * f.uz) + f.vz * b]);
     const s = { P: pts }; fixWinding(s);

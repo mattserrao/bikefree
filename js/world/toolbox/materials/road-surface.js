@@ -85,12 +85,19 @@ export function frenchMarkings(road, route, index, { widthM = 7, boards = [], co
   const solid = new Uint8Array(n), warn = new Uint8Array(n);
   for (let k = 0; k < n; k++) if (turn[k]) for (let q = Math.max(0, k - 10); q <= Math.min(n - 1, k + 10); q++) solid[q] = 1;
   for (let k = 0; k < n; k++) if (solid[k]) for (let q = Math.max(0, k - 20); q <= Math.min(n - 1, k + 20); q++) warn[q] = 1;
+  // [km18 feel, 13 Dec] road.coPassing (co only): [[fromM, toM], …] — double continuous yellow is the rule (Street View:
+  // 7 of 8 spots on the Vía al Mar, straights included), the segmented line only on the stretches listed (still solid round
+  // bends there). Without the key the line is segmented except round bends, as before.
+  const passList = co && Array.isArray(road.coPassing) ? road.coPassing : null;
+  const pass = passList ? new Uint8Array(n) : null;
+  if (passList) for (const [a, b] of passList) for (let q = Math.max(0, Math.floor(a / MARK_BIN)); q <= Math.min(n - 1, Math.ceil(b / MARK_BIN)); q++) pass[q] = 1;
   for (let k = 0; k < n; k++) {
     const s = k * MARK_BIN, z = zoneAt(s), town = inTown(s);
     let c = z.centre > 0 && z.pavedM >= 5.2 ? CENTRE.t1 : CENTRE.none;
     if (c && town) c = CENTRE.town;
     if (c && warn[k] && !co) c = CENTRE.t3;
     if (c && (solid[k] || z.tunnel)) c = CENTRE.solid;
+    if (c && pass && !pass[k]) c = CENTRE.solid;   // ([km18 feel] solid unless a long straight)
     const edge = co ? (z.edges !== false && z.pavedM >= 6 ? 2 : 0) : z.edges !== false && z.pavedM >= 6.6 && !town ? (z.tunnel ? 2 : 1) : 0;
     data.set([c * 50, edge * 100, 0, 255], k * 4);
   }

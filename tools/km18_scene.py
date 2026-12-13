@@ -48,17 +48,20 @@ S['biome'] = 'tropical'
 # banks); the road cuts in red-brown laterite, grassed over toward their foot (vista rock.cuts)
 # [ascenso polish, 12 Dec] the dry west hills in December: straw and olive pasture, not a lawn green
 S['palette'] = {
-    'grass': '#6c7c44', 'meadow': '#9a9258', 'rock': '#7d786e', 'cliff': '#7a6656', 'snow': '#f1f4f5',
+    # [km18 feel, 13 Dec] (Street View, Sep) the hills at 4.5 and 6.8 km are green, not straw (meadow #9a9258 → #83894c); steep
+    # ground and cut banks overgrown, a mossy olive (cliff #7a6656 → #636b48)
+    'grass': '#6c7c44', 'meadow': '#83894c', 'rock': '#7d786e', 'cliff': '#636b48', 'snow': '#f1f4f5',
     'water': '#3d7f86', 'shallowWater': '#7f9a86', 'forest': '#284a2c', 'canopy': '#21412a', 'sand': '#b48a62',
     'farTint': '#8aa0ae', 'farTintAmount': 0.34, 'ice': '#dfe9ef', 'scree': '#a8907a', 'cutRock': '#80604c', 'burn': '#a6a196',
-    'fireweed': '#c4669c', 'shrub': '#3f6a35', 'hay': '#b9a868', 'farmland': '#a69c63', 'village': '#9a8e7e', 'villageAmount': 0.75,
+    'fireweed': '#c4669c', 'shrub': '#3f6a35', 'hay': '#aaa566', 'farmland': '#959b5f', 'village': '#9a8e7e', 'villageAmount': 0.75,
 }
 S['snowLineM'] = 9000
 S['treelineM'] = 4200
 S['vegetation'] = {
-    'layout': 'forest-edge', 'canopyM': 22, 'edge': {'mownM': 6.5, 'shrubM': 10}, 'treeScale': [0.85, 1.15],
+    'layout': 'forest-edge', 'canopyM': 22, 'edge': {'mownM': 5.0, 'shrubM': 7.5}, 'treeScale': [0.85, 1.15],   # [km18 feel, 13 Dec] edge 6.5/10 → 5/7.5: green to the road's edge (Street View 13.4, 15.8 km), not parkland
+   
     'cover': ['pastocorto', 'guinea', 'helecho', 'pastocorto', 'guineaseca', 'guinea'], 'coverScale': [0.6, 1.1],
-    'vergeDensity': 0.85, 'forestDensity': 0.9, 'rich': True, 'coverBoost': 2.2, 'sliceScatter': True, 'tierKeep': [1, 0.66, 0.5],
+    'vergeDensity': 0.85, 'forestDensity': 1.0, 'rich': True, 'coverBoost': 2.2, 'sliceScatter': True, 'tierKeep': [1, 0.66, 0.5],
     # the view of Cali: the trees on the valley side open up now and then above the barrios
     'windows': {'everyM': 700, 'lengthM': 190, 'reachM': 280, 'downhill': True, 'downhillM': 160, 'keep': 0.12, 'atLengthM': 220,
                 'at': [6400, 7600, 8900, 9600, 12300]},
@@ -82,7 +85,11 @@ S['vegetation'] = {
         # below 5.5 m — upstate-trees.js ANDES_SPECIES, andes-forms.js
         'crowns': {'saman': [12, 4.5], 'guamo': [5.5, 3.3], 'roble': [6.5, 9.6], 'encenillo': [5, 4.9], 'eucalipto': [4, 15.4],
                    'guayacan': [6, 4.2], 'gualanday': [6.5, 4.5], 'palma': [4.5, 13], 'sarro': [3.6, 3.5], 'guadua': [6, 2],
-                   'platano': [2.8, 1.2], 'mango': [5.5, 2.2], 'guayabo': [3.5, 1.4], 'yarumo': [5, 9]},
+                   'platano': [2.8, 1.2], 'mango': [5.5, 2.2], 'guayabo': [3.5, 1.4], 'yarumo': [5, 9], 'pino': [3, 3]},
+        # [km18 feel, 13 Dec] (owner: "Los Pinos: add some back in here") the Pinus patula plantations the place is named for, from
+        # the Los Pinos segment's start (3.2 km below the bridge) to past the tall conifers of Street View's 15.8 km frame; a third
+        # of the trees within 60 m of the road (vegetation/forest.js stands)
+        'stands': [{'fromM': 13300, 'toM': 16200, 'reachM': 60, 'share': 0.33, 'mix': {'pino': 1}}],
         'town': {'mango': .24, 'guayabo': .14, 'platano': .2, 'palma': .14, 'guamo': .12, 'yarumo': .06, 'guayacan': .06, 'gualanday': .04},
         # [ascenso polish, 12 Dec] no Rockies leftovers from the generic mountain scatter
         'swap': {'alpineflowers': 'botoncillo', 'sage': 'fique', 'shrub0': 'bore', 'shrub1': 'cafeto', 'rock0': 'fique', 'rock1': 'helecho',
@@ -97,7 +104,8 @@ S['vegetation'] = {
     },
 }
 S['vista'] = {
-    'rock': {'ribs': 0.4, 'ledges': 0.35, 'scree': 0.2, 'cuts': 0.65}, 'meadow': {'mottle': 0.8}, 'forest': {'crowns': 0.9, 'boost': 1.7},
+    'rock': {'ribs': 0.4, 'ledges': 0.35, 'scree': 0.2, 'cuts': 0.3},   # [km18 feel, 13 Dec] cuts 0.65 → 0.3: overgrown (Street View), bare laterite in patches
+    'meadow': {'mottle': 0.8}, 'forest': {'crowns': 0.9, 'boost': 1.7},
     'haze': {'strength': 0.66, 'rangeM': 5200, 'falloffM': 900, 'blue': 0.32},
     'ridgeInk': {'strength': 0.3, 'thresh': 0.22, 'startM': 450},
     'clouds': {'count': 28, 'minM': 5000, 'maxM': 15000, 'spanM': 1300},
@@ -108,6 +116,9 @@ S['atmosphere'] = {'fogNearM': 1700, 'fogFarM': 24000, 'airDensity': 0.00034, 'a
 # (fully thick below 1,150 m, gone by 1,450 m, about km 7), with the city under a thinning sea of cloud behind
 S['weather'] = {'presets': ['clear', 'clouds', 'rain'], 'labels': {'clear': 'Morning fog, clearing', 'clouds': 'Clouds on the Farallones', 'rain': 'Afternoon rain'},
                 'bankBaseM': 900, 'bankTop': 550, 'bank': 1, 'bankIn': ['clear', 'clouds'], 'bankFadeM': 300, 'fogInM': 300,
+    # [km18 feel, 13 Dec] (owner: "foggier at the base, clear as you climb") thick to ~1,200 m (about km 3), not 1,150 m,
+    # the far edge in to 240 m there (it stopped at 450 m), still gone by 1,450 m (about km 7)
+    'bankFadeM': 250, 'fogInM': 240, 'fogMinM': 240,
     # [ascenso polish, 12 Dec] a visible morning: the sky greys inside the bank; above it the bank burns off over 500 m
     'bankSky': True, 'bankBurnM': 500,
     # [km18 realism] the cloud forest's thin mist over the last 2 km (owner: clear top, light mist)
@@ -126,7 +137,9 @@ S['road'] = {'surface': 'worn', 'markings': 'co', 'zones': [
     {'fromM': CHURCH + 150, 'toM': 6600, 'surface': 'patched', 'tone': 1.25, 'warm': 0.15, 'centre': 0.55},
     {'fromM': 6600, 'toM': 12000, 'surface': 'worn', 'patches': 0.5, 'tone': 1.3, 'warm': 0.2},
     {'fromM': 12000, 'toM': END, 'surface': 'worn', 'patches': 0.35, 'tone': 1.22, 'warm': 0.12},
-]}
+], # [km18 feel, 13 Dec] double continuous yellow is the rule (Street View, 10 spots: 7 of 8 with paint visible); the one
+   # stretch that read as a single segmented line, below the La Cabaña straight (~15.8 km)
+   'coPassing': [[15000, 15600]]}
 S['verge'] = {
     'markers': {'units': 'km', 'climbs': [{'name': 'KM 18', 'fromM': 0, 'toM': FINISH}]},
     'poles': [],   # [ascenso polish] (those were snow poles)
@@ -144,7 +157,12 @@ S['poles'] = {'side': 'left', 'spacingM': 40, 'lateralM': 6.4}
 S['mountainRoad'] = {'tunnels': [], 'waterfalls': [], 'chevrons': {'fromM': 600, 'chevronDeg': 40},   # [km18 realism] yellow-black curve chevrons on the sharp bends
     'guardwalls': [{'fromM': 600, 'toM': END, 'where': 'cut', 'style': 'concrete', 'riseM': 2.2},
     # [ascenso polish] galvanised W-beam on the drop past the barrios; open at El Saladito and the restaurants at the top
-    {'fromM': 6600, 'toM': END, 'style': 'wbeam', 'dropM': 3, 'openAtBuildingsM': 14, 'gaps': [{'fromM': SALADITO - 150, 'toM': SALADITO + 150}, {'fromM': 16300, 'toM': END}]}], 'culverts': {'fromM': 0, 'toM': END, 'minDepthM': 3.5, 'maxCount': 30}}
+    # [km18 feel, 13 Dec] (Street View) the drop side changes by stretch: nothing on the open hills (6.8 km), a low cast
+    # concrete wall (9.3, 16.7 km), W-beam (10.4, 15.8 km) — not one rail from the barrios to the top
+    {'fromM': 8800, 'toM': 9800, 'style': 'concrete', 'dropM': 3, 'openAtBuildingsM': 14},
+    {'fromM': 9800, 'toM': 12000, 'style': 'wbeam', 'dropM': 3, 'openAtBuildingsM': 14, 'gaps': [{'fromM': SALADITO - 150, 'toM': SALADITO + 150}]},
+    {'fromM': 12000, 'toM': 14500, 'style': 'concrete', 'dropM': 3, 'openAtBuildingsM': 14},
+    {'fromM': 14500, 'toM': 16300, 'style': 'wbeam', 'dropM': 3, 'openAtBuildingsM': 14}], 'culverts': {'fromM': 0, 'toM': END, 'minDepthM': 3.5, 'maxCount': 30}}
 S['bridges'] = []
 S['signs'] = []
 S['lookouts'] = [{'atM': 8240, 'side': 'left', 'widthM': 5, 'lengthM': 26, 'style': 'concrete'}]
@@ -157,17 +175,30 @@ S['placesFile'] = 'routes/scenes/km18-places.bin.gz'
 S['buildings'] = {'reachM': 6000, 'chunkM': 1500}
 # [ascenso polish] chunkM 400: each stretch's near detail is a smaller last step (it was a 16 ms frame per km)
 S['buildingKit'] = {'detailM': 120, 'dressingM': 70, 'chunkM': 400, 'detailBudgetMs': 2, 'lowKeepM': 220, 'styles': [
-    {'fromM': 0, 'toM': 620, 'preset': 'cali-norte'},
-    {'fromM': 620, 'toM': 6600, 'preset': 'cali-ladera'},
-    {'fromM': 6600, 'toM': 11700, 'preset': 'valle-vereda'},
+    # [km18 feel, 13 Dec] (Street View, 1.5 km) one and two storeys on the road, the taller houses behind (frontFloors)
+    {'fromM': 0, 'toM': 620, 'preset': 'cali-norte', 'frontFloors': {'withinM': 22, 'max': 2}},
+    {'fromM': 620, 'toM': 6600, 'preset': 'cali-ladera', 'frontFloors': {'withinM': 22, 'max': 2}},
+    {'fromM': 6600, 'toM': SALADITO - 300, 'preset': 'valle-vereda'},
+    # [km18 feel, 13 Dec] (Street View, 10.4 km) El Saladito: a row of open-fronted shops under red awnings
+    {'fromM': SALADITO - 300, 'toM': SALADITO + 300, 'preset': 'valle-vereda', 'shops': 0.85, 'frontFloors': {'withinM': 22, 'max': 2},
+     # (a shop is a 'village' house's: the row's houses mostly that type, shops on the gable ends too)
+     'archetypes': {'village': 1, 'cottage': .15, 'shed': .1, 'farmhouse': 0, 'block': 0, 'chalet': 0, 'mazot': 0}, 'endShops': True,
+     'awningColors': ['#a7372f', '#b3392e', '#c0412f', '#8f2f2a', '#a7372f', '#2f5d7a']},
+    {'fromM': SALADITO + 300, 'toM': 11700, 'preset': 'valle-vereda'},
     {'fromM': 11700, 'toM': 16200, 'preset': 'valle-finca'},
     # the top: the weekend restaurants and arepa stands, their awnings and tables out front
     {'fromM': 16200, 'preset': 'valle-finca', 'shops': 0.75, 'frontPorch': 0.7},
 ]}
 # [ascenso polish, 12 Dec] sidewalks, aprons, retaining walls and side streets where houses front the road
-S['andenes'] = {'fromM': 0, 'toM': END, 'widthM': 1.8, 'frontM': 30, 'reachM': 1400, 'streetsM': 45,
-               # [km18 realism] walks only in the barrios, at El Saladito and at the summit (the owner's photo); a verge elsewhere
-               'zones': [[0, 6600], [SALADITO - 250, SALADITO + 250], [END - 350, END]]}
+S['andenes'] = {'fromM': 0, 'toM': END, 'widthM': 1.2, 'frontM': 30, 'reachM': 1400, 'streetsM': 45,
+               # [km18 feel, 13 Dec] (Street View) a narrow kerb walk on the house side through Santa Rita and Terrón Colorado,
+               # and the summit's (the owner's photo); none from Vista Hermosa up: dirt verges, and gravel forecourts in front
+               # of the houses, El Saladito's shops and the forest restaurants
+               'zones': [[0, 3500], [END - 350, END]],
+               'forecourts': [[3500, 6600], [SALADITO - 300, SALADITO + 300], [12000, END - 350]]}
+# [km18 feel, 13 Dec] (Street View, 2.95 km) La curva de San Ignacio: a long concrete retaining wall on the rider's left,
+# painted end to end — invented pieces and tags, no words (roadside/road-walls.js); behind the walk, the crowd in front of it
+S['roadWalls'] = [{'fromM': 2875, 'toM': 3005, 'side': -1, 'offM': 1.5, 'heightM': 2.8, 'graffiti': 0.75, 'seed': 18}]   # (~6.6k triangles: Balanced's 2 M budget at the hairpin)
 # [ascenso polish, 12 Dec] (owner: "Building detail is poor, needs more blender work") the route's Blender kit
 # (tools/blender/ascenso/ascenso.py → models/ascenso/kit.json): the barrio houses that front the road drawn as whole hero
 # houses (roadside/route-place.js heroFronts), the landmarks at their real places, the stands up at KM 18, the race kit
@@ -182,6 +213,12 @@ S['place'] = [
     {'asset': 'as_bomberos', 'lat': 3.489615, 'lon': -76.603197, 'faceRoad': True, 'frontM': 6.5, 'clearM': 12},
     {'asset': 'as_bomba', 'lat': 3.457936, 'lon': -76.582632, 'faceRoad': True, 'frontM': 9.5, 'clearM': 14},
     {'asset': 'as_bomba', 'atM': 140, 'side': 'right', 'lateralM': 16, 'clearM': 14},
+    # [km18 feel, 13 Dec] (Street View, 4.5 km) Vista Hermosa: a high-tension tower on the hill, painted-tyre planters on the verge
+    {'asset': 'as_torre_at', 'atM': 4560, 'side': 'right', 'lateralM': 75, 'rot': 20},
+    {'asset': 'as_llantas', 'atM': 4420, 'side': 'right', 'lateralM': 4.7, 'facing': 'along', 'rot': 90, 'unlessBuilt': 3},
+    {'asset': 'as_llantas', 'atM': 4475, 'side': 'right', 'lateralM': 4.7, 'facing': 'along', 'rot': 90, 'unlessBuilt': 3},
+    {'asset': 'as_llantas', 'atM': 4530, 'side': 'right', 'lateralM': 4.7, 'facing': 'along', 'rot': 90, 'unlessBuilt': 3},
+    {'asset': 'as_llantas', 'atM': 4610, 'side': 'right', 'lateralM': 4.7, 'facing': 'along', 'rot': 90, 'unlessBuilt': 3},
     # the Mirador's bench
     {'asset': 'as_banca', 'atM': 8238, 'side': 'right', 'lateralM': 6.2, 'rot': 180},
     {'asset': 'as_banca', 'atM': 8250, 'side': 'right', 'lateralM': 6.2, 'rot': 180},
@@ -205,6 +242,15 @@ S['place'] = [
     # on both sides, cars and motos on the shoulders, the postres tent by the stairs, a merengón stall, the yellow hump
     {'asset': 'as_puente', 'atM': BRIDGE, 'side': 'right', 'lateralM': 0, 'facing': 'along', 'clearM': 11, 'overRoad': True},
     *[{'asset': 'as_valla', 'atM': BRIDGE + .2, 'side': sd, 'lateralM': l, 'facing': 'along', 'overRoad': True} for sd in ('left', 'right') for l in (1.25, 3.75)],
+    # [km18 feel, 13 Dec] (Street View, 13.4 km) the forest road's weekend restaurants: a zinc-roofed shed back from a gravel
+    # pull-off, motos parked out front
+    {'asset': 'as_galpon', 'atM': 13230, 'side': 'left', 'lateralM': 12, 'clearM': 9},
+    {'asset': 'as_moto', 'atM': 13222, 'side': 'left', 'lateralM': 6.4, 'facing': 'along', 'rot': 12},
+    {'asset': 'as_moto', 'atM': 13226, 'side': 'left', 'lateralM': 6.6, 'facing': 'along', 'rot': -8},
+    {'asset': 'as_galpon', 'atM': 14380, 'side': 'right', 'lateralM': 12, 'clearM': 9},
+    {'asset': 'as_moto', 'atM': 14372, 'side': 'right', 'lateralM': 6.5, 'facing': 'along'},
+    {'asset': 'as_galpon', 'atM': 15520, 'side': 'left', 'lateralM': 12, 'clearM': 9},
+    {'asset': 'as_auto', 'atM': 15530, 'side': 'left', 'lateralM': 7.2, 'facing': 'along'},
     {'asset': 'as_galpon', 'atM': END - 125, 'side': 'right', 'lateralM': 11.5, 'clearM': 9},
     {'asset': 'as_galpon', 'atM': END - 72, 'side': 'right', 'lateralM': 11.5, 'clearM': 9},
     {'asset': 'as_galpon', 'atM': END - 140, 'side': 'left', 'lateralM': 11.5, 'clearM': 9},

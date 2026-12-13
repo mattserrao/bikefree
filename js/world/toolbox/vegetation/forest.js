@@ -49,6 +49,10 @@ export class ForestPlanner {
       bands: Z.bands.map((b) => ({ maxM: b.maxM ?? Infinity, mix: weighted(b.mix), shady: b.shady && weighted(b.shady), sunny: b.sunny && weighted(b.sunny), wet: b.wet && weighted(b.wet) })),
       alpine: Z.alpine && weighted(Z.alpine), broadleaf: Z.broadleaf && weighted(Z.broadleaf), conifer: Z.conifer && weighted(Z.conifer),
       town: Z.town && weighted(Z.town),   // [ascenso polish, 12 Dec] built-up land cover: the yards' and streets' own trees
+      // ([km18 feel, 13 Dec] stands: [{ fromM, toM, reachM, share, mix }] — a planted stand beside one stretch of road (KM 18's
+      //  Los Pinos: the Pinus patula plantations the place is named for): within reachM of the road between fromM and toM, a
+      //  share of the trees come from mix instead of the band)
+      stands: (Z.stands || []).map((t) => ({ fromM: t.fromM, toM: t.toM, reachM: t.reachM ?? 120, share: t.share ?? .5, mix: weighted(t.mix) })),
     } : null;
     this.density = v.forestDensity ?? 1;
     this.crowns = Z?.crowns || null; this.roadHalf = (config.road?.widthM ?? 7) / 2;   // [ascenso polish]
@@ -162,7 +166,10 @@ export class ForestPlanner {
         continue;
       }
       if (pick < v.forest * edge * this.density) {
-        const species = this._zoneSpecies(v, y, extra);
+        let species = this._zoneSpecies(v, y, extra);
+        // ([km18 feel] a planted stand by this stretch of road)
+        const st = this.zoneData?.stands.length && near && this.route ? this.zoneData.stands.find((t) => { const sM = this.route.dist[near.i]; return sM >= t.fromM && sM <= t.toM && roadD < t.reachM; }) : null;
+        if (st && v.lc !== 10 && ((extra * 13.7) % 1) < st.share) species = pickFrom(st.mix, (extra * 7.3) % 1);
         const variants = PACK_META[this.pack].variants[species];
         const variant = tier ? 0 : Math.floor(size * variants) % variants;   // one variant beyond the near tier: fewer draw calls
         // trees shrink toward the treeline

@@ -291,11 +291,14 @@ export const MAPS = {
     kind: 'scene', name: 'KM18', banner: ES,   // ([ascenso polish] the route's name; the climb keeps its own, KM 18)
     climbs: [
       { name: 'KM 18', sub: 'Santa Rita → Kilómetro 18', fromM: 0, toM: 16770, slackM: 150 },
-      { name: 'Terrón Colorado', sub: 'Los barrios', fromM: 620, toM: 6600, slackM: 150 },
-      { name: 'Los Cerros', sub: 'Patio Bonito → El Saladito', fromM: 6600, toM: 10400, slackM: 150 },
-      { name: 'La Elvira', sub: 'El Saladito → KM 18', fromM: 10400, toM: 16770, slackM: 150 },
+      // [km18 feel, 13 Dec] the segments Cali's riders use (the public Strava segment list, bikeclimbs.com), cut where theirs
+      // start and end, in place of the invented Terrón Colorado / Los Cerros / La Elvira split
+      { name: 'Iglesia – El Saladito', sub: 'San Ignacio de Loyola → El Saladito', fromM: 3357, toM: 11547, slackM: 20 },
+      { name: 'Saladito – KM 18', sub: 'Desde adelantico del CAI', fromM: 11310, toM: 16770, slackM: 20 },
+      { name: 'Los Pinos – KM 18', sub: 'Hasta el puente peatonal', fromM: 13560, toM: 16770, slackM: 20 },
     ],
-    sprints: [],   // (the line is on a 2–3 % ramp: no flat window for a sprint)
+    // [km18 feel, 13 Dec] the riders' "sprint 500 m desde la zebra amarilla": the last 500 m to the footbridge, on its 2–3 % ramp
+    sprints: [{ name: 'Zebra amarilla', sub: 'Sprint 500 m al puente', a: 16240, b: 16770, lengthM: 500, maxAvg: 3.5 }],
     achievements(ctx) {
       const A = [], { sets } = ctx, sc = ctx.scene;
       sets.barrios = (sc.boards || []).filter((b) => b.kind === 'town').map((b) => ctx.atPoint(ctx.slug(b.title), b.title, b.atM + 40, 45));

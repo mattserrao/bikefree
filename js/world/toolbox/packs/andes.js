@@ -169,6 +169,11 @@ export function makeAndesPack(opts = {}) {
   return withSmooth(opts.smooth, () => buildAndes());
 }
 
+// [km18 feel, 13 Dec] plantation pine (Pinus patula), back by owner's request for Los Pinos only (vegetation.zones.stands):
+// the Rockies' conifer builder, a soft light crown — as it was before the 13 Dec "no pines" pass
+const pine = (v, lod) => B.conifer(9601 + v, { H: 24 + v * 3, R: 3, colors: ['#3f5f3a', '#486a40', '#36553a'], trunk: '#5e4636',
+  trunkBase: .38, droop: .3, jag: .3, seg: 7, layers: 9, crown: .05, top: 'leader', under: 3 }, lod);
+
 function buildAndes() {
   const geos = {};
   const tree = (name, make) => { for (const lod of [0, 1, 2]) geos[`${name}${['', '-lod', '-far'][lod]}`] = make(lod); };
@@ -179,6 +184,7 @@ function buildAndes() {
   for (let v = 0; v < 2; v++) tree(`guadua${v}`, (l) => guaduaForm(v, l));
   for (let v = 0; v < 2; v++) tree(`platano${v}`, (l) => platanoForm(v, l));
   for (let v = 0; v < 2; v++) tree(`yarumo${v}`, (l) => yarumoForm(v, l));
+  for (let v = 0; v < 2; v++) tree(`pino${v}`, (l) => pine(v, l));   // [km18 feel] Los Pinos only
   Object.assign(geos, {
     heliconia: heliconia(), helecho: helecho(), bore: bore(), fique: fique(), cafeto: cafeto(), bromelia: bromelia(), musgo: musgo(),
     guinea: guinea(9811, 1.4, ['#8c8f4e', '#9d995c', '#83884a'])   /* [ascenso polish] olive, straw */, guineaseca: guinea(9812, 1.3, ['#c2aa66', '#cdb672', '#b49c5a']),
