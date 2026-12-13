@@ -140,7 +140,7 @@ S['lighting'] = {'baked': 'morning', 'windowM': 6000}
 S['poles'] = {'side': 'left', 'spacingM': 40, 'lateralM': 6.4}
 S['mountainRoad'] = {'tunnels': [], 'waterfalls': [], 'guardwalls': [{'fromM': 600, 'toM': END, 'where': 'cut', 'style': 'concrete', 'riseM': 2.2},
     # [ascenso polish] galvanised W-beam on the drop past the barrios; open at El Saladito and the restaurants at the top
-    {'fromM': 6600, 'toM': END, 'style': 'wbeam', 'dropM': 3, 'gaps': [{'fromM': SALADITO - 150, 'toM': SALADITO + 150}, {'fromM': 16300, 'toM': END}]}], 'culverts': {'fromM': 0, 'toM': END, 'minDepthM': 3.5, 'maxCount': 30}}
+    {'fromM': 6600, 'toM': END, 'style': 'wbeam', 'dropM': 3, 'openAtBuildingsM': 14, 'gaps': [{'fromM': SALADITO - 150, 'toM': SALADITO + 150}, {'fromM': 16300, 'toM': END}]}], 'culverts': {'fromM': 0, 'toM': END, 'minDepthM': 3.5, 'maxCount': 30}}
 S['bridges'] = []
 S['signs'] = []
 S['lookouts'] = [{'atM': 8240, 'side': 'left', 'widthM': 5, 'lengthM': 26, 'style': 'concrete'}]
@@ -211,7 +211,7 @@ for (a, b, side) in ((6700, 7720, 'right'), (8420, 9820, 'left'), (8900, 9600, '
     m = a
     while m < b:
         if _rf.random() > .06:
-            S['place'].append({'asset': 'as_cerca', 'atM': m, 'side': side, 'lateralM': 8.6 + _rf.random() * .4, 'facing': 'along', 'rot': 90})
+            S['place'].append({'asset': 'as_cerca', 'atM': m, 'side': side, 'lateralM': 8.6 + _rf.random() * .4, 'facing': 'along', 'rot': 90, 'unlessBuilt': 3})
         m += 6.05
 S['cables'] = {'lifts': False, 'power': True, 'reachM': 4000}
 S['groundMesh'] = {'fineCells': 32}
@@ -221,7 +221,7 @@ S['reflectorPosts'] = False
 S['farCity'] = {   # [ascenso polish, 12 Dec] owner: build the far view of Cali (tools/build_far_city.py, toolbox landmarks/far-city.js)
     'box': [-76.575, 3.33, -76.46, 3.50], 'cellM': 135, 'clearM': 1500, 'file': 'routes/scenes/km18-farcity.json',
     'cores': [[3.4516, -76.5320, 2500], [3.4720, -76.5300, 1800], [3.3750, -76.5350, 2500]],
-    'maxBlocks': 6000, 'tiers': ['balanced', 'high'],
+    'maxBlocks': 6000, 'tiers': ['balanced', 'high'], 'lowBlocks': 1500,
     # the hills' landmarks, from the city's geodetic sheets: Cristo Rey (26 m, Cerro de los Cristales), Las Tres Cruces
     # (26 m and 22 m crosses, 1938)
     'landmarks': [{'kind': 'cristo', 'lat': 3.4363944, 'lon': -76.5651167, 'heightM': 26},
@@ -282,7 +282,9 @@ S['raceDay'] = {
 }
 S['life'] = {
     'kit': 'wildlife', 'name': 'Valle del Cauca',
-    'birds': {'low': 'gallinazo', 'high': 'gallinazo'}, 'ravens': 5, 'eagles': 3,
+    'birds': {'low': 'gallinazo', 'high': 'gallinazo'},
+    # [13 Dec] golden tanagers crossing between the treetops and green hummingbirds at the verge flowers, in the cloud forest
+    'smallBirds': {'fromM': 9000, 'toM': 16300, 'flocks': 3, 'perFlock': 5, 'hummers': 4, 'scale': 1.8}, 'ravens': 5, 'eagles': 3,
     'moments': [{'kind': 'cow', 'atM': 7400, 'count': 3, 'where': 'valley', 'lateralM': [14, 30], 'spacingM': 12},
                 {'kind': 'cow', 'atM': 9300, 'count': 2, 'where': 'uphill', 'lateralM': [12, 22], 'spacingM': 10}],
     'cows': [{'atM': 8000, 'radiusM': 300, 'count': 8, 'lateralM': 120}, {'atM': 12900, 'radiusM': 250, 'count': 5, 'lateralM': 110}],

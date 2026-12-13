@@ -2980,3 +2980,14 @@ User: "Merge the open PR first, then work on a new test branch. List the action 
 - [x] Credits: Microsoft Building Footprints (ODbL), ESA WorldCover 2021 (CC BY 4.0)
 - [x] Checks: see the report on PR #160
 - [x] TOOLBOX.md, ROUTES.md, `docs/km18/REVIEW.md`
+
+### v0.25.2 — Ascenso open items — branch `ascenso-open` *(user, 13 Dec 2026: "Merge to main. Then in a new test branch work on the not yet complete items")*
+- [x] Tanagers and hummingbirds: `toolbox/life/small-birds.js` (`life.smallBirds`): golden tanagers crossing between the treetops, green hummingbirds hovering at the verge, around the rider from 9 to 16.3 km; two draw calls; not on Light
+- [x] Far Cali on Light: `farCity.lowBlocks` 1,500 (an even sample; 15k triangles, one call) in place of the land-cover tint the plan allowed — a tint would not read at 8–15 km
+- [x] W-beam no longer crosses house fronts: `guardwalls[].openAtBuildingsM` opens the rail where a map building stands within 14 m of the road's edge
+- [x] qc:clipping: agaves swapped in for flowers keep 7.5 m off the centre line; hero houses take the corners of the map buildings they would stand in (and never overlap each other); fences left out where a house stands (`place[].unlessBuilt`); sidewalk overlaps on bends no longer coplanar
+- [ ] Leaf forms in Blender: kept in code (`andes-forms.js`) — they go through the tree engine's synchronous LOD and impostor path, which a Blender kit (loaded later, async) cannot feed without a loader change; leaf scale and LODs are already as the plan asked
+- [ ] Speed bumps: still not added (no imagery checked)
+- [x] (owner, 13 Dec) No building in the street: every footprint's edges, sampled each metre and measured to the centre line between route samples, kept off the carriageway (sidewalk overlap allowed); placed kit models checked the same way by their boxes. 0 of 10,121 left in the street (route-place.js `streetDist`, `inStreet`)
+- [x] (owner) Spectators lit up as you rode toward them: the impostor cards were lit as the ground (normal up) — pale in a low sun beside the shaded 3D figures. Now lit with a normal turned to the viewer and tipped up (shared: every race crowd)
+- [x] (owner) Road paint fading too close: the Colombian lines are antialiased across their width, not along the road, so they reach far ahead; the spray paint keeps its coverage with distance (mip-level alpha boost and sharpening)

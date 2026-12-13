@@ -231,7 +231,7 @@ js/world/toolbox/
 | `atmosphere/haze.js` | (with vista) | Height fog: thick in the valleys, thin on the ridges. |
 | `atmosphere/weather.js` | `weather` | Clear, marine layer or valley fog, clouds with sweeping shadows, rain on a wet road, wildfire smoke, wind. |
 | `atmosphere/weather.js` `bankSky`, `bankBurnM` | `weather` | [ascenso polish] Inside a bank the sky greys to the fog colour; above its top the bank thins to a third over `bankBurnM` m (fog that clears as you climb). |
-| `landmarks/far-city.js` | `farCity` | [ascenso polish] A distant city below a climb: one instanced box per WorldCover built-up cell (`tools/build_far_city.py`, ≤ 6,000 blocks, 10 triangles each, one draw call), taller toward `cores`; landmarks on its hills (`cristo`, `cruces`). Balanced and High only. |
+| `landmarks/far-city.js` | `farCity` | [ascenso polish] A distant city below a climb: one instanced box per WorldCover built-up cell (`tools/build_far_city.py`, ≤ 6,000 blocks, 10 triangles each, one draw call), taller toward `cores`; landmarks on its hills (`cristo`, `cruces`). Balanced and High; `lowBlocks`: an even sample on Light. |
 | `atmosphere/post.js` | `post` | HDR pipeline, bloom, grade, vignette and the ink pass. |
 | `atmosphere/canopy-shade.js` | (effect `canopyShade`) | Dappled sun under the crowns: a canopy-plane map of every crown near the camera along the sun ray; `bfCanopy()` in every baked-lit material (sun flecks through the leaves). |
 
@@ -244,6 +244,7 @@ js/world/toolbox/
 | `life/wildlife.js` | `life` (kit `wildlife`, the default on real mountains) | Goats, bighorn, marmots, squirrels, a bear, ducks, ravens, an eagle, alpine cows and sheep at `moments` or in zones. |
 | `life/coast-life.js` | `life` (kit `coast`, the default on a real coast) | Pelicans, gulls, a condor, grazing cattle, lighthouses. Its bird geometry is shared with wildlife. |
 | `life/race-day.js` (Ascenso keys) | `raceDay` | [ascenso polish] `flags` kinds `co` (Colombia, 2:1:1), `cali` (five stripes, the reds a third), `valle` (celeste over white) — striped on the impostor cards too; `paintInks`, `paintLogos`, `paintClean` (legible spray, little overspray); `fanShirts` (the four colours of the `orange` share); `startM` + `labels.start` (a start gantry); `kom` banners. `setSidewalk(andenes)` stands the crowd on the walks. |
+| `life/small-birds.js` | `life.smallBirds` | [13 Dec] Little flocks (`tangara`) hopping across the road between the treetops and hummingbirds (`colibri`) hovering at the verge, kept around the rider from `fromM` to `toM`; `scale` draws 10–15 cm birds a little larger. Not on Light. |
 | `life/wildlife.js` `birds` | `life` | [ascenso polish] `{ low, high }`: the kinds circling low and soaring high (`gallinazo`: the black vulture). |
 | `life/visitors.js` | `visitors` | People at overlooks and sites: looking, taking photos, on the phone or strolling, some with a dog or a stroller (`kids`, `dogs`, `strollers` shares). |
 | `life/race-day.js` | `raceDay` | Race day: crowds by stretch (cheering people near, crowd cards far, an orange corner), fan flags, camper vans, tents and cars, crowd barriers, painted words on the road, polka-dot summit banners, km-to-go banners, the red flame, the finish gantry and a TV helicopter. Generic colours and words, no brands. |

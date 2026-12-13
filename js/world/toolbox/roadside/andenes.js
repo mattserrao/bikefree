@@ -76,9 +76,13 @@ export class Andenes {
         const up = (v, dy) => ({ x: v.x, y: v.y + dy, z: v.z });
         const q = Q(s0), col = (k % 2) ? CONC : CONC2;
         // the walk (wound up from either side)
-        if (side) q.quad(up(i0, top), up(e0, top), up(e1, top), up(i1, top), col); else q.quad(up(e0, top), up(i0, top), up(i1, top), up(e1, top), col);
+        // ([13 Dec] on the inside of a bend neighbouring bins' walks overlap: a folded quad is left out, and odd bins sit 1.5 cm
+        //  higher, so the overlaps never lie coplanar — qc:clipping's z-fight)
+        if ((e1.x - e0.x) * (i1.x - i0.x) + (e1.z - e0.z) * (i1.z - i0.z) <= 0) continue;
+        const tw = top + (k % 2) * .015;
+        if (side) q.quad(up(i0, tw), up(e0, tw), up(e1, tw), up(i1, tw), col); else q.quad(up(e0, tw), up(i0, tw), up(i1, tw), up(e1, tw), col);
         // the kerb face toward the road
-        q.wall(up(i0, -.06), up(i1, -.06), up(i1, top), up(i0, top), KERB);
+        q.wall(up(i0, -.06), up(i1, -.06), up(i1, tw), up(i0, tw), KERB);
         // the outer edge: a wall down to the ground or up to it, where they part by more than 15 cm (≤ 4 m)
         const g0 = L.heightAt(e0.x, e0.z), g1 = L.heightAt(e1.x, e1.z), t0 = e0.y + top, t1 = e1.y + top;
         if (Math.abs(g0 - t0) > .15 || Math.abs(g1 - t1) > .15) {

@@ -247,10 +247,15 @@ ${HASH_GLSL}
 ${marks?.co ? `            // [ascenso polish] Colombia: yellow centre (double continuous where overtaking is barred, else segmented),
             // continuous white edges, 12 cm
             float cOn = ck > 3.5 ? 1. : ck > 1.5 ? RS_DASH(8., 3.) : ck > .5 ? RS_DASH(12., 4.5) : 0.;
-            float cLine = ck > 3.5 ? max(rsLine(xc - .1, .12, px), rsLine(xc + .1, .12, px)) : rsLine(xc, .12, px);
+            // ([13 Dec] owner: "road paint LOD is too close" — lines running along the road are antialiased over the pixel's
+            //  width across it, not its length along it: at a rider's grazing angle a pixel spans metres of road lengthwise,
+            //  and the 12 cm lines faded out 20 m ahead. They thin to a hairline, never vanish, as on a real road)
+            float pxx = rsPx2.x + 1e-4;
+            #define RS_LINE_CO(d, w) ((1. - smoothstep(w * .5, w * .5 + pxx, abs(d))) * mix(.55, 1., smoothstep(pxx * .5, pxx * 2., w * 2.)))
+            float cLine = ck > 3.5 ? max(RS_LINE_CO(xc - .1, .12), RS_LINE_CO(xc + .1, .12)) : RS_LINE_CO(xc, .12);
             float centreP = cLine * cOn * keepCentre;
             float eOn = ek > .5 ? 1. : 0.;
-            float edgeP = rsLine(abs(xc) - (C.z * .5 - .3), .12, px) * eOn * mix(1., keepCentre, .5);
+            float edgeP = RS_LINE_CO(abs(xc) - (C.z * .5 - .3), .12) * eOn * mix(1., keepCentre, .5);
             paintRaw = 0.; paint = max(centreP, edgeP);
             paintCol = mix(vec3(.80, .79, .74), vec3(.86, .66, .14), step(edgeP, centreP));` : `            float cOn = ck > 3.5 ? 1. : ck > 2.5 ? RS_DASH(4.33, 3.) : ck > 1.5 ? RS_DASH(6.5, 1.5) : ck > .5 ? RS_DASH(13., 3.) : 0.;
             float centreP = rsLine(xc, .12, px) * cOn * keepCentre;   // a zone's faded centre still breaks up
@@ -436,7 +441,7 @@ ${marks?.co ? `            // [ascenso polish] Colombia: yellow centre (double c
         }
         #endif`);
   };
-  material.customProgramCacheKey = () => `${prevKey}|road-surface-4${fr ? (marks?.co ? '-co' : '-fr') : de ? '-de' : ''}`;
+  material.customProgramCacheKey = () => `${prevKey}|road-surface-4${fr ? (marks?.co ? '-co2' : '-fr') : de ? '-de' : ''}`;
   material.needsUpdate = true;
   return material;
 }

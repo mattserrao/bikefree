@@ -11,6 +11,7 @@
 // overspray specks round them and a few drips; whites, yellows, reds, blues and an orange, the paint a little faded.
 // The cells are drawn once at load (a canvas); a map's own words (`words`) take the slogan cells.
 import * as THREE from '../../../../vendor/three.js';
+import { anchor } from '../core/shader-patch.js';
 import { litMaterial } from '../materials/lit.js';
 
 export const PAINT_COLS = 4, PAINT_ROWS = 8;
@@ -125,7 +126,23 @@ export function roadPaint({ words = PAINT_WORDS, logos = PAINT_LOGOS, seed = 7, 
     /** The paint's material (one for every mark): its atlas, cut out round the strokes, a little rough. */
     material() {
       tex ||= sprayAtlas(words, logos, seed, { inks, clean });
-      return litMaterial({ map: tex, alphaTest: .3, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }, 'paint');
+      const m = litMaterial({ map: tex, alphaTest: clean ? .5 : .3, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }, 'paint');
+      // [13 Dec] clean paint keeps its coverage with distance: the mip levels average a stroke's alpha with the tarmac
+      // round it, so past ~20 m the letters fell under the cut-out and the paint appeared only close to the rider (owner:
+      // "road paint LOD is too close"). Alpha is raised by the mip level and sharpened to the cut (alpha-to-coverage style).
+      if (clean) {
+        m.onBeforeCompile = (sh) => {
+          sh.fragmentShader = sh.fragmentShader.replace(anchor('#include <alphatest_fragment>'), `{
+            vec2 bfS = vec2(textureSize(map, 0)), bfDx = dFdx(vMapUv * bfS), bfDy = dFdy(vMapUv * bfS);
+            float bfLod = max(0., .5 * log2(max(dot(bfDx, bfDx), dot(bfDy, bfDy))));
+            diffuseColor.a *= 1. + bfLod * .45;
+            diffuseColor.a = clamp((diffuseColor.a - .3) / max(fwidth(diffuseColor.a), 1e-4) + .5, 0., 1.);
+          }
+          #include <alphatest_fragment>`);
+        };
+        m.customProgramCacheKey = () => 'bf-road-paint-clean';
+      }
+      return m;
     },
     texture() { return (tex ||= sprayAtlas(words, logos, seed, { inks, clean })); },
   };

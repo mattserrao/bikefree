@@ -20,13 +20,15 @@ export function birdGeometry(kind) {
   const W = (w) => M.set({ aWing: [w] });
   // (Glacier: ravens and a golden eagle)
   // ([ascenso polish, 12 Dec] gallinazo: the black vulture over Cali — black, the primaries' tips silvery white)
-  const span = { condor: 2.9, pelican: 2.2, eagle: 2.1, raven: 1.2, gallinazo: 1.45 }[kind] || 1.1;
-  const body = { condor: '#1d1d1d', pelican: '#8a7f70', eagle: '#4a3524', raven: '#141416', gallinazo: '#161616' }[kind] || '#f1f1ee';
-  const wing = { condor: '#202020', pelican: '#6f6659', eagle: '#3f2d1f', raven: '#18181b', gallinazo: '#1a1a1a' }[kind] || '#e4e6e8';
-  const tip = { condor: '#e8e2d2', pelican: '#3a342c', eagle: '#2a1f17', raven: '#0e0e10', gallinazo: '#cfcbc2' }[kind] || '#3b3f44';
+  const span = { condor: 2.9, pelican: 2.2, eagle: 2.1, raven: 1.2, gallinazo: 1.45, tangara: .24, colibri: .12 }[kind] || 1.1;   // ([13 Dec] tangara: the golden tanager; colibri: a green hummingbird)
+  const body = { condor: '#1d1d1d', pelican: '#8a7f70', eagle: '#4a3524', raven: '#141416', gallinazo: '#161616', tangara: '#f0c22a', colibri: '#2f9a62' }[kind] || '#f1f1ee';
+  const wing = { condor: '#202020', pelican: '#6f6659', eagle: '#3f2d1f', raven: '#18181b', gallinazo: '#1a1a1a', tangara: '#1a1a1a', colibri: '#5a625a' }[kind] || '#e4e6e8';
+  const tip = { condor: '#e8e2d2', pelican: '#3a342c', eagle: '#2a1f17', raven: '#0e0e10', gallinazo: '#cfcbc2', tangara: '#2a8a9a', colibri: '#3a403a' }[kind] || '#3b3f44';
   const L = span * .42;
   W(0); M.color(body); M.beam(V(0, 0, -L * .5), V(0, 0, L * .55), span * .09, span * .08);
   if (kind === 'pelican') { M.color('#c9a24a'); M.beam(V(0, -.02, L * .55), V(0, -.06, L * 1.05), .07, .06); }
+  if (kind === 'colibri') { M.color('#1a1a1a'); M.beam(V(0, 0, L * .55), V(0, -.004, L * 1.25), .006, .006); M.color('#c8242e'); M.box(0, -.012, L * .3, .022, .014, .03); }   // the long bill, a red throat
+  if (kind === 'tangara') { M.color('#1a1a1a'); M.box(0, -.004, L * .62, .018, .018, .02); }
   if (kind === 'gallinazo') { M.color('#3a3a3a'); M.box(0, -.02, L * .6, .08, .08, .1); }
   if (kind === 'condor') { M.color('#c46a52'); M.box(0, -.06, L * .62, .1, .1, .12); }
   if (kind === 'eagle') { M.color('#b08a4a'); M.box(0, -.02, L * .6, .16, .14, .2); }
