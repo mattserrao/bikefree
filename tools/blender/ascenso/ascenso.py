@@ -918,10 +918,20 @@ def mirador(lod):
     bx(M, -X + .05, X - .05, -Y + .05, Y - .05, 0, .02, '#b4644a')          # terracotta tiles
     if lod == 0:
         for k in range(1, 8): bx(M, -X + k, -X + k + .02, -Y + .05, Y - .05, .02, .025, '#9c5842')   # tile joints
-    for x in (-X + .3, 0, X - .3):
-        for y in (-Y + .3, Y - .3): bx(M, x - .2, x + .2, y - .2, y + .2, -16, -.32, '#a9a296')   # the columns
+    # [km18 finish, 13 Dec] the restaurant under it, not bare columns (on stilts over flat ground it read as a lifeguard tower):
+    # two storeys of painted render and brick stepping down the slope, windows, a door, an awning; the walls run 16 m down
+    bx(M, -X + .15, X - .15, -Y + .15, Y - .15, -16, -.32, '#e9dcc0')
     if lod <= 1:
-        bx(M, -X + .3, X - .3, -Y + .2, -Y + .4, -4.5, -4.2, '#a9a296'); bx(M, -X + .3, X - .3, Y - .4, Y - .2, -4.5, -4.2, '#a9a296')   # a tie beam
+        bx(M, -X + .14, X - .14, -Y + .14, Y - .14, -16, -5.6, '#b0644a')          # the lower storey in bare brick
+        for fl in (-2.9, -5.6 - 2.7):
+            for k in range(3):
+                x = -X + 1.2 + k * 2.8
+                bx(M, x, x + 1.4, -Y + .12, -Y + .14, fl + .6, fl + 1.9, '#2f3b46')  # windows to the view
+                bx(M, x, x + 1.4, Y - .14, Y - .12, fl + .6, fl + 1.9, '#2f3b46')     # and to the land side
+                bx(M, -X + .12, -X + .14, -Y + 1.0 + k * 1.6, -Y + 1.9 + k * 1.6, fl + .6, fl + 1.9, '#2f3b46')
+                bx(M, X - .14, X - .12, -Y + 1.0 + k * 1.6, -Y + 1.9 + k * 1.6, fl + .6, fl + 1.9, '#2f3b46') if k < 2 else None
+        bx(M, X - .14, X - .12, Y - 2.2, Y - 1.1, -2.9, -.6, '#6b4630')            # a door on the land side
+        M.quad((-X - .1, -Y - .9, -2.75), (X + .1, -Y - .9, -2.75), (X + .1, -Y + .15, -2.4), (-X - .1, -Y + .15, -2.4), '#9aa3a6')   # a zinc awning
     balusters(M, -X, X, lod, .02, 'x', -Y + .2)                            # the view edge
     balusters(M, -Y + .2, Y - .6, lod, .02, 'y', -X + .2); balusters(M, -Y + .2, Y - .6, lod, .02, 'y', X - .2)
     for x in (-X + .2, X - .2): cyl(M, x, -Y + .2, 1.0, 1.3, .18, '#e3b23c', 8 if lod == 0 else 5)   # ball finials on the corners

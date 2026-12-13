@@ -8,6 +8,7 @@ import { $, toast, log, settings, session } from './core.js';
 import { routeItems, routeCache, selectedRouteId, resetRouteList, refreshRouteList } from './routes-menu.js';
 import { previewRoute, closeMenus } from './route-loading.js';
 import { openSummary } from './summary.js';
+import { world } from './ride-screen.js';   // ([km18 finish] the world's finish view)
 
 // ---------- Offline park downloads ----------
 let offlineAbort = null;
@@ -99,8 +100,15 @@ $('gpxFile').addEventListener('change', async (e) => {
 });
 session.addEventListener('routeFinished', () => {
   // [km18 realism, 13 Dec] a scene with a finish view (KM18): the roll-out and the camera's swing to the view first
-  const fv = session.route?.scene?.finishView, go = () => openSummary(`Route complete — ${session.route.name}`);
-  if (fv) setTimeout(go, (fv.summaryDelayS ?? 6) * 1000); else go();
+  const fv = session.route?.scene?.finishView;
+  let opened = false;
+  const go = () => { if (opened) return; opened = true; session.removeEventListener('finishViewDone', go); openSummary(`Route complete — ${session.route.name}`); };
+  // ([km18 finish, 13 Dec] the summary waits for the world's finish view to be done — the coast, the camera's move, the hold —
+  //  with summaryDelayS as the longest wait; a world already done (it ended the ride itself) opens it now)
+  if (!fv) return go();
+  if (world?._fin?.done) return go();
+  session.addEventListener('finishViewDone', go);
+  setTimeout(go, (fv.summaryDelayS ?? 6) * 1000);
 });
 session.addEventListener('routeGoal', () => toast('Goal reached — keep riding, or finish when you like'));
 // (a race's line — Long Valley's Kerbrume: the last 1 km and 300 m before it, time and average power)

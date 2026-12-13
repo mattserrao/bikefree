@@ -457,6 +457,13 @@ function watchGpu(w) {
   canvas.addEventListener('webglcontextrestored', rebuild);
 }
 function wireWorld(route) {
+  // [km18 finish, 13 Dec] a scene's finish view done (the roll-out, the camera's move and the hold): the ride ends there even if
+  // the trainer's distance hasn't quite reached the end (the rider stopped pedalling as the bike coasted); offline-ui.js
+  // opens the summary
+  world.onFinishView = () => {
+    if (session.mode === 'route' && session.routeFinishM != null && !session.routeDone) { session.routeDone = true; session._lastSent = null; session.dispatchEvent(new Event('routeFinished')); }
+    else session.dispatchEvent(new Event('finishViewDone'));
+  };
   world.setSource(() => ({ pos: riderPosOn(route), speed: session.speedMps, cadence: session.cadence, riding: true, paused: !session.running,   // (paused: the world's sounds go quiet)
     grade: session.gradePct, power: session.power3s, ftp: settings.ftp,
     // (a map whose sun follows the ride — Long Valley: how far into the planned ride the rider is)

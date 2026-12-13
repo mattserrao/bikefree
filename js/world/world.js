@@ -850,21 +850,23 @@ export class World {
       // Rider placement: right-hand side of the road
       // ([km18 realism, 13 Dec] a scene's finishView: over the last coastM the rider eases across to the left and turns toward
       //  the view, and stops at the barriers; core: _finishView below)
-      const fv = this.route.scene?.finishView, fEnd = this.route.turnS || total, fk = fv && this._rideFinishM != null && Math.abs(this._rideFinishM - fEnd) < 60 ? this._finishEase(fv, fEnd) : 0;   // (a one-way stage stops at the turn: turnS)
+      const fv = this.route.scene?.finishView, fEnd = this.route.turnS || total, fOn = fv && this._rideFinishM != null && Math.abs(this._rideFinishM - fEnd) < 60;
+      if (fOn) this._coastTo(fv, fEnd, src, dt);   // ([km18 finish, 13 Dec] past the line the bike coasts, then brakes to a stop: not the trainer's speed)
+      const fk = fOn ? this._finishEase(fv, fEnd) : 0;   // (a one-way stage stops at the turn: turnS)
       placed = this._place(this.s, fk ? RIDER_LANE + ((fv.lane ?? -.3) - RIDER_LANE) * fk : RIDER_LANE, riderOut);
       if (fk) this._finishView(fv, placed, fEnd, src, dt, fk);
     }
     const { pos: riderPos, fwd, flat } = placed;
-    const stopped = this._fin?.t > 0;   // (at the backstop: the legs still, the bike standing)
+    const C = this._coast, stopped = !!C?.braking;   // ([km18 finish] braking for the barriers: the legs still; the wheels at the coast's speed)
     this.crank += (stopped ? 0 : src.cadence / 60) * Math.PI * 2 * dt;
-    this.rider.update(riderPos, this._fin?.bikeFwd || fwd, this.crank, stopped ? 0 : src.speed, Math.min(dt, 0.1), src);
+    this.rider.update(riderPos, this._fin?.bikeFwd || fwd, this.crank, C ? C.v : src.speed, Math.min(dt, 0.1), src);
     this._rideSpeed = src.speed || 0;   // ([render wave 4] the motion blur's speed)
     // [7.5] the rider and bike lean into the turn (eased; the camera below stays level: it follows riderPos, not the model)
-    this._lean = stepLean(this._lean, this._leanTarget(this.path ? this.p : this.s, RIDER_LANE, src.speed || 0, this.path), Math.min(dt, 0.1));
+    this._lean = stepLean(this._lean, this._leanTarget(this.path ? this.p : this.s, RIDER_LANE, C ? C.v : src.speed || 0, this.path), Math.min(dt, 0.1));   // ([km18 finish] the coast's speed: upright once stopped)
     this.rider.setLean?.(this._lean);   // (not the stand-in before the model loads)
     this._updatePacer(dt);
 
-    this._updateCamera(riderPos, this._fin?.camFlat || flat, this._fin?.camFwd || fwd, dt, this._fin?.t > 0 ? 0 : src.speed || 0);   // ([km18 realism] the finish view turns the camera, not the road)
+    this._updateCamera(riderPos, this._fin?.camFlat || flat, this._fin?.camFwd || fwd, dt, C ? C.v : src.speed || 0);   // ([km18 realism] the finish view turns the camera, not the road)
     inView.frame(this.camera);   // [cull] the view the life pools test against (core/in-view.js)
     this._updateRace(dt);   // [features, 12 Dec] (after the view: its far figures are culled against it)
     this.terrain.uniforms.uTime.value = now / 1000;
@@ -971,6 +973,30 @@ export class World {
   }
 
   /**
+   * [km18 finish, 13 Dec] (owner: "coast and brake smoothly") Over the last coastM the shown position is the world's own: the
+   * bike rolls on at the speed it crossed the line (held between 5 and 16 m/s, whatever the trainer does after), then brakes
+   * at brakeMps2 so it stops exactly at the end. this._coast: { s, v, v0, braking }; null before the coast, and when the
+   * shown position is back behind it (a restart).
+   */
+  _coastTo(fv, end, src, dt) {
+    const c = fv.coastM ?? 45, start = end - c;
+    if (!this._coast) {
+      if (this.s < start || this.s > end + 1) return;
+      const v0 = Math.max(5, Math.min(16, src.speed || 0));
+      this._coast = { s: this.s, v: v0, v0, braking: false };
+      return;   // (this frame has already moved the shown position)
+    }
+    const C = this._coast;
+    if (src.pos < start - 5) { this._coast = null; return; }   // (the ride was restarted behind the line)
+    const a = fv.brakeMps2 ?? 2.6, left = Math.max(0, end - C.s), vb = Math.sqrt(2 * a * left);
+    if (vb < C.v0) C.braking = true;
+    C.v = Math.min(C.v0, vb);
+    C.s = Math.min(end, C.s + Math.max(C.v, left > .02 ? .25 : 0) * dt);   // (a crawl for the last centimetres: sqrt braking never quite arrives)
+    if (end - C.s < .02) { C.s = end; C.v = 0; }
+    this.s = C.s;
+  }
+
+  /**
    * [km18 realism, 13 Dec] The finish view (owner: "the bike should drift towards the left and point so the rider can see the
    * views from the top … the ride camera can turn independent of the bike's direction"). Scene "finishView": { coastM, lane,
    * turnDeg (how far the bike turns toward the view), bearingDeg (the view; omitted: the most open bearing on the view's side,
@@ -980,15 +1006,24 @@ export class World {
   _finishView(fv, placed, total, src, dt, k) {
     const F = (this._fin ||= { t: 0, bikeFwd: new THREE.Vector3(), camFwd: new THREE.Vector3(), camFlat: new THREE.Vector3(), view: null });
     const { pos, fwd } = placed, side = fv.side === 'right' ? -1 : 1;   // (+1: a turn to the left, counter-clockwise from above)
-    if (F.view == null) F.view = fv.bearingDeg != null ? (90 - fv.bearingDeg) * Math.PI / 180 : fv.viewDeg != null ? Math.atan2(-fwd.z, fwd.x) + side * fv.viewDeg * Math.PI / 180 : this._openView(pos, fwd, side);   // ([km18 open items] viewDeg: a fixed turn off the road's heading, the cleared view)   // (a compass bearing b: x east, −z north → 90° − b)
+    if (F.view == null) {
+      // ([km18 finish] viewDeg off the heading at the end itself, not where the roll-out began: the road bends before it)
+      const ef = fv.viewDeg != null ? this._place(total - .5, RIDER_LANE, { pos: new THREE.Vector3(), fwd: new THREE.Vector3(), flat: new THREE.Vector3() }).fwd : fwd;
+      F.view = fv.bearingDeg != null ? (90 - fv.bearingDeg) * Math.PI / 180 : fv.viewDeg != null ? Math.atan2(-ef.z, ef.x) + side * fv.viewDeg * Math.PI / 180 : this._openView(pos, fwd, side);
+    }   // ([km18 open items] viewDeg: a fixed turn off the road's heading, the cleared view)   // (a compass bearing b: x east, −z north → 90° − b)
     const ang = (v) => Math.atan2(-v.z, v.x);   // compass-free: the angle of a level vector, counter-clockwise from +x seen from above
     const a0 = ang(fwd), turnMax = (fv.turnDeg ?? 35) * Math.PI / 180;
     let d = F.view - a0; d = Math.atan2(Math.sin(d), Math.cos(d));
-    const bikeA = a0 + Math.sign(d) * Math.min(Math.abs(d), turnMax) * k;
+    // ([km18 finish] the bike turns toward the view as it slows, not at speed: it rode off the road's edge turning at 9 m/s)
+    const C = this._coast, q = C ? Math.max(0, Math.min(1, 1 - C.v / C.v0)) : k, kt = C ? q * q * (3 - 2 * q) : k;
+    const bikeA = a0 + Math.sign(d) * Math.min(Math.abs(d), turnMax) * kt;
     F.bikeFwd.set(Math.cos(bikeA), fwd.y, -Math.sin(bikeA)).normalize();
-    const atEnd = this.s >= total - .4 && src.pos >= total - .6;
-    F.t = atEnd ? F.t + dt : 0;
-    const sw = F.t > 0 ? Math.min(1, F.t / (fv.swingS ?? 3.5)) : 0, e = sw * sw * (3 - 2 * sw);
+    // ([km18 finish] the camera's move starts as the bike starts braking, and runs swingS; holdS on the view, then onFinishView)
+    const go = this._coast ? this._coast.braking : this.s >= total - .4 && src.pos >= total - .6;
+    F.t = go ? F.t + dt : 0;
+    const sw = F.t > 0 ? Math.min(1, F.t / (fv.swingS ?? 3.5)) : 0, e = sw * sw * sw * (sw * (sw * 6 - 15) + 10);   // (smootherstep: no jolt at either end)
+    F.u = sw;
+    if (!F.done && F.t >= (fv.swingS ?? 3.5) + (fv.holdS ?? 3)) { F.done = true; this.onFinishView?.(); }
     let dv = F.view - bikeA; dv = Math.atan2(Math.sin(dv), Math.cos(dv));
     const camA = bikeA + dv * e;
     F.camFlat.set(Math.cos(camA), 0, -Math.sin(camA)); F.camFwd.copy(F.camFlat);
@@ -1068,6 +1103,51 @@ export class World {
     C.fov = !this._camInit || !C.fov ? fov : C.fov + (fov - C.fov) * (1 - Math.exp(-step * 2));
     if (Math.abs(this.camera.fov - C.fov) > 0.01) { this.camera.fov = C.fov; this.camera.updateProjectionMatrix(); }
 
+    // [km18 finish, 13 Dec] (owner: "arc around the rider", "valley only") once the bike brakes, the camera leaves the chase:
+    // from where it is, a curve round the rider's side away from them (never through them), rising, out to pushM along the
+    // view, while its aim turns from the road to the view and tips to pitchDeg — all on one smootherstep clock
+    const F = this._fin, prevRider = this._prevRider ||= riderPos.clone();
+    if (F?.t > 0 && this.route.scene?.finishView?.pushM && this._camInit && !F.p0) {
+      const d0 = new THREE.Vector3().subVectors(this.camTarget, this.camera.position).normalize();
+      F.p0 = this.camera.position.clone().sub(prevRider);   // (the camera is last frame's: against last frame's rider, or it stalls a frame)
+      F.yaw0 = Math.atan2(-d0.z, d0.x); F.pitch0 = Math.asin(Math.max(-1, Math.min(1, d0.y)));
+    }
+    prevRider.copy(riderPos);
+    if (F?.t > 0 && this.route.scene?.finishView?.pushM && this._camInit) {
+      const fv = this.route.scene.finishView, cam = this.camera;
+      const u = F.u ?? 1, e = u * u * u * (u * (u * 6 - 15) + 10), ea = Math.min(1, u * 1.2), ee = ea * ea * ea * (ea * (ea * 6 - 15) + 10);
+      const vx = Math.cos(F.view), vz = -Math.sin(F.view), R = fv.pushM, H = K.up + (fv.liftM ?? 2);
+      const p0 = F.p0, p1x = vx * R, p1z = vz * R;
+      // the control point: halfway, pushed out sideways from the rider (the side the start lies on), and up
+      let nx = -(p1z - p0.z), nz = p1x - p0.x; const nl = Math.hypot(nx, nz) || 1; nx /= nl; nz /= nl;
+      const mx = (p0.x + p1x) / 2, mz = (p0.z + p1z) / 2;
+      if (nx * -mx + nz * -mz > 0) { nx = -nx; nz = -nz; }   // (away from the rider at the origin)
+      const B = fv.arcM ?? 9, cx = mx + nx * B, cz = mz + nz * B;
+      // the curve's height: arcUpM over the higher end, and enough to pass 3 m over the ground all the way (the summit's hump
+      // beside the road stands 4–6 m over it): worked out once, against the stopping point
+      if (F.cy == null) {
+        let cy = Math.max(p0.y, H) + (fv.arcUpM ?? 6);
+        for (let k = 1; k < 10; k++) {
+          const t = k / 10, a0_ = (1 - t) * (1 - t), a1 = 2 * (1 - t) * t, a2 = t * t;
+          const gx = riderPos.x + a0_ * p0.x + a1 * cx + a2 * p1x, gz = riderPos.z + a0_ * p0.z + a1 * cz + a2 * p1z, gh = this.terrain.heightAt(gx, gz);
+          if (gh != null) cy = Math.max(cy, (gh - riderPos.y + 3 - a0_ * p0.y - a2 * H) / a1);
+        }
+        F.cy = cy;
+      }
+      const cy = F.cy;
+      const b0 = (1 - e) * (1 - e), b1 = 2 * (1 - e) * e, b2 = e * e;
+      pos.set(riderPos.x + b0 * p0.x + b1 * cx + b2 * p1x, riderPos.y + b0 * p0.y + b1 * cy + b2 * H, riderPos.z + b0 * p0.z + b1 * cz + b2 * p1z);
+      const g = this.terrain.heightAt(pos.x, pos.z);
+      if (g != null && pos.y < g + 3) pos.y = g + 3;   // (3 m over the grass on the way: at 1.6 it skimmed the summit's hump)
+      let dy = F.view - F.yaw0; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
+      const ep = ee;   // (the aim levels from the chase's look down at the rider to pitchDeg with the turn: held, it stared at the grass)
+      const yaw = F.yaw0 + dy * ee, pitch = F.pitch0 + ((fv.pitchDeg ?? -6) * Math.PI / 180 - F.pitch0) * ep;
+      cam.position.copy(pos);
+      this.camTarget.set(pos.x + Math.cos(yaw) * Math.cos(pitch) * 40, pos.y + Math.sin(pitch) * 40, pos.z - Math.sin(yaw) * Math.cos(pitch) * 40);
+      cam.lookAt(this.camTarget);
+      this._chaseOff = null;
+      return;
+    }
     if (!this._camInit) {
       this.camera.position.copy(pos);
       this.camTarget.copy(look);
