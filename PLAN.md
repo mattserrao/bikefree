@@ -3033,3 +3033,4 @@ Owner: smooth camera and finish; arc around the rider; valley only; coast and br
 - Checks: targeted tests 28/28, lint 0 errors; finish 76 calls / 0.81 M tris.
 - [14 Dec] The bridge bank's retaining wall and pier in concrete grey (they read cream), textured: board-formed panels in four greys, form-tie holes, a cap, a wet line, drip stains.
 - [14 Dec] Bridge fans anchored to the placed bridge (raceDay.perches asset: its x, z, turn and ground) — they floated: the perches had been worked out on the route index's frame, metres off the aligned road's; the bank a natural darker grass green.
+- [14 Dec] The bank's road face is concrete slope paving (owner: "the concrete is still green"): cast panels in four greys, the side flanks' front in grey; grass only on the top and back.
