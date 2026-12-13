@@ -19,6 +19,7 @@ import { MountainRoad } from './toolbox/structures/mountain-road.js';
 import { planSettlement, Settlement } from './toolbox/structures/settlement.js';
 import { streetDist, inStreet, boxPts } from './toolbox/roadside/route-place.js';
 import { Andenes } from './toolbox/roadside/andenes.js';   // [ascenso polish]
+import { RoadWalls } from './toolbox/roadside/road-walls.js';   // [km18 feel]
 import { planHeroFronts, placeAlongRoute } from './toolbox/roadside/route-place.js';   // [ascenso polish]
 import { RoadsideDetails, fitBridgeToRoad, roadFrame } from './toolbox/roadside/details.js';
 import { landscapeJobBuilder } from './toolbox/landscape/index.js';
@@ -325,6 +326,8 @@ export class StylizedTerrain {
       const fronts = [...this.footprintPlan.buildings, ...heroPlace.map((h) => ({ x: h.x, z: h.z, s: h.s, r: 4.5 * h.scale }))];
       this.andenes = new Andenes(this.group, this.route, this.index, this.landscape, fronts, this.config.andenes, this.config.places, this.proj);
     }
+    // [km18 feel, 13 Dec] retaining walls along the road, with graffiti (La curva de San Ignacio)
+    if (this.config.roadWalls?.length) this.roadWalls = new RoadWalls(this.group, this.route, this.index, this.landscape, this.config.roadWalls);
     if (this.routeKits && (heroPlace.length || this._routePlace?.length)) {
       const { placeKitAssets } = yield* (function* () { let m = null; yield { wait: import('./toolbox/city/kit-place.js').then((x) => { m = x; }) }; return m; })();
       // [13 Dec] no placed model in the street either: its LOD 0 box, turned, kept off the carriageway (the owner's rule)
@@ -1630,7 +1633,7 @@ export class StylizedTerrain {
   _cullFar(cx, cz) {
     this.landmarks?.cullWalls?.(cx, cz);
     this.footprints?.cull(cx, cz);
-    this.andenes?.cull(cx, cz);
+    this.andenes?.cull(cx, cz); this.roadWalls?.cull(cx, cz);
     this.verge?.cull(cx, cz);
     const limit = this.farUniform.value.x + this.farUniform.value.y * 0.5;
     for (const m of this.landmarkMeshes || []) m.visible = !this.farOn || m.userData.road || Math.hypot(m.position.x - cx, m.position.z - cz) - (m.userData.r || 0) < limit;
@@ -1724,7 +1727,7 @@ export class StylizedTerrain {
     for (const pool of Object.values(this.pools || {})) pool.dispose();
     this.farCards?.dispose();
     this.details?.dispose(); this.verge?.dispose(); this.visitors?.dispose();
-    this.farCity?.dispose(); this.andenes?.dispose?.(); this.smallBirds?.dispose();   // [ascenso polish]
+    this.farCity?.dispose(); this.andenes?.dispose?.(); this.roadWalls?.dispose(); this.smallBirds?.dispose();   // [ascenso polish]
     this.city?.dispose(); this.subway?.dispose();
     this.landmarkGeometries.forEach((g) => g.dispose()); this.landmarkGeometries.clear();
     this.surf?.geometry.dispose(); this.surf?.material.dispose(); this.landmarks?.dispose(); this.shoreTexture?.dispose(); this.bridges?.dispose(); this.traffic?.dispose(); this.life?.dispose(); this.mapLife?.dispose();

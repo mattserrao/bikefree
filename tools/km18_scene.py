@@ -170,9 +170,14 @@ S['placesFile'] = 'routes/scenes/km18-places.bin.gz'
 S['buildings'] = {'reachM': 6000, 'chunkM': 1500}
 # [ascenso polish] chunkM 400: each stretch's near detail is a smaller last step (it was a 16 ms frame per km)
 S['buildingKit'] = {'detailM': 120, 'dressingM': 70, 'chunkM': 400, 'detailBudgetMs': 2, 'lowKeepM': 220, 'styles': [
-    {'fromM': 0, 'toM': 620, 'preset': 'cali-norte'},
-    {'fromM': 620, 'toM': 6600, 'preset': 'cali-ladera'},
-    {'fromM': 6600, 'toM': 11700, 'preset': 'valle-vereda'},
+    # [km18 feel, 13 Dec] (Street View, 1.5 km) one and two storeys on the road, the taller houses behind (frontFloors)
+    {'fromM': 0, 'toM': 620, 'preset': 'cali-norte', 'frontFloors': {'withinM': 22, 'max': 2}},
+    {'fromM': 620, 'toM': 6600, 'preset': 'cali-ladera', 'frontFloors': {'withinM': 22, 'max': 2}},
+    {'fromM': 6600, 'toM': SALADITO - 300, 'preset': 'valle-vereda'},
+    # [km18 feel, 13 Dec] (Street View, 10.4 km) El Saladito: a row of open-fronted shops under red awnings
+    {'fromM': SALADITO - 300, 'toM': SALADITO + 300, 'preset': 'valle-vereda', 'shops': 0.85, 'frontFloors': {'withinM': 22, 'max': 2},
+     'awningColors': ['#a7372f', '#b3392e', '#c0412f', '#8f2f2a', '#a7372f', '#2f5d7a']},
+    {'fromM': SALADITO + 300, 'toM': 11700, 'preset': 'valle-vereda'},
     {'fromM': 11700, 'toM': 16200, 'preset': 'valle-finca'},
     # the top: the weekend restaurants and arepa stands, their awnings and tables out front
     {'fromM': 16200, 'preset': 'valle-finca', 'shops': 0.75, 'frontPorch': 0.7},
@@ -184,6 +189,9 @@ S['andenes'] = {'fromM': 0, 'toM': END, 'widthM': 1.2, 'frontM': 30, 'reachM': 1
                # of the houses, El Saladito's shops and the forest restaurants
                'zones': [[0, 3500], [END - 350, END]],
                'forecourts': [[3500, 6600], [SALADITO - 300, SALADITO + 300], [12000, END - 350]]}
+# [km18 feel, 13 Dec] (Street View, 2.95 km) La curva de San Ignacio: a long concrete retaining wall on the rider's left,
+# painted end to end — invented pieces and tags, no words (roadside/road-walls.js); behind the walk, the crowd in front of it
+S['roadWalls'] = [{'fromM': 2860, 'toM': 3020, 'side': -1, 'offM': 1.5, 'heightM': 2.8, 'graffiti': 0.85, 'seed': 18}]
 # [ascenso polish, 12 Dec] (owner: "Building detail is poor, needs more blender work") the route's Blender kit
 # (tools/blender/ascenso/ascenso.py → models/ascenso/kit.json): the barrio houses that front the road drawn as whole hero
 # houses (roadside/route-place.js heroFronts), the landmarks at their real places, the stands up at KM 18, the race kit
@@ -198,6 +206,12 @@ S['place'] = [
     {'asset': 'as_bomberos', 'lat': 3.489615, 'lon': -76.603197, 'faceRoad': True, 'frontM': 6.5, 'clearM': 12},
     {'asset': 'as_bomba', 'lat': 3.457936, 'lon': -76.582632, 'faceRoad': True, 'frontM': 9.5, 'clearM': 14},
     {'asset': 'as_bomba', 'atM': 140, 'side': 'right', 'lateralM': 16, 'clearM': 14},
+    # [km18 feel, 13 Dec] (Street View, 4.5 km) Vista Hermosa: a high-tension tower on the hill, painted-tyre planters on the verge
+    {'asset': 'as_torre_at', 'atM': 4560, 'side': 'right', 'lateralM': 75, 'rot': 20},
+    {'asset': 'as_llantas', 'atM': 4420, 'side': 'right', 'lateralM': 4.7, 'facing': 'along', 'rot': 90, 'unlessBuilt': 3},
+    {'asset': 'as_llantas', 'atM': 4475, 'side': 'right', 'lateralM': 4.7, 'facing': 'along', 'rot': 90, 'unlessBuilt': 3},
+    {'asset': 'as_llantas', 'atM': 4530, 'side': 'right', 'lateralM': 4.7, 'facing': 'along', 'rot': 90, 'unlessBuilt': 3},
+    {'asset': 'as_llantas', 'atM': 4610, 'side': 'right', 'lateralM': 4.7, 'facing': 'along', 'rot': 90, 'unlessBuilt': 3},
     # the Mirador's bench
     {'asset': 'as_banca', 'atM': 8238, 'side': 'right', 'lateralM': 6.2, 'rot': 180},
     {'asset': 'as_banca', 'atM': 8250, 'side': 'right', 'lateralM': 6.2, 'rot': 180},

@@ -30,6 +30,8 @@ and roadside heroFronts):
   as_podio              the finish podium (three steps)
   as_carro              a team car with bikes on its roof rack
   as_andamio            the TV scaffold tower at the line
+  as_torre_at           [km18 feel] a high-tension lattice tower (Vista Hermosa's hill)
+  as_llantas            [km18 feel] a row of painted-tyre planters on a verge
 
     BLENDER_PY=python3 python3 tools/blender/ascenso/ascenso.py
 """
@@ -1010,6 +1012,58 @@ def torre(lod):
     return M
 
 
+# ---------------------------------------------------------------- [km18 feel, 13 Dec] Vista Hermosa (Street View, 4.5 km)
+def torre_at(lod):
+    """A high-tension lattice tower on the hill above Vista Hermosa: four galvanised legs tapering from a 7 m base to 1.8 m
+    at the waist (24 m), cross-braced in panels, two cross-arms with hanging insulator strings, an earth-wire peak; 31 m.
+    lod 1: half the braces; lod 2: the legs and arms only. Origin: the tower's centre on the ground."""
+    M = K.Mesh(f'torre_at-{lod}')
+    col, H, W0, W1, Hw = '#9aa0a3', 31.0, 3.5, .9, 24.0
+    half = lambda z: W0 + (W1 - W0) * min(1, z / Hw)
+    leg = .16 if lod < 2 else .3
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            M.merge(beam_mesh((sx * W0, sy * W0, 0), (sx * W1, sy * W1, Hw), leg, leg, col))
+            M.merge(beam_mesh((sx * W1, sy * W1, Hw), (sx * W1 * .7, sy * W1 * .7, H - 2.5), leg * .8, leg * .8, col))
+    if lod < 2:
+        panels = 8 if lod == 0 else 4
+        for k in range(panels):
+            z0, z1 = Hw * k / panels, Hw * (k + 1) / panels
+            h0, h1 = half(z0), half(z1)
+            for face in range(4):
+                for flip in (0, 1):
+                    a = [(-h0, -h0), (h0, -h0), (h0, h0), (-h0, h0)][face]
+                    b = [(h1, -h1), (h1, h1), (-h1, h1), (-h1, -h1)][face]
+                    if flip:
+                        a, b = [(h0, -h0), (h0, h0), (-h0, h0), (-h0, -h0)][face], [(-h1, -h1), (h1, -h1), (h1, h1), (-h1, h1)][face]
+                    M.merge(beam_mesh((a[0], a[1], z0), (b[0], b[1], z1), .07, .07, col))
+    for z, reach in ((Hw, 7.5), (Hw + 3.5, 5.5)):          # the cross-arms, and the insulator strings under their tips
+        M.merge(beam_mesh((-reach, 0, z), (reach, 0, z), .35, .5, col))
+        for sx in (-1, 1):
+            bx(M, sx * reach - .12, sx * reach + .12, -.12, .12, z - 2.4, z, '#5a6e7a' if lod < 2 else col)
+    bx(M, -.15, .15, -.15, .15, H - 2.5, H, col)            # the earth-wire peak
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            bx(M, sx * W0 - .5, sx * W0 + .5, sy * W0 - .5, sy * W0 + .5, -.4, .25, '#9d988e')   # the footings
+    return M
+
+
+def llantas(lod):
+    """Painted-tyre planters along a verge (Street View, Vista Hermosa): five old tyres laid flat, painted white, yellow or
+    sky blue, filled with earth and a small plant. 4.4 m long along x; front +Y. Origin: the row's centre on the ground."""
+    M = K.Mesh(f'llantas-{lod}')
+    rnd = random.Random(44)
+    seg = 12 if lod == 0 else 8 if lod == 1 else 6
+    paints = ('#efefea', '#e8c43a', '#7fb3d6', '#efefea', '#d9573e')
+    for k in range(5):
+        x = -1.8 + k * .9 + (rnd.random() - .5) * .12
+        cyl(M, x, 0, -.05, .2, .34, paints[k % len(paints)], seg)
+        cyl(M, x, 0, .2, .215, .2, '#5a4632', seg)        # the earth inside
+        if lod < 2:
+            shoots(M, x, 0, .2, 4 if lod == 0 else 3, .35 + rnd.random() * .2, ('#3f7a35', '#5a8f3a', '#2f6a35'), lod, rnd, 4)
+    return M
+
+
 # ---------------------------------------------------------------- the facade pieces on their own (gallery)
 def piece(fn, lod):
     M = K.Mesh('p'); fn(M, lod); return M
@@ -1034,7 +1088,7 @@ def main():
     for name, fn in (('as_iglesia', iglesia), ('as_bomberos', bomberos), ('as_escuela', escuela), ('as_bomba', bomba), ('as_restaurante', restaurante),
                      ('as_kiosko', kiosko), ('as_frutas', frutas), ('as_mesas', mesas), ('as_moto', moto), ('as_banca', banca),
                      ('as_arco', arco), ('as_podio', podio), ('as_carro', carro), ('as_andamio', andamio), ('as_gruta', gruta), ('as_cerca', cerca),
-                     ('as_puente', puente), ('as_valla', valla), ('as_galpon', galpon), ('as_toldo', toldo), ('as_auto', auto), ('as_resalto', resalto), ('as_mulata', mulata), ('as_balaustrada', balaustrada), ('as_mirador', mirador), ('as_torre', torre)):
+                     ('as_puente', puente), ('as_valla', valla), ('as_galpon', galpon), ('as_toldo', toldo), ('as_auto', auto), ('as_resalto', resalto), ('as_mulata', mulata), ('as_balaustrada', balaustrada), ('as_torre_at', torre_at), ('as_llantas', llantas), ('as_mirador', mirador), ('as_torre', torre)):
         assets[name] = tuple([fn(l).obj()] for l in range(3))
     for name, fn in PIECES.items():
         assets[name] = tuple([piece(fn, l).obj()] for l in range(3))
