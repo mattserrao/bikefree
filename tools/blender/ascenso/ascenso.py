@@ -720,7 +720,9 @@ def bank(M, X0, Z, lod):
     mid = (1.2 + top) / 2
     prof = [(-6.4, FOOT), (-6.4, 1.2), ((-6.4 + X0 + .6) / 2 - .3, mid), (X0 + .6, top), (X0 - 4.0, top), (X0 - 11.0, FOOT)]   # (x, z) across, road side first
     WALL = '#8a8c8e'
-    cols = [WALL, GR_D, GR, GR_L, GR_D]
+    # [km18 finish, 14 Dec] (owner: "the concrete is still green") the face toward the road is slope paving, concrete like
+    # the wall; grass only on the top and the back
+    cols = [WALL, GRY[1], GRY[2], GR_L, GR_D]
     for i in range(len(prof) - 1):
         (xa, za), (xb, zb) = prof[i], prof[i + 1]
         cx = (prof[0][0] + prof[-1][0]) / 2   # (the front faces away from the bank's middle, at its foot)
@@ -730,7 +732,22 @@ def bank(M, X0, Z, lod):
         for i in range(len(prof) - 1):
             (xa, za), (xb, zb) = prof[i], prof[i + 1]
             ya, yb = sy * (HW + (za - FOOT) * 1.25), sy * (HW + (zb - FOOT) * 1.25)
-            oquad(M, [(xa, sy * HW, za), (xb, sy * HW, zb), (xb, yb, FOOT), (xa, ya, FOOT)], WALL if i == 0 else GR_D, (0, sy, .6) if i else (1, 0, 0))
+            oquad(M, [(xa, sy * HW, za), (xb, sy * HW, zb), (xb, yb, FOOT), (xa, ya, FOOT)], WALL if i == 0 else GRY[3] if i < 3 else GR_D, (0, sy, .6) if i else (1, 0, 0))
+    # the paving's texture: cast panels 1.4 m wide in two bands up the slope, each a shade of grey and 1 cm proud of the face
+    if lod <= 1:
+        rnd = random.Random(1831)
+        for i in (1, 2):
+            (xa, za), (xb, zb) = prof[i], prof[i + 1]
+            dx, dz = xb - xa, zb - za; L_ = math.hypot(dx, dz); nx, nz = -dz / L_, dx / L_
+            if nx < 0: nx, nz = -nx, -nz   # (outward: toward the road, +x)
+            for b in range(2):
+                t0, t1 = b / 2 + .01, (b + 1) / 2 - .01
+                y = -HW + .05
+                while y < HW - .1:
+                    y1 = min(HW - .05, y + 1.4)
+                    P = lambda t, yy: (xa + dx * t + nx * .012, yy, za + dz * t + nz * .012)
+                    oquad(M, [P(t0, y + .03), P(t1, y + .03), P(t1, y1 - .03), P(t0, y1 - .03)], rnd.choice(GRY), (nx, 0, nz))
+                    y = y1
     # [km18 finish, 14 Dec] the retaining wall's face, textured: board-formed panels in four greys, the form-tie holes, a
     # cap, a dark wet line along its foot and a few drip stains (relief 1–3 cm proud of the face, toward the road, +x)
     Wx = -6.4
