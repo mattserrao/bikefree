@@ -29,6 +29,8 @@
 //   saveXpAward(award)                                → the award saved ([features, 12 Dec] js/xp.js: one per saved ride)
 //       award: { id, userId, rideId?, xp, items: [{ kind, label, xp }], map?, at, demo? }   (the same id again replaces it)
 //   getXp(userId)                                     → { xp, awards } the rider's total (demo rides' awards not counted)
+//   getXpAwards(userId, { limit })                    → [award] the rider's saved awards, newest first, no demo ones
+//                                                       ([rider kit, 13 Dec] the kit's race and segment unlocks read their lines)
 //
 // `demo` efforts (Demo mode: the rider holds a set speed) are kept apart: getBest / getLast / getSegmentEfforts see only
 // real efforts unless asked for demo ones, and never mix the two; leaderboards never show them.
@@ -37,7 +39,7 @@ export const DATA_METHODS = [
   'getSegments', 'saveEffort', 'getSegmentEfforts', 'getBest', 'getLast', 'getLeaderboard', 'getAchievementCounts',
   'getAchievements', 'saveAchievementProgress', 'unlockAchievement',
   'saveRideSummary', 'getRideSummaries', 'getStats', 'saveProfile',
-  'saveXpAward', 'getXp',   // [features, 12 Dec] XP (js/xp.js)
+  'saveXpAward', 'getXp', 'getXpAwards',   // [features, 12 Dec] XP (js/xp.js); [rider kit] the awards themselves
 ];
 
 /** Throws unless `adapter` has every method of the contract. Returns it. */

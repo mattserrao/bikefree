@@ -566,6 +566,8 @@
           <input type="number" name="pftp" min="50" max="600" step="1" required>
         </label>
       </div>
+      <!-- [rider kit, 13 Dec] the rider's kit: jersey, shorts, frame and wheels, earned by riding (js/app/kit-ui.js) -->
+      <button type="button" id="pdKit" class="kit-open"><span class="kit-sw" id="pdKitSw"></span><span><b>Rider kit</b><small id="pdKitSum">Jersey, shorts, bike</small></span></button>
       <p class="muted small prof-note">Don't know your FTP? Ride the <b>FTP Test · 20 minutes</b> workout.</p>
       <p class="muted small prof-note" id="pdNote">Weight sets how hard climbs feel. Your profile and rides stay in this browser.</p>
       <div class="dialog-actions">
@@ -574,6 +576,27 @@
         <span class="spacer"></span>
         <button type="button" id="pdNew" class="ghost">+ New rider</button>
         <button type="button" id="pdDelete" class="ghost danger">Delete rider</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- [rider kit, 13 Dec] The kit picker (js/app/kit-ui.js): the rider turning in 3D, the slots, the items (locked ones greyed
+       with how to earn them) -->
+  <dialog id="kitDlg" class="kit-dlg">
+    <form method="dialog">
+      <h2>Rider kit</h2>
+      <div class="kit-body">
+        <div class="kit-view"><canvas id="kitView" width="360" height="360"></canvas><div class="kit-count muted small" id="kitCount"></div></div>
+        <div class="kit-pick">
+          <div class="seg kit-tabs" id="kitTabs" role="tablist">
+            <button type="button" data-slot="jersey" class="on">Jersey</button><button type="button" data-slot="shorts">Shorts</button><button type="button" data-slot="frame">Frame</button><button type="button" data-slot="wheels">Wheels</button>
+          </div>
+          <div class="kit-grid" id="kitGrid"></div>
+          <div class="kit-detail muted small" id="kitDetail"></div>
+        </div>
+      </div>
+      <div class="dialog-actions">
+        <button value="close" class="primary">Done</button>
       </div>
     </form>
   </dialog>
@@ -587,6 +610,7 @@
       <div class="sum-laps sum-race" id="sumRace" hidden></div>
       <div class="sum-grid" id="sumGrid"></div>
       <div class="sum-xp" id="sumXp"></div>
+      <div class="sum-kit" id="sumKit" hidden></div>
       <div class="sum-laps" id="sumLaps"></div>
       <div class="sum-laps sum-segs" id="sumSegs" hidden></div>
       <div class="ftp-result" id="sumFtp" hidden></div>

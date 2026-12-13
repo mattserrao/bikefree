@@ -145,6 +145,7 @@ export function createSyncedStore({ local, remote, queue }) {
     saveProfile: write('saveProfile'),
     saveXpAward: write('saveXpAward'),            // [features, 12 Dec] XP: kept on the device, queued for Supabase
     getXp: (...a) => local.getXp(...a),
+    getXpAwards: (...a) => local.getXpAwards(...a),
   };
   return assertContract(store);
 }

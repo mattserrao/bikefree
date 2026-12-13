@@ -54,7 +54,7 @@ session.addEventListener('tick', () => {
 });
 
 /** The ride is over (js/app/segments-ui.js segmentsRideEnded, after its journal was committed or dropped). */
-export function xpRideEnded() { F = null; refreshXp(); }
+export function xpRideEnded() { F = null; refreshXp(); import('./kit-ui.js').then((m) => m.refreshKit()).catch(() => {}); }   // ([rider kit] what the saved ride earned)
 
 // ---------- The summary ----------
 /** The summary's XP block for the ride (and keeps the award in the journal): its "+N XP", the lines, the level. */

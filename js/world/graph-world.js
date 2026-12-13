@@ -22,6 +22,7 @@ import { CANAL, canalAt } from './toolbox/landmarks/cny-landmarks.js';
 import { loadTerrainGrid } from '../terrain-grid.js';
 import { lockedChase, CAMERAS, CHASE, DEFAULT_CAMERA, leanAlong, stepLean, PACER_LANE, ROAD_LIFT } from './pose.js';
 import { loadRider, RIDER_RIM } from './rider.js';
+import { wearPlayerKit } from '../kit/current.js';   // [rider kit] the player's kit
 import { cyclists } from './toolbox/life/population.js';   // [27 Nov] half the cyclists
 import { RoadLife } from './toolbox/life/road-life.js';
 import { ParkLife } from './toolbox/life/park-life.js';   // [nyc-alive] the park's life round the drive (profile.parkLife)   // [nyc-detail] runners and pedicabs on Central Park's drives (profile.roadLife)
@@ -606,6 +607,7 @@ export class GraphWorld {
       if (this.disposed) { r.dispose(); return; }
       this.scene.remove(this.rider.group); this.rider.dispose?.();   // [review 27 Nov] (the stand-in's box and material)
       this.rider = r;
+      this._kitOff = wearPlayerKit(() => this.rider);   // [rider kit, 13 Dec]
       this.scene.add(r.group);
     }).catch((err) => { this._riderModel = 'failed'; this.log('3d', `Using the simple rider: ${err.message}`, 'debug'); });
 
@@ -946,6 +948,7 @@ export class GraphWorld {
   get loading() { return (this._queued || 0) > 6 || this.baked?.preparing ? 4 : 0; }
 
   dispose() {
+    this._kitOff?.();
     if (this.disposed) return;
     this.raceRiders?.dispose(); this.raceRiders = null;   // [features]
     this.roadRiders?.dispose(); this.roadRiders = null; this.roadLife?.dispose(); this.roadLife = null; this.parkLife?.dispose(); this.parkLife = null;

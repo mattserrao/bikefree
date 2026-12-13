@@ -71,6 +71,25 @@ function b64(s) {
   return out.buffer;
 }
 
+/** [rider kit, 13 Dec] The model's parts, in its triangle order (rider.json "parts": triangles per part): each vertex
+ *  tagged with its part (aPart) for the kit's slots, and each part's rest-pose box (the jersey's patterns span the trunk). */
+export const PART_IDS = { Frame: 0, wheelR: 1, wheelF: 2, crank: 3, trunk: 4, head: 5, helmet: 6, legR: 7, legL: 8, handR: 9, handL: 10, footR: 11, footL: 12 };
+function tagParts(g, parts) {
+  const idx = g.index.array, pos = g.attributes.position.array, part = new Uint8Array(g.attributes.position.count).fill(255);
+  const boxes = {};
+  let t = 0;
+  for (const [name, n] of Object.entries(parts || {})) {
+    const id = PART_IDS[name] ?? 254, b = boxes[name] = { min: [Infinity, Infinity, Infinity], max: [-Infinity, -Infinity, -Infinity] };
+    for (let k = t * 3; k < (t + n) * 3; k++) {
+      const v = idx[k]; part[v] = id;
+      for (let a = 0; a < 3; a++) { const x = pos[v * 3 + a]; if (x < b.min[a]) b.min[a] = x; if (x > b.max[a]) b.max[a] = x; }
+    }
+    t += n;
+  }
+  g.setAttribute('aPart', new THREE.BufferAttribute(part, 1));
+  g.userData.partBox = boxes;
+}
+
 function buildGeometry(m) {
   const pos16 = new Int16Array(b64(m.pos));
   const pos = new Float32Array(pos16.length);
@@ -93,9 +112,19 @@ export const RIDER_RIM = { value: new THREE.Color('#ffcf92') };
  *  [rider] PBR (fidelity plan, step 9): lit by the sky's environment like the scenery; the per-vertex gloss (aShade.y)
  *  sets the roughness — matte fabric and skin, satin shoes and helmet — and a clearcoat on the glossiest parts (the bike's
  *  paint) catches the sky. */
+/** [rider kit, 13 Dec] The kit's slots on the material (js/kit/catalog.js resolveKit → setKit): uKS = (on, pattern, the
+ *  trunk's rest-pose height range); jersey colours A (main), B (side panels), P and Q (the pattern's), shorts, frame A
+ *  (main) and B (accents), wheels — linear RGB. */
+function kitUniforms() {
+  const c = () => ({ value: new THREE.Color(0, 0, 0) });
+  return { uKS: { value: new THREE.Vector4(0, 0, 0, 1) }, uJA: c(), uJB: c(), uJP: c(), uJQ: c(), uSh: c(), uFA: c(), uFB: c(), uWh: c() };
+}
+const PATTERNS = { plain: 0, bands3: 1, hoops: 2, polka: 3, sash: 4, panel: 5, rainbow: 6, fade: 7 };
+
 function riderMaterial(map, kit = null) {
   const m = new THREE.MeshPhysicalMaterial({ map, roughness: .7, metalness: 0, clearcoat: 1, clearcoatRoughness: .12 });
   m.userData.keepShading = true;
+  const KU = m.userData.kitU = kitUniforms();
   // [render wave 1, S2] the kit's colour turned here (x: hue turn 0–1, y: lightness scale, z: on), not in a 16 MB copy
   // of the atlas per colour (kitAtlas, retired): the same HSL turn on the same sRGB values the canvas loop used
   const uKit = { value: new THREE.Vector3(kit ? ((kit.hue / 360) % 1 + 1) % 1 : 0, kit?.light ?? 1, kit ? 1 : 0) };
@@ -103,9 +132,10 @@ function riderMaterial(map, kit = null) {
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uRim = RIDER_RIM;
     sh.uniforms.uKit = uKit;
+    Object.assign(sh.uniforms, KU);
     sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', '#include <common>\nattribute vec2 aShade;\nvarying vec2 vShade;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvShade = aShade;');
+      .replace('#include <common>', '#include <common>\nattribute vec2 aShade;\nvarying vec2 vShade;\nattribute float aPart;\nvarying float vPart;\nvarying vec3 vRest;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvShade = aShade; vPart = aPart; vRest = position;');
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', `#include <common>\nvarying vec2 vShade;\nuniform vec3 uRim;\nuniform vec3 uKit;
         vec3 bfToSRGB(vec3 c) { return mix(c * 12.92, 1.055 * pow(c, vec3(1. / 2.4)) - .055, step(vec3(.0031308), c)); }
@@ -124,9 +154,55 @@ function riderMaterial(map, kit = null) {
           float k = floor(h * 6.);
           vec3 rgb = k < 1. ? vec3(C, X, 0) : k < 2. ? vec3(X, C, 0) : k < 3. ? vec3(0, C, X) : k < 4. ? vec3(0, X, C) : k < 5. ? vec3(X, 0, C) : vec3(C, 0, X);
           return mix(lin, bfToLin(clamp(rgb + m0, 0., 1.)), w);
+        }
+        // [rider kit, 13 Dec] the kit's slots: the atlas's orange, navy and black texels, told apart by colour, recoloured by
+        // part (aPart: js/world/rider.js PART_IDS) — the shading inside each (folds, letters' edges) kept as a lightness ratio
+        varying float vPart; varying vec3 vRest;
+        uniform vec4 uKS; uniform vec3 uJA, uJB, uJP, uJQ, uSh, uFA, uFB, uWh;
+        float bfLum(vec3 l) { return dot(l, vec3(.2126, .7152, .0722)); }
+        vec3 bfTo(vec3 lin, vec3 refLin, vec3 target) { return target * clamp(bfLum(lin) / max(bfLum(refLin), 1e-4), .55, 1.45); }
+        vec3 bfPattern() {
+          float t = clamp((vRest.y - uKS.z) / max(uKS.w - uKS.z, 1e-3), 0., 1.), id = uKS.y;
+          if (id < .5) return uJA;
+          if (id < 1.5) return t > .5 ? uJA : t > .25 ? uJP : uJQ;                       // bands3: half, quarter, quarter (a tricolour)
+          if (id < 2.5) return mod(floor(vRest.y / .075), 2.) < .5 ? uJA : uJP;            // hoops
+          if (id < 3.5) { vec3 q = vRest / .065; vec3 f = fract(q) - .5; return length(f) < .3 ? uJP : uJA; }   // polka dots
+          if (id < 4.5) return abs(vRest.y * .8 - vRest.x * .9 - (uKS.z + uKS.w) * .4) < .06 ? uJP : uJA;      // sash
+          if (id < 5.5) return abs(vRest.x) < .055 ? uJP : uJA;                            // a centre panel
+          if (id < 6.5) {                                                                // the chest's rainbow bands
+            float b = (t - .55) / .2; if (b < 0. || b >= 1.) return uJA;
+            float k = floor(b * 5.); return k < 1. ? vec3(.0, .2, .6) : k < 2. ? vec3(.7, .02, .02) : k < 3. ? vec3(.01) : k < 4. ? vec3(.95, .7, .0) : vec3(.0, .4, .1);
+          }
+          return mix(uJP, uJA, smoothstep(.2, .8, t));                                       // fade
+        }
+        vec3 bfSlots(vec3 lin) {
+          vec3 c = bfToSRGB(clamp(lin, 0., 1.));
+          float mx = max(c.r, max(c.g, c.b)), mn = min(c.r, min(c.g, c.b)), ch = mx - mn;
+          float wO = smoothstep(.45, .55, ch) * smoothstep(.5, .6, mx) * step(c.b, c.g) * step(c.g, c.r);   // the orange (skin, ch ≈ .36, stays)
+          float wN = smoothstep(.04, .08, c.b - c.r) * (1. - smoothstep(.36, .46, mx)) * smoothstep(.05, .09, mx);   // the navy
+          float wD = (1. - smoothstep(.1, .16, mx)) * (1. - smoothstep(.05, .1, ch));        // the black
+          float p = floor(vPart + .5);
+          vec3 O = bfToLin(vec3(.98, .47, .11)), N = bfToLin(vec3(.12, .16, .27)), D = bfToLin(vec3(.07, .075, .08));
+          vec3 o = lin;
+          if (p == 4. || p == 6.) {   // the trunk (jersey and shorts) and the helmet
+            o = mix(o, bfTo(lin, O, p == 4. ? bfPattern() : uJA), wO);
+            o = mix(o, bfTo(lin, N, uJB), wN);
+            if (p == 4.) o = mix(o, bfTo(lin, D, uSh), wD);
+          } else if (p == 7. || p == 8.) {   // the legs: the shorts' legs and their grippers
+            o = mix(o, bfTo(lin, D, uSh), wD);
+            o = mix(o, bfTo(lin, O, uJA), wO);
+          } else if (p == 0.) {   // the frame
+            o = mix(o, bfTo(lin, N, uFA), wN);
+            o = mix(o, bfTo(lin, O, uFB), wO);
+          } else if (p == 1. || p == 2.) {   // the wheels: the glossy rims, not the tyres
+            o = mix(o, bfTo(lin, O, uFB), wO);
+            o = mix(o, bfTo(lin, D, uWh), wD * smoothstep(.25, .4, vShade.y));
+          }
+          return o;
         }`)
       .replace('#include <map_fragment>', `#include <map_fragment>
         if (uKit.z > .5) diffuseColor.rgb = bfKit(diffuseColor.rgb);
+        if (uKS.x > .5) diffuseColor.rgb = bfSlots(diffuseColor.rgb);
         diffuseColor.rgb *= vShade.x;
         // (user, 24 Nov — Zwift parity: "higher-resolution kit"): the atlas is 256 colours; fabric (low specular)
         // gets a fine knit and a soft dither that hides the palette's banding, close up only
@@ -146,7 +222,7 @@ function riderMaterial(map, kit = null) {
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(.6, .28, smoothstep(.1, .6, vShade.y));')   // ([vivid] the fabric satin, not matte: Zwift kit catches the light)
       .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n#ifdef USE_CLEARCOAT\nmaterial.clearcoat *= smoothstep(.55, .8, vShade.y);\n#endif');
   };
-  m.customProgramCacheKey = () => 'bf-rider-7';
+  m.customProgramCacheKey = () => 'bf-rider-8';
   return m;
 }
 
@@ -241,7 +317,7 @@ export async function loadRider(opts = {}) {
   const checker = opts.jersey === 'checker';
   const map = await loadAtlas(checker ? data.atlas.pacer : data.atlas.rider);
   const kit = opts.kitHue != null ? { hue: opts.kitHue, light: opts.kitLight ?? 1 } : null;   // ([render wave 1, S2] turned in the shader)
-  geometry ||= buildGeometry(data.mesh);
+  if (!geometry) { geometry = buildGeometry(data.mesh); tagParts(geometry, data.parts); }
 
   const R = data.rig;
   const v = (a) => new THREE.Vector3().fromArray(a);
@@ -413,6 +489,22 @@ export async function loadRider(opts = {}) {
      * on the road; the shadow stays flat on it. The caller eases it (js/world/pose.js stepLean).
      */
     setLean(rad) { mesh.rotation.z = rad || 0; },
+    /**
+     * [rider kit, 13 Dec] Dress the rider in a kit (js/kit/catalog.js resolveKit): { jersey: { a, b, p, q, pattern },
+     * shorts, frame: { a, b }, wheels } as CSS colours; null: the atlas as painted (or the hue turn, kitHue). The hue turn
+     * is switched off while a kit is on.
+     */
+    setKit(kit) {
+      const U = mesh.material.userData.kitU, uk = mesh.material.userData.uKit.value;
+      if (!kit) { U.uKS.value.x = 0; return; }
+      const tb = geometry.userData.partBox?.trunk;
+      const h = tb ? tb.max[1] - tb.min[1] : 1;   // (the jersey's own height on the trunk: from 30 % up to 13 % under its top — the shorts below)
+      U.uKS.value.set(1, PATTERNS[kit.jersey?.pattern] ?? 0, tb ? tb.min[1] + h * .3 : 0, tb ? tb.max[1] - h * .13 : 1);
+      const set = (u, css, fb) => u.value.set(css || fb);   // (three's colour management: CSS sRGB in, linear stored)
+      set(U.uJA, kit.jersey?.a, '#ff7a1a'); set(U.uJB, kit.jersey?.b, '#1f2a44'); set(U.uJP, kit.jersey?.p, '#ffffff'); set(U.uJQ, kit.jersey?.q, '#000000');
+      set(U.uSh, kit.shorts, '#121418'); set(U.uFA, kit.frame?.a, '#1f2a44'); set(U.uFB, kit.frame?.b, '#ff7a1a'); set(U.uWh, kit.wheels, '#16171a');
+      uk.z = 0;
+    },
     get lean() { return mesh.rotation.z; },
     /** Force a posture ('seated' | 'standing' | 'tuck'), or null to let grade + effort decide. */
     setPosture(p) { st.forced = p && POSTURES[p] ? p : null; st.since = 99; },

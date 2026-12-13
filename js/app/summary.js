@@ -9,7 +9,8 @@ import { ftpRun } from './hud.js';
 import { riderName, statFacts, renderProfile, useActiveProfile } from './profiles-ui.js';
 import { rideFinished } from './bug-finder.js';
 import { segmentSummaryHtml, segmentsRideEnded, settleUnfinishedRides } from './segments-ui.js';
-import { xpSummaryHtml } from './xp-ui.js';   // [features, 12 Dec] the ride's XP
+import { xpSummaryHtml, currentAward } from './xp-ui.js';   // [features, 12 Dec] the ride's XP
+import { showKitUnlocks } from './kit-ui.js';   // [rider kit, 13 Dec] kit this ride earns
 import { raceSummaryHtml } from './race-ui.js';   // [features, 12 Dec] the race's placings
 import { MAP_PICTURES, ridePositions, rideOnPicture, drawRideLine } from '../ride-map.js';
 
@@ -82,6 +83,7 @@ function openSummary(title) {
   $('sumRace').innerHTML = raceSummaryHtml();
   $('sumRace').hidden = !$('sumRace').innerHTML;
   $('sumXp').innerHTML = xpSummaryHtml(snap.summary.distanceM);
+  showKitUnlocks(currentAward(snap.summary.distanceM));
   renderFtpResult();
   renderRideMap(snap).catch(() => {});
   const dlg = $('summary');

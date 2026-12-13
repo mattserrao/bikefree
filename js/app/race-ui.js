@@ -197,7 +197,7 @@ export function raceRidersFor(route) {
   if (!race || route !== R?.route) return null;
   const run = session.running;
   return race.bots.map((b) => ({ id: b.id, pos: wrapDist(route, R.startM + b.s), x: b.x, speed: run ? b.v : 0, cadence: run ? b.cad : 0,
-    grade: race.gradeAt(b.s), power: run ? b.power : 0, ftp: b.cp, hue: b.hue, light: b.light }));
+    grade: race.gradeAt(b.s), power: run ? b.power : 0, ftp: b.cp, hue: b.hue, light: b.light, kit: b.kit || null }));
 }
 /** The field on the minimap: [{ pos, color }] (route metres), or null. */
 export function raceDots(route) {
