@@ -17,6 +17,7 @@ import { GroundBlocks, InstancePool, packMatrices, proxyGroup } from './toolbox/
 import { Subway } from './toolbox/structures/subway.js';   // [subway]
 import { MountainRoad } from './toolbox/structures/mountain-road.js';
 import { planSettlement, Settlement } from './toolbox/structures/settlement.js';
+import { streetDist, inStreet, boxPts } from './toolbox/roadside/route-place.js';
 import { Andenes } from './toolbox/roadside/andenes.js';   // [ascenso polish]
 import { planHeroFronts, placeAlongRoute } from './toolbox/roadside/route-place.js';   // [ascenso polish]
 import { RoadsideDetails, fitBridgeToRoad, roadFrame } from './toolbox/roadside/details.js';
@@ -27,6 +28,7 @@ import { ArchBridges } from './toolbox/structures/arch-bridges.js';
 import { HighwayTraffic } from './toolbox/life/traffic.js';
 import { CoastLife } from './toolbox/life/coast-life.js';
 import { Wildlife } from './toolbox/life/wildlife.js';
+import { SmallBirds } from './toolbox/life/small-birds.js';
 import { groundDrape, DRAPE_MAX_DROP, DRAPE_MAX_PATCH } from './toolbox/landscape/ground-drape.js';   // [w2-align]
 import { makeRouteIndex } from './geo.js';
 import { vistaConfig, makeSoftCloudAtlas } from './toolbox/atmosphere/vista.js';
@@ -154,7 +156,14 @@ export class StylizedTerrain {
     // [ascenso polish, 12 Dec] a town with sidewalks (andenes): no map building reaching onto the carriageway (a split lot's
     // corner; qc:clipping found the rider riding through one at Santa Rita)
     if (this.footprintPlan && this.config.andenes) {
-      this.footprintPlan.buildings = this.footprintPlan.buildings.filter((b) => !routeIndex.nearest(b.x, b.z, 3.5 + Math.min(b.r, 8) * .6));
+      // ([13 Dec] owner: "no buildings landed in the street" — the footprint's edges, sampled every metre, measured to the
+      //  centre line between samples; the sidewalk may be overlapped, the carriageway never)
+      this.footprintPlan.buildings = this.footprintPlan.buildings.filter((b) => !(b.r + 3.6 > (streetDist(routeIndex, b.x, b.z, b.r + 6)) && inStreet(routeIndex, b.pts)));
+    }
+    // [13 Dec] place entries with unlessBuilt (m): left out where a map building stands that near (a fence run through a house)
+    if (this.footprintPlan && this._routePlace.some((q) => q.unlessBuilt)) {
+      const B = this.footprintPlan.buildings;
+      this._routePlace = this._routePlace.filter((q) => !q.unlessBuilt || !B.some((b) => Math.abs(b.x - q.x) < 40 && Math.abs(b.z - q.z) < 40 && Math.hypot(b.x - q.x, b.z - q.z) < b.r + q.unlessBuilt));
     }
     if (this.footprintPlan && this._routePlace.length) {
       const cut = this._routePlace.filter((q) => q.clearM);
@@ -240,9 +249,12 @@ export class StylizedTerrain {
     }
     // [ascenso polish, 12 Dec] a far city below the climb (toolbox/landmarks/far-city.js): its blocks file loaded beside the
     // build, never holding it up (a stalled fetch held the whole kit job once: no buildings, no crowd)
-    if (this.config.farCity?.file && (this.config.farCity.tiers || ['balanced', 'high']).includes(this.qualityKey)) {
+    // ([13 Dec] farCity.lowBlocks: on Light, an even sample of that many blocks — Cali is the view of the climb, and 1,500
+    //  boxes are 15k triangles in one draw call, a few hundred KB)
+    const fcLow = this.qualityKey === 'low' && this.config.farCity?.lowBlocks;
+    if (this.config.farCity?.file && (fcLow || (this.config.farCity.tiers || ['balanced', 'high']).includes(this.qualityKey))) {
       Promise.all([fetch(new URL(`../../${this.config.farCity.file}`, import.meta.url)).then((r) => r.json()), import('./toolbox/landmarks/far-city.js')])
-        .then(([data, { FarCity }]) => { if (!this.disposed && this.group) this.farCity = new FarCity(this.group, data, this.config.farCity, (la, lo) => this.proj.toLocal(la, lo), (x, z) => this.heightAt(x, z)); })
+        .then(([data, { FarCity }]) => { if (!this.disposed && this.group) this.farCity = new FarCity(this.group, fcLow ? { ...data, blocks: data.blocks.filter((_, i) => i % Math.max(1, Math.ceil(data.blocks.length / fcLow)) === 0) } : data, this.config.farCity, (la, lo) => this.proj.toLocal(la, lo), (x, z) => this.heightAt(x, z)); })
         .catch((err) => console.warn(`far city: ${err.message}`));
     }
     // [ascenso polish, 12 Dec] buildingKit.lowKeepM: on Light, only the buildings within that distance of the road (the
@@ -264,7 +276,16 @@ export class StylizedTerrain {
     }
     if (this.routeKits && (heroPlace.length || this._routePlace?.length)) {
       const { placeKitAssets } = yield* (function* () { let m = null; yield { wait: import('./toolbox/city/kit-place.js').then((x) => { m = x; }) }; return m; })();
-      const list = [...heroPlace, ...(this._routePlace || [])];
+      // [13 Dec] no placed model in the street either: its LOD 0 box, turned, kept off the carriageway (the owner's rule)
+      const box = (name) => { const g = this.routeKits.get?.(name); if (!g) return null; g.boundingBox || g.computeBoundingBox(); return g.boundingBox; };
+      const clearOfStreet = (q) => {
+        const bb = box(q.asset); if (!bb) return true;
+        const sc = q.scale || 1, cx = (bb.min.x + bb.max.x) / 2 * sc, cz = (bb.min.z + bb.max.z) / 2 * sc, a = (q.rot || 0) * Math.PI / 180;
+        const ox = q.x + cx * Math.cos(a) + cz * Math.sin(a), oz = q.z - cx * Math.sin(a) + cz * Math.cos(a);
+        return !inStreet(this.index, boxPts(ox, oz, q.rot || 0, bb.max.x - bb.min.x, bb.max.z - bb.min.z, sc));
+      };
+      const list = [...heroPlace, ...(this._routePlace || [])].filter(clearOfStreet);
+      this.placedOutOfStreet = heroPlace.length + (this._routePlace?.length || 0) - list.length;
       this.placed = placeKitAssets(this.routeKits, list, { heightAt: (x, z) => this.landscape.heightAt(x, z) });
       this.placed.group.name = 'Placed models (route kit)';
       this.group.add(this.placed.group);
@@ -280,6 +301,8 @@ export class StylizedTerrain {
     // life kit (toolbox/life): wildlife or coast life, by "life.kit" or the landform
     const life = lifeKit(this.config, this.landscape);
     if (life === 'wildlife') this.life = new Wildlife(this.group, this.landscape, this.route, this.index, this.uniforms, this.config.life);
+    // [13 Dec] tanagers and hummingbirds around the rider (toolbox/life/small-birds.js; not on Light)
+    if (this.config.life?.smallBirds && this.qualityKey !== 'low') this.smallBirds = new SmallBirds(this.group, this.landscape, this.route, this.index, this.uniforms, this.config.life.smallBirds);
     else if (life === 'coast') this.life = new CoastLife(this.group, this.landscape, this.proj, this.route, this.index, this.uniforms, this.config.life);
     this.life?.setNight(this._night || 0);
     // [11 Dec, the maps port] moving moments (life.movers) and the soundscape (`sound`, and what the blocks hold): toolbox/life/map-life.js
@@ -295,7 +318,26 @@ export class StylizedTerrain {
     if (this.raceDay && this.andenes) this.raceDay.setSidewalk(this.andenes);   // [ascenso polish] the crowd on the walks (the walks are built first)
     if (this.config.visitors && this.landscape.frameAt) this.visitors = new Visitors(this.group, this.landscape, this.route, this.index, this.uniforms, this.config.visitors, this.qualityKey, this.config.lookouts || []);
     if (this.config.mountainRoad) {   // tunnels, masonry guardwalls, arches, waterfalls (toolbox/structures)
-      this.landmarks = new MountainRoad(this.group, this.landscape, this.route, this.index, this.proj, this.config, kit, this.uniforms);
+      // [13 Dec] guardwalls[].openAtBuildingsM: no rail across a house's front — open where a map building stands within that
+      // distance of the road's edge (Ascenso: the W-beam passed fincas near 12.5 km)
+      let cfg = this.config;
+      const GW = [].concat(cfg.mountainRoad.guardwalls || []);
+      if (GW.some((g) => g.openAtBuildingsM) && this.footprintPlan?.buildings?.length) {
+        const opened = GW.map((g) => {
+          if (!g.openAtBuildingsM) return g;
+          const gaps = [...(g.gaps || [])];
+          for (const b of this.footprintPlan.buildings) {
+            if (b.s < g.fromM - 20 || b.s > g.toM + 20) continue;
+            const { position: p, right } = roadFrame(this.route, this.index, b.s);
+            const lat = (b.x - p.x) * right.x + (b.z - p.z) * right.z;
+            if (Math.abs(lat) - 3.5 - (b.r || 4) > g.openAtBuildingsM) continue;
+            gaps.push({ fromM: b.s - (b.r || 4) - 8, toM: b.s + (b.r || 4) + 8, side: Math.sign(lat) || 1 });
+          }
+          return { ...g, gaps };
+        });
+        cfg = { ...cfg, mountainRoad: { ...cfg.mountainRoad, guardwalls: opened } };
+      }
+      this.landmarks = new MountainRoad(this.group, this.landscape, this.route, this.index, this.proj, cfg, kit, this.uniforms);
       this.landmarks.setNight(this._night || 0);
     }
     if (this.landscape.city) {
@@ -919,7 +961,10 @@ export class StylizedTerrain {
     const swap = this.config.vegetation?.zones?.swap;
     const add = (name, x, y, z, width, height = width) => {
       let swapped = false;
-      if (swap?.[name]) { name = swap[name]; swapped = true; }   // (a swapped plant stays a plain instance, never the tree engine's)
+      if (swap?.[name]) {   // (a swapped plant stays a plain instance, never the tree engine's; and, a shrub or an agave
+        name = swap[name]; swapped = true;   //  where a flower stood, it keeps 7.5 m off the road's centre: qc:clipping, 13 Dec)
+        if (width > .6 && this.index.nearest(x, z, 7.5)) return;   // (grass and flowers may stay at the verge)
+      }
       if (!this.kit.assets[name] && name !== 'shadow') return;
       const turn = rand() * Math.PI * 2;
       if (noRocks && /^(rock|outcrop)\d$/.test(name)) return;   // [osn-k] vegetation.rocks false (after the draw: the rest stay put)
@@ -1558,6 +1603,7 @@ export class StylizedTerrain {
     this.city?.tick(camera, dt, this.uniforms.uTime.value, rider);
     this.traffic?.tick(dt, rider);
     this.life?.tick(dt, camera);
+    this.smallBirds?.tick(dt, camera);
     this.visitors?.tick(dt, camera);
     this.raceDay?.tick(dt, camera);
     this.footprints?.step?.();   // [ascenso polish] the building kit's near detail, a slice a frame
@@ -1597,7 +1643,7 @@ export class StylizedTerrain {
     for (const pool of Object.values(this.pools || {})) pool.dispose();
     this.farCards?.dispose();
     this.details?.dispose(); this.verge?.dispose(); this.visitors?.dispose();
-    this.farCity?.dispose(); this.andenes?.dispose?.();   // [ascenso polish]
+    this.farCity?.dispose(); this.andenes?.dispose?.(); this.smallBirds?.dispose();   // [ascenso polish]
     this.city?.dispose(); this.subway?.dispose();
     this.landmarkGeometries.forEach((g) => g.dispose()); this.landmarkGeometries.clear();
     this.surf?.geometry.dispose(); this.surf?.material.dispose(); this.landmarks?.dispose(); this.shoreTexture?.dispose(); this.bridges?.dispose(); this.traffic?.dispose(); this.life?.dispose(); this.mapLife?.dispose();

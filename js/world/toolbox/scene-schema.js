@@ -98,7 +98,7 @@ export const SCENE_FIELDS = {
   verge: { type: 'object', tool: T + 'roadside/verge.js', keys: ['markers', 'poles', 'posts', 'debris', 'reachM'], doc: 'mile markers, snow poles, delineators, rockfall' },
   signs: { type: 'array', tool: T + 'roadside/details.js', keys: ['atM', 'side', 'label', 'subtitle', 'direction', 'lateralM', 'kind', 'symbol'], doc: 'guide, warning, DEC and diamond signs' },
   lookouts: { type: 'array', tool: T + 'roadside/details.js', keys: ['atM', 'side', 'widthM', 'lengthM', 'style'], doc: 'turnouts / overlooks beside the road (style \'concrete\': a poured pad and balustrade)' },
-  farCity: { type: 'object', tool: T + 'landmarks/far-city.js', keys: ['box', 'cellM', 'clearM', 'file', 'cores', 'maxBlocks', 'tiers', 'landmarks', 'floorM'], doc: 'a distant city below the climb: WorldCover blocks (tools/build_far_city.py) and its hills\' landmarks' },
+  farCity: { type: 'object', tool: T + 'landmarks/far-city.js', keys: ['box', 'cellM', 'clearM', 'file', 'cores', 'maxBlocks', 'tiers', 'lowBlocks', 'landmarks', 'floorM'], doc: 'a distant city below the climb: WorldCover blocks (tools/build_far_city.py) and its hills\' landmarks' },
   coastRocks: { type: 'boolean', tool: T + 'roadside/details.js', doc: 'false: no shoreline rocks or sea stacks (an inland road)' },
   seaStacks: { type: 'array', keys: ['atM', 'offshoreM', 'widthM', 'heightM'], doc: 'coast: rocks offshore' },
   poles: { type: 'object', tool: T + 'structures/settlement.js', keys: ['side', 'spacingM', 'lateralM'], doc: 'utility poles with wires' },
@@ -114,7 +114,7 @@ export const SCENE_FIELDS = {
 
   // life
   traffic: { type: 'object', tool: T + 'life/traffic.js', keys: ['perMinute', 'mix'], doc: 'two-lane traffic; 4/min is light' },
-  life: { type: 'object', tool: T + 'life/', keys: ['kit', 'lighthouses', 'cattle', 'moments', 'goats', 'bighorn', 'marmots', 'squirrels', 'bears', 'ducks', 'ravens', 'eagles', 'cows', 'sheep', 'deer', 'name', 'movers', 'birds'], doc: 'wildlife (mountains) or coast life (birds, cattle, lighthouse); "kit" picks one explicitly; deer: mule deer herds; movers: moving moments (toolbox/life/moments.js via life/map-life.js — ferry, boats, gliders, balloons, flock, spouts; points as [lat, lon] or { atM, side, lateralM })' },
+  life: { type: 'object', tool: T + 'life/', keys: ['kit', 'lighthouses', 'cattle', 'moments', 'goats', 'bighorn', 'marmots', 'squirrels', 'bears', 'ducks', 'ravens', 'eagles', 'cows', 'sheep', 'deer', 'name', 'movers', 'birds', 'smallBirds'], doc: 'wildlife (mountains) or coast life (birds, cattle, lighthouse); "kit" picks one explicitly; deer: mule deer herds; movers: moving moments (toolbox/life/moments.js via life/map-life.js — ferry, boats, gliders, balloons, flock, spouts; points as [lat, lon] or { atM, side, lateralM })' },
   sound: { type: 'any', tool: T + 'life/sound-sources.js', doc: '[11 Dec] the soundscape (core/soundscape.js): { rules, base: { woods, open, desert, town }, sources: [{ kind, at | line | atM | fromM, toM, r, gain, f }], auto } — added to what the scene\'s blocks already hold (herds, waterfalls, streams, town boards, crowds, sea stacks, the coast); false: silent' },
   crowdShadows: { type: 'boolean', tool: T + 'city/life.js', doc: '[osn-v5] false: pedestrians, visitors and the race-day front row cast no live shadow (default true)' },
   shaderWarm: { type: 'boolean', tool: 'js/world/world.js', doc: '[osn-v5] true: while riding, compile the programs of streamed-in scenery ahead with compileAsync (core/shader-warm.js) instead of at their first draw' },

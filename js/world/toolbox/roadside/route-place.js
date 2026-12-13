@@ -42,9 +42,24 @@ export function planHeroFronts(buildings, route, index, cfg, sidewalkM = 1.8) {
     const sg = Math.sign(lat) || 1, need = ROAD_HALF + sidewalkM + .4 + D * scale / 2;
     const back = Math.max(0, need - Math.abs(lat));
     const x = b.x + right.x * sg * back, z = b.z + right.z * sg * back;
-    place.push({ asset, x, z, rot: faceYaw(-right.x * sg, -right.z * sg), scale, s: b.s });
+    place.push({ asset, x, z, rot: faceYaw(-right.x * sg, -right.z * sg), scale, s: b.s, R: .5 * Math.hypot(W, D) * scale, from: b });
   }
-  return { keep, place };
+  // [13 Dec] a hero house takes its neighbours' corners too: a map building it would stand inside goes (qc:clipping
+  // post-in-solid), and of two heroes that would overlap the second goes, its map building back in its place
+  const grid = new Map(), key = (x, z) => `${Math.floor(x / 30)},${Math.floor(z / 30)}`;
+  const heroes = [];
+  for (const h of place) {
+    let clash = false;
+    for (const o of heroes) if (Math.hypot(o.x - h.x, o.z - h.z) < (o.R + h.R) * .8) { clash = true; break; }
+    if (clash) { keep.push(h.from); continue; }
+    { heroes.push(h); const k = key(h.x, h.z); (grid.get(k) || grid.set(k, []).get(k)).push(h); }
+  }
+  const near = (b) => {
+    const i = Math.floor(b.x / 30), j = Math.floor(b.z / 30);
+    for (let di = -1; di <= 1; di++) for (let dj = -1; dj <= 1; dj++) for (const h of grid.get(`${i + di},${j + dj}`) || []) if (Math.hypot(h.x - b.x, h.z - b.z) < h.R * .8 + (b.r || 4) * .6) return true;
+    return false;
+  };
+  return { keep: keep.filter((b) => !near(b)), place: heroes.map(({ from, R, ...h }) => h) };
 }
 
 /**
@@ -67,6 +82,41 @@ export function placeAlongRoute(list, route, index, toLocal = null, sidewalkM = 
     const { position: q, right } = roadFrame(route, index, p.atM, lat);
     // facing the road: from the model toward the road's centre line (−right × side); "along": its front up the road
     const fx = p.facing === 'along' ? right.z : -right.x * sg, fz = p.facing === 'along' ? -right.x : -right.z * sg;   // (forward = (right.z, −right.x))
-    return { asset: p.asset, x: q.x + (p.alongM ? right.z * p.alongM : 0), z: q.z + (p.alongM ? -right.x * p.alongM : 0), rot: faceYaw(fx, fz) + (p.rot || 0), scale: p.scale, y: p.y, clearM: p.clearM };
+    return { asset: p.asset, x: q.x + (p.alongM ? right.z * p.alongM : 0), z: q.z + (p.alongM ? -right.x * p.alongM : 0), rot: faceYaw(fx, fz) + (p.rot || 0), scale: p.scale, y: p.y, clearM: p.clearM, ...(p.unlessBuilt ? { unlessBuilt: p.unlessBuilt } : {}) };
   });
 }
+
+/**
+ * [13 Dec] Distance (m) from (x, z) to the road's centre line, measured to the line between samples — index.nearest
+ * answers to the nearest 10 m sample, up to 2.6 m long at the road's edge (a footprint's corner between two samples
+ * passed as clear while it stood in the street). Infinity past `maxR`.
+ */
+export function streetDist(index, x, z, maxR = 20) {
+  const n = index.nearest(x, z, maxR + 6);
+  if (!n) return Infinity;
+  let best = n.d;
+  for (const j of [n.i - 1, n.i + 1]) {
+    if (j < 0 || j >= index.xs.length) continue;
+    const ax = index.xs[n.i], az = index.zs[n.i], bx = index.xs[j], bz = index.zs[j];
+    const vx = bx - ax, vz = bz - az, L2 = vx * vx + vz * vz || 1;
+    const t = Math.max(0, Math.min(1, ((x - ax) * vx + (z - az) * vz) / L2));
+    best = Math.min(best, Math.hypot(x - ax - vx * t, z - az - vz * t));
+  }
+  return best;
+}
+
+/** [13 Dec] Does a polygon ([[x, z], …]) reach into the carriageway (within `half` m of the centre line)? Edges sampled every metre. */
+export function inStreet(index, pts, half = 3.55) {
+  for (let k = 0; k < pts.length; k++) {
+    const [x0, z0] = pts[k], [x1, z1] = pts[(k + 1) % pts.length], n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, z1 - z0)));
+    for (let i = 0; i <= n; i++) if (streetDist(index, x0 + (x1 - x0) * i / n, z0 + (z1 - z0) * i / n, half + 2) < half) return true;
+  }
+  return false;
+}
+
+/** [13 Dec] A placed model's footprint: its box (W × D m about its origin, front +Z before turning) turned by rot (deg). */
+export function boxPts(x, z, rotDeg, W, D, scale = 1) {
+  const a = rotDeg * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), w = W * scale / 2, d = D * scale / 2;
+  return [[-w, -d], [w, -d], [w, d], [-w, d]].map(([u, v]) => [x + u * c + v * s, z - u * s + v * c]);
+}
+

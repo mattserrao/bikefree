@@ -4,7 +4,7 @@
  "counts": {
   "models": 406,
   "textures": 42,
-  "kits": 244
+  "kits": 245
  },
  "models": [
   {
@@ -8718,6 +8718,15 @@
    "mapOwned": false
   },
   {
+   "module": "life/small-birds.js",
+   "folder": "life",
+   "exports": [
+    "SmallBirds"
+   ],
+   "desc": "Toolbox life: small birds near the rider — little flocks hopping across the road between the treetops and",
+   "mapOwned": false
+  },
+  {
    "module": "life/sound-sources.js",
    "folder": "life",
    "exports": [
@@ -9135,7 +9144,10 @@
    "folder": "roadside",
    "exports": [
     "planHeroFronts",
-    "placeAlongRoute"
+    "placeAlongRoute",
+    "streetDist",
+    "inStreet",
+    "boxPts"
    ],
    "desc": "Toolbox roadside: Blender-kit models placed along a scene route by distance, and whole hero houses standing in for the",
    "mapOwned": false

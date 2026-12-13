@@ -125,7 +125,7 @@ export class MountainRoad {
         walls.push(m.clone()); tints.push(.93 + rand() * .12);
         if (wbeam) {   // its post (a C-section, here a thin box) at the segment's start, set into the verge
           const pa = a.clone().addScaledVector(x, -.1).addScaledVector(up, -.35);
-          m.makeBasis(x.clone().multiplyScalar(.1), up.clone().multiplyScalar(1.15), f.clone().normalize().multiplyScalar(.15)).setPosition(pa);
+          m.makeBasis(x.clone().multiplyScalar(.08), up.clone().multiplyScalar(1.1), f.clone().normalize().multiplyScalar(.1)).setPosition(pa);
           feet.push(m.clone()); footTints.push(.9);
           continue;
         }
@@ -140,7 +140,7 @@ export class MountainRoad {
       }
     }
     if (!walls.length) return;
-    const material = wbeam ? new THREE.MeshStandardMaterial({ color: c.color || '#b9bec2', roughness: .4, metalness: .55 })
+    const material = wbeam ? new THREE.MeshStandardMaterial({ color: c.color || '#8d959b', roughness: .38, metalness: .7 })
       : concrete ? new THREE.MeshStandardMaterial({ color: c.color || '#b3afa6', roughness: .95 })
       : makeMasonryMaterial({ stones: c.stones || STONEWORK, mortar: c.mortar || '#6f6a62', courseM: .27 });
     // one mesh per ~1.5 km of road, so the walls out of view are culled (a call or two per visible stretch)

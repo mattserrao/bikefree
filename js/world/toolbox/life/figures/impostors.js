@@ -112,7 +112,13 @@ export function impostorMaterial(atlas, { uTime, near, farM = 400 }) {
         attribute vec4 iPos; attribute vec4 iLook; attribute vec4 iCol; attribute vec4 iExtra;
         varying vec2 vAUv; varying vec4 vACell; varying vec3 vShirt; varying vec3 vPants; varying vec3 vSkin; varying vec3 vHair; varying vec3 vFlag; varying vec2 vFit; varying float vPat;
         vec3 bfUnpack(float f) { return vec3(floor(f / 65536.), mod(floor(f / 256.), 256.), mod(f, 256.)) / 255.; }`)
-      .replace(anchor('#include <beginnormal_vertex>'), 'vec3 objectNormal = vec3(0., 1., 0.);')
+      .replace(anchor('#include <beginnormal_vertex>'), `
+        // [13 Dec] lit as the 3D figures' fronts are: a normal turned to the viewer and tipped up, not straight up. Lit as
+        // the ground, the cards drew pale and bright in a low sun while the near 3D figures were in their own shade, so a
+        // crowd "lit up" in a wave as the rider rode into it (owner, 13 Dec)
+        vec3 bfToC = cameraPosition - (modelMatrix * vec4(iPos.xyz, 1.)).xyz;
+        vec2 bfH = bfToC.xz / max(length(bfToC.xz), 1e-3);
+        vec3 objectNormal = normalize(vec3(bfH.x, .55, bfH.y));`)
       .replace(anchor('#include <begin_vertex>'), `vec3 transformed;
         {
           vec3 o = iPos.xyz; float yaw = iPos.w;
@@ -165,6 +171,6 @@ export function impostorMaterial(atlas, { uTime, near, farM = 400 }) {
           diffuseColor.rgb = a0.r * vShirt + a0.g * vPants + a0.b * vSkin + a1.r * vHair + a1.g * flagC + a1.b * shin + a1.a * fore;
         }`);
   };
-  m.customProgramCacheKey = () => 'bf-crowd-impostor-3';
+  m.customProgramCacheKey = () => 'bf-crowd-impostor-4';
   return m;
 }
