@@ -308,7 +308,7 @@ S['raceDay'] = {
     'spray': True, 'paintSeed': 18,
     # [ascenso polish, 12 Dec] legible from the saddle: white and yellow cans (one red), heavy letters, little overspray, the
     # symbols that read (hearts, a star, a bike, dots — no arrows or chevrons, which read as blobs)
-    'paintInks': ['#f4f2ea', '#f4f2ea', '#f2c418', '#f4f2ea', '#f2c418', '#e23a32'], 'paintLogos': ['heart', 'star', 'bike', 'hearts'], 'paintClean': True,
+    'paintInks': ['#f4f2ea', '#f4f2ea', '#f2c418', '#f4f2ea', '#f2c418'],   # ([km18 realism] no red: it smeared into blobs at a rider's angle) 'paintLogos': ['heart', 'star', 'bike', 'hearts'], 'paintClean': True,
     # the 'orange' share: the national team's yellow shirts and a club kit or two
     'fanShirts': ['#f6c800', '#ffd21a', '#e9b800', '#1d3f9a'],
     # written by the fans (user, 12 Dec: Spanish, invented names and slang only — no real riders)

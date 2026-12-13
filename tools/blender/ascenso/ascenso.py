@@ -45,7 +45,7 @@ CONC, CONC_D, SLAB = '#b6b1a7', '#9c978d', '#a8a399'
 BRICK, BRICK_D, MORTAR = '#b4643f', '#9c5333', '#c8a688'
 IRON, ZINC, ZINC_D, GLASS, DARK = '#26282b', '#a9adb0', '#8c9093', '#2c3a44', '#1c1e20'
 TANK = '#1e2124'
-WALLS = ['#f1e7d2', '#e9c35a', '#7fb7d6', '#e2836a', '#9fd0b4', '#e9a0b4', '#f4f1ea', '#d8cdb6']
+WALLS = ['#e8dfcc', '#d9bf6a', '#93b6c6', '#d99a82', '#a9c4b0', '#d9b0b0', '#ece8df', '#cfc5b0']   # ([km18 realism] softer, sun-faded paint)
 TRIMS = ['#2f6fa8', '#5a3a2a', '#f4f1ea', '#f2ede2', '#3a5a48', '#f4f1ea', '#c83a32', '#3d6e4a']
 CLOTH = ['#e8473c', '#3c78d8', '#f2c418', '#ffffff', '#5bbf6a', '#e889b8', '#7a52c8']
 
@@ -239,7 +239,7 @@ def casa(v, lod):
     W = [5.6, 6.2, 6.8, 5.8, 7.2, 6.0, 6.6, 5.4][v]
     D = [9.0, 8.5, 10.0, 8.0, 9.5, 9.0, 10.5, 8.5][v]
     floors = [2, 3, 2, 1, 3, 2, 3, 2][v]
-    brick = v in (1, 4, 6)                 # bare brick between the columns (a house still being finished)
+    brick = v in (0, 1, 3, 4, 6)           # bare brick between the columns ([km18 realism] five of eight: the barrios' majority)
     wall = WALLS[v]; trim = TRIMS[v]
     FH = 2.65
     X, Y = W / 2, D / 2

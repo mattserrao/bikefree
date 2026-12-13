@@ -3012,3 +3012,5 @@ User: "Merge the open PR first, then work on a new test branch. List the action 
 - [x] Light mist in the forest over the last 2 km (`weather.mist`)
 - [ ] People on the footbridge deck and its stairs: not done (the crowd kit stands on the ground and sidewalks only)
 - [ ] Epiphytes on trunks: bromeliads on the ground and banks only (the tree engine has no trunk decorations)
+- Late tweak: five of eight barrio house variants are bare brick between columns; wall paint softened; red removed from road graffiti inks (it smeared into blobs).
+- Checks: Balanced 150–258 calls, 1.10–1.81 M tris; phone (low) renderer peak 705 MB; qc_course strict OK; qc:trees 0 overhangs.

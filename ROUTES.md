@@ -586,6 +586,9 @@ Ascenso (route id `km18`, Cali → Kilómetro 18) added keys any route can use. 
 
 Credits added to `index.html`: Microsoft Building Footprints (ODbL), ESA WorldCover 2021 (CC BY 4.0).
 
+### KM18 true-to-life pass (v0.25.3)
+Renamed back to KM18. No pines; bromeliads, moss, mango and guava. The summit rebuilt from the owner's ground photo of the yellow footbridge and a satellite view: the bridge (Blender, `as_puente`), barriers across the road under it, zinc-roofed restaurant sheds, cars, motos, the postres tent, the yellow hump; the line 55 m before it and a roll-out with the new free finish camera (`finishView`). María Mulata on the Portada al Mar roundabout behind the start. Signs: summit warnings, Ruta 19 shields, curve warnings and chevrons.
+
 ## Rendering performance (perf-test)
 
 How the stylized scenes are drawn, for anyone adding scenery:
