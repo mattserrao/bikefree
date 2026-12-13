@@ -483,7 +483,56 @@ function flat(ctx, r, k = 0) {
     for (let a = -r.hu + .4; a < r.hu - .2; a += 1.1) w.box(f, a - .08, a + .08, Math.min(s2 * r.hv, s2 * (r.hv + .4)), Math.max(s2 * r.hv, s2 * (r.hv + .4)), top - .55, top - .15, { bottom: true });
   }
   // rooftop: a plant box or two on the big ones
-  if (r.hu * r.hv > 60) { d.set({ code: S.METAL, col: C(srgb('#9a9c9e')) }); d.box(f, -r.hu * .3, -r.hu * .3 + 1.6, -.8, .8, top, top + 1.2); }
+  if (r.hu * r.hv > 60 && !R.style.roofTanks) { d.set({ code: S.METAL, col: C(srgb('#9a9c9e')) }); d.box(f, -r.hu * .3, -r.hu * .3 + 1.6, -.8, .8, top, top + 1.2); }
+  if (k === 0) selfBuiltRoof(ctx, r, f);
+}
+
+/**
+ * [km18, 12 Dec] The flat roof of a self-built house (Cali's ladera barrios, and much of Latin America): the black
+ * 1,000-litre water tank on its stand (style.roofTanks), the corner columns left standing for the next storey with the
+ * rebar sticking out of them (style.rebar), and now and then the next storey begun — a course or two of bare brick
+ * (style.unfinished). Shares of flat-roofed buildings; each picked from the building's seed.
+ */
+function selfBuiltRoof(ctx, r, f) {
+  const { w, d, R, top, corner, C } = ctx, st = R.style;
+  if (!st.roofTanks && !st.rebar && !st.unfinished) return;
+  const h = (n) => h01(R.seed * 57.3 + n, R.seed * 13.1 + n * 3.7);
+  const W0 = R.full ? w : d;
+  if (h(1) < (st.roofTanks || 0) && r.hu > 1.6 && r.hv > 1.6) {
+    // the tank (an octagon: two boxes, one turned 45°) on a little block stand, toward a back corner
+    const a = (h(2) - .5) * (r.hu - 1.2), b = (h(3) < .5 ? -1 : 1) * (r.hv - 1.1), c = corner(r, a, b);
+    const g = { ...r, cx: c[0], cz: c[1] }, t = { ...g, ux: (r.ux - r.vx) * Math.SQRT1_2, uz: (r.uz - r.vz) * Math.SQRT1_2, vx: (r.vx + r.ux) * Math.SQRT1_2, vz: (r.vz + r.uz) * Math.SQRT1_2 };
+    const stand = R.floors >= 3 ? .2 : .55;
+    W0.set({ code: S.CONCRETE, col: C(srgb('#a9a49a')), win: [0, 0, 0, 0] });
+    W0.box(g, -.5, .5, -.5, .5, top, top + stand);
+    W0.set({ code: S.PLAIN, col: C(srgb('#1f2226')) });
+    W0.box(g, -.48, .48, -.2, .2, top + stand, top + stand + 1.05); W0.box(g, -.2, .2, -.48, .48, top + stand, top + stand + 1.05);
+    W0.box(t, -.48, .48, -.2, .2, top + stand, top + stand + 1.05); W0.box(t, -.2, .2, -.48, .48, top + stand, top + stand + 1.05);
+    W0.box(g, -.34, .34, -.34, .34, top + stand + 1.05, top + stand + 1.18, { bottom: true });
+  }
+  const begun = h(4) < (st.unfinished || 0);
+  if (h(5) < (st.rebar || 0) || begun) {
+    // the corner columns (and one mid-wall on a long side), grey concrete, with the rebar standing out of each
+    const cols = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
+    if (r.hu > 4) cols.push([0, -1], [0, 1]);
+    const colH = begun ? 1 + h(6) * 1.2 : .35 + h(6) * .5;
+    for (const [sa, sb] of cols) {
+      const c = corner(r, sa * (r.hu - .14), sb * (r.hv - .14)), g = { ...r, cx: c[0], cz: c[1] };
+      w.set({ code: S.CONCRETE, col: C(srgb('#b7b2a7')), win: [0, 0, 0, 0] });
+      w.box(g, -.14, .14, -.14, .14, top, top + .7 + colH);
+      if (R.full) {
+        w.set({ code: S.STEEL, col: C(srgb('#6a4a3a')) });
+        for (const [ra, rb] of [[-.07, -.07], [.07, -.07], [.07, .07], [-.07, .07]]) w.box(g, ra - .012, ra + .012, rb - .012, rb + .012, top + .7 + colH, top + 1.45 + colH);
+      }
+    }
+    if (begun) {
+      // the next storey's first courses of bare hollow brick along the front and one side
+      w.set({ code: S.BRICK, col: C(srgb('#b4643f')), win: [0, 0, 0, 0] });
+      const hh = .5 + h(7) * .9, sF = R.front === 0 ? -1 : R.front === 2 ? 1 : 0;
+      if (sF) w.box(f, -r.hu + .14, r.hu - .14, sF > 0 ? r.hv - .26 : -r.hv + .12, sF > 0 ? r.hv - .12 : -r.hv + .26, top + .7, top + .7 + hh);
+      w.box(f, r.hu - .26, r.hu - .12, -r.hv + .14, r.hv - .14, top + .7, top + .7 + hh * .7);
+    }
+  }
 }
 
 /**
@@ -581,11 +630,15 @@ function parts(ctx) {
       const B0 = Math.min(s * b0, s * b1), B1 = Math.max(s * b0, s * b1);
       if (i % 2 === 0) w.box(frame, a0, a1, B0, B1, y0, y1, { bottom: true }); else w.box(frame, B0, B1, a0, a1, y0, y1, { bottom: true });
     };
+    // ([km18, 12 Dec] balconyStyle "concrete": a cast slab, and a parapet in the wall's own colour or a black iron rail —
+    //  the self-built houses of Cali's barrios, not the Alps' wooden balconies)
+    const conc = R.style.balconyStyle === 'concrete', iron = conc && R.seed * 7.3 % 1 < .5;
     for (const fl of floors) {
       const y = gv + fl * fh - .12;
-      w.set({ code: S.WOOD, col: C(metal ? srgb('#c8c3b8') : ctx.wood.clone().multiplyScalar(.9)), win: [0, 0, 0, 0] });
+      w.set({ code: conc ? S.CONCRETE : S.WOOD, col: C(conc ? srgb('#bdb8ae') : metal ? srgb('#c8c3b8') : ctx.wood.clone().multiplyScalar(.9)), win: [0, 0, 0, 0] });
       band(-span, span, out, out + depth, y, y + .14);
-      w.set({ code: metal ? S.PLAIN : S.BALUSTER, col: C(rail) });
+      if (conc) w.set({ code: iron ? S.RAILING : R.wall, col: C(iron ? srgb('#2a2c2e') : ctx.wall.clone().multiplyScalar(.97)) });
+      else w.set({ code: metal ? S.PLAIN : S.BALUSTER, col: C(rail) });
       band(-span, span, out + depth - .06, out + depth, y + .14, y + 1.08);
       band(-span, -span + .06, out, out + depth - .06, y + .14, y + 1.08);
       band(span - .06, span, out, out + depth - .06, y + .14, y + 1.08);
@@ -886,6 +939,15 @@ function door(ctx) {
   // shop awnings
   if (R.shop && R.style.shopKit === 'breton') { bretonShop(ctx, frontSegment(R)); return; }   // [Long Valley visual pass, 9 Dec] Breton shop fronts and their street life
   if (R.shop && R.style.geoTrim) { shopFront(ctx); return; }   // [osn pass 2] the Altstadt's: an awning with a valance on some, a blade sign on most
+  // [ascenso polish, 12 Dec] style.signLocale "es": a painted board over the tienda's shutter (signs.js SHOP_NAMES_ES), flat on
+  // the wall, as wide as the front allows (≤ 3.2 m)
+  if (R.shop && R.style.signLocale === 'es' && d.signs) {
+    const fs = frontSegment(R);
+    if (fs && fs.len > 2.4) {
+      const w = Math.min(3.2, fs.len - .8), u = fs.len / 2, y = gv + 2.95;
+      d.signs.push({ flat: true, w, h: .62, x: fs.p[0] + fs.t[0] * u + fs.n[0] * .06, y, z: fs.p[1] + fs.t[1] * u + fs.n[1] * .06, tx: fs.t[0], tz: fs.t[1], nx: fs.n[0], nz: fs.n[1], k: Math.floor(h01(R.seed, 6) * 24) });
+    }
+  }
   if (R.shop) {
     const along = R.front % 2 === 0 ? R.rects[0].hu : R.rects[0].hv;
     const y = gv + 2.7;

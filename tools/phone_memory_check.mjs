@@ -8,6 +8,7 @@
 //   node tools/phone_memory_check.mjs [route-id] [--map <legacy map>] [--heap 600] [--budget 1300]
 //   node tools/phone_memory_check.mjs lv-loop                       (Côte des Brumes, the main menu's map)
 //   node tools/phone_memory_check.mjs skan-lakeshore --map skan      (a legacy map: Legacy maps → its card)
+//   node tools/phone_memory_check.mjs --scene km18                   ([km18, 12 Dec] a scene route: Legacy maps → its pin or bubble)
 //
 // Exits 1 if the page crashed or the renderer's peak is over --budget MB. Linux only (reads /proc). Software GL: slow.
 import { execSync } from 'node:child_process';
@@ -17,7 +18,7 @@ import { serve, findChrome } from './lib/harness.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const argv = process.argv.slice(2), opt = (k, d) => { const i = argv.indexOf(k); if (i < 0) return d; const v = argv[i + 1]; argv.splice(i, 2); return v; };
-const MAP = opt('--map', null), HEAP = Number(opt('--heap', 600)), BUDGET = Number(opt("--budget", 1300));
+const SCENE = opt('--scene', null), MAP = opt('--map', null), HEAP = Number(opt('--heap', 600)), BUDGET = Number(opt("--budget", 1300));
 const ROUTE = argv[0] || 'lv-loop';
 
 const { server } = await serve(ROOT);
@@ -39,9 +40,16 @@ if (MAP) {
   await page.evaluate(() => document.getElementById('pmLegacy').click()); await page.waitForTimeout(800);
   await page.evaluate((m) => document.querySelector(`.city-card[data-city="builtin-graph-${m}"]`).click(), MAP); await page.waitForTimeout(1500);
 }
-await page.evaluate((r) => document.querySelector(`.city-row-btn[data-id="builtin-graph-${r}"]`).click(), ROUTE);
-await page.evaluate(() => document.getElementById('demoBtn').click());
-if (MAP) await page.evaluate(() => document.querySelector('#cityList [data-ride]').click()); else await page.click('#startBtn');
+if (SCENE) {
+  await page.evaluate(() => document.getElementById('pmLegacy').click()); await page.waitForTimeout(800);
+  await page.evaluate((id) => document.querySelector(`[data-place="builtin-park-${id}"]`).click(), SCENE); await page.waitForTimeout(1500);
+  await page.evaluate(() => document.getElementById('demoBtn').click());
+  await page.evaluate(() => document.getElementById('startBtn').click());
+} else {
+  await page.evaluate((r) => document.querySelector(`.city-row-btn[data-id="builtin-graph-${r}"]`).click(), ROUTE);
+  await page.evaluate(() => document.getElementById('demoBtn').click());
+  if (MAP) await page.evaluate(() => document.querySelector('#cityList [data-ride]').click()); else await page.click('#startBtn');
+}
 let ready = false, heap = null, tier = null;
 for (let i = 0; i < 600 && !crashed; i++) {
   await page.waitForTimeout(1000).catch(() => {});
@@ -59,7 +67,7 @@ const procs = execSync("for p in $(pgrep -f 'chrom.*--type=(renderer|gpu-process
 const renderer = Math.max(0, ...procs.filter((p) => p.type === 'renderer').map((p) => p.mb));
 const gpu = Math.max(0, ...procs.filter((p) => p.type === 'gpu-process').map((p) => p.mb));
 const secs = ((Date.now() - t0) / 1000).toFixed(0);
-console.log(`${MAP || 'longvalley'} / ${ROUTE}: ${crashed ? 'CRASHED while loading' : ready ? `loaded in ${secs} s` : 'did not finish loading'} · JS heap cap ${HEAP} MB · tier ${tier ?? '?'}`);
+console.log(`${SCENE || MAP || 'longvalley'} / ${SCENE ? 'scene' : ROUTE}: ${crashed ? 'CRASHED while loading' : ready ? `loaded in ${secs} s` : 'did not finish loading'} · JS heap cap ${HEAP} MB · tier ${tier ?? '?'}`);
 console.log(`  renderer peak ${renderer} MB (budget ${BUDGET}) · GPU process peak ${gpu} MB · heap after load ${heap ?? '–'} MB`);
 if (errors.length) console.log(`  ${errors.length} page errors: ${errors.slice(0, 3).join(' | ')}`);
 await browser.close().catch(() => {}); server.close();

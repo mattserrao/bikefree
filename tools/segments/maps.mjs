@@ -13,6 +13,7 @@
 const US = { kom: 'KOM', summit: 'SUMMIT', sprint: 'SPRINT', finish: 'FINISH' };
 const FR = { kom: 'KOM', summit: 'SOMMET', sprint: 'SPRINT', finish: 'ARRIVÉE' };
 const DE = { kom: 'KOM', summit: 'GIPFEL', sprint: 'SPRINT', finish: 'ZIEL' };
+const ES = { kom: 'GPM', summit: 'CUMBRE', sprint: 'EMBALAJE', finish: 'META' };   // [km18, 12 Dec] (GPM: gran premio de montaña)
 
 /** The achievements every map gets: segments (first KOM, all KOMs, all sprints) and distance (one ride, in total). */
 export function standardAchievements(ctx, { name, ride = 40, total = [100, 500], firstKom = 'First climb', allKoms = null, allSprints = null }) {
@@ -281,6 +282,36 @@ export const MAPS = {
       const head = ctx.stop('Head of the reservoir');
       if (head) { sets.head = [ctx.atPoint('head', 'Head of the reservoir', head.atM, 100)]; A.push({ id: 'head', name: 'Round the Reservoir', description: 'Ride to the head of the reservoir', icon: 'map', criteria: visit('head') }); }
       return [...A, ...standardAchievements(ctx, { name: 'Hetch Hetchy', ride: 29, total: [100, 300] })];
+    },
+  },
+
+  // [km18, 12 Dec] Ascenso (KM 18, Cali): the whole climb, its three parts, the sprint for the line; the barrios, the hairpin, the
+  // mirador and the top as places to reach; under the hour and under 45 minutes (timed: criteria.maxS)
+  km18: {
+    kind: 'scene', name: 'Ascenso', banner: ES,   // ([ascenso polish] the route's name; the climb keeps its own, KM 18)
+    climbs: [
+      { name: 'KM 18', sub: 'Santa Rita → Kilómetro 18', fromM: 0, toM: 16790, slackM: 150 },
+      { name: 'Terrón Colorado', sub: 'Los barrios', fromM: 620, toM: 6600, slackM: 150 },
+      { name: 'Los Cerros', sub: 'Patio Bonito → El Saladito', fromM: 6600, toM: 10400, slackM: 150 },
+      { name: 'La Elvira', sub: 'El Saladito → KM 18', fromM: 10400, toM: 16790, slackM: 150 },
+    ],
+    sprints: [],   // (the line is on a 2–3 % ramp: no flat window for a sprint)
+    achievements(ctx) {
+      const A = [], { sets } = ctx, sc = ctx.scene;
+      sets.barrios = (sc.boards || []).filter((b) => b.kind === 'town').map((b) => ctx.atPoint(ctx.slug(b.title), b.title, b.atM + 40, 45));
+      if (sets.barrios.length) A.push({ id: 'barrios', name: 'De barrio en barrio', description: `Ride through all ${sets.barrios.length} barrios and veredas on the way up`, icon: 'distance', criteria: visit('barrios') });
+      sets.curva = [ctx.atPoint('curva-san-ignacio', 'La curva de San Ignacio', 2929, 40)];
+      A.push({ id: 'curva', name: 'La curva de San Ignacio', description: 'Ride round the hairpin under the San Ignacio church, through the loudest crowd on the climb', icon: 'kom', criteria: visit('curva') });
+      sets.mirador = [ctx.atPoint('mirador', 'Mirador de Cali', 8240, 45)];
+      A.push({ id: 'mirador', name: 'Cali a tus pies', description: 'Reach the Mirador de Cali, the city spread out below', icon: 'distance', criteria: visit('mirador') });
+      const km18 = seg(ctx, 'KM 18');
+      if (km18) {
+        A.push({ id: 'km18', name: 'Subí al 18', description: 'Climb KM 18 from Santa Rita to the top', icon: 'kom', criteria: km18 });
+        A.push({ id: 'km18-hour', name: 'Por debajo de la hora', description: 'Climb KM 18 in under an hour', icon: 'kom', criteria: { ...km18, maxS: 3600 } });
+        A.push({ id: 'km18-45', name: 'Escarabajo', description: 'Climb KM 18 in under 45 minutes, like the climbers of the Clásica', icon: 'kom', criteria: { ...km18, maxS: 2700 } });
+      }
+      const fin = sc.raceDay?.finishM; if (fin) { sets.finish = [ctx.atPoint('finish', 'Meta, KM 18', Math.min(fin, ctx.outM - 5), 40)]; A.push({ id: 'stage', name: 'Etapa reina', description: 'Ride the Clásica Farallones queen stage to the line at KM 18', icon: 'distance', criteria: visit('finish') }); }
+      return [...A, ...standardAchievements(ctx, { name: 'Ascenso', ride: 17, total: [100, 500], firstKom: 'Primer premio de montaña', allKoms: 'Rey de la montaña', allSprints: 'Embalador' })];
     },
   },
 

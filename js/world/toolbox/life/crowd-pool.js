@@ -17,7 +17,7 @@ export function writePerson(arr, i, p) {
   arr[o] = p.x; arr[o + 1] = p.y; arr[o + 2] = p.z; arr[o + 3] = p.yaw;
   arr[o + 4] = L.h; arr[o + 5] = L.g; arr[o + 6] = p.pose; arr[o + 7] = p.phase;
   arr[o + 8] = packColor(L.shirt); arr[o + 9] = packColor(L.pants); arr[o + 10] = packColor(L.skin); arr[o + 11] = packColor(hairColor(L));
-  arr[o + 12] = p.flag ? packColor(p.flag) : 0; arr[o + 13] = (L.bits & FIT.SLEEVES ? 1 : 0) + (L.bits & FIT.LONG_PANTS ? 2 : 0); arr[o + 14] = p.rate; arr[o + 15] = 0;
+  arr[o + 12] = p.flag ? packColor(p.flag) : 0; arr[o + 13] = (L.bits & FIT.SLEEVES ? 1 : 0) + (L.bits & FIT.LONG_PANTS ? 2 : 0); arr[o + 14] = p.rate; arr[o + 15] = p.flagPattern || 0;   // ([ascenso polish] 1 Colombia's tricolour, 2 Cali's five stripes: impostors.js)
 }
 
 export class CrowdPool {

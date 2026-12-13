@@ -48,8 +48,10 @@ export class ForestPlanner {
     this.zoneData = Z?.bands ? {
       bands: Z.bands.map((b) => ({ maxM: b.maxM ?? Infinity, mix: weighted(b.mix), shady: b.shady && weighted(b.shady), sunny: b.sunny && weighted(b.sunny), wet: b.wet && weighted(b.wet) })),
       alpine: Z.alpine && weighted(Z.alpine), broadleaf: Z.broadleaf && weighted(Z.broadleaf), conifer: Z.conifer && weighted(Z.conifer),
+      town: Z.town && weighted(Z.town),   // [ascenso polish, 12 Dec] built-up land cover: the yards' and streets' own trees
     } : null;
     this.density = v.forestDensity ?? 1;
+    this.crowns = Z?.crowns || null; this.roadHalf = (config.road?.widthM ?? 7) / 2;   // [ascenso polish]
     this.rich = !!v.rich;   // age mix, leaning trees, forest floor and shrubs (Going-to-the-Sun)
   }
 
@@ -83,6 +85,7 @@ export class ForestPlanner {
     const Z = this.zoneData;
     if (Z) {
       if (v.alpine > .45 && Z.alpine) return pickFrom(Z.alpine, r);
+      if (v.lc === 10 && Z.town) return pickFrom(Z.town, r);   // ([ascenso polish] the flowering trees live in town, not in the wild)
       // mapped woods (land cover) say broadleaf or conifer
       if (v.leaf === 1 && Z.broadleaf) return pickFrom(Z.broadleaf, r);
       if (v.leaf === 2 && Z.conifer && y > 900) return pickFrom(Z.conifer, r);
@@ -175,11 +178,21 @@ export class ForestPlanner {
         }
         // broad drooping crowns keep clear of the chase camera above the road
         if (rich && roadD < 14 && this.broadCrowns.test(species)) k = Math.min(k, .85);
+        // [ascenso polish, 12 Dec] (owner: "many trees whose branches are in the road") zones.crowns: { species: [crown
+        // radius m, crown base m] } — a tree stands its crown's radius + 1.5 m clear of the road's edge, unless its crown
+        // starts 5.5 m up or more (it may arch over the road then); and it doesn't lean in toward the road
+        const C = this.crowns?.[species];
+        if (C) {
+          const need = this.roadHalf + 1.5 + (C[1] * k >= 5.5 ? 0 : C[0] * k);
+          if (roadD < need) continue;
+          if (roadD < need + 6) tilt = 0;
+        }
         add(`${species}${variant}${SUFFIX[tier]}`, x, y - .2, z, k * (1 - v.alpine * .2), rot, k, tilt, rot * 1.7);
         continue;
       }
       // open ground: avalanche-chute alder, treeline krummholz, talus on the steep, meadow flowers by the road
       if (tier === 2) continue;
+      if (rich && tier === 0 && this.crowns && roadD < this.roadHalf + 4.5) continue;   // ([ascenso polish] a zones.crowns scene: the open ground's shrubs and agaves stand clear of the rider, 8 m out)
       if (rich && tier === 0) {
         // the forest floor near the road: down logs and stumps, moss, fallen branches, mossy stones;
         // shrubs by kind: willow by the creeks, thimbleberry in the moist valley, juniper on the dry rocks

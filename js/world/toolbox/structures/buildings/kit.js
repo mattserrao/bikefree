@@ -121,7 +121,7 @@ export class BuildingKit {
       this.group.add(dm); this.details.push(dm); ch.detail = dm;
       this.stats.detailTris += d.triangles;
     } else ch.detail = true;
-    if (d.signs?.length && this.city?.qualityKey !== 'low') { const sm = makeSignMesh(d.signs, `Shop signs ${ch.km}`); this.group.add(sm); this.details.push(sm); }   // [osn pass 2]
+    if (d.signs?.length && (this.city?.qualityKey ?? this.qualityKey) !== 'low') { const sm = makeSignMesh(d.signs, `Shop signs ${ch.km}`); this.group.add(sm); this.details.push(sm); }   // [osn pass 2] ([ascenso polish] a route's kit: its own qualityKey — no sign atlas on Light either)
   }
 
   /** Show the stretches within reach of the camera; build the near detail of the ones coming into reach. */
@@ -133,10 +133,16 @@ export class BuildingKit {
     const want = this.chunks.filter((ch) => !ch.detail && dist(ch.box) < this.detailReach + 250).sort((a, b) => dist(a.box) - dist(b.box));
     if (!this._warm) { this._warm = true; for (const ch of want) { const g = this._detail(ch); while (!g.next().done); } this.cull(cx, cz); return; }
     if (!this._job && want.length) { this._jobCh = want[0]; this._job = this._detail(want[0]); }
-    if (this._job) {
-      const t0 = performance.now();
-      while (performance.now() - t0 < this.budgetMs) if (this._job.next().done) { this._job = null; break; }
-    }
+    this._pending = want.length > 1;
+    this.step();
+  }
+
+  /** [ascenso polish, 12 Dec] Every frame (stylized-terrain.js tick): a slice of the near detail being built — it had only
+   *  moved on when the camera crossed a cull (every 36 m), a whole slice each time. */
+  step() {
+    if (!this._job) return;
+    const t0 = performance.now();
+    while (performance.now() - t0 < this.budgetMs) if (this._job.next().done) { this._job = null; break; }
   }
 
   dispose() { this._job?.return(); for (const m of [...this.meshes, ...this.details]) m.geometry.dispose(); this.material.dispose(); this.group.removeFromParent(); }

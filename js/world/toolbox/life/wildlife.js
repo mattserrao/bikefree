@@ -145,8 +145,11 @@ export class Wildlife {
       mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); mesh.frustumCulled = false; mesh.castShadow = true; mesh.name = `Birds · ${kind}`;
       this.group.add(mesh); return { mesh, agents: Array.from({ length: n }, () => ({ alive: false })) };
     };
-    this.ravens = birds('raven', config.ravens ?? 4, 7);
-    this.eagles = birds('eagle', config.eagles ?? 1, 2.6);
+    // ([ascenso polish, 12 Dec] birds: { low, high } — the kinds wheeling low and soaring high; Ascenso: gallinazos in both,
+    //  no Glacier ravens or golden eagle over Cali)
+    const B = config.birds || {};
+    this.ravens = birds(B.low || 'raven', config.ravens ?? 4, B.low === 'gallinazo' ? 2.2 : 7);
+    this.eagles = birds(B.high || 'eagle', config.eagles ?? 1, 2.6);
   }
 
   _own(x) { this.disposables.push(x); return x; }

@@ -17,6 +17,8 @@ import { GroundBlocks, InstancePool, packMatrices, proxyGroup } from './toolbox/
 import { Subway } from './toolbox/structures/subway.js';   // [subway]
 import { MountainRoad } from './toolbox/structures/mountain-road.js';
 import { planSettlement, Settlement } from './toolbox/structures/settlement.js';
+import { Andenes } from './toolbox/roadside/andenes.js';   // [ascenso polish]
+import { planHeroFronts, placeAlongRoute } from './toolbox/roadside/route-place.js';   // [ascenso polish]
 import { RoadsideDetails, fitBridgeToRoad, roadFrame } from './toolbox/roadside/details.js';
 import { landscapeJobBuilder } from './toolbox/landscape/index.js';
 import { drain, due, runSlice } from './toolbox/core/jobs.js';   // [F30] built as a job: at once, or in frame slices (an area built on the ride)
@@ -145,6 +147,20 @@ export class StylizedTerrain {
     this.forestLayout = this.config.vegetation?.layout === 'forest-edge';
     // real buildings from the map (toolbox/structures/footprints.js): planned now so the trees keep clear of them
     this.footprintPlan = this.landscape.real && this.config.places?.buildings ? planFootprints(this.config, this.proj, routeIndex) : null;
+    // [ascenso polish, 12 Dec] a route kit's placed models (landmarks, stands, race furniture; scene "place"): where they
+    // go, now — their clearM takes the map's buildings out, and the trees keep clear of them
+    this._routePlace = this.config.kits?.length && this.config.place?.length && !this.config.city
+      ? placeAlongRoute(this.config.place, this.route, routeIndex, (la, lo) => this.proj.toLocal(la, lo), this.config.andenes?.widthM ?? 1.8) : [];
+    // [ascenso polish, 12 Dec] a town with sidewalks (andenes): no map building reaching onto the carriageway (a split lot's
+    // corner; qc:clipping found the rider riding through one at Santa Rita)
+    if (this.footprintPlan && this.config.andenes) {
+      this.footprintPlan.buildings = this.footprintPlan.buildings.filter((b) => !routeIndex.nearest(b.x, b.z, 3.5 + Math.min(b.r, 8) * .6));
+    }
+    if (this.footprintPlan && this._routePlace.length) {
+      const cut = this._routePlace.filter((q) => q.clearM);
+      this.footprintPlan.buildings = this.footprintPlan.buildings.filter((b) => !cut.some((q) => Math.hypot(b.x - q.x, b.z - q.z) < q.clearM + b.r * .5));
+      for (const q of this._routePlace) this.footprintPlan.clearings.push({ x: q.x, z: q.z, r: q.clearM || 4 });
+    }
     if (this.footprintPlan) {
       const yards = makeClearings(this.footprintPlan.clearings);
       const prev = this.landscape.canPlant;
@@ -209,10 +225,50 @@ export class StylizedTerrain {
     this.kit = kit;
     for (const pack of scenePacks(this.config)) this._addPack(kit, pack);   // regional packs (toolbox/packs)
     if (this.settlementPlan) this.settlement = new Settlement(this.group, this.settlementPlan, kit, this.uniforms);
+    // [ascenso polish, 12 Dec] a route scene's own Blender kits ("kits"; a city loads its own): loaded here, then the hero
+    // houses take the place of the map's buildings that front the road (heroFronts), and "place" sets models by distance
+    let heroPlace = [];
+    if (this.config.kits?.length && !this.city) {
+      let kits = null;
+      yield { wait: import('./toolbox/city/kit-loader.js').then(({ loadKits }) => loadKits(this.config.kits)).then((k) => { kits = k; }, () => {}) };
+      this.routeKits = kits;
+      if (kits && this.footprintPlan && this.config.heroFronts) {
+        const hf = planHeroFronts(this.footprintPlan.buildings, this.route, this.index, this.config.heroFronts, this.config.andenes?.widthM ?? 1.8);
+        this.footprintPlan = { ...this.footprintPlan, buildings: hf.keep, heroes: hf.place };
+        heroPlace = hf.place;
+      }
+    }
+    // [ascenso polish, 12 Dec] a far city below the climb (toolbox/landmarks/far-city.js): its blocks file loaded beside the
+    // build, never holding it up (a stalled fetch held the whole kit job once: no buildings, no crowd)
+    if (this.config.farCity?.file && (this.config.farCity.tiers || ['balanced', 'high']).includes(this.qualityKey)) {
+      Promise.all([fetch(new URL(`../../${this.config.farCity.file}`, import.meta.url)).then((r) => r.json()), import('./toolbox/landmarks/far-city.js')])
+        .then(([data, { FarCity }]) => { if (!this.disposed && this.group) this.farCity = new FarCity(this.group, data, this.config.farCity, (la, lo) => this.proj.toLocal(la, lo), (x, z) => this.heightAt(x, z)); })
+        .catch((err) => console.warn(`far city: ${err.message}`));
+    }
+    // [ascenso polish, 12 Dec] buildingKit.lowKeepM: on Light, only the buildings within that distance of the road (the
+    // phone's memory: Ascenso's split barrio lots added ~110 MB on Light; the hillsides beyond stay as land cover)
+    const lowKeep = this.qualityKey === 'low' && this.config.buildingKit?.lowKeepM;
+    if (lowKeep && this.footprintPlan?.buildings) {
+      const keep = this.footprintPlan.buildings.filter((b) => this.index.nearest(b.x, b.z, lowKeep));
+      this.footprintPlan = { ...this.footprintPlan, buildings: keep };
+    }
     // map footprints: the building kit when the scene asks for it (toolbox/structures/buildings), else the plain extrusions
     if (this.footprintPlan) this.footprints = this.config.buildingKit
       ? new BuildingKit(this.group, this.footprintPlan, this.landscape, this.config, this.uniforms, this.index)
       : new Footprints(this.group, this.footprintPlan, this.landscape, this.config, this.uniforms);
+    if (this.footprints) this.footprints.qualityKey = this.qualityKey;   // [ascenso polish] (the kit's shop signs: not on Light)
+    // [ascenso polish, 12 Dec] the street under a roadside town: sidewalks, aprons, retaining walls, side streets
+    if (this.config.andenes && this.footprintPlan) {
+      const fronts = [...this.footprintPlan.buildings, ...heroPlace.map((h) => ({ x: h.x, z: h.z, s: h.s, r: 4.5 * h.scale }))];
+      this.andenes = new Andenes(this.group, this.route, this.index, this.landscape, fronts, this.config.andenes, this.config.places, this.proj);
+    }
+    if (this.routeKits && (heroPlace.length || this._routePlace?.length)) {
+      const { placeKitAssets } = yield* (function* () { let m = null; yield { wait: import('./toolbox/city/kit-place.js').then((x) => { m = x; }) }; return m; })();
+      const list = [...heroPlace, ...(this._routePlace || [])];
+      this.placed = placeKitAssets(this.routeKits, list, { heightAt: (x, z) => this.landscape.heightAt(x, z) });
+      this.placed.group.name = 'Placed models (route kit)';
+      this.group.add(this.placed.group);
+    }
     // lifts and power lines, dams (toolbox/structures): from the map, when the scene has a places file
     if (this.config.places && this.config.cables) this.cables = new Cables(this.group, this.config.places, this.landscape, this.proj, this.index, this.config.cables, this.uniforms);
     // ([hetchhetchy] or the scene's own crest lines — dams.lines [{ name, pts: [[lat, lon], …] }] — with no places file)
@@ -236,6 +292,7 @@ export class StylizedTerrain {
     if (this.config.verge && this.landscape.frameAt) this.verge = new Verge(this.group, this.landscape, this.route, this.config.verge);
     if (this.config.hairpinWalls) this.hairpinWalls = new HairpinWalls(this.group, this.landscape, this.route, this.config.hairpinWalls);   // retaining walls on switchbacks (toolbox/structures)
     if (this.config.raceDay && this.landscape.frameAt) this.raceDay = new RaceDay(this.group, this.landscape, this.route, this.index, this.uniforms, this.config.raceDay, this.qualityKey, this.renderer);   // race day (toolbox/life; the renderer bakes the crowd's impostors)
+    if (this.raceDay && this.andenes) this.raceDay.setSidewalk(this.andenes);   // [ascenso polish] the crowd on the walks (the walks are built first)
     if (this.config.visitors && this.landscape.frameAt) this.visitors = new Visitors(this.group, this.landscape, this.route, this.index, this.uniforms, this.config.visitors, this.qualityKey, this.config.lookouts || []);
     if (this.config.mountainRoad) {   // tunnels, masonry guardwalls, arches, waterfalls (toolbox/structures)
       this.landmarks = new MountainRoad(this.group, this.landscape, this.route, this.index, this.proj, this.config, kit, this.uniforms);
@@ -745,7 +802,7 @@ export class StylizedTerrain {
         // mapped land cover: hay meadows, ploughed and mown fields, villages, scree (palette keys are optional)
         if (v.lc === 5 && P.farmland) c.lerp(P.farmland, .55 + .3 * vnoise(px / 60, pz / 60));
         else if ((v.lc === 4 || v.lc === 13) && P.hay) c.lerp(P.hay, .45 + .35 * vnoise(px / 45, pz / 45));
-        else if (v.lc === 10 && P.village) c.lerp(P.village, .35);
+        else if (v.lc === 10 && P.village) c.lerp(P.village, this.config.palette.villageAmount ?? .35);   // ([ascenso polish] a scene's own share: the barrios' bare ground)
         else if (v.lc === 8 && P.scree) c.lerp(P.scree, .7);
         else if (v.lc === 7 && P.rock) c.lerp(P.rock, .55);
         c.lerp(P.rock, smoothstep(.5, 1.2, rise) * .7);
@@ -857,20 +914,25 @@ export class StylizedTerrain {
     const te = coverOnly ? null : this._treeEngine(), engineTrees = te ? [] : null;
     const noRocks = this.config.vegetation?.rocks === false;   // [osn-k] a lowland city's parks: no scattered rocks or outcrops
     let dropped = false;   // ([tree-look 30 Nov] the last tree thinned out by the world-wide rules: its shadow decal goes with it)
+    // ([ascenso polish, 12 Dec] vegetation.zones.swap: { kitName: packName } — the generic mountain scatter's Rockies plants
+    //  (alpine flowers, sage, the kit's shrubs and rocks) as the scene's own; Ascenso: botoncillo, fique, bore, café)
+    const swap = this.config.vegetation?.zones?.swap;
     const add = (name, x, y, z, width, height = width) => {
+      let swapped = false;
+      if (swap?.[name]) { name = swap[name]; swapped = true; }   // (a swapped plant stays a plain instance, never the tree engine's)
       if (!this.kit.assets[name] && name !== 'shadow') return;
       const turn = rand() * Math.PI * 2;
       if (noRocks && /^(rock|outcrop)\d$/.test(name)) return;   // [osn-k] vegetation.rocks false (after the draw: the rest stay put)
       if (thin && fract(Math.sin(x * 12.9898 + z * 78.233) * 43758.5453) < .5) return;
       if (name === 'shadow' && te) { if (dropped) { dropped = false; return; } width *= TREE_RULES.grow; height *= TREE_RULES.grow; }
-      if (te && this._townScatter && this.config.vegetation?.trees?.includes(name.replace(/-lod$/, ''))) {
+      if (te && !swapped && this._townScatter && this.config.vegetation?.trees?.includes(name.replace(/-lod$/, ''))) {
         // [osn-v3] streetTrees.engine.scatter: the scene's scattered trees grown as the town's (town-trees.js)
         const r = this.index.nearest(x, z, 60);
         engineTrees.push(this._townScatter.record({ x, z, s: width }, r ? r.d : Infinity, y, () => true));
         const last = engineTrees.at(-1); last.v = Math.min(last.v, (this._townStages?.[last.sp] ?? 1) - 1);
         return;
       }
-      if (te) {
+      if (te && !swapped) {
         const sp = name.replace(/-lod$/, ''), e = te.index.get(`${sp}:0`);
         // (the engine applies the rules — tree-rules.js; here only whether this one goes, for its shadow)
         if (e) { dropped = e.box.max.y * height >= TREE_RULES.smallM && !keepTree(x, z); engineTrees.push({ x, y, z, sp, v: 0, s: width, sy: height, rot: turn }); return; }
@@ -1090,8 +1152,14 @@ export class StylizedTerrain {
         this.group.add(cards);
       }
     }
+    // [ascenso polish, 12 Dec] vegetation.sliceScatter: the verge cards' build and the packing below were one ~19 ms step on
+    // Ascenso's dense verges; sliced there (a scene key: other routes keep their tile timing, the guard's stills unchanged)
+    const slice = !!this.config.vegetation?.sliceScatter;
+    if (slice) yield;
     const packed = {};
+    let packedN = 0;
     for (const [name, matrices] of Object.entries(lists)) {
+      if (slice && (packedN += matrices.length) > 3000) { packedN = 0; yield; }
       let colors = null;
       if (name !== 'shadow') {
         const tint = this.config.biome === 'desert' && /^(rock|outcrop)/.test(name) ? new THREE.Color(this.config.palette.rock) : new THREE.Color(1, 1, 1);
@@ -1364,7 +1432,7 @@ export class StylizedTerrain {
       const common = makeEndlessTrees({ summer: this.config.season !== 'fall', only: new Set(Object.values(swap)), shapes: !onPhone });
       // ([hetchhetchy] a species the common kit doesn't grow — the desert kit's ponderosa, its oaks — grown on its own)
       const missing = new Set(Object.values(swap).filter((sp) => !common.species[sp]));
-      if (missing.size) Object.assign(common.species, makeUpstateTrees({ desert: true, only: missing }).species);
+      if (missing.size) Object.assign(common.species, makeUpstateTrees({ desert: true, andes: true, only: missing }).species);   // ([km18, 12 Dec] andes: the Valle del Cauca's)
       for (const [name, sp] of Object.entries(swap)) {
         if (common.species[sp]) kit.species[name] = common.species[sp];
         // ([alp trees] an understory piece too — a pack's shrub onto a grown one: Alpe d'Huez's hazel, alder, willow)
@@ -1436,6 +1504,7 @@ export class StylizedTerrain {
   _cullFar(cx, cz) {
     this.landmarks?.cullWalls?.(cx, cz);
     this.footprints?.cull(cx, cz);
+    this.andenes?.cull(cx, cz);
     this.verge?.cull(cx, cz);
     const limit = this.farUniform.value.x + this.farUniform.value.y * 0.5;
     for (const m of this.landmarkMeshes || []) m.visible = !this.farOn || m.userData.road || Math.hypot(m.position.x - cx, m.position.z - cz) - (m.userData.r || 0) < limit;
@@ -1491,6 +1560,8 @@ export class StylizedTerrain {
     this.life?.tick(dt, camera);
     this.visitors?.tick(dt, camera);
     this.raceDay?.tick(dt, camera);
+    this.footprints?.step?.();   // [ascenso polish] the building kit's near detail, a slice a frame
+    this.placed?.tick(camera?.position ? camera : { position: camera });   // [ascenso polish] the route kit's models: their LOD by distance (camera: a camera or its position)
     this.eventDay?.tick(dt, camera);
     this.subway?.tick(dt, rider);
     this.mapLife?.tick(camera, dt, rider);
@@ -1526,6 +1597,7 @@ export class StylizedTerrain {
     for (const pool of Object.values(this.pools || {})) pool.dispose();
     this.farCards?.dispose();
     this.details?.dispose(); this.verge?.dispose(); this.visitors?.dispose();
+    this.farCity?.dispose(); this.andenes?.dispose?.();   // [ascenso polish]
     this.city?.dispose(); this.subway?.dispose();
     this.landmarkGeometries.forEach((g) => g.dispose()); this.landmarkGeometries.clear();
     this.surf?.geometry.dispose(); this.surf?.material.dispose(); this.landmarks?.dispose(); this.shoreTexture?.dispose(); this.bridges?.dispose(); this.traffic?.dispose(); this.life?.dispose(); this.mapLife?.dispose();

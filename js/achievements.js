@@ -156,11 +156,13 @@ export class AchievementTracker {
   }
 
   /** A segment completed → achievements newly unlocked. */
-  onSegment(segmentId, at = Date.now()) {
+  onSegment(segmentId, at = Date.now(), elapsedS = null) {
     let changed = false;
     for (const a of this.defs) {
       if (a.criteria.type !== 'segments' || this.isUnlocked(a.id)) continue;
       if (!this._targets(a).includes(segmentId)) continue;
+      // ([km18, 12 Dec] maxS: a timed one — the segment inside that time, e.g. KM 18 under the hour)
+      if (a.criteria.maxS && !(elapsedS != null && elapsedS <= a.criteria.maxS)) continue;
       if (this._perRide(a)) { if (this._rideAdd(a, [segmentId])) changed = true; continue; }
       this._progress(a.id, (p) => {
         const d = new Set(p?.done || []);
@@ -210,7 +212,7 @@ export function validateAchievements(doc, segments = []) {
     const c = a.criteria || {};
     if (c.scope != null && !['ride', 'total'].includes(c.scope)) errs.push(`${a.id}: scope ${c.scope}`);
     if (c.type === 'visit') for (const s of c.sets || []) { if (!doc.sets?.[s]?.length) errs.push(`${a.id}: no set ${s}`); }
-    else if (c.type === 'segments') { for (const s of c.ids || []) if (segments.length && !segIds.has(s)) errs.push(`${a.id}: no segment ${s}`); }
+    else if (c.type === 'segments') { for (const s of c.ids || []) if (segments.length && !segIds.has(s)) errs.push(`${a.id}: no segment ${s}`); if (c.maxS != null && !(c.maxS > 0)) errs.push(`${a.id}: maxS`); }
     else if (c.type === 'distance') { if (!(c.km > 0)) errs.push(`${a.id}: km`); }
     else errs.push(`${a.id}: criteria ${c.type}`);
   }

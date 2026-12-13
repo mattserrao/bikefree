@@ -28,6 +28,18 @@ function drawBoard(ctx, x, y, b) {
     ctx.font = 'bold 16px sans-serif'; ctx.fillText(b.alt ? `Alt. ${b.alt} m` : '', 100, 26);
     ctx.font = '600 14px sans-serif';
     (b.lines || []).slice(0, 4).forEach((l, i) => ctx.fillText(l, 100, 52 + i * 20, W - 110));
+  } else if (b.style === 'co' && (k === 'town' || k === 'col' || k === 'info')) {
+    // [km18, 12 Dec] Colombia's informational signs (INVÍAS): white letters and border on green; heights in m.s.n.m.
+    ctx.fillStyle = '#1d6b3a'; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = '#f4f4ee'; ctx.lineWidth = 5; ctx.strokeRect(7, 7, W - 14, H - 14);
+    ctx.fillStyle = '#f4f4ee'; ctx.textAlign = 'center';
+    const name = k === 'town' ? (b.title || '').toUpperCase() : (b.title || '');
+    ctx.font = `bold ${name.length > 18 ? 19 : name.length > 12 ? 24 : 28}px sans-serif`;
+    const two = k === 'col' || (b.lines || []).length;
+    ctx.fillText(name, W / 2, two ? 46 : H / 2, W - 30);
+    ctx.font = '600 17px sans-serif';
+    if (k === 'col') ctx.fillText(b.alt ? `${b.alt.toLocaleString('es-CO')} m.s.n.m.` : '', W / 2, 86);
+    else (b.lines || []).slice(0, 2).forEach((l, i) => ctx.fillText(l, W / 2, 80 + i * 20, W - 26));
   } else if (k === 'town' || k === 'townEnd') {
     ctx.strokeStyle = '#d02a24'; ctx.lineWidth = 9; ctx.strokeRect(8, 8, W - 16, H - 16);
     ctx.fillStyle = '#16161a'; ctx.textAlign = 'center';

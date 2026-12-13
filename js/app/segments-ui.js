@@ -237,7 +237,7 @@ async function onFinish(ev) {
         splits: ev.splits?.length ? ev.splits : null, startedAt: Date.now() - ev.elapsedS * 1000, demo });
     } catch (err) { log('app', `Could not keep the segment time: ${err?.message || err}`, 'error'); }
   }
-  if (S.ach) unlocked(S.ach.onSegment(def.id));
+  if (S.ach) unlocked(S.ach.onSegment(def.id, Date.now(), ev.elapsedS));   // ([km18, 12 Dec] the time, for a timed achievement)
   // [features, 12 Dec] XP: the effort (a first time, a PB, the top time on the segment's leaderboard: the KOM / the win)
   if (rid != null) {
     const top = demo ? Promise.resolve(false) : dataStore().getLeaderboard(def.id, { limit: 1 }).then((rows) => !rows?.[0] || ev.elapsedS < rows[0].elapsedS).catch(() => false);

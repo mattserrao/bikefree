@@ -30,6 +30,9 @@ const [width, height] = opt('--size', '960x540').split('x').map(Number);
 const mpf = Number(opt('--mpf', '1.5')), dtRide = Number(opt('--dt', '0.1'));
 const outFile = opt('--out', null);
 const time = opt('--time', null), cam = opt('--cam', null);
+// [ascenso polish, 12 Dec] --profile: time the world's per-frame work by method (tick, update, cull, refresh, build,
+// make…, plan…, plant…) on the terrain and every system it holds, and list the top ones in each frame over 25 ms
+const profile = (() => { const i = args.indexOf('--profile'); if (i < 0) return false; args.splice(i, 1); return true; })();
 const noDraw = (() => { const i = args.indexOf('--no-draw'); if (i < 0) return false; args.splice(i, 1); return true; })();   // skip drawing the scene (a software GPU takes seconds a frame)
 const rebake = (opt('--rebake', '') || '').split(',').filter(Boolean).map(Number);   // force a re-bake at these metres (as a streamed chunk would)
 const chrome = opt('--chrome', findChrome());
@@ -55,7 +58,7 @@ for (const [from, to] of stretches) {
   const q = new URLSearchParams({ park, clean: '1', quality, pos: String(from), ...(time ? { time } : {}), ...(cam ? { cam } : {}) });
   await page.goto(`${base}/tools/world-preview.html?${q}`);
   await page.waitForFunction(() => window.bfWorld, null, { polling: 50 });
-  const run = await page.evaluate(async ({ from, to, mpf, dtRide, rebake, noDraw }) => {
+  const run = await page.evaluate(async ({ from, to, mpf, dtRide, rebake, noDraw, profile }) => {
     const forced = new Set();
     const w = window.bfWorld, gl = w.renderer.getContext();
     // wait for the GPU (gl.finish only flushes in Chrome): a 1-pixel read from a tiny target of our own
@@ -84,6 +87,30 @@ for (const [from, to] of stretches) {
         return r;
       };
     };
+    const acc = {}; let profiled = false;
+    const instrument = () => {
+      if (!profile || profiled || !w.terrain?.kit) return;
+      profiled = true;
+      const RX = /^(tick|update|cull\w*|_?refresh|_build|_make\w*|_plan\w*|plant\w*|_makeBucket|show|_frame|_render|setFar|_cullFar|_spawn\w*)$/;
+      const seen = new Set();
+      const wrapObj = (o, label) => {
+        if (!o || typeof o !== 'object' || seen.has(o) || o.isObject3D || o.isMaterial || o.isBufferGeometry || Array.isArray(o)) return;
+        seen.add(o);
+        let proto = Object.getPrototypeOf(o);
+        while (proto && proto !== Object.prototype) {
+          for (const k of Object.getOwnPropertyNames(proto)) {
+            if (!RX.test(k) || typeof o[k] !== 'function' || o[k].__p) continue;
+            const f = o[k], name = `${label}.${k}`;
+            const g = function (...a) { const t = performance.now(); try { return f.apply(this, a); } finally { acc[name] = (acc[name] || 0) + performance.now() - t; } };
+            g.__p = true; o[k] = g;
+          }
+          proto = Object.getPrototypeOf(proto);
+        }
+      };
+      wrapObj(w.terrain, 'terrain');
+      for (const [k, v] of Object.entries(w.terrain)) if (v && typeof v === 'object' && v.constructor && v.constructor !== Object) wrapObj(v, k);
+      for (const [k, v] of Object.entries(w)) if (v && typeof v === 'object' && v.constructor && v.constructor !== Object && k !== 'terrain') wrapObj(v, 'w.' + k);
+    };
     const t0 = performance.now();
     let now = performance.now(), riding = false, loadMs = 0, lastEnd = 0;
     const tick = () => new Promise((ok) => setTimeout(ok, 0));
@@ -99,11 +126,13 @@ for (const [from, to] of stretches) {
       const tg = performance.now();
       sync();
       const t = performance.now(), pre = t - tg, gap = tg - (lastEnd || tg);
+      instrument(); for (const k in acc) acc[k] = 0;
       w.running = true; w._frame(now); cancelAnimationFrame(w._raf); w.running = false;
       sync();
       const ms = performance.now() - t;
+      const top = profile && ms > 25 ? Object.entries(acc).filter(([, v]) => v > 2).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k, v]) => `${k} ${v.toFixed(0)}`) : undefined;
       lastEnd = performance.now();
-      frames.push({ i, pos: Math.round(pos), ms: Math.round(ms * 10) / 10, gap: Math.round(gap), pre: Math.round(pre), bake: Math.round(bakeMs * 10) / 10, baking: bakeWork, ride: riding, prep: !!w.baked?.preparing, bakes: w.baked?.bakes || 0 });
+      frames.push({ i, pos: Math.round(pos), ms: Math.round(ms * 10) / 10, gap: Math.round(gap), pre: Math.round(pre), bake: Math.round(bakeMs * 10) / 10, baking: bakeWork, ride: riding, prep: !!w.baked?.preparing, ...(top ? { top } : {}), bakes: w.baked?.bakes || 0 });
       if (i % 100 === 0) console.log(`progress frame ${i} at ${Math.round(pos)} m: ${ms.toFixed(0)} ms, bakes ${w.baked?.bakes || 0}${w.baked?.preparing ? ', preparing' : ''} (${((performance.now() - t0) / 1000).toFixed(0)} s)`);
       // yield to the page while it loads (assets, compiling); while riding only now and then: compositing the
       // canvas between frames costs seconds on a software GPU (and isn't the app's frame cost)
@@ -111,7 +140,7 @@ for (const [from, to] of stretches) {
       if (!riding && performance.now() - t0 > 600000) break;
     }
     return { frames, loadMs, stats: w.baked?.stats || null, bakes: w.baked?.bakes || 0, history: w.baked?.history || null };
-  }, { from, to, mpf, dtRide, rebake, noDraw });
+  }, { from, to, mpf, dtRide, rebake, noDraw, profile });
   await page.close();
   const load = run.frames.filter((f) => !f.ride), ride = run.frames.filter((f) => f.ride);
   const bk = ride.filter((f) => f.baking);

@@ -11,10 +11,39 @@ export const SHOP_NAMES = [
   ['Eiscafé', 'Venezia'], ['Gasthaus', 'Zum Giebel'], ['Papier &', 'Feder'], ['Optik', 'Kuhlmann'], ['Feinkost', 'Meierhof'], ['Wollstübchen', 'Anke'],
   ['Goldschmiede', 'Brandes'], ['Hutmacher', 'Voss'], ['Käse &', 'Kräuter'], ['Antiquariat', 'Linnenkamp'], ['Schneiderei', 'Bergmann'], ['Konditorei', 'Sünkel'],
 ];
+// [ascenso polish, 12 Dec] Spanish (Colombia): the tiendas, panaderías and asaderos of Cali's barrios and the restaurants up
+// at KM 18 — invented names, none a real business (style.signLocale "es": a flat painted board over the shop's shutter)
+export const SHOP_NAMES_ES = [
+  ['Tienda', 'Doña Rosa'], ['Panadería', 'El Trigal'], ['Miscelánea', 'La Esquina'], ['Droguería', 'San Ignacio'], ['Asadero', 'El Fogón'], ['Arepas', 'Doña Fanny'],
+  ['Frutería', 'La Cosecha'], ['Ferretería', 'El Tornillo'], ['Cigarrería', 'La 18'], ['Peluquería', 'Estilos'], ['Taller de bicis', 'El Pique'], ['Restaurante', 'Las Brumas'],
+  ['Fritanga', 'Don Chucho'], ['Cafetería', 'El Mirador'], ['Granero', 'La Bendición'], ['Billar', 'El Taco'], ['Papelería', 'El Lápiz'], ['Carnicería', 'Los Cerros'],
+  ['Pandebono', 'Calientico'], ['Pollo asado', 'Kika'], ['Sancocho', 'Doña Ofelia'], ['Chocolate', 'con queso'], ['Cholados', 'La Subida'], ['Empanadas', 'Mi Tierra'],
+];
+const PAL_ES = [['#f2c418', '#1e2a6a'], ['#c8282e', '#ffffff'], ['#1f5fae', '#ffffff'], ['#2e8a46', '#ffffff'], ['#ffffff', '#c8282e'], ['#f07a1e', '#ffffff']];
 const COLS = 4, ROWS = 6, CW = 256, CH = 192;
 const PAL = [['#1f4a36', '#f0e2b0'], ['#7a2a2a', '#f4ead0'], ['#24344f', '#f0e2b0'], ['#efe6cf', '#2a2a2e'], ['#3b2b22', '#e8c878'], ['#2d5a5a', '#f4ead0']];
 
 let atlas = null;
+const atlasEs = { tex: null };
+/** [ascenso polish] The Spanish boards: wide painted signs, a trade over a name, bold sans-serif (sRGB), built once. */
+export function signAtlasEs() {
+  if (atlasEs.tex) return atlasEs.tex;
+  const c = document.createElement('canvas'); c.width = COLS * CW; c.height = ROWS * CH;
+  const x = c.getContext('2d');
+  SHOP_NAMES_ES.forEach(([a, b], k) => {
+    const X = (k % COLS) * CW, Y = Math.floor(k / COLS) * CH, [bg, fg] = PAL_ES[(k * 7 + (k >> 1)) % PAL_ES.length];
+    x.fillStyle = bg; x.fillRect(X, Y, CW, CH);
+    x.fillStyle = fg; x.fillRect(X, Y + CH - 16, CW, 6);
+    x.textAlign = 'center'; x.textBaseline = 'middle';
+    const fit = (t, size, y0) => { let sz = size; do { x.font = `900 ${sz}px Arial, Helvetica, sans-serif`; sz -= 2; } while (x.measureText(t).width > CW - 24 && sz > 12); x.fillText(t, X + CW / 2, Y + y0); };
+    fit(a.toUpperCase(), 40, 58); fit(b, 50, 124);
+  });
+  atlasEs.tex = new THREE.CanvasTexture(c); atlasEs.tex.colorSpace = THREE.SRGBColorSpace; atlasEs.tex.anisotropy = 4;
+  return atlasEs.tex;
+}
+let matEs = null;
+export function signMaterialEs() { return matEs ||= new THREE.MeshStandardMaterial({ map: signAtlasEs(), roughness: .8, metalness: 0, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }); }
+
 /** The sign atlas: a canvas texture of the 24 boards (sRGB), built once. */
 export function signAtlas() {
   if (atlas) return atlas;
@@ -69,6 +98,10 @@ export function signMaterial() { return mat ||= new THREE.MeshStandardMaterial({
  * (±t), both sides printed. s = { x, y, z (the board's centre), tx, tz (along the street), nx, nz, k (the name) }.
  */
 export function makeSignMesh(list, name) {
+  // ([ascenso polish] the flat Spanish boards in their own mesh: { flat: true, w, h } over a shop's front, facing n)
+  const flat = list.filter((s) => s.flat), hanging = list.filter((s) => !s.flat);
+  if (flat.length && !hanging.length) return flatSignMesh(flat, name);
+  if (flat.length) { const g = new THREE.Group(); g.name = name; g.add(flatSignMesh(flat, `${name} (painted)`), makeSignMesh(hanging, name)); g.userData.box = new THREE.Box3().setFromObject(g); return g; }
   const P = [], N = [], U = [], I = [];
   const hw = .31, hh = .23, th = .02;
   for (const s of list) {
@@ -89,5 +122,23 @@ export function makeSignMesh(list, name) {
   g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2));
   g.setIndex(I); g.computeBoundingBox(); g.computeBoundingSphere();
   const m = new THREE.Mesh(g, signMaterial()); m.name = name; m.castShadow = false; m.receiveShadow = true; m.userData.bake = false; m.userData.box = g.boundingBox; m.userData.reach = 130;
+  return m;
+}
+
+/** [ascenso polish, 12 Dec] Painted boards flat on the wall over a shop: s = { x, y, z (centre), tx, tz, nx, nz (out), w, h, k }. */
+function flatSignMesh(list, name) {
+  const P = [], N = [], U = [], I = [];
+  for (const s of list) {
+    const u0 = (s.k % COLS) / COLS, v1 = 1 - Math.floor(s.k / COLS) / ROWS, u1 = u0 + 1 / COLS, v0 = v1 - 1 / ROWS;
+    const hw = s.w / 2, hh = s.h / 2, base = P.length / 3;
+    // (the board's left end is −t seen from in front: t runs left to right for someone facing the wall … from outside, −n)
+    for (const [a, b] of [[-hw, -hh], [hw, -hh], [hw, hh], [-hw, hh]]) { P.push(s.x - s.tx * a, s.y + b, s.z - s.tz * a); N.push(s.nx, 0, s.nz); }
+    U.push(u0, v0, u1, v0, u1, v1, u0, v1);
+    I.push(base, base + 1, base + 2, base, base + 2, base + 3);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2));
+  g.setIndex(I); g.computeBoundingBox(); g.computeBoundingSphere();
+  const m = new THREE.Mesh(g, signMaterialEs()); m.name = name; m.castShadow = false; m.receiveShadow = true; m.userData.bake = false; m.userData.box = g.boundingBox; m.userData.reach = 160;
   return m;
 }

@@ -74,6 +74,12 @@ export const DEFAULT_STYLE = {
   stone: "#b3ab9c",                                    // stone colour (plinths, rubble walls, sills, steps)
   // ground dressing near the road (shares of buildings; each can be 0)
   dressing: { steps: .9, shrubs: .6, bins: .4, bench: .25, pots: .4, garden: .2, fence: .25, laundry: .08, dish: .15, hay: .3, bikes: .1, trough: .5 },
+  // [km18, 12 Dec] a self-built flat roof's extras (assemble.js selfBuiltRoof): shares of flat-roofed buildings with a
+  // black water tank, with the corner columns and their rebar left standing, with the next storey begun in bare brick
+  roofTanks: 0, rebar: 0, unfinished: 0,
+  balconyStyle: 'wood',   // [km18, 12 Dec] 'concrete': a cast slab with a parapet or an iron rail
+  signLocale: null,       // [ascenso polish] 'es': painted Spanish boards over the shops (signs.js)
+  blockWindows: null,     // [ascenso polish] a window set for the blocks (else 60 % the ski resort's band windows)
 };
 
 /** Regional presets (data only). Scenes pick one per stretch and override what the real place needs. */
@@ -239,6 +245,89 @@ export const STYLE_PRESETS = {
   },
   // Pittsburgh row houses (South Side, Lawrenceville-style rows): brick, two or three storeys, attached, stone lintels and
   // sills, a stoop, a side-gabled roof along the street (slate or asphalt) or a flat roof behind a cornice, front dormers
+  // [km18, 12 Dec] Cali's west hills (KM 18). The ladera barrios (Terrón Colorado, Vista Hermosa, Patio Bonito): two to
+  // four storeys built a floor at a time, wall to wall up the slope — painted render or bare orange hollow brick, flat
+  // concrete roofs with the black water tank and the next floor's rebar, or low pitches of zinc and fibre-cement; a
+  // tienda's roll-up shutter on the ground floor, washing on the balconies, a satellite dish
+  'cali-ladera': {
+    archetypes: { village: 1, block: .03, cottage: .4, shed: .25, farmhouse: 0, chalet: 0, mazot: 0 }, maxFloors: 3,   // ([ascenso polish] 1–3 storeys)
+    schemes: [
+      { wall: '#f1e7d2', trim: '#2f6fa8', frame: '#e9e6df', accent: '#f4efe4' },
+      { wall: '#e9c35a', trim: '#5a3a2a', frame: '#e9e6df', accent: '#f4efe4' },
+      { wall: '#7fb7d6', trim: '#f4f1ea', frame: '#e9e6df', accent: '#f4f1ea' },
+      { wall: '#e2836a', trim: '#f2ede2', frame: '#e9e6df', accent: '#f2ede2' },
+      { wall: '#9fd0b4', trim: '#3a5a48', frame: '#e9e6df', accent: '#f4efe4' },
+      { wall: '#e9a0b4', trim: '#f4f1ea', frame: '#e9e6df', accent: '#f4f1ea' },
+      { wall: '#f4f1ea', trim: '#c83a32', frame: '#e9e6df', accent: '#e6dfd0' },
+      { wall: '#d8cdb6', trim: '#3d6e4a', frame: '#e9e6df', accent: '#efe9dc' },
+    ],
+    walls: { render: .5, brick: .4, concrete: .1 }, plinth: .3, gable: {}, barn: { brick: 1 },
+    roofs: { flat: .55, corrugated: .35, canal: .1 }, forms: { shed: .45, gable: .4, hip: .15 }, pitch: 12, pitchJitter: 4, eaveM: .45, rakeM: .25,
+    roofColors: { corrugated: ['#8a8d8f', '#7a8287', '#4f6f93', '#a5a8aa', '#8e5a44', '#9b9a94'], canal: ['#b0664a', '#a4604a', '#b97a5c'] },
+    windows: 'farm', shutters: 0, surrounds: .05, lintels: 0, quoins: 0, flowerBoxes: .15, genoise: 0, attached: true,
+    balconies: .25, blockBalconies: .25, galleries: 0, dormers: 0, chimneys: 0, solar: .02, leanTo: .2, garage: .12, porch: .08, frontPorch: 0, stair: .2, woodpile: 0,
+    sundial: 0, shops: .45, ivy: .05, age: [.3, 1], upkeep: [.25, .85], stone: '#a8a196',
+    roofTanks: .7, rebar: .55, unfinished: .18, balconyStyle: 'concrete', signLocale: 'es',
+    dressing: { steps: .9, shrubs: .3, bins: .3, bench: .1, pots: .5, garden: 0, fence: .1, laundry: .45, dish: .45, hay: 0, bikes: .2, trough: 0 },
+  },
+  // Santa Rita and Normandía at the foot of the climb: walled villas and apartment towers in white and cream render,
+  // red clay roofs and flat terraces, balconies, gardens
+  'cali-norte': {
+    archetypes: { block: .7, cottage: .8, village: .3, shed: .1, farmhouse: 0, chalet: 0, mazot: 0 },
+    schemes: [
+      { wall: '#f3efe6', trim: '#6b4a35', frame: '#e9e6df', accent: '#f6f2ea' },
+      { wall: '#e8dcc6', trim: '#3f4a4f', frame: '#e9e6df', accent: '#f4efe4' },
+      { wall: '#f4f1ea', trim: '#8a5a3a', frame: '#e9e6df', accent: '#e9e0cf' },
+      { wall: '#d9c9ad', trim: '#4a5a4a', frame: '#e9e6df', accent: '#f4efe4' },
+    ],
+    walls: { render: .85, brick: .15 }, plinth: .4, gable: {}, barn: { render: 1 },
+    roofs: { canal: .5, flat: .5 }, forms: { hip: .5, gable: .3, flat: .2 }, pitch: 22, pitchJitter: 3, eaveM: .7, rakeM: .4, blockShops: false, blockWindows: 'sash', signLocale: 'es',   /* [ascenso polish] */
+    windows: 'sash', shutters: 0, surrounds: .25, lintels: 0, quoins: 0, flowerBoxes: .3, genoise: 0,
+    balconies: .6, blockBalconies: .9, balconyStyle: 'concrete', galleries: 0, dormers: 0, chimneys: 0, solar: .05, leanTo: 0, garage: .4, porch: .3, frontPorch: .1, stair: 0, woodpile: 0,
+    sundial: 0, shops: .1, ivy: .15, age: [.2, .7], upkeep: [.7, 1], stone: '#c2b8a4',
+    dressing: { steps: 1, shrubs: .8, bins: .3, bench: 0, pots: .6, garden: .5, fence: .5, laundry: 0, dish: .15, hay: 0, bikes: 0, trough: 0 },
+  },
+  // the veredas along the Vía al Mar (El Saladito, La Elvira's roadside): one or two storeys, whitewash or bare brick,
+  // a corredor on wooden posts, zinc or clay-tile roofs; the roadside tiendas and fruit stands
+  'valle-vereda': {
+    archetypes: { cottage: 1, village: .55, shed: .45, farmhouse: 0, block: .03, chalet: 0, mazot: 0 },
+    schemes: [
+      { wall: '#f4f1ea', trim: '#2f6fa8', frame: '#e9e6df', accent: '#f4efe4' },
+      { wall: '#f4f1ea', trim: '#c83a32', frame: '#e9e6df', accent: '#f4efe4' },
+      { wall: '#f4f1ea', trim: '#3d7a4a', frame: '#e9e6df', accent: '#f4efe4' },
+      { wall: '#efd98a', trim: '#5a3a2a', frame: '#e9e6df', accent: '#f4efe4' },
+      { wall: '#a8d0e0', trim: '#f4f1ea', frame: '#e9e6df', accent: '#f4f1ea' },
+      { wall: '#e6b4a0', trim: '#4a5a48', frame: '#e9e6df', accent: '#f4efe4' },
+    ],
+    walls: { render: .55, brick: .3, rough: .15 }, plinth: .55, gable: {}, barn: { brick: .6, render: .4 },
+    roofs: { corrugated: .55, canal: .35, flat: .1 }, forms: { gable: .6, hip: .25, shed: .15 }, pitch: 18, pitchJitter: 4, eaveM: .8, rakeM: .5,
+    roofColors: { corrugated: ['#8a8d8f', '#7a6250', '#a5a8aa', '#8e5a44', '#4f6f93'], canal: ['#b0664a', '#a4604a', '#9a5a44'] },
+    windows: 'farm', shutters: .25, surrounds: .1, lintels: 0, quoins: 0, flowerBoxes: .35, genoise: 0,
+    balconies: .1, galleries: .2, dormers: 0, chimneys: .05, solar: .02, leanTo: .35, garage: .1, porch: .45, frontPorch: .35, stair: .1, woodpile: .1,
+    sundial: 0, shops: .3, ivy: .1, age: [.3, 1], upkeep: [.3, .9], stone: '#a39c90',
+    roofTanks: .3, rebar: .2, unfinished: .08, balconyStyle: 'concrete', signLocale: 'es',
+    dressing: { steps: .8, shrubs: .5, bins: .25, bench: .35, pots: .7, garden: .35, fence: .4, laundry: .35, dish: .3, hay: 0, bikes: .15, trough: 0 },
+  },
+  // the cloud-forest fincas below KM 18: whitewashed walls, deep eaves of red clay tile against the rain, corredores
+  // on turned posts painted in the trim colour, flowers everywhere; the weekend restaurants with their awnings
+  'valle-finca': {
+    archetypes: { cottage: 1, farmhouse: 0, village: .3, shed: .35, block: 0, chalet: 0, mazot: 0 },   // ([ascenso polish] no Alpine barn ends)
+    schemes: [
+      { wall: '#f6f3ec', trim: '#a8322c', frame: '#f2efe8', accent: '#f6f3ec' },
+      { wall: '#f6f3ec', trim: '#2f5f8a', frame: '#f2efe8', accent: '#f6f3ec' },
+      { wall: '#f6f3ec', trim: '#3d6a3f', frame: '#f2efe8', accent: '#f6f3ec' },
+      { wall: '#efe2c0', trim: '#6a3a2a', frame: '#f2efe8', accent: '#f6f3ec' },
+      { wall: '#f6f3ec', trim: '#d8a23a', frame: '#f2efe8', accent: '#f6f3ec' },
+    ],
+    walls: { render: .8, rough: .2 }, plinth: .6, gable: {}, barn: { render: .6, brick: .4 },   // ([ascenso polish] whitewashed gables, not dark boards)
+    roofs: { canal: .7, corrugated: .25, tile: .05 }, forms: { hip: .45, gable: .45, halfHip: .1 }, pitch: 26, pitchJitter: 4, eaveM: 1.05, rakeM: .7,
+    roofColors: { canal: ['#a85a40', '#b0664a', '#9a503a', '#b97a5c'], corrugated: ['#7a6250', '#8a8d8f', '#5a6b5a'] },
+    windows: 'farm', shutters: .55, surrounds: .15, lintels: 0, quoins: 0, flowerBoxes: .6, genoise: 0,
+    balconies: .15, galleries: .4, dormers: 0, chimneys: .2, solar: .03, leanTo: .3, garage: .15, porch: .35, frontPorch: .55, stair: .05, woodpile: .25,
+    sundial: 0, shops: .2, ivy: .3, age: [.25, .9], upkeep: [.5, 1], stone: '#9c968a',
+    roofTanks: .15, rebar: 0, unfinished: 0, signLocale: 'es',
+    dressing: { steps: .9, shrubs: .7, bins: .2, bench: .45, pots: .8, garden: .55, fence: .45, laundry: .2, dish: .2, hay: 0, bikes: .1, trough: 0 },
+  },
   'pittsburgh-rowhouse': {
     archetypes: { village: 1, cottage: .35, shed: .4, farmhouse: 0, chalet: 0, mazot: 0, block: 0 },
     schemes: [

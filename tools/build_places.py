@@ -19,8 +19,10 @@ Writes  routes/scenes/<id>-places.bin.gz ("bikefree-places-1", the BFTG containe
   power       power lines within `powerM` of the road: { kind, pts }, read by structures/cables.js (poles and wires)
   dams        dams within 1.5 km of the road: { name, pts }, read by structures/dam.js
 
-Settings ("places" in the scene): buildingsM (400), liftsM (3000), powerM (300), landcoverCellM (20).
-Data © OpenStreetMap contributors (ODbL).
+Settings ("places" in the scene): buildingsM (400), liftsM (3000), powerM (300), landcoverCellM (20),
+  footprints (["osm"]; add "ms" for the Microsoft footprints of tools/fetch_open_landdata.py where OSM is thin),
+  landcover ("osm"; "worldcover" fills the cells OSM leaves unknown from ESA WorldCover).
+Data © OpenStreetMap contributors (ODbL); Microsoft Global ML Building Footprints (ODbL); ESA WorldCover 2021 (CC BY 4.0).
 """
 import base64, gzip, json, math, os, re, struct, sys
 import numpy as np
@@ -123,6 +125,70 @@ def simplify(ring, tol):
     return out if len(out) >= 3 else pts
 
 
+def split_lots(poly, min_area, lot_m, seed):
+    """[ascenso polish, 12 Dec] A merged footprint (a terrace the ML footprints drew as one outline) cut into house lots:
+    strips across its long axis lot_m = [min, max] metres wide (each from the footprint's own seed), clipped from the
+    outline. Returns a list of (polygon, centre offset); the polygon as given when it is small or not long."""
+    def area_of(p):
+        return 0.5 * abs(sum(x0 * z1 - x1 * z0 for (x0, z0), (x1, z1) in zip(p, p[1:] + p[:1])))
+    pts = poly[:-1] if len(poly) > 3 and poly[0] == poly[-1] else poly[:]
+    a = area_of(pts)
+    if a < min_area or len(pts) < 3:
+        return [(poly, (0.0, 0.0))]
+    # the long axis: the minimum-area rectangle's longer side (rotating each edge)
+    best = None
+    for i in range(len(pts)):
+        (ax, az), (bx, bz) = pts[i], pts[(i + 1) % len(pts)]
+        L = math.hypot(bx - ax, bz - az)
+        if L < .5:
+            continue
+        ux, uz = (bx - ax) / L, (bz - az) / L
+        us = [x * ux + z * uz for x, z in pts]; vs = [-x * uz + z * ux for x, z in pts]
+        ar = (max(us) - min(us)) * (max(vs) - min(vs))
+        if best is None or ar < best[0]:
+            best = (ar, ux, uz, max(us) - min(us), max(vs) - min(vs))
+    if best is None:
+        return [(poly, (0.0, 0.0))]
+    _, ux, uz, lu, lv = best
+    if lv > lu:
+        ux, uz, lu, lv = -uz, ux, lv, lu
+    if lu < lot_m[1] * 1.4:
+        return [(poly, (0.0, 0.0))]
+    us = [x * ux + z * uz for x, z in pts]
+    u0, u1 = min(us), max(us)
+    rnd = (seed * 2654435761) & 0xffffffff
+    def r():
+        nonlocal rnd
+        rnd = (rnd * 1664525 + 1013904223) & 0xffffffff
+        return rnd / 4294967296
+    cuts = [u0]
+    while cuts[-1] < u1 - lot_m[0]:
+        cuts.append(cuts[-1] + lot_m[0] + r() * (lot_m[1] - lot_m[0]))
+    cuts[-1] = u1
+    if u1 - cuts[-2] < lot_m[0] * .6 and len(cuts) > 2:
+        cuts.pop(-2)
+    def clip(p, k, c):
+        # keep the side where (x*ux + z*uz) * k >= c * k
+        out = []
+        for i in range(len(p)):
+            P, Q = p[i], p[(i + 1) % len(p)]
+            dp, dq = (P[0] * ux + P[1] * uz - c) * k, (Q[0] * ux + Q[1] * uz - c) * k
+            if dp >= 0:
+                out.append(P)
+            if (dp >= 0) != (dq >= 0):
+                t = dp / (dp - dq)
+                out.append((P[0] + (Q[0] - P[0]) * t, P[1] + (Q[1] - P[1]) * t))
+        return out
+    lots = []
+    for a0, a1 in zip(cuts, cuts[1:]):
+        piece = clip(clip(pts, 1, a0), -1, a1)
+        if len(piece) < 3 or area_of(piece) < 10:
+            continue
+        cx = sum(x for x, _ in piece) / len(piece); cz = sum(z for _, z in piece) / len(piece)
+        lots.append(([(x - cx, z - cz) for x, z in piece] + [(piece[0][0] - cx, piece[0][1] - cz)], (cx, cz)))
+    return lots or [(poly, (0.0, 0.0))]
+
+
 def main():
     rid = sys.argv[1]
     scene = json.load(open(os.path.join(ROOT, 'routes', 'scenes', f'{rid}.json')))
@@ -165,6 +231,24 @@ def main():
         x, y = to_px(la, lo)
         md.ellipse([x - r, y - r, x + r, y + r], fill=1)
     lc = np.where(np.asarray(mask) > 0, lc, 0).astype(np.uint8)
+    open_dir = os.path.join(ROOT, 'tools', '.cache', f'open-{rid}')
+    sources = ['tools/.cache/osm-<id>/features.json (tools/fetch_osm_corridor.py)']
+    if cfg.get('landcover') == 'worldcover':
+        # [km18, 12 Dec] ESA WorldCover where OSM says nothing: 10 tree → broadleaf, 20 shrub → scrub, 30 grass → pasture,
+        # 40 crops → farmland, 50 built → built-up, 60 bare → rock, 80 water, 90 wetland → meadow, 95 mangrove → broadleaf
+        wcm = json.load(open(os.path.join(open_dir, 'worldcover.json')))
+        wc = np.asarray(Image.open(os.path.join(open_dir, 'worldcover.png')))
+        lut = np.zeros(256, np.uint8)
+        for k, v in {10: 1, 20: 6, 30: 13, 40: 5, 50: 10, 60: 7, 70: 9, 80: 11, 90: 4, 95: 1, 100: 4}.items(): lut[k] = v
+        ys, xs = np.mgrid[0:ny, 0:nx]
+        la = north - (ys + .5) * cell / mlat; lo = west + (xs + .5) * cell / mlon
+        wx = ((lo - wcm['west']) / wcm['dx']).astype(int).clip(0, wcm['nx'] - 1)
+        wy = ((la - wcm['north']) / wcm['dy']).astype(int).clip(0, wcm['ny'] - 1)
+        fill = lut[wc[wy, wx]]
+        # water only where OSM maps it (WorldCover's 10 m water flags the odd tank and shadow)
+        fill = np.where(fill == 11, 4, fill)
+        lc = np.where((lc == 0) & (np.asarray(mask) > 0), fill, lc).astype(np.uint8)
+        sources.append('tools/.cache/open-<id>/worldcover.png (ESA WorldCover 2021 v200, CC BY 4.0)')
     counts = np.bincount(lc.ravel(), minlength=14)
     names = ['unknown', 'broadleaf', 'conifer', 'mixed', 'meadow', 'farmland', 'scrub', 'rock', 'scree', 'glacier', 'built', 'water', 'orchard', 'pasture']
     known = counts[1:].sum() or 1
@@ -172,7 +256,32 @@ def main():
 
     # ---- buildings near the road
     buildings = []
-    for b in feat['buildings']:
+    allb = list(feat['buildings'])
+    if 'ms' in cfg.get('footprints', ['osm']):
+        # [km18, 12 Dec] Microsoft footprints where OSM has none: one is dropped when its centre falls inside (or within
+        # 3 m of the centre of) a mapped building
+        ms = json.load(open(os.path.join(open_dir, 'ms-footprints.json')))['buildings']
+        grid = {}
+        for b in feat['buildings']:
+            r = b['ring']; la = sum(p[0] for p in r) / len(r); lo = sum(p[1] for p in r) / len(r)
+            grid.setdefault((round(la * 2000), round(lo * 2000)), []).append((la, lo, r))
+        def inside(la, lo, r):
+            c = False
+            for (a0, o0), (a1, o1) in zip(r, r[1:] + r[:1]):
+                if (a0 > la) != (a1 > la) and lo < (o1 - o0) * (la - a0) / (a1 - a0 + 1e-15) + o0: c = not c
+            return c
+        added = 0
+        for m in ms:
+            r = m['ring']; la = sum(p[0] for p in r) / len(r); lo = sum(p[1] for p in r) / len(r)
+            key = (round(la * 2000), round(lo * 2000)); hit = False
+            for dx in (-1, 0, 1):
+                for dy in (-1, 0, 1):
+                    for a, o, rr in grid.get((key[0] + dx, key[1] + dy), []):
+                        if hv((la, lo), (a, o)) < 3 or inside(la, lo, rr): hit = True
+            if not hit: allb.append({'ring': r, 'tags': {'building': 'yes', 'source': 'ms'}}); added += 1
+        print(f'  + {added} Microsoft footprints ({len(ms) - added} already mapped)')
+        sources.append('tools/.cache/open-<id>/ms-footprints.json (Microsoft Global ML Building Footprints, ODbL)')
+    for b in allb:
         ring = b['ring']
         la = sum(p[0] for p in ring[:-1]) / max(1, len(ring) - 1)
         lo = sum(p[1] for p in ring[:-1]) / max(1, len(ring) - 1)
@@ -185,6 +294,30 @@ def main():
             continue
         poly = simplify(xy, .6 if area < 400 else 1.2)
         t = b['tags']
+        # [ascenso polish, 12 Dec] places.splitLots: { minAreaM2, lotM: [min, max] } — the ML footprints' merged terraces
+        # cut into house lots (each its own building: height, colour, roofline); OSM's own buildings are kept whole
+        SL = cfg.get('splitLots')
+        if SL and t.get('source') == 'ms':
+            lots = split_lots(poly, SL.get('minAreaM2', 120), SL.get('lotM', [5, 8]), int(abs(la * 1e6)) ^ int(abs(lo * 1e6)))
+        else:
+            lots = [(poly, (0.0, 0.0))]
+        for poly, (ox, oz) in lots:
+            lla, llo = la - oz / mlat, lo + ox / mlon
+            if len(lots) > 1:
+                s2, d2 = idx.near(lla, llo, 3)
+                if s2 is None:
+                    continue
+            else:
+                s2, d2 = s, d
+            emit(buildings, b, t, poly, lla, llo, s2, d2)
+    buildings.sort(key=lambda e: e[7])
+    print(f'  {len(buildings)} buildings within {cfg["buildingsM"]} m of the road; kinds ' +
+          ', '.join(f'{k} {sum(1 for e in buildings if e[4] == i)}' for i, k in enumerate(KINDS) if any(e[4] == i for e in buildings)))
+    _after_buildings(cfg, feat, idx, rid, north, south, west, east, cell, nx, ny, mlat, mlon, lc, names, sources, feat_path, buildings)
+
+
+def emit(buildings, b, t, poly, la, lo, s, d):
+    if True:
         kind = kind_of(t)
         lv = t.get('building:levels')
         try:
@@ -202,9 +335,9 @@ def main():
         if t.get('name') and kind in ('church', 'chapel', 'hotel', 'public'):
             entry.append(t['name'])
         buildings.append(entry)
-    buildings.sort(key=lambda e: e[7])
-    print(f'  {len(buildings)} buildings within {cfg["buildingsM"]} m of the road; kinds ' +
-          ', '.join(f'{k} {sum(1 for e in buildings if e[4] == i)}' for i, k in enumerate(KINDS) if any(e[4] == i for e in buildings)))
+
+
+def _after_buildings(cfg, feat, idx, rid, north, south, west, east, cell, nx, ny, mlat, mlon, lc, names, sources, feat_path, buildings):
 
     # ---- lifts and power lines
     lifts, power = [], []
@@ -230,14 +363,17 @@ def main():
     print(f'  {len(lifts)} lifts, {len(power)} power lines, {len(dams)} dams')
 
     header = {
-        'format': 'bikefree-places-1', 'attribution': 'Data © OpenStreetMap contributors (ODbL)',
+        'format': 'bikefree-places-1', 'attribution': 'Data © OpenStreetMap contributors (ODbL)' + ('; building footprints © Microsoft (ODbL)' if 'ms' in cfg.get('footprints', ['osm']) else '') + ('; land cover © ESA WorldCover project 2021 (CC BY 4.0)' if cfg.get('landcover') == 'worldcover' else ''),
         # (code review P1: what it was built from — the features file, and the OSM tiles behind it)
-        'provenance': provenance.block(__file__, ['tools/.cache/osm-<id>/features.json (tools/fetch_osm_corridor.py)'], files=[feat_path],
+        'provenance': provenance.block(__file__, sources, files=[feat_path],
                                        **({'extra': {'osm': feat['provenance']}} if feat.get('provenance') else {})),
         'kinds': KINDS, 'roofs': ROOFS, 'landcoverClasses': names,
         'landcover': {'north': north, 'south': south, 'west': west, 'east': east, 'cellM': cell, 'nx': nx, 'ny': ny, 'mlat': mlat, 'mlon': mlon,
                       'h': base64.b64encode(lc.tobytes()).decode()},
         'buildings': buildings, 'lifts': lifts, 'power': power, 'dams': dams,
+        # [ascenso polish, 12 Dec] the side streets touching the road (tools/fetch_open_landdata.py), for roadside/andenes.js
+        **({'streets': json.load(open(os.path.join(ROOT, 'tools', '.cache', f'open-{rid}', 'osm-streets.json')))['streets']}
+           if cfg.get('streets') and os.path.exists(os.path.join(ROOT, 'tools', '.cache', f'open-{rid}', 'osm-streets.json')) else {}),
     }
     blob = base64.b64decode(header['landcover']['h'])
     header['landcover']['h'] = {'$bin': [0, len(blob)]}

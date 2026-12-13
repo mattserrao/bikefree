@@ -52,31 +52,35 @@ function logo(g, kind, col, r) {
 }
 
 /** The atlas: slogan cells first (the words), then the symbols; each sprayed. */
-export function sprayAtlas(words = PAINT_WORDS, logos = PAINT_LOGOS, seed = 7) {
+// ([ascenso polish, 12 Dec] opts: inks — the cans' colours; clean — fewer, tighter passes, a heavier letter and less overspray:
+//  legible from the saddle at a rider's low angle, where the soft passes and the specks ran together into a smear)
+export function sprayAtlas(words = PAINT_WORDS, logos = PAINT_LOGOS, seed = 7, opts = {}) {
+  const inks = opts.inks?.length ? opts.inks : COLORS, clean = !!opts.clean;
   const cv = canvasOf(CW * PAINT_COLS, CH * PAINT_ROWS), g = cv?.getContext?.('2d');
   if (!g) return null;
   const r = seq(seed), items = [...words.map((t) => ({ text: t })), ...logos.map((l) => ({ logo: l }))].slice(0, PAINT_COLS * PAINT_ROWS);
   g.clearRect(0, 0, cv.width, cv.height);
   items.forEach((it, k) => {
-    const x0 = (k % PAINT_COLS) * CW, y0 = Math.floor(k / PAINT_COLS) * CH, col = COLORS[Math.floor(r() * COLORS.length)];
+    const x0 = (k % PAINT_COLS) * CW, y0 = Math.floor(k / PAINT_COLS) * CH, col = inks[Math.floor(r() * inks.length)];
     g.save(); g.beginPath(); g.rect(x0 + 2, y0 + 2, CW - 4, CH - 4); g.clip();
     // the strokes: several soft passes, each a little off (a can's fuzzy edge)
     const draw = (dx, dy) => {
       g.save(); g.translate(x0 + CW / 2 + dx, y0 + CH / 2 + dy);
       if (it.text) {
         g.fillStyle = col; g.textAlign = 'center'; g.textBaseline = 'middle';
-        let size = 74; g.font = `bold ${size}px sans-serif`;
-        while (g.measureText(it.text).width > CW - 24 && size > 18) { size -= 4; g.font = `bold ${size}px sans-serif`; }
+        const wt = clean ? '900' : 'bold';
+        let size = clean ? 86 : 74; g.font = `${wt} ${size}px sans-serif`;
+        while (g.measureText(it.text).width > CW - 20 && size > 18) { size -= 4; g.font = `${wt} ${size}px sans-serif`; }
         g.rotate((r() - .5) * .08); g.fillText(it.text, 0, 4);
       } else { g.scale(.95, .95); logo(g, it.logo, col, r); }
       g.restore();
     };
-    g.globalAlpha = .28; for (let p = 0; p < 4; p++) draw((r() - .5) * 5, (r() - .5) * 5);
-    g.globalAlpha = .9; draw(0, 0);
+    if (clean) { g.globalAlpha = .35; for (let p = 0; p < 2; p++) draw((r() - .5) * 2, (r() - .5) * 2); g.globalAlpha = 1; draw(0, 0); }
+    else { g.globalAlpha = .28; for (let p = 0; p < 4; p++) draw((r() - .5) * 5, (r() - .5) * 5); g.globalAlpha = .9; draw(0, 0); }
     // overspray: specks round the marks, thicker near them (read from the cell's own paint)
     const img = g.getImageData(x0, y0, CW, CH), A = img.data;
     g.fillStyle = col;
-    for (let s = 0; s < 900; s++) {
+    for (let s = 0; s < (clean ? 220 : 900); s++) {
       const x = Math.floor(r() * CW), y = Math.floor(r() * CH);
       let near = 0; for (const [dx, dy] of [[-6, 0], [6, 0], [0, -6], [0, 6]]) { const xi = x + dx, yi = y + dy; if (xi >= 0 && yi >= 0 && xi < CW && yi < CH && A[(yi * CW + xi) * 4 + 3] > 60) near++; }
       if (!near || r() > near / 4) continue;
@@ -84,7 +88,7 @@ export function sprayAtlas(words = PAINT_WORDS, logos = PAINT_LOGOS, seed = 7) {
     }
     // a few drips (down the cell: toward the riders, as the paint ran on the camber)
     g.globalAlpha = .7;
-    for (let d = 0; d < 3; d++) {
+    for (let d = 0; d < (clean ? 1 : 3); d++) {
       const x = Math.floor(CW * (.2 + r() * .6));
       let y = CH - 1; while (y > 0 && A[(y * CW + x) * 4 + 3] < 90) y--;
       if (y < CH * .4) continue;
@@ -104,7 +108,7 @@ export const paintCellUV = (k) => { const c = k % PAINT_COLS, r = Math.floor(k /
  * The road paint: its atlas, a placer and its material.
  *   words, logos   the marks (defaults above); cells: words first, then logos
  */
-export function roadPaint({ words = PAINT_WORDS, logos = PAINT_LOGOS, seed = 7 } = {}) {
+export function roadPaint({ words = PAINT_WORDS, logos = PAINT_LOGOS, seed = 7, inks = null, clean = false } = {}) {
   const n = Math.min(PAINT_COLS * PAINT_ROWS, words.length + logos.length), nWords = Math.min(words.length, n);
   let tex = null;
   return {
@@ -120,9 +124,9 @@ export function roadPaint({ words = PAINT_WORDS, logos = PAINT_LOGOS, seed = 7 }
     },
     /** The paint's material (one for every mark): its atlas, cut out round the strokes, a little rough. */
     material() {
-      tex ||= sprayAtlas(words, logos, seed);
+      tex ||= sprayAtlas(words, logos, seed, { inks, clean });
       return litMaterial({ map: tex, alphaTest: .3, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }, 'paint');
     },
-    texture() { return (tex ||= sprayAtlas(words, logos, seed)); },
+    texture() { return (tex ||= sprayAtlas(words, logos, seed, { inks, clean })); },
   };
 }

@@ -110,7 +110,7 @@ export function impostorMaterial(atlas, { uTime, near, farM = 400 }) {
       .replace(anchor('#include <common>'), `#include <common>
         uniform float uTime; uniform vec4 uCrowdNear; uniform float uCrowdFar;
         attribute vec4 iPos; attribute vec4 iLook; attribute vec4 iCol; attribute vec4 iExtra;
-        varying vec2 vAUv; varying vec4 vACell; varying vec3 vShirt; varying vec3 vPants; varying vec3 vSkin; varying vec3 vHair; varying vec3 vFlag; varying vec2 vFit;
+        varying vec2 vAUv; varying vec4 vACell; varying vec3 vShirt; varying vec3 vPants; varying vec3 vSkin; varying vec3 vHair; varying vec3 vFlag; varying vec2 vFit; varying float vPat;
         vec3 bfUnpack(float f) { return vec3(floor(f / 65536.), mod(floor(f / 256.), 256.), mod(f, 256.)) / 255.; }`)
       .replace(anchor('#include <beginnormal_vertex>'), 'vec3 objectNormal = vec3(0., 1., 0.);')
       .replace(anchor('#include <begin_vertex>'), `vec3 transformed;
@@ -131,13 +131,13 @@ export function impostorMaterial(atlas, { uTime, near, farM = 400 }) {
           transformed = o + right * (position.x * ${CELL_M[0].toFixed(2)} * iLook.y) + vec3(0., position.y * ${CELL_M[1].toFixed(2)} * iLook.x, 0.);
           float dist = length(toCam);
           if (dist < uCrowdNear.w || dist > uCrowdFar) transformed = o;   // (collapsed: drawn as a 3D figure, or too far)
-          vShirt = bfUnpack(iCol.x); vPants = bfUnpack(iCol.y); vSkin = bfUnpack(iCol.z); vHair = bfUnpack(iCol.w); vFlag = bfUnpack(iExtra.x);
+          vShirt = bfUnpack(iCol.x); vPants = bfUnpack(iCol.y); vSkin = bfUnpack(iCol.z); vHair = bfUnpack(iCol.w); vFlag = bfUnpack(iExtra.x); vPat = iExtra.w;
           vFit = vec2(mod(iExtra.y, 2.), floor(iExtra.y / 2.));
         }`);
     shader.fragmentShader = shader.fragmentShader
       .replace(anchor('#include <common>'), `#include <common>
         uniform sampler2D tCrowd0; uniform sampler2D tCrowd1;
-        varying vec2 vAUv; varying vec4 vACell; varying vec3 vShirt; varying vec3 vPants; varying vec3 vSkin; varying vec3 vHair; varying vec3 vFlag; varying vec2 vFit;`)
+        varying vec2 vAUv; varying vec4 vACell; varying vec3 vShirt; varying vec3 vPants; varying vec3 vSkin; varying vec3 vHair; varying vec3 vFlag; varying vec2 vFit; varying float vPat;`)
       .replace(anchor('#include <color_fragment>'), `#include <color_fragment>
         {
           // [fix 3 Dec] never read a neighbouring cell. The cells touch (no gutter), so a plain texture2D near a card's
@@ -153,9 +153,18 @@ export function impostorMaterial(atlas, { uTime, near, farM = 400 }) {
           if (a0.a < .5) discard;
           a0.rgb /= a0.a; a1 /= a0.a;
           vec3 shin = vFit.y > .5 ? vPants : vSkin, fore = vFit.x > .5 ? vShirt : vSkin;
-          diffuseColor.rgb = a0.r * vShirt + a0.g * vPants + a0.b * vSkin + a1.r * vHair + a1.g * vFlag + a1.b * shin + a1.a * fore;
+          // [ascenso polish, 12 Dec] a striped flag (instance pattern): the cloth's height in the card (2.2–2.75 m of 3 m)
+          // picks the stripe — Colombia's yellow over blue over red (2:1:1), Cali's blue, red, white, red, green (3:1:3:1:3)
+          vec3 flagC = vFlag;
+          if (vPat > .5) {
+            float ft = clamp(((vAUv.y - vACell.y) / (vACell.w - vACell.y) - .73) / .19, 0., 1.);
+            if (vPat < 1.5) flagC = ft > .5 ? vec3(.973, .637, .008) : ft > .25 ? vec3(0., .04, .29) : vec3(.617, .006, .018);
+            else if (vPat > 2.5) flagC = ft > .5 ? vec3(.15, .45, .78) : vec3(.9);   // Valle del Cauca: celeste over white
+            else { float k = (1. - ft) * 11.; flagC = k < 3. ? vec3(0., .02, .25) : k < 4. ? vec3(.62, .01, .02) : k < 7. ? vec3(.9) : k < 8. ? vec3(.62, .01, .02) : vec3(.003, .195, .045); }
+          }
+          diffuseColor.rgb = a0.r * vShirt + a0.g * vPants + a0.b * vSkin + a1.r * vHair + a1.g * flagC + a1.b * shin + a1.a * fore;
         }`);
   };
-  m.customProgramCacheKey = () => 'bf-crowd-impostor-2';
+  m.customProgramCacheKey = () => 'bf-crowd-impostor-3';
   return m;
 }

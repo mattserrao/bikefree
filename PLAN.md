@@ -2907,3 +2907,76 @@ User: "Merge the open PR first, then work on a new test branch. List the action 
 - [x] Tests: `test/mesh-compact.test.mjs` (compacted = one-go geometry, global counts, consume, keepOutOf guard)
 - [ ] Try it on the phone (owner): which phone and browser, and whether Côte des Brumes and a legacy map load
 - [ ] Still heavier than the legacy maps (~1.2 GB vs ~0.7 GB peak): further steps if the phone still fails — build Low's far landmarks after the start or near the rider only, and fewer landmark vertices on Low (the map is over Low's 1 M triangle budget: ~1.8 M at the start)
+
+## KM 18 (`km18-test`)
+
+### v0.25.0 — KM 18 · Clásica Farallones — branch `km18-test` *(user, 12 Dec 2026: "Begin with KM18. We need to achieve a high level of polish and accuracy to the route, buildings, materials, and feel. It should be kitted with a cycling race day feel. Language accurate graffiti on the road, achievements etc. everything to make this a marque route and race.")*
+
+**Goal:** Cali's own climb — Santa Rita up the Vía al Mar through Terrón Colorado, Vista Hermosa and Patio Bonito, over the dry west hills, through El Saladito and the cloud forest of La Elvira to the top at Kilómetro 18 (1,989 m) — as a marque route on race day. Route-only climb, listed with the legacy maps (a "Colombia" bubble under the US map).
+
+**Decisions** (user, 12 Dec):
+- Race: an invented Colombian race (Vuelta / Clásico RCN style) → the *Clásica Farallones*, etapa reina
+- Road paint: Spanish, invented names and slang only — no real riders
+- Mood: morning, with fog that clears as you climb so the views open up
+- Town: all the real footprints (Microsoft ML footprints), cheap far levels
+
+**Done:**
+- [x] Road: BRouter on the Strava "Virtual – Ascenso KM 18" line (25 waypoints off it), ≤14 m from it all the way; 16.8 km, 942 m, grade capped at 12 % (`profile_opts`); course QC strict clean
+- [x] Terrain grid (AWS, 10 m near the road); places: OSM + 5,753 Microsoft footprints (`tools/fetch_open_landdata.py`, `places.footprints: ["osm", "ms"]`) and ESA WorldCover land cover where OSM is silent (`places.landcover: "worldcover"`) — build_places.py
+- [x] `andes` pack (`packs/andes.js`, meta): stand-ins for the grown Valle del Cauca trees of `upstate-trees.js` `{ andes: true }` — samán, guamo, roble andino, encenillo, eucalipto, guayacán amarillo, gualanday — and the modelled forms (`vegetation/andes-forms.js`): royal palm, tree fern, guadua, plantain, yarumo; heliconia, bracken, elephant ear, fique, coffee; montbretia, busy lizzie, daisies, botoncillo; andesite boulders; grotto, living-post fence, water tank. Vegetation zones by height (dry hills → transition → cloud forest)
+- [x] Building presets `cali-norte`, `cali-ladera`, `valle-vereda`, `valle-finca`; new style keys `roofTanks`, `rebar`, `unfinished` (self-built flat roofs: the black tank, the next storey's columns and rebar, bare brick courses — `assemble.js selfBuiltRoof`) and `balconyStyle: "concrete"`
+- [x] Morning fog: weather `bankBaseM` / `bankIn` / `bankFadeM` / `fogInM` — a bank from 900 m to 1,450 m in the clear preset, thick at the start, gone by ~km 7
+- [x] Race day in Spanish: `raceDay.labels` (META, ÚLTIMO KM, FALTAN n KM), `spray` (the sprayed road-paint atlas with Spanish words), Colombian flags; crowds at La curva de San Ignacio, the barrios, El Saladito and the last 2 km
+- [x] Green INVÍAS boards (`boards[].style: "co"`): the barrios, El Saladito, La Elvira, the Mirador, "Alto de KM 18 · 1.989 m.s.n.m."
+- [x] Segments (GPM / CUMBRE / META): KM 18, Terrón Colorado, Los Cerros, La Elvira; 12 achievements incl. timed ones (`criteria.maxS`: under the hour, *Escarabajo* under 45 min — js/achievements.js onSegment takes the time)
+- [x] Phone: `node tools/phone_memory_check.mjs --scene km18` — loads on Low, renderer peak 820 MB, heap 184 MB
+- [ ] Ride it on the Mac and the iPhone 15 (githack link)
+
+### v0.25.1 — Ascenso polish pass — branch `km18-test` *(user, 12 Dec 2026: "Proceed with the plan. Do not use subagents. Work through all 7 phases …"; the 32 items of `claude/ascenso-polish-plan-2026-12-12.md`, from the owner's ride notes and my review)*
+
+**Decisions** (user, 12 Dec): the route is called **Ascenso** (catalog, scene title, menu, segment map, achievements); the race keeps *Clásica Farallones* on its banners; a few flowering trees, in town only; build the far view of Cali.
+
+**Phase 1 — ride feel**
+- [x] Curves: `roadAlign.turns { minRadiusM: 25, maxShiftM: 6 }`; km18 case in `test/smooth-turns.test.mjs`. The rider's turn change went from 10.3 °/m per m to 0.3–0.4; the only bend under 25 m is the last at 16,809 m
+- [x] Crowds only at the start, La curva de San Ignacio, El Saladito (fire station ± 150 m), the last 2 km and the line; no camper vans
+- [x] Stutter: the first ride frame's ~600 ms tree recalibration (sun not placed yet behind the loader: `world.js`, `tree-engine.js`), building detail sliced (`buildingKit.detailBudgetMs`, `chunkM` 400), scatter yields; crowd cards fade in (`uCardFar`). Worst non-bake frame 637 ms → 14 ms (software GPU, `tools/ride_frames.mjs --profile`)
+- [x] Branches in the road: `vegetation.zones.crowns`; `npm run qc:trees` 28 → 0 crowns over the road
+- [x] Flowering trees out of the forest bands, into `zones.town`; gualanday mostly green, a little lilac
+
+**Phase 2 — name and road**
+- [x] Rename to Ascenso
+- [x] `road.markings: "co"`: double continuous yellow centre line where overtaking is barred, dashed elsewhere, white edges (Manual de Señalización Vial 2015, §3.11.2). Speed bumps not added (imagery not checked)
+- [x] Snow poles gone; concrete utility poles with lamps every 40 m (`poles`), power lines
+- [x] Concrete kerb walls on the cut side (`mountainRoad.guardwalls.style: "concrete"`, `where: "cut"`); W-beam piece in the pack
+- [x] Cut banks red-brown (`cliff`, `cutRock`), ferns and montbretia, no grey boulders
+
+**Phase 3 — town and buildings**
+- [x] Lot splitting (`places.splitLots`): 5,790 → 10,469 buildings; side streets (`places.streets`, 110 from OSM)
+- [x] Sidewalks, kerbs, retaining walls, aprons, side-street stubs (`roadside/andenes.js`)
+- [x] Blender kit `models/ascenso/kit.json` (`tools/blender/ascenso/ascenso.py`): eight hero houses (shutters, barred windows, metal doors, balconies, tanks, stairs, dishes), placed by `heroFronts`
+- [x] Landmarks: Iglesia San Ignacio de Loyola, Bomberos El Saladito, the school, the fuel stations
+- [x] The top: restaurants, arepa and fruit stands, tables, motos; Spanish shop signs on every preset (`signLocale: "es"`)
+- [x] Preset fixes (finca gables, Santa Rita block windows); grottoes at three bends, living-post fences along the pastures
+
+**Phase 4 — race kit**
+- [x] Flags: Colombia (2:1:1), Cali (five stripes, the reds a third), Valle del Cauca (celeste over white), plain yellow; striped on the far crowd cards too; fewer
+- [x] Spray paint legible (heavy letters, little overspray), white and yellow, only in the crowd zones and a light scatter in the last 3 km
+- [x] SALIDA gantry, podium, team cars, TV scaffold at the line, *Gran Premio de Montaña* banner 150 m before it
+- [x] The crowd stands on the sidewalks (`RaceDay.setSidewalk`), not in them; the national team's yellow (`fanShirts`). The Mirador crowd is gone (item 2)
+
+**Phase 5 — plants and wildlife**
+- [x] Leaf forms at real scale (`andes-forms.js`): pinnate palm and tree-fern fronds, guadua leaf sprays, plantain paddles, yarumo leaves 30–60 cm in clusters (they were 2.5 m discs). Three levels each. Built in code, not Blender: they go through the tree engine's procedural LOD and impostor pipeline
+- [x] No alpine flowers, ravens, eagle, shoreline rocks or ocean bench (`zones.swap`, `coastRocks: false`, `lookouts[].style: "concrete"`); black vultures (`life.birds`); concrete benches at the Mirador. Hummingbirds and tanagers not added: a few centimetres long, invisible from the saddle
+- [x] Forest floor: fallen trunks, stumps, branches in the pack; boulders only on talus
+- [x] Pasture in straw and olive
+
+**Phase 6 — atmosphere and the view**
+- [x] Fog: `fogInM` 300, the sky greys inside the bank (`bankSky`), the bank thins above its top (`bankBurnM` 500)
+- [x] Far Cali: `farCity` (`tools/build_far_city.py`, `landmarks/far-city.js`): 5,800 WorldCover blocks, 58k triangles, one draw call, Balanced and High; Cristo Rey and Las Tres Cruces from the city's geodetic sheets; view windows at 6.4 and 9.6 km
+- [x] No paragliders
+
+**Phase 7 — app, checks, docs**
+- [x] Menu picture `routes/places/km18.webp`
+- [x] Credits: Microsoft Building Footprints (ODbL), ESA WorldCover 2021 (CC BY 4.0)
+- [x] Checks: see the report on PR #160
+- [x] TOOLBOX.md, ROUTES.md, `docs/km18/REVIEW.md`

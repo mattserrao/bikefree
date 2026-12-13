@@ -17,7 +17,8 @@ import * as THREE from '../../../../vendor/three.js';
 import { randomSequence } from '../core/random.js';
 import { Builder, M, cyl, cone, blob, withSmooth } from '../core/model-builder.js';
 import { MOUNTAIN_BUILDERS } from '../packs/northern-rockies.js';
-import { cardArrays, pushCard, cardGeometry, SHRUB_CELL } from './leaf-cards.js';   // (camera-facing leaf clumps: user, 26 Nov)
+import { cardArrays, pushCard, cardGeometry, SHRUB_CELL } from './leaf-cards.js';
+import { makeAndesForms } from './andes-forms.js';   // [km18, 12 Dec]   // (camera-facing leaf clumps: user, 26 Nov)
 
 // surface kinds (decorateTreeMaterial): 0 foliage clumps, 1 bark, 3 plated bark (pine), 4 white bark with eyes (birch),
 // 7 silver deadwood, 8 broadleaf shrub leaves
@@ -770,6 +771,38 @@ const PARK_SPECIES = {
     greens: ['#5f8a3c', '#68923f', '#577f37'], fall: ['#e9cc46', '#f0d758', '#e4c43c', '#f3de6a'], turn: [.92, 1] },
 };
 
+// [km18, 12 Dec] the Valle del Cauca's trees (makeUpstateTrees({ andes: true }); KM 18, Cali's west hills): samán (the
+// rain tree: a short trunk under a vast flat umbrella — the asaderos' shade), guamo (Inga, the coffee shade tree: low,
+// dense, dark), roble andino (Quercus humboldtii, the Andean oak: a tall dark oval, the cloud forest's canopy), encenillo
+// (Weinmannia: an irregular crown, the young leaves red-bronze), eucalyptus (the plantations by KM 18: tall, thin, pale
+// trunks, grey-green tufts), and the two flowering street trees of Cali — guayacán amarillo (Handroanthus chrysanthus,
+// bare limbs in solid yellow) and gualanday (Jacaranda caucana, lilac). The blossom is the tree's green here (a
+// flowering species of its own, so a map sets how many are in bloom by its share in the mix).
+// With them the forms the recipe can't grow (vegetation/andes-forms.js): palm, tree fern, guadua, plantain, yarumo.
+const ANDES_SPECIES = {
+  saman: { H: 16, R: 12, fork: .28, trunkR: .7, trunk: '#5a4e42', bark: BARK, flat: true, gnarl: .45, up: -.02, stems: 1,
+    levels: [[6, .25, 1.25, .58], [4, .3, .8, .3], [3, .35, .7, .14]],
+    greens: ['#4f7733', '#58803a', '#47702f'], fall: ['#4f7733', '#58803a'], turn: [0] },
+  guamo: { H: 11, R: 5.5, fork: .3, trunkR: .32, trunk: '#5d554b', bark: BARK, flat: true, gnarl: .35, up: .02,
+    levels: [[5, .3, 1, .45], [4, .3, .7, .25], [3, .35, .6, .12]],
+    greens: ['#2f5a2c', '#376331', '#2a5228'], fall: ['#2f5a2c', '#376331'], turn: [0] },
+  roble: { leaf: 1.1, H: 24, R: 6.5, fork: .4, trunkR: .5, trunk: '#4a423a', bark: BARK, leader: true, gnarl: .3, up: .05,
+    levels: [[7, .3, .95, .36], [4, .3, .7, .22], [3, .35, .6, .11]],
+    greens: ['#2c4f2c', '#33582f', '#284828'], fall: ['#2c4f2c', '#33582f'], turn: [0] },
+  encenillo: { H: 14, R: 5, fork: .35, trunkR: .3, trunk: '#5b4a3e', bark: BARK, gnarl: .55, up: .04, stems: 2,
+    levels: [[5, .35, .9, .42], [4, .35, .7, .24], [3, .35, .6, .12]],
+    greens: ['#3c5e34', '#4a6236', '#5c5e38', '#44663a'], fall: ['#3c5e34', '#5a5636'], turn: [0] },
+  eucalipto: { H: 28, R: 4, fork: .55, trunkR: .38, trunk: '#c9c2b0', bark: WHITE, leader: true, gnarl: .25, up: .1,
+    levels: [[5, .35, .6, .32], [3, .35, .6, .2], [3, .35, .6, .1]],
+    greens: ['#6f8a74', '#7a957d', '#64806a'], fall: ['#6f8a74', '#7a957d'], turn: [0] },
+  guayacan: { H: 13, R: 6, fork: .32, trunkR: .34, trunk: '#5e544a', bark: BARK, gnarl: .5, up: .06,
+    levels: [[5, .35, .95, .45], [4, .3, .7, .24], [3, .35, .6, .12]],
+    greens: ['#e9c22a', '#dcb530', '#6f8a3e', '#e2bc28'], fall: ['#e9c22a', '#f0cc35'], turn: [0] },
+  gualanday: { H: 14, R: 6.5, fork: .32, trunkR: .34, trunk: '#5a5048', bark: BARK, flat: true, gnarl: .45, up: .03,
+    levels: [[5, .35, 1, .46], [4, .3, .7, .24], [3, .35, .6, .12]],
+    greens: ['#6f8a4a', '#9a8cb8', '#64823f', '#a596c2', '#6a8645'], fall: ['#6f8a4a', '#9a8cb8'], turn: [0] },
+};
+
 // [out-west] the red-rock desert's trees (makeUpstateTrees({ desert: true }), Out West 26 Nov 2026): Fremont cottonwood
 // by the washes and in town (a broad, open crown, gold in fall), Utah juniper and two-needle pinyon on the benches —
 // short, gnarled, their foliage in loose clumps over a twisted trunk (no leaf cards: tufts, as the lodgepole's)
@@ -946,13 +979,13 @@ function muteFall(hex) {
   return '#' + _mc.setHSL(h, _hsl.s * (_hsl.h < .16 ? .58 : .8), Math.min(.6, _hsl.l * 1.04 + .02)).getHexString();
 }
 
-export function makeUpstateTrees({ oldGrowth = false, park = false, bushes = false, desert = false, only = null, limbColour = false, shapes = true, summer = false, fallMute = false, shrubTurn = 1 } = {}) {
+export function makeUpstateTrees({ oldGrowth = false, park = false, bushes = false, desert = false, andes = false, only = null, limbColour = false, shapes = true, summer = false, fallMute = false, shrubTurn = 1 } = {}) {
   LIMB_COLOUR = !!limbColour; FALL_MUTE = !!fallMute;
-  try { return makeKit({ oldGrowth, park, bushes, desert, only, shapes, summer, shrubTurn }); } finally { LIMB_COLOUR = false; FALL_MUTE = false; }
+  try { return makeKit({ oldGrowth, park, bushes, desert, andes, only, shapes, summer, shrubTurn }); } finally { LIMB_COLOUR = false; FALL_MUTE = false; }
 }
 
 /** shapes: the main hardwoods in SHAPES forms (false: one each — phones, whose atlas memory is a quarter of a laptop's). */
-function makeKit({ oldGrowth = false, park = false, bushes = false, desert = false, only = null, shapes: manyShapes = true, summer = false, shrubTurn = 1 } = {}) {
+function makeKit({ oldGrowth = false, park = false, bushes = false, desert = false, andes = false, only = null, shapes: manyShapes = true, summer = false, shrubTurn = 1 } = {}) {
   // [plants phase 0, 27 Nov] `only`: the species a map actually plants (its tree mix, its snag). Every species and shrub
   // built is a row of the impostor atlas, whose memory is fixed, so a row nobody sees costs every tree that is seen
   // its sharpness: Out West built 85 rows and drew ~28 (the upstate hardwoods, conifers and understory never appear)
@@ -975,6 +1008,15 @@ function makeKit({ oldGrowth = false, park = false, bushes = false, desert = fal
       if (!want(name)) continue;   // ([osn-v3] a map planting a few of them: Osnabrück's town trees; NYC passes no `only`)
       const k = Object.keys(PARK_SPECIES).indexOf(name);
       species[name] = { h: o.H, r: o.R, variants: o.turn.map((turn, v) => [0, 1, 2].map((lod) => grow(4901 + k * 43 + v * 11, o, lod, turn))), turn: o.turn };
+    }
+    if (andes) {
+      // [km18, 12 Dec] the Valle del Cauca's grown trees and its modelled forms
+      for (const [name, o] of Object.entries(ANDES_SPECIES)) {
+        if (!want(name)) continue;
+        const k = Object.keys(ANDES_SPECIES).indexOf(name);
+        species[name] = { h: o.H, r: o.R, variants: [0, 1].map((v) => [0, 1, 2].map((lod) => grow(5301 + k * 53 + v * 17, varyForm(o, v, 0, k), lod, 0))), turn: [0, 0] };
+      }
+      Object.assign(species, makeAndesForms(want));
     }
     if (desert) {
       for (const [name, o] of Object.entries(DESERT_SPECIES)) {

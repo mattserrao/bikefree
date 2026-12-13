@@ -50,7 +50,7 @@ export class RoadsideDetails {
     this.uniforms = uniforms;
     this.geometries = new Set(); this.materials = new Set(); this.instances = [];
     if (!landscape.city && this.route.scene?.reflectorPosts !== false) this._markers();   // "reflectorPosts": false where the verge kit has the road's own posts
-    this._signs(); this._lookouts(); if (!landscape.city) this._coastalRocks(); this._creeks();
+    this._signs(); this._lookouts(); if (!landscape.city && route.scene?.coastRocks !== false) this._coastalRocks(); this._creeks();   // ([ascenso polish] coastRocks: false — an inland mountain road)
     if (route.scene?.cliffRocks) this._cliffRocks(route.scene.cliffRocks);   // [hh rock]
   }
 
@@ -145,9 +145,12 @@ export class RoadsideDetails {
       // Flat verge and a slightly irregular gravel pad give the viewpoint a usable approach.
       const gravel = document.createElement('canvas'); gravel.width = gravel.height = 128;
       const ctx = gravel.getContext('2d'), rand = randomSequence(Math.floor(lookout.atM));
-      ctx.fillStyle = '#bcb08e'; ctx.fillRect(0, 0, 128, 128);
+      // ([ascenso polish, 12 Dec] style 'concrete': a poured pad, a concrete balustrade, no timber or benches — a Colombian
+      //  mirador, its benches the kit's, placed by the scene)
+      const concrete = lookout.style === 'concrete';
+      ctx.fillStyle = concrete ? '#a9a59c' : '#bcb08e'; ctx.fillRect(0, 0, 128, 128);
       for (let i = 0; i < 2100; i++) {
-        const g = Math.floor(135 + rand() * 70); ctx.fillStyle = `rgb(${g},${g - 5},${g - 20})`;
+        const g = Math.floor((concrete ? 150 : 135) + rand() * (concrete ? 30 : 70)); ctx.fillStyle = concrete ? `rgb(${g},${g - 2},${g - 8})` : `rgb(${g},${g - 5},${g - 20})`;
         ctx.fillRect(rand() * 128, rand() * 128, 1 + rand(), 1 + rand());
       }
       const texture = new THREE.CanvasTexture(gravel); texture.colorSpace = THREE.SRGBColorSpace;
@@ -166,17 +169,17 @@ export class RoadsideDetails {
         pieces.push(new THREE.Matrix4().makeBasis(xA, yA, zA).setPosition(centre));
       }
       // one draw call each for the pad, the posts and the rails (they were a mesh apiece)
-      const gravelMesh = this._instances(pieceGeometry, padMaterial, pieces, 'Coastal overlook gravel', false);
+      const gravelMesh = this._instances(pieceGeometry, padMaterial, pieces, concrete ? 'Mirador pad' : 'Coastal overlook gravel', false);
       gravelMesh.castShadow = false;
-      const wood = this._material('#918568'), posts = [], rails = [];
+      const wood = this._material(concrete ? '#b8b3a8' : '#918568'), posts = [], rails = [];
       for (let d = -length / 2; d <= length / 2; d += 4) {
         const p = position.clone().addScaledVector(forward, d).addScaledVector(right, side * (width / 2 - .3));
         posts.push(new THREE.Matrix4().setPosition(p.x, p.y + .53, p.z));
         if (d + 4 <= length / 2) rails.push(new THREE.Matrix4().makeRotationFromQuaternion(rotation).setPosition(p.clone().addScaledVector(forward, 2).add(new THREE.Vector3(0, .85, 0))));
       }
-      this._instances(new THREE.BoxGeometry(.14, 1.1, .14), wood, posts, 'Overlook timber');
-      if (rails.length) this._instances(new THREE.BoxGeometry(.1, .13, 4.1), wood, rails, 'Overlook rail');
-      if (this.kit.assets.bench) {
+      this._instances(concrete ? new THREE.BoxGeometry(.22, 1.1, .22) : new THREE.BoxGeometry(.14, 1.1, .14), wood, posts, concrete ? 'Mirador balustrade posts' : 'Overlook timber');
+      if (rails.length) this._instances(concrete ? new THREE.BoxGeometry(.2, .16, 4.1) : new THREE.BoxGeometry(.1, .13, 4.1), wood, rails, concrete ? 'Mirador balustrade rail' : 'Overlook rail');
+      if (this.kit.assets.bench && !concrete) {
         const asset = this.kit.assets.bench;
         for (const along of [-7, 7]) {
           const bench = new THREE.Mesh(asset.geometry, asset.material); bench.name = 'Ocean-facing bench';

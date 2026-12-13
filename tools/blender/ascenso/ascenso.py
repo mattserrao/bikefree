@@ -1,0 +1,687 @@
+"""Ascenso (KM 18, Cali) — the route's Blender kit (models/ascenso/kit.json). [ascenso polish, 12 Dec 2026]
+
+Owner, 12 Dec: "Building detail is poor, needs more blender work." Built with kitlib (tools/blender/osnabrueck/kitlib.py:
+Z up, metres, real scale, vertex colours, explicit LODs), placed by the scene ("kits", "place"; js/world/stylized-terrain.js
+and roadside heroFronts):
+
+  as_casa0 … as_casa7   whole barrio houses for the rows that face the road (Terrón Colorado, Vista Hermosa, Patio
+                        Bonito): two or three storeys built a floor at a time — painted render or bare orange hollow
+                        brick between grey columns and slab edges, a tienda's roll-up shutter or a metal door and a barred
+                        window on the ground floor, barred windows above, a cast balcony with an iron rail and washing on
+                        the line, a zinc awning, an outside stair to the upper flat, a flat roof with the black water
+                        tank, the next floor's columns and rebar, a satellite dish; a 2.5 m plinth below the foot for the
+                        slope. Origin: the footprint's centre on the ground; the front faces +Y (the road)
+  as_fx_*               the same facade pieces on their own (shutter, reja, metal door, balcony, awning, stair, tank,
+                        dish), for the gallery and for other places
+  as_iglesia            a barrio church after the Iglesia San Ignacio de Loyola's type (whitewashed front, one bell
+                        tower, a gable of clay tile; the real one's details are not documented in the sources used)
+  as_bomberos           a fire station (two bays with red roll-up doors, the hose tower)
+  as_escuela            a two-storey rural school (open corridors, blue rail, a fence)
+  as_bomba              a fuel station: a canopy on four columns, two pump islands, a shop (invented colours, no brand)
+  as_restaurante        a roadside restaurant at KM 18 (a corredor on posts, a clay-tile roof, plastic tables)
+  as_kiosko             an arepa and chocolate stand (a grill and a counter under a zinc roof)
+  as_frutas             a fruit stand (crates of mangos, lulos, granadillas, bananas)
+  as_mesas              a set of plastic tables and chairs
+  as_moto               a parked motorbike
+  as_banca              a plain concrete bench (the Mirador)
+  as_gruta              a Virgin's grotto at a bend
+  as_cerca              6 m of pasture fence on living posts, barbed wire
+  as_arco               the SALIDA arch (two legs and a beam; the lettering is the race's banner atlas, not here)
+  as_podio              the finish podium (three steps)
+  as_carro              a team car with bikes on its roof rack
+  as_andamio            the TV scaffold tower at the line
+
+    BLENDER_PY=python3 python3 tools/blender/ascenso/ascenso.py
+"""
+import math, os, random, sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'osnabrueck'))
+import kitlib as K
+
+K.reset(1818)
+R = random.Random(1818)
+
+CONC, CONC_D, SLAB = '#b6b1a7', '#9c978d', '#a8a399'
+BRICK, BRICK_D, MORTAR = '#b4643f', '#9c5333', '#c8a688'
+IRON, ZINC, ZINC_D, GLASS, DARK = '#26282b', '#a9adb0', '#8c9093', '#2c3a44', '#1c1e20'
+TANK = '#1e2124'
+WALLS = ['#f1e7d2', '#e9c35a', '#7fb7d6', '#e2836a', '#9fd0b4', '#e9a0b4', '#f4f1ea', '#d8cdb6']
+TRIMS = ['#2f6fa8', '#5a3a2a', '#f4f1ea', '#f2ede2', '#3a5a48', '#f4f1ea', '#c83a32', '#3d6e4a']
+CLOTH = ['#e8473c', '#3c78d8', '#f2c418', '#ffffff', '#5bbf6a', '#e889b8', '#7a52c8']
+
+
+def bx(M, x0, x1, y0, y1, z0, z1, col, skip=()):
+    """An axis-aligned box as faces (counter-clockwise from outside); skip: 'b','t','n','s','e','w' faces left out."""
+    a, b = (x0, x1) if x0 < x1 else (x1, x0)
+    c, d = (y0, y1) if y0 < y1 else (y1, y0)
+    e, f = (z0, z1) if z0 < z1 else (z1, z0)
+    if 'b' not in skip: M.quad((a, c, e), (a, d, e), (b, d, e), (b, c, e), col)
+    if 't' not in skip: M.quad((a, c, f), (b, c, f), (b, d, f), (a, d, f), col)
+    if 's' not in skip: M.quad((a, c, e), (b, c, e), (b, c, f), (a, c, f), col)
+    if 'n' not in skip: M.quad((b, d, e), (a, d, e), (a, d, f), (b, d, f), col)
+    if 'w' not in skip: M.quad((a, d, e), (a, c, e), (a, c, f), (a, d, f), col)
+    if 'e' not in skip: M.quad((b, c, e), (b, d, e), (b, d, f), (b, c, f), col)
+
+
+def cyl(M, x, y, z0, z1, r, col, seg=8):
+    pts = [(x + math.cos(k / seg * 6.2832) * r, y + math.sin(k / seg * 6.2832) * r) for k in range(seg)]
+    for k in range(seg):
+        (ax, ay), (bx_, by) = pts[k], pts[(k + 1) % seg]
+        M.quad((ax, ay, z0), (bx_, by, z0), (bx_, by, z1), (ax, ay, z1), col)
+    M.face([(px, py, z1) for px, py in pts], col)
+    M.face([(px, py, z0) for px, py in reversed(pts)], col)
+
+
+# ---------------------------------------------------------------- facade pieces (on the front wall, y = Y)
+def shutter(M, x, Y, z, w, h, col, lod):
+    """A tienda's roll-up steel shutter: its box at the top, the slats (near), the guides."""
+    bx(M, x - w / 2 - .06, x + w / 2 + .06, Y, Y + .26, z + h, z + h + .32, CONC_D if lod else ZINC_D)
+    bx(M, x - w / 2, x + w / 2, Y, Y + .04, z, z + h, col)
+    if lod == 0:
+        for k in range(int(h / .16)):
+            zz = z + .08 + k * .16
+            bx(M, x - w / 2, x + w / 2, Y + .04, Y + .06, zz, zz + .03, ZINC_D)
+        for sx in (-1, 1): bx(M, x + sx * (w / 2 + .03), x + sx * (w / 2 + .07), Y, Y + .08, z, z + h, IRON)
+
+
+def reja(M, x, Y, z, w, h, lod, frame='#f4f1ea'):
+    """A window behind its iron bars (rejas): the reveal, the glass, the frame, the bars."""
+    bx(M, x - w / 2, x + w / 2, Y - .05, Y + .01, z, z + h, GLASS)
+    if lod >= 2: return
+    bx(M, x - w / 2 - .08, x + w / 2 + .08, Y, Y + .04, z - .08, z, CONC)        # the sill
+    bx(M, x - w / 2 - .05, x + w / 2 + .05, Y, Y + .03, z + h, z + h + .05, frame)
+    if lod == 1:
+        bx(M, x - w / 2, x + w / 2, Y + .02, Y + .05, z, z + h, IRON, skip=('b', 't'))
+        return
+    for sx in (-1, 1): bx(M, x + sx * w / 2 - .025, x + sx * w / 2 + .025, Y, Y + .03, z, z + h, frame)
+    n = max(3, int(w / .14))
+    for k in range(n + 1):
+        xx = x - w / 2 + w * k / n
+        bx(M, xx - .012, xx + .012, Y + .08, Y + .1, z - .02, z + h + .02, IRON)
+    for zz in (z + .02, z + h * .5, z + h - .02): bx(M, x - w / 2 - .03, x + w / 2 + .03, Y + .08, Y + .11, zz - .015, zz + .015, IRON)
+    # a curl on top (the barrio's decorated rejas)
+    for k in range(3): bx(M, x - .25 + k * .25 - .05, x - .25 + k * .25 + .05, Y + .08, Y + .1, z + h - .12, z + h - .08, IRON)
+
+
+def puerta(M, x, Y, z, w, h, col, lod):
+    """A steel street door: panels, a little grille high up."""
+    bx(M, x - w / 2, x + w / 2, Y, Y + .05, z, z + h, col)
+    if lod: return
+    bx(M, x - w / 2 + .1, x + w / 2 - .1, Y + .05, Y + .07, z + .15, z + h * .55, CONC_D)
+    bx(M, x - w / 2 + .15, x + w / 2 - .15, Y + .05, Y + .07, z + h * .65, z + h - .2, IRON)
+    bx(M, x + w / 2 - .18, x + w / 2 - .1, Y + .05, Y + .12, z + 1.0, z + 1.06, '#c9b14a')
+
+
+def balcon(M, x, Y, z, w, d, lod, wall):
+    """A cast balcony: the slab, an iron rail (or a parapet in the wall's colour), washing on a line."""
+    bx(M, x - w / 2, x + w / 2, Y, Y + d, z - .14, z, SLAB)
+    if lod >= 2: return
+    iron = R.random() < .6
+    if iron:
+        bx(M, x - w / 2, x + w / 2, Y + d - .04, Y + d, z + .9, z + .95, IRON)
+        if lod == 0:
+            for k in range(int(w / .12) + 1):
+                xx = x - w / 2 + k * .12
+                bx(M, xx - .01, xx + .01, Y + d - .03, Y + d - .01, z, z + .9, IRON)
+            for sx in (-1, 1):
+                for k in range(int(d / .12) + 1):
+                    yy = Y + k * .12
+                    bx(M, x + sx * w / 2 - .01, x + sx * w / 2 + .01, yy - .01, yy + .01, z, z + .9, IRON)
+        else: bx(M, x - w / 2, x + w / 2, Y + d - .02, Y + d, z, z + .9, IRON, skip=('b', 't'))
+    else:
+        bx(M, x - w / 2, x + w / 2, Y + d - .1, Y + d, z, z + .95, wall)
+        for sx in (-1, 1): bx(M, x + sx * w / 2 - .1 * sx, x + sx * w / 2, Y, Y + d, z, z + .95, wall)
+    if lod == 0 and R.random() < .75:
+        # the washing line across the balcony and what hangs on it
+        bx(M, x - w / 2 + .1, x + w / 2 - .1, Y + d * .55, Y + d * .55 + .01, z + 1.75, z + 1.76, '#dddddd')
+        xx = x - w / 2 + .3
+        while xx < x + w / 2 - .4:
+            cw, ch = .35 + R.random() * .3, .45 + R.random() * .35
+            bx(M, xx, xx + cw, Y + d * .55 - .01, Y + d * .55 + .02, z + 1.75 - ch, z + 1.75, R.choice(CLOTH))
+            xx += cw + .12 + R.random() * .2
+
+
+def tejadillo(M, x, Y, z, w, d, lod):
+    """A zinc awning on two iron brackets, sloping out."""
+    hi, lo = z, z - .35
+    M.quad((x - w / 2, Y, hi), (x + w / 2, Y, hi), (x + w / 2, Y + d, lo), (x - w / 2, Y + d, lo), ZINC)
+    M.quad((x + w / 2, Y, hi - .02), (x - w / 2, Y, hi - .02), (x - w / 2, Y + d, lo - .02), (x + w / 2, Y + d, lo - .02), ZINC_D)
+    if lod == 0:
+        for k in range(int(w / .2)):
+            xx = x - w / 2 + k * .2 + .1
+            M.quad((xx - .02, Y, hi + .015), (xx + .02, Y, hi + .015), (xx + .02, Y + d, lo + .015), (xx - .02, Y + d, lo + .015), ZINC_D)
+        for sx in (-1, 1): bx(M, x + sx * (w / 2 - .1) - .02, x + sx * (w / 2 - .1) + .02, Y, Y + d * .9, lo + .05, lo + .09, IRON)
+
+
+def tanque(M, x, y, z, lod):
+    """The black 1,000-litre tank on a block stand."""
+    bx(M, x - .5, x + .5, y - .5, y + .5, z, z + .45, CONC_D)
+    cyl(M, x, y, z + .45, z + 1.5, .55, TANK, 12 if lod == 0 else 6)
+    if lod == 0: cyl(M, x, y, z + 1.5, z + 1.62, .3, TANK, 8)
+
+
+def antena(M, x, y, z, lod):
+    """A satellite dish on a short pole."""
+    if lod >= 2: return
+    bx(M, x - .02, x + .02, y - .02, y + .02, z, z + .9, IRON)
+    seg = 8 if lod == 0 else 5
+    pts = [(x + math.cos(k / seg * 6.2832) * .32, y + .08, z + .9 + math.sin(k / seg * 6.2832) * .32) for k in range(seg)]
+    M.face(pts[::-1], '#e8e8e4'); M.face(pts, '#d4d4d0')
+
+
+def escalera(M, x0, x1, y, z1, lod, side=1):
+    """An outside concrete stair up the side of the house (along x), with an iron rail."""
+    n = max(6, int(z1 / .19))
+    run = (x1 - x0) / n
+    for k in range(n):
+        xa = x0 + k * run
+        bx(M, xa, xa + run + .02, y, y + .95 * side, 0 if lod else (k + 1) * z1 / n - .2, (k + 1) * z1 / n, CONC if k % 2 else CONC_D)
+    if lod == 0:
+        for k in range(0, n + 1, 2):
+            xa = x0 + k * run
+            bx(M, xa - .015, xa + .015, y + .92 * side, y + .95 * side, k * z1 / n, k * z1 / n + .95, IRON)
+        # the handrail, a rising beam
+        M.merge(beam_mesh((x0, y + .935 * side, .95), (x1, y + .935 * side, z1 + .95), .03, .03, IRON))
+
+
+def beam_mesh(a, b, w, h, col):
+    """A box from a to b as faces (Mesh)."""
+    M = K.Mesh('beam')
+    ax, ay, az = a; bx_, by, bz = b
+    dx, dy, dz = bx_ - ax, by - ay, bz - az
+    L = math.sqrt(dx * dx + dy * dy + dz * dz) or 1
+    ux, uy, uz = dx / L, dy / L, dz / L
+    # a side vector (horizontal, perpendicular), an up vector
+    sx, sy, sz = -uy, ux, 0
+    sl = math.hypot(sx, sy) or 1; sx, sy = sx / sl * w / 2, sy / sl * w / 2
+    vx, vy, vz = uy * sz - uz * sy, uz * sx - ux * sz, ux * sy - uy * sx
+    vl = math.sqrt(vx * vx + vy * vy + vz * vz) or 1; vx, vy, vz = vx / vl * h / 2, vy / vl * h / 2, vz / vl * h / 2
+    c = lambda p, i, j: (p[0] + sx * i + vx * j, p[1] + sy * i + vy * j, p[2] + sz * i + vz * j)
+    A = [c(a, i, j) for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+    B = [c(b, i, j) for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+    for k in range(4):
+        M.quad(A[k], A[(k + 1) % 4], B[(k + 1) % 4], B[k], col)
+    M.face(A[::-1], col); M.face(B, col)
+    return M
+
+
+# ---------------------------------------------------------------- the barrio house
+def casa(v, lod):
+    """House v (0…7) at a level of detail. Origin: the footprint's centre at the foot; the front (+Y) faces the road."""
+    R.seed(4400 + v)
+    M = K.Mesh(f'casa{v}-{lod}')
+    W = [5.6, 6.2, 6.8, 5.8, 7.2, 6.0, 6.6, 5.4][v]
+    D = [9.0, 8.5, 10.0, 8.0, 9.5, 9.0, 10.5, 8.5][v]
+    floors = [2, 3, 2, 1, 3, 2, 3, 2][v]
+    brick = v in (1, 4, 6)                 # bare brick between the columns (a house still being finished)
+    wall = WALLS[v]; trim = TRIMS[v]
+    FH = 2.65
+    X, Y = W / 2, D / 2
+    top = floors * FH
+    # the plinth, down the slope
+    bx(M, -X - .05, X + .05, -Y - .05, Y + .05, -2.5, .1, CONC_D)
+    # the body: walls (left out where the facade pieces cover the front … simpler: the whole box, the pieces proud of it)
+    body = BRICK if brick else wall
+    bx(M, -X, X, -Y, Y, .1, top, body, skip=('b',))
+    if brick and lod <= 1:
+        # the grey frame: corner columns, the slab edge at each floor, the mortar courses (near)
+        for cx in (-X, 0, X):
+            bx(M, cx - .15, cx + .15, Y - .02, Y + .03, .1, top, CONC)
+            bx(M, cx - .15, cx + .15, -Y - .03, -Y + .02, .1, top, CONC)
+        for k in range(1, floors + 1):
+            z = k * FH
+            bx(M, -X - .03, X + .03, -Y - .03, Y + .03, z - .2, z, SLAB)
+        if lod == 0:
+            for k in range(int(top / .2)):
+                z = .1 + k * .2
+                bx(M, -X + .15, X - .15, Y, Y + .006, z, z + .018, MORTAR)
+    elif lod <= 1:
+        # rendered: a darker base course and a cornice band at the top
+        bx(M, -X - .02, X + .02, -Y - .02, Y + .02, .1, .55, trim if trim not in ('#f4f1ea', '#f2ede2') else CONC_D)
+        bx(M, -X - .04, X + .04, -Y - .04, Y + .04, top - .18, top, trim)
+    # the ground floor's front: a tienda (shutter) or a door and a window
+    shop = v in (0, 2, 4, 5)
+    if shop:
+        sw = min(3.0, W - 1.6)
+        shutter(M, -X + .5 + sw / 2, Y, .1, sw, 2.3, ['#3f7fc0', '#c83a32', '#2e8a46', '#a9adb0'][v % 4], lod)
+        puerta(M, X - .75, Y, .1, .95, 2.15, IRON, lod)
+    else:
+        puerta(M, -X + 1.1, Y, .1, 1.0, 2.15, ['#2f6fa8', '#5a3a2a', '#26282b', '#c83a32'][v % 4], lod)
+        reja(M, X - 1.7, Y, .95, 1.4, 1.2, lod, trim)
+    if lod <= 1 and shop: tejadillo(M, -X + .5 + min(3.0, W - 1.6) / 2, Y, 2.75, min(3.0, W - 1.6) + .6, .9, lod)
+    # the upper floors: barred windows, a balcony on the first floor (most houses)
+    for k in range(1, floors):
+        z = k * FH
+        n = 2 if W < 6.5 else 3
+        for i in range(n):
+            xx = -X + W * (i + .5) / n
+            if k == 1 and v % 3 != 2 and i == n - 1: continue   # the balcony's door goes here
+            reja(M, xx, Y, z + .9, 1.1 if n == 3 else 1.3, 1.15, lod, trim)
+        if k == 1 and v % 3 != 2:
+            bxx = X - W / (2 * n)
+            puerta(M, bxx, Y, z, .9, 2.1, GLASS, 1)
+            balcon(M, bxx - .2, Y, z + .02, min(2.6, W / n + 1.0), .95, lod, body)
+    # the side: an outside stair to the upper flat (some), a window
+    if floors >= 2 and v in (1, 3, 5, 7):
+        # the stair runs along the right side wall (x = +X), front to back
+        n = 14
+        for k in range(n if lod == 0 else 4):
+            frac = (k + 1) / (n if lod == 0 else 4)
+            ya = Y - .4 - frac * (D - 2.5)
+            bx(M, X, X + 1.0, ya - (D - 2.5) / (n if lod == 0 else 4) - .02, ya, 0 if lod else frac * FH - .22, frac * FH, CONC if k % 2 else CONC_D)
+        bx(M, X, X + 1.0, -Y + 1.2, -Y + 2.2, FH - .2, FH, SLAB)   # the landing
+        if lod == 0:
+            M.merge(beam_mesh((X + .97, Y - .4, .95), (X + .97, -Y + 2.1, FH + .95), .03, .03, IRON))
+    # the roof: flat (most) with a parapet, the tank, rebar, a dish — or a zinc shed roof
+    if v in (3, 7):
+        # a low zinc roof over a single storey (or the top floor), sloping back, with an eave
+        zf, zb = top + .45, top + .05
+        M.quad((-X - .3, Y + .4, zf), (-X - .3, -Y - .3, zb), (X + .3, -Y - .3, zb), (X + .3, Y + .4, zf), ZINC if lod else ZINC)
+        M.quad((-X - .3, Y + .4, zf - .03), (X + .3, Y + .4, zf - .03), (X + .3, -Y - .3, zb - .03), (-X - .3, -Y - .3, zb - .03), ZINC_D)
+        bx(M, -X, X, Y - .02, Y + .01, top, zf, body)
+        if lod == 0:
+            for k in range(int((W + .6) / .25)):
+                xx = -X - .3 + k * .25 + .12
+                M.quad((xx - .03, Y + .4, zf + .02), (xx - .03, -Y - .3, zb + .02), (xx + .03, -Y - .3, zb + .02), (xx + .03, Y + .4, zf + .02), ZINC_D)
+        tanque(M, X - .9, -Y + 1.4, top, lod)
+    else:
+        bx(M, -X, X, -Y, Y, top, top + .08, SLAB, skip=('b',))
+        if lod <= 1:
+            for sx, sy, ex, ey in ((-X, Y - .12, X, Y), (-X, -Y, X, -Y + .12), (-X, -Y, -X + .12, Y), (X - .12, -Y, X, Y)):
+                bx(M, sx, ex, sy, ey, top, top + .75, body)
+        tanque(M, -X + 1.0, -Y + 1.2, top + .08, lod)
+        if lod <= 1 and v % 2 == 0:
+            # the next floor's columns, the rebar standing out of them
+            for cx in (-X + .15, X - .15):
+                for cy in (-Y + .15, Y - .15):
+                    bx(M, cx - .14, cx + .14, cy - .14, cy + .14, top, top + 1.0, CONC)
+                    if lod == 0:
+                        for rx, ry in ((-.07, -.07), (.07, -.07), (.07, .07), (-.07, .07)):
+                            bx(M, cx + rx - .012, cx + rx + .012, cy + ry - .012, cy + ry + .012, top + 1.0, top + 1.7, '#6a4a3a')
+        if v in (4, 6) and lod <= 1:
+            # the next floor begun: a few courses of bare brick along the front
+            bx(M, -X + .3, X - .3, Y - .26, Y - .12, top + .08, top + .9, BRICK_D)
+        antena(M, X - .8, Y - 1.2, top + .08, lod)
+    # (the back and sides: one window each, near)
+    if lod == 0:
+        for sx in (-1, 1):
+            bx(M, sx * X - .01 * sx, sx * X + .03 * sx, -.5, .5, 1.0, 2.1, GLASS)
+    return M
+
+
+# ---------------------------------------------------------------- landmarks and the race
+def iglesia(lod):
+    M = K.Mesh(f'iglesia-{lod}')
+    W, D, H = 13.0, 30.0, 10.0
+    white, tile, stone = '#f2efe6', '#a85a40', '#b9b2a4'
+    bx(M, -W / 2 - .2, W / 2 + .2, -D / 2 - .2, D / 2 + .2, -2.5, .3, stone)
+    bx(M, -W / 2, W / 2, -D / 2, D / 2, .3, H, white, skip=('b',))
+    # the gable roof (ridge along y), clay tile
+    M.quad((-W / 2 - .5, -D / 2, H), (0, -D / 2, H + 4.2), (0, D / 2, H + 4.2), (-W / 2 - .5, D / 2, H), tile)
+    M.quad((W / 2 + .5, D / 2, H), (0, D / 2, H + 4.2), (0, -D / 2, H + 4.2), (W / 2 + .5, -D / 2, H), tile)
+    # the front (+Y): a pediment wall up to the ridge, the door, a round window, pilasters
+    M.face([(-W / 2, D / 2 + .01, H), (W / 2, D / 2 + .01, H), (0, D / 2 + .01, H + 4.8)], white)
+    bx(M, -1.3, 1.3, D / 2, D / 2 + .08, .3, 4.3, '#5a3a24')            # the door
+    if lod <= 1:
+        bx(M, -1.6, 1.6, D / 2, D / 2 + .25, 4.3, 4.7, white)            # its lintel
+        for x in (-W / 2 + .3, -2.6, 2.6, W / 2 - .3): bx(M, x - .3, x + .3, D / 2, D / 2 + .3, .3, H, '#e4dfd2')
+        bx(M, -1.0, 1.0, D / 2 + .02, D / 2 + .06, 6.4, 8.4, '#3b5f8a')   # the rose window (a square of glass, simply)
+        for k in range(6):
+            yy = -D / 2 + 3 + k * 4.4
+            for sx in (-1, 1): bx(M, sx * W / 2 - .02 * sx, sx * W / 2 + .05 * sx, yy - .6, yy + .6, 3.5, 7.5, '#3b5f8a')
+    # the bell tower at the front left: a square shaft, the belfry's openings, a pyramid roof and the cross
+    tx, ty, s, th = -W / 2 - 1.6, D / 2 - 2.0, 1.8, 19.0
+    bx(M, tx - s, tx + s, ty - s, ty + s, -2.5, th, white, skip=('b',))
+    if lod <= 1:
+        for k, (dx, dy) in enumerate(((0, 1), (0, -1), (1, 0), (-1, 0))):
+            if dy: bx(M, tx - .6, tx + .6, ty + dy * s - .02 * dy, ty + dy * s + .04 * dy, th - 3.6, th - 1.2, DARK)
+            else: bx(M, tx + dx * s - .02 * dx, tx + dx * s + .04 * dx, ty - .6, ty + .6, th - 3.6, th - 1.2, DARK)
+        bx(M, tx - s - .15, tx + s + .15, ty - s - .15, ty + s + .15, th - .3, th, '#e4dfd2')
+    for k in range(4):
+        a0, a1 = k * math.pi / 2 + math.pi / 4, (k + 1) * math.pi / 2 + math.pi / 4
+        r = s * 1.45
+        M.face([(tx + math.cos(a0) * r, ty + math.sin(a0) * r, th), (tx + math.cos(a1) * r, ty + math.sin(a1) * r, th), (tx, ty, th + 4.0)], tile)
+    bx(M, tx - .06, tx + .06, ty - .06, ty + .06, th + 4.0, th + 6.0, IRON)
+    bx(M, tx - .5, tx + .5, ty - .06, ty + .06, th + 5.2, th + 5.35, IRON)
+    # the atrium steps in front
+    if lod <= 1:
+        for k in range(3): bx(M, -4 + k * .3, 4 - k * .3, D / 2 + 3 - k * .9, D / 2 + .3, .1 + k * .15 - .15, .1 + k * .15, stone)
+    return M
+
+
+def bomberos(lod):
+    M = K.Mesh(f'bomberos-{lod}')
+    W, D, H = 14.0, 12.0, 7.4
+    red, white = '#c8282e', '#f2efe6'
+    bx(M, -W / 2 - .1, W / 2 + .1, -D / 2 - .1, D / 2 + .1, -2.5, .2, CONC_D)
+    bx(M, -W / 2, W / 2, -D / 2, D / 2, .2, H, white, skip=('b',))
+    bx(M, -W / 2 - .05, W / 2 + .05, -D / 2 - .05, D / 2 + .05, H - .6, H, red)
+    bx(M, -W / 2 - .05, W / 2 + .05, -D / 2 - .05, D / 2 + .05, H, H + .15, SLAB)
+    for x in (-3.6, 0.0):
+        shutter(M, x, D / 2, .2, 3.0, 3.6, red, lod)
+    bx(M, 2.4, 3.4, D / 2, D / 2 + .05, .2, 2.4, IRON)
+    reja(M, 5.3, D / 2, 1.0, 1.6, 1.2, lod)
+    for k in range(3): reja(M, -4.5 + k * 3.6, D / 2, 4.6, 1.6, 1.2, lod)
+    # the hose tower
+    bx(M, W / 2 - 3.0, W / 2, -D / 2, -D / 2 + 3.0, H, H + 6.0, white, skip=('b',))
+    bx(M, W / 2 - 3.1, W / 2 + .1, -D / 2 - .1, -D / 2 + 3.1, H + 5.8, H + 6.2, red)
+    if lod <= 1: tanque(M, -W / 2 + 1.2, -D / 2 + 1.2, H + .15, lod)
+    return M
+
+
+def escuela(lod):
+    M = K.Mesh(f'escuela-{lod}')
+    W, D, H = 34.0, 9.0, 6.6
+    wall, blue = '#f1e7d2', '#2f6fa8'
+    bx(M, -W / 2 - .2, W / 2 + .2, -D / 2 - .2, D / 2 + 2.2, -2.5, .25, CONC_D)
+    bx(M, -W / 2, W / 2, -D / 2, D / 2, .25, H, wall, skip=('b',))
+    bx(M, -W / 2, W / 2, -D / 2, D / 2, .25, 1.0, '#f2c418')
+    # the open corridors: the upper slab out front on columns, a blue rail
+    bx(M, -W / 2, W / 2, D / 2, D / 2 + 2.0, 3.2, 3.42, SLAB)
+    for k in range(9):
+        x = -W / 2 + .2 + k * (W - .4) / 8
+        bx(M, x - .15, x + .15, D / 2 + 1.75, D / 2 + 2.0, .25, H, CONC)
+    bx(M, -W / 2, W / 2, D / 2 + 1.9, D / 2 + 2.0, 4.2, 4.3, blue)
+    if lod == 0:
+        for k in range(60): x = -W / 2 + .3 + k * (W - .6) / 59; bx(M, x - .015, x + .015, D / 2 + 1.92, D / 2 + 1.98, 3.42, 4.2, blue)
+    # the classrooms' windows
+    for fl in (0, 1):
+        for k in range(8):
+            x = -W / 2 + 2.2 + k * (W - 4.4) / 7
+            reja(M, x, D / 2, 1.2 + fl * 3.2, 2.0, 1.4, lod, blue)
+    # the roof: zinc, low, an eave all round
+    M.quad((-W / 2 - .5, D / 2 + 2.4, H + .1), (-W / 2 - .5, -D / 2 - .5, H + .9), (W / 2 + .5, -D / 2 - .5, H + .9), (W / 2 + .5, D / 2 + 2.4, H + .1), ZINC)
+    M.quad((-W / 2 - .5, D / 2 + 2.4, H + .07), (W / 2 + .5, D / 2 + 2.4, H + .07), (W / 2 + .5, -D / 2 - .5, H + .87), (-W / 2 - .5, -D / 2 - .5, H + .87), ZINC_D)
+    # the fence and gate along the front
+    if lod <= 1:
+        for k in range(18):
+            x = -W / 2 + k * W / 17
+            bx(M, x - .06, x + .06, D / 2 + 6.0, D / 2 + 6.12, 0, 2.0, IRON)
+        bx(M, -W / 2, W / 2, D / 2 + 6.02, D / 2 + 6.1, .1, .5, wall)
+        bx(M, -W / 2, W / 2, D / 2 + 6.04, D / 2 + 6.08, 1.9, 1.96, IRON)
+    return M
+
+
+def bomba(lod):
+    M = K.Mesh(f'bomba-{lod}')
+    green, white, yellow = '#1f7a4a', '#f4f1ea', '#f2c418'
+    # the forecourt slab, the canopy on four columns, two islands with two pumps each
+    bx(M, -9, 9, -7, 9, -1.5, .12, '#9a968d')
+    for x in (-4.5, 4.5):
+        for y in (-1.5, 4.5):
+            bx(M, x - .2, x + .2, y - .2, y + .2, .12, 5.2, white)
+    bx(M, -7, 7, -3.5, 6.5, 5.2, 5.9, white)
+    bx(M, -7.02, 7.02, -3.52, 6.52, 5.4, 5.75, green)
+    if lod <= 1: bx(M, -7.03, 7.03, -3.53, 6.53, 5.25, 5.38, yellow)
+    for x in (-3.0, 3.0):
+        bx(M, x - .6, x + .6, -.5, 3.5, .12, .35, CONC)
+        for y in (.4, 2.6):
+            bx(M, x - .35, x + .35, y - .25, y + .25, .35, 2.1, white)
+            bx(M, x - .36, x + .36, y - .26, y + .26, 1.4, 1.9, green)
+            if lod == 0: bx(M, x - .2, x + .2, y + .26, y + .28, 1.0, 1.3, DARK)
+    # the shop behind
+    bx(M, -6, 6, -7, -3.8, .12, 3.6, white, skip=('b',))
+    bx(M, -6.05, 6.05, -7.05, -3.75, 3.2, 3.6, green)
+    bx(M, -5, 2, -3.8, -3.74, .4, 2.6, GLASS)
+    # the price pylon
+    bx(M, 7.5, 8.3, 7.0, 7.4, .12, 6.5, green)
+    if lod <= 1:
+        for k in range(3): bx(M, 7.55, 8.25, 7.38, 7.42, 3.4 + k * .9, 4.1 + k * .9, DARK)
+        bx(M, 7.55, 8.25, 7.38, 7.44, 5.4, 6.3, yellow)
+    return M
+
+
+def restaurante(lod):
+    M = K.Mesh(f'restaurante-{lod}')
+    W, D, H = 12.0, 9.0, 3.2
+    white, tile, red = '#f6f3ec', '#a85a40', '#a8322c'
+    bx(M, -W / 2 - .2, W / 2 + .2, -D / 2 - .2, D / 2 + 3.2, -2.5, .2, '#9c968a')
+    bx(M, -W / 2, W / 2, -D / 2, D / 2, .2, H, white, skip=('b',))
+    bx(M, -W / 2, W / 2, -D / 2, D / 2, .2, .8, red)
+    # the corredor out front: posts in the trim colour, the hip roof of clay tile over all
+    for k in range(6):
+        x = -W / 2 + .2 + k * (W - .4) / 5
+        bx(M, x - .1, x + .1, D / 2 + 2.8, D / 2 + 3.0, .2, H, red)
+    for (ax, ay), (bx_, by) in (((-W / 2 - 1, D / 2 + 3.6), (W / 2 + 1, D / 2 + 3.6)), ((W / 2 + 1, D / 2 + 3.6), (W / 2 + 1, -D / 2 - 1)),
+                                ((W / 2 + 1, -D / 2 - 1), (-W / 2 - 1, -D / 2 - 1)), ((-W / 2 - 1, -D / 2 - 1), (-W / 2 - 1, D / 2 + 3.6))):
+        M.face([(ax, ay, H - .2), (bx_, by, H - .2), ((bx_ * .35), (by - 1.3) * .3 + 1.3 * .3, H + 2.2), ((ax * .35), (ay - 1.3) * .3 + 1.3 * .3, H + 2.2)], tile)
+    M.face([(-W / 2 * .35 - .35, (D / 2 + 3.6 - 1.3) * .3 + .39, H + 2.2), (W / 2 * .35 + .35, (D / 2 + 3.6 - 1.3) * .3 + .39, H + 2.2),
+            (W / 2 * .35 + .35, (-D / 2 - 1 - 1.3) * .3 + .39, H + 2.2), (-W / 2 * .35 - .35, (-D / 2 - 1 - 1.3) * .3 + .39, H + 2.2)], tile)
+    bx(M, -1.0, 1.0, D / 2, D / 2 + .06, .2, 2.3, '#5a3a24')
+    for x in (-4.0, 3.5): reja(M, x, D / 2, 1.0, 1.8, 1.3, lod, red)
+    # the board over the corredor (the painted name is the building kit's: signs.js; here its plain board)
+    bx(M, -3.0, 3.0, D / 2 + 3.0, D / 2 + 3.1, H - .9, H - .2, '#f2c418')
+    # plastic tables under the corredor
+    if lod <= 1:
+        for k in range(3): mesa(M, -3.8 + k * 3.8, D / 2 + 1.5, lod, '#d8282e' if k % 2 else '#ffffff')
+    # plants in tins along the edge
+    if lod == 0:
+        for k in range(10): cyl(M, -W / 2 + .5 + k * 1.2, D / 2 + 3.3, .2, .6, .2, '#c46a3a', 6); bx(M, -W / 2 + .3 + k * 1.2, -W / 2 + .7 + k * 1.2, D / 2 + 3.1, D / 2 + 3.5, .6, 1.0, '#3f7a3a')
+    return M
+
+
+def mesa(M, x, y, lod, col='#ffffff'):
+    """A plastic table and four chairs."""
+    bx(M, x - .45, x + .45, y - .45, y + .45, .7, .74, col)
+    if lod == 0:
+        for sx in (-1, 1):
+            for sy in (-1, 1): bx(M, x + sx * .38 - .02, x + sx * .38 + .02, y + sy * .38 - .02, y + sy * .38 + .02, 0, .7, col)
+    else: bx(M, x - .05, x + .05, y - .05, y + .05, 0, .7, col)
+    for a in range(4):
+        cx, cy = x + math.cos(a * 1.5708) * .8, y + math.sin(a * 1.5708) * .8
+        bx(M, cx - .22, cx + .22, cy - .22, cy + .22, .42, .46, col)
+        if lod == 0:
+            ox, oy = math.cos(a * 1.5708) * .22, math.sin(a * 1.5708) * .22
+            bx(M, cx + ox - (.22 if oy else .02), cx + ox + (.22 if oy else .02), cy + oy - (.22 if ox else .02), cy + oy + (.22 if ox else .02), .46, .9, col)
+            for sx in (-1, 1):
+                for sy in (-1, 1): bx(M, cx + sx * .18 - .015, cx + sx * .18 + .015, cy + sy * .18 - .015, cy + sy * .18 + .015, 0, .42, col)
+
+
+def mesas(lod):
+    M = K.Mesh(f'mesas-{lod}')
+    for k, (x, y) in enumerate(((0, 0), (2.4, .4), (-2.2, .8))):
+        mesa(M, x, y, lod, '#d8282e' if k == 1 else '#ffffff')
+    # a parasol over the middle one
+    if lod <= 1:
+        bx(M, -.03, .03, -.03, .03, 0, 2.3, '#dddddd')
+        for k in range(8):
+            a0, a1 = k / 8 * 6.2832, (k + 1) / 8 * 6.2832
+            M.face([(0, 0, 2.55), (math.cos(a0) * 1.4, math.sin(a0) * 1.4, 2.15), (math.cos(a1) * 1.4, math.sin(a1) * 1.4, 2.15)], '#f2c418' if k % 2 else '#1f5fae')
+    return M
+
+
+def kiosko(lod):
+    M = K.Mesh(f'kiosko-{lod}')
+    # a counter, the charcoal grill with arepas on it, a zinc roof on four poles
+    bx(M, -1.5, 1.5, -.5, .5, 0, 1.0, '#2e8a46')
+    bx(M, -1.52, 1.52, -.52, .52, 1.0, 1.06, '#f4f1ea')
+    bx(M, -1.2, 0, -.35, .35, 1.06, 1.2, '#3a3c3e')
+    if lod == 0:
+        for k in range(6): cyl(M, -1.05 + (k % 3) * .38, -.15 + (k // 3) * .3, 1.2, 1.24, .12, '#e2c26a', 8)
+        for k in range(3): cyl(M, .4 + k * .3, 0, 1.06, 1.36, .1, '#f2efe6', 8)   # the chocolate jugs
+    for sx in (-1, 1):
+        for sy in (-1, 1): bx(M, sx * 1.6 - .03, sx * 1.6 + .03, sy * .9 - .03, sy * .9 + .03, 0, 2.4, IRON)
+    M.quad((-1.9, 1.2, 2.3), (1.9, 1.2, 2.3), (1.9, -1.2, 2.6), (-1.9, -1.2, 2.6), ZINC)
+    M.quad((1.9, 1.2, 2.28), (-1.9, 1.2, 2.28), (-1.9, -1.2, 2.58), (1.9, -1.2, 2.58), ZINC_D)
+    bx(M, -1.6, 1.6, 1.15, 1.2, 1.9, 2.3, '#f2c418')
+    for k in range(2): bx(M, -1.4 + k * 2.2, -.6 + k * 2.2, 1.0, 1.6, 0, .45, '#d8282e')   # stools
+    return M
+
+
+def frutas(lod):
+    M = K.Mesh(f'frutas-{lod}')
+    wood = '#8a6a48'
+    bx(M, -1.6, 1.6, -.6, .6, 0, .8, wood)
+    # the stepped crates of fruit: mango, lulo, granadilla, banana, papaya
+    cols = ['#f0a430', '#f2b81e', '#e6852a', '#f2d23a', '#7ab43a', '#e86a2a']
+    for row in range(2):
+        for k in range(5):
+            x0 = -1.5 + k * .6
+            bx(M, x0, x0 + .56, -.5 + row * .5, -.05 + row * .5, .8 + row * .2, 1.0 + row * .2, wood)
+            if lod == 0:
+                for j in range(6): M.merge(fruit(x0 + .08 + (j % 3) * .18, -.4 + row * .5 + (j // 3) * .2, 1.06 + row * .2, cols[(k + row) % 6]))
+            else: bx(M, x0 + .03, x0 + .53, -.47 + row * .5, -.08 + row * .5, 1.0 + row * .2, 1.1 + row * .2, cols[(k + row) % 6])
+    # bunches of bananas hanging from the roof bar, the roof of a plastic sheet
+    for sx in (-1, 1): bx(M, sx * 1.6 - .04, sx * 1.6 + .04, .5, .58, 0, 2.3, wood)
+    bx(M, -1.65, 1.65, .5, .58, 2.25, 2.33, wood)
+    if lod <= 1:
+        for k in range(4): bx(M, -1.2 + k * .8, -1.0 + k * .8, .48, .6, 1.6, 2.2, '#e6c83a')
+    M.quad((-1.8, 1.0, 2.4), (1.8, 1.0, 2.4), (1.8, -1.0, 2.15), (-1.8, -1.0, 2.15), '#2a6fd0')
+    M.quad((1.8, 1.0, 2.38), (-1.8, 1.0, 2.38), (-1.8, -1.0, 2.13), (1.8, -1.0, 2.13), '#245fb0')
+    return M
+
+
+def fruit(x, y, z, col):
+    M = K.Mesh('f'); bx(M, x - .07, x + .07, y - .07, y + .07, z - .07, z + .05, col); return M
+
+
+def moto(lod):
+    M = K.Mesh(f'moto-{lod}')
+    body = R.choice(['#c8282e', '#1f5fae', '#26282b'])
+    for y in (-.65, .65):
+        seg = 10 if lod == 0 else 6
+        for k in range(seg):
+            a0, a1 = k / seg * 6.2832, (k + 1) / seg * 6.2832
+            M.quad((-.06, y + math.cos(a0) * .3, .3 + math.sin(a0) * .3), (.06, y + math.cos(a0) * .3, .3 + math.sin(a0) * .3), (.06, y + math.cos(a1) * .3, .3 + math.sin(a1) * .3), (-.06, y + math.cos(a1) * .3, .3 + math.sin(a1) * .3), DARK)
+    bx(M, -.15, .15, -.45, .45, .35, .7, body)
+    bx(M, -.16, .16, -.5, .1, .7, .82, DARK)       # the seat
+    bx(M, -.14, .14, .3, .5, .7, .95, body)          # the tank
+    bx(M, -.4, .4, .62, .66, 1.0, 1.04, IRON)        # the bars
+    bx(M, -.03, .03, .55, .65, .3, 1.0, IRON)        # the fork
+    return M
+
+
+def banca(lod):
+    M = K.Mesh(f'banca-{lod}')
+    for x in (-.8, .8): bx(M, x - .12, x + .12, -.2, .2, 0, .42, CONC_D)
+    bx(M, -1.0, 1.0, -.22, .22, .42, .52, CONC)
+    return M
+
+
+def arco(lod):
+    M = K.Mesh(f'arco-{lod}')
+    # the SALIDA arch over the road: two legs at ±5.4 m, a beam 5.8 m up (the banner face is the race kit's)
+    for x in (-5.6, 5.2):
+        bx(M, x, x + .45, -.4, .4, 0, 6.6, '#f2c418')
+        bx(M, x - .1, x + .55, -.6, .6, 0, .25, '#d8282e')
+    bx(M, -5.6, 5.65, -.4, .4, 5.8, 6.9, '#1f5fae')
+    if lod <= 1:
+        bx(M, -5.4, 5.45, .4, .42, 5.95, 6.75, '#ffffff')
+        for k in range(12): bx(M, -5.3 + k * .9, -5.0 + k * .9, .42, .44, 6.05, 6.65, '#d8282e' if k % 2 else '#f2c418')
+    return M
+
+
+def podio(lod):
+    M = K.Mesh(f'podio-{lod}')
+    for x, h, c in ((0, 1.0, '#f2c418'), (-1.3, .7, '#c0c4c8'), (1.3, .5, '#c88a4a')):
+        bx(M, x - .65, x + .65, -.6, .6, 0, h, c)
+        if lod <= 1: bx(M, x - .2, x + .2, .6, .62, h - .45, h - .1, '#1f2a3a')
+    bx(M, -2.4, 2.4, -1.2, -1.1, 0, 3.0, '#1f5fae')     # the sponsors' backdrop (plain colours)
+    if lod <= 1:
+        for k in range(6): bx(M, -2.2 + k * .8, -1.7 + k * .8, -1.1, -1.08, 1.2, 2.7, '#f2c418' if k % 2 else '#ffffff')
+    return M
+
+
+def carro(lod):
+    M = K.Mesh(f'carro-{lod}')
+    col = R.choice(['#f4f1ea', '#1f5fae', '#d8282e'])
+    bx(M, -.9, .9, -2.2, 2.2, .3, 1.0, col)
+    bx(M, -.85, .85, -1.2, 1.0, 1.0, 1.5, col)
+    bx(M, -.86, .86, -1.1, .9, 1.05, 1.42, GLASS)
+    for sx in (-1, 1):
+        for sy in (-1.4, 1.4): bx(M, sx * .82 - (.12 if sx < 0 else 0), sx * .82 + (.12 if sx > 0 else 0), sy - .33, sy + .33, 0, .62, DARK)
+    # the roof rack and four bikes
+    bx(M, -.8, .8, -1.1, -1.05, 1.5, 1.56, IRON); bx(M, -.8, .8, .85, .9, 1.5, 1.56, IRON)
+    if lod <= 1:
+        for k in range(4):
+            x = -.6 + k * .4
+            for yy in (-.55, .55):
+                seg = 8 if lod == 0 else 5
+                for j in range(seg):
+                    a0, a1 = j / seg * 6.2832, (j + 1) / seg * 6.2832
+                    M.quad((x - .01, yy + math.cos(a0) * .33, 1.9 + math.sin(a0) * .33), (x + .01, yy + math.cos(a0) * .33, 1.9 + math.sin(a0) * .33),
+                           (x + .01, yy + math.cos(a1) * .33, 1.9 + math.sin(a1) * .33), (x - .01, yy + math.cos(a1) * .33, 1.9 + math.sin(a1) * .33), DARK)
+            M.merge(beam_mesh((x, -.55, 1.9), (x, .1, 2.3), .03, .03, ['#d8282e', '#f2c418', '#1f5fae', '#ffffff'][k]))
+            M.merge(beam_mesh((x, .1, 2.3), (x, .55, 1.9), .03, .03, ['#d8282e', '#f2c418', '#1f5fae', '#ffffff'][k]))
+    return M
+
+
+def andamio(lod):
+    M = K.Mesh(f'andamio-{lod}')
+    # a 6 m scaffold tower, a platform, a camera on its tripod
+    for sx in (-1, 1):
+        for sy in (-1, 1): bx(M, sx * 1.2 - .04, sx * 1.2 + .04, sy * 1.2 - .04, sy * 1.2 + .04, 0, 6.2, '#b8bcbe')
+    if lod <= 1:
+        for z in (1.5, 3.0, 4.5):
+            for sy in (-1, 1): bx(M, -1.2, 1.2, sy * 1.2 - .03, sy * 1.2 + .03, z - .03, z + .03, '#b8bcbe')
+            for sx in (-1, 1): bx(M, sx * 1.2 - .03, sx * 1.2 + .03, -1.2, 1.2, z - .03, z + .03, '#b8bcbe')
+    bx(M, -1.35, 1.35, -1.35, 1.35, 6.0, 6.12, '#8a6a48')
+    bx(M, -1.3, 1.3, 1.25, 1.32, 6.12, 7.1, '#b8bcbe')
+    bx(M, -.2, .2, -.4, .2, 7.2, 7.55, DARK); bx(M, -.08, .08, .2, .55, 7.28, 7.46, DARK)
+    for a in range(3): M.merge(beam_mesh((0, -.1, 7.2), (math.cos(a * 2.09) * .5, -.1 + math.sin(a * 2.09) * .5, 6.12), .03, .03, IRON))
+    return M
+
+
+def gruta(lod):
+    """A Virgin's grotto at a bend: a whitewashed niche on a stepped plinth, the blue-and-white figure, plastic flowers."""
+    M = K.Mesh(f'gruta-{lod}')
+    bx(M, -.7, .7, -.5, .5, -.6, .45, '#bdb6a8')
+    bx(M, -.6, .6, -.4, .4, .45, 2.0, '#f1efe8')
+    bx(M, -.42, .42, .38, .42, .7, 1.75, '#5d87b8')
+    M.face([(-.7, .5, 2.0), (.7, .5, 2.0), (0, .5, 2.55)], '#f1efe8')
+    M.quad((-.75, .55, 1.95), (0, .55, 2.6), (0, -.5, 2.6), (-.75, -.5, 1.95), '#9a4a36')
+    M.quad((.75, -.5, 1.95), (0, -.5, 2.6), (0, .55, 2.6), (.75, .55, 1.95), '#9a4a36')
+    if lod <= 1:
+        cyl(M, 0, .2, .75, 1.45, .12, '#f4f2ec', 8 if lod == 0 else 5)
+        bx(M, -.1, .1, .12, .3, 1.15, 1.45, '#6a9ad0')
+        bx(M, -.06, .06, .14, .26, 1.45, 1.58, '#e8cfb2')
+        for k, c in enumerate(('#e0405a', '#f0c040', '#ffffff', '#e0405a')):
+            bx(M, -.5 + k * .3, -.38 + k * .3, .45, .6, .45, .62, c)
+        bx(M, -.03, .03, .4, .44, 2.05, 2.4, IRON); bx(M, -.14, .14, .4, .44, 2.25, 2.29, IRON)
+    return M
+
+
+def cerca(lod):
+    """6 m of pasture fence: three living posts (matarratón, sprouting) and three strands of barbed wire. x along."""
+    M = K.Mesh(f'cerca-{lod}')
+    for k, x in enumerate((-3.0, 0.0, 3.0)):
+        cyl(M, x, 0, -.3, 1.5, .07, '#6a5a48', 6 if lod == 0 else 4)
+        if lod <= 1:
+            for j in range(3 if lod == 0 else 1):
+                bx(M, x - .35 + j * .2, x - .05 + j * .2, -.25 + j * .1, .15 + j * .1, 1.45 + j * .1, 1.85 + j * .12, ['#5a8237', '#4f7a32', '#668a3c'][j])
+    for z in (.45, .85, 1.2):
+        bx(M, -3.0, 3.0, -.006, .006, z - .006, z + .006, '#5b5650')
+    return M
+
+
+# ---------------------------------------------------------------- the facade pieces on their own (gallery)
+def piece(fn, lod):
+    M = K.Mesh('p'); fn(M, lod); return M
+
+
+PIECES = {
+    'as_fx_shutter': lambda M, l: shutter(M, 0, 0, 0, 3.0, 2.3, '#3f7fc0', l),
+    'as_fx_reja': lambda M, l: reja(M, 0, 0, .9, 1.3, 1.2, l),
+    'as_fx_puerta': lambda M, l: puerta(M, 0, 0, 0, 1.0, 2.15, '#2f6fa8', l),
+    'as_fx_balcon': lambda M, l: balcon(M, 0, 0, 2.7, 2.6, .95, l, '#f1e7d2'),
+    'as_fx_tejadillo': lambda M, l: tejadillo(M, 0, 0, 2.75, 3.4, .9, l),
+    'as_fx_escalera': lambda M, l: escalera(M, 0, 4.2, 0, 2.65, l),
+    'as_fx_tanque': lambda M, l: tanque(M, 0, 0, 0, l),
+    'as_fx_antena': lambda M, l: antena(M, 0, 0, 0, l),
+}
+
+
+def main():
+    assets = {}
+    for v in range(8):
+        assets[f'as_casa{v}'] = tuple([casa(v, l).obj()] for l in range(3))
+    for name, fn in (('as_iglesia', iglesia), ('as_bomberos', bomberos), ('as_escuela', escuela), ('as_bomba', bomba), ('as_restaurante', restaurante),
+                     ('as_kiosko', kiosko), ('as_frutas', frutas), ('as_mesas', mesas), ('as_moto', moto), ('as_banca', banca),
+                     ('as_arco', arco), ('as_podio', podio), ('as_carro', carro), ('as_andamio', andamio), ('as_gruta', gruta), ('as_cerca', cerca)):
+        assets[name] = tuple([fn(l).obj()] for l in range(3))
+    for name, fn in PIECES.items():
+        assets[name] = tuple([piece(fn, l).obj()] for l in range(3))
+    K.export_lods('models/ascenso/kit.json', assets, scale=50, note='Ascenso (KM 18, Cali): barrio houses, landmarks, the summit stands and the race furniture — tools/blender/ascenso/ascenso.py')
+
+
+main()
