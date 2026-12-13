@@ -3054,3 +3054,36 @@ Owner: "send the main rider model to Blender to continue to improve it" (Blender
 - [13 Dec, pass 2] The visor taller, its top leaning into the helmet's front edge (owner: "connects to the top of the helmet"); the legs rebuilt from long tapering capsules — a long quad, a small knee, the calf spread down the shin (owner: the quads "a bit too popeye").
 - [13 Dec, pass 3] Two jerseys free from the start (owner, with the logo files: "add the as jerseys. Unlocked by default"): Smurfit WestRock (navy, light-blue trim) and Schoeller (white, red trim), their logos cut from the owner's images to models/logos/*.png and drawn as decals on the back (large) and chest (small) in the rider's shader (the house back print cleared under them); picker swatches show the logo.
 - [13 Dec, pass 4] Smurfit WestRock logo: the mark alone, no wordmark, filling the decal box (owner: "remove text and enlarge logo"); the logo boxes cleared fully to the jersey colour (the old print's soft edges had left a ghost of its letters).
+
+## v0.26.2 — KM18 feel of the real climb (branch `km18-feel-test`, 13 Dec)
+*(user, 13 Dec 2026: "Perform an in depth review of KM18 … How can this be made to be more true to the feel of the real climb?" — review and plan in the Project doc `claude/km18-feel-review-2026-12-13.md`, from Street View at ten spots, public segment figures and the owner's GPX; then: "No max elevation %. When smoothing, do not change the game's road surfaces. Los Pinos: add some back in here. Proceed on a test branch 1-5 all in one go")*
+
+**Decisions** (user, 13 Dec): race day stays as it is (no moving riders or traffic); morning fog thicker at the base, clear as you climb; gradient lightly smoothed with no grade cap; the road's line and surfaces unchanged; pines back at Los Pinos.
+
+**Phase 1 — gradient**
+- [x] Heights from the owner's Strava route (`tools/data/km18/virtual-ascenso-km18.gpx`): each road point takes the nearest recorded height, dips under 200 m filled, a σ 90 m Gaussian, no cap (`build_park_routes.profile_from_gpx`, catalog `routing.ele_gpx` / `ele_opts`; `tools/km18_profile.py` re-profiles in place and prints the check). Only `<ele>` changed: all 1,686 coordinates byte-identical
+- [x] 100 m grades 0–14.6 % (was 0–11.9 % under the 12 % cap), jumps over 4 points 40 → 4, no descent; per km within 0.8 points of the owner's GPX; the km 8.5 ramp the cap was flattening is back (~14.5 %)
+
+**Phase 2 — fog**
+- [x] `weather.fogMinM` (default 450 m: other routes unchanged): KM18's bank thick to ~1,200 m (about km 3), its far edge in to 240 m, still gone by 1,450 m (about km 7). Values checked in the frame (far 240 m at the start, 7.5 km at 4.5 km); weather-tagged stills drop draws on main too, so not seen in a still
+
+**Phase 3 — the road**
+- [x] `road.coPassing` (markings co): double continuous yellow everywhere (Street View: 7 of 8 spots), segmented only 15.0–15.6 km
+- [x] `andenes`: walk 1.2 m (was 1.8), only 0–3.5 km and the summit; `andenes.forecourts`: gravel and earth fronts from the road's edge 3.5–6.6 km, El Saladito, 12 km to the summit; race crowds stand on the verge there
+- [x] Drop side by stretch: none 6.6–8.8 km, low concrete wall 8.8–9.8 and 12–14.5 km, W-beam 9.8–12 and 14.5–16.3 km
+- [x] Cut banks overgrown (vista `rock.cuts` 0.65 → 0.3, `cliff` a mossy olive)
+
+**Phase 4 — the roadside**
+- [x] `buildingKit` style `frontFloors { withinM, max }`: two storeys at most within 22 m of the road in the barrios and El Saladito
+- [x] El Saladito: shop-fronted houses (village archetype, end shops), style `awningColors` (reds)
+- [x] `roadWalls` (`toolbox/roadside/road-walls.js`): a retaining wall along the drawn road with procedural graffiti (invented pieces and tags, no words); La curva de San Ignacio 2,860–3,020 m on the rider's left, behind the walk and the crowd
+- [x] Blender kit: `as_torre_at` (high-tension tower, Vista Hermosa's hill) and `as_llantas` (painted-tyre planters on the verge); the rest of the kit byte-identical
+- [x] Forest to the road's edge (`vegetation.edge` 6.5/10 → 5/7.5 m, density 1.0); weekend restaurant sheds with motos at 13.2, 14.4, 15.5 km
+- [x] Hills greener (meadow, hay, farmland)
+- [x] Pines at Los Pinos only: `vegetation.zones.stands` (forest.js) — the plantation pine back in the pack, a third of the trees within 60 m of the road 13.3–16.2 km
+- [ ] Valley-side houses below road level at Vista Hermosa: not done (the road's bench flattens the ground there; needs a terrain change)
+- [ ] Canopy closing over the road: not done (conflicts with the owner's earlier "no branches in the road" rule)
+
+**Phase 5 — names**
+- [x] Segments re-cut to the riders' own: Iglesia – El Saladito (8.23 km, 6.1 %; public 8.19 km, 6.5 %), Saladito – KM 18 (5.50 km, 5.2 %; 5.46 km, 4.8 %), Los Pinos – KM 18 (3.25 km, 4.2 %; 3.21 km, 4.1 %), Zebra amarilla sprint (0.50 km); KM 18 whole climb kept. Old Terrón Colorado / Los Cerros / La Elvira segments gone (their PBs no longer show)
+- [ ] Kilometre posts: left as they are (the real posts' positions not confirmed)

@@ -198,7 +198,7 @@ S['andenes'] = {'fromM': 0, 'toM': END, 'widthM': 1.2, 'frontM': 30, 'reachM': 1
                'forecourts': [[3500, 6600], [SALADITO - 300, SALADITO + 300], [12000, END - 350]]}
 # [km18 feel, 13 Dec] (Street View, 2.95 km) La curva de San Ignacio: a long concrete retaining wall on the rider's left,
 # painted end to end — invented pieces and tags, no words (roadside/road-walls.js); behind the walk, the crowd in front of it
-S['roadWalls'] = [{'fromM': 2860, 'toM': 3020, 'side': -1, 'offM': 1.5, 'heightM': 2.8, 'graffiti': 0.85, 'seed': 18}]
+S['roadWalls'] = [{'fromM': 2875, 'toM': 3005, 'side': -1, 'offM': 1.5, 'heightM': 2.8, 'graffiti': 0.75, 'seed': 18}]   # (~6.6k triangles: Balanced's 2 M budget at the hairpin)
 # [ascenso polish, 12 Dec] (owner: "Building detail is poor, needs more blender work") the route's Blender kit
 # (tools/blender/ascenso/ascenso.py → models/ascenso/kit.json): the barrio houses that front the road drawn as whole hero
 # houses (roadside/route-place.js heroFronts), the landmarks at their real places, the stands up at KM 18, the race kit

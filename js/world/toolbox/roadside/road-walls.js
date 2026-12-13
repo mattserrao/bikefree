@@ -8,13 +8,13 @@
 //     side      −1 / +1: the road frame's lateral sign (−1 is the rider's left)
 //     offM      the wall's face, metres beyond the road's edge (behind a walk, if there is one)
 //     graffiti  0–1: how much of the face is painted (pieces: bubble letters with an outline and a highlight; tags: thin
-//               strokes) — invented shapes and no words, drawn into vertex colours on a 20 cm grid; 0 = plain concrete
-// Runs of one colour along a row are merged (≤ 1.4 m, so the face still follows the bend). One mesh per wall.
+//               strokes) — invented shapes and no words, drawn into vertex colours on a 25 cm grid; 0 = plain concrete
+// Runs of one colour along a row are merged (≤ 2 m, so the face still follows the bend). One mesh per wall.
 import * as THREE from '../../../../vendor/three.js';
 import { roadFrame } from './details.js';
 import { randomSequence } from '../core/random.js';
 
-const ROAD_HALF = 3.5, CELL = .2, MAX_RUN = 7;
+const ROAD_HALF = 3.5, CELL = .25, MAX_RUN = 8;
 const CONC = [[.62, .61, .58], [.58, .57, .54], [.65, .64, .61], [.55, .55, .52]];
 const FILLS = [[.95, .78, .12], [.18, .55, .85], [.86, .25, .32], [.32, .72, .38], [.93, .45, .62], [.55, .32, .78], [.96, .55, .18], [.2, .75, .78]];
 const INK = [.07, .07, .08], WHITE = [.94, .94, .92];
