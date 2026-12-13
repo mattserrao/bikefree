@@ -703,6 +703,39 @@ def lattice(M, x0, x1, y, z0, z1, lod, col=YEL, bay=1.5):
                 M.merge(beam_mesh((xa, y, z0 + .1), (xb, y, z1 - .1), .04, .04, col))
 
 
+def oquad(M, pts, col, out):
+    """A quad wound so its front faces the hint direction out (counter-clockwise from outside)."""
+    a, b, c = pts[0], pts[1], pts[2]
+    u = [b[i] - a[i] for i in range(3)]; v = [c[i] - a[i] for i in range(3)]
+    n = (u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0])
+    if sum(n[i] * out[i] for i in range(3)) < 0: pts = pts[::-1]
+    M.quad(*pts, col)
+
+
+def bank(M, X0, Z, lod):
+    """The footbridge's raised bank on the road's left (x < 0): retaining wall, grass slope, flat top, back slope."""
+    GR, GR_L, GR_D, FOOT, HW = '#56702f', '#62793a', '#4a6229', -1.5, 3.2   # (kikuyo grass, sun-dulled; the paler top worn)
+    top = Z - .46                                     # the deck's underside sits on the top
+    mid = (1.2 + top) / 2
+    prof = [(-6.4, FOOT), (-6.4, 1.2), ((-6.4 + X0 + .6) / 2 - .3, mid), (X0 + .6, top), (X0 - 4.0, top), (X0 - 11.0, FOOT)]   # (x, z) across, road side first
+    cols = [CONC, GR_D, GR, GR_L, GR_D]
+    for i in range(len(prof) - 1):
+        (xa, za), (xb, zb) = prof[i], prof[i + 1]
+        cx = (prof[0][0] + prof[-1][0]) / 2   # (the front faces away from the bank's middle, at its foot)
+        oquad(M, [(xa, -HW, za), (xb, -HW, zb), (xb, HW, zb), (xa, HW, za)], cols[i], ((xa + xb) / 2 - cx, 0, (za + zb) / 2 - FOOT))
+    # the ends: from the top's edge (y = ±HW) out and down to the foot, wider the higher the bank
+    for sy in (-1, 1):
+        for i in range(len(prof) - 1):
+            (xa, za), (xb, zb) = prof[i], prof[i + 1]
+            ya, yb = sy * (HW + (za - FOOT) * 1.25), sy * (HW + (zb - FOOT) * 1.25)
+            oquad(M, [(xa, sy * HW, za), (xb, sy * HW, zb), (xb, yb, FOOT), (xa, ya, FOOT)], CONC if i == 0 else GR_D, (0, sy, .6) if i else (1, 0, 0))
+    # a worn path along the top to the deck, and a rail on the road side of the top
+    bx(M, X0 - 4.0, X0 + .4, -.6, .6, top, top + .03, '#a4917a')
+    if lod <= 1:
+        for k in range(4): x = X0 + .4 - k * 1.4; bx(M, x - .04, x + .04, -HW + .2, -HW + .28, top, top + 1.05, YEL)
+        M.merge(beam_mesh((X0 + .4, -HW + .24, top + 1.0), (X0 - 3.8, -HW + .24, top + 1.0), .05, .05, YEL))
+
+
 def puente(lod):
     """The KM 18 footbridge. Origin: the road's centre line on the ground; x across the road (+x the uphill rider's right),
     y along it (+y up the road). One truss span of 17 m, the deck 5.1 m over the road, lattice sides 1.3 m; on the right a
@@ -720,6 +753,10 @@ def puente(lod):
         bx(M, -8.5, -5.0, -W / 2 - .1, -W / 2 - .09, Z + .3, Z + 1.0, '#d86aa8')
     # the left end: a pier into the bank
     bx(M, X0 - .4, X0 + .4, -.6, .6, 0, Z - .45, CONC)
+    # [km18 open items, 13 Dec] (owner: "raise a bank under it") the raised bank the deck lands on: a low concrete retaining
+    # wall at the back of the left sidewalk, a grassy slope up to a flat top level with the deck, a path on it, then the
+    # slope down behind; its foot runs 1.5 m under the ground so it sits on any terrain
+    bank(M, X0, Z, lod)
     # the stair tower on the right: four columns, two flights round a landing, the same lattice railings
     T0, T1 = X1, X1 + 3.2
     for x in (T0, T1):
@@ -829,6 +866,97 @@ def mulata(lod):
     return M
 
 
+def balaustrada(lod):
+    """[km18 open items, 13 Dec] (owner's photo from the top) a summit restaurant's terrace edge: a rough stone and render
+    retaining wall, a white balustrade of turned balusters on it under a yellow cap, a ball finial on the end post. 9 m
+    along x, the terrace (+y) behind it, its top 2.3 m over its foot; the foot runs 1 m under the ground."""
+    M = K.Mesh(f'balaustrada-{lod}')
+    L, WH, CAP = 9.0, 1.3, '#e3b23c'
+    bx(M, -L / 2, L / 2, -.25, .25, -1.0, WH, '#8f877a')                     # the wall (weathered render over stone)
+    if lod <= 1:
+        for k in range(5): x = -L / 2 + .6 + k * 1.9; bx(M, x, x + .7, -.26, -.25, .1 + (k % 2) * .35, .45 + (k % 2) * .35, '#a58c74')   # bare stone patches
+    bx(M, -L / 2, L / 2, -.2, .2, WH, WH + .12, '#f2f0ea')                   # the plinth
+    n = 30 if lod == 0 else 12 if lod == 1 else 0
+    for k in range(n):
+        x = -L / 2 + .35 + k * (L - .7) / max(1, n - 1)
+        if lod == 0:
+            bx(M, x - .05, x + .05, -.05, .05, WH + .12, WH + .3, '#f2f0ea'); bx(M, x - .08, x + .08, -.08, .08, WH + .3, WH + .62, '#f4f2ec'); bx(M, x - .05, x + .05, -.05, .05, WH + .62, WH + .86, '#f2f0ea')
+        else: bx(M, x - .07, x + .07, -.07, .07, WH + .12, WH + .86, '#f2f0ea')
+    if lod == 2: bx(M, -L / 2, L / 2, -.06, .06, WH + .12, WH + .86, '#e9e6de')
+    bx(M, -L / 2, L / 2, -.22, .22, WH + .86, WH + 1.0, CAP)                 # the yellow cap
+    bx(M, -L / 2 - .25, -L / 2 + .25, -.25, .25, WH + .12, WH + 1.05, '#f2f0ea')   # the end post
+    cyl(M, -L / 2, 0, WH + 1.05, WH + 1.35, .2, CAP, 8 if lod == 0 else 5)        # its ball (an eight-sided drum at this size)
+    return M
+
+
+def balusters(M, a, b, lod, Z0, axis='x', at=0.0):
+    """A white balustrade from a to b along x (axis 'x', at y = at) or along y (axis 'y', at x = at): plinth, turned balusters,
+    the yellow cap; its foot at Z0, 1 m tall."""
+    def B(u0, u1, v0, v1, z0, z1, col):
+        if axis == 'x': bx(M, u0, u1, at + v0, at + v1, z0, z1, col)
+        else: bx(M, at + v0, at + v1, u0, u1, z0, z1, col)
+    W, CAP = '#f2f0ea', '#e3b23c'
+    B(a, b, -.18, .18, Z0, Z0 + .12, W)
+    n = max(2, int(abs(b - a) / .3)) if lod == 0 else max(2, int(abs(b - a) / .75)) if lod == 1 else 0
+    for k in range(n):
+        u = a + .15 + k * (b - a - .3) / max(1, n - 1)
+        if lod == 0:
+            B(u - .05, u + .05, -.05, .05, Z0 + .12, Z0 + .3, W); B(u - .08, u + .08, -.08, .08, Z0 + .3, Z0 + .62, '#f4f2ec'); B(u - .05, u + .05, -.05, .05, Z0 + .62, Z0 + .86, W)
+        else: B(u - .07, u + .07, -.07, .07, Z0 + .12, Z0 + .86, W)
+    if lod == 2: B(a, b, -.06, .06, Z0 + .12, Z0 + .86, '#e9e6de')
+    B(a, b, -.2, .2, Z0 + .86, Z0 + 1.0, CAP)
+
+
+def mirador(lod):
+    """[km18 open items, 13 Dec] (owner's photo from the top: the view over a restaurant terrace's yellow-capped balustrade)
+    a summit restaurant's mirador hung out over the slope: a concrete slab on tall columns, a tiled floor, the white
+    balustrade round its open sides. 8 m along x, 6 m deep; the floor at z 0 (placed at the road's height + 2.4 m), the
+    columns 16 m down into whatever ground is there; the land side (+y) open, the view over the −y edge."""
+    M = K.Mesh(f'mirador-{lod}')
+    X, Y = 4.0, 3.0
+    bx(M, -X, X, -Y, Y, -.32, 0, '#bdb6aa')                                 # the slab
+    bx(M, -X + .05, X - .05, -Y + .05, Y - .05, 0, .02, '#b4644a')          # terracotta tiles
+    if lod == 0:
+        for k in range(1, 8): bx(M, -X + k, -X + k + .02, -Y + .05, Y - .05, .02, .025, '#9c5842')   # tile joints
+    for x in (-X + .3, 0, X - .3):
+        for y in (-Y + .3, Y - .3): bx(M, x - .2, x + .2, y - .2, y + .2, -16, -.32, '#a9a296')   # the columns
+    if lod <= 1:
+        bx(M, -X + .3, X - .3, -Y + .2, -Y + .4, -4.5, -4.2, '#a9a296'); bx(M, -X + .3, X - .3, Y - .4, Y - .2, -4.5, -4.2, '#a9a296')   # a tie beam
+    balusters(M, -X, X, lod, .02, 'x', -Y + .2)                            # the view edge
+    balusters(M, -Y + .2, Y - .6, lod, .02, 'y', -X + .2); balusters(M, -Y + .2, Y - .6, lod, .02, 'y', X - .2)
+    for x in (-X + .2, X - .2): cyl(M, x, -Y + .2, 1.0, 1.3, .18, '#e3b23c', 8 if lod == 0 else 5)   # ball finials on the corners
+    if lod <= 1:   # a plastic table and two chairs, and a potted plant
+        bx(M, 1.6, 2.4, .6, 1.4, .72, .76, '#f4f4f0'); bx(M, 1.96, 2.04, .96, 1.04, .02, .72, '#f4f4f0')
+        for cx in (1.1, 2.9): bx(M, cx - .22, cx + .22, .8, 1.2, .42, .46, '#f4f4f0'); bx(M, cx - .22, cx + .22, (1.24 if cx > 2 else .76) - .02, (1.24 if cx > 2 else .76) + .02, .46, .9, '#f4f4f0')
+        cyl(M, -3.2, 2.2, .02, .5, .3, '#a45a3a', 6); bx(M, -3.5, -2.9, 1.9, 2.5, .5, 1.3, '#3f6a2e')
+    return M
+
+
+def torre(lod):
+    """[km18 open items, 13 Dec] (owner's photo) a telecom mast on a far hill: a tapering lattice in red and white bands,
+    32 m, two dishes and a panel ring near the top; drawn solid past lod 0 so it still reads half a kilometre off."""
+    M = K.Mesh(f'torre-{lod}')
+    H, B, T = 32.0, 1.6, .5
+    bands = 8
+    for k in range(bands):
+        z0, z1 = H * k / bands, H * (k + 1) / bands
+        w0, w1 = B + (T - B) * k / bands, B + (T - B) * (k + 1) / bands
+        col = '#d23a2c' if k % 2 == 0 else '#f2f0ea'
+        if lod == 0:
+            for sx in (-1, 1):
+                for sy in (-1, 1): M.merge(beam_mesh((sx * w0 / 2, sy * w0 / 2, z0), (sx * w1 / 2, sy * w1 / 2, z1), .09, .09, col))
+            for sx, sy, tx, ty in ((-1, -1, 1, -1), (1, -1, 1, 1), (1, 1, -1, 1), (-1, 1, -1, -1)):
+                M.merge(beam_mesh((sx * w0 / 2, sy * w0 / 2, z0), (tx * w1 / 2, ty * w1 / 2, z1), .05, .05, col))
+        else:
+            w = (w0 + w1) / 2 * .75; bx(M, -w / 2, w / 2, -w / 2, w / 2, z0, z1, col)
+    bx(M, -.08, .08, -.08, .08, H, H + 3.0, '#d23a2c')                      # the top mast
+    for a in (0, 2.1):
+        cyl(M, math.cos(a) * .5, math.sin(a) * .5, H - 4.5, H - 3.6, .45, '#e8e8e4', 8 if lod == 0 else 5)   # the dishes (as drums)
+    bx(M, -.45, .45, -.45, .45, H - 1.8, H - .6, '#d8d8d4')                 # the panel ring
+    bx(M, -2.2, 2.2, -1.6, 1.6, 0, 2.6, '#cfc8ba')                          # the equipment hut at its foot
+    return M
+
+
 # ---------------------------------------------------------------- the facade pieces on their own (gallery)
 def piece(fn, lod):
     M = K.Mesh('p'); fn(M, lod); return M
@@ -853,7 +981,7 @@ def main():
     for name, fn in (('as_iglesia', iglesia), ('as_bomberos', bomberos), ('as_escuela', escuela), ('as_bomba', bomba), ('as_restaurante', restaurante),
                      ('as_kiosko', kiosko), ('as_frutas', frutas), ('as_mesas', mesas), ('as_moto', moto), ('as_banca', banca),
                      ('as_arco', arco), ('as_podio', podio), ('as_carro', carro), ('as_andamio', andamio), ('as_gruta', gruta), ('as_cerca', cerca),
-                     ('as_puente', puente), ('as_valla', valla), ('as_galpon', galpon), ('as_toldo', toldo), ('as_auto', auto), ('as_resalto', resalto), ('as_mulata', mulata)):
+                     ('as_puente', puente), ('as_valla', valla), ('as_galpon', galpon), ('as_toldo', toldo), ('as_auto', auto), ('as_resalto', resalto), ('as_mulata', mulata), ('as_balaustrada', balaustrada), ('as_mirador', mirador), ('as_torre', torre)):
         assets[name] = tuple([fn(l).obj()] for l in range(3))
     for name, fn in PIECES.items():
         assets[name] = tuple([piece(fn, l).obj()] for l in range(3))

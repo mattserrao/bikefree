@@ -226,6 +226,12 @@ S['place'] = [
     {'asset': 'as_carro', 'atM': FINISH - 38, 'side': 'right', 'lateralM': 5.8, 'facing': 'along', 'clearM': 4},
     # the start: María Mulata (1997, black steel, 5 m) on the Portada al Mar roundabout behind the start line (the city's
     # survey point 76001014 on the roundabout, the monument 10 m off it)
+    # [km18 open items, 13 Dec] (owner's photo from the top) a restaurant terrace's balustrade in the view's foreground,
+    # 54 m out at the view's bearing (just past the camera's glide) (117° left of the heading); the terrace on the camera's side
+    {'asset': 'as_mirador', 'atM': END, 'alongM': -27.7, 'side': 'left', 'lateralM': 62.4, 'facing': 'along', 'rot': -63, 'roadYM': 2.4},   # (alongM: in the end's own frame: the road bends before it)
+    # two red-and-white telecom masts on the slope across, half a kilometre out in the view
+    {'asset': 'as_torre', 'atM': END, 'alongM': -250, 'side': 'left', 'lateralM': 490, 'facing': 'along'},
+    {'asset': 'as_torre', 'atM': END, 'alongM': -400, 'side': 'left', 'lateralM': 575, 'facing': 'along', 'rot': 30},
     {'asset': 'as_mulata', 'lat': 3.453760, 'lon': -76.549976, 'rot': 70},
     # Virgins' grottoes at the bends (the barrios' and the veredas')
     {'asset': 'as_gruta', 'atM': HAIRPIN + 40, 'side': 'left', 'lateralM': 6.2, 'clearM': 2},
@@ -257,7 +263,21 @@ S['farCity'] = {   # [ascenso polish, 12 Dec] owner: build the far view of Cali 
 }
 S['finishView'] = {   # [km18 realism, 13 Dec] the roll-out past the line: across to the left, turned toward the view, stopped at the
     # barriers under the footbridge; the camera swings to the most open bearing on the left (world.js _finishView)
-    'coastM': 50, 'lane': -0.28, 'turnDeg': 70, 'side': 'left', 'swingS': 3.5, 'liftM': 2.4, 'summaryDelayS': 6.5}
+    'coastM': 50, 'lane': -0.28, 'turnDeg': 70, 'side': 'left', 'swingS': 3.5, 'liftM': 2.2, 'summaryDelayS': 6.5,
+    # [km18 open items, 13 Dec] the summit is a shelf: the drop only shows from its lip, ~80 m out — the camera glides 60 m
+    # out past the rider toward the view onto a restaurant's mirador (eye 1.6 m over its floor), looking 6° down
+    'pushM': 63.3, 'pitchDeg': -6,
+    # [km18 open items, 13 Dec] (owner: keep the turn left, toward the coast side) the camera settles 117° off the heading,
+    # behind the bridge's bank, where the ground falls 100–200 m within 600 m; what would stand in that view is cleared
+    'viewDeg': 117, 'clear': {'fromDeg': 92, 'toDeg': 142, 'rM': 320, 'dipDeg': 4,
+              # (owner: "I'd like to be able to see the valley below"; photo: pasture falling away, clumps and hedges) the
+              # slope below open pasture out to 750 m, one cell in seven left to its trees
+              'pastureM': 750, 'keep': 0.14,
+              # (round the camera's glide out to the mirador, nothing built in its frame within 95 m)
+              'buildM': 95, 'nearDeg': [70, 165]}}
+# [km18 open items, 13 Dec] the cordillera across the valley (owner's photo: the blue ridge 10–30 km off): AWS Terrain Tiles
+# out to 45 km (tools/far_terrain_route.py km18), sunk under the scene's own ground inside 8 km
+S['farLand'] = {'file': 'routes/scenes/km18-far.json', 'nearM': 8000, 'holeM': 5000, 'visibilityM': 120000}
 S['roadStub'] = {'lengthM': 90}   # [km18 realism] the road on past the footbridge toward Dagua
 S['coastRocks'] = False   # [ascenso polish] no shoreline rocks: Cali is 100 km from the sea
 
@@ -293,6 +313,18 @@ S['raceDay'] = {
         {'fromM': FINISH - 400, 'toM': END, 'perM': 1.1, 'rows': 3, 'flags': 0.12, 'orange': 0.2, 'cheer': 0.9, 'name': 'La meta, KM 18'},
     ],
     'noCrowd': [],
+    # [km18 open items, 13 Dec] (owner: "fans on the deck and stairs") along the footbridge's near rail either side of the
+    # banner, a few at the far rail, on both stair flights and the top landing, two on the bank; [lat, along, up] in m from
+    # the bridge's foot (puente(): deck 5.1 m, rails at ±1 m, the stair tower at lat 7.5–10.7)
+    'perches': [
+        {'atM': BRIDGE, 'line': [[-8.8, -0.55, 5.14], [-3.0, -0.55, 5.14]], 'n': 5},
+        {'atM': BRIDGE, 'line': [[2.2, -0.55, 5.14], [6.8, -0.55, 5.14]], 'n': 4},
+        {'atM': BRIDGE, 'line': [[-6.0, 0.45, 5.14], [4.0, 0.45, 5.14]], 'n': 3},
+        {'atM': BRIDGE, 'line': [[8.3, 1.0, 0.6], [8.3, -1.0, 2.0]], 'n': 2, 'face': 'road'},
+        {'atM': BRIDGE, 'line': [[9.85, -1.0, 3.1], [9.85, 1.0, 4.5]], 'n': 2, 'face': 'road'},
+        {'atM': BRIDGE, 'line': [[8.2, -1.2, 5.1], [10.2, -1.2, 5.1]], 'n': 2},
+        {'atM': BRIDGE, 'line': [[-12.6, -1.6, 4.68], [-10.6, -1.6, 4.68]], 'n': 2},
+    ],
     'barriers': [{'fromM': 0, 'toM': 420}, {'fromM': FINISH - 900, 'toM': END}],
     # [ascenso polish] the gran premio de montaña's banner just before the line; the SALIDA gantry at the start
     'kom': [{'atM': FINISH - 150, 'title': 'Gran Premio de Montaña'}], 'startM': 30,

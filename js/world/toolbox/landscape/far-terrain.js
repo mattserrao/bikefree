@@ -64,7 +64,7 @@ ${HASH_GLSL}
 
 export class FarTerrain {
   /** data: <id>-far.json; proj: the map's projection (toLocal); opts.desert: the red-rock palette. */
-  constructor(data, proj, { desert = false, nearM = 4000, farPlane = 8600, visibilityM = 55000 } = {}) {
+  constructor(data, proj, { desert = false, nearM = 4000, farPlane = 8600, visibilityM = 55000, holeM = null, compress = true } = {}) {
     const n = data.n, cell = data.cellM, [clat, clon] = data.center;
     const raw = Uint8Array.from(atob(data.h), (ch) => ch.charCodeAt(0));
     const H = new Int16Array(raw.buffer);
@@ -95,7 +95,7 @@ export class FarTerrain {
     const nr = g.attributes.normal; let up = 0; for (let k = 0; k < nr.count; k += 97) up += nr.getY(k);
     if (up < 0) { for (let k = 0; k < nr.count; k++) nr.setXYZ(k, -nr.getX(k), -nr.getY(k), -nr.getZ(k)); }
     this.uniforms = {
-      uCam: { value: new THREE.Vector3() }, uNear: { value: nearM }, uK: { value: (farPlane - nearM) / Math.max(1, maxR * 1.5 - nearM) }, uSinkM: { value: 80 },
+      uCam: { value: new THREE.Vector3() }, uNear: { value: nearM }, uK: { value: compress ? (farPlane - nearM) / Math.max(1, maxR * 1.5 - nearM) : 1 }, uSinkM: { value: 80 },
       uSunDir: { value: new THREE.Vector3(0, 1, 0) }, uSunCol: { value: new THREE.Color(1, 1, 1) }, uAmb: { value: new THREE.Color(.3, .32, .36) },
       uHaze: { value: new THREE.Color(.6, .6, .65) }, uHazeFar: { value: new THREE.Color(.45, .55, .72) }, uVis: { value: visibilityM }, uDesert: { value: desert ? 1 : 0 },
       uSnow: { value: new THREE.Vector2(...(data.snow || [0, 0])) },   // ([cdb polish 2] the snow line and where it's full, m)
@@ -110,7 +110,7 @@ export class FarTerrain {
     // land too before the ground covered it — the frame audit's overdraw up a layer), and with a hole round the camera
     // (below): the cells wholly under the streamed ground aren't drawn at all
     this.mesh.renderOrder = 5;
-    this.full = idx; this.pos = pos; this.holeM = Math.min(nearM - 1000, 2000); this._holeAt = null;   // (the hole inside the streamed tiles: NEAR_M 2400 m)
+    this.full = idx; this.pos = pos; this.holeM = holeM ?? Math.min(nearM - 1000, 2000);   // ([km18 open items] compress: false — a route scene's camera reaches 150 km: no pull-in) this._holeAt = null;   // (the hole inside the streamed tiles: NEAR_M 2400 m)
     g.index.setUsage(THREE.DynamicDrawUsage);
   }
 

@@ -3014,3 +3014,12 @@ User: "Merge the open PR first, then work on a new test branch. List the action 
 - [ ] Epiphytes on trunks: bromeliads on the ground and banks only (the tree engine has no trunk decorations)
 - Late tweak: five of eight barrio house variants are bare brick between columns; wall paint softened; red removed from road graffiti inks (it smeared into blobs).
 - Checks: Balanced 150–258 calls, 1.10–1.81 M tris; phone (low) renderer peak 705 MB; qc_course strict OK; qc:trees 0 overhangs.
+
+## v0.25.4 — KM18 open items (branch `km18-open`, 13 Dec)
+Owner answers: keep the finish turn left (coast side); fans on the deck and stairs; raise a bank under the bridge's left end; no epiphytes on trunks. Then, from the owner's photo from the top: "I'd like to be able to see the valley below" — pasture window, mist cleared once stopped, camera at the edge, far ridge, balustrade, telecom masts.
+- Bridge: raised grassy bank with a low retaining wall under the left end (puente(): bank()); 20 fans on the deck, both stair flights, the top landing and the bank (raceDay.perches, race-day.js).
+- Finish view: finishView.viewDeg 117 (fixed), finishView.clear (cone 92–142°: buildings over a 4° sight line, every building within 95 m of the camera's frame, pasture to 750 m with one cell in seven left to its trees); the camera glides 60 m out to the slope's lip (pushM) at 1.6 m over a restaurant mirador's floor, 6° down (pitchDeg); mist, valley haze and the post's air thin as the view comes up.
+- Far land: tools/far_terrain_route.py → routes/scenes/km18-far.json (45 km, 400 m cells, AWS Terrain Tiles), scene.farLand (world.js, FarTerrain with compress off).
+- Models: as_mirador (stilted terrace, white balustrade, yellow cap), as_balaustrada, as_torre (red/white mast); route-place roadYM (a deck at the road's height).
+- Checks: finish 78 calls / 0.84 M tris (Balanced); phone low tier renderer peak 828 MB; qc_course strict OK; targeted tests pass.
+- Open: the camera glides through the rider early in the swing; the near slope is in morning shadow.
