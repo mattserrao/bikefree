@@ -2907,3 +2907,22 @@ User: "Merge the open PR first, then work on a new test branch. List the action 
 - [x] Tests: `test/mesh-compact.test.mjs` (compacted = one-go geometry, global counts, consume, keepOutOf guard)
 - [ ] Try it on the phone (owner): which phone and browser, and whether Côte des Brumes and a legacy map load
 - [ ] Still heavier than the legacy maps (~1.2 GB vs ~0.7 GB peak): further steps if the phone still fails — build Low's far landmarks after the start or near the rider only, and fewer landmark vertices on Low (the map is over Low's 1 M triangle budget: ~1.8 M at the start)
+
+## KM 18 (`km18-test`)
+
+**Goal:** a new route from the `mountain` preset (Mountain pass) with the toolbox standard look (gentle cartoon, baked midday light).
+
+**Decisions:**
+- Real road: _which road, which direction, one way or out and back_
+- Art level, weather, traffic, life: _from the preset unless decided otherwise_
+
+**Passes** (claude/new_route.md):
+- [ ] 2 Road: GPX within 30 m of the chosen road, course QC clean (`python3 tools/build_park_routes.py km18`, `npm run routes:build`, `npm run qc -- km18`)
+- [ ] 2b Wireframe ride (optional)
+- [ ] 3 Baseline review in docs/km18/REVIEW.md
+- [ ] 4 Terrain and water (python3 tools/build_terrain_grid.py km18)
+- [ ] 5 Vegetation (regional pack: northern-rockies)
+- [ ] 6 Atmosphere (fog layers, vista kit)
+- [ ] 7 Towns and landmarks (placed by distance once the road is final)
+- [ ] 8 Life and polish
+- [ ] 9 Check and ship: `npm run lint:scenes`, `npm test`, `qc --strict`, snapshots, ride on the M4 Air

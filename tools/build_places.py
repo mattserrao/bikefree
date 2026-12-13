@@ -19,8 +19,10 @@ Writes  routes/scenes/<id>-places.bin.gz ("bikefree-places-1", the BFTG containe
   power       power lines within `powerM` of the road: { kind, pts }, read by structures/cables.js (poles and wires)
   dams        dams within 1.5 km of the road: { name, pts }, read by structures/dam.js
 
-Settings ("places" in the scene): buildingsM (400), liftsM (3000), powerM (300), landcoverCellM (20).
-Data © OpenStreetMap contributors (ODbL).
+Settings ("places" in the scene): buildingsM (400), liftsM (3000), powerM (300), landcoverCellM (20),
+  footprints (["osm"]; add "ms" for the Microsoft footprints of tools/fetch_open_landdata.py where OSM is thin),
+  landcover ("osm"; "worldcover" fills the cells OSM leaves unknown from ESA WorldCover).
+Data © OpenStreetMap contributors (ODbL); Microsoft Global ML Building Footprints (ODbL); ESA WorldCover 2021 (CC BY 4.0).
 """
 import base64, gzip, json, math, os, re, struct, sys
 import numpy as np
@@ -165,6 +167,24 @@ def main():
         x, y = to_px(la, lo)
         md.ellipse([x - r, y - r, x + r, y + r], fill=1)
     lc = np.where(np.asarray(mask) > 0, lc, 0).astype(np.uint8)
+    open_dir = os.path.join(ROOT, 'tools', '.cache', f'open-{rid}')
+    sources = ['tools/.cache/osm-<id>/features.json (tools/fetch_osm_corridor.py)']
+    if cfg.get('landcover') == 'worldcover':
+        # [km18, 12 Dec] ESA WorldCover where OSM says nothing: 10 tree → broadleaf, 20 shrub → scrub, 30 grass → pasture,
+        # 40 crops → farmland, 50 built → built-up, 60 bare → rock, 80 water, 90 wetland → meadow, 95 mangrove → broadleaf
+        wcm = json.load(open(os.path.join(open_dir, 'worldcover.json')))
+        wc = np.asarray(Image.open(os.path.join(open_dir, 'worldcover.png')))
+        lut = np.zeros(256, np.uint8)
+        for k, v in {10: 1, 20: 6, 30: 13, 40: 5, 50: 10, 60: 7, 70: 9, 80: 11, 90: 4, 95: 1, 100: 4}.items(): lut[k] = v
+        ys, xs = np.mgrid[0:ny, 0:nx]
+        la = north - (ys + .5) * cell / mlat; lo = west + (xs + .5) * cell / mlon
+        wx = ((lo - wcm['west']) / wcm['dx']).astype(int).clip(0, wcm['nx'] - 1)
+        wy = ((la - wcm['north']) / wcm['dy']).astype(int).clip(0, wcm['ny'] - 1)
+        fill = lut[wc[wy, wx]]
+        # water only where OSM maps it (WorldCover's 10 m water flags the odd tank and shadow)
+        fill = np.where(fill == 11, 4, fill)
+        lc = np.where((lc == 0) & (np.asarray(mask) > 0), fill, lc).astype(np.uint8)
+        sources.append('tools/.cache/open-<id>/worldcover.png (ESA WorldCover 2021 v200, CC BY 4.0)')
     counts = np.bincount(lc.ravel(), minlength=14)
     names = ['unknown', 'broadleaf', 'conifer', 'mixed', 'meadow', 'farmland', 'scrub', 'rock', 'scree', 'glacier', 'built', 'water', 'orchard', 'pasture']
     known = counts[1:].sum() or 1
@@ -172,7 +192,32 @@ def main():
 
     # ---- buildings near the road
     buildings = []
-    for b in feat['buildings']:
+    allb = list(feat['buildings'])
+    if 'ms' in cfg.get('footprints', ['osm']):
+        # [km18, 12 Dec] Microsoft footprints where OSM has none: one is dropped when its centre falls inside (or within
+        # 3 m of the centre of) a mapped building
+        ms = json.load(open(os.path.join(open_dir, 'ms-footprints.json')))['buildings']
+        grid = {}
+        for b in feat['buildings']:
+            r = b['ring']; la = sum(p[0] for p in r) / len(r); lo = sum(p[1] for p in r) / len(r)
+            grid.setdefault((round(la * 2000), round(lo * 2000)), []).append((la, lo, r))
+        def inside(la, lo, r):
+            c = False
+            for (a0, o0), (a1, o1) in zip(r, r[1:] + r[:1]):
+                if (a0 > la) != (a1 > la) and lo < (o1 - o0) * (la - a0) / (a1 - a0 + 1e-15) + o0: c = not c
+            return c
+        added = 0
+        for m in ms:
+            r = m['ring']; la = sum(p[0] for p in r) / len(r); lo = sum(p[1] for p in r) / len(r)
+            key = (round(la * 2000), round(lo * 2000)); hit = False
+            for dx in (-1, 0, 1):
+                for dy in (-1, 0, 1):
+                    for a, o, rr in grid.get((key[0] + dx, key[1] + dy), []):
+                        if hv((la, lo), (a, o)) < 3 or inside(la, lo, rr): hit = True
+            if not hit: allb.append({'ring': r, 'tags': {'building': 'yes', 'source': 'ms'}}); added += 1
+        print(f'  + {added} Microsoft footprints ({len(ms) - added} already mapped)')
+        sources.append('tools/.cache/open-<id>/ms-footprints.json (Microsoft Global ML Building Footprints, ODbL)')
+    for b in allb:
         ring = b['ring']
         la = sum(p[0] for p in ring[:-1]) / max(1, len(ring) - 1)
         lo = sum(p[1] for p in ring[:-1]) / max(1, len(ring) - 1)
@@ -230,9 +275,9 @@ def main():
     print(f'  {len(lifts)} lifts, {len(power)} power lines, {len(dams)} dams')
 
     header = {
-        'format': 'bikefree-places-1', 'attribution': 'Data © OpenStreetMap contributors (ODbL)',
+        'format': 'bikefree-places-1', 'attribution': 'Data © OpenStreetMap contributors (ODbL)' + ('; building footprints © Microsoft (ODbL)' if 'ms' in cfg.get('footprints', ['osm']) else '') + ('; land cover © ESA WorldCover project 2021 (CC BY 4.0)' if cfg.get('landcover') == 'worldcover' else ''),
         # (code review P1: what it was built from — the features file, and the OSM tiles behind it)
-        'provenance': provenance.block(__file__, ['tools/.cache/osm-<id>/features.json (tools/fetch_osm_corridor.py)'], files=[feat_path],
+        'provenance': provenance.block(__file__, sources, files=[feat_path],
                                        **({'extra': {'osm': feat['provenance']}} if feat.get('provenance') else {})),
         'kinds': KINDS, 'roofs': ROOFS, 'landcoverClasses': names,
         'landcover': {'north': north, 'south': south, 'west': west, 'east': east, 'cellM': cell, 'nx': nx, 'ny': ny, 'mlat': mlat, 'mlon': mlon,
