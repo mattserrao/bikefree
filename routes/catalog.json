@@ -670,7 +670,7 @@
   },
   {
     "id": "km18",
-    "name": "KM 18",
+    "name": "KM 18 · Clásica Farallones",
     "park": "Cali → Kilómetro 18, Vía al Mar, Valle del Cauca, Colombia",
     "file": "routes/parks/km18.gpx",
     "outAndBack": false,
@@ -810,7 +810,6 @@
         ]
       }
     },
-    "scene": "routes/scenes/km18.json",
-    "stage": "draft"
+    "scene": "routes/scenes/km18.json"
   }
 ]

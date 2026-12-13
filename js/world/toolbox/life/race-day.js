@@ -24,6 +24,7 @@ import * as THREE from '../../../../vendor/three.js';
 import { releaseAfterUpload } from '../core/release.js';   // [alp memory]
 import { randomSequence } from '../core/random.js';
 import { MeshBuilder } from '../core/mesh-builder.js';
+import { roadPaint } from '../effects/road-paint.js';   // [km18, 12 Dec] the sprayed look for a race day's road paint
 import { Builder, M, box, cyl, cone } from '../core/model-builder.js';
 import { Crowd, CLIP, FIT, randomLook, clipRate, PALETTES } from './figures/people.js';
 import { bakeCrowdAtlas, POSE_OF } from './figures/impostors.js';   // [27 Nov] the crowd as impostor cards
@@ -142,7 +143,7 @@ function barrierTexture() {
 }
 
 /** Banner atlas: 512×128 cells — kilometres to go, the red flame, the finish, the summit banners. */
-function bannerTexture(texts) {
+function bannerTexture(texts, labels = {}) {   // ([km18, 12 Dec] labels: { finish, flamme } in the race's language)
   const c = document.createElement('canvas'); c.width = 1024; c.height = 128 * Math.ceil(texts.length / 2);
   const ctx = c.getContext('2d');
   texts.forEach((t, i) => {
@@ -155,11 +156,11 @@ function bannerTexture(texts) {
       ctx.fillText(t.text.toUpperCase(), x + 256, y + 66, 470);
     } else if (t.kind === 'flamme') {
       ctx.fillStyle = '#c8102e'; ctx.fillRect(x, y, 512, 128);
-      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 48px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('1 KM', x + 256, y + 66);
+      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 48px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(labels.flamme || '1 KM', x + 256, y + 66);
     } else if (t.kind === 'finish') {
       for (let k = 0; k < 32; k++) for (let j = 0; j < 2; j++) { ctx.fillStyle = (k + j) % 2 ? '#111' : '#fff'; ctx.fillRect(x + k * 16, y + 96 + j * 16, 16, 16); }
       ctx.fillStyle = '#ffdd00'; ctx.fillRect(x, y, 512, 96);
-      ctx.fillStyle = '#111'; ctx.font = 'bold 56px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('ARRIVÉE', x + 256, y + 50);
+      ctx.fillStyle = '#111'; ctx.font = 'bold 56px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(labels.finish || 'ARRIVÉE', x + 256, y + 50);
     } else {
       ctx.fillStyle = '#1f4fa3'; ctx.fillRect(x, y, 512, 128);
       ctx.fillStyle = '#ffffff'; ctx.font = 'bold 54px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(t.text, x + 256, y + 66);
@@ -377,6 +378,7 @@ export class RaceDay {
   }
 
   _paint(F, rand) {
+    if (this.cfg.spray) return this._spray(F, rand);
     // painted words on the tarmac: generic cheers, hearts and invented riders' names, in white, yellow and orange
     const words = this.cfg.paintWords || ['ALLEZ', 'HUP HUP', 'VAS-Y', 'ALLEZ ALLEZ', 'FORZA', '♥', 'BRAVO', 'GO GO', 'COURAGE', 'ALLEZ JULES', 'HUP NOOR', 'ALLEZ LÉA', 'VAMOS', 'ALÉ', 'ON Y VA', 'ALLEZ TOM'];
     const c = document.createElement('canvas'); c.width = 1024; c.height = 64 * Math.ceil(words.length / 2);
@@ -414,15 +416,34 @@ export class RaceDay {
     this.group.add(mesh);
   }
 
+  /**
+   * [km18, 12 Dec] The fans' spray paint (effects/road-paint.js: soft strokes, overspray, drips, the hearts and polka dots
+   * between the words) at the same spacing as the plain paint: the scene's paintWords take the slogan cells.
+   */
+  _spray(F, rand) {
+    const RP = roadPaint({ seed: (this.cfg.paintSeed ?? 31), ...(this.cfg.paintWords ? { words: this.cfg.paintWords } : {}) });
+    const B = new MeshBuilder();
+    for (const r of this.cfg.paint) {
+      for (let s = r.fromM; s < Math.min(r.toM, this.end - 20); s += 1000 / (r.perKm || 20) * (.5 + rand())) {
+        const f = F(s), lat = (rand() - .5) * 2.6, k = RP.pick(rand, r.words ?? .7);
+        RP.place(B, { x: f.x - f.fz * lat, y: f.y + .07, z: f.z + f.fx * lat }, { x: f.fx, z: f.fz }, k, { w: 3 + rand() * .6, h: 5.6 + rand() * 1.4 });
+      }
+    }
+    if (!B.count) return;
+    const mesh = new THREE.Mesh(this._own(B.geometry()), this._own(RP.material())); mesh.name = 'Road paint (sprayed)'; mesh.userData.bake = false; mesh.renderOrder = 20;
+    this._own(RP.texture());
+    this.group.add(mesh);
+  }
+
   _banners(F) {
     // banners across the road on gantries: polka-dot summit banners, kilometres to go, the red flame, the finish
     const items = [];
     for (const k of this.cfg.kom || []) items.push({ atM: k.atM, kind: 'kom', text: k.title });
     const finish = this.cfg.finishM ?? this.end - 40;
-    for (const km of this.cfg.kmToGo || []) if (finish - km * 1000 > 0) items.push({ atM: finish - km * 1000, kind: 'km', text: `${km} km` });
+    for (const km of this.cfg.kmToGo || []) if (finish - km * 1000 > 0) items.push({ atM: finish - km * 1000, kind: 'km', text: (this.cfg.labels?.km || '{n} km').replace('{n}', km) });
     if (this.cfg.flammeRouge) items.push({ atM: finish - 1000, kind: 'flamme', text: '1 km' });
     items.push({ atM: finish, kind: 'finish', text: 'Arrivée' });
-    const { tex, rows } = bannerTexture(items);
+    const { tex, rows } = bannerTexture(items, this.cfg.labels);
     const P = [], U = [], N = [], I = [], posts = new Builder();
     items.forEach((it, i) => {
       const f = F(it.atM), w = ROAD_HALF * 2 + 3.6, hgt = it.kind === 'finish' ? 1.6 : 1.1, top = it.kind === 'finish' ? 7 : 5.8;

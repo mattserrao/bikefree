@@ -1,0 +1,210 @@
+#!/usr/bin/env python3
+"""[km18, 12 Dec] Writes routes/scenes/km18.json: KM 18 (Cali → Kilómetro 18, Vía al Mar) on race day.
+
+Kept as a script, not hand-edited JSON, because the distances hang together (zones, crowds, boards, paint, segments
+all come off the same landmark list below). The places, terrain and road are the built files; run this after the road
+changes and before `npm run routes:build`.
+
+  python3 tools/km18_scene.py
+"""
+import json, os
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PATH = os.path.join(ROOT, 'routes', 'scenes', 'km18.json')
+old = json.load(open(PATH))
+
+END = 16825          # the route's length (routes/parks/km18.gpx)
+FINISH = 16790       # the line, at the top
+# landmarks (metres along the route; GPX and OSM, 12 Dec 2026)
+CHURCH = 3382        # Iglesia San Ignacio de Loyola (the hairpin above it at 2954)
+HAIRPIN = 2954
+SALADITO = 10396     # Estación de Bomberos X9, El Saladito
+MAMMA_MIA = 15489    # the restaurants below the top
+
+S = {}
+S['format'] = 'bikefree-scene-1'
+S['style'] = 'stylized'
+S['title'] = 'KM 18 · Clásica Farallones, etapa reina'
+S['region'] = 'Cali, Valle del Cauca, Colombia'
+S['description'] = ('Race day on Cali\'s own climb: from Santa Rita up the Vía al Mar through the hillside barrios of Terrón Colorado and '
+                    'Vista Hermosa, over the dry west hills with the city below, through El Saladito and the cloud forest of La Elvira to '
+                    'the top at Kilómetro 18 (1,989 m). A morning fog that clears as you climb. Real ground, real houses '
+                    '(Microsoft footprints), drawn in the gentle cartoon look.')
+S['seed'] = 1818
+S['sound'] = {'note': 'race-day crowd and the finish loudspeaker; birdsong in the cloud forest (auto from the blocks)', 'base': {'woods': 0.35, 'open': 0.25}}
+S['trees'] = {'nearM': 50}
+S['effects'] = {'canopyShade': {}, 'grade': {'saturation': 1.14, 'contrast': 0.07, 'warm': 0.2, 'lift': 0.02, 'sun': 1.05, 'sky': 0.95}}
+S['terrain'] = 'real-mountain'
+S['roadAlign'] = {'turns': {'minRadiusM': 8}}
+S['realHorizon'] = False
+S['assets'] = 'models/scenery/coastal.json'
+S['extraAssets'] = ['models/scenery/regional.json']
+S['biome'] = 'tropical'
+S['palette'] = {
+    'grass': '#5f8a3e', 'meadow': '#8f9c52', 'rock': '#7d786e', 'cliff': '#8e6a54', 'argillite': '#806a58', 'snow': '#f1f4f5',
+    'water': '#3d7f86', 'shallowWater': '#7f9a86', 'forest': '#284a2c', 'canopy': '#21412a', 'sand': '#b48a62',
+    'farTint': '#8aa0ae', 'farTintAmount': 0.34, 'ice': '#dfe9ef', 'scree': '#a8907a', 'cutRock': '#9a6a50', 'burn': '#a6a196',
+    'fireweed': '#c4669c', 'shrub': '#3f6a35', 'hay': '#b4ab5e', 'farmland': '#a8a05a', 'village': '#a59d90',
+}
+S['snowLineM'] = 9000
+S['treelineM'] = 4200
+S['vegetation'] = {
+    'layout': 'forest-edge', 'canopyM': 22, 'edge': {'mownM': 6.5, 'shrubM': 10}, 'treeScale': [0.85, 1.15],
+    'cover': ['pastocorto', 'guinea', 'helecho', 'pastocorto', 'guineaseca', 'guinea'], 'coverScale': [0.6, 1.1],
+    'vergeDensity': 0.85, 'forestDensity': 0.9, 'rich': True, 'coverBoost': 2.2, 'tierKeep': [1, 0.66, 0.5],
+    # the view of Cali: the trees on the valley side open up now and then above the barrios
+    'windows': {'everyM': 700, 'lengthM': 190, 'reachM': 280, 'downhill': True, 'downhillM': 160, 'keep': 0.12, 'atLengthM': 220,
+                'at': [7600, 8900, 12300]},
+    'zones': {
+        'pack': 'andes', 'dryBelowM': 1500,
+        'bands': [
+            # the dry west hills above the barrios: guamo and samán, guadua and plantain in the gullies, blossom here and there
+            {'maxM': 1350, 'mix': {'guamo': 0.24, 'saman': 0.12, 'guadua': 0.14, 'palma': 0.1, 'guayacan': 0.08, 'gualanday': 0.08, 'platano': 0.1, 'yarumo': 0.14},
+             'sunny': {'guamo': 0.3, 'guayacan': 0.18, 'gualanday': 0.12, 'yarumo': 0.2, 'saman': 0.2},
+             'wet': {'guadua': 0.55, 'platano': 0.2, 'yarumo': 0.25}},
+            # the transition (Patio Bonito to El Saladito)
+            {'maxM': 1700, 'mix': {'guamo': 0.18, 'yarumo': 0.16, 'encenillo': 0.16, 'roble': 0.1, 'guadua': 0.12, 'eucalipto': 0.1, 'palma': 0.04, 'platano': 0.06, 'gualanday': 0.04, 'sarro': 0.04},
+             'wet': {'guadua': 0.45, 'sarro': 0.2, 'yarumo': 0.35}, 'shady': {'encenillo': 0.35, 'roble': 0.3, 'sarro': 0.15, 'yarumo': 0.2}},
+            # the cloud forest of La Elvira: roble andino and encenillo, tree ferns in the damp, plantation pine and eucalyptus by KM 18
+            {'maxM': 9000, 'mix': {'roble': 0.3, 'encenillo': 0.24, 'yarumo': 0.1, 'sarro': 0.14, 'eucalipto': 0.1, 'pino': 0.12},
+             'wet': {'sarro': 0.45, 'yarumo': 0.2, 'encenillo': 0.35}, 'shady': {'roble': 0.4, 'sarro': 0.3, 'encenillo': 0.3}},
+        ],
+        'roles': {'snag': ['eucalipto0', 'eucalipto0'], 'regrowth': ['guamo0', 'guamo1'], 'fireweed': 'heliconia', 'log': ['andesita0', 'andesita0'],
+                  'stump': 'andesita0', 'moss': 'helecho', 'branch': 'helecho', 'stone': 'andesita0', 'creekShrub': 'heliconia', 'dryShrub': 'fique',
+                  'moistShrub': ['bore', 'cafeto'], 'krummholz': ['cafeto', 'cafeto'], 'chute': ['guadua0', 'guadua1'], 'talus': ['andesita0', 'andesita1'],
+                  'openPlant': ['helecho', 'heliconia'], 'dryPlant': 'fique', 'giants': 'roble|saman|eucalipto', 'broadCrowns': 'saman|guamo'},
+        'grasses': {'east': [['guineaseca', 0.5], ['guinea', 0.8], ['pastocorto', 1]], 'alpine': [['pastocorto', 0.7], ['helecho', 1]],
+                    'subalpine': [['pastocorto', 0.5], ['helecho', 0.75], ['guinea', 1]], 'valley': [['guinea', 0.55], ['pastocorto', 0.85], ['guineaseca', 1]]},
+        'under': ['helecho', 'fern', 'pastocorto', 'helecho'],
+    },
+}
+S['vista'] = {
+    'rock': {'ribs': 0.6, 'ledges': 0.5, 'scree': 0.3, 'cuts': 0.9}, 'meadow': {'mottle': 0.8}, 'forest': {'crowns': 0.9, 'boost': 1.7},
+    'haze': {'strength': 0.66, 'rangeM': 5200, 'falloffM': 900, 'blue': 0.32},
+    'ridgeInk': {'strength': 0.3, 'thresh': 0.22, 'startM': 450},
+    'clouds': {'count': 28, 'minM': 5000, 'maxM': 15000, 'spanM': 1300},
+}
+S['atmosphere'] = {'fogNearM': 1700, 'fogFarM': 24000, 'airDensity': 0.00034, 'airFalloff': 0.0012}
+# the morning fog over Cali (user, 12 Dec: "morning with fog that clears as you ascend so views expand and become clear"): a
+# bank from 900 m to 1,450 m; the road starts inside it at 1,045 m and climbs out over the last 300 m of its depth
+# (fully thick below 1,150 m, gone by 1,450 m, about km 7), with the city under a thinning sea of cloud behind
+S['weather'] = {'presets': ['clear', 'clouds', 'rain'], 'labels': {'clear': 'Morning fog, clearing', 'clouds': 'Clouds on the Farallones', 'rain': 'Afternoon rain'},
+                'bankBaseM': 900, 'bankTop': 550, 'bank': 1, 'bankIn': ['clear', 'clouds'], 'bankFadeM': 300, 'fogInM': 520}
+S['water'] = {'lakeReachM': 4000}
+S['packs'] = ['andes']
+S['post'] = True
+S['bridgeColors'] = {'structure': '#9a948a', 'rail': '#b0aba2'}
+S['road'] = {'surface': 'worn', 'zones': [
+    # the 6.2 km repaved in Oct 2026 (Portada al Mar to the San Ignacio church): fresh black
+    {'fromM': 0, 'toM': CHURCH + 150, 'surface': 'fresh', 'tone': 1.12, 'warm': 0.08},
+    {'fromM': CHURCH + 150, 'toM': 6600, 'surface': 'patched', 'tone': 1.25, 'warm': 0.15},
+    {'fromM': 6600, 'toM': 12000, 'surface': 'worn', 'patches': 0.5, 'tone': 1.3, 'warm': 0.2},
+    {'fromM': 12000, 'toM': END, 'surface': 'worn', 'patches': 0.35, 'tone': 1.22, 'warm': 0.12},
+]}
+S['verge'] = {
+    'markers': {'units': 'km', 'climbs': [{'name': 'KM 18', 'fromM': 0, 'toM': FINISH}]},
+    'poles': [{'fromM': 0, 'toM': END, 'spacingM': 38}],
+    'posts': [],
+    'debris': [{'fromM': 6600, 'toM': 10300, 'density': 0.4}],
+    'reachM': 1300,
+}
+S['terrainBuild'] = old.get('terrainBuild', {})
+S['look'] = 'gentle'
+S['timeOfDay'] = 'morning'
+S['lighting'] = {'baked': 'morning', 'windowM': 6000}
+S['mountainRoad'] = {'tunnels': [], 'waterfalls': [], 'guardwalls': {'fromM': 6600, 'toM': END, 'dropM': 4}, 'culverts': {'fromM': 0, 'toM': END, 'minDepthM': 3.5, 'maxCount': 30}}
+S['bridges'] = []
+S['signs'] = []
+S['lookouts'] = [{'atM': 8240, 'side': 'left', 'widthM': 5, 'lengthM': 26}]
+S['preview'] = {'positionM': 2400, 'camera': 'chase'}
+S['terrainGridFile'] = 'routes/scenes/km18-terrain.grid.bin.gz'
+S['osm'] = {'corridorM': 1500, 'tileDeg': 0.02}
+S['places'] = {'buildingsM': 400, 'liftsM': 0, 'powerM': 300, 'landcoverCellM': 20, 'footprints': ['osm', 'ms'], 'landcover': 'worldcover'}
+S['placesFile'] = 'routes/scenes/km18-places.bin.gz'
+S['buildings'] = {'reachM': 6000, 'chunkM': 1500}
+S['buildingKit'] = {'detailM': 120, 'dressingM': 70, 'styles': [
+    {'fromM': 0, 'toM': 620, 'preset': 'cali-norte'},
+    {'fromM': 620, 'toM': 6600, 'preset': 'cali-ladera'},
+    {'fromM': 6600, 'toM': 11700, 'preset': 'valle-vereda'},
+    {'fromM': 11700, 'toM': 16200, 'preset': 'valle-finca'},
+    # the top: the weekend restaurants and arepa stands, their awnings and tables out front
+    {'fromM': 16200, 'preset': 'valle-finca', 'shops': 0.75, 'frontPorch': 0.7},
+]}
+S['cables'] = {'lifts': False, 'power': True, 'reachM': 4000}
+S['groundMesh'] = {'fineCells': 32}
+S['hairpinWalls'] = {'minDropM': 1, 'parapetM': 0.6, 'color': '#b9b3a6'}
+S['switchbacks'] = True
+S['reflectorPosts'] = False
+
+# ---- boards: Colombia's green INVÍAS signs
+S['boards'] = [
+    {'atM': 70, 'kind': 'info', 'style': 'co', 'title': 'Clásica Farallones', 'lines': ['Etapa reina · Ascenso a KM 18', '16,8 km · 945 m de desnivel'], 'side': 'right'},
+    {'atM': 880, 'kind': 'town', 'style': 'co', 'title': 'Terrón Colorado'},
+    {'atM': 3700, 'kind': 'town', 'style': 'co', 'title': 'Vista Hermosa'},
+    {'atM': 5150, 'kind': 'town', 'style': 'co', 'title': 'Patio Bonito'},
+    {'atM': 8150, 'kind': 'info', 'style': 'co', 'title': 'Mirador de Cali', 'lines': ['500 m'], 'side': 'right'},
+    {'atM': 10150, 'kind': 'town', 'style': 'co', 'title': 'El Saladito', 'lines': ['Corregimiento'], 'side': 'right'},
+    {'atM': 12700, 'kind': 'town', 'style': 'co', 'title': 'La Elvira', 'lines': ['Corregimiento']},
+    {'atM': 16420, 'kind': 'town', 'style': 'co', 'title': 'Kilómetro 18'},
+    {'atM': FINISH + 15, 'kind': 'col', 'style': 'co', 'title': 'Alto de KM 18', 'alt': 1989, 'side': 'right'},
+]
+
+# ---- race day: the invented Clásica Farallones (user, 12 Dec: an invented Colombian race, Vuelta and Clásico RCN style)
+S['raceDay'] = {
+    'crowd': [
+        {'fromM': 0, 'toM': END, 'perM': 0.03, 'rows': 1, 'cheer': 0.45},
+        {'fromM': 0, 'toM': 420, 'perM': 0.6, 'rows': 2, 'flags': 0.18, 'name': 'La salida, Santa Rita'},
+        {'fromM': 900, 'toM': 2700, 'perM': 0.5, 'rows': 2, 'flags': 0.16, 'cheer': 0.7, 'name': 'Terrón Colorado'},
+        {'fromM': HAIRPIN - 260, 'toM': CHURCH + 140, 'perM': 1.05, 'rows': 3, 'flags': 0.28, 'cheer': 0.9, 'name': 'La curva de San Ignacio'},
+        {'fromM': 3700, 'toM': 4900, 'perM': 0.45, 'rows': 2, 'flags': 0.14, 'name': 'Vista Hermosa'},
+        {'fromM': 5150, 'toM': 6450, 'perM': 0.45, 'rows': 2, 'flags': 0.14, 'name': 'Patio Bonito'},
+        {'fromM': 8100, 'toM': 8400, 'perM': 0.5, 'rows': 2, 'flags': 0.12, 'name': 'Mirador de Cali'},
+        {'fromM': 10150, 'toM': 11500, 'perM': 0.6, 'rows': 2, 'flags': 0.18, 'cheer': 0.75, 'name': 'El Saladito'},
+        {'fromM': 13300, 'toM': 14000, 'perM': 0.4, 'rows': 2, 'flags': 0.12, 'name': 'La Elvira'},
+        {'fromM': FINISH - 2000, 'toM': FINISH - 400, 'perM': 0.8, 'rows': 3, 'flags': 0.2, 'cheer': 0.85, 'name': 'Los últimos 2 km'},
+        {'fromM': FINISH - 400, 'toM': END, 'perM': 1.2, 'rows': 3, 'flags': 0.26, 'cheer': 0.9, 'name': 'La meta, KM 18'},
+    ],
+    'noCrowd': [],
+    'camps': [{'fromM': 6800, 'toM': 9900, 'perKm': 5}, {'fromM': 14500, 'toM': 16700, 'perKm': 10}],
+    'barriers': [{'fromM': 0, 'toM': 420}, {'fromM': FINISH - 900, 'toM': END}],
+    'kom': [],
+    'kmToGo': [10, 5, 4, 3, 2],
+    'flammeRouge': True,
+    'finishM': FINISH,
+    'helicopter': True,
+    'labels': {'finish': 'META', 'flamme': 'ÚLTIMO KM', 'km': 'FALTAN {n} KM'},
+    # the Colombian tricolour (yellow, blue, red), Cali's football greens and reds, plain fan colours
+    'flags': [['h', '#fcd116', '#fcd116', '#003893', '#ce1126'], ['h', '#fcd116', '#003893', '#ce1126'], ['h', '#fcd116', '#fcd116', '#003893', '#ce1126'],
+              ['h', '#0a7a3c', '#ffffff', '#0a7a3c'], ['h', '#c8102e', '#c8102e', '#c8102e'], ['h', '#ffffff', '#d4151c', '#ffffff'],
+              ['d', '#fcd116', '#003893'], ['h', '#0a7a3c', '#0a7a3c', '#0a7a3c']],
+    'spray': True, 'paintSeed': 18,
+    # written by the fans (user, 12 Dec: Spanish, invented names and slang only — no real riders)
+    'paintWords': ['¡DALE!', '¡VAMOS!', '¡HÁGALE!', 'ESCARABAJOS', 'CALI ES CALI', '¡FUERZA!', '¡VAMOS MIJO!', 'KM 18', 'SÍ SE PUEDE', '¡DALE PUES!',
+                   'VAMOS JUANCHO', 'FUERZA VALEN', 'DALE MAFE', 'VAMOS PIPE', '¡ÁNIMO!', '¡BERRACO!', 'COLOMBIA ♥', '¡A FONDO!', 'OÍS, ¡DALE!', 'SUBE, SUBE'],
+    'paint': [{'fromM': 620, 'toM': 6600, 'perKm': 16}, {'fromM': 6600, 'toM': FINISH - 2000, 'perKm': 10},
+              {'fromM': HAIRPIN - 300, 'toM': CHURCH + 100, 'perKm': 40}, {'fromM': FINISH - 2000, 'toM': FINISH - 30, 'perKm': 42}],
+}
+S['life'] = {
+    'kit': 'wildlife', 'name': 'Valle del Cauca',
+    'movers': [{'kind': 'gliders', 'kit': 'mv_paraglider', 'label': 'paragliders over Cali', 'center': [3.468, -76.566], 'count': 3, 'alt': [300, 520], 'r': [180, 280], 'spread': 500, 'when': 'day'}],
+    'moments': [{'kind': 'cow', 'atM': 7400, 'count': 3, 'where': 'valley', 'lateralM': [14, 30], 'spacingM': 12},
+                {'kind': 'cow', 'atM': 9300, 'count': 2, 'where': 'uphill', 'lateralM': [12, 22], 'spacingM': 10}],
+    'cows': [{'atM': 8000, 'radiusM': 300, 'count': 8, 'lateralM': 120}, {'atM': 12900, 'radiusM': 250, 'count': 5, 'lateralM': 110}],
+}
+S['suite'] = {
+    'kit': 'common', 'note': 'km18, 12 Dec: the common scenery suite, the Valle del Cauca\'s grown trees and forms (upstate-trees.js andes)',
+    'trees': {'saman0': 'saman', 'guamo0': 'guamo', 'guamo1': 'guamo', 'roble0': 'roble', 'roble1': 'roble', 'encenillo0': 'encenillo', 'encenillo1': 'encenillo',
+              'eucalipto0': 'eucalipto', 'guayacan0': 'guayacan', 'gualanday0': 'gualanday', 'palma0': 'palm', 'palma1': 'palm', 'sarro0': 'treefern', 'sarro1': 'treefern',
+              'guadua0': 'guadua', 'guadua1': 'guadua', 'platano0': 'platano', 'platano1': 'platano', 'yarumo0': 'yarumo', 'yarumo1': 'yarumo'},
+    'clouds': 0.4,
+    'vergeCards': {'density': 0.75, 'outM': 8, 'tint': ['#6f9a42', '#7ea64a', '#5f8a3a', '#93a85a'], 'flowers': 0.06},
+}
+
+# one top-level key per line (the house style of the scene files)
+lines = ['{']
+items = list(S.items())
+for i, (k, v) in enumerate(items):
+    lines.append(f'  {json.dumps(k)}: {json.dumps(v, ensure_ascii=False)}' + (',' if i < len(items) - 1 else ''))
+lines.append('}')
+open(PATH, 'w').write('\n'.join(lines) + '\n')
+print(f'wrote {os.path.relpath(PATH, ROOT)} ({len(S)} keys)')

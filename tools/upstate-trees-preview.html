@@ -15,7 +15,10 @@ s.add(new THREE.HemisphereLight('#dfefff', '#4a5a3a', 1.1));
 const sun = new THREE.DirectionalLight('#fff3dc', 2.2); sun.position.set(-60, 90, 50); sun.castShadow = true; Object.assign(sun.shadow.camera, { left: -150, right: 150, top: 80, bottom: -80, far: 400 }); sun.shadow.mapSize.set(2048, 2048); s.add(sun);
 const g = new THREE.Mesh(new THREE.PlaneGeometry(800, 400), new THREE.MeshLambertMaterial({ color: '#6f9147' })); g.rotation.x = -Math.PI / 2; g.receiveShadow = true; s.add(g);
 const mat = decorateTreeMaterial(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95 }), { uTime: { value: 0 } });
-const kit = makeUpstateTrees(), stats = {};
+// ([km18, 12 Dec] ?andes=1: the Valle del Cauca's species and forms only)
+const ANDES = ['saman', 'guamo', 'roble', 'encenillo', 'eucalipto', 'guayacan', 'gualanday', 'palm', 'treefern', 'guadua', 'platano', 'yarumo'];
+const kit = P.has('andes') ? makeUpstateTrees({ andes: true, only: new Set(ANDES) }) : makeUpstateTrees(), stats = {};
+if (P.has('andes')) kit.understory = {};
 const leafMat = billboardLeaves(new THREE.MeshStandardMaterial({ vertexColors: true, map: makeLeafTexture(), alphaTest: .45, side: THREE.DoubleSide, roughness: .9 }));
 let x = 0;
 for (const [name, sp] of Object.entries(kit.species)) {

@@ -41,6 +41,8 @@ export class Weather {
     this.key = 'clear';
     this.options = world.route.scene?.weather || {};   // per scene: presets offered, their labels, the fog's thickness
     this.base = world.terrain.fogBase || 0;              // the fog lies on the sea (0) or a city's rivers
+    // [km18, 12 Dec] a scene can set the bank's floor (m above sea level): KM 18's morning fog over Cali, 900 m up
+    if (Number.isFinite(this.options.bankBaseM)) this.base = this.options.bankBaseM;
     this.state = { ...WEATHER.clear };
     this.target = { ...WEATHER.clear };
     this.windDir = new THREE.Vector2(.82, .57).normalize();   // onshore northwesterly
@@ -54,6 +56,8 @@ export class Weather {
     this.key = WEATHER[key] ? key : 'clear';
     this.target = { ...WEATHER[this.key] };
     // a scene can make the bank lower and thinner (Pittsburgh: river fog the bridges stand above)
+    // [km18, 12 Dec] bankIn: presets that keep the route's own fog bank (KM 18: the morning fog in clear weather too)
+    if (!this.target.bank && this.options.bankIn?.includes(this.key)) this.target.bank = 1;
     if (this.target.bank && this.options.bankTop) this.target.bankTop = this.options.bankTop;
     if (this.target.bank && this.options.bank) this.target.bank *= this.options.bank;
     if (immediate) this.state = { ...this.target };
@@ -267,13 +271,14 @@ export class Weather {
     const L = this.world.terrain?.landscape;
     if (s.rain > .02 && L?.sheltered) this.rain.visible = !L.sheltered(cam.x, cam.z);   // [glasshouse] no rain under glass
     const inland = L?.fogInlandAt ? L.fogInlandAt(cam.x, cam.z) : L?.inlandAt ? L.inlandAt(cam.x, cam.z) : -1000;
-    const reach = 1 - Math.min(1, Math.max(0, (inland - 300) / 900));
-    const inside = s.bank * reach * Math.min(1, Math.max(0, (this.base + s.bankTop - cam.y) / 35));
+    const reach = Number.isFinite(this.options.bankBaseM) ? 1 : 1 - Math.min(1, Math.max(0, (inland - 300) / 900));   // ([km18, 12 Dec] a bank at a set height lies everywhere, not just near a shore)
+    // ([km18, 12 Dec] bankFadeM: a deeper, gradual top — the fog thins over that height as the road climbs out of it)
+    const inside = s.bank * reach * Math.min(1, Math.max(0, (this.base + s.bankTop - cam.y) / (this.options.bankFadeM || 35)));
     const fog = this.world.scene.fog, base = this.world._fogBase;
     if (fog && base) {
       const thick = Math.max(inside, s.rain * .55);
       fog.near = base.near + (8 - base.near) * thick;
-      const close = inside > s.rain * .55 ? 650 : 2600 * (1 - s.rain * .4);
+      const close = inside > s.rain * .55 ? (this.options.fogInM || 650) : 2600 * (1 - s.rain * .4);
       fog.far = base.far + (Math.max(450, close) - base.far) * Math.max(thick, s.overcast * .25);
       fog.color.copy(base.color).lerp(this.bankUniforms.bfShade.value, Math.max(inside * .85, s.overcast * .6));
       if (s.smoke > .001) {
