@@ -75,7 +75,13 @@ const routeChoice = { endless: settings.routeEndless === true };
 const routeStarts = settings.routeStarts && typeof settings.routeStarts === 'object' ? settings.routeStarts : {};
 const rideLength = { mode: 'open', time: 45, dist: 20000, climb: 500, ...(settings.rideLength || {}) };
 const routeKeyOf = (r) => r?.id || r?.name || 'route';
+// [home, 14 Dec] a race's own start (the Races view: a single race or a tour's stage): forward, from its offset (Les 21
+// Virages: Le Bourg-d'Oisans on the Alpe's stage), the whole way (Length: Open) — your Routes choices untouched
+let raceStart = null;
+export function setRaceStart(o) { raceStart = o ? { offsetM: Number(o.offsetM) || 0 } : null; }
+export const raceStartNow = () => raceStart;
 function startOf(r) {
+  if (raceStart) return { reverse: false, offsetM: raceStart.offsetM };
   const s = routeStarts[routeKeyOf(r)];
   // ([osnabrueck] a lap loop is ridden one way round, lap after lap: no Reverse — a saved one is ignored)
   return { reverse: r?.lapLoop ? false : s ? !!s.reverse : settings.routeReverse === true, offsetM: Number(s?.offsetM) || 0 };
@@ -105,7 +111,7 @@ function fmtPlanTime(sec) {
 /** The steady power the length estimate assumes: your setting, else the pacer's, else 65% of FTP. */
 const planWatts = () => (Number(settings.planWatts) > 0 ? Number(settings.planWatts)
   : pacer.on ? pacer.watts : Math.max(60, Math.round((settings.ftp * 0.65) / 5) * 5));
-const lengthGoal = () => ({ mode: rideLength.mode, value: rideLength.mode === 'open' ? 0 : rideLength[rideLength.mode] });
+const lengthGoal = () => (raceStart ? { mode: 'open', value: 0 } : { mode: rideLength.mode, value: rideLength.mode === 'open' ? 0 : rideLength[rideLength.mode] });
 /** Everything the Start button would ride on a route: start, the planned ride, its finish or goal. */
 function chosenPlan(r) {
   if (r?.endless) {   // [endless] no finish line: a distance goal, or ride until you stop

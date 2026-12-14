@@ -3190,3 +3190,28 @@ Plan and the owner's answers: docs/races-plan.md (rev. 3). PR B (stage races, je
 - [x] New slots: helmet colour (kit colours by default; white and black free; red L6; gold for a race win) and socks (none by default; white and black free; fluo L7, orange L9) — shader only; bots wear them too
 
 **Checks** (targeted): race-fair (new, 5), race (12), general-achievements (new, 3), dom-home (new, 3), dom-features (the race now from the Races view), dom-achievements, dom-menu, dom-ride, dom-provisional, dom-leaderboard, dom-kit, kit, xp, place-map; the rider in the new kit (a still)
+
+## v0.28.1 — Stage races, jerseys, team strategy, glasses (branch `races-b`, PR B, 14 Dec)
+Plan: docs/races-plan.md (rev. 3) §3–6, 8 (glasses).
+
+**Tours** (js/race/tours.js, js/race/stage-race.js, js/app/tours-ui.js)
+- [x] Races opens on Tours: Vuelta al Valle (KM18, Pico de Águila), Alpine tour (the Tour stage, then **Les 21 Virages**), West Coast (Big Sur, Hetch Hetchy, Going-to-the-Sun), Upstate NY (Canal Time Trial prologue, Three Little Climbs, Bishop Hill Climb). Each card: stages with distance, climbing and a climbing bar, totals, the jerseys, the reward
+- [x] Les 21 Virages: the Alpe's own route ridden from Le Bourg-d'Oisans (15.9 km, ~1,120 m) — the existing start-point feature (a race's own start: `setRaceStart`, forward, Length Open, your Routes choices untouched), so the same polished scene, segments and finish; no second copy of the route
+- [x] Create a tour: a name, 1–4 stages from every route a race can run on, a climbing profile, totals; Save (listed under Tours, deletable) or Start stage 1
+- [x] One stage per sitting: the tour kept per rider on this device; a Continue bar on the home screen and in Races (Ride stage n; Abandon asks first); starting another tour asks first
+- [x] The same seeded field every stage; bots that went deep (breaks, attacks, chases, pulls, the sprint) start the next a little weaker (up to 5 %); the field's form worked out on stage 1 only
+- [x] Classifications: the overall on time with bonuses (finish 10/6/4 s, the sprint 3/2/1 s); points (finish 25…2, sprint 6/4/2); mountains (each climb's summit, categorised from its gain × grade, HC down to 4; a summit finish double); the best team (three best times). Climbs and the sprint found from the stage's own profile (js/race/stage-race.js courseCheckpoints: 40 m+ over 800 m+ at 3 %+; the flattest kilometre between 35 % and 75 % for the sprint) — works on any route, your own too
+- [x] Scored as you cross the line (riders still out on course at their projected times); the summary adds the overall after the stage and the jerseys' holders
+- [x] Tactics that know the overall: a break with a threat (within a minute) chased at once, one with nobody within 3 minutes let go further; riders far down on time preferred in the break; a leader behind on time attacks sooner
+
+**Jerseys** (invented names and colours): Líder (gold), Puntos (green), Montaña (white with red dots), Equipo (the best team's number) — worn by their holders on the next stage (a bot's outfit, or yours: your own kit back after), shown in the race HUD's list and on the minimap dots
+
+**Team strategy** (team races, single or tour): the plan — Protect the leader, Sprint (the lead-out starts earlier), Breakaway (one of yours goes in the break), Climber (a hard pace on the last climbs) — and your role (Leader, or Domestique for your team's strongest bot: the result names your leader's place). Calls on keys 1–4 and the Zwift Ride's B (attack), ▼ (chase; takes over the screenshot during a team race), ▲ (pull), Z (sit in) — your teammates answer; a free-for-all has no team to call
+
+**XP**: a stage's race XP × 1.25; a tour's end +200, overall 1st/2nd/3rd +600/400/250, each jersey kept +250, best team +200; a domestique +50 and +10 per place your leader finishes above 10th. (Saved with the last stage's ride, like all XP)
+
+**Kit**: the four classification jerseys (kept when held at a tour's end), a jersey per prebuilt tour won and a Tour winner jersey for your own; **Glasses**: the aero visor's lens tinted — dark (default), smoke (free), gold and blue mirrors (L11, L13), fire mirror (finish a tour). (Glasses on the face would sit under the visor: the lens is what shows)
+
+**General achievements**: the tour ones now unlock (stage won, tour finished and won, each jersey, the domestique's help)
+
+**Checks** (targeted): stage-race (new, 8), dom-tours (new, 2: a custom one-stage tour created, raced, scored, its XP saved), race, race-fair, xp, kit, dom-kit, dom-home, dom-features, dom-ride, dom-menu, dom-achievements, dom-provisional, general-achievements; rider stills (helmet colour, socks, mirror lens)

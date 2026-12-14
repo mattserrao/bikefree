@@ -47,7 +47,7 @@ export function clampSize(n) { return Math.max(SIZE_MIN, Math.min(SIZE_MAX, Math
 /** Teams for a field: 3 to 5 (about one per 6 riders). */
 export const teamCount = (size) => Math.max(3, Math.min(5, Math.round(clampSize(size) / 6)));
 
-export function makeField({ size = 20, mode = 'ffa', difficulty = 'medium', ftp = 200, riderKg = 75, seed = 1, userName = 'You' } = {}) {
+export function makeField({ size = 20, mode = 'ffa', difficulty = 'medium', ftp = 200, riderKg = 75, seed = 1, userName = 'You', userRole = 'leader', fatigue = null } = {}) {
   const n = clampSize(size) - 1;   // (you're one of the riders)
   const rand = seeded(seed);
   const avgW = Math.max(40, ftp) * (DIFFICULTY[difficulty]?.mult ?? DIFFICULTY.medium.mult);
@@ -85,7 +85,8 @@ export function makeField({ size = 20, mode = 'ffa', difficulty = 'medium', ftp 
       const mine = bots.filter((b) => b.team === t.id);
       if (!mine.length) continue;
       // the leader (the strongest; on your team you are), a sprinter (the best sprinter left), domestiques
-      const leader = t.id === 0 ? null : mine.reduce((a, b) => (b.cp * (1 + b.climber * 0.3) > a.cp * (1 + a.climber * 0.3) ? b : a));
+      // ([home, 14 Dec] riding as a domestique: your team's strongest bot leads it)
+      const leader = t.id === 0 && userRole !== 'domestique' ? null : mine.reduce((a, b) => (b.cp * (1 + b.climber * 0.3) > a.cp * (1 + a.climber * 0.3) ? b : a));
       if (leader) leader.role = 'leader';
       const rest = mine.filter((b) => b !== leader);
       const spr = rest.length >= 2 ? rest.reduce((a, b) => (b.sprinter > a.sprinter ? b : a)) : null;
@@ -99,5 +100,7 @@ export function makeField({ size = 20, mode = 'ffa', difficulty = 'medium', ftp 
     const kr = seeded((seed || 1) * 7 + 3);
     bots.forEach((b, i) => { const [hue, light] = SOLO_KITS[i % SOLO_KITS.length]; b.hue = hue; b.light = light; b.kit = botKit(kr); b.css = b.kit.jersey.a; });
   }
-  return { bots, teams, avgW, ftp: Math.max(40, ftp), mode: teams.length ? 'teams' : 'ffa', difficulty: DIFFICULTY[difficulty] ? difficulty : 'medium', size: n + 1 };
+  // ([home, 14 Dec] a tour's later stages: each bot as tired as its last stages left it — js/race/stage-race.js fatigue)
+  if (fatigue) for (const b of bots) { const f = Number(fatigue[b.id]); if (f > 0 && f < 1) { b.cp *= f; b.baseW *= f; } }
+  return { bots, teams, avgW, ftp: Math.max(40, ftp), userRole: teams.length && userRole === 'domestique' ? 'domestique' : 'leader', mode: teams.length ? 'teams' : 'ffa', difficulty: DIFFICULTY[difficulty] ? difficulty : 'medium', size: n + 1 };
 }

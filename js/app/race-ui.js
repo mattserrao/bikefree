@@ -10,10 +10,12 @@ import { saveSettings } from '../settings.js';
 import { wrapDist, routeAt } from '../gpx.js';
 import { startArchM } from '../route-plan.js';
 import { makeField, clampSize, DIFFICULTY } from '../race/field.js';
+import { courseCheckpoints, JERSEY_KIT, JERSEYS } from '../race/stage-race.js';   // [home, 14 Dec] stages
+import { playerKit, setPlayerKit } from '../kit/current.js';
 import { Race } from '../race/race.js';
 import { $, toast, log, settings, session, profiles, fmtDist, distUnit, escapeHtml } from './core.js';
 import { noteRace } from './xp-ui.js';
-import { renderOptsSummary, sameAsCurrent } from './route-options.js';
+import { renderOptsSummary, sameAsCurrent, setRaceStart } from './route-options.js';
 import { openSummary } from './summary.js';   // [features, 12 Dec] the race's results pop up at its finish
 
 // ---------- The setup ----------
@@ -21,13 +23,19 @@ import { openSummary } from './summary.js';   // [features, 12 Dec] the race's r
 // longer in Ride options: settings.race keeps the field's size, kind and difficulty (and, PR B, the team plan and role);
 // a race is armed only by starting from the Races view — the Routes menu's Start rides alone.
 const MODES = ['ffa', 'teams'];
+export const PLANS = ['protect', 'sprint', 'breakaway', 'climber'];
+// [home, 14 Dec] (PR B) a tour's stage: { tourId, name, stage, stages, seed, fatigue, formK, gcGap, jerseys: { lider: id … },
+// setup, onDone(race) } — set by js/app/tours-ui.js before the stage starts; null for a single race
+let stageCtx = null;
+export function setStageContext(c) { stageCtx = c || null; }
 let armed = false;
 /** Arm (or disarm) the next ride as a race (the Races view's Start). */
 export function armRace(on) { armed = !!on; }
 /** The saved race setup ({ on, size, mode, difficulty }), cleaned; on: armed by the Races view. */
 export function raceSetup() {
   const r = settings.race && typeof settings.race === 'object' ? settings.race : {};
-  return { on: armed, size: clampSize(r.size ?? 20), mode: MODES.includes(r.mode) ? r.mode : 'ffa', difficulty: DIFFICULTY[r.difficulty] ? r.difficulty : 'medium' };
+  return { on: armed, size: clampSize(r.size ?? 20), mode: MODES.includes(r.mode) ? r.mode : 'ffa', difficulty: DIFFICULTY[r.difficulty] ? r.difficulty : 'medium',
+    plan: PLANS.includes(r.plan) ? r.plan : 'protect', role: r.role === 'domestique' ? 'domestique' : 'leader' };   // ([home, 14 Dec] team races: your team's plan, your role)
 }
 /** Change the saved setup (the Races view's controls). */
 export function setRaceSetup(change) {
@@ -39,12 +47,12 @@ export function setRaceSetup(change) {
 export function raceOptsText() { return ''; }
 export function renderRaceChoice() { renderOptsSummary(); }
 // the Routes menu's Start (not a resume of the race under way) rides without bots
-$('startBtn')?.addEventListener('click', () => { if (!(race && session.hasRide && sameAsCurrent())) armRace(false); }, { capture: true });
+$('startBtn')?.addEventListener('click', () => { if (!(race && session.hasRide && sameAsCurrent())) { armRace(false); setRaceStart(null); } }, { capture: true });
 
 // ---------- The race under way ----------
 let race = null;      // the Race, or null
 let R = null;         // { key, route, startM, setup, finishedNoted, lastEventAt }
-const raceKey = (setup) => `${session.route?.name}:${session.routeStart}:${session.routeFinishM ?? session.routeGoalM ?? 'lap'}:${setup.size}:${setup.mode}:${setup.difficulty}:${settings.ftp}`;
+const raceKey = (setup) => `${session.route?.name}:${session.routeStart}:${session.routeFinishM ?? session.routeGoalM ?? 'lap'}:${setup.size}:${setup.mode}:${setup.difficulty}:${setup.plan}:${setup.role}:${settings.ftp}:${stageCtx ? `${stageCtx.tourId}#${stageCtx.stage}` : ''}`;
 /** A route a race can run on: a course with a line to follow (not Endless, not a network free ride). */
 export const raceable = (r) => !!r && !r.endless && !r.endlessRide && !r.free;
 
@@ -62,7 +70,7 @@ function finishOf(r) {
  * there's none for it yet (or the ride is new); none otherwise.
  */
 export function prepareRace() {
-  const setup = raceSetup();
+  const setup = stageCtx ? { ...raceSetup(), ...stageCtx.setup, on: raceSetup().on } : raceSetup();
   if (!setup.on || session.mode !== 'route' || !session.route) { endRace(); return; }
   if (!raceable(session.route)) { endRace(); toast('Races need a route with a course (not Endless or a free ride)'); return; }
   const key = raceKey(setup);
@@ -70,26 +78,64 @@ export function prepareRace() {
   const r = session.route, startM = session.routeStart, finishM = finishOf(r);
   const params = session.physicsParams();
   const startLineM = startArchM(r, startM, { params, finishM }) - startM;
-  const seed = (Date.now() / 1000) | 0;
-  const field = makeField({ ...setup, ftp: settings.ftp, riderKg: settings.riderKg, seed, userName: profiles.active?.name?.trim() || 'You' });
+  const ctx = stageCtx;
+  // ([home, 14 Dec] a tour: the same seeded field every stage, as tired as its stages left it; the field's form from stage 1;
+  //  the overall gaps for the tactics; the stage's climbs and sprint)
+  const seed = ctx ? ctx.seed : (Date.now() / 1000) | 0;
+  const field = makeField({ ...setup, ftp: ctx?.ftp ?? settings.ftp, riderKg: settings.riderKg, seed, userName: profiles.active?.name?.trim() || 'You', userRole: setup.role, fatigue: ctx?.fatigue || null });
+  const eleAt = (d) => routeAt(r, wrapDist(r, startM + d)).ele;
+  const checkpoints = ctx ? courseCheckpoints(eleAt, startLineM, finishM) : [];
   race = new Race({ field, startLineM, finishM, params, seed, user: { name: profiles.active?.name?.trim() || 'You' },
-    gradeAt: (d) => routeAt(r, wrapDist(r, startM + d)).grade });
-  R = { key, route: r, startM, setup, finishedNoted: false, toastAt: 0 };
+    gradeAt: (d) => routeAt(r, wrapDist(r, startM + d)).grade, plan: setup.plan, checkpoints,
+    nudge: !ctx || ctx.stage === 0, formK: ctx && ctx.stage > 0 ? ctx.formK || 1 : 1, gcGap: ctx?.gcGap || null });
+  R = { key, route: r, startM, setup, finishedNoted: false, toastAt: 0, ctx };
+  session.raceCalls = field.mode === 'teams';   // ([home, 14 Dec] the handlebars' B, Z, ▲ and ▼ call your team)
+  wearJerseys(ctx?.jerseys);
   session.turnsLocked = !!r.netRide;
   session.draft = 0;
   toast(`Race: ${field.size} riders · ${field.mode === 'teams' ? `${field.teams.length} teams` : 'free-for-all'} · ${DIFFICULTY[field.difficulty].label}${r.netRide ? ' · the course follows the route (no turns)' : ''}`);
   log('app', `Race: ${field.size} riders, ${field.mode === 'teams' ? `${field.teams.length} teams` : 'free-for-all'}, ${DIFFICULTY[field.difficulty].label} (bots average ${Math.round(field.avgW)} W), ${fmtDist(finishM, 1)} ${distUnit()}`, 'ok');
 }
 
+/** [home, 14 Dec] The tour's jerseys on their holders: a bot's outfit, or yours (your own kit back after the stage). */
+let wearing = null;
+function wearJerseys(J) {
+  if (!J || !race) return;
+  for (const [j, id] of Object.entries(J)) {
+    if (!id || !JERSEY_KIT[j]) continue;
+    const b = race.bots.find((x) => x.id === id);
+    if (b) { b.kit = { ...(b.kit || { shorts: '#121418', frame: { a: '#1f2a44', b: '#ff7a1a' }, wheels: '#16171a', skin: '#d6a07c' }), jersey: { ...JERSEY_KIT[j], q: JERSEY_KIT[j].b } }; b.jersey = j; b.css = JERSEY_KIT[j].a; }
+    else if (id === 'you' && !wearing) { wearing = playerKit(); setPlayerKit({ ...(wearing || {}), jersey: { ...JERSEY_KIT[j], q: JERSEY_KIT[j].b } }); race.user.jersey = j; }
+  }
+  if (race.user) race.user.jerseys = Object.entries(J).filter(([, id]) => id === 'you').map(([j]) => j);
+}
+/** [home, 14 Dec] Your call to your team: 'attack' | 'chase' | 'pull' | 'sitin' (keys 1–4, the handlebars). */
+export function raceCall(kind) {
+  if (!race) return;
+  if (race.mode !== 'teams') { toast('Team calls are for team races'); return; }
+  const t = race.call(kind);
+  toast(t || 'No teammate free to answer');
+}
+for (const [ev, kind] of [['race-attack', 'attack'], ['race-chase', 'chase'], ['race-pull', 'pull'], ['race-sitin', 'sitin']]) session.addEventListener(ev, () => raceCall(kind));
+/** [home, 14 Dec] the stage scored once (js/app/tours-ui.js onDone): at the results, or when the race ends after your finish. */
+function scoreOnce() {
+  if (!race || !R?.ctx || R.scored || race.user.finishT == null) return;
+  R.scored = true;
+  try { R.ctx.onDone?.(race); } catch (err) { log('app', `Tour: ${err?.message || err}`, 'error'); }
+}
 /** No race any more (racing turned off, another ride, the ride over). */
 export function endRace() {
   if (!race) return;
+  scoreOnce();
   race = null; R = null;
-  session.draft = 0; session.turnsLocked = false;
+  session.draft = 0; session.turnsLocked = false; session.raceCalls = false;
+  if (wearing !== null) { setPlayerKit(wearing); wearing = null; import('./kit-ui.js').then((m) => m.refreshKit()).catch(() => {}); }
   renderRaceHud();
 }
 
 export const currentRace = () => race;
+/** (the stage under way, or null: the tests) */
+export const raceState = () => (R ? { ctx: !!R.ctx, scored: !!R.scored, resultsShown: !!R.resultsShown, finishedNoted: !!R.finishedNoted } : null);
 
 /** [features, 12 Dec, owner: "when the race concludes for the user, a pop-up with the race results and a prompt to save /
  *  export the .fit"] The summary opens this long after you cross the line (the riders round you cross meanwhile). */
@@ -112,8 +158,10 @@ session.addEventListener('tick', (e) => {
   if (!R.finishedNoted && race.user.finishT != null) {
     R.finishedNoted = true;
     const res = race.result();
-    noteRace({ place: res.place, field: res.field, difficulty: race.difficulty });
+    noteRace({ place: res.place, field: res.field, difficulty: race.difficulty, role: res.role === 'domestique' ? 'domestique' : null, leaderPlace: res.leaderPlace,
+      ...(R.ctx ? { stage: R.ctx.stage, tourId: R.ctx.tourId } : {}) });
     toast(`Race finished: ${ordinal(res.place)} of ${res.field}${res.place === 1 ? ' — you win!' : ''}`);
+    scoreOnce();   // ([home, 14 Dec] a tour's stage scored as you cross: riders still out on course at their projected times)
     R.resultsAt = performance.now() + RESULTS_AFTER_S * 1000;
   }
   // a DNF: the whole field home and you never crossed (stopped short): the results all the same, once
@@ -121,6 +169,7 @@ session.addEventListener('tick', (e) => {
   // the results pop up once (Keep riding closes them for good); not over a summary already open (a ride's own finish)
   if (R.resultsAt != null && !R.resultsShown && performance.now() >= R.resultsAt) {
     R.resultsShown = true;
+    scoreOnce();
     if (!$('summary').open) {
       const res = race.result();
       openSummary(res.place != null ? `Race finished — ${ordinal(res.place)} of ${res.field}` : 'Race — did not finish');
@@ -148,6 +197,15 @@ const colourOf = (row) => {
   return b?.css || '#ccc';
 };
 let lastHud = 0;
+/** [home, 14 Dec] the jerseys a rider wears in the HUD's list (a tour's stage): small swatches; the best team's number. */
+function jerseyTags(row) {
+  const J = R?.ctx?.jerseys;
+  if (!J) return '';
+  let h = '';
+  for (const j of ['lider', 'puntos', 'montana']) if (J[j] === row.id) h += `<em class="rc-j rc-${j}" title="${JERSEYS[j]}"></em>`;
+  if (J.equipo != null && row.team === J.equipo) h += '<em class="rc-j rc-equipo" title="Equipo">1</em>';
+  return h;
+}
 function renderRaceHud(now = performance.now()) {
   const box = $('hRace'), pill = $('hDraft');
   if (!box) return;
@@ -174,10 +232,11 @@ function renderRaceHud(now = performance.now()) {
   for (const k of [...show].sort((a, b) => a - b)) {
     if (k > last + 1) rows.push('<li class="sep">⋯</li>');
     const r = st[k];
-    rows.push(`<li class="${r.isUser ? 'me' : ''}"><span>${r.place}</span><i style="background:${colourOf(r)}"></i><span>${escapeHtml(r.isUser ? 'You' : r.name)}</span><span>${k === 0 ? (r.finishT != null ? 'finished' : 'leader') : fmtRaceGap(r.gapS)}</span></li>`);
+    rows.push(`<li class="${r.isUser ? 'me' : ''}"><span>${r.place}</span><i style="background:${colourOf(r)}"></i><span>${escapeHtml(r.isUser ? 'You' : r.name)}${jerseyTags(r)}</span><span>${k === 0 ? (r.finishT != null ? 'finished' : 'leader') : fmtRaceGap(r.gapS)}</span></li>`);
     last = k;
   }
-  box.innerHTML = `<div class="rc-pos"><b>${me.place} / ${st.length}</b><small>${done ? `finished · ${fmtRaceGap(race.user.finishT, '')}` : `${fmtDist(Math.max(0, race.finishM - session.routeRidden), 1)} ${distUnit()} to go`}</small></div>` +
+  const stageLine = R?.ctx ? `<div class="rc-note">${escapeHtml(R.ctx.name)} · stage ${R.ctx.stage + 1} of ${R.ctx.stages}${race.checkpoints.length ? ` · ${race.checkpoints.filter((c) => c.kind === 'climb').length} climbs, ${race.checkpoints.some((c) => c.kind === 'sprint') ? 'a sprint' : 'no sprint'}` : ''}</div>` : '';
+  box.innerHTML = stageLine + `<div class="rc-pos"><b>${me.place} / ${st.length}</b><small>${done ? `finished · ${fmtRaceGap(race.user.finishT, '')}` : `${fmtDist(Math.max(0, race.finishM - session.routeRidden), 1)} ${distUnit()} to go`}</small></div>` +
     `<div class="rc-gaps">${ahead ? `<small>ahead</small><b>${fmtRaceGap(gapTo(ahead), '−')}</b>` : ''}${behind ? `<small>behind</small><b>${fmtRaceGap(gapTo(behind))}</b>` : ''}${i > 0 ? `<small>leader</small><b>${fmtRaceGap(me.gapS)}</b>` : ''}</div>` +
     `<ol>${rows.join('')}</ol>`;
   box.hidden = false;
@@ -194,7 +253,7 @@ export function raceRidersFor(route) {
 /** The field on the minimap: [{ pos, color }] (route metres), or null. */
 export function raceDots(route) {
   if (!race || route !== R?.route) return null;
-  return race.bots.map((b) => ({ pos: wrapDist(route, R.startM + b.s), color: b.css || '#ddd' }));
+  return race.bots.map((b) => ({ pos: wrapDist(route, R.startM + b.s), color: b.css || '#ddd' }));   // ([home, 14 Dec] a jersey's holder: its colour, wearJerseys)
 }
 
 // ---------- The summary ----------
@@ -202,7 +261,8 @@ export function raceDots(route) {
 export function raceSummaryHtml() {
   if (!race || race.t0 == null) return '';
   const res = race.result();
-  noteRace(res.place != null ? { place: res.place, field: res.field, difficulty: race.difficulty } : null);   // (a DNF earns no race XP)
+  noteRace(res.place != null ? { place: res.place, field: res.field, difficulty: race.difficulty, role: res.role === 'domestique' ? 'domestique' : null, leaderPlace: res.leaderPlace,
+    ...(R?.ctx ? { stage: R.ctx.stage, tourId: R.ctx.tourId } : {}) } : null);   // (a DNF earns no race XP)
   const teamOf = (id) => race.field.teams.find((t) => t.id === id);
   const rows = res.rows.map((r) => {
     const t = teamOf(r.team), b = race.bots.find((x) => x.id === r.id);
@@ -213,5 +273,7 @@ export function raceSummaryHtml() {
   const head = res.place != null ? `<b>Race · ${ordinal(res.place)} of ${res.field}</b>` : `<b>Race · did not finish</b> <small class="muted">${fmtDist(Math.max(0, session.routeRidden), 1)} of ${fmtDist(res.finishM, 1)} ${distUnit()}</small>`;
   const teams = race.mode === 'teams' ? `<p class="muted small">Teams (best three places): ${res.teams.map((t, k) => `${k + 1}. ${escapeHtml(t.name)}${t.id === 0 ? ' (yours)' : ''}`).join(' · ')}</p>` : '';
   return `<div class="row">${head}<small class="muted">${DIFFICULTY[race.difficulty].label} · ${race.mode === 'teams' ? 'teams' : 'free-for-all'}</small></div>` +
-    `<table><thead><tr><th>#</th><th>Rider</th>${race.mode === 'teams' ? '<th>Team</th>' : ''}<th>Time</th><th>Gap</th></tr></thead><tbody>${rows}</tbody></table>${teams}`;
+    `<table><thead><tr><th>#</th><th>Rider</th>${race.mode === 'teams' ? '<th>Team</th>' : ''}<th>Time</th><th>Gap</th></tr></thead><tbody>${rows}</tbody></table>${teams}` +
+    (res.role === 'domestique' && res.leaderPlace ? `<p class="muted small">Your leader ${escapeHtml(res.leaderName || '')} finished ${ordinal(res.leaderPlace)}</p>` : '') +
+    (R?.ctx?.summaryHtml ? R.ctx.summaryHtml() : '');   // ([home, 14 Dec] a tour's stage: the overall and the jerseys)
 }

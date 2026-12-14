@@ -118,7 +118,7 @@ export const RIDER_RIM = { value: new THREE.Color('#ffcf92') };
 function kitUniforms() {
   const c = () => ({ value: new THREE.Color(0, 0, 0) });
   return { uKS: { value: new THREE.Vector4(0, 0, 0, 1) }, uJA: c(), uJB: c(), uJP: c(), uJQ: c(), uSh: c(), uFA: c(), uFB: c(), uWh: c(), uSk: { value: new THREE.Vector4(0, 0, 0, 0) },
-    uHm: { value: new THREE.Vector4(0, 0, 0, 0) }, uSo: { value: new THREE.Vector4(0, 0, 0, 0) }, uSoY: { value: -1e3 },   // ([home, 14 Dec] the helmet's colour; socks: colour, the band's top)
+    uHm: { value: new THREE.Vector4(0, 0, 0, 0) }, uSo: { value: new THREE.Vector4(0, 0, 0, 0) }, uSoY: { value: -1e3 }, uGl: { value: new THREE.Vector4(0, 0, 0, 0) },   // ([home, 14 Dec] the helmet's colour; socks: colour, the band's top)
     uLogo: { value: BLANK_LOGO }, uLogoOn: { value: 0 } };   // ([rider kit, 13 Dec] a jersey's logo: chest and back decals)
 }
 const BLANK_LOGO = new THREE.DataTexture(new Uint8Array([0, 0, 0, 0]), 1, 1); BLANK_LOGO.needsUpdate = true;
@@ -170,7 +170,7 @@ function riderMaterial(map, kit = null) {
         // [rider kit, 13 Dec] the kit's slots: the atlas's orange, navy and black texels, told apart by colour, recoloured by
         // part (aPart: js/world/rider.js PART_IDS) — the shading inside each (folds, letters' edges) kept as a lightness ratio
         varying float vPart; varying vec3 vRest;
-        uniform vec4 uKS; uniform vec3 uJA, uJB, uJP, uJQ, uSh, uFA, uFB, uWh; uniform vec4 uSk, uHm, uSo; uniform float uSoY;
+        uniform vec4 uKS; uniform vec3 uJA, uJB, uJP, uJQ, uSh, uFA, uFB, uWh; uniform vec4 uSk, uHm, uSo, uGl; uniform float uSoY;
         uniform sampler2D uLogo; uniform float uLogoOn;
         // the jersey's logo ([rider kit, 13 Dec]): a decal on the back (large) and the chest (small), projected on the rest pose
         // across the trunk's axis (from the pelvis up to the shoulders, three.js axes), reading the right way round from
@@ -215,8 +215,15 @@ function riderMaterial(map, kit = null) {
           if (wS > 0.) lin = mix(lin, bfTo(lin, bfToLin(vec3(.84, .627, .486)), uSk.rgb), wS);
           vec3 O = bfToLin(vec3(.98, .47, .11)), N = bfToLin(vec3(.12, .16, .27)), D = bfToLin(vec3(.07, .075, .08));
           vec3 o = lin;
-          if (p == 6. && uHm.w > .5) {   // ([home, 14 Dec] a helmet colour of its own: the shell, its navy trim a shade darker)
-            o = mix(o, bfTo(lin, O, uHm.rgb), wO);
+          // ([home, 14 Dec] the glasses: the aero visor's lens (the glossiest texels on the helmet), tinted, with a mirror's sheen)
+          float lens = (p == 5. || p == 6.) ? step(.97, vShade.y) : 0.;   // (the visor: on the helmet or the head, by its gloss)
+          if (lens > .5 && uGl.w > .5) {
+            o = uGl.rgb * (1.15 + .5 * clamp(bfLum(lin) / max(bfLum(bfToLin(vec3(.106, .133, .188))), 1e-4), 0., 1.));   // (bright: a mirror lens)
+          } else if (p == 6. && uHm.w > .5 && lens < .5) {   // ([home, 14 Dec] a helmet colour of its own: the white shell, its orange
+            // stripes a shade darker, its navy trim darker still
+            float wW = smoothstep(.72, .82, mx) * (1. - smoothstep(.06, .12, ch));
+            o = mix(o, bfTo(lin, bfToLin(vec3(.957)), uHm.rgb), wW);
+            o = mix(o, bfTo(lin, O, uHm.rgb * .7), wO);
             o = mix(o, bfTo(lin, N, uHm.rgb * .45), wN);
           } else if (p == 4. || p == 6.) {   // the trunk (jersey and shorts) and the helmet
             o = mix(o, bfTo(lin, O, p == 4. ? bfPattern() : uJA), wO);
@@ -552,6 +559,7 @@ export async function loadRider(opts = {}) {
       if (kit.skin) { const sc = new THREE.Color(kit.skin); U.uSk.value.set(sc.r, sc.g, sc.b, 1); } else U.uSk.value.w = 0;
       // ([home, 14 Dec] the helmet's own colour, or the kit's; socks to 11 % up the leg from its lowest point)
       if (kit.helmet) { const hc = new THREE.Color(kit.helmet); U.uHm.value.set(hc.r, hc.g, hc.b, 1); } else U.uHm.value.w = 0;
+      if (kit.glasses) { const gc = new THREE.Color(kit.glasses); U.uGl.value.set(gc.r, gc.g, gc.b, 1); } else U.uGl.value.w = 0;
       const lb = geometry.userData.partBox?.legR;
       if (kit.socks && lb) { const so = new THREE.Color(kit.socks); U.uSo.value.set(so.r, so.g, so.b, 1); U.uSoY.value = lb.min[1] + (lb.max[1] - lb.min[1]) * .11; } else U.uSo.value.w = 0;
       const logo = kit.jersey?.logo;

@@ -11,7 +11,7 @@
 // matches an id ending in -x) | { type: 'segmentTop', kind: 'climb' | 'sprint' } | { type: 'race', place, minField }
 // (that place or better, in a field of at least minField) — a list of rules: any one earns it.
 
-export const KIT_SLOTS = ['jersey', 'shorts', 'frame', 'wheels', 'helmet', 'socks', 'skin'];   // ([rider body, 13 Dec] skin tone: every one free; [home, 14 Dec] helmet and socks)
+export const KIT_SLOTS = ['jersey', 'shorts', 'frame', 'wheels', 'helmet', 'glasses', 'socks', 'skin'];   // ([rider body, 13 Dec] skin tone: every one free; [home, 14 Dec] helmet and socks)
 
 export const KIT_ITEMS = [
   // ---------- jerseys: the house kit
@@ -49,6 +49,17 @@ export const KIT_ITEMS = [
     a: '#e6b422', b: '#7a5a0e', p: '#fbf7ea', pattern: 'panel' },
   { id: 'jersey-champion', slot: 'jersey', name: 'Champion', how: 'Win a race of 15 riders or more', unlock: [{ type: 'race', place: 1, minField: 15 }],
     a: '#f8f8f6', b: '#f8f8f6', pattern: 'rainbow' },
+  // ---------- jerseys: tours ([home, 14 Dec] owner: "Race & tour kit": a classification's jersey held at a tour's end; a
+  // jersey for each tour won — invented designs, no real race's)
+  { id: 'jersey-lider', slot: 'jersey', name: 'Líder', how: 'Win a tour overall', unlock: [{ type: 'tour', kind: 'jersey', jersey: 'lider' }], a: '#e6b422', b: '#7a5a0e', p: '#fbf7ea', pattern: 'plain' },
+  { id: 'jersey-puntos', slot: 'jersey', name: 'Puntos', how: 'Win the points jersey at a tour’s end', unlock: [{ type: 'tour', kind: 'jersey', jersey: 'puntos' }], a: '#2fa84f', b: '#16602b', pattern: 'plain' },
+  { id: 'jersey-montana', slot: 'jersey', name: 'Montaña', how: 'Win the mountains jersey at a tour’s end', unlock: [{ type: 'tour', kind: 'jersey', jersey: 'montana' }], a: '#f6f6f2', b: '#d11f2a', p: '#d11f2a', pattern: 'polka' },
+  { id: 'jersey-equipo', slot: 'jersey', name: 'Equipo', how: 'Your team the best at a tour’s end', unlock: [{ type: 'tour', kind: 'jersey', jersey: 'equipo' }], a: '#f6d21a', b: '#1a1a1a', p: '#1a1a1a', pattern: 'panel' },
+  { id: 'jersey-tour-valle', slot: 'jersey', name: 'Vuelta al Valle campeón', how: 'Win the Vuelta al Valle', unlock: [{ type: 'tour', kind: 'win', tour: 'vuelta-al-valle' }], a: '#fcd116', b: '#003893', p: '#1f6b3a', q: '#ce1126', pattern: 'bands3' },
+  { id: 'jersey-tour-alpine', slot: 'jersey', name: 'Alpine tour campeón', how: 'Win the Alpine tour', unlock: [{ type: 'tour', kind: 'win', tour: 'alpine' }], a: '#f3f3ee', b: '#1f4fa8', p: '#c8202a', pattern: 'hoops' },
+  { id: 'jersey-tour-westcoast', slot: 'jersey', name: 'West Coast campeón', how: 'Win the West Coast tour', unlock: [{ type: 'tour', kind: 'win', tour: 'west-coast' }], a: '#1f6f8b', b: '#123f50', p: '#f2b134', pattern: 'fade' },
+  { id: 'jersey-tour-upstate', slot: 'jersey', name: 'Upstate NY campeón', how: 'Win the Upstate NY tour', unlock: [{ type: 'tour', kind: 'win', tour: 'upstate-ny' }], a: '#6b2d8f', b: '#2a1238', p: '#e8c547', pattern: 'sash' },
+  { id: 'jersey-tour-winner', slot: 'jersey', name: 'Tour winner', how: 'Win a tour of your own', unlock: [{ type: 'tour', kind: 'win', tour: 'custom' }], a: '#0e0f12', b: '#0e0f12', p: '#e6b422', pattern: 'panel' },
   // ---------- jerseys: levels
   { id: 'jersey-club', slot: 'jersey', name: 'Club', how: 'Reach level 3', unlock: [{ type: 'level', level: 3 }], a: '#1f3f7a', b: '#14284f', p: '#7ec8e3', pattern: 'hoops' },
   { id: 'jersey-retro', slot: 'jersey', name: 'Retro wool', how: 'Reach level 30', unlock: [{ type: 'level', level: 30 }], a: '#e9dfc8', b: '#5b2a1e', p: '#7a1f1f', q: '#1f3550', pattern: 'bands3' },
@@ -76,6 +87,12 @@ export const KIT_ITEMS = [
   { id: 'helmet-black', slot: 'helmet', name: 'Black', how: 'Free', unlock: [{ type: 'free' }], color: '#151618' },
   { id: 'helmet-red', slot: 'helmet', name: 'Red', how: 'Reach level 6', unlock: [{ type: 'level', level: 6 }], color: '#c8202a' },
   { id: 'helmet-gold', slot: 'helmet', name: 'Gold', how: 'Win a race', unlock: [{ type: 'race', place: 1, minField: 2 }], color: '#d4a72c' },
+  // ---------- glasses ([home, 14 Dec] the aero visor's lens: the eyes are behind it)
+  { id: 'glasses-dark', slot: 'glasses', name: 'Dark lens', how: 'Your first visor', unlock: [{ type: 'default' }], color: null },
+  { id: 'glasses-smoke', slot: 'glasses', name: 'Smoke', how: 'Free', unlock: [{ type: 'free' }], color: '#4a4d52' },
+  { id: 'glasses-gold', slot: 'glasses', name: 'Gold mirror', how: 'Reach level 11', unlock: [{ type: 'level', level: 11 }], color: '#d9a62a' },
+  { id: 'glasses-blue', slot: 'glasses', name: 'Blue mirror', how: 'Reach level 13', unlock: [{ type: 'level', level: 13 }], color: '#2a7fd9' },
+  { id: 'glasses-red', slot: 'glasses', name: 'Fire mirror', how: 'Finish a tour', unlock: [{ type: 'tour', kind: 'finish' }], color: '#e0482a' },
   // ---------- socks (a band above the shoe)
   { id: 'socks-none', slot: 'socks', name: 'No socks', how: 'Your first kit', unlock: [{ type: 'default' }], color: null },
   { id: 'socks-white', slot: 'socks', name: 'White', how: 'Free', unlock: [{ type: 'free' }], color: '#f0efe9' },
@@ -92,7 +109,7 @@ export const KIT_ITEMS = [
 ];
 
 export const KIT_BY_ID = Object.fromEntries(KIT_ITEMS.map((i) => [i.id, i]));
-export const DEFAULT_KIT = { jersey: 'jersey-bikefree', shorts: 'shorts-black', frame: 'frame-bikefree', wheels: 'wheels-black', helmet: 'helmet-kit', socks: 'socks-none', skin: 'skin-3' };
+export const DEFAULT_KIT = { jersey: 'jersey-bikefree', shorts: 'shorts-black', frame: 'frame-bikefree', wheels: 'wheels-black', helmet: 'helmet-kit', glasses: 'glasses-dark', socks: 'socks-none', skin: 'skin-3' };
 /** Items to earn (not the defaults, not the free skin tones). */
 export const EARNABLE = KIT_ITEMS.filter((i) => !i.unlock.some((r) => r.type === 'default' || r.type === 'free'));
 
@@ -104,10 +121,11 @@ const idMatch = (pat, id) => (pat.startsWith('*') ? id.endsWith(pat.slice(1)) : 
  * records ([{ achievementId, unlockedAt }]). (Read from the award lines: a ride saved before this counts too.)
  */
 export function kitFacts({ level = 1, achievements = [], awards = [] } = {}) {
-  const f = { level, achievements: new Set(achievements.filter((a) => a.unlockedAt).map((a) => a.achievementId)), segmentTop: { climb: false, sprint: false }, races: [] };
+  const f = { level, achievements: new Set(achievements.filter((a) => a.unlockedAt).map((a) => a.achievementId)), segmentTop: { climb: false, sprint: false }, races: [], tours: [] };
   for (const a of awards) for (const i of a.items || []) {
     if (i.kind === 'segment' && /top time/.test(i.label)) f.segmentTop[/^KOM/.test(i.label) ? 'climb' : 'sprint'] = true;
-    if (i.kind === 'race') { const m = /(\d+)\D+of (\d+)/.exec(i.label); if (m) f.races.push({ place: +m[1], field: +m[2] }); }
+    if (i.kind === 'race') { const m = /(\d+)\D+of (\d+)/.exec(i.label); if (i.race) f.races.push({ place: i.race.place, field: i.race.field }); else if (m) f.races.push({ place: +m[1], field: +m[2] }); }
+    if (i.kind === 'tour' && i.tour) f.tours.push(i.tour);   // ([home, 14 Dec] a tour's end)
   }
   return f;
 }
@@ -120,6 +138,8 @@ function ruleHolds(r, f) {
     case 'achievement': return r.ids.some((p) => [...f.achievements].some((id) => idMatch(p, id)));
     case 'segmentTop': return !!f.segmentTop?.[r.kind];
     case 'race': return (f.races || []).some((x) => x.place <= r.place && x.field >= (r.minField || 1));
+    case 'tour': return (f.tours || []).some((t) => (r.kind === 'finish' ? true : r.kind === 'jersey' ? (t.jerseys || []).includes(r.jersey)
+      : r.kind === 'win' ? t.gcPlace === 1 && (r.tour === 'custom' ? t.custom : t.id === r.tour) : false));
     default: return false;
   }
 }
@@ -143,14 +163,14 @@ export function cleanChoice(choice = {}, unlocked = null) {
 export function resolveKit(choice) {
   const c = cleanChoice(choice), J = KIT_BY_ID[c.jersey], F = KIT_BY_ID[c.frame];
   return { jersey: { a: J.a, b: J.b, p: J.p || J.a, q: J.q || J.b, pattern: J.pattern || 'plain', ...(J.logo ? { logo: J.logo } : {}) }, shorts: KIT_BY_ID[c.shorts].color, frame: { a: F.a, b: F.b }, wheels: KIT_BY_ID[c.wheels].color, skin: KIT_BY_ID[c.skin].color,
-    helmet: KIT_BY_ID[c.helmet]?.color ?? null, socks: KIT_BY_ID[c.socks]?.color ?? null };
+    helmet: KIT_BY_ID[c.helmet]?.color ?? null, glasses: KIT_BY_ID[c.glasses]?.color ?? null, socks: KIT_BY_ID[c.socks]?.color ?? null };
 }
 
 /** A random outfit for a bot: any items (locked ones too). rand: () → [0, 1). */
 export function botKit(rand = Math.random) {
   const pick = (slot) => { const l = KIT_ITEMS.filter((i) => i.slot === slot); return l[Math.floor(rand() * l.length)].id; };
   return resolveKit({ jersey: pick('jersey'), shorts: rand() < .7 ? 'shorts-black' : pick('shorts'), frame: pick('frame'), wheels: pick('wheels'), skin: pick('skin'),
-    helmet: rand() < .4 ? 'helmet-kit' : pick('helmet'), socks: rand() < .3 ? 'socks-none' : pick('socks') });   // ([home, 14 Dec] bots get helmets and socks too)
+    helmet: rand() < .4 ? 'helmet-kit' : pick('helmet'), glasses: rand() < .5 ? 'glasses-dark' : pick('glasses'), socks: rand() < .3 ? 'socks-none' : pick('socks') });   // ([home, 14 Dec] bots get helmets and socks too)
 }
 
 /** Items newly earned: in `after` and not in `before` (for the summary's card). */

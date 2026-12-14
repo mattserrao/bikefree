@@ -1,0 +1,215 @@
+// Tours in the app ([home, 14 Dec 2026], PR B; owner: "select from the existing tours … or create their own tour (1-4
+// stages)", "One stage per sitting"). The rules: js/race/stage-race.js; the prebuilt tours: js/race/tours.js.
+//   Tours tab        the prebuilt tours and your own; the one in progress with its standings (overall, points, mountains, team)
+//   Create a tour    a name, 1–4 stages from the routes a race can run on, the field; Save, or Start stage 1
+//   Continue bars    on the home screen and in Races: the next stage, or Abandon (asked first)
+// A tour's progress is kept per rider on this device (localStorage), one stage per sitting: each stage is a race
+// (js/app/race-ui.js setStageContext) on the same seeded field, scored when its results show; the last stage's ride carries
+// the tour's XP (js/app/xp-ui.js noteTour).
+// (Part of the app: js/app.js imports every module in js/app/.)
+import { TOURS, TOUR_BY_ID, MAX_STAGES } from '../race/tours.js';
+import { newTour, scoreStage, standings, jerseys, gcGaps, JERSEYS } from '../race/stage-race.js';
+import { $, toast, log, settings, profiles, trainer, fmtDist, distUnit, fmtElev, elevUnit, escapeHtml } from './core.js';
+import { raceSetup, setStageContext } from './race-ui.js';
+import { raceRoutes, startRaceOn, fieldHtml, bindField, onRaceTab, showTab } from './races-view.js';
+import { noteTour } from './xp-ui.js';
+import { onView, setView } from './home.js';
+
+// ---------- storage (per rider, this device) ----------
+const key = () => `bikefree.tours.v1.${profiles.active?.id || 'local'}`;
+function load() { try { return JSON.parse(localStorage.getItem(key())) || {}; } catch { return {}; } }
+function save(d) { try { localStorage.setItem(key(), JSON.stringify(d)); } catch (err) { log('app', `Tours: ${err?.message || err}`, 'error'); } }
+export const activeTour = () => load().active || null;
+const myTours = () => load().mine || [];
+
+// ---------- helpers ----------
+const fmtT = (s) => { const a = Math.max(0, Math.round(s)), h = Math.floor(a / 3600), m = Math.floor((a % 3600) / 60), x = a % 60; return h ? `${h}:${String(m).padStart(2, '0')}:${String(x).padStart(2, '0')}` : `${m}:${String(x).padStart(2, '0')}`; };
+const ord = (n) => { const t = n % 100, u = n % 10; return `${n}${t >= 11 && t <= 13 ? 'th' : u === 1 ? 'st' : u === 2 ? 'nd' : u === 3 ? 'rd' : 'th'}`; };
+function stageInfo(st) {
+  const r = raceRoutes().find((x) => x.id === st.item);
+  const km = st.km ?? r?.km ?? null, climb = st.climbM ?? r?.climb ?? null;
+  return { name: st.name || r?.name || st.item, sub: st.sub || r?.where || '', km, climb, ok: !!r };
+}
+const jerseySvg = (j) => `<em class="rc-j rc-${j}"></em>`;
+
+// ---------- the continue bars ----------
+function renderContinue() {
+  const t = activeTour();
+  for (const id of ['hubCont', 'rvCont']) {
+    const el = $(id);
+    if (!el) continue;
+    if (!t) { el.hidden = true; el.innerHTML = ''; continue; }
+    const st = t.stages[t.stage], info = stageInfo(st), J = jerseys(t), gc = standings(t, 'gc'), me = gc.findIndex((r) => r.id === 'you');
+    const gap = me > 0 ? ` · ${ord(me + 1)} overall, ${fmtT(gc[me].value - gc[0].value)} down` : me === 0 && t.stage > 0 ? ' · you lead the overall' : '';
+    const worn = Object.entries(J).filter(([j, v]) => v === 'you' && j !== 'equipo').map(([j]) => JERSEYS[j]);
+    el.innerHTML = `<span class="hc-j">${Object.entries(J).filter(([j, v]) => v === 'you' && j !== 'equipo').map(([j]) => jerseySvg(j)).join('') || jerseySvg('lider')}</span>` +
+      `<div class="hc-t"><b>${t.stage === 0 ? 'Start' : 'Continue'} ${escapeHtml(t.name)} · Stage ${t.stage + 1} of ${t.stages.length}</b>` +
+      `<small>${escapeHtml(info.name)}${info.km != null ? ` · ${fmtDist(info.km * 1000, 1)} ${distUnit()}` : ''}${gap}${worn.length ? ` · you wear ${worn.join(', ')}` : ''}</small></div>` +
+      `<button type="button" class="primary" data-tour-go ${trainer.connected ? '' : 'disabled'}>${trainer.connected ? `Ride stage ${t.stage + 1}` : 'Connect the trainer'}</button>` +
+      (id === 'rvCont' ? '<button type="button" class="hbtn" data-tour-abandon>Abandon tour</button>' : '');
+    el.hidden = false;
+  }
+}
+document.addEventListener('click', (e) => {
+  if (e.target.closest('[data-tour-go]')) { rideNextStage(); return; }
+  if (e.target.closest('[data-tour-abandon]')) {
+    const t = activeTour();
+    if (t && confirm(`Abandon ${t.name}? Its standings so far are lost.`)) { const d = load(); d.active = null; save(d); renderAll(); toast(`${t.name} abandoned`); }
+  }
+});
+
+// ---------- a stage ----------
+export async function rideNextStage() {
+  const t = activeTour();
+  if (!t || t.done) return;
+  const st = t.stages[t.stage];
+  setStageContext({
+    tourId: t.id, name: t.name, stage: t.stage, stages: t.stages.length, seed: t.seed, fatigue: t.fatigue, formK: t.formK, ftp: t.setup.ftp,
+    gcGap: t.stage > 0 ? gcGaps(t) : null, jerseys: t.stage > 0 ? jerseys(t) : null,
+    setup: { size: t.setup.size, mode: t.setup.mode, difficulty: t.setup.difficulty, plan: t.setup.plan, role: t.setup.role },
+    onDone: (race) => stageDone(t.id, t.stage, race), summaryHtml: () => tourSummaryHtml(),
+  });
+  if (!(await startRaceOn(st.item, { startM: st.startM || 0 }))) setStageContext(null);
+}
+
+/** A stage's results into the tour (once, when they show); the tour's end into the ride's XP. */
+function stageDone(tourId, stage, race) {
+  const d = load(), t = d.active;
+  if (!t || t.id !== tourId || t.stage !== stage) return;
+  const res = race.result();
+  const rows = res.rows.map((r) => ({ id: r.id, name: r.isUser ? (profiles.active?.name?.trim() || 'You') : r.name, team: r.team, isUser: r.isUser, finishT: r.time }));
+  const sum = scoreStage(t, { rows, checkpoints: race.checkpoints.map((c) => ({ kind: c.kind, cat: c.cat, double: c.double, order: c.order })), fatigue: race.fatigue(), formK: race.formK });
+  lastStage = { tour: JSON.parse(JSON.stringify(t)), sum };
+  if (t.done) {
+    const gc = standings(t, 'gc'), J = jerseys(t), place = gc.findIndex((r) => r.id === 'you') + 1;
+    const kept = Object.entries(J).filter(([j, v]) => (j === 'equipo' ? v === 0 && t.setup.mode === 'teams' : v === 'you')).map(([j]) => ({ id: j, name: JERSEYS[j] }));
+    const stageWins = t.stageWins.you || 0;
+    noteTour({ id: TOUR_BY_ID[t.id] ? t.id : 'custom', name: t.name, gcPlace: place, jerseys: kept, teamWin: J.equipo === 0 && t.setup.mode === 'teams', custom: !TOUR_BY_ID[t.id], stageWins });
+    d.history = [...(d.history || []), { id: t.id, name: t.name, at: Date.now(), gcPlace: place, jerseys: kept.map((j) => j.id), stageWins }].slice(-50);
+    d.active = null;
+    toast(place === 1 ? `You win ${t.name}!` : `${t.name} finished: ${ord(place)} overall`);
+  } else {
+    d.active = t;
+    toast(`Stage ${stage + 1}: ${sum.userPlace ? ord(sum.userPlace) : 'done'} · stage ${t.stage + 1} next`);
+  }
+  save(d);
+  log('app', `Tour ${t.name}: stage ${stage + 1} scored (winner ${sum.winnerName})`, 'ok');
+  setStageContext(null);
+  renderAll();
+}
+let lastStage = null;
+/** The summary's tour block (js/app/race-ui.js raceSummaryHtml): the overall after this stage and the jerseys. */
+export function tourSummaryHtml() {
+  if (!lastStage) return '';
+  const t = lastStage.tour, gc = standings(t, 'gc'), J = jerseys(t), lead = gc[0]?.value ?? 0;
+  const me = gc.findIndex((r) => r.id === 'you'), show = new Set([0, 1, 2, 3, 4, me].filter((i) => i >= 0));
+  const rows = [...show].sort((a, b) => a - b).map((i) => { const r = gc[i]; return `<tr class="${r.id === 'you' ? 'me' : ''}"><td>${i + 1}</td><td>${escapeHtml(r.id === 'you' ? 'You' : r.name)}${['lider', 'puntos', 'montana'].filter((j) => J[j] === r.id).map(jerseySvg).join('')}</td><td>${i === 0 ? fmtT(r.value) : `+${fmtT(r.value - lead)}`}</td></tr>`; }).join('');
+  const holder = (j) => (J[j] == null ? '—' : j === 'equipo' ? escapeHtml(`Team ${+J[j] + 1}`) : escapeHtml(J[j] === 'you' ? 'You' : t.names[J[j]] || J[j]));
+  return `<h4 class="tour-h">${escapeHtml(t.name)} · ${t.done ? 'final standings' : `after stage ${t.stage} of ${t.stages.length}`}</h4>` +
+    `<table><thead><tr><th>#</th><th>Overall</th><th>Time</th></tr></thead><tbody>${rows}</tbody></table>` +
+    `<p class="tour-j">${['lider', 'puntos', 'montana', 'equipo'].map((j) => `${jerseySvg(j)} ${JERSEYS[j]}: <b>${holder(j)}</b>`).join(' · ')}</p>`;
+}
+
+// ---------- Tours tab ----------
+let stTab = 'gc';
+function tourCard(def, { mine = false } = {}) {
+  const infos = def.stages.map(stageInfo), km = infos.reduce((a, x) => a + (x.km || 0), 0), climb = infos.reduce((a, x) => a + (x.climb || 0), 0);
+  const top = Math.max(1, ...infos.map((x) => x.climb || 0));
+  const reward = mine ? 'Tour winner jersey' : `${def.name} campeón jersey`;
+  const f = def.field || {};
+  return `<article class="hub-card tour" data-tour="${escapeHtml(def.id)}">
+    <div class="tour-top"><div><h3>${escapeHtml(def.name)}</h3><small class="hub-mu">${escapeHtml(def.where || 'Your tour')} · ${def.stages.length} stage${def.stages.length === 1 ? '' : 's'}</small></div>
+      <span class="badge">${f.size ?? raceSetup().size} riders · ${(f.mode ?? raceSetup().mode) === 'teams' ? 'Teams' : 'Free-for-all'}</span></div>
+    <ol class="tour-st">${infos.map((x, i) => `<li><span class="tn">${i + 1}</span><div><b>${escapeHtml(x.name)}</b>${x.sub ? `<small>${escapeHtml(x.sub)}</small>` : ''}<i class="tour-bar"><i style="width:${Math.max(5, Math.round(((x.climb || 0) / top) * 100))}%"></i></i></div>` +
+      `<small>${x.km != null ? `${fmtDist(x.km * 1000, 1)} ${distUnit()}` : ''}${x.climb != null ? ` · ${fmtElev(x.climb)} ${elevUnit()}` : ''}</small></li>`).join('')}</ol>
+    <div class="tour-tot">Total <b>${fmtDist(km * 1000, 1)} ${distUnit()}</b> · climbing <b>${fmtElev(climb)} ${elevUnit()}</b></div>
+    <div class="tour-jl">${['lider', 'puntos', 'montana', 'equipo'].map((j) => `<span>${jerseySvg(j)}${JERSEYS[j]}</span>`).join('')}</div>
+    <small class="hub-mu">Win it: <b>${escapeHtml(reward)}</b> · +600 XP</small>
+    <div class="tour-act"><button type="button" class="primary" data-tour-start="${escapeHtml(def.id)}">Start tour</button>${mine ? `<button type="button" class="hbtn" data-tour-delete="${escapeHtml(def.id)}">Delete</button>` : ''}</div>
+  </article>`;
+}
+function standingsHtml(t) {
+  const list = standings(t, stTab), lead = list[0]?.value ?? 0;
+  const fmt = (r, i) => (stTab === 'gc' || stTab === 'team' ? (i === 0 ? fmtT(r.value) : `+${fmtT(r.value - lead)}`) : `${r.value} pts`);
+  const name = (r) => (stTab === 'team' ? `Team ${r.team + 1}${r.team === 0 ? ' (yours)' : ''}` : r.id === 'you' ? 'You' : r.name);
+  const me = list.findIndex((r) => (stTab === 'team' ? r.team === 0 : r.id === 'you'));
+  const show = [...new Set([...list.keys()].slice(0, 10).concat(me >= 0 ? [me] : []))].sort((a, b) => a - b);
+  return `<div class="seg tight tour-stabs">${[['gc', 'Overall'], ['points', 'Points'], ['kom', 'Mountains'], ['team', 'Team']].map(([k, l]) => `<button type="button" data-st="${k}" class="${k === stTab ? 'on' : ''}">${l}</button>`).join('')}</div>` +
+    (list.length ? `<table class="tour-table"><tbody>${show.map((i) => `<tr class="${i === me ? 'me' : ''}"><td>${i + 1}</td><td>${escapeHtml(name(list[i]))}</td><td>${fmt(list[i], i)}</td></tr>`).join('')}</tbody></table>` : '<p class="hub-mu">After stage 1.</p>');
+}
+function renderTours() {
+  const box = $('rvTours');
+  if (!box) return;
+  const t = activeTour();
+  box.innerHTML = (t ? `<section class="hub-card tour-now"><h3>${escapeHtml(t.name)} · standings after ${t.stage} of ${t.stages.length} stages</h3>${standingsHtml(t)}</section>` : '') +
+    `<div class="tours">${TOURS.map((d) => tourCard(d)).join('')}${myTours().map((d) => tourCard(d, { mine: true })).join('')}</div>` +
+    `<section class="hub-card rv-field" id="rvTourField"></section>`;
+  $('rvTourField').innerHTML = fieldHtml({ xpLine: false }).replace('<h3>Field</h3>', '<h3>Your tours’ field and difficulty</h3><p class="rv-note">A prebuilt tour sets its own field size and kind; difficulty, team plan and role are yours.</p>');
+}
+$('rvTours')?.addEventListener('click', (e) => {
+  const st = e.target.closest('[data-st]');
+  if (st) { stTab = st.dataset.st; renderTours(); return; }
+  const go = e.target.closest('[data-tour-start]');
+  if (go) { startTour(go.dataset.tourStart); return; }
+  const del = e.target.closest('[data-tour-delete]');
+  if (del && confirm('Delete this tour?')) { const d = load(); d.mine = (d.mine || []).filter((x) => x.id !== del.dataset.tourDelete); save(d); renderTours(); }
+});
+bindField($('rvTours'), () => renderTours());
+
+/** Start a tour (prebuilt id or one of yours): asked first if another is under way; then its first stage. */
+export function startTour(id) {
+  const def = TOUR_BY_ID[id] || myTours().find((x) => x.id === id);
+  if (!def) return;
+  const cur = activeTour();
+  if (cur && !confirm(`${cur.name} is under way (stage ${cur.stage + 1} of ${cur.stages.length}). Abandon it and start ${def.name}?`)) return;
+  const s = raceSetup(), f = def.field || {};
+  const tour = newTour(def, { size: f.size ?? s.size, mode: f.mode ?? s.mode, difficulty: s.difficulty, plan: s.plan, role: s.role, ftp: settings.ftp, seed: (Date.now() / 1000) | 0 });
+  const d = load(); d.active = tour; save(d);
+  renderAll();
+  rideNextStage();
+}
+
+// ---------- Create a tour ----------
+let draft = { name: 'My tour', stages: ['', '', '', ''] };
+function renderBuild() {
+  const box = $('rvBuild');
+  if (!box) return;
+  const routes = raceRoutes();
+  const opts = (sel) => `<option value="">Add a stage…</option>` + routes.map((r) => `<option value="${escapeHtml(r.id)}" ${r.id === sel ? 'selected' : ''}>${escapeHtml(r.name)}${r.km != null ? ` (${fmtDist(r.km * 1000, 1)} ${distUnit()})` : ''}</option>`).join('');
+  const picked = draft.stages.filter(Boolean).map((id) => routes.find((r) => r.id === id)).filter(Boolean);
+  const km = picked.reduce((a, r) => a + (r.km || 0), 0), climb = picked.reduce((a, r) => a + (r.climb || 0), 0), top = Math.max(1, ...picked.map((r) => r.climb || 0));
+  box.innerHTML = `<div class="rv-two"><section class="hub-card rv-field">
+      <div><label class="lab" for="tbName">Tour name</label><input type="text" id="tbName" value="${escapeHtml(draft.name)}" maxlength="40"></div>
+      <div><span class="lab">Stages (1–${MAX_STAGES}), ridden in this order, one per sitting</span><div class="tb-slots">${draft.stages.map((s, i) => `<div class="tb-slot ${s ? '' : 'off'}"><span class="tn">${i + 1}</span><select id="tbStage${i}" aria-label="Stage ${i + 1}">${opts(s)}</select><button type="button" class="hbtn" data-tb-clear="${i}" aria-label="Remove stage ${i + 1}">×</button></div>`).join('')}</div></div>
+      <div><span class="lab">Profile</span><div class="tb-prof">${picked.length ? picked.map((r, i) => `<div><i style="height:${Math.max(8, Math.round(((r.climb || 0) / top) * 54))}px"></i>Stage ${i + 1}</div>`).join('') : '<small class="hub-mu">Add a stage</small>'}</div></div>
+      <div class="tour-tot">${picked.length} stage${picked.length === 1 ? '' : 's'} · total <b>${fmtDist(km * 1000, 1)} ${distUnit()}</b> · climbing <b>${fmtElev(climb)} ${elevUnit()}</b></div>
+      <div class="tour-jl">${['lider', 'puntos', 'montana', 'equipo'].map((j) => `<span>${jerseySvg(j)}${JERSEYS[j]}</span>`).join('')}</div>
+    </section>
+    <section class="hub-card rv-field" id="tbField"></section></div>`;
+  $('tbField').innerHTML = fieldHtml({ xpLine: false }) + `<div class="rv-xp"><span>Win the tour</span><b>+600 XP · Tour winner jersey</b></div>
+    <div class="tour-act"><button type="button" class="primary" id="tbStart" ${picked.length && trainer.connected ? '' : 'disabled'}>${trainer.connected ? 'Start stage 1' : 'Connect the trainer to start'}</button><button type="button" class="hbtn" id="tbSave" ${picked.length ? '' : 'disabled'}>Save tour</button></div>`;
+}
+function draftDef() {
+  const stages = draft.stages.filter(Boolean).map((id) => ({ item: id, name: raceRoutes().find((r) => r.id === id)?.name || id }));
+  return { id: `mine-${Date.now().toString(36)}`, name: (draft.name || 'My tour').trim().slice(0, 40) || 'My tour', where: 'Your tour', stages };
+}
+$('rvBuild')?.addEventListener('change', (e) => {
+  const m = /^tbStage(\d)$/.exec(e.target.id || '');
+  if (m) { draft.stages[+m[1]] = e.target.value; renderBuild(); }
+});
+$('rvBuild')?.addEventListener('input', (e) => { if (e.target.id === 'tbName') draft.name = e.target.value; });
+$('rvBuild')?.addEventListener('click', (e) => {
+  const c = e.target.closest('[data-tb-clear]');
+  if (c) { draft.stages[+c.dataset.tbClear] = ''; renderBuild(); return; }
+  if (e.target.closest('#tbSave')) { const def = draftDef(); const d = load(); d.mine = [...(d.mine || []), def].slice(-20); save(d); toast(`${def.name} saved under Tours`); showTab('tours'); return; }
+  if (e.target.closest('#tbStart')) { const def = draftDef(); const d = load(); d.mine = [...(d.mine || []), def].slice(-20); save(d); startTour(def.id); }
+});
+bindField($('rvBuild'), () => renderBuild());
+
+function renderAll() { renderContinue(); if ($('setup').dataset.view === 'races') { renderTours(); renderBuild(); } }
+onRaceTab((t) => { if (t === 'tours') renderTours(); if (t === 'build') renderBuild(); renderContinue(); });
+onView((v) => { if (v === 'home' || v === 'races') renderContinue(); });
+let devOn = null;
+document.addEventListener('bf:devices', () => { if (trainer.connected === devOn) return; devOn = trainer.connected; renderAll(); });
+renderContinue();
+export { renderAll as renderTours };

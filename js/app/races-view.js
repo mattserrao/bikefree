@@ -10,13 +10,13 @@ import { raceXp } from '../xp.js';
 import { $, settings, trainer, fmtDist, distUnit, fmtElev, elevUnit, escapeHtml, toast } from './core.js';
 import { routeItems, setSelectedRouteId } from './routes-menu.js';
 import { previewSelectedRoute, previewRoute } from './route-loading.js';
-import { showPane } from './route-options.js';
-import { raceSetup, setRaceSetup, armRace, raceable } from './race-ui.js';
+import { showPane, setRaceStart } from './route-options.js';
+import { raceSetup, setRaceSetup, armRace, raceable, setStageContext, currentRace } from './race-ui.js';
 import { countryOf } from './place-map.js';
 import { onView } from './home.js';
 
 // ---------- tabs ----------
-let tab = 'single';
+let tab = 'tours';   // ([home, 14 Dec] PR B: the tours first)
 function showTab(t) {
   tab = t;
   for (const b of document.querySelectorAll('[data-rtab]')) { const on = b.dataset.rtab === t; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); }
@@ -73,6 +73,9 @@ export function fieldHtml({ startLabel, xpLine = true } = {}) {
     <div><label class="lab" for="rvSize">Riders: <b id="rvSizeOut">${r.size}</b> (you included)</label><input type="range" id="rvSize" min="5" max="40" step="1" value="${r.size}"></div>
     <div><span class="lab">Kind</span>${seg('mode', [['ffa', 'Free-for-all'], ['teams', 'Teams']], r.mode)}</div>
     <div><span class="lab">Difficulty</span>${seg('difficulty', [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']], r.difficulty)}</div>
+    ${r.mode === 'teams' ? `<div><span class="lab">Team plan</span>${seg('plan', [['protect', 'Protect the leader'], ['sprint', 'Sprint'], ['breakaway', 'Breakaway'], ['climber', 'Climber']], r.plan)}</div>
+    <div><span class="lab">Your role</span>${seg('role', [['leader', 'Leader'], ['domestique', 'Domestique']], r.role)}</div>
+    <div class="rv-calls">In the race: <kbd>1</kbd> Attack · <kbd>2</kbd> Chase · <kbd>3</kbd> Pull · <kbd>4</kbd> Sit in<br>On the Zwift Ride: B attack · ▼ chase · ▲ pull · Z sit in</div>` : ''}
     <p class="rv-note">${r.size - 1} bots averaging ${avg} W: ${Math.round(DIFFICULTY[r.difficulty].mult * 100)} % of your FTP (${settings.ftp} W), spread ±16 %. If you ride well above or below your FTP in the first 5 minutes, the field adjusts to your form (up to 10 %, once).${r.mode === 'teams' ? ' Teams are even, you counted in.' : ''} Drafting lightens your trainer.</p>
     ${xpLine ? `<div class="rv-xp"><span>Win on ${DIFFICULTY[r.difficulty].label}</span><b>+${win} XP</b></div>` : ''}
     ${startLabel ? `<button type="button" class="primary start" id="rvStart" ${trainer.connected ? '' : 'disabled'}>${trainer.connected ? escapeHtml(startLabel) : 'Connect the trainer to start'}</button>` : ''}`;
@@ -94,7 +97,8 @@ function renderField() {
 bindField($('rvField'), renderField);
 
 /** Start a race on a route item: previewed as the Routes menu would, armed, ridden. */
-export async function startRaceOn(itemId) {
+export async function startRaceOn(itemId, { startM = 0 } = {}) {
+  setRaceStart({ offsetM: startM });
   setSelectedRouteId(itemId);
   showPane('route');
   await previewSelectedRoute();
@@ -104,9 +108,9 @@ export async function startRaceOn(itemId) {
   await startRide();
   return true;
 }
-$('rvField').addEventListener('click', (e) => { if (e.target.closest('#rvStart') && picked) startRaceOn(picked); });
+$('rvField').addEventListener('click', (e) => { if (e.target.closest('#rvStart') && picked) { setStageContext(null); startRaceOn(picked); } });
 
-onView((v) => { if (v === 'races') { renderRoutes(); showTab(tab); } });
+onView((v) => { if (v === 'races') { renderRoutes(); showTab(tab); } else if (!currentRace()) setRaceStart(null); });   // (Routes and Workouts: your own start and length again)
 // (the trainer pairing changes the Start button)
 let devOn = null;
 document.addEventListener('bf:devices', () => { if (trainer.connected === devOn) return; devOn = trainer.connected; if ($('setup').dataset.view === 'races' && tab === 'single') renderField(); });

@@ -105,10 +105,10 @@
       <div class="rv-head"><h2>Races</h2><p>Race bots in your trainer’s world. Win a stage, take a jersey, keep it as kit.</p></div>
       <div class="hub-cont" id="rvCont" hidden></div>
       <div class="seg rv-tabs" role="tablist" aria-label="Race kind">
-        <button type="button" role="tab" data-rtab="tours" aria-selected="false">Tours</button><button type="button" role="tab" data-rtab="single" aria-selected="true" class="on">Single race</button><button type="button" role="tab" data-rtab="build" aria-selected="false">Create a tour</button>
+        <button type="button" role="tab" data-rtab="tours" aria-selected="true" class="on">Tours</button><button type="button" role="tab" data-rtab="single" aria-selected="false">Single race</button><button type="button" role="tab" data-rtab="build" aria-selected="false">Create a tour</button>
       </div>
-      <div class="rv-pane" data-rpane="tours" id="rvTours" hidden></div>
-      <div class="rv-pane" data-rpane="single" id="rvSingle">
+      <div class="rv-pane" data-rpane="tours" id="rvTours"></div>
+      <div class="rv-pane" data-rpane="single" id="rvSingle" hidden>
         <div class="rv-two">
           <section class="hub-card"><h3>Pick a route</h3><input type="search" id="rvSearch" placeholder="Find a route" aria-label="Find a route"><ul class="rv-routes" id="rvRoutes" role="listbox" aria-label="Routes"></ul></section>
           <section class="hub-card rv-field" id="rvField"></section>
@@ -634,7 +634,7 @@
         <div class="kit-view"><canvas id="kitView" width="360" height="360"></canvas><div class="kit-count muted small" id="kitCount"></div></div>
         <div class="kit-pick">
           <div class="seg kit-tabs" id="kitTabs" role="tablist">
-            <button type="button" data-slot="jersey" class="on">Jersey</button><button type="button" data-slot="shorts">Shorts</button><button type="button" data-slot="frame">Frame</button><button type="button" data-slot="wheels">Wheels</button><button type="button" data-slot="helmet">Helmet</button><button type="button" data-slot="socks">Socks</button><button type="button" data-slot="skin">Skin</button>
+            <button type="button" data-slot="jersey" class="on">Jersey</button><button type="button" data-slot="shorts">Shorts</button><button type="button" data-slot="frame">Frame</button><button type="button" data-slot="wheels">Wheels</button><button type="button" data-slot="helmet">Helmet</button><button type="button" data-slot="glasses">Glasses</button><button type="button" data-slot="socks">Socks</button><button type="button" data-slot="skin">Skin</button>
           </div>
           <div class="kit-grid" id="kitGrid"></div>
           <div class="kit-detail muted small" id="kitDetail"></div>

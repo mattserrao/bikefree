@@ -16,7 +16,7 @@ import { renderHudStatic, renderHud, renderTurnPrompt } from './hud.js';
 import { previewRoute } from './route-loading.js';
 import { previewWorkout } from './workouts-ui.js';
 import { openSummary } from './summary.js';
-import { prepareRace, raceRidersFor, raceDots } from './race-ui.js';   // [features, 12 Dec] races against bots
+import { prepareRace, raceRidersFor, raceDots, currentRace, raceCall } from './race-ui.js';   // [features, 12 Dec] races against bots
 
 // ---------- Start and finish arches in the 3D world ----------
 // START about ten seconds of easy pedalling in, named for where you are; FINISH (or GOAL, when you keep
@@ -270,6 +270,7 @@ document.addEventListener('keydown', (e) => {
   else if (k === 'l' || k === 'L') session.lap();
   else if ((k === 'n' || k === 'N') && session.mode === 'workout') session.skipSegment();
   else if ((k === 'm' || k === 'M') && onRideScreen) cycleMinimap();
+  else if (['1', '2', '3', '4'].includes(k) && onRideScreen && currentRace()) raceCall(['attack', 'chase', 'pull', 'sitin'][+k - 1]);   // ([home, 14 Dec] your team's calls)
   else if ((k === 'a' || k === 'A' || k === 'd' || k === 'D') && onRideScreen && session.turnRide) { if (session.turn(k === 'a' || k === 'A' ? -1 : 1)) renderTurnPrompt(true); }
   else if ((k === ',' || k === '.') && trainer.demo) setDemoSpeed(DEMO_MPH + (k === '.' ? 5 : -5));
   else if ((k === 'f' || k === 'F') && onRideScreen) toggleFullscreen();
