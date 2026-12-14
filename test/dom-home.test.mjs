@@ -92,3 +92,34 @@ test('[menu tidy] Endless is a small link (no bubble strip under the map), top l
   $('homeLink').click();
   assert.deepEqual(page.errors.map(String), []);
 });
+
+test('[1.0.2] Routes opens with no route picked: the preview is the prompt until one is clicked; a slice empties it again', async () => {
+  doc.querySelector('.hub-mode[data-view="routes"]').click();
+  await page.until(() => $('pvAside').classList.contains('is-empty'), 4000, 'the empty preview');
+  assert.equal($('pvEmpty').hidden, false);
+  assert.equal($('cityList').querySelector('.city-row.on'), null, 'no route marked in the list');
+  await page.until(() => $('cityList').querySelector('.city-row-btn, [data-id]'), 4000, 'the routes listed');
+  ($('cityList').querySelector('.city-row-btn') || $('cityList').querySelector('[data-id]')).click();
+  await page.until(() => !$('pvAside').classList.contains('is-empty'), 4000, 'a route picked');
+  $('pmHomeSlices').querySelector('[data-go="us"]').click();
+  await page.until(() => $('pvAside').classList.contains('is-empty'), 4000, 'empty again on another slice');
+  doc.querySelector('#pmUS .pm-slice-home').click();
+  $('homeLink').click();
+  doc.querySelector('.hub-mode[data-view="routes"]').click();
+  assert.ok($('pvAside').classList.contains('is-empty'), 'and on coming back to Routes');
+  $('homeLink').click();
+  assert.deepEqual(page.errors.map(String), []);
+});
+
+test('[1.0.2] a short circuit raced in laps: Circuit de Kerbrume, 3 laps (its card says so; the race is three laps long)', async () => {
+  doc.querySelector('.hub-mode[data-view="races"]').click();
+  doc.querySelector('[data-rtab="tours"]').click();
+  await page.until(() => $('rvTours').querySelector('[data-tour="tour-kerbrume"]'), 4000, 'the tours');
+  assert.match($('rvTours').querySelector('[data-tour="tour-kerbrume"]').textContent, /Circuit de Kerbrume · 3 laps/);
+  if ($('startBtn').disabled) { $('trainerBtn').click(); await page.until(() => !$('startBtn').disabled, 4000, 'the trainer'); }
+  $('rvTours').querySelector('[data-tour-start="tour-kerbrume"]').click();
+  await page.until(() => page.bike.race && $('loadScreen').hidden, 10000, 'stage 1 loaded');
+  const r = page.bike.session.route, lap = r.netRide && !r.netOpen ? r.lapM : r.total;
+  assert.ok(Math.abs(page.bike.race.finishM - 3 * lap) < 1, `${page.bike.race.finishM} vs 3 × ${lap}`);
+  assert.deepEqual(page.errors.map(String), []);
+});

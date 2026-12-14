@@ -29,8 +29,9 @@ const fmtT = (s) => { const a = Math.max(0, Math.round(s)), h = Math.floor(a / 3
 const ord = (n) => { const t = n % 100, u = n % 10; return `${n}${t >= 11 && t <= 13 ? 'th' : u === 1 ? 'st' : u === 2 ? 'nd' : u === 3 ? 'rd' : 'th'}`; };
 function stageInfo(st) {
   const r = raceRoutes().find((x) => x.id === st.item);
-  const km = st.km ?? r?.km ?? null, climb = st.climbM ?? r?.climb ?? null;
-  return { name: st.name || r?.name || st.item, sub: st.sub || r?.where || '', km, climb, ok: !!r };
+  const n = st.laps > 1 ? st.laps : 1;   // ([1.0.2] a short circuit's laps: its distance and climbing that many times)
+  const km = st.km ?? (r?.km != null ? r.km * n : null), climb = st.climbM ?? (r?.climb != null ? r.climb * n : null);
+  return { name: `${st.name || r?.name || st.item}${n > 1 ? ` · ${n} laps` : ''}`, sub: st.sub || r?.where || '', km, climb, ok: !!r };
 }
 // [brumes tours, 14 Dec] (owner: "tour cards should have an image from one of the route cards") a stage's route picture:
 // a Côte des Brumes route's own, a scenic route's, a CNY / SKAN route's map picture
@@ -83,7 +84,7 @@ export async function rideNextStage() {
     setup: { size: t.setup.size, mode: t.setup.mode, difficulty: t.setup.difficulty, plan: t.setup.plan, role: t.setup.role },
     onDone: (race) => stageDone(t.id, t.stage, race), summaryHtml: () => tourSummaryHtml(),
   });
-  if (!(await startRaceOn(st.item, { startM: st.startM || 0 }))) setStageContext(null);
+  if (!(await startRaceOn(st.item, { startM: st.startM || 0, laps: st.laps || 1 }))) setStageContext(null);
 }
 
 /** A stage's results into the tour (once, when they show); the tour's end into the ride's XP. */
@@ -136,9 +137,9 @@ function tourCard(def, { mine = false } = {}) {
     ${img ? `<img class="tour-img" src="${escapeHtml(img)}" alt="" loading="lazy" decoding="async">` : ''}
     <div class="tour-top"><div>${def.grand ? '<small class="tour-kick">Grand tour</small>' : ''}<h3>${escapeHtml(def.name)}</h3><small class="hub-mu">${escapeHtml(def.where || 'Your tour')} · ${def.stages.length} stage${def.stages.length === 1 ? '' : 's'}</small></div>
       <span class="badge">${f.size ?? raceSetup().size} riders · ${(f.mode ?? raceSetup().mode) === 'teams' ? 'Teams' : 'Free-for-all'}</span></div>
-    <ol class="tour-st">${infos.map((x, i) => `<li><span class="tn">${i + 1}</span><div><b>${escapeHtml(x.name)}</b>${x.sub ? `<small>${escapeHtml(x.sub)}</small>` : ''}<i class="tour-bar"><i style="width:${Math.max(5, Math.round(((x.climb || 0) / top) * 100))}%"></i></i></div>` +
+    <ol class="tour-st">${infos.map((x, i) => `<li><span class="tn">${i + 1}</span><div><b>${escapeHtml(x.name)}</b>${x.sub ? `<small>${escapeHtml(x.sub)}</small>` : ''}<i class="tour-bar" title="Climbing: the bar is full on the tour's hilliest stage"><i style="width:${Math.max(5, Math.round(((x.climb || 0) / top) * 100))}%"></i></i></div>` +
       `<small>${x.km != null ? `${fmtDist(x.km * 1000, 1)} ${distUnit()}` : ''}${x.climb != null ? ` · ${fmtElev(x.climb)} ${elevUnit()}` : ''}</small></li>`).join('')}</ol>
-    <div class="tour-tot">Total <b>${fmtDist(km * 1000, 1)} ${distUnit()}</b> · climbing <b>${fmtElev(climb)} ${elevUnit()}</b></div>
+    <div class="tour-tot">Total <b>${fmtDist(km * 1000, 1)} ${distUnit()}</b> · climbing <b>${fmtElev(climb)} ${elevUnit()}</b> <small class="hub-mu">· <i class="tour-key"></i> each stage's climbing</small></div>
     <div class="tour-jl">${['lider', 'puntos', 'montana', 'equipo'].map((j) => `<span>${jerseySvg(j)}${JERSEYS[j]}</span>`).join('')}</div>
     <small class="hub-mu">Win it: <b>${escapeHtml(reward)}</b> · +600 XP${def.grand ? ' · finish it: +400 XP and the finisher’s socks' : ''}</small>
     <div class="tour-act"><button type="button" class="primary" data-tour-start="${escapeHtml(def.id)}">Start tour</button>${mine ? `<button type="button" class="hbtn" data-tour-delete="${escapeHtml(def.id)}">Delete</button>` : ''}</div>

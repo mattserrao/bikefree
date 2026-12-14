@@ -318,7 +318,8 @@ export function renderPlaceMap(cards, cities, selectedRouteId = null) {
   // Ensure the aspect ratio stays the same as Côte des Brumes window") one frame, whichever region is open: Côte des Brumes'
   // painted map (HOME_AR) beside the closed slices, or a region's map in the same space with Côte des Brumes a slice too
   const px = Math.max(240, (root.clientWidth || 700) - (phone ? 18 : 26));
-  const SLIVER = phone ? 40 : 64, GAP = 8, closedN = regions.length - 1 + (home ? 1 : 0);
+  const SLIVER = phone ? 30 : 38, GAP = 6,   // ([1.0.2] owner: thinner when collapsed)
+  closedN = regions.length - 1 + (home ? 1 : 0);
   const openPx = px - closedN * (SLIVER + GAP), sliceH = Math.round(home ? openPx / HOME_AR : openPx * H / W);
   const boxW = Math.min(openPx, sliceH * open.W / open.H);   // (a tall map — Colombia — kept to the slice's height)
   // (the buttons over the map's top corners — "+ Add a GPX route" — count as taken for the labels)

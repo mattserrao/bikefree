@@ -18,7 +18,7 @@ import {
   graphCityOf, routeCache, selectedRouteId, setSelectedRouteId, GOALS, goalTags, routeGoal, routeCards,
   renderRouteCards, drawThumbs,
 } from './routes-menu.js';
-import { previewRoute, graphNetsDone, graphMaps, graphMapLabels, graphNet, previewSelectedRoute } from './route-loading.js';
+import { routePicked, setRoutePicked, previewRoute, graphNetsDone, graphMaps, graphMapLabels, graphNet, previewSelectedRoute } from './route-loading.js';
 import { removeNetRoute } from './offline-ui.js';
 
 // ---------- City panel (a ride network's map and routes) ----------
@@ -75,7 +75,7 @@ function openCity(baseId) {
   const card = cityCard();
   if (!card) return;
   city.goal = routeGoal;
-  city.sel = card.routes.some((x) => x.id === selectedRouteId) ? selectedRouteId : null;
+  city.sel = routePicked() && card.routes.some((x) => x.id === selectedRouteId) ? selectedRouteId : null;   // ([1.0.2] none marked until you pick)
   city.seg = null; city.segIds = null; city.focus = null; city.hint = '';
   city.view = { k: 1 };
   $('cityDlg').showModal();
@@ -97,7 +97,7 @@ function showCityInline(baseId) {
   if (!card) return;
   city.goal = routeGoal;
   if (fresh) { city.seg = null; city.segIds = null; city.focus = null; city.hint = ''; city.view = { k: 1 }; }
-  city.sel = card.routes.some((x) => x.id === selectedRouteId) ? selectedRouteId : null;
+  city.sel = routePicked() && card.routes.some((x) => x.id === selectedRouteId) ? selectedRouteId : null;   // ([1.0.2] none marked until you pick)
   renderCity();
   loadCityMap(card).then((loaded) => { if (loaded && city.inline && city.baseId === baseId) { renderCity(); renderCityMap(); drawThumbs(); } })
     .catch((err) => log('app', `Could not load ${card.name}: ${err.message}`, 'error'));
@@ -233,7 +233,10 @@ function renderCityMap() {
   $('cityMapHint').textContent = city.hint || (fe ? `${fe.name} · Enter to see its routes` : '');   // ([menu review] no standing how-to line: the lines are plainly tappable)
   $('cityMapHint').hidden = !$('cityMapHint').textContent;
 }
+// [1.0.2] Routes opened again: no route marked on the map or in the list until you pick one
+document.addEventListener('bf:view', (e) => { if (e.detail === 'routes' && city.inline && city.sel) { city.sel = null; renderCity(); renderCityMap(); } });
 function citySelect(id, { scroll = true, fromMap = false, focusRide = false } = {}) {
+  setRoutePicked(true);   // ([1.0.2] a route picked on the map or in the list: the preview shows it)
   city.sel = id;
   renderCity();
   if (city.inline) {   // ([menu-map] in the menu: it's the chosen route, previewed on the right; the page stays put)

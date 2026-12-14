@@ -13,6 +13,7 @@ import * as store from '../store.js';   // [1.0.1] your last route (the Routes c
 import { levelFor } from '../xp.js';
 import { $, profiles, settings, imperial, escapeHtml, toast } from './core.js';
 import { chooseWorkout } from './workouts-ui.js';   // [workouts on routes]
+import { setRoutePicked } from './route-loading.js';
 import { showPane } from './route-options.js';
 import { kitNow, swatchCss } from './kit-ui.js';
 import { loadAchievementsDoc, segmentMaps } from './segments-ui.js';
@@ -30,8 +31,15 @@ export function setView(v) {
   $('setup').dataset.view = view;
   $('crumb').hidden = view === 'home';
   $('crumbName').textContent = CRUMB[view] || '';
-  if (view === 'routes') showPane('route');
+  if (view === 'routes') {
+    setRoutePicked(false);   // ([1.0.2] the preview empty until you pick a route)
+    showPane('route');
+    // ([1.0.2] owner: "on first load, des Brumes map is a solid color and blank" — it was drawn at boot while Routes was
+    // hidden, 0 px wide: drawn again now it's on screen, as a resize does)
+    requestAnimationFrame(() => dispatchEvent(new (document.defaultView?.Event || Event)('resize')));
+  }
   for (const fn of listeners) { try { fn(view); } catch { /* (a view's own redraw) */ } }
+  document.dispatchEvent(new (document.defaultView?.CustomEvent || CustomEvent)('bf:view', { detail: view }));   // ([1.0.2] the menu's own modules: no import of this one)
   if (view === 'home') renderHome();
   scrollTo({ top: 0 });
 }
@@ -52,7 +60,7 @@ $('hubKitBtn').addEventListener('click', press('pdKit'));
 $('hpFtp').addEventListener('click', async () => {
   setView('routes');
   const w = await chooseWorkout((it) => it.ftpTest);
-  if (w) toast(`${w.name} chosen — it rides on this route, or pick another`);
+  if (w) toast(`${w.name} chosen — pick a route to ride it on`);
 });
 // the trainer chip (home only, or while the demo's on) takes you to the devices
 $('devChip').addEventListener('click', () => { if (view !== 'home') setView('home'); }, { capture: true });

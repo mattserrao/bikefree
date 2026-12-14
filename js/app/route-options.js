@@ -80,7 +80,7 @@ const routeKeyOf = (r) => r?.id || r?.name || 'route';
 // [home, 14 Dec] a race's own start (the Races view: a single race or a tour's stage): forward, from its offset (Les 21
 // Virages: Le Bourg-d'Oisans on the Alpe's stage), the whole way (Length: Open) — your Routes choices untouched
 let raceStart = null;
-export function setRaceStart(o) { raceStart = o ? { offsetM: Number(o.offsetM) || 0 } : null; }
+export function setRaceStart(o) { raceStart = o ? { offsetM: Number(o.offsetM) || 0, laps: Math.max(1, Math.round(Number(o.laps) || 1)) } : null; }   // ([1.0.2] laps: a loop ridden so many times)
 export const raceStartNow = () => raceStart;
 function startOf(r) {
   if (raceStart) return { reverse: false, offsetM: raceStart.offsetM };

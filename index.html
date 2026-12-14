@@ -93,11 +93,12 @@
         </section>
         <div class="hub-cont" id="hubCont" hidden></div>
         <div class="hub-modes">
-          <!-- [1.0.1] (owner: "how to make routes and races bigger, more interesting") big live cards: the pictures cross-fade
+          <!-- [1.0.2] the pictures: routes/home/ (tools/lib/race-shot.js — you in elite kit; the races with a bunch round you).
+               [1.0.1] (owner: "how to make routes and races bigger, more interesting") big live cards: the pictures cross-fade
                through their routes; a live line — your last route, the tour under way (js/app/home.js renderLive) -->
-          <button type="button" class="hub-mode hm-big" data-view="routes"><span class="hm-pics" aria-hidden="true"><img src="routes/places/goingtothesun.webp" alt=""><img src="routes/places/longvalley/lv-loop.webp" alt="" loading="lazy"><img src="routes/places/bigsur.webp" alt="" loading="lazy"><img src="routes/places/km18.webp" alt="" loading="lazy"></span>
+          <button type="button" class="hub-mode hm-big" data-view="routes"><span class="hm-pics" aria-hidden="true"><img src="routes/home/routes-goingtothesun.webp" alt=""><img src="routes/home/routes-tour-des-brumes.webp" alt="" loading="lazy"><img src="routes/home/routes-bigsur.webp" alt="" loading="lazy"><img src="routes/home/routes-km18.webp" alt="" loading="lazy"></span>
             <span class="hm-tx"><b>Routes</b><small>Select a single route to ride</small><span class="hm-live" id="hmRoutesLive"></span></span></button>
-          <button type="button" class="hub-mode hm-big hm-race" data-view="races"><span class="hm-pics" aria-hidden="true"><img src="routes/places/picodeaguila.webp" alt=""><img src="routes/places/longvalley/lv-kerbrume-classic.webp" alt="" loading="lazy"><img src="routes/places/longvalley/lv-pic.webp" alt="" loading="lazy"><img src="routes/places/alpedhuez.webp" alt="" loading="lazy"></span>
+          <button type="button" class="hub-mode hm-big hm-race" data-view="races"><span class="hm-pics" aria-hidden="true"><img src="routes/home/races-picodeaguila.webp" alt=""><img src="routes/home/races-kerbrume.webp" alt="" loading="lazy"><img src="routes/home/races-pic.webp" alt="" loading="lazy"><img src="routes/home/races-alpedhuez.webp" alt="" loading="lazy"></span>
             <span class="hm-tx"><b>Races</b><small>Stage-race tours, a single-route race, or build your own tour of 1–4 stages</small><span class="hm-live" id="hmRacesLive"></span></span></button>
         </div>
       </div>
@@ -182,7 +183,9 @@
         </div>
       </div>
 
-      <aside class="preview">
+      <aside class="preview" id="pvAside">
+        <!-- [1.0.2] (owner) empty until you pick a route -->
+        <div class="pv-empty" id="pvEmpty" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 20l-5.5-2.5V4L9 6.5m0 13.5l6-2.5M9 20V6.5m6 11V4m0 13.5l5.5 2.5V6.5L15 4M9 6.5L15 4"/></svg><b>Pick a route</b><span>on the map or in the list</span></div>
         <div class="pv-hero" id="pvHeroBox" hidden><img id="pvHero" alt="" width="640" height="360"></div>
         <div class="pv-kicker" id="pvKicker">Route</div>
         <h3 class="pv-title" id="pvTitle">—</h3>

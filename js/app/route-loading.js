@@ -10,6 +10,11 @@ import { renderOffline } from './offline-ui.js';
 
 // ---------- Route loading ----------
 let previewRoute = null;   // the route the menu's preview shows
+// [1.0.2] (owner: "have the right hand route window be blank until a route is clicked. When clicking through slices, this
+// should be blank too") whether you've picked a route in this visit to Routes: until then the preview is an empty prompt
+let picked = false;
+const routePicked = () => picked;
+function setRoutePicked(v) { picked = !!v; }
 // Loads in flight, by item id / network URL: the city's ~40 routes load together, and each used to fetch and parse
 // the city loop, its scenery and all 11 areas' GPX again (and build the network again) — 600+ requests before the
 // list showed (PLAN 7.11). Now each is fetched and built once.
@@ -93,4 +98,4 @@ async function previewSelectedRoute() {
 const closeMenus = () => { for (const d of document.querySelectorAll('details.more')) d.open = false; };
 document.addEventListener('click', (e) => { if (!e.target.closest('details.more')) closeMenus(); });
 
-export { previewRoute, loadRouteItem, graphNetsDone, graphMaps, graphMapLabels, graphNet, previewSelectedRoute, closeMenus };
+export { routePicked, setRoutePicked, previewRoute, loadRouteItem, graphNetsDone, graphMaps, graphMapLabels, graphNet, previewSelectedRoute, closeMenus };

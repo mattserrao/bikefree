@@ -8,7 +8,7 @@ import { $, log, settings, fmtDist, distUnit, fmtElev, elevUnit, escapeHtml } fr
 import { lapView } from './route-options.js';
 import { loadPreviewManifest, groupedCards, watchMore, loadIdeas, watchIdeas, renderScenery } from './preview.js';
 import { drawCityThumb, openCity, renderCity, renderCityMap, city, showCityInline, hideCityInline } from './city-panel.js';
-import { loadRouteItem, previewSelectedRoute } from './route-loading.js';
+import { loadRouteItem, previewSelectedRoute, routePicked, setRoutePicked } from './route-loading.js';
 import { workoutCache } from './workouts-ui.js';
 import { renderPlaceMap, onPlace, selectedPlace, setSelectedPlace } from './place-map.js';   // [place map]
 import { placeHero } from './place-hero.js';   // [menu-map]
@@ -181,7 +181,7 @@ function renderRouteCards() {
       : r.lapLoop || it.lapLoop ? `${fmtDist(r.total, 1)} ${distUnit()} lap · ${fmtElev(r.ascent).toLocaleString()} ${elevUnit()}`   // ([hetchhetchy] a loop ridden in laps)
       : `${fmtDist(r.turnS || r.total, 1)} ${distUnit()} each way · ${fmtElev(r.ascent).toLocaleString()} ${elevUnit()}`;
     const tags = goalTags(it);
-    return `<button class="rcard ${it.id === selectedRouteId ? 'on' : ''}" data-id="${it.id}"><canvas></canvas>
+    return `<button class="rcard ${routePicked() && it.id === selectedRouteId ? 'on' : ''}" data-id="${it.id}"><canvas></canvas>
       <div><b>${escapeHtml(it.name.replace(' (built-in)', ''))}</b><div class="rsub">${escapeHtml(it.park || it.group)} · ${sub}</div>${tags.length ? `<div class="rtags">${tags.map((t) => `<span>${label[t]}</span>`).join('')}</div>` : ''}</div></button>`;
   };
   $('routeCards').innerHTML = (shown.length ? '' : '<p class="muted">No routes for that goal yet.</p>') + groupedCards([...top, ...rest], card, selectedRouteId)   /* (the city cards first in their section: Production or In Progress) */;
@@ -224,7 +224,7 @@ function renderPlaceView(place, shown) {
   $('addGpxHere').hidden = place.key !== 'mine';   // ([menu-simple 2] your routes: add another here)
   const rows = shown.filter((it) => !it.city);
   $('placeList').innerHTML = rows.length ? rows.map((it) => {
-    const on = it.id === selectedRouteId, tags = goalTags(it), label = Object.fromEntries(GOALS);
+    const on = routePicked() && it.id === selectedRouteId, tags = goalTags(it), label = Object.fromEntries(GOALS);
     return `<li class="city-row ${on ? 'on' : ''}"><button type="button" class="city-row-btn" data-id="${escapeHtml(it.id)}" aria-pressed="${on}">
       <span class="cr-name">${escapeHtml(shortName(it.name.replace(' (built-in)', '')))}${tags.length ? `<span class="cr-tagline">${tags.map((t) => label[t]).join(' · ')}</span>` : ''}</span><span class="cr-facts">${escapeHtml(routeSub(it))}</span></button></li>`;
   }).join('') : '<li class="muted city-none">No routes here for that goal yet.</li>';
@@ -237,10 +237,12 @@ function renderPlaceView(place, shown) {
   if (hero && $('pmHero').getAttribute('src') !== hero) $('pmHero').src = hero;
   if (line) requestAnimationFrame(() => drawTrace($('pmTrace'), line, 1e9));   // (the whole line in the accent: it's the route)
 }
+document.addEventListener('bf:view', (e) => { if (e.detail === 'routes') { renderRouteCards(); requestAnimationFrame(drawThumbs); } });   // ([1.0.2] unmarked again; the thumbnails drawn now they're on screen)
 $('addGpxHere').addEventListener('click', () => $('gpxFile').click());
 $('placeList').addEventListener('click', (e) => {
   const row = e.target.closest('.city-row-btn');
   if (!row) return;
+  setRoutePicked(true);
   selectedRouteId = row.dataset.id;
   renderRouteCards();
   previewSelectedRoute();
@@ -271,6 +273,7 @@ onPlace((place) => {
     const pick = first?.city ? (first.routes.find((r) => r.id === selectedRouteId) || first.routes[0] || first.free) : first;
     if (pick && !place.cards.some((c) => c.id === selectedRouteId || c.routes?.some((r) => r.id === selectedRouteId))) selectedRouteId = pick.id;
   }
+  setRoutePicked(false);   // ([1.0.2] another place (a slice, or back home): the preview empty until a route is picked there)
   renderRouteCards(); renderScenery();
   previewSelectedRoute();
 });
@@ -278,6 +281,7 @@ $('routeCards').addEventListener('click', (e) => {
   const card = e.target.closest('.rcard');
   if (!card) return;
   if (card.dataset.city) { openCity(card.dataset.city); return; }
+  setRoutePicked(true);
   selectedRouteId = card.dataset.id;
   for (const c of $('routeCards').querySelectorAll('.rcard')) c.classList.toggle('on', c === card);
   previewSelectedRoute();
