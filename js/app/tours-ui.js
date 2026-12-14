@@ -143,7 +143,7 @@ function stageDone(tourId, stage, race) {
     const gc = standings(t, 'gc'), J = jerseys(t), place = gc.findIndex((r) => r.id === 'you') + 1;
     const kept = Object.entries(J).filter(([j, v]) => (j === 'equipo' ? v === 0 && t.setup.mode === 'teams' : v === 'you')).map(([j]) => ({ id: j, name: JERSEYS[j] }));
     const stageWins = t.stageWins.you || 0;
-    noteTour({ id: TOUR_BY_ID[t.id] ? t.id : 'custom', ...(TOUR_BY_ID[t.id]?.grand ? { grand: true } : {}), name: t.name, gcPlace: place, jerseys: kept, teamWin: J.equipo === 0 && t.setup.mode === 'teams', custom: !TOUR_BY_ID[t.id], stageWins });
+    noteTour({ id: TOUR_BY_ID[t.id] ? t.id : 'custom', ...(TOUR_BY_ID[t.id]?.grand ? { grand: true } : {}), name: t.name, gcPlace: place, jerseys: kept, teamWin: J.equipo === 0 && t.setup.mode === 'teams', custom: !TOUR_BY_ID[t.id], stageWins, stages: t.results.length });   // ([1.2.1] its XP per stage)
     d.history = [...(d.history || []), { id: t.id, name: t.name, at: Date.now(), gcPlace: place, jerseys: kept.map((j) => j.id), stageWins, stages: t.results.map((r) => r.userPlace ?? null) }].slice(-50);   // ([1.2.0] each stage's placing)
     d.active = null;
     toast(place === 1 ? `You win ${t.name}!` : `${t.name} finished: ${ord(place)} overall`);

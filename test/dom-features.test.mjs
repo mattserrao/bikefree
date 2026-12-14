@@ -54,7 +54,7 @@ test('XP: the summary shows the ride\'s XP; a discarded ride earns nothing, a sa
   const km = Math.floor(session.distanceM / 1000);
   const saved = await finishWith('sumSave');
   const plus = Number(/\+([\d,]+) XP/.exec(saved)[1].replace(/,/g, ''));
-  assert.ok(plus >= km * 10, `+${plus} XP for ${km} km`);
+  assert.ok(plus >= km * 3, `+${plus} XP for ${km} km`);   // ([1.2.1] 3 a km, and 6 a moving minute)
   await page.until(async () => (await dataStore().getXp(u)).xp === plus, 4000, 'the award saved');
   await page.until(() => new RegExp(`${plus.toLocaleString('en-US')} XP`).test($('xpLine').textContent), 4000, 'the menu\'s total');
   assert.deepEqual(page.errors.map(String), []);
@@ -125,5 +125,24 @@ test('a race: set up in the Races section, the field in the world, the place on 
   const { raceSetup } = await import('../js/app/race-ui.js');
   $('startBtn').dispatchEvent(new page.window.Event('click', { bubbles: true, cancelable: true }));
   assert.equal(raceSetup().on, false);
+  assert.deepEqual(page.errors.map(String), []);
+});
+
+test('[1.2.1] a General achievement pays its XP once (one held before 1.2.1 too); a workout ridden to its end earns its line', async () => {
+  const u = profiles.active?.id || 'local';
+  const before = (await dataStore().getXp(u)).xp;
+  await dataStore().unlockAchievement(u, 'general-everesting', { at: Date.now() });   // (held before: no award yet)
+  const { checkGeneral } = await import('../js/app/general-ui.js');
+  await checkGeneral();
+  const paid = (await dataStore().getXpAwards(u)).filter((a) => a.id === 'xp-general-general-everesting');
+  assert.equal(paid.length, 1); assert.equal(paid[0].xp, 1000);
+  await checkGeneral();
+  assert.equal((await dataStore().getXpAwards(u)).filter((a) => /^xp-general-/.test(a.id) && a.id === 'xp-general-general-everesting').length, 1, 'once');
+  assert.ok((await dataStore().getXp(u)).xp >= before + 1000);
+  // a workout's end
+  const { noteWorkout, currentAward } = await import('../js/app/xp-ui.js');
+  noteWorkout({ name: 'Sweet spot', minutes: 30 });
+  const a = currentAward(0);
+  assert.ok(!session.recorder?.startedAt || a.items.some((i) => i.kind === 'workout' && i.xp === 160), JSON.stringify(a.items));
   assert.deepEqual(page.errors.map(String), []);
 });

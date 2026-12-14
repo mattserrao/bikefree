@@ -4,7 +4,7 @@
 // written to the data layer only when the ride is saved — a discarded ride earns nothing, as with the segment efforts.
 // The menu shows the level and total (#xpLine, the profile button), the summary the ride's "+N XP" and its lines.
 // (Part of the app: js/app.js imports every module in js/app/.)
-import { rideAward, levelFor } from '../xp.js';
+import { rideAward, levelFor, achievementXp } from '../xp.js';
 import { dataStore, createRideJournal } from '../data/index.js';
 import { $, log, profiles, session, escapeHtml } from './core.js';
 
@@ -18,7 +18,7 @@ const fmtXp = (n) => Math.round(n).toLocaleString('en-US');
 let F = null;   // { rideId, efforts: [], achievements: [], race, lastKm }
 function facts() {
   const rid = rideIdNow();
-  if (!F || (rid != null && F.rideId !== rid)) F = { rideId: rid, efforts: [], achievements: [], race: null, tour: null, lastKm: 0 };
+  if (!F || (rid != null && F.rideId !== rid)) F = { rideId: rid, efforts: [], achievements: [], race: null, tour: null, workout: null, lastKm: 0 };
   if (F.rideId == null) F.rideId = rid;
   return F;
 }
@@ -28,7 +28,7 @@ export function currentAward(distanceM = session.distanceM) {
   const f = facts();
   const finish = session.mode === 'route' && session.route && session.routeDone ? { distanceM: session.routeFinishM ?? session.route.total ?? 0 } : f.finish || null;
   if (finish) f.finish = finish;   // (kept: the summary's session.finish() resets the route's state)
-  const a = rideAward({ distanceM, routeFinish: finish, efforts: f.efforts, achievements: f.achievements, race: f.race, tour: f.tour });
+  const a = rideAward({ distanceM, movingS: session.movingS || 0, routeFinish: finish, efforts: f.efforts, achievements: f.achievements, workout: f.workout, race: f.race, tour: f.tour });
   return { ...a, demo: isDemo(), map: f.map ?? null };
 }
 
@@ -42,17 +42,23 @@ function keep(distanceM) {
 /** A segment finished: { name, kind, first, pb, top, map }. */
 export function noteEffort(e) { const f = facts(); f.efforts.push(e); if (e.map) f.map = e.map; keep(); }
 /** An achievement unlocked: { name }. */
-export function noteAchievement(a) { facts().achievements.push({ name: a.name }); keep(); }
+export function noteAchievement(a) { facts().achievements.push({ name: a.name, xp: achievementXp(a) }); keep(); }   // ([1.2.1] its tier)
 /** The race's result for the user: { place, field, difficulty } (the latest replaces the last). */
 export function noteRace(r) { facts().race = r ? { place: r.place, field: r.field, difficulty: r.difficulty, ...(r.role ? { role: r.role, leaderPlace: r.leaderPlace ?? null } : {}), ...(r.stage != null ? { stage: r.stage, tourId: r.tourId ?? null } : {}) } : null; keep(); }
+/** [1.2.1] a workout ridden to its end: { name, minutes, ftpTest }. */
+export function noteWorkout(w) { facts().workout = w || null; keep(); }
+session.addEventListener('workoutFinished', () => {
+  const w = session.workout;
+  if (w && session.recorder?.active) noteWorkout({ name: w.name || 'Workout', minutes: (w.duration || 0) / 60, ftpTest: !!w.ftpTest });
+});
 /** [home, 14 Dec] a tour finished on this ride's stage: its overall place, jerseys kept, best team (js/app/tours-ui.js). */
 export function noteTour(t) { facts().tour = t || null; keep(); }
 
 // the distance's XP kept up to date in the journal once a km (a crash's recovered ride keeps it)
 session.addEventListener('tick', () => {
   if (!session.running) return;
-  const f = facts(), km = Math.floor(session.distanceM / 1000);
-  if (km !== f.lastKm) { f.lastKm = km; keep(); }
+  const f = facts(), km = Math.floor(session.distanceM / 1000), min = Math.floor((session.movingS || 0) / 60);
+  if (km !== f.lastKm || min !== f.lastMin) { f.lastKm = km; f.lastMin = min; keep(); }   // ([1.2.1] the minutes earn too)
 });
 
 /** The ride is over (js/app/segments-ui.js segmentsRideEnded, after its journal was committed or dropped). */
