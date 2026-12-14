@@ -131,10 +131,12 @@ function goalTags(it) {
   }
   return GOALS.map(([k]) => k).filter((k) => tags.has(k));
 }
-let routeGoal = GOALS.some(([k]) => k === settings.routeGoal) ? settings.routeGoal : 'all';
+// ([13 Dec] owner: "Under routes — all / flat / hilly — remove these": no goal chips; the list always shows every route, so a
+//  goal saved before can't keep filtering out of sight)
+let routeGoal = 'all';
 // ([menu-simple 2] the goals as chips over the place's list, no dropdown)
 function renderGoalSeg() {
-  $('goalChips').innerHTML = GOALS.filter(([k]) => ['all', 'flat', 'hilly'].includes(k) || k === routeGoal).map(([k, label]) => `<button type="button" data-goal="${k}" class="${k === routeGoal ? 'on' : ''}" aria-pressed="${k === routeGoal}">${k === 'new' ? 'New' : label}</button>`).join('');
+  const el = $('goalChips'); el.innerHTML = ''; el.hidden = true;   // ([13 Dec] the chips removed)
 }
 $('goalChips').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-goal]');

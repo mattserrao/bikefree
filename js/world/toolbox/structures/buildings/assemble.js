@@ -510,6 +510,8 @@ function selfBuiltRoof(ctx, r, f) {
     W0.box(t, -.48, .48, -.2, .2, top + stand, top + stand + 1.05); W0.box(t, -.2, .2, -.48, .48, top + stand, top + stand + 1.05);
     W0.box(g, -.34, .34, -.34, .34, top + stand + 1.05, top + stand + 1.18, { bottom: true });
   }
+  // ([km18 perf, 13 Dec] the columns and the begun courses go where the tank goes: the main mesh on a near (full) house,
+  //  the near-detail mesh — drawn within detailReachM — on the rest; they had been in every house's main mesh to 9 km)
   const begun = h(4) < (st.unfinished || 0);
   if (h(5) < (st.rebar || 0) || begun) {
     // the corner columns (and one mid-wall on a long side), grey concrete, with the rebar standing out of each
@@ -518,8 +520,8 @@ function selfBuiltRoof(ctx, r, f) {
     const colH = begun ? 1 + h(6) * 1.2 : .35 + h(6) * .5;
     for (const [sa, sb] of cols) {
       const c = corner(r, sa * (r.hu - .14), sb * (r.hv - .14)), g = { ...r, cx: c[0], cz: c[1] };
-      w.set({ code: S.CONCRETE, col: C(srgb('#b7b2a7')), win: [0, 0, 0, 0] });
-      w.box(g, -.14, .14, -.14, .14, top, top + .7 + colH);
+      W0.set({ code: S.CONCRETE, col: C(srgb('#b7b2a7')), win: [0, 0, 0, 0] });
+      W0.box(g, -.14, .14, -.14, .14, top, top + .7 + colH);
       if (R.full) {
         w.set({ code: S.STEEL, col: C(srgb('#6a4a3a')) });
         for (const [ra, rb] of [[-.07, -.07], [.07, -.07], [.07, .07], [-.07, .07]]) w.box(g, ra - .012, ra + .012, rb - .012, rb + .012, top + .7 + colH, top + 1.45 + colH);
@@ -527,10 +529,10 @@ function selfBuiltRoof(ctx, r, f) {
     }
     if (begun) {
       // the next storey's first courses of bare hollow brick along the front and one side
-      w.set({ code: S.BRICK, col: C(srgb('#b4643f')), win: [0, 0, 0, 0] });
+      W0.set({ code: S.BRICK, col: C(srgb('#b4643f')), win: [0, 0, 0, 0] });
       const hh = .5 + h(7) * .9, sF = R.front === 0 ? -1 : R.front === 2 ? 1 : 0;
-      if (sF) w.box(f, -r.hu + .14, r.hu - .14, sF > 0 ? r.hv - .26 : -r.hv + .12, sF > 0 ? r.hv - .12 : -r.hv + .26, top + .7, top + .7 + hh);
-      w.box(f, r.hu - .26, r.hu - .12, -r.hv + .14, r.hv - .14, top + .7, top + .7 + hh * .7);
+      if (sF) W0.box(f, -r.hu + .14, r.hu - .14, sF > 0 ? r.hv - .26 : -r.hv + .12, sF > 0 ? r.hv - .12 : -r.hv + .26, top + .7, top + .7 + hh);
+      W0.box(f, r.hu - .26, r.hu - .12, -r.hv + .14, r.hv - .14, top + .7, top + .7 + hh * .7);
     }
   }
 }

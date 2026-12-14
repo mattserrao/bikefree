@@ -11,7 +11,7 @@ import * as THREE from '../../../../vendor/three.js';
 /** The LOD distances (m): LOD 0 within the first, LOD 1 within the second, LOD 2 beyond (or the coarsest the kit has). */
 export const PLACE_LOD_M = [180, 600];
 
-export function placeKitAssets(kits, list = [], { toLocal = null, heightAt = () => 0, material = null } = {}) {
+export function placeKitAssets(kits, list = [], { toLocal = null, heightAt = () => 0, material = null, lodM = PLACE_LOD_M } = {}) {   // ([km18 perf] lodM: a scene's own LOD distances)
   const group = new THREE.Group(); group.name = 'Placed models';
   const mat = material || new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .86, metalness: 0 });
   const byAsset = new Map(), missing = [];
@@ -42,7 +42,7 @@ export function placeKitAssets(kits, list = [], { toLocal = null, heightAt = () 
       const n = [0, 0, 0];
       for (const it of s.items) {
         const d = Math.hypot(it.x - cam.x, it.z - cam.z);
-        let k = d < PLACE_LOD_M[0] ? 0 : d < PLACE_LOD_M[1] ? 1 : 2;
+        let k = d < lodM[0] ? 0 : d < lodM[1] ? 1 : 2;
         while (k > 0 && !s.meshes[k]) k--;
         const im = s.meshes[k] || s.meshes.find(Boolean);
         im.setMatrixAt(n[k]++, it.m);

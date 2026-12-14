@@ -61,7 +61,8 @@ S['vegetation'] = {
     'layout': 'forest-edge', 'canopyM': 22, 'edge': {'mownM': 5.0, 'shrubM': 7.5}, 'treeScale': [0.85, 1.15],   # [km18 feel, 13 Dec] edge 6.5/10 → 5/7.5: green to the road's edge (Street View 13.4, 15.8 km), not parkland
    
     'cover': ['pastocorto', 'guinea', 'helecho', 'pastocorto', 'guineaseca', 'guinea'], 'coverScale': [0.6, 1.1],
-    'vergeDensity': 0.85, 'forestDensity': 1.0, 'rich': True, 'coverBoost': 2.2, 'sliceScatter': True, 'tierKeep': [1, 0.66, 0.5],
+    'vergeDensity': 0.85, 'forestDensity': 1.0, 'rich': True, 'coverBoost': 1.7,   # [km18 perf, 13 Dec] 2.2 → 1.7: ground cover was ~375k triangles at the hairpin
+    'sliceScatter': True, 'tierKeep': [1, 0.66, 0.5],
     # the view of Cali: the trees on the valley side open up now and then above the barrios
     'windows': {'everyM': 700, 'lengthM': 190, 'reachM': 280, 'downhill': True, 'downhillM': 160, 'keep': 0.12, 'atLengthM': 220,
                 'at': [6400, 7600, 8900, 9600, 12300]},
@@ -174,7 +175,10 @@ S['places'] = {'buildingsM': 400, 'liftsM': 0, 'powerM': 300, 'landcoverCellM': 
 S['placesFile'] = 'routes/scenes/km18-places.bin.gz'
 S['buildings'] = {'reachM': 6000, 'chunkM': 1500}
 # [ascenso polish] chunkM 400: each stretch's near detail is a smaller last step (it was a 16 ms frame per km)
-S['buildingKit'] = {'detailM': 120, 'dressingM': 70, 'chunkM': 400, 'detailBudgetMs': 2, 'lowKeepM': 220, 'styles': [
+# [km18 perf, 13 Dec] reachM 9000 (the default) → 5000: from El Saladito the whole barrio 3–6 km below was drawn at full cost
+# (348k triangles in 24 calls) as specks in the haze; detailReachM 650 → 400: canopies, steps and gutters past 400 m are
+# under a pixel
+S['buildingKit'] = {'detailM': 120, 'dressingM': 70, 'chunkM': 400, 'detailBudgetMs': 2, 'lowKeepM': 220, 'reachM': 5000, 'detailReachM': 400, 'styles': [
     # [km18 feel, 13 Dec] (Street View, 1.5 km) one and two storeys on the road, the taller houses behind (frontFloors)
     {'fromM': 0, 'toM': 620, 'preset': 'cali-norte', 'frontFloors': {'withinM': 22, 'max': 2}},
     {'fromM': 620, 'toM': 6600, 'preset': 'cali-ladera', 'frontFloors': {'withinM': 22, 'max': 2}},
@@ -203,6 +207,9 @@ S['roadWalls'] = [{'fromM': 2875, 'toM': 3005, 'side': -1, 'offM': 1.5, 'heightM
 # (tools/blender/ascenso/ascenso.py → models/ascenso/kit.json): the barrio houses that front the road drawn as whole hero
 # houses (roadside/route-place.js heroFronts), the landmarks at their real places, the stands up at KM 18, the race kit
 S['kits'] = ['models/ascenso/kit.json']
+# [km18 perf, 13 Dec] the placed models' LOD distances (default 180 / 600 m): the 561 leafy fence bays and the hero houses
+# take their simpler levels sooner (the fences cost 60k triangles at El Saladito)
+S['placeLodM'] = [140, 420]
 S['heroFronts'] = {'fromM': 620, 'toM': 6600, 'maxOffM': 14, 'maxAreaM2': 150, 'share': 0.9,
                    'assets': {'as_casa0': [5.6, 9.0], 'as_casa1': [6.2, 8.5], 'as_casa2': [6.8, 10.0], 'as_casa3': [5.8, 8.0],
                               'as_casa4': [7.2, 9.5], 'as_casa5': [6.0, 9.0], 'as_casa6': [6.6, 10.5], 'as_casa7': [5.4, 8.5]}}

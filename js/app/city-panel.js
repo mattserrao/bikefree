@@ -112,8 +112,6 @@ function cityShown(card) {
   const byGoal = filterByGoal(card.routes, city.goal, goalTags);
   return { byGoal, list: city.segIds ? byGoal.filter((it) => city.segIds.includes(it.id)) : byGoal };
 }
-/** [menu review, user: "All, Flat, Hilly"] the goal chips shown over a map's routes (the rest still filter when set). */
-const SHOWN_GOALS = ['all', 'flat', 'hilly'];
 function renderCity() {
   const card = cityCard();
   if (!card) { $('cityDlg').close(); return; }
@@ -121,7 +119,7 @@ function renderCity() {
   const { byGoal, list } = cityShown(card);
   $('cityTitle').textContent = card.name;
   $('citySub').textContent = `${citySubline(card, 0)}${card.mine.length ? ` · ${card.mine.length} yours` : ''}`;
-  $('cityGoals').innerHTML = GOALS.filter(([k]) => SHOWN_GOALS.includes(k) || k === city.goal).map(([k, l]) => `<button type="button" data-goal="${k}" class="${k === city.goal ? 'on' : ''}" aria-pressed="${k === city.goal}">${k === 'new' ? 'New' : l}</button>`).join('');
+  $('cityGoals').innerHTML = ''; $('cityGoals').hidden = true;   // ([13 Dec] owner: all / flat / hilly removed; city.goal stays 'all')
   $('cityFree').parentElement.hidden = !card.free || !!city.inline;   // ([menu review] in the menu the Free ride tab is the one way in)
   const net = cityNet(card);
   // the tapped segment: which routes ride it
