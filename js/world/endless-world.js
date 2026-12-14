@@ -151,6 +151,7 @@ export class EndlessWorld {
     this._applyDay(this.dayAt);
     this._resize = () => {
       const w = container.clientWidth || 1, h = container.clientHeight || 1;
+      this.renderer.setPixelRatio(pixelRatioFor(this.qualityKey, this.governor?.scale ?? 1, w, h));   // ([res, 14 Dec] 100 %: 1920 × 1080 at most)
       this.renderer.setSize(w, h, false);
       this.post?.setSize(w * this.renderer.getPixelRatio(), h * this.renderer.getPixelRatio());
       this.camera.aspect = w / h; this.camera.updateProjectionMatrix();

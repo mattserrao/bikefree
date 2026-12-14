@@ -3147,3 +3147,16 @@ Owner: "send the main rider model to Blender to continue to improve it" (Blender
 **Known / later**
 - The chase camera cuts through a verge tree's crown on the inside of the bends near 12.2 km (a flat green shape for a moment)
 - Real pitches reach 18–23 %; the build's one-way 15 % check holds the ride to ~14.9 %
+
+## v0.27.1 — Pico de Águila's finish view (branch `pico-finish`, 14 Dec)
+*(user, 14 Dec 2026: "Should the camera at the finish have the same effect as on KM18? Is there a view worth pivoting to?" → "Yes proceed")*
+- [x] KM18's finish roll-out on Pico de Águila (`finishView`): coast 60 m past the line, brake, the bike eases left and turns toward the view, the camera arcs round the rider, then glides out and up
+- [x] The view, measured on the scene's own ground from the end (road heading 146°): 90–120° left of the road everything lies under the eye out to the far land, the ground falling ~650 m to the Cauca valley; the peak and the ridge close the right side, a knoll the near left. The col is a broad shoulder: from eye height a bench 150–200 m out hid the drop (stills showed only haze), so the camera rises like a drone — 112° left (bearing ~34°, toward Cali), 60 m out, ~26 m up (`liftM` 24), 12° down: the hamlet and the climb's last bend below, fincas on the slope, the valley under the morning fog, the Cordillera Central beyond. Trees and buildings in the frame cleared from 85° to 140°
+- [x] Checked with the game's own `_finishView` / `_updateCamera` driven to their end pose in a still
+- [x] `sw-assets.js`: Pico de Águila's menu picture was missing from the offline list (v0.27.0)
+
+## v0.27.1 — Resolution: 1920 × 1080 to start, above 100 % where the screen has it (14 Dec)
+*(user, 14 Dec 2026: "ensure max starting resolution is 1920x1080. Allow users to go above 100% if their monitor supports it")*
+- [x] 100 % draws at most 1920 × 1080's pixels, by area (an ultrawide gets the same count), and never more than the screen's own or the tier's pixel ratio (`render-core.js` basePixelRatio / pixelRatioFor, by the container's size; each world re-reads it on a resize). A 1440p monitor at 100 % now draws 1920 × 1080 (it drew 2560 × 1440); a 1080p or smaller screen is unchanged
+- [x] Settings → Resolution: 125 / 150 / 175 / 200 % above 100 %, shown only up to the screen's own pixels (`maxResScale`; none on a 1080p monitor; a saved choice the screen can't reach shows as the highest it can). Above 100 % skips the tier's and High's route-scene pixel-ratio caps (the user's choice), never past the screen. Auto resolution still only steps down from 100 %
+- [x] Checked headless: 2560 × 1440 → 1920 × 1080 at 100 %, the menu to 125 %, 125 % → 2400 × 1350; 1920 × 1080 → no choice above 100 %. Tests: resolution, render-core

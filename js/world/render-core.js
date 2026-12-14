@@ -50,9 +50,25 @@ export const tierOf = (key) => TIERS[key] || TIERS.balanced;
 /** Whether a tier is at least another (Ultra counts as High everywhere High gets more): tierAtLeast('ultra', 'high'). */
 export const tierAtLeast = (key, min) => TIER_KEYS.indexOf(key) >= TIER_KEYS.indexOf(min);
 
-/** The device pixel ratio a tier draws at (× scale: the battery saver, the governor). */
-export function pixelRatioFor(key, scale = 1) {
-  return Math.min((globalThis.window?.devicePixelRatio) || 1, tierOf(key).pixelRatio) * scale;
+/** [res, 14 Dec] (user: "ensure max starting resolution is 1920x1080. Allow users to go above 100% if their monitor
+ *  supports it") 100 % draws at most 1920 × 1080's pixels (by area, so an ultrawide gets the same count), and never more
+ *  than the screen's own pixels or the tier's pixel ratio; above 100 % (Settings → Resolution) up to the screen's own. */
+export const MAX_START_PX = 1920 * 1080;
+const cssSize = (w, h) => [w || globalThis.window?.innerWidth || 1920, h || globalThis.window?.innerHeight || 1080];
+/** The pixel ratio 100 % means here: the tier's, the screen's, and 1920 × 1080's pixels at the most. */
+export function basePixelRatio(key, cssW, cssH) {
+  const [w, h] = cssSize(cssW, cssH), dpr = (globalThis.window?.devicePixelRatio) || 1;
+  return Math.min(dpr, tierOf(key).pixelRatio, Math.sqrt(MAX_START_PX / Math.max(1, w * h)));
+}
+/** How far above 100 % this screen goes (its own pixels): 1 on a 1080p monitor. */
+export function maxResScale(key, cssW, cssH) {
+  return Math.max(1, ((globalThis.window?.devicePixelRatio) || 1) / basePixelRatio(key, cssW, cssH));
+}
+/** The device pixel ratio a tier draws at (× scale: the battery saver, the governor, the chosen resolution — above 1 up to
+ *  the screen's own pixels). */
+export function pixelRatioFor(key, scale = 1, cssW, cssH) {
+  const pr = basePixelRatio(key, cssW, cssH) * scale;
+  return scale > 1 ? Math.min((globalThis.window?.devicePixelRatio) || 1, pr) : pr;
 }
 
 /** [render wave 3, S7] The cut-out cards (alpha-tested or alpha-to-coverage: tree impostors and leaf clusters, grass and
@@ -174,7 +190,7 @@ const AUTOMATED = (() => { try { return !!globalThis.navigator?.webdriver; } cat
 export const RES_LADDER = [1, .9, .8, .7, .6, .5, .5, .5];
 export const HORIZON_LEVEL = 6;
 /** The resolutions the More graphics menu offers when auto resolution is off. */
-export const RES_CHOICES = [1, .9, .8, .7, .6, .5];
+export const RES_CHOICES = [2, 1.75, 1.5, 1.25, 1, .9, .8, .7, .6, .5];   // ([res, 14 Dec] above 1: only up to the screen's own pixels, pause-graphics.js resOptions)
 export class QualityGovernor {
   constructor({ quality = 'balanced', onScale = () => {}, onLevel = () => {}, enabled = !AUTOMATED } = {}) {
     this.tierMs = tierOf(quality).frameMs; this.capMs = 0; this.onScale = onScale; this.onLevel = onLevel; this.enabled = enabled;
@@ -187,9 +203,9 @@ export class QualityGovernor {
   }
   get budget() { return Math.max(this.tierMs, this.capMs); }
   get scale() { return this.forced ?? RES_LADDER[this.level]; }
-  /** A fixed render scale (0.5–1), or null: the ladder decides. Calls onScale when the scale changes. */
+  /** A fixed render scale (0.5 up; above 1 to the screen's pixels), or null: the ladder decides. Calls onScale when the scale changes. */
   setForced(scale) {
-    const f = scale == null || !(scale > 0) ? null : Math.max(.5, Math.min(1, +scale));
+    const f = scale == null || !(scale > 0) ? null : Math.max(.5, Math.min(4, +scale));   // ([res, 14 Dec] above 1: the screen's own pixels cap it, pixelRatioFor)
     if (f === (this.forced ?? null)) return;
     const was = this.scale, level = this.level;
     this.forced = f;

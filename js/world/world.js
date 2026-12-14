@@ -269,6 +269,7 @@ export class World {
 
     this._resize = () => {
       const w = container.clientWidth || 1, h = container.clientHeight || 1;
+      if (this.stylized) this.renderer.setPixelRatio(this._pixelRatio());   // ([res, 14 Dec] 100 % depends on the window's size: 1920 × 1080 at most)
       this.renderer.setSize(w, h, false);
       this.post?.setSize(w * this.renderer.getPixelRatio(), h * this.renderer.getPixelRatio());
       this.camera.aspect = w / h;
@@ -686,8 +687,8 @@ export class World {
    *  on an M4 Air screen, and the multisampled half-float scene target was ~60 % of Alpe d'Huez's and Going-to-the-Sun's
    *  frame); Ultra keeps the tier's 2. × the governor's scale. */
   _pixelRatio(scale = this.governor?.scale ?? 1) {
-    const pr = pixelRatioFor(this.qualityKey, scale);
-    return this.qualityKey === 'high' ? Math.min(pr, ROUTE_HIGH_PR * scale) : pr;
+    const C = this.renderer?.domElement?.parentElement, pr = pixelRatioFor(this.qualityKey, scale, C?.clientWidth, C?.clientHeight);
+    return this.qualityKey === 'high' && scale <= 1 ? Math.min(pr, ROUTE_HIGH_PR * scale) : pr;   // ([res, 14 Dec] above 100 %: the user's choice, to the screen's pixels)
   }
 
   setQuality(key) {
