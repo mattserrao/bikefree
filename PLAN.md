@@ -3215,3 +3215,22 @@ Plan: docs/races-plan.md (rev. 3) §3–6, 8 (glasses).
 **General achievements**: the tour ones now unlock (stage won, tour finished and won, each jersey, the domestique's help)
 
 **Checks** (targeted): stage-race (new, 8), dom-tours (new, 2: a custom one-stage tour created, raced, scored, its XP saved), race, race-fair, xp, kit, dom-kit, dom-home, dom-features, dom-ride, dom-menu, dom-achievements, dom-provisional, general-achievements; rider stills (helmet colour, socks, mirror lens)
+
+## v0.29.0 — Menu tidy and workouts on routes (branch `menu-test`, plan, 14 Dec)
+Plan only: no code until the owner says go.
+
+**Minor changes**
+- **Race jerseys in English:** Leader, Points, Mountains, Best team (catalog names, `JERSEYS` in stage-race.js, the HUD's tags and titles, the tour summary). Tour wins become "Vuelta al Valle champion", "Alpine tour champion", "West Coast champion", "Upstate NY champion". Ids stay the same, so earned jerseys are kept.
+- **Home cards:** Routes then Races only (Workouts moves, below). Each card shows a route picture in place of the drawing: Going-to-the-Sun (`routes/places/goingtothesun.webp`) for Routes, Pico de Águila (`routes/places/picodeaguila.webp`) for Races.
+- **Routes card text:** "Select a single route to ride".
+- **Maps panel:** the Endless bubble strip goes, and the Europe and Colombia slices run to the bottom of the panel. Endless becomes a small "∞ Endless" link beside "+ Add a GPX route" at the top of the map; it opens Endless's preview as today.
+
+**Workouts on a route**
+- The home screen drops the Workouts card; the Routes view's Workouts tab goes too.
+- The route preview gets a **Ride a workout** choice beside Start: it opens the workout list (the built-in workouts, the FTP test, your loaded .zwo/.erg/.mrc files, Load and Remove). Pick one and Start rides it on that route.
+- In a workout the trainer holds the workout's watts (ERG) as today. The route sets the scenery and the speed (the physics still uses the grade), not the resistance.
+- The ride starts at the route's start as set in Ride options. If the route ends before the workout, it keeps going: a loop laps, a point-to-point turns and rides back. The ride ends when the workout does, with the workout's summary.
+- Races and races' tours never offer a workout.
+- The scenery loop (the Scenery picker) goes; its code stays until nothing uses it.
+
+**Checks** (targeted only): dom-home (two cards, pictures, text), dom-menu (the Endless link opens Endless; the slices' height), dom-kit and kit (names), stage-race (jersey names), a new dom-workout-route test (pick a workout on a route, start, the ERG target follows the workout, the route laps past its end, the summary), plus home and maps screenshots.
