@@ -368,6 +368,144 @@
    }
   },
   {
+   "id": "general-tour-kerbrume-finish",
+   "name": "Tour de Kerbrume finisher",
+   "description": "Finish the Tour de Kerbrume",
+   "group": "Races",
+   "criteria": {
+    "type": "tour",
+    "kind": "finish",
+    "tour": "tour-kerbrume"
+   }
+  },
+  {
+   "id": "general-tour-kerbrume-win",
+   "name": "Tour de Kerbrume winner",
+   "description": "Win the Tour de Kerbrume overall",
+   "group": "Races",
+   "criteria": {
+    "type": "tour",
+    "kind": "win",
+    "tour": "tour-kerbrume"
+   }
+  },
+  {
+   "id": "general-tour-pic-finish",
+   "name": "Tour du Pic finisher",
+   "description": "Finish the Tour du Pic",
+   "group": "Races",
+   "criteria": {
+    "type": "tour",
+    "kind": "finish",
+    "tour": "tour-pic"
+   }
+  },
+  {
+   "id": "general-tour-pic-win",
+   "name": "Tour du Pic winner",
+   "description": "Win the Tour du Pic overall",
+   "group": "Races",
+   "criteria": {
+    "type": "tour",
+    "kind": "win",
+    "tour": "tour-pic"
+   }
+  },
+  {
+   "id": "general-tour-braise-finish",
+   "name": "Tour de l'Île de Braise finisher",
+   "description": "Finish the Tour de l'Île de Braise",
+   "group": "Races",
+   "criteria": {
+    "type": "tour",
+    "kind": "finish",
+    "tour": "tour-braise"
+   }
+  },
+  {
+   "id": "general-tour-braise-win",
+   "name": "Tour de l'Île de Braise winner",
+   "description": "Win the Tour de l'Île de Braise overall",
+   "group": "Races",
+   "criteria": {
+    "type": "tour",
+    "kind": "win",
+    "tour": "tour-braise"
+   }
+  },
+  {
+   "id": "general-tour-dunes-finish",
+   "name": "Tour des Dunes finisher",
+   "description": "Finish the Tour des Dunes",
+   "group": "Races",
+   "criteria": {
+    "type": "tour",
+    "kind": "finish",
+    "tour": "tour-dunes"
+   }
+  },
+  {
+   "id": "general-tour-dunes-win",
+   "name": "Tour des Dunes winner",
+   "description": "Win the Tour des Dunes overall",
+   "group": "Races",
+   "criteria": {
+    "type": "tour",
+    "kind": "win",
+    "tour": "tour-dunes"
+   }
+  },
+  {
+   "id": "general-grand-tour-brumes-finish",
+   "name": "Grand Tour des Brumes finisher",
+   "description": "Finish the Grand Tour des Brumes",
+   "group": "Races",
+   "criteria": {
+    "type": "tour",
+    "kind": "finish",
+    "tour": "grand-tour-brumes"
+   }
+  },
+  {
+   "id": "general-grand-tour-brumes-win",
+   "name": "Grand Tour des Brumes winner",
+   "description": "Win the Grand Tour des Brumes overall",
+   "group": "Races",
+   "criteria": {
+    "type": "tour",
+    "kind": "win",
+    "tour": "grand-tour-brumes"
+   }
+  },
+  {
+   "id": "general-brumes-all",
+   "name": "King of the Brumes",
+   "description": "Win all five Côte des Brumes tours",
+   "group": "Races",
+   "criteria": {
+    "type": "tour",
+    "kind": "winAll",
+    "tours": [
+     "tour-kerbrume",
+     "tour-pic",
+     "tour-braise",
+     "tour-dunes",
+     "grand-tour-brumes"
+    ]
+   }
+  },
+  {
+   "id": "general-grand-jersey",
+   "name": "Jersey to the summit",
+   "description": "Hold the Leader, Points or Mountains jersey at the end of the Grand Tour des Brumes",
+   "group": "Races",
+   "criteria": {
+    "type": "tour",
+    "kind": "anyJersey",
+    "tour": "grand-tour-brumes"
+   }
+  },
+  {
    "id": "general-domestique",
    "name": "Super domestique",
    "description": "Help your team leader win a race as a domestique",

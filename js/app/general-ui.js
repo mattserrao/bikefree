@@ -38,7 +38,7 @@ async function facts() {
     rides: mine.map((r) => ({ startedAt: r.startedAt, distanceM: r.summary?.distanceM || 0, ascentM: r.summary?.ascentM || 0, mode: r.mode, name: r.name, place: r.place || placeOf(r.name) })),
     races: awards.flatMap((a) => (a.items || []).filter((i) => i.kind === 'race').map((i) => i.race || (() => { const m = /(\d+)\D+of (\d+)/.exec(i.label); return m ? { place: +m[1], field: +m[2], difficulty: 'medium' } : null; })()).filter(Boolean)),
     // ([home, 14 Dec] tours from the awards: a tour's end, and the stages you won)
-    tours: [...tours, ...awards.flatMap((a) => (a.items || []).filter((i) => i.kind === 'tour' && i.tour).map((i) => ({ finished: true, won: i.tour.gcPlace === 1, jerseys: i.tour.jerseys || [] }))),
+    tours: [...tours, ...awards.flatMap((a) => (a.items || []).filter((i) => i.kind === 'tour' && i.tour).map((i) => ({ id: i.tour.id, finished: true, won: i.tour.gcPlace === 1, jerseys: i.tour.jerseys || [] }))),   // ([brumes tours] which tour: its own achievements)
       { stageWins: awards.flatMap((a) => a.items || []).filter((i) => i.kind === 'race' && i.race?.stage != null && i.race.place === 1).length }],
     kit: kitNow().earned,
   };

@@ -7,7 +7,9 @@
 // (js/app/race-ui.js setStageContext) on the same seeded field, scored when its results show; the last stage's ride carries
 // the tour's XP (js/app/xp-ui.js noteTour).
 // (Part of the app: js/app.js imports every module in js/app/.)
-import { TOURS, TOUR_BY_ID, MAX_STAGES } from '../race/tours.js';
+import { TOURS, TOUR_BY_ID, MAX_STAGES, REGIONS } from '../race/tours.js';
+import { PLACE_HEROES } from './place-hero.js';   // [brumes tours] a tour card's picture
+import { KIT_ITEMS } from '../kit/catalog.js';   // [brumes tours] the winner's jersey's name
 import { newTour, scoreStage, standings, jerseys, gcGaps, JERSEYS } from '../race/stage-race.js';
 import { $, toast, log, settings, profiles, trainer, fmtDist, distUnit, fmtElev, elevUnit, escapeHtml } from './core.js';
 import { raceSetup, setStageContext } from './race-ui.js';
@@ -30,6 +32,18 @@ function stageInfo(st) {
   const km = st.km ?? r?.km ?? null, climb = st.climbM ?? r?.climb ?? null;
   return { name: st.name || r?.name || st.item, sub: st.sub || r?.where || '', km, climb, ok: !!r };
 }
+// [brumes tours, 14 Dec] (owner: "tour cards should have an image from one of the route cards") a stage's route picture:
+// a Côte des Brumes route's own, a scenic route's, a CNY / SKAN route's map picture
+function stageImage(st) {
+  const id = String(st?.item || '');
+  let m = /^builtin-graph-(lv-[\w-]+)$/.exec(id);
+  if (m) return `routes/places/longvalley/${m[1]}.webp`;
+  m = /^builtin-park-(\w+)$/.exec(id);
+  if (m && PLACE_HEROES.includes(m[1])) return `routes/places/${m[1]}.webp`;
+  m = /^builtin-graph-(cny|skan|pgh|nyc|outwest)-/.exec(id);
+  return m && PLACE_HEROES.includes(m[1]) ? `routes/places/${m[1]}.webp` : null;
+}
+const tourImage = (def) => def.image || def.stages.map(stageImage).find(Boolean) || null;
 const jerseySvg = (j) => `<em class="rc-j rc-${j}"></em>`;
 
 // ---------- the continue bars ----------
@@ -84,7 +98,7 @@ function stageDone(tourId, stage, race) {
     const gc = standings(t, 'gc'), J = jerseys(t), place = gc.findIndex((r) => r.id === 'you') + 1;
     const kept = Object.entries(J).filter(([j, v]) => (j === 'equipo' ? v === 0 && t.setup.mode === 'teams' : v === 'you')).map(([j]) => ({ id: j, name: JERSEYS[j] }));
     const stageWins = t.stageWins.you || 0;
-    noteTour({ id: TOUR_BY_ID[t.id] ? t.id : 'custom', name: t.name, gcPlace: place, jerseys: kept, teamWin: J.equipo === 0 && t.setup.mode === 'teams', custom: !TOUR_BY_ID[t.id], stageWins });
+    noteTour({ id: TOUR_BY_ID[t.id] ? t.id : 'custom', ...(TOUR_BY_ID[t.id]?.grand ? { grand: true } : {}), name: t.name, gcPlace: place, jerseys: kept, teamWin: J.equipo === 0 && t.setup.mode === 'teams', custom: !TOUR_BY_ID[t.id], stageWins });
     d.history = [...(d.history || []), { id: t.id, name: t.name, at: Date.now(), gcPlace: place, jerseys: kept.map((j) => j.id), stageWins }].slice(-50);
     d.active = null;
     toast(place === 1 ? `You win ${t.name}!` : `${t.name} finished: ${ord(place)} overall`);
@@ -115,16 +129,18 @@ let stTab = 'gc';
 function tourCard(def, { mine = false } = {}) {
   const infos = def.stages.map(stageInfo), km = infos.reduce((a, x) => a + (x.km || 0), 0), climb = infos.reduce((a, x) => a + (x.climb || 0), 0);
   const top = Math.max(1, ...infos.map((x) => x.climb || 0));
-  const reward = mine ? 'Tour winner jersey' : `${def.name} champion jersey`;
+  const reward = mine ? 'Tour winner jersey' : (KIT_ITEMS.find((i) => i.slot === 'jersey' && i.unlock.some((r) => r.type === 'tour' && r.kind === 'win' && r.tour === def.id))?.name || def.name) + ' jersey';
+  const img = tourImage(def);
   const f = def.field || {};
-  return `<article class="hub-card tour" data-tour="${escapeHtml(def.id)}">
-    <div class="tour-top"><div><h3>${escapeHtml(def.name)}</h3><small class="hub-mu">${escapeHtml(def.where || 'Your tour')} · ${def.stages.length} stage${def.stages.length === 1 ? '' : 's'}</small></div>
+  return `<article class="hub-card tour${def.grand ? ' tour-grand' : ''}" data-tour="${escapeHtml(def.id)}">
+    ${img ? `<img class="tour-img" src="${escapeHtml(img)}" alt="" loading="lazy" decoding="async">` : ''}
+    <div class="tour-top"><div>${def.grand ? '<small class="tour-kick">Grand tour</small>' : ''}<h3>${escapeHtml(def.name)}</h3><small class="hub-mu">${escapeHtml(def.where || 'Your tour')} · ${def.stages.length} stage${def.stages.length === 1 ? '' : 's'}</small></div>
       <span class="badge">${f.size ?? raceSetup().size} riders · ${(f.mode ?? raceSetup().mode) === 'teams' ? 'Teams' : 'Free-for-all'}</span></div>
     <ol class="tour-st">${infos.map((x, i) => `<li><span class="tn">${i + 1}</span><div><b>${escapeHtml(x.name)}</b>${x.sub ? `<small>${escapeHtml(x.sub)}</small>` : ''}<i class="tour-bar"><i style="width:${Math.max(5, Math.round(((x.climb || 0) / top) * 100))}%"></i></i></div>` +
       `<small>${x.km != null ? `${fmtDist(x.km * 1000, 1)} ${distUnit()}` : ''}${x.climb != null ? ` · ${fmtElev(x.climb)} ${elevUnit()}` : ''}</small></li>`).join('')}</ol>
     <div class="tour-tot">Total <b>${fmtDist(km * 1000, 1)} ${distUnit()}</b> · climbing <b>${fmtElev(climb)} ${elevUnit()}</b></div>
     <div class="tour-jl">${['lider', 'puntos', 'montana', 'equipo'].map((j) => `<span>${jerseySvg(j)}${JERSEYS[j]}</span>`).join('')}</div>
-    <small class="hub-mu">Win it: <b>${escapeHtml(reward)}</b> · +600 XP</small>
+    <small class="hub-mu">Win it: <b>${escapeHtml(reward)}</b> · +600 XP${def.grand ? ' · finish it: +400 XP and the finisher’s socks' : ''}</small>
     <div class="tour-act"><button type="button" class="primary" data-tour-start="${escapeHtml(def.id)}">Start tour</button>${mine ? `<button type="button" class="hbtn" data-tour-delete="${escapeHtml(def.id)}">Delete</button>` : ''}</div>
   </article>`;
 }
@@ -142,7 +158,9 @@ function renderTours() {
   if (!box) return;
   const t = activeTour();
   box.innerHTML = (t ? `<section class="hub-card tour-now"><h3>${escapeHtml(t.name)} · standings after ${t.stage} of ${t.stages.length} stages</h3>${standingsHtml(t)}</section>` : '') +
-    `<div class="tours">${TOURS.map((d) => tourCard(d)).join('')}${myTours().map((d) => tourCard(d, { mine: true })).join('')}</div>` +
+    // ([brumes tours] grouped by region, then yours)
+    REGIONS.map((g) => { const list = TOURS.filter((d) => d.region === g); return list.length ? `<h3 class="tour-group">${escapeHtml(g)}</h3><div class="tours">${list.map((d) => tourCard(d)).join('')}</div>` : ''; }).join('') +
+    (myTours().length ? `<h3 class="tour-group">Your tours</h3><div class="tours">${myTours().map((d) => tourCard(d, { mine: true })).join('')}</div>` : '') +
     `<section class="hub-card rv-field" id="rvTourField"></section>`;
   $('rvTourField').innerHTML = fieldHtml({ xpLine: false }).replace('<h3>Field</h3>', '<h3>Your tours’ field and difficulty</h3><p class="rv-note">A prebuilt tour sets its own field size and kind; difficulty, team plan and role are yours.</p>');
 }

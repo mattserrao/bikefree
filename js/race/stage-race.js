@@ -16,6 +16,8 @@ export const POINTS = { finish: [25, 20, 16, 14, 12, 10, 8, 6, 4, 2], sprint: [6
 // mountains points by category (the climb's gain × its average grade, m·%: HC ≥ 8,000 … cat 4 below 800)
 export const KOM = { HC: [20, 15, 12, 10, 8, 6, 4, 2], 1: [10, 8, 6, 4, 2, 1], 2: [5, 3, 2, 1], 3: [2, 1], 4: [1] };
 export const CAT_SCORE = [['HC', 8000], [1, 4000], [2, 2000], [3, 800], [4, 0]];
+/** [brumes tours] a tour's bot fatigue: the share of it slept off before each stage, and the weakest a bot can be left. */
+export const FATIGUE_REST = 0.5, FATIGUE_FLOOR = 0.93;
 export const JERSEYS = { lider: 'Leader', puntos: 'Points', montana: 'Mountains', equipo: 'Best team' };   // ([menu tidy, 14 Dec] English names; the ids stay)
 export const JERSEY_KIT = {   // (worn in the race: the holder's colours — invented, no real race's)
   lider: { a: '#e6b422', b: '#7a5a0e', p: '#fbf7ea', pattern: 'plain' },
@@ -101,7 +103,12 @@ export function scoreStage(tour, stage) {
   for (const [t, ts] of Object.entries(byTeam)) if (ts.length >= 3) add(tour.team, t, ts.sort((a, b) => a - b).slice(0, 3).reduce((x, y) => x + y, 0));
   const winner = rows[0];
   if (winner) add(tour.stageWins, winner.id, 1);
-  if (stage.fatigue) for (const [id, f] of Object.entries(stage.fatigue)) tour.fatigue[id] = Math.min(1, (tour.fatigue[id] ?? 1) * f);
+  // ([brumes tours, 14 Dec] owner: bot fatigue capped so it can't build across a long tour) half of the old tiredness is
+  // slept off before the new stage's is added, and no bot ends up weaker than FATIGUE_FLOOR of its form
+  if (stage.fatigue) for (const [id, f] of Object.entries(stage.fatigue)) {
+    const prev = tour.fatigue[id] ?? 1, rested = prev + (1 - prev) * FATIGUE_REST;
+    tour.fatigue[id] = +Math.max(FATIGUE_FLOOR, Math.min(1, rested * f)).toFixed(4);
+  }
   if (stage.formK != null && tour.stage === 0) tour.formK = stage.formK;
   const user = rows.find((r) => r.isUser);
   const summary = { stage: tour.stage, winner: winner?.id, winnerName: winner?.name, userPlace: user ? rows.indexOf(user) + 1 : null, field: rows.length, bonus: bonus.you || 0 };

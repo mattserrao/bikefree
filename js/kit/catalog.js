@@ -59,6 +59,13 @@ export const KIT_ITEMS = [
   { id: 'jersey-tour-alpine', slot: 'jersey', name: 'Alpine tour champion', how: 'Win the Alpine tour', unlock: [{ type: 'tour', kind: 'win', tour: 'alpine' }], a: '#f3f3ee', b: '#1f4fa8', p: '#c8202a', pattern: 'hoops' },
   { id: 'jersey-tour-westcoast', slot: 'jersey', name: 'West Coast champion', how: 'Win the West Coast tour', unlock: [{ type: 'tour', kind: 'win', tour: 'west-coast' }], a: '#1f6f8b', b: '#123f50', p: '#f2b134', pattern: 'fade' },
   { id: 'jersey-tour-upstate', slot: 'jersey', name: 'Upstate NY champion', how: 'Win the Upstate NY tour', unlock: [{ type: 'tour', kind: 'win', tour: 'upstate-ny' }], a: '#6b2d8f', b: '#2a1238', p: '#e8c547', pattern: 'sash' },
+  // ([brumes tours, 14 Dec] the Côte des Brumes tours: a winner's jersey each in its biome's colours; the grand tour's
+  //  jersey, finisher's socks, and a pearl frame for winning it and all four short ones)
+  { id: 'jersey-tour-kerbrume', slot: 'jersey', name: 'Tour de Kerbrume champion', how: 'Win the Tour de Kerbrume', unlock: [{ type: 'tour', kind: 'win', tour: 'tour-kerbrume' }], a: '#5d6670', b: '#2c3238', p: '#e8d9a8', pattern: 'hoops' },
+  { id: 'jersey-tour-pic', slot: 'jersey', name: 'Tour du Pic champion', how: 'Win the Tour du Pic', unlock: [{ type: 'tour', kind: 'win', tour: 'tour-pic' }], a: '#f4f6f8', b: '#2d5d8c', p: '#9cc6e8', pattern: 'fade' },
+  { id: 'jersey-tour-braise', slot: 'jersey', name: "Île de Braise champion", how: "Win the Tour de l'Île de Braise", unlock: [{ type: 'tour', kind: 'win', tour: 'tour-braise' }], a: '#1b1a1c', b: '#1b1a1c', p: '#ff5a1f', pattern: 'fade' },
+  { id: 'jersey-tour-dunes', slot: 'jersey', name: 'Tour des Dunes champion', how: 'Win the Tour des Dunes', unlock: [{ type: 'tour', kind: 'win', tour: 'tour-dunes' }], a: '#e3c48a', b: '#8a5a2b', p: '#2f8f8a', pattern: 'sash' },
+  { id: 'jersey-tour-grand', slot: 'jersey', name: 'Grand Tour des Brumes champion', how: 'Win the Grand Tour des Brumes', unlock: [{ type: 'tour', kind: 'win', tour: 'grand-tour-brumes' }], a: '#e9edf0', b: '#3a4a5c', p: '#c9a227', q: '#7fa9c9', pattern: 'bands3' },
   { id: 'jersey-tour-winner', slot: 'jersey', name: 'Tour winner', how: 'Win a tour of your own', unlock: [{ type: 'tour', kind: 'win', tour: 'custom' }], a: '#0e0f12', b: '#0e0f12', p: '#e6b422', pattern: 'panel' },
   // ---------- jerseys: levels
   { id: 'jersey-club', slot: 'jersey', name: 'Club', how: 'Reach level 3', unlock: [{ type: 'level', level: 3 }], a: '#1f3f7a', b: '#14284f', p: '#7ec8e3', pattern: 'hoops' },
@@ -75,6 +82,7 @@ export const KIT_ITEMS = [
   { id: 'frame-rosso', slot: 'frame', name: 'Rosso', how: 'Reach level 5', unlock: [{ type: 'level', level: 5 }], a: '#b3121f', b: '#f4f4f0' },
   { id: 'frame-gold', slot: 'frame', name: 'Gold', how: 'Reach level 20', unlock: [{ type: 'level', level: 20 }], a: '#c9a227', b: '#1a1a1a' },
   { id: 'frame-chrome', slot: 'frame', name: 'Chrome', how: 'Reach level 40', unlock: [{ type: 'level', level: 40 }], a: '#c9ced4', b: '#2b2b2b' },
+  { id: 'frame-brumes', slot: 'frame', name: 'Pearl Brumes', how: 'Win the Grand Tour des Brumes and all four Côte des Brumes tours', unlock: [{ type: 'tour', kind: 'winAll', tours: ['grand-tour-brumes', 'tour-kerbrume', 'tour-pic', 'tour-braise', 'tour-dunes'] }], a: '#eef0f2', b: '#9fb4c8' },
   { id: 'frame-carbon-gold', slot: 'frame', name: 'Carbon and gold', how: 'Reach level 15', unlock: [{ type: 'level', level: 15 }], a: '#1a1a1c', b: '#d4a72c' },
   // ---------- wheels (the rims)
   { id: 'wheels-black', slot: 'wheels', name: 'Black rims', how: 'Your first wheels', unlock: [{ type: 'default' }], color: '#16171a' },
@@ -97,6 +105,7 @@ export const KIT_ITEMS = [
   { id: 'socks-none', slot: 'socks', name: 'No socks', how: 'Your first kit', unlock: [{ type: 'default' }], color: null },
   { id: 'socks-white', slot: 'socks', name: 'White', how: 'Free', unlock: [{ type: 'free' }], color: '#f0efe9' },
   { id: 'socks-black', slot: 'socks', name: 'Black', how: 'Free', unlock: [{ type: 'free' }], color: '#151618' },
+  { id: 'socks-brumes', slot: 'socks', name: 'Brumes finisher', how: 'Finish the Grand Tour des Brumes', unlock: [{ type: 'tour', kind: 'finish', tour: 'grand-tour-brumes' }], color: '#7fa9c9' },
   { id: 'socks-fluo', slot: 'socks', name: 'Fluo', how: 'Reach level 7', unlock: [{ type: 'level', level: 7 }], color: '#d7ff1e' },
   { id: 'socks-orange', slot: 'socks', name: 'bikefree orange', how: 'Reach level 9', unlock: [{ type: 'level', level: 9 }], color: '#ff7a1a' },
   // ---------- skin tones ([rider body, 13 Dec] owner: "skin tone"; all free to choose)
@@ -138,7 +147,9 @@ function ruleHolds(r, f) {
     case 'achievement': return r.ids.some((p) => [...f.achievements].some((id) => idMatch(p, id)));
     case 'segmentTop': return !!f.segmentTop?.[r.kind];
     case 'race': return (f.races || []).some((x) => x.place <= r.place && x.field >= (r.minField || 1));
-    case 'tour': return (f.tours || []).some((t) => (r.kind === 'finish' ? true : r.kind === 'jersey' ? (t.jerseys || []).includes(r.jersey)
+    case 'tour':
+      if (r.kind === 'winAll') return r.tours.every((id) => (f.tours || []).some((t) => t.id === id && t.gcPlace === 1));   // ([brumes tours] each of them won)
+      return (f.tours || []).some((t) => (r.kind === 'finish' ? !r.tour || t.id === r.tour : r.kind === 'jersey' ? (t.jerseys || []).includes(r.jersey)
       : r.kind === 'win' ? t.gcPlace === 1 && (r.tour === 'custom' ? t.custom : t.id === r.tour) : false));
     default: return false;
   }
