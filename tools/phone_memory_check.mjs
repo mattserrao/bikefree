@@ -42,6 +42,11 @@ if (MAP) {
 }
 if (SCENE) {
   await page.evaluate(() => document.getElementById('pmLegacy').click()); await page.waitForTimeout(800);
+  // [Colombia, 13 Dec] the legacy map is now slices (US / Europe / Colombia): only the open slice draws its pins, so open each slice until the pin shows
+  for (const v of [null, 'us', 'eu', 'co']) {
+    if (v) { const ok = await page.evaluate((v) => { const b = document.querySelector(`.pm-slice[data-view="${v}"]`); if (b) b.click(); return !!b; }, v); if (!ok) continue; await page.waitForTimeout(600); }
+    if (await page.evaluate((id) => !!document.querySelector(`[data-place="builtin-park-${id}"]`), SCENE)) break;
+  }
   await page.evaluate((id) => document.querySelector(`[data-place="builtin-park-${id}"]`).click(), SCENE); await page.waitForTimeout(1500);
   await page.evaluate(() => document.getElementById('demoBtn').click());
   await page.evaluate(() => document.getElementById('startBtn').click());
