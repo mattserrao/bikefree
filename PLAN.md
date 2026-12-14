@@ -3087,3 +3087,19 @@ Owner: "send the main rider model to Blender to continue to improve it" (Blender
 **Phase 5 — names**
 - [x] Segments re-cut to the riders' own: Iglesia – El Saladito (8.23 km, 6.1 %; public 8.19 km, 6.5 %), Saladito – KM 18 (5.50 km, 5.2 %; 5.46 km, 4.8 %), Los Pinos – KM 18 (3.25 km, 4.2 %; 3.21 km, 4.1 %), Zebra amarilla sprint (0.50 km); KM 18 whole climb kept. Old Terrón Colorado / Los Cerros / La Elvira segments gone (their PBs no longer show)
 - [ ] Kilometre posts: left as they are (the real posts' positions not confirmed)
+
+## v0.26.3 — KM18 performance + menu fixes (branch `km18-perf-test`, 13 Dec)
+*(user, 13 Dec 2026: "Open a PR and Merge existing work. Save the not done items for later. Perform a performance optimization pass on KM18. Ensure no changes affect the other maps. Address the following small items …")*
+- [x] PR #169 merged; the not-done KM18 items saved in the Project doc `claude/queue-2026-12-12.md` ("Saved for later")
+
+**KM18 performance** (scene settings only; the one shared change is a new scene key whose default is today's value)
+- Baseline (Balanced, software GPU): hairpin 2.95 km 186 calls / 2.00 M tris; El Saladito 10.4 km 235 calls / 1.70 M. Biggest items: buildings drawn to 9 km (the kit's default reach — from El Saladito the barrio 3–6 km below cost 348k tris in 24 calls), ground cover ~375k at the hairpin, near building detail 170k, the leafy fence bays 60k at El Saladito
+- [x] `buildingKit.reachM` 5000 (was the 9,000 m default), `detailReachM` 400 (was 650)
+- [x] `vegetation.coverBoost` 1.7 (was 2.2)
+- [x] `placeLodM` [140, 420] (new scene key, `toolbox/city/kit-place.js` `lodM`; default PLACE_LOD_M [180, 600] unchanged): the fences and hero houses take their simpler levels sooner
+
+**Menu**
+- [x] Segments on the route profile: bars along its foot (overlapping segments stacked, longest at the bottom, backed so they read over any grade colour), not a column shaded over the profile (js/views.js drawProfile)
+- [x] Rider profile: the rider switcher no longer grows to the longest name and squeezes the header into a tall wrap over the stats (capped width, name on one line)
+- [x] Routes: the All / Flat / Hilly chips removed (menu list and a map's route list); the goal is always "all"
+- [x] The route panel on the right scrolls on its own (its own scroller, window height), not only once the page reaches its bottom
