@@ -3215,3 +3215,48 @@ Plan: docs/races-plan.md (rev. 3) §3–6, 8 (glasses).
 **General achievements**: the tour ones now unlock (stage won, tour finished and won, each jersey, the domestique's help)
 
 **Checks** (targeted): stage-race (new, 8), dom-tours (new, 2: a custom one-stage tour created, raced, scored, its XP saved), race, race-fair, xp, kit, dom-kit, dom-home, dom-features, dom-ride, dom-menu, dom-achievements, dom-provisional, general-achievements; rider stills (helmet colour, socks, mirror lens)
+
+## v0.29.0 — Menu tidy and workouts on routes (branch `menu-tidy-test`, 14 Dec; PRs A–C)
+Plan only: no code until the owner says go.
+
+**Minor changes**
+- **Race jerseys in English:** Leader, Points, Mountains, Best team (catalog names, `JERSEYS` in stage-race.js, the HUD's tags and titles, the tour summary). Tour wins become "Vuelta al Valle champion", "Alpine tour champion", "West Coast champion", "Upstate NY champion". Ids stay the same, so earned jerseys are kept.
+- **Home cards:** Routes then Races only (Workouts moves, below). Each card shows a route picture in place of the drawing: Going-to-the-Sun (`routes/places/goingtothesun.webp`) for Routes, Pico de Águila (`routes/places/picodeaguila.webp`) for Races.
+- **Routes card text:** "Select a single route to ride".
+- **Maps panel:** the Endless bubble strip goes, and the Europe and Colombia slices run to the bottom of the panel. Endless becomes a small "∞ Endless" link beside "+ Add a GPX route" at the top of the map; it opens Endless's preview as today.
+
+**Workouts on a route**
+- The home screen drops the Workouts card; the Routes view's Workouts tab goes too.
+- The route preview gets a **Ride a workout** choice beside Start: it opens the workout list (the built-in workouts, the FTP test, your loaded .zwo/.erg/.mrc files, Load and Remove). Pick one and Start rides it on that route.
+- In a workout the trainer holds the workout's watts (ERG) as today. The route sets the scenery and the speed (the physics still uses the grade), not the resistance.
+- The ride starts at the route's start as set in Ride options. If the route ends before the workout, it keeps going: a loop laps, a point-to-point turns and rides back. The ride ends when the workout does, with the workout's summary.
+- Races and races' tours never offer a workout.
+- The scenery loop (the Scenery picker) goes; its code stays until nothing uses it.
+
+**Côte des Brumes tours** (added 14 Dec)
+- Four short tours, one per biome, and one grand tour that visits every biome. All prebuilt, teams, in a "Côte des Brumes" group on the Tours tab.
+
+| Tour | Stages | Total |
+|---|---|---|
+| **Tour de Kerbrume** (cobbles) | 1 Circuit de Kerbrume (5.5 km, 45 m) · 2 Sprint de Kerbrume (26.1 km, 188 m) · 3 Classique de Kerbrume (35.3 km, 355 m) | 66.9 km, 588 m |
+| **Tour du Pic** (mountain, snow) | 1 Haute Route (22.8 km, 1,334 m) · 2 Ascension du Pic (28.8 km, 1,540 m) | 51.6 km, 2,874 m |
+| **Tour de l'Île de Braise** (volcano island) | 1 Boucle de Braise (4.6 km, 27 m) · 2 Tour de Braise (16.3 km, 110 m) · 3 Montée du Cratère (10.4 km, 240 m) | 31.2 km, 377 m |
+| **Tour des Dunes** (desert) | 1 Circuit de l'Oasis (3.8 km, 35 m) · 2 Traversée des Dunes (19.6 km, 159 m) · 3 Montée de l'Oasis (16.2 km, 251 m) | 39.6 km, 445 m |
+| **Grand Tour des Brumes** | 1 Tours du Cap, prologue (3.6 km, 99 m) · 2 Traversée des Dunes (19.6 km, 159 m) · 3 Classique de Kerbrume (35.3 km, 355 m) · 4 Boucle de la Vallée (33.6 km, 521 m) · 5 Montée du Cratère (10.4 km, 240 m) · 6 Le Mur et le Ciel (27.4 km, 658 m) · 7 Tour des Brumes (45.2 km, 1,056 m) · 8 Ascension du Pic (28.8 km, 1,540 m) | 203.8 km, 4,628 m |
+
+- Prebuilt tours aren't held to the builder's 4-stage limit, so the grand tour's 8 stages need no engine change.
+- **Kit:** a winner's jersey per tour in that biome's colours (Kerbrume, Pic, Braise, Dunes). For the grand tour: a "Grand Tour des Brumes" winner's jersey, finisher's socks, and a pearl "Brumes" frame for winning it plus all four short tours.
+- **General achievements:** finish and win each tour, win all five, and wear a classification jersey to the end of the grand tour.
+- **XP:** as for the other tours; the grand tour's finish bonus is doubled (+400).
+
+**Decisions (14 Dec, owner)**
+- The home screen's left-column Settings card goes (Settings is already top right).
+- The profile card gets a "Test your FTP" link (the FTP test was under Workouts).
+- In a workout on a route: the pacer is off; segment times are kept but never PRs or leaderboard times (achievements still count); the preview shows the workout's power plan with "45 min · about 24 km on this route, then laps".
+- The Tours tab groups tours by region (Côte des Brumes, Colombia, France, US, Your tours); each tour card shows a picture from one of its stages' route cards.
+- A tour in progress survives app updates (tested), and bot fatigue is capped so it can't build across a long tour.
+- Three PRs: **A** menu tidy and English jersey names · **B** workouts on routes · **C** Côte des Brumes tours and kit.
+
+**Checks** (targeted only): dom-home (two cards, pictures, text), dom-menu (the Endless link opens Endless; the slices' height), dom-kit and kit (names), stage-race (jersey names), a new dom-workout-route test (pick a workout on a route, start, the ERG target follows the workout, the route laps past its end, the summary), plus home and maps screenshots.
+
+**PR A done (v0.29.0, branch `menu-tidy-test`):** jerseys in English; home cards Routes · Races · Workouts with route pictures (Workouts leaves in PR B); "Select a single route to ride"; the Settings card gone; Endless (and Your routes, when you have any) as small links beside "+ Add a GPX route", no strip under the map. Checks: dom-home 4, place-map, dom-menu, kit, dom-kit, stage-race, dom-tours, xp, sw.

@@ -325,8 +325,8 @@
   },
   {
    "id": "general-jersey-lider",
-   "name": "Líder jersey",
-   "description": "Win the Líder jersey at a tour's end",
+   "name": "Leader jersey",
+   "description": "Win the Leader jersey at a tour's end",
    "group": "Races",
    "criteria": {
     "type": "tour",
@@ -336,8 +336,8 @@
   },
   {
    "id": "general-jersey-puntos",
-   "name": "Puntos jersey",
-   "description": "Win the Puntos jersey at a tour's end",
+   "name": "Points jersey",
+   "description": "Win the Points jersey at a tour's end",
    "group": "Races",
    "criteria": {
     "type": "tour",
@@ -347,8 +347,8 @@
   },
   {
    "id": "general-jersey-montana",
-   "name": "Montaña jersey",
-   "description": "Win the Montaña jersey at a tour's end",
+   "name": "Mountains jersey",
+   "description": "Win the Mountains jersey at a tour's end",
    "group": "Races",
    "criteria": {
     "type": "tour",
@@ -358,8 +358,8 @@
   },
   {
    "id": "general-jersey-equipo",
-   "name": "Equipo jersey",
-   "description": "Win the Equipo jersey at a tour's end",
+   "name": "Best team jersey",
+   "description": "Win the Best team jersey at a tour's end",
    "group": "Races",
    "criteria": {
     "type": "tour",

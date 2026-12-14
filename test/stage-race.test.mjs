@@ -103,7 +103,7 @@ test('tour XP and kit: the stage × 1.25, the tour\'s end, a jersey kept unlocks
   const single = rideAward({ race: { place: 1, field: 20, difficulty: 'medium' } }).xp;
   const stage = rideAward({ race: { place: 1, field: 20, difficulty: 'medium', stage: 0, tourId: 'vuelta-al-valle' } }).xp;
   assert.equal(stage, Math.round(single * XP.race.stage));
-  const a = rideAward({ tour: { id: 'vuelta-al-valle', name: 'Vuelta al Valle', gcPlace: 1, jerseys: [{ id: 'lider', name: 'Líder' }, { id: 'montana', name: 'Montaña' }], teamWin: true } });
+  const a = rideAward({ tour: { id: 'vuelta-al-valle', name: 'Vuelta al Valle', gcPlace: 1, jerseys: [{ id: 'lider', name: 'Leader' }, { id: 'montana', name: 'Mountains' }], teamWin: true } });
   assert.equal(a.xp, XP.tour.finish + XP.tour.gc[0] + 2 * XP.tour.jersey + XP.tour.team);
   const u = unlockedKit(kitFacts({ awards: [a] }));
   for (const id of ['jersey-lider', 'jersey-montana', 'jersey-tour-valle']) assert.ok(u.has(id), id);

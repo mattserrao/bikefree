@@ -317,13 +317,16 @@ export function renderPlaceMap(cards, cities, selectedRouteId = null) {
   const boxW = Math.min(openPx, sliceH * open.W / open.H);   // (a tall map — Colombia — kept to the slice's height)
   // (the buttons over the map's top corners — "+ Add a GPX route" — count as taken for the labels)
   //  (on a phone the button sits above the map, in the stage's top padding: css/style.css)
-  const addBtn = (sc) => (phone ? [] : [[-40 / sc, -40 / sc, 150 / sc, 22 / sc]]);
+  const bubbles = current.filter((p) => !p.onMap && !p.onEU && !p.onCO);
+  // [menu tidy, 14 Dec] (owner: "remove ENDLESS so the slices extend further down … can be tucked away") the places with no
+  // spot on a map (Endless, Your routes) are small links beside "+ Add a GPX route", not a strip of bubbles under the map
+  const addW = 150 + bubbles.reduce((t, p) => t + 22 + 7 * p.name.length, 0);
+  const addBtn = (sc) => (phone ? [] : [[-40 / sc, -40 / sc, addW / sc, 22 / sc]]);
   const layout = () => {
     const sc = boxW / open.W;
     placeLabels(open.pins, sc, open.W, open.H, { blocks: addBtn(sc), em: phone ? .85 : 1 });
   };
   layout();
-  const bubbles = current.filter((p) => !p.onMap && !p.onEU && !p.onCO);
   // [menu-map] a picked place opens in the map's own space (its streets and routes, or its line: routes-menu.js draws
   // them); the US map waits behind it, "All places" goes back
   const us = document.getElementById('pmUS'), place = document.getElementById('pmPlace');
@@ -346,11 +349,14 @@ export function renderPlaceMap(cards, cities, selectedRouteId = null) {
     : peek(R))).join('')}</div>`;
   // (the bubbles in a strip below the map — beside the inset on a phone — never over a pin)
   (us || root).innerHTML = `<div class="pm-stage"><div class="pm-world">${map}
-      ${bubbles.length ? `<div class="pm-bubbles">${bubbles.map((p) => `<button type="button" class="pm-bubble ${p.key === selected ? 'on' : ''}" data-place="${esc(p.key)}" aria-pressed="${p.key === selected}">
-        <small>${esc(p.bubble)}</small><b>${esc(p.name)}</b><span>${esc(p.sub)}</span></button>`).join('')}</div>` : ''}
     </div></div>
     ${selected ? '' : '<p class="pm-hint">Pick a place to ride</p>'}
     ${legacy && home ? `<button type="button" class="pm-corner" data-menu="home"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>${esc(home.name)}</button>` : ''}`;
+  const tools = document.getElementById('pmTools');
+  if (tools) {
+    tools.querySelectorAll('.pm-tool').forEach((b) => b.remove());
+    for (const p of bubbles) tools.insertAdjacentHTML('beforeend', `<button type="button" class="pm-tool ${p.key === selected ? 'on' : ''}" data-place="${esc(p.key)}" aria-pressed="${p.key === selected}" title="${esc(p.sub)}">${p.key === 'endless' ? '∞ ' : ''}${esc(p.name)}</button>`);
+  }
   root.classList.toggle('has-place', !!selected);
   // the labels placed again with their sizes as drawn (the estimate from the name runs short in bold at a phone's size:
   // CNY under SKAN, Going-to-the-Sun under Hetch Hetchy), their sides swapped in place

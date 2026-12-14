@@ -886,12 +886,6 @@ fieldset.account legend { font-size: 13px; color: var(--muted); padding: 0 4px; 
 .pm-pin.on { z-index: 2; }
 .pm-pin.on .pm-dot { background: var(--accent); box-shadow: 0 0 0 5px var(--accent-line); transform: scale(1.3); }
 .pm-pin.on .pm-label { border-color: var(--accent); background: var(--accent-soft); }
-.pm-bubble { display: grid; text-align: left; gap: 1px; padding: 7px 12px; border-radius: 14px 14px 14px 5px; border: 1px solid var(--line-strong); background: var(--raised); color: var(--ink); cursor: pointer; font: inherit; box-shadow: 0 1px 4px rgba(0,0,0,.08); max-width: 240px; }
-.pm-bubble small { font-size: 10px; letter-spacing: .06em; text-transform: uppercase; color: var(--accent-ink); }
-.pm-bubble b { font-size: 13px; }
-.pm-bubble span { font-size: 11px; color: var(--muted); }
-.pm-bubble:hover { border-color: var(--accent-line); }
-.pm-bubble.on { border-color: var(--accent); background: var(--accent-soft); }
 .pm-hint { margin: 10px 2px 0; color: var(--muted); font-size: 13px; }
 .place-map.has-place .pm-stage { padding: 10px 12px 8px; }
 .place-panel { display: grid; gap: 18px; }
@@ -936,7 +930,6 @@ fieldset.account legend { font-size: 13px; color: var(--muted); padding: 0 4px; 
   border-radius: 999px; background: var(--surface); border: 1px solid var(--line); font: inherit; font-size: 13px; font-weight: 600; color: var(--ink); cursor: pointer; }
 .pm-home .ic { width: 16px; height: 16px; }
 .pm-home:hover { background: var(--hover-2); }
-.pm-bubbles { grid-row: 2; display: flex; flex-wrap: wrap; gap: 8px; }
 @media (max-width: 640px) {
   .pm-stage { padding: 54px 8px 8px; }   /* (the "+ Add a GPX route" button above the map, not over its pins) */
   .pm-label b { font-size: 11px; }
@@ -944,10 +937,7 @@ fieldset.account legend { font-size: 13px; color: var(--muted); padding: 0 4px; 
   .pm-world.has-eu:not(.is-eu) { grid-template-columns: 1fr 1fr; }
   .pm-world.has-eu:not(.is-eu) > .pm-box { grid-area: 1 / 1 / 2 / 3; width: 100%; }
   .pm-world.has-eu:not(.is-eu) > .pm-eu { grid-area: 2 / 1; width: auto; align-self: start; }
-  .pm-world.has-eu:not(.is-eu) > .pm-bubbles { grid-area: 2 / 2; flex-direction: column; flex-wrap: nowrap; }
   .pm-world.is-eu > .pm-box { width: 100%; }
-  .pm-world.is-eu > .pm-bubbles { margin-top: 0; }
-  .pm-bubble { max-width: none; padding: 6px 10px; }
 }
 
 /* [menu-map] (user, 1 Dec) a picked place opens in the map's space: its own map, its routes listed below, its picture on
@@ -991,7 +981,12 @@ canvas.pm-trace { width: 100%; aspect-ratio: 16 / 10; display: block; border-rad
 .goal-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .goal-chips button { flex: none; min-height: 32px; padding: 4px 13px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); font-size: 13px; color: var(--ink-2); }
 .goal-chips button.on { background: var(--accent-soft); border-color: var(--accent-line); color: var(--accent-ink); font-weight: 600; }
-.pm-add { position: absolute; left: 14px; top: 12px; z-index: 2; display: inline-flex; align-items: center; min-height: 34px; padding: 6px 12px; border-radius: 999px;
+.pm-tools { position: absolute; left: 14px; top: 12px; z-index: 2; display: flex; gap: 8px; align-items: center; }   /* [menu tidy] "+ Add a GPX route", then ∞ Endless and Your routes */
+.place-map.has-place .pm-tools { display: none; }
+.pm-tool { display: inline-flex; align-items: center; gap: 4px; min-height: 30px; padding: 4px 11px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); font: inherit; font-size: 12px; color: var(--ink-2); cursor: pointer; }
+.pm-tool:hover { background: var(--hover-2); }
+.pm-tool.on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-ink); }
+.pm-add { display: inline-flex; align-items: center; min-height: 34px; padding: 6px 12px; border-radius: 999px;
   background: var(--surface); border: 1px solid var(--line); font-size: 13px; font-weight: 600; cursor: pointer; }
 .pm-add:hover { background: var(--hover-2); }
 .place-map.has-place .pm-add { display: none; }
@@ -1134,8 +1129,6 @@ canvas.pm-trace { width: 100%; aspect-ratio: 16 / 10; display: block; border-rad
 .hub-soon .hub-tag { position: absolute; top: 14px; right: 14px; font-size: 12px; background: var(--attn-soft); color: var(--attn-ink); padding: 2px 8px; border-radius: 99px; }
 .hub-spark { display: flex; align-items: flex-end; gap: 4px; height: 44px; margin: 8px 0 4px; opacity: .5; }
 .hub-spark i { flex: 1; background: var(--accent); border-radius: 3px 3px 0 0; }
-.hub-set { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; cursor: pointer; color: var(--ink); }
-.hub-set span { grid-row: 1 / 3; grid-column: 2; align-self: center; color: var(--muted); font-size: 20px; }
 .hub-main { display: grid; gap: 16px; align-content: start; }
 .hub-cont { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; background: var(--accent-soft); border: 1px solid var(--accent-line); border-radius: 14px; padding: 14px 16px; }
 .hub-cont[hidden] { display: none; }
@@ -1146,7 +1139,7 @@ canvas.pm-trace { width: 100%; aspect-ratio: 16 / 10; display: block; border-rad
 @media (max-width: 700px) { .hub-modes { grid-template-columns: minmax(0, 1fr); } }
 .hub-mode { display: flex; flex-direction: column; text-align: left; padding: 0; border-radius: 16px; border: 1px solid var(--line); background: var(--surface); overflow: hidden; color: var(--ink); transition: transform .15s, border-color .15s; }
 .hub-mode:hover { transform: translateY(-2px); border-color: var(--accent-line); }
-.hub-mode svg { display: block; width: 100%; height: auto; }
+.hub-mode svg, .hub-mode img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; background: var(--inset); }
 .hub-mode .hm-tx { padding: 14px 16px 16px; display: grid; gap: 6px; }
 .hub-mode b { font-size: 22px; line-height: 1.1; }
 .hub-mode small { color: var(--muted); font-size: 14px; line-height: 1.45; }

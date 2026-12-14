@@ -52,7 +52,7 @@ Races has a Continue bar (with Abandon tour, which asks for confirmation) and th
 - **Mountains:** points at timed climbs, scaled by length × gradient. A summit finish is the hardest category, with double points.
 - **Best team:** the sum of each team's 3 best times.
 - **Jerseys** (invented names and colours):
-  - **Líder** (gold), **Puntos** (green), **Montaña** (white with red dots), **Equipo** (a yellow number in the HUD).
+  - **Leader** (gold), **Points** (green), **Mountains** (white with red dots), **Best team** (a yellow number in the HUD). (English names from v0.29.0.)
   - They're worn during the race by you or the bot holding them, and shown on the rider, in the HUD and on the minimap.
   - One you hold at a tour's end becomes kit you keep.
 - **Tour summary:** the stage result, the overall, the jerseys, and Next stage or Tour won.

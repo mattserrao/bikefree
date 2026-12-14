@@ -16,7 +16,7 @@ export const POINTS = { finish: [25, 20, 16, 14, 12, 10, 8, 6, 4, 2], sprint: [6
 // mountains points by category (the climb's gain × its average grade, m·%: HC ≥ 8,000 … cat 4 below 800)
 export const KOM = { HC: [20, 15, 12, 10, 8, 6, 4, 2], 1: [10, 8, 6, 4, 2, 1], 2: [5, 3, 2, 1], 3: [2, 1], 4: [1] };
 export const CAT_SCORE = [['HC', 8000], [1, 4000], [2, 2000], [3, 800], [4, 0]];
-export const JERSEYS = { lider: 'Líder', puntos: 'Puntos', montana: 'Montaña', equipo: 'Equipo' };
+export const JERSEYS = { lider: 'Leader', puntos: 'Points', montana: 'Mountains', equipo: 'Best team' };   // ([menu tidy, 14 Dec] English names; the ids stay)
 export const JERSEY_KIT = {   // (worn in the race: the holder's colours — invented, no real race's)
   lider: { a: '#e6b422', b: '#7a5a0e', p: '#fbf7ea', pattern: 'plain' },
   puntos: { a: '#2fa84f', b: '#16602b', p: '#16602b', pattern: 'plain' },

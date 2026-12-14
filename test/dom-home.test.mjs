@@ -21,7 +21,11 @@ test('the app opens on the home screen: you, your devices (the demo under them) 
   assert.match($('demoLabel').textContent, /No trainer\? Ride the demo/);
   assert.match($('hpAcct').textContent, /Saved on this device · online accounts coming soon/);
   assert.equal($('hubFit').querySelector('.hub-tag').textContent, 'Coming soon');
-  assert.deepEqual([...doc.querySelectorAll('.hub-mode')].map((b) => b.dataset.view), ['routes', 'workouts', 'races']);
+  assert.deepEqual([...doc.querySelectorAll('.hub-mode')].map((b) => b.dataset.view), ['routes', 'races', 'workouts']);
+  assert.equal($('hubSettings'), null, '[menu tidy] no Settings card: it is in the header');
+  assert.match(doc.querySelector('.hub-mode[data-view="routes"] img').getAttribute('src'), /goingtothesun\.webp$/);
+  assert.match(doc.querySelector('.hub-mode[data-view="races"] img').getAttribute('src'), /picodeaguila\.webp$/);
+  assert.equal(doc.querySelector('.hub-mode[data-view="routes"] small').textContent, 'Select a single route to ride');
   await page.until(() => /of \d+ earned/.test($('hubAchCount').textContent), 4000, 'the achievements count');
   await page.until(() => /Level \d+/.test($('hpFacts').textContent), 4000, 'the level');
   assert.deepEqual(page.errors.map(String), []);
@@ -53,4 +57,17 @@ test('the Colombia map: wider than tall, with its neighbours', () => {
   assert.ok(CO_MAP.width > CO_MAP.height);
   assert.equal(CO_MAP.width, 640);
   assert.ok(CO_MAP.land.length > CO_MAP.focus.length * 1.5, 'more land than Colombia alone');
+});
+
+test('[menu tidy] Endless is a small link beside "+ Add a GPX route" (no bubble strip under the map), and it opens Endless', async () => {
+  doc.querySelector('.hub-mode[data-view="routes"]').click();
+  $('pmLegacy').click();
+  await page.until(() => $('pmTools').querySelector('[data-place="endless"]'), 4000, 'the Endless link');
+  assert.equal(doc.querySelector('.pm-bubbles'), null);
+  const b = $('pmTools').querySelector('[data-place="endless"]');
+  assert.match(b.textContent, /∞\s*Endless/);
+  b.click();
+  await page.until(() => /Endless/.test($('pvTitle').textContent || ''), 4000, 'Endless previewed');
+  $('homeLink').click();
+  assert.deepEqual(page.errors.map(String), []);
 });
