@@ -3137,3 +3137,13 @@ Owner: "send the main rider model to Blender to continue to improve it" (Blender
 **Tools**
 - [x] Stills: the tree engine's tick flushed before the frame — stills taken before it had run drew no trees and reported "Infinity" triangles (the empty impostor set's default instance count; KM18's random "Infinity" frames too); `--settle <s>`
 - [x] fetch_open_landdata.py: the side-streets loop overwrote the box's east edge (`e`) before the land-cover read
+- [x] Phone check (`tools/phone_memory_check.mjs`) opens the map slice that holds the pin; `PMC_WAIT` env (seconds); prints the load screen when a load doesn't finish. Pico de Águila: loads in 46 s, renderer peak 712 MB (KM18 852 MB)
+
+**Bugs found on the way** (each only where it was already broken)
+- [x] The Río Pance's creek traces ran back to the bridge and collapsed to one point: drawing it threw and stopped the scene's build after its life (no roadside details, guardwalls, bridges' channels…), silently on desktop, and the phone load hung at "Loading ground". A collapsed creek is now drawn straight across the road at the bridge's low point (`real-terrain.js`)
+- [x] The lake-shore field is 1e9 everywhere when the lake in reach is outside its box: three warned once per cell turning it to half floats (millions of warnings). Clamped to ±60 km in the texture (`stylized-terrain.js`; past half-float range it was already "far")
+- [x] The ride planner stalled at 0 m/s on pitches near 15 % at its 130 W (below 1 m/s the drive force is capped): Pico de Águila's finish was planned at 11.8 km, and **KM18's at 8.5 km**. Never slower than 0.6 m/s after the first 2 s (`route-plan.js` simulateRide); plans that never stalled are unchanged
+
+**Known / later**
+- The chase camera cuts through a verge tree's crown on the inside of the bends near 12.2 km (a flat green shape for a moment)
+- Real pitches reach 18–23 %; the build's one-way 15 % check holds the ride to ~14.9 %

@@ -205,6 +205,10 @@ export function makeRealCoastLandscape(config, proj, index, route) {
         if (Math.hypot(pts[j].x - pts[i].x, pts[j].z - pts[i].z) < 14) { pts = [...pts.slice(0, i + 1), ...pts.slice(j + 1)]; break; }
       }
     }
+    // ([pico, 13 Dec] the Río Pance's traces ran back to the bridge in its valley and the loop cut left one point: drawing
+    //  that creek threw, which stopped the rest of the scene's build. A creek that collapses like that is drawn straight
+    //  across the road at the bridge's low point instead, 12 m steps from 80 m upstream to 160 m downstream)
+    if (pts.length < 4) { pts = []; for (let d = -80; d <= 160; d += 12) pts.push({ x: low.x + rx * side * d, z: low.z + rz * side * d }); }
     const underIdx = pts.reduce((best, p, k) => (Math.hypot(p.x - low.x, p.z - low.z) < Math.hypot(pts[best].x - low.x, pts[best].z - low.z) ? k : best), 0);
     // smooth the path, measure it, and give it a water level that only ever falls downstream
     for (let pass = 0; pass < 3; pass++) for (let k = 1; k < pts.length - 1; k++) {
