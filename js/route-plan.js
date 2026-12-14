@@ -75,7 +75,10 @@ export function simulateRide(route, startM, { watts = 150, params = DEFAULTS, di
   const dt = 0.5;
   while (d < cap && t < timeS && climb < climbM && t < 48 * 3600) {
     const grade = routeAt(route, startM + d).grade;
-    v = stepSpeed(v, W, grade, Math.min(dt, timeS - t), params);
+    // ([pico, 13 Dec] below 1 m/s the drive force is capped (physics.js), so at the plan's watts a pitch near 15 % stalled the
+    //  sim at 0 m/s until its 48 h stop: Pico de Águila's finish was planned at 11.8 km, on El Banqueo, not 13.7. A rider
+    //  grinds or walks up such a pitch: never slower than 0.6 m/s here — a plan that never stalls is unchanged)
+    v = Math.max(t > 2 ? .6 : 0, stepSpeed(v, W, grade, Math.min(dt, timeS - t), params));   // (not in the first seconds: the start arch rolls off from a standstill)
     const step = Math.min(v * Math.min(dt, timeS - t), cap - d);
     d += step;
     t += v > 0.05 ? step / v : Math.min(dt, timeS - t);

@@ -233,7 +233,7 @@ def limit_grade(eles, max_pct, span_m=50, step=10, rounds=600):
     return e
 
 
-def road_profile(eles, bridge_m=400, cliff_m=200, smooth_m=60, step=10, max_grade=None):
+def road_profile(eles, bridge_m=400, cliff_m=200, smooth_m=60, step=10, max_grade=None, gauss_m=0, flat_end_m=0):
     """Turn raw terrain samples into a rideable road profile.
 
     A 30 m elevation model doesn't know about bridges or cliff-cut roads: at Bixby Bridge it
@@ -250,7 +250,22 @@ def road_profile(eles, bridge_m=400, cliff_m=200, smooth_m=60, step=10, max_grad
     e = _window(_window(e, b, max), b, min)
     s = max(1, smooth_m // step // 2)
     e = _window(e, s, lambda v: sum(v) / len(v))[pad:-pad]
-    return limit_grade(e, max_grade, step=step) if max_grade else e
+    # [colombia, 13 Dec] gauss_m: a light Gaussian after the window (the elevation model's 100 m spikes on a hairpin cut, as KM18's
+    # σ 90 m: the climb keeps its ramps, the stutter goes); 0 (the default) leaves every other route as it was
+    if gauss_m:
+        sg = gauss_m / step
+        r = int(3 * sg) + 1
+        w = [math.exp(-0.5 * (i / sg) ** 2) for i in range(-r, r + 1)]
+        ep = [e[0]] * r + list(e) + [e[-1]] * r
+        tw = sum(w)
+        e = [sum(w[q] * ep[i + q] for q in range(len(w))) / tw for i in range(len(e))]
+    e = limit_grade(e, max_grade, step=step) if max_grade else e
+    # [colombia, 13 Dec] flat_end_m: the last metres held level (a one-way climb's last sample is a fraction of a step, and its
+    # rise over it read as a 20 %+ grade in build_routes.mjs's check); 0 (the default) leaves every other route as it was
+    if flat_end_m:
+        k = max(1, flat_end_m // step)
+        e = list(e[:-k]) + [e[-k - 1]] * k
+    return e
 
 
 def profile_from_gpx(pts, gpx_path, close_m=200, sigma_m=90, step=10):

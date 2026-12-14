@@ -318,6 +318,33 @@ export const MAPS = {
     },
   },
 
+  // [colombia, 13 Dec] Pico de Águila (Cali → Pance → La Vorágine → the hamlet under the peak): the whole climb, the riders'
+  // La Vorágine – Pico de Águila (from the Club de Departamento crossing, as their Strava segment), the wall up to El Banqueo,
+  // and a sprint on the Pance road; places to reach and two timed climbs
+  picodeaguila: {
+    kind: 'scene', name: 'Pico de Águila', banner: ES,
+    climbs: [
+      { name: 'Pico de Águila', sub: 'Alto Pance → Pico de Águila', fromM: 0, toM: 13718, slackM: 150 },
+      { name: 'La Vorágine – Pico de Águila', sub: 'Desde el Club de Departamento', fromM: 6854, toM: 13718, slackM: 20 },
+      { name: 'El Banqueo', sub: 'La quebrada → El Banqueo', fromM: 10600, toM: 12260, slackM: 40 },
+    ],
+    sprints: [{ name: 'Vía a Pance', sub: 'Sprint', a: 1200, b: 3800, lengthM: 800, maxAvg: 3 }],
+    achievements(ctx) {
+      const A = [], { sets } = ctx, sc = ctx.scene;
+      sets.pueblos = (sc.boards || []).filter((b) => b.kind === 'town').map((b) => ctx.atPoint(ctx.slug(b.title), b.title, b.atM + 40, 45));
+      if (sets.pueblos.length) A.push({ id: 'pueblos', name: 'Por la vía a Pance', description: `Ride through all ${sets.pueblos.length} places on the way up`, icon: 'distance', criteria: visit('pueblos') });
+      sets.ecoparque = [ctx.atPoint('ecoparque', 'Ecoparque Río Pance', 5423, 60)];
+      A.push({ id: 'ecoparque', name: 'Río Pance', description: 'Cross the Río Pance by the Ecoparque', icon: 'distance', criteria: visit('ecoparque') });
+      const top = seg(ctx, 'Pico de Águila');
+      if (top) {
+        A.push({ id: 'pico', name: 'Subí al Pico', description: 'Climb from Alto Pance to Pico de Águila', icon: 'kom', criteria: top });
+        A.push({ id: 'pico-hour', name: 'Por debajo de la hora', description: 'Climb Pico de Águila in under an hour', icon: 'kom', criteria: { ...top, maxS: 3600 } });
+        A.push({ id: 'pico-45', name: 'Águila', description: 'Climb Pico de Águila in under 45 minutes', icon: 'kom', criteria: { ...top, maxS: 2700 } });
+      }
+      return [...A, ...standardAchievements(ctx, { name: 'Pico de Águila', ride: 14, total: [100, 500], firstKom: 'Primer premio de montaña', allKoms: 'Rey del Pico', allSprints: 'Embalador' })];
+    },
+  },
+
   osnabrueck: {
     kind: 'scene', name: 'Osnabrück', banner: DE,
     climbs: [],

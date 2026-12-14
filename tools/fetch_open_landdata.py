@@ -94,12 +94,12 @@ def main():
             except Exception as err:   # (one endpoint busy or down: the next)
                 print(f'  overpass {ep}: {err}'); raw = None
         streets = []
-        for e in (json.loads(raw)['elements'] if raw else []):
-            g = e.get('geometry') or []
+        for el in (json.loads(raw)['elements'] if raw else []):   # ([colombia, 13 Dec] not `e`: that is the box's east edge, read below)
+            g = el.get('geometry') or []
             if len(g) < 2: continue
-            hw = e['tags'].get('highway')
+            hw = el['tags'].get('highway')
             streets.append({'kind': 'steps' if hw == 'steps' else 'footway' if hw in ('footway', 'path', 'pedestrian') else 'street',
-                            'name': e['tags'].get('name', ''), 'pts': [[round(p['lat'], 7), round(p['lon'], 7)] for p in g]})
+                            'name': el['tags'].get('name', ''), 'pts': [[round(p['lat'], 7), round(p['lon'], 7)] for p in g]})
         json.dump({'source': 'OpenStreetMap contributors (ODbL), Overpass', 'streets': streets}, open(sp, 'w'))
         print(f'{rid}: {len(streets)} side streets and alleys touching the road')
 

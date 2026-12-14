@@ -42,6 +42,11 @@ if (MAP) {
 }
 if (SCENE) {
   await page.evaluate(() => document.getElementById('pmLegacy').click()); await page.waitForTimeout(800);
+  // [Colombia, 13 Dec] the legacy map is now slices (US / Europe / Colombia): only the open slice draws its pins, so open each slice until the pin shows
+  for (const v of [null, 'us', 'eu', 'co']) {
+    if (v) { const ok = await page.evaluate((v) => { const b = document.querySelector(`.pm-slice[data-view="${v}"]`); if (b) b.click(); return !!b; }, v); if (!ok) continue; await page.waitForTimeout(600); }
+    if (await page.evaluate((id) => !!document.querySelector(`[data-place="builtin-park-${id}"]`), SCENE)) break;
+  }
   await page.evaluate((id) => document.querySelector(`[data-place="builtin-park-${id}"]`).click(), SCENE); await page.waitForTimeout(1500);
   await page.evaluate(() => document.getElementById('demoBtn').click());
   await page.evaluate(() => document.getElementById('startBtn').click());
@@ -51,7 +56,7 @@ if (SCENE) {
   if (MAP) await page.evaluate(() => document.querySelector('#cityList [data-ride]').click()); else await page.click('#startBtn');
 }
 let ready = false, heap = null, tier = null;
-for (let i = 0; i < 600 && !crashed; i++) {
+for (let i = 0; i < Number(process.env.PMC_WAIT || 600) && !crashed; i++) {
   await page.waitForTimeout(1000).catch(() => {});
   if (crashed) break;
   const st = await page.evaluate(() => ({ load: !document.getElementById('loadScreen').hidden, run: !!window.bikefree?.session?.running })).catch(() => null);
@@ -69,6 +74,7 @@ const gpu = Math.max(0, ...procs.filter((p) => p.type === 'gpu-process').map((p)
 const secs = ((Date.now() - t0) / 1000).toFixed(0);
 console.log(`${SCENE || MAP || 'longvalley'} / ${SCENE ? 'scene' : ROUTE}: ${crashed ? 'CRASHED while loading' : ready ? `loaded in ${secs} s` : 'did not finish loading'} · JS heap cap ${HEAP} MB · tier ${tier ?? '?'}`);
 console.log(`  renderer peak ${renderer} MB (budget ${BUDGET}) · GPU process peak ${gpu} MB · heap after load ${heap ?? '–'} MB`);
+if (!ready && !crashed) console.log(`  load screen: ${await page.evaluate(() => (document.getElementById('loadScreen')?.innerText || '').replace(/\s+/g, ' ').slice(0, 160)).catch(() => '?')} · title ${await page.evaluate(() => document.getElementById('previewTitle')?.textContent || document.title).catch(() => '?')}`);
 if (errors.length) console.log(`  ${errors.length} page errors: ${errors.slice(0, 3).join(' | ')}`);
 await browser.close().catch(() => {}); server.close();
 process.exitCode = crashed || !ready || renderer > BUDGET ? 1 : 0;

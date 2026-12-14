@@ -3106,3 +3106,44 @@ Owner: "send the main rider model to Blender to continue to improve it" (Blender
 - [x] Rider profile: the rider switcher no longer grows to the longest name and squeezes the header into a tall wrap over the stats (capped width, name on one line)
 - [x] Routes: the All / Flat / Hilly chips removed (menu list and a map's route list); the goal is always "all"
 - [x] The route panel on the right scrolls on its own (its own scroller, window height), not only once the page reaches its bottom
+
+## v0.27.0 — Colombia region + Pico de Águila (branch `colombia-test`, 13 Dec)
+*(user, 13 Dec 2026: "On the main map, treat Columbia as a region instead of a single route (similar to Europe). Keep KM18, add Pico de Aguila … follow the polish steps used for the KM18 route. Ensure GPS spikes are smoothed before creating the new route. Ensure the road curves are smoothed (same as was done for KM18) to prevent jerkiness.")*
+- [x] PR #170 (KM18 perf + menu fixes) merged first
+
+**Decisions** (user, 13 Dec): the attached FIT was a run near Camillus, NY, not the climb → build from public data, starting in Cali (~14 km: Alto Pance → Pance road → La Vorágine → El Banqueo → the hamlet under the peak); a quiet weekend ride (no race); fog at the base that clears as you climb; the legacy map as three slices side by side — United States, Europe, Colombia — a click opens one and collapses the others.
+
+**Road**
+- [x] BRouter `car-fast` on four waypoints on the road itself (the bike profile cut 1.2 km of footpath after La Vorágine); 13.7 km, 1,011 → 1,661 m, 672 m climbing; within 26 m of every named place
+- [x] Spikes: the terrain model's opening/closing filter, a 160 m window, then `profile_opts.gauss_m` 90 (new, default 0: other routes unchanged) as KM18's σ 90 m; 100 m grade jumps over 4 points 18 → 2. `max_grade` 12.5 and `flat_end_m` 60 (new, default 0) for build_routes.mjs's one-way 15 % check: the app's own smoothing adds up to 2 points, and the last fraction-of-a-step sample read 23 %. The real road has 18–23 % pitches (public segment data); they ride at ~15 %
+- [x] Curves eased as KM18: `roadAlign.turns { minRadiusM: 25, maxShiftM: 8 }`; smooth-turns case `picodeaguila` (per-route limits: the switchback at 11.28 km stays at 17 m — road-align keeps near U-turns — and the many eased bends shorten the drawn road 0.2 %)
+- [x] Course QC strict clean; qc:trees 0 overhangs (5,840 trees within 30 m)
+
+**Scene** (`tools/picodeaguila_scene.py`: starts from KM18's built scene — the andes pack, palette, vegetation bands and planting rules, vista, sky, sound, life and every polish fix — and overrides what differs)
+- [x] Terrain grid, places (OSM 2,767 buildings + Microsoft footprints, WorldCover; no row-lot splitting: Pance's villas are detached), far land, far Cali
+- [x] Fog: bank from 850 m, thick to ~1,100 m (km 3), gone by 1,350 m (km 8); light mist near the top
+- [x] Road: Calle 18 and the Pance road fresh then patched with Colombian paint; the climb narrow (5 m paved), worn and patched, no lines
+- [x] Buildings: Alto Pance cali-norte (≤ 2 storeys on the road), the Pance road valle-vereda, La Vorágine's shop row, the climb's fincas; walks only in Alto Pance, gravel forecourts elsewhere
+- [x] Bridges where the terrain bake found the ground well under the road: the Río Pance by the Ecoparque, a quebrada on the climb
+- [x] Places: La Vorágine's kiosk, tables, fruit stand, motos; grottoes at two bends; living-post fences on the pastures; the caserío's shed, kiosk, tables and bench at the top
+- [x] Boards: Vía a Pance, Pance, Ecoparque, La Vorágine, El Banqueo, Pico de Águila (alt. 1,662 m)
+- [x] Segments: Pico de Águila (13.7 km, 4.7 %), La Vorágine – Pico de Águila (6.9 km, 6.3 %; the riders' segment is 6.6–7.1 km, 5.8–6 %), El Banqueo (1.7 km, 10.7 %), Vía a Pance sprint; 11 achievements incl. under the hour / under 45 minutes
+- [x] Menu picture `routes/places/picodeaguila.webp`
+
+**Main map**
+- [x] `tools/build_co_map.mjs` → `js/app/co-map-data.js` (Natural Earth 1:50m, Colombia highlighted)
+- [x] place-map.js: the legacy map's regions as slices (`.pm-slices`): the open slice holds its map and pins, the others are strips of their maps centred on their pins with the name up the strip; the Europe corner inset is gone; places in Colombia are pins (`onCoMap`, `coProject`), not bubbles
+
+**Tools**
+- [x] Stills: the tree engine's tick flushed before the frame — stills taken before it had run drew no trees and reported "Infinity" triangles (the empty impostor set's default instance count; KM18's random "Infinity" frames too); `--settle <s>`
+- [x] fetch_open_landdata.py: the side-streets loop overwrote the box's east edge (`e`) before the land-cover read
+- [x] Phone check (`tools/phone_memory_check.mjs`) opens the map slice that holds the pin; `PMC_WAIT` env (seconds); prints the load screen when a load doesn't finish. Pico de Águila: loads in 46 s, renderer peak 712 MB (KM18 852 MB)
+
+**Bugs found on the way** (each only where it was already broken)
+- [x] The Río Pance's creek traces ran back to the bridge and collapsed to one point: drawing it threw and stopped the scene's build after its life (no roadside details, guardwalls, bridges' channels…), silently on desktop, and the phone load hung at "Loading ground". A collapsed creek is now drawn straight across the road at the bridge's low point (`real-terrain.js`)
+- [x] The lake-shore field is 1e9 everywhere when the lake in reach is outside its box: three warned once per cell turning it to half floats (millions of warnings). Clamped to ±60 km in the texture (`stylized-terrain.js`; past half-float range it was already "far")
+- [x] The ride planner stalled at 0 m/s on pitches near 15 % at its 130 W (below 1 m/s the drive force is capped): Pico de Águila's finish was planned at 11.8 km, and **KM18's at 8.5 km**. Never slower than 0.6 m/s after the first 2 s (`route-plan.js` simulateRide); plans that never stalled are unchanged
+
+**Known / later**
+- The chase camera cuts through a verge tree's crown on the inside of the bends near 12.2 km (a flat green shape for a moment)
+- Real pitches reach 18–23 %; the build's one-way 15 % check holds the ride to ~14.9 %

@@ -689,7 +689,10 @@ export class StylizedTerrain {
     const data = new Uint16Array(nx * nz * 2);
     for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
       const si = Math.min(S.nx - 1, i * st), sj = Math.min(S.nz - 1, j * st), k = j * nx + i;
-      data[k * 2] = THREE.DataUtils.toHalfFloat(S.field[sj * S.nx + si]);
+      // ([pico, 13 Dec] a lake within water.lakeReachM but outside the shore box leaves the field at its 1e9 "no shore"
+      //  everywhere: past half-float range, and three warns once per cell — millions of warnings stalled the load. Clamped
+      //  to ±60 km: still "far" to every shader that reads it, so the picture is unchanged)
+      data[k * 2] = THREE.DataUtils.toHalfFloat(Math.max(-6e4, Math.min(6e4, S.field[sj * S.nx + si])));
       data[k * 2 + 1] = THREE.DataUtils.toHalfFloat(T.at(S.x0 + si * S.cell, S.z0 + sj * S.cell));
     }
     const texture = new THREE.DataTexture(data, nx, nz, THREE.RGFormat, THREE.HalfFloatType);
