@@ -1069,8 +1069,8 @@ canvas.pm-trace { width: 100%; aspect-ratio: 16 / 10; display: block; border-rad
 /* [colombia, 13 Dec] the legacy map as slices side by side — United States, Europe, Colombia (owner: "Three panels, side by
    side. Click one to expand and collapses the others."): the open slice holds its map and pins, a closed one is a narrow strip
    of its map, centred on its pins, with the region's name up it */
-.pm-slices { display: flex; gap: 8px; align-items: stretch; }
-.pm-slice { position: relative; flex: 0 0 64px; min-width: 0; overflow: hidden; border-radius: 10px; padding: 0; margin: 0; font: inherit; color: inherit;
+.pm-slices { display: flex; gap: 6px; align-items: stretch; }
+.pm-slice { position: relative; flex: 0 0 38px; min-width: 0; overflow: hidden; border-radius: 10px; padding: 0; margin: 0; font: inherit; color: inherit;
   border: 1px solid var(--line); background: var(--surface-2); cursor: pointer; transition: flex-basis .3s ease, border-color .15s, box-shadow .15s; }
 .pm-slice:hover, .pm-slice:focus-visible { border-color: var(--accent-line); outline: none; box-shadow: 0 0 0 3px var(--accent-soft); }
 .pm-slice.open { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; border-color: transparent; background: none; cursor: default; overflow: visible; box-shadow: none; }
@@ -1082,7 +1082,7 @@ canvas.pm-trace { width: 100%; aspect-ratio: 16 / 10; display: block; border-rad
   font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink); background: var(--panel); padding: 8px 3px; border-radius: 6px; box-shadow: 0 1px 4px rgba(0,0,0,.12); }
 .pm-slice-name { position: absolute; left: 4px; top: 0; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); pointer-events: none; }
 .pm-slice.open .pm-eu-map path { vector-effect: non-scaling-stroke; }
-@media (max-width: 640px) { .pm-slice { flex-basis: 40px; } .pm-slice-tag { font-size: 10px; padding: 6px 2px; } }
+@media (max-width: 640px) { .pm-slice { flex-basis: 30px; } .pm-slice-tag { font-size: 10px; padding: 6px 2px; } }
 /* (the open slice's Europe or Colombia map fades out at its frame, as the whole-Europe view did; Colombia a shade stronger) */
 .pm-slice.open .pm-eu-map { -webkit-mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent), linear-gradient(to bottom, transparent, #000 7%, #000 93%, transparent);
   -webkit-mask-composite: source-in; mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent), linear-gradient(to bottom, transparent, #000 7%, #000 93%, transparent); mask-composite: intersect; }
@@ -1222,18 +1222,18 @@ canvas.pm-trace { width: 100%; aspect-ratio: 16 / 10; display: block; border-rad
 .tour-kick { display: block; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; font-weight: 700; color: var(--accent-ink); }
 /* [1.0.1, 14 Dec] one map: Côte des Brumes beside the US / Europe / Colombia slices (and, with a region open, a slice
    itself); Endless top left; GPX hidden for now (owner) */
-.pm-row { display: flex; gap: 8px; align-items: stretch; }
+.pm-row { display: flex; gap: 6px; align-items: stretch; }
 .pm-row > .city-mapwrap { flex: 1 1 auto; min-width: 0; }
-.pm-hslices { display: flex; gap: 8px; flex: none; }
+.pm-hslices { display: flex; gap: 6px; flex: none; }
 .pm-hslices[hidden] { display: none; }
-.pm-hslices .pm-slice { flex: 0 0 64px; }
+.pm-hslices .pm-slice { flex: 0 0 38px; }
 .place-map.at-home .pm-bar { display: none; }
 .place-map.at-home.has-place .pm-tools { display: flex; top: 20px; left: 22px; }
 .pm-stage { padding: 12px; }
 .pm-peek.pm-peek-home { left: 0; right: 0; transform: none; }
 .pm-peek-home img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 35% 50%; }
 .pm-add, .add-gpx-here { display: none !important; }
-@media (max-width: 640px) { .pm-hslices .pm-slice { flex-basis: 40px; } }
+@media (max-width: 640px) { .pm-hslices .pm-slice { flex-basis: 30px; } }
 .place-map:not(.at-home) .pm-tools { top: 22px; }   /* (a region open: Endless top left of its map — js/app/place-map.js sets its left) */
 .pm-slice.open > .pm-slice-name { top: auto; bottom: 6px; left: 8px; }
 /* [1.0.1] the home screen's big live cards: tall, the pictures cross-fading through their routes, the words over them */
@@ -1259,3 +1259,41 @@ canvas.pm-trace { width: 100%; aspect-ratio: 16 / 10; display: block; border-rad
 .pv-go { position: sticky; top: -22px; z-index: 5; display: grid; gap: 8px; background: var(--panel); padding: 8px 0; margin: -8px 0; }
 .pv-go .wk-pick { max-height: 50vh; }
 @media (max-width: 640px) { header #achBtn { display: none; } }   /* ([1.0.1] one header: on a phone, Achievements via the home card, so the header fits) */
+/* [1.0.2] the route preview, empty until a route is picked */
+.preview.is-empty > :not(#pvEmpty) { display: none !important; }
+.pv-empty { display: grid; justify-items: center; align-content: center; gap: 6px; min-height: 320px; color: var(--muted); text-align: center; }
+.pv-empty[hidden] { display: none; }
+.pv-empty svg { width: 40px; height: 40px; opacity: .55; }
+.pv-empty b { font-size: 18px; color: var(--ink-2); }
+.tour-key { display: inline-block; width: 14px; height: 5px; border-radius: 99px; background: var(--attn); vertical-align: middle; }   /* [1.0.2] the key to the stages' climbing bars */
+/* [1.0.2] the home screen: "Today's ride", your next unlock, your last ride, the moving background */
+.hub-cont.hub-today { display: grid; grid-template-columns: minmax(180px, 38%) 1fr; gap: 0; padding: 0; overflow: hidden; align-items: stretch; background: var(--surface); }
+.td-img { width: 100%; height: 100%; min-height: 190px; object-fit: cover; display: block; }
+.td-body { display: grid; gap: 6px; padding: 16px 20px; align-content: center; }
+.td-k { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; font-weight: 700; color: var(--accent-ink); }
+.td-t { font-size: 22px; letter-spacing: -.01em; line-height: 1.15; }
+.td-s { color: var(--ink-2); font-size: 13px; }
+.td-prof { width: 100%; height: 56px; display: block; }
+.td-fill { fill: var(--accent-soft); } .td-line { fill: none; stroke: var(--accent); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.td-acts { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+@media (max-width: 700px) { .hub-cont.hub-today { grid-template-columns: 1fr; } .td-img { min-height: 140px; max-height: 180px; } }
+.hub-row2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.hub-row2:not(:has(> :not([hidden]))) { display: none; }
+@media (max-width: 700px) { .hub-row2 { grid-template-columns: 1fr; } }
+.hub-k { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; font-weight: 700; color: var(--muted); }
+.hub-next { display: grid; grid-template-columns: 110px 1fr; gap: 14px; align-items: center; }
+.hub-next[hidden], .hub-last[hidden] { display: none; }
+.nx-pic { background: linear-gradient(180deg, var(--accent-soft), transparent); border-radius: 12px; padding: 6px; }
+.nx-rider { width: 100%; height: auto; display: block; }
+.nx-t { display: grid; gap: 5px; } .nx-t b { font-size: 17px; } .nx-t small { color: var(--ink-2); }
+.hub-last { display: grid; gap: 8px; align-content: start; }
+.ls-top { display: flex; justify-content: space-between; align-items: center; }
+.ls-name { font-size: 17px; }
+.ls-stats { display: flex; gap: 18px; flex-wrap: wrap; }
+.ls-stats span { display: grid; } .ls-stats b { font-size: 18px; } .ls-stats small { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .05em; }
+.hub-last .hbtn { justify-self: start; }
+.setup { position: relative; }
+.hub-bg { position: absolute; left: 50%; transform: translateX(-50%); top: 0; width: 100vw; height: 340px; z-index: -1; overflow: hidden; pointer-events: none; display: none; }
+.setup[data-view="home"] .hub-bg { display: block; }
+.hub-bg video { width: 100%; height: 100%; object-fit: cover; opacity: .42; filter: saturate(.9); }
+.hub-bg::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, color-mix(in srgb, var(--bg) 35%, transparent) 0%, color-mix(in srgb, var(--bg) 55%, transparent) 55%, var(--bg) 100%); }

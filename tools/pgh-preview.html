@@ -28,7 +28,13 @@ const world = new GraphWorld(document.getElementById('v'), base, { path: route.n
 //  --time ride:0.7): the ride's day 70 % of the way through)
 const [timeKey, rideF] = (q.get('time') || 'midday').split(':');
 world._timeSet = timeKey !== 'ride';
-world.setSource(() => ({ pos: at, speed: 0, cadence: 0, riding: true, ridden: +(rideF || 0) * 1000, plannedM: 1000 }));
+// ([v1.0.2] ?race=<riders>&kit=<outfit>: a race's bunch round you, you in an elite kit — tools/lib/race-shot.js; pedalling)
+const raceQ = q.has('race') || q.has('kit');
+// ([v1.0.2] ?move=<m/s>: riding along — the home screen's moving background, tools/home_clip.mjs)
+const move = +(q.get('move') || 0), t0 = performance.now();
+const posNow = () => at + (move ? move * (performance.now() - t0) / 1000 : 0);
+world.setSource(() => ({ pos: posNow(), speed: raceQ ? (move || 11) : 0, cadence: raceQ ? 88 : 0, riding: true, ridden: +(rideF || 0) * 1000, plannedM: 1000 }));
+if (raceQ) { const { raceShot } = await import('./lib/race-shot.js'); raceShot(world, q, posNow); }
 world.setTimeOfDay(timeKey);
 world.setCamera(q.get('camera') || 'closest');
 world.p = at;

@@ -10,11 +10,13 @@
 // (Part of the app: js/app.js imports every module in js/app/.)
 import { dataStore } from '../data/index.js';
 import * as store from '../store.js';   // [1.0.1] your last route (the Routes card's live line)
-import { levelFor } from '../xp.js';
-import { $, profiles, settings, imperial, escapeHtml, toast } from './core.js';
+import { levelFor, xpForLevel } from '../xp.js';
+import { KIT_ITEMS, EARNABLE, resolveKit } from '../kit/catalog.js';   // [1.0.2] your next unlock
+import { $, profiles, settings, imperial, escapeHtml, toast, fmtDist, distUnit, fmtElev, elevUnit, fmtTime } from './core.js';
 import { chooseWorkout } from './workouts-ui.js';   // [workouts on routes]
+import { setRoutePicked } from './route-loading.js';
 import { showPane } from './route-options.js';
-import { kitNow, swatchCss } from './kit-ui.js';
+import { kitNow, swatchCss, isUnlocked } from './kit-ui.js';
 import { loadAchievementsDoc, segmentMaps } from './segments-ui.js';
 
 const VIEWS = ['home', 'routes', 'races'];   // ([workouts on routes, 14 Dec] Workouts is an option on a route now)
@@ -30,12 +32,28 @@ export function setView(v) {
   $('setup').dataset.view = view;
   $('crumb').hidden = view === 'home';
   $('crumbName').textContent = CRUMB[view] || '';
-  if (view === 'routes') showPane('route');
+  if (view === 'routes') {
+    setRoutePicked(false);   // ([1.0.2] the preview empty until you pick a route)
+    showPane('route');
+    // ([1.0.2] owner: "on first load, des Brumes map is a solid color and blank" — it was drawn at boot while Routes was
+    // hidden, 0 px wide: drawn again now it's on screen, as a resize does)
+    requestAnimationFrame(() => dispatchEvent(new (document.defaultView?.Event || Event)('resize')));
+  }
   for (const fn of listeners) { try { fn(view); } catch { /* (a view's own redraw) */ } }
+  document.dispatchEvent(new (document.defaultView?.CustomEvent || CustomEvent)('bf:view', { detail: view }));
+  playBackground(view === 'home');   // ([1.0.2] the menu's own modules: no import of this one)
   if (view === 'home') renderHome();
   scrollTo({ top: 0 });
 }
 
+// [1.0.2] the home screen's moving background: plays on the home screen only, and not under reduced motion (its still)
+function playBackground(on) {
+  const v = document.getElementById('hubBgVideo');
+  if (!v || typeof v.play !== 'function') return;
+  const still = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (on && !still) { v.preload = 'auto'; v.play()?.catch?.(() => {}); } else v.pause?.();
+}
+if (typeof document !== 'undefined') requestAnimationFrame(() => playBackground(view === 'home'));
 $('homeLink').addEventListener('click', () => setView('home'));
 $('hub').addEventListener('click', (e) => {
   const m = e.target.closest('.hub-mode[data-view]');
@@ -52,7 +70,7 @@ $('hubKitBtn').addEventListener('click', press('pdKit'));
 $('hpFtp').addEventListener('click', async () => {
   setView('routes');
   const w = await chooseWorkout((it) => it.ftpTest);
-  if (w) toast(`${w.name} chosen — it rides on this route, or pick another`);
+  if (w) toast(`${w.name} chosen — pick a route to ride it on`);
 });
 // the trainer chip (home only, or while the demo's on) takes you to the devices
 $('devChip').addEventListener('click', () => { if (view !== 'home') setView('home'); }, { capture: true });
@@ -80,6 +98,89 @@ export async function renderHome() {
   $('hubKitSum').textContent = `${k.earned} of ${k.total} items earned`;
   renderAchCard(me);
   renderLive(me);
+  renderNext(me, L);
+  renderLast(me);
+}
+
+// ---------- [1.0.2] your next unlock (owner: "Next unlock teaser") ----------
+// The kit closest to earning: from the tour under way (finish it, win it), else the next level's reward; shown on a rider
+// in that kit, with what's left to do.
+const KIT_ORDER = ['jersey', 'frame', 'wheels', 'helmet', 'socks', 'glasses', 'shorts'];
+function riderSvg(k) {
+  const j = k.jersey, F = k.frame;
+  return `<svg class="nx-rider" viewBox="0 0 120 100" aria-hidden="true">
+    <circle cx="28" cy="74" r="18" fill="none" stroke="${k.wheels}" stroke-width="5"/><circle cx="92" cy="74" r="18" fill="none" stroke="${k.wheels}" stroke-width="5"/>
+    <path d="M28 74 L52 50 L80 50 L92 74 M52 50 L62 74 L80 50 M78 44 L80 50" fill="none" stroke="${F.a}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M62 74 L58 62 L50 66 M62 74 L70 66" fill="none" stroke="${k.shorts}" stroke-width="7" stroke-linecap="round"/>
+    ${k.socks ? `<path d="M50 66 L48 72 M70 66 L71 72" stroke="${k.socks}" stroke-width="7" stroke-linecap="round"/>` : ''}
+    <path d="M52 52 Q60 26 84 30 L88 38 Q70 38 60 56 Z" fill="${j.a}" stroke="${j.b}" stroke-width="2"/>
+    <path d="M60 40 Q70 32 82 34" fill="none" stroke="${j.p}" stroke-width="4"/>
+    <path d="M84 30 L96 44" stroke="${j.a}" stroke-width="7" stroke-linecap="round"/>
+    <ellipse cx="90" cy="22" rx="9" ry="7" fill="${k.helmet || j.a}"/>${k.glasses ? `<rect x="92" y="23" width="7" height="3" rx="1.5" fill="${k.glasses}"/>` : ''}
+    <path d="M52 50 L48 50 M78 44 L92 40" stroke="${F.b}" stroke-width="3" stroke-linecap="round"/></svg>`;
+}
+async function renderNext(me, L) {
+  const { activeTour } = await import('./tours-ui.js');
+  if (me !== run) return;
+  const box = $('hubNext'), t = activeTour(), locked = EARNABLE.filter((it) => !isUnlocked(it.id));
+  const left = t ? t.stages.length - t.stage : 0;
+  let pick = null, line = '', pct = 0;
+  if (t) {
+    const fin = locked.find((it) => it.unlock.some((r) => r.type === 'tour' && r.kind === 'finish' && (!r.tour || r.tour === t.id)));
+    const win = locked.find((it) => it.unlock.some((r) => r.type === 'tour' && r.kind === 'win' && r.tour === t.id));
+    pick = fin || win;
+    if (pick) { line = `${pick.how} · ${left} stage${left === 1 ? '' : 's'} to go`; pct = t.stage / t.stages.length; }
+  }
+  if (!pick && L) {
+    const lv = locked.map((it) => ({ it, lv: Math.min(...it.unlock.filter((r) => r.type === 'level').map((r) => r.level)) })).filter((x) => Number.isFinite(x.lv) && x.lv > L.level).sort((a, b) => a.lv - b.lv)[0];
+    if (lv) {
+      pick = lv.it;
+      const need = xpForLevel(lv.lv) - L.xp;
+      line = `Reach level ${lv.lv} · ${need.toLocaleString()} XP to go`;
+      pct = Math.max(0, Math.min(1, (L.xp - xpForLevel(L.level)) / (xpForLevel(lv.lv) - xpForLevel(L.level))));
+    }
+  }
+  if (!pick) { box.hidden = true; return; }
+  // you in that item, the rest as you wear it now
+  const cur = kitNow().choice || {};
+  const kit = resolveKit({ ...cur, [pick.slot]: pick.id });
+  box.innerHTML = `<div class="nx-pic">${riderSvg(kit)}</div><div class="nx-t"><small class="hub-k">Next unlock</small><b>${escapeHtml(pick.name)} <span class="hub-mu">· ${escapeHtml(pick.slot)}</span></b>
+    <small>${escapeHtml(line)}</small><i class="xp-bar"><i style="width:${Math.round(pct * 100)}%"></i></i></div>`;
+  box.hidden = false;
+}
+
+// ---------- [1.0.2] your last ride (owner: "Last-ride card") ----------
+async function renderLast(me) {
+  const u = profiles.active?.id || 'local';
+  const [rides, awards] = await Promise.all([store.listRides().catch(() => []), dataStore().getXpAwards(u).catch(() => [])]);
+  if (me !== run) return;
+  const box = $('hubLast');
+  const S = (x) => x.summary || x;   // (a saved ride's numbers: its summary, js/recorder.js)
+  const r = (rides || []).filter((x) => !x.demo && S(x).distanceM > 0).sort((a, b) => (b.startedAt || 0) - (a.startedAt || 0))[0];
+  if (!r) { box.hidden = true; return; }
+  const aw = (awards || []).find((a) => a.rideId === r.id);
+  const pbs = (aw?.items || []).filter((i) => /\bPB\b|top time/.test(i.label || '')).length;
+  const sm = S(r), time = sm.timerS ?? null, watts = sm.avgPower ?? null, climb = sm.ascentM ?? null;
+  const when = r.startedAt ? new Date(r.startedAt).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }) : '';
+  const stat = (v, l) => `<span><b>${v}</b><small>${l}</small></span>`;
+  box.innerHTML = `<div class="ls-top"><small class="hub-k">Last ride${when ? ` · ${escapeHtml(when)}` : ''}</small>${pbs ? `<em class="kom-pb">${pbs} PB${pbs === 1 ? '' : 's'}</em>` : ''}</div>
+    <b class="ls-name">${escapeHtml(String(r.name || 'Ride').replace(/^Demo · /, ''))}</b>
+    <div class="ls-stats">${stat(`${fmtDist(sm.distanceM, 1)}`, distUnit())}${time != null ? stat(fmtTime(time), 'time') : ''}${climb != null ? stat(fmtElev(climb).toLocaleString(), elevUnit()) : ''}${watts ? stat(Math.round(watts), 'avg W') : ''}${aw?.xp ? stat(`+${aw.xp}`, 'XP') : ''}</div>
+    ${r.mode === 'route' && (r.itemId || r.name) ? `<button type="button" class="hbtn" id="lsAgain">Ride it again</button>` : ''}`;
+  box.hidden = false;
+  $('lsAgain')?.addEventListener('click', () => rideAgain(r));
+}
+/** Routes, with that ride's route picked (by its id; an older ride by its name). */
+async function rideAgain(r) {
+  const menu = await import('./routes-menu.js');
+  const it = menu.routeItems.find((x) => x.id === r.itemId) || menu.routeItems.find((x) => x.name === r.name || x.name.replace(' (built-in)', '') === r.name);
+  setView('routes');
+  if (!it) { toast('That route isn\'t in the list any more'); return; }
+  menu.setSelectedRouteId(it.id);
+  setRoutePicked(true);
+  const { previewSelectedRoute } = await import('./route-loading.js');
+  await previewSelectedRoute();
+  menu.renderRouteCards?.();
 }
 
 /** [1.0.1] the big cards' live lines: Routes your last route ridden (else the featured one), Races the tour under way (else a new one). */

@@ -97,8 +97,8 @@ function renderField() {
 bindField($('rvField'), renderField);
 
 /** Start a race on a route item: previewed as the Routes menu would, armed, ridden. */
-export async function startRaceOn(itemId, { startM = 0 } = {}) {
-  setRaceStart({ offsetM: startM });
+export async function startRaceOn(itemId, { startM = 0, laps = 1 } = {}) {
+  setRaceStart({ offsetM: startM, laps });
   setSelectedRouteId(itemId);
   showPane('route');
   await previewSelectedRoute();

@@ -71,7 +71,9 @@ export function swatchCss(it) {
 const earnedCount = () => EARNABLE.filter((i) => unlocked.has(i.id)).length;
 
 /** [home, 14 Dec] what the rider wears and how much is earned (the home screen's kit card). */
-export const kitNow = () => ({ jersey: KIT_BY_ID[choice.jersey], earned: earnedCount(), total: EARNABLE.length });
+/** [1.0.2] whether an item is earned (the home screen's next unlock). */
+export const isUnlocked = (id) => unlocked.has(id);
+export const kitNow = () => ({ jersey: KIT_BY_ID[choice.jersey], choice: { ...choice }, earned: earnedCount(), total: EARNABLE.length });
 function renderProfileKit() {
   document.dispatchEvent(new (document.defaultView?.CustomEvent || CustomEvent)('bf:home'));   // ([home, 14 Dec] the home screen's kit card)
   const sw = $('pdKitSw'), sum = $('pdKitSum');

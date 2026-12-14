@@ -3275,3 +3275,17 @@ Plan only: no code until the owner says go.
 - **Sticky Start:** the route preview's Start, its note and the workout line stay in view as the preview scrolls.
 - **Demo:** "No trainer? Ride the demo" / "Demo on · tap to stop" (no "(holds 15 mph)").
 - Checks: dom-home (6), dom-menu, place-map, dom-workout-route, dom-tours, sw, asset-catalog, toolbox-boundary; screenshots at 1440, 1100 and 400 px.
+
+## v1.0.2 — Small updates (branch `v102-test`, 14 Dec)
+- **Côte des Brumes map blank on first load:** it was drawn at boot while Routes was hidden (0 px wide); opening Routes now redraws it (and the route list's thumbnails).
+- **Thinner slices:** 38 px collapsed (30 on a phone), 6 px gaps.
+- **Home pictures** (routes/home/, tools/lib/race-shot.js: `?race=<riders>&kit=<outfit>` on the preview pages): Races — Pico de Águila, Classique de Kerbrume, Ascension du Pic, Alpe d'Huez, each with a bunch of 14 riders in catalog kits round you; Routes — Going-to-the-Sun, Tour des Brumes, Big Sur, KM18, solo. You wear elite unlocks: Legend, Pro team, Hi-vis, Retro wool, the Leader and grand-tour kits, gold / chrome / carbon-gold frames.
+- **The route window empty until you pick a route** ("Pick a route on the map or in the list"), on opening Routes and on every slice; nothing marked on the map or in the list until then.
+- **Laps on short stages:** Circuit de Kerbrume, Boucle de Braise and Circuit de l'Oasis 3 laps, Tours du Cap 2 (the grand tour's prologue); the tour cards show "· 3 laps" and the distance and climbing × laps; the race's finish is laps × the lap.
+- **The tour cards' brown bars** are each stage's climbing, full on the tour's hilliest stage: now a tooltip and a key under the totals.
+- Checks: dom-home (8: the empty preview, the laps), dom-menu, place-map, dom-workout-route, dom-tours, stage-race, race, dom-features, dom-ride, dom-kit, city-thumbs, sw, asset-catalog, toolbox-boundary; screenshots.
+- **(added, same branch) The home screen:**
+  - **Today's ride:** a tour under way is on the home screen to resume: the stage's picture, its climbing profile, distance and climbing, where you stand overall, the jerseys you hold, "Ride stage N" in one click, and Standings (js/app/tours-ui.js; the Races section keeps its bar).
+  - **Next unlock:** the kit closest to earning — from the tour under way (finish it, win it: "6 stages to go"), else the next level's reward ("Reach level 3 · 1,000 XP to go") — on a rider drawn in that kit, with a progress bar.
+  - **Last ride:** your last ride's distance, time, climbing, average power and XP, its PBs as a badge, and "Ride it again" (Routes with that route picked; rides now save the route's menu id, `itemId`).
+  - **Moving background:** a 5-second loop of a bunch riding through Côte des Brumes behind the header (routes/home/home-clip.webm, 418 KB, tools/home_clip.mjs), faded into the page; its still under reduced motion; it plays on the home screen only.

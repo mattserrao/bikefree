@@ -83,7 +83,10 @@ try {
  world.setTimeOfDay($('time').value); $('time').value = world.timeKey;
  $('weather').value = q.get('weather') || 'clear'; world.setWeather($('weather').value, true);
  $('weather').addEventListener('change', (e) => world.setWeather(e.target.value)); $('quality').value = world.qualityKey;
- world.setSource(() => { const now = performance.now(); pos = (pos + speed * (now - last) / 1000) % span; last = now; return { pos, speed, cadence: speed ? 84 : 0, riding: true }; });
+ // ([v1.0.2] ?race=<riders>&kit=<outfit>: a race's bunch round you, you in an elite kit — tools/lib/race-shot.js; pedalling in place)
+ const raceQ = q.has('race') || q.has('kit');
+ world.setSource(() => { const now = performance.now(); pos = (pos + speed * (now - last) / 1000) % span; last = now; return { pos, speed: raceQ ? 11 : speed, cadence: speed || raceQ ? 84 : 0, riding: true }; });
+ if (raceQ) { const { raceShot } = await import('./lib/race-shot.js'); raceShot(world, q, () => pos, (m) => Math.max(0, Math.min(span, m))); }
  window.bfWorld = world;
  // course arches (the app's start / finish): ?arches=<m>[:TITLE[:sub]],<m>[:TITLE[:sub]] — start, then finish (snap --arches)
  if (q.get('arches')) {

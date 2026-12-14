@@ -213,6 +213,7 @@ const files = [...new Set(['./', 'index.html', 'css/style.css', 'sw-assets.js',
   ...(existsSync(resolve(root, 'routes/previews/index.json')) ? ['routes/previews/index.json'] : []), ...paths,
   // [menu-map] each place's picture (js/app/place-hero.js: ten 640×360 WebPs, ~0.3 MB): the menu's, precached
   ...(existsSync(resolve(root, 'routes/places')) ? walk('routes/places').filter((p) => p.endsWith('.webp')) : []),
+  ...(existsSync(resolve(root, 'routes/home')) ? walk('routes/home').filter((p) => p.endsWith('.webp')) : []),   // ([1.0.2] the home cards' pictures)
   // built-in city graphs (PGH) aren't catalog entries: hash their data too, so a data-only change makes a new cache
   ...(existsSync(resolve(root, 'routes/cities')) ? walk('routes/cities') : [])])].sort();
 const hash = createHash('sha256');

@@ -100,7 +100,10 @@ test('[brumes tours] a tour under way, saved by the last version (v0.28.1\'s sha
   page.window.localStorage.setItem(`bikefree.tours.v1.${profiles.active?.id || 'local'}`, JSON.stringify({ active: old, mine: [], history: [] }));
   $('homeLink').click();
   await page.until(() => !$('hubCont').hidden, 2000, 'the continue bar');
-  assert.match($('hubCont').textContent, /Continue Vuelta al Valle · Stage 2 of 2/);
+  assert.match($('hubCont').textContent, /Today's ride · Vuelta al Valle/, '[1.0.2] "Today\'s ride" on the home screen');
+  assert.match($('hubCont').textContent, /Stage 2 of 2 · Pico de Águila/);
+  assert.ok($('hubCont').querySelector('[data-tour-go]'), 'one click to ride it');
+  assert.match($('rvCont').textContent, /Continue Vuelta al Valle · Stage 2 of 2/, 'the Races section keeps its bar');
   assert.equal(activeTour().stages[1].item, 'builtin-park-picodeaguila');
   assert.ok(TOUR_BY_ID['vuelta-al-valle'], 'its tour still known (its kit and XP)');
   const { raceRoutes } = await import('../js/app/races-view.js');

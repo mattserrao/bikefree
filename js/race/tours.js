@@ -6,20 +6,20 @@
 // grand, long and challenging one") four short tours, one per biome, and the Grand Tour des Brumes through every biome, all on
 // the map's own routes (js/app/routes-menu.js: builtin-graph-<preset id>). Each tour card shows one of its stages' pictures
 // (`image`); the Tours tab groups them by `region`.
-const LV = (preset, name, sub) => ({ item: `builtin-graph-${preset}`, name, ...(sub ? { sub } : {}) });
+const LV = (preset, name, sub, laps) => ({ item: `builtin-graph-${preset}`, name, ...(sub ? { sub } : {}), ...(laps > 1 ? { laps } : {}) });   // ([1.0.2] laps: a short circuit ridden more than once)
 const LV_IMG = (preset) => `routes/places/longvalley/${preset}.webp`;
 export const REGIONS = ['Côte des Brumes', 'Colombia', 'France', 'United States'];
 export const TOURS = [
   { id: 'tour-kerbrume', name: 'Tour de Kerbrume', where: 'Côte des Brumes · the cobbles', region: 'Côte des Brumes', image: LV_IMG('lv-kerbrume-classic'), field: { size: 25, mode: 'teams' },
-    stages: [LV('lv-kerbrume-circuit', 'Circuit de Kerbrume', 'A cobbled prologue, short and fast'), LV('lv-kerbrume-sprint', 'Sprint de Kerbrume'), LV('lv-kerbrume-classic', 'Classique de Kerbrume', 'The cobbled classic')] },
+    stages: [LV('lv-kerbrume-circuit', 'Circuit de Kerbrume', 'Three laps of the cobbled circuit', 3), LV('lv-kerbrume-sprint', 'Sprint de Kerbrume'), LV('lv-kerbrume-classic', 'Classique de Kerbrume', 'The cobbled classic')] },
   { id: 'tour-pic', name: 'Tour du Pic', where: 'Côte des Brumes · the mountain', region: 'Côte des Brumes', image: LV_IMG('lv-pic'), field: { size: 20, mode: 'teams' },
     stages: [LV('lv-pic-haute', 'Haute Route'), LV('lv-pic', 'Ascension du Pic', 'A summit finish in the snow')] },
   { id: 'tour-braise', name: "Tour de l'Île de Braise", where: 'Côte des Brumes · the volcano island', region: 'Côte des Brumes', image: LV_IMG('lv-tour-braise'), field: { size: 20, mode: 'teams' },
-    stages: [LV('lv-boucle-braise', 'Boucle de Braise', 'A prologue lap of the island'), LV('lv-tour-braise', 'Tour de Braise'), LV('lv-montee-cratere', 'Montée du Cratère', 'Up to the crater')] },
+    stages: [LV('lv-boucle-braise', 'Boucle de Braise', 'Three laps of the island', 3), LV('lv-tour-braise', 'Tour de Braise'), LV('lv-montee-cratere', 'Montée du Cratère', 'Up to the crater')] },
   { id: 'tour-dunes', name: 'Tour des Dunes', where: 'Côte des Brumes · the desert', region: 'Côte des Brumes', image: LV_IMG('lv-traversee-dunes'), field: { size: 20, mode: 'teams' },
-    stages: [LV('lv-circuit-oasis', "Circuit de l'Oasis", 'A prologue round the oasis'), LV('lv-traversee-dunes', 'Traversée des Dunes'), LV('lv-montee-oasis', "Montée de l'Oasis", 'A hilltop finish by the ruins')] },
+    stages: [LV('lv-circuit-oasis', "Circuit de l'Oasis", 'Three laps round the oasis', 3), LV('lv-traversee-dunes', 'Traversée des Dunes'), LV('lv-montee-oasis', "Montée de l'Oasis", 'A hilltop finish by the ruins')] },
   { id: 'grand-tour-brumes', name: 'Grand Tour des Brumes', where: 'Côte des Brumes · every biome', region: 'Côte des Brumes', image: LV_IMG('lv-loop'), grand: true, field: { size: 30, mode: 'teams' },
-    stages: [LV('lv-headland', 'Tours du Cap', 'Prologue on the headland'), LV('lv-traversee-dunes', 'Traversée des Dunes'), LV('lv-kerbrume-classic', 'Classique de Kerbrume', 'The cobbles'),
+    stages: [LV('lv-headland', 'Tours du Cap', 'Prologue: two laps of the headland', 2), LV('lv-traversee-dunes', 'Traversée des Dunes'), LV('lv-kerbrume-classic', 'Classique de Kerbrume', 'The cobbles'),
       LV('lv-valley', 'Boucle de la Vallée'), LV('lv-montee-cratere', 'Montée du Cratère', 'A short volcano summit finish'), LV('lv-wall-sky', 'Le Mur et le Ciel'),
       LV('lv-loop', 'Tour des Brumes', 'The queen stage'), LV('lv-pic', 'Ascension du Pic', 'The summit finale')] },
   { id: 'vuelta-al-valle', name: 'Vuelta al Valle', where: 'Colombia', region: 'Colombia', image: 'routes/places/picodeaguila.webp', field: { size: 20, mode: 'teams' },

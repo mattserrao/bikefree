@@ -441,7 +441,8 @@ export class Session extends EventTarget {
     const onRoute = this.mode === 'route' && this.workoutOnRoute && this.workout;
     const name = onRoute ? `${this.workout.name} · ${this.route.name}` : this.mode === 'route' && this.route ? this.route.name
       : this.mode === 'workout' && this.workout ? this.workout.name : 'Free ride';
-    return { name: this.demoSpeedMps != null ? `Demo · ${name}` : name, mode: onRoute ? 'workout' : this.mode, ...(onRoute ? { onRoute: this.route.name } : {}), ftp: this.settings.ftp, riderKg: this.settings.riderKg, demo: this.demoSpeedMps != null };
+    return { name: this.demoSpeedMps != null ? `Demo · ${name}` : name, mode: onRoute ? 'workout' : this.mode, ...(onRoute ? { onRoute: this.route.name } : {}), ...(this.mode === 'route' && this.route?.itemId ? { itemId: this.route.itemId } : {}),   // ([1.0.2] the route it was, to ride it again)
+      ftp: this.settings.ftp, riderKg: this.settings.riderKg, demo: this.demoSpeedMps != null };
   }
 
   _onPress(name) {
