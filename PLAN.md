@@ -3249,4 +3249,12 @@ Plan only: no code until the owner says go.
 - **General achievements:** finish and win each tour, win all five, and wear a classification jersey to the end of the grand tour.
 - **XP:** as for the other tours; the grand tour's finish bonus is doubled (+400).
 
+**Decisions (14 Dec, owner)**
+- The home screen's left-column Settings card goes (Settings is already top right).
+- The profile card gets a "Test your FTP" link (the FTP test was under Workouts).
+- In a workout on a route: the pacer is off; segment times are kept but never PRs or leaderboard times (achievements still count); the preview shows the workout's power plan with "45 min · about 24 km on this route, then laps".
+- The Tours tab groups tours by region (Côte des Brumes, Colombia, France, US, Your tours); each tour card shows a picture from one of its stages' route cards.
+- A tour in progress survives app updates (tested), and bot fatigue is capped so it can't build across a long tour.
+- Three PRs: **A** menu tidy and English jersey names · **B** workouts on routes · **C** Côte des Brumes tours and kit.
+
 **Checks** (targeted only): dom-home (two cards, pictures, text), dom-menu (the Endless link opens Endless; the slices' height), dom-kit and kit (names), stage-race (jersey names), a new dom-workout-route test (pick a workout on a route, start, the ERG target follows the workout, the route laps past its end, the summary), plus home and maps screenshots.
