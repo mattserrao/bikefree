@@ -815,5 +815,65 @@
       }
     },
     "scene": "routes/scenes/km18.json"
+  },
+  {
+    "id": "picodeaguila",
+    "name": "Pico de Águila",
+    "park": "Cali → Pance → La Vorágine → Pico de Águila, Valle del Cauca, Colombia",
+    "file": "routes/parks/picodeaguila.gpx",
+    "outAndBack": false,
+    "oneWay": true,
+    "expectedKm": [
+      13,
+      15
+    ],
+    "routing": {
+      "profile": "car-fast",
+      "expect_km": [
+        13,
+        15
+      ],
+      "waypoints": [
+        [
+          3.34335,
+          -76.52803
+        ],
+        [
+          3.34637,
+          -76.58931
+        ],
+        [
+          3.32172,
+          -76.59424
+        ],
+        [
+          3.31513,
+          -76.60007
+        ]
+      ],
+      "profile_opts": {
+        "smooth_m": 160,
+        "cliff_m": 200,
+        "bridge_m": 300,
+        "gauss_m": 90,
+        "max_grade": 12.5,
+        "flat_end_m": 60
+      },
+      "pois": {
+        "La Vorágine": [
+          3.34566,
+          -76.58941
+        ],
+        "El Banqueo": [
+          3.32213,
+          -76.59404
+        ],
+        "Pico de Águila": [
+          3.31507,
+          -76.60013
+        ]
+      }
+    },
+    "scene": "routes/scenes/picodeaguila.json"
   }
 ]

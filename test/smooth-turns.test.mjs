@@ -112,6 +112,10 @@ const CASES = {
   // [ascenso polish, 12 Dec] KM 18 (owner: "some curves in the road are too sharp"): every bend eased to ~25 m, the San
   // Ignacio hairpin (2.92 km) the tightest; unsmoothed the rider's turn rate jumped 10 °/m per m at the samples
   km18: { maxStep: 6.5, minRadius: 20, maxRate: 3.5, maxAccel: 1, maxShift: 6.5 },
+  // [colombia, 13 Dec] Pico de Águila (owner: "the road curves smoothed, same as KM18"): the same 25 m easing; the switchback at
+  // 11.28 km is left as drawn (road-align keeps near U-turns: 17 m), and the climb's many eased bends shorten the drawn road by
+  // 0.2 % (the default tolerance, 0.1 %, came from routes with a handful of bends)
+  picodeaguila: { maxStep: 6.5, minRadius: 15, maxRate: 3.5, maxAccel: 1, maxShift: 8.5, maxLength: .0025 },
 };
 
 for (const [id, L] of Object.entries(CASES)) {
@@ -146,7 +150,7 @@ for (const [id, L] of Object.entries(CASES)) {
     // drawn length within 0.1 % of the ride
     assert.ok(on.index.turns, `${id}: no eased turns`);
     const d = drawn(on.route, on.index), oneWay = on.route.turnS || on.route.total;
-    assert.ok(Math.abs(d.length / oneWay - 1) < .001, `drawn road ${d.length.toFixed(1)} m vs ${oneWay} m ridden`);
+    assert.ok(Math.abs(d.length / oneWay - 1) < (CASES[id].maxLength ?? .001), `drawn road ${d.length.toFixed(1)} m vs ${oneWay} m ridden`);
     // through every eased turn the rider sits its lane's width from the drawn centre line, at the drawn road's height
     // (the drawn line is the curve cut into short chords: within a few centimetres of it)
     const { R, I } = d, n = d.n;
