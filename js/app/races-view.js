@@ -12,7 +12,7 @@ import { routeItems, setSelectedRouteId } from './routes-menu.js';
 import { previewSelectedRoute, previewRoute } from './route-loading.js';
 import { showPane, setRaceStart } from './route-options.js';
 import { raceSetup, setRaceSetup, armRace, raceable, setStageContext, currentRace } from './race-ui.js';
-import { countryOf } from './place-map.js';
+import { routeFacts, newFilters, filterBarHtml, bindFilterBar, applyFilters, rowHtml, drawRowTraces } from './route-browser.js';   // [1.1.0]
 import { onView } from './home.js';
 
 // ---------- tabs ----------
@@ -30,39 +30,31 @@ export { showTab };
 document.querySelector('.rv-tabs').addEventListener('click', (e) => { const b = e.target.closest('[data-rtab]'); if (b) showTab(b.dataset.rtab); });
 
 // ---------- the routes a race can run on ----------
-const CC = { 'United States': 'US', France: 'FR', Germany: 'DE', Colombia: 'CO', Italy: 'IT', Spain: 'ES', Switzerland: 'CH', Canada: 'CA' };
-/** Raceable routes: the catalog's (not Endless) and the cities' preset or own routes (not their free rides). */
-export function raceRoutes() {
-  return routeItems.filter((it) => !it.endless && !it.free && it.stage !== 'draft' && it.kind === 'route')
-    .map((it) => {
-      const km = it.km ?? (it.lengthM != null ? it.lengthM / 1000 : it.stats?.oneWay ? it.stats.total / 2000 : it.stats?.total != null ? it.stats.total / 1000 : null);
-      const climb = it.climbM ?? it.stats?.oneWay?.ascent ?? it.stats?.ascent ?? null;
-      const country = /\b(CA|California|Montana|Pennsylvania|New York|Utah|Camillus|Skaneateles|Pittsburgh|PGH|CNY|SKAN)\b/.test(`${it.park} ${it.name}`) ? 'United States' : countryOf(`${it.park || ''} ${it.name || ''}`);
-      const [where, ...rest] = String(it.name || '').replace(' (built-in)', '').split(' · ');
-      return { id: it.id, item: it, name: rest.length && it.graph ? rest.join(' · ') : it.name.replace(' (built-in)', ''), where: it.graph ? where : (it.park || '').split(',').slice(-2).join(',').trim(),
-        group: it.group === 'My routes' ? 'Your routes' : it.graph ? where : 'Scenic routes', cc: CC[country] || (country === 'Abroad' ? 'US' : country.slice(0, 2).toUpperCase()), km, climb };
-    });
-}
+// ([1.1.0] the facts are the shared route browser's: js/app/route-browser.js)
+export const raceRoutes = routeFacts;
 
 // ---------- Single race ----------
-let picked = null, search = '';
-function renderRoutes() {
+let picked = null;
+const rf = newFilters();   // ([1.1.0] the single race's filters: Length, Terrain, Region, Sort, search)
+function renderRoutes({ keepFocus = false } = {}) {
   const list = raceRoutes();
   if (!picked || !list.some((r) => r.id === picked)) picked = list.find((r) => r.item.routeId === 'picodeaguila')?.id || list[0]?.id || null;
-  const q = search.trim().toLowerCase();
-  const shown = list.filter((r) => !q || `${r.name} ${r.where} ${r.group}`.toLowerCase().includes(q));
+  const shown = applyFilters(list, rf);
+  if (!keepFocus) $('rvFilter').innerHTML = filterBarHtml(rf, { search: true, sortDefault: 'By place' });
   let html = '', last = null;
   for (const r of shown) {
-    if (r.group !== last) { html += `<li class="rv-group">${escapeHtml(r.group)}</li>`; last = r.group; }
-    html += `<li><button type="button" role="option" data-id="${escapeHtml(r.id)}" aria-selected="${r.id === picked}"><span class="rv-cc">${r.cc}</span>` +
-      `<span class="rv-n"><b>${escapeHtml(r.name)}</b><small>${escapeHtml(r.where)}</small></span>` +
-      `<span class="rv-m">${r.km != null ? `${fmtDist(r.km * 1000, 1)} ${distUnit()}` : ''}${r.climb != null ? `<br>${fmtElev(r.climb)} ${elevUnit()}` : ''}</span></button></li>`;
+    if (rf.sort === 'default' && r.group !== last) { html += `<li class="rb-group">${escapeHtml(r.group)}</li>`; last = r.group; }
+    html += rowHtml(r, { on: r.id === picked, attrs: 'role="option"' });
   }
-  $('rvRoutes').innerHTML = html || '<li class="rv-group">No route matches</li>';
+  $('rvRoutes').innerHTML = html || '<li class="rb-none">No route matches. <button type="button" class="link" data-rb-clear>Clear the filters</button></li>';
+  drawRowTraces($('rvRoutes'));
   renderField();
 }
-$('rvRoutes').addEventListener('click', (e) => { const b = e.target.closest('button[data-id]'); if (!b) return; picked = b.dataset.id; renderRoutes(); });
-$('rvSearch').addEventListener('input', (e) => { search = e.target.value; renderRoutes(); });
+$('rvRoutes').addEventListener('click', (e) => {
+  if (e.target.closest('[data-rb-clear]')) { Object.assign(rf, newFilters()); renderRoutes(); return; }
+  const b = e.target.closest('button[data-id]'); if (!b) return; picked = b.dataset.id; renderRoutes();
+});
+bindFilterBar($('rvFilter'), rf, (o) => renderRoutes(o || {}));
 
 const seg = (name, list, on) => `<div class="seg" data-set="${name}" role="group">${list.map(([v, label]) => `<button type="button" data-v="${v}" class="${v === on ? 'on' : ''}">${label}</button>`).join('')}</div>`;
 /** The field's controls (shared with PR B's tours and builder: `title`, `startLabel`). */
@@ -76,7 +68,7 @@ export function fieldHtml({ startLabel, xpLine = true } = {}) {
     ${r.mode === 'teams' ? `<div><span class="lab">Team plan</span>${seg('plan', [['protect', 'Protect the leader'], ['sprint', 'Sprint'], ['breakaway', 'Breakaway'], ['climber', 'Climber']], r.plan)}</div>
     <div><span class="lab">Your role</span>${seg('role', [['leader', 'Leader'], ['domestique', 'Domestique']], r.role)}</div>
     <div class="rv-calls">In the race: <kbd>1</kbd> Attack · <kbd>2</kbd> Chase · <kbd>3</kbd> Pull · <kbd>4</kbd> Sit in<br>On the Zwift Ride: B attack · ▼ chase · ▲ pull · Z sit in</div>` : ''}
-    <p class="rv-note">${r.size - 1} bots averaging ${avg} W: ${Math.round(DIFFICULTY[r.difficulty].mult * 100)} % of your FTP (${settings.ftp} W), spread ±16 %. If you ride well above or below your FTP in the first 5 minutes, the field adjusts to your form (up to 10 %, once).${r.mode === 'teams' ? ' Teams are even, you counted in.' : ''} Drafting lightens your trainer.</p>
+    <p class="rv-note">${r.size - 1} riders averaging <b>${avg} W</b> (${Math.round(DIFFICULTY[r.difficulty].mult * 100)}% of your ${settings.ftp} W FTP). The field adapts to your form in the first 5 minutes.${r.mode === 'teams' ? ' Teams are even.' : ''} Drafting saves you watts.</p>
     ${xpLine ? `<div class="rv-xp"><span>Win on ${DIFFICULTY[r.difficulty].label}</span><b>+${win} XP</b></div>` : ''}
     ${startLabel ? `<button type="button" class="primary start" id="rvStart" ${trainer.connected ? '' : 'disabled'}>${trainer.connected ? escapeHtml(startLabel) : 'Connect the trainer to start'}</button>` : ''}`;
 }

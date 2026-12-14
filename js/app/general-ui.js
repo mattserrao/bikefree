@@ -68,8 +68,10 @@ export async function generalCards() {
   const [f, state] = await Promise.all([facts(), dataStore().getAchievements(u).catch(() => [])]);
   const at = new Map(state.filter((s) => s.unlockedAt).map((s) => [s.achievementId, s.unlockedAt]));
   const rows = generalStatus(doc, f).map((x) => ({ ...x, on: at.has(x.a.id) || x.done }));
-  const fmt = (x) => (x.a.criteria.metric === 'km' ? `${fmtDist(x.have * 1000, 0)} / ${fmtDist(x.need * 1000, 0)} ${distUnit()}`
-    : x.a.criteria.metric === 'climbM' ? `${fmtElev(x.have)} / ${fmtElev(x.need)} ${elevUnit()}` : `${Math.floor(x.have)} / ${x.need}`);
+  // ([1.1.0] the progress in the milestone's own unit: "100 km" counts in km, "Everesting" in metres)
+  const n = (v) => Math.floor(v).toLocaleString();
+  const fmt = (x) => (x.a.criteria.metric === 'km' ? `${n(x.have)} / ${n(x.need)} km`
+    : x.a.criteria.metric === 'climbM' ? `${n(x.have)} / ${n(x.need)} m` : `${n(x.have)} / ${n(x.need)}`);
   let html = '';
   for (const g of [...new Set(rows.map((x) => x.a.group))]) {
     const list = rows.filter((x) => x.a.group === g).sort((x, y) => (y.on - x.on) || (y.have / y.need - x.have / x.need));

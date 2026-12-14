@@ -29,9 +29,10 @@ test('the Races section opens on the tours: the prebuilt ones and the standings 
 test('a tour of your own: created, its one stage raced, scored, and its XP saved with the ride', async () => {
   if ($('startBtn').disabled) { $('trainerBtn').click(); await page.until(() => !$('startBtn').disabled, 4000, 'the trainer'); }
   doc.querySelector('[data-rtab="build"]').click();
-  await page.until(() => $('tbStage0'), 4000, 'the builder');
+  await page.until(() => $('tbList')?.querySelector('[data-id="builtin-park-bigsur"]'), 4000, 'the builder (the shared route browser, [1.1.0])');
   $('tbName').value = 'Coast test'; $('tbName').dispatchEvent(new page.window.Event('input', { bubbles: true }));
-  $('tbStage0').value = 'builtin-park-bigsur'; $('tbStage0').dispatchEvent(new page.window.Event('change', { bubbles: true }));
+  $('tbList').querySelector('[data-id="builtin-park-bigsur"]').click();
+  assert.ok($('rvBuild').querySelector('.tb-stage [data-id="builtin-park-bigsur"]'), 'stage 1: Big Sur');
   assert.match($('rvBuild').textContent, /1 stage/);
   $('tbStart').click();
   await page.until(() => page.bike.race && $('loadScreen').hidden, 8000, 'stage 1 loaded');

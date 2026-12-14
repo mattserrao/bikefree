@@ -36,7 +36,8 @@
           <div class="hp-top"><span class="avatar lg" id="hpAvatar">?</span><div><b id="hpName">Set up profile</b><small id="hpFacts"></small></div></div>
           <div class="hp-xp" id="hpXp"><i class="xp-bar"><i id="hpXpBar" style="width:0%"></i></i><small id="hpXpText"></small></div>
           <small class="hp-acct" id="hpAcct">Saved on this device · online accounts coming soon</small>
-          <div class="hp-btns"><button type="button" class="hbtn" id="hpEdit">Edit profile</button><button type="button" class="hbtn" id="hpHistory">Saved rides</button><button type="button" class="hbtn" id="hpFtp" title="The FTP test as a workout on a route (Routes)">Test your FTP</button></div>
+          <small class="hp-fit">Fitness tracking · coming soon</small>   <!-- ([1.1.0] owner: a small line until it's real) -->
+          <div class="hp-btns"><button type="button" class="hbtn" id="hpEdit">Edit profile</button><button type="button" class="hbtn" id="hpFtp" title="The FTP test as a workout on a route (Routes)">Test your FTP</button></div>
         </section>
         <section class="hub-card hub-dev">
           <h3>Devices</h3>
@@ -70,22 +71,9 @@
           </div>
         </section>
         </section>
-        <section class="hub-card" id="hubAch">
-          <h3>Achievements <button type="button" class="link" id="hubAchAll">All</button></h3>
-          <small class="hub-mu" id="hubAchCount"></small>
-          <ul class="hub-list" id="hubAchList"></ul>
-        </section>
-        <section class="hub-card" id="hubKit">
-          <h3>Rider kit <button type="button" class="link" id="hubKitBtn">Change</button></h3>
-          <div class="hub-kit"><span class="kit-sw" id="hubKitSw"></span><div><b id="hubKitName">bikefree</b><small class="hub-mu" id="hubKitSum"></small></div></div>
-        </section>
-        <section class="hub-card hub-soon" id="hubFit">
-          <span class="hub-tag">Coming soon</span>
-          <h3>Fitness</h3>
-          <small class="hub-mu">Your FTP estimated from your rides, and your effort over time.</small>
-          <div class="hub-spark" aria-hidden="true"><i style="height:40%"></i><i style="height:52%"></i><i style="height:48%"></i><i style="height:63%"></i><i style="height:58%"></i><i style="height:71%"></i><i style="height:66%"></i><i style="height:80%"></i></div>
-          <small class="hub-mu">Sample data</small>
-        </section>
+        
+        
+        
         
       </aside>
       <div class="hub-main">
@@ -108,13 +96,22 @@
         <div class="hub-row2">
           <section class="hub-card hub-next" id="hubNext" hidden></section>
           <section class="hub-card hub-last" id="hubLast" hidden></section>
+          <section class="hub-card" id="hubAch">
+          <h3>Achievements <button type="button" class="link" id="hubAchAll">All</button></h3>
+          <small class="hub-mu" id="hubAchCount"></small>
+          <ul class="hub-list" id="hubAchList"></ul>
+        </section>
+          <section class="hub-card" id="hubKit">
+          <h3>Rider kit <button type="button" class="link" id="hubKitBtn">Change</button></h3>
+          <div class="hub-kit"><span class="kit-sw" id="hubKitSw"></span><div><b id="hubKitName">bikefree</b><small class="hub-mu" id="hubKitSum"></small></div></div>
+        </section>
         </div>
       </div>
     </section>
 
     <!-- ================= RACES ([home, 14 Dec]; js/app/races-view.js) ================= -->
     <section class="races-view" id="racesView" aria-label="Races">
-      <div class="rv-head"><h2>Races</h2><p>Race bots in your trainer’s world. Win a stage, take a jersey, keep it as kit.</p></div>
+      <div class="rv-head"><p>Race bots in your trainer’s world. Win a stage, take a jersey, keep it as kit.</p></div>   <!-- ([1.1.0] the title is the breadcrumb's) -->
       <div class="hub-cont" id="rvCont" hidden></div>
       <div class="seg rv-tabs" role="tablist" aria-label="Race kind">
         <button type="button" role="tab" data-rtab="tours" aria-selected="true" class="on">Tours</button><button type="button" role="tab" data-rtab="single" aria-selected="false">Single race</button><button type="button" role="tab" data-rtab="build" aria-selected="false">Create a tour</button>
@@ -122,7 +119,7 @@
       <div class="rv-pane" data-rpane="tours" id="rvTours"></div>
       <div class="rv-pane" data-rpane="single" id="rvSingle" hidden>
         <div class="rv-two">
-          <section class="hub-card"><h3>Pick a route</h3><input type="search" id="rvSearch" placeholder="Find a route" aria-label="Find a route"><ul class="rv-routes" id="rvRoutes" role="listbox" aria-label="Routes"></ul></section>
+          <section class="hub-card"><h3>Pick a route</h3><div class="rb-wrap" id="rvFilter"></div><ul class="rv-routes" id="rvRoutes" role="listbox" aria-label="Routes"></ul></section>
           <section class="hub-card rv-field" id="rvField"></section>
         </div>
       </div>
@@ -175,6 +172,7 @@
           <div class="goal-chips" id="goalChips" role="group" aria-label="Ride goal"></div>
           <div class="cards" id="routeCards"></div>
           <div class="place-routes" id="placeRoutes" hidden>
+            <div class="rb-wrap" id="routeFilter"></div>   <!-- [1.1.0] the shared filter bar -->
             <div class="city-extras" id="cityExtras">
               <div class="city-free"><button type="button" id="cityFree" title="Start a free ride now"><b>Free ride</b><small>Choose every turn</small></button><button type="button" class="link" id="cityFreeOpts" title="Choose where to start and how long to ride, then Start" aria-label="Free ride options: start and length">Options</button></div>
               <button type="button" id="cityPlan"><b>Plan your own</b><small>Draw it on the map</small></button>
@@ -326,7 +324,7 @@
         <div class="glass hud-race" id="hRace" hidden></div>
         <div class="hud-buttons">
           <button id="shotBtn" class="hud-btn" title="Screenshot (▼ on a route · C)" aria-label="Screenshot"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
-          <button id="pauseBtn" class="hud-btn" title="Pause (A button / Space)" aria-label="Pause"><svg class="ic" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
+          <button id="pauseBtn" class="hud-btn" title="Pause (A button / Space)" aria-label="Pause"><svg class="ic" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg><span>Pause</span></button>
         </div>
       </div>
 
@@ -375,9 +373,79 @@
         <div class="pause-actions">
           <button id="resumeBtn" class="primary">Resume</button>
           <button id="finishBtn">Finish ride</button>
+          <button id="restartBtn" title="Back to the route's start; the ride's time keeps going">To the start</button>
+          <button id="menuBtn" title="The menu, with this ride kept: Resume it from there">Menu</button>
         </div>
+        <!-- [1.1.0] the settings are the Settings dialog's (one set, applied at once); the controls folded away -->
+        <div class="pause-links"><button type="button" class="hbtn" id="pSettingsBtn">Graphics &amp; settings</button><button type="button" class="link" id="pControlsBtn" aria-expanded="false">Controls</button></div>
+        
+        <dl class="controls" id="pControls" hidden>
+          <dt>Shift</dt><dd>Left / right hood buttons · <kbd>←</kbd> <kbd>→</kbd></dd>
+          <dt>Grade or intensity</dt><dd>▲ ▼ · <kbd>↑</kbd> <kbd>↓</kbd></dd>
+          <dt>Pause / resume</dt><dd>A · <kbd>Space</kbd></dd>
+          <dt>Lap</dt><dd>Y · <kbd>L</kbd></dd>
+          <dt>Skip workout step</dt><dd>▶ · <kbd>N</kbd></dd>
+          <dt>Full screen</dt><dd><kbd>F</kbd></dd>
+          <dt>Minimap</dt><dd><kbd>M</kbd></dd>
+          <dt>Weather</dt><dd><kbd>W</kbd></dd>
+          <dt>Performance overlay</dt><dd><kbd>I</kbd></dd>
+          <dt>Screenshot</dt><dd>▼ on a route · <kbd>C</kbd></dd>
+          <dt class="bf-only">Flag a visual issue</dt><dd class="bf-only">▲ in bug finder mode · <kbd>B</kbd></dd>
+        </dl>
+        <p class="credit">3D: imagery USGS NAIP · elevation AWS Terrain Tiles · roads © OpenStreetMap contributors, routed with BRouter · buildings © Microsoft Building Footprints (ODbL) · land cover © ESA WorldCover 2021 (CC BY 4.0)</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+
+  <!-- Settings -->
+  <!-- [1.1.0] (owner: menu clarity) Settings in tabs, applied at once (no Save); its Graphics tab is the pause card's too -->
+  <dialog id="settings" class="settings-dlg">
+    <form method="dialog">
+      <h2>Settings</h2>
+      <div class="seg set-tabs" role="tablist" aria-label="Settings">
+        <button type="button" role="tab" data-stab="ride" class="on" aria-selected="true">Ride</button><button type="button" role="tab" data-stab="display" aria-selected="false">Display</button><button type="button" role="tab" data-stab="graphics" aria-selected="false">Graphics</button><button type="button" role="tab" data-stab="sound" aria-selected="false">Sound</button><button type="button" role="tab" data-stab="advanced" aria-selected="false">Advanced</button>
+      </div>
+      <section class="set-pane" data-spane="ride">
+        <div class="two">
+        <label>Hill feel
+          <select name="hillFeel">
+            <option value="25">25% — gentle</option>
+            <option value="50">50% — like Zwift (default)</option>
+            <option value="75">75%</option>
+            <option value="100">100% — real hills</option>
+          </select>
+        </label>
+        <label><span>Bike weight (<span class="u-weight">lb</span>)</span>
+          <input type="number" name="bike" min="1" max="100" step="any">
+        </label>
+        </div>
+        <p class="muted small">Your own weight and FTP are in your profile.</p>
+        <label class="check"><input type="checkbox" name="haptics"> Buzz handlebars on shift and workout steps</label>
+        <label class="check"><input type="checkbox" name="cobbleShake"> Shake the view on cobbles and pavé</label>
+      </section>
+      <section class="set-pane" data-spane="display" hidden>
+        <div class="two">
+        <label>Appearance
+          <select name="theme">
+            <option value="system">System (follow macOS)</option>
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
+          </select>
+        </label>
+        <label>Units
+          <select name="units">
+            <option value="imperial">Imperial (mph, lb, ft)</option>
+            <option value="metric">Metric (km/h, kg, m)</option>
+          </select>
+        </label>
+      </div>
+        <label class="check"><input type="checkbox" name="kmMarkers"> Climb marker messages (km to the top and the gradient as you pass a climb's km posts)</label>
+      </section>
+      <section class="set-pane" data-spane="graphics" hidden>
         <section class="pause-gfx" aria-labelledby="pGfxTitle">
-          <h3 id="pGfxTitle">Graphics</h3>
+          <h3 id="pGfxTitle" class="sr-only">Graphics</h3>
           <div class="gfx-grid">
             <label>Scenery detail
               <select id="pQuality">
@@ -446,117 +514,12 @@
           <p class="gfx-note" id="pGfxNote" hidden></p>
           <p class="gfx-note bug-line" id="pBugLine" hidden></p>
         </section>
-        <dl class="controls">
-          <dt>Shift</dt><dd>Left / right hood buttons · <kbd>←</kbd> <kbd>→</kbd></dd>
-          <dt>Grade or intensity</dt><dd>▲ ▼ · <kbd>↑</kbd> <kbd>↓</kbd></dd>
-          <dt>Pause / resume</dt><dd>A · <kbd>Space</kbd></dd>
-          <dt>Lap</dt><dd>Y · <kbd>L</kbd></dd>
-          <dt>Skip workout step</dt><dd>▶ · <kbd>N</kbd></dd>
-          <dt>Full screen</dt><dd><kbd>F</kbd></dd>
-          <dt>Minimap</dt><dd><kbd>M</kbd></dd>
-          <dt>Weather</dt><dd><kbd>W</kbd></dd>
-          <dt>Performance overlay</dt><dd><kbd>I</kbd></dd>
-          <dt>Screenshot</dt><dd>▼ on a route · <kbd>C</kbd></dd>
-          <dt>Flag a visual issue</dt><dd>▲ in bug finder mode · <kbd>B</kbd></dd>
-        </dl>
-        <p class="credit">3D: imagery USGS NAIP · elevation AWS Terrain Tiles · roads © OpenStreetMap contributors, routed with BRouter · buildings © Microsoft Building Footprints (ODbL) · land cover © ESA WorldCover 2021 (CC BY 4.0)</p>
-      </div>
-    </div>
-  </div>
-
-  <div class="toast" id="toast" hidden></div>
-
-  <!-- Settings -->
-  <dialog id="settings">
-    <form method="dialog">
-      <h2>Settings</h2>
-      <div class="two">
-        <label>Appearance
-          <select name="theme">
-            <option value="system">System (follow macOS)</option>
-            <option value="light">Light</option>
-            <option value="dark">Dark</option>
-          </select>
-        </label>
-        <label>Units
-          <select name="units">
-            <option value="imperial">Imperial (mph, lb, ft)</option>
-            <option value="metric">Metric (km/h, kg, m)</option>
-          </select>
-        </label>
-      </div>
-      <div class="two">
-        <label><span>Bike weight (<span class="u-weight">lb</span>)</span>
-          <input type="number" name="bike" min="1" max="100" step="any">
-        </label>
-      </div>
-      <p class="muted small" style="margin:-6px 0 0">Your weight and FTP live in your profile.</p>
-      <div class="two">
-        <label>Time of day
-          <select name="worldTime">
-            <option value="auto">Route's default</option><option value="morning">Morning</option><option value="midday">Midday</option><option value="golden">Golden hour</option><option value="night">Night</option>
-          </select>
-        </label>
-        <label>Weather
-          <select name="worldWeather">
-            <option value="clear">Clear</option><option value="marine">Marine layer (fog on the sea)</option><option value="clouds">Clouds</option><option value="rain">Rain</option>
-          </select>
-        </label>
-      </div>
-      <label>Scenery detail
-        <select name="worldQuality">
-          <option value="low">Light — lower graphics load (phones)</option>
-          <option value="balanced">Balanced — recommended for MacBook Air</option>
-          <option value="high">High — denser scenery and sharper shadows</option>
-        </select>
-      </label>
-      <div class="two">
-        <label>Power bar size
-          <select name="hudSize">
-            <option value="small">Small</option>
-            <option value="medium">Medium</option>
-            <option value="large">Large (original)</option>
-          </select>
-        </label>
-        <label>Minimap
-          <span class="map-set">
-            <input type="checkbox" name="minimapOn" aria-label="Minimap on">
-            <select name="minimap" aria-label="Minimap view">
-              <option value="follow">Zoomed in</option>
-              <option value="course">Whole course</option>
-            </select>
-          </span>
-        </label>
-      </div>
-      <div class="two">
-        <label>Hill feel
-          <select name="hillFeel">
-            <option value="25">25% — gentle</option>
-            <option value="50">50% — like Zwift (default)</option>
-            <option value="75">75%</option>
-            <option value="100">100% — real hills</option>
-          </select>
-        </label>
-        <label>Camera
-          <select name="camera">
-            <option value="close">Close — speed feel (default)</option>
-            <option value="closest">Chase — Zwift-style, back wheel at the power bar</option>
-            <option value="classic">Classic — 4.5 m back</option>
-          </select>
-        </label>
-      </div>
-      <label class="check"><input type="checkbox" name="haptics"> Buzz handlebars on shift and workout steps</label>
-      <label class="check"><input type="checkbox" name="cobbleShake"> Shake the view on cobbles and pavé</label>
-      <label class="check"><input type="checkbox" name="worldSound"> World sounds (quiet: trains, escalators and chimes in the subway)</label>
-      <label class="check"><input type="checkbox" name="kmMarkers"> Climb marker messages (km to the top and the gradient as you pass a climb's km posts)</label>
-      <!-- Online account (js/app/account-ui.js): inert unless a Supabase project is set up (docs/supabase.md) -->
-      <fieldset class="account" id="acct">
-        <legend>Online account</legend>
-        <div id="acctBody"><p class="muted small">Leaderboards and syncing need an online account, which isn't set up on this copy of bikefree.</p></div>
-      </fieldset>
-      <details class="advanced">
-        <summary>Advanced</summary>
-        <div class="adv-body">
+      </section>
+      <section class="set-pane" data-spane="sound" hidden>
+        <label class="check"><input type="checkbox" name="worldSound"> World sounds (quiet: trains, escalators and chimes in the subway)</label>
+      </section>
+      <section class="set-pane adv-body" data-spane="advanced" hidden>
+        
           <label>Shifting method
             <select name="shiftMode">
               <option value="erg">ERG — trainer holds the watts for your gear and cadence</option>
@@ -598,11 +561,16 @@
             </div>
             <ol id="log"></ol>
           </div>
-        </div>
-      </details>
+        
+        <!-- Online account (js/app/account-ui.js): inert unless a Supabase project is set up (docs/supabase.md) -->
+      <fieldset class="account" id="acct">
+        <legend>Online account</legend>
+        <div id="acctBody"><p class="muted small">Leaderboards and syncing need an online account, which isn't set up on this copy of bikefree.</p></div>
+      </fieldset>
+      </section>
       <div class="dialog-actions">
-        <button value="save" class="primary">Save</button>
-        <button value="cancel" class="ghost" formnovalidate>Cancel</button>
+        <small class="muted set-auto">Changes apply at once</small>
+        <button value="done" class="primary">Done</button>
       </div>
     </form>
   </dialog>
@@ -752,6 +720,8 @@
   <dialog id="achievements">
     <form method="dialog">
       <h2 id="achTitle">Achievements</h2>
+      <!-- [1.1.0] filters: earned or still to do, and a jump to a section -->
+      <div class="rb-bar ach-filter"><div class="rb-chips" id="achShow" role="group" aria-label="Show"><button type="button" data-v="all" class="on" aria-pressed="true">All</button><button type="button" data-v="todo" aria-pressed="false">To do</button><button type="button" data-v="done" aria-pressed="false">Earned</button></div><select class="rb-sel" id="achJump" aria-label="Go to"></select></div>
       <div class="ach-list" id="achList"></div>
       <div class="dialog-actions">
         <button type="button" id="lbBtn">Leaderboards</button>

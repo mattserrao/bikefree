@@ -20,6 +20,7 @@ import {
 } from './routes-menu.js';
 import { routePicked, setRoutePicked, previewRoute, graphNetsDone, graphMaps, graphMapLabels, graphNet, previewSelectedRoute } from './route-loading.js';
 import { removeNetRoute } from './offline-ui.js';
+import { factOf, passes, routesFilter, sorter, rowHtml as rbRow, drawRowTraces } from './route-browser.js';   // [1.1.0] the shared route rows and filters
 
 // ---------- City panel (a ride network's map and routes) ----------
 // Full screen over the menu (a <dialog>: Escape closes it, focus goes back to the card). The map shows the whole
@@ -109,7 +110,7 @@ $('cityDlg').addEventListener('close', () => { if (history.state?.cityPanel) his
 window.addEventListener('resize', () => { if ($('cityDlg').open || city.inline) renderCityMap(); });
 /** The routes the goal shows, and of those the ones on the tapped segment (when one is). */
 function cityShown(card) {
-  const byGoal = filterByGoal(card.routes, city.goal, goalTags);
+  const byGoal = filterByGoal(card.routes, city.goal, goalTags).filter((it) => passes(factOf(it), routesFilter));   // ([1.1.0] and the Routes filters)
   return { byGoal, list: city.segIds ? byGoal.filter((it) => city.segIds.includes(it.id)) : byGoal };
 }
 function renderCity() {
@@ -135,20 +136,8 @@ function renderCity() {
   };
   // ([map picture, 11 Dec, owner: the picture on "Route cards"] each route a small crop of the map's picture with its line)
   const cropsOn = !!(backdropOf(card) && graphCityOf(card.baseId)?.thumb);
-  const rowHtml = (it) => {
-    const r = routeCache.get(it.id), on = it.id === city.sel, tags = goalTags(it);
-    const mine = it.custom ? '<span class="yours">yours</span>' : '';
-    const crop = cropsOn ? `<canvas class="cr-thumb" data-crop="${escapeHtml(it.id)}" aria-hidden="true"></canvas>` : '';
-    const row = `<button type="button" class="city-row-btn" data-id="${escapeHtml(it.id)}" aria-pressed="${on}">${crop}<span class="cr-name">${escapeHtml(shortName(it.name))}${mine}</span><span class="cr-facts">${facts(it)}</span></button>`;
-    if (!on) return `<li class="city-row">${row}</li>`;
-    const kind = r ? (r.netOpen ? 'One way' : 'Loop') : '';
-    // ([menu review] on a phone the route's picture in its card — the preview is far below the list there)
-    const pic = routeHero({ key: card.baseId }, { preset: it.routeId });
-    const detail = `<div class="cr-detail">${pic ? `<img class="cr-pic" src="${escapeHtml(pic)}" alt="" width="640" height="360" loading="lazy">` : ''}<div class="cr-tags">${[kind, ...tags.map((t) => label[t])].filter(Boolean).map((t) => `<span>${escapeHtml(t)}</span>`).join('')}</div>
-      ${it.note && !it.custom ? `<p class="cr-note">${escapeHtml(it.note)}</p>` : ''}
-      <div class="cr-actions">${it.custom ? `<button type="button" class="ghost danger" data-remove="${escapeHtml(it.id)}">Remove</button>` : ''}<button type="button" class="link" data-options="${escapeHtml(it.id)}" title="Choose where to start and how long to ride, then Start" aria-label="Options for ${escapeHtml(shortName(it.name))}: start and length">Options</button><button type="button" class="primary" data-ride="${escapeHtml(it.id)}" aria-label="Ride ${escapeHtml(shortName(it.name))} now" title="Start riding it now">Ride</button></div></div>`;
-    return `<li class="city-row on">${row}${detail}</li>`;
-  };
+  // ([1.1.0] the shared route row: picture, name, numbers, tags, difficulty; it only selects — the one Start is the preview's)
+  const rowHtml = (it) => rbRow({ ...factOf(it), name: shortName(it.name) + (it.custom ? ' · yours' : '') }, { on: it.id === city.sel, liCls: 'city-row', cls: 'city-row-btn' });
   if (!list.some((it) => it.id === city.sel)) city.sel = city.inline ? null : list[0]?.id || null;   // (the top of the list as shown; in the menu, only the chosen route is marked)
   // ([menu review, user: "Grouped by area"] a map's routes under its areas' headings — graph-cities.json "groups"; your
   //  own routes and any not in a group last)
@@ -164,8 +153,10 @@ function renderCity() {
     if (rest.length) out.push(`<li class="city-group" role="presentation">${rest.every((it) => it.custom) ? 'Your routes' : 'More'}</li>`, ...rest.map(rowHtml));
     return out.join('');
   };
-  $('cityList').innerHTML = list.length ? (groups?.length && !city.seg ? grouped() : list.map(rowHtml).join('')) : `<li class="muted city-none">No ${city.goal === 'all' ? '' : `${label[city.goal].toLowerCase()} `}routes${city.seg ? ' on this segment' : ''} yet${byGoal.length ? '' : ' — try another goal, or plan your own'}.</li>`;
+  const by = sorter(routesFilter);
+  $('cityList').innerHTML = list.length ? (groups?.length && !city.seg && !by ? grouped() : (by ? [...list].sort((a, b) => by(factOf(a), factOf(b))) : list).map(rowHtml).join('')) : `<li class="muted city-none">No ${city.goal === 'all' ? '' : `${label[city.goal].toLowerCase()} `}routes${city.seg ? ' on this segment' : ''} yet${byGoal.length ? '' : ' — try another goal, or plan your own'}.</li>`;
   if (cropsOn) requestAnimationFrame(() => drawRouteCrops(card));
+  drawRowTraces($('cityList'));
   const sel = list.find((it) => it.id === city.sel);
   $('citySel').textContent = sel ? `${shortName(sel.name)}: ${facts(sel)}` : '';
   renderCityShots(sel ? sel.routeId : null);
@@ -240,7 +231,8 @@ function citySelect(id, { scroll = true, fromMap = false, focusRide = false } = 
   city.sel = id;
   renderCity();
   if (city.inline) {   // ([menu-map] in the menu: it's the chosen route, previewed on the right; the page stays put)
-    if (selectedRouteId !== id) { setSelectedRouteId(id); previewSelectedRoute(); }
+    if (selectedRouteId !== id) setSelectedRouteId(id);
+    previewSelectedRoute();   // ([1.1.0] the route already chosen behind the empty preview: shown now it's picked)
     if (focusRide) $('cityList').querySelector('.city-row.on [data-ride]')?.focus({ preventScroll: true });
     return;
   }

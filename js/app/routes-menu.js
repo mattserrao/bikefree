@@ -12,6 +12,8 @@ import { loadRouteItem, previewSelectedRoute, routePicked, setRoutePicked } from
 import { workoutCache } from './workouts-ui.js';
 import { renderPlaceMap, onPlace, selectedPlace, setSelectedPlace } from './place-map.js';   // [place map]
 import { placeHero } from './place-hero.js';   // [menu-map]
+import { drawTerrainMap } from './terrain-map.js';   // [1.1.0]
+import { factOf, passes, routesFilter, sorter, rowHtml as rbRow, filterBarHtml, bindFilterBar, newFilters, filtering, drawRowTraces } from './route-browser.js';   // [1.1.0]
 
 // ---------- Routes ----------
 // Demo Hills is an invented test loop: its hills don't exist in the real terrain where it's placed,
@@ -209,8 +211,10 @@ function renderPlaceView(place, shown) {
   $('routeCards').hidden = !!place;
   if (!place) { hideCityInline(); return; }
   const cityHere = place.cards.find((c) => c.city);
+  // ([1.1.0] the shared filter bar over the list: Length, Terrain, Sort — the map picks the region; Plan your own beside it)
+  $('routeFilter').innerHTML = filterBarHtml(routesFilter, { region: false, extra: `${filtering(routesFilter) ? '<button type="button" class="link" data-rb-clear>Clear</button>' : ''}${cityHere ? '<span class="spacer"></span><button type="button" class="hbtn" data-rb-plan>Plan your own</button>' : ''}` });
+  $('cityExtras').hidden = true;
   $('pmCity').hidden = !cityHere;
-  $('cityExtras').hidden = !cityHere;
   $('cityList').hidden = !cityHere;
   $('citySeg').hidden = !cityHere || !city.seg;
   $('placeList').hidden = !!cityHere;
@@ -222,23 +226,35 @@ function renderPlaceView(place, shown) {
   }
   hideCityInline();
   $('addGpxHere').hidden = place.key !== 'mine';   // ([menu-simple 2] your routes: add another here)
-  const rows = shown.filter((it) => !it.city);
+  const by = sorter(routesFilter), all = shown.filter((it) => !it.city), rows = all.filter((it) => it.endless || passes(factOf(it), routesFilter));
+  if (by) rows.sort((a, b) => by(factOf(a), factOf(b)));
+  // ([1.1.0] the shared route row; Endless and your own GPX routes keep their numbers line)
   $('placeList').innerHTML = rows.length ? rows.map((it) => {
-    const on = routePicked() && it.id === selectedRouteId, tags = goalTags(it), label = Object.fromEntries(GOALS);
-    return `<li class="city-row ${on ? 'on' : ''}"><button type="button" class="city-row-btn" data-id="${escapeHtml(it.id)}" aria-pressed="${on}">
-      <span class="cr-name">${escapeHtml(shortName(it.name.replace(' (built-in)', '')))}${tags.length ? `<span class="cr-tagline">${tags.map((t) => label[t]).join(' · ')}</span>` : ''}</span><span class="cr-facts">${escapeHtml(routeSub(it))}</span></button></li>`;
-  }).join('') : '<li class="muted city-none">No routes here for that goal yet.</li>';
+    const on = routePicked() && it.id === selectedRouteId, f = factOf(it);
+    return rbRow({ ...f, name: shortName(it.name.replace(' (built-in)', '')), where: f.km == null ? routeSub(it) : f.where }, { on, liCls: 'city-row', cls: 'city-row-btn' });
+  }).join('') : `<li class="muted city-none">No routes here${all.length ? ' match the filters. <button type="button" class="link" data-rb-clear>Clear the filters</button>' : ' yet'}.</li>`;
+  drawRowTraces($('placeList'));
   // the place's map: the chosen route's line (a scenic route), else its picture (Endless: nowhere on a map)
-  const sel = rows.find((it) => it.id === selectedRouteId) || rows[0];
+  const sel = all.find((it) => it.id === selectedRouteId) || all[0];
   const line = sel && !sel.endless ? routeOutline(sel) : null;
   $('pmRoute').hidden = !line;
   const hero = !line ? placeHero(place) : null;
   $('pmHeroBox').hidden = !hero;
   if (hero && $('pmHero').getAttribute('src') !== hero) $('pmHero').src = hero;
-  if (line) requestAnimationFrame(() => drawTrace($('pmTrace'), line, 1e9));   // (the whole line in the accent: it's the route)
+  // ([1.1.0] owner: the places match Côte des Brumes — a terrain-coloured map under the route, js/app/terrain-map.js)
+  const stops = (routeCache.get(sel?.id)?.stops || []).map((st) => ({ name: st.name, i: Math.round(st.atM / 10) }));
+  if (line) requestAnimationFrame(() => drawTerrainMap($('pmTrace'), line, { id: sel.id, stops }));
+  // (the outline has no heights: the route loaded, the map drawn again with them)
+  if (line && sel && !routeCache.has(sel.id)) loadRouteItem(sel).then(() => { if (selectedPlace() === place) renderPlaceView(place, shown); }).catch(() => {});
 }
 document.addEventListener('bf:view', (e) => { if (e.detail === 'routes') { renderRouteCards(); requestAnimationFrame(drawThumbs); } });   // ([1.0.2] unmarked again; the thumbnails drawn now they're on screen)
 $('addGpxHere').addEventListener('click', () => $('gpxFile').click());
+// [1.1.0] the Routes filters
+bindFilterBar($('routeFilter'), routesFilter, () => renderRouteCards());
+$('placeRoutes').addEventListener('click', (e) => {
+  if (e.target.closest('[data-rb-clear]')) { Object.assign(routesFilter, newFilters()); renderRouteCards(); }
+  if (e.target.closest('[data-rb-plan]')) $('cityPlan').click();
+});
 $('placeList').addEventListener('click', (e) => {
   const row = e.target.closest('.city-row-btn');
   if (!row) return;

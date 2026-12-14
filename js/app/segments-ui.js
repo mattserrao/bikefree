@@ -498,7 +498,30 @@ async function renderAchievements() {
     if (rows.length) parts.push(`<div class="sum-laps"><table><thead><tr><th>Segment</th><th>Length</th><th>Best</th><th>Last</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>`);
   }
   box.innerHTML = parts.join('') || '<p class="muted">No achievements yet.</p>';
+  // ([1.1.0] the sections to jump to; the filter kept)
+  const heads = [...box.querySelectorAll('h3')];
+  heads.forEach((h, i) => { h.id = `achSec${i}`; });
+  $('achJump').innerHTML = '<option value="">Go to…</option>' + heads.map((h, i) => `<option value="achSec${i}">${escapeHtml(h.firstChild?.textContent?.trim() || h.textContent)}</option>`).join('');
+  filterAchievements();
 }
+// [1.1.0] (owner: menu clarity) All / To do / Earned; a jump to a section
+let achShow = 'all';
+function filterAchievements() {
+  const box = $('achList');
+  for (const a of box.querySelectorAll('.ach')) a.hidden = achShow === 'done' ? !a.classList.contains('on') : achShow === 'todo' ? a.classList.contains('on') : false;
+  for (const g of box.querySelectorAll('.ach-grid')) {
+    const any = [...g.querySelectorAll('.ach')].some((a) => !a.hidden);
+    g.hidden = !any;
+    const h = g.previousElementSibling; if (h?.classList.contains('ach-group')) h.hidden = !any;
+  }
+}
+$('achShow').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-v]'); if (!b) return;
+  achShow = b.dataset.v;
+  for (const x of $('achShow').querySelectorAll('button')) { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', String(x === b)); }
+  filterAchievements();
+});
+$('achJump').addEventListener('change', (e) => { if (e.target.value) $(e.target.value)?.scrollIntoView({ block: 'start', behavior: 'smooth' }); e.target.value = ''; });
 async function openAchievements() {
   $('achList').innerHTML = '<p class="muted">Loading…</p>';
   if (!$('achievements').open) $('achievements').showModal();

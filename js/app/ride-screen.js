@@ -267,6 +267,9 @@ function showSetup() {
 $('pauseBtn').addEventListener('click', () => session.pause());
 $('resumeBtn').addEventListener('click', () => session.start());
 $('finishBtn').addEventListener('click', () => openSummary());
+// [1.1.0] the pause card: back to the route's start, or the menu with the ride kept (Resume there)
+$('restartBtn').addEventListener('click', () => { if (session.mode === 'route' && session.route) { session.restartRoute(); session.start(); } });
+$('menuBtn').addEventListener('click', () => showSetup());
 
 document.addEventListener('keydown', (e) => {
   if (e.target.closest('input, select, textarea') || document.querySelector('dialog[open]')) return;

@@ -154,7 +154,11 @@ function renderHud() {
       const g = averageGradeAhead(r, session.routePos, ahead);
       showRow(1, `${g > 0.05 ? '+' : ''}${fmtGrade(g)}`, imperial() ? 'next ½ mi' : 'next 500 m');
       const toFinish = session.routeFinishM != null;
-      showRow(2, (r.closed || (r.netRide && !r.free && !r.netOpen)) && !toFinish ? String(session.routeLap) : null, 'lap');
+      // ([1.1.0] owner: "Lap" on routes that aren't laps) a there-and-back route (Big Sur) rides to its turn and back to the
+      // start: no "lap", the way to the turn or the start instead; a loop keeps its lap count
+      const thereBack = !r.netRide && !r.lapLoop && r.turnS > 0 && r.turnS < r.total - 1;
+      const isLoop = !thereBack && (r.closed || (r.netRide && !r.free && !r.netOpen));
+      showRow(2, isLoop && !toFinish ? String(session.routeLap) : thereBack && !toFinish && session.routeLap > 1 ? String(session.routeLap) : null, thereBack ? 'round trip' : 'lap');
       const toGoal = !toFinish && session.routeGoalM != null && !session.routeGoalHit;
       if (r.endlessRide && !toGoal) {
         // [endless] the mile ahead: how far to the next terrain choice, what you're riding now
@@ -167,6 +171,9 @@ function renderHud() {
         const up = r.netRide.upcoming(session.routePos), view = r.netRide.profileView(session.routePos), onPlan = view.lap;
         const toGo = onPlan ? view.to - session.routePos : up.distTo;
         showRow(3, `${fmtDist(Math.max(0, toGo), 1)} ${distUnit()}`, onPlan ? 'lap to go' : `to ${up.node.name}`);
+      } else if (thereBack && !toFinish && !toGoal) {
+        const at = session.routePos, out = at < r.turnS;
+        showRow(3, `${fmtDist(Math.max(0, out ? r.turnS - at : r.total - at), 1)} ${distUnit()}`, out ? 'to the turn' : 'to the start');
       } else showRow(3, `${fmtDist(Math.max(0, toGoal ? session.routeGoalM - session.routeRidden : session.routeLapToGo), 1)} ${distUnit()}`,
         toFinish ? 'to the finish' : toGoal ? 'to your goal' : 'lap to go');
     } else {
@@ -211,6 +218,7 @@ function renderHud() {
   $('hAlert').hidden = !lost;
   $('hAlert').textContent = trainer.reconnecting ? 'Trainer reconnecting…' : 'Trainer not connected';
   $('pauseOverlay').hidden = !userPaused || $('summary').open;
+  $('restartBtn').hidden = session.mode !== 'route' || !session.route || !!session.raceCalls || !!window.bikefree?.race;   // ([1.1.0] a route ride, not a race)
 }
 
 // Turn prompt (network routes): the next junction's ways on, about 15 s before it; ◀ ▶ / A D to choose.
