@@ -115,9 +115,11 @@ test('[1.0.2] a short circuit raced in laps: Circuit de Kerbrume, 3 laps (its ca
   doc.querySelector('.hub-mode[data-view="races"]').click();
   doc.querySelector('[data-rtab="tours"]').click();
   await page.until(() => $('rvTours').querySelector('[data-tour="tour-kerbrume"]'), 4000, 'the tours');
-  assert.match($('rvTours').querySelector('[data-tour="tour-kerbrume"]').textContent, /Circuit de Kerbrume · 3 laps/);
   if ($('startBtn').disabled) { $('trainerBtn').click(); await page.until(() => !$('startBtn').disabled, 4000, 'the trainer'); }
-  $('rvTours').querySelector('[data-tour-start="tour-kerbrume"]').click();
+  $('rvTours').querySelector('[data-tour="tour-kerbrume"]').click();   // ([1.2.0] the card flips open: its stages and Start)
+  const f = doc.querySelector('.tf[data-tour="tour-kerbrume"]');
+  assert.match(f.textContent, /Circuit de Kerbrume · 3 laps/);
+  f.querySelector('[data-tf-go]').click();
   await page.until(() => page.bike.race && $('loadScreen').hidden, 10000, 'stage 1 loaded');
   const r = page.bike.session.route, lap = r.netRide && !r.netOpen ? r.lapM : r.total;
   assert.ok(Math.abs(page.bike.race.finishM - 3 * lap) < 1, `${page.bike.race.finishM} vs 3 × ${lap}`);
