@@ -50,6 +50,7 @@ export async function refreshKit() {
 // ---------- a swatch: the item drawn in CSS ----------
 export function swatchCss(it) {
   if (!it) return '#333';
+  if (it.slot === 'glasses') return it.color ? `linear-gradient(160deg, #fff6 0 20%, ${it.color} 45%, #0008)` : '#1b2230';
   if (it.slot === 'helmet' || it.slot === 'socks') return it.color || 'linear-gradient(135deg, #ff7a1a 0 50%, #1f2a44 50%)';   // ([home, 14 Dec] "Kit colours" / no socks)
   if (it.slot === 'shorts' || it.slot === 'wheels' || it.slot === 'skin') return it.color;
   if (it.slot === 'frame') return `linear-gradient(135deg, ${it.a} 0 62%, ${it.b} 62% 74%, ${it.a} 74%)`;

@@ -429,6 +429,12 @@ export class Session extends EventTarget {
   _onPress(name) {
     const dir = shiftDirection(name);
     if (dir) return this.shift(dir);
+    // [home, 14 Dec] a team race: B attack, Z sit in, ▲ pull, ▼ chase (your team's calls: js/app/race-ui.js raceCall) — ▼ takes
+    // over the screenshot while the race is on (bug-finder mode keeps both its buttons)
+    if (this.raceCalls && !this.settings.bugFinder) {
+      const call = { B: 'race-attack', Z: 'race-sitin', navUp: 'race-pull', navDown: 'race-chase' }[name];
+      if (call) return this._emit(call);
+    }
     // [test ride 28 Nov] bug-finder mode: the handlebars' Up flags a visual issue (the app writes it to a .txt), Down
     // saves a screenshot; on a route ride (where Up / Down change nothing) Down always saves a screenshot
     if (name === 'navUp' && this.settings.bugFinder) return this._emit('flag');

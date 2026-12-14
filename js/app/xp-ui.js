@@ -18,7 +18,7 @@ const fmtXp = (n) => Math.round(n).toLocaleString('en-US');
 let F = null;   // { rideId, efforts: [], achievements: [], race, lastKm }
 function facts() {
   const rid = rideIdNow();
-  if (!F || (rid != null && F.rideId !== rid)) F = { rideId: rid, efforts: [], achievements: [], race: null, lastKm: 0 };
+  if (!F || (rid != null && F.rideId !== rid)) F = { rideId: rid, efforts: [], achievements: [], race: null, tour: null, lastKm: 0 };
   if (F.rideId == null) F.rideId = rid;
   return F;
 }
@@ -28,7 +28,7 @@ export function currentAward(distanceM = session.distanceM) {
   const f = facts();
   const finish = session.mode === 'route' && session.route && session.routeDone ? { distanceM: session.routeFinishM ?? session.route.total ?? 0 } : f.finish || null;
   if (finish) f.finish = finish;   // (kept: the summary's session.finish() resets the route's state)
-  const a = rideAward({ distanceM, routeFinish: finish, efforts: f.efforts, achievements: f.achievements, race: f.race });
+  const a = rideAward({ distanceM, routeFinish: finish, efforts: f.efforts, achievements: f.achievements, race: f.race, tour: f.tour });
   return { ...a, demo: isDemo(), map: f.map ?? null };
 }
 
@@ -44,7 +44,9 @@ export function noteEffort(e) { const f = facts(); f.efforts.push(e); if (e.map)
 /** An achievement unlocked: { name }. */
 export function noteAchievement(a) { facts().achievements.push({ name: a.name }); keep(); }
 /** The race's result for the user: { place, field, difficulty } (the latest replaces the last). */
-export function noteRace(r) { facts().race = r ? { place: r.place, field: r.field, difficulty: r.difficulty, ...(r.role ? { role: r.role, leaderPlace: r.leaderPlace ?? null } : {}) } : null; keep(); }
+export function noteRace(r) { facts().race = r ? { place: r.place, field: r.field, difficulty: r.difficulty, ...(r.role ? { role: r.role, leaderPlace: r.leaderPlace ?? null } : {}), ...(r.stage != null ? { stage: r.stage, tourId: r.tourId ?? null } : {}) } : null; keep(); }
+/** [home, 14 Dec] a tour finished on this ride's stage: its overall place, jerseys kept, best team (js/app/tours-ui.js). */
+export function noteTour(t) { facts().tour = t || null; keep(); }
 
 // the distance's XP kept up to date in the journal once a km (a crash's recovered ride keeps it)
 session.addEventListener('tick', () => {

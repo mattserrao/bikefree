@@ -58,22 +58,29 @@ export class Race {
    * line (ridden metres); gradeAt(m) → % grade at ridden metre m; params: physics params (js/physics.js DEFAULTS: crr …;
    * each bot's own mass and CdA go on top); user: { name, kg }.
    */
-  constructor({ field, startLineM = 0, finishM = 10000, gradeAt = () => 0, params = DEFAULTS, user = {}, seed = 1, nudge = true }) {
+  constructor({ field, startLineM = 0, finishM = 10000, gradeAt = () => 0, params = DEFAULTS, user = {}, seed = 1, nudge = true,
+    checkpoints = [], gcGap = null, formK = 1, plan = 'protect' }) {
     this.field = field; this.mode = field.mode; this.difficulty = field.difficulty;
     this.startLineM = Math.max(0, startLineM); this.finishM = Math.max(this.startLineM + 100, finishM);
     this.gradeAt = (m) => finite(gradeAt(Math.max(0, m)));
     this.params = params;
     this.rand = seeded(seed * 7919 + 13);
     this.t = 0; this.t0 = null; this.phase = 'neutral';
-    this.user = { id: 'you', isUser: true, name: user.name || 'You', team: field.teams.length ? 0 : null, role: 'leader', s: 0, x: 0, v: 0, power: 0, finishT: null, draft: 0 };
+    // ([home, 14 Dec] your role: the leader, or a domestique for a bot leader of your team — js/race/field.js userRole)
+    this.user = { id: 'you', isUser: true, name: user.name || 'You', team: field.teams.length ? 0 : null, role: field.userRole === 'domestique' && field.teams.length ? 'domestique' : 'leader', s: 0, x: 0, v: 0, power: 0, finishT: null, draft: 0 };
     this.bots = field.bots.map((b) => ({ ...b, s: 0, x: 0, lane: 0, home: 0, v: 0, power: 0, cad: 0, wbal: b.wPrime, state: 'pack', until: 0, cool: 0,
-      tactT: 0, acc: 0, finishT: null, draft: 0, gridDs: 0 }));
+      tactT: 0, acc: 0, finishT: null, draft: 0, gridDs: 0, deepS: 0 }));
     this.riders = [this.user, ...this.bots];
     this.breakAt = RACE.breakFrom + (RACE.breakTo - RACE.breakFrom) * this.rand();
     this.breakIds = null;    // the riders who went in the break (once)
     this.events = [];        // [{ t, kind, text }] for the HUD's ticker and the log (taken by takeEvents)
     // [home, 14 Dec] the field's form (1: as made), its target, your power so far; your attacks; the tests at your limit
-    this.formK = 1; this.formTo = 1; this.formDone = !nudge; this._uJ = 0; this._uT = 0;
+    this.formK = formK; this.formTo = formK; this.formDone = !nudge; this._uJ = 0; this._uT = 0;
+    // [home, 14 Dec] (PR B) a stage's checkpoints (js/race/stage-race.js courseCheckpoints: climbs' summits, the sprint) and who
+    // crossed each in what order; the riders' overall gaps (s behind the leader: the tour's GC-aware tactics); your team's
+    // plan ('protect' | 'sprint' | 'breakaway' | 'climber'); your calls' effects
+    this.checkpoints = checkpoints.map((c) => ({ ...c, at: this.startLineM + c.m, order: [] }));
+    this.gcGap = gcGap; this.plan = ['protect', 'sprint', 'breakaway', 'climber'].includes(plan) ? plan : 'protect'; this._sitIn = -1e9;
     this._clearT = null; this._overS = 0; this._testAt = -1e9; this._p30 = []; 
     this._grid();
   }
@@ -124,6 +131,50 @@ export class Race {
     resolve(this.riders, U);
     U.draft = draftFor(U, this.riders);
     if (this.phase === 'race') this._you(dt, frac);
+    if (this.phase === 'race') {
+      for (const c of this.checkpoints) if (c.order.length < this.riders.length) {
+        const over = this.riders.filter((r) => r.s >= c.at && !c.order.includes(r.id)).sort((a, b) => b.s - a.s);
+        for (const r of over) c.order.push(r.id);
+      }
+      for (const b of this.bots) if (b.finishT == null && ['break', 'attack', 'chase', 'leadout', 'sprint', 'pull'].includes(b.state)) b.deepS += dt;
+    }
+  }
+
+  /** [home, 14 Dec] the team leader (you, or your team's bot leader when you ride as a domestique). */
+  _leaderOf(team) {
+    if (team === 0 && this.user.role === 'leader') return this.user;
+    return this.bots.find((x) => x.team === team && x.role === 'leader') || (team === 0 ? this.user : null);
+  }
+  /** [home, 14 Dec] each bot's form for the next stage: those that went deep (breaks, attacks, chases, pulls, the sprint) a
+   *  little weaker (up to 5 %, less for a rider of stamina) — js/race/stage-race.js keeps it in the tour. */
+  fatigue() {
+    return Object.fromEntries(this.bots.map((b) => [b.id, +(1 - Math.min(0.05, (b.deepS / 900) * 0.05) * (1.2 - 0.4 * b.stamina)).toFixed(4)]));
+  }
+  /** [home, 14 Dec] your call to your team (team races): 'attack' | 'chase' | 'pull' | 'sitin' → the ticker's line, or null. */
+  call(kind) {
+    if (this.mode !== 'teams' || this.phase !== 'race' || this.user.finishT != null) return null;
+    const t = this.raceT, U = this.user, mates = this.bots.filter((b) => b.team === 0 && b.finishT == null);
+    const near = (m) => Math.abs(m.s - U.s) < 60;
+    const fresh = (a, b) => b.wbal / b.wPrime - a.wbal / a.wPrime;
+    const doms = mates.filter((b) => b.role !== 'leader').sort(fresh);
+    let text = null;
+    if (kind === 'attack') {
+      const b = U.role === 'domestique' ? mates.find((m) => m.role === 'leader' && near(m)) : doms.find((m) => near(m) && m.wbal > 0.3 * m.wPrime);
+      if (b) { b.state = 'attack'; b.until = t + 20 + 10 * this.rand(); b.cool = b.until + 60; this._lastAttack = t; text = U.role === 'domestique' ? `Your leader ${b.name} attacks` : `${b.name} attacks for you`; }
+    } else if (kind === 'chase') {
+      const go = doms.filter((m) => m.wbal > 0.25 * m.wPrime).slice(0, 2);
+      for (const b of go) { b.state = 'chase'; b.until = t + 60 + 30 * this.rand(); b.cool = b.until + 30; }
+      if (go.length) text = `Your team chases`;
+    } else if (kind === 'pull') {
+      const b = doms.find((m) => near(m) && m.wbal > 0.25 * m.wPrime);
+      if (b) { b.state = 'pull'; b.until = t + 90; b.cool = b.until + 30; text = `${b.name} pulls on the front`; }
+    } else if (kind === 'sitin') {
+      this._sitIn = t + 120;
+      for (const b of mates) if (['pull', 'chase', 'attack', 'break'].includes(b.state)) { b.state = 'pack'; b.until = 0; b.cool = t + 120; }
+      text = 'Your team sits in';
+    }
+    if (text) this._event('call', text);
+    return text;
   }
 
   /** [home, 14 Dec] the field and you: its form against yours, your attacks chased, a rival's test when you're at your limit. */
@@ -202,7 +253,7 @@ export class Race {
     let P;
     switch (b.state) {
       // (pacing the leader: a little under threshold; easier with a break up the road and no chase on — the bunch lets it go)
-      case 'pull': P = (this._breakUp ? base * 1.02 : cp * 0.97) * Math.max(gf, 0.6); break;
+      case 'pull': P = (b.hard ? cp * 1.04 : this._breakUp ? base * 1.02 : cp * 0.97) * Math.max(gf, 0.6); break;   // ([home, 14 Dec] hard: your 'climber' plan)
       case 'chase': P = cp * 1.03 * Math.max(gf, 0.6); break;
       case 'break': P = cp * (this.raceT - b.since < 120 ? 1.08 : 0.97) * Math.max(gf, 0.6); break;
       case 'attack': P = cp * (1.2 + 0.15 * b.aggression); break;
@@ -297,7 +348,7 @@ export class Race {
     }
     // pacing its leader: in front of the leader's line, so the leader sits on its wheel
     if (b.state === 'pull' || b.state === 'leadout') {
-      const L = b.team === 0 ? this.user : this.bots.find((x) => x.team === b.team && (b.state === 'leadout' ? x.role === 'sprinter' : x.role === 'leader'));
+      const L = b.state === 'leadout' ? (this.bots.find((x) => x.team === b.team && x.role === 'sprinter') || this._leaderOf(b.team)) : this._leaderOf(b.team);
       if (L && b.s > L.s && b.s - L.s < 20) {
         const k = nearestLane(L.x);
         if (k !== b.lane && b.s - L.s > BIKE_M + 0.5 && corridorClear(b, all, k, { aheadM: BIKE_M + 1.5, behindM: Math.min(b.s - L.s - 0.1, BIKE_M + 0.6) })) b.lane = k;
@@ -342,9 +393,13 @@ export class Race {
     let pick;
     if (this.mode === 'teams') {
       // a domestique from one or two teams (not yours: your teammates ride for you)
-      const teams = [...new Set(pool.filter((b) => b.role === 'domestique' && b.team !== 0).map((b) => b.team))].sort(() => this.rand() - 0.5).slice(0, 1 + Math.floor(this.rand() * 2));
+      // ([home, 14 Dec] your team's plan 'breakaway': one of yours goes too)
+      const teams = [...new Set(pool.filter((b) => b.role === 'domestique' && (b.team !== 0 || this.plan === 'breakaway')).map((b) => b.team))].sort(() => this.rand() - 0.5).slice(0, 1 + Math.floor(this.rand() * 2));
+      if (this.plan === 'breakaway' && !teams.includes(0) && pool.some((b) => b.team === 0 && b.role === 'domestique')) teams[0] = 0;
       pick = teams.map((t) => pool.filter((b) => b.team === t && b.role === 'domestique').sort((a, c) => c.aggression - a.aggression)[0]).filter(Boolean);
     } else pick = pool.slice().sort((a, c) => c.aggression * c.cp - a.aggression * a.cp).slice(0, 1 + Math.floor(this.rand() * 3));
+    // ([home, 14 Dec] on a tour: riders far down on time are let go — a threat to the overall would be brought back)
+    if (this.gcGap && pick.length) pick = pick.map((b) => ((this.gcGap[b.id] ?? 0) < 120 ? pool.filter((x) => x.team === b.team && !pick.includes(x)).sort((x, y) => (this.gcGap[y.id] ?? 0) - (this.gcGap[x.id] ?? 0))[0] || b : b));
     this.breakIds = pick.map((b) => b.id);
     for (const b of pick) { b.state = 'break'; b.since = this.raceT; }
     if (pick.length) this._event('break', `${pick.map((b) => b.name).join(', ')} ${pick.length > 1 ? 'go' : 'goes'} clear`);
@@ -368,7 +423,7 @@ export class Race {
     if (toGo < RACE.sprintM + 150 * b.sprinter && (b.wbal > 0.15 * b.wPrime || toGo < 120)) { b.state = 'sprint'; return; }
     if (b.state === 'sprint') return;
     // (teams) the lead-out: a domestique with its sprinter (or leader) close on its wheel
-    if (this.mode === 'teams' && toGo < RACE.leadoutM && b.role === 'domestique' && b.wbal > 0.3 * b.wPrime) {
+    if (this.mode === 'teams' && toGo < RACE.leadoutM * (b.team === 0 && this.plan === 'sprint' ? 1.6 : 1) && b.role === 'domestique' && b.wbal > 0.3 * b.wPrime) {
       const mate = this.riders.find((r) => r !== b && r.team === b.team && (r.role === 'sprinter' || r.role === 'leader') && r.finishT == null && b.s - r.s > 0 && b.s - r.s < 15);
       if (mate) { if (b.state !== 'leadout') { b.state = 'leadout'; if (!this._ledOut?.has(b.team)) { (this._ledOut ||= new Set()).add(b.team); this._event('leadout', `${this.field.teams[b.team]?.name || 'A team'} lead out the sprint`); } } return; }
     }
@@ -386,19 +441,33 @@ export class Race {
       if (b.state === 'attack' && b.wbal < 0.15 * b.wPrime) { b.state = 'pack'; b.cool = t + 90; }
       return;
     }
-    if (b.state !== 'pack') { b.state = 'pack'; b.cool = t + 60; }
+    if (b.state !== 'pack') { b.state = 'pack'; b.hard = false; b.cool = t + 60; }
     if (b.cool > t) return;
+    // ([home, 14 Dec] your call "Sit in": your team holds back for two minutes)
+    if (b.team === 0 && this._sitIn > t) return;
+    // ([home, 14 Dec] your plan 'climber': on a climb in the last 35 %, your team sets a hard pace for you)
+    if (this.mode === 'teams' && b.team === 0 && this.plan === 'climber' && b.role === 'domestique' && frac > 0.65 && b.wbal > 0.3 * b.wPrime
+      && (this.gradeAt(b.s + 100) + this.gradeAt(b.s + 300)) / 2 >= RACE.climbPct && !this.bots.some((x) => x.team === 0 && x.state === 'pull')) {
+      b.state = 'pull'; b.hard = true; b.until = t + 60 + 30 * this.rand(); return;
+    }
     // (teams) chasing a break with none of its team in it
     if (this.mode === 'teams' && b.role === 'domestique' && b.wbal > 0.5 * b.wPrime) {
       const gap = this._breakGap();
       const inIt = this.bots.some((x) => x.state === 'break' && x.team === b.team);
-      if (gap > RACE.breakGoM && !inIt && this.bots.filter((x) => x.team === b.team && x.state === 'chase').length < 2) {
+      // ([home, 14 Dec] on a tour: a break with a threat to the overall (within a minute) is chased at once; one with
+      //  nobody within 3 minutes is let go further)
+      let goM = RACE.breakGoM;
+      if (this.gcGap) {
+        const gaps = this.bots.filter((x) => x.state === 'break' && x.finishT == null).map((x) => this.gcGap[x.id] ?? 0);
+        if (gaps.some((g) => g < 60)) goM = RACE.breakGoM / 2; else if (gaps.length && gaps.every((g) => g > 180)) goM = RACE.breakGoM * 4;
+      }
+      if (gap > goM && !inIt && this.bots.filter((x) => x.team === b.team && x.state === 'chase').length < 2) {
         b.state = 'chase'; b.until = t + 90 + 60 * this.rand();
         if (!this._chasing?.has(b.team)) { (this._chasing ||= new Set()).add(b.team); this._event('chase', `${this.field.teams[b.team]?.name || 'A team'} chase`); }
         return;
       }
       // pacing for its leader: one on the front at a time, the leader in the group behind it
-      const leader = b.team === 0 ? this.user : this.bots.find((x) => x.team === b.team && x.role === 'leader');
+      const leader = this._leaderOf(b.team);
       const onDuty = this.bots.some((x) => x.team === b.team && x.state === 'pull');
       if (leader && !onDuty && b.s - leader.s > -5 && b.s - leader.s < 25 && frac > 0.02) { b.state = 'pull'; b.until = t + 60 + 60 * this.rand(); return; }
     }
@@ -407,7 +476,9 @@ export class Race {
     const climber = b.climber > 0.6 || b.role === 'leader' || (this.mode === 'ffa' && b.aggression > 0.5);
     const attacking = this.bots.filter((x) => x.state === 'attack').length;
     const quiet = t - (this._lastAttack ?? -1e9) > RACE.attackGapS;
-    if (ga >= RACE.climbPct && climber && quiet && attacking < RACE.maxAttacks && b.wbal > 0.6 * b.wPrime && this.rand() < 0.004 + 0.012 * b.climber) {
+    // ([home, 14 Dec] on a tour: a leader behind on time goes sooner)
+    const behind = this.gcGap && b.role === 'leader' && (this.gcGap[b.id] ?? 0) > 20 ? 1.6 : 1;
+    if (ga >= RACE.climbPct && climber && quiet && attacking < RACE.maxAttacks && b.wbal > 0.6 * b.wPrime && this.rand() < (0.004 + 0.012 * b.climber) * behind) {
       b.state = 'attack'; b.until = t + 20 + 25 * this.rand(); b.cool = b.until + 90; this._lastAttack = t;
       this._event('attack', `${b.name} attacks on the climb`);
       return;
@@ -450,6 +521,9 @@ export class Race {
       const places = rows.filter((r) => r.team === t.id).map((r) => r.place).slice(0, 3);
       return { id: t.id, name: t.name, css: t.css, points: places.reduce((a, b) => a + b, 0) + (3 - places.length) * rows.length };
     }).sort((a, b) => a.points - b.points);
-    return { place: me && !me.projected ? me.place : null, field: rows.length, rows, teams, mode: this.mode, difficulty: this.difficulty, finishM: this.finishM - this.startLineM };
+    // ([home, 14 Dec] riding as a domestique: your leader's place too)
+    const lead = this.user.role === 'domestique' ? rows.find((r) => r.id === this.field.teams[0]?.leader) : null;
+    return { place: me && !me.projected ? me.place : null, field: rows.length, rows, teams, mode: this.mode, difficulty: this.difficulty, finishM: this.finishM - this.startLineM,
+      role: this.user.role, leaderPlace: lead ? lead.place : null, leaderName: lead ? lead.name : null };
   }
 }

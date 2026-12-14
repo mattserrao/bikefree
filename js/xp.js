@@ -24,7 +24,11 @@ export const XP = {
     podium: [150, 100, 70],   // + 1st, 2nd, 3rd
     top10: 25,            // + a top-10 in a field of 15 or more (not on the podium)
     difficulty: { easy: 0.75, medium: 1, hard: 1.5 },   // × the race's XP
+    stage: 1.25,          // [home, 14 Dec] a tour's stage: × the race's XP
+    domestique: { base: 50, perPlace: 10 },   // riding for a bot leader: + per place your leader finishes above 10th
   },
+  // [home, 14 Dec] (owner: "Big XP points and jerseys") a tour's end
+  tour: { finish: 200, gc: [600, 400, 250], jersey: 250, team: 200 },
 };
 
 /**
@@ -101,9 +105,20 @@ export function rideAward(f = {}, T = XP) {
   }
   for (const a of f.achievements || []) add('achievement', `Achievement · ${a.name}`, T.achievement);
   if (f.race) {
-    add('race', `Race · ${ordinal(f.race.place)} of ${f.race.field}`, raceXp(f.race.place, f.race.field, f.race.difficulty, T));
-    const it = items[items.length - 1];   // ([home, 14 Dec] the placing kept on the line: the General achievements read it)
-    if (it?.kind === 'race') it.race = { place: f.race.place, field: f.race.field, difficulty: f.race.difficulty || 'medium', ...(f.race.role ? { role: f.race.role, leaderPlace: f.race.leaderPlace ?? null } : {}) };
+    const st = f.race.stage != null;
+    add('race', `${st ? `Stage ${f.race.stage + 1}` : 'Race'} · ${ordinal(f.race.place)} of ${f.race.field}`, raceXp(f.race.place, f.race.field, f.race.difficulty, T) * (st ? T.race.stage : 1));
+    const it = items[items.length - 1];   // ([home, 14 Dec] the placing kept on the line: the General achievements and the kit read it)
+    if (it?.kind === 'race') it.race = { place: f.race.place, field: f.race.field, difficulty: f.race.difficulty || 'medium', ...(f.race.role ? { role: f.race.role, leaderPlace: f.race.leaderPlace ?? null } : {}),
+      ...(st ? { stage: f.race.stage, tourId: f.race.tourId ?? null } : {}) };
+    if (f.race.role === 'domestique' && f.race.leaderPlace) add('domestique', `Domestique · your leader ${ordinal(f.race.leaderPlace)}`, T.race.domestique.base + T.race.domestique.perPlace * Math.max(0, 10 - f.race.leaderPlace));
+  }
+  if (f.tour) {
+    const t = f.tour, before = items.length;
+    add('tour', `${t.name} · finished`, T.tour.finish);
+    if (t.gcPlace >= 1 && t.gcPlace <= 3) add('tour', `${t.name} · ${ordinal(t.gcPlace)} overall`, T.tour.gc[t.gcPlace - 1]);
+    for (const j of t.jerseys || []) add('tour', `${t.name} · the ${j.name} jersey`, T.tour.jersey);
+    if (t.teamWin) add('tour', `${t.name} · best team`, T.tour.team);
+    if (items.length > before) items[before].tour = { id: t.id, gcPlace: t.gcPlace, jerseys: (t.jerseys || []).map((j) => j.id), teamWin: !!t.teamWin, custom: !!t.custom, stageWins: t.stageWins || 0 };
   }
   return { xp: items.reduce((t, i) => t + i.xp, 0), items };
 }
