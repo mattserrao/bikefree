@@ -3160,3 +3160,6 @@ Owner: "send the main rider model to Blender to continue to improve it" (Blender
 - [x] 100 % draws at most 1920 × 1080's pixels, by area (an ultrawide gets the same count), and never more than the screen's own or the tier's pixel ratio (`render-core.js` basePixelRatio / pixelRatioFor, by the container's size; each world re-reads it on a resize). A 1440p monitor at 100 % now draws 1920 × 1080 (it drew 2560 × 1440); a 1080p or smaller screen is unchanged
 - [x] Settings → Resolution: 125 / 150 / 175 / 200 % above 100 %, shown only up to the screen's own pixels (`maxResScale`; none on a 1080p monitor; a saved choice the screen can't reach shows as the highest it can). Above 100 % skips the tier's and High's route-scene pixel-ratio caps (the user's choice), never past the screen. Auto resolution still only steps down from 100 %
 - [x] Checked headless: 2560 × 1440 → 1920 × 1080 at 100 %, the menu to 125 %, 125 % → 2400 × 1350; 1920 × 1080 → no choice above 100 %. Tests: resolution, render-core
+
+## v0.28.0 — Races tab, stage races, team strategy; menu; achievements; kit; fitness placeholder (branch `races-test`, 14 Dec) — PLANNED
+The full plan and the owner's answers: docs/races-plan.md. Waiting for the go-ahead.
