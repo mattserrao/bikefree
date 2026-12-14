@@ -3233,4 +3233,20 @@ Plan only: no code until the owner says go.
 - Races and races' tours never offer a workout.
 - The scenery loop (the Scenery picker) goes; its code stays until nothing uses it.
 
+**Côte des Brumes tours** (added 14 Dec)
+- Four short tours, one per biome, and one grand tour that visits every biome. All prebuilt, teams, in a "Côte des Brumes" group on the Tours tab.
+
+| Tour | Stages | Total |
+|---|---|---|
+| **Tour de Kerbrume** (cobbles) | 1 Circuit de Kerbrume (5.5 km, 45 m) · 2 Sprint de Kerbrume (26.1 km, 188 m) · 3 Classique de Kerbrume (35.3 km, 355 m) | 66.9 km, 588 m |
+| **Tour du Pic** (mountain, snow) | 1 Haute Route (22.8 km, 1,334 m) · 2 Ascension du Pic (28.8 km, 1,540 m) | 51.6 km, 2,874 m |
+| **Tour de l'Île de Braise** (volcano island) | 1 Boucle de Braise (4.6 km, 27 m) · 2 Tour de Braise (16.3 km, 110 m) · 3 Montée du Cratère (10.4 km, 240 m) | 31.2 km, 377 m |
+| **Tour des Dunes** (desert) | 1 Circuit de l'Oasis (3.8 km, 35 m) · 2 Traversée des Dunes (19.6 km, 159 m) · 3 Montée de l'Oasis (16.2 km, 251 m) | 39.6 km, 445 m |
+| **Grand Tour des Brumes** | 1 Tours du Cap, prologue (3.6 km, 99 m) · 2 Traversée des Dunes (19.6 km, 159 m) · 3 Classique de Kerbrume (35.3 km, 355 m) · 4 Boucle de la Vallée (33.6 km, 521 m) · 5 Montée du Cratère (10.4 km, 240 m) · 6 Le Mur et le Ciel (27.4 km, 658 m) · 7 Tour des Brumes (45.2 km, 1,056 m) · 8 Ascension du Pic (28.8 km, 1,540 m) | 203.8 km, 4,628 m |
+
+- Prebuilt tours aren't held to the builder's 4-stage limit, so the grand tour's 8 stages need no engine change.
+- **Kit:** a winner's jersey per tour in that biome's colours (Kerbrume, Pic, Braise, Dunes). For the grand tour: a "Grand Tour des Brumes" winner's jersey, finisher's socks, and a pearl "Brumes" frame for winning it plus all four short tours.
+- **General achievements:** finish and win each tour, win all five, and wear a classification jersey to the end of the grand tour.
+- **XP:** as for the other tours; the grand tour's finish bonus is doubled (+400).
+
 **Checks** (targeted only): dom-home (two cards, pictures, text), dom-menu (the Endless link opens Endless; the slices' height), dom-kit and kit (names), stage-race (jersey names), a new dom-workout-route test (pick a workout on a route, start, the ERG target follows the workout, the route laps past its end, the summary), plus home and maps screenshots.
