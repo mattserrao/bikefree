@@ -1,194 +1,152 @@
-# Races, menu, achievements, kit, fitness — plan (14 Dec 2026)
+# Home screen, races, achievements, kit, fitness — plan (14 Dec 2026, rev. 3)
 
 Branch `races-test`, from main (v0.27.1). Plan only: no code until the owner says go.
+Mock-up: the "bikefree home and races" artifact. It's clickable and not wired.
 
-## Owner's decisions (14 Dec)
+## 1. A new home screen (one level above today's menu)
+- **The landing page becomes a hub.** No headline.
+- **Left column ("You"):**
+  - **Profile:** avatar, name, level and XP bar, weight and FTP, with Switch rider and Edit profile.
+    - It says "Saved on this device · online accounts coming soon" until Supabase is live.
+  - **Devices:** Trainer, Handlebars and Heart rate pairing, with "No trainer? Ride the demo (holds 15 mph)" under them. The header's Demo button goes.
+  - **Achievements:** count earned, the latest few, and the next milestone's progress. "All" opens today's fold.
+  - **Rider kit:** what you're wearing, and Change opens the picker.
+  - **Fitness:** "coming soon" (section 9).
+  - **Settings.**
+- **Main area:**
+  - A **Continue** bar when a tour is in progress, e.g. "Continue Vuelta al Valle · Stage 2 of 2 … Ride stage 2".
+  - Three big choices: **Routes**, **Workouts**, **Races**, each with an illustration and one line.
+- **Routes and Workouts** open today's menus, one level down and otherwise unchanged. The map, regions, cards and route preview all stay.
+  - **Free ride's tab is hidden for now.** Its code stays, and the cities' own free roam isn't affected.
+- **Header:**
+  - The logo returns to home.
+  - A breadcrumb shows "/ Routes", "/ Workouts" or "/ Races".
+  - The trainer status chip shows **on the home screen only**.
+- **Ride options** keeps only the pacer, and **stays on the route preview**.
+- **Colombia map:** a wider landscape frame (Panama, Venezuela, Ecuador, the Caribbean and the Pacific) that fills its panel. Colombia is highlighted.
 
-**Races**
-- A new **Races** tab: *Routes · Workouts · Races*.
-  - **Free ride is hidden for now.** Its tab goes away, but the code stays. The cities' own free roam inside their cards is not affected.
-- **Stage races of 1–4 stages:** prebuilt tours *and* a custom builder.
-  - **One stage per sitting:** standings are saved, and the next stage can be ridden another day.
+## 2. Races section
+Races has a Continue bar (with Abandon tour, which asks for confirmation) and three tabs:
+- **Tours:** the prebuilt stage races (section 3).
+- **Single race:** pick any route, then the field: riders 5–40, free-for-all or teams, Easy/Medium/Hard, team plan, your role. It shows the XP for a win, then Start.
+- **Create a tour:**
+  - Name it and pick 1–4 stages, in order, from the route list.
+  - A climbing profile per stage and live totals.
+  - The same field settings, then Start stage 1 or Save tour.
+  - Saved tours are listed under Tours as "Your tours".
+
+## 3. Stage races
+- **Pacing:** one stage per sitting. Progress is saved per rider (stage results, overall times, jersey holders, the field).
 - **Prebuilt tours:**
-  - **Vuelta al Valle:** KM18 + Pico de Águila.
-  - **Alpine tour:** Alpe d'Huez.
-  - **West Coast tour:** Big Sur, Hetch Hetchy, Going-to-the-Sun.
-  - **Upstate NY tour:** CNY + Skaneateles.
-- **Classification jerseys:**
-  - Leader (overall time), Points (sprints and finishes), Mountains (climbs), Best team.
-  - They're worn during the race, by you or the bot holding them.
-  - Winning one at a tour's end makes it kit you keep.
-- **Team strategy:** all three layers.
-  - A pre-race plan.
-  - Your role: leader, or domestique for a bot leader.
-  - In-race calls, triggered from the keyboard and the Zwift Ride handlebar buttons. No HUD buttons.
-- **Big XP** for tour results and jerseys.
 
-**Menu**
-- The Demo button moves from the header into the device pairing panel, under Trainer.
-- **Colombia map:** wider, with its neighbours (Panama to Venezuela and Ecuador, the Caribbean and the Pacific), filling its panel.
+| Tour | Stages | Total |
+|---|---|---|
+| **Vuelta al Valle** (Colombia) | 1 KM18 (16.8 km, 941 m) · 2 Pico de Águila (13.7 km, 673 m) | 30.5 km, 1,614 m |
+| **Alpine tour** (France) | 1 Alpe d'Huez Tour stage (126.6 km, 3,367 m) · 2 **Les 21 Virages, a new route to build**: Bourg d'Oisans to the summit, about 13.8 km and 1,070 m | ~140 km, ~4,440 m |
+| **West Coast tour** | 1 Big Sur (65.7 km, 707 m) · 2 Hetch Hetchy (28.9 km, 276 m) · 3 Going-to-the-Sun (150.6 km, 1,886 m) | 245.2 km, 2,869 m |
+| **Upstate NY tour** | 1 Canal Time Trial, a flat prologue (7.4 km, 21 m) · 2 Three Little Climbs (15.8 km, 267 m) · 3 Bishop Hill Climb, Skaneateles map (11.0 km, 219 m) | 34.2 km, 507 m |
 
-**Achievements:** add all four cross-map groups: lifetime milestones, places, races, and habits & training.
+- **Les 21 Virages:** a new one-way route on the Alpe's existing scene and terrain. It starts in Bourg d'Oisans and finishes at the summit, with its own segments and a finish like the Tour stage's. It follows the polish steps used for KM18: spikes smoothed, curves eased.
+- **Overall standings:** total time, with time bonuses of 10/6/4 s at the finish and 3/2/1 s at timed sprints.
+- **Points:** finish 25/20/16/14/12/10/8/6/4/2; sprints 6/4/2.
+- **Mountains:** points at timed climbs, scaled by length × gradient. A summit finish is the hardest category, with double points.
+- **Best team:** the sum of each team's 3 best times.
+- **Jerseys** (invented names and colours):
+  - **Líder** (gold), **Puntos** (green), **Montaña** (white with red dots), **Equipo** (a yellow number in the HUD).
+  - They're worn during the race by you or the bot holding them, and shown on the rider, in the HUD and on the minimap.
+  - One you hold at a tour's end becomes kit you keep.
+- **Tour summary:** the stage result, the overall, the jerseys, and Next stage or Tour won.
 
-**Kit**
-- Pico de Águila and Colombia jerseys.
-- Race and tour kit.
-- Rewards for levels 20 to 50.
-- New slots: helmet colour, socks, glasses.
+## 4. Team strategy (team races)
+- **Pre-race plan:** Protect the leader (the default), Sprint (lead-out), Breakaway (a teammate goes early), Climber (a hard pace on the last climb).
+- **Your role:** Leader, or Domestique for a bot leader. As a domestique you score by pulling, closing gaps and your leader's result.
+- **In-race calls,** on the keyboard and handlebars only:
 
-**Fitness:** a placeholder only. No real tracking yet.
+| Call | Key | Zwift Ride |
+|---|---|---|
+| Attack | 1 | B |
+| Chase | 2 | Nav ▼ (replaces screenshot during a race) |
+| Pull | 3 | Nav ▲ |
+| Sit in | 4 | Z |
 
-## Phases
+  A toast confirms each call, and your teammates act on it.
 
-### 1. Menu
-- **Ride tabs:** *Routes · Workouts · Races*.
-  - Free ride's tab is hidden, but its mode and code are kept.
-  - A rider whose saved tab was Free ride opens on Routes.
-- **Demo:** the header's Demo button moves into the devices panel (`#devicesSec`), under the Trainer, as "No trainer? Ride the demo (holds 15 mph)". Its keys (`,` `.`) are kept. The header shows a small "Demo" chip only while demo mode is on, so it's never on by surprise.
-- **Colombia map:**
-  - `tools/build_co_map.mjs` gets a landscape frame, about 640×480, from about 13°N to 5°S and 83°W to 66°W.
-  - It shows Panama, Venezuela, Ecuador, the north of Peru and Brazil, the Caribbean and the Pacific, with Colombia highlighted. Neighbours are drawn as land, not focus.
-  - The open panel's map fills the panel's width.
-
-### 2. Races tab and single races
-- The race setup moves out of Ride options into the Races tab.
-  - Its first card is **Single race**: pick a route, then the field size, kind and difficulty, as today.
-  - Then the **tours** (phase 3).
-- Ride options keeps the pacer only.
-
-### 3. Stage races
-- **Data:** a tour is `{ id, name, stages: [{ routeId, kind: 'road' | 'mountain' | 'tt'?, options }] }`.
-  - Prebuilt tours go in `js/race/tours.js`.
-  - A custom tour is 1–4 routes picked in order, plus a name.
-  - Progress is saved per rider through the data layer, like XP: stage results, overall times, jersey holders, and the seed.
-- **The same field** rides every stage: the same bots, names and teams. Each bot carries some fatigue from one stage to the next.
-- **The overall standings (GC):**
-  - Total time across the stages.
-  - Finish time bonuses: 10, 6 and 4 seconds.
-  - Sprint bonuses at each stage's timed sprint segments: 3, 2 and 1 seconds.
-- **Points:** finish 25/20/16/14/12/10/8/6/4/2, and sprint segments 6/4/2.
-- **Mountains:**
-  - Points at each timed climb, scaled by the climb's category. The category is worked out from its length × gradient: Category 4 up to the hors-catégorie top level.
-  - KM18 and Pico are hors catégorie at the finish, with double points.
-- **Best team:** the sum of each team's three best times (team races only).
-- **Jerseys:**
-  - Invented names and colours. No real race marks, per the invented-names rule.
-  - Proposed: **Líder** (gold), **Puntos** (green), **Montaña** (white with red polka dots), and **Equipo** (team leader's dossard, a yellow number in the HUD).
-  - They're worn on the rider model, you or the bot, and shown in the HUD standings and on the minimap dots.
-  - The tour's summary card shows the stage result, the overall, the jerseys, and "Next stage" or "Tour won".
-- **Resume:** the Races tab shows "Continue: Vuelta al Valle — stage 2 of 2" when a tour is in progress. Abandoning a tour asks for confirmation.
-
-### 4. Team strategy
-- **Pre-race plan** (team races):
-  - **Protect the leader:** the default.
-  - **Sprint:** the team rides for the leader's sprint and leads it out.
-  - **Breakaway:** a teammate attacks early and the team doesn't chase.
-  - **Climber:** the team sets a hard pace on the last climb for the leader.
-- **Your role:**
-  - **Leader:** as today.
-  - **Domestique:** a bot teammate is the leader. You score XP and the team classification by helping:
-    - pulling at the front,
-    - closing gaps,
-    - your leader's final place.
-- **In-race calls:** on the keyboard and the Zwift Ride buttons, never on the HUD.
-  - Keys 1–4: **Attack**, **Chase**, **Pull** (the team rides at the front), **Sit in**.
-  - Proposed handlebar mapping, during a race only:
-    - B = Attack.
-    - Z = Sit in.
-    - Nav ▲ = Pull.
-    - Nav ▼ = Chase. This takes over Nav ▼'s "screenshot" during a race.
-  - A short toast confirms each call. The bots on your team answer it: a teammate goes to the front, the team chases, or holds.
-
-### 4b. Bot racing: closing the gaps (owner's answers, 14 Dec)
-How bots work today: their power is set from your profile's FTP × the difficulty, spread ±16 % across the field. They ride the same physics as you, and their effort depends on what they're doing (riding in the bunch, pacing, chasing, breaking away, attacking, leading out, sprinting), with a reserve that runs out. Four gaps, and what to do about them:
-
-- **Field strength: profile FTP plus an in-race nudge.**
-  - The field is made from your FTP as now.
-  - After the start line, the race compares your average power over the first 5 minutes with your FTP.
-  - If you're more than 15 % above or below it, the whole field's power moves toward your actual effort. It moves by up to ±10 %, once, eased in over a minute.
-  - A line in the race log says so: "The field adjusts to your form".
-  - On a stage race it's worked out on stage 1 only, so the field stays the same for the rest of the tour.
-- **Even teams.**
-  - Teams are picked in a snake draft (1-2-3-3-2-1…), and you count at your FTP × the difficulty.
-  - Every team's total strength ends up within a few percent of the others. Your team no longer gets the weakest bots.
-- **Bot reactions to you:**
-  - **Chasing your attacks.** When you get clear of the bunch by about 20 m or more:
-    - In team races, a rival team's domestiques start a chase after 20–40 s. It's sooner late in the race, and sooner when the gap is bigger.
-    - In free-for-all, the strongest riders with something left close the gap.
-  - **Answering team calls.** Your teammates respond to Attack, Chase, Pull and Sit in (phase 4).
-  - **Attacking when you're on your limit.** When you've been well over your FTP for about 30 s, or your power is falling on a climb, a rival leader or climber with reserve left may attack. There's a cooldown, so it's a test rather than a pile-on.
+## 5. Fairer, reactive bots
+- **Field strength:** your FTP × difficulty (Easy 0.65, Medium 0.80, Hard 0.95), spread ±16 %.
+  - After the first 5 minutes, if you're more than 15 % above or below your FTP, the field moves up to 10 % toward your actual effort. It happens once, eased in, with a log line.
+  - In a stage race this happens on stage 1 only.
+- **Even teams:** a snake draft with you counted, so teams are within a few percent of each other.
+- **Reactions to you:**
+  - They chase your attacks (about 20 m clear: a chase within 20–40 s).
+  - They answer your team calls.
+  - They test you at your limit: a rival may attack after about 30 s well over your FTP, or when you fade on a climb. A cooldown stops them piling on.
   - Not chosen: rivals marking your wheel.
-- **Stage races: what carries over** (phase 3):
-  - **The same field and teams** on every stage.
-  - **Bot fatigue:** a bot that went deep (a long break, attacks, the sprint) starts the next stage a few percent weaker, scaled by its stamina.
-  - **Time gaps:** riders close on the overall standings mark each other. A break with a rider near the top of the overall is chased, and one with no threat is let go. A leader who is behind on time attacks earlier.
-  - Your own fatigue isn't modelled, since you're the real rider.
+- **Stage carry-over:**
+  - The same field and teams.
+  - Bots that went deep start the next stage a few percent weaker.
+  - Riders close on time watch each other, and a break holding a threat is chased.
+  - Your own fatigue isn't modelled.
 
-### 5. XP
-- **Stage races:**
-  - The stage XP as today, × 1.25.
-  - Tour finish: 200.
-  - Overall 1st/2nd/3rd: 600/400/250.
-  - Each jersey kept at the end: 250.
-  - Team classification win: 200.
-  - Domestique: 50 + 10 per place your leader finishes above 10th.
-- The difficulty multiplier is unchanged.
+## 6. XP
 
-### 6. Achievements: a new cross-map list
-New file `routes/global-achievements.json`, with engine criteria for lifetime totals. History counts.
-- **Lifetime milestones:**
+| | XP |
+|---|---|
+| Single race | 40 finish, +4 per rider beaten, +150/100/70 podium (as today) |
+| Each stage | race XP × 1.25 |
+| Tour finished | +200 |
+| Overall 1st / 2nd / 3rd | +600 / 400 / 250 |
+| Each jersey kept | +250 |
+| Team classification won | +200 |
+| Domestique | +50, +10 per place your leader finishes above 10th |
+
+Difficulty multiplier as today: Easy ×0.75, Hard ×1.5.
+
+## 7. Achievements: a new "General" group
+- **Lifetime:**
   - Distance: 100 / 500 / 1,000 / 5,000 / 10,000 km.
-  - Climbing: 8,848 m ("Everesting"), 25,000 m, 100,000 m.
+  - Climbing: 8,848 m (Everesting), 25,000 m, 100,000 m.
   - Rides: 10 / 50 / 100 / 250.
-- **Places:**
-  - Ride in 2 / all 4 countries (USA, France, Germany, Colombia).
-  - Every route in a region: US, Europe, Colombia.
-  - Every route.
+- **Places:** ride in 2 and in all 4 countries; every route in a region (US, Europe, Colombia); every route.
 - **Races:**
   - First race finished, first podium, first win, 10 wins, a 40-rider win.
-  - A stage win, a tour finished, a tour won.
-  - Each classification jersey won.
-  - Helped your leader to a win as a domestique.
-  - Won on Hard.
-- **Habits & training:**
-  - Riding streaks: 3 and 7 days, and 4 weeks in a row.
-  - First workout, 10 workouts, the FTP test.
-  - Kit collecting: 10 / 25 items.
-- They're shown as a "General" group at the top of the achievements fold.
+  - A stage win, a tour finished, a tour won, each classification jersey.
+  - Helped your leader win as a domestique; won on Hard.
+- **Habits & training:** riding streaks of 3 and 7 days and 4 weeks; first workout, 10 workouts, the FTP test; collected 10 and 25 kit items.
+- Past rides count.
 
-### 7. Kit
+## 8. Kit
 - **Route jerseys:**
-  - **Águila** (Pico de Águila, by its summit achievement): green and gold with an eagle-wing chevron.
-  - **Colombia:** both Colombian climbs, a tricolour band design that's different from Tricolor del 18.
+  - **Águila:** reach the top of Pico de Águila.
+  - **Colombia:** ride both Colombian climbs.
 - **Race and tour kit:**
-  - The four classification jerseys, kept when you win them at a tour's end.
-  - One item for winning each tour: a jersey per tour, e.g. *Vuelta al Valle campeón*. A custom tour won gives a generic "Tour winner" jersey.
+  - The four classification jerseys.
+  - One jersey per prebuilt tour won.
+  - A "Tour winner" jersey for a custom tour.
 - **Levels 20–50:**
-  - L20 gold frame. L25 deep-section wheels. L30 retro wool-style jersey. L35 hi-vis kit. L40 chrome frame. L45 carbon wheels. L50 "Legend" jersey.
-  - Deep-section and carbon wheels need a rim mesh variant. The others are colours or patterns.
+  - L20 gold frame, L25 deep-section wheels (a new rim mesh), L30 retro wool-style jersey.
+  - L35 hi-vis kit, L40 chrome frame, L45 carbon wheels, L50 "Legend" jersey.
 - **New slots:**
-  - **Helmet colour:** the helmet part already exists (`PART_IDS.helmet`), so this is shader only.
-  - **Socks:** a band on the lower leg above the shoe, shader only (`legR`/`legL`, masked by height).
-  - **Glasses:** the model has none, so a Blender pass on `tools/build_rider.py` adds a small glasses mesh with lens tints.
-  - Bots get random helmets, socks and glasses too.
+  - **Helmet colour** (shader only).
+  - **Socks:** a band above the shoe, shader only.
+  - **Glasses:** a Blender pass adds a glasses mesh with lens tints.
+  - Bots get random ones too.
 
-### 8. Fitness (placeholder)
-- A **Fitness — coming soon** section in the profile panel.
-- A sample chart, labelled *Sample data*: estimated FTP over 12 weeks, weekly effort, and fitness vs fatigue.
-- A line on what it will do: estimate FTP from your rides, and track your effort over time.
-- No calculations, and nothing stored.
+## 9. Fitness (placeholder)
+The home screen's Fitness card says "coming soon". It has a small sample chart, labelled as sample data, and a line on what it will do: estimate FTP from your rides and track your effort over time. Nothing is calculated or stored.
 
-### 9. Checks
-Targeted only, never the full `npm test`:
-- Race unit tests: even teams (strength within a few %), the FTP nudge (cap and timing), rivals chasing a user attack, an attack on the user at their limit, field, stage GC, bonuses, points and mountains, jerseys, resume.
-- XP tests, kit catalog tests, and achievements engine tests for the new criteria.
-- place-map, the dom-menu tests for the tab, Demo and Colombia changes, and resolution.
-- Headless checks: the Races tab, a 2-stage tour with resume, the jersey on the model and HUD, the race calls by key, and the Colombia panel.
+## 10. Checks
+Targeted tests only, never the full `npm test`:
+- Unit tests:
+  - Races: even teams, the FTP nudge, chasing an attack, an attack on you at your limit, stage GC, bonuses, points, mountains, jerseys, resume.
+  - XP, the kit catalog, and the new achievement criteria.
+- dom-menu tests for the home screen, breadcrumbs, the demo move, the hidden Free ride tab and the Colombia panel.
+- Les 21 Virages, like Pico de Águila: course QC, smooth-turns, segments, tree QC, stills, and the phone memory check.
+- Headless checks: the home screen and the three choices, a 2-stage tour with resume, a jersey on the model and HUD, race calls by key.
 
-## Version
-v0.28.0.
+## Delivery
+v0.28.0, in two PRs:
 
-## Size
-Large. Suggest two PRs on the same branch line:
-- **A:** phases 1, 2, 6, 7 (no glasses), 8, and from 4b the FTP nudge, even teams, chasing your attacks and attacks when you're on your limit — menu, Races tab, single race, achievements, kit, fitness placeholder, fairer bots.
-- **B:** phases 3–5, the rest of 4b (team calls, stage carry-over) and glasses — stage races, jerseys, team strategy and calls, tour XP.
+| PR | Contents |
+|---|---|
+| **A** | The home screen; the Races section with single races; the demo move; Colombia map; fairer bots (FTP nudge, even teams, chasing your attacks, testing you); General achievements; route, level and slot kit (no glasses); fitness placeholder |
+| **B** | Stage races and the four tours; Les 21 Virages; jerseys and classifications; team plan, role and calls; stage carry-over; tour XP and tour kit; glasses |
