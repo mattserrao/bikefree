@@ -3162,4 +3162,4 @@ Owner: "send the main rider model to Blender to continue to improve it" (Blender
 - [x] Checked headless: 2560 × 1440 → 1920 × 1080 at 100 %, the menu to 125 %, 125 % → 2400 × 1350; 1920 × 1080 → no choice above 100 %. Tests: resolution, render-core
 
 ## v0.28.0 — Races tab, stage races, team strategy; menu; achievements; kit; fitness placeholder (branch `races-test`, 14 Dec) — PLANNED
-The full plan and the owner's answers: docs/races-plan.md. Waiting for the go-ahead.
+The full plan and the owner's answers: docs/races-plan.md (rev. 3: new home screen above today's menu). Waiting for the go-ahead.
