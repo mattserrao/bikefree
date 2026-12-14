@@ -56,9 +56,33 @@ test('the Colombia map: wider than tall, with its neighbours', () => {
   assert.ok(CO_MAP.land.length > CO_MAP.focus.length * 1.5, 'more land than Colombia alone');
 });
 
-test('[menu tidy] Endless is a small link beside "+ Add a GPX route" (no bubble strip under the map), and it opens Endless', async () => {
+test('[1.0.1] one map: Côte des Brumes with the US, Europe and Colombia slices beside it; a slice opens its region, Côte des Brumes a slice then', async () => {
   doc.querySelector('.hub-mode[data-view="routes"]').click();
-  $('pmLegacy').click();
+  await page.until(() => !$('pmHomeSlices').hidden && $('pmHomeSlices').querySelectorAll('[data-go]').length === 3, 4000, 'the slices beside Côte des Brumes');
+  assert.deepEqual([...$('pmHomeSlices').querySelectorAll('[data-go]')].map((x) => x.dataset.go), ['us', 'eu', 'co']);
+  assert.equal($('pmLegacy').hidden, true, 'no "Legacy maps"');
+  assert.ok($('placeMap').classList.contains('at-home'));
+  $('pmHomeSlices').querySelector('[data-go="co"]').click();
+  await page.until(() => doc.querySelector('#pmUS .pm-slice.open[data-region="co"]'), 4000, 'Colombia open');
+  const order = [...doc.querySelectorAll('#pmUS .pm-slices > *')].map((x) => x.dataset.region || x.dataset.view || x.dataset.menu);
+  assert.deepEqual(order, ['home', 'us', 'eu', 'co'], 'Côte des Brumes the first slice');
+  doc.querySelector('#pmUS .pm-slice-home').click();
+  await page.until(() => $('placeMap').classList.contains('at-home'), 4000, 'back to Côte des Brumes');
+  assert.equal($('pmTools').hidden, false, 'Endless shown at home');
+  $('homeLink').click();
+  assert.deepEqual(page.errors.map(String), []);
+});
+
+test('[1.0.1] the big cards\' live lines, and the demo without "(holds 15 mph)"', async () => {
+  await page.until(() => $('hmRoutesLive').textContent && $('hmRacesLive').textContent, 4000, 'the live lines');
+  assert.match($('hmRoutesLive').textContent, /^(Featured|Last ride) · /);
+  assert.match($('hmRacesLive').textContent, /^(New|Under way) · /);
+  assert.equal(doc.querySelectorAll('.hub-mode[data-view="routes"] .hm-pics img').length, 4);
+  assert.doesNotMatch($('demoLabel').textContent, /mph/);
+});
+
+test('[menu tidy] Endless is a small link (no bubble strip under the map), top left of the map, and it opens Endless', async () => {
+  doc.querySelector('.hub-mode[data-view="routes"]').click();
   await page.until(() => $('pmTools').querySelector('[data-place="endless"]'), 4000, 'the Endless link');
   assert.equal(doc.querySelector('.pm-bubbles'), null);
   const b = $('pmTools').querySelector('[data-place="endless"]');

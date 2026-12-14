@@ -88,7 +88,7 @@ function demoData() {
   return { powerW: Math.round(Math.min(1500, power)), cadenceRpm: cadence, speedKph: speedFromCadence(cadence, 2.4) * 3.6, heartRate: Math.round(demoHr) };
 }
 // ([home, 14 Dec] the demo is under the devices on the home screen)
-const demoText = (on) => (on ? `Demo on · the rider holds ${DEMO_MPH} mph · tap to stop` : `No trainer? Ride the demo (holds ${DEMO_MPH} mph)`);
+const demoText = (on) => (on ? 'Demo on · tap to stop' : 'No trainer? Ride the demo');   // ([1.0.1] owner: no "(holds 15 mph)")
 function setDemo(on) {
   if (on === !!trainer.demo) return;
   if (on) {
