@@ -501,8 +501,8 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | textures/ktx2/asphalt-patched-nra.ktx2 | 313 | — |
 | textures/ktx2/asphalt-worn-albedo.ktx2 | 307 | js/world/toolbox/materials/pbr-sets.js |
 | textures/ktx2/asphalt-worn-nra.ktx2 | 317 | js/world/toolbox/materials/pbr-sets.js |
-| textures/ktx2/cobble-albedo.ktx2 | 138 | js/app/ride-screen.js, js/app/settings-ui.js, js/settings.js, js/world/graph-world.js, js/world/toolbox/materials/graph-road.js, js/world/toolbox/materials/lv-trim.js |
-| textures/ktx2/cobble-nra.ktx2 | 109 | js/app/ride-screen.js, js/app/settings-ui.js, js/settings.js, js/world/graph-world.js, js/world/toolbox/materials/graph-road.js, js/world/toolbox/materials/lv-trim.js |
+| textures/ktx2/cobble-albedo.ktx2 | 138 | js/app/ride-screen.js, js/app/settings-ui.js, js/race/tours.js, js/settings.js, js/world/graph-world.js, js/world/toolbox/materials/graph-road.js |
+| textures/ktx2/cobble-nra.ktx2 | 109 | js/app/ride-screen.js, js/app/settings-ui.js, js/race/tours.js, js/settings.js, js/world/graph-world.js, js/world/toolbox/materials/graph-road.js |
 | textures/ktx2/concrete-albedo.ktx2 | 265 | cny, js/world/graph-bridges.js, js/world/graph-world.js, js/world/graph/tile-builder.js, js/world/toolbox/city/city.js, js/world/toolbox/city/heroes.js |
 | textures/ktx2/concrete-nra.ktx2 | 185 | cny, js/world/graph-bridges.js, js/world/graph-world.js, js/world/graph/tile-builder.js, js/world/toolbox/city/city.js, js/world/toolbox/city/heroes.js |
 | textures/ktx2/dirt-path-albedo.ktx2 | 216 | — |

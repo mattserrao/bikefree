@@ -46,3 +46,18 @@ test('races: a win on Hard in a field of 40, and a domestique\'s help', () => {
   for (const id of ['race-finish', 'race-podium', 'race-win', 'race-win-40', 'race-win-hard', 'domestique']) assert.equal(s[`general-${id}`].done, true, id);
   assert.equal(s['general-race-wins-10'].have, 1);
 });
+
+test('[brumes tours] each Côte des Brumes tour\'s own finish and win, all five won, a jersey to the end of the grand tour', () => {
+  const ids = ['tour-kerbrume', 'tour-pic', 'tour-braise', 'tour-dunes', 'grand-tour-brumes'];
+  let s = by(generalStatus(doc, { tours: [{ id: 'tour-pic', finished: true, won: false, jerseys: ['montana'] }] }));
+  assert.equal(s['general-tour-pic-finish'].done, true);
+  assert.equal(s['general-tour-pic-win'].done, false);
+  assert.equal(s['general-tour-kerbrume-finish'].done, false, 'another tour\'s');
+  assert.equal(s['general-grand-jersey'].done, false, 'not the grand tour');
+  s = by(generalStatus(doc, { tours: [...ids.slice(0, 4).map((id) => ({ id, finished: true, won: true, jerseys: [] })), { id: 'grand-tour-brumes', finished: true, won: false, jerseys: ['puntos'] }] }));
+  assert.equal(s['general-brumes-all'].done, false, 'four of five');
+  assert.equal(s['general-brumes-all'].have, 4);
+  assert.equal(s['general-grand-jersey'].done, true);
+  s = by(generalStatus(doc, { tours: ids.map((id) => ({ id, finished: true, won: true, jerseys: [] })) }));
+  assert.equal(s['general-brumes-all'].done, true);
+});

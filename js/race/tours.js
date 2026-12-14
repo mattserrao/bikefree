@@ -2,14 +2,33 @@
 // SKAN"; the Alpine tour's second stage a summit finish — "Make short summit finish route" — and other CNY / SKAN routes).
 // Each stage: a route item (js/app/routes-menu.js ids) and, optionally, where on it the stage starts (ridden forward to its
 // end). Les 21 Virages is the Alpe's own route from Le Bourg-d'Oisans: the same scene, polished as the Tour stage was.
+// [brumes tours, 14 Dec 2026] (owner: "more tours from Côte des Brumes. Several smaller ones for a few of the biomes, and one
+// grand, long and challenging one") four short tours, one per biome, and the Grand Tour des Brumes through every biome, all on
+// the map's own routes (js/app/routes-menu.js: builtin-graph-<preset id>). Each tour card shows one of its stages' pictures
+// (`image`); the Tours tab groups them by `region`.
+const LV = (preset, name, sub) => ({ item: `builtin-graph-${preset}`, name, ...(sub ? { sub } : {}) });
+const LV_IMG = (preset) => `routes/places/longvalley/${preset}.webp`;
+export const REGIONS = ['Côte des Brumes', 'Colombia', 'France', 'United States'];
 export const TOURS = [
-  { id: 'vuelta-al-valle', name: 'Vuelta al Valle', where: 'Colombia', field: { size: 20, mode: 'teams' },
+  { id: 'tour-kerbrume', name: 'Tour de Kerbrume', where: 'Côte des Brumes · the cobbles', region: 'Côte des Brumes', image: LV_IMG('lv-kerbrume-classic'), field: { size: 25, mode: 'teams' },
+    stages: [LV('lv-kerbrume-circuit', 'Circuit de Kerbrume', 'A cobbled prologue, short and fast'), LV('lv-kerbrume-sprint', 'Sprint de Kerbrume'), LV('lv-kerbrume-classic', 'Classique de Kerbrume', 'The cobbled classic')] },
+  { id: 'tour-pic', name: 'Tour du Pic', where: 'Côte des Brumes · the mountain', region: 'Côte des Brumes', image: LV_IMG('lv-pic'), field: { size: 20, mode: 'teams' },
+    stages: [LV('lv-pic-haute', 'Haute Route'), LV('lv-pic', 'Ascension du Pic', 'A summit finish in the snow')] },
+  { id: 'tour-braise', name: "Tour de l'Île de Braise", where: 'Côte des Brumes · the volcano island', region: 'Côte des Brumes', image: LV_IMG('lv-tour-braise'), field: { size: 20, mode: 'teams' },
+    stages: [LV('lv-boucle-braise', 'Boucle de Braise', 'A prologue lap of the island'), LV('lv-tour-braise', 'Tour de Braise'), LV('lv-montee-cratere', 'Montée du Cratère', 'Up to the crater')] },
+  { id: 'tour-dunes', name: 'Tour des Dunes', where: 'Côte des Brumes · the desert', region: 'Côte des Brumes', image: LV_IMG('lv-traversee-dunes'), field: { size: 20, mode: 'teams' },
+    stages: [LV('lv-circuit-oasis', "Circuit de l'Oasis", 'A prologue round the oasis'), LV('lv-traversee-dunes', 'Traversée des Dunes'), LV('lv-montee-oasis', "Montée de l'Oasis", 'A hilltop finish by the ruins')] },
+  { id: 'grand-tour-brumes', name: 'Grand Tour des Brumes', where: 'Côte des Brumes · every biome', region: 'Côte des Brumes', image: LV_IMG('lv-loop'), grand: true, field: { size: 30, mode: 'teams' },
+    stages: [LV('lv-headland', 'Tours du Cap', 'Prologue on the headland'), LV('lv-traversee-dunes', 'Traversée des Dunes'), LV('lv-kerbrume-classic', 'Classique de Kerbrume', 'The cobbles'),
+      LV('lv-valley', 'Boucle de la Vallée'), LV('lv-montee-cratere', 'Montée du Cratère', 'A short volcano summit finish'), LV('lv-wall-sky', 'Le Mur et le Ciel'),
+      LV('lv-loop', 'Tour des Brumes', 'The queen stage'), LV('lv-pic', 'Ascension du Pic', 'The summit finale')] },
+  { id: 'vuelta-al-valle', name: 'Vuelta al Valle', where: 'Colombia', region: 'Colombia', image: 'routes/places/picodeaguila.webp', field: { size: 20, mode: 'teams' },
     stages: [{ item: 'builtin-park-km18', name: 'KM18' }, { item: 'builtin-park-picodeaguila', name: 'Pico de Águila' }] },
-  { id: 'alpine', name: 'Alpine tour', where: 'France', field: { size: 30, mode: 'teams' },
+  { id: 'alpine', name: 'Alpine tour', where: 'France', region: 'France', image: 'routes/places/alpedhuez.webp', field: { size: 30, mode: 'teams' },
     stages: [{ item: 'builtin-park-alpedhuez', name: "Gap → Alpe d'Huez" }, { item: 'builtin-park-alpedhuez', name: 'Les 21 Virages', startM: 111020, km: 15.9, climbM: 1120, sub: "Le Bourg-d'Oisans → Alpe d'Huez, a summit finish" }] },
-  { id: 'west-coast', name: 'West Coast tour', where: 'California · Montana', field: { size: 25, mode: 'teams' },
+  { id: 'west-coast', name: 'West Coast tour', where: 'California · Montana', region: 'United States', image: 'routes/places/bigsur.webp', field: { size: 25, mode: 'teams' },
     stages: [{ item: 'builtin-park-bigsur', name: 'Big Sur' }, { item: 'builtin-park-hetchhetchy', name: 'Hetch Hetchy' }, { item: 'builtin-park-goingtothesun', name: 'Going-to-the-Sun Road' }] },
-  { id: 'upstate-ny', name: 'Upstate NY tour', where: 'Central New York', field: { size: 20, mode: 'ffa' },
+  { id: 'upstate-ny', name: 'Upstate NY tour', where: 'Central New York', region: 'United States', image: 'routes/places/skan.webp', field: { size: 20, mode: 'ffa' },
     stages: [{ item: 'builtin-graph-cny-canal-tt', name: 'Canal Time Trial', sub: 'A flat prologue on the towpath' }, { item: 'builtin-graph-cny-three-climbs', name: 'Three Little Climbs' },
       { item: 'builtin-graph-skan-bishop-hill', name: 'Bishop Hill Climb', sub: 'Skaneateles · a hilltop finish' }] },
 ];

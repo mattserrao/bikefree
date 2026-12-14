@@ -12,13 +12,13 @@ const { profiles } = page.bike;
 after(() => page.restore());
 const { dataStore } = await import('../js/data/index.js');
 
-test('the Races section opens on the tours: the four prebuilt ones and the standings slot', async () => {
+test('the Races section opens on the tours: the prebuilt ones and the standings slot', async () => {
   $('homeLink').click();
   doc.querySelector('.hub-mode[data-view="races"]').click();
   assert.equal(doc.querySelector('[data-rtab="tours"]').getAttribute('aria-selected'), 'true');
-  await page.until(() => $('rvTours').querySelectorAll('.tour').length >= 4, 4000, 'the tours');
+  await page.until(() => $('rvTours').querySelectorAll('.tour').length >= 9, 4000, 'the tours');
   const names = [...$('rvTours').querySelectorAll('.tour h3')].map((h) => h.textContent);
-  assert.deepEqual(names.slice(0, 4), ['Vuelta al Valle', 'Alpine tour', 'West Coast tour', 'Upstate NY tour']);
+  assert.deepEqual(names.slice(5, 9), ['Vuelta al Valle', 'Alpine tour', 'West Coast tour', 'Upstate NY tour'], '([brumes tours] after the five Côte des Brumes tours)');
   const alpine = $('rvTours').querySelector('[data-tour="alpine"]');
   assert.match(alpine.textContent, /Les 21 Virages/);
   assert.match(alpine.textContent, /Le Bourg-d'Oisans/);
@@ -65,5 +65,46 @@ test('a tour of your own: created, its one stage raced, scored, and its XP saved
   assert.ok(tour?.tour, 'the tour\'s end saved on its award');
   assert.equal(tour.tour.custom, true);
   assert.equal($('hubCont').hidden, true, 'no continue bar');
+  assert.deepEqual(page.errors.map(String), []);
+});
+
+test('[brumes tours] the Tours tab: grouped by region, Côte des Brumes first, each card with a stage\'s picture; the grand tour\'s 8 stages', async () => {
+  $('homeLink').click();
+  doc.querySelector('.hub-mode[data-view="races"]').click();
+  doc.querySelector('[data-rtab="tours"]').click();
+  await page.until(() => $('rvTours').querySelectorAll('.tour').length >= 9, 4000, 'the tours');
+  const groups = [...$('rvTours').querySelectorAll('.tour-group')].map((h) => h.textContent);
+  assert.deepEqual(groups.slice(0, 4), ['Côte des Brumes', 'Colombia', 'France', 'United States']);
+  for (const card of $('rvTours').querySelectorAll('.tour')) assert.ok(card.querySelector('img.tour-img')?.getAttribute('src'), `${card.dataset.tour}: a picture`);
+  const grand = $('rvTours').querySelector('[data-tour="grand-tour-brumes"]');
+  assert.equal(grand.querySelectorAll('.tour-st li').length, 8);
+  assert.match(grand.textContent, /Grand Tour des Brumes champion jersey/);
+  assert.match(grand.textContent, /finisher’s socks/);
+  assert.match($('rvTours').querySelector('[data-tour="tour-kerbrume"] img').getAttribute('src'), /longvalley\/lv-kerbrume-classic\.webp$/);
+  // (each Côte des Brumes stage one of the map's own routes: this page boots with no cities, so from the presets file)
+  const { TOURS } = await import('../js/race/tours.js');
+  const { readFileSync } = await import('node:fs');
+  const lv = new Set(JSON.parse(readFileSync(new URL('../routes/cities/longvalley-presets.json', import.meta.url), 'utf8')).map((p) => `builtin-graph-${p.id}`));
+  for (const t of TOURS.filter((x) => x.region === 'Côte des Brumes')) for (const st of t.stages) assert.ok(lv.has(st.item), `${t.name}: ${st.name} (${st.item}) is a route`);
+  assert.deepEqual(page.errors.map(String), []);
+});
+
+test('[brumes tours] a tour under way, saved by the last version (v0.28.1\'s shape), still loads after the update: its continue bar and next stage', async () => {
+  const { newTour } = await import('../js/race/stage-race.js');
+  const { TOUR_BY_ID } = await import('../js/race/tours.js');
+  const { activeTour } = await import('../js/app/tours-ui.js');
+  // (v0.28.1 wrote this: the tour's own copy of its stages, its setup and standings — no region, image or grand fields)
+  const old = newTour({ id: 'vuelta-al-valle', name: 'Vuelta al Valle', stages: [{ item: 'builtin-park-km18', name: 'KM18' }, { item: 'builtin-park-picodeaguila', name: 'Pico de Águila' }] },
+    { size: 20, mode: 'teams', difficulty: 'medium', plan: 'protect', role: 'leader', ftp: 200, seed: 99 });
+  Object.assign(old, { stage: 1, gc: { you: 3000, b1: 3010 }, names: { b1: 'A' }, results: [{ stage: 0, winner: 'you', userPlace: 1, field: 20 }], fatigue: { b1: 0.97 } });
+  page.window.localStorage.setItem(`bikefree.tours.v1.${profiles.active?.id || 'local'}`, JSON.stringify({ active: old, mine: [], history: [] }));
+  $('homeLink').click();
+  await page.until(() => !$('hubCont').hidden, 2000, 'the continue bar');
+  assert.match($('hubCont').textContent, /Continue Vuelta al Valle · Stage 2 of 2/);
+  assert.equal(activeTour().stages[1].item, 'builtin-park-picodeaguila');
+  assert.ok(TOUR_BY_ID['vuelta-al-valle'], 'its tour still known (its kit and XP)');
+  const { raceRoutes } = await import('../js/app/races-view.js');
+  assert.ok(raceRoutes().some((r) => r.id === activeTour().stages[1].item), 'its next stage\'s route still there');
+  page.window.localStorage.removeItem(`bikefree.tours.v1.${profiles.active?.id || 'local'}`);
   assert.deepEqual(page.errors.map(String), []);
 });

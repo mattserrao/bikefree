@@ -3,7 +3,7 @@
 // XP and tour kit.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { courseCheckpoints, catOf, newTour, scoreStage, standings, jerseys, gcGaps, BONUS, KOM } from '../js/race/stage-race.js';
+import { courseCheckpoints, catOf, newTour, scoreStage, standings, jerseys, gcGaps, BONUS, KOM, FATIGUE_FLOOR } from '../js/race/stage-race.js';
 import { TOURS } from '../js/race/tours.js';
 import { makeField } from '../js/race/field.js';
 import { Race } from '../js/race/race.js';
@@ -28,7 +28,7 @@ test('checkpoints: a climb found, categorised, a summit finish doubled; a sprint
 });
 
 test('scoring: bonuses off the overall, points, mountains, the best team, the jerseys and the gaps', () => {
-  const t = newTour(TOURS[0], { size: 6, mode: 'teams', difficulty: 'medium', seed: 7 });
+  const t = newTour(TOURS.find((x) => x.id === 'vuelta-al-valle'), { size: 6, mode: 'teams', difficulty: 'medium', seed: 7 });
   const rows = [
     { id: 'b1', name: 'A', team: 1, finishT: 1000 }, { id: 'you', name: 'You', team: 0, isUser: true, finishT: 999 },
     { id: 'b2', name: 'B', team: 1, finishT: 1010 }, { id: 'b3', name: 'C', team: 0, finishT: 1100 }, { id: 'b4', name: 'D', team: 1, finishT: 1200 }, { id: 'b5', name: 'E', team: 0, finishT: 1300 },
@@ -112,9 +112,35 @@ test('tour XP and kit: the stage × 1.25, the tour\'s end, a jersey kept unlocks
   assert.ok(dom.items.some((i) => i.kind === 'domestique' && i.xp === XP.race.domestique.base + 9 * XP.race.domestique.perPlace));
 });
 
-test('the prebuilt tours: four, 1–4 stages each; Les 21 Virages starts at Le Bourg-d\'Oisans on the Alpe\'s own route', () => {
-  assert.deepEqual(TOURS.map((t) => t.id), ['vuelta-al-valle', 'alpine', 'west-coast', 'upstate-ny']);
-  assert.ok(TOURS.every((t) => t.stages.length >= 1 && t.stages.length <= 4));
-  const alpe = TOURS[1].stages[1];
+test('the prebuilt tours: the four, then the Côte des Brumes ones ([brumes tours]); Les 21 Virages starts at Le Bourg-d\'Oisans', () => {
+  assert.deepEqual(TOURS.map((t) => t.id), ['tour-kerbrume', 'tour-pic', 'tour-braise', 'tour-dunes', 'grand-tour-brumes', 'vuelta-al-valle', 'alpine', 'west-coast', 'upstate-ny']);
+  assert.ok(TOURS.filter((t) => !t.grand).every((t) => t.stages.length >= 1 && t.stages.length <= 4));
+  const grand = TOURS.find((t) => t.grand);
+  assert.equal(grand.stages.length, 8, 'the grand tour: 8 stages (the builder\'s 4-stage limit is for your own)');
+  assert.ok(TOURS.every((t) => t.region && t.image), 'each in a region, with a picture');
+  const alpe = TOURS.find((t) => t.id === 'alpine').stages[1];
   assert.equal(alpe.item, 'builtin-park-alpedhuez'); assert.equal(alpe.startM, 111020);
+});
+
+test('[brumes tours] bot fatigue is capped over a long tour: half of it slept off each stage, never below the floor', () => {
+  const t = newTour(TOURS.find((x) => x.grand), { size: 6, mode: 'teams', difficulty: 'medium', seed: 3 });
+  const rows = [{ id: 'you', name: 'You', team: 0, isUser: true, finishT: 1000 }, { id: 'b1', name: 'A', team: 1, finishT: 1001 }];
+  for (let i = 0; i < 8; i++) scoreStage(t, { rows, checkpoints: [], fatigue: { b1: 0.95 } });
+  assert.ok(t.fatigue.b1 >= FATIGUE_FLOOR, `${t.fatigue.b1}`);
+  assert.ok(t.fatigue.b1 > 0.9, 'not 0.95^8 (0.66)');
+  assert.equal(t.done, true);
+});
+
+test('[brumes tours] the grand tour: its finish XP doubled, its jersey, the finisher\'s socks; the pearl frame needs all five won', () => {
+  const fin = (id, name, gcPlace, grand = false) => rideAward({ tour: { id, name, gcPlace, jerseys: [], ...(grand ? { grand: true } : {}) } });
+  const g = fin('grand-tour-brumes', 'Grand Tour des Brumes', 5, true), plain = fin('tour-pic', 'Tour du Pic', 5);
+  assert.equal(g.xp - plain.xp, XP.tour.finish, 'the grand tour\'s finish: twice the usual');
+  let u = unlockedKit(kitFacts({ awards: [g] }));
+  assert.ok(u.has('socks-brumes') && !u.has('jersey-tour-grand') && !u.has('frame-brumes'));
+  const wins = ['tour-kerbrume', 'tour-pic', 'tour-braise', 'tour-dunes'].map((id) => fin(id, id, 1));
+  u = unlockedKit(kitFacts({ awards: [...wins] }));
+  assert.ok(['jersey-tour-kerbrume', 'jersey-tour-pic', 'jersey-tour-braise', 'jersey-tour-dunes'].every((k) => u.has(k)));
+  assert.ok(!u.has('frame-brumes'), 'not without the grand tour');
+  u = unlockedKit(kitFacts({ awards: [...wins, fin('grand-tour-brumes', 'Grand Tour des Brumes', 1, true)] }));
+  assert.ok(u.has('jersey-tour-grand') && u.has('frame-brumes'));
 });

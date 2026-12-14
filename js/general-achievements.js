@@ -52,8 +52,12 @@ export function generalStatus(doc, f) {
         break;
       }
       case 'tour':
-        have = c.kind === 'stage' ? tours.reduce((t, x) => t + (x.stageWins || 0), 0) : c.kind === 'finish' ? tours.filter((x) => x.finished).length
-          : c.kind === 'win' ? tours.filter((x) => x.won).length : tours.filter((x) => (x.jerseys || []).includes(c.jersey)).length;
+        // ([brumes tours, 14 Dec] `tour`: one tour's own; kind 'winAll': each of `tours` won; a jersey held at that tour's end)
+        { const of = c.tour ? tours.filter((x) => x.id === c.tour) : tours;
+          if (c.kind === 'winAll') { need = c.tours.length; have = c.tours.filter((id) => tours.some((x) => x.id === id && x.won)).length; break; }
+          have = c.kind === 'stage' ? of.reduce((t, x) => t + (x.stageWins || 0), 0) : c.kind === 'finish' ? of.filter((x) => x.finished).length
+            : c.kind === 'win' ? of.filter((x) => x.won).length : c.kind === 'anyJersey' ? of.filter((x) => (x.jerseys || []).some((j) => j !== 'equipo')).length
+            : of.filter((x) => (x.jerseys || []).includes(c.jersey)).length; }
         break;
       case 'streak': need = c.count; have = longestStreak(rides.map((r) => r.startedAt), c.unit); break;
       case 'workouts': need = c.count; have = rides.filter((r) => r.mode === 'workout').length; break;

@@ -1216,3 +1216,8 @@ canvas.pm-trace { width: 100%; aspect-ratio: 16 / 10; display: block; border-rad
 .pv-wkchart { height: 70px; }
 .pacer-opt.off-wk { opacity: .45; pointer-events: none; }
 .pacer-opt.off-wk .pacer-label::after { content: ' · off during a workout'; font-weight: 400; color: var(--muted); }
+/* [brumes tours, 14 Dec] the Tours tab: grouped by region, each card with a stage's picture */
+.tour-group { margin: 14px 0 6px; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.tour-img { display: block; width: calc(100% + 32px); margin: -16px -16px 2px; aspect-ratio: 16 / 7; object-fit: cover; border-radius: 14px 14px 0 0; background: var(--inset); }
+.tour-grand { border-color: var(--accent-line); }
+.tour-kick { display: block; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; font-weight: 700; color: var(--accent-ink); }

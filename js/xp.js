@@ -114,11 +114,11 @@ export function rideAward(f = {}, T = XP) {
   }
   if (f.tour) {
     const t = f.tour, before = items.length;
-    add('tour', `${t.name} · finished`, T.tour.finish);
+    add('tour', `${t.name} · finished`, T.tour.finish * (t.grand ? 2 : 1));   // ([brumes tours] the grand tour's finish: doubled)
     if (t.gcPlace >= 1 && t.gcPlace <= 3) add('tour', `${t.name} · ${ordinal(t.gcPlace)} overall`, T.tour.gc[t.gcPlace - 1]);
     for (const j of t.jerseys || []) add('tour', `${t.name} · the ${j.name} jersey`, T.tour.jersey);
     if (t.teamWin) add('tour', `${t.name} · best team`, T.tour.team);
-    if (items.length > before) items[before].tour = { id: t.id, gcPlace: t.gcPlace, jerseys: (t.jerseys || []).map((j) => j.id), teamWin: !!t.teamWin, custom: !!t.custom, stageWins: t.stageWins || 0 };
+    if (items.length > before) items[before].tour = { id: t.id, gcPlace: t.gcPlace, jerseys: (t.jerseys || []).map((j) => j.id), teamWin: !!t.teamWin, custom: !!t.custom, stageWins: t.stageWins || 0, ...(t.grand ? { grand: true } : {}) };
   }
   return { xp: items.reduce((t, i) => t + i.xp, 0), items };
 }

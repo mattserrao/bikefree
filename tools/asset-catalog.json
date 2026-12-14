@@ -6597,6 +6597,7 @@
    "users": [
     "js/app/ride-screen.js",
     "js/app/settings-ui.js",
+    "js/race/tours.js",
     "js/settings.js",
     "js/world/graph-world.js",
     "js/world/toolbox/materials/graph-road.js",
@@ -6614,6 +6615,7 @@
    "users": [
     "js/app/ride-screen.js",
     "js/app/settings-ui.js",
+    "js/race/tours.js",
     "js/settings.js",
     "js/world/graph-world.js",
     "js/world/toolbox/materials/graph-road.js",
