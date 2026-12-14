@@ -29,17 +29,18 @@ function deviceStatus() {
   $('devChipText').textContent = trainer.demo ? 'Demo trainer' : trainer.connected ? `${trainer.device?.name || 'Trainer'}${others.length ? ` · ${others.join(' · ')}` : ''}`
     : trainer.reconnecting ? 'Reconnecting…' : 'Pair trainer';
   $('devChipDot').className = `dc-dot ${trainer.demo ? 'demo' : trainer.connected ? 'on' : trainer.reconnecting ? 'wait' : ''}`;
+  $('devChip').classList.toggle('demo-on', !!trainer.demo);   // ([home, 14 Dec] the chip shows off the home screen while the demo's on)
   renderStart();
+  document.dispatchEvent(new (document.defaultView?.CustomEvent || CustomEvent)('bf:devices'));   // ([home, 14 Dec] the Races view's Start button)
 }
-/** [menu-simple 3] open or fold the pairing row under the header. */
-function showDevices(open = $('devicesSec').hidden) {
-  $('devicesSec').hidden = !open;
-  $('devChip').setAttribute('aria-expanded', String(open));
-  if (open) $('devicesSec').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+/** [home, 14 Dec] the pairing card lives on the home screen (always open): the chip and "Pair your trainer" bring it into view
+ *  (js/app/home.js switches to the home screen first). */
+function showDevices() {
+  requestAnimationFrame(() => $('devicesSec').scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
 }
 $('devChip').addEventListener('click', () => showDevices());
 // (the Start button's note: "Pair your trainer" opens the row)
-document.addEventListener('click', (e) => { if (e.target.closest('#pairFromMenu')) showDevices(true); });
+document.addEventListener('click', (e) => { if (e.target.closest('#pairFromMenu')) { $('homeLink').click(); showDevices(); } });
 for (const d of [trainer, ride, hrStrap]) d.addEventListener('status', deviceStatus);
 
 async function toggleDevice(dev, connectFn, name) {
@@ -68,7 +69,7 @@ function setDemoSpeed(mph) {
   for (const r of document.querySelectorAll('.demo-range')) r.value = DEMO_MPH;
   $('hDemoLabel').textContent = `Demo · ${DEMO_MPH} mph`;
   $('demoNoteMph').textContent = `${DEMO_MPH} mph`;
-  if (trainer.demo) $('demoLabel').textContent = `Demo on · ${DEMO_MPH} mph`;
+  if (trainer.demo) $('demoLabel').textContent = demoText(true);
 }
 for (const r of document.querySelectorAll('.demo-range')) {
   r.addEventListener('input', () => setDemoSpeed(Number(r.value)));
@@ -86,6 +87,8 @@ function demoData() {
   demoHr += (Math.min(185, 72 + power * 0.32) - demoHr) * 0.02;
   return { powerW: Math.round(Math.min(1500, power)), cadenceRpm: cadence, speedKph: speedFromCadence(cadence, 2.4) * 3.6, heartRate: Math.round(demoHr) };
 }
+// ([home, 14 Dec] the demo is under the devices on the home screen)
+const demoText = (on) => (on ? `Demo on · the rider holds ${DEMO_MPH} mph · tap to stop` : `No trainer? Ride the demo (holds ${DEMO_MPH} mph)`);
 function setDemo(on) {
   if (on === !!trainer.demo) return;
   if (on) {
@@ -98,7 +101,7 @@ function setDemo(on) {
     if (session.running) session.pause();
   }
   $('demoBtn').classList.toggle('on', on);
-  $('demoLabel').textContent = on ? `Demo on · ${DEMO_MPH} mph` : 'Demo';
+  $('demoLabel').textContent = demoText(on);
   $('demoNote').hidden = !on;
   $('hDemo').hidden = !on;
   session.settingsChanged();

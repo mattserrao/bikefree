@@ -60,15 +60,24 @@ test('XP: the summary shows the ride\'s XP; a discarded ride earns nothing, a sa
   assert.deepEqual(page.errors.map(String), []);
 });
 
-test('a race: set up in Ride options, the field in the world, the place on the HUD, the draft in the session, the placings in the summary', async () => {
-  // Ride options › Race: on, 12 riders, Teams, Hard
-  $('raceSeg').querySelector('[data-race="1"]').click();
-  assert.equal($('raceCtl').hidden, false);
-  $('raceSize').value = '12'; $('raceSize').dispatchEvent(new page.window.Event('change'));
-  $('raceModeSeg').querySelector('[data-mode="teams"]').click();
-  $('raceDiffSeg').querySelector('[data-diff="hard"]').click();
-  assert.match($('rideOptsSum').textContent, /race 12 · teams · hard/);
-  await startBigSur();
+test('a race: set up in the Races section, the field in the world, the place on the HUD, the draft in the session, the placings in the summary', async () => {
+  // [home, 14 Dec] Home › Races › Single race: Big Sur, 12 riders, Teams, Hard (no longer in Ride options)
+  assert.equal($('raceSeg'), null, 'no race in Ride options');
+  if ($('startBtn').disabled) { $('trainerBtn').click(); await page.until(() => !$('startBtn').disabled, 4000, 'the trainer'); }
+  $('homeLink').click();
+  page.window.document.querySelector('.hub-mode[data-view="races"]').click();
+  assert.equal($('setup').dataset.view, 'races');
+  assert.equal($('crumbName').textContent, 'Races');
+  await page.until(() => $('rvRoutes').querySelector('[data-id="builtin-park-bigsur"]'), 4000, 'the routes');
+  $('rvRoutes').querySelector('[data-id="builtin-park-bigsur"]').click();
+  const field = $('rvField');
+  field.querySelector('[data-set="mode"] [data-v="teams"]').click();
+  field.querySelector('[data-set="difficulty"] [data-v="hard"]').click();
+  const size = field.querySelector('#rvSize'); size.value = '12'; size.dispatchEvent(new page.window.Event('change', { bubbles: true }));
+  assert.match(field.textContent, /Riders: 12/);
+  assert.match(field.querySelector('#rvStart').textContent, /Start race: Big Sur/);
+  field.querySelector('#rvStart').click();
+  await page.until(() => page.bike.race && $('loadScreen').hidden, 8000, 'the race loaded');
   const race = page.bike.race;
   assert.ok(race, 'a race');
   assert.equal(race.riders.length, 12);
@@ -112,6 +121,9 @@ test('a race: set up in Ride options, the field in the world, the place on the H
   await page.until(() => !$('setup').hidden, 4000, 'back on the menu');
   assert.equal(page.bike.race, null, 'the race is over');
   assert.equal(session.draft, 0);
-  $('raceSeg').querySelector('[data-race="0"]').click();
+  // (the Routes menu's Start rides alone: no race armed)
+  const { raceSetup } = await import('../js/app/race-ui.js');
+  $('startBtn').dispatchEvent(new page.window.Event('click', { bubbles: true, cancelable: true }));
+  assert.equal(raceSetup().on, false);
   assert.deepEqual(page.errors.map(String), []);
 });

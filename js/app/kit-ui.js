@@ -50,6 +50,7 @@ export async function refreshKit() {
 // ---------- a swatch: the item drawn in CSS ----------
 export function swatchCss(it) {
   if (!it) return '#333';
+  if (it.slot === 'helmet' || it.slot === 'socks') return it.color || 'linear-gradient(135deg, #ff7a1a 0 50%, #1f2a44 50%)';   // ([home, 14 Dec] "Kit colours" / no socks)
   if (it.slot === 'shorts' || it.slot === 'wheels' || it.slot === 'skin') return it.color;
   if (it.slot === 'frame') return `linear-gradient(135deg, ${it.a} 0 62%, ${it.b} 62% 74%, ${it.a} 74%)`;
   const a = it.a, p = it.p || it.b, q = it.q || it.b;
@@ -68,7 +69,10 @@ export function swatchCss(it) {
 
 const earnedCount = () => EARNABLE.filter((i) => unlocked.has(i.id)).length;
 
+/** [home, 14 Dec] what the rider wears and how much is earned (the home screen's kit card). */
+export const kitNow = () => ({ jersey: KIT_BY_ID[choice.jersey], earned: earnedCount(), total: EARNABLE.length });
 function renderProfileKit() {
+  document.dispatchEvent(new (document.defaultView?.CustomEvent || CustomEvent)('bf:home'));   // ([home, 14 Dec] the home screen's kit card)
   const sw = $('pdKitSw'), sum = $('pdKitSum');
   if (sw) sw.style.background = swatchCss(KIT_BY_ID[choice.jersey]);
   if (sum) sum.textContent = `${KIT_BY_ID[choice.jersey]?.name} · ${earnedCount()} of ${EARNABLE.length} earned`;

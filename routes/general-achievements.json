@@ -1,0 +1,463 @@
+{
+ "format": "bikefree-achievements-1",
+ "map": "general",
+ "name": "General",
+ "note": "[home, 14 Dec 2026] (owner: lifetime milestones, places, races, habits and training) Cross-map achievements, worked out from the rider's saved rides, XP awards, tours and kit (js/general-achievements.js); past rides count.",
+ "regions": {
+  "US": [
+   "bigsur",
+   "goingtothesun",
+   "hetchhetchy",
+   "pgh",
+   "cny",
+   "skan",
+   "nyc",
+   "outwest"
+  ],
+  "EU": [
+   "alpedhuez",
+   "osnabrueck"
+  ],
+  "CO": [
+   "km18",
+   "picodeaguila"
+  ]
+ },
+ "countries": {
+  "bigsur": "US",
+  "goingtothesun": "US",
+  "hetchhetchy": "US",
+  "pgh": "US",
+  "cny": "US",
+  "skan": "US",
+  "nyc": "US",
+  "outwest": "US",
+  "alpedhuez": "FR",
+  "osnabrueck": "DE",
+  "km18": "CO",
+  "picodeaguila": "CO"
+ },
+ "achievements": [
+  {
+   "id": "general-km-100",
+   "name": "100 km",
+   "description": "Ride 100 km in all",
+   "group": "Lifetime",
+   "criteria": {
+    "type": "lifetime",
+    "metric": "km",
+    "value": 100
+   }
+  },
+  {
+   "id": "general-km-500",
+   "name": "500 km",
+   "description": "Ride 500 km in all",
+   "group": "Lifetime",
+   "criteria": {
+    "type": "lifetime",
+    "metric": "km",
+    "value": 500
+   }
+  },
+  {
+   "id": "general-km-1000",
+   "name": "1,000 km",
+   "description": "Ride 1,000 km in all",
+   "group": "Lifetime",
+   "criteria": {
+    "type": "lifetime",
+    "metric": "km",
+    "value": 1000
+   }
+  },
+  {
+   "id": "general-km-5000",
+   "name": "5,000 km",
+   "description": "Ride 5,000 km in all",
+   "group": "Lifetime",
+   "criteria": {
+    "type": "lifetime",
+    "metric": "km",
+    "value": 5000
+   }
+  },
+  {
+   "id": "general-km-10000",
+   "name": "10,000 km",
+   "description": "Ride 10,000 km in all",
+   "group": "Lifetime",
+   "criteria": {
+    "type": "lifetime",
+    "metric": "km",
+    "value": 10000
+   }
+  },
+  {
+   "id": "general-everesting",
+   "name": "Everesting",
+   "description": "Climb 8,848 m in all, the height of Everest",
+   "group": "Lifetime",
+   "criteria": {
+    "type": "lifetime",
+    "metric": "climbM",
+    "value": 8848
+   }
+  },
+  {
+   "id": "general-climb-25k",
+   "name": "25,000 m",
+   "description": "Climb 25,000 m in all",
+   "group": "Lifetime",
+   "criteria": {
+    "type": "lifetime",
+    "metric": "climbM",
+    "value": 25000
+   }
+  },
+  {
+   "id": "general-climb-100k",
+   "name": "100,000 m",
+   "description": "Climb 100,000 m in all",
+   "group": "Lifetime",
+   "criteria": {
+    "type": "lifetime",
+    "metric": "climbM",
+    "value": 100000
+   }
+  },
+  {
+   "id": "general-rides-10",
+   "name": "10 rides",
+   "description": "Save 10 rides",
+   "group": "Lifetime",
+   "criteria": {
+    "type": "lifetime",
+    "metric": "rides",
+    "value": 10
+   }
+  },
+  {
+   "id": "general-rides-50",
+   "name": "50 rides",
+   "description": "Save 50 rides",
+   "group": "Lifetime",
+   "criteria": {
+    "type": "lifetime",
+    "metric": "rides",
+    "value": 50
+   }
+  },
+  {
+   "id": "general-rides-100",
+   "name": "100 rides",
+   "description": "Save 100 rides",
+   "group": "Lifetime",
+   "criteria": {
+    "type": "lifetime",
+    "metric": "rides",
+    "value": 100
+   }
+  },
+  {
+   "id": "general-rides-250",
+   "name": "250 rides",
+   "description": "Save 250 rides",
+   "group": "Lifetime",
+   "criteria": {
+    "type": "lifetime",
+    "metric": "rides",
+    "value": 250
+   }
+  },
+  {
+   "id": "general-countries-2",
+   "name": "Abroad",
+   "description": "Ride in 2 countries",
+   "group": "Places",
+   "criteria": {
+    "type": "countries",
+    "count": 2
+   }
+  },
+  {
+   "id": "general-countries-4",
+   "name": "Four countries",
+   "description": "Ride in the United States, France, Germany and Colombia",
+   "group": "Places",
+   "criteria": {
+    "type": "countries",
+    "count": 4
+   }
+  },
+  {
+   "id": "general-region-us",
+   "name": "Coast to coast",
+   "description": "Ride every route and city in the United States",
+   "group": "Places",
+   "criteria": {
+    "type": "region",
+    "region": "US"
+   }
+  },
+  {
+   "id": "general-region-eu",
+   "name": "Grand tour of Europe",
+   "description": "Ride every route in Europe",
+   "group": "Places",
+   "criteria": {
+    "type": "region",
+    "region": "EU"
+   }
+  },
+  {
+   "id": "general-region-co",
+   "name": "Escarabajo de Colombia",
+   "description": "Ride both Colombian climbs",
+   "group": "Places",
+   "criteria": {
+    "type": "region",
+    "region": "CO"
+   }
+  },
+  {
+   "id": "general-region-all",
+   "name": "Everywhere",
+   "description": "Ride every route and city",
+   "group": "Places",
+   "criteria": {
+    "type": "region",
+    "region": "all"
+   }
+  },
+  {
+   "id": "general-race-finish",
+   "name": "First race",
+   "description": "Finish a race against the bots",
+   "group": "Races",
+   "criteria": {
+    "type": "race",
+    "kind": "finish"
+   }
+  },
+  {
+   "id": "general-race-podium",
+   "name": "On the podium",
+   "description": "Finish a race in the top three",
+   "group": "Races",
+   "criteria": {
+    "type": "race",
+    "kind": "podium"
+   }
+  },
+  {
+   "id": "general-race-win",
+   "name": "First win",
+   "description": "Win a race",
+   "group": "Races",
+   "criteria": {
+    "type": "race",
+    "kind": "win"
+   }
+  },
+  {
+   "id": "general-race-wins-10",
+   "name": "Ten wins",
+   "description": "Win 10 races",
+   "group": "Races",
+   "criteria": {
+    "type": "race",
+    "kind": "win",
+    "count": 10
+   }
+  },
+  {
+   "id": "general-race-win-40",
+   "name": "Bunch sprint",
+   "description": "Win a race of 40 riders",
+   "group": "Races",
+   "criteria": {
+    "type": "race",
+    "kind": "win",
+    "minField": 40
+   }
+  },
+  {
+   "id": "general-race-win-hard",
+   "name": "Hard man",
+   "description": "Win a race on Hard",
+   "group": "Races",
+   "criteria": {
+    "type": "race",
+    "kind": "win",
+    "difficulty": "hard"
+   }
+  },
+  {
+   "id": "general-tour-stage",
+   "name": "Stage winner",
+   "description": "Win a stage of a tour",
+   "group": "Races",
+   "criteria": {
+    "type": "tour",
+    "kind": "stage"
+   }
+  },
+  {
+   "id": "general-tour-finish",
+   "name": "Tour finisher",
+   "description": "Finish a tour",
+   "group": "Races",
+   "criteria": {
+    "type": "tour",
+    "kind": "finish"
+   }
+  },
+  {
+   "id": "general-tour-win",
+   "name": "Tour winner",
+   "description": "Win a tour overall",
+   "group": "Races",
+   "criteria": {
+    "type": "tour",
+    "kind": "win"
+   }
+  },
+  {
+   "id": "general-jersey-lider",
+   "name": "Líder jersey",
+   "description": "Win the Líder jersey at a tour's end",
+   "group": "Races",
+   "criteria": {
+    "type": "tour",
+    "kind": "jersey",
+    "jersey": "lider"
+   }
+  },
+  {
+   "id": "general-jersey-puntos",
+   "name": "Puntos jersey",
+   "description": "Win the Puntos jersey at a tour's end",
+   "group": "Races",
+   "criteria": {
+    "type": "tour",
+    "kind": "jersey",
+    "jersey": "puntos"
+   }
+  },
+  {
+   "id": "general-jersey-montana",
+   "name": "Montaña jersey",
+   "description": "Win the Montaña jersey at a tour's end",
+   "group": "Races",
+   "criteria": {
+    "type": "tour",
+    "kind": "jersey",
+    "jersey": "montana"
+   }
+  },
+  {
+   "id": "general-jersey-equipo",
+   "name": "Equipo jersey",
+   "description": "Win the Equipo jersey at a tour's end",
+   "group": "Races",
+   "criteria": {
+    "type": "tour",
+    "kind": "jersey",
+    "jersey": "equipo"
+   }
+  },
+  {
+   "id": "general-domestique",
+   "name": "Super domestique",
+   "description": "Help your team leader win a race as a domestique",
+   "group": "Races",
+   "criteria": {
+    "type": "race",
+    "kind": "domestique"
+   }
+  },
+  {
+   "id": "general-streak-3",
+   "name": "Three in a row",
+   "description": "Ride 3 days in a row",
+   "group": "Habits & training",
+   "criteria": {
+    "type": "streak",
+    "unit": "day",
+    "count": 3
+   }
+  },
+  {
+   "id": "general-streak-7",
+   "name": "A week of riding",
+   "description": "Ride 7 days in a row",
+   "group": "Habits & training",
+   "criteria": {
+    "type": "streak",
+    "unit": "day",
+    "count": 7
+   }
+  },
+  {
+   "id": "general-streak-4w",
+   "name": "Four weeks",
+   "description": "Ride every week for 4 weeks",
+   "group": "Habits & training",
+   "criteria": {
+    "type": "streak",
+    "unit": "week",
+    "count": 4
+   }
+  },
+  {
+   "id": "general-workout-1",
+   "name": "First workout",
+   "description": "Finish a workout",
+   "group": "Habits & training",
+   "criteria": {
+    "type": "workouts",
+    "count": 1
+   }
+  },
+  {
+   "id": "general-workout-10",
+   "name": "Ten workouts",
+   "description": "Finish 10 workouts",
+   "group": "Habits & training",
+   "criteria": {
+    "type": "workouts",
+    "count": 10
+   }
+  },
+  {
+   "id": "general-ftp-test",
+   "name": "Tested",
+   "description": "Ride an FTP test",
+   "group": "Habits & training",
+   "criteria": {
+    "type": "ftpTest"
+   }
+  },
+  {
+   "id": "general-kit-10",
+   "name": "Wardrobe",
+   "description": "Earn 10 kit items",
+   "group": "Habits & training",
+   "criteria": {
+    "type": "kit",
+    "count": 10
+   }
+  },
+  {
+   "id": "general-kit-25",
+   "name": "Collector",
+   "description": "Earn 25 kit items",
+   "group": "Habits & training",
+   "criteria": {
+    "type": "kit",
+    "count": 25
+   }
+  }
+ ]
+}

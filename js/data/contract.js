@@ -66,7 +66,7 @@ export function normXpAward(a, now = Date.now()) {
   if (!a?.userId || a.id == null) throw new Error('An XP award needs a userId and an id');
   const xp = Math.round(Number(a.xp));
   if (!(Number.isFinite(xp) && xp >= 0)) throw new Error('An XP award needs its XP');
-  const items = Array.isArray(a.items) ? a.items.filter((i) => i && Number.isFinite(i.xp)).map((i) => ({ kind: String(i.kind || ''), label: String(i.label || ''), xp: Math.round(i.xp) })) : [];
+  const items = Array.isArray(a.items) ? a.items.filter((i) => i && Number.isFinite(i.xp)).map((i) => ({ kind: String(i.kind || ''), label: String(i.label || ''), xp: Math.round(i.xp), ...(i.race && typeof i.race === 'object' ? { race: { place: +i.race.place || 0, field: +i.race.field || 0, difficulty: String(i.race.difficulty || 'medium'), ...(i.race.role ? { role: String(i.race.role), leaderPlace: i.race.leaderPlace ?? null } : {}) } } : {}) })) : [];
   return { id: String(a.id), userId: String(a.userId), rideId: a.rideId ?? null, xp, items, map: a.map ?? null, at: a.at ?? now, demo: !!a.demo };
 }
 

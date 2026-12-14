@@ -72,10 +72,15 @@ export function makeField({ size = 20, mode = 'ffa', difficulty = 'medium', ftp 
     return bot;
   });
   if (teams.length) {
-    // you're on the first team (its leader: your teammates ride for you); the bots dealt round the teams, strongest first
+    // [home, 14 Dec] (owner: "Even teams") a snake draft — 1, 2, 3, 3, 2, 1 … — strongest first, you counted in as an average
+    // rider of this field (avgW / BASE_OF_CP): every team's total within a few percent. (It was round the teams from the
+    // second, so your team was dealt the weaker bots.) The draft's team that drew you is team 0, your team.
+    const you = { id: 'you', cp: avgW / BASE_OF_CP };
+    const order = [...bots, you].sort((a, b) => b.cp - a.cp), n = teams.length;
+    const slot = new Map(order.map((r, i) => { const round = Math.floor(i / n), k = i % n; return [r, round % 2 ? n - 1 - k : k]; }));
+    const mine = slot.get(you), swap = (k) => (k === mine ? 0 : k === 0 ? mine : k);
     teams[0].members.push('you');
-    const order = bots.slice().sort((a, b) => b.cp - a.cp);
-    order.forEach((b, i) => { const t = teams[(i + 1) % teams.length]; b.team = t.id; t.members.push(b.id); b.hue = t.hue; b.light = t.light; b.css = t.css; });
+    for (const b of bots) { const t = teams[swap(slot.get(b))]; b.team = t.id; t.members.push(b.id); b.hue = t.hue; b.light = t.light; b.css = t.css; }
     for (const t of teams) {
       const mine = bots.filter((b) => b.team === t.id);
       if (!mine.length) continue;
@@ -94,5 +99,5 @@ export function makeField({ size = 20, mode = 'ffa', difficulty = 'medium', ftp 
     const kr = seeded((seed || 1) * 7 + 3);
     bots.forEach((b, i) => { const [hue, light] = SOLO_KITS[i % SOLO_KITS.length]; b.hue = hue; b.light = light; b.kit = botKit(kr); b.css = b.kit.jersey.a; });
   }
-  return { bots, teams, avgW, mode: teams.length ? 'teams' : 'ffa', difficulty: DIFFICULTY[difficulty] ? difficulty : 'medium', size: n + 1 };
+  return { bots, teams, avgW, ftp: Math.max(40, ftp), mode: teams.length ? 'teams' : 'ffa', difficulty: DIFFICULTY[difficulty] ? difficulty : 'medium', size: n + 1 };
 }

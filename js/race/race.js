@@ -36,7 +36,18 @@ export const RACE = {
   maxAttacks: 2,        // at most this many riders attacking at once…
   attackGapS: 75,       // …and a new attack this long after the last at the soonest
   passBelow: 0.86,      // a rider in the bunch pulls out to pass only when the wheel ahead goes slower than this × its own solo pace
-  hangOn: 1.12,         // …and on a wheel it will go up to this × its threshold to hold it (its reserve pays: then it's dropped)
+  hangOn: 1.12,
+  // [home, 14 Dec] (owner: "Profile FTP + an in-race nudge") the field's form: after formS of racing, your average power
+  // against the field's (avgW, your FTP × the difficulty): more than formOff above or below it and the field moves toward
+  // you — half the difference, at most formMax — eased in over formEaseS. Once a race; off on a tour's later stages.
+  formS: 300, formOff: 0.15, formMax: 0.1, formEaseS: 60,
+  // (owner: "Chase your attacks") you this far clear of the bunch for chaseAfterS (20–40 s: sooner late in the race and
+  // with a bigger gap): the rivals chase — two rival domestiques (teams), the two strongest with something left (free-for-all)
+  clearM: 20, chaseAfterS: [20, 40],
+  // (owner: "Rival's attacks on you") you well over your FTP (limitOver ×) for limitS, or fading on a climb (your last
+  // 30 s down fadeDrop on the 30 s before, the road 4 %+): a rival leader or climber near you with reserve left attacks —
+  // once every testGapS at most
+  limitOver: 1.05, limitS: 30, fadeDrop: 0.15, testGapS: 150,         // …and on a wheel it will go up to this × its threshold to hold it (its reserve pays: then it's dropped)
 };
 
 const finite = (x, d = 0) => (Number.isFinite(x) ? x : d);
@@ -47,7 +58,7 @@ export class Race {
    * line (ridden metres); gradeAt(m) → % grade at ridden metre m; params: physics params (js/physics.js DEFAULTS: crr …;
    * each bot's own mass and CdA go on top); user: { name, kg }.
    */
-  constructor({ field, startLineM = 0, finishM = 10000, gradeAt = () => 0, params = DEFAULTS, user = {}, seed = 1 }) {
+  constructor({ field, startLineM = 0, finishM = 10000, gradeAt = () => 0, params = DEFAULTS, user = {}, seed = 1, nudge = true }) {
     this.field = field; this.mode = field.mode; this.difficulty = field.difficulty;
     this.startLineM = Math.max(0, startLineM); this.finishM = Math.max(this.startLineM + 100, finishM);
     this.gradeAt = (m) => finite(gradeAt(Math.max(0, m)));
@@ -61,6 +72,9 @@ export class Race {
     this.breakAt = RACE.breakFrom + (RACE.breakTo - RACE.breakFrom) * this.rand();
     this.breakIds = null;    // the riders who went in the break (once)
     this.events = [];        // [{ t, kind, text }] for the HUD's ticker and the log (taken by takeEvents)
+    // [home, 14 Dec] the field's form (1: as made), its target, your power so far; your attacks; the tests at your limit
+    this.formK = 1; this.formTo = 1; this.formDone = !nudge; this._uJ = 0; this._uT = 0;
+    this._clearT = null; this._overS = 0; this._testAt = -1e9; this._p30 = []; 
     this._grid();
   }
 
@@ -109,6 +123,64 @@ export class Race {
     }
     resolve(this.riders, U);
     U.draft = draftFor(U, this.riders);
+    if (this.phase === 'race') this._you(dt, frac);
+  }
+
+  /** [home, 14 Dec] the field and you: its form against yours, your attacks chased, a rival's test when you're at your limit. */
+  _you(dt, frac) {
+    const U = this.user, t = this.raceT, ftp = this.field.ftp || this.field.avgW / 0.8;
+    // the field's form
+    if (!this.formDone) {
+      this._uJ += U.power * dt; this._uT += dt;
+      if (this._uT >= RACE.formS) {
+        this.formDone = true;
+        const ratio = this._uJ / this._uT / this.field.avgW;
+        if (Math.abs(ratio - 1) > RACE.formOff) {
+          this.formTo = 1 + Math.max(-RACE.formMax, Math.min(RACE.formMax, (ratio - 1) / 2));
+          this._event('form', `The field adjusts to your form (${this.formTo > 1 ? '+' : ''}${Math.round((this.formTo - 1) * 100)} %)`);
+        }
+      }
+    }
+    if (this.formK !== this.formTo) {
+      const step = (RACE.formMax / RACE.formEaseS) * dt;
+      this.formK = Math.abs(this.formTo - this.formK) <= step ? this.formTo : this.formK + Math.sign(this.formTo - this.formK) * step;
+    }
+    if (U.finishT != null) return;
+    // your attack: clear of the bunch (the first rider behind you that isn't in a break or attacking)
+    const live = this.bots.filter((b) => b.finishT == null);
+    const behind = live.filter((b) => b.s < U.s && b.state !== 'break' && b.state !== 'attack');
+    const ahead = live.filter((b) => b.s > U.s + 2 && b.state !== 'break');
+    const gap = !ahead.length && behind.length ? U.s - Math.max(...behind.map((b) => b.s)) : 0;
+    if (gap > RACE.clearM) {
+      this._clearT ??= t;
+      const [lo, hi] = RACE.chaseAfterS, wait = hi - (hi - lo) * Math.min(1, frac + Math.max(0, gap - RACE.clearM) / 80);
+      if (t - this._clearT >= wait && !live.some((b) => b.chasingYou)) {
+        const pool = this.mode === 'teams'
+          ? live.filter((b) => b.team !== 0 && b.role === 'domestique' && b.wbal > 0.4 * b.wPrime && U.s - b.s < 120)
+          : live.filter((b) => b.wbal > 0.5 * b.wPrime && U.s - b.s < 120);
+        const go = pool.sort((a, c) => c.cp * (c.wbal / c.wPrime) - a.cp * (a.wbal / a.wPrime)).slice(0, 2);
+        for (const b of go) { b.state = 'chase'; b.until = t + 60 + 40 * this.rand(); b.cool = b.until + 60; b.chasingYou = true; }
+        if (go.length) this._event('chase', this.mode === 'teams' ? `${this.field.teams[go[0].team]?.name || 'A team'} chase you` : `${go.map((b) => b.name).join(' and ')} chase you`);
+      }
+    } else {
+      this._clearT = null;
+      for (const b of live) if (b.chasingYou && b.state !== 'chase') b.chasingYou = false;
+    }
+    // a test when you're at your limit
+    this._p30.push([t, U.power]);
+    while (this._p30.length && this._p30[0][0] < t - 60) this._p30.shift();
+    this._overS = U.power > ftp * RACE.limitOver ? this._overS + dt : Math.max(0, this._overS - dt * 2);
+    const avg = (a, b) => { const xs = this._p30.filter(([tt]) => tt >= a && tt < b).map(([, p]) => p); return xs.length ? xs.reduce((x, y) => x + y, 0) / xs.length : null; };
+    const climb = (this.gradeAt(U.s + 50) + this.gradeAt(U.s + 150)) / 2 >= 4;
+    const now30 = avg(t - 30, t + 1), prev30 = avg(t - 60, t - 30);
+    const fading = climb && now30 != null && prev30 != null && prev30 > 0.7 * ftp && now30 < prev30 * (1 - RACE.fadeDrop);
+    if ((this._overS >= RACE.limitS || fading) && t - this._testAt > RACE.testGapS && frac < 0.97) {
+      const near = live.filter((b) => Math.abs(b.s - U.s) < 30 && b.state !== 'attack' && b.state !== 'sprint' && b.wbal > 0.6 * b.wPrime
+        && (b.role === 'leader' || b.climber > 0.6) && (this.mode !== 'teams' || b.team !== 0));
+      const b = near.sort((x, y) => y.cp * (1 + y.climber) - x.cp * (1 + x.climber))[0];
+      this._testAt = t; this._overS = 0;
+      if (b) { b.state = 'attack'; b.until = t + 20 + 20 * this.rand(); b.cool = b.until + 90; this._lastAttack = t; this._event('attack', `${b.name} attacks — you're on your limit`); }
+    }
   }
 
   _finishLine(r, h) {
@@ -121,7 +193,7 @@ export class Race {
   }
 
   /** A bot's threshold now (its stamina fades it over the race). */
-  _cp(b, frac) { return b.cp * (1 - RACE.fadeAtEnd * (1 - b.stamina) * frac); }
+  _cp(b, frac) { return b.cp * this.formK * (1 - RACE.fadeAtEnd * (1 - b.stamina) * frac); }
 
   /** The power a bot wants now: its state's, on this grade, held back when its reserve is empty. */
   _want(b, g, frac) {

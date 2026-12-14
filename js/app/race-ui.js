@@ -13,41 +13,33 @@ import { makeField, clampSize, DIFFICULTY } from '../race/field.js';
 import { Race } from '../race/race.js';
 import { $, toast, log, settings, session, profiles, fmtDist, distUnit, escapeHtml } from './core.js';
 import { noteRace } from './xp-ui.js';
-import { renderOptsSummary } from './route-options.js';
+import { renderOptsSummary, sameAsCurrent } from './route-options.js';
 import { openSummary } from './summary.js';   // [features, 12 Dec] the race's results pop up at its finish
 
-// ---------- The setup (Ride options) ----------
+// ---------- The setup ----------
+// [home, 14 Dec 2026] (owner: races get their own section) The setup lives in the Races view (js/app/races-view.js), no
+// longer in Ride options: settings.race keeps the field's size, kind and difficulty (and, PR B, the team plan and role);
+// a race is armed only by starting from the Races view — the Routes menu's Start rides alone.
 const MODES = ['ffa', 'teams'];
-/** The saved race setup ({ on, size, mode, difficulty }), cleaned. */
+let armed = false;
+/** Arm (or disarm) the next ride as a race (the Races view's Start). */
+export function armRace(on) { armed = !!on; }
+/** The saved race setup ({ on, size, mode, difficulty }), cleaned; on: armed by the Races view. */
 export function raceSetup() {
   const r = settings.race && typeof settings.race === 'object' ? settings.race : {};
-  return { on: !!r.on, size: clampSize(r.size ?? 20), mode: MODES.includes(r.mode) ? r.mode : 'ffa', difficulty: DIFFICULTY[r.difficulty] ? r.difficulty : 'medium' };
+  return { on: armed, size: clampSize(r.size ?? 20), mode: MODES.includes(r.mode) ? r.mode : 'ffa', difficulty: DIFFICULTY[r.difficulty] ? r.difficulty : 'medium' };
 }
-function setSetup(change) {
-  settings.race = { ...raceSetup(), ...change };
+/** Change the saved setup (the Races view's controls). */
+export function setRaceSetup(change) {
+  const { on, ...keep } = { ...raceSetup(), ...change };
+  settings.race = keep;
   saveSettings(settings);
-  renderRaceChoice();
 }
-/** The fold's summary text for the race ('' when off). */
-export function raceOptsText() {
-  const r = raceSetup();
-  return r.on ? `race ${r.size} · ${r.mode === 'teams' ? 'teams' : 'free-for-all'} · ${DIFFICULTY[r.difficulty].label.toLowerCase()}` : '';
-}
-export function renderRaceChoice() {
-  const r = raceSetup(), on = (sel, v) => { for (const b of $(sel)?.children || []) b.classList.toggle('on', b.dataset[Object.keys(b.dataset)[0]] === v); };
-  on('raceSeg', r.on ? '1' : '0'); on('raceModeSeg', r.mode); on('raceDiffSeg', r.difficulty);
-  if ($('raceCtl')) $('raceCtl').hidden = !r.on;
-  if ($('raceSize')) { $('raceSize').value = String(r.size); $('raceSizeOut').textContent = String(r.size); }
-  const avg = Math.round(settings.ftp * DIFFICULTY[r.difficulty].mult);
-  if ($('raceNote')) $('raceNote').textContent = `${r.size - 1} bots averaging ${avg} W (${Math.round(DIFFICULTY[r.difficulty].mult * 100)} % of your FTP, ${settings.ftp} W), spread ±16 %. ` +
-    'To the ride’s finish (set its Length), or one lap. Drafting lightens your trainer.';
-  renderOptsSummary();
-}
-$('raceSeg')?.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) setSetup({ on: b.dataset.race === '1' }); });
-$('raceModeSeg')?.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) setSetup({ mode: b.dataset.mode }); });
-$('raceDiffSeg')?.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) setSetup({ difficulty: b.dataset.diff }); });
-$('raceSize')?.addEventListener('input', (e) => { $('raceSizeOut').textContent = e.target.value; });
-$('raceSize')?.addEventListener('change', (e) => setSetup({ size: clampSize(e.target.value) }));
+/** (Ride options no longer has a race: nothing to add to its summary.) */
+export function raceOptsText() { return ''; }
+export function renderRaceChoice() { renderOptsSummary(); }
+// the Routes menu's Start (not a resume of the race under way) rides without bots
+$('startBtn')?.addEventListener('click', () => { if (!(race && session.hasRide && sameAsCurrent())) armRace(false); }, { capture: true });
 
 // ---------- The race under way ----------
 let race = null;      // the Race, or null

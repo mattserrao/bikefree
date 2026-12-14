@@ -1,0 +1,56 @@
+// [home, 14 Dec 2026] The home screen above the menu (js/app/home.js): it opens first; the profile, devices with the demo
+// under them, achievements, kit, fitness (coming soon), settings; Routes · Workouts · Races; the breadcrumb and the logo
+// home; Free ride's tab hidden; the race setup out of Ride options; the Colombia map's wider frame.
+import { test, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { bootApp } from './dom-app.mjs';
+import { CO_MAP } from '../js/app/co-map-data.js';
+
+const page = await bootApp();
+const { $ } = page;
+const doc = page.window.document;
+after(() => page.restore());
+
+test('the app opens on the home screen: you, your devices (the demo under them) and the three ways to ride', async () => {
+  assert.equal($('setup').dataset.view, 'home');
+  assert.equal($('crumb').hidden, true);
+  assert.ok($('hub').contains($('devicesSec')), 'the pairing card on the home screen');
+  assert.equal($('devicesSec').hidden, false);
+  assert.ok($('hub').contains($('demoBtn')), 'the demo under the devices');
+  assert.equal(doc.querySelector('header #demoBtn'), null, 'not in the header');
+  assert.match($('demoLabel').textContent, /No trainer\? Ride the demo/);
+  assert.match($('hpAcct').textContent, /Saved on this device · online accounts coming soon/);
+  assert.equal($('hubFit').querySelector('.hub-tag').textContent, 'Coming soon');
+  assert.deepEqual([...doc.querySelectorAll('.hub-mode')].map((b) => b.dataset.view), ['routes', 'workouts', 'races']);
+  await page.until(() => /of \d+ earned/.test($('hubAchCount').textContent), 4000, 'the achievements count');
+  await page.until(() => /Level \d+/.test($('hpFacts').textContent), 4000, 'the level');
+  assert.deepEqual(page.errors.map(String), []);
+});
+
+test('Routes, Workouts and Races one level down: the breadcrumb, and the logo back home', () => {
+  doc.querySelector('.hub-mode[data-view="routes"]').click();
+  assert.equal($('setup').dataset.view, 'routes');
+  assert.equal($('crumb').hidden, false);
+  assert.equal($('crumbName').textContent, 'Routes');
+  assert.equal(doc.querySelector('.ride-tab[data-mode="route"]').getAttribute('aria-selected'), 'true');
+  assert.equal(doc.querySelector('.ride-tab[data-mode="free"]').hidden, true, 'Free ride hidden for now');
+  assert.equal($('raceSeg'), null, 'no race in Ride options');
+  assert.ok($('pacerSeg'), 'the pacer stays on the route preview');
+  $('homeLink').click();
+  assert.equal($('setup').dataset.view, 'home');
+  doc.querySelector('.hub-mode[data-view="workouts"]').click();
+  assert.equal($('crumbName').textContent, 'Workouts');
+  assert.equal(doc.querySelector('.ride-tab[data-mode="workout"]').getAttribute('aria-selected'), 'true');
+  doc.querySelector('.hub-mode[data-view="races"]').click();
+  assert.equal($('crumbName').textContent, 'Races');
+  assert.ok($('rvRoutes').querySelectorAll('button[data-id]').length > 5, 'the routes a race can run on');
+  assert.ok(!$('rvRoutes').querySelector('[data-id="builtin-endless"]'), 'not Endless');
+  $('homeLink').click();
+  assert.deepEqual(page.errors.map(String), []);
+});
+
+test('the Colombia map: wider than tall, with its neighbours', () => {
+  assert.ok(CO_MAP.width > CO_MAP.height);
+  assert.equal(CO_MAP.width, 640);
+  assert.ok(CO_MAP.land.length > CO_MAP.focus.length * 1.5, 'more land than Colombia alone');
+});

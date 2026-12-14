@@ -469,6 +469,9 @@ async function renderAchievements() {
   const box = $('achList'), u = userId();
   $('achTitle').textContent = `${profiles.active?.name || 'Your'}${profiles.active?.name ? '’s' : ''} achievements`;
   const parts = [];
+  // [home, 14 Dec] the General achievements first (across every map)
+  const gen = await import('./general-ui.js').then((m) => m.generalCards()).catch(() => null);
+  if (gen) parts.push(`<h3 class="ach-gen">General <small>${gen.got} / ${gen.total}</small></h3>${gen.html}`);
   const maps = mapsInOrder((await segmentMaps()) || [{ id: 'longvalley', name: 'Côte des Brumes' }]);
   for (const m of maps) {
     const [doc, defs, state] = await Promise.all([loadAchievementsDoc(m.id), dataStore().getSegments(m.id).catch(() => []), dataStore().getAchievements(u).catch(() => [])]);
@@ -523,4 +526,4 @@ export async function renderAchFold(map) {
 }
 $('achFoldAll')?.addEventListener('click', openAchievements);
 
-export { renderAchievements, openAchievements };
+export { renderAchievements, openAchievements, loadAchievementsDoc };
