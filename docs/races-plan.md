@@ -99,6 +99,31 @@ Branch `races-test`, from main (v0.27.1). Plan only: no code until the owner say
     - Nav ▼ = Chase. This takes over Nav ▼'s "screenshot" during a race.
   - A short toast confirms each call. The bots on your team answer it: a teammate goes to the front, the team chases, or holds.
 
+### 4b. Bot racing: closing the gaps (owner's answers, 14 Dec)
+How bots work today: their power is set from your profile's FTP × the difficulty, spread ±16 % across the field. They ride the same physics as you, and their effort depends on what they're doing (riding in the bunch, pacing, chasing, breaking away, attacking, leading out, sprinting), with a reserve that runs out. Four gaps, and what to do about them:
+
+- **Field strength: profile FTP plus an in-race nudge.**
+  - The field is made from your FTP as now.
+  - After the start line, the race compares your average power over the first 5 minutes with your FTP.
+  - If you're more than 15 % above or below it, the whole field's power moves toward your actual effort. It moves by up to ±10 %, once, eased in over a minute.
+  - A line in the race log says so: "The field adjusts to your form".
+  - On a stage race it's worked out on stage 1 only, so the field stays the same for the rest of the tour.
+- **Even teams.**
+  - Teams are picked in a snake draft (1-2-3-3-2-1…), and you count at your FTP × the difficulty.
+  - Every team's total strength ends up within a few percent of the others. Your team no longer gets the weakest bots.
+- **Bot reactions to you:**
+  - **Chasing your attacks.** When you get clear of the bunch by about 20 m or more:
+    - In team races, a rival team's domestiques start a chase after 20–40 s. It's sooner late in the race, and sooner when the gap is bigger.
+    - In free-for-all, the strongest riders with something left close the gap.
+  - **Answering team calls.** Your teammates respond to Attack, Chase, Pull and Sit in (phase 4).
+  - **Attacking when you're on your limit.** When you've been well over your FTP for about 30 s, or your power is falling on a climb, a rival leader or climber with reserve left may attack. There's a cooldown, so it's a test rather than a pile-on.
+  - Not chosen: rivals marking your wheel.
+- **Stage races: what carries over** (phase 3):
+  - **The same field and teams** on every stage.
+  - **Bot fatigue:** a bot that went deep (a long break, attacks, the sprint) starts the next stage a few percent weaker, scaled by its stamina.
+  - **Time gaps:** riders close on the overall standings mark each other. A break with a rider near the top of the overall is chased, and one with no threat is let go. A leader who is behind on time attacks earlier.
+  - Your own fatigue isn't modelled, since you're the real rider.
+
 ### 5. XP
 - **Stage races:**
   - The stage XP as today, × 1.25.
@@ -155,7 +180,7 @@ New file `routes/global-achievements.json`, with engine criteria for lifetime to
 
 ### 9. Checks
 Targeted only, never the full `npm test`:
-- Race unit tests: field, stage GC, bonuses, points and mountains, jerseys, resume.
+- Race unit tests: even teams (strength within a few %), the FTP nudge (cap and timing), rivals chasing a user attack, an attack on the user at their limit, field, stage GC, bonuses, points and mountains, jerseys, resume.
 - XP tests, kit catalog tests, and achievements engine tests for the new criteria.
 - place-map, the dom-menu tests for the tab, Demo and Colombia changes, and resolution.
 - Headless checks: the Races tab, a 2-stage tour with resume, the jersey on the model and HUD, the race calls by key, and the Colombia panel.
@@ -165,5 +190,5 @@ v0.28.0.
 
 ## Size
 Large. Suggest two PRs on the same branch line:
-- **A:** phases 1, 2, 6, 7 (no glasses), 8 — menu, Races tab, single race, achievements, kit, fitness placeholder.
-- **B:** phases 3–5 and glasses — stage races, jerseys, team strategy and calls, tour XP.
+- **A:** phases 1, 2, 6, 7 (no glasses), 8, and from 4b the FTP nudge, even teams, chasing your attacks and attacks when you're on your limit — menu, Races tab, single race, achievements, kit, fitness placeholder, fairer bots.
+- **B:** phases 3–5, the rest of 4b (team calls, stage carry-over) and glasses — stage races, jerseys, team strategy and calls, tour XP.
