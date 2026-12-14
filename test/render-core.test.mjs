@@ -33,7 +33,7 @@ test('governor: a 30 fps cap is the budget, not a slow frame', () => {
 
 test('tiers: one table, Phone to High (Ultra folded into High, visual rework), each capping the pixel ratio', () => {
   assert.deepEqual(Object.keys(TIERS), ['low', 'balanced', 'high']);
-  globalThis.window = { devicePixelRatio: 3 };
+  globalThis.window = { devicePixelRatio: 3, innerWidth: 1280, innerHeight: 720 };   // ([res, 14 Dec] a window small enough that 1920 × 1080 doesn't cap it)
   assert.equal(pixelRatioFor('balanced'), 1.5);
   assert.equal(pixelRatioFor('low', .7), .7);
   delete globalThis.window;

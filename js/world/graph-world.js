@@ -615,6 +615,7 @@ export class GraphWorld {
     this.setTimeOfDay('midday');
     this._resize = () => {
       const w = container.clientWidth || 1, h = container.clientHeight || 1;
+      this.renderer.setPixelRatio(this._prNow());   // ([res, 14 Dec] 100 % depends on the window's size)
       this.renderer.setSize(w, h, false);
       this.post?.setSize(w * this.renderer.getPixelRatio(), h * this.renderer.getPixelRatio());
       this.camera.aspect = w / h;
@@ -699,9 +700,12 @@ export class GraphWorld {
   }
   _pixelRatio() {
     this.governor?.setTarget(this._saving ? 30 : (this.gfx?.fps || 0));
-    const scale = (this._saving ? .75 : 1) * (this.governor?.scale ?? 1);
-    this.renderer.setPixelRatio(pixelRatioFor(this.qualityKey, scale));
+    this.renderer.setPixelRatio(this._prNow());
     this._resize();
+  }
+  _prNow() {   // ([res, 14 Dec] 100 %: 1920 × 1080's pixels at most, by the container's size)
+    const C = this.renderer.domElement.parentElement;
+    return pixelRatioFor(this.qualityKey, (this._saving ? .75 : 1) * (this.governor?.scale ?? 1), C?.clientWidth, C?.clientHeight);
   }
   /**
    * The graphics menu's finer settings (user, 23 Nov: "additional graphic settings specially for laptops"):

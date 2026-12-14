@@ -25,13 +25,13 @@ test('a forced resolution holds whatever the frame times, and auto gives it back
   assert.equal(g.scale, .7); assert.equal(g.level, 0);
   g.setForced(.2); assert.equal(g.scale, .5);   // (clamped to the menu's range)
   g.setForced(null); assert.equal(g.scale, 1);
-  assert.deepEqual(RES_CHOICES, [1, .9, .8, .7, .6, .5]);
+  assert.deepEqual(RES_CHOICES, [2, 1.75, 1.5, 1.25, 1, .9, .8, .7, .6, .5]);
 });
 
 test('More graphics: an Auto resolution toggle and a Resolution menu, saved with the other settings; the worlds apply it', () => {
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   assert.match(html, /id="pAutoRes"/);
-  assert.match(html, /<select id="pRes">(<option value="[\d.]+">\d+%<\/option>){6}<\/select>/);
+  assert.match(html, /<select id="pRes">(<option value="[\d.]+">\d+%<\/option>){10}<\/select>/);   // ([res, 14 Dec] 200 % to 50 %)
   assert.match(readFileSync(new URL('../js/settings.js', import.meta.url), 'utf8'), /autoRes: false, res: 1/);
   for (const f of ['graph-world', 'world', 'endless-world']) assert.match(readFileSync(new URL(`../js/world/${f}.js`, import.meta.url), 'utf8'), /setForced\(this\.gfx\.autoRes === false \? this\.gfx\.res : null\)/, f);
 });
@@ -60,4 +60,22 @@ test('[11 Dec, user: auto resolution off by default, 100 %] a saved auto resolut
   assert.equal(s.gfx.autoRes, false); assert.equal(s.gfx.res, 1);
   s.gfx = { ...s.gfx, autoRes: true }; saveSettings(s);
   assert.equal(loadSettings().gfx.autoRes, true);
+});
+
+// [res, 14 Dec 2026] (user: "ensure max starting resolution is 1920x1080. Allow users to go above 100% if their monitor supports it")
+test('100 % draws at most 1920 × 1080 (by area); above 100 % goes to the screen\'s own pixels and no further', async () => {
+  const { basePixelRatio, pixelRatioFor, maxResScale } = await import('../js/world/render-core.js');
+  const px = (q, w, h, s = 1) => Math.round(w * pixelRatioFor(q, s, w, h)) * Math.round(h * pixelRatioFor(q, s, w, h));
+  globalThis.window = { devicePixelRatio: 1 };
+  assert.equal(px('balanced', 1920, 1080), 1920 * 1080); assert.equal(maxResScale('balanced', 1920, 1080), 1);   // a 1080p monitor: nothing above 100 %
+  assert.equal(pixelRatioFor('balanced', 1.5, 1920, 1080), 1);                                                      // (asked for 150 %: its own pixels)
+  assert.equal(px('balanced', 2560, 1440), 1920 * 1080); assert.ok(Math.abs(maxResScale('balanced', 2560, 1440) - 4 / 3) < 1e-9);
+  assert.equal(px('balanced', 1366, 768), 1366 * 768);                                                               // a smaller screen: its own
+  globalThis.window = { devicePixelRatio: 2 };
+  assert.ok(px('high', 1512, 982) <= 1920 * 1080 + 4000); assert.ok(maxResScale('high', 1512, 982) > 1.6);         // a Retina laptop
+  assert.equal(pixelRatioFor('high', 4, 1512, 982), 2);                                                              // never past the screen
+  assert.ok(basePixelRatio('low', 390, 844) === 1);                                                                  // a phone on Light: as before
+  delete globalThis.window;
+  const g = new QualityGovernor({ quality: 'balanced', enabled: true, onScale: () => {} });
+  g.setForced(1.5); assert.equal(g.scale, 1.5);                                                                      // the menu's 150 % holds
 });
