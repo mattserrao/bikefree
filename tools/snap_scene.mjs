@@ -16,7 +16,7 @@
 // --chrome <path> (default: CHROME env, else the usual Mac/Linux locations), --software (no GPU).
 // --areas-now (a city of areas: build the path's other areas at once, not in frame slices),
 // --eval '<js>' (run with the world as `w` just before the frame: `w.terrain.subway.t = 95` puts the trains at 95 s),
-// --far (wait for the real far horizon), --png (lossless), --fingerprint (hash of every object for refactor checks, with a frozen clock, seeded
+// --far (wait for the real far horizon), --settle <s> (let the world run that long first: trees and near detail in), --png (lossless), --fingerprint (hash of every object for refactor checks, with a frozen clock, seeded
 // random and no streamed real horizon, so runs repeat exactly; see tools/toolbox_guard.mjs).
 import { readFile, mkdir, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
@@ -37,7 +37,10 @@ const [width, height] = opt('--size', '1280x720').split('x').map(Number);
 const dpr = Number(opt('--dpr', '1'));   // device pixel ratio (2 = a Retina screen: the canvas renders at twice the size)
 const software = flag('--software');
 const breakdown = flag('--breakdown');   // list draw calls by object
-const png = flag('--png');   // [toolbox] lossless PNG instead of JPEG (pixel-exact refactor checks)
+const png = flag('--png');
+const settle = Number(opt('--settle', '0'));   // [colombia, 13 Dec] seconds the world keeps running before the frame: the tree engine's trees, the
+// building detail and the impostors fill in over frames after the kit is in — a still taken at once had none (and an empty
+// impostor set's endless instance count read as "Infinity" triangles)   // [toolbox] lossless PNG instead of JPEG (pixel-exact refactor checks)
 const fingerprint = flag('--fingerprint');   // [toolbox] hash of every mesh, matrix, attribute and material in the scene
 const postJs = opt('--post', null);   // run in the page after the frame (the world as `w`, THREE as `T`; may return a promise): printed as '  eval: <json>' (tools/qc.mjs: the GPU check)
 const evalJs = opt('--eval', null);   // JavaScript run on the stopped world (as `w`) before each frame, e.g. to set the subway trains' clock
@@ -102,6 +105,7 @@ for (const shot of shots) {
   if (waitFar) await page.waitForFunction(() => { const w = window.bfWorld; return !w.farTerrain || w._farOn; }, null, { timeout: 120000, polling: 1000 }).catch(() => console.warn(`${shot.spec}: no real far horizon after 2 min (offline?)`));
   // [osn detail] a scene with a trim sheet: its atlas (Ultra: and the normal map) is in before the frame
   await page.waitForFunction(() => !window.bfWorld?.terrain?.config?.trimSheet || window.bfWorld.qualityKey === 'low' || window.__bfTrimReady, null, { timeout: +(process.env.SNAP_WAIT || 180000), polling: 500 });
+  if (settle > 0) await page.waitForTimeout(settle * 1000);
   // stop the loop, let every queued scenery tile build, then draw one frame and read it back
   // ([open items, 6 Dec] a garbage collection first: the heap the bench reads is what's kept, not what's waiting to go)
   { const g = await page.context().newCDPSession(page); await g.send('HeapProfiler.collectGarbage').catch(() => {}); await g.detach().catch(() => {}); }
@@ -116,6 +120,9 @@ for (const shot of shots) {
     //  toolbox/effects/sky.js); stills show the dome again, so they show what the rider sees)
     if (evalJs) new Function('w', evalJs)(w);
     for (let k = 0; k < 600 && (t.forestQueue?.length || k < 2); k++) { t._lastX = Infinity; t.update(c.x, c.z); }
+    // ([colombia, 13 Dec] the tree engine folds new forest tiles in on its own tick, which the stopped loop never runs: a still
+    //  taken before it had happened drew no trees and an empty impostor set — its endless instance count read as "Infinity")
+    t._te?.tick?.(w.camera);
     t.city?.streetKit?.flush();   // [street-kit] chunks whose kit work is still queued
     window.__bake = w.baked?.bakeNow();   // [baked-light] build the static scenery and bake before the one frame
     t.city?.streetKit?.flush();   // [street-kit] kit work queued by the chunks the bake just built
