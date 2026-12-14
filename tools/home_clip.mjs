@@ -8,6 +8,7 @@
 import { mkdirSync, rmSync, existsSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { join, dirname } from 'node:path';
+import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { serve, findChrome } from './lib/harness.mjs';
 
@@ -15,7 +16,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
 const opt = (k, d) => { const i = args.indexOf(k); return i < 0 ? d : args[i + 1]; };
 const preset = opt('--preset', 'lv-loop'), at = +opt('--at', 23800), frames = +opt('--frames', 72), fps = +opt('--fps', 12), blend = Math.round(fps);
-const tmp = '/tmp/home-clip'; rmSync(tmp, { recursive: true, force: true }); mkdirSync(tmp, { recursive: true });
+const tmp = join(tmpdir(), 'bikefree-home-clip'); rmSync(tmp, { recursive: true, force: true }); mkdirSync(tmp, { recursive: true });
 const { server } = await serve(ROOT);
 const base = `http://127.0.0.1:${server.address().port}`;
 const { chromium } = await import('playwright-core');
