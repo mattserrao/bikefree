@@ -243,6 +243,8 @@ export function setSelectedPlace(key) { selected = key; }
 // Long Valley's own map and routes; "Legacy maps" (bottom right) opens the map of every other place — the US map, Europe,
 // Endless and your own routes — and "Long Valley" there comes home.
 export const HOME_PLACE = 'builtin-graph-longvalley';
+const HOME_AR = 1.22;   // ([1.0.1] Côte des Brumes' painted map: css/style.css canvas.city-map.has-picture)
+const HOME_PIC = 'routes/places/longvalley-map.webp';
 let legacy = false, homeAnnounced = false;
 export const inLegacy = () => legacy;
 /** 'home' (Long Valley) or 'legacy' (every other place). */
@@ -292,8 +294,9 @@ export function renderPlaceMap(cards, cities, selectedRouteId = null) {
   if (legacy && home) current = current.filter((p) => p !== home);
   const atHome = !!home && selected === HOME_PLACE;
   const lb = document.getElementById('pmLegacy'), pb = document.getElementById('pmBack');
-  if (lb) lb.hidden = !atHome;
+  if (lb) lb.hidden = true;   // ([1.0.1] no "Legacy maps": the other regions are slices beside Côte des Brumes)
   if (pb) pb.hidden = atHome;
+  root.classList.toggle('at-home', atHome);
   const { width: W, height: H } = US_MAP, { width: EW, height: EH } = EU_MAP, { width: CW, height: CH } = CO_MAP;
   const usPins = current.filter((p) => p.onMap), euPins = current.filter((p) => p.onEU), coPins = current.filter((p) => p.onCO);
   // [colombia, 13 Dec] the regions as slices side by side: the open one fills the space, the others are narrow strips that
@@ -311,13 +314,16 @@ export function renderPlaceMap(cards, cities, selectedRouteId = null) {
   const open = regions.find((r) => r.key === view);
   const phone = narrow();
   // the map's width on screen (the stage's padding off), less the closed slices; every slice as tall as the US map at that width
-  const px = Math.max(240, (root.clientWidth || 700) - (phone ? 18 : 38));
-  const SLIVER = phone ? 40 : 64, GAP = 8, closedN = regions.length - 1;
-  const openPx = px - closedN * (SLIVER + GAP), sliceH = Math.round(openPx * H / W);
+  // [1.0.1, 14 Dec] (owner: "have the Côte des Brumes merge and become the main landing, with US/EU/Colombia as slices.
+  // Ensure the aspect ratio stays the same as Côte des Brumes window") one frame, whichever region is open: Côte des Brumes'
+  // painted map (HOME_AR) beside the closed slices, or a region's map in the same space with Côte des Brumes a slice too
+  const px = Math.max(240, (root.clientWidth || 700) - (phone ? 18 : 26));
+  const SLIVER = phone ? 40 : 64, GAP = 8, closedN = regions.length - 1 + (home ? 1 : 0);
+  const openPx = px - closedN * (SLIVER + GAP), sliceH = Math.round(home ? openPx / HOME_AR : openPx * H / W);
   const boxW = Math.min(openPx, sliceH * open.W / open.H);   // (a tall map — Colombia — kept to the slice's height)
   // (the buttons over the map's top corners — "+ Add a GPX route" — count as taken for the labels)
   //  (on a phone the button sits above the map, in the stage's top padding: css/style.css)
-  const bubbles = current.filter((p) => !p.onMap && !p.onEU && !p.onCO);
+  const bubbles = current.filter((p) => !p.onMap && !p.onEU && !p.onCO && p.key !== HOME_PLACE);
   // [menu tidy, 14 Dec] (owner: "remove ENDLESS so the slices extend further down … can be tucked away") the places with no
   // spot on a map (Endless, Your routes) are small links beside "+ Add a GPX route", not a strip of bubbles under the map
   const addW = 150 + bubbles.reduce((t, p) => t + 22 + 7 * p.name.length, 0);
@@ -343,17 +349,27 @@ export function renderPlaceMap(cards, cities, selectedRouteId = null) {
       <span class="pm-peek" style="aspect-ratio:${R.W}/${R.H};--cx:${(cx * 100).toFixed(1)}%">${R.svg()}${dots}</span>
       <span class="pm-slice-tag">${esc(R.name)}</span></button>`;
   };
-  const map = `<div class="pm-slices" style="height:${sliceH}px">${regions.map((R) => (R === open
+  // ([1.0.1] Côte des Brumes as a slice when another region is open: its painted map; a click goes back to it)
+  const homeSlice = home ? `<button type="button" class="pm-slice pm-slice-home" data-menu="home" aria-label="${esc(home.name)}: open its map" title="${esc(home.name)}">
+      <span class="pm-peek pm-peek-home"><img src="${HOME_PIC}" alt="" loading="lazy" decoding="async"></span><span class="pm-slice-tag">${esc(home.name)}</span></button>` : '';
+  const hs = document.getElementById('pmHomeSlices');
+  if (hs) {
+    hs.hidden = !atHome;
+    if (atHome) hs.innerHTML = regions.map((R) => peek(R).replace('data-view=', 'data-go=')).join('');
+  }
+  const map = `<div class="pm-slices" style="height:${sliceH}px">${homeSlice}${regions.map((R) => (R === open
     ? `<section class="pm-slice open" data-region="${R.key}"><div class="pm-box" style="width:${boxW.toFixed(0)}px">${R.svg()}${R.pins.map((p) => pinHtml(p, R.W, R.H)).join('')}</div>
         ${regions.length > 1 ? `<span class="pm-slice-name">${esc(R.name)}</span>` : ''}</section>`
     : peek(R))).join('')}</div>`;
   // (the bubbles in a strip below the map — beside the inset on a phone — never over a pin)
   (us || root).innerHTML = `<div class="pm-stage"><div class="pm-world">${map}
     </div></div>
-    ${selected ? '' : '<p class="pm-hint">Pick a place to ride</p>'}
-    ${legacy && home ? `<button type="button" class="pm-corner" data-menu="home"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>${esc(home.name)}</button>` : ''}`;
+`;   // ([1.0.1] no "Pick a place to ride" under it: the frame the same height as Côte des Brumes')
   const tools = document.getElementById('pmTools');
   if (tools) {
+    // ([1.0.1] Endless top left of the open map: past the closed slices before it)
+    const op = !atHome && (us || root).querySelector('.pm-slice.open'), rr = root.getBoundingClientRect?.();
+    tools.style.left = op && rr && op.getBoundingClientRect().width ? `${Math.round(op.getBoundingClientRect().left - rr.left + 10)}px` : '';
     tools.querySelectorAll('.pm-tool').forEach((b) => b.remove());
     for (const p of bubbles) tools.insertAdjacentHTML('beforeend', `<button type="button" class="pm-tool ${p.key === selected ? 'on' : ''}" data-place="${esc(p.key)}" aria-pressed="${p.key === selected}" title="${esc(p.sub)}">${p.key === 'endless' ? '∞ ' : ''}${esc(p.name)}</button>`);
   }
@@ -385,6 +401,9 @@ if (typeof document !== 'undefined') {
       onPick(selectedPlace());
       return;
     }
+    // ([1.0.1] a region's slice beside Côte des Brumes: that region's map, Côte des Brumes a slice)
+    const go = e.target.closest('[data-go]');
+    if (go) { view = ['eu', 'co'].includes(go.dataset.go) ? go.dataset.go : 'us'; setMenuView('legacy'); return; }
     // [menu home] "Long Valley" on the legacy maps: home
     const mv = e.target.closest('[data-menu]');
     if (mv) { setMenuView(mv.dataset.menu === 'legacy' ? 'legacy' : 'home'); return; }

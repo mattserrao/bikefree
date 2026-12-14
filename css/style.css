@@ -1093,8 +1093,7 @@ canvas.pm-trace { width: 100%; aspect-ratio: 16 / 10; display: block; border-rad
 .home-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
 .crumb { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 15px; margin-left: 4px; }
 .crumb[hidden] { display: none; }
-.setup[data-view="home"] #profileBtn, .setup[data-view="home"] #achBtn { display: none; }
-.setup:not([data-view="home"]) #devChip:not(.demo-on) { display: none; }   /* (owner: the trainer chip on the home screen only; while the demo's on, everywhere) */
+/* ([1.0.1] owner: "One header everywhere": the trainer chip, profile, Rides, Achievements and Settings on every screen) */
 .setup:not([data-view="home"]) .hub { display: none; }
 .setup:not([data-view="races"]) .races-view { display: none; }
 .setup:not([data-view="routes"]):not([data-view="workouts"]) .setup-grid { display: none; }
@@ -1221,3 +1220,42 @@ canvas.pm-trace { width: 100%; aspect-ratio: 16 / 10; display: block; border-rad
 .tour-img { display: block; width: calc(100% + 32px); margin: -16px -16px 2px; aspect-ratio: 16 / 7; object-fit: cover; border-radius: 14px 14px 0 0; background: var(--inset); }
 .tour-grand { border-color: var(--accent-line); }
 .tour-kick { display: block; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; font-weight: 700; color: var(--accent-ink); }
+/* [1.0.1, 14 Dec] one map: Côte des Brumes beside the US / Europe / Colombia slices (and, with a region open, a slice
+   itself); Endless top left; GPX hidden for now (owner) */
+.pm-row { display: flex; gap: 8px; align-items: stretch; }
+.pm-row > .city-mapwrap { flex: 1 1 auto; min-width: 0; }
+.pm-hslices { display: flex; gap: 8px; flex: none; }
+.pm-hslices[hidden] { display: none; }
+.pm-hslices .pm-slice { flex: 0 0 64px; }
+.place-map.at-home .pm-bar { display: none; }
+.place-map.at-home.has-place .pm-tools { display: flex; top: 20px; left: 22px; }
+.pm-stage { padding: 12px; }
+.pm-peek.pm-peek-home { left: 0; right: 0; transform: none; }
+.pm-peek-home img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 35% 50%; }
+.pm-add, .add-gpx-here { display: none !important; }
+@media (max-width: 640px) { .pm-hslices .pm-slice { flex-basis: 40px; } }
+.place-map:not(.at-home) .pm-tools { top: 22px; }   /* (a region open: Endless top left of its map — js/app/place-map.js sets its left) */
+.pm-slice.open > .pm-slice-name { top: auto; bottom: 6px; left: 8px; }
+/* [1.0.1] the home screen's big live cards: tall, the pictures cross-fading through their routes, the words over them */
+.hub-modes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.hub-mode.hm-big { position: relative; min-height: 460px; justify-content: flex-end; border: 0; background: #1b1d22; color: #fff; box-shadow: 0 2px 14px rgba(0,0,0,.12); }
+.hm-pics { position: absolute; inset: 0; }
+.hm-pics img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; aspect-ratio: auto; opacity: 0; animation: hm-fade 24s infinite; }
+.hm-pics img:nth-child(1) { opacity: 1; animation-delay: 0s; }
+.hm-pics img:nth-child(2) { animation-delay: 6s; }
+.hm-pics img:nth-child(3) { animation-delay: 12s; }
+.hm-pics img:nth-child(4) { animation-delay: 18s; }
+@keyframes hm-fade { 0% { opacity: 0; transform: scale(1.02); } 4% { opacity: 1; } 25% { opacity: 1; } 29% { opacity: 0; } 100% { opacity: 0; transform: scale(1.08); } }
+.hm-pics::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 40%, rgba(0,0,0,.72) 100%); }
+.hub-mode.hm-big .hm-tx { position: relative; padding: 22px 24px 24px; gap: 8px; }
+.hub-mode.hm-big b { font-size: 38px; letter-spacing: -.02em; }
+.hub-mode.hm-big small { color: rgba(255,255,255,.85); font-size: 15px; }
+.hm-live { justify-self: start; display: inline-flex; gap: 6px; align-items: center; padding: 6px 12px; border-radius: 999px; background: rgba(255,255,255,.16); backdrop-filter: blur(6px); font-size: 13px; font-weight: 600; }
+.hm-live:empty { display: none; }
+.hub-mode.hm-big:hover { transform: translateY(-3px); box-shadow: 0 6px 22px rgba(0,0,0,.2); }
+@media (prefers-reduced-motion: reduce) { .hm-pics img { animation: none; } .hm-pics img:not(:first-child) { display: none; } }
+@media (max-width: 700px) { .hub-mode.hm-big { min-height: 300px; } }
+/* [1.0.1] the route preview's Start stays in view */
+.pv-go { position: sticky; top: -22px; z-index: 5; display: grid; gap: 8px; background: var(--panel); padding: 8px 0; margin: -8px 0; }
+.pv-go .wk-pick { max-height: 50vh; }
+@media (max-width: 640px) { header #achBtn { display: none; } }   /* ([1.0.1] one header: on a phone, Achievements via the home card, so the header fits) */

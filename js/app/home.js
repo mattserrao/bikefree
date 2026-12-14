@@ -9,6 +9,7 @@
 // says where you are. The trainer chip is on the home screen only (owner), and anywhere while the demo's on.
 // (Part of the app: js/app.js imports every module in js/app/.)
 import { dataStore } from '../data/index.js';
+import * as store from '../store.js';   // [1.0.1] your last route (the Routes card's live line)
 import { levelFor } from '../xp.js';
 import { $, profiles, settings, imperial, escapeHtml, toast } from './core.js';
 import { chooseWorkout } from './workouts-ui.js';   // [workouts on routes]
@@ -78,6 +79,18 @@ export async function renderHome() {
   if (k.jersey) { $('hubKitSw').style.background = swatchCss(k.jersey); $('hubKitName').textContent = k.jersey.name; }
   $('hubKitSum').textContent = `${k.earned} of ${k.total} items earned`;
   renderAchCard(me);
+  renderLive(me);
+}
+
+/** [1.0.1] the big cards' live lines: Routes your last route ridden (else the featured one), Races the tour under way (else a new one). */
+async function renderLive(me) {
+  const rides = await store.listRides().catch(() => []);
+  const last = (rides || []).filter((r) => r.mode === 'route' && !r.demo).sort((a, b) => (b.startedAt || 0) - (a.startedAt || 0))[0];
+  const { activeTour } = await import('./tours-ui.js');   // (tours-ui imports this module: loaded when it's needed)
+  if (me !== run) return;
+  $('hmRoutesLive').textContent = last ? `Last ride · ${String(last.name || '').replace(/^Demo · /, '')}` : 'Featured · Tour des Brumes on Côte des Brumes';
+  const t = activeTour();
+  $('hmRacesLive').textContent = t ? `Under way · ${t.name}, stage ${t.stage + 1} of ${t.stages.length}` : 'New · the Grand Tour des Brumes, 8 stages';
 }
 
 /** Achievements: how many of every map's (and the general list's) are earned, and the latest three. */

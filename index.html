@@ -57,7 +57,7 @@
           </div>
         </section>
           <!-- [home, 14 Dec] (owner: "move demo under the paired trainer settings") -->
-          <button type="button" class="demo-btn toggle" id="demoBtn" title="Try everything without a bike: the rider holds 15 mph"><span class="tdot"></span><span id="demoLabel">No trainer? Ride the demo (holds 15 mph)</span></button>
+          <button type="button" class="demo-btn toggle" id="demoBtn" title="Try everything without a bike"><span class="tdot"></span><span id="demoLabel">No trainer? Ride the demo</span></button>
         <section class="device-notes" aria-live="polite">
           <p id="unsupported" class="notice" hidden>Bluetooth isn't available here — open this page in <b>Chrome</b> on your Mac, from <b>localhost</b>. You can still try <b>Demo</b>.</p>
           <div id="demoNote" class="notice demo-note" hidden>
@@ -93,10 +93,12 @@
         </section>
         <div class="hub-cont" id="hubCont" hidden></div>
         <div class="hub-modes">
-          <button type="button" class="hub-mode" data-view="routes"><img src="routes/places/goingtothesun.webp" alt="" width="320" height="180" loading="lazy" decoding="async"><span class="hm-tx"><b>Routes</b><small>Select a single route to ride</small></span></button>
-          
-          <button type="button" class="hub-mode hm-race" data-view="races"><img src="routes/places/picodeaguila.webp" alt="" width="320" height="180" loading="lazy" decoding="async"><span class="hm-tx"><b>Races</b><small>Stage-race tours, a single-route race, or build your own tour of 1–4 stages</small></span></button>
-          
+          <!-- [1.0.1] (owner: "how to make routes and races bigger, more interesting") big live cards: the pictures cross-fade
+               through their routes; a live line — your last route, the tour under way (js/app/home.js renderLive) -->
+          <button type="button" class="hub-mode hm-big" data-view="routes"><span class="hm-pics" aria-hidden="true"><img src="routes/places/goingtothesun.webp" alt=""><img src="routes/places/longvalley/lv-loop.webp" alt="" loading="lazy"><img src="routes/places/bigsur.webp" alt="" loading="lazy"><img src="routes/places/km18.webp" alt="" loading="lazy"></span>
+            <span class="hm-tx"><b>Routes</b><small>Select a single route to ride</small><span class="hm-live" id="hmRoutesLive"></span></span></button>
+          <button type="button" class="hub-mode hm-big hm-race" data-view="races"><span class="hm-pics" aria-hidden="true"><img src="routes/places/picodeaguila.webp" alt=""><img src="routes/places/longvalley/lv-kerbrume-classic.webp" alt="" loading="lazy"><img src="routes/places/longvalley/lv-pic.webp" alt="" loading="lazy"><img src="routes/places/alpedhuez.webp" alt="" loading="lazy"></span>
+            <span class="hm-tx"><b>Races</b><small>Stage-race tours, a single-route race, or build your own tour of 1–4 stages</small><span class="hm-live" id="hmRacesLive"></span></span></button>
         </div>
       </div>
     </section>
@@ -130,10 +132,14 @@
           <div class="pm-place" id="pmPlace" hidden>
             <div class="pm-bar"><button type="button" class="pm-back" id="pmBack"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>All places</button><div class="pm-title"><b id="pmName"></b><span class="muted" id="pmSub"></span></div></div>
             <div class="pm-view" id="pmCity" hidden>
+              <!-- [1.0.1] (owner: Côte des Brumes the main map, with US / Europe / Colombia as slices beside it) -->
+              <div class="pm-row">
               <div class="city-mapwrap">
                 <canvas id="cityMap" class="city-map" tabindex="0" role="img" aria-label="Map of the routes"></canvas>
                 <button type="button" class="city-fit" id="cityFit" hidden>Whole map</button>
                 <button type="button" class="city-lm" id="cityLm" aria-pressed="true" aria-label="Landmarks" hidden><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.6-6-11a6 6 0 0 1 12 0c0 5.4-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/></svg><span>Landmarks</span></button>
+              </div>
+              <div class="pm-hslices" id="pmHomeSlices" hidden></div>
               </div>
               <div class="city-maphint" id="cityMapHint" hidden></div>
             </div>
@@ -182,6 +188,8 @@
         <h3 class="pv-title" id="pvTitle">—</h3>
         <div class="pv-sub" id="pvSub"></div>
         <div class="facts" id="pvFacts"></div>
+        <!-- [1.0.1] (owner: "Sticky Start") Start, its note and the workout line stay in view down the long preview -->
+        <div class="pv-go" id="pvGo">
         <button id="startBtn" class="primary start">Start riding</button>
         <div class="start-note" id="startNote"></div>
         <!-- [workouts on routes, 14 Dec] ride a workout on this route: the trainer holds its watts, the route is the scenery -->
@@ -200,8 +208,9 @@
             <div class="spacer"></div><button type="button" class="link" id="wkClose">Close</button></div>
             <div class="wlist" id="workoutList"></div>
           </div>
-          <canvas id="pvWkChart" class="pv-chart pv-wkchart" hidden></canvas>
         </div>
+        </div>
+        <canvas id="pvWkChart" class="pv-chart pv-wkchart" hidden></canvas>
         <div class="pv-shots" id="pvShots" hidden></div>
         
         <canvas id="pvMap" class="pv-map"></canvas>
