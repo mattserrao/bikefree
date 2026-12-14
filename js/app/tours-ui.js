@@ -87,22 +87,26 @@ function renderContinue() {
 }
 /** [1.0.2] "Today's ride": the stage's climbing profile (its route loaded; the profile kept for the next time). */
 const profCache = new Map();
-async function drawStageProfile(st, info) {
+/** A stage's profile as points on a 400 × 60 box (its route loaded once; kept). */
+async function stageProfilePts(st, info) {
   const key = `${st.item}@${st.startM || 0}x${st.laps || 1}`;
-  let pts = profCache.get(key);
-  if (!pts) {
-    const item = raceRoutes().find((r) => r.id === st.item)?.item;
-    if (!item) return;
-    try {
-      const r = await loadRouteItem(item), len = (info.km || (r.lapM || r.total) / 1000) * 1000, startM = st.startM || 0;
-      const ele = Array.from({ length: 81 }, (_, i) => routeAt(r, wrapDist(r, startM + (len * i) / 80)).ele);
-      const lo = Math.min(...ele), hi = Math.max(lo + 30, ...ele);
-      pts = ele.map((e, i) => `${(i * 5).toFixed(1)},${(56 - ((e - lo) / (hi - lo)) * 50).toFixed(1)}`);
-      profCache.set(key, pts);
-    } catch { return; }
-  }
-  const svg = $('tdProf');
-  if (svg) svg.innerHTML = `<path d="M0,60 L${pts.join(' L')} L400,60 Z" class="td-fill"/><path d="M${pts.join(' L')}" class="td-line"/>`;
+  if (profCache.has(key)) return profCache.get(key);
+  const item = raceRoutes().find((r) => r.id === st.item)?.item;
+  if (!item) return null;
+  try {
+    const r = await loadRouteItem(item), len = (info.km || (r.lapM || r.total) / 1000) * 1000, startM = st.startM || 0;
+    const ele = Array.from({ length: 81 }, (_, i) => routeAt(r, wrapDist(r, startM + (len * i) / 80)).ele);
+    const lo = Math.min(...ele), hi = Math.max(lo + 30, ...ele);
+    const pts = ele.map((e, i) => `${(i * 5).toFixed(1)},${(56 - ((e - lo) / (hi - lo)) * 50).toFixed(1)}`);
+    profCache.set(key, pts);
+    return pts;
+  } catch { return null; }
+}
+const profPath = (pts) => `<path d="M0,60 L${pts.join(' L')} L400,60 Z" class="td-fill"/><path d="M${pts.join(' L')}" class="td-line"/>`;
+async function drawStageProfile(st, info, svg = null) {
+  const pts = await stageProfilePts(st, info);
+  const el = svg || $('tdProf');
+  if (pts && el) el.innerHTML = profPath(pts);
 }
 document.addEventListener('click', (e) => {
   if (e.target.closest('[data-tour-view]')) { setView('races'); showTab('tours'); return; }
@@ -140,7 +144,7 @@ function stageDone(tourId, stage, race) {
     const kept = Object.entries(J).filter(([j, v]) => (j === 'equipo' ? v === 0 && t.setup.mode === 'teams' : v === 'you')).map(([j]) => ({ id: j, name: JERSEYS[j] }));
     const stageWins = t.stageWins.you || 0;
     noteTour({ id: TOUR_BY_ID[t.id] ? t.id : 'custom', ...(TOUR_BY_ID[t.id]?.grand ? { grand: true } : {}), name: t.name, gcPlace: place, jerseys: kept, teamWin: J.equipo === 0 && t.setup.mode === 'teams', custom: !TOUR_BY_ID[t.id], stageWins });
-    d.history = [...(d.history || []), { id: t.id, name: t.name, at: Date.now(), gcPlace: place, jerseys: kept.map((j) => j.id), stageWins }].slice(-50);
+    d.history = [...(d.history || []), { id: t.id, name: t.name, at: Date.now(), gcPlace: place, jerseys: kept.map((j) => j.id), stageWins, stages: t.results.map((r) => r.userPlace ?? null) }].slice(-50);   // ([1.2.0] each stage's placing)
     d.active = null;
     toast(place === 1 ? `You win ${t.name}!` : `${t.name} finished: ${ord(place)} overall`);
   } else {
@@ -194,39 +198,195 @@ function standingsHtml(t) {
   return `<div class="seg tight tour-stabs">${[['gc', 'Overall'], ['points', 'Points'], ['kom', 'Mountains'], ['team', 'Team']].map(([k, l]) => `<button type="button" data-st="${k}" class="${k === stTab ? 'on' : ''}">${l}</button>`).join('')}</div>` +
     (list.length ? `<table class="tour-table"><tbody>${show.map((i) => `<tr class="${i === me ? 'me' : ''}"><td>${i + 1}</td><td>${escapeHtml(name(list[i]))}</td><td>${fmt(list[i], i)}</td></tr>`).join('')}</tbody></table>` : '<p class="hub-mu">After stage 1.</p>');
 }
+// ---------- [1.2.0] the Tours tab: rows of cards that flip open ----------
+// (owner: "instead of a vertical scroll, a horizontal carousel and also shows progress along each race series … When
+// clicking on a tour card, the card flips and expands showing the back and details/settings for the tour along with the
+// start button") Rows — Côte des Brumes, More tours, Your tours (with "+ Create a tour") — that scroll sideways. A card's
+// front: its picture, a bar per stage (ridden, next, to come), Under way / Won / Finished; its best result and how many
+// times finished. Clicked, it flips while growing into a panel: the stages (picture, numbers, profile, your placing), the
+// settings (difficulty, team plan, role, riders, kind — the field's locked once the tour begins: Start over to change it),
+// the rewards and Start. The settings are kept per tour.
+const prefsOf = (def) => {
+  const p = load().prefs?.[def.id] || {}, s = raceSetup(), f = def.field || {};
+  return { size: p.size ?? f.size ?? s.size, mode: p.mode ?? f.mode ?? s.mode, difficulty: p.difficulty ?? s.difficulty, plan: p.plan ?? s.plan, role: p.role ?? s.role };
+};
+function setPref(def, k, v) {
+  const d = load(); d.prefs = d.prefs || {}; d.prefs[def.id] = { ...prefsOf(def), [k]: v };
+  // (the tour under way: its team plan and role from the next stage; the field stays as it began)
+  if (d.active?.id === def.id && (k === 'plan' || k === 'role')) d.active.setup = { ...d.active.setup, [k]: v };
+  save(d);
+}
+/** Your record on a tour: times finished, the best overall place and its jerseys, the last run's stage placings. */
+function recordOf(def) {
+  const runs = (load().history || []).filter((h) => h.id === def.id);
+  if (!runs.length) return null;
+  const best = runs.reduce((a, b) => (b.gcPlace && (!a.gcPlace || b.gcPlace < a.gcPlace) ? b : a));
+  return { times: runs.length, place: best.gcPlace, jerseys: [...new Set(runs.flatMap((r) => r.jerseys || []))].filter((j) => j !== 'equipo'), last: runs[runs.length - 1] };
+}
+const defById = (id) => TOUR_BY_ID[id] || myTours().find((x) => x.id === id);
+function totals(def) {
+  const infos = def.stages.map(stageInfo);
+  return { infos, km: infos.reduce((a, x) => a + (x.km || 0), 0), climb: infos.reduce((a, x) => a + (x.climb || 0), 0) };
+}
+const nums = (km, climb) => `${fmtDist(km * 1000, 1)} ${distUnit()} · ${Math.round(fmtElev(climb)).toLocaleString()} ${elevUnit()}`;
+function progressBars(def, t, rec) {
+  const n = def.stages.length, at = t ? t.stage : -1, all = !t && !!rec;
+  return `<div class="tc-dots" aria-label="Stages">${def.stages.map((_, i) => `<i class="${all || i < at ? 'd' : i === at ? 'n' : ''}"></i>`).join('')}<span>${t ? `Stage ${at + 1} of ${n}` : all ? 'All stages ridden' : `${n} stage${n === 1 ? '' : 's'}`}</span></div>`;
+}
+function standingLine(t) {
+  const gc = standings(t, 'gc'), me = gc.findIndex((r) => r.id === 'you'), J = jerseys(t);
+  const worn = ['lider', 'puntos', 'montana'].filter((j) => J[j] === 'you');
+  const pos = !t.stage ? 'Not ridden yet' : me === 0 ? 'Leading the overall' : me > 0 ? `${ord(me + 1)} overall, ${fmtT(gc[me].value - gc[0].value)} down` : '';
+  return `${pos}${worn.length ? ` · wearing ${worn.map((j) => `${jerseySvg(j)} ${JERSEYS[j]}`).join(', ')}` : ''}`;
+}
+function cardFront(def) {
+  const t = activeTour()?.id === def.id ? activeTour() : null, rec = recordOf(def), { km, climb } = totals(def), img = tourImage(def);
+  const badge = t ? '<span class="tc-badge live">Under way</span>' : rec?.place === 1 ? '<span class="tc-badge won">Won</span>' : rec ? `<span class="tc-badge done">Finished ${ord(rec.place)}</span>` : '';
+  const res = t ? standingLine(t) : rec ? `Best: ${rec.place === 1 ? 'won overall' : `${ord(rec.place)} overall`}${rec.jerseys.length ? ` · ${rec.jerseys.map((j) => `${jerseySvg(j)} ${JERSEYS[j]}`).join(', ')}` : ''} · finished ${rec.times}×` : 'Not started';
+  return `<div class="tc-pic">${img ? `<img src="${escapeHtml(img)}" alt="" loading="lazy" decoding="async">` : ''}${badge}${def.grand ? '<span class="tc-kick">Grand tour</span>' : ''}</div>
+    <div class="tc-body"><b>${escapeHtml(def.name)}</b><small>${escapeHtml(def.where || 'Your tour')} · ${nums(km, climb)}</small>${progressBars(def, t, rec)}<div class="tc-res">${res}</div></div>`;
+}
+const segH = (k, list, on, locked) => `<div class="seg tight" data-tp="${k}" role="group">${list.map(([v, l]) => `<button type="button" data-v="${v}" class="${v === on ? 'on' : ''}" ${locked ? 'disabled' : ''}>${l}</button>`).join('')}</div>`;
+function cardBack(def) {
+  const t = activeTour()?.id === def.id ? activeTour() : null, rec = recordOf(def), { infos, km, climb } = totals(def), img = tourImage(def), p = prefsOf(def);
+  const locked = !!t, other = activeTour() && !t ? activeTour() : null, mine = !TOUR_BY_ID[def.id];
+  const place = (i) => (t ? t.results[i]?.userPlace : rec?.last?.stages?.[i]);
+  const reward = mine ? 'Tour winner jersey' : (KIT_ITEMS.find((it) => it.slot === 'jersey' && it.unlock.some((r) => r.type === 'tour' && r.kind === 'win' && r.tour === def.id))?.name || def.name) + ' jersey';
+  const stages = infos.map((x, i) => {
+    const done = t ? i < t.stage : !!rec, next = t && i === t.stage, pl = place(i);
+    return `<li class="${done ? 'd' : ''}${next ? ' n' : ''}"><span class="no">${done ? '✓' : i + 1}</span>${stageImage(def.stages[i]) ? `<img src="${escapeHtml(stageImage(def.stages[i]))}" alt="" loading="lazy">` : '<span class="ph"></span>'}
+      <span class="sn"><b>${escapeHtml(x.name)}</b><small>${x.sub ? `${escapeHtml(x.sub)} · ` : ''}${x.km != null ? nums(x.km, x.climb || 0) : ''}</small></span>
+      <span class="sp"><svg viewBox="0 0 400 60" preserveAspectRatio="none" data-prof="${i}" aria-hidden="true"></svg><small>${next ? 'Next' : pl ? (t ? ord(pl) : `last: ${ord(pl)}`) : ''}</small></span></li>`;
+  }).join('');
+  const status = t ? standingLine(t) : rec ? `Your best: ${rec.place === 1 ? 'won' : ord(rec.place)} overall · finished ${rec.times}×` : 'Not ridden yet';
+  const go = t ? `Ride stage ${t.stage + 1}` : rec ? 'Ride it again' : 'Start stage 1';
+  return `<div class="tb-head">${img ? `<img src="${escapeHtml(img)}" alt="">` : ''}<div class="tb-t"><b>${escapeHtml(def.name)}</b><small>${escapeHtml(def.where || 'Your tour')} · ${def.stages.length} stage${def.stages.length === 1 ? '' : 's'} · ${nums(km, climb)}</small></div>
+      <button type="button" class="tb-close" data-tf-close aria-label="Close">×</button></div>
+    <div class="tb-body"><div><h4>Stages</h4><ol class="tb-st">${stages}</ol><p class="tb-status">${status}</p>
+      ${t && t.stage ? `<details class="tb-stand"><summary>Standings</summary>${standingsHtml(t)}</details>` : ''}</div>
+      <div class="tb-set"><div><span class="lab">Difficulty</span>${segH('difficulty', [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']], p.difficulty, locked)}</div>
+        <div><span class="lab">Team plan</span>${segH('plan', [['protect', 'Protect'], ['sprint', 'Sprint'], ['breakaway', 'Breakaway'], ['climber', 'Climber']], p.plan, false)}</div>
+        <div><span class="lab">Your role</span>${segH('role', [['leader', 'Leader'], ['domestique', 'Domestique']], p.role, false)}</div>
+        <div><label class="lab" for="tpSize">Riders: <b id="tpSizeOut">${t ? t.setup.size : p.size}</b>${def.field?.size ? ` (the tour's own: ${def.field.size})` : ''}</label><input type="range" id="tpSize" min="5" max="40" step="1" value="${t ? t.setup.size : p.size}" ${locked ? 'disabled' : ''}></div>
+        <div><span class="lab">Kind</span>${segH('mode', [['teams', 'Teams'], ['ffa', 'Free-for-all']], t ? t.setup.mode : p.mode, locked)}</div>
+        ${locked ? '<p class="tb-lock">The field is set for this tour. <button type="button" class="link" data-tf-restart>Start over</button> to change it.</p>' : ''}
+        <div class="tb-prize"><b>Win it: ${escapeHtml(reward)}</b><span>+600 XP${def.grand ? ' · finish it: +400 XP and the finisher’s socks' : ''}</span><span class="tour-jl">${['lider', 'puntos', 'montana', 'equipo'].map((j) => `<span>${jerseySvg(j)}${JERSEYS[j]}</span>`).join('')}</span></div></div></div>
+    <div class="tb-foot"><small>${t ? 'Team plan and role apply from the next stage' : other ? `${escapeHtml(other.name)} is under way: starting this one abandons it` : 'One stage per sitting · your progress is saved'}</small>
+      ${mine && !t ? '<button type="button" class="hbtn" data-tf-delete>Delete</button>' : ''}${t ? '<button type="button" class="hbtn" data-tf-abandon>Abandon tour</button>' : ''}
+      <button type="button" class="primary" data-tf-go ${trainer.connected ? '' : 'disabled'}>${trainer.connected ? go : 'Connect the trainer to start'}</button></div>`;
+}
 function renderTours() {
   const box = $('rvTours');
   if (!box) return;
-  const t = activeTour();
-  // ([1.1.0] owner: the tours' field settings were at the very bottom, far from Start: a compact bar at the top — a prebuilt
-  //  tour sets its own field size and kind; difficulty, team plan and role are yours)
-  const r = raceSetup(), seg = (name, list, on) => `<div class="seg tight" data-set="${name}" role="group">${list.map(([v, l]) => `<button type="button" data-v="${v}" class="${v === on ? 'on' : ''}">${l}</button>`).join('')}</div>`;
-  const bar = `<section class="hub-card tour-set"><span class="lab">Difficulty</span>${seg('difficulty', [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']], r.difficulty)}
-    <span class="lab">Team plan</span>${seg('plan', [['protect', 'Protect'], ['sprint', 'Sprint'], ['breakaway', 'Breakaway'], ['climber', 'Climber']], r.plan)}
-    <span class="lab">Your role</span>${seg('role', [['leader', 'Leader'], ['domestique', 'Domestique']], r.role)}</section>`;
-  box.innerHTML = bar + (t ? `<section class="hub-card tour-now"><h3>${escapeHtml(t.name)} · standings after ${t.stage} of ${t.stages.length} stages</h3>${standingsHtml(t)}</section>` : '') +
-    // ([brumes tours] grouped by region, then yours)
-    REGIONS.map((g) => { const list = TOURS.filter((d) => d.region === g); return list.length ? `<h3 class="tour-group">${escapeHtml(g)}</h3><div class="tours">${list.map((d) => tourCard(d)).join('')}</div>` : ''; }).join('') +
-    (myTours().length ? `<h3 class="tour-group">Your tours</h3><div class="tours">${myTours().map((d) => tourCard(d, { mine: true })).join('')}</div>` : '');
+  const row = (title, defs, extra = '') => `<section class="tc-region"><div class="tc-rh"><h3>${escapeHtml(title)}</h3><small>${defs.length} tour${defs.length === 1 ? '' : 's'}</small>
+      <div class="tc-arr"><button type="button" data-dir="-1" aria-label="Back">‹</button><button type="button" data-dir="1" aria-label="More">›</button></div></div>
+    <div class="tc-row" tabindex="0">${extra}${defs.map((d) => `<button type="button" class="tc-card${d.grand ? ' grand' : ''}" data-tour="${escapeHtml(d.id)}">${cardFront(d)}</button>`).join('')}</div></section>`;
+  const brumes = TOURS.filter((d) => d.region === 'Côte des Brumes'), more = TOURS.filter((d) => d.region !== 'Côte des Brumes');
+  box.innerHTML = row('Côte des Brumes', brumes) + row('More tours', more)
+    + row('Your tours', myTours(), '<button type="button" class="tc-card tc-new" data-tf-create><span>+</span><b>Create a tour</b><small>1–4 stages on any routes</small></button>');
+  for (const sec of box.querySelectorAll('.tc-region')) {
+    const r = sec.querySelector('.tc-row'), [b0, b1] = sec.querySelectorAll('.tc-arr button');
+    const upd = () => { b0.disabled = r.scrollLeft < 4; b1.disabled = r.scrollLeft + r.clientWidth >= r.scrollWidth - 4; sec.querySelector('.tc-arr').hidden = r.scrollWidth <= r.clientWidth + 4; };
+    r.addEventListener('scroll', upd); requestAnimationFrame(upd);
+  }
 }
+addEventListener('resize', () => { for (const sec of document.querySelectorAll('.tc-region')) sec.querySelector('.tc-row')?.dispatchEvent(new Event('scroll')); if (flip) place(flip.el, target()); });
 $('rvTours')?.addEventListener('click', (e) => {
-  const st = e.target.closest('[data-st]');
-  if (st) { stTab = st.dataset.st; renderTours(); return; }
-  const go = e.target.closest('[data-tour-start]');
-  if (go) { startTour(go.dataset.tourStart); return; }
-  const del = e.target.closest('[data-tour-delete]');
-  if (del && confirm('Delete this tour?')) { const d = load(); d.mine = (d.mine || []).filter((x) => x.id !== del.dataset.tourDelete); save(d); renderTours(); }
+  const a = e.target.closest('.tc-arr button');
+  if (a) { const r = a.closest('.tc-region').querySelector('.tc-row'); r.scrollBy({ left: +a.dataset.dir * r.clientWidth * 0.8, behavior: 'smooth' }); return; }
+  if (e.target.closest('[data-tf-create]')) { showTab('build'); return; }
+  const c = e.target.closest('.tc-card[data-tour]');
+  if (c) openTour(c);
 });
-bindField($('rvTours'), () => renderTours());
+$('rvTours')?.addEventListener('keydown', (e) => {
+  const r = e.target.closest?.('.tc-row');
+  if (r && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { r.scrollBy({ left: (e.key === 'ArrowRight' ? 1 : -1) * 320, behavior: 'smooth' }); e.preventDefault(); }
+});
 
-/** Start a tour (prebuilt id or one of yours): asked first if another is under way; then its first stage. */
+// the flip: the card's rectangle grows into a centred panel while it turns over; closing reverses it
+let flip = null;
+const reduce = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+function target() { const w = Math.min(1000, innerWidth - 32), h = Math.min(680, innerHeight - 40); return { left: (innerWidth - w) / 2, top: (innerHeight - h) / 2, width: w, height: h }; }
+const place = (el, r) => Object.assign(el.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` });
+function openTour(card) {
+  if (flip) return;
+  const def = defById(card.dataset.tour);
+  if (!def) return;
+  const scrim = document.createElement('div'), el = document.createElement('div');
+  scrim.className = 'tf-scrim';
+  el.className = 'tf'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', def.name); el.dataset.tour = def.id;
+  el.innerHTML = `<div class="tf-in"><div class="tf-face tf-front">${cardFront(def)}</div><div class="tf-face tf-back">${cardBack(def)}</div></div>`;
+  place(el, card.getBoundingClientRect());
+  document.body.append(scrim, el);
+  card.style.visibility = 'hidden';
+  flip = { el, scrim, card, def };
+  const go = () => { place(el, target()); el.classList.add('open'); scrim.classList.add('on'); };
+  if (reduce()) { el.classList.add('instant'); go(); } else requestAnimationFrame(() => requestAnimationFrame(go));
+  bindBack(el, def);
+  setTimeout(() => el.querySelector('[data-tf-close]')?.focus(), reduce() ? 0 : 560);
+}
+function closeTour({ now = false } = {}) {
+  if (!flip) return;
+  const { el, scrim, card } = flip; flip = null;
+  const done = () => { el.remove(); scrim.remove(); card.style.visibility = ''; if (card.isConnected) card.focus({ preventScroll: true }); };
+  if (now || reduce() || !card.isConnected) { done(); return; }
+  place(el, card.getBoundingClientRect()); el.classList.remove('open'); scrim.classList.remove('on');
+  setTimeout(done, 560);
+}
+/** The back drawn again (a setting changed), the panel kept open. */
+function redrawBack() {
+  if (!flip) return;
+  flip.el.querySelector('.tf-back').innerHTML = cardBack(flip.def);
+  flip.el.querySelector('.tf-front').innerHTML = cardFront(flip.def);
+  drawBackProfiles(flip.el, flip.def);
+}
+function drawBackProfiles(el, def) {
+  def.stages.forEach((st, i) => { const svg = el.querySelector(`svg[data-prof="${i}"]`); if (svg) drawStageProfile(st, stageInfo(st), svg); });
+}
+function bindBack(el, def) {
+  drawBackProfiles(el, def);
+  el.addEventListener('click', (e) => {
+    if (e.target.closest('[data-tf-close]')) { closeTour(); return; }
+    const st = e.target.closest('[data-st]');
+    if (st) { stTab = st.dataset.st; redrawBack(); el.querySelector('.tb-stand')?.setAttribute('open', ''); return; }
+    const b = e.target.closest('[data-tp] button[data-v]');
+    if (b && !b.disabled) { setPref(def, b.parentElement.dataset.tp, b.dataset.v); redrawBack(); renderContinue(); return; }
+    if (e.target.closest('[data-tf-go]')) {
+      const t = activeTour();
+      closeTour({ now: true });
+      if (t?.id === def.id) rideNextStage(); else startTour(def.id);
+      return;
+    }
+    if (e.target.closest('[data-tf-restart]')) {
+      if (!confirm(`Start ${def.name} over? Its progress so far is dropped; the field takes your settings.`)) return;
+      const d = load(); d.active = null; save(d);
+      redrawBack(); renderAll();
+      return;
+    }
+    if (e.target.closest('[data-tf-abandon]')) {
+      if (!confirm(`Abandon ${def.name}? Its progress is lost.`)) return;
+      const d = load(); d.active = null; save(d); closeTour({ now: true }); renderAll(); return;
+    }
+    if (e.target.closest('[data-tf-delete]')) {
+      if (!confirm('Delete this tour?')) return;
+      const d = load(); d.mine = (d.mine || []).filter((x) => x.id !== def.id); save(d); closeTour({ now: true }); renderTours();
+    }
+  });
+  el.addEventListener('input', (e) => { if (e.target.id === 'tpSize') el.querySelector('#tpSizeOut').textContent = e.target.value; });
+  el.addEventListener('change', (e) => { if (e.target.id === 'tpSize') { setPref(def, 'size', Number(e.target.value)); redrawBack(); } });
+}
+document.addEventListener('click', (e) => { if (flip && e.target === flip.scrim) closeTour(); });
+document.addEventListener('keydown', (e) => { if (flip && e.key === 'Escape') { e.preventDefault(); closeTour(); } });
+onView((v) => { if (v !== 'races') closeTour({ now: true }); });
+
+/** Start a tour (prebuilt id or one of yours) with its settings: asked first if another is under way; then its first stage. */
 export function startTour(id) {
-  const def = TOUR_BY_ID[id] || myTours().find((x) => x.id === id);
+  const def = defById(id);
   if (!def) return;
   const cur = activeTour();
-  if (cur && !confirm(`${cur.name} is under way (stage ${cur.stage + 1} of ${cur.stages.length}). Abandon it and start ${def.name}?`)) return;
-  const s = raceSetup(), f = def.field || {};
-  const tour = newTour(def, { size: f.size ?? s.size, mode: f.mode ?? s.mode, difficulty: s.difficulty, plan: s.plan, role: s.role, ftp: settings.ftp, seed: (Date.now() / 1000) | 0 });
+  if (cur && cur.id !== id && !confirm(`${cur.name} is under way (stage ${cur.stage + 1} of ${cur.stages.length}). Abandon it and start ${def.name}?`)) return;
+  const p = prefsOf(def);
+  const tour = newTour(def, { ...p, ftp: settings.ftp, seed: (Date.now() / 1000) | 0 });
   const d = load(); d.active = tour; save(d);
   renderAll();
   rideNextStage();

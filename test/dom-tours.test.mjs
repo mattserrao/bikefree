@@ -16,12 +16,16 @@ test('the Races section opens on the tours: the prebuilt ones and the standings 
   $('homeLink').click();
   doc.querySelector('.hub-mode[data-view="races"]').click();
   assert.equal(doc.querySelector('[data-rtab="tours"]').getAttribute('aria-selected'), 'true');
-  await page.until(() => $('rvTours').querySelectorAll('.tour').length >= 9, 4000, 'the tours');
-  const names = [...$('rvTours').querySelectorAll('.tour h3')].map((h) => h.textContent);
-  assert.deepEqual(names.slice(5, 9), ['Vuelta al Valle', 'Alpine tour', 'West Coast tour', 'Upstate NY tour'], '([brumes tours] after the five Côte des Brumes tours)');
-  const alpine = $('rvTours').querySelector('[data-tour="alpine"]');
-  assert.match(alpine.textContent, /Les 21 Virages/);
-  assert.match(alpine.textContent, /Le Bourg-d'Oisans/);
+  await page.until(() => $('rvTours').querySelectorAll('.tc-card[data-tour]').length >= 9, 4000, 'the tours');
+  const names = [...$('rvTours').querySelectorAll('.tc-card[data-tour] .tc-body > b')].map((h) => h.textContent);
+  assert.deepEqual(names.slice(5, 9), ['Vuelta al Valle', 'Alpine tour', 'West Coast tour', 'Upstate NY tour'], '([1.2.0] "More tours" after the five Côte des Brumes tours)');
+  // (the Alpine tour's stages: on its card's back)
+  $('rvTours').querySelector('.tc-card[data-tour="alpine"]').click();
+  const back = doc.querySelector('.tf[data-tour="alpine"] .tf-back');
+  assert.match(back.textContent, /Les 21 Virages/);
+  assert.match(back.textContent, /Le Bourg-d'Oisans/);
+  doc.querySelector('.tf [data-tf-close]').click();
+  await page.until(() => !doc.querySelector('.tf'), 2000, 'closed');
   assert.equal($('hubCont').hidden, true, 'no tour under way');
   assert.deepEqual(page.errors.map(String), []);
 });
@@ -69,19 +73,30 @@ test('a tour of your own: created, its one stage raced, scored, and its XP saved
   assert.deepEqual(page.errors.map(String), []);
 });
 
-test('[brumes tours] the Tours tab: grouped by region, Côte des Brumes first, each card with a stage\'s picture; the grand tour\'s 8 stages', async () => {
+test('[1.2.0] the Tours tab: rows that scroll sideways (Côte des Brumes, More tours, Your tours with Create a tour); a card flips open with its stages, settings and Start', async () => {
   $('homeLink').click();
   doc.querySelector('.hub-mode[data-view="races"]').click();
   doc.querySelector('[data-rtab="tours"]').click();
-  await page.until(() => $('rvTours').querySelectorAll('.tour').length >= 9, 4000, 'the tours');
-  const groups = [...$('rvTours').querySelectorAll('.tour-group')].map((h) => h.textContent);
-  assert.deepEqual(groups.slice(0, 4), ['Côte des Brumes', 'Colombia', 'France', 'United States']);
-  for (const card of $('rvTours').querySelectorAll('.tour')) assert.ok(card.querySelector('img.tour-img')?.getAttribute('src'), `${card.dataset.tour}: a picture`);
-  const grand = $('rvTours').querySelector('[data-tour="grand-tour-brumes"]');
-  assert.equal(grand.querySelectorAll('.tour-st li').length, 8);
-  assert.match(grand.textContent, /Grand Tour des Brumes champion jersey/);
-  assert.match(grand.textContent, /finisher’s socks/);
+  await page.until(() => $('rvTours').querySelectorAll('.tc-card[data-tour]').length >= 9, 4000, 'the tours');
+  assert.deepEqual([...$('rvTours').querySelectorAll('.tc-rh h3')].map((h) => h.textContent), ['Côte des Brumes', 'More tours', 'Your tours']);
+  assert.ok($('rvTours').querySelector('[data-tf-create]'), 'Create a tour');
+  for (const card of $('rvTours').querySelectorAll('.tc-card[data-tour]')) assert.ok(card.querySelector('.tc-pic img')?.getAttribute('src'), `${card.dataset.tour}: a picture`);
   assert.match($('rvTours').querySelector('[data-tour="tour-kerbrume"] img').getAttribute('src'), /longvalley\/lv-kerbrume-classic\.webp$/);
+  const grand = $('rvTours').querySelector('[data-tour="grand-tour-brumes"]');
+  assert.equal(grand.querySelectorAll('.tc-dots i').length, 8, 'a bar per stage');
+  assert.match(grand.textContent, /Not started/);
+  grand.click();
+  const f = doc.querySelector('.tf[data-tour="grand-tour-brumes"]');
+  assert.ok(f, 'the card flipped open');
+  assert.equal(f.querySelectorAll('.tb-st li').length, 8);
+  assert.match(f.textContent, /Grand Tour des Brumes champion jersey/);
+  assert.match(f.textContent, /finisher’s socks/);
+  assert.ok(f.querySelector('[data-tf-go]'));
+  f.querySelector('[data-tp="difficulty"] [data-v="hard"]').click();
+  assert.ok(f.querySelector('[data-tp="difficulty"] [data-v="hard"]').classList.contains('on'), 'a setting kept for this tour');
+  f.querySelector('[data-tp="difficulty"] [data-v="medium"]').click();
+  page.window.document.dispatchEvent(new page.window.KeyboardEvent('keydown', { key: 'Escape' }));
+  await page.until(() => !doc.querySelector('.tf'), 2000, 'closed');
   // (each Côte des Brumes stage one of the map's own routes: this page boots with no cities, so from the presets file)
   const { TOURS } = await import('../js/race/tours.js');
   const { readFileSync } = await import('node:fs');
@@ -110,5 +125,41 @@ test('[brumes tours] a tour under way, saved by the last version (v0.28.1\'s sha
   const { raceRoutes } = await import('../js/app/races-view.js');
   assert.ok(raceRoutes().some((r) => r.id === activeTour().stages[1].item), 'its next stage\'s route still there');
   page.window.localStorage.removeItem(`bikefree.tours.v1.${profiles.active?.id || 'local'}`);
+  assert.deepEqual(page.errors.map(String), []);
+});
+
+test('[1.2.0] progress on the cards: the tour under way (stage bars, its placings, the field locked until Start over), a tour finished twice (its best, finished 2×)', async () => {
+  const { newTour } = await import('../js/race/stage-race.js');
+  const { TOUR_BY_ID } = await import('../js/race/tours.js');
+  const key = `bikefree.tours.v1.${profiles.active?.id || 'local'}`;
+  const t = newTour(TOUR_BY_ID['grand-tour-brumes'], { size: 30, mode: 'teams', difficulty: 'medium', plan: 'protect', role: 'leader', ftp: 200, seed: 3 });
+  Object.assign(t, { stage: 2, gc: { you: 3000, b1: 2990 }, names: { b1: 'A' }, results: [{ stage: 0, userPlace: 3, field: 30 }, { stage: 1, userPlace: 5, field: 30 }] });
+  page.window.localStorage.setItem(key, JSON.stringify({ active: t, mine: [], history: [
+    { id: 'tour-pic', name: 'Tour du Pic', at: 1, gcPlace: 4, jerseys: [], stageWins: 0, stages: [6, 4] },
+    { id: 'tour-pic', name: 'Tour du Pic', at: 2, gcPlace: 1, jerseys: ['montana'], stageWins: 1, stages: [2, 1] }] }));
+  $('homeLink').click();
+  doc.querySelector('.hub-mode[data-view="races"]').click();
+  doc.querySelector('[data-rtab="tours"]').click();
+  await page.until(() => $('rvTours').querySelector('.tc-card[data-tour="grand-tour-brumes"] .tc-badge'), 4000, 'the cards');
+  const g = $('rvTours').querySelector('.tc-card[data-tour="grand-tour-brumes"]');
+  assert.match(g.querySelector('.tc-badge').textContent, /Under way/);
+  assert.equal(g.querySelectorAll('.tc-dots i.d').length, 2, 'two stages ridden');
+  assert.equal(g.querySelectorAll('.tc-dots i.n').length, 1, 'the next');
+  const pic = $('rvTours').querySelector('.tc-card[data-tour="tour-pic"]');
+  assert.match(pic.querySelector('.tc-badge').textContent, /Won/);
+  assert.match(pic.textContent, /finished 2×/);
+  assert.match(pic.textContent, /Mountains/);
+  g.click();
+  const f = doc.querySelector('.tf[data-tour="grand-tour-brumes"]');
+  const rows = [...f.querySelectorAll('.tb-st li')];
+  assert.match(rows[0].textContent, /3rd/); assert.match(rows[1].textContent, /5th/); assert.match(rows[2].textContent, /Next/);
+  assert.ok(f.querySelector('[data-tp="mode"] button').disabled && f.querySelector('#tpSize').disabled && f.querySelector('[data-tp="difficulty"] button').disabled, 'the field locked');
+  assert.ok(!f.querySelector('[data-tp="plan"] button').disabled, 'the team plan isn\'t');
+  assert.match(f.querySelector('[data-tf-go]').textContent, /Ride stage 3|Connect/);
+  f.querySelector('[data-tf-restart]').click();   // (confirm: yes)
+  assert.equal(f.querySelector('#tpSize').disabled, false, 'Start over: the field unlocked');
+  assert.equal(JSON.parse(page.window.localStorage.getItem(key)).active, null);
+  f.querySelector('[data-tf-close]').click();
+  page.window.localStorage.removeItem(key);
   assert.deepEqual(page.errors.map(String), []);
 });
