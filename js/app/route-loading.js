@@ -22,7 +22,7 @@ const routeLoads = new Map();
 function loadRouteItem(item) {
   if (routeCache.has(item.id)) return Promise.resolve(routeCache.get(item.id));
   if (!routeLoads.has(item.id)) routeLoads.set(item.id, loadRouteItemNow(item).finally(() => routeLoads.delete(item.id)));
-  return routeLoads.get(item.id);
+  return routeLoads.get(item.id).then((r) => { if (r && !r.itemId) r.itemId = item.id; return r; });   // ([1.0.2] the menu's id, saved with a ride: "Ride it again")
 }
 const graphNets = new Map();   // [pgh] a road graph's network by URL: its free ride and its routes share one
 const graphNetsDone = new Map(), graphMaps = new Map(), graphMapLabels = new Map();   // (loaded: for the city card's map, which draws synchronously)

@@ -16,6 +16,8 @@ import { raceSetup, setStageContext } from './race-ui.js';
 import { raceRoutes, startRaceOn, fieldHtml, bindField, onRaceTab, showTab } from './races-view.js';
 import { noteTour } from './xp-ui.js';
 import { onView, setView } from './home.js';
+import { routeAt, wrapDist } from '../gpx.js';   // [1.0.2] the stage's profile on "Today's ride"
+import { loadRouteItem } from './route-loading.js';
 
 // ---------- storage (per rider, this device) ----------
 const key = () => `bikefree.tours.v1.${profiles.active?.id || 'local'}`;
@@ -57,6 +59,23 @@ function renderContinue() {
     const st = t.stages[t.stage], info = stageInfo(st), J = jerseys(t), gc = standings(t, 'gc'), me = gc.findIndex((r) => r.id === 'you');
     const gap = me > 0 ? ` · ${ord(me + 1)} overall, ${fmtT(gc[me].value - gc[0].value)} down` : me === 0 && t.stage > 0 ? ' · you lead the overall' : '';
     const worn = Object.entries(J).filter(([j, v]) => v === 'you' && j !== 'equipo').map(([j]) => JERSEYS[j]);
+    // [1.0.2] (owner: "If you have an active tour, it should be on the main page to resume on your next ride") the home
+    // screen's "Today's ride": the stage's picture, its profile, where you stand, and one click to ride it
+    if (id === 'hubCont') {
+      const img = stageImage(st) || tourImage(TOUR_BY_ID[t.id] || t);
+      el.classList.add('hub-today');
+      el.innerHTML = `${img ? `<img class="td-img" src="${escapeHtml(img)}" alt="">` : ''}<div class="td-body">
+        <small class="td-k">Today's ride · ${escapeHtml(t.name)}</small>
+        <b class="td-t">Stage ${t.stage + 1} of ${t.stages.length} · ${escapeHtml(info.name)}</b>
+        <small class="td-s">${info.km != null ? `${fmtDist(info.km * 1000, 1)} ${distUnit()}` : ''}${info.climb != null ? ` · ${fmtElev(info.climb)} ${elevUnit()} climbing` : ''}${gap}${worn.length ? ` · you wear ${worn.join(', ')}` : ''}</small>
+        <svg class="td-prof" id="tdProf" viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <div class="td-acts"><button type="button" class="primary" data-tour-go ${trainer.connected ? '' : 'disabled'}>${trainer.connected ? `Ride stage ${t.stage + 1}` : 'Connect the trainer to ride'}</button>
+          <span class="hc-j">${Object.entries(J).filter(([j, v]) => v === 'you' && j !== 'equipo').map(([j]) => jerseySvg(j)).join('')}</span>
+          <button type="button" class="link" data-tour-view>Standings</button></div></div>`;
+      el.hidden = false;
+      drawStageProfile(st, info);
+      continue;
+    }
     el.innerHTML = `<span class="hc-j">${Object.entries(J).filter(([j, v]) => v === 'you' && j !== 'equipo').map(([j]) => jerseySvg(j)).join('') || jerseySvg('lider')}</span>` +
       `<div class="hc-t"><b>${t.stage === 0 ? 'Start' : 'Continue'} ${escapeHtml(t.name)} · Stage ${t.stage + 1} of ${t.stages.length}</b>` +
       `<small>${escapeHtml(info.name)}${info.km != null ? ` · ${fmtDist(info.km * 1000, 1)} ${distUnit()}` : ''}${gap}${worn.length ? ` · you wear ${worn.join(', ')}` : ''}</small></div>` +
@@ -65,7 +84,27 @@ function renderContinue() {
     el.hidden = false;
   }
 }
+/** [1.0.2] "Today's ride": the stage's climbing profile (its route loaded; the profile kept for the next time). */
+const profCache = new Map();
+async function drawStageProfile(st, info) {
+  const key = `${st.item}@${st.startM || 0}x${st.laps || 1}`;
+  let pts = profCache.get(key);
+  if (!pts) {
+    const item = raceRoutes().find((r) => r.id === st.item)?.item;
+    if (!item) return;
+    try {
+      const r = await loadRouteItem(item), len = (info.km || (r.lapM || r.total) / 1000) * 1000, startM = st.startM || 0;
+      const ele = Array.from({ length: 81 }, (_, i) => routeAt(r, wrapDist(r, startM + (len * i) / 80)).ele);
+      const lo = Math.min(...ele), hi = Math.max(lo + 30, ...ele);
+      pts = ele.map((e, i) => `${(i * 5).toFixed(1)},${(56 - ((e - lo) / (hi - lo)) * 50).toFixed(1)}`);
+      profCache.set(key, pts);
+    } catch { return; }
+  }
+  const svg = $('tdProf');
+  if (svg) svg.innerHTML = `<path d="M0,60 L${pts.join(' L')} L400,60 Z" class="td-fill"/><path d="M${pts.join(' L')}" class="td-line"/>`;
+}
 document.addEventListener('click', (e) => {
+  if (e.target.closest('[data-tour-view]')) { setView('races'); showTab('tours'); return; }
   if (e.target.closest('[data-tour-go]')) { rideNextStage(); return; }
   if (e.target.closest('[data-tour-abandon]')) {
     const t = activeTour();

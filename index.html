@@ -11,6 +11,9 @@
 <body>
   <!-- ================= SETUP ================= -->
   <div id="setup" class="setup">
+    <!-- [1.0.2] (owner: "a slow, quiet looping clip of a bunch riding through Côte des Brumes behind the header") the home
+         screen's moving background (tools/home_clip.mjs); still under reduced motion -->
+    <div class="hub-bg" id="hubBg" aria-hidden="true"><video id="hubBgVideo" src="routes/home/home-clip.webm" poster="routes/home/home-clip.webp" muted loop playsinline preload="none"></video></div>
     <header>
       <h1><button type="button" class="home-link" id="homeLink" title="Home">bike<span>free</span></button></h1>
       <!-- [home, 14 Dec] where you are under the home screen -->
@@ -91,7 +94,7 @@
           <div><b>Create your profile</b><p>Your name, height and weight — weight sets how hard climbs feel. Your rides and miles add up here. Everything stays in this browser.</p></div>
           <button class="primary" id="welcomeBtn">Create profile</button>
         </section>
-        <div class="hub-cont" id="hubCont" hidden></div>
+        <div class="hub-cont" id="hubCont" hidden></div>   <!-- ([1.0.2] a tour under way: "Today's ride", js/app/tours-ui.js) -->
         <div class="hub-modes">
           <!-- [1.0.2] the pictures: routes/home/ (tools/lib/race-shot.js — you in elite kit; the races with a bunch round you).
                [1.0.1] (owner: "how to make routes and races bigger, more interesting") big live cards: the pictures cross-fade
@@ -100,6 +103,11 @@
             <span class="hm-tx"><b>Routes</b><small>Select a single route to ride</small><span class="hm-live" id="hmRoutesLive"></span></span></button>
           <button type="button" class="hub-mode hm-big hm-race" data-view="races"><span class="hm-pics" aria-hidden="true"><img src="routes/home/races-picodeaguila.webp" alt=""><img src="routes/home/races-kerbrume.webp" alt="" loading="lazy"><img src="routes/home/races-pic.webp" alt="" loading="lazy"><img src="routes/home/races-alpedhuez.webp" alt="" loading="lazy"></span>
             <span class="hm-tx"><b>Races</b><small>Stage-race tours, a single-route race, or build your own tour of 1–4 stages</small><span class="hm-live" id="hmRacesLive"></span></span></button>
+        </div>
+        <!-- [1.0.2] your next unlock and your last ride (js/app/home.js) -->
+        <div class="hub-row2">
+          <section class="hub-card hub-next" id="hubNext" hidden></section>
+          <section class="hub-card hub-last" id="hubLast" hidden></section>
         </div>
       </div>
     </section>

@@ -3284,3 +3284,8 @@ Plan only: no code until the owner says go.
 - **Laps on short stages:** Circuit de Kerbrume, Boucle de Braise and Circuit de l'Oasis 3 laps, Tours du Cap 2 (the grand tour's prologue); the tour cards show "· 3 laps" and the distance and climbing × laps; the race's finish is laps × the lap.
 - **The tour cards' brown bars** are each stage's climbing, full on the tour's hilliest stage: now a tooltip and a key under the totals.
 - Checks: dom-home (8: the empty preview, the laps), dom-menu, place-map, dom-workout-route, dom-tours, stage-race, race, dom-features, dom-ride, dom-kit, city-thumbs, sw, asset-catalog, toolbox-boundary; screenshots.
+- **(added, same branch) The home screen:**
+  - **Today's ride:** a tour under way is on the home screen to resume: the stage's picture, its climbing profile, distance and climbing, where you stand overall, the jerseys you hold, "Ride stage N" in one click, and Standings (js/app/tours-ui.js; the Races section keeps its bar).
+  - **Next unlock:** the kit closest to earning — from the tour under way (finish it, win it: "6 stages to go"), else the next level's reward ("Reach level 3 · 1,000 XP to go") — on a rider drawn in that kit, with a progress bar.
+  - **Last ride:** your last ride's distance, time, climbing, average power and XP, its PBs as a badge, and "Ride it again" (Routes with that route picked; rides now save the route's menu id, `itemId`).
+  - **Moving background:** a 5-second loop of a bunch riding through Côte des Brumes behind the header (routes/home/home-clip.webm, 418 KB, tools/home_clip.mjs), faded into the page; its still under reduced motion; it plays on the home screen only.

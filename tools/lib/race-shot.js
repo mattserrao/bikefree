@@ -32,7 +32,7 @@ export function raceShot(world, q, posNow, wrap = (m) => m) {
   }
   const n = Math.max(0, Math.min(30, Number(q.get('race')) || 0));
   if (!n || !world.setRaceSource) return;
-  const rand = rng(Number(q.get('seed')) || 7), speed = Number(q.get('raceSpeed')) || 11;
+  const rand = rng(Number(q.get('seed')) || 7), speed = Number(q.get('raceSpeed')) || Number(q.get('move')) || 11;
   const bunch = [];
   for (let i = 0; i < n; i++) {
     // rows of three, 1.9 m apart, starting beside you; the first two just behind
