@@ -10,7 +10,7 @@ import { raceOptsText } from './race-ui.js';   // [features, 12 Dec]
 import { pvLayout, renderPreview } from './preview.js';
 import { drawThumbs } from './routes-menu.js';
 import { previewRoute } from './route-loading.js';
-import { previewWorkout } from './workouts-ui.js';
+import { previewWorkout, routeWorkoutNow } from './workouts-ui.js';
 import { openSummary } from './summary.js';
 
 // ---------- Ride type picker ----------
@@ -38,7 +38,9 @@ function sameAsCurrent() {
   if (chosen === 'free') return session.mode === 'free';
   if (chosen === 'route') {
     const cp = chosenPlan(previewRoute);
-    return session.mode === 'route' && session.route === previewRoute && session.routeStart === cp.startM
+    const w = routeWorkoutNow();   // ([workouts on routes] the same workout on the same route, still going)
+    if (w) return session.mode === 'route' && session.route === previewRoute && session.workoutOnRoute && session.workout === w && !session.workoutDone && session.routeStart === cp.startM;
+    return session.mode === 'route' && session.route === previewRoute && session.routeStart === cp.startM && !session.workoutOnRoute
       && session.routeFinishM === cp.finishM && session.routeGoalM === cp.goalM;
   }
   return session.mode === 'workout' && session.workout === previewWorkout && !session.workoutDone;
@@ -48,7 +50,7 @@ function renderStart() {
   const ready = trainer.connected;
   const btn = $('startBtn');
   btn.disabled = !ready;
-  btn.textContent = !ready ? 'Connect the trainer to start' : inProgress ? (sameAsCurrent() ? 'Resume ride' : 'Switch & resume') : 'Start riding';
+  btn.textContent = !ready ? 'Connect the trainer to start' : inProgress ? (sameAsCurrent() ? 'Resume ride' : 'Switch & resume') : chosen === 'route' && routeWorkoutNow() ? 'Start workout' : 'Start riding';
   // [review 27 Nov] the note is rebuilt only when what it says changes kind: during a ride it re-rendered every 250 ms
   // tick, so the Finish ride button was replaced under the pointer and clicks were lost. The ride's time and distance
   // go into their own span; the button's click is handled on the note (below).
@@ -112,6 +114,17 @@ function fmtPlanTime(sec) {
 const planWatts = () => (Number(settings.planWatts) > 0 ? Number(settings.planWatts)
   : pacer.on ? pacer.watts : Math.max(60, Math.round((settings.ftp * 0.65) / 5) * 5));
 const lengthGoal = () => (raceStart ? { mode: 'open', value: 0 } : { mode: rideLength.mode, value: rideLength.mode === 'open' ? 0 : rideLength[rideLength.mode] });
+/**
+ * [workouts on routes, 14 Dec] How far a workout takes you on route `r` from the chosen start: its time at its own average
+ * power on the road (no finish: a loop laps, a point-to-point turns at its end). { distM, legM: the start to the end of a
+ * lap or the far end, p2p }.
+ */
+function workoutReach(r, w, avgW) {
+  const st = startOf(r), startM = startPosition(r, st), p2p = isPointToPoint(r) || !!r.netOpen;
+  const plan = planRide(r, startM, { mode: 'time', value: w.duration / 60 }, { watts: Math.max(60, avgW || settings.ftp * 0.65), params: session.physicsParams(), pointToPoint: p2p, stopAtEnd: false });
+  const legM = r.closed && !p2p ? r.total : Math.max(0, (r.total || 0) - startM);
+  return { distM: plan.distM ?? 0, legM, p2p, startM };
+}
 /** Everything the Start button would ride on a route: start, the planned ride, its finish or goal. */
 function chosenPlan(r) {
   if (r?.endless) {   // [endless] no finish line: a distance goal, or ride until you stop
@@ -273,4 +286,4 @@ function lapView(r) {
   return { lat: r.lat.subarray(0, n), lon: r.lon.subarray(0, n), dist: r.dist.subarray(0, n), total: r.lapM };
 }
 
-export { chosen, showPane, pausedByUser, sameAsCurrent, renderStart, fmtPlanTime, planWatts, chosenPlan, renderOptsSummary, renderRouteSelector, lapView };
+export { chosen, showPane, pausedByUser, sameAsCurrent, renderStart, fmtPlanTime, planWatts, chosenPlan, renderOptsSummary, renderRouteSelector, lapView, workoutReach };

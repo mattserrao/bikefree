@@ -1203,3 +1203,16 @@ canvas.pm-trace { width: 100%; aspect-ratio: 16 / 10; display: block; border-rad
 .tb-prof { display: flex; align-items: flex-end; gap: 4px; height: 76px; } .tb-prof div { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 4px; font-size: 12px; color: var(--muted); } .tb-prof i { display: block; width: 100%; border-radius: 4px 4px 0 0; background: var(--attn); }
 .hub-cont .hc-j { display: flex; gap: 2px; } .hub-cont .hc-j .rc-j { width: 22px; height: 22px; border-radius: 6px; margin: 0; }
 .tour-h { margin: 14px 0 6px; font-size: 14px; } .tour-j { font-size: 13px; color: var(--muted); }
+/* [workouts on routes, 14 Dec] the route preview's "Ride a workout": the chosen workout, its chart, the list */
+.pv-wk { display: grid; gap: 8px; margin: 2px 0 6px; }
+.pv-wk > #wkOpen { justify-self: center; }
+.wk-chosen { border: 1px solid var(--accent-line); background: var(--accent-soft); border-radius: 12px; padding: 10px 12px; display: grid; gap: 4px; }
+.wk-line { display: flex; gap: 8px; align-items: baseline; }
+.wk-k { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--accent-ink); font-weight: 700; }
+.wk-sub { font-size: 13px; color: var(--ink-2); }
+.wk-acts { display: flex; gap: 16px; }
+.wk-pick { border: 1px solid var(--line); border-radius: 12px; padding: 10px; background: var(--surface); display: grid; gap: 8px; max-height: 420px; overflow: auto; }
+.wk-pick .h2row { display: flex; align-items: center; gap: 8px; }
+.pv-wkchart { height: 70px; }
+.pacer-opt.off-wk { opacity: .45; pointer-events: none; }
+.pacer-opt.off-wk .pacer-label::after { content: ' · off during a workout'; font-weight: 400; color: var(--muted); }

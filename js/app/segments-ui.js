@@ -217,6 +217,17 @@ async function onFinish(ev) {
   S.live.delete(def.id);
   S.hist.delete(def.id);   // (looked up again next time: this effort is in the ride's journal now)
   const { best, last } = entry, demo = isDemo();
+  // [workouts on routes, 14 Dec] (owner: segment times in a workout are kept, never PRs or leaderboard times) in ERG the
+  // trainer set the power: the time shows and stays in this ride's list, but isn't saved as an effort, can't be a PB and
+  // earns no effort XP; achievements still count
+  if (session.inWorkout) {
+    S.rideEfforts.push({ def, elapsedS: ev.elapsedS, avgW: ev.avgW, deltaBest: null, deltaLast: null, pb: false, first: false, demo, workout: true, pos: session.mode === 'route' ? session.routePos : null });
+    const line = `✓ ${escapeHtml(def.name)} <b>${fmtSegTime(ev.elapsedS)}</b> <small>workout · not a PB</small>`;
+    S.result = { segId: def.id, html: `<div class="kom-head"><span class="kom-kind ${def.kind}">${def.kind === 'climb' ? 'KOM' : 'Sprint'}</span>${escapeHtml(def.name)}</div><div class="kom-line"><b>${fmtSegTime(ev.elapsedS)}</b><small>workout · not a PB or leaderboard time</small></div>`, line, until: performance.now() + RESULT_S * 1000, pb: false };
+    log('app', `${def.name}: ${fmtSegTime(ev.elapsedS)} (in a workout: not saved as a PB or leaderboard time)`, 'ok');
+    if (S.ach) unlocked(S.ach.onSegment(def.id, Date.now(), ev.elapsedS));
+    return;
+  }
   const r = { elapsedS: ev.elapsedS, avgW: ev.avgW, deltaBest: best ? ev.elapsedS - best.elapsedS : null, deltaLast: last ? ev.elapsedS - last.elapsedS : null };
   r.pb = !best || ev.elapsedS < best.elapsedS;
   // ([segments fix] where on the route it finished: a lap's second time over it ticks its own band, not the first's)
@@ -392,7 +403,7 @@ export function segmentSummaryHtml() {
   if (!S.rideEfforts.length && !open.length) return '';
   const unfinished = open.map((a) => `<tr class="muted"><td>${kindTag(a.seg)} ${escapeHtml(a.seg.name)}</td><td colspan="4">Ride ended · not timed (${Math.round(a.frac * 100)} % done)</td></tr>`).join('');
   const rows = S.rideEfforts.map((e) => `<tr><td><span class="kom-kind ${e.def.kind}">${e.def.kind === 'climb' ? 'KOM' : 'Sprint'}</span> ${escapeHtml(e.def.name)}</td>` +
-    `<td>${fmtSegTime(e.elapsedS)}${e.pb ? ` <em class="kom-pb">${e.first ? 'first' : 'PB'}</em>` : ''}</td>` +
+    `<td>${fmtSegTime(e.elapsedS)}${e.pb ? ` <em class="kom-pb">${e.first ? 'first' : 'PB'}</em>` : ''}${e.workout ? ' <small>workout · not a PB</small>' : ''}</td>` +
     `<td>${e.deltaBest == null ? '—' : fmtGap(e.deltaBest)}</td><td>${e.deltaLast == null ? '—' : fmtGap(e.deltaLast)}</td>` +
     `<td>${e.avgW ? `${Math.round(e.avgW)} W` : '—'}</td></tr>`).join('');
   return `<table><thead><tr><th>Segment</th><th>Time</th><th>vs best</th><th>vs last</th><th>Avg</th></tr></thead><tbody>${rows}${unfinished}</tbody></table>`;

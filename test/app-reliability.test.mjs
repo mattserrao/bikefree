@@ -19,7 +19,7 @@ function fnSource(src, name) {
 test('A12: the FTP test counts the session\'s running steps, whatever the timer rate', () => {
   const src = read('js/app/hud.js');
   const seg = { ftpTest: true }, w = { ftpTest: true };
-  const session = { mode: 'workout', workout: w, running: true, segment: seg, power: 300 };
+  const session = { mode: 'workout', workout: w, inWorkout: true, running: true, segment: seg, power: 300 };   // ([workouts on routes] inWorkout: js/session.js)
   const run = new Function('session', 'performance', `let ftpRun = null, ftpLast = 0; ${fnSource(src, 'trackFtpTest')}; return { step: trackFtpTest, get run() { return ftpRun; } };`)(session, { now: () => 0 });
   for (let i = 0; i < 60; i++) run.step(8, 0.25);   // a 2 s catch-up each time (8 steps): 2 minutes
   assert.ok(Math.abs(run.run.secs - 120) < 1e-9, `${run.run.secs} s of test`);

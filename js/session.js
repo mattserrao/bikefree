@@ -64,6 +64,7 @@ export class Session extends EventTarget {
     this.mode = 'free';      // 'free' | 'route' | 'workout'
     this.route = null;       // built route (gpx.js)
     this.workout = null;     // parsed workout (workout.js)
+    this.workoutOnRoute = false;   // [workouts on routes] the workout ridden on a route (setRouteWorkout)
     this.sceneryRoute = null;   // network scenery behind a free ride or workout (setScenery)
     this.gear = settings.startGear;
     this._manualGrade = 0;
@@ -241,10 +242,12 @@ export class Session extends EventTarget {
     if (this.mode === 'route' && this.route) return this.routeDone ? 0 : routeAt(this.route, this.routePos).grade;
     return this._manualGrade;
   }
+  /** [workouts on routes, 14 Dec] a workout is running: the workout mode (its scenery), or a route ridden with a workout. */
+  get inWorkout() { return !!this.workout && (this.mode === 'workout' || (this.mode === 'route' && this.workoutOnRoute)); }
   get segment() { return this.workout && this.segIndex >= 0 ? this.workout.segments[this.segIndex] : null; }
   /** Current workout ERG target (null when free riding). */
   get workoutTarget() {
-    if (this.mode !== 'workout' || !this.workout || this.workoutDone) return null;
+    if (!this.inWorkout || this.workoutDone) return null;
     return targetWatts(this.segment, this.workoutT, this.settings.ftp, this.workoutBias);
   }
   get hasRide() { return this.recorder.active; }
@@ -344,7 +347,7 @@ export class Session extends EventTarget {
 
   _lapName() {
     if (this.mode === 'route' && this.route) return this.route.closed && this.routeFinishM == null ? `${this.route.name} · lap ${this.routeLap}` : this.route.name;
-    if (this.mode === 'workout' && this.segment) return this.segment.label;
+    if (this.inWorkout && this.segment) return this.segment.label;
     return 'Free ride';
   }
 
@@ -376,6 +379,7 @@ export class Session extends EventTarget {
     this.routeGoalHit = false;
     this.mode = 'route';
     this.route = route;
+    this.workoutOnRoute = false;   // ([workouts on routes] setRouteWorkout sets it again)
     route.netRide?.reset();   // a network route (js/network.js): the plan again, nothing chosen yet
     route.endlessRide?.reset();   // [endless] the course from the start, its first terrain type
     this.routeOffset = this.distanceM;
@@ -386,10 +390,22 @@ export class Session extends EventTarget {
     this._changed();
   }
 
+  /**
+   * [workouts on routes, 14 Dec 2026] (owner: workouts are an option on a route) Ride `workout` on `route` from `startM`: the
+   * trainer holds the workout's watts (ERG), the route gives the scenery and the speed (its grade in the physics). No
+   * finish: past the end a loop laps and a point-to-point turns and rides back (setRoute with no finish); the ride ends with
+   * the workout ('workoutFinished': the summary).
+   */
+  setRouteWorkout(route, startM, workout) {
+    this.setRoute(route, startM, null, null);
+    this.setWorkout(workout, { onRoute: true });
+  }
+
   restartRoute() { if (this.route) this.setRoute(this.route, 0, this.routeFinishM == null ? null : finishDistanceM(this.route, 0)); }
 
-  setWorkout(workout) {
-    this.mode = 'workout';
+  setWorkout(workout, { onRoute = false } = {}) {
+    if (onRoute && this.mode === 'route') this.workoutOnRoute = true;
+    else this.mode = 'workout';
     this.workout = workout;
     this.workoutT = 0;
     this.workoutDone = false;
@@ -403,7 +419,7 @@ export class Session extends EventTarget {
 
   /** Jump to the next workout step. */
   skipSegment() {
-    if (this.mode !== 'workout' || !this.workout || this.workoutDone) return;
+    if (!this.inWorkout || this.workoutDone) return;
     const seg = this.segment;
     if (seg) this.workoutT = seg.start + seg.duration;
   }
@@ -415,15 +431,17 @@ export class Session extends EventTarget {
     this.recorder.reset();
     this._resetRideState();
     if (this.mode === 'route') this.routeOffset = 0;
-    if (this.mode === 'workout' && this.workout) { this.segIndex = 0; }
+    if (this.inWorkout) { this.segIndex = 0; }
     this._changed();
     return ride;
   }
 
   rideMeta() {
-    const name = this.mode === 'route' && this.route ? this.route.name
+    // ([workouts on routes] a workout on a route: saved as a workout, with the route it was ridden on)
+    const onRoute = this.mode === 'route' && this.workoutOnRoute && this.workout;
+    const name = onRoute ? `${this.workout.name} · ${this.route.name}` : this.mode === 'route' && this.route ? this.route.name
       : this.mode === 'workout' && this.workout ? this.workout.name : 'Free ride';
-    return { name: this.demoSpeedMps != null ? `Demo · ${name}` : name, mode: this.mode, ftp: this.settings.ftp, riderKg: this.settings.riderKg, demo: this.demoSpeedMps != null };
+    return { name: this.demoSpeedMps != null ? `Demo · ${name}` : name, mode: onRoute ? 'workout' : this.mode, ...(onRoute ? { onRoute: this.route.name } : {}), ftp: this.settings.ftp, riderKg: this.settings.riderKg, demo: this.demoSpeedMps != null };
   }
 
   _onPress(name) {
@@ -446,8 +464,8 @@ export class Session extends EventTarget {
     if (name === 'navLeft' || name === 'navRight') {
       // ◀ ▶ choose the turn; in a workout ▶ skips the step, except while a junction's prompt is up on its scenery
       const net = this.turnRide;
-      if (net && (this.mode !== 'workout' || net.prompt(this.turnPos, this.speedMps))) return this.turn(name === 'navLeft' ? -1 : 1);
-      if (name === 'navRight' && this.mode === 'workout') return this.skipSegment();
+      if (net && (!this.inWorkout || net.prompt(this.turnPos, this.speedMps))) return this.turn(name === 'navLeft' ? -1 : 1);
+      if (name === 'navRight' && this.inWorkout) return this.skipSegment();
     }
   }
 
@@ -519,7 +537,7 @@ export class Session extends EventTarget {
       if (this.speedMps > 0.3 || pedalling || carry) this.movingS += dt;
       this._powerSum += this.power;
       this._powerN++;
-      if (this.mode === 'workout' && this.workout && !this.workoutDone) this.workoutT += dt;
+      if (this.inWorkout && !this.workoutDone) this.workoutT += dt;
     }
 
     this._updateRoute();
@@ -616,7 +634,7 @@ export class Session extends EventTarget {
   }
 
   _updateWorkout(now) {
-    if (this.mode !== 'workout' || !this.workout || this.workoutDone) return;
+    if (!this.inWorkout || this.workoutDone) return;
     const idx = segmentIndexAt(this.workout, this.workoutT);
     if (idx === -1) {
       this.workoutDone = true;

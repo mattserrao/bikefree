@@ -110,6 +110,8 @@ session.addEventListener('routeFinished', () => {
   session.addEventListener('finishViewDone', go);
   setTimeout(go, (fv.summaryDelayS ?? 6) * 1000);
 });
+// [workouts on routes, 14 Dec] a workout on a route ends with the workout (the route has no finish: it laps or turns back)
+session.addEventListener('workoutFinished', () => { if (session.mode === 'route' && session.workoutOnRoute) openSummary(`Workout complete — ${session.workout.name}`); });
 session.addEventListener('routeGoal', () => toast('Goal reached — keep riding, or finish when you like'));
 // (a race's line — Long Valley's Kerbrume: the last 1 km and 300 m before it, time and average power)
 session.addEventListener('sprint', (ev) => {

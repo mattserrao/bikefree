@@ -21,7 +21,7 @@ test('the app opens on the home screen: you, your devices (the demo under them) 
   assert.match($('demoLabel').textContent, /No trainer\? Ride the demo/);
   assert.match($('hpAcct').textContent, /Saved on this device · online accounts coming soon/);
   assert.equal($('hubFit').querySelector('.hub-tag').textContent, 'Coming soon');
-  assert.deepEqual([...doc.querySelectorAll('.hub-mode')].map((b) => b.dataset.view), ['routes', 'races', 'workouts']);
+  assert.deepEqual([...doc.querySelectorAll('.hub-mode')].map((b) => b.dataset.view), ['routes', 'races']);   // ([workouts on routes] Workouts is an option on a route)
   assert.equal($('hubSettings'), null, '[menu tidy] no Settings card: it is in the header');
   assert.match(doc.querySelector('.hub-mode[data-view="routes"] img').getAttribute('src'), /goingtothesun\.webp$/);
   assert.match(doc.querySelector('.hub-mode[data-view="races"] img').getAttribute('src'), /picodeaguila\.webp$/);
@@ -42,9 +42,6 @@ test('Routes, Workouts and Races one level down: the breadcrumb, and the logo ba
   assert.ok($('pacerSeg'), 'the pacer stays on the route preview');
   $('homeLink').click();
   assert.equal($('setup').dataset.view, 'home');
-  doc.querySelector('.hub-mode[data-view="workouts"]').click();
-  assert.equal($('crumbName').textContent, 'Workouts');
-  assert.equal(doc.querySelector('.ride-tab[data-mode="workout"]').getAttribute('aria-selected'), 'true');
   doc.querySelector('.hub-mode[data-view="races"]').click();
   assert.equal($('crumbName').textContent, 'Races');
   assert.ok($('rvRoutes').querySelectorAll('button[data-id]').length > 5, 'the routes a race can run on');

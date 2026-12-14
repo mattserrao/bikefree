@@ -2,10 +2,13 @@
 // (Part of the app: js/app.js imports every module in js/app/.)
 import * as store from '../store.js';
 import { parseWorkout, BUILT_IN_WORKOUTS, targetWatts, markFtpTest } from '../workout.js';
-import { $, log, settings, fmtTime, escapeHtml } from './core.js';
+import { $, log, settings, fmtTime, escapeHtml, fmtDist, distUnit } from './core.js';
 import { renderPreview } from './preview.js';
 import { drawThumbs } from './routes-menu.js';
-import { closeMenus } from './route-loading.js';
+import { closeMenus, previewRoute } from './route-loading.js';
+import { drawWorkout } from '../views.js';
+import { workoutReach, chosen } from './route-options.js';
+import { raceSetup } from './race-ui.js';
 
 // ---------- Workouts ----------
 let workoutItems = [];
@@ -47,7 +50,55 @@ $('workoutList').addEventListener('click', (e) => {
   selectedWorkoutId = row.dataset.id;
   for (const r of $('workoutList').children) r.classList.toggle('on', r === row);
   previewSelectedWorkout();
+  if (previewWorkout) { routeWorkout = previewWorkout; $('wkPick').hidden = true; renderPreview(); }   // [workouts on routes] chosen for the route
 });
+
+// ---------- [workouts on routes, 14 Dec 2026] a workout as an option on a route ----------
+// (owner: "Should this be an option once you click a route?" — yes) The route preview's "Ride a workout" opens the list;
+// a pick rides on the route (js/session.js setRouteWorkout): the trainer holds its watts, the route is the scenery. The
+// home screen's Workouts card and the Routes view's Workouts tab are gone.
+let routeWorkout = null;
+const routeWorkoutNow = () => routeWorkout;
+function setRouteWorkout(w) { routeWorkout = w || null; renderPreview(); }
+/** Pick a workout by its id for the route (the profile card's "Test your FTP": the FTP test). */
+async function chooseWorkout(match) {
+  if (!workoutItems.length) await refreshWorkoutList();
+  const item = workoutItems.find((it) => (typeof match === 'function' ? match(it) : it.id === match));
+  if (!item) return null;
+  selectedWorkoutId = item.id;
+  renderWorkoutList();
+  previewSelectedWorkout();
+  routeWorkout = previewWorkout;
+  renderPreview();
+  return routeWorkout;
+}
+$('wkOpen').addEventListener('click', () => { $('wkPick').hidden = !$('wkPick').hidden; if (!$('wkPick').hidden) drawThumbs(); });
+$('wkClose').addEventListener('click', () => { $('wkPick').hidden = true; });
+$('wkChosen').addEventListener('click', (e) => {
+  if (e.target.closest('[data-wk-change]')) { $('wkPick').hidden = false; drawThumbs(); }
+  if (e.target.closest('[data-wk-clear]')) { $('wkPick').hidden = true; setRouteWorkout(null); }
+});
+/** The route preview's workout line (called from renderPreview on a route): the chosen workout, its chart and how far it goes. */
+function renderRouteWorkout(r) {
+  const box = $('pvWk'), w = routeWorkout, chart = $('pvWkChart');
+  const show = chosen === 'route' && !!r && !r.endless;
+  box.hidden = !show;
+  if (!show) return;
+  $('wkOpen').hidden = !!w;
+  $('wkChosen').hidden = !w;
+  chart.hidden = !w;
+  document.querySelector('.pacer-opt')?.classList.toggle('off-wk', !!w);
+  if (!w) return;
+  const st = workoutStats(w), avgW = w.duration ? (st.kj * 1000) / w.duration : 0;
+  const reach = workoutReach(r, w, avgW), km = `about ${fmtDist(reach.distM, 1)} ${distUnit()} on this route`;
+  const past = reach.distM > reach.legM + 50 ? (reach.p2p ? ', then it turns and rides back' : ', then laps') : '';
+  $('wkChosen').innerHTML = `<div class="wk-line"><span class="wk-k">Workout</span><b>${escapeHtml(w.name)}</b></div>
+    <div class="wk-sub">${fmtTime(w.duration)} · ${km}${past} · the trainer holds the watts (ERG), the pacer is off</div>
+    <div class="wk-acts"><button type="button" class="link" data-wk-change>Change</button><button type="button" class="link" data-wk-clear>Ride without a workout</button></div>`;
+  drawWorkout(chart, w, 0, settings.ftp, 1);
+}
+/** What Start rides on a route: the chosen workout (never in a race). */
+const workoutForStart = () => (routeWorkout && !raceSetup().on ? routeWorkout : null);
 
 function previewSelectedWorkout() {
   const item = workoutItems.find((w) => w.id === selectedWorkoutId);
@@ -100,4 +151,4 @@ $('workoutFile').addEventListener('change', async (e) => {
   }
 });
 
-export { previewWorkout, workoutCache, refreshWorkoutList, renderWorkoutList, workoutStats };
+export { previewWorkout, workoutCache, refreshWorkoutList, renderWorkoutList, workoutStats, routeWorkoutNow, setRouteWorkout, chooseWorkout, renderRouteWorkout, workoutForStart };
