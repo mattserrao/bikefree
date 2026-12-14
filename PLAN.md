@@ -3216,7 +3216,7 @@ Plan: docs/races-plan.md (rev. 3) §3–6, 8 (glasses).
 
 **Checks** (targeted): stage-race (new, 8), dom-tours (new, 2: a custom one-stage tour created, raced, scored, its XP saved), race, race-fair, xp, kit, dom-kit, dom-home, dom-features, dom-ride, dom-menu, dom-achievements, dom-provisional, general-achievements; rider stills (helmet colour, socks, mirror lens)
 
-## v0.29.0 — Menu tidy and workouts on routes (branch `menu-test`, plan, 14 Dec)
+## v0.29.0 — Menu tidy and workouts on routes (branch `menu-tidy-test`, plan, 14 Dec)
 Plan only: no code until the owner says go.
 
 **Minor changes**
