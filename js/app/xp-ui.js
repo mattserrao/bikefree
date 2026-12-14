@@ -44,7 +44,7 @@ export function noteEffort(e) { const f = facts(); f.efforts.push(e); if (e.map)
 /** An achievement unlocked: { name }. */
 export function noteAchievement(a) { facts().achievements.push({ name: a.name }); keep(); }
 /** The race's result for the user: { place, field, difficulty } (the latest replaces the last). */
-export function noteRace(r) { facts().race = r ? { place: r.place, field: r.field, difficulty: r.difficulty } : null; keep(); }
+export function noteRace(r) { facts().race = r ? { place: r.place, field: r.field, difficulty: r.difficulty, ...(r.role ? { role: r.role, leaderPlace: r.leaderPlace ?? null } : {}) } : null; keep(); }
 
 // the distance's XP kept up to date in the journal once a km (a crash's recovered ride keeps it)
 session.addEventListener('tick', () => {
@@ -54,7 +54,7 @@ session.addEventListener('tick', () => {
 });
 
 /** The ride is over (js/app/segments-ui.js segmentsRideEnded, after its journal was committed or dropped). */
-export function xpRideEnded() { F = null; refreshXp(); import('./kit-ui.js').then((m) => m.refreshKit()).catch(() => {}); }   // ([rider kit] what the saved ride earned)
+export function xpRideEnded() { F = null; refreshXp(); import('./kit-ui.js').then((m) => m.refreshKit()).then(() => import('./general-ui.js')).then((m) => m.checkGeneral({ announce: true })).catch(() => {}); }   // ([home, 14 Dec] and the General achievements)   // ([rider kit] what the saved ride earned)
 
 // ---------- The summary ----------
 /** The summary's XP block for the ride (and keeps the award in the journal): its "+N XP", the lines, the level. */
@@ -80,6 +80,9 @@ function levelHtml(L) {
     `<small>${fmtXp(L.xp)} XP${L.to != null ? ` · ${fmtXp(L.to - L.xp)} to level ${L.level + 1}` : ''}</small>`;
 }
 let runs = 0;
+let lastLevel = null;
+/** [home, 14 Dec] the rider's level as last worked out (null before the first refreshXp). */
+export const levelNow = () => lastLevel;
 /** The menu's level line and the profile button's level, from the rider's saved total. */
 export async function refreshXp() {
   const run = ++runs;
@@ -91,6 +94,8 @@ export async function refreshXp() {
   const ps = $('pStats');
   if (ps && ps.textContent && !/Level \d+/.test(ps.textContent)) ps.textContent += ` · Level ${L.level}`;
   else if (ps && /Level \d+/.test(ps.textContent)) ps.textContent = ps.textContent.replace(/Level \d+/, `Level ${L.level}`);
+  lastLevel = L;
+  document.dispatchEvent(new (document.defaultView?.CustomEvent || CustomEvent)('bf:home'));   // ([home, 14 Dec] the home screen's profile card)
   return L;
 }
 

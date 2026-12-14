@@ -3160,3 +3160,33 @@ Owner: "send the main rider model to Blender to continue to improve it" (Blender
 - [x] 100 % draws at most 1920 × 1080's pixels, by area (an ultrawide gets the same count), and never more than the screen's own or the tier's pixel ratio (`render-core.js` basePixelRatio / pixelRatioFor, by the container's size; each world re-reads it on a resize). A 1440p monitor at 100 % now draws 1920 × 1080 (it drew 2560 × 1440); a 1080p or smaller screen is unchanged
 - [x] Settings → Resolution: 125 / 150 / 175 / 200 % above 100 %, shown only up to the screen's own pixels (`maxResScale`; none on a 1080p monitor; a saved choice the screen can't reach shows as the highest it can). Above 100 % skips the tier's and High's route-scene pixel-ratio caps (the user's choice), never past the screen. Auto resolution still only steps down from 100 %
 - [x] Checked headless: 2560 × 1440 → 1920 × 1080 at 100 %, the menu to 125 %, 125 % → 2400 × 1350; 1920 × 1080 → no choice above 100 %. Tests: resolution, render-core
+
+## v0.28.0 — Home screen, Races section, fairer bots, General achievements, kit (branch `races-test`, PR A, 14 Dec)
+Plan and the owner's answers: docs/races-plan.md (rev. 3). PR B (stage races, jerseys, team strategy, Les 21 Virages, glasses) follows on `races-b`.
+
+**Home screen** (js/app/home.js; owner: "one view higher than the current … select Route, Workouts or Races")
+- [x] The landing page: profile (level and XP, weight, FTP; "Saved on this device · online accounts coming soon"), devices with the demo under them (out of the header), achievements (count, the latest three), rider kit, Fitness (coming soon, a sample chart), settings; Routes · Workouts · Races. No headline
+- [x] Today's menu one level down for Routes and Workouts (unchanged); Free ride's tab hidden (its code stays; the cities' free roam untouched); the logo goes home, a breadcrumb says where you are; the trainer chip on the home screen only (and anywhere while the demo's on); "Pair your trainer" goes home to the devices
+- [x] Ride options keeps the pacer only, on the route preview
+- [x] Colombia's map wider than tall (640 × 480): Panama and Costa Rica to Venezuela and Guyana, the Caribbean to Ecuador
+
+**Races section** (js/app/races-view.js)
+- [x] Single race: every route a race can run on (the catalog's and the cities' preset and own routes; not Endless or free rides), grouped, searchable, with distance and climbing; the field (riders, free-for-all or teams, difficulty) with its note and the XP for a win; Start races that route (armed: js/app/race-ui.js armRace — the Routes menu's Start rides alone)
+- [x] Tours and Create a tour: PR B
+
+**Fairer bots** (js/race/field.js, js/race/race.js; owner's answers)
+- [x] Even teams: a snake draft, you counted in as an average rider of the field (every team within 8 % per rider in the tests; it was round-robin from team 2, your team dealt the weaker bots)
+- [x] The field's form: after 5 minutes, your average power against the field's (FTP × difficulty) — more than 15 % off and the field moves half the difference toward you, at most ±10 %, eased in over a minute, once, with a line in the race's ticker. (Against the field's average, not your FTP: a rider sitting in at 80 % of FTP on Medium is where the field expects.) Off for a tour's later stages (`nudge: false`, PR B)
+- [x] Your attacks chased: 20 m clear for 20–40 s (sooner late on or with a bigger gap) — two rival domestiques (teams) or the two strongest with something left (free-for-all)
+- [x] Tested at your limit: 30 s over 105 % of FTP, or fading on a 4 %+ climb (the last 30 s 15 % under the 30 s before) — a rival leader or climber near you attacks; once per 150 s at most
+
+**General achievements** (routes/general-achievements.json, js/general-achievements.js, js/app/general-ui.js)
+- [x] 40 across every map, from what's saved (past rides count): lifetime distance, climbing (Everesting 8,848 m), rides; countries and regions (every route in the US, Europe, Colombia, everywhere); races (first, podium, wins, a 40-rider win, on Hard; tours, stages, jerseys and the domestique's help unlock with PR B); streaks (3 and 7 days, 4 weeks), workouts, the FTP test, kit collected
+- [x] Checked at start (unlocked quietly) and after each saved ride (a toast each); first in the Achievements panel, counted on the home screen. A race's placing (and difficulty) now kept on its XP line
+
+**Kit** (js/kit/catalog.js, js/world/rider.js)
+- [x] Águila (Pico de Águila's summit) and Colombia (both Colombian climbs) jerseys
+- [x] Levels 20–50: gold frame (20), carbon rims (25), retro wool jersey (30), hi-vis (35), chrome frame (40), gold rims (45), Legend jersey (50). (The model's rims are already deep-section: no new mesh needed)
+- [x] New slots: helmet colour (kit colours by default; white and black free; red L6; gold for a race win) and socks (none by default; white and black free; fluo L7, orange L9) — shader only; bots wear them too
+
+**Checks** (targeted): race-fair (new, 5), race (12), general-achievements (new, 3), dom-home (new, 3), dom-features (the race now from the Races view), dom-achievements, dom-menu, dom-ride, dom-provisional, dom-leaderboard, dom-kit, kit, xp, place-map; the rider in the new kit (a still)

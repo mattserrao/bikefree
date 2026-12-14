@@ -76,9 +76,9 @@ let rider = null;
 async function useKit(kit) {
   riders[kit] ||= await loadRider(kit === 'pacer' ? { jersey: 'checker' } : {});
   // [rider kit / body, 13 Dec] &skin=<css> (with the house kit): a skin tone on the rider
-  if ((q.get('skin') || q.get('jersey')) && kit !== 'pacer') {   // (&jersey=<kit catalog id>, &skin=<css>)
+  if ((q.get('skin') || q.get('jersey') || q.get('helmet') || q.get('socks')) && kit !== 'pacer') {   // (&jersey= &helmet= &socks=<kit catalog id>, &skin=<css>)
     const { resolveKit } = await import('../js/kit/catalog.js');
-    const k = resolveKit({ jersey: q.get('jersey') || 'jersey-bikefree' });
+    const k = resolveKit({ jersey: q.get('jersey') || 'jersey-bikefree', helmet: q.get('helmet') || 'helmet-kit', socks: q.get('socks') || 'socks-none' });
     if (q.get('skin')) k.skin = q.get('skin');
     await riders[kit].setKit?.(k);
   }

@@ -17,14 +17,15 @@ import { geoPath, geoConicEqualArea } from 'd3-geo';
 
 const require = createRequire(import.meta.url);
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
-// the frame: the Caribbean coast to the Amazon, the Pacific to the Orinoco (taller than wide, like the country)
-export const CO_PROJ = { p1: -2, p2: 10, lon0: -73.3, lat0: 4.2, k: 1650, tx: 210, ty: 285 };
-const W = 420, H = 560;
+// the frame ([home, 14 Dec] owner: "Make the Columbia map larger and show more of the surrounding area"): wider than tall,
+// to fill the slice — Panama and Costa Rica to Venezuela and Guyana, the Caribbean to Ecuador, northern Peru and Brazil
+export const CO_PROJ = { p1: -2, p2: 10, lon0: -74, lat0: 4.4, k: 1450, tx: 320, ty: 240 };
+const W = 640, H = 480;
 const proj = geoConicEqualArea().parallels([CO_PROJ.p1, CO_PROJ.p2]).rotate([-CO_PROJ.lon0, 0]).center([0, CO_PROJ.lat0])
   .scale(CO_PROJ.k).translate([CO_PROJ.tx, CO_PROJ.ty]).clipExtent([[0, 0], [W, H]]);
 let world = JSON.parse(readFileSync(require.resolve('world-atlas/countries-50m.json'), 'utf8'));
 // (only the countries near the frame: the rest would be clipped away anyway)
-const near = (g) => { const b = geoPath().bounds(topo.feature(world, g)); return b[1][0] > -85 && b[0][0] < -60 && b[1][1] > -8 && b[0][1] < 16; };
+const near = (g) => { const b = geoPath().bounds(topo.feature(world, g)); return b[1][0] > -95 && b[0][0] < -52 && b[1][1] > -14 && b[0][1] < 22; };
 world.objects.countries.geometries = world.objects.countries.geometries.filter(near);
 world = simplify(presimplify(world), quantile(presimplify(world), .35));
 const round = (d) => (d || '').replace(/-?\d+\.\d+/g, (n) => (+n).toFixed(1)).replace(/\.0(?=\D|$)/g, '');

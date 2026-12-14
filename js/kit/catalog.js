@@ -11,7 +11,7 @@
 // matches an id ending in -x) | { type: 'segmentTop', kind: 'climb' | 'sprint' } | { type: 'race', place, minField }
 // (that place or better, in a field of at least minField) — a list of rules: any one earns it.
 
-export const KIT_SLOTS = ['jersey', 'shorts', 'frame', 'wheels', 'skin'];   // ([rider body, 13 Dec] skin tone: every one free)
+export const KIT_SLOTS = ['jersey', 'shorts', 'frame', 'wheels', 'helmet', 'socks', 'skin'];   // ([rider body, 13 Dec] skin tone: every one free; [home, 14 Dec] helmet and socks)
 
 export const KIT_ITEMS = [
   // ---------- jerseys: the house kit
@@ -35,6 +35,11 @@ export const KIT_ITEMS = [
     a: '#1f6f8b', b: '#123f50', p: '#f2efe6', pattern: 'panel' },
   { id: 'jersey-three-rivers', slot: 'jersey', name: 'Three Rivers', how: 'Ride the Three Rivers loop in Pittsburgh', unlock: [{ type: 'achievement', ids: ['pgh-three-rivers', 'pgh-three-rivers-ride'] }],
     a: '#111214', b: '#111214', p: '#f5b800', pattern: 'hoops' },
+  // ---------- jerseys: Colombia ([home, 14 Dec] owner: "Pico + Colombia jerseys")
+  { id: 'jersey-aguila', slot: 'jersey', name: 'Águila', how: 'Reach the top of Pico de Águila', unlock: [{ type: 'achievement', ids: ['picodeaguila-pico'] }],
+    a: '#1f6b3a', b: '#123f23', p: '#e0b23a', pattern: 'sash' },
+  { id: 'jersey-colombia', slot: 'jersey', name: 'Colombia', how: 'Ride both Colombian climbs', unlock: [{ type: 'achievement', ids: ['general-region-co'] }],
+    a: '#003893', b: '#ce1126', p: '#fcd116', pattern: 'panel' },
   // ---------- jerseys: racing and segments
   { id: 'jersey-climber', slot: 'jersey', name: 'Climber', how: 'Set the top time on a timed climb, or complete every climb on a map', unlock: [{ type: 'segmentTop', kind: 'climb' }, { type: 'achievement', ids: ['*-all-koms'] }],
     a: '#f6f6f2', b: '#d11f2a', p: '#d11f2a', pattern: 'polka' },
@@ -46,6 +51,9 @@ export const KIT_ITEMS = [
     a: '#f8f8f6', b: '#f8f8f6', pattern: 'rainbow' },
   // ---------- jerseys: levels
   { id: 'jersey-club', slot: 'jersey', name: 'Club', how: 'Reach level 3', unlock: [{ type: 'level', level: 3 }], a: '#1f3f7a', b: '#14284f', p: '#7ec8e3', pattern: 'hoops' },
+  { id: 'jersey-retro', slot: 'jersey', name: 'Retro wool', how: 'Reach level 30', unlock: [{ type: 'level', level: 30 }], a: '#e9dfc8', b: '#5b2a1e', p: '#7a1f1f', q: '#1f3550', pattern: 'bands3' },
+  { id: 'jersey-hivis', slot: 'jersey', name: 'Hi-vis', how: 'Reach level 35', unlock: [{ type: 'level', level: 35 }], a: '#d7ff1e', b: '#16171a', p: '#16171a', pattern: 'panel' },
+  { id: 'jersey-legend', slot: 'jersey', name: 'Legend', how: 'Reach level 50', unlock: [{ type: 'level', level: 50 }], a: '#111214', b: '#111214', p: '#d4a72c', pattern: 'hoops' },
   { id: 'jersey-pro', slot: 'jersey', name: 'Pro team', how: 'Reach level 10', unlock: [{ type: 'level', level: 10 }], a: '#101113', b: '#101113', p: '#c7f000', pattern: 'sash' },
   // ---------- shorts
   { id: 'shorts-black', slot: 'shorts', name: 'Black', how: 'Your first kit', unlock: [{ type: 'default' }], color: '#121418' },
@@ -54,10 +62,26 @@ export const KIT_ITEMS = [
   // ---------- frames (main colour, accents)
   { id: 'frame-bikefree', slot: 'frame', name: 'bikefree', how: 'Your first bike', unlock: [{ type: 'default' }], a: '#1f2a44', b: '#ff7a1a' },
   { id: 'frame-rosso', slot: 'frame', name: 'Rosso', how: 'Reach level 5', unlock: [{ type: 'level', level: 5 }], a: '#b3121f', b: '#f4f4f0' },
+  { id: 'frame-gold', slot: 'frame', name: 'Gold', how: 'Reach level 20', unlock: [{ type: 'level', level: 20 }], a: '#c9a227', b: '#1a1a1a' },
+  { id: 'frame-chrome', slot: 'frame', name: 'Chrome', how: 'Reach level 40', unlock: [{ type: 'level', level: 40 }], a: '#c9ced4', b: '#2b2b2b' },
   { id: 'frame-carbon-gold', slot: 'frame', name: 'Carbon and gold', how: 'Reach level 15', unlock: [{ type: 'level', level: 15 }], a: '#1a1a1c', b: '#d4a72c' },
   // ---------- wheels (the rims)
   { id: 'wheels-black', slot: 'wheels', name: 'Black rims', how: 'Your first wheels', unlock: [{ type: 'default' }], color: '#16171a' },
+  { id: 'wheels-carbon', slot: 'wheels', name: 'Carbon rims', how: 'Reach level 25', unlock: [{ type: 'level', level: 25 }], color: '#2a2a2c' },
+  { id: 'wheels-gold', slot: 'wheels', name: 'Gold rims', how: 'Reach level 45', unlock: [{ type: 'level', level: 45 }], color: '#c9a227' },
   { id: 'wheels-white', slot: 'wheels', name: 'White rims', how: 'Reach level 8', unlock: [{ type: 'level', level: 8 }], color: '#e9e9e6' },
+  // ---------- helmets ([home, 14 Dec] owner: "New slots": the helmet's colour; "Kit colours" follows the jersey, as before)
+  { id: 'helmet-kit', slot: 'helmet', name: 'Kit colours', how: 'Your first helmet', unlock: [{ type: 'default' }], color: null },
+  { id: 'helmet-white', slot: 'helmet', name: 'White', how: 'Free', unlock: [{ type: 'free' }], color: '#eeeeea' },
+  { id: 'helmet-black', slot: 'helmet', name: 'Black', how: 'Free', unlock: [{ type: 'free' }], color: '#151618' },
+  { id: 'helmet-red', slot: 'helmet', name: 'Red', how: 'Reach level 6', unlock: [{ type: 'level', level: 6 }], color: '#c8202a' },
+  { id: 'helmet-gold', slot: 'helmet', name: 'Gold', how: 'Win a race', unlock: [{ type: 'race', place: 1, minField: 2 }], color: '#d4a72c' },
+  // ---------- socks (a band above the shoe)
+  { id: 'socks-none', slot: 'socks', name: 'No socks', how: 'Your first kit', unlock: [{ type: 'default' }], color: null },
+  { id: 'socks-white', slot: 'socks', name: 'White', how: 'Free', unlock: [{ type: 'free' }], color: '#f0efe9' },
+  { id: 'socks-black', slot: 'socks', name: 'Black', how: 'Free', unlock: [{ type: 'free' }], color: '#151618' },
+  { id: 'socks-fluo', slot: 'socks', name: 'Fluo', how: 'Reach level 7', unlock: [{ type: 'level', level: 7 }], color: '#d7ff1e' },
+  { id: 'socks-orange', slot: 'socks', name: 'bikefree orange', how: 'Reach level 9', unlock: [{ type: 'level', level: 9 }], color: '#ff7a1a' },
   // ---------- skin tones ([rider body, 13 Dec] owner: "skin tone"; all free to choose)
   { id: 'skin-1', slot: 'skin', name: 'Light', how: 'Free', unlock: [{ type: 'free' }], color: '#f1cfb3' },
   { id: 'skin-2', slot: 'skin', name: 'Fair', how: 'Free', unlock: [{ type: 'free' }], color: '#e5b893' },
@@ -68,7 +92,7 @@ export const KIT_ITEMS = [
 ];
 
 export const KIT_BY_ID = Object.fromEntries(KIT_ITEMS.map((i) => [i.id, i]));
-export const DEFAULT_KIT = { jersey: 'jersey-bikefree', shorts: 'shorts-black', frame: 'frame-bikefree', wheels: 'wheels-black', skin: 'skin-3' };
+export const DEFAULT_KIT = { jersey: 'jersey-bikefree', shorts: 'shorts-black', frame: 'frame-bikefree', wheels: 'wheels-black', helmet: 'helmet-kit', socks: 'socks-none', skin: 'skin-3' };
 /** Items to earn (not the defaults, not the free skin tones). */
 export const EARNABLE = KIT_ITEMS.filter((i) => !i.unlock.some((r) => r.type === 'default' || r.type === 'free'));
 
@@ -118,13 +142,15 @@ export function cleanChoice(choice = {}, unlocked = null) {
 /** The colours for js/world/rider.js setKit from a cleaned choice. */
 export function resolveKit(choice) {
   const c = cleanChoice(choice), J = KIT_BY_ID[c.jersey], F = KIT_BY_ID[c.frame];
-  return { jersey: { a: J.a, b: J.b, p: J.p || J.a, q: J.q || J.b, pattern: J.pattern || 'plain', ...(J.logo ? { logo: J.logo } : {}) }, shorts: KIT_BY_ID[c.shorts].color, frame: { a: F.a, b: F.b }, wheels: KIT_BY_ID[c.wheels].color, skin: KIT_BY_ID[c.skin].color };
+  return { jersey: { a: J.a, b: J.b, p: J.p || J.a, q: J.q || J.b, pattern: J.pattern || 'plain', ...(J.logo ? { logo: J.logo } : {}) }, shorts: KIT_BY_ID[c.shorts].color, frame: { a: F.a, b: F.b }, wheels: KIT_BY_ID[c.wheels].color, skin: KIT_BY_ID[c.skin].color,
+    helmet: KIT_BY_ID[c.helmet]?.color ?? null, socks: KIT_BY_ID[c.socks]?.color ?? null };
 }
 
 /** A random outfit for a bot: any items (locked ones too). rand: () → [0, 1). */
 export function botKit(rand = Math.random) {
   const pick = (slot) => { const l = KIT_ITEMS.filter((i) => i.slot === slot); return l[Math.floor(rand() * l.length)].id; };
-  return resolveKit({ jersey: pick('jersey'), shorts: rand() < .7 ? 'shorts-black' : pick('shorts'), frame: pick('frame'), wheels: pick('wheels'), skin: pick('skin') });
+  return resolveKit({ jersey: pick('jersey'), shorts: rand() < .7 ? 'shorts-black' : pick('shorts'), frame: pick('frame'), wheels: pick('wheels'), skin: pick('skin'),
+    helmet: rand() < .4 ? 'helmet-kit' : pick('helmet'), socks: rand() < .3 ? 'socks-none' : pick('socks') });   // ([home, 14 Dec] bots get helmets and socks too)
 }
 
 /** Items newly earned: in `after` and not in `before` (for the summary's card). */

@@ -23,7 +23,8 @@ test('every item: a slot, a name, how to earn it, rules and colours; one default
 
 test('a new rider has the defaults only; the choice falls back to them', () => {
   const u = unlockedKit(kitFacts());
-  assert.deepEqual([...u].filter((id) => !id.startsWith('skin-') && !['jersey-smurfit-westrock', 'jersey-schoeller'].includes(id)).sort(), Object.values(DEFAULT_KIT).filter((id) => !id.startsWith('skin-')).sort());
+  const free = new Set(KIT_ITEMS.filter((i) => i.unlock.some((r) => r.type === 'free')).map((i) => i.id));   // ([home, 14 Dec] skin tones, the logo jerseys, plain helmets and socks)
+  assert.deepEqual([...u].filter((id) => !free.has(id)).sort(), Object.values(DEFAULT_KIT).filter((id) => !free.has(id)).sort());
   assert.ok(['skin-1', 'skin-6', 'jersey-smurfit-westrock', 'jersey-schoeller'].every((id) => u.has(id)), 'every skin tone and the two logo jerseys free');
   assert.equal(resolveKit({ jersey: 'jersey-schoeller' }).jersey.logo, 'schoeller');
   assert.deepEqual(cleanChoice({ jersey: 'jersey-tricolor', frame: 'nope', shorts: 'jersey-club' }, u), DEFAULT_KIT);

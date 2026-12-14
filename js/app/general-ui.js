@@ -1,0 +1,82 @@
+// The General achievements in the app ([home, 14 Dec 2026]; the rules: js/general-achievements.js). Worked out from the
+// rider's saved rides (store), XP awards (their race placings), tours (PR B: setTourFacts) and earned kit — at start (so
+// past rides count, unlocked without a toast) and after each saved ride (a toast for each new one). Shown first in the
+// Achievements panel and counted on the home screen.
+// (Part of the app: js/app.js imports every module in js/app/.)
+import * as store from '../store.js';
+import { dataStore } from '../data/index.js';
+import { generalStatus } from '../general-achievements.js';
+import { $, toast, log, profiles, fmtDist, distUnit, fmtElev, elevUnit, escapeHtml } from './core.js';
+import { kitNow } from './kit-ui.js';
+
+let docP = null;
+const loadDoc = () => (docP ||= fetch('routes/general-achievements.json').then((r) => (r.ok ? r.json() : null)).catch(() => { docP = null; return null; }));
+let placeIndex = null;
+/** Ride name → place (a catalog route's id, a city's id): "CNY · Erie Canal Towpath" → cny. */
+async function places() {
+  if (placeIndex) return placeIndex;
+  const [parks, cities] = await Promise.all([fetch('routes/parks/index.json').then((r) => r.json()).catch(() => []), fetch('routes/cities/index.json').then((r) => r.json()).catch(() => ({ cities: [] }))]);
+  const byName = new Map(parks.map((p) => [String(p.name).replace(' (built-in)', ''), p.id]));
+  const byCity = new Map((cities.cities || []).map((c) => [c.name, c.id]));
+  placeIndex = (name) => {
+    const n = String(name || '').replace(/^Demo · /, '').replace(' (built-in)', '');
+    if (byName.has(n)) return byName.get(n);
+    const head = n.split(' · ')[0];
+    return byCity.get(head) ?? byName.get(head) ?? null;
+  };
+  return placeIndex;
+}
+let tourFacts = async () => [];
+/** (PR B) where the tours' results come from. */
+export const setTourFacts = (fn) => { tourFacts = fn; };
+
+async function facts() {
+  const u = profiles.active?.id || 'local';
+  const [rides, awards, placeOf, tours] = await Promise.all([store.listRides().catch(() => []), dataStore().getXpAwards(u).catch(() => []), places(), tourFacts().catch(() => [])]);
+  const mine = rides.filter((r) => !r.demo && (r.profileId == null ? profiles.all.length <= 1 || u === profiles.all[0]?.id : r.profileId === u));
+  return {
+    rides: mine.map((r) => ({ startedAt: r.startedAt, distanceM: r.summary?.distanceM || 0, ascentM: r.summary?.ascentM || 0, mode: r.mode, name: r.name, place: r.place || placeOf(r.name) })),
+    races: awards.flatMap((a) => (a.items || []).filter((i) => i.kind === 'race').map((i) => i.race || (() => { const m = /(\d+)\D+of (\d+)/.exec(i.label); return m ? { place: +m[1], field: +m[2], difficulty: 'medium' } : null; })()).filter(Boolean)),
+    tours,
+    kit: kitNow().earned,
+  };
+}
+
+/** Work out the General achievements and store the newly done (announce: a toast each, after a ride). */
+export async function checkGeneral({ announce = false } = {}) {
+  const doc = await loadDoc();
+  if (!doc) return [];
+  const u = profiles.active?.id || 'local';
+  const [f, state] = await Promise.all([facts(), dataStore().getAchievements(u).catch(() => [])]);
+  const have = new Set(state.filter((s) => s.unlockedAt).map((s) => s.achievementId));
+  const fresh = generalStatus(doc, f).filter((x) => x.done && !have.has(x.a.id));
+  for (const x of fresh) {
+    try { await dataStore().unlockAchievement(u, x.a.id, { at: Date.now() }); } catch (err) { log('app', `Achievement: ${err?.message || err}`, 'debug'); continue; }
+    if (announce) toast(`Achievement unlocked · ${x.a.name}`);
+  }
+  if (fresh.length) { log('app', `General achievements: ${fresh.map((x) => x.a.name).join(', ')}`, 'ok'); document.dispatchEvent(new (document.defaultView?.CustomEvent || CustomEvent)('bf:home')); }
+  return fresh;
+}
+
+/** The Achievements panel's General section (cards like a map's). */
+export async function generalCards() {
+  const doc = await loadDoc();
+  if (!doc) return null;
+  const u = profiles.active?.id || 'local';
+  const [f, state] = await Promise.all([facts(), dataStore().getAchievements(u).catch(() => [])]);
+  const at = new Map(state.filter((s) => s.unlockedAt).map((s) => [s.achievementId, s.unlockedAt]));
+  const rows = generalStatus(doc, f).map((x) => ({ ...x, on: at.has(x.a.id) || x.done }));
+  const fmt = (x) => (x.a.criteria.metric === 'km' ? `${fmtDist(x.have * 1000, 0)} / ${fmtDist(x.need * 1000, 0)} ${distUnit()}`
+    : x.a.criteria.metric === 'climbM' ? `${fmtElev(x.have)} / ${fmtElev(x.need)} ${elevUnit()}` : `${Math.floor(x.have)} / ${x.need}`);
+  let html = '';
+  for (const g of [...new Set(rows.map((x) => x.a.group))]) {
+    const list = rows.filter((x) => x.a.group === g).sort((x, y) => (y.on - x.on) || (y.have / y.need - x.have / x.need));
+    html += `<h4 class="ach-group">${escapeHtml(g)}</h4><div class="ach-grid">` + list.map((x) => `<div class="ach${x.on ? ' on' : ''}"><b>${escapeHtml(x.a.name)}</b><span>${escapeHtml(x.a.description)}</span>` +
+      `<small>${x.on ? `Unlocked${at.get(x.a.id) ? ` ${new Date(at.get(x.a.id)).toLocaleDateString([], { dateStyle: 'medium' })}` : ''}` : fmt(x)}</small>` +
+      `${x.on ? '' : `<i class="ach-bar"><i style="width:${Math.round((x.have / x.need) * 100)}%"></i></i>`}</div>`).join('') + '</div>';
+  }
+  return { html, got: rows.filter((x) => x.on).length, total: rows.length };
+}
+
+// (past rides count: worked out once the kit is known)
+setTimeout(() => checkGeneral().catch(() => {}), 1500);

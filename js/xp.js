@@ -100,7 +100,11 @@ export function rideAward(f = {}, T = XP) {
     add('segment', `${word} · ${e.name}${tags.length ? ` (${tags.join(', ')})` : ''}`, xp);
   }
   for (const a of f.achievements || []) add('achievement', `Achievement · ${a.name}`, T.achievement);
-  if (f.race) add('race', `Race · ${ordinal(f.race.place)} of ${f.race.field}`, raceXp(f.race.place, f.race.field, f.race.difficulty, T));
+  if (f.race) {
+    add('race', `Race · ${ordinal(f.race.place)} of ${f.race.field}`, raceXp(f.race.place, f.race.field, f.race.difficulty, T));
+    const it = items[items.length - 1];   // ([home, 14 Dec] the placing kept on the line: the General achievements read it)
+    if (it?.kind === 'race') it.race = { place: f.race.place, field: f.race.field, difficulty: f.race.difficulty || 'medium', ...(f.race.role ? { role: f.race.role, leaderPlace: f.race.leaderPlace ?? null } : {}) };
+  }
   return { xp: items.reduce((t, i) => t + i.xp, 0), items };
 }
 
