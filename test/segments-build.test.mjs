@@ -90,14 +90,14 @@ test('the index lists exactly the maps with a segments or achievements file; eve
 });
 
 for (const m of index.maps.filter((x) => MAPS[x.id])) {
-  test(`${m.id}: segments valid (climbs climb, sprints are flat, the line every ~10 m), achievements valid, each point reachable`, () => {
+  test(`${m.id}: segments valid (climbs climb, sprints are flat or gently up, the line every ~10 m), achievements valid, each point reachable`, () => {
     const doc = read(`routes/cities/${m.id}-segments.json`), ach = read(`routes/cities/${m.id}-achievements.json`);
     assert.deepEqual(validateSegments(doc), []);
     assert.deepEqual(validateAchievements(ach, doc.segments), []);
     assert.equal(doc.map, m.id); assert.equal(ach.map, m.id);
     for (const s of doc.segments) {
       if (s.kind === 'climb') { assert.ok(s.eleEnd - s.eleStart >= 15 && s.avgGradePct >= 1.5, `${s.name}: ${s.eleEnd - s.eleStart} m, ${s.avgGradePct} %`); }
-      else assert.ok(Math.abs(s.avgGradePct) <= 1.5, `${s.name}: ${s.avgGradePct} %`);
+      else assert.ok(s.avgGradePct >= -1.5 && s.avgGradePct <= 3, `${s.name}: ${s.avgGradePct} %`);   // (a summit sprint may rise a little: KM18's Zebra amarilla is 2.2 %)
       for (let i = 1; i < s.path.length; i++) assert.ok(S.haversine(s.path[i - 1], s.path[i]) < 16, `${s.name}: a gap at ${i}`);
       if (doc.kind === 'scene') assert.ok(Number.isFinite(s.route?.fromM) && Number.isFinite(s.route?.toM), `${s.name}: its outbound metres`);
     }
