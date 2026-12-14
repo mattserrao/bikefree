@@ -10,13 +10,14 @@
 // (Part of the app: js/app.js imports every module in js/app/.)
 import { dataStore } from '../data/index.js';
 import { levelFor } from '../xp.js';
-import { $, profiles, settings, imperial, escapeHtml } from './core.js';
+import { $, profiles, settings, imperial, escapeHtml, toast } from './core.js';
+import { chooseWorkout } from './workouts-ui.js';   // [workouts on routes]
 import { showPane } from './route-options.js';
 import { kitNow, swatchCss } from './kit-ui.js';
 import { loadAchievementsDoc, segmentMaps } from './segments-ui.js';
 
-const VIEWS = ['home', 'routes', 'workouts', 'races'];
-const CRUMB = { routes: 'Routes', workouts: 'Workouts', races: 'Races' };
+const VIEWS = ['home', 'routes', 'races'];   // ([workouts on routes, 14 Dec] Workouts is an option on a route now)
+const CRUMB = { routes: 'Routes', races: 'Races' };
 let view = 'home';
 const listeners = new Set();
 export const currentView = () => view;
@@ -29,7 +30,6 @@ export function setView(v) {
   $('crumb').hidden = view === 'home';
   $('crumbName').textContent = CRUMB[view] || '';
   if (view === 'routes') showPane('route');
-  if (view === 'workouts') showPane('workout');
   for (const fn of listeners) { try { fn(view); } catch { /* (a view's own redraw) */ } }
   if (view === 'home') renderHome();
   scrollTo({ top: 0 });
@@ -47,6 +47,12 @@ $('hpHistory').addEventListener('click', press('historyBtn'));
 $('hubAchAll').addEventListener('click', press('achBtn'));
 $('hubKitBtn').addEventListener('click', press('pdKit'));
 // ([menu tidy, 14 Dec] the Settings card is gone: Settings is in the header, top right)
+// [workouts on routes, 14 Dec] "Test your FTP": Routes, with the FTP test chosen as the workout on the route shown
+$('hpFtp').addEventListener('click', async () => {
+  setView('routes');
+  const w = await chooseWorkout((it) => it.ftpTest);
+  if (w) toast(`${w.name} chosen — it rides on this route, or pick another`);
+});
 // the trainer chip (home only, or while the demo's on) takes you to the devices
 $('devChip').addEventListener('click', () => { if (view !== 'home') setView('home'); }, { capture: true });
 

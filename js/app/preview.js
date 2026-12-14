@@ -11,7 +11,7 @@ import { parkItems, netItems, cityScenery, routeOutline, drawThumbs } from './ro
 import { selectedPlace } from './place-map.js';   // [place map]
 import { placeHero, routeHero } from './place-hero.js';   // [menu-map]
 import { previewRoute, loadRouteItem } from './route-loading.js';
-import { previewWorkout, workoutStats } from './workouts-ui.js';
+import { previewWorkout, workoutStats, renderRouteWorkout } from './workouts-ui.js';
 import { segmentsOnRoute, segmentBands, bestOf, renderAchFold, mapOf } from './segments-ui.js';   // [menu review] the route's timed segments
 
 // ---------- Preview panel (right column) ----------
@@ -119,6 +119,7 @@ function renderPreview() {
     const line = scene && routeOutline(scene);
     if (line) drawTrace(map, line, 0);
   }
+  renderRouteWorkout(chosen === 'route' ? previewRoute : null);   // [workouts on routes] Ride a workout (on this route)
   renderAchFold(menuMapId());
   renderStart();
 }

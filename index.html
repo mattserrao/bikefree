@@ -33,7 +33,7 @@
           <div class="hp-top"><span class="avatar lg" id="hpAvatar">?</span><div><b id="hpName">Set up profile</b><small id="hpFacts"></small></div></div>
           <div class="hp-xp" id="hpXp"><i class="xp-bar"><i id="hpXpBar" style="width:0%"></i></i><small id="hpXpText"></small></div>
           <small class="hp-acct" id="hpAcct">Saved on this device · online accounts coming soon</small>
-          <div class="hp-btns"><button type="button" class="hbtn" id="hpEdit">Edit profile</button><button type="button" class="hbtn" id="hpHistory">Saved rides</button></div>
+          <div class="hp-btns"><button type="button" class="hbtn" id="hpEdit">Edit profile</button><button type="button" class="hbtn" id="hpHistory">Saved rides</button><button type="button" class="hbtn" id="hpFtp" title="The FTP test as a workout on a route (Routes)">Test your FTP</button></div>
         </section>
         <section class="hub-card hub-dev">
           <h3>Devices</h3>
@@ -96,7 +96,7 @@
           <button type="button" class="hub-mode" data-view="routes"><img src="routes/places/goingtothesun.webp" alt="" width="320" height="180" loading="lazy" decoding="async"><span class="hm-tx"><b>Routes</b><small>Select a single route to ride</small></span></button>
           
           <button type="button" class="hub-mode hm-race" data-view="races"><img src="routes/places/picodeaguila.webp" alt="" width="320" height="180" loading="lazy" decoding="async"><span class="hm-tx"><b>Races</b><small>Stage-race tours, a single-route race, or build your own tour of 1–4 stages</small></span></button>
-          <button type="button" class="hub-mode" data-view="workouts"><svg viewBox="0 0 320 180" aria-hidden="true"><rect width="320" height="180" fill="#1d2a44"/><g fill="#7aa9f5"><rect x="20" y="118" width="34" height="44" rx="3"/><rect x="58" y="72" width="24" height="90" rx="3"/><rect x="86" y="118" width="20" height="44" rx="3"/><rect x="110" y="62" width="24" height="100" rx="3"/><rect x="138" y="118" width="20" height="44" rx="3"/><rect x="162" y="54" width="24" height="108" rx="3"/><rect x="190" y="118" width="20" height="44" rx="3"/><rect x="214" y="44" width="24" height="118" rx="3"/><rect x="242" y="126" width="58" height="36" rx="3"/></g><path d="M20 86h280" stroke="#d9a441" stroke-width="2" stroke-dasharray="6 6"/><text x="22" y="80" fill="#d9a441" font-size="13" font-family="system-ui,sans-serif">FTP</text></svg><span class="hm-tx"><b>Workouts</b><small>Structured sessions in ERG: the trainer holds the watts</small></span></button>
+          
         </div>
       </div>
     </section>
@@ -145,8 +145,9 @@
         </section>
         <div class="place-panel" id="placePanel" hidden>
         <div class="place-head" id="placeHead"></div>
-        <div class="seg ride-tabs" role="tablist" aria-label="Ride type">
-          <button type="button" role="tab" data-mode="route" class="ride-tab on" aria-selected="true">Routes</button><button type="button" role="tab" data-mode="workout" class="ride-tab" aria-selected="false" title="Trainer holds the watts">Workouts</button><button type="button" role="tab" data-mode="free" class="ride-tab" hidden aria-selected="false" title="No route: you set the grade with ▲ ▼">Free ride</button>
+        <!-- [workouts on routes, 14 Dec] Routes is the only tab now (workouts are an option on a route; Free ride hidden): the row is hidden -->
+        <div class="seg ride-tabs" role="tablist" aria-label="Ride type" hidden>
+          <button type="button" role="tab" data-mode="route" class="ride-tab on" aria-selected="true">Routes</button><button type="button" role="tab" data-mode="workout" class="ride-tab" hidden aria-selected="false" title="Trainer holds the watts">Workouts</button><button type="button" role="tab" data-mode="free" class="ride-tab" hidden aria-selected="false" title="No route: you set the grade with ▲ ▼">Free ride</button>
         </div>
 
         <section class="mode-pane" data-pane="free" hidden>
@@ -170,21 +171,8 @@
           </div>
         </section>
 
-        <section class="mode-pane" data-pane="workout" hidden>
-          <div class="h2row">
-            <h2>Workouts</h2>
-            <details class="more">
-              <summary title="More">⋯</summary>
-              <div class="menu">
-                <label class="menu-item">Load .zwo / .erg / .mrc…<input type="file" id="workoutFile" accept=".zwo,.erg,.mrc,.xml" hidden></label>
-                <button type="button" class="menu-item danger" id="workoutDelete">Remove this workout</button>
-              </div>
-            </details>
-            <div class="spacer"></div>
-            <label class="pick-label">Scenery <select id="sceneSelect"></select></label>
-          </div>
-          <div class="wlist" id="workoutList"></div>
-        </section>
+        <!-- [workouts on routes] the workout list is on the route preview now (Ride a workout); the scenery loop's picker, kept hidden until nothing uses it -->
+        <section class="mode-pane" data-pane="workout" hidden><label class="pick-label" hidden>Scenery <select id="sceneSelect"></select></label></section>
         </div>
       </div>
 
@@ -196,6 +184,24 @@
         <div class="facts" id="pvFacts"></div>
         <button id="startBtn" class="primary start">Start riding</button>
         <div class="start-note" id="startNote"></div>
+        <!-- [workouts on routes, 14 Dec] ride a workout on this route: the trainer holds its watts, the route is the scenery -->
+        <div class="pv-wk" id="pvWk">
+          <button type="button" class="link" id="wkOpen">Ride a workout</button>
+          <div class="wk-chosen" id="wkChosen" hidden></div>
+          <div class="wk-pick" id="wkPick" hidden>
+            <div class="h2row"><b>Pick a workout</b>
+            <details class="more">
+              <summary title="More">⋯</summary>
+              <div class="menu">
+                <label class="menu-item">Load .zwo / .erg / .mrc…<input type="file" id="workoutFile" accept=".zwo,.erg,.mrc,.xml" hidden></label>
+                <button type="button" class="menu-item danger" id="workoutDelete">Remove this workout</button>
+              </div>
+            </details>
+            <div class="spacer"></div><button type="button" class="link" id="wkClose">Close</button></div>
+            <div class="wlist" id="workoutList"></div>
+          </div>
+          <canvas id="pvWkChart" class="pv-chart pv-wkchart" hidden></canvas>
+        </div>
         <div class="pv-shots" id="pvShots" hidden></div>
         
         <canvas id="pvMap" class="pv-map"></canvas>

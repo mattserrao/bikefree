@@ -49,7 +49,8 @@ function buildZoneBar() {
 
 let lastTitle = '', titleTimer = 0;
 function renderHudStatic() {
-  $('hTitle').textContent = session.mode === 'route' && session.route
+  $('hTitle').textContent = session.inWorkout && session.mode === 'route' ? `${session.workout.name} · ${session.route.name}`   // [workouts on routes]
+    : session.mode === 'route' && session.route
     ? (session.route.park ? `${session.route.name} · ${session.route.park}` : session.route.name)
     : session.mode === 'workout' && session.workout ? session.workout.name : 'Free ride';
   if ($('hTitle').textContent !== lastTitle) {
@@ -126,7 +127,7 @@ function renderHud() {
   }
 
   // Top right: grade (coloured by steepness) and what's ahead — or the workout step.
-  if (session.mode === 'workout' && session.workout && !session.workoutDone && session.segment) {
+  if (session.inWorkout && !session.workoutDone && session.segment) {
     const w = session.workout, seg = session.segment;
     $('hGrade').textContent = fmtTime(seg.start + seg.duration - session.workoutT);
     $('hGrade').style.color = '';
@@ -169,7 +170,7 @@ function renderHud() {
       } else showRow(3, `${fmtDist(Math.max(0, toGoal ? session.routeGoalM - session.routeRidden : session.routeLapToGo), 1)} ${distUnit()}`,
         toFinish ? 'to the finish' : toGoal ? 'to your goal' : 'lap to go');
     } else {
-      showRow(1, session.mode === 'workout' && session.workoutDone ? 'Done' : null, 'workout');
+      showRow(1, session.inWorkout && session.workoutDone ? 'Done' : null, 'workout');
       showRow(2, null);
       showRow(3, null);
     }
@@ -187,14 +188,14 @@ function renderHud() {
   // Bottom edge: route profile or workout chart (redrawn once a second, and at once when a network route's path
   // changes under it; blank on free rides).
   const now = performance.now();
-  const pv = session.mode === 'route' && session.route ? hudProfileView() : null;
+  const pv = session.mode === 'route' && session.route && !session.inWorkout ? hudProfileView() : null;   // ([workouts on routes] the workout's chart, not the road's)
   if (now - lastProfileDraw > 1000 || (pv && pv.key !== lastProfileKey)) {
     lastProfileDraw = now;
     lastProfileKey = pv?.key ?? '';
     const c = $('hudProfile');
     if (pv) drawProfile(c, session.route, session.routePos, { metric: !imperial(), compact: true, span: pv.span, eleRange: pv.eleRange,
       finishAt: session.routeFinishM != null ? session.routeStart + session.routeFinishM : null, bands: segmentBands(session.route, session.routePos) });
-    else if (session.mode === 'workout' && session.workout) drawWorkout(c, session.workout, session.workoutT, settings.ftp, session.workoutBias, { compact: true });
+    else if (session.inWorkout) drawWorkout(c, session.workout, session.workoutT, settings.ftp, session.workoutBias, { compact: true });
     else c.getContext('2d').clearRect(0, 0, c.width, c.height);
   }
   renderMinimap(now);
@@ -251,7 +252,7 @@ document.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse')
 // lost time past 1 s gaps and counted a pause's last tick)
 let ftpRun = null;
 function trackFtpTest(runSteps = 0, stepS = 0.25) {
-  const w = session.mode === 'workout' ? session.workout : null;
+  const w = session.inWorkout ? session.workout : null;
   if (!w?.ftpTest) return;
   if (!ftpRun || ftpRun.workout !== w) ftpRun = { workout: w, sum: 0, secs: 0 };
   const dt = runSteps * stepS;

@@ -14,7 +14,7 @@ import { pacer, pacerKey, rideKey, pacerPathPos, resetPacer, pacerPath, setPacer
 import { previewManifest, sceneryRoute } from './preview.js';
 import { renderHudStatic, renderHud, renderTurnPrompt } from './hud.js';
 import { previewRoute } from './route-loading.js';
-import { previewWorkout } from './workouts-ui.js';
+import { previewWorkout, workoutForStart } from './workouts-ui.js';
 import { openSummary } from './summary.js';
 import { prepareRace, raceRidersFor, raceDots, currentRace, raceCall } from './race-ui.js';   // [features, 12 Dec] races against bots
 
@@ -37,11 +37,20 @@ function courseMarks() {
 let onRideScreen = false;
 async function startRide() {
   let plan = null;
+  pacer.suspended = false;   // ([workouts on routes] a workout on a route turns it off below)
   if (chosen === 'route') {
     if (!previewRoute) return;
     const cp = chosenPlan(previewRoute), { startM, finishM, goalM } = cp;
     plan = cp.plan;
-    if (!sameAsCurrent() || session.mode !== 'route') {
+    const wk = workoutForStart();   // [workouts on routes, 14 Dec] the workout chosen on this route (never in a race)
+    pacer.suspended = !!wk;
+    if (wk) {
+      plan = null;   // (no finish line: the ride ends with the workout)
+      if (!sameAsCurrent()) {
+        session.setRouteWorkout(previewRoute, startM, wk);
+        log('app', `Workout on a route: ${wk.name} (${fmtTime(wk.duration)}, FTP ${settings.ftp} W) on ${previewRoute.name}`, 'ok');
+      }
+    } else if (!sameAsCurrent() || session.mode !== 'route') {
       session.setRoute(previewRoute, startM, finishM, goalM);
       log('app', `Riding route: ${previewRoute.name} (${finishM != null ? `${fmtDist(finishM, 1)} ${distUnit()} to the finish`
         : goalM != null ? `goal in ${fmtDist(goalM, 1)} ${distUnit()}, then keep riding` : `${fmtDist(previewRoute.total, 1)} ${distUnit()}${previewRoute.closed ? ' loop' : ''}`})`, 'ok');
@@ -268,7 +277,7 @@ document.addEventListener('keydown', (e) => {
   else if (k === 'ArrowDown') session.upDown(-1);
   else if (k === ' ' && onRideScreen) session.toggle();
   else if (k === 'l' || k === 'L') session.lap();
-  else if ((k === 'n' || k === 'N') && session.mode === 'workout') session.skipSegment();
+  else if ((k === 'n' || k === 'N') && session.inWorkout) session.skipSegment();
   else if ((k === 'm' || k === 'M') && onRideScreen) cycleMinimap();
   else if (['1', '2', '3', '4'].includes(k) && onRideScreen && currentRace()) raceCall(['attack', 'chase', 'pull', 'sitin'][+k - 1]);   // ([home, 14 Dec] your team's calls)
   else if ((k === 'a' || k === 'A' || k === 'd' || k === 'D') && onRideScreen && session.turnRide) { if (session.turn(k === 'a' || k === 'A' ? -1 : 1)) renderTurnPrompt(true); }

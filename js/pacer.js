@@ -13,8 +13,9 @@ export class Pacer {
     this.dist = 0;
     this.speed = 0;
     this.grade = 0;   // % grade where the pacer is (for its posture)
+    this.suspended = false;   // [workouts on routes, 14 Dec] off for a workout ride, your setting kept
   }
-  get on() { return this.watts > 0; }
+  get on() { return this.watts > 0 && !this.suspended; }
 
   /** Put the pacer just ahead of a rider at `riderDist`, standing still. */
   reset(riderDist) {

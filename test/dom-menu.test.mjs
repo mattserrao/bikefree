@@ -34,6 +34,7 @@ test('the menu boots: one ride-type tab row, Routes first and on; the city\'s fi
   assert.deepEqual(page.errors.map(String), [], 'errors while booting');
   const tabs = [...document.querySelectorAll('.ride-tab')].map((t) => [t.dataset.mode, t.classList.contains('on'), t.getAttribute('aria-selected')]);
   assert.deepEqual(tabs, [['route', true, 'true'], ['workout', false, 'false'], ['free', false, 'false']]);
+  assert.ok(document.querySelector('.ride-tabs').hidden, '[workouts on routes] Routes is the only tab now: the row is hidden');
   const panes = Object.fromEntries([...document.querySelectorAll('.mode-pane')].map((p) => [p.dataset.pane, p.hidden]));
   assert.deepEqual(panes, { route: false, workout: true, free: true });
   assert.equal($('rideOpts').open, false, 'ride options folded');
