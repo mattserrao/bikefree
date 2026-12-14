@@ -3147,3 +3147,10 @@ Owner: "send the main rider model to Blender to continue to improve it" (Blender
 **Known / later**
 - The chase camera cuts through a verge tree's crown on the inside of the bends near 12.2 km (a flat green shape for a moment)
 - Real pitches reach 18–23 %; the build's one-way 15 % check holds the ride to ~14.9 %
+
+## v0.27.1 — Pico de Águila's finish view (branch `pico-finish`, 14 Dec)
+*(user, 14 Dec 2026: "Should the camera at the finish have the same effect as on KM18? Is there a view worth pivoting to?" → "Yes proceed")*
+- [x] KM18's finish roll-out on Pico de Águila (`finishView`): coast 60 m past the line, brake, the bike eases left and turns toward the view, the camera arcs round the rider, then glides out and up
+- [x] The view, measured on the scene's own ground from the end (road heading 146°): 90–120° left of the road everything lies under the eye out to the far land, the ground falling ~650 m to the Cauca valley; the peak and the ridge close the right side, a knoll the near left. The col is a broad shoulder: from eye height a bench 150–200 m out hid the drop (stills showed only haze), so the camera rises like a drone — 112° left (bearing ~34°, toward Cali), 60 m out, ~26 m up (`liftM` 24), 12° down: the hamlet and the climb's last bend below, fincas on the slope, the valley under the morning fog, the Cordillera Central beyond. Trees and buildings in the frame cleared from 85° to 140°
+- [x] Checked with the game's own `_finishView` / `_updateCamera` driven to their end pose in a still
+- [x] `sw-assets.js`: Pico de Águila's menu picture was missing from the offline list (v0.27.0)

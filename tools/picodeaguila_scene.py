@@ -31,7 +31,7 @@ BANQUEO = 12260      # El Banqueo: the school (I.E. Pance, sede Laureano Gómez)
 
 S = copy.deepcopy(json.load(open(BASE)))
 # KM18-only parts: the race, its finish sequence, its places and walls, its far files, its hero barrio
-for k in ('raceDay', 'finishView', 'roadWalls', 'heroFronts', 'place', 'boards', 'lookouts', 'farCity', 'farLand', 'roadStub', 'preview'):
+for k in ('raceDay', 'roadWalls', 'heroFronts', 'place', 'boards', 'lookouts', 'farCity', 'farLand', 'roadStub', 'preview'):
     S.pop(k, None)
 
 S['title'] = 'Pico de Águila'
@@ -140,6 +140,15 @@ S['bridges'] = [
 # Pance's condominiums and villas are detached houses: no splitting into row lots (KM18's barrio rule)
 S['places'] = {k: v for k, v in S['places'].items() if k != 'splitLots'}
 S['preview'] = {'positionM': VORAGINE + 900, 'camera': 'chase'}
+# [pico finish, 14 Dec] (owner: the same finish as KM18; a view worth pivoting to) KM18's roll-out — coast 60 m past the line,
+# brake, ease left, the camera arcs round the rider — then out and up like a drone. Measured on the scene's ground from the
+# end (road heading 146°): left of the road everything from 90° to 120° lies under the eye out to the far land, the ground
+# falling ~650 m to the Cauca valley; the peak and the ridge close the right side, a knoll the near left. But the col is a
+# broad shoulder: from eye height a bench 150–200 m out hides the drop (stills: only haze over it). So the camera rises:
+# 112° left (a bearing of ~34°, toward Cali), 60 m out and ~30 m over the slope, 12° down — the climb's last bends winding
+# below, the fincas on the slope, the valley falling away into the morning haze (which the finish thins as the view comes up)
+S['finishView'] = {**S['finishView'], 'viewDeg': 112, 'pushM': 60, 'liftM': 24, 'pitchDeg': -12,
+                   'clear': {**S['finishView']['clear'], 'fromDeg': 85, 'toDeg': 140, 'nearDeg': [65, 160]}}
 S['roadStub'] = {'lengthM': 60}   # the road goes on past the hamlet as a track
 # the far view of Cali to the north-east, and the far land, built for this route
 S['farCity'] = {**json.load(open(BASE))['farCity'], 'file': 'routes/scenes/picodeaguila-farcity.json'}
