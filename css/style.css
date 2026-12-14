@@ -1070,3 +1070,25 @@ canvas.pm-trace { width: 100%; aspect-ratio: 16 / 10; display: block; border-rad
 .sum-kit .kit-new { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
 .sum-kit .kit-new b { flex: 1; }
 .kit-item.skin .kit-sw { border-radius: 50%; }   /* [rider body] skin tones as round swatches */
+
+/* [colombia, 13 Dec] the legacy map as slices side by side — United States, Europe, Colombia (owner: "Three panels, side by
+   side. Click one to expand and collapses the others."): the open slice holds its map and pins, a closed one is a narrow strip
+   of its map, centred on its pins, with the region's name up it */
+.pm-slices { display: flex; gap: 8px; align-items: stretch; }
+.pm-slice { position: relative; flex: 0 0 64px; min-width: 0; overflow: hidden; border-radius: 10px; padding: 0; margin: 0; font: inherit; color: inherit;
+  border: 1px solid var(--line); background: var(--surface-2); cursor: pointer; transition: flex-basis .3s ease, border-color .15s, box-shadow .15s; }
+.pm-slice:hover, .pm-slice:focus-visible { border-color: var(--accent-line); outline: none; box-shadow: 0 0 0 3px var(--accent-soft); }
+.pm-slice.open { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; border-color: transparent; background: none; cursor: default; overflow: visible; box-shadow: none; }
+.pm-slice.open > .pm-box { margin: 0 auto; }
+.pm-peek { position: absolute; top: 0; bottom: 0; height: 100%; left: 50%; transform: translateX(calc(-1 * var(--cx, 50%))); opacity: .75; pointer-events: none; }
+.pm-peek > .pm-svg { height: 100%; width: auto; }
+.pm-peek-dot { position: absolute; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px var(--panel); }
+.pm-slice-tag { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%) rotate(180deg); writing-mode: vertical-rl; white-space: nowrap;
+  font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink); background: var(--panel); padding: 8px 3px; border-radius: 6px; box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+.pm-slice-name { position: absolute; left: 4px; top: 0; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); pointer-events: none; }
+.pm-slice.open .pm-eu-map path { vector-effect: non-scaling-stroke; }
+@media (max-width: 640px) { .pm-slice { flex-basis: 40px; } .pm-slice-tag { font-size: 10px; padding: 6px 2px; } }
+/* (the open slice's Europe or Colombia map fades out at its frame, as the whole-Europe view did; Colombia a shade stronger) */
+.pm-slice.open .pm-eu-map { -webkit-mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent), linear-gradient(to bottom, transparent, #000 7%, #000 93%, transparent);
+  -webkit-mask-composite: source-in; mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent), linear-gradient(to bottom, transparent, #000 7%, #000 93%, transparent); mask-composite: intersect; }
+.pm-focus { fill: var(--accent-soft); stroke: none; }
