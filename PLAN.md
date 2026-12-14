@@ -3097,6 +3097,9 @@ Owner: "send the main rider model to Blender to continue to improve it" (Blender
 - [x] `buildingKit.reachM` 5000 (was the 9,000 m default), `detailReachM` 400 (was 650)
 - [x] `vegetation.coverBoost` 1.7 (was 2.2)
 - [x] `placeLodM` [140, 420] (new scene key, `toolbox/city/kit-place.js` `lodM`; default PLACE_LOD_M [180, 600] unchanged): the fences and hero houses take their simpler levels sooner
+- [x] Self-built roofs (KM18's presets only: cali-ladera, valle-vereda, valle-finca): the next storey's columns and begun brick courses go to the near-detail mesh on distant houses, as the water tank already did — they were in every house's main mesh to 9 km
+- Results (Balanced, software GPU): hairpin 2.95 km 186 calls / 2.00 M → 184 / 1.86 M tris; El Saladito 10.4 km 235 / 1.70 M → 226 / 1.59 M; summit 16.7 km 153 / 1.11 M; phone (Light) renderer peak 839 → 731 MB. The ground mesh draws ~150k (the breakdown counts the pooled blocks' capacity): not cut
+- Other maps: the guard (osnabrueck, hetchhetchy) before/after shows only tree-impostor pixel differences, which two runs of unchanged main show as well; draw calls and triangles otherwise equal. Lint 0 errors; toolbox, smooth-turns, dom-menu, city-routes, profiles tests pass (41)
 
 **Menu**
 - [x] Segments on the route profile: bars along its foot (overlapping segments stacked, longest at the bottom, backed so they read over any grade colour), not a column shaded over the profile (js/views.js drawProfile)
