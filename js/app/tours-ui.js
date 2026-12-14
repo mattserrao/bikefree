@@ -115,7 +115,7 @@ let stTab = 'gc';
 function tourCard(def, { mine = false } = {}) {
   const infos = def.stages.map(stageInfo), km = infos.reduce((a, x) => a + (x.km || 0), 0), climb = infos.reduce((a, x) => a + (x.climb || 0), 0);
   const top = Math.max(1, ...infos.map((x) => x.climb || 0));
-  const reward = mine ? 'Tour winner jersey' : `${def.name} campeón jersey`;
+  const reward = mine ? 'Tour winner jersey' : `${def.name} champion jersey`;
   const f = def.field || {};
   return `<article class="hub-card tour" data-tour="${escapeHtml(def.id)}">
     <div class="tour-top"><div><h3>${escapeHtml(def.name)}</h3><small class="hub-mu">${escapeHtml(def.where || 'Your tour')} · ${def.stages.length} stage${def.stages.length === 1 ? '' : 's'}</small></div>

@@ -51,14 +51,14 @@ export const KIT_ITEMS = [
     a: '#f8f8f6', b: '#f8f8f6', pattern: 'rainbow' },
   // ---------- jerseys: tours ([home, 14 Dec] owner: "Race & tour kit": a classification's jersey held at a tour's end; a
   // jersey for each tour won — invented designs, no real race's)
-  { id: 'jersey-lider', slot: 'jersey', name: 'Líder', how: 'Win a tour overall', unlock: [{ type: 'tour', kind: 'jersey', jersey: 'lider' }], a: '#e6b422', b: '#7a5a0e', p: '#fbf7ea', pattern: 'plain' },
-  { id: 'jersey-puntos', slot: 'jersey', name: 'Puntos', how: 'Win the points jersey at a tour’s end', unlock: [{ type: 'tour', kind: 'jersey', jersey: 'puntos' }], a: '#2fa84f', b: '#16602b', pattern: 'plain' },
-  { id: 'jersey-montana', slot: 'jersey', name: 'Montaña', how: 'Win the mountains jersey at a tour’s end', unlock: [{ type: 'tour', kind: 'jersey', jersey: 'montana' }], a: '#f6f6f2', b: '#d11f2a', p: '#d11f2a', pattern: 'polka' },
-  { id: 'jersey-equipo', slot: 'jersey', name: 'Equipo', how: 'Your team the best at a tour’s end', unlock: [{ type: 'tour', kind: 'jersey', jersey: 'equipo' }], a: '#f6d21a', b: '#1a1a1a', p: '#1a1a1a', pattern: 'panel' },
-  { id: 'jersey-tour-valle', slot: 'jersey', name: 'Vuelta al Valle campeón', how: 'Win the Vuelta al Valle', unlock: [{ type: 'tour', kind: 'win', tour: 'vuelta-al-valle' }], a: '#fcd116', b: '#003893', p: '#1f6b3a', q: '#ce1126', pattern: 'bands3' },
-  { id: 'jersey-tour-alpine', slot: 'jersey', name: 'Alpine tour campeón', how: 'Win the Alpine tour', unlock: [{ type: 'tour', kind: 'win', tour: 'alpine' }], a: '#f3f3ee', b: '#1f4fa8', p: '#c8202a', pattern: 'hoops' },
-  { id: 'jersey-tour-westcoast', slot: 'jersey', name: 'West Coast campeón', how: 'Win the West Coast tour', unlock: [{ type: 'tour', kind: 'win', tour: 'west-coast' }], a: '#1f6f8b', b: '#123f50', p: '#f2b134', pattern: 'fade' },
-  { id: 'jersey-tour-upstate', slot: 'jersey', name: 'Upstate NY campeón', how: 'Win the Upstate NY tour', unlock: [{ type: 'tour', kind: 'win', tour: 'upstate-ny' }], a: '#6b2d8f', b: '#2a1238', p: '#e8c547', pattern: 'sash' },
+  { id: 'jersey-lider', slot: 'jersey', name: 'Leader', how: 'Win a tour overall', unlock: [{ type: 'tour', kind: 'jersey', jersey: 'lider' }], a: '#e6b422', b: '#7a5a0e', p: '#fbf7ea', pattern: 'plain' },
+  { id: 'jersey-puntos', slot: 'jersey', name: 'Points', how: 'Win the points jersey at a tour’s end', unlock: [{ type: 'tour', kind: 'jersey', jersey: 'puntos' }], a: '#2fa84f', b: '#16602b', pattern: 'plain' },
+  { id: 'jersey-montana', slot: 'jersey', name: 'Mountains', how: 'Win the mountains jersey at a tour’s end', unlock: [{ type: 'tour', kind: 'jersey', jersey: 'montana' }], a: '#f6f6f2', b: '#d11f2a', p: '#d11f2a', pattern: 'polka' },
+  { id: 'jersey-equipo', slot: 'jersey', name: 'Best team', how: 'Your team the best at a tour’s end', unlock: [{ type: 'tour', kind: 'jersey', jersey: 'equipo' }], a: '#f6d21a', b: '#1a1a1a', p: '#1a1a1a', pattern: 'panel' },
+  { id: 'jersey-tour-valle', slot: 'jersey', name: 'Vuelta al Valle champion', how: 'Win the Vuelta al Valle', unlock: [{ type: 'tour', kind: 'win', tour: 'vuelta-al-valle' }], a: '#fcd116', b: '#003893', p: '#1f6b3a', q: '#ce1126', pattern: 'bands3' },
+  { id: 'jersey-tour-alpine', slot: 'jersey', name: 'Alpine tour champion', how: 'Win the Alpine tour', unlock: [{ type: 'tour', kind: 'win', tour: 'alpine' }], a: '#f3f3ee', b: '#1f4fa8', p: '#c8202a', pattern: 'hoops' },
+  { id: 'jersey-tour-westcoast', slot: 'jersey', name: 'West Coast champion', how: 'Win the West Coast tour', unlock: [{ type: 'tour', kind: 'win', tour: 'west-coast' }], a: '#1f6f8b', b: '#123f50', p: '#f2b134', pattern: 'fade' },
+  { id: 'jersey-tour-upstate', slot: 'jersey', name: 'Upstate NY champion', how: 'Win the Upstate NY tour', unlock: [{ type: 'tour', kind: 'win', tour: 'upstate-ny' }], a: '#6b2d8f', b: '#2a1238', p: '#e8c547', pattern: 'sash' },
   { id: 'jersey-tour-winner', slot: 'jersey', name: 'Tour winner', how: 'Win a tour of your own', unlock: [{ type: 'tour', kind: 'win', tour: 'custom' }], a: '#0e0f12', b: '#0e0f12', p: '#e6b422', pattern: 'panel' },
   // ---------- jerseys: levels
   { id: 'jersey-club', slot: 'jersey', name: 'Club', how: 'Reach level 3', unlock: [{ type: 'level', level: 3 }], a: '#1f3f7a', b: '#14284f', p: '#7ec8e3', pattern: 'hoops' },

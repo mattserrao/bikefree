@@ -203,7 +203,7 @@ function jerseyTags(row) {
   if (!J) return '';
   let h = '';
   for (const j of ['lider', 'puntos', 'montana']) if (J[j] === row.id) h += `<em class="rc-j rc-${j}" title="${JERSEYS[j]}"></em>`;
-  if (J.equipo != null && row.team === J.equipo) h += '<em class="rc-j rc-equipo" title="Equipo">1</em>';
+  if (J.equipo != null && row.team === J.equipo) h += '<em class="rc-j rc-equipo" title="Best team">1</em>';
   return h;
 }
 function renderRaceHud(now = performance.now()) {

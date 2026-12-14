@@ -88,10 +88,11 @@ test('the inset and the bubbles cover no US pin or label (laptop and phone width
       assert.ok(!overlap(box(p, 975 / px), US_INSET), `${p.name}'s label (${p.lbl}) under the inset at ${px} px`);
     }
   }
-  // (the bubbles are in a strip below the map — css/style.css .pm-bubbles, grid row 2 — and on a phone the inset too)
+  // ([menu tidy, 14 Dec] the places with no spot on a map — Endless, Your routes — are small links beside "+ Add a GPX
+  // route" in the map's top corner, css/style.css .pm-tools, not a strip of bubbles under it)
   const css = readFileSync(new URL('../css/style.css', import.meta.url), 'utf8');
-  assert.match(css, /\.pm-bubbles \{ grid-row: 2;/);
-  assert.doesNotMatch(css, /\.pm-bubbles \{ position: absolute/);
+  assert.match(css, /\.pm-tools \{ position: absolute; left: 14px; top: 12px;/);
+  assert.doesNotMatch(css, /\.pm-bubbles? \{/);
 });
 
 test('phone: no label hides another label or pin (the west coast: Big Sur and Hetch Hetchy)', () => {

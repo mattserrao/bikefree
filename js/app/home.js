@@ -46,7 +46,7 @@ $('hpEdit').addEventListener('click', press('profileBtn'));
 $('hpHistory').addEventListener('click', press('historyBtn'));
 $('hubAchAll').addEventListener('click', press('achBtn'));
 $('hubKitBtn').addEventListener('click', press('pdKit'));
-$('hubSettings').addEventListener('click', press('settingsBtn'));
+// ([menu tidy, 14 Dec] the Settings card is gone: Settings is in the header, top right)
 // the trainer chip (home only, or while the demo's on) takes you to the devices
 $('devChip').addEventListener('click', () => { if (view !== 'home') setView('home'); }, { capture: true });
 

@@ -3216,7 +3216,7 @@ Plan: docs/races-plan.md (rev. 3) §3–6, 8 (glasses).
 
 **Checks** (targeted): stage-race (new, 8), dom-tours (new, 2: a custom one-stage tour created, raced, scored, its XP saved), race, race-fair, xp, kit, dom-kit, dom-home, dom-features, dom-ride, dom-menu, dom-achievements, dom-provisional, general-achievements; rider stills (helmet colour, socks, mirror lens)
 
-## v0.29.0 — Menu tidy and workouts on routes (branch `menu-tidy-test`, plan, 14 Dec)
+## v0.29.0 — Menu tidy and workouts on routes (branch `menu-tidy-test`, 14 Dec; PRs A–C)
 Plan only: no code until the owner says go.
 
 **Minor changes**
@@ -3258,3 +3258,5 @@ Plan only: no code until the owner says go.
 - Three PRs: **A** menu tidy and English jersey names · **B** workouts on routes · **C** Côte des Brumes tours and kit.
 
 **Checks** (targeted only): dom-home (two cards, pictures, text), dom-menu (the Endless link opens Endless; the slices' height), dom-kit and kit (names), stage-race (jersey names), a new dom-workout-route test (pick a workout on a route, start, the ERG target follows the workout, the route laps past its end, the summary), plus home and maps screenshots.
+
+**PR A done (v0.29.0, branch `menu-tidy-test`):** jerseys in English; home cards Routes · Races · Workouts with route pictures (Workouts leaves in PR B); "Select a single route to ride"; the Settings card gone; Endless (and Your routes, when you have any) as small links beside "+ Add a GPX route", no strip under the map. Checks: dom-home 4, place-map, dom-menu, kit, dom-kit, stage-race, dom-tours, xp, sw.
