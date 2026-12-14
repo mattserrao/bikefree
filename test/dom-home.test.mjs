@@ -20,7 +20,7 @@ test('the app opens on the home screen: you, your devices (the demo under them) 
   assert.equal(doc.querySelector('header #demoBtn'), null, 'not in the header');
   assert.match($('demoLabel').textContent, /No trainer\? Ride the demo/);
   assert.match($('hpAcct').textContent, /Saved on this device · online accounts coming soon/);
-  assert.equal($('hubFit').querySelector('.hub-tag').textContent, 'Coming soon');
+  assert.match(doc.querySelector('.hp-fit').textContent, /coming soon/, '[1.1.0] Fitness: a small line');
   assert.deepEqual([...doc.querySelectorAll('.hub-mode')].map((b) => b.dataset.view), ['routes', 'races']);   // ([workouts on routes] Workouts is an option on a route)
   assert.equal($('hubSettings'), null, '[menu tidy] no Settings card: it is in the header');
   assert.match(doc.querySelector('.hub-mode[data-view="routes"] img').getAttribute('src'), /goingtothesun\.webp$/);

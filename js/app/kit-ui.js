@@ -89,7 +89,7 @@ function renderGrid() {
   g.innerHTML = KIT_ITEMS.filter((i) => i.slot === slot).map((i) => {
     const got = unlocked.has(i.id), on = choice[slot] === i.id;
     return `<button type="button" class="kit-item${on ? ' on' : ''}${got ? '' : ' locked'}${i.slot === 'skin' ? ' skin' : ''}" data-id="${i.id}" title="${escapeHtml(got ? i.name : `${i.name} — ${i.how}`)}">` +
-      `<span class="kit-sw" style="background:${swatchCss(i)}"></span><span>${escapeHtml(i.name)}</span>${got ? '' : '<span class="lock">🔒 Locked</span>'}</button>`;
+      `<span class="kit-sw" style="background:${swatchCss(i)}"></span><span>${escapeHtml(i.name)}</span>${got ? '' : `<span class="lock">🔒 ${escapeHtml(i.how)}</span>`}</button>`;
   }).join('');
   for (const t of $('kitTabs').querySelectorAll('button')) t.classList.toggle('on', t.dataset.slot === slot);
   const cur = KIT_BY_ID[choice[slot]];

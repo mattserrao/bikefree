@@ -958,7 +958,7 @@ fieldset.account legend { font-size: 13px; color: var(--muted); padding: 0 4px; 
 .pm-view { display: grid; gap: 6px; }
 .pm-place canvas.city-map { aspect-ratio: 16 / 10; max-height: 62vh; background: var(--surface); }
 .pm-place canvas.city-map.has-picture, canvas.city-map.has-picture { aspect-ratio: 1.22; max-height: none; background: #24577f; }   /* [menu review] a map's painted picture: the canvas its shape */
-canvas.pm-trace { width: 100%; aspect-ratio: 16 / 10; display: block; border-radius: 12px; background: var(--surface); }
+canvas.pm-trace { width: 100%; aspect-ratio: 1.22; display: block; border-radius: 12px; background: #b2d48c; }   /* ([1.1.0] the terrain map: Côte des Brumes' shape) */
 .pm-hero img, .pv-hero img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; display: block; border-radius: 12px; background: var(--inset); }
 .place-routes { display: grid; gap: 12px; }
 .place-routes .city-list { overflow: visible; max-height: none; }
@@ -1297,3 +1297,90 @@ canvas.pm-trace { width: 100%; aspect-ratio: 16 / 10; display: block; border-rad
 .setup[data-view="home"] .hub-bg { display: block; }
 .hub-bg video { width: 100%; height: 100%; object-fit: cover; opacity: .42; filter: saturate(.9); }
 .hub-bg::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, color-mix(in srgb, var(--bg) 35%, transparent) 0%, color-mix(in srgb, var(--bg) 55%, transparent) 55%, var(--bg) 100%); }
+/* [1.1.0] the shared route browser (js/app/route-browser.js): the filter bar and the route rows */
+.rb-wrap:empty { display: none; }
+.rb-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 4px 0 10px; }
+.rb-bar .spacer { flex: 1; }
+.rb-chips { display: inline-flex; padding: 3px; gap: 2px; border-radius: 999px; background: var(--inset); border: 1px solid var(--line); }
+.rb-chips button { min-height: 28px; padding: 3px 11px; border-radius: 999px; font-size: 12.5px; color: var(--ink-2); background: none; border: 0; }
+.rb-chips button.on { background: var(--surface); color: var(--ink); font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+.rb-sel { min-height: 34px; padding: 4px 28px 4px 10px; border-radius: 999px; font-size: 12.5px; border: 1px solid var(--line); background-color: var(--surface); }
+.rb-q { flex: 1 1 200px; min-height: 34px; border-radius: 999px; padding: 4px 14px; font-size: 13px; }
+.rb-row { display: grid; grid-template-columns: 88px 1fr auto; gap: 14px; align-items: center; width: 100%; text-align: left; padding: 8px 12px 8px 8px; border-radius: 12px;
+  border: 1px solid transparent; background: none; color: var(--ink); cursor: pointer; transition: background .12s, border-color .12s; }
+.rb-row:hover { background: var(--hover-2, var(--inset)); }
+.rb-row.on, .on > .rb-row { background: var(--accent-soft); border-color: var(--accent-line); }
+.rb-pic { width: 88px; height: 50px; border-radius: 8px; object-fit: cover; display: block; background: var(--inset); }
+.rb-txt { display: grid; gap: 2px; min-width: 0; }
+.rb-txt b { font-size: 14.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rb-txt small { color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rb-tags { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 2px; }
+.rb-tags span { font-size: 10.5px; font-weight: 600; letter-spacing: .03em; text-transform: uppercase; color: var(--ink-2); background: var(--inset); border-radius: 999px; padding: 1px 7px; }
+.rb-num { display: grid; justify-items: end; gap: 6px; font-size: 13px; color: var(--ink-2); white-space: nowrap; }
+.rb-diff { display: inline-flex; gap: 3px; }
+.rb-diff i { width: 6px; height: 6px; border-radius: 50%; background: var(--line-strong, #ccc); }
+.rb-diff i.on { background: var(--attn, #c77a1f); }
+.rb-group { list-style: none; font-size: 11px; letter-spacing: .07em; text-transform: uppercase; font-weight: 700; color: var(--muted); margin: 12px 4px 4px; }
+.rb-none { list-style: none; color: var(--muted); padding: 14px 6px; }
+#cityList, #placeList, .rv-routes { list-style: none; padding: 0; margin: 0; display: grid; gap: 2px; }
+#cityList > li.city-row, #placeList > li.city-row { border: 0; background: none; padding: 0; }
+#cityList .city-group { margin: 12px 4px 4px; font-size: 11px; letter-spacing: .07em; text-transform: uppercase; font-weight: 700; color: var(--muted); }
+.rv-routes > li > button.rb-row[aria-selected], .rv-routes .rb-row { border-radius: 12px; }
+.rv-routes { max-height: 62vh; overflow: auto; }
+/* the tour builder's stages */
+.tb-stages { list-style: none; padding: 0; margin: 6px 0; display: grid; gap: 6px; }
+.tb-stage { position: relative; display: grid; grid-template-columns: 28px 1fr 36px; align-items: center; gap: 6px; }
+.tb-stage > .tn { grid-column: 1; grid-row: 1; justify-self: center; font-weight: 700; color: var(--muted); }
+.tb-stage > .rb-row { grid-column: 2; grid-row: 1; border-color: var(--line); background: var(--surface); cursor: default; }
+.tb-stage > .tb-x { grid-column: 3; grid-row: 1; }
+.tb-add { justify-self: start; margin-top: 4px; }
+.tb-pick { border: 1px solid var(--accent-line); border-radius: 14px; padding: 12px; display: grid; gap: 6px; background: var(--surface-2); }
+.tb-pick-h { display: flex; justify-content: space-between; align-items: center; }
+.tb-list { max-height: 46vh; }
+/* [1.1.0] the home screen tidied: one profile prompt (this card), the moving background below the header, the cards in
+   two even columns under Routes and Races */
+.welcome { display: none !important; }
+.profile-btn.no-name .pb-text { display: none; }
+.hp-fit { color: var(--muted); font-size: 12px; }
+.hub-bg { top: 84px; height: 380px; }
+.hub-row2 { align-items: stretch; }
+.hub-row2 > .hub-card { margin: 0; }
+.hub-next .nx-t b { display: grid; } .hub-next .nx-t b .hub-mu { font-size: 12px; font-weight: 500; text-transform: capitalize; }
+/* [1.1.0] the ride screen: power the main number (the bottom panel 1.25×), the grade panel smaller, Pause always there */
+@media (min-width: 701px) {
+  .hud-bottom .strip { transform: scale(1.25); transform-origin: bottom center; margin-bottom: 16px; }
+  .tr-main b { font-size: clamp(32px, 5vh, 44px); }
+  .tr-row b { font-size: clamp(18px, 2.6vh, 24px); }
+  .hud-tr { padding: 10px 14px; min-width: 170px; }
+}
+@media (hover: hover) and (pointer: fine) { body.idle .hud-buttons { opacity: 1; } body.idle .hud-buttons #shotBtn { opacity: 0; } }
+#pauseBtn { width: auto; padding: 0 16px 0 12px; gap: 6px; grid-auto-flow: column; border-radius: 999px; font-size: 13px; font-weight: 600; }
+/* [1.1.0] Settings in tabs; the pause card slimmer */
+.settings-dlg { width: min(680px, calc(100vw - 32px)); }
+.settings-dlg form { display: grid; gap: 12px; }
+.set-tabs { justify-self: start; }
+.set-pane { display: grid; gap: 12px; min-height: 260px; align-content: start; }
+.set-pane[hidden] { display: none; }
+.set-pane .pause-gfx { border: 0; padding: 0; margin: 0; }
+.settings-dlg .dialog-actions { display: flex; align-items: center; justify-content: flex-end; gap: 12px; }
+.set-auto { margin-right: auto; }
+.pause-actions { flex-wrap: wrap; }
+.pause-links { display: flex; gap: 14px; align-items: center; margin-top: 4px; }
+.controls[hidden], .bf-only[hidden] { display: none; }
+/* [1.1.0] dialogs: the kit and achievements given room; the achievements' filter */
+#achievements, .kit-dlg { width: min(960px, calc(100vw - 40px)); max-height: calc(100vh - 40px); }
+#achievements .ach-list { max-height: calc(100vh - 230px); }
+.ach-filter { margin: 0 0 8px; }
+.ach[hidden], .ach-grid[hidden], .ach-group[hidden] { display: none; }
+.kit-item .lock { font-size: 10.5px; line-height: 1.25; color: var(--muted); }
+#kitGrid { max-height: calc(100vh - 300px); }
+.tour-set { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 12px 16px; margin-bottom: 8px; }
+.tour-set .lab { font-size: 12px; color: var(--muted); margin-left: 6px; }
+.tour-set .lab:first-child { margin-left: 0; }
+/* [1.1.0] the region strips: a count and a hover cue; Ride options' summary wraps, never cut off */
+.pm-slice-n { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px; display: grid; place-items: center;
+  font-size: 11px; font-weight: 700; background: var(--accent); color: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.2); }
+.pm-slice:not(.open):hover .pm-peek { opacity: 1; }
+.pm-slice:not(.open):hover { border-color: var(--accent); }
+.ro-sum { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; }
+.settings-dlg .dialog-actions { flex-direction: row !important; justify-content: space-between; }

@@ -62,7 +62,6 @@ $('hub').addEventListener('click', (e) => {
 // (the cards open the dialogs the header's buttons open)
 const press = (id) => () => $(id)?.click();
 $('hpEdit').addEventListener('click', press('profileBtn'));
-$('hpHistory').addEventListener('click', press('historyBtn'));
 $('hubAchAll').addEventListener('click', press('achBtn'));
 $('hubKitBtn').addEventListener('click', press('pdKit'));
 // ([menu tidy, 14 Dec] the Settings card is gone: Settings is in the header, top right)
@@ -83,6 +82,11 @@ export async function renderHome() {
   const me = ++run, p = profiles.active;
   $('hpAvatar').textContent = initials(p.name);
   $('hpName').textContent = p.name?.trim() || 'Set up profile';
+  // ([1.1.0] one profile prompt: this card — the header's chip just the avatar until there's a name; no banner)
+  const named = !!p.name?.trim();
+  $('hpEdit').textContent = named ? 'Edit profile' : 'Create your profile';
+  $('hpEdit').classList.toggle('primary', !named);
+  $('profileBtn').classList.toggle('no-name', !named);
   const kg = Number(p.weightKg) || settings.riderKg;
   $('hpFacts').textContent = `${imperial() ? `${Math.round(kg * 2.20462)} lb` : `${Math.round(kg)} kg`} · FTP ${p.ftp ?? settings.ftp} W`;
   // level and XP
@@ -144,7 +148,7 @@ async function renderNext(me, L) {
   // you in that item, the rest as you wear it now
   const cur = kitNow().choice || {};
   const kit = resolveKit({ ...cur, [pick.slot]: pick.id });
-  box.innerHTML = `<div class="nx-pic">${riderSvg(kit)}</div><div class="nx-t"><small class="hub-k">Next unlock</small><b>${escapeHtml(pick.name)} <span class="hub-mu">· ${escapeHtml(pick.slot)}</span></b>
+  box.innerHTML = `<div class="nx-pic">${riderSvg(kit)}</div><div class="nx-t"><small class="hub-k">Next unlock</small><b>${escapeHtml(pick.name)}<span class="hub-mu">${escapeHtml(pick.slot)}</span></b>
     <small>${escapeHtml(line)}</small><i class="xp-bar"><i style="width:${Math.round(pct * 100)}%"></i></i></div>`;
   box.hidden = false;
 }

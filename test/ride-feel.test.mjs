@@ -68,9 +68,9 @@ test('close is the default camera again (user, 23 Nov); closest is the Zwift-sty
   // Close and Classic unchanged
   assert.deepEqual(CHASE_CLOSE, { back: 3.3, up: 1.8, ahead: 7, lookUp: -0.4, ground: 1.6, fov: 58, speedFov: 10, pull: 0.25, buzz: 0.01 });
   assert.deepEqual(CHASE_CLASSIC, { back: 4.5, up: 2.1, ahead: 8, lookUp: -0.6, ground: 1.6, fov: 62, speedFov: 0, pull: 0, buzz: 0 });
-  // Settings → Camera offers all three, Close first and marked the default
+  // Settings → Graphics → Camera ([1.1.0] the pause card's and the Settings dialog's one menu) offers all three, Close first and marked the default
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  const opts = [...html.match(/<select name="camera">([\s\S]*?)<\/select>/)[1].matchAll(/value="(\w+)"[^>]*>([^<]*)/g)].map((m) => [m[1], m[2]]);
+  const opts = [...html.match(/<select id="pCamera">([\s\S]*?)<\/select>/)[1].matchAll(/value="(\w+)"[^>]*>([^<]*)/g)].map((m) => [m[1], m[2]]);
   assert.deepEqual(opts.map((o) => o[0]), ['close', 'closest', 'classic']);
   assert.match(opts[0][1], /default/);
   assert.ok(!/default/.test(opts[1][1]) && !/default/.test(opts[2][1]));

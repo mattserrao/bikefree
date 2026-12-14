@@ -348,7 +348,7 @@ export function renderPlaceMap(cards, cities, selectedRouteId = null) {
     const dots = R.pins.map((p) => `<span class="pm-peek-dot" style="left:${(p.xy[0] / R.W * 100).toFixed(2)}%;top:${(p.xy[1] / R.H * 100).toFixed(2)}%"></span>`).join('');
     return `<button type="button" class="pm-slice" data-view="${R.key}" aria-label="${esc(R.name)}: open its map" title="${esc(R.name)}">
       <span class="pm-peek" style="aspect-ratio:${R.W}/${R.H};--cx:${(cx * 100).toFixed(1)}%">${R.svg()}${dots}</span>
-      <span class="pm-slice-tag">${esc(R.name)}</span></button>`;
+      <span class="pm-slice-tag">${esc(R.name)}</span><span class="pm-slice-n" title="${R.pins.length} place${R.pins.length === 1 ? '' : 's'}">${R.pins.length}</span></button>`;   // ([1.1.0] how many places: a cue it opens)
   };
   // ([1.0.1] Côte des Brumes as a slice when another region is open: its painted map; a click goes back to it)
   const homeSlice = home ? `<button type="button" class="pm-slice pm-slice-home" data-menu="home" aria-label="${esc(home.name)}: open its map" title="${esc(home.name)}">
