@@ -2,11 +2,11 @@
 // every map, worked out from what the rider has already saved — so past rides count. Pure: the app (js/app/general-ui.js)
 // gathers the facts and stores the unlocks through the data layer.
 //
-//   routes/general-achievements.json: { regions: { US|EU|CO: [place…] }, countries: { place: code }, achievements: [
+//   routes/general-achievements.json: { regions: { US|EU|IT|CO: [place…] }, countries: { place: code }, achievements: [
 //     { id, name, description, group, criteria } ] }
 //   criteria:
 //     { type: 'lifetime', metric: 'km' | 'climbM' | 'rides', value }
-//     { type: 'countries', count }                 { type: 'region', region: 'US' | 'EU' | 'CO' | 'all' }
+//     { type: 'countries', count }                 { type: 'region', region: 'US' | 'EU' | 'IT' | 'CO' | 'all' }
 //     { type: 'race', kind: 'finish' | 'podium' | 'win' | 'domestique', count?, minField?, difficulty? }
 //     { type: 'tour', kind: 'stage' | 'finish' | 'win' | 'jersey', jersey? }
 //     { type: 'place', place, metric: 'rides' | 'km' | 'workouts' | 'ftpTest' | 'rideKm', value }   ([1.4.0] the velodrome's)

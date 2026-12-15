@@ -13,7 +13,8 @@
 const US = { kom: 'KOM', summit: 'SUMMIT', sprint: 'SPRINT', finish: 'FINISH' };
 const FR = { kom: 'KOM', summit: 'SOMMET', sprint: 'SPRINT', finish: 'ARRIVÉE' };
 const DE = { kom: 'KOM', summit: 'GIPFEL', sprint: 'SPRINT', finish: 'ZIEL' };
-const ES = { kom: 'GPM', summit: 'CUMBRE', sprint: 'EMBALAJE', finish: 'META' };   // [km18, 12 Dec] (GPM: gran premio de montaña)
+const ES = { kom: 'GPM', summit: 'CUMBRE', sprint: 'EMBALAJE', finish: 'META' };
+const IT = { kom: 'GPM', summit: 'CIMA', sprint: 'VOLATA', finish: 'ARRIVO' };   // [italy] (GPM: gran premio della montagna)   // [km18, 12 Dec] (GPM: gran premio de montaña)
 
 /** The achievements every map gets: segments (first KOM, all KOMs, all sprints) and distance (one ride, in total). */
 export function standardAchievements(ctx, { name, ride = 40, total = [100, 500], firstKom = 'First climb', allKoms = null, allSprints = null }) {
@@ -32,6 +33,13 @@ const visit = (...sets) => ({ type: 'visit', sets });
 const visitAny = (...sets) => ({ type: 'visit', sets, any: true });
 const oneRide = (criteria) => ({ ...criteria, scope: 'ride' });   // (11 Dec, owner: "in-one-ride achievements")
 const seg = (ctx, name) => { const s = ctx.segments.find((x) => x.name === name); return s ? { type: 'segments', ids: [s.id] } : null; };
+
+/** [italy] The line of a one-way stage: reaching it is the stage done (its jersey's unlock). */
+function italianStage(ctx, where, description) {
+  const fin = ctx.scene.raceDay?.finishM; if (!fin) return [];
+  ctx.sets.finish = [ctx.atPoint('finish', `Arrivo, ${where}`, Math.min(fin, ctx.outM - 5), 40)];
+  return [{ id: 'stage', name: 'Arrivo!', description, icon: 'distance', criteria: visit('finish') }];
+}
 
 export const MAPS = {
   // ---------- Graph maps ----------
@@ -342,6 +350,79 @@ export const MAPS = {
         A.push({ id: 'pico-45', name: 'Águila', description: 'Climb Pico de Águila in under 45 minutes', icon: 'kom', criteria: { ...top, maxS: 2700 } });
       }
       return [...A, ...standardAchievements(ctx, { name: 'Pico de Águila', ride: 14, total: [100, 500], firstKom: 'Primer premio de montaña', allKoms: 'Rey del Pico', allSprints: 'Embalador' })];
+    },
+  },
+
+  // [italy, 15 Dec] the Italy slice's four routes: their climbs as riders know them, a sprint where there is one, the places and
+  // the line as things to reach (the kit's jerseys hang on -stage: js/kit/catalog.js)
+  cipressapoggio: {
+    kind: 'scene', name: 'Cipressa e Poggio', banner: IT,
+    climbs: [
+      { name: 'La Cipressa', sub: 'From the Aurelia to the village', fromM: 60, toM: 5715, slackM: 120 },
+      { name: 'Il Poggio', sub: 'Bussana → Poggio di Sanremo', fromM: 17600, toM: 21303, slackM: 120 },
+    ],
+    sprints: [{ name: 'Via Roma', sub: 'Volata', a: 25900, b: 26805, lengthM: 700, maxAvg: 3 }],
+    achievements(ctx) {
+      const A = [], { sets } = ctx;
+      sets.capi = [ctx.atPoint('cipressa', 'Cipressa', 5715, 50), ctx.atPoint('poggio', 'Poggio di Sanremo', 21303, 50)];
+      A.push({ id: 'capi', name: 'I due capi', description: 'Ride over the Cipressa and the Poggio', icon: 'kom', criteria: visit('capi') });
+      const pg = seg(ctx, 'Il Poggio');
+      if (pg) A.push({ id: 'poggio-fast', name: 'Scatto sul Poggio', description: 'Climb the Poggio in under 8 minutes', icon: 'kom', criteria: { ...pg, maxS: 480 } });
+      return [...A, ...italianStage(ctx, 'Via Roma', 'Ride the Classica dei Fiori finale to the line on Via Roma'), ...standardAchievements(ctx, { name: 'Cipressa e Poggio', ride: 26, total: [100, 500], firstKom: 'Primo gran premio della montagna', allKoms: 'Re dei capi', allSprints: 'Velocista' })];
+    },
+  },
+  siena: {
+    kind: 'scene', name: 'Siena', banner: IT,
+    climbs: [
+      { name: 'Colle Pinzuto', sub: 'Settore 1 · gravel', fromM: 3700, toM: 4534, slackM: 160 },
+      { name: 'Le Tolfe', sub: 'Settore 2 · gravel', fromM: 10600, toM: 11143, slackM: 160 },
+      { name: 'Via Santa Caterina', sub: 'Porta Fontebranda → the old town', fromM: 20930, toM: 21500, slackM: 120 },
+    ],
+    sprints: [],
+    achievements(ctx) {
+      const A = [], { sets } = ctx;
+      sets.settori = [ctx.atPoint('pinzuto', 'Colle Pinzuto', 4534, 50), ctx.atPoint('tolfe', 'Le Tolfe', 11143, 50)];
+      A.push({ id: 'settori', name: 'Strade di polvere', description: 'Ride both white-road sectors above Siena', icon: 'distance', criteria: visit('settori') });
+      sets.porta = [ctx.atPoint('porta-fontebranda', 'Porta Fontebranda', 20930, 45)];
+      A.push({ id: 'porta', name: 'Dentro le mura', description: 'Ride in through the Fontebranda gate', icon: 'distance', criteria: visit('porta') });
+      return [...A, ...italianStage(ctx, 'Piazza del Campo', 'Ride the Classica del Tufo to the line in the Piazza del Campo'), ...standardAchievements(ctx, { name: 'Siena', ride: 21, total: [100, 500], firstKom: 'Primo muro', allKoms: 'Re dei muri', allSprints: 'Velocista' })];
+    },
+  },
+  ghisallo: {
+    kind: 'scene', name: 'Ghisallo', banner: IT,
+    climbs: [
+      { name: 'Madonna del Ghisallo', sub: 'Bellagio → the chapel', fromM: 4750, toM: 13427, slackM: 150 },
+      { name: 'Guello', sub: 'The first ramps', fromM: 4750, toM: 8700, slackM: 150 },
+      { name: 'Ultimo tratto', sub: 'Civenna → the chapel', fromM: 12200, toM: 13427, slackM: 150 },
+    ],
+    sprints: [{ name: 'Lungolago', sub: 'Volata', a: 300, b: 3600, lengthM: 800, maxAvg: 3 }],
+    achievements(ctx) {
+      const A = [], { sets } = ctx;
+      sets.bellagio = [ctx.atPoint('bellagio', 'Bellagio', 4180, 60)];
+      A.push({ id: 'bellagio', name: 'La punta del lago', description: 'Ride through Bellagio, where the lake divides', icon: 'distance', criteria: visit('bellagio') });
+      const g = seg(ctx, 'Madonna del Ghisallo');
+      if (g) {
+        A.push({ id: 'ghisallo', name: 'Suona le campane', description: 'Climb the Ghisallo from Bellagio to the chapel', icon: 'kom', criteria: g });
+        A.push({ id: 'ghisallo-30', name: 'Scalatore d’autunno', description: 'Climb the Ghisallo in under 30 minutes', icon: 'kom', criteria: { ...g, maxS: 1800 } });
+      }
+      return [...A, ...italianStage(ctx, 'Madonna del Ghisallo', 'Ride the Classica delle Foglie to the line by the chapel'), ...standardAchievements(ctx, { name: 'Ghisallo', ride: 13, total: [100, 500], firstKom: 'Primo gran premio della montagna', allKoms: 'Re del Lario', allSprints: 'Velocista' })];
+    },
+  },
+  trecime: {
+    kind: 'scene', name: 'Tre Cime', banner: IT,
+    climbs: [
+      { name: 'Tre Cime', sub: 'Misurina → Rifugio Auronzo', fromM: 900, toM: 7523, slackM: 200 },
+      { name: 'La rampa finale', sub: 'The last four kilometres', fromM: 3960, toM: 7523, slackM: 150 },
+    ],
+    sprints: [],
+    achievements(ctx) {
+      const A = [], { sets } = ctx;
+      sets.laghi = [ctx.atPoint('misurina', 'Lago di Misurina', 300, 60), ctx.atPoint('antorno', "Lago d'Antorno", 2260, 60)];
+      A.push({ id: 'laghi', name: 'I due laghi', description: 'Ride past Lake Misurina and the little Lago d’Antorno', icon: 'distance', criteria: visit('laghi') });
+      const t = seg(ctx, 'Tre Cime'), r = seg(ctx, 'La rampa finale');
+      if (t) { A.push({ id: 'trecime', name: 'Sotto le Cime', description: 'Climb from Misurina to the Rifugio Auronzo', icon: 'kom', criteria: t }); A.push({ id: 'trecime-30', name: 'Camoscio', description: 'Climb the Tre Cime in under 30 minutes', icon: 'kom', criteria: { ...t, maxS: 1800 } }); }
+      if (r) A.push({ id: 'rampa', name: 'La rampa', description: 'Climb the last four kilometres to the refuge', icon: 'kom', criteria: r });
+      return [...A, ...italianStage(ctx, 'Rifugio Auronzo', 'Ride the Arrivo in quota to the line at the refuge'), ...standardAchievements(ctx, { name: 'Tre Cime', ride: 7, total: [50, 250], firstKom: 'Primo gran premio della montagna', allKoms: 'Re delle Dolomiti', allSprints: 'Velocista' })];
     },
   },
 

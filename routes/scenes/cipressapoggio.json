@@ -7,7 +7,7 @@
   "region": "Riviera dei Fiori, Liguria, Italy",
   "seed": 4101,
   "terrain": "real-mountain",
-  "roadAlign": {"turns": {"minRadiusM": 25, "maxShiftM": 6}},
+  "roadAlign": {"turns": {"minRadiusM": 10, "maxShiftM": 4, "marginM": 25}},
   "realHorizon": false,
   "assets": "models/scenery/coastal.json",
   "extraAssets": ["models/scenery/regional.json"],

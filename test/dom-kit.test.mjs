@@ -52,7 +52,7 @@ test('[1.3.0] the bike\'s tabs: frame shapes and wheels drawn, the default worn,
   const { renderFlags, FLAGS } = await import('../js/app/flags.js');
   await renderFlags();
   assert.equal($('pdFlags').querySelectorAll('.flag').length, FLAGS.length);
-  assert.match($('pdFlags').textContent, /Countries ridden · \d of 5/);
+  assert.match($('pdFlags').textContent, /Countries ridden · \d of 6/);
   assert.deepEqual(page.errors.map(String).filter((e) => !/WebGLRenderer/.test(e)), [], '(the 3D preview has no WebGL here)');
 });
 
@@ -61,7 +61,7 @@ test('[1.3.1] the emotes: a tab in the kit screen (played, not worn); the ride s
   $('pdKit').click();
   $('kitTabs').querySelector('[data-slot="emote"]').click();
   const items = [...$('kitGrid').querySelectorAll('.kit-item')];
-  assert.equal(items.length, 7);
+  assert.equal(items.length, 8);
   assert.ok(!items[0].classList.contains('locked') && !items[1].classList.contains('locked') && items[6].classList.contains('locked'));
   items[0].click();
   assert.match($('kitDetail').textContent, /key 1/);
@@ -94,7 +94,7 @@ test('[1.3.2] the Team tab: your team\'s name and code (letters only, three), yo
   assert.equal(myTeam().jersey, 'jersey-schoeller');
   assert.ok($('kitGrid').querySelector('[data-team-jersey="jersey-schoeller"]').classList.contains('on'));
   const flags = [...$('kitGrid').querySelectorAll('[data-team-flag]')];
-  assert.equal(flags.length, 6, 'none and the five');
+  assert.equal(flags.length, 7, 'none and the six');
   assert.ok(flags.slice(1).every((b) => b.disabled), 'no flag earned yet');
   const { raceTeam } = await import('../js/app/team.js');
   assert.equal(raceTeam().kit.jersey.logo, 'schoeller');

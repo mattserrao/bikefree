@@ -18,6 +18,12 @@
    "alpedhuez",
    "osnabrueck"
   ],
+  "IT": [
+   "cipressapoggio",
+   "siena",
+   "ghisallo",
+   "trecime"
+  ],
   "CO": [
    "km18",
    "picodeaguila"
@@ -34,6 +40,10 @@
   "outwest": "US",
   "alpedhuez": "FR",
   "osnabrueck": "DE",
+  "cipressapoggio": "IT",
+  "siena": "IT",
+  "ghisallo": "IT",
+  "trecime": "IT",
   "km18": "CO",
   "picodeaguila": "CO"
  },
@@ -224,6 +234,17 @@
    "criteria": {
     "type": "region",
     "region": "EU"
+   }
+  },
+  {
+   "id": "general-region-it",
+   "xp": 250,
+   "name": "Giro d’orizzonte",
+   "description": "Ride all four Italian routes",
+   "group": "Places",
+   "criteria": {
+    "type": "region",
+    "region": "IT"
    }
   },
   {

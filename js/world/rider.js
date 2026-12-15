@@ -44,6 +44,9 @@ export const EMOTES = {
   zip: { dur: 2.4, sitUp: 1, arms: { R: (t) => [-0.12, -0.36 + 0.3 * Math.min(1, Math.max(0, (t - 0.4) / 1.4)), 0.21], L: () => [-0.11, -0.4, 0.2] } },
   crossedArms: { dur: 3, sitUp: 1, arms: { R: () => [-0.27, -0.2, 0.21], L: () => [-0.27, -0.25, 0.17] } },
   bow: { dur: 3, sitUp: 0.3, bow: true, arms: {} },
+  // ([italy, 15 Dec] a kiss: the fingertips to the lips, then thrown wide and up to the crowd; the left arm opens with it)
+  bacio: { dur: 3.2, sitUp: 0.9, arms: { R: (t) => { const k = Math.min(1, Math.max(0, (t - 1.1) / 0.5)), e = k * k * (3 - 2 * k); return [-0.15 + 0.5 * e, 0.1 + 0.32 * e, 0.24 - 0.02 * e]; },
+    L: (t) => { const k = Math.min(1, Math.max(0, (t - 1.2) / 0.6)); return [-0.02 + 0.36 * k, -0.3 + 0.5 * k, 0.26]; } } },
 };
 export const EMOTE_RULES = { grade: 6, ftp: 1.2, waitS: 5, inS: 0.35, outS: 0.45 };
 const _ev = new THREE.Vector3(), _ep = new THREE.Vector3();

@@ -34,7 +34,7 @@ def base(rid, title, region, desc, seed):
     for k in ('raceDay', 'boards', 'glaciers', 'dams', 'place', 'kits', 'buildingStyles', 'description', 'sound', 'qcAccept'):
         S.pop(k, None)
     S.update(title=title, region=region, description=desc, seed=seed)
-    S['roadAlign'] = {'turns': {'minRadiusM': 25, 'maxShiftM': 6}}
+    S['roadAlign'] = {'turns': {'minRadiusM': 10, 'maxShiftM': 4, 'marginM': 25}}   # (real hairpins: a bigger radius can't be reached and its search stalls the load)
     S['terrainGridFile'] = f'routes/scenes/{rid}-terrain.grid.bin.gz'
     S['placesFile'] = f'routes/scenes/{rid}-places.bin.gz'
     S['osm'] = {'corridorM': 1500, 'tileDeg': 0.02, 'buildingRelations': True}
@@ -217,7 +217,7 @@ def siena():
     S = base('siena', 'Siena', 'Crete Senesi, Tuscany, Italy',
              'The white roads’ finale: from Vico d’Arbia over the gravel walls of Colle Pinzuto and Le Tolfe, between cypresses, vines and bare clay hills, then in through the Fontebranda gate and up Via Santa Caterina to '
              'the Piazza del Campo. Early March: dust, long light and the first green.', 4202)
-    S['roadAlign'] = {'turns': {'minRadiusM': 12, 'maxShiftM': 4}}
+    S['roadAlign'] = {'turns': {'minRadiusM': 12, 'maxShiftM': 5, 'marginM': 25}}
     S['sound'] = {'note': 'skylarks over the Crete, the city’s bells, the race-day crowd in the Campo', 'base': {'woods': 0.25, 'open': 0.3}}
     S['timeOfDay'] = 'midday'; S['lighting'] = {'baked': 'midday', 'sun': {'elev': 25, 'az': 232}, 'windowM': 6000}
     S['effects'] = {'canopyShade': {}, 'grade': {'saturation': 0.9, 'contrast': 0.07, 'warm': 0.85, 'lift': 0.025, 'sun': 1.16, 'sky': 0.9}}
@@ -273,7 +273,7 @@ def siena():
 
 # ====================================================================================== Ghisallo
 def ghisallo():
-    END = 13451; FIN = END - 60; BELLAGIO, CLIMB, GUELLO, CIVENNA = 4180, 4750, 9000, 11150
+    END = 13440; FIN = END - 60; BELLAGIO, CLIMB, GUELLO, CIVENNA = 4180, 4750, 9000, 11150
     R = random.Random(63)
     S = base('ghisallo', 'Ghisallo', 'Lago di Como, Lombardy, Italy',
              'The autumn classic’s climb: along the Lario to Bellagio, then up the hairpins through chestnut woods in October colour, over the shelf at Civenna and up the last ramp to the cyclists’ chapel of the Madonna del Ghisallo (754 m).', 4303)
@@ -341,7 +341,7 @@ def trecime():
     R = random.Random(74)
     S = base('trecime', 'Tre Cime', 'Dolomites, Veneto, Italy',
              'The summit finish under the three towers: from Lake Misurina past the little Lago d’Antorno, a breather through the larches, then four kilometres of steep bends up bare rock to the Rifugio Auronzo (2,304 m). Early June: the last snow in the gullies.', 4404)
-    S['roadAlign'] = {'turns': {'minRadiusM': 20, 'maxShiftM': 6}}
+    S['roadAlign'] = {'turns': {'minRadiusM': 12, 'maxShiftM': 5, 'marginM': 25}}
     S['places']['liftsM'] = 1500; S['cables'] = {'lifts': True, 'power': True, 'reachM': 4000}
     S['terrainBuild'].update(lakeNames=[['Lago di Misurina', 46.5822, 12.2537], ["Lago d'Antorno", 46.5950, 12.2652]], minLakeHa=.5, nameRadiusM=700, padM=8000,
                              lakeLevels=[{'lat': 46.5816, 'lon': 12.2535, 'level': 1741, 'belowM': 4, 'aboveM': 1.2}, {'lat': 46.5947, 'lon': 12.2651, 'level': 1866.5, 'belowM': 3, 'aboveM': .9}])

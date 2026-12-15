@@ -7,7 +7,7 @@
   "region": "Crete Senesi, Tuscany, Italy",
   "seed": 4202,
   "terrain": "real-mountain",
-  "roadAlign": {"turns": {"minRadiusM": 12, "maxShiftM": 4}},
+  "roadAlign": {"turns": {"minRadiusM": 12, "maxShiftM": 5, "marginM": 25}},
   "realHorizon": false,
   "assets": "models/scenery/coastal.json",
   "extraAssets": ["models/scenery/regional.json"],

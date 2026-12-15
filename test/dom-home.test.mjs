@@ -56,16 +56,20 @@ test('the Colombia map: wider than tall, with its neighbours', () => {
   assert.ok(CO_MAP.land.length > CO_MAP.focus.length * 1.5, 'more land than Colombia alone');
 });
 
-test('[1.0.1] one map: Côte des Brumes with the US, Europe and Colombia slices beside it; a slice opens its region, Côte des Brumes a slice then', async () => {
+test('[1.0.1] one map: Côte des Brumes with the US, Europe, Italy and Colombia slices beside it; a slice opens its region, Côte des Brumes a slice then', async () => {
   doc.querySelector('.hub-mode[data-view="routes"]').click();
-  await page.until(() => !$('pmHomeSlices').hidden && $('pmHomeSlices').querySelectorAll('[data-go]').length === 3, 4000, 'the slices beside Côte des Brumes');
-  assert.deepEqual([...$('pmHomeSlices').querySelectorAll('[data-go]')].map((x) => x.dataset.go), ['us', 'eu', 'co']);
+  await page.until(() => !$('pmHomeSlices').hidden && $('pmHomeSlices').querySelectorAll('[data-go]').length === 4, 4000, 'the slices beside Côte des Brumes');
+  assert.deepEqual([...$('pmHomeSlices').querySelectorAll('[data-go]')].map((x) => x.dataset.go), ['us', 'eu', 'it', 'co']);   // ([italy] owner: a new Italy slice)
   assert.equal($('pmLegacy').hidden, true, 'no "Legacy maps"');
   assert.ok($('placeMap').classList.contains('at-home'));
   $('pmHomeSlices').querySelector('[data-go="co"]').click();
   await page.until(() => doc.querySelector('#pmUS .pm-slice.open[data-region="co"]'), 4000, 'Colombia open');
   const order = [...doc.querySelectorAll('#pmUS .pm-slices > *')].map((x) => x.dataset.region || x.dataset.view || x.dataset.menu);
-  assert.deepEqual(order, ['home', 'us', 'eu', 'co'], 'Côte des Brumes the first slice');
+  assert.deepEqual(order, ['home', 'us', 'eu', 'it', 'co'], 'Côte des Brumes the first slice');
+  // [italy] its four routes on Italy's own map, not Europe's
+  doc.querySelector('#pmUS .pm-slice[data-view="it"]').click();
+  await page.until(() => doc.querySelector('#pmUS .pm-slice.open[data-region="it"]'), 4000, 'Italy open');
+  assert.deepEqual([...doc.querySelectorAll('#pmUS .pm-slice.open .pm-pin b')].map((b) => b.textContent).sort(), ['Cipressa e Poggio', 'Ghisallo', 'Siena', 'Tre Cime']);
   doc.querySelector('#pmUS .pm-slice-home').click();
   await page.until(() => $('placeMap').classList.contains('at-home'), 4000, 'back to Côte des Brumes');
   assert.equal($('pmTools').hidden, false, 'Endless shown at home');

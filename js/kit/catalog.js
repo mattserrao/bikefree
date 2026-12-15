@@ -41,6 +41,18 @@ export const KIT_ITEMS = [
     a: '#1f6b3a', b: '#123f23', p: '#e0b23a', pattern: 'sash' },
   { id: 'jersey-colombia', slot: 'jersey', name: 'Colombia', how: 'Ride both Colombian climbs', unlock: [{ type: 'achievement', ids: ['general-region-co'] }],
     a: '#003893', b: '#ce1126', p: '#fcd116', pattern: 'panel' },
+  // ---------- jerseys: Italy ([italy, 15 Dec] owner: "Unlocks and kit should expand to incorporate these new routes": a jersey for
+  // each route in its place's colours and one for all four; invented designs, no real race's or team's)
+  { id: 'jersey-fiori', slot: 'jersey', name: 'Riviera dei Fiori', how: 'Finish Cipressa e Poggio', unlock: [{ type: 'achievement', ids: ['cipressapoggio-stage'] }],
+    a: '#2f8fb5', b: '#14506b', p: '#f7b7c8', pattern: 'sash' },
+  { id: 'jersey-polvere', slot: 'jersey', name: 'Polvere', how: 'Finish the white roads into Siena', unlock: [{ type: 'achievement', ids: ['siena-stage'] }],
+    a: '#efe6d2', b: '#7d4a30', p: '#a8603c', pattern: 'fade' },
+  { id: 'jersey-foglie', slot: 'jersey', name: 'Foglie d’autunno', how: 'Reach the chapel at the top of the Ghisallo', unlock: [{ type: 'achievement', ids: ['ghisallo-stage', 'ghisallo-ghisallo'] }],
+    a: '#c9772b', b: '#4a2c22', p: '#1f5f70', pattern: 'hoops' },
+  { id: 'jersey-enrosadira', slot: 'jersey', name: 'Enrosadira', how: 'Finish under the Tre Cime', unlock: [{ type: 'achievement', ids: ['trecime-stage', 'trecime-trecime'] }],
+    a: '#e9a08a', b: '#5a4a6b', p: '#5a4a6b', pattern: 'fade' },
+  { id: 'jersey-italia', slot: 'jersey', name: 'Italia', how: 'Ride all four Italian routes', unlock: [{ type: 'achievement', ids: ['general-region-it'] }],
+    a: '#f5f5f1', b: '#1f3f7a', p: '#009246', q: '#ce2b37', pattern: 'bands3' },
   // ---------- jerseys: racing and segments
   { id: 'jersey-climber', slot: 'jersey', name: 'Climber', how: 'Set the top time on a timed climb, or complete every climb on a map', unlock: [{ type: 'segmentTop', kind: 'climb' }, { type: 'achievement', ids: ['*-all-koms'] }],
     a: '#f6f6f2', b: '#d11f2a', p: '#d11f2a', pattern: 'polka' },
@@ -62,6 +74,7 @@ export const KIT_ITEMS = [
   { id: 'jersey-montana', slot: 'jersey', name: 'Mountains', how: 'Win the mountains jersey at a tour’s end', unlock: [{ type: 'tour', kind: 'jersey', jersey: 'montana' }], a: '#f6f6f2', b: '#d11f2a', p: '#d11f2a', pattern: 'polka' },
   { id: 'jersey-equipo', slot: 'jersey', name: 'Best team', how: 'Your team the best at a tour’s end', unlock: [{ type: 'tour', kind: 'jersey', jersey: 'equipo' }], a: '#f6d21a', b: '#1a1a1a', p: '#1a1a1a', pattern: 'panel' },
   { id: 'jersey-tour-valle', slot: 'jersey', name: 'Vuelta al Valle champion', how: 'Win the Vuelta al Valle', unlock: [{ type: 'tour', kind: 'win', tour: 'vuelta-al-valle' }], a: '#fcd116', b: '#003893', p: '#1f6b3a', q: '#ce1126', pattern: 'bands3' },
+  { id: 'jersey-tour-terre', slot: 'jersey', name: 'Quattro Terre champion', how: 'Win the Corsa delle Quattro Terre', unlock: [{ type: 'tour', kind: 'win', tour: 'corsa-quattro-terre' }], a: '#1f5a43', b: '#123628', p: '#e8d9b0', q: '#b4552d', pattern: 'bands3' },   // [italy]
   { id: 'jersey-tour-alpine', slot: 'jersey', name: 'Alpine tour champion', how: 'Win the Alpine tour', unlock: [{ type: 'tour', kind: 'win', tour: 'alpine' }], a: '#f3f3ee', b: '#1f4fa8', p: '#c8202a', pattern: 'hoops' },
   { id: 'jersey-tour-westcoast', slot: 'jersey', name: 'West Coast champion', how: 'Win the West Coast tour', unlock: [{ type: 'tour', kind: 'win', tour: 'west-coast' }], a: '#1f6f8b', b: '#123f50', p: '#f2b134', pattern: 'fade' },
   { id: 'jersey-tour-upstate', slot: 'jersey', name: 'Upstate NY champion', how: 'Win the Upstate NY tour', unlock: [{ type: 'tour', kind: 'win', tour: 'upstate-ny' }], a: '#6b2d8f', b: '#2a1238', p: '#e8c547', pattern: 'sash' },
@@ -89,6 +102,7 @@ export const KIT_ITEMS = [
   // ([1.2.1] the levels after 15: something every 2–3 levels)
   { id: 'shorts-burgundy', slot: 'shorts', name: 'Burgundy', how: 'Reach level 22', unlock: [{ type: 'level', level: 22 }], color: '#5b1a24' },
   { id: 'shorts-olive', slot: 'shorts', name: 'Olive', how: 'Reach level 37', unlock: [{ type: 'level', level: 37 }], color: '#4a5232' },
+  { id: 'shorts-terre', slot: 'shorts', name: 'Quattro Terre', how: 'Win the Corsa delle Quattro Terre', unlock: [{ type: 'tour', kind: 'win', tour: 'corsa-quattro-terre' }], color: '#1f5a43' },   // [italy] (to go with the winner's jersey)
   // ---------- frames (main colour, accents)
   { id: 'frame-bikefree', slot: 'frame', name: 'bikefree', how: 'Your first bike', unlock: [{ type: 'default' }], a: '#1f2a44', b: '#ff7a1a' },
   { id: 'frame-rosso', slot: 'frame', name: 'Rosso', how: 'Reach level 5', unlock: [{ type: 'level', level: 5 }], a: '#b3121f', b: '#f4f4f0' },
@@ -101,6 +115,9 @@ export const KIT_ITEMS = [
   { id: 'frame-splatter', slot: 'frame', name: 'Lava splatter', how: "Win the Tour de l'Île de Braise", unlock: [{ type: 'tour', kind: 'win', tour: 'tour-braise' }], a: '#1b1a1c', b: '#ff5a1f', design: 'splatter' },
   { id: 'frame-twotone', slot: 'frame', name: 'Two-tone', how: 'Reach level 21', unlock: [{ type: 'level', level: 21 }], a: '#f4f4f0', b: '#1f4fa8', design: 'twotone' },
   { id: 'frame-pearl', slot: 'frame', name: 'Pearl white', how: 'Reach level 28', unlock: [{ type: 'level', level: 28 }], a: '#eef0f2', b: '#c9a0d8', design: 'pearl' },
+  // ([italy] the old workshops' sky green, and a steel classic's lugs picked out in cream)
+  { id: 'frame-celeste', slot: 'frame', name: 'Celeste', how: 'Finish the Corsa delle Quattro Terre', unlock: [{ type: 'tour', kind: 'finish', tour: 'corsa-quattro-terre' }], a: '#8fd3c4', b: '#f4f4f0' },
+  { id: 'frame-officina', slot: 'frame', name: 'Officina', how: 'Climb the Ghisallo from Bellagio', unlock: [{ type: 'achievement', ids: ['ghisallo-ghisallo'] }], a: '#8e2430', b: '#ead9b0', design: 'twotone' },
   // ---------- wheels (the rims)
   { id: 'wheels-black', slot: 'wheels', name: 'Black rims', how: 'Your first wheels', unlock: [{ type: 'default' }], color: '#16171a' },
   { id: 'wheels-carbon', slot: 'wheels', name: 'Carbon rims', how: 'Reach level 25', unlock: [{ type: 'level', level: 25 }], color: '#2a2a2c' },
@@ -115,6 +132,7 @@ export const KIT_ITEMS = [
   { id: 'helmet-blue', slot: 'helmet', name: 'Blue', how: 'Reach level 17', unlock: [{ type: 'level', level: 17 }], color: '#1f5fbf' },   // ([1.2.1])
   { id: 'helmet-green', slot: 'helmet', name: 'Racing green', how: 'Reach level 32', unlock: [{ type: 'level', level: 32 }], color: '#1f4d36' },
   { id: 'helmet-chrome', slot: 'helmet', name: 'Chrome', how: 'Reach level 47', unlock: [{ type: 'level', level: 47 }], color: '#c9ced4' },
+  { id: 'helmet-azzurro', slot: 'helmet', name: 'Azzurro', how: 'Ride over the Cipressa and the Poggio', unlock: [{ type: 'achievement', ids: ['cipressapoggio-capi'] }], color: '#2a76c4' },   // [italy]
   // ---------- glasses ([home, 14 Dec] the aero visor's lens: the eyes are behind it)
   { id: 'glasses-dark', slot: 'glasses', name: 'Dark lens', how: 'Your first visor', unlock: [{ type: 'default' }], color: null },
   { id: 'glasses-smoke', slot: 'glasses', name: 'Smoke', how: 'Free', unlock: [{ type: 'free' }], color: '#4a4d52' },
@@ -122,6 +140,7 @@ export const KIT_ITEMS = [
   { id: 'glasses-blue', slot: 'glasses', name: 'Blue mirror', how: 'Reach level 13', unlock: [{ type: 'level', level: 13 }], color: '#2a7fd9' },
   { id: 'glasses-red', slot: 'glasses', name: 'Fire mirror', how: 'Finish a tour', unlock: [{ type: 'tour', kind: 'finish' }], color: '#e0482a' },
   { id: 'glasses-green', slot: 'glasses', name: 'Green mirror', how: 'Reach level 42', unlock: [{ type: 'level', level: 42 }], color: '#2fae6a' },   // ([1.2.1])
+  { id: 'glasses-rosa', slot: 'glasses', name: 'Alpenglow mirror', how: 'Climb the last ramp to the Tre Cime', unlock: [{ type: 'achievement', ids: ['trecime-rampa'] }], color: '#e88a9a' },   // [italy]
   // ---------- socks (a band above the shoe)
   { id: 'socks-none', slot: 'socks', name: 'No socks', how: 'Your first kit', unlock: [{ type: 'default' }], color: null },
   { id: 'socks-white', slot: 'socks', name: 'White', how: 'Free', unlock: [{ type: 'free' }], color: '#f0efe9' },
@@ -131,6 +150,7 @@ export const KIT_ITEMS = [
   { id: 'socks-orange', slot: 'socks', name: 'bikefree orange', how: 'Reach level 9', unlock: [{ type: 'level', level: 9 }], color: '#ff7a1a' },
   { id: 'socks-holly', slot: 'socks', name: 'Holly', how: 'Ride between 1 December and 6 January', unlock: [{ type: 'season', from: [12, 1], to: [1, 6] }], color: '#b3121f' },   // ([1.3.0] winter)
   { id: 'socks-red', slot: 'socks', name: 'Red', how: 'Reach level 27', unlock: [{ type: 'level', level: 27 }], color: '#c8202a' },   // ([1.2.1])
+  { id: 'socks-terra', slot: 'socks', name: 'Terra di Siena', how: 'Finish the white roads into Siena', unlock: [{ type: 'achievement', ids: ['siena-stage'] }], color: '#b4552d' },   // [italy]
   // ---------- [1.3.0] the bike's shape (models/bike: looks only, the same ride)
   { id: 'bike-road', slot: 'bike', name: 'Road', how: 'Your first bike', unlock: [{ type: 'default' }], shape: 'road' },
   { id: 'bike-aero', slot: 'bike', name: 'Aero', how: 'Reach level 14', unlock: [{ type: 'level', level: 14 }], shape: 'aero' },
@@ -148,6 +168,7 @@ export const KIT_ITEMS = [
   { id: 'tyres-tan', slot: 'tyres', name: 'Tan wall', how: 'Reach level 19', unlock: [{ type: 'level', level: 19 }], color: '#c79a5b' },
   { id: 'tyres-red', slot: 'tyres', name: 'Red wall', how: 'Set the top time on a sprint, or complete every sprint on a map', unlock: [{ type: 'segmentTop', kind: 'sprint' }, { type: 'achievement', ids: ['*-all-sprints'] }], color: '#c8202a' },
   { id: 'tyres-white', slot: 'tyres', name: 'White wall', how: 'Set the top time on a timed climb, or complete every climb on a map', unlock: [{ type: 'segmentTop', kind: 'climb' }, { type: 'achievement', ids: ['*-all-koms'] }], color: '#ecebe6' },
+  { id: 'tyres-gravel', slot: 'tyres', name: 'Gravel', how: 'Ride both white-road sectors above Siena', unlock: [{ type: 'achievement', ids: ['siena-settori'] }], color: '#a67c4a' },   // [italy]
   // ---------- [1.3.0] bar tape
   { id: 'tape-black', slot: 'tape', name: 'Black', how: 'Your first tape', unlock: [{ type: 'default' }], color: null },
   { id: 'tape-white', slot: 'tape', name: 'White', how: 'Free', unlock: [{ type: 'free' }], color: '#efeee9' },
@@ -158,10 +179,13 @@ export const KIT_ITEMS = [
   { id: 'tape-gold', slot: 'tape', name: 'Gold', how: 'Reach level 33', unlock: [{ type: 'level', level: 33 }], color: '#d4a72c' },
   { id: 'tape-twotone', slot: 'tape', name: 'Two-tone', how: 'Win a tour', unlock: [{ type: 'tour', kind: 'win' }], color: '#f4f4f0', b: '#1f2a44', pattern: 'twotone' },
   { id: 'tape-camo', slot: 'tape', name: 'Camo', how: 'Ride 1,000 km in all', unlock: [{ type: 'achievement', ids: ['general-km-1000'] }], color: '#4a5232', b: '#8a7f5a', pattern: 'camo' },
+  { id: 'tape-cuoio', slot: 'tape', name: 'Stitched leather', how: 'Climb the Ghisallo from Bellagio', unlock: [{ type: 'achievement', ids: ['ghisallo-ghisallo'] }], color: '#8a5a34' },   // [italy]
+  { id: 'tape-tricolore', slot: 'tape', name: 'Tricolore', how: 'Ride all four Italian routes', unlock: [{ type: 'achievement', ids: ['general-region-it'] }], color: '#009246', b: '#ce2b37', pattern: 'twotone' },
   // ---------- [1.3.0] gloves
   { id: 'gloves-kit', slot: 'gloves', name: 'Black', how: 'Your first gloves', unlock: [{ type: 'default' }], color: null },
   { id: 'gloves-white', slot: 'gloves', name: 'White', how: 'Free', unlock: [{ type: 'free' }], color: '#efeee9' },
   { id: 'gloves-winter', slot: 'gloves', name: 'Winter', how: 'Ride between 1 December and 6 January', unlock: [{ type: 'season', from: [12, 1], to: [1, 6] }], color: '#7a1f1f' },
+  { id: 'gloves-cuoio', slot: 'gloves', name: 'Crochet and leather', how: 'Finish Cipressa e Poggio', unlock: [{ type: 'achievement', ids: ['cipressapoggio-stage'] }], color: '#b98a58' },   // [italy]
   // ---------- [1.3.1] emotes (not worn: unlocked to play — js/app/emotes-ui.js, keys 1–7; js/world/rider.js EMOTES)
   { id: 'emote-arms-up', slot: 'emote', name: 'Arms up', how: 'Your first salute', unlock: [{ type: 'default' }], emote: 'armsUp', icon: '🙌' },
   { id: 'emote-wave', slot: 'emote', name: 'Wave', how: 'Free', unlock: [{ type: 'free' }], emote: 'wave', icon: '👋' },
@@ -170,6 +194,7 @@ export const KIT_ITEMS = [
   { id: 'emote-zip', slot: 'emote', name: 'Zip the jersey', how: 'Reach level 18', unlock: [{ type: 'level', level: 18 }], emote: 'zip', icon: '🤐' },
   { id: 'emote-crossed-arms', slot: 'emote', name: 'Crossed arms', how: 'Win a tour', unlock: [{ type: 'tour', kind: 'win' }], emote: 'crossedArms', icon: '😎' },
   { id: 'emote-bow', slot: 'emote', name: 'Bow', how: 'Win the Grand Tour des Brumes', unlock: [{ type: 'tour', kind: 'win', tour: 'grand-tour-brumes' }], emote: 'bow', icon: '🙇' },
+  { id: 'emote-bacio', slot: 'emote', name: 'Bacio', how: 'Finish the Corsa delle Quattro Terre', unlock: [{ type: 'tour', kind: 'finish', tour: 'corsa-quattro-terre' }], emote: 'bacio', icon: '🤌' },   // [italy] (a kiss thrown to the crowd)
   // ---------- skin tones ([rider body, 13 Dec] owner: "skin tone"; all free to choose)
   { id: 'skin-1', slot: 'skin', name: 'Light', how: 'Free', unlock: [{ type: 'free' }], color: '#f1cfb3' },
   { id: 'skin-2', slot: 'skin', name: 'Fair', how: 'Free', unlock: [{ type: 'free' }], color: '#e5b893' },

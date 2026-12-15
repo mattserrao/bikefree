@@ -438,6 +438,11 @@ def build(key):
         print(f'{key}: pruned {removed/1000:.1f} km of spurs')
     total = sum(haversine(a, b) for a, b in zip(pts, pts[1:]))
     gap = haversine(pts[0], pts[-1])
+    # ([italy] routing.nudge [[lat, lon, lat2, lon2], …]: single points moved — a hairpin the map draws with one corner)
+    for la, lo, la2, lo2 in park.get('nudge', []):
+        k = min(range(len(pts)), key=lambda i: (pts[i][0] - la) ** 2 + (pts[i][1] - lo) ** 2)
+        assert abs(pts[k][0] - la) + abs(pts[k][1] - lo) < 8e-5, f'{key}: nudge finds no point at {la}, {lo}'
+        pts[k] = (la2, lo2)
     if one and park.get('ele_gpx'):
         # [km18 feel, 13 Dec] heights from a recorded GPX (routing.ele_gpx, routing.ele_opts)
         eles = profile_from_gpx(pts, park['ele_gpx'], **park.get('ele_opts', {}))
