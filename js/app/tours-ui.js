@@ -139,14 +139,19 @@ function stageDone(tourId, stage, race) {
   const rows = res.rows.map((r) => ({ id: r.id, name: r.isUser ? (profiles.active?.name?.trim() || 'You') : r.name, team: r.team, isUser: r.isUser, finishT: r.time }));
   const sum = scoreStage(t, { rows, checkpoints: race.checkpoints.map((c) => ({ kind: c.kind, cat: c.cat, double: c.double, order: c.order })), fatigue: race.fatigue(), formK: race.formK });
   lastStage = { tour: JSON.parse(JSON.stringify(t)), sum };
+  let tourEnd = null;
   if (t.done) {
     const gc = standings(t, 'gc'), J = jerseys(t), place = gc.findIndex((r) => r.id === 'you') + 1;
+    const nm = (id) => (id === 'you' ? profiles.active?.name?.trim() || 'You' : t.names[id] || id);
+    tourEnd = { name: t.name, gc: gc.slice(0, 3).map((r) => ({ id: r.id, name: nm(r.id) })),
+      jerseys: ['puntos', 'montana'].filter((j) => J[j]).map((j) => ({ jersey: j, id: J[j], name: nm(J[j]) })) };   // ([1.3.1] the ceremony: the podium, then the points and mountains)
     const kept = Object.entries(J).filter(([j, v]) => (j === 'equipo' ? v === 0 && t.setup.mode === 'teams' : v === 'you')).map(([j]) => ({ id: j, name: JERSEYS[j] }));
     const stageWins = t.stageWins.you || 0;
     noteTour({ id: TOUR_BY_ID[t.id] ? t.id : 'custom', ...(TOUR_BY_ID[t.id]?.grand ? { grand: true } : {}), name: t.name, gcPlace: place, jerseys: kept, teamWin: J.equipo === 0 && t.setup.mode === 'teams', custom: !TOUR_BY_ID[t.id], stageWins, stages: t.results.length });   // ([1.2.1] its XP per stage)
     d.history = [...(d.history || []), { id: t.id, name: t.name, at: Date.now(), gcPlace: place, jerseys: kept.map((j) => j.id), stageWins, stages: t.results.map((r) => r.userPlace ?? null) }].slice(-50);   // ([1.2.0] each stage's placing)
     d.active = null;
     toast(place === 1 ? `You win ${t.name}!` : `${t.name} finished: ${ord(place)} overall`);
+    if (place === 1) document.dispatchEvent(new (document.defaultView?.CustomEvent || CustomEvent)('bf:celebrate', { detail: { kind: 'tour-win', grand: !!TOUR_BY_ID[t.id]?.grand } }));   // ([1.3.1] a tour won: its salute)
   } else {
     d.active = t;
     toast(`Stage ${stage + 1}: ${sum.userPlace ? ord(sum.userPlace) : 'done'} · stage ${t.stage + 1} next`);
@@ -155,6 +160,7 @@ function stageDone(tourId, stage, race) {
   log('app', `Tour ${t.name}: stage ${stage + 1} scored (winner ${sum.winnerName})`, 'ok');
   setStageContext(null);
   renderAll();
+  return tourEnd;   // ([1.3.1] the tour's end: its ceremony, js/app/race-ui.js)
 }
 let lastStage = null;
 /** The summary's tour block (js/app/race-ui.js raceSummaryHtml): the overall after this stage and the jerseys. */

@@ -29,6 +29,25 @@ const POSTURES = {
 };
 const KEYS = ['seated', 'standing', 'tuck'];
 
+/**
+ * [1.3.1] Emotes (owner: "victory salutes / emotes … automatic on wins … a button to play one anytime"). Each: how long it
+ * lasts (s), how far the rider sits up (0–1), a bow (the chest and head forward and back), and each arm's wrist as an
+ * offset from its shoulder in the rider's frame — x outward (that side's), y up, z forward — over the emote's time t.
+ * An arm with no offset stays on the bars. The arms leave the bars only when it's safe: seated, the grade under
+ * EMOTE_RULES.grade, the power under EMOTE_RULES.ftp × FTP (a sprint or a steep climb waits; a wait too long drops it).
+ */
+export const EMOTES = {
+  armsUp: { dur: 2.8, sitUp: 1, arms: { R: () => [0.17, 0.52, 0.05], L: () => [0.17, 0.52, 0.05] } },
+  wave: { dur: 2.6, sitUp: 0.45, arms: { R: (t) => [0.3 + 0.07 * Math.sin(t * 9), 0.34, 0.12] } },
+  fistPump: { dur: 2.2, sitUp: 0.55, arms: { R: (t) => [0.12, 0.16 + 0.24 * Math.abs(Math.sin(t * 6)), 0.2] } },
+  pointSky: { dur: 2.6, sitUp: 0.75, arms: { R: () => [0.05, 0.57, 0.12] } },
+  zip: { dur: 2.4, sitUp: 1, arms: { R: (t) => [-0.12, -0.36 + 0.3 * Math.min(1, Math.max(0, (t - 0.4) / 1.4)), 0.21], L: () => [-0.11, -0.4, 0.2] } },
+  crossedArms: { dur: 3, sitUp: 1, arms: { R: () => [-0.27, -0.2, 0.21], L: () => [-0.27, -0.25, 0.17] } },
+  bow: { dur: 3, sitUp: 0.3, bow: true, arms: {} },
+};
+export const EMOTE_RULES = { grade: 6, ftp: 1.2, waitS: 5, inS: 0.35, outS: 0.45 };
+const _ev = new THREE.Vector3(), _ep = new THREE.Vector3();
+
 /** A fresh posture state for stepPosture. */
 export function postureState() {
   return { posture: 'seated', forced: null, since: 99, standFor: 0, restFor: 99 };
@@ -492,7 +511,7 @@ export async function loadRider(opts = {}) {
   const hc = new THREE.Vector3(), lb = new THREE.Vector3(), nb = new THREE.Vector3();
   const P = { pelvis: [0, 0, 0], pelvisPitch: 0, chestPitch: 0, headPitch: 0, grip: 0, handPitch: 0, kneeIn: 0, elbowDown: 0 };
 
-  const st = { ...postureState(), w: { seated: 1, standing: 0, tuck: 0 }, crankOffset: 0, lastCrank: null, spinF: 0, spinR: 0, t: 0 };
+  const st = { ...postureState(), w: { seated: 1, standing: 0, tuck: 0 }, crankOffset: 0, lastCrank: null, spinF: 0, spinR: 0, t: 0, emote: null, emoteQ: null };
 
   const setBone = (bone, m) => { bone.matrix.copy(m); bone.matrixWorldNeedsUpdate = true; };
   const place = (bone, at, rot) => { mTmp.copy(rot).setPosition(at); setBone(bone, mTmp); };
@@ -512,6 +531,24 @@ export async function loadRider(opts = {}) {
       P[f] = KEYS.reduce((acc, key) => acc + POSTURES[key][f] * W[key], 0);
     }
     for (let i = 0; i < 3; i++) P.pelvis[i] = KEYS.reduce((acc, key) => acc + POSTURES[key].pelvis[i] * W[key], 0);
+    // [1.3.1] an emote: start one waiting once it's safe; its weight eased in and out; the rider sits up (or bows)
+    if (st.emoteQ) {
+      const ok = W.standing < 0.3 && !(effort && ((effort.grade ?? 0) > EMOTE_RULES.grade || (effort.ftp > 0 && effort.power > EMOTE_RULES.ftp * effort.ftp)));
+      if (ok) { st.emote = { def: EMOTES[st.emoteQ.name], name: st.emoteQ.name, t: 0 }; st.emoteQ = null; }
+      else if (st.t - st.emoteQ.at > EMOTE_RULES.waitS) st.emoteQ = null;
+    }
+    let ew = 0;
+    if (st.emote) {
+      const e = st.emote; e.t += dt;
+      if (e.t >= e.def.dur) st.emote = null;
+      else {
+        ew = Math.min(1, e.t / EMOTE_RULES.inS, (e.def.dur - e.t) / EMOTE_RULES.outS);
+        ew = ew * ew * (3 - 2 * ew);
+        const up = e.def.sitUp * ew;
+        P.pelvisPitch += (-0.1 - P.pelvisPitch) * up; P.chestPitch += (-0.16 - P.chestPitch) * up; P.headPitch += (0.04 - P.headPitch) * up;
+        if (e.def.bow) { const b = Math.sin(Math.PI * Math.min(1, e.t / e.def.dur)) * ew; P.chestPitch += 0.55 * b; P.headPitch += 0.45 * b; }
+      }
+    }
     if (tt) {   // ([1.3.0] the TT bike: flat on the extensions, elbows on the pads; on the horns out of the saddle)
       const k = 1 - W.standing;
       P.pelvisPitch += (0.27 - P.pelvisPitch) * k; P.chestPitch += (0.52 - P.chestPitch) * k; P.headPitch += (-0.16 - P.headPitch) * k;
@@ -587,13 +624,20 @@ export async function loadRider(opts = {}) {
       if (tt) L.grip.copy(tt.grip[L.s]).lerp(tt.horn[L.s], W.standing).applyMatrix4(mBike);
       else L.grip.copy(J['G' + L.s]).lerp(J['D' + L.s], P.grip).applyMatrix4(mBike);
       L.wrist.copy(L.wristFromGrip).applyMatrix4(rotHand).add(L.grip);
-      place(L.bones.hand, L.wrist, rotHand);
       L.sh.copy(J['SH' + L.s]).sub(LB).applyMatrix4(rotC).add(lb);
       n1.copy(L.armPole); n1.y -= P.elbowDown; n1.x *= 1 - 0.4 * P.elbowDown; n1.normalize();
+      const arm = ew > 0 && st.emote?.def.arms[L.s];   // ([1.3.1] an emote's arm: off the bars, its elbow out)
+      if (arm) {
+        const o = arm(st.emote.t);
+        L.wrist.lerp(_ev.set(o[0] * L.sign, o[1], o[2]).add(L.sh), ew);
+        n1.lerp(_ep.set(L.sign, -0.25, -0.35).normalize(), ew).normalize();
+      }
+      place(L.bones.hand, L.wrist, rotHand);
       solve2(L.sh, L.wrist, R.upperArm, R.forearm, n1, L.elbow);
       t2.subVectors(L.wrist, L.sh).cross(n1).normalize();
       place(L.bones.upper, L.sh, limbRotation(L.upperT, t1.subVectors(L.elbow, L.sh), t2, mRot));
       place(L.bones.fore, L.elbow, limbRotation(L.foreT, t1.subVectors(L.wrist, L.elbow), t2, mRot));
+      if (arm) place(L.bones.hand, L.wrist, mRot);   // ([1.3.1] off the bars: the hand carries on from the forearm)
     }
   }
 
@@ -686,6 +730,10 @@ export async function loadRider(opts = {}) {
     /** Force a posture ('seated' | 'standing' | 'tuck'), or null to let grade + effort decide. */
     setPosture(p) { st.forced = p && POSTURES[p] ? p : null; st.since = 99; },
     get posture() { return st.posture; },
+    /** [1.3.1] Play an emote (EMOTES): it waits (up to EMOTE_RULES.waitS) until the arms can leave the bars. */
+    emote(name) { if (!EMOTES[name]) return false; st.emoteQ = { name, at: st.t }; return true; },
+    /** The emote playing, or waiting, or null. */
+    get emoting() { return st.emote?.name || st.emoteQ?.name || null; },
     /** [1.3.0] the bike's variants shown: { frame, wheels } (names, or null). */
     get bike() { return { frame: shown.frame?.name || null, wheels: shown.wheels?.name || null, tt: !!tt }; },
     get blend() { return { ...st.w }; },

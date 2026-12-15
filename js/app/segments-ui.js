@@ -252,7 +252,7 @@ async function onFinish(ev) {
   // [features, 12 Dec] XP: the effort (a first time, a PB, the top time on the segment's leaderboard: the KOM / the win)
   if (rid != null) {
     const top = demo ? Promise.resolve(false) : dataStore().getLeaderboard(def.id, { limit: 1 }).then((rows) => !!rows?.[0] && String(rows[0].userId) !== String(userId()) && ev.elapsedS < rows[0].elapsedS)   // ([1.2.1] over another profile's time: your own top is a PB).catch(() => false);
-    top.then((t) => noteEffort({ id: def.id, name: def.name, kind: def.kind, first: !best, pb: r.pb && !!best, top: t && r.pb, map: def.map }));
+    top.then((t) => { if (t && r.pb) document.dispatchEvent(new (document.defaultView?.CustomEvent || CustomEvent)('bf:celebrate', { detail: { kind: 'segment-top' } })); return t; }).then((t) => noteEffort({ id: def.id, name: def.name, kind: def.kind, first: !best, pb: r.pb && !!best, top: t && r.pb, map: def.map }));
   }
 }
 

@@ -11,7 +11,7 @@ const HEX = /^#[0-9a-f]{6}$/i, PATTERNS = ['plain', 'bands3', 'hoops', 'polka', 
 test('every item: a slot, a name, how to earn it, rules and colours; one default per slot; ids unique', () => {
   assert.equal(new Set(KIT_ITEMS.map((i) => i.id)).size, KIT_ITEMS.length);
   for (const i of KIT_ITEMS) {
-    assert.ok(KIT_SLOTS.includes(i.slot), i.id); assert.ok(i.name && i.how && i.unlock.length, i.id);
+    assert.ok(KIT_SLOTS.includes(i.slot) || i.slot === 'emote', i.id); assert.ok(i.name && i.how && i.unlock.length, i.id);   // ([1.3.1] emotes: played, not a slot worn)
     for (const c of [i.a, i.b, i.p, i.q, i.color].filter(Boolean)) assert.match(c, HEX, i.id);
     if (i.slot === 'jersey') assert.ok(PATTERNS.includes(i.pattern), i.id);
   }
@@ -24,7 +24,7 @@ test('every item: a slot, a name, how to earn it, rules and colours; one default
 test('a new rider has the defaults only; the choice falls back to them', () => {
   const u = unlockedKit(kitFacts());
   const free = new Set(KIT_ITEMS.filter((i) => i.unlock.some((r) => r.type === 'free')).map((i) => i.id));   // ([home, 14 Dec] skin tones, the logo jerseys, plain helmets and socks)
-  assert.deepEqual([...u].filter((id) => !free.has(id)).sort(), Object.values(DEFAULT_KIT).filter((id) => !free.has(id)).sort());
+  assert.deepEqual([...u].filter((id) => !free.has(id) && id !== 'emote-arms-up').sort(), Object.values(DEFAULT_KIT).filter((id) => !free.has(id)).sort());   // ([1.3.1] and the first emote)
   assert.ok(['skin-1', 'skin-6', 'jersey-smurfit-westrock', 'jersey-schoeller'].every((id) => u.has(id)), 'every skin tone and the two logo jerseys free');
   assert.equal(resolveKit({ jersey: 'jersey-schoeller' }).jersey.logo, 'schoeller');
   assert.deepEqual(cleanChoice({ jersey: 'jersey-tricolor', frame: 'nope', shorts: 'jersey-club' }, u), DEFAULT_KIT);

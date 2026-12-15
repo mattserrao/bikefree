@@ -28,6 +28,7 @@ import { RoadLife } from './toolbox/life/road-life.js';
 import { ParkLife } from './toolbox/life/park-life.js';   // [nyc-alive] the park's life round the drive (profile.parkLife)   // [nyc-detail] runners and pedicabs on Central Park's drives (profile.roadLife)
 import { RoadRiders } from './toolbox/life/road-riders.js';   // [gap 15] other riders on the road
 import { RaceRiders, RACE_NEAR, RACE_SHADOWS } from './toolbox/life/race-riders.js';   // [features, 12 Dec] a race's field
+import { CourseArches } from './toolbox/roadside/course-arches.js';   // [1.3.1] the start and finish arches on a planned path (and the finish's crowd)
 import { RoadsideCommerce } from './toolbox/city/roadside-commerce.js';   // [business pass] gas stations, fast food, strip malls
 import { FarTerrain } from './toolbox/landscape/far-terrain.js';   // [evidence 27 Nov] the land beyond the ground, out to ~45 km
 import { makeSkyDome } from './toolbox/atmosphere/sky-dome.js';
@@ -674,7 +675,30 @@ export class GraphWorld {
     this.raceRiders.tick(dt, field, (p, lane, out) => this._place(p, lane, out), follow);
   }
   setPath(path) { this.path = path || null; }
-  setCourseMarks() {}                             // (no arches on a free ride)
+  /** [1.3.1] An emote on the player's rider (js/world/rider.js EMOTES); false: no rider model (yet). */
+  emote(name) { return this.rider?.emote?.(name) || false; }
+  /**
+   * [1.3.1] (owner: "Finish arch on every route") The START and FINISH arches on a route ridden over the network (the
+   * Côte des Brumes): the arches stand on a short stretch of the path round each mark, sampled every 10 m into a
+   * route-like line of its own (the arches' toolbox reads a route and its index), the ground from this world's.
+   * A free ride (no path, no marks): none.
+   */
+  setCourseMarks(marks) {
+    const local = (m, before = 160, after = 50) => {
+      if (!this.path || !m || !Number.isFinite(m.atM)) return null;
+      const from = Math.max(0, m.atM - before), n = Math.ceil((m.atM + after - from) / 10) + 1;
+      const xs = [], zs = [], ele = [], dist = [];
+      for (let i = 0; i < n; i++) {
+        const q = this.path.pose(from + i * 10, this.index, 0), c = q.centre || { x: q.pos.x, y: q.pos.y - ROAD_LIFT, z: q.pos.z };
+        xs.push(c.x); zs.push(c.z); ele.push(c.y); dist.push(i * 10);
+      }
+      const route = { name: m.title || '', dist, ele, total: dist[n - 1], closed: false, scene: null };
+      return { ...m, atM: m.atM - from, view: { route, index: { xs, zs }, terrain: { heightAt: (x, z) => this.heightAt(x, z) } } };
+    };
+    const mk = { start: local(marks?.start), finish: local(marks?.finish) };
+    if (!mk.start && !mk.finish && !this.courseArches) return;
+    (this.courseArches ||= new CourseArches(this)).set(mk);
+  }
   setPreload(on) { this._preload = !!on; }
   /** [route-perf] One full frame — not the loader's thinned one — while the loading screen still covers the view
    *  (js/app/ride-screen.js, once the start reports ready): the first riding frame's extra work (the live shadows'
@@ -955,6 +979,7 @@ export class GraphWorld {
     this._kitOff?.();
     if (this.disposed) return;
     this.raceRiders?.dispose(); this.raceRiders = null;   // [features]
+    this.courseArches?.dispose(); this.courseArches = null;   // [1.3.1]
     this.roadRiders?.dispose(); this.roadRiders = null; this.roadLife?.dispose(); this.roadLife = null; this.parkLife?.dispose(); this.parkLife = null;
     this.commerce?.dispose(); this.commerce = null;
     if (this.far) { this.scene.remove(this.far.mesh); this.far.dispose(); this.far = null; }

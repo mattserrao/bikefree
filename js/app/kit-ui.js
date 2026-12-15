@@ -7,7 +7,7 @@
 //   - what's worn: the choice per rider (localStorage), cleaned against what's earned, resolved to colours and handed to
 //     the worlds (js/kit/current.js setPlayerKit → js/world/rider.js setKit)
 // (Part of the app: js/app.js imports it.)
-import { KIT_ITEMS, KIT_BY_ID, KIT_SLOTS, DEFAULT_KIT, EARNABLE, kitFacts, unlockedKit, cleanChoice, resolveKit, newlyUnlocked } from '../kit/catalog.js';
+import { EMOTE_ITEMS, KIT_ITEMS, KIT_BY_ID, KIT_SLOTS, DEFAULT_KIT, EARNABLE, kitFacts, unlockedKit, cleanChoice, resolveKit, newlyUnlocked } from '../kit/catalog.js';
 import { setPlayerKit, playerKit } from '../kit/current.js';
 import { levelFor } from '../xp.js';
 import { dataStore } from '../data/index.js';
@@ -68,6 +68,7 @@ function wheelSvg(depth) {
 
 export function swatchCss(it) {
   if (!it) return '#333';
+  if (it.slot === 'emote') return svgUrl(`<text x='32' y='29' font-size='26' text-anchor='middle'>${it.icon || '🙌'}</text>`);   // ([1.3.1])
   if (it.slot === 'bike') return bikeSvg(it.shape);
   if (it.slot === 'wheelset') return wheelSvg(it.depth);
   if (it.slot === 'tyres') return `radial-gradient(circle, #eef0f2 0 38%, #2a2c31 38% 52%, ${it.color || '#1e1e1f'} 52% 64%, #1e1e1f 64% 70%, transparent 71%)`;
@@ -118,17 +119,18 @@ function renderGrid() {
   g.innerHTML = KIT_ITEMS.filter((i) => i.slot === slot).map((i) => {
     const got = unlocked.has(i.id), on = choice[slot] === i.id;
     return `<button type="button" class="kit-item${on ? ' on' : ''}${got ? '' : ' locked'}${i.slot === 'skin' ? ' skin' : ''}" data-id="${i.id}" title="${escapeHtml(got ? i.name : `${i.name} — ${i.how}`)}">` +
-      `<span class="kit-sw${i.slot === 'bike' || i.slot === 'wheelset' ? ' drawn' : ''}" style="background:${swatchCss(i)}"></span><span>${escapeHtml(i.name)}</span>${got ? '' : `<span class="lock">🔒 ${escapeHtml(i.how)}</span>`}</button>`;
+      `<span class="kit-sw${i.slot === 'bike' || i.slot === 'wheelset' || i.slot === 'emote' ? ' drawn' : ''}" style="background:${swatchCss(i)}"></span><span>${escapeHtml(i.name)}</span>${got ? '' : `<span class="lock">🔒 ${escapeHtml(i.how)}</span>`}</button>`;
   }).join('');
   for (const t of $('kitTabs').querySelectorAll('button')) t.classList.toggle('on', t.dataset.slot === slot);
   const cur = KIT_BY_ID[choice[slot]];
-  $('kitDetail').textContent = cur ? `Wearing: ${cur.name}` : '';
+  $('kitDetail').textContent = slot === 'emote' ? 'Pick one to see it' : cur ? `Wearing: ${cur.name}` : '';
   $('kitCount').textContent = `${earnedCount()} of ${EARNABLE.length} earned`;
 }
 
 function pick(id) {
   const it = KIT_BY_ID[id]; if (!it) return;
   if (!unlocked.has(id)) { $('kitDetail').textContent = `${it.name}: ${it.how}.`; return; }
+  if (it.slot === 'emote') { view?.emote(it.emote); $('kitDetail').textContent = `${it.name} · on the ride screen: the 🙌 button or key ${EMOTE_ITEMS.indexOf(it) + 1}`; return; }   // ([1.3.1] played, not worn)
   choice = { ...choice, [it.slot]: id };
   storeChoice(choice);
   const kit = resolveKit(choice);
@@ -150,6 +152,7 @@ async function openView(canvas) {
   let rider = null, raf = 0, t0 = performance.now(), dead = false;
   const V = {
     setKit(k) { rider?.setKit(k); },
+    emote(n) { rider?.emote?.(n); },
     dispose() { dead = true; cancelAnimationFrame(raf); if (rider) rider.dispose(); renderer.dispose(); },
   };
   view = V;

@@ -12,6 +12,7 @@
 // slides a few metres along the road if one side drops away (a cliff edge, a bridge).
 import * as THREE from '../../../../vendor/three.js';
 import { riderPose, routePoint, ROAD_WIDTH, ROAD_LIFT, wrapDist } from '../core/road-frame.js';   // [review 27 Nov] the toolbox's own road frame
+import { finishCrowd } from './finish-crowd.js';   // [1.3.1] the finish's crowd, barriers and flags
 
 const ARCH = {
   halfSpan: 6.1,      // centre of each leg from the road's centre line (clear of verge posts and boards)
@@ -275,7 +276,15 @@ export class CourseArches {
     line.name = `${g.name} line`; line.renderOrder = 20; line.userData.bake = false;
     for (const o of [body, banner]) { o.castShadow = true; o.receiveShadow = true; o.userData.dynamic = true; }
     this.group.add(g, line);
-    return { group: g, line, s: best.s };
+    // ([1.3.1] the finish: a crowd behind barriers and flags along the run-in — unless the scene has its own race day)
+    let crowd = null;
+    if (kind === 'finish' && !w.route?.scene?.raceDay && !w.route?.scene?.eventDay) {
+      try {
+        crowd = finishCrowd({ route, index: w.index, atM: s0, ground: (x, z) => this._ground(x, z), uTime: w.terrain?.uniforms?.uTime || this.world.terrain?.uniforms?.uTime || (this._uT ||= { value: 0 }), seed: Math.round(s0) });
+        this.group.add(crowd.group);
+      } catch (err) { console.warn?.(`finish crowd: ${err?.message || err}`); }
+    }
+    return { group: g, line, s: best.s, crowd };
   }
 
   _clear(kind) {
@@ -285,6 +294,7 @@ export class CourseArches {
       o.removeFromParent();
       o.traverse((m) => { if (m.geometry) m.geometry.dispose(); });
     }
+    a.crowd?.dispose();
     this.arches[kind] = null;
   }
 
