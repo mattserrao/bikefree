@@ -4,7 +4,6 @@
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { bootApp } from './dom-app.mjs';
-import { CO_MAP } from '../js/app/co-map-data.js';
 
 const page = await bootApp();
 const { $ } = page;
@@ -50,29 +49,25 @@ test('Routes, Workouts and Races one level down: the breadcrumb, and the logo ba
   assert.deepEqual(page.errors.map(String), []);
 });
 
-test('the Colombia map: wider than tall, with its neighbours', () => {
-  assert.ok(CO_MAP.width > CO_MAP.height);
-  assert.equal(CO_MAP.width, 640);
-  assert.ok(CO_MAP.land.length > CO_MAP.focus.length * 1.5, 'more land than Colombia alone');
-});
-
-test('[1.0.1] one map: Côte des Brumes with the US, Europe, Italy and Colombia slices beside it; a slice opens its region, Côte des Brumes a slice then', async () => {
+test('[france] Routes: the painted map on top, a row of cards a region; a card opens its route, the map bar goes back', async () => {
   doc.querySelector('.hub-mode[data-view="routes"]').click();
-  await page.until(() => !$('pmHomeSlices').hidden && $('pmHomeSlices').querySelectorAll('[data-go]').length === 4, 4000, 'the slices beside Côte des Brumes');
-  assert.deepEqual([...$('pmHomeSlices').querySelectorAll('[data-go]')].map((x) => x.dataset.go), ['us', 'eu', 'it', 'co']);   // ([italy] owner: a new Italy slice)
-  assert.equal($('pmLegacy').hidden, true, 'no "Legacy maps"');
-  assert.ok($('placeMap').classList.contains('at-home'));
-  $('pmHomeSlices').querySelector('[data-go="co"]').click();
-  await page.until(() => doc.querySelector('#pmUS .pm-slice.open[data-region="co"]'), 4000, 'Colombia open');
-  const order = [...doc.querySelectorAll('#pmUS .pm-slices > *')].map((x) => x.dataset.region || x.dataset.view || x.dataset.menu);
-  assert.deepEqual(order, ['home', 'us', 'eu', 'it', 'co'], 'Côte des Brumes the first slice');
-  // [italy] its four routes on Italy's own map, not Europe's
-  doc.querySelector('#pmUS .pm-slice[data-view="it"]').click();
-  await page.until(() => doc.querySelector('#pmUS .pm-slice.open[data-region="it"]'), 4000, 'Italy open');
-  assert.deepEqual([...doc.querySelectorAll('#pmUS .pm-slice.open .pm-pin b')].map((b) => b.textContent).sort(), ['Cipressa e Poggio', 'Ghisallo', 'Siena', 'Tre Cime']);
-  doc.querySelector('#pmUS .pm-slice-home').click();
+  const rows = () => [...$('routeCarousels').querySelectorAll('.tc-region')], names = (r) => [...$('routeCarousels').querySelectorAll(`[data-region="${r}"] .tc-card b`)].map((b) => b.textContent);
+  await page.until(() => rows().length >= 7, 4000, 'the rows');
+  assert.deepEqual(rows().map((r) => r.dataset.region), ['brumes', 'france', 'italy', 'colombia', 'us', 'other', 'mine']);
+  assert.ok($('placeMap').classList.contains('at-home'), "Côte des Brumes' map on top");
+  assert.ok(names('france').includes("Alpe d'Huez"));
+  assert.deepEqual(names('italy'), ['Cipressa e Poggio', 'Siena', 'Ghisallo', 'Tre Cime']);
+  assert.ok(['Osnabrück', 'Velodrome', 'Endless'].every((n) => names('other').includes(n)), names('other').join());
+  assert.ok(names('brumes').length > 10 && names('us').includes('NYC'));
+  $('routeCarousels').querySelector('[data-id="builtin-park-siena"]').click();
+  assert.equal($('pmName').textContent, 'Siena');
+  assert.equal($('pmBack').hidden, false);
+  assert.ok($('routeCarousels').querySelector('[data-id="builtin-park-siena"]').classList.contains('on'));
+  $('routeCarousels').querySelector('[data-place="builtin-graph-nyc"]').click();
+  assert.equal($('placePanel').hidden, false, "a city's routes under its map");
+  $('pmBack').click();
   await page.until(() => $('placeMap').classList.contains('at-home'), 4000, 'back to Côte des Brumes');
-  assert.equal($('pmTools').hidden, false, 'Endless shown at home');
+  assert.equal($('placePanel').hidden, true);
   $('homeLink').click();
   assert.deepEqual(page.errors.map(String), []);
 });
