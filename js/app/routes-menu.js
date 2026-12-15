@@ -267,6 +267,13 @@ $('placeList').addEventListener('click', (e) => {
   selectedRouteId = row.dataset.id;
   renderRouteCards();
   previewSelectedRoute();
+  // [1.6.2] (review) a phone: the preview is under the whole list — go to it, and its "‹ Routes" comes back to this row
+  if (stacked()) requestAnimationFrame(() => $('pvAside').scrollIntoView?.({ behavior: 'smooth', block: 'start' }));
+});
+const stacked = () => { const a = $('pvAside')?.getBoundingClientRect(), l = $('placeList')?.getBoundingClientRect(); return !!(a && l && a.height && a.top >= l.bottom - 1); };
+$('pvBack')?.addEventListener('click', () => {
+  const row = $('placeList').querySelector(`.city-row-btn[data-id="${globalThis.CSS?.escape ? CSS.escape(String(selectedRouteId)) : String(selectedRouteId)}"]`);
+  (row || $('placeList')).scrollIntoView?.({ behavior: 'smooth', block: 'center' });
 });
 
 // Card thumbnails need a laid-out canvas, so draw them whenever their pane is visible.

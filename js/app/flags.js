@@ -27,7 +27,7 @@ export function flagHtml(f, earned = true) {
 export async function renderFlags() {
   let have = new Set();
   try { have = await countriesRidden(); } catch { /* none yet */ }
-  const html = FLAGS.map((f) => flagHtml(f, have.has(f.code))).join('') + `<small>${FLAGS.filter((f) => have.has(f.code)).length} of ${FLAGS.length} flags</small>`;
+  const html = FLAGS.map((f) => flagHtml(f, have.has(f.code))).join('') + `<small>Countries ridden · ${FLAGS.filter((f) => have.has(f.code)).length} of ${FLAGS.length}</small>`;   // ([1.6.2] not the profile icon's flag)
   for (const id of ['hpFlags', 'pdFlags']) { const el = $(id); if (el) el.innerHTML = html; }
   return have;
 }

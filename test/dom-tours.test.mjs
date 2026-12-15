@@ -155,7 +155,7 @@ test('[1.2.0] progress on the cards: the tour under way (stage bars, its placing
   assert.match(rows[0].textContent, /3rd/); assert.match(rows[1].textContent, /5th/); assert.match(rows[2].textContent, /Next/);
   assert.ok(f.querySelector('[data-tp="mode"] button').disabled && f.querySelector('#tpSize').disabled && f.querySelector('[data-tp="difficulty"] button').disabled, 'the field locked');
   assert.ok(!f.querySelector('[data-tp="plan"] button').disabled, 'the team plan isn\'t');
-  assert.match(f.querySelector('[data-tf-go]').textContent, /Ride stage 3|Connect/);
+  assert.match(f.querySelector('[data-tf-go]').textContent, /Ride stage 3|Pair your trainer/);   // ([1.6.2] it pairs, not a dead button)
   f.querySelector('[data-tf-restart]').click();   // (confirm: yes)
   assert.equal(f.querySelector('#tpSize').disabled, false, 'Start over: the field unlocked');
   assert.equal(JSON.parse(page.window.localStorage.getItem(key)).active, null);

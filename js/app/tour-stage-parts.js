@@ -13,6 +13,7 @@ import { segmentsOnRoute } from './segments-ui.js';
 
 export const PART_KINDS = [['whole', 'Whole route'], ['segment', 'A climb or sprint'], ['section', 'Between two landmarks'], ['custom', 'Your own stretch']];
 export const LAPS_MAX = 100, LEAD_IN_M = 150, MIN_PART_M = 300;
+const PAD = 8;   // (the profile's inset each side, px)
 
 /** A route's metres ridden from `a` to `b` (a loop wraps) and its climbing (m), sampled every 20 m. */
 export function partStats(r, a, b) {
@@ -112,12 +113,12 @@ function customEditor(ed, st, r, changed) {
     const g = c.getContext?.('2d');
     if (!g) return;
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
-    const X = (m) => (m / total) * w, Y = (e) => h - 6 - ((e - lo) / (hi - lo)) * (h - 22);
+    const X = (m) => PAD + (m / total) * (w - 2 * PAD), Y = (e) => h - 6 - ((e - lo) / (hi - lo)) * (h - 22);   // ([1.6.2] inset: the handles whole at either end)
     const css = getComputedStyle(c), ink = css.getPropertyValue('--muted').trim() || '#888', acc = css.getPropertyValue('--accent').trim() || '#ff7a1a';
-    g.beginPath(); g.moveTo(0, h); ele.forEach((e, k) => g.lineTo((k / N) * w, Y(e))); g.lineTo(w, h); g.closePath();
+    g.beginPath(); g.moveTo(X(0), h); ele.forEach((e, k) => g.lineTo(X((k / N) * total), Y(e))); g.lineTo(X(total), h); g.closePath();
     g.fillStyle = 'rgba(128,128,128,.18)'; g.fill();
     g.save(); g.beginPath(); g.rect(X(a), 0, X(b) - X(a), h); g.clip();
-    g.beginPath(); g.moveTo(0, h); ele.forEach((e, k) => g.lineTo((k / N) * w, Y(e))); g.lineTo(w, h); g.closePath();
+    g.beginPath(); g.moveTo(X(0), h); ele.forEach((e, k) => g.lineTo(X((k / N) * total), Y(e))); g.lineTo(X(total), h); g.closePath();
     g.globalAlpha = .35; g.fillStyle = acc; g.fill(); g.restore();
     for (const [m, t] of [[a, 'START'], [b, 'FINISH']]) {
       g.strokeStyle = acc; g.lineWidth = 2; g.beginPath(); g.moveTo(X(m), 12); g.lineTo(X(m), h); g.stroke();
@@ -126,7 +127,7 @@ function customEditor(ed, st, r, changed) {
     }
   };
   let drag = null;
-  const at = (e) => { const R = c.getBoundingClientRect(); return Math.max(0, Math.min(total, ((e.clientX - R.left) / (R.width || 1)) * total)); };
+  const at = (e) => { const R = c.getBoundingClientRect(); return Math.max(0, Math.min(total, ((e.clientX - R.left - PAD) / Math.max(1, (R.width || 1) - 2 * PAD)) * total)); };
   c.addEventListener('pointerdown', (e) => { const m = at(e); drag = Math.abs(m - a) <= Math.abs(m - b) ? 'a' : 'b'; c.setPointerCapture?.(e.pointerId); move(e); });
   const move = (e) => {
     if (!drag) return;

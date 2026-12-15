@@ -29,7 +29,9 @@ function deviceStatus() {
   $('devChipText').textContent = trainer.demo ? 'Demo trainer' : trainer.connected ? `${trainer.device?.name || 'Trainer'}${others.length ? ` · ${others.join(' · ')}` : ''}`
     : trainer.reconnecting ? 'Reconnecting…' : 'Pair trainer';
   $('devChipDot').className = `dc-dot ${trainer.demo ? 'demo' : trainer.connected ? 'on' : trainer.reconnecting ? 'wait' : ''}`;
-  $('devChip').classList.toggle('demo-on', !!trainer.demo);   // ([home, 14 Dec] the chip shows off the home screen while the demo's on)
+  $('devChip').classList.toggle('demo-on', !!trainer.demo);
+  // [1.6.2] (review) until a trainer's paired: the home's Devices card near the top on a phone, the header's chip says "Pair"
+  document.body.classList.toggle('trainer-on', !!(trainer.connected || trainer.demo));   // ([home, 14 Dec] the chip shows off the home screen while the demo's on)
   renderStart();
   document.dispatchEvent(new (document.defaultView?.CustomEvent || CustomEvent)('bf:devices'));   // ([home, 14 Dec] the Races view's Start button)
 }
@@ -39,6 +41,16 @@ function showDevices() {
   requestAnimationFrame(() => $('devicesSec').scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
 }
 $('devChip').addEventListener('click', () => showDevices());
+// [1.6.2] (review: "Connect the trainer to start" was a dead grey button) a race's or a tour's Start while no trainer is
+// paired: [data-pair] — a tap pairs (Bluetooth's chooser), or, with no Bluetooth here, shows the Devices card (the demo)
+export const PAIR_LABEL = 'Pair your trainer to start';
+document.addEventListener('click', (e) => {
+  const b = e.target.closest?.('[data-pair]');
+  if (!b) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  if (globalThis.navigator?.bluetooth && !trainer.demo) $('trainerBtn').click();
+  else { $('homeLink').click(); showDevices(); }
+}, true);
 // (the Start button's note: "Pair your trainer" opens the row)
 document.addEventListener('click', (e) => { if (e.target.closest('#pairFromMenu')) { $('homeLink').click(); showDevices(); } });
 for (const d of [trainer, ride, hrStrap]) d.addEventListener('status', deviceStatus);

@@ -177,7 +177,15 @@ function pollLoad(run) {
   const r = world.readiness();
   renderDegraded(r);   // [review 27 Nov]
   const next = r.steps.find((x) => !x.done);
-  showLoadProgress(r.progress, r.ready ? 'Ready' : `Loading ${next.label.toLowerCase()}…`);
+  showLoadProgress(r.ready ? 1 : r.progress, r.ready ? 'Ready' : `Loading ${next.label.toLowerCase()}…`);
+  // [1.6.2] (review: "Ready", every step ticked, yet the bar short of full and "This is taking a while" still up) once it's
+  // ready the slow-load warning goes: the first frame is being drawn
+  if (r.ready && !run.readyShown) {
+    run.readyShown = true;
+    $('loadAnyway').hidden = true;
+    $('loadNote').classList.remove('warn');
+    $('loadNote').textContent = 'Starting…';
+  }
   const key = r.steps.map((x) => +x.done).join('');
   if (key !== run.stepsKey) {
     run.stepsKey = key;
@@ -191,7 +199,7 @@ function pollLoad(run) {
     run.finish('ready');
     return;
   }
-  if (!run.valve && (r.failed || s > LOAD_VALVE_S)) offerRideAnyway(run, r.failed, r.steps.filter((x) => !x.done).map((x) => x.key).join(', '));
+  if (!run.valve && !r.ready && (r.failed || s > LOAD_VALVE_S)) offerRideAnyway(run, r.failed, r.steps.filter((x) => !x.done).map((x) => x.key).join(', '));
 }
 // [review 27 Nov] A graph world's readiness() lists the parts that failed to load (`degraded`: landmarks, bridges, the
 // city) while the rest of the map rides on: a small note on the ride screen says so (tap to dismiss). Checked while

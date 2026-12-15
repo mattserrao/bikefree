@@ -88,6 +88,9 @@ export function openAccount() {
 }
 function renderAccount() {
   const inDlg = !!$('acctDlg')?.open;
+  // [1.6.2] "Or set up a profile on this device only": only for someone with no profile yet and not signed in
+  const local = $('acctDlgLocal')?.closest('p');
+  if (local) local.hidden = !!A.auth?.signedIn || !!profiles.active?.name?.trim();
   const box = inDlg ? $('acctDlgBody') : $('acctBody');
   if (!box) return;
   if ($('acctDlgTitle')) $('acctDlgTitle').textContent = A.auth?.signedIn ? 'Your account' : 'Sign in';
@@ -104,21 +107,24 @@ function renderAccount() {
     });
     return;
   }
+  // [1.6.2] (review: Sign out sat against the email, easy to hit; Stop syncing as loud as Sync now) Sign out on its own row at the end
+  const OUT = '<div class="acct-out"><button type="button" class="ghost" id="acctOut">Sign out</button></div>';
   if (A.auth.signedIn) {
     const L = A.sync?.link, who = escapeHtml(A.auth.user.email || A.auth.user.id);
     if (!L) {
       // linking: which rider is this account on this device?
-      box.innerHTML = `<div class="acct-row"><span>Signed in as <b>${who}</b></span><button type="button" class="ghost" id="acctOut">Sign out</button></div>
+      box.innerHTML = `<p class="small acct-who">Signed in as <b>${who}</b></p>
         <p class="small"><b>Which rider is this account?</b> Import a profile from this device — its rides, progress, kit and settings go up to your account and merge with anything already there — or make a new profile here from your account.</p>
         <div class="acct-profiles">${profiles.all.map((p, i) => `<button type="button" data-import="${escapeHtml(p.id)}">Import ${nameOf(p, i)}</button>`).join('')}
-        <button type="button" class="ghost" id="acctFromAcct">New profile from my account</button></div><p class="muted small" id="acctMsg"></p>`;
+        <button type="button" class="ghost" id="acctFromAcct">New profile from my account</button></div><p class="muted small" id="acctMsg"></p>${OUT}`;
       for (const b of box.querySelectorAll('[data-import]')) b.addEventListener('click', () => link(async () => { await A.sync.importProfile(b.dataset.import); profiles.setActive(b.dataset.import); }, 'Imported — this profile now syncs with your account', true));
       $('acctFromAcct').addEventListener('click', () => link(async () => { const id = await A.sync.newProfileFromAccount(); profiles.setActive(id); }, 'Your account\'s profile is on this device', true));
     } else {
       const i = profiles.all.findIndex((p) => p.id === L.profileId);
-      box.innerHTML = `<div class="acct-row"><span>Signed in as <b>${who}</b></span><button type="button" class="ghost" id="acctOut">Sign out</button></div>
+      box.innerHTML = `<p class="small acct-who">Signed in as <b>${who}</b></p>
         <p class="small">Syncing <b>${nameOf(profiles.all[i], i)}</b> · ${A.busy ? 'syncing…' : `last synced ${ago(A.last || L.at)}`}${A.err ? ` · <span class="bad">${escapeHtml(A.err)}</span>` : ''}</p>
-        <div class="acct-row"><button type="button" id="acctSync"${A.busy ? ' disabled' : ''}>Sync now</button><button type="button" class="ghost" id="acctUnlink">Stop syncing this profile</button></div>`;
+        <div class="acct-row"><button type="button" id="acctSync"${A.busy ? ' disabled' : ''}>Sync now</button></div>
+        <p class="small"><button type="button" class="link quiet" id="acctUnlink">Stop syncing this profile on this device</button></p>${OUT}`;
       $('acctSync').addEventListener('click', () => syncNow({ quiet: false }));
       $('acctUnlink').addEventListener('click', () => { if (confirm('Stop syncing this profile on this device? Nothing is deleted here or in your account.')) { A.sync.unlink(); renderAccount(); } });
     }

@@ -13,7 +13,7 @@ import { dataStore } from '../data/index.js';
 import * as store from '../store.js';   // [1.0.1] your last route (the Routes card's live line)
 import { levelFor, xpForLevel } from '../xp.js';
 import { KIT_ITEMS, EARNABLE, resolveKit } from '../kit/catalog.js';   // [1.0.2] your next unlock
-import { $, profiles, settings, imperial, escapeHtml, toast, fmtDist, distUnit, fmtElev, elevUnit, fmtTime } from './core.js';
+import { $, profiles, settings, imperial, escapeHtml, toast, fmtDist, distUnit, fmtElev, elevUnit, fmtTime, inUnits } from './core.js';
 import { chooseWorkout } from './workouts-ui.js';   // [workouts on routes]
 import { setRoutePicked } from './route-loading.js';
 import { showPane } from './route-options.js';
@@ -321,7 +321,7 @@ async function renderAchCard(me) {
   let total = 0;
   for (const d of docs) for (const a of d?.achievements || []) {
     const gen = d.map === 'general' || !d.map;
-    names.set(a.id, { name: a.name, description: a.description, icon: a.icon, place: gen ? null : mapName.get(d.map) || d.name || d.map, placeId: gen ? 'general' : d.map, cat: catOf(a, a.group) });
+    names.set(a.id, { name: inUnits(a.name), description: inUnits(a.description), icon: a.icon, place: gen ? null : mapName.get(d.map) || d.name || d.map, placeId: gen ? 'general' : d.map, cat: catOf(a, a.group) });
     total++;
   }
   const got = state.filter((s) => s.unlockedAt && names.has(s.achievementId)).sort((a, b) => new Date(b.unlockedAt) - new Date(a.unlockedAt));
