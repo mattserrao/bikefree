@@ -57,9 +57,31 @@ REST_CRANK = math.pi / 2         # right pedal forward (right leg phase 0, left 
 ANKLE_FROM_PEDAL = V(0, -0.095, 0.085)   # ankle above and behind the pedal spindle (foot at rest pitch)
 HC = V(0, -0.165, 1.03)          # hip centre (pelvis bone)
 LB = V(0, -0.125, 1.12)          # lumbar (chest bone pivot)
-NB = V(0, 0.255, 1.365)          # neck base (head bone pivot)
-HEADC = V(0, 0.41, 1.49)         # centre of the head
 SIDES = {'R': 1, 'L': -1}
+# [1.5.1] (owner: the rider "a bit … alien-like" — "Head, neck, helmet", "Body build", "Pose") the upper body leans 7°
+# further over the bars about the lumbar joint (the elbows bend more, the back flatter); the head sits closer on a shorter
+# neck, 10 % bigger; the shoulders broader. lean(p) turns a point of the chest (by its height: the hips stay) with it.
+LEAN = math.radians(7)
+OLD_NB, OLD_HEADC = V(0, 0.255, 1.365), V(0, 0.41, 1.49)
+HEAD_K = 1.1
+
+
+def lean(p, full=False):
+    p = V(*p); r = p - LB
+    w = 1.0 if full else max(0.0, min(1.0, (p.z - (LB.z - 0.03)) / 0.14)); w = w * w * (3 - 2 * w)
+    t = LEAN * w
+    return LB + V(r.x, r.y * math.cos(t) + r.z * math.sin(t), -r.y * math.sin(t) + r.z * math.cos(t))
+
+
+NB = lean(OLD_NB, True)          # neck base (head bone pivot)
+_nd = (lean(OLD_HEADC, True) - NB)
+HEADC = NB + _nd.normalized() * (_nd.length - 0.028) + V(0, 0, 0.012)   # centre of the head (a shorter neck; the head held up)
+HEAD_M = Matrix.Translation(HEADC) @ Matrix.Scale(HEAD_K, 4) @ Matrix.Translation(-OLD_HEADC)
+
+
+def hm(p):
+    """A point of the head (as built at the old head's place) → where the head is now."""
+    return HEAD_M @ V(*p)
 
 
 def ankle_pitch(a):
@@ -91,7 +113,7 @@ for side, s in SIDES.items():
     J['ANKLE' + side] = J['PEDAL' + side] + ANKLE_FROM_PEDAL
     J['KNEE' + side] = ik2(J['HIP' + side], J['ANKLE' + side], THIGH, SHIN, V(0, 1, 0))
     J['TOE' + side] = J['ANKLE' + side] + rot_x(ankle_pitch(a)) @ V(0, 0.2, -0.07)
-    J['SH' + side] = V(s * 0.165, 0.235, 1.335)
+    J['SH' + side] = lean(V(s * 0.188, 0.235, 1.335), True)   # ([1.5.1] broader shoulders, leaning with the chest)
     J['G' + side] = V(s * 0.21, 0.666, 0.952)              # palm on top of the hood
     J['WR' + side] = J['G' + side] + V(-s * 0.004, -0.07, 0.016)
     J['ELB' + side] = ik2(J['SH' + side], J['WR' + side], UPPER, FORE, V(s * 0.7, -0.3, -1).normalized())
@@ -704,7 +726,7 @@ for s in (-1, 1):   # right arm up (+Z), left arm down; tapered aero arms out to
 # Rider body (skinned)
 # =====================================================================================================
 SKIN = Swatch('skin')
-TORSO_P = Cyl('torso', V(0, -0.255, 0.955), V(0, 0.285, 1.405), V(0, 0, 1))
+TORSO_P = Cyl('torso', V(0, -0.255, 0.955), lean(V(0, 0.285, 1.405)), V(0, 0, 1))
 ARM_P = {s: Cyl('arm', J['SH' + s], J['ELB' + s], V(0, 0, 1)) for s in SIDES}
 THIGH_P = {s: Cyl('thigh', J['HIP' + s], J['KNEE' + s], V(0, 1, 0)) for s in SIDES}
 SHIN_P = {s: Cyl('shin', J['KNEE' + s], J['ANKLE' + s], V(0, 1, 0)) for s in SIDES}
@@ -731,28 +753,33 @@ def classify_trunk(c):
 
 
 E = []
+L = lambda t: tuple(lean(t))   # ([1.5.1] the chest's points lean with it)
 # pelvis, glutes, bib shorts
 E += [('ball', (0.058, -0.205, 1.02), 0.083), ('ball', (-0.058, -0.205, 1.02), 0.083),
       ('cap', ((-0.075, -0.165, 1.035), (0.075, -0.165, 1.035)), 0.078)]
 # abdomen and ribcage (two columns so the trunk is wider than it is deep)
 for x in (-0.048, 0.048):
-    E += [('cap', ((x, -0.155, 1.085), (x * 1.05, 0.03, 1.21)), 0.093),
-          ('cap', ((x * 1.05, 0.0, 1.2), (x * 1.12, 0.185, 1.312)), 0.108)]   # ([rider body] a deeper ribcage)
-E += [('ball', (0.102, 0.09, 1.282), 0.075), ('ball', (-0.102, 0.09, 1.282), 0.075),      # lats ([rider body] broader)
-      ('cap', ((0, -0.06, 1.2), (0, 0.13, 1.33)), 0.07)]                                  # spine/back line
+    E += [('cap', ((x, -0.155, 1.085), L((x * 1.05, 0.03, 1.21))), 0.095),
+          ('cap', (L((x * 1.05, 0.0, 1.2)), L((x * 1.16, 0.185, 1.312))), 0.112)]   # ([rider body] a deeper ribcage; [1.5.1] broader)
+E += [('ball', L((0.116, 0.09, 1.282)), 0.084), ('ball', L((-0.116, 0.09, 1.282)), 0.084),      # lats ([rider body] broader; [1.5.1] again)
+      ('cap', (L((0, -0.06, 1.2)), L((0, 0.13, 1.33))), 0.072)]                                  # spine/back line
 for s in (-1, 1):
     sh = J['SH' + ('R' if s > 0 else 'L')]; el = J['ELB' + ('R' if s > 0 else 'L')]; wr = J['WR' + ('R' if s > 0 else 'L')]
-    E += [('ball', tuple(sh), 0.062), ('ball', tuple(sh + V(s * 0.012, 0.012, -0.03)), 0.05),   # ([rider body] a rounder shoulder, the deltoid)
-          ('cap', ((s * 0.07, 0.22, 1.372), (s * 0.15, 0.235, 1.355)), 0.043),               # trapezius
-          ('cap', (tuple(sh), tuple(sh.lerp(el, 0.55))), 0.053),
-          ('cap', (tuple(sh.lerp(el, 0.5)), tuple(el)), 0.044),
-          ('ball', tuple(el), 0.038),
-          ('cap', (tuple(el), tuple(el.lerp(wr, 0.45))), 0.04),
-          ('cap', (tuple(el.lerp(wr, 0.4)), tuple(wr)), 0.029)]
-E += [('cap', ((0, 0.235, 1.36), (0, 0.345, 1.43)), 0.056),                                   # neck ([rider body] thicker)
-      ('cap', ((0.03, 0.27, 1.37), (0.02, 0.37, 1.43)), 0.024), ('cap', ((-0.03, 0.27, 1.37), (-0.02, 0.37, 1.43)), 0.024)]   # its side muscles
+    # ([1.5.1] fuller arms: a cyclist's, not a stick's — the deltoid, the biceps and triceps, the forearm)
+    E += [('ball', tuple(sh), 0.068), ('ball', tuple(sh + V(s * 0.014, 0.014, -0.032)), 0.057),   # ([rider body] a rounder shoulder, the deltoid)
+          ('cap', (L((s * 0.07, 0.22, 1.372)), tuple(sh + V(-s * 0.02, -0.01, 0.02))), 0.05),     # trapezius
+          ('cap', (tuple(sh), tuple(sh.lerp(el, 0.55))), 0.06),
+          ('cap', (tuple(sh.lerp(el, 0.5)), tuple(el)), 0.05),
+          ('ball', tuple(el), 0.041),
+          ('cap', (tuple(el), tuple(el.lerp(wr, 0.45))), 0.046),
+          ('cap', (tuple(el.lerp(wr, 0.4)), tuple(wr)), 0.032)]
+# the neck: from the shoulders to under the skull, short and strong ([1.5.1])
+_nb0, _nb1 = lean(V(0, 0.235, 1.36), True), hm((0, 0.345, 1.43))
+E += [('cap', (tuple(_nb0), tuple(_nb1)), 0.06),
+      ('cap', (tuple(_nb0 + V(0.03, 0.03, 0.005)), tuple(_nb1 + V(0.022, 0.02, 0))), 0.027),
+      ('cap', (tuple(_nb0 + V(-0.03, 0.03, 0.005)), tuple(_nb1 + V(-0.022, 0.02, 0))), 0.027)]
 P = Piece('trunk', cands=TRUNK_BONES, ao='body', classify=classify_trunk, smooth_weights=3)
-P.add(meta(E, 0.0085, ratio=0.42), SKIN)
+P.add(meta(E, 0.0085, ratio=0.40), SKIN)
 
 # head (rigid): skull, jaw, cheeks, nose, ears
 HEAD_P = Sph('head', HEADC)
@@ -768,29 +795,31 @@ HEAD_E = [('ball', (0, 0.398, 1.507), 0.092), ('ball', (0, 0.362, 1.494), 0.084)
           ('cap', ((0, 0.493, 1.487), (0, 0.513, 1.462)), 0.013), ('ball', (0, 0.505, 1.458), 0.014),   # nose bridge, tip
           ('ball', (0.011, 0.502, 1.455), 0.009), ('ball', (-0.011, 0.502, 1.455), 0.009),              # nostrils
           ('cap', ((0.088, 0.398, 1.492), (0.087, 0.406, 1.462)), 0.017), ('cap', ((-0.088, 0.398, 1.492), (-0.087, 0.406, 1.462)), 0.017)]   # ears
-P.add(meta(HEAD_E, 0.0048, ratio=0.36), HEAD_P)
+HEAD_E = [(kind, tuple(hm(c)) if kind == 'ball' else (tuple(hm(c[0])), tuple(hm(c[1]))), r * HEAD_K) for kind, c, r in HEAD_E]   # ([1.5.1] the head's new place and size)
+P.add(meta(HEAD_E, 0.0048, ratio=0.28), HEAD_P)   # ([1.5.1] the bigger head: decimated a little more, the same budget)
 
 # helmet: shell with vents (solidified), straps, rear retention dial
+# [1.5.1] (owner: the rider "alien-like"; picked "a closer-fitting helmet, sunglasses, a face") a road helmet in place of the
+# aero shell and its visor: a rounded shell close over the skull, open at the brow and the ears, rows of vents front to
+# back; wraparound sunglasses under its brow (the kit's lens colour), the face showing below
 P = Piece('helmet', bone='head', ao='body')
-HELM_C = V(0, 0.4, 1.525)
-bm = new_bm(); bmesh.ops.create_uvsphere(bm, u_segments=44, v_segments=22, radius=1.0)
-# [rider body, 13 Dec] (owner: "make the face be covered by a helmet" → an aero helmet with a visor) a smooth aero shell:
-# longer, its tail drawn back over the neck, the sides coming down over the ears, three small vents at the front only
-bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z < (-0.2 if v.co.y > 0.55 else -0.5)], context='VERTS')
+HELM_C = V(0, 0.398, 1.512)
+bm = new_bm(); bmesh.ops.create_uvsphere(bm, u_segments=36, v_segments=18, radius=1.0)
+bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z < (-0.06 if v.co.y > 0.62 else -0.34 if v.co.y > -0.3 else -0.5)], context='VERTS')
 for v in bm.verts:
     back = max(0, -v.co.y)
-    v.co.x *= 0.123 * (1 - 0.18 * back ** 2); v.co.y *= 0.172; v.co.z *= 0.115
-    v.co.y -= 0.075 * back ** 2.2                            # the tail
-    v.co.z += 0.03 * back ** 2 - 0.012 * max(0, v.co.y / 0.172)   # the tail rides up a little, the front dips to the brow
+    v.co.x *= 0.112; v.co.y *= 0.142; v.co.z *= 0.104
+    v.co.y -= 0.012 * back ** 2                              # a little fuller at the back of the head
 vent = []
 for f in bm.faces:
     c = f.calc_center_median(); az = math.atan2(c.x, c.y); el = math.atan2(c.z, math.hypot(c.x, c.y))
-    if 0.3 < el < 0.62 and min(abs(az - k * 0.34) for k in (-1, 0, 1)) < 0.06: vent.append(f)
+    if 0.22 < el < 0.95 and min(abs(az - k * 0.3) for k in (-2, -1, 0, 1, 2)) < 0.055 and abs(az) < 1.9: vent.append(f)
+    elif 0.1 < el < 0.55 and abs(abs(az) - 2.6) < 0.09: vent.append(f)     # two at the back
 bmesh.ops.delete(bm, geom=vent, context='FACES')
-bmesh.ops.rotate(bm, cent=(0, 0, 0), matrix=Matrix.Rotation(math.radians(14), 3, 'X'), verts=bm.verts)
+bmesh.ops.rotate(bm, cent=(0, 0, 0), matrix=Matrix.Rotation(math.radians(10), 3, 'X'), verts=bm.verts)
 bmesh.ops.translate(bm, vec=HELM_C, verts=bm.verts)
 outer = set(bm.faces)
-res = bmesh.ops.solidify(bm, geom=list(bm.faces), thickness=0.011)
+res = bmesh.ops.solidify(bm, geom=list(bm.faces), thickness=0.012)
 inner_faces = [f for f in bm.faces if f not in outer]
 helm_in = new_bm(); hv = {}
 for f in inner_faces:
@@ -801,21 +830,19 @@ for f in inner_faces:
     try: helm_in.faces.new(vs)
     except ValueError: pass
 bmesh.ops.delete(bm, geom=inner_faces, context='FACES')
-P.add(bm, Sph('helmet', HELM_C, math.radians(118)))
-P.add(helm_in, Swatch('helmetInner'))
-P.add(box(V(0, 0.255, 1.47), (0.05, 0.02, 0.018), bevel=0.006), Swatch('strap'))
+P.add(xform(bm, HEAD_M), Sph('helmet', hm(HELM_C), math.radians(118)))
+P.add(xform(helm_in, HEAD_M), Swatch('helmetInner'))
+P.add(xform(box(V(0, 0.27, 1.455), (0.05, 0.02, 0.018), bevel=0.006), HEAD_M), Swatch('strap'))   # the retention dial
 for s in (-1, 1):
-    P.add(tube([V(s * 0.1, 0.36, 1.47), V(s * 0.093, 0.43, 1.40), V(s * 0.04, 0.475, 1.385)], 0.0025, 0.007, 6, 6, lateral=V(0, 1, 0)), Swatch('strap'))
-    P.add(tube([V(s * 0.1, 0.47, 1.49), V(s * 0.09, 0.44, 1.42)], 0.0025, 0.006, 6, 4, lateral=V(0, 1, 0)), Swatch('strap'))
-# the visor: a curved shield from temple to temple, from under the helmet's brow down past the nose (the mouth and chin
-# show), clipped to the shell by small black hinges at the sides
-# ([rider body, 13 Dec] owner: "increase the size of the visor so it connects to the top of the helmet": taller, its top
-#  leaning forward into the shell's front edge — no gap above it)
-visor = tube([(-0.112, 0.432, 1.494), (-0.093, 0.494, 1.494), (-0.055, 0.533, 1.493), (0, 0.548, 1.493), (0.055, 0.533, 1.493),
-              (0.093, 0.494, 1.494), (0.112, 0.432, 1.494)], 0.053, 0.0028, 10, 16, lateral=V(0, 0.25, 1).normalized())
-P.add(visor, Swatch('lens'))
+    P.add(xform(tube([V(s * 0.098, 0.37, 1.455), V(s * 0.09, 0.43, 1.40), V(s * 0.04, 0.475, 1.385)], 0.0025, 0.007, 6, 6, lateral=V(0, 1, 0)), HEAD_M), Swatch('strap'))
+    P.add(xform(tube([V(s * 0.098, 0.455, 1.47), V(s * 0.09, 0.44, 1.42)], 0.0025, 0.006, 6, 4, lateral=V(0, 1, 0)), HEAD_M), Swatch('strap'))
+# sunglasses: a wraparound lens over the eyes, a thin frame along its top, the arms back over the ears
+EYE_Z = 1.474
+lens_pts = [(-0.088, 0.442), (-0.072, 0.476), (-0.04, 0.497), (0, 0.509), (0.04, 0.497), (0.072, 0.476), (0.088, 0.442)]   # (close over the eyes, just clear of the nose)
+P.add(xform(tube([V(x, y, EYE_Z) for x, y in lens_pts], 0.0155, 0.0018, 10, 16, lateral=V(0, 0.12, 1).normalized()), HEAD_M), Swatch('lens'))
+P.add(xform(tube([V(x, y - 0.001, EYE_Z + 0.0155) for x, y in lens_pts], 0.0022, 0.0028, 6, 16, lateral=V(0, 0, 1)), HEAD_M), BLACK)
 for s in (-1, 1):
-    P.add(cyl(V(s * 0.113, 0.425, 1.488), V(s * 0.124, 0.425, 1.488), 0.011, 10), BLACK)
+    P.add(xform(tube([V(s * 0.09, 0.44, EYE_Z + 0.012), V(s * 0.095, 0.40, EYE_Z + 0.01), V(s * 0.092, 0.36, EYE_Z - 0.004)], 0.0024, 0.0024, 6, 6, lateral=V(0, 0, 1)), HEAD_M), BLACK)
 
 # legs (one blob each, skinned to pelvis/thigh/shin/foot)
 for side, s in SIDES.items():
@@ -824,19 +851,20 @@ for side, s in SIDES.items():
     shin_d = (ank - knee).normalized(); calfback = -(V(0, 1, 0) - shin_d * shin_d.y).normalized()
     # ([rider body, 13 Dec] owner: the quads "a bit too popeye" — the low thigh, a big kneecap and a round calf stacked into one
     #  blob at the knee: now long tapering capsules — the quad a long front muscle, a small knee, the calf spread down the shin)
-    E = [('ball', tuple(hip + V(0, -0.01, 0)), 0.074),
-         ('cap', (tuple(hip), tuple(hip.lerp(knee, 0.6))), 0.068),
-         ('cap', (tuple(hip.lerp(knee, 0.22) + kneefront * 0.012), tuple(hip.lerp(knee, 0.74) + kneefront * 0.012)), 0.048),   # quads
-         ('cap', (tuple(hip.lerp(knee, 0.55)), tuple(hip.lerp(knee, 0.95))), 0.05),
-         ('ball', tuple(knee), 0.043), ('ball', tuple(knee + kneefront * 0.022), 0.02),    # knee, kneecap
-         ('cap', (tuple(knee), tuple(knee.lerp(ank, 0.4))), 0.039),
-         ('cap', (tuple(knee.lerp(ank, 0.15) + calfback * 0.018), tuple(knee.lerp(ank, 0.5) + calfback * 0.012)), 0.037),   # calf
-         ('cap', (tuple(knee.lerp(ank, 0.4)), tuple(knee.lerp(ank, 0.8))), 0.031),
+    # ([1.5.1] fuller: a cyclist's thighs and calves)
+    E = [('ball', tuple(hip + V(0, -0.01, 0)), 0.079),
+         ('cap', (tuple(hip), tuple(hip.lerp(knee, 0.6))), 0.075),
+         ('cap', (tuple(hip.lerp(knee, 0.22) + kneefront * 0.014), tuple(hip.lerp(knee, 0.74) + kneefront * 0.014)), 0.054),   # quads
+         ('cap', (tuple(hip.lerp(knee, 0.55)), tuple(hip.lerp(knee, 0.95))), 0.054),
+         ('ball', tuple(knee), 0.045), ('ball', tuple(knee + kneefront * 0.022), 0.021),    # knee, kneecap
+         ('cap', (tuple(knee), tuple(knee.lerp(ank, 0.4))), 0.042),
+         ('cap', (tuple(knee.lerp(ank, 0.15) + calfback * 0.02), tuple(knee.lerp(ank, 0.5) + calfback * 0.014)), 0.043),   # calf
+         ('cap', (tuple(knee.lerp(ank, 0.4)), tuple(knee.lerp(ank, 0.8))), 0.033),
          ('cap', (tuple(knee.lerp(ank, 0.75)), tuple(ank)), 0.027), ('ball', tuple(ank), 0.029)]
     THP, SHP = THIGH_P[side], SHIN_P[side]
     P = Piece('leg' + side, cands=['pelvis', 'thigh' + side, 'shin' + side, 'foot' + side], ao='body', smooth_weights=3,
               classify=lambda c, side=side, THP=THP, SHP=SHP: THP if nearest_seg(c, ['thigh' + side, 'shin' + side]) == 'thigh' + side else SHP)
-    P.add(meta(E, 0.0085, ratio=0.42), SKIN)
+    P.add(meta(E, 0.0085, ratio=0.38), SKIN)
 
 # hands (rigid): gloved hand wrapped over the hood
 for side, s in SIDES.items():

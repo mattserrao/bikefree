@@ -1,4 +1,23 @@
-# Supabase (later): segments, achievements, riders and stats online
+# Supabase: accounts and sync across devices (1.5.1), leaderboards later
+
+## Accounts and sync (1.5.1)
+
+Settings › Online account: **Create account** / **Sign in** with an email and a password (at least 8 characters;
+`js/data/auth.js` signUp / signIn, `POST /auth/v1/signup` and `/auth/v1/token?grant_type=password`), and **Forgot
+password?** (`POST /auth/v1/recover`: the emailed link opens the app signed in, and the box asks for a new password: `PUT
+/auth/v1/user`). An account is one rider. Once signed in, the box asks which rider it is on this device: **Import** one of
+the device's profiles (its rides, progress, kit and settings go up and merge with what the account has), or **New profile
+from my account** (made here from the account's data). Then `js/data/device-sync.js` syncs that profile both ways: at
+start (the page reloads once if anything came down), after each saved ride, when the page is put away, coming back
+online, and on **Sync now** — never during a ride. Graphics and other device-only settings stay on each device.
+Tables: `supabase/sync.sql` (`sync_kv`: one row per synced key; `sync_rides`: each ride's summary and gzipped track, a
+tombstone when deleted), each rider's rows private to them. No leaderboards or other shared data yet: the data layer
+stays the device's own (the write queue below is off).
+
+To switch it on: create the project, run `supabase/sync.sql` (and `supabase/schema.sql` for later), set the Site URL and
+Redirect URLs (step 3 below: the confirmation and reset emails link back to the app), and put the project's URL and
+publishable (anon) key in the page (step 4).
+
 
 Today everything stays on the device. The app talks to one data layer, `dataStore()` in `js/data/index.js`. By default
 that is the local adapter (`js/data/local-adapter.js`, localStorage). A Supabase adapter (`js/data/supabase-adapter.js`)
