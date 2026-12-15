@@ -16,6 +16,10 @@ const page = await bootApp({
     '/rest/v1/segment_leaderboard_month': lb([['Bob', 335.5]]),
     '/rest/v1/rpc/achievement_counts': [{ user_id: 'u1', display_name: 'Bob', unlocked: 12, rank: 1 }, { user_id: 'u0', display_name: 'Ann', unlocked: 7, rank: 2 }],
     '/auth/v1/otp': () => { otp.push(1); return '{}'; },
+    // [1.5.1] sign-up with a password, and the sync tables (empty account)
+    '/auth/v1/signup': () => { otp.push('signup'); return JSON.stringify({ access_token: `x.${Buffer.from(JSON.stringify({ sub: 'u-ann', email: 'ann@example.com', exp: 4e9 })).toString('base64url')}.y`, refresh_token: 'r', expires_in: 3600, user: { id: 'u-ann', email: 'ann@example.com' } }); },
+    '/rest/v1/sync_kv': () => { otp.push('kv'); return '[]'; },
+    '/rest/v1/sync_rides': () => '[]',
   },
 });
 const { $ } = page;
@@ -43,13 +47,19 @@ test('the leaderboards from Supabase: all time, this month, and the achievement 
   $('leaderboard').close(); $('achievements').close();
 });
 
-test('the account box: signed out, it sends a magic link to the address typed', async () => {
+test('[1.5.1] the account box: create an account with an email and a password, then import this device\'s profile to sync it', async () => {
   $('settingsBtn').click();
-  assert.match($('acctBody').textContent, /Sign in to put your times on the leaderboards/);
-  $('acctEmail').value = 'ann@example.com';
-  $('acctIn').click();
-  await page.until(() => /Check your email/.test($('acctMsg').textContent), 4000, 'the link sent');
-  assert.equal(otp.length, 1);
+  assert.match($('acctBody').textContent, /keeps your rides, progress and kit in sync/);
+  $('acctEmail').value = 'ann@example.com'; $('acctPw').value = 'short';
+  $('acctUp').click();
+  await page.until(() => /at least 8/.test($('acctMsg').textContent), 4000, 'too short a password refused');
+  $('acctPw').value = 'a good password';
+  $('acctUp').click();
+  await page.until(() => /Which rider is this account/.test($('acctBody').textContent), 4000, 'signed in: pick the profile');
+  assert.ok(otp.includes('signup'));
+  const imp = $('acctBody').querySelector('[data-import]');
+  assert.ok(imp && /Import/.test(imp.textContent));
+  assert.ok($('acctFromAcct'), 'or a new profile from the account');
   $('settings').close();
   assert.deepEqual(page.errors.map(String), []);
 });

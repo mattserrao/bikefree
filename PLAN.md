@@ -3391,3 +3391,28 @@ The owner's picks from the brainstorm (claude/velodrome2-plan-2026-12-14.md):
 - Fixed: the route preview's trace looped (nearly) for ever when a planned ride ended on a lap's last metre in
   floating point (`js/views.js` drawTrace) — the 4 km pursuit froze the page.
 - Tests: `test/velodrome-laps.test.mjs`.
+
+## v1.5.1 — Home cards, a less alien rider, accounts and sync (branch `polish-151-test`, 15 Dec)
+- **Home cards** (owner: "clicking next unlock should open player customization"; "Clicking achievements should open
+  achievements"; "Clicking rider kit should open rider kit"): each whole card opens its screen; Next unlock opens the kit
+  at that item's slot (`openKit(slot)` in js/app/kit-ui.js).
+- **Rider** (owner: "how can we make this a bit better and less alien-like"; picked head, neck and helmet; body build;
+  pose) in `tools/build_rider.py`: the upper body leans 7° further over the bars (the elbows bend, the back flatter); a 10 %
+  bigger head on a shorter neck, held up; a road helmet close over the skull with vents, in place of the aero shell and
+  visor; wraparound sunglasses with the face showing; broader shoulders; fuller arms, thighs and calves. Same triangle
+  budget (under 70k).
+- **Face** (owner: "continue working on the rider face"; "Clean stylized"; glasses fit, ears and hair): one smooth
+  head from a few broad ellipsoids, smoothed before decimating (no cheek and jaw lumps); a small straight nose behind the
+  lenses; the glasses close to the face; ears out under a higher helmet edge; the straps in front of and behind the ear
+  to a buckle under it; hair painted at the back and sides with sideburns.
+- **Visor** (owner: "increase the size of the visor to connect to nearly the top of the helmet"): the sunglasses become a
+  visor — one curved shield from just above the nose's tip, over the eyes, sweeping up just outside the shell's front to
+  near its crown, with hinges at the temples.
+- **Accounts and sync** (owner: "sign up with email, create PW … sync data across multiple devices … No multiplayer
+  yet"; "import a local profile into a Supabase sync'd profile"): email and password sign-up, sign-in and reset
+  (`js/data/auth.js`); an account is one rider, linked on each device to an imported or new profile; `js/data/device-sync.js`
+  syncs the profile's settings, records, kit, team, ghosts, tours, efforts, achievements, XP, rides (gzipped tracks,
+  tombstones) and the device's routes and workouts, merging records by id; device-only settings stay put
+  (`supabase/sync.sql`, `docs/supabase.md`). Inert until a Supabase project is configured.
+- Tests: `test/device-sync.test.mjs` (two devices against a fake Supabase), `test/dom-home-cards.test.mjs`, the account
+  box in `test/dom-leaderboard.test.mjs`.

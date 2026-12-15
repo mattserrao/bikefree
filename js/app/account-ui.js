@@ -9,83 +9,139 @@
 // Settings › Advanced: the project URL and anon key (kept in this browser; reload to apply).
 // (Part of the app: js/app.js imports every module in js/app/.)
 import { supabaseConfig, saveSupabaseConfig, storedSupabaseConfig } from '../data/config.js';
-import { createAuth } from '../data/auth.js';
+import { createAuth, PASSWORD_MIN } from '../data/auth.js';
 import { createSupabaseAdapter } from '../data/supabase-adapter.js';
-import { createSyncQueue, createSyncedStore } from '../data/sync-queue.js';
 import { createLocalAdapter } from '../data/local-adapter.js';
 import { setDataStore } from '../data/index.js';
-import { $, toast, log, escapeHtml } from './core.js';
+import { createDeviceSync } from '../data/device-sync.js';
+import * as store from '../store.js';
+import { $, toast, log, escapeHtml, profiles, session } from './core.js';
 
+// [1.5.1] (owner: "Supabase for accounts - sign up with email, create PW. Allow users to sync data across multiple devices
+// instead of just local. No multiplayer yet."; "need ability to import a local profile into a Supabase sync'd profile")
+// Sign up and sign in with an email and a password (a reset link by email); an account is one rider, linked on each device
+// to one local profile — imported from this device, or made here from the account — and synced both ways
+// (js/data/device-sync.js): at start, after each saved ride, when the page is put away, and on Sync now. Never during a
+// ride. The data layer stays on the device (no shared leaderboards yet).
 const config = supabaseConfig();
-const A = { config, auth: null, remote: null, queue: null };
+const A = { config, auth: null, remote: null, sync: null, busy: false, last: null, err: null, recovery: false };
 
-/** The account's state for the other screens: { configured, signedIn, user, remote (a Supabase reader), queued }. */
+/** The account's state for the other screens: { configured, signedIn, user, remote (a Supabase reader), linked }. */
 export function account() {
-  return { configured: !!A.config, signedIn: !!A.auth?.signedIn, user: A.auth?.user || null, remote: A.remote, queued: A.queue?.size || 0 };
+  return { configured: !!A.config, signedIn: !!A.auth?.signedIn, user: A.auth?.user || null, remote: A.remote, queued: 0, linked: A.sync?.link || null };
 }
 
 function useStore() {
-  if (A.auth?.signedIn) {
-    A.remote = createSupabaseAdapter({ url: A.config.url, anonKey: A.config.anonKey, getAccessToken: () => A.auth.getAccessToken(), userId: A.auth.user.id });
-    if (!A.queue) { A.queue = createSyncQueue({ remote: A.remote, log: (m) => log('sync', m, 'debug') }); A.queue.onChange(() => renderAccount()); }
-    setDataStore(createSyncedStore({ local: createLocalAdapter(), remote: A.remote, queue: A.queue }));
-    A.queue.flush().catch(() => {});
-  } else {
-    // (signed out: the leaderboards still read with the anon key; everything else stays on the device)
-    A.remote = createSupabaseAdapter({ url: A.config.url, anonKey: A.config.anonKey, getAccessToken: async () => null });
-    setDataStore(createLocalAdapter());
-  }
+  // (the records stay on the device; the leaderboards' reader is kept for later)
+  A.remote = createSupabaseAdapter({ url: A.config.url, anonKey: A.config.anonKey, getAccessToken: async () => (A.auth?.signedIn ? A.auth.getAccessToken() : null) });
+  setDataStore(createLocalAdapter());
+  A.sync = A.auth?.signedIn ? createDeviceSync({ url: A.config.url, anonKey: A.config.anonKey, auth: A.auth, storage: localStorage, profiles, rides: store, log: (m) => log('sync', m, 'debug') }) : null;
+}
+
+/** A sync now (when linked, signed in, online, not riding). reloadIfChanged: the page reloads when values came down. */
+export async function syncNow({ reloadIfChanged = false, quiet = true } = {}) {
+  if (!A.sync?.link || A.busy || session.running || (typeof navigator !== 'undefined' && navigator.onLine === false)) return null;
+  A.busy = true; A.err = null; renderAccount();
+  try {
+    const r = await A.sync.syncNow();
+    A.last = Date.now();
+    if (!quiet) toast(r.pulled ? 'Synced — updated from your account' : 'Synced');
+    if (r.pulled && reloadIfChanged && !sessionStorage.getItem('bf-sync-reload')) { sessionStorage.setItem('bf-sync-reload', '1'); location.reload(); }
+    return r;
+  } catch (err) {
+    A.err = err?.message || String(err);
+    log('sync', `Sync failed: ${A.err}`, err?.status === 401 ? 'error' : 'debug');
+    if (!quiet) toast(`Sync failed: ${A.err}`);
+    return null;
+  } finally { A.busy = false; renderAccount(); }
 }
 
 if (config) {
   A.auth = createAuth({ url: config.url, anonKey: config.anonKey });
-  A.auth.onChange((s) => { if (!s) { useStore(); renderAccount(); } });
-  useStore();   // (a session kept from before: signed in at once)
-  addEventListener('online', () => A.queue?.flush().catch(() => {}));
-  // the page opened from a magic link: its session (before any ride: the menu is still loading)
+  A.auth.onChange(() => { useStore(); renderAccount(); });
+  useStore();
+  // the page opened from an email's link (a confirmed sign-up, a password reset): its session
   A.auth.handleRedirect().catch((err) => err?.message || 'Sign-in failed').then((r) => {
-    if (r === 'signed-in') { useStore(); toast(`Signed in as ${A.auth.user?.email || 'your account'}`); log('app', `Signed in (${A.auth.user?.email || A.auth.user?.id})`, 'ok'); }
+    if (r === 'signed-in') { toast(`Signed in as ${A.auth.user?.email || 'your account'}`); log('app', `Signed in (${A.auth.user?.email})`, 'ok'); }
+    else if (r === 'recovery') { A.recovery = true; toast('Set a new password in Settings › Online account'); }
     else if (r) { toast(`Sign-in: ${r}`); log('app', `Sign-in failed: ${r}`, 'error'); }
     renderAccount();
+    // at start: what changed elsewhere comes down (the page reloads once to show it)
+    syncNow({ reloadIfChanged: true });
+    setTimeout(() => sessionStorage.removeItem('bf-sync-reload'), 15000);
   });
+  document.addEventListener('bf:ride-saved', () => setTimeout(() => syncNow(), 1500));
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') syncNow(); });
+  addEventListener('online', () => syncNow());
 }
 
 // ---------- Settings › Online account ----------
+const ago = (t) => { if (!t) return 'not yet'; const s = Math.round((Date.now() - t) / 1000); return s < 60 ? 'just now' : s < 3600 ? `${Math.round(s / 60)} min ago` : `${Math.round(s / 3600)} h ago`; };
+const nameOf = (p, i) => escapeHtml(p?.name?.trim() || `Rider ${i + 1}`);
 function renderAccount() {
   const box = $('acctBody');
   if (!box) return;
+  const pill = $('hpAcct');
   if (!A.config) {
-    box.innerHTML = '<p class="muted small">Leaderboards and syncing need an online account, which isn\'t set up on this copy of bikefree.</p>';
+    box.innerHTML = '<p class="muted small">Syncing across devices needs an online account, which isn\'t set up on this copy of bikefree.</p>';
     return;
   }
-  if (A.auth.signedIn) {
-    const n = A.queue?.size || 0;
-    box.innerHTML = `<div class="acct-row"><span>Signed in as <b>${escapeHtml(A.auth.user.email || A.auth.user.id)}</b></span>
-      <button type="button" class="ghost" id="acctOut">Sign out</button></div>
-      <p class="muted small">${n ? `${n} change${n === 1 ? '' : 's'} waiting to sync (sent when online).` : 'Your segment times, achievements and rides sync to your account.'}</p>`;
-    $('acctOut').addEventListener('click', async () => {
-      const left = A.queue?.size || 0;
-      if (left && !confirm(`${left} change${left === 1 ? ' hasn\'t' : 's haven\'t'} reached your account yet. Sign out anyway? (They stay on this device.)`)) return;
-      A.queue?.clear();
-      await A.auth.signOut();
-      log('app', 'Signed out', 'ok');
-      renderAccount();
+  if (A.auth.signedIn && A.recovery) {
+    box.innerHTML = `<div class="acct-form"><label>New password <input type="password" id="acctNewPw" autocomplete="new-password" minlength="${PASSWORD_MIN}"></label>
+      <button type="button" id="acctSetPw">Set password</button></div><p class="muted small" id="acctMsg">At least ${PASSWORD_MIN} characters.</p>`;
+    $('acctSetPw').addEventListener('click', async () => {
+      try { await A.auth.setPassword($('acctNewPw').value); A.recovery = false; toast('Password changed'); renderAccount(); } catch (err) { $('acctMsg').textContent = err?.message || String(err); }
     });
     return;
   }
-  box.innerHTML = `<div class="acct-row"><input type="email" id="acctEmail" placeholder="you@example.com" autocomplete="email" aria-label="Email">
-    <button type="button" id="acctIn">Email me a sign-in link</button></div>
-    <p class="muted small" id="acctMsg">Sign in to put your times on the leaderboards. Everything stays on this device too.</p>`;
-  const send = async () => {
-    const btn = $('acctIn'), msg = $('acctMsg');
-    btn.disabled = true;
-    try {
-      await A.auth.sendMagicLink($('acctEmail').value);
-      msg.textContent = 'Check your email: the link signs you in on this page.';
-    } catch (err) { msg.textContent = `Could not send the link: ${err?.message || err}`; } finally { btn.disabled = false; }
+  if (A.auth.signedIn) {
+    const L = A.sync?.link, who = escapeHtml(A.auth.user.email || A.auth.user.id);
+    if (!L) {
+      // linking: which rider is this account on this device?
+      box.innerHTML = `<div class="acct-row"><span>Signed in as <b>${who}</b></span><button type="button" class="ghost" id="acctOut">Sign out</button></div>
+        <p class="small"><b>Which rider is this account?</b> Import a profile from this device — its rides, progress, kit and settings go up to your account and merge with anything already there — or make a new profile here from your account.</p>
+        <div class="acct-profiles">${profiles.all.map((p, i) => `<button type="button" data-import="${escapeHtml(p.id)}">Import ${nameOf(p, i)}</button>`).join('')}
+        <button type="button" class="ghost" id="acctFromAcct">New profile from my account</button></div><p class="muted small" id="acctMsg"></p>`;
+      for (const b of box.querySelectorAll('[data-import]')) b.addEventListener('click', () => link(async () => { await A.sync.importProfile(b.dataset.import); profiles.setActive(b.dataset.import); }, 'Imported — this profile now syncs with your account', true));
+      $('acctFromAcct').addEventListener('click', () => link(async () => { const id = await A.sync.newProfileFromAccount(); profiles.setActive(id); }, 'Your account\'s profile is on this device', true));
+    } else {
+      const i = profiles.all.findIndex((p) => p.id === L.profileId);
+      box.innerHTML = `<div class="acct-row"><span>Signed in as <b>${who}</b></span><button type="button" class="ghost" id="acctOut">Sign out</button></div>
+        <p class="small">Syncing <b>${nameOf(profiles.all[i], i)}</b> · ${A.busy ? 'syncing…' : `last synced ${ago(A.last || L.at)}`}${A.err ? ` · <span class="bad">${escapeHtml(A.err)}</span>` : ''}</p>
+        <div class="acct-row"><button type="button" id="acctSync"${A.busy ? ' disabled' : ''}>Sync now</button><button type="button" class="ghost" id="acctUnlink">Stop syncing this profile</button></div>`;
+      $('acctSync').addEventListener('click', () => syncNow({ quiet: false }));
+      $('acctUnlink').addEventListener('click', () => { if (confirm('Stop syncing this profile on this device? Nothing is deleted here or in your account.')) { A.sync.unlink(); renderAccount(); } });
+    }
+    $('acctOut').addEventListener('click', async () => { await A.auth.signOut(); log('app', 'Signed out', 'ok'); renderAccount(); });
+    if (pill) pill.textContent = L ? `Synced to ${A.auth.user.email || 'your account'}` : `Signed in · choose a profile to sync`;
+    return;
+  }
+  if (pill) pill.textContent = 'Saved on this device · sign in to sync';
+  box.innerHTML = `<div class="acct-form"><label>Email <input type="email" id="acctEmail" placeholder="you@example.com" autocomplete="email"></label>
+    <label>Password <input type="password" id="acctPw" autocomplete="current-password" minlength="${PASSWORD_MIN}"></label>
+    <div class="acct-row"><button type="button" id="acctIn">Sign in</button><button type="button" class="ghost" id="acctUp">Create account</button><button type="button" class="link" id="acctForgot">Forgot password?</button></div></div>
+    <p class="muted small" id="acctMsg">An account keeps your rides, progress and kit in sync across your devices. Without one, everything stays on this device.</p>`;
+  const msg = (t) => { $('acctMsg').textContent = t; };
+  const run = (fn) => async () => {
+    for (const b of box.querySelectorAll('button')) b.disabled = true;
+    try { await fn(); } catch (err) { msg(err?.message || String(err)); } finally { for (const b of box.querySelectorAll('button')) b.disabled = false; }
   };
-  $('acctIn').addEventListener('click', send);
-  $('acctEmail').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); send(); } });   // (not the settings form's Save)
+  $('acctIn').addEventListener('click', run(async () => { await A.auth.signIn($('acctEmail').value, $('acctPw').value); toast('Signed in'); }));
+  $('acctUp').addEventListener('click', run(async () => {
+    const r = await A.auth.signUp($('acctEmail').value, $('acctPw').value);
+    if (r === 'confirm') msg('Check your email: the link confirms your account and signs you in here.'); else toast('Account created');
+  }));
+  $('acctForgot').addEventListener('click', run(async () => { await A.auth.resetPassword($('acctEmail').value); msg('Check your email for a link to set a new password.'); }));
+  for (const id of ['acctEmail', 'acctPw']) $(id).addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); $('acctIn').click(); } });   // (not the settings form's Save)
+}
+async function link(fn, done, reload = false) {
+  const m = $('acctMsg');
+  for (const b of $('acctBody').querySelectorAll('button')) b.disabled = true;
+  if (m) m.textContent = 'Syncing…';
+  try {
+    await fn(); A.last = Date.now(); toast(done);
+    if (reload) setTimeout(() => location.reload(), 600); else renderAccount();
+  } catch (err) { if (m) m.textContent = `Couldn't sync: ${err?.message || err}`; for (const b of $('acctBody').querySelectorAll('button')) b.disabled = false; }
 }
 
 // the project's URL and key (Advanced): filled when Settings opens, kept when it's saved

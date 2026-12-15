@@ -206,6 +206,14 @@ async function openView(canvas) {
   return V;
 }
 
+/** [1.5.1] The kit dialog, open at a slot's tab (the home's Next unlock opens it at that item's slot). */
+export function openKit(at = 'jersey') {
+  slot = $('kitTabs')?.querySelector(`button[data-slot="${at}"]`) ? at : 'jersey';
+  renderGrid();
+  $('kitDlg').showModal();
+  refreshKit().then(renderGrid);
+  if (!view) openView($('kitView')).catch((err) => log('app', `Kit preview: ${err?.message || err}`, 'debug'));
+}
 $('pdKit')?.addEventListener('click', async () => {
   slot = 'jersey';
   renderGrid();

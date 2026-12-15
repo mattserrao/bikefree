@@ -16,7 +16,7 @@ import { $, profiles, settings, imperial, escapeHtml, toast, fmtDist, distUnit, 
 import { chooseWorkout } from './workouts-ui.js';   // [workouts on routes]
 import { setRoutePicked } from './route-loading.js';
 import { showPane } from './route-options.js';
-import { kitNow, swatchCss, isUnlocked } from './kit-ui.js';
+import { kitNow, swatchCss, isUnlocked, openKit } from './kit-ui.js';
 import { loadAchievementsDoc, segmentMaps } from './segments-ui.js';
 
 const VIEWS = ['home', 'routes', 'races'];   // ([workouts on routes, 14 Dec] Workouts is an option on a route now)
@@ -62,8 +62,17 @@ $('hub').addEventListener('click', (e) => {
 // (the cards open the dialogs the header's buttons open)
 const press = (id) => () => $(id)?.click();
 $('hpEdit').addEventListener('click', press('profileBtn'));
-$('hubAchAll').addEventListener('click', press('achBtn'));
-$('hubKitBtn').addEventListener('click', press('pdKit'));
+// [1.5.1] (owner: "clicking next unlock should open player customization"; "Clicking achievements should open achievements.
+//  Shouldn't need to use a small “all” button"; "Clicking rider kit should open rider kit") — the whole card opens it
+const cardOpens = (id, fn) => {
+  const el = $(id); if (!el) return;
+  el.classList.add('hub-tap'); el.setAttribute('role', 'button'); el.tabIndex = 0;
+  el.addEventListener('click', (e) => { if (!e.target.closest('a, input, select, textarea')) fn(e); });
+  el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn(e); } });
+};
+cardOpens('hubAch', press('achBtn'));
+cardOpens('hubKit', press('pdKit'));
+cardOpens('hubNext', () => openKit($('hubNext').dataset.slot || 'jersey'));
 // ([menu tidy, 14 Dec] the Settings card is gone: Settings is in the header, top right)
 // [workouts on routes, 14 Dec] "Test your FTP": Routes, with the FTP test chosen as the workout on the route shown
 $('hpFtp').addEventListener('click', async () => {
@@ -150,6 +159,7 @@ async function renderNext(me, L) {
   const kit = resolveKit({ ...cur, [pick.slot]: pick.id });
   box.innerHTML = `<div class="nx-pic">${riderSvg(kit)}</div><div class="nx-t"><small class="hub-k">Next unlock</small><b>${escapeHtml(pick.name)}<span class="hub-mu">${escapeHtml(pick.slot)}</span></b>
     <small>${escapeHtml(line)}</small><i class="xp-bar"><i style="width:${Math.round(pct * 100)}%"></i></i></div>`;
+  box.dataset.slot = pick.slot;   // ([1.5.1] the card opens the kit at this slot)
   box.hidden = false;
 }
 

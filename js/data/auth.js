@@ -44,6 +44,14 @@ export function parseAuthRedirect(hash, now = Date.now() / 1000) {
   };
 }
 
+export const PASSWORD_MIN = 8;
+function checkEmail(email) {
+  const e = String(email || '').trim();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) throw new Error('Enter an email address');
+  return e;
+}
+function checkPassword(p) { if (String(p || '').length < PASSWORD_MIN) throw new Error(`Use a password of at least ${PASSWORD_MIN} characters`); }
+
 export function createAuth({ url, anonKey, fetch: fetchFn = null, storage = null, now = () => Date.now() / 1000, redirectTo = null } = {}) {
   const base = String(url || '').replace(/\/+$/, '');
   const st = storage || (() => { try { return globalThis.localStorage; } catch { return null; } })();
@@ -109,7 +117,41 @@ export function createAuth({ url, anonKey, fetch: fetchFn = null, storage = null
       }
       if (!s.user) return 'Sign-in failed (no user in the link)';
       keep(s);
-      return 'signed-in';
+      return r.session.type === 'recovery' ? 'recovery' : 'signed-in';   // ([1.5.1] a password reset's link: set a new one)
+    },
+
+    // ---------- [1.5.1] (owner: "sign up with email, create PW") email and password ----------
+    /**
+     * A new account. → 'signed-in' (the project doesn't ask to confirm emails) or 'confirm' (a link was emailed: it signs
+     * the rider in when opened — handleRedirect).
+     */
+    async signUp(email, password, { redirect = redirectTo } = {}) {
+      const e = checkEmail(email); checkPassword(password);
+      const to = redirect ?? (globalThis.location ? `${location.origin}${location.pathname}` : null);
+      const j = await call('signup', { body: { email: e, password }, query: to ? `?redirect_to=${encodeURIComponent(to)}` : '' });
+      if (j?.access_token) { keep(fromTokenReply(j)); return 'signed-in'; }
+      return 'confirm';
+    },
+    async signIn(email, password) {
+      const e = checkEmail(email);
+      if (!password) throw new Error('Enter your password');
+      const j = await call('token', { query: '?grant_type=password', body: { email: e, password } });
+      keep(fromTokenReply(j));
+      return true;
+    },
+    /** Emails a link to set a new password (it opens the app signed in, with type=recovery: setPassword then). */
+    async resetPassword(email, { redirect = redirectTo } = {}) {
+      const e = checkEmail(email);
+      const to = redirect ?? (globalThis.location ? `${location.origin}${location.pathname}` : null);
+      await call('recover', { body: { email: e }, query: to ? `?redirect_to=${encodeURIComponent(to)}` : '' });
+      return true;
+    },
+    async setPassword(password) {
+      checkPassword(password);
+      const token = await auth.getAccessToken();
+      if (!token) throw new Error('Sign in first');
+      await call('user', { method: 'PUT', token, body: { password } });
+      return true;
     },
 
     /** The access token, refreshed first when it's about to expire (null: not signed in, or the refresh was refused). */
