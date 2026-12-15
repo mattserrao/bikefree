@@ -9,6 +9,7 @@
 import * as THREE from '../../../../vendor/three.js';
 import { riderPose, wrapDist, ROAD_WIDTH, ROAD_LIFT } from '../core/road-frame.js';
 import { randomSequence } from '../core/random.js';
+import { anchor } from '../core/shader-patch.js';   // (T8: a missing shader anchor throws)
 import { staticCrowdMesh, figureMaterial, randomLook, CLIP, clipRate } from '../life/figures/people.js';
 
 export const FINISH_CROWD = {
@@ -127,9 +128,9 @@ export function finishCrowd({ route, index, atM, ground = () => null, uTime = { 
   fMat.onBeforeCompile = (sh) => {
     sh.uniforms.uTime = uTime;
     sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', '#include <common>\nuniform float uTime; attribute float iFlag; attribute float iPhase;')
-      .replace('#include <uv_vertex>', `#include <uv_vertex>\n#ifdef USE_MAP\nvMapUv = vec2((vMapUv.x + iFlag) / ${FLAGS.length}., vMapUv.y);\n#endif`)
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nfloat fx = clamp(position.x / 1.05, 0., 1.);\ntransformed.z += sin(uTime * 5.5 + fx * 4. + iPhase) * .1 * fx;');
+      .replace(anchor('#include <common>'), '#include <common>\nuniform float uTime; attribute float iFlag; attribute float iPhase;')
+      .replace(anchor('#include <uv_vertex>'), `#include <uv_vertex>\n#ifdef USE_MAP\nvMapUv = vec2((vMapUv.x + iFlag) / ${FLAGS.length}., vMapUv.y);\n#endif`)
+      .replace(anchor('#include <begin_vertex>'), '#include <begin_vertex>\nfloat fx = clamp(position.x / 1.05, 0., 1.);\ntransformed.z += sin(uTime * 5.5 + fx * 4. + iPhase) * .1 * fx;');
   };
   fMat.customProgramCacheKey = () => 'bf-finish-flag';
   const fm = new THREE.InstancedMesh(fGeo, fMat, poles.length); fm.name = 'Finish flags';
