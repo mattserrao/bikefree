@@ -825,9 +825,16 @@ const ITALIA_SPECIES = {
   castagno: { H: 19, R: 7.5, fork: .3, trunkR: .58, trunk: '#5c5147', bark: BARK, gnarl: .35, up: .04,
     levels: [[6, .35, .95, .46], [4, .35, .7, .26], [3, .35, .6, .13]], greens: ['#54783a', '#5f8440', '#4b6d34'], fall: ['#c99a3a', '#d4a844', '#b5822f'], turn: [0] },
   castagnoF: { H: 19, R: 7.5, fork: .3, trunkR: .58, trunk: '#5c5147', bark: BARK, gnarl: .35, up: .04,
-    levels: [[6, .35, .95, .46], [4, .35, .7, .26], [3, .35, .6, .13]], greens: ['#c2923a', '#b07a30', '#9a8a3c'], fall: ['#c99a3a', '#b5822f'], turn: [0] },
+    levels: [[6, .35, .95, .46], [4, .35, .7, .26], [3, .35, .6, .13]], greens: ['#b89a44', '#a98a3a', '#8f9144'], fall: ['#c99a3a', '#b5822f'], turn: [0] },
   mimosa: { H: 6.5, R: 3.2, fork: .28, trunkR: .15, trunk: '#6f6a5f', bark: BARK, gnarl: .4, up: .05, stems: 2,
     levels: [[5, .35, .9, .45], [4, .3, .7, .25], [3, .35, .6, .12]], greens: ['#f0cf3a', '#e6c12e', '#8f9f62', '#efd04a'], fall: ['#f0cf3a'], turn: [0] },
+  // (October above Lake Como: beech in copper, field maple gold and orange, ash pale yellow)
+  faggioF: { H: 18, R: 6.5, fork: .34, trunkR: .42, trunk: '#8b867c', bark: BARK, gnarl: .25, up: .05,
+    levels: [[6, .35, .95, .46], [4, .35, .7, .26], [3, .35, .6, .13]], greens: ['#b8803a', '#c08a3c', '#a56a30'], fall: ['#b5652c'], turn: [0] },
+  aceroF: { H: 12, R: 4.6, fork: .3, trunkR: .28, trunk: '#6b5f52', bark: BARK, gnarl: .35, up: .04,
+    levels: [[5, .4, .9, .46], [4, .35, .7, .26], [3, .35, .6, .13]], greens: ['#d9ad3a', '#d39a34', '#c97c2e'], fall: ['#d9a12e'], turn: [0] },
+  frassinoF: { H: 17, R: 5.5, fork: .36, trunkR: .36, trunk: '#7d7567', bark: BARK, gnarl: .25, up: .06,
+    levels: [[5, .4, .85, .46], [4, .35, .7, .26], [3, .35, .6, .13]], greens: ['#c7b04a', '#b3a748', '#8f9a48'], fall: ['#c7b04a'], turn: [0] },
 };
 
 // [out-west] the red-rock desert's trees (makeUpstateTrees({ desert: true }), Out West 26 Nov 2026): Fremont cottonwood

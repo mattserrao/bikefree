@@ -117,6 +117,7 @@ def along(asset, a, b, side, lat, step, rnd, gap=.05, jit=.4, rot=90, **o):
 
 
 FINISH_VIEW = {k: v for k, v in KM18['finishView'].items() if k != 'clear'}
+ITA_STONE = ['#a59d8c', '#b3aa97', '#978f7f', '#bdb4a2', '#a39678']   # (the road walls: grey and buff limestone)
 ITA_TREES = {'olivo0': 'olivo', 'olivo1': 'olivo', 'leccio0': 'leccio', 'leccio1': 'leccio', 'roverella0': 'roverella', 'roverella1': 'roverella', 'castagno0': 'castagno', 'castagno1': 'castagno',
              'mimosa0': 'mimosa', 'cipresso0': 'cipresso', 'cipresso1': 'cipresso', 'cipresso2': 'cipresso', 'pinodom0': 'pinodom', 'pinodom1': 'pinodom', 'palmizio0': 'palm'}
 ITA_ROLES = {'snag': ['leccio0', 'leccio1'], 'regrowth': ['leccio0', 'roverella0'], 'fireweed': 'malva', 'log': ['itronco0', 'itronco1'], 'stump': 'iceppo', 'moss': 'pratino', 'branch': 'iramo', 'stone': 'tufo0',
@@ -164,18 +165,18 @@ def cipressapoggio():
     S['atmosphere'] = {'fogNearM': 2200, 'fogFarM': 26000, 'airDensity': 0.00034, 'airFalloff': 0.0016}
     S['weather'] = {'presets': ['clear', 'clouds', 'rain'], 'labels': {'clear': 'Spring sun', 'clouds': 'Clouds off the sea', 'rain': 'A wet classic'}}
     S['water'] = {'lakeReachM': 3000}
-    S['suite'] = {'kit': 'common', 'note': 'the common suite with the Italian grown trees', 'trees': ITA_TREES, 'clouds': .3, 'vergeCards': {'density': .24, 'outM': 10, 'tint': ['#8a9a52', '#97a45c', '#7c8d48', '#a7a565'], 'flowers': .03}}
+    S['suite'] = {'kit': 'common', 'note': 'the common suite with the Italian grown trees', 'trees': ITA_TREES, 'clouds': .3, 'vergeCards': {'density': .16, 'outM': 14, 'tint': ['#8a9a52', '#97a45c', '#7c8d48', '#a7a565'], 'flowers': .03}}
     S['road'] = {'markings': 'fr', 'surface': 'worn', 'zones': [
         {'fromM': 0, 'toM': 900, 'surface': 'fresh', 'tone': 1.15, 'warm': .12}, {'fromM': 900, 'toM': CIPRESSA + 200, 'surface': 'worn', 'patches': .5, 'tone': 1.32, 'warm': .22, 'pavedM': 6.2, 'centre': .7},
         {'fromM': CIPRESSA + 200, 'toM': 9300, 'surface': 'worn', 'patches': .7, 'tone': 1.36, 'warm': .25, 'pavedM': 6.0, 'centre': .6}, {'fromM': 9300, 'toM': 17600, 'surface': 'worn', 'tone': 1.22, 'warm': .15},
         {'fromM': 17600, 'toM': POGGIO + 100, 'surface': 'worn', 'patches': .6, 'tone': 1.3, 'warm': .2, 'pavedM': 6.4, 'centre': .7}, {'fromM': POGGIO + 100, 'toM': 23400, 'surface': 'patched', 'tone': 1.28, 'warm': .18, 'pavedM': 6.2, 'centre': .7},
         {'fromM': 23400, 'toM': END, 'surface': 'fresh', 'tone': 1.15, 'warm': .1}]}
     S['verge']['markers']['climbs'] = [{'name': 'Cipressa', 'fromM': 300, 'toM': CIPRESSA}, {'name': 'Poggio', 'fromM': 17600, 'toM': POGGIO}]
-    S['mountainRoad'].update(guardwalls=[{'fromM': 700, 'toM': 9200, 'dropM': 3, 'openAtBuildingsM': 14}, {'fromM': 12600, 'toM': 14300, 'style': 'wbeam', 'dropM': 3, 'openAtBuildingsM': 14}, {'fromM': 15400, 'toM': 17500, 'dropM': 3, 'openAtBuildingsM': 14},
-                                         {'fromM': 17700, 'toM': 23000, 'dropM': 3, 'openAtBuildingsM': 14}], culverts={'fromM': 0, 'toM': 23000, 'minDepthM': 3.5, 'maxCount': 30})
+    S['mountainRoad'].update(guardwalls=[{'fromM': 700, 'toM': 9200, 'dropM': 3, 'openAtBuildingsM': 14, 'stones': ITA_STONE}, {'fromM': 12600, 'toM': 14300, 'style': 'wbeam', 'dropM': 3, 'openAtBuildingsM': 14, 'stones': ITA_STONE}, {'fromM': 15400, 'toM': 17500, 'dropM': 3, 'openAtBuildingsM': 14, 'stones': ITA_STONE},
+                                         {'fromM': 17700, 'toM': 23000, 'dropM': 3, 'openAtBuildingsM': 14, 'stones': ITA_STONE}], culverts={'fromM': 0, 'toM': 23000, 'minDepthM': 3.5, 'maxCount': 30})
     S['poles'] = {'side': 'left', 'spacingM': 45, 'lateralM': 6.2}
     S['buildingKit'] = kit([{'preset': 'ligure'}])
-    S['andenes'] = {'fromM': 0, 'toM': END, 'widthM': 1.5, 'frontM': 30, 'reachM': 1400, 'streetsM': 45, 'zones': [[0, 400], [4500, 5000], [5600, 5950], [9600, 12500], [14400, 16300], [21100, 21500], [23300, END]], 'forecourts': []}
+    S['andenes'] = {'fromM': 0, 'toM': END, 'widthM': 1.5, 'frontM': 30, 'reachM': 1400, 'streetsM': 45, 'maxGrade': .3, 'zones': [[0, 400], [4500, 5000], [5600, 5950], [9600, 12500], [14400, 16300], [21100, 21500], [23300, END]], 'forecourts': []}
     S['paving'] = [{'fromM': a, 'toM': b, 'reachM': r, 'color': c} for a, b, r, c in ((0, 520, 22, '#b3a792'), (4550, 4950, 16, '#aca08b'), (5600, 5950, 18, '#aca08b'), (9800, 11300, 20, '#bdb19b'), (14450, 15450, 22, '#bdb19b'), (21130, 21480, 16, '#aca08b'), (23500, END, 24, '#b5aa97'))]
     # the race: the spring classic, an invented one
     S['raceDay'] = race(FIN, END, [(0, 260, .5, 2, .6, 'San Lorenzo al Mare'), (CIPRESSA - 320, CIPRESSA + 160, .7, 2, .85, 'Cipressa'), (POGGIO - 520, POGGIO + 120, .9, 3, .9, 'Il Poggio'), (FIN - 1200, FIN - 300, .5, 2, .75, 'Corso Cavallotti'), (FIN - 300, END, 1.1, 3, .9, 'Via Roma')],
@@ -203,7 +204,7 @@ def cipressapoggio():
     S['life'] = {'kit': 'coast', 'name': 'Riviera dei Fiori', 'movers': [
         {'kind': 'boats', 'kit': 'mv_sailboat', 'label': 'sails off Santo Stefano', 'center': {'atM': 10500, 'side': -1, 'lateralM': 900}, 'count': 5, 'r': [200, 600], 'when': 'day'}]}
     S['finishView'] = {**FINISH_VIEW, 'side': 'left', 'viewDeg': 70, 'pushM': 8, 'liftM': 3, 'pitchDeg': -4, 'arcUpM': 5}
-    S['roadStub'] = {'lengthM': 80}
+    S['roadStub'] = {'lengthM': 80, 'markings': 'it'}
     S['places']['trimM'] = 5.2
     S['preview'] = {'positionM': 21000, 'camera': 'chase'}
     return S
@@ -233,17 +234,17 @@ def siena():
                   'ridgeInk': {'strength': .22, 'thresh': .22, 'startM': 500}, 'clouds': {'count': 16, 'minM': 6000, 'maxM': 15000, 'spanM': 1200}}
     S['atmosphere'] = {'fogNearM': 1500, 'fogFarM': 19000, 'airDensity': 0.0005, 'airFalloff': 0.0014}
     S['weather'] = {'presets': ['clear', 'clouds', 'rain'], 'labels': {'clear': 'Dust and low sun', 'clouds': 'March clouds', 'rain': 'Mud'}}
-    S['suite'] = {'kit': 'common', 'note': 'the common suite with the Italian grown trees', 'trees': ITA_TREES, 'clouds': .3, 'vergeCards': {'density': .24, 'outM': 10, 'tint': ['#a3a35a', '#b0a864', '#8f9a50', '#bdb075'], 'flowers': .03}}
+    S['suite'] = {'kit': 'common', 'note': 'the common suite with the Italian grown trees', 'trees': ITA_TREES, 'clouds': .3, 'vergeCards': {'density': .16, 'outM': 14, 'tint': ['#a3a35a', '#b0a864', '#8f9a50', '#bdb075'], 'flowers': .03}}
     # the two gravel sectors (strada bianca), the lanes of the old town in stone
     S['road'] = {'markings': 'fr', 'surface': 'worn', 'zones': [
         {'fromM': 0, 'toM': 3960, 'surface': 'worn', 'patches': .6, 'tone': 1.36, 'warm': .3, 'pavedM': 5.8, 'centre': 0}, {'fromM': 3960, 'toM': 6420, 'surface': 'sterrato', 'pavedM': 5.2}, {'fromM': 6420, 'toM': 7600, 'surface': 'worn', 'patches': .5, 'tone': 1.36, 'warm': .3, 'pavedM': 5.8, 'centre': 0},
         {'fromM': 7600, 'toM': 9960, 'surface': 'worn', 'tone': 1.25, 'warm': .2}, {'fromM': 9960, 'toM': TOLFE + 60, 'surface': 'sterrato', 'pavedM': 5.0}, {'fromM': TOLFE + 60, 'toM': 13400, 'surface': 'worn', 'patches': .7, 'tone': 1.36, 'warm': .3, 'pavedM': 5.4, 'centre': 0},
         {'fromM': 13400, 'toM': PORTA - 900, 'surface': 'worn', 'tone': 1.2, 'warm': .15}, {'fromM': PORTA - 900, 'toM': PORTA, 'surface': 'worn', 'patches': .5, 'tone': 1.3, 'warm': .2, 'pavedM': 6, 'centre': .6}, {'fromM': PORTA, 'toM': END, 'surface': 'cobble', 'tone': 1.12, 'warm': .25, 'edges': False}]}
     S['verge']['markers']['climbs'] = []
-    S['mountainRoad'].update(guardwalls=[{'fromM': 12000, 'toM': PORTA - 60, 'dropM': 4, 'openAtBuildingsM': 14}], culverts={'fromM': 0, 'toM': 20000, 'minDepthM': 3.5, 'maxCount': 24})
+    S['mountainRoad'].update(guardwalls=[{'fromM': 12000, 'toM': PORTA - 60, 'dropM': 4, 'openAtBuildingsM': 14, 'stones': ITA_STONE}], culverts={'fromM': 0, 'toM': 20000, 'minDepthM': 3.5, 'maxCount': 24})
     S['buildingKit'] = kit([{'fromM': 0, 'toM': 13500, 'preset': 'crete'}, {'fromM': 13500, 'toM': PORTA - 120, 'preset': 'ligure', 'schemes': [{'wall': '#d9b88c', 'trim': '#5b4a38', 'frame': '#efe8da', 'accent': '#b97b58'}, {'wall': '#c98f67', 'trim': '#3f5a46', 'frame': '#efe8da', 'accent': '#e6d6b6'}, {'wall': '#e2cda6', 'trim': '#6b4a33', 'frame': '#efe8da', 'accent': '#c08a64'}], 'walls': {'render': .55, 'brick': .45}, 'roofs': {'canal': 1}, 'flowerBoxes': .15},
                             {'fromM': PORTA - 120, 'preset': 'siena-centro'}], reachM=4000)
-    S['andenes'] = {'fromM': 13500, 'toM': END, 'widthM': 1.4, 'frontM': 30, 'reachM': 900, 'streetsM': 45, 'zones': [[13600, PORTA - 700], [PORTA, END]], 'forecourts': []}
+    S['andenes'] = {'fromM': 13500, 'toM': END, 'widthM': 1.4, 'frontM': 30, 'reachM': 900, 'streetsM': 45, 'maxGrade': .3, 'zones': [[13600, PORTA - 700], [PORTA, END]], 'forecourts': []}
     S['paving'] = [{'fromM': 14000, 'toM': PORTA - 900, 'reachM': 14, 'color': '#a99c88'}, {'fromM': PORTA - 40, 'toM': 21700, 'reachM': 45, 'color': '#a3937d'}, {'fromM': 21700, 'toM': END, 'reachM': 85, 'color': '#b98566', 'pattern': 'brick'}]
     S['raceDay'] = race(FIN, END, [(0, 220, .5, 2, .6, "Vico d'Arbia"), (PINZUTO - 330, PINZUTO + 120, .9, 3, .9, 'Colle Pinzuto'), (TOLFE - 420, TOLFE + 120, 1.0, 3, .95, 'Le Tolfe'), (PORTA - 160, 21560, .9, 2, .9, 'Via Santa Caterina'), (21560, END, 1.1, 3, .9, 'Piazza del Campo')],
                         kom=[(PINZUTO, 'Colle Pinzuto'), (TOLFE, 'Le Tolfe')], words=['LE TOLFE', 'POLVERE', 'PINZUTO', 'SIENA ♥'], seed=52,
@@ -294,8 +295,8 @@ def ghisallo():
     Z['town'] = {'cipresso': .3, 'palmizio': .12, 'leccio': .2, 'olivo': .16, 'fieldmaple': .22}
     Z['broadleaf'] = {'castagno': .5, 'beech': .25, 'ash': .15, 'fieldmaple': .1}
     Z['crowns'] = {**ITA_CROWNS, 'beech': [6.5, 5.5], 'ash': [5.5, 6], 'fieldmaple': [4.5, 3.5]}
-    S['suite'] = {**S['suite'], 'trees': {**S['suite']['trees'], **ITA_TREES, 'castagno0': 'castagnoF', 'alarch0': 'larch', 'alarch1': 'larch'}, 'treesNote': 'October: chestnuts half turned, beech and maple in colour; the lake shore’s evergreens',
-                  'vergeCards': {'density': .24, 'outM': 10, 'tint': ['#8d9850', '#a09a56', '#7c8a48', '#b09a5a'], 'flowers': .02}}
+    S['suite'] = {**S['suite'], 'trees': {**S['suite']['trees'], **ITA_TREES, 'castagno0': 'castagnoF', 'castagno1': 'castagnoF', 'beech0': 'faggioF', 'beech1': 'castagnoF', 'fieldmaple0': 'aceroF', 'ash0': 'frassinoF', 'ash1': 'castagno', 'alarch0': 'larch', 'alarch1': 'larch'}, 'treesNote': 'October: chestnuts half turned, beech and maple in colour; the lake shore’s evergreens',
+                  'vergeCards': {'density': .16, 'outM': 14, 'tint': ['#8d9850', '#a09a56', '#7c8a48', '#b09a5a'], 'flowers': .02}}
     S['litter'] = .5
     S['vista'] = {'rock': {'ribs': .8, 'ledges': .7, 'scree': .4, 'cuts': .6}, 'snow': {'gullies': .2, 'ledges': .1}, 'meadow': {'mottle': .7}, 'forest': {'crowns': .9, 'boost': 1.5}, 'haze': {'strength': .68, 'rangeM': 4800, 'falloffM': 800, 'blue': .35},
                   'ridgeInk': {'strength': .34, 'thresh': .22, 'startM': 450}, 'clouds': {'count': 22, 'minM': 6000, 'maxM': 15000, 'spanM': 1200}}
@@ -306,10 +307,10 @@ def ghisallo():
         {'fromM': CLIMB + 600, 'toM': GUELLO, 'surface': 'worn', 'patches': .5, 'tone': 1.3, 'warm': .22, 'pavedM': 6.2, 'centre': .8}, {'fromM': GUELLO, 'toM': 12100, 'surface': 'fresh', 'tone': 1.18, 'warm': .12}, {'fromM': 12100, 'toM': END, 'surface': 'worn', 'tone': 1.28, 'warm': .2, 'pavedM': 6.4}]}
     S['verge']['markers']['climbs'] = [{'name': 'Ghisallo', 'fromM': CLIMB, 'toM': END}]
     S['verge']['debris'] = [{'fromM': CLIMB + 800, 'toM': GUELLO, 'density': .3}]
-    S['mountainRoad'].update(guardwalls=[{'fromM': 0, 'toM': BELLAGIO, 'dropM': 2, 'openAtBuildingsM': 12}, {'fromM': CLIMB + 300, 'toM': END - 80, 'dropM': 3.5, 'openAtBuildingsM': 14}], culverts={'fromM': 0, 'toM': END, 'minDepthM': 3.5, 'maxCount': 20}, chevrons={'fromM': CLIMB, 'chevronDeg': 55})
+    S['mountainRoad'].update(guardwalls=[{'fromM': 0, 'toM': BELLAGIO, 'dropM': 2, 'openAtBuildingsM': 12, 'stones': ITA_STONE}, {'fromM': CLIMB + 300, 'toM': END - 80, 'dropM': 3.5, 'openAtBuildingsM': 14, 'stones': ITA_STONE}], culverts={'fromM': 0, 'toM': END, 'minDepthM': 3.5, 'maxCount': 20}, chevrons={'fromM': CLIMB, 'chevronDeg': 55})
     S['hairpinWalls'] = {'minDropM': 1, 'parapetM': .6, 'color': '#a39b8c'}
     S['buildingKit'] = kit([{'preset': 'lariana'}])
-    S['andenes'] = {'fromM': 0, 'toM': END, 'widthM': 1.3, 'frontM': 26, 'reachM': 1200, 'streetsM': 45, 'zones': [[3500, 5400], [8750, 9300], [10900, 11500], [12900, END]], 'forecourts': []}
+    S['andenes'] = {'fromM': 0, 'toM': END, 'widthM': 1.3, 'frontM': 26, 'reachM': 1200, 'streetsM': 45, 'maxGrade': .3, 'zones': [[3500, 5400], [8750, 9300], [10900, 11500], [12900, END]], 'forecourts': []}
     S['paving'] = [{'fromM': a, 'toM': b, 'reachM': r, 'color': '#a89e8d'} for a, b, r in ((3550, 4700, 16), (8800, 9250, 12), (10950, 11450, 12), (FIN - 70, END, 20))]
     S['raceDay'] = race(FIN, END, [(0, 220, .5, 2, .6, 'Lungolago'), (BELLAGIO - 150, BELLAGIO + 260, .6, 2, .7, 'Bellagio'), (6300, 6900, .5, 2, .85, 'I tornanti'), (CIVENNA - 130, CIVENNA + 150, .5, 2, .75, 'Civenna'), (FIN - 900, FIN - 250, .6, 2, .85, 'Ultimo chilometro'), (FIN - 250, END, 1.1, 3, .9, 'Madonna del Ghisallo')],
                         kom=[(FIN - 90, 'Madonna del Ghisallo')], words=['GHISALLO ♥', 'SUONA LE CAMPANE', 'FOGLIE MORTE'], seed=63)
@@ -327,7 +328,8 @@ def ghisallo():
     S['life'] = {'kit': 'wildlife', 'name': 'Triangolo Lariano', 'ravens': 5, 'eagles': 1, 'moments': [{'kind': 'cow', 'atM': 10250, 'count': 3, 'where': 'valley', 'lateralM': [14, 28], 'spacingM': 12}], 'cows': [{'atM': 12000, 'radiusM': 220, 'count': 6, 'lateralM': 90}],
                  'movers': [{'kind': 'boats', 'kit': 'mv_sailboat', 'label': 'sails on the Lario', 'center': {'atM': 2200, 'side': -1, 'lateralM': 600}, 'count': 4, 'r': [150, 420], 'when': 'day'}]}
     S['finishView'] = {**FINISH_VIEW, 'side': 'left', 'viewDeg': 100, 'pushM': 30, 'liftM': 14, 'pitchDeg': -8, 'clear': {'fromDeg': 75, 'toDeg': 130, 'rM': 260, 'dipDeg': 4, 'pastureM': 400, 'keep': .15, 'buildM': 60, 'nearDeg': [60, 150]}}
-    S['roadStub'] = {'lengthM': 80}
+    S['sites'] = [{'name': 'Piazzale del Ghisallo', 'lat': 45.92392, 'lon': 9.26738, 'widthM': 84, 'lengthM': 130, 'angle': 0, 'levelM': 750.35}]
+    S['roadStub'] = {'lengthM': 80, 'markings': 'it', 'path': [[45.924172, 9.267553], [45.924109, 9.267515], [45.923939, 9.267372], [45.923759, 9.267217]]}
     S['places']['trimM'] = 5.2
     S['preview'] = {'positionM': 7000, 'camera': 'chase'}
     return S
@@ -345,19 +347,21 @@ def trecime():
                              lakeLevels=[{'lat': 46.5816, 'lon': 12.2535, 'level': 1741, 'belowM': 4, 'aboveM': 1.2}, {'lat': 46.5947, 'lon': 12.2651, 'level': 1866.5, 'belowM': 3, 'aboveM': .9}])
     S['sound'] = {'note': 'cowbells below the bends, ravens, wind on the rock, the race-day crowd at the refuge', 'base': {'woods': 0.3, 'open': 0.35}, 'rules': {'cowbells': True}}
     S['lighting'] = {'baked': 'midday', 'sun': {'elev': 52, 'az': 205}, 'windowM': 6000}
-    S['palette'] = {**S['palette'], 'grass': '#6f8f49', 'meadow': '#8fa05a', 'rock': '#c0b09a', 'cliff': '#cbb79c', 'scree': '#d3c6b0', 'cutRock': '#c4b39a', 'water': '#2f8a8e', 'shallowWater': '#7fc0ae', 'farTint': '#93a3b4'}
+    S['palette'] = {**S['palette'], 'alpineScree': .9, 'grass': '#969570', 'meadow': '#b0a986', 'rock': '#c0b09a', 'cliff': '#cbb79c', 'scree': '#d3c6b0', 'cutRock': '#c4b39a', 'water': '#2f8a8e', 'shallowWater': '#7fc0ae', 'farTint': '#93a3b4'}
     S['snowLineM'] = 2520; S['treelineM'] = 2060
     V = S['vegetation']
     V.update(canopyM=21, coverBoost=2.0, sliceScatter=True, windows={'everyM': 600, 'lengthM': 180, 'reachM': 300, 'downhill': True, 'downhillM': 160, 'keep': .1, 'atLengthM': 200, 'at': [400, 2300]})
     V['zones']['bands'] = [{'maxM': 1850, 'mix': {'aspruce': .55, 'alarch': .35, 'arolle': .1}}, {'mix': {'alarch': .5, 'aspruce': .22, 'arolle': .28}}]
+    V['zones']['broadleaf'] = {'alarch': .6, 'aspruce': .4}; V['zones']['town'] = {'alarch': .5, 'aspruce': .5}
     V['zones']['conifer'] = {'aspruce': .5, 'alarch': .35, 'arolle': .15}
     S['vista'] = {'rock': {'ribs': 1.0, 'ledges': 1.0, 'scree': .9, 'cuts': .8}, 'snow': {'gullies': .95, 'ledges': .7}, 'meadow': {'mottle': .7}, 'forest': {'crowns': .85, 'boost': 1.6}, 'haze': {'strength': .5, 'rangeM': 7000, 'falloffM': 1000, 'blue': .42},
                   'ridgeInk': {'strength': .38, 'thresh': .2, 'startM': 500}, 'clouds': {'count': 26, 'minM': 5500, 'maxM': 15000, 'spanM': 1200}}
     S['road'] = {'markings': 'fr', 'surface': 'worn', 'zones': [{'fromM': 0, 'toM': 900, 'surface': 'worn', 'tone': 1.3, 'warm': .2}, {'fromM': 900, 'toM': RAMP, 'surface': 'worn', 'patches': .6, 'tone': 1.38, 'warm': .25, 'pavedM': 6.2, 'centre': .5}, {'fromM': RAMP, 'toM': END, 'surface': 'alpine', 'tone': 1.45, 'warm': .22, 'pavedM': 6.4, 'centre': .4, 'gravel': .12}]}
     S['verge']['markers']['climbs'] = [{'name': 'Tre Cime', 'fromM': 900, 'toM': END}]
     S['verge'].update(poles=[{'fromM': RAMP, 'toM': END - 250, 'spacingM': 40}], debris=[{'fromM': RAMP, 'toM': END - 300, 'density': .6}])
-    S['mountainRoad'].update(guardwalls=[{'fromM': 1100, 'toM': 2200, 'dropM': 3.5, 'openAtBuildingsM': 14}, {'fromM': RAMP, 'toM': END - 120, 'dropM': 3.5, 'openAtBuildingsM': 14}], culverts={'fromM': 0, 'toM': END, 'minDepthM': 3.5, 'maxCount': 14},
+    S['mountainRoad'].update(guardwalls=[{'fromM': 1100, 'toM': 2200, 'dropM': 3.5, 'openAtBuildingsM': 14, 'stones': ITA_STONE}, {'fromM': RAMP, 'toM': END - 120, 'dropM': 3.5, 'openAtBuildingsM': 14, 'stones': ITA_STONE}], culverts={'fromM': 0, 'toM': END, 'minDepthM': 3.5, 'maxCount': 14},
                              snowbanks=[{'lat': 46.6080, 'lon': 12.2885, 'radiusM': 420, 'count': 34}, {'lat': 46.6145, 'lon': 12.2985, 'radiusM': 380, 'count': 40}])
+    S['suite'] = {**S['suite'], 'vergeCards': {'density': .12, 'outM': 14, 'tint': ['#8f9f5a', '#a3a866', '#869452', '#b3ad74'], 'flowers': .05}}
     S['hairpinWalls'] = {'minDropM': 1, 'parapetM': .6, 'color': '#bfae96'}
     V.update(cover=['shortgrass', 'grass', 'gentian', 'shortgrass', 'marguerite', 'shortgrass'], coverScale=[.45, .8], vergeDensity=.6)
     V['zones']['grasses'] = {k: [['shortgrass', .8], ['grass', 1]] for k in ('east', 'alpine', 'subalpine', 'valley')}
@@ -367,6 +371,7 @@ def trecime():
     S['boards'] = [info(60, 'Arrivo in quota', 'Tre Cime di Lavaredo', '7,5 km · m 2304'), *town(140, 'Misurina', 1150), info(1000, 'Tre Cime di Lavaredo', 'Rifugio Auronzo 6,6 km'), info(ANTORNO - 70, "Lago d'Antorno", 'm 1866 s.l.m.'), info(RAMP + 60, 'Strada panoramica', 'Pendenza max 18 %'),
                    {'atM': FIN + 8, 'kind': 'col', 'style': 'it', 'title': 'Rifugio Auronzo', 'alt': 2304, 'side': 'left'}]
     P = S['place']
+    P += [{'asset': 'it_cime', 'lat': 46.6187, 'lon': 12.3028, 'rot': 0, 'yAbs': 2380, 'pinned': True, 'overRoad': True}]
     P += [{'asset': 'it_rifugio', 'lat': 46.61225, 'lon': 12.29545, 'faceRoad': True, 'frontM': 9, 'clearM': 26}]
     for a, b, sd in ((60, 200, 'right'), (1250, 1750, 'right'), (2350, 2750, 'left'), (3000, 3500, 'right'), (3500, 3850, 'left')): P += along('it_staccionata', a, b, sd, 5.8, 6.0, R, .08, .3)
     P += [put('it_malga', 3300, 'left', 34, clearM=9), put('it_malga', 2950, 'right', 42, clearM=9), put('it_croce', 2480, 'right', 5.8, clearM=2), put('it_croce', RAMP + 40, 'left', 6, clearM=2), put('it_croce', FIN - 160, 'right', 7, clearM=2), put('it_fontana', 560, 'right', 6, clearM=2)]
@@ -375,7 +380,7 @@ def trecime():
     S['life'] = {'kit': 'wildlife', 'name': 'Dolomiti', 'ravens': 7, 'eagles': 2, 'moments': [{'kind': 'marmot', 'atM': 4700, 'count': 2, 'where': 'uphill', 'lateralM': [10, 20], 'spacingM': 7}, {'kind': 'marmot', 'atM': 5750, 'count': 2, 'where': 'uphill', 'lateralM': [9, 18], 'spacingM': 6}, {'kind': 'cow', 'atM': 3150, 'count': 3, 'where': 'valley', 'lateralM': [14, 28], 'spacingM': 12}],
                  'cows': [{'atM': 3400, 'radiusM': 260, 'count': 10, 'lateralM': 90}, {'atM': 2900, 'radiusM': 200, 'count': 6, 'lateralM': 90}], 'marmots': [{'atM': 5200, 'radiusM': 160, 'count': 4}, {'atM': 6900, 'radiusM': 140, 'count': 3}]}
     S['finishView'] = {**FINISH_VIEW, 'side': 'left', 'viewDeg': 100, 'pushM': 26, 'liftM': 10, 'pitchDeg': 4}
-    S['roadStub'] = {'lengthM': 60}
+    S['roadStub'] = {'lengthM': 24, 'markings': 'it'}
     S['preview'] = {'positionM': 6300, 'camera': 'chase'}
     return S
 

@@ -21,6 +21,7 @@ placed by the scenes ("kits", "place": tools/italy_scenes.py). Origin: the foot'
 
     python3 tools/blender/italia/italia.py        (a Python with the Blender module: pip install bpy)
 """
+import random
 import math, os, random, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'osnabrueck'))
 import kitlib as K
@@ -79,7 +80,6 @@ def gable(M, x0, x1, y0, y1, z, rise, over, col, wall=None, along='y'):
             ze = z - over * s
             P = [(xe, y0 - over, ze), (m, y0 - over, z + rise), (m, y1 + over, z + rise), (xe, y1 + over, ze)]
             if sx > 0: P = P[::-1]
-            P = P[::-1]
             M.face([(a, b, c + t) for a, b, c in P], col); M.face([p for p in reversed(P)], TILE_D if col == TILE else LARCH_D)
         if wall:
             M.face([(x1, y1, z), (x0, y1, z), (m, y1, z + rise)], wall); M.face([(x0, y0, z), (x1, y0, z), (m, y0, z + rise)], wall)
@@ -111,8 +111,8 @@ def arch(M, x, Y, z, w, h, col, lod, d=.06, frame=None):
     """A round-headed opening drawn on a wall facing +Y (glass or shade set proud by d), its surround behind it."""
     n = 2 if lod >= 2 else 6; r = w / 2
     ring = lambda rr, hh: [(x + rr, 0, z), *[(x + math.cos(t / n * math.pi) * rr, 0, hh + math.sin(t / n * math.pi) * rr) for t in range(n + 1)], (x - rr, 0, z)]
-    if frame and lod < 2: M.face([(a, Y + d * .5, c) for a, _, c in ring(r + .18, z + h - r)], frame)
-    M.face([(a, Y + d, c) for a, _, c in ring(r, z + h - r)], col)
+    if frame and lod < 2: M.face([(a, Y + d * .5, c) for a, _, c in ring(r + .18, z + h - r)][::-1], frame)
+    M.face([(a, Y + d, c) for a, _, c in ring(r, z + h - r)][::-1], col)
 
 
 def window(M, x, Y, z, w, h, lod, shut=None, frame=WHITE):
@@ -177,6 +177,36 @@ def mangia(lod):
     return M
 
 
+def cime(lod):
+    """The three towers over the refuge (and the needle between them): sheer pale rock on banded ledges, snow in the cracks. Heights
+    are metres above the sea less 2380; the middle tower stands at the origin, north is +Y."""
+    M = K.Mesh(f'cime-{lod}'); R = random.Random(2999)
+    pale, warm, grey, dark, snow = '#cfc2a8', '#c9ad80', '#b0a794', '#8f8776', '#eef2f3'
+    for cx, cy, rx, ry, H in ((0, 0, 150, 118, 619), (-330, -8, 138, 120, 593), (262, -78, 74, 66, 477), (168, -60, 34, 34, 412)):
+        n = 16 if rx > 100 else 11; ph = R.random() * 6
+        base = [(math.cos(k / n * math.tau + ph) * rx * R.uniform(.84, 1.14), math.sin(k / n * math.tau + ph) * ry * R.uniform(.84, 1.14)) for k in range(n)]
+        # (bands: a broad foot, then walls standing nearly straight with narrow ledges; the top breaks up into teeth)
+        lv = [(0, 1.5), (H * .16, 1.22), (H * .3, 1.08), (H * .315, 1.0), (H * .52, .93), (H * .535, .84), (H * .72, .78), (H * .735, .68), (H * .88, .6), (H * .89, .48), (H, .26)]
+        rings = []
+        for i, (z, s) in enumerate(lv):
+            j = 9 if i in (3, 5, 7, 9) else 5
+            top = i == len(lv) - 1
+            rings.append([(cx + x * s + R.uniform(-j, j), cy + y * s + R.uniform(-j, j), z + (R.uniform(-H * .07, H * .02) if top else R.uniform(-5, 5) if i else 0)) for x, y in base])
+        for i in range(len(lv) - 1):
+            ledge = i in (2, 4, 6, 8)
+            for k in range(n):
+                a, b, c, d = rings[i][k], rings[i][(k + 1) % n], rings[i + 1][(k + 1) % n], rings[i + 1][k]
+                north = (a[1] + b[1]) / 2 - cy > 0
+                col = (snow if R.random() < .5 else pale) if ledge else grey if i == 0 else R.choice((warm, warm, pale, grey) if not north else (warm, grey, dark, grey))
+                # two columns a face, split by a crack set back into the wall
+                if ledge or i == 0: M.quad(a, b, c, d, col); continue
+                m0 = [(a[t] + b[t]) / 2 for t in range(3)]; m1 = [(c[t] + d[t]) / 2 for t in range(3)]
+                for m in (m0, m1): m[0] += (cx - m[0]) * .07; m[1] += (cy - m[1]) * .07
+                M.quad(a, tuple(m0), tuple(m1), d, col); M.quad(tuple(m0), b, c, tuple(m1), R.choice((pale, warm, grey)) if R.random() > .12 else dark)
+        M.face(rings[-1], pale)
+    return M
+
+
 def porta(lod):
     M = K.Mesh(f'porta-{lod}'); W, H, D, r = 8.6, 12.5, 4.0, 4.3
     for s in (-1, 1): bx(M, s * r, s * 11, -D / 2, D / 2, -2, H, BRICK, skip=('b',))
@@ -185,11 +215,11 @@ def porta(lod):
     pt = [(math.cos(k / n * math.pi) * r, spr + math.sin(k / n * math.pi) * r * .78) for k in range(n + 1)]
     for (a, b), (c, d) in zip(pt, pt[1:]):
         for y, f in ((D / 2, 1), (-D / 2, -1)):
-            q = [(a, y, b), (a, y, H), (c, y, H), (c, y, d)]; M.face(q if f > 0 else q[::-1], BRICK)
-        M.quad((a, D / 2, b), (c, D / 2, d), (c, -D / 2, d), (a, -D / 2, b), BRICK_D)
+            q = [(a, y, b), (a, y, H), (c, y, H), (c, y, d)]; M.face(q[::-1] if f > 0 else q, BRICK)
+        M.quad((a, -D / 2, b), (c, -D / 2, d), (c, D / 2, d), (a, D / 2, b), BRICK_D)
         if lod < 2:
             for y, f in ((D / 2 + .06, 1), (-D / 2 - .06, -1)):
-                k2 = 1.1; q = [(a, y, b), (a * k2, y, spr + (b - spr) * k2), (c * k2, y, spr + (d - spr) * k2), (c, y, d)]; M.face(q if f > 0 else q[::-1], TRAV)
+                k2 = 1.1; q = [(a, y, b), (a * k2, y, spr + (b - spr) * k2), (c * k2, y, spr + (d - spr) * k2), (c, y, d)]; M.face(q[::-1] if f > 0 else q, TRAV)
     for s in (-1, 1): bx(M, s * r, s * (r + .05), -D / 2, D / 2, -2, spr, TRAV_D)
     bx(M, -r, r, -D / 2, D / 2, H - .01, H, BRICK_D); bx(M, -11.15, 11.15, -D / 2 - .15, D / 2 + .15, H - 1.1, H - .7, TRAV)
     merlons(M, -11, 11, -D / 2 + .3, D / 2 - .3, H, BRICK, 1.9, 1.4, .55)
@@ -210,9 +240,9 @@ def ghisallo(lod):
         c, r = (x0 + x1) / 2, (x1 - x0) / 2 - .12
         P = [(c + math.cos(k / n * math.pi) * r, 3.1 + math.sin(k / n * math.pi) * r * .85) for k in range(n + 1)]
         for (a, b), (d, e) in zip(P, P[1:]):
-            M.face([(a, y1, b), (a, y1, 4.6), (d, y1, 4.6), (d, y1, e)], '#e3d8bf'); M.face([(d, y1 - .4, e), (d, y1 - .4, 4.6), (a, y1 - .4, 4.6), (a, y1 - .4, b)], '#cfc3a8')
-            M.quad((a, y1, b), (d, y1, e), (d, y1 - .4, e), (a, y1 - .4, b), '#cfc3a8')
-    M.quad((-4.5, y1 + .35, 4.55), (4.5, y1 + .35, 4.55), (4.5, y0, 5.7), (-4.5, y0, 5.7), '#8d7a69'); M.quad((-4.5, y0, 5.6), (4.5, y0, 5.6), (4.5, y1 + .35, 4.45), (-4.5, y1 + .35, 4.45), LARCH_D)
+            M.face([(d, y1, e), (d, y1, 4.6), (a, y1, 4.6), (a, y1, b)], '#e3d8bf'); M.face([(a, y1 - .4, b), (a, y1 - .4, 4.6), (d, y1 - .4, 4.6), (d, y1 - .4, e)], '#cfc3a8')
+            M.quad((a, y1 - .4, b), (d, y1 - .4, e), (d, y1, e), (a, y1, b), '#cfc3a8')
+    M.quad((-4.5, y0, 5.7), (4.5, y0, 5.7), (4.5, y1 + .35, 4.55), (-4.5, y1 + .35, 4.55), '#8d7a69'); M.quad((-4.5, y1 + .35, 4.45), (4.5, y1 + .35, 4.45), (4.5, y0, 5.6), (-4.5, y0, 5.6), LARCH_D)
     arch(M, 0, D / 2, .15, 1.6, 3.0, LARCH_D, lod, .05, STONE)
     for s in (-1, 1): bx(M, s * 2.7 - .5, s * 2.7 + .5, D / 2, D / 2 + .05, 1.4, 2.8, GLASS)
     if lod < 2:
@@ -275,8 +305,8 @@ def chiesa(lod):
     base, cream, pink = STONE, '#f2e2bf', '#e6ab86'
     bx(M, -W / 2 - .3, W / 2 + .3, -D / 2 - .3, D / 2 + .4, -3, .4, base); bx(M, -W / 2, W / 2, -D / 2, D / 2, .4, H, pink, skip=('b',)); gable(M, -W / 2, W / 2, -D / 2, D / 2 - .4, H, 3.4, .4, TILE, pink)
     Y = D / 2
-    M.face([(W / 2, Y + .02, H), (W / 2 * .55, Y + .02, H + 3.4), (0, Y + .02, H + 5), (-W / 2 * .55, Y + .02, H + 3.4), (-W / 2, Y + .02, H)], cream)
-    M.face([(-W / 2, Y - .4, H), (-W / 2 * .55, Y - .4, H + 3.4), (0, Y - .4, H + 5), (W / 2 * .55, Y - .4, H + 3.4), (W / 2, Y - .4, H)], cream)
+    M.face([(W / 2, Y + .02, H), (W / 2 * .55, Y + .02, H + 3.4), (0, Y + .02, H + 5), (-W / 2 * .55, Y + .02, H + 3.4), (-W / 2, Y + .02, H)][::-1], cream)
+    M.face([(-W / 2, Y - .4, H), (-W / 2 * .55, Y - .4, H + 3.4), (0, Y - .4, H + 5), (W / 2 * .55, Y - .4, H + 3.4), (W / 2, Y - .4, H)][::-1], cream)
     for x in (-6.5, -3.3, 3.3, 6.5): bx(M, x - .45, x + .45, Y, Y + .3, .4, H, cream)
     for z in (7.1, H - .2): bx(M, -W / 2 - .2, W / 2 + .2, Y, Y + .5, z, z + .55, cream)
     arch(M, 0, Y, .4, 2.5, 4.9, LARCH_D, lod, .08, cream); arch(M, 0, Y, 8.1, 1.9, 3.1, GLASS, lod, .08, cream)
@@ -430,8 +460,8 @@ def utilitaria(lod):
     for x in (-.68, .68):
         for y in (-.95, 1.0): wheel(M, x, y, .28, .2, DARK, 10, .08)
     P = [(-1.5, .3), (-1.55, .75), (-1.2, .95), (-.95, 1.36), (.15, 1.42), (.62, .98), (1.4, .82), (1.52, .55), (1.5, .3)]
-    for s in (-1, 1): q = [(s * .72, y, z) for y, z in P]; M.face(q if s < 0 else q[::-1], c)
-    for k, (a, b) in enumerate(zip(P, P[1:])): M.quad((-.72, a[0], a[1]), (-.72, b[0], b[1]), (.72, b[0], b[1]), (.72, a[0], a[1]), GLASS if k in (2, 4) else c)
+    for s in (-1, 1): (lambda L, U: [M.face(q if s < 0 else q[::-1], k) for q, k in ((L, c), (U, c))])([(s * .72, y, z) for y, z in ((-1.5, .3), (-1.55, .75), (-1.2, .95), (.62, .98), (1.4, .82), (1.52, .55), (1.5, .3))], [(s * .72, y, z) for y, z in ((-1.2, .95), (-.95, 1.36), (.15, 1.42), (.62, .98))])
+    for k, (a, b) in enumerate(zip(P, P[1:])): M.quad((.72, a[0], a[1]), (.72, b[0], b[1]), (-.72, b[0], b[1]), (-.72, a[0], a[1]), GLASS if k in (2, 4) else c)
     for s in (-1, 1):
         q = [(s * .735, y, z) for y, z in ((-1.0, .98), (-.82, 1.3), (.1, 1.34), (.46, .98))]; M.face(q if s < 0 else q[::-1], GLASS); cyl(M, s * .5, 1.47, .6, .72, .08, WHITE, 8)
     return M
@@ -495,7 +525,7 @@ def gozzo(lod):
     for k in range(n):
         (w0, y0, z0), (w1, y1, z1) = sec(k / n), sec((k + 1) / n)
         for s in (-1, 1):
-            q = [(0, y0, .05), (0, y1, .05), (s * w1, y1, z1), (s * w0, y0, z0)]; M.face(q if s < 0 else q[::-1], hull); M.face(q[::-1] if s < 0 else q, '#e6d7b4')
+            q = [(0, y0, .05), (0, y1, .05), (s * w1, y1, z1), (s * w0, y0, z0)]; M.face(q[::-1] if s < 0 else q, hull); M.face(q if s < 0 else q[::-1], '#e6d7b4')
             bar(M, (s * w0, y0, z0), (s * w1, y1, z1), .045, rim, 4)
     for y in (-.9, .6): bx(M, -.6, .6, y - .13, y + .13, .52, .57, LARCH)
     return M
@@ -521,7 +551,7 @@ def cabine(lod):
 
 
 def main():
-    fns = [mangia, porta, ghisallo, ciclista, rifugio, chiesa, villa, serra, vigna, muretto, staccionata, edicola, croce, malga, fontana,
+    fns = [cime, mangia, porta, ghisallo, ciclista, rifugio, chiesa, villa, serra, vigna, muretto, staccionata, edicola, croce, malga, fontana,
            vespa, ape, utilitaria, tavolini, vaso, panchina, lampione, gozzo, ombrelloni, cabine]
     assets = {f'it_{f.__name__}': tuple([f(l).obj()] for l in range(3)) for f in fns}
     K.export_lods('models/italia/kit.json', assets, scale=50, note='The Italy slice: Siena, the Ghisallo, the Dolomite refuge, the Riviera and the country between — tools/blender/italia/italia.py')

@@ -147,6 +147,7 @@ export class Andenes {
           // (not on the main road itself)
           const ra = index.nearest(A.x, A.z, ROAD_HALF + 2.2); if (ra) { run += len / steps; continue; }
           const ya = L.heightAt(A.x, A.z) + .06, yb = L.heightAt(B.x, B.z) + .06;
+          if (o.maxGrade && st.kind !== 'steps' && Math.abs(yb - ya) > o.maxGrade * len / steps) { run += len / steps; continue; }   // ([italy] not straight up a road cut's bank)
           const v = (p, dx, dz, y) => ({ x: p.x + dx, y, z: p.z + dz });
           if (st.kind === 'steps') {
             // a flight: the tread level, then the riser up to the next one

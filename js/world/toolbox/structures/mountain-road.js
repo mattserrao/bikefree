@@ -155,7 +155,7 @@ export class MountainRoad {
     if (!walls.length) return;
     const material = wbeam ? new THREE.MeshStandardMaterial({ color: c.color || '#9aa1a6', roughness: .42, metalness: .6, side: THREE.DoubleSide })
       : concrete ? new THREE.MeshStandardMaterial({ color: c.color || '#b3afa6', roughness: .95 })
-      : makeMasonryMaterial({ stones: c.stones || STONEWORK, mortar: c.mortar || '#6f6a62', courseM: .27 });
+      : makeMasonryMaterial({ stones: c.stones || c.stones || STONEWORK, mortar: c.mortar || '#6f6a62', courseM: .27 });
     // one mesh per ~1.5 km of road, so the walls out of view are culled (a call or two per visible stretch)
     const build = (geometry, list, tint, name) => {
       const chunks = new Map(), col = new THREE.Color(), p3 = V(0, 0, 0);
