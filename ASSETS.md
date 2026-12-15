@@ -549,8 +549,8 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | textures/ktx2/os-trim-nra.ktx2 | 2199 | js/world/toolbox/materials/trim-sheet.js, js/world/toolbox/scene-schema.js |
 | textures/ktx2/rock-albedo.ktx2 | 201 | alpedhuez, bigsur, cipressapoggio, demo, ghisallo, goingtothesun |
 | textures/ktx2/rock-nra.ktx2 | 169 | alpedhuez, bigsur, cipressapoggio, demo, ghisallo, goingtothesun |
-| textures/ktx2/turf-albedo.ktx2 | 321 | js/world/graph-city.js, js/world/graph-world.js, js/world/stylized-terrain.js, js/world/toolbox/atmosphere/post.js, js/world/toolbox/landscape/grass-cards.js, js/world/toolbox/landscape/ground-cover.js |
-| textures/ktx2/turf-nra.ktx2 | 316 | js/world/graph-city.js, js/world/graph-world.js, js/world/stylized-terrain.js, js/world/toolbox/atmosphere/post.js, js/world/toolbox/landscape/grass-cards.js, js/world/toolbox/landscape/ground-cover.js |
+| textures/ktx2/turf-albedo.ktx2 | 321 | ghisallo, js/world/graph-city.js, js/world/graph-world.js, js/world/stylized-terrain.js, js/world/toolbox/atmosphere/post.js, js/world/toolbox/landscape/grass-cards.js |
+| textures/ktx2/turf-nra.ktx2 | 316 | ghisallo, js/world/graph-city.js, js/world/graph-world.js, js/world/stylized-terrain.js, js/world/toolbox/atmosphere/post.js, js/world/toolbox/landscape/grass-cards.js |
 | textures/nyc-decals.png | 97 | js/world/toolbox/effects/park-road-detail.js |
 | textures/surface-detail.png | 792 | js/world/endless-world.js, js/world/graph-city.js, js/world/graph-world.js, js/world/toolbox/materials/graph-ground.js, js/world/toolbox/materials/graph-road.js, js/world/toolbox/materials/surface-detail.js |
 | models/logos/schoeller.png | 43 | js/kit/catalog.js, longvalley, osnabrueck |

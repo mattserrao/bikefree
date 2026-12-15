@@ -203,7 +203,7 @@ def cipressapoggio():
     P += [put('it_edicola', m, sd, 6, clearM=2) for m, sd in ((2050, 'right'), (7100, 'right'), (19000, 'left'))]
     S['life'] = {'kit': 'coast', 'name': 'Riviera dei Fiori', 'movers': [
         {'kind': 'boats', 'kit': 'mv_sailboat', 'label': 'sails off Santo Stefano', 'center': {'atM': 10500, 'side': -1, 'lateralM': 900}, 'count': 5, 'r': [200, 600], 'when': 'day'}]}
-    S['finishView'] = {**FINISH_VIEW, 'side': 'left', 'viewDeg': 70, 'pushM': 8, 'liftM': 3, 'pitchDeg': -4, 'arcUpM': 5}
+    S['finishView'] = {**FINISH_VIEW, 'bearingDeg': 165, 'side': 'left', 'pushM': 8, 'liftM': 30, 'pitchDeg': -9, 'arcUpM': 8}   # (up over the roofs of Via Roma: the sea)
     S['roadStub'] = {'lengthM': 80, 'markings': 'it'}
     S['places']['trimM'] = 5.2
     S['preview'] = {'positionM': 21000, 'camera': 'chase'}
@@ -222,7 +222,7 @@ def siena():
     S['timeOfDay'] = 'midday'; S['lighting'] = {'baked': 'midday', 'sun': {'elev': 25, 'az': 232}, 'windowM': 6000}
     S['effects'] = {'canopyShade': {}, 'grade': {'saturation': 0.9, 'contrast': 0.07, 'warm': 0.85, 'lift': 0.025, 'sun': 1.16, 'sky': 0.9}}
     S['biome'] = 'forest'
-    S['palette'] = {'grass': '#a09a5c', 'meadow': '#bcab74', 'rock': '#b9a988', 'cliff': '#b8a785', 'snow': '#f1f4f5', 'water': '#5f8f8f', 'shallowWater': '#8fb0a0', 'forest': '#54663c', 'canopy': '#465733', 'sand': '#cdb993',
+    S['palette'] = {'turfNeutral': 1, 'grass': '#8f9452', 'meadow': '#b3a768', 'rock': '#b9a988', 'cliff': '#b8a785', 'snow': '#f1f4f5', 'water': '#5f8f8f', 'shallowWater': '#8fb0a0', 'forest': '#54663c', 'canopy': '#465733', 'sand': '#cdb993',
                     'farTint': '#a5a79c', 'farTintAmount': 0.34, 'ice': '#dfe9ef', 'scree': '#c9b996', 'cutRock': '#bca884', 'burn': '#a6a196', 'fireweed': '#b97cc0', 'shrub': '#5d6d3c', 'hay': '#bfae74', 'farmland': '#a8915f', 'village': '#a8957a', 'villageAmount': 0.7}
     S['snowLineM'] = 9000; S['treelineM'] = 4000; S['packs'] = ['italia']
     S['vegetation'] = med_vegetation(
@@ -265,7 +265,7 @@ def siena():
     P += [put('it_tavolini', END - 22, 'left', 14, clearM=4), put('it_tavolini', END - 36, 'left', 15, clearM=4)]
     S['routeTrees'] = []
     S['life'] = {'kit': 'wildlife', 'name': 'Crete Senesi', 'ravens': 4, 'eagles': 1, 'moments': [], 'sheep': [{'atM': 2700, 'radiusM': 300, 'count': 20, 'lateralM': 140}, {'atM': 5700, 'radiusM': 260, 'count': 16, 'lateralM': 130}, {'atM': 9000, 'radiusM': 260, 'count': 14, 'lateralM': 150}]}
-    S['finishView'] = {**FINISH_VIEW, 'coastM': 42, 'brakeMps2': 3.4, 'side': 'left', 'viewDeg': 20, 'pushM': 4, 'liftM': 3, 'pitchDeg': 10, 'arcM': 8, 'arcUpM': 3}
+    S['finishView'] = {**FINISH_VIEW, 'coastM': 42, 'brakeMps2': 3.4, 'bearingDeg': 140, 'side': 'left', 'pushM': -50, 'liftM': 4, 'pitchDeg': 24, 'arcM': 8, 'arcUpM': 3}   # (back across the Campo: the palace and its tower)
     S['places']['trimM'] = 5.0
     S['preview'] = {'positionM': 10900, 'camera': 'chase'}
     return S
@@ -282,7 +282,7 @@ def ghisallo():
     S['season'] = 'fall'
     S['timeOfDay'] = 'midday'; S['lighting'] = {'baked': 'midday', 'sun': {'elev': 30, 'az': 214}, 'windowM': 6000}
     S['effects'] = {'canopyShade': {}, 'grade': {'saturation': 1.12, 'contrast': 0.08, 'warm': 0.5, 'lift': 0.015, 'sun': 1.12, 'sky': 0.92}}
-    S['palette'] = {**S['palette'], 'grass': '#748347', 'meadow': '#92945a', 'rock': '#a49d90', 'cliff': '#9d9483', 'water': '#2f6a7c', 'shallowWater': '#6f9d9a', 'forest': '#8a6a38', 'canopy': '#7d6534', 'farTint': '#93a0a6', 'shrub': '#6d6a35', 'village': '#a09584'}
+    S['palette'] = {**S['palette'], 'turfNeutral': .6, 'grass': '#748347', 'meadow': '#92945a', 'rock': '#a49d90', 'cliff': '#9d9483', 'water': '#2f6a7c', 'shallowWater': '#6f9d9a', 'forest': '#8a6a38', 'canopy': '#7d6534', 'farTint': '#93a0a6', 'shrub': '#6d6a35', 'village': '#a09584'}
     S['snowLineM'] = 2600; S['treelineM'] = 1900; S['packs'] = ['alps', 'italia']
     V = S['vegetation']
     V.update(canopyM=19, edge={'mownM': 5, 'shrubM': 7.5}, cover=['pratino', 'shortgrass', 'haygrass', 'shortgrass', 'margherita', 'erbasecca'], coverBoost=1.8, sliceScatter=True,
@@ -327,7 +327,7 @@ def ghisallo():
     P += [put('it_panchina', FIN - 40 - k * 7, 'left', 5.6, rot=180) for k in range(3)]
     S['life'] = {'kit': 'wildlife', 'name': 'Triangolo Lariano', 'ravens': 5, 'eagles': 1, 'moments': [{'kind': 'cow', 'atM': 10250, 'count': 3, 'where': 'valley', 'lateralM': [14, 28], 'spacingM': 12}], 'cows': [{'atM': 12000, 'radiusM': 220, 'count': 6, 'lateralM': 90}],
                  'movers': [{'kind': 'boats', 'kit': 'mv_sailboat', 'label': 'sails on the Lario', 'center': {'atM': 2200, 'side': -1, 'lateralM': 600}, 'count': 4, 'r': [150, 420], 'when': 'day'}]}
-    S['finishView'] = {**FINISH_VIEW, 'side': 'left', 'viewDeg': 100, 'pushM': 30, 'liftM': 14, 'pitchDeg': -8, 'clear': {'fromDeg': 75, 'toDeg': 130, 'rM': 260, 'dipDeg': 4, 'pastureM': 400, 'keep': .15, 'buildM': 60, 'nearDeg': [60, 150]}}
+    S['finishView'] = {**FINISH_VIEW, 'bearingDeg': 28, 'side': 'left', 'pushM': 22, 'liftM': 12, 'pitchDeg': -5}   # (north over the lake's arm to the Grigne)
     S['sites'] = [{'name': 'Piazzale del Ghisallo', 'lat': 45.92392, 'lon': 9.26738, 'widthM': 84, 'lengthM': 130, 'angle': 0, 'levelM': 750.35}]
     S['roadStub'] = {'lengthM': 80, 'markings': 'it', 'path': [[45.924172, 9.267553], [45.924109, 9.267515], [45.923939, 9.267372], [45.923759, 9.267217]]}
     S['places']['trimM'] = 5.2
@@ -347,7 +347,7 @@ def trecime():
                              lakeLevels=[{'lat': 46.5816, 'lon': 12.2535, 'level': 1741, 'belowM': 4, 'aboveM': 1.2}, {'lat': 46.5947, 'lon': 12.2651, 'level': 1866.5, 'belowM': 3, 'aboveM': .9}])
     S['sound'] = {'note': 'cowbells below the bends, ravens, wind on the rock, the race-day crowd at the refuge', 'base': {'woods': 0.3, 'open': 0.35}, 'rules': {'cowbells': True}}
     S['lighting'] = {'baked': 'midday', 'sun': {'elev': 52, 'az': 205}, 'windowM': 6000}
-    S['palette'] = {**S['palette'], 'alpineScree': .9, 'grass': '#969570', 'meadow': '#b0a986', 'rock': '#c0b09a', 'cliff': '#cbb79c', 'scree': '#d3c6b0', 'cutRock': '#c4b39a', 'water': '#2f8a8e', 'shallowWater': '#7fc0ae', 'farTint': '#93a3b4'}
+    S['palette'] = {**S['palette'], 'alpineScree': .9, 'turfNeutral': .9, 'grass': '#7f9358', 'meadow': '#a09f70', 'rock': '#c0b09a', 'cliff': '#cbb79c', 'scree': '#d3c6b0', 'cutRock': '#c4b39a', 'water': '#2f8a8e', 'shallowWater': '#7fc0ae', 'farTint': '#93a3b4'}
     S['snowLineM'] = 2520; S['treelineM'] = 2060
     V = S['vegetation']
     V.update(canopyM=21, coverBoost=2.0, sliceScatter=True, windows={'everyM': 600, 'lengthM': 180, 'reachM': 300, 'downhill': True, 'downhillM': 160, 'keep': .1, 'atLengthM': 200, 'at': [400, 2300]})
@@ -371,7 +371,7 @@ def trecime():
     S['boards'] = [info(60, 'Arrivo in quota', 'Tre Cime di Lavaredo', '7,5 km · m 2304'), *town(140, 'Misurina', 1150), info(1000, 'Tre Cime di Lavaredo', 'Rifugio Auronzo 6,6 km'), info(ANTORNO - 70, "Lago d'Antorno", 'm 1866 s.l.m.'), info(RAMP + 60, 'Strada panoramica', 'Pendenza max 18 %'),
                    {'atM': FIN + 8, 'kind': 'col', 'style': 'it', 'title': 'Rifugio Auronzo', 'alt': 2304, 'side': 'left'}]
     P = S['place']
-    P += [{'asset': 'it_cime', 'lat': 46.6187, 'lon': 12.3028, 'rot': 0, 'yAbs': 2380, 'pinned': True, 'overRoad': True}]
+    P += [{'asset': 'it_cime', 'lat': 46.6179, 'lon': 12.3016, 'rot': 0, 'scale': 1.15, 'yAbs': 2370, 'pinned': True, 'overRoad': True}]
     P += [{'asset': 'it_rifugio', 'lat': 46.61225, 'lon': 12.29545, 'faceRoad': True, 'frontM': 9, 'clearM': 26}]
     for a, b, sd in ((60, 200, 'right'), (1250, 1750, 'right'), (2350, 2750, 'left'), (3000, 3500, 'right'), (3500, 3850, 'left')): P += along('it_staccionata', a, b, sd, 5.8, 6.0, R, .08, .3)
     P += [put('it_malga', 3300, 'left', 34, clearM=9), put('it_malga', 2950, 'right', 42, clearM=9), put('it_croce', 2480, 'right', 5.8, clearM=2), put('it_croce', RAMP + 40, 'left', 6, clearM=2), put('it_croce', FIN - 160, 'right', 7, clearM=2), put('it_fontana', 560, 'right', 6, clearM=2)]
@@ -379,7 +379,7 @@ def trecime():
     P += [put('it_utilitaria', m, sd, 5.9, facing='along', clearM=2) for m, sd in ((690, 'left'), (700, 'left'), (2215, 'right'), (2224, 'right'))]
     S['life'] = {'kit': 'wildlife', 'name': 'Dolomiti', 'ravens': 7, 'eagles': 2, 'moments': [{'kind': 'marmot', 'atM': 4700, 'count': 2, 'where': 'uphill', 'lateralM': [10, 20], 'spacingM': 7}, {'kind': 'marmot', 'atM': 5750, 'count': 2, 'where': 'uphill', 'lateralM': [9, 18], 'spacingM': 6}, {'kind': 'cow', 'atM': 3150, 'count': 3, 'where': 'valley', 'lateralM': [14, 28], 'spacingM': 12}],
                  'cows': [{'atM': 3400, 'radiusM': 260, 'count': 10, 'lateralM': 90}, {'atM': 2900, 'radiusM': 200, 'count': 6, 'lateralM': 90}], 'marmots': [{'atM': 5200, 'radiusM': 160, 'count': 4}, {'atM': 6900, 'radiusM': 140, 'count': 3}]}
-    S['finishView'] = {**FINISH_VIEW, 'side': 'left', 'viewDeg': 100, 'pushM': 26, 'liftM': 10, 'pitchDeg': 4}
+    S['finishView'] = {**FINISH_VIEW, 'bearingDeg': 36, 'side': 'right', 'pushM': -20, 'liftM': 8, 'pitchDeg': 20}   # (up at the three towers)
     S['roadStub'] = {'lengthM': 24, 'markings': 'it'}
     S['preview'] = {'positionM': 6300, 'camera': 'chase'}
     return S

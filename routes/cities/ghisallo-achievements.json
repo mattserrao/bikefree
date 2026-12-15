@@ -11,6 +11,15 @@
     "lon": 9.260312,
     "r": 60
    }
+  ],
+  "finish": [
+   {
+    "id": "finish",
+    "name": "Arrivo, Madonna del Ghisallo",
+    "lat": 45.924875,
+    "lon": 9.267853,
+    "r": 40
+   }
   ]
  },
  "achievements": [
@@ -49,6 +58,18 @@
      "ghisallo-climb-madonna-del-ghisallo"
     ],
     "maxS": 1800
+   }
+  },
+  {
+   "id": "ghisallo-stage",
+   "name": "Arrivo!",
+   "description": "Ride the Classica delle Foglie to the line by the chapel",
+   "icon": "distance",
+   "criteria": {
+    "type": "visit",
+    "sets": [
+     "finish"
+    ]
    }
   },
   {

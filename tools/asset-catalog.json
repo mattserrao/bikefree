@@ -7644,6 +7644,7 @@
    "file": "textures/ktx2/turf-albedo.ktx2",
    "kb": 321,
    "users": [
+    "ghisallo",
     "js/world/graph-city.js",
     "js/world/graph-world.js",
     "js/world/stylized-terrain.js",
@@ -7655,15 +7656,19 @@
     "js/world/toolbox/materials/pbr-sets.js",
     "js/world/toolbox/materials/surface-detail.js",
     "js/world/toolbox/materials/surfaces.js",
+    "js/world/toolbox/scene-schema.js",
     "js/world/toolbox/structures/mountain-road.js",
     "js/world/world.js",
-    "longvalley"
+    "longvalley",
+    "siena",
+    "trecime"
    ]
   },
   {
    "file": "textures/ktx2/turf-nra.ktx2",
    "kb": 316,
    "users": [
+    "ghisallo",
     "js/world/graph-city.js",
     "js/world/graph-world.js",
     "js/world/stylized-terrain.js",
@@ -7675,9 +7680,12 @@
     "js/world/toolbox/materials/pbr-sets.js",
     "js/world/toolbox/materials/surface-detail.js",
     "js/world/toolbox/materials/surfaces.js",
+    "js/world/toolbox/scene-schema.js",
     "js/world/toolbox/structures/mountain-road.js",
     "js/world/world.js",
-    "longvalley"
+    "longvalley",
+    "siena",
+    "trecime"
    ]
   },
   {
