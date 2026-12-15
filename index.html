@@ -204,6 +204,15 @@
         <button id="startBtn" class="primary start">Start riding</button>
         <div class="start-note" id="startNote"></div>
         <!-- [workouts on routes, 14 Dec] ride a workout on this route: the trainer holds its watts, the route is the scenery -->
+        <!-- [1.6.0] Team Practice: you + 3 bots in a paceline, the team's averaged watts set the speed (js/app/practice-ui.js) -->
+        <div class="pv-tp" id="pvTeam" hidden>
+          <label class="tp-sw"><input type="checkbox" id="tpOn"> Team practice</label>
+          <div class="tp-more" id="tpMore" hidden>
+            <select class="rb-sel" id="tpPct" aria-label="Team target"></select>
+            <label class="tp-sw"><input type="checkbox" id="tpVs"> vs another team</label>
+          </div>
+          <small class="tp-sub" id="tpSub"></small>
+        </div>
         <div class="pv-wk" id="pvWk">
           <button type="button" class="link" id="wkOpen">Ride a workout</button>
           <div class="wk-chosen" id="wkChosen" hidden></div>

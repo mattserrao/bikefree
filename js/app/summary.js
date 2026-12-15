@@ -11,7 +11,8 @@ import { rideFinished } from './bug-finder.js';
 import { segmentSummaryHtml, segmentsRideEnded, settleUnfinishedRides } from './segments-ui.js';
 import { xpSummaryHtml, currentAward } from './xp-ui.js';   // [features, 12 Dec] the ride's XP
 import { showKitUnlocks } from './kit-ui.js';   // [rider kit, 13 Dec] kit this ride earns
-import { raceSummaryHtml } from './race-ui.js';   // [features, 12 Dec] the race's placings
+import { raceSummaryHtml } from './race-ui.js';
+import { practiceSummaryHtml } from './practice-ui.js';   // [1.6.0]   // [features, 12 Dec] the race's placings
 import { MAP_PICTURES, ridePositions, rideOnPicture, drawRideLine } from '../ride-map.js';
 
 // ---------- Ride summary / finishing ----------
@@ -80,7 +81,7 @@ function openSummary(title) {
   $('sumSegs').innerHTML = segmentSummaryHtml();   // (the ride's timed segments: js/app/segments-ui.js)
   $('sumSegs').hidden = !$('sumSegs').innerHTML;
   // [features, 12 Dec] the race's placings (its XP is in the ride's) and the ride's XP: provisional until it's saved
-  $('sumRace').innerHTML = raceSummaryHtml();
+  $('sumRace').innerHTML = raceSummaryHtml() || practiceSummaryHtml();
   $('sumRace').hidden = !$('sumRace').innerHTML;
   $('sumXp').innerHTML = xpSummaryHtml(snap.summary.distanceM);
   showKitUnlocks(currentAward(snap.summary.distanceM));

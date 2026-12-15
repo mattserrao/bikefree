@@ -149,6 +149,7 @@ export class Session extends EventTarget {
     this.running = false;
     this.autoPaused = false;
     this.held = false; this._resumeAfterHold = false;   // [phase 8]
+    this.teamPowerW = null; this.teamParams = null;   // [1.6.0] Team Practice: the team's averaged watts set the speed (js/app/practice-ui.js)
     this.draft = 0;              // [features, 12 Dec] the CdA cut from riding in a race bot's slipstream (js/race/draft.js: 0–0.42)
     this.power = 0;
     this.cadence = 0;
@@ -518,7 +519,9 @@ export class Session extends EventTarget {
     const grade = this.gradePct;
     // An assisted conveyor (an escalator) carries you at its own pace (no road physics on it), and you slow gently onto it.
     const carry = this.carry;
-    if (!carry) this.speedMps = stepSpeed(this.speedMps, this.power, grade, dt, p);
+    // ([1.6.0] Team Practice: the team's speed — everyone's watts averaged (js/race/team-practice.js), on a paceline's
+    //  average drag; your own draft still lightens the trainer through riderParams)
+    if (!carry) this.speedMps = this.teamPowerW != null ? stepSpeed(this.speedMps, this.teamPowerW, grade, dt, this.teamParams || this.physicsParams()) : stepSpeed(this.speedMps, this.power, grade, dt, p);
     // Demo mode holds a constant speed so every feature can be tried without a bike.
     if (this.demoSpeedMps != null) this.speedMps = this.running ? this.demoSpeedMps : 0;
     // (no corner speed cap: you carry your speed through a network's turns, U-turns included — PLAN 7.4)

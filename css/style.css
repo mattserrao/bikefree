@@ -1204,6 +1204,18 @@ canvas.pm-trace { width: 100%; aspect-ratio: 1.22; display: block; border-radius
 .tour-h { margin: 14px 0 6px; font-size: 14px; } .tour-j { font-size: 13px; color: var(--muted); }
 /* [workouts on routes, 14 Dec] the route preview's "Ride a workout": the chosen workout, its chart, the list */
 .pv-wk { display: grid; gap: 8px; margin: 2px 0 6px; }
+/* [1.6.0] Team Practice: one switch; its target and vs-team under it once on */
+.pv-tp { display: grid; justify-items: center; gap: 6px; margin: 2px 0; }
+.pv-tp[hidden], .tp-more[hidden] { display: none; }
+.tp-sw { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; cursor: pointer; }
+.tp-more { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: center; }
+.tp-sub { color: var(--muted); font-size: 12px; text-align: center; }
+.tp-sub:empty { display: none; }
+#hRace.tp .tp-line { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 2px 6px; font-size: 12px; }
+#hRace.tp .tp-line li { display: block; white-space: nowrap; }
+#hRace.tp .tp-line li + li::before { content: '›'; margin-right: 6px; opacity: .5; }
+#hRace.tp .tp-line li.front { text-decoration: underline; text-underline-offset: 3px; }
+#hRace.tp .tp-line li.me { color: var(--accent); font-weight: 700; }
 .pv-wk > #wkOpen { justify-self: center; }
 .wk-chosen { border: 1px solid var(--accent-line); background: var(--accent-soft); border-radius: 12px; padding: 10px 12px; display: grid; gap: 4px; }
 .wk-line { display: flex; gap: 8px; align-items: baseline; }

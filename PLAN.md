@@ -3438,3 +3438,23 @@ The owner's picks from the brainstorm (claude/velodrome2-plan-2026-12-14.md):
   views, distance, races and tours, habits and training, places), a place (General or a map), levels, kit unlocks.
 - Tests: `test/dom-leaderboard.test.mjs` (the button and the dialog), `test/dom-home-cards.test.mjs` (the cards, the
   turning feed, the filter), `test/ach-feed.test.mjs`.
+
+## v1.6.0 — Team Practice on a route (branch `signin-test`, 15 Dec)
+
+Owner: "Add a mode which can be added to routes: Team Practice; speed is average of the team's watt output. Allow taking
+turns leading so others can draft, user can dictate the strategy and when to call for changes to lead. Can also race
+against one other practice team … reuse a lot of the existing wiring and not introduce excessive clutter."
+Answers: everyone's watts averaged (yours included); you + 3 bots; you call swaps and a tired leader asks; easier in the
+line as in races, full on the front; bots ride a target you set (% of FTP); calls Swap, Harder, Easier; the rival team on
+the same road beside you, first across the line wins; a switch in the route options.
+
+- [x] `js/race/team-practice.js` (pure): the paceline (a teammate leads, you on its wheel), the bots' watts (front × 1.08,
+      line × 0.97 of the target, fading past a 45–80 s pull), the ask, Swap (front to the back, swinging out), Harder /
+      Easier (± 5 % FTP, 50–130 %), your draft from the race's `draftCut`, a rival team with its own rotation.
+- [x] Session: `teamPowerW` (the team's average) sets the speed on a paceline's drag (−20 % CdA); `draft` still lightens
+      the trainer only when you're in the line.
+- [x] `js/app/practice-ui.js`: the switch (target, vs another team) beside "Ride a workout" (which hides while it's on);
+      started with the ride like a race (never with a race or workout); the race's calls reused — keys 1 Swap, 2 Harder,
+      3 Easier; handlebars B / Z Swap, ▲ Harder, ▼ Easier; the riders through `world.setRaceSource`, the minimap's dots,
+      the race HUD panel (your place in line, team and target watts, the ask, the rival's gap), a summary line.
+- [x] Tests: `test/team-practice.test.mjs`, `test/dom-team-practice.test.mjs`.
