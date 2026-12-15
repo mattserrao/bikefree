@@ -34,6 +34,7 @@ import { groundDrape, DRAPE_MAX_DROP, DRAPE_MAX_PATCH } from './toolbox/landscap
 import { makeRouteIndex } from './geo.js';
 import { vistaConfig, makeSoftCloudAtlas } from './toolbox/atmosphere/vista.js';
 import { Verge } from './toolbox/roadside/verge.js';
+import { Paving } from './toolbox/roadside/paving.js';
 import { buildGuardrail } from './toolbox/roadside/guardrail.js';
 import { Visitors } from './toolbox/life/visitors.js';
 import { planFootprints, Footprints } from './toolbox/structures/footprints.js';
@@ -171,6 +172,15 @@ export class StylizedTerrain {
       this.footprintPlan.buildings = this.footprintPlan.buildings.filter((b) => !cut.some((q) => Math.hypot(b.x - q.x, b.z - q.z) < q.clearM + b.r * .5));
       for (const q of this._routePlace) this.footprintPlan.clearings.push({ x: q.x, z: q.z, r: q.clearM || 4 });
     }
+    // [italy, 15 Dec] places.trimM (an old town's lanes): the crowd stands anywhere outside the walls themselves — the trees' clearings
+    // are circles round each house, and a palace's circle covers the square in front of it
+    if (this.footprintPlan && this.config.places.trimM) {
+      const G = 24, grid = new Map(), walls = this.footprintPlan.buildings.map((b) => ({ x: b.x, z: b.z, r: b.r, pts: b.pts }));
+      for (const q of this._routePlace) if (q.boxM) walls.push({ x: q.x, z: q.z, r: Math.hypot(...q.boxM) / 2, pts: boxPts(q.x, q.z, q.rot || 0, q.boxM[0], q.boxM[1]) });
+      for (const b of walls) for (let i = Math.floor((b.x - b.r - 1) / G); i <= Math.floor((b.x + b.r + 1) / G); i++) for (let j = Math.floor((b.z - b.r - 1) / G); j <= Math.floor((b.z + b.r + 1) / G); j++) { const k = `${i},${j}`; if (!grid.has(k)) grid.set(k, []); grid.get(k).push(b.pts); }
+      const inPts = (x, z, p) => { let r = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) { const a = p[i], c = p[j]; if ((a[1] > z) !== (c[1] > z) && x < (c[0] - a[0]) * (z - a[1]) / (c[1] - a[1]) + a[0]) r = !r; } return r; };
+      this.landscape.canStand = (x, z) => { const c = grid.get(`${Math.floor(x / G)},${Math.floor(z / G)}`); if (!c) return true; for (const p of c) for (const [dx, dz] of [[.45, 0], [-.45, 0], [0, .45], [0, -.45]]) if (inPts(x + dx, z + dz, p)) return false; return true; };
+    }
     // [km18 realism, 13 Dec] roadStub: { lengthM } — the real road goes on past a one-way stage's end (KM 18's road on to Dagua):
     // a stretch of the same road straight on along the last heading, its corridor cleared of map buildings and planting
     this._stub = null;
@@ -180,7 +190,16 @@ export class StylizedTerrain {
       const dx = f0.position.x - f1.position.x, dz = f0.position.z - f1.position.z, dl = Math.hypot(dx, dz) || 1;
       const g = (f0.position.y - f1.position.y) / dl;
       this._stub = { x: f0.position.x, z: f0.position.z, y: f0.position.y + (stub.liftM ?? .14), fx: dx / dl, fz: dz / dl, g, L };   // (liftM: the drawn road's own lift over its centre line)
-      const pts = []; for (let d = 0; d <= L; d += 6) pts.push({ x: this._stub.x + this._stub.fx * d, z: this._stub.z + this._stub.fz * d });
+      // [italy] roadStub.path [[lat, lon], …]: the road past the end as the map has it, where it bends; markings 'it': white only
+      this._stub.white = stub.markings === 'it';
+      if (stub.path?.length) {
+        const V = [{ x: this._stub.x, z: this._stub.z }, ...stub.path.map(([la, lo]) => this.proj.toLocal(la, lo))], P = [];
+        for (let i = 0; i + 1 < V.length; i++) { const a = V[i], b = V[i + 1], n = Math.max(1, Math.round(Math.hypot(b.x - a.x, b.z - a.z) / 3)); for (let k = 0; k < n; k++) P.push({ x: a.x + (b.x - a.x) * k / n, z: a.z + (b.z - a.z) * k / n }); }
+        P.push(V[V.length - 1]);
+        for (let t = 0; t < 14; t++) for (let i = 1; i + 1 < P.length; i++) { P[i].x = (P[i - 1].x + P[i].x * 2 + P[i + 1].x) / 4; P[i].z = (P[i - 1].z + P[i].z * 2 + P[i + 1].z) / 4; }
+        this._stub.path = P;
+      }
+      const pts = this._stub.path ? this._stub.path.filter((_, i) => i % 2 === 0) : []; if (!this._stub.path) for (let d = 0; d <= L; d += 6) pts.push({ x: this._stub.x + this._stub.fx * d, z: this._stub.z + this._stub.fz * d });
       if (this.footprintPlan) {
         this.footprintPlan.buildings = this.footprintPlan.buildings.filter((b) => !pts.some((p) => Math.hypot(b.x - p.x, b.z - p.z) < 6 + b.r * .6));
         for (const p of pts) this.footprintPlan.clearings.push({ x: p.x, z: p.z, r: 7 });
@@ -368,6 +387,7 @@ export class StylizedTerrain {
     }
     this.details = new RoadsideDetails(this.group, this.route, this.index, this.landscape, kit, this.uniforms);
     if (this.config.verge && this.landscape.frameAt) this.verge = new Verge(this.group, this.landscape, this.route, this.config.verge);
+    if (this.config.paving?.length && this.landscape.pavedAt) this.paving = new Paving(this.group, this.landscape, this.route, this.index, this.config.paving, { low: this.qualityKey === 'low' });   // [italy]
     if (this.config.hairpinWalls) this.hairpinWalls = new HairpinWalls(this.group, this.landscape, this.route, this.config.hairpinWalls);   // retaining walls on switchbacks (toolbox/structures)
     // [km18 finish, 14 Dec] (owner: the fans on the bridge were floating) perches on a placed model: { asset } — stood on that
     // model where it was actually placed (its x, z, turn and the ground under its origin), not on a frame worked out again
@@ -847,12 +867,14 @@ export class StylizedTerrain {
     const S = this._stub, cv = document.createElement('canvas'); cv.width = 64; cv.height = 256;
     const g = cv.getContext('2d'); g.fillStyle = '#505257'; g.fillRect(0, 0, 64, 256);
     for (let i = 0; i < 900; i++) { const v = 70 + Math.random() * 25; g.fillStyle = `rgb(${v},${v},${v + 3})`; g.fillRect(Math.random() * 64, Math.random() * 256, 1, 1); }
-    g.fillStyle = '#d9b02a'; g.fillRect(30, 0, 1.2, 256); g.fillRect(33, 0, 1.2, 256);
+    if (S.white) { g.fillStyle = '#d8d8d2'; g.fillRect(31, 0, 1.4, 90); } else { g.fillStyle = '#d9b02a'; g.fillRect(30, 0, 1.2, 256); g.fillRect(33, 0, 1.2, 256); }
     g.fillStyle = '#d8d8d2'; g.fillRect(3, 0, 1.2, 256); g.fillRect(60, 0, 1.2, 256);
     const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.wrapT = THREE.RepeatWrapping; tex.anisotropy = 8;
-    const pos = [], uv = [], idx = [], W = 3.5, rx = -S.fz, rz = S.fx;
-    for (let d = 0, k = 0; d <= S.L; d += 3, k++) {
-      const cx = S.x + S.fx * d, cz = S.z + S.fz * d, line = S.y + S.g * d;
+    const pos = [], uv = [], idx = [], W = 3.5, n = S.path ? S.path.length - 1 : Math.floor(S.L / 3);
+    let rx = -S.fz, rz = S.fx;
+    for (let d = 0, k = 0; k <= n; d += 3, k++) {
+      const p = S.path?.[k], cx = p ? p.x : S.x + S.fx * d, cz = p ? p.z : S.z + S.fz * d, line = S.y + S.g * d;
+      if (p && k) { const a = S.path[k - 1], b = S.path[Math.min(n, k + 1)], l = Math.hypot(b.x - a.x, b.z - a.z) || 1; rx = -(b.z - a.z) / l; rz = (b.x - a.x) / l; }
       for (const side of [-1, 1]) {
         const x = cx + rx * W * side, z = cz + rz * W * side, y = Math.max(line, this.landscape.heightAt(x, z) + .04) + .02;
         pos.push(x, y, z); uv.push(side < 0 ? 0 : 1, d / 14);
@@ -936,6 +958,8 @@ export class StylizedTerrain {
         else if (v.lc === 8 && P.scree) c.lerp(P.scree, .7);
         else if (v.lc === 7 && P.rock) c.lerp(P.rock, .55);
         c.lerp(P.rock, smoothstep(.5, 1.2, rise) * .7);
+        // ([italy] palette.alpineScree 0–1: pale broken rock through the turf above the treeline — the Dolomites)
+        if (P.scree && this.config.palette.alpineScree) c.lerp(P.scree, this.config.palette.alpineScree * smoothstep(-150, 220, y - (this.config.treelineM ?? 1950)) * smoothstep(.3, .62, vnoise(px / 62, pz / 62) * .6 + vnoise(px / 17, pz / 17) * .4 + rise * .25));
         c.lerp(P.sand, (1 - smoothstep(4, 22, coastal)) * .8);   // lake shore gravel
         const ice = this.landscape.glacierAt?.(px, pz) || 0;
         if (ice) c.lerp(P.ice || P.snow, ice);
@@ -959,6 +983,8 @@ export class StylizedTerrain {
         canopy.push(cover);
         if (floor) c.lerp(floor, cover * .75);
       }
+      const paved = this.landscape.pavedAt?.(px, pz);   // [italy] a town's paving
+      if (paved) c.copy(new THREE.Color(paved.color || '#b5a48c')).multiplyScalar(.94 + .12 * vnoise(px / 7, pz / 7));
       const regionalColor = this.landscape.colorAt?.(px, pz);
       if (regionalColor) c.lerp(new THREE.Color(regionalColor), .8);
       // City bluffs (Mount Washington): the real slope shows through the land-use colour as banded sandstone
@@ -1034,7 +1060,8 @@ export class StylizedTerrain {
   *_scatterJob(cx, cz, detailed = false, coverOnly = false, thin = false) {
     const size = coverOnly ? COVER_TILE_M : 192, rand = randomSequence((cx * 73856093 ^ cz * 19349663) + this.config.seed + (coverOnly ? 7711 : 0));
     const lists = {};
-    const onLookout = (x, z) => this.lookoutFootprints.some((l) => {
+    const pavedAt = this.landscape.pavedAt;   // [italy]
+    const onLookout = (x, z) => !!pavedAt?.(x, z) || onLookout0(x, z), onLookout0 = (x, z) => this.lookoutFootprints.some((l) => {
       const dx = x - l.position.x, dz = z - l.position.z;
       return Math.abs(dx * l.right.x + dz * l.right.z) < l.widthM / 2 + .8
         && Math.abs(dx * l.forward.x + dz * l.forward.z) < l.lengthM / 2 + .8;
@@ -1565,7 +1592,7 @@ export class StylizedTerrain {
       const common = makeEndlessTrees({ summer: this.config.season !== 'fall', only: new Set(Object.values(swap)), shapes: !onPhone });
       // ([hetchhetchy] a species the common kit doesn't grow — the desert kit's ponderosa, its oaks — grown on its own)
       const missing = new Set(Object.values(swap).filter((sp) => !common.species[sp]));
-      if (missing.size) Object.assign(common.species, makeUpstateTrees({ desert: true, andes: true, only: missing }).species);   // ([km18, 12 Dec] andes: the Valle del Cauca's)
+      if (missing.size) Object.assign(common.species, makeUpstateTrees({ desert: true, andes: true, italia: true, only: missing }).species);   // ([km18, 12 Dec] andes: the Valle del Cauca's)
       for (const [name, sp] of Object.entries(swap)) {
         if (common.species[sp]) kit.species[name] = common.species[sp];
         // ([alp trees] an understory piece too — a pack's shrub onto a grown one: Alpe d'Huez's hazel, alder, willow)
@@ -1638,7 +1665,7 @@ export class StylizedTerrain {
     this.landmarks?.cullWalls?.(cx, cz);
     this.footprints?.cull(cx, cz);
     this.andenes?.cull(cx, cz); this.roadWalls?.cull(cx, cz);
-    this.verge?.cull(cx, cz);
+    this.verge?.cull(cx, cz); this.paving?.cull(cx, cz);
     const limit = this.farUniform.value.x + this.farUniform.value.y * 0.5;
     for (const m of this.landmarkMeshes || []) m.visible = !this.farOn || m.userData.road || Math.hypot(m.position.x - cx, m.position.z - cz) - (m.userData.r || 0) < limit;
     // a scene can stop drawing lakes beyond a distance (lakeReachM: small far tarns cost a call each)
@@ -1730,7 +1757,7 @@ export class StylizedTerrain {
     this.groundPool?.dispose(); this.groundPoolFine?.dispose();
     for (const pool of Object.values(this.pools || {})) pool.dispose();
     this.farCards?.dispose();
-    this.details?.dispose(); this.verge?.dispose(); this.visitors?.dispose();
+    this.details?.dispose(); this.verge?.dispose(); this.paving?.dispose(); this.visitors?.dispose();
     this.farCity?.dispose(); this.andenes?.dispose?.(); this.roadWalls?.dispose(); this.smallBirds?.dispose();   // [ascenso polish]
     this.city?.dispose(); this.subway?.dispose();
     this.landmarkGeometries.forEach((g) => g.dispose()); this.landmarkGeometries.clear();

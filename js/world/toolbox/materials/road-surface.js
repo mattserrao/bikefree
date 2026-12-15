@@ -48,6 +48,9 @@ const SURFACES = {
   brick:    { tone: 1,   warm: 0,   wear: .45, patches: .35, cracks: .1,  edge: .3,  fade: .6,  speckle: 0,  runoff: 0,  grime: 0, brick: 1 },
   // granite setts ("Belgian block") laid in courses across the road (Canton Ave, Wyoming St); no paint, few patches
   cobble:   { tone: 1,   warm: 0,   wear: .35, patches: .1,  cracks: 0,   edge: .3,  fade: 1,   speckle: 0,  runoff: 0,  grime: 0, cobble: 1, centre: 0 },
+  // [italy, 15 Dec] "sterrato": the Crete's white roads — packed pale gravel, two worn wheel tracks, loose stone along the crown
+  // and the edges, no paint (gravel -1 is the shader's switch for it)
+  sterrato: { tone: 1,   warm: 0,   wear: 0,   patches: 0,   cracks: 0,   edge: 0,   fade: 1,   speckle: 0,  runoff: 0,  grime: 0, gravel: -1, centre: 0, edges: false },
 };
 const KEYS = ['tone', 'warm', 'wear', 'patches', 'cracks', 'edge', 'fade', 'speckle', 'runoff', 'grime', 'pavedM', 'centre', 'gravel', 'brick', 'cobble'];
 const LOOK = { pavedM: null, centre: 1, gravel: 0, brick: 0, cobble: 0 };   // defaults for the look-only settings (pavedM: full width)
@@ -438,6 +441,18 @@ ${marks?.co ? `            // [ascenso polish] Colombia: yellow centre (double c
           float grit2 = mix(.5, vn2(vec2(x, s) * 18.) * .6 + vn2(vec2(x, s) * 43.) * .4, 1. - smoothstep(.008, .03, px));
           vec3 gravelCol = vec3(.27, .24, .19) * (.82 + grit2 * .36 + vn2(vec2(x * 2., s * .3)) * .1);
           asphalt = mix(asphalt, gravelCol, shoulder);
+          if (gv < -.01) {   // [italy] a white road: pale packed gravel
+            float near = 1. - smoothstep(.008, .035, px);
+            float gr = mix(.5, vn2(vec2(x, s) * 24.) * .5 + vn2(vec2(x, s) * 61.) * .5, near);
+            float trk = 1. - smoothstep(.28, .62, abs(abs(xc) - 1.15 + (vn2(vec2(s * .07, 5.)) - .5) * .3));
+            float loose = smoothstep(.42, .7, vn2(vec2(x * 1.1, s * .22)) * .5 + (1. - trk) * .4);
+            vec3 white = mix(vec3(.50, .435, .335), vec3(.60, .535, .43), trk);
+            white *= .86 + gr * .28 + (vn2(vec2(x * .3, s * .06)) - .5) * .16;
+            white = mix(white, vec3(.44, .375, .28) * (.7 + gr * .6), loose * .45);
+            float rut = smoothstep(.78, .86, vn2(vec2(x * .8, s * .11)));   // darker, damp hollows here and there
+            asphalt = white * (1. - rut * .16);
+            paint = 0.;
+          }
           // paint: worn through in the wheel tracks and faded with age
           float paintLeft = paint * (1. - fadeK * (.5 + .5 * vn2(vec2(x * 3., s * .4)))) * (1. - tracks * .4 * wearK) * (1. - damp * .3);
           // the edge lines, repainted just inside the narrower paving
@@ -448,7 +463,7 @@ ${marks?.co ? `            // [ascenso polish] Colombia: yellow centre (double c
         }
         #endif`);
   };
-  material.customProgramCacheKey = () => `${prevKey}|road-surface-4${fr ? (marks?.co ? '-co2' : '-fr') : de ? '-de' : ''}`;
+  material.customProgramCacheKey = () => `${prevKey}|road-surface-5${fr ? (marks?.co ? '-co2' : '-fr') : de ? '-de' : ''}`;
   material.needsUpdate = true;
   return material;
 }

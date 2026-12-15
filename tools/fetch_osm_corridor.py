@@ -75,8 +75,24 @@ def fetch_box(folder, s, w, n, e, depth=0, date=None):
     return [path]
 
 
-def parse(files, pts, corridor):
-    nodes, ntags, ways, rels = {}, {}, {}, []
+def outer_rings(refs, ways):
+    """The closed rings (lists of node refs) that a multipolygon's outer ways make, joined end to end."""
+    left, rings = [list(ways[w][0]) for w in refs if w in ways and len(ways[w][0]) > 1], []
+    while left:
+        cur = left.pop(0)
+        while cur[0] != cur[-1]:
+            k = next((i for i, w in enumerate(left) if cur[-1] in (w[0], w[-1])), None)
+            if k is None:
+                break
+            w = left.pop(k)
+            cur += w[1:] if w[0] == cur[-1] else w[-2::-1]
+        if cur[0] == cur[-1] and len(cur) >= 4:
+            rings.append(cur)
+    return rings
+
+
+def parse(files, pts, corridor, building_relations=False):
+    nodes, ntags, ways, rels, brels = {}, {}, {}, [], {}
     for f in files:
         root = ET.parse(f).getroot()
         for nd in root.iter('node'):
@@ -90,6 +106,8 @@ def parse(files, pts, corridor):
         for r in root.iter('relation'):
             t = {x.get('k'): x.get('v') for x in r.iter('tag')}
             if t.get('type') == 'multipolygon':
+                if building_relations and 'building' in t:
+                    brels[r.get('id')] = ([m.get('ref') for m in r.iter('member') if m.get('type') == 'way' and m.get('role') in ('outer', '')], t)
                 rels.append(([m.get('ref') for m in r.iter('member') if m.get('type') == 'way' and m.get('role') in ('outer', '')], t))
     ring = lambda refs: [[round(nodes[r][0], 6), round(nodes[r][1], 6)] for r in refs if r in nodes]
     out = {'buildings': [], 'areas': [], 'lines': [], 'points': []}
@@ -123,6 +141,14 @@ def parse(files, pts, corridor):
             if len(p) >= 2:
                 out['lines'].append({'pts': p, 'tags': {k: v for k, v in t.items() if k in (
                     'waterway', 'power', 'aerialway', 'barrier', 'highway', 'tunnel', 'bridge', 'name', 'ref', 'man_made', 'natural', 'layer', 'width')}})
+    # [italy, 15 Dec] scene osm.buildingRelations: buildings with a courtyard (a palazzo, a cloister) are relations, not ways; every
+    # route before this one was built without them, so it is a scene's choice
+    for rid_, (refs, t) in brels.items():
+        for k, rr in enumerate(outer_rings(refs, ways)):
+            r = ring(rr)
+            if len(r) >= 4:
+                out['buildings'].append({'id': -int(rid_) * 10 - k, 'ring': r, 'tags': {k2: v for k2, v in t.items() if k2 in (
+                    'building', 'building:levels', 'height', 'roof:shape', 'roof:material', 'roof:colour', 'building:material', 'amenity', 'name', 'religion', 'tourism', 'shop')}})
     for i, t in ntags.items():
         if any(KEEP_POINT.match(k) for k in t):
             la, lo = nodes[i]
@@ -240,7 +266,7 @@ def main():
         files += fetch_box(folder, round(s, 4), round(w, 4), round(s + th, 4), round(w + tw, 4), date=date)
         if k % 20 == 0:
             print(f'  {k + 1}/{len(need)}')
-    feat = parse(files, pts, cfg['corridorM'])
+    feat = parse(files, pts, cfg['corridorM'], cfg.get('buildingRelations', False))
     feat['provenance'] = provenance.block(__file__, [osm_source.source(date)], map_id=f'scene-{rid}', osm_date=date)
     out = os.path.join(ROOT, 'tools', '.cache', f'osm-{rid}', 'features.json')   # (dated tiles or not: the builders read it here)
     os.makedirs(os.path.dirname(out), exist_ok=True)

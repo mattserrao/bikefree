@@ -116,6 +116,11 @@ const CASES = {
   // 11.28 km is left as drawn (road-align keeps near U-turns: 17 m), and the climb's many eased bends shorten the drawn road by
   // 0.2 % (the default tolerance, 0.1 %, came from routes with a handful of bends)
   picodeaguila: { maxStep: 6.5, minRadius: 15, maxRate: 3.5, maxAccel: 1, maxShift: 8.5, maxLength: .0025 },
+  // [italy, 15 Dec] the Italy slice: eased to 10–12 m, as their old streets and hairpins are
+  cipressapoggio: { maxStep: 6.5, minRadius: 6, maxRate: 7.5, maxAccel: 1.5, maxShift: 6, maxLength: .0015 },
+  siena: { maxStep: 6.5, minRadius: 6, maxRate: 7.5, maxAccel: 1.5, maxShift: 6, maxLength: .0015 },
+  ghisallo: { maxStep: 6.5, minRadius: 6, maxRate: 8, maxAccel: 1.5, maxShift: 6, maxLength: .003 },
+  trecime: { maxStep: 6.5, minRadius: 6, maxRate: 7.5, maxAccel: 1.5, maxShift: 6, maxLength: .003 },
 };
 
 for (const [id, L] of Object.entries(CASES)) {

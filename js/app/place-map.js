@@ -16,6 +16,7 @@
 // renderPlaceMap / onPlace.
 import { US_MAP } from './us-map-data.js';
 import { EU_MAP } from './eu-map-data.js';
+import { IT_MAP } from './it-map-data.js';   // [italy, 15 Dec] the Italy slice (tools/build_it_map.mjs)
 import { CO_MAP } from './co-map-data.js';   // [colombia, 13 Dec] the Colombia slice (tools/build_co_map.mjs)
 
 const RAD = Math.PI / 180;
@@ -55,6 +56,14 @@ export function onCoMap(lat, lon) {
   if (!(lat > -6 && lat < 15 && lon > -82 && lon < -64)) return false;
   const [x, y] = coProject(lat, lon);
   return x > 10 && x < CO_MAP.width - 10 && y > 10 && y < CO_MAP.height - 10;
+}
+/** [italy, 15 Dec] (lat, lon) → [x, y] on the Italy map's box (tools/build_it_map.mjs's projection). */
+export const itProject = conicEqualArea(IT_MAP.proj);
+/** On the Italy map (inside its frame with a little room for the pin)? */
+export function onItMap(lat, lon) {
+  if (!(lat > 35 && lat < 48 && lon > 6 && lon < 19)) return false;
+  const [x, y] = itProject(lat, lon);
+  return x > 10 && x < IT_MAP.width - 10 && y > 10 && y < IT_MAP.height - 10;
 }
 /**
  * Where the Europe inset sits on the US map (laptop layout: css/style.css .pm-eu), in the US map's units: the US map
@@ -97,17 +106,21 @@ export function buildPlaces(cards, cities = []) {
     // (a made-up place — Long Valley — has a spot on the planet for its sun and sky, not on a map)
     if (/\bfictional\b/i.test(`${p.sub} ${p.name}`)) { p.at = null; p.bubble = 'Fictional'; }
     p.onMap = !!(p.at && inLower48(p.at[0], p.at[1]));
-    p.onEU = !p.onMap && !!(p.at && onEuMap(p.at[0], p.at[1]));
+    if (p.at && !p.onMap) p.country = countryOf(p.sub);
+    // ([italy, 15 Dec] owner: "They should go on a new Italy slice": Italy's places on its own map, not Europe's)
+    p.onIT = !p.onMap && p.country === 'Italy' && !!(p.at && onItMap(p.at[0], p.at[1]));
+    p.onEU = !p.onMap && !p.onIT && !!(p.at && onEuMap(p.at[0], p.at[1]));
     if (p.onMap) p.xy = albers(p.at[0], p.at[1]);
-    else if (p.at) p.country = countryOf(p.sub);
     // ([colombia, 13 Dec] owner: "treat Colombia as a region instead of a single route (similar to Europe)")
-    p.onCO = !p.onMap && !p.onEU && !!(p.at && onCoMap(p.at[0], p.at[1]));
+    p.onCO = !p.onMap && !p.onEU && !p.onIT && !!(p.at && onCoMap(p.at[0], p.at[1]));
     if (p.onEU) p.xy = euProject(p.at[0], p.at[1]);
+    else if (p.onIT) p.xy = itProject(p.at[0], p.at[1]);
     else if (p.onCO) p.xy = coProject(p.at[0], p.at[1]);
     else if (!p.onMap && !p.bubble) p.bubble = p.at ? p.country : 'Elsewhere';
   }
   spread(list.filter((p) => p.onMap));
   spread(list.filter((p) => p.onEU));
+  spread(list.filter((p) => p.onIT));
   spread(list.filter((p) => p.onCO));
   return list;
 }
@@ -256,11 +269,11 @@ export function setMenuView(v) {
 }
 
 // [europe inset] which map fills the map's space; ([colombia, 13 Dec] owner: three slices side by side — United States, Europe,
-// Colombia; click one to expand it and collapse the others) 'us' | 'eu' | 'co': the open slice
+// Colombia; click one to expand it and collapse the others) 'us' | 'eu' | 'it' | 'co': the open slice
 let view = 'us';
 let lastArgs = null;
 export const placeView = () => view;
-export function setPlaceView(v) { view = ['eu', 'co'].includes(v) ? v : 'us'; if (lastArgs) renderPlaceMap(...lastArgs); }
+export function setPlaceView(v) { view = ['eu', 'it', 'co'].includes(v) ? v : 'us'; if (lastArgs) renderPlaceMap(...lastArgs); }
 const narrow = () => typeof matchMedia === 'function' && matchMedia('(max-width: 640px)').matches;   // (css/style.css: the phone layout)
 
 /** A pin on a map W × H (its position in % of the map's box). */
@@ -299,16 +312,19 @@ export function renderPlaceMap(cards, cities, selectedRouteId = null) {
   if (pb) pb.hidden = atHome;
   root.classList.toggle('at-home', atHome);
   const { width: W, height: H } = US_MAP, { width: EW, height: EH } = EU_MAP, { width: CW, height: CH } = CO_MAP;
-  const usPins = current.filter((p) => p.onMap), euPins = current.filter((p) => p.onEU), coPins = current.filter((p) => p.onCO);
+  const usPins = current.filter((p) => p.onMap), euPins = current.filter((p) => p.onEU), itPins = current.filter((p) => p.onIT), coPins = current.filter((p) => p.onCO);
   // [colombia, 13 Dec] the regions as slices side by side: the open one fills the space, the others are narrow strips that
   // open on a click (the Europe corner inset is gone)
   const usSvg = `<svg class="pm-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Map of the places to ride in the United States">
           <path class="pm-land" d="${US_MAP.nation}"/><path class="pm-states" d="${US_MAP.states}"/></svg>`;
   const coSvg = (cls = '') => `<svg class="pm-svg pm-eu-map ${cls}" viewBox="0 0 ${CW} ${CH}" role="img" aria-label="Map of the places to ride in Colombia">
   <path class="pm-land pm-fill" d="${CO_MAP.land}"/><path class="pm-focus" d="${CO_MAP.focus || ''}"/><path class="pm-states" d="${CO_MAP.borders}"/><path class="pm-coast" d="${CO_MAP.coast}"/></svg>`;
+  const itSvg = () => `<svg class="pm-svg pm-eu-map" viewBox="0 0 ${IT_MAP.width} ${IT_MAP.height}" role="img" aria-label="Map of the places to ride in Italy">
+  <path class="pm-land pm-fill" d="${IT_MAP.land}"/><path class="pm-focus" d="${IT_MAP.focus || ''}"/><path class="pm-states" d="${IT_MAP.borders}"/><path class="pm-coast" d="${IT_MAP.coast}"/></svg>`;
   const regions = [
-    { key: 'us', name: 'United States', W, H, pins: usPins, svg: () => usSvg },
+    { key: 'us', name: 'United States', short: 'US', W, H, pins: usPins, svg: () => usSvg },
     euPins.length && { key: 'eu', name: 'Europe', W: EW, H: EH, pins: euPins, svg: () => euSvg() },
+    itPins.length && { key: 'it', name: 'Italy', W: IT_MAP.width, H: IT_MAP.height, pins: itPins, svg: itSvg },   // [italy]
     coPins.length && { key: 'co', name: 'Colombia', W: CW, H: CH, pins: coPins, svg: () => coSvg() },
   ].filter(Boolean);
   if (!regions.some((r) => r.key === view)) view = 'us';
@@ -321,15 +337,17 @@ export function renderPlaceMap(cards, cities, selectedRouteId = null) {
   const px = Math.max(240, (root.clientWidth || 700) - (phone ? 18 : 26));
   const SLIVER = phone ? 30 : 38, GAP = 6,   // ([1.0.2] owner: thinner when collapsed)
   closedN = regions.length - 1 + (home ? 1 : 0);
-  const openPx = px - closedN * (SLIVER + GAP), sliceH = Math.round(home ? openPx / HOME_AR : openPx * H / W);
+  // ([italy, 15 Dec] a phone: four closed strips left the open map a third of the width, so there it has the whole width and the
+  //  others are chips under it, as under Côte des Brumes: css/style.css)
+  const openPx = phone ? px : px - closedN * (SLIVER + GAP), sliceH = Math.round(home ? openPx / HOME_AR : openPx * H / W);
   const boxW = Math.min(openPx, sliceH * open.W / open.H);   // (a tall map — Colombia — kept to the slice's height)
   // (the buttons over the map's top corners — "+ Add a GPX route" — count as taken for the labels)
   //  (on a phone the button sits above the map, in the stage's top padding: css/style.css)
-  const bubbles = current.filter((p) => !p.onMap && !p.onEU && !p.onCO && p.key !== HOME_PLACE);
+  const bubbles = current.filter((p) => !p.onMap && !p.onEU && !p.onIT && !p.onCO && p.key !== HOME_PLACE);
   // [menu tidy, 14 Dec] (owner: "remove ENDLESS so the slices extend further down … can be tucked away") the places with no
   // spot on a map (Endless, Your routes) are small links beside "+ Add a GPX route", not a strip of bubbles under the map
   const addW = 150 + bubbles.reduce((t, p) => t + 22 + 7 * p.name.length, 0);
-  const addBtn = (sc) => (phone ? [] : [[-40 / sc, -40 / sc, addW / sc, 22 / sc]]);
+  const addBtn = (sc) => (phone ? [[-40 / sc, -40 / sc, (addW - 110) / sc, 36 / sc]] : [[-40 / sc, -40 / sc, addW / sc, 22 / sc]]);
   const layout = () => {
     const sc = boxW / open.W;
     placeLabels(open.pins, sc, open.W, open.H, { blocks: addBtn(sc), em: phone ? .85 : 1 });
@@ -349,17 +367,17 @@ export function renderPlaceMap(cards, cities, selectedRouteId = null) {
     const dots = R.pins.map((p) => `<span class="pm-peek-dot" style="left:${(p.xy[0] / R.W * 100).toFixed(2)}%;top:${(p.xy[1] / R.H * 100).toFixed(2)}%"></span>`).join('');
     return `<button type="button" class="pm-slice" data-view="${R.key}" aria-label="${esc(R.name)}: open its map" title="${esc(R.name)}">
       <span class="pm-peek" style="aspect-ratio:${R.W}/${R.H};--cx:${(cx * 100).toFixed(1)}%">${R.svg()}${dots}</span>
-      <span class="pm-slice-tag">${esc(R.name)}</span><span class="pm-slice-n" title="${R.pins.length} place${R.pins.length === 1 ? '' : 's'}">${R.pins.length}</span></button>`;   // ([1.1.0] how many places: a cue it opens)
+      <span class="pm-slice-tag">${esc(phone ? R.short || R.name : R.name)}</span><span class="pm-slice-n" title="${R.pins.length} place${R.pins.length === 1 ? '' : 's'}">${R.pins.length}</span></button>`;   // ([1.1.0] how many places: a cue it opens)
   };
   // ([1.0.1] Côte des Brumes as a slice when another region is open: its painted map; a click goes back to it)
   const homeSlice = home ? `<button type="button" class="pm-slice pm-slice-home" data-menu="home" aria-label="${esc(home.name)}: open its map" title="${esc(home.name)}">
-      <span class="pm-peek pm-peek-home"><img src="${HOME_PIC}" alt="" loading="lazy" decoding="async"></span><span class="pm-slice-tag">${esc(home.name)}</span></button>` : '';
+      <span class="pm-peek pm-peek-home"><img src="${HOME_PIC}" alt="" loading="lazy" decoding="async"></span><span class="pm-slice-tag">${esc(phone ? 'Brumes' : home.name)}</span></button>` : '';
   const hs = document.getElementById('pmHomeSlices');
   if (hs) {
     hs.hidden = !atHome;
     if (atHome) hs.innerHTML = regions.map((R) => peek(R).replace('data-view=', 'data-go=')).join('');
   }
-  const map = `<div class="pm-slices" style="height:${sliceH}px">${homeSlice}${regions.map((R) => (R === open
+  const map = `<div class="pm-slices" style="${phone ? `--open-h:${sliceH}px` : `height:${sliceH}px`}">${homeSlice}${regions.map((R) => (R === open
     ? `<section class="pm-slice open" data-region="${R.key}"><div class="pm-box" style="width:${boxW.toFixed(0)}px">${R.svg()}${R.pins.map((p) => pinHtml(p, R.W, R.H)).join('')}</div>
         ${regions.length > 1 ? `<span class="pm-slice-name">${esc(R.name)}</span>` : ''}</section>`
     : peek(R))).join('')}</div>`;
@@ -405,7 +423,7 @@ if (typeof document !== 'undefined') {
     }
     // ([1.0.1] a region's slice beside Côte des Brumes: that region's map, Côte des Brumes a slice)
     const go = e.target.closest('[data-go]');
-    if (go) { view = ['eu', 'co'].includes(go.dataset.go) ? go.dataset.go : 'us'; setMenuView('legacy'); return; }
+    if (go) { view = ['eu', 'it', 'co'].includes(go.dataset.go) ? go.dataset.go : 'us'; setMenuView('legacy'); return; }
     // [menu home] "Long Valley" on the legacy maps: home
     const mv = e.target.closest('[data-menu]');
     if (mv) { setMenuView(mv.dataset.menu === 'legacy' ? 'legacy' : 'home'); return; }

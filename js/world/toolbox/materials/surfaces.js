@@ -44,7 +44,7 @@ export function makeGroundMaterial(palette, config = {}, farUniform = null, cano
   // [osn-v2e] opts.fields { tex, box: (x0, z0, cell) }: the scene's fields drawn in their crops' rows (stylized-terrain.js
   // from the landscape's fieldRaster: scene `fields`); none: the shader is unchanged
   const fields = opts.fields || null;
-  material.customProgramCacheKey = () => `bf-ground-pbr2-vista-${!!vk}-${!!vkCanopy}-${vkAttr}-${sd}-tn2${opts.noCut ? '-nocut' : ''}${litter ? '-litter' : ''}${fields ? '-fields' : ''}`;
+  material.customProgramCacheKey = () => `bf-ground-pbr2-vista-${!!vk}-${!!vkCanopy}-${vkAttr}-${sd}-tn2${opts.noCut ? '-nocut' : ''}${litter ? '-litter' : ''}${fields ? '-fields' : ''}${palette.turfNeutral ? `-turf${palette.turfNeutral}` : ''}`;
   // [subway] holes in the ground (a station's escalator shaft opening): up to 4 rectangles, each {a: (centre x, z,
   // along x, z), b: (half length, half width, on, 0)}, set by the kit that draws what is under them
   const holes = material.userData.holes = { a: { value: Array.from({ length: 4 }, () => new THREE.Vector4()) }, b: { value: Array.from({ length: 4 }, () => new THREE.Vector4()) } };
@@ -368,7 +368,7 @@ export function makeGroundMaterial(palette, config = {}, farUniform = null, cano
             if (bfTurfW > .01) {
               PbrSample t = pbrSurface(uGPA, uGPN, bp.xz / 2.5);
               vec3 m = max(uGPMean.x >= 0. ? uGPMean : vec3(.25), vec3(.01));
-              diffuseColor.rgb *= mix(vec3(1.), clamp(t.albedo / m, .4, 2.), bfTurfW * bfPk * .95) * mix(1., t.ao, bfTurfW * bfPk * .9);
+${palette.turfNeutral ? `              vec3 tr = t.albedo / m; tr = mix(tr, vec3(dot(tr, vec3(.33, .52, .15)) * .86), ${Number(palette.turfNeutral).toFixed(2)});   // ([italy] palette.turfNeutral: the turf's light and shade without its green)\n` : ''}              diffuseColor.rgb *= mix(vec3(1.), clamp(${palette.turfNeutral ? 'tr' : 't.albedo / m'}, .4, 2.), bfTurfW * bfPk * .95) * mix(1., t.ao, bfTurfW * bfPk * .9);
               bfPn = t.normal; bfPr = t.roughness; bfPw = bfTurfW * bfPk * .8;
             }
             if (bfRockW > .01) {

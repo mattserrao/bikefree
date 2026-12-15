@@ -25,13 +25,14 @@ const FLOOR_M = 2.9;
 export function planFootprints(config, proj, index) {
   const data = config.places?.buildings;
   if (!data?.length) return null;
-  const out = [], clear = [];
+  const out = [], clear = [], trim = config.places.trimM || 0;
   for (const e of data) {
     const [lat, lon, xy, levels, kind, roof, height, s, , name] = e;
     const c = proj.toLocal(lat, lon);
     const pts = [];
     for (let k = 0; k < xy.length; k += 2) pts.push([c.x + xy[k] / 10, c.z + xy[k + 1] / 10]);
     if (pts.length < 3) continue;
+    if (trim && !trimToStreet(index, pts, c, trim)) continue;
     // keep the road clear: a footprint the 7 m road would run through is left out
     let onRoad = false;
     for (const [x, z] of pts) { const n = index.nearest(x, z, ROAD_HALF + 1.2); if (n) { onRoad = true; break; } }
@@ -46,6 +47,53 @@ export function planFootprints(config, proj, index) {
 }
 
 /** Minimum-area rectangle round a polygon (rotating the hull's edges): centre, axes, half sizes. */
+/**
+ * [italy, 15 Dec] scene places.trimM: an old town's lanes are narrower than the game's road, and every house on them used to be
+ * dropped as standing in the street. Its walls are moved back to `half` m from the centre line instead, on the side its middle
+ * stands; false when too little of the house is left. Changes `pts` in place.
+ */
+export function trimToStreet(index, pts, c, half) {
+  const near = (x, z) => {   // the road's nearest point, and its direction there
+    const n = index.nearest(x, z, 60); if (!n) return null;
+    let best = null;
+    for (const j of [n.i - 1, n.i + 1]) {
+      if (j < 0 || j >= index.xs.length) continue;
+      const ax = index.xs[n.i], az = index.zs[n.i], vx = index.xs[j] - ax, vz = index.zs[j] - az, L = Math.hypot(vx, vz); if (L < .01) continue;
+      const t = Math.max(0, Math.min(1, ((x - ax) * vx + (z - az) * vz) / (L * L))), qx = ax + vx * t, qz = az + vz * t, d = Math.hypot(x - qx, z - qz);
+      if (!best || d < best.d) { const s = j > n.i ? 1 : -1; best = { d, qx, qz, rx: -vz / L * s, rz: vx / L * s }; }
+    }
+    return best;
+  };
+  const out = [];
+  let touched = false;
+  for (let k = 0; k < pts.length; k++) {
+    const [x0, z0] = pts[k], [x1, z1] = pts[(k + 1) % pts.length], L = Math.hypot(x1 - x0, z1 - z0), n = Math.max(1, Math.ceil(L / 2.5));
+    for (let i = 0; i < n; i++) {
+      const x = x0 + (x1 - x0) * i / n, z = z0 + (z1 - z0) * i / n, q = near(x, z);
+      if (!q) { if (!i) out.push([x, z]); continue; }
+      const sc = Math.sign((c.x - q.qx) * q.rx + (c.z - q.qz) * q.rz) || 1, lat = ((x - q.qx) * q.rx + (z - q.qz) * q.rz) * sc;
+      if (q.d >= half) { if (!i) out.push([x, z]); continue; }
+      touched = true;
+      if (lat > .3) out.push([q.qx + (x - q.qx) * half / q.d, q.qz + (z - q.qz) * half / q.d]);
+      else out.push([q.qx + q.rx * sc * half, q.qz + q.rz * sc * half]);
+    }
+  }
+  if (!touched) return true;
+  // straight runs back to one wall (a window grid per wall, not per 2.5 m)
+  for (let pass = 0, cut = true; cut && pass < 40; pass++) {
+    cut = false;
+    for (let k = 0; k < out.length && out.length > 4; k++) {
+      const a = out[(k + out.length - 1) % out.length], b = out[k], d = out[(k + 1) % out.length], L = Math.hypot(d[0] - a[0], d[1] - a[1]);
+      const off = L < .05 ? 0 : Math.abs((b[0] - a[0]) * (d[1] - a[1]) - (b[1] - a[1]) * (d[0] - a[0])) / L;
+      if (off < .16) { out.splice(k, 1); cut = true; }
+    }
+  }
+  const A = Math.abs(polyArea(out));
+  if (out.length < 3 || A < 28 || A < .3 * Math.abs(polyArea(pts))) return false;
+  pts.splice(0, pts.length, ...out);
+  return true;
+}
+
 function orientedBox(pts) {
   let best = null;
   for (let i = 0; i < pts.length; i++) {

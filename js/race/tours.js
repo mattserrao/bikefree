@@ -8,7 +8,7 @@
 // (`image`); the Tours tab groups them by `region`.
 const LV = (preset, name, sub, laps) => ({ item: `builtin-graph-${preset}`, name, ...(sub ? { sub } : {}), ...(laps > 1 ? { laps } : {}) });   // ([1.0.2] laps: a short circuit ridden more than once)
 const LV_IMG = (preset) => `routes/places/longvalley/${preset}.webp`;
-export const REGIONS = ['Côte des Brumes', 'Colombia', 'France', 'United States'];
+export const REGIONS = ['Côte des Brumes', 'Italy', 'Colombia', 'France', 'United States'];
 export const TOURS = [
   { id: 'tour-kerbrume', name: 'Tour de Kerbrume', where: 'Côte des Brumes · the cobbles', region: 'Côte des Brumes', image: LV_IMG('lv-kerbrume-classic'), field: { size: 25, mode: 'teams' },
     stages: [LV('lv-kerbrume-circuit', 'Circuit de Kerbrume', 'Three laps of the cobbled circuit', 3), LV('lv-kerbrume-sprint', 'Sprint de Kerbrume'), LV('lv-kerbrume-classic', 'Classique de Kerbrume', 'The cobbled classic')] },
@@ -22,6 +22,10 @@ export const TOURS = [
     stages: [LV('lv-headland', 'Tours du Cap', 'Prologue: two laps of the headland', 2), LV('lv-traversee-dunes', 'Traversée des Dunes'), LV('lv-kerbrume-classic', 'Classique de Kerbrume', 'The cobbles'),
       LV('lv-valley', 'Boucle de la Vallée'), LV('lv-montee-cratere', 'Montée du Cratère', 'A short volcano summit finish'), LV('lv-wall-sky', 'Le Mur et le Ciel'),
       LV('lv-loop', 'Tour des Brumes', 'The queen stage'), LV('lv-pic', 'Ascension du Pic', 'The summit finale')] },
+  // [italy, 15 Dec] (owner: "A new tour should be built from them"; the order and the name the owner's answers) sea, dust, lake, rock
+  { id: 'corsa-quattro-terre', name: 'Corsa delle Quattro Terre', where: 'Italy · sea, dust, lake and rock', region: 'Italy', image: 'routes/places/siena.webp', field: { size: 25, mode: 'teams' },
+    stages: [{ item: 'builtin-park-cipressapoggio', name: 'Cipressa e Poggio', sub: 'The Riviera: two climbs and a sprint' }, { item: 'builtin-park-siena', name: 'Siena', sub: 'White roads to the Campo' },
+      { item: 'builtin-park-ghisallo', name: 'Ghisallo', sub: 'Lake Como, then up through the chestnuts' }, { item: 'builtin-park-trecime', name: 'Tre Cime', sub: 'The summit finale in the Dolomites' }] },
   { id: 'vuelta-al-valle', name: 'Vuelta al Valle', where: 'Colombia', region: 'Colombia', image: 'routes/places/picodeaguila.webp', field: { size: 20, mode: 'teams' },
     stages: [{ item: 'builtin-park-km18', name: 'KM18' }, { item: 'builtin-park-picodeaguila', name: 'Pico de Águila' }] },
   { id: 'alpine', name: 'Alpine tour', where: 'France', region: 'France', image: 'routes/places/alpedhuez.webp', field: { size: 30, mode: 'teams' },

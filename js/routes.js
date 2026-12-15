@@ -121,7 +121,9 @@ export async function loadRouteScene(route, fetcher = fetch) {
     try {
       const data = await fetcher(new URL(`../${scene.placesFile}`, import.meta.url));
       if (!data.ok) throw new Error(`places ${data.status}`);
+      const trimM = scene.places?.trimM;   // [italy] a setting for the footprints, kept past the data
       scene.places = await loadTerrainGrid(await data.arrayBuffer());
+      if (trimM) scene.places.trimM = trimM;
       if (scene.places.format !== 'bikefree-places-1') throw new Error('Unsupported places format');
     } catch (err) { console.warn('Places could not load', err); scene.places = null; }
   }

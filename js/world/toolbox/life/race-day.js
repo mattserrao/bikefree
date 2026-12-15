@@ -196,7 +196,7 @@ export class RaceDay {
     const scale = quality === 'low' ? .45 : quality === 'ultra' ? 1.4 : quality === 'high' ? 1.2 : 1;
     const rand = randomSequence(2026);
     const F = (s) => landscape.frameAt(Math.max(0, Math.min(this.end - .5, s)));
-    const free = (x, z, y, pad = 0) => !index.nearest(x, z, ROAD_HALF + .6 + pad) && !landscape.isWater?.(x, z, y) && !landscape.bridgeAt(x, z, 8) && !landscape.creekAt?.(x, z) && (!landscape.canPlant || landscape.canPlant(x, z));
+    const free = (x, z, y, pad = 0) => !index.nearest(x, z, ROAD_HALF + .6 + pad) && !landscape.isWater?.(x, z, y) && !landscape.bridgeAt(x, z, 8) && !landscape.creekAt?.(x, z) && (landscape.canStand ? landscape.canStand(x, z) : !landscape.canPlant || landscape.canPlant(x, z));
     const barrierAt = (s) => (config.barriers || []).some((b) => s >= b.fromM && s <= b.toM);
     const tunnelAt = (s) => (config.noCrowd || []).some((b) => s >= b.fromM && s <= b.toM);
 

@@ -19,29 +19,41 @@ export const SHOP_NAMES_ES = [
   ['Fritanga', 'Don Chucho'], ['Cafetería', 'El Mirador'], ['Granero', 'La Bendición'], ['Billar', 'El Taco'], ['Papelería', 'El Lápiz'], ['Carnicería', 'Los Cerros'],
   ['Pandebono', 'Calientico'], ['Pollo asado', 'Kika'], ['Sancocho', 'Doña Ofelia'], ['Chocolate', 'con queso'], ['Cholados', 'La Subida'], ['Empanadas', 'Mi Tierra'],
 ];
+// [italy, 15 Dec] Italian: bars, forni, gelaterie and botteghe — invented names (style.signLocale "it")
+export const SHOP_NAMES_IT = [
+  ['Bar', 'Sport'], ['Panificio', 'Bellini'], ['Gelateria', 'La Dolce'], ['Alimentari', 'Da Nilde'], ['Trattoria', 'Il Gabbiano'], ['Pizzeria', 'Al Forno'],
+  ['Tabacchi', 'Nº 7'], ['Farmacia', 'San Rocco'], ['Enoteca', 'Le Crete'], ['Macelleria', 'Fratini'], ['Osteria', 'Del Ponte'], ['Pasticceria', 'Giulietta'],
+  ['Cicli', 'Baldacci'], ['Ferramenta', 'Orsi'], ['Fiori', 'Mimosa'], ['Edicola', 'Centrale'], ['Salumeria', 'Conti'], ['Caffè', 'Del Corso'],
+  ['Frutta e', 'Verdura'], ['Pescheria', 'La Lampara'], ['Libreria', 'Minerva'], ['Barbiere', 'Nello'], ['Ceramiche', 'Terra Rossa'], ['Albergo', 'Bellavista'],
+];
+const PAL_IT = [['#1f4a36', '#f4ead0'], ['#7a2320', '#f6efdc'], ['#f3ecd8', '#5a2a1e'], ['#24405e', '#f4ead0'], ['#e8dcc0', '#1f4a36'], ['#3b2b22', '#ecd9a4']];
 const PAL_ES = [['#f2c418', '#1e2a6a'], ['#c8282e', '#ffffff'], ['#1f5fae', '#ffffff'], ['#2e8a46', '#ffffff'], ['#ffffff', '#c8282e'], ['#f07a1e', '#ffffff']];
 const COLS = 4, ROWS = 6, CW = 256, CH = 192;
 const PAL = [['#1f4a36', '#f0e2b0'], ['#7a2a2a', '#f4ead0'], ['#24344f', '#f0e2b0'], ['#efe6cf', '#2a2a2e'], ['#3b2b22', '#e8c878'], ['#2d5a5a', '#f4ead0']];
 
 let atlas = null;
-const atlasEs = { tex: null };
+const atlasEs = { tex: null }, atlasIt = { tex: null };
 /** [ascenso polish] The Spanish boards: wide painted signs, a trade over a name, bold sans-serif (sRGB), built once. */
-export function signAtlasEs() {
-  if (atlasEs.tex) return atlasEs.tex;
+export function signAtlasEs() { return flatAtlas(atlasEs, SHOP_NAMES_ES, PAL_ES, 'Arial, Helvetica, sans-serif'); }
+/** [italy] The Italian boards: the same atlas, a serif hand on muted grounds. */
+export function signAtlasIt() { return flatAtlas(atlasIt, SHOP_NAMES_IT, PAL_IT, "Georgia, 'Times New Roman', serif"); }
+function flatAtlas(slot, names, pal, font) {
+  if (slot.tex) return slot.tex;
   const c = document.createElement('canvas'); c.width = COLS * CW; c.height = ROWS * CH;
   const x = c.getContext('2d');
-  SHOP_NAMES_ES.forEach(([a, b], k) => {
-    const X = (k % COLS) * CW, Y = Math.floor(k / COLS) * CH, [bg, fg] = PAL_ES[(k * 7 + (k >> 1)) % PAL_ES.length];
+  names.forEach(([a, b], k) => {
+    const X = (k % COLS) * CW, Y = Math.floor(k / COLS) * CH, [bg, fg] = pal[(k * 7 + (k >> 1)) % pal.length];
     x.fillStyle = bg; x.fillRect(X, Y, CW, CH);
     x.fillStyle = fg; x.fillRect(X, Y + CH - 16, CW, 6);
     x.textAlign = 'center'; x.textBaseline = 'middle';
-    const fit = (t, size, y0) => { let sz = size; do { x.font = `900 ${sz}px Arial, Helvetica, sans-serif`; sz -= 2; } while (x.measureText(t).width > CW - 24 && sz > 12); x.fillText(t, X + CW / 2, Y + y0); };
+    const fit = (t, size, y0) => { let sz = size; do { x.font = `900 ${sz}px ${font}`; sz -= 2; } while (x.measureText(t).width > CW - 24 && sz > 12); x.fillText(t, X + CW / 2, Y + y0); };
     fit(a.toUpperCase(), 40, 58); fit(b, 50, 124);
   });
-  atlasEs.tex = new THREE.CanvasTexture(c); atlasEs.tex.colorSpace = THREE.SRGBColorSpace; atlasEs.tex.anisotropy = 4;
-  return atlasEs.tex;
+  slot.tex = new THREE.CanvasTexture(c); slot.tex.colorSpace = THREE.SRGBColorSpace; slot.tex.anisotropy = 4;
+  return slot.tex;
 }
-let matEs = null;
+let matEs = null, matIt = null;
+export function signMaterialIt() { return matIt ||= new THREE.MeshStandardMaterial({ map: signAtlasIt(), roughness: .8, metalness: 0, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }); }
 export function signMaterialEs() { return matEs ||= new THREE.MeshStandardMaterial({ map: signAtlasEs(), roughness: .8, metalness: 0, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }); }
 
 /** The sign atlas: a canvas texture of the 24 boards (sRGB), built once. */
@@ -139,6 +151,6 @@ function flatSignMesh(list, name) {
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2));
   g.setIndex(I); g.computeBoundingBox(); g.computeBoundingSphere();
-  const m = new THREE.Mesh(g, signMaterialEs()); m.name = name; m.castShadow = false; m.receiveShadow = true; m.userData.bake = false; m.userData.box = g.boundingBox; m.userData.reach = 160;
+  const m = new THREE.Mesh(g, list[0]?.it ? signMaterialIt() : signMaterialEs()); m.name = name; m.castShadow = false; m.receiveShadow = true; m.userData.bake = false; m.userData.box = g.boundingBox; m.userData.reach = 160;
   return m;
 }

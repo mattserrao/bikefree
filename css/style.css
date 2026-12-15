@@ -1775,6 +1775,13 @@ canvas.pm-trace { width: 100%; aspect-ratio: 1.22; display: block; border-radius
   .pm-hslices .pm-slice { flex: 1 1 0; height: 44px; }
   .pm-hslices .pm-slice-tag { writing-mode: horizontal-tb; transform: translate(-50%, 50%); bottom: 50%; font-size: 10px; letter-spacing: .02em; padding: 4px 6px; max-width: calc(100% - 8px); overflow: hidden; text-overflow: ellipsis; }
   .pm-hslices .pm-slice-n { display: none; }   /* (no room for the count on a chip) */
+  /* [italy] a region open: its map the full width, the others the same chips under it */
+  .pm-slices { flex-wrap: wrap; }
+  .pm-slices .pm-slice.open { order: -1; flex: 0 0 100%; height: var(--open-h); }
+  .pm-slices .pm-slice:not(.open) { flex: 1 1 0; min-width: 0; width: auto; height: 44px; }
+  .pm-slices .pm-slice:not(.open) .pm-slice-tag { writing-mode: horizontal-tb; transform: translate(-50%, 50%); bottom: 50%; font-size: 9.5px; letter-spacing: 0; padding: 4px 5px; max-width: calc(100% - 6px); overflow: hidden; text-overflow: ellipsis; }
+  .pm-slices .pm-slice-n { display: none; }
+  .pm-hslices .pm-slice-tag { font-size: 9.5px; letter-spacing: 0; padding: 4px 5px; }
 }
 /* [1.6.2] a phone: the tour builder's Start and Save always in reach, at the bottom of the screen */
 @media (max-width: 560px) {

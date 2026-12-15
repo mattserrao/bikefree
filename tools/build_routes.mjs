@@ -38,7 +38,8 @@ for (const item of catalog) {
   if (!route.hasElevation) throw new Error(`${item.id}: elevation is required`);
   if (!Array.isArray(item.expectedKm) || item.expectedKm.length !== 2) throw new Error(`${item.id}: expectedKm needs [min, max]`);
   if (route.total / 1000 < item.expectedKm[0] || route.total / 1000 > item.expectedKm[1]) throw new Error(`${item.id}: route length outside expectedKm`);
-  if (item.oneWay && Math.max(...route.grade.map(Math.abs)) > 15) throw new Error(`${item.id}: grade exceeds 15%; inspect elevation before publishing`);
+  // [italy] maxGradePct: a climb whose real road is steeper (the Tre Cime's last ramps, Siena's walls: 18 %), checked against the published figure
+  if (item.oneWay && Math.max(...route.grade.map(Math.abs)) > (item.maxGradePct || 15)) throw new Error(`${item.id}: grade exceeds ${item.maxGradePct || 15}%; inspect elevation before publishing`);
   if (item.outAndBack) {
     for (let i = 0; i < route.turnIdx; i += 10) {
       const j = route.lat.length - 1 - i;
