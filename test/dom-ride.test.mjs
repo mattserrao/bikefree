@@ -90,7 +90,7 @@ test('smoke: choose a route, start, ride, finish; the summary shows it and it is
   assert.ok($('rideScreen').hidden);
   assert.ok(!fakeWorld.instances[0].running, 'the world stopped');
   // and it's in the history
-  $('historyBtn').click();
+  await (await import('../js/app/summary.js')).openHistory();   // ([1.6.1] the last-ride card's All rides: the header's Rides button is gone)
   await page.until(() => $('history').open, 2000, 'the history');
   assert.match($('histList').querySelector('.hist-name').textContent, /^Big Sur/);
   $('history').close();

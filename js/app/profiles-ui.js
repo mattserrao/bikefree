@@ -7,6 +7,7 @@ import { $, log, settings, profiles, session, imperial, fmtDist, distUnit, fmtEl
 import { fact } from './preview.js';
 import { refreshXp } from './xp-ui.js';   // [features, 12 Dec] the level on the menu
 import { renderAchFold } from './segments-ui.js';
+import { COUNTRY_FLAGS, COUNTRY_BY_CODE, paintAvatar } from './country-flags.js';   // [1.6.1] your flag as your icon
 
 // ---------- Profiles ----------
 const riderName = (p) => p.name?.trim() || `Rider ${profiles.all.indexOf(p) + 1}`;
@@ -24,7 +25,7 @@ async function renderProfile() {
   rideCache = await store.listRides().catch(() => []);
   const p = profiles.active;
   const st = profiles.stats(p.id, rideCache);
-  $('pAvatar').textContent = initials(p.name);
+  paintAvatar($('pAvatar'), p, initials(p.name));
   $('pName').textContent = p.name?.trim() ? p.name.trim() : 'Set up profile';
   $('pStats').textContent = p.name?.trim() ? `${st.rides} ${st.rides === 1 ? 'ride' : 'rides'} · ${fmtDist(st.distanceM, st.distanceM < 16000 ? 1 : 0)} ${distUnit()}` : '';
   // ([menu-simple 4] the banner shows once — the first visit; after that the header's profile button is the way in)
@@ -43,7 +44,8 @@ function fillProfileStats() {
 }
 function fillProfile() {
   const p = profiles.active, f = pform.elements, imp = imperial();
-  $('pdAvatar').textContent = initials(p.name);
+  pickedFlag = p.flag || '';
+  renderFlagPick();
   $('pdTitle').textContent = p.name?.trim() ? p.name.trim() : 'Your profile';
   $('pdSince').textContent = `Rider since ${new Date(p.createdAt).toLocaleDateString([], { month: 'long', year: 'numeric' })}`;
   const sw = $('pdSwitch');
@@ -70,6 +72,16 @@ function fillProfile() {
   fillProfileStats();
   setTimeout(() => { if (!f.pname.value) f.pname.focus(); }, 0);
 }
+// [1.6.1] the icon: a flag picked here (saved with the profile on Save), shown at once in the dialog's avatar
+let pickedFlag = '';
+function renderFlagPick() {
+  const p = profiles.active, f = COUNTRY_BY_CODE[pickedFlag];
+  paintAvatar($('pdAvatar'), { flag: pickedFlag }, initials(pform.elements.pname.value || p.name));
+  $('pdIconNow').textContent = f ? f.name : 'Initials';
+  $('pdFlagPick').innerHTML = `<button type="button" class="pd-flag${pickedFlag ? '' : ' on'}" data-flag="" role="radio" aria-checked="${!pickedFlag}" title="Your initials"><span class="avatar">${escapeHtml(initials(pform.elements.pname.value || p.name))}</span></button>` +
+    COUNTRY_FLAGS.map((x) => `<button type="button" class="pd-flag${x.code === pickedFlag ? ' on' : ''}" data-flag="${x.code}" role="radio" aria-checked="${x.code === pickedFlag}" title="${escapeHtml(x.name)}"><svg viewBox="0 0 30 20" aria-hidden="true">${x.svg}</svg></button>`).join('');
+}
+$('pdFlagPick').addEventListener('click', (e) => { const b = e.target.closest('[data-flag]'); if (!b) return; pickedFlag = b.dataset.flag; renderFlagPick(); });
 function openProfile() { renderProfile().then(fillProfile); fillProfile(); $('profileDlg').showModal(); }
 $('profileBtn').addEventListener('click', openProfile);
 $('welcomeBtn').addEventListener('click', openProfile);
@@ -113,6 +125,7 @@ $('profileDlg').addEventListener('close', () => {
     weightKg: kg > 20 ? Math.round(kg * 10) / 10 : profiles.active.weightKg,
     gender: f.pgender.value,
     ftp: Math.round(Number(f.pftp.value)) || profiles.active.ftp,
+    flag: COUNTRY_BY_CODE[pickedFlag] ? pickedFlag : null,   // [1.6.1]
   });
   useActiveProfile();
   log('app', `Profile saved: ${riderName(profiles.active)}`, 'ok');

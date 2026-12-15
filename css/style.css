@@ -1205,11 +1205,11 @@ canvas.pm-trace { width: 100%; aspect-ratio: 1.22; display: block; border-radius
 /* [workouts on routes, 14 Dec] the route preview's "Ride a workout": the chosen workout, its chart, the list */
 .pv-wk { display: grid; gap: 8px; margin: 2px 0 6px; }
 /* [1.6.0] Team Practice: one switch; its target and vs-team under it once on */
-.pv-tp { display: grid; justify-items: center; gap: 6px; margin: 2px 0; }
+.pv-tp { display: grid; justify-items: start; gap: 6px; margin: 6px 0 2px; }
 .pv-tp[hidden], .tp-more[hidden] { display: none; }
 .tp-sw { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; cursor: pointer; }
-.tp-more { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: center; }
-.tp-sub { color: var(--muted); font-size: 12px; text-align: center; }
+.tp-more { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.tp-sub { color: var(--muted); font-size: 12px; }
 .tp-sub:empty { display: none; }
 #hRace.tp .tp-line { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 2px 6px; font-size: 12px; }
 #hRace.tp .tp-line li { display: block; white-space: nowrap; }
@@ -1291,6 +1291,8 @@ canvas.pm-trace { width: 100%; aspect-ratio: 1.22; display: block; border-radius
 @media (max-width: 700px) { .hub-cont.hub-today { grid-template-columns: 1fr; } .td-img { min-height: 140px; max-height: 180px; } }
 .hub-row2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .hub-row2:not(:has(> :not([hidden]))) { display: none; }
+/* [1.6.1] no last ride yet: achievements take the row, so the next unlock stays beside the rider kit */
+.hub-last[hidden] + #hubAch, #hubNext[hidden] + #hubKit { grid-column: 1 / -1; }
 @media (max-width: 700px) { .hub-row2 { grid-template-columns: 1fr; } }
 .hub-k { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; font-weight: 700; color: var(--muted); }
 .hub-next { display: grid; grid-template-columns: 110px 1fr; gap: 14px; align-items: center; }
@@ -1679,3 +1681,40 @@ canvas.pm-trace { width: 100%; aspect-ratio: 1.22; display: block; border-radius
 .rotating .ach-dots i { background: var(--line); width: 6px; }
 .rotating:hover .ach-rot > .ach-slide, .rotating:hover .ach-dots i, .rotating.paused .ach-rot > .ach-slide, .rotating.paused .ach-dots i { animation-play-state: paused !important; }
 @media (prefers-reduced-motion: reduce) { .rotating .ach-rot > .ach-slide, .rotating .ach-dots i { animation: none !important; } .rotating .ach-rot > .ach-slide.on { opacity: 1; } .rotating .ach-dots i.on { background: var(--accent); width: 14px; } }
+
+/* [1.6.1] the last-ride card flips open into the recent rides (js/app/home.js openRecent; the flip: the Tours cards' .tf) */
+.ls-more { color: var(--accent-ink, var(--accent)); text-transform: none; letter-spacing: 0; }
+.rr-flip .tf-front { padding: 16px 18px; }
+.rr-back { padding: 16px 18px 14px; gap: 12px; }
+.rr-top { display: flex; align-items: baseline; gap: 10px; }
+.rr-top b { font-size: 18px; }
+.rr-top [data-rr-close] { margin-left: auto; width: 34px; height: 34px; padding: 0; font-size: 20px; line-height: 1; }
+.rr-row { align-content: start; grid-auto-columns: minmax(220px, 250px); }
+.rr-card { scroll-snap-align: start; border: 1px solid var(--line, rgba(0,0,0,.1)); border-radius: 14px; padding: 12px; display: grid; gap: 8px; align-content: start; background: var(--surface-2, rgba(0,0,0,.02)); }
+.rr-map { width: 100%; height: 86px; border-radius: 10px; background: var(--chip, rgba(0,0,0,.05)); display: block; }
+.rr-h { display: grid; gap: 2px; } .rr-h b { font-size: 15px; line-height: 1.25; }
+.rr-stats { gap: 10px 14px; } .rr-stats b { font-size: 15px; }
+.rr-foot { display: flex; flex-wrap: wrap; gap: 6px; min-height: 0; }
+.rr-foot:empty { display: none; }
+.rr-foot em { font-style: normal; font-size: 11.5px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft, rgba(255,122,26,.12)); color: var(--accent-ink, var(--accent)); }
+.rr-act { display: flex; justify-content: flex-end; }
+
+/* [1.6.1] a flag as your profile icon */
+.avatar.has-flag { padding: 0; overflow: hidden; background: none; box-shadow: inset 0 0 0 1px rgba(0,0,0,.12); }
+.avatar.has-flag svg { width: 100%; height: 100%; display: block; }
+.pd-icon summary { cursor: pointer; font-weight: 600; font-size: 14px; }
+.pd-icon summary .muted { font-weight: 400; margin-left: 6px; }
+.pd-flags { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 8px; margin-top: 10px; max-height: 210px; overflow: auto; padding: 2px; }
+.pd-flag { padding: 4px; border-radius: 8px; border: 2px solid transparent; background: var(--chip, rgba(0,0,0,.04)); display: grid; place-items: center; cursor: pointer; min-height: 36px; }
+.pd-flag svg { width: 100%; max-width: 36px; aspect-ratio: 3 / 2; display: block; border-radius: 2px; box-shadow: 0 0 0 1px rgba(0,0,0,.12); }
+.pd-flag.on { border-color: var(--accent); }
+
+/* [1.6.1] a tour stage's part of its route: under its row (js/app/tour-stage-parts.js) */
+.tb-stage > .tb-part { grid-column: 2 / 4; grid-row: 2; display: grid; gap: 6px; justify-items: start; margin: 0 0 6px; }
+.tb-part > select { max-width: 100%; }
+.tb-part-ed { display: grid; gap: 6px; width: 100%; }
+.tb-prof-ed canvas { width: 100%; height: 90px; display: block; touch-action: none; cursor: ew-resize; border-radius: 8px; background: var(--chip, rgba(0,0,0,.03)); }
+.tb-sec { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+.tb-sec label { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
+.tb-laps { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; }
+.tb-laps input { width: 72px; }

@@ -21,6 +21,7 @@ import { TEAM_KITS } from '../race/field.js';
 import { onView, setView } from './home.js';
 import { routeAt, wrapDist } from '../gpx.js';   // [1.0.2] the stage's profile on "Today's ride"
 import { loadRouteItem } from './route-loading.js';
+import { partEditorHtml, fillPartEditors, setPart, LAPS_MAX } from './tour-stage-parts.js';   // [1.6.1] a stage's part of its route
 
 // ---------- storage (per rider, this device) ----------
 const key = () => `bikefree.tours.v1.${profiles.active?.id || 'local'}`;
@@ -35,8 +36,9 @@ const ord = (n) => { const t = n % 100, u = n % 10; return `${n}${t >= 11 && t <
 function stageInfo(st) {
   const r = raceRoutes().find((x) => x.id === st.item);
   const n = st.laps > 1 ? st.laps : 1;   // ([1.0.2] a short circuit's laps: its distance and climbing that many times)
-  const km = st.km ?? (r?.km != null ? r.km * n : null), climb = st.climbM ?? (r?.climb != null ? r.climb * n : null);
-  return { name: `${st.name || r?.name || st.item}${n > 1 ? ` · ${n} laps` : ''}`, sub: st.sub || r?.where || '', km, climb, ok: !!r };
+  const km = st.km ?? (st.lengthM > 0 ? (st.lengthM / 1000) * n : r?.km != null ? r.km * n : null), climb = st.climbM ?? (r?.climb != null ? r.climb * n : null);
+  // ([1.6.1] a part of the route: its name after the route's — "Tour des Brumes · Le Mur")
+  return { name: `${st.name || r?.name || st.item}${st.part?.label ? ` · ${st.part.label}` : ''}${n > 1 ? ` · ${n} laps` : ''}`, sub: st.sub || r?.where || '', km, climb, ok: !!r };
 }
 // [brumes tours, 14 Dec] (owner: "tour cards should have an image from one of the route cards") a stage's route picture:
 // a Côte des Brumes route's own, a scenic route's, a CNY / SKAN route's map picture
@@ -91,7 +93,7 @@ function renderContinue() {
 const profCache = new Map();
 /** A stage's profile as points on a 400 × 60 box (its route loaded once; kept). */
 async function stageProfilePts(st, info) {
-  const key = `${st.item}@${st.startM || 0}x${st.laps || 1}`;
+  const key = `${st.item}@${st.startM || 0}x${st.laps || 1}+${st.lengthM || 0}`;
   if (profCache.has(key)) return profCache.get(key);
   const item = raceRoutes().find((r) => r.id === st.item)?.item;
   if (!item) return null;
@@ -130,7 +132,7 @@ export async function rideNextStage() {
     setup: { size: t.setup.size, mode: t.setup.mode, difficulty: t.setup.difficulty, plan: t.setup.plan, role: t.setup.role },
     onDone: (race) => stageDone(t.id, t.stage, race), summaryHtml: () => tourSummaryHtml(),
   });
-  if (!(await startRaceOn(st.item, { startM: st.startM || 0, laps: st.laps || 1 }))) setStageContext(null);
+  if (!(await startRaceOn(st.item, { startM: st.startM || 0, laps: st.laps || 1, lengthM: st.lengthM || null }))) setStageContext(null);
 }
 
 /** A stage's results into the tour (once, when they show); the tour's end into the ride's XP. */
@@ -403,31 +405,48 @@ export function startTour(id) {
 // ---------- Create a tour ----------
 // ([1.1.0] the stages as route rows, picked from the shared route browser: js/app/route-browser.js)
 let draft = { name: 'My tour', stages: [] }, adding = false;
+/** [1.6.1] A new stage: the whole route (the velodrome: 10 laps). */
+const newStage = (id) => (raceRoutes().find((r) => r.id === id)?.item?.velodrome ? { item: id, laps: 10, part: { kind: 'whole' } } : { item: id, part: { kind: 'whole' } });
 const bf = newFilters();
 function renderBuild({ keepFocus = false } = {}) {
   const box = $('rvBuild');
   if (!box) return;
   const routes = raceRoutes();
-  draft.stages = draft.stages.filter(Boolean);
-  const picked = draft.stages.map((id) => routes.find((r) => r.id === id)).filter(Boolean);
-  const km = picked.reduce((a, r) => a + (r.km || 0), 0), climb = picked.reduce((a, r) => a + (r.climb || 0), 0), top = Math.max(1, ...picked.map((r) => r.climb || 0));
+  // ([1.6.1] a stage: { item, part, startM, lengthM, laps … } — js/app/tour-stage-parts.js)
+  draft.stages = draft.stages.filter((st) => st && routes.some((r) => r.id === st.item));
+  const picked = draft.stages.map((st) => routes.find((r) => r.id === st.item));
+  const infos = draft.stages.map(stageInfo);
+  const km = infos.reduce((a, x) => a + (x.km || 0), 0), climb = infos.reduce((a, x) => a + (x.climb || 0), 0), top = Math.max(1, ...infos.map((x) => x.climb || 0));
   const full = picked.length >= MAX_STAGES, open = (adding || !picked.length) && !full;
   if (keepFocus && open) { renderPicker(routes); return; }
   box.innerHTML = `<div class="rv-two"><section class="hub-card rv-field">
       <div><label class="lab" for="tbName">Tour name</label><input type="text" id="tbName" value="${escapeHtml(draft.name)}" maxlength="40"></div>
       <div><span class="lab">Stages · ${picked.length} of ${MAX_STAGES}, ridden in this order, one per sitting</span>
-        <ol class="tb-stages">${picked.map((r, i) => rowHtml(r, { tag: 'li', liCls: 'tb-stage', cls: 'tb-row', extra: `<span class="tn">${i + 1}</span><button type="button" class="hbtn tb-x" data-tb-clear="${i}" aria-label="Remove stage ${i + 1}">×</button>` })).join('')}</ol>
+        <ol class="tb-stages">${picked.map((r, i) => rowHtml(partFact(r, draft.stages[i], infos[i]), { tag: 'li', liCls: 'tb-stage', cls: 'tb-row', laps: draft.stages[i].laps || 1, extra: `<span class="tn">${i + 1}</span><button type="button" class="hbtn tb-x" data-tb-clear="${i}" aria-label="Remove stage ${i + 1}">×</button>${partEditorHtml(draft.stages[i], i, r)}` })).join('')}</ol>
         ${full ? '' : open ? '' : '<button type="button" class="hbtn tb-add" id="tbAdd">+ Add a stage</button>'}</div>
       ${open ? `<div class="tb-pick"><div class="tb-pick-h"><b>Add stage ${picked.length + 1}</b>${picked.length ? '<button type="button" class="link" id="tbAddClose">Done adding</button>' : ''}</div><div class="rb-wrap" id="tbFilter"></div><ul class="rv-routes tb-list" id="tbList"></ul></div>` : ''}
-      ${picked.length ? `<div><span class="lab">Climbing by stage</span><div class="tb-prof">${picked.map((r, i) => `<div><i style="height:${Math.max(8, Math.round(((r.climb || 0) / top) * 54))}px"></i>Stage ${i + 1}</div>`).join('')}</div></div>
+      ${picked.length ? `<div><span class="lab">Climbing by stage</span><div class="tb-prof">${infos.map((x, i) => `<div><i style="height:${Math.max(8, Math.round(((x.climb || 0) / top) * 54))}px"></i>Stage ${i + 1}</div>`).join('')}</div></div>
       <div class="tour-tot">${picked.length} stage${picked.length === 1 ? '' : 's'} · total <b>${fmtDist(km * 1000, 1)} ${distUnit()}</b> · climbing <b>${Math.round(fmtElev(climb)).toLocaleString()} ${elevUnit()}</b></div>` : ''}
     </section>
     <section class="hub-card rv-field" id="tbField"></section></div>`;
   if (open) renderPicker(routes);
   drawRowTraces(box);
+  fillPartEditors(box, draft.stages, picked, () => renderTotals());
   $('tbField').innerHTML = fieldHtml({ xpLine: false }) + `<div class="rv-xp"><span>Win the tour</span><b>+600 XP · Tour winner jersey</b></div>
     <div class="tour-jl">${['lider', 'puntos', 'montana', 'equipo'].map((j) => `<span>${jerseySvg(j)}${JERSEYS[j]}</span>`).join('')}</div>
     <div class="tour-act"><button type="button" class="primary" id="tbStart" ${picked.length && trainer.connected ? '' : 'disabled'}>${!picked.length ? 'Add a stage to start' : trainer.connected ? 'Start stage 1' : 'Connect the trainer to start'}</button><button type="button" class="hbtn" id="tbSave" ${picked.length ? '' : 'disabled'}>Save tour</button></div>`;
+}
+/** [1.6.1] A stage's row shows its part's numbers (per lap: rowHtml multiplies by the laps). */
+const partFact = (r, st, info) => { const n = st.laps > 1 ? st.laps : 1; return st.lengthM > 0 ? { ...r, km: (info.km ?? 0) / n, climb: (info.climb ?? 0) / n } : r; };
+/** [1.6.1] A part moved: the stage rows' numbers and the totals, without redrawing the editors. */
+function renderTotals() {
+  const box = $('rvBuild'), infos = draft.stages.map(stageInfo);
+  if (!box) return;
+  const km = infos.reduce((a, x) => a + (x.km || 0), 0), climb = infos.reduce((a, x) => a + (x.climb || 0), 0), top = Math.max(1, ...infos.map((x) => x.climb || 0));
+  const tot = box.querySelector('.tour-tot');
+  if (tot) tot.innerHTML = `${infos.length} stage${infos.length === 1 ? '' : 's'} · total <b>${fmtDist(km * 1000, 1)} ${distUnit()}</b> · climbing <b>${Math.round(fmtElev(climb)).toLocaleString()} ${elevUnit()}</b>`;
+  box.querySelectorAll('.tb-prof > div > i').forEach((el, i) => { el.style.height = `${Math.max(8, Math.round(((infos[i]?.climb || 0) / top) * 54))}px`; });
+  box.querySelectorAll('.tb-stage').forEach((li, i) => { const n = li.querySelector('.rb-num > span'); if (n && infos[i]) n.textContent = `${fmtDist((infos[i].km || 0) * 1000, 1)} ${distUnit()} · ${Math.round(fmtElev(infos[i].climb || 0)).toLocaleString()} ${elevUnit()}`; });
 }
 function renderPicker(routes) {
   const f = $('tbFilter'), l = $('tbList');
@@ -438,16 +457,27 @@ function renderPicker(routes) {
   drawRowTraces(l);
 }
 function draftDef() {
-  const stages = draft.stages.filter(Boolean).map((id) => ({ item: id, name: raceRoutes().find((r) => r.id === id)?.name || id }));
+  const stages = draft.stages.filter(Boolean).map((st) => ({ ...st, part: st.part ? { ...st.part } : { kind: 'whole' }, name: raceRoutes().find((r) => r.id === st.item)?.name || st.item }));
   return { id: `mine-${Date.now().toString(36)}`, name: (draft.name || 'My tour').trim().slice(0, 40) || 'My tour', where: 'Your tour', stages };
 }
 bindFilterBar($('rvBuild'), bf, (o) => { if ($('tbFilter')) { if (!o?.keepFocus) $('tbFilter').innerHTML = ''; renderPicker(raceRoutes()); } });
 $('rvBuild')?.addEventListener('input', (e) => { if (e.target.id === 'tbName') draft.name = e.target.value; });
+// [1.6.1] a stage's part (its kind) and the velodrome's laps
+$('rvBuild')?.addEventListener('change', (e) => {
+  const k = e.target.closest('[data-tb-kind]');
+  if (k) {
+    const st = draft.stages[+k.dataset.tbKind];
+    if (st) { if (k.value === 'whole') setPart(st, null, 'whole'); else st.part = { kind: k.value }; renderBuild(); }
+    return;
+  }
+  const l = e.target.closest('[data-tb-laps]');
+  if (l) { const st = draft.stages[+l.dataset.tbLaps]; if (st) { st.laps = Math.max(1, Math.min(LAPS_MAX, Math.round(Number(l.value) || 1))); renderBuild(); } }
+});
 $('rvBuild')?.addEventListener('click', (e) => {
   const c = e.target.closest('[data-tb-clear]');
   if (c) { draft.stages.splice(+c.dataset.tbClear, 1); renderBuild(); return; }
   const add = e.target.closest('[data-tb-add][data-id]');
-  if (add) { if (draft.stages.length < MAX_STAGES) draft.stages.push(add.dataset.id); adding = draft.stages.length < MAX_STAGES && adding; renderBuild(); return; }
+  if (add) { if (draft.stages.length < MAX_STAGES) draft.stages.push(newStage(add.dataset.id)); adding = draft.stages.length < MAX_STAGES && adding; renderBuild(); return; }
   if (e.target.closest('#tbAdd')) { adding = true; renderBuild(); return; }
   if (e.target.closest('#tbAddClose')) { adding = false; renderBuild(); return; }
   if (e.target.closest('#tbSave')) { const def = draftDef(); const d = load(); d.mine = [...(d.mine || []), def].slice(-20); save(d); toast(`${def.name} saved under Tours`); showTab('tours'); return; }

@@ -57,11 +57,12 @@ let race = null;      // the Race, or null
 let R = null;         // { key, route, startM, setup, finishedNoted, lastEventAt }
 const raceKey = (setup) => `${session.route?.name}:${session.routeStart}:${session.routeFinishM ?? session.routeGoalM ?? 'lap'}:${setup.size}:${setup.mode}:${setup.difficulty}:${setup.plan}:${setup.role}:${settings.ftp}:${stageCtx ? `${stageCtx.tourId}#${stageCtx.stage}` : ''}`;
 /** A route a race can run on: a course with a line to follow (not Endless, not a network free ride). */
-export const raceable = (r) => !!r && !r.velodrome && !r.endless && !r.endlessRide && !r.free;
+export const raceable = (r) => !!r && !r.endless && !r.endlessRide && !r.free;   // ([1.6.1] the velodrome too: a bunch race over so many laps)
 
 /** The race's finish (ridden metres): the ride's finish or goal, else one lap (a loop), else the route's end, else 10 km. */
 function finishOf(r) {
   // ([1.0.2] owner: "allow laps for very short routes" — a tour stage of so many laps round a loop)
+  if (raceStartNow()?.lengthM > 0) return raceStartNow().lengthM;   // ([1.6.1] a tour stage on part of a route)
   const laps = raceStartNow()?.laps || 1, lap = r.netRide && !r.netOpen && r.lapM > 0 ? r.lapM : r.closed && r.total > 0 ? r.total : 0;
   if (laps > 1 && lap > 0 && session.routeFinishM == null) return lap * laps;
   if (session.routeFinishM != null) return session.routeFinishM;

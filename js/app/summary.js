@@ -208,7 +208,8 @@ $('histList').addEventListener('click', async (e) => {
     renderProfile();
   }
 });
-$('historyBtn').addEventListener('click', async () => { await renderHistory(); $('history').showModal(); });
+/** [1.6.1] Saved rides (the last-ride card's All rides; the header's Rides button is gone). */
+export async function openHistory() { await renderHistory(); $('history').showModal(); }
 
 // ---------- Crash recovery ----------
 // A snapshot of the ride every 15 s, and ([review 27 Nov]) at once when the page is hidden or put away (a closed tab
