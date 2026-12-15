@@ -76,6 +76,7 @@ export function placeOf(it, cities = []) {
     const c = cities.find((x) => `builtin-graph-${x.id}` === it.baseId);
     return { key: it.baseId, name: it.name, sub: it.park, at: c?.at || null, scenery: it.baseId, stage: it.stage, city: true };
   }
+  if (it.velodrome) return { key: 'velodrome', name: 'Velodrome', sub: it.park, at: null, scenery: it.id, stage: it.stage, bubble: 'Indoors' };   // [1.4.0]
   if (it.endless) return { key: 'endless', name: 'Endless', sub: 'A world without end', at: null, scenery: null, stage: it.stage, bubble: 'Anywhere' };
   if (it.group === 'My routes' || it.custom) return { key: 'mine', name: 'Your routes', sub: 'GPX files you added', at: null, scenery: null, bubble: 'Yours' };
   const at = it.outline?.[0] || (it.stats?.lat ? [it.stats.lat[0], it.stats.lon[0]] : null);

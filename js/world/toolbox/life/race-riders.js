@@ -19,11 +19,14 @@ const RIDER_LANE_FRAC = 0.22;   // the rider's own line (× road width right of 
 
 /** Full rider models for the nearest riders, by quality (the rest are the instanced figure); live shadows from High up
  *  (Light and Balanced: the models' soft contact shadow only — the budget check, tools/race_app_check.mjs). */
-export const RACE_NEAR = { low: 1, balanced: 3, high: 5, ultra: 8 };
+// ([1.4.0] owner: "half the riders are the “modern” rider model, half are the older model. They need to be on the modern
+//  model" — 3 on Balanced left most of a bunch in view as the figure: every rider in the bunch on the model now, the figure
+//  only for the ones far up or down the road)
+export const RACE_NEAR = { low: 8, balanced: 16, high: 20, ultra: 24 };
 export const RACE_SHADOWS = { low: false, balanced: false, high: true, ultra: true };
-const NEAR_M = 45, HYST = 6;
+const NEAR_M = 140, HYST = 10;
 /** [1.3.2] Name plates over the nearest riders: how many, how far, how big (m) and how high over the road. */
-export const PLATES = { count: 8, farM: 70, w: 1.5, h: .3, y: 2.05 };   // full model within this of the camera (with hysteresis: no flicker at the edge)
+export const PLATES = { count: 8, farM: 60, w: 1.3, h: .26, y: 2.05 };   // full model within this of the camera (with hysteresis: no flicker at the edge)
 const _o = { pos: new THREE.Vector3(), fwd: new THREE.Vector3(), flat: new THREE.Vector3() };
 const _f = new THREE.Vector3();
 
@@ -43,7 +46,7 @@ export class RaceRiders {
       world.scene.add(sp); this.plates.push({ sprite: sp, id: null });
     }
     this.state = new Map();  // rider id → { ps, crank, phase, look, pos, fwd, sf, near }
-    for (let i = 0; i < (loadRider ? near : 0); i++) {
+    for (let i = 0; i < (loadRider ? Math.min(near, capacity) : 0); i++) {   // ([1.4.0] no more models than riders)
       loadRider({ kitHue: 0, kitLight: 1 }).then((m) => {
         if (this.disposed) { m.dispose(); return; }
         m.group.name = `Race rider ${i + 1}`; m.group.visible = false; world.scene.add(m.group);
@@ -129,7 +132,20 @@ export class RaceRiders {
   }
   _plates(riders) {
     if (!this.plates.length) return;
-    const near = riders.filter((r) => r.name).map((r) => this.state.get(r.id)).filter((st) => st && st.d < PLATES.farM).sort((a, b) => a.d - b.d).slice(0, this.plates.length);
+    const cand = riders.filter((r) => r.name).map((r) => this.state.get(r.id)).filter((st) => st && st.d < PLATES.farM).sort((a, b) => a.d - b.d);
+    // ([1.4.0] a bunch: no plate over a nearer one's — each plate's box on screen, the nearest first)
+    const cam = this.world.camera, near = [], boxes = [];
+    for (const st of cand) {
+      if (near.length >= this.plates.length) break;
+      if (cam) {
+        _f.set(st.pos.x, st.pos.y + PLATES.y, st.pos.z).project(cam);
+        if (_f.z > 1) continue;
+        const hw = (PLATES.w / 2) / Math.max(1, st.d) * 1.6, hh = (PLATES.h / 2) / Math.max(1, st.d) * 1.6;
+        if (boxes.some((b) => Math.abs(b.x - _f.x) < b.hw + hw && Math.abs(b.y - _f.y) < b.hh + hh)) continue;
+        boxes.push({ x: _f.x, y: _f.y, hw, hh });
+      }
+      near.push(st);
+    }
     const keep = new Set(near.map((st) => st.r.id));
     for (const p of this.plates) if (p.id != null && !keep.has(p.id)) { p.id = null; p.sprite.visible = false; }
     for (const st of near) {

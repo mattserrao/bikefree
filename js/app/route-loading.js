@@ -38,6 +38,14 @@ function graphNet(url, name) {
   return graphNets.get(url);
 }
 async function loadRouteItemNow(item) {
+  if (item.velodrome) {
+    // [1.4.0] the velodrome: a flat lap loop (js/velodrome/track.js); its world: js/world/velodrome-world.js
+    const { makeVelodromeRoute } = await import('../velodrome/track.js');
+    const route = await makeVelodromeRoute({ id: item.routeId, name: item.name });
+    route.note = item.note || route.note;
+    routeCache.set(item.id, route);
+    return route;
+  }
   if (item.endless) {
     // [endless] generated as you ride (js/endless/course.js); its world: js/world/endless-world.js
     const { makeEndlessRoute } = await import('../endless/course.js');

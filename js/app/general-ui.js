@@ -8,6 +8,7 @@ import { dataStore } from '../data/index.js';
 import { generalStatus } from '../general-achievements.js';
 import { $, toast, log, profiles, fmtDist, distUnit, fmtElev, elevUnit, escapeHtml } from './core.js';
 import { kitNow } from './kit-ui.js';
+import { achievementToast } from './ach-toast.js';   // [1.4.0]
 
 let docP = null;
 const loadDoc = () => (docP ||= fetch('routes/general-achievements.json').then((r) => (r.ok ? r.json() : null)).catch(() => { docP = null; return null; }));
@@ -54,7 +55,7 @@ export async function checkGeneral({ announce = false } = {}) {
   const fresh = generalStatus(doc, f).filter((x) => x.done && !have.has(x.a.id));
   for (const x of fresh) {
     try { await dataStore().unlockAchievement(u, x.a.id, { at: Date.now() }); } catch (err) { log('app', `Achievement: ${err?.message || err}`, 'debug'); continue; }
-    if (announce) toast(`Achievement unlocked · ${x.a.name}`);
+    if (announce) achievementToast({ name: x.a.name, description: x.a.description, icon: x.a.icon || 'medal' });   // ([1.4.0])
   }
   await payGeneral(u, doc, generalStatus(doc, f).filter((x) => x.done || have.has(x.a.id)).map((x) => x.a));
   if (fresh.length) { log('app', `General achievements: ${fresh.map((x) => x.a.name).join(', ')}`, 'ok'); document.dispatchEvent(new (document.defaultView?.CustomEvent || CustomEvent)('bf:home')); }

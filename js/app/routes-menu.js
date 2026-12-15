@@ -23,7 +23,12 @@ const DEMO_ROUTE = { id: 'builtin-demo-hills', kind: 'route', name: 'Demo Hills 
 // seeded sequence; every mile choose flat, rolling, climb or descend with ◀ ▶
 const ENDLESS_ROUTE = { id: 'builtin-endless', routeId: 'endless', kind: 'route', name: 'Endless', park: 'Six biomes · choose the terrain every mile', group: 'Scenic routes — 3D',
   endless: true, free: true, stage: 'production', tags: ['varied'], note: 'A world without end: farmland, northern forest and lakes, alpine mountains, the coast, desert canyons and arctic tundra' };
+// [1.4.0] the velodrome (js/velodrome/track.js, js/world/velodrome-world.js): an indoor arena, a 1 km wooden figure 8 — free
+// laps as a route, and the default scenery for the FTP test and the workouts
+const VELODROME_ITEM = { id: 'builtin-velodrome', routeId: 'velodrome', kind: 'route', name: 'Velodrome', park: 'Indoor arena · 1 km wooden figure 8', group: 'Scenic routes — 3D',
+  velodrome: true, stage: 'production', tags: ['flat'], outline: velodromeOutline(12), note: 'An indoor arena: a 1 km wooden figure 8, banked in both bends, one straight over the other on a bridge — flat to ride all the way round. The home of the FTP test and the workouts.' };
 let routeItems = [];
+import { velodromeOutline } from '../velodrome/track.js';
 let parkItems = null;
 let netItems = [];          // network presets (choose your turns): listed as routes, not as scenery
 // [pgh] free-ride road graphs (tools/build_pgh.py → js/graph.js, js/world/graph-world.js): every street, trail and
@@ -89,7 +94,7 @@ async function refreshRouteList(selectId) {
   const [library, parks] = await Promise.all([store.listLibrary('route').catch(() => []), loadParks(), loadIdeas()]);
   const mine = library.map((r) => ({ ...r, group: 'My routes' }));
   // a city loop with a network is listed as its presets (the loop itself is one of them); it stays a scenery choice
-  routeItems = [ENDLESS_ROUTE, ...parks, ...netItems, ...mine];   // (Demo Hills off the list — user, 25 Nov: "The other maps should be removed"; its files stay for the tests)
+  routeItems = [VELODROME_ITEM, ENDLESS_ROUTE, ...parks, ...netItems, ...mine];   // (Demo Hills off the list — user, 25 Nov: "The other maps should be removed"; its files stay for the tests)
   if (selectId || !routeItems.some((r) => r.id === selectedRouteId)) selectedRouteId = selectId || defaultRouteId(routeItems);
   // The list shows straight from the catalog (PLAN 7.11): a park's numbers and outline are baked into it
   // (tools/build_routes.mjs), so no GPX or scenery is fetched first. Scenery loads when a ride starts (openWorld).
@@ -306,5 +311,5 @@ $('routeCards').addEventListener('click', (e) => {
 export {
   routeItems, parkItems, netItems, cityScenery, graphCityOf, routeCache, selectedRouteId, setSelectedRouteId, resetRouteList,
   refreshRouteList, routesLoaded, routeOutline, GOALS, goalTags, routeGoal, routeCards, renderRouteCards,
-  drawThumbs,
+  drawThumbs, VELODROME_ITEM,
 };

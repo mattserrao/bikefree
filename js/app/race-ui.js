@@ -57,7 +57,7 @@ let race = null;      // the Race, or null
 let R = null;         // { key, route, startM, setup, finishedNoted, lastEventAt }
 const raceKey = (setup) => `${session.route?.name}:${session.routeStart}:${session.routeFinishM ?? session.routeGoalM ?? 'lap'}:${setup.size}:${setup.mode}:${setup.difficulty}:${setup.plan}:${setup.role}:${settings.ftp}:${stageCtx ? `${stageCtx.tourId}#${stageCtx.stage}` : ''}`;
 /** A route a race can run on: a course with a line to follow (not Endless, not a network free ride). */
-export const raceable = (r) => !!r && !r.endless && !r.endlessRide && !r.free;
+export const raceable = (r) => !!r && !r.velodrome && !r.endless && !r.endlessRide && !r.free;
 
 /** The race's finish (ridden metres): the ride's finish or goal, else one lap (a loop), else the route's end, else 10 km. */
 function finishOf(r) {

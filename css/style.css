@@ -1516,3 +1516,67 @@ canvas.pm-trace { width: 100%; aspect-ratio: 1.22; display: block; border-radius
 /* (the kit's tabs keep their own widths: two rows of the rider's) */
 .kit-tabs .seg { justify-content: flex-start; }
 .kit-tabs .seg button { flex: 0 0 auto; }
+/* [1.4.0] achievement cards: top centre, with the achievement's icon, 14 s */
+.ach-toasts { position: fixed; left: 50%; top: calc(env(safe-area-inset-top) + 64px); transform: translateX(-50%); z-index: 55; display: grid; gap: 8px; pointer-events: none; width: min(460px, 92vw); }
+.ach-toast { display: grid; grid-template-columns: 52px 1fr; gap: 12px; align-items: center; padding: 12px 16px; border-radius: 16px; background: var(--overlay); border: 1px solid var(--attn-line); box-shadow: var(--shadow-pop); color: var(--ink);
+  opacity: 0; transform: translateY(-10px) scale(.98); transition: opacity .35s ease-out, transform .35s ease-out; }
+.ach-toast.on { opacity: 1; transform: none; }
+.ach-toast .ach-ic { width: 52px; height: 52px; border-radius: 14px; display: grid; place-items: center; background: linear-gradient(135deg, #ffb057, #ff7a1a); color: #fff; }
+.ach-toast .ach-ic svg { width: 30px; height: 30px; }
+.ach-toast small { display: block; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent-ink, #ff7a1a); font-weight: 700; }
+.ach-toast b { display: block; font-size: 17px; line-height: 1.25; }
+.ach-toast em { display: block; font-style: normal; font-size: 13px; color: var(--muted); line-height: 1.3; }
+/* [1.4.0] a tip while it loads */
+.load-tip { margin: 14px 0 0; padding: 10px 12px; border-radius: 12px; background: var(--inset); font-size: 13.5px; line-height: 1.4; min-height: 2.8em; }
+.load-tip:empty { display: none; }
+.load-tip b { display: inline-block; margin-right: 6px; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--accent-ink, #ff7a1a); }
+
+/* [1.4.0] (owner: "Review the alignment of the UI pieces … one grid for all, one-width right column, aligned bottom row")
+   the ride HUD on a computer: one margin from the screen's edges, one gap, one corner, one padding, one label style; the
+   right column one width (the grade, the race, the buttons); the minimap's bottom level with the power bar's; the
+   messages over the power bar, off the elevation profile. (A phone keeps its own layout below 600 px.) */
+@media (min-width: 601px) {
+  .hud { --hud-m: 20px; --hud-gap: 10px; --hud-r: 16px; --hud-py: 12px; --hud-px: 16px; --hud-col: 252px; }
+  .hud .glass, .hud .strip { border-radius: var(--hud-r); }
+  .hud-tl { left: var(--hud-m); top: var(--hud-m); padding: var(--hud-py) 6px; }
+  .hud-tl .cell { padding: 0 var(--hud-px); }
+  .hud-right { right: var(--hud-m); top: var(--hud-m); gap: var(--hud-gap); width: var(--hud-col); justify-items: stretch; }
+  .hud-right > .glass { padding: var(--hud-py) var(--hud-px); min-width: 0; box-sizing: border-box; width: 100%; }
+  .hud-buttons { justify-content: flex-end; }
+  .hud-top { top: var(--hud-m); gap: var(--hud-gap); }
+  .hud .tr-row small, .hud-race .rc-pos small, .hud-race .rc-gaps small, .hud-tl small { font-size: 11px; letter-spacing: .8px; }
+  .minimap { left: var(--hud-m); bottom: var(--hud-strip-bottom, 88px); border-radius: var(--hud-r); width: clamp(150px, 21vh, 210px); }
+  .emote-menu { width: 100%; box-sizing: border-box; }
+}
+#rideScreen:not([hidden]) ~ .toast { bottom: calc(var(--ride-strip-top, 200px) + 10px); }   /* (over the power bar, not the profile) */
+/* [1.4.0] (owner: "perform a mobile only polish round on the sizing and layouts") a phone's menus: the home's two big cards
+   one above the other (two side by side left each a sliver, the title over its words), the back button on one line, the
+   version stamp off the content it covered */
+@media (max-width: 600px) {
+  .hub-modes { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .hub-mode.hm-big { min-height: 210px; }
+  .hub-mode.hm-big .hm-tx { padding: 16px 18px 18px; gap: 6px; }
+  .hub-mode.hm-big b { font-size: 30px; }
+  .hub-mode.hm-big small { font-size: 14px; line-height: 1.4; }
+  .hm-live { font-size: 12px; padding: 5px 10px; }
+  .pm-back { white-space: nowrap; flex: none; }
+  .ver { display: none; }
+  /* the ride: the route's name on a glass chip (dark words over a dark scene — the velodrome's roof — went unread), two lines at most */
+  .hud-title { font-size: 13px; line-height: 1.3; color: #fff; text-shadow: none; background: rgba(18,20,26,.5); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+    padding: 5px 10px; border-radius: 10px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; max-width: 100%; box-sizing: border-box; }
+}
+/* [1.4.0] a phone on its side: the same grid, tighter (the strip had covered the rider; the right column a third of the screen) */
+@media (max-height: 500px) and (orientation: landscape) and (min-width: 601px) {
+  .hud { --hud-m: 8px; --hud-gap: 6px; --hud-r: 12px; --hud-py: 6px; --hud-px: 10px; --hud-col: 184px; }
+  .hud .tr-row small, .hud-race .rc-pos small, .hud-race .rc-gaps small, .hud-tl small { font-size: 9.5px; letter-spacing: .5px; }
+  .tr-main b { font-size: 24px; }
+  .tr-row b { font-size: 14px; }
+  .hud-tl b { font-size: 18px; }
+  .hud-btn { width: 36px; height: 36px; }
+  .strip { padding: 4px 14px 6px; }
+  .pw b { font-size: 38px; }
+  .strip .side b { font-size: 22px; }
+  .strip .gear b { font-size: 20px; }
+  .minimap { width: 104px; }
+  .hud-race { font-size: 11px; }
+}

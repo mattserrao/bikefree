@@ -18,6 +18,7 @@ import { previewWorkout, workoutForStart } from './workouts-ui.js';
 import { openSummary } from './summary.js';
 import { prepareRace, raceRidersFor, raceDots, currentRace, raceCall } from './race-ui.js';   // [features, 12 Dec] races against bots
 import { ghostNow } from './ghost-ui.js';   // [1.3.2] the ghost
+import { showTips } from './load-tips.js';   // [1.4.0] tips while it loads
 
 // ---------- Start and finish arches in the 3D world ----------
 // START about ten seconds of easy pedalling in, named for where you are; FINISH (or GOAL, when you keep
@@ -118,6 +119,7 @@ function beginLoad(plan) {
   $('loadPic').hidden = true;
   $('loadSteps').innerHTML = '';
   setLoadInfo(run, session.mode === 'route' ? session.route : null);
+  showTips($('loadTip'), session.mode === 'route' ? session.route : null);   // ([1.4.0] a tip at a time while it loads)
   showLoadProgress(0, 'Getting ready…');
   const tick = () => {
     if (loadRun !== run || run.ended) return;
@@ -227,7 +229,7 @@ function loadBg(on) {
   if (on && !still) { v.preload = 'auto'; v.play()?.catch?.(() => {}); } else v.pause?.();
 }
 function endLoad() {
-  loadBg(false);
+  loadBg(false); showTips(null);
   $('loadScreen').hidden = true;
   loadRun = null;
   session.setHeld(false);
@@ -237,7 +239,7 @@ function cancelLoad() {
   const run = loadRun;
   loadRun = null;
   run.finish('cancel');
-  loadBg(false);
+  loadBg(false); showTips(null);
   $('loadScreen').hidden = true;
   session._resumeAfterHold = false;   // (a press meanwhile doesn't start it on the menu)
   session.setHeld(false);
@@ -417,7 +419,8 @@ async function openWorld(route) {
     // ([open items, 6 Dec] every world's static geometry released after upload, not the route scenes' only — the bench
     //  measures the heap this way; ?keepGeometry=1 keeps it)
     (await import('../world/toolbox/core/release.js')).setGeometryRelease(!new URLSearchParams(location.search).has('keepGeometry'));
-    if (base.graph) WorldClass = (await import('../world/graph-world.js')).GraphWorld;   // [pgh] a free-ride road graph: its own light world
+    if (base.velodrome) WorldClass = (await import('../world/velodrome-world.js')).VelodromeWorld;   // [1.4.0] the indoor arena
+    else if (base.graph) WorldClass = (await import('../world/graph-world.js')).GraphWorld;   // [pgh] a free-ride road graph: its own light world
     else if (base.endless) WorldClass = (await import('../world/endless-world.js')).EndlessWorld;   // [endless] generated as you ride
     else {
       worldModule = worldModule || await import('../world/world.js');

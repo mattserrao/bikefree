@@ -22,7 +22,7 @@ export const DEFAULT_SETTINGS = {
   minimap: 'follow',      // ride-screen minimap: follow (zoomed in, ~3 km across: the default) | course (whole route) | off (phones: off, set once)
   minimapView: 'follow',  // the minimap's view when it's turned back on (Settings: Minimap on/off + its view)
   worldWeather: 'clear',  // 3D weather: clear | marine | clouds | rain
-  scenery: 'builtin-park-goingtothesun', // 3D loop shown behind free rides and workouts
+  scenery: 'builtin-velodrome',   // ([1.4.0] the velodrome: the FTP test's and the workouts' home) // 3D loop shown behind free rides and workouts
   mapLandmarks: true,
   fpsCounter: false,      // [test ride 28 Nov] a small frame-rate readout on the ride screen (More graphics)
   bugFinder: false,       // [test ride 28 Nov] handlebar Up flags a visual issue (saved for a .txt), Down saves a screenshot     // the city panel's map shows its landmarks (PLAN 7.9; the toggle at the map's bottom right)
@@ -74,6 +74,9 @@ export function loadSettings() {
     // 11 Dec (user: "by default, auto resolution adjustment unchecked. Resolution starts at 100%"): set once — a saved
     // auto resolution goes off at 100 %; turning it back on after that is kept
     if (!s.resFixed) { s.gfx.autoRes = false; s.gfx.res = 1; s.resFixed = true; }
+    // [1.4.0] the velodrome is the workouts' and the FTP test's home: the old default scenery (Going-to-the-Sun) moves there
+    // once; a choice made after that is kept
+    if (!s.veloHome) { if (s.scenery === 'builtin-park-goingtothesun') s.scenery = 'builtin-velodrome'; s.veloHome = true; }
     if (s.worldQuality === 'ultra') s.worldQuality = 'high';   // [visual rework, 6 Dec] Ultra folded into High (its PBR trims and look are High's now)
     // 23 Nov (user: "on mobile set default to off"): phones ride without the minimap — set once; turning it on is kept
     if (!s.phoneMap) { if (isPhone()) { if (s.minimap !== 'off') s.minimapView = s.minimap; s.minimap = 'off'; } s.phoneMap = true; }
