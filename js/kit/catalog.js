@@ -77,6 +77,9 @@ export const KIT_ITEMS = [
   { id: 'shorts-black', slot: 'shorts', name: 'Black', how: 'Your first kit', unlock: [{ type: 'default' }], color: '#121418' },
   { id: 'shorts-navy', slot: 'shorts', name: 'Navy', how: 'Reach level 4', unlock: [{ type: 'level', level: 4 }], color: '#1c2b4a' },
   { id: 'shorts-white', slot: 'shorts', name: 'White', how: 'Reach level 12', unlock: [{ type: 'level', level: 12 }], color: '#e8e7e2' },
+  // ([1.2.1] the levels after 15: something every 2–3 levels)
+  { id: 'shorts-burgundy', slot: 'shorts', name: 'Burgundy', how: 'Reach level 22', unlock: [{ type: 'level', level: 22 }], color: '#5b1a24' },
+  { id: 'shorts-olive', slot: 'shorts', name: 'Olive', how: 'Reach level 37', unlock: [{ type: 'level', level: 37 }], color: '#4a5232' },
   // ---------- frames (main colour, accents)
   { id: 'frame-bikefree', slot: 'frame', name: 'bikefree', how: 'Your first bike', unlock: [{ type: 'default' }], a: '#1f2a44', b: '#ff7a1a' },
   { id: 'frame-rosso', slot: 'frame', name: 'Rosso', how: 'Reach level 5', unlock: [{ type: 'level', level: 5 }], a: '#b3121f', b: '#f4f4f0' },
@@ -95,12 +98,16 @@ export const KIT_ITEMS = [
   { id: 'helmet-black', slot: 'helmet', name: 'Black', how: 'Free', unlock: [{ type: 'free' }], color: '#151618' },
   { id: 'helmet-red', slot: 'helmet', name: 'Red', how: 'Reach level 6', unlock: [{ type: 'level', level: 6 }], color: '#c8202a' },
   { id: 'helmet-gold', slot: 'helmet', name: 'Gold', how: 'Win a race', unlock: [{ type: 'race', place: 1, minField: 2 }], color: '#d4a72c' },
+  { id: 'helmet-blue', slot: 'helmet', name: 'Blue', how: 'Reach level 17', unlock: [{ type: 'level', level: 17 }], color: '#1f5fbf' },   // ([1.2.1])
+  { id: 'helmet-green', slot: 'helmet', name: 'Racing green', how: 'Reach level 32', unlock: [{ type: 'level', level: 32 }], color: '#1f4d36' },
+  { id: 'helmet-chrome', slot: 'helmet', name: 'Chrome', how: 'Reach level 47', unlock: [{ type: 'level', level: 47 }], color: '#c9ced4' },
   // ---------- glasses ([home, 14 Dec] the aero visor's lens: the eyes are behind it)
   { id: 'glasses-dark', slot: 'glasses', name: 'Dark lens', how: 'Your first visor', unlock: [{ type: 'default' }], color: null },
   { id: 'glasses-smoke', slot: 'glasses', name: 'Smoke', how: 'Free', unlock: [{ type: 'free' }], color: '#4a4d52' },
   { id: 'glasses-gold', slot: 'glasses', name: 'Gold mirror', how: 'Reach level 11', unlock: [{ type: 'level', level: 11 }], color: '#d9a62a' },
   { id: 'glasses-blue', slot: 'glasses', name: 'Blue mirror', how: 'Reach level 13', unlock: [{ type: 'level', level: 13 }], color: '#2a7fd9' },
   { id: 'glasses-red', slot: 'glasses', name: 'Fire mirror', how: 'Finish a tour', unlock: [{ type: 'tour', kind: 'finish' }], color: '#e0482a' },
+  { id: 'glasses-green', slot: 'glasses', name: 'Green mirror', how: 'Reach level 42', unlock: [{ type: 'level', level: 42 }], color: '#2fae6a' },   // ([1.2.1])
   // ---------- socks (a band above the shoe)
   { id: 'socks-none', slot: 'socks', name: 'No socks', how: 'Your first kit', unlock: [{ type: 'default' }], color: null },
   { id: 'socks-white', slot: 'socks', name: 'White', how: 'Free', unlock: [{ type: 'free' }], color: '#f0efe9' },
@@ -108,6 +115,7 @@ export const KIT_ITEMS = [
   { id: 'socks-brumes', slot: 'socks', name: 'Brumes finisher', how: 'Finish the Grand Tour des Brumes', unlock: [{ type: 'tour', kind: 'finish', tour: 'grand-tour-brumes' }], color: '#7fa9c9' },
   { id: 'socks-fluo', slot: 'socks', name: 'Fluo', how: 'Reach level 7', unlock: [{ type: 'level', level: 7 }], color: '#d7ff1e' },
   { id: 'socks-orange', slot: 'socks', name: 'bikefree orange', how: 'Reach level 9', unlock: [{ type: 'level', level: 9 }], color: '#ff7a1a' },
+  { id: 'socks-red', slot: 'socks', name: 'Red', how: 'Reach level 27', unlock: [{ type: 'level', level: 27 }], color: '#c8202a' },   // ([1.2.1])
   // ---------- skin tones ([rider body, 13 Dec] owner: "skin tone"; all free to choose)
   { id: 'skin-1', slot: 'skin', name: 'Light', how: 'Free', unlock: [{ type: 'free' }], color: '#f1cfb3' },
   { id: 'skin-2', slot: 'skin', name: 'Fair', how: 'Free', unlock: [{ type: 'free' }], color: '#e5b893' },

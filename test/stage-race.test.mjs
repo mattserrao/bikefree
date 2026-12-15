@@ -103,8 +103,8 @@ test('tour XP and kit: the stage × 1.25, the tour\'s end, a jersey kept unlocks
   const single = rideAward({ race: { place: 1, field: 20, difficulty: 'medium' } }).xp;
   const stage = rideAward({ race: { place: 1, field: 20, difficulty: 'medium', stage: 0, tourId: 'vuelta-al-valle' } }).xp;
   assert.equal(stage, Math.round(single * XP.race.stage));
-  const a = rideAward({ tour: { id: 'vuelta-al-valle', name: 'Vuelta al Valle', gcPlace: 1, jerseys: [{ id: 'lider', name: 'Leader' }, { id: 'montana', name: 'Mountains' }], teamWin: true } });
-  assert.equal(a.xp, XP.tour.finish + XP.tour.gc[0] + 2 * XP.tour.jersey + XP.tour.team);
+  const a = rideAward({ tour: { id: 'vuelta-al-valle', name: 'Vuelta al Valle', stages: 2, gcPlace: 1, jerseys: [{ id: 'lider', name: 'Leader' }, { id: 'montana', name: 'Mountains' }], teamWin: true } });
+  assert.equal(a.xp, 2 * (XP.tour.finish + XP.tour.gc[0] + 2 * XP.tour.jersey + XP.tour.team), '[1.2.1] per stage');
   const u = unlockedKit(kitFacts({ awards: [a] }));
   for (const id of ['jersey-lider', 'jersey-montana', 'jersey-tour-valle']) assert.ok(u.has(id), id);
   assert.ok(!u.has('jersey-puntos') && !u.has('jersey-tour-alpine'));
@@ -131,10 +131,10 @@ test('[brumes tours] bot fatigue is capped over a long tour: half of it slept of
   assert.equal(t.done, true);
 });
 
-test('[brumes tours] the grand tour: its finish XP doubled, its jersey, the finisher\'s socks; the pearl frame needs all five won', () => {
-  const fin = (id, name, gcPlace, grand = false) => rideAward({ tour: { id, name, gcPlace, jerseys: [], ...(grand ? { grand: true } : {}) } });
+test('[brumes tours] the grand tour: its XP for 8 stages, its jersey, the finisher\'s socks; the pearl frame needs all five won', () => {
+  const fin = (id, name, gcPlace, grand = false) => rideAward({ tour: { id, name, gcPlace, stages: grand ? 8 : 2, jerseys: [], ...(grand ? { grand: true } : {}) } });
   const g = fin('grand-tour-brumes', 'Grand Tour des Brumes', 5, true), plain = fin('tour-pic', 'Tour du Pic', 5);
-  assert.equal(g.xp - plain.xp, XP.tour.finish, 'the grand tour\'s finish: twice the usual');
+  assert.equal(g.xp, 4 * plain.xp, '[1.2.1] 8 stages: four times a 2-stage tour');
   let u = unlockedKit(kitFacts({ awards: [g] }));
   assert.ok(u.has('socks-brumes') && !u.has('jersey-tour-grand') && !u.has('frame-brumes'));
   const wins = ['tour-kerbrume', 'tour-pic', 'tour-braise', 'tour-dunes'].map((id) => fin(id, id, 1));

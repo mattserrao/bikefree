@@ -56,8 +56,27 @@ export async function checkGeneral({ announce = false } = {}) {
     try { await dataStore().unlockAchievement(u, x.a.id, { at: Date.now() }); } catch (err) { log('app', `Achievement: ${err?.message || err}`, 'debug'); continue; }
     if (announce) toast(`Achievement unlocked · ${x.a.name}`);
   }
+  await payGeneral(u, doc, generalStatus(doc, f).filter((x) => x.done || have.has(x.a.id)).map((x) => x.a));
   if (fresh.length) { log('app', `General achievements: ${fresh.map((x) => x.a.name).join(', ')}`, 'ok'); document.dispatchEvent(new (document.defaultView?.CustomEvent || CustomEvent)('bf:home')); }
   return fresh;
+}
+
+/**
+ * [1.2.1] A General achievement's XP (its `xp` in routes/general-achievements.json): an award of its own, 'xp-general-<id>',
+ * saved once (the same id again replaces it) — so the ones held before 1.2.1 are paid the first time this runs.
+ */
+async function payGeneral(u, doc, done) {
+  if (!done.length) return;
+  let paid;
+  try { paid = new Set((await dataStore().getXpAwards(u, { limit: 100000 })).map((a) => a.id)); } catch { return; }
+  let n = 0;
+  for (const a of done) {
+    const id = `xp-general-${a.id}`, xp = Math.round(a.xp || 0);
+    if (!(xp > 0) || paid.has(id)) continue;
+    try { await dataStore().saveXpAward({ id, userId: u, rideId: null, xp, items: [{ kind: 'achievement', label: `Achievement · ${a.name}`, xp }] }); n++; }
+    catch (err) { log('app', `Achievement XP: ${err?.message || err}`, 'debug'); }
+  }
+  if (n) import('./xp-ui.js').then((m) => m.refreshXp()).catch(() => {});
 }
 
 /** The Achievements panel's General section (cards like a map's). */
