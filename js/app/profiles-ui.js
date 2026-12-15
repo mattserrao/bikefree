@@ -41,7 +41,16 @@ $('pdGender').innerHTML = GENDERS.map(([v, label]) => `<option value="${v}">${la
 function fillProfileStats() {
   const p = profiles.active;
   $('pdStats').innerHTML = statFacts(profiles.stats(p.id, rideCache));
+  const first = $('pdStats').firstElementChild;
+  if (first) { first.setAttribute('role', 'button'); first.tabIndex = 0; first.title = 'Your saved rides'; }
 }
+// [1.6.2] (review: saved rides were three taps deep) the rides count opens them
+$('pdStats').addEventListener('click', async (e) => {
+  if (e.target.closest('#pdStats > :first-child') == null) return;
+  $('profileDlg').close();
+  const { openHistory } = await import('./summary.js');
+  openHistory();
+});
 function fillProfile() {
   const p = profiles.active, f = pform.elements, imp = imperial();
   pickedFlag = p.flag || '';

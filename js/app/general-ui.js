@@ -8,7 +8,7 @@ import { veloFacts } from './velodrome-ui.js';   // [1.5.0]
 import * as store from '../store.js';
 import { dataStore } from '../data/index.js';
 import { generalStatus } from '../general-achievements.js';
-import { $, toast, log, profiles, fmtDist, distUnit, fmtElev, elevUnit, escapeHtml } from './core.js';
+import { $, toast, log, profiles, fmtDist, distUnit, fmtElev, elevUnit, escapeHtml, inUnits } from './core.js';
 import { kitNow } from './kit-ui.js';
 import { achievementToast } from './ach-toast.js';   // [1.4.0]
 
@@ -92,6 +92,16 @@ export async function countriesRidden() {
 
 /** The Achievements panel's General section (cards like a map's). */
 /** [1.5.2] The easiest General achievement not yet earned (the furthest along; then the fewest XP): the home's placeholder. */
+// [1.6.2] (owner: "the app's units everywhere") a milestone's distances and climbs in your units: its name, its words, its
+// progress — "100 km" is 62 mi, Everesting's 8,848 m is 29,029 ft (the metric targets themselves unchanged)
+const dist = (km) => Math.round(Number(fmtDist(km * 1000, 1))).toLocaleString();
+const elev = (m) => fmtElev(m).toLocaleString();
+const progressOf = (x) => {
+  const n = (v) => Math.floor(v).toLocaleString();
+  return x.a.criteria.metric === 'km' || x.a.criteria.metric === 'rideKm' ? `${dist(x.have)} / ${dist(x.need)} ${distUnit()}`
+    : x.a.criteria.metric === 'climbM' ? `${elev(x.have)} / ${elev(x.need)} ${elevUnit()}` : `${n(x.have)} / ${n(x.need)}`;
+};
+
 export async function nextGoal() {
   const doc = await loadDoc();
   if (!doc) return null;
@@ -101,9 +111,7 @@ export async function nextGoal() {
   const left = generalStatus(doc, f).filter((x) => !x.done && !on.has(x.a.id) && x.need > 0)
     .sort((x, y) => (y.have / y.need - x.have / x.need) || (x.a.xp - y.a.xp) || (x.need - y.need));
   const x = left[0]; if (!x) return null;
-  const n = (v) => Math.floor(v).toLocaleString();
-  const unit = x.a.criteria.metric === 'km' ? ' km' : x.a.criteria.metric === 'climbM' ? ' m' : '';
-  return { name: x.a.name, description: x.a.description, icon: x.a.icon || 'medal', pct: Math.min(1, x.have / x.need), progress: `${n(x.have)} / ${n(x.need)}${unit}` };
+  return { name: inUnits(x.a.name), description: inUnits(x.a.description), icon: x.a.icon || 'medal', pct: Math.min(1, x.have / x.need), progress: progressOf(x) };
 }
 
 export async function generalCards() {
@@ -113,14 +121,11 @@ export async function generalCards() {
   const [f, state] = await Promise.all([facts(), dataStore().getAchievements(u).catch(() => [])]);
   const at = new Map(state.filter((s) => s.unlockedAt).map((s) => [s.achievementId, s.unlockedAt]));
   const rows = generalStatus(doc, f).map((x) => ({ ...x, on: at.has(x.a.id) || x.done }));
-  // ([1.1.0] the progress in the milestone's own unit: "100 km" counts in km, "Everesting" in metres)
-  const n = (v) => Math.floor(v).toLocaleString();
-  const fmt = (x) => (x.a.criteria.metric === 'km' ? `${n(x.have)} / ${n(x.need)} km`
-    : x.a.criteria.metric === 'climbM' ? `${n(x.have)} / ${n(x.need)} m` : `${n(x.have)} / ${n(x.need)}`);
+  const fmt = progressOf;   // ([1.6.2] in your units)
   let html = '';
   for (const g of [...new Set(rows.map((x) => x.a.group))]) {
     const list = rows.filter((x) => x.a.group === g).sort((x, y) => (y.on - x.on) || (y.have / y.need - x.have / x.need));
-    html += `<h4 class="ach-group">${escapeHtml(g)}</h4><div class="ach-grid">` + list.map((x) => `<div class="ach${x.on ? ' on' : ''}" data-cat="${catOf(x.a, x.a.group)}"><b>${escapeHtml(x.a.name)}</b><span>${escapeHtml(x.a.description)}</span>` +
+    html += `<h4 class="ach-group">${escapeHtml(g)}</h4><div class="ach-grid">` + list.map((x) => `<div class="ach${x.on ? ' on' : ''}" data-cat="${catOf(x.a, x.a.group)}"><b>${escapeHtml(inUnits(x.a.name))}</b><span>${escapeHtml(inUnits(x.a.description))}</span>` +
       `<small>${x.on ? `Unlocked${at.get(x.a.id) ? ` ${new Date(at.get(x.a.id)).toLocaleDateString([], { dateStyle: 'medium' })}` : ''}` : fmt(x)}</small>` +
       `${x.on ? '' : `<i class="ach-bar"><i style="width:${Math.round((x.have / x.need) * 100)}%"></i></i>`}</div>`).join('') + '</div>';
   }

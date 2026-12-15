@@ -302,9 +302,8 @@ button.start:disabled { background: var(--hover-2); border-color: transparent; c
 .start-note:empty { display: none; }
 
 /* Version number: faint, bottom right of the menu (like Machine Manager's #ver) */
-.ver { position: fixed; right: 12px; bottom: 8px; font-size: 11px; letter-spacing: .02em; color: var(--muted); opacity: .55; pointer-events: none; font-variant-numeric: tabular-nums; }
+.ver { margin: 4px 0 0; font-size: 12px; font-variant-numeric: tabular-nums; }   /* [1.6.2] in Settings › Advanced */
 /* (phones: clear the screen's rounded corner — user, 4 Dec: "cut off on rounded screens") */
-@media (pointer: coarse) { .ver { right: calc(max(12px, env(safe-area-inset-right)) + 22px); bottom: max(8px, env(safe-area-inset-bottom)); } }
 
 /* Demo speed slider (menu note + ride screen pill) */
 .demo-note { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
@@ -838,7 +837,7 @@ fieldset.account legend { font-size: 13px; color: var(--muted); padding: 0 4px; 
 @media (max-width: 640px) { .hud-race ol { display: none; } .hud-race { min-width: 0; } }
 /* a phone: the header's buttons as icons (with Demo's label), so the menu fits the screen width */
 @media (max-width: 560px) {
-  header .hbtn > span:not(.avatar):not(.tdot):not(.dc-dot):not(#demoLabel), header .pb-text { display: none; }
+  header .hbtn > span:not(.avatar):not(.tdot):not(.dc-dot):not(#demoLabel):not(.dc-short), header .pb-text { display: none; }
   header .hbtn { padding-inline: 10px; }
   header { gap: 6px; } header h1 { font-size: 22px; } header .hbtn { padding-inline: 8px; } header .dev-chip { padding-inline: 11px; }   /* ([menu-simple 3] room for the device chip) */
   .welcome { flex-wrap: wrap; } .welcome > div { flex: 1 1 200px; } .welcome button { flex: 1 0 100%; }   /* ([menu-simple 4] the banner: its text full width, the button below) */
@@ -1370,7 +1369,14 @@ canvas.pm-trace { width: 100%; aspect-ratio: 1.22; display: block; border-radius
 @media (hover: hover) and (pointer: fine) { body.idle .hud-buttons { opacity: 1; } body.idle .hud-buttons #shotBtn { opacity: 0; } }
 #pauseBtn { width: auto; padding: 0 16px 0 12px; gap: 6px; grid-auto-flow: column; border-radius: 999px; font-size: 13px; font-weight: 600; }
 /* [1.1.0] Settings in tabs; the pause card slimmer */
-.settings-dlg { width: min(680px, calc(100vw - 32px)); }
+.settings-dlg { width: min(680px, calc(100vw - 32px)); box-sizing: border-box; }
+/* [1.6.2] a phone: nothing wider than the dialog (the tab row scrolls; the two columns stack) */
+.settings-dlg form, .settings-dlg form > *, .settings-dlg .two > * { min-width: 0; }
+.settings-dlg select, .settings-dlg input:not([type=checkbox]):not([type=radio]):not([type=range]) { max-width: 100%; box-sizing: border-box; }
+.set-tabs { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+.set-tabs::-webkit-scrollbar { display: none; }
+.set-tabs button { flex: none; }
+@media (max-width: 480px) { .settings-dlg { padding: 18px 16px; } .settings-dlg .two { grid-template-columns: 1fr; } }
 .settings-dlg form { display: grid; gap: 12px; }
 .set-tabs { justify-self: start; }
 .set-pane { display: grid; gap: 12px; min-height: 260px; align-content: start; }
@@ -1574,7 +1580,6 @@ canvas.pm-trace { width: 100%; aspect-ratio: 1.22; display: block; border-radius
   .hub-mode.hm-big small { font-size: 14px; line-height: 1.4; }
   .hm-live { font-size: 12px; padding: 5px 10px; }
   .pm-back { white-space: nowrap; flex: none; }
-  .ver { display: none; }
   /* the route rows: the name on up to two lines (it had been cut to "Tour des …"), a smaller picture and gap to give it room */
   .rb-row { grid-template-columns: 68px minmax(0, 1fr) auto; gap: 10px; padding: 8px 8px 8px 6px; }
   .rb-pic { width: 68px; height: 46px; }
@@ -1636,7 +1641,7 @@ canvas.pm-trace { width: 100%; aspect-ratio: 1.22; display: block; border-radius
 .acct-dlg .acct-form label { display: grid; gap: 4px; font-size: 13px; }
 .acct-dlg .acct-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .acct-dlg .acct-profiles { display: grid; gap: 8px; }
-#hpAcct { cursor: pointer; }
+#hpAcct { cursor: pointer; justify-self: start; text-align: left; padding: 0; font-size: 12.5px; }
 .acct-dlg input[type="email"], .acct-dlg input[type="password"] { font: inherit; font-size: 16px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); width: 100%; box-sizing: border-box; }
 .acct-dlg input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; border-color: transparent; }
 .acct-dlg #acctIn { background: var(--accent); color: #fff; border-color: transparent; font-weight: 700; }
@@ -1718,3 +1723,83 @@ canvas.pm-trace { width: 100%; aspect-ratio: 1.22; display: block; border-radius
 .tb-sec label { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
 .tb-laps { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; }
 .tb-laps input { width: 72px; }
+
+/* [1.6.2] the account: Sign out on its own row at the end; Stop syncing a quiet link */
+.acct-who { margin: 0; }
+.acct-out { display: flex; justify-content: flex-start; padding-top: 10px; margin-top: 4px; border-top: 1px solid var(--line); }
+.link.quiet { color: var(--muted); font-size: 12.5px; }
+/* [1.6.2] a demo ride's XP: shown, not counted */
+.xp-head.xp-demo .xp-plus { color: var(--muted); font-size: .8em; }
+.xp-lines.xp-demo { opacity: .55; }
+/* [1.6.2] a phone: a tour stage's numbers under its name (the name had run into them, "Bixby20.5 mi") */
+@media (max-width: 560px) {
+  .tb-stage > .rb-row { grid-template-columns: 56px minmax(0, 1fr); }
+  .tb-stage > .rb-row .rb-pic { width: 56px; height: 40px; }
+  .tb-stage > .rb-row .rb-num { grid-column: 2; justify-self: start; justify-items: start; grid-auto-flow: column; gap: 8px; align-items: center; }
+  .tb-stage > .rb-row .rb-txt b { white-space: normal; }
+}
+
+/* [1.6.2] a phone's home (review: pairing, a new rider's first job, sat at the very bottom): the cards in one order —
+   Routes and Races, then Devices until a trainer's paired (or the demo's on), the rest, your profile, Devices once paired */
+@media (max-width: 860px) {
+  .hub-side, .hub-main { display: contents; }
+  .hub { gap: 16px; }
+  .hub #welcome, .hub #hubCont { order: 0; }   /* (descendants: their columns are display: contents) */
+  .hub .hub-modes { order: 1; }
+  .hub .hub-row2 { order: 3; }
+  .hub #hubProfile { order: 4; }
+  .hub .hub-dev { order: 5; }
+  body:not(.trainer-on) .hub .hub-dev { order: 2; }
+}
+.dc-short { display: none; }
+@media (max-width: 560px) { body:not(.trainer-on) header .dev-chip .dc-short { display: inline; font-size: 13px; font-weight: 600; } }
+
+/* [1.6.2] the kit: an unlock's hint on one line (all of it on hover, and under the grid when picked: #kitDetail) */
+.kit-item .lock { display: block; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* a phone: the rider a smaller square, the slots one sideways row each, so the items start on the first screen */
+@media (max-width: 620px) {
+  .kit-view canvas { width: auto; height: min(36vh, 280px); margin: 0 auto; }
+  .kit-tabs .seg { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .kit-tabs .seg::-webkit-scrollbar { display: none; }
+  .kit-tabs .seg .kit-group { flex: none; }
+  #kitGrid { max-height: none; }
+}
+/* [1.6.2] the route preview's way back to the list, when it sits under the list */
+.pv-back { display: none; }
+@media (max-width: 1080px) { .preview:not(.is-empty) .pv-back { display: inline-flex; position: sticky; top: 8px; z-index: 3; justify-self: start; margin-bottom: 6px; box-shadow: 0 2px 8px rgba(0,0,0,.12); background: var(--panel); } }
+/* [1.6.2] a phone: the other regions (United States, Europe, Colombia) a row of three chips under the map — the narrow
+   strips beside it were small to read and to tap */
+@media (max-width: 640px) {
+  .pm-row { flex-direction: column; }
+  .pm-hslices { flex-direction: row; }
+  .pm-hslices .pm-slice { flex: 1 1 0; height: 44px; }
+  .pm-hslices .pm-slice-tag { writing-mode: horizontal-tb; transform: translate(-50%, 50%); bottom: 50%; font-size: 10px; letter-spacing: .02em; padding: 4px 6px; max-width: calc(100% - 8px); overflow: hidden; text-overflow: ellipsis; }
+  .pm-hslices .pm-slice-n { display: none; }   /* (no room for the count on a chip) */
+}
+/* [1.6.2] a phone: the tour builder's Start and Save always in reach, at the bottom of the screen */
+@media (max-width: 560px) {
+  .setup[data-view="races"] #rvBuild:not([hidden]) .tour-act { position: fixed; left: 12px; right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); z-index: 20; margin: 0;
+    padding: 10px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); box-shadow: 0 6px 24px rgba(0,0,0,.18); flex-wrap: nowrap; }
+  .setup[data-view="races"] #rvBuild:not([hidden]) .tour-act > * { flex: 1 1 auto; }
+  #rvBuild { padding-bottom: 84px; }
+}
+button.hp-acct { color: var(--accent-ink, var(--accent)); text-decoration: underline; text-underline-offset: 2px; background: none; border: 0; }
+/* [1.6.2] the profile's rides count opens the saved rides */
+#pdStats > :first-child { cursor: pointer; }
+#pdStats > :first-child:hover { outline: 2px solid var(--accent-line, var(--accent)); }
+
+/* [1.6.2] (review: titles in three styles, closing as Done, Close, Cancel or ×) one title style and one close: × top right */
+dialog > form > h2, dialog > form > .prof-top h2 { margin: 0 44px 4px 0; font-size: 20px; text-transform: none; letter-spacing: -.2px; color: var(--ink, var(--text)); font-weight: 700; }
+.dlg-x { position: absolute; top: 14px; right: 14px; width: 36px; height: 36px; padding: 0; border-radius: 50%; display: grid; place-items: center; font-size: 22px; line-height: 1;
+  background: var(--hover); border: 1px solid var(--line); color: var(--text); cursor: pointer; z-index: 2; }
+.dlg-x:hover, .dlg-x:focus-visible { border-color: var(--accent-line, var(--accent)); outline: none; }
+dialog:has(> form > .dlg-x) { position: fixed; }
+/* [1.6.2] the pause card: its four buttons on one row (Menu had wrapped alone onto a second) */
+@media (min-width: 600px) { .pause-actions { flex-wrap: nowrap; } .pause-actions button { flex: 1 1 auto; white-space: nowrap; padding: 10px 14px; } }
+.pause-actions button small { font-size: .75em; font-weight: 500; opacity: .75; }
+/* [1.6.2] (owner) desktop home: the header's profile button hidden — the profile card beside it shows the same (a phone keeps it) */
+@media (min-width: 861px) { .setup[data-view="home"] header #profileBtn { display: none; } }
+/* [1.6.2] on the ride: an achievement's card under the top row of the HUD, not over the speed or the grade */
+body:has(#rideScreen:not([hidden])) .ach-toasts { top: calc(env(safe-area-inset-top) + 112px); width: min(400px, 56vw); }
+/* a phone held upright: the open middle of the screen, clear of the HUD's panels */
+@media (max-width: 560px) and (orientation: portrait) { body:has(#rideScreen:not([hidden])) .ach-toasts { top: 46%; width: min(340px, 88vw); } }

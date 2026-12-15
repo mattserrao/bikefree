@@ -3476,3 +3476,42 @@ bunch race over N laps; saved rides from the flipped card's All rides.
       the velodrome raceable, its world drawing the field (`RaceRiders`).
 - [x] Team practice moved into Ride options (its summary says "team practice").
 - [x] Tests: `test/dom-home-polish.test.mjs`.
+
+## v1.6.2 — Menu and navigation polish (branch `menu-polish`, 15 Dec)
+
+From the polish review of v1.6.1 (plan: project doc `claude/menu-polish-plan-2026-12-15.md`). Owner's choices: Devices near
+the top of a phone's home until paired; Save the finish screen's main button; the app's units everywhere in achievements;
+"Fitness tracking · coming soon" kept; the version in Settings › Advanced only; pause card Resume · Finish ride · Restart
+route · Leave; the header's profile button hidden on the desktop home; one achievements dropdown.
+
+Bugs
+- [x] Phone Settings no longer wider than the screen (tab row scrolls, two columns stack).
+- [x] Route traces drawn once a hidden list is shown (the Single race's Velodrome was blank).
+- [x] The version label in Settings › Advanced (it floated over the home's cards).
+- [x] Account: "set up a profile on this device only" only with no profile and signed out.
+- [x] Loading card: once ready, the bar full and the slow-load warning gone.
+- [x] Demo ride summary: the XP struck through and greyed (not counted).
+- [x] Phone tour builder: a stage's numbers under its name.
+
+Phone
+- [x] Home: Routes / Races, then Devices until paired, the rest, profile; the header chip reads "Pair".
+- [x] Rider kit: smaller rider, one sideways row per tab group, unlock hints on one line.
+- [x] Routes: picking a route scrolls to its preview; "‹ Routes" back to the row.
+- [x] Region strips a row of chips under the map.
+- [x] Tour builder: Start / Save pinned at the bottom; the START handle inset.
+- [x] Account: Sign out on its own row; Stop syncing a quiet link.
+
+Navigation and consistency
+- [x] Race / tour Start with no trainer: "Pair your trainer to start" pairs (or shows Devices), not a dead button.
+- [x] The profile card's sign-in line a link; the profile's rides count opens the saved rides.
+- [x] Desktop home: no header profile button.
+- [x] Dialogs: one title style, × to close (no Done / Close at the foot).
+- [x] Achievements: one dropdown (a place also scrolls to it); names, words and progress in your units.
+- [x] "Countries ridden · n of 5" for the earned flags.
+- [x] Pause card: Resume · Finish ride · Restart route · Leave (ride kept), one row; map credits only on real-world maps.
+- [x] Finish screen: Save the main button.
+
+Small
+- [x] Tour cards: no "Not started" text (the empty bars say it; kept for screen readers); "Climbing by stage" from two stages.
+- [x] On the ride, achievement cards under the HUD's top row (an upright phone: mid-screen).
+- [x] Tests: `test/dom-menu-polish.test.mjs`; updates to dom-features, dom-kit, dom-tours.

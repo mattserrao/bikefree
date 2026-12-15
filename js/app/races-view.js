@@ -12,6 +12,7 @@ import { routeItems, setSelectedRouteId } from './routes-menu.js';
 import { previewSelectedRoute, previewRoute } from './route-loading.js';
 import { showPane, setRaceStart } from './route-options.js';
 import { raceSetup, setRaceSetup, armRace, raceable, setStageContext, currentRace } from './race-ui.js';
+import { PAIR_LABEL } from './devices.js';   // [1.6.2]
 import { routeFacts, newFilters, filterBarHtml, bindFilterBar, applyFilters, rowHtml, drawRowTraces } from './route-browser.js';   // [1.1.0]
 import { onView } from './home.js';
 
@@ -70,7 +71,7 @@ export function fieldHtml({ startLabel, xpLine = true } = {}) {
     <div class="rv-calls">In the race: <kbd>1</kbd> Attack · <kbd>2</kbd> Chase · <kbd>3</kbd> Pull · <kbd>4</kbd> Sit in<br>On the Zwift Ride: B attack · ▼ chase · ▲ pull · Z sit in</div>` : ''}
     <p class="rv-note">${r.size - 1} riders averaging <b>${avg} W</b> (${Math.round(DIFFICULTY[r.difficulty].mult * 100)}% of your ${settings.ftp} W FTP). The field adapts to your form in the first 5 minutes.${r.mode === 'teams' ? ' Teams are even.' : ''} Drafting saves you watts.</p>
     ${xpLine ? `<div class="rv-xp"><span>Win on ${DIFFICULTY[r.difficulty].label}</span><b>+${win} XP</b></div>` : ''}
-    ${startLabel ? `<button type="button" class="primary start" id="rvStart" ${trainer.connected ? '' : 'disabled'}>${trainer.connected ? escapeHtml(startLabel) : 'Connect the trainer to start'}</button>` : ''}`;
+    ${startLabel ? `<button type="button" class="primary start" id="rvStart" ${trainer.connected ? '' : 'data-pair'}>${trainer.connected ? escapeHtml(startLabel) : PAIR_LABEL}</button>` : ''}`;
 }
 export function bindField(el, redraw) {
   el.addEventListener('click', (e) => {

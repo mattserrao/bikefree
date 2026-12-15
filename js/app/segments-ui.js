@@ -18,7 +18,7 @@ import { SegmentTracker, segmentLabel, liveGap, fmtSegTime, fmtGap, segmentMapOf
 import { AchievementTracker } from '../achievements.js';
 import { dataStore, createRideJournal } from '../data/index.js';
 import { collectClimbMarkers, MarkerTracker, markerMessage } from '../markers.js';
-import { $, toast, log, profiles, session, settings, imperial, fmtDist, distUnit, escapeHtml } from './core.js';
+import { $, toast, log, profiles, session, settings, imperial, fmtDist, distUnit, escapeHtml, inUnits } from './core.js';
 import { noteEffort, noteAchievement, xpRideEnded } from './xp-ui.js';
 import { achievementToast } from './ach-toast.js';   // [1.4.0]   // [features, 12 Dec] XP
 
@@ -472,7 +472,7 @@ function achCards(doc, defs, state) {
   const got = items.filter((x) => x.st.unlocked).length;
   const html = items.map(({ a, st, at }) => {
     const prog = a.criteria.type === 'distance' ? `${fmtDist(st.done, 0)} / ${fmtDist(st.total, 0)} ${distUnit()}` : `${st.done} / ${st.total}`;
-    return `<div class="ach${st.unlocked ? ' on' : ''}" data-cat="${catOf(a)}"><b>${escapeHtml(a.name)}</b><span>${escapeHtml(a.description)}</span>` +
+    return `<div class="ach${st.unlocked ? ' on' : ''}" data-cat="${catOf(a)}"><b>${escapeHtml(inUnits(a.name))}</b><span>${escapeHtml(inUnits(a.description))}</span>` +   // ([1.6.2] your units)
       `<small>${st.unlocked ? `Unlocked ${at ? new Date(at).toLocaleDateString([], { dateStyle: 'medium' }) : ''}` : prog}</small>` +
       `${st.unlocked ? '' : `<i class="ach-bar"><i style="width:${st.total ? Math.round((st.done / st.total) * 100) : 0}%"></i></i>`}</div>`;
   }).join('');
@@ -489,7 +489,7 @@ async function recentFeed(u) {
   const docs = await Promise.all([...maps.filter((m) => m.achievements).map((m) => loadAchievementsDoc(m.id).then((d) => [m, d]).catch(() => [m, null])),
     fetch('routes/general-achievements.json').then((r) => (r.ok ? r.json() : null)).then((d) => [null, d]).catch(() => [null, null])]);
   const defs = new Map();
-  for (const [m, d] of docs) for (const a of d?.achievements || []) defs.set(a.id, { name: a.name, description: a.description, icon: a.icon, place: m?.name || null, placeId: m?.id || 'general', cat: catOf(a, a.group) });
+  for (const [m, d] of docs) for (const a of d?.achievements || []) defs.set(a.id, { name: inUnits(a.name), description: inUnits(a.description), icon: a.icon, place: m?.name || null, placeId: m?.id || 'general', cat: catOf(a, a.group) });
   const ds = dataStore();
   const [state, awards] = await Promise.all([ds.getAchievements(u).catch(() => []), ds.getXpAwards ? ds.getXpAwards(u).catch(() => []) : []]);
   return buildFeed({ state, defs, levels: levelTimes(awards), seen: kitSeen(u) });
@@ -524,7 +524,6 @@ async function renderAchievements() {
   // ([1.1.0] the sections to jump to; the filter kept)
   const heads = [...box.querySelectorAll('h3')];
   heads.forEach((h, i) => { h.id = `achSec${i}`; });
-  $('achJump').innerHTML = '<option value="">Go to…</option>' + heads.map((h, i) => `<option value="achSec${i}">${escapeHtml(h.firstChild?.textContent?.trim() || h.textContent)}</option>`).join('');
   // ([1.5.2] the categories: a type, a place, levels, kit unlocks)
   $('achCat').innerHTML = '<option value="">All categories</option><optgroup label="Type">' + CATEGORIES.filter(([k]) => k !== 'level' && k !== 'kit').map(([k, l]) => `<option value="cat:${k}">${escapeHtml(l)}</option>`).join('')
     + '</optgroup><optgroup label="Place"><option value="place:general">General</option>' + placesSeen.map(([id, n]) => `<option value="place:${escapeHtml(id)}">${escapeHtml(n)}</option>`).join('')
@@ -558,8 +557,13 @@ $('achShow').addEventListener('click', (e) => {
   for (const x of $('achShow').querySelectorAll('button')) { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', String(x === b)); }
   filterAchievements();
 });
-$('achCat').addEventListener('change', (e) => { achCat = e.target.value; filterAchievements(); });   // [1.5.2]
-$('achJump').addEventListener('change', (e) => { if (e.target.value) $(e.target.value)?.scrollIntoView({ block: 'start', behavior: 'smooth' }); e.target.value = ''; });
+// ([1.6.2] one dropdown: the old "Go to…" folded in — a place picked is also scrolled to)
+$('achCat').addEventListener('change', (e) => {
+  achCat = e.target.value; filterAchievements();
+  const [kind, val] = achCat.split(':');
+  const sec = kind === 'place' ? $('achList').querySelector(`.ach-sec[data-place="${val}"]`) : null;
+  (sec || $('achList')).scrollIntoView?.({ block: 'start', behavior: 'smooth' });
+});
 async function openAchievements() {
   $('achList').innerHTML = '<p class="muted">Loading…</p>';
   if (!$('achievements').open) $('achievements').showModal();

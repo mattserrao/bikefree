@@ -71,7 +71,8 @@ export function xpSummaryHtml(distanceM) {
   keep(distanceM);
   const lines = a.items.map((i) => `<li><span>${escapeHtml(i.label)}</span><b>+${fmtXp(i.xp)}</b></li>`).join('');
   const note = a.demo ? '<small class="muted">Demo ride · XP isn’t counted</small>' : '<small class="muted">Counted when you save the ride (none for a discarded one)</small>';
-  const html = `<div class="xp-head"><b class="xp-plus">+${fmtXp(a.xp)} XP</b>${note}</div>${lines ? `<ul class="xp-lines">${lines}</ul>` : ''}<div class="xp-level" id="sumXpLevel"></div>`;
+  // ([1.6.2] review: a demo ride's big blue "+100 XP" beside "isn't counted" — greyed and struck through on a demo)
+  const html = `<div class="xp-head${a.demo ? ' xp-demo' : ''}"><b class="xp-plus">${a.demo ? `<s>+${fmtXp(a.xp)} XP</s>` : `+${fmtXp(a.xp)} XP`}</b>${note}</div>${lines ? `<ul class="xp-lines${a.demo ? ' xp-demo' : ''}">${lines}</ul>` : ''}<div class="xp-level" id="sumXpLevel"></div>`;
   // the level before and after (from the saved total)
   dataStore().getXp(userId()).then((t) => {
     const el = $('sumXpLevel'); if (!el) return;

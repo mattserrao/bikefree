@@ -133,9 +133,17 @@ export function rowHtml(f, { on = false, cls = '', attrs = '', tag = 'li', liCls
 export function drawRowTraces(el) {
   requestAnimationFrame(() => {
     for (const c of el.querySelectorAll('canvas[data-trace]')) {
-      if (!c.clientWidth) continue;
-      const it = routeItems.find((x) => x.id === c.dataset.trace), r = it && routeOutline(it);
-      if (r) drawTrace(c, r, 0);
+      if (!c.clientWidth) { drawWhenShown(c); continue; }   // ([1.6.2] a list drawn while its tab was hidden: the Single race's Velodrome had stayed blank)
+      drawOne(c);
     }
   });
 }
+function drawOne(c) {
+  const it = routeItems.find((x) => x.id === c.dataset.trace), r = it && routeOutline(it);
+  if (r) drawTrace(c, r, 0);
+}
+/** A row's trace drawn the first time its canvas has a size (its tab or dialog shown). */
+const waiting = typeof ResizeObserver === 'function' ? new ResizeObserver((entries) => {
+  for (const e of entries) if (e.target.clientWidth) { waiting.unobserve(e.target); if (e.target.isConnected) drawOne(e.target); }
+}) : null;
+function drawWhenShown(c) { waiting?.observe(c); }

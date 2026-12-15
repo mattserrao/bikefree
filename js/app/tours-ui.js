@@ -21,6 +21,7 @@ import { TEAM_KITS } from '../race/field.js';
 import { onView, setView } from './home.js';
 import { routeAt, wrapDist } from '../gpx.js';   // [1.0.2] the stage's profile on "Today's ride"
 import { loadRouteItem } from './route-loading.js';
+import { PAIR_LABEL } from './devices.js';   // [1.6.2] Start pairs the trainer when there's none
 import { partEditorHtml, fillPartEditors, setPart, LAPS_MAX } from './tour-stage-parts.js';   // [1.6.1] a stage's part of its route
 
 // ---------- storage (per rider, this device) ----------
@@ -74,7 +75,7 @@ function renderContinue() {
         <b class="td-t">Stage ${t.stage + 1} of ${t.stages.length} · ${escapeHtml(info.name)}</b>
         <small class="td-s">${info.km != null ? `${fmtDist(info.km * 1000, 1)} ${distUnit()}` : ''}${info.climb != null ? ` · ${fmtElev(info.climb)} ${elevUnit()} climbing` : ''}${gap}${worn.length ? ` · you wear ${worn.join(', ')}` : ''}</small>
         <svg class="td-prof" id="tdProf" viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true"></svg>
-        <div class="td-acts"><button type="button" class="primary" data-tour-go ${trainer.connected ? '' : 'disabled'}>${trainer.connected ? `Ride stage ${t.stage + 1}` : 'Connect the trainer to ride'}</button>
+        <div class="td-acts"><button type="button" class="primary" data-tour-go ${trainer.connected ? '' : 'data-pair'}>${trainer.connected ? `Ride stage ${t.stage + 1}` : 'Pair your trainer to ride'}</button>
           <span class="hc-j">${Object.entries(J).filter(([j, v]) => v === 'you' && j !== 'equipo').map(([j]) => jerseySvg(j)).join('')}</span>
           <button type="button" class="link" data-tour-view>Standings</button></div></div>`;
       el.hidden = false;
@@ -84,7 +85,7 @@ function renderContinue() {
     el.innerHTML = `<span class="hc-j">${Object.entries(J).filter(([j, v]) => v === 'you' && j !== 'equipo').map(([j]) => jerseySvg(j)).join('') || jerseySvg('lider')}</span>` +
       `<div class="hc-t"><b>${t.stage === 0 ? 'Start' : 'Continue'} ${escapeHtml(t.name)} · Stage ${t.stage + 1} of ${t.stages.length}</b>` +
       `<small>${escapeHtml(info.name)}${info.km != null ? ` · ${fmtDist(info.km * 1000, 1)} ${distUnit()}` : ''}${gap}${worn.length ? ` · you wear ${worn.join(', ')}` : ''}</small></div>` +
-      `<button type="button" class="primary" data-tour-go ${trainer.connected ? '' : 'disabled'}>${trainer.connected ? `Ride stage ${t.stage + 1}` : 'Connect the trainer'}</button>` +
+      `<button type="button" class="primary" data-tour-go ${trainer.connected ? '' : 'data-pair'}>${trainer.connected ? `Ride stage ${t.stage + 1}` : 'Pair your trainer'}</button>` +
       (id === 'rvCont' ? '<button type="button" class="hbtn" data-tour-abandon>Abandon tour</button>' : '');
     el.hidden = false;
   }
@@ -252,7 +253,7 @@ function standingLine(t) {
 function cardFront(def) {
   const t = activeTour()?.id === def.id ? activeTour() : null, rec = recordOf(def), { km, climb } = totals(def), img = tourImage(def);
   const badge = t ? '<span class="tc-badge live">Under way</span>' : rec?.place === 1 ? '<span class="tc-badge won">Won</span>' : rec ? `<span class="tc-badge done">Finished ${ord(rec.place)}</span>` : '';
-  const res = t ? standingLine(t) : rec ? `Best: ${rec.place === 1 ? 'won overall' : `${ord(rec.place)} overall`}${rec.jerseys.length ? ` · ${rec.jerseys.map((j) => `${jerseySvg(j)} ${JERSEYS[j]}`).join(', ')}` : ''} · finished ${rec.times}×` : 'Not started';
+  const res = t ? standingLine(t) : rec ? `Best: ${rec.place === 1 ? 'won overall' : `${ord(rec.place)} overall`}${rec.jerseys.length ? ` · ${rec.jerseys.map((j) => `${jerseySvg(j)} ${JERSEYS[j]}`).join(', ')}` : ''} · finished ${rec.times}×` : '<span class="sr-only">Not started</span>';   // ([1.6.2] the empty stage bars say it)
   return `<div class="tc-pic">${img ? `<img src="${escapeHtml(img)}" alt="" loading="lazy" decoding="async">` : ''}${badge}${def.grand ? '<span class="tc-kick">Grand tour</span>' : ''}</div>
     <div class="tc-body"><b>${escapeHtml(def.name)}</b><small>${escapeHtml(def.where || 'Your tour')} · ${nums(km, climb)}</small>${progressBars(def, t, rec)}<div class="tc-res">${res}</div></div>`;
 }
@@ -283,7 +284,7 @@ function cardBack(def) {
         <div class="tb-prize"><b>Win it: ${escapeHtml(reward)}</b><span>+600 XP${def.grand ? ' · finish it: +400 XP and the finisher’s socks' : ''}</span><span class="tour-jl">${['lider', 'puntos', 'montana', 'equipo'].map((j) => `<span>${jerseySvg(j)}${JERSEYS[j]}</span>`).join('')}</span></div></div></div>
     <div class="tb-foot"><small>${t ? 'Team plan and role apply from the next stage' : other ? `${escapeHtml(other.name)} is under way: starting this one abandons it` : 'One stage per sitting · your progress is saved'}</small>
       ${mine && !t ? '<button type="button" class="hbtn" data-tf-delete>Delete</button>' : ''}${t ? '<button type="button" class="hbtn" data-tf-abandon>Abandon tour</button>' : ''}
-      <button type="button" class="primary" data-tf-go ${trainer.connected ? '' : 'disabled'}>${trainer.connected ? go : 'Connect the trainer to start'}</button></div>`;
+      <button type="button" class="primary" data-tf-go ${trainer.connected ? '' : 'data-pair'}>${trainer.connected ? go : PAIR_LABEL}</button></div>`;
 }
 function renderTours() {
   const box = $('rvTours');
@@ -425,7 +426,7 @@ function renderBuild({ keepFocus = false } = {}) {
         <ol class="tb-stages">${picked.map((r, i) => rowHtml(partFact(r, draft.stages[i], infos[i]), { tag: 'li', liCls: 'tb-stage', cls: 'tb-row', laps: draft.stages[i].laps || 1, extra: `<span class="tn">${i + 1}</span><button type="button" class="hbtn tb-x" data-tb-clear="${i}" aria-label="Remove stage ${i + 1}">×</button>${partEditorHtml(draft.stages[i], i, r)}` })).join('')}</ol>
         ${full ? '' : open ? '' : '<button type="button" class="hbtn tb-add" id="tbAdd">+ Add a stage</button>'}</div>
       ${open ? `<div class="tb-pick"><div class="tb-pick-h"><b>Add stage ${picked.length + 1}</b>${picked.length ? '<button type="button" class="link" id="tbAddClose">Done adding</button>' : ''}</div><div class="rb-wrap" id="tbFilter"></div><ul class="rv-routes tb-list" id="tbList"></ul></div>` : ''}
-      ${picked.length ? `<div><span class="lab">Climbing by stage</span><div class="tb-prof">${infos.map((x, i) => `<div><i style="height:${Math.max(8, Math.round(((x.climb || 0) / top) * 54))}px"></i>Stage ${i + 1}</div>`).join('')}</div></div>
+      ${picked.length ? `<div${picked.length < 2 ? ' hidden' : ''}><span class="lab">Climbing by stage</span><div class="tb-prof">${infos.map((x, i) => `<div><i style="height:${Math.max(8, Math.round(((x.climb || 0) / top) * 54))}px"></i>Stage ${i + 1}</div>`).join('')}</div></div>
       <div class="tour-tot">${picked.length} stage${picked.length === 1 ? '' : 's'} · total <b>${fmtDist(km * 1000, 1)} ${distUnit()}</b> · climbing <b>${Math.round(fmtElev(climb)).toLocaleString()} ${elevUnit()}</b></div>` : ''}
     </section>
     <section class="hub-card rv-field" id="tbField"></section></div>`;
@@ -434,7 +435,7 @@ function renderBuild({ keepFocus = false } = {}) {
   fillPartEditors(box, draft.stages, picked, () => renderTotals());
   $('tbField').innerHTML = fieldHtml({ xpLine: false }) + `<div class="rv-xp"><span>Win the tour</span><b>+600 XP · Tour winner jersey</b></div>
     <div class="tour-jl">${['lider', 'puntos', 'montana', 'equipo'].map((j) => `<span>${jerseySvg(j)}${JERSEYS[j]}</span>`).join('')}</div>
-    <div class="tour-act"><button type="button" class="primary" id="tbStart" ${picked.length && trainer.connected ? '' : 'disabled'}>${!picked.length ? 'Add a stage to start' : trainer.connected ? 'Start stage 1' : 'Connect the trainer to start'}</button><button type="button" class="hbtn" id="tbSave" ${picked.length ? '' : 'disabled'}>Save tour</button></div>`;
+    <div class="tour-act"><button type="button" class="primary" id="tbStart" ${!picked.length ? 'disabled' : trainer.connected ? '' : 'data-pair'}>${!picked.length ? 'Add a stage to start' : trainer.connected ? 'Start stage 1' : PAIR_LABEL}</button><button type="button" class="hbtn" id="tbSave" ${picked.length ? '' : 'disabled'}>Save tour</button></div>`;
 }
 /** [1.6.1] A stage's row shows its part's numbers (per lap: rowHtml multiplies by the laps). */
 const partFact = (r, st, info) => { const n = st.laps > 1 ? st.laps : 1; return st.lengthM > 0 ? { ...r, km: (info.km ?? 0) / n, climb: (info.climb ?? 0) / n } : r; };
