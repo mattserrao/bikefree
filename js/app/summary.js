@@ -116,6 +116,7 @@ function openSummary(title) {
     }
     // (saved: its segment times and achievements saved too; not saved: they wait with the recovery copy)
     segmentsRideEnded(saved ? finished : null, { outcome: saved ? 'saved' : 'kept', rideId: finished.id });
+    if (saved) document.dispatchEvent(new (document.defaultView?.CustomEvent || CustomEvent)('bf:ride-saved', { detail: { id: finished.id } }));   // ([1.3.2] the route's best: js/app/ghost-ui.js)
     if (v === 'download' || (!saved && confirm('This ride couldn\'t be saved in the browser (is the disk full?). Download its .fit file so it isn\'t lost?'))) downloadFit(finished);
     // [test ride 28 Nov] the ride's screenshots (and any bug flags) download next to its .fit, named after it
     rideFinished(v === 'download' ? 'download' : 'save', fitFilename(finished).replace(/\.fit$/i, ''));

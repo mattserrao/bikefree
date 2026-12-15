@@ -28,7 +28,8 @@ import { RoadLife } from './toolbox/life/road-life.js';
 import { ParkLife } from './toolbox/life/park-life.js';   // [nyc-alive] the park's life round the drive (profile.parkLife)   // [nyc-detail] runners and pedicabs on Central Park's drives (profile.roadLife)
 import { RoadRiders } from './toolbox/life/road-riders.js';   // [gap 15] other riders on the road
 import { RaceRiders, RACE_NEAR, RACE_SHADOWS } from './toolbox/life/race-riders.js';   // [features, 12 Dec] a race's field
-import { CourseArches } from './toolbox/roadside/course-arches.js';   // [1.3.1] the start and finish arches on a planned path (and the finish's crowd)
+import { CourseArches } from './toolbox/roadside/course-arches.js';
+import { GhostRider } from './toolbox/life/ghost-rider.js';   // [1.3.2] your best, beside you   // [1.3.1] the start and finish arches on a planned path (and the finish's crowd)
 import { RoadsideCommerce } from './toolbox/city/roadside-commerce.js';   // [business pass] gas stations, fast food, strip malls
 import { FarTerrain } from './toolbox/landscape/far-terrain.js';   // [evidence 27 Nov] the land beyond the ground, out to ~45 km
 import { makeSkyDome } from './toolbox/atmosphere/sky-dome.js';
@@ -675,6 +676,14 @@ export class GraphWorld {
     this.raceRiders.tick(dt, field, (p, lane, out) => this._place(p, lane, out), follow);
   }
   setPath(path) { this.path = path || null; }
+  /** [1.3.2] The ghost: { pos (path metre), speed, cadence, kit } or null (a free ride: none). */
+  setGhostSource(fn) { this.ghostSource = fn; }
+  _updateGhost(dt) {
+    const src = this.path ? this.ghostSource?.() || null : null;
+    if (!src && !this.ghost) return;
+    this.ghost ||= new GhostRider(this, { loadRider });
+    this.ghost.tick(dt, src, (p, lane, out) => this._place(p, lane, out), (cur, target, speed, t) => { const x = cur + speed * t, err = target - x; return Math.max(0, Math.abs(err) > 60 ? target : x + err * Math.min(1, t * 1.5)); });
+  }
   /** [1.3.1] An emote on the player's rider (js/world/rider.js EMOTES); false: no rider model (yet). */
   emote(name) { return this.rider?.emote?.(name) || false; }
   /**
@@ -980,6 +989,7 @@ export class GraphWorld {
     if (this.disposed) return;
     this.raceRiders?.dispose(); this.raceRiders = null;   // [features]
     this.courseArches?.dispose(); this.courseArches = null;   // [1.3.1]
+    this.ghost?.dispose(); this.ghost = null;   // [1.3.2]
     this.roadRiders?.dispose(); this.roadRiders = null; this.roadLife?.dispose(); this.roadLife = null; this.parkLife?.dispose(); this.parkLife = null;
     this.commerce?.dispose(); this.commerce = null;
     if (this.far) { this.scene.remove(this.far.mesh); this.far.dispose(); this.far = null; }
@@ -1070,6 +1080,7 @@ export class GraphWorld {
     this._updatePacer(dt);
     // [gap 15] company on the road: a few riders in other kits on the way you ride (none on Light, or where a map says so)
     this._updateRace(dt);   // [features, 12 Dec]
+    this._updateGhost(dt);   // [1.3.2]
     if (this.path && !this.roadRiders && !this.raceRiders && this.qualityKey !== 'low' && this.profile.riders !== false && !this.gfx?.noRiders)
       this.roadRiders = new RoadRiders(this, { count: cyclists({ ultra: 8, high: 6, balanced: 4 }[this.qualityKey] ?? 4) });
     this.roadRiders?.tick(dt, this.p, src.speed || 0);

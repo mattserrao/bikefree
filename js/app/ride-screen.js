@@ -17,6 +17,7 @@ import { previewRoute } from './route-loading.js';
 import { previewWorkout, workoutForStart } from './workouts-ui.js';
 import { openSummary } from './summary.js';
 import { prepareRace, raceRidersFor, raceDots, currentRace, raceCall } from './race-ui.js';   // [features, 12 Dec] races against bots
+import { ghostNow } from './ghost-ui.js';   // [1.3.2] the ghost
 
 // ---------- Start and finish arches in the 3D world ----------
 // START about ten seconds of easy pedalling in, named for where you are; FINISH (or GOAL, when you keep
@@ -499,6 +500,7 @@ function wireWorld(route) {
   });
   // [features, 12 Dec] the race's field (js/app/race-ui.js): each bot's route metre, lane, speed and kit
   world.setRaceSource?.(() => raceRidersFor(route));
+  world.setGhostSource?.(() => ghostNow(route));   // [1.3.2] your best beside you (js/app/ghost-ui.js)
 }
 function cycleWeather() {
   // The route decides which presets it offers and what they're called (Pittsburgh: Clear, River fog, Clouds).

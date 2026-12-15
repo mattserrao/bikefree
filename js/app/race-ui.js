@@ -18,6 +18,8 @@ import { noteRace } from './xp-ui.js';
 import { renderOptsSummary, sameAsCurrent, setRaceStart, raceStartNow } from './route-options.js';
 import { openSummary } from './summary.js';   // [features, 12 Dec] the race's results pop up at its finish
 import { playCeremony, CEREMONY } from './ceremony.js';   // [1.3.1] the podium
+import { raceTeam, myTeam } from './team.js';   // [1.3.2] your team
+import { FLAGS } from './flags.js';   // [1.3.2] your flag in the standings
 
 // ---------- The setup ----------
 // [home, 14 Dec 2026] (owner: races get their own section) The setup lives in the Races view (js/app/races-view.js), no
@@ -86,7 +88,7 @@ export function prepareRace() {
   // ([home, 14 Dec] a tour: the same seeded field every stage, as tired as its stages left it; the field's form from stage 1;
   //  the overall gaps for the tactics; the stage's climbs and sprint)
   const seed = ctx ? ctx.seed : (Date.now() / 1000) | 0;
-  const field = makeField({ ...setup, ftp: ctx?.ftp ?? settings.ftp, riderKg: settings.riderKg, seed, userName: profiles.active?.name?.trim() || 'You', userRole: setup.role, fatigue: ctx?.fatigue || null });
+  const field = makeField({ ...setup, ftp: ctx?.ftp ?? settings.ftp, riderKg: settings.riderKg, seed, userName: profiles.active?.name?.trim() || 'You', userRole: setup.role, fatigue: ctx?.fatigue || null, userTeam: raceTeam() });   // ([1.3.2] your team)
   const eleAt = (d) => routeAt(r, wrapDist(r, startM + d)).ele;
   const checkpoints = ctx ? courseCheckpoints(eleAt, startLineM, finishM) : [];
   race = new Race({ field, startLineM, finishM, params, seed, user: { name: profiles.active?.name?.trim() || 'You' },
@@ -227,6 +229,16 @@ const colourOf = (row) => {
   return b?.css || '#ccc';
 };
 let lastHud = 0;
+// [1.3.2] the team codes (yours: your team's, in a free-for-all too) and your flag, in the HUD's list and the results
+function codeOfRow(row) {
+  if (row.isUser) return myTeam().code;
+  return race?.field.teams.find((t) => t.id === row.team)?.code || '';
+}
+const codeTag = (row) => { const c = codeOfRow(row); return c ? `<small class="rc-code">${escapeHtml(c)}</small>` : ''; };
+function myFlag() {
+  const f = FLAGS.find((x) => x.code === myTeam().flag);
+  return f ? `<svg class="rc-flag" viewBox="0 0 30 20" aria-label="${escapeHtml(f.name)}">${f.svg}</svg>` : '';
+}
 /** [home, 14 Dec] the jerseys a rider wears in the HUD's list (a tour's stage): small swatches; the best team's number. */
 function jerseyTags(row) {
   const J = R?.ctx?.jerseys;
@@ -262,7 +274,7 @@ function renderRaceHud(now = performance.now()) {
   for (const k of [...show].sort((a, b) => a - b)) {
     if (k > last + 1) rows.push('<li class="sep">⋯</li>');
     const r = st[k];
-    rows.push(`<li class="${r.isUser ? 'me' : ''}"><span>${r.place}</span><i style="background:${colourOf(r)}"></i><span>${escapeHtml(r.isUser ? 'You' : r.name)}${jerseyTags(r)}</span><span>${k === 0 ? (r.finishT != null ? 'finished' : 'leader') : fmtRaceGap(r.gapS)}</span></li>`);
+    rows.push(`<li class="${r.isUser ? 'me' : ''}"><span>${r.place}</span><i style="background:${colourOf(r)}"></i><span>${codeTag(r)}${r.isUser ? myFlag() : ''}${escapeHtml(r.isUser ? 'You' : r.name)}${jerseyTags(r)}</span><span>${k === 0 ? (r.finishT != null ? 'finished' : 'leader') : fmtRaceGap(r.gapS)}</span></li>`);
     last = k;
   }
   const stageLine = R?.ctx ? `<div class="rc-note">${escapeHtml(R.ctx.name)} · stage ${R.ctx.stage + 1} of ${R.ctx.stages}${race.checkpoints.length ? ` · ${race.checkpoints.filter((c) => c.kind === 'climb').length} climbs, ${race.checkpoints.some((c) => c.kind === 'sprint') ? 'a sprint' : 'no sprint'}` : ''}</div>` : '';
@@ -277,8 +289,10 @@ function renderRaceHud(now = performance.now()) {
 export function raceRidersFor(route) {
   if (!race || route !== R?.route) return null;
   const run = session.running;
+  const teams = race.field.teams;
   return race.bots.map((b) => ({ id: b.id, pos: wrapDist(route, R.startM + b.s), x: b.x, speed: run ? b.v : 0, cadence: run ? b.cad : 0,
-    grade: race.gradeAt(b.s), power: run ? b.power : 0, ftp: b.cp, hue: b.hue, light: b.light, kit: b.kit || null }));
+    grade: race.gradeAt(b.s), power: run ? b.power : 0, ftp: b.cp, hue: b.hue, light: b.light, kit: b.kit || null,
+    name: b.name, code: teams.find((t) => t.id === b.team)?.code || '', css: b.css || '' }));   // ([1.3.2] the name plates)
 }
 /** The field on the minimap: [{ pos, color }] (route metres), or null. */
 export function raceDots(route) {
@@ -297,7 +311,7 @@ export function raceSummaryHtml() {
   const rows = res.rows.map((r) => {
     const t = teamOf(r.team), b = race.bots.find((x) => x.id === r.id);
     const dot = `<i class="team-dot" style="background:${r.isUser ? 'var(--accent)' : b?.css || '#ccc'}"></i>`;
-    return `<tr class="${r.isUser ? 'me' : ''}"><td>${r.isUser && res.place == null ? 'DNF' : r.place}</td><td>${dot}${escapeHtml(r.isUser ? 'You' : r.name)}</td>` +
+    return `<tr class="${r.isUser ? 'me' : ''}"><td>${r.isUser && res.place == null ? 'DNF' : r.place}</td><td>${dot}${codeTag(r)}${r.isUser ? myFlag() : ''}${escapeHtml(r.isUser ? 'You' : r.name)}</td>` +
       `${race.mode === 'teams' ? `<td>${escapeHtml(t?.name || '')}</td>` : ''}<td>${r.isUser && res.place == null ? '—' : `${fmtRaceGap(r.time, '')}${r.projected ? ' <small class="muted">est.</small>' : ''}`}</td><td>${r.place === 1 ? '' : fmtRaceGap(r.gapS)}</td></tr>`;
   }).join('');
   const head = res.place != null ? `<b>Race · ${ordinal(res.place)} of ${res.field}</b>` : `<b>Race · did not finish</b> <small class="muted">${fmtDist(Math.max(0, session.routeRidden), 1)} of ${fmtDist(res.finishM, 1)} ${distUnit()}</small>`;

@@ -104,6 +104,7 @@ test('a race: set up in the Races section, the field in the world, the place on 
   assert.ok(kids.indexOf($('sumRace')) < kids.indexOf($('sumGrid')), 'the placings above the stats');
   assert.equal($('sumRace').hidden, false);
   assert.match($('sumRace').textContent, /Race · \d+(st|nd|rd|th) of 12/);
+  assert.ok($('sumRace').querySelectorAll('.rc-code').length >= 12, '[1.3.2] every rider\'s team code');
   assert.equal($('sumRace').querySelectorAll('tbody tr').length, 12);
   assert.ok($('sumDownload').classList.contains('primary'));
   assert.match($('sumXp').textContent, /Race · \d+(st|nd|rd|th) of 12/, 'the placing\'s XP');

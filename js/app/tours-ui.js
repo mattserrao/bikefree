@@ -16,6 +16,8 @@ import { raceSetup, setStageContext } from './race-ui.js';
 import { raceRoutes, startRaceOn, fieldHtml, bindField, onRaceTab, showTab } from './races-view.js';
 import { newFilters, filterBarHtml, bindFilterBar, applyFilters, rowHtml, drawRowTraces } from './route-browser.js';   // [1.1.0] the tour builder's routes
 import { noteTour } from './xp-ui.js';
+import { myTeam } from './team.js';   // [1.3.2]
+import { TEAM_KITS } from '../race/field.js';
 import { onView, setView } from './home.js';
 import { routeAt, wrapDist } from '../gpx.js';   // [1.0.2] the stage's profile on "Today's ride"
 import { loadRouteItem } from './route-loading.js';
@@ -198,7 +200,7 @@ function tourCard(def, { mine = false } = {}) {
 function standingsHtml(t) {
   const list = standings(t, stTab), lead = list[0]?.value ?? 0;
   const fmt = (r, i) => (stTab === 'gc' || stTab === 'team' ? (i === 0 ? fmtT(r.value) : `+${fmtT(r.value - lead)}`) : `${r.value} pts`);
-  const name = (r) => (stTab === 'team' ? `Team ${r.team + 1}${r.team === 0 ? ' (yours)' : ''}` : r.id === 'you' ? 'You' : r.name);
+  const name = (r) => (stTab === 'team' ? (r.team === 0 ? `${myTeam().name} (yours)` : TEAM_KITS[r.team]?.name || `Team ${r.team + 1}`) : r.id === 'you' ? 'You' : r.name);   // ([1.3.2] your team's name)
   const me = list.findIndex((r) => (stTab === 'team' ? r.team === 0 : r.id === 'you'));
   const show = [...new Set([...list.keys()].slice(0, 10).concat(me >= 0 ? [me] : []))].sort((a, b) => a - b);
   return `<div class="seg tight tour-stabs">${[['gc', 'Overall'], ['points', 'Points'], ['kom', 'Mountains'], ['team', 'Team']].map(([k, l]) => `<button type="button" data-st="${k}" class="${k === stTab ? 'on' : ''}">${l}</button>`).join('')}</div>` +

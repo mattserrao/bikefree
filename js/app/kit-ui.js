@@ -12,6 +12,9 @@ import { setPlayerKit, playerKit } from '../kit/current.js';
 import { levelFor } from '../xp.js';
 import { dataStore } from '../data/index.js';
 import { $, log, profiles, escapeHtml } from './core.js';
+import { myTeam, setTeam, cleanCode } from './team.js';   // [1.3.2] the Team tab
+import { FLAGS, flagHtml } from './flags.js';
+import { countriesRidden } from './general-ui.js';
 
 const userId = () => profiles.active?.id || 'local';
 const KEY = (u) => `bikefree.kit.${u}`;
@@ -114,8 +117,40 @@ function renderProfileKit() {
 // ---------- the picker ----------
 let slot = 'jersey', view = null;
 
+// [1.3.2] the Team tab: your team's name and code, your teammates' jersey (one you've earned, or yours), your flag
+function renderTeam(g) {
+  const t = myTeam(), have = new Set(lastFlags);
+  const jerseys = KIT_ITEMS.filter((i) => i.slot === 'jersey' && unlocked.has(i.id));
+  g.innerHTML = `<div class="team-form">
+    <label>Team name <input id="teamName" maxlength="24" value="${escapeHtml(t.name)}"></label>
+    <label>Code <input id="teamCode" maxlength="3" value="${escapeHtml(t.code)}" autocapitalize="characters" spellcheck="false"></label>
+    <div class="team-row"><span class="lab">Your teammates ride in</span><div class="team-jerseys">
+      <button type="button" class="kit-item${t.jersey ? '' : ' on'}" data-team-jersey=""><span class="kit-sw" style="background:${swatchCss(KIT_BY_ID[choice.jersey])}"></span><span>Your jersey</span></button>
+      ${jerseys.map((i) => `<button type="button" class="kit-item${t.jersey === i.id ? ' on' : ''}" data-team-jersey="${i.id}"><span class="kit-sw" style="background:${swatchCss(i)}"></span><span>${escapeHtml(i.name)}</span></button>`).join('')}
+    </div></div>
+    <div class="team-row"><span class="lab">Your flag on your name plate</span><div class="team-flags">
+      <button type="button" class="${t.flag ? '' : 'on'}" data-team-flag="">None</button>
+      ${FLAGS.map((f) => `<button type="button" class="${t.flag === f.code ? 'on' : ''}" data-team-flag="${f.code}" ${have.has(f.code) ? '' : 'disabled'} title="${escapeHtml(have.has(f.code) ? f.name : `${f.name} — ride there to earn it`)}">${flagHtml(f, have.has(f.code))}</button>`).join('')}
+    </div></div>
+    <small class="muted">In a team race your team takes this name and code, and your teammates ride in this jersey.</small>
+  </div>`;
+  const done = () => { $('teamCode').value = myTeam().code; $('kitDetail').textContent = `${myTeam().code} · ${myTeam().name}`; };
+  $('teamName').addEventListener('change', () => { setTeam({ name: $('teamName').value }); done(); });
+  $('teamCode').addEventListener('input', () => { $('teamCode').value = cleanCode($('teamCode').value); });
+  $('teamCode').addEventListener('change', () => { const c = cleanCode($('teamCode').value); setTeam(c.length === 3 ? { code: c, codeSet: true } : { codeSet: false }); done(); });
+  $('kitDetail').textContent = `${myTeam().code} · ${myTeam().name}`;
+}
+let lastFlags = [];
+countriesRidden().then((s) => { lastFlags = [...s]; }).catch(() => {});
+
 function renderGrid() {
   const g = $('kitGrid'); if (!g) return;
+  if (slot === 'team') {
+    for (const t of $('kitTabs').querySelectorAll('button')) t.classList.toggle('on', t.dataset.slot === slot);
+    countriesRidden().then((s) => { lastFlags = [...s]; if (slot === 'team') renderTeam(g); }).catch(() => renderTeam(g));
+    renderTeam(g);
+    return;
+  }
   g.innerHTML = KIT_ITEMS.filter((i) => i.slot === slot).map((i) => {
     const got = unlocked.has(i.id), on = choice[slot] === i.id;
     return `<button type="button" class="kit-item${on ? ' on' : ''}${got ? '' : ' locked'}${i.slot === 'skin' ? ' skin' : ''}" data-id="${i.id}" title="${escapeHtml(got ? i.name : `${i.name} — ${i.how}`)}">` +
@@ -179,7 +214,12 @@ $('pdKit')?.addEventListener('click', async () => {
   if (!view) openView($('kitView')).catch((err) => log('app', `Kit preview: ${err?.message || err}`, 'debug'));
 });
 $('kitTabs')?.addEventListener('click', (e) => { const b = e.target.closest('button[data-slot]'); if (b) { slot = b.dataset.slot; renderGrid(); } });
-$('kitGrid')?.addEventListener('click', (e) => { const b = e.target.closest('.kit-item'); if (b) pick(b.dataset.id); });
+$('kitGrid')?.addEventListener('click', (e) => {
+  const tj = e.target.closest('[data-team-jersey]'), tf = e.target.closest('[data-team-flag]');   // ([1.3.2] the Team tab)
+  if (tj) { setTeam({ jersey: tj.dataset.teamJersey || null }); renderGrid(); return; }
+  if (tf) { if (!tf.disabled) { setTeam({ flag: tf.dataset.teamFlag || null }); renderGrid(); } return; }
+  const b = e.target.closest('.kit-item'); if (b) pick(b.dataset.id);
+});
 $('kitDlg')?.addEventListener('close', () => { view?.dispose(); view = null; });
 
 // ---------- the summary's card ----------

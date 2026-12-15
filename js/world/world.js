@@ -30,6 +30,7 @@ import { denseRoad, ribbonSections, apronFades } from './road-align.js';   // [r
 import { ghostAt, undergroundAt } from './ghost.js';   // [road-align]
 import { BakedLighting } from './toolbox/atmosphere/baked-light.js';   // [baked-light]
 import { CourseArches } from './toolbox/roadside/course-arches.js';
+import { GhostRider } from './toolbox/life/ghost-rider.js';   // [1.3.2] your best, beside you
 import { runSlice, due } from './toolbox/core/jobs.js';   // [F30] areas built in frame slices on the ride
 
 installHaze();   // valley haze in the fog chunks: before any material compiles
@@ -567,6 +568,21 @@ export class World {
     (this.courseArches ||= new CourseArches(this)).set(marks || {});
   }
 
+  /** [1.3.2] The ghost: a function returning { pos, speed, cadence, kit } (a route or path metre, as the race's riders) or null. */
+  setGhostSource(fn) { this.ghostSource = fn; }
+  _updateGhost(dt) {
+    const src = this.ghostSource?.() || null;
+    if (!src && !this.ghost) return;
+    this.ghost ||= new GhostRider(this, { loadRider });
+    if (this.path) { this.ghost.tick(dt, src, (p, lane, out) => this._placePath(p, lane, out), (c, t, v, h) => this._followPath(c, t, v, h)); return; }
+    const R = this.route, total = R.total;
+    this.ghost.tick(dt, src, (p, lane, out) => this._place(p, lane, out), (cur, target, v, h) => {
+      let x = cur + v * h, err = target - wrapDist(R, x);
+      if (R.closed) { if (err > total / 2) err -= total; if (err < -total / 2) err += total; }
+      x = Math.abs(err) > 60 ? target : x + err * Math.min(1, h * 1.5);
+      return R.closed ? wrapDist(R, x) : Math.max(0, Math.min(total, x));
+    });
+  }
   /** The virtual pacer: a function returning {pos, speed, cadence, path?} along the route, or null when off (path: its own PathFollower on a network ride). */
   setPacerSource(fn) { this.pacerSource = fn; this._pacerInit = false; }
   /** [features, 12 Dec] A race's field: a function returning [{ id, pos, x, speed, cadence, … }] or null (no race). */
@@ -874,6 +890,7 @@ export class World {
     this._updateCamera(riderPos, this._fin?.camFlat || flat, this._fin?.camFwd || fwd, dt, C ? C.v : src.speed || 0);   // ([km18 realism] the finish view turns the camera, not the road)
     inView.frame(this.camera);   // [cull] the view the life pools test against (core/in-view.js)
     this._updateRace(dt);   // [features, 12 Dec] (after the view: its far figures are culled against it)
+    this._updateGhost(dt);   // [1.3.2]
     this.terrain.uniforms.uTime.value = now / 1000;
     this.weather?.tick(dt);
     if (this.farLand) this.farLand.tick(this.camera, { sunDir: this.sunDir, sun: this.sun, fogColor: this.scene.fog?.color, ambient: (this._farAmb ||= new THREE.Color()).copy(this.hemi.color).multiplyScalar(this.hemi.intensity * .55) });
@@ -1315,7 +1332,7 @@ export class World {
     this.baked?.dispose();   // [baked-light]
     this._bakeEl?.remove();   // [w2-bake]
     disposeFrame(this); this.env?.dispose();
-    this.courseArches?.dispose();
+    this.courseArches?.dispose(); this.ghost?.dispose(); this.ghost = null;
     for (const a of this.areas.values()) if (a !== this.area) a.terrain?.dispose();
     this._fadeEl?.remove();
     this.terrain.dispose();

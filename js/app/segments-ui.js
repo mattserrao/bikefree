@@ -208,6 +208,7 @@ function onStart(def) {
   // (the history: looked up as you came to the start — history() — and this ride's own provisional efforts with it, so a
   //  second time up the same climb is against the first)
   S.live.set(def.id, history(def));
+  document.dispatchEvent(new (document.defaultView?.CustomEvent || CustomEvent)('bf:segment', { detail: { phase: 'start', def, best: S.live.get(def.id)?.best || null } }));   // ([1.3.2] the PB's ghost: js/app/ghost-ui.js)
   log('app', `Segment: ${segmentLabel(def)}`, 'ok');
   say(`${kindWord(def)} ${def.name} started`);
 }
@@ -216,6 +217,7 @@ async function onFinish(ev) {
   const def = ev.seg, entry = S.live.get(def.id) || { best: null, last: null };
   S.live.delete(def.id);
   S.hist.delete(def.id);   // (looked up again next time: this effort is in the ride's journal now)
+  document.dispatchEvent(new (document.defaultView?.CustomEvent || CustomEvent)('bf:segment', { detail: { phase: 'end', def } }));
   const { best, last } = entry, demo = isDemo();
   // [workouts on routes, 14 Dec] (owner: segment times in a workout are kept, never PRs or leaderboard times) in ERG the
   // trainer set the power: the time shows and stays in this ride's list, but isn't saved as an effort, can't be a PB and
@@ -290,6 +292,7 @@ function onTick() {
       else if (ev.type === 'finish') onFinish(ev);
       else if (ev.type === 'abort') {
         S.live.delete(ev.seg.id); log('app', `Segment ${ev.seg.name}: left it (${ev.reason})`, 'debug');
+        document.dispatchEvent(new (document.defaultView?.CustomEvent || CustomEvent)('bf:segment', { detail: { phase: 'end', def: ev.seg } }));
         // ([menu review] not gone without a word: a line for a few seconds; a ride's restart says nothing)
         if (ev.reason !== 'reset') {
           const why = ev.reason === 'back' ? 'Turned back' : 'Left the segment';

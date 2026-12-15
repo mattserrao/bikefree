@@ -1491,3 +1491,28 @@ canvas.pm-trace { width: 100%; aspect-ratio: 1.22; display: block; border-radius
 .cer-cap h2 { margin: 4px 0; font-size: clamp(24px, 3.4vw, 40px); color: #fff; text-transform: none; letter-spacing: 0; }
 .cer-cap p { margin: 0; font-size: 16px; opacity: .92; color: #fff; }
 .cer-skip { position: absolute; right: 22px; top: 20px; border-radius: 999px; background: rgba(0,0,0,.35); color: #fff; border: 1px solid rgba(255,255,255,.35); padding: 8px 16px; }
+/* [1.3.2] the ghost's gap */
+.pill.ghost { display: flex; gap: 8px; align-items: baseline; font-weight: 600; background: rgba(120, 140, 170, .85); color: #fff; }
+.pill.ghost b { font-variant-numeric: tabular-nums; }
+.pill.ghost.ahead { background: rgba(40, 160, 90, .88); }
+.pill.ghost.behind { background: rgba(214, 70, 52, .86); }
+/* [1.3.2] team codes and your flag in the race's list and results */
+.rc-code { display: inline-block; font: 700 9.5px/1 inherit; letter-spacing: .04em; padding: 2px 4px; margin-right: 5px; border-radius: 4px; background: rgba(127,127,127,.22); vertical-align: 1px; }
+.rc-flag { width: 15px; height: 10px; margin-right: 5px; vertical-align: -1px; border-radius: 1.5px; box-shadow: 0 0 0 1px rgba(0,0,0,.2); }
+/* [1.3.2] the kit screen's Team tab */
+.team-form { display: grid; gap: 12px; grid-column: 1 / -1; }
+.team-form label { display: grid; gap: 4px; font-size: 13px; }
+.team-form input { padding: 8px 10px; border-radius: 9px; border: 1px solid var(--line); background: var(--inset); color: var(--text); font-size: 15px; }
+.team-form #teamCode { width: 90px; text-transform: uppercase; letter-spacing: .08em; font-weight: 700; }
+.team-row { display: grid; gap: 6px; }
+.team-jerseys { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; max-height: 26vh; overflow: auto; }
+.team-flags { display: flex; gap: 6px; flex-wrap: wrap; }
+.team-flags button { padding: 4px 8px; border-radius: 8px; border: 2px solid transparent; background: rgba(127,127,127,.12); min-height: 32px; }
+.team-flags button.on { border-color: var(--accent, #ff7a1a); }
+.team-flags .flag svg { width: 30px; height: 20px; display: block; border-radius: 2px; }
+.team-flags .flag.off { filter: grayscale(1); opacity: .35; }
+.hud-race li > span:nth-of-type(2) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.hud-race li .rc-code, .summary .rc-code, #sumRace .rc-code { display: inline-block; width: auto; font-size: 9px; }
+/* (the kit's tabs keep their own widths: two rows of the rider's) */
+.kit-tabs .seg { justify-content: flex-start; }
+.kit-tabs .seg button { flex: 0 0 auto; }

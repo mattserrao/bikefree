@@ -306,6 +306,7 @@
         <div class="hud-title" id="hTitle"></div>
         <div class="pill pacer" id="hPacer" hidden><i class="chk"></i><span id="hPacerT">Pacer</span></div>
         <div class="pill draft" id="hDraft" hidden><span>Drafting</span><b id="hDraftV"></b></div>
+        <div class="pill ghost" id="hGhost" hidden><span id="hGhostL">Ghost</span><b id="hGhostV"></b></div>   <!-- [1.3.2] js/app/ghost-ui.js -->
         <div class="pill big" id="hState">Pedal to start</div>
         <div class="glass turn-prompt" id="hTurn" hidden></div>
         <div class="glass kom-banner" id="hKom" aria-hidden="true" hidden></div>
@@ -634,7 +635,7 @@
         <div class="kit-view"><canvas id="kitView" width="360" height="360"></canvas><div class="kit-count muted small" id="kitCount"></div></div>
         <div class="kit-pick">
           <div class="kit-tabs" id="kitTabs" role="tablist">
-            <div class="seg"><span class="kit-group">Rider</span><button type="button" data-slot="jersey" class="on">Jersey</button><button type="button" data-slot="shorts">Shorts</button><button type="button" data-slot="helmet">Helmet</button><button type="button" data-slot="glasses">Glasses</button><button type="button" data-slot="gloves">Gloves</button><button type="button" data-slot="socks">Socks</button><button type="button" data-slot="skin">Skin</button><button type="button" data-slot="emote">Emotes</button></div>
+            <div class="seg"><span class="kit-group">Rider</span><button type="button" data-slot="jersey" class="on">Jersey</button><button type="button" data-slot="shorts">Shorts</button><button type="button" data-slot="helmet">Helmet</button><button type="button" data-slot="glasses">Glasses</button><button type="button" data-slot="gloves">Gloves</button><button type="button" data-slot="socks">Socks</button><button type="button" data-slot="skin">Skin</button><button type="button" data-slot="emote">Emotes</button><button type="button" data-slot="team">Team</button></div>
             <div class="seg"><span class="kit-group">Bike</span><button type="button" data-slot="bike">Frame</button><button type="button" data-slot="frame">Paint</button><button type="button" data-slot="wheelset">Wheels</button><button type="button" data-slot="wheels">Rims</button><button type="button" data-slot="tyres">Tyres</button><button type="button" data-slot="tape">Bar tape</button></div>
           </div>
           <div class="kit-grid" id="kitGrid"></div>
