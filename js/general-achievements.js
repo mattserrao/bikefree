@@ -9,6 +9,7 @@
 //     { type: 'countries', count }                 { type: 'region', region: 'US' | 'EU' | 'CO' | 'all' }
 //     { type: 'race', kind: 'finish' | 'podium' | 'win' | 'domestique', count?, minField?, difficulty? }
 //     { type: 'tour', kind: 'stage' | 'finish' | 'win' | 'jersey', jersey? }
+//     { type: 'place', place, metric: 'rides' | 'km' | 'workouts' | 'ftpTest' | 'rideKm', value }   ([1.4.0] the velodrome's)
 //     { type: 'streak', unit: 'day' | 'week', count }   { type: 'workouts', count }   { type: 'ftpTest' }   { type: 'kit', count }
 //
 //   facts: { rides: [{ startedAt, distanceM, ascentM, place, mode, name }], races: [{ place, field, difficulty, role,
@@ -63,6 +64,13 @@ export function generalStatus(doc, f) {
       case 'workouts': need = c.count; have = rides.filter((r) => r.mode === 'workout').length; break;
       case 'ftpTest': have = rides.some((r) => r.mode === 'workout' && /\bftp\b|ramp test/i.test(r.name || '')) ? 1 : 0; break;
       case 'kit': need = c.count; have = f.kit || 0; break;
+      case 'place': {   // ([1.4.0] one place's own: { place, metric: 'rides' | 'km' | 'workouts' | 'ftpTest' | 'rideKm', value })
+        const at = rides.filter((r) => r.place === c.place);
+        need = c.metric === 'ftpTest' ? 1 : c.value;
+        have = c.metric === 'km' ? at.reduce((t, r) => t + (r.distanceM || 0), 0) / 1000 : c.metric === 'rideKm' ? Math.max(0, ...at.map((r) => (r.distanceM || 0) / 1000))
+          : c.metric === 'workouts' ? at.filter((r) => r.mode === 'workout').length : c.metric === 'ftpTest' ? (at.some((r) => r.mode === 'workout' && /\bftp\b|ramp test/i.test(r.name || '')) ? 1 : 0) : at.length;
+        break;
+      }
       default: need = 1; have = 0;
     }
     return { a, have: Math.min(have, need), need, done: have >= need };

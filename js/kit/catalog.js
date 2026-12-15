@@ -48,6 +48,11 @@ export const KIT_ITEMS = [
     a: '#2fa84f', b: '#16602b', pattern: 'plain' },
   { id: 'jersey-podium', slot: 'jersey', name: 'Podium', how: 'Finish a race in the top three', unlock: [{ type: 'race', place: 3, minField: 2 }],
     a: '#e6b422', b: '#7a5a0e', p: '#fbf7ea', pattern: 'panel' },
+  // ([1.4.0] the velodrome's)
+  { id: 'jersey-boards', slot: 'jersey', name: 'Boards', how: 'Ride a lap of the velodrome', unlock: [{ type: 'achievement', ids: ['general-velo-boards'] }],
+    a: '#d49a5c', b: '#1f3b73', p: '#60a0d6', pattern: 'hoops' },
+  { id: 'jersey-hour', slot: 'jersey', name: 'The Hour', how: 'Ride 35 km in one ride in the velodrome', unlock: [{ type: 'achievement', ids: ['general-velo-hour'] }],
+    a: '#141416', b: '#c8202a', p: '#f4f4f2', pattern: 'sash' },
   { id: 'jersey-champion', slot: 'jersey', name: 'Champion', how: 'Win a race of 15 riders or more', unlock: [{ type: 'race', place: 1, minField: 15 }],
     a: '#f8f8f6', b: '#f8f8f6', pattern: 'rainbow' },
   // ---------- jerseys: tours ([home, 14 Dec] owner: "Race & tour kit": a classification's jersey held at a tour's end; a
@@ -132,6 +137,7 @@ export const KIT_ITEMS = [
   { id: 'bike-climb', slot: 'bike', name: 'Climbing', how: 'Complete every climb on a map', unlock: [{ type: 'achievement', ids: ['*-all-koms'] }], shape: 'climb' },
   { id: 'bike-steel', slot: 'bike', name: 'Steel classic', how: 'Reach level 24', unlock: [{ type: 'level', level: 24 }], shape: 'steel' },
   { id: 'bike-tt', slot: 'bike', name: 'Time trial', how: 'Win a race on hard', unlock: [{ type: 'race', place: 1, minField: 5, difficulty: 'hard' }], shape: 'tt' },
+  { id: 'bike-track', slot: 'bike', name: 'Track pursuit', how: 'Ride 10 workouts in the velodrome', unlock: [{ type: 'achievement', ids: ['general-velo-sessions'] }], shape: 'tt' },   // [1.4.0]
   // ---------- [1.3.0] wheel depth
   { id: 'wheelset-mid', slot: 'wheelset', name: 'Standard 50', how: 'Your first wheels', unlock: [{ type: 'default' }], depth: 'mid' },
   { id: 'wheelset-shallow', slot: 'wheelset', name: 'Climbing 30', how: 'Reach level 16', unlock: [{ type: 'level', level: 16 }], depth: 'shallow' },

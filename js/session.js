@@ -216,6 +216,7 @@ export class Session extends EventTarget {
    * a workout: its targets). Anything else (a loop, none): null, and the app rolls the loop by as before.
    */
   setScenery(route) {
+    this.sceneryPlace = route?.velodrome ? 'velodrome' : null;   // ([1.4.0] a workout in the velodrome: its achievements)
     const r = route?.netRide ? route : null;
     if (r === (this.sceneryRoute || null)) return;
     this.sceneryRoute = r;
@@ -442,6 +443,7 @@ export class Session extends EventTarget {
     const name = onRoute ? `${this.workout.name} · ${this.route.name}` : this.mode === 'route' && this.route ? this.route.name
       : this.mode === 'workout' && this.workout ? this.workout.name : 'Free ride';
     return { name: this.demoSpeedMps != null ? `Demo · ${name}` : name, mode: onRoute ? 'workout' : this.mode, ...(onRoute ? { onRoute: this.route.name } : {}), ...(this.mode === 'route' && this.route?.itemId ? { itemId: this.route.itemId } : {}),   // ([1.0.2] the route it was, to ride it again)
+      ...((this.mode === 'route' ? this.route?.velodrome : this.sceneryPlace === 'velodrome') ? { place: 'velodrome' } : {}),   // [1.4.0]
       ftp: this.settings.ftp, riderKg: this.settings.riderKg, demo: this.demoSpeedMps != null };
   }
 

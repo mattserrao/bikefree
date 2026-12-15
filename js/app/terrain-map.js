@@ -37,7 +37,7 @@ function ramp(t) {
  * Draw `route` ({ lat, lon, ele? } arrays, 10 m apart — a route or its outline) on a terrain-coloured map into `canvas`.
  * `id`: the relief's seed; `stops`: [{ name, i }] (points along the line) to label.
  */
-export function drawTerrainMap(canvas, route, { id = '', stops = [] } = {}) {
+export function drawTerrainMap(canvas, route, { id = '', stops = [], indoor = false } = {}) {
   const dpr = Math.min(2, globalThis.devicePixelRatio || 1), w = canvas.clientWidth || 600, h = canvas.clientHeight || 360;
   canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
   const ctx = canvas.getContext('2d');
@@ -49,6 +49,7 @@ export function drawTerrainMap(canvas, route, { id = '', stops = [] } = {}) {
   const pad = 36, s = Math.min((w - pad * 2) / (maxX - minX || 1e-9), (h - pad * 2) / (maxY - minY || 1e-9));
   const ox = (w - (maxX - minX) * s) / 2, oy = (h - (maxY - minY) * s) / 2;
   const P = (i) => [ox + (route.lon[i] * kx - minX) * s, h - (oy + (route.lat[i] - minY) * s)];
+  if (indoor) return drawArena(ctx, w, h, n, P);   // ([1.4.0] the velodrome: its hall, not the land)
   // ---- the land: seeded relief, raised where the route is high
   const gx = 160, gy = Math.max(40, Math.round((gx * h) / w)), relief = noiseGrid(gx, gy, hash(id) || 7);
   const ele = route.ele?.length === n ? route.ele : null;
@@ -90,4 +91,36 @@ export function drawTerrainMap(canvas, route, { id = '', stops = [] } = {}) {
     ctx.lineWidth = 3.5; ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.strokeText(st.name, tx, y);
     ctx.fillStyle = '#2b2b29'; ctx.fillText(st.name, tx, y);
   }
+}
+
+/** [1.4.0] (owner: the velodrome's map on green land looked odd) An indoor track's map: the hall's dark surround, the
+ *  infield's wooden floor in planks, the stands along the sides, and the track as a band of boards with its blue edges. */
+function drawArena(ctx, w, h, n, P) {
+  ctx.fillStyle = '#23272f'; ctx.fillRect(0, 0, w, h);
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  for (let i = 0; i < n; i++) { const [x, y] = P(i); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  const fx = x0 - 18, fy = y0 - 18, fw = x1 - x0 + 36, fh = y1 - y0 + 36;
+  // the stands: rows of colour above and below the floor
+  const seats = ['#c8202a', '#1f3b73', '#e9e4d8'];
+  for (let r = 0; r < 5; r++) for (const top of [true, false]) {
+    ctx.fillStyle = seats[r % 3]; ctx.globalAlpha = .55 - r * .07;
+    ctx.fillRect(fx, top ? fy - 6 - r * 5 : fy + fh + 2 + r * 5, fw, 3);
+  }
+  ctx.globalAlpha = 1;
+  // the floor: light planks
+  ctx.fillStyle = '#e4bf8a'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(fx, fy, fw, fh, 10) : ctx.rect(fx, fy, fw, fh); ctx.fill();
+  ctx.save(); ctx.clip();
+  for (let y = fy; y < fy + fh; y += 7) { ctx.fillStyle = (Math.round(y / 7) % 2) ? 'rgba(120,80,30,.07)' : 'rgba(255,255,255,.06)'; ctx.fillRect(fx, y, fw, 7); }
+  ctx.strokeStyle = 'rgba(110,70,30,.12)'; ctx.lineWidth = 1;
+  for (let y = fy; y < fy + fh; y += 7) for (let x = fx + ((y / 7) % 3) * 23; x < fx + fw; x += 70) { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + 7); ctx.stroke(); }
+  ctx.restore();
+  // the track: a band of boards, its blue edges, the red line down the middle
+  const line = (color, width) => {
+    ctx.strokeStyle = color; ctx.lineWidth = width; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.beginPath();
+    for (let i = 0; i < n; i += 2) { const [x, y] = P(i); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+    ctx.closePath(); ctx.stroke();
+  };
+  line('rgba(0,0,0,.25)', 19); line('#60a0d6', 16); line('#b9783f', 12); line('#c8202a', 1.4);
+  const [sx, sy] = P(0);
+  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(sx, sy, 7, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#2fa84f'; ctx.beginPath(); ctx.arc(sx, sy, 4.5, 0, Math.PI * 2); ctx.fill();
 }

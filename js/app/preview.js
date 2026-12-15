@@ -7,7 +7,7 @@ import { legLength, stopNear } from '../route-plan.js';
 import { PREVIEW_INDEX, previewShots, shotsHtml, prunePreviewCache } from '../route-previews.js';
 import { $, log, settings, imperial, fmtDist, distUnit, fmtElev, elevUnit, fmtTime, escapeHtml } from './core.js';
 import { chosen, renderStart, fmtPlanTime, chosenPlan, renderOptsSummary, renderRouteSelector, lapView } from './route-options.js';
-import { parkItems, netItems, cityScenery, routeOutline, drawThumbs } from './routes-menu.js';
+import { parkItems, netItems, cityScenery, routeOutline, drawThumbs, VELODROME_ITEM } from './routes-menu.js';
 import { selectedPlace } from './place-map.js';   // [place map]
 import { placeHero, routeHero } from './place-hero.js';   // [menu-map]
 import { previewRoute, loadRouteItem, routePicked } from './route-loading.js';
@@ -185,7 +185,7 @@ $('shotDlg').addEventListener('click', (e) => { if (e.target === $('shotDlg')) $
 $('shotDlg').addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') showShot(shotAt - 1); if (e.key === 'ArrowRight') showShot(shotAt + 1); });
 
 // ---------- Scenery (3D loop behind free rides and workouts) ----------
-const sceneryItem = () => [...cityScenery, ...(parkItems || [])].find((p) => p.id === settings.scenery) || null;   // ([place map] a city too)
+const sceneryItem = () => [VELODROME_ITEM, ...cityScenery, ...(parkItems || [])].find((p) => p.id === settings.scenery) || null;   // ([place map] a city too)
 function setScenery(id) {
   settings.scenery = id;
   saveSettings(settings);
@@ -234,7 +234,7 @@ const watchIdeas = (list) => list.querySelector('details.ideas')?.addEventListen
 
 function renderScenery() {
   // ([place map] the cities too — their free-ride network as the scenery — and, with a place picked, only its own)
-  const all = [...cityScenery, ...(parkItems || []).filter((p) => !p.area), { id: 'none', name: 'None', park: 'Numbers only' }];   // (a city's areas: not choices of their own)
+  const all = [VELODROME_ITEM, ...cityScenery, ...(parkItems || []).filter((p) => !p.area), { id: 'none', name: 'None', park: 'Numbers only' }];   // (a city's areas: not choices of their own)
   const place = selectedPlace();
   const items = place?.scenery ? all.filter((p) => p.id === place.scenery || p.id === 'none') : all;
   if (!items.some((p) => p.id === settings.scenery)) settings.scenery = items[0].id;

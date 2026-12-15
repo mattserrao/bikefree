@@ -3346,3 +3346,26 @@ Owner (the plan's answers): your own team — a name and 3-letter code, a kit fo
 - **Name plates** (js/world/toolbox/life/race-riders.js): over the nearest 8 riders within 70 m — the team's code on its colour (dark letters on a pale one), then the name — fading out with distance; one canvas texture per rider. The race's list on the HUD and the results carry each rider's code, and yours your flag. (No plate over your own rider: the chase camera looks through it.)
 - **The ghost** (js/app/ghost-ui.js, js/ghost.js; drawn by js/world/toolbox/life/ghost-rider.js in both worlds): a route ridden to its finish is timed along the way (about once a second); saved (not a demo, not discarded) and faster than the best, it's the route's best (per rider, route, start and finish, this device). Ride it again: the best rides beside you. A segment: your PB rides from its start line with you (from its splits), in place of the route's ghost while it lasts. See-through and pale, no shadow, a lane's width to your left (straight ahead it hides behind you). The gap: a pill — "Best ghost" / "PB ghost" +s behind (red), −s ahead (green). Not in a race.
 Checks: team-ghost (codes, your team in the field, the tracks both ways, thinning, a PB from its splits), dom-kit (the Team tab), dom-features (codes in the results), moments, rider, kit, dom-home, dom-ride, dom-tours, ride-feel, sw, asset-catalog, toolbox-boundary, tools-pipeline, shader-anchors, stage-race, race, race-fair, app-reliability, city-thumbs, segments-build; stills of the Team tab, a team race with plates and codes, a segment's ghost and its gap.
+
+## v1.4.0 — Velodrome and ride polish (branch `velodrome-test`, 14 Dec)
+Owner's asks: tips on the loading screens; an FTP course — a figure 8 with banked tracks in an indoor velodrome-style arena,
+a bridge "flat in game", wooden floors, gradual ramps, about 1 km, for the FTP test and workouts, free laps, its own
+achievements and kit; the riding HUD's pieces aligned (one grid, one-width right column, aligned bottom row);
+achievements on screen twice as long, a bigger card with its icon; the bike's shadow flickering on Pico; half a race's
+riders on the old model; a mobile-only polish of sizes and layouts.
+- **Velodrome**: `js/velodrome/track.js` (the track: two bends banked 30°, the straights crossing on a bridge 5.5 m over the
+  other, a cosine ramp over ±200 m, a 996 m lap) and `js/world/velodrome-world.js` (the hall: boards, the bridge, the
+  infield's floor, stands and crowd, trusses and lamps; rider, pacer and ghost; the rider square to the banking). The ride's
+  route is flat (grade 0 everywhere). A route ("free laps"), the default scenery for workouts and the FTP test (the old
+  default moves once), its own place on the map; no races there. Achievements: On the boards, Tested on the track,
+  Track sessions, Board miles, The Hour (`place` criterion; rides save `place: 'velodrome'`); kit: Boards and The Hour
+  jerseys, the Track pursuit bike.
+- **Loading tips** (`js/app/load-tips.js`): race calls (in a race), keys and buttons, features to try, this route's own.
+- **Achievement cards** (`js/app/ach-toast.js`): 14 s (was 7), an icon, three at most.
+- **HUD grid**: one margin, gap and radius; the right column one width; the minimap's bottom on the strip's; toasts over the strip.
+- **Shadow flicker (Pico)**: the reflection capture (High, water in view) used up the frame's shadow-map update with the rider
+  hidden — every capture frame the rider's shadow was gone. The capture now leaves the update to the frame.
+- **Race riders**: the full model for the bunch (Balanced 16, High 20; within 140 m), the figure only far up the road.
+- **Mobile**: the home's cards one above the other, "All places" on one line, the version stamp off the content, the ride's
+  title on a glass chip; a phone on its side gets a tighter HUD grid.
+- Tests: `test/velodrome.test.mjs`, `test/dom-ride-polish.test.mjs`, `test/reflect-shadow.test.mjs`.

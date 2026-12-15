@@ -16,7 +16,8 @@ import { AchievementTracker } from '../achievements.js';
 import { dataStore, createRideJournal } from '../data/index.js';
 import { collectClimbMarkers, MarkerTracker, markerMessage } from '../markers.js';
 import { $, toast, log, profiles, session, settings, imperial, fmtDist, distUnit, escapeHtml } from './core.js';
-import { noteEffort, noteAchievement, xpRideEnded } from './xp-ui.js';   // [features, 12 Dec] XP
+import { noteEffort, noteAchievement, xpRideEnded } from './xp-ui.js';
+import { achievementToast } from './ach-toast.js';   // [1.4.0]   // [features, 12 Dec] XP
 
 /** The rides' provisional records (js/data/ride-journal.js). */
 export const rideJournal = createRideJournal();
@@ -260,7 +261,7 @@ async function onFinish(ev) {
 
 function unlocked(list) {
   for (const a of list || []) {
-    toast(`Achievement unlocked · ${a.name} — ${a.description}`);
+    achievementToast(a);   // ([1.4.0] a card with its icon, twice as long)
     log('app', `Achievement unlocked: ${a.name}`, 'ok');
     if (rideIdNow() != null) { rideJournal.unlock(rideIdNow(), S.achUser || userId(), a.id); noteAchievement(a); }   // (saved with the ride; [features] its XP too)
   }

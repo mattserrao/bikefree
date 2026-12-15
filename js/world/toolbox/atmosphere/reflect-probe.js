@@ -50,12 +50,16 @@ export class ReflectProbe {
     const cams = this.cam.children, prevT = renderer.getRenderTarget(), shadow = renderer.shadowMap.autoUpdate;
     const was = skip.map((o) => o.visible); skip.forEach((o) => { o.visible = false; });
     renderer.shadowMap.autoUpdate = false;
+    // ([1.4.0] owner: "Shadow on bike is stuttering / flashing" — Pico, High: the map asked for this frame (needsUpdate) was
+    //  drawn here, with the rider hidden from the capture, and not again for the frame itself — the rider's shadow gone
+    //  every capture frame. The map waits for the frame's own draw.)
+    const want = renderer.shadowMap.needsUpdate; renderer.shadowMap.needsUpdate = false;
     const on = REFLECT.bfCubeOn.value; REFLECT.bfCubeOn.value = 0;   // (water drawn into the capture shows the sky only)
     this.cam.renderTarget = this.back;
     renderer.setRenderTarget(this.back, this.face);
     renderer.render(scene, cams[this.face]);
     REFLECT.bfCubeOn.value = on;
-    renderer.shadowMap.autoUpdate = shadow;
+    renderer.shadowMap.autoUpdate = shadow; renderer.shadowMap.needsUpdate = want;
     skip.forEach((o, i) => { o.visible = was[i]; });
     renderer.setRenderTarget(prevT);
     if (++this.face === 6) {
