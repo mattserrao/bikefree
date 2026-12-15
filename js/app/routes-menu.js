@@ -248,7 +248,7 @@ function renderPlaceView(place, shown) {
   if (hero && $('pmHero').getAttribute('src') !== hero) $('pmHero').src = hero;
   // ([1.1.0] owner: the places match Côte des Brumes — a terrain-coloured map under the route, js/app/terrain-map.js)
   const stops = (routeCache.get(sel?.id)?.stops || []).map((st) => ({ name: st.name, i: Math.round(st.atM / 10) }));
-  if (line) requestAnimationFrame(() => drawTerrainMap($('pmTrace'), line, { id: sel.id, stops }));
+  if (line) requestAnimationFrame(() => drawTerrainMap($('pmTrace'), line, { id: sel.id, stops, indoor: !!sel.velodrome }));
   // (the outline has no heights: the route loaded, the map drawn again with them)
   if (line && sel && !routeCache.has(sel.id)) loadRouteItem(sel).then(() => { if (selectedPlace() === place) renderPlaceView(place, shown); }).catch(() => {});
 }
