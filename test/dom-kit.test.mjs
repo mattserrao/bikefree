@@ -40,7 +40,7 @@ test('[1.3.0] the bike\'s tabs: frame shapes and wheels drawn, the default worn,
   for (const s of ['bike', 'frame', 'wheelset', 'wheels', 'tyres', 'tape', 'gloves']) assert.ok(tabs.includes(s), s);
   $('kitTabs').querySelector('[data-slot="bike"]').click();
   const items = [...$('kitGrid').querySelectorAll('.kit-item')];
-  assert.deepEqual(items.map((b) => b.dataset.id), ['bike-road', 'bike-aero', 'bike-climb', 'bike-steel', 'bike-tt']);
+  assert.deepEqual(items.map((b) => b.dataset.id), ['bike-road', 'bike-aero', 'bike-climb', 'bike-steel', 'bike-tt', 'bike-track']);
   assert.ok(items[0].classList.contains('on') && items[0].querySelector('.kit-sw').classList.contains('drawn'));
   items[4].click();
   assert.match($('kitDetail').textContent, /hard/);
