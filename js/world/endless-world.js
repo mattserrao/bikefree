@@ -169,6 +169,8 @@ export class EndlessWorld {
   setSource(fn) { this.source = fn; }
   setPacerSource(fn) { this.pacerSource = fn; }
   setPath() {}
+  /** [1.3.1] An emote on the player's rider (js/world/rider.js EMOTES); false: no rider model (yet). */
+  emote(name) { return this.rider?.emote?.(name) || false; }
   setCourseMarks() {}
   setPreload(on) { this._preload = !!on; }
   /** [route-perf] One full frame — not the loader's thinned one — while the loading screen still covers the view

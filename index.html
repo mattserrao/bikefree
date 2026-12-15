@@ -323,7 +323,9 @@
         </div>
         <!-- [features, 12 Dec] the race: your place, the gaps, the riders round you (js/app/race-ui.js) -->
         <div class="glass hud-race" id="hRace" hidden></div>
+        <div class="glass emote-menu" id="emoteMenu" hidden role="menu" aria-label="Emotes"></div>   <!-- [1.3.1] js/app/emotes-ui.js -->
         <div class="hud-buttons">
+          <button id="emoteBtn" class="hud-btn" title="Emotes (E)" aria-label="Emotes"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 11V5.5a1.5 1.5 0 0 1 3 0V10M10 9V3.5a1.5 1.5 0 0 1 3 0V10M13 9.5V5a1.5 1.5 0 0 1 3 0v8.5c0 4-2.5 7-6 7s-5.5-2-6.5-4.5L2 12.5a1.6 1.6 0 0 1 2.6-1.8L7 13"/></svg></button>
           <button id="shotBtn" class="hud-btn" title="Screenshot (▼ on a route · C)" aria-label="Screenshot"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
           <button id="pauseBtn" class="hud-btn" title="Pause (A button / Space)" aria-label="Pause"><svg class="ic" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg><span>Pause</span></button>
         </div>
@@ -632,7 +634,7 @@
         <div class="kit-view"><canvas id="kitView" width="360" height="360"></canvas><div class="kit-count muted small" id="kitCount"></div></div>
         <div class="kit-pick">
           <div class="kit-tabs" id="kitTabs" role="tablist">
-            <div class="seg"><span class="kit-group">Rider</span><button type="button" data-slot="jersey" class="on">Jersey</button><button type="button" data-slot="shorts">Shorts</button><button type="button" data-slot="helmet">Helmet</button><button type="button" data-slot="glasses">Glasses</button><button type="button" data-slot="gloves">Gloves</button><button type="button" data-slot="socks">Socks</button><button type="button" data-slot="skin">Skin</button></div>
+            <div class="seg"><span class="kit-group">Rider</span><button type="button" data-slot="jersey" class="on">Jersey</button><button type="button" data-slot="shorts">Shorts</button><button type="button" data-slot="helmet">Helmet</button><button type="button" data-slot="glasses">Glasses</button><button type="button" data-slot="gloves">Gloves</button><button type="button" data-slot="socks">Socks</button><button type="button" data-slot="skin">Skin</button><button type="button" data-slot="emote">Emotes</button></div>
             <div class="seg"><span class="kit-group">Bike</span><button type="button" data-slot="bike">Frame</button><button type="button" data-slot="frame">Paint</button><button type="button" data-slot="wheelset">Wheels</button><button type="button" data-slot="wheels">Rims</button><button type="button" data-slot="tyres">Tyres</button><button type="button" data-slot="tape">Bar tape</button></div>
           </div>
           <div class="kit-grid" id="kitGrid"></div>

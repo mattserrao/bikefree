@@ -55,3 +55,25 @@ test('[1.3.0] the bike\'s tabs: frame shapes and wheels drawn, the default worn,
   assert.match($('pdFlags').textContent, /of 5 flags/);
   assert.deepEqual(page.errors.map(String).filter((e) => !/WebGLRenderer/.test(e)), [], '(the 3D preview has no WebGL here)');
 });
+
+test('[1.3.1] the emotes: a tab in the kit screen (played, not worn); the ride screen\'s list — earned ones on, locked ones saying how', async () => {
+  $('profileBtn').click();
+  $('pdKit').click();
+  $('kitTabs').querySelector('[data-slot="emote"]').click();
+  const items = [...$('kitGrid').querySelectorAll('.kit-item')];
+  assert.equal(items.length, 7);
+  assert.ok(!items[0].classList.contains('locked') && !items[1].classList.contains('locked') && items[6].classList.contains('locked'));
+  items[0].click();
+  assert.match($('kitDetail').textContent, /key 1/);
+  $('kitDlg').close();
+  $('emoteBtn').click();
+  const menu = $('emoteMenu');
+  assert.equal(menu.hidden, false);
+  const bs = [...menu.querySelectorAll('button[data-emote]')];
+  assert.deepEqual(bs.map((b) => b.dataset.emote), ['armsUp', 'wave', 'fistPump', 'pointSky', 'zip', 'crossedArms', 'bow']);
+  assert.deepEqual(bs.map((b) => b.disabled), [false, false, true, true, true, true, true]);
+  assert.match(bs[6].title, /Grand Tour des Brumes/);
+  $('emoteBtn').click();
+  assert.equal(menu.hidden, true);
+  assert.deepEqual(page.errors.map(String).filter((e) => !/WebGLRenderer/.test(e)), []);
+});

@@ -4,7 +4,7 @@
  "counts": {
   "models": 418,
   "textures": 44,
-  "kits": 246
+  "kits": 247
  },
  "models": [
   {
@@ -9408,6 +9408,16 @@
     "RoadsideDetails"
    ],
    "desc": "Toolbox: roadside details (signs, markers, turnouts, fitted bridge decks) and roadFrame(), the outbound-road",
+   "mapOwned": false
+  },
+  {
+   "module": "roadside/finish-crowd.js",
+   "folder": "roadside",
+   "exports": [
+    "FINISH_CROWD",
+    "finishCrowd"
+   ],
+   "desc": "[1.3.1] The finish's crowd (owner: \"Finish arch on every route — a banner, flags and a small crowd at the finish of",
    "mapOwned": false
   },
   {

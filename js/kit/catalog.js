@@ -156,6 +156,14 @@ export const KIT_ITEMS = [
   { id: 'gloves-kit', slot: 'gloves', name: 'Black', how: 'Your first gloves', unlock: [{ type: 'default' }], color: null },
   { id: 'gloves-white', slot: 'gloves', name: 'White', how: 'Free', unlock: [{ type: 'free' }], color: '#efeee9' },
   { id: 'gloves-winter', slot: 'gloves', name: 'Winter', how: 'Ride between 1 December and 6 January', unlock: [{ type: 'season', from: [12, 1], to: [1, 6] }], color: '#7a1f1f' },
+  // ---------- [1.3.1] emotes (not worn: unlocked to play — js/app/emotes-ui.js, keys 1–7; js/world/rider.js EMOTES)
+  { id: 'emote-arms-up', slot: 'emote', name: 'Arms up', how: 'Your first salute', unlock: [{ type: 'default' }], emote: 'armsUp', icon: '🙌' },
+  { id: 'emote-wave', slot: 'emote', name: 'Wave', how: 'Free', unlock: [{ type: 'free' }], emote: 'wave', icon: '👋' },
+  { id: 'emote-fist-pump', slot: 'emote', name: 'Fist pump', how: 'Win a race', unlock: [{ type: 'race', place: 1, minField: 2 }], emote: 'fistPump', icon: '✊' },
+  { id: 'emote-point-sky', slot: 'emote', name: 'Point to the sky', how: 'Reach the top of the Pic on the Côte des Brumes', unlock: [{ type: 'achievement', ids: ['lv-pic-summit', 'lv-pic'] }], emote: 'pointSky', icon: '☝️' },
+  { id: 'emote-zip', slot: 'emote', name: 'Zip the jersey', how: 'Reach level 18', unlock: [{ type: 'level', level: 18 }], emote: 'zip', icon: '🤐' },
+  { id: 'emote-crossed-arms', slot: 'emote', name: 'Crossed arms', how: 'Win a tour', unlock: [{ type: 'tour', kind: 'win' }], emote: 'crossedArms', icon: '😎' },
+  { id: 'emote-bow', slot: 'emote', name: 'Bow', how: 'Win the Grand Tour des Brumes', unlock: [{ type: 'tour', kind: 'win', tour: 'grand-tour-brumes' }], emote: 'bow', icon: '🙇' },
   // ---------- skin tones ([rider body, 13 Dec] owner: "skin tone"; all free to choose)
   { id: 'skin-1', slot: 'skin', name: 'Light', how: 'Free', unlock: [{ type: 'free' }], color: '#f1cfb3' },
   { id: 'skin-2', slot: 'skin', name: 'Fair', how: 'Free', unlock: [{ type: 'free' }], color: '#e5b893' },
@@ -166,6 +174,8 @@ export const KIT_ITEMS = [
 ];
 
 export const KIT_BY_ID = Object.fromEntries(KIT_ITEMS.map((i) => [i.id, i]));
+/** [1.3.1] the emotes, in their keys' order (1–7). */
+export const EMOTE_ITEMS = KIT_ITEMS.filter((i) => i.slot === 'emote');
 export const DEFAULT_KIT = { jersey: 'jersey-bikefree', shorts: 'shorts-black', frame: 'frame-bikefree', wheels: 'wheels-black', helmet: 'helmet-kit', glasses: 'glasses-dark', socks: 'socks-none', skin: 'skin-3',
   bike: 'bike-road', wheelset: 'wheelset-mid', tyres: 'tyres-black', tape: 'tape-black', gloves: 'gloves-kit' };
 /** Items to earn (not the defaults, not the free skin tones). */

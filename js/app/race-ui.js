@@ -17,6 +17,7 @@ import { $, toast, log, settings, session, profiles, fmtDist, distUnit, escapeHt
 import { noteRace } from './xp-ui.js';
 import { renderOptsSummary, sameAsCurrent, setRaceStart, raceStartNow } from './route-options.js';
 import { openSummary } from './summary.js';   // [features, 12 Dec] the race's results pop up at its finish
+import { playCeremony, CEREMONY } from './ceremony.js';   // [1.3.1] the podium
 
 // ---------- The setup ----------
 // [home, 14 Dec 2026] (owner: races get their own section) The setup lives in the Races view (js/app/races-view.js), no
@@ -124,7 +125,7 @@ for (const [ev, kind] of [['race-attack', 'attack'], ['race-chase', 'chase'], ['
 function scoreOnce() {
   if (!race || !R?.ctx || R.scored || race.user.finishT == null) return;
   R.scored = true;
-  try { R.ctx.onDone?.(race); } catch (err) { log('app', `Tour: ${err?.message || err}`, 'error'); }
+  try { const end = R.ctx.onDone?.(race); if (end) R.tourEnd = end; } catch (err) { log('app', `Tour: ${err?.message || err}`, 'error'); }
 }
 /** No race any more (racing turned off, another ride, the ride over). */
 export function endRace() {
@@ -164,6 +165,7 @@ session.addEventListener('tick', (e) => {
     noteRace({ place: res.place, field: res.field, difficulty: race.difficulty, role: res.role === 'domestique' ? 'domestique' : null, leaderPlace: res.leaderPlace,
       ...(R.ctx ? { stage: R.ctx.stage, tourId: R.ctx.tourId } : {}) });
     toast(`Race finished: ${ordinal(res.place)} of ${res.field}${res.place === 1 ? ' — you win!' : ''}`);
+    if (res.place === 1) document.dispatchEvent(new (document.defaultView?.CustomEvent || CustomEvent)('bf:celebrate', { detail: { kind: 'race-win', stage: !!R.ctx } }));   // ([1.3.1] a salute: js/app/emotes-ui.js)
     scoreOnce();   // ([home, 14 Dec] a tour's stage scored as you cross: riders still out on course at their projected times)
     R.resultsAt = performance.now() + RESULTS_AFTER_S * 1000;
   }
@@ -174,14 +176,39 @@ session.addEventListener('tick', (e) => {
     R.resultsShown = true;
     scoreOnce();
     if (!$('summary').open) {
-      const res = race.result();
-      openSummary(res.place != null ? `Race finished — ${ordinal(res.place)} of ${res.field}` : 'Race — did not finish');
+      const res = race.result(), title = res.place != null ? `Race finished — ${ordinal(res.place)} of ${res.field}` : 'Race — did not finish';
+      // ([1.3.1] a podium place, or a tour's end: the ceremony first, then the summary)
+      const cer = ceremonyFor(res);
+      if (cer) playCeremony(cer).then(() => { if (!$('summary').open) openSummary(title); });
+      else openSummary(title);
     }
   }
   // the placings kept up to date while the summary shows them (riders still out on course finish)
   if ($('summary').open && !$('sumRace').hidden && performance.now() - (R.tableAt || 0) > 1000) { R.tableAt = performance.now(); $('sumRace').innerHTML = raceSummaryHtml(); }
   renderRaceHud();
 });
+/**
+ * [1.3.1] The ceremony for a race's results (js/app/ceremony.js), or null: a tour's end (the overall podium, then the
+ * points and mountains winners in their jerseys), else your podium place (the stage's or the race's top three).
+ */
+export function ceremonyFor(res) {
+  const you = () => profiles.active?.name?.trim() || 'You';
+  const kitOf = (id) => (id === 'you' || id === race?.user?.id ? playerKit() : race?.bots.find((b) => b.id === id)?.kit || null);
+  const T = R?.tourEnd;
+  if (T?.gc?.length) {
+    return { title: T.name, scenes: [
+      { caption: `${T.gc[0].name} wins ${T.name}`, sub: T.gc.map((g, i) => `${i + 1}. ${g.name}`).join(' · '), durS: CEREMONY.gcS,
+        riders: T.gc.map((g, i) => ({ name: g.name, kit: kitOf(g.id), place: i + 1, you: g.id === 'you' })) },
+      ...T.jerseys.map((j) => ({ caption: `${JERSEYS[j.jersey]} jersey`, sub: j.name, durS: CEREMONY.jerseyS,
+        riders: [{ name: j.name, kit: { ...(kitOf(j.id) || {}), jersey: { ...JERSEY_KIT[j.jersey], q: JERSEY_KIT[j.jersey].b } }, place: 1 }] })),
+    ] };
+  }
+  if (!(res?.place >= 1 && res.place <= 3)) return null;
+  const top = res.rows.slice(0, 3).map((r, i) => ({ name: r.isUser ? you() : r.name, kit: kitOf(r.isUser ? 'you' : r.id), place: i + 1, you: r.isUser }));
+  return { title: R?.ctx ? `${R.ctx.name} · stage ${R.ctx.stage + 1}` : 'Race podium',
+    scenes: [{ caption: res.place === 1 ? 'You win!' : `${ordinal(res.place)} place`, sub: top.map((t) => `${t.place}. ${t.name}`).join(' · '), riders: top }] };
+}
+
 // the ride over (the summary's finish resets the session): no race behind the menu
 session.addEventListener('change', () => { if (race && !session.hasRide && race.t > 0) endRace(); });
 

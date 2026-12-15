@@ -147,6 +147,8 @@ function frame(now) {
   road.position.z = s; verge.position.z = s;
   rider.update(pos, fwd, S.crank, S.speed, still ? 0.016 : dt, { grade: S.grade, power: S.power, ftp: S.ftp, cadence: S.cadence });
   if (still) for (let i = 0; i < 120; i++) rider.update(pos, fwd, S.crank, S.speed, 0.05, { grade: S.grade, power: S.power, ftp: S.ftp, cadence: S.cadence });
+  // ([1.3.1] &emote=<name>&emoteT=<s>: a still that far into an emote)
+  if (still && q.get('emote')) { rider.emote(q.get('emote')); const n = Math.round(+(q.get('emoteT') || 1.2) / 0.05); for (let i = 0; i < n; i++) rider.update(pos, fwd, S.crank, S.speed, 0.05, { grade: S.grade, power: S.power, ftp: S.ftp, cadence: S.cadence }); }
   const [c, l] = CAMS[S.cam]();
   camera.position.copy(c).add(pos); camera.lookAt(l.add(pos));
   sun.position.set(-4, 9, 3 + s); sun.target.position.copy(pos);

@@ -528,6 +528,8 @@ export class World {
    * The start and finish arches for the ride that's planned (js/world/toolbox/roadside/course-arches.js):
    * { start: {atM, title, sub} | null, finish: {atM, title, sub} | null }, route metres. Moves them, any time.
    */
+  /** [1.3.1] An emote on the player's rider (js/world/rider.js EMOTES); false: no rider model (yet). */
+  emote(name) { return this.rider?.emote?.(name) || false; }
   setCourseMarks(marks) {
     // a race-day scene has its own finish gantry (Alpe d'Huez): no second arch on its line
     this._rideFinishM = marks?.finish?.atM ?? null;   // ([km18 realism] the finish view plays only when the ride ends at the stage's end)
