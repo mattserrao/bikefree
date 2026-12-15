@@ -132,6 +132,8 @@ export function makeRealCoastLandscape(config, proj, index, route) {
   // Inland mountains (Going-to-the-Sun): no sea; hydro-flattened lakes at their own levels instead
   const mountain = config.terrain === 'real-mountain';
   const lakes = mountain ? decodeLakes(config.terrainGrid, T) : null;
+  // [italy, 15 Dec] config.sea: hills that run down to the sea (Liguria) — the mountain rules on land, the ground below 0 the sea
+  const sea = mountain && !!config.sea;
   const end = route.turnIdx || route.dist.length - 1;
   const outbound = (i) => (i > end ? Math.max(0, 2 * end - i) : i);
   // Road height at (x, z) projected onto the route segment next to sample i (not a 10 m staircase).
@@ -316,7 +318,7 @@ export function makeRealCoastLandscape(config, proj, index, route) {
     const hit = index.nearest(x, z, 12);
     return !!hit && !bridgeOfS(route.dist[outbound(hit.i)], 2) && roadEle(hit.i, x, z) - level > 3;
   };
-  const landAt = mountain ? (x, z) => { const lk = lakes?.lakeAt(x, z); return !lk || causeway(x, z, lk.level) ? 1 : -1; } : T.at;
+  const landAt = mountain ? (x, z) => { if (sea && T.at(x, z) < 0) return -1; const lk = lakes?.lakeAt(x, z); return !lk || causeway(x, z, lk.level) ? 1 : -1; } : T.at;
   const shore = makeShoreField(landAt, Math.max(T.x0, minX - pad), Math.max(T.z0, minZ - pad), Math.min(T.x1, maxX + pad), Math.min(T.z1, maxZ + pad), config.shoreCellM ?? 16);
   const inlandAt = (x, z) => shore.sample(x, z) ?? (landAt(x, z) >= 0 ? 4000 : -4000);
 
@@ -398,6 +400,7 @@ export function makeRealCoastLandscape(config, proj, index, route) {
   const lakeBed = (x, z, h) => {
     const d = shore.sample(x, z);
     if (d == null || d > 40) return h;
+    if (sea && T.at(x, z) < 1) return h;
     const lake = lakes.lakeAt(x, z) || (d > 0 ? nearLake(x, z) : null);
     if (!lake) return h;
     // (the bank is lifted clear of the water — but ground far below the lake's level is a gorge beyond a dam, not a
@@ -565,6 +568,7 @@ export function makeRealCoastLandscape(config, proj, index, route) {
     // avalanche paths: long steep slopes below cliffs, bands of shrubs through the forest
     const chute = smoothstep(.55, .85, slope) * (.5 + .5 * Math.sin(x / 61 + z / 47 + Math.sin(z / 230) * 3));
     const dry = east * (1 - valley * .6) * (.6 + .4 * Math.sin(x / 210 + Math.sin(z / 170)));
+    if (sea && h0 < 0) return { forest: 0, scrub: 0, valley, ridge, north, south: 0, spray: 0, alpine: 0, east, moist: 0, slope, ice: 0, leaf: 0, lc: 11 };
     let forest = (1 - smoothstep(tl - 120, tl + 80, h0)) * (.88 + valley * .3 - ridge * .35 + north * .15 + n) * (1 - smoothstep(.9, 1.4, slope)) * (1 - chute * .85) * (1 - dry * .75);
     forest = Math.max(0, Math.min(1, forest)) + (1 - smoothstep(tl - 40, tl + 160, h0)) * alpine * .18 * (.5 + n * 3);   // krummholz islands at the treeline
     const scrub = Math.max(0, Math.min(1, .15 + chute * .9 + valley * .3 + alpine * .25 + dry * .2 + n));
@@ -587,12 +591,12 @@ export function makeRealCoastLandscape(config, proj, index, route) {
   const waterLevelAt = (x, z) => {
     const c = creekHit(x, z, 0);
     if (c) return c.creek.positionAt(c.hit.s).y;
-    if (mountain) return islands.length && islandHit(x, z) ? -Infinity : lakes?.lakeAt(x, z)?.level ?? -Infinity;
+    if (mountain) return islands.length && islandHit(x, z) ? -Infinity : lakes?.lakeAt(x, z)?.level ?? (sea && T.at(x, z) < 0 ? .05 : -Infinity);
     return .05;
   };
 
   return {
-    kind: mountain ? 'real-mountain' : 'real-coast', real: true, mountain, hasOcean: !mountain, coastSide: 1, gridLakes: lakes,
+    kind: mountain ? 'real-mountain' : 'real-coast', real: true, mountain, hasOcean: !mountain || sea, coastSide: 1, gridLakes: lakes,
     landcoverAt, sites, islands, glacierAt: glaciers.length ? glacierAt : null, burnAt: burns.length ? burnAt : null, sideOf, bridgeColors: config.bridgeColors,
     // the weather's fog bank lies on the lowest big lake (Lake McDonald), in the valleys around it
     fogBase: mountain ? Math.min(...(lakes?.list || []).filter((l) => l.areaHa > 200).map((l) => l.level), Infinity) : 0,

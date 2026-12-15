@@ -18,6 +18,7 @@ import { randomSequence } from '../core/random.js';
 import { Builder, M, cyl, cone, blob, withSmooth } from '../core/model-builder.js';
 import { MOUNTAIN_BUILDERS } from '../packs/northern-rockies.js';
 import { cardArrays, pushCard, cardGeometry, SHRUB_CELL } from './leaf-cards.js';
+import { makeItaliaForms } from './italia-forms.js';   // [italy, 15 Dec]
 import { makeAndesForms } from './andes-forms.js';   // [km18, 12 Dec]   // (camera-facing leaf clumps: user, 26 Nov)
 
 // surface kinds (decorateTreeMaterial): 0 foliage clumps, 1 bark, 3 plated bark (pine), 4 white bark with eyes (birch),
@@ -811,6 +812,24 @@ const ANDES_SPECIES = {
     greens: ['#6f8a4a', '#9a8cb8', '#64823f', '#a596c2', '#6a8645'], fall: ['#6f8a4a', '#9a8cb8'], turn: [0] },
 };
 
+// [italy, 15 Dec 2026] the Mediterranean belt's grown trees (makeUpstateTrees({ italia: true }); packs/italia.js): the olive
+// (low, gnarled, silver), holm oak (a dense dark dome, evergreen), downy oak, sweet chestnut (gold in October: two stages,
+// green and turned, the turned one only in a fall scene's mix) and the Riviera's mimosa in March flower
+const ITALIA_SPECIES = {
+  olivo: { H: 5.5, R: 3.1, fork: .24, trunkR: .32, trunk: '#6f6557', bark: BARK, gnarl: .8, up: 0, stems: 2,
+    levels: [[5, .4, .85, .45], [4, .4, .7, .25], [3, .35, .6, .12]], greens: ['#8a9778', '#98a488', '#7d8b6c'], fall: ['#8a9778', '#98a488'], turn: [0] },
+  leccio: { H: 11, R: 5, fork: .28, trunkR: .34, trunk: '#4c443b', bark: BARK, gnarl: .4, up: .03,
+    levels: [[6, .3, .95, .48], [4, .3, .75, .27], [3, .35, .6, .13]], greens: ['#34502f', '#3c5a35', '#2d472a'], fall: ['#34502f', '#3c5a35'], turn: [0] },
+  roverella: { H: 13, R: 5.5, fork: .34, trunkR: .36, trunk: '#5e5348', bark: BARK, gnarl: .55, up: .03,
+    levels: [[5, .4, .85, .46], [4, .35, .7, .26], [3, .35, .6, .13]], greens: ['#5d7b41', '#688648', '#547139'], fall: ['#a8803f', '#b58b45'], turn: [0] },
+  castagno: { H: 19, R: 7.5, fork: .3, trunkR: .58, trunk: '#5c5147', bark: BARK, gnarl: .35, up: .04,
+    levels: [[6, .35, .95, .46], [4, .35, .7, .26], [3, .35, .6, .13]], greens: ['#54783a', '#5f8440', '#4b6d34'], fall: ['#c99a3a', '#d4a844', '#b5822f'], turn: [0] },
+  castagnoF: { H: 19, R: 7.5, fork: .3, trunkR: .58, trunk: '#5c5147', bark: BARK, gnarl: .35, up: .04,
+    levels: [[6, .35, .95, .46], [4, .35, .7, .26], [3, .35, .6, .13]], greens: ['#c2923a', '#b07a30', '#9a8a3c'], fall: ['#c99a3a', '#b5822f'], turn: [0] },
+  mimosa: { H: 6.5, R: 3.2, fork: .28, trunkR: .15, trunk: '#6f6a5f', bark: BARK, gnarl: .4, up: .05, stems: 2,
+    levels: [[5, .35, .9, .45], [4, .3, .7, .25], [3, .35, .6, .12]], greens: ['#f0cf3a', '#e6c12e', '#8f9f62', '#efd04a'], fall: ['#f0cf3a'], turn: [0] },
+};
+
 // [out-west] the red-rock desert's trees (makeUpstateTrees({ desert: true }), Out West 26 Nov 2026): Fremont cottonwood
 // by the washes and in town (a broad, open crown, gold in fall), Utah juniper and two-needle pinyon on the benches —
 // short, gnarled, their foliage in loose clumps over a twisted trunk (no leaf cards: tufts, as the lodgepole's)
@@ -987,13 +1006,13 @@ function muteFall(hex) {
   return '#' + _mc.setHSL(h, _hsl.s * (_hsl.h < .16 ? .58 : .8), Math.min(.6, _hsl.l * 1.04 + .02)).getHexString();
 }
 
-export function makeUpstateTrees({ oldGrowth = false, park = false, bushes = false, desert = false, andes = false, only = null, limbColour = false, shapes = true, summer = false, fallMute = false, shrubTurn = 1 } = {}) {
+export function makeUpstateTrees({ oldGrowth = false, park = false, bushes = false, desert = false, andes = false, italia = false, only = null, limbColour = false, shapes = true, summer = false, fallMute = false, shrubTurn = 1 } = {}) {
   LIMB_COLOUR = !!limbColour; FALL_MUTE = !!fallMute;
-  try { return makeKit({ oldGrowth, park, bushes, desert, andes, only, shapes, summer, shrubTurn }); } finally { LIMB_COLOUR = false; FALL_MUTE = false; }
+  try { return makeKit({ oldGrowth, park, bushes, desert, andes, italia, only, shapes, summer, shrubTurn }); } finally { LIMB_COLOUR = false; FALL_MUTE = false; }
 }
 
 /** shapes: the main hardwoods in SHAPES forms (false: one each — phones, whose atlas memory is a quarter of a laptop's). */
-function makeKit({ oldGrowth = false, park = false, bushes = false, desert = false, andes = false, only = null, shapes: manyShapes = true, summer = false, shrubTurn = 1 } = {}) {
+function makeKit({ oldGrowth = false, park = false, bushes = false, desert = false, andes = false, italia = false, only = null, shapes: manyShapes = true, summer = false, shrubTurn = 1 } = {}) {
   // [plants phase 0, 27 Nov] `only`: the species a map actually plants (its tree mix, its snag). Every species and shrub
   // built is a row of the impostor atlas, whose memory is fixed, so a row nobody sees costs every tree that is seen
   // its sharpness: Out West built 85 rows and drew ~28 (the upstate hardwoods, conifers and understory never appear)
@@ -1025,6 +1044,14 @@ function makeKit({ oldGrowth = false, park = false, bushes = false, desert = fal
         species[name] = { h: o.H, r: o.R, variants: [0, 1].map((v) => [0, 1, 2].map((lod) => grow(5301 + k * 53 + v * 17, varyForm(o, v, 0, k), lod, 0))), turn: [0, 0] };
       }
       Object.assign(species, makeAndesForms(want));
+    }
+    if (italia) {
+      for (const [name, o] of Object.entries(ITALIA_SPECIES)) {
+        if (!want(name)) continue;
+        const k = Object.keys(ITALIA_SPECIES).indexOf(name);
+        species[name] = { h: o.H, r: o.R, variants: [0, 1].map((v) => [0, 1, 2].map((lod) => grow(5501 + k * 53 + v * 17, varyForm(o, v, 0, k), lod, 0))), turn: [0, 0] };
+      }
+      Object.assign(species, makeItaliaForms(want));
     }
     if (desert) {
       for (const [name, o] of Object.entries(DESERT_SPECIES)) {

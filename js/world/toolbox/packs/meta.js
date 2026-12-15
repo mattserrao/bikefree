@@ -115,6 +115,29 @@ export const PACK_META = {
     },
     options: { decorate: 'near trees get the bark/foliage surface shader' },
   },
+  // [italy, 15 Dec] the Italy slice
+  italia: {
+    aliases: ['mediterraneo', 'toscana', 'liguria'],
+    name: 'Mediterranean Italy: coast, Crete and lake hills',
+    region: 'Liguria, Tuscany and the Lario, Italy',
+    firstUsedBy: 'cipressapoggio',
+    description: 'Olives, Italian cypresses, umbrella pines, holm and downy oak, sweet chestnut, date palms and mimosa; macchia, rosemary, oleander, broom and agave; dry and spring grasses, poppies, daisies, mallow, dandelion; tufa boulders, logs and stumps.',
+    variants: { olivo: 2, leccio: 2, roverella: 2, castagno: 2, mimosa: 1, cipresso: 3, pinodom: 2, palmizio: 1 },
+    flowerZones: {
+      valley: ['margherita', 'tarassaco', 'papavero', 'malva'], subalpine: ['margherita', 'tarassaco', 'malva'], alpine: ['margherita', 'tarassaco'],
+      east: ['papavero', 'malva', 'margherita'], creek: ['malva', 'margherita'],
+    },
+    groundcover: ['erbasecca', 'erbaverde', 'pratino', 'papavero', 'margherita', 'malva', 'tarassaco'],
+    models: {
+      trees: lods(['olivo0', 'olivo1', 'leccio0', 'leccio1', 'roverella0', 'roverella1', 'castagno0', 'castagno1', 'mimosa0', 'cipresso0', 'cipresso1', 'cipresso2', 'pinodom0', 'pinodom1', 'palmizio0']),
+      shrubs: ['macchia', 'rosmarino', 'oleandro', 'ginestra', 'agave'],
+      grasses: ['erbasecca', 'erbaverde', 'pratino'],
+      flowers: ['papavero', 'margherita', 'malva', 'tarassaco'],
+      rocks: ['tufo0', 'tufo1'],
+      floor: ['itronco0', 'itronco1', 'iceppo', 'iramo'],
+    },
+    options: { decorate: 'near trees get the bark/foliage surface shader' },
+  },
 };
 
 /** Every model name a pack builds. */

@@ -76,6 +76,28 @@ def route(key, park):
     return [(c[1], c[0]) for c in coords]
 
 
+def route_legs(key, park):
+    """[italy, 15 Dec] routing.legs: a route joined from OSRM legs (routing.openstreetmap.de), each on its own network —
+    { "by": "car" | "bike" | "foot", "waypoints": [[lat, lon], …] }. Siena's finale needs it: roads to the Fontebranda gate,
+    then the old town's lanes, which no single BRouter profile takes without stairs or footpaths."""
+    os.makedirs(CACHE, exist_ok=True)
+    out = []
+    for i, leg in enumerate(park['legs']):
+        url = f"https://routing.openstreetmap.de/routed-{leg['by']}/route/v1/driving/" + ';'.join(
+            f'{lon:.5f},{lat:.5f}' for lat, lon in leg['waypoints']) + '?overview=full&geometries=geojson&continue_straight=true'
+        cache = os.path.join(CACHE, f'osrm-{key}-{i}.json')
+        data = json.load(open(cache)) if os.path.exists(cache) else None
+        if not data or data.get('_url') != url:
+            data = json.loads(http_get(url))
+            data['_url'] = url
+            net.write_atomic(cache, json.dumps(data).encode())
+        provenance.used(cache)
+        for lon, lat in data['routes'][0]['geometry']['coordinates']:
+            if not out or out[-1] != (lat, lon):
+                out.append((lat, lon))
+    return out
+
+
 def resample(points, step=10.0):
     out = [points[0]]
     carry = 0.0
@@ -391,7 +413,7 @@ def build(key):
     park = PARKS[key]
     oab = park.get('out_and_back', False)
     one = park.get('one_way', False)
-    raw = route(key, park)
+    raw = route_legs(key, park) if park.get('legs') else route(key, park)
     pts = resample(raw, 10.0)
     if one:
         pts, removed = prune_spurs_linear(pts)

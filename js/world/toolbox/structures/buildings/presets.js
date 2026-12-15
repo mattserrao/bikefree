@@ -698,3 +698,76 @@ export function pick(weights, r) {
   for (const [k, w] of entries) { if ((x -= w) < 0) return k; }
   return entries[entries.length - 1][0];
 }
+
+// [italy, 15 Dec 2026] the Italy slice's styles. Liguria's Riviera (pinks, ochres and creams, green louvred shutters, flat
+// terraces among low tile hips, iron balconies); the Crete round Siena (bare tufa-and-brick farmhouses, low canal roofs,
+// hardly a balcony); Siena inside the walls (tall brick palaces, shops, no gaps); the Lario (ochre and rose villas and
+// stone houses, deep eaves, wooden upper galleries); the Cadore (white render below, dark larch above, long balconies)
+Object.assign(STYLE_PRESETS, {
+  ligure: {
+    archetypes: { village: 1, cottage: .7, block: .55, shed: .15, farmhouse: 0, chalet: 0, mazot: 0 }, maxFloors: 5,
+    schemes: [
+      { wall: '#e8b98f', trim: '#2f5a43', frame: '#f4efe5', accent: '#f3e6d2' }, { wall: '#e9c98c', trim: '#2f5a43', frame: '#f4efe5', accent: '#f6ead2' },
+      { wall: '#dd9a83', trim: '#35634b', frame: '#f4efe5', accent: '#f2dccb' }, { wall: '#f0e3c8', trim: '#2f5a43', frame: '#f4efe5', accent: '#dcb98e' },
+      { wall: '#e3a66d', trim: '#3a6a52', frame: '#f4efe5', accent: '#f4e2c6' }, { wall: '#efd7c4', trim: '#4a6f5c', frame: '#f4efe5', accent: '#d99a7c' },
+    ],
+    walls: { render: .95, rough: .05 }, plinth: .35, upper: {}, gable: {}, barn: { render: .6, rubble: .4 },
+    roofs: { canal: .7, flat: .3 }, forms: { hip: .6, gable: .4 }, pitch: 20, pitchJitter: 3, eaveM: .4, rakeM: .15, genoise: .3,
+    roofColors: { canal: ['#b5694a', '#a85f43', '#c0775a', '#9c5a42'] },
+    windows: 'french', shutters: .97, surrounds: .6, lintels: 0, quoins: .3, flowerBoxes: .3, balconies: .5, blockBalconies: .9, galleries: 0, dormers: 0,
+    chimneys: .4, solar: .04, leanTo: .05, garage: .15, porch: .1, stair: .08, woodpile: 0, sundial: .02, shops: .4, ivy: .1, signLocale: 'it', blockWindows: 'sash',
+    floorHJitter: .08, storeyStep: .2, age: [.3, 1], upkeep: [.4, .95], stone: '#b5ab98', awningColors: ['#2f5a43', '#a7372f', '#d9b25a', '#e9e2d0'],
+    dressing: { steps: .8, shrubs: .5, bins: .25, bench: .2, pots: .8, garden: .3, fence: .25, laundry: .2, dish: .1, hay: 0, bikes: .25, trough: 0, frontLaundry: .2 },
+  },
+  crete: {
+    archetypes: { farmhouse: 1, cottage: .8, village: .5, shed: .5, block: .05, chalet: 0, mazot: 0 }, maxFloors: 3,
+    schemes: [
+      { wall: '#c9ab82', trim: '#6b4a33', frame: '#e7ddca', accent: '#b4714f' }, { wall: '#d6bb90', trim: '#5c6b52', frame: '#e7ddca', accent: '#ba7a57' },
+      { wall: '#bf9a72', trim: '#6b4a33', frame: '#e7ddca', accent: '#a9694a' }, { wall: '#dcc69d', trim: '#7a5a40', frame: '#eee4d0', accent: '#b97b58' },
+    ],
+    walls: { rubble: .45, rough: .25, brick: .2, render: .1 }, plinth: .3, upper: {}, gable: {}, barn: { brick: .5, rubble: .5 },
+    roofs: { canal: 1 }, forms: { hip: .5, gable: .5 }, pitch: 18, pitchJitter: 3, eaveM: .45, rakeM: .25, genoise: .5,
+    roofColors: { canal: ['#a96247', '#b06d50', '#97583f', '#bb7c5e'] },
+    windows: 'farm', shutters: .45, surrounds: .5, lintels: .2, quoins: .5, flowerBoxes: .1, balconies: .02, galleries: .05, dormers: 0, chimneys: .8, solar: .04,
+    leanTo: .3, garage: .05, porch: .25, stair: .35, woodpile: .35, sundial: .03, shops: .05, ivy: .25, signLocale: 'it',
+    floorHJitter: .06, age: [.45, 1], upkeep: [.4, .9], stone: '#bda67f',
+    dressing: { steps: .8, shrubs: .6, bins: .1, bench: .3, pots: .9, garden: .4, fence: .1, laundry: .08, dish: .05, hay: .3, bikes: .1, trough: .3 },
+  },
+  'siena-centro': {
+    archetypes: { village: 1, block: .5, cottage: 0, farmhouse: 0, shed: 0, chalet: 0, mazot: 0 }, maxFloors: 5,
+    schemes: [
+      { wall: '#b4714c', trim: '#3f5a46', frame: '#e7ddca', accent: '#d9c6a2' }, { wall: '#bd8058', trim: '#54493b', frame: '#e7ddca', accent: '#d9c6a2' },
+      { wall: '#d2a878', trim: '#3f5a46', frame: '#e7ddca', accent: '#e6d6b6' }, { wall: '#a86745', trim: '#5b4634', frame: '#e7ddca', accent: '#cfb892' },
+    ],
+    walls: { brick: .72, render: .2, ashlar: .08 }, plinth: .3, upper: {}, gable: {}, barn: { brick: 1 }, roofs: { canal: 1 }, forms: { hip: .4, gable: .6 },
+    roofColors: { canal: ['#9c5a42', '#a96247', '#8f523c'] }, pitch: 17, pitchJitter: 2, eaveM: .6, rakeM: .1, genoise: .2, attached: true,
+    windows: 'french', shutters: .8, surrounds: .55, lintels: .2, quoins: .2, flowerBoxes: .12, balconies: .04, blockBalconies: 0, galleries: 0, dormers: 0, chimneys: .5, solar: 0,
+    leanTo: 0, garage: 0, porch: 0, stair: 0, woodpile: 0, sundial: .01, shops: .7, ivy: .05, signLocale: 'it', blockWindows: 'sash', tallTownHouses: true,
+    floorHJitter: .08, storeyStep: .3, age: [.5, 1], upkeep: [.45, .9], stone: '#c8b795', awningColors: ['#5b2a22', '#3f5a46', '#d8c79c'],
+    dressing: { steps: .6, shrubs: 0, bins: .1, bench: .1, pots: .4, garden: 0, fence: 0, laundry: 0, dish: 0, hay: 0, bikes: .2, trough: 0 },
+  },
+  lariana: {
+    archetypes: { village: 1, cottage: 1, block: .2, shed: .3, farmhouse: .15, chalet: 0, mazot: 0 }, maxFloors: 4,
+    schemes: [
+      { wall: '#e6c283', trim: '#3f5f4a', frame: '#f2ede2', accent: '#efe0bf' }, { wall: '#d99f86', trim: '#4b4236', frame: '#f2ede2', accent: '#ecd6c4' },
+      { wall: '#efe5cf', trim: '#3f5f4a', frame: '#f2ede2', accent: '#cbb893' }, { wall: '#cdb28c', trim: '#6b4a33', frame: '#f2ede2', accent: '#e8dbc0' },
+      { wall: '#b5ab9a', trim: '#5f4432', frame: '#ece6da', accent: '#cdc4b2' },
+    ],
+    walls: { render: .62, rubble: .23, rough: .15 }, plinth: .55, upper: {}, gable: {}, barn: { rubble: .7, boards: .3 }, roofs: { tile: .4, canal: .35, slate: .25 },
+    roofColors: { canal: ['#a3604a', '#93573f', '#ad6e52'] }, forms: { hip: .5, gable: .45, halfHip: .05 }, pitch: 25, pitchJitter: 3, eaveM: .85, rakeM: .5,
+    windows: 'french', shutters: .95, surrounds: .5, lintels: 0, quoins: .3, flowerBoxes: .5, balconies: .4, blockBalconies: .7, galleries: .2, dormers: .05, chimneys: .6, solar: .04,
+    leanTo: .15, garage: .2, porch: .25, stair: .15, woodpile: .2, sundial: .03, shops: .3, ivy: .3, signLocale: 'it', blockWindows: 'sash',
+    floorHJitter: .07, age: [.3, 1], upkeep: [.5, .98], stone: '#a39d90', awningColors: ['#3f5f4a', '#8a2f2a', '#e8dcc0'],
+    dressing: { steps: .9, shrubs: .8, bins: .2, bench: .3, pots: .8, garden: .5, fence: .35, laundry: .05, dish: .08, hay: 0, bikes: .15, trough: .1 },
+  },
+  cadore: {
+    ...STYLE_PRESETS.oisans,
+    archetypes: { chalet: 1, cottage: .6, village: .5, farmhouse: .2, mazot: .3, block: .35, shed: .6 },
+    schemes: [
+      { wall: '#f1ede2', trim: '#4a3226', frame: '#efe9dd', accent: '#e2d8c4' }, { wall: '#ebe2cc', trim: '#3f5f4a', frame: '#efe9dd', accent: '#d8c9a8' },
+      { wall: '#f3efe6', trim: '#7a2f28', frame: '#efe9dd', accent: '#dccfb6' },
+    ],
+    walls: { render: .8, rubble: .2 }, upper: { boards: .7 }, gable: { boards: .85 }, roofs: { seam: .45, slate: .2, tile: .35 }, forms: { gable: .85, halfHip: .15 },
+    pitch: 26, pitchJitter: 3, eaveM: 1.1, rakeM: .9, balconies: .85, blockBalconies: .95, galleries: .5, flowerBoxes: .8, woodpile: .6, shops: .25, signLocale: 'it', stone: '#b9b3a6',
+  },
+});

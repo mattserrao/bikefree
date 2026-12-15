@@ -190,6 +190,8 @@ def main():
                 up = ends & (rise > H) & (beyond < flat + 60)
                 H[up] = rise[up]
                 print(f"  abutments raised: {up.sum()} cells")
+    if cfg.get('coastline'):
+        H = coast_sea(rid, cfg, H, LA, LO, north, west, south, east, mlat, mlon)
     if cfg.get('lakes'):
         del LA, LO
         osm = osm_water(rid, cfg, H.shape, north, west, mlat, mlon, pts) if cfg.get('osmWater') else None
@@ -215,6 +217,38 @@ def main():
     H = np.where(sea, np.minimum(floor, -0.6), np.maximum(H, 0.4))
     print(f'  master {fnx}×{fny} @ {fm} m; sea {sea.mean() * 100:.0f}% of the box')
     finish(rid, cfg, pts, gpx, M, H, north, west, south, east, fnx, fny, mlat, mlon, None)
+
+
+def coast_sea(rid, cfg, H, LA, LO, north, west, south, east, mlat, mlon):
+    """[italy, 15 Dec] terrainBuild.coastline: the sea beside a real-mountain route (Liguria's Riviera), from OSM's mapped
+    coastline: the elevation tiles blend sea-floor depths into the first 50-100 m of land there, so the road itself read
+    5 m under water. The coast's lines (ways: land on the left) are drawn as a barrier; what connects to the box's
+    seaward edge ("coastline": "s" | "n" | "e" | "w") is sea: a shelving floor; land is held above 1.2 m."""
+    from PIL import ImageDraw
+    from citylib import net
+    fm = cfg['fineCellM']
+    path = ROOT / 'tools' / '.cache' / f'coastline-{rid}.json'
+    if not path.exists():
+        import urllib.parse
+        q = f'[out:json][timeout:80];way["natural"="coastline"]({south - .02:.3f},{west - .02:.3f},{north + .02:.3f},{east + .02:.3f});out geom;'
+        net.download('https://maps.mail.ru/osm/tools/overpass/api/interpreter?' + urllib.parse.urlencode({'data': q}), str(path))
+    ways = json.loads(path.read_text())['elements']
+    img = Image.new('L', (H.shape[1], H.shape[0]), 0)
+    draw = ImageDraw.Draw(img)
+    for w in ways:
+        draw.line([((p['lon'] - west) * mlon / fm, (north - p['lat']) * mlat / fm) for p in w['geometry']], fill=1, width=2)
+    line = np.asarray(img) > 0
+    lab, _ = ndimage.label(~line)
+    edge = {'s': lab[-1], 'n': lab[0], 'e': lab[:, -1], 'w': lab[:, 0]}[cfg['coastline']]
+    n = np.bincount(edge[edge > 0]).argmax()
+    sea = ndimage.binary_dilation(lab == n, iterations=1)
+    offshore = ndimage.distance_transform_edt(sea) * fm
+    inland = ndimage.distance_transform_edt(~sea) * fm
+    noise = ndimage.gaussian_filter(np.random.default_rng(7).standard_normal(H.shape), 12) * 30
+    floor = -(1.2 + np.minimum(offshore * .055 + np.maximum(noise, -1), -cfg['floorM'] - 1.2))
+    out = np.where(sea, np.minimum(floor, -.6), np.maximum(H, np.minimum(1.2 + inland * .03, 4)))
+    print(f'  coastline: {len(ways)} ways, sea {sea.mean() * 100:.0f}% of the box')
+    return out
 
 
 def rivers(H, LA, LO, scene, cfg):
@@ -301,12 +335,15 @@ def find_lakes(H, cfg, north, west, mlat, mlon, osm=None):
         y0, y1, x0, x1 = max(ys.min() - 12, 0), ys.max() + 13, max(xs.min() - 12, 0), xs.max() + 13
         sub, hs = comp[y0:y1, x0:x1], H[y0:y1, x0:x1]
         level = float(np.median(hs[sub]))
+        if cfg.get('coastline') and level < .5: continue   # [italy] the sea floor is not a lake
+        # [italy] a lake set by lakeLevels (its seed point inside) is taken as given: no basin or map check
+        forced = any(comp[min(H.shape[0] - 1, max(0, int((north - L['lat']) * mlat / fm))), min(H.shape[1] - 1, max(0, int((L['lon'] - west) * mlon / fm)))] for L in cfg.get('lakeLevels', []))
         sub = ndimage.binary_dilation(sub, iterations=2) & (np.abs(hs - level) < .2)
         ring = ndimage.binary_dilation(sub, iterations=8) & ~ndimage.binary_dilation(sub, iterations=3)
-        if ring.any() and np.mean(hs[ring] > level + .25) < .6: continue   # a flat field or river, not a basin
+        if not forced and ring.any() and np.mean(hs[ring] > level + .25) < .6: continue   # a flat field or river, not a basin
         sub = ndimage.binary_closing(sub, iterations=2) & (hs < level + .6)
         osm_name = None
-        if osm is not None:
+        if osm is not None and not forced:
             water, wnames, covered = osm
             ow, oc = water[y0:y1, x0:x1][sub], covered[y0:y1, x0:x1][sub]
             if oc.mean() > .5 and (ow > 0).mean() < .3: continue   # inside the mapped corridor, but the map has no water here

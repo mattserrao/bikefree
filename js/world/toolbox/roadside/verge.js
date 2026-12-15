@@ -144,7 +144,7 @@ export class Verge {
         if (s < 0 || bridge(s)) continue;
         const p = F(s), q = F(s + 1000), g = (q.y - p.y) / 10;
         const fmt = (v) => v.toFixed(1).replace('.', ',');
-        climbSpots.push({ s, lines: [c.name.toUpperCase(), `Sommet à ${n} km`, `Pente ${fmt(Math.max(0, g))} %`, `Altitude ${Math.round(p.y)} m`] });
+        climbSpots.push({ s, lines: config.markers.locale === 'it' ? [c.name.toUpperCase(), `Vetta a ${n} km`, `Pendenza ${fmt(Math.max(0, g))} %`, `Quota ${Math.round(p.y)} m`] : [c.name.toUpperCase(), `Sommet à ${n} km`, `Pente ${fmt(Math.max(0, g))} %`, `Altitude ${Math.round(p.y)} m`] });
       }
     }
     if (climbSpots.length) this._climbBornes(climbSpots, F, at, bridge);

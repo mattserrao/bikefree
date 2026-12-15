@@ -70,6 +70,19 @@ function drawBoard(ctx, x, y, b) {
     ctx.font = '600 17px sans-serif';
     if (k === 'col') ctx.fillText(b.alt ? `${b.alt.toLocaleString('es-CO')} m.s.n.m.` : '', W / 2, 86);
     else (b.lines || []).slice(0, 2).forEach((l, i) => ctx.fillText(l, W / 2, 80 + i * 20, W - 26));
+  } else if (b.style === 'it') {
+    // [italy, 15 Dec] Italian signs: the town's white board with its thin black border (the name in black, upper and lower
+    // case), "tornante" (a hairpin's number and height, white on brown), "col" (a pass: white on brown), "info" (white on
+    // blue, a provincial road's), "sterrato" (a race's gravel sector: its number of stars)
+    const brown = k === 'bend' || k === 'col', blue = k === 'info', bg = brown ? '#6a3f26' : blue ? '#1d4f91' : '#f7f6f1', fg = brown || blue ? '#f7f6f1' : '#16161a';
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = fg; ctx.lineWidth = 4; ctx.strokeRect(6, 6, W - 12, H - 12);
+    ctx.fillStyle = fg; ctx.textAlign = 'center';
+    const name = k === 'bend' ? `Tornante ${b.number ?? ''}` : b.title || '', lines = k === 'bend' ? [`m ${b.alt ?? ''} s.l.m.`] : k === 'col' ? [b.alt ? `m ${b.alt} s.l.m.` : ''] : b.lines || [];
+    ctx.font = `bold ${name.length > 20 ? 18 : name.length > 13 ? 24 : 30}px sans-serif`;
+    ctx.fillText(name, W / 2, lines.length ? 44 : H / 2, W - 28);
+    ctx.font = '600 17px sans-serif'; lines.slice(0, 2).forEach((l, i) => ctx.fillText(l, W / 2, 80 + i * 21, W - 26));
+    if (k === 'townEnd') { ctx.strokeStyle = '#d02a24'; ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(18, H - 16); ctx.lineTo(W - 18, 16); ctx.stroke(); }
   } else if (k === 'town' || k === 'townEnd') {
     ctx.strokeStyle = '#d02a24'; ctx.lineWidth = 9; ctx.strokeRect(8, 8, W - 16, H - 16);
     ctx.fillStyle = '#16161a'; ctx.textAlign = 'center';
