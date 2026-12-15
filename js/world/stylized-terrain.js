@@ -34,6 +34,7 @@ import { groundDrape, DRAPE_MAX_DROP, DRAPE_MAX_PATCH } from './toolbox/landscap
 import { makeRouteIndex } from './geo.js';
 import { vistaConfig, makeSoftCloudAtlas } from './toolbox/atmosphere/vista.js';
 import { Verge } from './toolbox/roadside/verge.js';
+import { Paving } from './toolbox/roadside/paving.js';
 import { buildGuardrail } from './toolbox/roadside/guardrail.js';
 import { Visitors } from './toolbox/life/visitors.js';
 import { planFootprints, Footprints } from './toolbox/structures/footprints.js';
@@ -170,6 +171,15 @@ export class StylizedTerrain {
       const cut = this._routePlace.filter((q) => q.clearM);
       this.footprintPlan.buildings = this.footprintPlan.buildings.filter((b) => !cut.some((q) => Math.hypot(b.x - q.x, b.z - q.z) < q.clearM + b.r * .5));
       for (const q of this._routePlace) this.footprintPlan.clearings.push({ x: q.x, z: q.z, r: q.clearM || 4 });
+    }
+    // [italy, 15 Dec] places.trimM (an old town's lanes): the crowd stands anywhere outside the walls themselves — the trees' clearings
+    // are circles round each house, and a palace's circle covers the square in front of it
+    if (this.footprintPlan && this.config.places.trimM) {
+      const G = 24, grid = new Map(), walls = this.footprintPlan.buildings.map((b) => ({ x: b.x, z: b.z, r: b.r, pts: b.pts }));
+      for (const q of this._routePlace) if (q.boxM) walls.push({ x: q.x, z: q.z, r: Math.hypot(...q.boxM) / 2, pts: boxPts(q.x, q.z, q.rot || 0, q.boxM[0], q.boxM[1]) });
+      for (const b of walls) for (let i = Math.floor((b.x - b.r - 1) / G); i <= Math.floor((b.x + b.r + 1) / G); i++) for (let j = Math.floor((b.z - b.r - 1) / G); j <= Math.floor((b.z + b.r + 1) / G); j++) { const k = `${i},${j}`; if (!grid.has(k)) grid.set(k, []); grid.get(k).push(b.pts); }
+      const inPts = (x, z, p) => { let r = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) { const a = p[i], c = p[j]; if ((a[1] > z) !== (c[1] > z) && x < (c[0] - a[0]) * (z - a[1]) / (c[1] - a[1]) + a[0]) r = !r; } return r; };
+      this.landscape.canStand = (x, z) => { const c = grid.get(`${Math.floor(x / G)},${Math.floor(z / G)}`); if (!c) return true; for (const p of c) for (const [dx, dz] of [[.45, 0], [-.45, 0], [0, .45], [0, -.45]]) if (inPts(x + dx, z + dz, p)) return false; return true; };
     }
     // [km18 realism, 13 Dec] roadStub: { lengthM } — the real road goes on past a one-way stage's end (KM 18's road on to Dagua):
     // a stretch of the same road straight on along the last heading, its corridor cleared of map buildings and planting
@@ -368,6 +378,7 @@ export class StylizedTerrain {
     }
     this.details = new RoadsideDetails(this.group, this.route, this.index, this.landscape, kit, this.uniforms);
     if (this.config.verge && this.landscape.frameAt) this.verge = new Verge(this.group, this.landscape, this.route, this.config.verge);
+    if (this.config.paving?.length && this.landscape.pavedAt) this.paving = new Paving(this.group, this.landscape, this.route, this.index, this.config.paving, { low: this.qualityKey === 'low' });   // [italy]
     if (this.config.hairpinWalls) this.hairpinWalls = new HairpinWalls(this.group, this.landscape, this.route, this.config.hairpinWalls);   // retaining walls on switchbacks (toolbox/structures)
     // [km18 finish, 14 Dec] (owner: the fans on the bridge were floating) perches on a placed model: { asset } — stood on that
     // model where it was actually placed (its x, z, turn and the ground under its origin), not on a frame worked out again
@@ -959,6 +970,8 @@ export class StylizedTerrain {
         canopy.push(cover);
         if (floor) c.lerp(floor, cover * .75);
       }
+      const paved = this.landscape.pavedAt?.(px, pz);   // [italy] a town's paving
+      if (paved) c.copy(new THREE.Color(paved.color || '#b5a48c')).multiplyScalar(.94 + .12 * vnoise(px / 7, pz / 7));
       const regionalColor = this.landscape.colorAt?.(px, pz);
       if (regionalColor) c.lerp(new THREE.Color(regionalColor), .8);
       // City bluffs (Mount Washington): the real slope shows through the land-use colour as banded sandstone
@@ -1034,7 +1047,8 @@ export class StylizedTerrain {
   *_scatterJob(cx, cz, detailed = false, coverOnly = false, thin = false) {
     const size = coverOnly ? COVER_TILE_M : 192, rand = randomSequence((cx * 73856093 ^ cz * 19349663) + this.config.seed + (coverOnly ? 7711 : 0));
     const lists = {};
-    const onLookout = (x, z) => this.lookoutFootprints.some((l) => {
+    const pavedAt = this.landscape.pavedAt;   // [italy]
+    const onLookout = (x, z) => !!pavedAt?.(x, z) || onLookout0(x, z), onLookout0 = (x, z) => this.lookoutFootprints.some((l) => {
       const dx = x - l.position.x, dz = z - l.position.z;
       return Math.abs(dx * l.right.x + dz * l.right.z) < l.widthM / 2 + .8
         && Math.abs(dx * l.forward.x + dz * l.forward.z) < l.lengthM / 2 + .8;
@@ -1638,7 +1652,7 @@ export class StylizedTerrain {
     this.landmarks?.cullWalls?.(cx, cz);
     this.footprints?.cull(cx, cz);
     this.andenes?.cull(cx, cz); this.roadWalls?.cull(cx, cz);
-    this.verge?.cull(cx, cz);
+    this.verge?.cull(cx, cz); this.paving?.cull(cx, cz);
     const limit = this.farUniform.value.x + this.farUniform.value.y * 0.5;
     for (const m of this.landmarkMeshes || []) m.visible = !this.farOn || m.userData.road || Math.hypot(m.position.x - cx, m.position.z - cz) - (m.userData.r || 0) < limit;
     // a scene can stop drawing lakes beyond a distance (lakeReachM: small far tarns cost a call each)
@@ -1730,7 +1744,7 @@ export class StylizedTerrain {
     this.groundPool?.dispose(); this.groundPoolFine?.dispose();
     for (const pool of Object.values(this.pools || {})) pool.dispose();
     this.farCards?.dispose();
-    this.details?.dispose(); this.verge?.dispose(); this.visitors?.dispose();
+    this.details?.dispose(); this.verge?.dispose(); this.paving?.dispose(); this.visitors?.dispose();
     this.farCity?.dispose(); this.andenes?.dispose?.(); this.roadWalls?.dispose(); this.smallBirds?.dispose();   // [ascenso polish]
     this.city?.dispose(); this.subway?.dispose();
     this.landmarkGeometries.forEach((g) => g.dispose()); this.landmarkGeometries.clear();

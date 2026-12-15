@@ -26,7 +26,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(
 import kitlib as K
 
 K.reset(2026)
-BRICK, BRICK_D, TRAV, TRAV_D, TILE, TILE_D = '#b4694a', '#9c583d', '#ddd2bb', '#c5b89e', '#a95f45', '#93503a'
+BRICK, BRICK_D, TRAV, TRAV_D, TILE, TILE_D = '#a8705a', '#8f5c48', '#ddd2bb', '#c5b89e', '#a95f45', '#93503a'
 STONE, STONE_D, GLASS, DARK, IRON = '#b3ab9b', '#98907f', '#34454f', '#26221f', '#2a2c2e'
 LARCH, LARCH_D, WHITE, RED, GREEN, BRONZE = '#7c5436', '#5f3f29', '#f1ede2', '#9a2f27', '#2f5a43', '#5d5338'
 
@@ -147,6 +147,11 @@ def mangia(lod):
                 arch(M, x, Y, z, 2.7, 4.0, TRAV, lod, .05)
                 if lod < 2:
                     for s in (-.85, 0, .85): arch(M, x + s, Y, z + .1, .62, 2.6, GLASS, lod, .1)
+    if lod < 2:
+        for s in (-1, 1):
+            for k in range(3):
+                yy = -Y + (k + .5) * 2 * Y / 3
+                for z in (8.2, 14.0): bx(M, s * 29 - .06, s * 29 + .06, yy - 1.15, yy + 1.15, z, z + 3.6, TRAV); bx(M, s * 29 - .1, s * 29 + .1, yy - .8, yy + .8, z + .1, z + 3.0, GLASS)
     # the tower: on the left wing's outer corner seen from the square; a plain brick shaft, the corbelled stone crown, the bell
     tx, ty, r = 25.4, Y - 3.6, 3.5
     bx(M, tx - r, tx + r, ty - r, ty + r, -4, 66, BRICK, skip=('b',))
@@ -347,14 +352,14 @@ def vigna(lod):
 
 def muretto(lod):
     M = K.Mesh(f'muretto-{lod}'); R = random.Random(9)
-    cols = ('#b5aa95', '#a69b86', '#c2b7a1', '#989078')
-    if lod == 2: bx(M, -3.02, 3.02, -.25, .25, -.6, .95, cols[0]); return M
-    rows, per = ((5, 12), (3, 6))[lod]
+    cols = ('#a89878', '#9a8a6b', '#b5a585', '#8d7e62')
+    if lod == 2: bx(M, -3.02, 3.02, -.25, .25, -.6, .8, cols[0]); return M
+    rows, per = ((6, 15), (4, 8))[lod]
     for r in range(rows):
         x = -3.02 - (.2 if r % 2 else 0)
         while x < 3.0:
-            w = 6 / per * (.7 + R.random() * .6); z = -.35 + r * 1.3 / rows; j = R.random() * .06
-            bx(M, max(-3.02, x), min(3.02, x + w - .03), -.25 - j, .25 + j, z, z + 1.3 / rows - .02, cols[R.randrange(4)], skip=('b',) if r else ()); x += w
+            w = 6 / per * (.7 + R.random() * .6); z = -.35 + r * 1.15 / rows; j = R.random() * .06
+            bx(M, max(-3.02, x), min(3.02, x + w - .03), -.25 - j, .25 + j, z, z + 1.15 / rows - .015, cols[R.randrange(4)], skip=('b',) if r else ()); x += w
     return M
 
 

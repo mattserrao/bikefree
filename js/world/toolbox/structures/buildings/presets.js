@@ -736,10 +736,10 @@ Object.assign(STYLE_PRESETS, {
   'siena-centro': {
     archetypes: { village: 1, block: .5, cottage: 0, farmhouse: 0, shed: 0, chalet: 0, mazot: 0 }, maxFloors: 5,
     schemes: [
-      { wall: '#b4714c', trim: '#3f5a46', frame: '#e7ddca', accent: '#d9c6a2' }, { wall: '#bd8058', trim: '#54493b', frame: '#e7ddca', accent: '#d9c6a2' },
-      { wall: '#d2a878', trim: '#3f5a46', frame: '#e7ddca', accent: '#e6d6b6' }, { wall: '#a86745', trim: '#5b4634', frame: '#e7ddca', accent: '#cfb892' },
+      { wall: '#a56b4e', trim: '#3f5a46', frame: '#e7ddca', accent: '#d9c6a2' }, { wall: '#ab7a5c', trim: '#54493b', frame: '#e7ddca', accent: '#d9c6a2' },
+      { wall: '#c3a384', trim: '#3f5a46', frame: '#e7ddca', accent: '#e6d6b6' }, { wall: '#99634a', trim: '#5b4634', frame: '#e7ddca', accent: '#cfb892' },
     ],
-    walls: { brick: .72, render: .2, ashlar: .08 }, plinth: .3, upper: {}, gable: {}, barn: { brick: 1 }, roofs: { canal: 1 }, forms: { hip: .4, gable: .6 },
+    walls: { brick: .86, render: .08, ashlar: .06 }, plinth: .3, upper: {}, gable: {}, barn: { brick: 1 }, roofs: { canal: 1 }, forms: { hip: .4, gable: .6 },
     roofColors: { canal: ['#9c5a42', '#a96247', '#8f523c'] }, pitch: 17, pitchJitter: 2, eaveM: .6, rakeM: .1, genoise: .2, attached: true,
     windows: 'french', shutters: .8, surrounds: .55, lintels: .2, quoins: .2, flowerBoxes: .12, balconies: .04, blockBalconies: 0, galleries: 0, dormers: 0, chimneys: .5, solar: 0,
     leanTo: 0, garage: 0, porch: 0, stair: 0, woodpile: 0, sundial: .01, shops: .7, ivy: .05, signLocale: 'it', blockWindows: 'sash', tallTownHouses: true,

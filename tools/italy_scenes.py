@@ -37,7 +37,7 @@ def base(rid, title, region, desc, seed):
     S['roadAlign'] = {'turns': {'minRadiusM': 25, 'maxShiftM': 6}}
     S['terrainGridFile'] = f'routes/scenes/{rid}-terrain.grid.bin.gz'
     S['placesFile'] = f'routes/scenes/{rid}-places.bin.gz'
-    S['osm'] = {'corridorM': 1500, 'tileDeg': 0.02}
+    S['osm'] = {'corridorM': 1500, 'tileDeg': 0.02, 'buildingRelations': True}
     S['places'] = {'buildingsM': 400, 'liftsM': 0, 'powerM': 300, 'landcoverCellM': 20, 'footprints': ['osm'], 'landcover': 'worldcover', 'streets': True}
     S['terrainBuild'] = {'lakes': True, 'padM': 8000, 'coarseM': 40, 'fineM': 900, 'fineCellM': 10, 'minLakeHa': 3, 'osmWater': True}
     S['cables'] = {'lifts': False, 'power': True, 'reachM': 4000}
@@ -77,6 +77,35 @@ def town(atM, name, end=None, **o):
 
 
 def info(atM, title, *lines, side='right'): return {'atM': atM, 'kind': 'info', 'style': 'it', 'title': title, 'lines': list(lines), 'side': side}
+def uphill(rid, lo=.8):
+    """side_of(atM): 'right' / 'left' where the ground 13 m off rises at least `lo` m above the road, None on the flat or where both sides fall."""
+    sys.path.insert(0, os.path.join(ROOT, 'tools'))
+    from citylib import dem
+    D = dem.Sampler(14, nodata_fallback=True)
+    P = [tuple(map(float, m)) for m in re.findall(r'lat="([\d.-]+)" lon="([\d.-]+)"><ele>([\d.-]+)', open(os.path.join(ROOT, 'routes', 'parks', f'{rid}.gpx')).read())]
+    def side(m):
+        i = min(len(P) - 2, max(1, int(m / 10)))
+        (a, b, e), (c, d, _) = P[i - 1], P[i + 1]
+        k = math.cos(math.radians(a)); dx, dy = (d - b) * k, c - a; L = math.hypot(dx, dy) or 1
+        rx, ry = dy / L * 13 / 111320, -dx / L * 13 / 111320      # to the right of the way
+        la, lo_, e = P[i]
+        hr, hl = D(la + ry, lo_ + rx / k) - e, D(la - ry, lo_ - rx / k) - e
+        return ('right' if hr > hl else 'left') if max(hr, hl) > lo else None
+    return side
+
+
+def walls(rid, spans, rnd, lat=5.6):
+    """Dry-stone terrace walls on the uphill side only (the drop side has the road's own parapet)."""
+    side, out = uphill(rid), []
+    for a, b in spans:
+        m = a
+        while m < b:
+            s = side(m)
+            if s and rnd.random() > .05: out.append(put('it_muretto', round(m, 1), s, lat, facing='along', rot=90, unlessBuilt=3))
+            m += 6.0
+    return out
+
+
 def put(asset, atM, side, lat, **o): return {'asset': asset, 'atM': atM, 'side': side, 'lateralM': lat, **o}
 def at(asset, lat, lon, front, clear, **o): return {'asset': asset, 'lat': lat, 'lon': lon, 'faceRoad': True, 'frontM': front, 'clearM': clear, **o}
 def along(asset, a, b, side, lat, step, rnd, gap=.05, jit=.4, rot=90, **o):
@@ -88,7 +117,6 @@ def along(asset, a, b, side, lat, step, rnd, gap=.05, jit=.4, rot=90, **o):
 
 
 FINISH_VIEW = {k: v for k, v in KM18['finishView'].items() if k != 'clear'}
-LIMONI = {'macchia': 'buckthorn'}
 ITA_TREES = {'olivo0': 'olivo', 'olivo1': 'olivo', 'leccio0': 'leccio', 'leccio1': 'leccio', 'roverella0': 'roverella', 'roverella1': 'roverella', 'castagno0': 'castagno', 'castagno1': 'castagno',
              'mimosa0': 'mimosa', 'cipresso0': 'cipresso', 'cipresso1': 'cipresso', 'cipresso2': 'cipresso', 'pinodom0': 'pinodom', 'pinodom1': 'pinodom', 'palmizio0': 'palm'}
 ITA_ROLES = {'snag': ['leccio0', 'leccio1'], 'regrowth': ['leccio0', 'roverella0'], 'fireweed': 'malva', 'log': ['itronco0', 'itronco1'], 'stump': 'iceppo', 'moss': 'pratino', 'branch': 'iramo', 'stone': 'tufo0',
@@ -99,12 +127,12 @@ ITA_SWAP = {'alpineflowers': 'margherita', 'sage': 'rosmarino', 'shrub0': 'macch
 ITA_CROWNS = {'olivo': [3.2, 1.5], 'leccio': [5, 3.2], 'roverella': [5.5, 4.6], 'castagno': [7.5, 6], 'cipresso': [1.3, .6], 'pinodom': [6.2, 10.5], 'palmizio': [3.6, 8.5], 'mimosa': [3.2, 1.8]}
 
 
-def med_vegetation(bands, town_mix, grasses, cover, **o):
+def med_vegetation(bands, town_mix, grasses, cover, woods, **o):
     return {
         'layout': 'forest-edge', 'canopyM': 12, 'edge': {'mownM': 5.5, 'shrubM': 8}, 'treeScale': [0.85, 1.15], 'cover': cover, 'coverScale': [0.6, 1.1], 'vergeDensity': 0.8, 'forestDensity': 0.8,
         'rich': True, 'coverBoost': 1.7, 'sliceScatter': True, 'tierKeep': [1, 0.66, 0.5],
         'windows': {'everyM': 700, 'lengthM': 220, 'reachM': 300, 'downhill': True, 'downhillM': 180, 'keep': 0.12, 'atLengthM': 220}, **o,
-        'zones': {'pack': 'italia', 'dryBelowM': 9000, 'bands': bands, 'town': town_mix, 'crowns': ITA_CROWNS, 'broadleaf': {'leccio': .4, 'roverella': .6}, 'conifer': {'pinodom': .6, 'cipresso': .4},
+        'zones': {'pack': 'italia', 'dryBelowM': 9000, 'bands': bands, 'town': town_mix, 'crowns': ITA_CROWNS, 'broadleaf': woods, 'conifer': {'pinodom': .6, 'cipresso': .4},
                   'roles': ITA_ROLES, 'swap': ITA_SWAP, 'grasses': grasses, 'under': ['erbaverde', 'macchia', 'pratino', 'erbasecca']},
     }
 
@@ -119,8 +147,8 @@ def cipressapoggio():
     S['sea'] = True; S['oceanSide'] = 'left'
     S['terrainBuild'].update(coastline='s', padM=7000, lakes=True)
     S['sound'] = {'note': 'the surf along the Aurelia, gulls, the towns’ church bells, the race-day crowd and the finish’s loudspeaker', 'base': {'woods': 0.2, 'open': 0.3}}
-    S['timeOfDay'] = 'afternoon'; S['lighting'] = {'baked': 'afternoon', 'sun': {'elev': 30, 'az': 232}, 'windowM': 6000}
-    S['effects'] = {'canopyShade': {}, 'grade': {'saturation': 1.12, 'contrast': 0.08, 'warm': 0.22, 'lift': 0.015, 'sun': 1.1, 'sky': 0.96}}
+    S['timeOfDay'] = 'midday'; S['lighting'] = {'baked': 'midday', 'sun': {'elev': 36, 'az': 226}, 'windowM': 6000}
+    S['effects'] = {'canopyShade': {}, 'grade': {'saturation': 1.12, 'contrast': 0.08, 'warm': 0.34, 'lift': 0.015, 'sun': 1.12, 'sky': 0.96}}
     S['biome'] = 'coast'
     S['palette'] = {'grass': '#76874b', 'meadow': '#98965a', 'rock': '#a99f8a', 'cliff': '#a3957b', 'snow': '#f1f4f5', 'water': '#1f7396', 'shallowWater': '#58aeb4', 'forest': '#4a5f3c', 'canopy': '#3e5434', 'sand': '#cfc0a0',
                     'farTint': '#8fa3b0', 'farTintAmount': 0.3, 'ice': '#dfe9ef', 'scree': '#b8ab92', 'cutRock': '#a6967a', 'burn': '#a6a196', 'fireweed': '#b97cc0', 'shrub': '#4c6339', 'hay': '#b3a870', 'farmland': '#9a9563', 'village': '#a89c88', 'villageAmount': 0.7}
@@ -130,13 +158,13 @@ def cipressapoggio():
          {'maxM': 9000, 'mix': {'olivo': .66, 'leccio': .14, 'pinodom': .07, 'cipresso': .07, 'mimosa': .06}, 'sunny': {'olivo': .82, 'cipresso': .08, 'mimosa': .1}, 'shady': {'leccio': .4, 'olivo': .45, 'pinodom': .15}}],
         {'palmizio': .3, 'olivo': .22, 'pinodom': .18, 'leccio': .12, 'cipresso': .08, 'mimosa': .1},
         {k: [['erbaverde', .5], ['pratino', .85], ['erbasecca', 1]] for k in ('east', 'alpine', 'subalpine', 'valley')},
-        ['pratino', 'erbaverde', 'tarassaco', 'erbaverde', 'margherita', 'pratino'])
+        ['pratino', 'erbaverde', 'tarassaco', 'erbaverde', 'margherita', 'pratino'], {'olivo': .72, 'leccio': .1, 'cipresso': .07, 'pinodom': .06, 'mimosa': .05})
     S['vista'] = {'rock': {'ribs': .4, 'ledges': .75, 'scree': .2, 'cuts': .4}, 'meadow': {'mottle': .8}, 'forest': {'crowns': .9, 'boost': 1.6}, 'haze': {'strength': .5, 'rangeM': 7000, 'falloffM': 700, 'blue': .4},
                   'ridgeInk': {'strength': .25, 'thresh': .22, 'startM': 500}, 'clouds': {'count': 18, 'minM': 6000, 'maxM': 15000, 'spanM': 1200}}
     S['atmosphere'] = {'fogNearM': 2200, 'fogFarM': 26000, 'airDensity': 0.00034, 'airFalloff': 0.0016}
     S['weather'] = {'presets': ['clear', 'clouds', 'rain'], 'labels': {'clear': 'Spring sun', 'clouds': 'Clouds off the sea', 'rain': 'A wet classic'}}
     S['water'] = {'lakeReachM': 3000}
-    S['suite'] = {'kit': 'common', 'note': 'the common suite with the Italian grown trees', 'trees': ITA_TREES, 'clouds': .3, 'vergeCards': {'density': .7, 'outM': 8, 'tint': ['#8a9a52', '#97a45c', '#7c8d48', '#a7a565'], 'flowers': .08}}
+    S['suite'] = {'kit': 'common', 'note': 'the common suite with the Italian grown trees', 'trees': ITA_TREES, 'clouds': .3, 'vergeCards': {'density': .24, 'outM': 10, 'tint': ['#8a9a52', '#97a45c', '#7c8d48', '#a7a565'], 'flowers': .03}}
     S['road'] = {'markings': 'fr', 'surface': 'worn', 'zones': [
         {'fromM': 0, 'toM': 900, 'surface': 'fresh', 'tone': 1.15, 'warm': .12}, {'fromM': 900, 'toM': CIPRESSA + 200, 'surface': 'worn', 'patches': .5, 'tone': 1.32, 'warm': .22, 'pavedM': 6.2, 'centre': .7},
         {'fromM': CIPRESSA + 200, 'toM': 9300, 'surface': 'worn', 'patches': .7, 'tone': 1.36, 'warm': .25, 'pavedM': 6.0, 'centre': .6}, {'fromM': 9300, 'toM': 17600, 'surface': 'worn', 'tone': 1.22, 'warm': .15},
@@ -148,6 +176,7 @@ def cipressapoggio():
     S['poles'] = {'side': 'left', 'spacingM': 45, 'lateralM': 6.2}
     S['buildingKit'] = kit([{'preset': 'ligure'}])
     S['andenes'] = {'fromM': 0, 'toM': END, 'widthM': 1.5, 'frontM': 30, 'reachM': 1400, 'streetsM': 45, 'zones': [[0, 400], [4500, 5000], [5600, 5950], [9600, 12500], [14400, 16300], [21100, 21500], [23300, END]], 'forecourts': []}
+    S['paving'] = [{'fromM': a, 'toM': b, 'reachM': r, 'color': c} for a, b, r, c in ((0, 520, 22, '#b3a792'), (4550, 4950, 16, '#aca08b'), (5600, 5950, 18, '#aca08b'), (9800, 11300, 20, '#bdb19b'), (14450, 15450, 22, '#bdb19b'), (21130, 21480, 16, '#aca08b'), (23500, END, 24, '#b5aa97'))]
     # the race: the spring classic, an invented one
     S['raceDay'] = race(FIN, END, [(0, 260, .5, 2, .6, 'San Lorenzo al Mare'), (CIPRESSA - 320, CIPRESSA + 160, .7, 2, .85, 'Cipressa'), (POGGIO - 520, POGGIO + 120, .9, 3, .9, 'Il Poggio'), (FIN - 1200, FIN - 300, .5, 2, .75, 'Corso Cavallotti'), (FIN - 300, END, 1.1, 3, .9, 'Via Roma')],
                         kom=[(CIPRESSA - 30, 'Cipressa'), (POGGIO - 30, 'Poggio di Sanremo')], words=['CIPRESSA', 'POGGIO!', 'ORA O MAI PIÙ', 'SANREMO ♥'], seed=41)
@@ -160,7 +189,7 @@ def cipressapoggio():
     for m, sd, l in ((18350, 'right', 26), (18700, 'left', 30), (19080, 'right', 24), (19230, 'right', 36), (19800, 'left', 28), (20150, 'right', 26), (20320, 'left', 40), (20620, 'right', 28), (20900, 'left', 26), (22050, 'right', 30), (3350, 'right', 34), (7300, 'left', 30)):
         P.append(put('it_serra', m, sd, l, facing='along', rot=R.choice((0, 6, -6)), clearM=14, unlessBuilt=14))
     # dry-stone terrace walls along the olive groves
-    for a, b, sd in ((1500, 2500, 'right'), (3000, 4350, 'right'), (6500, 7500, 'right'), (18000, 18900, 'right'), (20000, 20800, 'right')): P += along('it_muretto', a, b, sd, 5.6, 6.0, R, .08, .2)
+    P += walls('cipressapoggio', ((1500, 2500), (3000, 4350), (6500, 7500), (18000, 18900), (20000, 20800)), R)
     # the shore: boats drawn up, beach huts and umbrellas, benches and lamps on the promenades, bars
     for m in (10180, 10192, 10204, 15210, 15222, 15234, 15246): P.append(put('it_gozzo', m, 'left', 15 + R.random() * 5, rot=R.choice((60, 75, 100)), unlessBuilt=4))
     for m in (10700, 14700, 14760, 14950): P.append(put('it_ombrelloni', m, 'left', 34, facing='along', rot=90, unlessBuilt=8, clearM=10))
@@ -175,6 +204,7 @@ def cipressapoggio():
         {'kind': 'boats', 'kit': 'mv_sailboat', 'label': 'sails off Santo Stefano', 'center': {'atM': 10500, 'side': -1, 'lateralM': 900}, 'count': 5, 'r': [200, 600], 'when': 'day'}]}
     S['finishView'] = {**FINISH_VIEW, 'side': 'left', 'viewDeg': 70, 'pushM': 8, 'liftM': 3, 'pitchDeg': -4, 'arcUpM': 5}
     S['roadStub'] = {'lengthM': 80}
+    S['places']['trimM'] = 5.2
     S['preview'] = {'positionM': 21000, 'camera': 'chase'}
     return S
 
@@ -188,22 +218,22 @@ def siena():
              'the Piazza del Campo. Early March: dust, long light and the first green.', 4202)
     S['roadAlign'] = {'turns': {'minRadiusM': 12, 'maxShiftM': 4}}
     S['sound'] = {'note': 'skylarks over the Crete, the city’s bells, the race-day crowd in the Campo', 'base': {'woods': 0.25, 'open': 0.3}}
-    S['timeOfDay'] = 'afternoon'; S['lighting'] = {'baked': 'afternoon', 'sun': {'elev': 19, 'az': 238}, 'windowM': 6000}
-    S['effects'] = {'canopyShade': {}, 'grade': {'saturation': 1.08, 'contrast': 0.07, 'warm': 0.4, 'lift': 0.02, 'sun': 1.1, 'sky': 0.94}}
+    S['timeOfDay'] = 'midday'; S['lighting'] = {'baked': 'midday', 'sun': {'elev': 25, 'az': 232}, 'windowM': 6000}
+    S['effects'] = {'canopyShade': {}, 'grade': {'saturation': 0.9, 'contrast': 0.07, 'warm': 0.85, 'lift': 0.025, 'sun': 1.16, 'sky': 0.9}}
     S['biome'] = 'forest'
-    S['palette'] = {'grass': '#87934f', 'meadow': '#a6a25f', 'rock': '#b9a988', 'cliff': '#b8a785', 'snow': '#f1f4f5', 'water': '#5f8f8f', 'shallowWater': '#8fb0a0', 'forest': '#54663c', 'canopy': '#465733', 'sand': '#cdb993',
+    S['palette'] = {'grass': '#a09a5c', 'meadow': '#bcab74', 'rock': '#b9a988', 'cliff': '#b8a785', 'snow': '#f1f4f5', 'water': '#5f8f8f', 'shallowWater': '#8fb0a0', 'forest': '#54663c', 'canopy': '#465733', 'sand': '#cdb993',
                     'farTint': '#a5a79c', 'farTintAmount': 0.34, 'ice': '#dfe9ef', 'scree': '#c9b996', 'cutRock': '#bca884', 'burn': '#a6a196', 'fireweed': '#b97cc0', 'shrub': '#5d6d3c', 'hay': '#bfae74', 'farmland': '#a8915f', 'village': '#a8957a', 'villageAmount': 0.7}
     S['snowLineM'] = 9000; S['treelineM'] = 4000; S['packs'] = ['italia']
     S['vegetation'] = med_vegetation(
         [{'maxM': 9000, 'mix': {'roverella': .36, 'olivo': .24, 'cipresso': .22, 'leccio': .12, 'pinodom': .06}, 'sunny': {'olivo': .5, 'cipresso': .3, 'roverella': .2}, 'shady': {'roverella': .55, 'leccio': .35, 'cipresso': .1}, 'wet': {'roverella': .8, 'leccio': .2}}],
         {'cipresso': .4, 'olivo': .25, 'pinodom': .2, 'leccio': .15},
         {k: [['erbasecca', .4], ['erbaverde', .8], ['pratino', 1]] for k in ('east', 'alpine', 'subalpine', 'valley')},
-        ['erbaverde', 'erbasecca', 'margherita', 'pratino', 'tarassaco', 'erbasecca'])
+        ['erbaverde', 'erbasecca', 'margherita', 'pratino', 'tarassaco', 'erbasecca'], {'roverella': .42, 'cipresso': .26, 'olivo': .22, 'leccio': .1})
     S['vista'] = {'rock': {'ribs': .25, 'ledges': .3, 'scree': .15, 'cuts': .45}, 'meadow': {'mottle': .95}, 'forest': {'crowns': .85, 'boost': 1.4}, 'haze': {'strength': .72, 'rangeM': 4200, 'falloffM': 600, 'blue': .12},
                   'ridgeInk': {'strength': .22, 'thresh': .22, 'startM': 500}, 'clouds': {'count': 16, 'minM': 6000, 'maxM': 15000, 'spanM': 1200}}
     S['atmosphere'] = {'fogNearM': 1500, 'fogFarM': 19000, 'airDensity': 0.0005, 'airFalloff': 0.0014}
     S['weather'] = {'presets': ['clear', 'clouds', 'rain'], 'labels': {'clear': 'Dust and low sun', 'clouds': 'March clouds', 'rain': 'Mud'}}
-    S['suite'] = {'kit': 'common', 'note': 'the common suite with the Italian grown trees', 'trees': ITA_TREES, 'clouds': .3, 'vergeCards': {'density': .7, 'outM': 8, 'tint': ['#a3a35a', '#b0a864', '#8f9a50', '#bdb075'], 'flowers': .06}}
+    S['suite'] = {'kit': 'common', 'note': 'the common suite with the Italian grown trees', 'trees': ITA_TREES, 'clouds': .3, 'vergeCards': {'density': .24, 'outM': 10, 'tint': ['#a3a35a', '#b0a864', '#8f9a50', '#bdb075'], 'flowers': .03}}
     # the two gravel sectors (strada bianca), the lanes of the old town in stone
     S['road'] = {'markings': 'fr', 'surface': 'worn', 'zones': [
         {'fromM': 0, 'toM': 3960, 'surface': 'worn', 'patches': .6, 'tone': 1.36, 'warm': .3, 'pavedM': 5.8, 'centre': 0}, {'fromM': 3960, 'toM': 6420, 'surface': 'sterrato', 'pavedM': 5.2}, {'fromM': 6420, 'toM': 7600, 'surface': 'worn', 'patches': .5, 'tone': 1.36, 'warm': .3, 'pavedM': 5.8, 'centre': 0},
@@ -214,6 +244,7 @@ def siena():
     S['buildingKit'] = kit([{'fromM': 0, 'toM': 13500, 'preset': 'crete'}, {'fromM': 13500, 'toM': PORTA - 120, 'preset': 'ligure', 'schemes': [{'wall': '#d9b88c', 'trim': '#5b4a38', 'frame': '#efe8da', 'accent': '#b97b58'}, {'wall': '#c98f67', 'trim': '#3f5a46', 'frame': '#efe8da', 'accent': '#e6d6b6'}, {'wall': '#e2cda6', 'trim': '#6b4a33', 'frame': '#efe8da', 'accent': '#c08a64'}], 'walls': {'render': .55, 'brick': .45}, 'roofs': {'canal': 1}, 'flowerBoxes': .15},
                             {'fromM': PORTA - 120, 'preset': 'siena-centro'}], reachM=4000)
     S['andenes'] = {'fromM': 13500, 'toM': END, 'widthM': 1.4, 'frontM': 30, 'reachM': 900, 'streetsM': 45, 'zones': [[13600, PORTA - 700], [PORTA, END]], 'forecourts': []}
+    S['paving'] = [{'fromM': 14000, 'toM': PORTA - 900, 'reachM': 14, 'color': '#a99c88'}, {'fromM': PORTA - 40, 'toM': 21700, 'reachM': 45, 'color': '#a3937d'}, {'fromM': 21700, 'toM': END, 'reachM': 85, 'color': '#b98566', 'pattern': 'brick'}]
     S['raceDay'] = race(FIN, END, [(0, 220, .5, 2, .6, "Vico d'Arbia"), (PINZUTO - 330, PINZUTO + 120, .9, 3, .9, 'Colle Pinzuto'), (TOLFE - 420, TOLFE + 120, 1.0, 3, .95, 'Le Tolfe'), (PORTA - 160, 21560, .9, 2, .9, 'Via Santa Caterina'), (21560, END, 1.1, 3, .9, 'Piazza del Campo')],
                         kom=[(PINZUTO, 'Colle Pinzuto'), (TOLFE, 'Le Tolfe')], words=['LE TOLFE', 'POLVERE', 'PINZUTO', 'SIENA ♥'], seed=52,
                         paint=[{'fromM': 0, 'toM': 220, 'perKm': 26, 'words': .85}, {'fromM': TOLFE + 80, 'toM': TOLFE + 300, 'perKm': 24, 'words': .85}, {'fromM': PORTA - 900, 'toM': PORTA - 40, 'perKm': 24, 'words': .85}])
@@ -221,12 +252,12 @@ def siena():
     S['boards'] = [info(60, 'Classica del Tufo', 'Settori bianchi · Siena', '21,9 km all’arrivo'), *town(120, "Vico d'Arbia", 420), *town(3060, 'Pieve a Bozzone', 3500), info(3930, 'Settore 1', 'Colle Pinzuto · 2,4 km', '★★★★'), *town(7380, 'Monteliscai', 7700),
                    info(9930, 'Settore 2', 'Le Tolfe · 1,2 km', '★★★★'), *town(TOLFE + 90, 'Le Tolfe'), *town(13700, 'Siena'), info(17750, 'Centro', 'Porta Fontebranda', '3 km')]
     P = S['place']
-    P += [{'asset': 'it_mangia', 'lat': 43.31795, 'lon': 11.33175, 'rot': 150, 'clearM': 34}, put('it_porta', PORTA, 'right', 0, facing='along', clearM=12, overRoad=True)]
+    P += [{'asset': 'it_mangia', 'lat': 43.318082, 'lon': 11.332053, 'rot': 50.6, 'clearM': 26, 'pinned': True, 'overRoad': True, 'boxM': [58.6, 18.6]}, put('it_porta', PORTA, 'right', 0, facing='along', clearM=12, overRoad=True)]
     # the country: cypress rows come from the plan below; vines, walls, shrines, carts
     for m, sd, l in ((1500, 'right', 20), (1514, 'right', 20), (1528, 'right', 20), (1500, 'right', 33), (1514, 'right', 33), (1528, 'right', 33), (4900, 'left', 18), (4914, 'left', 18), (4928, 'left', 18), (4942, 'left', 18), (4900, 'left', 31), (4914, 'left', 31), (4928, 'left', 31), (4942, 'left', 31),
                      (8700, 'right', 22), (8714, 'right', 22), (8728, 'right', 22), (8742, 'right', 22), (8700, 'right', 35), (8714, 'right', 35), (8728, 'right', 35), (8742, 'right', 35), (12050, 'left', 18), (12064, 'left', 18), (12078, 'left', 18), (12050, 'left', 31), (12064, 'left', 31), (12078, 'left', 31)):
         P.append(put('it_vigna', m, sd, l, facing='along', clearM=8, unlessBuilt=8))
-    for a, b, sd in ((2350, 2700, 'left'), (5200, 5500, 'right'), (11250, 11600, 'left'), (20250, 20800, 'left')): P += along('it_muretto', a, b, sd, 5.4, 6.0, R, .06, .2)
+    P += walls('siena', ((2350, 2700), (5200, 5500), (11250, 11600), (20250, 20800)), R, 5.4)
     P += [put('it_edicola', m, sd, 5.8, clearM=2) for m, sd in ((3230, 'left'), (7650, 'right'), (12700, 'left'))]
     P += [put('it_ape', 4420, 'right', 6.2, facing='along', clearM=2), put('it_ape', 11210, 'left', 5.8, facing='along', clearM=2), put('it_utilitaria', 2250, 'left', 6, facing='along', clearM=2), put('it_utilitaria', 12360, 'right', 5.8, facing='along', clearM=2)]
     for m in (21130, 21400, 21700): P += [put('it_vaso', m, 'left', 4.6, unlessBuilt=1), put('it_lampione', m + 20, 'right', 4.5, unlessBuilt=1)]
@@ -234,6 +265,7 @@ def siena():
     S['routeTrees'] = []
     S['life'] = {'kit': 'wildlife', 'name': 'Crete Senesi', 'ravens': 4, 'eagles': 1, 'moments': [], 'sheep': [{'atM': 2700, 'radiusM': 300, 'count': 20, 'lateralM': 140}, {'atM': 5700, 'radiusM': 260, 'count': 16, 'lateralM': 130}, {'atM': 9000, 'radiusM': 260, 'count': 14, 'lateralM': 150}]}
     S['finishView'] = {**FINISH_VIEW, 'coastM': 42, 'brakeMps2': 3.4, 'side': 'left', 'viewDeg': 20, 'pushM': 4, 'liftM': 3, 'pitchDeg': 10, 'arcM': 8, 'arcUpM': 3}
+    S['places']['trimM'] = 5.0
     S['preview'] = {'positionM': 10900, 'camera': 'chase'}
     return S
 
@@ -247,23 +279,23 @@ def ghisallo():
     S['terrainBuild'].update(lakeNames=[['Lago di Como', 45.99, 9.25]], nameRadiusM=9000, minLakeHa=20, lakeLevels=[{'lat': 45.975, 'lon': 9.225, 'level': 189, 'belowM': 60, 'aboveM': 1.5}])   # (the tiles' own level; the real one is 198 m)
     S['sound'] = {'note': 'water on the lake wall, the chapel’s bells, dry leaves, the race-day crowd', 'base': {'woods': 0.4, 'open': 0.2}}
     S['season'] = 'fall'
-    S['timeOfDay'] = 'afternoon'; S['lighting'] = {'baked': 'afternoon', 'sun': {'elev': 27, 'az': 222}, 'windowM': 6000}
-    S['effects'] = {'canopyShade': {}, 'grade': {'saturation': 1.12, 'contrast': 0.08, 'warm': 0.3, 'lift': 0.015, 'sun': 1.1, 'sky': 0.92}}
+    S['timeOfDay'] = 'midday'; S['lighting'] = {'baked': 'midday', 'sun': {'elev': 30, 'az': 214}, 'windowM': 6000}
+    S['effects'] = {'canopyShade': {}, 'grade': {'saturation': 1.12, 'contrast': 0.08, 'warm': 0.5, 'lift': 0.015, 'sun': 1.12, 'sky': 0.92}}
     S['palette'] = {**S['palette'], 'grass': '#748347', 'meadow': '#92945a', 'rock': '#a49d90', 'cliff': '#9d9483', 'water': '#2f6a7c', 'shallowWater': '#6f9d9a', 'forest': '#8a6a38', 'canopy': '#7d6534', 'farTint': '#93a0a6', 'shrub': '#6d6a35', 'village': '#a09584'}
     S['snowLineM'] = 2600; S['treelineM'] = 1900; S['packs'] = ['alps', 'italia']
     V = S['vegetation']
     V.update(canopyM=19, edge={'mownM': 5, 'shrubM': 7.5}, cover=['pratino', 'shortgrass', 'haygrass', 'shortgrass', 'margherita', 'erbasecca'], coverBoost=1.8, sliceScatter=True,
-             windows={'everyM': 650, 'lengthM': 200, 'reachM': 320, 'downhill': True, 'downhillM': 200, 'keep': .1, 'atLengthM': 220})
+             windows={'everyM': 520, 'lengthM': 200, 'reachM': 320, 'downhill': True, 'downhillM': 200, 'keep': .08, 'atLengthM': 420, 'at': list(range(200, 4400, 400))})
     Z = V['zones']
     Z['dryBelowM'] = 300
     Z['bands'] = [{'maxM': 270, 'mix': {'cipresso': .2, 'leccio': .24, 'palmizio': .06, 'castagno': .2, 'ash': .14, 'olivo': .16}, 'shady': {'castagno': .5, 'ash': .3, 'leccio': .2}},
-                  {'maxM': 620, 'mix': {'castagno': .52, 'ash': .16, 'beech': .14, 'fieldmaple': .12, 'roverella': .06}, 'sunny': {'castagno': .6, 'roverella': .25, 'fieldmaple': .15}, 'shady': {'castagno': .4, 'beech': .35, 'ash': .25}},
+                  {'maxM': 620, 'mix': {'castagno': .46, 'ash': .14, 'beech': .18, 'fieldmaple': .18, 'cipresso': .04}, 'sunny': {'castagno': .6, 'roverella': .25, 'fieldmaple': .15}, 'shady': {'castagno': .4, 'beech': .35, 'ash': .25}},
                   {'maxM': 9000, 'mix': {'beech': .45, 'castagno': .2, 'ash': .12, 'fieldmaple': .1, 'aspruce': .08, 'alarch': .05}}]
     Z['town'] = {'cipresso': .3, 'palmizio': .12, 'leccio': .2, 'olivo': .16, 'fieldmaple': .22}
     Z['broadleaf'] = {'castagno': .5, 'beech': .25, 'ash': .15, 'fieldmaple': .1}
     Z['crowns'] = {**ITA_CROWNS, 'beech': [6.5, 5.5], 'ash': [5.5, 6], 'fieldmaple': [4.5, 3.5]}
-    S['suite'] = {**S['suite'], 'trees': {**S['suite']['trees'], **ITA_TREES, 'castagno1': 'castagnoF', 'alarch0': 'larch', 'alarch1': 'larch'}, 'treesNote': 'October: chestnuts half turned, beech and maple in colour; the lake shore’s evergreens',
-                  'vergeCards': {'density': .7, 'outM': 8, 'tint': ['#8d9850', '#a09a56', '#7c8a48', '#b09a5a'], 'flowers': .02}}
+    S['suite'] = {**S['suite'], 'trees': {**S['suite']['trees'], **ITA_TREES, 'castagno0': 'castagnoF', 'alarch0': 'larch', 'alarch1': 'larch'}, 'treesNote': 'October: chestnuts half turned, beech and maple in colour; the lake shore’s evergreens',
+                  'vergeCards': {'density': .24, 'outM': 10, 'tint': ['#8d9850', '#a09a56', '#7c8a48', '#b09a5a'], 'flowers': .02}}
     S['litter'] = .5
     S['vista'] = {'rock': {'ribs': .8, 'ledges': .7, 'scree': .4, 'cuts': .6}, 'snow': {'gullies': .2, 'ledges': .1}, 'meadow': {'mottle': .7}, 'forest': {'crowns': .9, 'boost': 1.5}, 'haze': {'strength': .68, 'rangeM': 4800, 'falloffM': 800, 'blue': .35},
                   'ridgeInk': {'strength': .34, 'thresh': .22, 'startM': 450}, 'clouds': {'count': 22, 'minM': 6000, 'maxM': 15000, 'spanM': 1200}}
@@ -278,6 +310,7 @@ def ghisallo():
     S['hairpinWalls'] = {'minDropM': 1, 'parapetM': .6, 'color': '#a39b8c'}
     S['buildingKit'] = kit([{'preset': 'lariana'}])
     S['andenes'] = {'fromM': 0, 'toM': END, 'widthM': 1.3, 'frontM': 26, 'reachM': 1200, 'streetsM': 45, 'zones': [[3500, 5400], [8750, 9300], [10900, 11500], [12900, END]], 'forecourts': []}
+    S['paving'] = [{'fromM': a, 'toM': b, 'reachM': r, 'color': '#a89e8d'} for a, b, r in ((3550, 4700, 16), (8800, 9250, 12), (10950, 11450, 12), (FIN - 70, END, 20))]
     S['raceDay'] = race(FIN, END, [(0, 220, .5, 2, .6, 'Lungolago'), (BELLAGIO - 150, BELLAGIO + 260, .6, 2, .7, 'Bellagio'), (6300, 6900, .5, 2, .85, 'I tornanti'), (CIVENNA - 130, CIVENNA + 150, .5, 2, .75, 'Civenna'), (FIN - 900, FIN - 250, .6, 2, .85, 'Ultimo chilometro'), (FIN - 250, END, 1.1, 3, .9, 'Madonna del Ghisallo')],
                         kom=[(FIN - 90, 'Madonna del Ghisallo')], words=['GHISALLO ♥', 'SUONA LE CAMPANE', 'FOGLIE MORTE'], seed=63)
     S['boards'] = [info(60, 'Classica delle Foglie', 'Il Ghisallo', '13,4 km all’arrivo'), *town(3480, 'Bellagio', 5500), info(CLIMB - 60, 'Madonna del Ghisallo', '8,7 km', 'm 754 s.l.m.'), *town(8760, 'Guello', 9350), *town(10850, 'Civenna', 11600), *town(12950, 'Magreglio'),
@@ -287,7 +320,7 @@ def ghisallo():
     for m in range(250, 4100, 62): P.append(put('it_lampione', m, 'left', 4.7, unlessBuilt=1)) if 1400 < m else None
     for m in (3700, 3960, 4260, 4420): P += [put('it_tavolini', m, 'left', 7, clearM=4, unlessBuilt=2), put('it_vaso', m + 9, 'left', 5.2, unlessBuilt=1)]
     for m in (3500, 3512, 3524): P.append(put('it_gozzo', m, 'left', 11, rot=80, unlessBuilt=3))
-    for a, b, sd in ((6950, 7600, 'right'), (9300, 10400, 'right'), (11650, 12500, 'right')): P += along('it_muretto', a, b, sd, 5.3, 6.0, R, .07, .2)
+    P += walls('ghisallo', ((6950, 7600), (9300, 10400), (11650, 12500)), R, 5.3)
     P += [put('it_edicola', m, sd, 5.8, clearM=2) for m, sd in ((5750, 'right'), (8100, 'right'), (12250, 'left'))] + [put('it_fontana', 9080, 'right', 5.8, clearM=2), put('it_fontana', 11220, 'left', 5.8, clearM=2)]
     P += [put('it_vespa', 4268, 'left', 5.3, facing='along', rot=20), put('it_utilitaria', 5480, 'right', 5.6, facing='along', clearM=2), put('it_utilitaria', 9010, 'left', 5.6, facing='along', clearM=2), put('it_utilitaria', 11100, 'right', 5.6, facing='along', clearM=2), put('it_ape', 10500, 'left', 5.6, facing='along', clearM=2)]
     P += [put('it_panchina', FIN - 40 - k * 7, 'left', 5.6, rot=180) for k in range(3)]
@@ -295,6 +328,7 @@ def ghisallo():
                  'movers': [{'kind': 'boats', 'kit': 'mv_sailboat', 'label': 'sails on the Lario', 'center': {'atM': 2200, 'side': -1, 'lateralM': 600}, 'count': 4, 'r': [150, 420], 'when': 'day'}]}
     S['finishView'] = {**FINISH_VIEW, 'side': 'left', 'viewDeg': 100, 'pushM': 30, 'liftM': 14, 'pitchDeg': -8, 'clear': {'fromDeg': 75, 'toDeg': 130, 'rM': 260, 'dipDeg': 4, 'pastureM': 400, 'keep': .15, 'buildM': 60, 'nearDeg': [60, 150]}}
     S['roadStub'] = {'lengthM': 80}
+    S['places']['trimM'] = 5.2
     S['preview'] = {'positionM': 7000, 'camera': 'chase'}
     return S
 
@@ -323,8 +357,10 @@ def trecime():
     S['verge']['markers']['climbs'] = [{'name': 'Tre Cime', 'fromM': 900, 'toM': END}]
     S['verge'].update(poles=[{'fromM': RAMP, 'toM': END - 250, 'spacingM': 40}], debris=[{'fromM': RAMP, 'toM': END - 300, 'density': .6}])
     S['mountainRoad'].update(guardwalls=[{'fromM': 1100, 'toM': 2200, 'dropM': 3.5, 'openAtBuildingsM': 14}, {'fromM': RAMP, 'toM': END - 120, 'dropM': 3.5, 'openAtBuildingsM': 14}], culverts={'fromM': 0, 'toM': END, 'minDepthM': 3.5, 'maxCount': 14},
-                             snowbanks=[{'fromM': 6100, 'toM': 6260}, {'fromM': 6700, 'toM': 6820}])
+                             snowbanks=[{'lat': 46.6080, 'lon': 12.2885, 'radiusM': 420, 'count': 34}, {'lat': 46.6145, 'lon': 12.2985, 'radiusM': 380, 'count': 40}])
     S['hairpinWalls'] = {'minDropM': 1, 'parapetM': .6, 'color': '#bfae96'}
+    V.update(cover=['shortgrass', 'grass', 'gentian', 'shortgrass', 'marguerite', 'shortgrass'], coverScale=[.45, .8], vergeDensity=.6)
+    V['zones']['grasses'] = {k: [['shortgrass', .8], ['grass', 1]] for k in ('east', 'alpine', 'subalpine', 'valley')}
     S['buildingKit'] = kit([{'preset': 'cadore'}])
     S['raceDay'] = race(FIN, END, [(0, 260, .6, 2, .65, 'Lago di Misurina'), (ANTORNO - 160, ANTORNO + 120, .45, 2, .75, "Lago d'Antorno"), (RAMP + 100, RAMP + 420, .4, 2, .85, 'Il casello'), (FIN - 2000, FIN - 400, .5, 2, .9, 'Gli ultimi tornanti'), (FIN - 400, END, 1.1, 3, .95, 'Rifugio Auronzo')],
                         kom=[(FIN - 110, 'Cima Tre Cime')], words=['TRE CIME', '18% !!', 'CIELO!', 'NEVE E FATICA'], seed=74)

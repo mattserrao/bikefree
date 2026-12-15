@@ -552,6 +552,15 @@ export function makeRealCoastLandscape(config, proj, index, route) {
     const i = Math.floor((lon - LC.west) * LC.mlon / LC.cellM), j = Math.floor((LC.north - lat) * LC.mlat / LC.cellM);
     return i < 0 || j < 0 || i >= LC.nx || j >= LC.ny ? 0 : LC.h[j * LC.nx + i];
   } : null;
+  // [italy, 15 Dec] config.paving [{ fromM, toM, reachM, color }]: a town's ground paved beside the road (Siena inside its walls,
+  // the Riviera's promenades) — the ground takes the paving's colour, no trees, grass or flowers grow on it. → the entry, or null
+  const paving = config.paving?.length ? config.paving : null, paveMax = paving ? Math.max(...paving.map((p) => p.reachM || 30)) : 0;
+  const pavedAt = paving ? (x, z) => {
+    const hit = index.nearest(x, z, paveMax);
+    if (!hit) return null;
+    const s = route.dist[outbound(hit.i)];
+    return paving.find((p) => s >= p.fromM && s <= p.toM && hit.d <= (p.reachM || 30)) || null;
+  } : null;
   const treeline = config.treelineM ?? 1950, divideX = config.divide ? proj.toLocal(config.divide[0], config.divide[1]).x : Infinity;
   const mountainVegetation = (x, z) => {
     const h0 = T.at(x, z);
@@ -576,6 +585,7 @@ export function makeRealCoastLandscape(config, proj, index, route) {
     let ice = glaciers.length ? glacierAt(x, z) : 0;
     const south = Math.max(0, Math.min(1, -gz / .45));
     let leaf = 0, lc = 0, sc = scrub;
+    if (pavedAt?.(x, z)) return { forest: 0, scrub: 0, valley, ridge, north, south, spray: 1, alpine: 0, east, moist, slope, ice: 0, leaf: 0, lc: 10 };
     if (landcoverAt) {
       lc = landcoverAt(x, z);
       if (lc >= 1 && lc <= 3) { forest = Math.max(forest, .92 * (1 - smoothstep(1.05, 1.5, slope))); leaf = lc === 3 ? 0 : lc; }
@@ -597,7 +607,7 @@ export function makeRealCoastLandscape(config, proj, index, route) {
 
   return {
     kind: mountain ? 'real-mountain' : 'real-coast', real: true, mountain, hasOcean: !mountain || sea, coastSide: 1, gridLakes: lakes,
-    landcoverAt, sites, islands, glacierAt: glaciers.length ? glacierAt : null, burnAt: burns.length ? burnAt : null, sideOf, bridgeColors: config.bridgeColors,
+    landcoverAt, pavedAt, sites, islands, glacierAt: glaciers.length ? glacierAt : null, burnAt: burns.length ? burnAt : null, sideOf, bridgeColors: config.bridgeColors,
     // the weather's fog bank lies on the lowest big lake (Lake McDonald), in the valleys around it
     fogBase: mountain ? Math.min(...(lakes?.list || []).filter((l) => l.areaHa > 200).map((l) => l.level), Infinity) : 0,
     // legacy fields (the authored-coast code paths are skipped when `real` is set)
