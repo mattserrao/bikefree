@@ -26,6 +26,13 @@ export function hashOf(str) {
   for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
   return (h >>> 0).toString(16).padStart(8, '0');
 }
+/** JSON with every object's keys sorted ([1.5.1] the database's jsonb reorders keys: the same value must hash the same). */
+export function canon(v) {
+  if (Array.isArray(v)) return `[${v.map(canon).join(',')}]`;
+  if (v && typeof v === 'object') return `{${Object.keys(v).sort().filter((k) => v[k] !== undefined).map((k) => `${JSON.stringify(k)}:${canon(v[k])}`).join(',')}}`;
+  return JSON.stringify(v ?? null);
+}
+const hv = (v) => hashOf(canon(v ?? null));
 const swap = (v, from, to) => (v == null ? v : JSON.parse(JSON.stringify(v).split(from).join(to)));
 const isObj = (x) => x && typeof x === 'object' && !Array.isArray(x);
 const keyOf = (x) => (isObj(x) ? x.id ?? x.achievementId ?? x.key ?? null : null);
@@ -157,17 +164,17 @@ export function createDeviceSync({ url, anonKey, auth, storage, profiles, rides,
     const up = [];
     for (const k of keys) {
       const mine = localValue(pid, k), there = remote.get(k.remote)?.value ?? null;
-      const hMine = hashOf(JSON.stringify(mine ?? null)), hThere = hashOf(JSON.stringify(there ?? null)), hLast = hashes[k.remote];
+      const hMine = hv(mine), hThere = hv(there), hLast = hashes[k.remote];
       if (hMine === hThere) { hashes[k.remote] = hMine; continue; }
       const changedHere = hMine !== hLast, changedThere = hThere !== hLast && there != null;
       let v;
       if (changedHere && changedThere) v = mergeValue(mine, there, first === 'new' ? 'remote' : 'local');
       else if (changedThere) v = there;
       else v = mine;
-      const hv = hashOf(JSON.stringify(v ?? null));
-      if (hv !== hMine) { setLocalValue(pid, k, v); out.pulled++; }
-      if (hv !== hThere && v != null) { up.push({ user_id: auth.user.id, key: k.remote, value: v }); out.pushed++; }
-      hashes[k.remote] = hv;
+      const hNew = hv(v);
+      if (hNew !== hMine) { setLocalValue(pid, k, v); out.pulled++; }
+      if (hNew !== hThere && v != null) { up.push({ user_id: auth.user.id, key: k.remote, value: v }); out.pushed++; }
+      hashes[k.remote] = hNew;
     }
     for (let i = 0; i < up.length; i += 50) await upsert('sync_kv', up.slice(i, i + 50));
     // ---- the library (routes and workouts made on a device) ----

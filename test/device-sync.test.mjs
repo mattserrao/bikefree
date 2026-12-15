@@ -3,7 +3,7 @@
 // PostgREST (the tables of supabase/sync.sql).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createDeviceSync, mergeValue, hashOf, syncedKeys, SYNC } from '../js/data/device-sync.js';
+import { createDeviceSync, mergeValue, hashOf, syncedKeys, SYNC, canon } from '../js/data/device-sync.js';
 import { Profiles } from '../js/profiles.js';
 import { createAuth } from '../js/data/auth.js';
 
@@ -27,7 +27,8 @@ function fakeSupabase() {
     if (u.pathname === '/auth/v1/token') { const x = [...users.values()].find((y) => y.email === b.email && y.password === b.password); return x ? reply(200, { access_token: jwt(x.id, x.email), refresh_token: 'r', expires_in: 3600, user: { id: x.id, email: x.email } }) : reply(400, { error_description: 'Invalid login credentials' }); }
     if (!uid) return reply(401, { message: 'JWT' });
     const table = u.pathname.split('/').pop(), T = table === 'sync_kv' ? kv : rides, pk = table === 'sync_kv' ? 'key' : 'id';
-    if (method === 'POST') { for (const r of b) T.set(`${uid}|${r[pk]}`, { ...(T.get(`${uid}|${r[pk]}`) || {}), ...r, user_id: uid, updated_at: new Date().toISOString() }); return reply(201, null); }
+    const jsonb = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.keys(v).sort((p, q) => p.length - q.length || (p < q ? -1 : 1)).map((k) => [k, jsonb(v[k])])) : Array.isArray(v) ? v.map(jsonb) : v);   // (like Postgres: keys by length, then name)
+    if (method === 'POST') { for (const r of b) T.set(`${uid}|${r[pk]}`, { ...(T.get(`${uid}|${r[pk]}`) || {}), ...r, value: jsonb(r.value), summary: jsonb(r.summary), user_id: uid, updated_at: new Date().toISOString() }); return reply(201, null); }
     let rows = [...T.entries()].filter(([k]) => k.startsWith(`${uid}|`)).map(([, v]) => v);
     for (const [k, v] of u.searchParams) if (v.startsWith('eq.')) rows = rows.filter((r) => String(r[k]) === v.slice(3));
     const sel = u.searchParams.get('select')?.split(','), lim = Number(u.searchParams.get('limit')) || Infinity;
@@ -118,7 +119,8 @@ test('later syncs: one side\'s change goes over; both sides\' records merge; a d
   assert.equal(sb.rides.get(`${a.auth.user.id}|r1`).deleted, true);
   // unchanged: nothing goes either way
   const again = await a.sync.syncNow();
-  assert.equal(again.pushed, 0); assert.equal(again.pulled, 0); assert.deepEqual(again.rides, { up: 0, down: 0, deleted: 0 });
+  assert.equal(again.pushed, 0); assert.equal(again.pulled, 0);
+  const bAgain = await b.sync.syncNow(); assert.equal(bAgain.pushed + bAgain.pulled, 0, 'and B settles too'); assert.deepEqual(again.rides, { up: 0, down: 0, deleted: 0 });
   assert.equal(await a.rides.getRide('r1'), undefined, 'not brought back');
 });
 
@@ -128,4 +130,9 @@ test('the synced keys: settings, the profile\'s own keys, the data layer\'s that
   const ks = syncedKeys(st, 'p1').map((k) => k.remote);
   assert.ok(ks.includes('settings') && ks.includes('bikefree.kit.@me') && ks.includes('bikefree.data.v1.efforts.@me.seg-a') && ks.includes('bikefree.data.v1.xp.@me'));
   assert.ok(!ks.some((k) => k.includes('p2') || k.endsWith('queue') || k.endsWith('effortKeys')));
+});
+
+test('[1.5.1, live] the database reorders an object\'s keys: the same value hashes the same (no ping-pong between devices)', () => {
+  assert.equal(canon({ units: 'metric', ftp: 245, n: { b: 1, a: [2, { y: 1, x: 0 }] } }), canon({ n: { a: [2, { x: 0, y: 1 }], b: 1 }, ftp: 245, units: 'metric' }));
+  assert.notEqual(canon([1, 2]), canon([2, 1]), 'a list keeps its order');
 });
