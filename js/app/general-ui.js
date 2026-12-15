@@ -3,6 +3,7 @@
 // past rides count, unlocked without a toast) and after each saved ride (a toast for each new one). Shown first in the
 // Achievements panel and counted on the home screen.
 // (Part of the app: js/app.js imports every module in js/app/.)
+import { catOf } from './ach-feed.js';   // [1.5.2]
 import { veloFacts } from './velodrome-ui.js';   // [1.5.0]
 import * as store from '../store.js';
 import { dataStore } from '../data/index.js';
@@ -119,7 +120,7 @@ export async function generalCards() {
   let html = '';
   for (const g of [...new Set(rows.map((x) => x.a.group))]) {
     const list = rows.filter((x) => x.a.group === g).sort((x, y) => (y.on - x.on) || (y.have / y.need - x.have / x.need));
-    html += `<h4 class="ach-group">${escapeHtml(g)}</h4><div class="ach-grid">` + list.map((x) => `<div class="ach${x.on ? ' on' : ''}"><b>${escapeHtml(x.a.name)}</b><span>${escapeHtml(x.a.description)}</span>` +
+    html += `<h4 class="ach-group">${escapeHtml(g)}</h4><div class="ach-grid">` + list.map((x) => `<div class="ach${x.on ? ' on' : ''}" data-cat="${catOf(x.a, x.a.group)}"><b>${escapeHtml(x.a.name)}</b><span>${escapeHtml(x.a.description)}</span>` +
       `<small>${x.on ? `Unlocked${at.get(x.a.id) ? ` ${new Date(at.get(x.a.id)).toLocaleDateString([], { dateStyle: 'medium' })}` : ''}` : fmt(x)}</small>` +
       `${x.on ? '' : `<i class="ach-bar"><i style="width:${Math.round((x.have / x.need) * 100)}%"></i></i>`}</div>`).join('') + '</div>';
   }

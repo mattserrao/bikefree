@@ -3430,4 +3430,11 @@ The owner's picks from the brainstorm (claude/velodrome2-plan-2026-12-14.md):
   and on your bike (`kitSnapshot` in js/app/kit-ui.js, kept per kit), "jersey · bike" and "n of 90 items earned"; the
   Achievements card the latest earned as its badge card ("2 days ago · place"), or, none yet, the easiest General one
   to earn next, greyed, with its progress (`nextGoal` in js/app/general-ui.js).
-- Tests: `test/dom-leaderboard.test.mjs` (the button and the dialog), `test/dom-home-cards.test.mjs` (the cards).
+- Recent feed (owner: "scroll through up to 5 of the most recent"; auto-rotate; categories "Type, Place, Levels, Kit unlocks";
+  only what's earned): `js/app/ach-feed.js` — achievements (General and every map's), levels reached (from the saved rides'
+  XP awards), kit unlocks (first-seen times kept per rider: `bikefree.kitSeen.<id>`, synced), newest first. The home card
+  turns through the latest five by a CSS animation (5 s each; paused on hover and for 8 s after a touch); dots show which.
+  The Achievements screen opens on a Recent section and has a category filter: a type (climbs, sprints, landmarks and
+  views, distance, races and tours, habits and training, places), a place (General or a map), levels, kit unlocks.
+- Tests: `test/dom-leaderboard.test.mjs` (the button and the dialog), `test/dom-home-cards.test.mjs` (the cards, the
+  turning feed, the filter), `test/ach-feed.test.mjs`.

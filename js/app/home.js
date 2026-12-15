@@ -17,8 +17,19 @@ import { $, profiles, settings, imperial, escapeHtml, toast, fmtDist, distUnit, 
 import { chooseWorkout } from './workouts-ui.js';   // [workouts on routes]
 import { setRoutePicked } from './route-loading.js';
 import { showPane } from './route-options.js';
-import { kitNow, swatchCss, isUnlocked, openKit, kitSnapshot } from './kit-ui.js';
+import { kitNow, swatchCss, isUnlocked, openKit, kitSnapshot, kitSeen } from './kit-ui.js';
 import { ACH_ICONS } from './ach-toast.js';   // [1.5.2]
+import { buildFeed, levelTimes, catOf } from './ach-feed.js';
+export const ACH_CARD = { n: 5, everyS: 5, pauseS: 8 };
+/** The keyframes for n slides: each shown for its share of the turn (a short fade either side). */
+function rotStyle(n) {
+  if (document.getElementById(`achRotCss${n}`)) return;
+  const share = 100 / n, fade = Math.min(4, share / 6);
+  const el = document.createElement('style'); el.id = `achRotCss${n}`;
+  el.textContent = `@keyframes achRot${n}{0%{opacity:0;transform:translateY(4px)}${fade.toFixed(2)}%{opacity:1;transform:none}${(share - fade).toFixed(2)}%{opacity:1;transform:none}${share.toFixed(2)}%{opacity:0}100%{opacity:0}}`
+    + `@keyframes achDot${n}{0%{background:var(--accent);width:14px}${(share - 0.01).toFixed(2)}%{background:var(--accent);width:14px}${share.toFixed(2)}%{background:var(--line);width:6px}100%{background:var(--line);width:6px}}`;
+  document.head.appendChild(el);
+}
 import { nextGoal } from './general-ui.js';
 import { loadAchievementsDoc, segmentMaps } from './segments-ui.js';
 
@@ -244,20 +255,43 @@ async function renderAchCard(me) {
   if (me !== run) return;
   const names = new Map();
   let total = 0;
-  for (const d of docs) for (const a of d?.achievements || []) { names.set(a.id, { name: a.name, description: a.description, icon: a.icon, map: d.map === 'general' || !d.map ? null : mapName.get(d.map) || d.name || d.map }); total++; }
+  for (const d of docs) for (const a of d?.achievements || []) {
+    const gen = d.map === 'general' || !d.map;
+    names.set(a.id, { name: a.name, description: a.description, icon: a.icon, place: gen ? null : mapName.get(d.map) || d.name || d.map, placeId: gen ? 'general' : d.map, cat: catOf(a, a.group) });
+    total++;
+  }
   const got = state.filter((s) => s.unlockedAt && names.has(s.achievementId)).sort((a, b) => new Date(b.unlockedAt) - new Date(a.unlockedAt));
   $('hubAchCount').textContent = total ? `${got.length} of ${total} earned` : '';
   // ([1.5.2] owner: "achievements should show a recent achievement, or a placeholder box for an unsigned in / brand new
-  //  account" — the latest earned as its badge card, when and where; none yet: the next goal, greyed, with its progress)
-  const card = (n, sub, extra = '', cls = '') => `<div class="ach-card${cls}"><span class="ach-ic">${ACH_ICONS[n.icon] || ACH_ICONS.medal}</span><span><b>${escapeHtml(n.name)}</b><span>${escapeHtml(n.description || '')}</span><small>${escapeHtml(sub)}</small>${extra}</span></div>`;
-  const last = got[0];
-  if (last) {
-    const n = names.get(last.achievementId), raw = last.unlockedAt, at = typeof raw === 'number' ? raw : Date.parse(raw);
-    $('hubAchList').innerHTML = card(n, [ago(at), n.map].filter(Boolean).join(' · '));
+  //  account"; then "scroll through up to 5 of the most recent" — auto-rotating, only what's earned) the feed's latest five
+  //  (achievements, levels reached, kit unlocks: js/app/ach-feed.js), one at a time; none yet: the next goal, greyed
+  const [awards, seen] = await Promise.all([dataStore().getXpAwards ? dataStore().getXpAwards(u).catch(() => []) : [], Promise.resolve(kitSeen(u))]);
+  if (me !== run) return;
+  const feed = buildFeed({ state, defs: names, levels: levelTimes(awards), seen }).slice(0, ACH_CARD.n);
+  const card = (n, sub, extra = '', cls = '') => {
+    const ic = n.kind === 'kit' && n.item ? `<span class="ach-ic kit" style="background:${swatchCss(n.item)}"></span>` : `<span class="ach-ic">${ACH_ICONS[n.icon] || ACH_ICONS.medal}</span>`;
+    return `<div class="ach-card${cls}">${ic}<span><b>${escapeHtml(n.name)}</b><span>${escapeHtml(n.description || '')}</span><small>${escapeHtml(sub)}</small>${extra}</span></div>`;
+  };
+  const box = $('hubAchList');
+  box.classList.remove('rotating', 'paused');
+  if (feed.length) {
+    box.innerHTML = `<div class="ach-rot">${feed.map((n, i) => `<div class="ach-slide${i ? '' : ' on'}">${card(n, [n.kind === 'level' ? 'Level reached' : n.kind === 'kit' ? 'Kit unlocked' : '', ago(n.at), n.place].filter(Boolean).join(' · '))}</div>`).join('')}</div>`
+      + (feed.length > 1 ? `<div class="ach-dots" aria-hidden="true">${feed.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>` : '');
+    if (feed.length > 1) {
+      // (a CSS animation turns them — no timer: each slide and dot in its turn, ACH_CARD.everyS apiece; paused while
+      //  hovered, and for a while after a touch)
+      rotStyle(feed.length);
+      const rot = box.querySelector('.ach-rot'), dots = box.querySelector('.ach-dots');
+      for (const el of [...rot.children, ...dots.children]) el.style.animation = '';
+      [...rot.children].forEach((el, i) => { el.style.animation = `achRot${feed.length} ${feed.length * ACH_CARD.everyS}s ${i * ACH_CARD.everyS}s infinite`; });
+      [...dots.children].forEach((el, i) => { el.style.animation = `achDot${feed.length} ${feed.length * ACH_CARD.everyS}s ${i * ACH_CARD.everyS}s infinite`; });
+      box.classList.add('rotating');
+      box.ontouchstart = () => { box.classList.add('paused'); clearTimeout(box._resume); box._resume = setTimeout(() => box.classList.remove('paused'), ACH_CARD.pauseS * 1000); };
+    }
   } else {
     const g = await nextGoal().catch(() => null);
     if (me !== run) return;
-    $('hubAchList').innerHTML = g ? card({ name: g.name, description: g.description, icon: g.icon }, `Next goal · ${g.progress}`, `<i class="ach-bar"><i style="width:${Math.round(g.pct * 100)}%"></i></i>`, ' todo')
+    box.innerHTML = g ? card({ name: g.name, description: g.description, icon: g.icon }, `Next goal · ${g.progress}`, `<i class="ach-bar"><i style="width:${Math.round(g.pct * 100)}%"></i></i>`, ' todo')
       : card({ name: 'Your first achievement', description: 'Ride a route to earn your first' }, 'Next goal', '', ' todo');
   }
 }

@@ -10,6 +10,9 @@
 // [11 Dec] Efforts keep split times (js/segments.js timeAt: the live gap follows your best's own pace), and passing a
 // climb's km marker shows a message (js/markers.js; Settings › Climb marker messages).
 // (Part of the app: js/app.js imports every module in js/app/.)
+import { CATEGORIES, catOf, buildFeed, levelTimes } from './ach-feed.js';   // [1.5.2]
+import { ACH_ICONS } from './ach-toast.js';
+import { swatchCss, kitSeen } from './kit-ui.js';
 import { routeAt } from '../gpx.js';
 import { SegmentTracker, segmentLabel, liveGap, fmtSegTime, fmtGap, segmentMapOf, segmentsOnLine, segmentOnTraversal, timeAt } from '../segments.js';
 import { AchievementTracker } from '../achievements.js';
@@ -469,7 +472,7 @@ function achCards(doc, defs, state) {
   const got = items.filter((x) => x.st.unlocked).length;
   const html = items.map(({ a, st, at }) => {
     const prog = a.criteria.type === 'distance' ? `${fmtDist(st.done, 0)} / ${fmtDist(st.total, 0)} ${distUnit()}` : `${st.done} / ${st.total}`;
-    return `<div class="ach${st.unlocked ? ' on' : ''}"><b>${escapeHtml(a.name)}</b><span>${escapeHtml(a.description)}</span>` +
+    return `<div class="ach${st.unlocked ? ' on' : ''}" data-cat="${catOf(a)}"><b>${escapeHtml(a.name)}</b><span>${escapeHtml(a.description)}</span>` +
       `<small>${st.unlocked ? `Unlocked ${at ? new Date(at).toLocaleDateString([], { dateStyle: 'medium' }) : ''}` : prog}</small>` +
       `${st.unlocked ? '' : `<i class="ach-bar"><i style="width:${st.total ? Math.round((st.done / st.total) * 100) : 0}%"></i></i>`}</div>`;
   }).join('');
@@ -480,39 +483,69 @@ export function mapsInOrder(maps, first = menuMap) {
   const i = first ? maps.findIndex((m) => m.id === first) : -1;
   return i <= 0 ? maps : [maps[i], ...maps.slice(0, i), ...maps.slice(i + 1)];
 }
+/** [1.5.2] The recent feed for the Achievements screen: every map's and the General list's, levels, kit unlocks. */
+async function recentFeed(u) {
+  const maps = (await segmentMaps()) || [];
+  const docs = await Promise.all([...maps.filter((m) => m.achievements).map((m) => loadAchievementsDoc(m.id).then((d) => [m, d]).catch(() => [m, null])),
+    fetch('routes/general-achievements.json').then((r) => (r.ok ? r.json() : null)).then((d) => [null, d]).catch(() => [null, null])]);
+  const defs = new Map();
+  for (const [m, d] of docs) for (const a of d?.achievements || []) defs.set(a.id, { name: a.name, description: a.description, icon: a.icon, place: m?.name || null, placeId: m?.id || 'general', cat: catOf(a, a.group) });
+  const ds = dataStore();
+  const [state, awards] = await Promise.all([ds.getAchievements(u).catch(() => []), ds.getXpAwards ? ds.getXpAwards(u).catch(() => []) : []]);
+  return buildFeed({ state, defs, levels: levelTimes(awards), seen: kitSeen(u) });
+}
 async function renderAchievements() {
   const box = $('achList'), u = userId();
   $('achTitle').textContent = `${profiles.active?.name || 'Your'}${profiles.active?.name ? '’s' : ''} achievements`;
   const parts = [];
   // [home, 14 Dec] the General achievements first (across every map)
   const gen = await import('./general-ui.js').then((m) => m.generalCards()).catch(() => null);
-  if (gen) parts.push(`<h3 class="ach-gen">General <small>${gen.got} / ${gen.total}</small></h3>${gen.html}`);
+  // [1.5.2] the recent feed first: achievements, levels reached, kit unlocks (js/app/ach-feed.js), newest first
+  const recent = await recentFeed(u).catch(() => []);
+  if (recent.length) parts.push(`<section class="ach-sec" data-place="recent"><h3 class="ach-recent-h">Recent</h3><div class="ach-recent">${recent.slice(0, 12).map((n) => `<div class="ach on ach-r" data-cat="${n.cat}" data-place="${n.placeId || 'any'}"><span class="ach-ic${n.kind === 'kit' ? ' kit' : ''}"${n.kind === 'kit' && n.item ? ` style="background:${swatchCss(n.item)}"` : ''}>${n.kind === 'kit' ? '' : ACH_ICONS[n.icon] || ACH_ICONS.medal}</span><span><b>${escapeHtml(n.name)}</b><small>${escapeHtml([n.kind === 'level' ? 'Level reached' : n.kind === 'kit' ? 'Kit unlocked' : n.description, new Date(n.at).toLocaleDateString([], { dateStyle: 'medium' }), n.place].filter(Boolean).join(' · '))}</small></span></div>`).join('')}</div></section>`);
+  if (gen) parts.push(`<section class="ach-sec" data-place="general"><h3 class="ach-gen">General <small>${gen.got} / ${gen.total}</small></h3>${gen.html}</section>`);
   const maps = mapsInOrder((await segmentMaps()) || [{ id: 'longvalley', name: 'Côte des Brumes' }]);
+  const placesSeen = [];
   for (const m of maps) {
     const [doc, defs, state] = await Promise.all([loadAchievementsDoc(m.id), dataStore().getSegments(m.id).catch(() => []), dataStore().getAchievements(u).catch(() => [])]);
     if (!doc && !defs.length) continue;
     const c = achCards(doc, defs, state);
-    parts.push(`<h3 class="ach-map${m.id === menuMap ? ' here' : ''}">${escapeHtml(m.name)} <small>${c.got} / ${c.total}</small></h3><div class="ach-grid">${c.html}</div>`);
+    parts.push(`<section class="ach-sec" data-place="${escapeHtml(m.id)}"><h3 class="ach-map${m.id === menuMap ? ' here' : ''}">${escapeHtml(m.name)} <small>${c.got} / ${c.total}</small></h3><div class="ach-grid">${c.html}</div>`);
     // the segments: your best and your last on each
     const rows = await Promise.all(defs.map(async (d) => {
       const [best, last] = await Promise.all([dataStore().getBest(u, d.id).catch(() => null), dataStore().getLast(u, d.id).catch(() => null)]);
       return `<tr><td><span class="kom-kind ${d.kind}">${d.kind === 'climb' ? 'KOM' : 'Sprint'}</span> ${escapeHtml(d.name)}</td><td>${fmtDist(d.lengthM, 1)} ${distUnit()}${d.kind === 'climb' ? ` · ${d.avgGradePct.toFixed(1)} %` : ''}</td>` +
         `<td>${best ? fmtSegTime(best.elapsedS) : '—'}</td><td>${last ? fmtSegTime(last.elapsedS) : '—'}</td></tr>`;
     }));
-    if (rows.length) parts.push(`<div class="sum-laps"><table><thead><tr><th>Segment</th><th>Length</th><th>Best</th><th>Last</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>`);
+    parts.push(rows.length ? `<div class="sum-laps ach-segs"><table><thead><tr><th>Segment</th><th>Length</th><th>Best</th><th>Last</th></tr></thead><tbody>${rows.join('')}</tbody></table></div></section>` : '</section>');
+    placesSeen.push([m.id, m.name]);
   }
   box.innerHTML = parts.join('') || '<p class="muted">No achievements yet.</p>';
   // ([1.1.0] the sections to jump to; the filter kept)
   const heads = [...box.querySelectorAll('h3')];
   heads.forEach((h, i) => { h.id = `achSec${i}`; });
   $('achJump').innerHTML = '<option value="">Go to…</option>' + heads.map((h, i) => `<option value="achSec${i}">${escapeHtml(h.firstChild?.textContent?.trim() || h.textContent)}</option>`).join('');
+  // ([1.5.2] the categories: a type, a place, levels, kit unlocks)
+  $('achCat').innerHTML = '<option value="">All categories</option><optgroup label="Type">' + CATEGORIES.filter(([k]) => k !== 'level' && k !== 'kit').map(([k, l]) => `<option value="cat:${k}">${escapeHtml(l)}</option>`).join('')
+    + '</optgroup><optgroup label="Place"><option value="place:general">General</option>' + placesSeen.map(([id, n]) => `<option value="place:${escapeHtml(id)}">${escapeHtml(n)}</option>`).join('')
+    + '</optgroup><optgroup label="Progress"><option value="cat:level">Levels</option><option value="cat:kit">Kit unlocks</option></optgroup>';
+  $('achCat').value = achCat;
+  if ($('achCat').value !== achCat) achCat = '';
   filterAchievements();
 }
 // [1.1.0] (owner: menu clarity) All / To do / Earned; a jump to a section
-let achShow = 'all';
+let achShow = 'all', achCat = '';
 function filterAchievements() {
   const box = $('achList');
-  for (const a of box.querySelectorAll('.ach')) a.hidden = achShow === 'done' ? !a.classList.contains('on') : achShow === 'todo' ? a.classList.contains('on') : false;
+  const [kind, val] = achCat ? achCat.split(':') : [null, null];
+  const fits = (a) => !kind || (kind === 'cat' ? a.dataset.cat === val : a.classList.contains('ach-r') ? a.dataset.place === val : a.closest('.ach-sec')?.dataset.place === val);
+  for (const a of box.querySelectorAll('.ach')) a.hidden = !fits(a) || (achShow === 'done' ? !a.classList.contains('on') : achShow === 'todo' ? a.classList.contains('on') : false);
+  // ([1.5.2] a section with nothing left showing hides, its heading and its segment table too)
+  for (const sec of box.querySelectorAll('.ach-sec')) {
+    const placeOut = kind === 'place' && sec.dataset.place !== 'recent' && sec.dataset.place !== val;
+    sec.hidden = placeOut || ![...sec.querySelectorAll('.ach')].some((a) => !a.hidden);
+    for (const t of sec.querySelectorAll('.ach-segs')) t.hidden = kind === 'cat' && !['climb', 'sprint'].includes(val);
+  }
   for (const g of box.querySelectorAll('.ach-grid')) {
     const any = [...g.querySelectorAll('.ach')].some((a) => !a.hidden);
     g.hidden = !any;
@@ -525,6 +558,7 @@ $('achShow').addEventListener('click', (e) => {
   for (const x of $('achShow').querySelectorAll('button')) { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', String(x === b)); }
   filterAchievements();
 });
+$('achCat').addEventListener('change', (e) => { achCat = e.target.value; filterAchievements(); });   // [1.5.2]
 $('achJump').addEventListener('change', (e) => { if (e.target.value) $(e.target.value)?.scrollIntoView({ block: 'start', behavior: 'smooth' }); e.target.value = ''; });
 async function openAchievements() {
   $('achList').innerHTML = '<p class="muted">Loading…</p>';

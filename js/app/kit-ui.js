@@ -42,8 +42,19 @@ let unlocked = new Set(KIT_ITEMS.filter((i) => i.unlock.some((r) => r.type === '
 let choice = cleanChoice(storedChoice(), unlocked);
 
 /** Work out what's earned and dress the rider in the (cleaned) choice. Called at start, on a rider change, after a ride. */
+const SEEN = (u) => `bikefree.kitSeen.${u}`;
+/** [1.5.2] When each earnable item was first seen unlocked ({ id: time }; 0: before this was kept) — the recent feed's kit unlocks. */
+export function kitSeen(u = userId()) { try { return JSON.parse(localStorage.getItem(SEEN(u)) || 'null') || {}; } catch { return {}; } }
+function noteSeen(set, u = userId()) {
+  let seen = null;
+  try { seen = JSON.parse(localStorage.getItem(SEEN(u)) || 'null'); } catch { seen = null; }
+  const first = !seen; seen ||= {};
+  let changed = first;
+  for (const it of EARNABLE) if (set.has(it.id) && !(it.id in seen)) { seen[it.id] = first ? 0 : Date.now(); changed = true; }
+  if (changed) try { localStorage.setItem(SEEN(u), JSON.stringify(seen)); } catch { /* private mode */ }
+}
 export async function refreshKit() {
-  try { unlocked = unlockedKit(await facts()); } catch (err) { log('app', `Kit: ${err?.message || err}`, 'debug'); }
+  try { unlocked = unlockedKit(await facts()); noteSeen(unlocked); } catch (err) { log('app', `Kit: ${err?.message || err}`, 'debug'); }
   choice = cleanChoice(storedChoice(), unlocked);
   setPlayerKit(resolveKit(choice));
   renderProfileKit();
@@ -176,7 +187,10 @@ function pick(id) {
 /** The rider turning in 3D on the picker's canvas: its own small renderer, made on open, disposed on close. */
 async function openView(canvas) {
   const [THREE, { loadRider }] = await Promise.all([import('../../vendor/three.js'), import('../world/rider.js')]);
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  // ([1.5.2] no real WebGL (a test page, an old browser): no preview, and no renderer error)
+  const probe = canvas.getContext('webgl2', { antialias: true, alpha: true }) || canvas.getContext('webgl', { antialias: true, alpha: true });
+  if (!(probe?.getShaderPrecisionFormat?.(probe.VERTEX_SHADER, probe.HIGH_FLOAT)?.precision > 0)) return { setKit() {}, emote() {}, dispose() {} };
+  const renderer = new THREE.WebGLRenderer({ canvas, context: probe, antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
   renderer.setSize(canvas.clientWidth || 340, canvas.clientHeight || 340, false);
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 1, .1, 50);
@@ -219,7 +233,7 @@ export async function kitSnapshot(w = 320, h = 260) {
     const [THREE, { loadRider }] = await Promise.all([import('../../vendor/three.js'), import('../world/rider.js')]);
     const canvas = document.createElement('canvas'); canvas.width = w * 2; canvas.height = h * 2;
     const gl = canvas.getContext('webgl2', { preserveDrawingBuffer: true, alpha: true, antialias: true });
-    if (!gl?.getShaderPrecisionFormat?.(gl.VERTEX_SHADER, gl.HIGH_FLOAT)) return null;
+    if (!(gl?.getShaderPrecisionFormat?.(gl.VERTEX_SHADER, gl.HIGH_FLOAT)?.precision > 0)) return null;   // (no real WebGL: the swatch stays)
     const renderer = new THREE.WebGLRenderer({ canvas, context: gl, alpha: true, antialias: true, preserveDrawingBuffer: true });
     renderer.setSize(w * 2, h * 2, false);
     const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, w / h, .1, 50);
