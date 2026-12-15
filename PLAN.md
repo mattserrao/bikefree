@@ -3405,6 +3405,9 @@ The owner's picks from the brainstorm (claude/velodrome2-plan-2026-12-14.md):
   head from a few broad ellipsoids, smoothed before decimating (no cheek and jaw lumps); a small straight nose behind the
   lenses; the glasses close to the face; ears out under a higher helmet edge; the straps in front of and behind the ear
   to a buckle under it; hair painted at the back and sides with sideburns.
+- **Visor** (owner: "increase the size of the visor to connect to nearly the top of the helmet"): the sunglasses become a
+  visor — one curved shield from just above the nose's tip, over the eyes, sweeping up just outside the shell's front to
+  near its crown, with hinges at the temples.
 - **Accounts and sync** (owner: "sign up with email, create PW … sync data across multiple devices … No multiplayer
   yet"; "import a local profile into a Supabase sync'd profile"): email and password sign-up, sign-in and reset
   (`js/data/auth.js`); an account is one rider, linked on each device to an imported or new profile; `js/data/device-sync.js`

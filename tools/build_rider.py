@@ -848,13 +848,44 @@ for s in (-1, 1):
     P.add(xform(tube([V(s * 0.093, 0.445, 1.472), V(s * 0.091, 0.43, 1.45), J0], 0.0018, 0.0042, 6, 5, lateral=V(0, 1, 0)), HEAD_M), Swatch('strap'))
     P.add(xform(tube([V(s * 0.097, 0.352, 1.462), V(s * 0.094, 0.375, 1.445), J0], 0.0018, 0.0042, 6, 5, lateral=V(0, 1, 0)), HEAD_M), Swatch('strap'))
     P.add(xform(tube([J0, V(s * 0.07, 0.43, 1.405), V(s * 0.03, 0.46, 1.392)], 0.0018, 0.0042, 6, 6, lateral=V(0, 1, 0)), HEAD_M), Swatch('strap'))
-# sunglasses: a wraparound lens over the eyes, a thin frame along its top, the arms back over the ears
-EYE_Z = 1.474
-lens_pts = [(-0.088, 0.438), (-0.073, 0.468), (-0.042, 0.493), (0, 0.508), (0.042, 0.493), (0.073, 0.468), (0.088, 0.438)]   # (close to the face, just clear of the nose's bridge)   # (close over the eyes, just clear of the nose)
-P.add(xform(tube([V(x, y, EYE_Z) for x, y in lens_pts], 0.0135, 0.0016, 10, 16, lateral=V(0, 0.12, 1).normalized()), HEAD_M), Swatch('lens'))
-P.add(xform(tube([V(x, y - 0.001, EYE_Z + 0.0135) for x, y in lens_pts], 0.0016, 0.0022, 6, 16, lateral=V(0, 0, 1)), HEAD_M), BLACK)
+# the visor ([1.5.1] owner: "increase the size of the visor to connect to nearly the top of the helmet"): one curved shield
+# from just above the nose's tip, over the eyes, sweeping up over the shell's front to near its crown — just outside the
+# shell all the way up, so it reads as one piece with the helmet; small hinges at the temples
+HELM_R, HELM_TILT = V(0.112, 0.142, 0.104), math.radians(10)
+def shell_front(x, z, off=0.0165):   # (outside the shell's 12 mm, which solidify adds outward)
+    """The helmet shell's front surface (y) at (x, z), plus `off` (the shell as built: an ellipsoid tilted 10° about X)."""
+    lo, hi = HELM_C.y, HELM_C.y + 0.25   # (from inside, at the shell's centre line, forward to outside)
+    def inside(y):
+        d = V(x, y, z) - HELM_C
+        q = Matrix.Rotation(-HELM_TILT, 3, 'X') @ d     # (back into the shell's own frame)
+        return (q.x / HELM_R.x) ** 2 + (q.y / HELM_R.y) ** 2 + (q.z / HELM_R.z) ** 2 <= 1
+    if not inside(lo): return None
+    for _ in range(30):
+        m = (lo + hi) / 2
+        if inside(m): lo = m
+        else: hi = m
+    return lo + off
+VZ = [1.462, 1.474, 1.488, 1.502, 1.516, 1.53, 1.545, 1.56, 1.574, 1.588]   # its rows, bottom to top
+VX = 13                                                                      # its columns
+bm = new_bm(); rows = []
+for k, z in enumerate(VZ):
+    t = k / (len(VZ) - 1)
+    half = 0.1 - 0.03 * t ** 1.5                                  # (narrower towards the crown)
+    row = []
+    for c in range(VX):
+        x = (c / (VX - 1) * 2 - 1) * half
+        y = 0.511 + 0.006 * t - 0.075 * (x / 0.1) ** 2            # (wrapping back at the temples)
+        sf = shell_front(x, z)
+        if sf is not None: y = max(y, sf)                         # (never inside the shell: over it, one smooth sweep from the eyes up)
+        row.append(bm.verts.new((x, y, z)))
+    rows.append(row)
+for k in range(len(rows) - 1):
+    for c in range(VX - 1):
+        bm.faces.new((rows[k][c], rows[k][c + 1], rows[k + 1][c + 1], rows[k + 1][c]))
+bmesh.ops.solidify(bm, geom=list(bm.faces), thickness=0.0022)
+P.add(xform(bm, HEAD_M), Swatch('lens'))
 for s in (-1, 1):
-    P.add(xform(tube([V(s * 0.09, 0.44, EYE_Z + 0.012), V(s * 0.095, 0.40, EYE_Z + 0.01), V(s * 0.092, 0.36, EYE_Z - 0.004)], 0.0024, 0.0024, 6, 6, lateral=V(0, 0, 1)), HEAD_M), BLACK)
+    P.add(xform(cyl(V(s * 0.1, 0.44, 1.488), V(s * 0.111, 0.44, 1.488), 0.009, 10), HEAD_M), BLACK)
 
 # legs (one blob each, skinned to pelvis/thigh/shin/foot)
 for side, s in SIDES.items():
