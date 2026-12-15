@@ -8,6 +8,7 @@
 // The view is #setup's data-view (css/style.css shows and hides the parts); the header's logo goes home and a breadcrumb
 // says where you are. The trainer chip is on the home screen only (owner), and anywhere while the demo's on.
 // (Part of the app: js/app.js imports every module in js/app/.)
+import { account, openAccount } from './account-ui.js';   // [1.5.2]
 import { dataStore } from '../data/index.js';
 import * as store from '../store.js';   // [1.0.1] your last route (the Routes card's live line)
 import { levelFor, xpForLevel } from '../xp.js';
@@ -61,7 +62,11 @@ $('hub').addEventListener('click', (e) => {
 });
 // (the cards open the dialogs the header's buttons open)
 const press = (id) => () => $(id)?.click();
-$('hpEdit').addEventListener('click', press('profileBtn'));
+// [1.5.2] (owner: "the “create your profile” button in the setup profile box to be “sign-in”. This then opens the sign-in/
+//  create account options") signed out with no profile yet: Sign in (the account dialog, which also offers a profile on
+//  this device only); otherwise Edit profile
+$('hpEdit').addEventListener('click', () => { if ($('hpEdit').dataset.act === 'signin') openAccount(); else $('profileBtn').click(); });
+document.addEventListener('bf:account', () => renderHome());
 // [1.5.1] (owner: "clicking next unlock should open player customization"; "Clicking achievements should open achievements.
 //  Shouldn't need to use a small “all” button"; "Clicking rider kit should open rider kit") — the whole card opens it
 const cardOpens = (id, fn) => {
@@ -93,7 +98,9 @@ export async function renderHome() {
   $('hpName').textContent = p.name?.trim() || 'Set up profile';
   // ([1.1.0] one profile prompt: this card — the header's chip just the avatar until there's a name; no banner)
   const named = !!p.name?.trim();
-  $('hpEdit').textContent = named ? 'Edit profile' : 'Create your profile';
+  const signIn = !named && account().configured && !account().signedIn;
+  $('hpEdit').dataset.act = signIn ? 'signin' : 'edit';
+  $('hpEdit').textContent = named ? 'Edit profile' : signIn ? 'Sign in' : 'Create your profile';
   $('hpEdit').classList.toggle('primary', !named);
   $('profileBtn').classList.toggle('no-name', !named);
   const kg = Number(p.weightKg) || settings.riderKg;

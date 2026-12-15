@@ -47,6 +47,17 @@ test('the leaderboards from Supabase: all time, this month, and the achievement 
   $('leaderboard').close(); $('achievements').close();
 });
 
+test('[1.5.2] signed out with no profile yet, the profile card\'s button is Sign in: it opens the sign-in and create-account options', async () => {
+  await page.until(() => $('hpEdit').textContent === 'Sign in', 4000, 'the button says Sign in');
+  $('hpEdit').click();
+  await page.until(() => $('acctDlg').open && $('acctDlgBody').querySelector('#acctEmail'), 4000, 'the account dialog');
+  assert.ok($('acctIn') && $('acctUp') && $('acctForgot'), 'sign in, create account, forgot password');
+  assert.equal($('acctBody').innerHTML, '', 'one box at a time');
+  $('acctDlgLocal').click();
+  await page.until(() => !$('acctDlg').open && $('profileDlg')?.open !== false, 4000, 'on this device only: the profile editor');
+  for (const d of page.document.querySelectorAll('dialog[open]')) d.close();
+});
+
 test('[1.5.1] the account box: create an account with an email and a password, then import this device\'s profile to sync it', async () => {
   $('settingsBtn').click();
   assert.match($('acctBody').textContent, /keeps your rides, progress and kit in sync/);

@@ -1614,3 +1614,16 @@ canvas.pm-trace { width: 100%; aspect-ratio: 1.22; display: block; border-radius
 .hub-tap:hover { border-color: var(--accent-line); box-shadow: 0 4px 14px rgba(0,0,0,.06); }
 .hub-tap:active { transform: scale(.99); }
 .hub-tap:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* [1.5.2] the account dialog (the home's Sign in) */
+.acct-dlg { width: min(440px, calc(100vw - 32px)); }
+.acct-dlg form { display: grid; gap: 12px; }
+.acct-dlg .dialog-actions { display: flex; justify-content: flex-end; }
+.acct-dlg .acct-form { display: grid; gap: 10px; }
+.acct-dlg .acct-form label { display: grid; gap: 4px; font-size: 13px; }
+.acct-dlg .acct-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.acct-dlg .acct-profiles { display: grid; gap: 8px; }
+#hpAcct { cursor: pointer; }
+.acct-dlg input[type="email"], .acct-dlg input[type="password"] { font: inherit; font-size: 16px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); width: 100%; box-sizing: border-box; }
+.acct-dlg input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; border-color: transparent; }
+.acct-dlg #acctIn { background: var(--accent); color: #fff; border-color: transparent; font-weight: 700; }
+.acct-dlg .acct-row button { padding: 10px 16px; border-radius: 10px; }

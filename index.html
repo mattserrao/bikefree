@@ -631,6 +631,17 @@
 
   <!-- [rider kit, 13 Dec] The kit picker (js/app/kit-ui.js): the rider turning in 3D, the slots, the items (locked ones greyed
        with how to earn them) -->
+  <!-- [1.5.2] (owner: the setup profile box's button "Sign in", which "opens the sign-in/create account options") the
+       online account on its own: sign in, create an account, then which profile it is (js/app/account-ui.js openAccount) -->
+  <dialog id="acctDlg" class="acct-dlg">
+    <form method="dialog">
+      <h2 id="acctDlgTitle">Sign in</h2>
+      <div id="acctDlgBody" class="account"></div>
+      <p class="muted small">Or <button type="button" class="link" id="acctDlgLocal">set up a profile on this device only</button>.</p>
+      <div class="dialog-actions"><button value="cancel" class="ghost">Close</button></div>
+    </form>
+  </dialog>
+
   <dialog id="kitDlg" class="kit-dlg">
     <form method="dialog">
       <h2>Rider kit</h2>

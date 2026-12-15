@@ -58,7 +58,7 @@ export async function syncNow({ reloadIfChanged = false, quiet = true } = {}) {
 
 if (config) {
   A.auth = createAuth({ url: config.url, anonKey: config.anonKey });
-  A.auth.onChange(() => { useStore(); renderAccount(); });
+  A.auth.onChange(() => { useStore(); renderAccount(); document.dispatchEvent(new Event('bf:account')); });
   useStore();
   // the page opened from an email's link (a confirmed sign-up, a password reset): its session
   A.auth.handleRedirect().catch((err) => err?.message || 'Sign-in failed').then((r) => {
@@ -78,9 +78,19 @@ if (config) {
 // ---------- Settings › Online account ----------
 const ago = (t) => { if (!t) return 'not yet'; const s = Math.round((Date.now() - t) / 1000); return s < 60 ? 'just now' : s < 3600 ? `${Math.round(s / 60)} min ago` : `${Math.round(s / 3600)} h ago`; };
 const nameOf = (p, i) => escapeHtml(p?.name?.trim() || `Rider ${i + 1}`);
+/** [1.5.2] The account dialog (the home's Sign in): the same box, on its own. */
+export function openAccount() {
+  if (!$('acctDlg')) return;
+  if ($('acctBody')) $('acctBody').innerHTML = '';   // (one box at a time: the same ids)
+  $('acctDlg').showModal();
+  renderAccount();
+  setTimeout(() => $('acctDlgBody').querySelector('input')?.focus(), 0);   // (the email box first, not the link)
+}
 function renderAccount() {
-  const box = $('acctBody');
+  const inDlg = !!$('acctDlg')?.open;
+  const box = inDlg ? $('acctDlgBody') : $('acctBody');
   if (!box) return;
+  if ($('acctDlgTitle')) $('acctDlgTitle').textContent = A.auth?.signedIn ? 'Your account' : 'Sign in';
   const pill = $('hpAcct');
   if (!A.config) {
     box.innerHTML = '<p class="muted small">Syncing across devices needs an online account, which isn\'t set up on this copy of bikefree.</p>';
@@ -160,6 +170,9 @@ dlg?.addEventListener('close', () => {
   if ((url || anonKey) && !saved) log('app', 'Online account: that project URL or key doesn\'t look right (an https://…supabase.co URL and the anon key)', 'error');
   else if (JSON.stringify(saved) !== before) log('app', 'Online account settings saved: reload the page to use them', 'ok');
 });
+$('acctDlg')?.addEventListener('close', () => { $('acctDlgBody').innerHTML = ''; document.dispatchEvent(new Event('bf:account')); });
+$('acctDlgLocal')?.addEventListener('click', () => { $('acctDlg').close(); $('profileBtn')?.click(); });
+$('hpAcct')?.addEventListener('click', () => { if (A.config) openAccount(); });
 renderAccount();
 
 export { renderAccount };

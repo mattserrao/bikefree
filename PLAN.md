@@ -3416,3 +3416,11 @@ The owner's picks from the brainstorm (claude/velodrome2-plan-2026-12-14.md):
   (`supabase/sync.sql`, `docs/supabase.md`). Inert until a Supabase project is configured.
 - Tests: `test/device-sync.test.mjs` (two devices against a fake Supabase), `test/dom-home-cards.test.mjs`, the account
   box in `test/dom-leaderboard.test.mjs`.
+
+## v1.5.2 — Sign in from the profile card (branch `signin-test`, 15 Dec)
+- Owner: "the “create your profile” button in the setup profile box to be “sign-in”. This then opens the sign-in/create
+  account options." Signed out with no profile yet, the card's button reads **Sign in** and opens an account dialog
+  (`openAccount` in js/app/account-ui.js): email, password, Sign in, Create account, Forgot password — and "set up a
+  profile on this device only" (the profile editor). Signed in, the same dialog picks the profile to sync. The card's
+  "Saved on this device" line opens it too. Named, the button stays Edit profile.
+- Test: `test/dom-leaderboard.test.mjs` (the button and the dialog).
