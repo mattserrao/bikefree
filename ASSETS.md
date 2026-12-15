@@ -531,8 +531,8 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | models/logos/smurfit-westrock.png | 80 | js/kit/catalog.js |
 | models/longvalley/desert-relief.png | 543 | longvalley |
 | models/nyc/skyline.webp | 617 | js/world/graph-world.js, js/world/toolbox/city/bridges.js, js/world/toolbox/city/city.js, js/world/toolbox/landscape/far-terrain.js, js/world/toolbox/landscape/redrock.js, longvalley |
-| models/pacer-atlas.png | 452 | — |
-| models/rider-atlas.png | 508 | — |
+| models/pacer-atlas.png | 449 | — |
+| models/rider-atlas.png | 506 | — |
 
 ## Toolbox modules (procedural kits)
 

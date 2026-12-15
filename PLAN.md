@@ -3401,6 +3401,10 @@ The owner's picks from the brainstorm (claude/velodrome2-plan-2026-12-14.md):
   bigger head on a shorter neck, held up; a road helmet close over the skull with vents, in place of the aero shell and
   visor; wraparound sunglasses with the face showing; broader shoulders; fuller arms, thighs and calves. Same triangle
   budget (under 70k).
+- **Face** (owner: "continue working on the rider face"; "Clean stylized"; glasses fit, ears and hair): one smooth
+  head from a few broad ellipsoids, smoothed before decimating (no cheek and jaw lumps); a small straight nose behind the
+  lenses; the glasses close to the face; ears out under a higher helmet edge; the straps in front of and behind the ear
+  to a buckle under it; hair painted at the back and sides with sideburns.
 - **Accounts and sync** (owner: "sign up with email, create PW … sync data across multiple devices … No multiplayer
   yet"; "import a local profile into a Supabase sync'd profile"): email and password sign-up, sign-in and reset
   (`js/data/auth.js`); an account is one rider, linked on each device to an imported or new profile; `js/data/device-sync.js`

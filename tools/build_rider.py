@@ -415,7 +415,7 @@ def tube(pts, rx, rz=None, segs=14, samples=10, lateral=Vector((1, 0, 0)), uv=Fa
     return bm
 
 
-def meta(elems, res, ratio=1.0, thresh=0.6, scale=1.42):
+def meta(elems, res, ratio=1.0, thresh=0.6, scale=1.42, smooth=0):
     """Metaball blob -> bmesh (decimated). elems: ('ball', centre, r) | ('cap', (a, b), r)."""
     mb = bpy.data.metaballs.new('bf_mb')
     mb.resolution = res; mb.render_resolution = res; mb.threshold = thresh
@@ -435,6 +435,12 @@ def meta(elems, res, ratio=1.0, thresh=0.6, scale=1.42):
     dg = bpy.context.evaluated_depsgraph_get(); dg.update()
     me = bpy.data.meshes.new_from_object(tmp.evaluated_get(dg))
     bpy.data.objects.remove(tmp, do_unlink=True); bpy.data.metaballs.remove(mb)
+    if smooth:   # ([1.5.1] the face: the blobs' seams smoothed away before decimating)
+        o = bpy.data.objects.new('bfSm', me); COL.objects.link(o)
+        mod = o.modifiers.new('sm', 'SMOOTH'); mod.factor = 0.6; mod.iterations = smooth
+        dg.update()
+        me2 = bpy.data.meshes.new_from_object(o.evaluated_get(dg))
+        bpy.data.objects.remove(o, do_unlink=True); bpy.data.meshes.remove(me); me = me2
     if ratio < 1:
         o = bpy.data.objects.new('bfDec', me); COL.objects.link(o)
         mod = o.modifiers.new('dec', 'DECIMATE'); mod.ratio = ratio
@@ -786,17 +792,19 @@ HEAD_P = Sph('head', HEADC)
 P = Piece('head', bone='head', ao='body')
 # [rider body, 13 Dec] (owner: "body and face shape") a fuller skull, a brow, cheekbones, a squarer jaw and chin, a mouth
 # area, a proper nose with nostrils and ears; finer metaball resolution and less decimation so the features hold
-HEAD_E = [('ball', (0, 0.398, 1.507), 0.092), ('ball', (0, 0.362, 1.494), 0.084),                     # cranium, back of skull
-          ('cap', ((-0.034, 0.462, 1.497), (0.034, 0.462, 1.497)), 0.026),                              # brow ridge
-          ('ball', (0.047, 0.452, 1.464), 0.036), ('ball', (-0.047, 0.452, 1.464), 0.036),              # cheekbones
-          ('cap', ((-0.042, 0.428, 1.418), (0.042, 0.428, 1.418)), 0.04),                               # jaw
-          ('cap', ((-0.016, 0.468, 1.402), (0.016, 0.468, 1.402)), 0.026),                              # chin
-          ('ball', (0, 0.472, 1.438), 0.032),                                                            # mouth, upper lip
-          ('cap', ((0, 0.493, 1.487), (0, 0.513, 1.462)), 0.013), ('ball', (0, 0.505, 1.458), 0.014),   # nose bridge, tip
-          ('ball', (0.011, 0.502, 1.455), 0.009), ('ball', (-0.011, 0.502, 1.455), 0.009),              # nostrils
-          ('cap', ((0.088, 0.398, 1.492), (0.087, 0.406, 1.462)), 0.017), ('cap', ((-0.088, 0.398, 1.492), (-0.087, 0.406, 1.462)), 0.017)]   # ears
-HEAD_E = [(kind, tuple(hm(c)) if kind == 'ball' else (tuple(hm(c[0])), tuple(hm(c[1]))), r * HEAD_K) for kind, c, r in HEAD_E]   # ([1.5.1] the head's new place and size)
-P.add(meta(HEAD_E, 0.0048, ratio=0.28), HEAD_P)   # ([1.5.1] the bigger head: decimated a little more, the same budget)
+# [1.5.1] (owner: the face "clean stylized"; the old one read lumpy — a ball for each cheek and the jaw, a bulbous nose
+# through the glasses) a few broad ellipsoids that melt into one smooth head: the skull, the face's mass from the cheekbones
+# to a rounded jaw and chin, a small straight nose that clears the lenses, ears out from under the helmet; smoothed before
+# decimating
+HEAD_E = [('ell', ((0, 0.392, 1.503), (0.9, 1.08, 1.0)), 0.088),                                      # cranium
+          ('ell', ((0, 0.432, 1.452), (0.78, 0.62, 0.78)), 0.07),                                       # the face: cheeks, jaw
+          ('ell', ((0, 0.462, 1.414), (0.62, 0.5, 0.5)), 0.04),                                         # chin
+          ('ell', ((0, 0.468, 1.49), (0.78, 0.36, 0.3)), 0.036),                                        # brow
+          ('cap', ((0, 0.487, 1.478), (0, 0.503, 1.456)), 0.0085),                                      # nose: a straight bridge
+          ('ell', ((0, 0.501, 1.454), (1.15, 0.8, 0.8)), 0.0105),                                       # its tip
+          ('ell', ((0.088, 0.398, 1.466), (0.35, 0.75, 1.0)), 0.026), ('ell', ((-0.088, 0.398, 1.466), (0.35, 0.75, 1.0)), 0.026)]   # ears (lower: under the helmet's edge)
+HEAD_E = [(kind, tuple(hm(c)) if kind == 'ball' else (tuple(hm(c[0])), tuple(c[1])) if kind == 'ell' else (tuple(hm(c[0])), tuple(hm(c[1]))), r * HEAD_K) for kind, c, r in HEAD_E]   # ([1.5.1] the head's new place and size)
+P.add(meta(HEAD_E, 0.0048, ratio=0.3, smooth=6), HEAD_P)   # ([1.5.1] the bigger head: decimated a little more, the same budget)
 
 # helmet: shell with vents (solidified), straps, rear retention dial
 # [1.5.1] (owner: the rider "alien-like"; picked "a closer-fitting helmet, sunglasses, a face") a road helmet in place of the
@@ -805,7 +813,7 @@ P.add(meta(HEAD_E, 0.0048, ratio=0.28), HEAD_P)   # ([1.5.1] the bigger head: de
 P = Piece('helmet', bone='head', ao='body')
 HELM_C = V(0, 0.398, 1.512)
 bm = new_bm(); bmesh.ops.create_uvsphere(bm, u_segments=36, v_segments=18, radius=1.0)
-bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z < (-0.06 if v.co.y > 0.62 else -0.34 if v.co.y > -0.3 else -0.5)], context='VERTS')
+bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z < (-0.06 if v.co.y > 0.62 else -0.16 if v.co.y > -0.45 else -0.48)], context='VERTS')   # ([1.5.1] the edge over the ears: they show)
 for v in bm.verts:
     back = max(0, -v.co.y)
     v.co.x *= 0.112; v.co.y *= 0.142; v.co.z *= 0.104
@@ -834,13 +842,17 @@ P.add(xform(bm, HEAD_M), Sph('helmet', hm(HELM_C), math.radians(118)))
 P.add(xform(helm_in, HEAD_M), Swatch('helmetInner'))
 P.add(xform(box(V(0, 0.27, 1.455), (0.05, 0.02, 0.018), bevel=0.006), HEAD_M), Swatch('strap'))   # the retention dial
 for s in (-1, 1):
-    P.add(xform(tube([V(s * 0.098, 0.37, 1.455), V(s * 0.09, 0.43, 1.40), V(s * 0.04, 0.475, 1.385)], 0.0025, 0.007, 6, 6, lateral=V(0, 1, 0)), HEAD_M), Swatch('strap'))
-    P.add(xform(tube([V(s * 0.098, 0.455, 1.47), V(s * 0.09, 0.44, 1.42)], 0.0025, 0.006, 6, 4, lateral=V(0, 1, 0)), HEAD_M), Swatch('strap'))
+    # ([1.5.1] the straps: in front of and behind the ear to a buckle under it, then under the jaw to the chin — they had
+    #  crossed the cheeks like a frame round the face)
+    J0 = V(s * 0.088, 0.405, 1.428)
+    P.add(xform(tube([V(s * 0.093, 0.445, 1.472), V(s * 0.091, 0.43, 1.45), J0], 0.0018, 0.0042, 6, 5, lateral=V(0, 1, 0)), HEAD_M), Swatch('strap'))
+    P.add(xform(tube([V(s * 0.097, 0.352, 1.462), V(s * 0.094, 0.375, 1.445), J0], 0.0018, 0.0042, 6, 5, lateral=V(0, 1, 0)), HEAD_M), Swatch('strap'))
+    P.add(xform(tube([J0, V(s * 0.07, 0.43, 1.405), V(s * 0.03, 0.46, 1.392)], 0.0018, 0.0042, 6, 6, lateral=V(0, 1, 0)), HEAD_M), Swatch('strap'))
 # sunglasses: a wraparound lens over the eyes, a thin frame along its top, the arms back over the ears
 EYE_Z = 1.474
-lens_pts = [(-0.088, 0.442), (-0.072, 0.476), (-0.04, 0.497), (0, 0.509), (0.04, 0.497), (0.072, 0.476), (0.088, 0.442)]   # (close over the eyes, just clear of the nose)
-P.add(xform(tube([V(x, y, EYE_Z) for x, y in lens_pts], 0.0155, 0.0018, 10, 16, lateral=V(0, 0.12, 1).normalized()), HEAD_M), Swatch('lens'))
-P.add(xform(tube([V(x, y - 0.001, EYE_Z + 0.0155) for x, y in lens_pts], 0.0022, 0.0028, 6, 16, lateral=V(0, 0, 1)), HEAD_M), BLACK)
+lens_pts = [(-0.088, 0.438), (-0.073, 0.468), (-0.042, 0.493), (0, 0.508), (0.042, 0.493), (0.073, 0.468), (0.088, 0.438)]   # (close to the face, just clear of the nose's bridge)   # (close over the eyes, just clear of the nose)
+P.add(xform(tube([V(x, y, EYE_Z) for x, y in lens_pts], 0.0135, 0.0016, 10, 16, lateral=V(0, 0.12, 1).normalized()), HEAD_M), Swatch('lens'))
+P.add(xform(tube([V(x, y - 0.001, EYE_Z + 0.0135) for x, y in lens_pts], 0.0016, 0.0022, 6, 16, lateral=V(0, 0, 1)), HEAD_M), BLACK)
 for s in (-1, 1):
     P.add(xform(tube([V(s * 0.09, 0.44, EYE_Z + 0.012), V(s * 0.095, 0.40, EYE_Z + 0.01), V(s * 0.092, 0.36, EYE_Z - 0.004)], 0.0024, 0.0024, 6, 6, lateral=V(0, 0, 1)), HEAD_M), BLACK)
 
@@ -996,7 +1008,9 @@ def paint_shin(U, Vv, k):
 def paint_head(U, Vv, k):
     u = U % 1
     c = fill(U.shape, SWATCH['skin'])
-    hair = band(np.abs(u - 0.5), -1, 0.27, 0.03) * band(Vv, 0.3, 0.62, 0.03)
+    # ([1.5.1] the hair under the helmet: the back and the sides down to the ears' tops, short sideburns in front of them)
+    hair = np.maximum(band(np.abs(u - 0.5), -1, 0.33, 0.025) * band(Vv, 0.25, 0.64, 0.02),
+                      band(np.abs(np.abs(u - 0.5) - 0.36), -1, 0.03, 0.01) * band(Vv, 0.3, 0.55, 0.02))
     return mix(c, hexrgb('#3b2a20'), hair) * noise(U.shape, 0.04, 5)[..., None]
 
 
