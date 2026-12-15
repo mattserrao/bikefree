@@ -90,6 +90,21 @@ export async function countriesRidden() {
 }
 
 /** The Achievements panel's General section (cards like a map's). */
+/** [1.5.2] The easiest General achievement not yet earned (the furthest along; then the fewest XP): the home's placeholder. */
+export async function nextGoal() {
+  const doc = await loadDoc();
+  if (!doc) return null;
+  const u = profiles.active?.id || 'local';
+  const [f, state] = await Promise.all([facts(), dataStore().getAchievements(u).catch(() => [])]);
+  const on = new Set(state.filter((s) => s.unlockedAt).map((s) => s.achievementId));
+  const left = generalStatus(doc, f).filter((x) => !x.done && !on.has(x.a.id) && x.need > 0)
+    .sort((x, y) => (y.have / y.need - x.have / x.need) || (x.a.xp - y.a.xp) || (x.need - y.need));
+  const x = left[0]; if (!x) return null;
+  const n = (v) => Math.floor(v).toLocaleString();
+  const unit = x.a.criteria.metric === 'km' ? ' km' : x.a.criteria.metric === 'climbM' ? ' m' : '';
+  return { name: x.a.name, description: x.a.description, icon: x.a.icon || 'medal', pct: Math.min(1, x.have / x.need), progress: `${n(x.have)} / ${n(x.need)}${unit}` };
+}
+
 export async function generalCards() {
   const doc = await loadDoc();
   if (!doc) return null;

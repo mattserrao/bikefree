@@ -30,3 +30,15 @@ test('the Next unlock card opens the kit at the slot of its item', async () => {
   $('kitDlg').close();
   assert.deepEqual(page.errors.map(String), []);
 });
+
+test('[1.5.2] no All or Change links; the kit card names your jersey and bike; a brand-new rider sees the next goal, greyed', async () => {
+  assert.equal($('hubAchAll'), null); assert.equal($('hubKitBtn'), null);
+  assert.match($('hubKitName').textContent, / · /, 'jersey · bike');
+  assert.match($('hubKitSum').textContent, /of \d+ items earned/);
+  await page.until(() => $('hubAchList').querySelector('.ach-card'), 6000, 'the achievement card');
+  const c = $('hubAchList').querySelector('.ach-card');
+  assert.ok(c.classList.contains('todo'), 'nothing earned yet: the next goal');
+  assert.match(c.textContent, /Next goal/);
+  assert.ok(c.querySelector('.ach-ic svg'));
+  assert.match($('hubAchCount').textContent, /^0 of \d+ earned/);
+});

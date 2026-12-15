@@ -75,7 +75,7 @@ test('Achievements: To do / Earned filter; locked kit says how to earn it', asyn
   assert.ok([...$('achList').querySelectorAll('.ach')].every((a) => a.hidden || a.classList.contains('on')));
   $('achShow').querySelector('[data-v="all"]').click();
   $('achievements').close();
-  $('hubKitBtn').click();
+  $('hubKitName').click();   // ([1.5.2] the card itself: no Change link)
   await page.until(() => $('kitGrid').querySelector('.kit-item.locked .lock'), 4000, 'the kit');
   assert.doesNotMatch($('kitGrid').querySelector('.kit-item.locked .lock').textContent, /^🔒 Locked$/);
   assert.deepEqual(page.errors.map(String), []);

@@ -3423,4 +3423,11 @@ The owner's picks from the brainstorm (claude/velodrome2-plan-2026-12-14.md):
   (`openAccount` in js/app/account-ui.js): email, password, Sign in, Create account, Forgot password — and "set up a
   profile on this device only" (the profile editor). Signed in, the same dialog picks the profile to sync. The card's
   "Saved on this device" line opens it too. Named, the button stays Edit profile.
-- Test: `test/dom-leaderboard.test.mjs` (the button and the dialog).
+- Home cards (owner: remove the "Change" and "All" links; "the rider kit box should show a preview of your current kitted
+  rider" — a 3D still, with the kit's names and the earned count; "achievements should show a recent achievement, or a
+  placeholder box for an unsigned in / brand new account" — when and where, the earned count; the placeholder the next
+  goal): the links are gone (each whole card opens its screen); the kit card shows your rider rendered once in your kit
+  and on your bike (`kitSnapshot` in js/app/kit-ui.js, kept per kit), "jersey · bike" and "n of 90 items earned"; the
+  Achievements card the latest earned as its badge card ("2 days ago · place"), or, none yet, the easiest General one
+  to earn next, greyed, with its progress (`nextGoal` in js/app/general-ui.js).
+- Tests: `test/dom-leaderboard.test.mjs` (the button and the dialog), `test/dom-home-cards.test.mjs` (the cards).

@@ -1627,3 +1627,20 @@ canvas.pm-trace { width: 100%; aspect-ratio: 1.22; display: block; border-radius
 .acct-dlg input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; border-color: transparent; }
 .acct-dlg #acctIn { background: var(--accent); color: #fff; border-color: transparent; font-weight: 700; }
 .acct-dlg .acct-row button { padding: 10px 16px; border-radius: 10px; }
+/* [1.5.2] the home's Rider kit (a 3D still of your rider) and Achievements (the latest, or the next goal) */
+.hub-kit { display: grid; grid-template-columns: 132px 1fr; gap: 12px; align-items: center; }
+.hub-kit-pic { width: 132px; height: 100px; border-radius: 12px; background: linear-gradient(180deg, var(--inset), var(--surface)); display: grid; place-items: center; overflow: hidden; }
+.hub-kit-pic img { width: 100%; height: 100%; object-fit: contain; }
+.hub-kit-pic.has-pic .kit-sw { display: none; }
+.hub-ach { margin: 8px 0 6px; }
+.ach-card { display: grid; grid-template-columns: 44px 1fr; gap: 12px; align-items: center; padding: 10px 12px; border-radius: 12px; background: var(--inset); }
+.ach-card .ach-ic { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: #fff; }
+.ach-card .ach-ic svg { width: 24px; height: 24px; }
+.ach-card > span:last-child { display: grid; gap: 2px; min-width: 0; }
+.ach-card b { font-size: 15px; }
+.ach-card > span:last-child > span { font-size: 13px; color: var(--muted); }
+.ach-card small { font-size: 12px; color: var(--muted); }
+.ach-card.todo { opacity: .78; }
+.ach-card.todo .ach-ic { background: var(--line); color: var(--muted); }
+.ach-card .ach-bar { display: block; height: 4px; border-radius: 2px; background: var(--line); margin-top: 4px; overflow: hidden; }
+.ach-card .ach-bar > i { display: block; height: 100%; background: var(--accent); }

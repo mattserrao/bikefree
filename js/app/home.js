@@ -17,7 +17,9 @@ import { $, profiles, settings, imperial, escapeHtml, toast, fmtDist, distUnit, 
 import { chooseWorkout } from './workouts-ui.js';   // [workouts on routes]
 import { setRoutePicked } from './route-loading.js';
 import { showPane } from './route-options.js';
-import { kitNow, swatchCss, isUnlocked, openKit } from './kit-ui.js';
+import { kitNow, swatchCss, isUnlocked, openKit, kitSnapshot } from './kit-ui.js';
+import { ACH_ICONS } from './ach-toast.js';   // [1.5.2]
+import { nextGoal } from './general-ui.js';
 import { loadAchievementsDoc, segmentMaps } from './segments-ui.js';
 
 const VIEWS = ['home', 'routes', 'races'];   // ([workouts on routes, 14 Dec] Workouts is an option on a route now)
@@ -114,8 +116,15 @@ export async function renderHome() {
   $('hpXpText').textContent = L.to != null ? `${fmtXp(L.xp - L.from)} of ${fmtXp(L.to - L.from)} XP to level ${L.level + 1}` : `${fmtXp(L.xp)} XP · top level`;
   // kit
   const k = kitNow();
-  if (k.jersey) { $('hubKitSw').style.background = swatchCss(k.jersey); $('hubKitName').textContent = k.jersey.name; }
+  if (k.jersey) { $('hubKitSw').style.background = swatchCss(k.jersey); $('hubKitName').textContent = [k.jersey.name, KIT_ITEMS.find((i) => i.id === k.choice.bike)?.name].filter(Boolean).join(' · '); }
   $('hubKitSum').textContent = `${k.earned} of ${k.total} items earned`;
+  kitSnapshot(320, 240).then((url) => {   // ([1.5.2] your rider in your kit: a 3D still, made once per kit)
+    if (me !== run || !url) return;
+    const box = $('hubKitPic'); let img = box.querySelector('img');
+    if (!img) { img = document.createElement('img'); img.alt = 'Your rider in your kit'; box.prepend(img); }
+    if (img.src !== url) img.src = url;
+    box.classList.add('has-pic');
+  });
   renderAchCard(me);
   renderLive(me);
   renderNext(me, L);
@@ -215,6 +224,16 @@ async function renderLive(me) {
   $('hmRacesLive').textContent = t ? `Under way · ${t.name}, stage ${t.stage + 1} of ${t.stages.length}` : 'New · the Grand Tour des Brumes, 8 stages';
 }
 
+/** "just now", "5 min ago", "3 h ago", "2 days ago", else the date. */
+function ago(t) {
+  if (!Number.isFinite(t)) return '';
+  const s = (Date.now() - t) / 1000;
+  if (s < 90) return 'just now';
+  if (s < 3600) return `${Math.round(s / 60)} min ago`;
+  if (s < 86400) return `${Math.round(s / 3600)} h ago`;
+  if (s < 86400 * 14) { const d = Math.round(s / 86400); return d === 1 ? 'yesterday' : `${d} days ago`; }
+  return new Date(t).toLocaleDateString([], { dateStyle: 'medium' });
+}
 /** Achievements: how many of every map's (and the general list's) are earned, and the latest three. */
 async function renderAchCard(me) {
   const u = profiles.active?.id || 'local';
@@ -225,13 +244,22 @@ async function renderAchCard(me) {
   if (me !== run) return;
   const names = new Map();
   let total = 0;
-  for (const d of docs) for (const a of d?.achievements || []) { names.set(a.id, { name: a.name, map: d.map === 'general' ? 'General' : mapName.get(d.map) || d.name || d.map }); total++; }
+  for (const d of docs) for (const a of d?.achievements || []) { names.set(a.id, { name: a.name, description: a.description, icon: a.icon, map: d.map === 'general' || !d.map ? null : mapName.get(d.map) || d.name || d.map }); total++; }
   const got = state.filter((s) => s.unlockedAt && names.has(s.achievementId)).sort((a, b) => new Date(b.unlockedAt) - new Date(a.unlockedAt));
   $('hubAchCount').textContent = total ? `${got.length} of ${total} earned` : '';
-  $('hubAchList').innerHTML = got.slice(0, 3).map((s) => {
-    const n = names.get(s.achievementId);
-    return `<li><b>${escapeHtml(n.name)}</b><small>${escapeHtml(String(n.map || ''))}</small></li>`;
-  }).join('') || '<li class="hub-mu">Ride a route to earn your first</li>';
+  // ([1.5.2] owner: "achievements should show a recent achievement, or a placeholder box for an unsigned in / brand new
+  //  account" — the latest earned as its badge card, when and where; none yet: the next goal, greyed, with its progress)
+  const card = (n, sub, extra = '', cls = '') => `<div class="ach-card${cls}"><span class="ach-ic">${ACH_ICONS[n.icon] || ACH_ICONS.medal}</span><span><b>${escapeHtml(n.name)}</b><span>${escapeHtml(n.description || '')}</span><small>${escapeHtml(sub)}</small>${extra}</span></div>`;
+  const last = got[0];
+  if (last) {
+    const n = names.get(last.achievementId), raw = last.unlockedAt, at = typeof raw === 'number' ? raw : Date.parse(raw);
+    $('hubAchList').innerHTML = card(n, [ago(at), n.map].filter(Boolean).join(' · '));
+  } else {
+    const g = await nextGoal().catch(() => null);
+    if (me !== run) return;
+    $('hubAchList').innerHTML = g ? card({ name: g.name, description: g.description, icon: g.icon }, `Next goal · ${g.progress}`, `<i class="ach-bar"><i style="width:${Math.round(g.pct * 100)}%"></i></i>`, ' todo')
+      : card({ name: 'Your first achievement', description: 'Ride a route to earn your first' }, 'Next goal', '', ' todo');
+  }
 }
 
 document.addEventListener('bf:home', () => { if (view === 'home') renderHome(); });
