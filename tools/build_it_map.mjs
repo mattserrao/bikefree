@@ -10,7 +10,7 @@ import { geoPath, geoConicEqualArea } from 'd3-geo';
 const require = createRequire(import.meta.url);
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 // the frame: the four routes' north large enough to tell apart, with the sea either side and Rome — the Alps to the Gulf of Salerno
-export const IT_PROJ = { p1: 42, p2: 46.5, lon0: 11.2, lat0: 44.1, k: 4300, tx: 320, ty: 240 };
+export const IT_PROJ = { p1: 42, p2: 46.5, lon0: 11.2, lat0: 44.65, k: 4300, tx: 320, ty: 240 };
 const W = 640, H = 480;
 const proj = geoConicEqualArea().parallels([IT_PROJ.p1, IT_PROJ.p2]).rotate([-IT_PROJ.lon0, 0]).center([0, IT_PROJ.lat0])
   .scale(IT_PROJ.k).translate([IT_PROJ.tx, IT_PROJ.ty]).clipExtent([[0, 0], [W, H]]);

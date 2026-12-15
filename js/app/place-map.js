@@ -322,7 +322,7 @@ export function renderPlaceMap(cards, cities, selectedRouteId = null) {
   const itSvg = () => `<svg class="pm-svg pm-eu-map" viewBox="0 0 ${IT_MAP.width} ${IT_MAP.height}" role="img" aria-label="Map of the places to ride in Italy">
   <path class="pm-land pm-fill" d="${IT_MAP.land}"/><path class="pm-focus" d="${IT_MAP.focus || ''}"/><path class="pm-states" d="${IT_MAP.borders}"/><path class="pm-coast" d="${IT_MAP.coast}"/></svg>`;
   const regions = [
-    { key: 'us', name: 'United States', W, H, pins: usPins, svg: () => usSvg },
+    { key: 'us', name: 'United States', short: 'US', W, H, pins: usPins, svg: () => usSvg },
     euPins.length && { key: 'eu', name: 'Europe', W: EW, H: EH, pins: euPins, svg: () => euSvg() },
     itPins.length && { key: 'it', name: 'Italy', W: IT_MAP.width, H: IT_MAP.height, pins: itPins, svg: itSvg },   // [italy]
     coPins.length && { key: 'co', name: 'Colombia', W: CW, H: CH, pins: coPins, svg: () => coSvg() },
@@ -337,7 +337,9 @@ export function renderPlaceMap(cards, cities, selectedRouteId = null) {
   const px = Math.max(240, (root.clientWidth || 700) - (phone ? 18 : 26));
   const SLIVER = phone ? 30 : 38, GAP = 6,   // ([1.0.2] owner: thinner when collapsed)
   closedN = regions.length - 1 + (home ? 1 : 0);
-  const openPx = px - closedN * (SLIVER + GAP), sliceH = Math.round(home ? openPx / HOME_AR : openPx * H / W);
+  // ([italy, 15 Dec] a phone: four closed strips left the open map a third of the width, so there it has the whole width and the
+  //  others are chips under it, as under Côte des Brumes: css/style.css)
+  const openPx = phone ? px : px - closedN * (SLIVER + GAP), sliceH = Math.round(home ? openPx / HOME_AR : openPx * H / W);
   const boxW = Math.min(openPx, sliceH * open.W / open.H);   // (a tall map — Colombia — kept to the slice's height)
   // (the buttons over the map's top corners — "+ Add a GPX route" — count as taken for the labels)
   //  (on a phone the button sits above the map, in the stage's top padding: css/style.css)
@@ -345,7 +347,7 @@ export function renderPlaceMap(cards, cities, selectedRouteId = null) {
   // [menu tidy, 14 Dec] (owner: "remove ENDLESS so the slices extend further down … can be tucked away") the places with no
   // spot on a map (Endless, Your routes) are small links beside "+ Add a GPX route", not a strip of bubbles under the map
   const addW = 150 + bubbles.reduce((t, p) => t + 22 + 7 * p.name.length, 0);
-  const addBtn = (sc) => (phone ? [] : [[-40 / sc, -40 / sc, addW / sc, 22 / sc]]);
+  const addBtn = (sc) => (phone ? [[-40 / sc, -40 / sc, (addW - 110) / sc, 36 / sc]] : [[-40 / sc, -40 / sc, addW / sc, 22 / sc]]);
   const layout = () => {
     const sc = boxW / open.W;
     placeLabels(open.pins, sc, open.W, open.H, { blocks: addBtn(sc), em: phone ? .85 : 1 });
@@ -365,17 +367,17 @@ export function renderPlaceMap(cards, cities, selectedRouteId = null) {
     const dots = R.pins.map((p) => `<span class="pm-peek-dot" style="left:${(p.xy[0] / R.W * 100).toFixed(2)}%;top:${(p.xy[1] / R.H * 100).toFixed(2)}%"></span>`).join('');
     return `<button type="button" class="pm-slice" data-view="${R.key}" aria-label="${esc(R.name)}: open its map" title="${esc(R.name)}">
       <span class="pm-peek" style="aspect-ratio:${R.W}/${R.H};--cx:${(cx * 100).toFixed(1)}%">${R.svg()}${dots}</span>
-      <span class="pm-slice-tag">${esc(R.name)}</span><span class="pm-slice-n" title="${R.pins.length} place${R.pins.length === 1 ? '' : 's'}">${R.pins.length}</span></button>`;   // ([1.1.0] how many places: a cue it opens)
+      <span class="pm-slice-tag">${esc(phone ? R.short || R.name : R.name)}</span><span class="pm-slice-n" title="${R.pins.length} place${R.pins.length === 1 ? '' : 's'}">${R.pins.length}</span></button>`;   // ([1.1.0] how many places: a cue it opens)
   };
   // ([1.0.1] Côte des Brumes as a slice when another region is open: its painted map; a click goes back to it)
   const homeSlice = home ? `<button type="button" class="pm-slice pm-slice-home" data-menu="home" aria-label="${esc(home.name)}: open its map" title="${esc(home.name)}">
-      <span class="pm-peek pm-peek-home"><img src="${HOME_PIC}" alt="" loading="lazy" decoding="async"></span><span class="pm-slice-tag">${esc(home.name)}</span></button>` : '';
+      <span class="pm-peek pm-peek-home"><img src="${HOME_PIC}" alt="" loading="lazy" decoding="async"></span><span class="pm-slice-tag">${esc(phone ? 'Brumes' : home.name)}</span></button>` : '';
   const hs = document.getElementById('pmHomeSlices');
   if (hs) {
     hs.hidden = !atHome;
     if (atHome) hs.innerHTML = regions.map((R) => peek(R).replace('data-view=', 'data-go=')).join('');
   }
-  const map = `<div class="pm-slices" style="height:${sliceH}px">${homeSlice}${regions.map((R) => (R === open
+  const map = `<div class="pm-slices" style="${phone ? `--open-h:${sliceH}px` : `height:${sliceH}px`}">${homeSlice}${regions.map((R) => (R === open
     ? `<section class="pm-slice open" data-region="${R.key}"><div class="pm-box" style="width:${boxW.toFixed(0)}px">${R.svg()}${R.pins.map((p) => pinHtml(p, R.W, R.H)).join('')}</div>
         ${regions.length > 1 ? `<span class="pm-slice-name">${esc(R.name)}</span>` : ''}</section>`
     : peek(R))).join('')}</div>`;

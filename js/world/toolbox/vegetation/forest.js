@@ -170,7 +170,8 @@ export class ForestPlanner {
         // ([km18 feel] a planted stand by this stretch of road)
         const st = this.zoneData?.stands.length && near && this.route ? this.zoneData.stands.find((t) => { const sM = this.route.dist[near.i]; return sM >= t.fromM && sM <= t.toM && roadD < t.reachM; }) : null;
         if (st && v.lc !== 10 && ((extra * 13.7) % 1) < st.share) species = pickFrom(st.mix, (extra * 7.3) % 1);
-        const variants = PACK_META[this.pack].variants[species];
+        // ([italy] a species from the scene's second pack — chestnuts beside the Alps' — has its count there: without it the near trees were not drawn)
+        const variants = PACK_META[this.pack].variants[species] ?? Object.values(PACK_META).find((m) => m.variants?.[species])?.variants[species] ?? 1;
         const variant = tier ? 0 : Math.floor(size * variants) % variants;   // one variant beyond the near tier: fewer draw calls
         // trees shrink toward the treeline
         let k = (this.scale[0] + (this.scale[1] - this.scale[0]) * ((size * 7.31) % 1)) * (1 - v.alpine * .45);

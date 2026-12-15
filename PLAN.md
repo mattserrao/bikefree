@@ -3515,3 +3515,26 @@ Small
 - [x] Tour cards: no "Not started" text (the empty bars say it; kept for screen readers); "Climbing by stage" from two stages.
 - [x] On the ride, achievement cards under the HUD's top row (an upright phone: mid-screen).
 - [x] Tests: `test/dom-menu-polish.test.mjs`; updates to dom-features, dom-kit, dom-tours.
+
+## v1.7.0 — Italy slice (branch `italy-test`, 15 Dec)
+
+Owner: the four Italian routes, on a new Italy slice; unlocks and kit expanded for them; a new tour built from them; polish to
+the level of the Colombian maps. Answers: all four roughed in, then polished; race day at the key spots; a different mood per
+route; lines from map data; real place names in the menu, invented race names on the banners; gravel by look only (same speed);
+all four kit groups; San Remo → Siena → Ghisallo → Tre Cime, "Corsa delle Quattro Terre".
+
+- [x] Routes (`tools/italy_scenes.py` writes all four scenes): Cipressa e Poggio 26.8 km, Siena 21.9 km, Ghisallo 13.4 km,
+      Tre Cime 7.6 km. Spring on the Riviera, dusty March in the Crete, October on Lake Como, early June in the Dolomites.
+- [x] Blender kit `models/italia/kit.json` (26 models: `tools/blender/italia/italia.py`); Italian trees (`packs/italia.js`),
+      house styles, signs, road boards and paint.
+- [x] Toolbox, each behind a scene field: white gravel road (`sterrato`), stone and brick paving (`paving`), old-town lanes that
+      keep their houses (`places.trimM`), courtyard buildings (`osm.buildingRelations`), a sea by real mountains (`sea`),
+      `palette.alpineScree` / `turfNeutral`, `roadStub.path`, placed models `pinned`.
+- [x] Italy slice on the map; region filter; Italian flag; a phone's open region the full width, the others chips under it.
+- [x] Tour: Corsa delle Quattro Terre. Kit: 17 unlocks (6 jerseys, shorts, 2 frames, helmet, glasses, socks, tyres, 2 tapes,
+      gloves, emote Bacio). 12 segments, 37 achievements, "Giro d'orizzonte" for riding all four.
+- [x] Fixed on the way: near trees of a scene's second plant pack were never drawn (`vegetation/forest.js`).
+- [x] Checks: course QC strict, smooth turns, trees over the road (Ghisallo), clipping (Siena), KM18 and Alpe d'Huez guard.
+- [ ] Owner's ride on each route; a real phone (the phone memory check no longer finds the route menu: the tool needs updating).
+- [ ] KM18's La Mulata statue (`as_mulata`) is placed by lat/lon only and lands at the map's origin, not by the road: needs
+      `pinned: true` (left alone here: not part of this work).
