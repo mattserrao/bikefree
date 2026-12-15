@@ -13,6 +13,7 @@ import { loadRider, RIDER_RIM } from './rider.js';
 import { wearPlayerKit } from '../kit/current.js';
 import { drawFrame, shadowFor, disposeFrame } from './pipeline.js';
 import { GhostRider } from './toolbox/life/ghost-rider.js';
+import { RaceRiders, RACE_NEAR } from './toolbox/life/race-riders.js';   // [1.6.1] a race on the boards (a tour's velodrome stage)
 import { litMaterial } from './toolbox/materials/lit.js';
 import { leanAlong, stepLean } from './toolbox/core/road-frame.js';
 import { PerfMonitor } from './perf.js';
@@ -91,7 +92,8 @@ export class VelodromeWorld {
   setSource(fn) { this.source = fn; }
   setPacerSource(fn) { this.pacerSource = fn; }
   setGhostSource(fn) { this.ghostSource = fn; }
-  setRaceSource() {}
+  /** [1.6.1] A race's field (js/app/race-ui.js raceRidersFor): a bunch race over so many laps. */
+  setRaceSource(fn) { this.raceSource = fn; }
   /** [1.5.0] What the arena shows (js/app/velodrome-ui.js): { board() → the big screen's lines, lapBoard() → { big, sub, bell },
    *  pacer() → { pos (route metres) } | null, trail() → the power's colour | null }. */
   setArena(src = {}) { this.arenaSrc = src; }
@@ -180,6 +182,7 @@ export class VelodromeWorld {
     this.rider.setLean?.(this._lean);
     this._updatePacer(dt);
     this._updateGhost(dt);
+    this._updateRace(dt);
     this._updateArena(dt, src);
     this._updateCamera(out.pos, out.flat, out.fwd, dt);
     const rp = this.rider.group.position;
@@ -211,6 +214,19 @@ export class VelodromeWorld {
     this.pacer.group.visible = true;
     this.pacer.update(o.pos, o.fwd, this._pacerCrank, src.speed || 0, Math.min(dt, .1), src);
     this.pacer.setLean?.(this._leanAt(src.pos || 0, src.speed || 0));
+  }
+  /** [1.6.1] The field drawn round the track (the road worlds' RaceRiders; the lanes: laneM). */
+  _updateRace(dt) {
+    const field = this.raceSource?.() || null;
+    if (!field?.length) { if (this.raceRiders) { this.raceRiders.dispose(); this.raceRiders = null; } return; }
+    if (this.raceRiders && this.raceRiders.capacity < field.length) { this.raceRiders.dispose(); this.raceRiders = null; }
+    this.raceRiders ||= new RaceRiders(this, { capacity: field.length, near: RACE_NEAR[this.qualityKey] ?? 8, shadows: false, loadRider });
+    const total = this.route.total || LAP_M, wrap = (x) => ((x % total) + total) % total;
+    this.raceRiders.tick(dt, field.map((f) => ({ ...f, pos: wrap(f.pos) })), (p, lane, out) => this._place(wrap(p), lane, out), (cur, target, speed, t) => {
+      let x = cur + speed * t, err = target - wrap(x);
+      if (err > total / 2) err -= total; if (err < -total / 2) err += total;
+      return wrap(Math.abs(err) > 60 ? target : x + err * Math.min(1, t * 1.5));
+    });
   }
   _updateGhost(dt) {
     const src = this.ghostSource?.() || null;
@@ -311,7 +327,7 @@ export class VelodromeWorld {
     this._ro?.disconnect();
     disposeFrame(this);
     for (const m of Object.values(this.mats || {})) { m.map?.dispose(); m.dispose?.(); }
-    this.rider?.dispose?.(); this.pacer?.dispose?.(); this.ghost?.dispose();
+    this.rider?.dispose?.(); this.pacer?.dispose?.(); this.ghost?.dispose(); this.raceRiders?.dispose();
     for (const k of Object.values(this.kit || {})) k.dispose?.();
     this.sun?.shadow?.map?.dispose();
     teardownWorld(this.renderer, this.scene);

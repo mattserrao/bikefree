@@ -20,6 +20,7 @@ import { showPane } from './route-options.js';
 import { kitNow, swatchCss, isUnlocked, openKit, kitSnapshot, kitSeen } from './kit-ui.js';
 import { ACH_ICONS } from './ach-toast.js';   // [1.5.2]
 import { buildFeed, levelTimes, catOf } from './ach-feed.js';
+import { paintAvatar } from './country-flags.js';
 export const ACH_CARD = { n: 5, everyS: 5, pauseS: 8 };
 /** The keyframes for n slides: each shown for its share of the turn (a short fade either side). */
 function rotStyle(n) {
@@ -85,12 +86,14 @@ document.addEventListener('bf:account', () => renderHome());
 const cardOpens = (id, fn) => {
   const el = $(id); if (!el) return;
   el.classList.add('hub-tap'); el.setAttribute('role', 'button'); el.tabIndex = 0;
-  el.addEventListener('click', (e) => { if (!e.target.closest('a, input, select, textarea')) fn(e); });
+  el.addEventListener('click', (e) => { if (!e.target.closest('a, input, select, textarea, button, .hp-acct')) fn(e); });   // (its own buttons do their own thing)
   el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn(e); } });
 };
 cardOpens('hubAch', press('achBtn'));
 cardOpens('hubKit', press('pdKit'));
 cardOpens('hubNext', () => openKit($('hubNext').dataset.slot || 'jersey'));
+cardOpens('hubProfile', press('profileBtn'));
+cardOpens('hubLast', () => openRecent());   // [1.6.1] (its Ride it again still rides it again)   // [1.6.1] (owner: "clicking on the profile card in the top left opens your profile card")
 // ([menu tidy, 14 Dec] the Settings card is gone: Settings is in the header, top right)
 // [workouts on routes, 14 Dec] "Test your FTP": Routes, with the FTP test chosen as the workout on the route shown
 $('hpFtp').addEventListener('click', async () => {
@@ -107,7 +110,7 @@ const fmtXp = (n) => Math.round(n).toLocaleString('en-US');
 let run = 0;
 export async function renderHome() {
   const me = ++run, p = profiles.active;
-  $('hpAvatar').textContent = initials(p.name);
+  paintAvatar($('hpAvatar'), p, initials(p.name));   // [1.6.1] your flag, else your initials
   $('hpName').textContent = p.name?.trim() || 'Set up profile';
   // ([1.1.0] one profile prompt: this card — the header's chip just the avatar until there's a name; no banner)
   const named = !!p.name?.trim();
@@ -210,7 +213,68 @@ async function renderLast(me) {
     ${r.mode === 'route' && (r.itemId || r.name) ? `<button type="button" class="hbtn" id="lsAgain">Ride it again</button>` : ''}`;
   box.hidden = false;
   $('lsAgain')?.addEventListener('click', () => rideAgain(r));
+  // [1.6.1] the recent rides behind it (the card flips open: openRecent)
+  recent = (rides || []).filter((x) => !x.demo && S(x).distanceM > 0).sort((a, b) => (b.startedAt || 0) - (a.startedAt || 0)).slice(0, RECENT_N)
+    .map((x) => ({ ride: x, award: (awards || []).find((a) => a.rideId === x.id) || null }));
+  box.querySelector('.ls-top small').insertAdjacentHTML('beforeend', recent.length > 1 ? ' · <span class="ls-more">tap for recent rides</span>' : '');
 }
+
+// ---------- [1.6.1] the recent rides (owner: "last ride card: … click to expand and have another carousel? Same design
+// language as other cards, but show the recent rides, small route map icon, time watts etc."): the card flips open (as a
+// tour's card: the Tours tab) into a row of ride cards — the route's line, the date and name, time, distance, avg watts,
+// climb, avg speed, XP and achievements — and All rides (the saved rides: the header's Rides button is gone) ----------
+export const RECENT_N = 10;
+let recent = [], lflip = null;
+function rideCardHtml({ ride: r, award: aw }) {
+  const sm = r.summary || r;
+  const when = r.startedAt ? new Date(r.startedAt).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }) : '';
+  const spd = sm.avgSpeed > 0 ? `${(sm.avgSpeed * (imperial() ? 2.23694 : 3.6)).toFixed(1)}` : null;
+  const ach = (aw?.items || []).filter((i) => i.kind === 'achievement').length;
+  const pbs = (aw?.items || []).filter((i) => /\bPB\b|top time/.test(i.label || '')).length;
+  const stat = (v, l) => `<span><b>${v}</b><small>${l}</small></span>`;
+  const trace = r.itemId ? `<canvas class="rr-map" data-trace="${escapeHtml(r.itemId)}" aria-hidden="true"></canvas>` : `<span class="rr-map rr-none" aria-hidden="true"></span>`;
+  return `<article class="rr-card" data-ride="${escapeHtml(String(r.id))}">${trace}
+    <div class="rr-h"><small class="hub-k">${escapeHtml(when)}</small><b>${escapeHtml(String(r.name || 'Ride').replace(/^Demo · /, ''))}</b></div>
+    <div class="ls-stats rr-stats">${sm.timerS != null ? stat(fmtTime(sm.timerS), 'time') : ''}${stat(fmtDist(sm.distanceM, 1), distUnit())}${sm.avgPower ? stat(Math.round(sm.avgPower), 'avg W') : ''}${sm.ascentM != null ? stat(Math.round(fmtElev(sm.ascentM)).toLocaleString(), elevUnit()) : ''}${spd ? stat(spd, imperial() ? 'mph' : 'km/h') : ''}</div>
+    <div class="rr-foot">${aw?.xp ? `<em class="rr-xp">+${aw.xp} XP</em>` : ''}${ach ? `<em>${ach} achievement${ach === 1 ? '' : 's'}</em>` : ''}${pbs ? `<em class="kom-pb">${pbs} PB${pbs === 1 ? '' : 's'}</em>` : ''}</div></article>`;
+}
+function flipTarget() { const w = Math.min(1000, innerWidth - 32), h = Math.min(400, innerHeight - 40); return { left: (innerWidth - w) / 2, top: (innerHeight - h) / 2, width: w, height: h }; }
+const placeEl = (el, r) => Object.assign(el.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` });
+const reduceMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+export function openRecent() {
+  const card = $('hubLast');
+  if (lflip || !card || card.hidden) return;
+  const scrim = document.createElement('div'), el = document.createElement('div');
+  scrim.className = 'tf-scrim';
+  el.className = 'tf rr-flip'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Recent rides');
+  el.innerHTML = `<div class="tf-in"><div class="tf-face tf-front hub-card hub-last">${card.innerHTML}</div><div class="tf-face tf-back rr-back">
+    <div class="rr-top"><b>Recent rides</b><small class="hub-mu">${recent.length} most recent</small><button type="button" class="hbtn" data-rr-close aria-label="Close">×</button></div>
+    <div class="tc-row rr-row">${recent.map(rideCardHtml).join('')}</div>
+    <div class="rr-act"><button type="button" class="hbtn" id="rrAll">All rides</button></div></div></div>`;
+  placeEl(el, card.getBoundingClientRect());
+  document.body.append(scrim, el);
+  card.style.visibility = 'hidden';
+  lflip = { el, scrim, card };
+  const go = () => { placeEl(el, flipTarget()); el.classList.add('open'); scrim.classList.add('on'); };
+  if (reduceMotion()) { el.classList.add('instant'); go(); } else requestAnimationFrame(() => requestAnimationFrame(go));
+  import('./route-browser.js').then((m) => setTimeout(() => m.drawRowTraces(el), reduceMotion() ? 0 : 600)).catch(() => {});
+  el.addEventListener('click', async (e) => {
+    if (e.target.closest('[data-rr-close]')) { closeRecent(); return; }
+    if (e.target.closest('#rrAll')) { closeRecent({ now: true }); const { openHistory } = await import('./summary.js'); openHistory(); }
+  });
+  scrim.addEventListener('click', () => closeRecent());
+  setTimeout(() => el.querySelector('[data-rr-close]')?.focus(), reduceMotion() ? 0 : 560);
+}
+export function closeRecent({ now = false } = {}) {
+  if (!lflip) return;
+  const { el, scrim, card } = lflip; lflip = null;
+  const done = () => { el.remove(); scrim.remove(); card.style.visibility = ''; };
+  if (now || reduceMotion()) { done(); return; }
+  placeEl(el, card.getBoundingClientRect()); el.classList.remove('open'); scrim.classList.remove('on');
+  setTimeout(done, 560);
+}
+document.addEventListener('keydown', (e) => { if (lflip && e.key === 'Escape') { e.preventDefault(); closeRecent(); } });
+addEventListener('resize', () => { if (lflip) placeEl(lflip.el, flipTarget()); });
 /** Routes, with that ride's route picked (by its id; an older ride by its name). */
 async function rideAgain(r) {
   const menu = await import('./routes-menu.js');

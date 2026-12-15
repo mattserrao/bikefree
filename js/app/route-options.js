@@ -83,7 +83,7 @@ const routeKeyOf = (r) => r?.id || r?.name || 'route';
 // [home, 14 Dec] a race's own start (the Races view: a single race or a tour's stage): forward, from its offset (Les 21
 // Virages: Le Bourg-d'Oisans on the Alpe's stage), the whole way (Length: Open) — your Routes choices untouched
 let raceStart = null;
-export function setRaceStart(o) { raceStart = o ? { offsetM: Number(o.offsetM) || 0, laps: Math.max(1, Math.round(Number(o.laps) || 1)) } : null; }   // ([1.0.2] laps: a loop ridden so many times)
+export function setRaceStart(o) { raceStart = o ? { offsetM: Number(o.offsetM) || 0, laps: Math.max(1, Math.round(Number(o.laps) || 1)), lengthM: Number(o.lengthM) > 0 ? Number(o.lengthM) : null } : null; }   // ([1.6.1] lengthM: a part of the route — a segment, a section, your own stretch)   // ([1.0.2] laps: a loop ridden so many times)
 export const raceStartNow = () => raceStart;
 function startOf(r) {
   if (raceStart) return { reverse: false, offsetM: raceStart.offsetM };
@@ -130,7 +130,7 @@ function workoutReach(r, w, avgW) {
 }
 /** Everything the Start button would ride on a route: start, the planned ride, its finish or goal. */
 function chosenPlan(r) {
-  if (r?.velodrome && velo.mode === 'event') {   // ([1.5.0] a track event: from the finish line, its distance (the Hour: none, its clock ends it))
+  if (r?.velodrome && velo.mode === 'event' && !raceStart) {   // ([1.6.1] a race on the boards rides its laps, not an event)   // ([1.5.0] a track event: from the finish line, its distance (the Hour: none, its clock ends it))
     const ev = EVENT_BY_ID[velo.event] || EVENT_BY_ID.pursuit, startM = FINISH_S / (r.trackScale || 1), finishM = ev.distM || null;
     return { st: { reverse: false, offsetM: startM }, startM, p2p: false, len: { mode: ev.distM ? 'dist' : 'time', value: ev.distM || ev.timeS / 60 },
       plan: { distM: finishM, endM: finishM, climbM: 0, timeS: ev.timeS || null }, finishM, goalM: null, event: ev };
@@ -202,8 +202,10 @@ function renderOptsSummary() {
   const route = $('routeOpts').hidden ? [] : optsRouteParts;
   // ([features, 12 Dec] a race: routes only)
   if ($('raceOpt')) $('raceOpt').hidden = chosen !== 'route';
-  $('rideOptsSum').textContent = [...route, pacer.watts ? `pacer ${pacer.watts} W` : 'no pacer', chosen === 'route' ? raceOptsText() : ''].filter(Boolean).join(' · ');
+  const team = chosen === 'route' && settings.practice?.on && !$('pvTeam')?.hidden ? 'team practice' : '';   // [1.6.1] (the switch is in here now)
+  $('rideOptsSum').textContent = [...route, pacer.watts ? `pacer ${pacer.watts} W` : 'no pacer', team, chosen === 'route' ? raceOptsText() : ''].filter(Boolean).join(' · ');
 }
+document.addEventListener('bf:practice', () => renderOptsSummary());
 /** The route-selector controls for a route: direction, start chips, length, and the plan's estimate. */
 function renderRouteSelector(r, cp) {
   const { st, startM, p2p, plan, len } = cp;

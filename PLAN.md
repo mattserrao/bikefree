@@ -3458,3 +3458,21 @@ the same road beside you, first across the line wins; a switch in the route opti
       3 Easier; handlebars B / Z Swap, ▲ Harder, ▼ Easier; the riders through `world.setRaceSource`, the minimap's dots,
       the race HUD panel (your place in line, team and target watts, the ask, the rival's gap), a summary line.
 - [x] Tests: `test/team-practice.test.mjs`, `test/dom-team-practice.test.mjs`.
+
+## v1.6.1 — Home polish, flag icons, tour stage parts (branch `home-polish`, 15 Dec)
+
+Owner: profile card opens your profile; next unlock beside rider kit; the last-ride card expands into a carousel of recent
+rides; drop the Rides banner button; a flag as your profile icon; tour stages on the whole route, a predefined segment or a
+custom part, the velodrome by laps; Team practice inside Ride options. Answers: tap to flip, swipe rides (map, date and
+name, time, distance, avg W, climb, speed, XP, achievements); the flag replaces the initials; segments = timed climbs and
+sprints AND sections between the route's landmarks; custom = drag start and finish on the profile; the velodrome stage a
+bunch race over N laps; saved rides from the flipped card's All rides.
+
+- [x] Home: the profile card opens the profile; order Last ride, Achievements / Next unlock, Rider kit; no header Rides button.
+- [x] `js/app/home.js` openRecent: the last-ride card flips (the Tours cards' `.tf`) into up to 10 ride cards; All rides.
+- [x] `js/app/country-flags.js`: 31 flags; the profile dialog's Profile icon picker; `profile.flag` (synced with the profile).
+- [x] `js/app/tour-stage-parts.js`: a stage's part (whole · a climb or sprint · between two landmarks · your own stretch,
+      dragged on the profile); `lengthM` through `startRaceOn` → `setRaceStart` → `finishOf`; velodrome stages by laps;
+      the velodrome raceable, its world drawing the field (`RaceRiders`).
+- [x] Team practice moved into Ride options (its summary says "team practice").
+- [x] Tests: `test/dom-home-polish.test.mjs`.
