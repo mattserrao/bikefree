@@ -18,6 +18,7 @@ import { leanAlong, stepLean } from './toolbox/core/road-frame.js';
 import { PerfMonitor } from './perf.js';
 import { MOBILE } from './graph/device.js';
 import { trackAt, surfaceAt, bankAt, TRACK, LAP_M, FINISH_S, BRIDGE_S } from '../velodrome/track.js';
+import { bigScreen, lapBoard, markings, pacerLights, powerTrail, dressing, adColors, ARENA_KIT } from './velodrome-arena.js';   // [1.5.0]
 
 export const ARENA = {
   hall: { x: 232, z: 100, h: 24 },   // the hall's half length, half width and height (m)
@@ -56,7 +57,8 @@ export class VelodromeWorld {
     if (this.renderer.shadowMap.enabled) {
       this.sun.castShadow = true;
       const S = shadowFor(MOBILE ? 'low' : this.qualityKey), sh = this.sun.shadow;
-      sh.mapSize.set(Math.min(S.size, 2048), Math.min(S.size, 2048)); sh.radius = S.radius; sh.bias = -0.0002; sh.normalBias = 0.03;
+      const ms = MOBILE ? 1024 : Math.min(S.size, 2048);   // ([1.5.0] lighter on a phone)
+      sh.mapSize.set(ms, ms); sh.radius = S.radius; sh.bias = -0.0002; sh.normalBias = 0.03;
       Object.assign(sh.camera, { near: 20, far: 100, left: -24, right: 24, top: 24, bottom: -24 }); sh.camera.updateProjectionMatrix();
     }
     this.scene.add(this.hemi, this.sun, this.sun.target, this.fill);
@@ -90,6 +92,28 @@ export class VelodromeWorld {
   setPacerSource(fn) { this.pacerSource = fn; }
   setGhostSource(fn) { this.ghostSource = fn; }
   setRaceSource() {}
+  /** [1.5.0] What the arena shows (js/app/velodrome-ui.js): { board() → the big screen's lines, lapBoard() → { big, sub, bell },
+   *  pacer() → { pos (route metres) } | null, trail() → the power's colour | null }. */
+  setArena(src = {}) { this.arenaSrc = src; }
+  /** [1.5.0] The flags under the roof (SVGs) and your team (its name and colours) on the banners and the barrier's ads. */
+  setDress(d = {}) {
+    if (!this.kit) return;
+    this.kit.dress.set(d);
+    if (this._barrier) { const old = this._barrier.geometry; this._barrier.geometry = barrierGeometry(adColors(d.team)); old.dispose(); }
+  }
+  /** [1.5.0] 'spot': the FTP test's hall — the lights down, a spotlight on you; 'normal': the arena lit. */
+  setMood(m) {
+    if (m === this._mood || !this._built) return;
+    this._mood = m;
+    const spot = m === 'spot';
+    this.hemi.intensity = spot ? .38 : 1.15; this.sun.intensity = spot ? .7 : 1.9; this.fill.intensity = spot ? .1 : .35;
+    this.mats.lamp.color.set('#fff4de').multiplyScalar(spot ? .6 : 3);
+    this.spot.visible = spot;
+  }
+  /** [1.5.0] The crowd on its feet for a few seconds. */
+  cheer() { this._cheerT = 6; }
+  /** [1.5.0] The bell over the lap board (the last lap). */
+  ringBell() { this.kit?.lapBoard.ring(); }
   setPath() {}
   setCourseMarks() {}
   emote(name) { return this.rider?.emote?.(name) || false; }
@@ -156,6 +180,7 @@ export class VelodromeWorld {
     this.rider.setLean?.(this._lean);
     this._updatePacer(dt);
     this._updateGhost(dt);
+    this._updateArena(dt, src);
     this._updateCamera(out.pos, out.flat, out.fwd, dt);
     const rp = this.rider.group.position;
     const at = snapShadowBox(rp, this.sunDir, this.sun.shadow.camera.right, this.sun.shadow.mapSize.x, this._shadowAt ||= new THREE.Vector3());
@@ -195,8 +220,25 @@ export class VelodromeWorld {
     this.ghost.tick(dt, src && { ...src, pos: ((src.pos % total) + total) % total }, (p, lane, out) => this._place(p, lane, out),
       (cur, target, speed, t) => { const x = cur + speed * t, err = target - x; return Math.abs(err) > 60 ? target : x + err * Math.min(1, t * 1.5); });
   }
+  /** [1.5.0] The arena's live parts: the big screen and the lap board (redrawn every few frames), the pacer lights, the trail, the spotlight, the crowd. */
+  _updateArena(dt, src) {
+    const A = this.arenaSrc, K = this.kit;
+    if (!K) return;
+    K.lapBoard.tick(dt);
+    if (A && (this._frames % ARENA_KIT.screen.every) === 1) { try { K.screen.draw(A.board?.() || {}); K.lapBoard.draw(A.lapBoard?.() || {}); } catch (err) { this.log('3d', `Velodrome board: ${err.message}`, 'debug'); A.board = null; } }
+    const pc = A?.pacer?.();
+    K.pacer.set(pc ? pc.pos * this.k : null);
+    this._ridden = (this._ridden || 0) + Math.max(0, (src.speed || 0) * dt);
+    K.trail.update(this.p * this.k, this._ridden, A?.trail?.() ?? null);
+    if (this.spot?.visible) { const r = this.rider.group.position; this.spot.position.set(r.x, r.y + 18, r.z); this.spot.target.position.copy(r); this.spot.target.updateMatrixWorld(); }
+    this._cheerT = Math.max(0, (this._cheerT || 0) - dt);
+    if (this.crowdU) { this.crowdU.uJump.value = Math.min(1, this._cheerT / 1.5); this.crowdU.uTime.value += dt; }
+  }
   _updateCamera(riderPos, flat, fwd, dt) {
-    const K = CAMERAS[this.camKey] || CHASE, _v = this._cv ||= new THREE.Vector3(), UP = this._up ||= new THREE.Vector3(0, 1, 0);
+    let K = CAMERAS[this.camKey] || CHASE;
+    // ([1.5.0] a phone held upright: higher and a little further back, so the banking reads)
+    if (this.camera.aspect < 1) K = { ...K, up: K.up + 1.3, back: K.back + 1.8, lookUp: K.lookUp - .3, fov: Math.max(K.fov, 62) };
+    const _v = this._cv ||= new THREE.Vector3(), UP = this._up ||= new THREE.Vector3(0, 1, 0);
     const pos = _v.copy(riderPos).addScaledVector(flat, -K.back).addScaledVector(UP, K.up);
     const look = (this._look ||= new THREE.Vector3()).copy(riderPos).addScaledVector(fwd, K.ahead).addScaledVector(UP, K.lookUp);
     // (the camera's floor: the boards behind the rider — up the bridge's ramps, and the banking's)
@@ -231,22 +273,36 @@ export class VelodromeWorld {
     const add = (geo, mat, name, { cast = false, receive = true } = {}) => { const m = new THREE.Mesh(geo, mat); m.name = name; m.castShadow = cast; m.receiveShadow = receive; m.matrixAutoUpdate = false; m.updateMatrix(); this.group.add(m); return m; };
     add(trackGeometry(), this.mats.boards, 'velodrome-track');
     add(skirtGeometry(), this.mats.body, 'velodrome-track-body');
-    add(barrierGeometry(), this.mats.barrier, 'velodrome-barriers');
+    this._barrier = add(barrierGeometry(adColors(null)), this.mats.barrier, 'velodrome-barriers');
     add(bridgeGeometry(), this.mats.concrete, 'velodrome-bridge');
     add(finishLine(), this.mats.line, 'velodrome-finish-line');
     const H = ARENA.hall;
     add(new THREE.PlaneGeometry(2 * H.x, 2 * H.z).rotateX(-Math.PI / 2).translate(0, -.02, 0), this.mats.floor, 'velodrome-floor');
     add(hallGeometry(), this.mats.wall, 'velodrome-hall', { receive: false });
-    const seats = stands(low), s = new THREE.InstancedMesh(seats.geo, this.mats.seat, seats.n);
+    const seats = stands(low || MOBILE), s = new THREE.InstancedMesh(seats.geo, this.mats.seat, seats.n);
     s.name = 'velodrome-seats'; seats.fill(s); this.group.add(s);
     add(seats.steps, this.mats.concrete, 'velodrome-terraces');
-    const crowd = people(seats.spots, low), c = new THREE.InstancedMesh(crowd.geo, this.mats.crowd, crowd.n);
+    const crowd = people(seats.spots, low || MOBILE), c = new THREE.InstancedMesh(crowd.geo, this.mats.crowd, crowd.n);
     c.name = 'velodrome-crowd'; crowd.fill(c); this.group.add(c);
-    const roof = roofKit(), tr = new THREE.InstancedMesh(roof.truss, this.mats.steel, roof.trusses.length);
+    // ([1.5.0] the roar: the crowd up on its feet, each at its own beat)
+    this.crowdU = { uJump: { value: 0 }, uTime: { value: 0 } };
+    this.mats.crowd.onBeforeCompile = (sh) => {
+      Object.assign(sh.uniforms, this.crowdU);
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uJump, uTime;')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\n#ifdef USE_INSTANCING\n  float ph = fract(sin(instanceMatrix[3].x * 12.9898 + instanceMatrix[3].z * 78.233) * 43758.5453);\n  transformed.y += uJump * max(0., sin(uTime * 9. + ph * 6.28)) * .35;\n#endif');
+    };
+    this.mats.crowd.customProgramCacheKey = () => 'velodrome-crowd-1';
+    const roof = roofKit(low || MOBILE), tr = new THREE.InstancedMesh(roof.truss, this.mats.steel, roof.trusses.length);
     tr.name = 'velodrome-trusses'; roof.trusses.forEach((m, i) => tr.setMatrixAt(i, m)); this.group.add(tr);
     const lp = new THREE.InstancedMesh(roof.lamp, this.mats.lamp, roof.lamps.length);
     lp.name = 'velodrome-lamps'; roof.lamps.forEach((m, i) => lp.setMatrixAt(i, m)); this.group.add(lp);
     for (const g of [s, c, tr, lp]) { g.matrixAutoUpdate = false; g.updateMatrix(); g.frustumCulled = false; }
+    // [1.5.0] the arena's kit: markings, the big screen, the lap board, the pacer lights, the power trail, flags and banners
+    const scr = bigScreen(), lb = lapBoard(), pl = pacerLights(), trail = powerTrail(), dress = dressing(H);
+    this.kit = { screen: scr, lapBoard: lb, pacer: pl, trail, dress };
+    this.group.add(markings(), scr.group, lb.group, pl.mesh, trail.mesh, dress.group);
+    // the FTP test's spotlight (off until then)
+    this.spot = new THREE.SpotLight('#fff3dc', 380, 40, .34, .55, 1.2); this.spot.visible = false; this.scene.add(this.spot, this.spot.target);
   }
 
   dispose() {
@@ -256,6 +312,7 @@ export class VelodromeWorld {
     disposeFrame(this);
     for (const m of Object.values(this.mats || {})) { m.map?.dispose(); m.dispose?.(); }
     this.rider?.dispose?.(); this.pacer?.dispose?.(); this.ghost?.dispose();
+    for (const k of Object.values(this.kit || {})) k.dispose?.();
     this.sun?.shadow?.map?.dispose();
     teardownWorld(this.renderer, this.scene);
   }
@@ -326,9 +383,8 @@ export function bridgeGeometry() {
 }
 
 /** The barriers along both edges (the bends' outsides higher): boards in the advertisers' colours, a top rail. */
-export function barrierGeometry() {
+export function barrierGeometry(ADS = adColors(null)) {
   const n = Math.ceil(LAP_M / STEP), W = TRACK.width / 2 + .05, pos = [], col = [], idx = [], p = {};
-  const ADS = ['#e9e4d8', '#1f3b73', '#e9e4d8', '#c8202a', '#e9e4d8', '#f2a81d', '#e9e4d8', '#1d7a5a'].map((c) => new THREE.Color(c));
   for (const side of [-1, 1]) {
     for (let i = 0; i <= n; i++) {
       const s = Math.min(LAP_M, i * STEP), b = bankAt(s);
@@ -419,10 +475,10 @@ function people(spots, low) {
 }
 
 /** The roof: trusses across the hall, and rows of lamps hung under them. */
-function roofKit() {
+function roofKit(light = false) {
   const { x, z, h } = ARENA.hall, trusses = [], lamps = [], m = new THREE.Matrix4();
   for (let px = -x + 10; px <= x - 10; px += 14) trusses.push(new THREE.Matrix4().makeTranslation(px, h - 2.2, 0));
-  for (let px = -x + 17; px <= x - 17; px += 14) for (let pz = -z + 18; pz <= z - 18; pz += 16) lamps.push(m.clone().makeTranslation(px, h - 4.2, pz));
+  for (let px = -x + 17; px <= x - 17; px += 14) for (let pz = -z + 18; pz <= z - 18; pz += light ? 32 : 16) lamps.push(m.clone().makeTranslation(px, h - 4.2, pz));
   const truss = mergeBoxes([new THREE.BoxGeometry(.6, .5, 2 * z), new THREE.BoxGeometry(.4, .4, 2 * z).translate(0, -2.2, 0),
     ...Array.from({ length: 18 }, (_, i) => new THREE.BoxGeometry(.18, 2.2, .18).translate(0, -1.1, -z + (i + .5) * (2 * z / 18)))]);
   return { truss, trusses, lamp: new THREE.BoxGeometry(5, .25, 1.4), lamps };

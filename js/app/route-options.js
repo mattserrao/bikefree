@@ -12,6 +12,9 @@ import { drawThumbs } from './routes-menu.js';
 import { previewRoute } from './route-loading.js';
 import { previewWorkout, routeWorkoutNow } from './workouts-ui.js';
 import { openSummary } from './summary.js';
+import { velo } from './velo-choice.js';   // [1.5.0]
+import { EVENT_BY_ID } from '../velodrome/laps.js';
+import { FINISH_S } from '../velodrome/track.js';
 
 // ---------- Ride type picker ----------
 // One tab row (menu-simplify-test): Routes (the default), Workouts and Free ride (you set the grade; its pane is
@@ -127,6 +130,11 @@ function workoutReach(r, w, avgW) {
 }
 /** Everything the Start button would ride on a route: start, the planned ride, its finish or goal. */
 function chosenPlan(r) {
+  if (r?.velodrome && velo.mode === 'event') {   // ([1.5.0] a track event: from the finish line, its distance (the Hour: none, its clock ends it))
+    const ev = EVENT_BY_ID[velo.event] || EVENT_BY_ID.pursuit, startM = FINISH_S / (r.trackScale || 1), finishM = ev.distM || null;
+    return { st: { reverse: false, offsetM: startM }, startM, p2p: false, len: { mode: ev.distM ? 'dist' : 'time', value: ev.distM || ev.timeS / 60 },
+      plan: { distM: finishM, endM: finishM, climbM: 0, timeS: ev.timeS || null }, finishM, goalM: null, event: ev };
+  }
   if (r?.endless) {   // [endless] no finish line: a distance goal, or ride until you stop
     const len = lengthGoal(), goalM = len.mode === 'dist' ? len.value : null;
     return { st: { reverse: false, offsetM: 0 }, startM: 0, p2p: false, len, plan: { distM: goalM, endM: goalM }, finishM: null, goalM };

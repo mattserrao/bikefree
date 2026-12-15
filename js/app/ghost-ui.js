@@ -11,6 +11,7 @@ import { timeAt } from '../segments.js';
 import { wrapDist } from '../gpx.js';
 import { playerKit } from '../kit/current.js';
 import { currentRace } from './race-ui.js';
+import { lapGhost } from './velodrome-ui.js';   // [1.5.0]
 import { $, session, profiles, settings } from './core.js';
 
 export const GHOST_UI = { sampleS: 1, maxPoints: 900, segmentLingerS: 3, routeLingerS: 8 };
@@ -69,7 +70,9 @@ document.addEventListener('bf:segment', (e) => {
 // ---------- what the world draws, and the gap ----------
 /** The ghost where it is now: { pos, speed, cadence, kit, kitKey, kind, gapS } or null. */
 export function ghostNow(route = session.route) {
-  if (settings.ghost === false || session.mode !== 'route' || !route || currentRace()) return null;
+  if (settings.ghost === false || currentRace()) return null;
+  { const lg = lapGhost(); if (lg) return lg; }   // ([1.5.0] the velodrome: your best lap, each lap)
+  if (session.mode !== 'route' || !route) return null;
   const t = clock(), kit = playerKit(), kitKey = JSON.stringify(kit || null);
   if (seg && seg.L > 0) {
     const s = t - seg.t0;
@@ -99,7 +102,7 @@ session.addEventListener('tick', () => {
   const g = session.running || session.hasRide ? ghostNow() : null;
   pill.hidden = !(g && g.gapS != null);
   if (pill.hidden) return;
-  $('hGhostL').textContent = g.kind === 'segment' ? 'PB ghost' : 'Best ghost';
+  $('hGhostL').textContent = g.kind === 'segment' ? 'PB ghost' : g.kind === 'lap' ? 'Best lap' : 'Best ghost';
   $('hGhostV').textContent = fmtGap(g.gapS);
   pill.classList.toggle('behind', g.gapS > 0.05); pill.classList.toggle('ahead', g.gapS < -0.05);
 });

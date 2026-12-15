@@ -717,6 +717,97 @@
     "metric": "rideKm",
     "value": 35
    }
+  },
+  {
+   "id": "general-velo-laps-100",
+   "xp": 250,
+   "name": "Century of laps",
+   "description": "Ride 100 laps of the velodrome",
+   "group": "Places",
+   "icon": "velodrome",
+   "criteria": {
+    "type": "velodrome",
+    "metric": "laps",
+    "value": 100
+   }
+  },
+  {
+   "id": "general-velo-sub90",
+   "xp": 250,
+   "name": "Under 90",
+   "description": "Ride a lap of the velodrome in under 1:30",
+   "group": "Places",
+   "icon": "velodrome",
+   "criteria": {
+    "type": "velodrome",
+    "metric": "lapUnderS",
+    "value": 90
+   }
+  },
+  {
+   "id": "general-velo-pursuit",
+   "xp": 100,
+   "name": "Pursuiter",
+   "description": "Finish the 4 km pursuit",
+   "group": "Places",
+   "icon": "velodrome",
+   "criteria": {
+    "type": "velodrome",
+    "metric": "event",
+    "event": "pursuit"
+   }
+  },
+  {
+   "id": "general-velo-kilo",
+   "xp": 100,
+   "name": "The kilo",
+   "description": "Finish the 1 km time trial",
+   "group": "Places",
+   "icon": "velodrome",
+   "criteria": {
+    "type": "velodrome",
+    "metric": "event",
+    "event": "kilo"
+   }
+  },
+  {
+   "id": "general-velo-hour-done",
+   "xp": 250,
+   "name": "An hour on the boards",
+   "description": "Finish an Hour record attempt",
+   "group": "Places",
+   "icon": "velodrome",
+   "criteria": {
+    "type": "velodrome",
+    "metric": "event",
+    "event": "hour"
+   }
+  },
+  {
+   "id": "general-velo-allround",
+   "xp": 500,
+   "name": "Track all-rounder",
+   "description": "Finish all three track events",
+   "group": "Places",
+   "icon": "velodrome",
+   "criteria": {
+    "type": "velodrome",
+    "metric": "allEvents"
+   }
+  },
+  {
+   "id": "general-velo-streak-30",
+   "xp": 1000,
+   "name": "30 days on the boards",
+   "description": "Ride in the velodrome 30 days in a row",
+   "group": "Places",
+   "icon": "velodrome",
+   "criteria": {
+    "type": "place",
+    "place": "velodrome",
+    "metric": "streakDays",
+    "value": 30
+   }
   }
  ]
 }

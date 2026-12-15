@@ -3,6 +3,7 @@
 // past rides count, unlocked without a toast) and after each saved ride (a toast for each new one). Shown first in the
 // Achievements panel and counted on the home screen.
 // (Part of the app: js/app.js imports every module in js/app/.)
+import { veloFacts } from './velodrome-ui.js';   // [1.5.0]
 import * as store from '../store.js';
 import { dataStore } from '../data/index.js';
 import { generalStatus } from '../general-achievements.js';
@@ -42,6 +43,7 @@ async function facts() {
     tours: [...tours, ...awards.flatMap((a) => (a.items || []).filter((i) => i.kind === 'tour' && i.tour).map((i) => ({ id: i.tour.id, finished: true, won: i.tour.gcPlace === 1, jerseys: i.tour.jerseys || [] }))),   // ([brumes tours] which tour: its own achievements)
       { stageWins: awards.flatMap((a) => a.items || []).filter((i) => i.kind === 'race' && i.race?.stage != null && i.race.place === 1).length }],
     kit: kitNow().earned,
+    velo: veloFacts(),   // [1.5.0] the velodrome's laps, best lap, events done
   };
 }
 

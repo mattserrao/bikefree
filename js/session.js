@@ -440,10 +440,12 @@ export class Session extends EventTarget {
   rideMeta() {
     // ([workouts on routes] a workout on a route: saved as a workout, with the route it was ridden on)
     const onRoute = this.mode === 'route' && this.workoutOnRoute && this.workout;
-    const name = onRoute ? `${this.workout.name} · ${this.route.name}` : this.mode === 'route' && this.route ? this.route.name
+    const EV = { pursuit: '4 km pursuit', kilo: '1 km time trial', hour: 'Hour record' };   // ([1.5.0] js/velodrome/laps.js TRACK_EVENTS)
+    const name = onRoute ? `${this.workout.name} · ${this.route.name}` : this.mode === 'route' && this.route?.velodrome && EV[this.trackEvent] ? `${this.route.name} · ${EV[this.trackEvent]}` : this.mode === 'route' && this.route ? this.route.name
       : this.mode === 'workout' && this.workout ? this.workout.name : 'Free ride';
     return { name: this.demoSpeedMps != null ? `Demo · ${name}` : name, mode: onRoute ? 'workout' : this.mode, ...(onRoute ? { onRoute: this.route.name } : {}), ...(this.mode === 'route' && this.route?.itemId ? { itemId: this.route.itemId } : {}),   // ([1.0.2] the route it was, to ride it again)
       ...((this.mode === 'route' ? this.route?.velodrome : this.sceneryPlace === 'velodrome') ? { place: 'velodrome' } : {}),   // [1.4.0]
+      ...(this.mode === 'route' && this.route?.velodrome && this.trackEvent ? { trackEvent: this.trackEvent } : {}),   // [1.5.0]
       ftp: this.settings.ftp, riderKg: this.settings.riderKg, demo: this.demoSpeedMps != null };
   }
 

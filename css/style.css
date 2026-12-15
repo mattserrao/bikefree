@@ -1585,3 +1585,27 @@ canvas.pm-trace { width: 100%; aspect-ratio: 1.22; display: block; border-radius
   .minimap { width: 104px; }
   .hud-race { font-size: 11px; }
 }
+/* [1.5.0] the velodrome: the preview's pick (Laps · Free ride · Track event), its events, the records, the HUD's call, the summary's laps */
+.velo-pick { display: grid; gap: 8px; }
+.velo-pick[hidden] { display: none; }
+.velo-events { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.velo-events button { display: grid; gap: 2px; text-align: left; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+.velo-events button.on { border-color: var(--accent-line); background: var(--accent-soft); }
+.velo-events b { font-size: 13px; }
+.velo-events small { font-size: 11.5px; color: var(--muted); line-height: 1.3; }
+.velo-note { margin: 0; font-size: 12.5px; }
+.velo-h { margin: 14px 0 6px; font-size: 13px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.velo-board { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+.velo-board th, .velo-board td { padding: 5px 6px; text-align: right; border-bottom: 1px solid var(--line); }
+.velo-board th:first-child, .velo-board td:first-child { text-align: left; }
+.velo-board th { font-size: 11px; color: var(--muted); font-weight: 600; }
+.velo-board tr.me td { font-weight: 700; }
+.pill.velo-call { font-weight: 800; letter-spacing: .02em; background: rgba(12, 16, 24, .82); color: #fff; border-left: 4px solid var(--accent, #ffcf3a); }
+.sum-track h3 { margin: 0 0 4px; font-size: 14px; }
+.sum-track p { margin: 2px 0 6px; }
+.sum-track .good { color: var(--good, #1f9d55); font-weight: 700; }
+.velo-laps { display: flex; flex-wrap: wrap; gap: 6px; }
+.velo-laps span { display: grid; justify-items: center; padding: 4px 8px; border-radius: 8px; background: var(--inset); font-size: 11px; color: var(--muted); }
+.velo-laps span b { font-size: 13px; color: var(--ink); font-variant-numeric: tabular-nums; }
+.velo-laps span.best { background: var(--accent-soft); }
+@media (max-width: 600px) { .velo-events { grid-template-columns: minmax(0, 1fr); } .velo-board { font-size: 12px; } }

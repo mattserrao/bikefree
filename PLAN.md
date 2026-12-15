@@ -3369,3 +3369,25 @@ riders on the old model; a mobile-only polish of sizes and layouts.
 - **Mobile**: the home's cards one above the other, "All places" on one line, the version stamp off the content, the ride's
   title on a glass chip; a phone on its side gets a tighter HUD grid.
 - Tests: `test/velodrome.test.mjs`, `test/dom-ride-polish.test.mjs`, `test/reflect-shadow.test.mjs`.
+
+## v1.5.0 — Velodrome 2 (branch `velodrome2-test`, 14 Dec)
+The owner's picks from the brainstorm (claude/velodrome2-plan-2026-12-14.md):
+- **Arena**: a four-sided big screen over the infield (lap time, last and best lap, power, laps to go; an event's
+  clock; the calls), the announcer as text (the screen and a HUD banner), flags under the roof (yours first), your team
+  on two wall banners and the barrier's ads (`js/world/velodrome-arena.js`).
+- **Track**: the 200 m line, the pursuit lines, a mark every 50 m; the lap board and its bell at the finish line; the
+  power trail (a lap long, in your zone's colour, fading).
+- **Training**: pacer lights along the barriers (a workout's target watts → the flat speed; an event's best pace, else
+  its default; the pacer's); three track events — 4 km pursuit, 1 km time trial, Hour record — picked over Start (Laps ·
+  Free ride · Track event), ridden from the finish line, the result on the screen, the HUD and the summary; the FTP test
+  as an event (the hall dark, a spotlight on you, the countdown into the test, the final minute called, the crowd's roar).
+- **Best-lap ghost**: your best lap ever (else today's) rides each lap with you, the gap on the ghost pill.
+- **Records**: your fastest lap and each event's best per profile, the board of every profile on this device under the
+  route's preview (`js/app/velodrome-ui.js`, `js/velodrome/laps.js`).
+- **Achievements**: Century of laps, Under 90, Pursuiter, The kilo, An hour on the boards, Track all-rounder, 30 days on
+  the boards.
+- **Free ride** on the Velodrome route (no laps, no finish; the grade yours).
+- **Phone**: half the crowd and lamps, a 1024 shadow map; a higher, wider camera upright.
+- Fixed: the route preview's trace looped (nearly) for ever when a planned ride ended on a lap's last metre in
+  floating point (`js/views.js` drawTrace) — the 4 km pursuit froze the page.
+- Tests: `test/velodrome-laps.test.mjs`.

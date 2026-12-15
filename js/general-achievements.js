@@ -10,6 +10,7 @@
 //     { type: 'race', kind: 'finish' | 'podium' | 'win' | 'domestique', count?, minField?, difficulty? }
 //     { type: 'tour', kind: 'stage' | 'finish' | 'win' | 'jersey', jersey? }
 //     { type: 'place', place, metric: 'rides' | 'km' | 'workouts' | 'ftpTest' | 'rideKm', value }   ([1.4.0] the velodrome's)
+//     { type: 'velodrome', metric: 'laps' | 'lapUnderS' | 'event' | 'allEvents', value?, event? }   ([1.5.0]: f.velo { laps, bestLapS, events })
 //     { type: 'streak', unit: 'day' | 'week', count }   { type: 'workouts', count }   { type: 'ftpTest' }   { type: 'kit', count }
 //
 //   facts: { rides: [{ startedAt, distanceM, ascentM, place, mode, name }], races: [{ place, field, difficulty, role,
@@ -64,11 +65,18 @@ export function generalStatus(doc, f) {
       case 'workouts': need = c.count; have = rides.filter((r) => r.mode === 'workout').length; break;
       case 'ftpTest': have = rides.some((r) => r.mode === 'workout' && /\bftp\b|ramp test/i.test(r.name || '')) ? 1 : 0; break;
       case 'kit': need = c.count; have = f.kit || 0; break;
-      case 'place': {   // ([1.4.0] one place's own: { place, metric: 'rides' | 'km' | 'workouts' | 'ftpTest' | 'rideKm', value })
+      case 'velodrome': {   // ([1.5.0] the arena's own: { metric: 'laps' | 'lapUnderS' | 'event' | 'allEvents', value, event })
+        const v = f.velo || {};
+        need = c.metric === 'laps' ? c.value : c.metric === 'allEvents' ? 3 : 1;
+        have = c.metric === 'laps' ? v.laps || 0 : c.metric === 'lapUnderS' ? (v.bestLapS != null && v.bestLapS < c.value ? 1 : 0)
+          : c.metric === 'event' ? ((v.events || []).includes(c.event) ? 1 : 0) : c.metric === 'allEvents' ? new Set(v.events || []).size : 0;
+        break;
+      }
+      case 'place': {   // ([1.4.0] one place's own: { place, metric: 'rides' | 'km' | 'workouts' | 'ftpTest' | 'rideKm' | 'streakDays', value })
         const at = rides.filter((r) => r.place === c.place);
         need = c.metric === 'ftpTest' ? 1 : c.value;
         have = c.metric === 'km' ? at.reduce((t, r) => t + (r.distanceM || 0), 0) / 1000 : c.metric === 'rideKm' ? Math.max(0, ...at.map((r) => (r.distanceM || 0) / 1000))
-          : c.metric === 'workouts' ? at.filter((r) => r.mode === 'workout').length : c.metric === 'ftpTest' ? (at.some((r) => r.mode === 'workout' && /\bftp\b|ramp test/i.test(r.name || '')) ? 1 : 0) : at.length;
+          : c.metric === 'streakDays' ? longestStreak(at.map((r) => r.startedAt), 'day') : c.metric === 'workouts' ? at.filter((r) => r.mode === 'workout').length : c.metric === 'ftpTest' ? (at.some((r) => r.mode === 'workout' && /\bftp\b|ramp test/i.test(r.name || '')) ? 1 : 0) : at.length;
         break;
       }
       default: need = 1; have = 0;
