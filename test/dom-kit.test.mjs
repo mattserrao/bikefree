@@ -77,3 +77,26 @@ test('[1.3.1] the emotes: a tab in the kit screen (played, not worn); the ride s
   assert.equal(menu.hidden, true);
   assert.deepEqual(page.errors.map(String).filter((e) => !/WebGLRenderer/.test(e)), []);
 });
+
+test('[1.3.2] the Team tab: your team\'s name and code (letters only, three), your teammates\' jersey, your flag (earned ones only)', async () => {
+  const { myTeam } = await import('../js/app/team.js');
+  assert.equal(myTeam().code, 'BKF', 'the default');
+  $('profileBtn').click();
+  $('pdKit').click();
+  $('kitTabs').querySelector('[data-slot="team"]').click();
+  const name = $('teamName'), code = $('teamCode');
+  name.value = 'Atelier Brumes'; name.dispatchEvent(new page.window.Event('change', { bubbles: true }));
+  assert.deepEqual([myTeam().name, myTeam().code], ['Atelier Brumes', 'ATE'], 'a name: its code');
+  code.value = 'a-t9b'; code.dispatchEvent(new page.window.Event('input', { bubbles: true })); assert.equal(code.value, 'ATB');
+  code.dispatchEvent(new page.window.Event('change', { bubbles: true }));
+  assert.equal(myTeam().code, 'ATB');
+  $('kitGrid').querySelector('[data-team-jersey="jersey-schoeller"]').click();
+  assert.equal(myTeam().jersey, 'jersey-schoeller');
+  assert.ok($('kitGrid').querySelector('[data-team-jersey="jersey-schoeller"]').classList.contains('on'));
+  const flags = [...$('kitGrid').querySelectorAll('[data-team-flag]')];
+  assert.equal(flags.length, 6, 'none and the five');
+  assert.ok(flags.slice(1).every((b) => b.disabled), 'no flag earned yet');
+  const { raceTeam } = await import('../js/app/team.js');
+  assert.equal(raceTeam().kit.jersey.logo, 'schoeller');
+  $('kitDlg').close();
+});

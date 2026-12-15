@@ -19,6 +19,8 @@ import './app/general-ui.js';   // [home, 14 Dec] the General achievements
 import './app/flags.js';   // [1.3.0] country flags
 import './app/emotes-ui.js';   // [1.3.1] emotes
 import './app/ceremony.js';   // [1.3.1] the podium and the tour's ceremony
+import './app/team.js';   // [1.3.2] your team
+import './app/ghost-ui.js';   // [1.3.2] the ghost
 import './app/tours-ui.js';     // [home, 14 Dec] stage races (PR B)
 import './app/preview.js';
 import './app/city-panel.js';

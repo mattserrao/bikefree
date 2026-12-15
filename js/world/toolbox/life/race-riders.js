@@ -21,7 +21,9 @@ const RIDER_LANE_FRAC = 0.22;   // the rider's own line (× road width right of 
  *  (Light and Balanced: the models' soft contact shadow only — the budget check, tools/race_app_check.mjs). */
 export const RACE_NEAR = { low: 1, balanced: 3, high: 5, ultra: 8 };
 export const RACE_SHADOWS = { low: false, balanced: false, high: true, ultra: true };
-const NEAR_M = 45, HYST = 6;   // full model within this of the camera (with hysteresis: no flicker at the edge)
+const NEAR_M = 45, HYST = 6;
+/** [1.3.2] Name plates over the nearest riders: how many, how far, how big (m) and how high over the road. */
+export const PLATES = { count: 8, farM: 70, w: 1.5, h: .3, y: 2.05 };   // full model within this of the camera (with hysteresis: no flicker at the edge)
 const _o = { pos: new THREE.Vector3(), fwd: new THREE.Vector3(), flat: new THREE.Vector3() };
 const _f = new THREE.Vector3();
 
@@ -33,6 +35,13 @@ export class RaceRiders {
     this.uTime = { value: 0 };
     this.far = new Crowd(world.scene, { uTime: this.uTime, name: 'Race riders (far)', kind: 'cyclist', capacity, nearM: 60, shadows });
     this.pool = [];          // [{ model, id }] the full models
+    this.plates = [];        // [1.3.2] [{ sprite, id }] the name plates (their textures per rider: this.plateTex)
+    this.plateTex = new Map();
+    for (let i = 0; i < PLATES.count; i++) {
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, depthWrite: false, sizeAttenuation: true }));
+      sp.scale.set(PLATES.w, PLATES.h, 1); sp.visible = false; sp.renderOrder = 6; sp.name = `Race plate ${i + 1}`;
+      world.scene.add(sp); this.plates.push({ sprite: sp, id: null });
+    }
     this.state = new Map();  // rider id → { ps, crank, phase, look, pos, fwd, sf, near }
     for (let i = 0; i < (loadRider ? near : 0); i++) {
       loadRider({ kitHue: 0, kitLight: 1 }).then((m) => {
@@ -99,6 +108,38 @@ export class RaceRiders {
       this.far.add(st.look, st.pos.x, st.pos.y, st.pos.z, Math.atan2(st.fwd.x, st.fwd.z), CLIP.cycle, st.phase, clipRate(CLIP.cycle, r.speed || 0), 0);
     }
     this.far.end();
+    this._plates(riders);
+  }
+
+  /** [1.3.2] A rider's plate: the team's code on its colour, then the name (a canvas texture, made once per rider). */
+  _plateTexture(r) {
+    let t = this.plateTex.get(r.id);
+    if (t || typeof document === 'undefined') return t || null;
+    const c = document.createElement('canvas'); c.width = 320; c.height = 64;
+    const g = c.getContext('2d');
+    const name = String(r.name || '').slice(0, 22), code = String(r.code || '');
+    g.font = '600 30px system-ui, sans-serif';
+    const codeW = code ? 70 : 0, w = Math.min(320, codeW + g.measureText(name).width + 28), x0 = (320 - w) / 2;
+    g.fillStyle = 'rgba(16,20,28,.72)'; g.beginPath(); g.roundRect?.(x0, 8, w, 48, 14); g.fill();
+    if (code) { g.fillStyle = r.css || '#ff7a1a'; g.beginPath(); g.roundRect?.(x0 + 6, 14, codeW - 8, 36, 9); g.fill(); const col = new THREE.Color(r.css || '#ff7a1a'), lum = .2126 * col.r + .7152 * col.g + .0722 * col.b; g.fillStyle = lum > .55 ? '#141518' : '#fff'; g.font = '800 22px system-ui, sans-serif'; g.textAlign = 'center'; g.fillText(code, x0 + 6 + (codeW - 8) / 2, 40); }   // (dark letters on a pale team colour)
+    g.fillStyle = '#fff'; g.font = '600 30px system-ui, sans-serif'; g.textAlign = 'left'; g.fillText(name, x0 + codeW + 10, 43);
+    t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+    this.plateTex.set(r.id, t);
+    return t;
+  }
+  _plates(riders) {
+    if (!this.plates.length) return;
+    const near = riders.filter((r) => r.name).map((r) => this.state.get(r.id)).filter((st) => st && st.d < PLATES.farM).sort((a, b) => a.d - b.d).slice(0, this.plates.length);
+    const keep = new Set(near.map((st) => st.r.id));
+    for (const p of this.plates) if (p.id != null && !keep.has(p.id)) { p.id = null; p.sprite.visible = false; }
+    for (const st of near) {
+      let p = this.plates.find((x) => x.id === st.r.id) || this.plates.find((x) => x.id == null);
+      if (!p) continue;
+      if (p.id !== st.r.id) { p.id = st.r.id; p.sprite.material.map = this._plateTexture(st.r); p.sprite.material.needsUpdate = true; }
+      p.sprite.position.set(st.pos.x, st.pos.y + PLATES.y, st.pos.z);
+      p.sprite.material.opacity = Math.max(0, Math.min(1, (PLATES.farM - st.d) / 15));
+      p.sprite.visible = !!p.sprite.material.map;
+    }
   }
 
   /** How it's drawn now (the budget check): full models shown, figures written. */
@@ -110,5 +151,9 @@ export class RaceRiders {
     this.pool = [];
     this.far.dispose();
     this.state.clear();
+    for (const p of this.plates) { p.sprite.removeFromParent(); p.sprite.material.dispose(); }
+    this.plates = [];
+    for (const t of this.plateTex.values()) t.dispose();
+    this.plateTex.clear();
   }
 }

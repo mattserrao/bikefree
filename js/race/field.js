@@ -20,12 +20,12 @@ export const SIZE_MIN = 5, SIZE_MAX = 40;
 export const BASE_OF_CP = 0.9;        // baseW = this × cp: they ride a little under threshold
 
 // team colours: the kit's hue turn (degrees) and lightness (js/world/rider.js kitHue / kitLight), and a name
-export const TEAM_KITS = [
-  { name: 'Brume Blue', hue: 205, light: 1, css: '#2f7bd8' },
-  { name: 'Lande Green', hue: 115, light: 0.9, css: '#3f9a3a' },
-  { name: 'Kerbrume Red', hue: -28, light: 0.95, css: '#d8342f' },
-  { name: 'Granit Violet', hue: 255, light: 1, css: '#8a45d6' },
-  { name: 'Phare Teal', hue: 160, light: 0.95, css: '#1aa39a' },
+export const TEAM_KITS = [   // ([1.3.2] each with its 3-letter code: the name plates, the standings)
+  { name: 'Brume Blue', code: 'BRU', hue: 205, light: 1, css: '#2f7bd8' },
+  { name: 'Lande Green', code: 'LAN', hue: 115, light: 0.9, css: '#3f9a3a' },
+  { name: 'Kerbrume Red', code: 'KER', hue: -28, light: 0.95, css: '#d8342f' },
+  { name: 'Granit Violet', code: 'GRA', hue: 255, light: 1, css: '#8a45d6' },
+  { name: 'Phare Teal', code: 'PHA', hue: 160, light: 0.95, css: '#1aa39a' },
 ];
 // free-for-all: each rider in one of these
 export const SOLO_KITS = [[205, 1], [115, 0.9], [-28, 0.95], [255, 1], [160, 0.95], [30, 1.1], [190, 0.7], [300, 0.9], [60, 0.85], [-60, 1]];
@@ -43,11 +43,25 @@ export function seeded(seed = 1) {
   return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
 }
 
+// [1.3.2] a team's 3-letter code
+/** A name's code: its first three letters (of the first word with three, else of the name), upper case. */
+export function codeOf(name) {
+  const letters = (s) => String(s || '').normalize('NFD').replace(/[^A-Za-z]/g, '');
+  const w = String(name || '').split(/\s+/).find((x) => letters(x).length >= 3);
+  return (letters(w || name).slice(0, 3) || 'BKF').toUpperCase().padEnd(3, 'X');
+}
+/** A code as typed: letters only, three, upper case ('' while it's being typed). */
+export const cleanCode = (s) => String(s || '').normalize('NFD').replace(/[^A-Za-z]/g, '').slice(0, 3).toUpperCase();
+
 export function clampSize(n) { return Math.max(SIZE_MIN, Math.min(SIZE_MAX, Math.round(Number(n) || 20))); }
 /** Teams for a field: 3 to 5 (about one per 6 riders). */
 export const teamCount = (size) => Math.max(3, Math.min(5, Math.round(clampSize(size) / 6)));
 
-export function makeField({ size = 20, mode = 'ffa', difficulty = 'medium', ftp = 200, riderKg = 75, seed = 1, userName = 'You', userRole = 'leader', fatigue = null } = {}) {
+/**
+ * [1.3.2] userTeam: your own team ({ name, code, kit }: js/app/team.js) — in a team race your team (team 0) takes its name
+ * and code, and your teammates ride in its kit (the rest of the field as before).
+ */
+export function makeField({ size = 20, mode = 'ffa', difficulty = 'medium', ftp = 200, riderKg = 75, seed = 1, userName = 'You', userRole = 'leader', fatigue = null, userTeam = null } = {}) {
   const n = clampSize(size) - 1;   // (you're one of the riders)
   const rand = seeded(seed);
   const avgW = Math.max(40, ftp) * (DIFFICULTY[difficulty]?.mult ?? DIFFICULTY.medium.mult);
@@ -80,7 +94,9 @@ export function makeField({ size = 20, mode = 'ffa', difficulty = 'medium', ftp 
     const slot = new Map(order.map((r, i) => { const round = Math.floor(i / n), k = i % n; return [r, round % 2 ? n - 1 - k : k]; }));
     const mine = slot.get(you), swap = (k) => (k === mine ? 0 : k === 0 ? mine : k);
     teams[0].members.push('you');
-    for (const b of bots) { const t = teams[swap(slot.get(b))]; b.team = t.id; t.members.push(b.id); b.hue = t.hue; b.light = t.light; b.css = t.css; }
+    if (userTeam?.name) { teams[0].name = userTeam.name; teams[0].code = userTeam.code || teams[0].code; teams[0].mine = true; }
+    if (userTeam?.kit?.jersey) { teams[0].kit = userTeam.kit; teams[0].css = userTeam.kit.jersey.a; }
+    for (const b of bots) { const t = teams[swap(slot.get(b))]; b.team = t.id; t.members.push(b.id); b.hue = t.hue; b.light = t.light; b.css = t.css; if (t.kit) b.kit = t.kit; }
     for (const t of teams) {
       const mine = bots.filter((b) => b.team === t.id);
       if (!mine.length) continue;
