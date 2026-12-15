@@ -8,7 +8,9 @@ import { PREVIEW_INDEX, previewShots, shotsHtml, prunePreviewCache } from '../ro
 import { $, log, settings, imperial, fmtDist, distUnit, fmtElev, elevUnit, fmtTime, escapeHtml } from './core.js';
 import { chosen, renderStart, fmtPlanTime, chosenPlan, renderOptsSummary, renderRouteSelector, lapView } from './route-options.js';
 import { parkItems, netItems, cityScenery, routeOutline, drawThumbs, VELODROME_ITEM } from './routes-menu.js';
-import { selectedPlace } from './place-map.js';   // [place map]
+import { selectedPlace } from './place-map.js';
+import { renderVeloPick, veloRecordsHtml } from './velodrome-ui.js';   // [1.5.0]
+import { velo } from './velo-choice.js';   // [place map]
 import { placeHero, routeHero } from './place-hero.js';   // [menu-map]
 import { previewRoute, loadRouteItem, routePicked } from './route-loading.js';
 import { previewWorkout, workoutStats, renderRouteWorkout } from './workouts-ui.js';
@@ -77,9 +79,10 @@ function renderPreview() {
     $('planOpen').hidden = !r.netRide || !!selectedPlace()?.city;   // ([menu-map] a city's own tile, under its map, plans one)
     if (r.netRide) $('pvDesc').innerHTML = `${r.note ? `${escapeHtml(r.note)}. ` : ''}At each junction choose left, straight, right or back with ◀ ▶ on the handlebars (or <kbd>A</kbd> <kbd>D</kbd>) — or follow the plan.`;
     if (!r.netRide) $('pvDesc').innerHTML = r.endless ? `${escapeHtml(r.note)}. Every mile choose flat, rolling, climb or descend with ◀ ▶ on the handlebars (or <kbd>A</kbd> <kbd>D</kbd>) — do nothing to keep the terrain.`
+      : r.velodrome ? `${escapeHtml(r.note || '')}<h4 class="velo-h">Records</h4>${veloRecordsHtml()}`   // ([1.5.0] the velodrome's records)
       : r.hasElevation ? '' : '<span class="warn">No elevation in this file — it will ride flat.</span>';
     map.hidden = !!hero; chart.hidden = false;
-    $('routeOpts').hidden = false;
+    $('routeOpts').hidden = !!(r.velodrome && velo.mode === 'event');   // ([1.5.0] an event sets its own length)
     renderRouteSelector(r, cp);
     // the leg being ridden, in riding order, with the planned stretch bright and its finish line
     const span = legSpan(r, startM);
@@ -124,7 +127,8 @@ function renderPreview() {
     const line = scene && routeOutline(scene);
     if (line) drawTrace(map, line, 0);
   }
-  renderRouteWorkout(chosen === 'route' ? previewRoute : null);   // [workouts on routes] Ride a workout (on this route)
+  renderRouteWorkout(chosen === 'route' && !(previewRoute?.velodrome && velo.mode === 'event') ? previewRoute : null);   // [workouts on routes] Ride a workout (on this route)
+  renderVeloPick();   // [1.5.0]
   renderAchFold(menuMapId());
   renderStart();
 }

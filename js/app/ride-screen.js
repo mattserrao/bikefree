@@ -54,16 +54,19 @@ async function startRide() {
       }
     } else if (!sameAsCurrent() || session.mode !== 'route') {
       session.setRoute(previewRoute, startM, finishM, goalM);
+      session.trackEvent = cp.event?.id || null;   // ([1.5.0] a velodrome track event: js/app/velodrome-ui.js times it)
       log('app', `Riding route: ${previewRoute.name} (${finishM != null ? `${fmtDist(finishM, 1)} ${distUnit()} to the finish`
         : goalM != null ? `goal in ${fmtDist(goalM, 1)} ${distUnit()}, then keep riding` : `${fmtDist(previewRoute.total, 1)} ${distUnit()}${previewRoute.closed ? ' loop' : ''}`})`, 'ok');
     }
   } else if (chosen === 'workout') {
+    session.trackEvent = null;
     if (!previewWorkout) return;
     if (!(session.mode === 'workout' && session.workout === previewWorkout && !session.workoutDone)) {
       session.setWorkout(previewWorkout);
       log('app', `Workout: ${previewWorkout.name} (${fmtTime(previewWorkout.duration)}, FTP ${settings.ftp} W)`, 'ok');
     }
   } else if (session.mode !== 'free') {
+    session.trackEvent = null;
     session.setFree();
     log('app', 'Free ride');
   }

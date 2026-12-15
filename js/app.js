@@ -22,6 +22,8 @@ import './app/ceremony.js';   // [1.3.1] the podium and the tour's ceremony
 import './app/team.js';   // [1.3.2] your team
 import './app/ghost-ui.js';   // [1.3.2] the ghost
 import './app/ach-toast.js';   // [1.4.0] achievement cards
+import './app/velo-choice.js';   // [1.5.0] the velodrome's pick
+import './app/velodrome-ui.js';   // [1.5.0] the velodrome's laps, events, records, calls
 import './app/tours-ui.js';     // [home, 14 Dec] stage races (PR B)
 import './app/preview.js';
 import './app/city-panel.js';

@@ -205,7 +205,8 @@ export function drawTrace(canvas, route, pos, { markerOnly = false, section = nu
     const total = route.total || last * 10;
     let a = section[0], left = Math.min(section[1] - section[0], total * 3);
     while (left > 0) {
-      const x0 = ((a % total) + total) % total, run = Math.min(left, total - x0);
+      let x0 = ((a % total) + total) % total; if (total - x0 < 1e-6) x0 = 0;   // ([1.5.0] a lap's end in floating point: 995.99999… had made a run of 1e-13 m, the loop all but endless)
+      const run = Math.min(left, total - x0);
       const i0 = Math.round(x0 / 10), i1 = Math.min(last, Math.round((x0 + run) / 10));
       if (i1 > i0) path(i0, i1, tok('--accent', '#7aa9f5'), 3.5);
       a += run; left -= run;

@@ -200,6 +200,7 @@
         <div class="facts" id="pvFacts"></div>
         <!-- [1.0.1] (owner: "Sticky Start") Start, its note and the workout line stay in view down the long preview -->
         <div class="pv-go" id="pvGo">
+        <div class="velo-pick" id="veloPick" hidden></div>   <!-- [1.5.0] the velodrome: Laps · Free ride · Track event (js/app/velodrome-ui.js) -->
         <button id="startBtn" class="primary start">Start riding</button>
         <div class="start-note" id="startNote"></div>
         <!-- [workouts on routes, 14 Dec] ride a workout on this route: the trainer holds its watts, the route is the scenery -->
@@ -306,6 +307,7 @@
         <div class="hud-title" id="hTitle"></div>
         <div class="pill pacer" id="hPacer" hidden><i class="chk"></i><span id="hPacerT">Pacer</span></div>
         <div class="pill draft" id="hDraft" hidden><span>Drafting</span><b id="hDraftV"></b></div>
+        <div class="pill velo-call" id="hVeloCall" hidden></div>   <!-- [1.5.0] the velodrome's calls -->
         <div class="pill ghost" id="hGhost" hidden><span id="hGhostL">Ghost</span><b id="hGhostV"></b></div>   <!-- [1.3.2] js/app/ghost-ui.js -->
         <div class="pill big" id="hState">Pedal to start</div>
         <div class="glass turn-prompt" id="hTurn" hidden></div>
@@ -661,6 +663,7 @@
       <div class="sum-kit" id="sumKit" hidden></div>
       <div class="sum-laps" id="sumLaps"></div>
       <div class="sum-laps sum-segs" id="sumSegs" hidden></div>
+      <div class="sum-laps sum-track" id="sumTrack" hidden></div>
       <div class="ftp-result" id="sumFtp" hidden></div>
       <div class="sum-extras" id="sumExtras" hidden></div>
       <div class="sum-extras sum-map" id="sumMap" hidden></div>
