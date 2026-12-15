@@ -98,13 +98,13 @@
           <section class="hub-card hub-next" id="hubNext" hidden></section>
           <section class="hub-card hub-last" id="hubLast" hidden></section>
           <section class="hub-card" id="hubAch">
-          <h3>Achievements <button type="button" class="link" id="hubAchAll">All</button></h3>
+          <h3>Achievements</h3>   <!-- ([1.5.2] the whole card opens them: no "All" link) -->
+          <div class="hub-ach" id="hubAchList"></div>
           <small class="hub-mu" id="hubAchCount"></small>
-          <ul class="hub-list" id="hubAchList"></ul>
         </section>
           <section class="hub-card" id="hubKit">
-          <h3>Rider kit <button type="button" class="link" id="hubKitBtn">Change</button></h3>
-          <div class="hub-kit"><span class="kit-sw" id="hubKitSw"></span><div><b id="hubKitName">bikefree</b><small class="hub-mu" id="hubKitSum"></small></div></div>
+          <h3>Rider kit</h3>   <!-- ([1.5.2] the whole card opens it: no "Change" link; your rider in your kit, a 3D still) -->
+          <div class="hub-kit"><div class="hub-kit-pic" id="hubKitPic"><span class="kit-sw" id="hubKitSw"></span></div><div><b id="hubKitName">bikefree</b><small class="hub-mu" id="hubKitSum"></small></div></div>
         </section>
         </div>
       </div>
@@ -204,6 +204,15 @@
         <button id="startBtn" class="primary start">Start riding</button>
         <div class="start-note" id="startNote"></div>
         <!-- [workouts on routes, 14 Dec] ride a workout on this route: the trainer holds its watts, the route is the scenery -->
+        <!-- [1.6.0] Team Practice: you + 3 bots in a paceline, the team's averaged watts set the speed (js/app/practice-ui.js) -->
+        <div class="pv-tp" id="pvTeam" hidden>
+          <label class="tp-sw"><input type="checkbox" id="tpOn"> Team practice</label>
+          <div class="tp-more" id="tpMore" hidden>
+            <select class="rb-sel" id="tpPct" aria-label="Team target"></select>
+            <label class="tp-sw"><input type="checkbox" id="tpVs"> vs another team</label>
+          </div>
+          <small class="tp-sub" id="tpSub"></small>
+        </div>
         <div class="pv-wk" id="pvWk">
           <button type="button" class="link" id="wkOpen">Ride a workout</button>
           <div class="wk-chosen" id="wkChosen" hidden></div>
@@ -631,6 +640,17 @@
 
   <!-- [rider kit, 13 Dec] The kit picker (js/app/kit-ui.js): the rider turning in 3D, the slots, the items (locked ones greyed
        with how to earn them) -->
+  <!-- [1.5.2] (owner: the setup profile box's button "Sign in", which "opens the sign-in/create account options") the
+       online account on its own: sign in, create an account, then which profile it is (js/app/account-ui.js openAccount) -->
+  <dialog id="acctDlg" class="acct-dlg">
+    <form method="dialog">
+      <h2 id="acctDlgTitle">Sign in</h2>
+      <div id="acctDlgBody" class="account"></div>
+      <p class="muted small">Or <button type="button" class="link" id="acctDlgLocal">set up a profile on this device only</button>.</p>
+      <div class="dialog-actions"><button value="cancel" class="ghost">Close</button></div>
+    </form>
+  </dialog>
+
   <dialog id="kitDlg" class="kit-dlg">
     <form method="dialog">
       <h2>Rider kit</h2>
@@ -732,7 +752,7 @@
     <form method="dialog">
       <h2 id="achTitle">Achievements</h2>
       <!-- [1.1.0] filters: earned or still to do, and a jump to a section -->
-      <div class="rb-bar ach-filter"><div class="rb-chips" id="achShow" role="group" aria-label="Show"><button type="button" data-v="all" class="on" aria-pressed="true">All</button><button type="button" data-v="todo" aria-pressed="false">To do</button><button type="button" data-v="done" aria-pressed="false">Earned</button></div><select class="rb-sel" id="achJump" aria-label="Go to"></select></div>
+      <div class="rb-bar ach-filter"><div class="rb-chips" id="achShow" role="group" aria-label="Show"><button type="button" data-v="all" class="on" aria-pressed="true">All</button><button type="button" data-v="todo" aria-pressed="false">To do</button><button type="button" data-v="done" aria-pressed="false">Earned</button></div><select class="rb-sel" id="achCat" aria-label="Category"></select><select class="rb-sel" id="achJump" aria-label="Go to"></select></div>   <!-- ([1.5.2] a category: type, place, levels, kit unlocks) -->
       <div class="ach-list" id="achList"></div>
       <div class="dialog-actions">
         <button type="button" id="lbBtn">Leaderboards</button>

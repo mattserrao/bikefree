@@ -1204,6 +1204,18 @@ canvas.pm-trace { width: 100%; aspect-ratio: 1.22; display: block; border-radius
 .tour-h { margin: 14px 0 6px; font-size: 14px; } .tour-j { font-size: 13px; color: var(--muted); }
 /* [workouts on routes, 14 Dec] the route preview's "Ride a workout": the chosen workout, its chart, the list */
 .pv-wk { display: grid; gap: 8px; margin: 2px 0 6px; }
+/* [1.6.0] Team Practice: one switch; its target and vs-team under it once on */
+.pv-tp { display: grid; justify-items: center; gap: 6px; margin: 2px 0; }
+.pv-tp[hidden], .tp-more[hidden] { display: none; }
+.tp-sw { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; cursor: pointer; }
+.tp-more { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: center; }
+.tp-sub { color: var(--muted); font-size: 12px; text-align: center; }
+.tp-sub:empty { display: none; }
+#hRace.tp .tp-line { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 2px 6px; font-size: 12px; }
+#hRace.tp .tp-line li { display: block; white-space: nowrap; }
+#hRace.tp .tp-line li + li::before { content: '›'; margin-right: 6px; opacity: .5; }
+#hRace.tp .tp-line li.front { text-decoration: underline; text-underline-offset: 3px; }
+#hRace.tp .tp-line li.me { color: var(--accent); font-weight: 700; }
 .pv-wk > #wkOpen { justify-self: center; }
 .wk-chosen { border: 1px solid var(--accent-line); background: var(--accent-soft); border-radius: 12px; padding: 10px 12px; display: grid; gap: 4px; }
 .wk-line { display: flex; gap: 8px; align-items: baseline; }
@@ -1614,3 +1626,56 @@ canvas.pm-trace { width: 100%; aspect-ratio: 1.22; display: block; border-radius
 .hub-tap:hover { border-color: var(--accent-line); box-shadow: 0 4px 14px rgba(0,0,0,.06); }
 .hub-tap:active { transform: scale(.99); }
 .hub-tap:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* [1.5.2] the account dialog (the home's Sign in) */
+.acct-dlg { width: min(440px, calc(100vw - 32px)); }
+.acct-dlg form { display: grid; gap: 12px; }
+.acct-dlg .dialog-actions { display: flex; justify-content: flex-end; }
+.acct-dlg .acct-form { display: grid; gap: 10px; }
+.acct-dlg .acct-form label { display: grid; gap: 4px; font-size: 13px; }
+.acct-dlg .acct-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.acct-dlg .acct-profiles { display: grid; gap: 8px; }
+#hpAcct { cursor: pointer; }
+.acct-dlg input[type="email"], .acct-dlg input[type="password"] { font: inherit; font-size: 16px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); width: 100%; box-sizing: border-box; }
+.acct-dlg input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; border-color: transparent; }
+.acct-dlg #acctIn { background: var(--accent); color: #fff; border-color: transparent; font-weight: 700; }
+.acct-dlg .acct-row button { padding: 10px 16px; border-radius: 10px; }
+/* [1.5.2] the home's Rider kit (a 3D still of your rider) and Achievements (the latest, or the next goal) */
+.hub-kit { display: grid; grid-template-columns: 132px 1fr; gap: 12px; align-items: center; }
+.hub-kit-pic { width: 132px; height: 100px; border-radius: 12px; background: linear-gradient(180deg, var(--inset), var(--surface)); display: grid; place-items: center; overflow: hidden; }
+.hub-kit-pic img { width: 100%; height: 100%; object-fit: contain; }
+.hub-kit-pic.has-pic .kit-sw { display: none; }
+.hub-ach { margin: 8px 0 6px; }
+.ach-card { display: grid; grid-template-columns: 44px 1fr; gap: 12px; align-items: center; padding: 10px 12px; border-radius: 12px; background: var(--inset); }
+.ach-card .ach-ic { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: #fff; }
+.ach-card .ach-ic svg { width: 24px; height: 24px; }
+.ach-card > span:last-child { display: grid; gap: 2px; min-width: 0; }
+.ach-card b { font-size: 15px; }
+.ach-card > span:last-child > span { font-size: 13px; color: var(--muted); }
+.ach-card small { font-size: 12px; color: var(--muted); }
+.ach-card.todo { opacity: .78; }
+.ach-card.todo .ach-ic { background: var(--line); color: var(--muted); }
+.ach-card .ach-bar { display: block; height: 4px; border-radius: 2px; background: var(--line); margin-top: 4px; overflow: hidden; }
+.ach-card .ach-bar > i { display: block; height: 100%; background: var(--accent); }
+/* [1.5.2] the home's Achievements: the latest five, one at a time (a cross-fade), dots for which */
+.ach-rot { display: grid; }
+.ach-rot > .ach-slide { grid-area: 1 / 1; opacity: 0; transform: translateY(4px); transition: opacity .45s, transform .45s; pointer-events: none; }
+.ach-rot > .ach-slide.on { opacity: 1; transform: none; }
+.ach-dots { display: flex; gap: 5px; justify-content: center; margin-top: 8px; }
+.ach-dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--line); transition: background .3s, width .3s; }
+.ach-dots i.on { background: var(--accent); width: 14px; border-radius: 3px; }
+.ach-card .ach-ic.kit { border: 2px solid var(--surface); box-shadow: 0 0 0 1px var(--line); }
+@media (prefers-reduced-motion: reduce) { .ach-rot > .ach-slide { transition: none; } }
+/* [1.5.2] the Achievements screen's Recent section */
+.ach-recent { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; margin-bottom: 8px; }
+.ach.ach-r { display: grid; grid-template-columns: 36px 1fr; gap: 10px; align-items: center; }
+.ach.ach-r .ach-ic { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: #fff; }
+.ach.ach-r .ach-ic svg { width: 20px; height: 20px; }
+.ach.ach-r .ach-ic.kit { border: 2px solid var(--surface); box-shadow: 0 0 0 1px var(--line); }
+.ach.ach-r > span:last-child { display: grid; gap: 1px; min-width: 0; }
+.ach-sec[hidden] { display: none; }
+#achCat { max-width: 180px; }
+/* (turning: the animation decides; the first slide's .on is for no-animation) */
+.rotating .ach-rot > .ach-slide { opacity: 0; transition: none; }
+.rotating .ach-dots i { background: var(--line); width: 6px; }
+.rotating:hover .ach-rot > .ach-slide, .rotating:hover .ach-dots i, .rotating.paused .ach-rot > .ach-slide, .rotating.paused .ach-dots i { animation-play-state: paused !important; }
+@media (prefers-reduced-motion: reduce) { .rotating .ach-rot > .ach-slide, .rotating .ach-dots i { animation: none !important; } .rotating .ach-rot > .ach-slide.on { opacity: 1; } .rotating .ach-dots i.on { background: var(--accent); width: 14px; } }

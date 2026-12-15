@@ -9,6 +9,8 @@ import { closeMenus, previewRoute } from './route-loading.js';
 import { drawWorkout } from '../views.js';
 import { workoutReach, chosen } from './route-options.js';
 import { raceSetup } from './race-ui.js';
+import { practiceOn, renderPracticeOpt } from './practice-ui.js';   // [1.6.0] Team Practice
+document.addEventListener('bf:practice', () => renderPreview());
 
 // ---------- Workouts ----------
 let workoutItems = [];
@@ -81,7 +83,8 @@ $('wkChosen').addEventListener('click', (e) => {
 /** The route preview's workout line (called from renderPreview on a route): the chosen workout, its chart and how far it goes. */
 function renderRouteWorkout(r) {
   const box = $('pvWk'), w = routeWorkout, chart = $('pvWkChart');
-  const show = chosen === 'route' && !!r && !r.endless;
+  const show = chosen === 'route' && !!r && !r.endless && !practiceOn(r);   // ([1.6.0] a team practice rides without one)
+  renderPracticeOpt(chosen === 'route' ? r : null);
   box.hidden = !show;
   if (!show) return;
   $('wkOpen').hidden = !!w;
@@ -98,7 +101,7 @@ function renderRouteWorkout(r) {
   drawWorkout(chart, w, 0, settings.ftp, 1);
 }
 /** What Start rides on a route: the chosen workout (never in a race). */
-const workoutForStart = () => (routeWorkout && !raceSetup().on ? routeWorkout : null);
+const workoutForStart = () => (routeWorkout && !raceSetup().on && !practiceOn() ? routeWorkout : null);   // ([1.6.0] nor in a team practice)
 
 function previewSelectedWorkout() {
   const item = workoutItems.find((w) => w.id === selectedWorkoutId);

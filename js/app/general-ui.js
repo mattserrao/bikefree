@@ -3,6 +3,7 @@
 // past rides count, unlocked without a toast) and after each saved ride (a toast for each new one). Shown first in the
 // Achievements panel and counted on the home screen.
 // (Part of the app: js/app.js imports every module in js/app/.)
+import { catOf } from './ach-feed.js';   // [1.5.2]
 import { veloFacts } from './velodrome-ui.js';   // [1.5.0]
 import * as store from '../store.js';
 import { dataStore } from '../data/index.js';
@@ -90,6 +91,21 @@ export async function countriesRidden() {
 }
 
 /** The Achievements panel's General section (cards like a map's). */
+/** [1.5.2] The easiest General achievement not yet earned (the furthest along; then the fewest XP): the home's placeholder. */
+export async function nextGoal() {
+  const doc = await loadDoc();
+  if (!doc) return null;
+  const u = profiles.active?.id || 'local';
+  const [f, state] = await Promise.all([facts(), dataStore().getAchievements(u).catch(() => [])]);
+  const on = new Set(state.filter((s) => s.unlockedAt).map((s) => s.achievementId));
+  const left = generalStatus(doc, f).filter((x) => !x.done && !on.has(x.a.id) && x.need > 0)
+    .sort((x, y) => (y.have / y.need - x.have / x.need) || (x.a.xp - y.a.xp) || (x.need - y.need));
+  const x = left[0]; if (!x) return null;
+  const n = (v) => Math.floor(v).toLocaleString();
+  const unit = x.a.criteria.metric === 'km' ? ' km' : x.a.criteria.metric === 'climbM' ? ' m' : '';
+  return { name: x.a.name, description: x.a.description, icon: x.a.icon || 'medal', pct: Math.min(1, x.have / x.need), progress: `${n(x.have)} / ${n(x.need)}${unit}` };
+}
+
 export async function generalCards() {
   const doc = await loadDoc();
   if (!doc) return null;
@@ -104,7 +120,7 @@ export async function generalCards() {
   let html = '';
   for (const g of [...new Set(rows.map((x) => x.a.group))]) {
     const list = rows.filter((x) => x.a.group === g).sort((x, y) => (y.on - x.on) || (y.have / y.need - x.have / x.need));
-    html += `<h4 class="ach-group">${escapeHtml(g)}</h4><div class="ach-grid">` + list.map((x) => `<div class="ach${x.on ? ' on' : ''}"><b>${escapeHtml(x.a.name)}</b><span>${escapeHtml(x.a.description)}</span>` +
+    html += `<h4 class="ach-group">${escapeHtml(g)}</h4><div class="ach-grid">` + list.map((x) => `<div class="ach${x.on ? ' on' : ''}" data-cat="${catOf(x.a, x.a.group)}"><b>${escapeHtml(x.a.name)}</b><span>${escapeHtml(x.a.description)}</span>` +
       `<small>${x.on ? `Unlocked${at.get(x.a.id) ? ` ${new Date(at.get(x.a.id)).toLocaleDateString([], { dateStyle: 'medium' })}` : ''}` : fmt(x)}</small>` +
       `${x.on ? '' : `<i class="ach-bar"><i style="width:${Math.round((x.have / x.need) * 100)}%"></i></i>`}</div>`).join('') + '</div>';
   }

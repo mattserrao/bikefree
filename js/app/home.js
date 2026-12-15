@@ -8,6 +8,7 @@
 // The view is #setup's data-view (css/style.css shows and hides the parts); the header's logo goes home and a breadcrumb
 // says where you are. The trainer chip is on the home screen only (owner), and anywhere while the demo's on.
 // (Part of the app: js/app.js imports every module in js/app/.)
+import { account, openAccount } from './account-ui.js';   // [1.5.2]
 import { dataStore } from '../data/index.js';
 import * as store from '../store.js';   // [1.0.1] your last route (the Routes card's live line)
 import { levelFor, xpForLevel } from '../xp.js';
@@ -16,7 +17,20 @@ import { $, profiles, settings, imperial, escapeHtml, toast, fmtDist, distUnit, 
 import { chooseWorkout } from './workouts-ui.js';   // [workouts on routes]
 import { setRoutePicked } from './route-loading.js';
 import { showPane } from './route-options.js';
-import { kitNow, swatchCss, isUnlocked, openKit } from './kit-ui.js';
+import { kitNow, swatchCss, isUnlocked, openKit, kitSnapshot, kitSeen } from './kit-ui.js';
+import { ACH_ICONS } from './ach-toast.js';   // [1.5.2]
+import { buildFeed, levelTimes, catOf } from './ach-feed.js';
+export const ACH_CARD = { n: 5, everyS: 5, pauseS: 8 };
+/** The keyframes for n slides: each shown for its share of the turn (a short fade either side). */
+function rotStyle(n) {
+  if (document.getElementById(`achRotCss${n}`)) return;
+  const share = 100 / n, fade = Math.min(4, share / 6);
+  const el = document.createElement('style'); el.id = `achRotCss${n}`;
+  el.textContent = `@keyframes achRot${n}{0%{opacity:0;transform:translateY(4px)}${fade.toFixed(2)}%{opacity:1;transform:none}${(share - fade).toFixed(2)}%{opacity:1;transform:none}${share.toFixed(2)}%{opacity:0}100%{opacity:0}}`
+    + `@keyframes achDot${n}{0%{background:var(--accent);width:14px}${(share - 0.01).toFixed(2)}%{background:var(--accent);width:14px}${share.toFixed(2)}%{background:var(--line);width:6px}100%{background:var(--line);width:6px}}`;
+  document.head.appendChild(el);
+}
+import { nextGoal } from './general-ui.js';
 import { loadAchievementsDoc, segmentMaps } from './segments-ui.js';
 
 const VIEWS = ['home', 'routes', 'races'];   // ([workouts on routes, 14 Dec] Workouts is an option on a route now)
@@ -61,7 +75,11 @@ $('hub').addEventListener('click', (e) => {
 });
 // (the cards open the dialogs the header's buttons open)
 const press = (id) => () => $(id)?.click();
-$('hpEdit').addEventListener('click', press('profileBtn'));
+// [1.5.2] (owner: "the “create your profile” button in the setup profile box to be “sign-in”. This then opens the sign-in/
+//  create account options") signed out with no profile yet: Sign in (the account dialog, which also offers a profile on
+//  this device only); otherwise Edit profile
+$('hpEdit').addEventListener('click', () => { if ($('hpEdit').dataset.act === 'signin') openAccount(); else $('profileBtn').click(); });
+document.addEventListener('bf:account', () => renderHome());
 // [1.5.1] (owner: "clicking next unlock should open player customization"; "Clicking achievements should open achievements.
 //  Shouldn't need to use a small “all” button"; "Clicking rider kit should open rider kit") — the whole card opens it
 const cardOpens = (id, fn) => {
@@ -93,7 +111,9 @@ export async function renderHome() {
   $('hpName').textContent = p.name?.trim() || 'Set up profile';
   // ([1.1.0] one profile prompt: this card — the header's chip just the avatar until there's a name; no banner)
   const named = !!p.name?.trim();
-  $('hpEdit').textContent = named ? 'Edit profile' : 'Create your profile';
+  const signIn = !named && account().configured && !account().signedIn;
+  $('hpEdit').dataset.act = signIn ? 'signin' : 'edit';
+  $('hpEdit').textContent = named ? 'Edit profile' : signIn ? 'Sign in' : 'Create your profile';
   $('hpEdit').classList.toggle('primary', !named);
   $('profileBtn').classList.toggle('no-name', !named);
   const kg = Number(p.weightKg) || settings.riderKg;
@@ -107,8 +127,15 @@ export async function renderHome() {
   $('hpXpText').textContent = L.to != null ? `${fmtXp(L.xp - L.from)} of ${fmtXp(L.to - L.from)} XP to level ${L.level + 1}` : `${fmtXp(L.xp)} XP · top level`;
   // kit
   const k = kitNow();
-  if (k.jersey) { $('hubKitSw').style.background = swatchCss(k.jersey); $('hubKitName').textContent = k.jersey.name; }
+  if (k.jersey) { $('hubKitSw').style.background = swatchCss(k.jersey); $('hubKitName').textContent = [k.jersey.name, KIT_ITEMS.find((i) => i.id === k.choice.bike)?.name].filter(Boolean).join(' · '); }
   $('hubKitSum').textContent = `${k.earned} of ${k.total} items earned`;
+  kitSnapshot(320, 240).then((url) => {   // ([1.5.2] your rider in your kit: a 3D still, made once per kit)
+    if (me !== run || !url) return;
+    const box = $('hubKitPic'); let img = box.querySelector('img');
+    if (!img) { img = document.createElement('img'); img.alt = 'Your rider in your kit'; box.prepend(img); }
+    if (img.src !== url) img.src = url;
+    box.classList.add('has-pic');
+  });
   renderAchCard(me);
   renderLive(me);
   renderNext(me, L);
@@ -208,6 +235,16 @@ async function renderLive(me) {
   $('hmRacesLive').textContent = t ? `Under way · ${t.name}, stage ${t.stage + 1} of ${t.stages.length}` : 'New · the Grand Tour des Brumes, 8 stages';
 }
 
+/** "just now", "5 min ago", "3 h ago", "2 days ago", else the date. */
+function ago(t) {
+  if (!Number.isFinite(t)) return '';
+  const s = (Date.now() - t) / 1000;
+  if (s < 90) return 'just now';
+  if (s < 3600) return `${Math.round(s / 60)} min ago`;
+  if (s < 86400) return `${Math.round(s / 3600)} h ago`;
+  if (s < 86400 * 14) { const d = Math.round(s / 86400); return d === 1 ? 'yesterday' : `${d} days ago`; }
+  return new Date(t).toLocaleDateString([], { dateStyle: 'medium' });
+}
 /** Achievements: how many of every map's (and the general list's) are earned, and the latest three. */
 async function renderAchCard(me) {
   const u = profiles.active?.id || 'local';
@@ -218,13 +255,45 @@ async function renderAchCard(me) {
   if (me !== run) return;
   const names = new Map();
   let total = 0;
-  for (const d of docs) for (const a of d?.achievements || []) { names.set(a.id, { name: a.name, map: d.map === 'general' ? 'General' : mapName.get(d.map) || d.name || d.map }); total++; }
+  for (const d of docs) for (const a of d?.achievements || []) {
+    const gen = d.map === 'general' || !d.map;
+    names.set(a.id, { name: a.name, description: a.description, icon: a.icon, place: gen ? null : mapName.get(d.map) || d.name || d.map, placeId: gen ? 'general' : d.map, cat: catOf(a, a.group) });
+    total++;
+  }
   const got = state.filter((s) => s.unlockedAt && names.has(s.achievementId)).sort((a, b) => new Date(b.unlockedAt) - new Date(a.unlockedAt));
   $('hubAchCount').textContent = total ? `${got.length} of ${total} earned` : '';
-  $('hubAchList').innerHTML = got.slice(0, 3).map((s) => {
-    const n = names.get(s.achievementId);
-    return `<li><b>${escapeHtml(n.name)}</b><small>${escapeHtml(String(n.map || ''))}</small></li>`;
-  }).join('') || '<li class="hub-mu">Ride a route to earn your first</li>';
+  // ([1.5.2] owner: "achievements should show a recent achievement, or a placeholder box for an unsigned in / brand new
+  //  account"; then "scroll through up to 5 of the most recent" — auto-rotating, only what's earned) the feed's latest five
+  //  (achievements, levels reached, kit unlocks: js/app/ach-feed.js), one at a time; none yet: the next goal, greyed
+  const [awards, seen] = await Promise.all([dataStore().getXpAwards ? dataStore().getXpAwards(u).catch(() => []) : [], Promise.resolve(kitSeen(u))]);
+  if (me !== run) return;
+  const feed = buildFeed({ state, defs: names, levels: levelTimes(awards), seen }).slice(0, ACH_CARD.n);
+  const card = (n, sub, extra = '', cls = '') => {
+    const ic = n.kind === 'kit' && n.item ? `<span class="ach-ic kit" style="background:${swatchCss(n.item)}"></span>` : `<span class="ach-ic">${ACH_ICONS[n.icon] || ACH_ICONS.medal}</span>`;
+    return `<div class="ach-card${cls}">${ic}<span><b>${escapeHtml(n.name)}</b><span>${escapeHtml(n.description || '')}</span><small>${escapeHtml(sub)}</small>${extra}</span></div>`;
+  };
+  const box = $('hubAchList');
+  box.classList.remove('rotating', 'paused');
+  if (feed.length) {
+    box.innerHTML = `<div class="ach-rot">${feed.map((n, i) => `<div class="ach-slide${i ? '' : ' on'}">${card(n, [n.kind === 'level' ? 'Level reached' : n.kind === 'kit' ? 'Kit unlocked' : '', ago(n.at), n.place].filter(Boolean).join(' · '))}</div>`).join('')}</div>`
+      + (feed.length > 1 ? `<div class="ach-dots" aria-hidden="true">${feed.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>` : '');
+    if (feed.length > 1) {
+      // (a CSS animation turns them — no timer: each slide and dot in its turn, ACH_CARD.everyS apiece; paused while
+      //  hovered, and for a while after a touch)
+      rotStyle(feed.length);
+      const rot = box.querySelector('.ach-rot'), dots = box.querySelector('.ach-dots');
+      for (const el of [...rot.children, ...dots.children]) el.style.animation = '';
+      [...rot.children].forEach((el, i) => { el.style.animation = `achRot${feed.length} ${feed.length * ACH_CARD.everyS}s ${i * ACH_CARD.everyS}s infinite`; });
+      [...dots.children].forEach((el, i) => { el.style.animation = `achDot${feed.length} ${feed.length * ACH_CARD.everyS}s ${i * ACH_CARD.everyS}s infinite`; });
+      box.classList.add('rotating');
+      box.ontouchstart = () => { box.classList.add('paused'); clearTimeout(box._resume); box._resume = setTimeout(() => box.classList.remove('paused'), ACH_CARD.pauseS * 1000); };
+    }
+  } else {
+    const g = await nextGoal().catch(() => null);
+    if (me !== run) return;
+    box.innerHTML = g ? card({ name: g.name, description: g.description, icon: g.icon }, `Next goal · ${g.progress}`, `<i class="ach-bar"><i style="width:${Math.round(g.pct * 100)}%"></i></i>`, ' todo')
+      : card({ name: 'Your first achievement', description: 'Ride a route to earn your first' }, 'Next goal', '', ' todo');
+  }
 }
 
 document.addEventListener('bf:home', () => { if (view === 'home') renderHome(); });

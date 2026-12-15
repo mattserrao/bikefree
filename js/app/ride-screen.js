@@ -16,7 +16,8 @@ import { renderHudStatic, renderHud, renderTurnPrompt } from './hud.js';
 import { previewRoute } from './route-loading.js';
 import { previewWorkout, workoutForStart } from './workouts-ui.js';
 import { openSummary } from './summary.js';
-import { prepareRace, raceRidersFor, raceDots, currentRace, raceCall } from './race-ui.js';   // [features, 12 Dec] races against bots
+import { prepareRace, raceRidersFor, raceDots, currentRace, raceCall } from './race-ui.js';
+import { preparePractice, practiceRidersFor, practiceDots, currentPractice, practiceCall } from './practice-ui.js';   // [1.6.0] Team Practice   // [features, 12 Dec] races against bots
 import { ghostNow } from './ghost-ui.js';   // [1.3.2] the ghost
 import { showTips } from './load-tips.js';   // [1.4.0] tips while it loads
 
@@ -85,6 +86,7 @@ async function startRide() {
   session.setScenery(session.mode === 'route' ? null : route);
   if (!session.hasRide || pacerKey !== rideKey()) resetPacer();
   prepareRace();   // [features, 12 Dec] (a race, when on, for this route ride: its grid round you)
+  preparePractice({ workout: session.inWorkout });   // [1.6.0] (a team practice, when on: never with a race or a workout)
   setLoadInfo(run, route);
   await openWorld(route);
   if (run !== loadRun) return;
@@ -299,6 +301,7 @@ document.addEventListener('keydown', (e) => {
   else if ((k === 'n' || k === 'N') && session.inWorkout) session.skipSegment();
   else if ((k === 'm' || k === 'M') && onRideScreen) cycleMinimap();
   else if (['1', '2', '3', '4'].includes(k) && onRideScreen && currentRace()) raceCall(['attack', 'chase', 'pull', 'sitin'][+k - 1]);   // ([home, 14 Dec] your team's calls)
+  else if (['1', '2', '3'].includes(k) && onRideScreen && currentPractice()) practiceCall(['swap', 'harder', 'easier'][+k - 1]);   // ([1.6.0] the practice's calls)
   else if ((k === 'a' || k === 'A' || k === 'd' || k === 'D') && onRideScreen && session.turnRide) { if (session.turn(k === 'a' || k === 'A' ? -1 : 1)) renderTurnPrompt(true); }
   else if ((k === ',' || k === '.') && trainer.demo) setDemoSpeed(DEMO_MPH + (k === '.' ? 5 : -5));
   else if ((k === 'f' || k === 'F') && onRideScreen) toggleFullscreen();
@@ -373,13 +376,13 @@ function renderMinimap(now = performance.now(), force = false) {
     const up = net.prompt(pos, session.speedMps);
     const span = net.profileSpan(pos);
     drawNetworkMinimap($('hMapCanvas'), net, pos, { mode: settings.minimap === 'course' ? 'course' : 'follow', now,
-      pacerPos: !pacer.on ? null : pacerPath(route) ? pacerPath(route).latLon(pacerPosOn(route)) : pacerPosOn(route), up, others: raceDots(route),
+      pacerPos: !pacer.on ? null : pacerPath(route) ? pacerPath(route).latLon(pacerPosOn(route)) : pacerPosOn(route), up, others: raceDots(route) || practiceDots(route),
       aheadTo: Math.max(span[1], net.endOf(Math.min(net.entries.length - 1, net.entryAt(pos) + 1))) });
     return;
   }
   drawMinimap($('hMapCanvas'), route, riderPosOn(route), {
     mode: settings.minimap === 'course' ? 'course' : 'follow', now,
-    pacerPos: pacer.on ? pacerPosOn(route) : null, others: raceDots(route),   // ([features] the race's field)
+    pacerPos: pacer.on ? pacerPosOn(route) : null, others: raceDots(route) || practiceDots(route),   // ([features] the race's field)
   });
 }
 function applyHudPrefs() {
@@ -505,7 +508,7 @@ function wireWorld(route) {
       grade: pacer.grade, power: session.running ? pacer.watts : 0, ftp: settings.ftp, path: pacerPath(route) };
   });
   // [features, 12 Dec] the race's field (js/app/race-ui.js): each bot's route metre, lane, speed and kit
-  world.setRaceSource?.(() => raceRidersFor(route));
+  world.setRaceSource?.(() => raceRidersFor(route) || practiceRidersFor(route));
   world.setGhostSource?.(() => ghostNow(route));   // [1.3.2] your best beside you (js/app/ghost-ui.js)
 }
 function cycleWeather() {

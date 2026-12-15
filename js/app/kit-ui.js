@@ -42,8 +42,19 @@ let unlocked = new Set(KIT_ITEMS.filter((i) => i.unlock.some((r) => r.type === '
 let choice = cleanChoice(storedChoice(), unlocked);
 
 /** Work out what's earned and dress the rider in the (cleaned) choice. Called at start, on a rider change, after a ride. */
+const SEEN = (u) => `bikefree.kitSeen.${u}`;
+/** [1.5.2] When each earnable item was first seen unlocked ({ id: time }; 0: before this was kept) — the recent feed's kit unlocks. */
+export function kitSeen(u = userId()) { try { return JSON.parse(localStorage.getItem(SEEN(u)) || 'null') || {}; } catch { return {}; } }
+function noteSeen(set, u = userId()) {
+  let seen = null;
+  try { seen = JSON.parse(localStorage.getItem(SEEN(u)) || 'null'); } catch { seen = null; }
+  const first = !seen; seen ||= {};
+  let changed = first;
+  for (const it of EARNABLE) if (set.has(it.id) && !(it.id in seen)) { seen[it.id] = first ? 0 : Date.now(); changed = true; }
+  if (changed) try { localStorage.setItem(SEEN(u), JSON.stringify(seen)); } catch { /* private mode */ }
+}
 export async function refreshKit() {
-  try { unlocked = unlockedKit(await facts()); } catch (err) { log('app', `Kit: ${err?.message || err}`, 'debug'); }
+  try { unlocked = unlockedKit(await facts()); noteSeen(unlocked); } catch (err) { log('app', `Kit: ${err?.message || err}`, 'debug'); }
   choice = cleanChoice(storedChoice(), unlocked);
   setPlayerKit(resolveKit(choice));
   renderProfileKit();
@@ -176,7 +187,10 @@ function pick(id) {
 /** The rider turning in 3D on the picker's canvas: its own small renderer, made on open, disposed on close. */
 async function openView(canvas) {
   const [THREE, { loadRider }] = await Promise.all([import('../../vendor/three.js'), import('../world/rider.js')]);
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  // ([1.5.2] no real WebGL (a test page, an old browser): no preview, and no renderer error)
+  const probe = canvas.getContext('webgl2', { antialias: true, alpha: true }) || canvas.getContext('webgl', { antialias: true, alpha: true });
+  if (!(probe?.getShaderPrecisionFormat?.(probe.VERTEX_SHADER, probe.HIGH_FLOAT)?.precision > 0)) return { setKit() {}, emote() {}, dispose() {} };
+  const renderer = new THREE.WebGLRenderer({ canvas, context: probe, antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
   renderer.setSize(canvas.clientWidth || 340, canvas.clientHeight || 340, false);
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 1, .1, 50);
@@ -204,6 +218,41 @@ async function openView(canvas) {
   };
   raf = requestAnimationFrame(frame);
   return V;
+}
+
+/**
+ * [1.5.2] (owner: "the rider kit box should show a preview of your current kitted rider" — "3D still") the model in your
+ * kit and on your bike, rendered once from three-quarters front → a PNG data URL (kept for this kit: the next home visit
+ * reuses it). null where WebGL isn't to be had.
+ */
+const SNAP = new Map();
+export async function kitSnapshot(w = 320, h = 260) {
+  const kit = playerKit() || resolveKit(choice), key = `${w}x${h}|${JSON.stringify(kit)}`;
+  if (SNAP.has(key)) return SNAP.get(key);
+  const job = (async () => {
+    const [THREE, { loadRider }] = await Promise.all([import('../../vendor/three.js'), import('../world/rider.js')]);
+    const canvas = document.createElement('canvas'); canvas.width = w * 2; canvas.height = h * 2;
+    const gl = canvas.getContext('webgl2', { preserveDrawingBuffer: true, alpha: true, antialias: true });
+    if (!(gl?.getShaderPrecisionFormat?.(gl.VERTEX_SHADER, gl.HIGH_FLOAT)?.precision > 0)) return null;   // (no real WebGL: the swatch stays)
+    const renderer = new THREE.WebGLRenderer({ canvas, context: gl, alpha: true, antialias: true, preserveDrawingBuffer: true });
+    renderer.setSize(w * 2, h * 2, false);
+    const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, w / h, .1, 50);
+    cam.position.set(3.1, 1.35, 1.75); cam.lookAt(0.08, .72, 0);   // (the whole rider and bike, helmet to tyres)
+    scene.add(new THREE.HemisphereLight(0xdfe8ff, 0x3a3328, 1.6));
+    const sun = new THREE.DirectionalLight(0xfff2dd, 2.4); sun.position.set(3, 5, 2); scene.add(sun);
+    const back = new THREE.DirectionalLight(0x9fc4ff, .9); back.position.set(-3, 2, -3); scene.add(back);
+    let rider = null;
+    try {
+      rider = await loadRider();
+      scene.add(rider.group);
+      await rider.setKit(kit);
+      rider.update(new THREE.Vector3(), new THREE.Vector3(0, 0, 1), 0.6, 0, 1 / 60);   // (side on to the camera's left: a three-quarter view; one crank angle)
+      renderer.render(scene, cam);
+      return canvas.toDataURL('image/png');
+    } finally { rider?.dispose(); renderer.dispose(); renderer.forceContextLoss?.(); }
+  })().catch((err) => { log('app', `Kit snapshot: ${err?.message || err}`, 'debug'); return null; });
+  SNAP.set(key, job);
+  return job;
 }
 
 /** [1.5.1] The kit dialog, open at a slot's tab (the home's Next unlock opens it at that item's slot). */

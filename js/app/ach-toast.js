@@ -18,6 +18,8 @@ export const ACH_ICONS = {
   map: I('<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>'),
   chapel: I('<path d="M12 2v4M10 4h4"/><path d="M5 21V11l7-5 7 5v10z"/><path d="M10 21v-5a2 2 0 0 1 4 0v5"/>'),
   velodrome: I('<ellipse cx="7" cy="12" rx="5" ry="6"/><ellipse cx="17" cy="12" rx="5" ry="6"/>'),   // [1.4.0] (a figure 8)
+  level: I('<path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/>'),   // [1.5.2] a level reached (a star)
+  kit: I('<path d="M8 4l-4 3 2 4 2-1v10h8V10l2 1 2-4-4-3c-.6 1.6-2.2 2.6-4 2.6S8.6 5.6 8 4z"/>'),   // a kit unlock (a jersey)
   medal: I('<circle cx="12" cy="15" r="5"/><path d="M9 10L6 3h4l2 5 2-5h4l-3 7"/>'),
 };
 
