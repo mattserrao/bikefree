@@ -79,6 +79,13 @@ async function payGeneral(u, doc, done) {
   if (n) import('./xp-ui.js').then((m) => m.refreshXp()).catch(() => {});
 }
 
+/** [1.3.0] The countries the rider has a saved ride in (js/app/flags.js): their codes (the Côte des Brumes: 'BR'). */
+export async function countriesRidden() {
+  const [doc, f, { PLACE_FLAG }] = await Promise.all([loadDoc(), facts(), import('./flags.js')]);
+  const map = { ...(doc?.countries || {}), ...PLACE_FLAG };
+  return new Set(f.rides.map((r) => map[r.place]).filter(Boolean));
+}
+
 /** The Achievements panel's General section (cards like a map's). */
 export async function generalCards() {
   const doc = await loadDoc();

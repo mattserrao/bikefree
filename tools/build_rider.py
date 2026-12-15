@@ -26,6 +26,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, 'models', 'rider.json')
+VARIANTS_DIR = os.path.join(ROOT, 'models', 'bike')   # [1.3.0] frame shapes, the TT cockpit, wheelsets: one file each
 ATLAS_OUT = {'rider': os.path.join(ROOT, 'models', 'rider-atlas.png'), 'pacer': os.path.join(ROOT, 'models', 'pacer-atlas.png')}
 ATLAS = 2048          # atlas width; the height is set by packing (ATLAS_H)
 ATLAS_H = 2048
@@ -277,14 +278,14 @@ PIECES = []
 class Piece:
     """A mesh under construction. Faces carry a projection; rigid pieces belong to one bone,
     skinned pieces get blended weights from `cands`. `classify(face centre) -> projection` overrides."""
-    def __init__(self, name, bone=None, cands=None, ao='bike', classify=None, smooth_weights=0):
+    def __init__(self, name, bone=None, cands=None, ao='bike', classify=None, smooth_weights=0, into=None):
         self.name, self.bone, self.cands, self.ao, self.classify = name, bone, cands, ao, classify
         self.smooth_weights = smooth_weights
         self.bm = bmesh.new()
         self.lproj = self.bm.faces.layers.int.new('proj')
         self.luv = self.bm.loops.layers.uv.new('uv')
         self.projs = []
-        PIECES.append(self)
+        (PIECES if into is None else into).append(self)   # ([1.3.0] a variant's pieces: their own list)
 
     def add(self, bm, proj, flat=False):
         if proj not in self.projs: self.projs.append(proj)
@@ -450,121 +451,218 @@ CARBON = Swatch('carbon'); BLACK = Swatch('black'); ALLOY = Swatch('alloy'); RUB
 # =====================================================================================================
 # Bike (rigid): frame, fork, cockpit, saddle, bottles, drivetrain, wheels
 # =====================================================================================================
-P = Piece('Frame', bone='bike', ao='bike')
-F = FRAME_P
-P.add(cyl(BB + V(-0.043, 0, 0), BB + V(0.043, 0, 0), 0.024, 18), F)
-P.add(tube([BB + V(0, 0.012, 0.012), lerp(BB, HB, 0.5) + V(0, 0, 0.004), HB + V(0, -0.012, -0.004)], 0.022, 0.029, 14, 6), F)
-P.add(tube([BB + V(0, -0.006, 0.02), V(0, -0.075, 0.5), ST + V(0, 0, -0.02)], 0.017, 0.025, 14, 6), F)
-P.add(tube([ST + V(0, 0.01, -0.035), lerp(ST, HT, 0.5) + V(0, 0, -0.035), HT + V(0, -0.016, -0.03)], 0.016, 0.019, 14, 8), F)
-P.add(tube([HB + V(0, 0.002, -0.045), HT + V(0, -0.004, 0.002)], 0.021, 0.029, 16, 6, taper=lambda t: 1.08 - 0.12 * t), F)
-SSJ = V(0, -0.115, 0.715)        # dropped seatstay junction on the seat tube
-for s in (-1, 1):
-    P.add(tube([BB + V(s * 0.03, -0.02, -0.004), BB + V(s * 0.058, -0.2, 0.028), RH + V(s * 0.062, 0.016, 0.0)], 0.0095, 0.016, 12, 8), F)
-    P.add(tube([SSJ + V(s * 0.012, -0.01, 0), SSJ + V(s * 0.04, -0.13, -0.15), RH + V(s * 0.062, 0.008, 0.016)], 0.0085, 0.013, 12, 8), F)
-    P.add(box(RH + V(s * 0.062, 0.006, 0.006), (0.008, 0.04, 0.04), bevel=0.008, segs=2), F)
-    # fork leg (aero blade) from the crown to the front axle
-    P.add(tube([HB + V(s * 0.04, 0.008, -0.065), V(s * 0.054, 0.545, 0.53), FH + V(s * 0.056, 0.004, 0.0)], 0.0115, 0.021, 12, 8), F)
-    P.add(box(FH + V(s * 0.056, 0.0, 0.004), (0.008, 0.036, 0.036), bevel=0.008, segs=2), F)
-P.add(box(HB + V(0, 0.006, -0.06), (0.11, 0.05, 0.035), bevel=0.016, segs=3), F)              # fork crown
-# seatpost, clamp
-P.add(tube([ST + V(0, 0, -0.03), V(0, -0.196, 0.955)], 0.0135, 0.021, 14, 4), F)
-P.add(cyl(ST + V(0, 0.002, -0.012), ST + V(0, 0.002, 0.008), 0.024, 16), BLACK)
+SSJ = V(0, -0.115, 0.715)        # dropped seatstay junction on the seat tube (the road frame)
+VARIANTS = {}                    # [1.3.0] name -> {'pieces': [...], 'replaces': {piece names}, 'rig': {...}} (models/bike-variants.json)
+
+# [1.3.0] (owner: "Frames: new shapes … wheels … bar tape") the frame is its tubes and fork only (part Frame: the frame's
+# paint, and its bottles); the saddle, brakes and drivetrain are the fittings, the bars the cockpit and its tape — so a frame
+# shape, a TT cockpit or a wheelset is a piece of its own, swapped in by the app (js/world/rider.js bikeVariant)
+FRAME_STYLES = {
+    # tube cross-sections (lateral, fore-aft) and the stays' junction on the seat tube
+    'road':  dict(dt=(0.022, 0.029), st=(0.017, 0.025), tt=(0.016, 0.019), ht=(0.021, 0.029), cs=(0.0095, 0.016), ss=(0.0085, 0.013),
+                  fork=(0.0115, 0.021), ssj=SSJ, post=(0.0135, 0.021)),
+    'aero':  dict(dt=(0.017, 0.042), st=(0.015, 0.036), tt=(0.014, 0.026), ht=(0.02, 0.04), cs=(0.009, 0.02), ss=(0.0075, 0.017),
+                  fork=(0.011, 0.03), ssj=V(0, -0.1, 0.63), post=(0.012, 0.028), hug=0.03),
+    'climb': dict(dt=(0.02, 0.02), st=(0.0165, 0.0165), tt=(0.0145, 0.0145), ht=(0.019, 0.019), cs=(0.009, 0.012), ss=(0.0075, 0.0075),
+                  fork=(0.01, 0.013), ssj=V(0, -0.158, 0.815), post=(0.0135, 0.0135)),
+    'steel': dict(dt=(0.0145, 0.0145), st=(0.0142, 0.0142), tt=(0.0127, 0.0127), ht=(0.0175, 0.0175), cs=(0.008, 0.01), ss=(0.0065, 0.0065),
+                  fork=(0.0095, 0.012), ssj=V(0, -0.16, 0.835), post=(0.0125, 0.0125), level=True, lugs=True, rake=0.035),
+    'tt':    dict(dt=(0.015, 0.052), st=(0.014, 0.046), tt=(0.013, 0.034), ht=(0.018, 0.048), cs=(0.009, 0.022), ss=(0.007, 0.018),
+                  fork=(0.011, 0.036), ssj=V(0, -0.09, 0.56), post=(0.012, 0.032), hug=0.045),
+}
+
+
+def frame_tubes(P, style='road'):
+    S = FRAME_STYLES[style]; F = FRAME_P
+    P.add(cyl(BB + V(-0.043, 0, 0), BB + V(0.043, 0, 0), 0.024, 18), F)
+    P.add(tube([BB + V(0, 0.012, 0.012), lerp(BB, HB, 0.5) + V(0, 0, 0.004), HB + V(0, -0.012, -0.004)], *S['dt'], 14, 6), F)
+    hug = S.get('hug', 0)   # (aero: the seat tube curves round the rear wheel)
+    P.add(tube([BB + V(0, -0.006, 0.02), V(0, -0.075 - hug, 0.5), ST + V(0, 0, -0.02)], *S['st'], 14, 6), F)
+    tt_end = HT + V(0, -0.016, -0.03)
+    tt_start = ST + V(0, 0.01, -0.035)
+    if S.get('level'):   # (steel: a level top tube, from the seat lug to the head lug)
+        tt_start = V(0, ST.y + 0.012, HT.z - 0.03)
+        P.add(tube([V(0, ST.y + 0.004, ST.z - 0.02), tt_start + V(0, 0, 0.01)], *S['st'], 12, 2), F)   # (the seat tube's top)
+    P.add(tube([tt_start, lerp(tt_start, tt_end, 0.5) + V(0, 0, -0.035 if not S.get('level') else 0), tt_end], *S['tt'], 14, 8), F)
+    P.add(tube([HB + V(0, 0.002, -0.045), HT + V(0, -0.004, 0.002)], *S['ht'], 16, 6, taper=lambda t: 1.08 - 0.12 * t), F)
+    ssj = S['ssj']
+    for s in (-1, 1):
+        P.add(tube([BB + V(s * 0.03, -0.02, -0.004), BB + V(s * 0.058, -0.2, 0.028), RH + V(s * 0.062, 0.016, 0.0)], *S['cs'], 12, 8), F)
+        P.add(tube([ssj + V(s * 0.012, -0.01, 0), lerp(ssj, RH, 0.5) + V(s * 0.04, 0, 0), RH + V(s * 0.062, 0.008, 0.016)], *S['ss'], 12, 8), F)
+        P.add(box(RH + V(s * 0.062, 0.006, 0.006), (0.008, 0.04, 0.04), bevel=0.008, segs=2), F)
+        rake = S.get('rake', 0)   # (steel: a curved fork)
+        P.add(tube([HB + V(s * 0.04, 0.008, -0.065), V(s * 0.054, 0.545 + rake * 0.3, 0.53), FH + V(s * 0.056, 0.004, 0.0)], *S['fork'], 12, 8), F)
+        P.add(box(FH + V(s * 0.056, 0.0, 0.004), (0.008, 0.036, 0.036), bevel=0.008, segs=2), F)
+    P.add(box(HB + V(0, 0.006, -0.06), (0.11, 0.05, 0.035 if style != 'tt' else 0.05), bevel=0.016, segs=3), F)   # fork crown
+    if S.get('lugs'):   # (steel: polished lugs at the joints)
+        for a, b, r in ((HT + V(0, -0.002, -0.02), HT + V(0, 0.0, 0.012), 0.022), (HB + V(0, 0.0, -0.01), HB + V(0, 0.004, 0.025), 0.022),
+                        (V(0, ST.y + 0.004, ST.z - 0.035), V(0, ST.y + 0.004, ST.z - 0.005), 0.019)):
+            P.add(cyl(a, b, r, 16), ALLOY)
+    if style == 'tt':   # (a fairing behind the fork crown into the down tube)
+        P.add(tube([HB + V(0, -0.02, -0.07), lerp(HB, BB, 0.12) + V(0, 0, -0.01)], 0.016, 0.03, 12, 4), F)
+    P.add(tube([ST + V(0, 0, -0.03), V(0, -0.196, 0.955)], *S['post'], 14, 4), F)
+    # bottle cages + bottles on the down and seat tubes (clear of the tube's depth)
+    for (a, b, off, gap) in ((BB, HB, 0.21, 0.055 + S['dt'][1] - 0.029), (BB, ST, 0.26, 0.055 + S['st'][1] - 0.025)):
+        d = (b - a).normalized(); nrm = V(0, -d.z, d.y) if b is HB else V(0, d.z, -d.y)
+        if nrm.z < 0: nrm = -nrm
+        c0 = a + d * off + nrm * gap; c1 = c0 + d * 0.2
+        P.add(cyl(c0, c1, 0.036, 20), Cyl('bottle', c0, c1, -nrm))
+        P.add(cyl(c1, c1 + d * 0.025, 0.026, 16, 0.016), Swatch('bottleCap'))
+        for s in (-1, 1):
+            P.add(tube([a + d * (off + 0.01) + nrm * (gap - 0.033), c0 + d * 0.05 + nrm * -0.02 + V(s * 0.03, 0, 0), c0 + d * 0.16 + V(s * 0.035, 0, 0) + nrm * -0.01],
+                       0.003, segs=6, samples=6), BLACK)
+
+
+def fittings(P):
+    P.add(cyl(ST + V(0, 0.002, -0.012), ST + V(0, 0.002, 0.008), 0.024, 16), BLACK)
+    P.add(box(V(0, -0.205, 0.978), (0.135, 0.275, 0.032), bevel=0.014, segs=3, shape=saddle_shape), Swatch('saddle'))
+    for s in (-1, 1):
+        P.add(tube([V(s * 0.03, -0.29, 0.965), V(s * 0.028, -0.2, 0.948), V(s * 0.02, -0.11, 0.962)], 0.0035, segs=6, samples=6), ALLOY)
+    P.add(box(V(0, -0.197, 0.952), (0.04, 0.05, 0.018), bevel=0.005), BLACK)
+    # brakes: flat-mount calipers on the left
+    P.add(box(FH + V(-0.05, -0.065, 0.045), (0.022, 0.07, 0.035), bevel=0.008), ALLOY)
+    P.add(box(RH + V(-0.055, 0.06, 0.04), (0.022, 0.07, 0.035), bevel=0.008), ALLOY)
+    # derailleurs and chain (static; teeth and cassette turn with their bones)
+    P.add(box(V(0.03, -0.075, 0.43), (0.02, 0.06, 0.028), bevel=0.008), BLACK)
+    P.add(box(V(0.062, -0.43, 0.3), (0.018, 0.04, 0.05), bevel=0.008), BLACK)
+    P.add(box(V(0.062, -0.40, 0.24), (0.005, 0.035, 0.11), bevel=0.003), BLACK)
+    P.add(lathe(V(0.056, -0.395, 0.275), [(0.018, -0.004), (0.018, 0.004), (0.006, 0.004), (0.006, -0.004)], 16), ALLOY)
+    P.add(lathe(V(0.056, -0.405, 0.205), [(0.018, -0.004), (0.018, 0.004), (0.006, 0.004), (0.006, -0.004)], 16), ALLOY)
+    ring_pts = [(0.047, BB.y + RING_R * math.cos(math.radians(x)), BB.z + RING_R * math.sin(math.radians(x))) for x in (-45, -15, 20, 55, 90)]
+    cog_pts = [(0.05, RH.y + COG_R * math.cos(math.radians(x)), RH.z + COG_R * math.sin(math.radians(x))) for x in (90, 130, 175, 220, 250)]
+    cpath = ring_pts + cog_pts + [(0.054, -0.381, 0.276), (0.056, -0.392, 0.23), (0.056, -0.405, 0.186), (0.054, -0.3, 0.178)] + \
+            [(0.049, BB.y + RING_R * math.cos(math.radians(x)), BB.z + RING_R * math.sin(math.radians(x))) for x in (-115, -85, -60)]
+    P.add(tube(cpath, 0.0035, 0.0055, 6, 6, uv=True, caps=False), Stored('chain'))
+
 
 def saddle_shape(v):
     t = (v.co.y + 0.135) / 0.27
     v.co.x *= 1.0 - 0.62 * max(0, t - 0.32) / 0.68
     v.co.z += -0.014 * max(0, t - 0.62) + 0.006 * (1 - abs(v.co.x) / 0.07) * (1 if v.co.z > 0 else 0)
-P.add(box(V(0, -0.205, 0.978), (0.135, 0.275, 0.032), bevel=0.014, segs=3, shape=saddle_shape), Swatch('saddle'))
-for s in (-1, 1):
-    P.add(tube([V(s * 0.03, -0.29, 0.965), V(s * 0.028, -0.2, 0.948), V(s * 0.02, -0.11, 0.962)], 0.0035, segs=6, samples=6), ALLOY)
-P.add(box(V(0, -0.197, 0.952), (0.04, 0.05, 0.018), bevel=0.005), BLACK)
-# integrated cockpit: spacers, stem, bars, hoods, levers
-CP = Swatch('carbon')
-P.add(cyl(HT + V(0, 0, -0.004), HT + V(0, -0.004, 0.03), 0.02, 16), CP)
-P.add(tube([HT + V(0, -0.004, 0.032), V(0, 0.53, 0.905), V(0, 0.575, 0.905)], 0.018, 0.017, 14, 6), CP)
-BC = V(0, 0.582, 0.905)          # bar centre
-P.add(tube([V(-0.085, 0.58, 0.905), V(0, 0.575, 0.906), V(0.085, 0.58, 0.905)], 0.016, 0.009, 14, 8, lateral=V(0, 1, 0)), CP)
-TAPE = Stored('tape')
-for s in (-1, 1):
-    pts = [(s * 0.08, 0.579, 0.905), (s * 0.21, 0.6, 0.905), (s * 0.212, 0.665, 0.9), (s * 0.217, 0.7, 0.86),
-           (s * 0.222, 0.687, 0.8), (s * 0.222, 0.63, 0.785), (s * 0.222, 0.565, 0.79)]
-    P.add(tube(pts, 0.0125, segs=10, samples=6, uv=True, caps=False, lateral=V(0, 0, 1)), TAPE)
-    P.add(cyl(V(s * 0.222, 0.567, 0.79), V(s * 0.222, 0.559, 0.79), 0.012, 12), BLACK)
-    # hood: lever body with a horn at the front
-    def hood_shape(v, s=s):
-        t = (v.co.y + 0.04) / 0.08
-        v.co.z += 0.01 * max(0, t - 0.55) / 0.45 * (1 if v.co.z > 0 else 0.4)
-        v.co.x *= 1.0 - 0.18 * max(0, t - 0.6)
-    P.add(box(V(s * 0.212, 0.664, 0.928), (0.031, 0.08, 0.044), bevel=0.013, segs=3, shape=hood_shape), Swatch('hood'))
-    P.add(tube([V(s * 0.212, 0.697, 0.93), V(s * 0.214, 0.718, 0.88), V(s * 0.218, 0.71, 0.82)], 0.0055, 0.011, 8, 6), CP)
-# out-front computer mount and head unit (screen faces up at the chase camera)
-P.add(tube([V(0, 0.582, 0.905), V(0, 0.64, 0.912)], 0.008, 0.006, 8, 3), Swatch('mount'))
-unit = box(V(0, 0.665, 0.922), (0.052, 0.082, 0.017), bevel=0.006, segs=2)
-P.add(xform(unit, Matrix.Translation(V(0, 0.665, 0.922)) @ Matrix.Rotation(math.radians(8), 4, 'X') @ Matrix.Translation(-V(0, 0.665, 0.922))), Swatch('mount'))
-scr = box(V(0, 0.667, 0.9312), (0.042, 0.064, 0.001))
-P.add(xform(scr, Matrix.Translation(V(0, 0.665, 0.922)) @ Matrix.Rotation(math.radians(8), 4, 'X') @ Matrix.Translation(-V(0, 0.665, 0.922))),
-      TopDown('screen', 0, 0.667, 0.044, 0.066))
-# bottle cages + bottles on the down and seat tubes
-BOTTLE = []
-for (a, b, off) in ((BB, HB, 0.21), (BB, ST, 0.26)):
-    d = (b - a).normalized(); nrm = V(0, -d.z, d.y) if b is HB else V(0, d.z, -d.y)
-    if nrm.z < 0: nrm = -nrm
-    c0 = a + d * off + nrm * 0.055; c1 = c0 + d * 0.2
-    P.add(cyl(c0, c1, 0.036, 20), Cyl('bottle', c0, c1, -nrm))
-    P.add(cyl(c1, c1 + d * 0.025, 0.026, 16, 0.016), Swatch('bottleCap'))
-    for s in (-1, 1):
-        P.add(tube([a + d * (off + 0.01) + nrm * 0.022, c0 + d * 0.05 + nrm * -0.02 + V(s * 0.03, 0, 0), c0 + d * 0.16 + V(s * 0.035, 0, 0) + nrm * -0.01],
-                   0.003, segs=6, samples=6), BLACK)
-# brakes: flat-mount calipers on the left
-P.add(box(FH + V(-0.05, -0.065, 0.045), (0.022, 0.07, 0.035), bevel=0.008), ALLOY)
-P.add(box(RH + V(-0.055, 0.06, 0.04), (0.022, 0.07, 0.035), bevel=0.008), ALLOY)
-# derailleurs and chain (static; teeth and cassette turn with their bones)
-P.add(box(V(0.03, -0.075, 0.43), (0.02, 0.06, 0.028), bevel=0.008), BLACK)
-P.add(box(V(0.062, -0.43, 0.3), (0.018, 0.04, 0.05), bevel=0.008), BLACK)
-P.add(box(V(0.062, -0.40, 0.24), (0.005, 0.035, 0.11), bevel=0.003), BLACK)
-P.add(lathe(V(0.056, -0.395, 0.275), [(0.018, -0.004), (0.018, 0.004), (0.006, 0.004), (0.006, -0.004)], 16), ALLOY)
-P.add(lathe(V(0.056, -0.405, 0.205), [(0.018, -0.004), (0.018, 0.004), (0.006, 0.004), (0.006, -0.004)], 16), ALLOY)
+
+
 RING_R, COG_R = 0.106, 0.042
-ring_pts = [(0.047, BB.y + RING_R * math.cos(math.radians(x)), BB.z + RING_R * math.sin(math.radians(x))) for x in (-45, -15, 20, 55, 90)]
-cog_pts = [(0.05, RH.y + COG_R * math.cos(math.radians(x)), RH.z + COG_R * math.sin(math.radians(x))) for x in (90, 130, 175, 220, 250)]
-# top run ring -> cog, round the back of the cog, down through the jockey wheels, bottom run back to the ring
-cpath = ring_pts + cog_pts + [(0.054, -0.381, 0.276), (0.056, -0.392, 0.23), (0.056, -0.405, 0.186), (0.054, -0.3, 0.178)] + \
-        [(0.049, BB.y + RING_R * math.cos(math.radians(x)), BB.z + RING_R * math.sin(math.radians(x))) for x in (-115, -85, -60)]
-P.add(tube(cpath, 0.0035, 0.0055, 6, 6, uv=True, caps=False), Stored('chain'))
+CP = Swatch('carbon')
+TAPE = Stored('tape')
+
+
+def head_unit(P, at=V(0, 0.665, 0.922), arm_from=V(0, 0.582, 0.905)):
+    P.add(tube([arm_from, at + V(0, -0.025, -0.01)], 0.008, 0.006, 8, 3), Swatch('mount'))
+    unit = box(at, (0.052, 0.082, 0.017), bevel=0.006, segs=2)
+    rot = Matrix.Translation(at) @ Matrix.Rotation(math.radians(8), 4, 'X') @ Matrix.Translation(-at)
+    P.add(xform(unit, rot), Swatch('mount'))
+    scr = box(at + V(0, 0.002, 0.0092), (0.042, 0.064, 0.001))
+    P.add(xform(scr, rot), TopDown('screen', 0, at.y + 0.002, 0.044, 0.066))
+
+
+def road_cockpit(C, T):
+    """Integrated cockpit: spacers, stem, bars, hoods, levers (C); the bar tape (T)."""
+    C.add(cyl(HT + V(0, 0, -0.004), HT + V(0, -0.004, 0.03), 0.02, 16), CP)
+    C.add(tube([HT + V(0, -0.004, 0.032), V(0, 0.53, 0.905), V(0, 0.575, 0.905)], 0.018, 0.017, 14, 6), CP)
+    C.add(tube([V(-0.085, 0.58, 0.905), V(0, 0.575, 0.906), V(0.085, 0.58, 0.905)], 0.016, 0.009, 14, 8, lateral=V(0, 1, 0)), CP)
+    for s in (-1, 1):
+        pts = [(s * 0.08, 0.579, 0.905), (s * 0.21, 0.6, 0.905), (s * 0.212, 0.665, 0.9), (s * 0.217, 0.7, 0.86),
+               (s * 0.222, 0.687, 0.8), (s * 0.222, 0.63, 0.785), (s * 0.222, 0.565, 0.79)]
+        T.add(tube(pts, 0.0125, segs=10, samples=6, uv=True, caps=False, lateral=V(0, 0, 1)), TAPE)
+        C.add(cyl(V(s * 0.222, 0.567, 0.79), V(s * 0.222, 0.559, 0.79), 0.012, 12), BLACK)
+        def hood_shape(v, s=s):
+            t = (v.co.y + 0.04) / 0.08
+            v.co.z += 0.01 * max(0, t - 0.55) / 0.45 * (1 if v.co.z > 0 else 0.4)
+            v.co.x *= 1.0 - 0.18 * max(0, t - 0.6)
+        C.add(box(V(s * 0.212, 0.664, 0.928), (0.031, 0.08, 0.044), bevel=0.013, segs=3, shape=hood_shape), Swatch('hood'))
+        C.add(tube([V(s * 0.212, 0.697, 0.93), V(s * 0.214, 0.718, 0.88), V(s * 0.218, 0.71, 0.82)], 0.0055, 0.011, 8, 6), CP)
+    head_unit(C)
+
+
+# the TT cockpit: a low stem, a bullhorn base bar (taped at the horns), aero extensions with ski bends and elbow pads
+TT_GRIP = {s: V(SIDES[s] * 0.052, 0.80, 0.968) for s in SIDES}      # palms round the extensions' ends
+TT_HORN = {s: V(SIDES[s] * 0.2, 0.69, 0.872) for s in SIDES}        # palms on the base bar's horns (out of the saddle)
+
+
+def tt_cockpit(C, T):
+    C.add(cyl(HT + V(0, 0, -0.004), HT + V(0, -0.002, 0.012), 0.02, 16), CP)
+    C.add(tube([HT + V(0, -0.002, 0.014), V(0, 0.52, 0.875), V(0, 0.56, 0.872)], 0.018, 0.022, 14, 6), CP)
+    for s in (-1, 1):
+        C.add(tube([V(0, 0.565, 0.872), V(s * 0.12, 0.58, 0.87), V(s * 0.19, 0.61, 0.868), V(s * 0.2, 0.65, 0.87)], 0.012, 0.022, 12, 6, lateral=V(0, 0, 1)), CP)
+        T.add(tube([V(s * 0.2, 0.645, 0.87), V(s * 0.2, 0.7, 0.872), V(s * 0.198, 0.735, 0.885)], 0.0125, segs=10, samples=6, uv=True, caps=False, lateral=V(0, 0, 1)), TAPE)
+        C.add(cyl(V(s * 0.198, 0.733, 0.884), V(s * 0.198, 0.74, 0.887), 0.012, 12), BLACK)
+        # risers, then the extensions forward with an upward ski bend at the end
+        C.add(tube([V(s * 0.055, 0.585, 0.875), V(s * 0.055, 0.59, 0.925)], 0.009, segs=10, samples=2), CP)
+        C.add(tube([V(s * 0.052, 0.57, 0.93), V(s * 0.052, 0.7, 0.935), V(s * 0.052, 0.79, 0.948), V(s * 0.052, 0.83, 0.985)], 0.011, segs=12, samples=6), CP)
+        # the elbow pad and its cup
+        C.add(box(V(s * 0.075, 0.6, 0.94), (0.07, 0.1, 0.012), bevel=0.006, segs=2), Swatch('saddle'))
+        C.add(box(V(s * 0.075, 0.6, 0.952), (0.064, 0.094, 0.014), bevel=0.007, segs=2), Swatch('hood'))
+        C.add(tube([V(s * 0.052, 0.83, 0.985), V(s * 0.052, 0.842, 0.99)], 0.006, segs=8, samples=2), BLACK)   # (the shifter)
+    head_unit(C, at=V(0, 0.64, 0.955), arm_from=V(0, 0.6, 0.94))
+
+
+P = Piece('Frame', bone='bike', ao='bike'); frame_tubes(P, 'road')
+P = Piece('fittings', bone='bike', ao='bike'); fittings(P)
+road_cockpit(Piece('cockpit', bone='bike', ao='bike'), Piece('tape', bone='bike', ao='bike'))
+
 
 # ---- wheels
-def wheel(name, hub, rear):
-    P = Piece(name, bone=name, ao=name)
-    P.add(lathe(hub, [(0.322 + 0.0135 * math.cos(t), 0.0135 * math.sin(t)) for t in [2 * math.pi * k / 12 for k in range(12)]], 72),
-          Swatch('tyre'))
-    rim = [(0.3105, 0.0118), (0.304, 0.0135), (0.29, 0.0138), (0.275, 0.012), (0.266, 0.0085), (0.2615, 0.004), (0.26, 0.0),
-           (0.2615, -0.004), (0.266, -0.0085), (0.275, -0.012), (0.29, -0.0138), (0.304, -0.0135), (0.3105, -0.0118)]
-    P.add(lathe(hub, rim, 72), Polar('rim', hub, 0.26, 0.312))
+RIM_DEPTH = {'shallow': 0.03, 'mid': 0.0505, 'deep': 0.08}   # (mid: the house wheel, 50 mm)
+RIM_PROFILE = [(0.3105, 0.0118), (0.304, 0.0135), (0.29, 0.0138), (0.275, 0.012), (0.266, 0.0085), (0.2615, 0.004), (0.26, 0.0),
+               (0.2615, -0.004), (0.266, -0.0085), (0.275, -0.012), (0.29, -0.0138), (0.304, -0.0135), (0.3105, -0.0118)]
+TYRE = [(0.322 + 0.0135 * math.cos(2 * math.pi * k / 12), 0.0135 * math.sin(2 * math.pi * k / 12)) for k in range(13)]   # (30° steps)
+
+
+def wheel(name, hub, rear, depth='mid', disc=False, into=None):
+    """The wheel (its bone, name) and its tyre's sidewalls (a piece of their own: wallR / wallF, coloured by the app)."""
+    P = Piece(name, bone=name, ao=name, into=into)
+    W = Piece('wall' + name[-1], bone=name, ao=name, into=into)
+    # the tyre: the tread (outer 60°) on the wheel, the walls their own
+    P.add(lathe(hub, [TYRE[k] for k in (10, 11, 12, 1, 2)], 72, closed=False), Swatch('tyre'))   # (the tread: ±60°)
+    W.add(lathe(hub, [TYRE[k] for k in range(2, 11)], 72, closed=False), Swatch('tyre'))
+    d = RIM_DEPTH[depth]; k = d / 0.0505; r_in = 0.3105 - d
+    rim = [(0.3105 - (0.3105 - r) * k, x) for r, x in RIM_PROFILE]
+    P.add(lathe(hub, rim, 72), Polar('rim', hub, r_in, 0.312))
     P.add(lathe(hub, [(0.011, -0.055), (0.019, -0.05), (0.022, -0.04), (0.031, -0.036), (0.031, -0.031), (0.02, -0.028),
                       (0.018, 0.0), (0.02, 0.028), (0.031, 0.031), (0.031, 0.036), (0.022, 0.04), (0.019, 0.05), (0.011, 0.055)], 20, closed=False),
           Swatch('hub'))
-    for i in range(24):   # bladed spokes, two-cross at the rear
-        t = 2 * math.pi * i / 24; side = 1 if i % 2 else -1
-        t0 = t + (0.18 * (1 if (i // 2) % 2 else -1) if rear else 0)
-        a = hub + V(side * 0.033, 0.03 * math.cos(t0), 0.03 * math.sin(t0)); b = hub + V(side * 0.004, 0.262 * math.cos(t), 0.262 * math.sin(t))
-        d = (b - a); m = Matrix.Translation((a + b) / 2) @ Vector((0, 0, 1)).rotation_difference(d.normalized()).to_matrix().to_4x4()
-        sb = box(V(0, 0, 0), (0.0018, 0.0042, d.length)); xform(sb, m); P.add(sb, BLACK, flat=True)
+    if disc:   # a lenticular disc from the hub's flanges to the rim
+        P.add(lathe(hub, [(r_in + 0.002, 0.0122), (0.2, 0.0155), (0.12, 0.0185), (0.036, 0.021), (0.036, -0.021), (0.12, -0.0185), (0.2, -0.0155), (r_in + 0.002, -0.0122)], 72), CARBON)
+    else:
+        for i in range(24):   # bladed spokes, two-cross at the rear
+            t = 2 * math.pi * i / 24; side = 1 if i % 2 else -1
+            t0 = t + (0.18 * (1 if (i // 2) % 2 else -1) if rear else 0)
+            a = hub + V(side * 0.033, 0.03 * math.cos(t0), 0.03 * math.sin(t0)); b = hub + V(side * 0.004, (r_in + 0.002) * math.cos(t), (r_in + 0.002) * math.sin(t))
+            dd = (b - a); m = Matrix.Translation((a + b) / 2) @ Vector((0, 0, 1)).rotation_difference(dd.normalized()).to_matrix().to_4x4()
+            sb = box(V(0, 0, 0), (0.0018, 0.0042, dd.length)); xform(sb, m); P.add(sb, BLACK, flat=True)
     # disc rotor + spider (left)
-    P.add(lathe(hub + V(-0.047, 0, 0), [(0.0805, -0.001), (0.0805, 0.001), (0.064, 0.001), (0.064, -0.001)], 48), Polar('rotor', hub, 0.064, 0.0805, sided=False))
+    P.add(lathe(hub + V(-0.047 - (0.004 if disc else 0), 0, 0), [(0.0805, -0.001), (0.0805, 0.001), (0.064, 0.001), (0.064, -0.001)], 48), Polar('rotor', hub, 0.064, 0.0805, sided=False))
     for i in range(6):
         t = 2 * math.pi * i / 6
         P.add(tube([hub + V(-0.047, 0.022 * math.cos(t), 0.022 * math.sin(t)), hub + V(-0.047, 0.066 * math.cos(t + 0.25), 0.066 * math.sin(t + 0.25))],
                    0.002, 0.006, 6, 2, lateral=V(1, 0, 0)), Swatch('alloy'))
     if rear:   # cassette
-        for k in range(9):
-            r = 0.058 - k * 0.0042
-            P.add(lathe(hub + V(0.033 + k * 0.0045, 0, 0), [(r, -0.0012), (r, 0.0012), (0.02, 0.0012), (0.02, -0.0012)], 22), Swatch('cassette'))
+        for j in range(9):
+            r = 0.058 - j * 0.0042
+            P.add(lathe(hub + V(0.033 + j * 0.0045, 0, 0), [(r, -0.0012), (r, 0.0012), (0.02, 0.0012), (0.02, -0.0012)], 22), Swatch('cassette'))
     else:
-        P.add(cyl(hub + V(0.0, -0.0, 0.262), hub + V(0.0, 0, 0.28), 0.003, 6), ALLOY)   # valve
+        P.add(cyl(hub + V(0.0, -0.0, 0.3105 - d + 0.002), hub + V(0.0, 0, 0.3105 - d + 0.02), 0.003, 6), ALLOY)   # valve
     return P
 
 
 wheel('wheelR', RH, True); wheel('wheelF', FH, False)
+
+# ---- [1.3.0] the variants (models/bike-variants.json): built here, exported apart, swapped in by the app
+def variant(name, replaces, build, rig=None):
+    pieces = []
+    build(pieces)
+    VARIANTS[name] = {'pieces': pieces, 'replaces': set(replaces), 'rig': rig or {}}
+
+
+for _s in ('aero', 'climb', 'steel'):
+    variant('frame-' + _s, ['Frame'], lambda L, s=_s: frame_tubes(Piece('Frame', bone='bike', ao='bike', into=L), s))
+variant('frame-tt', ['Frame', 'cockpit', 'tape'], lambda L: (frame_tubes(Piece('Frame', bone='bike', ao='bike', into=L), 'tt'),
+        tt_cockpit(Piece('cockpit', bone='bike', ao='bike', into=L), Piece('tape', bone='bike', ao='bike', into=L))),
+        rig={'tt': True, 'grip': {s: [round(x, 4) for x in (-TT_GRIP[s].x, TT_GRIP[s].z, TT_GRIP[s].y)] for s in SIDES},
+             'horn': {s: [round(x, 4) for x in (-TT_HORN[s].x, TT_HORN[s].z, TT_HORN[s].y)] for s in SIDES}})
+variant('wheels-shallow', ['wheelR', 'wallR', 'wheelF', 'wallF'], lambda L: (wheel('wheelR', RH, True, 'shallow', into=L), wheel('wheelF', FH, False, 'shallow', into=L)))
+variant('wheels-deep', ['wheelR', 'wallR', 'wheelF', 'wallF'], lambda L: (wheel('wheelR', RH, True, 'deep', into=L), wheel('wheelF', FH, False, 'deep', into=L)))
+variant('wheels-disc', ['wheelR', 'wallR', 'wheelF', 'wallF'], lambda L: (wheel('wheelR', RH, True, 'deep', disc=True, into=L), wheel('wheelF', FH, False, 'deep', into=L)))
 
 # ---- crank: chainrings with teeth, spider, arms (right arm up in the rest pose; the app turns it)
 P = Piece('crank', bone='crank', ao='crank')
@@ -919,7 +1017,7 @@ def paint_rim(U, Vv, k):
 
 def rim_decals(img, t, k):
     for u0 in (0.12, 0.62):
-        draw_text(img, t, 'BIKEFREE 50', u0 + 0.12, 0.5, 0.55, '#ffffff' if not k['checks'] else '#ffd21f', wide=True)
+        draw_text(img, t, 'BIKEFREE', u0 + 0.12, 0.5, 0.55, '#ffffff' if not k['checks'] else '#ffd21f', wide=True)
 
 
 def paint_rotor(U, Vv, k):
@@ -1106,9 +1204,9 @@ for i in range(20):   # cosine-weighted hemisphere, fixed
     AO_DIRS.append(Vector((rr * math.cos(th), rr * math.sin(th), math.sqrt(max(0, 1 - r1)))))
 
 
-def build_ao():
+def build_ao(pieces=None):
     groups = {}
-    for p in PIECES: groups.setdefault(p.ao, []).append(p)
+    for p in (PIECES if pieces is None else pieces): groups.setdefault(p.ao, []).append(p)
     trees = {}
     for g, ps in groups.items():
         bm = new_bm()
@@ -1131,12 +1229,11 @@ def ao_at(tree, co, n, maxd):
     return 1 - 0.8 * occ / len(AO_DIRS)
 
 
-def export():
-    pack_tiles()
-    trees = build_ao()
+def mesh_of(pieces, trees):
+    """The pieces as one mesh (the model's format) and the triangles per piece, in order."""
     pos, nrm, uvs, sk, sw, shade, idx = [], [], [], [], [], [], []
     tri_by = {}
-    for P in PIECES:
+    for P in pieces:
         bm = P.bm
         bmesh.ops.triangulate(bm, faces=bm.faces)
         bm.normal_update(); bm.verts.ensure_lookup_table()
@@ -1206,6 +1303,13 @@ def export():
         'shade': base64.b64encode(bytes(shade)).decode(),
         'idx32': big, 'idx': base64.b64encode(struct.pack('<%d%s' % (len(idx), 'I' if big else 'H'), *idx)).decode(),
     }
+    return mesh, tri_by
+
+
+def export():
+    pack_tiles()
+    mesh, tri_by = mesh_of(PIECES, build_ao())
+    nv = mesh['verts']
     t3 = lambda v: [round(x, 4) for x in to3(v)]
     rig = {
         'bones': [{'name': b, 'pivot': t3(PIVOT[b])} for b in BONES],
@@ -1223,6 +1327,16 @@ def export():
     for kit, path in ATLAS_OUT.items():
         paint_atlas(kit).quantize(256, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).save(path, optimize=True)
     print('wrote', OUT, 'triangles', mesh['tris'], 'verts', nv, tri_by)
+    # [1.3.0] the bike's variants: each its own mesh on the same bones and atlas (AO among its pieces and the bike's others)
+    os.makedirs(VARIANTS_DIR, exist_ok=True)
+    for name, v in VARIANTS.items():
+        ao_pieces = v['pieces'] + [p for p in PIECES if p.name not in v['replaces'] and p.ao in {q.ao for q in v['pieces']}]
+        m, parts = mesh_of(v['pieces'], build_ao(ao_pieces))
+        out = {'format': 'bikefree-bike-variant-1', 'units': 'as models/rider.json', 'name': name, 'mesh': m, 'parts': parts,
+               'replaces': sorted(v['replaces']), **({'rig': v['rig']} if v['rig'] else {})}
+        with open(os.path.join(VARIANTS_DIR, name + '.json'), 'w') as f:
+            json.dump(out, f, separators=(',', ':'))
+        print('variant', name, 'triangles', m['tris'], parts)
 
 
 export()

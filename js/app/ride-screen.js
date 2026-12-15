@@ -110,6 +110,7 @@ function beginLoad(plan) {
   loadRun = run;
   session.setHeld(true);   // (the A button / Space meanwhile: go once it's ready)
   $('loadScreen').hidden = false;
+  loadBg(true);
   $('loadAnyway').hidden = true;
   $('loadNote').classList.remove('warn');
   $('loadNote').textContent = 'The clock starts on your first pedal stroke once the route is ready.';
@@ -217,7 +218,15 @@ function offerRideAnyway(run, failed, what) {
     : 'This is taking a while. You can ride anyway — the scenery carries on loading as you ride.';
   log('3d', failed ? 'Loading screen: a scenery file failed — offering Ride anyway' : `Loading screen: still loading after ${LOAD_VALVE_S} s — offering Ride anyway (${what})`, 'info');
 }
+// [1.3.0] the loading screen's moving background (the home screen's clip): plays while it shows, not under reduced motion
+function loadBg(on) {
+  const v = $('loadBgVideo');
+  if (!v || typeof v.play !== 'function') return;
+  const still = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (on && !still) { v.preload = 'auto'; v.play()?.catch?.(() => {}); } else v.pause?.();
+}
 function endLoad() {
+  loadBg(false);
   $('loadScreen').hidden = true;
   loadRun = null;
   session.setHeld(false);
@@ -227,6 +236,7 @@ function cancelLoad() {
   const run = loadRun;
   loadRun = null;
   run.finish('cancel');
+  loadBg(false);
   $('loadScreen').hidden = true;
   session._resumeAfterHold = false;   // (a press meanwhile doesn't start it on the menu)
   session.setHeld(false);

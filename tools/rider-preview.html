@@ -76,9 +76,10 @@ let rider = null;
 async function useKit(kit) {
   riders[kit] ||= await loadRider(kit === 'pacer' ? { jersey: 'checker' } : {});
   // [rider kit / body, 13 Dec] &skin=<css> (with the house kit): a skin tone on the rider
-  if ((q.get('skin') || q.get('jersey') || q.get('helmet') || q.get('glasses') || q.get('socks')) && kit !== 'pacer') {   // (&jersey= &helmet= &socks=<kit catalog id>, &skin=<css>)
+  const SLOTS = ['jersey', 'helmet', 'glasses', 'socks', 'frame', 'wheels', 'bike', 'wheelset', 'tyres', 'tape', 'gloves'];   // ([1.3.0] &bike= &wheelset= &tyres= &tape= &gloves= &frame=: catalog ids)
+  if ((q.get('skin') || SLOTS.some((k) => q.get(k))) && kit !== 'pacer') {   // (&jersey= &helmet= &socks=<kit catalog id>, &skin=<css>)
     const { resolveKit } = await import('../js/kit/catalog.js');
-    const k = resolveKit({ jersey: q.get('jersey') || 'jersey-bikefree', helmet: q.get('helmet') || 'helmet-kit', glasses: q.get('glasses') || 'glasses-dark', socks: q.get('socks') || 'socks-none' });
+    const k = resolveKit(Object.fromEntries(SLOTS.filter((x) => q.get(x)).map((x) => [x, q.get(x)])));
     if (q.get('skin')) k.skin = q.get('skin');
     await riders[kit].setKit?.(k);
   }
@@ -104,6 +105,9 @@ const CAMS = {
   visor: () => [new THREE.Vector3(-0.42, 1.5, 1.05), new THREE.Vector3(0, 1.48, 0.4)],
   backlogo: () => [new THREE.Vector3(0.0, 1.95, -1.25), new THREE.Vector3(0, 1.2, 0.0)],
   chest: () => [new THREE.Vector3(0.15, 1.35, 1.25), new THREE.Vector3(0, 1.2, 0.15)],
+  bike: () => [new THREE.Vector3(-2.6, 0.9, 0.12), new THREE.Vector3(0, 0.6, 0.12)],
+  bikeclose: () => [new THREE.Vector3(-1.75, 0.62, 0.1), new THREE.Vector3(0, 0.55, 0.1)],   // ([1.3.0] the bike side-on)
+  cockpit: () => [new THREE.Vector3(-0.9, 1.45, 1.2), new THREE.Vector3(0, 0.88, 0.62)],
 };
 const mkButtons = (id, list, key, after) => {
   const el = document.getElementById(id);

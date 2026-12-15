@@ -16,6 +16,7 @@ import './app/route-options.js';
 import './app/home.js';         // [home, 14 Dec] the home screen above the menu
 import './app/races-view.js';   // [home, 14 Dec] the Races section
 import './app/general-ui.js';   // [home, 14 Dec] the General achievements
+import './app/flags.js';   // [1.3.0] country flags
 import './app/tours-ui.js';     // [home, 14 Dec] stage races (PR B)
 import './app/preview.js';
 import './app/city-panel.js';

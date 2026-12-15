@@ -68,3 +68,29 @@ test('the levels\' rewards in js/xp.js are the catalog\'s', () => {
   const ids = LEVEL_UNLOCKS.flatMap((u) => u.unlocks.map((x) => x.id));
   assert.deepEqual(ids.sort(), KIT_ITEMS.filter((i) => i.unlock.some((r) => r.type === 'level')).map((i) => i.id).sort());
 });
+
+test('[1.3.0] the bike\'s slots (shape, wheels, tyres, tape) and gloves; the winter kit by a ride\'s date; a hard race win; any tour won', async () => {
+  const { inSeason, KIT_BY_ID } = await import('../js/kit/catalog.js');
+  for (const s of ['bike', 'wheelset', 'tyres', 'tape', 'gloves']) { assert.ok(KIT_SLOTS.includes(s)); assert.equal(KIT_BY_ID[DEFAULT_KIT[s]].slot, s); }
+  const k = resolveKit(DEFAULT_KIT);
+  assert.equal(k.bike, 'road'); assert.equal(k.wheelset, 'mid'); assert.equal(k.tyres, null); assert.equal(k.tape, null); assert.equal(k.gloves, null); assert.equal(k.frame.design, 'plain');
+  const r = resolveKit({ ...DEFAULT_KIT, bike: 'bike-tt', wheelset: 'wheelset-disc', tyres: 'tyres-tan', tape: 'tape-camo', frame: 'frame-splatter' });
+  assert.deepEqual([r.bike, r.wheelset, r.tyres, r.tape.pattern, r.frame.design], ['tt', 'disc', '#c79a5b', 'camo', 'splatter']);
+  // the season: 1 Dec – 6 Jan, across the new year
+  const at = (y, m, d) => new Date(y, m - 1, d, 12).getTime();
+  assert.ok(inSeason(at(2026, 12, 1), [12, 1], [1, 6]) && inSeason(at(2027, 1, 6), [12, 1], [1, 6]) && !inSeason(at(2026, 11, 30), [12, 1], [1, 6]) && !inSeason(at(2027, 1, 7), [12, 1], [1, 6]));
+  const winter = unlockedKit(kitFacts({ awards: [{ rideId: 1, at: at(2026, 12, 20), items: [] }] }));
+  for (const id of ['jersey-winter', 'jersey-christmas', 'socks-holly', 'gloves-winter']) assert.ok(winter.has(id), id);
+  assert.ok(!unlockedKit(kitFacts({ awards: [{ rideId: 1, at: at(2026, 7, 4), items: [] }] })).has('jersey-winter'));
+  assert.ok(!unlockedKit(kitFacts({ awards: [{ rideId: null, at: at(2026, 12, 20), items: [] }] })).has('jersey-winter'), 'an award of no ride (an achievement\'s): no');
+  // the TT bike and disc: a win on hard, in 5 riders or more
+  const race = (difficulty, field = 10) => unlockedKit(kitFacts({ awards: [{ items: [{ kind: 'race', label: 'Race · 1st', xp: 1, race: { place: 1, field, difficulty } }] }] }));
+  assert.ok(race('hard').has('bike-tt') && race('hard').has('wheelset-disc'));
+  assert.ok(!race('medium').has('bike-tt') && !race('hard', 3).has('bike-tt'));
+  // two-tone tape: any tour won
+  assert.ok(unlockedKit(kitFacts({ awards: [{ items: [{ kind: 'tour', label: 't', xp: 1, tour: { id: 'tour-pic', gcPlace: 1 } }] }] })).has('tape-twotone'));
+  // bots: some ride the variants
+  let n = 0, x = 7; const rand = () => ((x = (x * 16807) % 2147483647) / 2147483647);
+  for (let i = 0; i < 200; i++) if (botKit(rand).bike !== 'road') n++;
+  assert.ok(n > 20 && n < 120, `${n} of 200 bots on another frame`);
+});

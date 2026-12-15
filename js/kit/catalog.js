@@ -9,9 +9,10 @@
 // kits or sponsors' marks (owner's answer; the invented-names rule).
 // Unlock rules: { type: 'default' } | { type: 'free' } (a skin tone) | { type: 'level', level } | { type: 'achievement', ids: [...] } (any of them; '*-x'
 // matches an id ending in -x) | { type: 'segmentTop', kind: 'climb' | 'sprint' } | { type: 'race', place, minField }
-// (that place or better, in a field of at least minField) — a list of rules: any one earns it.
+// (that place or better, in a field of at least minField; [1.3.0] difficulty: at that one) | [1.3.0] { type: 'season', from: [m, d],
+// to: [m, d] } (a saved ride between those dates, any year; the window may cross the new year) — a list of rules: any one earns it.
 
-export const KIT_SLOTS = ['jersey', 'shorts', 'frame', 'wheels', 'helmet', 'glasses', 'socks', 'skin'];   // ([rider body, 13 Dec] skin tone: every one free; [home, 14 Dec] helmet and socks)
+export const KIT_SLOTS = ['jersey', 'shorts', 'frame', 'wheels', 'helmet', 'glasses', 'socks', 'skin', 'bike', 'wheelset', 'tyres', 'tape', 'gloves'];   // ([1.3.0] the bike's shape, wheel depth, tyres, bar tape; gloves)   // ([rider body, 13 Dec] skin tone: every one free; [home, 14 Dec] helmet and socks)
 
 export const KIT_ITEMS = [
   // ---------- jerseys: the house kit
@@ -67,6 +68,9 @@ export const KIT_ITEMS = [
   { id: 'jersey-tour-dunes', slot: 'jersey', name: 'Tour des Dunes champion', how: 'Win the Tour des Dunes', unlock: [{ type: 'tour', kind: 'win', tour: 'tour-dunes' }], a: '#e3c48a', b: '#8a5a2b', p: '#2f8f8a', pattern: 'sash' },
   { id: 'jersey-tour-grand', slot: 'jersey', name: 'Grand Tour des Brumes champion', how: 'Win the Grand Tour des Brumes', unlock: [{ type: 'tour', kind: 'win', tour: 'grand-tour-brumes' }], a: '#e9edf0', b: '#3a4a5c', p: '#c9a227', q: '#7fa9c9', pattern: 'bands3' },
   { id: 'jersey-tour-winner', slot: 'jersey', name: 'Tour winner', how: 'Win a tour of your own', unlock: [{ type: 'tour', kind: 'win', tour: 'custom' }], a: '#0e0f12', b: '#0e0f12', p: '#e6b422', pattern: 'panel' },
+  // ---------- jerseys: winter ([1.3.0] owner: "Winter kit / Christmas kit": a ride in December or early January, kept for good)
+  { id: 'jersey-winter', slot: 'jersey', name: 'Winter', how: 'Ride between 1 December and 6 January', unlock: [{ type: 'season', from: [12, 1], to: [1, 6] }], a: '#e9f1f7', b: '#1d3f66', p: '#9cc6e8', pattern: 'hoops' },
+  { id: 'jersey-christmas', slot: 'jersey', name: 'Christmas', how: 'Ride between 1 December and 6 January', unlock: [{ type: 'season', from: [12, 1], to: [1, 6] }], a: '#c8202a', b: '#1f6b3a', p: '#f4f4f0', q: '#1f6b3a', pattern: 'bands3' },
   // ---------- jerseys: levels
   { id: 'jersey-club', slot: 'jersey', name: 'Club', how: 'Reach level 3', unlock: [{ type: 'level', level: 3 }], a: '#1f3f7a', b: '#14284f', p: '#7ec8e3', pattern: 'hoops' },
   { id: 'jersey-retro', slot: 'jersey', name: 'Retro wool', how: 'Reach level 30', unlock: [{ type: 'level', level: 30 }], a: '#e9dfc8', b: '#5b2a1e', p: '#7a1f1f', q: '#1f3550', pattern: 'bands3' },
@@ -85,8 +89,13 @@ export const KIT_ITEMS = [
   { id: 'frame-rosso', slot: 'frame', name: 'Rosso', how: 'Reach level 5', unlock: [{ type: 'level', level: 5 }], a: '#b3121f', b: '#f4f4f0' },
   { id: 'frame-gold', slot: 'frame', name: 'Gold', how: 'Reach level 20', unlock: [{ type: 'level', level: 20 }], a: '#c9a227', b: '#1a1a1a' },
   { id: 'frame-chrome', slot: 'frame', name: 'Chrome', how: 'Reach level 40', unlock: [{ type: 'level', level: 40 }], a: '#c9ced4', b: '#2b2b2b' },
-  { id: 'frame-brumes', slot: 'frame', name: 'Pearl Brumes', how: 'Win the Grand Tour des Brumes and all four Côte des Brumes tours', unlock: [{ type: 'tour', kind: 'winAll', tours: ['grand-tour-brumes', 'tour-kerbrume', 'tour-pic', 'tour-braise', 'tour-dunes'] }], a: '#eef0f2', b: '#9fb4c8' },
+  { id: 'frame-brumes', slot: 'frame', name: 'Pearl Brumes', design: 'pearl', how: 'Win the Grand Tour des Brumes and all four Côte des Brumes tours', unlock: [{ type: 'tour', kind: 'winAll', tours: ['grand-tour-brumes', 'tour-kerbrume', 'tour-pic', 'tour-braise', 'tour-dunes'] }], a: '#eef0f2', b: '#9fb4c8' },
   { id: 'frame-carbon-gold', slot: 'frame', name: 'Carbon and gold', how: 'Reach level 15', unlock: [{ type: 'level', level: 15 }], a: '#1a1a1c', b: '#d4a72c' },
+  // ([1.3.0] paint designs: a fade front to back, splatter, two-tone, a pearl sheen)
+  { id: 'frame-fade', slot: 'frame', name: 'Sunset fade', how: 'Reach level 16', unlock: [{ type: 'level', level: 16 }], a: '#3b1f6b', b: '#ff7a1a', design: 'fade' },
+  { id: 'frame-splatter', slot: 'frame', name: 'Lava splatter', how: "Win the Tour de l'Île de Braise", unlock: [{ type: 'tour', kind: 'win', tour: 'tour-braise' }], a: '#1b1a1c', b: '#ff5a1f', design: 'splatter' },
+  { id: 'frame-twotone', slot: 'frame', name: 'Two-tone', how: 'Reach level 21', unlock: [{ type: 'level', level: 21 }], a: '#f4f4f0', b: '#1f4fa8', design: 'twotone' },
+  { id: 'frame-pearl', slot: 'frame', name: 'Pearl white', how: 'Reach level 28', unlock: [{ type: 'level', level: 28 }], a: '#eef0f2', b: '#c9a0d8', design: 'pearl' },
   // ---------- wheels (the rims)
   { id: 'wheels-black', slot: 'wheels', name: 'Black rims', how: 'Your first wheels', unlock: [{ type: 'default' }], color: '#16171a' },
   { id: 'wheels-carbon', slot: 'wheels', name: 'Carbon rims', how: 'Reach level 25', unlock: [{ type: 'level', level: 25 }], color: '#2a2a2c' },
@@ -115,7 +124,38 @@ export const KIT_ITEMS = [
   { id: 'socks-brumes', slot: 'socks', name: 'Brumes finisher', how: 'Finish the Grand Tour des Brumes', unlock: [{ type: 'tour', kind: 'finish', tour: 'grand-tour-brumes' }], color: '#7fa9c9' },
   { id: 'socks-fluo', slot: 'socks', name: 'Fluo', how: 'Reach level 7', unlock: [{ type: 'level', level: 7 }], color: '#d7ff1e' },
   { id: 'socks-orange', slot: 'socks', name: 'bikefree orange', how: 'Reach level 9', unlock: [{ type: 'level', level: 9 }], color: '#ff7a1a' },
+  { id: 'socks-holly', slot: 'socks', name: 'Holly', how: 'Ride between 1 December and 6 January', unlock: [{ type: 'season', from: [12, 1], to: [1, 6] }], color: '#b3121f' },   // ([1.3.0] winter)
   { id: 'socks-red', slot: 'socks', name: 'Red', how: 'Reach level 27', unlock: [{ type: 'level', level: 27 }], color: '#c8202a' },   // ([1.2.1])
+  // ---------- [1.3.0] the bike's shape (models/bike: looks only, the same ride)
+  { id: 'bike-road', slot: 'bike', name: 'Road', how: 'Your first bike', unlock: [{ type: 'default' }], shape: 'road' },
+  { id: 'bike-aero', slot: 'bike', name: 'Aero', how: 'Reach level 14', unlock: [{ type: 'level', level: 14 }], shape: 'aero' },
+  { id: 'bike-climb', slot: 'bike', name: 'Climbing', how: 'Complete every climb on a map', unlock: [{ type: 'achievement', ids: ['*-all-koms'] }], shape: 'climb' },
+  { id: 'bike-steel', slot: 'bike', name: 'Steel classic', how: 'Reach level 24', unlock: [{ type: 'level', level: 24 }], shape: 'steel' },
+  { id: 'bike-tt', slot: 'bike', name: 'Time trial', how: 'Win a race on hard', unlock: [{ type: 'race', place: 1, minField: 5, difficulty: 'hard' }], shape: 'tt' },
+  // ---------- [1.3.0] wheel depth
+  { id: 'wheelset-mid', slot: 'wheelset', name: 'Standard 50', how: 'Your first wheels', unlock: [{ type: 'default' }], depth: 'mid' },
+  { id: 'wheelset-shallow', slot: 'wheelset', name: 'Climbing 30', how: 'Reach level 16', unlock: [{ type: 'level', level: 16 }], depth: 'shallow' },
+  { id: 'wheelset-deep', slot: 'wheelset', name: 'Deep 80', how: 'Reach level 26', unlock: [{ type: 'level', level: 26 }], depth: 'deep' },
+  { id: 'wheelset-disc', slot: 'wheelset', name: 'Disc', how: 'Win a race on hard', unlock: [{ type: 'race', place: 1, minField: 5, difficulty: 'hard' }], depth: 'disc' },
+  // ---------- [1.3.0] tyres' sidewalls
+  { id: 'tyres-black', slot: 'tyres', name: 'Black', how: 'Your first tyres', unlock: [{ type: 'default' }], color: null },
+  { id: 'tyres-tan', slot: 'tyres', name: 'Tan wall', how: 'Reach level 19', unlock: [{ type: 'level', level: 19 }], color: '#c79a5b' },
+  { id: 'tyres-red', slot: 'tyres', name: 'Red wall', how: 'Set the top time on a sprint, or complete every sprint on a map', unlock: [{ type: 'segmentTop', kind: 'sprint' }, { type: 'achievement', ids: ['*-all-sprints'] }], color: '#c8202a' },
+  { id: 'tyres-white', slot: 'tyres', name: 'White wall', how: 'Set the top time on a timed climb, or complete every climb on a map', unlock: [{ type: 'segmentTop', kind: 'climb' }, { type: 'achievement', ids: ['*-all-koms'] }], color: '#ecebe6' },
+  // ---------- [1.3.0] bar tape
+  { id: 'tape-black', slot: 'tape', name: 'Black', how: 'Your first tape', unlock: [{ type: 'default' }], color: null },
+  { id: 'tape-white', slot: 'tape', name: 'White', how: 'Free', unlock: [{ type: 'free' }], color: '#efeee9' },
+  { id: 'tape-red', slot: 'tape', name: 'Red', how: 'Reach level 14', unlock: [{ type: 'level', level: 14 }], color: '#c8202a' },
+  { id: 'tape-blue', slot: 'tape', name: 'Blue', how: 'Reach level 18', unlock: [{ type: 'level', level: 18 }], color: '#1f5fbf' },
+  { id: 'tape-orange', slot: 'tape', name: 'bikefree orange', how: 'Reach level 23', unlock: [{ type: 'level', level: 23 }], color: '#ff7a1a' },
+  { id: 'tape-green', slot: 'tape', name: 'Green', how: 'Reach level 28', unlock: [{ type: 'level', level: 28 }], color: '#2f8f4f' },
+  { id: 'tape-gold', slot: 'tape', name: 'Gold', how: 'Reach level 33', unlock: [{ type: 'level', level: 33 }], color: '#d4a72c' },
+  { id: 'tape-twotone', slot: 'tape', name: 'Two-tone', how: 'Win a tour', unlock: [{ type: 'tour', kind: 'win' }], color: '#f4f4f0', b: '#1f2a44', pattern: 'twotone' },
+  { id: 'tape-camo', slot: 'tape', name: 'Camo', how: 'Ride 1,000 km in all', unlock: [{ type: 'achievement', ids: ['general-km-1000'] }], color: '#4a5232', b: '#8a7f5a', pattern: 'camo' },
+  // ---------- [1.3.0] gloves
+  { id: 'gloves-kit', slot: 'gloves', name: 'Black', how: 'Your first gloves', unlock: [{ type: 'default' }], color: null },
+  { id: 'gloves-white', slot: 'gloves', name: 'White', how: 'Free', unlock: [{ type: 'free' }], color: '#efeee9' },
+  { id: 'gloves-winter', slot: 'gloves', name: 'Winter', how: 'Ride between 1 December and 6 January', unlock: [{ type: 'season', from: [12, 1], to: [1, 6] }], color: '#7a1f1f' },
   // ---------- skin tones ([rider body, 13 Dec] owner: "skin tone"; all free to choose)
   { id: 'skin-1', slot: 'skin', name: 'Light', how: 'Free', unlock: [{ type: 'free' }], color: '#f1cfb3' },
   { id: 'skin-2', slot: 'skin', name: 'Fair', how: 'Free', unlock: [{ type: 'free' }], color: '#e5b893' },
@@ -126,7 +166,8 @@ export const KIT_ITEMS = [
 ];
 
 export const KIT_BY_ID = Object.fromEntries(KIT_ITEMS.map((i) => [i.id, i]));
-export const DEFAULT_KIT = { jersey: 'jersey-bikefree', shorts: 'shorts-black', frame: 'frame-bikefree', wheels: 'wheels-black', helmet: 'helmet-kit', glasses: 'glasses-dark', socks: 'socks-none', skin: 'skin-3' };
+export const DEFAULT_KIT = { jersey: 'jersey-bikefree', shorts: 'shorts-black', frame: 'frame-bikefree', wheels: 'wheels-black', helmet: 'helmet-kit', glasses: 'glasses-dark', socks: 'socks-none', skin: 'skin-3',
+  bike: 'bike-road', wheelset: 'wheelset-mid', tyres: 'tyres-black', tape: 'tape-black', gloves: 'gloves-kit' };
 /** Items to earn (not the defaults, not the free skin tones). */
 export const EARNABLE = KIT_ITEMS.filter((i) => !i.unlock.some((r) => r.type === 'default' || r.type === 'free'));
 
@@ -138,13 +179,20 @@ const idMatch = (pat, id) => (pat.startsWith('*') ? id.endsWith(pat.slice(1)) : 
  * records ([{ achievementId, unlockedAt }]). (Read from the award lines: a ride saved before this counts too.)
  */
 export function kitFacts({ level = 1, achievements = [], awards = [] } = {}) {
-  const f = { level, achievements: new Set(achievements.filter((a) => a.unlockedAt).map((a) => a.achievementId)), segmentTop: { climb: false, sprint: false }, races: [], tours: [] };
+  const f = { level, achievements: new Set(achievements.filter((a) => a.unlockedAt).map((a) => a.achievementId)), segmentTop: { climb: false, sprint: false }, races: [], tours: [], rideDates: [] };
+  for (const a of awards) if (a.rideId != null && a.at) f.rideDates.push(a.at);   // ([1.3.0] the saved rides' dates: the winter kit)
   for (const a of awards) for (const i of a.items || []) {
     if (i.kind === 'segment' && /top time/.test(i.label)) f.segmentTop[/^KOM/.test(i.label) ? 'climb' : 'sprint'] = true;
-    if (i.kind === 'race') { const m = /(\d+)\D+of (\d+)/.exec(i.label); if (i.race) f.races.push({ place: i.race.place, field: i.race.field }); else if (m) f.races.push({ place: +m[1], field: +m[2] }); }
+    if (i.kind === 'race') { const m = /(\d+)\D+of (\d+)/.exec(i.label); if (i.race) f.races.push({ place: i.race.place, field: i.race.field, difficulty: i.race.difficulty || 'medium' }); else if (m) f.races.push({ place: +m[1], field: +m[2] }); }
     if (i.kind === 'tour' && i.tour) f.tours.push(i.tour);   // ([home, 14 Dec] a tour's end)
   }
   return f;
+}
+
+/** [1.3.0] Is a time (ms) between two [month, day]s (inclusive, any year; a window may cross the new year)? */
+export function inSeason(t, from, to) {
+  const d = new Date(t), md = (d.getMonth() + 1) * 100 + d.getDate(), a = from[0] * 100 + from[1], b = to[0] * 100 + to[1];
+  return a <= b ? md >= a && md <= b : md >= a || md <= b;
 }
 
 /** Does one rule hold for these facts? */
@@ -154,11 +202,12 @@ function ruleHolds(r, f) {
     case 'level': return f.level >= r.level;
     case 'achievement': return r.ids.some((p) => [...f.achievements].some((id) => idMatch(p, id)));
     case 'segmentTop': return !!f.segmentTop?.[r.kind];
-    case 'race': return (f.races || []).some((x) => x.place <= r.place && x.field >= (r.minField || 1));
+    case 'race': return (f.races || []).some((x) => x.place <= r.place && x.field >= (r.minField || 1) && (!r.difficulty || x.difficulty === r.difficulty));
+    case 'season': return (f.rideDates || []).some((t) => inSeason(t, r.from, r.to));
     case 'tour':
       if (r.kind === 'winAll') return r.tours.every((id) => (f.tours || []).some((t) => t.id === id && t.gcPlace === 1));   // ([brumes tours] each of them won)
       return (f.tours || []).some((t) => (r.kind === 'finish' ? !r.tour || t.id === r.tour : r.kind === 'jersey' ? (t.jerseys || []).includes(r.jersey)
-      : r.kind === 'win' ? t.gcPlace === 1 && (r.tour === 'custom' ? t.custom : t.id === r.tour) : false));
+      : r.kind === 'win' ? t.gcPlace === 1 && (!r.tour || (r.tour === 'custom' ? t.custom : t.id === r.tour)) : false));   // ([1.3.0] no tour: any
     default: return false;
   }
 }
@@ -181,15 +230,22 @@ export function cleanChoice(choice = {}, unlocked = null) {
 /** The colours for js/world/rider.js setKit from a cleaned choice. */
 export function resolveKit(choice) {
   const c = cleanChoice(choice), J = KIT_BY_ID[c.jersey], F = KIT_BY_ID[c.frame];
-  return { jersey: { a: J.a, b: J.b, p: J.p || J.a, q: J.q || J.b, pattern: J.pattern || 'plain', ...(J.logo ? { logo: J.logo } : {}) }, shorts: KIT_BY_ID[c.shorts].color, frame: { a: F.a, b: F.b }, wheels: KIT_BY_ID[c.wheels].color, skin: KIT_BY_ID[c.skin].color,
-    helmet: KIT_BY_ID[c.helmet]?.color ?? null, glasses: KIT_BY_ID[c.glasses]?.color ?? null, socks: KIT_BY_ID[c.socks]?.color ?? null };
+  const T = KIT_BY_ID[c.tape];
+  return { jersey: { a: J.a, b: J.b, p: J.p || J.a, q: J.q || J.b, pattern: J.pattern || 'plain', ...(J.logo ? { logo: J.logo } : {}) }, shorts: KIT_BY_ID[c.shorts].color, frame: { a: F.a, b: F.b, design: F.design || 'plain' }, wheels: KIT_BY_ID[c.wheels].color, skin: KIT_BY_ID[c.skin].color,
+    helmet: KIT_BY_ID[c.helmet]?.color ?? null, glasses: KIT_BY_ID[c.glasses]?.color ?? null, socks: KIT_BY_ID[c.socks]?.color ?? null,
+    // ([1.3.0] the bike's shape and wheelset (js/world/rider.js: its variants), the tyres' walls, the tape, the gloves)
+    bike: KIT_BY_ID[c.bike]?.shape || 'road', wheelset: KIT_BY_ID[c.wheelset]?.depth || 'mid', tyres: KIT_BY_ID[c.tyres]?.color ?? null,
+    tape: T?.color ? { a: T.color, b: T.b || T.color, pattern: T.pattern || 'plain' } : null, gloves: KIT_BY_ID[c.gloves]?.color ?? null };
 }
 
 /** A random outfit for a bot: any items (locked ones too). rand: () → [0, 1). */
 export function botKit(rand = Math.random) {
   const pick = (slot) => { const l = KIT_ITEMS.filter((i) => i.slot === slot); return l[Math.floor(rand() * l.length)].id; };
   return resolveKit({ jersey: pick('jersey'), shorts: rand() < .7 ? 'shorts-black' : pick('shorts'), frame: pick('frame'), wheels: pick('wheels'), skin: pick('skin'),
-    helmet: rand() < .4 ? 'helmet-kit' : pick('helmet'), glasses: rand() < .5 ? 'glasses-dark' : pick('glasses'), socks: rand() < .3 ? 'socks-none' : pick('socks') });   // ([home, 14 Dec] bots get helmets and socks too)
+    helmet: rand() < .4 ? 'helmet-kit' : pick('helmet'), glasses: rand() < .5 ? 'glasses-dark' : pick('glasses'), socks: rand() < .3 ? 'socks-none' : pick('socks'),
+    // ([1.3.0] most on the road bike and its wheels: a variant is a mesh more to draw)
+    bike: rand() < .7 ? 'bike-road' : pick('bike'), wheelset: rand() < .7 ? 'wheelset-mid' : pick('wheelset'), tyres: rand() < .75 ? 'tyres-black' : pick('tyres'),
+    tape: rand() < .5 ? 'tape-black' : pick('tape'), gloves: rand() < .6 ? 'gloves-kit' : pick('gloves') });   // ([home, 14 Dec] bots get helmets and socks too)
 }
 
 /** Items newly earned: in `after` and not in `before` (for the summary's card). */
