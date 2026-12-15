@@ -32,3 +32,26 @@ test('the picker: defaults worn, locked items say how; earning KM18 unlocks the 
   assert.ok($('kitGrid').querySelector('[data-id="jersey-tricolor"]').classList.contains('on'));
   $('kitDlg').close();
 });
+
+test('[1.3.0] the bike\'s tabs: frame shapes and wheels drawn, the default worn, a locked one says how; tape worn; flags shown', async () => {
+  $('profileBtn').click();
+  $('pdKit').click();
+  const tabs = [...$('kitTabs').querySelectorAll('button[data-slot]')].map((b) => b.dataset.slot);
+  for (const s of ['bike', 'frame', 'wheelset', 'wheels', 'tyres', 'tape', 'gloves']) assert.ok(tabs.includes(s), s);
+  $('kitTabs').querySelector('[data-slot="bike"]').click();
+  const items = [...$('kitGrid').querySelectorAll('.kit-item')];
+  assert.deepEqual(items.map((b) => b.dataset.id), ['bike-road', 'bike-aero', 'bike-climb', 'bike-steel', 'bike-tt']);
+  assert.ok(items[0].classList.contains('on') && items[0].querySelector('.kit-sw').classList.contains('drawn'));
+  items[4].click();
+  assert.match($('kitDetail').textContent, /hard/);
+  assert.equal(playerKit().bike, 'road');
+  $('kitTabs').querySelector('[data-slot="tape"]').click();
+  $('kitGrid').querySelector('[data-id="tape-white"]').click();   // (free)
+  assert.equal(playerKit().tape.a, '#efeee9');
+  $('kitDlg').close();
+  const { renderFlags, FLAGS } = await import('../js/app/flags.js');
+  await renderFlags();
+  assert.equal($('pdFlags').querySelectorAll('.flag').length, FLAGS.length);
+  assert.match($('pdFlags').textContent, /of 5 flags/);
+  assert.deepEqual(page.errors.map(String).filter((e) => !/WebGLRenderer/.test(e)), [], '(the 3D preview has no WebGL here)');
+});

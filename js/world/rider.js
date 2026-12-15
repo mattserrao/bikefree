@@ -73,7 +73,8 @@ function b64(s) {
 
 /** [rider kit, 13 Dec] The model's parts, in its triangle order (rider.json "parts": triangles per part): each vertex
  *  tagged with its part (aPart) for the kit's slots, and each part's rest-pose box (the jersey's patterns span the trunk). */
-export const PART_IDS = { Frame: 0, wheelR: 1, wheelF: 2, crank: 3, trunk: 4, head: 5, helmet: 6, legR: 7, legL: 8, handR: 9, handL: 10, footR: 11, footL: 12 };
+export const PART_IDS = { Frame: 0, wheelR: 1, wheelF: 2, crank: 3, trunk: 4, head: 5, helmet: 6, legR: 7, legL: 8, handR: 9, handL: 10, footR: 11, footL: 12,
+  tape: 13, wallF: 14, wallR: 15, cockpit: 16, fittings: 17 };   // ([1.3.0] the bar tape, the tyres' sidewalls, the cockpit, the frame's fittings)
 function tagParts(g, parts) {
   const idx = g.index.array, pos = g.attributes.position.array, part = new Uint8Array(g.attributes.position.count).fill(255);
   const boxes = {};
@@ -119,7 +120,10 @@ function kitUniforms() {
   const c = () => ({ value: new THREE.Color(0, 0, 0) });
   return { uKS: { value: new THREE.Vector4(0, 0, 0, 1) }, uJA: c(), uJB: c(), uJP: c(), uJQ: c(), uSh: c(), uFA: c(), uFB: c(), uWh: c(), uSk: { value: new THREE.Vector4(0, 0, 0, 0) },
     uHm: { value: new THREE.Vector4(0, 0, 0, 0) }, uSo: { value: new THREE.Vector4(0, 0, 0, 0) }, uSoY: { value: -1e3 }, uGl: { value: new THREE.Vector4(0, 0, 0, 0) },   // ([home, 14 Dec] the helmet's colour; socks: colour, the band's top)
-    uLogo: { value: BLANK_LOGO }, uLogoOn: { value: 0 } };   // ([rider kit, 13 Dec] a jersey's logo: chest and back decals)
+    uLogo: { value: BLANK_LOGO }, uLogoOn: { value: 0 },
+    // ([1.3.0] the bar tape: colour + on, its second colour + pattern; the tyres' sidewalls; the gloves; the frame's design)
+    uTp: { value: new THREE.Vector4(0, 0, 0, 0) }, uTp2: { value: new THREE.Vector4(0, 0, 0, 0) }, uTy: { value: new THREE.Vector4(0, 0, 0, 0) },
+    uGv: { value: new THREE.Vector4(0, 0, 0, 0) }, uFD: { value: 0 } };   // ([rider kit, 13 Dec] a jersey's logo: chest and back decals)
 }
 const BLANK_LOGO = new THREE.DataTexture(new Uint8Array([0, 0, 0, 0]), 1, 1); BLANK_LOGO.needsUpdate = true;
 const LOGOS = {};
@@ -132,22 +136,44 @@ function logoTexture(name) {
   });
 }
 const PATTERNS = { plain: 0, bands3: 1, hoops: 2, polka: 3, sash: 4, panel: 5, rainbow: 6, fade: 7 };
+const FRAME_DESIGNS = { plain: 0, fade: 1, splatter: 2, pearl: 3, twotone: 4 };   // [1.3.0]
+const TAPE_PATTERNS = { plain: 0, twotone: 1, camo: 2 };
 
-function riderMaterial(map, kit = null) {
+// [1.3.0] parts a bike variant replaces, by aPart (PART_IDS): x the frame, y the cockpit and its tape, z the front wheel
+// and its tyre walls, w the rear's
+const HIDE_GLSL = `bool bfHidden(float a) { float h = floor(a + .5);
+  return (uHide.x > .5 && h == 0.) || (uHide.y > .5 && (h == 16. || h == 13.)) || (uHide.z > .5 && (h == 2. || h == 14.)) || (uHide.w > .5 && (h == 1. || h == 15.)); }`;
+/** The shadow's depth pass with the same parts hidden (a replaced frame casts no shadow). */
+function hidingDepthMaterial(uHide) {
+  const d = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
+  d.onBeforeCompile = (sh) => {
+    sh.uniforms.uHide = uHide;
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aPart;\nuniform vec4 uHide;\n' + HIDE_GLSL)
+      .replace('#include <project_vertex>', '#include <project_vertex>\nif (bfHidden(aPart)) gl_Position = vec4(0., 0., 2., 1.);');
+  };
+  d.customProgramCacheKey = () => 'bf-rider-depth-1';
+  return d;
+}
+
+function riderMaterial(map, kit = null, share = null) {
   const m = new THREE.MeshPhysicalMaterial({ map, roughness: .7, metalness: 0, clearcoat: 1, clearcoatRoughness: .12 });
   m.userData.keepShading = true;
-  const KU = m.userData.kitU = kitUniforms();
+  // ([1.3.0] a bike variant's mesh shares the rider's kit uniforms (share), with parts hidden of its own: uHide)
+  const KU = m.userData.kitU = share?.kitU || kitUniforms();
+  const uHide = m.userData.uHide = { value: new THREE.Vector4(0, 0, 0, 0) };
   // [render wave 1, S2] the kit's colour turned here (x: hue turn 0–1, y: lightness scale, z: on), not in a 16 MB copy
   // of the atlas per colour (kitAtlas, retired): the same HSL turn on the same sRGB values the canvas loop used
-  const uKit = { value: new THREE.Vector3(kit ? ((kit.hue / 360) % 1 + 1) % 1 : 0, kit?.light ?? 1, kit ? 1 : 0) };
+  const uKit = share?.uKit || { value: new THREE.Vector3(kit ? ((kit.hue / 360) % 1 + 1) % 1 : 0, kit?.light ?? 1, kit ? 1 : 0) };
   m.userData.uKit = uKit;
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uRim = RIDER_RIM;
     sh.uniforms.uKit = uKit;
+    sh.uniforms.uHide = uHide;
     Object.assign(sh.uniforms, KU);
     sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', '#include <common>\nattribute vec2 aShade;\nvarying vec2 vShade;\nattribute float aPart;\nvarying float vPart;\nvarying vec3 vRest;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvShade = aShade; vPart = aPart; vRest = position;');
+      .replace('#include <common>', '#include <common>\nattribute vec2 aShade;\nvarying vec2 vShade;\nattribute float aPart;\nvarying float vPart;\nvarying vec3 vRest;\nuniform vec4 uHide;\n' + HIDE_GLSL)
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvShade = aShade; vPart = aPart; vRest = position;')
+      .replace('#include <project_vertex>', '#include <project_vertex>\nif (bfHidden(aPart)) gl_Position = vec4(0., 0., 2., 1.);');   // ([1.3.0] a part a variant replaces: clipped away
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', `#include <common>\nvarying vec2 vShade;\nuniform vec3 uRim;\nuniform vec3 uKit;
         vec3 bfToSRGB(vec3 c) { return mix(c * 12.92, 1.055 * pow(c, vec3(1. / 2.4)) - .055, step(vec3(.0031308), c)); }
@@ -172,6 +198,24 @@ function riderMaterial(map, kit = null) {
         varying float vPart; varying vec3 vRest;
         uniform vec4 uKS; uniform vec3 uJA, uJB, uJP, uJQ, uSh, uFA, uFB, uWh; uniform vec4 uSk, uHm, uSo, uGl; uniform float uSoY;
         uniform sampler2D uLogo; uniform float uLogoOn;
+        uniform vec4 uTp, uTp2, uTy, uGv; uniform float uFD;
+        float bfFres = 0.;
+        float bfHash(vec3 q) { return fract(sin(dot(q, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }
+        // [1.3.0] the frame's design over its main colour: a fade front to back, splatter, a pearl sheen, two-tone
+        vec3 bfFrame() {
+          if (uFD < .5) return uFA;
+          if (uFD < 1.5) return mix(uFB, uFA, smoothstep(-.45, .55, vRest.z));
+          if (uFD < 2.5) { vec3 q = vRest * 34.; vec3 c = floor(q); float h = bfHash(c); return length(fract(q) - .5) < .12 + .32 * step(.62, h) * h ? uFB : uFA; }
+          if (uFD < 3.5) return mix(uFA, uFA * .55 + uFB * .6, smoothstep(.25, .95, bfFres));   // (bfFres: set in main, where vNormal is)
+          return vRest.y > .62 ? uFA : uFB;
+        }
+        // the bar tape: plain, two-tone (a wrap of each), camo (blotches of the two and a darker third)
+        vec3 bfTape() {
+          if (uTp2.w < .5) return uTp.rgb;
+          if (uTp2.w < 1.5) return mod(floor((vRest.y * .7 + vRest.z) / .018), 2.) < .5 ? uTp.rgb : uTp2.rgb;
+          float n = bfHash(floor(vRest * 60.)) * .6 + bfHash(floor(vRest * 25.)) * .4;
+          return n < .4 ? uTp.rgb : n < .7 ? uTp2.rgb : uTp.rgb * .45;
+        }
         // the jersey's logo ([rider kit, 13 Dec]): a decal on the back (large) and the chest (small), projected on the rest pose
         // across the trunk's axis (from the pelvis up to the shoulders, three.js axes), reading the right way round from
         // behind and from in front; 512 × 256, so each box is twice as wide as it is tall
@@ -245,8 +289,14 @@ function riderMaterial(map, kit = null) {
             // ([home, 14 Dec] socks: the leg's lowest stretch, above the shoe, the sock's colour with the leg's shading)
             if (uSo.w > .5) o = mix(o, uSo.rgb * clamp(bfLum(lin) / max(bfLum(bfToLin(vec3(.84, .627, .486))), 1e-4), .6, 1.3), 1. - smoothstep(uSoY - .01, uSoY + .01, vRest.y));
           } else if (p == 0.) {   // the frame
-            o = mix(o, bfTo(lin, N, uFA), wN);
+            o = mix(o, bfTo(lin, N, bfFrame()), wN);
             o = mix(o, bfTo(lin, O, uFB), wO);
+          } else if (p == 13. && uTp.w > .5) {   // ([1.3.0] the bar tape: its colour with the wrap's shading)
+            o = bfTape() * clamp(bfLum(lin) / max(bfLum(bfToLin(vec3(.106, .11, .122))), 1e-4), .6, 1.5);
+          } else if ((p == 14. || p == 15.) && uTy.w > .5) {   // (the tyres' sidewalls)
+            o = uTy.rgb * clamp(bfLum(lin) / max(bfLum(bfToLin(vec3(.118))), 1e-4), .6, 1.4);
+          } else if ((p == 9. || p == 10.) && uGv.w > .5) {   // (the gloves: the dark fabric, not the accent)
+            o = mix(o, uGv.rgb * clamp(bfLum(lin) / max(bfLum(bfToLin(vec3(.114, .118, .133))), 1e-4), .6, 1.5), wD);
           } else if (p == 1. || p == 2.) {   // the wheels: the glossy rims, not the tyres
             o = mix(o, bfTo(lin, O, uFB), wO);
             o = mix(o, bfTo(lin, D, uWh), wD * smoothstep(.25, .4, vShade.y));
@@ -255,6 +305,9 @@ function riderMaterial(map, kit = null) {
         }`)
       .replace('#include <map_fragment>', `#include <map_fragment>
         if (uKit.z > .5) diffuseColor.rgb = bfKit(diffuseColor.rgb);
+        #ifndef FLAT_SHADED
+          bfFres = 1. - abs(dot(normalize(vNormal), normalize(vViewPosition)));
+        #endif
         if (uKS.x > .5) diffuseColor.rgb = bfSlots(diffuseColor.rgb);
         diffuseColor.rgb *= vShade.x;
         // (user, 24 Nov — Zwift parity: "higher-resolution kit"): the atlas is 256 colours; fabric (low specular)
@@ -275,7 +328,7 @@ function riderMaterial(map, kit = null) {
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(.6, .28, smoothstep(.1, .6, vShade.y));')   // ([vivid] the fabric satin, not matte: Zwift kit catches the light)
       .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n#ifdef USE_CLEARCOAT\nmaterial.clearcoat *= smoothstep(.55, .8, vShade.y);\n#endif');
   };
-  m.customProgramCacheKey = () => 'bf-rider-9';
+  m.customProgramCacheKey = () => 'bf-rider-10';
   return m;
 }
 
@@ -300,6 +353,20 @@ function makeShadow() {
 }
 
 let modelData = null;          // shared by the rider and the pacer
+// [1.3.0] the bike's variants (models/bike/<name>.json, tools/build_rider.py): a frame shape (and the TT cockpit) or a
+// wheelset, each its own small skinned mesh on the rider's bones and atlas, loaded the first time a kit wears it
+const VARIANTS = {};
+export const BIKE_VARIANT_NAMES = ['frame-aero', 'frame-climb', 'frame-steel', 'frame-tt', 'wheels-shallow', 'wheels-deep', 'wheels-disc'];
+function loadVariant(name) {
+  return VARIANTS[name] ||= fetch(new URL(`../../models/bike/${name}.json`, import.meta.url)).then((r) => { if (!r.ok) throw new Error(`${name}: ${r.status}`); return r.json(); })
+    .then((d) => {
+      if (d.format !== 'bikefree-bike-variant-1') throw new Error('Unknown bike variant format');
+      const g = buildGeometry(d.mesh); tagParts(g, d.parts);
+      const rig = d.rig?.tt ? { tt: true, grip: { R: new THREE.Vector3().fromArray(d.rig.grip.R), L: new THREE.Vector3().fromArray(d.rig.grip.L) },
+        horn: { R: new THREE.Vector3().fromArray(d.rig.horn.R), L: new THREE.Vector3().fromArray(d.rig.horn.L) } } : null;
+      return { name, geometry: g, replaces: d.replaces || [], rig };
+    }).catch((err) => { delete VARIANTS[name]; throw err; });
+}
 let geometry = null;
 const atlases = {};
 const LOADED = new Set();      // the atlases' textures, as they load (disposeRiderAssets)
@@ -445,6 +512,11 @@ export async function loadRider(opts = {}) {
       P[f] = KEYS.reduce((acc, key) => acc + POSTURES[key][f] * W[key], 0);
     }
     for (let i = 0; i < 3; i++) P.pelvis[i] = KEYS.reduce((acc, key) => acc + POSTURES[key].pelvis[i] * W[key], 0);
+    if (tt) {   // ([1.3.0] the TT bike: flat on the extensions, elbows on the pads; on the horns out of the saddle)
+      const k = 1 - W.standing;
+      P.pelvisPitch += (0.27 - P.pelvisPitch) * k; P.chestPitch += (0.52 - P.chestPitch) * k; P.headPitch += (-0.16 - P.headPitch) * k;
+      P.elbowDown += (0.75 - P.elbowDown) * k; P.handPitch += (0.2 - P.handPitch) * k;
+    }
 
     // crank: coasting in the tuck brings the pedals level (3 and 9 o'clock)
     const coasting = st.lastCrank !== null && Math.abs(crank - st.lastCrank) < 1e-5;
@@ -512,7 +584,8 @@ export async function loadRider(opts = {}) {
     // hands on the hoods (or the drops); arms reach from the shoulders
     rotHand.makeRotationAxis(X, P.handPitch).premultiply(mBike);
     for (const L of sides) {
-      L.grip.copy(J['G' + L.s]).lerp(J['D' + L.s], P.grip).applyMatrix4(mBike);
+      if (tt) L.grip.copy(tt.grip[L.s]).lerp(tt.horn[L.s], W.standing).applyMatrix4(mBike);
+      else L.grip.copy(J['G' + L.s]).lerp(J['D' + L.s], P.grip).applyMatrix4(mBike);
       L.wrist.copy(L.wristFromGrip).applyMatrix4(rotHand).add(L.grip);
       place(L.bones.hand, L.wrist, rotHand);
       L.sh.copy(J['SH' + L.s]).sub(LB).applyMatrix4(rotC).add(lb);
@@ -524,6 +597,38 @@ export async function loadRider(opts = {}) {
     }
   }
 
+  // ---------- [1.3.0] the bike's variants: a frame shape, a wheelset (the parts they replace hidden on the rider's mesh)
+  const shown = {}, want = {};
+  let tt = null, depthMat = null, gone = false;
+  const uHideV = mesh.material.userData.uHide.value;
+  function applyHide() {
+    let x = 0, y = 0, z = 0, w = 0;
+    for (const v of Object.values(shown)) for (const r of v.replaces) {
+      if (r === 'Frame') x = 1; else if (r === 'cockpit' || r === 'tape') y = 1; else if (r === 'wheelF' || r === 'wallF') z = 1; else if (r === 'wheelR' || r === 'wallR') w = 1;
+    }
+    uHideV.set(x, y, z, w);
+    if ((x || y || z || w) && !depthMat) depthMat = hidingDepthMaterial(mesh.material.userData.uHide);
+    mesh.customDepthMaterial = x || y || z || w ? depthMat : undefined;
+    tt = Object.values(shown).find((v) => v.rig?.tt)?.rig || null;
+  }
+  function setVariant(slot, name) {
+    want[slot] = name || null;
+    if ((shown[slot]?.name || null) === (name || null)) return Promise.resolve();
+    const cur = shown[slot];
+    if (cur) { cur.mesh.removeFromParent(); cur.mesh.material.dispose(); delete shown[slot]; applyHide(); }
+    if (!name) return Promise.resolve();
+    return loadVariant(name).then((v) => {
+      if (gone || want[slot] !== name || shown[slot]) return;
+      const mat = riderMaterial(mesh.material.map, null, { kitU: mesh.material.userData.kitU, uKit: mesh.material.userData.uKit });
+      const vm = new THREE.SkinnedMesh(v.geometry, mat);
+      vm.name = `bike-${name}`; vm.frustumCulled = false; vm.castShadow = true; vm.receiveShadow = true;
+      vm.bind(mesh.skeleton, new THREE.Matrix4());
+      mesh.add(vm);   // (the rider's mesh's child: leans with it, skinned by its bones)
+      shown[slot] = { name, mesh: vm, replaces: v.replaces, rig: v.rig };
+      applyHide();
+    }).catch((err) => { console.warn?.(`bike variant ${name}: ${err?.message || err}`); });
+  }
+
   update(new THREE.Vector3(), new THREE.Vector3(0, 0, 1), 0, 0, 0);
   const shadow = group.children[1];
   return {
@@ -532,6 +637,7 @@ export async function loadRider(opts = {}) {
      *  atlases are shared by every rider: disposeRiderAssets). */
     dispose() {
       group.removeFromParent();
+      gone = true; for (const v of Object.values(shown)) v.mesh.material.dispose(); depthMat?.dispose();
       mesh.material.dispose(); mesh.skeleton?.dispose();
       shadow.geometry.dispose(); shadow.material.map?.dispose(); shadow.material.dispose();
     },
@@ -549,7 +655,7 @@ export async function loadRider(opts = {}) {
      */
     setKit(kit) {
       const U = mesh.material.userData.kitU, uk = mesh.material.userData.uKit.value;
-      if (!kit) { U.uKS.value.x = 0; U.uLogoOn.value = 0; return Promise.resolve(); }
+      if (!kit) { U.uKS.value.x = 0; U.uLogoOn.value = 0; setVariant('frame', null); setVariant('wheels', null); return Promise.resolve(); }
       const tb = geometry.userData.partBox?.trunk;
       const h = tb ? tb.max[1] - tb.min[1] : 1;   // (the jersey's own height on the trunk: from 30 % up to 13 % under its top — the shorts below)
       U.uKS.value.set(1, PATTERNS[kit.jersey?.pattern] ?? 0, tb ? tb.min[1] + h * .3 : 0, tb ? tb.max[1] - h * .13 : 1);
@@ -562,16 +668,26 @@ export async function loadRider(opts = {}) {
       if (kit.glasses) { const gc = new THREE.Color(kit.glasses); U.uGl.value.set(gc.r, gc.g, gc.b, 1); } else U.uGl.value.w = 0;
       const lb = geometry.userData.partBox?.legR;
       if (kit.socks && lb) { const so = new THREE.Color(kit.socks); U.uSo.value.set(so.r, so.g, so.b, 1); U.uSoY.value = lb.min[1] + (lb.max[1] - lb.min[1]) * .11; } else U.uSo.value.w = 0;
+      // ([1.3.0] the bar tape, the tyres' sidewalls, the gloves, the frame's design; the frame shape and wheelset: variants)
+      const v4 = (u, css, w = 1) => { const c = new THREE.Color(css); u.value.set(c.r, c.g, c.b, w); };
+      if (kit.tape?.a) { v4(U.uTp, kit.tape.a); v4(U.uTp2, kit.tape.b || kit.tape.a, TAPE_PATTERNS[kit.tape.pattern] ?? 0); } else U.uTp.value.w = 0;
+      if (kit.tyres) v4(U.uTy, kit.tyres); else U.uTy.value.w = 0;
+      if (kit.gloves) v4(U.uGv, kit.gloves); else U.uGv.value.w = 0;
+      U.uFD.value = FRAME_DESIGNS[kit.frame?.design] ?? 0;
+      const bikeP = Promise.all([setVariant('frame', kit.bike && kit.bike !== 'road' ? `frame-${kit.bike}` : null),
+        setVariant('wheels', kit.wheelset && kit.wheelset !== 'mid' ? `wheels-${kit.wheelset}` : null)]);
       const logo = kit.jersey?.logo;
       U.uLogoOn.value = 0; U.uLogo.value = BLANK_LOGO; this._logo = logo || null;
       // (returns when the logo is on: a still that renders once — tools/rider-preview.html — waits for it)
-      return logo ? logoTexture(logo).then((t) => { if (this._logo === logo) { U.uLogo.value = t; U.uLogoOn.value = 1; } }).catch(() => {}) : Promise.resolve();
+      return Promise.all([bikeP, logo ? logoTexture(logo).then((t) => { if (this._logo === logo) { U.uLogo.value = t; U.uLogoOn.value = 1; } }).catch(() => {}) : null]).then(() => {});
       uk.z = 0;
     },
     get lean() { return mesh.rotation.z; },
     /** Force a posture ('seated' | 'standing' | 'tuck'), or null to let grade + effort decide. */
     setPosture(p) { st.forced = p && POSTURES[p] ? p : null; st.since = 99; },
     get posture() { return st.posture; },
+    /** [1.3.0] the bike's variants shown: { frame, wheels } (names, or null). */
+    get bike() { return { frame: shown.frame?.name || null, wheels: shown.wheels?.name || null, tt: !!tt }; },
     get blend() { return { ...st.w }; },
   };
 }

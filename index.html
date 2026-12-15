@@ -35,6 +35,7 @@
         <section class="hub-card hub-prof" id="hubProfile">
           <div class="hp-top"><span class="avatar lg" id="hpAvatar">?</span><div><b id="hpName">Set up profile</b><small id="hpFacts"></small></div></div>
           <div class="hp-xp" id="hpXp"><i class="xp-bar"><i id="hpXpBar" style="width:0%"></i></i><small id="hpXpText"></small></div>
+          <div class="flags" id="hpFlags" aria-label="Flags earned"></div>   <!-- ([1.3.0] a ride in a country: its flag) -->
           <small class="hp-acct" id="hpAcct">Saved on this device · online accounts coming soon</small>
           <small class="hp-fit">Fitness tracking · coming soon</small>   <!-- ([1.1.0] owner: a small line until it's real) -->
           <div class="hp-btns"><button type="button" class="hbtn" id="hpEdit">Edit profile</button><button type="button" class="hbtn" id="hpFtp" title="The FTP test as a workout on a route (Routes)">Test your FTP</button></div>
@@ -349,6 +350,7 @@
     </div>
 
     <div class="load-screen" id="loadScreen" hidden>
+      <div class="load-bg" aria-hidden="true"><video id="loadBgVideo" src="routes/home/home-clip.webm" poster="routes/home/home-clip.webp" muted loop playsinline preload="none"></video></div>   <!-- ([1.3.0] the home screen's moving background) -->
       <div class="load-card" role="dialog" aria-modal="true" aria-labelledby="loadTitle">
         <img class="load-pic" id="loadPic" alt="" width="480" height="270" hidden>
         <div class="load-body">
@@ -607,6 +609,7 @@
         </label>
       </div>
       <!-- [rider kit, 13 Dec] the rider's kit: jersey, shorts, frame and wheels, earned by riding (js/app/kit-ui.js) -->
+      <div class="flags" id="pdFlags" aria-label="Flags earned"></div>
       <button type="button" id="pdKit" class="kit-open"><span class="kit-sw" id="pdKitSw"></span><span><b>Rider kit</b><small id="pdKitSum">Jersey, shorts, bike</small></span></button>
       <p class="muted small prof-note">Don't know your FTP? Ride the <b>FTP Test · 20 minutes</b> workout.</p>
       <p class="muted small prof-note" id="pdNote">Weight sets how hard climbs feel. Your profile and rides stay in this browser.</p>
@@ -628,8 +631,9 @@
       <div class="kit-body">
         <div class="kit-view"><canvas id="kitView" width="360" height="360"></canvas><div class="kit-count muted small" id="kitCount"></div></div>
         <div class="kit-pick">
-          <div class="seg kit-tabs" id="kitTabs" role="tablist">
-            <button type="button" data-slot="jersey" class="on">Jersey</button><button type="button" data-slot="shorts">Shorts</button><button type="button" data-slot="frame">Frame</button><button type="button" data-slot="wheels">Wheels</button><button type="button" data-slot="helmet">Helmet</button><button type="button" data-slot="glasses">Glasses</button><button type="button" data-slot="socks">Socks</button><button type="button" data-slot="skin">Skin</button>
+          <div class="kit-tabs" id="kitTabs" role="tablist">
+            <div class="seg"><span class="kit-group">Rider</span><button type="button" data-slot="jersey" class="on">Jersey</button><button type="button" data-slot="shorts">Shorts</button><button type="button" data-slot="helmet">Helmet</button><button type="button" data-slot="glasses">Glasses</button><button type="button" data-slot="gloves">Gloves</button><button type="button" data-slot="socks">Socks</button><button type="button" data-slot="skin">Skin</button></div>
+            <div class="seg"><span class="kit-group">Bike</span><button type="button" data-slot="bike">Frame</button><button type="button" data-slot="frame">Paint</button><button type="button" data-slot="wheelset">Wheels</button><button type="button" data-slot="wheels">Rims</button><button type="button" data-slot="tyres">Tyres</button><button type="button" data-slot="tape">Bar tape</button></div>
           </div>
           <div class="kit-grid" id="kitGrid"></div>
           <div class="kit-detail muted small" id="kitDetail"></div>

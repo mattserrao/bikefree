@@ -74,3 +74,20 @@ test('model: one skinned mesh, ~60k triangles, every vertex fully weighted to kn
     assert.ok(readFileSync(new URL(`../models/${f}`, import.meta.url)).length > 1000, f);
   }
 });
+
+test('[1.3.0] the bike\'s variants: a file each (models/bike), on the rider\'s bones, each part known, the TT cockpit\'s grips', async () => {
+  const { BIKE_VARIANT_NAMES, PART_IDS } = await import('../js/world/rider.js');
+  const m = JSON.parse(readFileSync(new URL('../models/rider.json', import.meta.url)));
+  for (const p of ['Frame', 'fittings', 'cockpit', 'tape', 'wheelR', 'wallR', 'wheelF', 'wallF']) assert.ok(m.parts[p] > 0 && PART_IDS[p] != null, p);
+  for (const name of BIKE_VARIANT_NAMES) {
+    const v = JSON.parse(readFileSync(new URL(`../models/bike/${name}.json`, import.meta.url)));
+    assert.equal(v.format, 'bikefree-bike-variant-1'); assert.equal(v.name, name);
+    for (const p of Object.keys(v.parts)) assert.ok(PART_IDS[p] != null && v.replaces.includes(p), `${name}: ${p}`);
+    assert.ok(v.mesh.tris > 3000 && v.mesh.tris < 20000, `${name}: ${v.mesh.tris}`);
+    const skin = Buffer.from(v.mesh.skin, 'base64');
+    for (let i = 0; i < skin.length; i++) assert.ok(skin[i] < m.rig.bones.length);
+  }
+  const tt = JSON.parse(readFileSync(new URL('../models/bike/frame-tt.json', import.meta.url)));
+  assert.ok(tt.rig.tt && tt.rig.grip.R.length === 3 && tt.rig.horn.L.length === 3);
+  assert.ok(tt.rig.grip.R[2] > m.rig.joints.GR[2], 'the extensions reach further forward than the hoods');
+});

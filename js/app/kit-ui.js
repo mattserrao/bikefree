@@ -48,8 +48,37 @@ export async function refreshKit() {
 }
 
 // ---------- a swatch: the item drawn in CSS ----------
+// [1.3.0] the bike's shapes and wheelsets drawn small (side-on, SVG)
+// (the SVG's quotes made double and encoded: the swatch's style attribute is double-quoted)
+const svgUrl = (body) => `url('data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 40'>${body}</svg>`.replace(/'/g, '"'))}') center / 92% no-repeat`;
+const SHAPE_W = { road: [3, 2.4, 2], aero: [2.2, 4.6, 3.4], climb: [2.4, 2.2, 1.8], steel: [1.6, 1.5, 1.3], tt: [2, 5.6, 4.2] };
+function bikeSvg(shape) {
+  const [rim, dt, st] = SHAPE_W[shape] || SHAPE_W.road, c = '#1f2a44';
+  const top = shape === 'steel' ? 'M24 14 L44 14' : shape === 'tt' ? 'M24 17 L44 12' : 'M24 15 L44 12';
+  const bars = shape === 'tt' ? `<path d='M44 11 L56 10' stroke='${c}' stroke-width='1.6'/><path d='M46 11 l3 -3' stroke='${c}' stroke-width='1.2'/>` : `<path d='M44 11 q6 -1 5 5' fill='none' stroke='${c}' stroke-width='1.4'/>`;
+  return svgUrl(`<g fill='none' stroke='#16171a' stroke-width='${rim}'><circle cx='14' cy='27' r='10'/><circle cx='50' cy='27' r='10'/></g>` +
+    `<g stroke='${c}' stroke-linecap='round' fill='none'><path d='M30 27 L44 12' stroke-width='${dt}'/><path d='M30 27 L24 13' stroke-width='${st}'/><path d='${top}' stroke-width='${Math.max(1.3, st * .8)}'/>` +
+    `<path d='M30 27 L14 27 L24 15' stroke-width='1.4'/><path d='M44 12 L50 27' stroke-width='${Math.max(1.4, st * .7)}'/></g>${bars}<path d='M20 12 L27 12' stroke='#111' stroke-width='2'/>`);
+}
+function wheelSvg(depth) {
+  const d = { shallow: 2.2, mid: 4, deep: 6.5, disc: 0 }[depth] ?? 4;
+  return svgUrl(`<circle cx='32' cy='20' r='16' fill='${depth === 'disc' ? '#1a1b1f' : 'none'}' stroke='#1e1e1f' stroke-width='3'/>` +
+    (depth === 'disc' ? '' : `<circle cx='32' cy='20' r='${14.5 - d / 2}' fill='none' stroke='#2a2c31' stroke-width='${d}'/>` + Array.from({ length: 12 }, (_, i) => { const a = i * Math.PI / 6; return `<path d='M32 20 L${(32 + Math.cos(a) * (13 - d)).toFixed(1)} ${(20 + Math.sin(a) * (13 - d)).toFixed(1)}' stroke='#555' stroke-width='.6'/>`; }).join('')));
+}
+
 export function swatchCss(it) {
   if (!it) return '#333';
+  if (it.slot === 'bike') return bikeSvg(it.shape);
+  if (it.slot === 'wheelset') return wheelSvg(it.depth);
+  if (it.slot === 'tyres') return `radial-gradient(circle, #eef0f2 0 38%, #2a2c31 38% 52%, ${it.color || '#1e1e1f'} 52% 64%, #1e1e1f 64% 70%, transparent 71%)`;
+  if (it.slot === 'tape') return it.pattern === 'twotone' ? `repeating-linear-gradient(60deg, ${it.color} 0 6px, ${it.b} 6px 12px)` : it.pattern === 'camo' ? `radial-gradient(circle at 30% 30%, ${it.b} 0 22%, transparent 23%), radial-gradient(circle at 70% 65%, #2b2f1d 0 20%, transparent 21%), ${it.color}` : (it.color || '#1b1c1f');
+  if (it.slot === 'gloves') return it.color || '#1d1e22';
+  if (it.slot === 'frame' && it.design && it.design !== 'plain') {
+    if (it.design === 'fade') return `linear-gradient(90deg, ${it.b}, ${it.a})`;
+    if (it.design === 'splatter') return `radial-gradient(circle at 25% 30%, ${it.b} 0 9%, transparent 10%), radial-gradient(circle at 70% 60%, ${it.b} 0 12%, transparent 13%), radial-gradient(circle at 45% 80%, ${it.b} 0 6%, transparent 7%), ${it.a}`;
+    if (it.design === 'twotone') return `linear-gradient(${it.a} 0 50%, ${it.b} 50%)`;
+    if (it.design === 'pearl') return `linear-gradient(135deg, ${it.a} 0 40%, ${it.b} 70%, ${it.a})`;
+  }
   if (it.slot === 'glasses') return it.color ? `linear-gradient(160deg, #fff6 0 20%, ${it.color} 45%, #0008)` : '#1b2230';
   if (it.slot === 'helmet' || it.slot === 'socks') return it.color || 'linear-gradient(135deg, #ff7a1a 0 50%, #1f2a44 50%)';   // ([home, 14 Dec] "Kit colours" / no socks)
   if (it.slot === 'shorts' || it.slot === 'wheels' || it.slot === 'skin') return it.color;
@@ -89,7 +118,7 @@ function renderGrid() {
   g.innerHTML = KIT_ITEMS.filter((i) => i.slot === slot).map((i) => {
     const got = unlocked.has(i.id), on = choice[slot] === i.id;
     return `<button type="button" class="kit-item${on ? ' on' : ''}${got ? '' : ' locked'}${i.slot === 'skin' ? ' skin' : ''}" data-id="${i.id}" title="${escapeHtml(got ? i.name : `${i.name} — ${i.how}`)}">` +
-      `<span class="kit-sw" style="background:${swatchCss(i)}"></span><span>${escapeHtml(i.name)}</span>${got ? '' : `<span class="lock">🔒 ${escapeHtml(i.how)}</span>`}</button>`;
+      `<span class="kit-sw${i.slot === 'bike' || i.slot === 'wheelset' ? ' drawn' : ''}" style="background:${swatchCss(i)}"></span><span>${escapeHtml(i.name)}</span>${got ? '' : `<span class="lock">🔒 ${escapeHtml(i.how)}</span>`}</button>`;
   }).join('');
   for (const t of $('kitTabs').querySelectorAll('button')) t.classList.toggle('on', t.dataset.slot === slot);
   const cur = KIT_BY_ID[choice[slot]];
