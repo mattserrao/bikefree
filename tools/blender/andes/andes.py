@@ -169,7 +169,7 @@ def fortaleza(lod):
     """Ollantaytambo: seventeen great terraces, the stair beside them, the wall of the six monoliths and the houses above."""
     if not OL[0]: OL[0] = Ruin('vallesagrado', *FOR, 'fortaleza')
     G = OL[0]; M = K.Mesh(f'fortaleza-{lod}'); lod = max(0, lod - 1)   # (seen whole from the line, 150 m off)
-    R = random.Random(12); cols = [PINK, PINK, '#a98c75', '#b39a82', '#a68a74', '#b89e88']; lawn = ['#8c8f4c', '#93904f', '#868c48', '#979253']
+    R = random.Random(12); cols = ['#b39479', '#ae8f75', '#b8997e', '#aa8c72']; lawn = ['#8c8f4c', '#93904f', '#868c48', '#979253']
     for kind, P in G.lines((-13.2571, -13.2553, -72.2664, -72.2649)):
         if kind == 'retaining_wall': terrace(M, G, P, lod, 2.9, cols, lawn, R, maxw=13, lift=1.0)
         else: Q = resample(P, (3, 7, 14)[lod]); Z = [G.z(*p) for p in Q]; wallrun(M, Q, [z - 1.5 for z in Z], [z + 2.2 for z in Z], .9, cols, R, lod)

@@ -138,9 +138,9 @@ def vallesagrado():
     Z['roles'].update(openPlant=['fique', 'guineaseca'], talus=['fique', 'guineaseca'], moistShrub=['cafeto', 'fique'], chute=['fique', 'guineaseca'], krummholz=['fique', 'fique'], creekShrub='cafeto', fireweed='botoncillo')
     Z['grasses'] = {k: [['guineaseca', .7], ['pastocorto', .9], ['fique', 1]] for k in ('east', 'alpine', 'subalpine', 'valley')}; Z['under'] = ['guineaseca', 'pastocorto', 'fique']
     S['suite'].update(treesNote='eucalyptus along the river and the lanes, small fruit trees, agave on the banks', clouds=.25, vergeCards={'density': .35, 'outM': 9, 'tint': ['#b0a864', '#a39c58', '#bfb272', '#93985a'], 'flowers': .05})
-    S['vista'] = {'rock': {'ribs': .75, 'ledges': .5, 'scree': .55, 'cuts': .5}, 'snow': {'gullies': .6, 'ledges': .4}, 'meadow': {'mottle': .9}, 'forest': {'crowns': .9, 'boost': 1.4}, 'haze': {'strength': .36, 'rangeM': 14000, 'falloffM': 1800, 'blue': .5},
+    S['vista'] = {'rock': {'ribs': .75, 'ledges': .5, 'scree': .55, 'cuts': .5}, 'snow': {'gullies': .6, 'ledges': .4}, 'meadow': {'mottle': .9}, 'forest': {'crowns': .9, 'boost': 1.4}, 'haze': {'strength': .25, 'rangeM': 18000, 'falloffM': 2200, 'blue': .55},
                   'ridgeInk': {'strength': .3, 'thresh': .22, 'startM': 500}, 'clouds': {'count': 16, 'minM': 6000, 'maxM': 16000, 'spanM': 1300}}
-    S['atmosphere'] = {'fogNearM': 2600, 'fogFarM': 34000, 'airDensity': .00022, 'airFalloff': .0010}
+    S['atmosphere'] = {'fogNearM': 4000, 'fogFarM': 52000, 'airDensity': .00014, 'airFalloff': .0010}
     S['weather'] = {'presets': ['clear', 'clouds', 'rain'], 'labels': {'clear': 'Dry-season sun', 'clouds': 'Clouds on the peaks', 'rain': 'A wet-season shower'}}
     S['road'] = {'markings': 'co', 'surface': 'worn', 'zones': [{'fromM': 0, 'toM': 900, 'surface': 'worn', 'tone': 1.25, 'warm': .2, 'patches': .3}, {'fromM': 900, 'toM': 12600, 'surface': 'fresh', 'tone': 1.2, 'warm': .14}, {'fromM': 12600, 'toM': OLLA, 'surface': 'worn', 'tone': 1.3, 'warm': .2, 'patches': .25},
                  {'fromM': OLLA, 'toM': END, 'surface': 'cobble', 'tone': 1.02, 'warm': .22, 'edges': False}], 'coPassing': [[5400, 8600], [13300, 16200]]}
