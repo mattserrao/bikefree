@@ -7,8 +7,8 @@
    {
     "id": "nus",
     "name": "Nus de sa Corbata",
-    "lat": 39.83217,
-    "lon": 2.815787,
+    "lat": 39.832173,
+    "lon": 2.815785,
     "r": 60
    }
   ],
@@ -16,8 +16,8 @@
    {
     "id": "finish",
     "name": "Meta, Coll dels Reis",
-    "lat": 39.827623,
-    "lon": 2.817937,
+    "lat": 39.827544,
+    "lon": 2.817983,
     "r": 40
    }
   ]

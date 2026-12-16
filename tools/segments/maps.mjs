@@ -416,14 +416,14 @@ export const MAPS = {
   // hangs on -stage, -alto, -coll, -cima, -viapara, -cabres, -postales: js/kit/catalog.js)
   jaizkibel: {
     kind: 'scene', name: 'Jaizkibel', banner: ES,
-    climbs: [{ name: 'Alto de Jaizkibel', sub: 'From the bay', fromM: 2360, toM: 9770, slackM: 200 }, { name: 'Alto de Miracruz', sub: 'The last rise', fromM: 20300, toM: 21700, slackM: 150, minGainM: 20 }],
-    sprints: [{ name: 'Zurriola', sub: 'Along the beach', a: 22700, b: 24300, lengthM: 800, maxAvg: 2 }, { name: 'Pasaia', sub: 'Past the docks', a: 18400, b: 20400, lengthM: 700, maxAvg: 2 }],
+    climbs: [{ name: 'Alto de Jaizkibel', sub: 'From the bay', fromM: 2360, toM: 9770, slackM: 200 }, { name: 'Alto de Miracruz', sub: 'The last rise', fromM: 22250, toM: 23540, slackM: 150, minGain: 20, minAvg: 1.8 }],
+    sprints: [{ name: 'Zurriola', sub: 'Along the beach', a: 24500, b: 26100, lengthM: 800, maxAvg: 2 }, { name: 'Pasaia', sub: 'Past the docks', a: 20500, b: 22300, lengthM: 700, maxAvg: 2 }],
     achievements(ctx) {
       const A = [], { sets } = ctx, c = seg(ctx, 'Alto de Jaizkibel');
       sets.guadalupe = [ctx.atPoint('guadalupe', 'Guadalupe', 4110, 50)];
       A.push({ id: 'guadalupe', name: 'Guadalupe', description: 'Ride up to the sanctuary of Guadalupe', icon: 'landmark', criteria: visit('guadalupe') });
       if (c) { A.push({ id: 'alto', name: 'Alto de Jaizkibel', description: 'Climb Jaizkibel from the bay to the top', icon: 'kom', criteria: c }); A.push({ id: 'alto-25', name: 'Viento a favor', description: 'Climb Jaizkibel in under 25 minutes', icon: 'kom', criteria: { ...c, maxS: 1500 } }); }
-      return [...A, ...andeanStage(ctx, 'San Sebastián', 'Ride the Clásica del Cantábrico to the line in San Sebastián'), ...standardAchievements(ctx, { name: 'Jaizkibel', ride: 24, total: [100, 500], firstKom: 'Primer premio de montaña', allKoms: 'Rey de la costa', allSprints: 'Esprínter' })];
+      return [...A, ...andeanStage(ctx, 'San Sebastián', 'Ride the Clásica del Cantábrico to the line in San Sebastián'), ...standardAchievements(ctx, { name: 'Jaizkibel', ride: 26, total: [100, 500], firstKom: 'Primer premio de montaña', allKoms: 'Rey de la costa', allSprints: 'Esprínter' })];
     },
   },
   sacalobra: {
@@ -440,7 +440,7 @@ export const MAPS = {
   },
   angliru: {
     kind: 'scene', name: 'Angliru', banner: ES,
-    climbs: [{ name: 'Alto de L’Angliru', sub: 'La Vega → the top', fromM: 400, toM: 12290, slackM: 250 }, { name: 'El Infierno', sub: 'Viapará → the top', fromM: 6000, toM: 12290, slackM: 200 }, { name: 'Cueña les Cabres', sub: '23.5 %', fromM: 10180, toM: 10620, slackM: 60, minGainM: 60 }],
+    climbs: [{ name: 'Alto de L’Angliru', sub: 'La Vega → the top', fromM: 400, toM: 12290, slackM: 250 }, { name: 'El Infierno', sub: 'Viapará → the top', fromM: 6000, toM: 12290, slackM: 200 }, { name: 'Cueña les Cabres', sub: '23.5 %', fromM: 10180, toM: 10620, slackM: 60, minGain: 60 }],
     sprints: [],
     achievements(ctx) {
       const A = [], { sets } = ctx, c = seg(ctx, 'Alto de L’Angliru'), g = seg(ctx, 'Cueña les Cabres');
@@ -455,7 +455,7 @@ export const MAPS = {
   },
   madrid: {
     kind: 'scene', name: 'Madrid', banner: ES,
-    climbs: [{ name: 'Gran Vía', sub: 'From the Metrópolis to the Telefónica tower', fromM: 1750, toM: 2440, slackM: 80, minGainM: 12 }],
+    climbs: [{ name: 'Gran Vía', sub: 'From the Metrópolis to the Telefónica tower', fromM: 1750, toM: 2440, slackM: 80, minGain: 12, minAvg: 1.8 }],
     sprints: [{ name: 'Paseo del Prado', sub: 'Atocha → the line', a: 5150, b: 6080, lengthM: 700, maxAvg: 3 }],
     achievements(ctx) {
       const A = [], { sets } = ctx;

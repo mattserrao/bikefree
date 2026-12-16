@@ -7,8 +7,8 @@
    {
     "id": "guadalupe",
     "name": "Guadalupe",
-    "lat": 43.366846,
-    "lon": -1.820997,
+    "lat": 43.366837,
+    "lon": -1.821068,
     "r": 50
    }
   ],
@@ -17,7 +17,7 @@
     "id": "finish",
     "name": "Meta, San Sebastián",
     "lat": 43.322841,
-    "lon": -1.982307,
+    "lon": -1.981983,
     "r": 40
    }
   ]
@@ -106,13 +106,13 @@
    }
   },
   {
-   "id": "jaizkibel-ride-24",
+   "id": "jaizkibel-ride-26",
    "name": "Big day out",
-   "description": "Ride 24 km in Jaizkibel in one ride",
+   "description": "Ride 26 km in Jaizkibel in one ride",
    "icon": "distance",
    "criteria": {
     "type": "distance",
-    "km": 24,
+    "km": 26,
     "scope": "ride"
    }
   },

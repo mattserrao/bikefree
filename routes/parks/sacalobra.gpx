@@ -3,25 +3,25 @@
   <metadata><name>Sa Calobra</name><desc>Sa Calobra → Coll dels Reis, Mallorca, Spain. Routed with BRouter on OpenStreetMap data (© OpenStreetMap contributors, ODbL); elevation from AWS Terrain Tiles.</desc></metadata>
   <!-- bikefree-provenance {"tool":"tools/build_park_routes.py","toolSha256":"708bcd47684a","sources":["BRouter (brouter.de) on OpenStreetMap, live at fetch time (ODbL)","AWS Terrain Tiles (terrarium z14; USGS 3DEP and others)"],"inputs":{"files":4,"bytes":353669,"sha256":"5137e2e1e6c3585598e4530c5b101eb7731dec7cbde221575dc8cf96753cbc38","fetched":["2026-12-16","2026-12-16"]}} -->
   <trk><name>Sa Calobra</name><trkseg>
-    <trkpt lat="39.850201" lon="2.799917"><ele>30.5</ele></trkpt>
-    <trkpt lat="39.850290" lon="2.799935"><ele>31.1</ele></trkpt>
-    <trkpt lat="39.850370" lon="2.799893"><ele>31.7</ele></trkpt>
-    <trkpt lat="39.850378" lon="2.799776"><ele>32.3</ele></trkpt>
-    <trkpt lat="39.850402" lon="2.799664"><ele>33.0</ele></trkpt>
-    <trkpt lat="39.850454" lon="2.799568"><ele>33.7</ele></trkpt>
-    <trkpt lat="39.850529" lon="2.799504"><ele>34.4</ele></trkpt>
-    <trkpt lat="39.850609" lon="2.799452"><ele>35.1</ele></trkpt>
-    <trkpt lat="39.850690" lon="2.799399"><ele>35.9</ele></trkpt>
-    <trkpt lat="39.850770" lon="2.799347"><ele>36.6</ele></trkpt>
-    <trkpt lat="39.850851" lon="2.799296"><ele>37.4</ele></trkpt>
+    <trkpt lat="39.850354" lon="2.800126"><ele>30.4</ele></trkpt>
+    <trkpt lat="39.850362" lon="2.800010"><ele>30.9</ele></trkpt>
+    <trkpt lat="39.850370" lon="2.799893"><ele>31.6</ele></trkpt>
+    <trkpt lat="39.850378" lon="2.799776"><ele>32.2</ele></trkpt>
+    <trkpt lat="39.850402" lon="2.799664"><ele>32.9</ele></trkpt>
+    <trkpt lat="39.850454" lon="2.799568"><ele>33.6</ele></trkpt>
+    <trkpt lat="39.850529" lon="2.799504"><ele>34.3</ele></trkpt>
+    <trkpt lat="39.850609" lon="2.799452"><ele>35.0</ele></trkpt>
+    <trkpt lat="39.850690" lon="2.799399"><ele>35.8</ele></trkpt>
+    <trkpt lat="39.850770" lon="2.799347"><ele>36.5</ele></trkpt>
+    <trkpt lat="39.850851" lon="2.799296"><ele>37.3</ele></trkpt>
     <trkpt lat="39.850932" lon="2.799246"><ele>38.1</ele></trkpt>
-    <trkpt lat="39.850997" lon="2.799173"><ele>38.9</ele></trkpt>
+    <trkpt lat="39.850997" lon="2.799173"><ele>38.8</ele></trkpt>
     <trkpt lat="39.850963" lon="2.799094"><ele>39.6</ele></trkpt>
     <trkpt lat="39.850876" lon="2.799112"><ele>40.3</ele></trkpt>
     <trkpt lat="39.850792" lon="2.799155"><ele>41.0</ele></trkpt>
     <trkpt lat="39.850706" lon="2.799187"><ele>41.7</ele></trkpt>
     <trkpt lat="39.850618" lon="2.799207"><ele>42.4</ele></trkpt>
-    <trkpt lat="39.850528" lon="2.799219"><ele>43.1</ele></trkpt>
+    <trkpt lat="39.850528" lon="2.799219"><ele>43.0</ele></trkpt>
     <trkpt lat="39.850438" lon="2.799224"><ele>43.7</ele></trkpt>
     <trkpt lat="39.850349" lon="2.799222"><ele>44.3</ele></trkpt>
     <trkpt lat="39.850259" lon="2.799215"><ele>44.9</ele></trkpt>
@@ -29,7 +29,7 @@
     <trkpt lat="39.850080" lon="2.799185"><ele>46.0</ele></trkpt>
     <trkpt lat="39.849992" lon="2.799167"><ele>46.5</ele></trkpt>
     <trkpt lat="39.849903" lon="2.799148"><ele>47.1</ele></trkpt>
-    <trkpt lat="39.849814" lon="2.799129"><ele>47.6</ele></trkpt>
+    <trkpt lat="39.849814" lon="2.799129"><ele>47.5</ele></trkpt>
     <trkpt lat="39.849726" lon="2.799107"><ele>48.0</ele></trkpt>
     <trkpt lat="39.849638" lon="2.799084"><ele>48.5</ele></trkpt>
     <trkpt lat="39.849550" lon="2.799060"><ele>49.0</ele></trkpt>

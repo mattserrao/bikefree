@@ -73,6 +73,17 @@
    }
   },
   {
+   "id": "madrid-first-kom",
+   "name": "Primer premio de montaña",
+   "description": "Complete any timed climb in Madrid",
+   "icon": "kom",
+   "criteria": {
+    "type": "segments",
+    "kind": "climb",
+    "count": 1
+   }
+  },
+  {
    "id": "madrid-sprint",
    "name": "Esprínter",
    "description": "Complete the Paseo del Prado sprint",

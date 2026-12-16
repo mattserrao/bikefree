@@ -115,6 +115,10 @@ def guadalupe(lod):
     M = K.Mesh(f'guadalupe-{lod}')
     bx(M, -6, 6, -18, 6, -3, 8.4, LIMEW, skip=('b',)); gable(M, -6, 6, -18, 6, 8.4, 3, .6, TEJA, LIMEW)
     for x in (-6, 6): bx(M, x - .45, x + .45, 6, 6.1, -3, 8.4, SAND_D, skip=('b',))
+    for y in (-15, -10.5, -6, -1.5):                                                  # buttresses, tall windows, the apse's round light
+        for s in (-1, 1): bx(M, s * 6, s * 6.07, y - .55, y + .55, 3.6, 6.8, GLASS); bx(M, s * 6, s * 6.05, y - .8, y + .8, 3.3, 7.1, SAND_D); bx(M, s * 6, s * 6.9, y - 2.6, y - 1.9, -3, 6, SAND_D, skip=('b',))
+    bx(M, -6.05, 6.05, -18.08, -17.9, -3, 1.1, SAND_D, skip=('b',)); [bx(M, s * 6.1, s * 5.4, -18.1, -17.8, -3, 8.4, SAND_D, skip=('b',)) for s in (-1, 1)]
+    q = [(math.cos(k / 12 * math.tau), -18.12, 6 + math.sin(k / 12 * math.tau)) for k in range(12)]; M.face(q, GLASS); M.face([(a * 1.35, -18.09, 6 + (c - 6) * 1.35) for a, _, c in q], SAND_D)
     bx(M, -7, 7, 6, 10, -3, 3.9, SAND, skip=('b',)); M.quad((-7.4, 10.5, 3.7), (7.4, 10.5, 3.7), (7.4, 6, 5.2), (-7.4, 6, 5.2), TEJA)
     for x in (-4.6, 0, 4.6): arch(M, x, 10, 0, 3.2, 3.3, '#453a2e', lod, .07, SAND_D)
     bx(M, 6, 10.4, 1, 6, -3, 14.5, SAND, skip=('b',)); bx(M, 5.7, 10.7, .7, 6.3, 14.2, 14.8, SAND_D)
