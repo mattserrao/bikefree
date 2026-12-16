@@ -64,7 +64,7 @@ export const SCENE_FIELDS = {
   sites: { type: 'array', keys: ['name', 'lat', 'lon', 'widthM', 'lengthM', 'angle', 'atRoad', 'levelM'], doc: 'flat built pads (lodges, car parks, visitor centres): cleared of trees' },
 
   // look
-  effects: { type: 'object', tool: T + 'effects/index.js', keys: ['water', 'shoreline', 'village', 'frontYards', 'sky', 'atmosphere', 'canopyShade', 'canopyLight', 'roadLook', 'grade', 'parkFence', 'leafLitter', 'parkCurb', 'parkDecals', 'parkStone', 'parkProps'], doc: '[blocks] the shared graphics effects, as the free-ride maps use them: a key present turns one on, its object holds options; effects the route world can\'t host (needs) are skipped' },
+  effects: { type: 'object', tool: T + 'effects/index.js', keys: ['water', 'shoreline', 'village', 'frontYards', 'sky', 'atmosphere', 'canopyShade', 'canopyLight', 'roadLook', 'grade', 'parkFence', 'leafLitter', 'parkCurb', 'parkDecals', 'parkStone', 'parkProps', 'saltFlat'], doc: '[blocks] the shared graphics effects, as the free-ride maps use them: a key present turns one on, its object holds options; effects the route world can\'t host (needs) are skipped' },
   palette: { type: 'object', required: true, tool: T + 'materials/surfaces.js', keys: ['alpineScree', 'turfNeutral', 'grass', 'meadow', 'rock', 'cliff', 'water', 'shallowWater', 'sand', 'forest', 'forestFloor', 'canopy', 'snow', 'ice', 'scree', 'cutRock', 'burn', 'fireweed', 'shrub', 'bluff', 'argillite', 'farTint', 'farTintAmount', 'hay', 'farmland', 'village', 'villageAmount'], doc: '6–10 muted colours (hay, farmland, village: mapped land cover)' },
   look: { type: 'string', tool: T + 'atmosphere/look.js', doc: 'cartoon look: "gentle" (the standard) | "bold"' },
   suite: { type: 'object', tool: 'js/world/world.js', keys: ['kit', 'clouds', 'trees', 'treesNote', 'vergeCards', 'note'], doc: '[suite] the common scenery suite (as CNY, SKAN, Endless): kit "common" — no cartoon look, the shared sky dome, surface detail on ground and road, trees: { pack model → common kit species }, vergeCards: { density, tint, flowers } soft grass cards along the verge' },
@@ -148,6 +148,7 @@ export const SCENE_FIELDS = {
   riverfront: { type: 'object', tool: T + 'city/riverfront.js', keys: ['maxGapM', 'spans', 'waterSteps'], doc: 'river walls, steps, trails' },
   riverFlow: { type: 'object', doc: 'river flow directions' },
   qcAccept: { type: 'array', doc: 'course QC warnings reviewed and accepted: [{check, fromM, toM, why}] (reported as info)' },
+  rideLight: { type: 'array', tool: 'js/world/world.js', keys: ['fromM', 'toM', 'to'], doc: '[peru-bolivia] the light eased to another along the ride (metres ridden): to: { elev, az, top, horizon, sun, sunI, hemiSky, hemiGround, hemiI, exposure }; live light only' },
   treeRows: { type: 'array', tool: T + 'vegetation/tree-rows.js', keys: ['fromM', 'toM', 'everyM', 'lateralM', 'sides', 'species', 'scale', 'gap', 'rows', 'rowM'], doc: '[france] planted rows beside a route scene\'s road (an avenue\'s planes, poplars): species are the pack\'s tree names; never in a road or a house' },
   routeTrees: { type: 'array', keys: ['fromM', 'toM', 'spacingM', 'offsetM', 'sides'], doc: 'street trees along the route' },
   bridgeFrames: { type: 'object', tool: T + 'city/bridges.js', doc: 'city bridge frames by name' },

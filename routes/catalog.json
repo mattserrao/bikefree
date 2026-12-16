@@ -3182,6 +3182,222 @@
     "scene": "routes/scenes/picodeaguila.json"
   },
   {
+    "id": "vallesagrado",
+    "name": "Valle Sagrado",
+    "park": "Urubamba → Pachar → Ollantaytambo, Sacred Valley, Cusco, Peru",
+    "file": "routes/parks/vallesagrado.gpx",
+    "outAndBack": false,
+    "oneWay": true,
+    "expectedKm": [
+      17,
+      21
+    ],
+    "routing": {
+      "profile": "car-fast",
+      "expect_km": [
+        17,
+        21
+      ],
+      "waypoints": [
+        [
+          -13.305,
+          -72.116
+        ],
+        [
+          -13.258,
+          -72.263
+        ]
+      ],
+      "profile_opts": {
+        "smooth_m": 160,
+        "cliff_m": 160,
+        "bridge_m": 350,
+        "gauss_m": 90,
+        "max_grade": 8,
+        "flat_end_m": 60
+      },
+      "pois": {
+        "Urubamba": [
+          -13.305,
+          -72.116
+        ],
+        "Ollantaytambo": [
+          -13.258,
+          -72.263
+        ]
+      }
+    },
+    "scene": "routes/scenes/vallesagrado.json"
+  },
+  {
+    "id": "machupicchu",
+    "name": "Machu Picchu",
+    "park": "Machupicchu Pueblo → Carretera Hiram Bingham → Machu Picchu, Cusco, Peru",
+    "file": "routes/parks/machupicchu.gpx",
+    "outAndBack": false,
+    "oneWay": true,
+    "expectedKm": [
+      8,
+      10
+    ],
+    "routing": {
+      "profile": "car-fast",
+      "expect_km": [
+        8,
+        10
+      ],
+      "waypoints": [
+        [
+          -13.156,
+          -72.525
+        ],
+        [
+          -13.1655,
+          -72.5455
+        ]
+      ],
+      "profile_opts": {
+        "smooth_m": 120,
+        "cliff_m": 160,
+        "bridge_m": 160,
+        "gauss_m": 90,
+        "max_grade": 11,
+        "flat_end_m": 60
+      },
+      "pois": {
+        "Machupicchu Pueblo": [
+          -13.156,
+          -72.525
+        ],
+        "Machu Picchu": [
+          -13.1655,
+          -72.5455
+        ]
+      }
+    },
+    "scene": "routes/scenes/machupicchu.json"
+  },
+  {
+    "id": "deathroad",
+    "name": "Death Road",
+    "park": "Yolosa → Camino a los Yungas → Chuspipata, La Paz, Bolivia",
+    "file": "routes/parks/deathroad.gpx",
+    "outAndBack": false,
+    "oneWay": true,
+    "expectedKm": [
+      26,
+      31
+    ],
+    "routing": {
+      "profile": "trekking",
+      "expect_km": [
+        26,
+        31
+      ],
+      "waypoints": [
+        [
+          -16.2334,
+          -67.7399
+        ],
+        [
+          -16.255,
+          -67.79
+        ],
+        [
+          -16.2991,
+          -67.8189
+        ]
+      ],
+      "profile_opts": {
+        "smooth_m": 160,
+        "cliff_m": 300,
+        "bridge_m": 200,
+        "gauss_m": 120,
+        "max_grade": 12,
+        "flat_end_m": 60
+      },
+      "pois": {
+        "Yolosa": [
+          -16.2334,
+          -67.7399
+        ],
+        "Chuspipata": [
+          -16.2991,
+          -67.8189
+        ]
+      }
+    },
+    "scene": "routes/scenes/deathroad.json"
+  },
+  {
+    "id": "uyuni",
+    "name": "Salar de Uyuni",
+    "park": "Colchani → Salar de Uyuni → Dakar monument → Colchani, Potosí, Bolivia",
+    "file": "routes/parks/uyuni.gpx",
+    "outAndBack": true,
+    "expectedKm": [
+      22,
+      26
+    ],
+    "routing": {
+      "profile": "trekking",
+      "expect_km": [
+        11.0,
+        13.0
+      ],
+      "waypoints": [
+        [
+          -20.301,
+          -66.938
+        ],
+        [
+          -20.33,
+          -67.045
+        ]
+      ],
+      "profile_opts": {
+        "smooth_m": 400,
+        "cliff_m": 400,
+        "bridge_m": 400,
+        "gauss_m": 200,
+        "max_grade": 2
+      },
+      "pois": {
+        "Colchani": [
+          -20.301,
+          -66.938
+        ],
+        "Dakar monument": [
+          -20.33,
+          -67.045
+        ]
+      },
+      "ele_knots": [
+        [
+          0,
+          3667.5
+        ],
+        [
+          1500,
+          3663
+        ],
+        [
+          3200,
+          3659.6
+        ],
+        [
+          4800,
+          3657
+        ],
+        [
+          13000,
+          3657
+        ]
+      ]
+    },
+    "scene": "routes/scenes/uyuni.json"
+  },
+  {
     "id": "cipressapoggio",
     "name": "Cipressa e Poggio",
     "park": "San Lorenzo al Mare → Cipressa → Poggio → Sanremo, Liguria, Italy",

@@ -741,8 +741,26 @@ export class World {
     // [zwift-look] a scene's key light (the grade effect: sun ×, sky light ×)
     if (this.lightTune && !t.night) t = { ...t, sunI: t.sunI * this.lightTune.sun, hemiI: t.hemiI * this.lightTune.sky, exposure: t.exposure * this.lightTune.exposure };
     this.timeKey = key;
-    this._time = t;
+    this._time = this._timeBase = t; this._rideK = null;
     this._applyLight();
+  }
+
+  /**
+   * [peru-bolivia, 15 Dec 2026] The light changes along the ride (owner, Uyuni: "Dry out, mirror back"): scene "rideLight":
+   * [{ fromM, toM, to: { elev, az, top, horizon, sun, sunI, hemiSky, hemiGround, hemiI, exposure } }, …], in metres ridden (out
+   * and back counted on). Each step eases from what the one before left. For a scene with live light (nothing baked).
+   */
+  _rideLight() {
+    const R = this.route.scene?.rideLight, b = this._timeBase; if (!R || !b || b.night || this.baked || this.wireframe) return;
+    let k = 0; for (const r of R) { const x = Math.max(0, Math.min(1, ((this.s || 0) - r.fromM) / (r.toM - r.fromM))); k += x; }
+    if (this._rideK != null && Math.abs(k - this._rideK) < .012 && !(k !== this._rideK && (k === R.length || k === 0))) return;
+    this._rideK = k;
+    let t = { ...b };
+    R.forEach((r, i) => {
+      const x = Math.max(0, Math.min(1, k - i)), e = x * x * (3 - 2 * x); if (e <= 0) return;
+      for (const [f, v] of Object.entries(r.to)) t[f] = typeof v === 'number' ? t[f] + (v - t[f]) * e : '#' + new THREE.Color(t[f]).lerp(new THREE.Color(v), e).getHexString();
+    });
+    this._time = t; this._applyLight();
   }
 
   /** Time-of-day light, dimmed and greyed by the weather (overcast, rain). */
@@ -785,7 +803,7 @@ export class World {
     // ambient and its reflections come from the sky above and the ground below; the hemisphere light stays a small fill.
     // Rebuilt only when the light really changes (weather eases in over many frames).
     if (this.stylized && !this.wireframe) {
-      const sig = `${this.timeKey}|${o.toFixed(1)}|${sm.toFixed(1)}`;
+      const sig = `${this.timeKey}|${o.toFixed(1)}|${sm.toFixed(1)}${this._rideK != null ? `|${this._rideK.toFixed(1)}` : ''}`;
       if (sig !== this._envSig) {
         this._envSig = sig;
         this.env ||= new SkyEnvironment(this.renderer);
@@ -894,6 +912,7 @@ export class World {
     this.terrain.uniforms.uTime.value = now / 1000;
     this.weather?.tick(dt);
     if (this.farLand) this.farLand.tick(this.camera, { sunDir: this.sunDir, sun: this.sun, fogColor: this.scene.fog?.color, ambient: (this._farAmb ||= new THREE.Color()).copy(this.hemi.color).multiplyScalar(this.hemi.intensity * .55) });
+    this._rideLight();
     this.effects?.tick(now / 1000, dt);   // [blocks]
     this._underground(riderPos, dt);   // [subway]
     this.terrain.update(this.camera.position.x, this.camera.position.z, this._preload ? PRELOAD_MS : this.terrain.quality?.buildMs);
@@ -1238,6 +1257,7 @@ export class World {
     if (!this.stylized) { this.renderer.render(this.scene, this.camera); return; }   // (a wireframe placeholder: no post)
     // [visual rework] the shared pipeline (pipeline.js): the same post stack, air, grade and reflections as the maps.
     // The route's air as every map's ([user 7 Dec] 1; it had been lighter, 0.35): a scene's atmosphere block can still set it.
+    this.effects?.beforeDraw?.();   // [peru-bolivia]
     const sc = this.route?.scene || {}, w = this.effects?.handle?.('water'), wet = (this.weather?.u?.bfWet?.value ?? 0) > .02;
     this._airBase ??= (this.rider?.group?.position?.y ?? 0) - 40;
     const A = sc.atmosphere || {}, air = {};   // ([fidelity 2, item 7] the scene's own air: atmosphere.air / airDensity / airFalloff / airFarM)

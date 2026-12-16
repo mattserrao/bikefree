@@ -525,6 +525,13 @@ def build(key):
         # road profile on the outbound leg, mirrored for the way back (both legs identical)
         half = (len(pts) + 1) // 2
         out = road_profile([max(park.get('min_ele', -1e9), elevation(lat, lon)) for lat, lon in pts[:half]], **park.get('profile_opts', {}))
+        if park.get('ele_knots'):   # [peru-bolivia] heights given [[m, ele], …] (a salt flat the model ripples by 2 m)
+            K = park['ele_knots']
+            def at(m):
+                for (a, x), (b, y) in zip(K, K[1:]):
+                    if m <= b: q = max(0, min(1, (m - a) / (b - a))); return x + (y - x) * q * q * (3 - 2 * q)
+                return K[-1][1]
+            out = [at(i * 10) for i in range(half)]
         eles = out + out[-2::-1]
     else:
         eles = [max(park.get('min_ele', -1e9), elevation(lat, lon)) for lat, lon in pts]

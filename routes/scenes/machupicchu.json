@@ -1,0 +1,669 @@
+{
+ "format": "bikefree-scene-1",
+ "style": "stylized",
+ "trees": {
+  "nearM": 50,
+  "note": "user, 26 Nov: the Zwift look rolled out (near grown trees, dappled canopy shade, grade)"
+ },
+ "effects": {
+  "canopyShade": {},
+  "grade": {
+   "saturation": 1.1,
+   "contrast": 0.08,
+   "warm": 0.25,
+   "lift": 0.015,
+   "sun": 1.1,
+   "sky": 0.92
+  }
+ },
+ "title": "machupicchu",
+ "region": "machupicchu",
+ "seed": 1,
+ "terrain": "real-mountain",
+ "roadAlign": {
+  "turns": {
+   "minRadiusM": 10,
+   "maxShiftM": 4,
+   "marginM": 25
+  }
+ },
+ "realHorizon": false,
+ "assets": "models/scenery/coastal.json",
+ "extraAssets": [
+  "models/scenery/regional.json"
+ ],
+ "biome": "alpine",
+ "palette": {
+  "grass": "#6a8a48",
+  "meadow": "#93a35c",
+  "rock": "#9d978b",
+  "cliff": "#a59d8d",
+  "argillite": "#8c8679",
+  "snow": "#f1f4f5",
+  "water": "#3a8a96",
+  "shallowWater": "#7fa69b",
+  "forest": "#2f4a33",
+  "canopy": "#28402d",
+  "sand": "#b3aa95",
+  "farTint": "#8a98a5",
+  "farTintAmount": 0.3,
+  "ice": "#dfe9ef",
+  "scree": "#bdb6a6",
+  "cutRock": "#a49d90",
+  "burn": "#a6a196",
+  "fireweed": "#c4669c",
+  "shrub": "#46613d",
+  "hay": "#a3ad63",
+  "farmland": "#ab9c62",
+  "village": "#9b9387"
+ },
+ "snowLineM": 2750,
+ "treelineM": 2150,
+ "vegetation": {
+  "layout": "forest-edge",
+  "canopyM": 24,
+  "edge": {
+   "mownM": 7,
+   "shrubM": 11
+  },
+  "treeScale": [
+   0.85,
+   1.15
+  ],
+  "cover": [
+   "shortgrass",
+   "haygrass",
+   "marguerite",
+   "gentian",
+   "shortgrass",
+   "campanula"
+  ],
+  "coverScale": [
+   0.6,
+   1.1
+  ],
+  "vergeDensity": 0.8,
+  "forestDensity": 0.82,
+  "rich": true,
+  "coverBoost": 2.2,
+  "tierKeep": [
+   1,
+   0.66,
+   0.5
+  ],
+  "windows": {
+   "everyM": 850,
+   "lengthM": 170,
+   "reachM": 260,
+   "downhill": false,
+   "downhillM": 150,
+   "keep": 0.1,
+   "atLengthM": 170
+  },
+  "zones": {
+   "pack": "alps",
+   "dryBelowM": 1300,
+   "bands": [
+    {
+     "maxM": 950,
+     "mix": {
+      "walnut": 0.12,
+      "ash": 0.22,
+      "fieldmaple": 0.12,
+      "oak": 0.18,
+      "scots": 0.16,
+      "beech": 0.1,
+      "aspruce": 0.1
+     },
+     "sunny": {
+      "oak": 0.35,
+      "scots": 0.35,
+      "blackpine": 0.15,
+      "fieldmaple": 0.15
+     },
+     "shady": {
+      "beech": 0.35,
+      "ash": 0.25,
+      "afir": 0.15,
+      "aspruce": 0.25
+     },
+     "wet": {
+      "ash": 0.6,
+      "walnut": 0.2,
+      "fieldmaple": 0.2
+     }
+    },
+    {
+     "maxM": 1350,
+     "mix": {
+      "scots": 0.3,
+      "beech": 0.18,
+      "aspruce": 0.25,
+      "alarch": 0.12,
+      "afir": 0.1,
+      "blackpine": 0.05
+     },
+     "sunny": {
+      "scots": 0.45,
+      "blackpine": 0.25,
+      "oak": 0.15,
+      "alarch": 0.15
+     },
+     "shady": {
+      "afir": 0.35,
+      "aspruce": 0.4,
+      "beech": 0.25
+     }
+    },
+    {
+     "maxM": 1750,
+     "mix": {
+      "aspruce": 0.45,
+      "alarch": 0.35,
+      "scots": 0.1,
+      "afir": 0.1
+     },
+     "sunny": {
+      "alarch": 0.5,
+      "scots": 0.3,
+      "aspruce": 0.2
+     },
+     "shady": {
+      "aspruce": 0.65,
+      "afir": 0.2,
+      "alarch": 0.15
+     }
+    },
+    {
+     "mix": {
+      "alarch": 0.55,
+      "arolle": 0.3,
+      "aspruce": 0.15
+     }
+    }
+   ],
+   "alpine": {
+    "arolle": 0.6,
+    "alarch": 0.4
+   },
+   "broadleaf": {
+    "beech": 0.3,
+    "ash": 0.3,
+    "fieldmaple": 0.15,
+    "oak": 0.15,
+    "walnut": 0.1
+   },
+   "conifer": {
+    "aspruce": 0.45,
+    "scots": 0.2,
+    "alarch": 0.2,
+    "afir": 0.15
+   },
+   "roles": {
+    "snag": [
+     "alarch0",
+     "alarch1"
+    ],
+    "regrowth": [
+     "scots0",
+     "scots1"
+    ],
+    "fireweed": "willowherb",
+    "log": [
+     "alog0",
+     "alog1"
+    ],
+    "stump": "astump",
+    "moss": "amoss",
+    "branch": "abranch",
+    "stone": "astone",
+    "creekShrub": "awillow",
+    "dryShrub": "ajuniper",
+    "moistShrub": [
+     "hazel",
+     "hazel"
+    ],
+    "krummholz": [
+     "pinmugo0",
+     "pinmugo1"
+    ],
+    "chute": [
+     "greenalder0",
+     "greenalder1"
+    ],
+    "talus": [
+     "ascree0",
+     "ascree1"
+    ],
+    "openPlant": [
+     "alpenrose",
+     "broom"
+    ],
+    "dryPlant": "lavender",
+    "giants": "aspruce|afir|alarch|beech|walnut",
+    "broadCrowns": "beech|walnut|afir"
+   },
+   "grasses": {
+    "east": [
+     [
+      "adrygrass",
+      0.6
+     ],
+     [
+      "shortgrass",
+      1
+     ]
+    ],
+    "alpine": [
+     [
+      "shortgrass",
+      0.7
+     ],
+     [
+      "grass",
+      1
+     ]
+    ],
+    "subalpine": [
+     [
+      "haygrass",
+      0.45
+     ],
+     [
+      "shortgrass",
+      0.8
+     ],
+     [
+      "grass",
+      1
+     ]
+    ],
+    "valley": [
+     [
+      "haygrass",
+      0.6
+     ],
+     [
+      "shortgrass",
+      0.85
+     ],
+     [
+      "grass",
+      1
+     ]
+    ]
+   },
+   "under": [
+    "fern",
+    "amoss",
+    "shortgrass",
+    "amoss"
+   ]
+  }
+ },
+ "vista": {
+  "rock": {
+   "ribs": 0.9,
+   "ledges": 0.7,
+   "scree": 0.6,
+   "cuts": 0.9
+  },
+  "snow": {
+   "gullies": 0.85,
+   "ledges": 0.6
+  },
+  "meadow": {
+   "mottle": 0.7
+  },
+  "forest": {
+   "crowns": 0.85,
+   "boost": 1.6
+  },
+  "haze": {
+   "strength": 0.62,
+   "rangeM": 5500,
+   "falloffM": 900,
+   "blue": 0.35
+  },
+  "ridgeInk": {
+   "strength": 0.35,
+   "thresh": 0.22,
+   "startM": 450
+  },
+  "clouds": {
+   "count": 24,
+   "minM": 6000,
+   "maxM": 15000,
+   "spanM": 1200
+  }
+ },
+ "atmosphere": {
+  "fogNearM": 1600,
+  "fogFarM": 21000,
+  "airDensity": 0.0003,
+  "airFalloff": 0.0011
+ },
+ "weather": {
+  "presets": [
+   "clear",
+   "clouds"
+  ],
+  "labels": {
+   "clouds": "Clouds on the peaks"
+  },
+  "bankTop": 45,
+  "bank": 0.6
+ },
+ "water": {
+  "lakeReachM": 7500
+ },
+ "packs": [
+  "alps"
+ ],
+ "post": true,
+ "bridgeColors": {
+  "structure": "#8f8573",
+  "rail": "#9d927e"
+ },
+ "road": {
+  "markings": "fr",
+  "surface": "worn",
+  "zones": [
+   {
+    "fromM": 0,
+    "toM": 4800,
+    "surface": "fresh",
+    "tone": 1.18,
+    "warm": 0.15
+   },
+   {
+    "fromM": 4800,
+    "toM": 13400,
+    "surface": "worn",
+    "tone": 1.35,
+    "warm": 0.25
+   },
+   {
+    "fromM": 13400,
+    "toM": 19000,
+    "surface": "worn",
+    "patches": 0.6,
+    "tone": 1.35,
+    "warm": 0.25,
+    "pavedM": 6.2
+   },
+   {
+    "fromM": 19000,
+    "toM": 25200,
+    "surface": "alpine",
+    "pavedM": 5.8,
+    "centre": 0,
+    "gravel": 0.15,
+    "tone": 1.4,
+    "warm": 0.3
+   },
+   {
+    "fromM": 25200,
+    "toM": 37000,
+    "surface": "chipseal",
+    "tone": 1.4,
+    "warm": 0.3
+   },
+   {
+    "fromM": 37000,
+    "toM": 46000,
+    "surface": "patched",
+    "tone": 1.3,
+    "warm": 0.22
+   },
+   {
+    "fromM": 41549,
+    "toM": 41609,
+    "surface": "tunnel"
+   },
+   {
+    "fromM": 46000,
+    "toM": 55400,
+    "surface": "worn",
+    "tone": 1.35,
+    "warm": 0.25
+   },
+   {
+    "fromM": 55400,
+    "toM": 71800,
+    "surface": "fresh",
+    "tone": 1.18,
+    "warm": 0.15
+   },
+   {
+    "fromM": 71800,
+    "toM": 76100,
+    "surface": "chipseal",
+    "pavedM": 5.6,
+    "centre": 0,
+    "tone": 1.4,
+    "warm": 0.3
+   },
+   {
+    "fromM": 76100,
+    "toM": 89400,
+    "surface": "worn",
+    "tone": 1.35,
+    "warm": 0.25
+   },
+   {
+    "fromM": 89400,
+    "toM": 99200,
+    "surface": "fresh",
+    "tone": 1.18,
+    "warm": 0.15
+   },
+   {
+    "fromM": 99200,
+    "toM": 111600,
+    "surface": "patched",
+    "tone": 1.3,
+    "warm": 0.22
+   },
+   {
+    "fromM": 111600,
+    "toM": 127100,
+    "surface": "fresh",
+    "tone": 1.25,
+    "warm": 0.15
+   },
+   {
+    "fromM": 123425,
+    "toM": 123455,
+    "surface": "tunnel"
+   },
+   {
+    "fromM": 125438,
+    "toM": 125488,
+    "surface": "tunnel"
+   }
+  ]
+ },
+ "verge": {
+  "markers": {
+   "units": "km",
+   "locale": "it",
+   "climbs": []
+  },
+  "poles": [],
+  "posts": [],
+  "debris": [],
+  "reachM": 1300
+ },
+ "terrainBuild": {
+  "lakes": true,
+  "padM": 8000,
+  "coarseM": 40,
+  "fineM": 900,
+  "fineCellM": 10,
+  "minLakeHa": 3,
+  "osmWater": true
+ },
+ "timeOfDay": "midday",
+ "lighting": {
+  "baked": "midday",
+  "windowM": 6000
+ },
+ "mountainRoad": {
+  "tunnels": [],
+  "waterfalls": []
+ },
+ "bridges": [],
+ "signs": [],
+ "lookouts": [],
+ "preview": {
+  "positionM": 121900,
+  "camera": "chase"
+ },
+ "terrainGridFile": "routes/scenes/machupicchu-terrain.grid.bin.gz",
+ "osm": {
+  "corridorM": 1200,
+  "tileDeg": 0.02,
+  "buildingRelations": true
+ },
+ "placesFile": "routes/scenes/machupicchu-places.bin.gz",
+ "places": {
+  "buildingsM": 400,
+  "liftsM": 0,
+  "powerM": 300,
+  "landcoverCellM": 20,
+  "footprints": [
+   "osm"
+  ],
+  "landcover": "worldcover",
+  "streets": true
+ },
+ "buildings": {
+  "reachM": 6000,
+  "chunkM": 1500
+ },
+ "buildingKit": {
+  "detailM": 120,
+  "dressingM": 70,
+  "styles": [
+   {
+    "fromM": 0,
+    "toM": 4800,
+    "preset": "provence",
+    "stone": "#c9b89a"
+   },
+   {
+    "fromM": 4800,
+    "toM": 46000,
+    "preset": "hautes-alpes",
+    "stone": "#b9b2a3"
+   },
+   {
+    "fromM": 46000,
+    "toM": 76000,
+    "preset": "dauphine",
+    "stone": "#a9a395"
+   },
+   {
+    "fromM": 76000,
+    "toM": 89000,
+    "preset": "dauphine",
+    "stone": "#a39e94",
+    "forms": {
+     "gable": 0.55,
+     "halfHip": 0.35,
+     "stepped": 0.1
+    }
+   },
+   {
+    "fromM": 89000,
+    "toM": 125200,
+    "preset": "oisans",
+    "stone": "#95918a"
+   },
+   {
+    "fromM": 125200,
+    "preset": "ski-resort",
+    "stone": "#a9a49a"
+   }
+  ]
+ },
+ "cables": {
+  "lifts": false,
+  "power": true,
+  "reachM": 4000
+ },
+ "life": {
+  "kit": "wildlife",
+  "name": "machupicchu",
+  "ravens": 4,
+  "eagles": 0,
+  "moments": []
+ },
+ "groundMesh": {
+  "fineCells": 32
+ },
+ "hairpinWalls": {
+  "minDropM": 1,
+  "parapetM": 0.55,
+  "color": "#a29a8c"
+ },
+ "switchbacks": true,
+ "reflectorPosts": false,
+ "suite": {
+  "kit": "common",
+  "note": "user, 25 Nov: the common scenery suite; midday for the mountain views",
+  "trees": {
+   "aspruce0": "alpspruce",
+   "aspruce1": "alpspruce",
+   "aspruce2": "alpspruce",
+   "afir0": "fir",
+   "afir1": "fir",
+   "alarch0": "summerlarch",
+   "alarch1": "summerlarch",
+   "scots0": "ponderosa",
+   "scots1": "ponderosa",
+   "blackpine0": "whitepine",
+   "blackpine1": "whitepine",
+   "arolle0": "shorepine",
+   "arolle1": "shorepine",
+   "beech0": "beech",
+   "beech1": "beech",
+   "ash0": "whiteash",
+   "ash1": "whiteash",
+   "walnut0": "redoak",
+   "fieldmaple0": "redmaple",
+   "oak0": "gambel",
+   "hazel": "hazel",
+   "greenalder0": "buckthorn",
+   "greenalder1": "buckthorn",
+   "awillow": "dogwood",
+   "ajuniper": "juniper",
+   "pinmugo0": "krummholz",
+   "pinmugo1": "krummholz"
+  },
+  "treesNote": "user, 1 Dec: the Alps pack's modelled trees swapped for the grown species (as Hetch Hetchy, Big Sur): Norway spruce, silver fir, summer larch, Scots pine (ponderosa), black pine (white pine), arolle (shore pine), beech, ash, walnut (red oak), field maple (red maple), downy oak (Gambel oak); the shrubs too: hazel, green alder (buckthorn), willow (dogwood), juniper, dwarf mountain pine (krummholz)",
+  "clouds": 0.35,
+  "vergeCards": {
+   "density": 0.7,
+   "outM": 8,
+   "tint": [
+    "#86a052",
+    "#95aa5c",
+    "#76904a",
+    "#a2aa60"
+   ],
+   "flowers": 0.05
+  }
+ },
+ "description": "",
+ "kits": [
+  "models/italia/kit.json"
+ ],
+ "placeLodM": [
+  140,
+  420
+ ],
+ "coastRocks": false,
+ "place": []
+}
