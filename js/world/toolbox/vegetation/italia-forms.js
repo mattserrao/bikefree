@@ -53,10 +53,38 @@ export function pinodom(v, lod) {
   return b.build();
 }
 
+// [france, 15 Dec 2026] two more columns and crowns the recipe can't make:
+//   peuplier   the Lombardy poplar: a tall, narrow, light-green flame, branches from the ground (the North's windbreaks)
+//   saule      a pollard willow: a short thick trunk with a knotted head and a ball of upright young shoots
+export function peuplier(v, lod) {
+  const rand = randomSequence(9801 + v * 31), b = new Builder(), H = v ? 24 : 20, R = v ? 1.9 : 1.7, greens = ['#6f9a48', '#7ca654', '#638c40', '#86ae5c'];
+  b.as(BARK).add(cyl(.16, .34, H * .3, lod ? 5 : 7), M(), '#7d7466').as(LEAF);
+  const env = (t) => R * Math.pow(Math.sin(Math.PI * Math.min(1, .1 + t * .86)), .55) * (1 - t * .3);
+  if (lod === 2) { for (let k = 0; k < 4; k++) { const t = (k + .5) / 4; b.add(blob(0), M(0, H * (.07 + t * .9), 0, env(t) * 1.05, H * .17, env(t) * 1.05, k), greens[k % 4]); } return b.build(); }
+  b.add(cone(R * .62, H * .88, lod ? 5 : 7), M(0, H * .07, 0), greens[2]);
+  const rows = lod ? 7 : 13, per = lod ? 4 : 6;
+  for (let k = 0; k < rows; k++) {
+    const t = (k + .3) / rows, r = env(t), y = H * (.07 + t * .87);
+    for (let j = 0; j < per; j++) { const a = j / per * 6.283 + k * .9 + rand() * .5, d = r * (.46 + rand() * .22); b.add(blob(lod ? 0 : 1), M(Math.cos(a) * d, y, Math.sin(a) * d, r * .5, H / rows * (1.1 + rand() * .5), r * .5, rand() * 6), greens[(k + j) % 4], .16, rand); }
+  }
+  b.add(cone(R * .2, H * .1, 5), M(0, H * .92, 0), greens[1]);
+  return b.build();
+}
+
+export function saule(v, lod) {
+  const rand = randomSequence(9901 + v * 37), b = new Builder(), h = v ? 2.6 : 2.2, greens = ['#8aa566', '#97b072', '#7d985a', '#a3ba80'];
+  b.as(BARK).add(cyl(.42, .5, h, lod ? 5 : 8), M(), '#6f6656').add(blob(lod ? 0 : 1), M(0, h, 0, .72, .5, .72), '#645b4c', .12, rand).as(LEAF);
+  const n = lod === 2 ? 3 : lod ? 9 : 22;
+  for (let k = 0; k < n; k++) { const a = k * 2.399, d = lod === 2 ? .5 : .35 + rand() * 1.0; b.add(blob(lod ? 0 : 1), M(Math.cos(a) * d, h + .9 + rand() * 1.7 - d * .3, Math.sin(a) * d, lod === 2 ? 1.3 : .55, lod === 2 ? 1.6 : .95, lod === 2 ? 1.3 : .55, rand() * 6), greens[k % 4], .16, rand); }
+  return b.build();
+}
+
 /** The species table the grown-tree kit takes (upstate-trees.js { italia: true }); `want(name)`: only the ones asked for. */
 export function makeItaliaForms(want = () => true) {
   const out = {}, three = (f, v) => [0, 1, 2].map((lod) => f(v, lod));
   if (want('cipresso')) out.cipresso = { h: 14, r: 1.2, variants: [0, 1].map((v) => three(cipresso, v)), turn: [0, 0] };
   if (want('pinodom')) out.pinodom = { h: 17, r: 6, variants: [0, 1].map((v) => three(pinodom, v)), turn: [0, 0] };
+  if (want('peuplier')) out.peuplier = { h: 22, r: 1.8, variants: [0, 1].map((v) => three(peuplier, v)), turn: [0, 0] };
+  if (want('saule')) out.saule = { h: 5, r: 1.6, variants: [0, 1].map((v) => three(saule, v)), turn: [0, 0] };
   return out;
 }

@@ -139,6 +139,8 @@ def main():
     east, south = west + (fnx - 1) * fm / mlon, north - (fny - 1) * fm / mlat
     LO, LA = np.meshgrid(west + np.arange(fnx) * fm / mlon, north - np.arange(fny) * fm / mlat)
     H = M.sample(LA, LO)
+    if cfg.get('bareEarthM'): H = dem.bare_earth(H, fm, cfg['bareEarthM'])   # ([france] a city's roofs shaved off)
+    if cfg.get('spotHeights'): H = dem.to_spots(H, LA, LO, cfg['spotHeights'], cfg.get('spotReachM', 420))
     if cfg.get('rivers'):
         water = rivers(H, LA, LO, scene, cfg)
         finish(rid, cfg, pts, gpx, M, H, north, west, south, east, fnx, fny, mlat, mlon, water)

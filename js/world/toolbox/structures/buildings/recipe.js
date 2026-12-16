@@ -286,6 +286,8 @@ export function* planBuildingsJob(plan, config, index, opts = {}, tierIndex = nu
     // ([km18 feel, 13 Dec] style.frontFloors { withinM, max }: the houses on the road kept low, the taller ones behind —
     //  Street View, Terrón Colorado: one and two storeys hard on the road)
     if (style.frontFloors && d < style.frontFloors.withinM && !['church', 'public', 'works'].includes(archetype)) R.floors = Math.min(R.floors, style.frontFloors.max);
+    // ([france, 15 Dec] style.minFloors { n, withinM }: Paris's street fronts, untagged in the map, at their one cornice line)
+    if (style.minFloors && d < style.minFloors.withinM && area > 45 && ['block', 'village', 'cottage', 'public'].includes(archetype)) R.floors = Math.max(R.floors, style.minFloors.n + (rand() < .3 ? 1 : 0));
     if (o.floors) R.floors = o.floors;   // [osn-f] (building:levels)
     R.bayM = style.bayM || 0;
     // colours: a scheme no neighbour within 30 m already has (with the same archetype), then a small jitter
@@ -298,7 +300,7 @@ export function* planBuildingsJob(plan, config, index, opts = {}, tierIndex = nu
     R.scheme = o.scheme ? { ...schemes[si], ...o.scheme } : schemes[si];   // [osn-f] (building:colour)
     // walls
     const wallName = archetype === 'mazot' ? 'logs' : archetype === 'shed' || archetype === 'barn' ? pick(style.barn, rand())
-      : archetype === 'works' ? 'metal' : archetype === 'block' ? (style.walls.concrete && rand() < .5 ? 'concrete' : 'render')
+      : archetype === 'works' ? 'metal' : archetype === 'block' ? (style.blockForms ? pick(style.walls, rand()) : style.walls.concrete && rand() < .5 ? 'concrete' : 'render')
       : archetype === 'church' || archetype === 'chapel' ? (rand() < .4 ? 'rubble' : 'render') : pick(style.walls, rand());
     R.wall = WALLS[o.wall || wallName] ?? S.RENDER;   // [osn-f] (building:material)
     R.rendered = R.wall === S.RENDER || R.wall === S.ROUGH;
@@ -324,7 +326,7 @@ export function* planBuildingsJob(plan, config, index, opts = {}, tierIndex = nu
     R.roofColor = R.scheme.roof || pickArr(style.roofColors?.[o.roof || roofName] || ROOF_COLORS[o.roof || roofName] || ROOF_COLORS.tile, rand());   // [osn-f] (a style's own roof colours)
     if (o.roofColor) R.roofColor = o.roofColor;   // [osn-f] (roof:colour)
     let form = archetype === 'shed' ? (rand() < .55 ? 'shed' : 'gable') : archetype === 'works' || roofName === 'flat' ? 'flat'
-      : archetype === 'church' || archetype === 'chapel' ? 'gable' : archetype === 'block' ? (rand() < .6 ? 'hip' : 'gable') : pick(style.forms, rand()) || 'gable';
+      : archetype === 'church' || archetype === 'chapel' ? 'gable' : archetype === 'block' && !style.blockForms ? (rand() < .6 ? 'hip' : 'gable') : pick(style.forms, rand()) || 'gable';
     if (o.form) form = o.form;   // [osn-f] (roof:shape; "mansard": assemble.js)
     if (form === 'stepped' && (m0.hv < 3 || archetype === 'chalet')) form = 'gable';
     R.form = form;

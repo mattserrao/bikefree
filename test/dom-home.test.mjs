@@ -80,19 +80,15 @@ test('[1.0.1] the big cards\' live lines, and the demo without "(holds 15 mph)"'
   assert.doesNotMatch($('demoLabel').textContent, /mph/);
 });
 
-test('[menu tidy] Endless is a small link (no bubble strip under the map), top left of the map, and it opens Endless', async () => {
+test('Endless is a card in Other, and it opens Endless', async () => {
   doc.querySelector('.hub-mode[data-view="routes"]').click();
-  await page.until(() => $('pmTools').querySelector('[data-place="endless"]'), 4000, 'the Endless link');
-  assert.equal(doc.querySelector('.pm-bubbles'), null);
-  const b = $('pmTools').querySelector('[data-place="endless"]');
-  assert.match(b.textContent, /∞\s*Endless/);
-  b.click();
+  $('routeCarousels').querySelector('[data-place="endless"]').click();
   await page.until(() => /Endless/.test($('pvTitle').textContent || ''), 4000, 'Endless previewed');
-  $('homeLink').click();
+  $('pmBack').click(); $('homeLink').click();
   assert.deepEqual(page.errors.map(String), []);
 });
 
-test('[1.0.2] Routes opens with no route picked: the preview is the prompt until one is clicked; a slice empties it again', async () => {
+test('[1.0.2] Routes opens with no route picked: the preview is the prompt until one is clicked; another place empties it again', async () => {
   doc.querySelector('.hub-mode[data-view="routes"]').click();
   await page.until(() => $('pvAside').classList.contains('is-empty'), 4000, 'the empty preview');
   assert.equal($('pvEmpty').hidden, false);
@@ -100,9 +96,9 @@ test('[1.0.2] Routes opens with no route picked: the preview is the prompt until
   await page.until(() => $('cityList').querySelector('.city-row-btn, [data-id]'), 4000, 'the routes listed');
   ($('cityList').querySelector('.city-row-btn') || $('cityList').querySelector('[data-id]')).click();
   await page.until(() => !$('pvAside').classList.contains('is-empty'), 4000, 'a route picked');
-  $('pmHomeSlices').querySelector('[data-go="us"]').click();
-  await page.until(() => $('pvAside').classList.contains('is-empty'), 4000, 'empty again on another slice');
-  doc.querySelector('#pmUS .pm-slice-home').click();
+  $('routeCarousels').querySelector('[data-place="builtin-graph-cny"]').click();
+  await page.until(() => $('pvAside').classList.contains('is-empty'), 4000, "empty again on a city's card");
+  $('pmBack').click();
   $('homeLink').click();
   doc.querySelector('.hub-mode[data-view="routes"]').click();
   assert.ok($('pvAside').classList.contains('is-empty'), 'and on coming back to Routes');

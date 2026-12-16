@@ -834,7 +834,17 @@ const ITALIA_SPECIES = {
   aceroF: { H: 12, R: 4.6, fork: .3, trunkR: .28, trunk: '#6b5f52', bark: BARK, gnarl: .35, up: .04,
     levels: [[5, .4, .9, .46], [4, .35, .7, .26], [3, .35, .6, .13]], greens: ['#d9ad3a', '#d39a34', '#c97c2e'], fall: ['#d9a12e'], turn: [0] },
   frassinoF: { H: 17, R: 5.5, fork: .36, trunkR: .36, trunk: '#7d7567', bark: BARK, gnarl: .25, up: .06,
-    levels: [[5, .4, .85, .46], [4, .35, .7, .26], [3, .35, .6, .13]], greens: ['#c7b04a', '#b3a748', '#8f9a48'], fall: ['#c7b04a'], turn: [0] },
+    levels: [[5, .4, .85, .46], [4, .35, .7, .26], [3, .35, .6, .13]], greens: ['#c7b04a', '#b3a748', '#8f9a48'], fall: ['#c7b04a'], turn: [0] },  // [france, 15 Dec] (packs/france.js: the avenues' planes, limes and horse chestnuts; the North in April: fresh leaf, blossom)
+  platane: { H: 17, R: 6.2, fork: .38, trunkR: .3, trunk: '#aaa48e', bark: BARK, gnarl: .35, up: .05,
+    levels: [[6, .35, .95, .46], [4, .35, .7, .26], [3, .35, .6, .13]], greens: ['#6f8f48', '#7c9b52', '#64843f'], fall: ['#c2a24a'], turn: [0] },
+  tilleul: { H: 13, R: 4.6, fork: .28, trunkR: .34, trunk: '#6a6156', bark: BARK, gnarl: .25, up: .06,
+    levels: [[6, .35, .95, .48], [4, .35, .7, .27], [3, .35, .6, .13]], greens: ['#5f8440', '#6c9049', '#557a39'], fall: ['#c9b04a'], turn: [0] },
+  marronnier: { H: 14, R: 5.6, fork: .25, trunkR: .42, trunk: '#5c5147', bark: BARK, gnarl: .3, up: .04,
+    levels: [[6, .3, .95, .48], [4, .3, .75, .27], [3, .35, .6, .13]], greens: ['#436a34', '#4d753b', '#3b602e'], fall: ['#b5822f'], turn: [0] },
+  avril: { H: 14, R: 5, fork: .32, trunkR: .32, trunk: '#6b6256', bark: BARK, gnarl: .35, up: .05,
+    levels: [[5, .4, .9, .46], [4, .35, .7, .26], [3, .35, .6, .13]], greens: ['#9ab85a', '#a8c468', '#8aa94e'], fall: ['#a8c468'], turn: [0] },
+  cerisier: { H: 7, R: 3.4, fork: .28, trunkR: .2, trunk: '#5a4a42', bark: BARK, gnarl: .4, up: .04,
+    levels: [[5, .35, .9, .46], [4, .35, .7, .26], [3, .35, .6, .13]], greens: ['#f4ece8', '#f0dfe0', '#e6d8d0', '#b9c88a'], fall: ['#f4ece8'], turn: [0] },
 };
 
 // [out-west] the red-rock desert's trees (makeUpstateTrees({ desert: true }), Out West 26 Nov 2026): Fremont cottonwood

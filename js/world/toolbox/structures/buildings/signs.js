@@ -26,17 +26,26 @@ export const SHOP_NAMES_IT = [
   ['Cicli', 'Baldacci'], ['Ferramenta', 'Orsi'], ['Fiori', 'Mimosa'], ['Edicola', 'Centrale'], ['Salumeria', 'Conti'], ['Caffè', 'Del Corso'],
   ['Frutta e', 'Verdura'], ['Pescheria', 'La Lampara'], ['Libreria', 'Minerva'], ['Barbiere', 'Nello'], ['Ceramiche', 'Terra Rossa'], ['Albergo', 'Bellavista'],
 ];
+// [france, 15 Dec] French: cafés, boulangeries, fleuristes and estaminets — invented names (style.signLocale "fr")
+export const SHOP_NAMES_FR = [
+  ['Café', 'Des Arcades'], ['Boulangerie', 'Delorme'], ['Brasserie', 'Le Virage'], ['Fromagerie', 'Aux Alpages'], ['Librairie', 'La Plume'], ['Pharmacie', 'Du Marché'],
+  ['Fleuriste', 'Pivoine'], ['Tabac', 'Le Carré'], ['Bistrot', 'Chez Odette'], ['Pâtisserie', 'Mirabelle'], ['Cycles', 'Vasseur'], ['Crêperie', 'Du Moulin'],
+  ['Boucherie', 'Lambin'], ['Épicerie', 'Fine'], ['Cave', 'Des Coteaux'], ['Chocolatier', 'Noisette'], ['Hôtel', 'Du Passage'], ['Galerie', 'Bleue'],
+  ['Estaminet', 'Du Pavé'], ['Coiffeur', 'Marcel'], ['Quincaillerie', 'Blin'], ['Cordonnier', 'Petit Pas'], ['Antiquités', 'Verneuil'], ['Glacier', 'Trois Boules'],
+];
+const PAL_FR = [['#1f3d32', '#f0dfa6'], ['#7a2028', '#f6ecd6'], ['#1f2e4c', '#f2e4b8'], ['#f2ead6', '#23262a'], ['#2a2522', '#e2c078'], ['#3f6f86', '#f6f0e0']];
 const PAL_IT = [['#1f4a36', '#f4ead0'], ['#7a2320', '#f6efdc'], ['#f3ecd8', '#5a2a1e'], ['#24405e', '#f4ead0'], ['#e8dcc0', '#1f4a36'], ['#3b2b22', '#ecd9a4']];
 const PAL_ES = [['#f2c418', '#1e2a6a'], ['#c8282e', '#ffffff'], ['#1f5fae', '#ffffff'], ['#2e8a46', '#ffffff'], ['#ffffff', '#c8282e'], ['#f07a1e', '#ffffff']];
 const COLS = 4, ROWS = 6, CW = 256, CH = 192;
 const PAL = [['#1f4a36', '#f0e2b0'], ['#7a2a2a', '#f4ead0'], ['#24344f', '#f0e2b0'], ['#efe6cf', '#2a2a2e'], ['#3b2b22', '#e8c878'], ['#2d5a5a', '#f4ead0']];
 
 let atlas = null;
-const atlasEs = { tex: null }, atlasIt = { tex: null };
+const atlasEs = { tex: null }, atlasIt = { tex: null }, atlasFr = { tex: null };
 /** [ascenso polish] The Spanish boards: wide painted signs, a trade over a name, bold sans-serif (sRGB), built once. */
 export function signAtlasEs() { return flatAtlas(atlasEs, SHOP_NAMES_ES, PAL_ES, 'Arial, Helvetica, sans-serif'); }
 /** [italy] The Italian boards: the same atlas, a serif hand on muted grounds. */
 export function signAtlasIt() { return flatAtlas(atlasIt, SHOP_NAMES_IT, PAL_IT, "Georgia, 'Times New Roman', serif"); }
+export function signAtlasFr() { return flatAtlas(atlasFr, SHOP_NAMES_FR, PAL_FR, "Georgia, 'Times New Roman', serif"); }
 function flatAtlas(slot, names, pal, font) {
   if (slot.tex) return slot.tex;
   const c = document.createElement('canvas'); c.width = COLS * CW; c.height = ROWS * CH;
@@ -52,7 +61,8 @@ function flatAtlas(slot, names, pal, font) {
   slot.tex = new THREE.CanvasTexture(c); slot.tex.colorSpace = THREE.SRGBColorSpace; slot.tex.anisotropy = 4;
   return slot.tex;
 }
-let matEs = null, matIt = null;
+let matEs = null, matIt = null, matFr = null;
+export function signMaterialFr() { return matFr ||= new THREE.MeshStandardMaterial({ map: signAtlasFr(), roughness: .8, metalness: 0, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }); }
 export function signMaterialIt() { return matIt ||= new THREE.MeshStandardMaterial({ map: signAtlasIt(), roughness: .8, metalness: 0, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }); }
 export function signMaterialEs() { return matEs ||= new THREE.MeshStandardMaterial({ map: signAtlasEs(), roughness: .8, metalness: 0, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }); }
 
@@ -151,6 +161,6 @@ function flatSignMesh(list, name) {
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2));
   g.setIndex(I); g.computeBoundingBox(); g.computeBoundingSphere();
-  const m = new THREE.Mesh(g, list[0]?.it ? signMaterialIt() : signMaterialEs()); m.name = name; m.castShadow = false; m.receiveShadow = true; m.userData.bake = false; m.userData.box = g.boundingBox; m.userData.reach = 160;
+  const m = new THREE.Mesh(g, list[0]?.fr ? signMaterialFr() : list[0]?.it ? signMaterialIt() : signMaterialEs()); m.name = name; m.castShadow = false; m.receiveShadow = true; m.userData.bake = false; m.userData.box = g.boundingBox; m.userData.reach = 160;
   return m;
 }
