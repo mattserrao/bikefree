@@ -55,6 +55,17 @@ def road_spots(rid, spans, step=40):
     return [list(P[m // 10]) for a, b in spans for m in range(a, b + 1, step)]
 
 
+def summit_spots():
+    """The Ventoux's finish: open ground level with the road ahead of the line and to its right (the model left the line in a bowl
+    15 m deep), rising to the observatory's own shelf on the left."""
+    import math
+    k = math.cos(math.radians(44.17)); la, lo = 44.173525, 5.279049; out = []
+    for along, right in ((30, 0), (70, 0), (115, 0), (-10, 40), (35, 45), (80, 45)):
+        a = math.radians(63); e, n = along * math.sin(a) + right * math.cos(a), along * math.cos(a) - right * math.sin(a)
+        out.append([round(la + n / 111320, 6), round(lo + e / 111320 / k, 6), 1886])
+    return out + [[44.17394, 5.27848, 1896]]
+
+
 FLAT = {}
 
 
@@ -161,7 +172,7 @@ def ventoux():
              'The Giant of Provence from Bédoin: vineyards and cherry orchards to Saint-Estève, ten relentless kilometres through oak and cedar to Chalet Reynard, then six across bare white stone to the tower at 1,909 m. High July: lavender, cicadas, and the wind at the top.', 5202,
              ['models/france/ventoux.json', 'models/italia/kit.json'])
     S['roadAlign'] = {'turns': {'minRadiusM': 12, 'maxShiftM': 5, 'marginM': 25}}
-    S['terrainBuild'].update(padM=9000, spotHeights=road_spots('ventoux', ((17040, 17160), (19300, 19440), (20500, 20660), (21120, 21190))), spotReachM=85)   # (the model has the summit's shoulders up to 20 m low: the ground comes up to the road)
+    S['terrainBuild'].update(padM=9000, spotHeights=road_spots('ventoux', ((17040, 17160), (19300, 19440), (20500, 20660), (21120, 21330))) + summit_spots(), spotReachM=85)   # (the model has the summit's shoulders up to 20 m low: the ground comes up to the road)
     S['sound'] = {'note': 'cicadas to the treeline, then only the wind; the race-day crowd', 'base': {'woods': .35, 'open': .4}}
     S['timeOfDay'] = 'midday'; S['lighting'] = {'baked': 'midday', 'sun': {'elev': 58, 'az': 205}, 'windowM': 6000}
     S['effects'] = {'canopyShade': {}, 'grade': {'saturation': 1.08, 'contrast': .09, 'warm': .5, 'lift': .01, 'sun': 1.16, 'sky': 1.0}}
@@ -214,7 +225,7 @@ def ventoux():
     S['life'] = {'kit': 'wildlife', 'name': 'Mont Ventoux', 'ravens': 5, 'eagles': 2, 'moments': [], 'sheep': [{'atM': 16600, 'radiusM': 260, 'count': 26, 'lateralM': 90}, {'atM': 18600, 'radiusM': 220, 'count': 18, 'lateralM': 80}]}
     S['finishView'] = {**FINISH_VIEW, 'bearingDeg': 316, 'side': 'left', 'pushM': -24, 'liftM': 3, 'pitchDeg': 16, 'arcM': 8, 'arcUpM': 4}   # (up at the white tower)
     S['sites'] = [{'name': 'Chalet Reynard', 'lat': 44.15240, 'lon': 5.31871, 'widthM': 52, 'lengthM': 70, 'angle': -71, 'levelM': 1429.0}]
-    S['roadStub'] = {'lengthM': 12, 'markings': 'it'}
+    S['roadStub'] = {'lengthM': 1, 'markings': 'it'}
     S['places']['trimM'] = 5.2
     S['preview'] = {'positionM': 18200, 'camera': 'chase'}
     return S
