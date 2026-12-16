@@ -737,11 +737,11 @@ Object.assign(STYLE_PRESETS, {
   pevele: {
     archetypes: { cottage: 1, village: .6, farmhouse: .5, block: .05, shed: .5, chalet: 0, mazot: 0 }, maxFloors: 3,
     schemes: [
-      { wall: '#a3614b', trim: '#3f6a52', frame: '#f0ece2', accent: '#e9e2d2' }, { wall: '#94543f', trim: '#e6e2d8', frame: '#f0ece2', accent: '#ded6c4' },
-      { wall: '#ad6f56', trim: '#4a6a86', frame: '#f0ece2', accent: '#efe8d8' }, { wall: '#8a5040', trim: '#6f3a34', frame: '#efe9dc', accent: '#e2dac8' }, { wall: '#ece6d8', trim: '#3f6a52', frame: '#f2eee6', accent: '#a3614b' },
+      { wall: '#936a5a', trim: '#3f6a52', frame: '#f0ece2', accent: '#e9e2d2' }, { wall: '#875d4e', trim: '#e6e2d8', frame: '#f0ece2', accent: '#ded6c4' },
+      { wall: '#9d7766', trim: '#4a6a86', frame: '#f0ece2', accent: '#efe8d8' }, { wall: '#7f5a4d', trim: '#6f3a34', frame: '#efe9dc', accent: '#e2dac8' }, { wall: '#ece6d8', trim: '#3f6a52', frame: '#f2eee6', accent: '#936a5a' },
     ],
     walls: { brick: .84, render: .16 }, plinth: .6, upper: {}, gable: {}, barn: { brick: 1 }, roofs: { tile: .8, slate: .2 }, forms: { gable: .85, halfHip: .08, hip: .07 },
-    roofColors: { tile: ['#9a4f39', '#8c4632', '#a85b42', '#7d4534'], slate: ['#4e5258', '#45484d'] }, pitch: 42, pitchJitter: 4, eaveM: .3, rakeM: .12,
+    roofColors: { tile: ['#7f5242', '#744a3b', '#8a5c4a', '#694436'], slate: ['#4e5258', '#45484d'] }, pitch: 42, pitchJitter: 4, eaveM: .3, rakeM: .12,
     windows: 'french', shutters: .5, surrounds: .25, lintels: .7, quoins: .2, flowerBoxes: .2, balconies: 0, galleries: 0, dormers: .25, chimneys: .95, solar: .08,
     leanTo: .25, garage: .2, porch: .05, stair: .02, woodpile: .1, sundial: 0, shops: .25, ivy: .12, signLocale: 'fr', age: [.3, .95], upkeep: [.5, .95], stone: '#a8a194',
     dressing: { steps: .7, shrubs: .6, bins: .35, bench: .15, pots: .5, garden: .45, fence: .3, laundry: .05, dish: .12, hay: .15, bikes: .3, trough: .1 },

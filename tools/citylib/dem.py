@@ -73,7 +73,19 @@ def to_spots(H, LA, LO, spots, reach_m=420):
     return H + num / np.maximum(den, .6)
 
 
-def bare_sampler(points, open_m, pad_m=400, cell_m=10, spots=None):
+def walled_river(H, LA, LO, r):
+    """A city's river between its quays: {"line": [[lat, lon], …], "halfM", "levelM", "quayM"}: flat water within halfM of the
+    line, the quays beyond held at quayM for 45 m, then easing into the land as it was."""
+    import numpy as np
+    ky = 111320.0; kx = ky * math.cos(math.radians(r['line'][0][0])); d = np.full(H.shape, 1e9)
+    for (a0, o0), (a1, o1) in zip(r['line'], r['line'][1:]):
+        ux, uy = (o1 - o0) * kx, (a1 - a0) * ky; L2 = ux * ux + uy * uy; px, py = (LO - o0) * kx, (LA - a0) * ky
+        t = np.clip((px * ux + py * uy) / L2, 0, 1); d = np.minimum(d, np.hypot(px - t * ux, py - t * uy))
+    f = np.clip((d - r['halfM'] - 45) / 70, 0, 1)
+    return np.where(d < r['halfM'], r['levelM'], r['quayM'] * (1 - f) + H * f)
+
+
+def bare_sampler(points, open_m, pad_m=400, cell_m=10, spots=None, river=None):
     """(lat, lon) -> bare_earth height, rastered over the points' own box."""
     import numpy as np
     D = Sampler(Z, nodata_fallback=True)
@@ -83,6 +95,7 @@ def bare_sampler(points, open_m, pad_m=400, cell_m=10, spots=None):
     ny, nx = int((la1 - s + pad_m / ky) * ky / cell_m) + 2, int((lo1 - w + pad_m / kx) * kx / cell_m) + 2
     H = bare_earth(np.array([[D(s + j * cell_m / ky, w + i * cell_m / kx) for i in range(nx)] for j in range(ny)]), cell_m, open_m)
     if spots: H = to_spots(H, *np.meshgrid(s + np.arange(ny) * cell_m / ky, w + np.arange(nx) * cell_m / kx, indexing='ij'), spots)
+    if river: H = walled_river(H, *np.meshgrid(s + np.arange(ny) * cell_m / ky, w + np.arange(nx) * cell_m / kx, indexing='ij'), river)
     def at(lat, lon):
         y, x = (lat - s) * ky / cell_m, (lon - w) * kx / cell_m
         j, i = min(ny - 2, int(y)), min(nx - 2, int(x)); fy, fx = y - j, x - i

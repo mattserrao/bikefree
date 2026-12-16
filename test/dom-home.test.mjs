@@ -55,7 +55,7 @@ test('[france] Routes: the painted map on top, a row of cards a region; a card o
   await page.until(() => rows().length >= 7, 4000, 'the rows');
   assert.deepEqual(rows().map((r) => r.dataset.region), ['brumes', 'france', 'italy', 'colombia', 'us', 'other', 'mine']);
   assert.ok($('placeMap').classList.contains('at-home'), "Côte des Brumes' map on top");
-  assert.ok(names('france').includes("Alpe d'Huez"));
+  assert.deepEqual(names('france'), ['Roubaix', 'Mont Ventoux', "Alpe d'Huez", 'Paris']);
   assert.deepEqual(names('italy'), ['Cipressa e Poggio', 'Siena', 'Ghisallo', 'Tre Cime']);
   assert.ok(['Osnabrück', 'Velodrome', 'Endless'].every((n) => names('other').includes(n)), names('other').join());
   assert.ok(names('brumes').length > 10 && names('us').includes('NYC'));

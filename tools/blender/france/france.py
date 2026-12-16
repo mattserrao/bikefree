@@ -4,7 +4,8 @@ Built on the Italy kit's helpers (tools/blender/italia/italia.py; kitlib: Z up, 
 explicit LODs) and placed by tools/france_scenes.py ("kits", "place"). Origin: the foot's centre on the ground; the front faces +Y.
 
   Paris        fr_arc (the Arc de Triomphe: 45 x 22 x 50 m), fr_eiffel (330 m, for the skyline), fr_sacrecoeur, fr_pyramide (the
-               Louvre's glass pyramid), fr_carrousel (the small arch beside it), fr_obelisque, fr_fontaine (the Concorde's
+               Louvre's glass pyramid), fr_carrousel (the small arch beside it), fr_louvre / fr_pavillon / fr_guichet (its wings in 48 m
+               lengths, its pavilions, the arched passage the road takes), fr_grandpalais, fr_obelisque, fr_fontaine (the Concorde's
                fountains), fr_moulin (a Montmartre timber windmill), fr_moulinrouge (a cabaret's red windmill on its roof, no name)
   Its streets  fr_metro (a cast-iron entrance), fr_colonne (a poster column), fr_kiosque, fr_reverbere (a street lamp),
                fr_wallace (a drinking fountain), fr_terrasse (a cafe's awning, round tables, cane chairs), fr_balustrade (6 m)
@@ -25,7 +26,7 @@ from italia import K, arch, bar as _bar, bx, cyl, gable, hip, wheel, window, DAR
 LIME, LIME_D, LIME_S = '#e2d6ba', '#cbbd9d', '#b5a685'          # Paris limestone: face, shade, joints
 ZINC, SLATE, GILT = '#8a949c', '#4c525b', '#cfa63c'
 GREEN, GREEN_D = '#2c4a3a', '#213a2d'                            # the city's cast iron
-BRICK, BRICK_D, TILE, STONE, STONE_D = '#9c5a45', '#824836', '#a4523b', '#b8ae9a', '#9a907c'
+BRICK, BRICK_D, TILE, STONE, STONE_D = '#8f6353', '#775042', '#8a5746', '#b8ae9a', '#9a907c'
 WOOD, WOOD_D, CONC, CONC_D = '#7a5a3c', '#5c422b', '#c3bfb4', '#a8a498'
 
 
@@ -200,6 +201,80 @@ def carrousel(lod):
     return M
 
 
+def palace(M, x0, x1, H, lod, D=8.0, pav=False):
+    """A run of palace: arcade, two tall storeys with pilasters, a cornice, a steep slate roof with dormers (a pavilion: taller, domed)."""
+    bx(M, x0, x1, -D, D, -3, H, LIME, skip=('b',)); n = max(1, round((x1 - x0) / 5.2)); w = (x1 - x0) / n
+    for z, o in ((6.6, .3), (13.2, .25), (H - .6, .6)): bx(M, x0 - .02, x1 + .02, -D - o, D + o, z, z + .6, LIME_D)
+    for k in range(n):
+        x = x0 + (k + .5) * w
+        for s in (1, -1):
+            f = (lambda a, b, c, d, e, g, col: bx(M, a, b, min(s * c, s * d), max(s * c, s * d), e, g, col))
+            if lod < 2: f(x - w / 2 - .35, x - w / 2 + .35, D, D + .28, 0, H - .6, LIME_D)
+            f(x - 1.25, x + 1.25, D, D + .06, .4, 5.4, DARK if lod < 2 else GLASS); f(x - .95, x + .95, D, D + .08, 8.0, 12.2, GLASS); f(x - .85, x + .85, D, D + .08, 14.6, H - 1.8, GLASS)
+            if lod < 2: f(x - 1.25, x + 1.25, D, D + .3, 12.3, 12.8, LIME_D); f(x - 1.15, x + 1.15, D, D + .12, 5.4, 5.9, LIME_D)
+    h = 10.5 if pav else 6.2; t = 3.2 if pav else 3.6
+    q0 = [(x1 + .4, D + .4), (x0 - .4, D + .4), (x0 - .4, -D - .4), (x1 + .4, -D - .4)]; q1 = [(x1 - (t if pav else 0), D - t), (x0 + (t if pav else 0), D - t), (x0 + (t if pav else 0), -D + t), (x1 - (t if pav else 0), -D + t)]
+    for k in range(4): j = (k + 1) % 4; M.quad((*q0[k], H), (*q0[j], H), (*q1[j], H + h), (*q1[k], H + h), SLATE)
+    M.face([(*q, H + h) for q in q1], ZINC); bx(M, x0 + t, x1 - t, -.3, .3, H + h, H + h + .9, GILT if pav else ZINC)
+    if lod < 2:
+        for k in range(n):
+            x = x0 + (k + .5) * w
+            for s in (1, -1): bx(M, x - .9, x + .9, min(s * (D - 2.4), s * (D - .1)), max(s * (D - 2.4), s * (D - .1)), H + .3, H + 3.4, LIME); bx(M, x - .5, x + .5, min(s * (D - .1), s * D), max(s * (D - .1), s * D), H + .9, H + 2.8, GLASS); bx(M, x - 1.1, x + 1.1, min(s * (D - 2.4), s * (D + .1)), max(s * (D - 2.4), s * (D + .1)), H + 3.4, H + 3.8, LIME_D)
+    for x in (x0 + 2, x1 - 2): bx(M, x - .8, x + .8, -1.2, 1.2, H + h - 1, H + h + 3, LIME_D)
+
+
+def louvre(lod):
+    M = K.Mesh(f'louvre-{lod}'); palace(M, -24, 24, 19.5, lod); return M
+
+
+def pavillon(lod):
+    M = K.Mesh(f'pavillon-{lod}'); palace(M, -10.4, 10.4, 25, lod, 9.6, True); return M
+
+
+def guichet(lod):
+    """The passage under the wing: one broad arch over the road (12 m clear), a smaller one either side; two pavilions flank it."""
+    M = K.Mesh(f'guichet-{lod}'); n = seg(lod, 12, 8, 4); D, H = 8.0, 19.5
+    for x0, x1 in ((-15, -13), (-8.4, -6), (6, 8.4), (13, 15)): bx(M, x0, x1, -D, D, -3, 13, LIME, skip=('b',))
+    for c, r, spr in ((0, 6, 3.6), (-10.7, 2.3, 4.2), (10.7, 2.3, 4.2)):
+        for s in (-1, 1): spandrel(M, 'y', s * D, s, c, r, spr, 13, LIME, n)
+        vault(M, 'y', c, r, spr, -D, D, LIME_D, n)
+        if lod < 2:
+            for s in (-1, 1):
+                for k in range(n): a, b = k / n * math.pi, (k + 1) / n * math.pi; q = [(c + math.cos(t) * e, s * (D + .12), spr + math.sin(t) * e) for t, e in ((a, r), (a, r + .7), (b, r + .7), (b, r))]; M.face(q[::-1] if s > 0 else q, LIME_D)
+    bx(M, -15, 15, -D, D, 13, H, LIME)
+    for z, o in ((12.8, .3), (H - .6, .6)): bx(M, -15, 15, -D - o, D + o, z, z + .6, LIME_D)
+    for k in range(6):
+        x = -12.5 + k * 5
+        for s in (-1, 1): bx(M, x - .9, x + .9, min(s * D, s * (D + .08)), max(s * D, s * (D + .08)), 14.4, 18, GLASS)
+    for s in (-1, 1): M.quad(*[(x, s * y, z) for x, y, z in ((15, D + .4, H), (-15, D + .4, H), (-15, D - 3.6, H + 6.2), (15, D - 3.6, H + 6.2))][::s], SLATE)
+    bx(M, -15, 15, -D + 3.6, D - 3.6, H + 5.9, H + 6.2, ZINC)
+    for sx in (-1, 1):
+        palace(M, sx * 15 if sx > 0 else -29, 29 if sx > 0 else -15, 23, lod, 9.2, True)
+    return M
+
+
+def grandpalais(lod):
+    """The great glass hall between the avenue and the river: a colonnaded stone front, an iron and glass vault, the dome and its flag."""
+    M = K.Mesh(f'grandpalais-{lod}'); g, g2, f = '#a9c0bd', '#bccfca', '#6f8f84'; n = seg(lod, 12, 8, 5)
+    bx(M, -100, 100, -27, 27, -3, 18, LIME, skip=('b',)); bx(M, -100.6, 100.6, -27.6, 27.6, 17.4, 19, LIME_D); bx(M, -22, 22, 27, 36, -3, 20, LIME, skip=('b',)); bx(M, -23, 23, 27, 37, 20, 21.6, LIME_D)
+    for k in range(34 if lod < 2 else 12):
+        x = -97 + k * (194 / (33 if lod < 2 else 11))
+        if abs(x) > 24: cyl(M, x, 29.4, .8, 14.6, .8, LIME, seg(lod, 8, 6, 4), .7); bx(M, x - 1.6, x + 1.6, 27, 27.1, 2, 12, '#6b6f6c')
+    bx(M, -100, -23, 27, 31, -3, .8, LIME_D); bx(M, 23, 100, 27, 31, -3, .8, LIME_D)
+    for a, b in ((-100, -23), (23, 100)): bx(M, a, b, 27, 31, 14.6, 17.4, LIME)
+    for x in (-13, 0, 13): arch(M, x, 36, 0, 9, 15, '#5a6f6a', lod, .1, LIME_D)
+    P = [(math.cos(k / n * math.pi) * 24, 19 + math.sin(k / n * math.pi) * 17) for k in range(n + 1)]; m = (20, 10, 2)[lod]
+    for (a, b), (c, d) in zip(P, P[1:]):
+        for k in range(m): x0, x1 = -96 + k * 192 / m, -96 + (k + 1) * 192 / m; M.quad((x0, a, b), (x0, c, d), (x1, c, d), (x1, a, b), g if k % 2 else g2)
+    for s in (-1, 1): q = [(s * 96, y, z) for y, z in P]; M.face(q if s > 0 else q[::-1], g2)
+    if lod < 2:
+        for k in range(m + 1):
+            x = -96 + k * 192 / m
+            for (a, b), (c, d) in zip(P, P[1:]): bar(M, (x, a * 1.006, b + .1), (x, c * 1.006, d + .1), .28, f, 4)
+    cyl(M, 0, 0, 34, 37, 17, f, 16 if lod < 2 else 8); dome(M, 0, 0, 37, [(16.4, 0), (14.6, 5), (10.6, 9), (5, 11.6), (1.6, 12.4)], g2, 16 if lod < 2 else 8); cyl(M, 0, 0, 49.4, 53, 1.6, f, 8, 1.2); cyl(M, 0, 0, 53, 64, .18, IRON, 4)
+    bx(M, .2, 6.5, -.05, .05, 59.6, 63.6, '#22408c'); bx(M, 2.3, 4.4, -.07, .07, 59.6, 63.6, WHITE); bx(M, 4.4, 6.5, -.08, .08, 59.6, 63.6, '#c8283a'); return M
+
+
 def obelisque(lod):
     M = K.Mesh(f'obelisque-{lod}'); g = '#c79a7e'
     bx(M, -4.6, 4.6, -4.6, 4.6, -1, .6, STONE_D); bx(M, -2.3, 2.3, -2.3, 2.3, .6, 4.6, STONE); bx(M, -2.6, 2.6, -2.6, 2.6, 4.6, 5.1, STONE_D); bx(M, -1.7, 1.7, -1.7, 1.7, 5.1, 8.8, STONE)
@@ -367,15 +442,19 @@ def borie(lod):
 
 
 def lavande(lod):
-    M = K.Mesh(f'lavande-{lod}'); R = random.Random(6); cols = ('#7a63a8', '#8871b5', '#6d589b', '#937cbc'); n = (15, 8, 3)[lod]
+    M = K.Mesh(f'lavande-{lod}'); R = random.Random(6); cols = ('#8d7fb4', '#9a8cc0', '#8173a8', '#a698ca', '#8f86ac'); leaf = ('#8a9479', '#7d886d'); n = (16, 8, 3)[lod]
+    ring = ((-.62, -.3), (-.6, .2), (-.36, .52), (0, .64), (.36, .52), (.6, .2), (.62, -.3)) if lod < 2 else ((-.6, -.3), (-.4, .5), (.4, .5), (.6, -.3))
     for r in range(8):
         x = -5.25 + r * 1.5
+        cut = [[(x + a * R.uniform(.86, 1.1), -6 + k * 12 / n, b * (R.uniform(.84, 1.14) if b > 0 else 1)) for a, b in ring] for k in range(n + 1)]
         for k in range(n):
-            y = -6 + (k + .5) * 12 / n; l = 6 / n * 1.08; h = .62 + R.random() * .14; j = R.uniform(-.06, .06); c = R.choice(cols)
-            p = [(x - .5 + j, y - l, -.35), (x + .5 + j, y - l, -.35), (x + .5 + j, y + l, -.35), (x - .5 + j, y + l, -.35)]; q = [(x - .3 + j, y - l * .95, h), (x + .3 + j, y - l * .95, h), (x + .3 + j, y + l * .95, h), (x - .3 + j, y + l * .95, h)]
-            M.face(q, c)
-            for i in range(4): M.quad(p[i], p[(i + 1) % 4], q[(i + 1) % 4], q[i], c if i % 2 else '#7f8a72')
-            if lod == 0: M.face([(x - .42 + j, y - l * .5, h * .7), (x + .02 + j, y - l * .2, h + .22), (x - .05 + j, y + l * .4, h * .9)], R.choice(cols)); M.face([(x + .42 + j, y + l * .5, h * .7), (x - .02 + j, y + l * .2, h + .2), (x + .05 + j, y - l * .4, h * .9)], R.choice(cols))
+            for i in range(len(ring) - 1):
+                low = i in (0, len(ring) - 2); M.quad(cut[k][i], cut[k + 1][i], cut[k + 1][i + 1], cut[k][i + 1], R.choice(leaf if low else cols))
+        for k, f in ((0, 1), (n, -1)): M.face(cut[k][::-1] if f > 0 else cut[k], leaf[0])
+        if lod == 0:                                              # the flower spikes standing out of the hump
+            for _ in range(58):
+                a, y = R.uniform(-1.35, 1.35), R.uniform(-5.9, 5.9); sx, sz = math.sin(a) * .5, .16 + math.cos(a) * .42; tx, tz = math.sin(a) * .34, .2 + math.cos(a) * .24; w = .07; c = R.choice(cols)
+                M.face([(x + sx - w, y, sz), (x + sx + w, y + .03, sz), (x + sx + tx, y + R.uniform(-.1, .1), sz + tz)], c); M.face([(x + sx + w, y + .03, sz), (x + sx - w, y, sz), (x + sx + tx, y + R.uniform(-.1, .1), sz + tz)], c)
     return M
 
 
@@ -428,6 +507,10 @@ def velodrome(lod):
     open_ = lambda x, y: x < -47 and y < -22                       # (the riders' gate: in from the avenue at the home straight's start)
     lanes = ((52.8, -.25), (54.2, .35), (55.8, 1.15), (57.4, 2.1), (58.8, 3.1))
     S = [[(x, y, z) for x, y, *_ in oval(r, n)] for r, z in lanes]; N = len(S[0])
+    flat = [[(x, y, z) for x, y, *_ in oval(r, n)] for r, z in ((37.5, -.3), (38, -.015), (45.5, -.015), (53.2, -.015))]     # the concrete floor the line is ridden on
+    for k in range(N):
+        j = (k + 1) % N
+        for i in range(3): M.quad(flat[i][k], flat[i + 1][k], flat[i + 1][j], flat[i][j], ('#9fb3c4', '#cfcbc0', '#c9c5ba')[i])
     for k in range(N):
         j = (k + 1) % N; a = S[2][k]; b = S[2][j]
         if open_(a[0], a[1]) or open_(b[0], b[1]): continue
@@ -609,7 +692,7 @@ def fourgon(lod):
 
 PARKED = [voiture, fourgon]
 KITS = {
-    'paris': [arc, eiffel, sacrecoeur, pyramide, carrousel, obelisque, fontaine, moulin, moulinrouge, metro, colonne, kiosque, reverbere, wallace, terrasse, balustrade],
+    'paris': [arc, eiffel, sacrecoeur, pyramide, carrousel, louvre, pavillon, guichet, grandpalais, obelisque, fontaine, moulin, moulinrouge, metro, colonne, kiosque, reverbere, wallace, terrasse, balustrade],
     'ventoux': [observatoire, reynard, borie, lavande, stele, jalon, ruches, mas, terrasse],
     'nord': [velodrome, tribune, cense, eglise, moulinnord, estaminet, paveor, betteraves, ballots, tracteur, calvaire, champcolza, champble, champlabour],
 }

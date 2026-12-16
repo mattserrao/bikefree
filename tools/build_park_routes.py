@@ -512,7 +512,7 @@ def build(key):
         # [km18 feel, 13 Dec] heights from a recorded GPX (routing.ele_gpx, routing.ele_opts)
         eles = profile_from_gpx(pts, park['ele_gpx'], **park.get('ele_opts', {}))
     elif one:
-        ground = dem.bare_sampler(pts, park['bareEarthM'], spots=park.get('spotHeights')) if park.get('bareEarthM') else elevation
+        ground = dem.bare_sampler(pts, park['bareEarthM'], spots=park.get('spotHeights'), river=park.get('walledRiver')) if park.get('bareEarthM') else elevation
         eles = road_profile([max(park.get('min_ele', -1e9), ground(lat, lon)) for lat, lon in pts], **park.get('profile_opts', {}))
     elif oab:
         # road profile on the outbound leg, mirrored for the way back (both legs identical)

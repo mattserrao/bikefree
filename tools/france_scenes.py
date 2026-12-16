@@ -80,7 +80,7 @@ def roubaix():
                     'shrub': '#6a8544', 'hay': '#b3b06c', 'farmland': '#8f9a56', 'village': '#a59a88', 'villageAmount': .7}
     S['snowLineM'] = 9000; S['treelineM'] = 4000; S['packs'] = ['alps', 'france', 'italia']
     V = S['vegetation']
-    V.update(canopyM=15, edge={'mownM': 4.5, 'shrubM': 7}, cover=['shortgrass', 'haygrass', 'shortgrass', 'marguerite', 'pratino', 'tarassaco'], coverBoost=1.8, sliceScatter=True, forestDensity=.7,
+    V.update(canopyM=15, edge={'mownM': 4.5, 'shrubM': 7}, cover=['shortgrass', 'haygrass', 'shortgrass', 'marguerite', 'pratino', 'tarassaco'], coverBoost=1.8, coverScale=[.4, .8], sliceScatter=True, forestDensity=.7,
              windows={'everyM': 700, 'lengthM': 200, 'reachM': 300, 'downhill': False, 'downhillM': 150, 'keep': .1, 'atLengthM': 170})
     Z = V['zones']; Z['dryBelowM'] = 0
     Z['bands'] = [{'mix': {'ash': .3, 'beech': .2, 'fieldmaple': .18, 'oak': .12, 'peuplier': .14, 'saule': .06}, 'wet': {'saule': .5, 'peuplier': .3, 'ash': .2}}]
@@ -97,12 +97,12 @@ def roubaix():
     asphalt = lambda a, b, **o: {'fromM': a, 'toM': b, 'surface': 'worn', 'tone': 1.25, 'warm': .12, **o}
     pave = lambda s: {'fromM': s[0], 'toM': s[1], 'surface': 'cobble', 'tone': 1.0, 'warm': .12, 'pavedM': 4.6, 'edges': False, 'gravel': .4}
     S['road'] = {'markings': 'fr', 'surface': 'worn', 'zones': [asphalt(0, 2360, patches=.5, pavedM=5.6, centre=0), pave(CAMPHIN), asphalt(4160, 5100, pavedM=6, centre=.6), pave(ARBRE), asphalt(8240, 11300, patches=.4, pavedM=6, centre=.7), asphalt(11300, 14620), pave(HEM),
-                 asphalt(16040, 17400), asphalt(17400, 21700, surface='fresh', tone=1.15), asphalt(21700, TRACK, patches=.4), {'fromM': TRACK, 'toM': END, 'surface': 'fresh', 'tone': 2.0, 'warm': .1, 'centre': 0, 'edges': False}]}
+                 asphalt(16040, 17400), asphalt(17400, 21700, surface='fresh', tone=1.15), asphalt(21700, TRACK, patches=.4), {'fromM': TRACK, 'toM': END, 'surface': 'sterrato', 'tone': .95, 'pavedM': 7}]}
     S['mountainRoad'].update(culverts={'fromM': 0, 'toM': 16000, 'minDepthM': 3, 'maxCount': 10})
     S['poles'] = {'side': 'left', 'spacingM': 48, 'lateralM': 6.4}
     S['buildingKit'] = kit([{'fromM': 0, 'toM': 17000, 'preset': 'pevele'}, {'fromM': 17000, 'preset': 'pevele', 'attached': True, 'archetypes': {'village': 1, 'cottage': .5, 'block': .4, 'farmhouse': 0, 'shed': .1}, 'shops': .4, 'garage': .05, 'leanTo': 0}], reachM=4000)
     S['andenes'] = {'fromM': 0, 'toM': TRACK - 60, 'widthM': 1.5, 'frontM': 28, 'reachM': 900, 'streetsM': 40, 'maxGrade': .3, 'zones': [[300, 900], [4250, 5000], [8800, 10400], [11000, 12300], [17000, TRACK - 60]], 'forecourts': []}
-    S['paving'] = [{'fromM': 11560, 'toM': 11760, 'reachM': 18, 'color': '#a8a092', 'pattern': 'sett'}, {'fromM': 17430, 'toM': 17660, 'reachM': 20, 'color': '#a8a092', 'pattern': 'sett'}, {'fromM': TRACK + 60, 'toM': END, 'reachM': 8, 'color': '#c9c5ba', 'pattern': 'plain'}]
+    S['paving'] = [{'fromM': 11560, 'toM': 11760, 'reachM': 18, 'color': '#a8a092', 'pattern': 'sett'}, {'fromM': 17430, 'toM': 17660, 'reachM': 20, 'color': '#a8a092', 'pattern': 'sett'}, {'fromM': TRACK + 60, 'toM': END, 'reachM': 13, 'color': '#c9c5ba', 'mesh': False}]   # (the kit's concrete floor covers it)
     S['treeRows'] = [{'fromM': 1000, 'toM': 1800, 'everyM': 9, 'lateralM': 11, 'sides': 'right', 'species': ['peuplier0', 'peuplier1'], 'gap': .06}, {'fromM': 6250, 'toM': 6950, 'everyM': 16, 'lateralM': 8, 'sides': 'left', 'species': ['saule0', 'saule1'], 'gap': .1},
                      {'fromM': 12500, 'toM': 13500, 'everyM': 13, 'lateralM': 8.5, 'species': ['platane0', 'tilleul0'], 'gap': .08}, {'fromM': 15050, 'toM': 15800, 'everyM': 9, 'lateralM': 14, 'sides': 'right', 'species': ['peuplier0', 'peuplier1'], 'gap': .06},
                      {'fromM': 18300, 'toM': 21350, 'everyM': 12, 'lateralM': 8.6, 'species': ['platane0', 'platane1'], 'gap': .06, 'scale': .8}, {'fromM': 21750, 'toM': TRACK - 20, 'everyM': 12, 'lateralM': 8.5, 'sides': 'right', 'species': ['tilleul0']}]
@@ -179,7 +179,7 @@ def ventoux():
     S['verge'].update(poles=[{'fromM': REYNARD + 300, 'toM': END - 200, 'spacingM': 45}], debris=[{'fromM': REYNARD + 400, 'toM': END - 250, 'density': .7}])
     S['mountainRoad'].update(guardwalls=[{'fromM': 5900, 'toM': REYNARD - 200, 'dropM': 4, 'openAtBuildingsM': 14, 'stones': ITA_STONE}, {'fromM': TEMPETES - 500, 'toM': END - 80, 'dropM': 4, 'openAtBuildingsM': 14, 'stones': ['#d6cfbe', '#c9c1ae', '#e0d9c8']}], culverts={'fromM': 0, 'toM': END, 'minDepthM': 3.5, 'maxCount': 24}, chevrons={'fromM': ESTEVE - 200, 'chevronDeg': 60})
     S['hairpinWalls'] = {'minDropM': 1, 'parapetM': .6, 'color': '#c9c0ac'}
-    S['buildingKit'] = kit([{'preset': 'provence', 'stone': '#cdbb98'}])
+    S['buildingKit'] = kit([{'preset': 'provence', 'stone': '#cdbb98', 'archetypes': {'village': 1, 'cottage': .7, 'farmhouse': .7, 'shed': .4, 'block': 0, 'chalet': 0, 'mazot': 0}, 'blockBalconies': .05, 'balconies': .05, 'signLocale': 'fr'}])
     S['andenes'] = {'fromM': 0, 'toM': 6000, 'widthM': 1.4, 'frontM': 28, 'reachM': 900, 'streetsM': 40, 'maxGrade': .3, 'zones': [[0, 520], [3700, 4100]], 'forecourts': []}
     S['paving'] = [{'fromM': 0, 'toM': 300, 'reachM': 16, 'color': '#b5a78c', 'pattern': 'slab'}, {'fromM': REYNARD - 60, 'toM': REYNARD + 130, 'reachM': 26, 'color': '#a7a295', 'pattern': 'plain'}, {'fromM': FIN - 70, 'toM': END, 'reachM': 22, 'color': '#b7b1a3', 'pattern': 'plain'}]
     S['treeRows'] = [{'fromM': 40, 'toM': 700, 'everyM': 12, 'lateralM': 7.6, 'species': ['platane0', 'platane1'], 'gap': .06}, {'fromM': 2650, 'toM': 2900, 'everyM': 5, 'lateralM': 12, 'sides': 'left', 'species': ['cipresso0', 'cipresso1', 'cipresso2']}, {'fromM': 4350, 'toM': 4560, 'everyM': 5, 'lateralM': 11, 'sides': 'right', 'species': ['cipresso0', 'cipresso1']}]
@@ -188,7 +188,7 @@ def ventoux():
     S['boards'] = [info(60, 'Classique du Géant', 'Mont Ventoux', '21,3 km · 1 580 m'), *town(90, 'Bédoin', 800), *town(3720, 'Sainte-Colombe', 4120), *town(4980, 'Les Bruns'), info(ESTEVE - 90, 'Saint-Estève', 'Mont Ventoux 15,6 km', 'Pente moyenne 8,8 %'), info(REYNARD - 120, 'Chalet Reynard', 'alt. 1 417 m', 'Sommet 6 km'),
                    col(TEMPETES, 'Col des Tempêtes', 1841), col(FIN + 10, 'Mont Ventoux', 1909)]
     P = S['place']
-    P += [pinned('fr_observatoire', 44.17394, 5.27848, 170, clearM=40, boxM=[54, 16]), put('fr_reynard', REYNARD + 10, 'right', 26, clearM=24), put('fr_stele', 19880, 'right', 11, clearM=6), put('fr_mas', 1750, 'left', 34, clearM=18, unlessBuilt=12), put('fr_mas', 2980, 'right', 36, clearM=18, unlessBuilt=12), put('fr_mas', 4780, 'left', 32, clearM=18, unlessBuilt=12)]
+    P += [pinned('fr_observatoire', 44.17394, 5.27848, 170, clearM=40, boxM=[54, 16]), put('fr_reynard', REYNARD + 10, 'right', 22, clearM=24), put('fr_stele', 19880, 'right', 11, clearM=6), put('fr_mas', 1750, 'left', 34, clearM=18, unlessBuilt=12), put('fr_mas', 2980, 'right', 36, clearM=18, unlessBuilt=12), put('fr_mas', 4780, 'left', 32, clearM=18, unlessBuilt=12)]
     for m, sd, l, c_, r in ((1050, 'right', 8, 8, 4), (2240, 'left', 9, 8, 4), (3150, 'right', 8, 8, 3), (4180, 'left', 8, 7, 4), (5180, 'right', 9, 6, 3)):
         P += [put('fr_lavande', round(m + c * 12.2, 1), sd, round(l + 6 + k * 12.2, 1), facing='along', clearM=8, unlessBuilt=8) for c in range(c_) for k in range(r)]
     for m, sd, l, c_, r in ((1400, 'left', 9, 7, 3), (2050, 'right', 9, 8, 3), (2620, 'right', 9, 8, 3), (3420, 'left', 9, 7, 3), (4650, 'right', 9, 6, 3)):
@@ -199,7 +199,8 @@ def ventoux():
     P += [put('fr_jalon', m, sd, 4.9) for m in range(REYNARD + 320, END - 220, 40) for sd in (('right',) if m // 40 % 2 else ('left',))]
     P += cars(R, [(m, R.choice(('left', 'right'))) for m in (240, 420, 560, 3760, 3980, 5560, REYNARD - 40, REYNARD - 30, REYNARD + 60, REYNARD + 72, 9800, 12400)])
     S['life'] = {'kit': 'wildlife', 'name': 'Mont Ventoux', 'ravens': 5, 'eagles': 2, 'moments': [], 'sheep': [{'atM': 16600, 'radiusM': 260, 'count': 26, 'lateralM': 90}, {'atM': 18600, 'radiusM': 220, 'count': 18, 'lateralM': 80}]}
-    S['finishView'] = {**FINISH_VIEW, 'bearingDeg': 190, 'side': 'right', 'pushM': 24, 'liftM': 6, 'pitchDeg': -9, 'arcUpM': 8}   # (out over Provence)
+    S['finishView'] = {**FINISH_VIEW, 'bearingDeg': 316, 'side': 'left', 'pushM': -24, 'liftM': 3, 'pitchDeg': 16, 'arcM': 8, 'arcUpM': 4}   # (up at the white tower)
+    S['sites'] = [{'name': 'Chalet Reynard', 'lat': 44.15240, 'lon': 5.31871, 'widthM': 52, 'lengthM': 70, 'angle': -71, 'levelM': 1429.0}]
     S['roadStub'] = {'lengthM': 50}
     S['places']['trimM'] = 5.2
     S['preview'] = {'positionM': 18200, 'camera': 'chase'}
@@ -216,13 +217,13 @@ def paris():
     S['roadAlign'] = {'turns': {'minRadiusM': 11, 'maxShiftM': 4, 'marginM': 25}}
     S['osm'].update(corridorM=420, tileDeg=.008); S['places'].update(buildingsM=170, trimM=6.2, powerM=0)
     cat = next(r for r in json.load(open(os.path.join(I.ROOT, 'routes', 'catalog.json'))) if r['id'] == 'paris')['routing']
-    S['terrainBuild'].update(padM=5000, bareEarthM=cat['bareEarthM'], spotHeights=cat['spotHeights'], minLakeHa=1, flatM=.35)
+    S['terrainBuild'].update(padM=5000, bareEarthM=cat['bareEarthM'], spotHeights=cat['spotHeights'], walledRiver=cat['walledRiver'], minLakeHa=1, flatM=.35)
     S['terrainBuild'].pop('flatM')
     S['sound'] = {'note': 'the city hushed for the race, church bells from Montmartre, the crowds on the Champs and the Butte', 'base': {'woods': .12, 'open': .2}}
     S['timeOfDay'] = 'midday'; S['lighting'] = {'baked': 'midday', 'sun': {'elev': 28, 'az': 262}, 'windowM': 5000}   # (a low western sun; the baked golden hour turned the stone orange)
     S['effects'] = {'canopyShade': {}, 'grade': {'saturation': 1.06, 'contrast': .06, 'warm': .45, 'lift': .02, 'sun': 1.16, 'sky': 1.02}}
     S['biome'] = 'forest'
-    S['palette'] = {**S['palette'], 'turfNeutral': .6, 'grass': '#7f9350', 'meadow': '#8f9a5c', 'rock': '#b3aa98', 'cliff': '#b3aa98', 'water': '#5c7a70', 'shallowWater': '#7f9a88', 'forest': '#56703c', 'canopy': '#4a6234', 'farTint': '#b0aca4', 'farTintAmount': .36, 'village': '#a8a196', 'villageAmount': .85, 'farmland': '#8f9a5c'}
+    S['palette'] = {**S['palette'], 'turfNeutral': .6, 'grass': '#7f9350', 'meadow': '#8f9a5c', 'rock': '#b3aa98', 'cliff': '#b3aa98', 'water': '#5c7a70', 'shallowWater': '#7f9a88', 'forest': '#56703c', 'canopy': '#4a6234', 'farTint': '#b0aca4', 'farTintAmount': .36, 'village': '#a8a196', 'villageAmount': .85, 'farmland': '#8f9a5c', 'hay': '#8f9a5c'}
     S['snowLineM'] = 9000; S['treelineM'] = 4000; S['packs'] = ['alps', 'france']
     V = S['vegetation']
     V.update(canopyM=14, edge={'mownM': 6, 'shrubM': 9}, cover=['shortgrass', 'shortgrass', 'marguerite'], coverBoost=1.2, sliceScatter=True, forestDensity=.5, windows={'everyM': 500, 'lengthM': 200, 'reachM': 260, 'downhill': False, 'downhillM': 150, 'keep': .15, 'atLengthM': 170})
@@ -256,6 +257,16 @@ def paris():
     P += [pinned('fr_arc', 48.87378, 2.29504, 116.2, yAbs=58, clearM=40), pinned('fr_eiffel', 48.85837, 2.29448, 45, yAbs=33), pinned('fr_sacrecoeur', 48.88671, 2.34302, 188, yAbs=127, clearM=44, boxM=[54, 98]), pinned('fr_pyramide', 48.86103, 2.33585, 296, yAbs=35, clearM=32),
           pinned('fr_carrousel', 48.86173, 2.33290, 116, yAbs=35, clearM=18), pinned('fr_obelisque', 48.86547, 2.32113, 26, yAbs=34, clearM=12), pinned('fr_fontaine', 48.86600, 2.32152, 0, yAbs=34, clearM=12), pinned('fr_fontaine', 48.86495, 2.32075, 0, yAbs=34, clearM=12),
           at('fr_moulin', 48.88739, 2.33722, 5, 10), at('fr_moulinrouge', 48.88412, 2.33232, 9, 18)]
+    # the Louvre: its two long wings from the Tuileries end, the arched passages where the ride goes under them, the pavilion behind the pyramid
+    import math
+    kx = 111320 * math.cos(math.radians(48.861)); B = math.radians(115.7)
+    def along_wing(o, d): return o[0] + d * math.cos(B) / 111320, o[1] + d * math.sin(B) / kx
+    for o, front, parts in (((48.862278, 2.3349), 205.7, (('fr_guichet', 0), *(('fr_louvre', d) for d in (-53, -101, -149, -197, 53, 101, 149, 197, 245, 293)), ('fr_pavillon', -232), ('fr_pavillon', 328))),
+                            ((48.860406, 2.333565), 25.7, (('fr_guichet', 0), *(('fr_louvre', d) for d in (-53, -101, -149, 53, 101, 149, 197, 245, 293)), ('fr_pavillon', -184), ('fr_pavillon', 328)))):
+        P += [pinned(a, *(round(v, 7) for v in along_wing(o, d)), front, clearM=30, boxM=[58 if a == 'fr_guichet' else 48, 20], yAbs=33.4 if a != 'fr_guichet' else 33.6) for a, d in parts]
+    e0 = along_wing((48.861342, 2.334232), 262); q = math.radians(25.7)
+    P += [pinned(a, round(e0[0] + d * math.cos(q) / 111320, 7), round(e0[1] + d * math.sin(q) / kx, 7), 295.7, clearM=30, yAbs=33.4) for a, d in (('fr_pavillon', 0), ('fr_louvre', 34.4), ('fr_louvre', -34.4), ('fr_louvre', 82.4), ('fr_louvre', -82.4))]
+    P += [pinned('fr_grandpalais', 48.86605, 2.31255, 93, clearM=100, yAbs=33.5)]
     for a, b, l in ((20, 430, 6.2), (620, 3570, 5.6), (6970, 9740, 5.6), (10100, 11970, 6.2), (12320, 13070, 5.8), (14820, FIN - 10, 6.2)):
         for m in range(a, b, 38): P.append(put('fr_reverbere', m, 'right', l, unlessBuilt=.5))
     for m in range(LEPIC + 20, 6820, 42): P.append(put('fr_reverbere', m, R.choice(('left', 'right')), 4.9, unlessBuilt=.2))

@@ -70,7 +70,7 @@ test('[1.3.1] the emotes: a tab in the kit screen (played, not worn); the ride s
   const menu = $('emoteMenu');
   assert.equal(menu.hidden, false);
   const bs = [...menu.querySelectorAll('button[data-emote]')];
-  assert.deepEqual(bs.map((b) => b.dataset.emote), ['armsUp', 'wave', 'fistPump', 'pointSky', 'zip', 'crossedArms', 'bow', 'bacio']);
+  assert.deepEqual(bs.map((b) => b.dataset.emote), ['armsUp', 'wave', 'fistPump', 'pointSky', 'zip', 'crossedArms', 'bow', 'bacio', 'sante']);
   assert.deepEqual(bs.map((b) => b.disabled), [false, false, true, true, true, true, true, true]);
   assert.match(bs[6].title, /Grand Tour des Brumes/);
   $('emoteBtn').click();

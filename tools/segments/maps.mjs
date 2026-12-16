@@ -41,6 +41,9 @@ function italianStage(ctx, where, description) {
   return [{ id: 'stage', name: 'Arrivo!', description, icon: 'distance', criteria: visit('finish') }];
 }
 
+/** [france] The same for the France row's stages. */
+function frenchStage(ctx, where, description) { return italianStage(ctx, where, description).map((a) => ({ ...a, name: 'Arrivée !' })); }
+
 export const MAPS = {
   // ---------- Graph maps ----------
   pgh: {
@@ -353,6 +356,52 @@ export const MAPS = {
     },
   },
 
+  // [france, 15 Dec] the France row's three new routes (Alpe d'Huez above): the cobbled sectors timed as sprints, the two climbs,
+  // the line (the kit hangs on -stage, -secteurs, -ventoux, -reynard, -montmartre: js/kit/catalog.js)
+  roubaix: {
+    kind: 'scene', name: 'Roubaix', banner: FR,
+    climbs: [],
+    sprints: [{ name: 'Secteur de Camphin', sub: 'Pavés ★★★★', a: 2360, b: 4160, lengthM: 1700, maxAvg: 4 }, { name: 'Carrefour de l’Arbre', sub: 'Pavés ★★★★★', a: 5100, b: 8240, lengthM: 3000, maxAvg: 4 },
+      { name: 'Secteur de Hem', sub: 'Pavés ★★', a: 14620, b: 16040, lengthM: 1350, maxAvg: 4 }, { name: 'Vélodrome', sub: 'Le dernier tour', a: 22040, b: 22500, lengthM: 400, maxAvg: 4 }],
+    achievements(ctx) {
+      const A = [], { sets } = ctx;
+      sets.secteurs = [ctx.atPoint('camphin', 'Camphin-en-Pévèle', 4100, 50), ctx.atPoint('carrefour-de-l-arbre', 'Carrefour de l’Arbre', 8180, 50), ctx.atPoint('hem', 'Hem', 15980, 50)];
+      A.push({ id: 'secteurs', name: 'Les pavés', description: 'Ride all three cobbled sectors', icon: 'distance', criteria: visit('secteurs') });
+      const c = seg(ctx, 'Carrefour de l’Arbre');
+      if (c) A.push({ id: 'arbre-fast', name: 'Dur au mal', description: 'Ride the Carrefour de l’Arbre in under 6 minutes', icon: 'sprint', criteria: { ...c, maxS: 360 } });
+      return [...A, ...frenchStage(ctx, 'Vélodrome', 'Ride the Classique des Pavés to the line in the velodrome'), ...standardAchievements(ctx, { name: 'Roubaix', ride: 22, total: [100, 500], allSprints: 'Flandrien' })];
+    },
+  },
+  ventoux: {
+    kind: 'scene', name: 'Mont Ventoux', banner: FR,
+    climbs: [
+      { name: 'Mont Ventoux', sub: 'Bédoin → the summit', fromM: 200, toM: 21270, slackM: 300 },
+      { name: 'La forêt', sub: 'Saint-Estève → Chalet Reynard', fromM: 5700, toM: 15160, slackM: 200 },
+      { name: 'Le désert de pierre', sub: 'Chalet Reynard → the summit', fromM: 15160, toM: 21270, slackM: 200 },
+    ],
+    sprints: [],
+    achievements(ctx) {
+      const A = [], { sets } = ctx;
+      sets.reynard = [ctx.atPoint('reynard', 'Chalet Reynard', 15160, 60)];
+      A.push({ id: 'reynard', name: 'Sortie de la forêt', description: 'Ride from Bédoin to Chalet Reynard', icon: 'distance', criteria: visit('reynard') });
+      const v = seg(ctx, 'Mont Ventoux');
+      if (v) { A.push({ id: 'ventoux', name: 'Le Géant de Provence', description: 'Climb Mont Ventoux from Bédoin', icon: 'kom', criteria: v }); A.push({ id: 'ventoux-90', name: 'Mistral dans le dos', description: 'Climb Mont Ventoux in under 1:30', icon: 'kom', criteria: { ...v, maxS: 5400 } }); }
+      return [...A, ...frenchStage(ctx, 'Sommet du Ventoux', 'Ride the Classique du Géant to the line at the summit'), ...standardAchievements(ctx, { name: 'Mont Ventoux', ride: 21, total: [100, 500], firstKom: 'Premier sommet', allKoms: 'Roi du Ventoux', allSprints: 'Sprinteur' })];
+    },
+  },
+  paris: {
+    kind: 'scene', name: 'Paris', banner: FR,
+    climbs: [{ name: 'Butte Montmartre', sub: 'Rue Lepic → the Sacré-Cœur', fromM: 3640, toM: 4790, slackM: 120 }],
+    sprints: [{ name: 'Champs-Élysées', sub: 'Sprint', a: 15000, b: 16130, lengthM: 800, maxAvg: 5 }, { name: 'Boulevard des Batignolles', sub: 'Sprint', a: 7000, b: 9700, lengthM: 800, maxAvg: 3 }],
+    achievements(ctx) {
+      const A = [], { sets } = ctx;
+      sets.montmartre = [ctx.atPoint('montmartre', 'Butte Montmartre', 4790, 50)];
+      A.push({ id: 'montmartre', name: 'La Butte', description: 'Climb the Rue Lepic to the top of Montmartre', icon: 'kom', criteria: visit('montmartre') });
+      sets.monuments = [ctx.atPoint('arc-de-triomphe', 'Arc de Triomphe', 9900, 70), ctx.atPoint('sacre-coeur', 'Sacré-Cœur', 4900, 60), ctx.atPoint('louvre', 'Louvre', 13430, 70), ctx.atPoint('concorde', 'Place de la Concorde', 14650, 80)];
+      A.push({ id: 'monuments', name: 'Carte postale', description: 'Ride past the Arc de Triomphe, the Sacré-Cœur, the Louvre and the Concorde', icon: 'landmark', criteria: visit('monuments') });
+      return [...A, ...frenchStage(ctx, 'Champs-Élysées', 'Ride the Critérium du Soir to the line on the Champs-Élysées'), ...standardAchievements(ctx, { name: 'Paris', ride: 16, total: [100, 500], firstKom: 'Première côte', allKoms: 'Roi de la Butte', allSprints: 'Roi des Champs' })];
+    },
+  },
   // [italy, 15 Dec] the Italy slice's four routes: their climbs as riders know them, a sprint where there is one, the places and
   // the line as things to reach (the kit's jerseys hang on -stage: js/kit/catalog.js)
   cipressapoggio: {

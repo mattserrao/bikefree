@@ -47,6 +47,8 @@ export const EMOTES = {
   // ([italy, 15 Dec] a kiss: the fingertips to the lips, then thrown wide and up to the crowd; the left arm opens with it)
   bacio: { dur: 3.2, sitUp: 0.9, arms: { R: (t) => { const k = Math.min(1, Math.max(0, (t - 1.1) / 0.5)), e = k * k * (3 - 2 * k); return [-0.15 + 0.5 * e, 0.1 + 0.32 * e, 0.24 - 0.02 * e]; },
     L: (t) => { const k = Math.min(1, Math.max(0, (t - 1.2) / 0.6)); return [-0.02 + 0.36 * k, -0.3 + 0.5 * k, 0.26]; } } },
+  // ([france, 15 Dec] a toast: the glass raised, a sip at the lips, raised again to the crowd; no glass drawn — the hand says it)
+  sante: { dur: 3.4, sitUp: 0.85, arms: { R: (t) => { const up = t < 1.0 ? 1 : t < 1.5 ? 1 - (t - 1.0) / 0.5 : t < 2.0 ? 0 : Math.min(1, (t - 2.0) / 0.4), e = up * up * (3 - 2 * up); return [-0.14 + 0.36 * e, 0.06 + 0.36 * e, 0.24]; } } },
 };
 export const EMOTE_RULES = { grade: 6, ftp: 1.2, waitS: 5, inS: 0.35, outS: 0.45 };
 const _ev = new THREE.Vector3(), _ep = new THREE.Vector3();
