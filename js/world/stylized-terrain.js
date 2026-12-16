@@ -1075,8 +1075,10 @@ export class StylizedTerrain {
     // ([ascenso polish, 12 Dec] vegetation.zones.swap: { kitName: packName } — the generic mountain scatter's Rockies plants
     //  (alpine flowers, sage, the kit's shrubs and rocks) as the scene's own; Ascenso: botoncillo, fique, bore, café)
     const swap = this.config.vegetation?.zones?.swap;
+    const bareLow = this.config.vegetation?.bareBelowM;   // ([peru-bolivia] nothing at all grows on the salt)
     const bareM = this.config.vegetation?.bareAboveM, bareKeep = this.config.vegetation?.bareKeep ?? .1;   // ([france] the Ventoux's white top: next to nothing grows)
     const add = (name, x, y, z, width, height = width) => {
+      if (bareLow != null && y < bareLow) return;
       if (bareM != null && y > bareM && Math.abs(Math.sin(x * 12.9898 + z * 78.233) * 43758.5453) % 1 > Math.max(bareKeep, 1 - (y - bareM) / 120)) return;
       let swapped = false;
       if (swap?.[name]) {   // (a swapped plant stays a plain instance, never the tree engine's; and, a shrub or an agave

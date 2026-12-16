@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <gpx version="1.1" creator="bikefree" xmlns="http://www.topografix.com/GPX/1/1">
   <metadata><name>Salar de Uyuni</name><desc>Colchani → Salar de Uyuni → Dakar monument → Colchani, Potosí, Bolivia. Out and back. Routed with BRouter on OpenStreetMap data (© OpenStreetMap contributors, ODbL); elevation from AWS Terrain Tiles.</desc></metadata>
-  <!-- bikefree-provenance {"tool":"tools/build_park_routes.py","toolSha256":"0daa739e9137","sources":["BRouter (brouter.de) on OpenStreetMap, live at fetch time (ODbL)","AWS Terrain Tiles (terrarium z14; USGS 3DEP and others)"],"inputs":{"files":9,"bytes":538389,"sha256":"468e91789768f41a3273d25444694d76fef0faaedb7361083d63b4833d93c348","fetched":["2026-12-16","2026-12-16"]}} -->
+  <!-- bikefree-provenance {"tool":"tools/build_park_routes.py","toolSha256":"f58e0f0880b9","sources":["BRouter (brouter.de) on OpenStreetMap, live at fetch time (ODbL)","AWS Terrain Tiles (terrarium z14; USGS 3DEP and others)"],"inputs":{"files":9,"bytes":538389,"sha256":"468e91789768f41a3273d25444694d76fef0faaedb7361083d63b4833d93c348","fetched":["2026-12-16","2026-12-16"]}} -->
   <trk><name>Salar de Uyuni</name><trkseg>
     <trkpt lat="-20.300967" lon="-66.937851"><ele>3667.5</ele></trkpt>
     <trkpt lat="-20.301054" lon="-66.937829"><ele>3667.5</ele></trkpt>

@@ -88,7 +88,8 @@ export const saltFlat = {
             saltTrackK = (exp(-pow((abs(td) - .85) / .34, 2.)) * .8 + (1. - smoothstep(2.2, 4.2, td)) * .35) * (1. - smoothstep(500., 1800., dist));
             saltK = near1;
             vec3 col = diffuseColor.rgb * (.95 + .05 * big) * (.965 + .05 * grain) * (.97 + .03 * c.w * far1);
-            col = mix(col, vec3(1., .995, .98), saltEdge * .55 * (1. - saltTrackK * .7));
+            // the crack itself, a thin grey line between the raised lips
+            col = mix(col, vec3(1.), saltEdge * .42 * (1. - saltTrackK * .7)); col = mix(col, col * vec3(.56, .57, .6), smoothstep(.9, 1., 1. - smoothstep(0., .022 + px * .35, c.x)) * near1 * .75);
             col = mix(col, col * vec3(.86, .855, .835), saltTrackK * .75);
             col *= 1. - uSaltWet * .3;
             diffuseColor.rgb = col;

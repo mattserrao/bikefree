@@ -1,6 +1,6 @@
 // [1.3.1] Emotes on the ride screen (owner: "Salutes and emotes: automatic on wins … a button to play one anytime").
 //   - the 🙌 button (or E) opens the list of emotes earned (js/kit/catalog.js EMOTE_ITEMS: unlocked like kit); a pick, or
-//     its number 1–9 while the list is open, plays it on your rider (js/world/rider.js emote: the arms leave the bars only
+//     its number 1–9 (0: the tenth) while the list is open, plays it on your rider (js/world/rider.js emote: the arms leave the bars only
 //     when it's safe — seated, not sprinting, not on a steep climb — so in a sprint it waits for you to ease off)
 //   - a win plays one by itself ('bf:celebrate' { kind }): a race or a stage won (arms up), a segment's top time over
 //     another rider (fist pump, once earned), a tour won (the bow for the grand tour, crossed arms, once earned)
@@ -24,7 +24,7 @@ function render() {
   const m = menu(); if (!m) return;
   m.innerHTML = EMOTE_ITEMS.map((it, k) => {
     const got = isUnlocked(it.id);
-    return `<button type="button" data-emote="${it.emote}" ${got ? '' : 'disabled'} title="${escapeHtml(got ? `${it.name} (${k + 1})` : `${it.name} — ${it.how}`)}"><span class="em-i">${it.icon}</span><span>${escapeHtml(it.name)}</span><kbd>${k + 1}</kbd></button>`;
+    return `<button type="button" data-emote="${it.emote}" ${got ? '' : 'disabled'} title="${escapeHtml(got ? `${it.name} (${(k + 1) % 10})` : `${it.name} — ${it.how}`)}"><span class="em-i">${it.icon}</span><span>${escapeHtml(it.name)}</span><kbd>${(k + 1) % 10}</kbd></button>`;
   }).join('') + '<small>Plays when you ease off: never in a sprint or up a steep climb</small>';
 }
 export function toggleEmoteMenu(open = menu()?.hidden) {
@@ -43,7 +43,7 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'e' || e.key === 'E') { toggleEmoteMenu(); e.preventDefault(); return; }
   if (menu()?.hidden) return;
   if (e.key === 'Escape') { toggleEmoteMenu(false); e.preventDefault(); return; }
-  const n = +e.key;
+  const n = e.key === '0' ? 10 : +e.key;
   if (n >= 1 && n <= EMOTE_ITEMS.length) {
     const it = EMOTE_ITEMS[n - 1];
     if (isUnlocked(it.id)) { playEmote(it.emote); toggleEmoteMenu(false); } else toast(`${it.name}: ${it.how}`);

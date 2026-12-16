@@ -299,8 +299,10 @@ export class Weather {
       //  greys a little and the far edge comes in by up to a third — the views stay open; owner: "clear top, light mist")
       const M = this.options.mist, rs = this.world.s;
       if (M && rs != null && !this.world.path) {
-        const k = Math.min(1, Math.max(0, (rs - M.fromM) / 300)) * Math.min(1, Math.max(0, ((M.toM ?? Infinity) - rs) / 150)) * (M.amount ?? .5) * (1 - (this.world._fin?.clear ?? 0));   // ([km18 open items] owner: clear the mist once stopped at the top)
-        if (k > 0) { fog.near += (25 - fog.near) * k * .6; fog.far += (base.far * .6 - fog.far) * k; fog.color.lerp(MIST, k * .45); }
+        const k = Math.min(1, Math.max(0, (rs - M.fromM) / (M.rampM || 300))) * Math.min(1, Math.max(0, ((M.toM ?? Infinity) - rs) / 150)) * (M.amount ?? .5) * (1 - (this.world._fin?.clear ?? 0));   // ([km18 open items] owner: clear the mist once stopped at the top)
+        if (k > 0) { fog.near += (25 - fog.near) * k * .6; fog.far += ((M.closeM || base.far * .6) - fog.far) * (M.closeM ? 1 - (1 - k) ** 3 : k); fog.color.lerp(MIST, k * (M.grey ?? .45));
+          // ([peru-bolivia, 15 Dec] rampM, closeM, grey: a long climb into the cloud (the Yungas road): the air closes in to closeM, the sky with it)
+          if (M.closeM && sb && su) { su.topColor.value.lerp(fog.color, k * .9); su.horizonColor.value.lerp(fog.color, k); su.sunColor.value.lerp(fog.color, k * .8); } }
       }
       if (s.smoke > .001) {
         // smoke: the near ridges go brown-grey, the far ones disappear

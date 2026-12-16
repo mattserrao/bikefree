@@ -1,6 +1,304 @@
-import sys, os
+#!/usr/bin/env python3
+"""[peru-bolivia, 15 Dec 2026] Writes the Peru and Bolivia row's four scenes: Valle Sagrado, Machu Picchu, Death Road, Salar de Uyuni.
+
+Owner, 15 Dec: "Begin work on Peru and Bolivia … For the last route, make this an out and back course to double the length." Answers:
+the Death Road's full climb (its upper half as a second start); Uyuni "Dry out, mirror back"; crowds in the towns only, the Death
+Road and Uyuni nearly empty with small finish groups. Otherwise the Italy and France rows' decisions: a light and season of its
+own for each, real place names in the menu and invented race names on the banners, surfaces by look only.
+
+It stands on tools/italy_scenes.py's helpers and on KM 18 / Pico de Águila's tropical scenery (the "andes" pack).
+
+  python3 tools/build_park_routes.py <id>       the road (routes/catalog.json)
+  python3 tools/fetch_osm_corridor.py <id> && python3 tools/fetch_open_landdata.py <id>
+  python3 tools/blender/andes/andes.py          the kits (the two ruins need the map data above); writes ruins.json, read here
+  python3 tools/andes_scenes.py                 these scenes (all, or the ids given)
+  python3 tools/build_places.py <id> && python3 tools/build_terrain_grid.py <id> && python3 tools/far_terrain_route.py <id>
+  npm run routes:build
+Distances (atM) are metres along the built GPX; places read off OSM (15 Dec 2026).
+"""
+import copy, json, os, random, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import json, italy_scenes as I
-for rid, c in (('vallesagrado', 900), ('machupicchu', 1200), ('deathroad', 900), ('uyuni', 900)):
-    S = I.base(rid, rid, rid, '', 1); S['osm'].update(corridorM=c, tileDeg=.02)
-    json.dump(S, open(f'{I.SC}/{rid}.json', 'w'), indent=1)
+import italy_scenes as I
+from italy_scenes import FINISH_VIEW, SC, kit, put
+
+AND = json.load(open(os.path.join(SC, 'picodeaguila.json')))
+RUINS = json.load(open(os.path.join(I.ROOT, 'tools', 'blender', 'andes', 'ruins.json')))
+PE, BO = ['v', '#c8202c', '#f4f5f0', '#c8202c'], ['h', '#d52b1e', '#f9e300', '#007934']
+WIPHALA = ['h', '#d8322a', '#f08a24', '#f6d32d', '#f4f5f0', '#3f9a4a', '#2f6fc0', '#6a3a8f']
+WORDS = ['¡VAMOS!', '¡DALE!', 'FUERZA', '¡ARRIBA!', 'SÍ SE PUEDE', '¡AÚPA!', 'VAMOS NINA', 'DALE ILLARI', 'FUERZA TITO', '¡CORRE!', 'RESPIRA', 'YA FALTA POCO', 'PIERNAS', 'CORAZÓN']
+
+
+def base(rid, title, region, desc, seed, kits):
+    S = I.base(rid, title, region, desc, seed)
+    S['kits'] = kits; S['packs'] = ['andes']; S['extraAssets'] = AND['extraAssets']; S['biome'] = 'tropical'
+    S['verge']['markers'] = {'units': 'km', 'climbs': []}
+    S['vegetation'] = copy.deepcopy(AND['vegetation']); S['suite'] = copy.deepcopy(AND['suite']); S['palette'] = dict(AND['palette']); S['vista'] = copy.deepcopy(AND['vista'])
+    S['vegetation']['windows'].pop('at', None)
+    S['snowLineM'], S['treelineM'] = 9000, 5200
+    S['bridgeColors'] = {'structure': '#9a948a', 'rail': '#b0aba2'}
+    S['life'] = {**copy.deepcopy(AND['life']), 'name': region, 'moments': [], 'cows': []}; S['life'].pop('smallBirds', None)
+    S['farLand'] = {'file': f'routes/scenes/{rid}-far.json', 'nearM': 8000, 'holeM': 5000, 'visibilityM': 90000}
+    S['buildingKit'] = kit([{'preset': 'andino'}])
+    S['switchbacks'] = False; S.pop('hairpinWalls', None)
+    return S
+
+
+def race(finish, end, crowds, words, seed, flags, **o):
+    R = I.race(finish, end, crowds, flags=flags, seed=seed, **o)
+    R['labels'] = {'finish': 'META', 'flamme': 'ÚLTIMO KM', 'km': '{n} KM A META', 'start': 'SALIDA'}
+    R['paintWords'] = WORDS + list(words); R['fanShirts'] = ['#c8202c', '#f4f5f0', '#c8285a', '#e8a21f', '#2f8f6a']
+    return R
+
+
+def town(atM, name, *lines): return {'atM': atM, 'kind': 'town', 'style': 'co', 'title': name, **({'lines': list(lines)} if lines else {})}
+def info(atM, title, *lines, side='right'): return {'atM': atM, 'kind': 'info', 'style': 'co', 'title': title, 'lines': list(lines), 'side': side}
+def col(atM, title, alt): return {'atM': atM, 'kind': 'col', 'style': 'co', 'title': title, 'alt': alt, 'side': 'left'}
+def bend(atM, k, side='right'): return {'atM': atM, 'kind': 'warn', 'symbol': k, 'side': side}
+def pinned(asset, lat, lon, bearing, **o): return {'asset': asset, 'lat': lat, 'lon': lon, 'rot': round(-bearing, 2), 'pinned': True, 'overRoad': True, **o}
+def ruin(asset, key, **o): r = RUINS[key]; return pinned(asset, r['lat'], r['lon'], 0, yAbs=r['yAbs'], **o)
+
+
+def road_spots(rid, spans, step=40):
+    import re
+    P = [tuple(map(float, m)) for m in re.findall(r'lat="([\d.-]+)" lon="([\d.-]+)"><ele>([\d.-]+)', open(os.path.join(I.ROOT, 'routes', 'parks', f'{rid}.gpx')).read())]
+    return [list(P[m // 10]) for a, b in spans for m in range(a, b + 1, step)]
+
+
+_F = {}
+def field(rid, asset, m, side, lat, cols, rows, step=24.4, tilt=1.3):
+    """A block of 24 m crop tiles beside the road; none where the ground tilts more than `tilt` under one."""
+    import math, re
+    if rid not in _F:
+        from citylib import dem
+        _F[rid] = [tuple(map(float, q)) for q in re.findall(r'lat="([\d.-]+)" lon="([\d.-]+)"', open(os.path.join(I.ROOT, 'routes', 'parks', f'{rid}.gpx')).read())], dem.Sampler(14, nodata_fallback=True)
+    P, D = _F[rid]; out = []
+    for c in range(cols):
+        s = m + c * step; i = int(s / 10); (a, b), (e, g) = P[i - 2], P[i + 2]; k = math.cos(math.radians(a)); dx, dy = (g - b) * k, e - a; n = math.hypot(dx, dy); sg = 1 if side == 'right' else -1; rx, ry = dy / n * sg, -dx / n * sg
+        for r in range(rows):
+            w = lat + 12 + r * step; at_ = lambda u, v: D(P[i][0] + (ry * (w + v) + dy / n * u) / 111320, P[i][1] + (rx * (w + v) + dx / n * u) / 111320 / k)
+            H = [at_(u, v) for u in (-13, 13) for v in (-13, 13)]
+            if max(H) - min(H) < tilt: out.append(put(asset, round(s, 1), side, round(w, 1), facing='along', unlessBuilt=15, clearM=14))
+    return out
+
+
+def scatter(R, asset, a, b, every, lats, **o):
+    out = []; m = a
+    while m < b: out.append(put(asset, round(m, 1), R.choice(('left', 'right')), round(R.uniform(*lats), 1), **o)); m += every * R.uniform(.7, 1.3)
+    return out
+
+
+def parked(R, kinds, spots, lat=5.8): return [put(R.choice(kinds), m, sd, lat, facing='along', rot=0 if sd == 'right' else 180, clearM=2, unlessBuilt=2) for m, sd in spots]
+
+
+# ====================================================================================== Valle Sagrado
+def vallesagrado():
+    END = 19260; FIN = END - 40; OLLA = 18350
+    R = random.Random(61)
+    S = base('vallesagrado', 'Valle Sagrado', 'Urubamba, Cusco, Peru',
+             'The Sacred Valley of the Incas from Urubamba to Ollantaytambo: maize fields and adobe villages beside the river, snow peaks over the ridge, and a cobbled last kilometre through an Inca street plan to the foot of the great terraces. A dry-season afternoon in June.', 6101,
+             ['models/andes/valle.json', 'models/ascenso/kit.json'])
+    S['roadAlign'] = {'turns': {'minRadiusM': 10, 'maxShiftM': 4, 'marginM': 25}}
+    S['osm'].update(corridorM=900); S['places'].update(buildingsM=210, trimM=5.2, footprints=['osm'])
+    S['sound'] = {'note': 'the Urubamba over its stones, eucalyptus in the wind, dogs and mototaxis in the villages', 'base': {'woods': .25, 'open': .35}}
+    S['timeOfDay'] = 'midday'; S['lighting'] = {'baked': 'midday', 'sun': {'elev': 36, 'az': 305}, 'windowM': 6000}
+    S['effects'] = {'canopyShade': {}, 'grade': {'saturation': 1.1, 'contrast': .08, 'warm': .42, 'lift': .01, 'sun': 1.14, 'sky': 1.04}}
+    S['palette'].update(grass='#9c9658', meadow='#ac9f60', rock='#9a7f68', cliff='#94765e', scree='#b39a80', cutRock='#a37f60', forest='#5c7040', canopy='#4f6238', shrub='#7f8448', hay='#c4ab68', farmland='#b09a58', village='#a5835f', villageAmount=.75,
+                        water='#6f8a7c', shallowWater='#93a08c', farTint='#9fb0c4', farTintAmount=.36, snow='#f4f6f8', turfNeutral=.7)
+    S['snowLineM'] = 4850; S['treelineM'] = 3900
+    V = S['vegetation']
+    V.update(canopyM=17, edge={'mownM': 4.5, 'shrubM': 7.5}, cover=['guineaseca', 'pastocorto', 'guineaseca', 'fique', 'guineaseca', 'pastocorto'], coverScale=[.45, .9], coverBoost=1.5, vergeDensity=.6, forestDensity=.6, bareAboveM=3250, bareKeep=.1,
+             windows={'everyM': 600, 'lengthM': 220, 'reachM': 340, 'downhill': True, 'downhillM': 200, 'keep': .1, 'atLengthM': 240})
+    Z = V['zones']; Z['dryBelowM'] = 3400
+    Z['bands'] = [{'mix': {'eucalipto': .56, 'guayabo': .2, 'guayacan': .08, 'guamo': .16}, 'wet': {'eucalipto': .5, 'guamo': .35, 'guayabo': .15}, 'sunny': {'eucalipto': .5, 'guayabo': .5}}]
+    Z['town'] = {'eucalipto': .25, 'guayabo': .35, 'guamo': .25, 'gualanday': .15}; Z['broadleaf'] = {'guamo': .5, 'guayabo': .5}; Z['conifer'] = {'eucalipto': 1}
+    Z['swap'].update(shrub0='guayabo', shrub1='fique', rock1='fique', fern='guineaseca', grass='guineaseca', huckleberry='guineaseca'); Z['swap'].pop('shrub0')
+    Z['roles'].update(openPlant=['fique', 'guineaseca'], talus=['fique', 'guineaseca'], moistShrub=['cafeto', 'fique'], chute=['fique', 'guineaseca'], krummholz=['fique', 'fique'], creekShrub='cafeto', fireweed='botoncillo')
+    Z['grasses'] = {k: [['guineaseca', .7], ['pastocorto', .9], ['fique', 1]] for k in ('east', 'alpine', 'subalpine', 'valley')}; Z['under'] = ['guineaseca', 'pastocorto', 'fique']
+    S['suite'].update(treesNote='eucalyptus along the river and the lanes, small fruit trees, agave on the banks', clouds=.25, vergeCards={'density': .35, 'outM': 9, 'tint': ['#b0a864', '#a39c58', '#bfb272', '#93985a'], 'flowers': .05})
+    S['vista'] = {'rock': {'ribs': .75, 'ledges': .5, 'scree': .55, 'cuts': .5}, 'snow': {'gullies': .6, 'ledges': .4}, 'meadow': {'mottle': .9}, 'forest': {'crowns': .9, 'boost': 1.4}, 'haze': {'strength': .5, 'rangeM': 9000, 'falloffM': 1500, 'blue': .4},
+                  'ridgeInk': {'strength': .3, 'thresh': .22, 'startM': 500}, 'clouds': {'count': 16, 'minM': 6000, 'maxM': 16000, 'spanM': 1300}}
+    S['atmosphere'] = {'fogNearM': 2600, 'fogFarM': 34000, 'airDensity': .00022, 'airFalloff': .0010}
+    S['weather'] = {'presets': ['clear', 'clouds', 'rain'], 'labels': {'clear': 'Dry-season sun', 'clouds': 'Clouds on the peaks', 'rain': 'A wet-season shower'}}
+    S['road'] = {'markings': 'co', 'surface': 'worn', 'zones': [{'fromM': 0, 'toM': 900, 'surface': 'worn', 'tone': 1.25, 'warm': .2, 'patches': .3}, {'fromM': 900, 'toM': 12600, 'surface': 'fresh', 'tone': 1.2, 'warm': .14}, {'fromM': 12600, 'toM': OLLA, 'surface': 'worn', 'tone': 1.3, 'warm': .2, 'patches': .25},
+                 {'fromM': OLLA, 'toM': END, 'surface': 'cobble', 'tone': 1.02, 'warm': .22, 'edges': False}], 'coPassing': [[5400, 8600], [13300, 16200]]}
+    S['verge']['debris'] = [{'fromM': 10200, 'toM': 12100, 'density': .4}, {'fromM': 16500, 'toM': 17300, 'density': .5}]
+    S['mountainRoad'].update(guardwalls=[{'fromM': 900, 'toM': OLLA - 200, 'style': 'wbeam', 'dropM': 4, 'openAtBuildingsM': 14}], culverts={'fromM': 0, 'toM': OLLA - 200, 'minDepthM': 3, 'maxCount': 20}, chevrons={'fromM': 900, 'chevronDeg': 50})
+    S['poles'] = {'side': 'left', 'spacingM': 45, 'lateralM': 6.6, 'toM': OLLA - 100}
+    S['buildingKit'] = kit([{'fromM': 0, 'toM': 900, 'preset': 'andino', 'shops': .6, 'archetypes': {'village': 1, 'cottage': .6, 'block': .3, 'shed': .1, 'farmhouse': 0, 'chalet': 0, 'mazot': 0}}, {'fromM': 900, 'toM': OLLA - 200, 'preset': 'andino'},
+                            {'fromM': OLLA - 200, 'preset': 'andino', 'shops': .55, 'walls': {'rubble': .55, 'rough': .35, 'render': .1}, 'plinth': 1.4, 'balconies': .4, 'stone': '#a8937f', 'archetypes': {'village': 1, 'cottage': .7, 'shed': .1, 'block': 0, 'farmhouse': 0, 'chalet': 0, 'mazot': 0}}], reachM=4000)
+    S['andenes'] = {'fromM': 0, 'toM': END, 'widthM': 1.3, 'frontM': 26, 'reachM': 800, 'streetsM': 40, 'maxGrade': .3, 'zones': [[0, 900], [2400, 2900], [4700, 5250], [8750, 9400], [OLLA, END]], 'forecourts': []}
+    S['paving'] = [{'fromM': 0, 'toM': 300, 'reachM': 14, 'color': '#b3a087', 'pattern': 'slab'}, {'fromM': OLLA, 'toM': FIN - 60, 'reachM': 12, 'color': '#a8937c', 'pattern': 'sett'}, {'fromM': FIN - 60, 'toM': END, 'reachM': 40, 'color': '#b09b84', 'pattern': 'sett'}]
+    S['treeRows'] = [{'fromM': a, 'toM': b, 'everyM': e, 'lateralM': l, 'sides': sd, 'species': ['eucalipto0', 'eucalipto1'], 'gap': .08} for a, b, e, l, sd in ((1250, 1900, 9, 9, 'left'), (3250, 3750, 10, 9, 'right'), (5600, 6500, 9, 10, 'left'), (7900, 8650, 10, 9, 'both'), (9700, 10150, 9, 9, 'left'), (13350, 14250, 9, 10, 'left'), (15150, 16000, 10, 9, 'left'))]
+    for r in S['treeRows']:
+        if r['sides'] == 'both': r.pop('sides')
+    S['raceDay'] = race(FIN, END, [(0, 260, .6, 2, .7, 'Urubamba'), (4760, 5120, .4, 1, .7, 'Tarabamba'), (8800, 9200, .5, 2, .75, 'Yanahuara'), (OLLA - 40, OLLA + 420, .7, 2, .9, 'Punku Punku'), (FIN - 560, FIN - 200, .8, 2, .9, 'Plaza de Armas'), (FIN - 200, END, 1.0, 3, .95, 'Ollantaytambo')],
+                        ['VALLE SAGRADO', 'OLLANTA ♥', 'RÍO ARRIBA', 'SULPAYKI', 'KUSKA'], 61, [PE] * 4 + [['h', '#c8285a', '#e8a21f', '#2f8f6a', '#3a4fa0']])
+    S['boards'] = [info(60, 'Clásica del Valle', 'Ollantaytambo', '19,3 km'), town(90, 'Urubamba', '2 871 m.s.n.m.'), town(2420, 'Moccopata'), town(4700, 'Tarabamba'), info(4950, 'Salineras de Maras', '4 km', side='left'), town(8780, 'Yanahuara'), info(12500, 'Pachar', 'Puente', side='left'), info(16960, 'Inkapintay', 'Pintura rupestre'), town(OLLA - 60, 'Ollantaytambo', '2 846 m.s.n.m.'), info(FIN - 420, 'Plaza de Armas', 'Parque Arqueológico')]
+    P = S['place']
+    P += [ruin('an_fortaleza', 'fortaleza', clearM=170), ruin('an_colcas', 'colcas', clearM=70)]
+    P += [put('an_portada', OLLA + 60, 'right', 6.6, facing='along', clearM=6), put('an_iglesia', 250, 'left', 22, clearM=20, unlessBuilt=10), put('an_iglesia', 5060, 'right', 34, clearM=20, unlessBuilt=10), put('an_iglesia', 9060, 'right', 40, clearM=20, unlessBuilt=10), put('an_iglesia', 2620, 'left', 36, clearM=20, unlessBuilt=10)]
+    for a, b, sd in ((OLLA + 110, OLLA + 420, 'right'), (OLLA + 110, OLLA + 360, 'left'), (17020, 17180, 'right'), (12350, 12500, 'right')): P += [put('an_muroinca', m, sd, 5.5 if a > OLLA else 6, facing='along', rot=90 if sd == 'right' else -90, unlessBuilt=2.5) for m in range(a, b, 6)]
+    for a, m, sd, l, c, r in (('an_maiz', 950, 'right', 9, 6, 3), ('an_quinua', 1300, 'right', 9, 5, 3), ('an_barbecho', 1960, 'left', 9, 5, 3), ('an_maiz', 2150, 'right', 10, 5, 3), ('an_quinua', 2900, 'left', 9, 6, 3), ('an_maiz', 3300, 'left', 9, 6, 3), ('an_barbecho', 3780, 'right', 9, 5, 2), ('an_maiz', 4150, 'left', 9, 8, 4), ('an_quinua', 4400, 'right', 9, 5, 2),
+                              ('an_maiz', 5300, 'left', 9, 7, 4), ('an_quinua', 5560, 'right', 9, 6, 3), ('an_barbecho', 6000, 'right', 9, 5, 3), ('an_maiz', 6250, 'right', 9, 8, 3), ('an_quinua', 6650, 'left', 9, 7, 3), ('an_maiz', 7100, 'left', 9, 8, 4), ('an_barbecho', 7150, 'right', 9, 5, 2), ('an_quinua', 7560, 'left', 9, 7, 3), ('an_maiz', 7950, 'right', 13, 8, 3),
+                              ('an_maiz', 9420, 'right', 9, 7, 3), ('an_quinua', 9600, 'left', 13, 5, 2), ('an_maiz', 12720, 'left', 9, 7, 3), ('an_barbecho', 13000, 'right', 9, 5, 2), ('an_quinua', 13700, 'right', 9, 7, 3), ('an_maiz', 14300, 'left', 9, 8, 3), ('an_quinua', 14700, 'right', 9, 6, 3), ('an_barbecho', 15050, 'right', 9, 5, 2), ('an_maiz', 15500, 'right', 9, 7, 3),
+                              ('an_maiz', 16050, 'left', 9, 8, 3), ('an_quinua', 16400, 'right', 9, 5, 2), ('an_maiz', 17300, 'right', 9, 6, 2), ('an_quinua', 17450, 'left', 9, 7, 3), ('an_maiz', 17850, 'left', 9, 8, 3)): P += field('vallesagrado', a, m, sd, l, c, r)
+    P += [put('an_tren', 13260, 'left', 62, facing='along', rot=90, clearM=34, unlessBuilt=20)]
+    P += [put('an_llamas', m, sd, l, clearM=5, unlessBuilt=4) for m, sd, l in ((1880, 'right', 14), (6520, 'right', 12), (10250, 'right', 11), (16280, 'right', 12), (FIN - 70, 'left', 15))] + [put('an_alpacas', m, sd, l, clearM=5, unlessBuilt=4) for m, sd, l in ((3880, 'left', 14), (8680, 'left', 13), (14080, 'right', 13), (17230, 'left', 14))]
+    P += [put('an_puesto', m, sd, 7.6, clearM=4, unlessBuilt=2) for m, sd in ((330, 'left'), (340, 'left'), (5180, 'left'), (9240, 'left'), (12480, 'left'), (17215, 'right'), (FIN - 34, 'right'), (FIN - 26, 'right'), (FIN - 18, 'right'), (FIN - 10, 'right'), (FIN - 120, 'left'))]
+    P += [put('an_adobes', m, sd, 9, clearM=4, unlessBuilt=3) for m, sd in ((2520, 'right'), (4880, 'left'), (9120, 'left'), (13900, 'left'))] + [put('an_chicha', m, sd, 5.8, clearM=1.5, unlessBuilt=.5) for m, sd in ((820, 'left'), (2700, 'right'), (5200, 'right'), (9330, 'right'), (OLLA + 480, 'right'))] + [put('an_apacheta', m, 'right', 7, clearM=2.5, unlessBuilt=2) for m in (10600, 11700, 16700)]
+    P += parked(R, ('an_mototaxi', 'an_mototaxi', 'an_minibus', 'as_auto'), [(m, R.choice(('left', 'right'))) for m in (140, 152, 164, 420, 540, 700, 2560, 2760, 4820, 5000, 8860, 8980, 9180, 12560, OLLA - 30, OLLA + 500, OLLA + 560, OLLA + 640, FIN - 330, FIN - 318, FIN - 250)])
+    S['life'].update(eagles=3, cows=[{'atM': 6900, 'radiusM': 200, 'count': 6, 'lateralM': 110}, {'atM': 14500, 'radiusM': 200, 'count': 6, 'lateralM': 110}])
+    S['finishView'] = {**FINISH_VIEW, 'coastM': 24, 'brakeMps2': 4.2, 'bearingDeg': 335, 'side': 'right', 'pushM': 6, 'liftM': 8, 'pitchDeg': 9, 'arcM': 8, 'arcUpM': 4}   # (up at the terraces)
+    S['roadStub'] = {'lengthM': 3, 'markings': 'it'}
+    S['preview'] = {'positionM': 6100, 'camera': 'chase'}
+    return S
+
+
+# ====================================================================================== Machu Picchu
+def machupicchu():
+    END = 8550; FIN = END - 40; BR = 1772
+    R = random.Random(62)
+    S = base('machupicchu', 'Machu Picchu', 'Aguas Calientes, Cusco, Peru',
+             'Out of Aguas Calientes beside the Urubamba, over the steel bridge at Puente Ruinas and up the fourteen hairpins of the Hiram Bingham road to the gate of the Inca citadel. First light, with the cloud lifting out of the gorge.', 6202,
+             ['models/andes/machu.json', 'models/ascenso/kit.json'])
+    S['roadAlign'] = {'turns': {'minRadiusM': 11, 'maxShiftM': 5, 'marginM': 25}}
+    S['terrainBuild'].update(spotHeights=road_spots('machupicchu', ((0, 2300),)), spotReachM=110)   # (the gorge's floor brought to its road)
+    S['osm'].update(corridorM=1200); S['places'].update(buildingsM=260, trimM=5.2)
+    S['sound'] = {'note': 'the Urubamba loud in the gorge, then birds in the cloud forest; a bus changing down', 'base': {'woods': .5, 'open': .25}}
+    S['timeOfDay'] = 'morning'; S['lighting'] = {'baked': 'morning', 'sun': {'elev': 27, 'az': 72}, 'windowM': 6000}
+    S['effects'] = {'canopyShade': {}, 'grade': {'saturation': 1.12, 'contrast': .07, 'warm': .24, 'lift': .02, 'sun': 1.1, 'sky': .98}}
+    S['palette'].update(grass='#6f8a42', meadow='#7c9248', rock='#8f8c84', cliff='#7d7c70', cutRock='#8a7a66', scree='#a39a8a', forest='#2c5230', canopy='#25472c', shrub='#3f6f36', water='#7f8f80', shallowWater='#a5ad9c', village='#a08a70')
+    V = S['vegetation']
+    V.update(canopyM=15, windows={'everyM': 520, 'lengthM': 200, 'reachM': 330, 'downhill': True, 'downhillM': 240, 'keep': .1, 'atLengthM': 240, 'at': [3900, 5100, 6300, 7400]}); Z = V['zones']; Z['dryBelowM'] = 0
+    Z['bands'] = [{'maxM': 2150, 'mix': {'guamo': .24, 'yarumo': .22, 'encenillo': .2, 'roble': .12, 'sarro': .12, 'platano': .04, 'guadua': .06}, 'wet': {'guadua': .3, 'sarro': .3, 'yarumo': .4}}, {'mix': {'encenillo': .4, 'roble': .22, 'yarumo': .14, 'sarro': .24}, 'wet': {'sarro': .5, 'encenillo': .5}}]
+    Z['town'] = {'platano': .2, 'guamo': .3, 'sarro': .2, 'gualanday': .15, 'yarumo': .15}
+    S['vista'].update(rock={'ribs': .7, 'ledges': .5, 'scree': .1, 'cuts': .4}, haze={'strength': .7, 'rangeM': 4200, 'falloffM': 900, 'blue': .3}, clouds={'count': 34, 'minM': 2600, 'maxM': 13000, 'spanM': 1300})
+    S['atmosphere'] = {'fogNearM': 1500, 'fogFarM': 22000, 'airDensity': .00036, 'airFalloff': .0012}
+    S['weather'] = {'presets': ['clear', 'clouds', 'rain'], 'labels': {'clear': 'Dawn cloud, lifting', 'clouds': 'In and out of cloud', 'rain': 'Cloud-forest rain'}, 'bankBaseM': 1940, 'bankTop': 230, 'bank': .85, 'bankIn': ['clear', 'clouds'], 'bankFadeM': 260, 'fogInM': 620, 'fogMinM': 620, 'bankSky': True, 'bankBurnM': 420}
+    S['road'] = {'markings': 'co', 'surface': 'worn', 'zones': [{'fromM': 0, 'toM': 420, 'surface': 'worn', 'tone': 1.25, 'warm': .12, 'patches': .4, 'centre': 0}, {'fromM': 420, 'toM': END, 'surface': 'sterrato', 'tone': .8, 'warm': .3, 'pavedM': 5.6}]}
+    S['mountainRoad'].update(chevrons={'fromM': BR + 100, 'chevronDeg': 55}, culverts={'fromM': 0, 'toM': END - 150, 'minDepthM': 3, 'maxCount': 26},
+                             guardwalls=[{'fromM': BR + 80, 'toM': FIN - 120, 'dropM': 4, 'openAtBuildingsM': 12, 'stones': ['#a8a397', '#979286', '#b8b3a6']}],
+                             waterfalls=[{'name': 'Cascada', 'fromM': 1180, 'toM': 1192, 'spacingM': 4, 'heightM': 34, 'widthM': 2}, {'name': 'Quebrada', 'fromM': 4480, 'toM': 4488, 'spacingM': 4, 'heightM': 20, 'widthM': 1.8}])
+    S['verge']['debris'] = [{'fromM': BR + 200, 'toM': FIN - 200, 'density': .25}]
+    S['verge']['markers']['climbs'] = [{'name': 'Machu Picchu', 'fromM': BR + 30, 'toM': END}]
+    S['poles'] = {'side': 'left', 'spacingM': 45, 'lateralM': 6.4, 'toM': 900}
+    S['bridges'] = [{'fromM': BR - 34, 'toM': BR + 14, 'name': 'Puente Ruinas', 'creek': {'name': 'Río Urubamba', 'widthM': 30}}]
+    S['buildingKit'] = kit([{'fromM': 0, 'toM': 1200, 'preset': 'aguascalientes'}, {'fromM': 1200, 'preset': 'andino', 'shops': .1}])
+    S['andenes'] = {'fromM': 0, 'toM': 420, 'widthM': 1.4, 'frontM': 26, 'reachM': 700, 'streetsM': 40, 'maxGrade': .3, 'zones': [[0, 420]], 'forecourts': []}
+    S['paving'] = [{'fromM': 0, 'toM': 380, 'reachM': 14, 'color': '#a8a093', 'pattern': 'slab'}, {'fromM': FIN - 60, 'toM': END, 'reachM': 17, 'color': '#b5ad9c', 'pattern': 'slab'}]
+    S['raceDay'] = race(FIN, END, [(0, 340, .9, 2, .85, 'Aguas Calientes'), (BR - 130, BR - 50, .5, 2, .8, 'Puente Ruinas'), (FIN - 260, END, .9, 2, .95, 'Puerta de Machu Picchu')], ['MACHU PICCHU ♥', 'CATORCE CURVAS', 'INTI', 'SULPAYKI', 'HASTA LA PUERTA'], 62, [PE] * 4 + [['h', '#c8285a', '#e8a21f', '#2f8f6a', '#3a4fa0']], kom=[(FIN - 60, 'Machu Picchu')])
+    S['boards'] = [info(50, 'Subida Hiram Bingham', 'Machu Picchu', '8,5 km'), town(70, 'Machupicchu Pueblo', '2 040 m.s.n.m.'), info(BR - 130, 'Puente Ruinas', 'Santuario Histórico'), info(BR + 60, 'Machu Picchu', '14 curvas · 6,7 km'), bend(2560, 'curveL'), {'atM': BR + 90, 'kind': 'limit', 'number': 30, 'side': 'right'}, col(FIN - 70, 'Machu Picchu', 2430)]
+    P = S['place']
+    P += [ruin(a, 'ciudadela', clearM=c) for a, c in (('an_ciudadela', 150), ('an_ciudadelab', 120), ('an_ciudadelac', 170))]
+    P += [put('an_puente', BR - 10, 'right', 0, facing='along', overRoad=True)]
+    P += [put('an_ingreso', END - 4, 'left', 13, clearM=12)]
+    P += [put('an_bus', m, sd, 6.6, facing='along', rot=0 if sd == 'right' else 180, clearM=5, unlessBuilt=2) for m, sd in ((120, 'right'), (131, 'right'), (142, 'right'), (FIN - 100, 'left'), (FIN - 89, 'left'), (FIN - 130, 'left'), (3330, 'left'), (5600, 'left'))]
+    P += [put('an_puesto', m, sd, 7.2, clearM=3, unlessBuilt=2) for m, sd in ((210, 'left'), (218, 'left'), (290, 'right'), (FIN - 160, 'right'))] + [put('an_llamas', m, sd, l, clearM=4, unlessBuilt=3) for m, sd, l in ((FIN - 190, 'left', 9), (7900, 'left', 9))]
+    for a, b, sd in ((BR + 120, BR + 260, 'right'), (FIN - 260, FIN - 175, 'right')): P += [put('an_muroinca', m, sd, 5.8, facing='along', rot=90 if sd == 'right' else -90, unlessBuilt=2.5) for m in range(a, b, 6)]
+    S['life'].update(smallBirds={'fromM': BR, 'toM': END, 'flocks': 3, 'perFlock': 5, 'hummers': 4, 'scale': 1.6}, eagles=2)
+    S['finishView'] = {**FINISH_VIEW, 'coastM': 28, 'brakeMps2': 4, 'bearingDeg': 334, 'side': 'left', 'pushM': 110, 'liftM': 62, 'pitchDeg': -14, 'arcM': 10, 'arcUpM': 8}   # (up over the gate: the citadel under Huayna Picchu)
+    S['roadStub'] = {'lengthM': 2, 'markings': 'it'}
+    S['preview'] = {'positionM': 6300, 'camera': 'chase'}
+    return S
+
+
+# ====================================================================================== Death Road
+def deathroad():
+    END = 27310; FIN = END - 60
+    R = random.Random(63)
+    S = base('deathroad', 'Death Road', 'Yolosa, La Paz, Bolivia',
+             'The old Yungas road climbed from the bottom: twenty-seven kilometres of one-lane dirt ledge cut into the cliffs between Yolosa and Chuspipata, under waterfalls, out of hot banana country and up into the cloud. Eighteen hundred metres of climbing, hardly a house, and keep to the left.', 6303,
+             ['models/andes/yungas.json', 'models/ascenso/kit.json'])
+    S['roadAlign'] = {'turns': {'minRadiusM': 11, 'maxShiftM': 5, 'marginM': 25}}
+    S['osm'].update(corridorM=900)
+    S['sound'] = {'note': 'insects and parrots in the heat, water falling somewhere all the way up, then only dripping and wind', 'base': {'woods': .55, 'open': .25}}
+    S['timeOfDay'] = 'midday'; S['lighting'] = {'baked': 'midday', 'sun': {'elev': 50, 'az': 60}, 'windowM': 6000}
+    S['effects'] = {'canopyShade': {}, 'grade': {'saturation': 1.14, 'contrast': .08, 'warm': .28, 'lift': .01, 'sun': 1.1, 'sky': .98}}
+    S['palette'].update(grass='#64803a', meadow='#748a40', rock='#7f7466', cliff='#6f6a54', cutRock='#86694c', scree='#9a8468', forest='#264e2c', canopy='#1f4428', shrub='#3a6a32', water='#8a9a88', shallowWater='#a8ae9c', village='#9a8468')
+    V = S['vegetation']
+    V.update(canopyM=18, edge={'mownM': 3.6, 'shrubM': 6}, vergeDensity=1.0, coverBoost=1.8, windows={'everyM': 480, 'lengthM': 260, 'reachM': 360, 'downhill': True, 'downhillM': 260, 'keep': .08, 'atLengthM': 260, 'at': [6200, 9050, 11950, 12530, 14000, 17260, 19120, 21060, 22450, 24750]}); Z = V['zones']; Z['dryBelowM'] = 0
+    Z['bands'] = [{'maxM': 1500, 'mix': {'platano': .2, 'guamo': .24, 'yarumo': .22, 'palma': .1, 'guadua': .16, 'saman': .08}, 'wet': {'guadua': .4, 'platano': .35, 'yarumo': .25}}, {'maxM': 2100, 'mix': {'yarumo': .26, 'guamo': .24, 'sarro': .18, 'encenillo': .16, 'guadua': .1, 'platano': .06}, 'wet': {'sarro': .5, 'guadua': .2, 'yarumo': .3}},
+                  {'mix': {'encenillo': .42, 'sarro': .26, 'roble': .2, 'yarumo': .12}, 'wet': {'sarro': .55, 'encenillo': .45}}]
+    S['vista'].update(rock={'ribs': .7, 'ledges': .55, 'scree': .1, 'cuts': .5}, haze={'strength': .66, 'rangeM': 4600, 'falloffM': 900, 'blue': .3}, clouds={'count': 34, 'minM': 2600, 'maxM': 14000, 'spanM': 1500})
+    S['atmosphere'] = {'fogNearM': 1600, 'fogFarM': 24000, 'airDensity': .00034, 'airFalloff': .0012}
+    S['weather'] = {'presets': ['clear', 'clouds', 'rain'], 'labels': {'clear': 'Hot below, cloud above', 'clouds': 'Low cloud', 'rain': 'Yungas rain'}, 'mist': {'fromM': 12500, 'rampM': 11500, 'amount': .92, 'closeM': 520, 'grey': .75}}
+    S['road'] = {'markings': 'co', 'surface': 'sterrato', 'zones': [{'fromM': 0, 'toM': 260, 'surface': 'worn', 'tone': 1.2, 'warm': .25, 'patches': .6, 'centre': 0, 'edges': False}, {'fromM': 260, 'toM': 9000, 'surface': 'sterrato', 'tone': .74, 'warm': .5, 'pavedM': 4.6}, {'fromM': 9000, 'toM': 19000, 'surface': 'sterrato', 'tone': .66, 'warm': .42, 'pavedM': 4.0}, {'fromM': 19000, 'toM': END, 'surface': 'sterrato', 'tone': .56, 'warm': .32, 'pavedM': 4.2}]}
+    S['verge']['debris'] = [{'fromM': 3000, 'toM': END - 200, 'density': .55}]; S['verge']['markers']['climbs'] = [{'name': 'Camino de la Muerte', 'fromM': 0, 'toM': END}]
+    falls = ((4196, 26, 1), (6760, 30, 0), (9530, 40, 0), (11380, 34, 1), (13160, 46, 0), (15420, 38, 1), (16660, 44, 0), (18676, 54, 1), (19012, 46, 1), (20030, 42, 0), (21820, 40, 1), (22790, 50, 0), (24210, 40, 0), (25540, 34, 1))
+    S['mountainRoad'].update(chevrons=None, culverts={'fromM': 0, 'toM': END - 100, 'minDepthM': 3, 'maxCount': 60}, guardwalls=[], waterfalls=[{'name': 'Cascada', 'fromM': m - 5, 'toM': m + 6, 'spacingM': 3.6, 'heightM': h, 'widthM': 2.2, **({'overRoad': True} if o else {})} for m, h, o in falls])
+    S['mountainRoad'].pop('chevrons')
+    S['bridges'] = [{'fromM': 9520, 'toM': 9552, 'name': 'Puente', 'creek': {'name': 'Quebrada', 'widthM': 5}}, {'fromM': 22410, 'toM': 22440, 'name': 'Puente', 'creek': {'name': 'Quebrada', 'widthM': 5}}, {'fromM': 22770, 'toM': 22830, 'name': 'Puente Río Carmen', 'creek': {'name': 'Río Carmen', 'widthM': 8}}]
+    S['buildingKit'] = kit([{'fromM': 0, 'preset': 'valle-vereda', 'shops': .12}]); S['andenes'] = {'fromM': 0, 'toM': 10, 'widthM': 1, 'frontM': 20, 'reachM': 200, 'streetsM': 30, 'zones': [], 'forecourts': []}
+    S['raceDay'] = race(FIN, END, [(10, 90, .3, 1, .6, 'Yolosa'), (FIN - 70, END, .35, 1, .85, 'Chuspipata')], [], 63, [BO, BO, WIPHALA], kom=[(FIN - 100, 'Chuspipata')], heli=False)
+    S['raceDay'].update(barriers=[], paint=[], kmToGo=[20, 15, 10, 5, 3, 1])
+    S['boards'] = [info(40, 'Subida de los Yungas', 'Chuspipata 27,3 km', '1 800 m de desnivel'), town(60, 'Yolosa', '1 205 m.s.n.m.'), town(560, 'Santo Domingo'), town(2700, 'Cedro Mayo'), town(6340, 'Chicalulo'), info(9060, 'Mirador', 'Desvío 1 km', side='left'), info(14010, 'Sacramento', '1 960 m.s.n.m.', side='left'), info(17250, 'San Juan', '2 240 m.s.n.m.', side='left'), info(26110, 'Mirador Balconcillo', '2 910 m.s.n.m.', side='left'), col(FIN - 90, 'Chuspipata', 2997)]
+    S['boards'] += [bend(m, k) for m, k in ((3300, 'curveL'), (7750, 'curveR'), (12300, 'curveL'), (18400, 'curveR'), (21300, 'curveL'))]
+    side = I.uphill('deathroad', .5); opp = {'right': 'left', 'left': 'right'}; P = S['place']
+    out = lambda m: opp[side(m) or 'right']; up = lambda m: side(m) or 'right'
+    P += [put('an_mirador', m, out(m), 4.4, rot=180, clearM=6, unlessBuilt=4) for m in (6215, 9050, 11950, 14020, 17265, 21060, 22470, 26130)]
+    P += [put('an_izquierda', m, up(m), 4.9, facing='along', rot=180, clearM=2) for m in (330, 5200, 10400, 15600, 20800, 25000)]
+    P += [put('an_choza', m, up(m), 8.2, clearM=5, unlessBuilt=3) for m in (420, 640, 2850, 6320, 6410, 8840, 13990, 27130, 27190)] + [put('an_tranca', 290, 'left', 5.4, clearM=4), put('an_tranca', FIN - 180, 'right', 5.4, clearM=4)]
+    P += [put('an_camion', m, up(m), 6.4, facing='along', rot=r, clearM=4, unlessBuilt=3) for m, r in ((510, 0), (6360, 180), (14060, 0), (FIN - 120, 180))] + [put('an_minibus', m, up(m), 6.2, facing='along', rot=r, clearM=3, unlessBuilt=3) for m, r in ((150, 0), (162, 0), (9100, 180), (17310, 0), (FIN - 30, 0), (FIN - 22, 0), (FIN + 20, 0))]
+    P += [put('an_apacheta', m, out(m), 4.6, clearM=1.5) for m in (3900, 8300, 10900, 12900, 16200, 18100, 19900, 21600, 23500, 25200, 26500)] + [put('an_piedras', m, up(m), 5.6, facing='along', clearM=2) for m in (4700, 7300, 9900, 11500, 13500, 15050, 16850, 18900, 20500, 22100, 23900, 25700)]
+    P += [put('as_frutas', m, up(m), 6.2, clearM=3, unlessBuilt=2) for m in (560, 2800)]
+    S['life'].update(smallBirds={'fromM': 300, 'toM': 18000, 'flocks': 4, 'perFlock': 6, 'hummers': 5, 'scale': 1.7}, eagles=2)
+    S['finishView'] = {**FINISH_VIEW, 'side': 'left', 'liftM': 14, 'pitchDeg': -6, 'arcUpM': 8}
+    S['roadStub'] = {'lengthM': 6, 'markings': 'it'}
+    S['preview'] = {'positionM': 12500, 'camera': 'chase'}
+    return S
+
+
+# ====================================================================================== Salar de Uyuni
+def uyuni():
+    TURN = 11840; END = 2 * TURN; FIN = END - 40; SALT = 4800; DRY, WET = TURN - 250, TURN + 3200
+    R = random.Random(64)
+    S = base('uyuni', 'Salar de Uyuni', 'Colchani, Potosí, Bolivia',
+             'Out from the salt-makers’ village of Colchani onto the largest salt flat on Earth, dead flat at 3,657 m, round the salt monument and back. White hexagons to the horizon on the way out; on the way home the light goes gold and a skin of water turns the whole plain into a mirror.', 6404,
+             ['models/andes/uyuni.json', 'models/ascenso/kit.json'])
+    S['roadAlign'] = {'turns': {'minRadiusM': 10, 'maxShiftM': 4, 'marginM': 25}}
+    S['osm'].update(corridorM=900); S['places'].update(buildingsM=420)
+    S['terrainBuild'].update(padM=9000, lakes=False, osmWater=False, inland=True, flatten={'fromM': 3661, 'toM': 3668, 'level': 3656.6})
+    S['sound'] = {'note': 'wind over the flat, tyres crackling on salt; towards the end, water', 'base': {'woods': 0, 'open': .45}}
+    S['timeOfDay'] = 'midday'; S['lighting'] = {'tune': {'elev': 44, 'az': 20, 'top': '#2f74cf', 'horizon': '#c9dcec', 'sun': '#fffaf0', 'sunI': 1.2, 'hemiI': .95}}
+    S['rideLight'] = [{'fromM': TURN - 1500, 'toM': TURN + 2600, 'to': {'elev': 15, 'az': 285, 'top': '#5f7fc0', 'horizon': '#f2c795', 'sun': '#ffd09a', 'sunI': 1.15, 'hemiSky': '#f0dcd0', 'hemiGround': '#b5a08e', 'hemiI': .95}},
+                      {'fromM': TURN + 2600, 'toM': END - 1800, 'to': {'elev': 5, 'az': 272, 'top': '#54609f', 'horizon': '#f49a6a', 'sun': '#ff9a5c', 'sunI': .95, 'hemiSky': '#e6bfc0', 'hemiGround': '#9a8290', 'hemiI': .92}}]
+    S['effects'] = {'saltFlat': {'levelM': 3657.14, 'trackFromM': SALT - 300, 'wet': [DRY, WET], 'reachM': 40000, 'color': '#d3d1cc'}, 'grade': {'saturation': 1.06, 'contrast': .06, 'warm': .12, 'lift': .01, 'sun': 1.06, 'sky': 1.0}}
+    S['palette'].update(grass='#b09a68', meadow='#b39c6c', rock='#a5846a', cliff='#9c7a60', cutRock='#a5846a', scree='#b89a7c', sand='#c9b292', forest='#8f8a58', canopy='#7f7c50', shrub='#8f8650', hay='#c4ab74', farmland='#b59c70', village='#b09474', villageAmount=.6, water='#b9c4c4', shallowWater='#d0d2ca', turfNeutral=.9, farTint='#b0b4c4', farTintAmount=.3, snow='#f4f6f8')
+    S['snowLineM'] = 5250; S['treelineM'] = 3000
+    V = S['vegetation']
+    V.update(canopyM=6, forestDensity=.0, bareBelowM=3658.2, cover=['guineaseca', 'guineaseca', 'fique'], coverBoost=.7, coverScale=[.35, .65], vergeDensity=.35, edge={'mownM': 5, 'shrubM': 8}); Z = V['zones']; Z['dryBelowM'] = 6000
+    Z['bands'] = [{'mix': {'guayabo': 1}}]; Z['town'] = {'guayabo': 1}; Z['broadleaf'] = {'guayabo': 1}; Z['conifer'] = {'guayabo': 1}; Z['under'] = ['guineaseca']; Z['grasses'] = {k: [['guineaseca', 1]] for k in ('east', 'alpine', 'subalpine', 'valley')}
+    Z['swap'] = {k: 'guineaseca' for k in Z['swap']}; Z['roles'].update(openPlant=['guineaseca', 'guineaseca'], talus=['guineaseca', 'guineaseca'], moistShrub=['guineaseca', 'guineaseca'], chute=['guineaseca', 'guineaseca'], krummholz=['guineaseca', 'guineaseca'], creekShrub='guineaseca', fireweed='guineaseca', dryShrub='guineaseca', dryPlant='guineaseca', stone='guineaseca')
+    S['suite'].update(treesNote='ichu grass; no trees', clouds=.35, vergeCards={'density': .12, 'outM': 9, 'tint': ['#c4ae74', '#b59f68', '#cfba80'], 'flowers': 0})
+    S['vista'] = {'rock': {'ribs': .5, 'ledges': .2, 'scree': .6, 'cuts': .2}, 'snow': {'gullies': .5, 'ledges': .3}, 'meadow': {'mottle': .6}, 'forest': {'crowns': 0, 'boost': 1}, 'haze': {'strength': .5, 'rangeM': 16000, 'falloffM': 2500, 'blue': .4}, 'ridgeInk': {'strength': .2, 'thresh': .22, 'startM': 900}, 'clouds': {'count': 18, 'minM': 7000, 'maxM': 18000, 'spanM': 900}}
+    S['atmosphere'] = {'fogNearM': 4000, 'fogFarM': 42000, 'airDensity': .0001, 'airFalloff': .0012}
+    S['weather'] = {'presets': ['clear', 'clouds'], 'labels': {'clear': 'Dry out, mirror back', 'clouds': 'High cloud'}}
+    S['farLand'].update(nearM=8500, holeM=8000, visibilityM=420000)
+    S['road'] = {'markings': 'co', 'surface': 'sterrato', 'zones': [{'fromM': 0, 'toM': SALT, 'surface': 'sterrato', 'tone': .66, 'warm': .5, 'pavedM': 5.6}, {'fromM': SALT, 'toM': END - SALT, 'surface': 'sterrato', 'tone': .95, 'warm': 0}, {'fromM': END - SALT, 'toM': END, 'surface': 'sterrato', 'tone': .66, 'warm': .5, 'pavedM': 5.6}]}
+    S['poles'] = {'side': 'left', 'spacingM': 50, 'lateralM': 8, 'toM': 4200}; S['cables']['power'] = False
+    S['mountainRoad'].update(culverts={'fromM': 0, 'toM': 10, 'minDepthM': 9, 'maxCount': 0}); S['coastRocks'] = False
+    S['buildingKit'] = kit([{'preset': 'altiplano'}]); S['andenes'] = {'fromM': 0, 'toM': 10, 'widthM': 1, 'frontM': 20, 'reachM': 200, 'streetsM': 30, 'zones': [], 'forecourts': []}
+    S['raceDay'] = race(FIN, END, [(20, 110, .3, 1, .6, 'Colchani'), (FIN - 90, END, .45, 1, .85, 'Colchani')], [], 64, [BO, BO, WIPHALA], heli=False)
+    S['raceDay'].update(barriers=[], paint=[], kmToGo=[10, 5, 3, 2])
+    S['boards'] = [info(50, 'Vuelta al Salar', 'Colchani – Monumento – Colchani', '23,7 km'), town(120, 'Colchani', '3 665 m.s.n.m.'), info(SALT - 500, 'Salar de Uyuni', '3 656 m.s.n.m.')]
+    P = S['place']
+    P += [put('an_monumento', TURN - 2, 'right', 17, clearM=8), pinned('an_banderas', -20.33075, -67.04628, 0, yAbs=3657.1, clearM=9), pinned('an_hotelsal', -20.33062, -67.04705, 80, yAbs=3657.15, clearM=16), put('an_mesasal', TURN - 46, 'left', 12), put('an_mesasal', TURN - 58, 'left', 15)]
+    P += [put('an_camioneta', m, sd, l, facing='along', rot=r) for m, sd, l, r in ((TURN - 80, 'right', 14, 20), (TURN - 92, 'right', 16, 5), (TURN - 70, 'right', 24, 70), (7350, 'left', 46, 160), (9300, 'right', 70, 30), (3900, 'right', 11, 0), (330, 'right', 9, 0), (410, 'left', 9, 180))]
+    for m, sd, l in ((5150, 'right', 30), (5180, 'right', 52), (5300, 'left', 34), (5330, 'left', 56), (5360, 'left', 34), (5480, 'right', 32), (5500, 'right', 54), (5620, 'left', 40), (5900, 'right', 60)): P.append(put('an_montones', m, sd, l, facing='along', rot=8))
+    P += [put('an_camionsal', 5235, 'right', 15, facing='along', rot=12), put('an_camionsal', 640, 'right', 10, facing='along', clearM=5, unlessBuilt=4), put('an_bloques', 240, 'left', 10, clearM=4, unlessBuilt=3), put('an_bloques', 300, 'right', 11, clearM=4, unlessBuilt=3), put('an_bloques', 560, 'left', 10, clearM=4, unlessBuilt=3), put('an_bloques', 5030, 'left', 14)]
+    P += [put('an_flamencos', m, sd, l) for m, sd, l in ((6400, 'left', 34), (6460, 'left', 60), (8100, 'right', 40), (9900, 'left', 45), (10300, 'right', 70))] + [put('an_llamas', m, sd, l, unlessBuilt=4) for m, sd, l in ((1250, 'right', 16), (2350, 'left', 22), (3100, 'right', 30), (3150, 'right', 44), (4100, 'left', 20))]
+    P += [put('an_vagon', 20, 'left', 64, facing='along', rot=80, clearM=10, unlessBuilt=8), put('an_puesto', 150, 'right', 8, clearM=3, unlessBuilt=2), put('an_puesto', 160, 'right', 8, clearM=3, unlessBuilt=2), put('an_puesto', 352, 'left', 8, clearM=3, unlessBuilt=2), put('an_iglesia', 30, 'right', 26, clearM=16, unlessBuilt=8), put('an_adobes', 480, 'right', 10, unlessBuilt=3)]
+    S['life'].update(ravens=0, eagles=1, cows=[], birds={'low': 'gallinazo', 'high': 'gallinazo'})
+    S['finishView'] = {**FINISH_VIEW, 'coastM': 24, 'brakeMps2': 4, 'bearingDeg': 262, 'side': 'left', 'pushM': -8, 'liftM': 24, 'pitchDeg': -4, 'arcUpM': 8}   # (back over the roofs: the last light on the salt)
+    S['roadStub'] = {'lengthM': 3, 'markings': 'it'}
+    S['preview'] = {'positionM': 15600, 'camera': 'chase'}
+    return S
+
+
+SCENES = {'vallesagrado': vallesagrado, 'machupicchu': machupicchu, 'deathroad': deathroad, 'uyuni': uyuni}
+
+
+def main(): I.SCENES = SCENES; I.main()
+
+
+if __name__ == '__main__': main()

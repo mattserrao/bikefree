@@ -734,6 +734,42 @@ Object.assign(STYLE_PRESETS, {
     floorHJitter: .08, storeyStep: .3, age: [.4, 1], upkeep: [.5, .95], stone: '#cfc4ab', awningColors: ['#8f2f2a', '#2c4a3a', '#2d3f6a', '#c9a24a'],
     dressing: { steps: .5, shrubs: .1, bins: .1, bench: .1, pots: .7, garden: .05, fence: 0, laundry: 0, dish: 0, hay: 0, bikes: .3, trough: 0 },
   },
+  // [peru-bolivia, 15 Dec] the Sacred Valley: adobe left bare or whitewashed over a stone foot, tile roofs, blue and green
+  // doors and balconies; a storey or two
+  andino: {
+    archetypes: { cottage: 1, village: .7, farmhouse: .25, shed: .5, block: .06, chalet: 0, mazot: 0 }, maxFloors: 3,
+    schemes: [
+      { wall: '#b98d66', trim: '#2f6fa8', frame: '#8a6a48', accent: '#e9dfca' }, { wall: '#a97c56', trim: '#5c422b', frame: '#8a6a48', accent: '#d8c3a0' }, { wall: '#efe6d2', trim: '#2f6fa8', frame: '#8a6a48', accent: '#b98d66' },
+      { wall: '#f2ebda', trim: '#2f7a5a', frame: '#8a6a48', accent: '#c9a06c' }, { wall: '#c49a72', trim: '#3f6a52', frame: '#8a6a48', accent: '#efe6d2' }, { wall: '#d9b98a', trim: '#7a3a2a', frame: '#8a6a48', accent: '#efe6d2' },
+    ],
+    walls: { rough: .62, render: .3, rubble: .08 }, plinth: .7, upper: {}, gable: {}, barn: { rough: .8, rubble: .2 }, roofs: { canal: .84, corrugated: .16 }, forms: { gable: .85, shed: .15 },
+    roofColors: { canal: ['#a5603f', '#96553a', '#b06e4a', '#8a5036'], corrugated: ['#8a8d8f', '#7a6250', '#8e5a44'] }, pitch: 26, pitchJitter: 4, eaveM: .55, rakeM: .3,
+    windows: 'farm', shutters: .3, surrounds: .1, lintels: .5, quoins: 0, flowerBoxes: .15, balconies: .25, blockBalconies: .5, balconyStyle: 'wood', galleries: .06, dormers: 0, chimneys: .05, solar: .02, leanTo: .3, garage: .05, porch: .1, frontPorch: .05,
+    stair: .12, woodpile: .25, sundial: 0, shops: .25, ivy: .05, signLocale: 'es', floorHJitter: .08, storeyStep: .25, age: [.4, 1], upkeep: [.3, .85], stone: '#a0917f', awningColors: ['#2f6fa8', '#a7372f', '#c9a24a', '#3f6b3a'],
+    dressing: { steps: .7, shrubs: .25, bins: .15, bench: .35, pots: .7, garden: .25, fence: .3, laundry: .3, dish: .2, hay: .15, bikes: .15, trough: .1 },
+  },
+  // Aguas Calientes: tall narrow hostels packed into the gorge, bright render over bare brick, flat roofs with their iron showing
+  aguascalientes: {
+    archetypes: { village: 1, block: .7, cottage: .1, shed: .1, farmhouse: 0, chalet: 0, mazot: 0 }, maxFloors: 6,
+    schemes: [
+      { wall: '#e9c98c', trim: '#7a3a2a', frame: '#e9e6df', accent: '#f4efe4' }, { wall: '#d98f5f', trim: '#4a3a2a', frame: '#e9e6df', accent: '#f1e2c8' }, { wall: '#f1ebdd', trim: '#2f7a5a', frame: '#e9e6df', accent: '#c9885c' }, { wall: '#b8664a', trim: '#e9e2d0', frame: '#e9e6df', accent: '#e9d2a8' },
+      { wall: '#a9bfae', trim: '#5a3a2a', frame: '#e9e6df', accent: '#f1ebdd' }, { wall: '#efd9b0', trim: '#2f5f8a', frame: '#e9e6df', accent: '#b8664a' },
+    ],
+    walls: { render: .72, brick: .28 }, plinth: .5, upper: {}, gable: {}, barn: { brick: 1 }, roofs: { flat: .5, canal: .3, corrugated: .2 }, forms: { flat: .5, gable: .35, hip: .15 }, roofColors: { canal: ['#a5603f', '#96553a'], corrugated: ['#8a8d8f', '#5a7a5a', '#8e5a44'] }, pitch: 20, pitchJitter: 4, eaveM: .5, rakeM: .3, attached: true,
+    windows: 'sash', blockWindows: 'sash', shutters: 0, surrounds: .25, lintels: 0, quoins: 0, flowerBoxes: .3, balconies: .55, blockBalconies: .85, balconyStyle: 'concrete', galleries: 0, dormers: 0, chimneys: 0, solar: .05, leanTo: 0, garage: .05, porch: .1, stair: .05, woodpile: 0, sundial: 0,
+    shops: .75, blockShops: true, endShops: true, ivy: .12, signLocale: 'es', roofTanks: .55, rebar: .5, unfinished: .2, floorHJitter: .08, storeyStep: .35, age: [.3, 1], upkeep: [.35, .9], stone: '#a8a397', awningColors: ['#2f6fa8', '#a7372f', '#c9a24a', '#3f6b3a'],
+    dressing: { steps: .6, shrubs: .2, bins: .3, bench: .1, pots: .7, garden: 0, fence: 0, laundry: .3, dish: .3, hay: 0, bikes: .05, trough: 0 },
+  },
+  // the Altiplano: low adobe and bare brick, tin and thatch, small windows, hardly a tree
+  altiplano: {
+    archetypes: { cottage: 1, shed: .8, farmhouse: .1, village: .15, block: .04, chalet: 0, mazot: 0 }, maxFloors: 2,
+    schemes: [
+      { wall: '#b08660', trim: '#3f6a86', frame: '#8a7a66', accent: '#d8c3a0' }, { wall: '#a0764f', trim: '#5c422b', frame: '#8a7a66', accent: '#c9a47a' }, { wall: '#b5694a', trim: '#e9e2d0', frame: '#c9c2b2', accent: '#d8c3a0' }, { wall: '#e6dcc6', trim: '#3f6a86', frame: '#8a7a66', accent: '#b08660' }, { wall: '#c29a70', trim: '#2f7a5a', frame: '#8a7a66', accent: '#e6dcc6' },
+    ],
+    walls: { rough: .62, brick: .26, render: .12 }, plinth: .3, upper: {}, gable: {}, barn: { rough: 1 }, roofs: { corrugated: .78, flat: .12, canal: .1 }, forms: { gable: .55, shed: .3, flat: .15 }, roofColors: { corrugated: ['#9a9d9c', '#8e5a44', '#a8a9a5', '#7a6250'], canal: ['#a5603f'] }, pitch: 17, pitchJitter: 3, eaveM: .3, rakeM: .2,
+    windows: 'farm', shutters: 0, surrounds: .05, lintels: .4, quoins: 0, flowerBoxes: 0, balconies: 0, galleries: 0, dormers: 0, chimneys: .05, solar: .06, leanTo: .3, garage: .08, porch: .02, stair: 0, woodpile: .1, sundial: 0, shops: .14, ivy: 0, signLocale: 'es', roofTanks: .2, rebar: .3, unfinished: .16,
+    floorHJitter: .05, age: [.5, 1], upkeep: [.2, .75], stone: '#b5a58e', awningColors: ['#2f6fa8', '#a7372f', '#c9a24a'], dressing: { steps: .4, shrubs: 0, bins: .15, bench: .15, pots: .1, garden: 0, fence: .15, laundry: .25, dish: .25, hay: 0, bikes: .2, trough: .05 },
+  },
   pevele: {
     archetypes: { cottage: 1, village: .6, farmhouse: .5, block: .05, shed: .5, chalet: 0, mazot: 0 }, maxFloors: 3,
     schemes: [

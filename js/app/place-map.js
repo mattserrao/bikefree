@@ -45,7 +45,7 @@ const COUNTRIES = [['France', /\b(France|French)\b/], ['Germany', /\b(Germany|Ge
   ['Spain', /\b(Spain|Spanish)\b/], ['Switzerland', /\b(Switzerland|Swiss)\b/], ['Austria', /\b(Austria|Austrian)\b/],
   ['Belgium', /\b(Belgium|Belgian)\b/], ['Netherlands', /\b(Netherlands|Dutch)\b/], ['Denmark', /\b(Denmark|Danish)\b/],
   ['Portugal', /\b(Portugal|Portuguese)\b/], ['United Kingdom', /\b(United Kingdom|UK|England|Scotland|Wales)\b/],
-  ['Ireland', /\b(Ireland|Irish)\b/], ['Norway', /\b(Norway|Norwegian)\b/], ['Canada', /\bCanada\b/], ['Mexico', /\bMexico\b/], ['Colombia', /\bColombia\b/],   // ([km18, 12 Dec] KM 18, Cali)
+  ['Ireland', /\b(Ireland|Irish)\b/], ['Norway', /\b(Norway|Norwegian)\b/], ['Canada', /\bCanada\b/], ['Mexico', /\bMexico\b/], ['Colombia', /\bColombia\b/], ['Peru', /\bPeru\b/], ['Bolivia', /\bBolivia\b/],   // ([km18, 12 Dec] KM 18, Cali)
   ['Hawaii', /\bHawaii\b/], ['Alaska', /\bAlaska\b/]];
 export function countryOf(sub) {
   const s = String(sub || '');
