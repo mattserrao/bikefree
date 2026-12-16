@@ -184,7 +184,9 @@ export function vistaGroundGLSL(v, palette, vkAttr = false) {
       float vkSnowLvl = smoothstep(bfSnowLine - 320., bfSnowLine + 120., bp.y + vkNorth * 160. + (bfFbm(bp.xz * .002 + 9.) - .5) * 260.);
       float vkGullySnow = ${f(S.gullies)} * vkSnowLvl * (1. - smoothstep(.28, .36, vkRib + (1. - vkNorth) * .06)) * vkFace * (1. - smoothstep(.8, .95, bfSlope));
       float vkLedgeSnow = ${f(S.ledges)} * vkSnowLvl * vkTread * vkLedges * smoothstep(.45, .55, bfFbm(bp.xz * .01 + 5.) + vkNorth * .2);
-      vkSnowAll = max(vkGullySnow, vkLedgeSnow);
+      vkSnowAll = max(vkGullySnow, vkLedgeSnow);${S.blanket ? `
+      // [japan] snow.blanket: a whole white cone above the line, its lower edge running down the gullies in tongues
+      vkSnowAll = max(vkSnowAll, ${f(S.blanket)} * smoothstep(bfSnowLine - 60., bfSnowLine + 200., bp.y + (.5 - vkRib) * 520. + (bfFbm(bp.xz * .004 + 3.) - .5) * 200.));` : ''}
     }
     diffuseColor.rgb = mix(diffuseColor.rgb, vkSnow * (.9 + vkRib * .1), vkSnowAll);
     vkBump = ${f(R.reliefM * R.ribs)} * vkFace * (1. - vkSnowAll * .6) * vkRibNear;

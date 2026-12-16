@@ -347,6 +347,7 @@ export function* planBuildingsJob(plan, config, index, opts = {}, tierIndex = nu
     R.shutters = R.windows !== W.RESORT && R.windows !== W.CHURCH && R.windows !== W.BARN && rand() < style.shutters;
     R.surrounds = R.rendered && (R.hero || rand() < style.surrounds);
     R.quoins = R.rendered && (R.hero || rand() < style.quoins);
+    if (style.woods) R.woods = style.woods;   // [japan] the boards' new and weathered tone
     R.flowerBoxes = (R.hero && style.signLocale !== 'jp') || rand() < style.flowerBoxes * (.4 + R.upkeep * .8);
     R.genoise = R.rendered && form !== 'flat' && rand() < style.genoise;
     R.ivy = rand() < style.ivy * (.3 + R.age);

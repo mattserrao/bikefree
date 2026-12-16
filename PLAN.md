@@ -3563,6 +3563,27 @@ Alpine tour stays; the painted Côte des Brumes map stays large on top.
 - [ ] Owner's ride on each route; a real phone (Paris is the heaviest: many buildings).
 - Paris rides past the Louvre through the Place du Carrousel, not the tunnel under the Tuileries the real circuit takes.
 
+## v1.11.0 — Japan row (branch `japan-test`, 16 Dec)
+
+Owner: "proceed with Japan using the same format as above. Ask questions as needed." Answers: cherry blossom on every route (snow on
+Fuji); Tokyo the Palace and Ginza at dusk, four laps; Fuji in full, plus an upper-half start; crowds at Shimanami's and Kyoto's finishes,
+Fuji's last kilometres, Tokyo's finish and key marks.
+
+- [x] Routes (`tools/japan_scenes.py`): Shimanami Kaidō 28.4 km (Hakata beach → the Hakata–Ōshima Bridge → Ōshima → the three Kurushima
+      bridges, the deck 67 m up → Imabari Castle and its sea moat), Kyoto 22.7 km (Fushimi Inari → Gion → Heian's torii → Ginkaku-ji →
+      Kinkaku-ji → Ninna-ji → the bamboo → Togetsukyō), Mount Fuji 26.8 km / 1,375 m (Fujiyoshida → the 5th Station; "Jukaidai, the
+      upper half" is a start), Tokyo a 7.5 km lap. Heights: Japan's own laser survey (`tools/fetch_gsi_dem.py`; credited).
+- [x] Blender kits `models/nippon/{shima,kyoto,fuji,tokyo}.json` (`tools/blender/nippon/nippon.py`): about 50 models, lit parts apart.
+- [x] Toolbox, each behind a scene field: strait suspension bridges (`bridges` style "strait"), falling petals (`petals`), blossom that
+      keeps its light in the shade (`vegetation.petalGlow`), `viewLanes` (trees stand back for a view down the road), a snow cone
+      (`vista.snow.blanket`), `zones.broadleafMaxM`, a pack of Japanese trees, building styles machiya, shima, toshi, tokyo with lit
+      windows and blade signs, terrain `riverPools` and `moats`.
+- [x] Kaze Tour (4 stages, 30 riders); kit: five route jerseys (a new wave pattern, `seigaiha`), the winner's jersey and shorts, two
+      frames, helmet, glasses, socks, tyres, tape, gloves, the taiko emote (the twelfth: key =); segments and achievements; Japan's flag.
+- Not like the real ones: riders keep to the right (Japan rides on the left); Shimanami's spiral ramps are drawn straight and it starts
+  at Hakata beach; torii and the gate tunnel stand nearer the road than they do; trees cleared so the Golden Pavilion shows.
+- [ ] Ride it on the owner's devices; then merge.
+
 ## v1.10.0 — Spain row (branch `spain-test`, 16 Dec)
 
 Owner: "Proceed in the same fashion with Spain. Ask me questions." Answers: Sa Calobra the climb only (its profile reviewed first); the

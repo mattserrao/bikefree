@@ -431,12 +431,12 @@ export const MAPS = {
   },
   kyoto: {
     kind: 'scene', name: 'Kyoto', banner: JA,
-    climbs: [{ name: 'Kinukake-no-michi', sub: 'Up to the golden pavilion', fromM: 12700, toM: 15700, slackM: 200, minGain: 20, minAvg: .6 }],
-    sprints: [{ name: 'Imadegawa', sub: 'Along the Imperial Park', a: 10900, b: 12700, lengthM: 800, maxAvg: 2 }],
+    climbs: [{ name: 'Kinukake-no-michi', sub: 'Up to the golden pavilion', fromM: 14080, toM: 15070, slackM: 60, minGain: 15, minAvg: 1.5 }],
+    sprints: [{ name: 'Imadegawa', sub: 'Along the Imperial Park', a: 10840, b: 12640, lengthM: 800, maxAvg: 2 }],
     achievements(ctx) {
       const A = [], { sets } = ctx;
-      sets.chikurin = [ctx.atPoint('chikurin', 'Bamboo Grove', 22020, 60)];
-      sets.koto = [ctx.atPoint('inari', 'Fushimi Inari', 60, 70), ctx.atPoint('gion', 'Gion', 4330, 60), ctx.atPoint('heian', 'Heian-jingū', 5570, 60), ctx.atPoint('ginkaku', 'Ginkaku-ji', 9000, 90), ctx.atPoint('kinkaku', 'Kinkaku-ji', 15330, 80), ctx.atPoint('ninnaji', 'Ninna-ji', 17400, 70), ctx.atPoint('togetsukyo', 'Togetsukyō', 22780, 70)];
+      sets.chikurin = [ctx.atPoint('chikurin', 'Bamboo Grove', 21770, 60)];
+      sets.koto = [ctx.atPoint('inari', 'Fushimi Inari', 60, 70), ctx.atPoint('gion', 'Gion', 4280, 60), ctx.atPoint('heian', 'Heian-jingū', 5520, 60), ctx.atPoint('ginkaku', 'Ginkaku-ji', 8940, 90), ctx.atPoint('kinkaku', 'Kinkaku-ji', 15100, 80), ctx.atPoint('ninnaji', 'Ninna-ji', 17170, 70), ctx.atPoint('togetsukyo', 'Togetsukyō', 22530, 70)];
       A.push({ id: 'chikurin', name: 'Chikurin', description: 'Ride through the bamboo at Arashiyama', icon: 'landmark', criteria: visit('chikurin') });
       A.push({ id: 'koto', name: 'Seven sights', description: 'Ride past Fushimi Inari, Gion, the great torii, Ginkaku-ji, Kinkaku-ji, Ninna-ji and Togetsukyō', icon: 'landmark', criteria: visit('koto') });
       return [...A, ...japanStage(ctx, 'Arashiyama', 'Ride the Koto Classic to the line at Arashiyama'), ...standardAchievements(ctx, { name: 'Kyoto', ride: 22, total: [100, 500], firstKom: 'First summit prize', allSprints: 'Old-capital sprinter' })];
@@ -444,7 +444,7 @@ export const MAPS = {
   },
   fuji: {
     kind: 'scene', name: 'Mount Fuji', banner: JA,
-    climbs: [{ name: 'Fuji Subaru Line', sub: 'Fujiyoshida → 5th Station', fromM: 60, toM: 26740, slackM: 300 }, { name: 'Jukaidai to the 5th Station', sub: 'The upper half', fromM: 14050, toM: 26740, slackM: 250 }, { name: 'Ōsawa', sub: '3rd Station → 4th Station', fromM: 14050, toM: 20300, slackM: 200 }],
+    climbs: [{ name: 'Fuji Subaru Line', sub: 'Fujiyoshida → 5th Station', fromM: 60, toM: 26720, slackM: 300 }, { name: 'Jukaidai to the 5th Station', sub: 'The upper half', fromM: 14050, toM: 26720, slackM: 250 }, { name: 'Ōsawa', sub: '3rd Station → 4th Station', fromM: 14050, toM: 20300, slackM: 200 }],
     sprints: [],
     achievements(ctx) {
       const A = [], { sets } = ctx, c = seg(ctx, 'Fuji Subaru Line'), u = seg(ctx, 'Jukaidai to the 5th Station');
@@ -457,7 +457,7 @@ export const MAPS = {
   },
   tokyo: {
     kind: 'scene', name: 'Tokyo', banner: JA,
-    climbs: [{ name: 'Chidorigafuchi', sub: 'Takebashi → Hanzōmon', fromM: 2750, toM: 4420, slackM: 100, minGain: 18, minAvg: 1.2 }],
+    climbs: [{ name: 'Chidorigafuchi', sub: 'Takebashi → Hanzōmon', fromM: 2780, toM: 4150, slackM: 60, minGain: 18, minAvg: 1.6 }],
     sprints: [{ name: 'Harumi-dōri', sub: 'Hibiya → Ginza', a: 6250, b: 7100, lengthM: 600, maxAvg: 2 }],
     achievements(ctx) {
       const A = [], { sets } = ctx;

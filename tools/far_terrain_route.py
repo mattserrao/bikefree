@@ -16,7 +16,7 @@ from citylib import dem
 
 ap = argparse.ArgumentParser()
 ap.add_argument('route'); ap.add_argument('--radiusM', type=float, default=45000); ap.add_argument('--cellM', type=float, default=400)
-ap.add_argument('--snow', default=None, help='from,full: the snow line and where it is full, m'); ap.add_argument('--flat', default=None, help='fromM,toM,level: ground below fromM goes to level (a salt pan)'); ap.add_argument('--gpx', default=None); ap.add_argument('--z', type=int, default=11)
+ap.add_argument('--snow', default=None, help='from,full: the snow line and where it is full, m'); ap.add_argument('--flat', default=None, help='fromM,toM,level: ground below fromM goes to level (a salt pan)'); ap.add_argument('--needle', type=float, default=700, help='a pixel this far from its surroundings is bad data, m (a lone cone needs more)'); ap.add_argument('--gpx', default=None); ap.add_argument('--z', type=int, default=11)
 a = ap.parse_args()
 
 gpx = a.gpx or os.path.join(ROOT, 'routes', 'parks', f'{a.route}.gpx')
@@ -48,7 +48,7 @@ H = (px(x0, y0) * (1 - tx_) * (1 - ty_) + px(x0 + 1, y0) * tx_ * (1 - ty_) + px(
 H = np.maximum(H, 0)
 # [peru-bolivia] a bad tile pixel stood as a kilometre-high needle on the horizon
 from scipy import ndimage
-med = ndimage.median_filter(H, 5); H = np.where(np.abs(H - med) > 700, med, H)
+med = ndimage.median_filter(H, 5); H = np.where(np.abs(H - med) > a.needle, med, H)
 if a.flat: f0, f1, lv = map(float, a.flat.split(',')); q_ = np.clip((H - f0) / (f1 - f0), 0, 1); H = lv * (1 - q_) + H * q_
 base = float(np.floor(H.min()))
 q = np.clip(np.round(H - base), 0, 32767).astype('<i2')

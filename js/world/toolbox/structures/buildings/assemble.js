@@ -146,7 +146,7 @@ export function assemble(R, w, d, L) {
   // colours: the scheme, jittered a little per building, and greyed by weather
   const wall = srgb(sc.wall); wall.offsetHSL(((R.seed * 31.7) % 1 - .5) * .03, ((R.seed * 17.3) % 1 - .5) * .1, ((R.seed * 11.9) % 1 - .5) * .1);
   const stone = srgb(style.stone || '#b3ab9c').offsetHSL(0, 0, ((R.seed * 5.3) % 1 - .5) * .08);
-  const wood = srgb(R.age > .5 ? '#7d6a58' : '#8a5a36').offsetHSL(0, 0, ((R.seed * 7.1) % 1 - .5) * .1);
+  const wood = srgb(R.woods ? R.woods[R.age > .5 ? 1 : 0] : R.age > .5 ? '#7d6a58' : '#8a5a36').offsetHSL(0, 0, ((R.seed * 7.1) % 1 - .5) * .1);
   const roofC = srgb(R.roofColor).offsetHSL(0, ((R.seed * 3.7) % 1 - .5) * .06, ((R.seed * 23.1) % 1 - .5) * .08);
   const trim = toU8(srgb(sc.trim)), acc = toU8(srgb(sc.accent || '#ece6da'));
   const st = {

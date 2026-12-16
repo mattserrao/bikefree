@@ -619,6 +619,13 @@ def tokyoeki(lod):
         [bx(M, x0 + k * (x1 - x0) / m - .16, x0 + k * (x1 - x0) / m + .16, y, y + .22, 1, h, W) for k in range(0, m + 1, 2) if lod < 2]
         P = [(y + .6, h), (y - 1.8, h + 5), (-7, h + 5.4), (-10.4, h)]; [M.quad((x1, a, b), (x0, a, b), (x0, c, d), (x1, c, d), S) for (a, b), (c, d) in zip(P, P[1:])]; [M.face((lambda q: q if s > 0 else q[::-1])([(x, a, b) for a, b in P]), S) for x, s in ((x0, -1), (x1, 1))]
         for k in range(m // 2 if lod < 2 else 0): x = x0 + (k + .5) * (x1 - x0) / (m // 2); bx(M, x - .7, x + .7, y - 1.6, y - .1, h + .8, h + 2.6, W); glow(x - .4, x + .4, y - .1, y - .06, h + 1.1, h + 2.2, '#ffd9a0')
+    for s in (-1, 1):   # the two end walls: the same bands and bays (the south one stands by the road)
+        X = s * 150; lo, hi = sorted((X, X + s * .16)); [bx(M, lo, hi, -10.1, 10.1, z, z + .45, W) for z in (1.0, 5.0, 9.2, 13.4)]
+        for j in range(5):
+            y0 = -8.6 + j * 3.6
+            for f, z in enumerate((1.7, 5.8, 10.0)):
+                bx(M, *sorted((X, X + s * .1)), y0 - .25, y0 + 2.05, z - .2, z + 2.7, W)
+                (glow if (j * 3 + f * 5) % 4 else lambda *q, **k: bx(M, *q, **k))(*sorted((X + s * .11, X + s * .16)), y0, y0 + 1.8, z, z + 2.5, '#ffd9a0' if (j * 3 + f * 5) % 4 else '#2f3440')
     for cx in (-100, 100):
         for k, (r0, z0, r1, z1, c) in enumerate(((12.5, 15, 12.5, 20, B), (13, 20, 13, 20.8, W), (12.8, 20.8, 11.5, 27, S), (11.5, 27, 7, 32, S), (7, 32, 2.2, 34.5, S), (2.2, 34.5, 2.2, 37, W), (2.4, 37, .1, 40.5, S))): cyl(M, cx, 0, z0, z1, r0, c, 8, r1)
         for a in range(8): t = (a + .5) / 8 * math.tau; glowcyl(cx + math.cos(t) * 11.7, math.sin(t) * 11.7, 16.4, 18.8, .7, '#ffd9a0', 5)

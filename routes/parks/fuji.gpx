@@ -2669,20 +2669,18 @@
     <trkpt lat="35.394119" lon="138.730990"><ele>2294.8</ele></trkpt>
     <trkpt lat="35.394138" lon="138.731098"><ele>2295.5</ele></trkpt>
     <trkpt lat="35.394157" lon="138.731206"><ele>2296.1</ele></trkpt>
-    <trkpt lat="35.394173" lon="138.731314"><ele>2296.8</ele></trkpt>
-    <trkpt lat="35.394188" lon="138.731423"><ele>2297.4</ele></trkpt>
-    <trkpt lat="35.394205" lon="138.731531"><ele>2298.0</ele></trkpt>
+    <trkpt lat="35.394173" lon="138.731314"><ele>2296.7</ele></trkpt>
+    <trkpt lat="35.394188" lon="138.731423"><ele>2297.3</ele></trkpt>
+    <trkpt lat="35.394205" lon="138.731531"><ele>2297.9</ele></trkpt>
     <trkpt lat="35.394224" lon="138.731639"><ele>2298.5</ele></trkpt>
-    <trkpt lat="35.394244" lon="138.731747"><ele>2299.1</ele></trkpt>
-    <trkpt lat="35.394264" lon="138.731854"><ele>2299.6</ele></trkpt>
-    <trkpt lat="35.394283" lon="138.731962"><ele>2300.1</ele></trkpt>
-    <trkpt lat="35.394297" lon="138.732071"><ele>2300.5</ele></trkpt>
-    <trkpt lat="35.394306" lon="138.732181"><ele>2301.0</ele></trkpt>
-    <trkpt lat="35.394298" lon="138.732290"><ele>2301.0</ele></trkpt>
-    <trkpt lat="35.394289" lon="138.732400"><ele>2301.0</ele></trkpt>
-    <trkpt lat="35.394279" lon="138.732509"><ele>2301.0</ele></trkpt>
-    <trkpt lat="35.394234" lon="138.732596"><ele>2301.0</ele></trkpt>
-    <trkpt lat="35.394145" lon="138.732583"><ele>2301.0</ele></trkpt>
-    <trkpt lat="35.394086" lon="138.732564"><ele>2301.0</ele></trkpt>
+    <trkpt lat="35.394244" lon="138.731747"><ele>2299.0</ele></trkpt>
+    <trkpt lat="35.394264" lon="138.731854"><ele>2299.5</ele></trkpt>
+    <trkpt lat="35.394283" lon="138.731962"><ele>2300.0</ele></trkpt>
+    <trkpt lat="35.394297" lon="138.732071"><ele>2300.0</ele></trkpt>
+    <trkpt lat="35.394306" lon="138.732181"><ele>2300.0</ele></trkpt>
+    <trkpt lat="35.394298" lon="138.732290"><ele>2300.0</ele></trkpt>
+    <trkpt lat="35.394289" lon="138.732400"><ele>2300.0</ele></trkpt>
+    <trkpt lat="35.394282" lon="138.732510"><ele>2300.0</ele></trkpt>
+    <trkpt lat="35.394276" lon="138.732610"><ele>2300.0</ele></trkpt>
   </trkseg></trk>
 </gpx>

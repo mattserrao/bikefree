@@ -106,14 +106,14 @@ def petals(*z, **o): return {'zones': [{'fromM': a, 'toM': b, 'k': k} for a, b, 
 
 # ====================================================================================== Shimanami Kaido
 def shimanami():
-    END = 28420; FIN = END - 60; B1, B1E, RAMP, B2, B2E = 1300, 2235, 16700, 17640, 21420
+    END = 28420; FIN = END - 60; B1, B1E, RAMP, B2, B2E = 1030, 2495, 16700, 17640, 21420
     R = random.Random(81)
     S = base('shimanami', 'Shimanami Kaidō', 'Ehime, Japan',
              'The sea road. From Hakata beach over a first great bridge to Ōshima, between citrus terraces and fishing harbours, then up onto the three Kurushima Kaikyō bridges, four kilometres of road hung sixty-five metres over the tide rips of the Inland Sea, and down into Imabari under its white castle. Cherry blossom everywhere, a clear April morning.', 8101,
              ['models/nippon/shima.json'])
     S['sea'] = True; S['oceanSide'] = 'right'; S['biome'] = 'coast'
-    S['osm'].update(corridorM=1100); S['places'].update(buildingsM=260, footprints=['osm', 'ms'])
-    S['terrainBuild'].update(coastline='n', padM=8000, spotHeights=road_spots('shimanami', ((400, 1300), (2240, 2700), (RAMP, 17600), (21520, 22700))), spotReachM=50)
+    S['osm'].update(corridorM=1100); S['places'].update(buildingsM=260, footprints=['osm', 'ms'], none=[[34.06338, 133.00670, 120]])
+    S['terrainBuild'].update(coastline='n', padM=8000, spotHeights=road_spots('shimanami', ((400, 1300), (2240, 2700), (RAMP, 17600), (21520, 22700))), spotReachM=50, moats=[{'outer': [34.0621, 133.0057, 34.0650, 133.0085], 'inner': [34.0626, 133.0062, 34.0645, 133.0079], 'clearM': 17}])
     S['sound'] = {'note': 'small waves, halyards, a ferry’s horn far off; wind in the bridge cables; a drum and the crowd in Imabari', 'base': {'woods': .2, 'open': .35}}
     S['timeOfDay'] = 'morning'; S['lighting'] = {'baked': 'morning', 'sun': {'elev': 38, 'az': 128}, 'windowM': 6000, 'tune': {'exposure': 1.06, 'top': '#3f86d0', 'horizon': '#dbe8ee', 'sun': '#fff2dc', 'hemiSky': '#fff1ee', 'hemiGround': '#b3a596'}}
     S['effects'] = {'canopyShade': {}, 'grade': {'saturation': 1.12, 'contrast': .07, 'warm': .14, 'lift': .015, 'sun': 1.1, 'sky': 1.02}}
@@ -129,7 +129,7 @@ def shimanami():
     Z = lambda a, b, **o: {'fromM': a, 'toM': b, 'surface': 'fresh', 'tone': 1.16, 'warm': .04, **o}
     S['road'] = {'markings': 'fr', 'surface': 'fresh', 'zones': [Z(0, 2700, pavedM=6.2, centre=.7), Z(2700, RAMP, surface='worn', tone=1.2, pavedM=6.4, centre=.9), Z(RAMP, 22700, pavedM=6.4, centre=.7), Z(22700, END, pavedM=7)]}
     ST = {'steel': '#dfe5e4', 'deck': '#b4bec0', 'cable': '#cfd6d5', 'concrete': '#b9b5aa'}
-    S['bridges'] = [{'fromM': B1, 'toM': B1E, 'name': 'Hakata–Ōshima Bridge', 'style': 'strait', 'halfM': 7, 'towers': [{'atM': 1510, 'topM': 118}, {'atM': 2070, 'topM': 118}], 'anchors': [1372, 2208], 'hangerM': 12, 'colors': ST},
+    S['bridges'] = [{'fromM': 4400, 'toM': 4450}, {'fromM': 15665, 'toM': 15715}, {'fromM': B1, 'toM': B1E, 'name': 'Hakata–Ōshima Bridge', 'style': 'strait', 'halfM': 7, 'towers': [{'atM': 1510, 'topM': 118}, {'atM': 2070, 'topM': 118}], 'anchors': [1372, 2208], 'hangerM': 12, 'colors': ST},
                     {'fromM': B2, 'toM': B2E, 'name': 'Kurushima Kaikyō bridges', 'style': 'strait', 'halfM': 8.5, 'hangerM': 15, 'colors': ST, 'anchors': [17690, 18610, 20085, 21600],
                      'towers': [{'atM': 17830, 'topM': 145}, {'atM': 18430, 'topM': 148}, {'atM': 18800, 'topM': 180}, {'atM': 19820, 'topM': 180}, {'atM': 20360, 'topM': 180}, {'atM': 21390, 'topM': 180}]}]
     S['verge']['markers']['climbs'] = []
@@ -144,7 +144,7 @@ def shimanami():
     S['raceDay'] = race(FIN, END, [(0, 150, .4, 2, .75, 'Hakata'), (FIN - 900, FIN - 420, .5, 2, .85, 'Imabari'), (FIN - 420, FIN - 130, .9, 2, .92, 'Imabari-jō'), (FIN - 130, END, 1.3, 3, .97, 'Finish')], ['しまなみ', 'IMABARI ♥', '潮風'], 81, [JP] * 4 + [HANA, ['h', '#2f6fa8', '#f4f5f0']])
     S['boards'] = [info(50, '春風クラシック|Harukaze Classic', '今治城まで 28.4 km'), town(120, '伯方島|Hakata-jima'), info(1240, '伯方・大島大橋|Hakata-Ōshima Bridge', '1,230 m'), town(2760, '大島|Ōshima'), town(5100, '宮窪|Miyakubo'), alt(7930, '宮窪峠|Miyakubo Pass', 70), town(9300, '余所国|Yosokuni'), town(14600, '吉海|Yoshiumi'), info(16640, '来島海峡大橋|Kurushima Kaikyō Bridge', '4.1 km · 65 m'), town(22760, '今治|Imabari'), info(FIN - 600, '今治城|Imabari Castle', '0.6 km')]
     P = S['place']; m, l = near('shimanami', 34.06333, 133.00690)
-    P += [pinned('jp_shiro', 34.06333, 133.00690, 52, clearM=26, boxM=[40, 36]), pinned('jp_yagura', 34.06395, 133.00590, 330, clearM=14), pinned('jp_yagura', 34.06285, 133.00790, 110, clearM=14), pinned('jp_shiromon', 34.06305, 133.00825, 60, clearM=16)]
+    P += [pinned('jp_shiro', 34.06333, 133.00690, 52, clearM=26, boxM=[40, 36]), pinned('jp_yagura', 34.06430, 133.00642, 330, clearM=14), pinned('jp_yagura', 34.06283, 133.00768, 110, clearM=14), pinned('jp_shiromon', 34.06355, 133.00760, 60, clearM=16)]
     P += [put('jp_torii', 5160, 'left', 14, clearM=5, unlessBuilt=4), put('jp_toriiishi', 9420, 'left', 13, clearM=5, unlessBuilt=4), put('jp_toriiishi', 14800, 'right', 13, clearM=5, unlessBuilt=4), put('jp_toro', 5172, 'left', 11, unlessBuilt=3), put('jp_toro', 14812, 'right', 11, unlessBuilt=3)]
     P += [put('jp_mikan', m, sd, l, clearM=9, unlessBuilt=8, rot=r) for m, sd, l, r in ((6500, 'left', 22, 0), (6700, 'left', 24, 10), (7150, 'right', 22, 0), (7380, 'left', 24, 0), (7600, 'right', 24, -8), (8340, 'left', 24, 0), (8520, 'right', 24, 6), (10150, 'left', 24, 0), (12450, 'left', 26, 0), (13050, 'left', 24, 8), (15900, 'left', 26, 0), (23700, 'left', 24, 0))]
     P += [put('jp_gyosen', m, sd, l, facing='along', rot=r, y=-.6, clearM=6, unlessBuilt=4) for m, sd, l, r in ((3520, 'right', 22, 10), (3560, 'right', 24, -6), (4420, 'right', 22, 0), (10520, 'right', 22, 8), (10548, 'right', 23, 0), (12250, 'right', 24, 0), (13420, 'right', 22, -8), (15650, 'right', 24, 0))]
@@ -155,21 +155,24 @@ def shimanami():
     P += [put('jp_teibo', round(m, 1), 'right', 7.4, facing='along', rot=90, unlessBuilt=3) for a, b in ((3400, 3700), (10420, 10720), (11950, 12350), (13300, 13540)) for m in every(a, b, 6)]
     P += parked(R, [(m, R.choice(('left', 'right'))) for m in (330, 345, 3240, 4100, 5300, 6150, 8950, 9640, 11200, 12100, 14500, 15100, 16200, 22850, 23900, 24950, 25500, 25900, 26350, 26800, 27200)])
     S['life'].update(eagles=4, ravens=3)
-    S['finishView'] = {**FINISH_VIEW, 'coastM': 30, 'bearingDeg': 232, 'side': 'right', 'pushM': 8, 'liftM': 9, 'pitchDeg': 6, 'arcM': 8, 'arcUpM': 4}
+    S['finishView'] = {**FINISH_VIEW, 'coastM': 30, 'clear': {'fromDeg': 74, 'toDeg': 142, 'rM': 190, 'dipDeg': 1.5, 'buildM': 165, 'nearDeg': [86, 140]}, 'bearingDeg': 256, 'side': 'right', 'pushM': 8, 'liftM': 9, 'pitchDeg': 6, 'arcM': 8, 'arcUpM': 4}
     S['preview'] = {'positionM': 19000, 'camera': 'chase'}
     return S
 
 
 # ====================================================================================== Kyoto
+KINLANE = [[35.037535, 135.731365], [35.037735, 135.731165], [35.037934, 135.730966], [35.038134, 135.730766], [35.038334, 135.730566], [35.038534, 135.730366], [35.038734, 135.730166]]   # the line of sight from the road to the Golden Pavilion, kept open
+
+
 def kyoto():
-    END = 22970; FIN = END - 60
+    END = 22720; FIN = END - 60
     R = random.Random(82); N = lambda la, lo: near('kyoto', la, lo)
     YAS, HEI, GIN, GOS, KIN_, RYO, NIN, HIR, BAM, TOG = N(35.00367, 135.7777)[0], N(35.0125, 135.78245)[0], N(35.0268, 135.794)[0], N(35.0293, 135.763)[0], N(35.0382, 135.7308)[0], N(35.0335, 135.7187)[0], N(35.0282, 135.71378)[0], N(35.0257, 135.6905)[0], N(35.0185, 135.6738)[0], N(35.0129, 135.6777)[0]
-    T0, T1 = 22698, 22852
+    T0, T1 = 22434, 22602
     S = base('kyoto', 'Kyoto', 'Kyoto, Japan',
              'The old capital from end to end in the week the cherries open. From the vermilion gates of Fushimi Inari up the east side by the pagoda and Gion, under the great torii, past Ginkaku-ji and the Imperial Park, round by the golden pavilion and Ninna-ji’s gate, then through the bamboo to the timber bridge at Arashiyama. Soft late-afternoon sun.', 8202,
              ['models/nippon/kyoto.json'])
-    S['biome'] = 'forest'; S['osm'].update(corridorM=520, tileDeg=.008); S['places'].update(buildingsM=62, trimM=5.6, powerM=0, none=[[35.0185, 135.6738, 60], [35.0180, 135.6745, 50], [35.0176, 135.6752, 46]])
+    S['biome'] = 'forest'; S['osm'].update(corridorM=520, tileDeg=.008); S['places'].update(buildingsM=62, trimM=5.6, powerM=0, none=[[a, b, 24] for a, b in KINLANE] + [[35.0185, 135.6738, 60], [35.0180, 135.6745, 50], [35.0176, 135.6752, 46]])
     S['terrainBuild'].update(padM=6000, lakes=True, riverPools=[[35.0129, 135.6765, 32.1], [35.0285, 135.7712, 49.4]])
     S['sound'] = {'note': 'temple bells, a tram’s crossing bell, crows; bamboo creaking; the river at Arashiyama', 'base': {'woods': .25, 'open': .15}}
     S['timeOfDay'] = 'afternoon'; S['lighting'] = {'baked': 'midday', 'sun': {'elev': 27, 'az': 246}, 'windowM': 5000, 'tune': {'exposure': 1.06, 'top': '#5f94d2', 'horizon': '#f0e2d2', 'sun': '#ffe6bf', 'hemiSky': '#fff1ee', 'hemiGround': '#b3a596'}}
@@ -186,14 +189,16 @@ def kyoto():
     Z = lambda a, b, **o: {'fromM': a, 'toM': b, 'surface': 'fresh', 'tone': 1.15, 'warm': .06, **o}
     S['road'] = {'markings': 'fr', 'surface': 'fresh', 'zones': [Z(0, 1500, surface='worn', tone=1.2, pavedM=5.8, centre=0), Z(1500, KIN_ + 100), Z(KIN_ + 100, BAM - 200, pavedM=6.4, centre=.9), Z(BAM - 200, N(35.0176, 135.6768)[0], surface='worn', tone=1.3, warm=.15, pavedM=4.2, centre=0, edges=False), Z(N(35.0176, 135.6768)[0], END, pavedM=6.6, centre=.8)]}
     S['verge'] = {'markers': {'units': 'km', 'climbs': []}, 'poles': [], 'posts': [], 'debris': [], 'reachM': 1300}
-    S['bridges'] = [{'fromM': 10655, 'toM': 10805, 'name': 'Kamo-Ōhashi'}, {'fromM': T0, 'toM': T1, 'name': 'Togetsukyō'}]; S['bridgeColors'] = {'structure': '#8a7a68', 'rail': '#6b4a32'}
+    S['bridges'] = [{'fromM': 10595, 'toM': 10745, 'name': 'Kamo-Ōhashi'}, {'fromM': T0, 'toM': T1, 'name': 'Togetsukyō'}]; S['bridgeColors'] = {'structure': '#8a7a68', 'rail': '#6b4a32'}
     S['groundMesh'].update(fineRoad=True)
-    S['poles'] = {'side': 'left', 'spacingM': 38, 'lateralM': 5.9, 'fromM': 300, 'toM': 2000}
+    S['poles'] = {'side': 'left', 'spacingM': 38, 'lateralM': 5.9, 'toM': 2000}
     S['buildingKit'] = kit([{'fromM': 0, 'toM': 1900, 'preset': 'machiya'}, {'fromM': 1900, 'toM': YAS - 500, 'preset': 'toshi', 'maxFloors': 5, 'blades': .25, 'archetypes': {'block': .5, 'village': 1, 'cottage': .6}, 'roofs': {'flat': .5, 'tile': .5}, 'forms': {'flat': .5, 'gable': .5}}, {'fromM': YAS - 500, 'toM': HEI + 300, 'preset': 'machiya'},
                             {'fromM': HEI + 300, 'toM': KIN_ - 900, 'preset': 'toshi', 'maxFloors': 6, 'blades': .3, 'archetypes': {'block': .5, 'village': 1, 'cottage': .6}, 'roofs': {'flat': .5, 'tile': .5}, 'forms': {'flat': .5, 'gable': .5}}, {'fromM': KIN_ - 900, 'preset': 'machiya', 'walls': {'render': .7, 'boards': .3}}], reachM=2600, detailReachM=320, lowKeepM=140)
     S['andenes'] = {'fromM': 0, 'toM': END, 'widthM': 1.8, 'frontM': 24, 'reachM': 700, 'streetsM': 38, 'maxGrade': .3, 'zones': [[0, KIN_ + 200], [NIN - 300, NIN + 900], [BAM + 700, END]], 'forecourts': []}
     pv = lambda a, b, r, c='#b0aa9c', p='slab', **o: {'fromM': a, 'toM': b, 'reachM': r, 'color': c, 'pattern': p, **o}
     S['paving'] = [pv(0, 130, 18), pv(YAS - 60, YAS + 60, 20), pv(HEI - 120, HEI + 120, 18), pv(NIN - 50, NIN + 50, 14, '#c9c1ac'), pv(FIN - 200, END, 12)]
+    S['roadAlign'] = {'turns': {'minRadiusM': 11, 'maxShiftM': 6, 'marginM': 25}}
+    S['viewLanes'] = [{'lat': a, 'lon': b, 'widthM': 15} for a, b in KINLANE]
     S['treeRows'] = [row(60, 260, 7.4, 'right'), row(HEI - 420, HEI - 40, 7.8), row(HEI + 40, HEI + 420, 7.8), row(GIN - 900, GIN - 60, 7.6, 'right', ('sakura0', 'shidare0', 'sakura1')), row(GOS - 480, GOS + 520, 8.2, 'left', ('keyaki0', 'sakura0', 'sakura1'), 10), row(KIN_ - 800, KIN_ - 200, 7.6), row(RYO - 500, RYO + 60, 7.4, 'right'),
                      row(NIN + 60, NIN + 520, 7.4, 'left', ('sakura0', 'shidare1', 'sakura1')), row(HIR - 420, HIR + 420, 7.6, 'left'), row(BAM - 60, BAM + 420, 4.6, 'both', ('madake0', 'madake1'), 2.6, gap=.02), row(BAM - 60, BAM + 420, 7.4, 'both', ('madake1', 'madake0'), 3, gap=.04), row(BAM - 60, BAM + 420, 10.6, 'both', ('madake0', 'madake1'), 3.4, gap=.06), row(BAM + 760, TOG - 130, 6.8)]
     S['petals'] = petals((40, 300, .8), (YAS - 160, YAS + 120, .5), (HEI - 440, HEI + 440, .9), (GIN - 920, GIN + 40, .9), (GOS - 500, GOS + 540, .5), (KIN_ - 820, KIN_ - 160, .6), (RYO - 520, RYO + 80, .6), (NIN - 60, NIN + 560, .9), (HIR - 440, HIR + 440, .7), (BAM + 740, END, 1))
@@ -202,8 +207,8 @@ def kyoto():
     S['boards'] = [info(60, '古都スプリント|Koto Classic', '嵐山まで 23 km'), town(140, '伏見稲荷|Fushimi Inari'), info(YAS - 420, '八坂の塔|Yasaka Pagoda'), info(YAS - 70, '祇園|Gion'), info(HEI - 160, '平安神宮|Heian-jingū'), info(GIN - 60, '銀閣寺|Ginkaku-ji'), info(GOS - 420, '京都御苑|Imperial Park'), info(KIN_ - 60, '金閣寺|Kinkaku-ji', side='left'), info(RYO - 60, '龍安寺|Ryōan-ji'), info(NIN - 90, '仁和寺|Ninna-ji'), info(HIR - 60, '広沢池|Hirosawa Pond'), info(BAM - 90, '竹林の小径|Bamboo Grove'), info(FIN - 420, '渡月橋|Togetsukyō')]
     P = S['place']
     P += [pinned('jp_romon', 34.96725, 135.77185, 270, clearM=14, boxM=[18, 14]), pinned('jp_goju', 34.99858, 135.77925, 270, clearM=16), pinned('jp_nishimon', 35.00370, 135.77762, 270, clearM=24, boxM=[34, 26]), put('jp_otorii', HEI, 'right', .1, facing='along', overRoad=True, clearM=8), pinned('jp_niomon', 35.02822, 135.71378, 180, clearM=20, boxM=[30, 18]),
-          pinned('jp_kinkaku', 35.0390, 135.7299, 150, clearM=42)]
-    P += [put('jp_torii', 28, 'right', 10, facing='along', rot=90, scale=1.5, clearM=5, unlessBuilt=3)] + [put('jp_senbon', 46 + 6 * k, 'right', 13, facing='along', clearM=3, unlessBuilt=2) for k in range(7)]
+          pinned('jp_kinkaku', 35.0390, 135.7299, 150, clearM=46, scale=1.4)]
+    P += [put('jp_otorii', 74, 'right', .1, facing='along', overRoad=True, scale=.62, clearM=6)] + [put('jp_senbon', 86 + 6 * k, 'right', 11, facing='along', clearM=7) for k in range(7)]
     P += [put('jp_tsuiji', round(m, 1), 'left', 11.5, facing='along', rot=90, unlessBuilt=2) for m in every(GOS - 460, GOS + 500, 6)]
     P += [put('jp_takegaki', round(m, 1), sd, 3.5, facing='along', rot=90) for m in every(BAM - 50, BAM + 400, 6) for sd in ('left', 'right')]
     P += [put('jp_togetsu', round(m, 1), sd, 4.9, facing='along', rot=90, overRoad=True) for m in every(T0 + 3, T1, 6) for sd in ('left', 'right')]
@@ -218,34 +223,34 @@ def kyoto():
     S['farCity'] = {'box': [135.665, 34.955, 135.805, 35.047], 'cellM': 92, 'clearM': 130, 'file': 'routes/scenes/kyoto-farcity.json', 'storeys': [2, 4], 'mansard': False, 'floorM': 12, 'maxBlocks': 10500, 'tiers': ['balanced', 'high'], 'lowBlocks': 1500, 'walls': ['#8a857c', '#a39c8e', '#c9c0ae', '#7a756e', '#b5ab98', '#938b80'],
                     'keepOut': [[35.0245, 135.7625, 560], [35.0393, 135.7300, 260], [35.0276, 135.6897, 260], [35.0300, 135.7137, 190], [35.0036, 135.7790, 110], [34.9672, 135.7735, 150], [35.0160, 135.7824, 170], [35.0129, 135.6776, 190]]}
     S['life'].update(eagles=1, ravens=7)
-    S['finishView'] = {**FINISH_VIEW, 'coastM': 24, 'bearingDeg': 300, 'side': 'right', 'pushM': 18, 'liftM': 9, 'pitchDeg': 2, 'arcM': 8, 'arcUpM': 4}
+    S['finishView'] = {**FINISH_VIEW, 'coastM': 24, 'bearingDeg': 332, 'side': 'right', 'pushM': 14, 'liftM': 10, 'pitchDeg': 1, 'clear': {'fromDeg': 96, 'toDeg': 178, 'rM': 120, 'dipDeg': 3, 'buildM': 80, 'nearDeg': [92, 182]}, 'arcM': 8, 'arcUpM': 4}
     S['preview'] = {'positionM': HEI - 60, 'camera': 'chase'}
     return S
 
 
 # ====================================================================================== Mount Fuji
 def fuji():
-    END = 26800; FIN = END - 60; GATE, G1, G3, G4 = 4300, 9000, 14050, 20300
+    END = 26780; FIN = END - 60; GATE, G1, G3, G4 = 4300, 9000, 14050, 20300
     R = random.Random(83)
     S = base('fuji', 'Mount Fuji', 'Fujiyoshida, Yamanashi, Japan',
              'The sacred mountain by its own toll road. From the blossom and red pines of Fujiyoshida, dead straight at the cone, then long bends up through oak, larch and silver fir, twenty-seven kilometres and nearly fourteen hundred metres to the Fifth Station at the edge of the trees, the snow cone overhead and the cloud below. A cold, clear April dawn.', 8303,
              ['models/nippon/fuji.json'])
     S['osm'].update(corridorM=1000); S['places'].update(buildingsM=260); S['terrainBuild'].update(padM=9000)
     S['sound'] = {'note': 'a shrine bell, bush warblers; higher up only wind in the firs; drums and shouting at the Fifth Station', 'base': {'woods': .4, 'open': .25}}
-    S['timeOfDay'] = 'morning'; S['lighting'] = {'baked': 'morning', 'sun': {'elev': 30, 'az': 112}, 'windowM': 6500, 'tune': {'exposure': 1.1, 'top': '#4a86d0', 'horizon': '#f3dccb', 'sun': '#ffe3c2', 'hemiSky': '#fff1ee', 'hemiGround': '#b3a596'}}
+    S['timeOfDay'] = 'morning'; S['lighting'] = {'baked': 'morning', 'sun': {'elev': 30, 'az': 112}, 'windowM': 6500, 'tune': {'exposure': 1.1, 'top': '#4a86d0', 'horizon': '#e6e4ea', 'sun': '#ffe3c2', 'hemiSky': '#fff1ee', 'hemiGround': '#b3a596'}}
     S['effects'] = {'canopyShade': {}, 'grade': {'saturation': 1.12, 'contrast': .08, 'warm': .12, 'lift': .015, 'sun': 1.14, 'sky': 1.02}}
     S['palette'] = {**S['palette'], 'grass': '#839a52', 'meadow': '#93a45c', 'rock': '#6f625c', 'cliff': '#6b5d57', 'cutRock': '#5f524c', 'scree': '#7a6860', 'forest': '#46603a', 'canopy': '#3c5532', 'shrub': '#66783f', 'water': '#4f7f94', 'shallowWater': '#7fa5a8', 'hay': '#b3a870', 'farmland': '#93a058', 'village': '#a39a8c', 'villageAmount': .65, 'snow': '#f4f6f8', 'farTint': '#a3b2c6', 'farTintAmount': .34, 'alpineScree': .85}
-    S['snowLineM'] = 2780; S['treelineM'] = 2420; S['packs'] = ['japan', 'alps']
+    S['snowLineM'] = 2560; S['treelineM'] = 2420; S['packs'] = ['japan', 'alps']
     V = S['vegetation'] = spring([{'maxM': 1080, 'mix': {'akamatsu': .5, 'sakura': .2, 'konara': .16, 'yamazakura': .14}}, {'maxM': 1620, 'mix': {'konara': .42, 'yamazakura': .16, 'akamatsu': .24, 'alarch': .18}}, {'maxM': 1980, 'mix': {'alarch': .34, 'afir': .34, 'konara': .16, 'aspruce': .16}}, {'mix': {'afir': .52, 'aspruce': .26, 'alarch': .22}}],
                                  {'sakura': .6, 'akamatsu': .25, 'momiji': .15}, {'konara': .6, 'yamazakura': .4}, {'afir': .6, 'aspruce': .4}, cover=('shibakusa', 'kayakusa', 'shibakusa', 'sumire', 'sasa'), canopyM=15, forestDensity=.95, vergeDensity=.8)
     V['windows'].update(everyM=700, at=[G1, 11800, G3, 16200, 18300, G4, 22600, 24600, 25900], atLengthM=280)
     Zs = V['zones']; Zs['broadleafMaxM'] = 1620; Zs['alpine'] = {'alarch': .6, 'afir': .4}; Zs['crowns'] = {**CROWNS, 'alarch': [3, 4], 'afir': [2.8, 4], 'aspruce': [3, 4]}; Zs['roles'] = {**ROLES, 'krummholz': ['pinmugo0', 'pinmugo1'], 'talus': ['yogan0', 'yogan1'], 'stone': 'yogan0'}; Zs['swap'] = {**SWAP, 'rock0': 'yogan0', 'rock1': 'yogan1'}
     alp = json.load(open(os.path.join(I.SC, 'alpedhuez.json')))['suite']['trees']
     S['suite'] = suite(.2, 'red pine and cherry at the foot, oak and larch, then silver fir and spruce to the treeline', .24, ('#8fa25a', '#a0ac66', '#7f9450', '#b3b274'), .04); S['suite']['trees'] = {**{k: v for k, v in alp.items() if k.startswith(('aspruce', 'afir', 'alarch', 'pinmugo'))}, **TREES}
-    S['vista'] = {'rock': {'ribs': .55, 'ledges': .1, 'scree': .8, 'cuts': .4}, 'snow': {'gullies': .9, 'ledges': .3}, 'meadow': {'mottle': .9}, 'forest': {'crowns': 1.0, 'boost': 1.5}, 'haze': {'strength': .3, 'rangeM': 17000, 'falloffM': 1500, 'blue': .5}, 'ridgeInk': {'strength': .26, 'thresh': .22, 'startM': 600}, 'clouds': {'count': 12, 'minM': 7000, 'maxM': 18000, 'spanM': 800}}
-    S['atmosphere'] = {'fogNearM': 5200, 'fogFarM': 70000, 'airDensity': .0001, 'airFalloff': .0011}
+    S['vista'] = {'rock': {'ribs': .55, 'ledges': .1, 'scree': .8, 'cuts': .4}, 'snow': {'gullies': .9, 'ledges': .3, 'blanket': 1}, 'meadow': {'mottle': .9}, 'forest': {'crowns': 1.0, 'boost': 1.5}, 'haze': {'strength': .2, 'rangeM': 24000, 'falloffM': 1500, 'blue': .5}, 'ridgeInk': {'strength': .26, 'thresh': .22, 'startM': 600}, 'clouds': {'count': 12, 'minM': 7000, 'maxM': 18000, 'spanM': 800}}
+    S['atmosphere'] = {'fogNearM': 9000, 'fogFarM': 110000, 'airDensity': .0001, 'airFalloff': .0011}
     S['weather'] = {'presets': ['clear', 'clouds', 'rain'], 'labels': {'clear': 'Clear, sea of cloud below', 'clouds': 'In the cloud', 'rain': 'Mountain rain'}, 'bankBaseM': 1330, 'bankTop': 130, 'bank': .85, 'bankIn': ['clear', 'clouds'], 'bankFadeM': 130, 'fogInM': 900, 'fogMinM': 900, 'bankSky': True, 'bankBurnM': 3800}
-    S['farLand'] = {'file': 'routes/scenes/fuji-far.json', 'nearM': 8500, 'holeM': 5000, 'visibilityM': 90000}
+    S['farLand'] = {'file': 'routes/scenes/fuji-far.json', 'nearM': 8500, 'holeM': 5000, 'visibilityM': 170000}
     Z = lambda a, b, **o: {'fromM': a, 'toM': b, 'surface': 'fresh', 'tone': 1.15, 'warm': .04, **o}
     S['road'] = {'markings': 'fr', 'surface': 'fresh', 'zones': [Z(0, GATE, pavedM=6.8), Z(GATE, G3, surface='worn', tone=1.18, pavedM=6.8), Z(G3, END, surface='worn', tone=1.2, pavedM=6.8, patches=.15)]}
     S['groundMesh'].update(easeM=[9, 32], fineRoad=True)
@@ -254,7 +259,8 @@ def fuji():
     S['buildingKit'] = kit([{'fromM': 0, 'toM': 3400, 'preset': 'shima', 'roofs': {'tile': .6, 'seam': .4}, 'solar': .1}, {'fromM': 3400, 'preset': 'shima', 'roofs': {'seam': 1}, 'walls': {'render': .5, 'boards': .5}}], reachM=4200)
     S['andenes'] = {'fromM': 0, 'toM': 10, 'widthM': 1.5, 'frontM': 22, 'reachM': 500, 'streetsM': 30, 'zones': [], 'forecourts': []}
     S['paving'] = [{'fromM': 0, 'toM': 160, 'reachM': 17, 'color': '#b0aa9c', 'pattern': 'slab'}, {'fromM': GATE - 40, 'toM': GATE + 40, 'reachM': 15, 'color': '#8f8c88', 'pattern': 'plain'}, {'fromM': FIN - 300, 'toM': END, 'reachM': 30, 'color': '#8a8682', 'pattern': 'plain'}] + [{'fromM': m - 30, 'toM': m + 30, 'reachM': 14, 'color': '#85817c', 'pattern': 'plain'} for m in (G3, G4)]
-    S['treeRows'] = [row(40, 1500, 7.8), row(1500, 2600, 7.8, 'right', e=11), row(2700, GATE - 60, 8.4, 'both', ('akamatsu0',), 9, gap=.1)]
+    S['treeRows'] = [row(40, 440, 7.8), row(440, 2400, 15.5, e=10), row(2700, GATE - 60, 8.4, 'both', ('akamatsu0',), 9, gap=.1)]
+    S['viewLanes'] = [{'fromM': 440, 'toM': 2420, 'widthM': 13}]
     S['petals'] = petals((0, 1560, .85), (1560, 2700, .4))
     S['raceDay'] = race(FIN, END, [(0, 170, .5, 2, .8, 'Fujiyoshida'), (G3 - 50, G3 + 50, .25, 1, .8, 'Jukaidai'), (G4 - 60, G4 + 60, .3, 2, .85, 'Ōsawa'), (FIN - 3000, FIN - 2600, .35, 2, .88, 'Okuniwa'), (FIN - 1900, FIN - 1500, .5, 2, .9, 'Okuniwa'), (FIN - 1000, FIN - 300, .9, 2, .94, 'Gogōme'), (FIN - 300, END, 1.3, 3, .98, 'Fuji Gogōme')],
                         ['富士山', 'FUJI ♥', '五合目', 'あと少し!', '日本一'], 83, [JP] * 5 + [HANA, HOSHI], kom=[(FIN - 70, '富士山五合目')])
@@ -273,7 +279,7 @@ def fuji():
     P += [put('jp_basu', m, sd, 7.8, facing='along', rot=0 if sd == 'right' else 180, clearM=5, unlessBuilt=3) for m, sd in ((G3 + 14, dn(G3)), (FIN - 290, 'right'), (FIN - 278, 'right'))]
     P += parked(R, [(m, R.choice(('left', 'right'))) for m in (500, 780, 1100, 1700, 2200, 3000, GATE - 120)] + [(G3 - 22, dn(G3)), (G4 - 22, dn(G4)), (FIN - 2790, dn(FIN - 2790)), (FIN - 330, 'left'), (FIN - 322, 'left')])
     S['life'].update(eagles=2, ravens=6)
-    S['finishView'] = {**FINISH_VIEW, 'coastM': 24, 'brakeMps2': 4, 'bearingDeg': 188, 'side': 'left', 'pushM': 10, 'liftM': 8, 'pitchDeg': 12, 'arcM': 8, 'arcUpM': 4}
+    S['finishView'] = {**FINISH_VIEW, 'coastM': 24, 'brakeMps2': 4, 'bearingDeg': 186, 'side': 'right', 'pushM': 12, 'liftM': 18, 'pitchDeg': 9, 'clear': {'fromDeg': 20, 'toDeg': 86, 'rM': 340, 'dipDeg': -9}, 'arcM': 8, 'arcUpM': 4}
     S['preview'] = {'positionM': 24600, 'camera': 'chase'}
     return S
 
@@ -304,7 +310,7 @@ def tokyo():
     S['buildingKit'] = kit([{'fromM': 0, 'toM': KAJ, 'preset': 'tokyo', 'minFloors': {'n': 8, 'withinM': 90}}, {'fromM': KAJ, 'toM': OTE, 'preset': 'tokyo', 'blades': .12, 'minFloors': {'n': 9, 'withinM': 140}, 'maxFloors': 20}, {'fromM': OTE, 'toM': HBC, 'preset': 'tokyo', 'blades': .05, 'minFloors': {'n': 5, 'withinM': 90}, 'shops': .3}, {'fromM': HBC, 'preset': 'tokyo', 'minFloors': {'n': 8, 'withinM': 90}}], reachM=2600, detailReachM=320, lowKeepM=130, dusk=.8)
     S['andenes'] = {'fromM': 0, 'toM': END, 'widthM': 2.6, 'frontM': 30, 'reachM': 700, 'streetsM': 40, 'maxGrade': .3, 'zones': [[0, OTE - 100], [HBC, END]], 'forecourts': []}
     pv = lambda a, b, r, c='#aaa69c', p='slab', **o: {'fromM': a, 'toM': b, 'reachM': r, 'color': c, 'pattern': p, 'cellM': 5, **o}
-    S['paving'] = [pv(0, KAJ - 20, 15), pv(KAJ - 20, EKI - 60, 16), pv(EKI - 60, EKE + 40, 40, '#b3ada0'), pv(EKE + 40, OTE - 60, 16), pv(OTE - 60, OTE + 60, 20), pv(SAK - 60, HBC - 60, 16, '#b5b0a2'), pv(HBC - 60, G4 - 40, 17), pv(G4 - 40, G4 + 60, 26, '#77767a', 'plain'), pv(G4 + 60, END, 15)]
+    S['paving'] = [pv(0, KAJ - 20, 15), pv(KAJ - 20, EKI - 60, 16), pv(EKI - 60, EKE + 40, 150, '#b3ada0'), pv(EKE + 40, OTE - 60, 16), pv(OTE - 60, OTE + 60, 20), pv(SAK - 60, HBC - 60, 16, '#b5b0a2'), pv(HBC - 60, G4 - 40, 17), pv(G4 - 40, G4 + 60, 26, '#77767a', 'plain'), pv(G4 + 60, END, 15)]
     S['treeRows'] = [row(30, KAJ - 40, 8.2, 'both', ('keyaki0',), 22, scale=.45), row(EKI - 40, EKE - 20, 8.6, 'left', ('keyaki0',), 13, scale=.7), row(OTE + 80, TAK - 60, 8.2, 'left', ('kuromatsu0', 'sakura0', 'kuromatsu1'), 10), row(TAK + 80, CHI - 60, 8, 'both', e=8), row(CHI - 60, CHI + 420, 8, 'both', e=7.5), row(HAN - 260, HAN + 260, 8.2, 'left', e=8.5), row(HAN + 300, SAK - 120, 8.2, 'left', ('sakura0', 'kuromatsu0', 'sakura1'), 9), row(SAK + 60, HBC - 90, 8.6, 'left', ('kuromatsu0', 'kuromatsu1'), 12), row(G4 + 60, END - 10, 8.2, 'both', ('keyaki0',), 22, scale=.45)]
     S['petals'] = petals((TAK + 40, CHI + 480, 1), (HAN - 280, SAK - 100, .7), (0, 200, .25), (G4 + 40, END, .25), light=.95)
     S['raceDay'] = race(FIN, END, [(0, 150, 1.3, 3, .97, 'Finish'), (150, 300, .7, 2, .9, 'Ginza'), (EKI + 60, EKE - 60, .6, 2, .88, 'Tokyo Station'), (CHI - 40, CHI + 200, .5, 2, .85, 'Chidorigafuchi'), (SAK - 70, SAK + 70, .4, 2, .85, 'Sakuradamon'), (NIJ - 60, NIJ + 80, .45, 2, .85, 'Nijūbashi'), (G4 - 110, G4 + 80, 1.2, 3, .95, 'Ginza 4-chōme'), (END - 240, END, 1.2, 3, .97, 'Chūō-dōri')], ['東京 ♥', '銀座', 'ラスト一周', 'SPRINT', '風の都'], 84, [JP] * 4 + [HANA, HOSHI], start=None)

@@ -169,6 +169,8 @@ export class StylizedTerrain {
       const B = this.footprintPlan.buildings;
       this._routePlace = this._routePlace.filter((q) => !q.unlessBuilt || !B.some((b) => Math.abs(b.x - q.x) < 40 && Math.abs(b.z - q.z) < 40 && Math.hypot(b.x - q.x, b.z - q.z) < b.r + q.unlessBuilt));
     }
+    // [japan] viewLanes: [{ fromM, toM, widthM }] — the wood stands this far back from the road's centre, so the mountain at its end is seen
+    if (this.footprintPlan) for (const v of this.config.viewLanes || []) if (v.lat != null) { const q = this.proj.toLocal(v.lat, v.lon); this.footprintPlan.clearings.push({ x: q.x, z: q.z, r: v.widthM || 13 }); } else this.route.dist.forEach((d, i) => { if (d < v.fromM || d > v.toM) return; const q = this.proj.toLocal(this.route.lat[i], this.route.lon[i]); this.footprintPlan.clearings.push({ x: q.x, z: q.z, r: v.widthM || 13 }); });
     if (this.footprintPlan && this._routePlace.length) {
       const cut = this._routePlace.filter((q) => q.clearM);
       this.footprintPlan.buildings = this.footprintPlan.buildings.filter((b) => !cut.some((q) => Math.hypot(b.x - q.x, b.z - q.z) < q.clearM + b.r * .5));

@@ -201,6 +201,11 @@ def main():
                 print(f"  abutments raised: {up.sum()} cells")
     if cfg.get('coastline'):
         H = coast_sea(rid, cfg, H, LA, LO, north, west, south, east, mlat, mlon)
+    for mt in cfg.get('moats', []):   # [japan] a castle's tidal moat: sea between two boxes [south, west, north, east], clear of the road by clearM
+        box = lambda b: (LA > b[0]) & (LA < b[2]) & (LO > b[1]) & (LO < b[3])
+        ring = box(mt['outer']) & ~box(mt['inner'])
+        for p in pts[::2]: ring &= np.hypot((LA - p[0]) * mlat, (LO - p[1]) * mlon) > mt.get('clearM', 16)
+        H[ring] = mt.get('bedM', -2.5); print(f"  moat: {int(ring.sum())} cells")
     if cfg.get('lakes'):
         del LA, LO
         osm = osm_water(rid, cfg, H.shape, north, west, mlat, mlon, pts) if cfg.get('osmWater') else None

@@ -92,7 +92,7 @@ export function makeBladeMesh(list, land, dusk = 0) {
     const { nx, nz, off, al } = best, tx = -nz, tz = nx, sd = h(R, 2) < .5 ? -1 : 1, len = Math.min(H - 5, 4 + h(R, 3) * 5), w = len / 4 * .9, x0 = r.cx + nx * (off + .25) + tx * sd * (al - .9), z0 = r.cz + nz * (off + .25) + tz * sd * (al - .9), y0 = land.heightAt(x0, z0) + 4.2;
     const k = Math.floor(h(R, 4) * 24), u0 = (k % 12) / 12, v1 = 1 - Math.floor(k / 12) / 2, v0 = v1 - .5, e = .17;
     const P = (a, s, y) => [x0 + nx * a + tx * s, y0 + y, z0 + nz * a + tz * s];
-    quad(P(w, e, 0), P(0, e, 0), P(0, e, len), P(w, e, len), [tx, 0, tz], u0, v0, u0 + 1 / 12, v1); quad(P(0, -e, 0), P(w, -e, 0), P(w, -e, len), P(0, -e, len), [-tx, 0, -tz], u0, v0, u0 + 1 / 12, v1);
+    quad(P(0, e, 0), P(w, e, 0), P(w, e, len), P(0, e, len), [tx, 0, tz], u0, v0, u0 + 1 / 12, v1); quad(P(w, -e, 0), P(0, -e, 0), P(0, -e, len), P(w, -e, len), [-tx, 0, -tz], u0, v0, u0 + 1 / 12, v1);
     quad(P(w, -e, 0), P(w, e, 0), P(w, e, len), P(w, -e, len), [nx, 0, nz], u0 + .002, v0 + .01, u0 + .004, v0 + .02);
   }
   if (!pos.length) return null;
