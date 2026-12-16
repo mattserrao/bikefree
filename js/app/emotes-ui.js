@@ -1,6 +1,6 @@
 // [1.3.1] Emotes on the ride screen (owner: "Salutes and emotes: automatic on wins … a button to play one anytime").
 //   - the 🙌 button (or E) opens the list of emotes earned (js/kit/catalog.js EMOTE_ITEMS: unlocked like kit); a pick, or
-//     its number 1–8 while the list is open, plays it on your rider (js/world/rider.js emote: the arms leave the bars only
+//     its number 1–9 while the list is open, plays it on your rider (js/world/rider.js emote: the arms leave the bars only
 //     when it's safe — seated, not sprinting, not on a steep climb — so in a sprint it waits for you to ease off)
 //   - a win plays one by itself ('bf:celebrate' { kind }): a race or a stage won (arms up), a segment's top time over
 //     another rider (fist pump, once earned), a tour won (the bow for the grand tour, crossed arms, once earned)

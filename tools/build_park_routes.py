@@ -514,6 +514,13 @@ def build(key):
     elif one:
         ground = dem.bare_sampler(pts, park['bareEarthM'], spots=park.get('spotHeights'), river=park.get('walledRiver')) if park.get('bareEarthM') else elevation
         eles = road_profile([max(park.get('min_ele', -1e9), ground(lat, lon)) for lat, lon in pts], **park.get('profile_opts', {}))
+        if any(l['by'] == 'street' for l in park.get('legs') or []):   # [france] an avenue ridden both ways: its two carriageways at one height
+            for _ in range(3):
+                e2 = list(eles)
+                for i, q in enumerate(pts):
+                    d, k = min(((haversine(q, pts[j]), j) for j in range(len(pts)) if abs(i - j) > 25 and abs(q[0] - pts[j][0]) < 2.2e-4 and abs(q[1] - pts[j][1]) < 3.3e-4), default=(99, 0))
+                    if d < 24: e2[i] = (eles[i] + eles[k]) / 2
+                eles = [sum(e2[max(0, min(len(e2) - 1, i + o))] * w for o, w in zip(range(-4, 5), (1, 2, 3, 4, 5, 4, 3, 2, 1))) / 25 for i in range(len(e2))]
     elif oab:
         # road profile on the outbound leg, mirrored for the way back (both legs identical)
         half = (len(pts) + 1) // 2

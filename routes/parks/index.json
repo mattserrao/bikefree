@@ -324,7 +324,7 @@
     "name": "Paris",
     "park": "Champs-Élysées → Montmartre → Sacré-Cœur → Arc de Triomphe → Louvre → Champs-Élysées, Paris, France",
     "km": 16.2,
-    "climbM": 127,
+    "climbM": 126,
     "file": "routes/parks/paris.gpx",
     "oneWay": true,
     "stops": [
@@ -347,10 +347,10 @@
     ],
     "stats": {
       "total": 32340,
-      "ascent": 262.63455059596106,
+      "ascent": 258.84165766415083,
       "turnS": 16170,
       "oneWay": {
-        "ascent": 126.9385952080907
+        "ascent": 125.50058063446878
       },
       "stageRoute": true
     },
