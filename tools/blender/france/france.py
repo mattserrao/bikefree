@@ -23,11 +23,11 @@ import math, os, random, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'italia'))
 from italia import K, arch, bar as _bar, bx, cyl, gable, hip, wheel, window, DARK, GLASS, IRON, BRONZE, WHITE
 
-LIME, LIME_D, LIME_S = '#e2d6ba', '#cbbd9d', '#b5a685'          # Paris limestone: face, shade, joints
+LIME, LIME_D, LIME_S = '#e2d8cc', '#cbc0b0', '#b5aa98'          # Paris limestone: face, shade, joints
 ZINC, SLATE, GILT = '#8a949c', '#4c525b', '#cfa63c'
 GREEN, GREEN_D = '#2c4a3a', '#213a2d'                            # the city's cast iron
 BRICK, BRICK_D, TILE, STONE, STONE_D = '#8f6353', '#775042', '#8a5746', '#b8ae9a', '#9a907c'
-WOOD, WOOD_D, CONC, CONC_D = '#7a5a3c', '#5c422b', '#c3bfb4', '#a8a498'
+WOOD, WOOD_D, CONC, CONC_D = '#7a5a3c', '#5c422b', '#b5b0a4', '#9c978b'
 
 
 def bar(M, a, b, r, col, seg=5):
@@ -505,16 +505,16 @@ def oval(r, n):
 def velodrome(lod):
     M = K.Mesh(f'velodrome-{lod}'); n = (22, 12, 6)[lod]
     open_ = lambda x, y: x < -47 and y < -22                       # (the riders' gate: in from the avenue at the home straight's start)
-    lanes = ((52.8, -.25), (54.2, .35), (55.8, 1.15), (57.4, 2.1), (58.8, 3.1))
+    lanes = ((52.8, .16), (54.2, .35), (55.8, 1.15), (57.4, 2.1), (58.8, 3.1))
     S = [[(x, y, z) for x, y, *_ in oval(r, n)] for r, z in lanes]; N = len(S[0])
-    flat = [[(x, y, z) for x, y, *_ in oval(r, n)] for r, z in ((37.5, -.3), (38, -.015), (45.5, -.015), (53.2, -.015))]     # the concrete floor the line is ridden on
+    flat = [[(x, y, z) for x, y, *_ in oval(r, n)] for r, z in ((37.5, -.3), (38, .2), (45.5, .2), (53.2, .2))]     # the concrete floor, just over the road's own ribbon
     for k in range(N):
         j = (k + 1) % N
-        for i in range(3): M.quad(flat[i][k], flat[i + 1][k], flat[i + 1][j], flat[i][j], ('#9fb3c4', '#cfcbc0', '#c9c5ba')[i])
+        for i in range(3): M.quad(flat[i][k], flat[i + 1][k], flat[i + 1][j], flat[i][j], ('#8fa3b4', '#b1ab9f', '#aaa498')[i])
     for k in range(N):
         j = (k + 1) % N; a = S[2][k]; b = S[2][j]
         if open_(a[0], a[1]) or open_(b[0], b[1]): continue
-        for i in range(len(S) - 1): M.quad(S[i + 1][k], S[i + 1][j], S[i][j], S[i][k], (CONC, '#cbc7bc', CONC, '#bbb7ab')[i]) if 0 else M.quad(S[i][k], S[i + 1][k], S[i + 1][j], S[i][j], (CONC, '#cbc7bc', CONC, '#bbb7ab')[i])
+        for i in range(len(S) - 1): M.quad(S[i + 1][k], S[i + 1][j], S[i][j], S[i][k], (CONC, '#bbb6aa', CONC, '#aca79b')[i]) if 0 else M.quad(S[i][k], S[i + 1][k], S[i + 1][j], S[i][j], (CONC, '#bbb6aa', CONC, '#aca79b')[i])
         p, q = S[-1][k], S[-1][j]; out = lambda v: (v[0] * 1.004, v[1] * 1.006)
         M.quad((*out(p), 3.1), (*out(p), -3), (*out(q), -3), (*out(q), 3.1), CONC_D); M.quad(p, (*out(p), 3.1), (*out(q), 3.1), q, WHITE)
         for z in ((3.6, 4.1) if lod < 2 else (4.0,)): bar(M, (p[0], p[1], z), (q[0], q[1], z), .035, '#dfe3e4', 3)
@@ -522,6 +522,8 @@ def velodrome(lod):
         if lod < 2:                                               # the measuring lines: black, red, blue
             for r, z, c in ((53.3, -.02, '#2a2a2c'), (54.5, .52, '#b8352c'), (56.6, 1.64, '#2f5f9a')):
                 o = oval(r, n); o2 = oval(r + .16, n); u, v, s, t = o[k], o2[k], o2[j], o[j]; M.quad((u[0], u[1], z), (v[0], v[1], z + .09), (s[0], s[1], z + .09), (t[0], t[1], z), c)
+    for k in range(12):                                           # the mown infield, in stripes
+        x0, x1 = -92.6 + k * 185.2 / 12, -92.6 + (k + 1) * 185.2 / 12; e = lambda x: 37.6 if abs(x) < OV else math.sqrt(max(0, 37.6 ** 2 - (abs(x) - OV) ** 2)); M.quad((x0, -e(x0), .02), (x1, -e(x1), .02), (x1, e(x1), .02), (x0, e(x0), .02), ('#66833f', '#6f8d46')[k % 2])
     # the infield: a low rail, the flagpoles, the scoreboard
     for k in range(8): x = -35 + k * 10; cyl(M, x, 0, -.5, 9, .06, '#d8dcde', 5); bx(M, x + .06, x + 1.9, -.02, .02, 7.6, 8.9, ('#2d4f94', WHITE, '#c8342c', '#e8b92c')[k % 4])
     bx(M, 55, 63, -12, -11.4, 3, 8, '#23272b'); bx(M, 55.4, 62.6, -11.4, -11.36, 3.4, 7.6, '#39424a'); [bx(M, x, x + .3, -11.8, -11.5, -1, 3, IRON) for x in (56, 61.7)]
@@ -613,8 +615,8 @@ def champ(name, lod, h, top, side, rows, fleck=None, seed=1):
             y0, y1 = -12 + j * 24 / m, -12 + (j + 1) * 24 / m; hh = h * R.uniform(.88, 1.08); xm = (x0 + x1) / 2
             M.quad((x0 + gap, y0, hh * .86), (xm, y0, hh), (xm, y1, hh), (x0 + gap, y1, hh * .86), c); M.quad((xm, y0, hh), (x1 - gap, y0, hh * .86), (x1 - gap, y1, hh * .86), (xm, y1, hh), R.choice(top))
         M.quad((x0, -12, -.1), (x0 + gap, -12, h * .86), (x0 + gap, 12, h * .86), (x0, 12, -.1), side); M.quad((x1 - gap, -12, h * .86), (x1, -12, -.1), (x1, 12, -.1), (x1 - gap, 12, h * .86), side)
-    for y, f in ((-12, 1), (12, -1)): q = [(-12, y, -.8), (12, y, -.8), (12, y, h * .86), (-12, y, h * .86)]; M.face(q if f > 0 else q[::-1], side)
-    for x, f in ((-12, -1), (12, 1)): q = [(x, -12, -.8), (x, 12, -.8), (x, 12, h * .86), (x, -12, h * .86)]; M.face(q if f > 0 else q[::-1], side)
+    for y, f in ((-12, 1), (12, -1)): q = [(-12.8, y * 1.07, -1.6), (12.8, y * 1.07, -1.6), (12, y, h * .86), (-12, y, h * .86)]; M.face(q if f > 0 else q[::-1], side)
+    for x, f in ((-12, -1), (12, 1)): q = [(x * 1.07, -12.8, -1.6), (x * 1.07, 12.8, -1.6), (x, 12, h * .86), (x, -12, h * .86)]; M.face(q if f > 0 else q[::-1], side)
     if fleck and lod == 0:
         for _ in range(420): x, y, r = R.uniform(-11.8, 11.8), R.uniform(-11.8, 11.8), R.uniform(.12, .28); M.face([(x - r, y, h * .9), (x + r, y + .1, h * .95), (x, y + r * .4, h + R.uniform(.08, .3))], R.choice(fleck)); M.face([(x + r, y + .1, h * .95), (x - r, y, h * .9), (x, y - r * .4, h + R.uniform(.08, .3))], R.choice(fleck))
     return M

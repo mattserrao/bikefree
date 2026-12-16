@@ -103,12 +103,12 @@ export const SCENE_FIELDS = {
   verge: { type: 'object', tool: T + 'roadside/verge.js', keys: ['markers', 'poles', 'posts', 'debris', 'reachM'], doc: 'mile markers, snow poles, delineators, rockfall' },
   signs: { type: 'array', tool: T + 'roadside/details.js', keys: ['atM', 'side', 'label', 'subtitle', 'direction', 'lateralM', 'kind', 'symbol'], doc: 'guide, warning, DEC and diamond signs' },
   lookouts: { type: 'array', tool: T + 'roadside/details.js', keys: ['atM', 'side', 'widthM', 'lengthM', 'style'], doc: 'turnouts / overlooks beside the road (style \'concrete\': a poured pad and balustrade)' },
-  farCity: { type: 'object', tool: T + 'landmarks/far-city.js', keys: ['box', 'cellM', 'clearM', 'file', 'cores', 'maxBlocks', 'tiers', 'lowBlocks', 'landmarks', 'floorM'], doc: 'a distant city below the climb: WorldCover blocks (tools/build_far_city.py) and its hills\' landmarks' },
+  farCity: { type: 'object', tool: T + 'landmarks/far-city.js', keys: ['box', 'cellM', 'clearM', 'file', 'cores', 'maxBlocks', 'tiers', 'lowBlocks', 'landmarks', 'floorM', 'storeys', 'keepOut', 'mansard', 'walls'], doc: 'a distant city below the climb: WorldCover blocks (tools/build_far_city.py) and its hills\' landmarks' },
   finishView: { type: 'object', tool: 'js/world/world.js', keys: ['coastM', 'lane', 'turnDeg', 'bearingDeg', 'side', 'swingS', 'liftM', 'summaryDelayS', 'viewDeg', 'clear', 'pushM', 'pitchDeg', 'holdS', 'brakeMps2', 'arcM', 'arcUpM'], doc: 'a point-to-point finish: the roll-out eases to a lane and turns the bike toward the view; once stopped the camera swings to it apart from the bike, then the summary' },
   roadStub: { type: 'object', tool: 'js/world/stylized-terrain.js', keys: ['lengthM', 'liftM', 'path', 'markings'], doc: 'the road drawn on past a one-way stage\'s end, its corridor cleared' },
   coastRocks: { type: 'boolean', tool: T + 'roadside/details.js', doc: 'false: no shoreline rocks or sea stacks (an inland road)' },
   seaStacks: { type: 'array', keys: ['atM', 'offshoreM', 'widthM', 'heightM'], doc: 'coast: rocks offshore' },
-  poles: { type: 'object', tool: T + 'structures/settlement.js', keys: ['side', 'spacingM', 'lateralM'], doc: 'utility poles with wires' },
+  poles: { type: 'object', tool: T + 'structures/settlement.js', keys: ['side', 'spacingM', 'lateralM', 'toM'], doc: 'utility poles with wires' },
 
   // structures
   towns: { type: 'array', tool: T + 'structures/settlement.js', keys: ['name', 'fromM', 'toM', 'setbackM', 'spacingM', 'skip'], doc: 'villages facing the road (forest-edge layout)' },

@@ -30,15 +30,15 @@
    {
     "id": "louvre",
     "name": "Louvre",
-    "lat": 48.861504,
-    "lon": 2.334339,
+    "lat": 48.861458,
+    "lon": 2.334299,
     "r": 70
    },
    {
     "id": "concorde",
     "name": "Place de la Concorde",
-    "lat": 48.866712,
-    "lon": 2.321993,
+    "lat": 48.86672,
+    "lon": 2.321951,
     "r": 80
    }
   ],
@@ -46,8 +46,8 @@
    {
     "id": "finish",
     "name": "Arrivo, Champs-Élysées",
-    "lat": 48.871128,
-    "lon": 2.303586,
+    "lat": 48.871141,
+    "lon": 2.303548,
     "r": 40
    }
   ]
