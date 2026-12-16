@@ -26,7 +26,7 @@ sys.path[:0] = [os.path.join(ROOT, 'tools', 'blender', 'france'), os.path.join(R
 from france import K, arch, bar, bx, champ, cyl, dome, gable, hip, oblong, seg, tyre, wheel, window, DARK, GLASS, WHITE
 
 GRAN, GRAN_D, GRAN_L, GRASS, GRASS_D = '#b5b0a4', '#8f8a7e', '#cbc6b8', '#7f9a4a', '#6d8840'     # Machu Picchu's white granite and its lawns
-PINK, PINK_D, DRY, DRY_D = '#b39d8c', '#8d7868', '#a39a5c', '#8f8650'                            # Ollantaytambo's rhyolite, dry-season grass
+PINK, PINK_D, DRY, DRY_D = '#bd9478', '#967058', '#a39a5c', '#8f8650'                            # Ollantaytambo's rhyolite, dry-season grass
 ADOBE, ADOBE_D, TEJA, TEJA_D, THATCH = '#b98d66', '#9c7250', '#a8603f', '#8c4d33', '#a08a56'
 WOOD, WOOD_D, ZINC, RUST = '#7a5a3c', '#5c422b', '#9a9d9c', '#8a5a40'
 SALT, SALT_D, SALT_S = '#efece4', '#d8d3c8', '#c2bbad'
@@ -74,7 +74,7 @@ def resample(P, step):
     return out
 
 
-def terrace(M, G, P, lod, rise, cols, lawn, R, deep=4.0, maxw=7.0):
+def terrace(M, G, P, lod, rise, cols, lawn, R, deep=4.0, maxw=7.0, lift=0.0):
     """A retaining wall on the hillside: its stone face downhill, a flat lawn behind it as far as the slope allows."""
     P = resample(P, (4, 9, 18)[lod])
     if len(P) < 2: return
@@ -85,10 +85,10 @@ def terrace(M, G, P, lod, rise, cols, lawn, R, deep=4.0, maxw=7.0):
         row.append([x, y, nx, ny, G.z(x, y), g, nx * ux + ny * uy])
     sg = 1 if sum(r[6] for r in row) >= 0 else -1                                  # the side of the line that is uphill
     # the wall's top steps with the ground, but is level over ~12 m
-    tops = [r[4] + rise for r in row]
+    tops = [r[4] + rise + lift for r in row]
     for _ in range(3): tops = [(tops[max(0, i - 1)] + tops[i] * 2 + tops[min(len(tops) - 1, i + 1)]) / 4 for i in range(len(tops))]
     for i in range(len(row) - 1):
-        A, B = row[i], row[i + 1]; w = min(maxw, max(1.4, rise / max(.12, (A[5] + B[5]) / 2)))
+        A, B = row[i], row[i + 1]; w = min(maxw, max(1.4, (rise + lift) / max(.12, (A[5] + B[5]) / 2)))
         a0, b0 = (A[0], A[1]), (B[0], B[1]); a1, b1 = (A[0] + A[2] * sg * w, A[1] + A[3] * sg * w), (B[0] + B[2] * sg * w, B[1] + B[3] * sg * w); t, u = tops[i], tops[i + 1]
         n = 1 if lod else 2
         for k in range(n):
@@ -99,7 +99,7 @@ def terrace(M, G, P, lod, rise, cols, lawn, R, deep=4.0, maxw=7.0):
         if lod == 0: c = R.choice(cols); q = [(*a0, t + .02), (*b0, u + .02), (b0[0] + (b1[0] - b0[0]) / w * .5, b0[1] + (b1[1] - b0[1]) / w * .5, u + .05), (a0[0] + (a1[0] - a0[0]) / w * .5, a0[1] + (a1[1] - a0[1]) / w * .5, t + .05)]; M.quad(*(q if sg > 0 else q[::-1]), c)
 
 
-def wallrun(M, P, z0, z1, t, cols, R, lod):
+def wallrun(M, P, z0, z1, t, cols, R, lod, cap=None):
     """A free-standing wall along P (2D), `t` thick, from z0 to z1 (lists, one per point)."""
     for i in range(len(P) - 1):
         (ax, ay), (bx_, by) = P[i], P[i + 1]; L = math.dist(P[i], P[i + 1])
@@ -107,7 +107,7 @@ def wallrun(M, P, z0, z1, t, cols, R, lod):
         nx, ny = -(by - ay) / L * t / 2, (bx_ - ax) / L * t / 2; c = R.choice(cols)
         A, B = [(ax + nx, ay + ny), (bx_ + nx, by + ny)], [(ax - nx, ay - ny), (bx_ - nx, by - ny)]
         M.quad((*B[0], z0[i]), (*B[1], z0[i + 1]), (*B[1], z1[i + 1]), (*B[0], z1[i]), c); M.quad((*A[1], z0[i + 1]), (*A[0], z0[i]), (*A[0], z1[i]), (*A[1], z1[i + 1]), R.choice(cols))
-        M.quad((*B[0], z1[i]), (*B[1], z1[i + 1]), (*A[1], z1[i + 1]), (*A[0], z1[i]), GRAN_L)
+        M.quad((*B[0], z1[i]), (*B[1], z1[i + 1]), (*A[1], z1[i + 1]), (*A[0], z1[i]), cap or cols[-1])
         for (p, q, k) in ((A[0], B[0], i), (B[1], A[1], i + 1)): M.quad((*p, z0[k]), (*q, z0[k]), (*q, z1[k]), (*p, z1[k]), c)
 
 
@@ -144,9 +144,10 @@ CIT = (-13.16365, -72.54500)
 MP = [None]
 def citadel(lod, name, box):
     if not MP[0]: MP[0] = Ruin('machupicchu', *CIT, 'ciudadela')
-    G = MP[0]; M = K.Mesh(f'{name}-{lod}'); R = random.Random(11); cols = [GRAN, GRAN, GRAN_D, '#a8a397', '#bfbaad', '#9c978a']; lawn = [GRASS, GRASS, GRASS_D, '#8ba455', '#769248']
+    G = MP[0]; M = K.Mesh(f'{name}-{lod}'); lod = max(0, lod - 1)
+    R = random.Random(11); cols = [GRAN, GRAN, GRAN_D, '#a8a397', '#9c978a', '#bfbaad']; lawn = [GRASS, GRASS, '#7a9547', '#839e4d']
     for kind, P in G.lines(box):
-        if kind == 'retaining_wall': terrace(M, G, P, lod, 2.4, cols, lawn, R)
+        if kind == 'retaining_wall': terrace(M, G, P, lod, 2.4, cols, lawn, R, maxw=9, lift=.4)
         else:
             Q = resample(P, (3, 7, 14)[lod]); Z = [G.z(*p) for p in Q]; wallrun(M, Q, [z - 1.5 for z in Z], [z + 2.0 for z in Z], .8, cols, R, lod)
     for t, ring in G.rings(box, lambda t: t.get('building') in ('ruins', 'yes')):
@@ -157,7 +158,7 @@ def citadel(lod, name, box):
 # in three pieces, so that each has its own distance for detail: the upper town and the farming terraces, the middle, the far side
 def ciudadela(lod): return citadel(lod, 'ciudadela', (-13.16552, -13.16405, -72.5466, -72.5432))
 def ciudadelab(lod): return citadel(lod, 'ciudadelab', (-13.16405, -13.1632, -72.5466, -72.5432))
-def ciudadelac(lod): return citadel(lod, 'ciudadelac', (-13.1632, -13.1615, -72.5466, -72.5428))
+def ciudadelac(lod): return citadel(lod, 'ciudadelac', (-13.1632, -13.1615, -72.5466, -72.5434))
 
 
 FOR = (-13.2561, -72.26565)
@@ -165,9 +166,10 @@ OL = [None]
 def fortaleza(lod):
     """Ollantaytambo: seventeen great terraces, the stair beside them, the wall of the six monoliths and the houses above."""
     if not OL[0]: OL[0] = Ruin('vallesagrado', *FOR, 'fortaleza')
-    G = OL[0]; M = K.Mesh(f'fortaleza-{lod}'); R = random.Random(12); cols = [PINK, PINK, PINK_D, '#a58f7e', '#bfa997', '#998473']; lawn = ['#9aa05a', DRY, '#8a9a50', '#a8a062']
+    G = OL[0]; M = K.Mesh(f'fortaleza-{lod}'); lod = max(0, lod - 1)   # (seen whole from the line, 150 m off)
+    R = random.Random(12); cols = [PINK, PINK, '#b58c70', '#b9906f', '#c29a7d', '#ae8669']; lawn = ['#9aa050', '#a59a54', '#8a9a48', '#aaa05a']
     for kind, P in G.lines((-13.2571, -13.2553, -72.2664, -72.2649)):
-        if kind == 'retaining_wall': terrace(M, G, P, lod, 2.9, cols, lawn, R, maxw=6)
+        if kind == 'retaining_wall': terrace(M, G, P, lod, 2.9, cols, lawn, R, maxw=13, lift=1.0)
         else: Q = resample(P, (3, 7, 14)[lod]); Z = [G.z(*p) for p in Q]; wallrun(M, Q, [z - 1.5 for z in Z], [z + 2.2 for z in Z], .9, cols, R, lod)
     # the long wall round the hill's foot, up to the Temple of the Sun
     for kind, P in G.lines((-13.2580, -13.2564, -72.2687, -72.2658)):
@@ -184,9 +186,9 @@ def fortaleza(lod):
     # the stair up beside the terraces
     a, b = G.xy(-13.25716, -72.26565), G.xy(-13.25665, -72.26630); n = (46, 20, 8)[lod]
     for k in range(n):
-        p, q = [(a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u) for u in (k / n, (k + 1) / n)]; h = G.z(*q) + .7; L = math.dist(p, q); nx, ny = -(q[1] - p[1]) / L * 1.6, (q[0] - p[0]) / L * 1.6
-        M.quad((p[0] - nx, p[1] - ny, h), (q[0] - nx, q[1] - ny, h), (q[0] + nx, q[1] + ny, h), (p[0] + nx, p[1] + ny, h), '#cbb9a6'); quad2(M, (p[0] + nx, p[1] + ny, h - 1.6), (p[0] - nx, p[1] - ny, h - 1.6), (p[0] - nx, p[1] - ny, h), (p[0] + nx, p[1] + ny, h), PINK_D)
-        for s in (-1, 1): quad2(M, (p[0] + nx * s, p[1] + ny * s, h - 2), (q[0] + nx * s, q[1] + ny * s, h - 2), (q[0] + nx * s, q[1] + ny * s, h + .5), (p[0] + nx * s, p[1] + ny * s, h + .5), PINK)
+        p, q = [(a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u) for u in (k / n, (k + 1) / n)]; h0, h = G.z(*p) + 1.3, G.z(*q) + 1.3; L = math.dist(p, q); nx, ny = -(q[1] - p[1]) / L * 1.8, (q[0] - p[0]) / L * 1.8
+        M.quad((p[0] - nx, p[1] - ny, h0 + .12), (q[0] - nx, q[1] - ny, h), (q[0] + nx, q[1] + ny, h), (p[0] + nx, p[1] + ny, h0 + .12), ['#d3c3b1', '#bfae9b'][k % 2])
+        for s in (-1, 1): quad2(M, (p[0] + nx * s, p[1] + ny * s, h0 - 3.4), (q[0] + nx * s, q[1] + ny * s, h - 3.4), (q[0] + nx * s, q[1] + ny * s, h + .6), (p[0] + nx * s, p[1] + ny * s, h0 + .6), PINK)
     return M
 
 
@@ -474,9 +476,18 @@ def izquierda(lod):
     bx(M, -.45, .15, .09, .1, 1.87, 2.03, DARK); M.face([(.12, .1, 1.65), (.5, .1, 1.95), (.12, .1, 2.25)][::-1], DARK); M.face([(.12, .1, 1.65), (.5, .1, 1.95), (.12, .1, 2.25)], DARK); return M
 
 
+def rock(M, x, y, r, R, n):
+    """One broken block: a tilted, uneven prism with a chipped top."""
+    a0 = R.uniform(0, 6); P = [(math.cos(a0 + k / n * math.tau) * r * R.uniform(.7, 1.15), math.sin(a0 + k / n * math.tau) * r * R.uniform(.7, 1.15)) for k in range(n)]; lx, ly = R.uniform(-.3, .3) * r, R.uniform(-.3, .3) * r; C = ['#8a8072', '#776d60', '#9a9080', '#6f6a58']
+    H = [r * R.uniform(.55, 1.1) for _ in P]; top = (x + lx, y + ly, r * R.uniform(1.0, 1.3))
+    for k in range(n):
+        q = (k + 1) % n; a, b = P[k], P[q]; u = lambda p, h: (x + p[0] * .8 + lx * .6, y + p[1] * .8 + ly * .6, h)
+        M.quad((x + a[0], y + a[1], -.4), (x + b[0], y + b[1], -.4), u(b, H[q]), u(a, H[k]), R.choice(C)); M.face([u(a, H[k]), u(b, H[q]), top], R.choice(C))
+
+
 def piedras(lod):
     M = K.Mesh(f'piedras-{lod}'); R = random.Random(56)
-    for k in range((16, 9, 4)[lod]): r = R.uniform(.25, .9) * (1 - k * .02); x, y = R.uniform(-2.4, 2.4), R.uniform(-1.6, .7); n = 6; cyl(M, x, y, -.4, r * .5, r, R.choice(['#8a8072', '#776d60', '#9a9080', '#6f6a58']), n, r * .85); cyl(M, x, y, r * .5, r * .95, r * .85, R.choice(['#8f8576', '#807667']), n, r * .35)
+    for k in range((16, 9, 4)[lod]): rock(M, R.uniform(-2.4, 2.4), R.uniform(-1.6, .7), R.uniform(.2, .75) * (1 - k * .03), R, 5)
     return M
 
 

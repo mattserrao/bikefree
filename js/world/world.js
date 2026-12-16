@@ -737,7 +737,7 @@ export class World {
     else if (this.stylized) t = { ...t, sunI: key === 'golden' ? 2.5 : 2.1, hemiI: key === 'golden' ? .95 : 1.1,
       ...(key === 'midday' ? { elev: 46, az: 238, top: '#70a9d2', horizon: '#d5e2db', hemiSky: '#e8f0ed', hemiGround: '#9c9d7e', sun: '#fff2d5', exposure: 1.03 } : {}) };
     const tune = this.route.scene?.lighting?.tune;   // [osnabrueck] the scene's own take on its baked time
-    if (tune && this.stylized && this.baked && key === this.baked.time) t = { ...t, ...tune };
+    if (tune && this.stylized && (this.baked ? key === this.baked.time : this.route.scene.rideLight && key === (this.route.scene.timeOfDay || 'midday'))) t = { ...t, ...tune };
     // [zwift-look] a scene's key light (the grade effect: sun ×, sky light ×)
     if (this.lightTune && !t.night) t = { ...t, sunI: t.sunI * this.lightTune.sun, hemiI: t.hemiI * this.lightTune.sky, exposure: t.exposure * this.lightTune.exposure };
     this.timeKey = key;
@@ -835,7 +835,7 @@ export class World {
     }
     // [suite] the shared sky dome in place of the scene's own sky (its zenith from the scene background, its haze the
     // fog's); at night the scene's sky (its stars) comes back
-    if (this.suite && this.effects) { (this.scene.background ||= new THREE.Color()).set(t.top); this.sky.visible = !!t.night; SURFACE_SUN.value.copy(dir); }
+    if (this.suite && this.effects) { (this.scene.background ||= new THREE.Color()).set(t.top); (this._bgTop ||= new THREE.Color()).set(t.top); this.sky.visible = !!t.night; SURFACE_SUN.value.copy(dir); }
     this.baked?.setLight(t);   // [baked-light]
     this.look?.applyLight();
   }

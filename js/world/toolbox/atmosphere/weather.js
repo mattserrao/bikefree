@@ -28,6 +28,7 @@ ${HASH_GLSL}
   float wFbm(vec2 p) { return vn2(p) * .5 + vn2(p * 2.03 + 7.) * .27 + vn2(p * 4.1 - 3.) * .15 + vn2(p * 8.3 + 1.) * .08; }
 `;
 
+const CLOUD = new THREE.Color('#aeb9ba');   // [peru-bolivia] inside the cloud on a mountain road: greyer, so it doesn't burn out
 const MIST = new THREE.Color('#dfe3e2');   // [km18 realism]
 const SMOKE = new THREE.Color('#b7987a');
 
@@ -231,7 +232,7 @@ export class Weather {
   _apply() {
     const w = this.world, s = this.state;
     // light: the sun dims and the sky greys under cloud; the world re-applies its time-of-day light
-    w._weatherLight = { overcast: s.overcast, rain: s.rain, smoke: s.smoke };
+    w._weatherLight = { overcast: Math.max(s.overcast, (this._cloudK || 0) * .95), rain: s.rain, smoke: s.smoke };
     w.terrain?.setPeakClouds?.(s.peaks, s.rain);
     w._applyLight?.();
     this.u.bfCloud.value.set(s.cloud, s.shadow * (1 - s.overcast * .7), this.windDir.x * (1 + s.wind * 3), this.windDir.y * (1 + s.wind * 3));
@@ -256,6 +257,8 @@ export class Weather {
       const d = this.target[key] - this.state[key];
       if (Math.abs(d) > 1e-3) { this.state[key] += d * k; moving = true; } else this.state[key] = this.target[key];
     }
+    // [peru-bolivia] a road climbing into the cloud (mist.closeM): no sun in there
+    const C = this.options.mist; if (C?.closeM) { const s = this.world.s ?? 0, q = Math.round(Math.sqrt(Math.max(0, Math.min(1, (s - C.fromM) / (C.rampM || 300)))) * (1 - (this.world._fin?.clear ?? 0) * .6) * 25) / 25; if (q !== this._cloudK) { this._cloudK = q; moving = true; } }
     if (moving) this._apply();
     const cam = this.world.camera.position, s = this.state;
     this.rainUniforms.bfCam.value.copy(cam);
@@ -300,9 +303,12 @@ export class Weather {
       const M = this.options.mist, rs = this.world.s;
       if (M && rs != null && !this.world.path) {
         const k = Math.min(1, Math.max(0, (rs - M.fromM) / (M.rampM || 300))) * Math.min(1, Math.max(0, ((M.toM ?? Infinity) - rs) / 150)) * (M.amount ?? .5) * (1 - (this.world._fin?.clear ?? 0));   // ([km18 open items] owner: clear the mist once stopped at the top)
-        if (k > 0) { fog.near += (25 - fog.near) * k * .6; fog.far += ((M.closeM || base.far * .6) - fog.far) * (M.closeM ? 1 - (1 - k) ** 3 : k); fog.color.lerp(MIST, k * (M.grey ?? .45));
+        if (k > 0 && M.closeM) { const q = Math.sqrt(k); fog.near = fog.near ** (1 - q) * 6 ** q; fog.far = fog.far ** (1 - q) * M.closeM ** q; }   // (in equal steps of how far one sees, not metres)
+        else if (k > 0) { fog.near += (25 - fog.near) * k * .6; fog.far += (base.far * .6 - fog.far) * k; }
+        if (k > 0) { fog.color.lerp(M.closeM ? CLOUD : MIST, k * (M.grey ?? .45));
           // ([peru-bolivia, 15 Dec] rampM, closeM, grey: a long climb into the cloud (the Yungas road): the air closes in to closeM, the sky with it)
-          if (M.closeM && sb && su) { su.topColor.value.lerp(fog.color, k * .9); su.horizonColor.value.lerp(fog.color, k); su.sunColor.value.lerp(fog.color, k * .8); } }
+          if (M.closeM && sb && su) { su.topColor.value.lerp(fog.color, k * .9); su.horizonColor.value.lerp(fog.color, k); su.sunColor.value.lerp(fog.color, k * .8);
+            const bg = this.world.scene.background; if (bg?.isColor && this.world._bgTop) bg.copy(this.world._bgTop).lerp(fog.color, k * .95); } }
       }
       if (s.smoke > .001) {
         // smoke: the near ridges go brown-grey, the far ones disappear

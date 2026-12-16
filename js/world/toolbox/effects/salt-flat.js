@@ -71,7 +71,7 @@ export const saltFlat = {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
     g.setAttribute('normal', new THREE.Float32BufferAttribute(pos.map((_, i) => (i % 3 === 1 ? 1 : 0)), 3)); g.setIndex(idx);
 
-    const mat = new THREE.MeshStandardMaterial({ color: opts.color || '#f4f3f0', roughness: .92, metalness: 0, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
+    const mat = new THREE.MeshStandardMaterial({ color: opts.color || '#f4f3f0', roughness: .92, metalness: 0 });   // (no polygon offset: at a grazing angle it pulled the flat over the far hills' feet)
     mat.name = 'salt'; mat.customProgramCacheKey = () => 'bf-salt-flat-1';
     mat.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, u);
@@ -121,12 +121,20 @@ export const saltFlat = {
       c.updateMatrixWorld(); rot.extractRotation(c.matrixWorld);
       cam.position.copy(c.position); cam.position.y = 2 * L - c.position.y;
       look.set(0, 0, -1).applyMatrix4(rot).add(c.position); tgt.copy(look); tgt.y = 2 * L - look.y;
-      cam.up.set(0, 1, 0).applyMatrix4(rot).reflect(n); cam.lookAt(tgt); cam.far = c.far; cam.near = c.near; cam.updateMatrixWorld(); cam.projectionMatrix.copy(c.projectionMatrix);
+      cam.layers.mask = c.layers.mask; cam.up.set(0, 1, 0).applyMatrix4(rot).reflect(n); cam.lookAt(tgt); cam.far = c.far; cam.near = c.near; cam.updateMatrixWorld(); cam.projectionMatrix.copy(c.projectionMatrix);
       u.uSaltMat.value.set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1).multiply(cam.projectionMatrix).multiply(cam.matrixWorldInverse);
       plane.setFromNormalAndCoplanarPoint(n, v.set(0, L - .02, 0)).applyMatrix4(cam.matrixWorldInverse); clip.set(plane.normal.x, plane.normal.y, plane.normal.z, plane.constant);
       const e = cam.projectionMatrix.elements;
-      q.set((Math.sign(clip.x) + e[8]) / e[0], (Math.sign(clip.y) + e[9]) / e[5], -1, (1 + e[10]) / e[14]); clip.multiplyScalar(2 / clip.dot(q));
-      e[2] = clip.x; e[6] = clip.y; e[10] = clip.z + 1; e[14] = clip.w;
+      if (c.reversedDepth) {
+        // a reversed depth buffer (near 1, far 0): the near condition is z <= w, so z = w - k (C . v), k just small enough that
+        // nothing in the view has a negative z; three keeps its hands off a camera already marked as reversed
+        cam._reversedDepth = true;
+        let m = 1e-6; for (const a of [-1, 1]) for (const b of [-1, 1]) m = Math.max(m, clip.x * (a + e[8]) / e[0] + clip.y * (b + e[9]) / e[5] - clip.z);
+        const k = .999 / m; e[2] = -k * clip.x; e[6] = -k * clip.y; e[10] = -1 - k * clip.z; e[14] = -k * clip.w;
+      } else {
+        q.set((Math.sign(clip.x) + e[8]) / e[0], (Math.sign(clip.y) + e[9]) / e[5], -1, (1 + e[10]) / e[14]); clip.multiplyScalar(2 / clip.dot(q));
+        e[2] = clip.x; e[6] = clip.y; e[10] = clip.z + 1; e[14] = clip.w;
+      }
       const was = r.getRenderTarget(), tone = r.toneMapping, auto = r.shadowMap.autoUpdate;
       mesh.visible = false; r.toneMapping = THREE.NoToneMapping; r.shadowMap.autoUpdate = false;
       r.setRenderTarget(rt.target); r.clear(); r.render(world.scene, cam); r.setRenderTarget(was);
@@ -139,7 +147,7 @@ export const saltFlat = {
         if (world.sunDir) u.uSaltSun.value.copy(world.sunDir);
       },
       beforeDraw: reflect,
-      get wet() { return u.uSaltWet.value; },
+      get wet() { return u.uSaltWet.value; }, get target() { return rt.target; },
       setVisible(on) { mesh.visible = on; },
       dispose() { mesh.removeFromParent(); g.dispose(); mat.dispose(); rt.target?.dispose(); },
     };

@@ -46,6 +46,9 @@ x0, y0 = np.floor(fx - .5).astype(np.int64), np.floor(fy - .5).astype(np.int64)
 tx_, ty_ = fx - .5 - x0, fy - .5 - y0
 H = (px(x0, y0) * (1 - tx_) * (1 - ty_) + px(x0 + 1, y0) * tx_ * (1 - ty_) + px(x0, y0 + 1) * (1 - tx_) * ty_ + px(x0 + 1, y0 + 1) * tx_ * ty_)
 H = np.maximum(H, 0)
+# [peru-bolivia] a bad tile pixel stood as a kilometre-high needle on the horizon
+from scipy import ndimage
+med = ndimage.median_filter(H, 5); H = np.where(np.abs(H - med) > 700, med, H)
 if a.flat: f0, f1, lv = map(float, a.flat.split(',')); q_ = np.clip((H - f0) / (f1 - f0), 0, 1); H = lv * (1 - q_) + H * q_
 base = float(np.floor(H.min()))
 q = np.clip(np.round(H - base), 0, 32767).astype('<i2')
