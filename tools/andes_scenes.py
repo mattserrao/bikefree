@@ -223,7 +223,7 @@ def deathroad():
                   {'mix': {'encenillo': .42, 'sarro': .26, 'roble': .2, 'yarumo': .12}, 'wet': {'sarro': .55, 'encenillo': .45}}]
     S['vista'].update(rock={'ribs': .7, 'ledges': .55, 'scree': .1, 'cuts': .5}, haze={'strength': .66, 'rangeM': 4600, 'falloffM': 900, 'blue': .3}, clouds={'count': 34, 'minM': 2600, 'maxM': 14000, 'spanM': 1500})
     S['atmosphere'] = {'fogNearM': 1600, 'fogFarM': 24000, 'airDensity': .00034, 'airFalloff': .0012}
-    S['weather'] = {'presets': ['clear', 'clouds', 'rain'], 'labels': {'clear': 'Hot below, cloud above', 'clouds': 'Low cloud', 'rain': 'Yungas rain'}, 'mist': {'fromM': 12500, 'rampM': 11500, 'amount': .95, 'closeM': 46, 'grey': .95}}
+    S['weather'] = {'presets': ['clear', 'clouds', 'rain'], 'labels': {'clear': 'Hot below, cloud above', 'clouds': 'Low cloud', 'rain': 'Yungas rain'}, 'mist': {'fromM': 12500, 'rampM': 11500, 'amount': .95, 'closeM': 34, 'grey': .95}}
     T = lambda a, b, wet, w: {'fromM': a, 'toM': b, 'surface': 'tierra', 'wear': wet, 'pavedM': w}
     S['road'] = {'markings': 'co', 'surface': 'tierra', 'zones': [{'fromM': 0, 'toM': 260, 'surface': 'worn', 'tone': 1.2, 'warm': .25, 'patches': .6, 'centre': 0, 'edges': False}, T(260, 5000, .05, 5), T(5000, 9000, .15, 4.6), T(9000, 14000, .3, 4.2), T(14000, 19000, .5, 4.2), T(19000, 23500, .72, 4.4), T(23500, END, .9, 4.6)]}
     S['ledge'] = [{'fromM': 2100, 'toM': END - 420, 'benchM': 5, 'wall': 2.1, 'wallM': 12, 'drop': 1.7, 'dropM': 20}]
@@ -247,6 +247,8 @@ def deathroad():
     P += [put('an_camion', m, up(m), 6.4, facing='along', rot=r, clearM=4, unlessBuilt=3) for m, r in ((510, 0), (6360, 180), (14060, 0), (FIN - 120, 180))] + [put('an_minibus', m, up(m), 6.2, facing='along', rot=r, clearM=3, unlessBuilt=3) for m, r in ((150, 0), (162, 0), (9100, 180), (17310, 0), (FIN - 30, 0), (FIN - 22, 0), (FIN + 20, 0))]
     P += [put('an_apacheta', m, out(m), 4.6, clearM=1.5) for m in (3900, 8300, 10900, 12900, 16200, 18100, 19900, 21600, 23500, 25200, 26500)] + [put('an_piedras', m, up(m), 5.6, facing='along', clearM=2) for m in (4700, 7300, 9900, 11500, 13500, 15050, 16850, 18900, 20500, 22100, 23900, 25700)]
     P += [put('as_frutas', m, up(m), 6.2, clearM=3, unlessBuilt=2) for m in (560, 2800)]
+    for m in range(2180, END - 460, 13):   # the cut's ferns and hanging plants, thicker where it is wetter
+        if R.random() < .35 + .4 * m / END and all(abs(m - f[0]) > 9 for f in falls): P.append(put(R.choice(('an_helechos', 'an_bejucos')), m, up(m), round(R.choice((5.7, 6.3, 7.2)), 1)))
     S['life'].update(smallBirds={'fromM': 300, 'toM': 18000, 'flocks': 4, 'perFlock': 6, 'hummers': 5, 'scale': 1.7}, eagles=2)
     S['finishView'] = {**FINISH_VIEW, 'side': 'left', 'liftM': 14, 'pitchDeg': -6, 'arcUpM': 8}
     S['roadStub'] = {'lengthM': 6, 'markings': 'it'}
@@ -265,10 +267,10 @@ def uyuni():
     S['osm'].update(corridorM=900); S['places'].update(buildingsM=420)
     S['terrainBuild'].update(padM=9000, lakes=False, osmWater=False, inland=True, flatten={'fromM': 3661, 'toM': 3668, 'level': 3656.6})
     S['sound'] = {'note': 'wind over the flat, tyres crackling on salt; towards the end, water', 'base': {'woods': 0, 'open': .45}}
-    S['timeOfDay'] = 'midday'; S['lighting'] = {'tune': {'elev': 44, 'az': 20, 'top': '#2f74cf', 'horizon': '#c9dcec', 'sun': '#fffaf0', 'sunI': 1.2, 'hemiI': .95}}
+    S['timeOfDay'] = 'midday'; S['lighting'] = {'tune': {'elev': 44, 'az': 20, 'top': '#2f74cf', 'horizon': '#d3e2ee', 'sun': '#fff6e6', 'hemiSky': '#fbf8f2', 'hemiGround': '#e6e0d4', 'sunI': 1.42, 'hemiI': .92}}
     S['rideLight'] = [{'fromM': TURN - 1500, 'toM': TURN + 2600, 'to': {'elev': 15, 'az': 285, 'top': '#5f7fc0', 'horizon': '#f2c795', 'sun': '#ffd09a', 'sunI': 1.15, 'hemiSky': '#f0dcd0', 'hemiGround': '#b5a08e', 'hemiI': .95}},
-                      {'fromM': TURN + 2600, 'toM': END - 1800, 'to': {'elev': 5, 'az': 272, 'top': '#54609f', 'horizon': '#f49a6a', 'sun': '#ff9a5c', 'sunI': .95, 'hemiSky': '#e6bfc0', 'hemiGround': '#9a8290', 'hemiI': .92}}]
-    S['effects'] = {'saltFlat': {'levelM': 3657.16, 'trackFromM': SALT - 300, 'wet': [DRY, WET], 'reachM': 40000, 'color': '#d3d1cc'}, 'grade': {'saturation': 1.06, 'contrast': .06, 'warm': .12, 'lift': .01, 'sun': 1.06, 'sky': 1.0}}
+                      {'fromM': TURN + 2600, 'toM': END - 1800, 'to': {'elev': 5, 'az': 272, 'top': '#54609f', 'horizon': '#f3a47c', 'sun': '#ffad7a', 'sunI': .95, 'hemiSky': '#e6bfc0', 'hemiGround': '#9a8290', 'hemiI': .92}}]
+    S['effects'] = {'saltFlat': {'levelM': 3657.16, 'trackFromM': SALT - 300, 'wet': [DRY, WET], 'reachM': 40000, 'color': '#e6dccb'}, 'grade': {'saturation': 1.06, 'contrast': .06, 'warm': .12, 'lift': .01, 'sun': 1.06, 'sky': 1.0}}
     S['palette'].update(grass='#b09a68', meadow='#b39c6c', rock='#a5846a', cliff='#9c7a60', cutRock='#a5846a', scree='#b89a7c', sand='#c9b292', forest='#8f8a58', canopy='#7f7c50', shrub='#8f8650', hay='#c4ab74', farmland='#b59c70', village='#b09474', villageAmount=.6, water='#b9c4c4', shallowWater='#d0d2ca', turfNeutral=.9, farTint='#b0b4c4', farTintAmount=.3, snow='#f4f6f8')
     S['snowLineM'] = 5250; S['treelineM'] = 3000
     V = S['vegetation']
@@ -284,8 +286,8 @@ def uyuni():
     S['poles'] = {'side': 'left', 'spacingM': 50, 'lateralM': 8, 'toM': 4200}; S['cables']['power'] = False
     S['mountainRoad'].update(culverts={'fromM': 0, 'toM': 10, 'minDepthM': 9, 'maxCount': 0}); S['coastRocks'] = False
     S['buildingKit'] = kit([{'preset': 'altiplano'}]); S['andenes'] = {'fromM': 0, 'toM': 10, 'widthM': 1, 'frontM': 20, 'reachM': 200, 'streetsM': 30, 'zones': [], 'forecourts': []}
-    S['raceDay'] = race(FIN, END, [(20, 110, .3, 1, .6, 'Colchani'), (FIN - 90, END, .45, 1, .85, 'Colchani')], [], 64, [BO, BO, WIPHALA], heli=False)
-    S['raceDay'].update(barriers=[], paint=[], kmToGo=[10, 5, 3, 2])
+    S['raceDay'] = race(44, 44, [(8, 128, .45, 1, .85, 'Colchani')], [], 64, [BO, BO, WIPHALA], heli=False)   # (out and back: the line is where the ride began)
+    S['raceDay'].update(barriers=[], paint=[], kmToGo=[], flammeRouge=False, startM=None); S['raceDay']['labels']['finish'] = 'SALIDA · META'
     S['boards'] = [info(50, 'Vuelta al Salar', 'Colchani – Monumento – Colchani', '23,7 km'), town(120, 'Colchani', '3 665 m.s.n.m.'), info(SALT - 500, 'Salar de Uyuni', '3 656 m.s.n.m.')]
     P = S['place']
     P += [put('an_monumento', TURN - 2, 'right', 17, clearM=8), pinned('an_banderas', -20.33075, -67.04628, 0, yAbs=3657.1, clearM=9), pinned('an_hotelsal', -20.33062, -67.04705, 80, yAbs=3657.15, clearM=16), put('an_mesasal', TURN - 46, 'left', 12), put('an_mesasal', TURN - 58, 'left', 15)]

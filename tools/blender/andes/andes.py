@@ -26,7 +26,7 @@ sys.path[:0] = [os.path.join(ROOT, 'tools', 'blender', 'france'), os.path.join(R
 from france import K, arch, bar, bx, champ, cyl, dome, gable, hip, oblong, seg, tyre, wheel, window, DARK, GLASS, WHITE
 
 GRAN, GRAN_D, GRAN_L, GRASS, GRASS_D = '#b5b0a4', '#8f8a7e', '#cbc6b8', '#7f9a4a', '#6d8840'     # Machu Picchu's white granite and its lawns
-PINK, PINK_D, DRY, DRY_D = '#bd9478', '#967058', '#a39a5c', '#8f8650'                            # Ollantaytambo's rhyolite, dry-season grass
+PINK, PINK_D, DRY, DRY_D = '#b0947e', '#8e7460', '#a39a5c', '#8f8650'                            # Ollantaytambo's rhyolite, dry-season grass
 ADOBE, ADOBE_D, TEJA, TEJA_D, THATCH = '#b98d66', '#9c7250', '#a8603f', '#8c4d33', '#a08a56'
 WOOD, WOOD_D, ZINC, RUST = '#7a5a3c', '#5c422b', '#9a9d9c', '#8a5a40'
 SALT, SALT_D, SALT_S = '#efece4', '#d8d3c8', '#c2bbad'
@@ -96,6 +96,8 @@ def terrace(M, G, P, lod, rise, cols, lawn, R, deep=4.0, maxw=7.0, lift=0.0):
             q = [(*a0, hh(t, l0)), (*b0, hh(u, l0)), (*b0, hh(u, l1)), (*a0, hh(t, l1))]
             M.quad(*(q if sg > 0 else q[::-1]), R.choice(cols))
         q = [(*a0, t), (*b0, u), (*b1, u + .15), (*a1, t + .15)]; M.quad(*(q if sg > 0 else q[::-1]), R.choice(lawn))
+        for end, p0, p1, tt in ((0, a0, a1, t), (len(row) - 2, b0, b1, u)):
+            if i == end: quad2(M, (*p0, tt - rise - deep), (*p1, tt - rise - deep), (*p1, tt + .15), (*p0, tt), cols[0])
         if lod == 0: c = R.choice(cols); q = [(*a0, t + .02), (*b0, u + .02), (b0[0] + (b1[0] - b0[0]) / w * .5, b0[1] + (b1[1] - b0[1]) / w * .5, u + .05), (a0[0] + (a1[0] - a0[0]) / w * .5, a0[1] + (a1[1] - a0[1]) / w * .5, t + .05)]; M.quad(*(q if sg > 0 else q[::-1]), c)
 
 
@@ -167,7 +169,7 @@ def fortaleza(lod):
     """Ollantaytambo: seventeen great terraces, the stair beside them, the wall of the six monoliths and the houses above."""
     if not OL[0]: OL[0] = Ruin('vallesagrado', *FOR, 'fortaleza')
     G = OL[0]; M = K.Mesh(f'fortaleza-{lod}'); lod = max(0, lod - 1)   # (seen whole from the line, 150 m off)
-    R = random.Random(12); cols = [PINK, PINK, '#b58c70', '#b9906f', '#c29a7d', '#ae8669']; lawn = ['#9aa050', '#a59a54', '#8a9a48', '#aaa05a']
+    R = random.Random(12); cols = [PINK, PINK, '#a98c75', '#b39a82', '#a68a74', '#b89e88']; lawn = ['#8c8f4c', '#93904f', '#868c48', '#979253']
     for kind, P in G.lines((-13.2571, -13.2553, -72.2664, -72.2649)):
         if kind == 'retaining_wall': terrace(M, G, P, lod, 2.9, cols, lawn, R, maxw=13, lift=1.0)
         else: Q = resample(P, (3, 7, 14)[lod]); Z = [G.z(*p) for p in Q]; wallrun(M, Q, [z - 1.5 for z in Z], [z + 2.2 for z in Z], .9, cols, R, lod)
@@ -187,7 +189,7 @@ def fortaleza(lod):
     a, b = G.xy(-13.25716, -72.26565), G.xy(-13.25665, -72.26630); n = (46, 20, 8)[lod]
     for k in range(n):
         p, q = [(a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u) for u in (k / n, (k + 1) / n)]; h0, h = G.z(*p) + 1.3, G.z(*q) + 1.3; L = math.dist(p, q); nx, ny = -(q[1] - p[1]) / L * 1.8, (q[0] - p[0]) / L * 1.8
-        M.quad((p[0] - nx, p[1] - ny, h0 + .12), (q[0] - nx, q[1] - ny, h), (q[0] + nx, q[1] + ny, h), (p[0] + nx, p[1] + ny, h0 + .12), ['#d3c3b1', '#bfae9b'][k % 2])
+        M.quad((p[0] - nx, p[1] - ny, h0 + .12), (q[0] - nx, q[1] - ny, h), (q[0] + nx, q[1] + ny, h), (p[0] + nx, p[1] + ny, h0 + .12), ['#b39a82', '#a68d76'][k % 2])
         for s in (-1, 1): quad2(M, (p[0] + nx * s, p[1] + ny * s, h0 - 3.4), (q[0] + nx * s, q[1] + ny * s, h - 3.4), (q[0] + nx * s, q[1] + ny * s, h + .6), (p[0] + nx * s, p[1] + ny * s, h0 + .6), PINK)
     return M
 
@@ -491,6 +493,24 @@ def piedras(lod):
     return M
 
 
+def hanging(name, lod, seed, w, cols, flower=None):
+    """Plants hanging on a cut's face: arching fronds fanned out of a few roots, the rock behind them on -Y (the front is +Y)."""
+    M = K.Mesh(f'{name}-{lod}'); R = random.Random(seed)
+    for r in range((7, 5, 3)[lod]):
+        x0, z0 = R.uniform(-w, w), R.uniform(-.2, 2.2); y0 = -z0 * .42
+        for k in range((9, 6, 4)[lod]):
+            a = -1.35 + 2.7 * k / max(1, (9, 6, 4)[lod] - 1) + R.uniform(-.15, .15); L = R.uniform(.7, 1.35); wd = R.uniform(.11, .19) * (1 + lod * .5); c = R.choice(cols); n = 3 if lod == 0 else 2; prev = None
+            for j in range(n + 1):
+                t = j / n; u = math.sin(a) * L * t; q = (x0 + u, y0 + .12 + math.cos(a * .7) * L * .75 * t, z0 + .55 * math.sin(t * 2.3) * L - t * t * L * .95); ww = wd * (1 - t * .85); s = (math.cos(a) * ww, -math.sin(a) * ww * .5)
+                cur = ((q[0] - s[0], q[1] - s[1], q[2]), (q[0] + s[0], q[1] + s[1], q[2]))
+                if prev: quad2(M, prev[0], prev[1], cur[1], cur[0], c)
+                prev = cur
+        if flower and lod < 2: cyl(M, x0, y0 + .35, z0 + .1, z0 + .75, .05, flower, 4, .02)
+    return M
+def helechos(lod): return hanging('helechos', lod, 57, 1.5, ['#3f6a2c', '#4d7a34', '#345a28', '#5d8a3c'])
+def bejucos(lod): return hanging('bejucos', lod, 58, 2.2, ['#2f5a2a', '#47702f', '#3a6330', '#6a8f3f'], '#c8404a')
+
+
 # ---------------------------------------------------------------------------------------------- the Salar de Uyuni
 def saltwall(M, x0, x1, y0, y1, z0, z1, lod, R, bw=.5, bh=.3):
     """A wall of cut salt blocks: each with its brown yearly bands by tone."""
@@ -618,8 +638,8 @@ def vagon(lod):
 PARKED = []
 KITS = {
     'valle': [fortaleza, colcas, iglesia, muroinca, portada, mototaxi, tren, maiz, quinua, barbecho, puesto, llamas, alpacas, apacheta, adobes, chicha, minibus],
-    'machu': [ciudadela, ciudadelab, ciudadelac, ingreso, bus, puente, llamas, puesto, mototaxi, muroinca],
-    'yungas': [choza, mirador, camion, minibus, tranca, izquierda, apacheta, piedras],
+    'machu': [helechos, bejucos, ciudadela, ciudadelab, ciudadelac, ingreso, bus, puente, llamas, puesto, mototaxi, muroinca],
+    'yungas': [helechos, bejucos, choza, mirador, camion, minibus, tranca, izquierda, apacheta, piedras],
     'uyuni': [monumento, banderas, hotelsal, montones, camioneta, camionsal, mesasal, bloques, flamencos, vagon, llamas, iglesia, puesto, adobes],
 }
 

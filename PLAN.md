@@ -3563,3 +3563,24 @@ Alpine tour stays; the painted Côte des Brumes map stays large on top.
 - [ ] Owner's ride on each route; a real phone (Paris is the heaviest: many buildings).
 - Paris rides past the Louvre through the Place du Carrousel, not the tunnel under the Tuileries the real circuit takes.
 
+## v1.9.0 — Peru and Bolivia row (branch `peru-bolivia-test`, 15 Dec)
+
+Owner: "Begin work on Peru and Bolivia … For the last route, make this an out and back course to double the length." Answers: the
+Death Road's full climb, its upper half as a second start, the full climb as the tour's stage 3; Uyuni "Dry out, mirror back";
+crowds in the towns only, the Death Road and Uyuni nearly empty with small finish groups.
+
+- [x] Routes (`tools/andes_scenes.py`): Valle Sagrado 19.3 km (Urubamba → the foot of Ollantaytambo's terraces), Machu Picchu 8.5 km /
+      424 m (Aguas Calientes → the citadel's gate), Death Road 27.3 km / 1,777 m (Yolosa → Chuspipata; "Sacramento, the upper half" is
+      a start on the route's screen), Salar de Uyuni 23.7 km (Colchani → the salt monument → Colchani, flat at 3,657 m).
+- [x] Blender kits `models/andes/{valle,machu,yungas,uyuni}.json` (`tools/blender/andes/andes.py`). Machu Picchu and Ollantaytambo are
+      built from OpenStreetMap's own ruin outlines and terrace walls, standing on the elevation model the ground comes from.
+- [x] Toolbox, each behind a scene field (other scenes draw as before): `effects.saltFlat` (hexagon crust, wheel tracks, and a planar
+      mirror that comes up over a stretch of the ride; it handles the reversed depth buffer), `rideLight` (the light eased to another
+      along the ride), `ledge` (a road cut into a cliff: wall above, drop below), road surface `tierra` (brown earth, weeds, puddles:
+      `wear` is how wet), waterfalls `veil`, weather `mist.closeM` / `rampM` / `grey` (a climb into the cloud), `verge.rails: false`,
+      `groundMesh.easeM` / `fineRoad`, `vegetation.bareBelowM`, `places.none`, `terrainBuild.flatten` / `inland`, building styles andino,
+      aguascalientes, altiplano. Route builder: `ele_knots`, `ele_lead`. Far land: `--snow`, `--flat`, needles removed.
+- [x] Tour Vuelta al Altiplano (4 stages, 25 riders); kit: five route jerseys (a new woven pattern, `aguayo`), the winner's jersey and
+      shorts, two frames, helmet, glasses, socks, tyres, tape, gloves, the Inti emote (the tenth: key 0); segments and
+      achievements for each route; "Altiplano" for all four; Peru's and Bolivia's flags; a region row on Routes and Tours.
+- [ ] Ride it on the owner's devices; then merge.

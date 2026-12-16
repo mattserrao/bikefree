@@ -303,7 +303,7 @@ export class Weather {
       const M = this.options.mist, rs = this.world.s;
       if (M && rs != null && !this.world.path) {
         const k = Math.min(1, Math.max(0, (rs - M.fromM) / (M.rampM || 300))) * Math.min(1, Math.max(0, ((M.toM ?? Infinity) - rs) / 150)) * (M.amount ?? .5) * (1 - (this.world._fin?.clear ?? 0));   // ([km18 open items] owner: clear the mist once stopped at the top)
-        if (k > 0 && M.closeM) { const q = Math.sqrt(k); fog.near = fog.near ** (1 - q) * 6 ** q; fog.far = fog.far ** (1 - q) * M.closeM ** q; }   // (in equal steps of how far one sees, not metres)
+        if (k > 0 && M.closeM) { const q = Math.sqrt(k); fog.near = fog.near ** (1 - q) * 3 ** q; fog.far = fog.far ** (1 - q) * M.closeM ** q; }   // (in equal steps of how far one sees, not metres)
         else if (k > 0) { fog.near += (25 - fog.near) * k * .6; fog.far += (base.far * .6 - fog.far) * k; }
         if (k > 0) { fog.color.lerp(M.closeM ? CLOUD : MIST, k * (M.grey ?? .45));
           // ([peru-bolivia, 15 Dec] rampM, closeM, grey: a long climb into the cloud (the Yungas road): the air closes in to closeM, the sky with it)

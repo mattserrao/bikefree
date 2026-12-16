@@ -136,12 +136,27 @@ export const saltFlat = {
         e[2] = clip.x; e[6] = clip.y; e[10] = clip.z + 1; e[14] = clip.w;
       }
       const was = r.getRenderTarget(), tone = r.toneMapping, auto = r.shadowMap.autoUpdate;
+      const far = world.farLand?.mesh, farOn = far?.visible; if (far) far.visible = false;   // (it lies 80 m down close by: its underside showed as a shore)
       mesh.visible = false; r.toneMapping = THREE.NoToneMapping; r.shadowMap.autoUpdate = false;
       r.setRenderTarget(rt.target); r.clear(); r.render(world.scene, cam); r.setRenderTarget(was);
+      if (far) far.visible = farOn;
       mesh.visible = true; r.toneMapping = tone; r.shadowMap.autoUpdate = auto;
+    };
+    // the road's own ribbon, marks and fades where the salt lies over them: those triangles go (pulled toward the eye so that they
+    // don't flicker on the ground, they came through the salt a few metres off)
+    const seen = new WeakSet(), v3 = new THREE.Vector3(); let wait = 0;
+    const clearRoad = () => {
+      for (const road of [world.road, world.shoulder]) road?.traverse?.((o) => {
+        if (!o.isMesh || seen.has(o)) return;
+        seen.add(o); const geo = o.geometry, P = geo.attributes.position; if (!P || !geo.index) return;
+        o.updateWorldMatrix(true, false); const low = new Uint8Array(P.count); for (let i = 0; i < P.count; i++) low[i] = v3.fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld).y < L ? 1 : 0;
+        const A = geo.index.array, out = []; for (let t = 0; t < A.length; t += 3) if (!(low[A[t]] && low[A[t + 1]] && low[A[t + 2]])) out.push(A[t], A[t + 1], A[t + 2]);
+        if (out.length < A.length) geo.setIndex(out);
+      });
     };
     return {
       tick() {
+        if (wait-- <= 0) { clearRoad(); wait = 60; }
         const c = world.camera.position; mesh.position.x = Math.round(c.x / 4) * 4; mesh.position.z = Math.round(c.z / 4) * 4;
         if (wetS) { const k = Math.max(0, Math.min(1, ((world.s || 0) - wetS[0]) / (wetS[1] - wetS[0]))); u.uSaltWet.value = k * k * (3 - 2 * k); }
         if (world.sunDir) u.uSaltSun.value.copy(world.sunDir);
