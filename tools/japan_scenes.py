@@ -59,7 +59,7 @@ def base(rid, title, region, desc, seed, kits):
 
 
 def spring(bands, town, woods, conifer, cover=('shibakusa', 'shibakusa', 'sumire', 'kayakusa', 'shibakusa', 'nanohana'), **o):
-    return {'layout': 'forest-edge', 'canopyM': 13, 'edge': {'mownM': 5, 'shrubM': 8}, 'treeScale': [.85, 1.15], 'cover': list(cover), 'coverScale': [.6, 1.1], 'vergeDensity': .85, 'forestDensity': .8, 'rich': True, 'coverBoost': 1.6, 'sliceScatter': True,
+    return {'layout': 'forest-edge', 'canopyM': 13, 'edge': {'mownM': 5, 'shrubM': 8}, 'treeScale': [.85, 1.15], 'cover': list(cover), 'coverScale': [.6, 1.1], 'vergeDensity': .85, 'forestDensity': .8, 'rich': True, 'coverBoost': 1.6, 'sliceScatter': True, 'petalGlow': .85,
             'tierKeep': [1, .66, .5], 'offRoad': True, 'windows': {'everyM': 620, 'lengthM': 230, 'reachM': 340, 'downhill': True, 'downhillM': 220, 'keep': .1, 'atLengthM': 240}, **o,
             'zones': {'pack': 'japan', 'dryBelowM': 0, 'bands': bands, 'town': town, 'crowns': CROWNS, 'broadleaf': woods, 'conifer': conifer, 'alpine': conifer, 'roles': ROLES, 'swap': SWAP,
                       'grasses': {k: [['shibakusa', .6], ['kayakusa', .85], ['sasa', 1]] for k in ('east', 'alpine', 'subalpine', 'valley')}, 'under': ['sasa', 'shibakusa', 'tsubaki', 'kayakusa']}}
@@ -115,7 +115,7 @@ def shimanami():
     S['osm'].update(corridorM=1100); S['places'].update(buildingsM=260, footprints=['osm', 'ms'])
     S['terrainBuild'].update(coastline='n', padM=8000, spotHeights=road_spots('shimanami', ((400, 1300), (2240, 2700), (RAMP, 17600), (21520, 22700))), spotReachM=50)
     S['sound'] = {'note': 'small waves, halyards, a ferry’s horn far off; wind in the bridge cables; a drum and the crowd in Imabari', 'base': {'woods': .2, 'open': .35}}
-    S['timeOfDay'] = 'morning'; S['lighting'] = {'baked': 'morning', 'sun': {'elev': 38, 'az': 128}, 'windowM': 6000, 'tune': {'top': '#3f86d0', 'horizon': '#dbe8ee', 'sun': '#fff2dc'}}
+    S['timeOfDay'] = 'morning'; S['lighting'] = {'baked': 'morning', 'sun': {'elev': 38, 'az': 128}, 'windowM': 6000, 'tune': {'exposure': 1.06, 'top': '#3f86d0', 'horizon': '#dbe8ee', 'sun': '#fff2dc', 'hemiSky': '#fff1ee', 'hemiGround': '#b3a596'}}
     S['effects'] = {'canopyShade': {}, 'grade': {'saturation': 1.12, 'contrast': .07, 'warm': .14, 'lift': .015, 'sun': 1.1, 'sky': 1.02}}
     S['palette'] = {**S['palette'], 'grass': '#86a052', 'meadow': '#97ad5c', 'rock': '#a79c88', 'cliff': '#a89a80', 'cutRock': '#9c8f78', 'scree': '#b3a890', 'sand': '#e2d6b8', 'water': '#1f6f92', 'shallowWater': '#4fb0b0', 'forest': '#4f7038', 'canopy': '#44632f', 'shrub': '#6a8040', 'hay': '#b0b068', 'farmland': '#93a556', 'village': '#a39a8a', 'villageAmount': .7, 'farTint': '#93b0c4', 'farTintAmount': .34, 'turfNeutral': .2}
     S['vegetation'] = spring([{'maxM': 60, 'mix': {'konara': .26, 'kusu': .2, 'kuromatsu': .2, 'yamazakura': .16, 'sakura': .1, 'madake': .08}, 'wet': {'madake': .5, 'kusu': .5}}, {'mix': {'konara': .4, 'yamazakura': .24, 'akamatsu': .2, 'kusu': .1, 'sugi': .06}}],
@@ -172,7 +172,7 @@ def kyoto():
     S['biome'] = 'forest'; S['osm'].update(corridorM=520, tileDeg=.008); S['places'].update(buildingsM=62, trimM=5.6, powerM=0, none=[[35.0185, 135.6738, 60], [35.0180, 135.6745, 50], [35.0176, 135.6752, 46]])
     S['terrainBuild'].update(padM=6000, lakes=True, riverPools=[[35.0129, 135.6765, 32.1], [35.0285, 135.7712, 49.4]])
     S['sound'] = {'note': 'temple bells, a tram’s crossing bell, crows; bamboo creaking; the river at Arashiyama', 'base': {'woods': .25, 'open': .15}}
-    S['timeOfDay'] = 'afternoon'; S['lighting'] = {'baked': 'midday', 'sun': {'elev': 27, 'az': 246}, 'windowM': 5000, 'tune': {'top': '#5f94d2', 'horizon': '#f0e2d2', 'sun': '#ffe6bf'}}
+    S['timeOfDay'] = 'afternoon'; S['lighting'] = {'baked': 'midday', 'sun': {'elev': 27, 'az': 246}, 'windowM': 5000, 'tune': {'exposure': 1.06, 'top': '#5f94d2', 'horizon': '#f0e2d2', 'sun': '#ffe6bf', 'hemiSky': '#fff1ee', 'hemiGround': '#b3a596'}}
     S['timeOfDay'] = 'midday'
     S['effects'] = {'canopyShade': {}, 'grade': {'saturation': 1.12, 'contrast': .07, 'warm': .2, 'lift': .02, 'sun': 1.12, 'sky': 1.0}}
     S['palette'] = {**S['palette'], 'grass': '#86a052', 'meadow': '#93a85a', 'rock': '#9c9484', 'cliff': '#9c9078', 'water': '#4f7a78', 'shallowWater': '#7fa29a', 'forest': '#4a6a38', 'canopy': '#3f5f32', 'farTint': '#a3aeb8', 'farTintAmount': .34, 'village': '#a59c8e', 'villageAmount': .8, 'farmland': '#93a058', 'hay': '#a8a868', 'turfNeutral': .3}
@@ -232,7 +232,7 @@ def fuji():
              ['models/nippon/fuji.json'])
     S['osm'].update(corridorM=1000); S['places'].update(buildingsM=260); S['terrainBuild'].update(padM=9000)
     S['sound'] = {'note': 'a shrine bell, bush warblers; higher up only wind in the firs; drums and shouting at the Fifth Station', 'base': {'woods': .4, 'open': .25}}
-    S['timeOfDay'] = 'morning'; S['lighting'] = {'baked': 'morning', 'sun': {'elev': 22, 'az': 98}, 'windowM': 6500, 'tune': {'top': '#4a86d0', 'horizon': '#f3dccb', 'sun': '#ffe3c2'}}
+    S['timeOfDay'] = 'morning'; S['lighting'] = {'baked': 'morning', 'sun': {'elev': 30, 'az': 112}, 'windowM': 6500, 'tune': {'exposure': 1.1, 'top': '#4a86d0', 'horizon': '#f3dccb', 'sun': '#ffe3c2', 'hemiSky': '#fff1ee', 'hemiGround': '#b3a596'}}
     S['effects'] = {'canopyShade': {}, 'grade': {'saturation': 1.12, 'contrast': .08, 'warm': .12, 'lift': .015, 'sun': 1.14, 'sky': 1.02}}
     S['palette'] = {**S['palette'], 'grass': '#839a52', 'meadow': '#93a45c', 'rock': '#6f625c', 'cliff': '#6b5d57', 'cutRock': '#5f524c', 'scree': '#7a6860', 'forest': '#46603a', 'canopy': '#3c5532', 'shrub': '#66783f', 'water': '#4f7f94', 'shallowWater': '#7fa5a8', 'hay': '#b3a870', 'farmland': '#93a058', 'village': '#a39a8c', 'villageAmount': .65, 'snow': '#f4f6f8', 'farTint': '#a3b2c6', 'farTintAmount': .34, 'alpineScree': .85}
     S['snowLineM'] = 2780; S['treelineM'] = 2420; S['packs'] = ['japan', 'alps']
@@ -313,7 +313,7 @@ def tokyo():
     S['raceDay']['paint'] = [{'fromM': a, 'toM': b, 'perKm': 22, 'words': .85} for a, b in ((100, 300), (EKI + 60, EKE - 60), (CHI - 40, CHI + 200), (NIJ - 60, NIJ + 80), (G4 + 60, END))]
     S['boards'] = [info(90, '風のクリテリウム|Kaze Criterium', '4 周 · 7.5 km'), info(EKI - 60, '東京駅|Tokyo Station'), info(OTE - 80, '大手門|Ōtemon'), info(CHI - 120, '千鳥ヶ淵|Chidorigafuchi'), info(HAN - 80, '半蔵門|Hanzōmon'), info(SAK - 150, '桜田門|Sakuradamon'), info(NIJ - 80, '二重橋|Nijūbashi'), info(G4 - 160, '銀座四丁目|Ginza 4-chōme')]
     P = S['place']
-    P += [pinned('jp_tokyoeki', 35.68119, 139.76612, 287, clearM=160, boxM=[302, 34]), pinned('jp_tokei', 35.67156, 139.76490, 135, clearM=26, boxM=[40, 32], scale=.8), pinned('jp_otemon', 35.68611, 139.76021, 100, clearM=20, boxM=[26, 12]), pinned('jp_fujimi', 35.68380, 139.75934, 120, clearM=16), pinned('jp_fujimi', 35.68059, 139.75292, 150, clearM=18),
+    P += [pinned('jp_tokyoeki', 35.68119, 139.76612, 287, clearM=160, boxM=[302, 34]), pinned('jp_tokei', 35.67167, 139.76500, 135, clearM=26, boxM=[40, 32], scale=.8), pinned('jp_otemon', 35.68611, 139.76021, 100, clearM=20, boxM=[26, 12]), pinned('jp_fujimi', 35.68380, 139.75934, 120, clearM=16), pinned('jp_fujimi', 35.68059, 139.75292, 150, clearM=18),
           pinned('jp_nijubashi', 35.67925, 139.75480, 25, clearM=20), pinned('jp_otemon', 35.67854, 139.75394, 200, clearM=18), pinned('jp_otemon', 35.68376, 139.74564, 270, clearM=14, scale=.7), pinned('jp_otemon', 35.68965, 139.75786, 20, clearM=18), pinned('jp_kokkai', 35.67592, 139.7449, 112, clearM=110, boxM=[208, 60]), pinned('jp_tower', 35.65858, 139.74543, 20, clearM=40)]
     P += moat_walls('tokyo', '濠', 'jp_ishigakih', 8, 9.5, (22, 210))
     P += [put('jp_vision', G4 - 34, 'right', 24, clearM=12), put('jp_vision', SUK + 40, 'left', 26, clearM=12), put('jp_vision', KAJ - 40, 'left', 26, clearM=12)]
@@ -327,6 +327,7 @@ def tokyo():
     S['finishView'] = {**FINISH_VIEW, 'coastM': 40, 'bearingDeg': 215, 'side': 'left', 'pushM': 8, 'liftM': 7, 'pitchDeg': 5, 'arcM': 8, 'arcUpM': 4}
     S.pop('roadStub')
     S['preview'] = {'positionM': 200, 'camera': 'chase'}
+    S['vegetation']['petalGlow'] = .5
     return S
 
 

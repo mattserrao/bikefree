@@ -49,6 +49,7 @@ export class ForestPlanner {
     this.zoneData = Z?.bands ? {
       bands: Z.bands.map((b) => ({ maxM: b.maxM ?? Infinity, mix: weighted(b.mix), shady: b.shady && weighted(b.shady), sunny: b.sunny && weighted(b.sunny), wet: b.wet && weighted(b.wet) })),
       alpine: Z.alpine && weighted(Z.alpine), broadleaf: Z.broadleaf && weighted(Z.broadleaf), conifer: Z.conifer && weighted(Z.conifer),
+      broadleafMaxM: Z.broadleafMaxM,   // [japan] above this height (m) no broadleaf or town trees, whatever the land cover says
       town: Z.town && weighted(Z.town),   // [ascenso polish, 12 Dec] built-up land cover: the yards' and streets' own trees
       // ([km18 feel, 13 Dec] stands: [{ fromM, toM, reachM, share, mix }] — a planted stand beside one stretch of road (KM 18's
       //  Los Pinos: the Pinus patula plantations the place is named for): within reachM of the road between fromM and toM, a
@@ -90,7 +91,7 @@ export class ForestPlanner {
     const Z = this.zoneData;
     if (Z) {
       if (v.alpine > .45 && Z.alpine) return pickFrom(Z.alpine, r);
-      if (v.lc === 10 && Z.town) return pickFrom(Z.town, r);   // ([ascenso polish] the flowering trees live in town, not in the wild)
+      if (v.lc === 10 && Z.town && !(y > (Z.broadleafMaxM ?? Infinity))) return pickFrom(Z.town, r);   // ([ascenso polish] the flowering trees live in town, not in the wild)
       // mapped woods (land cover) say broadleaf or conifer
       if (v.leaf === 1 && Z.broadleaf && !(y > (Z.broadleafMaxM ?? Infinity))) return pickFrom(Z.broadleaf, r);
       if (v.leaf === 2 && Z.conifer && y > 900) return pickFrom(Z.conifer, r);

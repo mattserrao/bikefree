@@ -6,7 +6,7 @@ import { makeGroundMaterial, setGroundHandoff, makeSeaMaterial, makeLakeWaterMat
 import { scenePacks, PACK_META } from './toolbox/packs/index.js';
 import { normalizeScene, lifeKit } from './toolbox/scene-schema.js';
 import { ForestPlanner, TILE_M, makeClearings } from './toolbox/vegetation/forest.js';
-import { TreeEngine, packKit } from './toolbox/vegetation/tree-engine.js';
+import { TreeEngine, PETAL_GLOW, packKit } from './toolbox/vegetation/tree-engine.js';
 import { makeEndlessTrees } from './toolbox/vegetation/endless-trees.js';   // [suite]
 import { makeUpstateTrees } from './toolbox/vegetation/upstate-trees.js';   // [hetchhetchy] species the common kit lacks
 import { grassCard, grassMaterial, CARD } from './toolbox/landscape/grass-cards.js';   // [suite]
@@ -1625,6 +1625,7 @@ export class StylizedTerrain {
     }
     // ([zwift-look] a scene's near band — "trees": { "nearM" } — its trees inside it drawn as their grown models)
     const phone = typeof navigator !== 'undefined' && PHONE_UA.test(navigator.userAgent || '');   // ([review 27 Nov] W15: graph/device.js)
+    PETAL_GLOW.value = this.config.vegetation?.petalGlow ?? 0;   // [japan] blossom keeps its light in the shade
     this._te = new TreeEngine({ renderer: this.renderer, parent: this.group, quality: this.qualityKey, uTime: this.uniforms.uTime, lights, kit, shadows: !!this.quality.shadows, near: (phone ? .6 : 1) * (this.config.trees?.nearM || this.config.routeWoods?.nearM || 0), nearMarked: !this.config.trees?.nearM && !!this.config.routeWoods?.nearM, scene: this.scene, releaseModels: true });   // ([vivid routes] the cards baked under the sky's light, as the maps')
     // [france, 15 Dec] planted rows beside the road (an avenue's planes, the North's poplars)
     if (this.config.treeRows?.length) for (const [key, list] of Object.entries(planTreeRows(this.config.treeRows, this.route, this.index, (x, z) => this.heightAt(x, z), this.footprintPlan?.buildings))) plantTile(this._te, key, list.filter((t) => kit.species[t.sp]));

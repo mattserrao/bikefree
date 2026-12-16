@@ -852,10 +852,10 @@ const ITALIA_SPECIES = {
 // full flower (a low, wide, black-limbed crown), the mountain cherry (taller, white flower among bronze young leaves), camphor,
 // zelkova and konara oak in their first leaf, the green maple. The forms the recipe can't grow are vegetation/japan-forms.js
 const JAPAN_SPECIES = {
-  sakura: { bloom: 1.5, leaf: .74, H: 8.5, R: 5.2, fork: .2, trunkR: .34, trunk: '#4a3f3b', bark: BARK, gnarl: .5, up: .02, flat: true,
-    levels: [[6, .3, 1.0, .5], [4, .3, .75, .28], [3, .35, .6, .14]], greens: ['#f6cdd8', '#f9dbe2', '#f1bccb', '#fbe8ec'], fall: ['#f6cdd8', '#f9dbe2'], turn: [0] },
-  yamazakura: { bloom: 1.4, leaf: .74, H: 12, R: 4.8, fork: .3, trunkR: .3, trunk: '#5a4a42', bark: BARK, gnarl: .35, up: .05,
-    levels: [[5, .4, .85, .46], [4, .35, .7, .26], [3, .35, .6, .13]], greens: ['#f7eaea', '#f4dde0', '#e3c3b4', '#f7e6e9'], fall: ['#f4e6e6', '#efd6d8'], turn: [0] },
+  sakura: { bloom: 1.4, leaf: .74, H: 8.5, R: 5.2, fork: .2, trunkR: .34, trunk: '#4a3f3b', bark: BARK, gnarl: .5, up: .02, flat: true,
+    levels: [[6, .3, 1.0, .5], [4, .3, .75, .28], [3, .35, .6, .14]], greens: ['#ffc3d3', '#ffd4df', '#ffb2c7', '#ffe0e8'], fall: ['#ffc3d3', '#ffd4df'], turn: [0] },
+  yamazakura: { bloom: 1.35, leaf: .74, H: 12, R: 4.8, fork: .3, trunkR: .3, trunk: '#5a4a42', bark: BARK, gnarl: .35, up: .05,
+    levels: [[5, .4, .85, .46], [4, .35, .7, .26], [3, .35, .6, .13]], greens: ['#ffe3e3', '#ffd5d9', '#eabda9', '#ffe0e5'], fall: ['#ffe3e3', '#ffd5d9'], turn: [0] },
   kusu: { H: 17, R: 8, fork: .24, trunkR: .7, trunk: '#5f554a', bark: BARK, gnarl: .4, up: .03,
     levels: [[6, .3, .95, .5], [4, .3, .75, .28], [3, .35, .6, .13]], greens: ['#4f7636', '#5f863e', '#416a30', '#86a04a'], fall: ['#4f7636', '#5f863e'], turn: [0] },
   keyaki: { H: 17, R: 6.5, fork: .26, trunkR: .42, trunk: '#7a7066', bark: BARK, gnarl: .2, up: .1,
