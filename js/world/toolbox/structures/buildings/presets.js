@@ -750,7 +750,38 @@ Object.assign(STYLE_PRESETS, {
 // hardly a balcony); Siena inside the walls (tall brick palaces, shops, no gaps); the Lario (ochre and rose villas and
 // stone houses, deep eaves, wooden upper galleries); the Cadore (white render below, dark larch above, long balconies)
 Object.assign(STYLE_PRESETS, {
-// [france, 15 Dec 2026] Paris: cream limestone and render in one long cornice line, five storeys, iron balconies, zinc mansards,
+// [japan, 16 Dec 2026] machiya: Kyoto's timber town houses (lattice and plaster under grey tile, low eaves on the street); shima: the Inland
+  // Sea's island villages (cream and cedar-board walls, hipped and gabled kawara, some glazed blue or russet); toshi: a regional city's
+  // street (tile and concrete, three to eight storeys, flat roofs, balconies); tokyo: office fronts in pale stone, tile and glass
+  machiya: {
+    archetypes: { village: 1, cottage: .7, block: .3, farmhouse: 0, shed: .1, chalet: 0, mazot: 0 }, maxFloors: 3,
+    schemes: [{ wall: '#e6dcc6', trim: '#4a3324', frame: '#5a4230', accent: '#6b4f38' }, { wall: '#d8c6a4', trim: '#3f2d22', frame: '#4f3a2a', accent: '#5f4632' }, { wall: '#8a6f55', trim: '#3a2a20', frame: '#4a3628', accent: '#e2d6bc' }, { wall: '#efe9da', trim: '#4a3324', frame: '#5a4230', accent: '#6b4f38' }, { wall: '#6f5642', trim: '#33251c', frame: '#47342a', accent: '#d9cbae' }],
+    walls: { render: .5, boards: .5 }, plinth: .12, upper: { boards: .25 }, gable: {}, barn: { boards: 1 }, roofs: { tile: 1 }, forms: { gable: .85, hip: .15 }, roofColors: { tile: ['#5b6166', '#4f555b', '#666b6e', '#555a60'] }, pitch: 24, pitchJitter: 2, eaveM: .95, rakeM: .4, attached: true,
+    windows: 'sash', blockWindows: 'resort', shutters: 0, surrounds: 0, lintels: .5, quoins: 0, flowerBoxes: 0, balconies: .05, blockBalconies: .5, balconyStyle: 'wood', galleries: .35, dormers: 0, chimneys: 0, solar: .03, leanTo: .35, garage: .1, porch: .35, stair: 0, woodpile: 0, sundial: 0, shops: .5, blockShops: true, ivy: 0, signLocale: 'jp', tallTownHouses: true,
+    floorHJitter: .05, storeyStep: .2, age: [.2, .85], upkeep: [.65, 1], stone: '#9a958b', awningColors: ['#2a2f4a', '#7a2a2e', '#3f5a44', '#e9e0cc'], dressing: { steps: .3, shrubs: .45, bins: .1, bench: .15, pots: .9, garden: .2, fence: .2, laundry: 0, dish: 0, hay: 0, bikes: .45, trough: 0 },
+  },
+  shima: {
+    archetypes: { cottage: 1, village: .5, farmhouse: .35, block: .2, shed: .5, chalet: 0, mazot: 0 }, maxFloors: 3,
+    schemes: [{ wall: '#e9e2d0', trim: '#4f3c2e', frame: '#e8e6de', accent: '#7a6048' }, { wall: '#d9cdb4', trim: '#4a3a2e', frame: '#d8d6ce', accent: '#6f5640' }, { wall: '#6f5846', trim: '#3a2c22', frame: '#c9c4b8', accent: '#e6dcc8' }, { wall: '#f0ece2', trim: '#5f6a70', frame: '#e8e6de', accent: '#8a7a66' }, { wall: '#cfd2cc', trim: '#4f565a', frame: '#e8e6de', accent: '#7f868a' }],
+    walls: { render: .68, boards: .32 }, plinth: .35, upper: { boards: .2 }, gable: {}, barn: { boards: .6, metal: .4 }, roofs: { tile: .93, seam: .07 }, forms: { gable: .5, hip: .42, halfHip: .08 }, roofColors: { tile: ['#575d63', '#4c5258', '#63686c', '#3f5f86', '#8a4f3a', '#555b60'], seam: ['#7f8a8e', '#5f7f8a'] }, pitch: 25, pitchJitter: 2, eaveM: .85, rakeM: .5,
+    windows: 'resort', blockWindows: 'resort', shutters: 0, surrounds: 0, lintels: .15, quoins: 0, flowerBoxes: .05, balconies: .3, blockBalconies: .7, galleries: 0, dormers: 0, chimneys: 0, solar: .22, leanTo: .35, garage: .25, porch: .35, stair: .05, woodpile: .05, sundial: 0, shops: .22, ivy: 0, signLocale: 'jp',
+    floorHJitter: .05, age: [.15, .9], upkeep: [.5, 1], stone: '#a39d90', awningColors: ['#2f5f8a', '#e9e0cc', '#7a2a2e', '#3f6a4c'], dressing: { steps: .4, shrubs: .85, bins: .15, bench: .1, pots: .7, garden: .6, fence: .45, laundry: .25, dish: .2, hay: 0, bikes: .25, trough: 0 },
+  },
+  toshi: {
+    blockForms: true, bigShops: 'block', archetypes: { block: 1, village: .7, cottage: .35, farmhouse: 0, shed: 0, chalet: 0, mazot: 0 }, maxFloors: 9,
+    schemes: [{ wall: '#dcd8cc', trim: '#6a6f72', frame: '#8a9094', accent: '#c9c4b6' }, { wall: '#c9b8a0', trim: '#5f5a52', frame: '#7f8488', accent: '#e2d8c6' }, { wall: '#eceae3', trim: '#7a8084', frame: '#9aa0a4', accent: '#cfcabc' }, { wall: '#b08d74', trim: '#5a4f48', frame: '#80858a', accent: '#d9cbb6' }, { wall: '#bfc5c6', trim: '#5f676b', frame: '#8a9094', accent: '#e0e0da' }, { wall: '#e4d9c4', trim: '#6f6a60', frame: '#8f9498', accent: '#c4b8a0' }],
+    walls: { render: .5, ashlar: .25, brick: .15, concrete: .1 }, plinth: .15, upper: {}, gable: {}, barn: { render: 1 }, roofs: { flat: .78, tile: .22 }, forms: { flat: .78, gable: .16, hip: .06 }, roofColors: { tile: ['#575d63', '#4c5258', '#63686c'] }, pitch: 22, pitchJitter: 2, eaveM: .25, rakeM: .15, geoTrim: true,
+    windows: 'resort', blockWindows: 'resort', shutters: 0, surrounds: 0, lintels: 0, quoins: 0, flowerBoxes: .02, balconies: .3, blockBalconies: .5, balconyStyle: 'concrete', galleries: 0, dormers: 0, chimneys: 0, solar: .06, leanTo: 0, garage: .12, porch: 0, stair: .1, woodpile: 0, sundial: 0, shops: .75, blockShops: true, endShops: true, ivy: 0, signLocale: 'jp', blades: .55, outlineRoof: true, tallTownHouses: true,
+    floorHJitter: .06, storeyStep: .3, age: [.15, .8], upkeep: [.6, 1], stone: '#b5b0a4', awningColors: ['#b3262e', '#1f5f8a', '#e9e0cc', '#2f6a4c', '#e2a82e'], dressing: { steps: .15, shrubs: .1, bins: .15, bench: 0, pots: .6, garden: 0, fence: 0, laundry: .1, dish: 0, hay: 0, bikes: .6, trough: 0 },
+  },
+  tokyo: {
+    blockForms: true, bigShops: 'block', archetypes: { block: 1, village: .2, cottage: 0, farmhouse: 0, shed: 0, chalet: 0, mazot: 0 }, maxFloors: 14, minFloors: { n: 7, withinM: 120 },
+    schemes: [{ wall: '#d9d6cd', trim: '#5f676c', frame: '#7f878c', accent: '#c2beb2' }, { wall: '#b9b4a8', trim: '#4f565b', frame: '#767e84', accent: '#dedad0' }, { wall: '#8f9aa0', trim: '#3f474c', frame: '#6a7278', accent: '#c9ced0' }, { wall: '#e8e4d9', trim: '#6a7074', frame: '#868d92', accent: '#cfc8b8' }, { wall: '#a58c78', trim: '#4f463f', frame: '#757b80', accent: '#d9cbb8' }, { wall: '#6f7b84', trim: '#343b40', frame: '#5f686e', accent: '#b4bcc0' }],
+    walls: { ashlar: .5, render: .3, concrete: .12, brick: .08 }, plinth: .2, upper: {}, gable: {}, barn: { render: 1 }, roofs: { flat: 1 }, forms: { flat: 1 }, pitch: 20, pitchJitter: 1, eaveM: .15, rakeM: .1, attached: true, geoTrim: true, cornices: .35,
+    windows: 'resort', blockWindows: 'resort', shutters: 0, surrounds: .1, lintels: 0, quoins: 0, flowerBoxes: 0, balconies: 0, blockBalconies: 0, galleries: 0, dormers: 0, chimneys: 0, solar: 0, leanTo: 0, garage: 0, porch: 0, stair: 0, woodpile: 0, sundial: 0, shops: .98, blockShops: true, endShops: true, ivy: 0, signLocale: 'jp', blades: .75, outlineRoof: true, tallTownHouses: true,
+    floorHJitter: .05, storeyStep: .15, age: [.05, .5], upkeep: [.8, 1], stone: '#c2beb2', awningColors: ['#1f2f4a', '#7a1f2a', '#e9e0cc', '#2a2a2e'], dressing: { steps: .1, shrubs: 0, bins: 0, bench: 0, pots: .2, garden: 0, fence: 0, laundry: 0, dish: 0, hay: 0, bikes: .1, trough: 0 },
+  },
+  // [france, 15 Dec 2026] Paris: cream limestone and render in one long cornice line, five storeys, iron balconies, zinc mansards,
   // shops below; Montmartre: lower, narrower, whiter; the Pevele: red brick farms and terraces under tile
   haussmann: {
     blockForms: true, minFloors: { n: 5, withinM: 130 },

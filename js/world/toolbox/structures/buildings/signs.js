@@ -40,6 +40,14 @@ export const SHOP_NAMES_ESP = [
   ['Bicicletas', 'Zubiri'], ['Ferretería', 'Moya'], ['Floristería', 'Azahar'], ['Sidrería', 'El Llagar'], ['Pescadería', 'La Mar'], ['Mercería', 'Paquita'],
   ['Zapatería', 'Luque'], ['Hostal', 'Buenavista'], ['Restaurante', 'Casa Tino'], ['Heladería', 'Polar'], ['Relojería', 'Sanz'], ['Sombreros', 'Vega'],
 ];
+// [japan, 16 Dec] Japan: invented shops (style.signLocale "jp"): the kanji over a romanised line
+export const SHOP_NAMES_JP = [
+  ['うどん', '風見屋'], ['寿司', '潮まる'], ['珈琲', 'みなと'], ['自転車', '風輪'], ['花', '花いちりん'], ['薬', '青葉堂'],
+  ['本', '灯台書房'], ['そば', '千鳥庵'], ['パン', 'こむぎ舎'], ['酒', '鶴亀'], ['和菓子', '春の屋'], ['茶', '緑雲堂'],
+  ['時計', '銀時堂'], ['眼鏡', 'ひとみ'], ['天ぷら', '波さん'], ['喫茶', 'さくら'], ['みかん', '島のいろ'], ['ラーメン', '一番星'],
+  ['呉服', '結城屋'], ['文具', '筆まめ'], ['靴', '歩歩'], ['ホテル', '東雲'], ['カレー', '南風'], ['おでん', '月の輪'],
+];
+const PAL_JP = [['#b3262e', '#fff6e6'], ['#f6efe0', '#2a2522'], ['#1f3558', '#f6e9c4'], ['#f2c22e', '#2a2016'], ['#2a2522', '#f0d9a0'], ['#1f6a5a', '#f6f0e0'], ['#f4f4ef', '#b3262e']];
 const PAL_ESP = [['#7c2a26', '#f6ecd6'], ['#f2ead6', '#2a2522'], ['#1f3f5c', '#f2e4b8'], ['#2f5a43', '#f4ead0'], ['#2a2522', '#e2c078'], ['#e0b23a', '#3a2418']];
 const PAL_FR = [['#1f3d32', '#f0dfa6'], ['#7a2028', '#f6ecd6'], ['#1f2e4c', '#f2e4b8'], ['#f2ead6', '#23262a'], ['#2a2522', '#e2c078'], ['#3f6f86', '#f6f0e0']];
 const PAL_IT = [['#1f4a36', '#f4ead0'], ['#7a2320', '#f6efdc'], ['#f3ecd8', '#5a2a1e'], ['#24405e', '#f4ead0'], ['#e8dcc0', '#1f4a36'], ['#3b2b22', '#ecd9a4']];
@@ -48,13 +56,50 @@ const COLS = 4, ROWS = 6, CW = 256, CH = 192;
 const PAL = [['#1f4a36', '#f0e2b0'], ['#7a2a2a', '#f4ead0'], ['#24344f', '#f0e2b0'], ['#efe6cf', '#2a2a2e'], ['#3b2b22', '#e8c878'], ['#2d5a5a', '#f4ead0']];
 
 let atlas = null;
-const atlasEs = { tex: null }, atlasIt = { tex: null }, atlasFr = { tex: null }, atlasEsp = { tex: null };
+const atlasEs = { tex: null }, atlasIt = { tex: null }, atlasFr = { tex: null }, atlasEsp = { tex: null }, atlasJp = { tex: null }, atlasBlade = { tex: null };
 /** [ascenso polish] The Spanish boards: wide painted signs, a trade over a name, bold sans-serif (sRGB), built once. */
 export function signAtlasEs() { return flatAtlas(atlasEs, SHOP_NAMES_ES, PAL_ES, 'Arial, Helvetica, sans-serif'); }
 /** [italy] The Italian boards: the same atlas, a serif hand on muted grounds. */
 export function signAtlasIt() { return flatAtlas(atlasIt, SHOP_NAMES_IT, PAL_IT, "Georgia, 'Times New Roman', serif"); }
 export function signAtlasFr() { return flatAtlas(atlasFr, SHOP_NAMES_FR, PAL_FR, "Georgia, 'Times New Roman', serif"); }
 export function signAtlasEsp() { return flatAtlas(atlasEsp, SHOP_NAMES_ESP, PAL_ESP, "Georgia, 'Times New Roman', serif"); }
+const JP_FONT = "'Hiragino Sans', 'Yu Gothic', 'Noto Sans JP', 'Noto Sans CJK JP', sans-serif";
+export function signAtlasJp() { return flatAtlas(atlasJp, SHOP_NAMES_JP, PAL_JP, JP_FONT); }
+/** [japan] The blade signs: the same shops written downwards, lit from inside (12 × 2 cells of 1 : 4). */
+export function bladeAtlas() {
+  if (atlasBlade.tex) return atlasBlade.tex;
+  const c = document.createElement('canvas'), W = 96, H = 384; c.width = W * 12; c.height = H * 2; const x = c.getContext('2d');
+  SHOP_NAMES_JP.forEach(([a, b], k) => {
+    const X = (k % 12) * W, Y = Math.floor(k / 12) * H, [bg, fg] = PAL_JP[(k * 5 + (k >> 2)) % PAL_JP.length], t = [...(a + b)].slice(0, 7), s = Math.min(70, (H - 30) / t.length * .92);
+    x.fillStyle = bg; x.fillRect(X, Y, W, H); x.strokeStyle = fg; x.lineWidth = 3; x.strokeRect(X + 6, Y + 6, W - 12, H - 12);
+    x.fillStyle = fg; x.font = `900 ${s}px ${JP_FONT}`; x.textAlign = 'center'; x.textBaseline = 'middle'; t.forEach((ch, i) => x.fillText(ch, X + W / 2, Y + 15 + (H - 30) * (i + .5) / t.length));
+  });
+  atlasBlade.tex = new THREE.CanvasTexture(c); atlasBlade.tex.colorSpace = THREE.SRGBColorSpace; atlasBlade.tex.anisotropy = 4;
+  return atlasBlade.tex;
+}
+/** [japan] One mesh of every blade sign on the street fronts (recipes with style.blades): a thin lit box at right angles to the wall, its foot 4 m up. */
+export function makeBladeMesh(list, land, dusk = 0) {
+  if (typeof document === 'undefined') return null;
+  const pos = [], nor = [], uv = [], idx = [], h = (R, k) => { const v = Math.sin(R.x * 12.98 + R.z * 78.23 + k * 37.7) * 43758.5; return v - Math.floor(v); };
+  const quad = (a, b, c, d, n, u0, v0, u1, v1) => { const o = pos.length / 3; pos.push(...a, ...b, ...c, ...d); for (let i = 0; i < 4; i++) nor.push(...n); uv.push(u0, v0, u1, v0, u1, v1, u0, v1); idx.push(o, o + 1, o + 2, o, o + 2, o + 3); };
+  for (const R of list) {
+    const st = R.style; if (!st?.blades || R.d > 34 || !R.rects?.length || h(R, 1) > st.blades) continue;
+    const r = R.rects[0], T = R.toRoad, H = R.floors * R.floorH; if (H < 8) continue;
+    // the wall that faces the street best, and a point near one end of it
+    let best = null;
+    for (const [nx, nz, off, al] of [[r.vx, r.vz, r.hv, r.hu], [-r.vx, -r.vz, r.hv, r.hu], [r.ux, r.uz, r.hu, r.hv], [-r.ux, -r.uz, r.hu, r.hv]]) { const k = nx * T.x + nz * T.z; if (!best || k > best.k) best = { k, nx, nz, off, al }; }
+    if (best.k < .8) continue;
+    const { nx, nz, off, al } = best, tx = -nz, tz = nx, sd = h(R, 2) < .5 ? -1 : 1, len = Math.min(H - 5, 4 + h(R, 3) * 5), w = len / 4 * .9, x0 = r.cx + nx * (off + .25) + tx * sd * (al - .9), z0 = r.cz + nz * (off + .25) + tz * sd * (al - .9), y0 = land.heightAt(x0, z0) + 4.2;
+    const k = Math.floor(h(R, 4) * 24), u0 = (k % 12) / 12, v1 = 1 - Math.floor(k / 12) / 2, v0 = v1 - .5, e = .17;
+    const P = (a, s, y) => [x0 + nx * a + tx * s, y0 + y, z0 + nz * a + tz * s];
+    quad(P(w, e, 0), P(0, e, 0), P(0, e, len), P(w, e, len), [tx, 0, tz], u0, v0, u0 + 1 / 12, v1); quad(P(0, -e, 0), P(w, -e, 0), P(w, -e, len), P(0, -e, len), [-tx, 0, -tz], u0, v0, u0 + 1 / 12, v1);
+    quad(P(w, -e, 0), P(w, e, 0), P(w, e, len), P(w, -e, len), [nx, 0, nz], u0 + .002, v0 + .01, u0 + .004, v0 + .02);
+  }
+  if (!pos.length) return null;
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
+  const tex = bladeAtlas(), m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: tex, emissiveMap: tex, emissive: new THREE.Color(dusk, dusk, dusk), roughness: .6, side: THREE.DoubleSide }));
+  m.name = 'Blade signs'; m.userData.bake = false; m.castShadow = false; return m;
+}
 function flatAtlas(slot, names, pal, font) {
   if (slot.tex) return slot.tex;
   const c = document.createElement('canvas'); c.width = COLS * CW; c.height = ROWS * CH;
@@ -70,7 +115,8 @@ function flatAtlas(slot, names, pal, font) {
   slot.tex = new THREE.CanvasTexture(c); slot.tex.colorSpace = THREE.SRGBColorSpace; slot.tex.anisotropy = 4;
   return slot.tex;
 }
-let matEs = null, matIt = null, matFr = null, matEsp = null;
+let matEs = null, matIt = null, matFr = null, matEsp = null, matJp = null;
+export function signMaterialJp() { return matJp ||= new THREE.MeshStandardMaterial({ map: signAtlasJp(), emissiveMap: signAtlasJp(), emissive: new THREE.Color('#4a4a4a'), roughness: .7, metalness: 0, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }); }
 export function signMaterialEsp() { return matEsp ||= new THREE.MeshStandardMaterial({ map: signAtlasEsp(), roughness: .8, metalness: 0, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }); }
 export function signMaterialFr() { return matFr ||= new THREE.MeshStandardMaterial({ map: signAtlasFr(), roughness: .8, metalness: 0, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }); }
 export function signMaterialIt() { return matIt ||= new THREE.MeshStandardMaterial({ map: signAtlasIt(), roughness: .8, metalness: 0, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }); }
@@ -171,6 +217,6 @@ function flatSignMesh(list, name) {
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2));
   g.setIndex(I); g.computeBoundingBox(); g.computeBoundingSphere();
-  const m = new THREE.Mesh(g, list[0]?.esp ? signMaterialEsp() : list[0]?.fr ? signMaterialFr() : list[0]?.it ? signMaterialIt() : signMaterialEs()); m.name = name; m.castShadow = false; m.receiveShadow = true; m.userData.bake = false; m.userData.box = g.boundingBox; m.userData.reach = 160;
+  const m = new THREE.Mesh(g, list[0]?.jp ? signMaterialJp() : list[0]?.esp ? signMaterialEsp() : list[0]?.fr ? signMaterialFr() : list[0]?.it ? signMaterialIt() : signMaterialEs()); m.name = name; m.castShadow = false; m.receiveShadow = true; m.userData.bake = false; m.userData.box = g.boundingBox; m.userData.reach = 160;
   return m;
 }
