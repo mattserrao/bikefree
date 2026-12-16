@@ -26,10 +26,10 @@
     25.438522
    ],
    "lengthM": 4210,
-   "gainM": 293,
+   "gainM": 290,
    "avgGradePct": 6.9,
    "maxGradePct": 11.1,
-   "eleStart": 0.5,
+   "eleStart": 2.7,
    "eleEnd": 292.8,
    "route": {
     "fromM": 0,

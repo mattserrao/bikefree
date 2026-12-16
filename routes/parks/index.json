@@ -1054,7 +1054,7 @@
     "name": "Santorini",
     "park": "Athinios port → Fira → Imerovigli → Oia, Santorini, Greece",
     "km": 19.6,
-    "climbM": 489,
+    "climbM": 486,
     "file": "routes/parks/santorini.gpx",
     "oneWay": true,
     "stops": [
@@ -1073,10 +1073,10 @@
     ],
     "stats": {
       "total": 39140,
-      "ascent": 847.0924145508662,
+      "ascent": 843.0927623890034,
       "turnS": 19570,
       "oneWay": {
-        "ascent": 489.03632574247877
+        "ascent": 485.936536349129
       },
       "stageRoute": true
     },
@@ -1144,7 +1144,7 @@
     "name": "Athens",
     "park": "Marathon → Nea Makri → Rafina → Pallini → Panathenaic Stadium, Athens, Greece",
     "km": 42.1,
-    "climbM": 334,
+    "climbM": 328,
     "file": "routes/parks/athens.gpx",
     "oneWay": true,
     "stops": [
@@ -1159,10 +1159,10 @@
     ],
     "stats": {
       "total": 84280,
-      "ascent": 609.0713681766848,
+      "ascent": 602.2571040031218,
       "turnS": 42140,
       "oneWay": {
-        "ascent": 334.09853347002394
+        "ascent": 328.30709185864276
       },
       "stageRoute": true
     },

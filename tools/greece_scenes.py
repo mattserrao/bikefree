@@ -81,8 +81,9 @@ def santorini():
              'From the ferry quay at Athinios the road goes straight up the caldera wall in seven hairpins, two hundred and ninety metres of red and black lava with the sea at your elbow. Then along the rim past Fira and Imerovigli, out over the bare shoulder of the island, and down to the white houses and windmills of Oia as the sun goes into the sea.', 9101,
              ['models/ellada/thira.json', 'models/italia/kit.json'])
     S['sea'] = True; S['oceanSide'] = 'left'; S['biome'] = 'coast'
+    S['bridges'] = [{'fromM': 0, 'toM': 240}]; S['bridgeColors'] = {'structure': '#b9b0a2', 'rail': '#e9e2d2'}   # (the ferry quay: the mapped shore runs behind it)
     S['osm'].update(corridorM=1100); CH = churches('santorini', 420, 'gr_ekklisiab', 'gr_ekklisia', 80); S['places'].update(buildingsM=420, trimM=5, none=CH[0])
-    S['terrainBuild'].update(coastline='w', padM=9000, spotHeights=road_spots('santorini', ((0, 700),)), spotReachM=24, lakes=False, osmWater=False)
+    S['terrainBuild'].update(coastline='w', padM=9000, spotHeights=road_spots('santorini', ((0, 700),)), spotReachM=24, lakes=False, osmWater=False, levels=[[36.387005, 25.429012, 154, 150, 26, 2.3]])
     S['sound'] = {'note': 'the ferry’s engines, gulls, halyards; wind over the rim; bells and clapping at Oia', 'base': {'woods': .05, 'open': .42}}
     S['timeOfDay'] = 'golden'; S['lighting'] = {'baked': 'golden', 'sun': {'elev': 13, 'az': 278}, 'windowM': 6000, 'tune': {'exposure': 1.08, 'top': '#4a78bd', 'horizon': '#ffc48c', 'sun': '#ffc583', 'hemiSky': '#e3dcee', 'hemiGround': '#a8917c', 'hemiI': 1.35, 'sunI': 1.5}}
     S['effects'] = {'canopyShade': {}, 'grade': {'saturation': 1.12, 'contrast': .07, 'warm': .1, 'lift': .02, 'sun': 1.1, 'sky': 1.04}}
@@ -186,7 +187,11 @@ def meteora():
     P = S['place']; M = {'megalo': (39.7263, 21.6260, 110, 613, 150), 'varlaam': (39.7250, 21.6299, 125, 560, 150), 'rousanou': (39.7230, 21.6325, 92, 492, 200), 'nikolaos': (39.7235, 21.6247, 78, 405, 120), 'triada': (39.7127, 21.6368, 140, 575, 60), 'stefanos': (39.7094, 21.6397, 120, 580, 150)}
     for k, (la, lo, h, top, b) in M.items(): P.append(pinned(f'gr_{k}', la, lo, b, yAbs=top - h, clearM=10))
     bare = crags('meteora', (39.7040, 21.6120, 39.7320, 21.6560), 40, 95, 48, skip=[((la, lo), 130) for la, lo, *_ in M.values()]); kinds = (('gr_vrachos', 95), ('gr_vrachosb', 84), ('gr_vrachosc', 120))
-    for i, (pr, h, la, lo) in enumerate(bare): a, H = kinds[i % 3]; P.append(pinned(a, round(la, 6), round(lo, 6), (i * 67) % 360, yAbs=round(h + (42, 58, 74)[i % 3] - H, 1), clearM=6))
+    for i, (pr, h, la, lo) in enumerate(bare): a, H = kinds[i % 3]; P.append(pinned(a, round(la, 6), round(lo, 6), (i * 67) % 360, yAbs=round(h + (74, 78, 102)[i % 3] - H, 1), clearM=6))
+    big = [(39.7118, 21.6285), (39.7107, 21.6311), (39.7128, 21.6258), (39.7147, 21.6240), (39.7157, 21.6277), (39.7170, 21.6243), (39.7186, 21.6216), (39.7196, 21.6268), (39.7206, 21.6302), (39.7140, 21.6322), (39.7166, 21.6312), (39.7219, 21.6278), (39.7242, 21.6338), (39.7176, 21.6185), (39.7100, 21.6345), (39.7113, 21.6235)]
+    for i, (la, lo) in enumerate(big):
+        a, H = kinds[(i * 2) % 3]; sc = (1.15, 1.4, 1.65)[i % 3]
+        if near('meteora', la, lo) and min(math.hypot((la - q[0]) * 110950, (lo - q[1]) * 85600) for q in line('meteora')[::2]) > 45 * sc: P.append(pinned(a, la, lo, (i * 83) % 360, yAbs=round(ground(la, lo) - 30 * sc, 1), clearM=8, scale=sc))
     P += CH[1]
     P += [put('gr_petra', m, sd, l, clearM=5, unlessBuilt=4, rot=r) for m, sd, l, r in ((2500, 'left', 14, 0), (2900, 'right', 16, 40), (3560, 'left', 14, 80), (4400, 'right', 15, 20), (5000, 'right', 13, 60), (6100, 'left', 15, 0), (7300, 'left', 14, 120), (8700, 'right', 15, 45), (9600, 'left', 14, 10))]
     P += [put('gr_xoklisi', m, sd, 15, clearM=7, unlessBuilt=6) for m, sd in ((KAS + 420, 'right'), (9900, 'left'))] + [put('gr_dichty', VAR + 90, 'left', 9, clearM=3), put('gr_dichty', MEG + 50, 'left', 9, clearM=3)] + [put('gr_proskynitari', m, sd, 6.8, unlessBuilt=2) for m, sd in ((900, 'right'), (KAS + 300, 'left'), (NIK + 60, 'right'), (5700, 'right'), (TRI + 80, 'left'), (10300, 'right'), (11600, 'left'))]
@@ -241,7 +246,7 @@ def olympus():
     P += [put('gr_taverna', m, sd, 11, clearM=6, unlessBuilt=3) for m, sd in ((130, 'left'), (300, 'right'), (FIN - 60, 'right'))] + [put('gr_simaia', m, sd, 8, unlessBuilt=2) for m, sd in ((30, 'right'), (STA + 24, 'right'), (FIN - 20, 'right'))] + [put('gr_proskynitari', m, up(m), 6.8, unlessBuilt=2) for m in (1400, 2900, 5100, 7500, 10200, 12500, 14400, 16600)] + [put('gr_pithoi', m, sd, 7.2, unlessBuilt=1.5) for m, sd in ((100, 'right'), (220, 'left'))]
     P += parked(R, [(m, R.choice(('left', 'right'))) for m in (170, 360, 480, 620, STA - 30, STA - 18, STA + 50, HIGH + 90, HIGH + 102, DIO - 30, DIO - 18, FIN - 260, FIN - 248, FIN - 236, FIN - 180)])
     S['life'].update(eagles=6, ravens=6)
-    S['finishView'] = {**FINISH_VIEW, 'coastM': 24, 'brakeMps2': 4, 'bearingDeg': 275, 'side': 'left', 'pushM': 10, 'liftM': 18, 'pitchDeg': 13, 'arcM': 8, 'arcUpM': 6, 'clear': {'fromDeg': -60, 'toDeg': 60, 'rM': 220, 'dipDeg': -10}}
+    S['finishView'] = {**FINISH_VIEW, 'coastM': 24, 'brakeMps2': 4, 'bearingDeg': 330, 'side': 'left', 'pushM': 8, 'liftM': 13, 'pitchDeg': 0, 'arcM': 8, 'arcUpM': 5, 'clear': {'fromDeg': 130, 'toDeg': 260, 'rM': 130, 'dipDeg': 2}}
     S['preview'] = {'positionM': 8800, 'camera': 'chase'}; return S
 
 
@@ -262,8 +267,8 @@ def athens():
     S['vegetation'] = med_vegetation([{'mix': {'olivo': .34, 'pinodom': .3, 'cipresso': .16, 'leccio': .2}}], {'olivo': .26, 'pinodom': .22, 'cipresso': .18, 'platane': .14, 'palmizio': .1, 'leccio': .1}, GRASS, ['erbasecca', 'pratino', 'erbasecca', 'malva', 'rosmarino'], {'olivo': .6, 'leccio': .4}, forestDensity=.55, vergeDensity=.45, offRoad=True, offPaving=True)
     S['vegetation']['zones']['crowns'] = {**ITA_CROWNS, 'platane': [6.6, 5.8]}
     suite(S, 'olives, stone pines and cypress along the road, planes and bitter oranges in the streets', .28, .2, ['#a89c58', '#b5a864', '#98924e', '#8f9850'], .04)
-    S['vista'] = {'rock': {'ribs': .3, 'ledges': .5, 'scree': .2, 'cuts': .3}, 'meadow': {'mottle': .8}, 'forest': {'crowns': .7, 'boost': 1.2}, 'haze': {'strength': .46, 'rangeM': 8000, 'falloffM': 600, 'blue': .2}, 'ridgeInk': {'strength': .22, 'thresh': .22, 'startM': 500}, 'clouds': {'count': 18, 'minM': 5000, 'maxM': 15000, 'spanM': 900}}
-    S['atmosphere'] = {'fogNearM': 2600, 'fogFarM': 30000, 'airDensity': .00026, 'airFalloff': .0014}
+    S['vista'] = {'rock': {'ribs': .3, 'ledges': .5, 'scree': .2, 'cuts': .3}, 'meadow': {'mottle': .8}, 'forest': {'crowns': .7, 'boost': 1.2}, 'haze': {'strength': .2, 'rangeM': 18000, 'falloffM': 600, 'blue': .25}, 'ridgeInk': {'strength': .22, 'thresh': .22, 'startM': 500}, 'clouds': {'count': 18, 'minM': 5000, 'maxM': 15000, 'spanM': 900}}
+    S['atmosphere'] = {'fogNearM': 5000, 'fogFarM': 60000, 'airDensity': .0001, 'airFalloff': .0014}
     S['weather'] = {'presets': ['clear', 'clouds', 'rain'], 'labels': {'clear': 'Gold evening', 'clouds': 'Cloud over Hymettus', 'rain': 'November rain'}}
     w = lambda a, b, **o: {'fromM': a, 'toM': b, 'surface': 'fresh', 'tone': 1.16, 'warm': .08, **o}
     S['road'] = {'markings': 'fr', 'surface': 'fresh', 'zones': [w(0, TOM - 700), w(TOM - 700, TOM + 900, surface='worn', tone=1.22, pavedM=6.4), w(TOM + 900, AGP), w(AGP, MOUTH - 30, tone=1.12), w(MOUTH - 30, END, tone=.72, warm=.3, centre=0, edges=False)]}
@@ -281,7 +286,7 @@ def athens():
     S['raceDay']['barriers'] = [{'fromM': 0, 'toM': 240}, {'fromM': MOUTH - 520, 'toM': MOUTH - 14}]
     S['boards'] = [info(60, 'Δρόμος του Αγγελιοφόρου|The Messenger’s Road', 'Athens 42.195 km'), info(TOM - 90, 'Τύμβος Μαραθώνος|Tomb of Marathon'), town(NEA - 620, 'Νέα Μάκρη|Nea Makri'), town(RAF - 300, 'Ραφήνα|Rafina'), town(PIK - 420, 'Πικέρμι|Pikermi'), info(21100, 'Ημιμαραθώνιος|Half way', '21.1 km'), town(PAL - 700, 'Παλλήνη|Pallini'), alt(STV - 10, 'Σταυρός|Stavros', 247), town(AGP - 300, 'Αγία Παρασκευή|Agia Paraskevi'), town(CHO, 'Χολαργός|Cholargos'), town(AMP - 200, 'Αθήνα|Athens'), info(HIL - 300, 'Κέντρο|Centre', 'Stadium 1.8 km'), info(MOUTH - 360, 'Παναθηναϊκό Στάδιο|Panathenaic Stadium')] + [info(m * 1000, f'{m}|km', side='left') for m in (5, 10, 15, 25, 30, 35, 40)]
     P = S['place']; lev = round(L[MOUTH // 10][2] + .02, 2)
-    P += [pinned('gr_stadio', 37.96922, 23.74035, 328, yAbs=lev, clearM=4), pinned('gr_akropoli', 37.97155, 23.72620, 0, yAbs=round(ground(37.97155, 23.72670) - 25, 1), clearM=60), pinned('gr_lykavittos', 37.98195, 23.74310, 190, yAbs=round(ground(37.98195, 23.74310) - 22, 1), clearM=30), pinned('gr_tymvos', 38.11815, 23.97850, near('athens', 38.1181, 23.9784)[1] and 180, clearM=28)]
+    P += [pinned('gr_stadio', 37.96922, 23.74035, 328, yAbs=lev, clearM=4), pinned('gr_akropoli', 37.97155, 23.72620, 0, yAbs=round(ground(37.97155, 23.72670) - 12, 1), clearM=60, scale=1.4), pinned('gr_lykavittos', 37.98195, 23.74310, 190, yAbs=round(ground(37.98195, 23.74310) - 22, 1), clearM=30), pinned('gr_tymvos', 38.11815, 23.97850, near('athens', 38.1181, 23.9784)[1] and 180, clearM=28)]
     P += CH[1]
     P += [put('gr_afetiria', 60, 'right', 22, clearM=16), put('gr_floga', 110, 'left', 12, clearM=6), put('gr_floga', MOUTH - 70, 'left', 19, clearM=6), put('gr_simaia', 24, 'left', 9), put('gr_simaia', 40, 'left', 9), put('gr_simaia', MOUTH - 46, 'right', 17), put('gr_simaia', MOUTH - 46, 'left', 17)]
     P += [put('gr_megaro', m, sd, 25, clearM=15) for m, sd in ((AMP + 900, 'left'), (HIL + 420, 'right'), (IRO - 520, 'left'), (IRO - 260, 'left'), (IRO + 160, 'left'), (IRO + 330, 'left'))] + [put('gr_evzonos', m, 'left', 7.4, unlessBuilt=1) for m in (IRO + 120, IRO + 132, IRO + 300)] + [put('gr_evzonos', MOUTH - 130, 'right', 9)]
@@ -291,10 +296,10 @@ def athens():
     for k, m in enumerate(every(STV, AMP, 620)): P += [put('gr_periptero', m, ('right', 'left')[k % 2], 9.4, clearM=2, unlessBuilt=1), put('gr_metro', m + 300, ('left', 'right')[k % 2], 9.8, clearM=2, unlessBuilt=2)]
     P += [put('gr_periptero', m, sd, 9.4, unlessBuilt=1, clearM=2) for m, sd in ((HIL + 60, 'right'), (IRO - 420, 'right'), (MOUTH - 210, 'right'))] + [put('gr_fanari', m, sd, 7.2, unlessBuilt=.5) for m in every(AMP, MOUTH - 130, 40) for sd in ('right',)] + [put('gr_taxi', m, 'right', 8.6, facing='along', clearM=2, unlessBuilt=1.5) for m in (AGP + 400, AGP + 407, CHO + 200, CHO + 207, AMP + 600, AMP + 607, AMP + 614, HIL + 200, HIL + 207)] + [put('gr_leoforeio', m, 'right', 9.2, facing='along', clearM=3, unlessBuilt=2) for m in (AGP - 600, CHO + 800, AMP + 1100)]
     P += E.parked(R, CARS, [(m, R.choice(('left', 'right'))) for m in (700, 2000, 5900, NEA - 300, NEA + 420, NEA + 700, 12700, 16900, RAF + 240, PIK - 200, PIK + 240, PAL - 300, PAL + 300, 29000, STV - 700, STV + 500, AGP + 900, CHO - 400, AMP - 500)], 7.6)
-    S['farCity'] = {'box': [23.700, 37.945, 23.835, 38.022], 'cellM': 150, 'clearM': 170, 'file': 'routes/scenes/athens-farcity.json', 'storeys': [3, 6], 'mansard': False, 'floorM': 600, 'maxBlocks': 9000, 'tiers': ['balanced', 'high'], 'lowBlocks': 2200, 'walls': ['#f1ece0', '#e9dfcc', '#e3d5ba', '#f4f1e6', '#dcd6c8', '#e8cdb4'],
+    S['farCity'] = {'box': [23.700, 37.945, 23.835, 38.022], 'cellM': 104, 'clearM': 130, 'file': 'routes/scenes/athens-farcity.json', 'storeys': [4, 7], 'mansard': False, 'floorM': 2, 'maxBlocks': 8000, 'tiers': ['balanced', 'high'], 'lowBlocks': 2200, 'walls': ['#f1ece0', '#e9dfcc', '#e3d5ba', '#f4f1e6', '#dcd6c8', '#e8cdb4'],
                     'keepOut': [[37.9716, 23.7262, 330], [37.9820, 23.7431, 380], [37.9690, 23.7395, 300], [37.9730, 23.7370, 330], [37.9675, 23.7235, 350], [37.9700, 23.7330, 220], [37.9900, 23.8000, 10]]}
     S['life'].update(eagles=1, ravens=4)
-    S['finishView'] = {**FINISH_VIEW, 'coastM': 24, 'brakeMps2': 4, 'bearingDeg': 322, 'side': 'left', 'pushM': 6, 'liftM': 17, 'pitchDeg': -3, 'arcM': 10, 'arcUpM': 8}
+    S['finishView'] = {**FINISH_VIEW, 'coastM': 24, 'brakeMps2': 4, 'bearingDeg': 298, 'side': 'left', 'pushM': 4, 'liftM': 44, 'pitchDeg': -5, 'arcM': 10, 'arcUpM': 14, 'clear': {'fromDeg': 120, 'toDeg': 240, 'rM': 340, 'dipDeg': -1}}
     S['preview'] = {'positionM': MOUTH - 60, 'camera': 'chase'}; return S
 
 
