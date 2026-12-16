@@ -20,6 +20,8 @@ export const COUNTRY_FLAGS = [
   { code: 'CA', name: 'Canada', svg: '<rect width="30" height="20" fill="#fff"/><rect width="7.5" height="20" fill="#d80621"/><rect x="22.5" width="7.5" height="20" fill="#d80621"/><path d="M15 4l1.2 2.4 1.6-.6-.6 3.4 1.8-1.6.6 1.2 1.8-.4-.8 2.2.9.6-3.5 2.6.4 1.4-3-.4.1 3h-1l.1-3-3 .4.4-1.4-3.5-2.6.9-.6-.8-2.2 1.8.4.6-1.2 1.8 1.6-.6-3.4 1.6.6z" fill="#d80621"/>' },
   { code: 'CN', name: 'China', svg: `<rect width="30" height="20" fill="#de2910"/>${star(5.5, 5, 3, '#ffde00')}${star(10.5, 2.2, 1, '#ffde00')}${star(12.5, 4.5, 1, '#ffde00')}${star(12.5, 7.5, 1, '#ffde00')}${star(10.5, 9.5, 1, '#ffde00')}` },
   { code: 'CO', name: 'Colombia', svg: '<rect width="30" height="10" fill="#fcd116"/><rect y="10" width="30" height="5" fill="#003893"/><rect y="15" width="30" height="5" fill="#ce1126"/>' },
+  { code: 'BO', name: 'Bolivia', svg: '<rect width="30" height="6.67" fill="#d52b1e"/><rect y="6.67" width="30" height="6.67" fill="#f9e300"/><rect y="13.33" width="30" height="6.67" fill="#007934"/>' },
+  { code: 'PE', name: 'Peru', svg: '<rect width="10" height="20" fill="#d91023"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#d91023"/>' },   // [peru-bolivia]
   { code: 'CZ', name: 'Czechia', svg: '<rect width="30" height="10" fill="#fff"/><rect y="10" width="30" height="10" fill="#d7141a"/><polygon points="0,0 15,10 0,20" fill="#11457e"/>' },
   { code: 'DK', name: 'Denmark', svg: nordic('#c8102e', '#fff') },
   { code: 'FI', name: 'Finland', svg: nordic('#fff', '#002f6c') },

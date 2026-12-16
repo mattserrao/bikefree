@@ -35,12 +35,14 @@ const oneRide = (criteria) => ({ ...criteria, scope: 'ride' });   // (11 Dec, ow
 const seg = (ctx, name) => { const s = ctx.segments.find((x) => x.name === name); return s ? { type: 'segments', ids: [s.id] } : null; };
 
 /** [italy] The line of a one-way stage: reaching it is the stage done (its jersey's unlock). */
-function italianStage(ctx, where, description) {
+function italianStage(ctx, where, description, word = 'Arrivo') {
   const fin = ctx.scene.raceDay?.finishM; if (!fin) return [];
-  ctx.sets.finish = [ctx.atPoint('finish', `Arrivo, ${where}`, Math.min(fin, ctx.outM - 5), 40)];
+  ctx.sets.finish = [ctx.atPoint('finish', `${word}, ${where}`, Math.min(fin, ctx.outM - 5), 40)];
   return [{ id: 'stage', name: 'Arrivo!', description, icon: 'distance', criteria: visit('finish') }];
 }
 
+/** [peru-bolivia] The same for the Peru and Bolivia row's. */
+function andeanStage(ctx, where, description) { return italianStage(ctx, where, description, 'Meta').map((a) => ({ ...a, name: '¡Meta!' })); }
 /** [france] The same for the France row's stages. */
 function frenchStage(ctx, where, description) { return italianStage(ctx, where, description).map((a) => ({ ...a, name: 'Arrivée !' })); }
 
@@ -353,6 +355,60 @@ export const MAPS = {
         A.push({ id: 'pico-45', name: 'Águila', description: 'Climb Pico de Águila in under 45 minutes', icon: 'kom', criteria: { ...top, maxS: 2700 } });
       }
       return [...A, ...standardAchievements(ctx, { name: 'Pico de Águila', ride: 14, total: [100, 500], firstKom: 'Primer premio de montaña', allKoms: 'Rey del Pico', allSprints: 'Embalador' })];
+    },
+  },
+
+  // [peru-bolivia, 15 Dec] the Peru and Bolivia row: the climbs, a sprint where the road is flat, the places, the line (the kit
+  // hangs on -stage, -machu, -yungas, -sanjuan, -monumento: js/kit/catalog.js)
+  vallesagrado: {
+    kind: 'scene', name: 'Valle Sagrado', banner: ES,
+    climbs: [{ name: 'Subida a Ollantaytambo', sub: 'From the river to the old town', fromM: 17400, toM: 18900, slackM: 150, minGainM: 20 }],
+    sprints: [{ name: 'Ribera del Urubamba', sub: 'Embalaje', a: 13400, b: 16400, lengthM: 800, maxAvg: 3 }, { name: 'Yanahuara', sub: 'Embalaje', a: 7900, b: 8800, lengthM: 600, maxAvg: 3 }],
+    achievements(ctx) {
+      const A = [], { sets } = ctx;
+      sets.pueblos = (ctx.scene.boards || []).filter((b) => b.kind === 'town').map((b) => ctx.atPoint(ctx.slug(b.title), b.title, b.atM + 40, 50));
+      A.push({ id: 'pueblos', name: 'De pueblo en pueblo', description: `Ride through all ${sets.pueblos.length} towns of the valley`, icon: 'distance', criteria: visit('pueblos') });
+      return [...A, ...andeanStage(ctx, 'Ollantaytambo', 'Ride the Clásica del Valle to the line under the terraces'), ...standardAchievements(ctx, { name: 'Valle Sagrado', ride: 19, total: [100, 500], firstKom: 'Primer premio de montaña', allKoms: 'Rey del valle', allSprints: 'Embalador' })];
+    },
+  },
+  machupicchu: {
+    kind: 'scene', name: 'Machu Picchu', banner: ES,
+    climbs: [{ name: 'Hiram Bingham', sub: 'Puente Ruinas → the gate', fromM: 1800, toM: 8490, slackM: 150 }, { name: 'Las catorce curvas', sub: 'The hairpins', fromM: 2500, toM: 6300, slackM: 120 }],
+    sprints: [],
+    achievements(ctx) {
+      const A = [], { sets } = ctx, c = seg(ctx, 'Hiram Bingham');
+      sets.puente = [ctx.atPoint('puente-ruinas', 'Puente Ruinas', 1772, 50)];
+      A.push({ id: 'puente', name: 'Puente Ruinas', description: 'Cross the Urubamba at Puente Ruinas', icon: 'distance', criteria: visit('puente') });
+      if (c) { A.push({ id: 'machu', name: 'Ciudadela', description: 'Climb the Hiram Bingham road to Machu Picchu', icon: 'kom', criteria: c }); A.push({ id: 'machu-30', name: 'Antes del amanecer', description: 'Climb the Hiram Bingham road in under 30 minutes', icon: 'kom', criteria: { ...c, maxS: 1800 } }); }
+      return [...A, ...andeanStage(ctx, 'Puerta de Machu Picchu', 'Ride the Subida Hiram Bingham to the line at the citadel’s gate'), ...standardAchievements(ctx, { name: 'Machu Picchu', ride: 8, total: [50, 250], firstKom: 'Primer premio de montaña', allKoms: 'Rey de la ciudadela' })];
+    },
+  },
+  deathroad: {
+    kind: 'scene', name: 'Death Road', banner: ES,
+    climbs: [{ name: 'Camino de los Yungas', sub: 'Yolosa → Chuspipata', fromM: 100, toM: 27230, slackM: 300 }, { name: 'Hasta Sacramento', sub: 'Yolosa → Sacramento', fromM: 100, toM: 14017, slackM: 200 }, { name: 'Hacia la niebla', sub: 'Sacramento → Chuspipata', fromM: 14060, toM: 27230, slackM: 200 }],
+    sprints: [],
+    achievements(ctx) {
+      const A = [], { sets } = ctx, c = seg(ctx, 'Camino de los Yungas');
+      sets.sanjuan = [ctx.atPoint('san-juan', 'San Juan', 17263, 60)];
+      A.push({ id: 'sanjuan', name: 'Bosque de nubes', description: 'Ride from Yolosa to the lookout at San Juan', icon: 'distance', criteria: visit('sanjuan') });
+      sets.miradores = [['san-jose', 'San José', 6215], ['chicalulo', 'Chicalulo', 9050], ['sacramento', 'Sacramento', 14017], ['san-juan-2', 'San Juan', 17263], ['balconcillo', 'Balconcillo', 26130]].map(([i, n, m]) => ctx.atPoint(i, n, m, 50));
+      A.push({ id: 'miradores', name: 'Al borde', description: 'Pass all five lookouts on the ledge', icon: 'landmark', criteria: visit('miradores') });
+      if (c) { A.push({ id: 'yungas', name: 'Camino de la Muerte', description: 'Climb the whole Death Road, from Yolosa to Chuspipata', icon: 'kom', criteria: c }); A.push({ id: 'yungas-2h', name: 'Más vivo que nunca', description: 'Climb the Death Road in under two hours', icon: 'kom', criteria: { ...c, maxS: 7200 } }); }
+      return [...A, ...andeanStage(ctx, 'Chuspipata', 'Ride the Subida de los Yungas to the line at Chuspipata'), ...standardAchievements(ctx, { name: 'Death Road', ride: 27, total: [100, 500], firstKom: 'Primer premio de montaña', allKoms: 'Rey de los Yungas' })];
+    },
+  },
+  uyuni: {
+    kind: 'scene', name: 'Salar de Uyuni', banner: ES,
+    climbs: [],
+    sprints: [{ name: 'Sal seca', sub: 'On the way out', a: 6500, b: 10500, lengthM: 1000, maxAvg: 2 }, { name: 'El espejo', sub: 'On the way back', a: 15500, b: 18600, lengthM: 1000, maxAvg: 2, back: true }],
+    achievements(ctx) {
+      const A = [], { sets } = ctx, e = seg(ctx, 'El espejo');
+      sets.monumento = [ctx.atPoint('monumento', 'Monumento de sal', 11830, 60)];
+      A.push({ id: 'monumento', name: 'Monumento de sal', description: 'Reach the salt monument, 12 km out on the Salar', icon: 'landmark', criteria: visit('monumento') });
+      if (e) A.push({ id: 'espejo-fast', name: 'Sobre el cielo', description: 'Ride the mirror kilometre in under 1:45', icon: 'sprint', criteria: { ...e, maxS: 105 } });
+      // (the line is where the ride began: the ride's length says it was reached)
+      A.push({ id: 'stage', name: '¡Meta!', description: 'Ride the Vuelta al Salar, out to the monument and back to Colchani (23 km in one ride)', icon: 'distance', criteria: { type: 'distance', km: 23, scope: 'ride' } });
+      return [...A, ...standardAchievements(ctx, { name: 'Salar de Uyuni', ride: 45, total: [100, 500], allSprints: 'Embalador' })];
     },
   },
 

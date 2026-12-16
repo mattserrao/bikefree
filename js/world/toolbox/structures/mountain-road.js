@@ -75,7 +75,8 @@ export class MountainRoad {
     if (this.cfg.chevrons) this._chevrons({ fromM: 0, toM: Infinity, ...this.cfg.chevrons });   // [km18 realism] curve chevrons   // ([ascenso polish] a list: concrete on the cut, W-beam on the drop)
     for (const t of this.tunnels) this._tunnel(t);
     for (const b of landscape.bridges || []) if (b.style === 'arches') this._arches(b);
-    this._waterfalls(this.cfg.waterfalls || []);
+    this._waterfalls((this.cfg.waterfalls || []).filter((f) => !f.veil));
+    this._veils((this.cfg.waterfalls || []).filter((f) => f.veil));   // [peru-bolivia]
     const built = new Builder();
     this.cars = [];
     for (const b of this.cfg.buildings || []) this._building(b, built);
@@ -486,6 +487,61 @@ export class MountainRoad {
     this.waterMaterial = material;
     const mesh = new THREE.Mesh(g, material); mesh.name = 'Waterfalls'; mesh.renderOrder = 3;
     this.group.add(mesh); this.disposables.push(g, material);
+  }
+
+  /**
+   * [peru-bolivia, 15 Dec 2026] A waterfall off the cut beside the road (the Yungas road's San Juan): { veil: true, atM, widthM, heightM,
+   * over }: a sheet of water from the cut's lip, clear of the rock on the way down, breaking on the road's inner edge — or, with
+   * over, in the near lane — with its spray. Drawn after the ground from the ground itself, so it follows whatever the cut does.
+   */
+  _veils(list) {
+    if (!list.length) return;
+    const L = this.L, pos = [], uv = [], kind = [], idx = [];
+    for (const f of list) {
+      const side = -this._valleySide(f.atM), W = f.widthM || 6, N = Math.max(4, Math.round(W / .8)), T = 14, H = f.heightM || 14, land = f.over ? 1.3 : 4.1;
+      const base = pos.length / 3, seed = (f.atM * .013) % 1; let foot = null;
+      for (let c = 0; c <= N; c++) {
+        const u = c / N, p = this.F(f.atM + (u - .5) * W), at = (o) => [p.x - p.fz * side * o, p.z + p.fx * side * o], h = (o) => { const [x, z] = at(o); return L.heightAt(x, z); };
+        let lip = 5, top = p.y + 2; for (let o = 5; o <= 22; o += .8) { const y = h(o); if (y > top) { top = y; lip = o; } if (y - p.y > H) break; }
+        if (top - p.y < 4) { lip = 5; top = p.y + 4; }   // (a low bank: a spout, not a fountain)
+        const ragged = Math.sin(u * 9 + seed * 40) * .5 + Math.sin(u * 23 + seed * 70) * .25;
+        for (let k = 0; k <= T; k++) {
+          const t = k / T, o = lip + (land + ragged * .4 - lip) * Math.pow(t, .8), [x, z] = at(o), y = Math.max(top + .25 - (top - p.y) * t * t, o > 4.4 ? h(o) + .22 : -Infinity);
+          pos.push(x, k === T ? p.y + .1 : y, z); uv.push(u, (top - y) / 3 + seed * 9); kind.push(0);
+          if (c && k) { const q = base + c * (T + 1) + k; idx.push(q - T - 2, q - 1, q - T - 1, q - T - 1, q - 1, q); }
+        }
+        if (c === N >> 1) { const [x, z] = at(land); foot = { x, y: p.y, z, p }; }
+      }
+      // the spray where it breaks: soft round puffs, crossed
+      for (let k = 0; k < 7; k++) {
+        const a = (k / 7 - .5) * W * .95, r = 1.3 + ((k * 37 + f.atM) % 10) * .12, cx = foot.x + foot.p.fx * a, cz = foot.z + foot.p.fz * a, b0 = pos.length / 3, ang = k * 1.3;
+        for (const [s, v] of [[-1, 0], [1, 0], [1, 1], [-1, 1]]) { pos.push(cx + Math.cos(ang) * s * r, foot.y - .25 + v * r * 1.5, cz + Math.sin(ang) * s * r); uv.push(s * .5 + .5, v); kind.push(1 + k * .1); }
+        idx.push(b0, b0 + 1, b0 + 2, b0, b0 + 2, b0 + 3);
+      }
+    }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('aUv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('aKind', new THREE.Float32BufferAttribute(kind, 1)); g.setIndex(idx); g.computeBoundingSphere();
+    const material = new THREE.ShaderMaterial({
+      uniforms: { ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog), uTime: this.u.uTime, bfNight: { value: 0 } }, transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: true,
+      vertexShader: `#include <common>\n#include <logdepthbuf_pars_vertex>\n#include <fog_pars_vertex>\nattribute vec2 aUv; attribute float aKind; varying vec2 vUv; varying float vKind;\nvoid main() { vUv = aUv; vKind = aKind; vec4 mvPosition = modelViewMatrix * vec4(position, 1.); gl_Position = projectionMatrix * mvPosition;\n#include <logdepthbuf_vertex>\n#include <fog_vertex>\n}`,
+      fragmentShader: `#include <common>\n#include <logdepthbuf_pars_fragment>\n#include <fog_pars_fragment>\nuniform float uTime; uniform float bfNight; varying vec2 vUv; varying float vKind;\n${noise}
+        void main() {
+          #include <logdepthbuf_fragment>
+          float a; vec3 col;
+          if (vKind > .5) {
+            vec2 d = vec2(vUv.x - .5, (vUv.y - .42) * .88) * 2.; float n = gFbm(vec2(vUv.x * 2.5 + vKind * 17., vUv.y * 2. - uTime * .7));
+            a = smoothstep(1., .1, length(d)) * (.14 + .5 * n) * .5; col = vec3(.62, .67, .69);
+          } else {
+            float fall = vUv.y - uTime * 1.15, w = vUv.x * 9.;
+            float thread = gFbm(vec2(w * 1.3 + sin(vUv.y * .7) * .3, fall * .55)), fine = vn2(vec2(w * 5., fall * 2.4));
+            float edge = smoothstep(0., .16, vUv.x + (thread - .5) * .2) * smoothstep(1., .84, vUv.x + (fine - .5) * .1);
+            a = edge * clamp(smoothstep(.34, .68, thread) * .75 + fine * .22, 0., 1.) * .88; col = mix(vec3(.36, .44, .47), vec3(.78, .82, .83), smoothstep(.38, .75, thread * .7 + fine * .3));
+          }
+          gl_FragColor = vec4(col * (1. - bfNight * .75), a);
+          #include <colorspace_fragment>
+          #include <fog_fragment>
+        }`,
+    });
+    this.veilMaterial = material; const mesh = new THREE.Mesh(g, material); mesh.name = 'Waterfalls (veils)'; mesh.renderOrder = 3; this.group.add(mesh); this.disposables.push(g, material);
   }
 
   /**

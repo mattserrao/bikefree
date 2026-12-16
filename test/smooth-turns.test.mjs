@@ -125,6 +125,11 @@ const CASES = {
   roubaix: { maxStep: 6.5, minRadius: 6, maxRate: 7.5, maxAccel: 1.5, maxShift: 6, maxLength: .0015 },
   ventoux: { maxStep: 6.5, minRadius: 6, maxRate: 7.5, maxAccel: 1.5, maxShift: 6, maxLength: .003 },
   paris: { maxStep: 6.5, minRadius: 6, maxRate: 7.5, maxAccel: 1.5, maxShift: 6, maxLength: .003 },
+  // [peru-bolivia, 15 Dec]
+  vallesagrado: { maxStep: 6.5, minRadius: 6, maxRate: 7.5, maxAccel: 1.5, maxShift: 6, maxLength: .004 },
+  machupicchu: { maxStep: 6.5, minRadius: 6, maxRate: 7.5, maxAccel: 1.5, maxShift: 6, maxLength: .007 },   // (fourteen hairpins in 6.7 km)
+  uyuni: { maxStep: 6.5, minRadius: 6, maxRate: 7.5, maxAccel: 1.5, maxShift: 6, maxLength: .004 },
+  deathroad: { maxStep: 6.5, minRadius: 6, maxRate: 7.5, maxAccel: 1.5, maxShift: 6, maxLength: .004 },
 };
 
 for (const [id, L] of Object.entries(CASES)) {
@@ -167,7 +172,7 @@ for (const [id, L] of Object.entries(CASES)) {
       for (let s = w.a * 10 + 1; s < w.b * 10 - 1; s += .5) {
         // [osn-e] a retraced lap (Osnabrück): the drawn road ends at its far turn (turnS) — past it the rider rides the
         // stick back (out = mirrorM − s, js/routes.js), and round the turn the rider's own turn (pose.js), as at a U-turn
-        if (on.route.retrace && s > on.route.turnS - 20) continue;
+        if ((on.route.retrace || id === 'uyuni') && s > on.route.turnS - 20) continue;   // ([peru-bolivia] an out-and-back with eased bends: its way home is the same drawn road)
         const p = riderPose(on.route, on.index, s);
         let best = Infinity, y = 0;
         let j = 0; while (j < n - 2 && R.dist[j + 1] < s - 15) j++;

@@ -140,6 +140,12 @@ def main():
     LO, LA = np.meshgrid(west + np.arange(fnx) * fm / mlon, north - np.arange(fny) * fm / mlat)
     H = M.sample(LA, LO)
     if cfg.get('bareEarthM'): H = dem.bare_earth(H, fm, cfg['bareEarthM'])   # ([france] a city's roofs shaved off)
+    # [peru-bolivia] a needle in the elevation model (bad pixels: 900 m high at Chuspipata) goes to the ground round it
+    if cfg.get('despikeM'):
+        small = H[::5, ::5]; med = ndimage.median_filter(small, 13); bad = ndimage.binary_dilation(np.abs(small - med) > cfg['despikeM'], iterations=6)
+        if bad.any(): m = np.kron(med, np.ones((5, 5)))[:H.shape[0], :H.shape[1]]; b = np.kron(bad, np.ones((5, 5), bool))[:H.shape[0], :H.shape[1]]; m = ndimage.gaussian_filter(m, 8); w = np.clip(ndimage.gaussian_filter(b.astype(float), 6), 0, 1); H = H * (1 - w) + m * w; print(f'  needles taken out: {b.sum()} cells')
+    # [peru-bolivia] a flat the model ripples (a salt pan): all ground below `fromM` goes to `level`, easing back to the model by `toM`
+    if cfg.get('flatten'): F = cfg['flatten']; q = np.clip((H - F['fromM']) / (F['toM'] - F['fromM']), 0, 1); H = F['level'] * (1 - q) + H * q
     if cfg.get('spotHeights'): H = dem.to_spots(H, LA, LO, cfg['spotHeights'], cfg.get('spotReachM', 420))
     if cfg.get('walledRiver'): H = dem.walled_river(H, LA, LO, cfg['walledRiver'])
     if cfg.get('rivers'):
@@ -200,6 +206,9 @@ def main():
         osm = osm_water(rid, cfg, H.shape, north, west, mlat, mlon, pts) if cfg.get('osmWater') else None
         ids, lakes = find_lakes(H, cfg, north, west, mlat, mlon, osm)
         finish(rid, cfg, pts, gpx, M, H, north, west, south, east, fnx, fny, mlat, mlon, ids, lakes)
+        return
+    if cfg.get('inland'):   # [peru-bolivia] no sea and no lakes to look for (a salt pan is as flat as either)
+        finish(rid, cfg, pts, gpx, M, H, north, west, south, east, fnx, fny, mlat, mlon, None)
         return
     low = H < cfg['seaBelowM']
     lab, _ = ndimage.label(low)

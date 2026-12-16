@@ -8,7 +8,7 @@
 // (`image`); the Tours tab groups them by `region`.
 const LV = (preset, name, sub, laps) => ({ item: `builtin-graph-${preset}`, name, ...(sub ? { sub } : {}), ...(laps > 1 ? { laps } : {}) });   // ([1.0.2] laps: a short circuit ridden more than once)
 const LV_IMG = (preset) => `routes/places/longvalley/${preset}.webp`;
-export const REGIONS = ['Côte des Brumes', 'Italy', 'Colombia', 'France', 'United States'];
+export const REGIONS = ['Côte des Brumes', 'Italy', 'Colombia', 'Peru and Bolivia', 'France', 'United States'];
 export const TOURS = [
   { id: 'tour-kerbrume', name: 'Tour de Kerbrume', where: 'Côte des Brumes · the cobbles', region: 'Côte des Brumes', image: LV_IMG('lv-kerbrume-classic'), field: { size: 25, mode: 'teams' },
     stages: [LV('lv-kerbrume-circuit', 'Circuit de Kerbrume', 'Three laps of the cobbled circuit', 3), LV('lv-kerbrume-sprint', 'Sprint de Kerbrume'), LV('lv-kerbrume-classic', 'Classique de Kerbrume', 'The cobbled classic')] },
@@ -28,6 +28,11 @@ export const TOURS = [
       { item: 'builtin-park-ghisallo', name: 'Ghisallo', sub: 'Lake Como, then up through the chestnuts' }, { item: 'builtin-park-trecime', name: 'Tre Cime', sub: 'The summit finale in the Dolomites' }] },
   { id: 'vuelta-al-valle', name: 'Vuelta al Valle', where: 'Colombia', region: 'Colombia', image: 'routes/places/picodeaguila.webp', field: { size: 20, mode: 'teams' },
     stages: [{ item: 'builtin-park-km18', name: 'KM18' }, { item: 'builtin-park-picodeaguila', name: 'Pico de Águila' }] },
+  // [peru-bolivia, 15 Dec] (owner: the four new regions' first; the third stage the Death Road's whole climb, the last out and back)
+  // the valley, the citadel, the Yungas ledge, the salt
+  { id: 'vuelta-altiplano', name: 'Vuelta al Altiplano', where: 'Peru and Bolivia · valley, citadel, ledge and salt', region: 'Peru and Bolivia', image: 'routes/places/uyuni.webp', field: { size: 25, mode: 'teams' },
+    stages: [{ item: 'builtin-park-vallesagrado', name: 'Valle Sagrado', sub: 'Up the river to the terraces of Ollantaytambo' }, { item: 'builtin-park-machupicchu', name: 'Machu Picchu', sub: 'Hairpins through the cloud to the citadel’s gate' },
+      { item: 'builtin-park-deathroad', name: 'Death Road', sub: 'The queen stage: 1,800 m up a one-lane ledge' }, { item: 'builtin-park-uyuni', name: 'Salar de Uyuni', sub: 'Out across the salt, home over the mirror' }] },
   // [france, 15 Dec] (owner: "Alp is stage 3, and a flat, fast finish is stage 4"; "1. Ventoux 2. Include Montmartre 3. Yes. Keep it"
   // — the Alpine tour stays beside it) the cobbles, the white mountain, the 21 bends, Paris
   { id: 'tour-legendes', name: 'Tour des Légendes', where: 'France · cobbles, two mountains and Paris', region: 'France', image: 'routes/places/paris.webp', field: { size: 30, mode: 'teams' },

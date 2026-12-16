@@ -32,6 +32,7 @@ export class ForestPlanner {
     this.keep = v.tierKeep || TIER_KEEP;
     // windows: every so often the trees between the road and a lake open up for a view across the water
     //   { everyM, lengthM, reachM (corridor: shore + road distance), keep (share of trees left standing) }
+    this.bareBelowM = v.bareBelowM ?? null;
     this.windows = v.windows && route ? { everyM: 900, lengthM: 170, reachM: 260, keep: .1, ...v.windows } : null;
     this.species = Object.entries(v.species || { maple: .45, spruce: .2, hemlock: .12, birch: .13, whitepine: .1 });
     this.edge = { mown: v.edge?.mownM ?? 9, shrub: v.edge?.shrubM ?? 13 };
@@ -151,6 +152,7 @@ export class ForestPlanner {
       const shore = this.landscape.shoreAt ? this.landscape.shoreAt(x, z) : Infinity;
       if (shore < 3 || (this.clearings && this.clearings.at(x, z)) || this.landscape.bridgeAt(x, z, 10) || this.landscape.creekAt(x, z)) continue;
       const y = this.heightAt(x, z);
+      if (this.bareBelowM != null && y < this.bareBelowM) continue;   // [peru-bolivia] (a salt flat)
       if (this.windows && extra > this.windows.keep && this._inWindow(x, z, y, shore, near, windowCache)) continue;
       if (this.landscape.isWater?.(x, z, y)) continue;
       const v = this.landscape.vegetationAt(x, z);

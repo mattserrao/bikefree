@@ -51,6 +51,9 @@ const SURFACES = {
   // [italy, 15 Dec] "sterrato": the Crete's white roads — packed pale gravel, two worn wheel tracks, loose stone along the crown
   // and the edges, no paint (gravel -1 is the shader's switch for it)
   sterrato: { tone: 1,   warm: 0,   wear: 0,   patches: 0,   cracks: 0,   edge: 0,   fade: 1,   speckle: 0,  runoff: 0,  grime: 0, gravel: -1, centre: 0, edges: false },
+  // [peru-bolivia, 15 Dec] "tierra": a mountain track of brown earth (the Yungas road); wear is how wet it is (0 dusty, 1 mud and
+  // puddles), pavedM the bare width between its weeds
+  tierra:   { tone: 1,   warm: 0,   wear: 0,   patches: 0,   cracks: 0,   edge: 0,   fade: 1,   speckle: 0,  runoff: 0,  grime: 0, gravel: -2, centre: 0, edges: false },
 };
 const KEYS = ['tone', 'warm', 'wear', 'patches', 'cracks', 'edge', 'fade', 'speckle', 'runoff', 'grime', 'pavedM', 'centre', 'gravel', 'brick', 'cobble'];
 const LOOK = { pavedM: null, centre: 1, gravel: 0, brick: 0, cobble: 0 };   // defaults for the look-only settings (pavedM: full width)
@@ -441,7 +444,17 @@ ${marks?.co ? `            // [ascenso polish] Colombia: yellow centre (double c
           float grit2 = mix(.5, vn2(vec2(x, s) * 18.) * .6 + vn2(vec2(x, s) * 43.) * .4, 1. - smoothstep(.008, .03, px));
           vec3 gravelCol = vec3(.27, .24, .19) * (.82 + grit2 * .36 + vn2(vec2(x * 2., s * .3)) * .1);
           asphalt = mix(asphalt, gravelCol, shoulder);
-          if (gv < -.01) {   // [italy] a white road: pale packed gravel
+          if (gv < -1.01) {   // [peru-bolivia] an earth road: brown dirt, two beaten tracks, stones proud of it, weeds down the crown and at the edges; wear: how wet it is
+            float near = 1. - smoothstep(.008, .035, px), wet = clamp(wearK, 0., 1.);
+            float gr = mix(.5, vn2(vec2(x, s) * 21.) * .5 + vn2(vec2(x, s) * 55.) * .5, near), big = vn2(vec2(x * .5, s * .07)) * .6 + vn2(vec2(x * 1.4, s * .31)) * .4;
+            float trk = 1. - smoothstep(.3, .75, abs(abs(xc) - .95 + (vn2(vec2(s * .05, 5.)) - .5) * .5));
+            vec3 dry = mix(vec3(.205, .128, .07), vec3(.315, .212, .125), trk) * (.74 + gr * .52) * (.84 + big * .32);
+            float stone = smoothstep(.74, .82, vn2(vec2(x, s) * 7.3)) * near; dry = mix(dry, vec3(.3, .26, .21) * (.7 + gr * .6), stone * .7 * (1. - trk * .5));
+            vec3 mud = dry * vec3(.42, .4, .4); float pud = smoothstep(.66, .74, vn2(vec2(x * .9, s * .21)) * .62 + vn2(vec2(x * 2.3, s * .9)) * .22 + trk * .16) * wet;
+            dry = mix(dry, mud, wet * (.55 + .3 * big)); dry = mix(dry, vec3(.17, .19, .2), pud * .75);
+            float weed = smoothstep(.5, .72, vn2(vec2(x * 2.6, s * .55)) * .65 + vn2(vec2(x * 9., s * 6.)) * .35) * max(1. - smoothstep(.12, .42, abs(xc)), 0.) * .7 + smoothstep(pe - .55, pe + .25, abs(xc) + (vn2(vec2(x * 3., s * .9)) - .5) * .9);
+            asphalt = mix(dry, mix(vec3(.088, .1, .034), vec3(.15, .12, .06), vn2(vec2(x * 1.7, s * .37)) * .8) * (.6 + gr * .85), clamp(weed, 0., 1.) * .8); paint = 0.;
+          } else if (gv < -.01) {   // [italy] a white road: pale packed gravel
             float near = 1. - smoothstep(.008, .035, px);
             float gr = mix(.5, vn2(vec2(x, s) * 24.) * .5 + vn2(vec2(x, s) * 61.) * .5, near);
             float trk = 1. - smoothstep(.28, .62, abs(abs(xc) - 1.15 + (vn2(vec2(s * .07, 5.)) - .5) * .3));
@@ -463,7 +476,7 @@ ${marks?.co ? `            // [ascenso polish] Colombia: yellow centre (double c
         }
         #endif`);
   };
-  material.customProgramCacheKey = () => `${prevKey}|road-surface-5${fr ? (marks?.co ? '-co2' : '-fr') : de ? '-de' : ''}`;
+  material.customProgramCacheKey = () => `${prevKey}|road-surface-6${fr ? (marks?.co ? '-co2' : '-fr') : de ? '-de' : ''}`;
   material.needsUpdate = true;
   return material;
 }

@@ -195,10 +195,11 @@ function sceneSegments(id, cfg, ctx, log) {
     out.push(sg);
   }
   for (const spec of cfg.sprints || []) {
-    let { a = 0, b = outM } = spec;
+    const endM = spec.back ? route.total : outM;   // ([peru-bolivia] back: a stretch of the way home)
+    let { a = 0, b = endM } = spec;
     if (spec.near) { const n = ctx.nearestM(spec.near[0], spec.near[1]); a = n.m - spec.spanM; b = n.m + spec.spanM; }
-    const P = S.routeProfile(route, 0, outM);
-    const w = S.flatWindow(P, spec.lengthM, { a: Math.max(0, a), b: Math.min(outM, b), turnW: 10 });
+    const P = S.routeProfile(route, 0, endM);
+    const w = S.flatWindow(P, spec.lengthM, { a: Math.max(0, a), b: Math.min(endM, b), turnW: 10 });
     const sg = w && S.makeSegment(id, { kind: 'sprint', name: spec.name, sub: spec.sub || 'Sprint' }, P.slice(w.i, w.j + 1), { route: { fromM: P[w.i].at, toM: P[w.j].at } });
     const why = !w ? `no ${spec.lengthM} m stretch` : S.verdict(sg, spec);
     if (why) { log(`  - drop sprint ${spec.name}: ${why}`); continue; }

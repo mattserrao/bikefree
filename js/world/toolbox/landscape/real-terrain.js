@@ -241,7 +241,9 @@ export function makeRealCoastLandscape(config, proj, index, route) {
   for (const st of config.streams || []) {
     const raw = [];
     let side = 0;
-    for (let s = st.toM; s >= st.fromM; s -= 25) {   // downstream: the road climbs, the water falls
+    // ([peru-bolivia] path: [[lat, lon], …] downstream — a river as mapped, beside the road or under its bridge)
+    if (st.path) { const L = st.path.map(([a, o]) => proj.toLocal(a, o)); L.forEach((p, k) => { if (!k) return raw.push({ x: p.x, z: p.z }); const q = L[k - 1], n = Math.max(1, Math.round(Math.hypot(p.x - q.x, p.z - q.z) / 14)); for (let j = 1; j <= n; j++) raw.push({ x: q.x + (p.x - q.x) * j / n, z: q.z + (p.z - q.z) * j / n }); }); }
+    else for (let s = st.toM; s >= st.fromM; s -= 25) {   // downstream: the road climbs, the water falls
       const p = frameAt(s);
       let best = null;
       for (const sd of side ? [side] : [-1, 1]) for (let o = st.minRoadM ?? 18; o <= (st.searchM ?? 160); o += 6) {
@@ -256,10 +258,11 @@ export function makeRealCoastLandscape(config, proj, index, route) {
       pts[k] = { x: (pts[k - 1].x + pts[k].x * 2 + pts[k + 1].x) / 4, z: (pts[k - 1].z + pts[k].z * 2 + pts[k + 1].z) / 4 };
     }
     // keep clear of the road
-    for (const p of pts) { const hit = index.nearest(p.x, p.z, (st.minRoadM ?? 18)); if (hit) { const dx = p.x - index.xs[hit.i], dz = p.z - index.zs[hit.i], d = Math.hypot(dx, dz) || 1, k = (st.minRoadM ?? 18) / d; p.x = index.xs[hit.i] + dx * k; p.z = index.zs[hit.i] + dz * k; } }
+    for (const p of pts) { const hit = index.nearest(p.x, p.z, (st.minRoadM ?? 18)); if (hit && !(st.path && (!st.minRoadM || bridgeOfS(route.dist[outbound(hit.i)], 30)))) { const dx = p.x - index.xs[hit.i], dz = p.z - index.zs[hit.i], d = Math.hypot(dx, dz) || 1, k = (st.minRoadM ?? 18) / d; p.x = index.xs[hit.i] + dx * k; p.z = index.zs[hit.i] + dz * k; } }
     let sAcc = 0;
     pts.forEach((p, k) => { if (k) sAcc += Math.hypot(p.x - pts[k - 1].x, p.z - pts[k - 1].z); p.s = sAcc; });
     const levels = pts.map((p) => T.at(p.x, p.z));
+    if (st.path) for (let k = 0; k < pts.length; k++) { const hit = index.nearest(pts[k].x, pts[k].z, 90); if (hit) levels[k] = Math.min(levels[k], roadEle(hit.i, pts[k].x, pts[k].z) - (st.belowRoadM ?? 3)); }
     for (let k = 1; k < levels.length; k++) levels[k] = Math.min(levels[k], levels[k - 1] - .02);
     pts.forEach((p, k) => { p.y = levels[k] + .25; });
     const at = (t) => {
@@ -268,7 +271,7 @@ export function makeRealCoastLandscape(config, proj, index, route) {
       return { x: a.x + (c.x - a.x) * f, z: a.z + (c.z - a.z) * f, y: a.y + (c.y - a.y) * f };
     };
     const xs = pts.map((p) => p.x), zs = pts.map((p) => p.z), width = st.widthM || 10;
-    creeks.push({ name: st.name, stream: st, width, points: pts, start: 0, mouth: pts.at(-1).s,
+    creeks.push({ name: st.name, stream: st, bedM: st.path ? 2 : undefined, color: st.color, width, points: pts, start: 0, mouth: pts.at(-1).s,
       positionAt: (t) => at(t), waterAt: (t) => at(t).y,
       box: [Math.min(...xs) - 20, Math.min(...zs) - 20, Math.max(...xs) + 20, Math.max(...zs) + 20] });
   }
@@ -447,8 +450,39 @@ export function makeRealCoastLandscape(config, proj, index, route) {
     return out;
   })() : null;
   // ground patches that hold such a stretch are drawn finer (stylized-terrain.js, groundMesh.fineCells)
-  const fineCells = bendy ? (() => {
+  // [peru-bolivia, 15 Dec] a road cut into a cliff (scene "ledge": [{ fromM, toM, benchM, wall, wallM, drop, dropM }], the Yungas
+  // road): its bench ends at the road's edge: above it the cut rises `wall` m per m (to wallM), below it the ground falls `drop` m per
+  // m (to dropM) before both meet the mountain again. Which side is which is read off the mountain, eased along the road; where
+  // neither side stands clear of the other the ordinary shoulder stays.
+  const ledges = mountain && config.ledge?.length ? config.ledge : null;
+  const ledgeSide = ledges ? (() => {
+    const raw = new Float32Array(end + 1), out = new Float32Array(end + 1);
+    for (let i = 0; i <= end; i++) {
+      const a = Math.max(0, i - 2), b = Math.min(end, i + 2), fx = index.xs[b] - index.xs[a], fz = index.zs[b] - index.zs[a], l = Math.hypot(fx, fz) || 1, rx = -fz / l, rz = fx / l;
+      let d = 0; for (const r of [16, 26, 38]) d += T.at(index.xs[i] + rx * r, index.zs[i] + rz * r) - T.at(index.xs[i] - rx * r, index.zs[i] - rz * r);
+      raw[i] = Math.max(-1, Math.min(1, d / 3 / 14));
+    }
+    for (let i = 0; i <= end; i++) { let t = 0, n = 0; for (let k = Math.max(0, i - 4); k <= Math.min(end, i + 4); k++) { t += raw[k]; n++; } out[i] = t / n; }
+    return out;   // (+: the hill is on (-fz, fx)'s side)
+  })() : null;
+  const ledgeAt = (x, z, i, s, d, road, natural, pressed) => {
+    const g = ledges.find((q) => s >= q.fromM && s <= q.toM); if (!g) return pressed;
+    const a = Math.max(0, i - 1), b = Math.min(end, i + 1), fx = index.xs[b] - index.xs[a], fz = index.zs[b] - index.zs[a], l = Math.hypot(fx, fz) || 1;
+    const lat = (-(x - index.xs[i]) * fz + (z - index.zs[i]) * fx) / l, e = ledgeSide[i] * (lat < 0 ? -1 : 1);
+    const k = smoothstep(.14, .4, Math.abs(ledgeSide[i])) * smoothstep(0, 30, s - g.fromM) * smoothstep(0, 30, g.toM - s), off = Math.max(0, d - (g.benchM ?? 5));
+    if (k <= 0) return pressed;
+    const back = smoothstep(20, 34, d);
+    // (buttresses, gullies and broken ledges: the cut's slope and the drop's vary along the road)
+    const n = .5 + .3 * Math.sin(s / 7.3 + Math.sin(s / 23) * 2.1) + .2 * Math.sin(s / 2.9 + x * .05), bump = Math.sin(x * .41 + Math.sin(z * .23) * 1.7) * Math.sin(z * .37) * Math.min(1.3, off * .35);
+    const want = e > 0 ? Math.max(natural, road + Math.min(g.wallM ?? 12, off * (g.wall ?? 1.9) * (.62 + .7 * n)) + bump) : Math.min(natural, road - Math.min(g.dropM ?? 16, off * (g.drop ?? 1.6) * (.75 + .5 * n)) + bump * .6);
+    const y = d < (g.benchM ?? 5) ? road : Math.max(road - off * 2.8, Math.min(road + off * 2.3, want + (natural - want) * back));   // (never sheerer than the ground mesh can stand: a 60 m face at the road's edge closed over it)
+    return pressed + (y - pressed) * k;
+  };
+  const fineRoad = mountain && config.groundMesh?.fineRoad;   // [peru-bolivia] the ground beside the whole road drawn finer
+  const fineCells = bendy || ledges || fineRoad ? (() => {
     const set = new Set();
+    if (ledges || fineRoad) for (let i = 0; i <= end; i++) if (fineRoad || ledges.some((q) => route.dist[i] >= q.fromM && route.dist[i] <= q.toM)) for (const dx of [-14, 14]) for (const dz of [-14, 14]) set.add(`${Math.floor((index.xs[i] + dx) / 96)},${Math.floor((index.zs[i] + dz) / 96)}`);
+    if (!bendy) return set;
     for (let i = 0; i <= end; i++) if (bendy[i]) for (const dx of [-30, 0, 30]) for (const dz of [-30, 0, 30]) set.add(`${Math.floor((index.xs[i] + dx) / 96)},${Math.floor((index.zs[i] + dz) / 96)}`);
     return set;
   })() : null;
@@ -499,6 +533,7 @@ export function makeRealCoastLandscape(config, proj, index, route) {
       : (rA < rB ? (dA <= LOW_REACH ? rA : rB) : (dB <= LOW_REACH ? rB : rA));
     return h + (bank - h) * (1 - smoothstep(26, 34, Math.max(dA, dB)));
   };
+  const EASE = config.groundMesh?.easeM || [11, 24];   // ([peru-bolivia] how far out the mountain comes back to itself beside the road)
   const heightAt = (x, z) => {
     let h = T.at(x, z);
     if (lakes) h = lakeBed(x, z, h);
@@ -509,7 +544,8 @@ export function makeRealCoastLandscape(config, proj, index, route) {
     if (hit) {
       const s = route.dist[outbound(hit.i)], road = (sampleGrid && hit.d < 16 && bendy[outbound(hit.i)] ? lowestRoad(x, z, hit) : roadEle(hit.i, x, z)) - .65;
       // a cliff road (Glacier) is cut into the slope in a narrow, steep cut: Big Sur's wide easing reads as a ramp
-      const pressed = h + (road - h) * (1 - (mountain ? smoothstep(11, 24, hit.d) : smoothstep(8, 32, hit.d)));
+      let pressed = h + (road - h) * (1 - (mountain ? smoothstep(EASE[0], EASE[1], hit.d) : smoothstep(8, 32, hit.d)));
+      if (ledges) { const i = outbound(hit.i); pressed = ledgeAt(x, z, i, s, segDist(i, x, z), road, h, pressed); }
       const b1 = bridges.length ? bridgeOfS(s, 14) : null;
       const sided = b1?.side && sideOf(hit.i, x, z) !== b1.side && hit.d > 4.5;
       const w = sided ? 0 : spanWeight(s) * (1 - smoothstep(14, 34, hit.d));
@@ -520,7 +556,7 @@ export function makeRealCoastLandscape(config, proj, index, route) {
     if (c) {
       const water = c.creek.positionAt(c.hit.s).y;
       const k = 1 - smoothstep(c.creek.width / 2, c.creek.width / 2 + 8, c.hit.d);
-      if (!(hit && hit.d < 12 && spanWeight(route.dist[outbound(hit.i)]) < .5)) h += (Math.min(h, water - .5) - h) * k;
+      if (!(hit && hit.d < 12 && spanWeight(route.dist[outbound(hit.i)]) < .5)) h += (Math.min(h, water - (c.creek.bedM ?? .5)) - h) * k;
     }
     return h;
   };
@@ -613,7 +649,7 @@ export function makeRealCoastLandscape(config, proj, index, route) {
     // legacy fields (the authored-coast code paths are skipped when `real` is set)
     coast: [{ x: minX - pad, z: minZ - pad }, { x: minX - pad, z: maxZ + pad }], coastX: () => -1e6,
     inlandAt, shore, shoreAt: mountain ? (x, z) => shore.sample(x, z) ?? Infinity : undefined, terrain: T, landmarks: bridges, bridges, creeks, creekAt, heightAt, baseHeight, bridgeAt, bridgeOfS,
-    waterLevelAt, frameAt, roadEle, onRoadAt: partners ? (x, z) => { const hit = index.nearest(x, z, 12); return !!hit && segDist(outbound(hit.i), x, z) < 3.9; } : null, fineGroundAt: fineCells ? (x, z) => fineCells.has(`${Math.floor(x / 96)},${Math.floor(z / 96)}`) : null, otherLegNear: (x, z) => { if (!partners) return false; const hit = index.nearest(x, z, 24); return !!(hit && (partners[outbound(hit.i)] || bendy[outbound(hit.i)])); }, vegetationAt: mountain ? mountainVegetation : vegetationAt, nearCreek: (x, z, pad = 0) => !!creekHit(x, z, pad), lakes: [], waterIslands: [],
+    waterLevelAt, frameAt, roadEle, onRoadAt: partners || config.vegetation?.offRoad ? (x, z) => { const hit = index.nearest(x, z, 12); return !!hit && segDist(outbound(hit.i), x, z) < 3.9; } : null, fineGroundAt: fineCells ? (x, z) => fineCells.has(`${Math.floor(x / 96)},${Math.floor(z / 96)}`) : null, otherLegNear: (x, z) => { if (!partners) return false; const hit = index.nearest(x, z, 24); return !!(hit && (partners[outbound(hit.i)] || bendy[outbound(hit.i)])); }, vegetationAt: mountain ? mountainVegetation : vegetationAt, nearCreek: (x, z, pad = 0) => !!creekHit(x, z, pad), lakes: [], waterIslands: [],
     isWater: mountain ? (x, z, height) => height < waterLevelAt(x, z) + .3 || !!creekHit(x, z, 0) : (x, z, height) => height < .3 || !!creekHit(x, z, 0),
   };
 }

@@ -514,6 +514,15 @@ def build(key):
     elif one:
         ground = dem.bare_sampler(pts, park['bareEarthM'], spots=park.get('spotHeights'), river=park.get('walledRiver')) if park.get('bareEarthM') else elevation
         eles = road_profile([max(park.get('min_ele', -1e9), ground(lat, lon)) for lat, lon in pts], **park.get('profile_opts', {}))
+        if park.get('ele_lead'):   # [peru-bolivia] a gorge road's first metres given [[m, ele], …] (the model puts the river's bank 20 m up and down); eases into the model's over 500 m
+            K = park['ele_lead']; mL = K[-1][0]
+            for i in range(len(eles)):
+                m = i * 10
+                if m > mL + 500: break
+                x = K[-1][1]
+                for (a, p), (b, q) in zip(K, K[1:]):
+                    if m <= b: x = p + (q - p) * max(0, (m - a) / (b - a)); break
+                w = max(0, min(1, (m - mL) / 500)); w = w * w * (3 - 2 * w); eles[i] = x * (1 - w) + eles[i] * w
         if any(l['by'] == 'street' for l in park.get('legs') or []):   # [france] an avenue ridden both ways: its two carriageways at one height
             for _ in range(3):
                 e2 = list(eles)
@@ -525,6 +534,13 @@ def build(key):
         # road profile on the outbound leg, mirrored for the way back (both legs identical)
         half = (len(pts) + 1) // 2
         out = road_profile([max(park.get('min_ele', -1e9), elevation(lat, lon)) for lat, lon in pts[:half]], **park.get('profile_opts', {}))
+        if park.get('ele_knots'):   # [peru-bolivia] heights given [[m, ele], …] (a salt flat the model ripples by 2 m)
+            K = park['ele_knots']
+            def at(m):
+                for (a, x), (b, y) in zip(K, K[1:]):
+                    if m <= b: q = max(0, min(1, (m - a) / (b - a))); return x + (y - x) * q * q * (3 - 2 * q)
+                return K[-1][1]
+            out = [at(i * 10) for i in range(half)]
         eles = out + out[-2::-1]
     else:
         eles = [max(park.get('min_ele', -1e9), elevation(lat, lon)) for lat, lon in pts]

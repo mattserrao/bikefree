@@ -32,9 +32,10 @@ import { leafLitter } from './leaf-litter.js';
 import { parkCurb, parkDecals, parkStone } from './park-road-detail.js';   // [nyc-detail 5 Dec]
 import { parkProps } from './park-props.js';   // [nyc-alive 5 Dec]
 import { seaSwell } from './sea-swell.js';   // [Long Valley visual pass, 9 Dec]
+import { saltFlat } from './salt-flat.js';   // [peru-bolivia, 15 Dec]
 import { coastLife } from './coast-life.js';   // [Long Valley visual pass, 9 Dec]
 
-export const EFFECTS = { water: waterSurface, shoreline, village, frontYards, sky, atmosphere, canopyShade, canopyLight, roadLook, grade, parkFence, leafLitter, parkCurb, parkDecals, parkStone, parkProps, seaSwell, coastLife };
+export const EFFECTS = { water: waterSurface, shoreline, village, frontYards, sky, atmosphere, canopyShade, canopyLight, roadLook, grade, parkFence, leafLitter, parkCurb, parkDecals, parkStone, parkProps, seaSwell, coastLife, saltFlat };
 
 /** The world methods each effect calls (checked at install; the properties they read — group, sun, sunDir, mats,
  *  TILE — may be set after the effects are installed, so they're read per frame and not checked here). */
@@ -56,6 +57,7 @@ export const NEEDS = {
   parkStone: ['poolAt'],
   parkProps: ['poolAt', 'surfaceH'],
   seaSwell: ['poolAt'],
+  saltFlat: [],
   coastLife: ['surfaceH'],
 };
 
@@ -103,6 +105,8 @@ export function installEffects(world, cfg = {}) {
     tick(t, dt) { for (const e of on) if (!e.off) e.h.tick?.(t, dt); },
     /** [perf wave A, #10] the passes effects draw before the frame (the water's reflection), drawn now — the frame audit counts them */
     prepass() { for (const e of on) if (!e.off) e.h.prepass?.(); },
+    /** [peru-bolivia] what an effect draws just before the frame, with the camera already in place (the salt flat's mirror) */
+    beforeDraw() { for (const e of on) if (!e.off) e.h.beforeDraw?.(); },
     /** Turn one effect off or on (the graphics menu): it stops ticking and hides what it draws. */
     set(name, v) { for (const e of on) if (e.name === name) { e.off = !v; e.h.setVisible?.(!!v); } },
     *tileJob(tile) { for (const e of on) if (e.h.tileJob) yield* e.h.tileJob(tile); mergeTile(world, tile); },

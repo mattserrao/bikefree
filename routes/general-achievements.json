@@ -33,6 +33,12 @@
   "CO": [
    "km18",
    "picodeaguila"
+  ],
+  "AN": [
+   "vallesagrado",
+   "machupicchu",
+   "deathroad",
+   "uyuni"
   ]
  },
  "countries": {
@@ -54,7 +60,11 @@
   "ghisallo": "IT",
   "trecime": "IT",
   "km18": "CO",
-  "picodeaguila": "CO"
+  "picodeaguila": "CO",
+  "vallesagrado": "PE",
+  "machupicchu": "PE",
+  "deathroad": "BO",
+  "uyuni": "BO"
  },
  "achievements": [
   {
@@ -276,6 +286,17 @@
    "criteria": {
     "type": "region",
     "region": "CO"
+   }
+  },
+  {
+   "id": "general-region-an",
+   "xp": 250,
+   "name": "Altiplano",
+   "description": "Ride all four routes in Peru and Bolivia",
+   "group": "Places",
+   "criteria": {
+    "type": "region",
+    "region": "AN"
    }
   },
   {

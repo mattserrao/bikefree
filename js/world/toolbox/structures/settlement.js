@@ -119,7 +119,8 @@ export function planSettlement(config, route, index, landscape) {
   }
 
   // Guardrail where the road runs right above water or a drop
-  for (let s = 0; s < end; s += 4) {
+  // ([peru-bolivia] verge.rails false: none — the Yungas road has nothing on its edge)
+  if (config.verge?.rails !== false) for (let s = 0; s < end; s += 4) {
     for (const side of [1, -1]) {
       const { position: p, forward } = roadFrame(route, index, s, side * 4.7);
       if (landscape.bridgeAt(p.x, p.z, 8)) continue;

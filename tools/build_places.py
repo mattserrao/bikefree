@@ -286,6 +286,8 @@ def main():
         la = sum(p[0] for p in ring[:-1]) / max(1, len(ring) - 1)
         lo = sum(p[1] for p in ring[:-1]) / max(1, len(ring) - 1)
         s, d = idx.near(la, lo, 3)
+        # [peru-bolivia] "none": [[lat, lon, radiusM]]: no buildings there (ruins drawn by a kit of their own)
+        if any(math.hypot((la - a) * 111320, (lo - b) * 111320 * math.cos(math.radians(a))) < c for a, b, c in cfg.get('none', [])): continue
         if s is None or d > cfg['buildingsM']:
             continue
         xy = [((p[1] - lo) * mlon, (la - p[0]) * mlat) for p in ring]   # x east, z south
