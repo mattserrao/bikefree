@@ -6,7 +6,7 @@ import { existsSync } from 'node:fs';
 import { KIT_ITEMS, KIT_SLOTS, DEFAULT_KIT, kitFacts, unlockedKit, cleanChoice, resolveKit, botKit, newlyUnlocked } from '../js/kit/catalog.js';
 import { LEVEL_UNLOCKS } from '../js/xp.js';
 
-const HEX = /^#[0-9a-f]{6}$/i, PATTERNS = ['plain', 'bands3', 'hoops', 'polka', 'sash', 'panel', 'rainbow', 'fade', 'aguayo', 'azulejo'];
+const HEX = /^#[0-9a-f]{6}$/i, PATTERNS = ['plain', 'bands3', 'hoops', 'polka', 'sash', 'panel', 'rainbow', 'fade', 'aguayo', 'azulejo', 'seigaiha'];
 
 test('every item: a slot, a name, how to earn it, rules and colours; one default per slot; ids unique', () => {
   assert.equal(new Set(KIT_ITEMS.map((i) => i.id)).size, KIT_ITEMS.length);

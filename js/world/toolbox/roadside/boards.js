@@ -70,6 +70,14 @@ function drawBoard(ctx, x, y, b) {
     ctx.font = '600 17px sans-serif';
     if (k === 'col') ctx.fillText(b.alt ? `${b.alt.toLocaleString('es-CO')} m.s.n.m.` : '', W / 2, 86);
     else (b.lines || []).slice(0, 2).forEach((l, i) => ctx.fillText(l, W / 2, 80 + i * 20, W - 26));
+  } else if (b.style === 'jp') {
+    // [japan, 16 Dec] Japan's signs: white on blue, the name in Japanese over its romanised line (title '今治|Imabari'); "col" (a height): white on brown
+    ctx.fillStyle = k === 'col' ? '#6a4630' : '#1d4f9a'; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = '#f7f6f1'; ctx.lineWidth = 4; ctx.strokeRect(7, 7, W - 14, H - 14);
+    ctx.fillStyle = '#f7f6f1'; ctx.textAlign = 'center';
+    const [ja, en] = (b.title || '').split('|'), L = [en, ...(k === 'col' ? [b.alt ? `標高 ${b.alt.toLocaleString('en')} m` : ''] : b.lines || [])].filter(Boolean), F = "'Hiragino Sans', 'Yu Gothic', 'Noto Sans JP', 'Noto Sans CJK JP', sans-serif";
+    ctx.font = `bold ${ja.length > 12 ? 20 : ja.length > 7 ? 26 : 34}px ${F}`; ctx.fillText(ja, W / 2, L.length ? (L.length > 1 ? 38 : 46) : H / 2, W - 28);
+    ctx.font = `600 ${L.length > 2 ? 15 : 18}px ${F}`; L.slice(0, 3).forEach((l, i) => ctx.fillText(l, W / 2, (L.length > 1 ? 68 : 86) + i * (L.length > 2 ? 20 : 25), W - 26));
   } else if (b.style === 'it') {
     // [italy, 15 Dec] Italian signs: the town's white board with its thin black border (the name in black, upper and lower
     // case), "tornante" (a hairpin's number and height, white on brown), "col" (a pass: white on brown), "info" (white on

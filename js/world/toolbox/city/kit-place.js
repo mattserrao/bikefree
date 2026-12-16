@@ -11,8 +11,11 @@ import * as THREE from '../../../../vendor/three.js';
 /** The LOD distances (m): LOD 0 within the first, LOD 1 within the second, LOD 2 beyond (or the coarsest the kit has). */
 export const PLACE_LOD_M = [180, 600];
 
-export function placeKitAssets(kits, list = [], { toLocal = null, heightAt = () => 0, material = null, lodM = PLACE_LOD_M } = {}) {   // ([km18 perf] lodM: a scene's own LOD distances)
+export function placeKitAssets(kits, list = [], { toLocal = null, heightAt = () => 0, material = null, lodM = PLACE_LOD_M, glow = 1 } = {}) {   // ([km18 perf] lodM: a scene's own LOD distances)
   const group = new THREE.Group(); group.name = 'Placed models';
+  // [japan, 16 Dec] a model's lit parts — `<asset>-glow` in its kit (tools/blender/nippon: paper lanterns, shop windows, signs) — drawn with it as their own
+  //  light, whatever the hour; `glow` (scene placeGlow) is how bright
+  let glowMat = null;
   const mat = material || new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .86, metalness: 0 });
   const byAsset = new Map(), missing = [];
   for (const p of list) {
@@ -23,7 +26,7 @@ export function placeKitAssets(kits, list = [], { toLocal = null, heightAt = () 
     (byAsset.get(p.asset) || byAsset.set(p.asset, []).get(p.asset)).push({ m, x: at.x, z: at.z });
   }
   if (missing.length) console.warn(`place: ${missing.length} model(s) not in the listed kits: ${[...new Set(missing)].slice(0, 5).join(', ')}`);
-  const sets = [];
+  const sets = [], glows = [];
   for (const [asset, items] of byAsset) {
     const lods = [kits.get(asset), kits.get(`${asset}-lod1`) || kits.get(`${asset}-lod`), kits.get(`${asset}-lod2`)];
     const meshes = lods.map((g, k) => {
@@ -32,6 +35,8 @@ export function placeKitAssets(kits, list = [], { toLocal = null, heightAt = () 
       im.castShadow = k === 0; im.receiveShadow = true; group.add(im); return im;
     });
     sets.push({ asset, items, meshes });
+    const gg = kits.get(`${asset}-glow`);
+    if (gg) { glowMat ||= new THREE.MeshBasicMaterial({ vertexColors: true, color: new THREE.Color(glow, glow, glow) }); const im = new THREE.InstancedMesh(gg, glowMat, items.length); items.forEach((it, i) => im.setMatrixAt(i, it.m)); im.name = `Placed ${asset} glow`; im.computeBoundingSphere(); group.add(im); glows.push(im); }
   }
   let t = 0;
   const cam = new THREE.Vector3();
@@ -51,5 +56,5 @@ export function placeKitAssets(kits, list = [], { toLocal = null, heightAt = () 
     }
   }
   tick(null, true);
-  return { group, tick, count: sets.reduce((a, s) => a + s.items.length, 0), missing, dispose() { for (const s of sets) for (const im of s.meshes) im?.dispose(); if (!material) mat.dispose(); } };
+  return { group, tick, count: sets.reduce((a, s) => a + s.items.length, 0), missing, dispose() { for (const s of sets) for (const im of s.meshes) im?.dispose(); for (const im of glows) im.dispose(); glowMat?.dispose(); if (!material) mat.dispose(); } };
 }

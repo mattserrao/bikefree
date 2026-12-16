@@ -54,6 +54,8 @@ export const EMOTES = {
   // ([spain, 16 Dec] ¡olé!: one hand swept out and up into an arc over the head, the fingers turning; the other at the waist)
   ole: { dur: 3.2, sitUp: 1, arms: { R: (t) => { const k = Math.min(1, Math.max(0, (t - 0.2) / 0.9)), e = k * k * (3 - 2 * k), w = Math.sin(Math.PI * e); return [-0.05 + 0.4 * w, -0.1 + 0.64 * e, 0.2 - 0.12 * e + 0.03 * Math.sin(t * 7) * e]; },
     L: (t) => { const k = Math.min(1, Math.max(0, (t - 0.2) / 0.7)); return [-0.02 - 0.12 * k, -0.2 - 0.2 * k, 0.24 - 0.08 * k]; } } },
+  // ([japan, 16 Dec] taiko: a great drum in the air ahead — left, right, left, right, then both sticks high and down together)
+  taiko: { dur: 3.4, sitUp: 1, arms: (() => { const hit = (t, a, d = .42) => { const k = (t - a) / d; return k < 0 || k > 1 ? 0 : k < .55 ? Math.sin(k / .55 * Math.PI / 2) : Math.max(0, 1 - (k - .55) / .2); }, go = (t, L) => { const k = Math.min(1, Math.max(0, t / .35)), h = Math.max(...L.map((a) => hit(t, a)), hit(t, 2.15, .8)); return [0.02 + .06 * h, (-0.06 + .5 * h) * k - .1 * (1 - k), 0.34 - .12 * h]; }; return { R: (t) => go(t, [.35, 1.05, 1.75]), L: (t) => go(t, [.7, 1.4]) }; })() },
 };
 export const EMOTE_RULES = { grade: 6, ftp: 1.2, waitS: 5, inS: 0.35, outS: 0.45 };
 const _ev = new THREE.Vector3(), _ep = new THREE.Vector3();
@@ -164,7 +166,7 @@ function logoTexture(name) {
     }, undefined, () => { delete LOGOS[name]; reject(new Error(`logo ${name} failed to load`)); });
   });
 }
-const PATTERNS = { plain: 0, bands3: 1, hoops: 2, polka: 3, sash: 4, panel: 5, rainbow: 6, fade: 7, aguayo: 8, azulejo: 9 };
+const PATTERNS = { plain: 0, bands3: 1, hoops: 2, polka: 3, sash: 4, panel: 5, rainbow: 6, fade: 7, aguayo: 8, azulejo: 9, seigaiha: 10 };
 const FRAME_DESIGNS = { plain: 0, fade: 1, splatter: 2, pearl: 3, twotone: 4 };   // [1.3.0]
 const TAPE_PATTERNS = { plain: 0, twotone: 1, camo: 2 };
 
@@ -275,6 +277,14 @@ function riderMaterial(map, kit = null, share = null) {
           }
           if (id < 7.5) return mix(uJP, uJA, smoothstep(.2, .8, t));                          // fade
           // [peru-bolivia] an aguayo: woven bands of unequal width, thin lines between, a row of diamonds in the wide one
+          if (id > 9.5) {   // [japan] seigaiha: the blue sea's waves — rows of overlapping fans, three arcs in each
+            vec2 g = vec2(vRest.x + vRest.z, vRest.y) / vec2(.1, .05); float row = floor(g.y); vec3 col = uJA;
+            for (int k = 1; k >= 0; k--) {
+              float r = row - float(k); vec2 q = vec2(fract(g.x + .5 * mod(r, 2.)) - .5, (g.y - r) * .5); float d = length(q) * 2.;
+              if (d < 1.) col = d > .86 ? uJP : d > .66 ? uJA : d > .54 ? uJP : d > .34 ? uJA : d > .24 ? uJP : uJQ;
+            }
+            return col;
+          }
           if (id > 8.5) {   // [spain] azulejo: painted tiles on the diagonal — a lattice, a star in each, a dot at the crossings
             vec2 g = vec2(vRest.x + vRest.z, vRest.y) / .105, c = abs(fract(g) - .5); float d = c.x + c.y, m = max(c.x, c.y);
             return abs(d - .5) < .045 ? uJP : d > .88 ? uJQ : m < .085 ? uJQ : (d < .3 && min(c.x, c.y) < .04 + .25 * (.3 - d)) ? uJP : uJA;

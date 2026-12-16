@@ -201,9 +201,19 @@ def main():
                 print(f"  abutments raised: {up.sum()} cells")
     if cfg.get('coastline'):
         H = coast_sea(rid, cfg, H, LA, LO, north, west, south, east, mlat, mlon)
+    for mt in cfg.get('moats', []):   # [japan] a castle's tidal moat: sea between two boxes [south, west, north, east], clear of the road by clearM
+        box = lambda b: (LA > b[0]) & (LA < b[2]) & (LO > b[1]) & (LO < b[3])
+        ring = box(mt['outer']) & ~box(mt['inner'])
+        for p in pts[::2]: ring &= np.hypot((LA - p[0]) * mlat, (LO - p[1]) * mlon) > mt.get('clearM', 16)
+        H[ring] = mt.get('bedM', -2.5); print(f"  moat: {int(ring.sum())} cells")
     if cfg.get('lakes'):
         del LA, LO
         osm = osm_water(rid, cfg, H.shape, north, west, mlat, mlon, pts) if cfg.get('osmWater') else None
+        for la, lo, level in cfg.get('riverPools', []) if osm else []:   # [japan] a mapped river reach held flat at a level (a weir's pool under a bridge): [lat, lon (inside it), m]
+            k = osm[0][int((north - la) * mlat / fm), int((lo - west) * mlon / fm)]
+            if not k: print(f'  river pool {la}, {lo}: no mapped water there'); continue
+            m = osm[0] == k; near = ndimage.binary_dilation(m, iterations=2); H[m] = level; H[near & ~m] = np.maximum(H[near & ~m], level + .5)
+            cfg.setdefault('lakeLevels', []).append({'lat': la, 'lon': lo, 'level': level})
         ids, lakes = find_lakes(H, cfg, north, west, mlat, mlon, osm)
         finish(rid, cfg, pts, gpx, M, H, north, west, south, east, fnx, fny, mlat, mlon, ids, lakes)
         return

@@ -12,6 +12,8 @@
 import * as THREE from '../../../../vendor/three.js';
 import { MeshBuilder } from '../core/mesh-builder.js';
 import { litMaterial } from '../materials/lit.js';
+import { HASH_GLSL } from '../materials/glsl-noise.js';
+import { anchor } from '../core/shader-patch.js';
 
 const WALLS = ['#e8e2d6', '#ddd5c6', '#efe9de', '#d8cbb6', '#cfc4b3', '#e2d3bd', '#c9b49a', '#f2efe8'];
 
@@ -76,6 +78,26 @@ export class FarCity {
     const floor = cfg.floorM ?? 960, ground = (x, z) => { const y = heightAt(x, z); return Number.isFinite(y) && y > floor ? y : floor; };
     const blocks = (data?.blocks || []).slice(0, cfg.maxBlocks ?? 6000);
     this.material = litMaterial({ vertexColors: true }, 'concrete');
+    // [japan, 16 Dec] farCity.dusk (0–1): the blocks' windows lit — a grid of panes off each wall's own size, two in five with a lamp on
+    if (cfg.dusk) {
+      const prev = this.material.onBeforeCompile, key = this.material.customProgramCacheKey?.bind(this.material);
+      this.material.onBeforeCompile = (sh, r) => {
+        prev?.call(this.material, sh, r); sh.uniforms.uDusk = { value: cfg.dusk };
+        sh.vertexShader = sh.vertexShader.replace(anchor('#include <common>'), '#include <common>\nvarying vec3 vFc; varying vec2 vFcN;')
+          .replace(anchor('#include <begin_vertex>'), '#include <begin_vertex>\n vFc = vec3(position.x * length(instanceMatrix[0].xyz), position.y * length(instanceMatrix[1].xyz), position.z * length(instanceMatrix[2].xyz)); vFcN = vec2(abs(normal.x), normal.y); vFcSeed = fract(instanceMatrix[3].x * .0131 + instanceMatrix[3].z * .0173);')
+          .replace('varying vec2 vFcN;', 'varying vec2 vFcN; varying float vFcSeed;');
+        sh.fragmentShader = sh.fragmentShader.replace(anchor('#include <common>'), `#include <common>\n${HASH_GLSL}\nvarying vec3 vFc; varying vec2 vFcN; varying float vFcSeed; uniform float uDusk;`)
+          .replace(anchor('#include <emissivemap_fragment>'), `#include <emissivemap_fragment>
+          if (vFcN.y < .5) {
+            vec2 q = vec2(mix(vFc.x, vFc.z, step(.5, vFcN.x)) / 3.4 + 40., vFc.y / 3.3), c = floor(q), f = fract(q);
+            float h = hw21(c + vFcSeed * 91.7), px = max(fwidth(q.x), fwidth(q.y));
+            float pane = smoothstep(.16, .2, f.x) * (1. - smoothstep(.8, .84, f.x)) * smoothstep(.28, .32, f.y) * (1. - smoothstep(.78, .82, f.y));
+            float lit = mix(step(.6, h) * pane, .16, smoothstep(.35, 1.1, px));
+            totalEmissiveRadiance += mix(vec3(1., .74, .42), vec3(.86, .92, 1.), step(.86, h)) * lit * uDusk;
+          }`);
+      };
+      this.material.customProgramCacheKey = () => `${key ? key() : ''}-fc-dusk`;
+    }
     this.geometry = blockGeometry(!!cfg.mansard);
     const mesh = new THREE.InstancedMesh(this.geometry, this.material, Math.max(1, blocks.length));
     const m = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), s = new THREE.Vector3(), col = new THREE.Color(), up = new THREE.Vector3(0, 1, 0);

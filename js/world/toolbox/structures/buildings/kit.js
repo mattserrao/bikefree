@@ -21,7 +21,7 @@ import { Writer, NullWriter } from './assemble.js';
 import { buildBuilding } from '../building-engine.js';   // [blocks] one front door for every building
 import { planDressing } from './dressing.js';
 import { makeFacadeMaterial } from './facade-material.js';
-import { makeSignMesh, loadShopNames } from './signs.js';   // [osn pass 2] hanging shop signs
+import { makeSignMesh, makeBladeMesh, loadShopNames } from './signs.js';   // [osn pass 2] hanging shop signs
 import { S } from './presets.js';
 import { northGerman } from './north-german.js';   // [osn-f] buildingKit.style "north-german"
 import { releaseAfterUpload } from '../../core/release.js';   // [F399]
@@ -73,7 +73,7 @@ export class BuildingKit {
     const opts = { chunkM: 1000, reachM: 9000, detailReachM: 650, ...(config.buildingKit || {}) };
     this.reach = opts.reachM; this.detailReach = opts.detailReachM;
     this.L = landscape;
-    this.material = makeFacadeMaterial(uniforms);
+    this.material = makeFacadeMaterial(uniforms, opts.dusk ? { night: { value: opts.dusk } } : {});   // ([japan] buildingKit.dusk 0–1: an evening scene's windows lit)
     this.plan = planBuildingKit(footprintPlan, config, index);
     const tPlan = performance.now() - t0;
     // main meshes now (they go into the baked shadows); the near detail per stretch later, as the rider nears it
@@ -88,6 +88,8 @@ export class BuildingKit {
       const b = ch.box; b.x0 = Math.min(b.x0, R.x - R.r - 6); b.x1 = Math.max(b.x1, R.x + R.r + 6); b.z0 = Math.min(b.z0, R.z - R.r - 6); b.z1 = Math.max(b.z1, R.z + R.r + 6); ch.n++;
     }
     this.chunks = [...chunks.values()];
+    // [japan] a style's blade signs (style.blades: the share of street fronts with a tall lit sign standing out from them)
+    if (this.plan.buildings.some((R) => R.style?.blades)) { const bm = makeBladeMesh(this.plan.buildings, landscape, opts.dusk || 0); if (bm) this.group.add(bm); }
     this.meshes = []; this.details = [];
     let tris = 0;
     for (const ch of this.chunks) {

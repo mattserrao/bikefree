@@ -251,6 +251,12 @@ export const LEAF_INK = { value: 0 };
 //  from below, which read pale against the shaded mass — darkened by up to this much. 0: the photos as before (other maps)
 export const LEAF_UNDER = { value: 0 };
 export const CANOPY_TRANS = .4;
+// ([japan, 16 Dec] light held in blossom: petals are thin and pale, so a cherry in flower stays bright in its own shade, where
+//  the leaves' shading turned it grey. A map's scene sets it (vegetation.petalGlow, 0–1); only pale pink leaves take it. 0: none)
+export const PETAL_GLOW = { value: 0 };
+const PETAL_GLSL = `
+      { float teP = smoothstep(.02, .1, diffuseColor.r - diffuseColor.g) * smoothstep(.16, .34, diffuseColor.b) * uPetalGlow;
+        outgoingLight = mix(outgoingLight, max(outgoingLight, diffuseColor.rgb / max(1., diffuseColor.r) * vec3(1.12, .98, 1.02)), teP); }`;
 
 function leafMaterial(map, a2c = false, opaque = false, taa = false) {
   // alpha to coverage: under MSAA the cut-out edges get the multisample's soft coverage, not a stair-stepped cut (only
@@ -271,6 +277,8 @@ function leafMaterial(map, a2c = false, opaque = false, taa = false) {
     if (!opaque) shader.fragmentShader = shader.fragmentShader.replace(anchor('#include <common>'), '#include <common>\nuniform float uLeafInk; float teInkA = 1.;')
       .replace(anchor('vec2 teTx = vMapUv'), 'teInkA = diffuseColor.a; vec2 teTx = vMapUv');
     if (!opaque) shader.uniforms.uLeafInk = LEAF_INK;
+    shader.uniforms.uPetalGlow = PETAL_GLOW;
+    shader.fragmentShader = shader.fragmentShader.replace(anchor('#include <common>'), '#include <common>\nuniform float uPetalGlow;').replace(anchor('#include <opaque_fragment>'), `${PETAL_GLSL}\n#include <opaque_fragment>`);
     // (the impostor atlas: a leaf that passes the test is fully opaque there, so the cards' edges un-premultiply to
     //  the leaf's own colour — a part-alpha texel had come out brightened: a glowing outline on the far trees)
     // ([tree detail 29 Nov] and in the bake, the clusters drawn apart: a leaf card's soft edge darkened (each cluster
@@ -305,7 +313,7 @@ function leafMaterial(map, a2c = false, opaque = false, taa = false) {
       }
       #include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => `tree-engine-leaf-6-${size}${opaque ? '-opaque' : ''}`;
+  m.customProgramCacheKey = () => `tree-engine-leaf-8-${size}${opaque ? '-opaque' : ''}`;
   return billboardLeaves(m);   // (the cards open to whichever camera draws them: leaf-cards.js)
 }
 

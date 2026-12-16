@@ -520,6 +520,14 @@ def build(key):
             src = list(eles)
             for j in (i0, i1):
                 for i in range(j - 10, j + 11): eles[i] = sum(src[i + o] * (6 - abs(o)) for o in range(-5, 6)) / 36
+        for K in park.get('ele_fix', []):   # [japan] a bridge's deck and its ramps given [[m, ele], …] (the model has the strait below it); eases out of the model's heights over 60 m at either end
+            src = list(eles)
+            for i in range(max(0, K[0][0] // 10 - 6), min(len(eles), K[-1][0] // 10 + 7)):
+                m = i * 10; m2 = max(K[0][0], min(K[-1][0], m))
+                x = next(y0 + (y1 - y0) * (m2 - m0) / (m1 - m0) for (m0, y0), (m1, y1) in zip(K, K[1:]) if m2 <= m1)
+                w = max(0, min(1, 1 + min(m - K[0][0], K[-1][0] - m) / 60)); src[i] = x * w + eles[i] * (1 - w)
+            lo, hi = max(0, K[0][0] // 10 - 12), min(len(eles), K[-1][0] // 10 + 13)
+            for i in range(lo, hi): eles[i] = sum(src[max(0, min(len(src) - 1, i + o))] * (9 - abs(o)) for o in range(-8, 9)) / 81
         if park.get('ele_lead'):   # [peru-bolivia] a gorge road's first metres given [[m, ele], …] (the model puts the river's bank 20 m up and down); eases into the model's over 500 m
             K = park['ele_lead']; mL = K[-1][0]
             for i in range(len(eles)):

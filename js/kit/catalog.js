@@ -86,6 +86,17 @@ export const KIT_ITEMS = [
     a: '#f0b648', b: '#5f1c3c', p: '#d8613a', q: '#5f1c3c', pattern: 'bands3' },
   { id: 'jersey-cuatrovientos', slot: 'jersey', name: 'Cuatro Vientos', how: 'Ride all four routes in Spain', unlock: [{ type: 'achievement', ids: ['general-region-es'] }],
     a: '#f4f0e4', b: '#1f4f8a', p: '#1f4f8a', q: '#e0a02e', pattern: 'azulejo' },
+  // ---------- jerseys: Japan ([japan, 16 Dec] one for each route, one for all four; invented designs)
+  { id: 'jersey-shiokaze', slot: 'jersey', name: 'Shiokaze', how: 'Finish below Imabari Castle', unlock: [{ type: 'achievement', ids: ['shimanami-stage'] }],
+    a: '#f3f6f4', b: '#1f5f8a', p: '#3f8fbe', pattern: 'hoops' },
+  { id: 'jersey-koto', slot: 'jersey', name: 'Koto', how: 'Finish at Arashiyama', unlock: [{ type: 'achievement', ids: ['kyoto-stage'] }],
+    a: '#f4ecdb', b: '#8f2a1c', p: '#cf3f27', pattern: 'panel' },
+  { id: 'jersey-goraiko', slot: 'jersey', name: 'Goraikō', how: 'Reach the Fifth Station of Mount Fuji', unlock: [{ type: 'achievement', ids: ['fuji-stage', 'fuji-gogome'] }],
+    a: '#f4b08e', b: '#26355f', p: '#31447a', pattern: 'fade' },
+  { id: 'jersey-yoi', slot: 'jersey', name: 'Yoi no Ginza', how: 'Ride four laps of the Tokyo circuit', unlock: [{ type: 'achievement', ids: ['tokyo-stage'] }],
+    a: '#272a52', b: '#171a38', p: '#e8709a', q: '#f2c86a', pattern: 'bands3' },
+  { id: 'jersey-hanafubuki', slot: 'jersey', name: 'Hanafubuki', how: 'Ride all four routes in Japan', unlock: [{ type: 'achievement', ids: ['general-region-jp'] }],
+    a: '#f9e4ea', b: '#b03a5a', p: '#e08aa6', q: '#ffffff', pattern: 'seigaiha' },
   // ---------- jerseys: racing and segments
   { id: 'jersey-climber', slot: 'jersey', name: 'Climber', how: 'Set the top time on a timed climb, or complete every climb on a map', unlock: [{ type: 'segmentTop', kind: 'climb' }, { type: 'achievement', ids: ['*-all-koms'] }],
     a: '#f6f6f2', b: '#d11f2a', p: '#d11f2a', pattern: 'polka' },
@@ -111,6 +122,7 @@ export const KIT_ITEMS = [
   { id: 'jersey-tour-legendes', slot: 'jersey', name: 'Légendes champion', how: 'Win the Tour des Légendes', unlock: [{ type: 'tour', kind: 'win', tour: 'tour-legendes' }], a: '#f2ecdc', b: '#1d2c4d', p: '#1d2c4d', q: '#c9a24a', pattern: 'bands3' },   // [france]
   { id: 'jersey-tour-altiplano', slot: 'jersey', name: 'Altiplano champion', how: 'Win the Vuelta al Altiplano', unlock: [{ type: 'tour', kind: 'win', tour: 'vuelta-altiplano' }], a: '#1b1a22', b: '#1b1a22', p: '#e2552a', q: '#f2c418', pattern: 'aguayo' },   // [peru-bolivia]
   { id: 'jersey-tour-vientos', slot: 'jersey', name: 'Cuatro Vientos champion', how: 'Win the Vuelta de los Cuatro Vientos', unlock: [{ type: 'tour', kind: 'win', tour: 'vuelta-cuatro-vientos' }], a: '#a81e2c', b: '#5a1018', p: '#6a0f1c', q: '#f0b81e', pattern: 'azulejo' },   // [spain]
+  { id: 'jersey-tour-kaze', slot: 'jersey', name: 'Kaze champion', how: 'Win the Kaze Tour', unlock: [{ type: 'tour', kind: 'win', tour: 'kaze-tour' }], a: '#1f2c5c', b: '#141a38', p: '#8fb4dc', q: '#f0c8d4', pattern: 'seigaiha' },   // [japan]
   { id: 'jersey-tour-alpine', slot: 'jersey', name: 'Alpine tour champion', how: 'Win the Alpine tour', unlock: [{ type: 'tour', kind: 'win', tour: 'alpine' }], a: '#f3f3ee', b: '#1f4fa8', p: '#c8202a', pattern: 'hoops' },
   { id: 'jersey-tour-westcoast', slot: 'jersey', name: 'West Coast champion', how: 'Win the West Coast tour', unlock: [{ type: 'tour', kind: 'win', tour: 'west-coast' }], a: '#1f6f8b', b: '#123f50', p: '#f2b134', pattern: 'fade' },
   { id: 'jersey-tour-upstate', slot: 'jersey', name: 'Upstate NY champion', how: 'Win the Upstate NY tour', unlock: [{ type: 'tour', kind: 'win', tour: 'upstate-ny' }], a: '#6b2d8f', b: '#2a1238', p: '#e8c547', pattern: 'sash' },
@@ -142,6 +154,7 @@ export const KIT_ITEMS = [
   { id: 'shorts-legendes', slot: 'shorts', name: 'Légendes', how: 'Win the Tour des Légendes', unlock: [{ type: 'tour', kind: 'win', tour: 'tour-legendes' }], color: '#1d2c4d' },   // [france] (to go with the winner's jersey)
   { id: 'shorts-altiplano', slot: 'shorts', name: 'Altiplano', how: 'Win the Vuelta al Altiplano', unlock: [{ type: 'tour', kind: 'win', tour: 'vuelta-altiplano' }], color: '#3a1b30' },   // [peru-bolivia] (to go with the winner's jersey)
   { id: 'shorts-vientos', slot: 'shorts', name: 'Cuatro Vientos', how: 'Win the Vuelta de los Cuatro Vientos', unlock: [{ type: 'tour', kind: 'win', tour: 'vuelta-cuatro-vientos' }], color: '#5a1018' },   // [spain] (to go with the winner's jersey)
+  { id: 'shorts-kaze', slot: 'shorts', name: 'Kaze', how: 'Win the Kaze Tour', unlock: [{ type: 'tour', kind: 'win', tour: 'kaze-tour' }], color: '#1f2c5c' },   // [japan] (to go with the winner's jersey)
   // ---------- frames (main colour, accents)
   { id: 'frame-bikefree', slot: 'frame', name: 'bikefree', how: 'Your first bike', unlock: [{ type: 'default' }], a: '#1f2a44', b: '#ff7a1a' },
   { id: 'frame-rosso', slot: 'frame', name: 'Rosso', how: 'Reach level 5', unlock: [{ type: 'level', level: 5 }], a: '#b3121f', b: '#f4f4f0' },
@@ -166,6 +179,9 @@ export const KIT_ITEMS = [
   // ([spain] Sa Calobra's limestone going into the sea; a Madrid evening)
   { id: 'frame-cala', slot: 'frame', name: 'Cala', how: 'Climb Sa Calobra to the Coll dels Reis', unlock: [{ type: 'achievement', ids: ['sacalobra-coll'] }], a: '#efe8d8', b: '#1b8aa6', design: 'fade' },
   { id: 'frame-verbena', slot: 'frame', name: 'Verbena', how: 'Finish the Vuelta de los Cuatro Vientos', unlock: [{ type: 'tour', kind: 'finish', tour: 'vuelta-cuatro-vientos' }], a: '#8c1f2e', b: '#f0b648', design: 'fade' },
+  // ([japan] snow over the mountain's blue; black lacquer going to red)
+  { id: 'frame-yukige', slot: 'frame', name: 'Snowmelt', how: 'Climb the Fuji Subaru Line to the Fifth Station', unlock: [{ type: 'achievement', ids: ['fuji-gogome'] }], a: '#f4f7fa', b: '#3f568f', design: 'fade' },
+  { id: 'frame-urushi', slot: 'frame', name: 'Urushi', how: 'Finish the Kaze Tour', unlock: [{ type: 'tour', kind: 'finish', tour: 'kaze-tour' }], a: '#191314', b: '#a8281e', design: 'fade' },
   // ---------- wheels (the rims)
   { id: 'wheels-black', slot: 'wheels', name: 'Black rims', how: 'Your first wheels', unlock: [{ type: 'default' }], color: '#16171a' },
   { id: 'wheels-carbon', slot: 'wheels', name: 'Carbon rims', how: 'Reach level 25', unlock: [{ type: 'level', level: 25 }], color: '#2a2a2c' },
@@ -184,6 +200,7 @@ export const KIT_ITEMS = [
   { id: 'helmet-lavande', slot: 'helmet', name: 'Lavender', how: 'Ride from Bédoin to Chalet Reynard', unlock: [{ type: 'achievement', ids: ['ventoux-reynard'] }], color: '#8b76bd' },   // [france]
   { id: 'helmet-nube', slot: 'helmet', name: 'Cloud forest', how: 'Ride from Yolosa to San Juan', unlock: [{ type: 'achievement', ids: ['deathroad-sanjuan'] }], color: '#3f7f5f' },   // [peru-bolivia]
   { id: 'helmet-helecho', slot: 'helmet', name: 'Bracken', how: 'Reach the Alto de Jaizkibel', unlock: [{ type: 'achievement', ids: ['jaizkibel-alto'] }], color: '#2f7a4a' },   // [spain]
+  { id: 'helmet-take', slot: 'helmet', name: 'Bamboo', how: 'Ride through the bamboo at Arashiyama', unlock: [{ type: 'achievement', ids: ['kyoto-chikurin'] }], color: '#7fa24c' },   // [japan]
   // ---------- glasses ([home, 14 Dec] the aero visor's lens: the eyes are behind it)
   { id: 'glasses-dark', slot: 'glasses', name: 'Dark lens', how: 'Your first visor', unlock: [{ type: 'default' }], color: null },
   { id: 'glasses-smoke', slot: 'glasses', name: 'Smoke', how: 'Free', unlock: [{ type: 'free' }], color: '#4a4d52' },
@@ -195,6 +212,7 @@ export const KIT_ITEMS = [
   { id: 'glasses-or', slot: 'glasses', name: 'Champagne mirror', how: 'Climb the Butte Montmartre', unlock: [{ type: 'achievement', ids: ['paris-montmartre'] }], color: '#e8c987' },   // [france]
   { id: 'glasses-sal', slot: 'glasses', name: 'Salt-flat mirror', how: 'Reach the salt monument at Uyuni', unlock: [{ type: 'achievement', ids: ['uyuni-monumento'] }], color: '#a9cdea' },   // [peru-bolivia]
   { id: 'glasses-ocaso', slot: 'glasses', name: 'Evening gold', how: 'Ride past the sights of Madrid', unlock: [{ type: 'achievement', ids: ['madrid-postales'] }], color: '#f2a44a' },   // [spain]
+  { id: 'glasses-sakura', slot: 'glasses', name: 'Sakura', how: 'Ride past the sights of Tokyo', unlock: [{ type: 'achievement', ids: ['tokyo-meisho'] }], color: '#f0a2ba' },   // [japan]
   // ---------- socks (a band above the shoe)
   { id: 'socks-none', slot: 'socks', name: 'No socks', how: 'Your first kit', unlock: [{ type: 'default' }], color: null },
   { id: 'socks-white', slot: 'socks', name: 'White', how: 'Free', unlock: [{ type: 'free' }], color: '#f0efe9' },
@@ -208,6 +226,7 @@ export const KIT_ITEMS = [
   { id: 'socks-tricolores', slot: 'socks', name: 'Bleu de France', how: 'Finish on the Champs-Élysées', unlock: [{ type: 'achievement', ids: ['paris-stage'] }], color: '#3a66c4' },   // [france]
   { id: 'socks-cochinilla', slot: 'socks', name: 'Cochineal', how: 'Finish under the terraces of Ollantaytambo', unlock: [{ type: 'achievement', ids: ['vallesagrado-stage'] }], color: '#b3204e' },   // [peru-bolivia]
   { id: 'socks-sidra', slot: 'socks', name: 'Cider green', how: 'Ride from La Vega to Viapará', unlock: [{ type: 'achievement', ids: ['angliru-viapara'] }], color: '#8f9a2f' },   // [spain]
+  { id: 'socks-mikan', slot: 'socks', name: 'Mikan', how: 'Ride over the Kurushima Kaikyō bridges', unlock: [{ type: 'achievement', ids: ['shimanami-kurushima'] }], color: '#f08a24' },   // [japan]
   // ---------- [1.3.0] the bike's shape (models/bike: looks only, the same ride)
   { id: 'bike-road', slot: 'bike', name: 'Road', how: 'Your first bike', unlock: [{ type: 'default' }], shape: 'road' },
   { id: 'bike-aero', slot: 'bike', name: 'Aero', how: 'Reach level 14', unlock: [{ type: 'level', level: 14 }], shape: 'aero' },
@@ -229,6 +248,7 @@ export const KIT_ITEMS = [
   { id: 'tyres-paves', slot: 'tyres', name: 'Cobble cream', how: 'Ride all three cobbled sectors to Roubaix', unlock: [{ type: 'achievement', ids: ['roubaix-secteurs'] }], color: '#d9cfae' },   // [france]
   { id: 'tyres-sal', slot: 'tyres', name: 'Salt white', how: 'Ride out and back across the Salar de Uyuni', unlock: [{ type: 'achievement', ids: ['uyuni-stage'] }], color: '#dfe6ea' },   // [peru-bolivia]
   { id: 'tyres-granate', slot: 'tyres', name: 'Garnet', how: 'Ride four laps of the Madrid circuit', unlock: [{ type: 'achievement', ids: ['madrid-stage'] }], color: '#7a1f2e' },   // [spain]
+  { id: 'tyres-ai', slot: 'tyres', name: 'Indigo', how: 'Ride four laps of the Tokyo circuit', unlock: [{ type: 'achievement', ids: ['tokyo-stage'] }], color: '#2b3f7a' },   // [japan]
   // ---------- [1.3.0] bar tape
   { id: 'tape-black', slot: 'tape', name: 'Black', how: 'Your first tape', unlock: [{ type: 'default' }], color: null },
   { id: 'tape-white', slot: 'tape', name: 'White', how: 'Free', unlock: [{ type: 'free' }], color: '#efeee9' },
@@ -244,6 +264,7 @@ export const KIT_ITEMS = [
   { id: 'tape-cocarde', slot: 'tape', name: 'Bleu, blanc, rouge', how: 'Ride all four French routes', unlock: [{ type: 'achievement', ids: ['general-region-fr'] }], color: '#2a4fa0', b: '#d2323f', pattern: 'twotone' },   // [france]
   { id: 'tape-awana', slot: 'tape', name: 'Woven', how: 'Ride all four routes in Peru and Bolivia', unlock: [{ type: 'achievement', ids: ['general-region-an'] }], color: '#b3204e', b: '#e8a21f', pattern: 'twotone' },   // [peru-bolivia]
   { id: 'tape-rojigualda', slot: 'tape', name: 'Red and gold', how: 'Ride all four routes in Spain', unlock: [{ type: 'achievement', ids: ['general-region-es'] }], color: '#b8202c', b: '#f0b81e', pattern: 'twotone' },   // [spain]
+  { id: 'tape-kohaku', slot: 'tape', name: 'Kōhaku', how: 'Ride all four routes in Japan', unlock: [{ type: 'achievement', ids: ['general-region-jp'] }], color: '#f4f1ea', b: '#c0282e', pattern: 'twotone' },   // [japan]
   // ---------- [1.3.0] gloves
   { id: 'gloves-kit', slot: 'gloves', name: 'Black', how: 'Your first gloves', unlock: [{ type: 'default' }], color: null },
   { id: 'gloves-white', slot: 'gloves', name: 'White', how: 'Free', unlock: [{ type: 'free' }], color: '#efeee9' },
@@ -252,6 +273,7 @@ export const KIT_ITEMS = [
   { id: 'gloves-paves', slot: 'gloves', name: 'Cobble grey', how: 'Finish in the Roubaix velodrome', unlock: [{ type: 'achievement', ids: ['roubaix-stage'] }], color: '#8a8d92' },   // [france]
   { id: 'gloves-alpaca', slot: 'gloves', name: 'Alpaca', how: 'Reach the gate of Machu Picchu', unlock: [{ type: 'achievement', ids: ['machupicchu-stage'] }], color: '#a9825c' },   // [peru-bolivia]
   { id: 'gloves-cabres', slot: 'gloves', name: 'Les Cabres', how: 'Climb the Cueña les Cabres', unlock: [{ type: 'achievement', ids: ['angliru-cabres'] }], color: '#b5371f' },   // [spain]
+  { id: 'gloves-akebono', slot: 'gloves', name: 'First light', how: 'Climb the upper half of Mount Fuji', unlock: [{ type: 'achievement', ids: ['fuji-jukaidai'] }], color: '#f0a27c' },   // [japan]
   // ---------- [1.3.1] emotes (not worn: unlocked to play — js/app/emotes-ui.js, keys 1–7; js/world/rider.js EMOTES)
   { id: 'emote-arms-up', slot: 'emote', name: 'Arms up', how: 'Your first salute', unlock: [{ type: 'default' }], emote: 'armsUp', icon: '🙌' },
   { id: 'emote-wave', slot: 'emote', name: 'Wave', how: 'Free', unlock: [{ type: 'free' }], emote: 'wave', icon: '👋' },
@@ -264,6 +286,7 @@ export const KIT_ITEMS = [
   { id: 'emote-sante', slot: 'emote', name: 'Santé', how: 'Finish the Tour des Légendes', unlock: [{ type: 'tour', kind: 'finish', tour: 'tour-legendes' }], emote: 'sante', icon: '🥂' },   // [france] (a toast to the crowd)
   { id: 'emote-inti', slot: 'emote', name: 'Inti', how: 'Finish the Vuelta al Altiplano', unlock: [{ type: 'tour', kind: 'finish', tour: 'vuelta-altiplano' }], emote: 'inti', icon: '☀️' },   // [peru-bolivia] (a greeting to the sun)
   { id: 'emote-ole', slot: 'emote', name: '¡Olé!', how: 'Finish the Vuelta de los Cuatro Vientos', unlock: [{ type: 'tour', kind: 'finish', tour: 'vuelta-cuatro-vientos' }], emote: 'ole', icon: '💃' },   // [spain]
+  { id: 'emote-taiko', slot: 'emote', name: 'Taiko', how: 'Finish the Kaze Tour', unlock: [{ type: 'tour', kind: 'finish', tour: 'kaze-tour' }], emote: 'taiko', icon: '🥁' },   // [japan]
   // ---------- skin tones ([rider body, 13 Dec] owner: "skin tone"; all free to choose)
   { id: 'skin-1', slot: 'skin', name: 'Light', how: 'Free', unlock: [{ type: 'free' }], color: '#f1cfb3' },
   { id: 'skin-2', slot: 'skin', name: 'Fair', how: 'Free', unlock: [{ type: 'free' }], color: '#e5b893' },
