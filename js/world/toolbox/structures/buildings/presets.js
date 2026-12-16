@@ -704,7 +704,7 @@ export function pick(weights, r) {
 // gables; Mallorca: honey stone, green louvres, low hips; the Asturian villages: white or bare stone, glazed corridors
 Object.assign(STYLE_PRESETS, {
   madrileno: {
-    blockForms: true, minFloors: { n: 5, withinM: 130 },
+    bigShops: 'block', blockForms: true, minFloors: { n: 5, withinM: 130 },
     archetypes: { block: 1, village: .4, cottage: 0, farmhouse: 0, shed: 0, chalet: 0, mazot: 0 }, maxFloors: 8,
     schemes: [
       { wall: '#e6dac2', trim: '#4a4f4c', frame: '#f2eee2', accent: '#f1e9d8' }, { wall: '#dfc7a2', trim: '#3f4a44', frame: '#f2eee2', accent: '#efe4cb' },

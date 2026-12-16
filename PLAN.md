@@ -3563,6 +3563,26 @@ Alpine tour stays; the painted Côte des Brumes map stays large on top.
 - [ ] Owner's ride on each route; a real phone (Paris is the heaviest: many buildings).
 - Paris rides past the Louvre through the Place du Carrousel, not the tunnel under the Tuileries the real circuit takes.
 
+## v1.10.0 — Spain row (branch `spain-test`, 16 Dec)
+
+Owner: "Proceed in the same fashion with Spain. Ask me questions." Answers: Sa Calobra the climb only (its profile reviewed first); the
+Angliru true to life; Madrid a golden evening, four laps; crowds on all four, the Angliru's steep ramps packed both sides.
+
+- [x] Routes (`tools/spain_scenes.py`): Jaizkibel 26.5 km / 530 m (Hondarribia → Lezo → Pasaia's docks → San Sebastián; the router's
+      first line took the harbour ferry, so the second half is joined from road legs), Sa Calobra 10.1 km / 686 m (the port → Coll dels
+      Reis, the knot kept: the road crosses 8 m over itself), Angliru 13.1 km / 1,242 m (24 % at its worst; on to the car park past the
+      top), Madrid a 6.1 km lap / 57 m (Prado, Cibeles, Colón, Gran Vía, Callao, Atocha; street heights from IGN survey marks).
+- [x] Laps: catalog `lapLoop` + `raceLaps` 4: a race from Races or a tour is four laps; a free ride goes round until you stop.
+- [x] Blender kits `models/espana/{vasco,calobra,angliru,madrid}.json` (`tools/blender/espana/espana.py`): 50 models.
+- [x] Toolbox, each behind a scene field: building styles madrileno, vasco, mallorquin, asturiano; shop signs for Spain (`signLocale`
+      "esp"); `hairpinWalls.skip`; `vegetation.offPaving`; a bridge with a `style` of its own drawn by a placed model. Route builder:
+      a city lap (`lap_loop` with `profile_opts`), `keepLoops`, `jogDeg`, `ele_ramps`.
+- [x] Tour Vuelta de los Cuatro Vientos (4 stages, 30 riders); kit: five route jerseys (a new tile pattern, `azulejo`), the winner's
+      jersey and shorts, two frames, helmet, glasses, socks, tyres, tape, gloves, the ¡Olé! emote (the eleventh: key -); segments and
+      achievements for each route; "Cuatro Vientos" for all four; Spain's flag; a region row on Routes and Tours.
+- [x] Menus: the sticky preview panel no longer shows through the route rows; the kit page names the tenth and eleventh emotes' keys (0, -).
+- [ ] Ride it on the owner's devices; then merge.
+
 ## v1.9.0 — Peru and Bolivia row (branch `peru-bolivia-test`, 15 Dec)
 
 Owner: "Begin work on Peru and Bolivia … For the last route, make this an out and back course to double the length." Answers: the

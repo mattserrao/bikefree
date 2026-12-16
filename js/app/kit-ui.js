@@ -178,7 +178,7 @@ function renderGrid() {
 function pick(id) {
   const it = KIT_BY_ID[id]; if (!it) return;
   if (!unlocked.has(id)) { $('kitDetail').textContent = `${it.name}: ${it.how}.`; return; }
-  if (it.slot === 'emote') { view?.emote(it.emote); $('kitDetail').textContent = `${it.name} · on the ride screen: the 🙌 button or key ${EMOTE_ITEMS.indexOf(it) + 1}`; return; }   // ([1.3.1] played, not worn)
+  if (it.slot === 'emote') { view?.emote(it.emote); $('kitDetail').textContent = `${it.name} · on the ride screen: the 🙌 button or key ${'1234567890-='[EMOTE_ITEMS.indexOf(it)]}`; return; }   // ([1.3.1] played, not worn)
   choice = { ...choice, [it.slot]: id };
   storeChoice(choice);
   const kit = resolveKit(choice);

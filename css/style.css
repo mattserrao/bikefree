@@ -1160,6 +1160,7 @@ canvas.pm-trace { width: 100%; aspect-ratio: 1.22; display: block; border-radius
 @media (max-width: 640px) { header #achBtn { display: none; } }   /* ([1.0.1] one header: on a phone, Achievements via the home card, so the header fits) */
 /* [1.0.2] the route preview, empty until a route is picked */
 .preview.is-empty > :not(#pvEmpty) { display: none !important; }
+.route-rows { position: relative; z-index: 3; background: var(--bg); }   /* ([spain] the sticky preview slides under the rows: it used to show through between the cards) */
 .pv-empty { display: grid; justify-items: center; align-content: center; gap: 6px; min-height: 320px; color: var(--muted); text-align: center; }
 .pv-empty[hidden] { display: none; }
 .pv-empty svg { width: 40px; height: 40px; opacity: .55; }

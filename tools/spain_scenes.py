@@ -58,13 +58,14 @@ def jaizkibel():
              ['models/espana/vasco.json', 'models/italia/kit.json'])
     S['sea'] = True; S['oceanSide'] = 'right'
     S['roadAlign'] = {'turns': {'minRadiusM': 11, 'maxShiftM': 4, 'marginM': 25}}
-    S['osm'].update(corridorM=1100); S['places'].update(buildingsM=230, none=[[43.36183, -1.79146, 3]])   # (the old gate over the street)
+    S['osm'].update(corridorM=1100); S['places'].update(buildingsM=230, none=[[43.36183, -1.79146, 3], [43.3620, -1.79203, 12], [43.361819, -1.791339, 3]])   # (the old gate over the street)
     S['terrainBuild'].update(coastline='n', padM=8000, spotHeights=road_spots('jaizkibel', ((15700, 15940), (16000, 16160), (17690, 17960))), spotReachM=60, lakes=False, osmWater=False)
     S['sound'] = {'note': 'wind in the bracken, ewe bells, the sea a long way down; gulls and the race-day crowd in San Sebastián', 'base': {'woods': .25, 'open': .4}}
     S['timeOfDay'] = 'midday'; S['lighting'] = {'baked': 'midday', 'sun': {'elev': 42, 'az': 244}, 'windowM': 6000, 'tune': {'top': '#4f8fd0', 'horizon': '#d6e4ea', 'sun': '#fff3de'}}
     S['effects'] = {'canopyShade': {}, 'grade': {'saturation': 1.12, 'contrast': .07, 'warm': .16, 'lift': .015, 'sun': 1.1, 'sky': 1.0}}
     S['biome'] = 'coast'
-    S['palette'] = {**S['palette'], 'grass': '#6f9644', 'meadow': '#7fa24a', 'rock': '#b3a184', 'cliff': '#b59d78', 'cutRock': '#ab9770', 'scree': '#b8a98a', 'sand': '#d9c8a0', 'water': '#2a6d86', 'shallowWater': '#5fa3a4', 'forest': '#3f6436', 'canopy': '#35562f', 'shrub': '#5f7a3a', 'hay': '#a8ad62', 'farmland': '#86a052', 'village': '#a89c88', 'villageAmount': .65, 'farTint': '#93a9b8', 'farTintAmount': .32, 'turfNeutral': .35}
+    S['palette'] = {**S['palette'], 'grass': '#6f9644', 'meadow': '#7fa24a', 'rock': '#b3a184', 'cliff': '#b59d78', 'cutRock': '#ab9770', 'scree': '#b8a98a', 'sand': '#d9c8a0', 'water': '#1c5f86', 'shallowWater': '#4f9fa8', 'forest': '#3f6436', 'canopy': '#35562f', 'shrub': '#5f7a3a', 'hay': '#a8ad62', 'farmland': '#86a052', 'village': '#a89c88', 'villageAmount': .65, 'farTint': '#93a9b8', 'farTintAmount': .32, 'turfNeutral': .35}
+    S['treelineM'] = 235; S['palette']['alpineScree'] = 0                       # (open pasture along the ridge)
     V = S['vegetation']
     V.update(canopyM=14, edge={'mownM': 4.5, 'shrubM': 7.5}, cover=['shortgrass', 'haygrass', 'shortgrass', 'marguerite', 'pratino', 'haygrass'], coverBoost=1.9, coverScale=[.45, .9], sliceScatter=True, forestDensity=.7, vergeDensity=.85, offRoad=True, bareAboveM=195, bareKeep=.06,
              windows={'everyM': 560, 'lengthM': 260, 'reachM': 420, 'downhill': True, 'downhillM': 260, 'keep': .08, 'atLengthM': 280, 'at': [5400, 7400, 9000, 11200, 12900]})
@@ -76,8 +77,8 @@ def jaizkibel():
     Z['grasses'] = {k: [['haygrass', .4], ['shortgrass', .85], ['pratino', 1]] for k in ('east', 'alpine', 'subalpine', 'valley')}
     S['suite'] = {**S['suite'], 'trees': {**S['suite']['trees'], **ITA_TREES, 'platane0': 'platane', 'platane1': 'platane', 'tilleul0': 'tilleul', 'saule0': 'saule', 'saule1': 'saule'}, 'treesNote': 'oak, chestnut and ash in the valleys, pine plantations, gorse and bracken above', 'clouds': .5,
                   'vergeCards': {'density': .34, 'outM': 12, 'tint': ['#7f9f4a', '#8fae55', '#6f9442', '#9aa85a'], 'flowers': .08}}
-    S['vista'] = {'rock': {'ribs': .35, 'ledges': .8, 'scree': .1, 'cuts': .4}, 'meadow': {'mottle': 1.0}, 'forest': {'crowns': .9, 'boost': 1.5}, 'haze': {'strength': .5, 'rangeM': 8000, 'falloffM': 700, 'blue': .45}, 'ridgeInk': {'strength': .25, 'thresh': .22, 'startM': 500}, 'clouds': {'count': 34, 'minM': 4500, 'maxM': 16000, 'spanM': 1100}}
-    S['atmosphere'] = {'fogNearM': 2600, 'fogFarM': 32000, 'airDensity': .00026, 'airFalloff': .0014}
+    S['vista'] = {'rock': {'ribs': .35, 'ledges': .8, 'scree': .1, 'cuts': .4}, 'meadow': {'mottle': 1.0}, 'forest': {'crowns': .9, 'boost': 1.5}, 'haze': {'strength': .16, 'rangeM': 24000, 'falloffM': 900, 'blue': .6}, 'ridgeInk': {'strength': .25, 'thresh': .22, 'startM': 500}, 'clouds': {'count': 34, 'minM': 4500, 'maxM': 16000, 'spanM': 1100}}
+    S['atmosphere'] = {'fogNearM': 7000, 'fogFarM': 90000, 'airDensity': .00007, 'airFalloff': .0014}
     S['weather'] = {'presets': ['clear', 'clouds', 'rain'], 'labels': {'clear': 'Sun and sea wind', 'clouds': 'Atlantic cloud', 'rain': 'Sirimiri'}}
     S['water'] = {'lakeReachM': 3000}
     w = lambda a, b, **o: {'fromM': a, 'toM': b, 'surface': 'worn', 'tone': 1.24, 'warm': .12, **o}
@@ -87,7 +88,7 @@ def jaizkibel():
     S['mountainRoad'].update(guardwalls=[{'fromM': 2400, 'toM': KANT, 'style': 'wbeam', 'dropM': 4, 'openAtBuildingsM': 14}, {'fromM': KANT, 'toM': 17900, 'dropM': 3, 'openAtBuildingsM': 14, 'stones': ['#b5a682', '#a89974', '#c2b391']}], culverts={'fromM': 1500, 'toM': 18000, 'minDepthM': 3, 'maxCount': 24}, chevrons={'fromM': 2000, 'chevronDeg': 55})
     S['groundMesh'].update(easeM=[9, 34], fineRoad=True)
     S['poles'] = {'side': 'left', 'spacingM': 46, 'lateralM': 6.4, 'toM': LEZO}
-    S['buildingKit'] = kit([{'fromM': 0, 'toM': 18800, 'preset': 'vasco'}, {'fromM': 18800, 'preset': 'vasco', 'blockForms': True, 'attached': True, 'shops': .6, 'blockShops': True, 'balconyStyle': 'iron', 'walls': {'ashlar': .4, 'render': .5, 'brick': .1}, 'roofs': {'canal': .5, 'slate': .25, 'flat': .25}, 'eaveM': .6, 'archetypes': {'block': 1, 'village': .7, 'cottage': .1, 'farmhouse': 0, 'shed': .05, 'chalet': 0, 'mazot': 0}}], reachM=4000)
+    S['buildingKit'] = kit([{'fromM': 0, 'toM': 18800, 'preset': 'vasco'}, {'fromM': 18800, 'preset': 'vasco', 'bigShops': 'block', 'minFloors': {'n': 4, 'withinM': 110}, 'blockForms': True, 'attached': True, 'shops': .6, 'blockShops': True, 'balconyStyle': 'iron', 'walls': {'ashlar': .4, 'render': .5, 'brick': .1}, 'roofs': {'canal': .5, 'slate': .25, 'flat': .25}, 'eaveM': .6, 'archetypes': {'block': 1, 'village': .7, 'cottage': .1, 'farmhouse': 0, 'shed': .05, 'chalet': 0, 'mazot': 0}}], reachM=4000)
     S['andenes'] = {'fromM': 0, 'toM': END, 'widthM': 1.7, 'frontM': 28, 'reachM': 900, 'streetsM': 42, 'maxGrade': .3, 'zones': [[0, 1500], [LEZO, 19100], [19500, END]], 'forecourts': []}
     S['paving'] = [{'fromM': 0, 'toM': 260, 'reachM': 18, 'color': '#b5a98f', 'pattern': 'sett'}, {'fromM': GUADA - 40, 'toM': GUADA + 60, 'reachM': 20, 'color': '#b0a58d', 'pattern': 'plain'}, {'fromM': 21300, 'toM': 21800, 'reachM': 16, 'color': '#aaa494'}, {'fromM': ZURR, 'toM': END, 'reachM': 20, 'color': '#c2b8a0', 'pattern': 'slab'}, {'fromM': FIN - 40, 'toM': END, 'reachM': 46, 'color': '#c2b8a0', 'pattern': 'slab'}]
     row = lambda a, b, l, sd, sp, e=11, **o: {'fromM': a, 'toM': b, 'everyM': e, 'lateralM': l, 'sides': sd, 'species': sp, 'gap': .07, **o}
@@ -143,7 +144,7 @@ def sacalobra():
     S['groundMesh'].update(easeM=[9, 34], fineRoad=True); S['switchbacks'] = True; S['hairpinWalls'] = {'minDropM': 1, 'parapetM': .55, 'color': '#c2b494', 'skip': [[9528, 9574]]}
     S['verge']['markers']['climbs'] = [{'name': 'Coll dels Reis', 'fromM': 0, 'toM': END}]; S['verge']['debris'] = [{'fromM': 1500, 'toM': END - 200, 'density': .45}]
     STON = ['#c2b494', '#b3a584', '#cfc2a4']
-    S['mountainRoad'].update(guardwalls=[{'fromM': a, 'toM': b, 'dropM': 3, 'openAtBuildingsM': 12, 'stones': STON} for a, b in ((500, 9395), (9425, 9530), (9570, FIN - 60))], culverts={'fromM': 400, 'toM': END, 'minDepthM': 3.5, 'maxCount': 20}, chevrons={'fromM': 700, 'chevronDeg': 70})
+    S['mountainRoad'].update(guardwalls=[{'fromM': a, 'toM': b, 'dropM': 3, 'openAtBuildingsM': 12, 'stones': STON} for a, b in ((500, 9380), (9600, FIN - 60))], culverts={'fromM': 400, 'toM': END, 'minDepthM': 3.5, 'maxCount': 20}, chevrons={'fromM': 700, 'chevronDeg': 70})
     S['bridges'] = [{'fromM': 9532, 'toM': 9568, 'name': 'Nus de sa Corbata', 'style': 'nus'}]; S['bridgeColors'] = {'structure': '#bfb191', 'rail': '#cabd9f'}
     S['buildingKit'] = kit([{'preset': 'mallorquin'}])
     S['paving'] = [{'fromM': 0, 'toM': 160, 'reachM': 15, 'color': '#c2b79c', 'pattern': 'slab'}, {'fromM': FIN - 110, 'toM': END, 'reachM': 15, 'color': '#bdb196', 'pattern': 'plain'}]
@@ -224,7 +225,7 @@ def angliru():
     P += walls('angliru', ((500, 900), (1400, 1800), (2200, 2700), (3300, 3800), (4200, 4700)), R, 5.2)
     P += parked(R, CARS, [(m, R.choice(('left', 'right'))) for m in (300, 420, 560, 900, 2500, VIAP - 80, VIAP - 68, VIAP + 10, VIAP + 22, VIAP + 130, VIAP + 142, FIN - 130, FIN - 118)])
     S['life'].update(eagles=4, ravens=7, cows=[{'atM': 5800, 'radiusM': 200, 'count': 10, 'lateralM': 80}, {'atM': 12500, 'radiusM': 240, 'count': 14, 'lateralM': 80}], sheep=[{'atM': 8900, 'radiusM': 220, 'count': 18, 'lateralM': 90}])
-    S['finishView'] = {**FINISH_VIEW, 'coastM': 26, 'brakeMps2': 4, 'bearingDeg': 70, 'side': 'left', 'pushM': 14, 'liftM': 18, 'pitchDeg': -8, 'arcM': 10, 'arcUpM': 8}
+    S['finishView'] = {**FINISH_VIEW, 'coastM': 26, 'brakeMps2': 4, 'bearingDeg': 12, 'side': 'left', 'pushM': 10, 'liftM': 16, 'pitchDeg': -4, 'arcM': 10, 'arcUpM': 8}
     S['preview'] = {'positionM': 10420, 'camera': 'chase'}
     return S
 
@@ -238,7 +239,7 @@ def madrid():
              ['models/espana/madrid.json'])
     S['biome'] = 'forest'; S['packs'] = ['alps', 'france', 'italia']
     S['roadAlign'] = {'turns': {'minRadiusM': 11, 'maxShiftM': 4, 'marginM': 25}}
-    S['osm'].update(corridorM=480, tileDeg=.008); S['places'].update(buildingsM=190, trimM=7.4, powerM=0)
+    S['osm'].update(corridorM=480, tileDeg=.008); S['places'].update(buildingsM=190, trimM=7.4, powerM=0, none=[[40.4202, -3.70083, 7]], extra=[{'ring': [[40.420108, -3.700625], [40.420153, -3.701026], [40.420485, -3.700849], [40.420359, -3.700507], [40.420108, -3.700625]], 'levels': 8}])   # (one front on the Gran Vía)
     cat = next(r for r in json.load(open(os.path.join(I.ROOT, 'routes', 'catalog.json'))) if r['id'] == 'madrid')['routing']
     S['terrainBuild'].update(padM=5000, bareEarthM=cat['bareEarthM'], spotHeights=cat['spotHeights'] + [[40.41998, -3.68873, 651], [40.4237, -3.6895, 653], [40.4075, -3.6916, 626]], lakes=False)
     S['sound'] = {'note': 'the city closed to cars: swifts, fountains, the loudspeaker echoing up the Gran Vía, the crowd every lap', 'base': {'woods': .1, 'open': .18}}

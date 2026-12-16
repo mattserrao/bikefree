@@ -36,7 +36,7 @@
   "terrainGridFile": "routes/scenes/madrid-terrain.grid.bin.gz",
   "osm": {"corridorM": 480, "tileDeg": 0.008, "buildingRelations": true},
   "placesFile": "routes/scenes/madrid-places.bin.gz",
-  "places": {"buildingsM": 190, "liftsM": 0, "powerM": 0, "landcoverCellM": 20, "footprints": ["osm"], "landcover": "worldcover", "streets": true, "trimM": 7.4},
+  "places": {"buildingsM": 190, "liftsM": 0, "powerM": 0, "landcoverCellM": 20, "footprints": ["osm"], "landcover": "worldcover", "streets": true, "trimM": 7.4, "none": [[40.4202, -3.70083, 7]], "extra": [{"ring": [[40.420108, -3.700625], [40.420153, -3.701026], [40.420485, -3.700849], [40.420359, -3.700507], [40.420108, -3.700625]], "levels": 8}]},
   "buildings": {"reachM": 6000, "chunkM": 1500},
   "buildingKit": {"detailM": 120, "dressingM": 70, "chunkM": 400, "detailBudgetMs": 2, "lowKeepM": 120, "reachM": 2500, "detailReachM": 320, "styles": [{"fromM": 0, "toM": 1640, "preset": "madrileno"}, {"fromM": 1640, "toM": 3800, "preset": "madrileno", "minFloors": {"n": 7, "withinM": 90}, "maxFloors": 10, "shops": 0.98, "walls": {"ashlar": 0.62, "render": 0.3, "brick": 0.08}}, {"fromM": 3800, "preset": "madrileno"}]},
   "cables": {"lifts": false, "power": true, "reachM": 4000},
