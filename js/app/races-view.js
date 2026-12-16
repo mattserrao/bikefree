@@ -45,7 +45,7 @@ function renderRoutes({ keepFocus = false } = {}) {
   let html = '', last = null;
   for (const r of shown) {
     if (rf.sort === 'default' && r.group !== last) { html += `<li class="rb-group">${escapeHtml(r.group)}</li>`; last = r.group; }
-    html += rowHtml(r, { on: r.id === picked, attrs: 'role="option"' });
+    html += rowHtml(r, { on: r.id === picked, attrs: 'role="option"', laps: r.item.raceLaps || 1 });
   }
   $('rvRoutes').innerHTML = html || '<li class="rb-none">No route matches. <button type="button" class="link" data-rb-clear>Clear the filters</button></li>';
   drawRowTraces($('rvRoutes'));
@@ -101,7 +101,7 @@ export async function startRaceOn(itemId, { startM = 0, laps = 1, lengthM = null
   await startRide();
   return true;
 }
-$('rvField').addEventListener('click', (e) => { if (e.target.closest('#rvStart') && picked) { setStageContext(null); startRaceOn(picked); } });
+$('rvField').addEventListener('click', (e) => { if (e.target.closest('#rvStart') && picked) { setStageContext(null); startRaceOn(picked, { laps: raceRoutes().find((r) => r.id === picked)?.item.raceLaps || 1 }); } });
 
 onView((v) => { if (v === 'races') { renderRoutes(); showTab(tab); } else if (!currentRace()) setRaceStart(null); });   // (Routes and Workouts: your own start and length again)
 // (the trainer pairing changes the Start button)

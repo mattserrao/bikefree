@@ -2,7 +2,7 @@
 // every map, worked out from what the rider has already saved — so past rides count. Pure: the app (js/app/general-ui.js)
 // gathers the facts and stores the unlocks through the data layer.
 //
-//   routes/general-achievements.json: { regions: { US|EU|FR|IT|CO|AN: [place…] }, countries: { place: code }, achievements: [
+//   routes/general-achievements.json: { regions: { US|EU|FR|IT|CO|AN|ES: [place…] }, countries: { place: code }, achievements: [
 //     { id, name, description, group, criteria } ] }
 //   criteria:
 //     { type: 'lifetime', metric: 'km' | 'climbM' | 'rides', value }

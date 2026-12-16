@@ -699,6 +699,52 @@ export function pick(weights, r) {
   return entries[entries.length - 1][0];
 }
 
+// [spain, 16 Dec 2026] Madrid: cream, ochre and rose fronts over stone ground floors, tall windows behind iron balconies, flat and
+// low tiled roofs, six to eight storeys on the Gran Via; the Basque coast: white walls, red, green or blue timber, broad low
+// gables; Mallorca: honey stone, green louvres, low hips; the Asturian villages: white or bare stone, glazed corridors
+Object.assign(STYLE_PRESETS, {
+  madrileno: {
+    blockForms: true, minFloors: { n: 5, withinM: 130 },
+    archetypes: { block: 1, village: .4, cottage: 0, farmhouse: 0, shed: 0, chalet: 0, mazot: 0 }, maxFloors: 8,
+    schemes: [
+      { wall: '#e6dac2', trim: '#4a4f4c', frame: '#f2eee2', accent: '#f1e9d8' }, { wall: '#dfc7a2', trim: '#3f4a44', frame: '#f2eee2', accent: '#efe4cb' },
+      { wall: '#d9b59c', trim: '#4a4f4c', frame: '#f2eee2', accent: '#f0e3d2' }, { wall: '#eee7d8', trim: '#3f4a44', frame: '#f2eee2', accent: '#dccfb6' },
+      { wall: '#c9906f', trim: '#4a4540', frame: '#efe8d8', accent: '#ece0c8' }, { wall: '#e3d3ae', trim: '#5a4a3a', frame: '#f2eee2', accent: '#f1ead6' },
+    ],
+    walls: { render: .5, ashlar: .36, brick: .14 }, plinth: .9, upper: {}, gable: {}, barn: { render: 1 }, roofs: { flat: .5, canal: .4, seam: .1 }, forms: { flat: .5, hip: .35, mansard: .15 },
+    roofColors: { canal: ['#a9664a', '#9c5a42', '#b5745a'], seam: ['#8b959c', '#7f8a92'] }, pitch: 20, pitchJitter: 2, eaveM: .5, rakeM: .1, attached: true, geoTrim: true, cornices: .9,
+    windows: 'french', blockWindows: 'french', shutters: .12, surrounds: .8, lintels: .3, quoins: .15, flowerBoxes: .06, balconies: .7, blockBalconies: .22, balconyStyle: 'iron', galleries: 0, dormers: .15, chimneys: .5, solar: .02,
+    leanTo: 0, garage: 0, porch: 0, stair: 0, woodpile: 0, sundial: 0, shops: .85, blockShops: true, endShops: true, ivy: 0, signLocale: 'esp', tallTownHouses: true, outlineRoof: true, maxRiseM: 5,
+    floorHJitter: .05, storeyStep: .2, age: [.2, .8], upkeep: [.6, .98], stone: '#c9c2b4', awningColors: ['#8f2f2a', '#2c4a3a', '#2d3f6a', '#c9a24a', '#e6dcc4'],
+    dressing: { steps: .2, shrubs: 0, bins: .1, bench: 0, pots: .25, garden: 0, fence: 0, laundry: 0, dish: 0, hay: 0, bikes: .1, trough: 0 },
+  },
+  vasco: {
+    archetypes: { village: 1, cottage: .6, farmhouse: .6, block: .45, shed: .25, chalet: 0, mazot: 0 }, maxFloors: 5,
+    schemes: [
+      { wall: '#f1ece0', trim: '#7c2a26', frame: '#f4f1e8', accent: '#c8b48e' }, { wall: '#efe9da', trim: '#2f5a43', frame: '#f4f1e8', accent: '#c8b48e' }, { wall: '#f3efe4', trim: '#2f5f8a', frame: '#f4f1e8', accent: '#bfae8c' },
+      { wall: '#e9d9b8', trim: '#7c2a26', frame: '#f4f1e8', accent: '#efe6d2' }, { wall: '#c9b591', trim: '#5c422b', frame: '#efe9dc', accent: '#e6dabd' },
+    ],
+    walls: { render: .78, ashlar: .12, rubble: .1 }, plinth: 1.1, upper: {}, gable: {}, barn: { rubble: .5, render: .5 }, roofs: { canal: .55, tile: .45 }, forms: { gable: .78, halfHip: .08, hip: .14 },
+    roofColors: { canal: ['#a3604a', '#93573f', '#ad6e52'], tile: ['#9c5a44', '#8a5040', '#a8664e'] }, pitch: 21, pitchJitter: 3, eaveM: .95, rakeM: .7, tallTownHouses: true,
+    windows: 'french', blockWindows: 'french', shutters: .85, surrounds: .55, lintels: .4, quoins: .5, flowerBoxes: .5, balconies: .6, blockBalconies: .7, balconyStyle: 'wood', galleries: .15, dormers: .1, chimneys: .6, solar: .03,
+    leanTo: .15, garage: .12, porch: .12, stair: .05, woodpile: .3, sundial: 0, shops: .4, ivy: .12, signLocale: 'esp', floorHJitter: .07, storeyStep: .2, age: [.25, .95], upkeep: [.55, 1], stone: '#b3a88e', awningColors: ['#7c2a26', '#2f5a43', '#2f5f8a', '#e6dcc4'],
+    dressing: { steps: .6, shrubs: .6, bins: .25, bench: .25, pots: .8, garden: .5, fence: .25, laundry: .08, dish: .06, hay: .2, bikes: .2, trough: .1 },
+  },
+  mallorquin: {
+    archetypes: { cottage: 1, village: .8, farmhouse: .4, block: .2, shed: .4, chalet: 0, mazot: 0 }, maxFloors: 4,
+    schemes: [{ wall: '#cdb98f', trim: '#2f5a43', frame: '#efe6d2', accent: '#e2d3b0' }, { wall: '#d9c8a2', trim: '#2f5a43', frame: '#efe6d2', accent: '#bfa87c' }, { wall: '#bfa986', trim: '#3a6a52', frame: '#efe6d2', accent: '#e2d3b0' }, { wall: '#efe7d4', trim: '#2f5a43', frame: '#f2ede0', accent: '#cdb98f' }],
+    walls: { rubble: .5, ashlar: .2, render: .3 }, plinth: .3, upper: {}, gable: {}, barn: { rubble: 1 }, roofs: { canal: .9, flat: .1 }, forms: { hip: .4, gable: .5, flat: .1 }, roofColors: { canal: ['#b98a62', '#ad7c56', '#c29670'] }, pitch: 17, pitchJitter: 2, eaveM: .4, rakeM: .15, genoise: .4,
+    windows: 'farm', blockWindows: 'french', shutters: .95, surrounds: .4, lintels: .3, quoins: .4, flowerBoxes: .15, balconies: .12, blockBalconies: .5, galleries: 0, dormers: 0, chimneys: .5, solar: .05, leanTo: .2, garage: .05, porch: .3, stair: .15, woodpile: .2, sundial: .04, shops: .25, ivy: .2, signLocale: 'esp',
+    floorHJitter: .06, age: [.4, 1], upkeep: [.5, .95], stone: '#c2ad85', awningColors: ['#2f5a43', '#e9dfc6', '#2f6fa0'], dressing: { steps: .8, shrubs: .6, bins: .1, bench: .4, pots: .9, garden: .3, fence: .1, laundry: .08, dish: .05, hay: 0, bikes: .15, trough: .1 },
+  },
+  asturiano: {
+    archetypes: { cottage: 1, farmhouse: .7, village: .7, block: .12, shed: .7, chalet: 0, mazot: 0 }, maxFloors: 4,
+    schemes: [{ wall: '#eee7d6', trim: '#6f4a30', frame: '#efe9dc', accent: '#b3a78f' }, { wall: '#e6d3a6', trim: '#5c422b', frame: '#efe9dc', accent: '#b3a78f' }, { wall: '#a89f8c', trim: '#6f4a30', frame: '#efe9dc', accent: '#cfc6b2' }, { wall: '#e9d0b4', trim: '#2f5a43', frame: '#efe9dc', accent: '#b3a78f' }, { wall: '#cfdbd2', trim: '#6f4a30', frame: '#efe9dc', accent: '#b3a78f' }],
+    walls: { render: .6, rubble: .4 }, plinth: 1.0, upper: {}, gable: {}, barn: { rubble: .85, boards: .15 }, roofs: { canal: .6, tile: .4 }, forms: { gable: .65, hip: .35 }, roofColors: { canal: ['#a55f46', '#935540', '#b06e54'], tile: ['#9c5a44', '#8a5040'] }, pitch: 24, pitchJitter: 3, eaveM: .75, rakeM: .4,
+    windows: 'farm', blockWindows: 'french', shutters: .3, surrounds: .6, lintels: .5, quoins: .4, flowerBoxes: .4, balconies: .35, blockBalconies: .5, balconyStyle: 'wood', galleries: .35, dormers: 0, chimneys: .7, solar: .03, leanTo: .35, garage: .15, porch: .2, stair: .2, woodpile: .55, sundial: 0, shops: .18, ivy: .15, signLocale: 'esp',
+    floorHJitter: .07, age: [.35, 1], upkeep: [.4, .95], stone: '#a39b8b', awningColors: ['#2f5a43', '#2f5fa0', '#c9a24a'], dressing: { steps: .7, shrubs: .6, bins: .2, bench: .35, pots: .7, garden: .6, fence: .35, laundry: .15, dish: .15, hay: .4, bikes: .1, trough: .3 },
+  },
+});
 // [italy, 15 Dec 2026] the Italy slice's styles. Liguria's Riviera (pinks, ochres and creams, green louvred shutters, flat
 // terraces among low tile hips, iron balconies); the Crete round Siena (bare tufa-and-brick farmhouses, low canal roofs,
 // hardly a balcony); Siena inside the walls (tall brick palaces, shops, no gaps); the Lario (ochre and rose villas and

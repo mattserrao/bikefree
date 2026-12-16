@@ -3,7 +3,7 @@
 // draws that wall — from a low parapet down past the ground — wherever the road edge stands more than a metre
 // above the ground beside it and another leg of the road is near. Merged into one mesh per 2 km.
 //
-//   "hairpinWalls": { "minDropM": 1, "parapetM": 0.55, "color": "#9a958a" }
+//   "hairpinWalls": { "minDropM": 1, "parapetM": 0.55, "color": "#9a958a", "skip": [[fromM, toM]] }
 import * as THREE from '../../../../vendor/three.js';
 
 const ROAD_HALF = 3.5, EDGE = ROAD_HALF + .8, STEP = 2, CHUNK = 2000;
@@ -20,6 +20,7 @@ export class HairpinWalls {
       let run = null;
       const flush = () => { if (run && run.length > 1) (chunks.get(Math.floor(run[0].s / CHUNK)) || chunks.set(Math.floor(run[0].s / CHUNK), []).get(Math.floor(run[0].s / CHUNK))).push(run); run = null; };
       for (let s = 0; s < end; s += STEP) {
+        if (config.skip?.some(([a, b]) => s > a && s < b)) { flush(); continue; }   // ([spain] a bridge over the road's own loop: its model has the walls)
         const f = L.frameAt(s);
         const x = f.x - f.fz * side * EDGE, z = f.z + f.fx * side * EDGE;
         const g = L.heightAt(f.x - f.fz * side * (EDGE + .6), f.z + f.fx * side * (EDGE + .6));

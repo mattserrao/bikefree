@@ -412,6 +412,60 @@ export const MAPS = {
     },
   },
 
+  // [spain, 16 Dec] the Spain row: the climbs and their named ramps, a sprint where the road is flat, the places, the line (the kit
+  // hangs on -stage, -alto, -coll, -cima, -viapara, -cabres, -postales: js/kit/catalog.js)
+  jaizkibel: {
+    kind: 'scene', name: 'Jaizkibel', banner: ES,
+    climbs: [{ name: 'Alto de Jaizkibel', sub: 'From the bay', fromM: 2360, toM: 9770, slackM: 200 }, { name: 'Alto de Miracruz', sub: 'The last rise', fromM: 20300, toM: 21700, slackM: 150, minGainM: 20 }],
+    sprints: [{ name: 'Zurriola', sub: 'Along the beach', a: 22700, b: 24300, lengthM: 800, maxAvg: 2 }, { name: 'Pasaia', sub: 'Past the docks', a: 18400, b: 20400, lengthM: 700, maxAvg: 2 }],
+    achievements(ctx) {
+      const A = [], { sets } = ctx, c = seg(ctx, 'Alto de Jaizkibel');
+      sets.guadalupe = [ctx.atPoint('guadalupe', 'Guadalupe', 4110, 50)];
+      A.push({ id: 'guadalupe', name: 'Guadalupe', description: 'Ride up to the sanctuary of Guadalupe', icon: 'landmark', criteria: visit('guadalupe') });
+      if (c) { A.push({ id: 'alto', name: 'Alto de Jaizkibel', description: 'Climb Jaizkibel from the bay to the top', icon: 'kom', criteria: c }); A.push({ id: 'alto-25', name: 'Viento a favor', description: 'Climb Jaizkibel in under 25 minutes', icon: 'kom', criteria: { ...c, maxS: 1500 } }); }
+      return [...A, ...andeanStage(ctx, 'San Sebastián', 'Ride the Clásica del Cantábrico to the line in San Sebastián'), ...standardAchievements(ctx, { name: 'Jaizkibel', ride: 24, total: [100, 500], firstKom: 'Primer premio de montaña', allKoms: 'Rey de la costa', allSprints: 'Esprínter' })];
+    },
+  },
+  sacalobra: {
+    kind: 'scene', name: 'Sa Calobra', banner: ES,
+    climbs: [{ name: 'Sa Calobra', sub: 'Port → Coll dels Reis', fromM: 60, toM: 10030, slackM: 150 }, { name: 'Nus de sa Corbata', sub: 'The last hairpins and the knot', fromM: 7900, toM: 10030, slackM: 120 }],
+    sprints: [],
+    achievements(ctx) {
+      const A = [], { sets } = ctx, c = seg(ctx, 'Sa Calobra');
+      sets.nus = [ctx.atPoint('nus', 'Nus de sa Corbata', 9480, 60)];
+      A.push({ id: 'nus', name: 'Sa Corbata', description: 'Ride round the knot and over your own road', icon: 'landmark', criteria: visit('nus') });
+      if (c) { A.push({ id: 'coll', name: 'Coll dels Reis', description: 'Climb Sa Calobra from the port to the pass', icon: 'kom', criteria: c }); A.push({ id: 'coll-40', name: 'Tramuntana', description: 'Climb Sa Calobra in under 40 minutes', icon: 'kom', criteria: { ...c, maxS: 2400 } }); }
+      return [...A, ...andeanStage(ctx, 'Coll dels Reis', 'Ride the Pujada de sa Corbata to the line at the pass'), ...standardAchievements(ctx, { name: 'Sa Calobra', ride: 10, total: [50, 250], firstKom: 'Primer premio de montaña', allKoms: 'Rey de los Reyes' })];
+    },
+  },
+  angliru: {
+    kind: 'scene', name: 'Angliru', banner: ES,
+    climbs: [{ name: 'Alto de L’Angliru', sub: 'La Vega → the top', fromM: 400, toM: 12290, slackM: 250 }, { name: 'El Infierno', sub: 'Viapará → the top', fromM: 6000, toM: 12290, slackM: 200 }, { name: 'Cueña les Cabres', sub: '23.5 %', fromM: 10180, toM: 10620, slackM: 60, minGainM: 60 }],
+    sprints: [],
+    achievements(ctx) {
+      const A = [], { sets } = ctx, c = seg(ctx, 'Alto de L’Angliru'), g = seg(ctx, 'Cueña les Cabres');
+      sets.viapara = [ctx.atPoint('viapara', 'Viapará', 5520, 60)];
+      A.push({ id: 'viapara', name: 'Antes del infierno', description: 'Ride from La Vega to the meadows of Viapará', icon: 'distance', criteria: visit('viapara') });
+      sets.ramps = [['les-cabanes', 'Les Cabanes', 6980], ['llagos', 'Llagos', 8360], ['los-picones', 'Los Picones', 9600], ['cobayos', 'Cobayos', 10150], ['cabres', 'Cueña les Cabres', 10550], ['el-aviru', 'El Aviru', 11050], ['les-piedrusines', 'Les Piedrusines', 11950]].map(([i, n, m]) => ctx.atPoint(i, n, m, 40));
+      A.push({ id: 'ramps', name: 'Los siete nombres', description: 'Ride every named ramp of the Angliru', icon: 'landmark', criteria: visit('ramps') });
+      if (g) A.push({ id: 'cabres', name: 'Cueña les Cabres', description: 'Climb the steepest ramp, 23.5 % at its worst', icon: 'kom', criteria: g });
+      if (c) { A.push({ id: 'cima', name: 'El Olimpo', description: 'Climb the Angliru from La Vega to the top', icon: 'kom', criteria: c }); A.push({ id: 'cima-75', name: 'Entre los dioses', description: 'Climb the Angliru in under 75 minutes', icon: 'kom', criteria: { ...c, maxS: 4500 } }); }
+      return [...A, ...andeanStage(ctx, 'L’Angliru', 'Ride the Subida al Infierno to the line'), ...standardAchievements(ctx, { name: 'Angliru', ride: 13, total: [50, 250], firstKom: 'Primer premio de montaña', allKoms: 'Rey del infierno' })];
+    },
+  },
+  madrid: {
+    kind: 'scene', name: 'Madrid', banner: ES,
+    climbs: [{ name: 'Gran Vía', sub: 'From the Metrópolis to the Telefónica tower', fromM: 1750, toM: 2440, slackM: 80, minGainM: 12 }],
+    sprints: [{ name: 'Paseo del Prado', sub: 'Atocha → the line', a: 5150, b: 6080, lengthM: 700, maxAvg: 3 }],
+    achievements(ctx) {
+      const A = [], { sets } = ctx;
+      sets.postales = [ctx.atPoint('cibeles', 'Cibeles', 140, 80), ctx.atPoint('colon', 'Plaza de Colón', 890, 70), ctx.atPoint('callao', 'Callao', 2710, 60), ctx.atPoint('metropolis', 'Metrópolis', 3400, 70), ctx.atPoint('atocha', 'Atocha', 4990, 70), ctx.atPoint('prado', 'Museo del Prado', 5600, 80)];
+      A.push({ id: 'postales', name: 'Postales de Madrid', description: 'Ride past Cibeles, Colón, Callao, the Metrópolis, Atocha and the Prado', icon: 'landmark', criteria: visit('postales') });
+      A.push({ id: 'stage', name: '¡Meta!', description: 'Ride the Critérium de los Vientos: four laps of the circuit (24 km in one ride)', icon: 'distance', criteria: { type: 'distance', km: 24, scope: 'ride' } });
+      return [...A, ...standardAchievements(ctx, { name: 'Madrid', ride: 36, total: [100, 500], firstKom: 'Primer premio de montaña', allSprints: 'Esprínter' })];
+    },
+  },
+
   // [france, 15 Dec] the France row's three new routes (Alpe d'Huez above): the cobbled sectors timed as sprints, the two climbs,
   // the line (the kit hangs on -stage, -secteurs, -ventoux, -reynard, -montmartre: js/kit/catalog.js)
   roubaix: {

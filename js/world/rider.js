@@ -51,6 +51,9 @@ export const EMOTES = {
   sante: { dur: 3.4, sitUp: 0.85, arms: { R: (t) => { const up = t < 1.0 ? 1 : t < 1.5 ? 1 - (t - 1.0) / 0.5 : t < 2.0 ? 0 : Math.min(1, (t - 2.0) / 0.4), e = up * up * (3 - 2 * up); return [-0.14 + 0.36 * e, 0.06 + 0.36 * e, 0.24]; } } },
   // ([peru-bolivia, 15 Dec] a greeting to the sun: the palms together at the chest, then both arms opened slowly up and wide)
   inti: { dur: 3.8, sitUp: 1, arms: { R: (t) => { const k = Math.min(1, Math.max(0, (t - 0.9) / 1.1)), e = k * k * (3 - 2 * k); return [-0.15 + 0.53 * e, -0.06 + 0.54 * e, 0.23 - 0.1 * e]; }, L: (t) => { const k = Math.min(1, Math.max(0, (t - 0.9) / 1.1)), e = k * k * (3 - 2 * k); return [-0.15 + 0.53 * e, -0.06 + 0.54 * e, 0.23 - 0.1 * e]; } } },
+  // ([spain, 16 Dec] ¡olé!: one hand swept out and up into an arc over the head, the fingers turning; the other at the waist)
+  ole: { dur: 3.2, sitUp: 1, arms: { R: (t) => { const k = Math.min(1, Math.max(0, (t - 0.2) / 0.9)), e = k * k * (3 - 2 * k), w = Math.sin(Math.PI * e); return [-0.05 + 0.4 * w, -0.1 + 0.64 * e, 0.2 - 0.12 * e + 0.03 * Math.sin(t * 7) * e]; },
+    L: (t) => { const k = Math.min(1, Math.max(0, (t - 0.2) / 0.7)); return [-0.02 - 0.12 * k, -0.2 - 0.2 * k, 0.24 - 0.08 * k]; } } },
 };
 export const EMOTE_RULES = { grade: 6, ftp: 1.2, waitS: 5, inS: 0.35, outS: 0.45 };
 const _ev = new THREE.Vector3(), _ep = new THREE.Vector3();
@@ -161,7 +164,7 @@ function logoTexture(name) {
     }, undefined, () => { delete LOGOS[name]; reject(new Error(`logo ${name} failed to load`)); });
   });
 }
-const PATTERNS = { plain: 0, bands3: 1, hoops: 2, polka: 3, sash: 4, panel: 5, rainbow: 6, fade: 7, aguayo: 8 };
+const PATTERNS = { plain: 0, bands3: 1, hoops: 2, polka: 3, sash: 4, panel: 5, rainbow: 6, fade: 7, aguayo: 8, azulejo: 9 };
 const FRAME_DESIGNS = { plain: 0, fade: 1, splatter: 2, pearl: 3, twotone: 4 };   // [1.3.0]
 const TAPE_PATTERNS = { plain: 0, twotone: 1, camo: 2 };
 
@@ -272,6 +275,10 @@ function riderMaterial(map, kit = null, share = null) {
           }
           if (id < 7.5) return mix(uJP, uJA, smoothstep(.2, .8, t));                          // fade
           // [peru-bolivia] an aguayo: woven bands of unequal width, thin lines between, a row of diamonds in the wide one
+          if (id > 8.5) {   // [spain] azulejo: painted tiles on the diagonal — a lattice, a star in each, a dot at the crossings
+            vec2 g = vec2(vRest.x + vRest.z, vRest.y) / .105, c = abs(fract(g) - .5); float d = c.x + c.y, m = max(c.x, c.y);
+            return abs(d - .5) < .045 ? uJP : d > .88 ? uJQ : m < .085 ? uJQ : (d < .3 && min(c.x, c.y) < .04 + .25 * (.3 - d)) ? uJP : uJA;
+          }
           float b = fract(vRest.y / .172);
           if (b < .3) { float d = abs(fract((vRest.x + vRest.z) / .052) - .5) * .052 + abs(b - .15) * .172; return d < .02 ? (d < .009 ? uJP : uJA) : uJQ; }
           return b < .36 ? uJA : b < .42 ? uJP : b < .48 ? uJA : b < .72 ? uJP : b < .78 ? uJA : b < .84 ? uJQ : uJA;

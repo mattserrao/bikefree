@@ -39,6 +39,12 @@
    "machupicchu",
    "deathroad",
    "uyuni"
+  ],
+  "ES": [
+   "jaizkibel",
+   "sacalobra",
+   "angliru",
+   "madrid"
   ]
  },
  "countries": {
@@ -64,7 +70,11 @@
   "vallesagrado": "PE",
   "machupicchu": "PE",
   "deathroad": "BO",
-  "uyuni": "BO"
+  "uyuni": "BO",
+  "jaizkibel": "ES",
+  "sacalobra": "ES",
+  "angliru": "ES",
+  "madrid": "ES"
  },
  "achievements": [
   {
@@ -297,6 +307,17 @@
    "criteria": {
     "type": "region",
     "region": "AN"
+   }
+  },
+  {
+   "id": "general-region-es",
+   "xp": 250,
+   "name": "Cuatro Vientos",
+   "description": "Ride all four routes in Spain",
+   "group": "Places",
+   "criteria": {
+    "type": "region",
+    "region": "ES"
    }
   },
   {

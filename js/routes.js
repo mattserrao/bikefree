@@ -66,6 +66,7 @@ export function buildCatalogRoute(text, item = {}) {
   // ride wrapping at its start/finish (route.closed); not mirrored into there and back, which alternated direction
   if (item.lapLoop && route.closed) {
     route.lapLoop = true;
+    if (item.raceLaps > 1) route.raceLaps = item.raceLaps;   // [spain] Madrid: a race is four laps
     // [osnabrueck] a lollipop lap (catalog "retrace": {turnM, loopM}): a loop, a stick out to a second loop, and the
     // stick ridden back — the lap's last stretch retraces the stick. Its scenery is built up to turnM (route.turnIdx,
     // as a there-and-back route's outbound leg is) and the way back maps onto the stick: out = mirrorM − s, mirrorM =

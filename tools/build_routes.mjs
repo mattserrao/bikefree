@@ -51,7 +51,7 @@ for (const item of catalog) {
   if (item.outAndBack) row.outAndBack = true;
   if (item.oneWay) row.oneWay = true;
   // [hetchhetchy] a loop ridden in laps, always the same way round (not mirrored into there and back)
-  if (item.lapLoop) { if (!route.closed) throw new Error(`${item.id}: a lapLoop route must be a closed loop`); row.lapLoop = true; }
+  if (item.lapLoop) { if (!route.closed) throw new Error(`${item.id}: a lapLoop route must be a closed loop`); row.lapLoop = true; if (item.raceLaps > 1) row.raceLaps = item.raceLaps; }   // ([spain] raceLaps: a race on it is so many laps)
   // [osnabrueck] a lollipop lap's retrace (js/routes.js: scenery to turnM, the way back mapped onto the stick) — the app
   // and the QC read this index, not the catalog: without it the lap was ridden as a plain loop
   if (item.retrace) { if (!item.lapLoop) throw new Error(`${item.id}: retrace is for a lapLoop route`); row.retrace = { turnM: item.retrace.turnM, loopM: item.retrace.loopM }; }

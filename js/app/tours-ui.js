@@ -399,7 +399,7 @@ export function startTour(id) {
 // ([1.1.0] the stages as route rows, picked from the shared route browser: js/app/route-browser.js)
 let draft = { name: 'My tour', stages: [] }, adding = false;
 /** [1.6.1] A new stage: the whole route (the velodrome: 10 laps). */
-const newStage = (id) => (raceRoutes().find((r) => r.id === id)?.item?.velodrome ? { item: id, laps: 10, part: { kind: 'whole' } } : { item: id, part: { kind: 'whole' } });
+const newStage = (id) => (raceRoutes().find((r) => r.id === id)?.item?.velodrome ? { item: id, laps: 10, part: { kind: 'whole' } } : { item: id, ...(raceRoutes().find((r) => r.id === id)?.item?.raceLaps > 1 ? { laps: raceRoutes().find((r) => r.id === id).item.raceLaps } : {}), part: { kind: 'whole' } });   // ([spain] Madrid: its race's laps)
 const bf = newFilters();
 function renderBuild({ keepFocus = false } = {}) {
   const box = $('rvBuild');

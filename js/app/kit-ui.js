@@ -108,6 +108,7 @@ export function swatchCss(it) {
     case 'panel': return `linear-gradient(90deg, ${a} 0 40%, ${p} 40% 60%, ${a} 60%)`;
     case 'rainbow': return `linear-gradient(${a} 0 30%, #0033a0 30% 38%, #b5050a 38% 46%, #111 46% 54%, #f2b300 54% 62%, #00702a 62% 70%, ${a} 70%)`;
     case 'fade': return `linear-gradient(${a}, ${p})`;
+    case 'azulejo': return `radial-gradient(circle at 50% 50%, ${q} 0 1.6px, ${p} 1.7px 3.4px, transparent 3.5px) 0 0 / 14px 14px, linear-gradient(45deg, transparent 46%, ${p} 46% 54%, transparent 54%) 0 0 / 14px 14px, linear-gradient(-45deg, transparent 46%, ${p} 46% 54%, transparent 54%) 0 0 / 14px 14px, ${a}`;   // [spain]
     case 'aguayo': return `repeating-linear-gradient(${q} 0 8px, ${a} 8px 10px, ${p} 10px 12px, ${a} 12px 14px, ${p} 14px 21px, ${a} 21px 23px, ${q} 23px 25px, ${a} 25px 29px)`;   // [peru-bolivia]
     default: return a;
   }
