@@ -363,7 +363,7 @@ export const MAPS = {
   vallesagrado: {
     kind: 'scene', name: 'Valle Sagrado', banner: ES,
     climbs: [{ name: 'Subida a Ollantaytambo', sub: 'From the river to the old town', fromM: 17400, toM: 18900, slackM: 150, minGainM: 20 }],
-    sprints: [{ name: 'Ribera del Urubamba', sub: 'Embalaje', a: 13400, b: 16400, lengthM: 800, maxAvg: 3 }, { name: 'Yanahuara', sub: 'Embalaje', a: 9300, b: 10400, lengthM: 600, maxAvg: 4 }],
+    sprints: [{ name: 'Ribera del Urubamba', sub: 'Embalaje', a: 13400, b: 16400, lengthM: 800, maxAvg: 3 }, { name: 'Yanahuara', sub: 'Embalaje', a: 7900, b: 8800, lengthM: 600, maxAvg: 3 }],
     achievements(ctx) {
       const A = [], { sets } = ctx;
       sets.pueblos = (ctx.scene.boards || []).filter((b) => b.kind === 'town').map((b) => ctx.atPoint(ctx.slug(b.title), b.title, b.atM + 40, 50));

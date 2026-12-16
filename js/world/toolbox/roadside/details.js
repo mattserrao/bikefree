@@ -328,7 +328,7 @@ export class RoadsideDetails {
         return geometry;
       };
       this._mesh(makeRibbon(creek.width + 5, true), this._material('#9b987e', { side: THREE.DoubleSide }), 'Creek gravel banks', false);
-      const material = this._material('#67948c', { roughness: .32, metalness: .08, side: THREE.DoubleSide });
+      const material = this._material(creek.color || '#67948c', { roughness: .32, metalness: .08, side: THREE.DoubleSide });
       material.onBeforeCompile = (shader) => {
         shader.uniforms.uTime = this.uniforms.uTime;
         shader.vertexShader = shader.vertexShader.replace(anchor('#include <common>'), '#include <common>\nvarying vec2 vBfCreek; attribute float aFoam; varying float vBfFoam;')

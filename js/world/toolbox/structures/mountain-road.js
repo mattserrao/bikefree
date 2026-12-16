@@ -503,6 +503,7 @@ export class MountainRoad {
       for (let c = 0; c <= N; c++) {
         const u = c / N, p = this.F(f.atM + (u - .5) * W), at = (o) => [p.x - p.fz * side * o, p.z + p.fx * side * o], h = (o) => { const [x, z] = at(o); return L.heightAt(x, z); };
         let lip = 5, top = p.y + 2; for (let o = 5; o <= 22; o += .8) { const y = h(o); if (y > top) { top = y; lip = o; } if (y - p.y > H) break; }
+        if (top - p.y < 4) { lip = 5; top = p.y + 4; }   // (a low bank: a spout, not a fountain)
         const ragged = Math.sin(u * 9 + seed * 40) * .5 + Math.sin(u * 23 + seed * 70) * .25;
         for (let k = 0; k <= T; k++) {
           const t = k / T, o = lip + (land + ragged * .4 - lip) * Math.pow(t, .8), [x, z] = at(o), y = Math.max(top + .25 - (top - p.y) * t * t, o > 4.4 ? h(o) + .22 : -Infinity);

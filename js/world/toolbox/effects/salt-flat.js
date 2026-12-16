@@ -12,6 +12,8 @@
 // The reflection is drawn just before the frame (installEffects.beforeDraw, from world._draw), once, at half the canvas or
 // less: the flat has next to nothing on it, so a second pass is cheap there. Not for a busy map.
 import * as THREE from '../../../../vendor/three.js';
+import { HASH_GLSL } from '../materials/glsl-noise.js';
+import { anchor } from '../core/shader-patch.js';
 
 const SIZE = { low: 384, balanced: 768, high: 1280, ultra: 1600 };
 const MAX_TRACK = 24;
@@ -19,19 +21,17 @@ const MAX_TRACK = 24;
 const PATTERN = /* glsl */`
   uniform sampler2D uSaltMirror; uniform mat4 uSaltMat; uniform float uSaltWet; uniform vec2 uSaltTrack[${MAX_TRACK}]; uniform int uSaltTrackN; uniform vec3 uSaltSun;
   varying vec3 vSaltP;
-  vec2 saltHash(vec2 p) { vec3 q = fract(vec3(p.xyx) * vec3(.1031, .1030, .0973)); q += dot(q, q.yzx + 33.33); return fract((q.xx + q.yz) * q.zy); }
   // the crust's plates: distance to the nearest plate edge (m-ish) and the direction across it, jittered hexagon centres
   vec4 saltCells(vec2 p) {
     vec2 g = vec2(p.x + floor(p.y / .866) * .5, p.y / .866); vec2 b = floor(g); float d1 = 9., d2 = 9.; vec2 c1 = vec2(0.), c2 = vec2(0.);
     for (int j = -1; j <= 1; j++) for (int i = -2; i <= 2; i++) {
       vec2 k = vec2(floor(p.x - (b.y + float(j)) * .5 + .5) + float(i), b.y + float(j));
-      vec2 c = vec2(k.x + k.y * .5, k.y * .866) + (saltHash(k) - .5) * .34; float d = distance(p, c);
+      vec2 c = vec2(k.x + k.y * .5, k.y * .866) + (hw22(k) - .5) * .34; float d = distance(p, c);
       if (d < d1) { d2 = d1; c2 = c1; d1 = d; c1 = c; } else if (d < d2) { d2 = d; c2 = c; }
     }
     vec2 n = normalize(c2 - c1 + 1e-5);
-    return vec4(abs(dot(p - (c1 + c2) * .5, n)), n, saltHash(c1 * 7.13).x);
+    return vec4(abs(dot(p - (c1 + c2) * .5, n)), n, hw22(c1 * 7.13).x);
   }
-  float saltNoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(saltHash(i).x, saltHash(i + vec2(1, 0)).x, f.x), mix(saltHash(i + vec2(0, 1)).x, saltHash(i + vec2(1, 1)).x, f.x), f.y); }
   float saltTrackD(vec2 p) {   // metres from the route's line
     float d = 1e4;
     for (int i = 0; i < ${MAX_TRACK - 1}; i++) { if (i >= uSaltTrackN - 1) break; vec2 a = uSaltTrack[i], e = uSaltTrack[i + 1] - a, w = p - a; d = min(d, distance(w, e * clamp(dot(w, e) / dot(e, e), 0., 1.))); }
@@ -75,15 +75,15 @@ export const saltFlat = {
     mat.name = 'salt'; mat.customProgramCacheKey = () => 'bf-salt-flat-1';
     mat.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, u);
-      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vSaltP;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvSaltP = (modelMatrix * vec4(position, 1.)).xyz;');
-      s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${PATTERN}`)
-        .replace('#include <map_fragment>', `#include <map_fragment>
+      s.vertexShader = s.vertexShader.replace(anchor('#include <common>'), '#include <common>\nvarying vec3 vSaltP;').replace(anchor('#include <begin_vertex>'), '#include <begin_vertex>\nvSaltP = (modelMatrix * vec4(position, 1.)).xyz;');
+      s.fragmentShader = s.fragmentShader.replace(anchor('#include <common>'), `#include <common>\n${HASH_GLSL}\n${PATTERN}`)
+        .replace(anchor('#include <map_fragment>'), `#include <map_fragment>
           {
             float dist = distance(vSaltP, cameraPosition), near1 = 1. - smoothstep(22., 90., dist), far1 = 1. - smoothstep(120., 900., dist);
-            vec2 P = vSaltP.xz; vec2 warp = vec2(saltNoise(P * .9), saltNoise(P * .9 + 17.)) - .5;
+            vec2 P = vSaltP.xz; vec2 warp = vec2(vn2(P * .9), vn2(P * .9 + 17.)) - .5;
             vec4 c = saltCells(P / 1.35 + warp * .16); float px = max(fwidth(vSaltP.x), fwidth(vSaltP.z));
             saltEdge = (1. - smoothstep(.015, .075 + px * .6, c.x)) * near1; saltN2 = c.yz * sign(dot(P / 1.35 - c.yz * c.x, c.yz) + .001) * saltEdge;
-            float big = saltNoise(P * .021) * .6 + saltNoise(P * .087) * .4, grain = saltNoise(P * 23.) * near1;
+            float big = vn2(P * .021) * .6 + vn2(P * .087) * .4, grain = vn2(P * 23.) * near1;
             float td = uSaltTrackN > 1 ? saltTrackD(P) : 1e4;
             saltTrackK = (exp(-pow((abs(td) - .85) / .34, 2.)) * .8 + (1. - smoothstep(2.2, 4.2, td)) * .35) * (1. - smoothstep(500., 1800., dist));
             saltK = near1;
@@ -94,14 +94,14 @@ export const saltFlat = {
             col *= 1. - uSaltWet * .3;
             diffuseColor.rgb = col;
           }`)
-        .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+        .replace(anchor('#include <normal_fragment_maps>'), `#include <normal_fragment_maps>
           { vec3 wn = normalize(vec3(saltN2.x * -.55 * (1. - uSaltWet), 1., saltN2.y * -.55 * (1. - uSaltWet))); normal = normalize((viewMatrix * vec4(wn, 0.)).xyz); }`)
-        .replace('#include <opaque_fragment>', `
+        .replace(anchor('#include <opaque_fragment>'), `
           if (uSaltWet > .001) {
             vec3 V = normalize(cameraPosition - vSaltP); float dist = distance(vSaltP, cameraPosition);
             // the film comes up in pools first, then covers everything; the faintest breath of wind on it
-            float pool = saltNoise(vSaltP.xz * .035) * .65 + saltNoise(vSaltP.xz * .16) * .35, film = smoothstep(1. - uSaltWet * 1.25, 1.12 - uSaltWet * 1.25, pool + uSaltWet * .12);
-            vec4 q = uSaltMat * vec4(vSaltP, 1.); vec2 rip = (vec2(saltNoise(vSaltP.xz * 1.9), saltNoise(vSaltP.xz * 1.9 + 31.)) - .5) * .0035 * (1. - smoothstep(10., 160., dist));
+            float pool = vn2(vSaltP.xz * .035) * .65 + vn2(vSaltP.xz * .16) * .35, film = smoothstep(1. - uSaltWet * 1.25, 1.12 - uSaltWet * 1.25, pool + uSaltWet * .12);
+            vec4 q = uSaltMat * vec4(vSaltP, 1.); vec2 rip = (vec2(vn2(vSaltP.xz * 1.9), vn2(vSaltP.xz * 1.9 + 31.)) - .5) * .0035 * (1. - smoothstep(10., 160., dist));
             vec3 mir = texture2D(uSaltMirror, clamp(q.xy / q.w + rip, .001, .999)).rgb;
             float F = mix(.42, 1., pow(1. - max(V.y, 0.), 2.4));
             outgoingLight = mix(outgoingLight, mix(outgoingLight * .55 + mir * .1, mir * .97, F), film * (1. - saltEdge * .18));
