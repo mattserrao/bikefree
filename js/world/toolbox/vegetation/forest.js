@@ -92,7 +92,7 @@ export class ForestPlanner {
       if (v.alpine > .45 && Z.alpine) return pickFrom(Z.alpine, r);
       if (v.lc === 10 && Z.town) return pickFrom(Z.town, r);   // ([ascenso polish] the flowering trees live in town, not in the wild)
       // mapped woods (land cover) say broadleaf or conifer
-      if (v.leaf === 1 && Z.broadleaf) return pickFrom(Z.broadleaf, r);
+      if (v.leaf === 1 && Z.broadleaf && !(y > (Z.broadleafMaxM ?? Infinity))) return pickFrom(Z.broadleaf, r);
       if (v.leaf === 2 && Z.conifer && y > 900) return pickFrom(Z.conifer, r);
       const b = Z.bands.find((band) => y < band.maxM) || Z.bands.at(-1);
       if (b.wet && v.valley > .45 && v.moist > .6) return pickFrom(b.wet, r);

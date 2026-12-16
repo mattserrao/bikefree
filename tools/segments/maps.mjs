@@ -13,6 +13,7 @@
 const US = { kom: 'KOM', summit: 'SUMMIT', sprint: 'SPRINT', finish: 'FINISH' };
 const FR = { kom: 'KOM', summit: 'SOMMET', sprint: 'SPRINT', finish: 'ARRIVÉE' };
 const DE = { kom: 'KOM', summit: 'GIPFEL', sprint: 'SPRINT', finish: 'ZIEL' };
+const JA = { kom: '山岳賞', summit: '頂上', sprint: 'スプリント', finish: 'フィニッシュ' };
 const ES = { kom: 'GPM', summit: 'CUMBRE', sprint: 'EMBALAJE', finish: 'META' };
 const IT = { kom: 'GPM', summit: 'CIMA', sprint: 'VOLATA', finish: 'ARRIVO' };   // [italy] (GPM: gran premio della montagna)   // [km18, 12 Dec] (GPM: gran premio de montaña)
 
@@ -43,6 +44,8 @@ function italianStage(ctx, where, description, word = 'Arrivo') {
 
 /** [peru-bolivia] The same for the Peru and Bolivia row's. */
 function andeanStage(ctx, where, description) { return italianStage(ctx, where, description, 'Meta').map((a) => ({ ...a, name: '¡Meta!' })); }
+/** [japan] The same for the Japan row's. */
+function japanStage(ctx, where, description) { return italianStage(ctx, where, description, 'Finish').map((a) => ({ ...a, name: 'Finish!' })); }
 /** [france] The same for the France row's stages. */
 function frenchStage(ctx, where, description) { return italianStage(ctx, where, description).map((a) => ({ ...a, name: 'Arrivée !' })); }
 
@@ -412,6 +415,58 @@ export const MAPS = {
     },
   },
 
+  // [japan, 16 Dec] the Japan row (the kit hangs on -stage, -kurushima, -chikurin, -gogome, -jukaidai, -meisho: js/kit/catalog.js)
+  shimanami: {
+    kind: 'scene', name: 'Shimanami Kaidō', banner: JA,
+    climbs: [{ name: 'Miyakubo Pass', sub: 'Across Ōshima', fromM: 7050, toM: 7960, slackM: 120, minGain: 40 }, { name: 'Kurushima ramp', sub: 'From the shore to the deck', fromM: 16650, toM: 18150, slackM: 150, minGain: 45 }],
+    sprints: [{ name: 'Yoshiumi', sub: 'Along the bay', a: 13400, b: 15400, lengthM: 800, maxAvg: 2 }, { name: 'Imabari', sub: 'Through the town', a: 25600, b: 27700, lengthM: 700, maxAvg: 2 }],
+    achievements(ctx) {
+      const A = [], { sets } = ctx;
+      sets.kurushima = [ctx.atPoint('towers-east', 'Kurushima, first towers', 17830, 60), ctx.atPoint('umashima', 'Over Umashima', 20085, 60), ctx.atPoint('towers-west', 'Kurushima, last tower', 21390, 60)];
+      sets.hashi = [ctx.atPoint('hakata-oshima', 'Hakata–Ōshima Bridge', 1790, 60)];
+      A.push({ id: 'hashi', name: 'First bridge', description: 'Ride over the Hakata–Ōshima Bridge', icon: 'landmark', criteria: visit('hashi') });
+      A.push({ id: 'kurushima', name: 'Sixty-five metres up', description: 'Ride all three Kurushima Kaikyō bridges', icon: 'landmark', criteria: visit('kurushima') });
+      return [...A, ...japanStage(ctx, 'Imabari Castle', 'Ride the Harukaze Classic to the line below Imabari Castle'), ...standardAchievements(ctx, { name: 'Shimanami Kaidō', ride: 28, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of the islands', allSprints: 'Sea-road sprinter' })];
+    },
+  },
+  kyoto: {
+    kind: 'scene', name: 'Kyoto', banner: JA,
+    climbs: [{ name: 'Kinukake-no-michi', sub: 'Up to the golden pavilion', fromM: 12700, toM: 15700, slackM: 200, minGain: 20, minAvg: .6 }],
+    sprints: [{ name: 'Imadegawa', sub: 'Along the Imperial Park', a: 10900, b: 12700, lengthM: 800, maxAvg: 2 }],
+    achievements(ctx) {
+      const A = [], { sets } = ctx;
+      sets.chikurin = [ctx.atPoint('chikurin', 'Bamboo Grove', 22020, 60)];
+      sets.koto = [ctx.atPoint('inari', 'Fushimi Inari', 60, 70), ctx.atPoint('gion', 'Gion', 4330, 60), ctx.atPoint('heian', 'Heian-jingū', 5570, 60), ctx.atPoint('ginkaku', 'Ginkaku-ji', 9000, 90), ctx.atPoint('kinkaku', 'Kinkaku-ji', 15330, 80), ctx.atPoint('ninnaji', 'Ninna-ji', 17400, 70), ctx.atPoint('togetsukyo', 'Togetsukyō', 22780, 70)];
+      A.push({ id: 'chikurin', name: 'Chikurin', description: 'Ride through the bamboo at Arashiyama', icon: 'landmark', criteria: visit('chikurin') });
+      A.push({ id: 'koto', name: 'Seven sights', description: 'Ride past Fushimi Inari, Gion, the great torii, Ginkaku-ji, Kinkaku-ji, Ninna-ji and Togetsukyō', icon: 'landmark', criteria: visit('koto') });
+      return [...A, ...japanStage(ctx, 'Arashiyama', 'Ride the Koto Classic to the line at Arashiyama'), ...standardAchievements(ctx, { name: 'Kyoto', ride: 22, total: [100, 500], firstKom: 'First summit prize', allSprints: 'Old-capital sprinter' })];
+    },
+  },
+  fuji: {
+    kind: 'scene', name: 'Mount Fuji', banner: JA,
+    climbs: [{ name: 'Fuji Subaru Line', sub: 'Fujiyoshida → 5th Station', fromM: 60, toM: 26740, slackM: 300 }, { name: 'Jukaidai to the 5th Station', sub: 'The upper half', fromM: 14050, toM: 26740, slackM: 250 }, { name: 'Ōsawa', sub: '3rd Station → 4th Station', fromM: 14050, toM: 20300, slackM: 200 }],
+    sprints: [],
+    achievements(ctx) {
+      const A = [], { sets } = ctx, c = seg(ctx, 'Fuji Subaru Line'), u = seg(ctx, 'Jukaidai to the 5th Station');
+      sets.stations = [['ichigome', '1st Station', 9000], ['jukaidai', 'Jukaidai, 3rd Station', 14050], ['osawa', 'Ōsawa, 4th Station', 20300], ['okuniwa', 'Okuniwa', 23840]].map(([i, n, m]) => ctx.atPoint(i, n, m, 60));
+      A.push({ id: 'stations', name: 'Station by station', description: 'Ride past the 1st, 3rd and 4th stations and Okuniwa', icon: 'landmark', criteria: visit('stations') });
+      if (u) A.push({ id: 'jukaidai', name: 'Above the trees', description: 'Climb the upper half, from Jukaidai to the Fifth Station', icon: 'kom', criteria: u });
+      if (c) { A.push({ id: 'gogome', name: 'Gogōme', description: 'Climb the whole Fuji Subaru Line to the Fifth Station', icon: 'kom', criteria: c }); A.push({ id: 'gogome-100', name: 'Goraikō', description: 'Climb the Fuji Subaru Line in under 100 minutes', icon: 'kom', criteria: { ...c, maxS: 6000 } }); }
+      return [...A, ...japanStage(ctx, 'the Fifth Station', 'Ride the Fuji Dawn Climb to the line at the Fifth Station'), ...standardAchievements(ctx, { name: 'Mount Fuji', ride: 26, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of the mountain' })];
+    },
+  },
+  tokyo: {
+    kind: 'scene', name: 'Tokyo', banner: JA,
+    climbs: [{ name: 'Chidorigafuchi', sub: 'Takebashi → Hanzōmon', fromM: 2750, toM: 4420, slackM: 100, minGain: 18, minAvg: 1.2 }],
+    sprints: [{ name: 'Harumi-dōri', sub: 'Hibiya → Ginza', a: 6250, b: 7100, lengthM: 600, maxAvg: 2 }],
+    achievements(ctx) {
+      const A = [], { sets } = ctx;
+      sets.meisho = [ctx.atPoint('ginza', 'Ginza', 120, 80), ctx.atPoint('tokyoeki', 'Tokyo Station', 1290, 80), ctx.atPoint('otemon', 'Ōtemon', 2200, 70), ctx.atPoint('chidorigafuchi', 'Chidorigafuchi', 3650, 80), ctx.atPoint('sakuradamon', 'Sakuradamon', 5760, 70), ctx.atPoint('nijubashi', 'Nijūbashi', 5980, 70)];
+      A.push({ id: 'meisho', name: 'Tokyo at dusk', description: 'Ride past Ginza, Tokyo Station, Ōtemon, Chidorigafuchi, Sakuradamon and Nijūbashi', icon: 'landmark', criteria: visit('meisho') });
+      A.push({ id: 'stage', name: 'Finish!', description: 'Ride the Kaze Criterium: four laps of the circuit (29 km in one ride)', icon: 'distance', criteria: { type: 'distance', km: 29, scope: 'ride' } });
+      return [...A, ...standardAchievements(ctx, { name: 'Tokyo', ride: 44, total: [100, 500], firstKom: 'First summit prize', allSprints: 'City sprinter' })];
+    },
+  },
   // [spain, 16 Dec] the Spain row: the climbs and their named ramps, a sprint where the road is flat, the places, the line (the kit
   // hangs on -stage, -alto, -coll, -cima, -viapara, -cabres, -postales: js/kit/catalog.js)
   jaizkibel: {

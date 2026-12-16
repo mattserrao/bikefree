@@ -204,6 +204,11 @@ def main():
     if cfg.get('lakes'):
         del LA, LO
         osm = osm_water(rid, cfg, H.shape, north, west, mlat, mlon, pts) if cfg.get('osmWater') else None
+        for la, lo, level in cfg.get('riverPools', []) if osm else []:   # [japan] a mapped river reach held flat at a level (a weir's pool under a bridge): [lat, lon (inside it), m]
+            k = osm[0][int((north - la) * mlat / fm), int((lo - west) * mlon / fm)]
+            if not k: print(f'  river pool {la}, {lo}: no mapped water there'); continue
+            m = osm[0] == k; near = ndimage.binary_dilation(m, iterations=2); H[m] = level; H[near & ~m] = np.maximum(H[near & ~m], level + .5)
+            cfg.setdefault('lakeLevels', []).append({'lat': la, 'lon': lo, 'level': level})
         ids, lakes = find_lakes(H, cfg, north, west, mlat, mlon, osm)
         finish(rid, cfg, pts, gpx, M, H, north, west, south, east, fnx, fny, mlat, mlon, ids, lakes)
         return

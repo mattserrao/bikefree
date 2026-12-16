@@ -55,6 +55,8 @@ export function madake(v, lod) {
   return b.build();
 }
 
+/** Flower lets the light through: its colours lifted past paper white. */
+const lift = (g, k) => { const c = g.attributes.color; for (let i = 0; i < c.count; i++) if (c.getX(i) > .45) c.setXYZ(i, c.getX(i) * k, c.getY(i) * k, c.getZ(i) * k); return g; };
 export function shidare(v, lod) {
   const rand = randomSequence(8401 + v * 43), b = new Builder(), H = v ? 10 : 7.5, R = v ? 5 : 3.8, K = ['#f2b9c9', '#f7ccd8', '#eba6ba', '#fadfe6'];
   b.as(BARK); limb(b, V(0, 0, 0), V(.2, H * .55, -.1), .36, .22, lod ? 5 : 8, '#4f443e');
@@ -66,7 +68,7 @@ export function shidare(v, lod) {
     b.add(blob(lod ? 0 : 1), M(e.x, e.y, e.z, s * 1.15, s * .7, s * 1.15), K[k % 4], .1, rand);
     for (let j = 0, m = lod === 2 ? 1 : lod ? 2 : 4; j < m; j++) { const c = a + (j - 1) * .55, l = len * (.75 + rand() * .3); b.add(cone(s * .42, l, 4), new THREE.Matrix4().compose(V(e.x + Math.cos(c) * s * .75, e.y + .1, e.z + Math.sin(c) * s * .75), new THREE.Quaternion().setFromAxisAngle(V(1, 0, 0), Math.PI), V(1, 1, 1)), K[(k + j) % 4], .1, rand); }
   }
-  return b.build();
+  return lift(b.build(), 1.35);
 }
 
 /** The species table the grown-tree kit takes (upstate-trees.js { japan: true }); `want(name)`: only the ones asked for. */

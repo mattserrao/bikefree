@@ -18,8 +18,8 @@ model that has lit parts also exports them as `<name>-glow` (js/world/toolbox/ci
   Mount Fuji    jp_fujitorii (the great torii at the trailhead), jp_gogome (the Fifth Station's lodges), jp_komitake (its shrine), jp_ryokin (the
                 toll gate), jp_yamagoya (a mountain hut), jp_tenbo (a lookout deck), jp_yogan (lava), jp_gome (a station post), jp_hata (race flags)
   Tokyo         jp_tokyoeki (the red-brick station front), jp_tokei (the clock corner), jp_otemon, jp_fujimi (the palace gate and keep turret),
-                jp_nijubashi (the stone bridge), jp_kokkai (the Diet), jp_tower (the red lattice tower), jp_biru, jp_birub, jp_biruc (lit office
-                towers), jp_vision (a corner with a big screen), jp_gaito (a street lamp), jp_takushi (a cab), jp_chika (a subway entrance)
+                jp_nijubashi (the stone bridge), jp_kokkai (the Diet), jp_tower (the red lattice tower on the skyline, lit
+                amber), jp_vision (a corner with a big screen), jp_gaito (a street lamp), jp_takushi (a cab), jp_chika (a subway entrance)
 
     python3 tools/blender/nippon/nippon.py        (a Python with the Blender module: pip install bpy)
 """
@@ -731,7 +731,7 @@ KITS = {
     'shima': COMMON + [shiro, yagura, shiromon, gyosen, todai, mikan, kura, kuren, fune, chari, teibo],
     'kyoto': COMMON + [romon, senbon, goju, otorii, nishimon, niomon, kinkaku, takegaki, tsuiji, randen, jinrikisha, chaya, machi, machib, machic, togetsu, yakata, ema],
     'fuji': COMMON + [fujitorii, gogome, komitake, ryokin, yamagoya, tenbo, yogan, gome, ema],
-    'tokyo': COMMON + [tokyoeki, tokei, otemon, fujimi, ishigakih, nijubashi, kokkai, tower, biru, birub, biruc, vision, gaito, takushi, chika],
+    'tokyo': COMMON + [tokyoeki, tokei, otemon, fujimi, ishigakih, nijubashi, kokkai, tower, vision, gaito, takushi, chika],
 }
 
 

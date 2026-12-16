@@ -45,6 +45,12 @@
    "sacalobra",
    "angliru",
    "madrid"
+  ],
+  "JP": [
+   "shimanami",
+   "kyoto",
+   "fuji",
+   "tokyo"
   ]
  },
  "countries": {
@@ -74,7 +80,11 @@
   "jaizkibel": "ES",
   "sacalobra": "ES",
   "angliru": "ES",
-  "madrid": "ES"
+  "madrid": "ES",
+  "shimanami": "JP",
+  "kyoto": "JP",
+  "fuji": "JP",
+  "tokyo": "JP"
  },
  "achievements": [
   {
@@ -318,6 +328,17 @@
    "criteria": {
     "type": "region",
     "region": "ES"
+   }
+  },
+  {
+   "id": "general-region-jp",
+   "xp": 250,
+   "name": "Hanafubuki",
+   "description": "Ride all four routes in Japan",
+   "group": "Places",
+   "criteria": {
+    "type": "region",
+    "region": "JP"
    }
   },
   {

@@ -235,7 +235,7 @@ function grow(seed, o, lod, turn, lodScale = 1) {
     // depth: darker inside — [tree-look 30 Nov] fix 3: more so (the Zwift comparison: its crowns dark toward the trunk and
     // underneath, lit on top, so they read round), and the crown's underside a shade darker again
     const top = (c.p.y - cc.y) / radY, under = o.fluff ? 1 : .8 + .2 * Math.min(1, Math.max(0, (top + .7) / 1.05));
-    const { c: hex, out } = c.col, k = new THREE.Color(hex).multiplyScalar(((lod ? .8 : .72) + out * (lod ? .3 : .38)) * under);
+    const { c: hex, out } = c.col, k = new THREE.Color(hex).multiplyScalar(o.bloom ? o.bloom * (.86 + out * .2) * (.5 + under * .5) : ((lod ? .8 : .72) + out * (lod ? .3 : .38)) * under);   // ([japan] o.bloom: a tree in flower — light comes through it, so no dark heart)
     // (a leaf cluster's size is a tree's: on a small plant — a shrub, a sapling, a seedling — scaled down with it)
     // ([crowns, 29 Nov] near clusters a fifth larger: fewer, rounder masses — "simpler, softer")
     const size = (lod ? (c.half ?? 2.3 * c.size) * .92 : 1.8 * c.size) * (o.droop ? .9 : 1) * leafScale;
@@ -852,10 +852,10 @@ const ITALIA_SPECIES = {
 // full flower (a low, wide, black-limbed crown), the mountain cherry (taller, white flower among bronze young leaves), camphor,
 // zelkova and konara oak in their first leaf, the green maple. The forms the recipe can't grow are vegetation/japan-forms.js
 const JAPAN_SPECIES = {
-  sakura: { H: 8.5, R: 5.2, fork: .2, trunkR: .34, trunk: '#4a3f3b', bark: BARK, gnarl: .5, up: .02, flat: true,
+  sakura: { bloom: 1.5, leaf: .74, H: 8.5, R: 5.2, fork: .2, trunkR: .34, trunk: '#4a3f3b', bark: BARK, gnarl: .5, up: .02, flat: true,
     levels: [[6, .3, 1.0, .5], [4, .3, .75, .28], [3, .35, .6, .14]], greens: ['#f6cdd8', '#f9dbe2', '#f1bccb', '#fbe8ec'], fall: ['#f6cdd8', '#f9dbe2'], turn: [0] },
-  yamazakura: { H: 12, R: 4.8, fork: .3, trunkR: .3, trunk: '#5a4a42', bark: BARK, gnarl: .35, up: .05,
-    levels: [[5, .4, .85, .46], [4, .35, .7, .26], [3, .35, .6, .13]], greens: ['#f4e6e6', '#efd6d8', '#c9a08c', '#f2dfe2'], fall: ['#f4e6e6', '#efd6d8'], turn: [0] },
+  yamazakura: { bloom: 1.4, leaf: .74, H: 12, R: 4.8, fork: .3, trunkR: .3, trunk: '#5a4a42', bark: BARK, gnarl: .35, up: .05,
+    levels: [[5, .4, .85, .46], [4, .35, .7, .26], [3, .35, .6, .13]], greens: ['#f7eaea', '#f4dde0', '#e3c3b4', '#f7e6e9'], fall: ['#f4e6e6', '#efd6d8'], turn: [0] },
   kusu: { H: 17, R: 8, fork: .24, trunkR: .7, trunk: '#5f554a', bark: BARK, gnarl: .4, up: .03,
     levels: [[6, .3, .95, .5], [4, .3, .75, .28], [3, .35, .6, .13]], greens: ['#4f7636', '#5f863e', '#416a30', '#86a04a'], fall: ['#4f7636', '#5f863e'], turn: [0] },
   keyaki: { H: 17, R: 6.5, fork: .26, trunkR: .42, trunk: '#7a7066', bark: BARK, gnarl: .2, up: .1,
