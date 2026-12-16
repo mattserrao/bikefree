@@ -17,6 +17,7 @@ export const FLAGS = [
   { code: 'PE', name: 'Peru', svg: '<rect width="10" height="20" fill="#d91023"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#d91023"/>' },   // [peru-bolivia]
   { code: 'ES', name: 'Spain', svg: '<rect width="30" height="20" fill="#aa151b"/><rect y="5" width="30" height="10" fill="#f1bf00"/>' },   // [spain]
   { code: 'JP', name: 'Japan', svg: '<rect width="30" height="20" fill="#fff"/><circle cx="15" cy="10" r="6" fill="#bc002d"/>' },   // [japan]
+  { code: 'GR', name: 'Greece', svg: '<rect width="30" height="20" fill="#0d5eaf"/><path d="M0 3.33h30M0 7.78h30M0 12.22h30M0 16.67h30" stroke="#fff" stroke-width="2.22"/><rect width="11.1" height="11.1" fill="#0d5eaf"/><path d="M5.55 0v11.1M0 5.55h11.1" stroke="#fff" stroke-width="2.22"/>' },   // [greece]
   // (invented: the coast's mist over the sea, a white wave, its lighthouse's gold light)
   { code: 'BR', name: 'Côte des Brumes', svg: '<rect width="30" height="20" fill="#1d3f66"/><rect width="30" height="9" fill="#9fb4c8"/><path d="M0 11 q4 -3 7.5 0 t7.5 0 t7.5 0 t7.5 0 v2 q-4 -3 -7.5 0 t-7.5 0 t-7.5 0 t-7.5 0z" fill="#eef1f4"/><circle cx="23" cy="5" r="2.2" fill="#e6b422"/>' },
 ];

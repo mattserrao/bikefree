@@ -10,7 +10,7 @@ import { isUnlocked } from './kit-ui.js';
 import { world, onRideScreen } from './ride-screen.js';
 import { $, log, toast, escapeHtml } from './core.js';
 
-const KEYS = [...'1234567890-='];   // ([spain] the eleventh emote: the key after 0)
+const KEYS = [...'1234567890-=\\'];   // ([spain] the eleventh emote: the key after 0)
 const menu = () => $('emoteMenu');
 const earned = () => EMOTE_ITEMS.filter((i) => isUnlocked(i.id));
 

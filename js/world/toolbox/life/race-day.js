@@ -61,6 +61,7 @@ function flagAtlas(flags = FLAGS) {
     else if (dir === 'cali') { [['#1b2a7a', 0, 13.1], ['#c8102e', 13.1, 4.4], ['#ffffff', 17.5, 13.1], ['#c8102e', 30.6, 4.4], ['#0a7a3c', 35, 13]].forEach(([col, y0, h]) => { ctx.fillStyle = col; ctx.fillRect(x, y0, 64, h + .5); }); }
     else if (dir === 'valle') { ctx.fillStyle = '#c9ccd0'; ctx.fillRect(x, 0, 64, 48); ctx.fillStyle = '#6cb4e4'; ctx.fillRect(x + 2, 2, 60, 22); ctx.fillStyle = '#ffffff'; ctx.fillRect(x + 2, 24, 60, 22); }   // (Valle del Cauca: celeste over white, a silver edge; ordinance 146, 1960)
     else if (dir === 'jp') { ctx.fillStyle = '#f7f6f2'; ctx.fillRect(x, 0, 64, 48); ctx.fillStyle = '#bc002d'; ctx.beginPath(); ctx.arc(x + 32, 24, 13.5, 0, 6.3); ctx.fill(); }   // ([japan])
+    else if (dir === 'gr') { for (let k = 0; k < 9; k++) { ctx.fillStyle = k % 2 ? '#f7f7f4' : '#1a5fb4'; ctx.fillRect(x, k * 48 / 9, 64, 48 / 9 + .5); } ctx.fillStyle = '#1a5fb4'; ctx.fillRect(x, 0, 26.7, 26.7); ctx.fillStyle = '#f7f7f4'; ctx.fillRect(x + 10.7, 0, 5.3, 26.7); ctx.fillRect(x, 10.7, 26.7, 5.3); }   // ([greece])
     else if (dir === 'd') { ctx.fillStyle = cols[0]; ctx.fillRect(x, 0, 64, 48); ctx.fillStyle = cols[1]; ctx.fillRect(x + 20, 0, 8, 48); ctx.fillRect(x, 20, 64, 8); }
     else { ctx.fillStyle = cols[2]; ctx.fillRect(x, 0, 64, 48); ctx.fillStyle = cols[0]; ctx.fillRect(x, 0, 64, 16); ctx.fillStyle = cols[1]; ctx.fillRect(x, 32, 64, 16); }
     // ([osnabrueck] 'ns': Lower Saxony, the stripes and a red shield with the white Saxon steed, reduced to a shape;

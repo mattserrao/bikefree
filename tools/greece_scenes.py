@@ -1,0 +1,307 @@
+#!/usr/bin/env python3
+"""[greece, 16 Dec 2026] Writes the Greece row's four scenes: Santorini, Meteora, Mount Olympus, Athens.
+
+Owner, 16 Dec: "proceed with Greece using the same format as above. Ask questions as needed." Answers: Athens the full 42 km marathon; a
+mood of its own for each (Santorini at sunset, Meteora in morning mist, Olympus clear with snow on top, Athens a golden evening); Meteora two
+laps; crowds at Oia, Kalambaka, Olympus's last kilometres and inside the stadium. Otherwise the earlier rows' decisions: real place names in
+the menu and invented race names on the banners.
+
+It stands on tools/italy_scenes.py's, france_scenes.py's, spain_scenes.py's and japan_scenes.py's helpers.
+
+  python3 tools/build_park_routes.py <id>       the road (routes/catalog.json; Meteora: a lap loop, "raceLaps" 2)
+  python3 tools/fetch_osm_corridor.py <id> && python3 tools/fetch_open_landdata.py <id>
+  python3 tools/blender/ellada/ellada.py        the kits
+  python3 tools/greece_scenes.py                these scenes (all, or the ids given)
+  python3 tools/build_places.py <id> && python3 tools/build_terrain_grid.py <id> && python3 tools/far_terrain_route.py <id>
+  npm run routes:build
+Distances (atM) are metres along the built GPX; places read off OSM (16 Dec 2026).
+"""
+import json, math, os, random, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import italy_scenes as I
+import spain_scenes as E
+from italy_scenes import FINISH_VIEW, ITA_CROWNS, ITA_TREES, kit, med_vegetation, put
+from france_scenes import pinned, road_spots
+from japan_scenes import line, near
+from citylib import dem
+
+GR, LEFKO, ELIA = ['gr'], ['h', '#2f66b0', '#f7f4ec', '#2f66b0'], ['v', '#6f8a48', '#f4ead0', '#6f8a48']
+WORDS = ['ΠΑΜΕ!', 'ΠΑΜΕ, ΠΑΜΕ!', 'ΜΠΡΑΒΟ!', 'ΔΥΝΑΤΑ!', 'ΕΛΑ!', 'ΨΥΧΗ', 'OPA!', 'ΠΑΜΕ ΝΙΚΗ', 'ΕΛΑ ΣΠΥΡΟ', 'ΔΥΝΑΤΑ ΛΗΔΑ', 'ΛΙΓΟ ΑΚΟΜΑ', 'ΠΕΤΑ!', 'ΑΕΡΑ!']
+CARS = ('gr_amaxi', 'gr_amaxib', 'gr_agrotiko')
+every = range
+GRASS = {k: [['erbasecca', .55], ['pratino', .8], ['erbaverde', 1]] for k in ('east', 'alpine', 'subalpine', 'valley')}
+DRY = {k: [['erbasecca', 1]] for k in ('east', 'alpine', 'subalpine', 'valley')}
+GREEN = {k: [['pratino', .5], ['erbaverde', .85], ['erbasecca', 1]] for k in ('east', 'alpine', 'subalpine', 'valley')}
+
+
+def ground(la, lo):
+    n = 2 ** 14; x = (lo + 180) / 360 * n; y = (1 - math.asinh(math.tan(math.radians(la))) / math.pi) / 2 * n; return float(dem.tile_heights(14, int(x), int(y))[int(y % 1 * 256), int(x % 1 * 256)])
+
+
+def churches(rid, reach, small, big, cut=95, skip=()):
+    """The mapped churches near the road as Greek ones: (the sites to leave unbuilt, the placed models, their doors to the west)."""
+    F = os.path.join(I.ROOT, 'tools', '.cache', f'osm-{rid}', 'features.json'); none, out = [], []
+    if not os.path.exists(F): return none, out
+    P = line(rid)[::2]; k = math.cos(math.radians(P[0][0])) * 111320
+    for b in json.load(open(F))['buildings']:
+        t = b['tags']
+        if not (t.get('building') in ('church', 'chapel', 'cathedral') or t.get('amenity') == 'place_of_worship'): continue
+        G = b['ring']; n = len(G) - 1; la, lo = sum(q[0] for q in G[:n]) / n, sum(q[1] for q in G[:n]) / n; X = [((q[1] - lo) * k, (q[0] - la) * 110950) for q in G]
+        A = abs(sum(u[0] * v[1] - v[0] * u[1] for u, v in zip(X, X[1:]))) / 2; d = min(math.hypot((lo - q[1]) * k, (la - q[0]) * 110950) for q in P); rad = max(math.hypot(*u) for u in X)
+        if d > reach or any(math.hypot((lo - q[1]) * k, (la - q[0]) * 110950) < q[2] for q in skip): continue
+        none.append([round(la, 6), round(lo, 6), round(max(4, rad * .7), 1)]); bg = A > cut
+        if d > (14 if bg else 8.5) and all(math.hypot((lo - q['lon']) * k, (la - q['lat']) * 110950) > 26 for q in out): out.append(pinned(big if bg else small, round(la, 6), round(lo, 6), 270, clearM=9 if bg else 5))
+    return none, out
+
+
+def base(rid, title, region, desc, seed, kits):
+    S = E.base(rid, title, region, desc, seed, kits); S['roadAlign'] = {'turns': {'minRadiusM': 11, 'maxShiftM': 5, 'marginM': 25}}; return S
+
+
+def race(finish, end, crowds, words, seed, flags, **o):
+    R = I.race(finish, end, crowds, flags=flags, seed=seed, **o)
+    R['labels'] = {'finish': 'ΤΕΡΜΑ', 'flamme': 'ΤΕΛΕΥΤΑΙΟ ΧΛΜ', 'km': '{n} ΧΛΜ ΑΚΟΜΑ', 'start': 'ΕΚΚΙΝΗΣΗ'}
+    R['paintWords'] = WORDS + list(words); R['fanShirts'] = ['#2f66b0', '#f7f4ec', '#7fb0de', '#ff7a1a', '#f0c23c']; return R
+
+
+def info(m, title, *lines, side='right'): return {'atM': m, 'kind': 'info', 'style': 'gr', 'title': title, 'lines': list(lines), 'side': side}
+def town(m, title, *lines): return {'atM': m, 'kind': 'town', 'style': 'gr', 'title': title, 'lines': list(lines)}
+def alt(m, title, a, side='left'): return {'atM': m, 'kind': 'col', 'style': 'gr', 'title': title, 'alt': a, 'side': side}
+def parked(R, spots, lat=5.9): return E.parked(R, CARS, spots, lat)
+def row(a, b, l, sd='both', sp=('platane0', 'platane1'), e=11, **o): return {'fromM': a, 'toM': b, 'lateralM': l, 'everyM': e, 'species': list(sp), 'gap': .07, **({} if sd == 'both' else {'sides': sd}), **o}
+def suite(S, note, clouds, density, tint, flowers): S['suite'] = {**S['suite'], 'trees': {**S['suite'].get('trees', {}), **ITA_TREES, 'platane0': 'platane', 'platane1': 'platane', 'hazel': 'hazel'}, 'treesNote': note, 'clouds': clouds, 'vergeCards': {'density': density, 'outM': 11, 'tint': tint, 'flowers': flowers}}
+def sign(S, sun_note): S['weather'] = sun_note
+
+
+# ====================================================================================== Santorini
+def santorini():
+    END = (len(line('santorini')) - 1) * 10; FIN = END - 60; R = random.Random(91); N = lambda la, lo: near('santorini', la, lo)[0]
+    TOP, MES, FIR, FRO, IME, FIK = 4200, 6200, N(36.4165, 25.4325), N(36.4245, 25.4290), N(36.4329, 25.4226), N(36.4616, 25.3868)
+    S = base('santorini', 'Santorini', 'Cyclades, Greece',
+             'From the ferry quay at Athinios the road goes straight up the caldera wall in seven hairpins, two hundred and ninety metres of red and black lava with the sea at your elbow. Then along the rim past Fira and Imerovigli, out over the bare shoulder of the island, and down to the white houses and windmills of Oia as the sun goes into the sea.', 9101,
+             ['models/ellada/thira.json', 'models/italia/kit.json'])
+    S['sea'] = True; S['oceanSide'] = 'left'; S['biome'] = 'coast'
+    S['osm'].update(corridorM=1100); CH = churches('santorini', 420, 'gr_ekklisiab', 'gr_ekklisia', 80); S['places'].update(buildingsM=420, trimM=5, none=CH[0])
+    S['terrainBuild'].update(coastline='w', padM=9000, spotHeights=road_spots('santorini', ((0, 700),)), spotReachM=24, lakes=False, osmWater=False)
+    S['sound'] = {'note': 'the ferry’s engines, gulls, halyards; wind over the rim; bells and clapping at Oia', 'base': {'woods': .05, 'open': .42}}
+    S['timeOfDay'] = 'golden'; S['lighting'] = {'baked': 'golden', 'sun': {'elev': 13, 'az': 278}, 'windowM': 6000, 'tune': {'exposure': 1.08, 'top': '#4a78bd', 'horizon': '#ffc48c', 'sun': '#ffc583', 'hemiSky': '#e3dcee', 'hemiGround': '#a8917c', 'hemiI': 1.35, 'sunI': 1.5}}
+    S['effects'] = {'canopyShade': {}, 'grade': {'saturation': 1.12, 'contrast': .07, 'warm': .1, 'lift': .02, 'sun': 1.1, 'sky': 1.04}}
+    S['palette'] = {**S['palette'], 'grass': '#b5a468', 'meadow': '#c0ad72', 'rock': '#8a6a58', 'cliff': '#8d5f4c', 'cutRock': '#94705a', 'scree': '#a88a72', 'sand': '#6a5c54', 'water': '#1c5688', 'shallowWater': '#2f86a8', 'forest': '#8a8a58', 'canopy': '#7a7d4e', 'shrub': '#8f8c58', 'hay': '#c9b578', 'farmland': '#b8a878', 'village': '#cfc4b0', 'villageAmount': .22, 'farTint': '#c9a89c', 'farTintAmount': .34, 'turfNeutral': .45}
+    S['vegetation'] = med_vegetation([{'mix': {'olivo': .5, 'cipresso': .2, 'pinodom': .1, 'palmizio': .2}}], {'olivo': .4, 'palmizio': .3, 'cipresso': .3}, DRY, ['erbasecca', 'erbasecca', 'rosmarino', 'erbasecca', 'malva', 'erbasecca'], {'olivo': .7, 'leccio': .3}, forestDensity=.1, vergeDensity=.6, offRoad=True, bareAboveM=1, bareKeep=.05)
+    S['vegetation'].update(coverBoost=1.2)
+    suite(S, 'hardly a tree: a few olives, palms and cypresses by the houses, capers and dry grass', .2, .2, ['#b3a060', '#c2ae6c', '#a39458', '#9a9a5c'], .05)
+    S['vista'] = {'rock': {'ribs': .7, 'ledges': 1.0, 'scree': .35, 'cuts': .6}, 'meadow': {'mottle': .8}, 'forest': {'crowns': .2, 'boost': 1}, 'haze': {'strength': .24, 'rangeM': 20000, 'falloffM': 900, 'blue': .25}, 'ridgeInk': {'strength': .28, 'thresh': .22, 'startM': 400}, 'clouds': {'count': 16, 'minM': 5000, 'maxM': 16000, 'spanM': 900}}
+    S['atmosphere'] = {'fogNearM': 6000, 'fogFarM': 80000, 'airDensity': .00009, 'airFalloff': .0014}
+    S['weather'] = {'presets': ['clear', 'clouds', 'rain'], 'labels': {'clear': 'Sunset', 'clouds': 'Cloud on the rim', 'rain': 'A winter squall'}}
+    S['water'] = {'lakeReachM': 3000}
+    w = lambda a, b, **o: {'fromM': a, 'toM': b, 'surface': 'worn', 'tone': 1.24, 'warm': .12, **o}
+    S['road'] = {'markings': 'fr', 'surface': 'worn', 'zones': [w(0, TOP, pavedM=6.4, centre=.6, patches=.25), w(TOP, FIR - 500, pavedM=6.6, centre=.8), w(FIR - 500, IME + 300, surface='fresh', tone=1.2, pavedM=6.4, centre=.5), w(IME + 300, FIK, pavedM=6.2, centre=.7, patches=.3), w(FIK, END, pavedM=5.8, centre=0, surface='fresh', tone=1.22)]}
+    S['groundMesh'].update(easeM=[7, 26], fineRoad=True); S['switchbacks'] = True; S['hairpinWalls'] = {'minDropM': 1, 'parapetM': .7, 'color': '#e9e2d2'}
+    S['verge']['markers']['climbs'] = [{'name': 'Athinios', 'fromM': 0, 'toM': TOP}]; S['verge']['debris'] = [{'fromM': 300, 'toM': TOP - 300, 'density': .3}]
+    S['mountainRoad'].update(guardwalls=[{'fromM': 300, 'toM': TOP, 'dropM': 2.5, 'openAtBuildingsM': 12, 'stones': ['#e9e2d2', '#ded6c4', '#f1ebdd']}, {'fromM': TOP, 'toM': FIK, 'dropM': 4, 'openAtBuildingsM': 14, 'stones': ['#e9e2d2', '#ded6c4', '#f1ebdd']}], culverts={'fromM': 500, 'toM': FIK, 'minDepthM': 3, 'maxCount': 12}, chevrons={'fromM': 300, 'chevronDeg': 60})
+    S['poles'] = {'side': 'right', 'spacingM': 46, 'lateralM': 6.4, 'toM': FIK - 200}
+    S['buildingKit'] = kit([{'preset': 'kyklades'}], reachM=4500, dusk=.45); S['placeGlow'] = .8
+    S['andenes'] = {'fromM': 0, 'toM': END, 'widthM': 1.4, 'frontM': 24, 'reachM': 800, 'streetsM': 38, 'maxGrade': .3, 'zones': [[FIR - 500, FRO + 300], [IME - 200, IME + 250], [FIK, END]], 'forecourts': []}
+    S['paving'] = [{'fromM': 0, 'toM': 240, 'reachM': 26, 'color': '#a59d92', 'pattern': 'plain'}, {'fromM': FIR - 80, 'toM': FIR + 120, 'reachM': 16, 'color': '#cfc8ba', 'pattern': 'slab'}, {'fromM': FIN - 220, 'toM': END, 'reachM': 24, 'color': '#d3ccbe', 'pattern': 'slab'}]
+    S['treeRows'] = [row(FIR - 420, FIR - 90, 7.6, 'right', ('palmizio0', 'olivo0'), 13, scale=.8), row(FIK + 150, FIN - 260, 7.6, 'right', ('olivo0', 'olivo1'), 12, scale=.8)]
+    S['raceDay'] = race(FIN, END, [(0, 140, .5, 2, .75, 'Athinios'), (TOP - 160, TOP + 60, .5, 2, .85, 'The rim'), (FIR - 90, FIR + 110, .4, 2, .8, 'Fira'), (IME - 60, IME + 80, .35, 2, .8, 'Imerovigli'), (FIN - 820, FIN - 360, .6, 2, .88, 'Oia'), (FIN - 360, FIN - 120, 1.0, 3, .94, 'Oia'), (FIN - 120, END, 1.4, 3, .97, 'Finish')], ['ΣΑΝΤΟΡΙΝΗ', 'OIA ♥', 'ΗΛΙΟΣ', 'ΘΗΡΑ'], 91, [GR] * 4 + [LEFKO, LEFKO], kom=[(TOP - 20, 'The Caldera')])
+    S['boards'] = [info(60, 'Κύκλος της Καλντέρας|Caldera Classic', f'Oia {END / 1000:.1f} km'), info(330, 'Αθηνιός|Athinios', '3.9 km · 7.4 %'), alt(TOP, 'Καλντέρα|Caldera Rim', 289), town(FIR - 480, 'Φηρά|Fira'), town(FRO - 60, 'Φηροστεφάνι|Firostefani'), town(IME - 160, 'Ημεροβίγλι|Imerovigli'), alt(IME + 60, 'Ημεροβίγλι|Imerovigli', 294), info(14300, 'Οία|Oia', '5.3 km'), town(FIK - 120, 'Φοινικιά|Finikia'), town(FIK + 260, 'Οία|Oia'), info(FIN - 420, 'Ηλιοβασίλεμα|Sunset', '0.4 km')]
+    P = S['place']; side = I.uphill('santorini', .4); up = lambda m: side(m) or 'right'; dn = lambda m: 'left' if up(m) == 'right' else 'right'
+    P += [pinned('gr_plio', 36.38560, 25.42660, 25, yAbs=-.6), pinned('gr_kaiki', 36.38690, 25.42855, 60, yAbs=-.35), pinned('gr_kaikib', 36.38715, 25.42862, 85, yAbs=-.35), pinned('gr_kaiki', 36.38510, 25.42850, 110, yAbs=-.35)]
+    P += [put('gr_taverna', 70, 'right', 11, clearM=6, unlessBuilt=3), put('gr_simaia', 40, 'right', 8, unlessBuilt=2), put('gr_simaia', TOP + 20, 'left', 9), put('gr_simaia', FIN - 30, 'right', 8)]
+    P += [put('gr_katafrakti', m, up(m), l, clearM=8, rot=r) for m, l, r in ((640, 24, 0), (1180, 26, 40), (1760, 24, 80), (2320, 24, 20), (3340, 26, 60), (3720, 24, 0))]
+    P += CH[1]
+    # the white villages: stacks of houses down the caldera side (their front the sea's, west), churches on the rim
+    for a, m, l, r in (('spitia', FRO - 420, 26, 0), ('spitiab', FRO - 250, 24, 0), ('spitiac', FRO - 60, 24, 0), ('spitiab', FRO + 160, 24, 0), ('spitia', IME - 330, 26, 0), ('spitiac', IME - 120, 24, 0), ('spitiab', IME + 120, 24, 0), ('spitia', FIN - 560, 26, 0), ('spitiab', FIN - 420, 24, 0), ('spitiac', FIN - 300, 23, 0)):
+        P.append(put(f'gr_{a}', m, 'left', l, clearM=20, rot=180, y=-13 if a == 'spitia' else -10 if a == 'spitiab' else -7))
+    la, lo, _ = line('santorini')[-1]; mv = lambda e, n: (round(la + n / 110950, 6), round(lo + e / 89600, 6))
+    for a, e, n, b in (('spitia', -62, -34, 235), ('spitiac', -104, -8, 260), ('spitiab', -140, -44, 225), ('spitia', -168, 10, 275), ('spitiac', -212, -30, 240), ('mylos', -96, 34, 250), ('mylos', -152, 44, 250), ('ekklisia', -122, -92, 250)): P.append(pinned(f'gr_{a}', *mv(e, n), b, clearM=15, y={'spitia': -13, 'spitiab': -10, 'spitiac': -7}.get(a, 0)))
+    P += [put('gr_ekklisia', m, sd, l, clearM=14, rot=r) for m, sd, l, r in ((FIR + 40, 'left', 24, 0), (IME - 20, 'right', 24, 0), (FIN - 180, 'left', 25, 0))] + [put('gr_ekklisiab', m, sd, 16, clearM=8, unlessBuilt=6) for m, sd in ((TOP + 60, 'left'), (5200, 'right'), (6600, 'left'), (9400, 'left'), (12300, 'left'), (13700, 'right'), (15200, 'left'), (16500, 'right'), (17800, 'left'))]
+    P += [put('gr_kampana', m, sd, 13, clearM=5, unlessBuilt=4) for m, sd in ((FRO + 40, 'right'), (FIK + 60, 'left'), (FIN - 620, 'right'))] + [put('gr_mylos', m, sd, l, clearM=9, unlessBuilt=6, rot=r) for m, sd, l, r in ((5800, 'right', 26, 0), (12900, 'right', 24, 10), (FIN - 90, 'right', 24, 0), (FIN - 46, 'right', 34, 12), (FIK + 480, 'right', 24, 0))]
+    P += [put('gr_ampeli', m, sd, l, clearM=11, unlessBuilt=9) for m, sd, l in ((4560, 'right', 24), (4700, 'left', 24), (5000, 'right', 26), (5450, 'left', 24), (6000, 'left', 26), (6900, 'right', 24), (7300, 'left', 24), (14100, 'right', 26), (15800, 'right', 24), (17300, 'right', 26), (18200, 'right', 24))]
+    P += [put('gr_taverna', m, sd, 11, clearM=6, unlessBuilt=3) for m, sd in ((FIR - 60, 'right'), (FRO + 80, 'left'), (IME + 60, 'left'), (FIK + 120, 'right'), (FIN - 260, 'right'))] + [put('gr_bougainvillea', m, sd, 7.6, unlessBuilt=1.5) for m, sd in ((FIR - 130, 'left'), (FIR + 150, 'right'), (FRO - 20, 'right'), (IME - 80, 'right'), (FIK + 40, 'right'), (FIK + 320, 'left'), (FIN - 330, 'right'), (FIN - 240, 'left'))]
+    P += [put('gr_pithoi', m, sd, 7.2, unlessBuilt=1.5) for m, sd in ((96, 'right'), (FIR - 110, 'right'), (FIR + 130, 'left'), (FRO + 100, 'right'), (IME + 20, 'left'), (FIK + 200, 'left'), (FIN - 140, 'right'), (FIN - 100, 'left'))] + [put('gr_proskynitari', m, up(m), 6.8, unlessBuilt=2) for m in (560, 1620, 2840, 7600, 11900, 13200, 14800, 16900)]
+    P += [put('gr_gaidouri', m, sd, 12, clearM=4, unlessBuilt=4) for m, sd in ((FIR + 300, 'left'), (14600, 'right'), (FIN - 700, 'right'))] + [put('gr_toichos', round(m, 1), sd, 6.2, facing='along', rot=90, unlessBuilt=3) for a, b, sd in ((FIR + 160, FIR + 300, 'left'), (FRO - 180, FRO, 'left'), (IME + 180, IME + 420, 'left'), (FIK + 60, FIK + 260, 'left'), (FIN - 240, FIN - 60, 'left')) for m in every(a, b, 6)]
+    P += parked(R, [(m, R.choice(('left', 'right'))) for m in (150, 162, 174, TOP + 110, TOP + 122, 4880, 5900, 6350, 7100, 7900, FIR - 300, FIR - 200, FRO - 300, IME - 200, 12500, 14400, 17000, FIK - 60)])
+    S['farLand'] = None; S.pop('farLand')
+    S['life'].update(eagles=2, ravens=3)
+    S['finishView'] = {**FINISH_VIEW, 'coastM': 26, 'bearingDeg': 268, 'side': 'left', 'pushM': 8, 'liftM': 12, 'pitchDeg': 2, 'arcM': 8, 'arcUpM': 5, 'clear': {'fromDeg': -50, 'toDeg': 50, 'rM': 160, 'dipDeg': 4, 'buildM': 90, 'nearDeg': [-40, 40]}}
+    S['preview'] = {'positionM': IME + 400, 'camera': 'chase'}; return S
+
+
+# ====================================================================================== Meteora
+def crags(rid, box, n, gap=115, road=72, skip=()):
+    """Bare pillars where the survey's own rock tops are: local heights that stand highest over their surroundings."""
+    P = line(rid); k = math.cos(math.radians(P[0][0])) * 111320; s, w, t, e = box; C = []; st = 25
+    ny, nx = int((t - s) * 110950 / st), int((e - w) * k / st); H = [[ground(s + j * st / 110950, w + i * st / k) for i in range(nx)] for j in range(ny)]
+    for j in range(7, ny - 7):
+        for i in range(7, nx - 7):
+            h = H[j][i]
+            if h < max(H[j + a][i + b] for a in (-1, 0, 1) for b in (-1, 0, 1)): continue
+            m = sum(H[j + a][i + b] for a in (-6, 0, 6) for b in (-6, 0, 6)) / 9
+            if h - m > 13: C.append((h - m, h, s + j * st / 110950, w + i * st / k))
+    C.sort(reverse=True); out = []
+    d = lambda a, b: math.hypot((a[0] - b[0]) * 110950, (a[1] - b[1]) * k)
+    for pr, h, la, lo in C:
+        if any(d((la, lo), q[2:]) < gap for q in out) or any(d((la, lo), q) < g for q, g in skip) or min(d((la, lo), q) for q in P[::3]) < road: continue
+        out.append((pr, h, la, lo))
+        if len(out) >= n: break
+    return out
+
+
+def meteora():
+    END = (len(line('meteora')) - 1) * 10; FIN = 60; R = random.Random(92); N = lambda la, lo: near('meteora', la, lo)[0]
+    KAS, NIK, MEG, VAR, ROU, TRI, DOWN = N(39.7121, 21.6178), N(39.7235, 21.6247), N(39.7263, 21.6260), N(39.7250, 21.6299), N(39.7230, 21.6325), N(39.7165, 21.6412), 11000
+    S = base('meteora', 'Meteora', 'Thessaly, Greece',
+             'Two laps beneath the hanging monasteries. Out of Kalambaka through Kastraki, in among the pillars, and up past Saint Nicholas, Varlaam and Roussanou on their rocks to the high road, the Thessalian plain white with mist below. Round under Holy Trinity and down the long bends to the town square. An October morning.', 9202,
+             ['models/ellada/meteora.json', 'models/italia/kit.json'])
+    CH = churches('meteora', 200, 'gr_xoklisi', 'gr_naos')
+    S['osm'].update(corridorM=1300); S['places'].update(buildingsM=200, trimM=5.4, none=CH[0] + [[39.7263, 21.6260, 90], [39.7250, 21.6299, 70], [39.7230, 21.6325, 50], [39.7235, 21.6247, 40], [39.7127, 21.6368, 70], [39.7094, 21.6397, 90]])
+    S['terrainBuild'].update(padM=8000, lakes=True)
+    S['sound'] = {'note': 'a monastery bell a long way up, doves, swifts round the pillars; the plateia in Kalambaka', 'base': {'woods': .35, 'open': .25}}
+    S['timeOfDay'] = 'morning'; S['lighting'] = {'baked': 'morning', 'sun': {'elev': 21, 'az': 118}, 'windowM': 6000, 'tune': {'exposure': 1.08, 'top': '#6a9ad0', 'horizon': '#f3dcc2', 'sun': '#ffe2b4', 'hemiSky': '#f4eef0', 'hemiGround': '#a89c88', 'hemiI': 1.25}}
+    S['effects'] = {'canopyShade': {}, 'grade': {'saturation': 1.1, 'contrast': .08, 'warm': .16, 'lift': .02, 'sun': 1.14, 'sky': 1.0}}
+    S['palette'] = {**S['palette'], 'grass': '#aba35e', 'meadow': '#b5aa66', 'rock': '#958d82', 'cliff': '#8f877b', 'cutRock': '#9c9384', 'scree': '#a89f8e', 'forest': '#5f7440', 'canopy': '#526838', 'shrub': '#78824a', 'water': '#5f8a8c', 'shallowWater': '#8aa8a0', 'hay': '#b8ac6a', 'farmland': '#a8a864', 'village': '#a59a86', 'villageAmount': .65, 'farTint': '#a9b4c0', 'farTintAmount': .36, 'turfNeutral': .35}
+    S['vegetation'] = med_vegetation([{'maxM': 330, 'mix': {'roverella': .34, 'leccio': .22, 'platane': .2, 'cipresso': .12, 'ash': .12}, 'wet': {'platane': .8, 'ash': .2}}, {'mix': {'roverella': .52, 'leccio': .24, 'fieldmaple': .14, 'cipresso': .1}}], {'platane': .4, 'cipresso': .22, 'olivo': .16, 'leccio': .22}, GRASS, ['erbasecca', 'pratino', 'erbasecca', 'malva'], {'roverella': .6, 'leccio': .25, 'fieldmaple': .15}, forestDensity=.34, offRoad=True, treeScale=[.55, .85], vergeDensity=.6)
+    S['viewLanes'] = [{'fromM': 2200, 'toM': 10400, 'widthM': 22}]
+    S['vegetation']['zones']['crowns'] = {**ITA_CROWNS, 'platane': [6.6, 5.8], 'ash': [5, 4.6], 'fieldmaple': [4.5, 4]}; S['vegetation']['zones']['dryBelowM'] = 0
+    S['vegetation']['windows'].update(everyM=420, lengthM=260, reachM=520, downhillM=420, keep=.05, atLengthM=320, at=[KAS + 700, NIK, MEG + 100, VAR + 120, ROU, ROU + 600, 6600, TRI, 8300])
+    suite(S, 'oak and holm oak on the slopes, planes along the stream, cypress at the monasteries', .3, .3, ['#aba05a', '#b5a962', '#9a9850', '#b8ac68'], .05)
+    S['vista'] = {'rock': {'ribs': .95, 'ledges': .35, 'scree': .1, 'cuts': .7}, 'meadow': {'mottle': .9}, 'forest': {'crowns': .9, 'boost': 1.4}, 'haze': {'strength': .34, 'rangeM': 11000, 'falloffM': 600, 'blue': .4}, 'ridgeInk': {'strength': .3, 'thresh': .22, 'startM': 400}, 'clouds': {'count': 18, 'minM': 4500, 'maxM': 15000, 'spanM': 1000}}
+    S['atmosphere'] = {'fogNearM': 2600, 'fogFarM': 42000, 'airDensity': .0002, 'airFalloff': .0016}
+    S['weather'] = {'presets': ['clear', 'clouds', 'rain'], 'labels': {'clear': 'Morning mist', 'clouds': 'In the cloud', 'rain': 'Autumn rain'}, 'bankBaseM': 250, 'bankTop': 110, 'bank': .8, 'bankIn': ['clear', 'clouds'], 'bankFadeM': 120, 'fogInM': 900, 'fogMinM': 900, 'bankSky': True, 'bankBurnM': 2200}
+    w = lambda a, b, **o: {'fromM': a, 'toM': b, 'surface': 'worn', 'tone': 1.22, 'warm': .1, **o}
+    S['road'] = {'markings': 'fr', 'surface': 'worn', 'zones': [w(0, 1300, surface='fresh', tone=1.16), w(1300, KAS + 500, pavedM=6.2, centre=.6), w(KAS + 500, DOWN, pavedM=6.4, centre=.8, patches=.25), w(DOWN, END, surface='fresh', tone=1.16)]}
+    S['groundMesh'].update(easeM=[8, 30], fineRoad=True); S['switchbacks'] = True; S['hairpinWalls'] = {'minDropM': 1, 'parapetM': .6, 'color': '#b0a590'}
+    S['verge']['markers']['climbs'] = [{'name': 'Meteora', 'fromM': 2400, 'toM': 6700}]
+    S['mountainRoad'].update(guardwalls=[{'fromM': 2400, 'toM': DOWN, 'dropM': 3.5, 'openAtBuildingsM': 14, 'stones': ['#b0a590', '#a2977f', '#beb39c']}], culverts={'fromM': 1800, 'toM': DOWN, 'minDepthM': 3, 'maxCount': 16}, chevrons={'fromM': 2000, 'chevronDeg': 60})
+    S['poles'] = {'side': 'left', 'spacingM': 42, 'lateralM': 6.2, 'toM': KAS + 600}
+    S['buildingKit'] = kit([{'preset': 'thessalia'}], reachM=4200)
+    S['andenes'] = {'fromM': 0, 'toM': END, 'widthM': 1.7, 'frontM': 26, 'reachM': 800, 'streetsM': 40, 'maxGrade': .3, 'zones': [[0, 700], [KAS - 300, KAS + 260], [12100, END]], 'forecourts': []}
+    S['paving'] = [{'fromM': 0, 'toM': 190, 'reachM': 22, 'color': '#b9ae9a', 'pattern': 'slab'}, {'fromM': END - 160, 'toM': END, 'reachM': 22, 'color': '#b9ae9a', 'pattern': 'slab'}, {'fromM': MEG - 40, 'toM': MEG + 60, 'reachM': 16, 'color': '#aaa08c', 'pattern': 'plain'}]
+    S['treeRows'] = [row(200, 640, 8, scale=.8), row(KAS - 260, KAS + 200, 7.8, 'left', scale=.8), row(12300, END - 180, 8.2, scale=.85)]
+    S['raceDay'] = race(FIN, END, [(0, 120, 1.3, 3, .96, 'Kalambaka'), (120, 420, .7, 2, .88, 'Kalambaka'), (KAS - 80, KAS + 80, .4, 2, .8, 'Kastraki'), (MEG - 60, MEG + 80, .35, 2, .8, 'Great Meteoron'), (6560, 6760, .5, 2, .85, 'The high road'), (END - 620, END - 200, .7, 2, .9, 'Kalambaka'), (END - 200, END, 1.3, 3, .96, 'The plateia')], ['ΜΕΤΕΩΡΑ', 'METEORA ♥', 'ΚΑΛΑΜΠΑΚΑ', 'ΨΗΛΑ'], 92, [GR] * 4 + [LEFKO, ELIA], kom=[(6660, 'Meteora')], start=None)
+    S['raceDay'].update(kmToGo=[], barriers=[{'fromM': 0, 'toM': 420}, {'fromM': END - 560, 'toM': END}]); S['raceDay']['labels'].update(finish='ΕΚΚΙΝΗΣΗ · ΤΕΡΜΑ')
+    S['boards'] = [info(110, 'Γύρος των Μετεώρων|Meteora Loop', '2 laps · 13.6 km'), town(KAS - 330, 'Καστράκι|Kastraki'), info(KAS + 560, 'Μετέωρα|Meteora', '3.9 km · 6.6 %'), info(NIK - 110, 'Άγιος Νικόλαος|Saint Nicholas'), info(MEG + 30, 'Μεγάλο Μετέωρο|Great Meteoron'), info(VAR + 60, 'Βαρλαάμ|Varlaam'), info(ROU - 60, 'Ρουσάνου|Roussanou'), alt(6660, 'Μετέωρα|Meteora', 536), info(TRI - 60, 'Αγία Τριάδα|Holy Trinity'), info(TRI + 300, 'Άγιος Στέφανος|Saint Stephen'), town(12050, 'Καλαμπάκα|Kalambaka')]
+    P = S['place']; M = {'megalo': (39.7263, 21.6260, 110, 613, 150), 'varlaam': (39.7250, 21.6299, 125, 560, 150), 'rousanou': (39.7230, 21.6325, 92, 492, 200), 'nikolaos': (39.7235, 21.6247, 78, 405, 120), 'triada': (39.7127, 21.6368, 140, 575, 60), 'stefanos': (39.7094, 21.6397, 120, 580, 150)}
+    for k, (la, lo, h, top, b) in M.items(): P.append(pinned(f'gr_{k}', la, lo, b, yAbs=top - h, clearM=10))
+    bare = crags('meteora', (39.7040, 21.6120, 39.7320, 21.6560), 40, 95, 48, skip=[((la, lo), 130) for la, lo, *_ in M.values()]); kinds = (('gr_vrachos', 95), ('gr_vrachosb', 84), ('gr_vrachosc', 120))
+    for i, (pr, h, la, lo) in enumerate(bare): a, H = kinds[i % 3]; P.append(pinned(a, round(la, 6), round(lo, 6), (i * 67) % 360, yAbs=round(h + (42, 58, 74)[i % 3] - H, 1), clearM=6))
+    P += CH[1]
+    P += [put('gr_petra', m, sd, l, clearM=5, unlessBuilt=4, rot=r) for m, sd, l, r in ((2500, 'left', 14, 0), (2900, 'right', 16, 40), (3560, 'left', 14, 80), (4400, 'right', 15, 20), (5000, 'right', 13, 60), (6100, 'left', 15, 0), (7300, 'left', 14, 120), (8700, 'right', 15, 45), (9600, 'left', 14, 10))]
+    P += [put('gr_xoklisi', m, sd, 15, clearM=7, unlessBuilt=6) for m, sd in ((KAS + 420, 'right'), (9900, 'left'))] + [put('gr_dichty', VAR + 90, 'left', 9, clearM=3), put('gr_dichty', MEG + 50, 'left', 9, clearM=3)] + [put('gr_proskynitari', m, sd, 6.8, unlessBuilt=2) for m, sd in ((900, 'right'), (KAS + 300, 'left'), (NIK + 60, 'right'), (5700, 'right'), (TRI + 80, 'left'), (10300, 'right'), (11600, 'left'))]
+    P += [put('gr_taverna', m, sd, 11, clearM=6, unlessBuilt=3) for m, sd in ((150, 'right'), (330, 'left'), (KAS - 40, 'right'), (KAS + 120, 'left'), (END - 260, 'left'))] + [put('gr_simaia', m, sd, 8, unlessBuilt=2) for m, sd in ((30, 'right'), (KAS + 20, 'right'), (6680, 'right'), (END - 40, 'left'))] + [put('gr_pithoi', m, sd, 7.2, unlessBuilt=1.5) for m, sd in ((100, 'left'), (240, 'right'), (KAS, 'left'), (MEG + 20, 'right'))]
+    P += [put('gr_elies', m, sd, l, clearM=13, unlessBuilt=11) for m, sd, l in ((1250, 'left', 26), (2050, 'right', 26), (11200, 'right', 28), (11700, 'left', 26))]
+    P += parked(R, [(m, R.choice(('left', 'right'))) for m in (460, 520, 700, 1050, KAS - 200, KAS + 170, MEG - 20, MEG - 8, MEG + 80, VAR + 20, ROU + 60, 6700, 6712, 6724, TRI + 20, 12400, 12700, 13000)])
+    S['life'].update(eagles=6, ravens=6)
+    S['finishView'] = {**FINISH_VIEW, 'coastM': 30, 'bearingDeg': 12, 'side': 'left', 'pushM': 8, 'liftM': 14, 'pitchDeg': 9, 'arcM': 8, 'arcUpM': 5}
+    S.pop('roadStub', None); S['preview'] = {'positionM': ROU - 200, 'camera': 'chase'}; return S
+
+
+# ====================================================================================== Mount Olympus
+def olympus():
+    END = (len(line('olympus')) - 1) * 10; FIN = END - 60; R = random.Random(93); N = lambda la, lo: near('olympus', la, lo)[0]
+    STA, HIGH, DIO = 5910, 13500, N(40.0955, 22.4335)
+    S = base('olympus', 'Mount Olympus', 'Litochoro, Macedonia, Greece',
+             'To the roof of the gods. From the stone streets of Litochoro the park road climbs the shoulder of Mount Olympus in long loops, the Aegean behind you, black pine closing in and the snow of Mytikas standing over the Enipeas gorge. Over the high bend at eleven hundred metres, down to the old monastery, and a last kick to Prionia, where the road stops and the path to Zeus begins.', 9303,
+             ['models/ellada/olympos.json', 'models/italia/kit.json'])
+    CH = churches('olympus', 230, 'gr_xoklisi', 'gr_naos'); S['osm'].update(corridorM=1300); S['places'].update(buildingsM=230, none=CH[0])
+    S['terrainBuild'].update(padM=9000)
+    S['sound'] = {'note': 'wind in black pines, the Enipeas a long way down, goat bells; shouting at Prionia', 'base': {'woods': .45, 'open': .3}}
+    S['timeOfDay'] = 'morning'; S['lighting'] = {'baked': 'morning', 'sun': {'elev': 40, 'az': 132}, 'windowM': 6000, 'tune': {'exposure': 1.12, 'hemiI': 1.25, 'top': '#3f80cf', 'horizon': '#dde8ee', 'sun': '#fff2dc'}}
+    S['effects'] = {'canopyShade': {}, 'grade': {'saturation': 1.12, 'contrast': .08, 'warm': .14, 'lift': .015, 'sun': 1.12, 'sky': 1.0}}
+    S['palette'] = {**S['palette'], 'grass': '#86994e', 'meadow': '#93a256', 'rock': '#b8b2a8', 'cliff': '#bdb6aa', 'cutRock': '#b0a692', 'scree': '#cfc9be', 'forest': '#3f5c36', 'canopy': '#34502e', 'shrub': '#6f7f44', 'water': '#4f8f9a', 'shallowWater': '#7fb0ac', 'hay': '#b0a868', 'farmland': '#a0a45c', 'village': '#a59a86', 'villageAmount': .6, 'farTint': '#9ab0c6', 'farTintAmount': .34, 'alpineScree': .8, 'turfNeutral': .3}
+    S['snowLineM'], S['treelineM'] = 1960, 1900
+    S['vegetation'] = med_vegetation([{'maxM': 520, 'mix': {'leccio': .34, 'roverella': .26, 'blackpine': .2, 'fieldmaple': .1, 'cipresso': .1}, 'wet': {'platane': .8, 'ash': .2}}, {'maxM': 900, 'mix': {'blackpine': .6, 'roverella': .2, 'beech': .2}, 'shady': {'beech': .5, 'blackpine': .5}}, {'maxM': 1500, 'mix': {'blackpine': .56, 'beech': .3, 'afir': .14}, 'shady': {'beech': .6, 'afir': .2, 'blackpine': .2}}, {'mix': {'blackpine': 1}}],
+                                     {'platane': .4, 'leccio': .2, 'cipresso': .2, 'fieldmaple': .2}, GREEN, ['pratino', 'erbaverde', 'pratino', 'malva', 'erbasecca', 'erbaverde'], {'beech': .5, 'roverella': .3, 'leccio': .2}, forestDensity=.7, offRoad=True, vergeDensity=.85, treeScale=[.7, 1.0])
+    S['viewLanes'] = [{'fromM': a, 'toM': b, 'widthM': 24} for a, b in ((700, 1000), (2100, 2500), (5750, 6150), (9350, 11250), (12050, 14500), (15900, 16300))]
+    Z = S['vegetation']['zones']; Z['dryBelowM'] = 0; Z['conifer'] = {'blackpine': .85, 'afir': .15}; Z['alpine'] = {'blackpine': 1}; Z['crowns'] = {**ITA_CROWNS, 'platane': [6.6, 5.8], 'ash': [5, 4.6], 'beech': [4.2, 3], 'fieldmaple': [4.5, 4]}
+    S['vegetation']['windows'].update(everyM=520, lengthM=260, reachM=460, downhillM=320, keep=.06, atLengthM=300, at=[2300, 4000, STA, 7300, 8800, 10300, 11600, HIGH, DIO, 16000, 17200])
+    suite(S, 'holm oak and maquis low down, black pine and beech above, fir in the shade', .3, .32, ['#86994a', '#95a656', '#788e42', '#a2aa5c'], .08)
+    S['vista'] = {'rock': {'ribs': .9, 'ledges': .6, 'scree': .5, 'cuts': .6}, 'snow': {'gullies': .95, 'ledges': .5, 'blanket': .8}, 'meadow': {'mottle': 1.0}, 'forest': {'crowns': 1.0, 'boost': 1.5}, 'haze': {'strength': .2, 'rangeM': 20000, 'falloffM': 1600, 'blue': .6}, 'ridgeInk': {'strength': .3, 'thresh': .22, 'startM': 500}, 'clouds': {'count': 20, 'minM': 4500, 'maxM': 16000, 'spanM': 1300}}
+    S['atmosphere'] = {'fogNearM': 6000, 'fogFarM': 80000, 'airDensity': .00009, 'airFalloff': .0012}
+    S['weather'] = {'presets': ['clear', 'clouds', 'rain'], 'labels': {'clear': 'A clear May morning', 'clouds': 'Cloud on the summits', 'rain': 'Zeus’s weather'}}
+    S['farLand'] = {'file': 'routes/scenes/olympus-far.json', 'nearM': 8000, 'holeM': 5000, 'visibilityM': 110000}
+    w = lambda a, b, **o: {'fromM': a, 'toM': b, 'surface': 'worn', 'tone': 1.24, 'warm': .1, **o}
+    S['road'] = {'markings': 'fr', 'surface': 'worn', 'zones': [w(0, 700, surface='fresh', tone=1.16), w(700, HIGH, pavedM=6.4, centre=.8, patches=.2), w(HIGH, FIN - 200, pavedM=6, centre=.5, patches=.35), w(FIN - 200, END, pavedM=6, centre=0, edges=False)]}
+    S['groundMesh'].update(easeM=[9, 34], fineRoad=True); S['switchbacks'] = True; S['hairpinWalls'] = {'minDropM': 1, 'parapetM': .5, 'color': '#b5ae9f'}
+    S['verge']['markers']['climbs'] = [{'name': 'Mount Olympus', 'fromM': 900, 'toM': HIGH}]; S['verge']['debris'] = [{'fromM': 6500, 'toM': END - 400, 'density': .3}]
+    S['mountainRoad'].update(guardwalls=[{'fromM': 900, 'toM': HIGH, 'style': 'wbeam', 'dropM': 4, 'openAtBuildingsM': 14}, {'fromM': HIGH, 'toM': FIN - 100, 'dropM': 4, 'openAtBuildingsM': 14, 'stones': ['#b5ae9f', '#a69f90', '#c2bbac']}], culverts={'fromM': 800, 'toM': END, 'minDepthM': 3, 'maxCount': 26}, chevrons={'fromM': 900, 'chevronDeg': 60})
+    S['poles'] = {'side': 'left', 'spacingM': 44, 'lateralM': 6.2, 'toM': 1500}
+    S['buildingKit'] = kit([{'preset': 'olympos'}], reachM=4200)
+    S['andenes'] = {'fromM': 0, 'toM': 900, 'widthM': 1.6, 'frontM': 26, 'reachM': 700, 'streetsM': 40, 'maxGrade': .3, 'zones': [[0, 700]], 'forecourts': []}
+    S['paving'] = [{'fromM': 0, 'toM': 240, 'reachM': 18, 'color': '#b0a690', 'pattern': 'slab'}, {'fromM': FIN - 110, 'toM': END, 'reachM': 20, 'color': '#a89e8a', 'pattern': 'plain'}]
+    S['treeRows'] = [row(60, 420, 7.8, scale=.8)]
+    S['raceDay'] = race(FIN, END, [(0, 240, .7, 2, .8, 'Litochoro'), (STA - 70, STA + 90, .35, 2, .8, 'Stavros'), (HIGH - 160, HIGH + 60, .5, 2, .88, 'The high bend'), (FIN - 2300, FIN - 1200, .35, 2, .88, 'The last wall'), (FIN - 1200, FIN - 420, .6, 2, .92, 'The last kilometre'), (FIN - 420, FIN - 130, 1.0, 3, .95, 'Prionia'), (FIN - 130, END, 1.3, 3, .97, 'Finish')], ['ΟΛΥΜΠΟΣ', 'ΔΙΑΣ', 'ZEUS ♥', 'ΜΥΤΙΚΑΣ', 'ΟΙ ΘΕΟΙ ΒΛΕΠΟΥΝ'], 93, [GR] * 4 + [LEFKO, ['h', '#f4f5f0', '#8fb0d0']], kom=[(HIGH, 'Mount Olympus')])
+    S['boards'] = [info(60, 'Ανάβαση των Θεών|Climb of the Gods', f'Prionia {END / 1000:.1f} km'), town(90, 'Λιτόχωρο|Litochoro'), info(900, 'Εθνικός Δρυμός Ολύμπου|Olympus National Park', '12.6 km · 6.6 %'), info(STA - 80, 'Σταυρός|Stavros', '944 m' if 0 else 'Refuge'), info(9000, 'Μύτικας|Mytikas', '2,918 m'), alt(HIGH, 'Όλυμπος|Olympus', 1128), info(DIO - 80, 'Άγιος Διονύσιος|Saint Dionysios'), info(FIN - 900, 'Πριόνια|Prionia', '0.9 km')]
+    P = S['place']; P += CH[1]; side = I.uphill('olympus', .5); up = lambda m: side(m) or 'right'
+    P += [put('gr_pylon', 960, 'right', 0, facing='along', overRoad=True, clearM=5), put('gr_katafygio', STA, 'right', 26, clearM=14), put('gr_monidion', DIO, 'left', 42, clearM=28, y=-1), put('gr_prionia', FIN + 10, 'left', 17, clearM=12), pinned('gr_thronos', 40.0880, 22.3590, 60, yAbs=2680, clearM=1), pinned('gr_thronos', 40.0840, 22.3600, 100, yAbs=2700, clearM=1)]
+    P += [put('gr_xoklisi', m, up(m), 15, clearM=7, unlessBuilt=6) for m in (1900, 6900, 12100)] + [put('gr_pigi', m, up(m), 7.4, clearM=4, unlessBuilt=3) for m in (3300, 9700, 14900, FIN - 160)] + [put('gr_xyla', m, up(m), 9, clearM=4, unlessBuilt=3, rot=r) for m, r in ((4600, 0), (7900, 10), (10800, 0), (12900, -8), (15800, 0), (16900, 5))]
+    P += [put('gr_agriogida', m, sd, 15, clearM=6, unlessBuilt=5) for m, sd in ((5300, up(5300)), (8500, up(8500)), (11300, up(11300)), (HIGH + 240, up(HIGH + 240)), (16300, up(16300)))] + [put('gr_petra', m, up(m), 11, clearM=4, unlessBuilt=4, rot=m % 90) for m in (2700, 3900, 6300, 8100, 9300, 11900, 14200, 15400, 17000)]
+    P += [put('gr_taverna', m, sd, 11, clearM=6, unlessBuilt=3) for m, sd in ((130, 'left'), (300, 'right'), (FIN - 60, 'right'))] + [put('gr_simaia', m, sd, 8, unlessBuilt=2) for m, sd in ((30, 'right'), (STA + 24, 'right'), (FIN - 20, 'right'))] + [put('gr_proskynitari', m, up(m), 6.8, unlessBuilt=2) for m in (1400, 2900, 5100, 7500, 10200, 12500, 14400, 16600)] + [put('gr_pithoi', m, sd, 7.2, unlessBuilt=1.5) for m, sd in ((100, 'right'), (220, 'left'))]
+    P += parked(R, [(m, R.choice(('left', 'right'))) for m in (170, 360, 480, 620, STA - 30, STA - 18, STA + 50, HIGH + 90, HIGH + 102, DIO - 30, DIO - 18, FIN - 260, FIN - 248, FIN - 236, FIN - 180)])
+    S['life'].update(eagles=6, ravens=6)
+    S['finishView'] = {**FINISH_VIEW, 'coastM': 24, 'brakeMps2': 4, 'bearingDeg': 275, 'side': 'left', 'pushM': 10, 'liftM': 18, 'pitchDeg': 13, 'arcM': 8, 'arcUpM': 6, 'clear': {'fromDeg': -60, 'toDeg': 60, 'rM': 220, 'dipDeg': -10}}
+    S['preview'] = {'positionM': 8800, 'camera': 'chase'}; return S
+
+
+# ====================================================================================== Athens
+def athens():
+    L = line('athens'); END = (len(L) - 1) * 10; N = lambda la, lo: near('athens', la, lo)[0]; MOUTH = N(37.96922, 23.74035); FIN = END - 50; R = random.Random(94)
+    TOM, NEA, RAF, PIK, PAL, STV, AGP, CHO, AMP, HIL, IRO = N(38.1181, 23.9784), N(38.0870, 23.9760), N(38.0215, 23.9823), N(38.0030, 23.9270), N(38.0046, 23.8850), N(38.0110, 23.8390), N(38.0138, 23.8230), N(38.0015, 23.7885), N(37.9870, 23.7610), N(37.9760, 23.7500), N(37.9757, 23.7406)
+    S = base('athens', 'Athens', 'Marathon to Athens, Greece',
+             'The road the messenger ran, all forty-two kilometres. From the start at Marathon round the soldiers’ tomb, down the coast through olive groves to Rafina, then the long drag up between the hills to the pass at Stavros, and the fall into Athens: Mesogeion, the embassies, the palace guards, and through the marble gates of the Panathenaic Stadium. A gold November evening.', 9404,
+             ['models/ellada/athina.json', 'models/italia/kit.json'])
+    CH = churches('athens', 90, 'gr_ekklisiab', 'gr_naos', 120, [(37.96835, 23.74103, 130)]); S['osm'].update(corridorM=420, tileDeg=.01); S['places'].update(buildingsM=80, trimM=8.2, powerM=0, none=CH[0] + [[37.96835, 23.74103, 130], [38.11815, 23.97850, 40]])
+    S['sea'] = True; S['oceanSide'] = 'left'
+    S['terrainBuild'].update(padM=5000, coastline='e', lakes=False, osmWater=False, levels=[[37.96922, 23.74035, 148, 262, 60, round(L[MOUTH // 10][2] - .25, 1)]], spotHeights=road_spots('athens', ((MOUTH - 200, END),)), spotReachM=40)
+    S['sound'] = {'note': 'cicadas and sea wind on the coast; the city closed to cars; then sixty thousand on marble', 'base': {'woods': .15, 'open': .25}}
+    S['timeOfDay'] = 'midday'; S['lighting'] = {'baked': 'midday', 'sun': {'elev': 18, 'az': 238}, 'windowM': 5000, 'tune': {'exposure': 1.06, 'top': '#4f86cf', 'horizon': '#f6d9b4', 'sun': '#ffd296', 'hemiSky': '#f1e9e6', 'hemiGround': '#a89680', 'hemiI': 1.15}}
+    S['effects'] = {'canopyShade': {}, 'grade': {'saturation': 1.1, 'contrast': .07, 'warm': .14, 'lift': .02, 'sun': 1.18, 'sky': 1.05}}
+    S['palette'] = {**S['palette'], 'grass': '#a3a05c', 'meadow': '#b0a866', 'rock': '#bfb098', 'cliff': '#bfae92', 'cutRock': '#b8a688', 'scree': '#c9bca2', 'water': '#2f7090', 'shallowWater': '#5f9fa8', 'forest': '#6a7a42', 'canopy': '#5c6e3a', 'shrub': '#86884e', 'hay': '#bfae70', 'farmland': '#b3a266', 'village': '#b5aa98', 'villageAmount': .8, 'farTint': '#bda99c', 'farTintAmount': .36, 'turfNeutral': .4}
+    S['vegetation'] = med_vegetation([{'mix': {'olivo': .34, 'pinodom': .3, 'cipresso': .16, 'leccio': .2}}], {'olivo': .26, 'pinodom': .22, 'cipresso': .18, 'platane': .14, 'palmizio': .1, 'leccio': .1}, GRASS, ['erbasecca', 'pratino', 'erbasecca', 'malva', 'rosmarino'], {'olivo': .6, 'leccio': .4}, forestDensity=.55, vergeDensity=.45, offRoad=True, offPaving=True)
+    S['vegetation']['zones']['crowns'] = {**ITA_CROWNS, 'platane': [6.6, 5.8]}
+    suite(S, 'olives, stone pines and cypress along the road, planes and bitter oranges in the streets', .28, .2, ['#a89c58', '#b5a864', '#98924e', '#8f9850'], .04)
+    S['vista'] = {'rock': {'ribs': .3, 'ledges': .5, 'scree': .2, 'cuts': .3}, 'meadow': {'mottle': .8}, 'forest': {'crowns': .7, 'boost': 1.2}, 'haze': {'strength': .46, 'rangeM': 8000, 'falloffM': 600, 'blue': .2}, 'ridgeInk': {'strength': .22, 'thresh': .22, 'startM': 500}, 'clouds': {'count': 18, 'minM': 5000, 'maxM': 15000, 'spanM': 900}}
+    S['atmosphere'] = {'fogNearM': 2600, 'fogFarM': 30000, 'airDensity': .00026, 'airFalloff': .0014}
+    S['weather'] = {'presets': ['clear', 'clouds', 'rain'], 'labels': {'clear': 'Gold evening', 'clouds': 'Cloud over Hymettus', 'rain': 'November rain'}}
+    w = lambda a, b, **o: {'fromM': a, 'toM': b, 'surface': 'fresh', 'tone': 1.16, 'warm': .08, **o}
+    S['road'] = {'markings': 'fr', 'surface': 'fresh', 'zones': [w(0, TOM - 700), w(TOM - 700, TOM + 900, surface='worn', tone=1.22, pavedM=6.4), w(TOM + 900, AGP), w(AGP, MOUTH - 30, tone=1.12), w(MOUTH - 30, END, tone=.72, warm=.3, centre=0, edges=False)]}
+    S['groundMesh'].update(fineRoad=True)
+    S['verge']['markers']['climbs'] = [{'name': 'Stavros', 'fromM': 17300, 'toM': STV}]
+    S['mountainRoad'].update(guardwalls=[{'fromM': NEA + 2000, 'toM': RAF + 4000, 'style': 'wbeam', 'dropM': 4, 'openAtBuildingsM': 14}], culverts={'fromM': 1000, 'toM': PAL, 'minDepthM': 3, 'maxCount': 14})
+    S['poles'] = {'side': 'left', 'spacingM': 46, 'lateralM': 7.4, 'toM': PIK}
+    S['buildingKit'] = kit([{'fromM': 0, 'toM': STV - 1500, 'preset': 'attiki'}, {'fromM': STV - 1500, 'toM': AGP + 1500, 'preset': 'attiki', 'minFloors': {'n': 3, 'withinM': 90}, 'maxFloors': 6, 'shops': .7}, {'fromM': AGP + 1500, 'preset': 'athina'}], reachM=2600, detailReachM=320, lowKeepM=130)
+    S['andenes'] = {'fromM': 0, 'toM': END, 'widthM': 2, 'frontM': 28, 'reachM': 700, 'streetsM': 40, 'maxGrade': .3, 'zones': [[NEA - 600, NEA + 900], [PIK - 500, PIK + 500], [PAL - 700, PAL + 900], [STV - 1200, MOUTH - 40]], 'forecourts': []}
+    pv = lambda a, b, r, c='#b5ab99', p='slab', **o: {'fromM': a, 'toM': b, 'reachM': r, 'color': c, 'pattern': p, **o}
+    S['paving'] = [pv(0, 220, 26, '#c9bfa8'), pv(TOM - 60, TOM + 60, 14), pv(STV, AMP, 12, '#b0a696'), pv(AMP, MOUTH - 120, 14, '#b5ab99'), pv(MOUTH - 120, MOUTH - 4, 46, '#d6ccb6'), pv(MOUTH - 4, END, 18, '#6a625c', 'plain')]
+    S['treeRows'] = [row(230, 900, 9, sp=('olivo0', 'olivo1'), e=12), row(TOM + 900, NEA - 700, 9.4, 'left', ('pinodom0', 'cipresso0', 'olivo0'), 16), row(NEA + 1000, NEA + 2400, 9.4, sp=('pinodom0', 'olivo1'), e=16), row(13200, 15800, 9.4, sp=('pinodom0', 'pinodom1', 'cipresso1'), e=17), row(RAF + 600, PIK - 700, 9.4, sp=('olivo0', 'pinodom0', 'olivo1'), e=15), row(PIK + 700, PAL - 800, 9.4, 'left', ('cipresso0', 'olivo0'), 15),
+                     row(STV + 200, AMP, 8.6, 'right', ('olivo0', 'platane0'), 14, scale=.75), row(AMP + 300, IRO - 60, 8.6, scale=.85), row(IRO + 40, MOUTH - 130, 8.2, scale=.95)]
+    S['raceDay'] = race(FIN, END, [(0, 240, .9, 2, .85, 'Marathon'), (TOM - 80, TOM + 80, .35, 2, .8, 'The Tomb'), (NEA - 80, NEA + 80, .35, 2, .8, 'Nea Makri'), (RAF - 70, RAF + 70, .3, 2, .8, 'Rafina'), (PAL - 70, PAL + 70, .3, 2, .8, 'Pallini'), (STV - 120, STV + 120, .5, 2, .85, 'Stavros'), (HIL - 100, HIL + 100, .4, 2, .85, 'Vasilissis Sofias'), (MOUTH - 420, MOUTH - 20, .9, 3, .93, 'Irodou Attikou'), (MOUTH + 6, FIN - 4, .5, 1, .97, 'The Stadium')], ['ΝΕΝΙΚΗΚΑΜΕΝ', '42,195', 'ΑΘΗΝΑ ♥', 'ΜΑΡΑΘΩΝΑΣ', 'ΦΕΙΔΙΠΠΙΔΗΣ', 'ΤΟ ΣΤΑΔΙΟ'], 94, [GR] * 4 + [LEFKO, ELIA], kom=[(STV - 20, 'Stavros')])
+    S['raceDay']['barriers'] = [{'fromM': 0, 'toM': 240}, {'fromM': MOUTH - 520, 'toM': MOUTH - 14}]
+    S['boards'] = [info(60, 'Δρόμος του Αγγελιοφόρου|The Messenger’s Road', 'Athens 42.195 km'), info(TOM - 90, 'Τύμβος Μαραθώνος|Tomb of Marathon'), town(NEA - 620, 'Νέα Μάκρη|Nea Makri'), town(RAF - 300, 'Ραφήνα|Rafina'), town(PIK - 420, 'Πικέρμι|Pikermi'), info(21100, 'Ημιμαραθώνιος|Half way', '21.1 km'), town(PAL - 700, 'Παλλήνη|Pallini'), alt(STV - 10, 'Σταυρός|Stavros', 247), town(AGP - 300, 'Αγία Παρασκευή|Agia Paraskevi'), town(CHO, 'Χολαργός|Cholargos'), town(AMP - 200, 'Αθήνα|Athens'), info(HIL - 300, 'Κέντρο|Centre', 'Stadium 1.8 km'), info(MOUTH - 360, 'Παναθηναϊκό Στάδιο|Panathenaic Stadium')] + [info(m * 1000, f'{m}|km', side='left') for m in (5, 10, 15, 25, 30, 35, 40)]
+    P = S['place']; lev = round(L[MOUTH // 10][2] + .02, 2)
+    P += [pinned('gr_stadio', 37.96922, 23.74035, 328, yAbs=lev, clearM=4), pinned('gr_akropoli', 37.97155, 23.72620, 0, yAbs=round(ground(37.97155, 23.72670) - 25, 1), clearM=60), pinned('gr_lykavittos', 37.98195, 23.74310, 190, yAbs=round(ground(37.98195, 23.74310) - 22, 1), clearM=30), pinned('gr_tymvos', 38.11815, 23.97850, near('athens', 38.1181, 23.9784)[1] and 180, clearM=28)]
+    P += CH[1]
+    P += [put('gr_afetiria', 60, 'right', 22, clearM=16), put('gr_floga', 110, 'left', 12, clearM=6), put('gr_floga', MOUTH - 70, 'left', 19, clearM=6), put('gr_simaia', 24, 'left', 9), put('gr_simaia', 40, 'left', 9), put('gr_simaia', MOUTH - 46, 'right', 17), put('gr_simaia', MOUTH - 46, 'left', 17)]
+    P += [put('gr_megaro', m, sd, 25, clearM=15) for m, sd in ((AMP + 900, 'left'), (HIL + 420, 'right'), (IRO - 520, 'left'), (IRO - 260, 'left'), (IRO + 160, 'left'), (IRO + 330, 'left'))] + [put('gr_evzonos', m, 'left', 7.4, unlessBuilt=1) for m in (IRO + 120, IRO + 132, IRO + 300)] + [put('gr_evzonos', MOUTH - 130, 'right', 9)]
+    P += [put('gr_elies', m, sd, l, clearM=13, unlessBuilt=11) for m, sd, l in ((1200, 'left', 27), (1700, 'right', 27), (2300, 'left', 28), (3100, 'right', 27), (TOM + 1500, 'right', 27), (6600, 'left', 28), (7400, 'right', 27), (8200, 'left', 28), (13600, 'right', 28), (15200, 'left', 28), (18500, 'right', 27), (19400, 'left', 28), (20300, 'right', 28), (21600, 'left', 27), (24300, 'right', 28), (25500, 'left', 28), (28300, 'right', 28))]
+    P += [put('gr_stili', m, sd, 15, clearM=6, unlessBuilt=5) for m, sd in ((300, 'right'), (TOM - 260, 'left'), (10400, 'left'), (19900, 'left'), (28700, 'left'))] + [put('gr_ekklisiab', m, sd, 18, clearM=8, unlessBuilt=7) for m, sd in ((5600, 'left'), (12100, 'right'), (16400, 'left'), (22400, 'right'), (27900, 'left'))] + [put('gr_proskynitari', m, sd, 8.6, unlessBuilt=2) for m, sd in ((900, 'right'), (3600, 'left'), (7900, 'right'), (11300, 'left'), (14400, 'right'), (18000, 'left'), (20800, 'right'), (25100, 'left'))]
+    P += [put('gr_taverna', m, sd, 13, clearM=6, unlessBuilt=3) for m, sd in ((170, 'left'), (TOM + 160, 'right'), (NEA + 40, 'left'), (NEA + 300, 'right'), (RAF + 60, 'right'), (PIK, 'left'), (PAL + 40, 'right'))]
+    for k, m in enumerate(every(STV, AMP, 620)): P += [put('gr_periptero', m, ('right', 'left')[k % 2], 9.4, clearM=2, unlessBuilt=1), put('gr_metro', m + 300, ('left', 'right')[k % 2], 9.8, clearM=2, unlessBuilt=2)]
+    P += [put('gr_periptero', m, sd, 9.4, unlessBuilt=1, clearM=2) for m, sd in ((HIL + 60, 'right'), (IRO - 420, 'right'), (MOUTH - 210, 'right'))] + [put('gr_fanari', m, sd, 7.2, unlessBuilt=.5) for m in every(AMP, MOUTH - 130, 40) for sd in ('right',)] + [put('gr_taxi', m, 'right', 8.6, facing='along', clearM=2, unlessBuilt=1.5) for m in (AGP + 400, AGP + 407, CHO + 200, CHO + 207, AMP + 600, AMP + 607, AMP + 614, HIL + 200, HIL + 207)] + [put('gr_leoforeio', m, 'right', 9.2, facing='along', clearM=3, unlessBuilt=2) for m in (AGP - 600, CHO + 800, AMP + 1100)]
+    P += E.parked(R, CARS, [(m, R.choice(('left', 'right'))) for m in (700, 2000, 5900, NEA - 300, NEA + 420, NEA + 700, 12700, 16900, RAF + 240, PIK - 200, PIK + 240, PAL - 300, PAL + 300, 29000, STV - 700, STV + 500, AGP + 900, CHO - 400, AMP - 500)], 7.6)
+    S['farCity'] = {'box': [23.700, 37.945, 23.835, 38.022], 'cellM': 150, 'clearM': 170, 'file': 'routes/scenes/athens-farcity.json', 'storeys': [3, 6], 'mansard': False, 'floorM': 600, 'maxBlocks': 9000, 'tiers': ['balanced', 'high'], 'lowBlocks': 2200, 'walls': ['#f1ece0', '#e9dfcc', '#e3d5ba', '#f4f1e6', '#dcd6c8', '#e8cdb4'],
+                    'keepOut': [[37.9716, 23.7262, 330], [37.9820, 23.7431, 380], [37.9690, 23.7395, 300], [37.9730, 23.7370, 330], [37.9675, 23.7235, 350], [37.9700, 23.7330, 220], [37.9900, 23.8000, 10]]}
+    S['life'].update(eagles=1, ravens=4)
+    S['finishView'] = {**FINISH_VIEW, 'coastM': 24, 'brakeMps2': 4, 'bearingDeg': 322, 'side': 'left', 'pushM': 6, 'liftM': 17, 'pitchDeg': -3, 'arcM': 10, 'arcUpM': 8}
+    S['preview'] = {'positionM': MOUTH - 60, 'camera': 'chase'}; return S
+
+
+SCENES = {'santorini': santorini, 'meteora': meteora, 'olympus': olympus, 'athens': athens}
+
+
+def main(): I.SCENES = SCENES; I.main()
+
+
+if __name__ == '__main__': main()
