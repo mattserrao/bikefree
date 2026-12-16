@@ -63,7 +63,7 @@ export const raceable = (r) => !!r && !r.endless && !r.endlessRide && !r.free;  
 function finishOf(r) {
   // ([1.0.2] owner: "allow laps for very short routes" — a tour stage of so many laps round a loop)
   if (raceStartNow()?.lengthM > 0) return raceStartNow().lengthM;   // ([1.6.1] a tour stage on part of a route)
-  const laps = raceStartNow()?.laps || 1, lap = r.netRide && !r.netOpen && r.lapM > 0 ? r.lapM : r.closed && r.total > 0 ? r.total : 0;
+  const laps = raceStartNow()?.laps || r.raceLaps || 1, lap = r.netRide && !r.netOpen && r.lapM > 0 ? r.lapM : r.closed && r.total > 0 ? r.total : 0;
   if (laps > 1 && lap > 0 && session.routeFinishM == null) return lap * laps;
   if (session.routeFinishM != null) return session.routeFinishM;
   if (session.routeGoalM != null) return session.routeGoalM;

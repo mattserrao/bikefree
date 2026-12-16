@@ -130,6 +130,11 @@ const CASES = {
   machupicchu: { maxStep: 6.5, minRadius: 6, maxRate: 7.5, maxAccel: 1.5, maxShift: 6, maxLength: .007 },   // (fourteen hairpins in 6.7 km)
   uyuni: { maxStep: 6.5, minRadius: 6, maxRate: 7.5, maxAccel: 1.5, maxShift: 6, maxLength: .004 },
   deathroad: { maxStep: 6.5, minRadius: 6, maxRate: 7.5, maxAccel: 1.5, maxShift: 6, maxLength: .004 },
+  // [spain, 16 Dec]
+  jaizkibel: { maxStep: 6.5, minRadius: 6, maxRate: 7.5, maxAccel: 1.5, maxShift: 6, maxLength: .003 },
+  sacalobra: { maxStep: 6.5, minRadius: 6, maxRate: 7.5, maxAccel: 1.5, maxShift: 6, maxLength: .008 },   // (twenty-six hairpins and the knot)
+  angliru: { maxStep: 6.5, minRadius: 6, maxRate: 7.5, maxAccel: 1.5, maxShift: 6, maxLength: .006 },
+  madrid: { maxStep: 6.5, minRadius: 6, maxRate: 7.5, maxAccel: 1.5, maxShift: 6, maxLength: .004 },
 };
 
 for (const [id, L] of Object.entries(CASES)) {

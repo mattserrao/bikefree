@@ -32,7 +32,7 @@ DEM_Z = 14
 with open(os.path.join(ROOT, 'routes', 'catalog.json')) as catalog_file:
     PARKS = {p['id']: {**p['routing'], 'name': p['name'], 'park': p['park'],
                         'out_and_back': p.get('outAndBack', False),
-                        'one_way': p.get('oneWay', False)}
+                        'one_way': p.get('oneWay', False), 'lap_loop': p.get('lapLoop', False)}
              for p in json.load(catalog_file) if p.get('routing')}
 
 
@@ -481,8 +481,8 @@ def build(key):
     raw = route_legs(key, park) if park.get('legs') else route(key, park)
     pts = resample(raw, 10.0)
     if one:
-        pts, removed = prune_spurs_linear(pts) if not any(l['by'] in ('street', 'line') for l in park.get('legs', [])) else (pts, 0)   # (a street race comes back along the same boulevard)
-        pts, _ = fair_jogs(pts)
+        pts, removed = prune_spurs_linear(pts) if not park.get('keepLoops') and not any(l['by'] in ('street', 'line') for l in park.get('legs', [])) else (pts, 0)   # (a street race comes back along the same boulevard)
+        pts, _ = fair_jogs(pts, min_turn=park.get('jogDeg', 8.0))   # ([spain] jogDeg: Sa Calobra's S-bends are real)
         pts = resample(pts, 10.0)
         print(f'{key}: pruned {removed/1000:.1f} km of spurs')
     elif oab:
@@ -495,7 +495,7 @@ def build(key):
         # there and back: the same points in reverse (the turnaround point once)
         pts = pts + pts[-2::-1]
     else:
-        pts, removed = prune_spurs(pts)
+        pts, removed = prune_spurs(pts) if not any(l['by'] in ('street', 'line') for l in park.get('legs', [])) else (pts, 0)   # ([spain] Madrid's lap goes up and back down its avenues)
         pts, _ = fair_jogs(pts)
         if haversine(pts[0], pts[-1]) > 0.5:
             pts.append(pts[0])
@@ -514,6 +514,12 @@ def build(key):
     elif one:
         ground = dem.bare_sampler(pts, park['bareEarthM'], spots=park.get('spotHeights'), river=park.get('walledRiver')) if park.get('bareEarthM') else elevation
         eles = road_profile([max(park.get('min_ele', -1e9), ground(lat, lon)) for lat, lon in pts], **park.get('profile_opts', {}))
+        for a, b in park.get('ele_ramps', []):   # [spain] one even grade from a to b (metres): Sa Calobra's knot, which the 30 m model can't tell from the bridge it passes under
+            i0, i1 = a // 10, b // 10; y0, y1 = eles[i0], eles[i1]
+            for i in range(i0, i1 + 1): eles[i] = y0 + (y1 - y0) * (i - i0) / (i1 - i0)
+            src = list(eles)
+            for j in (i0, i1):
+                for i in range(j - 10, j + 11): eles[i] = sum(src[i + o] * (6 - abs(o)) for o in range(-5, 6)) / 36
         if park.get('ele_lead'):   # [peru-bolivia] a gorge road's first metres given [[m, ele], …] (the model puts the river's bank 20 m up and down); eases into the model's over 500 m
             K = park['ele_lead']; mL = K[-1][0]
             for i in range(len(eles)):
@@ -542,6 +548,18 @@ def build(key):
                 return K[-1][1]
             out = [at(i * 10) for i in range(half)]
         eles = out + out[-2::-1]
+    elif park.get('lap_loop') and park.get('profile_opts'):
+        # [spain, 16 Dec 2026] a city lap (Madrid): the bare-earth ground at surveyed heights, the road's profile taken round the join
+        ground = dem.bare_sampler(pts, park['bareEarthM'], spots=park.get('spotHeights')) if park.get('bareEarthM') else elevation
+        raw_e = [ground(lat, lon) for lat, lon in pts[:-1]]; n = len(raw_e)
+        e3 = road_profile(raw_e * 3, **park['profile_opts'])[n:2 * n]
+        for _ in range(3):   # the two carriageways of an avenue at one height
+            e2 = list(e3)
+            for i in range(n):
+                d, k = min(((haversine(pts[i], pts[j]), j) for j in range(n) if min(abs(i - j), n - abs(i - j)) > 25 and abs(pts[i][0] - pts[j][0]) < 4e-4 and abs(pts[i][1] - pts[j][1]) < 5e-4), default=(99, 0))
+                if d < 40: e2[i] = (e3[i] + e3[k]) / 2
+            e3 = [sum(e2[(i + o) % n] * w for o, w in zip(range(-4, 5), (1, 2, 3, 4, 5, 4, 3, 2, 1))) / 25 for i in range(n)]
+        eles = e3 + e3[:1]
     else:
         eles = [max(park.get('min_ele', -1e9), elevation(lat, lon)) for lat, lon in pts]
     ascent = 0.0
@@ -568,7 +586,7 @@ def build(key):
                     if sep > 400 and haversine(pts[i], pts[j]) < 12:
                         spurs += 1
     lo, hi = park['expect_km']
-    ok = lo <= (one_way if oab else total) / 1000 <= hi and (one or gap < 150) and (spurs == 0 or any(l['by'] in ('street', 'line') for l in park.get('legs') or []))
+    ok = lo <= (one_way if oab else total) / 1000 <= hi and (one or gap < 150) and (spurs == 0 or park.get('keepLoops') or any(l['by'] in ('street', 'line') for l in park.get('legs') or []))
     if oab:
         print(f'{key}: out and back, {one_way/1000:.1f} km ({one_way/1609.344:.1f} mi) each way')
     print(f'{key:11s} {total/1000:6.1f} km ({total/1609.344:5.1f} mi)  climb {ascent:6.0f} m ({ascent*3.28084:5.0f} ft)  '

@@ -281,13 +281,14 @@ def main():
             if not hit: allb.append({'ring': r, 'tags': {'building': 'yes', 'source': 'ms'}}); added += 1
         print(f'  + {added} Microsoft footprints ({len(ms) - added} already mapped)')
         sources.append('tools/.cache/open-<id>/ms-footprints.json (Microsoft Global ML Building Footprints, ODbL)')
+    for x in cfg.get('extra', []): allb.append({'ring': [list(p) for p in x['ring']], 'tags': {'building': 'apartments', 'building:levels': str(x.get('levels', 6))}, 'extra': True})   # [spain] a plain outline for one whose own the kit can't follow
     for b in allb:
         ring = b['ring']
         la = sum(p[0] for p in ring[:-1]) / max(1, len(ring) - 1)
         lo = sum(p[1] for p in ring[:-1]) / max(1, len(ring) - 1)
         s, d = idx.near(la, lo, 3)
         # [peru-bolivia] "none": [[lat, lon, radiusM]]: no buildings there (ruins drawn by a kit of their own)
-        if any(math.hypot((la - a) * 111320, (lo - b) * 111320 * math.cos(math.radians(a))) < c for a, b, c in cfg.get('none', [])): continue
+        if not b.get('extra') and any(math.hypot((la - a) * 111320, (lo - b) * 111320 * math.cos(math.radians(a))) < c for a, b, c in cfg.get('none', [])): continue
         if s is None or d > cfg['buildingsM']:
             continue
         xy = [((p[1] - lo) * mlon, (la - p[0]) * mlat) for p in ring]   # x east, z south

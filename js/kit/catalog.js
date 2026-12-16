@@ -75,6 +75,17 @@ export const KIT_ITEMS = [
     a: '#f7f7f4', b: '#8fb0d6', p: '#f3b48c', pattern: 'fade' },
   { id: 'jersey-altiplano', slot: 'jersey', name: 'Altiplano', how: 'Ride all four routes in Peru and Bolivia', unlock: [{ type: 'achievement', ids: ['general-region-an'] }],
     a: '#c8202c', b: '#1f5f3f', p: '#f2c418', q: '#2f8f5a', pattern: 'bands3' },
+  // ---------- jerseys: Spain ([spain, 16 Dec] as the other rows': one for each route, one for all four; invented designs)
+  { id: 'jersey-cantabrico', slot: 'jersey', name: 'Cantábrico', how: 'Finish on the Boulevard in San Sebastián', unlock: [{ type: 'achievement', ids: ['jaizkibel-stage'] }],
+    a: '#f3f1e6', b: '#1f5f48', p: '#1f5f48', pattern: 'sash' },
+  { id: 'jersey-tramuntana', slot: 'jersey', name: 'Tramuntana', how: 'Climb Sa Calobra to the Coll dels Reis', unlock: [{ type: 'achievement', ids: ['sacalobra-stage', 'sacalobra-coll'] }],
+    a: '#ece4d0', b: '#146a86', p: '#1b86a6', pattern: 'fade' },
+  { id: 'jersey-infierno', slot: 'jersey', name: 'El Infierno', how: 'Reach the top of the Angliru', unlock: [{ type: 'achievement', ids: ['angliru-stage', 'angliru-cima'] }],
+    a: '#1c1b1e', b: '#141316', p: '#c2331f', pattern: 'fade' },
+  { id: 'jersey-granvia', slot: 'jersey', name: 'Gran Vía', how: 'Ride four laps of the Madrid circuit', unlock: [{ type: 'achievement', ids: ['madrid-stage'] }],
+    a: '#f0b648', b: '#5f1c3c', p: '#d8613a', q: '#5f1c3c', pattern: 'bands3' },
+  { id: 'jersey-cuatrovientos', slot: 'jersey', name: 'Cuatro Vientos', how: 'Ride all four routes in Spain', unlock: [{ type: 'achievement', ids: ['general-region-es'] }],
+    a: '#f4f0e4', b: '#1f4f8a', p: '#1f4f8a', q: '#e0a02e', pattern: 'azulejo' },
   // ---------- jerseys: racing and segments
   { id: 'jersey-climber', slot: 'jersey', name: 'Climber', how: 'Set the top time on a timed climb, or complete every climb on a map', unlock: [{ type: 'segmentTop', kind: 'climb' }, { type: 'achievement', ids: ['*-all-koms'] }],
     a: '#f6f6f2', b: '#d11f2a', p: '#d11f2a', pattern: 'polka' },
@@ -99,6 +110,7 @@ export const KIT_ITEMS = [
   { id: 'jersey-tour-terre', slot: 'jersey', name: 'Quattro Terre champion', how: 'Win the Corsa delle Quattro Terre', unlock: [{ type: 'tour', kind: 'win', tour: 'corsa-quattro-terre' }], a: '#1f5a43', b: '#123628', p: '#e8d9b0', q: '#b4552d', pattern: 'bands3' },   // [italy]
   { id: 'jersey-tour-legendes', slot: 'jersey', name: 'Légendes champion', how: 'Win the Tour des Légendes', unlock: [{ type: 'tour', kind: 'win', tour: 'tour-legendes' }], a: '#f2ecdc', b: '#1d2c4d', p: '#1d2c4d', q: '#c9a24a', pattern: 'bands3' },   // [france]
   { id: 'jersey-tour-altiplano', slot: 'jersey', name: 'Altiplano champion', how: 'Win the Vuelta al Altiplano', unlock: [{ type: 'tour', kind: 'win', tour: 'vuelta-altiplano' }], a: '#1b1a22', b: '#1b1a22', p: '#e2552a', q: '#f2c418', pattern: 'aguayo' },   // [peru-bolivia]
+  { id: 'jersey-tour-vientos', slot: 'jersey', name: 'Cuatro Vientos champion', how: 'Win the Vuelta de los Cuatro Vientos', unlock: [{ type: 'tour', kind: 'win', tour: 'vuelta-cuatro-vientos' }], a: '#a81e2c', b: '#5a1018', p: '#6a0f1c', q: '#f0b81e', pattern: 'azulejo' },   // [spain]
   { id: 'jersey-tour-alpine', slot: 'jersey', name: 'Alpine tour champion', how: 'Win the Alpine tour', unlock: [{ type: 'tour', kind: 'win', tour: 'alpine' }], a: '#f3f3ee', b: '#1f4fa8', p: '#c8202a', pattern: 'hoops' },
   { id: 'jersey-tour-westcoast', slot: 'jersey', name: 'West Coast champion', how: 'Win the West Coast tour', unlock: [{ type: 'tour', kind: 'win', tour: 'west-coast' }], a: '#1f6f8b', b: '#123f50', p: '#f2b134', pattern: 'fade' },
   { id: 'jersey-tour-upstate', slot: 'jersey', name: 'Upstate NY champion', how: 'Win the Upstate NY tour', unlock: [{ type: 'tour', kind: 'win', tour: 'upstate-ny' }], a: '#6b2d8f', b: '#2a1238', p: '#e8c547', pattern: 'sash' },
@@ -129,6 +141,7 @@ export const KIT_ITEMS = [
   { id: 'shorts-terre', slot: 'shorts', name: 'Quattro Terre', how: 'Win the Corsa delle Quattro Terre', unlock: [{ type: 'tour', kind: 'win', tour: 'corsa-quattro-terre' }], color: '#1f5a43' },   // [italy] (to go with the winner's jersey)
   { id: 'shorts-legendes', slot: 'shorts', name: 'Légendes', how: 'Win the Tour des Légendes', unlock: [{ type: 'tour', kind: 'win', tour: 'tour-legendes' }], color: '#1d2c4d' },   // [france] (to go with the winner's jersey)
   { id: 'shorts-altiplano', slot: 'shorts', name: 'Altiplano', how: 'Win the Vuelta al Altiplano', unlock: [{ type: 'tour', kind: 'win', tour: 'vuelta-altiplano' }], color: '#3a1b30' },   // [peru-bolivia] (to go with the winner's jersey)
+  { id: 'shorts-vientos', slot: 'shorts', name: 'Cuatro Vientos', how: 'Win the Vuelta de los Cuatro Vientos', unlock: [{ type: 'tour', kind: 'win', tour: 'vuelta-cuatro-vientos' }], color: '#5a1018' },   // [spain] (to go with the winner's jersey)
   // ---------- frames (main colour, accents)
   { id: 'frame-bikefree', slot: 'frame', name: 'bikefree', how: 'Your first bike', unlock: [{ type: 'default' }], a: '#1f2a44', b: '#ff7a1a' },
   { id: 'frame-rosso', slot: 'frame', name: 'Rosso', how: 'Reach level 5', unlock: [{ type: 'level', level: 5 }], a: '#b3121f', b: '#f4f4f0' },
@@ -150,6 +163,9 @@ export const KIT_ITEMS = [
   // ([peru-bolivia] the Yungas road's dust thrown over an earth-brown frame; the salt's white with a sky in it)
   { id: 'frame-polvo', slot: 'frame', name: 'Yungas dust', how: 'Climb the Death Road from Yolosa', unlock: [{ type: 'achievement', ids: ['deathroad-yungas'] }], a: '#6a4a32', b: '#d9c19a', design: 'splatter' },
   { id: 'frame-salar', slot: 'frame', name: 'Salar', how: 'Finish the Vuelta al Altiplano', unlock: [{ type: 'tour', kind: 'finish', tour: 'vuelta-altiplano' }], a: '#f5f5f2', b: '#9cc2e8', design: 'pearl' },
+  // ([spain] Sa Calobra's limestone going into the sea; a Madrid evening)
+  { id: 'frame-cala', slot: 'frame', name: 'Cala', how: 'Climb Sa Calobra to the Coll dels Reis', unlock: [{ type: 'achievement', ids: ['sacalobra-coll'] }], a: '#efe8d8', b: '#1b8aa6', design: 'fade' },
+  { id: 'frame-verbena', slot: 'frame', name: 'Verbena', how: 'Finish the Vuelta de los Cuatro Vientos', unlock: [{ type: 'tour', kind: 'finish', tour: 'vuelta-cuatro-vientos' }], a: '#8c1f2e', b: '#f0b648', design: 'fade' },
   // ---------- wheels (the rims)
   { id: 'wheels-black', slot: 'wheels', name: 'Black rims', how: 'Your first wheels', unlock: [{ type: 'default' }], color: '#16171a' },
   { id: 'wheels-carbon', slot: 'wheels', name: 'Carbon rims', how: 'Reach level 25', unlock: [{ type: 'level', level: 25 }], color: '#2a2a2c' },
@@ -167,6 +183,7 @@ export const KIT_ITEMS = [
   { id: 'helmet-azzurro', slot: 'helmet', name: 'Azzurro', how: 'Ride over the Cipressa and the Poggio', unlock: [{ type: 'achievement', ids: ['cipressapoggio-capi'] }], color: '#2a76c4' },   // [italy]
   { id: 'helmet-lavande', slot: 'helmet', name: 'Lavender', how: 'Ride from Bédoin to Chalet Reynard', unlock: [{ type: 'achievement', ids: ['ventoux-reynard'] }], color: '#8b76bd' },   // [france]
   { id: 'helmet-nube', slot: 'helmet', name: 'Cloud forest', how: 'Ride from Yolosa to San Juan', unlock: [{ type: 'achievement', ids: ['deathroad-sanjuan'] }], color: '#3f7f5f' },   // [peru-bolivia]
+  { id: 'helmet-helecho', slot: 'helmet', name: 'Bracken', how: 'Reach the Alto de Jaizkibel', unlock: [{ type: 'achievement', ids: ['jaizkibel-alto'] }], color: '#2f7a4a' },   // [spain]
   // ---------- glasses ([home, 14 Dec] the aero visor's lens: the eyes are behind it)
   { id: 'glasses-dark', slot: 'glasses', name: 'Dark lens', how: 'Your first visor', unlock: [{ type: 'default' }], color: null },
   { id: 'glasses-smoke', slot: 'glasses', name: 'Smoke', how: 'Free', unlock: [{ type: 'free' }], color: '#4a4d52' },
@@ -177,6 +194,7 @@ export const KIT_ITEMS = [
   { id: 'glasses-rosa', slot: 'glasses', name: 'Alpenglow mirror', how: 'Climb the last ramp to the Tre Cime', unlock: [{ type: 'achievement', ids: ['trecime-rampa'] }], color: '#e88a9a' },   // [italy]
   { id: 'glasses-or', slot: 'glasses', name: 'Champagne mirror', how: 'Climb the Butte Montmartre', unlock: [{ type: 'achievement', ids: ['paris-montmartre'] }], color: '#e8c987' },   // [france]
   { id: 'glasses-sal', slot: 'glasses', name: 'Salt-flat mirror', how: 'Reach the salt monument at Uyuni', unlock: [{ type: 'achievement', ids: ['uyuni-monumento'] }], color: '#a9cdea' },   // [peru-bolivia]
+  { id: 'glasses-ocaso', slot: 'glasses', name: 'Evening gold', how: 'Ride past the sights of Madrid', unlock: [{ type: 'achievement', ids: ['madrid-postales'] }], color: '#f2a44a' },   // [spain]
   // ---------- socks (a band above the shoe)
   { id: 'socks-none', slot: 'socks', name: 'No socks', how: 'Your first kit', unlock: [{ type: 'default' }], color: null },
   { id: 'socks-white', slot: 'socks', name: 'White', how: 'Free', unlock: [{ type: 'free' }], color: '#f0efe9' },
@@ -189,6 +207,7 @@ export const KIT_ITEMS = [
   { id: 'socks-terra', slot: 'socks', name: 'Terra di Siena', how: 'Finish the white roads into Siena', unlock: [{ type: 'achievement', ids: ['siena-stage'] }], color: '#b4552d' },   // [italy]
   { id: 'socks-tricolores', slot: 'socks', name: 'Bleu de France', how: 'Finish on the Champs-Élysées', unlock: [{ type: 'achievement', ids: ['paris-stage'] }], color: '#3a66c4' },   // [france]
   { id: 'socks-cochinilla', slot: 'socks', name: 'Cochineal', how: 'Finish under the terraces of Ollantaytambo', unlock: [{ type: 'achievement', ids: ['vallesagrado-stage'] }], color: '#b3204e' },   // [peru-bolivia]
+  { id: 'socks-sidra', slot: 'socks', name: 'Cider green', how: 'Ride from La Vega to Viapará', unlock: [{ type: 'achievement', ids: ['angliru-viapara'] }], color: '#8f9a2f' },   // [spain]
   // ---------- [1.3.0] the bike's shape (models/bike: looks only, the same ride)
   { id: 'bike-road', slot: 'bike', name: 'Road', how: 'Your first bike', unlock: [{ type: 'default' }], shape: 'road' },
   { id: 'bike-aero', slot: 'bike', name: 'Aero', how: 'Reach level 14', unlock: [{ type: 'level', level: 14 }], shape: 'aero' },
@@ -209,6 +228,7 @@ export const KIT_ITEMS = [
   { id: 'tyres-gravel', slot: 'tyres', name: 'Gravel', how: 'Ride both white-road sectors above Siena', unlock: [{ type: 'achievement', ids: ['siena-settori'] }], color: '#a67c4a' },   // [italy]
   { id: 'tyres-paves', slot: 'tyres', name: 'Cobble cream', how: 'Ride all three cobbled sectors to Roubaix', unlock: [{ type: 'achievement', ids: ['roubaix-secteurs'] }], color: '#d9cfae' },   // [france]
   { id: 'tyres-sal', slot: 'tyres', name: 'Salt white', how: 'Ride out and back across the Salar de Uyuni', unlock: [{ type: 'achievement', ids: ['uyuni-stage'] }], color: '#dfe6ea' },   // [peru-bolivia]
+  { id: 'tyres-granate', slot: 'tyres', name: 'Garnet', how: 'Ride four laps of the Madrid circuit', unlock: [{ type: 'achievement', ids: ['madrid-stage'] }], color: '#7a1f2e' },   // [spain]
   // ---------- [1.3.0] bar tape
   { id: 'tape-black', slot: 'tape', name: 'Black', how: 'Your first tape', unlock: [{ type: 'default' }], color: null },
   { id: 'tape-white', slot: 'tape', name: 'White', how: 'Free', unlock: [{ type: 'free' }], color: '#efeee9' },
@@ -223,6 +243,7 @@ export const KIT_ITEMS = [
   { id: 'tape-tricolore', slot: 'tape', name: 'Tricolore', how: 'Ride all four Italian routes', unlock: [{ type: 'achievement', ids: ['general-region-it'] }], color: '#009246', b: '#ce2b37', pattern: 'twotone' },
   { id: 'tape-cocarde', slot: 'tape', name: 'Bleu, blanc, rouge', how: 'Ride all four French routes', unlock: [{ type: 'achievement', ids: ['general-region-fr'] }], color: '#2a4fa0', b: '#d2323f', pattern: 'twotone' },   // [france]
   { id: 'tape-awana', slot: 'tape', name: 'Woven', how: 'Ride all four routes in Peru and Bolivia', unlock: [{ type: 'achievement', ids: ['general-region-an'] }], color: '#b3204e', b: '#e8a21f', pattern: 'twotone' },   // [peru-bolivia]
+  { id: 'tape-rojigualda', slot: 'tape', name: 'Red and gold', how: 'Ride all four routes in Spain', unlock: [{ type: 'achievement', ids: ['general-region-es'] }], color: '#b8202c', b: '#f0b81e', pattern: 'twotone' },   // [spain]
   // ---------- [1.3.0] gloves
   { id: 'gloves-kit', slot: 'gloves', name: 'Black', how: 'Your first gloves', unlock: [{ type: 'default' }], color: null },
   { id: 'gloves-white', slot: 'gloves', name: 'White', how: 'Free', unlock: [{ type: 'free' }], color: '#efeee9' },
@@ -230,6 +251,7 @@ export const KIT_ITEMS = [
   { id: 'gloves-cuoio', slot: 'gloves', name: 'Crochet and leather', how: 'Finish Cipressa e Poggio', unlock: [{ type: 'achievement', ids: ['cipressapoggio-stage'] }], color: '#b98a58' },   // [italy]
   { id: 'gloves-paves', slot: 'gloves', name: 'Cobble grey', how: 'Finish in the Roubaix velodrome', unlock: [{ type: 'achievement', ids: ['roubaix-stage'] }], color: '#8a8d92' },   // [france]
   { id: 'gloves-alpaca', slot: 'gloves', name: 'Alpaca', how: 'Reach the gate of Machu Picchu', unlock: [{ type: 'achievement', ids: ['machupicchu-stage'] }], color: '#a9825c' },   // [peru-bolivia]
+  { id: 'gloves-cabres', slot: 'gloves', name: 'Les Cabres', how: 'Climb the Cueña les Cabres', unlock: [{ type: 'achievement', ids: ['angliru-cabres'] }], color: '#b5371f' },   // [spain]
   // ---------- [1.3.1] emotes (not worn: unlocked to play — js/app/emotes-ui.js, keys 1–7; js/world/rider.js EMOTES)
   { id: 'emote-arms-up', slot: 'emote', name: 'Arms up', how: 'Your first salute', unlock: [{ type: 'default' }], emote: 'armsUp', icon: '🙌' },
   { id: 'emote-wave', slot: 'emote', name: 'Wave', how: 'Free', unlock: [{ type: 'free' }], emote: 'wave', icon: '👋' },
@@ -241,6 +263,7 @@ export const KIT_ITEMS = [
   { id: 'emote-bacio', slot: 'emote', name: 'Bacio', how: 'Finish the Corsa delle Quattro Terre', unlock: [{ type: 'tour', kind: 'finish', tour: 'corsa-quattro-terre' }], emote: 'bacio', icon: '🤌' },   // [italy] (a kiss thrown to the crowd)
   { id: 'emote-sante', slot: 'emote', name: 'Santé', how: 'Finish the Tour des Légendes', unlock: [{ type: 'tour', kind: 'finish', tour: 'tour-legendes' }], emote: 'sante', icon: '🥂' },   // [france] (a toast to the crowd)
   { id: 'emote-inti', slot: 'emote', name: 'Inti', how: 'Finish the Vuelta al Altiplano', unlock: [{ type: 'tour', kind: 'finish', tour: 'vuelta-altiplano' }], emote: 'inti', icon: '☀️' },   // [peru-bolivia] (a greeting to the sun)
+  { id: 'emote-ole', slot: 'emote', name: '¡Olé!', how: 'Finish the Vuelta de los Cuatro Vientos', unlock: [{ type: 'tour', kind: 'finish', tour: 'vuelta-cuatro-vientos' }], emote: 'ole', icon: '💃' },   // [spain]
   // ---------- skin tones ([rider body, 13 Dec] owner: "skin tone"; all free to choose)
   { id: 'skin-1', slot: 'skin', name: 'Light', how: 'Free', unlock: [{ type: 'free' }], color: '#f1cfb3' },
   { id: 'skin-2', slot: 'skin', name: 'Fair', how: 'Free', unlock: [{ type: 'free' }], color: '#e5b893' },
