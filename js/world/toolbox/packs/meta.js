@@ -138,6 +138,25 @@ export const PACK_META = {
     },
     options: { decorate: 'near trees get the bark/foliage surface shader' },
   },
+  france: {
+    aliases: ['provence-nord', 'paris'],
+    name: 'France: avenues, the North\'s fields, lavender',
+    region: 'Paris, Nord and Vaucluse, France',
+    firstUsedBy: 'roubaix',
+    description: 'London planes, limes, horse chestnuts, Lombardy poplars and pollard willows; hedges, lavender, thyme; young and ripe wheat, beet, oilseed rape, field poppies and cornflowers.',
+    variants: { platane: 2, tilleul: 1, marronnier: 1, peuplier: 2, saule: 2 },
+    flowerZones: {
+      valley: ['coquelicot', 'bleuet'], subalpine: ['coquelicot', 'bleuet'], alpine: ['bleuet'], east: ['coquelicot'], creek: ['bleuet', 'coquelicot'],
+    },
+    groundcover: ['ble', 'bleblond', 'betterave', 'colza', 'coquelicot', 'bleuet', 'thym', 'lavandin'],
+    models: {
+      trees: lods(['platane0', 'platane1', 'tilleul0', 'marronnier0', 'peuplier0', 'peuplier1', 'saule0', 'saule1']),
+      shrubs: ['haie', 'lavandin', 'thym'],
+      grasses: ['ble', 'bleblond', 'betterave'],
+      flowers: ['colza', 'coquelicot', 'bleuet'],
+    },
+    options: { decorate: 'near trees get the bark/foliage surface shader' },
+  },
 };
 
 /** Every model name a pack builds. */

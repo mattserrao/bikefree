@@ -14,6 +14,7 @@ import { newTour, scoreStage, standings, jerseys, gcGaps, JERSEYS } from '../rac
 import { $, toast, log, settings, profiles, trainer, fmtDist, distUnit, fmtElev, elevUnit, escapeHtml } from './core.js';
 import { raceSetup, setStageContext } from './race-ui.js';
 import { raceRoutes, startRaceOn, fieldHtml, bindField, onRaceTab, showTab } from './races-view.js';
+import { wireRows, bindRows } from './route-carousels.js';
 import { newFilters, filterBarHtml, bindFilterBar, applyFilters, rowHtml, drawRowTraces } from './route-browser.js';   // [1.1.0] the tour builder's routes
 import { noteTour } from './xp-ui.js';
 import { myTeam } from './team.js';   // [1.3.2]
@@ -295,23 +296,14 @@ function renderTours() {
   const brumes = TOURS.filter((d) => d.region === 'Côte des Brumes'), more = TOURS.filter((d) => d.region !== 'Côte des Brumes');
   box.innerHTML = row('Côte des Brumes', brumes) + row('More tours', more)
     + row('Your tours', myTours(), '<button type="button" class="tc-card tc-new" data-tf-create><span>+</span><b>Create a tour</b><small>1–4 stages on any routes</small></button>');
-  for (const sec of box.querySelectorAll('.tc-region')) {
-    const r = sec.querySelector('.tc-row'), [b0, b1] = sec.querySelectorAll('.tc-arr button');
-    const upd = () => { b0.disabled = r.scrollLeft < 4; b1.disabled = r.scrollLeft + r.clientWidth >= r.scrollWidth - 4; sec.querySelector('.tc-arr').hidden = r.scrollWidth <= r.clientWidth + 4; };
-    r.addEventListener('scroll', upd); requestAnimationFrame(upd);
-  }
+  wireRows(box);   // (js/app/route-carousels.js: the Routes rows' too)
 }
 addEventListener('resize', () => { for (const sec of document.querySelectorAll('.tc-region')) sec.querySelector('.tc-row')?.dispatchEvent(new Event('scroll')); if (flip) place(flip.el, target()); });
+if ($('rvTours')) bindRows($('rvTours'));
 $('rvTours')?.addEventListener('click', (e) => {
-  const a = e.target.closest('.tc-arr button');
-  if (a) { const r = a.closest('.tc-region').querySelector('.tc-row'); r.scrollBy({ left: +a.dataset.dir * r.clientWidth * 0.8, behavior: 'smooth' }); return; }
   if (e.target.closest('[data-tf-create]')) { showTab('build'); return; }
   const c = e.target.closest('.tc-card[data-tour]');
   if (c) openTour(c);
-});
-$('rvTours')?.addEventListener('keydown', (e) => {
-  const r = e.target.closest?.('.tc-row');
-  if (r && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { r.scrollBy({ left: (e.key === 'ArrowRight' ? 1 : -1) * 320, behavior: 'smooth' }); e.preventDefault(); }
 });
 
 // the flip: the card's rectangle grows into a centred panel while it turns over; closing reverses it

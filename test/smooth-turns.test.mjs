@@ -121,6 +121,10 @@ const CASES = {
   siena: { maxStep: 6.5, minRadius: 6, maxRate: 7.5, maxAccel: 1.5, maxShift: 6, maxLength: .0015 },
   ghisallo: { maxStep: 6.5, minRadius: 6, maxRate: 8, maxAccel: 1.5, maxShift: 6, maxLength: .003 },
   trecime: { maxStep: 6.5, minRadius: 6, maxRate: 7.5, maxAccel: 1.5, maxShift: 6, maxLength: .003 },
+  // [france, 15 Dec]
+  roubaix: { maxStep: 6.5, minRadius: 6, maxRate: 7.5, maxAccel: 1.5, maxShift: 6, maxLength: .0015 },
+  ventoux: { maxStep: 6.5, minRadius: 6, maxRate: 7.5, maxAccel: 1.5, maxShift: 6, maxLength: .003 },
+  paris: { maxStep: 6.5, minRadius: 6, maxRate: 7.5, maxAccel: 1.5, maxShift: 6, maxLength: .003 },
 };
 
 for (const [id, L] of Object.entries(CASES)) {

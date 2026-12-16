@@ -72,7 +72,7 @@ export function drawTerrainMap(canvas, route, { id = '', stops = [], indoor = fa
     img.data[k * 4] = c[0] * shade; img.data[k * 4 + 1] = c[1] * shade; img.data[k * 4 + 2] = c[2] * shade; img.data[k * 4 + 3] = 255;
   }
   const off = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(gx, gy) : Object.assign(document.createElement('canvas'), { width: gx, height: gy });
-  off.getContext('2d').putImageData(img, 0, 0);
+  off.getContext('2d')?.putImageData(img, 0, 0);
   ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(off, -w * 0.03, -h * 0.03, w * 1.06, h * 1.06);   // (a little past the edges: no bright rim from the smoothing)
   // ---- the route: a white casing, a red-orange line (as Côte des Brumes draws its routes)

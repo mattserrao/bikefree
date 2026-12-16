@@ -6,6 +6,7 @@ import { makeNorthernRockiesPack, decorateTreeMaterial } from './northern-rockie
 import { makeAlpsPack } from './alps.js';
 import { makeAndesPack } from './andes.js';   // [km18, 12 Dec]
 import { makeItaliaPack } from './italia.js';   // [italy, 15 Dec]
+import { makeFrancePack } from './france.js';   // [france, 15 Dec]
 import { PACK_META, packId } from './meta.js';
 
 const categories = (id) => Object.fromEntries(PACK_META[id].groundcover.map((n) => [n, 'groundcover']));
@@ -17,6 +18,7 @@ export const PACKS = {
   alps: { make: makeAlpsPack, category: categories('alps'), decorateNear: decorateTreeMaterial },
   andes: { make: makeAndesPack, category: categories('andes'), decorateNear: decorateTreeMaterial },
   italia: { make: makeItaliaPack, category: categories('italia'), decorateNear: decorateTreeMaterial },
+  france: { make: makeFrancePack, category: categories('france'), decorateNear: decorateTreeMaterial },
 };
 
 /** The packs a scene asks for, in the order it lists them (old names accepted). */

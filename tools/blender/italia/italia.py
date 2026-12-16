@@ -557,4 +557,4 @@ def main():
     K.export_lods('models/italia/kit.json', assets, scale=50, note='The Italy slice: Siena, the Ghisallo, the Dolomite refuge, the Riviera and the country between — tools/blender/italia/italia.py')
 
 
-main()
+if __name__ == '__main__': main()   # (tools/blender/france/france.py builds on the helpers above)

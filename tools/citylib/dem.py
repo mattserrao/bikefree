@@ -52,6 +52,57 @@ def tile_heights(z, x, y, dtype='float64', **kw):
     return decode(a[..., 0], a[..., 1], a[..., 2]).astype(dtype, copy=False)
 
 
+def bare_earth(H, cell_m, open_m, gauss_m=45):
+    """[france] The ground under a city: the elevation model reads Paris's roofs (the Louvre +10 m, the Arc +7 m). An opening
+    (min, then max) over `open_m` shaves everything narrower than that, then a Gaussian joins the steps. Terrain grids
+    (terrainBuild.bareEarthM) and the route builder (profile_opts' sibling routing.bareEarthM) both use it, so road and land agree."""
+    from scipy import ndimage
+    w = max(3, int(round(open_m / cell_m)) | 1)
+    return ndimage.gaussian_filter(ndimage.grey_opening(H, (w, w)), gauss_m / cell_m)
+
+
+def to_spots(H, LA, LO, spots, reach_m=420):
+    """Known spot heights [[lat, lon, m], …]: what the shaved model still has too high (or a hilltop the opening cut) is taken
+    out around each spot, fading over `reach_m`."""
+    import numpy as np
+    from scipy import ndimage
+    ky = 111320.0; kx = ky * math.cos(math.radians(spots[0][0])); num = np.zeros_like(H, dtype='float64'); den = np.zeros_like(num)
+    for la, lo, e in spots:
+        d2 = ((LA - la) * ky) ** 2 + ((LO - lo) * kx) ** 2
+        w = np.exp(-d2 / reach_m ** 2); num += w * (e - H.flat[int(d2.argmin())]); den += w
+    return H + num / np.maximum(den, .6)
+
+
+def walled_river(H, LA, LO, r):
+    """A city's river between its quays: {"line": [[lat, lon], …], "halfM", "levelM", "quayM"}: flat water within halfM of the
+    line, the quays beyond held at quayM for 45 m, then easing into the land as it was."""
+    import numpy as np
+    ky = 111320.0; kx = ky * math.cos(math.radians(r['line'][0][0])); d = np.full(H.shape, 1e9)
+    for (a0, o0), (a1, o1) in zip(r['line'], r['line'][1:]):
+        ux, uy = (o1 - o0) * kx, (a1 - a0) * ky; L2 = ux * ux + uy * uy; px, py = (LO - o0) * kx, (LA - a0) * ky
+        t = np.clip((px * ux + py * uy) / L2, 0, 1); d = np.minimum(d, np.hypot(px - t * ux, py - t * uy))
+    f = np.clip((d - r['halfM'] - 45) / 70, 0, 1)
+    return np.where(d < r['halfM'], r['levelM'], r['quayM'] * (1 - f) + H * f)
+
+
+def bare_sampler(points, open_m, pad_m=400, cell_m=10, spots=None, river=None):
+    """(lat, lon) -> bare_earth height, rastered over the points' own box."""
+    import numpy as np
+    D = Sampler(Z, nodata_fallback=True)
+    la0, la1, lo0, lo1 = min(p[0] for p in points), max(p[0] for p in points), min(p[1] for p in points), max(p[1] for p in points)
+    ky = 111320.0; kx = ky * math.cos(math.radians((la0 + la1) / 2))
+    s, w = la0 - pad_m / ky, lo0 - pad_m / kx
+    ny, nx = int((la1 - s + pad_m / ky) * ky / cell_m) + 2, int((lo1 - w + pad_m / kx) * kx / cell_m) + 2
+    H = bare_earth(np.array([[D(s + j * cell_m / ky, w + i * cell_m / kx) for i in range(nx)] for j in range(ny)]), cell_m, open_m)
+    if spots: H = to_spots(H, *np.meshgrid(s + np.arange(ny) * cell_m / ky, w + np.arange(nx) * cell_m / kx, indexing='ij'), spots)
+    if river: H = walled_river(H, *np.meshgrid(s + np.arange(ny) * cell_m / ky, w + np.arange(nx) * cell_m / kx, indexing='ij'), river)
+    def at(lat, lon):
+        y, x = (lat - s) * ky / cell_m, (lon - w) * kx / cell_m
+        j, i = min(ny - 2, int(y)), min(nx - 2, int(x)); fy, fx = y - j, x - i
+        return float((H[j, i] * (1 - fx) + H[j, i + 1] * fx) * (1 - fy) + (H[j + 1, i] * (1 - fx) + H[j + 1, i + 1] * fx) * fy)
+    return at
+
+
 class Sampler:
     def __init__(self, z=Z, pause=0.0, timeout=60, headers=None, nodata_fallback=False, min_z=10):
         self.z, self.kw = z, {'pause': pause, 'timeout': timeout, 'headers': headers}

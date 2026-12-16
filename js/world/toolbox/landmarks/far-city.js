@@ -16,7 +16,7 @@ import { litMaterial } from '../materials/lit.js';
 const WALLS = ['#e8e2d6', '#ddd5c6', '#efe9de', '#d8cbb6', '#cfc4b3', '#e2d3bd', '#c9b49a', '#f2efe8'];
 
 /** A unit block: the four walls and the roof, its foot at y 0 (10 triangles). Colour per vertex: the foot darker. */
-function blockGeometry() {
+function blockGeometry(mansard = false) {
   const p = [], c = [], idx = [];
   const face = (a, b, cc, d, shadeTop, shadeFoot) => {
     const o = p.length / 3;
@@ -28,7 +28,13 @@ function blockGeometry() {
   face([h, 0, -h], [-h, 0, -h], [-h, 1, -h], [h, 1, -h], 1, .72);
   face([h, 0, h], [h, 0, -h], [h, 1, -h], [h, 1, h], .92, .66);
   face([-h, 0, -h], [-h, 0, h], [-h, 1, h], [-h, 1, -h], .92, .66);
-  face([-h, 1, h], [h, 1, h], [h, 1, -h], [-h, 1, -h], 1.05, 1.05);
+  if (!mansard) face([-h, 1, h], [h, 1, h], [h, 1, -h], [-h, 1, -h], 1.05, 1.05);
+  else {   // ([france] a zinc mansard over the cornice: four steep slopes and a flat top, blue-grey whatever the wall's colour)
+    const k = .42, t = 1.2, zinc = (o) => { for (let i = o; i < p.length / 3; i++) { c[i * 3] *= .6; c[i * 3 + 1] *= .67; c[i * 3 + 2] *= .78; } }, o = p.length / 3;
+    face([-h, 1, h], [h, 1, h], [k, t, k], [-k, t, k], 1, .9); face([h, 1, -h], [-h, 1, -h], [-k, t, -k], [k, t, -k], 1, .9);
+    face([h, 1, h], [h, 1, -h], [k, t, -k], [k, t, k], .92, .84); face([-h, 1, -h], [-h, 1, h], [-k, t, k], [-k, t, -k], .92, .84);
+    face([-k, t, k], [k, t, k], [k, t, -k], [-k, t, -k], 1.08, 1.08); zinc(o);
+  }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
   g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3));
@@ -70,7 +76,7 @@ export class FarCity {
     const floor = cfg.floorM ?? 960, ground = (x, z) => { const y = heightAt(x, z); return Number.isFinite(y) && y > floor ? y : floor; };
     const blocks = (data?.blocks || []).slice(0, cfg.maxBlocks ?? 6000);
     this.material = litMaterial({ vertexColors: true }, 'concrete');
-    this.geometry = blockGeometry();
+    this.geometry = blockGeometry(!!cfg.mansard);
     const mesh = new THREE.InstancedMesh(this.geometry, this.material, Math.max(1, blocks.length));
     const m = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), s = new THREE.Vector3(), col = new THREE.Color(), up = new THREE.Vector3(0, 1, 0);
     blocks.forEach(([lat, lon, fw, st, turn], i) => {
@@ -78,7 +84,8 @@ export class FarCity {
       p.set(L.x, ground(L.x, L.z) - .5, L.z); q.setFromAxisAngle(up, turn); s.set(fw, h, fw * (st > 3 ? 1 : .8));
       mesh.setMatrixAt(i, m.compose(p, q, s));
       // roofs: most a pale render, the low houses' terracotta here and there (seen from above, the city reads warm)
-      col.set(st <= 2 && (i * 2654435761 >>> 0) % 5 < 2 ? '#b8735a' : WALLS[i % WALLS.length]);
+      const W = cfg.walls || WALLS;
+      col.set(!cfg.walls && st <= 2 && (i * 2654435761 >>> 0) % 5 < 2 ? '#b8735a' : W[i % W.length]);
       mesh.setColorAt(i, col);
     });
     mesh.count = blocks.length; mesh.name = 'Far city blocks'; mesh.castShadow = mesh.receiveShadow = false;

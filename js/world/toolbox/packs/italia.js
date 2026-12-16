@@ -13,7 +13,7 @@ import { cipresso, pinodom } from '../vegetation/italia-forms.js';
 
 const { BARK } = SURFACE;
 
-function broadleaf(seed, o, lod) {
+export function broadleaf(seed, o, lod) {
   const rand = randomSequence(seed), b = new Builder(), { H, R } = o;
   b.as(BARK).add(cyl(o.trunkR * .5, o.trunkR, H * o.fork, lod ? 4 : 6), M(), o.trunk).as(0);
   for (let k = 0, n = lod === 2 ? 2 : lod ? 3 : 5; k < n; k++) {
@@ -30,25 +30,25 @@ const BROAD = {
   mimosa: { H: 6, R: 3, fork: .3, trunkR: .14, trunk: '#6f6a5f', colors: ['#f0cf3a', '#8a9a5a'] },
 };
 
-function spikes(seed, n, h, w, cols, spread = .9) {
+export function spikes(seed, n, h, w, cols, spread = .9) {
   // a rosette of stiff blades (agave; dwarfed, the dry grasses)
   const rand = randomSequence(seed), b = new Builder();
   for (let k = 0; k < n; k++) { const a = k * 2.4 + rand() * .3, t = .15 + (k / n) * spread; b.add(cone(w, h * (.75 + rand() * .4), 3), M(0, .03, 0, 1, 1, .5, a, 0, t), cols[k % cols.length], .08, rand); }
   return b.build();
 }
-function mound(seed, n, r, h, cols, bloom = null) {
+export function mound(seed, n, r, h, cols, bloom = null) {
   // macchia, rosemary, oleander: a dense dome of small leafy masses, flowers dotted over it
   const rand = randomSequence(seed), b = new Builder();
   for (let k = 0; k < n; k++) { const a = k * 2.4, d = r * Math.sqrt(k / n) * .75; b.add(blob(0), M(Math.cos(a) * d, h * (.62 - k / n * .28), Math.sin(a) * d, r * .42, h * .4, r * .42, rand() * 6), cols[k % cols.length], .14, rand); }
   if (bloom) for (let k = 0; k < n * 2; k++) { const a = rand() * 6.28, d = rand() * r * .85, y = h * (.98 - d / r * .42); b.add(blob(0), M(Math.cos(a) * d, y, Math.sin(a) * d, .07, .06, .07), bloom[k % bloom.length]); }
   return b.build();
 }
-function grass(seed, tall, cols) {
+export function grass(seed, tall, cols) {
   const rand = randomSequence(seed), b = new Builder();
   for (let k = 0; k < 13; k++) b.add(cone(.03, tall * (.65 + rand() * .55), 3), M((rand() - .5) * .34, 0, (rand() - .5) * .34, 1, 1, 1, rand() * 6.28, 0, .08 + rand() * .32), cols[k % cols.length], .12, rand);
   return b.build();
 }
-function flower(seed, n, h, stem, petals, size) {
+export function flower(seed, n, h, stem, petals, size) {
   const rand = randomSequence(seed), b = new Builder();
   for (let k = 0; k < n; k++) {
     const a = rand() * 6.28, d = rand() * .28, hh = h * (.7 + rand() * .5);
@@ -57,7 +57,7 @@ function flower(seed, n, h, stem, petals, size) {
   }
   return b.build();
 }
-function boulder(seed, s, color) {
+export function boulder(seed, s, color) {
   const rand = randomSequence(seed), b = new Builder();
   b.add(blob(1), M(0, s * .3, 0, s, s * .62, s * (.8 + rand() * .3), rand() * 6), color, .18, rand);
   return b.build();

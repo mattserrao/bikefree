@@ -11,6 +11,7 @@ import { makeEndlessTrees } from './toolbox/vegetation/endless-trees.js';   // [
 import { makeUpstateTrees } from './toolbox/vegetation/upstate-trees.js';   // [hetchhetchy] species the common kit lacks
 import { grassCard, grassMaterial, CARD } from './toolbox/landscape/grass-cards.js';   // [suite]
 import { MeshBuilder } from './toolbox/core/mesh-builder.js';   // [suite]
+import { planTreeRows } from './toolbox/vegetation/tree-rows.js';   // [france]
 import { recordsFromMatrices, plantTile } from './toolbox/vegetation/planting.js';   // [blocks]
 import { TREE_RULES, keepTree } from './toolbox/vegetation/tree-rules.js';   // [tree-look 30 Nov]
 import { GroundBlocks, InstancePool, packMatrices, proxyGroup } from './toolbox/core/pools.js';
@@ -959,7 +960,7 @@ export class StylizedTerrain {
         else if (v.lc === 7 && P.rock) c.lerp(P.rock, .55);
         c.lerp(P.rock, smoothstep(.5, 1.2, rise) * .7);
         // ([italy] palette.alpineScree 0–1: pale broken rock through the turf above the treeline — the Dolomites)
-        if (P.scree && this.config.palette.alpineScree) c.lerp(P.scree, this.config.palette.alpineScree * smoothstep(-150, 220, y - (this.config.treelineM ?? 1950)) * smoothstep(.3, .62, vnoise(px / 62, pz / 62) * .6 + vnoise(px / 17, pz / 17) * .4 + rise * .25));
+        if (P.scree && this.config.palette.alpineScree) c.lerp(P.scree, Math.min(1, this.config.palette.alpineScree) * smoothstep(-150, 220, y - (this.config.treelineM ?? 1950)) * smoothstep(.3 - Math.max(0, this.config.palette.alpineScree - 1) * .6, .62 - Math.max(0, this.config.palette.alpineScree - 1) * .6, vnoise(px / 62, pz / 62) * .6 + vnoise(px / 17, pz / 17) * .4 + rise * .25));
         c.lerp(P.sand, (1 - smoothstep(4, 22, coastal)) * .8);   // lake shore gravel
         const ice = this.landscape.glacierAt?.(px, pz) || 0;
         if (ice) c.lerp(P.ice || P.snow, ice);
@@ -1074,7 +1075,9 @@ export class StylizedTerrain {
     // ([ascenso polish, 12 Dec] vegetation.zones.swap: { kitName: packName } — the generic mountain scatter's Rockies plants
     //  (alpine flowers, sage, the kit's shrubs and rocks) as the scene's own; Ascenso: botoncillo, fique, bore, café)
     const swap = this.config.vegetation?.zones?.swap;
+    const bareM = this.config.vegetation?.bareAboveM, bareKeep = this.config.vegetation?.bareKeep ?? .1;   // ([france] the Ventoux's white top: next to nothing grows)
     const add = (name, x, y, z, width, height = width) => {
+      if (bareM != null && y > bareM && Math.abs(Math.sin(x * 12.9898 + z * 78.233) * 43758.5453) % 1 > Math.max(bareKeep, 1 - (y - bareM) / 120)) return;
       let swapped = false;
       if (swap?.[name]) {   // (a swapped plant stays a plain instance, never the tree engine's; and, a shrub or an agave
         name = swap[name]; swapped = true;   //  where a flower stood, it keeps 7.5 m off the road's centre: qc:clipping, 13 Dec)
@@ -1616,6 +1619,8 @@ export class StylizedTerrain {
     // ([zwift-look] a scene's near band — "trees": { "nearM" } — its trees inside it drawn as their grown models)
     const phone = typeof navigator !== 'undefined' && PHONE_UA.test(navigator.userAgent || '');   // ([review 27 Nov] W15: graph/device.js)
     this._te = new TreeEngine({ renderer: this.renderer, parent: this.group, quality: this.qualityKey, uTime: this.uniforms.uTime, lights, kit, shadows: !!this.quality.shadows, near: (phone ? .6 : 1) * (this.config.trees?.nearM || this.config.routeWoods?.nearM || 0), nearMarked: !this.config.trees?.nearM && !!this.config.routeWoods?.nearM, scene: this.scene, releaseModels: true });   // ([vivid routes] the cards baked under the sky's light, as the maps')
+    // [france, 15 Dec] planted rows beside the road (an avenue's planes, the North's poplars)
+    if (this.config.treeRows?.length) for (const [key, list] of Object.entries(planTreeRows(this.config.treeRows, this.route, this.index, (x, z) => this.heightAt(x, z), this.footprintPlan?.buildings))) plantTile(this._te, key, list.filter((t) => kit.species[t.sp]));
     return this._te;
   }
 

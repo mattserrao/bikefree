@@ -3538,3 +3538,28 @@ all four kit groups; San Remo → Siena → Ghisallo → Tre Cime, "Corsa delle 
 - [ ] Owner's ride on each route; a real phone (the phone memory check no longer finds the route menu: the tool needs updating).
 - [ ] KM18's La Mulata statue (`as_mulata`) is placed by lat/lon only and lands at the map's origin, not by the road: needs
       `pinned: true` (left alone here: not part of this work).
+
+## v1.8.0 — France row, regional carousels (branch `france-test`, 15 Dec)
+
+Owner: "Follow the same formula as the Italian branch, but for France … Alp is stage 3, and a flat, fast finish is stage 4";
+"depreciate 'slices' for routes and instead use regional carousel". Answers: Mont Ventoux as stage 2; Montmartre in Paris; the
+Alpine tour stays; the painted Côte des Brumes map stays large on top.
+
+- [x] Routes menu: the drawn map slices (US, Europe, Italy, Colombia) are gone; a row of picture cards a region under the painted
+      map (`js/app/route-carousels.js`): Côte des Brumes, France, Italy, Colombia, United States, Other (Osnabrück, velodrome,
+      Endless), Your routes.
+- [x] Routes (`tools/france_scenes.py`): Roubaix 22.5 km (three cobbled sectors, a lap of the old velodrome), Mont Ventoux
+      21.3 km / 1,576 m, Paris 16.2 km (Champs-Élysées, boulevards, Rue Lepic and the Sacré-Cœur, the Arc, Concorde, the Louvre,
+      the Champs again). An April Sunday, high July, a July evening.
+- [x] Blender kits `models/france/{paris,ventoux,nord}.json` (44 models: `tools/blender/france/france.py`), a route loads its own;
+      plants (`packs/france.js`), building styles (haussmann, montmartre, pevele), French shop names.
+- [x] Toolbox, each behind a scene field: planted rows (`treeRows`), paving `sett` / `plain` / `cellM`, `vegetation.bareAboveM`,
+      `palette.alpineScree` over 1, far city `mansard` / `storeys` / `keepOut`, `poles.toM`, building styles' `minFloors` /
+      `blockForms`. Route builder: `street` and `line` legs, `bareEarthM`, `spotHeights`, `walledRiver` (a city's ground without
+      its roofs, its river between quays).
+- [x] Tour: Tour des Légendes (Roubaix, Mont Ventoux, Les 21 Virages, Paris). Kit: 15 unlocks (5 jerseys, shorts, 2 frames, helmet,
+      glasses, socks, tyres, tape, gloves, emote Santé). "Tour de table" for riding all four.
+- [x] Checks: course QC strict, smooth turns, trees over the road, clipping (no fails) on all three; full tests.
+- [ ] Owner's ride on each route; a real phone (Paris is the heaviest: many buildings).
+- Paris rides past the Louvre through the Place du Carrousel, not the tunnel under the Tuileries the real circuit takes.
+

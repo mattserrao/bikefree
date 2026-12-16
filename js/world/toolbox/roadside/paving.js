@@ -6,7 +6,7 @@
 import * as THREE from '../../../../vendor/three.js';
 import { randomSequence } from '../core/random.js';
 
-const CHUNK = 400, LIFT = .07, TILE_M = { slab: 4, brick: 3.2 };
+const CHUNK = 400, LIFT = .07, TILE_M = { slab: 4, brick: 3.2, sett: 3, plain: 6 };   // ([france] sett: small granite cubes in fans' place, coursed; plain: asphalt or rolled gravel)
 
 /** A tiling grey-scale stone pattern (its colour comes from the scene): long slabs laid in courses, or herringbone brick. */
 function pattern(kind) {
@@ -23,6 +23,12 @@ function pattern(kind) {
       const k = (i - j + 64) % 4;
       if (k === 0) stone(i * u, j * u, u * 2, u, 46); else if (k === 2) stone(i * u, j * u - u, u, u * 2, 46);
     }
+  } else if (kind === 'plain') {
+    g.fillStyle = '#dcdad6'; g.fillRect(0, 0, S, S);
+    for (let k = 0; k < 9000; k++) { const v = 200 + R() * 50 | 0; g.fillStyle = `rgba(${v},${v},${v},.5)`; g.fillRect(R() * S, R() * S, 2, 2); }
+  } else if (kind === 'sett') {
+    const rows = 22, h = S / rows;
+    for (let j = 0; j < rows; j++) { const o = (j % 2) * 14 + R() * 6, n = 17, w = S / n; for (let i = 0; i < n; i++) stone((i * w + o) % S, j * h, w, h, 58); }
   } else {
     const rows = 8, h = S / rows;
     for (let j = 0; j < rows; j++) {
@@ -39,7 +45,8 @@ export class Paving {
   constructor(parent, landscape, route, index, list, { low = false } = {}) {
     this.group = new THREE.Group(); this.group.name = 'Paving'; parent.add(this.group);
     this.owned = []; this.parts = []; this.tris = 0;
-    const cell = low ? 4 : 2.5, chunks = new Map(), total = (route.turnS || route.total) - .5;
+    const own = Math.min(...list.map((p) => p.cellM || 2.5)), cell = Math.max(own, low ? 4 : 0),   // ([france] cellM: a flat city's whole ride, coarser)
+       chunks = new Map(), total = (route.turnS || route.total) - .5;
     const seen = new Set(), H = new Map();
     const h = (i, j) => { const k = `${i},${j}`; let v = H.get(k); if (v === undefined) H.set(k, v = landscape.heightAt(i * cell, j * cell)); return v; };
     for (const p of list) {

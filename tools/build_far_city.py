@@ -58,6 +58,12 @@ def main():
             near = min(math.hypot((lat - p[0]) * my, (lon - p[1]) * mx) for p in route)
             if near < clear:
                 continue
+            if any(math.hypot((lat - k[0]) * my, (lon - k[1]) * mx) < k[2] for k in fc.get('keepOut', [])):
+                continue   # ([france] a monument's own ground: [[lat, lon, m], …])
+            if fc.get('storeys'):   # ([france] one cornice line: [least, most], blocks filling their cell, turned to a few street grids)
+                lo, hi = fc['storeys']; g = int((lat * 400) % 3 + (lon * 260) % 3)
+                out.append([round(lat, 6), round(lon, 6), round(cell * (.72 + rnd.random() * .16), 1), lo + int(rnd.random() * (hi - lo + 1)), round(.2 + g * .37 + rnd.random() * .08, 2)])
+                continue
             core = max([max(0.0, 1 - math.hypot((lat - c[0]) * my, (lon - c[1]) * mx) / c[2]) for c in cores] or [0])
             r = rnd.random()
             # storeys: 1–3 almost everywhere; in a core, 4–8 and the odd tower of 15–30

@@ -18,6 +18,12 @@
    "alpedhuez",
    "osnabrueck"
   ],
+  "FR": [
+   "roubaix",
+   "ventoux",
+   "alpedhuez",
+   "paris"
+  ],
   "IT": [
    "cipressapoggio",
    "siena",
@@ -39,6 +45,9 @@
   "nyc": "US",
   "outwest": "US",
   "alpedhuez": "FR",
+  "roubaix": "FR",
+  "ventoux": "FR",
+  "paris": "FR",
   "osnabrueck": "DE",
   "cipressapoggio": "IT",
   "siena": "IT",
@@ -229,11 +238,22 @@
    "id": "general-region-eu",
    "xp": 250,
    "name": "Grand tour of Europe",
-   "description": "Ride every route in Europe",
+   "description": "Ride Alpe d'Huez and Osnabrück",
    "group": "Places",
    "criteria": {
     "type": "region",
     "region": "EU"
+   }
+  },
+  {
+   "id": "general-region-fr",
+   "xp": 250,
+   "name": "Tour de table",
+   "description": "Ride all four French routes",
+   "group": "Places",
+   "criteria": {
+    "type": "region",
+    "region": "FR"
    }
   },
   {

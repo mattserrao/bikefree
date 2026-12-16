@@ -10,7 +10,8 @@ import { loadPreviewManifest, groupedCards, watchMore, loadIdeas, watchIdeas, re
 import { drawCityThumb, openCity, renderCity, renderCityMap, city, showCityInline, hideCityInline } from './city-panel.js';
 import { loadRouteItem, previewSelectedRoute, routePicked, setRoutePicked } from './route-loading.js';
 import { workoutCache } from './workouts-ui.js';
-import { renderPlaceMap, onPlace, selectedPlace, setSelectedPlace } from './place-map.js';   // [place map]
+import { renderPlaceMap, onPlace, selectedPlace, setSelectedPlace, places, HOME_PLACE } from './place-map.js';   // [place map]
+import { renderCarousels } from './route-carousels.js';   // [france, 15 Dec] the regions' rows
 import { placeHero } from './place-hero.js';   // [menu-map]
 import { drawTerrainMap } from './terrain-map.js';   // [1.1.0]
 import { factOf, passes, routesFilter, sorter, rowHtml as rbRow, filterBarHtml, bindFilterBar, newFilters, filtering, drawRowTraces } from './route-browser.js';   // [1.1.0]
@@ -161,7 +162,8 @@ function renderRouteCards() {
   renderGoalSeg();
   routeCards = groupCityItems(routeItems);
   // [place map] the map's pins from the same cards; the list below shows the picked place's
-  renderPlaceMap(routeCards, graphCities, selectedRouteId);
+  renderPlaceMap(routeCards, graphCities);
+  renderCarousels(places(), HOME_PLACE, graphCityOf(HOME_PLACE)?.groups, routePicked() ? selectedRouteId : null, selectedPlace()?.key);
   const place = selectedPlace();
   const label = Object.fromEntries(GOALS);
   const matches = (it) => goalTags(it).includes(routeGoal);
@@ -254,12 +256,29 @@ function renderPlaceView(place, shown) {
 }
 document.addEventListener('bf:view', (e) => { if (e.detail === 'routes') { renderRouteCards(); requestAnimationFrame(drawThumbs); } });   // ([1.0.2] unmarked again; the thumbnails drawn now they're on screen)
 $('addGpxHere').addEventListener('click', () => $('gpxFile').click());
-// [1.1.0] the Routes filters
-bindFilterBar($('routeFilter'), routesFilter, () => renderRouteCards());
-$('placeRoutes').addEventListener('click', (e) => {
+// [france, 15 Dec] a card in the regions' rows: its place in the map space, its route in the preview
+$('routeCarousels').addEventListener('click', (e) => {
+  if (e.target.closest('[data-add-gpx]')) { $('gpxFile').click(); return; }
+  const card = e.target.closest('.tc-card[data-place]');
+  if (!card) return;
+  const { place, id } = card.dataset;
+  setSelectedPlace(place);
+  const p = places().find((x) => x.key === place);
+  if (p?.scenery) { settings.scenery = p.scenery; saveSettings(settings); }
+  setRoutePicked(!!id);
+  if (id) selectedRouteId = id;
+  backTo = card.dataset;
+  renderRouteCards(); renderScenery(); previewSelectedRoute();
+  requestAnimationFrame(() => ((id && narrow()) ? $('pvAside') : $('placeMap')).scrollIntoView?.({ behavior: 'smooth', block: 'start' }));
+});
+let backTo = null;   // (the card that was picked: "‹ Routes" goes back to it)
+const narrow = () => typeof matchMedia === 'function' && matchMedia('(max-width: 1080px)').matches;
+for (const id of ['routeFilter', 'routeCarousels']) $(id).addEventListener('click', (e) => {
   if (e.target.closest('[data-rb-clear]')) { Object.assign(routesFilter, newFilters()); renderRouteCards(); }
   if (e.target.closest('[data-rb-plan]')) $('cityPlan').click();
 });
+// [1.1.0] the Routes filters
+bindFilterBar($('routeFilter'), routesFilter, () => renderRouteCards());
 $('placeList').addEventListener('click', (e) => {
   const row = e.target.closest('.city-row-btn');
   if (!row) return;
@@ -272,8 +291,10 @@ $('placeList').addEventListener('click', (e) => {
 });
 const stacked = () => { const a = $('pvAside')?.getBoundingClientRect(), l = $('placeList')?.getBoundingClientRect(); return !!(a && l && a.height && a.top >= l.bottom - 1); };
 $('pvBack')?.addEventListener('click', () => {
-  const row = $('placeList').querySelector(`.city-row-btn[data-id="${globalThis.CSS?.escape ? CSS.escape(String(selectedRouteId)) : String(selectedRouteId)}"]`);
-  (row || $('placeList')).scrollIntoView?.({ behavior: 'smooth', block: 'center' });
+  const esc = (v) => (globalThis.CSS?.escape ? CSS.escape(String(v)) : String(v));
+  const row = !$('placePanel').hidden && $('cityList').querySelector('.city-row-btn.on, .city-row.on');
+  const card = backTo && $('routeCarousels').querySelector(backTo.id ? `.tc-card[data-id="${esc(backTo.id)}"]` : `.tc-card[data-place="${esc(backTo.place)}"]`);
+  (row || card || $('routeCarousels')).scrollIntoView?.({ behavior: 'smooth', block: 'center' });
 });
 
 // Card thumbnails need a laid-out canvas, so draw them whenever their pane is visible.

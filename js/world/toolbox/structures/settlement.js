@@ -111,6 +111,7 @@ export function planSettlement(config, route, index, landscape) {
   if (poleCfg) {
     const side = poleCfg.side === 'right' ? 1 : -1;
     for (let s = 10; s < end; s += poleCfg.spacingM || 45) {
+      if (s > (poleCfg.toM ?? Infinity)) break;   // ([france] toM: none past it — the velodrome)
       const { position: p, forward } = roadFrame(route, index, s, side * (poleCfg.lateralM || 7.2));
       if (landscape.bridgeAt(p.x, p.z, 10) || shoreAt(p.x, p.z) < 2) { poles.push(null); continue; }
       poles.push({ x: p.x, y: landscape.heightAt(p.x, p.z) - .3, z: p.z, rot: Math.atan2(forward.x, forward.z) });

@@ -76,6 +76,68 @@ def route(key, park):
     return [(c[1], c[0]) for c in coords]
 
 
+def street_leg(key, i, leg):
+    """[france, 15 Dec] a leg by "street": the shortest way along the streets' own centre lines (OpenStreetMap's map API), through
+    the waypoints — a closed-road race rides one-way streets either way, and OSRM's walking network wanders along pavements.
+    "oneway": true keeps to the traffic's direction (an avenue mapped as two carriageways); "offsetM" moves the line to its right."""
+    import heapq, xml.etree.ElementTree as ET
+    import fetch_osm_corridor as C
+    W = [tuple(w) for w in leg['waypoints']]
+    dense = [tuple(a[m] + (b[m] - a[m]) * k / 12 for m in (0, 1)) for a, b in zip(W, W[1:]) for k in range(13)]
+    need, th, tw = C.tiles_for([q for q in dense for _ in range(5)], 220, .005)
+    folder = os.path.join(CACHE, f'streets-{key}'); os.makedirs(folder, exist_ok=True)
+    N, G = {}, {}
+    ok = {'primary', 'secondary', 'tertiary', 'unclassified', 'residential', 'living_street', 'pedestrian', 'primary_link', 'secondary_link', 'tertiary_link', 'trunk', *leg.get('also', [])}
+    for y, x in need:
+        for f in C.fetch_box(folder, round(y * th, 4), round(x * tw, 4), round(y * th + th, 4), round(x * tw + tw, 4)):
+            root = ET.parse(f).getroot()
+            for n in root.iter('node'): N[n.get('id')] = (float(n.get('lat')), float(n.get('lon')))
+            for w in root.iter('way'):
+                t = {q.get('k'): q.get('v') for q in w.iter('tag')}
+                if t.get('highway') not in ok or t.get('area') == 'yes': continue
+                r = [q.get('ref') for q in w.iter('nd')]
+                for a, b in zip(r, r[1:]):
+                    if a not in N or b not in N: continue
+                    d = haversine(N[a], N[b]); G.setdefault(a, {})[b] = d
+                    if not (leg.get('oneway') and (t.get('oneway') == 'yes' or t.get('junction') == 'roundabout')): G.setdefault(b, {})[a] = d
+                    else: G.setdefault(b, {})
+    U, left, best = {}, set(G), set()      # (only the joined-up net counts: a mapped stub on its own would catch a waypoint)
+    for a in G:
+        for b in G[a]: U.setdefault(a, []).append(b); U.setdefault(b, []).append(a)
+    while left:
+        comp, todo = set(), [left.pop()]
+        while todo:
+            u = todo.pop()
+            if u in comp: continue
+            comp.add(u); todo += [v for v in U.get(u, []) if v not in comp]
+        left -= comp
+        if len(comp) > len(best): best = comp
+    snap = [min(best, key=lambda k: haversine(N[k], w)) for w in W]
+    out = []
+    for a, b, wa, wb in zip(snap, snap[1:], W, W[1:]):
+        D, P, Q = {a: 0}, {}, [(0, a)]
+        while Q:
+            d, u = heapq.heappop(Q)
+            if u == b: break
+            if d > D[u]: continue
+            for v, c in G[u].items():
+                if d + c < D.get(v, 1e9): D[v] = d + c; P[v] = u; heapq.heappush(Q, (d + c, v))
+        assert b in D, f'{key} leg {i}: no street from {wa} to {wb}'
+        path = [b]
+        while path[-1] != a: path.append(P[path[-1]])
+        out += [N[q] for q in path[::-1]][1 if out else 0:]
+    print(f'  {key} street leg {i}: {sum(haversine(p, q) for p, q in zip(out, out[1:])):.0f} m, snapped within {max(haversine(N[s], w) for s, w in zip(snap, W)):.0f} m')
+    off = leg.get('offsetM')
+    if off:
+        k = math.cos(math.radians(out[0][0])); P2 = resample(out, 10.0); res = []
+        for j, (la, lo) in enumerate(P2):
+            (a1, b1), (a2, b2) = P2[max(0, j - 1)], P2[min(len(P2) - 1, j + 1)]
+            dx, dy = (b2 - b1) * k, a2 - a1; L = math.hypot(dx, dy) or 1
+            res.append((la - dx / L * off / 111320, lo + dy / L * off / 111320 / k))
+        out = res
+    return out
+
+
 def route_legs(key, park):
     """[italy, 15 Dec] routing.legs: a route joined from OSRM legs (routing.openstreetmap.de), each on its own network —
     { "by": "car" | "bike" | "foot", "waypoints": [[lat, lon], …] }. Siena's finale needs it: roads to the Fontebranda gate,
@@ -83,6 +145,9 @@ def route_legs(key, park):
     os.makedirs(CACHE, exist_ok=True)
     out = []
     for i, leg in enumerate(park['legs']):
+        if leg['by'] in ('street', 'line'):   # ([france] 'line': the waypoints themselves)
+            out += [q for q in (street_leg(key, i, leg) if leg['by'] == 'street' else [tuple(w) for w in leg['waypoints']]) if not out or q != out[-1]]
+            continue
         url = f"https://routing.openstreetmap.de/routed-{leg['by']}/route/v1/driving/" + ';'.join(
             f'{lon:.5f},{lat:.5f}' for lat, lon in leg['waypoints']) + '?overview=full&geometries=geojson&continue_straight=true'
         cache = os.path.join(CACHE, f'osrm-{key}-{i}.json')
@@ -416,7 +481,7 @@ def build(key):
     raw = route_legs(key, park) if park.get('legs') else route(key, park)
     pts = resample(raw, 10.0)
     if one:
-        pts, removed = prune_spurs_linear(pts)
+        pts, removed = prune_spurs_linear(pts) if not any(l['by'] in ('street', 'line') for l in park.get('legs', [])) else (pts, 0)   # (a street race comes back along the same boulevard)
         pts, _ = fair_jogs(pts)
         pts = resample(pts, 10.0)
         print(f'{key}: pruned {removed/1000:.1f} km of spurs')
@@ -447,7 +512,15 @@ def build(key):
         # [km18 feel, 13 Dec] heights from a recorded GPX (routing.ele_gpx, routing.ele_opts)
         eles = profile_from_gpx(pts, park['ele_gpx'], **park.get('ele_opts', {}))
     elif one:
-        eles = road_profile([max(park.get('min_ele', -1e9), elevation(lat, lon)) for lat, lon in pts], **park.get('profile_opts', {}))
+        ground = dem.bare_sampler(pts, park['bareEarthM'], spots=park.get('spotHeights'), river=park.get('walledRiver')) if park.get('bareEarthM') else elevation
+        eles = road_profile([max(park.get('min_ele', -1e9), ground(lat, lon)) for lat, lon in pts], **park.get('profile_opts', {}))
+        if any(l['by'] == 'street' for l in park.get('legs') or []):   # [france] an avenue ridden both ways: its two carriageways at one height
+            for _ in range(3):
+                e2 = list(eles)
+                for i, q in enumerate(pts):
+                    d, k = min(((haversine(q, pts[j]), j) for j in range(len(pts)) if abs(i - j) > 25 and abs(q[0] - pts[j][0]) < 2.2e-4 and abs(q[1] - pts[j][1]) < 3.3e-4), default=(99, 0))
+                    if d < 24: e2[i] = (eles[i] + eles[k]) / 2
+                eles = [sum(e2[max(0, min(len(e2) - 1, i + o))] * w for o, w in zip(range(-4, 5), (1, 2, 3, 4, 5, 4, 3, 2, 1))) / 25 for i in range(len(e2))]
     elif oab:
         # road profile on the outbound leg, mirrored for the way back (both legs identical)
         half = (len(pts) + 1) // 2
@@ -479,7 +552,7 @@ def build(key):
                     if sep > 400 and haversine(pts[i], pts[j]) < 12:
                         spurs += 1
     lo, hi = park['expect_km']
-    ok = lo <= (one_way if oab else total) / 1000 <= hi and (one or gap < 150) and spurs == 0
+    ok = lo <= (one_way if oab else total) / 1000 <= hi and (one or gap < 150) and (spurs == 0 or any(l['by'] in ('street', 'line') for l in park.get('legs') or []))
     if oab:
         print(f'{key}: out and back, {one_way/1000:.1f} km ({one_way/1609.344:.1f} mi) each way')
     print(f'{key:11s} {total/1000:6.1f} km ({total/1609.344:5.1f} mi)  climb {ascent:6.0f} m ({ascent*3.28084:5.0f} ft)  '

@@ -37,17 +37,10 @@ await page.goto(`http://127.0.0.1:${server.address().port}/index.html`);
 const t0 = Date.now();
 await page.click('.ride-tab[data-mode="route"]');
 if (MAP) {
-  await page.evaluate(() => document.getElementById('pmLegacy').click()); await page.waitForTimeout(800);
-  await page.evaluate((m) => document.querySelector(`.city-card[data-city="builtin-graph-${m}"]`).click(), MAP); await page.waitForTimeout(1500);
+  await page.evaluate((m) => document.querySelector(`#routeCarousels [data-place="builtin-graph-${m}"]`).click(), MAP); await page.waitForTimeout(1500);
 }
 if (SCENE) {
-  await page.evaluate(() => document.getElementById('pmLegacy').click()); await page.waitForTimeout(800);
-  // [Colombia, 13 Dec] the legacy map is now slices (US / Europe / Colombia): only the open slice draws its pins, so open each slice until the pin shows
-  for (const v of [null, 'us', 'eu', 'co']) {
-    if (v) { const ok = await page.evaluate((v) => { const b = document.querySelector(`.pm-slice[data-view="${v}"]`); if (b) b.click(); return !!b; }, v); if (!ok) continue; await page.waitForTimeout(600); }
-    if (await page.evaluate((id) => !!document.querySelector(`[data-place="builtin-park-${id}"]`), SCENE)) break;
-  }
-  await page.evaluate((id) => document.querySelector(`[data-place="builtin-park-${id}"]`).click(), SCENE); await page.waitForTimeout(1500);
+  await page.evaluate((id) => document.querySelector(`#routeCarousels [data-place="builtin-park-${id}"]`).click(), SCENE); await page.waitForTimeout(1500);
   await page.evaluate(() => document.getElementById('demoBtn').click());
   await page.evaluate(() => document.getElementById('startBtn').click());
 } else {
