@@ -33,7 +33,7 @@ def base(rid, title, region, desc, seed, kits):
     S['kits'] = kits; S['packs'] = ['andes']; S['extraAssets'] = AND['extraAssets']; S['biome'] = 'tropical'
     S['verge']['markers'] = {'units': 'km', 'climbs': []}; S['verge']['rails'] = False
     S['vegetation'] = copy.deepcopy(AND['vegetation']); S['suite'] = copy.deepcopy(AND['suite']); S['palette'] = dict(AND['palette']); S['vista'] = copy.deepcopy(AND['vista'])
-    S['vegetation']['windows'].pop('at', None)
+    S['vegetation']['windows'].pop('at', None); S['vegetation']['offRoad'] = True
     S['snowLineM'], S['treelineM'] = 9000, 5200
     S['bridgeColors'] = {'structure': '#9a948a', 'rail': '#b0aba2'}
     S['life'] = {**copy.deepcopy(AND['life']), 'name': region, 'moments': [], 'cows': []}; S['life'].pop('smallBirds', None)
