@@ -87,6 +87,12 @@
    "silverton",
    "falls",
    "sydney"
+  ],
+  "MA": [
+   "merzouga",
+   "dades",
+   "tichka",
+   "marrakech"
   ]
  },
  "countries": {
@@ -144,7 +150,11 @@
   "apostles": "AU",
   "silverton": "AU",
   "falls": "AU",
-  "sydney": "AU"
+  "sydney": "AU",
+  "merzouga": "MA",
+  "dades": "MA",
+  "tichka": "MA",
+  "marrakech": "MA"
  },
  "achievements": [
   {
@@ -465,6 +475,17 @@
    "criteria": {
     "type": "region",
     "region": "AU"
+   }
+  },
+  {
+   "id": "general-region-ma",
+   "xp": 250,
+   "name": "Zellige",
+   "description": "Ride all four routes in Morocco",
+   "group": "Places",
+   "criteria": {
+    "type": "region",
+    "region": "MA"
    }
   },
   {

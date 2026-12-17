@@ -116,6 +116,7 @@ export function swatchCss(it) {
     case 'edelweiss': return `radial-gradient(circle at 50% 45%, ${q} 0 4px, transparent 4.5px), repeating-conic-gradient(from 10deg at 50% 45%, ${p} 0 25deg, transparent 25deg 45deg) 50% 45% / 24px 24px no-repeat, radial-gradient(circle, ${p} 1.4px, transparent 1.8px) 0 0 / 11px 11px, ${a}`;   // [alps]
     case 'protea': return `radial-gradient(circle at 50% 45%, ${q} 0 4px, transparent 4.5px), repeating-conic-gradient(from 0deg at 50% 45%, ${p} 0 18deg, transparent 18deg 30deg) 50% 45% / 26px 26px no-repeat, radial-gradient(circle, ${p} 1.6px, transparent 2px) 0 0 / 13px 13px, ${a}`;   // [south africa]
     case 'wattle': return `radial-gradient(circle, ${p} 2.6px, transparent 3px) 0 0 / 12px 14px, radial-gradient(circle, ${p} 2.2px, transparent 2.6px) 4px 4px / 12px 14px, radial-gradient(ellipse 5px 1.8px, ${q} 90%, transparent) 6px 8px / 12px 14px, ${a}`;   // [australia]
+    case 'zellige': return `radial-gradient(circle, ${q} 2px, transparent 2.5px) 0 0 / 14px 14px, conic-gradient(from 22.5deg at 50% 50%, ${p} 0 45deg, #2f7a52 45deg 90deg, ${p} 90deg 135deg, #2f7a52 135deg 180deg, ${p} 180deg 225deg, #2f7a52 225deg 270deg, ${p} 270deg 315deg, #2f7a52 315deg) 0 0 / 14px 14px, ${a}`;   // [morocco]
     case 'aguayo': return `repeating-linear-gradient(${q} 0 8px, ${a} 8px 10px, ${p} 10px 12px, ${a} 12px 14px, ${p} 14px 21px, ${a} 21px 23px, ${q} 23px 25px, ${a} 25px 29px)`;   // [peru-bolivia]
     default: return a;
   }

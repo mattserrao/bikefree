@@ -57,6 +57,10 @@
   {"id":"apostles","name":"Twelve Apostles","kind":"scene","segments":4,"achievements":9},
   {"id":"silverton","name":"Silverton","kind":"scene","segments":4,"achievements":8},
   {"id":"falls","name":"Falls Creek","kind":"scene","segments":3,"achievements":10},
-  {"id":"sydney","name":"Sydney","kind":"scene","segments":4,"achievements":9}
+  {"id":"sydney","name":"Sydney","kind":"scene","segments":4,"achievements":9},
+  {"id":"merzouga","name":"Merzouga","kind":"scene","segments":3,"achievements":6},
+  {"id":"dades","name":"Dadès Gorge","kind":"scene","segments":3,"achievements":9},
+  {"id":"tichka","name":"Tizi n’Tichka","kind":"scene","segments":3,"achievements":10},
+  {"id":"marrakech","name":"Marrakech","kind":"scene","segments":3,"achievements":6}
  ]
 }

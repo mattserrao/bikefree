@@ -8,7 +8,7 @@
 // (`image`); the Tours tab groups them by `region`.
 const LV = (preset, name, sub, laps) => ({ item: `builtin-graph-${preset}`, name, ...(sub ? { sub } : {}), ...(laps > 1 ? { laps } : {}) });   // ([1.0.2] laps: a short circuit ridden more than once)
 const LV_IMG = (preset) => `routes/places/longvalley/${preset}.webp`;
-export const REGIONS = ['Côte des Brumes', 'Italy', 'Colombia', 'Peru and Bolivia', 'Spain', 'Japan', 'Greece', 'New Zealand', 'Norway', 'Switzerland and Austria', 'South Africa', 'Australia', 'France', 'United States'];
+export const REGIONS = ['Côte des Brumes', 'Italy', 'Colombia', 'Peru and Bolivia', 'Spain', 'Japan', 'Greece', 'New Zealand', 'Norway', 'Switzerland and Austria', 'South Africa', 'Australia', 'Morocco', 'France', 'United States'];
 export const TOURS = [
   { id: 'tour-kerbrume', name: 'Tour de Kerbrume', where: 'Côte des Brumes · the cobbles', region: 'Côte des Brumes', image: LV_IMG('lv-kerbrume-classic'), field: { size: 25, mode: 'teams' },
     stages: [LV('lv-kerbrume-circuit', 'Circuit de Kerbrume', 'Three laps of the cobbled circuit', 3), LV('lv-kerbrume-sprint', 'Sprint de Kerbrume'), LV('lv-kerbrume-classic', 'Classique de Kerbrume', 'The cobbled classic')] },
@@ -71,6 +71,10 @@ export const TOURS = [
   { id: 'tour-southern-cross', name: 'Southern Cross Tour', where: 'Australia · the Southern Ocean, the outback at sunset, the High Country and Sydney at blue hour', region: 'Australia', image: 'routes/places/sydney.webp', field: { size: 30, mode: 'teams' },
     stages: [{ item: 'builtin-park-apostles', name: 'Twelve Apostles', sub: 'Cliff tops and a stormy swell' }, { item: 'builtin-park-silverton', name: 'Silverton & Mundi Mundi', sub: 'One red road into the sunset' },
       { item: 'builtin-park-falls', name: 'Falls Creek', sub: 'The mountain stage: out of the fog to 1,531 m' }, { item: 'builtin-park-sydney', name: 'Sydney', sub: 'Twice over the Harbour Bridge to the Opera House' }] },
+  // [morocco, 17 Dec] the dunes, the gorge, the pass, the red walls
+  { id: 'tour-atlas', name: 'Tour de l’Atlas', where: 'Morocco · the dunes of Erg Chebbi, the Dadès Gorge, the High Atlas and the walls of Marrakech', region: 'Morocco', image: 'routes/places/dades.webp', field: { size: 30, mode: 'teams' },
+    stages: [{ item: 'builtin-park-merzouga', name: 'Merzouga', sub: 'Flat and windy over the gravel to the dunes' }, { item: 'builtin-park-dades', name: 'Dadès Gorge', sub: 'A thousand kasbahs, then the hairpins' },
+      { item: 'builtin-park-tichka', name: 'Tizi n’Tichka', sub: 'The mountain stage: over the High Atlas at 2,205 m' }, { item: 'builtin-park-marrakech', name: 'Marrakech', sub: 'Two laps of the red walls at sunset' }] },
   // [france, 15 Dec] (owner: "Alp is stage 3, and a flat, fast finish is stage 4"; "1. Ventoux 2. Include Montmartre 3. Yes. Keep it"
   // — the Alpine tour stays beside it) the cobbles, the white mountain, the 21 bends, Paris
   { id: 'tour-legendes', name: 'Tour des Légendes', where: 'France · cobbles, two mountains and Paris', region: 'France', image: 'routes/places/paris.webp', field: { size: 30, mode: 'teams' },
