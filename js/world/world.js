@@ -733,7 +733,7 @@ export class World {
     if (key === 'auto' || !key) key = this.route.scene?.timeOfDay || 'midday';   // "Route's default"
     if (this.baked) key = this.baked.timeFor(key);   // [baked-light] the baked time, or night
     let t = TIME_PRESETS[key] || TIME_PRESETS.midday;
-    if (this.stylized && key === 'night') t = { ...t, sunI: .55, hemiI: .42 };
+    if (this.stylized && key === 'night') t = { ...t, sunI: .55, hemiI: .42, ...(this.route.scene?.lighting?.night || {}) };   // ([norway] lighting.night: a scene's own moonlight)
     else if (this.stylized) t = { ...t, sunI: key === 'golden' ? 2.5 : 2.1, hemiI: key === 'golden' ? .95 : 1.1,
       ...(key === 'midday' ? { elev: 46, az: 238, top: '#70a9d2', horizon: '#d5e2db', hemiSky: '#e8f0ed', hemiGround: '#9c9d7e', sun: '#fff2d5', exposure: 1.03 } : {}) };
     const tune = this.route.scene?.lighting?.tune;   // [osnabrueck] the scene's own take on its baked time

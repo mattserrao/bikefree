@@ -61,6 +61,14 @@ export const SHOP_NAMES_NZ = [
   ['Tackle', 'The Trout'], ['Hardware', 'McKay'], ['Florist', 'Lupin'], ['Ale House', 'The Miner’s Arms'], ['Ski Hire', 'First Chair'], ['Deli', 'Merino'],
   ['Fish &', 'Chips'], ['Toys', 'Kea Corner'], ['Barber', 'Short Back'], ['Lodge', 'Alpenglow'], ['Cheese', 'Remarkable Rind'], ['Jade', 'The Carver'],
 ];
+// [norway, 17 Dec] Norway: invented shops (style.signLocale "no")
+export const SHOP_NAMES_NO = [
+  ['Bakeri', 'Kanelsnurren'], ['Sykkel', 'Medvind'], ['Kafé', 'Fjordglimt'], ['Bokhandel', 'Nordlys'], ['Sport', 'Tinden'], ['Fisk', 'Skreien'],
+  ['Garn og', 'Ull'], ['Landhandel', 'Holmen'], ['Apotek', 'Lyngen'], ['Galleri', 'Midnattsol'], ['Is og', 'Vafler'], ['Kro', 'Trollheim'],
+  ['Båt og', 'Motor'], ['Jernvare', 'Haugen'], ['Blomster', 'Geitrams'], ['Pub', 'Sjøbua'], ['Skiutleie', 'Løypa'], ['Ost', 'Setra'],
+  ['Bakst', 'Lefse'], ['Leker', 'Nissen'], ['Frisør', 'Saksa'], ['Gjestehus', 'Utsikten'], ['Strikk', 'Marius Lie'], ['Sjokolade', 'Fjellro'],
+];
+const PAL_NO = [['#8f2a22', '#f6f0e2'], ['#f2efe6', '#1f2f3c'], ['#1f3f5c', '#f2e8cc'], ['#2f5a48', '#f4efdc'], ['#d9a63c', '#2a2018'], ['#2a3034', '#f0e6cc']];
 const PAL_NZ = [['#1f3b33', '#f0e6cc'], ['#f2ead8', '#1f2e3a'], ['#7a2a26', '#f4ead0'], ['#24384c', '#f0dca6'], ['#2a2c2e', '#e8d8b0'], ['#3f8a72', '#f8f4e8']];
 const PAL_GR = [['#24508c', '#f7f4ec'], ['#f7f4ec', '#24508c'], ['#2f6a5a', '#f4ead0'], ['#f2ead6', '#7a2a2a'], ['#8a3a2c', '#f6ecd6'], ['#2a2c34', '#e8c878']];
 const PAL_JP = [['#b3262e', '#fff6e6'], ['#f6efe0', '#2a2522'], ['#1f3558', '#f6e9c4'], ['#f2c22e', '#2a2016'], ['#2a2522', '#f0d9a0'], ['#1f6a5a', '#f6f0e0'], ['#f4f4ef', '#b3262e']];
@@ -72,7 +80,7 @@ const COLS = 4, ROWS = 6, CW = 256, CH = 192;
 const PAL = [['#1f4a36', '#f0e2b0'], ['#7a2a2a', '#f4ead0'], ['#24344f', '#f0e2b0'], ['#efe6cf', '#2a2a2e'], ['#3b2b22', '#e8c878'], ['#2d5a5a', '#f4ead0']];
 
 let atlas = null;
-const atlasEs = { tex: null }, atlasIt = { tex: null }, atlasFr = { tex: null }, atlasEsp = { tex: null }, atlasJp = { tex: null }, atlasGr = { tex: null }, atlasBlade = { tex: null }, atlasNz = { tex: null };
+const atlasEs = { tex: null }, atlasIt = { tex: null }, atlasFr = { tex: null }, atlasEsp = { tex: null }, atlasJp = { tex: null }, atlasGr = { tex: null }, atlasBlade = { tex: null }, atlasNz = { tex: null }, atlasNo = { tex: null };
 /** [ascenso polish] The Spanish boards: wide painted signs, a trade over a name, bold sans-serif (sRGB), built once. */
 export function signAtlasEs() { return flatAtlas(atlasEs, SHOP_NAMES_ES, PAL_ES, 'Arial, Helvetica, sans-serif'); }
 /** [italy] The Italian boards: the same atlas, a serif hand on muted grounds. */
@@ -81,6 +89,7 @@ export function signAtlasFr() { return flatAtlas(atlasFr, SHOP_NAMES_FR, PAL_FR,
 export function signAtlasEsp() { return flatAtlas(atlasEsp, SHOP_NAMES_ESP, PAL_ESP, "Georgia, 'Times New Roman', serif"); }
 const JP_FONT = "'Hiragino Sans', 'Yu Gothic', 'Noto Sans JP', 'Noto Sans CJK JP', sans-serif";
 export function signAtlasGr() { return flatAtlas(atlasGr, SHOP_NAMES_GR, PAL_GR, "Georgia, 'Times New Roman', serif"); }
+export function signAtlasNo() { return flatAtlas(atlasNo, SHOP_NAMES_NO, PAL_NO, "Georgia, 'Times New Roman', serif"); }
 export function signAtlasNz() { return flatAtlas(atlasNz, SHOP_NAMES_NZ, PAL_NZ, "Georgia, 'Times New Roman', serif"); }
 export function signAtlasJp() { return flatAtlas(atlasJp, SHOP_NAMES_JP, PAL_JP, JP_FONT); }
 /** [japan] The blade signs: the same shops written downwards, lit from inside (12 × 2 cells of 1 : 4). */
@@ -134,7 +143,8 @@ function flatAtlas(slot, names, pal, font) {
   return slot.tex;
 }
 let matEs = null, matIt = null, matFr = null, matEsp = null, matJp = null;
-let matGr = null, matNz = null;
+let matGr = null, matNz = null, matNo = null;
+export function signMaterialNo() { return matNo ||= new THREE.MeshStandardMaterial({ map: signAtlasNo(), emissiveMap: signAtlasNo(), emissive: new THREE.Color('#4a4a4a'), roughness: .7, metalness: 0, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }); }
 export function signMaterialNz() { return matNz ||= new THREE.MeshStandardMaterial({ map: signAtlasNz(), emissiveMap: signAtlasNz(), emissive: new THREE.Color('#3a3a3a'), roughness: .7, metalness: 0, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }); }
 export function signMaterialGr() { return matGr ||= new THREE.MeshStandardMaterial({ map: signAtlasGr(), emissiveMap: signAtlasGr(), emissive: new THREE.Color('#4a4a4a'), roughness: .7, metalness: 0, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }); }
 export function signMaterialJp() { return matJp ||= new THREE.MeshStandardMaterial({ map: signAtlasJp(), emissiveMap: signAtlasJp(), emissive: new THREE.Color('#4a4a4a'), roughness: .7, metalness: 0, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }); }
@@ -238,6 +248,6 @@ function flatSignMesh(list, name) {
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2));
   g.setIndex(I); g.computeBoundingBox(); g.computeBoundingSphere();
-  const m = new THREE.Mesh(g, list[0]?.nz ? signMaterialNz() : list[0]?.gr ? signMaterialGr() : list[0]?.jp ? signMaterialJp() : list[0]?.esp ? signMaterialEsp() : list[0]?.fr ? signMaterialFr() : list[0]?.it ? signMaterialIt() : signMaterialEs()); m.name = name; m.castShadow = false; m.receiveShadow = true; m.userData.bake = false; m.userData.box = g.boundingBox; m.userData.reach = 160;
+  const m = new THREE.Mesh(g, list[0]?.no ? signMaterialNo() : list[0]?.nz ? signMaterialNz() : list[0]?.gr ? signMaterialGr() : list[0]?.jp ? signMaterialJp() : list[0]?.esp ? signMaterialEsp() : list[0]?.fr ? signMaterialFr() : list[0]?.it ? signMaterialIt() : signMaterialEs()); m.name = name; m.castShadow = false; m.receiveShadow = true; m.userData.bake = false; m.userData.box = g.boundingBox; m.userData.reach = 160;
   return m;
 }

@@ -17,7 +17,7 @@ export class ArchBridges {
     this.L = landscape;
     this.boxes = [];       // [matrix] concrete
     this.rails = [];       // [matrix] parapet
-    for (const b of landscape.bridges) if (!b.style || b.style === 'quay') this._bridge(b);   // ([greece] 'quay': the slab alone, deep, with no parapets or piers) styled ones (the Triple Arches) are built elsewhere
+    for (const b of landscape.bridges) if (!b.style || b.style === 'quay' || b.style === 'haunch') this._bridge(b);   // ([greece] 'quay': the slab alone, deep, with no parapets or piers) styled ones (the Triple Arches) are built elsewhere
     const unit = new THREE.BoxGeometry(1, 1, 1);
     this.geometry = unit;
     // a scene can dress them in its own stone (Glacier: rubble masonry)
@@ -77,6 +77,12 @@ export class ArchBridges {
       const d = c.clone().sub(a).normalize(), lo = k % 2 ? .02 : 0;
       this._beam(this.boxes, a.clone().addScaledVector(d, -ext(turn(here, before))).setY(a.y - lo / 2), c.clone().addScaledVector(d, .05 + ext(turn(here, after))).setY(c.y - lo / 2), DECK_HALF * 2, 1.45 - lo, r);
       if (b.style === 'quay') { this._beam(this.boxes, a.clone().addScaledVector(d, -ext(turn(here, before))).setY(a.y - 2.1 - lo), c.clone().addScaledVector(d, .05 + ext(turn(here, after))).setY(c.y - 2.1 - lo), DECK_HALF * 2 - .1, 3, r); continue; }
+      if (b.style === 'haunch') {   // [norway] a box girder that deepens to its piers (Storseisundet), under thin steel rails
+        const hh = (m) => 1.2 + 5.2 * Math.max(...(b.piers || []).map((q) => Math.max(0, 1 - Math.abs(m - q) / (b.haunchM || 62)) ** 1.8), 0), h = hh((s + e) / 2);
+        this._beam(this.boxes, a.clone().addScaledVector(d, -.4).setY(a.y - .7 - h / 2), c.clone().addScaledVector(d, .4).setY(c.y - .7 - h / 2), 5.4, h, r);
+        for (const side of [-1, 1]) { const o = r.clone().multiplyScalar(side * (DECK_HALF - .25)); for (const [y, t] of [[.45, .07], [.8, .07], [1.15, .11]]) this._beam(this.rails, a.clone().add(o).setY(p.y + y), c.clone().add(o).setY(q.y + y), t, t, r); this._column(this.rails, a.x + o.x, a.z + o.z, p.y + 1.15, p.y - .1, .09, .09, f); }
+        continue;
+      }
       for (const side of [-1, 1]) {
         const o = r.clone().multiplyScalar(side * (DECK_HALF - .2));
         // open balustrade: a low curb, square posts and a capping rail — you can see the sea between them
@@ -90,6 +96,7 @@ export class ArchBridges {
         this._beam(this.boxes, a.clone().add(o).setY(p.y - 1.25), c.clone().add(o).setY(q.y - 1.25), .5, .7, r);
       }
     }
+    if (b.style === 'haunch') { for (const m of b.piers || []) { const p = P(m); this._column(this.boxes, p.x, p.z, p.y - 6, Math.min(-3, ground(p.x, p.z) - 2), 4.6, 2.6, new THREE.Vector3(p.fx, 0, p.fz)); } return; }
     if (b.style === 'quay') return;
     const mid = P(b.s), depth = b.depth;
     const forward = (s) => { const p = P(s); return new THREE.Vector3(p.fx, 0, p.fz); };
