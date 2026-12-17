@@ -75,6 +75,12 @@
    "furka",
    "glockner",
    "lavaux"
+  ],
+  "ZA": [
+   "capepoint",
+   "franschhoek",
+   "swartberg",
+   "chapmans"
   ]
  },
  "countries": {
@@ -124,7 +130,11 @@
   "tremola": "CH",
   "furka": "CH",
   "lavaux": "CH",
-  "glockner": "AT"
+  "glockner": "AT",
+  "capepoint": "ZA",
+  "franschhoek": "ZA",
+  "swartberg": "ZA",
+  "chapmans": "ZA"
  },
  "achievements": [
   {
@@ -423,6 +433,17 @@
    "criteria": {
     "type": "region",
     "region": "AL"
+   }
+  },
+  {
+   "id": "general-region-za",
+   "xp": 250,
+   "name": "Protea",
+   "description": "Ride all four routes in South Africa",
+   "group": "Places",
+   "criteria": {
+    "type": "region",
+    "region": "ZA"
    }
   },
   {

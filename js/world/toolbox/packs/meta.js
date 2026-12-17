@@ -197,6 +197,26 @@ export const PACK_META = {
     },
     options: { decorate: 'near trees get the bark/foliage surface shader' },
   },
+  kaap: {
+    aliases: ['western-cape', 'fynbos', 'karoo'],
+    name: 'The Western Cape and the Karoo',
+    region: 'Western Cape, South Africa',
+    firstUsedBy: 'capepoint',
+    description: 'Blue gums, sweet thorn, silver trees, milkwoods; fynbos: proteas, sugarbush, pincushions, restios, heaths, buchu; spekboom, bitter aloes, grey Karoo bush; arums, agapanthus, vygies, gousblom; red grass; sandstone, red quartzite, granite.',
+    variants: { bloekom: 2, soetdoring: 2, silwerboom: 2, melkhout: 2 },
+    flowerZones: {
+      valley: ['varklelie', 'agapant', 'botterblom'], subalpine: ['protea', 'speldekussing', 'erica'], alpine: ['erica', 'ericawit'], east: ['vygie', 'botterblom'], creek: ['varklelie', 'agapant'],
+    },
+    groundcover: ['rooigras', 'kweek', 'geelgras', 'dekriet', 'besemriet', 'karoobos', 'varklelie', 'agapant', 'vygie', 'botterblom', 'erica', 'ericawit'],
+    models: {
+      trees: lods(['bloekom0', 'bloekom1', 'soetdoring0', 'soetdoring1', 'silwerboom0', 'silwerboom1', 'melkhout0', 'melkhout1']),
+      shrubs: ['protea', 'suikerbos', 'speldekussing', 'kreupelhout', 'erica', 'ericawit', 'boegoe', 'renosterbos', 'spekboom', 'karoobos', 'brakbos', 'dekriet', 'besemriet', 'aalwyn0', 'aalwyn1', 'aalwyn2'],
+      grasses: ['rooigras', 'kweek', 'geelgras'],
+      flowers: ['varklelie', 'agapant', 'vygie', 'botterblom'],
+      rocks: ['sandklip0', 'sandklip1', 'rooiklip0', 'rooiklip1', 'graniet0', 'graniet1'],
+    },
+    options: { decorate: 'near trees get the bark/foliage surface shader' },
+  },
   aotearoa: {
     aliases: ['new-zealand', 'southland'],
     name: 'New Zealand\'s South Island',

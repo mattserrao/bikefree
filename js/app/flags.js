@@ -22,6 +22,7 @@ export const FLAGS = [
   { code: 'NO', name: 'Norway', svg: '<rect width="30" height="20" fill="#ba0c2f"/><path d="M11 0v20M0 10h30" stroke="#fff" stroke-width="5.4"/><path d="M11 0v20M0 10h30" stroke="#00205b" stroke-width="2.7"/>' },   // [norway]
   { code: 'CH', name: 'Switzerland', svg: '<rect width="30" height="20" fill="#d8232a"/><path d="M15 4v12M9 10h12" stroke="#fff" stroke-width="3.6"/>' },   // [alps]
   { code: 'AT', name: 'Austria', svg: '<rect width="30" height="20" fill="#c8102e"/><rect y="6.67" width="30" height="6.67" fill="#fff"/>' },   // [alps]
+  { code: 'ZA', name: 'South Africa', svg: '<rect width="30" height="10" fill="#d23a28"/><rect y="10" width="30" height="10" fill="#2a3f94"/><path d="M-2 -1.5 12.5 10-2 21.5M12.5 10H31" stroke="#fff" stroke-width="6.6" fill="none"/><path d="M0 1.5 10.6 10 0 18.5z" fill="#f2b92e"/><path d="M-2 -1.5 12.5 10-2 21.5M12.5 10H31" stroke="#1f7a4c" stroke-width="4" fill="none"/><path d="M0 3.9 7.6 10 0 16.1z" fill="#f2b92e"/><path d="M0 5.2 6 10 0 14.8z" fill="#26241f"/>' },   // [south africa]
   // (invented: the coast's mist over the sea, a white wave, its lighthouse's gold light)
   { code: 'BR', name: 'Côte des Brumes', svg: '<rect width="30" height="20" fill="#1d3f66"/><rect width="30" height="9" fill="#9fb4c8"/><path d="M0 11 q4 -3 7.5 0 t7.5 0 t7.5 0 t7.5 0 v2 q-4 -3 -7.5 0 t-7.5 0 t-7.5 0 t-7.5 0z" fill="#eef1f4"/><circle cx="23" cy="5" r="2.2" fill="#e6b422"/>' },
 ];
