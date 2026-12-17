@@ -23,6 +23,7 @@ function showTab(t) {
   for (const b of document.querySelectorAll('[data-rtab]')) { const on = b.dataset.rtab === t; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); }
   for (const p of document.querySelectorAll('[data-rpane]')) p.hidden = p.dataset.rpane !== t;
   for (const fn of tabListeners) { try { fn(t); } catch { /* (a pane's own redraw) */ } }
+  document.dispatchEvent(new (document.defaultView?.Event || Event)('bf:race-tab'));   // ([globe] js/app/globe-menu.js)
 }
 const tabListeners = new Set();
 /** (PR B's tours and builder draw themselves when their tab opens.) */

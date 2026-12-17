@@ -67,12 +67,13 @@ const ADD = '<button type="button" class="tc-card tc-new" data-add-gpx><span>+</
 
 let last = '';
 /** Draw the rows into #routeCarousels (kept as they are, with their scrolling, when only the picked route changed). */
-export function renderCarousels(places, homeKey, groups, selectedId, selectedKey) {
+export function renderCarousels(places, homeKey, groups, selectedId, selectedKey, only = null) {   // ([globe] only: the region looked at)
   const box = $('routeCarousels');
   if (!box) return;
-  const rows = carouselRows(places, homeKey, groups);
+  const rows = carouselRows(places, homeKey, groups).filter((r) => !only || r.key === only);
   const html = rows.filter((r) => r.cards.length || (r.key === 'mine' && !filtering(routesFilter))).map((r) => rowSection(r.name, r.key === 'mine' ? 'GPX files you add' : `${r.cards.length} ${r.cards.some((c) => c.badge) ? 'place' : 'route'}${r.cards.length === 1 ? '' : 's'}`,
-    r.cards.map(cardHtml).join('') + (r.key === 'mine' ? ADD : ''), `data-region="${r.key}"`)).join('');
+    r.cards.map(cardHtml).join('') + (r.key === 'mine' ? ADD : ''), `data-region="${r.key}"`)).join('')
+    + (only ? '<p class="gl-all"><button type="button" class="hbtn" data-globe-all>Show every region</button></p>' : '');
   if (html !== last) {
     const at = new Map([...box.querySelectorAll('.tc-region')].map((s) => [s.dataset.region, s.querySelector('.tc-row').scrollLeft]));
     box.innerHTML = html || '<p class="muted rc-none">No route matches. <button type="button" class="link" data-rb-clear>Clear the filters</button></p>';

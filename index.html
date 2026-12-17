@@ -118,6 +118,7 @@
       <div class="seg rv-tabs" role="tablist" aria-label="Race kind">
         <button type="button" role="tab" data-rtab="tours" aria-selected="true" class="on">Tours</button><button type="button" role="tab" data-rtab="single" aria-selected="false">Single race</button><button type="button" role="tab" data-rtab="build" aria-selected="false">Create a tour</button>
       </div>
+      <div class="rv-pane globe-box" data-rpane="tours" id="tourGlobe"></div>   <!-- ([globe, 16 Dec] the same globe, the tours' lines on it) -->
       <div class="rv-pane" data-rpane="tours" id="rvTours"></div>
       <div class="rv-pane" data-rpane="single" id="rvSingle" hidden>
         <div class="rv-two">
@@ -135,9 +136,11 @@
         <!-- [place map] the places to ride on a map; picking one opens its panel: the ride type, then its routes -->
         <section class="place-map" id="placeMap" aria-label="Places to ride">
           <input type="file" id="gpxFile" accept=".gpx,application/gpx+xml" hidden>   <!-- ("Add a GPX route": the card in Your routes) -->
+          <!-- [globe, 16 Dec] the world's countries and their routes (js/app/globe-menu.js puts the globe in here, or in tourGlobe) -->
+          <div class="globe-box" id="globeBox" hidden></div>
           <!-- [menu-map] a picked place: its own map in the same space (a city: its streets and routes, tap a line; a route: its line) -->
           <div class="pm-place" id="pmPlace" hidden>
-            <div class="pm-bar"><button type="button" class="pm-back" id="pmBack"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Côte des Brumes</button><div class="pm-title"><b id="pmName"></b><span class="muted" id="pmSub"></span></div></div>
+            <div class="pm-bar"><button type="button" class="pm-back" id="pmBack"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span id="pmBackTo">Côte des Brumes</span></button><div class="pm-title"><b id="pmName"></b><span class="muted" id="pmSub"></span></div></div>
             <div class="pm-view" id="pmCity" hidden>
               <div class="pm-row">
               <div class="city-mapwrap">

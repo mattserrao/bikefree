@@ -18,7 +18,7 @@ test('the Races section opens on the tours: the prebuilt ones and the standings 
   assert.equal(doc.querySelector('[data-rtab="tours"]').getAttribute('aria-selected'), 'true');
   await page.until(() => $('rvTours').querySelectorAll('.tc-card[data-tour]').length >= 10, 4000, 'the tours');
   const names = [...$('rvTours').querySelectorAll('.tc-card[data-tour] .tc-body > b')].map((h) => h.textContent);
-  assert.deepEqual(names.slice(5, 14), ['Corsa delle Quattro Terre', 'Vuelta al Valle', 'Vuelta al Altiplano', 'Vuelta de los Cuatro Vientos', 'Kaze Tour', 'Tour des Légendes', 'Alpine tour', 'West Coast tour', 'Upstate NY tour'], '([1.2.0] "More tours" after the five Côte des Brumes tours)');
+  assert.deepEqual(names.slice(0, 9), ['Corsa delle Quattro Terre', 'Vuelta al Valle', 'Vuelta al Altiplano', 'Vuelta de los Cuatro Vientos', 'Kaze Tour', 'Tour des Légendes', 'Alpine tour', 'West Coast tour', 'Upstate NY tour'], '([globe] the countries\' tours first, then the home island\'s five)');
   // (the Alpine tour's stages: on its card's back)
   $('rvTours').querySelector('.tc-card[data-tour="alpine"]').click();
   const back = doc.querySelector('.tf[data-tour="alpine"] .tf-back');
@@ -73,12 +73,12 @@ test('a tour of your own: created, its one stage raced, scored, and its XP saved
   assert.deepEqual(page.errors.map(String), []);
 });
 
-test('[1.2.0] the Tours tab: rows that scroll sideways (Côte des Brumes, More tours, Your tours with Create a tour); a card flips open with its stages, settings and Start', async () => {
+test('[1.2.0] the Tours tab: rows that scroll sideways (Around the world, the home island, Your tours with Create a tour); a card flips open with its stages, settings and Start', async () => {
   $('homeLink').click();
   doc.querySelector('.hub-mode[data-view="races"]').click();
   doc.querySelector('[data-rtab="tours"]').click();
   await page.until(() => $('rvTours').querySelectorAll('.tc-card[data-tour]').length >= 9, 4000, 'the tours');
-  assert.deepEqual([...$('rvTours').querySelectorAll('.tc-rh h3')].map((h) => h.textContent), ['Côte des Brumes', 'More tours', 'Your tours']);
+  assert.deepEqual([...$('rvTours').querySelectorAll('.tc-rh h3')].map((h) => h.textContent), ['Around the world', 'Côte des Brumes · home island', 'Your tours']);
   assert.ok($('rvTours').querySelector('[data-tf-create]'), 'Create a tour');
   for (const card of $('rvTours').querySelectorAll('.tc-card[data-tour]')) assert.ok(card.querySelector('.tc-pic img')?.getAttribute('src'), `${card.dataset.tour}: a picture`);
   assert.match($('rvTours').querySelector('[data-tour="tour-kerbrume"] img').getAttribute('src'), /longvalley\/lv-kerbrume-classic\.webp$/);
