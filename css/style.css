@@ -1700,3 +1700,47 @@ body:has(#rideScreen:not([hidden])) .ach-toasts { top: calc(env(safe-area-inset-
 .route-rows .tc-rh small { white-space: nowrap; }
 .route-rows .tc-row { align-items: start; }
 @media (max-width: 1080px) { .setup-grid > .preview.is-empty { display: none; } }   /* (stacked: nothing to show until a card is picked) */
+
+/* ===== [globe, 16 Dec 2026] the menu's globe (js/app/globe-menu.js, js/globe/globe.js) ===== */
+.globe-box { height: clamp(400px, 62vh, 660px); min-width: 0; }
+.globe-box:empty { display: none; }
+.globe { position: relative; height: 100%; border-radius: 18px; overflow: hidden; background: var(--inset); border: 1px solid var(--line); isolation: isolate; user-select: none; -webkit-user-select: none; }
+.globe canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: pan-y; }
+.globe canvas:active { cursor: grabbing; }
+.gl-pins { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.gl-wait { display: none; } .globe.wait .gl-wait { display: grid; place-content: center; position: absolute; inset: 0; color: var(--muted); pointer-events: none; }
+.gp-pin { position: absolute; left: 0; top: 0; z-index: 1; pointer-events: auto; display: flex; align-items: center; gap: 7px; min-height: 36px; padding: 4px 12px 4px 4px; border: 0; border-radius: 999px; background: var(--surface); color: var(--ink);
+  font-size: 13.5px; font-weight: 650; white-space: nowrap; box-shadow: 0 1px 3px rgba(0,0,0,.22), 0 4px 12px rgba(0,0,0,.14); will-change: transform; }
+.gp-pin::after { content: ""; position: absolute; inset: -4px; }   /* (a 44 px target) */
+.gp-pin:hover:not(:disabled) { background: var(--raised); z-index: 2; }
+.gp-pin img, .gp-pin i { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; flex: none; }
+.gp-pin i { width: auto; min-width: 28px; padding: 0 8px; border-radius: 14px; background: var(--accent); color: var(--on-accent); display: grid; place-content: center; font-style: normal; }
+.gp-pin span:first-child { padding-left: 8px; }
+.gp-pin small { font-size: 12.5px; font-weight: 500; color: var(--muted); }
+.gp-pin.on, .gp-pin.on:hover:not(:disabled) { background: var(--accent); color: var(--on-accent); z-index: 3; }
+.gp-tick { position: absolute; left: 0; top: 0; width: 10px; height: 10px; margin: -5px; border-radius: 50%; background: var(--accent); border: 2px solid var(--surface); box-shadow: 0 1px 3px rgba(0,0,0,.4); }
+.gp-tick.home { background: var(--attn); }
+.gp-lead { position: absolute; left: 0; top: 0; height: 2px; margin-top: -1px; background: var(--surface); transform-origin: 0 50%; filter: drop-shadow(0 0 1px rgba(0,0,0,.5)); }
+.gl-crumb { position: absolute; left: 12px; top: 12px; z-index: 4; max-width: calc(100% - 24px); height: 40px; display: flex; align-items: center; gap: 8px; padding: 0 14px; border-radius: 12px; background: var(--surface); box-shadow: 0 1px 3px rgba(0,0,0,.14); white-space: nowrap; }
+.gl-crumb button { border: 0; padding: 0; height: 40px; color: var(--muted); } .gl-crumb button:hover:not(:disabled) { background: none; color: var(--ink); }
+.gl-crumb .gl-back { width: 34px; margin-left: -12px; font-size: 22px; color: var(--ink); } .gl-crumb i { color: var(--faint); font-style: normal; }
+.gl-crumb b { overflow: hidden; text-overflow: ellipsis; }
+.gl-home { position: absolute; left: 12px; bottom: 12px; z-index: 4; display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 14px 0 10px; border: 0; border-radius: 12px; background: var(--surface); font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,.14); }
+.gl-home svg { width: 22px; height: 22px; color: var(--attn); } .gl-home:hover:not(:disabled) { background: var(--raised); }
+.gl-zoom { position: absolute; right: 12px; bottom: 12px; z-index: 4; display: grid; border-radius: 12px; overflow: hidden; background: var(--surface); box-shadow: 0 1px 3px rgba(0,0,0,.14); }
+.gl-zoom button { width: 44px; height: 44px; padding: 0; border: 0; border-radius: 0; font-size: 20px; } .gl-zoom button + button { border-top: 1px solid var(--line); }
+.gl-chip { position: absolute; left: 12px; right: 68px; bottom: 12px; z-index: 4; width: fit-content; max-width: calc(100% - 80px); display: flex; align-items: center; gap: 10px; padding: 10px 10px 10px 14px; border-radius: 14px; background: var(--surface); box-shadow: 0 1px 3px rgba(0,0,0,.14); }
+.gl-chip > div { min-width: 0; margin-right: 6px; } .gl-chip b { display: block; } .gl-chip small { color: var(--muted); } .gl-chip button { min-height: 44px; white-space: nowrap; }
+.gl-chip ol { display: flex; flex-wrap: wrap; gap: 0 14px; list-style-position: inside; margin: 2px 0 0; padding: 0; font-size: 13px; color: var(--muted); } .gl-chip li.on { color: var(--accent); font-weight: 600; }
+.gl-all { margin: 4px 0 0; }
+@media (min-width: 1081px) { .gl-chip.narrow-only { display: none; } }   /* (wide: the preview is beside the globe) */
+@media (max-width: 640px) {
+  .globe-box { height: clamp(380px, 64vh, 560px); }
+  .gl-crumb .gl-step, .gl-crumb i { display: none; }
+  .gp-pin small { display: none; } .gp-pin { font-size: 13px; }
+  .gl-chip { right: 12px; max-width: none; width: auto; flex-wrap: wrap; } .gl-chip > div { flex: 1 1 100%; } .gl-chip.narrow-only > div { flex: 1 1 0; } .gl-chip button { flex: 1; } .gl-chip.narrow-only button { flex: none; } .gl-chip ol { display: none; }
+  .globe:has(.gl-chip:not([hidden])) .gl-zoom { bottom: auto; top: 12px; grid-auto-flow: column; } .globe:has(.gl-chip:not([hidden])) .gl-zoom button + button { border-top: 0; border-left: 1px solid var(--line); }
+  .globe:has(.gl-chip:not([hidden])) .gl-crumb { max-width: calc(100% - 124px); }
+}
+/* ([globe] the cards' screen-reader words are positioned: without this they ran out of the row and made the Races page 5 screens wide on a phone) */
+.tc-row { position: relative; }

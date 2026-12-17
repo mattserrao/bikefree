@@ -17,7 +17,8 @@ import { ROUTE_HEROES } from './route-heroes.js';
 const CC = { 'United States': 'US', France: 'FR', Germany: 'DE', Colombia: 'CO', Italy: 'IT', Spain: 'ES', Japan: 'JP', Greece: 'GR', Switzerland: 'CH', Canada: 'CA', Peru: 'PE', Bolivia: 'BO' };
 // ([france, 15 Dec] owner: France its own region, Osnabrück in "Other"; the rows' order on the Routes screen)
 const REGION_OF = { FR: 'france', IT: 'italy', CO: 'colombia', PE: 'andes', BO: 'andes', ES: 'spain', JP: 'japan', GR: 'greece', US: 'us' };
-export const REGION_NAMES = { brumes: 'Côte des Brumes', france: 'France', italy: 'Italy', colombia: 'Colombia', andes: 'Peru and Bolivia', spain: 'Spain', japan: 'Japan', greece: 'Greece', us: 'United States', other: 'Other', mine: 'Your routes' };
+// ([globe, 16 Dec] the countries first; Côte des Brumes the home island, after them)
+export const REGION_NAMES = { france: 'France', italy: 'Italy', colombia: 'Colombia', andes: 'Peru and Bolivia', spain: 'Spain', japan: 'Japan', greece: 'Greece', us: 'United States', brumes: 'Côte des Brumes', other: 'Other', mine: 'Your routes' };
 
 /** A route's picture: its own (a preset's), its scenic route's, else its map's; null when it has none. */
 export function routePic(it) {

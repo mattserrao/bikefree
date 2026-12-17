@@ -71,8 +71,16 @@ export const places = () => current;
 // [menu home, 11 Dec] (user: "Main menu should now show 'long valley' map by default") the menu opens on Côte des Brumes' own map
 export const HOME_PLACE = 'builtin-graph-longvalley';
 let homeAnnounced = false;
-/** Back to Côte des Brumes' map. */
-export function goHome() { selected = HOME_PLACE; onPick(selectedPlace()); }
+// [globe, 16 Dec 2026] (owner: "Cote des Brumes … the game is trending towards a different direction" → the home island, no longer
+// where the menu opens) With the globe (js/app/globe-menu.js; no WebGL: as before) nothing is picked at first: the globe is the
+// map space. A scenic route stays on it (its line stands up there); a city, Endless, the velodrome and your own files open here.
+let globe = false;
+export const setGlobeOn = (v) => { globe = !!v; };
+export const globeOn = () => globe;
+/** Whether the globe shows this place (or none), so its own map stays closed. */
+export const onGlobe = (p) => globe && (!p || (!!p.at && !p.city && p.key !== 'mine' && p.key !== 'velodrome'));
+/** Back to the globe; with none, to Côte des Brumes' map. */
+export function goHome() { selected = globe ? null : HOME_PLACE; onPick(selectedPlace()); }
 
 /** The map space: the picked place's name and way back, Côte des Brumes when nothing else is picked. */
 export function renderPlaceMap(cards, cities) {
@@ -81,22 +89,24 @@ export function renderPlaceMap(cards, cities) {
   current = buildPlaces(cards, cities);
   if (selected && !current.some((p) => p.key === selected)) selected = null;
   const home = current.find((p) => p.key === HOME_PLACE);
-  if (!selected && home) {
+  if (!selected && home && !globe) {
     selected = HOME_PLACE;
     // (its routes picked as a tap on it would: once, after this render)
     if (!homeAnnounced) { homeAnnounced = true; queueMicrotask(() => onPick(selectedPlace())); }
   }
-  const sp = selectedPlace(), atHome = !!sp && sp.key === HOME_PLACE;
-  root.hidden = !sp;
-  root.classList.toggle('at-home', atHome); root.classList.toggle('has-place', !!sp);
-  const back = document.getElementById('pmBack'); if (back) back.hidden = atHome || !home;
+  const sp = selectedPlace(), atHome = !globe && !!sp && sp.key === HOME_PLACE, flat = !!sp && !onGlobe(sp);
+  root.hidden = !sp && !globe;
+  const box = document.getElementById('globeBox'); if (box) box.hidden = !globe || flat;
+  const to = document.getElementById('pmBackTo'); if (to) to.textContent = globe ? 'All places' : 'Côte des Brumes';
+  root.classList.toggle('at-home', atHome); root.classList.toggle('has-place', flat);
+  const back = document.getElementById('pmBack'); if (back) back.hidden = atHome || (!home && !globe);
   const place = document.getElementById('pmPlace');
   if (place) {
-    place.hidden = !sp;
+    place.hidden = !flat;
     if (sp) { document.getElementById('pmName').textContent = sp.name; document.getElementById('pmSub').textContent = sp.sub && !String(sp.sub).startsWith(sp.name) ? sp.sub : ''; }
   }
   // (a city's routes are listed under its streets; every other place's are the cards below)
   const panel = document.getElementById('placePanel');
-  if (panel) panel.hidden = !sp?.city || atHome;
+  if (panel) panel.hidden = !sp?.city || atHome || (globe && sp.key === HOME_PLACE);
 }
 if (typeof document !== 'undefined') document.getElementById('pmBack')?.addEventListener('click', goHome);
