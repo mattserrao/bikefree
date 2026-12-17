@@ -61,6 +61,15 @@ function flagAtlas(flags = FLAGS) {
     else if (dir === 'cali') { [['#1b2a7a', 0, 13.1], ['#c8102e', 13.1, 4.4], ['#ffffff', 17.5, 13.1], ['#c8102e', 30.6, 4.4], ['#0a7a3c', 35, 13]].forEach(([col, y0, h]) => { ctx.fillStyle = col; ctx.fillRect(x, y0, 64, h + .5); }); }
     else if (dir === 'valle') { ctx.fillStyle = '#c9ccd0'; ctx.fillRect(x, 0, 64, 48); ctx.fillStyle = '#6cb4e4'; ctx.fillRect(x + 2, 2, 60, 22); ctx.fillStyle = '#ffffff'; ctx.fillRect(x + 2, 24, 60, 22); }   // (Valle del Cauca: celeste over white, a silver edge; ordinance 146, 1960)
     else if (dir === 'jp') { ctx.fillStyle = '#f7f6f2'; ctx.fillRect(x, 0, 64, 48); ctx.fillStyle = '#bc002d'; ctx.beginPath(); ctx.arc(x + 32, 24, 13.5, 0, 6.3); ctx.fill(); }   // ([japan])
+    else if (dir === 'fern') {   // ([new zealand] a silver fern on black)
+      ctx.fillStyle = '#17191b'; ctx.fillRect(x, 0, 64, 48); ctx.strokeStyle = '#eef0f0'; ctx.lineCap = 'round';
+      for (let k = 0; k < 11; k++) { const t = k / 11, px = x + 10 + t * 44, py = 41 - 34 * t ** .85, l = 15 * (1 - t) ** .7 + 2; ctx.lineWidth = 2.6 - t * 1.2; for (const a of [-1.7, .28]) { ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px + Math.cos(a) * l, py + Math.sin(a) * l); ctx.stroke(); } }
+    }
+    else if (dir === 'nz') {   // (New Zealand: the union flag in the canton, four red stars edged white)
+      ctx.fillStyle = '#012169'; ctx.fillRect(x, 0, 64, 48); const U = (c, w, p) => { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); p.forEach(([a, b, d, e]) => { ctx.moveTo(x + a, b); ctx.lineTo(x + d, e); }); ctx.stroke(); };
+      ctx.save(); ctx.beginPath(); ctx.rect(x, 0, 32, 24); ctx.clip(); U('#fff', 5, [[0, 0, 32, 24], [32, 0, 0, 24]]); U('#c8102e', 1.8, [[0, 0, 32, 24], [32, 0, 0, 24]]); U('#fff', 8, [[16, 0, 16, 24], [0, 12, 32, 12]]); U('#c8102e', 4.6, [[16, 0, 16, 24], [0, 12, 32, 12]]); ctx.restore();
+      for (const [sx, sy, r] of [[48, 9, 3.6], [41, 20, 3.4], [55, 18, 3.2], [48, 38, 4.2]]) for (const [c, q] of [['#fff', r * 1.45], ['#c8102e', r]]) { ctx.fillStyle = c; ctx.beginPath(); for (let k = 0; k < 10; k++) { const a = k * Math.PI / 5 - Math.PI / 2, z = k % 2 ? q * .42 : q; ctx[k ? 'lineTo' : 'moveTo'](x + sx + Math.cos(a) * z, sy + Math.sin(a) * z); } ctx.fill(); }
+    }
     else if (dir === 'gr') { for (let k = 0; k < 9; k++) { ctx.fillStyle = k % 2 ? '#f7f7f4' : '#1a5fb4'; ctx.fillRect(x, k * 48 / 9, 64, 48 / 9 + .5); } ctx.fillStyle = '#1a5fb4'; ctx.fillRect(x, 0, 26.7, 26.7); ctx.fillStyle = '#f7f7f4'; ctx.fillRect(x + 10.7, 0, 5.3, 26.7); ctx.fillRect(x, 10.7, 26.7, 5.3); }   // ([greece])
     else if (dir === 'd') { ctx.fillStyle = cols[0]; ctx.fillRect(x, 0, 64, 48); ctx.fillStyle = cols[1]; ctx.fillRect(x + 20, 0, 8, 48); ctx.fillRect(x, 20, 64, 8); }
     else { ctx.fillStyle = cols[2]; ctx.fillRect(x, 0, 64, 48); ctx.fillStyle = cols[0]; ctx.fillRect(x, 0, 64, 16); ctx.fillStyle = cols[1]; ctx.fillRect(x, 32, 64, 16); }

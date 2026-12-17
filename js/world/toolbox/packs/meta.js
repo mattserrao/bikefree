@@ -177,6 +177,26 @@ export const PACK_META = {
     },
     options: { decorate: 'near trees get the bark/foliage surface shader' },
   },
+  aotearoa: {
+    aliases: ['new-zealand', 'southland'],
+    name: 'New Zealand\'s South Island',
+    region: 'Canterbury, Otago and Fiordland, New Zealand',
+    firstUsedBy: 'aoraki',
+    description: 'Silver and mountain beech, rimu, tree ferns, cabbage trees; gold poplars, willows and maples; tussock, flax, toetoe, matagouri, ferns; lupins in flower, mountain daisies; greywacke and wet granite.',
+    variants: { tawhai: 1, tawhairiki: 1, maplegold: 1, maplered: 1, wiro: 1, tikouka: 3, rimu: 2, poplar: 2, ponga: 2 },
+    flowerZones: {
+      valley: ['rupi', 'rupimix', 'rupikowhai'], subalpine: ['tikumu', 'rupi'], alpine: ['tikumu'], east: ['rupi', 'rupimix'], creek: ['rupimix', 'rupikowhai'],
+    },
+    groundcover: ['wi', 'wikura', 'karaehe', 'patiti', 'piupiu', 'kiokio', 'rupi', 'rupimix', 'rupikowhai', 'tikumu'],
+    models: {
+      trees: lods(['tawhai0', 'tawhairiki0', 'maplegold0', 'maplered0', 'wiro0', 'tikouka0', 'tikouka1', 'tikouka2', 'rimu0', 'rimu1', 'poplar0', 'poplar1', 'ponga0', 'ponga1']),
+      shrubs: ['matagouri', 'koromiko', 'tarata', 'harakeke', 'toetoe'],
+      grasses: ['wi', 'wikura', 'karaehe', 'patiti', 'piupiu', 'kiokio'],
+      flowers: ['rupi', 'rupimix', 'rupikowhai', 'tikumu'],
+      rocks: ['toka0', 'toka1', 'karaka0', 'karaka1'],
+    },
+    options: { decorate: 'near trees get the bark/foliage surface shader' },
+  },
 };
 
 /** Every model name a pack builds. */
