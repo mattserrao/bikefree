@@ -36,7 +36,7 @@
   "terrainGridFile": "routes/scenes/chapmans-terrain.grid.bin.gz",
   "osm": {"corridorM": 1300, "tileDeg": 0.02, "buildingRelations": true},
   "placesFile": "routes/scenes/chapmans-places.bin.gz",
-  "places": {"buildingsM": 230, "liftsM": 0, "powerM": 0, "landcoverCellM": 20, "footprints": ["osm"], "landcover": "worldcover", "streets": true, "trimM": 5.6, "none": [[-33.903453, 18.411144, 190], [-33.901411, 18.399901, 16]]},
+  "places": {"buildingsM": 230, "liftsM": 0, "powerM": 0, "landcoverCellM": 20, "footprints": ["osm"], "landcover": "worldcover", "streets": true, "trimM": 5.6, "none": [[-33.903453, 18.411144, 190], [-33.901411, 18.399901, 16], [-33.93503, 18.37804, 3], [-33.9349, 18.37795, 3], [-33.93494, 18.37847, 3], [-33.9347, 18.37838, 3], [-33.92054, 18.3848, 3]]},
   "buildings": {"reachM": 6000, "chunkM": 1500},
   "buildingKit": {"detailM": 120, "dressingM": 70, "chunkM": 400, "detailBudgetMs": 2, "lowKeepM": 220, "reachM": 4000, "detailReachM": 400, "dusk": 0.6, "styles": [{"fromM": 0, "toM": 2000, "preset": "kaaps"}, {"fromM": 2000, "preset": "atlantic"}]},
   "cables": {"lifts": false, "power": true, "reachM": 4000},
