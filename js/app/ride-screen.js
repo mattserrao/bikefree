@@ -77,6 +77,7 @@ async function startRide() {
   session.autoStart = false;
   onRideScreen = true;
   const run = beginLoad(plan);
+  document.dispatchEvent(new (document.defaultView?.Event || Event)('bf:ride-open'));   // [globe, 16 Dec] js/app/globe-menu.js (the menu globe's graphics memory back before the world loads)
   $('setup').hidden = true;
   $('rideScreen').hidden = false;
   document.documentElement.requestFullscreen?.().catch(() => {});
@@ -289,6 +290,7 @@ function showSetup() {
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   world?.stop();
   showPane(chosen);
+  document.dispatchEvent(new (document.defaultView?.Event || Event)('bf:ride-closed'));   // [globe]
 }
 $('pauseBtn').addEventListener('click', () => session.pause());
 $('resumeBtn').addEventListener('click', () => session.start());

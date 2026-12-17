@@ -3563,7 +3563,7 @@ Alpine tour stays; the painted Côte des Brumes map stays large on top.
 - [ ] Owner's ride on each route; a real phone (Paris is the heaviest: many buildings).
 - Paris rides past the Louvre through the Place du Carrousel, not the tunnel under the Tuileries the real circuit takes.
 
-## v1.14.0 — Norway row (branch `norway-test`, on top of `newzealand-test`, 17 Dec)
+## v1.15.0 — Norway row (branch `norway-test`, on top of `newzealand-test`, 17 Dec)
 
 Owner: "proceed with New Zealand the Norway expansions using the same format as above". Answers: Dalsnibba keeps the whole climb and gets a start
 at "The upper half"; Lofoten "moonlit and easy to read"; crowds at each finish; riders keep right; both regions left for review, New Zealand first.
@@ -3581,7 +3581,7 @@ at "The upper half"; Lofoten "moonlit and easy to read"; crowds at each finish; 
   added; most falls are placed where the cliffs have gullies; the northern lights are always on; race names invented.
 - [ ] Ride it on the owner's devices; then merge (after New Zealand).
 
-## v1.13.0 — New Zealand row (branch `newzealand-test`, 16 Dec)
+## v1.14.0 — New Zealand row (branch `newzealand-test`, 16 Dec)
 
 Owner: "proceed with New Zealand the Norway expansions using the same format as above. Ask questions as needed." Answers: through Homer Tunnel,
 the finish outside its far end; no Māori designs (silver fern, lupins, sheep, jade); crowds at each finish; each region on its own branch, both
@@ -3600,6 +3600,24 @@ left for review.
   falls are placed where the cliffs have gullies, not from a map; some shops, cottages, vineyards and flocks added; race names invented.
 - [ ] Ride it on the owner's devices; then merge.
 
+## v1.13.0 — The globe (branch `globe-menu-test`, 16 Dec)
+
+Owner: "create an aesthetically appealing way to navigate the routes by using a globe with countries and regions", for "Routes and
+tours"; after the playable mock: "Atlas is my preferred style". On Côte des Brumes ("the game is trending towards a different
+direction"): it becomes the home island — kept, no longer where the menu opens, apart from the real countries.
+
+- [x] The globe (`js/globe/globe.js`, its sums `js/globe/geo.js`): the countries with rides raised in the accent blue, the rest quiet;
+      light and dark; labels pushed apart; drag, pinch, + / −; a minute's slow turn, then still. Its data `routes/globe/` (0.85 MB).
+- [x] Routes (`js/app/globe-menu.js`): the world, turned to your last ride → a region (only its row of cards below) → a route, its line
+      standing up from the globe (height the climbing, colour the gradient), its preview beside it. The filters thin the labels too.
+      A city opens its streets, Côte des Brumes its painted map; "All places" goes back.
+- [x] Tours: the same globe; a tour's line from stage to stage, the stages numbered, "Fly the stages". The countries' tours first.
+- [x] The home island: invented, in the mid-Atlantic, sand-coloured; its own button; after the countries in the rows.
+- [x] The globe's graphics memory is freed when a ride starts and made again after. No WebGL: the menu as it was.
+- [x] Fixed on the way: on a phone the Races page was about five screens wide.
+- New region: its country in `tools/globe/build_shapes.mjs` (the nine planned ones are in already); a new area of Côte des
+  Brumes: its spot in `js/globe/geo.js` AREAS. `test/globe.test.mjs` says when one is missing.
+- [ ] Try it on the owner's devices (speed and memory weren't measured on a real phone, the M4 or the Windows PC); then merge.
 ## v1.12.0 — Greece row (branch `greece-test`, 16 Dec)
 
 Owner: "proceed with Greece using the same format as above. Ask questions as needed." Answers: the full 42 km marathon; a mood per route
