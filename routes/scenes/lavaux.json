@@ -36,7 +36,7 @@
   "terrainGridFile": "routes/scenes/lavaux-terrain.grid.bin.gz",
   "osm": {"corridorM": 900, "tileDeg": 0.02, "buildingRelations": true},
   "placesFile": "routes/scenes/lavaux-places.bin.gz",
-  "places": {"buildingsM": 170, "liftsM": 0, "powerM": 0, "landcoverCellM": 20, "footprints": ["osm"], "landcover": "worldcover", "streets": true, "trimM": 5.6, "none": [[46.41424, 6.92762, 55], [46.43839, 6.90734, 48]]},
+  "places": {"buildingsM": 170, "liftsM": 0, "powerM": 0, "landcoverCellM": 20, "footprints": ["osm"], "landcover": "worldcover", "streets": true, "trimM": 5.6, "none": [[46.41424, 6.92762, 55], [46.415, 6.9271, 75], [46.43839, 6.90734, 48], [46.42606, 6.92346, 5], [46.42597, 6.92356, 5]]},
   "buildings": {"reachM": 6000, "chunkM": 1500},
   "buildingKit": {"detailM": 120, "dressingM": 70, "chunkM": 400, "detailBudgetMs": 2, "lowKeepM": 220, "reachM": 4000, "detailReachM": 400, "dusk": 0.4, "styles": [{"fromM": 0, "toM": 11200, "preset": "riviera"}, {"fromM": 11200, "toM": 24000, "preset": "lavaux"}, {"fromM": 24000, "preset": "riviera"}]},
   "cables": {"lifts": false, "power": true, "reachM": 4000},

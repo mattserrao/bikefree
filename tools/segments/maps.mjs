@@ -821,11 +821,11 @@ export const MAPS = {
   // [alps, 17 Dec] the Switzerland and Austria row (the kit hangs on -stage, -setts, -climb, -bends, -summit, -towns: js/kit/catalog.js)
   tremola: {
     kind: 'scene', name: 'Tremola', banner: DACH,
-    climbs: [{ name: 'The setts', sub: 'Val Tremola → the Gotthard Pass', fromM: 7000, toM: 12290, slackM: 120 }, { name: 'Motto Bartola', sub: 'Through the larches above Airolo', fromM: 900, toM: 5380, slackM: 150 }, { name: 'Gotthard Pass', sub: 'Airolo → the pass', fromM: 100, toM: 12290, slackM: 200 }],
+    climbs: [{ name: 'The setts', sub: 'Val Tremola → the Gotthard Pass', fromM: 7050, toM: 12370, slackM: 120 }, { name: 'Motto Bartola', sub: 'Through the larches above Airolo', fromM: 900, toM: 5420, slackM: 150 }, { name: 'Gotthard Pass', sub: 'Airolo → the pass', fromM: 100, toM: 12370, slackM: 200 }],
     sprints: [],
     achievements(ctx) {
       const A = [], { sets } = ctx, c = seg(ctx, 'Gotthard Pass'), p = seg(ctx, 'The setts');
-      sets.valley = [['motto', 'Motto Bartola', 5380], ['ponte', 'Val Tremola bridge', 7000], ['hospice', 'Gotthard hospice', 12080]].map(([i, n, m]) => ctx.atPoint(i, n, m, 60));
+      sets.valley = [['motto', 'Motto Bartola', 5420], ['ponte', 'Val Tremola bridge', 7050], ['hospice', 'Gotthard hospice', 12240]].map(([i, n, m]) => ctx.atPoint(i, n, m, 60));
       A.push({ id: 'valley', name: 'The trembling valley', description: 'Ride past Motto Bartola and up the Val Tremola to the hospice', icon: 'landmark', criteria: visit('valley') });
       if (p) A.push({ id: 'setts', name: 'Stone by stone', description: 'Climb the granite setts of the Tremola', icon: 'kom', criteria: p });
       if (c) A.push({ id: 'gotthard-60', name: 'Express mail', description: 'Climb from Airolo to the Gotthard Pass in under 60 minutes', icon: 'kom', criteria: { ...c, maxS: 3600 } });

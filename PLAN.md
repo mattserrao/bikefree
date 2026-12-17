@@ -3568,8 +3568,8 @@ Alpine tour stays; the painted Côte des Brumes map stays large on top.
 Owner: "proceed with Austria and Switzerland the South Africa expansions using the same format as above. Ask questions as needed." Answers: the
 Grossglockner in early summer between snow walls, a second start at Ferleiten; both regions on their own branches, left for review.
 
-- [x] Routes (`tools/alps_scenes.py`): Tremola 12.1 km / 894 m (Airolo → the Gotthard Pass, the last 5 km on granite setts), Furka Pass 16.6 km /
-      1,079 m (Oberwald → Gletsch → the Belvédère → the pass), Grossglockner 21.0 km / 1,714 m (Fusch → Ferleiten → the Edelweiss-Spitze),
+- [x] Routes (`tools/alps_scenes.py`): Tremola 12.4 km / 894 m (Airolo → the Gotthard Pass, the last 5 km on granite setts), Furka Pass 16.6 km /
+      1,079 m (Oberwald → Gletsch → the Belvédère → the pass), Grossglockner 21.1 km / 1,713 m (Fusch → Ferleiten → the Edelweiss-Spitze),
       Lavaux 28.7 km / 200 m (Chillon → Montreux → Vevey → Ouchy).
 - [x] Blender kits `models/alpen/{gotthard,furka,glockner,lavaux}.json` (`tools/blender/alpen/alpen.py`): about 45 models. Plants: the "alps" pack.
 - [x] Toolbox: building styles leventina, goms, pinzgau, riviera, lavaux; signs and boards "ch" and "at"; the Swiss flag at the roadside.

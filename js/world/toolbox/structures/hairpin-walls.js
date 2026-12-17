@@ -3,10 +3,29 @@
 // draws that wall — from a low parapet down past the ground — wherever the road edge stands more than a metre
 // above the ground beside it and another leg of the road is near. Merged into one mesh per 2 km.
 //
-//   "hairpinWalls": { "minDropM": 1, "parapetM": 0.55, "color": "#9a958a", "skip": [[fromM, toM]] }
+//   "hairpinWalls": { "minDropM": 1, "parapetM": 0.55, "color": "#9a958a", "skip": [[fromM, toM]], "courses": true }
+// ([alps] courses: laid stone, drawn in the shader — uneven rows of blocks with dark joints, fading with distance)
 import * as THREE from '../../../../vendor/three.js';
+import { HASH_GLSL } from '../materials/glsl-noise.js';
+import { anchor } from '../core/shader-patch.js';
 
 const ROAD_HALF = 3.5, EDGE = ROAD_HALF + .8, STEP = 2, CHUNK = 2000;
+
+function laid(m) {
+  m.onBeforeCompile = (sh) => {
+    sh.vertexShader = sh.vertexShader.replace(anchor('#include <common>'), '#include <common>\nvarying vec3 vWallP;').replace(anchor('#include <begin_vertex>'), '#include <begin_vertex>\nvWallP = position;');
+    sh.fragmentShader = sh.fragmentShader.replace(anchor('#include <common>'), `#include <common>
+      varying vec3 vWallP;
+      ${HASH_GLSL}`)
+      .replace(anchor('#include <color_fragment>'), `#include <color_fragment>
+      { vec3 n = normalize(cross(dFdx(vWallP), dFdy(vWallP)));
+        float u = abs(n.x) > abs(n.z) ? vWallP.z : vWallP.x, v = vWallP.y / .38, row = floor(v), w = .62 + .5 * hw21(vec2(row + 400., 7.));
+        u = u / w + hw21(vec2(row + 900., 3.)); float k = floor(u); vec2 q = vec2(fract(u), fract(v)), e = min(q, 1. - q) * vec2(w, .38);
+        float near = 1. - smoothstep(30., 90., length(vViewPosition)), j = 1. - smoothstep(.012, .04, min(e.x, e.y));
+        if (abs(n.y) < .6) diffuseColor.rgb *= mix(.94, (.8 + .36 * hw21(vec2(k + 500., row + 500.))) * (1. - .5 * j), near); }`);
+  };
+  m.customProgramCacheKey = () => 'hairpin-walls-laid';
+}
 
 export class HairpinWalls {
   constructor(parent, landscape, route, config = {}) {
@@ -53,7 +72,9 @@ export class HairpinWalls {
       const g = new THREE.BufferGeometry();
       g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
       g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setIndex(I); g.computeBoundingSphere();
-      const mesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95, side: THREE.DoubleSide }));
+      const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95, side: THREE.DoubleSide });
+      if (config.courses) laid(material);
+      const mesh = new THREE.Mesh(g, material);
       mesh.name = `Hairpin walls ${(key * CHUNK / 1000).toFixed(0)} km`; mesh.castShadow = true; mesh.receiveShadow = true;
       this.group.add(mesh);
     }

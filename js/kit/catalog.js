@@ -131,7 +131,7 @@ export const KIT_ITEMS = [
   { id: 'jersey-kofte', slot: 'jersey', name: 'Nordic knit', how: 'Ride all four routes in Norway', unlock: [{ type: 'achievement', ids: ['general-region-no'] }],
     a: '#a5342a', b: '#1f2f5c', p: '#f4f1e8', q: '#1f2f5c', pattern: 'knit' },
   // ---------- jerseys: Switzerland and Austria ([alps, 17 Dec] one for each route, one for all four; invented designs)
-  { id: 'jersey-granito', slot: 'jersey', name: 'Granite', how: 'Reach the Gotthard Pass by the Tremola', unlock: [{ type: 'achievement', ids: ['tremola-stage', 'tremola-setts'] }],
+  { id: 'jersey-gotthard', slot: 'jersey', name: 'Granite', how: 'Reach the Gotthard Pass by the Tremola', unlock: [{ type: 'achievement', ids: ['tremola-stage', 'tremola-setts'] }],
     a: '#a09e98', b: '#4e4d4a', p: '#6c6a66', pattern: 'hoops' },
   { id: 'jersey-gletscher', slot: 'jersey', name: 'Rhône glacier', how: 'Reach the Furka Pass', unlock: [{ type: 'achievement', ids: ['furka-stage'] }],
     a: '#f4f9fb', b: '#2a5a70', p: '#7cc4dc', pattern: 'fade' },

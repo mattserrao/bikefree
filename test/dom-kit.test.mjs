@@ -52,7 +52,7 @@ test('[1.3.0] the bike\'s tabs: frame shapes and wheels drawn, the default worn,
   const { renderFlags, FLAGS } = await import('../js/app/flags.js');
   await renderFlags();
   assert.equal($('pdFlags').querySelectorAll('.flag').length, FLAGS.length);
-  assert.match($('pdFlags').textContent, /Countries ridden · \d of 14/);
+  assert.match($('pdFlags').textContent, /Countries ridden · \d of 15/);
   assert.deepEqual(page.errors.map(String).filter((e) => !/WebGLRenderer/.test(e)), [], '(the 3D preview has no WebGL here)');
 });
 
