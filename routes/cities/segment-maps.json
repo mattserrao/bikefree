@@ -42,7 +42,7 @@
   {"id":"crownrange","name":"Crown Range","kind":"scene","segments":4,"achievements":11},
   {"id":"milford","name":"Milford Road","kind":"scene","segments":3,"achievements":10},
   {"id":"queenstown","name":"Queenstown","kind":"scene","segments":3,"achievements":7},
-  {"id":"atlantic","name":"The Atlantic Road","kind":"scene","segments":3,"achievements":7},
+  {"id":"atlantic","name":"The Atlantic Road","kind":"scene","segments":3,"achievements":8},
   {"id":"trollstigen","name":"Trollstigen","kind":"scene","segments":3,"achievements":10},
   {"id":"dalsnibba","name":"Dalsnibba","kind":"scene","segments":4,"achievements":12},
   {"id":"lofoten","name":"Lofoten","kind":"scene","segments":3,"achievements":7}

@@ -78,7 +78,7 @@ export function placeAlongRoute(list, route, index, toLocal = null, sidewalkM = 
       return { asset: p.asset, x: q0.x + right.x * sg * back, z: q0.z + right.z * sg * back, rot: faceYaw(-right.x * sg, -right.z * sg) + (p.rot || 0), scale: p.scale, y: p.y, clearM: p.clearM };
     }
     // [italy, 15 Dec] pinned: exactly at its lat/lon, turned by rot alone (a palace on its real square, not squared to the road)
-    if (p.atM == null && p.pinned && toLocal) { const q = toLocal(p.lat, p.lon); return { asset: p.asset, x: q.x, z: q.z, rot: p.rot || 0, scale: p.scale, y: p.y, yAbs: p.yAbs, clearM: p.clearM, overRoad: p.overRoad, boxM: p.boxM }; }
+    if (p.atM == null && p.pinned && toLocal) { const q = toLocal(p.lat, p.lon); return { asset: p.asset, x: q.x, z: q.z, rot: p.rot || 0, scale: p.scale, y: p.y, yAbs: p.yAbs, clearM: p.clearM, overRoad: p.overRoad, boxM: p.boxM, ...(p.unlessBuilt ? { unlessBuilt: p.unlessBuilt } : {}) }; }
     if (p.atM == null) return p;
     const sg = p.side === 'left' ? -1 : 1, lat = sg * (p.lateralM ?? 12);
     // ([km18 realism, 13 Dec] past the route's end (a finish backstop a metre beyond where the ride stops): straight on along

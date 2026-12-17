@@ -39,6 +39,15 @@
     "lon": 7.384381,
     "r": 60
    }
+  ],
+  "finish": [
+   {
+    "id": "finish",
+    "name": "Finish, Averøy",
+    "lat": 63.012802,
+    "lon": 7.418873,
+    "r": 40
+   }
   ]
  },
  "achievements": [
@@ -63,6 +72,18 @@
     "type": "segments",
     "ids": [
      "atlantic-climb-storseisundet"
+    ]
+   }
+  },
+  {
+   "id": "atlantic-stage",
+   "name": "Finish!",
+   "description": "Ride Havrittet to the line on Averøy",
+   "icon": "distance",
+   "criteria": {
+    "type": "visit",
+    "sets": [
+     "finish"
     ]
    }
   },
