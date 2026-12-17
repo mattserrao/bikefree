@@ -11,7 +11,7 @@ Reads data/score.json (score.py) and <photos>/<route>/shots.json + the photos (s
 into one folder). Writes data/report.json; --save keeps a copy as data/report-<name>.json for a later --compare.
 Scores are against Côte des Brumes = 100:  things to see 45 %, look (photo_stats.py) 35 %, buildings 20 %, less up to 15 for faults.
 """
-import argparse, collections, json, math, os, sys
+import argparse, collections, json, math, os, re, sys
 import numpy as np
 from PIL import Image
 import photo_stats as PS
@@ -27,6 +27,24 @@ TITLE = {'cliffPlant': 'Plants growing on sheer cliffs', 'inRoad': 'Plants roote
 RULE = {'cliffPlant', 'inRoad', 'floating', 'sunk', 'clones'}   # (these come from how things are placed, whatever the thing is)
 
 
+NOT_A_FAULT = re.compile(r'heli|segel|dampf|steamer|cruise|wharf|kaiki|naust|aguja|needle|lykavittos|ishigaki|palm|mikan|senbon|muro|foodstall', re.I)
+
+
+def real(c):
+    """Not a boat on a lake, a moat's wall, a rock needle, a row of palms, or a model too far off for its foot to be seen."""
+    if c['check'] not in ('floating', 'sunk', 'clones'): return True
+    far = re.search(r'(\d+) m from the road', c.get('note', ''))
+    return not NOT_A_FAULT.search(c['what']) and not (far and (int(far[1]) > 100 or int(far[1]) == 0))
+
+
+def penalty(faults):
+    """0–15: the kinds of things wrong, and a little for how often."""
+    n = collections.Counter()
+    for c in faults: n[c['check']] += c['n']
+    w = {'floating': 1.5, 'sunk': 1.5, 'clones': 1, 'cliffPlant': .7, 'inRoad': .8, 'tooBig': .5}
+    return min(15, sum(w.get(k, 0) * math.log2(1 + v) for k, v in n.items()))
+
+
 def country(r):
     f = next((k.split('/')[1] for k in r['kits'] if k.split('/')[1] in COUNTRY), None)
     return OWN.get(r['id']) or COUNTRY.get(f, 'Other')
@@ -39,7 +57,7 @@ def fixes(rows):
         for c in r['faults']: by[(c['check'], None if c['check'] in RULE else c['what'])].append((r, c))
     def issue(key, title, hits, note=''):
         ctry, ids = {r['country'] for r, _ in hits}, {r['id'] for r, _ in hits}
-        r, c = max(hits, key=lambda h: h[1].get('worst', 0) or h[1].get('n', 0))
+        r, c = max(hits, key=lambda h: h[1]['n'] if key.startswith('cliffPlant') else h[1].get('worst', 0) or h[1].get('n', 0))
         out.append(dict(key=key, title=title, fix='shared' if len(ctry) >= 3 else 'country' if len(ids) >= 2 else 'route', routes=sorted(ids), countries=sorted(ctry), n=int(sum(h[1].get('n', 1) for h in hits)),
                         worst=dict(route=r['id'], atM=c['atM'], what=c.get('what', ''), note=c.get('note', '')), note=note))
     for (chk, what), hits in by.items(): issue(f"{chk}:{what or '*'}", TITLE[chk] + (f' ({what})' if what else ''), hits)
@@ -75,7 +93,9 @@ def build(photos, new_bar=False):
         if not shots: missing.append(r['id']); continue
         mean = lambda ks: (lambda v: sum(v) / len(v) if v else None)([r['score'][k] for k in ks if r['score'][k] is not None])
         see, built, look = mean(SEE), mean(BUILT), sum(s['look'] for s in shots) / len(shots)
-        faults = [c for c in S['checks']]; fault = min(15, 3 * math.log2(1 + sum(min(c['n'], 8) for c in faults if c['check'] != 'loudColour')))
+        faults = [c for c in S['checks'] if real(c)]; fault = penalty(faults); end = r['km'] * 1000 + 20
+        for c in faults:
+            if c['atM'] > end: c['atM'] = max(0, round(2 * r['km'] * 1000 - c['atM']))   # (the way home: the same road)
         w = [(see, 45), (look, 35)] + ([(built, 20)] if built is not None and r['buildings'] else [])
         q = {k: r[k] for k in ('id', 'name', 'place', 'kits', 'km', 'score', 'full', 'longest', 'fresh', 'stale', 'textured', 'moving', 'buildings', 'emptyAt', 'staleAt')}
         rows.append(dict(**q, country=country(r), see=round(see), look=round(look), built=None if built is None else round(built), faults=faults, faultPoints=round(fault),

@@ -25,7 +25,7 @@ import { serve, findChrome } from '../lib/harness.mjs';
 import { PACK_META } from '../../js/world/toolbox/packs/meta.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../..');
-export const LIMITS = { steepDeg: 50, flowerM: 1.15, shrubM: 2.1, loudS: .8, loudV: .72, loudN: 12, floatM: 1, sunkShare: .45, clones: 4, cloneM: 70 };
+export const LIMITS = { steepDeg: 50, flowerM: 1.15, shrubM: 2.1, loudS: .8, loudV: .72, loudN: 12, floatM: 1, sunkShare: .45, clones: 4, cloneM: 70, seenM: 100 };
 /** [ride, metres along it] */
 const BRUMES_AT = [['lv-loop', 1500], ['lv-loop', 9000], ['lv-loop', 16000], ['lv-loop', 23500], ['lv-loop', 33000], ['lv-loop', 41000], ['lv-kerbrume-circuit', 1200], ['lv-kerbrume-circuit', 3600], ['lv-pic', 12000], ['lv-pic', 24000], ['lv-quais-ecluses', 5000], ['lv-tour-gorges', 5000], ['lv-montee-cratere', 5000], ['lv-traversee-dunes', 9000], ['lv-montee-oasis', 12000]];
 
@@ -70,7 +70,7 @@ async function settleAndShoot({ pos, draw }) {
 function lookChecks({ L, kinds, placed }) {
   const w = window.bfWorld, T = w.terrain, H = (x, z) => T.landscape.heightAt(x, z), I = T.index, out = new Map();
   const add = (check, what, worst, atM, note) => { const k = `${check}|${what}`, e = out.get(k); if (!e) out.set(k, { check, what, n: 1, worst, atM, note }); else { e.n++; if (worst > e.worst) Object.assign(e, { worst, atM, note }); } };
-  const along = (x, z, r = 400) => { const h = I.nearest?.(x, z, r); return h ? { s: Math.round(w.route.dist[h.i] ?? 0), d: h.d } : null; };
+  const along = (x, z, r = 400) => { const h = I.nearest?.(x, z, r); if (!h) return null; const s = Math.round(w.route.dist[h.i] ?? 0), end = w.route.outAndBack ? w.route.total / 2 : w.route.total; return { s: s > end + 1 ? Math.round(w.route.total - s) : s, d: h.d }; };   // (the way home is the same road)
   const sRGB = (v) => v <= .0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - .055;
   const loud = (o) => {   // the most common strong colour's share of the model's corners
     const c = o.geometry.attributes.color, m = [].concat(o.material)[0]?.color || { r: 1, g: 1, b: 1 }; if (!c) return null;
@@ -110,21 +110,22 @@ function lookChecks({ L, kinds, placed }) {
       const l = all.get(m[1]) || all.set(m[1], { bb: g.boundingBox, tris: (g.index?.count ?? g.attributes.position.count) / 3, at: [] }).get(m[1]), a = o.instanceMatrix.array;
       for (let i = 0; i < o.count; i++) l.at.push(a.slice(i * 16, i * 16 + 16));
     }
-    const free = /arc|arch|bridge|bab$|gate|porta|boat|waka|rorbu|brygge|pier|balloon|fah|glider|helic|banner|flag|vlag|haki|torii|dune|snok|snow|stack|falls|cable|lift|treiler|skip|walvis|ferry|sail|yacht|hurtig|krans|finger|vrachos|turbine|cime|tind|peak/i;
-    const living = /goat|cow|sheep|camel|donkey|horse|llama|deer|volstruis|koedoe|eland|bobbejaan|kangaroo|emu|caravan/i, wet = (x, z) => { try { return !!T.landscape.isWater?.(x, z) || (T.landscape.hasOcean && H(x, z) < .3); } catch { return false; } };
+    const free = /arc|arch|bridge|bab$|gate|porta|boat|waka|rorbu|brygge|pier|balloon|fah|glider|helic|banner|flag|vlag|haki|torii|dune|snok|snow|stack|falls|cable|lift|treiler|skip|walvis|ferry|sail|yacht|hurtig|krans|finger|vrachos|turbine|cime|tind|peak|heli|segel|dampf|steamer|cruise|wharf|kaiki|naust|aguja|needle|lykavittos/i;
+    const living = /goat|cow|sheep|camel|donkey|horse|llama|deer|volstruis|koedoe|eland|bobbejaan|kangaroo|emu|caravan/i, wet = (x, z) => { try { return !!T.landscape.isWater?.(x, z, H(x, z)) || (T.landscape.hasOcean && H(x, z) < .3); } catch { return false; } };
     for (const [name, l] of all) {
       const { min, max } = l.bb, W = max.x - min.x, D = max.z - min.z, tall = max.y;
       const building = tall >= 2.6 && Math.max(W, D) >= 3.5 && l.tris >= 60 && l.at.length <= 60 && tall < 60 && !free.test(name) && !living.test(name);
       for (const e of l.at) {
         const P = (x, z) => [e[0] * x + e[8] * z + e[12], e[2] * x + e[10] * z + e[14]], k = Math.hypot(e[4], e[5], e[6]), base = e[13] + min.y * k;
-        const r = along(e[12], e[14], 900), s = r?.s ?? 0;
+        const r = along(e[12], e[14], L.seenM); if (!r) continue;   // (farther off nobody sees its foot)
+        const s = r.s;
         if (building && !wet(e[12], e[14])) {
           const air = Math.max(...[[min.x, min.z], [max.x, min.z], [min.x, max.z], [max.x, max.z]].map(([x, z]) => base - H(...P(x * .85, z * .85))));
           if (air > L.floatM) add('floating', name, air, s, `${air.toFixed(1)} m of air under a corner, ${Math.round(r?.d ?? 0)} m from the road`);
         }
         const under = H(e[12], e[14]) - e[13];
         if (!free.test(name) && tall * k > .8 && tall < 60 && !wet(e[12], e[14]) && under > L.sunkShare * tall * k) add('sunk', name, under, s, `${under.toFixed(1)} m of its ${(tall * k).toFixed(1)} m are in the ground`);
-        if (building) {
+        if (building && !/palm|senbon|muro|stall/i.test(name)) {
           const like = l.at.filter((q) => q !== e && Math.hypot(q[12] - e[12], q[14] - e[14]) < L.cloneM);
           if (like.length >= L.clones) add('clones', name, like.length, s, `${like.length + 1} alike within ${L.cloneM} m`);
         }

@@ -9,3 +9,4 @@ tools/qc-pgh-report.json
 
 # PBR set sources (tools/make_pbr_sets.py regenerates them; the KTX2 builds in textures/ktx2 are committed)
 textures/src/
+tools/polish/data/report.json
