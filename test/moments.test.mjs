@@ -9,7 +9,7 @@ globalThis.document ??= { createElement: () => ({ width: 0, height: 0, getContex
 test('the rider\'s emotes: each defined, the arms only when it\'s safe (not sprinting, not up a steep climb), easing in and out, then done', async () => {
   const { EMOTES, EMOTE_RULES } = await import('../js/world/rider.js');
   const { EMOTE_ITEMS, KIT_BY_ID, DEFAULT_KIT, KIT_SLOTS } = await import('../js/kit/catalog.js');
-  assert.equal(EMOTE_ITEMS.length, 13, 'thirteen emotes, keys 1–9, 0, -, = and the backslash');
+  assert.equal(EMOTE_ITEMS.length, 14, 'fourteen emotes, keys 1–9, 0, -, =, the backslash and [');
   for (const it of EMOTE_ITEMS) { assert.ok(EMOTES[it.emote], it.id); assert.ok(it.icon && it.how); }
   assert.ok(EMOTE_ITEMS[0].unlock.some((r) => r.type === 'default'), 'arms up: from the start');
   assert.ok(!KIT_SLOTS.includes('emote') && !DEFAULT_KIT.emote, 'played, not worn');

@@ -14,6 +14,7 @@ const US = { kom: 'KOM', summit: 'SUMMIT', sprint: 'SPRINT', finish: 'FINISH' };
 const FR = { kom: 'KOM', summit: 'SOMMET', sprint: 'SPRINT', finish: 'ARRIVÉE' };
 const DE = { kom: 'KOM', summit: 'GIPFEL', sprint: 'SPRINT', finish: 'ZIEL' };
 const EL = { kom: 'ΚΟΡΥΦΗ', summit: 'ΚΟΡΥΦΗ', sprint: 'ΣΠΡΙΝΤ', finish: 'ΤΕΡΜΑ' };
+const NZL = { kom: 'SUMMIT', summit: 'SUMMIT', sprint: 'SPRINT', finish: 'FINISH' };
 const JA = { kom: '山岳賞', summit: '頂上', sprint: 'スプリント', finish: 'フィニッシュ' };
 const ES = { kom: 'GPM', summit: 'CUMBRE', sprint: 'EMBALAJE', finish: 'META' };
 const IT = { kom: 'GPM', summit: 'CIMA', sprint: 'VOLATA', finish: 'ARRIVO' };   // [italy] (GPM: gran premio della montagna)   // [km18, 12 Dec] (GPM: gran premio de montaña)
@@ -716,4 +717,52 @@ export const MAPS = {
     },
   },
 
+  // [new zealand, 16 Dec] the New Zealand row (the kit hangs on -stage, -crown, -zigzag, -terrace, -homer, -lakes: js/kit/catalog.js)
+  aoraki: {
+    kind: 'scene', name: 'Aoraki / Mount Cook', banner: NZL,
+    climbs: [{ name: 'The moraine', sub: 'Over the terrace above the Tasman', fromM: 10100, toM: 12050, slackM: 200, minGain: 40, minAvg: 1.5 }, { name: 'Mount Cook Village', sub: 'The last rise to the mountain', fromM: 22000, toM: 27900, slackM: 200, minGain: 60, minAvg: 1 }],
+    sprints: [{ name: 'Lake Pukaki', sub: 'The head of the lake', a: 1200, b: 4200, lengthM: 800, maxAvg: 2 }, { name: 'Glentanner', sub: 'Past the sheep', a: 6500, b: 9800, lengthM: 800, maxAvg: 2 }],
+    achievements(ctx) {
+      const A = [], { sets } = ctx;
+      sets.valley = [['pukaki', 'Lake Pukaki', 300], ['glentanner', 'Glentanner', 5790], ['park', 'National park', 15770], ['birchhill', 'Birch Hill Flat', 19930], ['village', 'Mount Cook Village', 27700]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
+      A.push({ id: 'valley', name: 'Cloud piercer', description: 'Ride from Lake Pukaki to Mount Cook Village', icon: 'landmark', criteria: visit('valley') });
+      return [...A, ...japanStage(ctx, 'Mount Cook Village', 'Ride the Long White Cloud Classic to the line at Mount Cook Village'), ...standardAchievements(ctx, { name: 'Aoraki / Mount Cook', ride: 27, total: [100, 500], firstKom: 'First summit prize', allSprints: 'Lupin sprinter' })];
+    },
+  },
+  crownrange: {
+    kind: 'scene', name: 'Crown Range', banner: NZL,
+    climbs: [{ name: 'The Zig Zag', sub: 'Six hairpins over the basin', fromM: 5300, toM: 8030, slackM: 120 }, { name: 'The last wall', sub: 'Through the tussock to the summit', fromM: 13000, toM: 16010, slackM: 120 }, { name: 'Crown Range', sub: 'Arrow Junction → the summit', fromM: 5300, toM: 16010, slackM: 200 }],
+    sprints: [{ name: 'Crown Terrace', sub: 'Across the sheep country', a: 11050, b: 12900, lengthM: 800, maxAvg: 2.2 }],
+    achievements(ctx) {
+      const A = [], { sets } = ctx, z = seg(ctx, 'The Zig Zag'), c = seg(ctx, 'Crown Range');
+      sets.terrace = [['lookout', 'Zig Zag lookout', 8030], ['terrace', 'Crown Terrace', 10000]].map(([i, n, m]) => ctx.atPoint(i, n, m, 70));
+      A.push({ id: 'terrace', name: 'High country', description: 'Ride past the Zig Zag lookout and over the Crown Terrace', icon: 'landmark', criteria: visit('terrace') });
+      if (z) A.push({ id: 'zigzag', name: 'Zig, zag', description: 'Climb the Zig Zag', icon: 'kom', criteria: z });
+      if (c) { A.push({ id: 'crown', name: 'The highest road', description: 'Climb the Crown Range from Arrow Junction to the summit', icon: 'kom', criteria: c }); A.push({ id: 'crown-45', name: 'Crowned', description: 'Climb the Crown Range from Arrow Junction in under 45 minutes', icon: 'kom', criteria: { ...c, maxS: 2700 } }); }
+      return [...A, ...japanStage(ctx, 'the Crown Range summit', 'Ride the Crown Range Climb to the line at the summit'), ...standardAchievements(ctx, { name: 'Crown Range', ride: 16, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of the Crown' })];
+    },
+  },
+  milford: {
+    kind: 'scene', name: 'Milford Road', banner: NZL,
+    climbs: [{ name: 'Homer Tunnel', sub: 'From the rainforest to the far end', fromM: 6900, toM: 17960, slackM: 200 }, { name: 'The upper cirque', sub: 'Under the falls to the portal', fromM: 12400, toM: 16720, slackM: 150 }],
+    sprints: [{ name: 'Cleddau', sub: 'Through the rainforest', a: 1000, b: 5200, lengthM: 800, maxAvg: 2 }],
+    achievements(ctx) {
+      const A = [], { sets } = ctx, c = seg(ctx, 'Homer Tunnel');
+      sets.fiord = [['tutoko', 'Tutoko River', 3540], ['chasm', 'The Chasm', 9560], ['portal', 'Homer Tunnel, west portal', 16700], ['light', 'Homer Tunnel, east portal', 18000]].map(([i, n, m]) => ctx.atPoint(i, n, m, 70));
+      A.push({ id: 'fiord', name: 'Light at the end', description: 'Ride past the Tutoko River and the Chasm and right through Homer Tunnel', icon: 'landmark', criteria: visit('fiord') });
+      if (c) { A.push({ id: 'homer', name: 'One in ten', description: 'Climb from the rainforest to the far end of Homer Tunnel', icon: 'kom', criteria: c }); A.push({ id: 'homer-60', name: 'Beat the rain', description: 'Climb to the far end of Homer Tunnel in under 60 minutes', icon: 'kom', criteria: { ...c, maxS: 3600 } }); }
+      return [...A, ...japanStage(ctx, 'Homer Tunnel', 'Ride the Homer Hill Climb to the line beyond the tunnel'), ...standardAchievements(ctx, { name: 'Milford Road', ride: 18, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of the fiord' })];
+    },
+  },
+  queenstown: {
+    kind: 'scene', name: 'Queenstown', banner: NZL,
+    climbs: [{ name: 'Shotover', sub: 'Up from the river', fromM: 11240, toM: 12050, slackM: 60, minGain: 30, minAvg: 3 }],
+    sprints: [{ name: 'Lake Hayes', sub: 'By the still water', a: 3000, b: 5600, lengthM: 800, maxAvg: 2 }, { name: 'Frankton Arm', sub: 'Along Lake Wakatipu', a: 17900, b: 20800, lengthM: 800, maxAvg: 2 }],
+    achievements(ctx) {
+      const A = [], { sets } = ctx;
+      sets.lakes = [['hayes', 'Lake Hayes', 3600], ['shotover', 'Shotover River', 11050], ['frankton', 'Frankton', 14600], ['wakatipu', 'Lake Wakatipu', 17900]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
+      A.push({ id: 'lakes', name: 'Lakes District', description: 'Ride past Lake Hayes, over the Shotover and along Lake Wakatipu', icon: 'landmark', criteria: visit('lakes') });
+      return [...A, ...japanStage(ctx, 'Queenstown Bay', 'Ride the Lakes District Dash to the line at Queenstown Bay'), ...standardAchievements(ctx, { name: 'Queenstown', ride: 21, total: [100, 500], firstKom: 'First summit prize', allSprints: 'Lakeshore sprinter' })];
+    },
+  },
 };
