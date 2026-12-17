@@ -176,6 +176,7 @@ def milford():
     P += parked(R, [(m, R.choice(('left', 'right'))) for m in (190, 202, 214, 420, TUT + 90, TUT + 102, 6100, CHA - 80, CHA - 68, CHA - 56, 12250, T0 - 380, T0 - 366, FIN - 150)])
     S['life'].update(eagles=2, ravens=2)
     S['finishView'] = {**FINISH_VIEW, 'coastM': 24, 'brakeMps2': 4, 'bearingDeg': 95, 'side': 'right', 'pushM': 8, 'liftM': 12, 'pitchDeg': 3, 'arcM': 8, 'arcUpM': 5}
+    S['qcAccept'] = [{'check': c, 'fromM': T0, 'toM': T1, 'why': 'inside Homer Tunnel: the mountain beside the bore, hidden behind the lining (looked at from the saddle; clipping check clean)'} for c in ('verge-wall', 'mesh-coarse')]
     S['preview'] = {'positionM': 13600, 'camera': 'chase'}; return S
 
 
