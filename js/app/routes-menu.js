@@ -10,7 +10,8 @@ import { loadPreviewManifest, groupedCards, watchMore, loadIdeas, watchIdeas, re
 import { drawCityThumb, openCity, renderCity, renderCityMap, city, showCityInline, hideCityInline } from './city-panel.js';
 import { loadRouteItem, previewSelectedRoute, routePicked, setRoutePicked } from './route-loading.js';
 import { workoutCache } from './workouts-ui.js';
-import { renderPlaceMap, onPlace, selectedPlace, setSelectedPlace, places, HOME_PLACE } from './place-map.js';   // [place map]
+import { renderPlaceMap, onPlace, selectedPlace, setSelectedPlace, places, onGlobe, HOME_PLACE } from './place-map.js';   // [place map]
+import { syncGlobe, globeRegion } from './globe-menu.js';   // [globe]
 import { renderCarousels } from './route-carousels.js';   // [france, 15 Dec] the regions' rows
 import { placeHero } from './place-hero.js';   // [menu-map]
 import { drawTerrainMap } from './terrain-map.js';   // [1.1.0]
@@ -163,7 +164,8 @@ function renderRouteCards() {
   routeCards = groupCityItems(routeItems);
   // [place map] the map's pins from the same cards; the list below shows the picked place's
   renderPlaceMap(routeCards, graphCities);
-  renderCarousels(places(), HOME_PLACE, graphCityOf(HOME_PLACE)?.groups, routePicked() ? selectedRouteId : null, selectedPlace()?.key);
+  renderCarousels(places(), HOME_PLACE, graphCityOf(HOME_PLACE)?.groups, routePicked() ? selectedRouteId : null, selectedPlace()?.key, globeRegion());
+  syncGlobe();
   const place = selectedPlace();
   const label = Object.fromEntries(GOALS);
   const matches = (it) => goalTags(it).includes(routeGoal);
@@ -216,11 +218,11 @@ function routeSub(it) {
 function renderPlaceView(place, shown) {
   $('placeRoutes').hidden = !place;
   $('routeCards').hidden = !!place;
-  if (!place) { hideCityInline(); return; }
-  const cityHere = place.cards.find((c) => c.city);
+  const cityHere = place?.cards.find((c) => c.city);
   // ([1.1.0] the shared filter bar over the list: Length, Terrain, Sort — the map picks the region; Plan your own beside it)
   $('routeFilter').innerHTML = filterBarHtml(routesFilter, { region: false, extra: `${filtering(routesFilter) ? '<button type="button" class="link" data-rb-clear>Clear</button>' : ''}${cityHere ? '<span class="spacer"></span><button type="button" class="hbtn" data-rb-plan>Plan your own</button>' : ''}` });
   $('cityExtras').hidden = true;
+  if (!place) { hideCityInline(); return; }   // ([globe] the whole world: only the filters and the rows)
   $('pmCity').hidden = !cityHere;
   $('cityList').hidden = !cityHere;
   $('citySeg').hidden = !cityHere || !city.seg;
@@ -243,6 +245,7 @@ function renderPlaceView(place, shown) {
   drawRowTraces($('placeList'));
   // the place's map: the chosen route's line (a scenic route), else its picture (Endless: nowhere on a map)
   const sel = all.find((it) => it.id === selectedRouteId) || all[0];
+  if (onGlobe(place)) return;   // ([globe] the route's line stands on the globe)
   const line = sel && !sel.endless ? routeOutline(sel) : null;
   $('pmRoute').hidden = !line;
   const hero = !line ? placeHero(place) : null;
@@ -260,17 +263,19 @@ $('addGpxHere').addEventListener('click', () => $('gpxFile').click());
 $('routeCarousels').addEventListener('click', (e) => {
   if (e.target.closest('[data-add-gpx]')) { $('gpxFile').click(); return; }
   const card = e.target.closest('.tc-card[data-place]');
-  if (!card) return;
-  const { place, id } = card.dataset;
+  if (card) pickPlace({ ...card.dataset });
+});
+document.addEventListener('bf:pick-place', (e) => pickPlace(e.detail, true));   // ([globe] a label on the globe)
+function pickPlace({ place, id }, fromGlobe = false) {
   setSelectedPlace(place);
   const p = places().find((x) => x.key === place);
   if (p?.scenery) { settings.scenery = p.scenery; saveSettings(settings); }
   setRoutePicked(!!id);
   if (id) selectedRouteId = id;
-  backTo = card.dataset;
+  backTo = { place, id };
   renderRouteCards(); renderScenery(); previewSelectedRoute();
-  requestAnimationFrame(() => ((id && narrow()) ? $('pvAside') : $('placeMap')).scrollIntoView?.({ behavior: 'smooth', block: 'start' }));
-});
+  if (!fromGlobe) requestAnimationFrame(() => ((id && narrow()) ? $('pvAside') : $('placeMap')).scrollIntoView?.({ behavior: 'smooth', block: 'start' }));
+}
 let backTo = null;   // (the card that was picked: "‹ Routes" goes back to it)
 const narrow = () => typeof matchMedia === 'function' && matchMedia('(max-width: 1080px)').matches;
 for (const id of ['routeFilter', 'routeCarousels']) $(id).addEventListener('click', (e) => {
