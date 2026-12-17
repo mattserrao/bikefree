@@ -36,7 +36,7 @@
   "terrainGridFile": "routes/scenes/olympus-terrain.grid.bin.gz",
   "osm": {"corridorM": 1300, "tileDeg": 0.02, "buildingRelations": true},
   "placesFile": "routes/scenes/olympus-places.bin.gz",
-  "places": {"buildingsM": 230, "liftsM": 0, "powerM": 300, "landcoverCellM": 20, "footprints": ["osm"], "landcover": "worldcover", "streets": true, "trimM": 5.2, "none": [[40.117888, 22.484061, 11.3], [40.10477, 22.501715, 12.1], [40.102385, 22.499235, 16.7]]},
+  "places": {"buildingsM": 230, "liftsM": 0, "powerM": 300, "landcoverCellM": 20, "footprints": ["osm"], "landcover": "worldcover", "streets": true, "trimM": 5.2, "none": [[40.117888, 22.484061, 11.3], [40.10477, 22.501715, 12.1], [40.102385, 22.499235, 16.7], [40.104242, 22.500584, 5], [40.104299, 22.500769, 5], [40.10434, 22.500962, 5], [40.104256, 22.50097, 5], [40.104494, 22.500791, 6]]},
   "buildings": {"reachM": 6000, "chunkM": 1500},
   "buildingKit": {"detailM": 120, "dressingM": 70, "chunkM": 400, "detailBudgetMs": 2, "lowKeepM": 220, "reachM": 4200, "detailReachM": 400, "styles": [{"preset": "olympos"}]},
   "cables": {"lifts": false, "power": true, "reachM": 4000},

@@ -29,7 +29,7 @@
   "timeOfDay": "golden",
   "lighting": {"baked": "golden", "sun": {"elev": 13, "az": 278}, "windowM": 6000, "tune": {"exposure": 1.08, "top": "#4a78bd", "horizon": "#ffc48c", "sun": "#ffc583", "hemiSky": "#e3dcee", "hemiGround": "#a8917c", "hemiI": 1.35, "sunI": 1.5}},
   "mountainRoad": {"tunnels": [], "waterfalls": [], "guardwalls": [{"fromM": 300, "toM": 4200, "dropM": 2.5, "openAtBuildingsM": 12, "stones": ["#e9e2d2", "#ded6c4", "#f1ebdd"]}, {"fromM": 4200, "toM": 18590, "dropM": 4, "openAtBuildingsM": 14, "stones": ["#e9e2d2", "#ded6c4", "#f1ebdd"]}], "culverts": {"fromM": 500, "toM": 18590, "minDepthM": 3, "maxCount": 12}, "chevrons": {"fromM": 300, "chevronDeg": 60}},
-  "bridges": [{"fromM": 0, "toM": 240}],
+  "bridges": [{"fromM": 0, "toM": 240, "style": "quay"}],
   "signs": [],
   "lookouts": [],
   "preview": {"positionM": 11390, "camera": "chase"},

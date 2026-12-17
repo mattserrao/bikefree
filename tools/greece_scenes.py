@@ -81,7 +81,7 @@ def santorini():
              'From the ferry quay at Athinios the road goes straight up the caldera wall in seven hairpins, two hundred and ninety metres of red and black lava with the sea at your elbow. Then along the rim past Fira and Imerovigli, out over the bare shoulder of the island, and down to the white houses and windmills of Oia as the sun goes into the sea.', 9101,
              ['models/ellada/thira.json', 'models/italia/kit.json'])
     S['sea'] = True; S['oceanSide'] = 'left'; S['biome'] = 'coast'
-    S['bridges'] = [{'fromM': 0, 'toM': 240}]; S['bridgeColors'] = {'structure': '#b9b0a2', 'rail': '#e9e2d2'}   # (the ferry quay: the mapped shore runs behind it)
+    S['bridges'] = [{'fromM': 0, 'toM': 240, 'style': 'quay'}]; S['bridgeColors'] = {'structure': '#b9b0a2', 'rail': '#e9e2d2'}   # (the ferry quay: the mapped shore runs behind it)
     S['osm'].update(corridorM=1100); CH = churches('santorini', 420, 'gr_ekklisiab', 'gr_ekklisia', 80); S['places'].update(buildingsM=420, trimM=5, none=CH[0])
     S['terrainBuild'].update(coastline='w', padM=9000, spotHeights=road_spots('santorini', ((0, 700),)), spotReachM=24, lakes=False, osmWater=False, levels=[[36.387005, 25.429012, 154, 150, 26, 2.3]])
     S['sound'] = {'note': 'the ferry’s engines, gulls, halyards; wind over the rim; bells and clapping at Oia', 'base': {'woods': .05, 'open': .42}}
@@ -210,7 +210,7 @@ def olympus():
     S = base('olympus', 'Mount Olympus', 'Litochoro, Macedonia, Greece',
              'To the roof of the gods. From the stone streets of Litochoro the park road climbs the shoulder of Mount Olympus in long loops, the Aegean behind you, black pine closing in and the snow of Mytikas standing over the Enipeas gorge. Over the high bend at eleven hundred metres, down to the old monastery, and a last kick to Prionia, where the road stops and the path to Zeus begins.', 9303,
              ['models/ellada/olympos.json', 'models/italia/kit.json'])
-    CH = churches('olympus', 230, 'gr_xoklisi', 'gr_naos'); S['osm'].update(corridorM=1300); S['places'].update(buildingsM=230, none=CH[0])
+    CH = churches('olympus', 230, 'gr_xoklisi', 'gr_naos'); S['osm'].update(corridorM=1300); S['places'].update(buildingsM=230, none=CH[0] + [[40.104242, 22.500584, 5], [40.104299, 22.500769, 5], [40.10434, 22.500962, 5], [40.104256, 22.50097, 5], [40.104494, 22.500791, 6]])
     S['terrainBuild'].update(padM=9000)
     S['sound'] = {'note': 'wind in black pines, the Enipeas a long way down, goat bells; shouting at Prionia', 'base': {'woods': .45, 'open': .3}}
     S['timeOfDay'] = 'morning'; S['lighting'] = {'baked': 'morning', 'sun': {'elev': 40, 'az': 132}, 'windowM': 6000, 'tune': {'exposure': 1.12, 'hemiI': 1.25, 'top': '#3f80cf', 'horizon': '#dde8ee', 'sun': '#fff2dc'}}
@@ -257,7 +257,7 @@ def athens():
     S = base('athens', 'Athens', 'Marathon to Athens, Greece',
              'The road the messenger ran, all forty-two kilometres. From the start at Marathon round the soldiers’ tomb, down the coast through olive groves to Rafina, then the long drag up between the hills to the pass at Stavros, and the fall into Athens: Mesogeion, the embassies, the palace guards, and through the marble gates of the Panathenaic Stadium. A gold November evening.', 9404,
              ['models/ellada/athina.json', 'models/italia/kit.json'])
-    CH = churches('athens', 90, 'gr_ekklisiab', 'gr_naos', 120, [(37.96835, 23.74103, 130)]); S['osm'].update(corridorM=420, tileDeg=.01); S['places'].update(buildingsM=80, trimM=8.2, powerM=0, none=CH[0] + [[37.96835, 23.74103, 130], [38.11815, 23.97850, 40]])
+    CH = churches('athens', 90, 'gr_ekklisiab', 'gr_naos', 120, [(37.96835, 23.74103, 130)]); S['osm'].update(corridorM=420, tileDeg=.01); S['places'].update(buildingsM=80, footprints=['osm', 'ms'], trimM=8.2, powerM=0, none=CH[0] + [[37.982229, 23.759846, 5], [37.982239, 23.7592, 5], [37.982223, 23.760551, 5], [37.96835, 23.74103, 130], [38.11815, 23.97850, 40]])
     S['sea'] = True; S['oceanSide'] = 'left'
     S['terrainBuild'].update(padM=5000, coastline='e', lakes=False, osmWater=False, levels=[[37.96922, 23.74035, 148, 262, 60, round(L[MOUTH // 10][2] - .25, 1)]], spotHeights=road_spots('athens', ((MOUTH - 200, END),)), spotReachM=40)
     S['sound'] = {'note': 'cicadas and sea wind on the coast; the city closed to cars; then sixty thousand on marble', 'base': {'woods': .15, 'open': .25}}
