@@ -62,6 +62,9 @@ function flagAtlas(flags = FLAGS) {
     else if (dir === 'valle') { ctx.fillStyle = '#c9ccd0'; ctx.fillRect(x, 0, 64, 48); ctx.fillStyle = '#6cb4e4'; ctx.fillRect(x + 2, 2, 60, 22); ctx.fillStyle = '#ffffff'; ctx.fillRect(x + 2, 24, 60, 22); }   // (Valle del Cauca: celeste over white, a silver edge; ordinance 146, 1960)
     else if (dir === 'jp') { ctx.fillStyle = '#f7f6f2'; ctx.fillRect(x, 0, 64, 48); ctx.fillStyle = '#bc002d'; ctx.beginPath(); ctx.arc(x + 32, 24, 13.5, 0, 6.3); ctx.fill(); }   // ([japan])
     else if (dir === 'ch') { ctx.fillStyle = '#d8232a'; ctx.fillRect(x, 0, 64, 48); ctx.fillStyle = '#ffffff'; ctx.fillRect(x + 27, 8, 10, 32); ctx.fillRect(x + 16, 19, 32, 10); }   // ([alps])
+    else if (dir === 'ma') {   // ([morocco] red, the green star drawn as one line)
+      ctx.fillStyle = '#c1272d'; ctx.fillRect(x, 0, 64, 48); ctx.strokeStyle = '#0f6b3c'; ctx.lineWidth = 2.6; ctx.beginPath(); for (let q = 0; q < 6; q++) { const a = q * 2 * Math.PI * 2 / 5 - Math.PI / 2; ctx.lineTo(x + 32 + Math.cos(a) * 13, 25 + Math.sin(a) * 13); } ctx.stroke();
+    }
     else if (dir === 'au') {   // ([australia] blue, the canton's crosses, the big seven-pointed star and the Southern Cross)
       const star = (u, v, r, n) => { ctx.beginPath(); for (let q = 0; q < n * 2; q++) { const a = q * Math.PI / n - Math.PI / 2, s = q % 2 ? r * .46 : r; ctx.lineTo(x + u + Math.cos(a) * s, v + Math.sin(a) * s); } ctx.fill(); }, ln = (c, w, ...p) => { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); p.forEach(([a, b, d, e]) => { ctx.moveTo(x + a, b); ctx.lineTo(x + d, e); }); ctx.stroke(); };
       ctx.save(); ctx.beginPath(); ctx.rect(x, 0, 64, 48); ctx.clip(); ctx.fillStyle = '#12246a'; ctx.fillRect(x, 0, 64, 48); ctx.save(); ctx.beginPath(); ctx.rect(x, 0, 32, 24); ctx.clip(); const D = [[0, 0, 32, 24], [32, 0, 0, 24]], P = [[16, 0, 16, 24], [0, 12, 32, 12]];

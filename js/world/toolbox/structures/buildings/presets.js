@@ -1067,3 +1067,17 @@ Object.assign(STYLE_PRESETS, {
     walls: { render: .5, ashlar: .5 }, barn: { render: .5, ashlar: .5 }, gable: {}, upper: {}, woods: ['#8f9a98', '#b3a88e', '#6f8086'], balconies: .85, blockBalconies: .6, balconyStyle: 'iron', stone: '#c8a474', signLocale: 'au', awningColors: ['#1f3f5a', '#a8442e', '#f4efe0'] },
   sydney: { ...STYLE_PRESETS.tokyo, signLocale: 'au', blades: 0, shops: .5, schemes: [{ wall: '#cdb187', trim: '#5a4a36', frame: '#3c4448', accent: '#ab8f66' }, { wall: '#8fa4ae', trim: '#2f3f48', frame: '#2f3a40', accent: '#6f848e' }, { wall: '#b8bcb8', trim: '#3c4448', frame: '#2f3a40', accent: '#969a96' }, { wall: '#d8cfba', trim: '#4a5560', frame: '#3c4448', accent: '#b4aa92' }, { wall: '#6f8690', trim: '#22303a', frame: '#22303a', accent: '#53686f' }], awningColors: ['#1f3f5a', '#a8442e', '#f4efe0'] },
 });
+
+// [morocco, 17 Dec 2026] ksour: the earth houses of the Tafilalet and the Dadès (pisé, flat roofs, few small windows, blue and green doors); atlas: the High
+// Atlas' villages (schist below, earth above, flat roofs); medina: Marrakech inside and along its walls (rose render, flat roofs, shops at street level);
+// gueliz: the new town's rose blocks of flats
+const S_MA = (wall, trim, accent) => ({ wall, trim, frame: '#e8d8bc', accent });
+const KSOUR = { ...STYLE_PRESETS.karoo, archetypes: { cottage: 1, village: .8, farmhouse: .2, block: .15, shed: .25, chalet: 0, mazot: 0 }, maxFloors: 2, maxBlockFloors: 2, woods: ['#7a5634', '#8f6a42'],
+  schemes: [S_MA('#c08a5e', '#2f6f9a', '#a4724a'), S_MA('#b97a52', '#5c4028', '#9c6240'), S_MA('#cf9c70', '#2f7a52', '#b28056'), S_MA('#ad6e4a', '#2f6f9a', '#90583a')],
+  walls: { render: .8, rough: .2 }, barn: { render: 1 }, gable: {}, upper: {}, plinth: .35, stone: '#a87c58', roofs: { flat: 1 }, forms: { flat: 1 }, roofColors: { flat: ['#b08058', '#a4724c'] }, eaveM: 0, rakeM: 0, deck: '#b58660', shutters: .3, surrounds: .55, flowerBoxes: 0, balconies: .05, porch: .05, shops: .1, ivy: 0, signLocale: 'ma', awningColors: ['#b8322a', '#2456a8', '#f4eee0'] };
+Object.assign(STYLE_PRESETS, {
+  ksour: KSOUR,
+  atlas: { ...KSOUR, schemes: [S_MA('#b0805a', '#2f6f9a', '#946844'), S_MA('#a8906e', '#5c4028', '#8c7656'), S_MA('#c49468', '#2f7a52', '#a87a50'), S_MA('#e0cdb0', '#2f6f9a', '#c0ac8c')], walls: { rubble: .45, render: .55 }, plinth: 1, stone: '#958676' },
+  medina: { ...KSOUR, archetypes: { village: 1.2, cottage: .5, block: .4, farmhouse: 0, shed: .1, chalet: 0, mazot: 0 }, maxFloors: 3, maxBlockFloors: 4, schemes: [S_MA('#c97c5e', '#2f7a52', '#a86448'), S_MA('#d68e6c', '#5c4028', '#b87254'), S_MA('#bf6f54', '#2f6f9a', '#a05840'), S_MA('#dca284', '#2f7a52', '#c08668')], walls: { render: 1 }, stone: '#b87458', roofColors: { flat: ['#c08468', '#b47458'] }, balconies: .2, shops: .6, balconyStyle: 'iron' },
+  gueliz: { ...STYLE_PRESETS.atlantic, maxFloors: 5, maxBlockFloors: 6, schemes: [S_MA('#d08868', '#5c4a40', '#b47052'), S_MA('#dc9c7c', '#2f5f52', '#bf8264'), S_MA('#c87a5c', '#4a3a34', '#a86248'), S_MA('#e2b294', '#5c4a40', '#c69678')], roofs: { flat: 1 }, forms: { flat: 1 }, shops: .5, stone: '#b87458', signLocale: 'ma', awningColors: ['#b8322a', '#2f7a52', '#f4eee0'] },
+});

@@ -3563,6 +3563,24 @@ Alpine tour stays; the painted Côte des Brumes map stays large on top.
 - [ ] Owner's ride on each route; a real phone (Paris is the heaviest: many buildings).
 - Paris rides past the Louvre through the Place du Carrousel, not the tunnel under the Tuileries the real circuit takes.
 
+## v1.19.0 — Morocco row (branch `morocco-test`, on top of `australia-test`, 17 Dec)
+
+Owner: "Australia and Morocco. Ask questions to define them out." Answers: the whole road to Merzouga with a second start at the edge of the desert; kit from
+tilework geometry; snow on the peaks only over the Tichka, with a second start at Imouzzer; two laps of Marrakech, busy at the gates and the finish; no crowds at
+Merzouga but at the finish.
+
+- [x] Routes (`tools/morocco_scenes.py`): Merzouga 36.5 km / 76 m (Rissani → the dunes of Erg Chebbi), Dadès Gorge 29.2 km / 525 m (Boumalne → Aït Oudinar → above
+      the hairpins), Tizi n'Tichka 31.0 km / 1,020 m (Zerkten → Taddert → the pass, 2,205 m), Marrakech 10.4 km lap, raced twice (the city's walls).
+- [x] Blender kits `models/maghreb/{merzouga,dades,tichka,marrakech}.json` (`tools/blender/maghreb/maghreb.py`): about 45 models; the Koutoubia, the gates, the dunes.
+- [x] Marrakech's walls stand where OSM has them (`tools/morocco_walls.json`), in 12 m lengths with towers.
+- [x] Plants, pack "maghreb": date palm, street orange, almond in blossom, walnut, tamarisk, juniper; roses, oleander, prickly pear, esparto, poppies.
+- [x] Toolbox: styles ksour, atlas, medina, gueliz; signs and boards "ma" (Arabic over French); the flag at the roadside.
+- [x] Tour de l'Atlas (4 stages); kit: five jerseys (a new pattern, `zellige`), the winner's jersey and shorts, two frames, helmet, glasses, socks, tyres, tape,
+      gloves, the mint tea emote (the nineteenth: key .); segments and achievements; the flag; on the globe.
+- Not like the real ones: the dunes stand nearer to the road and taller than life; kasbahs, village houses, gates, camels and stalls are placed by hand (the map has few
+  houses there); the Koutoubia's surroundings are open ground; riders keep right; race names invented.
+- [ ] Ride it on the owner's devices; then merge (after Australia).
+
 ## v1.18.0 — Australia row (branch `australia-test`, 17 Dec)
 
 Owner: "Australia and Morocco. Ask questions to define them out." Answers: both without stopping, on separate branches; kit from the landscape and the wildlife,

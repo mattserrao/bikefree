@@ -61,6 +61,14 @@ export const SHOP_NAMES_NZ = [
   ['Tackle', 'The Trout'], ['Hardware', 'McKay'], ['Florist', 'Lupin'], ['Ale House', 'The Miner’s Arms'], ['Ski Hire', 'First Chair'], ['Deli', 'Merino'],
   ['Fish &', 'Chips'], ['Toys', 'Kea Corner'], ['Barber', 'Short Back'], ['Lodge', 'Alpenglow'], ['Cheese', 'Remarkable Rind'], ['Jade', 'The Carver'],
 ];
+// [morocco, 17 Dec] Morocco: invented shops (style.signLocale "ma")
+export const SHOP_NAMES_MA = [
+  ['Café', 'de l’Atlas'], ['Épicerie', 'du Coin'], ['Tapis', 'Berbères'], ['Boulangerie', 'Amal'], ['Cycles', 'Chergui'], ['Pharmacie', 'de la Porte'],
+  ['Poterie', 'El Baraka'], ['Téléboutique', 'Nour'], ['Restaurant', 'Le Palmier'], ['Épices', '& Herbes'], ['Jus', 'd’Orange'], ['Babouches', 'Yasmina'],
+  ['Minéraux', '& Fossiles'], ['Hammam', 'Zitoun'], ['Librairie', 'El Hilal'], ['Garage', 'Tizi'], ['Thé', 'à la Menthe'], ['Lanternes', 'Fanous'],
+  ['Pâtisserie', 'Corne d’Or'], ['Cuirs', 'Souk 12'], ['Dattes', 'du Tafilalet'], ['Riad', 'Bahja'], ['Argan', '& Savons'], ['Coiffeur', 'Essalam'],
+];
+const PAL_MA = [['#1f6a5a', '#f6e8c8'], ['#f4eee0', '#a8442e'], ['#2456a8', '#f7f1e2'], ['#8f3626', '#f8e6c4'], ['#eaa62c', '#3a2416'], ['#2a2c2e', '#f0dcae']];
 // [australia, 17 Dec] Australia: invented shops (style.signLocale "au")
 export const SHOP_NAMES_AU = [
   ['Bakery', 'The Lamington'], ['Milk Bar', 'Corner'], ['Fish &', 'Chips'], ['Cycles', 'Headwind'], ['Coffee', 'Flat White'], ['Pies', 'Golden Wattle'],
@@ -96,7 +104,7 @@ const COLS = 4, ROWS = 6, CW = 256, CH = 192;
 const PAL = [['#1f4a36', '#f0e2b0'], ['#7a2a2a', '#f4ead0'], ['#24344f', '#f0e2b0'], ['#efe6cf', '#2a2a2e'], ['#3b2b22', '#e8c878'], ['#2d5a5a', '#f4ead0']];
 
 let atlas = null;
-const atlasEs = { tex: null }, atlasIt = { tex: null }, atlasFr = { tex: null }, atlasEsp = { tex: null }, atlasJp = { tex: null }, atlasGr = { tex: null }, atlasBlade = { tex: null }, atlasNz = { tex: null }, atlasZa = { tex: null }, atlasAu = { tex: null }, atlasNo = { tex: null };
+const atlasEs = { tex: null }, atlasIt = { tex: null }, atlasFr = { tex: null }, atlasEsp = { tex: null }, atlasJp = { tex: null }, atlasGr = { tex: null }, atlasBlade = { tex: null }, atlasNz = { tex: null }, atlasZa = { tex: null }, atlasAu = { tex: null }, atlasMa = { tex: null }, atlasNo = { tex: null };
 /** [ascenso polish] The Spanish boards: wide painted signs, a trade over a name, bold sans-serif (sRGB), built once. */
 export function signAtlasEs() { return flatAtlas(atlasEs, SHOP_NAMES_ES, PAL_ES, 'Arial, Helvetica, sans-serif'); }
 /** [italy] The Italian boards: the same atlas, a serif hand on muted grounds. */
@@ -106,6 +114,7 @@ export function signAtlasEsp() { return flatAtlas(atlasEsp, SHOP_NAMES_ESP, PAL_
 const JP_FONT = "'Hiragino Sans', 'Yu Gothic', 'Noto Sans JP', 'Noto Sans CJK JP', sans-serif";
 export function signAtlasGr() { return flatAtlas(atlasGr, SHOP_NAMES_GR, PAL_GR, "Georgia, 'Times New Roman', serif"); }
 export function signAtlasNo() { return flatAtlas(atlasNo, SHOP_NAMES_NO, PAL_NO, "Georgia, 'Times New Roman', serif"); }
+export function signAtlasMa() { return flatAtlas(atlasMa, SHOP_NAMES_MA, PAL_MA, "Georgia, 'Times New Roman', serif"); }
 export function signAtlasAu() { return flatAtlas(atlasAu, SHOP_NAMES_AU, PAL_AU, "Georgia, 'Times New Roman', serif"); }
 export function signAtlasZa() { return flatAtlas(atlasZa, SHOP_NAMES_ZA, PAL_ZA, "Georgia, 'Times New Roman', serif"); }
 export function signAtlasNz() { return flatAtlas(atlasNz, SHOP_NAMES_NZ, PAL_NZ, "Georgia, 'Times New Roman', serif"); }
@@ -163,6 +172,8 @@ function flatAtlas(slot, names, pal, font) {
 let matEs = null, matIt = null, matFr = null, matEsp = null, matJp = null;
 let matGr = null, matNz = null, matNo = null;
 export function signMaterialNo() { return matNo ||= new THREE.MeshStandardMaterial({ map: signAtlasNo(), emissiveMap: signAtlasNo(), emissive: new THREE.Color('#4a4a4a'), roughness: .7, metalness: 0, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }); }
+let matMa = null;
+export function signMaterialMa() { return matMa ||= new THREE.MeshStandardMaterial({ map: signAtlasMa(), emissiveMap: signAtlasMa(), emissive: new THREE.Color('#3a3a3a'), roughness: .7, metalness: 0, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }); }
 let matAu = null;
 export function signMaterialAu() { return matAu ||= new THREE.MeshStandardMaterial({ map: signAtlasAu(), emissiveMap: signAtlasAu(), emissive: new THREE.Color('#3a3a3a'), roughness: .7, metalness: 0, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }); }
 let matZa = null;
@@ -270,6 +281,6 @@ function flatSignMesh(list, name) {
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2));
   g.setIndex(I); g.computeBoundingBox(); g.computeBoundingSphere();
-  const m = new THREE.Mesh(g, list[0]?.no ? signMaterialNo() : list[0]?.au ? signMaterialAu() : list[0]?.za ? signMaterialZa() : list[0]?.nz ? signMaterialNz() : list[0]?.gr ? signMaterialGr() : list[0]?.jp ? signMaterialJp() : list[0]?.esp ? signMaterialEsp() : list[0]?.fr ? signMaterialFr() : list[0]?.it ? signMaterialIt() : signMaterialEs()); m.name = name; m.castShadow = false; m.receiveShadow = true; m.userData.bake = false; m.userData.box = g.boundingBox; m.userData.reach = 160;
+  const m = new THREE.Mesh(g, list[0]?.no ? signMaterialNo() : list[0]?.ma ? signMaterialMa() : list[0]?.au ? signMaterialAu() : list[0]?.za ? signMaterialZa() : list[0]?.nz ? signMaterialNz() : list[0]?.gr ? signMaterialGr() : list[0]?.jp ? signMaterialJp() : list[0]?.esp ? signMaterialEsp() : list[0]?.fr ? signMaterialFr() : list[0]?.it ? signMaterialIt() : signMaterialEs()); m.name = name; m.castShadow = false; m.receiveShadow = true; m.userData.bake = false; m.userData.box = g.boundingBox; m.userData.reach = 160;
   return m;
 }

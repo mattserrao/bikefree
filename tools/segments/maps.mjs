@@ -17,6 +17,7 @@ const EL = { kom: 'ΚΟΡΥΦΗ', summit: 'ΚΟΡΥΦΗ', sprint: 'ΣΠΡΙΝΤ'
 const NZL = { kom: 'SUMMIT', summit: 'SUMMIT', sprint: 'SPRINT', finish: 'FINISH' };
 const NOR = { kom: 'TOPPEN', summit: 'TOPPEN', sprint: 'SPURT', finish: 'MÅL' };
 const CAPE = { kom: 'KOM', summit: 'SUMMIT', sprint: 'SPRINT', finish: 'FINISH' };
+const ATLAS = { kom: 'GPM', summit: 'COL', sprint: 'SPRINT', finish: 'ARRIVÉE' };
 const DACH = { kom: 'GIPFEL', summit: 'GIPFEL', sprint: 'SPRINT', finish: 'ZIEL' };
 const LEMAN = { kom: 'SOMMET', summit: 'SOMMET', sprint: 'SPRINT', finish: 'ARRIVÉE' };
 const JA = { kom: '山岳賞', summit: '頂上', sprint: 'スプリント', finish: 'フィニッシュ' };
@@ -967,6 +968,51 @@ export const MAPS = {
       A.push({ id: 'postcards', name: 'Five postcards', description: 'Ride past Mrs Macquarie’s Point, the cathedral, Town Hall, The Rocks and Circular Quay', icon: 'landmark', criteria: visit('postcards') });
       if (c) A.push({ id: 'arch', name: 'Under the arch', description: 'Climb from York Street to the middle of the Harbour Bridge', icon: 'kom', criteria: c });
       return [...A, ...japanStage(ctx, 'the Opera House', 'Ride the Harbour Lights Grand Prix to the line by the Opera House'), ...standardAchievements(ctx, { name: 'Sydney', ride: 14, total: [100, 500], firstKom: 'First climber’s prize', allSprints: 'Harbour sprinter' })];
+    },
+  },
+  // [morocco, 17 Dec] the Morocco row (the kit hangs on -stage, -hamada, -kasbahs, -lacets, -climb, -villages, -gates: js/kit/catalog.js)
+  merzouga: {
+    kind: 'scene', name: 'Merzouga', banner: ATLAS,
+    sprints: [{ name: 'Tafilalet', sub: 'Out of the palms', a: 2500, b: 6500, lengthM: 1000, maxAvg: 2 }, { name: 'Hamada', sub: 'Flat out over the gravel', a: 15000, b: 20500, lengthM: 1000, maxAvg: 2 }, { name: 'Erg Chebbi', sub: 'Along the foot of the dunes', a: 33000, b: 36000, lengthM: 800, maxAvg: 2 }],
+    achievements(ctx) {
+      const A = [], { sets } = ctx;
+      sets.hamada = [['gate', 'The gate of Rissani', 260], ['tresor', 'Tafilalet', 8130], ['reg', 'The edge of the desert', 21500], ['hassi', 'Hassilabied', 32600]].map(([i, n, m]) => ctx.atPoint(i, n, m, 90));
+      A.push({ id: 'hamada', name: 'Nothing, then gold', description: 'Ride from the gate of Rissani over the hamada to Hassilabied', icon: 'landmark', criteria: visit('hamada') });
+      return [...A, ...japanStage(ctx, 'Merzouga', 'Ride the Classique des Caravanes to the line at the dunes'), ...standardAchievements(ctx, { name: 'Merzouga', ride: 36, total: [100, 500], allSprints: 'Desert sprinter' })];
+    },
+  },
+  dades: {
+    kind: 'scene', name: 'Dadès Gorge', banner: ATLAS,
+    climbs: [{ name: 'Les lacets', sub: 'The hairpins of the Dadès', fromM: 26900, toM: 29100, slackM: 250 }],
+    sprints: [{ name: 'Boumalne', sub: 'Up the green valley', a: 2500, b: 6500, lengthM: 800, maxAvg: 3 }, { name: 'Aït Arbi', sub: 'Under the kasbahs', a: 17800, b: 21500, lengthM: 600, maxAvg: 3 }],
+    achievements(ctx) {
+      const A = [], { sets } = ctx, c = seg(ctx, 'Les lacets');
+      sets.kasbahs = [['youl', 'Aït Youl', 7870], ['fingers', 'Doigts de singe', 17250], ['arbi', 'Kasbah Aït Arbi', 18090], ['oudinar', 'Aït Oudinar', 25050]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
+      A.push({ id: 'kasbahs', name: 'A thousand kasbahs', description: 'Ride past Aït Youl, the monkey fingers and Aït Arbi to Aït Oudinar', icon: 'landmark', criteria: visit('kasbahs') });
+      if (c) { A.push({ id: 'lacets', name: 'The postcard', description: 'Climb the hairpins of the Dadès', icon: 'kom', criteria: c }); A.push({ id: 'lacets-9', name: 'No time for the view', description: 'Climb the hairpins of the Dadès in under 9 minutes', icon: 'kom', criteria: { ...c, maxS: 540 } }); }
+      return [...A, ...japanStage(ctx, 'Timzzillite', 'Ride the Course des Roses to the line above the hairpins'), ...standardAchievements(ctx, { name: 'Dadès Gorge', ride: 29, total: [100, 500], firstKom: 'First climber’s prize', allKoms: 'King of the gorge', allSprints: 'Valley sprinter' })];
+    },
+  },
+  tichka: {
+    kind: 'scene', name: 'Tizi n’Tichka', banner: ATLAS,
+    climbs: [{ name: 'Tizi n’Tichka', sub: 'Taddert to the pass', fromM: 15740, toM: 31000, slackM: 300 }, { name: 'Imouzzer', sub: 'The steep bends', fromM: 19500, toM: 25400, slackM: 250 }],
+    sprints: [{ name: 'Zerkten', sub: 'Through the walnuts', a: 300, b: 3000, lengthM: 600, maxAvg: 4 }],
+    achievements(ctx) {
+      const A = [], { sets } = ctx, c = seg(ctx, 'Tizi n’Tichka');
+      sets.villages = [['zerkten', 'Zerkten', 200], ['taddert', 'Taddert', 15740], ['imouzzer', 'Imouzzer', 22300], ['view', 'Belvédère', 25650]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
+      A.push({ id: 'villages', name: 'Last tea at Taddert', description: 'Ride through Zerkten, Taddert and Imouzzer to the viewpoint', icon: 'landmark', criteria: visit('villages') });
+      if (c) { A.push({ id: 'climb', name: 'Roof of the Atlas', description: 'Climb from Taddert to the Tizi n’Tichka', icon: 'kom', criteria: c }); A.push({ id: 'climb-55', name: 'Snow in sight', description: 'Climb from Taddert to the Tizi n’Tichka in under 55 minutes', icon: 'kom', criteria: { ...c, maxS: 3300 } }); }
+      return [...A, ...japanStage(ctx, 'Tizi n’Tichka', 'Ride the Ronde des Neiges to the line on the pass'), ...standardAchievements(ctx, { name: 'Tizi n’Tichka', ride: 31, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of the High Atlas' })];
+    },
+  },
+  marrakech: {
+    kind: 'scene', name: 'Marrakech', banner: ATLAS,
+    sprints: [{ name: 'Les palmiers', sub: 'Bab Doukkala → the north walls', a: 1900, b: 3100, lengthM: 500, maxAvg: 2 }, { name: 'Les remparts', sub: 'Under the east walls', a: 4200, b: 5700, lengthM: 500, maxAvg: 2 }, { name: 'Jemaa el-Fna', sub: 'The run to the Koutoubia', a: 9650, b: 10350, lengthM: 400, maxAvg: 2 }],
+    achievements(ctx) {
+      const A = [], { sets } = ctx;
+      sets.gates = [['nkob', 'Bab Nkob', 860], ['doukkala', 'Bab Doukkala', 1650], ['khemis', 'Bab el Khemis', 3350], ['debbagh', 'Bab Debbagh', 5020], ['aylan', 'Bab Aylan', 5740], ['agnaou', 'Bab Agnaou', 9510]].map(([i, n, m]) => ctx.atPoint(i, n, m, 70));
+      A.push({ id: 'gates', name: 'Six gates', description: 'Ride past Bab Nkob, Bab Doukkala, Bab el Khemis, Bab Debbagh, Bab Aylan and Bab Agnaou', icon: 'landmark', criteria: visit('gates') });
+      return [...A, { id: 'stage', name: 'Finish!', description: 'Ride the Critérium des Remparts: two laps of the walls (20 km in one ride)', icon: 'distance', criteria: { type: 'distance', km: 20, scope: 'ride' } }, ...standardAchievements(ctx, { name: 'Marrakech', ride: 20, total: [100, 500], allSprints: 'Sprinter of the red city' })];
     },
   },
 };

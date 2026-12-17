@@ -197,6 +197,26 @@ export const PACK_META = {
     },
     options: { decorate: 'near trees get the bark/foliage surface shader' },
   },
+  maghreb: {
+    aliases: ['morocco', 'atlas', 'sahara-edge'],
+    name: 'The High Atlas and the edge of the Sahara',
+    region: 'Drâa-Tafilalet and Marrakech, Morocco',
+    firstUsedBy: 'merzouga',
+    description: 'Date palms, street oranges, almonds in blossom, walnuts, tamarisks, junipers; Damask roses, oleander, prickly pear, esparto, thorn cushions, broom; green barley, poppies, marigolds, asphodels; red sandstone, black desert gravel, grey schist.',
+    variants: { dattier: 2, oranger: 2, amandier: 2, noyer: 2, tamaris: 2, genevrier: 2 },
+    flowerZones: {
+      valley: ['coquelicot', 'souci'], subalpine: ['asphodele', 'souci'], alpine: ['asphodele'], east: ['souci', 'coquelicot'], creek: ['coquelicot', 'asphodele'],
+    },
+    groundcover: ['alfa', 'herbe', 'orge', 'seche', 'buisson', 'coussin', 'coquelicot', 'souci', 'asphodele'],
+    models: {
+      trees: lods(['dattier0', 'dattier1', 'oranger0', 'oranger1', 'amandier0', 'amandier1', 'noyer0', 'noyer1', 'tamaris0', 'tamaris1', 'genevrier0', 'genevrier1']),
+      shrubs: ['rosier', 'laurier', 'figuier0', 'figuier1', 'coussin', 'genet', 'buisson', 'jujubier'],
+      grasses: ['alfa', 'herbe', 'orge', 'seche'],
+      flowers: ['coquelicot', 'souci', 'asphodele'],
+      rocks: ['gres0', 'gres1', 'hamada0', 'hamada1', 'schiste0', 'schiste1'],
+    },
+    options: { decorate: 'near trees get the bark/foliage surface shader' },
+  },
   southern: {
     aliases: ['australia', 'outback', 'high-country'],
     name: 'South-east Australia: coast, outback and High Country',
