@@ -62,6 +62,11 @@ function flagAtlas(flags = FLAGS) {
     else if (dir === 'valle') { ctx.fillStyle = '#c9ccd0'; ctx.fillRect(x, 0, 64, 48); ctx.fillStyle = '#6cb4e4'; ctx.fillRect(x + 2, 2, 60, 22); ctx.fillStyle = '#ffffff'; ctx.fillRect(x + 2, 24, 60, 22); }   // (Valle del Cauca: celeste over white, a silver edge; ordinance 146, 1960)
     else if (dir === 'jp') { ctx.fillStyle = '#f7f6f2'; ctx.fillRect(x, 0, 64, 48); ctx.fillStyle = '#bc002d'; ctx.beginPath(); ctx.arc(x + 32, 24, 13.5, 0, 6.3); ctx.fill(); }   // ([japan])
     else if (dir === 'ch') { ctx.fillStyle = '#d8232a'; ctx.fillRect(x, 0, 64, 48); ctx.fillStyle = '#ffffff'; ctx.fillRect(x + 27, 8, 10, 32); ctx.fillRect(x + 16, 19, 32, 10); }   // ([alps])
+    else if (dir === 'au') {   // ([australia] blue, the canton's crosses, the big seven-pointed star and the Southern Cross)
+      const star = (u, v, r, n) => { ctx.beginPath(); for (let q = 0; q < n * 2; q++) { const a = q * Math.PI / n - Math.PI / 2, s = q % 2 ? r * .46 : r; ctx.lineTo(x + u + Math.cos(a) * s, v + Math.sin(a) * s); } ctx.fill(); }, ln = (c, w, ...p) => { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); p.forEach(([a, b, d, e]) => { ctx.moveTo(x + a, b); ctx.lineTo(x + d, e); }); ctx.stroke(); };
+      ctx.save(); ctx.beginPath(); ctx.rect(x, 0, 64, 48); ctx.clip(); ctx.fillStyle = '#12246a'; ctx.fillRect(x, 0, 64, 48); ctx.save(); ctx.beginPath(); ctx.rect(x, 0, 32, 24); ctx.clip(); const D = [[0, 0, 32, 24], [32, 0, 0, 24]], P = [[16, 0, 16, 24], [0, 12, 32, 12]];
+      ln('#ffffff', 5, ...D); ln('#c8102e', 2, ...D); ln('#ffffff', 8, ...P); ln('#c8102e', 4.5, ...P); ctx.restore(); ctx.fillStyle = '#ffffff'; star(16, 36, 7, 7); [[48, 9], [41, 20], [55, 17.5], [48, 39]].forEach(([a, b]) => star(a, b, 3.4, 7)); star(51.5, 26, 2, 5); ctx.restore();
+    }
     else if (dir === 'za') {   // ([south africa] red over blue, the green Y edged white and gold, black at the hoist)
       const tri = (w, c) => { ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(x, 24 - w); ctx.lineTo(x + w * 1.15, 24); ctx.lineTo(x, 24 + w); ctx.fill(); }, y = (w, c) => { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(x - 6, -6); ctx.lineTo(x + 27, 24); ctx.lineTo(x - 6, 54); ctx.moveTo(x + 27, 24); ctx.lineTo(x + 70, 24); ctx.stroke(); };
       ctx.save(); ctx.beginPath(); ctx.rect(x, 0, 64, 48); ctx.clip(); ctx.fillStyle = '#d23a28'; ctx.fillRect(x, 0, 64, 24); ctx.fillStyle = '#2a3f94'; ctx.fillRect(x, 24, 64, 24); y(17, '#ffffff'); tri(22, '#f2b92e'); y(10, '#1f7a4c'); tri(14, '#f2b92e'); tri(11, '#26241f'); ctx.restore();
@@ -94,6 +99,8 @@ function flagAtlas(flags = FLAGS) {
   return t;
 }
 
+// [australia, 17 Dec 2026] a stretch of crowd or barriers may keep to one side (sides: 'left' | 'right'): beside Sydney's own return lane
+const SIDES = { both: [1, -1], right: [1], left: [-1] };
 function flagMaterial(uTime, map, count = FLAGS.length) {
   const m = new THREE.MeshStandardMaterial({ map, side: THREE.DoubleSide, roughness: .8 });
   m.onBeforeCompile = (shader) => {
@@ -288,7 +295,7 @@ export class RaceDay {
       const c = crowdAt(s);
       if (!c || (c.perM ?? 0) < .25 || tunnelAt(s)) continue;
       const a = F(s), b = F(s + 6), key = Math.floor(s / CARD_MERGE_M), fenced = barrierAt(s);
-      for (const side of [1, -1]) {
+      for (const side of SIDES[c.sides] || SIDES.both) {
         const lat = ROAD_HALF + (fenced ? 1.3 : 1.0) + .3;
         const A = { x: a.x - a.fz * side * lat, z: a.z + a.fx * side * lat }, B = { x: b.x - b.fz * side * lat, z: b.z + b.fx * side * lat };
         const ya = landscape.heightAt(A.x, A.z), yb = landscape.heightAt(B.x, B.z);
@@ -412,7 +419,7 @@ export class RaceDay {
     for (const r of this.cfg.barriers || []) {
       for (let s = r.fromM; s < Math.min(r.toM, this.end - 1); s += 2.5) {
         const a = F(s), b = F(s + 2.4);
-        for (const side of [1, -1]) {
+        for (const side of SIDES[r.sides] || SIDES.both) {
           const lat = ROAD_HALF + .55;
           const A = { x: a.x - a.fz * side * lat, z: a.z + a.fx * side * lat }, B = { x: b.x - b.fz * side * lat, z: b.z + b.fx * side * lat };
           if (this.L.bridgeAt(A.x, A.z, 4)) continue;
@@ -560,7 +567,7 @@ export class RaceDay {
       const per = (c.perM ?? .3) * scale, rows = c.rows ?? 1, p = F(s);
       // behind barriers on a sharp corner the panels kink at the road's 10 m joints: leave the corner empty
       if (barrierAt(s)) { const a = F(s - 6), b = F(s + 6); if (a.fx * b.fx + a.fz * b.fz < .94) continue; }
-      for (const side of [1, -1]) {
+      for (const side of SIDES[c.sides] || SIDES.both) {
         if (rand() > per) continue;   // people per metre per side
         for (let r = 0; r < rows; r++) {
           if (r && rand() > .75) continue;

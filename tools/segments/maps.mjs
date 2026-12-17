@@ -918,4 +918,55 @@ export const MAPS = {
       return [...A, ...japanStage(ctx, 'Green Point', 'Ride the Two Oceans Sunset Classic to the line at Green Point'), ...standardAchievements(ctx, { name: 'Chapman’s Peak', ride: 30, total: [100, 500], firstKom: 'First climber’s prize', allKoms: 'King of the coast road', allSprints: 'Promenade sprinter' })];
     },
   },
+  // [australia, 17 Dec] the Australia row (the kit hangs on -stage, -wrecks, -ghost, -mundi, -climb, -valley, -coathanger: js/kit/catalog.js)
+  apostles: {
+    kind: 'scene', name: 'Twelve Apostles', banner: CAPE,
+    climbs: [{ name: 'Gibson Hill', sub: 'Up to the cliff tops', fromM: 4000, toM: 7560, slackM: 250, minGain: 12, minAvg: 1.2 }, { name: 'Rutledge Hill', sub: 'Out of the creek', fromM: 12050, toM: 13550, slackM: 250 }],
+    sprints: [{ name: 'Loch Ard', sub: 'Flat out behind the gorge', a: 8600, b: 10900, lengthM: 800, maxAvg: 3 }, { name: 'Port Campbell', sub: 'Down to the bay', a: 16200, b: 17700, lengthM: 600, maxAvg: 3 }],
+    achievements(ctx) {
+      const A = [], { sets } = ctx, c = seg(ctx, 'Gibson Hill');
+      sets.wrecks = [['gibson', 'Gibson Steps', 5650], ['apostles', 'The Twelve Apostles', 6250], ['lochard', 'Loch Ard Gorge', 10220], ['sentinel', 'Sentinel Rock', 15160]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
+      A.push({ id: 'wrecks', name: 'Shipwreck Coast', description: 'Ride past Gibson Steps, the Twelve Apostles, Loch Ard Gorge and Sentinel Rock', icon: 'landmark', criteria: visit('wrecks') });
+      if (c) A.push({ id: 'gibson', name: 'Cliff top', description: 'Climb Gibson Hill to the Twelve Apostles', icon: 'kom', criteria: c });
+      return [...A, ...japanStage(ctx, 'Port Campbell', 'Ride the Shipwreck Coast Classic to the line at Port Campbell'), ...standardAchievements(ctx, { name: 'Twelve Apostles', ride: 18, total: [100, 500], firstKom: 'First climber’s prize', allKoms: 'King of the cliffs', allSprints: 'Southern Ocean sprinter' })];
+    },
+  },
+  silverton: {
+    kind: 'scene', name: 'Silverton', banner: CAPE,
+    climbs: [{ name: 'Mundi Mundi', sub: 'The rise to the lookout', fromM: 28950, toM: 29650, slackM: 200, minGain: 12, minAvg: 1.2 }],
+    sprints: [{ name: 'Wills Street', sub: 'Out of Broken Hill', a: 1700, b: 3300, lengthM: 600, maxAvg: 3 }, { name: 'Umberumberka', sub: 'Through the dry creeks', a: 11000, b: 14000, lengthM: 800, maxAvg: 2 }, { name: 'Silverton', sub: 'Past the hotel', a: 24000, b: 25600, lengthM: 800, maxAvg: 2 }],
+    achievements(ctx) {
+      const A = [], { sets } = ctx, c = seg(ctx, 'Mundi Mundi');
+      sets.ghost = [['argent', 'Argent Street', 260], ['creek', 'Umberumberka Creek', 11750], ['silverton', 'Silverton', 25300], ['ranges', 'Barrier Ranges', 28200]].map(([i, n, m]) => ctx.atPoint(i, n, m, 90));
+      A.push({ id: 'ghost', name: 'Ghost town', description: 'Ride from Argent Street through Silverton to the Barrier Ranges', icon: 'landmark', criteria: visit('ghost') });
+      if (c) A.push({ id: 'mundi', name: 'The curve of the earth', description: 'Climb to the Mundi Mundi lookout', icon: 'kom', criteria: c });
+      return [...A, ...japanStage(ctx, 'Mundi Mundi', 'Ride the Silver City Sunset Race to the line at the lookout'), ...standardAchievements(ctx, { name: 'Silverton', ride: 31, total: [100, 500], firstKom: 'First climber’s prize', allSprints: 'Outback sprinter' })];
+    },
+  },
+  falls: {
+    kind: 'scene', name: 'Falls Creek', banner: CAPE,
+    climbs: [{ name: 'Falls Creek', sub: 'Alpine ash to snow gums', fromM: 15650, toM: 29480, slackM: 300 }, { name: 'Kiewa Hill', sub: 'Out of Mount Beauty', fromM: 400, toM: 6050, slackM: 250 }],
+    sprints: [{ name: 'Clover Flat', sub: 'Along the Kiewa', a: 10000, b: 11500, lengthM: 500, maxAvg: 5 }],
+    achievements(ctx) {
+      const A = [], { sets } = ctx, c = seg(ctx, 'Falls Creek');
+      sets.valley = [['roper', 'Roper’s Lookout', 8450], ['bogong', 'Bogong', 14370], ['fainter', 'Fainter Creek', 15590], ['howmans', 'Howmans Gap', 25230]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
+      A.push({ id: 'valley', name: 'Out of the fog', description: 'Ride up the Kiewa through Bogong to Howmans Gap', icon: 'landmark', criteria: visit('valley') });
+      if (c) { A.push({ id: 'climb', name: 'High Country', description: 'Climb from Fainter Creek to Falls Creek', icon: 'kom', criteria: c }); A.push({ id: 'climb-60', name: 'Lifts open at nine', description: 'Climb from Fainter Creek to Falls Creek in under 60 minutes', icon: 'kom', criteria: { ...c, maxS: 3600 } }); }
+      return [...A, ...japanStage(ctx, 'Falls Creek', 'Ride the High Country Classic to the line at Falls Creek'), ...standardAchievements(ctx, { name: 'Falls Creek', ride: 29, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of the High Country' })];
+    },
+  },
+  sydney: {
+    kind: 'scene', name: 'Sydney', banner: CAPE,
+    climbs: [{ name: 'Harbour Bridge', sub: 'York Street to the crown of the arch', fromM: 5560, toM: 7380, slackM: 200, minGain: 12, minAvg: 1.2 }],
+    sprints: [{ name: 'The Domain', sub: 'Under the figs', a: 1300, b: 2500, lengthM: 500, maxAvg: 2 }, { name: 'Walsh Bay', sub: 'Past the wharves', a: 11750, b: 12500, lengthM: 500, maxAvg: 2 }, { name: 'Circular Quay', sub: 'The run to the sails', a: 13350, b: 13900, lengthM: 300, maxAvg: 4 }],
+    achievements(ctx) {
+      const A = [], { sets } = ctx, c = seg(ctx, 'Harbour Bridge');
+      sets.coathanger = [['north', 'Harbour Bridge, northbound', 7380], ['milsons', 'Milsons Point', 8280], ['south', 'Harbour Bridge, southbound', 9150]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
+      sets.postcards = [['chair', 'Mrs Macquarie’s Point', 2630], ['cathedral', 'St Mary’s Cathedral', 4130], ['hall', 'Town Hall', 4950], ['rocks', 'The Rocks', 12900], ['quay', 'Circular Quay', 13600]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
+      A.push({ id: 'coathanger', name: 'Coathanger', description: 'Cross the Sydney Harbour Bridge both ways', icon: 'landmark', criteria: visit('coathanger') });
+      A.push({ id: 'postcards', name: 'Five postcards', description: 'Ride past Mrs Macquarie’s Point, the cathedral, Town Hall, The Rocks and Circular Quay', icon: 'landmark', criteria: visit('postcards') });
+      if (c) A.push({ id: 'arch', name: 'Under the arch', description: 'Climb from York Street to the middle of the Harbour Bridge', icon: 'kom', criteria: c });
+      return [...A, ...japanStage(ctx, 'the Opera House', 'Ride the Harbour Lights Grand Prix to the line by the Opera House'), ...standardAchievements(ctx, { name: 'Sydney', ride: 14, total: [100, 500], firstKom: 'First climber’s prize', allSprints: 'Harbour sprinter' })];
+    },
+  },
 };

@@ -115,6 +115,7 @@ export function swatchCss(it) {
     case 'knit': return `repeating-conic-gradient(from 45deg at 50% 50%, ${p} 0 25%, ${q} 0 50%) 0 42% / 8px 8px repeat-x, linear-gradient(transparent 30%, ${p} 30% 33%, transparent 33% 52%, ${p} 52% 55%, transparent 55%), radial-gradient(circle, ${p} 1px, transparent 1.2px) 0 0 / 6px 6px, ${a}`;   // [norway]
     case 'edelweiss': return `radial-gradient(circle at 50% 45%, ${q} 0 4px, transparent 4.5px), repeating-conic-gradient(from 10deg at 50% 45%, ${p} 0 25deg, transparent 25deg 45deg) 50% 45% / 24px 24px no-repeat, radial-gradient(circle, ${p} 1.4px, transparent 1.8px) 0 0 / 11px 11px, ${a}`;   // [alps]
     case 'protea': return `radial-gradient(circle at 50% 45%, ${q} 0 4px, transparent 4.5px), repeating-conic-gradient(from 0deg at 50% 45%, ${p} 0 18deg, transparent 18deg 30deg) 50% 45% / 26px 26px no-repeat, radial-gradient(circle, ${p} 1.6px, transparent 2px) 0 0 / 13px 13px, ${a}`;   // [south africa]
+    case 'wattle': return `radial-gradient(circle, ${p} 2.6px, transparent 3px) 0 0 / 12px 14px, radial-gradient(circle, ${p} 2.2px, transparent 2.6px) 4px 4px / 12px 14px, radial-gradient(ellipse 5px 1.8px, ${q} 90%, transparent) 6px 8px / 12px 14px, ${a}`;   // [australia]
     case 'aguayo': return `repeating-linear-gradient(${q} 0 8px, ${a} 8px 10px, ${p} 10px 12px, ${a} 12px 14px, ${p} 14px 21px, ${a} 21px 23px, ${q} 23px 25px, ${a} 25px 29px)`;   // [peru-bolivia]
     default: return a;
   }
@@ -184,7 +185,7 @@ function renderGrid() {
 function pick(id) {
   const it = KIT_BY_ID[id]; if (!it) return;
   if (!unlocked.has(id)) { $('kitDetail').textContent = `${it.name}: ${it.how}.`; return; }
-  if (it.slot === 'emote') { view?.emote(it.emote); $('kitDetail').textContent = `${it.name} · on the ride screen: the 🙌 button or key ${'1234567890-=\\[];\''[EMOTE_ITEMS.indexOf(it)]}`; return; }   // ([1.3.1] played, not worn)
+  if (it.slot === 'emote') { view?.emote(it.emote); $('kitDetail').textContent = `${it.name} · on the ride screen: the 🙌 button or key ${'1234567890-=\\[];\',.'[EMOTE_ITEMS.indexOf(it)]}`; return; }   // ([1.3.1] played, not worn)
   choice = { ...choice, [it.slot]: id };
   storeChoice(choice);
   const kit = resolveKit(choice);

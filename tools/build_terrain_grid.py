@@ -264,6 +264,13 @@ def coast_sea(rid, cfg, H, LA, LO, north, west, south, east, mlat, mlon):
         q = f'[out:json][timeout:80];way["natural"="coastline"]({south - .02:.3f},{west - .02:.3f},{north + .02:.3f},{east + .02:.3f});out geom;'
         net.download('https://maps.mail.ru/osm/tools/overpass/api/interpreter?' + urllib.parse.urlencode({'data': q}), str(path))
     ways = json.loads(path.read_text())['elements']
+    if cfg.get('harbours'):   # [australia] a harbour OSM maps as water areas, not as coastline (Port Jackson): their outlines are shore lines too, and seaPoints says which side is water
+        hp = ROOT / 'tools' / '.cache' / f'harbours-{rid}.json'
+        if not hp.exists():
+            import urllib.parse
+            q = f'[out:json][timeout:120];relation["water"="harbour"]({south:.3f},{west:.3f},{north:.3f},{east:.3f});out geom;'
+            net.download('https://maps.mail.ru/osm/tools/overpass/api/interpreter?' + urllib.parse.urlencode({'data': q}), str(hp))
+        ways = ways + [m for r in json.loads(hp.read_text())['elements'] for m in r.get('members', []) if m.get('geometry')]
     img = Image.new('L', (H.shape[1], H.shape[0]), 0)
     draw = ImageDraw.Draw(img)
     for w in ways:
@@ -276,6 +283,8 @@ def coast_sea(rid, cfg, H, LA, LO, north, west, south, east, mlat, mlon):
     if cfg.get('coastlineAll'):   # [norway] fjord arms and sounds cut off by the box's edge or a causeway: every part between the coast's lines that lies at sea level
         cnt = np.bincount(lab.ravel()); low = np.bincount(lab.ravel(), weights=(H < .35).ravel()); more = np.flatnonzero((cnt > 60) & (low > .8 * cnt)); more = more[more > 0]
         sea = np.isin(lab, np.append(more, n)); print(f'  coastline: {len(more)} parts at sea level')
+    for la, lo in cfg.get('seaPoints', []):   # [australia] a harbour named by a point on it (Sydney: the tiles hold it a metre or two above the sea)
+        sea |= lab == lab[int((north - la) * mlat / fm), int((lo - west) * mlon / fm)]
     sea = ndimage.binary_dilation(sea, iterations=1)
     offshore = ndimage.distance_transform_edt(sea) * fm
     inland = ndimage.distance_transform_edt(~sea) * fm

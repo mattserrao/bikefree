@@ -197,6 +197,26 @@ export const PACK_META = {
     },
     options: { decorate: 'near trees get the bark/foliage surface shader' },
   },
+  southern: {
+    aliases: ['australia', 'outback', 'high-country'],
+    name: 'South-east Australia: coast, outback and High Country',
+    region: 'Victoria and New South Wales, Australia',
+    firstUsedBy: 'apostles',
+    description: 'Alpine ash, river red gum, snow gum, tree ferns; mulga, saltbush, bluebush, spinifex; coast tea-tree and banksia; Norfolk Island pines, Moreton Bay figs; wattle, bottlebrush, waratah, everlastings, desert pea; kangaroo grass; limestone, ironstone, granite tors.',
+    variants: { alpineash: 2, redgum: 2, snowgum: 2, mulga: 2, norfolk: 2, fig: 2, ponga2: 2 },
+    flowerZones: {
+      valley: ['everlasting', 'paperdaisy'], subalpine: ['paperdaisy', 'everlasting', 'heath'], alpine: ['paperdaisy', 'heath'], east: ['desertpea', 'everlasting'], creek: ['paperdaisy', 'heath'],
+    },
+    groundcover: ['kangaroograss', 'tussock', 'lawn', 'drygrass', 'bluebush', 'heath', 'everlasting', 'desertpea', 'paperdaisy'],
+    models: {
+      trees: lods(['alpineash0', 'alpineash1', 'redgum0', 'redgum1', 'snowgum0', 'snowgum1', 'mulga0', 'mulga1', 'norfolk0', 'norfolk1', 'fig0', 'fig1', 'ponga20', 'ponga21']),
+      shrubs: ['wattle', 'banksia', 'bottlebrush', 'waratah', 'teatree', 'coastbush', 'saltbush', 'bluebush', 'spinifex0', 'spinifex1', 'heath'],
+      grasses: ['kangaroograss', 'tussock', 'lawn', 'drygrass'],
+      flowers: ['everlasting', 'desertpea', 'paperdaisy'],
+      rocks: ['limestone0', 'limestone1', 'ironstone0', 'ironstone1', 'tor0', 'tor1'],
+    },
+    options: { decorate: 'near trees get the bark/foliage surface shader' },
+  },
   kaap: {
     aliases: ['western-cape', 'fynbos', 'karoo'],
     name: 'The Western Cape and the Karoo',
