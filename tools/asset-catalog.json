@@ -4,7 +4,7 @@
  "counts": {
   "models": 1639,
   "textures": 44,
-  "kits": 269
+  "kits": 270
  },
  "models": [
   {
@@ -26238,6 +26238,7 @@
     "js/world/toolbox/structures/mountain-road.js",
     "js/world/toolbox/structures/stadium.js",
     "js/world/toolbox/structures/strait-bridges.js",
+    "js/world/toolbox/structures/utility-poles.js",
     "js/world/velodrome-world.js",
     "longvalley",
     "osnabrueck",
@@ -26281,6 +26282,7 @@
     "js/world/toolbox/structures/mountain-road.js",
     "js/world/toolbox/structures/stadium.js",
     "js/world/toolbox/structures/strait-bridges.js",
+    "js/world/toolbox/structures/utility-poles.js",
     "js/world/velodrome-world.js",
     "longvalley",
     "osnabrueck",
@@ -29744,6 +29746,19 @@
     "Subway"
    ],
    "desc": "Subway kit: a lit cycle path beside a light-rail line underground — the tunnel, its platforms, the escalators",
+   "mapOwned": false
+  },
+  {
+   "module": "structures/utility-poles.js",
+   "folder": "structures",
+   "exports": [
+    "POLE_STYLES",
+    "poleStyle",
+    "poleGeometry",
+    "livedPoles",
+    "makeWires"
+   ],
+   "desc": "Toolbox: utility poles by region, and where a line of them belongs. [route polish 1, 17 Dec 2026] (owner: \"Powerlines with no",
    "mapOwned": false
   },
   {
