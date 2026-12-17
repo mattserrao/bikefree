@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bikefree route review</title>
+<meta name="claude:search" content="Review board for the 3D bike routes of the bikefree indoor cycling app. Rate route photos good, okay or poor, compare every route's score with a nine-photo contact sheet, and see a ranked list of fixes. Also known as route scorecard, contact sheet or polish tracker.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#07130d);--ink:light-dark(#0b0b10,#eef5f0);--soft:light-dark(#55605a,#a3b3aa);--line:light-dark(#dbe3de,#20342a);--mist:light-dark(#eaf6ef,#0f2118);--go:light-dark(#007a47,#2fd58a);--on:light-dark(#fff,#04130b);--mid:light-dark(#8a5a00,#f0b64a);--bad:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:'Space Grotesk',Inter,sans-serif;font-weight:600;line-height:1.1;margin:0}
+button,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--go);outline-offset:2px}
+.wrap{max-width:1100px;margin:auto;padding:0 16px}
+img{display:block;width:100%;background:var(--mist)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{padding:20px 0 0}h1{font-size:clamp(26px,6vw,38px)}
+nav{display:flex;gap:4px;margin-top:14px;border-bottom:1px solid var(--line)}
+nav a{flex:1;text-align:center;padding:11px 4px;min-height:44px;color:var(--soft);text-decoration:none;font-weight:600;border-bottom:3px solid transparent}
+nav a[aria-current]{color:var(--ink);border-color:var(--go)}
+main{padding:18px 0 60px}
+</style>
+<div class="wrap">
+<header><h1>Bikefree route review</h1>
+<nav aria-label="Views"><a href="#rate">Rate</a><a href="#routes">Routes</a><a href="#fixes">Fixes</a></nav></header>
+<main>
+<style>
+#card{max-width:800px;margin:auto}#card h2{font-size:24px;margin:14px 0 2px}
+.sub{color:var(--soft);margin:0}
+.pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 10px}
+.pick button{min-height:56px;border:2px solid var(--line);background:var(--bg);border-radius:10px;font-weight:600;font-size:17px}
+.pick button[aria-pressed=true]{background:var(--go);border-color:var(--go);color:var(--on)}
+#note{width:100%;min-height:64px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:10px}
+.step{display:flex;gap:8px;margin-top:10px}.step button{flex:1;min-height:46px;border:1px solid var(--line);border-radius:10px;background:var(--mist);font-weight:600}
+#prog{display:flex;justify-content:space-between;gap:10px;margin:0 0 10px;color:var(--soft)}#saved[data-bad]{color:var(--bad);font-weight:600}
+#why{background:var(--mist);border-radius:10px;padding:10px 12px;margin:10px 0 0}
+</style>
+<section id="rate"><div id="card">
+<p id="prog"><span id="count"></span><span id="saved" role="status"></span></p>
+<img id="shot" alt="" width="800" height="450">
+<h2 id="rname"></h2><p class="sub" id="where"></p>
+<div class="pick" role="group" aria-label="Your rating"><button id="b-poor" data-v="poor">Poor</button><button id="b-okay" data-v="okay">Okay</button><button id="b-good" data-v="good">Good</button></div>
+<label class="sub" for="note">What stands out? (optional)</label><textarea id="note"></textarea>
+<p id="why" hidden></p>
+<div class="step"><button id="prev">Back</button><button id="next">Next</button></div>
+</div></section>
+<style>
+#routes .key{color:var(--soft);margin:0 0 14px}
+details{border-top:1px solid var(--line)}summary{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;align-items:center;padding:12px 0;cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}
+summary .num{font-size:30px}summary b{display:block;font-size:17px}.low .num{color:var(--bad)}.mid .num{color:var(--mid)}.high .num{color:var(--go)}
+.bars{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px 20px;margin:0 0 12px;padding:0}.bars div{display:grid;grid-template-columns:1fr auto;font-size:14px}.bars i{grid-column:1/3;height:8px;border-radius:4px;background:var(--mist);overflow:hidden}.bars i::before{content:"";display:block;height:100%;width:calc(var(--v)*1%);background:var(--go)}
+details ul{padding-left:20px;margin:10px 0 18px}
+</style>
+<section id="routes" hidden><p class="key">Worst first. 100 is as good as Côte des Brumes. Open a route for its nine photos, in riding order.</p>
+<details class="high"><summary><span class="num">100</span><span><b>Côte des Brumes</b><span class="sub">The bar the others are measured against</span></span></summary><img loading="lazy" src="sheet-longvalley.jpg" alt="Nine photos of Côte des Brumes" width="1200" height="675"></details><div id="list"></div></section>
+<style>
+#fixes article{border-top:1px solid var(--line);padding:14px 0;display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px}#fixes .num{font-size:30px;color:var(--go)}#fixes .num small{display:block;font:500 13px Inter,sans-serif;color:var(--soft)}
+#fixes h3{font-size:18px}#fixes p{margin:4px 0 0}.tag{font-weight:600}.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.chips button{min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:var(--bg);font-weight:600}.chips button[aria-pressed=true]{background:var(--go);color:var(--on);border-color:var(--go)}
+</style>
+<section id="fixes" hidden><div class="chips" id="chips"></div><div id="flist"></div></section>
+</main></div>
+<script type="module">
+{
+const D=/*DATA*/null;
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`),km=m=>(m/1000).toFixed(1);
+const R=Object.fromEntries(D.routes.map(r=>[r.id,r])),Q=D.rate,key=q=>`${q.route}-${q.atM}`;
+const mine={};let at=0,col=null,db=null,moved=false;
+const say=(t,bad)=>{$('saved').textContent=t;$('saved').toggleAttribute('data-bad',!!bad)};
+const done=()=>Q.filter(q=>mine[key(q)]?.v).length;
+function card(keepNote){const q=Q[at],r=R[q.route],m=mine[key(q)]||{};
+ $('count').textContent=`Photo ${at+1} of ${Q.length} · ${done()} rated`;
+ const src=`rate-${q.route}-${q.atM}.jpg`;if(!$('shot').src.endsWith(src)){$('shot').src=src;$('shot').alt=`${r.name} at kilometre ${km(q.atM)}`}
+ $('rname').textContent=r.name;$('where').textContent=`${r.country} · km ${km(q.atM)} of ${r.km}`;
+ document.querySelectorAll('.pick button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===m.v));
+ if(!keepNote)$('note').value=m.note||'';
+ const s=r.shots.find(s=>s.atM===q.atM);$('why').hidden=!m.v;$('why').textContent=`The numbers gave this photo ${s?.look} and the route ${r.total}. You were asked because this is ${q.why}.`.replace('is the scores','is a route where the scores');
+ $('prev').disabled=!at;$('next').textContent=at===Q.length-1?'Back to the first':'Next';
+ const n=Q[at+1];if(n)new Image().src=`rate-${n.route}-${n.atM}.jpg`}
+const busy={};
+async function save(q){const k=key(q);if(!col){say('Not saved: open this page signed in',1);return}
+ if(busy[k]){busy[k]=2;return}busy[k]=1;say('Saving…');
+ try{do{busy[k]=1;await col.doc(k).set({route:q.route,atM:q.atM,v:mine[k].v||null,note:mine[k].note||'',at:new Date().toISOString()})}while(busy[k]===2);say('Saved')}catch(e){say('Not saved. Tap your rating again',1)}busy[k]=0}
+document.querySelectorAll('.pick button').forEach(b=>b.addEventListener('click',()=>{const q=Q[at],k=key(q);moved=true;mine[k]={...mine[k],v:b.dataset.v,note:$('note').value.trim()};card(true);save(q)}));
+let t;$('note').addEventListener('input',()=>{const q=Q[at];moved=true;mine[key(q)]={...mine[key(q)],note:$('note').value.trim()};clearTimeout(t);t=setTimeout(()=>save(q),900)});
+$('note').addEventListener('blur',()=>{if(t){clearTimeout(t);t=0;save(Q[at])}});
+const go=i=>{moved=true;at=(i+Q.length)%Q.length;say('');card()};
+$('next').addEventListener('click',()=>go(at+1));$('prev').addEventListener('click',()=>go(at-1));
+const lvl=v=>v<55?'low':v<75?'mid':'high',bar=(l,v)=>v==null?'':`<div>${l}<b>${v}</b><i style="--v:${Math.max(0,Math.min(100,v))}"></i></div>`;
+const FAULT={cliffPlant:'Plants on a cliff',inRoad:'Plants in the road',floating:'Building with air under it',sunk:'Buried in the ground',tooBig:'Plant too tall',clones:'Same building repeated'};
+$('list').innerHTML=D.routes.map(r=>`<details class="${lvl(r.total)}"><summary><span class="num">${r.total}</span><span><b>${esc(r.name)}</b><span class="sub">${esc(r.country)} · ${r.km} km</span></span></summary>
+<div class="bars">${bar('Things to see',r.see)}${bar('Look',r.look)}${bar('Buildings',r.built)}</div><img loading="lazy" src="sheet-${r.id}.jpg" alt="Nine photos of ${esc(r.name)}" width="1200" height="675">
+<ul>${r.longest>=800?`<li>Longest stretch with nothing to see: ${km(r.longest)} km</li>`:''}${r.stale>=1500?`<li>Longest stretch without anything new: ${km(r.stale)} km</li>`:''}${r.faults.map(f=>`<li>${FAULT[f.check]||esc(f.check)}: ${esc(f.what)}, ${f.n}×, worst at km ${km(f.atM)} (${esc(f.note)})</li>`).join('')}</ul></details>`).join('');
+const KIND={shared:'Shared fix',country:'Country fix',route:'One route'};let f='all';
+function fx(){const n=k=>D.fixes.filter(x=>k==='all'||x.fix===k).length;
+ $('chips').innerHTML=['all','shared','country','route'].map(k=>`<button data-k="${k}" aria-pressed="${k===f}">${k==='all'?'All':KIND[k]} (${n(k)})</button>`).join('');
+ $('flist').innerHTML=D.fixes.filter(x=>f==='all'||x.fix===f).map(x=>`<article><div class="num">${x.routes.length}<small>route${x.routes.length>1?'s':''}</small></div><div><h3>${esc(x.title)}</h3><p><span class="tag">${KIND[x.fix]}</span> · worst on ${esc(R[x.worst.route]?.name)}${x.worst.atM?`, km ${km(x.worst.atM)}`:''}: ${esc(x.worst.note)}</p>${x.note?`<p>${esc(x.note)}</p>`:''}<p class="sub">${x.routes.map(i=>esc(R[i]?.name||i)).join(', ')}</p></div></article>`).join('')}
+$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(b){f=b.dataset.k;fx()}});fx();
+function view(){const v=['rate','routes','fixes'].includes(location.hash.slice(1))?location.hash.slice(1):'rate';for(const s of['rate','routes','fixes'])$(s).hidden=s!==v;document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));scrollTo(0,0)}
+addEventListener('hashchange',view);view();card();
+addEventListener('claude:export',e=>e.detail.setRows('#list',D.routes.map(r=>({Route:r.name,Country:r.country,Score:r.total,'Things to see':r.see,Look:r.look,Buildings:r.built??''}))));
+(async()=>{say('Loading your ratings…');const slow=setTimeout(()=>say('Your ratings are slow to load',1),10000);
+ try{db=await window.claude?.use('db');if(!db)throw 0;col=db.collection('ratings');
+  col.onSnapshot(s=>{clearTimeout(slow);s.docs.forEach(d=>{const x=d.data();if(!busy[d.id]&&!(d.id===key(Q[at])&&document.activeElement===$('note')))mine[d.id]={v:x.v,note:x.note}});if(!moved){const n=Q.findIndex(q=>!mine[key(q)]?.v);at=n<0?0:n}if($('saved').textContent.startsWith('Load')||$('saved').textContent.startsWith('Your'))say('');card(document.activeElement===$('note'))},()=>{clearTimeout(slow);say('Your ratings did not load',1)})}
+ catch{clearTimeout(slow);say('Ratings can’t be saved in this view',1)}})();
+}
+</script>
+</body></html>

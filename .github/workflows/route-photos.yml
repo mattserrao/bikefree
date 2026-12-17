@@ -1,5 +1,5 @@
 # The route photos (route polish tools, 17 Dec 2026; owner: the photo job may run on GitHub). Every country route at its
-# fixed spots and Côte des Brumes beside them, with the look checks, split over 14 machines: tools/polish/shoot.mjs.
+# fixed spots, with the look checks, split over 14 machines: tools/polish/shoot.mjs.
 # It runs only when tools/polish/photo-request.txt changes on a branch, or by hand; it reads the repo and writes nothing to it. Each
 # machine's photos are kept as an artifact for 14 days; tools/polish/report.py puts them together.
 name: route photos
@@ -26,6 +26,11 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci
+      # a pinned browser, not the machine's own Chrome: that one's software renderer drew every route's sky black (17 Dec)
+      - run: |
+          google-chrome --version
+          echo "CHROME=$(npx --yes @puppeteer/browsers@2 install chrome@158.0.8127.107 --path "$RUNNER_TEMP/chrome" --format '{{path}}' | tail -1)" >> "$GITHUB_ENV"
+      - run: '"$CHROME" --version'
       - run: node tools/polish/shoot.mjs --shard ${{ matrix.shard }}/14
       - if: always()
         uses: actions/upload-artifact@v4

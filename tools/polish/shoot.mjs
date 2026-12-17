@@ -5,7 +5,8 @@
 //
 //   node tools/polish/shoot.mjs dades siena          these routes (none named: all of them)
 //   node tools/polish/shoot.mjs --shard 3/14         the third of fourteen shares (the GitHub job: .github/workflows/route-photos.yml)
-//   node tools/polish/shoot.mjs longvalley           Côte des Brumes, the quality bar, at BRUMES_AT along its rides
+//   node tools/polish/shoot.mjs longvalley           Côte des Brumes, the quality bar, at BRUMES_AT along its rides (about half an hour;
+//                                                    only when the map changes: report.py --bar keeps what its photos measure)
 //   --out <dir> (default tools/polish/out)  --size 800x450  --quality balanced  --checks-only (no photos)  --gpu
 //
 // Writes <out>/<id>/<metres>.jpg and <out>/<id>/shots.json: { shots: [{ atM, why, file, calls, triangles }], memory, checks }.
@@ -58,7 +59,10 @@ async function settleAndShoot({ pos, draw }) {
   w.renderer.info.autoReset = false;
   for (let k = 0; k < 8; k++) { w.renderer.shadowMap.needsUpdate = true; w.renderer.info.reset(); w._render(); }
   const url = w.renderer.domElement.toDataURL('image/jpeg', .86), i = w.renderer.info.render, m = w.renderer.info.memory;   // (read in the same task as the draw)
-  return { ready, url, calls: i.calls, triangles: i.triangles, memory: { geometries: m.geometries, textures: m.textures, programs: (w.renderer.info.programs || []).length, heapMB: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1e6) : null } };
+  // a picture with a black hole for a sky (a browser whose software renderer can't draw the dome: GitHub's own Chrome, 17 Dec) is no picture
+  const gl = w.renderer.getContext(), W = gl.drawingBufferWidth, hh = gl.drawingBufferHeight, px = new Uint8Array(W * 4); let black = 0, all = 0;
+  for (let y = hh - 3; y > hh * .72; y -= 6) { gl.readPixels(0, y, W, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); for (let i = 0; i < px.length; i += 16) { all++; if (px[i] + px[i + 1] + px[i + 2] === 0) black++; } }
+  return { ready, black: black / all, url, calls: i.calls, triangles: i.triangles, memory: { geometries: m.geometries, textures: m.textures, programs: (w.renderer.info.programs || []).length, heapMB: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1e6) : null } };
 }
 
 /** Plants round the rider, and (once a route) the placed models. Findings: { check, what, n, atM, note }. */
@@ -105,19 +109,20 @@ function lookChecks({ L, kinds, placed }) {
       const l = all.get(m[1]) || all.set(m[1], { bb: g.boundingBox, tris: (g.index?.count ?? g.attributes.position.count) / 3, at: [] }).get(m[1]), a = o.instanceMatrix.array;
       for (let i = 0; i < o.count; i++) l.at.push(a.slice(i * 16, i * 16 + 16));
     }
-    const free = /arc|arch|bridge|bab$|gate|porta|boat|waka|rorbu|brygge|pier|balloon|fah|glider|helic|banner|flag|vlag|haki|torii|dune|snok|snow|stack|falls|cable|lift/i;
+    const free = /arc|arch|bridge|bab$|gate|porta|boat|waka|rorbu|brygge|pier|balloon|fah|glider|helic|banner|flag|vlag|haki|torii|dune|snok|snow|stack|falls|cable|lift|treiler|skip|walvis|ferry|sail|yacht|hurtig|krans|finger|vrachos|turbine|cime|tind|peak/i;
+    const living = /goat|cow|sheep|camel|donkey|horse|llama|deer|volstruis|koedoe|eland|bobbejaan|kangaroo|emu|caravan/i, wet = (x, z) => { try { return !!T.landscape.isWater?.(x, z) || (T.landscape.hasOcean && H(x, z) < .3); } catch { return false; } };
     for (const [name, l] of all) {
       const { min, max } = l.bb, W = max.x - min.x, D = max.z - min.z, tall = max.y;
-      const building = tall >= 2.6 && Math.max(W, D) >= 3.5 && l.tris >= 60 && l.at.length <= 60 && !free.test(name);
+      const building = tall >= 2.6 && Math.max(W, D) >= 3.5 && l.tris >= 60 && l.at.length <= 60 && tall < 60 && !free.test(name) && !living.test(name);
       for (const e of l.at) {
         const P = (x, z) => [e[0] * x + e[8] * z + e[12], e[2] * x + e[10] * z + e[14]], k = Math.hypot(e[4], e[5], e[6]), base = e[13] + min.y * k;
         const r = along(e[12], e[14], 900), s = r?.s ?? 0;
-        if (building) {
+        if (building && !wet(e[12], e[14])) {
           const air = Math.max(...[[min.x, min.z], [max.x, min.z], [min.x, max.z], [max.x, max.z]].map(([x, z]) => base - H(...P(x * .85, z * .85))));
           if (air > L.floatM) add('floating', name, air, s, `${air.toFixed(1)} m of air under a corner, ${Math.round(r?.d ?? 0)} m from the road`);
         }
         const under = H(e[12], e[14]) - e[13];
-        if (!free.test(name) && tall * k > .8 && under > L.sunkShare * tall * k) add('sunk', name, under, s, `${under.toFixed(1)} m of its ${(tall * k).toFixed(1)} m are in the ground`);
+        if (!free.test(name) && tall * k > .8 && tall < 60 && !wet(e[12], e[14]) && under > L.sunkShare * tall * k) add('sunk', name, under, s, `${under.toFixed(1)} m of its ${(tall * k).toFixed(1)} m are in the ground`);
         if (building) {
           const like = l.at.filter((q) => q !== e && Math.hypot(q[12] - e[12], q[14] - e[14]) < L.cloneM);
           if (like.length >= L.clones) add('clones', name, like.length, s, `${like.length + 1} alike within ${L.cloneM} m`);
@@ -140,6 +145,7 @@ async function shootRoute(browser, base, id, spots, o) {
     await page.waitForFunction(() => window.bfWorld?.terrain && (window.bfWorld.terrain.kit || !window.bfWorld.stylized) && window.bfWorld._camInit && window.bfWorld.rider?.triangles, null, { timeout: 240000, polling: 300 });
     for (const [k, sp] of spots.entries()) {
       const r = await page.evaluate(settleAndShoot, { pos: sp.atM, draw: !o.checksOnly });
+      if (r.black > .2) throw new Error(`${sp.atM} m: ${Math.round(r.black * 100)} % of the sky is pure black — this browser can't draw it`);
       if (!r.ready) errors.push(`${sp.atM} m: not everything was built in time`);
       merge(await page.evaluate(lookChecks, { L: LIMITS, kinds: plantKinds(), placed: k === 0 }));
       if (r.url) { writeFileSync(join(dir, `${sp.atM}.jpg`), Buffer.from(r.url.split(',')[1], 'base64')); R.shots.push({ ...sp, file: `${id}/${sp.atM}.jpg`, calls: r.calls, triangles: r.triangles }); R.memory = r.memory; }
@@ -170,7 +176,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const shard = opt('--shard', null), [w, h] = opt('--size', '800x450').split('x').map(Number);
   const o = { out: opt('--out', 'tools/polish/out'), quality: opt('--quality', 'balanced'), w, h, checksOnly: flag('--checks-only'), gpu: flag('--gpu') };
   const spots = JSON.parse(readFileSync(join(ROOT, 'tools/polish/spots.json'), 'utf8'));
-  let ids = args.length ? args : [...Object.keys(spots), 'longvalley'];
+  let ids = args.length ? args : Object.keys(spots);   // (Côte des Brumes only when named: its numbers are kept in data/bar.json)
   if (shard) ids = shardOf(ids, shard);
   const unknown = ids.filter((i) => !spots[i] && i !== 'longvalley'); if (unknown.length) { console.error(`no photo spots for ${unknown.join(', ')} (tools/polish/score.py picks them)`); process.exit(2); }
   const srv = await serve(ROOT), { chromium } = await import('playwright-core');
