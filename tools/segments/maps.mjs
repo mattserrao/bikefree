@@ -13,6 +13,7 @@
 const US = { kom: 'KOM', summit: 'SUMMIT', sprint: 'SPRINT', finish: 'FINISH' };
 const FR = { kom: 'KOM', summit: 'SOMMET', sprint: 'SPRINT', finish: 'ARRIVÉE' };
 const DE = { kom: 'KOM', summit: 'GIPFEL', sprint: 'SPRINT', finish: 'ZIEL' };
+const EL = { kom: 'ΚΟΡΥΦΗ', summit: 'ΚΟΡΥΦΗ', sprint: 'ΣΠΡΙΝΤ', finish: 'ΤΕΡΜΑ' };
 const JA = { kom: '山岳賞', summit: '頂上', sprint: 'スプリント', finish: 'フィニッシュ' };
 const ES = { kom: 'GPM', summit: 'CUMBRE', sprint: 'EMBALAJE', finish: 'META' };
 const IT = { kom: 'GPM', summit: 'CIMA', sprint: 'VOLATA', finish: 'ARRIVO' };   // [italy] (GPM: gran premio della montagna)   // [km18, 12 Dec] (GPM: gran premio de montaña)
@@ -661,5 +662,58 @@ export const MAPS = {
       if (sets.heroes.length >= 5) A.push({ id: 'heroes', name: 'Stadtführer', description: `Ride past all ${sets.heroes.length} landmarks of the Osnabrück route`, icon: 'map', criteria: visit('heroes') });
       return [...A, ...standardAchievements(ctx, { name: 'Osnabrück', ride: 28, total: [100, 300] })];
     },
+  },  // [greece, 16 Dec] the Greece row (the kit hangs on -stage, -caldera, -rim, -anavasi, -tymvos, -marathon: js/kit/catalog.js)
+  santorini: {
+    kind: 'scene', name: 'Santorini', banner: EL,
+    climbs: [{ name: 'The caldera wall', sub: 'Athinios → the rim', fromM: 60, toM: 4200, slackM: 150 }, { name: 'Imerovigli', sub: 'Fira → the highest village', fromM: 9400, toM: 11020, slackM: 120, minGain: 50 }],
+    sprints: [{ name: 'Finikia', sub: 'Into Oia', a: 18450, b: 19400, lengthM: 500, maxAvg: 2 }],
+    achievements(ctx) {
+      const A = [], { sets } = ctx, c = seg(ctx, 'The caldera wall');
+      sets.rim = [['fira', 'Fira', 8440], ['firostefani', 'Firostefani', 9930], ['imerovigli', 'Imerovigli', 10990], ['finikia', 'Finikia', 18590]].map(([i, n, m]) => ctx.atPoint(i, n, m, 70));
+      A.push({ id: 'rim', name: 'Along the rim', description: 'Ride past Fira, Firostefani, Imerovigli and Finikia', icon: 'landmark', criteria: visit('rim') });
+      if (c) A.push({ id: 'caldera', name: 'Out of the volcano', description: 'Climb the caldera wall from Athinios', icon: 'kom', criteria: c });
+      return [...A, ...japanStage(ctx, 'Oia', 'Ride the Caldera Classic to the line at Oia'), ...standardAchievements(ctx, { name: 'Santorini', ride: 19, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of the caldera', allSprints: 'Island sprinter' })];
+    },
   },
+  meteora: {
+    kind: 'scene', name: 'Meteora', banner: EL,
+    climbs: [{ name: 'Meteora', sub: 'Kastraki → the high road', fromM: 2360, toM: 6700, slackM: 150 }],
+    sprints: [{ name: 'Kalambaka', sub: 'Into the town', a: 11300, b: 13300, lengthM: 800, maxAvg: 2 }],
+    achievements(ctx) {
+      const A = [], { sets } = ctx, c = seg(ctx, 'Meteora');
+      sets.monastiria = [['nikolaos', 'Saint Nicholas', 3330], ['varlaam', 'Varlaam and the Great Meteoron', 3680], ['rousanou', 'Roussanou', 5140], ['triada', 'Holy Trinity', 7670]].map(([i, n, m]) => ctx.atPoint(i, n, m, 70));
+      A.push({ id: 'monastiria', name: 'In the air', description: 'Ride past Saint Nicholas, Varlaam, Roussanou and Holy Trinity', icon: 'landmark', criteria: visit('monastiria') });
+      if (c) A.push({ id: 'anavasi', name: 'No net needed', description: 'Climb from Kastraki to the high road', icon: 'kom', criteria: c });
+      A.push({ id: 'stage', name: 'Finish!', description: 'Ride the Meteora Loop: two laps (26 km in one ride)', icon: 'distance', criteria: { type: 'distance', km: 26, scope: 'ride' } });
+      return [...A, ...standardAchievements(ctx, { name: 'Meteora', ride: 40, total: [100, 500], firstKom: 'First summit prize', allSprints: 'Plateia sprinter' })];
+    },
+  },
+  olympus: {
+    kind: 'scene', name: 'Mount Olympus', banner: EL,
+    climbs: [{ name: 'Mount Olympus', sub: 'Litochoro → the high bend', fromM: 900, toM: 13500, slackM: 250 }, { name: 'The upper loops', sub: 'Through the black pines', fromM: 7900, toM: 13500, slackM: 200 }, { name: 'Prionia', sub: 'The last wall', fromM: 16300, toM: 17820, slackM: 80, minGain: 35 }],
+    sprints: [],
+    achievements(ctx) {
+      const A = [], { sets } = ctx, c = seg(ctx, 'Mount Olympus'), u = seg(ctx, 'The upper loops');
+      sets.olympos = [['stavros', 'Stavros refuge', 5910], ['dionysios', 'Saint Dionysios', 14610], ['prionia', 'Prionia', 17700]].map(([i, n, m]) => ctx.atPoint(i, n, m, 70));
+      A.push({ id: 'pantheon', name: 'Pantheon', description: 'Ride past the Stavros refuge, Saint Dionysios and Prionia', icon: 'landmark', criteria: visit('olympos') });
+      if (u) A.push({ id: 'loops', name: 'Among the black pines', description: 'Climb the upper loops to the high bend', icon: 'kom', criteria: u });
+      if (c) { A.push({ id: 'anavasi', name: 'The gods’ road', description: 'Climb Mount Olympus from Litochoro to the high bend', icon: 'kom', criteria: c }); A.push({ id: 'anavasi-60', name: 'Winged sandals', description: 'Climb Mount Olympus from Litochoro in under 60 minutes', icon: 'kom', criteria: { ...c, maxS: 3600 } }); }
+      return [...A, ...japanStage(ctx, 'Prionia', 'Ride the Climb of the Gods to the line at Prionia'), ...standardAchievements(ctx, { name: 'Mount Olympus', ride: 17, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of the gods’ mountain' })];
+    },
+  },
+  athens: {
+    kind: 'scene', name: 'Athens', banner: EL,
+    climbs: [{ name: 'Pikermi', sub: 'Up from Rafina', fromM: 19050, toM: 21650, slackM: 150, minGain: 45, minAvg: 1.7 }, { name: 'Stavros', sub: 'The last hill before the city', fromM: 29950, toM: 31060, slackM: 80, minGain: 25, minAvg: 2 }],
+    sprints: [{ name: 'The plain of Marathon', sub: 'Toward the tomb', a: 1400, b: 4200, lengthM: 800, maxAvg: 2 }, { name: 'Nea Makri', sub: 'Along the coast', a: 7400, b: 9900, lengthM: 800, maxAvg: 2 }],
+    achievements(ctx) {
+      const A = [], { sets } = ctx;
+      sets.tymvos = [ctx.atPoint('tymvos', 'Tomb of Marathon', 4650, 70)];
+      sets.dromos = [['neamakri', 'Nea Makri', 9440], ['rafina', 'Rafina', 17250], ['pallini', 'Pallini', 26900], ['stavros', 'Stavros', 31050], ['megaro', 'Vasilissis Sofias', 39840]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
+      A.push({ id: 'tymvos', name: 'The hundred and ninety-two', description: 'Ride round the Tomb of Marathon', icon: 'landmark', criteria: visit('tymvos') });
+      A.push({ id: 'dromos', name: 'The messenger’s road', description: 'Ride past Nea Makri, Rafina, Pallini, Stavros and Vasilissis Sofias', icon: 'landmark', criteria: visit('dromos') });
+      A.push({ id: 'marathon', name: 'Nenikēkamen', description: 'Ride the whole marathon road: 42 km in one ride', icon: 'distance', criteria: { type: 'distance', km: 42, scope: 'ride' } });
+      return [...A, ...japanStage(ctx, 'the Panathenaic Stadium', 'Ride the Messenger’s Road to the line in the Panathenaic Stadium'), ...standardAchievements(ctx, { name: 'Athens', ride: 84, total: [200, 1000], firstKom: 'First summit prize', allKoms: 'King of Attica', allSprints: 'Attic sprinter' })];
+    },
+  },
+
 };

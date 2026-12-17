@@ -201,6 +201,9 @@ def main():
                 print(f"  abutments raised: {up.sum()} cells")
     if cfg.get('coastline'):
         H = coast_sea(rid, cfg, H, LA, LO, north, west, south, east, mlat, mlon)
+    for b in cfg.get('levels', []):   # [greece] a levelled site: [lat, lon, bearing, length m, half width m, height]: a stadium's floor, its box running from the point along the bearing
+        la0, lo0, brg, ln, hw, lv = b; t = math.radians(brg); X, Y = (LO - lo0) * mlon, (LA - la0) * mlat; u, v = X * math.sin(t) + Y * math.cos(t), np.abs(X * math.cos(t) - Y * math.sin(t))
+        ins = (u > -14) & (u < ln) & (v < hw); H[ins] = lv; print(f"  levelled: {int(ins.sum())} cells")
     for mt in cfg.get('moats', []):   # [japan] a castle's tidal moat: sea between two boxes [south, west, north, east], clear of the road by clearM
         box = lambda b: (LA > b[0]) & (LA < b[2]) & (LO > b[1]) & (LO < b[3])
         ring = box(mt['outer']) & ~box(mt['inner'])

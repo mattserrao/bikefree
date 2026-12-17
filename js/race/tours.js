@@ -8,7 +8,7 @@
 // (`image`); the Tours tab groups them by `region`.
 const LV = (preset, name, sub, laps) => ({ item: `builtin-graph-${preset}`, name, ...(sub ? { sub } : {}), ...(laps > 1 ? { laps } : {}) });   // ([1.0.2] laps: a short circuit ridden more than once)
 const LV_IMG = (preset) => `routes/places/longvalley/${preset}.webp`;
-export const REGIONS = ['Côte des Brumes', 'Italy', 'Colombia', 'Peru and Bolivia', 'Spain', 'Japan', 'France', 'United States'];
+export const REGIONS = ['Côte des Brumes', 'Italy', 'Colombia', 'Peru and Bolivia', 'Spain', 'Japan', 'Greece', 'France', 'United States'];
 export const TOURS = [
   { id: 'tour-kerbrume', name: 'Tour de Kerbrume', where: 'Côte des Brumes · the cobbles', region: 'Côte des Brumes', image: LV_IMG('lv-kerbrume-classic'), field: { size: 25, mode: 'teams' },
     stages: [LV('lv-kerbrume-circuit', 'Circuit de Kerbrume', 'Three laps of the cobbled circuit', 3), LV('lv-kerbrume-sprint', 'Sprint de Kerbrume'), LV('lv-kerbrume-classic', 'Classique de Kerbrume', 'The cobbled classic')] },
@@ -43,6 +43,11 @@ export const TOURS = [
   { id: 'kaze-tour', name: 'Kaze Tour', where: 'Japan · bridges, temples, the mountain and the city at dusk', region: 'Japan', image: 'routes/places/tokyo.webp', field: { size: 30, mode: 'teams' },
     stages: [{ item: 'builtin-park-shimanami', name: 'Shimanami Kaidō', sub: 'Over the straits to Imabari Castle' }, { item: 'builtin-park-kyoto', name: 'Kyoto', sub: 'Temple to temple, then through the bamboo' },
       { item: 'builtin-park-fuji', name: 'Mount Fuji', sub: 'The queen stage: 1,375 m up to the Fifth Station' }, { item: 'builtin-park-tokyo', name: 'Tokyo', laps: 4, sub: 'Four laps at dusk for the sprinters' }] },
+  // [greece, 16 Dec] (owner: a mood for each; Meteora two laps; Athens the whole marathon road)
+  // the island, the rocks, the mountain, the messenger's road
+  { id: 'tour-of-the-gods', name: 'Tour of the Gods', where: 'Greece · caldera, monasteries, the gods’ mountain and the road from Marathon', region: 'Greece', image: 'routes/places/santorini.webp', field: { size: 30, mode: 'teams' },
+    stages: [{ item: 'builtin-park-santorini', name: 'Santorini', sub: 'Up the caldera wall, then the rim to Oia at sunset' }, { item: 'builtin-park-meteora', name: 'Meteora', laps: 2, sub: 'Two laps under the monasteries' },
+      { item: 'builtin-park-olympus', name: 'Mount Olympus', sub: 'The queen stage: 950 m of climbing to Prionia' }, { item: 'builtin-park-athens', name: 'Athens', sub: 'Forty-two kilometres to the marble stadium' }] },
   // [france, 15 Dec] (owner: "Alp is stage 3, and a flat, fast finish is stage 4"; "1. Ventoux 2. Include Montmartre 3. Yes. Keep it"
   // — the Alpine tour stays beside it) the cobbles, the white mountain, the 21 bends, Paris
   { id: 'tour-legendes', name: 'Tour des Légendes', where: 'France · cobbles, two mountains and Paris', region: 'France', image: 'routes/places/paris.webp', field: { size: 30, mode: 'teams' },

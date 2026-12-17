@@ -51,6 +51,12 @@
    "kyoto",
    "fuji",
    "tokyo"
+  ],
+  "GR": [
+   "santorini",
+   "meteora",
+   "olympus",
+   "athens"
   ]
  },
  "countries": {
@@ -84,7 +90,11 @@
   "shimanami": "JP",
   "kyoto": "JP",
   "fuji": "JP",
-  "tokyo": "JP"
+  "tokyo": "JP",
+  "santorini": "GR",
+  "meteora": "GR",
+  "olympus": "GR",
+  "athens": "GR"
  },
  "achievements": [
   {
@@ -339,6 +349,17 @@
    "criteria": {
     "type": "region",
     "region": "JP"
+   }
+  },
+  {
+   "id": "general-region-gr",
+   "xp": 250,
+   "name": "Meandros",
+   "description": "Ride all four routes in Greece",
+   "group": "Places",
+   "criteria": {
+    "type": "region",
+    "region": "GR"
    }
   },
   {

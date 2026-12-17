@@ -56,6 +56,8 @@ export const EMOTES = {
     L: (t) => { const k = Math.min(1, Math.max(0, (t - 0.2) / 0.7)); return [-0.02 - 0.12 * k, -0.2 - 0.2 * k, 0.24 - 0.08 * k]; } } },
   // ([japan, 16 Dec] taiko: a great drum in the air ahead — left, right, left, right, then both sticks high and down together)
   taiko: { dur: 3.4, sitUp: 1, arms: (() => { const hit = (t, a, d = .42) => { const k = (t - a) / d; return k < 0 || k > 1 ? 0 : k < .55 ? Math.sin(k / .55 * Math.PI / 2) : Math.max(0, 1 - (k - .55) / .2); }, go = (t, L) => { const k = Math.min(1, Math.max(0, t / .35)), h = Math.max(...L.map((a) => hit(t, a)), hit(t, 2.15, .8)); return [0.02 + .06 * h, (-0.06 + .5 * h) * k - .1 * (1 - k), 0.34 - .12 * h]; }; return { R: (t) => go(t, [.35, 1.05, 1.75]), L: (t) => go(t, [.7, 1.4]) }; })() },
+  // ([greece, 16 Dec] syrtaki: both arms out at the shoulder, swaying, the fingers snapping on the beat as it quickens)
+  syrtaki: { dur: 3.8, sitUp: 1, arms: (() => { const go = (s) => (t) => { const k = Math.min(1, Math.max(0, t / .5)), e = k * k * (3 - 2 * k), b = t * (5 + t * 1.1), snap = Math.max(0, Math.sin(b * 2)) ** 6; return [-.02 + .44 * e - .05 * snap, -.2 + .3 * e + .075 * Math.sin(b) * s * e + .04 * snap, .2 - .1 * e + .03 * Math.cos(b) * e]; }; return { R: go(1), L: go(-1) }; })() },
 };
 export const EMOTE_RULES = { grade: 6, ftp: 1.2, waitS: 5, inS: 0.35, outS: 0.45 };
 const _ev = new THREE.Vector3(), _ep = new THREE.Vector3();
@@ -166,7 +168,7 @@ function logoTexture(name) {
     }, undefined, () => { delete LOGOS[name]; reject(new Error(`logo ${name} failed to load`)); });
   });
 }
-const PATTERNS = { plain: 0, bands3: 1, hoops: 2, polka: 3, sash: 4, panel: 5, rainbow: 6, fade: 7, aguayo: 8, azulejo: 9, seigaiha: 10 };
+const PATTERNS = { plain: 0, bands3: 1, hoops: 2, polka: 3, sash: 4, panel: 5, rainbow: 6, fade: 7, aguayo: 8, azulejo: 9, seigaiha: 10, meandros: 11 };
 const FRAME_DESIGNS = { plain: 0, fade: 1, splatter: 2, pearl: 3, twotone: 4 };   // [1.3.0]
 const TAPE_PATTERNS = { plain: 0, twotone: 1, camo: 2 };
 
@@ -277,6 +279,13 @@ function riderMaterial(map, kit = null, share = null) {
           }
           if (id < 7.5) return mix(uJP, uJA, smoothstep(.2, .8, t));                          // fade
           // [peru-bolivia] an aguayo: woven bands of unequal width, thin lines between, a row of diamonds in the wide one
+          if (id > 10.5) {   // [greece] meandros: two bands of the Greek key round the chest and the hem, a thin line above and below each
+            float y = vRest.y - (uKS.z + uKS.w) * .5, h = .11, a = abs(fract(y / .3 + .5) - .5) * .3;
+            if (a > h * .5 + .022) return uJA; if (a > h * .5 + .010) return uJQ; if (a > h * .5) return uJA;
+            vec2 g = floor(vec2(fract((vRest.x + vRest.z) / h) * 8., clamp(((fract(y / .3 + .5) - .5) * .3 / h + .5) * 7., 0., 6.99)));
+            float x = g.x, r = g.y; bool on = r > 5.5 || (x < .5) || (r < .5 && x < 6.5) || (x > 5.5 && x < 6.5 && r < 4.5) || (r > 3.5 && r < 4.5 && x > 1.5 && x < 6.5) || (x > 1.5 && x < 2.5 && r > 1.5 && r < 4.5) || (r > 1.5 && r < 2.5 && x > 1.5 && x < 4.5);
+            return on ? uJP : uJA;
+          }
           if (id > 9.5) {   // [japan] seigaiha: the blue sea's waves — rows of overlapping fans, three arcs in each
             vec2 g = vec2(vRest.x + vRest.z, vRest.y) / vec2(.1, .05); float row = floor(g.y); vec3 col = uJA;
             for (int k = 1; k >= 0; k--) {
