@@ -3563,6 +3563,23 @@ Alpine tour stays; the painted Côte des Brumes map stays large on top.
 - [ ] Owner's ride on each route; a real phone (Paris is the heaviest: many buildings).
 - Paris rides past the Louvre through the Place du Carrousel, not the tunnel under the Tuileries the real circuit takes.
 
+## v1.17.0 — South Africa row (branch `southafrica-test`, on top of `alps-test`, 17 Dec)
+
+Owner: "proceed with Austria and Switzerland the South Africa expansions using the same format as above". Answers: the full Chapman's Peak route and a
+second start at Hout Bay; no Ndebele or other traditional patterns; both regions on their own branches, left for review.
+
+- [x] Routes (`tools/southafrica_scenes.py`): Cape Point 24.4 km / 346 m (Simon's Town → the reserve → the lighthouse), Franschhoek Pass 25.0 km / 468 m
+      (the village → the pass → Theewaterskloof), Swartberg Pass 20.6 km / 1,025 m (Prince Albert → gravel → Die Top), Chapman's Peak 30.4 km / 376 m
+      (Noordhoek → Hout Bay → Camps Bay → Green Point).
+- [x] Blender kits `models/kaap/{capepoint,franschhoek,swartberg,chapmans}.json` (`tools/blender/kaap/kaap.py`): about 50 models.
+- [x] Plants, pack "kaap": fynbos (proteas, pincushions, reeds, heaths), blue gums, sweet thorn, silver trees, milkwoods; aloes and Karoo bush.
+- [x] Toolbox: building styles kaaps, naval, karoo, atlantic (`maxBlockFloors`); shop names, signs and boards "za"; the flag at the roadside.
+- [x] Cape Tour (4 stages); kit: five jerseys (a new pattern, `protea`), the winner's jersey and shorts, two frames, helmet, glasses, socks, tyres,
+      tape, gloves, the penguin emote (the seventeenth: key '); segments and achievements; the flag; on the globe.
+- Not like the real ones: the lighthouse stands three times its size and on the crest, so it shows from the finish; riders keep right; animals, vines,
+  farmhouses, walls, boats and palms are placed by hand; race names invented.
+- [ ] Ride it on the owner's devices; then merge (after Switzerland and Austria).
+
 ## v1.16.0 — Switzerland and Austria row (branch `alps-test`, 17 Dec)
 
 Owner: "proceed with Austria and Switzerland the South Africa expansions using the same format as above. Ask questions as needed." Answers: the

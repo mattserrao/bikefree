@@ -8,7 +8,7 @@
 // (`image`); the Tours tab groups them by `region`.
 const LV = (preset, name, sub, laps) => ({ item: `builtin-graph-${preset}`, name, ...(sub ? { sub } : {}), ...(laps > 1 ? { laps } : {}) });   // ([1.0.2] laps: a short circuit ridden more than once)
 const LV_IMG = (preset) => `routes/places/longvalley/${preset}.webp`;
-export const REGIONS = ['Côte des Brumes', 'Italy', 'Colombia', 'Peru and Bolivia', 'Spain', 'Japan', 'Greece', 'New Zealand', 'Norway', 'Switzerland and Austria', 'France', 'United States'];
+export const REGIONS = ['Côte des Brumes', 'Italy', 'Colombia', 'Peru and Bolivia', 'Spain', 'Japan', 'Greece', 'New Zealand', 'Norway', 'Switzerland and Austria', 'South Africa', 'France', 'United States'];
 export const TOURS = [
   { id: 'tour-kerbrume', name: 'Tour de Kerbrume', where: 'Côte des Brumes · the cobbles', region: 'Côte des Brumes', image: LV_IMG('lv-kerbrume-classic'), field: { size: 25, mode: 'teams' },
     stages: [LV('lv-kerbrume-circuit', 'Circuit de Kerbrume', 'Three laps of the cobbled circuit', 3), LV('lv-kerbrume-sprint', 'Sprint de Kerbrume'), LV('lv-kerbrume-classic', 'Classique de Kerbrume', 'The cobbled classic')] },
@@ -63,6 +63,10 @@ export const TOURS = [
   { id: 'tour-high-passes', name: 'Tour of the High Passes', where: 'Switzerland and Austria · three great passes and a vineyard evening by the lake', region: 'Switzerland and Austria', image: 'routes/places/glockner.webp', field: { size: 30, mode: 'teams' },
     stages: [{ item: 'builtin-park-tremola', name: 'Tremola', sub: 'Granite setts to the Gotthard' }, { item: 'builtin-park-furka', name: 'Furka Pass', sub: 'Past the glacier to 2,429 m' },
       { item: 'builtin-park-glockner', name: 'Grossglockner', sub: 'The queen stage: 1,700 m up, between walls of snow' }, { item: 'builtin-park-lavaux', name: 'Lavaux', sub: 'A fast run along Lake Geneva to Ouchy' }] },
+  // [south africa, 17 Dec] the cape, the vineyards, the gravel mountain, the sunset
+  { id: 'tour-cape', name: 'Cape Tour', where: 'South Africa · the end of the Peninsula, the winelands, a gravel mountain and the Atlantic at sunset', region: 'South Africa', image: 'routes/places/chapmans.webp', field: { size: 30, mode: 'teams' },
+    stages: [{ item: 'builtin-park-capepoint', name: 'Cape Point', sub: 'Penguins, fynbos and a wind from the south-east' }, { item: 'builtin-park-franschhoek', name: 'Franschhoek Pass', sub: 'Up out of the vineyards at harvest' },
+      { item: 'builtin-park-swartberg', name: 'Swartberg Pass', sub: 'The mountain stage: gravel to 1,583 m' }, { item: 'builtin-park-chapmans', name: 'Chapman’s Peak', sub: 'Over the sea at sunset to a sprint at Green Point' }] },
   // [france, 15 Dec] (owner: "Alp is stage 3, and a flat, fast finish is stage 4"; "1. Ventoux 2. Include Montmartre 3. Yes. Keep it"
   // — the Alpine tour stays beside it) the cobbles, the white mountain, the 21 bends, Paris
   { id: 'tour-legendes', name: 'Tour des Légendes', where: 'France · cobbles, two mountains and Paris', region: 'France', image: 'routes/places/paris.webp', field: { size: 30, mode: 'teams' },

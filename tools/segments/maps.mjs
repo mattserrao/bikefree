@@ -16,6 +16,7 @@ const DE = { kom: 'KOM', summit: 'GIPFEL', sprint: 'SPRINT', finish: 'ZIEL' };
 const EL = { kom: 'ΚΟΡΥΦΗ', summit: 'ΚΟΡΥΦΗ', sprint: 'ΣΠΡΙΝΤ', finish: 'ΤΕΡΜΑ' };
 const NZL = { kom: 'SUMMIT', summit: 'SUMMIT', sprint: 'SPRINT', finish: 'FINISH' };
 const NOR = { kom: 'TOPPEN', summit: 'TOPPEN', sprint: 'SPURT', finish: 'MÅL' };
+const CAPE = { kom: 'KOM', summit: 'SUMMIT', sprint: 'SPRINT', finish: 'FINISH' };
 const DACH = { kom: 'GIPFEL', summit: 'GIPFEL', sprint: 'SPRINT', finish: 'ZIEL' };
 const LEMAN = { kom: 'SOMMET', summit: 'SOMMET', sprint: 'SPRINT', finish: 'ARRIVÉE' };
 const JA = { kom: '山岳賞', summit: '頂上', sprint: 'スプリント', finish: 'フィニッシュ' };
@@ -865,6 +866,56 @@ export const MAPS = {
       sets.towns = [['chillon', 'Chillon', 150], ['montreux', 'Montreux', 2900], ['vevey', 'Vevey', 9900], ['saphorin', 'Saint-Saphorin', 14140], ['cully', 'Cully', 19950]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
       A.push({ id: 'towns', name: 'Three suns', description: 'Ride from Chillon past Montreux, Vevey and Saint-Saphorin to Cully', icon: 'landmark', criteria: visit('towns') });
       return [...A, ...japanStage(ctx, 'Ouchy', 'Ride the Grand Prix du Lac to the line at Ouchy'), ...standardAchievements(ctx, { name: 'Lavaux', ride: 28, total: [100, 500], allSprints: 'Lakeside sprinter' })];
+    },
+  },
+  // [south africa, 17 Dec] the South Africa row (the kit hangs on -stage, -smits, -reserve, -climb, -pass, -chappies: js/kit/catalog.js)
+  capepoint: {
+    kind: 'scene', name: 'Cape Point', banner: CAPE,
+    climbs: [{ name: 'Smitswinkel', sub: 'Up from False Bay', fromM: 9600, toM: 12750, slackM: 250 }, { name: 'The lighthouse', sub: 'The last rise to Cape Point', fromM: 22900, toM: 24150, slackM: 150 }],
+    sprints: [{ name: 'Froggy Pond', sub: 'Past Boulders', a: 1900, b: 4200, lengthM: 600, maxAvg: 3 }, { name: 'Buffelsfontein', sub: 'Flat out through the reserve', a: 17200, b: 20400, lengthM: 800, maxAvg: 3 }],
+    achievements(ctx) {
+      const A = [], { sets } = ctx, c = seg(ctx, 'Smitswinkel');
+      sets.reserve = [['boulders', 'Boulders', 1650], ['miller', 'Miller’s Point', 5710], ['gate', 'Reserve gate', 11720], ['buffels', 'Buffelsfontein', 18700]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
+      A.push({ id: 'reserve', name: 'Penguins, then ostriches', description: 'Ride past Boulders and Miller’s Point into the reserve to Buffelsfontein', icon: 'landmark', criteria: visit('reserve') });
+      if (c) A.push({ id: 'smits', name: 'Into the south-easter', description: 'Climb Smitswinkel on the Cape Point road', icon: 'kom', criteria: c });
+      return [...A, ...japanStage(ctx, 'Cape Point', 'Ride the Cape Doctor Classic to the line under the lighthouse'), ...standardAchievements(ctx, { name: 'Cape Point', ride: 24, total: [100, 500], firstKom: 'First climber’s prize', allKoms: 'King of the Cape', allSprints: 'Peninsula sprinter' })];
+    },
+  },
+  franschhoek: {
+    kind: 'scene', name: 'Franschhoek Pass', banner: CAPE,
+    climbs: [{ name: 'Franschhoek Pass', sub: 'From the village to the top', fromM: 900, toM: 7760, slackM: 250 }],
+    sprints: [{ name: 'Orchards', sub: 'The run to the water', a: 16400, b: 19800, lengthM: 800, maxAvg: 3 }, { name: 'Theewaterskloof', sub: 'Beside the dam', a: 21600, b: 24200, lengthM: 800, maxAvg: 3 }],
+    achievements(ctx) {
+      const A = [], { sets } = ctx, c = seg(ctx, 'Franschhoek Pass');
+      sets.vines = [['village', 'Franschhoek', 250], ['monument', 'Huguenot Monument', 790], ['top', 'Franschhoek Pass', 7760]].map(([i, n, m]) => ctx.atPoint(i, n, m, 70));
+      A.push({ id: 'vines', name: 'Over the vines', description: 'Ride from Franschhoek past the Huguenot Monument to the top of the pass', icon: 'landmark', criteria: visit('vines') });
+      if (c) { A.push({ id: 'climb', name: 'Olifantspad', description: 'Climb the Franschhoek Pass from the village', icon: 'kom', criteria: c }); A.push({ id: 'climb-30', name: 'First press', description: 'Climb the Franschhoek Pass in under 30 minutes', icon: 'kom', criteria: { ...c, maxS: 1800 } }); }
+      return [...A, ...japanStage(ctx, 'Theewaterskloof', 'Ride the Winelands Harvest Classic to the line by the water'), ...standardAchievements(ctx, { name: 'Franschhoek Pass', ride: 25, total: [100, 500], firstKom: 'First climber’s prize', allKoms: 'King of the winelands', allSprints: 'Orchard sprinter' })];
+    },
+  },
+  swartberg: {
+    kind: 'scene', name: 'Swartberg Pass', banner: CAPE,
+    climbs: [{ name: 'Swartberg Pass', sub: 'Gravel to Die Top', fromM: 9700, toM: 20560, slackM: 300 }, { name: 'The walls', sub: 'Hairpins on dry stone', fromM: 10600, toM: 15600, slackM: 250 }],
+    sprints: [{ name: 'Karoo', sub: 'The flat out of Prince Albert', a: 1700, b: 5200, lengthM: 800, maxAvg: 3 }],
+    achievements(ctx) {
+      const A = [], { sets } = ctx, c = seg(ctx, 'Swartberg Pass');
+      sets.pass = [['gravel', 'The end of the tar', 7210], ['teeberg', 'Teeberg', 15890], ['outol', 'Ou Tol', 18760]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
+      A.push({ id: 'pass', name: 'Bain’s masterpiece', description: 'Ride the gravel past Teeberg and the old toll house', icon: 'landmark', criteria: visit('pass') });
+      if (c) { A.push({ id: 'climb', name: 'Folded mountain', description: 'Climb the Swartberg Pass to Die Top', icon: 'kom', criteria: c }); A.push({ id: 'climb-60', name: 'Before the heat', description: 'Climb the Swartberg Pass in under 60 minutes', icon: 'kom', criteria: { ...c, maxS: 3600 } }); }
+      return [...A, ...japanStage(ctx, 'Die Top', 'Ride Karoo to the Clouds to the line at Die Top'), ...standardAchievements(ctx, { name: 'Swartberg Pass', ride: 20, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of the Swartberg' })];
+    },
+  },
+  chapmans: {
+    kind: 'scene', name: 'Chapman’s Peak', banner: CAPE,
+    climbs: [{ name: 'Chapman’s Peak', sub: 'Over the Atlantic', fromM: 1900, toM: 4420, slackM: 250 }, { name: 'Suikerbossie', sub: 'Up out of Hout Bay', fromM: 11600, toM: 14450, slackM: 250 }],
+    sprints: [{ name: 'Camps Bay', sub: 'Under the palms', a: 22300, b: 23900, lengthM: 600, maxAvg: 3 }, { name: 'Sea Point', sub: 'Along the promenade', a: 27000, b: 29600, lengthM: 800, maxAvg: 2 }],
+    achievements(ctx) {
+      const A = [], { sets } = ctx, c = seg(ctx, 'Chapman’s Peak'), q = seg(ctx, 'Suikerbossie');
+      sets.bays = [['hout', 'Hout Bay', 10400], ['camps', 'Camps Bay', 23300], ['clifton', 'Clifton', 25300], ['sea', 'Sea Point', 28000]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
+      A.push({ id: 'bays', name: 'Four bays', description: 'Ride through Hout Bay, Camps Bay, Clifton and Sea Point', icon: 'landmark', criteria: visit('bays') });
+      if (c) A.push({ id: 'chappies', name: 'Chappies', description: 'Climb Chapman’s Peak from Noordhoek', icon: 'kom', criteria: c });
+      if (q) A.push({ id: 'suikerbossie', name: 'Sugarbush', description: 'Climb Suikerbossie out of Hout Bay in under 12 minutes', icon: 'kom', criteria: { ...q, maxS: 720 } });
+      return [...A, ...japanStage(ctx, 'Green Point', 'Ride the Two Oceans Sunset Classic to the line at Green Point'), ...standardAchievements(ctx, { name: 'Chapman’s Peak', ride: 30, total: [100, 500], firstKom: 'First climber’s prize', allKoms: 'King of the coast road', allSprints: 'Promenade sprinter' })];
     },
   },
 };

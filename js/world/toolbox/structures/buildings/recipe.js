@@ -284,6 +284,7 @@ export function* planBuildingsJob(plan, config, index, opts = {}, tierIndex = nu
     // storey (ranch), and a cap
     if (style.ranch && ['cottage', 'village', 'farmhouse'].includes(archetype) && rand() < style.ranch) R.floors = 1;
     if (style.maxFloors && !['block', 'church', 'public', 'works'].includes(archetype)) R.floors = Math.min(R.floors, style.maxFloors);
+    if (style.maxBlockFloors && archetype === 'block') R.floors = Math.min(R.floors, style.maxBlockFloors);   // ([south africa] a naval town's long stores: two floors, not five)
     // ([km18 feel, 13 Dec] style.frontFloors { withinM, max }: the houses on the road kept low, the taller ones behind —
     //  Street View, Terrón Colorado: one and two storeys hard on the road)
     if (style.frontFloors && d < style.frontFloors.withinM && !['church', 'public', 'works'].includes(archetype)) R.floors = Math.min(R.floors, style.frontFloors.max);

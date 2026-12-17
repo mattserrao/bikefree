@@ -1607,7 +1607,7 @@ export class StylizedTerrain {
       const common = makeEndlessTrees({ summer: this.config.season !== 'fall', only: new Set(Object.values(swap)), shapes: !onPhone });
       // ([hetchhetchy] a species the common kit doesn't grow — the desert kit's ponderosa, its oaks — grown on its own)
       const missing = new Set(Object.values(swap).filter((sp) => !common.species[sp]));
-      if (missing.size) Object.assign(common.species, makeUpstateTrees({ desert: true, andes: true, italia: true, japan: true, aotearoa: true, norge: true, only: missing }).species);   // ([km18, 12 Dec] andes: the Valle del Cauca's)
+      if (missing.size) Object.assign(common.species, makeUpstateTrees({ desert: true, andes: true, italia: true, japan: true, aotearoa: true, norge: true, kaap: true, only: missing }).species);   // ([km18, 12 Dec] andes: the Valle del Cauca's)
       for (const [name, sp] of Object.entries(swap)) {
         if (common.species[sp]) kit.species[name] = common.species[sp];
         // ([alp trees] an understory piece too — a pack's shrub onto a grown one: Alpe d'Huez's hazel, alder, willow)

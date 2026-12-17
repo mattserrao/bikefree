@@ -64,6 +64,8 @@ export const EMOTES = {
   poling: { dur: 3.8, sitUp: .8, arms: (() => { const go = (t) => { const k = Math.min(1, Math.max(0, t / .4)), u = (Math.max(0, t - .4) % 1.1) / 1.1, p = u < .45 ? u / .45 : 1 - (u - .45) / .55, e = p * p * (3 - 2 * p); return [.04 + .07 * e, (.14 - .56 * e) * k - .1 * (1 - k), .4 - .34 * e]; }; return { R: go, L: go }; })() },
   // ([alps, 17 Dec] a yodel: both hands cupped to the mouth, then thrown wide as the echo comes back)
   jodel: { dur: 3.8, sitUp: 1, arms: (() => { const go = (t) => { const k = Math.min(1, Math.max(0, t / .4)), f = k * k * (3 - 2 * k), o = Math.min(1, Math.max(0, (t - 2.1) / .4)), e = o * o * (3 - 2 * o), b = (1 - e) * .012 * Math.sin(t * 13); return [(-.1 + .5 * e) * f + .1 * (1 - f), (.08 + b + .3 * e) * f - .2 * (1 - f), .25 - .14 * e]; }; return { R: go, L: go }; })() },
+  // ([south africa, 17 Dec] the penguin: both arms stiff and low at the sides, flapping)
+  penguin: { dur: 3.4, sitUp: 1, arms: (() => { const go = (o) => (t) => { const k = Math.min(1, Math.max(0, t / .35)), f = k * k * (3 - 2 * k), w = Math.sin(t * 15 + o); return [-.04 * f + .1 * (1 - f), (-.26 + .075 * w) * f - .2 * (1 - f), .25 + (.13 + .05 * w) * f]; }; return { R: go(0), L: go(.5) }; })() },
 };
 export const EMOTE_RULES = { grade: 6, ftp: 1.2, waitS: 5, inS: 0.35, outS: 0.45 };
 const _ev = new THREE.Vector3(), _ep = new THREE.Vector3();
@@ -174,7 +176,7 @@ function logoTexture(name) {
     }, undefined, () => { delete LOGOS[name]; reject(new Error(`logo ${name} failed to load`)); });
   });
 }
-const PATTERNS = { plain: 0, bands3: 1, hoops: 2, polka: 3, sash: 4, panel: 5, rainbow: 6, fade: 7, aguayo: 8, azulejo: 9, seigaiha: 10, meandros: 11, fern: 12, knit: 13, edelweiss: 14 };
+const PATTERNS = { plain: 0, bands3: 1, hoops: 2, polka: 3, sash: 4, panel: 5, rainbow: 6, fade: 7, aguayo: 8, azulejo: 9, seigaiha: 10, meandros: 11, fern: 12, knit: 13, edelweiss: 14, protea: 15 };
 const FRAME_DESIGNS = { plain: 0, fade: 1, splatter: 2, pearl: 3, twotone: 4 };   // [1.3.0]
 const TAPE_PATTERNS = { plain: 0, twotone: 1, camo: 2 };
 
@@ -285,6 +287,14 @@ function riderMaterial(map, kit = null, share = null) {
           }
           if (id < 7.5) return mix(uJP, uJA, smoothstep(.2, .8, t));                          // fade
           // [peru-bolivia] an aguayo: woven bands of unequal width, thin lines between, a row of diamonds in the wide one
+          if (id > 14.5) {   // [south africa] protea: one king protea on the chest and the back, three rings of pointed bracts round a pale dome; buds scattered over the rest
+            vec2 q = vec2(vRest.x, vRest.y - (uKS.z + uKS.w) * .5 - .03); float s = .09;
+            if (length(q) > .1) { vec2 c = floor(q / .07); if (mod(c.x + c.y, 2.) > .5) return uJA; q = (fract(q / .07) - .5) * .07; q.y *= .8; s = .02; }
+            float r = length(q) / s, a = atan(q.y, q.x);
+            if (r < .34) return mix(uJQ, uJP, .18 * step(.5, fract(r * 9.)) * step(.05, s));
+            for (int k = 0; k < 3; k++) { float f = float(k), m = 12., w = abs(fract((a + f * .2618) / 6.2832 * m) - .5) * 2., o = .62 + .19 * f; if (r < o * (1. - .42 * w * w)) return mix(uJP, uJQ, .34 - .2 * f) * (w > .86 ? .8 : 1.); }
+            return uJA;
+          }
           if (id > 13.5) {   // [alps] edelweiss: one large flower on the chest (and the back), small ones scattered over the rest: eight woolly petals round a gold heart
             vec2 q = vec2(abs(vRest.x) < .2 ? vRest.x : vRest.x, vRest.y - (uKS.z + uKS.w) * .5 - .03); float s = .085, z = 0.;
             if (length(q) > .1) { vec2 c = floor(q / .062); q = (fract(q / .062) - .5) * .062 + vec2(.008 * sin(c.y * 5. + c.x), .006 * cos(c.x * 3.)); s = .016; z = mod(c.x + c.y, 2.); if (z > .5) return uJA; }

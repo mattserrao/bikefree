@@ -943,11 +943,11 @@ function door(ctx) {
   if (R.shop && R.style.geoTrim && R.style.signLocale !== 'fr') { shopFront(ctx); return; }   // [osn pass 2] the Altstadt's: an awning with a valance on some, a blade sign on most
   // [ascenso polish, 12 Dec] style.signLocale "es": a painted board over the tienda's shutter (signs.js SHOP_NAMES_ES), flat on
   // the wall, as wide as the front allows (≤ 3.2 m)
-  if (R.shop && (R.style.signLocale === 'es' || R.style.signLocale === 'esp' || R.style.signLocale === 'jp' || R.style.signLocale === 'gr' || R.style.signLocale === 'nz' || R.style.signLocale === 'no' || R.style.signLocale === 'it' || R.style.signLocale === 'fr') && d.signs) {
+  if (R.shop && (R.style.signLocale === 'es' || R.style.signLocale === 'esp' || R.style.signLocale === 'jp' || R.style.signLocale === 'gr' || R.style.signLocale === 'nz' || R.style.signLocale === 'za' || R.style.signLocale === 'no' || R.style.signLocale === 'it' || R.style.signLocale === 'fr') && d.signs) {
     const fs = frontSegment(R);
     if (fs && fs.len > 2.4) {
       const w = Math.min(3.2, fs.len - .8), u = fs.len / 2, y = gv + 2.95;
-      d.signs.push({ flat: true, it: R.style.signLocale === 'it', fr: R.style.signLocale === 'fr', esp: R.style.signLocale === 'esp', jp: R.style.signLocale === 'jp', gr: R.style.signLocale === 'gr', nz: R.style.signLocale === 'nz', no: R.style.signLocale === 'no', w, h: .62, x: fs.p[0] + fs.t[0] * u + fs.n[0] * .06, y, z: fs.p[1] + fs.t[1] * u + fs.n[1] * .06, tx: fs.t[0], tz: fs.t[1], nx: fs.n[0], nz: fs.n[1], k: Math.floor(h01(R.seed, 6) * 24) });
+      d.signs.push({ flat: true, it: R.style.signLocale === 'it', fr: R.style.signLocale === 'fr', esp: R.style.signLocale === 'esp', jp: R.style.signLocale === 'jp', gr: R.style.signLocale === 'gr', nz: R.style.signLocale === 'nz', za: R.style.signLocale === 'za', no: R.style.signLocale === 'no', w, h: .62, x: fs.p[0] + fs.t[0] * u + fs.n[0] * .06, y, z: fs.p[1] + fs.t[1] * u + fs.n[1] * .06, tx: fs.t[0], tz: fs.t[1], nx: fs.n[0], nz: fs.n[1], k: Math.floor(h01(R.seed, 6) * 24) });
     }
   }
   if (R.shop) {

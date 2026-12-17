@@ -62,6 +62,10 @@ function flagAtlas(flags = FLAGS) {
     else if (dir === 'valle') { ctx.fillStyle = '#c9ccd0'; ctx.fillRect(x, 0, 64, 48); ctx.fillStyle = '#6cb4e4'; ctx.fillRect(x + 2, 2, 60, 22); ctx.fillStyle = '#ffffff'; ctx.fillRect(x + 2, 24, 60, 22); }   // (Valle del Cauca: celeste over white, a silver edge; ordinance 146, 1960)
     else if (dir === 'jp') { ctx.fillStyle = '#f7f6f2'; ctx.fillRect(x, 0, 64, 48); ctx.fillStyle = '#bc002d'; ctx.beginPath(); ctx.arc(x + 32, 24, 13.5, 0, 6.3); ctx.fill(); }   // ([japan])
     else if (dir === 'ch') { ctx.fillStyle = '#d8232a'; ctx.fillRect(x, 0, 64, 48); ctx.fillStyle = '#ffffff'; ctx.fillRect(x + 27, 8, 10, 32); ctx.fillRect(x + 16, 19, 32, 10); }   // ([alps])
+    else if (dir === 'za') {   // ([south africa] red over blue, the green Y edged white and gold, black at the hoist)
+      const tri = (w, c) => { ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(x, 24 - w); ctx.lineTo(x + w * 1.15, 24); ctx.lineTo(x, 24 + w); ctx.fill(); }, y = (w, c) => { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(x - 6, -6); ctx.lineTo(x + 27, 24); ctx.lineTo(x - 6, 54); ctx.moveTo(x + 27, 24); ctx.lineTo(x + 70, 24); ctx.stroke(); };
+      ctx.save(); ctx.beginPath(); ctx.rect(x, 0, 64, 48); ctx.clip(); ctx.fillStyle = '#d23a28'; ctx.fillRect(x, 0, 64, 24); ctx.fillStyle = '#2a3f94'; ctx.fillRect(x, 24, 64, 24); y(17, '#ffffff'); tri(22, '#f2b92e'); y(10, '#1f7a4c'); tri(14, '#f2b92e'); tri(11, '#26241f'); ctx.restore();
+    }
     else if (dir === 'no') { ctx.fillStyle = '#ba0c2f'; ctx.fillRect(x, 0, 64, 48); ctx.fillStyle = '#ffffff'; ctx.fillRect(x + 17, 0, 12, 48); ctx.fillRect(x, 18, 64, 12); ctx.fillStyle = '#00205b'; ctx.fillRect(x + 20, 0, 6, 48); ctx.fillRect(x, 21, 64, 6); }   // ([norway])
     else if (dir === 'fern') {   // ([new zealand] a silver fern on black)
       ctx.fillStyle = '#17191b'; ctx.fillRect(x, 0, 64, 48); ctx.strokeStyle = '#eef0f0'; ctx.lineCap = 'round';

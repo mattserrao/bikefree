@@ -10,6 +10,7 @@ import { makeFrancePack } from './france.js';   // [france, 15 Dec]
 import { makeJapanPack } from './japan.js';   // [japan, 16 Dec]
 import { makeAotearoaPack } from './aotearoa.js';   // [new zealand, 16 Dec]
 import { makeNorgePack } from './norge.js';   // [norway, 17 Dec]
+import { makeKaapPack } from './kaap.js';   // [south africa, 17 Dec]
 import { PACK_META, packId } from './meta.js';
 
 const categories = (id) => Object.fromEntries(PACK_META[id].groundcover.map((n) => [n, 'groundcover']));
@@ -24,6 +25,7 @@ export const PACKS = {
   france: { make: makeFrancePack, category: categories('france'), decorateNear: decorateTreeMaterial },
   japan: { make: makeJapanPack, category: categories('japan'), decorateNear: decorateTreeMaterial },
   norge: { make: makeNorgePack, category: categories('norge'), decorateNear: decorateTreeMaterial },
+  kaap: { make: makeKaapPack, category: categories('kaap'), decorateNear: decorateTreeMaterial },
   aotearoa: { make: makeAotearoaPack, category: categories('aotearoa'), decorateNear: decorateTreeMaterial },
 };
 
