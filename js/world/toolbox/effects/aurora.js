@@ -6,6 +6,7 @@
 // in the shader: a sharp bright lower hem, rays running up it, green fading to violet at the top, the whole sheet swaying and brightening in
 // waves. Additive, behind everything: the mountains stand in front of it. Drawn only at night. One draw call a curtain, no textures.
 import * as THREE from '../../../../vendor/three.js';
+import { HASH_GLSL } from '../materials/glsl-noise.js';
 
 const R = 5200, RAD = Math.PI / 180;
 const CURTAINS = [{ bearingDeg: 210, spanDeg: 190, lowDeg: 9, highDeg: 40, k: 1 }, { bearingDeg: 350, spanDeg: 170, lowDeg: 15, highDeg: 46, k: .9 }, { bearingDeg: 170, spanDeg: 120, lowDeg: 25, highDeg: 60, k: .45 }, { bearingDeg: 290, spanDeg: 110, lowDeg: 26, highDeg: 62, k: .6 }];
@@ -28,8 +29,8 @@ export class Aurora {
           void main() { vUv = uv; vec3 p = position; float s = sin(uv.x * 11. + uT * .11 + uSeed) + .5 * sin(uv.x * 29. - uT * .17 + uSeed * 2.); p.y += s * 150. * (1. - uv.y * .5); p.xz *= 1. + .012 * s;
             gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.); }`,
         fragmentShader: `uniform float uT, uK, uSeed, uSpan; uniform vec3 uLow, uHigh; varying vec2 vUv;
-          float h(float n) { return fract(sin(n * 91.7 + uSeed) * 43758.5); }
-          float n1(float x) { float i = floor(x), f = fract(x); f = f * f * (3. - 2. * f); return mix(h(i), h(i + 1.), f); }
+          ${HASH_GLSL}
+          float n1(float x) { return vn2(vec2(x + 300., uSeed)); }
           void main() {
             float x = vUv.x * uSpan, y = vUv.y, fold = x + 2.4 * sin(x * .16 + uT * .09) ;
             float ray = .45 + .55 * n1(fold * 1.9 + uT * .22) * (.55 + .45 * n1(fold * 5.3 - uT * .35));

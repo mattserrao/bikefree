@@ -769,7 +769,7 @@ export const MAPS = {
   // [norway, 17 Dec] the Norway row (the kit hangs on -stage, -ladder, -bends, -summit, -nibbe, -villages: js/kit/catalog.js)
   atlantic: {
     kind: 'scene', name: 'The Atlantic Road', banner: NOR,
-    climbs: [{ name: 'Storseisundet', sub: 'Up the bent bridge', fromM: 19330, toM: 19590, slackM: 30, minGain: 10, minAvg: 2.5 }],
+    climbs: [{ name: 'Storseisundet', sub: 'Up the bent bridge', fromM: 19200, toM: 19590, slackM: 20, minGain: 10, minAvg: 2.5 }],
     sprints: [{ name: 'Hustadvika', sub: 'Past the farms by the sea', a: 4200, b: 7000, lengthM: 800, maxAvg: 2 }, { name: 'The skerries', sub: 'Island to island, the wind behind you', a: 17100, b: 18700, lengthM: 800, maxAvg: 2 }],
     achievements(ctx) {
       const A = [], { sets } = ctx, c = seg(ctx, 'Storseisundet');
@@ -807,7 +807,7 @@ export const MAPS = {
   },
   lofoten: {
     kind: 'scene', name: 'Lofoten', banner: NOR,
-    climbs: [{ name: 'Under the wall', sub: 'Over the shelf to the avalanche galleries', fromM: 14400, toM: 18050, slackM: 120, minGain: 18, minAvg: .6 }],
+    climbs: [{ name: 'Under the wall', sub: 'Up onto the shelf above the sea', fromM: 14450, toM: 15280, slackM: 60, minGain: 18, minAvg: 1.8 }],
     sprints: [{ name: 'Flakstad', sub: 'Along the beach by moonlight', a: 700, b: 4200, lengthM: 800, maxAvg: 2 }, { name: 'Reinefjorden', sub: 'Straight at the lights of Reine', a: 21700, b: 24000, lengthM: 800, maxAvg: 2 }],
     achievements(ctx) {
       const A = [], { sets } = ctx;

@@ -201,6 +201,12 @@ def main():
                 print(f"  abutments raised: {up.sum()} cells")
     if cfg.get('coastline'):
         H = coast_sea(rid, cfg, H, LA, LO, north, west, south, east, mlat, mlon)
+        if cfg.get('seaSpots'):   # [norway] a causeway: the ground under a road that the coast's lines leave in the sea, [[lat, lon, the road's height]]
+            n0 = 0
+            for la, lo, e in cfg['seaSpots']:
+                j, i = int((north - la) * mlat / fm), int((lo - west) * mlon / fm); r = 4; sl = (slice(max(0, j - r), j + r + 1), slice(max(0, i - r), i + r + 1)); d = np.hypot((LA[sl] - la) * mlat, (LO[sl] - lo) * mlon)
+                top = e - .25 - np.maximum(0, d - 13) * .3; m = (H[sl] < top) & (H[sl] < .8) & (d < 27) & (top > .4); H[sl] = np.where(m, top, H[sl]); n0 += int(m.sum())
+            print(f"  causeways raised: {n0} cells")
     for b in cfg.get('levels', []):   # [greece] a levelled site: [lat, lon, bearing, length m, half width m, height]: a stadium's floor, its box running from the point along the bearing
         la0, lo0, brg, ln, hw, lv = b; t = math.radians(brg); X, Y = (LO - lo0) * mlon, (LA - la0) * mlat; u, v = X * math.sin(t) + Y * math.cos(t), np.abs(X * math.cos(t) - Y * math.sin(t))
         ins = (u > -14) & (u < ln) & (v < hw); H[ins] = lv; print(f"  levelled: {int(ins.sum())} cells")
@@ -217,7 +223,7 @@ def main():
             if not k: print(f'  river pool {la}, {lo}: no mapped water there'); continue
             m = osm[0] == k; near = ndimage.binary_dilation(m, iterations=2); H[m] = level; H[near & ~m] = np.maximum(H[near & ~m], level + .5)
             cfg.setdefault('lakeLevels', []).append({'lat': la, 'lon': lo, 'level': level})
-        ids, lakes = find_lakes(H, cfg, north, west, mlat, mlon, osm)
+        ids, lakes = find_lakes(H, cfg, north, west, mlat, mlon, osm, pts)
         finish(rid, cfg, pts, gpx, M, H, north, west, south, east, fnx, fny, mlat, mlon, ids, lakes)
         return
     if cfg.get('inland'):   # [peru-bolivia] no sea and no lakes to look for (a salt pan is as flat as either)
@@ -266,7 +272,11 @@ def coast_sea(rid, cfg, H, LA, LO, north, west, south, east, mlat, mlon):
     lab, _ = ndimage.label(~line)
     edge = {'s': lab[-1], 'n': lab[0], 'e': lab[:, -1], 'w': lab[:, 0]}[cfg['coastline']]
     n = np.bincount(edge[edge > 0]).argmax()
-    sea = ndimage.binary_dilation(lab == n, iterations=1)
+    sea = lab == n
+    if cfg.get('coastlineAll'):   # [norway] fjord arms and sounds cut off by the box's edge or a causeway: every part between the coast's lines that lies at sea level
+        cnt = np.bincount(lab.ravel()); low = np.bincount(lab.ravel(), weights=(H < .35).ravel()); more = np.flatnonzero((cnt > 60) & (low > .8 * cnt)); more = more[more > 0]
+        sea = np.isin(lab, np.append(more, n)); print(f'  coastline: {len(more)} parts at sea level')
+    sea = ndimage.binary_dilation(sea, iterations=1)
     offshore = ndimage.distance_transform_edt(sea) * fm
     inland = ndimage.distance_transform_edt(~sea) * fm
     noise = ndimage.gaussian_filter(np.random.default_rng(7).standard_normal(H.shape), 12) * 30
@@ -342,7 +352,7 @@ def osm_water(rid, cfg, shape, north, west, mlat, mlon, pts):
     return water, names, covered
 
 
-def find_lakes(H, cfg, north, west, mlat, mlon, osm=None):
+def find_lakes(H, cfg, north, west, mlat, mlon, osm=None, pts=None):
     """Inland mountains: lakes are the hydro-flattened surfaces — connected, dead-flat areas that sit in a
     basin (the ground rises all round). Each gets its own level. Returns a lake-id raster (0 = land) and the list."""
     fm = cfg['fineCellM']
@@ -367,6 +377,10 @@ def find_lakes(H, cfg, north, west, mlat, mlon, osm=None):
         ring = ndimage.binary_dilation(sub, iterations=8) & ~ndimage.binary_dilation(sub, iterations=3)
         if not forced and ring.any() and np.mean(hs[ring] > level + .25) < .6: continue   # a flat field or river, not a basin
         sub = ndimage.binary_closing(sub, iterations=2) & (hs < level + .6)
+        if cfg.get('lakeOffRoadM') and pts is not None:   # [norway] on a low coast the flat ground under a road reads as a lake: none that the road would cross
+            py, px, d = ((north - pts[:, 0]) * mlat / fm).astype(int) - y0, ((pts[:, 1] - west) * mlon / fm).astype(int) - x0, ndimage.distance_transform_edt(~sub) * fm
+            ok = (py >= 0) & (py < sub.shape[0]) & (px >= 0) & (px < sub.shape[1])
+            if ok.any() and d[py[ok], px[ok]].min() < cfg['lakeOffRoadM']: continue
         osm_name = None
         if osm is not None and not forced:
             water, wnames, covered = osm

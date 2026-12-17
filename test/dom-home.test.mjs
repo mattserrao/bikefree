@@ -58,7 +58,7 @@ test('[france] Routes: the painted map on top, a row of cards a region; a card o
   assert.deepEqual(names('france'), ['Roubaix', 'Mont Ventoux', "Alpe d'Huez", 'Paris']);
   assert.deepEqual(names('andes'), ['Valle Sagrado', 'Machu Picchu', 'Death Road', 'Salar de Uyuni']);
   assert.deepEqual(names('spain'), ['Jaizkibel', 'Sa Calobra', 'Angliru', 'Madrid']);
-  assert.deepEqual(names('norway'), ['Dalsnibba', 'Lofoten', 'The Atlantic Road', 'Trollstigen']);
+  assert.deepEqual(names('norway'), ['Atlantic Road', 'Trollstigen', 'Dalsnibba', 'Lofoten']);
   assert.deepEqual(names('newzealand'), ['Aoraki / Mount Cook', 'Crown Range', 'Milford Road', 'Queenstown']);
   assert.deepEqual(names('greece'), ['Santorini', 'Meteora', 'Mount Olympus', 'Athens']);
   assert.deepEqual(names('japan'), ['Shimanami Kaidō', 'Kyoto', 'Mount Fuji', 'Tokyo']);
