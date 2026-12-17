@@ -32,6 +32,15 @@
     "lon": 18.385227,
     "r": 80
    }
+  ],
+  "finish": [
+   {
+    "id": "finish",
+    "name": "Finish, Green Point",
+    "lat": -33.905504,
+    "lon": 18.40245,
+    "r": 40
+   }
   ]
  },
  "achievements": [
@@ -70,6 +79,18 @@
      "chapmans-climb-suikerbossie"
     ],
     "maxS": 720
+   }
+  },
+  {
+   "id": "chapmans-stage",
+   "name": "Finish!",
+   "description": "Ride the Two Oceans Sunset Classic to the line at Green Point",
+   "icon": "distance",
+   "criteria": {
+    "type": "visit",
+    "sets": [
+     "finish"
+    ]
    }
   },
   {

@@ -30,7 +30,7 @@ import norge as NO
 
 WIT, WIT_D, HOUT, HOUT_D, RIET, RIET_D, GROEN, GROEN_D = '#f6f3ea', '#dcd8cb', '#8a5e38', '#5e3f26', '#8d7c5c', '#6f6148', '#2f5f4a', '#234a39'
 ROOI, GEEL, BLOU, STE, STE_D, STE_L, SINK, LYS = '#c23a2a', '#f2b92e', '#2f6f9a', '#a39886', '#877d6c', '#bdb3a1', '#a9b0b2', '#ffd89a'
-RKL, RKL_D, RKL_L = '#a8623f', '#874c30', '#c17c56'
+RKL, RKL_D, RKL_L = '#9c7560', '#80604e', '#b08c74'
 G = None
 
 
@@ -281,7 +281,7 @@ def wall(M, w, h, n, rows, R, cols, y0=-.35, y1=.35, z0=-1.6):
     for j in range(rows):
         a, b = z0 + (h - z0) * j / rows, z0 + (h - z0) * (j + 1) / rows; x = -w / 2
         while x < w / 2 - .05: q = min(w / 2, x + w / n * R.uniform(.7, 1.4)); o = R.uniform(-.05, .05); bx(M, x + .015, q - .015, y0 + o, y1 + o, a + .01, b - .01, R.choice(cols)); x = q
-def klipmuur(lod): M = K.Mesh(f'klipmuur-{lod}'); wall(M, 6.1, .75, (9, 6, 3)[lod], (6, 4, 2)[lod], random.Random(9), (RKL, RKL_D, RKL_L, '#9a7a62', '#b08a6c')); return M
+def klipmuur(lod): M = K.Mesh(f'klipmuur-{lod}'); wall(M, 6.1, .75, (9, 6, 3)[lod], (6, 4, 2)[lod], random.Random(9), (RKL, RKL_D, RKL_L, '#94806e', '#a89078')); return M
 
 
 def karoohuis(lod):

@@ -25,6 +25,15 @@
     "lon": 22.040069,
     "r": 80
    }
+  ],
+  "finish": [
+   {
+    "id": "finish",
+    "name": "Finish, Die Top",
+    "lat": -33.352156,
+    "lon": 22.046384,
+    "r": 40
+   }
   ]
  },
  "achievements": [
@@ -63,6 +72,18 @@
      "swartberg-climb-swartberg-pass"
     ],
     "maxS": 3600
+   }
+  },
+  {
+   "id": "swartberg-stage",
+   "name": "Finish!",
+   "description": "Ride Karoo to the Clouds to the line at Die Top",
+   "icon": "distance",
+   "criteria": {
+    "type": "visit",
+    "sets": [
+     "finish"
+    ]
    }
   },
   {

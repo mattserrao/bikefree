@@ -32,6 +32,15 @@
     "lon": 18.44953,
     "r": 80
    }
+  ],
+  "finish": [
+   {
+    "id": "finish",
+    "name": "Finish, Cape Point",
+    "lat": -34.350462,
+    "lon": 18.483025,
+    "r": 40
+   }
   ]
  },
  "achievements": [
@@ -60,6 +69,18 @@
    }
   },
   {
+   "id": "capepoint-stage",
+   "name": "Finish!",
+   "description": "Ride the Cape Doctor Classic to the line under the lighthouse",
+   "icon": "distance",
+   "criteria": {
+    "type": "visit",
+    "sets": [
+     "finish"
+    ]
+   }
+  },
+  {
    "id": "capepoint-first-kom",
    "name": "First climber’s prize",
    "description": "Complete any timed climb in Cape Point",
@@ -68,6 +89,17 @@
     "type": "segments",
     "kind": "climb",
     "count": 1
+   }
+  },
+  {
+   "id": "capepoint-all-koms",
+   "name": "King of the Cape",
+   "description": "Complete every timed climb in Cape Point (2)",
+   "icon": "kom",
+   "criteria": {
+    "type": "segments",
+    "kind": "climb",
+    "all": true
    }
   },
   {

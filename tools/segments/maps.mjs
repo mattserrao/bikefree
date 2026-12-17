@@ -871,7 +871,7 @@ export const MAPS = {
   // [south africa, 17 Dec] the South Africa row (the kit hangs on -stage, -smits, -reserve, -climb, -pass, -chappies: js/kit/catalog.js)
   capepoint: {
     kind: 'scene', name: 'Cape Point', banner: CAPE,
-    climbs: [{ name: 'Smitswinkel', sub: 'Up from False Bay', fromM: 9600, toM: 12750, slackM: 250 }, { name: 'The lighthouse', sub: 'The last rise to Cape Point', fromM: 22600, toM: 24380, slackM: 200 }],
+    climbs: [{ name: 'Smitswinkel', sub: 'Up from False Bay', fromM: 9600, toM: 12750, slackM: 250 }, { name: 'The lighthouse', sub: 'The last rise to Cape Point', fromM: 22900, toM: 24150, slackM: 150 }],
     sprints: [{ name: 'Froggy Pond', sub: 'Past Boulders', a: 1900, b: 4200, lengthM: 600, maxAvg: 3 }, { name: 'Buffelsfontein', sub: 'Flat out through the reserve', a: 17200, b: 20400, lengthM: 800, maxAvg: 3 }],
     achievements(ctx) {
       const A = [], { sets } = ctx, c = seg(ctx, 'Smitswinkel');

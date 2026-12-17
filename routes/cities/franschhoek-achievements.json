@@ -25,6 +25,15 @@
     "lon": 19.156941,
     "r": 70
    }
+  ],
+  "finish": [
+   {
+    "id": "finish",
+    "name": "Finish, Theewaterskloof",
+    "lat": -34.022075,
+    "lon": 19.209689,
+    "r": 40
+   }
   ]
  },
  "achievements": [
@@ -63,6 +72,18 @@
      "franschhoek-climb-franschhoek-pass"
     ],
     "maxS": 1800
+   }
+  },
+  {
+   "id": "franschhoek-stage",
+   "name": "Finish!",
+   "description": "Ride the Winelands Harvest Classic to the line by the water",
+   "icon": "distance",
+   "criteria": {
+    "type": "visit",
+    "sets": [
+     "finish"
+    ]
    }
   },
   {

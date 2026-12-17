@@ -842,7 +842,7 @@ Object.assign(STYLE_PRESETS, {
   },
   // the Altiplano: low adobe and bare brick, tin and thatch, small windows, hardly a tree
   altiplano: {
-    archetypes: { cottage: 1, shed: .8, farmhouse: .1, village: .15, block: .04, chalet: 0, mazot: 0 }, maxFloors: 2,
+    archetypes: { cottage: 1, shed: .8, farmhouse: .1, village: .15, block: .04, chalet: 0, mazot: 0 }, maxFloors: 2, maxBlockFloors: 3,
     schemes: [
       { wall: '#b08660', trim: '#3f6a86', frame: '#8a7a66', accent: '#d8c3a0' }, { wall: '#a0764f', trim: '#5c422b', frame: '#8a7a66', accent: '#c9a47a' }, { wall: '#b5694a', trim: '#e9e2d0', frame: '#c9c2b2', accent: '#d8c3a0' }, { wall: '#e6dcc6', trim: '#3f6a86', frame: '#8a7a66', accent: '#b08660' }, { wall: '#c29a70', trim: '#2f7a5a', frame: '#8a7a66', accent: '#e6dcc6' },
     ],
@@ -1038,13 +1038,13 @@ Object.assign(STYLE_PRESETS, {
 // [south africa, 17 Dec 2026] kaaps: the winelands' white Cape Dutch houses (thatch, curled gables, green shutters); naval: Simon's Town and the harbour villages (Victorian
 // shops, tin verandas); karoo: Prince Albert's flat-roofed cottages; atlantic: the villas and flats from Hout Bay to Sea Point (white, glass, flat roofs, terraces)
 const S_ZA = (trim) => ({ wall: '#f7f4ea', trim, frame: '#f7f4ea', accent: '#dcd6c6' });
-const KAAPS = { ...STYLE_PRESETS.otago, archetypes: { farmhouse: 1, cottage: 1, village: .5, block: .08, shed: .3, chalet: 0, mazot: 0 }, maxFloors: 2, woods: ['#5e3f26', '#234a39'],
+const KAAPS = { ...STYLE_PRESETS.otago, archetypes: { farmhouse: 1, cottage: 1, village: .5, block: .08, shed: .3, chalet: 0, mazot: 0 }, maxFloors: 2, maxBlockFloors: 2, woods: ['#5e3f26', '#234a39'],
   schemes: [S_ZA('#2f5f4a'), S_ZA('#234a39'), S_ZA('#3a4a56'), { wall: '#efe6cf', trim: '#2f5f4a', frame: '#f7f4ea', accent: '#d8ceb4' }, { wall: '#ecd9b8', trim: '#5e3f26', frame: '#f7f4ea', accent: '#d2be98' }],
   walls: { render: 1 }, barn: { render: .7, rubble: .3 }, roofs: { shingle: .5, seam: .35, slate: .15 }, forms: { gable: .7, stepped: .12, hip: .18 }, roofColors: { seam: ['#5f6a6e', '#2f5f4a', '#8f3d2e'], shingle: ['#8d7c5c', '#7d6d50', '#9a8a68'] }, pitch: 38, pitchJitter: 4, eaveM: .4, rakeM: .1,
   shutters: .85, surrounds: .6, flowerBoxes: .1, balconies: .04, porch: .6, shops: .22, ivy: .12, signLocale: 'za', awningColors: ['#234a39', '#8f3d2e', '#f4efe0'] };
 Object.assign(STYLE_PRESETS, {
   kaaps: KAAPS,
-  naval: { ...KAAPS, archetypes: { village: 1, cottage: .9, block: .25, farmhouse: .1, shed: .2, chalet: 0, mazot: 0 }, maxFloors: 3, tallTownHouses: true,
+  naval: { ...KAAPS, archetypes: { village: 1, cottage: 1, block: .04, farmhouse: .1, shed: .12, chalet: 0, mazot: 0 }, maxFloors: 2, maxBlockFloors: 3,
     schemes: [S_ZA('#24508c'), { wall: '#ecdcb4', trim: '#234a39', frame: '#f7f4ea', accent: '#d2c094' }, { wall: '#b9d0d4', trim: '#8f3d2e', frame: '#f7f4ea', accent: '#98b0b4' }, { wall: '#e8c8ac', trim: '#3a4a56', frame: '#f7f4ea', accent: '#ccaa8c' }, { wall: '#d6dcc8', trim: '#5e3f26', frame: '#f7f4ea', accent: '#b8bea8' }],
     walls: { render: .8, rubble: .2 }, roofs: { seam: .75, tile: .25 }, forms: { gable: .5, hip: .4, flat: .1 }, pitch: 27, shutters: .4, balconies: .4, balconyStyle: 'iron', shops: .45, porch: .5 },
   karoo: { ...KAAPS, archetypes: { cottage: 1.2, farmhouse: .5, village: .3, block: 0, shed: .4, chalet: 0, mazot: 0 }, maxFloors: 1, schemes: [S_ZA('#4f8f92'), S_ZA('#2f5f4a'), { wall: '#f2e6c8', trim: '#8f3d2e', frame: '#f7f4ea', accent: '#d8c8a0' }, { wall: '#e6c8a4', trim: '#4f8f92', frame: '#f7f4ea', accent: '#c8a880' }, { wall: '#d8e0d8', trim: '#5e3f26', frame: '#f7f4ea', accent: '#b8c2b8' }],

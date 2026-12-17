@@ -50,9 +50,9 @@
   {"id":"furka","name":"Furka Pass","kind":"scene","segments":3,"achievements":9},
   {"id":"glockner","name":"Grossglockner","kind":"scene","segments":4,"achievements":10},
   {"id":"lavaux","name":"Lavaux","kind":"scene","segments":3,"achievements":6},
-  {"id":"capepoint","name":"Cape Point","kind":"scene","segments":3,"achievements":7},
-  {"id":"franschhoek","name":"Franschhoek Pass","kind":"scene","segments":3,"achievements":8},
-  {"id":"swartberg","name":"Swartberg Pass","kind":"scene","segments":3,"achievements":9},
-  {"id":"chapmans","name":"Chapman’s Peak","kind":"scene","segments":4,"achievements":9}
+  {"id":"capepoint","name":"Cape Point","kind":"scene","segments":4,"achievements":9},
+  {"id":"franschhoek","name":"Franschhoek Pass","kind":"scene","segments":3,"achievements":9},
+  {"id":"swartberg","name":"Swartberg Pass","kind":"scene","segments":3,"achievements":10},
+  {"id":"chapmans","name":"Chapman’s Peak","kind":"scene","segments":4,"achievements":10}
  ]
 }
