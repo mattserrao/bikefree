@@ -16,6 +16,8 @@ const DE = { kom: 'KOM', summit: 'GIPFEL', sprint: 'SPRINT', finish: 'ZIEL' };
 const EL = { kom: 'ΚΟΡΥΦΗ', summit: 'ΚΟΡΥΦΗ', sprint: 'ΣΠΡΙΝΤ', finish: 'ΤΕΡΜΑ' };
 const NZL = { kom: 'SUMMIT', summit: 'SUMMIT', sprint: 'SPRINT', finish: 'FINISH' };
 const NOR = { kom: 'TOPPEN', summit: 'TOPPEN', sprint: 'SPURT', finish: 'MÅL' };
+const DACH = { kom: 'GIPFEL', summit: 'GIPFEL', sprint: 'SPRINT', finish: 'ZIEL' };
+const LEMAN = { kom: 'SOMMET', summit: 'SOMMET', sprint: 'SPRINT', finish: 'ARRIVÉE' };
 const JA = { kom: '山岳賞', summit: '頂上', sprint: 'スプリント', finish: 'フィニッシュ' };
 const ES = { kom: 'GPM', summit: 'CUMBRE', sprint: 'EMBALAJE', finish: 'META' };
 const IT = { kom: 'GPM', summit: 'CIMA', sprint: 'VOLATA', finish: 'ARRIVO' };   // [italy] (GPM: gran premio della montagna)   // [km18, 12 Dec] (GPM: gran premio de montaña)
@@ -814,6 +816,55 @@ export const MAPS = {
       sets.villages = [['kakern', 'Kåkern bridge', 10360], ['hamnoy', 'Hamnøy', 19950], ['sakrisoy', 'Sakrisøy', 21310], ['reine', 'Reine', 24700]].map(([i, n, m]) => ctx.atPoint(i, n, m, 70));
       A.push({ id: 'villages', name: 'Lights in the windows', description: 'Ride over Kåkern bridge and through Hamnøy, Sakrisøy and Reine', icon: 'landmark', criteria: visit('villages') });
       return [...A, ...japanStage(ctx, 'Reine', 'Ride Nordlysrittet to the line at Reine'), ...standardAchievements(ctx, { name: 'Lofoten', ride: 25, total: [100, 500], firstKom: 'First summit prize', allSprints: 'Moonlight sprinter' })];
+    },
+  },
+  // [alps, 17 Dec] the Switzerland and Austria row (the kit hangs on -stage, -setts, -climb, -bends, -summit, -towns: js/kit/catalog.js)
+  tremola: {
+    kind: 'scene', name: 'Tremola', banner: DACH,
+    climbs: [{ name: 'The setts', sub: 'Val Tremola → the Gotthard Pass', fromM: 7000, toM: 12290, slackM: 120 }, { name: 'Motto Bartola', sub: 'Through the larches above Airolo', fromM: 900, toM: 5380, slackM: 150 }, { name: 'Gotthard Pass', sub: 'Airolo → the pass', fromM: 100, toM: 12290, slackM: 200 }],
+    sprints: [],
+    achievements(ctx) {
+      const A = [], { sets } = ctx, c = seg(ctx, 'Gotthard Pass'), p = seg(ctx, 'The setts');
+      sets.valley = [['motto', 'Motto Bartola', 5380], ['ponte', 'Val Tremola bridge', 7000], ['hospice', 'Gotthard hospice', 12080]].map(([i, n, m]) => ctx.atPoint(i, n, m, 60));
+      A.push({ id: 'valley', name: 'The trembling valley', description: 'Ride past Motto Bartola and up the Val Tremola to the hospice', icon: 'landmark', criteria: visit('valley') });
+      if (p) A.push({ id: 'setts', name: 'Stone by stone', description: 'Climb the granite setts of the Tremola', icon: 'kom', criteria: p });
+      if (c) A.push({ id: 'gotthard-60', name: 'Express mail', description: 'Climb from Airolo to the Gotthard Pass in under 60 minutes', icon: 'kom', criteria: { ...c, maxS: 3600 } });
+      return [...A, ...japanStage(ctx, 'the Gotthard Pass', 'Ride La Tremola to the line on the pass'), ...standardAchievements(ctx, { name: 'Tremola', ride: 12, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of the Gotthard' })];
+    },
+  },
+  furka: {
+    kind: 'scene', name: 'Furka Pass', banner: DACH,
+    climbs: [{ name: 'Gletsch', sub: 'Beside the young Rhône', fromM: 1200, toM: 6410, slackM: 150 }, { name: 'Belvédère', sub: 'The famous bends to the hotel', fromM: 8300, toM: 13920, slackM: 150 }, { name: 'Furka Pass', sub: 'Oberwald → the pass', fromM: 500, toM: 16570, slackM: 200 }],
+    sprints: [],
+    achievements(ctx) {
+      const A = [], { sets } = ctx, c = seg(ctx, 'Furka Pass');
+      sets.rhone = [['oberwald', 'Oberwald', 250], ['gletsch', 'Gletsch', 6410], ['belvedere', 'Hotel Belvédère', 13920]].map(([i, n, m]) => ctx.atPoint(i, n, m, 70));
+      A.push({ id: 'rhone', name: 'To the source', description: 'Follow the Rhône from Oberwald past Gletsch to the Belvédère', icon: 'landmark', criteria: visit('rhone') });
+      if (c) { A.push({ id: 'climb', name: 'Over the Furka', description: 'Climb from Oberwald to the Furka Pass', icon: 'kom', criteria: c }); A.push({ id: 'climb-75', name: 'Before the ice melts', description: 'Climb to the Furka Pass in under 75 minutes', icon: 'kom', criteria: { ...c, maxS: 4500 } }); }
+      return [...A, ...japanStage(ctx, 'the Furka Pass', 'Ride the Furka-Klassiker to the line on the pass'), ...standardAchievements(ctx, { name: 'Furka Pass', ride: 16, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of the Furka' })];
+    },
+  },
+  glockner: {
+    kind: 'scene', name: 'Grossglockner', banner: DACH,
+    climbs: [{ name: 'Edelweiss-Spitze', sub: 'Ferleiten → the summit', fromM: 7070, toM: 21000, slackM: 200 }, { name: 'Hexenküche', sub: 'From the fifth bend to the Witches’ Kitchen', fromM: 13320, toM: 17110, slackM: 120 }, { name: 'The corkscrew', sub: 'Cobbles from the Fuscher Törl', fromM: 20000, toM: 21000, slackM: 60 }],
+    sprints: [{ name: 'Fusch', sub: 'Up the flat valley', a: 500, b: 2300, lengthM: 600, maxAvg: 3 }],
+    achievements(ctx) {
+      const A = [], { sets } = ctx, c = seg(ctx, 'Edelweiss-Spitze');
+      sets.bends = [9410, 9800, 10160, 10690, 13320, 13560, 14900, 15080, 16410, 16850, 17290, 19020, 19170, 19540].map((m, k) => ctx.atPoint(`kehre${k + 1}`, `Kehre ${k + 1}`, m, 50));
+      A.push({ id: 'bends', name: 'Fourteen bends', description: 'Ride all fourteen numbered bends of the Grossglockner road', icon: 'landmark', criteria: visit('bends') });
+      if (c) { A.push({ id: 'summit', name: 'Between the walls', description: 'Climb from Ferleiten to the Edelweiss-Spitze', icon: 'kom', criteria: c }); A.push({ id: 'summit-90', name: 'King of the Glockner', description: 'Climb from Ferleiten to the Edelweiss-Spitze in under 90 minutes', icon: 'kom', criteria: { ...c, maxS: 5400 } }); }
+      return [...A, ...japanStage(ctx, 'the Edelweiss-Spitze', 'Ride the high road to the line at the summit'), ...standardAchievements(ctx, { name: 'Grossglockner', ride: 21, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of the Tauern' })];
+    },
+  },
+  lavaux: {
+    kind: 'scene', name: 'Lavaux', banner: LEMAN,
+    climbs: [],
+    sprints: [{ name: 'Montreux', sub: 'Along the flowered quays', a: 3300, b: 5600, lengthM: 800, maxAvg: 2 }, { name: 'The terraces', sub: 'Under the vines', a: 15400, b: 18800, lengthM: 800, maxAvg: 2 }, { name: 'Pully', sub: 'The run to Ouchy', a: 24600, b: 27200, lengthM: 800, maxAvg: 2 }],
+    achievements(ctx) {
+      const A = [], { sets } = ctx;
+      sets.towns = [['chillon', 'Chillon', 150], ['montreux', 'Montreux', 2900], ['vevey', 'Vevey', 9900], ['saphorin', 'Saint-Saphorin', 14140], ['cully', 'Cully', 19950]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
+      A.push({ id: 'towns', name: 'Three suns', description: 'Ride from Chillon past Montreux, Vevey and Saint-Saphorin to Cully', icon: 'landmark', criteria: visit('towns') });
+      return [...A, ...japanStage(ctx, 'Ouchy', 'Ride the Grand Prix du Lac to the line at Ouchy'), ...standardAchievements(ctx, { name: 'Lavaux', ride: 28, total: [100, 500], allSprints: 'Lakeside sprinter' })];
     },
   },
 };

@@ -14,7 +14,7 @@ by tools/alps_scenes.py ("kits", "place"). Origin: the foot's centre on the grou
                grotto's mouth), al_marmot (marmots)
   Glockner     al_maut (the toll gate), al_gasthof (a mountain inn), al_edelweiss (the hut and tower at the top), al_fraese (a snow blower),
                al_snokant (6 m of ploughed snow wall), al_kehre (a numbered bend stone)
-  Lavaux       al_chillon (the castle in the lake), al_rebe (a walled vine terrace), al_rebhaus (a winegrower's house), al_dampfer (a paddle steamer),
+  Lavaux       al_chillon (the castle in the lake), al_rebe, al_rebef (walled vine terraces, near and far), al_rebhaus (a winegrower's house), al_dampfer (a paddle steamer),
                al_segel (sailing boats), al_quai (6 m of balustrade with flowers), al_palace (a lakefront hotel), al_lampe (a quay lamp), al_zug (a red
                train), al_kirche (a village church), al_palme (a palm in a tub), al_pedalo (pedal boats at a jetty)
 
@@ -293,6 +293,13 @@ def rebe(lod, w=24):
     [bx(M, w / 2 - 1.2, w / 2, -.2 + .28 * (7 - k) - .3, -.2 + .28 * (7 - k), -.6, .28 * k + .2, STE_L) for k in range(8)]; return M
 
 
+def rebef(lod):
+    """A vine terrace for the hill above, 50 m along x, light enough for hundreds: a wall and three rows in long clumps."""
+    M = K.Mesh(f'rebef-{lod}'); R = random.Random(31); n = (10, 6, 4)[lod]; [bx(M, -25 + 50 * k / n, -25 + 50 * (k + 1) / n, -.6, 0, -3, 1.9 + R.uniform(-.08, .08), R.choice(('#a8a08c', '#988f7c', '#b5ad98'))) for k in range(n)]; M.face([(-25, -.5, 1.9), (25, -.5, 1.9), (25, -9.5, 2.8), (-25, -9.5, 2.8)], '#86804e')
+    for r in range(3): y = -2 - 2.8 * r; z = 2 + .1 * -y; m = (14, 7, 4)[lod]; [bx(M, -25 + 50 * (k + .04) / m, -25 + 50 * (k + .96) / m, y - .45, y + .45, z, z + R.uniform(1, 1.35), R.choice(('#667f38', '#718b3e', '#5d7534', '#7c9444'))) for k in range(m)]
+    return M
+
+
 def rebhaus(lod):
     """A winegrower's house: three tall storeys of ochre render, green shutters striped white, a steep tiled roof, a cellar door with an arch."""
     M = K.Mesh(f'rebhaus-{lod}'); C = '#e6d3a4'; bx(M, -5, 5, -4, 4, -2, 9, C); gable(M, -5, 5, -4, 4, 9, 3.6, .6, '#9a5f42', C, 'x'); [win(M, x, 4, 3.4 + 2.9 * f, 1, 1.5, (f + i) % 2 == 0, shut=GRU) for f in range(2) for i, x in enumerate((-3.2, 0, 3.2))]; p = [(math.cos(math.pi * k / 8) * 1.3 - 2, 4.05, 1.5 + math.sin(math.pi * k / 8) * 1.2) for k in range(9)] + [(-3.3, 4.05, 0), (-.7, 4.05, 0)]; M.face([(-3.3, 4.05, 0), *p[:9][::-1], (-.7, 4.05, 0)], HOLZ_D); win(M, 2.4, 4, .8, 1, 1.2, True); [cyl(M, x, 5, 0, 1, .42, HOLZ, seg(lod, 10, 7, 5), .36) for x in (.4, 4.2)]; box_(M, 0, 4, 3.3, 1.2); box_(M, 3.2, 4, 3.3, 1.2); bx(M, 1, 1.8, -1, -.2, 10.6, 13.4, C); return M
@@ -362,7 +369,7 @@ ALL = [bil, bilb, bobil, motorrad, flaggch, flaggat, benk, brunnen, zaun, chalet
 KITS = {'gotthard': ALL + [ospizio, rustico, wehrstein, kutsche, madonna, geroell, marmot],
         'furka': ALL + [belvedere, grandhotel, dampfbahn, eistor, marmot, wehrstein, geroell],
         'glockner': ALL + [maut, gasthof, edelweiss, fraese, snokant, kehre, marmot, geroell],
-        'lavaux': [bil, bilb, flaggch, benk, brunnen, stand, bus, alphorn, chillon, rebe, rebhaus, dampfer, segel, quai, palace, lampe, zug, palme, kirche, pedalo]}
+        'lavaux': [bil, bilb, flaggch, benk, brunnen, stand, bus, alphorn, chillon, rebe, rebhaus, dampfer, segel, rebef, quai, palace, lampe, zug, palme, kirche, pedalo]}
 
 
 def main():

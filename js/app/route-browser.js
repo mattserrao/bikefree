@@ -14,11 +14,11 @@ import { countryOf } from './place-map.js';
 import { PLACE_HEROES } from './place-hero.js';
 import { ROUTE_HEROES } from './route-heroes.js';
 
-const CC = { 'United States': 'US', France: 'FR', Germany: 'DE', Colombia: 'CO', Italy: 'IT', Spain: 'ES', Japan: 'JP', Greece: 'GR', 'New Zealand': 'NZ', Norway: 'NO', Switzerland: 'CH', Canada: 'CA', Peru: 'PE', Bolivia: 'BO' };
+const CC = { 'United States': 'US', France: 'FR', Germany: 'DE', Colombia: 'CO', Italy: 'IT', Spain: 'ES', Japan: 'JP', Greece: 'GR', 'New Zealand': 'NZ', Norway: 'NO', Switzerland: 'CH', Austria: 'AT', Canada: 'CA', Peru: 'PE', Bolivia: 'BO' };
 // ([france, 15 Dec] owner: France its own region, Osnabrück in "Other"; the rows' order on the Routes screen)
-const REGION_OF = { FR: 'france', IT: 'italy', CO: 'colombia', PE: 'andes', BO: 'andes', ES: 'spain', JP: 'japan', GR: 'greece', NZ: 'nz', NO: 'norway', US: 'us' };
+const REGION_OF = { FR: 'france', IT: 'italy', CO: 'colombia', PE: 'andes', BO: 'andes', ES: 'spain', JP: 'japan', GR: 'greece', NZ: 'nz', NO: 'norway', CH: 'alps', AT: 'alps', US: 'us' };
 // ([globe, 16 Dec] the countries first; Côte des Brumes the home island, after them)
-export const REGION_NAMES = { france: 'France', italy: 'Italy', colombia: 'Colombia', andes: 'Peru and Bolivia', spain: 'Spain', japan: 'Japan', greece: 'Greece', nz: 'New Zealand', norway: 'Norway', us: 'United States', brumes: 'Côte des Brumes', other: 'Other', mine: 'Your routes' };
+export const REGION_NAMES = { france: 'France', italy: 'Italy', colombia: 'Colombia', andes: 'Peru and Bolivia', spain: 'Spain', japan: 'Japan', greece: 'Greece', nz: 'New Zealand', norway: 'Norway', alps: 'Switzerland and Austria', us: 'United States', brumes: 'Côte des Brumes', other: 'Other', mine: 'Your routes' };
 
 /** A route's picture: its own (a preset's), its scenic route's, else its map's; null when it has none. */
 export function routePic(it) {

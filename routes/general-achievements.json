@@ -69,6 +69,12 @@
    "dalsnibba",
    "lofoten",
    "trollstigen"
+  ],
+  "AL": [
+   "tremola",
+   "furka",
+   "glockner",
+   "lavaux"
   ]
  },
  "countries": {
@@ -114,7 +120,11 @@
   "atlantic": "NO",
   "trollstigen": "NO",
   "dalsnibba": "NO",
-  "lofoten": "NO"
+  "lofoten": "NO",
+  "tremola": "CH",
+  "furka": "CH",
+  "lavaux": "CH",
+  "glockner": "AT"
  },
  "achievements": [
   {
@@ -402,6 +412,17 @@
    "criteria": {
     "type": "region",
     "region": "NO"
+   }
+  },
+  {
+   "id": "general-region-al",
+   "xp": 250,
+   "name": "Edelweiss",
+   "description": "Ride all four routes in Switzerland and Austria",
+   "group": "Places",
+   "criteria": {
+    "type": "region",
+    "region": "AL"
    }
   },
   {
