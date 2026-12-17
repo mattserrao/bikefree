@@ -1,5 +1,5 @@
 # The route photos (route polish tools, 17 Dec 2026; owner: the photo job may run on GitHub). Every country route at its
-# fixed spots, with the look checks, split over 14 machines: tools/polish/shoot.mjs.
+# fixed spots, with the look checks, split over 18 machines: tools/polish/shoot.mjs.
 # It runs only when tools/polish/photo-request.txt changes on a branch, or by hand; it reads the repo and writes nothing to it. Each
 # machine's photos are kept as an artifact for 14 days; tools/polish/report.py puts them together.
 name: route photos
@@ -15,23 +15,24 @@ concurrency:
   cancel-in-progress: true
 jobs:
   shoot:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04-arm
     timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci
-      # a pinned browser, not the machine's own Chrome: that one's software renderer drew every route's sky black (17 Dec)
+      # drawn by Mesa, not by Chrome's own SwiftShader: on these machines that one leaves holes of black in the sky (17 Dec)
       - run: |
-          google-chrome --version
-          echo "CHROME=$(npx --yes @puppeteer/browsers@2 install chrome@158.0.8127.107 --path "$RUNNER_TEMP/chrome" --format '{{path}}' | tail -1)" >> "$GITHUB_ENV"
-      - run: '"$CHROME" --version'
-      - run: node tools/polish/shoot.mjs --shard ${{ matrix.shard }}/14
+          sudo apt-get update -q && sudo apt-get install -yq libegl1 libgl1-mesa-dri libgles2 >/dev/null
+          npx playwright-core install --with-deps chromium >/dev/null
+          echo "CHROME=$(node -e 'console.log(require("playwright-core").chromium.executablePath())')" >> "$GITHUB_ENV"
+      - run: node tools/polish/shoot.mjs --shard ${{ matrix.shard }}/18
+        env: { BF_GL: '--use-gl=angle --use-angle=gl-egl' }
       - if: always()
         uses: actions/upload-artifact@v4
         with:

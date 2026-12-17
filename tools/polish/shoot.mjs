@@ -8,6 +8,7 @@
 //   node tools/polish/shoot.mjs longvalley           Côte des Brumes, the quality bar, at BRUMES_AT along its rides (about half an hour;
 //                                                    only when the map changes: report.py --bar keeps what its photos measure)
 //   --out <dir> (default tools/polish/out)  --size 800x450  --quality balanced  --checks-only (no photos)  --gpu
+// BF_GL: the browser's drawing flags in place of SwiftShader's (the GitHub job draws with Mesa; the same pictures, measured)
 //
 // Writes <out>/<id>/<metres>.jpg and <out>/<id>/shots.json: { shots: [{ atM, why, file, calls, triangles }], memory, checks }.
 // The look checks (what no other QC tool reports; thresholds: LIMITS):

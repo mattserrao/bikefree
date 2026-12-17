@@ -1,3 +1,2 @@
 Change this file on a branch to have every route photographed again on GitHub (.github/workflows/route-photos.yml).
-17 Dec 2026: the first set, before any polish.
-17 Dec 2026, second try: with a pinned browser (the machines' own Chrome drew the sky black).
+17 Dec 2026: the first set, before any polish (the third try: the first two had holes of black in the sky).

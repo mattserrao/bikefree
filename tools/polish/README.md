@@ -6,7 +6,7 @@ most routes. Côte des Brumes is the quality bar (owner, 17 Dec 2026): 100 = as 
 | Step | Command | What it does |
 |---|---|---|
 | 1 | `npm run polish:score` | What stands along every route: something to see, something new, landmarks, textured buildings, life. Picks nine photo spots a route (`spots.json`), which then stay put. Seconds. |
-| 2 | change `photo-request.txt` on a branch and push | GitHub photographs every route at its spots and runs the look checks, on 14 machines (`.github/workflows/route-photos.yml`). Unpack the run's artifacts into `tools/polish/out`. |
+| 2 | change `photo-request.txt` on a branch and push | GitHub photographs every route at its spots and runs the look checks, on 18 machines, in about 20 minutes (`.github/workflows/route-photos.yml`). Unpack the run's artifacts into `tools/polish/out`. |
 | 2b | `npm run polish:shoot -- dades siena` | The same for a few routes, here. `--checks-only` skips the photos. |
 | 3 | `npm run polish:report -- --page tools/polish/out/page` | One score a route, the fixes sorted by how many routes each helps, and the page to look at and rate. |
 
