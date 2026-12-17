@@ -1,0 +1,500 @@
+{
+ "bar": {
+  "detail": [
+   12.336295656159333,
+   18.202689884674058
+  ],
+  "flat": [
+   0.0042546088202722945,
+   0.0379240868321851
+  ],
+  "depth": [
+   28.414352342221687,
+   71.86827987562134
+  ],
+  "colour": [
+   57.8157341502801,
+   72.53886118625981
+  ],
+  "loud": [
+   7.565790856321429e-05,
+   0.002738395968274117
+  ],
+  "dark": [
+   0.0005140559317187718,
+   0.003444783092730823
+  ]
+ },
+ "barShots": 15,
+ "barLook": 94,
+ "missing": [
+  "bigsur",
+  "goingtothesun",
+  "fuji",
+  "aoraki",
+  "hetchhetchy",
+  "sacalobra",
+  "osnabrueck",
+  "santorini",
+  "cipressapoggio",
+  "milford",
+  "merzouga",
+  "meteora",
+  "chapmans",
+  "crownrange",
+  "atlantic",
+  "falls",
+  "deathroad",
+  "athens",
+  "lofoten",
+  "olympus",
+  "lavaux",
+  "tokyo",
+  "dalsnibba",
+  "dades",
+  "paris",
+  "uyuni",
+  "shimanami",
+  "kyoto",
+  "ventoux",
+  "alpedhuez",
+  "tichka",
+  "queenstown",
+  "franschhoek",
+  "trollstigen",
+  "madrid",
+  "sydney",
+  "silverton",
+  "roubaix",
+  "apostles",
+  "swartberg",
+  "vallesagrado",
+  "picodeaguila",
+  "siena",
+  "ghisallo",
+  "jaizkibel",
+  "machupicchu",
+  "trecime",
+  "angliru",
+  "marrakech",
+  "tremola",
+  "glockner",
+  "km18",
+  "furka"
+ ],
+ "routes": [
+  {
+   "id": "capepoint",
+   "name": "Cape Point",
+   "place": "Western Cape, South Africa",
+   "kits": [
+    "models/kaap/capepoint.json"
+   ],
+   "km": 24.4,
+   "score": {
+    "full": 86,
+    "fresh": 69,
+    "landmarks": 5,
+    "textured": 98,
+    "looks": 100,
+    "life": 100,
+    "moving": 0
+   },
+   "full": 0.6748466257668712,
+   "longest": 850.0,
+   "fresh": 0.48057259713701433,
+   "stale": 2800.0,
+   "textured": 0.9780825864127833,
+   "moving": 0.0,
+   "buildings": 860,
+   "emptyAt": [
+    [
+     21950.0,
+     850.0
+    ],
+    [
+     4200.0,
+     800.0
+    ]
+   ],
+   "staleAt": [
+    [
+     15600.0,
+     2800.0
+    ],
+    [
+     21550.0,
+     2150.0
+    ],
+    [
+     6250.0,
+     1700.0
+    ]
+   ],
+   "country": "South Africa",
+   "see": 52,
+   "look": 82,
+   "built": 99,
+   "faults": [
+    {
+     "check": "loudColour",
+     "what": "speldekussing",
+     "n": 24,
+     "atM": 22380,
+     "note": "49 of them, mostly #e37425",
+     "worst": 21.7
+    },
+    {
+     "check": "floating",
+     "what": "za_vuurtoring",
+     "n": 1,
+     "atM": 24420,
+     "note": "7.8 m of air under a corner, 584 m from the road",
+     "worst": 7.76
+    },
+    {
+     "check": "floating",
+     "what": "za_walvis",
+     "n": 12,
+     "atM": 9900,
+     "note": "37.3 m of air under a corner, 835 m from the road",
+     "worst": 37.28
+    },
+    {
+     "check": "cliffPlant",
+     "what": "varklelie",
+     "n": 34,
+     "atM": 2990,
+     "note": "on a 62° slope",
+     "worst": 61.71
+    },
+    {
+     "check": "cliffPlant",
+     "what": "erica",
+     "n": 47,
+     "atM": 2990,
+     "note": "on a 61° slope",
+     "worst": 60.66
+    },
+    {
+     "check": "cliffPlant",
+     "what": "ericawit",
+     "n": 4,
+     "atM": 5930,
+     "note": "on a 54° slope",
+     "worst": 53.62
+    },
+    {
+     "check": "cliffPlant",
+     "what": "dekriet",
+     "n": 6,
+     "atM": 5930,
+     "note": "on a 54° slope",
+     "worst": 54.18
+    },
+    {
+     "check": "cliffPlant",
+     "what": "besemriet",
+     "n": 6,
+     "atM": 5960,
+     "note": "on a 52° slope",
+     "worst": 51.75
+    },
+    {
+     "check": "cliffPlant",
+     "what": "speldekussing",
+     "n": 1,
+     "atM": 5910,
+     "note": "on a 50° slope",
+     "worst": 50.47
+    },
+    {
+     "check": "cliffPlant",
+     "what": "boegoe",
+     "n": 1,
+     "atM": 5920,
+     "note": "on a 52° slope",
+     "worst": 51.82
+    },
+    {
+     "check": "cliffPlant",
+     "what": "kreupelhout",
+     "n": 1,
+     "atM": 5950,
+     "note": "on a 50° slope",
+     "worst": 50
+    },
+    {
+     "check": "cliffPlant",
+     "what": "renosterbos",
+     "n": 1,
+     "atM": 5940,
+     "note": "on a 51° slope",
+     "worst": 51.42
+    },
+    {
+     "check": "cliffPlant",
+     "what": "rooigras",
+     "n": 2,
+     "atM": 5830,
+     "note": "on a 51° slope",
+     "worst": 51.12
+    }
+   ],
+   "faultPoints": 15,
+   "total": 57,
+   "shots": [
+    {
+     "atM": 60,
+     "why": "start",
+     "file": "capepoint/60.jpg",
+     "calls": 147,
+     "triangles": 1367427,
+     "look": 69,
+     "parts": {
+      "detail": 100,
+      "flat": 77,
+      "depth": 100,
+      "colour": 38,
+      "loud": 13,
+      "dark": 87
+     }
+    },
+    {
+     "atM": 2960,
+     "why": "between",
+     "file": "capepoint/2960.jpg",
+     "calls": 153,
+     "triangles": 1314164,
+     "look": 79,
+     "parts": {
+      "detail": 100,
+      "flat": 75,
+      "depth": 100,
+      "colour": 0,
+      "loud": 100,
+      "dark": 100
+     }
+    },
+    {
+     "atM": 5860,
+     "why": "between",
+     "file": "capepoint/5860.jpg",
+     "calls": 160,
+     "triangles": 1839261,
+     "look": 83,
+     "parts": {
+      "detail": 100,
+      "flat": 100,
+      "depth": 100,
+      "colour": 0,
+      "loud": 100,
+      "dark": 100
+     }
+    },
+    {
+     "atM": 8770,
+     "why": "between",
+     "file": "capepoint/8770.jpg",
+     "calls": 143,
+     "triangles": 1214975,
+     "look": 84,
+     "parts": {
+      "detail": 100,
+      "flat": 100,
+      "depth": 100,
+      "colour": 4,
+      "loud": 100,
+      "dark": 100
+     }
+    },
+    {
+     "atM": 11670,
+     "why": "a sight",
+     "file": "capepoint/11670.jpg",
+     "calls": 121,
+     "triangles": 784374,
+     "look": 83,
+     "parts": {
+      "detail": 100,
+      "flat": 100,
+      "depth": 100,
+      "colour": 0,
+      "loud": 100,
+      "dark": 100
+     }
+    },
+    {
+     "atM": 17000,
+     "why": "longest without anything new",
+     "file": "capepoint/17000.jpg",
+     "calls": 103,
+     "triangles": 927993,
+     "look": 85,
+     "parts": {
+      "detail": 100,
+      "flat": 100,
+      "depth": 100,
+      "colour": 12,
+      "loud": 100,
+      "dark": 100
+     }
+    },
+    {
+     "atM": 19690,
+     "why": "between",
+     "file": "capepoint/19690.jpg",
+     "calls": 144,
+     "triangles": 1713407,
+     "look": 83,
+     "parts": {
+      "detail": 100,
+      "flat": 100,
+      "depth": 100,
+      "colour": 0,
+      "loud": 100,
+      "dark": 100
+     }
+    },
+    {
+     "atM": 22380,
+     "why": "emptiest stretch",
+     "file": "capepoint/22380.jpg",
+     "calls": 120,
+     "triangles": 1832667,
+     "look": 83,
+     "parts": {
+      "detail": 100,
+      "flat": 100,
+      "depth": 98,
+      "colour": 0,
+      "loud": 100,
+      "dark": 100
+     }
+    },
+    {
+     "atM": 24220,
+     "why": "finish",
+     "file": "capepoint/24220.jpg",
+     "calls": 109,
+     "triangles": 985639,
+     "look": 88,
+     "parts": {
+      "detail": 100,
+      "flat": 100,
+      "depth": 100,
+      "colour": 31,
+      "loud": 100,
+      "dark": 99
+     }
+    }
+   ],
+   "peak": {
+    "calls": 160,
+    "triangles": 1839261
+   },
+   "memory": {
+    "geometries": 382,
+    "textures": 73,
+    "programs": 119,
+    "heapMB": 203
+   },
+   "errors": []
+  }
+ ],
+ "fixes": [
+  {
+   "key": "cliffPlant:*",
+   "title": "Plants growing on sheer cliffs",
+   "fix": "route",
+   "routes": [
+    "capepoint"
+   ],
+   "countries": [
+    "South Africa"
+   ],
+   "n": 103,
+   "worst": {
+    "route": "capepoint",
+    "atM": 2990,
+    "what": "varklelie",
+    "note": "on a 62° slope"
+   },
+   "note": ""
+  },
+  {
+   "key": "loudColour:speldekussing",
+   "title": "Plants in a raw, strong colour (speldekussing)",
+   "fix": "route",
+   "routes": [
+    "capepoint"
+   ],
+   "countries": [
+    "South Africa"
+   ],
+   "n": 24,
+   "worst": {
+    "route": "capepoint",
+    "atM": 22380,
+    "what": "speldekussing",
+    "note": "49 of them, mostly #e37425"
+   },
+   "note": ""
+  },
+  {
+   "key": "floating:*",
+   "title": "Buildings with air under a corner",
+   "fix": "route",
+   "routes": [
+    "capepoint"
+   ],
+   "countries": [
+    "South Africa"
+   ],
+   "n": 13,
+   "worst": {
+    "route": "capepoint",
+    "atM": 9900,
+    "what": "za_walvis",
+    "note": "37.3 m of air under a corner, 835 m from the road"
+   },
+   "note": ""
+  },
+  {
+   "key": "nothingMoves",
+   "title": "No animals, boats or people moving",
+   "fix": "route",
+   "routes": [
+    "capepoint"
+   ],
+   "countries": [
+    "South Africa"
+   ],
+   "n": 1,
+   "worst": {
+    "route": "capepoint",
+    "atM": 0,
+    "what": "",
+    "note": "nothing moves along it"
+   },
+   "note": ""
+  }
+ ],
+ "rate": [
+  {
+   "route": "capepoint",
+   "atM": 60,
+   "why": "its weakest photo by the numbers"
+  },
+  {
+   "route": "capepoint",
+   "atM": 24220,
+   "why": "its strongest photo by the numbers"
+  },
+  {
+   "route": "capepoint",
+   "atM": 19690,
+   "why": "the scores disagree: a good look, but little to see"
+  }
+ ]
+}

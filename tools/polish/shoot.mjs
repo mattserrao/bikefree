@@ -59,9 +59,9 @@ async function settleAndShoot({ pos, draw }) {
   w.renderer.info.autoReset = false;
   for (let k = 0; k < 8; k++) { w.renderer.shadowMap.needsUpdate = true; w.renderer.info.reset(); w._render(); }
   const url = w.renderer.domElement.toDataURL('image/jpeg', .86), i = w.renderer.info.render, m = w.renderer.info.memory;   // (read in the same task as the draw)
-  // a picture with a black hole for a sky (a browser whose software renderer can't draw the dome: GitHub's own Chrome, 17 Dec) is no picture
+  // a picture with a black hole for a sky (a machine whose software renderer can't draw the dome: GitHub's, 17 Dec) is no picture
   const gl = w.renderer.getContext(), W = gl.drawingBufferWidth, hh = gl.drawingBufferHeight, px = new Uint8Array(W * 4); let black = 0, all = 0;
-  for (let y = hh - 3; y > hh * .72; y -= 6) { gl.readPixels(0, y, W, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); for (let i = 0; i < px.length; i += 16) { all++; if (px[i] + px[i + 1] + px[i + 2] === 0) black++; } }
+  for (let y = hh - 3; y > hh * .72; y -= 6) { gl.readPixels(0, y, W, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); for (let i = 0; i < px.length; i += 16) { all++; if (px[i] + px[i + 1] + px[i + 2] <= 6) black++; } }
   return { ready, black: black / all, url, calls: i.calls, triangles: i.triangles, memory: { geometries: m.geometries, textures: m.textures, programs: (w.renderer.info.programs || []).length, heapMB: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1e6) : null } };
 }
 
@@ -145,7 +145,7 @@ async function shootRoute(browser, base, id, spots, o) {
     await page.waitForFunction(() => window.bfWorld?.terrain && (window.bfWorld.terrain.kit || !window.bfWorld.stylized) && window.bfWorld._camInit && window.bfWorld.rider?.triangles, null, { timeout: 240000, polling: 300 });
     for (const [k, sp] of spots.entries()) {
       const r = await page.evaluate(settleAndShoot, { pos: sp.atM, draw: !o.checksOnly });
-      if (r.black > .2) throw new Error(`${sp.atM} m: ${Math.round(r.black * 100)} % of the sky is pure black — this browser can't draw it`);
+      if (r.black > .04) throw new Error(`${sp.atM} m: ${Math.round(r.black * 100)} % of the sky is pure black — this machine can't draw it`);
       if (!r.ready) errors.push(`${sp.atM} m: not everything was built in time`);
       merge(await page.evaluate(lookChecks, { L: LIMITS, kinds: plantKinds(), placed: k === 0 }));
       if (r.url) { writeFileSync(join(dir, `${sp.atM}.jpg`), Buffer.from(r.url.split(',')[1], 'base64')); R.shots.push({ ...sp, file: `${id}/${sp.atM}.jpg`, calls: r.calls, triangles: r.triangles }); R.memory = r.memory; }
@@ -180,12 +180,16 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   if (shard) ids = shardOf(ids, shard);
   const unknown = ids.filter((i) => !spots[i] && i !== 'longvalley'); if (unknown.length) { console.error(`no photo spots for ${unknown.join(', ')} (tools/polish/score.py picks them)`); process.exit(2); }
   const srv = await serve(ROOT), { chromium } = await import('playwright-core');
-  const launch = () => chromium.launch({ executablePath: findChrome(), args: [...(o.gpu ? ['--enable-gpu'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader']), '--ignore-gpu-blocklist', '--enable-precise-memory-info'] });
+  const launch = () => chromium.launch({ executablePath: findChrome(), args: [...(o.gpu ? ['--enable-gpu'] : [...(process.env.BF_GL || '--use-angle=swiftshader --enable-unsafe-swiftshader').split(' ')]), '--ignore-gpu-blocklist', '--enable-precise-memory-info'] });
   let bad = 0;
   for (const id of ids) {
     if (id === 'longvalley') { if (!o.checksOnly) await shootBrumes(o); continue; }
-    const browser = await launch();   // (a fresh one a route: a long run would fill its graphics memory)
-    const R = await shootRoute(browser, srv.base, id, spots[id], o); await browser.close();
+    let R;
+    for (let turn = 0; turn < 2; turn++) {   // (once more when the browser itself went down)
+      const browser = await launch();   // (a fresh one a route: a long run would fill its graphics memory)
+      R = await shootRoute(browser, srv.base, id, spots[id], o); await browser.close().catch(() => {});
+      if (!R.errors.some((e) => /has been closed|crash/i.test(e))) break;
+    }
     if (!o.checksOnly && R.shots.length < spots[id].length) bad++;
   }
   srv.close(); process.exit(bad ? 1 : 0);
