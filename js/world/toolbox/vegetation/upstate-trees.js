@@ -20,6 +20,7 @@ import { MOUNTAIN_BUILDERS } from '../packs/northern-rockies.js';
 import { cardArrays, pushCard, cardGeometry, SHRUB_CELL } from './leaf-cards.js';
 import { makeItaliaForms } from './italia-forms.js';   // [italy, 15 Dec]
 import { makeJapanForms } from './japan-forms.js';   // [japan, 16 Dec]
+import { makeNorgeForms } from './norge-forms.js';   // [norway, 17 Dec]
 import { makeAotearoaForms } from './aotearoa-forms.js';   // [new zealand, 16 Dec]
 import { makeAndesForms } from './andes-forms.js';   // [km18, 12 Dec]   // (camera-facing leaf clumps: user, 26 Nov)
 
@@ -870,6 +871,14 @@ const JAPAN_SPECIES = {
 // [new zealand, 16 Dec 2026] The South Island (makeUpstateTrees({ aotearoa: true }); packs/aotearoa.js): silver beech in flat dark layers,
 // the smaller mountain beech, and the settlers' trees in late autumn — maple gold, maple red, golden willow. The forms the recipe can't
 // grow are vegetation/aotearoa-forms.js
+const NORGE_SPECIES = {   // [norway, 17 Dec] the fjords' birch (smaller and denser than the upstate paper birch), rowan in berry, grey alder
+  bjork: { leaf: .6, H: 11, R: 3, fork: .34, trunkR: .17, trunk: '#e6e2d6', bark: WHITE, leader: true, stems: 2, gnarl: .3, up: .07,
+    levels: [[5, .4, .8, .46], [4, .35, .7, .26], [3, .35, .6, .13]], greens: ['#7f9f4a', '#8fae56', '#6f8f40', '#a0b862'], fall: ['#7f9f4a', '#8fae56'], turn: [0] },
+  rogn: { leaf: .66, H: 7, R: 2.6, fork: .28, trunkR: .12, trunk: '#7c776c', bark: BARK, gnarl: .3, up: .06, stems: 2, fruit: '#c8321e',
+    levels: [[5, .35, .85, .46], [4, .35, .7, .26], [3, .35, .6, .13]], greens: ['#5f8640', '#6c944a', '#527638'], fall: ['#5f8640', '#6c944a'], turn: [0] },
+  older: { leaf: .8, H: 9, R: 3, fork: .26, trunkR: .16, trunk: '#6f6a60', bark: BARK, gnarl: .3, up: .06, stems: 3,
+    levels: [[5, .35, .8, .46], [4, .35, .7, .26], [3, .35, .6, .13]], greens: ['#567a3c', '#648a46', '#4a6c34'], fall: ['#567a3c', '#648a46'], turn: [0] },
+};
 const AOTEAROA_SPECIES = {
   tawhai: { leaf: .62, H: 20, R: 4.6, fork: .34, trunkR: .42, trunk: '#6b6459', bark: BARK, leader: true, flat: true, gnarl: .35, up: .02,
     levels: [[6, .4, 1.05, .46], [4, .35, .75, .26], [3, .35, .6, .13]], greens: ['#3d5a34', '#4a6a3c', '#33502f', '#5a7444'], fall: ['#3d5a34', '#4a6a3c'], turn: [0] },
@@ -1059,13 +1068,13 @@ function muteFall(hex) {
   return '#' + _mc.setHSL(h, _hsl.s * (_hsl.h < .16 ? .58 : .8), Math.min(.6, _hsl.l * 1.04 + .02)).getHexString();
 }
 
-export function makeUpstateTrees({ oldGrowth = false, park = false, bushes = false, desert = false, andes = false, italia = false, japan = false, aotearoa = false, only = null, limbColour = false, shapes = true, summer = false, fallMute = false, shrubTurn = 1 } = {}) {
+export function makeUpstateTrees({ oldGrowth = false, park = false, bushes = false, desert = false, andes = false, italia = false, japan = false, aotearoa = false, norge = false, only = null, limbColour = false, shapes = true, summer = false, fallMute = false, shrubTurn = 1 } = {}) {
   LIMB_COLOUR = !!limbColour; FALL_MUTE = !!fallMute;
-  try { return makeKit({ oldGrowth, park, bushes, desert, andes, italia, japan, aotearoa, only, shapes, summer, shrubTurn }); } finally { LIMB_COLOUR = false; FALL_MUTE = false; }
+  try { return makeKit({ oldGrowth, park, bushes, desert, andes, italia, japan, aotearoa, norge, only, shapes, summer, shrubTurn }); } finally { LIMB_COLOUR = false; FALL_MUTE = false; }
 }
 
 /** shapes: the main hardwoods in SHAPES forms (false: one each — phones, whose atlas memory is a quarter of a laptop's). */
-function makeKit({ oldGrowth = false, park = false, bushes = false, desert = false, andes = false, italia = false, japan = false, aotearoa = false, only = null, shapes: manyShapes = true, summer = false, shrubTurn = 1 } = {}) {
+function makeKit({ oldGrowth = false, park = false, bushes = false, desert = false, andes = false, italia = false, japan = false, aotearoa = false, norge = false, only = null, shapes: manyShapes = true, summer = false, shrubTurn = 1 } = {}) {
   // [plants phase 0, 27 Nov] `only`: the species a map actually plants (its tree mix, its snag). Every species and shrub
   // built is a row of the impostor atlas, whose memory is fixed, so a row nobody sees costs every tree that is seen
   // its sharpness: Out West built 85 rows and drew ~28 (the upstate hardwoods, conifers and understory never appear)
@@ -1121,6 +1130,14 @@ function makeKit({ oldGrowth = false, park = false, bushes = false, desert = fal
         species[name] = { h: o.H, r: o.R, variants: [0, 1].map((v) => [0, 1, 2].map((lod) => grow(5901 + k * 53 + v * 17, varyForm(o, v, 0, k), lod, 0))), turn: [0, 0] };
       }
       Object.assign(species, makeAotearoaForms(want));
+    }
+    if (norge) {
+      for (const [name, o] of Object.entries(NORGE_SPECIES)) {
+        if (!want(name)) continue;
+        const k = Object.keys(NORGE_SPECIES).indexOf(name);
+        species[name] = { h: o.H, r: o.R, variants: [0, 1].map((v) => [0, 1, 2].map((lod) => grow(6101 + k * 53 + v * 17, varyForm(o, v, 0, k), lod, 0))), turn: [0, 0] };
+      }
+      Object.assign(species, makeNorgeForms(want));
     }
     if (desert) {
       for (const [name, o] of Object.entries(DESERT_SPECIES)) {

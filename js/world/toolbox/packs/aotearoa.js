@@ -21,14 +21,14 @@ const BROAD = {
 const FORMS = { tikouka: tikouka, rimu: rimu, poplar: poplar, ponga: (v, l) => treefern(v, l) };
 
 /** Flax and toetoe: strap leaves arching up and out of one crown; toetoe adds its pale plumes. */
-function straps(seed, n, h, cols, plumes = 0) {
+export function straps(seed, n, h, cols, plumes = 0) {
   const rand = randomSequence(seed), b = new Builder();
   for (let k = 0; k < n; k++) { const a = k * 2.399 + rand() * .3, t = .12 + (k / n) * .7; b.add(cone(.07, h * (.75 + rand() * .4), 3), M(Math.cos(a) * .12, .02, Math.sin(a) * .12, 1, 1, .35, a, 0, t), cols[k % cols.length], .1, rand); }
   for (let k = 0; k < plumes; k++) { const a = k * 2.2, x = Math.cos(a) * .3, z = Math.sin(a) * .3, H = h * (1.35 + rand() * .3); b.add(cyl(.012, .018, H, 3), M(x, 0, z), '#b8a878'); b.add(blob(0), M(x + .08, H + .22, z, .11, .42, .11, 0, 0, -.18), ['#f1e6c8', '#e6d6b0'][k % 2], .06, rand); }
   return b.build();
 }
 /** Lupins: a low ruff of palmate leaves and tapering spires, the top of each still pale in bud. */
-function lupin(seed, n, cols) {
+export function lupin(seed, n, cols) {
   const rand = randomSequence(seed), b = new Builder();
   for (let k = 0; k < 6; k++) { const a = k * 1.05 + rand() * .4; b.add(blob(0), M(Math.cos(a) * .22, .2 + rand() * .06, Math.sin(a) * .22, .2, .07, .2, a), ['#5d8a44', '#6b9a4e', '#527c3e'][k % 3], .1, rand); }
   for (let k = 0; k < n; k++) {
@@ -38,7 +38,7 @@ function lupin(seed, n, cols) {
   return b.build();
 }
 /** A crown of ferns: fronds arching from the centre, ankle to knee high. */
-function ferns(seed, n, r, cols) {
+export function ferns(seed, n, r, cols) {
   const rand = randomSequence(seed), b = new Builder();
   for (let k = 0; k < n; k++) { const a = k * 2.399 + rand() * .3, t = .75 + rand() * .35; b.add(cone(.15, r * (.85 + rand() * .3), 4), M(0, .05, 0, 1, 1, .22, a, 0, t), cols[k % cols.length], .12, rand); }
   return b.build();

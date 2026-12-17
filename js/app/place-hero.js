@@ -4,7 +4,7 @@
 // kept in routes/places/. The place's map — on the left, where the US map was — shows its routes; this shows the place.
 export const PLACE_HERO_DIR = 'routes/places/';
 /** The places that have a picture (routes/places/<id>.webp). */
-export const PLACE_HEROES = ['longvalley', 'pgh', 'cny', 'skan', 'nyc', 'outwest', 'bigsur', 'hetchhetchy', 'goingtothesun', 'alpedhuez', 'roubaix', 'ventoux', 'paris', 'km18', 'picodeaguila', 'vallesagrado', 'machupicchu', 'deathroad', 'uyuni', 'jaizkibel', 'sacalobra', 'angliru', 'madrid', 'shimanami', 'kyoto', 'fuji', 'tokyo', 'aoraki', 'crownrange', 'milford', 'queenstown', 'santorini', 'meteora', 'olympus', 'athens', 'osnabrueck', 'cipressapoggio', 'siena', 'ghisallo', 'trecime', 'endless'];
+export const PLACE_HEROES = ['longvalley', 'pgh', 'cny', 'skan', 'nyc', 'outwest', 'bigsur', 'hetchhetchy', 'goingtothesun', 'alpedhuez', 'roubaix', 'ventoux', 'paris', 'km18', 'picodeaguila', 'vallesagrado', 'machupicchu', 'deathroad', 'uyuni', 'jaizkibel', 'sacalobra', 'angliru', 'madrid', 'shimanami', 'kyoto', 'fuji', 'tokyo', 'atlantic', 'dalsnibba', 'lofoten', 'trollstigen', 'aoraki', 'crownrange', 'milford', 'queenstown', 'santorini', 'meteora', 'olympus', 'athens', 'osnabrueck', 'cipressapoggio', 'siena', 'ghisallo', 'trecime', 'endless'];
 
 /** A map place's picture id: a road-graph city's id, a scenic route's catalog id, 'endless'; else null. */
 export function placeHeroId(place) {

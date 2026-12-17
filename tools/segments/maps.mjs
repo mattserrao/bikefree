@@ -15,6 +15,7 @@ const FR = { kom: 'KOM', summit: 'SOMMET', sprint: 'SPRINT', finish: 'ARRIVÉE' 
 const DE = { kom: 'KOM', summit: 'GIPFEL', sprint: 'SPRINT', finish: 'ZIEL' };
 const EL = { kom: 'ΚΟΡΥΦΗ', summit: 'ΚΟΡΥΦΗ', sprint: 'ΣΠΡΙΝΤ', finish: 'ΤΕΡΜΑ' };
 const NZL = { kom: 'SUMMIT', summit: 'SUMMIT', sprint: 'SPRINT', finish: 'FINISH' };
+const NOR = { kom: 'TOPPEN', summit: 'TOPPEN', sprint: 'SPURT', finish: 'MÅL' };
 const JA = { kom: '山岳賞', summit: '頂上', sprint: 'スプリント', finish: 'フィニッシュ' };
 const ES = { kom: 'GPM', summit: 'CUMBRE', sprint: 'EMBALAJE', finish: 'META' };
 const IT = { kom: 'GPM', summit: 'CIMA', sprint: 'VOLATA', finish: 'ARRIVO' };   // [italy] (GPM: gran premio della montagna)   // [km18, 12 Dec] (GPM: gran premio de montaña)
@@ -763,6 +764,56 @@ export const MAPS = {
       sets.lakes = [['hayes', 'Lake Hayes', 3600], ['shotover', 'Shotover River', 11050], ['frankton', 'Frankton', 14600], ['wakatipu', 'Lake Wakatipu', 17900]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
       A.push({ id: 'lakes', name: 'Lakes District', description: 'Ride past Lake Hayes, over the Shotover and along Lake Wakatipu', icon: 'landmark', criteria: visit('lakes') });
       return [...A, ...japanStage(ctx, 'Queenstown Bay', 'Ride the Lakes District Dash to the line at Queenstown Bay'), ...standardAchievements(ctx, { name: 'Queenstown', ride: 21, total: [100, 500], firstKom: 'First summit prize', allSprints: 'Lakeshore sprinter' })];
+    },
+  },
+  // [norway, 17 Dec] the Norway row (the kit hangs on -stage, -ladder, -bends, -summit, -nibbe, -villages: js/kit/catalog.js)
+  atlantic: {
+    kind: 'scene', name: 'The Atlantic Road', banner: NOR,
+    climbs: [{ name: 'Storseisundet', sub: 'Up the bent bridge', fromM: 19200, toM: 19590, slackM: 20, minGain: 10, minAvg: 2.5 }],
+    sprints: [{ name: 'Hustadvika', sub: 'Past the farms by the sea', a: 4200, b: 7000, lengthM: 800, maxAvg: 2 }, { name: 'The skerries', sub: 'Island to island, the wind behind you', a: 17100, b: 18700, lengthM: 800, maxAvg: 2 }],
+    achievements(ctx) {
+      const A = [], { sets } = ctx, c = seg(ctx, 'Storseisundet');
+      sets.bridges = [['vevang', 'Vevang', 16020], ['klipa', 'Klipabrua', 16910], ['hulvag', 'Hulvågbrua', 18920], ['storseis', 'Storseisundbrua', 19585], ['geitoy', 'Geitøybrua', 21335]].map(([i, n, m]) => ctx.atPoint(i, n, m, 60));
+      A.push({ id: 'bridges', name: 'Skerry hopper', description: 'Ride the Atlantic Road’s bridges from Vevang to Geitøya', icon: 'landmark', criteria: visit('bridges') });
+      if (c) A.push({ id: 'storseis', name: 'The road to nowhere', description: 'Climb to the crown of Storseisundet Bridge', icon: 'kom', criteria: c });
+      return [...A, ...japanStage(ctx, 'Averøy', 'Ride Havrittet to the line on Averøy'), ...standardAchievements(ctx, { name: 'The Atlantic Road', ride: 23, total: [100, 500], firstKom: 'First summit prize', allSprints: 'Storm sprinter' })];
+    },
+  },
+  trollstigen: {
+    kind: 'scene', name: 'Trollstigen', banner: NOR,
+    climbs: [{ name: 'Trollstigen', sub: 'The campsite → the top', fromM: 11900, toM: 19000, slackM: 200 }, { name: 'The eleven bends', sub: 'The wall and its waterfall', fromM: 14000, toM: 18250, slackM: 120 }],
+    sprints: [{ name: 'Isterdalen', sub: 'Up the valley, straight at the wall', a: 6800, b: 9700, lengthM: 800, maxAvg: 2 }],
+    achievements(ctx) {
+      const A = [], { sets } = ctx, c = seg(ctx, 'Trollstigen');
+      sets.bends = [['brandli', 'Brandlisvingen', 14980], ['grustak', 'Grustaksvingen', 15270], ['fiva', 'Fivasvingen', 15780], ['kjelstad', 'Kjelstadsvingen', 16010], ['nikka', 'Nikkasvingen', 16650], ['langdal', 'Langdalsvingen', 17010], ['uri', 'Uri Martin Svingen', 17430], ['bispe', 'Bispesvingen', 18180]].map(([i, n, m]) => ctx.atPoint(i, n, m, 50));
+      A.push({ id: 'bends', name: 'Every bend has a name', description: 'Ride the eight named bends of Trollstigen', icon: 'landmark', criteria: visit('bends') });
+      if (c) { A.push({ id: 'ladder', name: 'Up the trolls’ ladder', description: 'Climb Trollstigen from the valley to the top', icon: 'kom', criteria: c }); A.push({ id: 'ladder-40', name: 'Before they wake', description: 'Climb Trollstigen in under 40 minutes', icon: 'kom', criteria: { ...c, maxS: 2400 } }); }
+      return [...A, ...japanStage(ctx, 'Trollstigen', 'Ride Trollrittet to the line at the top'), ...standardAchievements(ctx, { name: 'Trollstigen', ride: 19, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of the trolls' })];
+    },
+  },
+  dalsnibba: {
+    kind: 'scene', name: 'Dalsnibba', banner: NOR,
+    climbs: [{ name: 'Dalsnibba', sub: 'From the fjord to the summit', fromM: 100, toM: 19990, slackM: 200 }, { name: 'The upper half', sub: 'Halvvegs → the summit', fromM: 10050, toM: 19990, slackM: 150 }, { name: 'Nibbevegen', sub: 'The toll road, between the snow walls', fromM: 16300, toM: 19990, slackM: 120 }],
+    sprints: [{ name: 'Flydalsjuvet', sub: 'Under the famous view', a: 5300, b: 7100, lengthM: 600, maxAvg: 5 }],
+    achievements(ctx) {
+      const A = [], { sets } = ctx, c = seg(ctx, 'Dalsnibba'), h = seg(ctx, 'The upper half'), n = seg(ctx, 'Nibbevegen');
+      sets.fjord = [['union', 'Hotel Union', 1000], ['flydal', 'Flydalsjuvet', 3670], ['knuten', 'Knuten', 5410], ['djupvatnet', 'Djupvasshytta', 15740]].map(([i, n, m]) => ctx.atPoint(i, n, m, 70));
+      A.push({ id: 'fjord', name: 'Leaving the fjord', description: 'Ride past Flydalsjuvet and the Knuten loop to the lake at Djupvasshytta', icon: 'landmark', criteria: visit('fjord') });
+      if (n) A.push({ id: 'nibbe', name: 'Walls of snow', description: 'Climb the toll road to Dalsnibba', icon: 'kom', criteria: n });
+      if (h) A.push({ id: 'half', name: 'Half is plenty', description: 'Climb the upper half of Dalsnibba', icon: 'kom', criteria: h });
+      if (c) { A.push({ id: 'summit', name: 'From fjord to sky', description: 'Climb Dalsnibba from the fjord to the summit', icon: 'kom', criteria: c }); A.push({ id: 'summit-100', name: 'Nibbe in a hundred', description: 'Climb Dalsnibba from the fjord in under 100 minutes', icon: 'kom', criteria: { ...c, maxS: 6000 } }); }
+      return [...A, ...japanStage(ctx, 'Dalsnibba', 'Ride Frå fjord til fjell to the line at the summit'), ...standardAchievements(ctx, { name: 'Dalsnibba', ride: 20, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of the mountain' })];
+    },
+  },
+  lofoten: {
+    kind: 'scene', name: 'Lofoten', banner: NOR,
+    climbs: [{ name: 'Under the wall', sub: 'Up onto the shelf above the sea', fromM: 14450, toM: 15280, slackM: 60, minGain: 18, minAvg: 1.8 }],
+    sprints: [{ name: 'Flakstad', sub: 'Along the beach by moonlight', a: 700, b: 4200, lengthM: 800, maxAvg: 2 }, { name: 'Reinefjorden', sub: 'Straight at the lights of Reine', a: 21700, b: 24000, lengthM: 800, maxAvg: 2 }],
+    achievements(ctx) {
+      const A = [], { sets } = ctx;
+      sets.villages = [['kakern', 'Kåkern bridge', 10360], ['hamnoy', 'Hamnøy', 19950], ['sakrisoy', 'Sakrisøy', 21310], ['reine', 'Reine', 24700]].map(([i, n, m]) => ctx.atPoint(i, n, m, 70));
+      A.push({ id: 'villages', name: 'Lights in the windows', description: 'Ride over Kåkern bridge and through Hamnøy, Sakrisøy and Reine', icon: 'landmark', criteria: visit('villages') });
+      return [...A, ...japanStage(ctx, 'Reine', 'Ride Nordlysrittet to the line at Reine'), ...standardAchievements(ctx, { name: 'Lofoten', ride: 25, total: [100, 500], firstKom: 'First summit prize', allSprints: 'Moonlight sprinter' })];
     },
   },
 };

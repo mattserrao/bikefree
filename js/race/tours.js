@@ -8,7 +8,7 @@
 // (`image`); the Tours tab groups them by `region`.
 const LV = (preset, name, sub, laps) => ({ item: `builtin-graph-${preset}`, name, ...(sub ? { sub } : {}), ...(laps > 1 ? { laps } : {}) });   // ([1.0.2] laps: a short circuit ridden more than once)
 const LV_IMG = (preset) => `routes/places/longvalley/${preset}.webp`;
-export const REGIONS = ['Côte des Brumes', 'Italy', 'Colombia', 'Peru and Bolivia', 'Spain', 'Japan', 'Greece', 'New Zealand', 'France', 'United States'];
+export const REGIONS = ['Côte des Brumes', 'Italy', 'Colombia', 'Peru and Bolivia', 'Spain', 'Japan', 'Greece', 'New Zealand', 'Norway', 'France', 'United States'];
 export const TOURS = [
   { id: 'tour-kerbrume', name: 'Tour de Kerbrume', where: 'Côte des Brumes · the cobbles', region: 'Côte des Brumes', image: LV_IMG('lv-kerbrume-classic'), field: { size: 25, mode: 'teams' },
     stages: [LV('lv-kerbrume-circuit', 'Circuit de Kerbrume', 'Three laps of the cobbled circuit', 3), LV('lv-kerbrume-sprint', 'Sprint de Kerbrume'), LV('lv-kerbrume-classic', 'Classique de Kerbrume', 'The cobbled classic')] },
@@ -53,6 +53,11 @@ export const TOURS = [
   { id: 'tour-long-white-cloud', name: 'Tour of the Long White Cloud', where: 'New Zealand · glacier lakes, tussock, rainforest and the lakeshore', region: 'New Zealand', image: 'routes/places/aoraki.webp', field: { size: 30, mode: 'teams' },
     stages: [{ item: 'builtin-park-aoraki', name: 'Aoraki / Mount Cook', sub: 'Up the Tasman valley to the foot of the mountain' }, { item: 'builtin-park-crownrange', name: 'Crown Range', sub: 'The Zig Zag, the terrace and a last wall at 11 %' },
       { item: 'builtin-park-milford', name: 'Milford Road', sub: 'The queen stage: from the fiord up through Homer Tunnel' }, { item: 'builtin-park-queenstown', name: 'Queenstown', sub: 'Fast along the lake to the beach' }] },
+  // [norway, 17 Dec] (owner: Lofoten "moonlit and easy to read")
+  // the sea, the ladder, the summit, the night
+  { id: 'tour-of-the-fjords', name: 'Tour of the Fjords', where: 'Norway · a storm road, the trolls’ ladder, a snow summit and the northern lights', region: 'Norway', image: 'routes/places/trollstigen.webp', field: { size: 30, mode: 'teams' },
+    stages: [{ item: 'builtin-park-atlantic', name: 'The Atlantic Road', sub: 'Skerry to skerry in a gale' }, { item: 'builtin-park-trollstigen', name: 'Trollstigen', sub: 'Eleven hairpins round a waterfall' },
+      { item: 'builtin-park-dalsnibba', name: 'Dalsnibba', sub: 'The queen stage: 1,460 m up from the fjord' }, { item: 'builtin-park-lofoten', name: 'Lofoten', sub: 'Into Reine under the northern lights' }] },
   // [france, 15 Dec] (owner: "Alp is stage 3, and a flat, fast finish is stage 4"; "1. Ventoux 2. Include Montmartre 3. Yes. Keep it"
   // — the Alpine tour stays beside it) the cobbles, the white mountain, the 21 bends, Paris
   { id: 'tour-legendes', name: 'Tour des Légendes', where: 'France · cobbles, two mountains and Paris', region: 'France', image: 'routes/places/paris.webp', field: { size: 30, mode: 'teams' },

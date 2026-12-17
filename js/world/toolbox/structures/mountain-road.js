@@ -218,8 +218,8 @@ export class MountainRoad {
   // ---- Tunnels: an arched tube through a rock mass that restores the spur, with masonry portals ----
   _tunnel(t) {
     const L = this.L, valley = t.valleySide ?? this._valleySide((t.fromM + t.toM) / 2), T = new Tris();
-    const HW = 4.4, WALL = 3.1, ROOF = 8.8, UPHILL = 34, rock = ['#7f776b', '#8a8174', '#746d62'];
-    const lining = ['#6e6a62', '#77726a', '#66625b'];
+    const HW = 4.4, WALL = 3.1, ROOF = 8.8, UPHILL = 34, rock = t.rock || ['#7f776b', '#8a8174', '#746d62'];   // ([norway] a tunnel's own rock, turf (snow on an avalanche gallery) and lining)
+    const lining = t.lining || ['#6e6a62', '#77726a', '#66625b'];
     // cross-section (lateral, up): walls, then a round arch
     const section = [[-HW, -.5], [-HW, 1.1], [-HW, WALL]];
     for (let k = 1; k < 12; k++) { const a = Math.PI - k * Math.PI / 12; section.push([HW * Math.cos(a), WALL + HW * .8 * Math.sin(a)]); }
@@ -247,7 +247,7 @@ export class MountainRoad {
     for (let s = t.fromM; s < t.toM; s += 3) us.push(s);
     us.push(t.toM);
     // the top of the rock mass is ground again: meadow and shrubs where it is gentle, rock where it is steep
-    const turf = ['#5f7548', '#677c4c', '#58703f'];
+    const turf = t.turf || ['#5f7548', '#677c4c', '#58703f'];
     for (let i = 0; i < us.length - 1; i++) for (let k = 0; k < lats.length - 1; k++) {
       const a = pt(us[i], lat(k)), b = pt(us[i + 1], lat(k)), c = pt(us[i + 1], lat(k + 1)), d = pt(us[i], lat(k + 1));
       const n = new THREE.Vector3().crossVectors(c.clone().sub(a), d.clone().sub(b)).normalize();

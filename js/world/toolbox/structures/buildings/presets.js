@@ -995,3 +995,21 @@ Object.assign(STYLE_PRESETS, {
     floorHJitter: .05, age: [.15, .6], upkeep: [.7, .95], stone: '#8a8d88', awningColors: ['#3f5f4a'], dressing: { steps: .7, shrubs: .5, bins: .2, bench: .4, pots: .1, garden: .1, fence: .1, laundry: 0, dish: .1, hay: 0, bikes: .2, trough: 0 },
   },
 });
+
+// [norway, 17 Dec 2026] fjord: the farms and villages of Møre (weatherboard in white, red and ochre, slate roofs, stone foundations); andalsnes: the
+// towns (painted timber and plain render, two to four floors); rorbu: Lofoten's fishing villages in winter (red and ochre boards, snow on every roof)
+const FJORD = {
+  archetypes: { village: .7, cottage: 1, farmhouse: .5, block: .05, shed: .6, chalet: 0, mazot: 0 }, maxFloors: 3, woods: ['#8f3a2c', '#7a6248'],
+  schemes: [{ wall: '#f2f0e8', trim: '#f6f4ee', frame: '#f6f4ee', accent: '#85888a' }, { wall: '#f2f0e8', trim: '#3f5f4a', frame: '#f6f4ee', accent: '#85888a' }, { wall: '#a5342a', trim: '#f6f4ee', frame: '#f6f4ee', accent: '#85888a' }, { wall: '#d9a94a', trim: '#f6f4ee', frame: '#f6f4ee', accent: '#85888a' }, { wall: '#c9d0cc', trim: '#f6f4ee', frame: '#f6f4ee', accent: '#85888a' }, { wall: '#6f8794', trim: '#f6f4ee', frame: '#f6f4ee', accent: '#85888a' }],
+  walls: { lap: .92, render: .08 }, plinth: .6, upper: {}, gable: {}, barn: { boards: 1 }, roofs: { slate: .55, seam: .2, tile: .25 }, forms: { gable: .92, hip: .08 }, roofColors: { slate: ['#5a6468', '#4f595d', '#666f72'], seam: ['#5a6468', '#7c3a30'], tile: ['#6a4a3e', '#4a5256'] }, pitch: 36, pitchJitter: 5, eaveM: .45, rakeM: .35,
+  windows: 'farm', blockWindows: 'resort', shutters: 0, surrounds: .9, lintels: 0, quoins: .2, flowerBoxes: .12, balconies: .15, blockBalconies: .6, balconyStyle: 'wood', galleries: 0, dormers: .15, chimneys: .85, solar: .02, leanTo: .25, garage: .2, porch: .6, stair: .2, woodpile: .35, sundial: 0, shops: .15, ivy: .02, signLocale: 'no',
+  floorHJitter: .05, age: [.1, .5], upkeep: [.75, 1], stone: '#85888a', awningColors: ['#8f2a22', '#1f3f5c', '#f2efe6'], dressing: { steps: .9, shrubs: .6, bins: .2, bench: .4, pots: .3, garden: .5, fence: .4, laundry: .04, dish: .05, hay: .1, bikes: .15, trough: 0 },
+};
+Object.assign(STYLE_PRESETS, {
+  fjord: FJORD,
+  andalsnes: { ...FJORD, archetypes: { village: 1, cottage: .5, farmhouse: .05, block: .6, shed: .2, chalet: 0, mazot: 0 }, maxFloors: 4, tallTownHouses: true, walls: { lap: .7, render: .3 }, shops: .45, roofs: { slate: .5, tile: .2, flat: .3 }, forms: { gable: .65, hip: .1, flat: .25 }, pitch: 30, dressing: { ...FJORD.dressing, garden: .25, fence: .1, bikes: .3 } },
+  rorbu: {
+    ...FJORD, schemes: [{ wall: '#a5342a', trim: '#f6f4ee', frame: '#f6f4ee', accent: '#85888a' }, { wall: '#9a2f27', trim: '#f6f4ee', frame: '#f6f4ee', accent: '#85888a' }, { wall: '#d9a63c', trim: '#f6f4ee', frame: '#f6f4ee', accent: '#85888a' }, { wall: '#eceae2', trim: '#f6f4ee', frame: '#f6f4ee', accent: '#85888a' }, { wall: '#b0402f', trim: '#f6f4ee', frame: '#f6f4ee', accent: '#85888a' }],
+    walls: { lap: 1 }, roofs: { seam: 1 }, forms: { gable: 1 }, roofColors: { seam: ['#eaf0f6', '#e2eaf2', '#f0f5f9'] }, deck: '#e6edf4', flowerBoxes: 0, solar: 0, dressing: { steps: .9, shrubs: 0, bins: .1, bench: .2, pots: 0, garden: 0, fence: .1, laundry: 0, dish: .05, hay: 0, bikes: .05, trough: 0 },
+  },
+});

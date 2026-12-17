@@ -3563,6 +3563,24 @@ Alpine tour stays; the painted Côte des Brumes map stays large on top.
 - [ ] Owner's ride on each route; a real phone (Paris is the heaviest: many buildings).
 - Paris rides past the Louvre through the Place du Carrousel, not the tunnel under the Tuileries the real circuit takes.
 
+## v1.15.0 — Norway row (branch `norway-test`, on top of `newzealand-test`, 17 Dec)
+
+Owner: "proceed with New Zealand the Norway expansions using the same format as above". Answers: Dalsnibba keeps the whole climb and gets a start
+at "The upper half"; Lofoten "moonlit and easy to read"; crowds at each finish; riders keep right; both regions left for review, New Zealand first.
+
+- [x] Routes (`tools/norway_scenes.py`): Atlantic Road 23.4 km (Hustadvika → Storseisundet → a causeway on Averøy), Trollstigen 19.3 km
+      (Åndalsnes → the top), Dalsnibba 20.0 km / 1,467 m (Geiranger → the summit), Lofoten 25.1 km (Ramberg → Reine, at night).
+- [x] Blender kits `models/norge/{atlanter,troll,geiranger,lofoten}.json` (`tools/blender/norge/norge.py`): about 45 models.
+- [x] Plants, pack "norge": birch, rowan, alder, Scots pine; heather, juniper, shore grass; for winter bare birches, frosted grass, snow drifts.
+- [x] Toolbox: the northern lights (`effects/aurora.js`, scene field `aurora`); `lighting.night` (a scene's own moonlight); bridge style "haunch";
+      building styles fjord, andalsnes, rorbu; signs and boards "no"; `place.lean` (a snow wall that follows the grade); a tunnel's own rock and
+      turf; `zones.bareAboveM` and `zones.flowers`; terrain bake: `coastlineAll`, `seaSpots` (causeways), `lakeOffRoadM`.
+- [x] Tour of the Fjords (4 stages); kit: five jerseys (a new pattern, `knit`), the winner's jersey and shorts, two frames, helmet, glasses, socks,
+      tyres, tape, gloves, the double-poling emote (the fifteenth: key ]); segments and achievements; the flag.
+- Not like the real ones: riders ride the old roads round two tunnels in Lofoten; some skerries, surf, cabins, farms, trolls and snow walls are
+  added; most falls are placed where the cliffs have gullies; the northern lights are always on; race names invented.
+- [ ] Ride it on the owner's devices; then merge (after New Zealand).
+
 ## v1.14.0 — New Zealand row (branch `newzealand-test`, 16 Dec)
 
 Owner: "proceed with New Zealand the Norway expansions using the same format as above. Ask questions as needed." Answers: through Homer Tunnel,

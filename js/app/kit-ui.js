@@ -112,6 +112,7 @@ export function swatchCss(it) {
     case 'seigaiha': return `radial-gradient(circle at 50% 100%, ${q} 0 2px, ${p} 2px 3px, ${a} 3px 5px, ${p} 5px 6px, ${a} 6px 8px, ${p} 8px 9px, transparent 9px) 0 0 / 18px 9px, radial-gradient(circle at 50% 100%, ${q} 0 2px, ${p} 2px 3px, ${a} 3px 5px, ${p} 5px 6px, ${a} 6px 8px, ${p} 8px 9px, transparent 9px) 9px 4.5px / 18px 9px, ${a}`;   // [japan]
     case 'meandros': return `repeating-linear-gradient(90deg, ${p} 0 2px, transparent 2px 4px, ${p} 4px 8px, transparent 8px 10px) 0 45% / 100% 5px no-repeat, linear-gradient(${q} 0 1px, ${p} 1px 3px, transparent 3px 10px, ${p} 10px 12px, ${q} 12px 13px) 0 45% / 100% 13px no-repeat, ${a}`;   // [greece]
     case 'fern': return `repeating-linear-gradient(20deg, ${p} 0 1.5px, transparent 1.5px 5px) 60% 50% / 34% 70% no-repeat, linear-gradient(118deg, transparent 47%, ${p} 47% 52%, transparent 52%), repeating-linear-gradient(-70deg, ${q} 0 1.5px, transparent 1.5px 5px) 30% 50% / 30% 60% no-repeat, ${a}`;   // [new zealand]
+    case 'knit': return `repeating-conic-gradient(from 45deg at 50% 50%, ${p} 0 25%, ${q} 0 50%) 0 42% / 8px 8px repeat-x, linear-gradient(transparent 30%, ${p} 30% 33%, transparent 33% 52%, ${p} 52% 55%, transparent 55%), radial-gradient(circle, ${p} 1px, transparent 1.2px) 0 0 / 6px 6px, ${a}`;   // [norway]
     case 'aguayo': return `repeating-linear-gradient(${q} 0 8px, ${a} 8px 10px, ${p} 10px 12px, ${a} 12px 14px, ${p} 14px 21px, ${a} 21px 23px, ${q} 23px 25px, ${a} 25px 29px)`;   // [peru-bolivia]
     default: return a;
   }
@@ -181,7 +182,7 @@ function renderGrid() {
 function pick(id) {
   const it = KIT_BY_ID[id]; if (!it) return;
   if (!unlocked.has(id)) { $('kitDetail').textContent = `${it.name}: ${it.how}.`; return; }
-  if (it.slot === 'emote') { view?.emote(it.emote); $('kitDetail').textContent = `${it.name} · on the ride screen: the 🙌 button or key ${'1234567890-=\\['[EMOTE_ITEMS.indexOf(it)]}`; return; }   // ([1.3.1] played, not worn)
+  if (it.slot === 'emote') { view?.emote(it.emote); $('kitDetail').textContent = `${it.name} · on the ride screen: the 🙌 button or key ${'1234567890-=\\[]'[EMOTE_ITEMS.indexOf(it)]}`; return; }   // ([1.3.1] played, not worn)
   choice = { ...choice, [it.slot]: id };
   storeChoice(choice);
   const kit = resolveKit(choice);

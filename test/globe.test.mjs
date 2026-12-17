@@ -22,8 +22,8 @@ test('degrees to the globe and back; the short way round; a region\'s middle and
 test('the shapes file: every part whole, and each region\'s routes stand on its own country', () => {
   assert.equal(b.length, 4 + n + head.nv * 4 + head.nb * 4 + head.ni * 4);
   const parks = JSON.parse(read('routes/parks/index.json')).filter((r) => !r.retired);
-  const where = [['goingtothesun', 'us'], ['ventoux', 'france'], ['siena', 'italy'], ['angliru', 'spain'], ['fuji', 'japan'], ['km18', 'colombia'], ['uyuni', 'andes'], ['machupicchu', 'andes'], ['meteora', 'greece'], ['athens', 'greece'], ['aoraki', 'nz'], ['milford', 'nz']];
-  for (const [id, k] of where) { const p = parks.find((r) => r.id === id).outline[0]; assert.ok(inside(k, ...p), `${id} in ${k}`); for (const o of ['france', 'italy', 'spain', 'japan', 'greece', 'nz']) if (o !== k) assert.ok(!inside(o, ...p), `${id} not in ${o}`); }
+  const where = [['goingtothesun', 'us'], ['ventoux', 'france'], ['siena', 'italy'], ['angliru', 'spain'], ['fuji', 'japan'], ['km18', 'colombia'], ['uyuni', 'andes'], ['machupicchu', 'andes'], ['meteora', 'greece'], ['athens', 'greece'], ['aoraki', 'nz'], ['milford', 'nz'], ['trollstigen', 'norway'], ['dalsnibba', 'norway']];
+  for (const [id, k] of where) { const p = parks.find((r) => r.id === id).outline[0]; assert.ok(inside(k, ...p), `${id} in ${k}`); for (const o of ['france', 'italy', 'spain', 'japan', 'greece', 'nz', 'norway']) if (o !== k) assert.ok(!inside(o, ...p), `${id} not in ${o}`); }
 });
 
 test('the home island is in the open sea, and its areas are on it', () => {

@@ -53,12 +53,13 @@ test('[france] Routes: the painted map on top, a row of cards a region; a card o
   doc.querySelector('.hub-mode[data-view="routes"]').click();
   const rows = () => [...$('routeCarousels').querySelectorAll('.tc-region')], names = (r) => [...$('routeCarousels').querySelectorAll(`[data-region="${r}"] .tc-card b`)].map((b) => b.textContent);
   await page.until(() => rows().length >= 7, 4000, 'the rows');
-  assert.deepEqual(rows().map((r) => r.dataset.region), ['france', 'italy', 'colombia', 'andes', 'spain', 'japan', 'greece', 'nz', 'us', 'brumes', 'other', 'mine'], '([globe] the countries first, then the home island)');
+  assert.deepEqual(rows().map((r) => r.dataset.region), ['france', 'italy', 'colombia', 'andes', 'spain', 'japan', 'greece', 'nz', 'norway', 'us', 'brumes', 'other', 'mine'], '([globe] the countries first, then the home island)');
   assert.ok($('placeMap').classList.contains('at-home'), "no WebGL here, so no globe: Côte des Brumes' map on top, as before");
   assert.deepEqual(names('france'), ['Roubaix', 'Mont Ventoux', "Alpe d'Huez", 'Paris']);
   assert.deepEqual(names('andes'), ['Valle Sagrado', 'Machu Picchu', 'Death Road', 'Salar de Uyuni']);
   assert.deepEqual(names('spain'), ['Jaizkibel', 'Sa Calobra', 'Angliru', 'Madrid']);
   assert.deepEqual(names('nz'), ['Aoraki / Mount Cook', 'Crown Range', 'Milford Road', 'Queenstown']);
+  assert.deepEqual(names('norway'), ['Atlantic Road', 'Trollstigen', 'Dalsnibba', 'Lofoten']);
   assert.deepEqual(names('greece'), ['Santorini', 'Meteora', 'Mount Olympus', 'Athens']);
   assert.deepEqual(names('japan'), ['Shimanami Kaidō', 'Kyoto', 'Mount Fuji', 'Tokyo']);
   assert.deepEqual(names('italy'), ['Cipressa e Poggio', 'Siena', 'Ghisallo', 'Tre Cime']);

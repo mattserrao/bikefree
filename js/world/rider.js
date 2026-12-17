@@ -60,6 +60,8 @@ export const EMOTES = {
   syrtaki: { dur: 3.8, sitUp: 1, arms: (() => { const go = (s) => (t) => { const k = Math.min(1, Math.max(0, t / .5)), e = k * k * (3 - 2 * k), b = t * (5 + t * 1.1), snap = Math.max(0, Math.sin(b * 2)) ** 6; return [-.02 + .44 * e - .05 * snap, -.2 + .3 * e + .075 * Math.sin(b) * s * e + .04 * snap, .2 - .1 * e + .03 * Math.cos(b) * e]; }; return { R: go(1), L: go(-1) }; })() },
   // ([new zealand, 16 Dec] a sheepdog whistle: two fingers to the lips, then the arm flung out wide to send the dog round)
   whistle: { dur: 3.4, sitUp: .9, arms: { R: (t) => { const k = Math.min(1, Math.max(0, (t - 1.5) / .35)), e = k * k * (3 - 2 * k), b = t < 1.5 ? .012 * Math.sin(t * 16) : 0; return [-.15 + .6 * e, .07 + .2 * e + b - .05 * Math.max(0, t - 2.2), .24 - .16 * e]; } } },
+  // ([norway, 17 Dec] cross-country: both poles planted high in front, pushed down past the hips, and up again; three strokes)
+  poling: { dur: 3.8, sitUp: .8, arms: (() => { const go = (t) => { const k = Math.min(1, Math.max(0, t / .4)), u = (Math.max(0, t - .4) % 1.1) / 1.1, p = u < .45 ? u / .45 : 1 - (u - .45) / .55, e = p * p * (3 - 2 * p); return [.04 + .07 * e, (.14 - .56 * e) * k - .1 * (1 - k), .4 - .34 * e]; }; return { R: go, L: go }; })() },
 };
 export const EMOTE_RULES = { grade: 6, ftp: 1.2, waitS: 5, inS: 0.35, outS: 0.45 };
 const _ev = new THREE.Vector3(), _ep = new THREE.Vector3();
@@ -170,7 +172,7 @@ function logoTexture(name) {
     }, undefined, () => { delete LOGOS[name]; reject(new Error(`logo ${name} failed to load`)); });
   });
 }
-const PATTERNS = { plain: 0, bands3: 1, hoops: 2, polka: 3, sash: 4, panel: 5, rainbow: 6, fade: 7, aguayo: 8, azulejo: 9, seigaiha: 10, meandros: 11, fern: 12 };
+const PATTERNS = { plain: 0, bands3: 1, hoops: 2, polka: 3, sash: 4, panel: 5, rainbow: 6, fade: 7, aguayo: 8, azulejo: 9, seigaiha: 10, meandros: 11, fern: 12, knit: 13 };
 const FRAME_DESIGNS = { plain: 0, fade: 1, splatter: 2, pearl: 3, twotone: 4 };   // [1.3.0]
 const TAPE_PATTERNS = { plain: 0, twotone: 1, camo: 2 };
 
@@ -281,6 +283,14 @@ function riderMaterial(map, kit = null, share = null) {
           }
           if (id < 7.5) return mix(uJP, uJA, smoothstep(.2, .8, t));                          // fade
           // [peru-bolivia] an aguayo: woven bands of unequal width, thin lines between, a row of diamonds in the wide one
+          if (id > 12.5) {   // [norway] knit: a Norwegian cardigan: flecks in rows, and across the chest a yoke of diamonds between two borders
+            float h = vRest.y - (uKS.z + uKS.w) * .5 - .03, x = vRest.x, u = abs(fract(x / .07) - .5) * 2., v = abs(h);
+            x = floor(x / .008) * .008; h = floor(h / .008) * .008; u = abs(fract(x / .07) - .5) * 2.; v = abs(h);
+            if (v < .058) { float d = u * .9 + v / .058; return d < .5 ? uJP : d < .72 ? uJQ : d < .95 ? uJP : d > 1.45 ? uJP : uJQ; }
+            if (v < .068) return uJP;
+            if (v < .082) return fract(x / .016) < .5 ? uJP : uJQ;
+            vec2 c = floor(vec2(vRest.x, vRest.y) / .009); return mod(c.y, 3.) < .5 && mod(c.x + 2. * mod(c.y / 3., 2.), 4.) < .5 ? uJP : uJA;
+          }
           if (id > 11.5) {   // [new zealand] fern: one silver frond laid across the jersey from the hip to the shoulder, its leaflets lit and shaded by side
             vec2 q = vec2(vRest.x, vRest.y - (uKS.z + uKS.w) * .5), d = vec2(.57, .82); float s = dot(q, d) + .25, w = dot(q, vec2(-d.y, d.x)) + .05 * sin(s * 6.), a = abs(w);
             if (s < 0. || s > .54) return uJA; if (a < .0055 * (1.4 - s)) return uJP;

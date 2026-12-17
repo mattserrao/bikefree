@@ -63,6 +63,12 @@
    "crownrange",
    "milford",
    "queenstown"
+  ],
+  "NO": [
+   "atlantic",
+   "dalsnibba",
+   "lofoten",
+   "trollstigen"
   ]
  },
  "countries": {
@@ -104,7 +110,11 @@
   "aoraki": "NZ",
   "crownrange": "NZ",
   "milford": "NZ",
-  "queenstown": "NZ"
+  "queenstown": "NZ",
+  "atlantic": "NO",
+  "trollstigen": "NO",
+  "dalsnibba": "NO",
+  "lofoten": "NO"
  },
  "achievements": [
   {
@@ -381,6 +391,17 @@
    "criteria": {
     "type": "region",
     "region": "NZ"
+   }
+  },
+  {
+   "id": "general-region-no",
+   "xp": 250,
+   "name": "Nordic knit",
+   "description": "Ride all four routes in Norway",
+   "group": "Places",
+   "criteria": {
+    "type": "region",
+    "region": "NO"
    }
   },
   {
