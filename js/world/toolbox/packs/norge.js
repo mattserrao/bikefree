@@ -32,7 +32,7 @@ function build() {
     einer: mound(15001, 12, .7, 1.5, ['#4f6a4c', '#5c7856', '#435c42']), vier: mound(15002, 13, .95, 1.2, ['#7f9468', '#8fa478', '#6c8258']), lyng: mound(15003, 13, .55, .42, ['#5a5a38', '#6a6640', '#4c4e32'], ['#a8568c', '#b86a9c', '#8f4a7c']), blabar: mound(15004, 12, .5, .34, ['#5c8040', '#6c904a', '#4c6e36']),
     gress: grass(15011, .34, ['#86a850', '#96b65e', '#769844']), eng: grass(15012, .62, ['#9aae58', '#aabb66', '#8a9e4c', '#c2b66e']), strandrug: grass(15013, .85, ['#9fae84', '#b0bb92', '#8d9d74', '#c9bd8a']), bregne: ferns(15014, 10, .8, ['#6a9440', '#7aa44c', '#588236']),
     myrull: flower(15021, 12, .42, '#8a9a5c', ['#f7f6f0', '#fbfaf6'], .07), geitrams: lupin(15022, 6, [['#c24a94', '#e6a8cc'], ['#b8408a', '#dc98c2']]), blaklokke: flower(15023, 11, .32, '#6f8f4a', ['#6f7fd0', '#8494dc'], .045), smorblomst: flower(15024, 14, .36, '#7a9a4a', ['#f2cf2e', '#ecc624'], .04),
-    frostgress: grass(15031, .5, ['#b9bfb2', '#cdd2c8', '#a3a898', '#dfe4e0']), sno0: drift(15041, .9), sno1: drift(15042, 1.7),
+    frostgress: grass(15031, .42, ['#e9eef0', '#f4f7f8', '#dde4e8', '#ffffff']), sno0: drift(15041, .9), sno1: drift(15042, 1.7),
     stein0: boulder(15051, .8, '#8d8f8c'), stein1: boulder(15052, 1.6, '#7d807c'), svaberg: boulder(15053, 2.2, '#a09c94'),
   });
 }

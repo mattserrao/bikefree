@@ -119,6 +119,17 @@ export const KIT_ITEMS = [
     a: '#f6f2e8', b: '#23282c', p: '#c8372c', pattern: 'sash' },
   { id: 'jersey-silverfern', slot: 'jersey', name: 'Silver Fern', how: 'Ride all four routes in New Zealand', unlock: [{ type: 'achievement', ids: ['general-region-nz'] }],
     a: '#16181a', b: '#0c0d0e', p: '#e9ecee', q: '#aab2b6', pattern: 'fern' },
+  // ---------- jerseys: Norway ([norway, 17 Dec] one for each route, one for all four; invented designs)
+  { id: 'jersey-tempest', slot: 'jersey', name: 'Tempest', how: 'Finish the Atlantic Road', unlock: [{ type: 'achievement', ids: ['atlantic-stage'] }],
+    a: '#3f6072', b: '#22343f', p: '#e6eef0', pattern: 'sash' },
+  { id: 'jersey-troll', slot: 'jersey', name: 'Troll', how: 'Reach the top of Trollstigen', unlock: [{ type: 'achievement', ids: ['trollstigen-stage', 'trollstigen-ladder'] }],
+    a: '#7f9a58', b: '#3a4434', p: '#4f5a50', pattern: 'hoops' },
+  { id: 'jersey-fjord', slot: 'jersey', name: 'Fjord to summit', how: 'Reach the top of Dalsnibba', unlock: [{ type: 'achievement', ids: ['dalsnibba-stage', 'dalsnibba-summit'] }],
+    a: '#f2f7fb', b: '#1c4c60', p: '#1f7a90', pattern: 'fade' },
+  { id: 'jersey-nordlys', slot: 'jersey', name: 'Northern Lights', how: 'Finish at Reine under the northern lights', unlock: [{ type: 'achievement', ids: ['lofoten-stage'] }],
+    a: '#0f1f40', b: '#0a1428', p: '#3fe08a', pattern: 'fade' },
+  { id: 'jersey-kofte', slot: 'jersey', name: 'Nordic knit', how: 'Ride all four routes in Norway', unlock: [{ type: 'achievement', ids: ['general-region-no'] }],
+    a: '#a5342a', b: '#1f2f5c', p: '#f4f1e8', q: '#1f2f5c', pattern: 'knit' },
   // ---------- jerseys: racing and segments
   { id: 'jersey-climber', slot: 'jersey', name: 'Climber', how: 'Set the top time on a timed climb, or complete every climb on a map', unlock: [{ type: 'segmentTop', kind: 'climb' }, { type: 'achievement', ids: ['*-all-koms'] }],
     a: '#f6f6f2', b: '#d11f2a', p: '#d11f2a', pattern: 'polka' },
@@ -147,6 +158,7 @@ export const KIT_ITEMS = [
   { id: 'jersey-tour-kaze', slot: 'jersey', name: 'Kaze champion', how: 'Win the Kaze Tour', unlock: [{ type: 'tour', kind: 'win', tour: 'kaze-tour' }], a: '#1f2c5c', b: '#141a38', p: '#8fb4dc', q: '#f0c8d4', pattern: 'seigaiha' },   // [japan]
   { id: 'jersey-tour-gods', slot: 'jersey', name: 'Champion of the Gods', how: 'Win the Tour of the Gods', unlock: [{ type: 'tour', kind: 'win', tour: 'tour-of-the-gods' }], a: '#24306a', b: '#171f48', p: '#e0b84c', q: '#f4efe0', pattern: 'meandros' },   // [greece]
   { id: 'jersey-tour-cloud', slot: 'jersey', name: 'Champion of the Long White Cloud', how: 'Win the Tour of the Long White Cloud', unlock: [{ type: 'tour', kind: 'win', tour: 'tour-long-white-cloud' }], a: '#2f7a66', b: '#1c4a3e', p: '#f4f7f5', q: '#9fd0c0', pattern: 'fern' },   // [new zealand]
+  { id: 'jersey-tour-fjords', slot: 'jersey', name: 'Champion of the Fjords', how: 'Win the Tour of the Fjords', unlock: [{ type: 'tour', kind: 'win', tour: 'tour-of-the-fjords' }], a: '#f4f1e8', b: '#1f2f5c', p: '#1f2f5c', q: '#a5342a', pattern: 'knit' },   // [norway]
   { id: 'jersey-tour-alpine', slot: 'jersey', name: 'Alpine tour champion', how: 'Win the Alpine tour', unlock: [{ type: 'tour', kind: 'win', tour: 'alpine' }], a: '#f3f3ee', b: '#1f4fa8', p: '#c8202a', pattern: 'hoops' },
   { id: 'jersey-tour-westcoast', slot: 'jersey', name: 'West Coast champion', how: 'Win the West Coast tour', unlock: [{ type: 'tour', kind: 'win', tour: 'west-coast' }], a: '#1f6f8b', b: '#123f50', p: '#f2b134', pattern: 'fade' },
   { id: 'jersey-tour-upstate', slot: 'jersey', name: 'Upstate NY champion', how: 'Win the Upstate NY tour', unlock: [{ type: 'tour', kind: 'win', tour: 'upstate-ny' }], a: '#6b2d8f', b: '#2a1238', p: '#e8c547', pattern: 'sash' },
@@ -181,6 +193,7 @@ export const KIT_ITEMS = [
   { id: 'shorts-kaze', slot: 'shorts', name: 'Kaze', how: 'Win the Kaze Tour', unlock: [{ type: 'tour', kind: 'win', tour: 'kaze-tour' }], color: '#1f2c5c' },   // [japan] (to go with the winner's jersey)
   { id: 'shorts-gods', slot: 'shorts', name: 'Gods', how: 'Win the Tour of the Gods', unlock: [{ type: 'tour', kind: 'win', tour: 'tour-of-the-gods' }], color: '#24306a' },   // [greece] (to go with the winner's jersey)
   { id: 'shorts-cloud', slot: 'shorts', name: 'Long White Cloud', how: 'Win the Tour of the Long White Cloud', unlock: [{ type: 'tour', kind: 'win', tour: 'tour-long-white-cloud' }], color: '#1f5547' },   // [new zealand]
+  { id: 'shorts-fjords', slot: 'shorts', name: 'Fjords', how: 'Win the Tour of the Fjords', unlock: [{ type: 'tour', kind: 'win', tour: 'tour-of-the-fjords' }], color: '#1f2f5c' },   // [norway]
   // ---------- frames (main colour, accents)
   { id: 'frame-bikefree', slot: 'frame', name: 'bikefree', how: 'Your first bike', unlock: [{ type: 'default' }], a: '#1f2a44', b: '#ff7a1a' },
   { id: 'frame-rosso', slot: 'frame', name: 'Rosso', how: 'Reach level 5', unlock: [{ type: 'level', level: 5 }], a: '#b3121f', b: '#f4f4f0' },
@@ -214,6 +227,9 @@ export const KIT_ITEMS = [
   // ([new zealand] polished jade; a glacier from ice to lake)
   { id: 'frame-jade', slot: 'frame', name: 'Jade', how: 'Finish the Tour of the Long White Cloud', unlock: [{ type: 'tour', kind: 'finish', tour: 'tour-long-white-cloud' }], a: '#2f7a62', b: '#8fc7a8', design: 'fade' },
   { id: 'frame-glacier', slot: 'frame', name: 'Glacier', how: 'Reach Mount Cook Village', unlock: [{ type: 'achievement', ids: ['aoraki-stage'] }], a: '#f2f8fb', b: '#5fb6c8', design: 'fade' },
+  // ([norway] the fishing cabins' red; green running to violet, like the sky over Reine)
+  { id: 'frame-rorbu', slot: 'frame', name: 'Cabin red', how: 'Finish the Tour of the Fjords', unlock: [{ type: 'tour', kind: 'finish', tour: 'tour-of-the-fjords' }], a: '#a5342a', b: '#f1efe8', design: 'fade' },
+  { id: 'frame-nordlys', slot: 'frame', name: 'Aurora', how: 'Finish at Reine under the northern lights', unlock: [{ type: 'achievement', ids: ['lofoten-stage'] }], a: '#3fe08a', b: '#6a4fd0', design: 'fade' },
   // ---------- wheels (the rims)
   { id: 'wheels-black', slot: 'wheels', name: 'Black rims', how: 'Your first wheels', unlock: [{ type: 'default' }], color: '#16171a' },
   { id: 'wheels-carbon', slot: 'wheels', name: 'Carbon rims', how: 'Reach level 25', unlock: [{ type: 'level', level: 25 }], color: '#2a2a2c' },
@@ -235,6 +251,7 @@ export const KIT_ITEMS = [
   { id: 'helmet-take', slot: 'helmet', name: 'Bamboo', how: 'Ride through the bamboo at Arashiyama', unlock: [{ type: 'achievement', ids: ['kyoto-chikurin'] }], color: '#7fa24c' },   // [japan]
   { id: 'helmet-elia', slot: 'helmet', name: 'Olive', how: 'Ride round the Tomb of Marathon', unlock: [{ type: 'achievement', ids: ['athens-tymvos'] }], color: '#7d8f4a' },   // [greece]
   { id: 'helmet-merino', slot: 'helmet', name: 'Merino', how: 'Ride past the sheep country of the Crown Terrace', unlock: [{ type: 'achievement', ids: ['crownrange-terrace'] }], color: '#efe6d2' },   // [new zealand]
+  { id: 'helmet-snow', slot: 'helmet', name: 'Old snow', how: 'Climb the toll road to Dalsnibba', unlock: [{ type: 'achievement', ids: ['dalsnibba-nibbe'] }], color: '#dbe8f2' },   // [norway]
   // ---------- glasses ([home, 14 Dec] the aero visor's lens: the eyes are behind it)
   { id: 'glasses-dark', slot: 'glasses', name: 'Dark lens', how: 'Your first visor', unlock: [{ type: 'default' }], color: null },
   { id: 'glasses-smoke', slot: 'glasses', name: 'Smoke', how: 'Free', unlock: [{ type: 'free' }], color: '#4a4d52' },
@@ -249,6 +266,7 @@ export const KIT_ITEMS = [
   { id: 'glasses-sakura', slot: 'glasses', name: 'Sakura', how: 'Ride past the sights of Tokyo', unlock: [{ type: 'achievement', ids: ['tokyo-meisho'] }], color: '#f0a2ba' },   // [japan]
   { id: 'glasses-dysi', slot: 'glasses', name: 'Aegean sunset', how: 'Ride past the villages of the caldera rim', unlock: [{ type: 'achievement', ids: ['santorini-rim'] }], color: '#ff9452' },   // [greece]
   { id: 'glasses-alpenglow', slot: 'glasses', name: 'Alpenglow', how: 'Ride the lakeshore into Queenstown', unlock: [{ type: 'achievement', ids: ['queenstown-lakes'] }], color: '#ff8fa8' },   // [new zealand]
+  { id: 'glasses-midnight', slot: 'glasses', name: 'Midnight sun', how: 'Ride the eight named bends of Trollstigen', unlock: [{ type: 'achievement', ids: ['trollstigen-bends'] }], color: '#ff9a3c' },   // [norway]
   // ---------- socks (a band above the shoe)
   { id: 'socks-none', slot: 'socks', name: 'No socks', how: 'Your first kit', unlock: [{ type: 'default' }], color: null },
   { id: 'socks-white', slot: 'socks', name: 'White', how: 'Free', unlock: [{ type: 'free' }], color: '#f0efe9' },
@@ -265,6 +283,7 @@ export const KIT_ITEMS = [
   { id: 'socks-mikan', slot: 'socks', name: 'Mikan', how: 'Ride over the Kurushima Kaikyō bridges', unlock: [{ type: 'achievement', ids: ['shimanami-kurushima'] }], color: '#f08a24' },   // [japan]
   { id: 'socks-voukamvilia', slot: 'socks', name: 'Bougainvillea', how: 'Finish at Oia at sunset', unlock: [{ type: 'achievement', ids: ['santorini-stage'] }], color: '#d8468e' },   // [greece]
   { id: 'socks-wool', slot: 'socks', name: 'Wool', how: 'Finish at Queenstown Bay', unlock: [{ type: 'achievement', ids: ['queenstown-stage'] }], color: '#e8dcc0' },   // [new zealand]
+  { id: 'socks-ragg', slot: 'socks', name: 'Ragg wool', how: 'Finish the Atlantic Road', unlock: [{ type: 'achievement', ids: ['atlantic-stage'] }], color: '#8a9098' },   // [norway]
   // ---------- [1.3.0] the bike's shape (models/bike: looks only, the same ride)
   { id: 'bike-road', slot: 'bike', name: 'Road', how: 'Your first bike', unlock: [{ type: 'default' }], shape: 'road' },
   { id: 'bike-aero', slot: 'bike', name: 'Aero', how: 'Reach level 14', unlock: [{ type: 'level', level: 14 }], shape: 'aero' },
@@ -289,6 +308,7 @@ export const KIT_ITEMS = [
   { id: 'tyres-ai', slot: 'tyres', name: 'Indigo', how: 'Ride four laps of the Tokyo circuit', unlock: [{ type: 'achievement', ids: ['tokyo-stage'] }], color: '#2b3f7a' },   // [japan]
   { id: 'tyres-lava', slot: 'tyres', name: 'Lava', how: 'Climb the caldera wall from Athinios', unlock: [{ type: 'achievement', ids: ['santorini-caldera'] }], color: '#8f3a2a' },   // [greece]
   { id: 'tyres-schist', slot: 'tyres', name: 'Schist', how: 'Climb the Zig Zag', unlock: [{ type: 'achievement', ids: ['crownrange-zigzag'] }], color: '#8a7f70' },   // [new zealand]
+  { id: 'tyres-gneiss', slot: 'tyres', name: 'Gneiss', how: 'Climb Trollstigen', unlock: [{ type: 'achievement', ids: ['trollstigen-ladder'] }], color: '#85888a' },   // [norway]
   // ---------- [1.3.0] bar tape
   { id: 'tape-black', slot: 'tape', name: 'Black', how: 'Your first tape', unlock: [{ type: 'default' }], color: null },
   { id: 'tape-white', slot: 'tape', name: 'White', how: 'Free', unlock: [{ type: 'free' }], color: '#efeee9' },
@@ -307,6 +327,7 @@ export const KIT_ITEMS = [
   { id: 'tape-kohaku', slot: 'tape', name: 'Kōhaku', how: 'Ride all four routes in Japan', unlock: [{ type: 'achievement', ids: ['general-region-jp'] }], color: '#f4f1ea', b: '#c0282e', pattern: 'twotone' },   // [japan]
   { id: 'tape-keramos', slot: 'tape', name: 'Terracotta', how: 'Ride all four routes in Greece', unlock: [{ type: 'achievement', ids: ['general-region-gr'] }], color: '#b5653f', b: '#231c1a', pattern: 'twotone' },   // [greece]
   { id: 'tape-poplar', slot: 'tape', name: 'Poplar gold', how: 'Ride all four routes in New Zealand', unlock: [{ type: 'achievement', ids: ['general-region-nz'] }], color: '#e0aa34', b: '#1a1c1e', pattern: 'twotone' },   // [new zealand]
+  { id: 'tape-flagg', slot: 'tape', name: 'Red, white and blue', how: 'Ride all four routes in Norway', unlock: [{ type: 'achievement', ids: ['general-region-no'] }], color: '#ba0c2f', b: '#00205b', pattern: 'twotone' },   // [norway]
   // ---------- [1.3.0] gloves
   { id: 'gloves-kit', slot: 'gloves', name: 'Black', how: 'Your first gloves', unlock: [{ type: 'default' }], color: null },
   { id: 'gloves-white', slot: 'gloves', name: 'White', how: 'Free', unlock: [{ type: 'free' }], color: '#efeee9' },
@@ -318,6 +339,7 @@ export const KIT_ITEMS = [
   { id: 'gloves-akebono', slot: 'gloves', name: 'First light', how: 'Climb the upper half of Mount Fuji', unlock: [{ type: 'achievement', ids: ['fuji-jukaidai'] }], color: '#f0a27c' },   // [japan]
   { id: 'gloves-chioni', slot: 'gloves', name: 'Snow line', how: 'Climb Mount Olympus from Litochoro', unlock: [{ type: 'achievement', ids: ['olympus-anavasi'] }], color: '#dfe9f4' },   // [greece]
   { id: 'gloves-kea', slot: 'gloves', name: 'Kea', how: 'Climb from the rainforest to Homer Tunnel', unlock: [{ type: 'achievement', ids: ['milford-homer'] }], color: '#7a8f3a' },   // [new zealand]
+  { id: 'gloves-mitten', slot: 'gloves', name: 'Wool mittens', how: 'Ride the fishing villages of Lofoten', unlock: [{ type: 'achievement', ids: ['lofoten-villages'] }], color: '#b8483a' },   // [norway]
   // ---------- [1.3.1] emotes (not worn: unlocked to play — js/app/emotes-ui.js, keys 1–7; js/world/rider.js EMOTES)
   { id: 'emote-arms-up', slot: 'emote', name: 'Arms up', how: 'Your first salute', unlock: [{ type: 'default' }], emote: 'armsUp', icon: '🙌' },
   { id: 'emote-wave', slot: 'emote', name: 'Wave', how: 'Free', unlock: [{ type: 'free' }], emote: 'wave', icon: '👋' },
@@ -333,6 +355,7 @@ export const KIT_ITEMS = [
   { id: 'emote-taiko', slot: 'emote', name: 'Taiko', how: 'Finish the Kaze Tour', unlock: [{ type: 'tour', kind: 'finish', tour: 'kaze-tour' }], emote: 'taiko', icon: '🥁' },   // [japan]
   { id: 'emote-syrtaki', slot: 'emote', name: 'Syrtaki', how: 'Finish the Tour of the Gods', unlock: [{ type: 'tour', kind: 'finish', tour: 'tour-of-the-gods' }], emote: 'syrtaki', icon: '🕺' },   // [greece]
   { id: 'emote-whistle', slot: 'emote', name: 'Sheepdog whistle', how: 'Finish the Tour of the Long White Cloud', unlock: [{ type: 'tour', kind: 'finish', tour: 'tour-long-white-cloud' }], emote: 'whistle', icon: '🐑' },   // [new zealand]
+  { id: 'emote-poling', slot: 'emote', name: 'Double poling', how: 'Finish the Tour of the Fjords', unlock: [{ type: 'tour', kind: 'finish', tour: 'tour-of-the-fjords' }], emote: 'poling', icon: '🎿' },   // [norway]
   // ---------- skin tones ([rider body, 13 Dec] owner: "skin tone"; all free to choose)
   { id: 'skin-1', slot: 'skin', name: 'Light', how: 'Free', unlock: [{ type: 'free' }], color: '#f1cfb3' },
   { id: 'skin-2', slot: 'skin', name: 'Fair', how: 'Free', unlock: [{ type: 'free' }], color: '#e5b893' },

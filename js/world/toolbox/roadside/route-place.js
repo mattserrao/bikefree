@@ -88,7 +88,10 @@ export function placeAlongRoute(list, route, index, toLocal = null, sidewalkM = 
     const q = over ? { x: fr.position.x + right.z * over, y: fr.position.y, z: fr.position.z - right.x * over } : fr.position;
     // facing the road: from the model toward the road's centre line (−right × side); "along": its front up the road
     const fx = p.facing === 'along' ? right.z : -right.x * sg, fz = p.facing === 'along' ? -right.x : -right.z * sg;   // (forward = (right.z, −right.x))
-    return { asset: p.asset, x: q.x + (p.alongM ? right.z * p.alongM : 0), z: q.z + (p.alongM ? -right.x * p.alongM : 0), rot: faceYaw(fx, fz) + (p.rot || 0), scale: p.scale, y: p.y, ...(p.roadYM != null ? { yAbs: fr.position.y + p.roadYM } : {}),   /* ([km18 open items] roadYM: at the road's height + m — a deck hung out over a slope) */ clearM: p.clearM, ...(p.unlessBuilt ? { unlessBuilt: p.unlessBuilt } : {}), ...(p.overRoad ? { overRoad: true } : {}) };
+    // ([norway, 17 Dec] lean: the model's long side (its x) follows the road's grade — a snow wall, piece by piece without steps)
+    const yaw = faceYaw(fx, fz) + (p.rot || 0); let shear;
+    if (p.lean) { const a = roadFrame(route, index, Math.max(0, p.atM - 5)).position.y, b = roadFrame(route, index, Math.min(p.atM + 5, endS)).position.y; shear = (b - a) / 10 * Math.sign(Math.cos(yaw * Math.PI / 180) * right.z + Math.sin(yaw * Math.PI / 180) * right.x); }
+    return { asset: p.asset, ...(shear ? { shear } : {}), x: q.x + (p.alongM ? right.z * p.alongM : 0), z: q.z + (p.alongM ? -right.x * p.alongM : 0), rot: faceYaw(fx, fz) + (p.rot || 0), scale: p.scale, y: p.y, ...(p.roadYM != null ? { yAbs: fr.position.y + p.roadYM } : {}),   /* ([km18 open items] roadYM: at the road's height + m — a deck hung out over a slope) */ clearM: p.clearM, ...(p.unlessBuilt ? { unlessBuilt: p.unlessBuilt } : {}), ...(p.overRoad ? { overRoad: true } : {}) };
   });
 }
 

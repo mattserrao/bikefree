@@ -68,7 +68,7 @@ const GRASSES = {
   subalpine: [['meadowgrass', .4], ['bunchgrass', .7], ['grass', 1]], valley: [['meadowgrass', .45], ['sedge', .75], ['grass', 1]],
 };
 function coverZones(Z) {
-  return { flowers: Z?.pack ? PACK_META[Z.pack].flowerZones : FLOWERS, grasses: { ...GRASSES, ...(Z?.grasses || {}) },
+  return { flowers: { ...(Z?.pack ? PACK_META[Z.pack].flowerZones : FLOWERS), ...(Z?.flowers || {}) }, bareAboveM: Z?.bareAboveM ?? 1e9, bare: Z?.bare, grasses: { ...GRASSES, ...(Z?.grasses || {}) },
     under: Z?.under || ['fern', 'huckleberry', 'sedge', 'mossmat0'], dryBelowM: Z?.dryBelowM || 0 };
 }
 const pickGrass = (list, k) => { for (const [n, c] of list) if (k < c) return n; return list.at(-1)[0]; };
@@ -1141,6 +1141,7 @@ export class StylizedTerrain {
           if (vegetation.rich) {
             // drifts of one flower, grass kinds by zone, a brighter strip along the verge
             const Z = this._coverZones ||= coverZones(vegetation.zones);
+            if (y > Z.bareAboveM) { if (pick < .14) add(Z.bare || Z.under[0], x, y - .05, z, coverScale[0] + k * (coverScale[1] - coverScale[0])); continue; }   // ([norway] bareAboveM: rock and old snow, a stone here and there)
             if (cover > .45) { if (k < .45 || byRoad) add(Z.under[k < .5 ? 0 : k < .62 ? 1 : k < .8 ? 2 : 3], x, y - .05, z, coverScale[0] + k * (coverScale[1] - coverScale[0])); continue; }
             const zone = this.landscape.nearCreek?.(x, z, 14) ? 'creek' : v.east > .5 || (Z.dryBelowM && (v.south ?? 0) > .45 && y < Z.dryBelowM) ? 'east' : v.alpine > .45 ? 'alpine' : v.alpine > .1 || v.moist < .55 ? 'subalpine' : 'valley';
             const drift = vnoise(x / 16, z / 16) * .7 + vnoise(x / 5, z / 5) * .3;

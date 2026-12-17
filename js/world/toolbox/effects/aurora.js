@@ -8,7 +8,7 @@
 import * as THREE from '../../../../vendor/three.js';
 
 const R = 5200, RAD = Math.PI / 180;
-const CURTAINS = [{ bearingDeg: 350, spanDeg: 150, lowDeg: 15, highDeg: 44, k: 1 }, { bearingDeg: 20, spanDeg: 110, lowDeg: 27, highDeg: 62, k: .7 }, { bearingDeg: 300, spanDeg: 80, lowDeg: 20, highDeg: 50, k: .55 }];
+const CURTAINS = [{ bearingDeg: 210, spanDeg: 190, lowDeg: 9, highDeg: 40, k: 1 }, { bearingDeg: 350, spanDeg: 170, lowDeg: 15, highDeg: 46, k: .9 }, { bearingDeg: 170, spanDeg: 120, lowDeg: 25, highDeg: 60, k: .45 }, { bearingDeg: 290, spanDeg: 110, lowDeg: 26, highDeg: 62, k: .6 }];
 
 export class Aurora {
   constructor(parent, cfg = {}) {

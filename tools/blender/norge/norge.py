@@ -281,8 +281,8 @@ def snokant(lod):
     """A ploughed snow wall, 6 m along x, 2.6 m high: a sheer cut face with its winter's layers, a rounded top."""
     M = K.Mesh(f'snokant-{lod}'); n = (8, 5, 3)[lod]; R = random.Random(4); H = [2.5 + R.uniform(-.3, .3) for _ in range(n + 1)]; H[-1] = H[0]
     for k in range(n):
-        x0, x1 = -3.05 + 6.1 * k / n, -3.05 + 6.1 * (k + 1) / n; h0, h1 = H[k], H[k + 1]; Z = (-.4, .7, 1.1, 1.7, 1)
-        for i, c in enumerate((SNO_B, '#c6d6e2', SNO, '#d3e0ea')): a0, a1 = (Z[i], Z[i]) , ((h0, h1) if i == 3 else (Z[i + 1], Z[i + 1])); M.face([(x1, .0 + .03 * i, a0[1]), (x0, .0 + .03 * i, a0[0]), (x0, .03 * (i + 1), a1[0]), (x1, .03 * (i + 1), a1[1])][::-1] if 0 else [(x0, 0, a0[0]), (x1, 0, a0[1]), (x1, 0, a1[1]), (x0, 0, a1[0])][::-1], c)
+        x0, x1 = -3.15 + 6.3 * k / n, -3.15 + 6.3 * (k + 1) / n; h0, h1 = H[k], H[k + 1]; Z = (-.4, .7, 1.1, 1.7, 1)
+        for i, c in enumerate((SNO_B, '#d3dfe9', '#e6eef5', SNO)): a0, a1 = (Z[i], Z[i]) , ((h0, h1) if i == 3 else (Z[i + 1], Z[i + 1])); M.face([(x1, .0 + .03 * i, a0[1]), (x0, .0 + .03 * i, a0[0]), (x0, .03 * (i + 1), a1[0]), (x1, .03 * (i + 1), a1[1])][::-1] if 0 else [(x0, 0, a0[0]), (x1, 0, a0[1]), (x1, 0, a1[1]), (x0, 0, a1[0])][::-1], c)
         for y0, y1, d0, d1 in ((0, -1.4, 0, .1), (-1.4, -5, .1, -1.7)): M.face([(x0, y0, h0 + d0), (x1, y0, h1 + d0), (x1, y1, h1 + d1), (x0, y1, h0 + d1)][::-1], SNO)
     return M
 
