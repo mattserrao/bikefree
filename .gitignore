@@ -4,6 +4,7 @@ __pycache__/
 tools/qc-report.html
 tools/qc-clipping-report.html
 tools/snapshots/
+tools/polish/out/
 tools/qc-pgh-report.json
 
 # PBR set sources (tools/make_pbr_sets.py regenerates them; the KTX2 builds in textures/ktx2 are committed)

@@ -23,7 +23,7 @@ set pieces and the herds). Not counted: atmospherics and ground (birds and flock
 burns, sea stacks, cliff rocks, snowbanks), road furniture (km markers, bend boards, guard walls, culverts, poles) and
 the race/event day's dressing (crowds, barriers, camps: a day's set, not a place). Per-scene limits under `scenes`
 in the config; `exclude` there lists kinds (boards, signs, lookouts, bridges, tunnels,
-waterfalls, buildings, dams, lifts, sites, visitors, heroes, movers, herds, extras) a scene doesn't count.
+waterfalls, buildings, dams, lifts, sites, visitors, heroes, placed, movers, herds, extras) a scene doesn't count.
 --config <file> reads the limits from another file (the tests).
 """
 import argparse, base64, glob, gzip, json, math, os, re, struct, sys
@@ -148,6 +148,7 @@ def measure(map_id, gaps_n=8, quiet=False):
 EARTH_R = 6371008.8   # (js/gpx.js haversine: the route metres the scenes' atM are in)
 BIRDS = {'ravens', 'eagles', 'ducks'}
 SPAN_STEP_M = 25
+FILLER_N = 60   # (a placed model used more often than this on a route is a filler, not something to see)
 
 
 def scene_config(sid):
@@ -211,7 +212,8 @@ def scene_things(sid, scene, lat, lon, dist):
     for t in mr.get('tunnels', []): add('tunnels', at(t['fromM'])); add('tunnels', at(t['toM']))
     for w in mr.get('waterfalls', []):
         if w.get('lat') is not None: pt(w, 'waterfalls')
-        else: T.setdefault('waterfalls', []).extend(span(w['fromM'], w['toM']))
+        elif w.get('atM') is not None: add('waterfalls', at(w['atM'], w.get('side', 1), w.get('lateralM', 0)))
+        elif w.get('fromM') is not None: T.setdefault('waterfalls', []).extend(span(w['fromM'], w['toM']))
     for b in mr.get('buildings', []): pt(b, 'buildings')
     for d in scene.get('dams', {}).get('lines', []):
         for p in d['pts']: add('dams', tuple(p))
@@ -223,6 +225,11 @@ def scene_things(sid, scene, lat, lon, dist):
         elif s.get('atM') is not None: pt(s, 'visitors')
     for h in scene.get('heroes', []): pt(h, 'heroes')
     for h in scene.get('levelPads', []): pt(h, 'heroes')
+    # the models placed by hand (scene "place"); not the fillers — a fence, a wall or a lamp set out in a row (over FILLER_N of one)
+    P = scene.get('place', []); used = {}
+    for q in P: used[q.get('asset')] = used.get(q.get('asset'), 0) + 1
+    for q in P:
+        if used[q.get('asset')] <= FILLER_N: pt(q, 'placed')
     # life: the moving set pieces (not the bird flocks) and the herds (not the birds)
     L = scene.get('life', {})
     for m in L.get('movers', []):

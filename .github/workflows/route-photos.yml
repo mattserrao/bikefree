@@ -1,0 +1,35 @@
+# The route photos (route polish tools, 17 Dec 2026; owner: the photo job may run on GitHub). Every country route at its
+# fixed spots and Côte des Brumes beside them, with the look checks, split over 14 machines: tools/polish/shoot.mjs.
+# It runs only when tools/polish/photo-request.txt changes on a branch, or by hand; it reads the repo and writes nothing to it. Each
+# machine's photos are kept as an artifact for 14 days; tools/polish/report.py puts them together.
+name: route photos
+on:
+  workflow_dispatch:
+  push:
+    branches-ignore: [main]
+    paths: ['tools/polish/photo-request.txt']
+permissions:
+  contents: read
+concurrency:
+  group: route-photos-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  shoot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: node tools/polish/shoot.mjs --shard ${{ matrix.shard }}/14
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: route-photos-${{ matrix.shard }}
+          path: tools/polish/out
+          retention-days: 14

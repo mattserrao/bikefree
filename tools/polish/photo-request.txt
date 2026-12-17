@@ -1,0 +1,2 @@
+Change this file on a branch to have every route photographed again on GitHub (.github/workflows/route-photos.yml).
+17 Dec 2026: the first set, before any polish.
