@@ -286,11 +286,20 @@ export async function load(park, quality = 'balanced') {
   world.renderOnce();
   await world.terrain.ready;
   world.renderOnce();
+  // ([greece, 16 Dec] the buildings and placed models arrive after `ready`, and on a long route well after: Athens was judged
+  //  with 19,000 triangles of its scene and came out clean. Wait until no mesh has been added for 6 s)
+  const meshCount = () => { let n = 0; world.terrain.group?.traverse((o) => { if (o.isMesh) n += 1 + (o.count || 0); }); return n; };
+  for (let last = -1, still = 0, t = 0; still < 6 && t < 120; t++) {
+    const n = meshCount(); still = n === last ? still + 1 : 0; last = n;
+    await new Promise((r) => setTimeout(r, 1000));
+  }
   city = world.terrain.city || null;
   landscape = world.terrain.landscape;
   if (city) while (city._pending.length) city._buildChunk(city._pending.pop());   // every building, not just nearby
   city?.streetKit?.flush();   // [street-kit] its chunk work is deferred while the app streams
   city?.streetKit?.meshes.forEach((m) => { m.visible = true; });   // [finish] every kit mesh, whatever its LOD band from where the camera starts
+  // ([greece, 16 Dec] and the building kit's chunks past buildingKit.reachM: hidden from the start line, so left out of the index)
+  world.terrain.group?.traverse((o) => { if (o.isMesh && /^Buildings \d/.test(o.name)) o.visible = true; });
   if (world.road) world.road.name ||= 'Route road';
   if (world.shoulder) world.shoulder.name ||= 'Route shoulder';
   world.rider?.group?.traverse((o) => { o.userData.qcRider = true; });

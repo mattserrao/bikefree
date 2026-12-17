@@ -78,6 +78,13 @@ function drawBoard(ctx, x, y, b) {
     const [ja, en] = (b.title || '').split('|'), L = [en, ...(k === 'col' ? [b.alt ? `標高 ${b.alt.toLocaleString('en')} m` : ''] : b.lines || [])].filter(Boolean), F = "'Hiragino Sans', 'Yu Gothic', 'Noto Sans JP', 'Noto Sans CJK JP', sans-serif";
     ctx.font = `bold ${ja.length > 12 ? 20 : ja.length > 7 ? 26 : 34}px ${F}`; ctx.fillText(ja, W / 2, L.length ? (L.length > 1 ? 38 : 46) : H / 2, W - 28);
     ctx.font = `600 ${L.length > 2 ? 15 : 18}px ${F}`; L.slice(0, 3).forEach((l, i) => ctx.fillText(l, W / 2, (L.length > 1 ? 68 : 86) + i * (L.length > 2 ? 20 : 25), W - 26));
+  } else if (b.style === 'gr') {
+    // [greece, 16 Dec] Greece's signs: yellow Greek over white Latin on blue (title 'Φηρά|Fira'); "col" (a height): white on brown
+    ctx.fillStyle = k === 'col' ? '#6a4630' : '#1c4f94'; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = '#f7f6f1'; ctx.lineWidth = 4; ctx.strokeRect(7, 7, W - 14, H - 14); ctx.textAlign = 'center';
+    const [el, en] = (b.title || '').split('|'), L = [en, ...(k === 'col' ? [b.alt ? `${b.alt.toLocaleString('en')} m` : ''] : b.lines || [])].filter(Boolean);
+    ctx.fillStyle = k === 'col' ? '#f7f6f1' : '#f5d23c'; ctx.font = `bold ${el.length > 18 ? 18 : el.length > 12 ? 23 : 29}px sans-serif`; ctx.fillText(el, W / 2, L.length ? (L.length > 1 ? 36 : 46) : H / 2, W - 28);
+    ctx.fillStyle = '#f7f6f1'; ctx.font = `600 ${L.length > 2 ? 15 : 18}px sans-serif`; L.slice(0, 3).forEach((l, i) => ctx.fillText(l, W / 2, (L.length > 1 ? 66 : 86) + i * (L.length > 2 ? 20 : 25), W - 26));
   } else if (b.style === 'it') {
     // [italy, 15 Dec] Italian signs: the town's white board with its thin black border (the name in black, upper and lower
     // case), "tornante" (a hairpin's number and height, white on brown), "col" (a pass: white on brown), "info" (white on

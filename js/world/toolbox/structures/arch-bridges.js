@@ -17,7 +17,7 @@ export class ArchBridges {
     this.L = landscape;
     this.boxes = [];       // [matrix] concrete
     this.rails = [];       // [matrix] parapet
-    for (const b of landscape.bridges) if (!b.style) this._bridge(b);   // styled ones (the Triple Arches) are built elsewhere
+    for (const b of landscape.bridges) if (!b.style || b.style === 'quay') this._bridge(b);   // ([greece] 'quay': the slab alone, deep, with no parapets or piers) styled ones (the Triple Arches) are built elsewhere
     const unit = new THREE.BoxGeometry(1, 1, 1);
     this.geometry = unit;
     // a scene can dress them in its own stone (Glacier: rubble masonry)
@@ -76,6 +76,7 @@ export class ArchBridges {
       const ext = (t) => Math.min(2.5, DECK_HALF * Math.tan(Math.min(.6, t)));
       const d = c.clone().sub(a).normalize(), lo = k % 2 ? .02 : 0;
       this._beam(this.boxes, a.clone().addScaledVector(d, -ext(turn(here, before))).setY(a.y - lo / 2), c.clone().addScaledVector(d, .05 + ext(turn(here, after))).setY(c.y - lo / 2), DECK_HALF * 2, 1.45 - lo, r);
+      if (b.style === 'quay') { this._beam(this.boxes, a.clone().addScaledVector(d, -ext(turn(here, before))).setY(a.y - 2.1 - lo), c.clone().addScaledVector(d, .05 + ext(turn(here, after))).setY(c.y - 2.1 - lo), DECK_HALF * 2 - .1, 3, r); continue; }
       for (const side of [-1, 1]) {
         const o = r.clone().multiplyScalar(side * (DECK_HALF - .2));
         // open balustrade: a low curb, square posts and a capping rail — you can see the sea between them
@@ -89,6 +90,7 @@ export class ArchBridges {
         this._beam(this.boxes, a.clone().add(o).setY(p.y - 1.25), c.clone().add(o).setY(q.y - 1.25), .5, .7, r);
       }
     }
+    if (b.style === 'quay') return;
     const mid = P(b.s), depth = b.depth;
     const forward = (s) => { const p = P(s); return new THREE.Vector3(p.fx, 0, p.fz); };
     const arch = b.arch || depth > 22;

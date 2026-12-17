@@ -53,11 +53,12 @@ test('[france] Routes: the painted map on top, a row of cards a region; a card o
   doc.querySelector('.hub-mode[data-view="routes"]').click();
   const rows = () => [...$('routeCarousels').querySelectorAll('.tc-region')], names = (r) => [...$('routeCarousels').querySelectorAll(`[data-region="${r}"] .tc-card b`)].map((b) => b.textContent);
   await page.until(() => rows().length >= 7, 4000, 'the rows');
-  assert.deepEqual(rows().map((r) => r.dataset.region), ['brumes', 'france', 'italy', 'colombia', 'andes', 'spain', 'japan', 'us', 'other', 'mine']);
+  assert.deepEqual(rows().map((r) => r.dataset.region), ['brumes', 'france', 'italy', 'colombia', 'andes', 'spain', 'japan', 'greece', 'us', 'other', 'mine']);
   assert.ok($('placeMap').classList.contains('at-home'), "Côte des Brumes' map on top");
   assert.deepEqual(names('france'), ['Roubaix', 'Mont Ventoux', "Alpe d'Huez", 'Paris']);
   assert.deepEqual(names('andes'), ['Valle Sagrado', 'Machu Picchu', 'Death Road', 'Salar de Uyuni']);
   assert.deepEqual(names('spain'), ['Jaizkibel', 'Sa Calobra', 'Angliru', 'Madrid']);
+  assert.deepEqual(names('greece'), ['Santorini', 'Meteora', 'Mount Olympus', 'Athens']);
   assert.deepEqual(names('japan'), ['Shimanami Kaidō', 'Kyoto', 'Mount Fuji', 'Tokyo']);
   assert.deepEqual(names('italy'), ['Cipressa e Poggio', 'Siena', 'Ghisallo', 'Tre Cime']);
   assert.ok(['Osnabrück', 'Velodrome', 'Endless'].every((n) => names('other').includes(n)), names('other').join());

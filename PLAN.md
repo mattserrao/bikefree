@@ -3563,6 +3563,25 @@ Alpine tour stays; the painted Côte des Brumes map stays large on top.
 - [ ] Owner's ride on each route; a real phone (Paris is the heaviest: many buildings).
 - Paris rides past the Louvre through the Place du Carrousel, not the tunnel under the Tuileries the real circuit takes.
 
+## v1.12.0 — Greece row (branch `greece-test`, 16 Dec)
+
+Owner: "proceed with Greece using the same format as above. Ask questions as needed." Answers: the full 42 km marathon; a mood per route
+(Santorini sunset, Meteora morning mist, Olympus clear with snow on top, Athens golden evening); Meteora two laps; crowds at Oia, at
+Kalambaka, on Olympus's last kilometres and inside the stadium.
+
+- [x] Routes (`tools/greece_scenes.py`): Santorini 19.6 km / 490 m (Athinios quay → seven hairpins → Fira → Imerovigli → Oia), Meteora a
+      13.5 km lap / 349 m (Kalambaka → Kastraki → the monasteries → Kalambaka), Olympus 17.8 km / 952 m (Litochoro → St Dionysios →
+      Prionia), Athens 42.1 km / 330 m (Marathon → the tomb → Nea Makri → Rafina → Pallini → Stavros → the Panathenaic Stadium).
+- [x] Blender kits `models/ellada/{thira,meteora,olympos,athina}.json` (`tools/blender/ellada/ellada.py`): about 55 models.
+- [x] Toolbox, each behind a scene field: terrain `levels` (a flat floor: the quay, the stadium), bridge style "quay" (the slab alone),
+      building styles kyklades, thessalia, olympos, attiki, athina, flat-roof deck colour, Greek shop signs and boards.
+- [x] Tour of the Gods (4 stages); kit: five jerseys (a new pattern, `meandros`), the winner's jersey and shorts, two frames, helmet,
+      glasses, socks, tyres, tape, gloves, the syrtaki emote (the thirteenth: key `\`); segments and achievements; Greece's flag.
+- [x] `tools/qc-clipping.js` waits for the buildings and shows the far ones: it had judged Athens with almost none of its scene.
+- Not like the real ones: no spur to St Stephen's; Meteora's rocks are models on the mapped ground, some invented; the Acropolis is
+  larger than life and only clear from the finish view; some churches, windmills and houses added; race and shop names invented.
+- [ ] Ride it on the owner's devices; then merge.
+
 ## v1.11.0 — Japan row (branch `japan-test`, 16 Dec)
 
 Owner: "proceed with Japan using the same format as above. Ask questions as needed." Answers: cherry blossom on every route (snow on
