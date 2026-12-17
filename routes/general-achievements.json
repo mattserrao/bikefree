@@ -57,6 +57,12 @@
    "meteora",
    "olympus",
    "athens"
+  ],
+  "NZ": [
+   "aoraki",
+   "crownrange",
+   "milford",
+   "queenstown"
   ]
  },
  "countries": {
@@ -94,7 +100,11 @@
   "santorini": "GR",
   "meteora": "GR",
   "olympus": "GR",
-  "athens": "GR"
+  "athens": "GR",
+  "aoraki": "NZ",
+  "crownrange": "NZ",
+  "milford": "NZ",
+  "queenstown": "NZ"
  },
  "achievements": [
   {
@@ -360,6 +370,17 @@
    "criteria": {
     "type": "region",
     "region": "GR"
+   }
+  },
+  {
+   "id": "general-region-nz",
+   "xp": 250,
+   "name": "Silver Fern",
+   "description": "Ride all four routes in New Zealand",
+   "group": "Places",
+   "criteria": {
+    "type": "region",
+    "region": "NZ"
    }
   },
   {

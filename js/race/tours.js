@@ -8,7 +8,7 @@
 // (`image`); the Tours tab groups them by `region`.
 const LV = (preset, name, sub, laps) => ({ item: `builtin-graph-${preset}`, name, ...(sub ? { sub } : {}), ...(laps > 1 ? { laps } : {}) });   // ([1.0.2] laps: a short circuit ridden more than once)
 const LV_IMG = (preset) => `routes/places/longvalley/${preset}.webp`;
-export const REGIONS = ['Côte des Brumes', 'Italy', 'Colombia', 'Peru and Bolivia', 'Spain', 'Japan', 'Greece', 'France', 'United States'];
+export const REGIONS = ['Côte des Brumes', 'Italy', 'Colombia', 'Peru and Bolivia', 'Spain', 'Japan', 'Greece', 'New Zealand', 'France', 'United States'];
 export const TOURS = [
   { id: 'tour-kerbrume', name: 'Tour de Kerbrume', where: 'Côte des Brumes · the cobbles', region: 'Côte des Brumes', image: LV_IMG('lv-kerbrume-classic'), field: { size: 25, mode: 'teams' },
     stages: [LV('lv-kerbrume-circuit', 'Circuit de Kerbrume', 'Three laps of the cobbled circuit', 3), LV('lv-kerbrume-sprint', 'Sprint de Kerbrume'), LV('lv-kerbrume-classic', 'Classique de Kerbrume', 'The cobbled classic')] },
@@ -48,6 +48,11 @@ export const TOURS = [
   { id: 'tour-of-the-gods', name: 'Tour of the Gods', where: 'Greece · caldera, monasteries, the gods’ mountain and the road from Marathon', region: 'Greece', image: 'routes/places/santorini.webp', field: { size: 30, mode: 'teams' },
     stages: [{ item: 'builtin-park-santorini', name: 'Santorini', sub: 'Up the caldera wall, then the rim to Oia at sunset' }, { item: 'builtin-park-meteora', name: 'Meteora', laps: 2, sub: 'Two laps under the monasteries' },
       { item: 'builtin-park-olympus', name: 'Mount Olympus', sub: 'The queen stage: 950 m of climbing to Prionia' }, { item: 'builtin-park-athens', name: 'Athens', sub: 'Forty-two kilometres to the marble stadium' }] },
+  // [new zealand, 16 Dec] (owner: through Homer Tunnel to its far end)
+  // the mountain, the tussock, the tunnel, the lake
+  { id: 'tour-long-white-cloud', name: 'Tour of the Long White Cloud', where: 'New Zealand · glacier lakes, tussock, rainforest and the lakeshore', region: 'New Zealand', image: 'routes/places/aoraki.webp', field: { size: 30, mode: 'teams' },
+    stages: [{ item: 'builtin-park-aoraki', name: 'Aoraki / Mount Cook', sub: 'Up the Tasman valley to the foot of the mountain' }, { item: 'builtin-park-crownrange', name: 'Crown Range', sub: 'The Zig Zag, the terrace and a last wall at 11 %' },
+      { item: 'builtin-park-milford', name: 'Milford Road', sub: 'The queen stage: from the fiord up through Homer Tunnel' }, { item: 'builtin-park-queenstown', name: 'Queenstown', sub: 'Fast along the lake to the beach' }] },
   // [france, 15 Dec] (owner: "Alp is stage 3, and a flat, fast finish is stage 4"; "1. Ventoux 2. Include Montmartre 3. Yes. Keep it"
   // — the Alpine tour stays beside it) the cobbles, the white mountain, the 21 bends, Paris
   { id: 'tour-legendes', name: 'Tour des Légendes', where: 'France · cobbles, two mountains and Paris', region: 'France', image: 'routes/places/paris.webp', field: { size: 30, mode: 'teams' },

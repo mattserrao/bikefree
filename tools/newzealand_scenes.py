@@ -1,0 +1,275 @@
+#!/usr/bin/env python3
+"""[new zealand, 16 Dec 2026] Writes the New Zealand row's four scenes: Aoraki / Mount Cook, Milford Road, Crown Range, Queenstown.
+
+Owner, 16 Dec: "proceed with New Zealand the Norway expansions using the same format as above. Ask questions as needed." Answers: through
+Homer Tunnel, the finish outside its far end; no Maori designs (silver fern, lupins, sheep, jade); crowds at each finish; riders keep right.
+Routes and lights as on the "Nine more regions" page: Aoraki a clear, cold morning with lupins in flower; Milford rain easing, a waterfall down
+every cliff; the Crown Range in late-autumn gold; Queenstown a golden evening.
+
+It stands on tools/italy_scenes.py's, spain_scenes.py's and japan_scenes.py's helpers.
+
+  python3 tools/build_park_routes.py <id>       the road (routes/catalog.json; Milford's "ele_fix" is the tunnel's straight 1 in 10)
+  python3 tools/fetch_osm_corridor.py <id> && python3 tools/fetch_open_landdata.py <id>
+  python3 tools/blender/aotearoa/aotearoa.py    the kits
+  python3 tools/newzealand_scenes.py            these scenes (all, or the ids given)
+  python3 tools/build_places.py <id> && python3 tools/build_terrain_grid.py <id> && python3 tools/far_terrain_route.py <id> --snow a,b --cellM 300
+                                                (aoraki: 1250,1700 --raise=-43.5950,170.1418,4600,1650; milford 1450,1900; the others 1650,2100)
+  npm run routes:build
+Distances (atM) are metres along the built GPX; places read off OSM (16 Dec 2026). The sun is in the north here.
+"""
+import math, os, random, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import italy_scenes as I
+import spain_scenes as E
+from italy_scenes import FINISH_VIEW, kit, put
+from france_scenes import pinned, road_spots
+from japan_scenes import line, near
+from citylib import dem
+
+FERN, NZ, JADE, GOLD = ['fern'], ['nz'], ['h', '#3f8a72', '#f2efe6', '#3f8a72'], ['h', '#d9a832', '#f2efe6', '#7a3a2c']
+WORDS = ['GO!', 'GO GO GO!', 'CHOICE!', 'SWEET AS!', 'GOOD ON YA!', 'DIG IN', 'NEARLY THERE', 'GO MATE!', 'HARD OUT!', 'GO TESS', 'GO HAMISH', 'SEND IT', 'LEGS!']
+CARS = ('nz_waka', 'nz_wakab', 'nz_ute', 'nz_camper')
+TREES = {'tawhai0': 'tawhai', 'tawhairiki0': 'tawhairiki', 'maplegold0': 'maplegold', 'maplered0': 'maplered', 'wiro0': 'wiro', 'tikouka0': 'tikouka', 'tikouka1': 'tikouka', 'tikouka2': 'tikouka', 'rimu0': 'rimu', 'rimu1': 'rimu', 'poplar0': 'goldpoplar', 'poplar1': 'goldpoplar', 'ponga0': 'treefern', 'ponga1': 'treefern'}
+CROWNS = {'tawhai': [4.4, 5.5], 'tawhairiki': [3.2, 2.8], 'maplegold': [4.8, 3.4], 'maplered': [4.2, 2.8], 'wiro': [5.4, 2.2], 'tikouka': [1.8, 3], 'rimu': [3.5, 8], 'poplar': [1.8, 1.5], 'ponga': [2.8, 4]}
+ROLES = {'snag': ['tawhairiki0', 'tawhairiki0'], 'regrowth': ['tawhairiki0', 'tikouka0'], 'fireweed': 'rupi', 'log': ['karaka0', 'karaka0'], 'stump': 'karaka0', 'moss': 'kiokio', 'branch': 'piupiu', 'stone': 'toka0', 'creekShrub': 'harakeke', 'dryShrub': 'matagouri',
+         'moistShrub': ['tarata', 'koromiko'], 'krummholz': ['koromiko', 'matagouri'], 'chute': ['koromiko', 'tarata'], 'talus': ['toka0', 'toka1'], 'openPlant': ['matagouri', 'wi'], 'dryPlant': 'wi', 'giants': 'tawhai|rimu|poplar', 'broadCrowns': 'tawhai|maplegold|wiro'}
+SWAP = {'alpineflowers': 'tikumu', 'sage': 'matagouri', 'shrub0': 'koromiko', 'shrub1': 'matagouri', 'rock0': 'toka0', 'rock1': 'toka1', 'fern': 'piupiu', 'grass': 'karaehe', 'beargrass': 'wi', 'paintbrush': 'rupimix', 'glacierlily': 'tikumu', 'huckleberry': 'matagouri', 'lupine': 'rupi'}
+every = range
+
+
+def base(rid, title, region, desc, seed, kits):
+    S = I.base(rid, title, region, desc, seed); S['kits'] = kits; S['packs'] = ['aotearoa', 'alps']
+    S['verge']['markers'] = {'units': 'km', 'climbs': []}; S['verge']['rails'] = False
+    S['snowLineM'], S['treelineM'] = 9000, 4000; S['switchbacks'] = False; S.pop('hairpinWalls', None)
+    S['places'].update(trimM=5.4, footprints=['osm']); S['roadStub'] = {'lengthM': 4, 'markings': 'it'}
+    S['life'] = {'kit': 'wildlife', 'name': region, 'ravens': 3, 'eagles': 2, 'moments': []}
+    S['roadAlign'] = {'turns': {'minRadiusM': 11, 'maxShiftM': 5, 'marginM': 25}}; return S
+
+
+def bush(bands, town, woods, conifer, cover, grasses, **o):
+    """Planting: bands by height, the towns' trees, cover along the verge, grasses as cumulative shares."""
+    return {'layout': 'forest-edge', 'canopyM': 14, 'edge': {'mownM': 5, 'shrubM': 8}, 'treeScale': [.8, 1.15], 'cover': list(cover), 'coverScale': [.65, 1.15], 'vergeDensity': .85, 'forestDensity': .8, 'rich': True, 'coverBoost': 1.6, 'sliceScatter': True, 'tierKeep': [1, .66, .5], 'offRoad': True,
+            'windows': {'everyM': 620, 'lengthM': 230, 'reachM': 340, 'downhill': True, 'downhillM': 220, 'keep': .1, 'atLengthM': 240}, **o,
+            'zones': {'pack': 'aotearoa', 'dryBelowM': 0, 'bands': bands, 'town': town, 'crowns': CROWNS, 'broadleaf': woods, 'conifer': conifer, 'alpine': {'tawhairiki': 1}, 'roles': ROLES, 'swap': SWAP, 'grasses': {k: grasses for k in ('east', 'alpine', 'subalpine', 'valley')}, 'under': ['wi', 'karaehe', 'matagouri', 'patiti']}}
+
+
+def suite(clouds, note, density, tint, flowers=.04): return {'kit': 'common', 'note': 'the common suite with the South Island’s grown trees', 'trees': TREES, 'treesNote': note, 'clouds': clouds, 'vergeCards': {'density': density, 'outM': 11, 'tint': list(tint), 'flowers': flowers}}
+
+
+def race(finish, end, crowds, words, seed, flags, **o):
+    R = I.race(finish, end, crowds, flags=flags, seed=seed, **o)
+    R['labels'] = {'finish': 'FINISH', 'flamme': 'LAST KM', 'km': '{n} KM TO GO', 'start': 'START'}
+    R['paintWords'] = WORDS + list(words); R['fanShirts'] = ['#1d1f21', '#f2efe6', '#3f8a72', '#ff7a1a', '#6a4fb0']; return R
+
+
+def info(m, title, *lines, side='right'): return {'atM': m, 'kind': 'info', 'style': 'nz', 'title': title, 'lines': list(lines), 'side': side}
+def town(m, title, *lines): return {'atM': m, 'kind': 'town', 'style': 'nz', 'title': title, 'lines': list(lines)}
+def alt(m, title, a, side='left'): return {'atM': m, 'kind': 'col', 'style': 'nz', 'title': title, 'alt': a, 'side': side}
+def parked(R, spots, lat=5.9, kinds=CARS): return E.parked(R, kinds, spots, lat)
+def row(a, b, l, sd='both', sp=('poplar0', 'poplar1'), e=8, **o): return {'fromM': a, 'toM': b, 'lateralM': l, 'everyM': e, 'species': list(sp), 'gap': .06, **({} if sd == 'both' else {'sides': sd}), **o}
+def fences(R, spans, lat=7.4, gap=.03): return [put('nz_taiapa', round(m, 1), sd, lat, facing='along', rot=90, unlessBuilt=3) for a, b, sd in spans for m in [a + 7.2 * k for k in range(int((b - a) / 7.2))] if R.random() > gap]
+def lupins(R, spans, lat=(8.2, 11.5), step=15, rot=90): return [put('nz_lupins', round(m + R.uniform(-3, 3), 1), sd, round(R.uniform(*lat), 1), facing='along', rot=rot + R.uniform(-7, 7), unlessBuilt=4) for a, b, sd in spans for m in every(a, b, step)]
+
+
+def falls(rid, spans, rnd, reach=(130, 950), gap=170, slope=.9, n=40, wide=(9, 20)):
+    """Waterfalls down the steep gullies the road looks at: the survey's ground is scanned either side of it for the hollows in its cliffs."""
+    D = dem.Sampler(14, nodata_fallback=True); P = line(rid); k = math.cos(math.radians(P[0][0])) * 111320; C = []
+    g = lambda x, y, la, lo: D(la + y / 110950, lo + x / k)
+    for a, b in spans:
+        for m in every(a, b, 60):
+            i = min(len(P) - 2, max(1, m // 10)); (la, lo, e), (c, d, _) = P[i - 1], P[i + 1]; dx, dy = (d - lo) * k, (c - la) * 110950; L = math.hypot(dx, dy) or 1
+            for s in (1, -1):
+                ux, uy = dy / L * s, -dx / L * s
+                for q in every(reach[0], reach[1], 40):
+                    x, y = ux * q, uy * q; h = g(x, y, la, lo); gx, gy = (g(x + 20, y, la, lo) - g(x - 20, y, la, lo)) / 40, (g(x, y + 20, la, lo) - g(x, y - 20, la, lo)) / 40; st = math.hypot(gx, gy)
+                    if st < slope or h < e + 40: continue
+                    nx, ny = gx / st, gy / st; hollow = (g(x - ny * 30, y + nx * 30, la, lo) + g(x + ny * 30, y - nx * 30, la, lo)) / 2 - h            # (the ground either side of the line stands higher: a gully)
+                    if hollow > 2.5: C.append((hollow * st / (1 + q / 900), la + y / 110950, lo + x / k, h - e))
+    C.sort(reverse=True); out = []
+    for v, la, lo, up in C:
+        if any(math.hypot((la - o['lat']) * 110950, (lo - o['lon']) * k) < gap for o in out): continue
+        out.append({'name': f'Falls {len(out) + 1}', 'lat': round(la, 6), 'lon': round(lo, 6), 'upM': round(rnd.uniform(140, 320)), 'downM': round(min(420, up * 1.1)), 'widthM': round(rnd.uniform(*wide), 1), 'wetM': round(rnd.uniform(14, 26)), 'bold': round(rnd.uniform(.6, 1), 2), 'liftM': 2.5})
+        if len(out) >= n: break
+    return out
+
+
+# ====================================================================================== Aoraki / Mount Cook
+def aoraki():
+    END = (len(line('aoraki')) - 1) * 10; FIN = END - 60; R = random.Random(101); N = lambda la, lo: near('aoraki', la, lo)[0]; GLE, BIR, UNW = 5790, 19930, 24560
+    S = base('aoraki', 'Aoraki / Mount Cook', 'Canterbury, New Zealand',
+             'Straight at the highest mountain in the country. Along the milk-blue head of Lake Pukaki, past the sheep at Glentanner and up the long braided valley of the Tasman, lupins in flower on both sides and the white wall of Aoraki growing for an hour until the road runs out at its foot. A clear, cold morning.', 10101, ['models/aotearoa/aoraki.json'])
+    S['osm'].update(corridorM=1500); S['places'].update(buildingsM=400, powerM=0); S['terrainBuild'].update(padM=9000)
+    S['sound'] = {'note': 'wind in the tussock, skylarks, sheep; an avalanche muttering a long way off; a crowd at the village', 'base': {'woods': .05, 'open': .5}}
+    S['timeOfDay'] = 'morning'; S['lighting'] = {'baked': 'morning', 'sun': {'elev': 34, 'az': 62}, 'windowM': 6000, 'tune': {'exposure': 1.1, 'top': '#2f74c4', 'horizon': '#d9e8f0', 'sun': '#fff3de', 'hemiSky': '#eaf2fa', 'hemiGround': '#b0a68c', 'hemiI': 1.2}}
+    S['effects'] = {'canopyShade': {}, 'grade': {'saturation': 1.14, 'contrast': .08, 'warm': .08, 'lift': .015, 'sun': 1.1, 'sky': 1.02}}
+    S['palette'] = {**S['palette'], 'grass': '#b9a962', 'meadow': '#c6b26c', 'rock': '#8f918e', 'cliff': '#8a8c88', 'cutRock': '#9a988e', 'scree': '#878a82', 'sand': '#b5b3a8', 'water': '#4fb0c4', 'shallowWater': '#8fd2d8', 'snow': '#f4f8fb', 'ice': '#cfe4ee', 'forest': '#6f7444', 'canopy': '#62683c', 'shrub': '#8a8450', 'hay': '#cdb878', 'farmland': '#b5aa62', 'village': '#a8a08c', 'villageAmount': .5, 'farTint': '#a3bacf', 'farTintAmount': .32, 'alpineScree': .12, 'turfNeutral': .75}
+    S['snowLineM'], S['treelineM'] = 1700, 1150
+    S['vegetation'] = bush([{'mix': {'tawhairiki': .6, 'tikouka': .4}}], {'tawhairiki': .7, 'tikouka': .3}, {'tawhairiki': 1}, {'tawhairiki': 1}, ('wi', 'karaehe', 'wi', 'rupi', 'rupimix', 'wi', 'rupi'), [['wi', .62], ['karaehe', .9], ['wikura', 1]], forestDensity=.05, vergeDensity=1.0, coverBoost=2.2)
+    S['suite'] = suite(.2, 'open tussock: matagouri on the fans, a little mountain beech by the village', .34, ['#bcac64', '#c8b672', '#a99c58', '#b2a860'], .1)
+    S['vista'] = {'rock': {'ribs': .9, 'ledges': .5, 'scree': .25, 'cuts': .5}, 'snow': {'gullies': .95, 'ledges': .6, 'blanket': .75}, 'meadow': {'mottle': 1.0}, 'forest': {'crowns': .4, 'boost': 1}, 'haze': {'strength': .07, 'rangeM': 40000, 'falloffM': 1200, 'blue': .7}, 'ridgeInk': {'strength': .28, 'thresh': .22, 'startM': 600}, 'clouds': {'count': 0, 'minM': 17000, 'maxM': 26000, 'spanM': 1500}}
+    S['atmosphere'] = {'fogNearM': 14000, 'fogFarM': 160000, 'airDensity': .000015, 'airFalloff': .0018, 'haze': .08}
+    S['weather'] = {'presets': ['clear', 'clouds', 'rain'], 'labels': {'clear': 'A clear, cold morning', 'clouds': 'Cloud on the Divide', 'rain': 'A nor’wester'}}
+    S['farLand'] = {'file': 'routes/scenes/aoraki-far.json', 'nearM': 8200, 'holeM': 5200, 'visibilityM': 130000}; S['water'] = {'lakeReachM': 6000}
+    w = lambda a, b, **o: {'fromM': a, 'toM': b, 'surface': 'worn', 'tone': 1.22, 'warm': .03, **o}
+    S['road'] = {'markings': 'fr', 'surface': 'worn', 'zones': [w(0, END - 700, pavedM=6.8, centre=.95, patches=.15), w(END - 700, END, surface='fresh', tone=1.16, pavedM=6.2, centre=.5)]}
+    S['groundMesh'].update(easeM=[10, 34]); S['verge']['markers']['climbs'] = [{'name': 'Mount Cook Road', 'fromM': 17000, 'toM': END}]
+    S['mountainRoad'].update(guardwalls=[{'fromM': a, 'toM': b, 'style': 'wbeam', 'dropM': 4, 'openAtBuildingsM': 14} for a, b in ((600, 5200), (10500, 16200))], culverts={'fromM': 400, 'toM': END, 'minDepthM': 2.5, 'maxCount': 24}, chevrons={'fromM': 300, 'chevronDeg': 55})
+    S['buildingKit'] = kit([{'preset': 'alpine-nz'}], reachM=4500)
+    S['paving'] = [{'fromM': FIN - 60, 'toM': END, 'reachM': 18, 'color': '#a9a598', 'pattern': 'plain'}, {'fromM': 0, 'toM': 60, 'reachM': 16, 'color': '#a9a598', 'pattern': 'plain'}]
+    S['raceDay'] = race(FIN, END, [(0, 140, .35, 2, .75, 'Lake Pukaki'), (GLE - 60, GLE + 80, .3, 2, .8, 'Glentanner'), (FIN - 900, FIN - 420, .45, 2, .88, 'Mount Cook Village'), (FIN - 420, FIN - 130, .9, 2, .93, 'Mount Cook Village'), (FIN - 130, END, 1.3, 3, .97, 'Finish')], ['AORAKI', 'COOK ♥', 'CLOUD PIERCER', 'PUKAKI'], 101, [FERN, NZ, FERN, NZ, JADE, ['h', '#6a4fb0', '#f2efe6', '#d0609c']], kom=[(FIN - 20, 'Mount Cook Village')])
+    S['boards'] = [info(50, 'Long White Cloud Classic', f'Mount Cook Village {END / 1000:.1f} km'), info(260, 'Lake Pukaki'), town(GLE - 160, 'Glentanner'), info(12700, 'Aoraki / Mount Cook', 'National Park · 14 km'), info(15700, 'Aoraki / Mount Cook', '3,724 m', side='left'), info(BIR - 200, 'Birch Hill Flat'), info(26000, 'Hooker Valley', side='left'), town(END - 820, 'Mount Cook Village')]
+    P = S['place']; side = I.uphill('aoraki', .5); up = lambda m: side(m) or 'left'
+    P += [put('nz_lodge', FIN - 60, 'left', 62, clearM=40, unlessBuilt=0, boxM=[100, 24]), put('nz_visitor', FIN - 210, 'left', 34, clearM=20, unlessBuilt=8), put('nz_yha', END - 640, 'right', 26, clearM=13, unlessBuilt=8)]
+    P += lupins(R, [(120, 620, 'left'), (200, 560, 'right'), (3400, 3800, 'right'), (4400, 4760, 'left'), (GLE + 120, GLE + 480, 'left'), (8800, 9300, 'right'), (11800, 12240, 'left'), (12450, 12800, 'right'), (14200, 14700, 'left'), (14300, 14600, 'right'), (16000, 16480, 'left'), (19500, 19880, 'right'), (20520, 20900, 'left'), (23350, 23900, 'left'), (23400, 23700, 'right'), (25000, 25500, 'right'), (26800, 27300, 'left'), (FIN - 560, FIN - 260, 'right')])
+    P += fences(R, [(2300, 2900, 'left'), (GLE - 700, GLE - 120, 'left'), (GLE + 520, GLE + 1400, 'left'), (7600, 8400, 'right'), (9700, 10400, 'left')])
+    P += [put('nz_hipi', m, sd, l, clearM=7, unlessBuilt=6) for m, sd, l in ((2500, 'left', 20), (2760, 'left', 26), (5200, 'left', 18), (6500, 'left', 20), (6900, 'left', 26), (7900, 'right', 20), (8250, 'right', 24), (10000, 'left', 19))] + [put('nz_hay', m, 'left', 17, clearM=6, unlessBuilt=5) for m in (6250, 9850)]
+    P += [put('nz_hut', m, sd, l, clearM=8, unlessBuilt=8) for m, sd, l in ((UNW - 160, 'left', 22), (13400, up(13400), 26), (21600, up(21600), 24))] + [put('nz_tarn', m, sd, 20, clearM=8, unlessBuilt=7) for m, sd in ((17300, 'right'), (18500, 'left'), (21100, 'right'), (22600, 'left'), (25900, 'right'), (26500, 'left'))]
+    P += [put('nz_kawhe', m, sd, 11, clearM=6, unlessBuilt=3) for m, sd in ((90, 'left'), (GLE - 10, 'right'), (FIN - 150, 'right'))] + [put('nz_haki', m, sd, 8, unlessBuilt=2) for m, sd in ((24, 'right'), (GLE + 30, 'right'), (FIN - 30, 'right'), (FIN - 100, 'left'))] + [put('nz_picnic', m, sd, 8.6, unlessBuilt=2) for m, sd in ((60, 'right'), (76, 'right'), (15770, 'right'), (15784, 'right'), (26230, 'right'))]
+    P += [put('nz_pouaka', m, sd, 6.6, unlessBuilt=2) for m, sd in ((GLE - 40, 'left'), (9600, 'left'))] + [put('nz_kea', m, sd, 7.4, unlessBuilt=2) for m, sd in ((15796, 'right'), (FIN - 240, 'right'), (24700, 'left'))]
+    P += parked(R, [(m, R.choice(('left', 'right'))) for m in (30, 42, 110, 3000, GLE + 60, GLE + 72, 12340, 15740, 15752, 19950, UNW, 26200, 26212, FIN - 520, FIN - 505, FIN - 490)])
+    S['life'].update(eagles=5, ravens=2)
+    S['finishView'] = {**FINISH_VIEW, 'coastM': 26, 'bearingDeg': 4, 'side': 'right', 'pushM': 8, 'liftM': 12, 'pitchDeg': 10, 'arcM': 8, 'arcUpM': 5}
+    S['preview'] = {'positionM': 15700, 'camera': 'chase'}; return S
+
+
+# ====================================================================================== Milford Road
+def milford():
+    END = (len(line('milford')) - 1) * 10; FIN = END - 60; R = random.Random(102); T0, T1, TUT, CHA = 16735, 17960, 3540, 9560
+    S = base('milford', 'Milford Road', 'Fiordland, New Zealand',
+             'Out of the wettest place in the country. From the boats at Milford Sound under Mitre Peak the road runs up through dripping rainforest, then the walls close in, a thousand metres straight up, with water coming down every one of them. Seven per cent, then ten, to a hole in the mountain: Homer Tunnel, twelve hundred metres of bare wet rock, and out of its far end into the light. The rain is just easing.', 10202, ['models/aotearoa/milford.json'])
+    S['sea'] = True; S['oceanSide'] = 'left'; S['osm'].update(corridorM=1500); S['places'].update(buildingsM=350, powerM=0)
+    S['terrainBuild'].update(padM=8000, spotHeights=road_spots('milford', ((0, 600), (16300, 16720), (17980, END - 10))), spotReachM=26)
+    S['biome'] = 'forest'; S['sound'] = {'note': 'water everywhere: drips, a river in the trees, falls on every side; a boat’s horn; keas at the tunnel', 'base': {'woods': .6, 'open': .3}}
+    S['timeOfDay'] = 'midday'; S['lighting'] = {'baked': 'midday', 'sun': {'elev': 46, 'az': 332}, 'windowM': 5000, 'tune': {'exposure': 1.12, 'top': '#7f9cb2', 'horizon': '#d7e0e2', 'sun': '#fff1da', 'hemiSky': '#e2ebee', 'hemiGround': '#7f8a78', 'hemiI': 1.55, 'sunI': .95}}
+    S['effects'] = {'canopyShade': {}, 'grade': {'saturation': 1.12, 'contrast': .09, 'warm': .02, 'lift': .02, 'sun': 1.06, 'sky': .98}}
+    S['palette'] = {**S['palette'], 'grass': '#5f7540', 'meadow': '#6a7d46', 'rock': '#6a7069', 'cliff': '#626860', 'cutRock': '#6f746c', 'scree': '#7f847c', 'sand': '#8a8c80', 'water': '#2a5a60', 'shallowWater': '#4f8584', 'snow': '#f1f5f6', 'forest': '#37552f', 'canopy': '#2f4c2a', 'shrub': '#4f6838', 'hay': '#7a8450', 'farmland': '#66784a', 'village': '#7f8a78', 'villageAmount': .4, 'farTint': '#93a9b2', 'farTintAmount': .42, 'alpineScree': .5, 'turfNeutral': .6}
+    S['snowLineM'], S['treelineM'] = 1500, 960
+    S['vegetation'] = bush([{'maxM': 140, 'mix': {'tawhai': .42, 'rimu': .24, 'ponga': .3, 'tikouka': .04}, 'wet': {'ponga': .6, 'rimu': .4}}, {'maxM': 480, 'mix': {'tawhai': .72, 'rimu': .1, 'ponga': .18}}, {'mix': {'tawhairiki': .8, 'tawhai': .2}}], {'tawhai': .5, 'ponga': .3, 'tikouka': .2}, {'tawhai': .75, 'ponga': .25}, {'rimu': 1}, ('piupiu', 'kiokio', 'piupiu', 'patiti', 'piupiu', 'harakeke' if 0 else 'kiokio'), [['piupiu', .45], ['kiokio', .7], ['patiti', 1]], forestDensity=1.0, vergeDensity=1.0, coverBoost=2.3)
+    S['vegetation']['zones']['roles'] = {**ROLES, 'openPlant': ['toetoe', 'koromiko'], 'dryShrub': 'koromiko', 'dryPlant': 'patiti', 'stone': 'karaka0', 'talus': ['karaka0', 'karaka1'], 'creekShrub': 'toetoe'}; S['vegetation']['zones']['under'] = ['piupiu', 'kiokio', 'patiti', 'tarata']
+    S['vegetation']['zones']['swap'] = {**SWAP, 'rock0': 'karaka0', 'rock1': 'karaka1', 'sage': 'koromiko', 'shrub1': 'tarata', 'beargrass': 'toetoe', 'grass': 'patiti', 'paintbrush': 'kiokio', 'lupine': 'kiokio', 'huckleberry': 'koromiko'}
+    S['vegetation']['windows'].update(everyM=430, lengthM=250, reachM=420, keep=.06, at=[900, TUT, 6750, 8820, 11000, 12400, 13500, 14700, 15800]); S['viewLanes'] = [{'fromM': a, 'toM': b, 'widthM': v} for a, b, v in ((0, 700, 20), (3350, 3800, 22), (12900, 13500, 14), (14500, 16700, 16))]
+    S['suite'] = suite(.5, 'silver beech, rimu and tree ferns in the rainforest; mountain beech above, then bare wet rock', .34, ['#5f7a40', '#6c864a', '#526c38', '#788c50'], .01)
+    S['vista'] = {'rock': {'ribs': 1.0, 'ledges': .35, 'scree': .25, 'cuts': .7}, 'snow': {'gullies': .9, 'ledges': .5, 'blanket': .5}, 'meadow': {'mottle': .9}, 'forest': {'crowns': 1.0, 'boost': 1.6}, 'haze': {'strength': .42, 'rangeM': 9000, 'falloffM': 1400, 'blue': .4}, 'ridgeInk': {'strength': .3, 'thresh': .22, 'startM': 300}, 'clouds': {'count': 26, 'minM': 3000, 'maxM': 12000, 'spanM': 1100}}
+    S['atmosphere'] = {'fogNearM': 2600, 'fogFarM': 36000, 'airDensity': .0002, 'airFalloff': .0012, 'lakeMist': True}
+    S['weather'] = {'presets': ['clear', 'rain', 'clouds'], 'labels': {'clear': 'Rain easing', 'rain': 'Seven metres a year', 'clouds': 'Cloud in the valley'}, 'bankBaseM': 420, 'bankTop': 130, 'bank': .55, 'bankIn': ['clear', 'clouds'], 'bankFadeM': 160, 'fogInM': 1400, 'fogMinM': 1400, 'bankSky': True, 'bankBurnM': 3000}
+    S['farLand'] = {'file': 'routes/scenes/milford-far.json', 'nearM': 7200, 'holeM': 4600, 'visibilityM': 70000}; S['water'] = {'lakeReachM': 4000}
+    w = lambda a, b, **o: {'fromM': a, 'toM': b, 'surface': 'worn', 'tone': 1.04, 'warm': -.02, **o}
+    S['road'] = {'markings': 'fr', 'surface': 'worn', 'zones': [w(0, 12000, pavedM=6.6, centre=.95, patches=.2), w(12000, T0, pavedM=6.4, centre=.85, patches=.35), w(T0, T1, pavedM=6.2, centre=0, edges=False), w(T1, END, pavedM=6.4, centre=.7, patches=.3)]}
+    S['groundMesh'].update(easeM=[8, 28], fineRoad=True); S['switchbacks'] = True; S['hairpinWalls'] = {'minDropM': 1, 'parapetM': .5, 'color': '#7c8078'}
+    S['verge']['markers']['climbs'] = [{'name': 'Homer Tunnel', 'fromM': 6900, 'toM': T1}]; S['verge']['debris'] = [{'fromM': 12300, 'toM': T0 - 20, 'density': .5}]
+    S['mountainRoad'].update(tunnels=[{'name': 'Homer Tunnel', 'fromM': T0, 'toM': T1, 'valleySide': 1}], waterfalls=falls('milford', ((2400, 5000), (9500, T0 - 60)), R, n=52), guardwalls=[{'fromM': 3000, 'toM': T0 - 30, 'style': 'wbeam', 'dropM': 4, 'openAtBuildingsM': 14}],
+        culverts={'fromM': 700, 'toM': T0 - 60, 'minDepthM': 2, 'maxCount': 60}, chevrons={'fromM': 600, 'chevronDeg': 55}, snowbanks=[{'lat': -44.7630, 'lon': 167.9712, 'radiusM': 300, 'count': 26}])
+    S['buildingKit'] = kit([{'preset': 'alpine-nz'}], reachM=4000)
+    S['paving'] = [{'fromM': 0, 'toM': 160, 'reachM': 20, 'color': '#8f9088', 'pattern': 'plain'}, {'fromM': FIN - 80, 'toM': END, 'reachM': 16, 'color': '#8f9088', 'pattern': 'plain'}]
+    S['raceDay'] = race(FIN, END, [(0, 170, .5, 2, .8, 'Milford Sound'), (T0 - 330, T0 - 40, .6, 2, .9, 'Homer Tunnel'), (FIN - 240, FIN - 110, 1.0, 2, .94, 'Finish'), (FIN - 110, END, 1.4, 3, .97, 'Finish')], ['MILFORD', 'HOMER!', 'LIGHT AHEAD', 'WET LEGS', 'KEA ♥'], 102, [FERN, NZ, FERN, NZ, JADE], kom=[(T1 + 14, 'Homer Tunnel')])
+    S['raceDay']['noCrowd'] = [[T0 - 30, T1 + 30]]
+    S['boards'] = [info(60, 'Homer Hill Climb', f'Finish {END / 1000:.1f} km'), info(TUT - 120, 'Tutoko River'), info(6600, 'Homer Tunnel', '10 km · 8 %'), info(CHA - 120, 'The Chasm'), info(12200, 'Avalanche area', 'No stopping 4 km'), info(T0 - 420, 'Homer Tunnel', '1.2 km · 1 in 10'), alt(T1 + 40, 'Homer Tunnel', 929)]
+    P = S['place']; side = I.uphill('milford', .8); up = lambda m: side(m) or 'right'; dn = lambda m: 'left' if up(m) == 'right' else 'right'
+    la0, lo0, _ = line('milford')[0]
+    P += [pinned('nz_terminal', -44.67092, 167.92480, 300, clearM=22), pinned('nz_cruise', -44.66990, 167.92170, 320, yAbs=-.2), pinned('nz_wharf', -44.67060, 167.92400, 315, yAbs=.6), pinned('nz_cruise', -44.66640, 167.91480, 300, yAbs=-.2)]
+    P += [put('nz_kayaks', m, sd, 9, clearM=3, unlessBuilt=3) for m, sd in ((70, 'left'), (84, 'left'))] + [put('nz_boatshed', 150, 'left', 17, clearM=6, unlessBuilt=5)] + [put('nz_gate', m, 'right', 1.0, facing='along', rot=180, overRoad=True) for m in (11950,)]
+    P += [pinned('nz_homer', *line('milford')[T0 // 10 - 1][:2], 0, clearM=1)][:0]
+    P += [put('nz_mosslog', m, sd, l, clearM=3, unlessBuilt=3, rot=r) for m, sd, l, r in [(1150 + 460 * k, ('left', 'right')[k % 2], 8.5 + (k * 1.7) % 4, (k * 47) % 180) for k in range(22)]]
+    P += [put(('nz_crag', 'nz_cragb')[k % 2], m, up(m), 17 + (k * 3) % 8, clearM=7, unlessBuilt=4, y=-2) for k, m in enumerate((10200, 11250, 12150, 12700, 13350, 13800, 14350, 15100, 15650, 16180, 16480))]
+    P += [put('nz_kea', m, sd, 6.8, unlessBuilt=2) for m, sd in ((T0 - 90, up(T0 - 90)), (T0 - 160, dn(T0 - 160)), (FIN - 70, 'right'), (12300, dn(12300)))] + [put('nz_hut', m, sd, 20, clearM=8, unlessBuilt=8) for m, sd in ((5200, up(5200)),)]
+    P += [put('nz_kawhe', m, sd, 11, clearM=6, unlessBuilt=3) for m, sd in ((110, 'right'), (FIN - 50, 'left'))] + [put('nz_haki', m, sd, 8, unlessBuilt=2) for m, sd in ((30, 'right'), (T0 - 60, dn(T0 - 60)), (FIN - 24, 'right'))] + [put('nz_picnic', m, sd, 8.6, unlessBuilt=2) for m, sd in ((TUT + 60, 'left'), (CHA - 40, 'right'), (CHA - 26, 'right'))]
+    P += parked(R, [(m, R.choice(('left', 'right'))) for m in (190, 202, 214, 420, TUT + 90, TUT + 102, 6100, CHA - 80, CHA - 68, CHA - 56, 12250, T0 - 380, T0 - 366, FIN - 150)])
+    S['life'].update(eagles=2, ravens=2)
+    S['finishView'] = {**FINISH_VIEW, 'coastM': 24, 'brakeMps2': 4, 'bearingDeg': 95, 'side': 'right', 'pushM': 8, 'liftM': 12, 'pitchDeg': 3, 'arcM': 8, 'arcUpM': 5}
+    S['qcAccept'] = [{'check': c, 'fromM': T0, 'toM': T1, 'why': 'inside Homer Tunnel: the mountain beside the bore, hidden behind the lining (looked at from the saddle; clipping check clean)'} for c in ('verge-wall', 'mesh-coarse')]
+    S['preview'] = {'positionM': 13600, 'camera': 'chase'}; return S
+
+
+# ====================================================================================== Crown Range
+def crownrange():
+    END = (len(line('crownrange')) - 1) * 10; FIN = END - 60; R = random.Random(103); JUN, ZIG, TER, STEEP = 4880, 5300, 8030, 13400
+    S = base('crownrange', 'Crown Range', 'Otago, New Zealand',
+             'The highest main road in the country. Out of Arrowtown through gold poplars and down to the river, then straight up the Zig Zag, six hairpins stacked over the Wakatipu basin. Across the high sheep country of the Crown Terrace, and up into red tussock for a last three kilometres that never ease. April, low sun.', 10303, ['models/aotearoa/crown.json'])
+    S['osm'].update(corridorM=1300); S['places'].update(buildingsM=350, trimM=5.2); S['terrainBuild'].update(padM=9000)
+    S['sound'] = {'note': 'poplar leaves, magpies, sheep on the terrace; wind in the tussock; a crowd at the saddle', 'base': {'woods': .2, 'open': .4}}
+    S['timeOfDay'] = 'afternoon'; S['lighting'] = {'baked': 'afternoon', 'sun': {'elev': 24, 'az': 318}, 'windowM': 6000, 'tune': {'exposure': 1.08, 'top': '#3f7fc6', 'horizon': '#ecdcc0', 'sun': '#ffdca4', 'hemiSky': '#eef0f2', 'hemiGround': '#b39a70', 'hemiI': 1.25, 'sunI': 1.2}}
+    S['effects'] = {'canopyShade': {}, 'grade': {'saturation': 1.14, 'contrast': .08, 'warm': .22, 'lift': .015, 'sun': 1.14, 'sky': 1.0}}
+    S['palette'] = {**S['palette'], 'grass': '#b89a58', 'meadow': '#c2a260', 'rock': '#8f877a', 'cliff': '#8a8072', 'cutRock': '#9a8c76', 'scree': '#a89c88', 'sand': '#b5aa94', 'water': '#3f7f94', 'shallowWater': '#7fb0b4', 'snow': '#f4f6f8', 'forest': '#8a7a40', 'canopy': '#7c6e3a', 'shrub': '#8f8148', 'hay': '#cbb070', 'farmland': '#a6a458', 'village': '#a59a80', 'villageAmount': .55, 'farTint': '#b0b4c0', 'farTintAmount': .32, 'alpineScree': .35, 'turfNeutral': 1}
+    S['snowLineM'], S['treelineM'] = 1750, 900
+    S['vegetation'] = bush([{'maxM': 520, 'mix': {'maplegold': .3, 'wiro': .2, 'poplar': .24, 'maplered': .14, 'tikouka': .12}, 'wet': {'wiro': .85, 'tikouka': .15}}, {'mix': {'poplar': .3, 'tawhairiki': .45, 'maplegold': .25}}], {'maplegold': .36, 'maplered': .24, 'poplar': .22, 'wiro': .1, 'tikouka': .08}, {'maplegold': .4, 'wiro': .3, 'poplar': .3}, {'tawhairiki': 1}, ('karaehe', 'wi', 'karaehe', 'wikura', 'wi'), [['wi', .5], ['karaehe', .78], ['wikura', 1]], forestDensity=.5, vergeDensity=.95, coverBoost=2.0)
+    S['vegetation']['windows'].update(at=[ZIG + 700, ZIG + 1500, ZIG + 2300, TER, 10500, 12500])
+    S['viewLanes'] = [{'fromM': ZIG, 'toM': TER + 300, 'widthM': 16}]
+    S['suite'] = suite(.24, 'gold poplars, willows and maples round Arrowtown; matagouri on the terrace, red tussock above', .32, ['#bca05c', '#c9ae6a', '#a88f50', '#b39a58'], .02)
+    S['vista'] = {'rock': {'ribs': .7, 'ledges': .5, 'scree': .4, 'cuts': .5}, 'snow': {'gullies': .8, 'ledges': .4, 'blanket': .55}, 'meadow': {'mottle': 1.0}, 'forest': {'crowns': .7, 'boost': 1.3}, 'haze': {'strength': .24, 'rangeM': 20000, 'falloffM': 1500, 'blue': .4}, 'ridgeInk': {'strength': .28, 'thresh': .22, 'startM': 500}, 'clouds': {'count': 14, 'minM': 6000, 'maxM': 17000, 'spanM': 1200}}
+    S['atmosphere'] = {'fogNearM': 7000, 'fogFarM': 90000, 'airDensity': .00008, 'airFalloff': .001, 'haze': .4}
+    S['weather'] = {'presets': ['clear', 'clouds', 'rain'], 'labels': {'clear': 'Late-autumn gold', 'clouds': 'Cloud over the basin', 'rain': 'A southerly'}}
+    S['farLand'] = {'file': 'routes/scenes/crownrange-far.json', 'nearM': 8200, 'holeM': 5200, 'visibilityM': 110000}
+    w = lambda a, b, **o: {'fromM': a, 'toM': b, 'surface': 'worn', 'tone': 1.22, 'warm': .08, **o}
+    S['road'] = {'markings': 'fr', 'surface': 'worn', 'zones': [w(0, 900, surface='fresh', tone=1.16, pavedM=6.4, centre=.6), w(900, ZIG, pavedM=6.6, centre=.9, patches=.15), w(ZIG, TER, pavedM=6.2, centre=.75, patches=.3), w(TER, END, pavedM=6.4, centre=.9, patches=.2)]}
+    S['groundMesh'].update(easeM=[7, 28], fineRoad=True); S['switchbacks'] = True; S['hairpinWalls'] = {'minDropM': 1, 'parapetM': .5, 'color': '#978b78'}
+    S['verge']['markers']['climbs'] = [{'name': 'Crown Range', 'fromM': ZIG, 'toM': FIN}]
+    S['mountainRoad'].update(guardwalls=[{'fromM': ZIG, 'toM': TER + 200, 'style': 'wbeam', 'dropM': 3, 'openAtBuildingsM': 14}, {'fromM': STEEP - 800, 'toM': FIN, 'style': 'wbeam', 'dropM': 5, 'openAtBuildingsM': 14}], culverts={'fromM': 900, 'toM': END, 'minDepthM': 2.5, 'maxCount': 22}, chevrons={'fromM': 900, 'chevronDeg': 55})
+    S['poles'] = {'side': 'left', 'spacingM': 48, 'lateralM': 6.6, 'toM': ZIG - 300}
+    S['buildingKit'] = kit([{'preset': 'otago'}], reachM=4500)
+    S['andenes'] = {'fromM': 0, 'toM': 900, 'widthM': 1.6, 'frontM': 24, 'reachM': 600, 'streetsM': 34, 'maxGrade': .3, 'zones': [[0, 460]], 'forecourts': []}
+    S['paving'] = [{'fromM': 0, 'toM': 150, 'reachM': 16, 'color': '#b3a68e', 'pattern': 'slab'}, {'fromM': FIN - 90, 'toM': END, 'reachM': 20, 'color': '#b0a48e', 'pattern': 'plain'}]
+    S['treeRows'] = [row(40, 620, 8.2, sp=('maplegold0', 'maplered0'), e=13), row(1000, 1900, 9.5, e=7), row(2300, 3000, 9.5, 'right', e=7), row(3500, 4200, 9.5, 'left', e=7), row(8800, 9300, 10, 'right', e=8), row(10050, 10400, 10, 'left', e=8)]
+    S['raceDay'] = race(FIN, END, [(0, 200, .7, 2, .82, 'Arrowtown'), (ZIG + 900, ZIG + 1080, .35, 2, .85, 'The Zig Zag'), (TER - 90, TER + 60, .5, 2, .88, 'The Zig Zag lookout'), (FIN - 1500, FIN - 800, .3, 2, .88, 'The last wall'), (FIN - 800, FIN - 300, .6, 2, .92, 'Crown Range'), (FIN - 300, FIN - 110, 1.0, 3, .95, 'Crown Range'), (FIN - 110, END, 1.4, 3, .97, 'Finish')], ['CROWN', 'ZIG ZAG', 'ARROWTOWN ♥', 'TUSSOCK'], 103, [FERN, NZ, FERN, NZ, GOLD, JADE], kom=[(TER, 'The Zig Zag')])
+    S['boards'] = [info(50, 'Crown Range Climb', f'Summit {END / 1000:.1f} km'), town(230, 'Arrowtown'), info(JUN - 120, 'Arrow Junction'), info(ZIG - 60, 'Crown Range Road', '10.8 km · 6.2 %'), alt(TER - 40, 'The Zig Zag', 606), info(9300, 'Crown Terrace'), info(STEEP - 60, 'Summit', '2.7 km · 11 %'), alt(FIN - 130, 'Crown Range Summit', 1076)]
+    P = S['place']; side = I.uphill('crownrange', .6); up = lambda m: side(m) or 'left'; dn = lambda m: 'left' if up(m) == 'right' else 'right'
+    P += [put(a, m, sd, 15.5, clearM=8, unlessBuilt=6) for a, m, sd in (('nz_shop', 26, 'right'), ('nz_shopb', 40, 'right'), ('nz_shopc', 54, 'right'), ('nz_shopc', 30, 'left'), ('nz_shop', 46, 'left'), ('nz_shopb', 62, 'left'))]
+    P += [put(a, m, sd, 13, clearM=7, unlessBuilt=6) for a, m, sd in (('nz_cottage', 120, 'left'), ('nz_cottageb', 140, 'left'), ('nz_cottage', 160, 'right'), ('nz_cottageb', 260, 'right'), ('nz_cottage', 330, 'left'), ('nz_cottageb', 430, 'left'), ('nz_cottage', 1450, 'right'), ('nz_cottageb', 9100, 'left'))] + [put('nz_church', 200, 'right', 20, clearM=10, unlessBuilt=8)]
+    P += [put('nz_vines', m, sd, l, clearM=15, unlessBuilt=13, rot=r) for m, sd, l, r in ((2140, 'right', 26, 0), (2560, 'left', 26, 0), (3150, 'right', 26, 6), (3800, 'right', 28, 0), (4350, 'left', 26, 0))] + [put('nz_woolshed', m, sd, 32, clearM=19, unlessBuilt=14) for m, sd in ((8650, 'left'), (10900, 'right'))] + [put('nz_goldpan', m, sd, 10, clearM=4, unlessBuilt=3) for m, sd in ((4560, 'right'), (90, 'left'))]
+    P += fences(R, [(1950, 2500, 'right'), (3050, 3480, 'left'), (TER + 260, 9080, 'left'), (TER + 700, 8780, 'right'), (9320, 10000, 'right'), (10420, 11300, 'left'), (11500, 12100, 'right')])
+    P += [put('nz_hipi', m, sd, l, clearM=7, unlessBuilt=6) for m, sd, l in ((2000, 'left', 20), (8420, 'left', 18), (8900, 'left', 22), (9450, 'right', 18), (9800, 'right', 24), (10550, 'left', 18), (11150, 'left', 24), (11700, 'right', 19), (12500, 'left', 22))] + [put('nz_hay', m, sd, 17, clearM=6, unlessBuilt=5) for m, sd in ((8560, 'right'), (9650, 'left'), (10250, 'right'))]
+    P += [put('nz_summit', FIN + 8, 'left', 12, clearM=6)] + [put('nz_kawhe', m, sd, 11, clearM=6, unlessBuilt=3) for m, sd in ((TER + 20, 'right'), (FIN - 60, 'right'))] + [put('nz_haki', m, sd, 8, unlessBuilt=2) for m, sd in ((14, 'right'), (TER + 44, 'right'), (FIN - 24, 'right'), (FIN - 120, 'left'))] + [put('nz_picnic', m, sd, 8.6, unlessBuilt=2) for m, sd in ((TER - 20, 'right'), (TER - 8, 'right'), (FIN - 100, 'right'))]
+    P += [put('nz_lamp', m, sd, 5.9, unlessBuilt=1) for m, sd in ((34, 'left'), (70, 'right'), (106, 'left'), (142, 'right'))] + [put('nz_pouaka', m, sd, 6.6, unlessBuilt=2) for m, sd in ((1240, 'left'), (2420, 'right'), (8620, 'left'), (10860, 'right'))]
+    P += parked(R, [(m, R.choice(('left', 'right'))) for m in (84, 96, 300, 520, 1300, 3300, JUN - 60, TER + 80, TER + 94, 9200, 11350, FIN - 200, FIN - 186, FIN - 172, FIN - 158)])
+    S['life'].update(eagles=5, ravens=3)
+    S['finishView'] = {**FINISH_VIEW, 'coastM': 24, 'brakeMps2': 4, 'bearingDeg': 232, 'side': 'left', 'pushM': 10, 'liftM': 14, 'pitchDeg': -3, 'arcM': 8, 'arcUpM': 5}
+    S['preview'] = {'positionM': 14800, 'camera': 'chase'}; return S
+
+
+# ====================================================================================== Queenstown
+def queenstown():
+    END = (len(line('queenstown')) - 1) * 10; FIN = END - 60; R = random.Random(104); HAY, SHO, FRA, LAKE = 4100, 10900, 14650, 15300
+    S = base('queenstown', 'Queenstown', 'Otago, New Zealand',
+             'The road into town on the best evening of the year. From the old gold-rush street of Arrowtown past Lake Hayes lying like glass, over the Shotover River, and along Lake Wakatipu with the Remarkables turning pink across the water, to the beach at Queenstown Bay, where the old steamer is coming in and everyone has come down to watch.', 10404, ['models/aotearoa/queens.json'])
+    S['osm'].update(corridorM=900); S['places'].update(buildingsM=170, trimM=5.6, powerM=0, none=[[-45.032935, 168.660864, 8], [-45.032685, 168.660152, 6], [-45.032814, 168.660628, 6]]); S['terrainBuild'].update(padM=9000)
+    S['sound'] = {'note': 'a steamer’s whistle, gulls, a busker on the beach; wind in the willows at Lake Hayes', 'base': {'woods': .15, 'open': .35}}
+    S['timeOfDay'] = 'golden'; S['lighting'] = {'baked': 'golden', 'sun': {'elev': 14, 'az': 292}, 'windowM': 6000, 'tune': {'exposure': 1.1, 'top': '#4a7cc2', 'horizon': '#ffcf9c', 'sun': '#ffcb8c', 'hemiSky': '#ecebf2', 'hemiGround': '#ad9c84', 'hemiI': 1.35, 'sunI': 1.45}}
+    S['effects'] = {'canopyShade': {}, 'grade': {'saturation': 1.13, 'contrast': .07, 'warm': .16, 'lift': .02, 'sun': 1.1, 'sky': 1.03}}
+    S['palette'] = {**S['palette'], 'grass': '#9aa055', 'meadow': '#a6a85e', 'rock': '#8f857c', 'cliff': '#8a7f78', 'cutRock': '#9a8c7a', 'scree': '#a89a8c', 'sand': '#c2b49a', 'water': '#2f6f94', 'shallowWater': '#6fb0bc', 'snow': '#fdf3ee', 'forest': '#5f7040', 'canopy': '#546438', 'shrub': '#7f8048', 'hay': '#c4ac6c', 'farmland': '#9ca256', 'village': '#a59a84', 'villageAmount': .55, 'farTint': '#b8a8b8', 'farTintAmount': .34, 'alpineScree': .4, 'turfNeutral': .4}
+    S['snowLineM'], S['treelineM'] = 1700, 1000
+    S['vegetation'] = bush([{'maxM': 480, 'mix': {'wiro': .26, 'poplar': .22, 'maplegold': .2, 'tikouka': .16, 'tawhai': .16}, 'wet': {'wiro': .85, 'tikouka': .15}}, {'mix': {'tawhai': .6, 'tawhairiki': .4}}], {'maplegold': .24, 'tikouka': .26, 'poplar': .18, 'wiro': .16, 'maplered': .16}, {'tawhai': .4, 'wiro': .3, 'maplegold': .3}, {'tawhai': 1}, ('patiti', 'karaehe', 'patiti', 'wi', 'rupimix', 'patiti'), [['patiti', .5], ['karaehe', .85], ['wi', 1]], forestDensity=.6, vergeDensity=.85, coverBoost=1.7)
+    S['vegetation']['windows'].update(at=[3300, HAY, 4900, SHO, LAKE + 900, 17400, 18600, 19700, 20500]); S['viewLanes'] = [{'fromM': 3000, 'toM': 5600, 'widthM': 13}, {'fromM': LAKE + 300, 'toM': END, 'widthM': 13}]
+    S['suite'] = suite(.22, 'willows at the lakes, poplars and maples in the streets, beech on the hill, cabbage trees everywhere', .3, ['#98a054', '#a6ac60', '#8a924c', '#b0ac66'], .05)
+    S['vista'] = {'rock': {'ribs': 1.0, 'ledges': .5, 'scree': .5, 'cuts': .5}, 'snow': {'gullies': .9, 'ledges': .5, 'blanket': .6}, 'meadow': {'mottle': 1.0}, 'forest': {'crowns': .9, 'boost': 1.4}, 'haze': {'strength': .24, 'rangeM': 18000, 'falloffM': 1300, 'blue': .35}, 'ridgeInk': {'strength': .28, 'thresh': .22, 'startM': 500}, 'clouds': {'count': 16, 'minM': 6000, 'maxM': 17000, 'spanM': 1100}}
+    S['atmosphere'] = {'fogNearM': 6000, 'fogFarM': 80000, 'airDensity': .00009, 'airFalloff': .001}
+    S['weather'] = {'presets': ['clear', 'clouds', 'rain'], 'labels': {'clear': 'A golden evening', 'clouds': 'Cloud on the Remarkables', 'rain': 'Summer rain'}}
+    S['farLand'] = {'file': 'routes/scenes/queenstown-far.json', 'nearM': 8200, 'holeM': 5200, 'visibilityM': 110000}; S['water'] = {'lakeReachM': 6000}
+    w = lambda a, b, **o: {'fromM': a, 'toM': b, 'surface': 'worn', 'tone': 1.2, 'warm': .06, **o}
+    S['road'] = {'markings': 'fr', 'surface': 'worn', 'zones': [w(0, 800, surface='fresh', tone=1.16, pavedM=6.4, centre=.6), w(800, 6000, pavedM=6.4, centre=.9, patches=.15), w(6000, LAKE, surface='fresh', tone=1.14, pavedM=7, centre=1), w(LAKE, END - 900, pavedM=7, centre=1, patches=.12), w(END - 900, END, surface='fresh', tone=1.16, pavedM=6.6, centre=.3)]}
+    S['groundMesh'].update(easeM=[8, 28], fineRoad=True)
+    S['mountainRoad'].update(guardwalls=[{'fromM': a, 'toM': b, 'style': 'wbeam', 'dropM': 3.5, 'openAtBuildingsM': 14} for a, b in ((2600, 6000), (LAKE + 300, 20800))], culverts={'fromM': 900, 'toM': 20800, 'minDepthM': 3, 'maxCount': 12}, chevrons={'fromM': 900, 'chevronDeg': 60})
+    S['bridges'] = [{'fromM': 10940, 'toM': 11270}]; S['bridgeColors'] = {'structure': '#b5b2a8', 'rail': '#d8d5cb'}
+    S['poles'] = {'side': 'right', 'spacingM': 46, 'lateralM': 6.6, 'toM': 5600}
+    S['buildingKit'] = kit([{'fromM': 0, 'toM': 6000, 'preset': 'otago'}, {'fromM': 6000, 'preset': 'queenstown'}], reachM=4000, dusk=.4); S['placeGlow'] = .85
+    S['andenes'] = {'fromM': 0, 'toM': END, 'widthM': 1.7, 'frontM': 24, 'reachM': 700, 'streetsM': 34, 'maxGrade': .3, 'zones': [[0, 620], [END - 1400, END]], 'forecourts': []}
+    S['paving'] = [{'fromM': 0, 'toM': 150, 'reachM': 16, 'color': '#b3a68e', 'pattern': 'slab'}, {'fromM': FIN - 260, 'toM': END, 'reachM': 20, 'color': '#b9ac96', 'pattern': 'slab'}]
+    S['treeRows'] = [row(40, 620, 8.2, sp=('maplegold0', 'maplered0'), e=13), row(1250, 2050, 9.5, e=7), row(3100, 4000, 14, 'right', ('wiro0', 'wiro0'), e=22, scale=.85), row(7000, 8200, 10, e=9), row(LAKE + 700, 17000, 9, 'left', ('tikouka0', 'tikouka1', 'tikouka2'), e=12), row(20300, FIN - 400, 8, 'left', ('tikouka0', 'tikouka2', 'maplegold0'), e=12)]
+    S['raceDay'] = race(FIN, END, [(0, 180, .6, 2, .8, 'Arrowtown'), (FRA - 60, FRA + 80, .3, 2, .8, 'Frankton'), (FIN - 820, FIN - 360, .6, 2, .88, 'Queenstown'), (FIN - 360, FIN - 120, 1.1, 3, .94, 'Queenstown Bay'), (FIN - 120, END, 1.4, 3, .97, 'Finish')], ['QT ♥', 'WAKATIPU', 'REMARKABLE', 'TO THE BEACH'], 104, [FERN, NZ, FERN, NZ, JADE, GOLD])
+    S['boards'] = [info(50, 'Lakes District Dash', f'Queenstown Bay {END / 1000:.1f} km'), town(210, 'Arrowtown'), info(3040, 'Lake Hayes'), info(6350, 'Ladies Mile', 'Queenstown 15 km'), info(SHO - 60, 'Shotover River'), town(13600, 'Frankton'), info(LAKE + 260, 'Lake Wakatipu', 'Queenstown 6 km'), info(17900, 'The Remarkables', '2,319 m', side='left'), town(20700, 'Queenstown'), info(FIN - 420, 'Queenstown Bay', '0.4 km')]
+    P = S['place']; side = I.uphill('queenstown', .6); up = lambda m: side(m) or 'right'
+    P += [put(a, m, sd, 15.5, clearM=8, unlessBuilt=6) for a, m, sd in (('nz_shop', 26, 'right'), ('nz_shopb', 40, 'right'), ('nz_shopc', 54, 'right'), ('nz_shopc', 30, 'left'), ('nz_shop', 46, 'left'), ('nz_shopb', 62, 'left'))] + [put(a, m, sd, 13, clearM=7, unlessBuilt=6) for a, m, sd in (('nz_cottage', 130, 'left'), ('nz_cottageb', 260, 'right'), ('nz_cottage', 330, 'left'), ('nz_cottageb', 900, 'right'), ('nz_cottage', 2300, 'left'))]
+    P += [pinned('nz_steamer', -45.03440, 168.65960, 75, yAbs=309.6), pinned('nz_jet', -45.03372, 168.66080, 250, yAbs=309.8), pinned('nz_wharf', -45.03318, 168.66045, 215, yAbs=309.6), pinned('nz_gondola', -45.02700, 168.64700, 125, clearM=14)]
+    P += [put('nz_hotelq', m, sd, l, clearM=17, unlessBuilt=10) for m, sd, l in ((FIN - 330, 'right', 27), (FIN - 520, 'right', 27), (20450, 'right', 28))] + [put('nz_market', FIN - 170, 'left', 11, clearM=8, unlessBuilt=3), put('nz_busker', FIN - 60, 'left', 10, clearM=3), put('nz_boatshed', LAKE + 560, 'left', 20, clearM=6, unlessBuilt=5)]
+    P += [put('nz_vines', m, sd, 26, clearM=15, unlessBuilt=13) for m, sd in ((2500, 'right'), (4400, 'left'), (4900, 'left'), (6700, 'right'))] + fences(R, [(1000, 1240, 'left'), (2080, 2460, 'left'), (6300, 6960, 'left'), (8300, 9000, 'right')]) + [put('nz_hipi', m, sd, 19, clearM=7, unlessBuilt=6) for m, sd in ((1150, 'left'), (2250, 'left'), (6600, 'left'), (8600, 'right'))] + [put('nz_hay', m, sd, 17, clearM=6, unlessBuilt=5) for m, sd in ((2700, 'left'), (8900, 'right'))]
+    P += [put('nz_lamp', m, sd, 5.9, unlessBuilt=1) for m, sd in [(34 + 36 * k, ('left', 'right')[k % 2]) for k in range(5)] + [(FIN - 700 + 34 * k, ('left', 'right')[k % 2]) for k in range(20)]] + [put('nz_kawhe', m, sd, 11, clearM=6, unlessBuilt=3) for m, sd in ((100, 'right'), (3650, 'left'), (17950, 'left'), (FIN - 110, 'left'))] + [put('nz_haki', m, sd, 8, unlessBuilt=2) for m, sd in ((14, 'right'), (17980, 'left'), (FIN - 30, 'right'), (FIN - 210, 'left'))]
+    P += [put('nz_picnic', m, sd, 8.6, unlessBuilt=2) for m, sd in ((3600, 'left'), (3614, 'left'), (4800, 'left'), (17920, 'left'), (FIN - 90, 'left'))] + [put('nz_pouaka', m, sd, 6.6, unlessBuilt=2) for m, sd in ((1240, 'left'), (2420, 'right'), (5200, 'right'))]
+    P += parked(R, [(m, R.choice(('left', 'right'))) for m in (84, 96, 300, 520, 1700, 3580, 5400, 7500, 9600, 12600, 13900, 15100, 16600, 17900, 18700, 19500, 20200, 20900, 21200, 21350)], kinds=('nz_waka', 'nz_wakab', 'nz_ute', 'nz_camper', 'nz_waka'))
+    S['life'].update(eagles=2, ravens=3)
+    S['finishView'] = {**FINISH_VIEW, 'coastM': 26, 'bearingDeg': 196, 'side': 'left', 'pushM': 10, 'liftM': 9, 'pitchDeg': 2, 'arcM': 8, 'arcUpM': 4, 'clear': {'fromDeg': 130, 'toDeg': 260, 'rM': 150, 'dipDeg': 3, 'buildM': 60, 'nearDeg': [140, 250]}}
+    S['preview'] = {'positionM': 17800, 'camera': 'chase'}; return S
+
+
+SCENES = {'aoraki': aoraki, 'milford': milford, 'crownrange': crownrange, 'queenstown': queenstown}
+def main(): I.SCENES = SCENES; I.main()
+
+
+if __name__ == '__main__': main()

@@ -969,3 +969,29 @@ Object.assign(STYLE_PRESETS, {
     floorHJitter: .05, storeyStep: .22, age: [.2, .8], upkeep: [.5, .95], stone: '#d2cabb', awningColors: ['#e0a23a', '#2f5a43', '#e6dcc0', '#b0482c', '#3f6f9a'], dressing: { steps: .15, shrubs: .1, bins: .2, bench: .1, pots: .5, garden: 0, fence: 0, laundry: .05, dish: .15, hay: 0, bikes: .05, trough: 0 },
   },
 });
+
+// [new zealand, 16 Dec 2026] otago: Arrowtown and the farms (weatherboard and schist, iron roofs in red, green and grey, verandahs, hedges); queenstown:
+// the lakeside (timber, stone and glass, two to four storeys, decks to the view); alpine-nz: Mount Cook Village and Milford (low dark lodges, iron roofs)
+Object.assign(STYLE_PRESETS, {
+  otago: {
+    archetypes: { cottage: 1, village: .5, farmhouse: .4, block: .05, shed: .5, chalet: 0, mazot: 0 }, maxFloors: 2, woods: ['#8a7a64', '#a8977c'],
+    schemes: [{ wall: '#f1ece0', trim: '#3f5f4a', frame: '#f6f3ea', accent: '#8f877a' }, { wall: '#e2d6bc', trim: '#7a3a2c', frame: '#f6f3ea', accent: '#8f877a' }, { wall: '#cfd6cf', trim: '#33475a', frame: '#f6f3ea', accent: '#8f877a' }, { wall: '#a59a88', trim: '#4a3f34', frame: '#ece5d4', accent: '#7c7468' }, { wall: '#e8d3a6', trim: '#3f5f4a', frame: '#f6f3ea', accent: '#8f877a' }],
+    walls: { lap: .62, rubble: .24, render: .14 }, plinth: .3, upper: {}, gable: {}, barn: { boards: .7, rubble: .3 }, roofs: { seam: 1 }, forms: { gable: .72, hip: .28 }, roofColors: { seam: ['#8f9a9c', '#7a3a30', '#4f6253', '#5f6a6e', '#a0a6a4'] }, pitch: 27, pitchJitter: 5, eaveM: .45, rakeM: .3,
+    windows: 'farm', blockWindows: 'farm', shutters: 0, surrounds: .3, lintels: 0, quoins: .1, flowerBoxes: .1, balconies: .04, blockBalconies: .3, balconyStyle: 'wood', galleries: 0, dormers: .06, chimneys: .75, solar: .12, leanTo: .4, garage: .3, porch: .6, stair: .05, woodpile: .25, sundial: 0, shops: .3, ivy: .12, signLocale: 'nz',
+    floorHJitter: .05, age: [.1, .6], upkeep: [.7, 1], stone: '#8f877a', awningColors: ['#3f5f4a', '#7a3a2c', '#e6dcc0'], dressing: { steps: .5, shrubs: .95, bins: .2, bench: .4, pots: .4, garden: .9, fence: .7, laundry: .06, dish: 0, hay: .1, bikes: .15, trough: 0 },
+  },
+  queenstown: {
+    archetypes: { village: 1, cottage: .6, farmhouse: .1, block: .5, shed: .1, chalet: .2, mazot: 0 }, maxFloors: 4, woods: ['#7a5f46', '#5c4836'], tallTownHouses: true,
+    schemes: [{ wall: '#d9d0bd', trim: '#4a3a2c', frame: '#3c4144', accent: '#8f877a' }, { wall: '#8f8270', trim: '#3c3028', frame: '#3c4144', accent: '#8f877a' }, { wall: '#eae4d6', trim: '#3c4a4c', frame: '#3c4144', accent: '#7c7468' }, { wall: '#6f665a', trim: '#b08d64', frame: '#2f3436', accent: '#aba294' }, { wall: '#b9ab92', trim: '#4f6253', frame: '#3c4144', accent: '#8f877a' }],
+    walls: { lap: .4, rubble: .28, render: .32 }, plinth: .6, upper: {}, gable: {}, barn: { boards: 1 }, roofs: { seam: .8, flat: .2 }, forms: { gable: .55, hip: .25, flat: .2 }, roofColors: { seam: ['#5f6a6e', '#4a5456', '#6f7c7e', '#4f6253'] }, pitch: 22, pitchJitter: 5, eaveM: .7, rakeM: .5,
+    windows: 'resort', blockWindows: 'resort', shutters: 0, surrounds: .05, lintels: 0, quoins: 0, flowerBoxes: .08, balconies: .6, blockBalconies: .9, balconyStyle: 'wood', galleries: .1, dormers: .05, chimneys: .35, solar: .1, leanTo: .1, garage: .25, porch: .2, stair: .15, woodpile: .08, sundial: 0, shops: .4, ivy: .05, signLocale: 'nz',
+    floorHJitter: .05, age: [0, .35], upkeep: [.8, 1], stone: '#8f877a', awningColors: ['#2a2c2e', '#3f8a72', '#e6dcc0'], dressing: { steps: .6, shrubs: .8, bins: .2, bench: .35, pots: .5, garden: .5, fence: .2, laundry: .02, dish: .05, hay: 0, bikes: .25, trough: 0 },
+  },
+  'alpine-nz': {
+    archetypes: { cottage: 1, village: .7, farmhouse: .1, block: .2, shed: .6, chalet: .2, mazot: 0 }, maxFloors: 2, woods: ['#5f4f3e', '#4a3e32'],
+    schemes: [{ wall: '#5f6a5c', trim: '#3c4144', frame: '#e8e4d8', accent: '#8f877a' }, { wall: '#6a5644', trim: '#3c3028', frame: '#e8e4d8', accent: '#8f877a' }, { wall: '#8a3a2e', trim: '#3c3028', frame: '#f0ebde', accent: '#8f877a' }, { wall: '#b5ab98', trim: '#4a3f34', frame: '#e8e4d8', accent: '#7c7468' }],
+    walls: { lap: .7, boards: .18, rubble: .12 }, plinth: .4, upper: {}, gable: {}, barn: { boards: 1 }, roofs: { seam: 1 }, forms: { gable: .85, hip: .15 }, roofColors: { seam: ['#4a5456', '#5f6a6e', '#7a3a30', '#4f6253'] }, pitch: 31, pitchJitter: 6, eaveM: .55, rakeM: .4,
+    windows: 'resort', blockWindows: 'resort', shutters: 0, surrounds: .1, lintels: 0, quoins: 0, flowerBoxes: 0, balconies: .25, blockBalconies: .6, balconyStyle: 'wood', galleries: 0, dormers: .08, chimneys: .5, solar: .05, leanTo: .3, garage: .1, porch: .35, stair: .1, woodpile: .4, sundial: 0, shops: .05, ivy: 0, signLocale: 'nz',
+    floorHJitter: .05, age: [.15, .6], upkeep: [.7, .95], stone: '#8a8d88', awningColors: ['#3f5f4a'], dressing: { steps: .7, shrubs: .5, bins: .2, bench: .4, pots: .1, garden: .1, fence: .1, laundry: 0, dish: .1, hay: 0, bikes: .2, trough: 0 },
+  },
+});

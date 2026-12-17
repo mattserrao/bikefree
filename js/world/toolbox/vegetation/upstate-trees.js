@@ -20,6 +20,7 @@ import { MOUNTAIN_BUILDERS } from '../packs/northern-rockies.js';
 import { cardArrays, pushCard, cardGeometry, SHRUB_CELL } from './leaf-cards.js';
 import { makeItaliaForms } from './italia-forms.js';   // [italy, 15 Dec]
 import { makeJapanForms } from './japan-forms.js';   // [japan, 16 Dec]
+import { makeAotearoaForms } from './aotearoa-forms.js';   // [new zealand, 16 Dec]
 import { makeAndesForms } from './andes-forms.js';   // [km18, 12 Dec]   // (camera-facing leaf clumps: user, 26 Nov)
 
 // surface kinds (decorateTreeMaterial): 0 foliage clumps, 1 bark, 3 plated bark (pine), 4 white bark with eyes (birch),
@@ -866,6 +867,22 @@ const JAPAN_SPECIES = {
     levels: [[5, .35, .95, .46], [4, .35, .75, .26], [3, .35, .6, .13]], greens: ['#a9c456', '#bcd068', '#98b54a', '#c08a4e'], fall: ['#a9c456', '#bcd068'], turn: [0] },
 };
 
+// [new zealand, 16 Dec 2026] The South Island (makeUpstateTrees({ aotearoa: true }); packs/aotearoa.js): silver beech in flat dark layers,
+// the smaller mountain beech, and the settlers' trees in late autumn — maple gold, maple red, golden willow. The forms the recipe can't
+// grow are vegetation/aotearoa-forms.js
+const AOTEAROA_SPECIES = {
+  tawhai: { leaf: .62, H: 20, R: 4.6, fork: .34, trunkR: .42, trunk: '#6b6459', bark: BARK, leader: true, flat: true, gnarl: .35, up: .02,
+    levels: [[6, .4, 1.05, .46], [4, .35, .75, .26], [3, .35, .6, .13]], greens: ['#3d5a34', '#4a6a3c', '#33502f', '#5a7444'], fall: ['#3d5a34', '#4a6a3c'], turn: [0] },
+  tawhairiki: { leaf: .55, H: 11, R: 3.4, fork: .28, trunkR: .24, trunk: '#4f473e', bark: BARK, leader: true, flat: true, gnarl: .5, up: .02,
+    levels: [[6, .32, 1.0, .48], [4, .35, .75, .26], [3, .35, .6, .13]], greens: ['#4a5c34', '#586a3c', '#3e502e', '#6a7446'], fall: ['#4a5c34', '#586a3c'], turn: [0] },
+  maplegold: { H: 13, R: 5, fork: .28, trunkR: .32, trunk: '#5c5147', bark: BARK, gnarl: .3, up: .05,
+    levels: [[6, .3, .85, .48], [4, .35, .7, .27], [3, .35, .6, .13]], greens: ['#e6a92e', '#f0bf4a', '#d98d28', '#c9a23a'], fall: ['#e6a92e', '#d98d28'], turn: [0] },
+  maplered: { H: 11, R: 4.4, fork: .28, trunkR: .28, trunk: '#5c5147', bark: BARK, gnarl: .3, up: .05,
+    levels: [[6, .3, .85, .48], [4, .35, .7, .27], [3, .35, .6, .13]], greens: ['#c24a2a', '#d8662e', '#a83a26', '#e08a3a'], fall: ['#c24a2a', '#d8662e'], turn: [0] },
+  wiro: { H: 13, R: 5.6, fork: .28, trunkR: .42, trunk: '#6a5e4e', bark: BARK, droop: true, gnarl: .3, up: .04,
+    levels: [[6, .3, .75, .5], [4, .35, .7, .28], [3, .35, .6, .14]], greens: ['#dcb83e', '#e8c856', '#c8a634', '#b0a040'], fall: ['#dcb83e', '#c8a634'], turn: [0] },
+};
+
 // [out-west] the red-rock desert's trees (makeUpstateTrees({ desert: true }), Out West 26 Nov 2026): Fremont cottonwood
 // by the washes and in town (a broad, open crown, gold in fall), Utah juniper and two-needle pinyon on the benches —
 // short, gnarled, their foliage in loose clumps over a twisted trunk (no leaf cards: tufts, as the lodgepole's)
@@ -1042,13 +1059,13 @@ function muteFall(hex) {
   return '#' + _mc.setHSL(h, _hsl.s * (_hsl.h < .16 ? .58 : .8), Math.min(.6, _hsl.l * 1.04 + .02)).getHexString();
 }
 
-export function makeUpstateTrees({ oldGrowth = false, park = false, bushes = false, desert = false, andes = false, italia = false, japan = false, only = null, limbColour = false, shapes = true, summer = false, fallMute = false, shrubTurn = 1 } = {}) {
+export function makeUpstateTrees({ oldGrowth = false, park = false, bushes = false, desert = false, andes = false, italia = false, japan = false, aotearoa = false, only = null, limbColour = false, shapes = true, summer = false, fallMute = false, shrubTurn = 1 } = {}) {
   LIMB_COLOUR = !!limbColour; FALL_MUTE = !!fallMute;
-  try { return makeKit({ oldGrowth, park, bushes, desert, andes, italia, japan, only, shapes, summer, shrubTurn }); } finally { LIMB_COLOUR = false; FALL_MUTE = false; }
+  try { return makeKit({ oldGrowth, park, bushes, desert, andes, italia, japan, aotearoa, only, shapes, summer, shrubTurn }); } finally { LIMB_COLOUR = false; FALL_MUTE = false; }
 }
 
 /** shapes: the main hardwoods in SHAPES forms (false: one each — phones, whose atlas memory is a quarter of a laptop's). */
-function makeKit({ oldGrowth = false, park = false, bushes = false, desert = false, andes = false, italia = false, japan = false, only = null, shapes: manyShapes = true, summer = false, shrubTurn = 1 } = {}) {
+function makeKit({ oldGrowth = false, park = false, bushes = false, desert = false, andes = false, italia = false, japan = false, aotearoa = false, only = null, shapes: manyShapes = true, summer = false, shrubTurn = 1 } = {}) {
   // [plants phase 0, 27 Nov] `only`: the species a map actually plants (its tree mix, its snag). Every species and shrub
   // built is a row of the impostor atlas, whose memory is fixed, so a row nobody sees costs every tree that is seen
   // its sharpness: Out West built 85 rows and drew ~28 (the upstate hardwoods, conifers and understory never appear)
@@ -1096,6 +1113,14 @@ function makeKit({ oldGrowth = false, park = false, bushes = false, desert = fal
         species[name] = { h: o.H, r: o.R, variants: [0, 1].map((v) => [0, 1, 2].map((lod) => grow(5701 + k * 53 + v * 17, varyForm(o, v, 0, k), lod, 0))), turn: [0, 0] };
       }
       Object.assign(species, makeJapanForms(want));
+    }
+    if (aotearoa) {
+      for (const [name, o] of Object.entries(AOTEAROA_SPECIES)) {
+        if (!want(name)) continue;
+        const k = Object.keys(AOTEAROA_SPECIES).indexOf(name);
+        species[name] = { h: o.H, r: o.R, variants: [0, 1].map((v) => [0, 1, 2].map((lod) => grow(5901 + k * 53 + v * 17, varyForm(o, v, 0, k), lod, 0))), turn: [0, 0] };
+      }
+      Object.assign(species, makeAotearoaForms(want));
     }
     if (desert) {
       for (const [name, o] of Object.entries(DESERT_SPECIES)) {
