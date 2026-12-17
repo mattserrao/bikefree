@@ -61,6 +61,7 @@ function flagAtlas(flags = FLAGS) {
     else if (dir === 'cali') { [['#1b2a7a', 0, 13.1], ['#c8102e', 13.1, 4.4], ['#ffffff', 17.5, 13.1], ['#c8102e', 30.6, 4.4], ['#0a7a3c', 35, 13]].forEach(([col, y0, h]) => { ctx.fillStyle = col; ctx.fillRect(x, y0, 64, h + .5); }); }
     else if (dir === 'valle') { ctx.fillStyle = '#c9ccd0'; ctx.fillRect(x, 0, 64, 48); ctx.fillStyle = '#6cb4e4'; ctx.fillRect(x + 2, 2, 60, 22); ctx.fillStyle = '#ffffff'; ctx.fillRect(x + 2, 24, 60, 22); }   // (Valle del Cauca: celeste over white, a silver edge; ordinance 146, 1960)
     else if (dir === 'jp') { ctx.fillStyle = '#f7f6f2'; ctx.fillRect(x, 0, 64, 48); ctx.fillStyle = '#bc002d'; ctx.beginPath(); ctx.arc(x + 32, 24, 13.5, 0, 6.3); ctx.fill(); }   // ([japan])
+    else if (dir === 'ch') { ctx.fillStyle = '#d8232a'; ctx.fillRect(x, 0, 64, 48); ctx.fillStyle = '#ffffff'; ctx.fillRect(x + 27, 8, 10, 32); ctx.fillRect(x + 16, 19, 32, 10); }   // ([alps])
     else if (dir === 'no') { ctx.fillStyle = '#ba0c2f'; ctx.fillRect(x, 0, 64, 48); ctx.fillStyle = '#ffffff'; ctx.fillRect(x + 17, 0, 12, 48); ctx.fillRect(x, 18, 64, 12); ctx.fillStyle = '#00205b'; ctx.fillRect(x + 20, 0, 6, 48); ctx.fillRect(x, 21, 64, 6); }   // ([norway])
     else if (dir === 'fern') {   // ([new zealand] a silver fern on black)
       ctx.fillStyle = '#17191b'; ctx.fillRect(x, 0, 64, 48); ctx.strokeStyle = '#eef0f0'; ctx.lineCap = 'round';
