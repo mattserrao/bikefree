@@ -45,6 +45,10 @@
   {"id":"atlantic","name":"The Atlantic Road","kind":"scene","segments":3,"achievements":8},
   {"id":"trollstigen","name":"Trollstigen","kind":"scene","segments":3,"achievements":10},
   {"id":"dalsnibba","name":"Dalsnibba","kind":"scene","segments":4,"achievements":12},
-  {"id":"lofoten","name":"Lofoten","kind":"scene","segments":3,"achievements":7}
+  {"id":"lofoten","name":"Lofoten","kind":"scene","segments":3,"achievements":7},
+  {"id":"tremola","name":"Tremola","kind":"scene","segments":3,"achievements":9},
+  {"id":"furka","name":"Furka Pass","kind":"scene","segments":3,"achievements":9},
+  {"id":"glockner","name":"Grossglockner","kind":"scene","segments":4,"achievements":10},
+  {"id":"lavaux","name":"Lavaux","kind":"scene","segments":3,"achievements":6}
  ]
 }

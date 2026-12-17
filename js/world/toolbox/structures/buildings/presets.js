@@ -1013,3 +1013,24 @@ Object.assign(STYLE_PRESETS, {
     walls: { lap: 1 }, roofs: { seam: 1 }, forms: { gable: 1 }, roofColors: { seam: ['#eaf0f6', '#e2eaf2', '#f0f5f9'] }, deck: '#e6edf4', flowerBoxes: 0, solar: 0, dressing: { steps: .9, shrubs: 0, bins: .1, bench: .2, pots: 0, garden: 0, fence: .1, laundry: 0, dish: .05, hay: 0, bikes: .05, trough: 0 },
   },
 });
+
+// [alps, 17 Dec 2026] leventina: Airolo (granite and plain render, slab roofs, small balconies); goms: the upper Rhone's villages (sun-black larch on
+// white stone, barns, geraniums); pinzgau: Fusch (white below, timber above, wide eaves, deep balconies of flowers); riviera: Montreux to Lausanne
+// (pastel render, shutters, iron balconies, mansards, shops), lavaux: the winegrowers' villages (ochre render, tall, steep tiles, green shutters)
+const GOMS = { ...STYLE_PRESETS.cadore, maxFloors: 3, archetypes: { chalet: 1.2, cottage: .4, village: .15, farmhouse: .4, mazot: .9, block: .08, shed: .7 }, woods: ['#5a3822', '#4a3020', '#6b4428'],
+  schemes: [{ wall: '#f0ebe0', trim: '#4a3020', frame: '#f3efe4', accent: '#d8d2c2' }, { wall: '#ebe4d4', trim: '#962420', frame: '#f3efe4', accent: '#d8d2c2' }, { wall: '#f2eee4', trim: '#3f6a44', frame: '#f3efe4', accent: '#d8d2c2' }],
+  walls: { render: .55, rubble: .45 }, upper: { boards: .95 }, gable: { boards: 1 }, roofs: { lauze: .4, slate: .35, shingle: .25 }, flowerBoxes: .8, balconies: .8, shops: .06, signLocale: 'fr', stone: '#8f8d86' };
+Object.assign(STYLE_PRESETS, {
+  goms: GOMS,
+  leventina: { ...STYLE_PRESETS.cadore, maxFloors: 4, archetypes: { village: 1, cottage: .7, chalet: .15, farmhouse: .3, mazot: .1, block: .45, shed: .4 }, walls: { render: .62, rubble: .38 }, upper: { boards: .1 }, gable: { boards: .15 }, roofs: { lauze: .5, slate: .3, tile: .2 }, flowerBoxes: .35, shutters: .6, balconies: .6, stone: '#8f8d86',
+    schemes: [{ wall: '#eee6d6', trim: '#5a4434', frame: '#efe9dd', accent: '#d2c8b4' }, { wall: '#e8d9b8', trim: '#4a6a50', frame: '#efe9dd', accent: '#cfc09c' }, { wall: '#e6cdb4', trim: '#6a3a2e', frame: '#efe9dd', accent: '#cdb49a' }, { wall: '#dcdcd4', trim: '#4a5660', frame: '#efe9dd', accent: '#c2c2b8' }] },
+  pinzgau: { ...GOMS, maxFloors: 4, archetypes: { chalet: 1.2, farmhouse: .9, cottage: .3, village: .2, mazot: .15, block: .2, shed: .6 }, woods: ['#7a4e2e', '#8f6238', '#6a4228'], walls: { render: .95, rubble: .05 }, upper: { boards: .75 }, roofs: { shingle: .45, tile: .3, seam: .25 }, pitch: 24, eaveM: 1.3, rakeM: 1.1, balconies: 1, galleries: .7, flowerBoxes: 1, woodpile: .5 },
+});
+const RIVIERA = { ...STYLE_PRESETS['port-lantern'], archetypes: { village: 1, block: 1.1, cottage: .35, farmhouse: 0, chalet: 0, mazot: 0, shed: .1 }, maxFloors: 6, tallTownHouses: true, woods: ['#7a6248'],
+  schemes: [{ wall: '#f1e4c0', trim: '#4a6a50', frame: '#f5f1e6', accent: '#e0d2ac' }, { wall: '#f4efe2', trim: '#6f7a80', frame: '#f5f1e6', accent: '#ded8c6' }, { wall: '#ecd0b4', trim: '#7a4a36', frame: '#f5f1e6', accent: '#d6ba9c' }, { wall: '#e8d48e', trim: '#4a6a50', frame: '#f5f1e6', accent: '#d0bc78' }, { wall: '#dfe2dc', trim: '#4f6a80', frame: '#f5f1e6', accent: '#c6cac2' }, { wall: '#efc6b0', trim: '#5a6a5a', frame: '#f5f1e6', accent: '#d8ae98' }],
+  walls: { render: .85, ashlar: .15 }, plinth: .6, roofs: { tile: .5, slate: .3, flat: .2 }, forms: { gable: .3, hip: .35, mansard: .2, flat: .15 }, pitch: 32, shutters: .8, balconies: .7, blockBalconies: .9, balconyStyle: 'iron', shops: .4, flowerBoxes: .4, surrounds: .7, signLocale: 'fr', stone: '#c9bfa8', awningColors: ['#f2b52e', '#c8322a', '#3f6a44', '#f3efe4'] };
+Object.assign(STYLE_PRESETS, {
+  riviera: RIVIERA,
+  lavaux: { ...RIVIERA, archetypes: { village: 1.2, cottage: .4, block: .1, farmhouse: .1, shed: .2, chalet: 0, mazot: 0 }, maxFloors: 4, schemes: [{ wall: '#e6d3a4', trim: '#3f6a44', frame: '#f0ead8', accent: '#cdb98a' }, { wall: '#efe6d0', trim: '#6a3a2e', frame: '#f0ead8', accent: '#d6ccb4' }, { wall: '#dcc49a', trim: '#4a6a50', frame: '#f0ead8', accent: '#c2aa80' }, { wall: '#e4d8c4', trim: '#962420', frame: '#f0ead8', accent: '#cabea8' }],
+    walls: { render: .7, rough: .15, rubble: .15 }, roofs: { tile: 1 }, forms: { gable: .75, halfHip: .15, hip: .1 }, pitch: 42, shutters: .95, balconies: .15, shops: .15, flowerBoxes: .6 },
+});

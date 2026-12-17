@@ -78,6 +78,14 @@ function drawBoard(ctx, x, y, b) {
     const [ja, en] = (b.title || '').split('|'), L = [en, ...(k === 'col' ? [b.alt ? `標高 ${b.alt.toLocaleString('en')} m` : ''] : b.lines || [])].filter(Boolean), F = "'Hiragino Sans', 'Yu Gothic', 'Noto Sans JP', 'Noto Sans CJK JP', sans-serif";
     ctx.font = `bold ${ja.length > 12 ? 20 : ja.length > 7 ? 26 : 34}px ${F}`; ctx.fillText(ja, W / 2, L.length ? (L.length > 1 ? 38 : 46) : H / 2, W - 28);
     ctx.font = `600 ${L.length > 2 ? 15 : 18}px ${F}`; L.slice(0, 3).forEach((l, i) => ctx.fillText(l, W / 2, (L.length > 1 ? 68 : 86) + i * (L.length > 2 ? 20 : 25), W - 26));
+  } else if (b.style === 'ch' || b.style === 'at') {
+    // [alps, 17 Dec] Switzerland and Austria: main-road signs white on blue; a town's name, Swiss white on blue, Austrian black on white in a blue
+    // frame; "col" (a pass, a height): white on brown
+    const at = b.style === 'at' && k === 'town', bg = k === 'col' ? '#6b4426' : at ? '#f7f6f1' : '#1f4fa0', fg = at ? '#16181a' : '#f7f6f1'; ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = at ? '#1f4fa0' : fg; ctx.lineWidth = at ? 12 : 4; ctx.strokeRect(8, 8, W - 16, H - 16); ctx.textAlign = 'center'; ctx.fillStyle = fg;
+    const t = b.title || '', L = (k === 'col' ? [b.alt ? `${b.alt.toLocaleString('en')} m` : ''] : b.lines || []).filter(Boolean);
+    ctx.font = `bold ${t.length > 20 ? 19 : t.length > 13 ? 24 : 31}px sans-serif`; ctx.fillText(t, W / 2, L.length ? (L.length > 1 ? 38 : 46) : H / 2, W - 34);
+    ctx.font = '600 18px sans-serif'; L.slice(0, 2).forEach((l, i) => ctx.fillText(l, W / 2, (L.length > 1 ? 68 : 86) + i * 25, W - 30));
   } else if (b.style === 'no') {
     // [norway, 17 Dec] Norway's signs: black on yellow (directions, sights), a town's name black on white; "col" (a height): white on brown
     const bg = k === 'col' ? '#6b4426' : k === 'town' ? '#f7f6f1' : '#f4c518', fg = k === 'col' ? '#f7f6f1' : '#16181a'; ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);

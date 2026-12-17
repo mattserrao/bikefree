@@ -3563,6 +3563,22 @@ Alpine tour stays; the painted Côte des Brumes map stays large on top.
 - [ ] Owner's ride on each route; a real phone (Paris is the heaviest: many buildings).
 - Paris rides past the Louvre through the Place du Carrousel, not the tunnel under the Tuileries the real circuit takes.
 
+## v1.16.0 — Switzerland and Austria row (branch `alps-test`, 17 Dec)
+
+Owner: "proceed with Austria and Switzerland the South Africa expansions using the same format as above. Ask questions as needed." Answers: the
+Grossglockner in early summer between snow walls, a second start at Ferleiten; both regions on their own branches, left for review.
+
+- [x] Routes (`tools/alps_scenes.py`): Tremola 12.4 km / 894 m (Airolo → the Gotthard Pass, the last 5 km on granite setts), Furka Pass 16.6 km /
+      1,079 m (Oberwald → Gletsch → the Belvédère → the pass), Grossglockner 21.1 km / 1,713 m (Fusch → Ferleiten → the Edelweiss-Spitze),
+      Lavaux 28.7 km / 200 m (Chillon → Montreux → Vevey → Ouchy).
+- [x] Blender kits `models/alpen/{gotthard,furka,glockner,lavaux}.json` (`tools/blender/alpen/alpen.py`): about 45 models. Plants: the "alps" pack.
+- [x] Toolbox: building styles leventina, goms, pinzgau, riviera, lavaux; signs and boards "ch" and "at"; the Swiss flag at the roadside.
+- [x] Tour of the High Passes (4 stages); kit: five jerseys (a new pattern, `edelweiss`), the winner's jersey and shorts, two frames, helmet,
+      glasses, socks, tyres, tape, gloves, the yodel emote (the sixteenth: key ;); segments and achievements; two flags; on the globe.
+- Not like the real ones: the mail coach, steam train, snow blowers and alphorn players always stand there; the snow walls are placed by hand;
+  some chalets, barns, terraces and boats added; most waterfalls placed where the cliffs have gullies; race names invented.
+- [ ] Ride it on the owner's devices; then merge.
+
 ## v1.15.0 — Norway row (branch `norway-test`, on top of `newzealand-test`, 17 Dec)
 
 Owner: "proceed with New Zealand the Norway expansions using the same format as above". Answers: Dalsnibba keeps the whole climb and gets a start

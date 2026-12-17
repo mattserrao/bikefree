@@ -62,6 +62,8 @@ export const EMOTES = {
   whistle: { dur: 3.4, sitUp: .9, arms: { R: (t) => { const k = Math.min(1, Math.max(0, (t - 1.5) / .35)), e = k * k * (3 - 2 * k), b = t < 1.5 ? .012 * Math.sin(t * 16) : 0; return [-.15 + .6 * e, .07 + .2 * e + b - .05 * Math.max(0, t - 2.2), .24 - .16 * e]; } } },
   // ([norway, 17 Dec] cross-country: both poles planted high in front, pushed down past the hips, and up again; three strokes)
   poling: { dur: 3.8, sitUp: .8, arms: (() => { const go = (t) => { const k = Math.min(1, Math.max(0, t / .4)), u = (Math.max(0, t - .4) % 1.1) / 1.1, p = u < .45 ? u / .45 : 1 - (u - .45) / .55, e = p * p * (3 - 2 * p); return [.04 + .07 * e, (.14 - .56 * e) * k - .1 * (1 - k), .4 - .34 * e]; }; return { R: go, L: go }; })() },
+  // ([alps, 17 Dec] a yodel: both hands cupped to the mouth, then thrown wide as the echo comes back)
+  jodel: { dur: 3.8, sitUp: 1, arms: (() => { const go = (t) => { const k = Math.min(1, Math.max(0, t / .4)), f = k * k * (3 - 2 * k), o = Math.min(1, Math.max(0, (t - 2.1) / .4)), e = o * o * (3 - 2 * o), b = (1 - e) * .012 * Math.sin(t * 13); return [(-.1 + .5 * e) * f + .1 * (1 - f), (.08 + b + .3 * e) * f - .2 * (1 - f), .25 - .14 * e]; }; return { R: go, L: go }; })() },
 };
 export const EMOTE_RULES = { grade: 6, ftp: 1.2, waitS: 5, inS: 0.35, outS: 0.45 };
 const _ev = new THREE.Vector3(), _ep = new THREE.Vector3();
@@ -172,7 +174,7 @@ function logoTexture(name) {
     }, undefined, () => { delete LOGOS[name]; reject(new Error(`logo ${name} failed to load`)); });
   });
 }
-const PATTERNS = { plain: 0, bands3: 1, hoops: 2, polka: 3, sash: 4, panel: 5, rainbow: 6, fade: 7, aguayo: 8, azulejo: 9, seigaiha: 10, meandros: 11, fern: 12, knit: 13 };
+const PATTERNS = { plain: 0, bands3: 1, hoops: 2, polka: 3, sash: 4, panel: 5, rainbow: 6, fade: 7, aguayo: 8, azulejo: 9, seigaiha: 10, meandros: 11, fern: 12, knit: 13, edelweiss: 14 };
 const FRAME_DESIGNS = { plain: 0, fade: 1, splatter: 2, pearl: 3, twotone: 4 };   // [1.3.0]
 const TAPE_PATTERNS = { plain: 0, twotone: 1, camo: 2 };
 
@@ -283,6 +285,12 @@ function riderMaterial(map, kit = null, share = null) {
           }
           if (id < 7.5) return mix(uJP, uJA, smoothstep(.2, .8, t));                          // fade
           // [peru-bolivia] an aguayo: woven bands of unequal width, thin lines between, a row of diamonds in the wide one
+          if (id > 13.5) {   // [alps] edelweiss: one large flower on the chest (and the back), small ones scattered over the rest: eight woolly petals round a gold heart
+            vec2 q = vec2(abs(vRest.x) < .2 ? vRest.x : vRest.x, vRest.y - (uKS.z + uKS.w) * .5 - .03); float s = .085, z = 0.;
+            if (length(q) > .1) { vec2 c = floor(q / .062); q = (fract(q / .062) - .5) * .062 + vec2(.008 * sin(c.y * 5. + c.x), .006 * cos(c.x * 3.)); s = .016; z = mod(c.x + c.y, 2.); if (z > .5) return uJA; }
+            float r = length(q) / s, a = atan(q.y, q.x), p = abs(cos(a * 4.)), l = abs(cos(a * 4. + 1.5708));
+            if (r < .26) return uJQ; if (r < .5 + .5 * pow(p, .7)) return (s > .05 && l < .1 && r > .4) ? uJP * .84 : uJP; return uJA;
+          }
           if (id > 12.5) {   // [norway] knit: a Norwegian cardigan: flecks in rows, and across the chest a yoke of diamonds between two borders
             float h = vRest.y - (uKS.z + uKS.w) * .5 - .03, x = vRest.x, u = abs(fract(x / .07) - .5) * 2., v = abs(h);
             x = floor(x / .008) * .008; h = floor(h / .008) * .008; u = abs(fract(x / .07) - .5) * 2.; v = abs(h);
