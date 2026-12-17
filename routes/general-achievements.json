@@ -81,6 +81,12 @@
    "franschhoek",
    "swartberg",
    "chapmans"
+  ],
+  "AU": [
+   "apostles",
+   "silverton",
+   "falls",
+   "sydney"
   ]
  },
  "countries": {
@@ -134,7 +140,11 @@
   "capepoint": "ZA",
   "franschhoek": "ZA",
   "swartberg": "ZA",
-  "chapmans": "ZA"
+  "chapmans": "ZA",
+  "apostles": "AU",
+  "silverton": "AU",
+  "falls": "AU",
+  "sydney": "AU"
  },
  "achievements": [
   {
@@ -444,6 +454,17 @@
    "criteria": {
     "type": "region",
     "region": "ZA"
+   }
+  },
+  {
+   "id": "general-region-au",
+   "xp": 250,
+   "name": "Golden wattle",
+   "description": "Ride all four routes in Australia",
+   "group": "Places",
+   "criteria": {
+    "type": "region",
+    "region": "AU"
    }
   },
   {

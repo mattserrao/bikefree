@@ -158,7 +158,9 @@ export async function bootApp({ files = {}, confirm = () => true } = {}) {
     restore() {
       console.log = origLog; console.error = origErr; process.off('unhandledRejection', onError);
       for (const t of timers) clearTimeout(t);
-      globalThis.setTimeout = realSetTimeout; globalThis.setInterval = realSetInterval;
+      // ([17 Dec] the app may still be loading something: a frame loop or a timer it starts after this must not keep the finished
+      //  test process alive — on a busy machine it did, and the whole run sat there until CI's 15-minute limit)
+      globalThis.setTimeout = (...x) => { const t = realSetTimeout(...x); t.unref?.(); return t; }; globalThis.setInterval = (...x) => { const t = realSetInterval(...x); t.unref?.(); return t; };
     },
   };
   // booted: the route list is in and the selected route is in the preview

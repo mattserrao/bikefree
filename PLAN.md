@@ -3563,6 +3563,24 @@ Alpine tour stays; the painted Côte des Brumes map stays large on top.
 - [ ] Owner's ride on each route; a real phone (Paris is the heaviest: many buildings).
 - Paris rides past the Louvre through the Place du Carrousel, not the tunnel under the Tuileries the real circuit takes.
 
+## v1.18.0 — Australia row (branch `australia-test`, 17 Dec)
+
+Owner: "Australia and Morocco. Ask questions to define them out." Answers: both without stopping, on separate branches; kit from the landscape and the wildlife,
+no Aboriginal designs; one lap of Sydney at blue hour, finishing by the Opera House; a few animals, mostly at Silverton, none on the road; a second start at Bogong.
+
+- [x] Routes (`tools/australia_scenes.py`): Twelve Apostles 17.9 km / 160 m (Princetown → Loch Ard Gorge → Port Campbell), Silverton 31.2 km / 94 m (Broken Hill →
+      Silverton → Mundi Mundi), Falls Creek 29.4 km / 1,300 m (Mount Beauty → Bogong → Falls Creek), Sydney 14.2 km / 102 m (Macquarie Street → Mrs Macquarie's
+      Point → the Harbour Bridge and back → The Rocks → the Opera House).
+- [x] Blender kits `models/southern/{apostles,silverton,falls,sydney}.json` (`tools/blender/southern/southern.py`): about 55 models; the Opera House and the Harbour Bridge.
+- [x] Plants, pack "southern": alpine ash, red gum, snow gum, mulga, Norfolk Island pine, Moreton Bay fig; wattle, banksia, saltbush, spinifex, tree ferns.
+- [x] Toolbox: styles seaside, outback, highcountry, terraces, sydney; signs, boards and flag "au"; a harbour mapped as water areas (`terrainBuild.harbours`,
+      `seaPoints`); a crowd or barriers on one side of the road (`sides`).
+- [x] Southern Cross Tour (4 stages); kit: five jerseys (a new pattern, `wattle`), the winner's jersey and shorts, two frames, helmet, glasses, socks, tyres, tape,
+      gloves, the kangaroo emote (the eighteenth: key ,); segments and achievements; the flag; on the globe.
+- Not like the real ones: the sea stacks are two thirds taller than life, so they show over the cliff's edge; Sydney's streets are ridden both ways on two lanes and the
+  bridge is turned round on at Milsons Point; riders keep right; wind turbines, animals, boats and most towers are placed by hand; race names invented.
+- [ ] Ride it on the owner's devices; then merge.
+
 ## v1.17.0 — South Africa row (branch `southafrica-test`, on top of `alps-test`, 17 Dec)
 
 Owner: "proceed with Austria and Switzerland the South Africa expansions using the same format as above". Answers: the full Chapman's Peak route and a

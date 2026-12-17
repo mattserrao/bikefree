@@ -11,7 +11,7 @@ import { bloekom, soetdoring, silwerboom, melkhout } from '../vegetation/kaap-fo
 const FORMS = { bloekom, soetdoring, silwerboom, melkhout };
 
 /** A fynbos bush: a dark heart under a coat of upright leaf sprays, flower heads on the stem ends. `head(b, x, y, z, rand)` draws one. */
-function bush(seed, n, r, h, leaf, heads, head) {
+export function bush(seed, n, r, h, leaf, heads, head) {
   const rand = randomSequence(seed), b = new Builder(), m = n * 5, at = (k, c) => { const a = k * 2.399 + rand() * .3, t = Math.sqrt((k + .5) / c); return [a, t]; };
   for (let k = 0; k < 4; k++) { const a = k * 1.7, d = k ? r * .34 : 0; b.add(blob(0), M(Math.cos(a) * d, h * .36, Math.sin(a) * d, r * .5, h * .4, r * .5, rand() * 6), leaf[2], .12, rand); }
   for (let k = 0; k < m; k++) { const [a, t] = at(k, m), d = r * .62 * t, l = h * (.42 + rand() * .2), y = h * (.5 - .34 * t * t); b.add(cone(r * .13, l, 4), M(Math.cos(a) * d, y, Math.sin(a) * d, 1, 1, .7, a, 0, t * .95), leaf[k % leaf.length], .16, rand); }
@@ -19,7 +19,7 @@ function bush(seed, n, r, h, leaf, heads, head) {
   return b.build();
 }
 /** Heath, buchu, Karoo bush: a low cushion of fine upright tufts, dotted with bloom. */
-function tuft(seed, n, r, h, cols, bloom = null) {
+export function tuft(seed, n, r, h, cols, bloom = null) {
   const rand = randomSequence(seed), b = new Builder(); b.add(blob(0), M(0, h * .3, 0, r * .62, h * .36, r * .62, rand() * 6), cols[0], .1, rand);
   for (let k = 0; k < n; k++) {
     const a = k * 2.399 + rand() * .4, t = Math.sqrt((k + .5) / n), d = r * .66 * t, l = h * (.6 + rand() * .3) * (1 - .3 * t), y = h * .18 * (1 - t), g = t * .8; b.add(cone(r * .1, l, 3), M(Math.cos(a) * d, y, Math.sin(a) * d, 1, 1, 1, a, 0, g), cols[k % cols.length], .16, rand);

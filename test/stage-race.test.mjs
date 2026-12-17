@@ -113,7 +113,7 @@ test('tour XP and kit: the stage × 1.25, the tour\'s end, a jersey kept unlocks
 });
 
 test('the prebuilt tours: the four, then the Côte des Brumes ones ([brumes tours]); Les 21 Virages starts at Le Bourg-d\'Oisans', () => {
-  assert.deepEqual(TOURS.map((t) => t.id), ['tour-kerbrume', 'tour-pic', 'tour-braise', 'tour-dunes', 'grand-tour-brumes', 'corsa-quattro-terre', 'vuelta-al-valle', 'vuelta-altiplano', 'vuelta-cuatro-vientos', 'kaze-tour', 'tour-of-the-gods', 'tour-long-white-cloud', 'tour-of-the-fjords', 'tour-high-passes', 'tour-cape', 'tour-legendes', 'alpine', 'west-coast', 'upstate-ny']);
+  assert.deepEqual(TOURS.map((t) => t.id), ['tour-kerbrume', 'tour-pic', 'tour-braise', 'tour-dunes', 'grand-tour-brumes', 'corsa-quattro-terre', 'vuelta-al-valle', 'vuelta-altiplano', 'vuelta-cuatro-vientos', 'kaze-tour', 'tour-of-the-gods', 'tour-long-white-cloud', 'tour-of-the-fjords', 'tour-high-passes', 'tour-cape', 'tour-southern-cross', 'tour-legendes', 'alpine', 'west-coast', 'upstate-ny']);
   assert.ok(TOURS.filter((t) => !t.grand).every((t) => t.stages.length >= 1 && t.stages.length <= 4));
   const grand = TOURS.find((t) => t.grand);
   assert.equal(grand.stages.length, 8, 'the grand tour: 8 stages (the builder\'s 4-stage limit is for your own)');
