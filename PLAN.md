@@ -3563,6 +3563,25 @@ Alpine tour stays; the painted Côte des Brumes map stays large on top.
 - [ ] Owner's ride on each route; a real phone (Paris is the heaviest: many buildings).
 - Paris rides past the Louvre through the Place du Carrousel, not the tunnel under the Tuileries the real circuit takes.
 
+## v1.13.0 — New Zealand row (branch `newzealand-test`, 16 Dec)
+
+Owner: "proceed with New Zealand the Norway expansions using the same format as above. Ask questions as needed." Answers: through Homer Tunnel,
+the finish outside its far end; no Māori designs (silver fern, lupins, sheep, jade); crowds at each finish; each region on its own branch, both
+left for review.
+
+- [x] Routes (`tools/newzealand_scenes.py`): Aoraki / Mount Cook 28.0 km / 337 m (Lake Pukaki → the village), Crown Range 16.1 km / 716 m
+      (Arrowtown → the Zig Zag → the summit), Milford Road 18.3 km / 930 m (the fiord → Homer Tunnel's far end), Queenstown 21.9 km / 166 m
+      (Arrowtown → Lake Hayes → the beach).
+- [x] Blender kits `models/aotearoa/{aoraki,milford,crown,queens}.json` (`tools/blender/aotearoa/aotearoa.py`): about 45 models.
+- [x] Plants, pack "aotearoa": silver and mountain beech, rimu, cabbage tree, gold poplar, maples, golden willow; tussock, flax, ferns, lupins.
+- [x] Toolbox: building styles otago, queenstown, alpine-nz; shop signs and boards "nz"; `far_terrain_route.py --raise` (one peak drawn taller);
+      `atmosphere.haze` (the morning's valley haze, now in the schema); waterfalls placed by scanning the survey's cliffs for gullies.
+- [x] Tour of the Long White Cloud (4 stages); kit: five jerseys (a new pattern, `fern`), the winner's jersey and shorts, two frames, helmet,
+      glasses, socks, tyres, tape, gloves, the sheepdog whistle emote (the fourteenth: key [); segments and achievements; the flag.
+- Not like the real ones: Aoraki stands 1,650 m taller than it is (a nearer ridge hides it from its own village); riders keep right; the
+  falls are placed where the cliffs have gullies, not from a map; some shops, cottages, vineyards and flocks added; race names invented.
+- [ ] Ride it on the owner's devices; then merge.
+
 ## v1.12.0 — Greece row (branch `greece-test`, 16 Dec)
 
 Owner: "proceed with Greece using the same format as above. Ask questions as needed." Answers: the full 42 km marathon; a mood per route

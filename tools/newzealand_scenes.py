@@ -29,7 +29,7 @@ from citylib import dem
 FERN, NZ, JADE, GOLD = ['fern'], ['nz'], ['h', '#3f8a72', '#f2efe6', '#3f8a72'], ['h', '#d9a832', '#f2efe6', '#7a3a2c']
 WORDS = ['GO!', 'GO GO GO!', 'CHOICE!', 'SWEET AS!', 'GOOD ON YA!', 'DIG IN', 'NEARLY THERE', 'GO MATE!', 'HARD OUT!', 'GO TESS', 'GO HAMISH', 'SEND IT', 'LEGS!']
 CARS = ('nz_waka', 'nz_wakab', 'nz_ute', 'nz_camper')
-TREES = {'tawhai0': 'tawhai', 'tawhairiki0': 'tawhairiki', 'maplegold0': 'maplegold', 'maplered0': 'maplered', 'wiro0': 'wiro', 'tikouka0': 'tikouka', 'tikouka1': 'tikouka', 'tikouka2': 'tikouka', 'rimu0': 'rimu', 'rimu1': 'rimu', 'poplar0': 'poplar', 'poplar1': 'poplar', 'ponga0': 'treefern', 'ponga1': 'treefern'}
+TREES = {'tawhai0': 'tawhai', 'tawhairiki0': 'tawhairiki', 'maplegold0': 'maplegold', 'maplered0': 'maplered', 'wiro0': 'wiro', 'tikouka0': 'tikouka', 'tikouka1': 'tikouka', 'tikouka2': 'tikouka', 'rimu0': 'rimu', 'rimu1': 'rimu', 'poplar0': 'goldpoplar', 'poplar1': 'goldpoplar', 'ponga0': 'treefern', 'ponga1': 'treefern'}
 CROWNS = {'tawhai': [4.4, 5.5], 'tawhairiki': [3.2, 2.8], 'maplegold': [4.8, 3.4], 'maplered': [4.2, 2.8], 'wiro': [5.4, 2.2], 'tikouka': [1.8, 3], 'rimu': [3.5, 8], 'poplar': [1.8, 1.5], 'ponga': [2.8, 4]}
 ROLES = {'snag': ['tawhairiki0', 'tawhairiki0'], 'regrowth': ['tawhairiki0', 'tikouka0'], 'fireweed': 'rupi', 'log': ['karaka0', 'karaka0'], 'stump': 'karaka0', 'moss': 'kiokio', 'branch': 'piupiu', 'stone': 'toka0', 'creekShrub': 'harakeke', 'dryShrub': 'matagouri',
          'moistShrub': ['tarata', 'koromiko'], 'krummholz': ['koromiko', 'matagouri'], 'chute': ['koromiko', 'tarata'], 'talus': ['toka0', 'toka1'], 'openPlant': ['matagouri', 'wi'], 'dryPlant': 'wi', 'giants': 'tawhai|rimu|poplar', 'broadCrowns': 'tawhai|maplegold|wiro'}
@@ -103,11 +103,11 @@ def aoraki():
     S['timeOfDay'] = 'morning'; S['lighting'] = {'baked': 'morning', 'sun': {'elev': 34, 'az': 62}, 'windowM': 6000, 'tune': {'exposure': 1.1, 'top': '#2f74c4', 'horizon': '#d9e8f0', 'sun': '#fff3de', 'hemiSky': '#eaf2fa', 'hemiGround': '#b0a68c', 'hemiI': 1.2}}
     S['effects'] = {'canopyShade': {}, 'grade': {'saturation': 1.14, 'contrast': .08, 'warm': .08, 'lift': .015, 'sun': 1.1, 'sky': 1.02}}
     S['palette'] = {**S['palette'], 'grass': '#b9a962', 'meadow': '#c6b26c', 'rock': '#8f918e', 'cliff': '#8a8c88', 'cutRock': '#9a988e', 'scree': '#878a82', 'sand': '#b5b3a8', 'water': '#4fb0c4', 'shallowWater': '#8fd2d8', 'snow': '#f4f8fb', 'ice': '#cfe4ee', 'forest': '#6f7444', 'canopy': '#62683c', 'shrub': '#8a8450', 'hay': '#cdb878', 'farmland': '#b5aa62', 'village': '#a8a08c', 'villageAmount': .5, 'farTint': '#a3bacf', 'farTintAmount': .32, 'alpineScree': .12, 'turfNeutral': .75}
-    S['snowLineM'], S['treelineM'] = 2150, 1150
+    S['snowLineM'], S['treelineM'] = 1700, 1150
     S['vegetation'] = bush([{'mix': {'tawhairiki': .6, 'tikouka': .4}}], {'tawhairiki': .7, 'tikouka': .3}, {'tawhairiki': 1}, {'tawhairiki': 1}, ('wi', 'karaehe', 'wi', 'rupi', 'rupimix', 'wi', 'rupi'), [['wi', .62], ['karaehe', .9], ['wikura', 1]], forestDensity=.05, vergeDensity=1.0, coverBoost=2.2)
     S['suite'] = suite(.2, 'open tussock: matagouri on the fans, a little mountain beech by the village', .34, ['#bcac64', '#c8b672', '#a99c58', '#b2a860'], .1)
-    S['vista'] = {'rock': {'ribs': .9, 'ledges': .5, 'scree': .25, 'cuts': .5}, 'snow': {'gullies': .95, 'ledges': .6, 'blanket': .55}, 'meadow': {'mottle': 1.0}, 'forest': {'crowns': .4, 'boost': 1}, 'haze': {'strength': .07, 'rangeM': 40000, 'falloffM': 1200, 'blue': .7}, 'ridgeInk': {'strength': .28, 'thresh': .22, 'startM': 600}, 'clouds': {'count': 0, 'minM': 17000, 'maxM': 26000, 'spanM': 1500}}
-    S['atmosphere'] = {'fogNearM': 14000, 'fogFarM': 160000, 'airDensity': .000015, 'airFalloff': .0018}
+    S['vista'] = {'rock': {'ribs': .9, 'ledges': .5, 'scree': .25, 'cuts': .5}, 'snow': {'gullies': .95, 'ledges': .6, 'blanket': .75}, 'meadow': {'mottle': 1.0}, 'forest': {'crowns': .4, 'boost': 1}, 'haze': {'strength': .07, 'rangeM': 40000, 'falloffM': 1200, 'blue': .7}, 'ridgeInk': {'strength': .28, 'thresh': .22, 'startM': 600}, 'clouds': {'count': 0, 'minM': 17000, 'maxM': 26000, 'spanM': 1500}}
+    S['atmosphere'] = {'fogNearM': 14000, 'fogFarM': 160000, 'airDensity': .000015, 'airFalloff': .0018, 'haze': .08}
     S['weather'] = {'presets': ['clear', 'clouds', 'rain'], 'labels': {'clear': 'A clear, cold morning', 'clouds': 'Cloud on the Divide', 'rain': 'A nor’wester'}}
     S['farLand'] = {'file': 'routes/scenes/aoraki-far.json', 'nearM': 8200, 'holeM': 5200, 'visibilityM': 130000}; S['water'] = {'lakeReachM': 6000}
     w = lambda a, b, **o: {'fromM': a, 'toM': b, 'surface': 'worn', 'tone': 1.22, 'warm': .03, **o}
@@ -195,7 +195,7 @@ def crownrange():
     S['viewLanes'] = [{'fromM': ZIG, 'toM': TER + 300, 'widthM': 16}]
     S['suite'] = suite(.24, 'gold poplars, willows and maples round Arrowtown; matagouri on the terrace, red tussock above', .32, ['#bca05c', '#c9ae6a', '#a88f50', '#b39a58'], .02)
     S['vista'] = {'rock': {'ribs': .7, 'ledges': .5, 'scree': .4, 'cuts': .5}, 'snow': {'gullies': .8, 'ledges': .4, 'blanket': .55}, 'meadow': {'mottle': 1.0}, 'forest': {'crowns': .7, 'boost': 1.3}, 'haze': {'strength': .24, 'rangeM': 20000, 'falloffM': 1500, 'blue': .4}, 'ridgeInk': {'strength': .28, 'thresh': .22, 'startM': 500}, 'clouds': {'count': 14, 'minM': 6000, 'maxM': 17000, 'spanM': 1200}}
-    S['atmosphere'] = {'fogNearM': 7000, 'fogFarM': 90000, 'airDensity': .00008, 'airFalloff': .001}
+    S['atmosphere'] = {'fogNearM': 7000, 'fogFarM': 90000, 'airDensity': .00008, 'airFalloff': .001, 'haze': .4}
     S['weather'] = {'presets': ['clear', 'clouds', 'rain'], 'labels': {'clear': 'Late-autumn gold', 'clouds': 'Cloud over the basin', 'rain': 'A southerly'}}
     S['farLand'] = {'file': 'routes/scenes/crownrange-far.json', 'nearM': 8200, 'holeM': 5200, 'visibilityM': 110000}
     w = lambda a, b, **o: {'fromM': a, 'toM': b, 'surface': 'worn', 'tone': 1.22, 'warm': .08, **o}
@@ -229,7 +229,7 @@ def queenstown():
     END = (len(line('queenstown')) - 1) * 10; FIN = END - 60; R = random.Random(104); HAY, SHO, FRA, LAKE = 4100, 10900, 14650, 15300
     S = base('queenstown', 'Queenstown', 'Otago, New Zealand',
              'The road into town on the best evening of the year. From the old gold-rush street of Arrowtown past Lake Hayes lying like glass, over the Shotover River, and along Lake Wakatipu with the Remarkables turning pink across the water, to the beach at Queenstown Bay, where the old steamer is coming in and everyone has come down to watch.', 10404, ['models/aotearoa/queens.json'])
-    S['osm'].update(corridorM=900); S['places'].update(buildingsM=170, trimM=5.6, powerM=0); S['terrainBuild'].update(padM=9000)
+    S['osm'].update(corridorM=900); S['places'].update(buildingsM=170, trimM=5.6, powerM=0, none=[[-45.032935, 168.660864, 8], [-45.032685, 168.660152, 6], [-45.032814, 168.660628, 6]]); S['terrainBuild'].update(padM=9000)
     S['sound'] = {'note': 'a steamer’s whistle, gulls, a busker on the beach; wind in the willows at Lake Hayes', 'base': {'woods': .15, 'open': .35}}
     S['timeOfDay'] = 'golden'; S['lighting'] = {'baked': 'golden', 'sun': {'elev': 14, 'az': 292}, 'windowM': 6000, 'tune': {'exposure': 1.1, 'top': '#4a7cc2', 'horizon': '#ffcf9c', 'sun': '#ffcb8c', 'hemiSky': '#ecebf2', 'hemiGround': '#ad9c84', 'hemiI': 1.35, 'sunI': 1.45}}
     S['effects'] = {'canopyShade': {}, 'grade': {'saturation': 1.13, 'contrast': .07, 'warm': .16, 'lift': .02, 'sun': 1.1, 'sky': 1.03}}

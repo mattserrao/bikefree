@@ -45,10 +45,13 @@ export function rimu(v, lod) {
 export function poplar(v, lod) {
   const rand = randomSequence(8801 + v * 41), b = new Builder(), H = [21, 16][v % 2], R = [1.75, 1.5][v % 2], G = [['#e6b32e', '#f0c548', '#d99f24', '#c9a83a'], ['#d9ae34', '#b9a63e', '#e8c050', '#a8a046']][v % 2];
   b.as(BARK).add(cyl(.08, .32, H * .85, lod === 2 ? 4 : lod ? 5 : 7), M(), '#7d7464').as(LEAF);
-  const rows = lod === 2 ? 4 : lod ? 7 : 13, per = lod === 2 ? 1 : lod ? 2 : 4;
-  for (let k = 0; k < rows; k++) {
+  const rows = lod === 2 ? 4 : lod ? 8 : 19, per = lod === 2 ? 1 : lod ? 3 : 7;
+  for (let k = 0; k < rows; k++) {   // (upright sprays, small and many: the column's edge is ragged, lit and shaded leaf by leaf)
     const t = (k + .5) / rows, r = R * Math.pow(Math.sin(Math.PI * Math.min(.97, .16 + t * .82)), .7), y = H * (.1 + t * .86), h = H / rows;
-    for (let j = 0; j < per; j++) { const a = j / per * 6.283 + k * 1.3, d = per === 1 ? 0 : r * .42; b.add(blob(lod ? 0 : 1), M(Math.cos(a) * d, y + (rand() - .5) * .4, Math.sin(a) * d, r * (per === 1 ? 1 : .64), h * (per === 1 ? .78 : .95), r * (per === 1 ? 1 : .64), rand() * 6), G[(k + j) % 4], .14, rand); }
+    for (let j = 0; j < per; j++) {
+      const a = j / per * 6.283 + k * 1.3 + rand() * .5, d = per === 1 ? 0 : r * (.45 + rand() * .3), s = per === 1 ? r : r * (lod ? .55 : .3 + rand() * .16);
+      b.add(blob(0), M(Math.cos(a) * d, y + (rand() - .5) * h, Math.sin(a) * d, s, h * (per === 1 ? .78 : lod ? .95 : 1.1 + rand() * .7), s, rand() * 6, (rand() - .5) * .25, (rand() - .5) * .25), G[Math.floor(rand() * 4)], .2, rand);
+    }
   }
   return b.build();
 }
@@ -57,6 +60,6 @@ export function poplar(v, lod) {
 export function makeAotearoaForms(want = () => true) {
   const out = {}, three = (f, v) => [0, 1, 2].map((lod) => f(v, lod));
   const add = (name, f, h, r, vs) => { if (want(name)) out[name] = { h, r, variants: vs.map((v) => three(f, v)), turn: vs.map(() => 0) }; };
-  add('tikouka', tikouka, 6.5, 1.9, [0, 1, 2]); add('rimu', rimu, 24, 3.6, [0, 1]); add('poplar', poplar, 20, 1.8, [0, 1]);
+  add('tikouka', tikouka, 6.5, 1.9, [0, 1, 2]); add('rimu', rimu, 24, 3.6, [0, 1]); add('goldpoplar', poplar, 20, 1.8, [0, 1]);
   return out;
 }
