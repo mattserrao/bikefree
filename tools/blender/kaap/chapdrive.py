@@ -1,7 +1,7 @@
 """Chapman's Peak's own kit (models/kaap/chapdrive.json): the cliff road, the Sentinel, and the sea fronts from Hout Bay to Sea Point. [route polish, 18 Dec 2026]
 
-  Cliff      za_rockkransa, b, c (14 m of layered sandstone over grey granite, beside the road), za_rockgala, b (8.2 m of the concrete half-tunnel, its back wall raw rock),
-             za_rockhanga, b (8.2 m of road under an overhang of rock), za_rockgraniet, b (granite whalebacks by the road), za_rockstacksee (a granite cove with foam),
+  Cliff      za_rockkransa, b (14 m of layered sandstone over grey granite, beside the road), za_rockgala, b (8.2 m of the concrete half-tunnel, its back wall raw rock),
+             za_rockhanga (8.2 m of road under an overhang of rock), za_rockgranietb (granite whalebacks by the road), za_rockstacksee (a granite cove with foam),
              za_peakrock (the Sentinel: 331 m; one level, it is never near), za_tolhekarch (the toll gate over the road), za_rockfort (the East Fort's blockhouse), za_rockluiperd (the bronze leopard)
   Built      za_havenpier (the harbour's mole, sheds and masts), za_villaa, b, c (glass and white terraces), za_tuinmuur, b (12 m of garden wall with a gate), za_strook, b, c (the palm strip's
              restaurants), za_hotela (a seaside hotel with a veranda), za_hotelb (a long white hotel under the mountain), za_kramat (a white shrine with a green dome), za_palmrock (a tall full palm),
@@ -13,7 +13,7 @@ import base64, json, math, random, sys
 import numpy as np
 OUT = 'models/kaap/chapdrive.json'; PLASTER, TIMBER, PANTILE, SLATE, SLABS, RUBBLE = 3, 4, 5, 6, 11, 15
 hexc = lambda h: np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)], float) if isinstance(h, str) else np.asarray(h, float)
-BEDS = [hexc(c) for c in ('#9b9a93', '#85857f', '#b0ada0', '#74726c', '#979690', '#a58e74', '#7f7e79', '#b6b2a4', '#7b7670', '#8f8e88', '#a39f94')]; GRAN = [hexc(c) for c in ('#8f9396', '#9da1a1', '#7f8487', '#979a98')]
+BEDS = [hexc(c) for c in ('#9b9a93', '#85857f', '#b0ada0', '#74726c', '#979690', '#a58e74', '#7f7e79', '#b6b2a4', '#7b7670', '#8f8e88', '#a39f94')]; GRAN = [hexc(c) for c in ('#97958f', '#a5a299', '#87857f', '#9c9991')]
 WIT, WIT_D, GLASS, DARK, GREEN, GREEN_D, LIT = '#f3f0e8', '#d9d5ca', '#3d5560', '#33383b', '#66794a', '#4f6140', '#ffd9a0'
 
 
@@ -81,7 +81,7 @@ def krans(lod, H, sd, W=14.):
     for i in range(n + 1):
         u = i / n; x = (u - .5) * W; e = max(0, abs(u - .5) * 2 - .7) / .3; top = H * (1 + .2 * f(x * .5, 3)); dip = .35 * math.sin(x * .33 + sd) + .25 * math.sin(x * .9 + sd * 2); row, col = [], []; block = cr[int(u * 9.99)]
         for k, z in enumerate(zs):
-            zz = min(z + (dip if k > 2 else 0), top); lean = .8 - max(0, zz) * .16 - .9 * e ** 2.2 + .5 * f(x, zz * .8) + (block if zz > 1.4 else block * .4)
+            zz = min(z + dip * .8 * min(1, max(0, z - 1.5) / 3), top); lean = .8 - max(0, zz) * .16 - .9 * e ** 2.2 + .5 * f(x, zz * .8) + (block if zz > 1.4 else block * .4)
             o = off[k] if zz > 1.4 else .25
             if k and k < len(zs) - 1 and zz > 1.4: row.append((x, lean + o, zz)); row.append((x, lean + off[k + 1 if k + 1 < len(off) else k] - .12, zz + (.12 if z < top else 0)))
             else: row.append((x, lean + o, zz))
@@ -95,7 +95,6 @@ def krans(lod, H, sd, W=14.):
     return S
 def rockkransa(l): return krans(l, 10.5, 3)
 def rockkransb(l): return krans(l, 12.6, 11)
-def rockkransc(l): return krans(l, 9.2, 23)
 
 
 def hang(lod, sd, concrete):
@@ -119,12 +118,10 @@ def hang(lod, sd, concrete):
 def rockgala(l): return hang(l, 4, True)
 def rockgalb(l): return hang(l, 19, True)
 def rockhanga(l): return hang(l, 7, False)
-def rockhangb(l): return hang(l, 28, False)
 
 
 def boulders(S, L, lod, sd, foot='#6f6a60'):
     for k, (x, y, r, h) in enumerate(L): S.blob((x, y, h * .25), (r * 1.15, r * .9, h), GRAN[(k + sd) % 4] * (1 + .03 * (k % 3)), (13, 9, 6)[lod], (7, 5, 3)[lod], sd * 20 + k, .13, foot, '#b09a78' if k % 2 == 0 else '#74777a')
-def rockgraniet(lod): S = Soup(); boulders(S, [(0, 0, 2.6, 2.4), (3.4, .8, 1.5, 1.3), (-3.3, .5, 1.9, 1.5), (1.7, 1.9, .9, .7), (-1.4, 2.2, .7, .5)], lod, 1); return S
 def rockgranietb(lod): S = Soup(); boulders(S, [(0, -1, 4.2, 4.6), (4.8, 0, 2.6, 2.6), (-4.6, -.4, 3, 3.1), (2.4, 2.6, 1.3, 1), (-2.2, 2.9, 1.6, 1.2), (7.6, 1, 1.2, .9)], lod, 2); return S
 def rockstacksee(lod):
     """A granite cove: great rounded boulders in the sea, white water round their feet. 46 m along x; stands at sea level."""
@@ -164,7 +161,7 @@ def apostelpeakb(l): return apostel(67, 235, 330)
 
 def speelplek(lod):
     """The playground on the promenade: swings, a slide from a little tower, a climbing dome, children, 14 m along x."""
-    S = Soup(); R, B, Y = '#c8503e', '#3f7f9a', '#e0b24a'; S.box(-7, 7, -2.6, 2.6, -.8, .05, '#c9a98a', SLABS)
+    S = Soup(); R, B, Y = '#c8503e', '#3f7f9a', '#e0b24a'; S.box(-7, 7, -2.6, 2.6, -.8, .05, '#a8a088', 0, '#c0a88e')
     def rod(a, b, r, c):
         d = np.array(b, float) - a; l = np.linalg.norm(d); d /= l; u = np.cross(d, (0, 0, 1) if abs(d[2]) < .9 else (1, 0, 0)); u /= np.linalg.norm(u); v = np.cross(d, u); A = [math.tau * k / 4 for k in range(5)]; o = lambda p, q: np.array(p, float) + (u * math.cos(q) + v * math.sin(q)) * r
         [S.both([o(a, p), o(a, q), o(b, q), o(b, p)], c) for p, q in zip(A, A[1:])]
@@ -230,11 +227,12 @@ def panes(S, G, x0, x1, y, z0, z1, k, sd=0, frame=DARK, s=1):
     S.box(x0 - .06, x1 + .06, *sorted((y - s * .02, y - s * .12)), z0 - .08, z1 + .08, frame, 0, skip='u')
 
 
+def drive(S, x0, x1, y0, y1): z = -.55; S.face([(x0, y0, .03), (x1, y0, .03), (x1, y1, z), (x0, y1, z)], '#a39d90', SLABS, (0, 0, 1)); [S.face([(x, y0, .03), (x, y1, z), (x, y1, z - .8), (x, y0, -1.4)], '#8a8a6a', 0, (x - (x0 + x1) / 2, 0, 0)) for x in (x0, x1)]   # (down to the verge)
 def villa(lod, sd, W, C, T, slat):
     """A house on the Atlantic slope: garage and gate at the street, terraces of glass stepped back above it, a pool's edge, plants spilling over."""
     S, G = Soup(), (Soup() if lod == 0 else None); R = random.Random(sd); k = (5, 4, 2)[lod]; L = []
     S.box(-W / 2, W / 2, -7, 5, -3, 3, C, PLASTER, '#b9b2a4'); S.box(-W / 2 - .2, W / 2 + .2, 4.9, 5.25, -3, 3.9, T, RUBBLE); gx = -W / 2 + 3.2; S.box(gx - 2.6, gx + 2.6, 5.25, 5.3, 0, 2.7, WIT_D); gate(S, gx - 2.4, gx + 2.4, .03, 2.5, 5.33, slat, (12, 8, 1)[lod], lod < 2); gate(S, W / 2 - 3, W / 2 - 1.9, .03, 2.35, 5.3, slat, (4, 2, 1)[lod], False); S.box(W / 2 - 3.6, W / 2 - 1.3, 5.2, 6.1, 2.6, 2.75, WIT)
-    S.box(gx - 2.7, gx + 2.7, 5.2, 9.8, -2, .02, '#aba495', SLABS); S.box(W / 2 - 3.1, W / 2 - 1.8, 5.2, 9.8, -2, .02, '#aba495', SLABS)   # the drive and the path to the road
+    drive(S, gx - 2.7, gx + 2.7, 5.2, 10); drive(S, W / 2 - 3.1, W / 2 - 1.8, 5.2, 10)   # the drive and the path to the road
     for f, (a, b, y) in enumerate(((-W / 2 + .6, W / 2 - 2.4, 2.4), (-W / 2 + 3.2, W / 2 - .4, .2))[:2]):
         z = 3 + 3.2 * f; S.box(a, b, -7, y, z, z + 3.1, (C, WIT)[f], PLASTER); S.box(a - .5, b + .5, -7, y + 2.1, z + 3.1, z + 3.35, WIT, PLASTER); q = a + (b - a) * (.3 if f else .0); panes(S, G, q + .4, b - .4, y + .06, z + .15, z + 2.75, k, sd + f)
         f and S.box(a + .2, q + .1, y, y + .1, z, z + 3.1, slat, TIMBER); S.box(a - .2, b + .2, y + 1.95, y + 2.0, z + 3.35 if f else z, z + (4.3 if f else .95), '#b9d0d2'); S.box(a, a + .25, y, y + 2, z, z + 3.1, C)
@@ -246,7 +244,7 @@ def villab(l): return villa(l, 2, 13, '#d9d4c8', '#8f887a', '#625a52')
 def villac(l): return villa(l, 3, 17, '#f4f1ea', '#b9ae9a', '#8c7d6a')
 
 
-def tree(S, x, y, h, r, c, lod, sd): S.cyl(x, y, -1, h * .6, .16, .11, '#6f5f50', (6, 4, 3)[lod], False); [S.blob((x + r * .5 * math.cos(k * 2.1 + sd), y + r * .4 * math.sin(k * 2.1 + sd), h * .72 + .35 * r * (k == 2)), (r * .8, r * .8, r * .62), hexc(c) * (1 + .07 * (k - 1)), (8, 6, 5)[lod], (4, 3, 2)[lod], k + sd, .22) for k in range(3 if lod < 2 else 1)]
+def tree(S, x, y, h, r, c, lod, sd): S.cyl(x, y, -1, h * .6, .16, .11, '#6f5f50', (6, 4, 3)[lod], False); [S.blob((x + r * .5 * math.cos(k * 2.1 + sd), y + r * .4 * math.sin(k * 2.1 + sd), h * .72 + .35 * r * (k == 2)), (r * .8, r * .8, r * .62), hexc(c) * (1 + .07 * (k - 1)), (8, 6, 5)[lod], (4, 3, 2)[lod], k + sd, .22) for k in range((3, 2, 1)[lod])]
 def gate(S, x0, x1, z0, z1, y, c, n, rail=True):
     """Upright boards between posts, two rails across them."""
     w = (x1 - x0) / n; [S.box(x0 + w * k + .02, x0 + w * (k + 1) - .02, y - .04, y + .04, z0, z1 + .1 * math.sin(math.pi * (k + .5) / n), hexc(c) * (1, .88, .95)[k % 3]) for k in range(n)]
@@ -256,14 +254,14 @@ def tuinmuur(lod, b=False):
     S, G = Soup(), (Soup() if lod == 0 else None); C, K = ('#a39d90', RUBBLE) if b else ('#e6e0d4', PLASTER); H = 1.0 if b else 1.75; R = random.Random(8 + b)
     for x0, x1 in ((-6.05, 1.1), (4.9, 6.05)): S.box(x0, x1, -.2, .2, -1.6, H, C, K); S.box(x0, x1, -.27, .27, H, H + .1, WIT_D if not b else '#b5afa2')
     for x in (1.1, 4.9): S.box(x - .28, x + .28, -.3, .3, -1.6, 2.2, C, K); S.box(x - .34, x + .34, -.36, .36, 2.2, 2.32, WIT_D); (G or S).box(x - .1, x + .1, -.1, .1, 2.32, 2.55, LIT)
-    gate(S, 1.4, 4.6, .08, 1.75, 0, '#56605c' if b else '#85705a', (11, 6, 1)[lod], lod < 2); S.box(1.3, 4.7, .1, 1.9, -1, .03, '#aba495', SLABS)
+    gate(S, 1.4, 4.6, .08, 1.75, 0, '#56605c' if b else '#85705a', (11, 4, 1)[lod], lod < 1); drive(S, 1.3, 4.7, .1, 2.3)
     if b:
-        for k in range((9, 5, 2)[lod]): n = (9, 5, 2)[lod]; x = -5.9 + 6.8 * (k + .5) / n; S.blob((x, -.45, 1.15), (4.2 / n * 1.15, .55, .95 + R.uniform(-.08, .08)), R.choice(('#5f7050', '#6a7b59', '#566649')), (7, 6, 5)[lod], (4, 3, 2)[lod], k, .1)
+        for k in range((9, 4, 2)[lod]): n = (9, 4, 2)[lod]; x = -5.9 + 6.8 * (k + .5) / n; S.blob((x, -.45, 1.15), (4.2 / n * 1.15, .55, .95 + R.uniform(-.08, .08)), R.choice(('#5f7050', '#6a7b59', '#566649')), (7, 5, 5)[lod], (4, 2, 2)[lod], k, .1)
     else:
-        for k in range((24, 9, 3)[lod]):   # (it climbs over the wall in places and hangs down its face)
-            x = R.choice((-4.6, -4.2, -1.2, -.6)) + R.gauss(0, .62); r = R.uniform(.2, .4) * (1, 1.6, 2.4)[lod]; S.blob((x, .12 + R.uniform(-.15, .18), H - abs(R.gauss(0, .42)) + .2), (r * 1.3, r * .8, r), R.choice(('#a8587e', '#b97292', '#93476c', '#c796a6', '#6a7a54', '#5f7050', '#748460')), (6, 5, 4)[lod], (3, 2, 2)[lod], k, .35)
+        for k in range((24, 7, 3)[lod]):   # (it climbs over the wall in places and hangs down its face)
+            x = min(.5, max(-5.4, R.choice((-4.6, -4.2, -1.2, -.6)) + R.gauss(0, .62))); r = R.uniform(.2, .4) * (1, 1.3, 1.8)[lod]; S.blob((x, .12 + R.uniform(-.15, .18), H - abs(R.gauss(0, .42)) + .2), (r * 1.3, r * .8, r), R.choice(('#a8587e', '#b97292', '#93476c', '#c796a6', '#6a7a54', '#5f7050', '#748460')), (6, 4, 4)[lod], (3, 2, 1)[lod], k, .35)
     tree(S, -3.6 if b else -2.2, -3.4, 5.4 if b else 4.4, 1.9, '#62714c' if b else '#73805a', lod, 2 + b); tree(S, 5.6, -5.5, 6.4, 2.1, '#566549', lod, 5)
-    for k in range((5, 3, 0)[lod]): S.blob((-5.2 + 2.6 * k, -1.6 - (k % 2) * .8, .5), (.9, .8, .9 + .3 * (k % 2)), R.choice(('#66764f', '#7c8660', '#a98f9a')), 7, 3, k + 9, .25)
+    for k in range((5, 0, 0)[lod]): S.blob((-5.2 + 2.6 * k, -1.6 - (k % 2) * .8, .5), (.9, .8, .9 + .3 * (k % 2)), R.choice(('#66764f', '#7c8660', '#a98f9a')), 7, 3, k + 9, .25)
     return S, G
 
 
@@ -360,7 +358,7 @@ def havenpier(lod):
 
 ONE = {'apostelpeaka', 'apostelpeakb', 'peakrock', 'havenpier'}
 TWO = {'rockstacksee', 'speelplek', 'tolhekarch', 'rockfort', 'rockluiperd', 'strooka', 'strookb', 'strookc', 'hotela', 'hotelb', 'kramat', 'paviljoen'}   # (one near level, one far)
-MODELS = [rockkransa, rockkransb, rockkransc, rockgala, rockgalb, rockhanga, rockhangb, rockgraniet, rockgranietb, rockstacksee, peakrock, apostelpeaka, apostelpeakb, speelplek, tolhekarch, rockfort, rockluiperd, perdekamp, perdekampb, villaa, villab, villac, tuinmuur, strooka, strookb, strookc, hotela, hotelb, kramat, palmrock, paviljoen, havenpier]
+MODELS = [rockkransa, rockkransb, rockgala, rockgalb, rockhanga, rockgranietb, rockstacksee, peakrock, apostelpeaka, apostelpeakb, speelplek, tolhekarch, rockfort, rockluiperd, perdekamp, perdekampb, villaa, villab, villac, tuinmuur, strooka, strookb, strookc, hotela, hotelb, kramat, palmrock, paviljoen, havenpier]
 def tuinmuurb(l): return tuinmuur(l, True)
 MODELS.append(tuinmuurb)
 
