@@ -4,7 +4,7 @@
 // round the rider is built, so a photo costs one still's drawing, not a whole load.
 //
 //   node tools/polish/shoot.mjs dades siena          these routes (none named: all of them)
-//   node tools/polish/shoot.mjs fuji:4700,9000 --part a   these places on it
+//   node tools/polish/shoot.mjs fuji:4700,9000@60,9000@-45 --part a   these places on it; @60: looking 60° to the left (- right), without the rider
 //   node tools/polish/shoot.mjs --shard 3/14         the third of fourteen shares (the GitHub job: .github/workflows/route-photos.yml)
 //   node tools/polish/shoot.mjs longvalley           Côte des Brumes, the quality bar, at BRUMES_AT along its rides (about half an hour;
 //                                                    only when the map changes: report.py --bar keeps what its photos measure)
@@ -45,7 +45,7 @@ export function plantKinds(packs = PACK_META) {
 export const speciesOf = (name) => name.replace(/-(lod\d?|far)$/, '').replace(/(?<=[a-z])\d+$/, '');
 
 /* ---- in the page ---- */
-async function settleAndShoot({ pos, draw }) {
+async function settleAndShoot({ pos, yaw = 0, draw }) {
   const w = window.bfWorld, t = w.terrain, real = w._render, t0 = performance.now();
   window.preview.seek(pos); w.stop(); w._render = () => {};
   let calm = 0, ready = false;
@@ -58,13 +58,16 @@ async function settleAndShoot({ pos, draw }) {
   } finally { w._render = real; }
   w.baked?.bakeNow(); w.effects?.prepare?.(); t.placed?.tick?.(w.camera, true); t.frontRow?.tick?.(w.camera, true);
   if (!draw) return { ready };
+  const cam = w.camera, q0 = cam.quaternion.clone(), rider = w.rider.group;   // (yaw: the head turned, the rider out of the picture)
+  if (yaw) { cam.quaternion.premultiply(q0.clone().setFromAxisAngle({ x: 0, y: 1, z: 0 }, yaw * Math.PI / 180)); cam.updateMatrixWorld(true); rider.visible = false; }
   w.renderer.info.autoReset = false;
   for (let k = 0; k < 8; k++) { w.renderer.shadowMap.needsUpdate = true; w.renderer.info.reset(); w._render(); }
   const url = w.renderer.domElement.toDataURL('image/jpeg', .86), i = w.renderer.info.render, m = w.renderer.info.memory;   // (read in the same task as the draw)
   // a picture with a black hole for a sky (a machine whose software renderer can't draw the dome: GitHub's, 17 Dec) is no picture
   const gl = w.renderer.getContext(), W = gl.drawingBufferWidth, hh = gl.drawingBufferHeight, px = new Uint8Array(W * 4); let black = 0, all = 0;
   for (let y = hh - 3; y > hh * .72; y -= 6) { gl.readPixels(0, y, W, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); for (let i = 0; i < px.length; i += 16) { all++; if (px[i] + px[i + 1] + px[i + 2] <= 6) black++; } }
-  return { ready, black: black / all, url, calls: i.calls, triangles: i.triangles, memory: { geometries: m.geometries, textures: m.textures, programs: (w.renderer.info.programs || []).length, heapMB: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1e6) : null } };
+  if (yaw) { cam.quaternion.copy(q0); cam.updateMatrixWorld(true); rider.visible = true; }
+  return { ready, black: yaw ? 0 : black / all, url, calls: i.calls, triangles: i.triangles, memory: { geometries: m.geometries, textures: m.textures, programs: (w.renderer.info.programs || []).length, heapMB: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1e6) : null } };
 }
 
 /** Plants round the rider, and (once a route) the placed models. Findings: { check, what, n, atM, note }. */
@@ -147,11 +150,11 @@ async function shootRoute(browser, base, id, spots, o) {
     await page.goto(`${base}/tools/world-preview.html?park=${id}&clean=1&quality=${o.quality}&pos=${spots[0].atM}`);
     await page.waitForFunction(() => window.bfWorld?.terrain && (window.bfWorld.terrain.kit || !window.bfWorld.stylized) && window.bfWorld._camInit && window.bfWorld.rider?.triangles, null, { timeout: 240000, polling: 300 });
     for (const [k, sp] of spots.entries()) {
-      const r = await page.evaluate(settleAndShoot, { pos: sp.atM, draw: !o.checksOnly });
+      const r = await page.evaluate(settleAndShoot, { pos: sp.atM, yaw: sp.yaw || 0, draw: !o.checksOnly });
       if (r.black > .04) throw new Error(`${sp.atM} m: ${Math.round(r.black * 100)} % of the sky is pure black — this machine can't draw it`);
       if (!r.ready) errors.push(`${sp.atM} m: not everything was built in time`);
       merge(await page.evaluate(lookChecks, { L: LIMITS, kinds: plantKinds(), placed: k === 0 && !o.part }));
-      if (r.url) { writeFileSync(join(dir, `${sp.atM}.jpg`), Buffer.from(r.url.split(',')[1], 'base64')); R.shots.push({ ...sp, file: `${id}/${sp.atM}.jpg`, calls: r.calls, triangles: r.triangles }); R.memory = r.memory; }
+      if (r.url) { const nm = `${sp.atM}${sp.yaw ? `@${sp.yaw}` : ''}`; writeFileSync(join(dir, `${nm}.jpg`), Buffer.from(r.url.split(',')[1], 'base64')); R.shots.push({ ...sp, file: `${id}/${nm}.jpg`, calls: r.calls, triangles: r.triangles }); R.memory = r.memory; }
     }
   } catch (e) { errors.push(`stopped: ${e.message}`); }
   await page.close();
@@ -180,7 +183,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const o = { out: opt('--out', 'tools/polish/out'), quality: opt('--quality', 'balanced'), w, h, checksOnly: flag('--checks-only'), gpu: flag('--gpu'), part: opt('--part', '') };   // (--part: the photos of some spots only; their list goes into shots-<part>.json)
   const spots = JSON.parse(readFileSync(join(ROOT, 'tools/polish/spots.json'), 'utf8'));
   // a route's own spots: fuji:4700,9000 (metres), in the place of its nine
-  for (const [i, a] of args.entries()) { const [id, at] = a.split(':'); if (at) { spots[id] = at.split(',').map((m) => ({ atM: +m, why: 'asked for' })); args[i] = id; } }
+  for (const [i, a] of args.entries()) { const [id, at] = a.split(':'); if (at) { spots[id] = at.split(',').map((m) => { const [a, yaw = 0] = m.split('@').map(Number); return { atM: a, ...(yaw ? { yaw } : {}), why: 'asked for' }; }); args[i] = id; } }
   let ids = args.length ? args : Object.keys(spots);   // (Côte des Brumes only when named: its numbers are kept in data/bar.json)
   if (shard) ids = shardOf(ids, shard);
   const unknown = ids.filter((i) => !spots[i] && i !== 'longvalley'); if (unknown.length) { console.error(`no photo spots for ${unknown.join(', ')} (tools/polish/score.py picks them)`); process.exit(2); }
