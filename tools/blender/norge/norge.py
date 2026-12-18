@@ -502,7 +502,7 @@ def murhelt(M, H, lod, sd, L=8.2, back=6.5, rise=1.1, lean=.16):
         while z < H - .12:
             h = min(H - z, R.uniform(.34, .58) * f * (1.25 if z < .6 else 1)); h = H - z if H - z - h < .22 else h; x = -L / 2
             while x < L / 2 - .02:
-                w = R.uniform(.5, 1.35) * f; w = L / 2 - x if L / 2 - x - w < .4 else w; o = R.uniform(0, .16); g = .035; j = lambda: R.uniform(-.035, .035); c = shade(STEIN[R.randrange(6)], R.uniform(.9, 1.08)); c = LAV if R.random() < .06 else c
+                w = R.uniform(.5, 1.35) * f; w = L / 2 - x if L / 2 - x - w < .4 else w; o = R.uniform(0, .16); g = .035; j = lambda: R.uniform(-.035, .035); c = shade(STEIN[R.randrange(6)], R.uniform(.9, 1.08)); c = '#99997f' if R.random() < .05 else c
                 A = [(x + g + j(), z + g + j()), (x + w - g + j(), z + g + j()), (x + w - g + j(), z + h - g + j()), (x + g + j(), z + h - g + j())]; q = [(a, Y(b) + o, b) for a, b in A]; M.face(q[::-1], c)
                 if lod < 1:
                     p = [(a, Y(b) - .12, b) for a, b in A]
@@ -510,15 +510,17 @@ def murhelt(M, H, lod, sd, L=8.2, back=6.5, rise=1.1, lean=.16):
                     if R.random() < .07 and z > 0: tuft(M, x + g, Y(z + h) + .05, z + h - .05, .55, R.randrange(999), 3)
                 x += w
             z += h
+    for e in (1, -1):   # its ends, where a run stops
+        for k in range(1 if lod == 2 else 4): a, b = -1.2 + (H + 1.2) * k / (1 if lod == 2 else 4), -1.2 + (H + 1.2) * (k + 1) / (1 if lod == 2 else 4); q = [(e * L / 2, Y(a), a), (e * L / 2, -min(back, 3), a), (e * L / 2, -min(back, 3), b), (e * L / 2, Y(b), b)]; M.face(q if e < 0 else q[::-1], STEIN[(k * 2 + (e > 0)) % 6])
     # the coping stones and the turf behind
-    n = (9, 5, 2)[lod]; xs = [-L / 2 + L * k / n for k in range(n + 1)]; zz = [R.uniform(-.06, .12) for _ in xs]; m = (3, 2, 1)[lod]; g = lambda i, j: (xs[i], Y(H) + .1 - back * j / m + (0 if j in (0, m) or i in (0, n) else R.uniform(-.4, .4)), H + zz[i] * (j == 0) + rise * j / m); P = [[g(i, j) for j in range(m + 1)] for i in range(n + 1)]
+    n = (9, 5, 2)[lod]; xs = [-L / 2 + L * k / n for k in range(n + 1)]; zz = [R.uniform(-.06, .12) for _ in xs]; m = (3, 2, 1)[lod]; g = lambda i, j: (xs[i], Y(H) + .1 - back * j / m + (0 if j in (0, m) or i in (0, n) or back < 1 else R.uniform(-.4, .4)), H + zz[i] * (j == 0) + rise * j / m); P = [[g(i, j) for j in range(m + 1)] for i in range(n + 1)]
     for i in range(n):
-        for j in range(m): q = [P[i][j], P[i + 1][j], P[i + 1][j + 1], P[i][j + 1]]; c = TUE[(i * 3 + j * 5) % 4]; M.face([q[0], q[1], q[2]], c); M.face([q[0], q[2], q[3]], shade(c, .93))
+        for j in range(m): q = [P[i][j], P[i + 1][j], P[i + 1][j + 1], P[i][j + 1]]; c = shade('#71834a', (1, .95, 1.05, .98)[(i * 3 + j * 5) % 4]); M.face([q[0], q[1], q[2]], c); M.face([q[0], q[2], q[3]], shade(c, .93))
     if lod < 1: [tuft(M, R.uniform(-L / 2, L / 2), Y(H) - R.uniform(0, 1.6), H + .05, R.uniform(.5, .9), k, 5) for k in range(9)]
     return M
 def mur(lod): return murhelt(K.Mesh(f'mur-{lod}'), 2.9, lod, 7)
-def murb(lod): return murhelt(K.Mesh(f'murb-{lod}'), 6.4, lod, 8, rise=.2, back=2.2, lean=.08)
-def murc(lod): return murhelt(K.Mesh(f'murc-{lod}'), 12, lod, 9, rise=.2, back=2.2, lean=.08)
+def murb(lod): return murhelt(K.Mesh(f'murb-{lod}'), 6.4, lod, 8, rise=0, back=.7, lean=.03)
+def murc(lod): return murhelt(K.Mesh(f'murc-{lod}'), 12, lod, 9, rise=0, back=.7, lean=.03)
 
 
 def svaberg(M, L, H, D, lod, sd, turf=.5):
@@ -555,9 +557,16 @@ def blokk(M, x, y, r, sd, lod, moss=.3):
     R = random.Random(sd); a = R.uniform(0, 6.28); n = 6 if lod < 2 else 5; sx, sy, h = r * R.uniform(.8, 1.15), r * R.uniform(.6, .9), r * R.uniform(.8, 1.25); tx, ty = R.uniform(-.3, .3), R.uniform(-.3, .3); col = STEIN[R.randrange(6)]; rad = [R.uniform(.85, 1.15) for _ in range(n)]; ca, sa = math.cos(a), math.sin(a)
     def ring_(k, z, j): return [(x + (u := math.cos(math.tau * i / n + j) * sx * k * rad[i]) * ca - (v := math.sin(math.tau * i / n + j) * sy * k * rad[i]) * sa, y + u * sa + v * ca, z + (tx * u + ty * v) * (z > 0)) for i in range(n)]
     G_ = [ring_(1.02, -r * .5, 0), ring_(1.0, h * .58, .1), ring_(.66, h, .25)] if lod < 2 else [ring_(1, -r * .4, 0), ring_(.75, h * .9, .1)]
+    g = 3 if lod < 1 and r > .9 else 2 if lod < 1 and r > .5 else 1; top = MOSE if R.random() < moss else '#9c9c84' if R.random() < .25 else shade(col, 1.1); N = noise(sd % 97)
+    def flate(a, b, c, d, base, up):   # one side, broken up: dents, streaks, moss creeping down from the top
+        P = [[tuple((a[q] * (1 - u) + b[q] * u) * (1 - v) + (d[q] * (1 - u) + c[q] * u) * v + (R.uniform(-.06, .06) * r if 0 < i_ < g and 0 < j_ < g else 0) for q in range(3)) for j_ in range(g + 1) for v in (j_ / g,)] for i_ in range(g + 1) for u in (i_ / g,)]
+        for i_ in range(g):
+            for j_ in range(g):
+                q = [P[i_][j_], P[i_ + 1][j_], P[i_ + 1][j_ + 1], P[i_][j_ + 1]]
+                for t in ((0, 1, 2), (0, 2, 3)): z = sum(q[w][2] for w in t) / 3; k_ = N(q[t[0]][0] * 1.4 + q[t[1]][1], z * 1.6); M.face([q[w] for w in t], shade('#75834e', .9 + .2 * k_) if moss > .5 and z > h * .55 and k_ > .55 else shade(base, .84 + .3 * k_ + up))
     for A, B in zip(G_, G_[1:]):
-        for i in range(n): k = (i + 1) % n; q = [A[i], A[k], B[k], B[i]]; c = shade(col, (.86, 1.02, .94, 1.08, .8, 1.0)[i % 6]); M.face([q[0], q[1], q[2]], c); M.face([q[0], q[2], q[3]], shade(c, 1.05))
-    M.face(G_[-1], MOSE if R.random() < moss else LAV if R.random() < .2 else shade(col, 1.14))
+        for i in range(n): k = (i + 1) % n; flate(A[i], A[k], B[k], B[i], shade(col, (.9, 1.0, .95, 1.04, .86, 1.0)[i % 6]), 0)
+    M.face(G_[-1], top)
 
 
 def ur(lod, sd=31, moss=.15, n=26, big=1.5):
@@ -633,18 +642,18 @@ def senter(lod):
     """The visitor centre on the plateau: long blades of board-marked concrete folded like the peaks behind, walls of raking glass between them, a rust-red steel pavilion, and the
     stream led past in broad still steps of water under a slab bridge. Front +y, 64 m along x."""
     M = K.Mesh(f'senter-{lod}')
-    def blad(X0, X1, yb, yf, hb, hf, ridge, col):   # one folded roof: up from the back to a slanting ridge, down to the front
-        m = (6, 3, 1)[lod]
+    def blad(X0, X1, yb, yf, hb, hf, ridge, col, K_):   # one folded roof: up from the back to a ridge that breaks like a skyline, down to the front
+        kz = lambda t: next(a[1] + (b[1] - a[1]) * (t - a[0]) / (b[0] - a[0]) for a, b in zip(K_, K_[1:]) if t <= b[0] + 1e-6); ky = lambda t: next(a[2] + (b[2] - a[2]) * (t - a[0]) / (b[0] - a[0]) for a, b in zip(K_, K_[1:]) if t <= b[0] + 1e-6); ts = [a[0] for a in K_] if lod else sorted({round(a[0] + (b[0] - a[0]) * q, 4) for a, b in zip(K_, K_[1:]) for q in (0, .5, 1)}); m = len(ts) - 1
         for i in range(m):
-            u, v = i / m, (i + 1) / m; X = lambda t: X0 + (X1 - X0) * t; r = lambda t: (X(t), yb + (yf - yb) * (.25 + .5 * t), ridge * (.62 + .38 * math.sin(math.pi * (.15 + .75 * t)))); B = lambda t: (X(t), yb, hb * (1 - .25 * t)); F = lambda t: (X(t) + 1.2, yf, hf * (.7 + .5 * t))
-            for q, s in (([B(u), B(v), r(v), r(u)], 1.0), ([r(u), r(v), F(v), F(u)], 1.12)): c = shade(col, s * (1, .95, 1.04)[i % 3]); M.face(q[::-1], c); M.face([(a, b, z - .45) for a, b, z in q], shade(col, .6)); 
+            u, v = ts[i], ts[i + 1]; X = lambda t: X0 + (X1 - X0) * t; r = lambda t: (X(t), yb + (yf - yb) * ky(t), ridge * kz(t)); B = lambda t: (X(t), yb, hb * (1 - .25 * t)); F = lambda t: (X(t) + 1.2, yf, hf * (.7 + .5 * t))
+            for q, s in (([B(u), B(v), r(v), r(u)], 1.0), ([r(u), r(v), F(v), F(u)], 1.12)): c = shade(col, s * (1, .93, 1.05, .97)[i % 4]); M.face(q[::-1], c); M.face([(a, b, z - .45) for a, b, z in q], shade(col, .6)); 
             q = [F(u), F(v)]; M.face([(q[1][0], q[1][1], q[1][2]), (q[0][0], q[0][1], q[0][2]), (q[0][0], q[0][1], q[0][2] - .45), (q[1][0], q[1][1], q[1][2] - .45)][::-1], BET_L)
             a, b = (X(u) + .9, yf - 1.6), (X(v) + .9, yf - 1.6); ha, hb_ = F(u)[2] - .1, F(v)[2] - .1; k = (3, 2, 1)[lod]
             for j in range(k):
                 s0, s1 = j / k, (j + 1) / k; p = lambda t, h: (a[0] + (b[0] - a[0]) * t, a[1], h); h0, h1 = ha + (hb_ - ha) * s0, ha + (hb_ - ha) * s1; M.face([p(s1, .1), p(s0, .1), p(s0, h0 * .5), p(s1, h1 * .5)], '#34454f'); M.face([p(s1, h1 * .5), p(s0, h0 * .5), p(s0, h0), p(s1, h1)], ('#7f98a3', '#93a9b1')[j % 2]); lod < 2 and bar(M, (a[0] + (b[0] - a[0]) * s0, a[1] + .06, .1), (a[0] + (b[0] - a[0]) * s0 + .5, a[1] + .06, h0), .07, '#3a3f41', 4)
-        for x, t in ((X0, 0), (X1, 1)): skrin(M, [(x, yb), (x, yf - 1)], -2, (hb * (1 - .25 * t), hf * (.7 + .5 * t)), .9, lod, (BET, BET_D, '#9a998f')); z = ridge * (.62 + .38 * math.sin(math.pi * (.15 + .75 * t))); ym = yb + (yf - yb) * (.25 + .5 * t); q = [(x, yb, hb * (1 - .25 * t)), (x, ym, z), (x, yf - 1, hf * (.7 + .5 * t))]; M.face(q, BET); M.face(q[::-1], BET_D)
+        for x, t in ((X0, 0), (X1, 1)): skrin(M, [(x, yb), (x, yf - 1)], -2, (hb * (1 - .25 * t), hf * (.7 + .5 * t)), .9, lod, (BET, BET_D, '#9a998f')); z = ridge * kz(t); ym = yb + (yf - yb) * ky(t); q = [(x, yb, hb * (1 - .25 * t)), (x, ym, z), (x, yf - 1, hf * (.7 + .5 * t))]; M.face(q, BET); M.face(q[::-1], BET_D)
         skrin(M, [(X0, yb), (X1, yb)], -2, (hb, hb * .75), 1.2, lod, (BET_D, BET, '#969588'))
-    blad(-31, -8, -8, 4, 3.4, 3.0, 8.6, BET_D); blad(-6, 14, -10, 2.5, 4.2, 3.2, 10.4, '#94938b')
+    blad(-31, -8, -8, 4, 3.4, 3.0, 9.4, BET, ((0, .5, .3), (.34, 1, .45), (.6, .58, .7), (1, .78, .5))); blad(-6, 14, -10, 2.5, 4.2, 3.2, 12.2, '#aeaca2', ((0, .46, .6), (.42, .62, .35), (.68, 1, .5), (1, .42, .7)))
     # the steel pavilion: a leaning box of rusted plates
     P = [(17, -8), (31, -6.5), (29.5, 2), (18, 3)]; skrin(M, P + P[:1], -2, 4.2, .8, lod, (CORT, CORT_D, CORT_L, '#7d432b')); Q = [(16.5, -8.6, 4.2), (31.8, -7.2, 6.2), (30.2, 2.6, 5.4), (17.4, 3.6, 4.0)]; M.face([Q[0], Q[1], Q[2]], '#9a5a3a'); M.face([Q[0], Q[2], Q[3]], '#90502f'); [M.face([(*Q[i][:2], 3.6), (*Q[(i + 1) % 4][:2], 3.6), Q[(i + 1) % 4], Q[i]], CORT_L) for i in range(4)]
     bx(M, 20.5, 27, 2.2, 2.9, .4, 3.3, '#3d505a'); lod < 2 and [bx(M, x - .06, x + .06, 2.9, 2.98, .4, 3.3, CORT_D) for x in (20.5, 22.1, 23.8, 25.4, 27)]
@@ -715,7 +724,7 @@ def tunet(lod):
             for i in range(n):
                 u, v = i / n, (i + 1) / n
                 for j in range(2 if lod < 2 else 1):
-                    m = 2 if lod < 2 else 1; P = lambda t, r: (((x0 - o) + (x1 - x0 + 2 * o) * t, (y0 + y1) / 2 + s * ((y1 - y0) / 2 + o) * (1 - r), z - o * h / ((y1 - y0) / 2) + (h + o * h / ((y1 - y0) / 2)) * r + .25) if ax == 'x' else ((x0 + x1) / 2 + s * ((x1 - x0) / 2 + o) * (1 - r), (y0 - o) + (y1 - y0 + 2 * o) * t, z - o * h / ((x1 - x0) / 2) + (h + o * h / ((x1 - x0) / 2)) * r + .25)); q = [P(u, j / m), P(v, j / m), P(v, (j + 1) / m), P(u, (j + 1) / m)]; q = q if (s > 0) != (ax == 'x') else q[::-1]; q = q[::-1] if ax == 'x' and False else q; a, b = [q[1][i_] - q[0][i_] for i_ in range(3)], [q[2][i_] - q[0][i_] for i_ in range(3)]; up = a[0] * b[1] - a[1] * b[0]; q = q if up > 0 else q[::-1]; c = TUE[(i * 3 + j + (s > 0)) % 4]; M.face(q, c); M.face([(p[0], p[1], p[2] - .3) for p in q][::-1], '#5a4632')
+                    m = 2 if lod < 2 else 1; P = lambda t, r: (((x0 - o) + (x1 - x0 + 2 * o) * t, (y0 + y1) / 2 + s * ((y1 - y0) / 2 + o) * (1 - r), z - o * h / ((y1 - y0) / 2) + (h + o * h / ((y1 - y0) / 2)) * r + .25) if ax == 'x' else ((x0 + x1) / 2 + s * ((x1 - x0) / 2 + o) * (1 - r), (y0 - o) + (y1 - y0 + 2 * o) * t, z - o * h / ((x1 - x0) / 2) + (h + o * h / ((x1 - x0) / 2)) * r + .25)); q = [P(u, j / m), P(v, j / m), P(v, (j + 1) / m), P(u, (j + 1) / m)]; q = q if (s > 0) != (ax == 'x') else q[::-1]; q = q[::-1] if ax == 'x' and False else q; a, b = [q[1][i_] - q[0][i_] for i_ in range(3)], [q[2][i_] - q[0][i_] for i_ in range(3)]; up = a[0] * b[1] - a[1] * b[0]; q = q if up > 0 else q[::-1]; c = shade('#748747', (1, .95, 1.05, .98, 1.03)[(i * 3 + j * 2 + (s > 0)) % 5]); M.face(q, c); M.face([(p[0], p[1], p[2] - .3) for p in q][::-1], '#5a4632')
                     if lod < 1 and (i + j) % 2: tuft(M, *P((u + v) / 2, (j + .5) / m), .7, i * 7 + j, 4)
             e = [P(0, 0), P(1, 0)]; bar(M, (e[0][0], e[0][1], e[0][2] - .12), (e[1][0], e[1][1], e[1][2] - .12), .17, '#8a6844', 5)
             for t in (0, 1): a, b = P(t, 0), P(t, 1); bar(M, (a[0], a[1], a[2] - .05), (b[0], b[1], b[2] + .1), .16, '#a8865a', 4)
@@ -738,7 +747,7 @@ def hytterad(lod):
         lod < 2 and bx(M, x - 2.38, x + 2.38, y - 2.58, y + 2.38, .35, 2.45, '#4a3826', skip=('t', 'b'))
         for j in range(k): a, b = .35 + 2.1 * j / k, .35 + 2.1 * (j + 1) / k; o = .02 + .06 * (j % 2); bx(M, x - 2.4 - o, x + 2.4 + o, y - 2.6 - o, y + 2.4 + o, a, b, ('#7d5a3a', '#6d4d32', '#8a6642')[(j + i) % 3], skip=('t', 'b'))
         for s in (1, -1):
-            for j in range((4, 3, 1)[lod]): m = (4, 3, 1)[lod]; u, v = y - 3.1 + 7.2 * j / m, y - 3.1 + 7.2 * (j + 1) / m; q = [(x + s * 2.95, u, 2.45), (x + s * 2.95, v, 2.45), (x, v, 4.35), (x, u, 4.35)]; M.face(q if s > 0 else q[::-1], TUE[(i + j * 2 + (s > 0)) % 4]); M.face([(a, b, c - .25) for a, b, c in (q[::-1] if s > 0 else q)], '#5a4632'); lod < 1 and tuft(M, x + s * 1.5, (u + v) / 2, 3.4, .6, i * 5 + j, 4)
+            for j in range((4, 3, 1)[lod]): m = (4, 3, 1)[lod]; u, v = y - 3.1 + 7.2 * j / m, y - 3.1 + 7.2 * (j + 1) / m; q = [(x + s * 2.95, u, 2.45), (x + s * 2.95, v, 2.45), (x, v, 4.35), (x, u, 4.35)]; M.face(q if s > 0 else q[::-1], shade('#748747', (1, .95, 1.05, .98, 1.03)[(i + j * 2 + (s > 0)) % 5])); M.face([(a, b, c - .25) for a, b, c in (q[::-1] if s > 0 else q)], '#5a4632'); lod < 1 and tuft(M, x + s * 1.5, (u + v) / 2, 3.4, .6, i * 5 + j, 4)
             bar(M, (x + s * 2.95, y + 4.12, 2.4), (x, y + 4.12, 4.45), .12, '#a8865a', 4); bar(M, (x + s * 2.98, y - 3.1, 2.35), (x + s * 2.98, y + 4.1, 2.35), .12, '#8a6844', 4); tre(M, x + s * 2.2, y + 3.7, .35, 2.5, .09, '#a8865a')
         M.face([(x + 2.4, y + 2.46, 2.4), (x - 2.4, y + 2.46, 2.4), (x, y + 2.46, 4.2)], '#86623f'); bx(M, x - 1.5, x - .5, y + 2.48, y + 2.56, .35, 2.35, '#8f2f24'); rute(M, x + 1.1, y + 2.48, 1.15, 1, .9, lod, 1, frame='#e4dcc8', bars=2)
     return M
