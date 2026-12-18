@@ -70,7 +70,7 @@ def field(rid, asset, m, side, lat, cols, rows, step=24.4, tilt=2.7):
     import math, re
     if rid not in _F:
         from citylib import dem
-        _F[rid] = [tuple(map(float, q)) for q in re.findall(r'lat="([\d.-]+)" lon="([\d.-]+)"', open(os.path.join(I.ROOT, 'routes', 'parks', f'{rid}.gpx')).read())], dem.Sampler(14, nodata_fallback=True)
+        _F[rid] = [tuple(map(float, q)) for q in re.findall(r'lat="([\d.-]+)" lon="([\d.-]+)"', open(os.path.join(I.ROOT, 'routes', 'parks', f'{rid}.gpx')).read())], dem.Sampler(14, nodata_fallback=True, kept=True)
     P, D = _F[rid]; out = []
     for c in range(cols):
         s = m + c * step; i = int(s / 10); (a, b), (e, g) = P[i - 2], P[i + 2]; k = math.cos(math.radians(a)); dx, dy = (g - b) * k, e - a; n = math.hypot(dx, dy); sg = 1 if side == 'right' else -1; rx, ry = dy / n * sg, -dx / n * sg
@@ -90,7 +90,7 @@ def scatter(R, asset, a, b, every, lats, **o):
 def river(rid, names, width, reach=520, **o):
     """The mapped river beside the road, downstream, as a stream's path."""
     import math, re
-    F = json.load(open(os.path.join(I.ROOT, 'tools', '.cache', f'osm-{rid}', 'features.json'))); W = [o_['pts'] for o_ in F['lines'] if o_['tags'].get('waterway') == 'river' and o_['tags'].get('name') in names]
+    from citylib import sources; F = sources.features(rid); W = [o_['pts'] for o_ in F['lines'] if o_['tags'].get('waterway') == 'river' and o_['tags'].get('name') in names]
     P = [tuple(map(float, q)) for q in re.findall(r'lat="([\d.-]+)" lon="([\d.-]+)"', open(os.path.join(I.ROOT, 'routes', 'parks', f'{rid}.gpx')).read())][::8]; k = math.cos(math.radians(P[0][0]))
     near = lambda p: min((p[0] - q[0]) ** 2 + ((p[1] - q[1]) * k) ** 2 for q in P) ** .5 * 111320 < reach
     joined = True

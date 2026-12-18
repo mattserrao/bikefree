@@ -23,7 +23,7 @@ import spain_scenes as E
 from italy_scenes import FINISH_VIEW, ITA_CROWNS, ITA_TREES, kit, med_vegetation, put
 from france_scenes import pinned, road_spots
 from japan_scenes import line, near
-from citylib import dem
+from citylib import dem, sources
 
 GR, LEFKO, ELIA = ['gr'], ['h', '#2f66b0', '#f7f4ec', '#2f66b0'], ['v', '#6f8a48', '#f4ead0', '#6f8a48']
 WORDS = ['ΠΑΜΕ!', 'ΠΑΜΕ, ΠΑΜΕ!', 'ΜΠΡΑΒΟ!', 'ΔΥΝΑΤΑ!', 'ΕΛΑ!', 'ΨΥΧΗ', 'OPA!', 'ΠΑΜΕ ΝΙΚΗ', 'ΕΛΑ ΣΠΥΡΟ', 'ΔΥΝΑΤΑ ΛΗΔΑ', 'ΛΙΓΟ ΑΚΟΜΑ', 'ΠΕΤΑ!', 'ΑΕΡΑ!']
@@ -34,16 +34,17 @@ DRY = {k: [['erbasecca', 1]] for k in ('east', 'alpine', 'subalpine', 'valley')}
 GREEN = {k: [['pratino', .5], ['erbaverde', .85], ['erbasecca', 1]] for k in ('east', 'alpine', 'subalpine', 'valley')}
 
 
+GROUND = dem.Sampler(14, kept=True)
 def ground(la, lo):
-    n = 2 ** 14; x = (lo + 180) / 360 * n; y = (1 - math.asinh(math.tan(math.radians(la))) / math.pi) / 2 * n; return float(dem.tile_heights(14, int(x), int(y))[int(y % 1 * 256), int(x % 1 * 256)])
+    n = 2 ** 14; x = (lo + 180) / 360 * n; y = (1 - math.asinh(math.tan(math.radians(la))) / math.pi) / 2 * n; return float(GROUND.px(int(x) * 256 + int(x % 1 * 256), int(y) * 256 + int(y % 1 * 256)))
 
 
 def churches(rid, reach, small, big, cut=95, skip=()):
     """The mapped churches near the road as Greek ones: (the sites to leave unbuilt, the placed models, their doors to the west)."""
-    F = os.path.join(I.ROOT, 'tools', '.cache', f'osm-{rid}', 'features.json'); none, out = [], []
-    if not os.path.exists(F): return none, out
+    F = sources.features(rid); none, out = [], []
+    if not F: return none, out
     P = line(rid)[::2]; k = math.cos(math.radians(P[0][0])) * 111320
-    for b in json.load(open(F))['buildings']:
+    for b in F['buildings']:
         t = b['tags']
         if not (t.get('building') in ('church', 'chapel', 'cathedral') or t.get('amenity') == 'place_of_worship'): continue
         G = b['ring']; n = len(G) - 1; la, lo = sum(q[0] for q in G[:n]) / n, sum(q[1] for q in G[:n]) / n; X = [((q[1] - lo) * k, (q[0] - la) * 110950) for q in G]

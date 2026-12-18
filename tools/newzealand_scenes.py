@@ -73,7 +73,7 @@ def lupins(R, spans, lat=(8.2, 11.5), step=15, rot=90): return [put('nz_lupins',
 
 def falls(rid, spans, rnd, reach=(130, 950), gap=170, slope=.9, n=40, wide=(9, 20)):
     """Waterfalls down the steep gullies the road looks at: the survey's ground is scanned either side of it for the hollows in its cliffs."""
-    D = dem.Sampler(14, nodata_fallback=True); P = line(rid); k = math.cos(math.radians(P[0][0])) * 111320; C = []
+    D = dem.Sampler(14, nodata_fallback=True, kept=True); P = line(rid); k = math.cos(math.radians(P[0][0])) * 111320; C = []
     g = lambda x, y, la, lo: D(la + y / 110950, lo + x / k)
     for a, b in spans:
         for m in every(a, b, 60):
@@ -252,7 +252,7 @@ def queenstown():
     S['buildingKit'] = kit([{'fromM': 0, 'toM': 6000, 'preset': 'otago'}, {'fromM': 6000, 'preset': 'queenstown'}], reachM=4000, dusk=.4); S['placeGlow'] = .85
     S['andenes'] = {'fromM': 0, 'toM': END, 'widthM': 1.7, 'frontM': 24, 'reachM': 700, 'streetsM': 34, 'maxGrade': .3, 'zones': [[0, 620], [END - 1400, END]], 'forecourts': []}
     S['paving'] = [{'fromM': 0, 'toM': 150, 'reachM': 16, 'color': '#b3a68e', 'pattern': 'slab'}, {'fromM': FIN - 260, 'toM': END, 'reachM': 20, 'color': '#b9ac96', 'pattern': 'slab'}]
-    S['treeRows'] = [row(40, 620, 8.2, sp=('maplegold0', 'maplered0'), e=13), row(1250, 2050, 9.5, e=7), row(3100, 4000, 14, 'right', ('wiro0', 'wiro0'), e=22, scale=.85), row(7000, 8200, 10, e=9), row(LAKE + 700, 17000, 9, 'left', ('tikouka0', 'tikouka1', 'tikouka2'), e=12), row(20300, FIN - 400, 8, 'left', ('tikouka0', 'tikouka2', 'maplegold0'), e=12)]
+    S['treeRows'] = [{**row(150, 620, 13.5, sp=('maplegold0', 'poplar0', 'maplered0'), e=23, scale=.82), 'gap': .12}, row(1250, 2050, 9.5, e=7), row(3100, 4000, 14, 'right', ('wiro0', 'wiro0'), e=22, scale=.85), row(7000, 8200, 10, e=9), row(LAKE + 700, 17000, 9, 'left', ('tikouka0', 'tikouka1', 'tikouka2'), e=12), row(20300, FIN - 400, 8, 'left', ('tikouka0', 'tikouka2', 'maplegold0'), e=12)]
     S['raceDay'] = race(FIN, END, [(0, 180, .6, 2, .8, 'Arrowtown'), (FRA - 60, FRA + 80, .3, 2, .8, 'Frankton'), (FIN - 820, FIN - 360, .6, 2, .88, 'Queenstown'), (FIN - 360, FIN - 120, 1.1, 3, .94, 'Queenstown Bay'), (FIN - 120, END, 1.4, 3, .97, 'Finish')], ['QT ♥', 'WAKATIPU', 'REMARKABLE', 'TO THE BEACH'], 104, [FERN, NZ, FERN, NZ, JADE, GOLD])
     S['boards'] = [info(50, 'Lakes District Dash', f'Queenstown Bay {END / 1000:.1f} km'), town(210, 'Arrowtown'), info(3040, 'Lake Hayes'), info(6350, 'Ladies Mile', 'Queenstown 15 km'), info(SHO - 60, 'Shotover River'), town(13600, 'Frankton'), info(LAKE + 260, 'Lake Wakatipu', 'Queenstown 6 km'), info(17900, 'The Remarkables', '2,319 m', side='left'), town(20700, 'Queenstown'), info(FIN - 420, 'Queenstown Bay', '0.4 km')]
     P = S['place']; side = I.uphill('queenstown', .6); up = lambda m: side(m) or 'right'

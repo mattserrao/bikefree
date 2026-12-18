@@ -11,7 +11,7 @@
                                       corner under NODATA_M) reads the next coarser zoom
 """
 import math, os
-from . import net, provenance
+from . import net, provenance, sources
 from .geo import global_px
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -104,7 +104,8 @@ def bare_sampler(points, open_m, pad_m=400, cell_m=10, spots=None, river=None):
 
 
 class Sampler:
-    def __init__(self, z=Z, pause=0.0, timeout=60, headers=None, nodata_fallback=False, min_z=10):
+    def __init__(self, z=Z, pause=0.0, timeout=60, headers=None, nodata_fallback=False, min_z=10, kept=False):
+        self.kept = kept   # (the heights kept in tools/sources first: the scene scripts', citylib/sources.py)
         self.z, self.kw = z, {'pause': pause, 'timeout': timeout, 'headers': headers}
         self.nodata_fallback, self.min_z = nodata_fallback, min_z
         self.tiles = {}
@@ -118,8 +119,10 @@ class Sampler:
 
     def px(self, gx, gy, z=None):
         z = self.z if z is None else z
-        r, g, b = self.rgb(z, int(gx // 256), int(gy // 256))[int(gx % 256), int(gy % 256)]
-        return decode(r, g, b)
+        if self.kept and (h := sources.height(z, gx, gy)) is not None: return h
+        r, g, b = self.rgb(z, int(gx // 256), int(gy // 256))[int(gx % 256), int(gy % 256)]; h = decode(r, g, b)
+        if self.kept: sources.note(z, gx, gy, h)
+        return h
 
     def __call__(self, lat, lon, z=None):
         z = self.z if z is None else z

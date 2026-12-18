@@ -81,7 +81,7 @@ def uphill(rid, lo=.8):
     """side_of(atM): 'right' / 'left' where the ground 13 m off rises at least `lo` m above the road, None on the flat or where both sides fall."""
     sys.path.insert(0, os.path.join(ROOT, 'tools'))
     from citylib import dem
-    D = dem.Sampler(14, nodata_fallback=True)
+    D = dem.Sampler(14, nodata_fallback=True, kept=True)
     P = [tuple(map(float, m)) for m in re.findall(r'lat="([\d.-]+)" lon="([\d.-]+)"><ele>([\d.-]+)', open(os.path.join(ROOT, 'routes', 'parks', f'{rid}.gpx')).read())]
     def side(m):
         i = min(len(P) - 2, max(1, int(m / 10)))

@@ -20,6 +20,7 @@ Distances (atM) are metres along the built GPX; places read off OSM (16 Dec 2026
 import json, math, os, random, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import italy_scenes as I
+from citylib import sources
 from italy_scenes import FINISH_VIEW, kit, put
 from france_scenes import pinned, road_spots
 
@@ -81,10 +82,10 @@ def alt(m, title, a, side='left'): return {'atM': m, 'kind': 'col', 'style': 'jp
 def moat_walls(rid, names, asset, step, high, reach, over=1.2):
     """Castle stone along the far banks of the mapped moats: a wall length every `step` metres of the water's edge where the land behind is
     farther from the road than the water, `over` metres showing above the bank."""
-    F = os.path.join(I.ROOT, 'tools', '.cache', f'osm-{rid}', 'features.json'); L = line(rid)[::3]; out = []
-    if not os.path.exists(F): return out
+    F = sources.features(rid); L = line(rid)[::3]; out = []
+    if not F: return out
     k = math.cos(math.radians(L[0][0])) * 111320; T = [((b - L[0][1]) * k, (a - L[0][0]) * 111320) for a, b, _ in L]; D = lambda x, y: min(math.hypot(x - u, y - v) for u, v in T); seen = []
-    for A in json.load(open(F))['areas']:
+    for A in F['areas']:
         t = A['tags']
         if names not in (t.get('name') or '') or not (t.get('natural') == 'water' or t.get('water') or t.get('waterway')): continue
         R = [((b - L[0][1]) * k, (a - L[0][0]) * 111320) for a, b in A['ring']]; s2 = sum(p[0] * q[1] - q[0] * p[1] for p, q in zip(R, R[1:] + R[:1])); sg = 1 if s2 > 0 else -1
