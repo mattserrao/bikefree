@@ -45,7 +45,7 @@ test('Meteora: a closed lap, two in a race and in the tour, a monastery on each 
   const P = points('meteora'); assert.ok(Math.abs(P[0][2] - P.at(-1)[2]) < 1.5);
   const a = read('routes/scenes/meteora.json').place.map((p) => p.asset);
   for (const m of ['megalo', 'varlaam', 'rousanou', 'nikolaos', 'triada', 'stefanos']) assert.ok(a.includes(`gr_${m}`), m);
-  assert.ok(a.filter((x) => x.startsWith('gr_vrachos')).length >= 20);
+  assert.ok(a.filter((x) => x.match(/^gr_rock[a-e]$/)).length >= 20);
 });
 
 test('Mount Olympus: up past 1,100 m, down to the monastery, up again to Prionia', () => {

@@ -171,26 +171,41 @@ def crags(rid, box, n, gap=115, road=72, skip=()):
     return out
 
 
+# [polish, 18 Dec] the sizes (m, half the width, half the depth) and heights of the pillars' kit models, at scale 1
+PILLARS = {'gr_rocka': (46, 33, 108), 'gr_rockb': (27, 24, 112), 'gr_rockc': (49, 24, 98), 'gr_rockd': (22, 18, 74), 'gr_rocke': (75, 28, 92), 'gr_mandilas': (37, 24, 64), 'gr_rousanou': (36, 18, 86), 'gr_nikolaos': (22, 19, 78)}
+def pillar(LIE, P, log, asset, m, side, lat, sc=1., rot=0, dy=0., clear=None, keep=9):
+    """A rock beside the road (lat: its middle): it stands on the lowest ground under its edge; left out, and said so, where it would come within `keep` m of any bend of the road."""
+    g = 1 if side == 'right' else -1; hw, hd, H = PILLARS[asset]; t = math.radians(rot); L = LIE.L
+    ring = [(u * math.cos(t) - v * math.sin(t), u * math.sin(t) + v * math.cos(t)) for u in (-hw * sc, -hw * sc / 2, 0, hw * sc / 2, hw * sc) for v in (-hd * sc, 0, hd * sc)]; spots = [LIE.spot(m, g * (lat + v), u) for u, v in ring]; k = math.cos(math.radians(L[0][0])) * 111320
+    gap = min(math.hypot((a - q[0]) * 111320, (b - q[1]) * k) for a, b in spots for q in L); low = min(ground(a, b) for a, b in spots); y = low - 2 * sc + dy - ground(*LIE.spot(m, 0)); top = y + H * sc
+    if gap < keep: log.append(f'{asset} {m} {side} {lat}: only {gap:.0f} m from the road, left out'); return
+    log.append(f'{asset} {m} {side}: {top:.0f} m over the road at {lat} m'); P.append(put(asset, m, side, lat, roadYM=round(y, 1), clearM=clear or round(min(hw, hd) * sc + 3), rot=rot, scale=sc)); return top
+
+
 def meteora():
     END = (len(line('meteora')) - 1) * 10; FIN = 60; R = random.Random(92); N = lambda la, lo: near('meteora', la, lo)[0]
     KAS, NIK, MEG, VAR, ROU, TRI, DOWN = N(39.7121, 21.6178), N(39.7235, 21.6247), N(39.7263, 21.6260), N(39.7250, 21.6299), N(39.7230, 21.6325), N(39.7165, 21.6412), 11000
     S = base('meteora', 'Meteora', 'Thessaly, Greece',
              'Two laps beneath the hanging monasteries. Out of Kalambaka through Kastraki, in among the pillars, and up past Saint Nicholas, Varlaam and Roussanou on their rocks to the high road, the Thessalian plain white with mist below. Round under Holy Trinity and down the long bends to the town square. An October morning.', 9202,
              ['models/ellada/meteora.json', 'models/italia/kit.json'])
-    CH = churches('meteora', 200, 'gr_xoklisi', 'gr_naos')
+    LIE = Lie('meteora'); CH = churches('meteora', 200, 'gr_xoklisi', 'gr_naos', skip=[(*LIE.spot(4905, 40), 60)])
     S['osm'].update(corridorM=1300); S['places'].update(buildingsM=200, trimM=5.4, none=CH[0] + [[39.7263, 21.6260, 90], [39.7250, 21.6299, 70], [39.7230, 21.6325, 50], [39.7235, 21.6247, 40], [39.7127, 21.6368, 70], [39.7094, 21.6397, 90]])
     S['terrainBuild'].update(padM=8000, lakes=True)
     S['sound'] = {'note': 'a monastery bell a long way up, doves, swifts round the pillars; the plateia in Kalambaka', 'base': {'woods': .35, 'open': .25}}
-    S['timeOfDay'] = 'morning'; S['lighting'] = {'baked': 'morning', 'sun': {'elev': 21, 'az': 118}, 'windowM': 6000, 'tune': {'exposure': 1.08, 'top': '#6a9ad0', 'horizon': '#f3dcc2', 'sun': '#ffe2b4', 'hemiSky': '#f4eef0', 'hemiGround': '#a89c88', 'hemiI': 1.25}}
+    S['timeOfDay'] = 'morning'; S['lighting'] = {'baked': 'morning', 'sun': {'elev': 27, 'az': 128}, 'windowM': 6000, 'tune': {'exposure': 1.08, 'top': '#4f8fd2', 'horizon': '#efe3d6', 'sun': '#ffe6bd', 'hemiSky': '#f4eef0', 'hemiGround': '#a89c88', 'hemiI': 1.25}}
     S['effects'] = {'canopyShade': {}, 'grade': {'saturation': 1.1, 'contrast': .08, 'warm': .16, 'lift': .02, 'sun': 1.14, 'sky': 1.0}}
-    S['palette'] = {**S['palette'], 'grass': '#aba35e', 'meadow': '#b5aa66', 'rock': '#958d82', 'cliff': '#8f877b', 'cutRock': '#9c9384', 'scree': '#a89f8e', 'forest': '#5f7440', 'canopy': '#526838', 'shrub': '#78824a', 'water': '#5f8a8c', 'shallowWater': '#8aa8a0', 'hay': '#b8ac6a', 'farmland': '#a8a864', 'village': '#a59a86', 'villageAmount': .65, 'farTint': '#a9b4c0', 'farTintAmount': .36, 'turfNeutral': .35}
-    S['vegetation'] = med_vegetation([{'maxM': 330, 'mix': {'roverella': .34, 'leccio': .22, 'platane': .2, 'cipresso': .12, 'ash': .12}, 'wet': {'platane': .8, 'ash': .2}}, {'mix': {'roverella': .52, 'leccio': .24, 'fieldmaple': .14, 'cipresso': .1}}], {'platane': .4, 'cipresso': .22, 'olivo': .16, 'leccio': .22}, GRASS, ['erbasecca', 'pratino', 'erbasecca', 'malva'], {'roverella': .6, 'leccio': .25, 'fieldmaple': .15}, forestDensity=.34, offRoad=True, treeScale=[.55, .85], vergeDensity=.6)
-    S['viewLanes'] = [{'fromM': 2200, 'toM': 10400, 'widthM': 22}]
-    S['vegetation']['zones']['crowns'] = {**ITA_CROWNS, 'platane': [6.6, 5.8], 'ash': [5, 4.6], 'fieldmaple': [4.5, 4]}; S['vegetation']['zones']['dryBelowM'] = 0
+    S['palette'] = {**S['palette'], 'grass': '#c0a963', 'meadow': '#cbb26e', 'forestFloor': '#9a8452', 'rock': '#aa9d8c', 'cliff': '#a39584', 'cutRock': '#ad9f8c', 'scree': '#a89f8e', 'forest': '#80794a', 'canopy': '#636d3c', 'shrub': '#8f884e', 'water': '#5f8a8c', 'shallowWater': '#8aa8a0', 'hay': '#b8ac6a', 'farmland': '#a8a864', 'village': '#a59a86', 'villageAmount': .65, 'farTint': '#a9b4c0', 'farTintAmount': .36, 'turfNeutral': 1}
+    S['vegetation'] = med_vegetation([{'maxM': 330, 'mix': {'roverella': .34, 'leccio': .22, 'platane': .2, 'cipresso': .12, 'ash': .12}, 'wet': {'platane': .8, 'ash': .2}}, {'mix': {'roverella': .56, 'leccio': .24, 'fieldmaple': .2}}], {'platane': .4, 'cipresso': .22, 'olivo': .16, 'leccio': .22}, {k: [['erbasecca', .88], ['pratino', 1]] for k in GRASS}, ['erbasecca', 'erbasecca', 'pratino', 'erbasecca'], {'roverella': .6, 'leccio': .25, 'fieldmaple': .15}, forestDensity=.36, offRoad=True, treeScale=[.6, .95], vergeDensity=.5, coverBoost=1.25)
+    Z = S['vegetation']['zones']; Z['crowns'] = {**ITA_CROWNS, 'platane': [6.6, 5.8], 'ash': [5, 4.6], 'fieldmaple': [4.5, 4]}; Z['dryBelowM'] = 0; Z['sinkM'], Z['maxSlope'] = 1.2, .8; Z['under'] = ['erbasecca', 'macchia', 'erbasecca', 'erbasecca']; Z['flowers'] = {k: ['erbasecca', 'erbasecca', 'malva', 'erbasecca'] for k in ('valley', 'subalpine', 'alpine', 'east', 'creek')}      # (October: straw, hardly a flower)
+    # the ride's chapters: planes and oaks under the rocks, low evergreen oak on the climb, open turf on the high road, the gold oak wood of the way down, ash and plum orchards, cypress and olive before the town
+    W = {'gorge': (2420, 4420), 'holm': (4420, 6560), 'oak': (7780, 9400), 'orchard': (9400, 11050), 'plain': (11050, 12300)}
+    Z['stands'] = [{'fromM': W[k][0], 'toM': W[k][1], 'reachM': 60, 'share': 1, 'mix': mix} for k, mix in (('gorge', {'platane': .45, 'roverella': .3, 'leccio': .25}), ('holm', {'leccio': .7, 'cipresso': .3}), ('oak', {'roverella': .75, 'fieldmaple': .25}), ('orchard', {'ash': .6, 'platane': .4}), ('plain', {'cipresso': .5, 'olivo': .5}))]
+    S['viewLanes'] = [{'fromM': 2200, 'toM': 7780, 'widthM': 24}]
     S['vegetation']['windows'].update(everyM=420, lengthM=260, reachM=520, downhillM=420, keep=.05, atLengthM=320, at=[KAS + 700, NIK, MEG + 100, VAR + 120, ROU, ROU + 600, 6600, TRI, 8300])
-    suite(S, 'oak and holm oak on the slopes, planes along the stream, cypress at the monasteries', .3, .3, ['#aba05a', '#b5a962', '#9a9850', '#b8ac68'], .05)
-    S['vista'] = {'rock': {'ribs': .95, 'ledges': .35, 'scree': .1, 'cuts': .7}, 'meadow': {'mottle': .9}, 'forest': {'crowns': .9, 'boost': 1.4}, 'haze': {'strength': .34, 'rangeM': 11000, 'falloffM': 600, 'blue': .4}, 'ridgeInk': {'strength': .3, 'thresh': .22, 'startM': 400}, 'clouds': {'count': 18, 'minM': 4500, 'maxM': 15000, 'spanM': 1000}}
-    S['atmosphere'] = {'fogNearM': 2600, 'fogFarM': 42000, 'airDensity': .0002, 'airFalloff': .0016}
+    suite(S, 'oak and holm oak on the slopes, planes along the stream, half of them turned; cypress at the monasteries', .3, .3, ['#b5a458', '#bca95e', '#a39a50', '#c2ad66'], .05)
+    S['suite']['trees'].update(platane1='frassinoF', roverella1='castagnoF', ash0='frassinoF', fieldmaple0='frassinoF')
+    S['vista'] = {'rock': {'ribs': .95, 'ledges': .35, 'scree': .1, 'cuts': .7}, 'meadow': {'mottle': .9}, 'forest': {'crowns': .9, 'boost': 1.4}, 'haze': {'strength': .1, 'rangeM': 16000, 'falloffM': 600, 'blue': .55}, 'ridgeInk': {'strength': .3, 'thresh': .22, 'startM': 400}, 'clouds': {'count': 18, 'minM': 4500, 'maxM': 15000, 'spanM': 1000}}
+    S['atmosphere'] = {'fogNearM': 2600, 'fogFarM': 42000, 'airDensity': .00012, 'airFalloff': .0016}
     S['weather'] = {'presets': ['clear', 'clouds', 'rain'], 'labels': {'clear': 'Morning mist', 'clouds': 'In the cloud', 'rain': 'Autumn rain'}, 'bankBaseM': 250, 'bankTop': 110, 'bank': .8, 'bankIn': ['clear', 'clouds'], 'bankFadeM': 120, 'fogInM': 900, 'fogMinM': 900, 'bankSky': True, 'bankBurnM': 2200}
     w = lambda a, b, **o: {'fromM': a, 'toM': b, 'surface': 'worn', 'tone': 1.22, 'warm': .1, **o}
     S['road'] = {'markings': 'fr', 'surface': 'worn', 'zones': [w(0, 1300, surface='fresh', tone=1.16), w(1300, KAS + 500, pavedM=6.2, centre=.6), w(KAS + 500, DOWN, pavedM=6.4, centre=.8, patches=.25), w(DOWN, END, surface='fresh', tone=1.16)]}
@@ -199,26 +214,68 @@ def meteora():
     S['mountainRoad'].update(guardwalls=[{'fromM': 2400, 'toM': DOWN, 'dropM': 3.5, 'openAtBuildingsM': 14, 'stones': ['#b0a590', '#a2977f', '#beb39c']}], culverts={'fromM': 1800, 'toM': DOWN, 'minDepthM': 3, 'maxCount': 16}, chevrons={'fromM': 2000, 'chevronDeg': 60})
     S['poles'] = {'side': 'left', 'spacingM': 42, 'lateralM': 6.2, 'toM': KAS + 600}
     S['buildingKit'] = kit([{'preset': 'thessalia'}], reachM=4200)
-    S['andenes'] = {'fromM': 0, 'toM': END, 'widthM': 1.7, 'frontM': 26, 'reachM': 800, 'streetsM': 40, 'maxGrade': .3, 'zones': [[0, 700], [KAS - 300, KAS + 260], [12100, END]], 'forecourts': []}
-    S['paving'] = [{'fromM': 0, 'toM': 190, 'reachM': 22, 'color': '#b9ae9a', 'pattern': 'slab'}, {'fromM': END - 160, 'toM': END, 'reachM': 22, 'color': '#b9ae9a', 'pattern': 'slab'}, {'fromM': MEG - 40, 'toM': MEG + 60, 'reachM': 16, 'color': '#aaa08c', 'pattern': 'plain'}]
-    S['treeRows'] = [row(200, 640, 8, scale=.8), row(KAS - 260, KAS + 200, 7.8, 'left', scale=.8), row(12300, END - 180, 8.2, scale=.85)]
+    S['andenes'] = {'fromM': 0, 'toM': END, 'widthM': 1.7, 'frontM': 26, 'reachM': 800, 'streetsM': 40, 'maxGrade': .3, 'zones': [[0, 1280], [KAS - 320, KAS + 420], [12100, END]], 'forecourts': []}
+    pave = lambda a, b, r, c='#b9ae9a', p='slab': {'fromM': a, 'toM': b, 'reachM': r, 'color': c, 'pattern': p}
+    S['paving'] = [pave(0, 700, 14), pave(700, 1000, 9), pave(END - 820, END - 170, 14), pave(END - 170, END, 30), pave(KAS - 120, KAS + 160, 11, '#b3a48a', 'sett')]
+    scrub = []                                                                                                                        # head-high holm oak strewn over the open banks of the climb and the high road
+    for sd, g in (('left', -1), ('right', 1)):
+        run = None
+        for m in range(2440, 7401, 20):
+            ok = m < 7400 and (abs(LIE.rise(m, g * 13)) < 7.5 and abs(LIE.rise(m, g * 22)) < 14 or 3440 < m < 3700 or 4440 < m < 4700)
+            if ok and run is None: run = m
+            if not ok and run is not None: (scrub.append({**row(run, m, 9.5, sd, ('leccio0',), 18, gap=.12, scale=.36), 'latToM': 34}) if m - run >= 40 else None); run = None
+    S['treeRows'] = [row(200, 640, 8, scale=.8), row(KAS - 260, KAS + 200, 7.8, 'left', scale=.8), row(12300, END - 700, 8.6, 'left', scale=.8), *scrub, {**row(W['oak'][0] + 60, W['oak'][1], 9.5, sp=('roverella0', 'roverella1', 'fieldmaple0'), e=12, scale=.8), 'latToM': 26}, *[{**row(a, b, 9, sd, ('fieldmaple0', 'fieldmaple1'), 6.5, scale=.42), 'rows': 5, 'rowM': 5.2} for a, b, sd in ((9440, 9640, 'right'), (9700, 9880, 'left'), (9960, 10160, 'right'), (10330, 10520, 'left'), (10640, 10820, 'right'), (10880, 11040, 'left'))], row(10180, 10330, 8.6, 'right', ('ash0', 'ash1'), 12, scale=.8), row(W['plain'][0], 11900, 8.8, 'left', ('cipresso0', 'cipresso1'), 9)]
+    pad = lambda m, side, w, n: {'atM': m, 'side': side, 'widthM': w, 'lengthM': n, 'style': 'asphalt'}
+    S['lookouts'] = [pad(3161, 'right', 9, 34), pad(4985, 'inland', 8, 30), pad(6680, 'right', 9, 48)]      # (the car parks the map has)
     S['raceDay'] = race(FIN, END, [(0, 120, 1.3, 3, .96, 'Kalambaka'), (120, 420, .7, 2, .88, 'Kalambaka'), (KAS - 80, KAS + 80, .4, 2, .8, 'Kastraki'), (MEG - 60, MEG + 80, .35, 2, .8, 'Great Meteoron'), (6560, 6760, .5, 2, .85, 'The high road'), (END - 620, END - 200, .7, 2, .9, 'Kalambaka'), (END - 200, END, 1.3, 3, .96, 'The plateia')], ['ΜΕΤΕΩΡΑ', 'METEORA ♥', 'ΚΑΛΑΜΠΑΚΑ', 'ΨΗΛΑ'], 92, [GR] * 4 + [LEFKO, ELIA], kom=[(6660, 'Meteora')], start=None)
     S['raceDay'].update(kmToGo=[], barriers=[{'fromM': 0, 'toM': 420}, {'fromM': END - 560, 'toM': END}]); S['raceDay']['labels'].update(finish='ΕΚΚΙΝΗΣΗ · ΤΕΡΜΑ')
     S['boards'] = [info(110, 'Γύρος των Μετεώρων|Meteora Loop', '2 laps · 13.6 km'), town(KAS - 330, 'Καστράκι|Kastraki'), info(KAS + 560, 'Μετέωρα|Meteora', '3.9 km · 6.6 %'), info(NIK - 110, 'Άγιος Νικόλαος|Saint Nicholas'), info(MEG + 30, 'Μεγάλο Μετέωρο|Great Meteoron'), info(VAR + 60, 'Βαρλαάμ|Varlaam'), info(ROU - 60, 'Ρουσάνου|Roussanou'), alt(6660, 'Μετέωρα|Meteora', 536), info(TRI - 60, 'Αγία Τριάδα|Holy Trinity'), info(TRI + 300, 'Άγιος Στέφανος|Saint Stephen'), town(12050, 'Καλαμπάκα|Kalambaka')]
-    P = S['place']; M = {'megalo': (39.7263, 21.6260, 110, 613, 150), 'varlaam': (39.7250, 21.6299, 125, 560, 150), 'rousanou': (39.7230, 21.6325, 92, 492, 200), 'nikolaos': (39.7235, 21.6247, 78, 405, 120), 'triada': (39.7127, 21.6368, 140, 575, 60), 'stefanos': (39.7094, 21.6397, 120, 580, 150)}
-    for k, (la, lo, h, top, b) in M.items(): P.append(pinned(f'gr_{k}', la, lo, b, yAbs=top - h, clearM=10))
-    bare = crags('meteora', (39.7040, 21.6120, 39.7320, 21.6560), 40, 95, 48, skip=[((la, lo), 130) for la, lo, *_ in M.values()]); kinds = (('gr_vrachos', 95), ('gr_vrachosb', 84), ('gr_vrachosc', 120))
-    for i, (pr, h, la, lo) in enumerate(bare): a, H = kinds[i % 3]; P.append(pinned(a, round(la, 6), round(lo, 6), (i * 67) % 360, yAbs=round(h + (74, 78, 102)[i % 3] - H, 1), clearM=6))
-    big = [(39.7118, 21.6285), (39.7107, 21.6311), (39.7128, 21.6258), (39.7147, 21.6240), (39.7157, 21.6277), (39.7170, 21.6243), (39.7186, 21.6216), (39.7196, 21.6268), (39.7206, 21.6302), (39.7140, 21.6322), (39.7166, 21.6312), (39.7219, 21.6278), (39.7242, 21.6338), (39.7176, 21.6185), (39.7100, 21.6345), (39.7113, 21.6235)]
-    for i, (la, lo) in enumerate(big):
-        a, H = kinds[(i * 2) % 3]; sc = (1.15, 1.4, 1.65)[i % 3]
-        if near('meteora', la, lo) and min(math.hypot((la - q[0]) * 110950, (lo - q[1]) * 85600) for q in line('meteora')[::2]) > 45 * sc: P.append(pinned(a, la, lo, (i * 83) % 360, yAbs=round(ground(la, lo) - 30 * sc, 1), clearM=8, scale=sc))
+    P = S['place']; log = []; rk = lambda *q, **o: pillar(LIE, P, log, *q, **o)
+    M = {'megalo': (39.7263, 21.6260, 187, 625, 150), 'varlaam': (39.7250, 21.6299, 263, 580, 150), 'triada': (39.7147, 21.6377, 308, 592, 60), 'stefanos': (39.7094, 21.6397, 276, 612, 60)}
+    for k, (la, lo, h, top, b) in M.items(): P.append(pinned(f'gr_{k}', la, lo, b, yAbs=top - h, clearM=10, scale={'triada': 2.2, 'varlaam': 2.1, 'megalo': 1.7, 'stefanos': 2.3}[k]))
+    # ---- the pillars, one after another, close over the road: the map's own rocks at their metres, drawn in toward the road where it lets them
+    for q in (('gr_rocka', 1180, 'right', 135, 1.15, 20), ('gr_rockc', 1500, 'right', 110, 1.1, 10), ('gr_rockb', 1800, 'left', 120, 1.1, 0), ('gr_rocka', 1962, 'right', 112, 1.0, 190), ('gr_rockd', 2190, 'right', 78, 1.5, 0), ('gr_rocka', 2560, 'left', 130, 1.25, 30), ('gr_rockc', 2300, 'left', 105, .95, 180),
+              ('gr_mandilas', 2700, 'right', 40, .8, 0), ('gr_rocka', 2925, 'left', 62, .8, 0), ('gr_nikolaos', 3330, 'left', 50, 1.6, 0), ('gr_rocke', 3470, 'right', 58, .72, 0), ('gr_rocka', 3600, 'left', 70, .85, 120),
+              ('gr_rockb', 3800, 'left', 50, .8, 90), ('gr_rockb', 3990, 'right', 48, .9, 200), ('gr_rockc', 4150, 'left', 46, .6, 0), ('gr_rocka', 4420, 'right', 78, 1.0, 60), ('gr_rousanou', 4880, 'left', 40, 1.5, 0), ('gr_rockb', 5120, 'left', 52, 1.0, 130), ('gr_rockc', 5260, 'right', 55, .7, 0),
+              ('gr_rockb', 5860, 'left', 52, .75, 0), ('gr_rockb', 6075, 'right', 44, .9, 0), ('gr_rockc', 6290, 'right', 60, .95, 0), ('gr_rockd', 6480, 'right', 58, 1.45, 0), ('gr_rockb', 6830, 'right', 105, 1.15, 70), ('gr_rocka', 6930, 'left', 62, .62, 0), ('gr_rockb', 7120, 'right', 70, .95, 0),
+              ('gr_rocka', 7640, 'right', 110, 1.0, 0), ('gr_rocke', 7930, 'left', 62, .6, 0), ('gr_rocka', 8640, 'left', 52, .5, 0), ('gr_rockc', 8960, 'right', 62, .8, 180)): rk(*q[:4], sc=q[4], rot=q[5], clear=52 if 'mandilas' in q[0] else None, dy={'gr_nikolaos': -18, 'gr_rousanou': -15}.get(q[0], 0))
+    for a, b, to in ((2460, 2690, LIE.spot(2700, 30)), (2880, 3300, LIE.spot(3330, -44)), (3160, 3560, LIE.spot(4880, -40)), (4480, 4780, LIE.spot(4880, -40)), (5920, 6100, LIE.spot(4880, -40)), (5680, 5960, M['varlaam'][:2]), (6690, 7010, M['triada'][:2]), (7440, 7700, M['triada'][:2])): LIE.toward(a, b, to, 150)      # (the trees stand back from the way to each monastery)
+    S['viewLanes'] += LIE.out
+    for la, lo, a, sc, rot in ((39.7225, 21.6190, 'gr_rocke', 1.8, 15), (39.7219, 21.6172, 'gr_rocka', 2.1, 40), (39.7212, 21.6155, 'gr_rocke', 1.9, 320), (39.7187, 21.6224, 'gr_rocke', 1.8, 60), (39.7171, 21.6214, 'gr_rocka', 1.7, 0), (39.7196, 21.6246, 'gr_rocke', 1.7, 30)): P.append(pinned(a, la, lo, rot, yAbs=round(ground(la, lo) - 24 * sc, 1), clearM=14, scale=sc))      # behind Kastraki's roofs
+    # ---- the rock wall over Kalambaka: what stands at the end of the finish street
+    for la, lo, a, sc, rot in ((39.7092, 21.6232, 'gr_rockc', 1.75, 20), (39.7097, 21.6258, 'gr_rocke', 1.9, 10), (39.7094, 21.6283, 'gr_rockb', 2.0, 0), (39.7092, 21.6307, 'gr_rockc', 1.9, 190), (39.7089, 21.6338, 'gr_rocke', 1.7, 8), (39.7085, 21.6432, 'gr_rockc', 1.5, 170)): P.append(pinned(a, la, lo, rot, yAbs=round(ground(la, lo) - 22 * sc, 1), clearM=20, scale=sc))
+    own = [LIE.spot(q['atM'], q['lateralM'] * (1 if q['side'] == 'right' else -1)) if 'atM' in q else (q['lat'], q['lon']) for q in P]
+    for i, (pr, h, la, lo) in enumerate(crags('meteora', (39.7040, 21.6120, 39.7320, 21.6560), 16, 150, 120, skip=[(q, 130) for q in own])): a = ('gr_rocka', 'gr_rockb', 'gr_rockc')[i % 3]; P.append(pinned(a, round(la, 6), round(lo, 6), (i * 67) % 360, yAbs=round(h + 52 - PILLARS[a][2], 1), clearM=8))
     P += CH[1]
-    P += [put('gr_petra', m, sd, l, clearM=5, unlessBuilt=4, rot=r) for m, sd, l, r in ((2500, 'left', 14, 0), (2900, 'right', 16, 40), (3560, 'left', 14, 80), (4400, 'right', 15, 20), (5000, 'right', 13, 60), (6100, 'left', 15, 0), (7300, 'left', 14, 120), (8700, 'right', 15, 45), (9600, 'left', 14, 10))]
-    P += [put('gr_xoklisi', m, sd, 15, clearM=7, unlessBuilt=6) for m, sd in ((KAS + 420, 'right'), (9900, 'left'))] + [put('gr_dichty', VAR + 90, 'left', 9, clearM=3), put('gr_dichty', MEG + 50, 'left', 9, clearM=3)] + [put('gr_proskynitari', m, sd, 6.8, unlessBuilt=2) for m, sd in ((900, 'right'), (KAS + 300, 'left'), (NIK + 60, 'right'), (5700, 'right'), (TRI + 80, 'left'), (10300, 'right'), (11600, 'left'))]
-    P += [put('gr_taverna', m, sd, 11, clearM=6, unlessBuilt=3) for m, sd in ((150, 'right'), (330, 'left'), (KAS - 40, 'right'), (KAS + 120, 'left'), (END - 260, 'left'))] + [put('gr_simaia', m, sd, 8, unlessBuilt=2) for m, sd in ((30, 'right'), (KAS + 20, 'right'), (6680, 'right'), (END - 40, 'left'))] + [put('gr_pithoi', m, sd, 7.2, unlessBuilt=1.5) for m, sd in ((100, 'left'), (240, 'right'), (KAS, 'left'), (MEG + 20, 'right'))]
-    P += [put('gr_elies', m, sd, l, clearM=13, unlessBuilt=11) for m, sd, l in ((1250, 'left', 26), (2050, 'right', 26), (11200, 'right', 28), (11700, 'left', 26))]
-    P += parked(R, [(m, R.choice(('left', 'right'))) for m in (460, 520, 700, 1050, KAS - 200, KAS + 170, MEG - 20, MEG - 8, MEG + 80, VAR + 20, ROU + 60, 6700, 6712, 6724, TRI + 20, 12400, 12700, 13000)])
+    # ---- the same rock at the road's edge: streaked faces in the cut banks, whalebacks in the turf
+    busy = [(q['atM'], q['side'], 8 + (PILLARS[q['asset']][0] * q['scale'] if q['lateralM'] - PILLARS[q['asset']][1] * q['scale'] < 24 else 0)) for q in P if q.get('atM')] + [(v['atM'], {'inland': 'left'}.get(v['side'], 'right'), v['lengthM'] / 2) for v in S['lookouts']]
+    room = lambda m, sd, r: not any(sd == t and abs(m - a) < c + r for a, t, c in busy)
+    def add(asset, m, sd, l, r, front=5, y=-.6, **q):      # (it stands on the ground at its front: the hill runs up behind it)
+        if room(m, sd, r) and LIE.apart(m, (l + 8) * (1 if sd == 'right' else -1), 20): P.append(put(asset, m, sd, l, clearM=q.pop('clearM', round(r * .7)), unlessBuilt=q.pop('unlessBuilt', 7), roadYM=round(min(LIE.rise(m + u, (l - front) * (1 if sd == 'right' else -1)) for u in (-8, 0, 8)) + y, 1), **q)); busy.append((m, sd, r)); return True
+        log.append(f'no room: {asset} {m} {sd}')
+    P.append(put('gr_skalia', 4872, 'right', 15.5, scale=.85, roadYM=round(LIE.rise(4872, 11) - .3, 1), clearM=12)); busy.append((4872, 'right', 18))
+    for m, sd in ((2850, 'left'), (3030, 'left'), (3425, 'left'), (3555, 'left'), (3590, 'left'), (3630, 'left'), (3700, 'left'), (4590, 'right'), (3880, 'left'), (4060, 'left'), (4290, 'left'), (4650, 'right'), (4730, 'right'), (5285, 'right'), (5330, 'right'), (5560, 'right'), (5960, 'left'), (6130, 'left'), (6400, 'left'), (6600, 'left'), (6800, 'left'), (7010, 'left'), (8060, 'left'), (8190, 'left'), (8500, 'left'), (8760, 'left'), (9120, 'left')): add('gr_rockg', m, sd, 15.5, 15, rot=(0, 8, -8)[m // 10 % 3], scale=(.8, .95, .7)[m // 10 % 3])
+    for m, sd in ((1241, 'right'), (2560, 'right'), (3110, 'left'), (3560, 'right'), (3745, 'right'), (4060, 'right'), (4345, 'right'), (5268, 'left'), (5380, 'left'), (6010, 'right'), (6900, 'right'), (7980, 'right'), (8380, 'right'), (8830, 'right'), (9700, 'left')): add('gr_rockf', m, sd, 14, 12, rot=(-8, 6, 0)[m // 10 % 3], scale=(1, .8, .9)[m // 10 % 3])
+    # ---- car parks: coaches, stalls
+    on = lambda asset, m, sd, l, **q: put(asset, m, sd, l, roadYM=.1, **q)
+    P += [on('gr_pagkoi', m, sd, l, clearM=5) for m, sd, l in ((3168, 'right', 13.5), (4992, 'left', 12.5), (6666, 'right', 13.5))] + [on('gr_poulman', m, sd, l, facing='along', rot=r, clearM=3) for m, sd, l, r in ((6676, 'right', 8.6, 180), (12840, 'left', 8.6, 0))]
+    P += [put('gr_xoklisi', m, sd, 15, clearM=7, unlessBuilt=6) for m, sd in ((KAS + 420, 'right'), (9900, 'left'))] + [put('gr_dichty', MEG + 50, 'left', 9, clearM=3)] + [put('gr_proskynitari', m, sd, 6.8, unlessBuilt=2) for m, sd in ((900, 'right'), (KAS + 300, 'left'), (NIK + 60, 'right'), (5700, 'right'), (TRI + 80, 'left'), (10300, 'right'), (11600, 'left'))]
+    # ---- the towns: Kalambaka's streets in and out, the square at the line, Kastraki
+    H = {'x': ('gr_xenodochio', 12.2, 12), 's': ('gr_spititown', 10.8, 8), 'm': ('gr_magazia', 11, 13)}; used = []
+    def houses(a, sd, order, gap=.6):
+        m = a
+        for c in order:
+            if c == ' ': m += 11; continue
+            n, l, hw = H[c]; hw = {'x': 10.6, 's': 6.2, 'm': 11.6}[c]; P.append(put(n, round(m + hw), sd, l, roadYM=.12, clearM=hw + 3)); m += 2 * hw + gap
+        used.append((a, m, sd))
+    houses(END - 560, 'right', 'smxm xmsx'); houses(END - 560, 'left', 'mxs xms'); houses(END - 236, 'right', 'xsms x'); houses(END - 330, 'left', 'smsx sm'); houses(END - 78, 'right', 'sm'); houses(END - 60, 'left', 'sm'); houses(660, 'left', 'smsx sm'); houses(680, 'right', 'xsms s'); houses(KAS - 60, 'right', 'sm s'); houses(KAS + 60, 'left', 'sms'); houses(12640, 'left', 'x sx'); houses(12690, 'right', 'smx s'); houses(2468, 'left', 'sxs'); houses(12900, 'right', 'xs x')
+    P += [on('gr_plateia', END - 88, 'left', 24, clearM=26), put('gr_xenodochio', 12800, 'right', 62, clearM=75, scale=1.35), put('gr_xenodochio', 12590, 'right', 40, clearM=40, scale=1.2)]
+    P += [put('gr_taverna', m, sd, 11, clearM=6, unlessBuilt=3) for m, sd in ((150, 'right'), (330, 'left'), (KAS - 90, 'right'), (KAS + 30, 'left'))] + [on('gr_taverna', END - 64, 'left', 12)] + [put('gr_simaia', m, sd, 8, unlessBuilt=2) for m, sd in ((30, 'right'), (6708, 'right'), (END - 112, 'left'))] + [put('gr_pithoi', m, sd, 7.2, unlessBuilt=1.5) for m, sd in ((100, 'left'), (240, 'right'), (KAS, 'left'))]
+    # ---- the fields below the wood: olives (the plum orchards are planted as tree rows, above)
+    P += [put('gr_elies', m, sd, l, clearM=13, unlessBuilt=11) for m, sd, l in ((11260, 'right', 22), (11420, 'left', 24), (11700, 'left', 24), (11860, 'right', 22))]
+    P += parked(R, [(m, R.choice(('left', 'right'))) for m in (460, 520, 1050, KAS - 200, KAS + 190, VAR + 20, 12400)]) + [on(R.choice(CARS), m, sd, l, rot=R.choice((0, 180)), clearM=2) for m, sd, l in ((3150.4, 'right', 9.4), (3155.6, 'right', 9.4), (4976, 'left', 7.4), (6693.6, 'right', 9.4), (6698.8, 'right', 9.4))]
+    S['placeLodM'] = [150, 320]      # (the rocks have two levels: the far one from 320 m)
+    if os.environ.get('POLISH_LOG'): print('\n'.join(log))
     S['life'].update(eagles=6, ravens=6)
     S['finishView'] = {**FINISH_VIEW, 'coastM': 30, 'bearingDeg': 12, 'side': 'left', 'pushM': 8, 'liftM': 14, 'pitchDeg': 9, 'arcM': 8, 'arcUpM': 5}
     S.pop('roadStub', None); S['preview'] = {'positionM': ROU - 200, 'camera': 'chase'}; return S
