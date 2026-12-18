@@ -26,13 +26,22 @@ import newzealand_scenes as N
 from alps_scenes import ALP, IT, cows, fences, parked, sides, sign, stones, walls
 from italy_scenes import FINISH_VIEW, kit, put
 from france_scenes import pinned, road_spots
-from japan_scenes import line, near
+from japan_scenes import line as file_line
 from newzealand_scenes import falls
 
 ITA, TIR, SOLE = ['v', '#008c45', '#f4f5f0', '#cd212a'], ['h', '#f2efe6', '#c8322a', '#f2efe6'], ['h', '#f0a0b8', '#f2efe6', '#f0a0b8']
 every = range
 
 
+# The Stelvio's distances below were read off its first road file; its bends were rounded at the source afterwards (17 Dec: the app spent 17 s easing
+# them at every load), which made the road 180 m shorter. STELVIO_AT[k]: the point of today's file where the first one's point 10k was.
+STELVIO_AT = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120, 130, 140, 150, 160, 170, 180, 190, 200, 210, 220, 230, 240, 250, 260, 270, 280, 290, 300, 310, 320, 330, 340, 350, 360, 370, 380, 390, 400, 410, 420, 430, 440, 450, 460, 470, 480, 490, 500, 510, 520, 530, 540, 550, 560, 570, 580, 590, 600, 610, 620, 630, 640, 650, 660, 670, 680, 690, 700, 710, 720, 730, 740, 750, 760, 770, 780, 790, 800, 810, 820, 830, 840, 849, 859, 869, 879, 889, 899, 909, 919, 929, 939, 949, 959, 969, 979, 989, 999, 1009, 1019, 1029, 1039, 1049, 1058, 1068, 1078, 1088, 1098, 1108, 1118, 1128, 1138, 1148, 1158, 1168, 1178, 1188, 1198, 1208, 1217, 1227, 1237, 1247, 1257, 1267, 1277, 1287, 1297, 1307, 1316, 1325, 1335, 1345, 1355, 1365, 1375, 1385, 1395, 1405, 1414, 1424, 1434, 1444, 1454, 1464, 1474, 1484, 1494, 1504, 1514, 1524, 1534, 1544, 1553, 1563, 1573, 1583, 1593, 1602, 1612, 1622, 1632, 1642, 1652, 1662, 1672, 1682, 1692, 1702, 1712, 1721, 1731, 1741, 1751, 1761, 1771, 1781, 1790, 1800, 1809, 1819, 1829, 1839, 1849, 1859, 1869, 1879, 1889, 1898, 1908, 1918, 1928, 1938, 1948, 1958, 1968, 1978, 1987, 1997, 2007, 2017, 2027, 2037, 2047, 2057, 2067, 2076, 2086, 2096, 2106, 2116, 2126, 2136, 2146, 2156, 2166, 2176, 2186, 2195, 2205, 2215, 2225, 2235, 2245, 2255, 2265, 2275, 2285, 2295, 2304, 2314, 2323, 2333, 2343, 2353, 2363, 2372, 2382, 2392, 2401, 2411, 2422, 2432, 2442]
+def line(rid):
+    P = file_line(rid)
+    if rid != 'stelvio': return P
+    A, out = STELVIO_AT, []
+    for i in range(2462): j = min(len(A) - 2, i // 10); q = min(len(P) - 1.0, A[j] + (A[j + 1] - A[j]) * (i - 10 * j) / 10); n = min(len(P) - 2, int(q)); f = q - n; out.append(tuple(u + (v - u) * f for u, v in zip(P[n], P[n + 1])))
+    return out
 def facing(rid, lat, lon):
     """The bearing a placed model's front needs to look at the nearest point of the road."""
     P = line(rid); k = math.cos(math.radians(lat)); p = min(P, key=lambda q: ((q[1] - lon) * k) ** 2 + (q[0] - lat) ** 2)
@@ -102,7 +111,7 @@ def stelvio():
     # (owner's road rule, 17 Dec: the middle line alone in the country, the region's edge lines in the villages)
     w = lambda a, b, **o: {'fromM': a, 'toM': b, 'surface': 'worn', 'tone': 1.75, 'warm': .55, 'edges': False, **o}
     S['road'] = {'markings': 'fr', 'surface': 'worn', 'zones': [w(0, 1300, surface='fresh', tone=1.6, pavedM=7, centre=1, edges=True), w(1300, GOM - 400, pavedM=6.6, centre=1, patches=.15), w(GOM - 400, GOM + 250, pavedM=6.4, centre=1, edges=True), w(GOM + 250, 9600, pavedM=6.4, centre=.95, patches=.2), w(9600, 11000, surface='fresh', tone=1.6, pavedM=6.2, centre=.9, edges=True), w(11000, FRA, pavedM=5.8, centre=.8, patches=.35), w(FRA, FIN - 200, pavedM=5.6, centre=.6, patches=.5, tone=1.8), w(FIN - 200, END, pavedM=6.2, centre=.8, patches=.2)]}
-    S['placeGlow'] = .45; S['groundMesh'].update(easeM=[7.5, 24], fineRoad=True); S['switchbacks'] = True; S['hairpinWalls'] = {'courses': True, 'minDropM': .9, 'parapetM': .5, 'color': '#918c82'}
+    S['placeGlow'] = .45; S['groundMesh'].update(easeM=[7.5, 24], fineCells=48); S['roadAlign']['turns'].update(minRadiusM=10, maxSteps=800); S['switchbacks'] = True; S['hairpinWalls'] = {'courses': True, 'minDropM': .9, 'parapetM': .5, 'color': '#918c82'}
     S['verge']['markers']['climbs'] = [{'name': 'Stelvio', 'fromM': GOM, 'toM': FIN}]; S['verge'].update(poles=[{'fromM': 19500, 'toM': END - 250, 'spacingM': 40}], debris=[{'fromM': 18300, 'toM': 23600, 'density': .25}])
     bank = lambda m, r, n: {'lat': L[m // 10][0], 'lon': L[m // 10][1], 'radiusM': r, 'count': n}
     S['mountainRoad'].update(waterfalls=falls(rid, ((7200, 23000),), R, n=15, reach=(200, 1500), gap=420, wide=(6, 14)), guardwalls=[{'fromM': 1500, 'toM': GOM - 250, 'style': 'wbeam', 'dropM': 4, 'openAtBuildingsM': 14}, {'fromM': GOM + 300, 'toM': 9600, 'style': 'wbeam', 'dropM': 4, 'openAtBuildingsM': 14}, {'fromM': 11000, 'toM': FIN - 160, 'dropM': 2.6, 'openAtBuildingsM': 12, 'stones': ['#a39d92', '#8f8a80', '#b4aea2', '#989287']}], culverts={'fromM': 900, 'toM': 23800, 'minDepthM': 2, 'maxCount': 50}, chevrons={'fromM': 700, 'chevronDeg': 60, 'toM': 11000},
@@ -117,7 +126,7 @@ def stelvio():
     S['boards'] = [info(50, 'Cima Classica', f'Passo dello Stelvio {END / 1000:.1f} km'), town(230, 'Prato allo Stelvio'), info(1900, 'Passo dello Stelvio', '48 tornanti'), town(BRU - 90, 'Ponte Stelvio'), town(GOM - 260, 'Gomagoi'), town(9680, 'Trafoi'), info(WEI - 90, 'Weisser Knott', '1.863 m'), info(FRA - 130, 'Franzenshöhe', '2.188 m'), alt(FIN - 170, 'Passo dello Stelvio', 2757)]
     S['boards'] += [info(m - 22, f'Tornante {48 - k}', f'{round(L[m // 10][2]):,} m'.replace(',', '.'), side=('right', 'left')[k % 2]) for k, m in enumerate(BENDS)]
     P = S['place']; up, dn = hill(rid)
-    P += [house(rid, a, la, lo, c, unlessBuilt=0) for a, la, lo, c, _ in pins] + [house(rid, 'ic_forte', 46.5784, 10.54235, 13), house(rid, 'al_gasthof', 46.53713, 10.50060, 12), put('ic_tibet', 24330, up(24330), 24, clearM=11, unlessBuilt=0), put('ic_stele', FIN - 20, 'left', 12, clearM=4, unlessBuilt=0), put('ic_stele', 14690, dn(14690), 8, clearM=3, unlessBuilt=2)]
+    P += [house(rid, a, la, lo, c, unlessBuilt=0) for a, la, lo, c, _ in pins] + [put('ic_forte', 6362, 'right', 18, clearM=13, unlessBuilt=0), house(rid, 'al_gasthof', 46.53713, 10.50060, 12), put('ic_tibet', 24330, up(24330), 24, clearM=11, unlessBuilt=0), put('ic_stele', FIN - 20, 'left', 12, clearM=4, unlessBuilt=0), put('ic_stele', 14690, dn(14690), 8, clearM=3, unlessBuilt=2)]
     P += [put('ic_tornante', m, dn(m), 5.6, clearM=2, unlessBuilt=0) for m in BENDS]
     P += [stand(rid, a, m, l, r) for a, m, l, r in (('al_chalet', 1150, 20, 5), ('al_stadel', 1900, 18, 3), ('al_stadel', 2700, 18, 3), ('al_chaletb', 3000, 22, 6), ('al_stadel', 3600, 18, 3), ('al_chalet', 5400, 21, 5), ('al_stadel', 5900, 18, 3), ('al_stadel', 7350, 18, 3), ('al_chalet', 9250, 20, 5), ('al_stadel', 9450, 18, 3), ('al_chaletb', 10950, 20, 6), ('al_stadel', 11300, 18, 3), ('al_stadel', 12400, 18, 3), ('al_stadel', 17500, 18, 3))]
     P += snow(rid, ((20100, 20560), (20900, 21160), (21680, 21940), (22100, 22350), (22520, 22740), (22860, 22980), (23090, 23330), (23430, 23510), (23740, 23860), (23960, 24160), (24250, 24400)))
@@ -130,6 +139,7 @@ def stelvio():
     S['life'] = {'kit': 'wildlife', 'name': 'Stelvio', 'ravens': 6, 'eagles': 3, 'moments': [{'kind': 'marmot', 'atM': 19400, 'count': 2, 'where': 'uphill', 'lateralM': [10, 20], 'spacingM': 7}, {'kind': 'cow', 'atM': 11250, 'count': 3, 'where': 'valley', 'lateralM': [14, 28], 'spacingM': 12}], 'cows': cows((1600, 220, 9), (2500, 220, 8), (5650, 200, 7), (9350, 200, 8), (11200, 220, 9), (17700, 240, 8)), 'marmots': [{'atM': 18900, 'radiusM': 160, 'count': 3}, {'atM': 21300, 'radiusM': 160, 'count': 3}]}
     # (the finish looks back down the wall it has climbed)
     S['finishView'] = {**FINISH_VIEW, 'brakeMps2': 4, 'bearingDeg': 72, 'side': 'left', 'pushM': 10, 'liftM': 18, 'pitchDeg': -10, 'arcM': 8, 'arcUpM': 5}
+    S['qcAccept'] = [{'check': 'road-buried', 'fromM': 17000, 'toM': 17080, 'why': 'eight centimetres at one point of bend 27, under the drawn road’s own lift (looked at: nothing shows)'}]
     S['preview'] = {'positionM': 19050, 'camera': 'chase'}; return S
 
 
@@ -314,8 +324,9 @@ SCENES = {'stelvio': stelvio, 'haleakala': haleakala, 'wuling': wuling, 'snaefel
 def true_metres(rid, S):
     """The road file's points were laid 10 m apart before its bends were smoothed, so a point's number × 10 runs ahead of the road (by 190 m at the top of the
     Stelvio): every distance written above counts points; this turns them into metres ridden, which is what the app reads."""
-    P = line(rid); k = math.cos(math.radians(P[0][0])); t = [0.0]
-    for (a, b, _), (c, d, _) in zip(P, P[1:]): t.append(t[-1] + math.hypot(c - a, (d - b) * k) * 111195)
+    P = line(rid); k = math.cos(math.radians(P[0][0])); t = [0.0]; F = file_line(rid)
+    for (a, b, _), (c, d, _) in zip(F, F[1:]): t.append(t[-1] + math.hypot(c - a, (d - b) * k) * 111195)
+    if rid == 'stelvio': A = STELVIO_AT; at = [min(len(F) - 1.0, A[j] + (A[j + 1] - A[j]) * (i - 10 * j) / 10) for i in range(len(P)) for j in (min(len(A) - 2, i // 10),)]; t = [t[int(q)] + (t[min(len(t) - 1, int(q) + 1)] - t[int(q)]) * (q - int(q)) for q in at]
     def fix(m):
         i = max(0.0, min(len(t) - 1.0, m / 10)); j = min(len(t) - 2, int(i)); return round(t[j] + (t[j + 1] - t[j]) * (i - j), 1) if m <= (len(t) - 1) * 10 else round(t[-1] + m - (len(t) - 1) * 10, 1)
     def walk(o):

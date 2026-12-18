@@ -146,6 +146,7 @@ function indexScene() {
   const m = new THREE.Matrix4(), inv = new THREE.Matrix4();
   world.scene.traverse((o) => {
     if (!o.visible && o !== world.scene) return;
+    if (o.name === 'Sea of cloud' || o.name === 'Far terrain') return;   // ([iconic] 200 km across and nothing solid)
     const kind = classify(o);
     if (!kind || kind === 'ground' || kind === 'life') return;
     const geo = o.geometry; if (!geo.attributes.position?.count) return;
