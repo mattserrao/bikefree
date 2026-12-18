@@ -6,9 +6,9 @@ by tools/norway_scenes.py ("kits", "place"). Origin: the foot's centre on the gr
 
   Everywhere   no_bil, no_bilb, no_bobil (parked), no_flagg (the flag), no_postkasse (mailboxes), no_benk, no_vaffel (a waffle stall), no_hus, no_husb (wooden
                houses), no_stabbur (a storehouse on pillars), no_naust (a boathouse), no_skigard (6 m of slanting rail fence), no_sau (sheep), no_kyrkje
-  Atlantic     no_fyr (a red-and-white lighthouse), no_brenning (a breaking wave), no_skoyte, no_skoyteb (a fishing boat rolling in the swell);
-   (18 Dec)    no_laan, no_laanb (long farmhouses), no_fjos (the barn with its ramp), no_hustadkyrkje, no_gravlund, no_steingard (6 m of field wall), no_baller
-               (silage bales), no_traktor, no_svarock, no_svarockb (bare gneiss), no_skjerrock, no_skjerrockb (skerries in their surf; "rock" in a name keeps
+  Atlantic     no_fyr (a red-and-white lighthouse), no_brenning (a breaking wave), no_skoyte (a fishing boat rolling in the swell);
+   (18 Dec)    no_laan, no_laanb (long farmhouses), no_fjos (the barn with its ramp), no_hustadkyrkje (with its churchyard), no_steingard (6 m of field wall), no_baller
+               (silage bales), no_traktor, no_svarock (bare gneiss), no_skjerrock, no_skjerrockb (skerries in their surf; "rock" in a name keeps
                the building textures off it), no_sjohus (a quay warehouse), no_naustrad (three boathouses), no_robat, no_kolonne, no_kapitel (the marble column
                at Vevang), no_eldhus, no_svevesti (Eldhusoya's service house and floating path), no_fiskebru, no_fiskebrub (the anglers' walk), no_haholmen
   Trollstigen  no_troll (a stone troll), no_senter (the visitor centre in its water), no_plattform (the viewing platform), no_varde (cairns), no_skilt (the
@@ -173,11 +173,14 @@ def clad(M, x0, x1, y0, y1, z0, z1, col, lod, step=.42):
     for k in range(n): a, b = z0 + (z1 - z0) * k / n, z0 + (z1 - z0) * (k + 1) / n; o = .02 * (k % 2); bx(M, x0 - o, x1 + o, y0 - o, y1 + o, a, b, shade(col, (1, .955, 1.02, .97)[k % 4]), skip=('t', 'b'))
 
 
+NIGHT = False   # (lit windows are a draw call of their own for every kind of house: only for a route that is ridden at dusk)
+
+
 def rute(M, x, Y, z, w, h, lod, s=1, axis='x', frame=HVT, lit=False, bars=2):
     """A window set proud of its wall (axis x: on the wall y = Y; axis y: on the wall x = Y): frame, dark glass that holds the sky in its upper half, curtains, bars."""
     def b(u0, u1, d0, d1, z0, z1, c): d = sorted((Y + s * d0, Y + s * d1)); bx(M, *((u0, u1, *d) if axis == 'x' else (*d, u0, u1)), z0, z1, c, skip=('b',))
     b(x - w / 2 - .13, x + w / 2 + .13, 0, .05, z - .13, z + h + .13, frame)
-    if lit and G is not None: M2, g = M, G; d = sorted((Y + s * .05, Y + s * .07)); bx(g, *((x - w / 2, x + w / 2, *d) if axis == 'x' else (*d, x - w / 2, x + w / 2)), z, z + h, LYS)
+    if lit and G is not None and NIGHT: g = G; d = sorted((Y + s * .05, Y + s * .07)); bx(g, *((x - w / 2, x + w / 2, *d) if axis == 'x' else (*d, x - w / 2, x + w / 2)), z, z + h, LYS)
     else: b(x - w / 2, x + w / 2, .05, .07, z, z + h, PANE)
     if lod < 2: b(x - w / 2 + .06, x + w / 2 - .06, .07, .075, z + h * .55, z + h * .97, PANE_L)
     if lod < 1:
@@ -231,17 +234,19 @@ def hustadkyrkje(lod):
     P = [(math.cos(math.pi / 4 + k * math.pi / 2) * 2.9, 7.5 + math.sin(math.pi / 4 + k * math.pi / 2) * 2.9, 13.1) for k in range(4)]; R = [(math.cos(k * math.pi / 4) * 1.35, 7.5 + math.sin(k * math.pi / 4) * 1.35, 16.2) for k in range(8)]
     for k in range(4): a = 2 * k + 1; M.face([P[k], R[(a + 1) % 8], R[a]], gr); M.face([P[k], R[a], R[(a - 1) % 8]], shade(gr, .92)); M.face([P[k], P[(k + 1) % 4], R[(a + 1) % 8]], shade(gr, 1.06))
     for k in range(8): M.face([R[k], R[(k + 1) % 8], (0, 7.5, 24.5)], shade(gr, (1, .9)[k % 2]))
-    dome(M, 0, 7.5, 24.2, [(.12, 0), (.24, .2), (0, .5)], '#d9b24a', 6); bar(M, (0, 7.5, 24.5), (0, 7.5, 26.3), .06, '#d9b24a', 4); bar(M, (-.5, 7.5, 25.6), (.5, 7.5, 25.6), .06, '#d9b24a', 4); return M
+    dome(M, 0, 7.5, 24.2, [(.12, 0), (.24, .2), (0, .5)], '#d9b24a', 6); bar(M, (0, 7.5, 24.5), (0, 7.5, 26.3), .06, '#d9b24a', 4); bar(M, (-.5, 7.5, 25.6), (.5, 7.5, 25.6), .06, '#d9b24a', 4); Y = gravlund(lod)
+    for dx, dy in ((-9.5, 8), (9.5, 8), (10, -3)): [M.face([(Y.v[i][0] + dx, Y.v[i][1] + dy, Y.v[i][2]) for i in f], c) for f, c in zip(Y.f, Y.c)]
+    return M
 
 
 def gravlund(lod):
     """A corner of the churchyard: three rows of old headstones, one iron cross, flowers."""
-    M = K.Mesh(f'gravlund-{lod}'); R = random.Random(5)
+    M = K.Mesh(f'gravlund-{lod}'); R = random.Random(5); lod = max(1, lod)
     for k in range(15):
         x, y = (k % 5) * 2.1 - 4.2 + R.uniform(-.25, .25), (k // 5) * 2.6 - 2.6; w, h, c = R.uniform(.32, .45), R.uniform(.7, 1.25), (GNE, GNE_D, GNE_L, '#55595c')[R.randrange(4)]
         if k == 7: bx(M, x - .05, x + .05, y - .05, y + .05, -.6, 1.6, DARK); bx(M, x - .45, x + .45, y - .05, y + .05, 1.05, 1.15, DARK); continue
         bx(M, x - w, x + w, y - .1, y + .1, -.6, h, c); M.face([(x - w, y + .1, h), (x + w, y + .1, h), (x, y + .1, h + .28)][::-1], c); M.face([(x - w, y - .1, h), (x + w, y - .1, h), (x, y - .1, h + .28)], c); M.face([(x + w, y - .1, h), (x + w, y + .1, h), (x, y + .1, h + .28), (x, y - .1, h + .28)], GNE_L); M.face([(x - w, y + .1, h), (x - w, y - .1, h), (x, y - .1, h + .28), (x, y + .1, h + .28)], GNE_L)
-        lod < 1 and [dome(M, x + o, y + .42, -.05, [(.16, 0), (.2, .16), (0, .32)], c, 5) for o, c in ((-.2, ('#c8406a', '#e8c23a', '#f2efe6')[k % 3]), (.18, '#5f8a42'))]
+        lod < 2 and [dome(M, x + o, y + .42, -.05, [(.2, 0), (0, .35)], c, 4) for o, c in ((-.2, ('#c8406a', '#e8c23a', '#f2efe6')[k % 3]), (.18, '#5f8a42'))]
     return M
 
 
@@ -312,7 +317,6 @@ def hump(M, cx, cy, rx, ry, h, n, rings, sd, yaw=0, base=-1.2, turf=0, tide=None
             if Y >= nb or X < na and at(A, X + 1, na) <= at(B, y0 + Y + 1, nb) - (math.tau if B[y0][0] - A[0][0] > math.pi else 0): tri(A[X % na], A[(X + 1) % na], B[(y0 + Y) % nb], i); X += 1
             else: tri(A[X % na], B[(y0 + Y + 1) % nb], B[(y0 + Y) % nb], i); Y += 1
 def svarock(lod): M = K.Mesh(f'svarock-{lod}'); n, r = ((15, 5), (10, 4), (7, 3))[lod]; hump(M, 0, 0, 5.6, 2.9, 1.7, n, r, 3, .1, turf=.16); hump(M, 4.2, 1.4, 3.1, 2.0, 1.05, max(6, n - 4), r - 1, 8, -.3, turf=.2); lod < 2 and hump(M, -4.6, -1.5, 2.4, 1.5, .8, 8, 3, 12, .5, turf=.1); return M
-def svarockb(lod): M = K.Mesh(f'svarockb-{lod}'); n, r = ((13, 5), (9, 4), (7, 3))[lod]; hump(M, 0, 0, 3.2, 2.3, 2.1, n, r, 21, .4, turf=.12); lod < 2 and [hump(M, *q, 7, 3, 31 + k, k, turf=.15) for k, q in enumerate(((3.3, .9, 1.5, 1.1, .8), (-3.1, 1.3, 1.7, 1.0, .65), (1.4, -2.6, 1.3, .9, .55)))]; return M
 
 
 def skjerrock(lod):
@@ -341,7 +345,7 @@ def sjohus(lod, wall=ROD):
     bar(M, (0, 3.5, 9.9), (0, 6, 9.9), .12, TRE_D, 4); bar(M, (0, 5.8, 9.9), (0, 5.8, 7.4), .03, DARK, 3); [bx(M, s * 5 - .12, s * 5 + .12, 3.9, 4.12, .9, 6.6, HVT) for s in (1, -1)]
     for x, y, c in ((-4.4, 5.4, '#2f5f7a'), (-3.6, 6.2, OKR), (-4.5, 6.5, '#2f5f7a')): cyl(M, x, y, .9, 1.8, .34, c, seg(lod, 9, 7, 5), .34)
     for x, y, z, c in ((3.7, 5.2, 0, '#d8d4c4'), (4.5, 5.3, 0, '#c86a3a'), (4.0, 5.2, .5, '#4a7f9a'), (3.8, 6.4, 0, '#c86a3a')): bx(M, x - .4, x + .4, y - .3, y + .3, .9 + z, 1.38 + z, c)
-    bar(M, (-5.4, 7.4, .9), (-5.4, 7.4, 4.4), .07, TRE, 5); glow(-5.52, -5.28, 7.28, 7.52, 4.3, 4.6, LYS); return M
+    bar(M, (-5.4, 7.4, .9), (-5.4, 7.4, 4.4), .07, TRE, 5); bx(M, -5.52, -5.28, 7.28, 7.52, 4.3, 4.6, LYS); return M
 
 
 def naustrad(lod):
@@ -612,7 +616,7 @@ def baal(lod):
 
 
 ALL = [bil, bilb, bobil, flagg, postkasse, benk, vaffel, hus, husb, husc, naust, sau]
-KITS = {'atlanter': [f for f in ALL if f not in (hus, husb, husc, naust)] + [stabbur, skigard, fyr, brenning, skoyte, skoyteb, laan, laanb, fjos, hustadkyrkje, gravlund, steingard, baller, traktor, svarock, svarockb, skjerrock, skjerrockb,
+KITS = {'atlanter': [f for f in ALL if f not in (hus, husb, husc, naust, bilb)] + [stabbur, fyr, brenning, skoyte, laan, laanb, fjos, hustadkyrkje, steingard, baller, traktor, svarock, skjerrock, skjerrockb,
                      sjohus, naustrad, robat, kolonne, kapitel, eldhus, svevesti, fiskebru, fiskebrub, haholmen],
         'troll': ALL + [stabbur, skigard, kyrkje, troll, senter, plattform, varde, skilt, tog, tind],
         'geiranger': ALL + [stabbur, skigard, cruise, ferje, hotell, atte, bom, skywalk, hytte, varde, snokant, tind, skoyteb],
@@ -621,7 +625,12 @@ KITS = {'atlanter': [f for f in ALL if f not in (hus, husb, husc, naust)] + [sta
 
 
 WOODEN = ('laan', 'laanb', 'fjos', 'hustadkyrkje', 'sjohus', 'naustrad', 'eldhus', 'haholmen')
-BARE = ('svarock', 'svarockb', 'skjerrock', 'skjerrockb', 'kolonne', 'kapitel', 'brenning', 'robat', 'baller', 'traktor', 'skoyte', 'skoyteb', 'svevesti', 'fiskebru', 'fiskebrub', 'steingard', 'gravlund')   # rock, marble, paint, steel: no building texture
+BARE = ('svarock', 'skjerrock', 'skjerrockb', 'kolonne', 'kapitel', 'brenning', 'robat', 'baller', 'traktor', 'skoyte', 'skoyteb', 'svevesti', 'fiskebru', 'fiskebrub', 'steingard', 'gravlund')   # rock, marble, paint, steel: no building texture
+
+# (the Atlantic Road's kinds in two levels, not three: every level of every kind is a draw call wherever on the route one is in view; the small ones go
+#  straight to their coarsest, which stands from 180 m out)
+LEVELS = {k: (0, 2) for k in ('steingard', 'skigard', 'baller', 'traktor', 'robat', 'gravlund', 'kolonne', 'kapitel', 'fiskebru', 'fiskebrub', 'svarock', 'svevesti', 'flagg', 'sau', 'bil', 'bilb', 'bobil')}
+LEVELS.update(postkasse=(0,), benk=(0,), haholmen=(0, 2), eldhus=(0,), vaffel=(0,))
 
 
 def surfaces(path):
@@ -652,7 +661,7 @@ def main():
         assets = {}
         for f in fns:
             lods = []
-            for l in range(3):
+            for l in (LEVELS.get(f.__name__, (0, 1)) if kit == 'atlanter' else (0, 1, 2)):
                 G = K.Mesh('g'); lods.append([f(l).obj()])
                 if l == 0: g = G
             assets[f'no_{f.__name__}'] = tuple(lods)
