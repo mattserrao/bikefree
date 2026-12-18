@@ -3,7 +3,7 @@
   Cliff      za_rockkransa, b (14 m of layered sandstone over grey granite, beside the road), za_rockgala, b (8.2 m of the concrete half-tunnel, its back wall raw rock),
              za_rockhanga (8.2 m of road under an overhang of rock), za_rockgranietb (granite whalebacks by the road), za_rockstacksee (a granite cove with foam),
              za_peakrock (the Sentinel: 331 m; one level, it is never near), za_tolhekarch (the toll gate over the road), za_rockfort (the East Fort's blockhouse), za_rockluiperd (the bronze leopard)
-  Built      za_havenpier (the harbour's mole, sheds and masts), za_villaa, b, c (glass and white terraces), za_tuinmuur, b (12 m of garden wall with a gate), za_strook, b, c (the palm strip's
+  Built      za_havenpier (the harbour's mole, sheds and masts), za_villaa, b, c (glass and white terraces), za_tuinmuur, b, c (12 m of garden wall with a gate), za_strook, b, c (the palm strip's
              restaurants), za_hotela (a seaside hotel with a veranda), za_hotelb (a long white hotel under the mountain), za_kramat (a white shrine with a green dome), za_palmrock (a tall full palm),
              za_paviljoen (the promenade's sea-water pool)
 Plain numpy meshes; Z up, metres, the front faces +Y, the origin on the ground. x runs along the road for what spans or lines it.
@@ -249,18 +249,21 @@ def gate(S, x0, x1, z0, z1, y, c, n, rail=True):
     """Upright boards between posts, two rails across them."""
     w = (x1 - x0) / n; [S.box(x0 + w * k + .02, x0 + w * (k + 1) - .02, y - .04, y + .04, z0, z1 + .1 * math.sin(math.pi * (k + .5) / n), hexc(c) * (1, .88, .95)[k % 3]) for k in range(n)]
     if rail: [S.box(x0, x1, y + .04, y + .09, z, z + .13, hexc(c) * .72) for z in (z0 + .35, z1 - .45)]
-def tuinmuur(lod, b=False):
+def tuinmuur(lod, b=0):
     """12 m of garden front at the road: a gate and its drive, lamps, a wall with a creeper in many small tufts (or a low stone wall under a hedge), trees and shrubs behind."""
-    S, G = Soup(), (Soup() if lod == 0 else None); C, K = ('#a39d90', RUBBLE) if b else ('#e6e0d4', PLASTER); H = 1.0 if b else 1.75; R = random.Random(8 + b)
+    S, G = Soup(), (Soup() if lod == 0 else None); C, K = (('#e6e0d4', PLASTER), ('#a39d90', RUBBLE), ('#cdb594', PLASTER))[b]; H = (1.75, 1.0, 1.35)[b]; R = random.Random(8 + b)
     for x0, x1 in ((-6.05, 1.1), (4.9, 6.05)): S.box(x0, x1, -.2, .2, -1.6, H, C, K); S.box(x0, x1, -.27, .27, H, H + .1, WIT_D if not b else '#b5afa2')
     for x in (1.1, 4.9): S.box(x - .28, x + .28, -.3, .3, -1.6, 2.2, C, K); S.box(x - .34, x + .34, -.36, .36, 2.2, 2.32, WIT_D); (G or S).box(x - .1, x + .1, -.1, .1, 2.32, 2.55, LIT)
-    gate(S, 1.4, 4.6, .08, 1.75, 0, '#56605c' if b else '#85705a', (11, 4, 1)[lod], lod < 1); drive(S, 1.3, 4.7, .1, 2.3)
-    if b:
+    gate(S, 1.4, 4.6, .08, 1.75, 0, ('#85705a', '#56605c', '#5f7f80')[b], (11, 4, 1)[lod], lod < 1); drive(S, 1.3, 4.7, .1, 2.3)
+    if b == 2:   # (a low ochre wall, a screen of grey slats on it, two thin cypresses)
+        for k in range((14, 7, 1)[lod]): n = (14, 7, 1)[lod]; S.box(-5.9 + 6.9 * k / n, -5.9 + 6.9 * (k + .7) / n, -.05, .05, H + .1, H + .95, '#8d8a80')
+        for x, h in ((-4.9, 5.4), (-1.6, 4.6)): S.blob((x, -1.5, 1.4), (.62, .62, h - 1.4), '#4f6148', (8, 6, 5)[lod], (5, 3, 2)[lod], 4, .08)
+    elif b:
         for k in range((9, 4, 2)[lod]): n = (9, 4, 2)[lod]; x = -5.9 + 6.8 * (k + .5) / n; S.blob((x, -.45, 1.15), (4.2 / n * 1.15, .55, .95 + R.uniform(-.08, .08)), R.choice(('#5f7050', '#6a7b59', '#566649')), (7, 5, 5)[lod], (4, 2, 2)[lod], k, .1)
     else:
         for k in range((24, 7, 3)[lod]):   # (it climbs over the wall in places and hangs down its face)
             x = min(.5, max(-5.4, R.choice((-4.6, -4.2, -1.2, -.6)) + R.gauss(0, .62))); r = R.uniform(.2, .4) * (1, 1.3, 1.8)[lod]; S.blob((x, .12 + R.uniform(-.15, .18), H - abs(R.gauss(0, .42)) + .2), (r * 1.3, r * .8, r), R.choice(('#a8587e', '#b97292', '#93476c', '#c796a6', '#6a7a54', '#5f7050', '#748460')), (6, 4, 4)[lod], (3, 2, 1)[lod], k, .35)
-    tree(S, -3.6 if b else -2.2, -3.4, 5.4 if b else 4.4, 1.9, '#62714c' if b else '#73805a', lod, 2 + b); tree(S, 5.6, -5.5, 6.4, 2.1, '#566549', lod, 5)
+    b < 2 and tree(S, -3.6 if b else -2.2, -3.4, 5.4 if b else 4.4, 1.9, '#62714c' if b else '#73805a', lod, 2 + b); b != 1 and tree(S, 5.3, -5.5, 6.4 if b else 5.6, 2.1 if b else 1.6, '#566549', lod, 5 + b)
     for k in range((5, 0, 0)[lod]): S.blob((-5.2 + 2.6 * k, -1.6 - (k % 2) * .8, .5), (.9, .8, .9 + .3 * (k % 2)), R.choice(('#66764f', '#7c8660', '#8a9070')), 7, 3, k + 9, .25)
     return S, G
 
@@ -359,8 +362,9 @@ def havenpier(lod):
 ONE = {'apostelpeaka', 'apostelpeakb', 'peakrock', 'havenpier'}
 TWO = {'rockstacksee', 'speelplek', 'tolhekarch', 'rockfort', 'rockluiperd', 'strooka', 'strookb', 'strookc', 'hotela', 'hotelb', 'kramat', 'paviljoen'}   # (one near level, one far)
 MODELS = [rockkransa, rockkransb, rockgala, rockgalb, rockhanga, rockgranietb, rockstacksee, peakrock, apostelpeaka, apostelpeakb, speelplek, tolhekarch, rockfort, rockluiperd, perdekamp, perdekampb, villaa, villab, villac, tuinmuur, strooka, strookb, strookc, hotela, hotelb, kramat, palmrock, paviljoen, havenpier]
-def tuinmuurb(l): return tuinmuur(l, True)
-MODELS.append(tuinmuurb)
+def tuinmuurb(l): return tuinmuur(l, 1)
+def tuinmuurc(l): return tuinmuur(l, 2)
+MODELS += [tuinmuurb, tuinmuurc]
 
 
 def main():
