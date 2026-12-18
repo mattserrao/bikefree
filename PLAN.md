@@ -3563,7 +3563,7 @@ Alpine tour stays; the painted Côte des Brumes map stays large on top.
 - [ ] Owner's ride on each route; a real phone (Paris is the heaviest: many buildings).
 - Paris rides past the Louvre through the Place du Carrousel, not the tunnel under the Tuileries the real circuit takes.
 
-## v1.20.0 — Colombia's second set (branch `colombia2-test`, on top of `polish-phase1-test`, 17 Dec)
+## v1.21.0 — Colombia's second set (branch `colombia2-test`, 17 Dec; merged 18 Dec)
 
 Owner: "Build 1-4 on a test branch … create the maps using the same process. Then spend time polishing the maps once finished. Textures, blender .py for modeling,
 road curve smoothing, details along routes." Answers: Letras from Padua, a second start at Delgaditas; Chicamocha in late afternoon light with the cable car, goats and
@@ -3584,7 +3584,20 @@ become a new four stage tour"; kit: wax palm and misty green, canyon red and cac
       `cardon`), shorts, two frames, helmet, glasses, socks, tyres, tape, gloves; segments and achievements; "Four condors" for all four.
 - Not like the real ones: the Ruiz stands about 2 km taller; wax palms are thicker round the hamlet; town houses along the road, farms, stalls, goats and condors are
   placed by hand; Cartagena's inner streets have the kit's houses, not the real fronts; the cathedral and San Pedro Claver are simplified; race names invented.
-- [ ] Ride it on the owner's devices; then merge (after the polish branch).
+- [ ] Ride it on the owner's devices.
+
+## v1.20.0 — Route polish, phases 1 and 2 (branch `polish-phase2-test`, 17 Dec)
+
+Owner: judge the country routes and polish them step by step. Plan and ratings: the project docs `route-polish-build-plan-2026-12-17` and `route-polish-tools-plan-2026-12-17`.
+
+- [x] Measuring tools (`tools/polish/`, `npm run polish:score|shoot|report`): a score a route, fixed photo spots, look checks; photos of all routes on GitHub
+      (`.github/workflows/route-photos.yml`, started by changing `tools/polish/photo-request.txt` on a branch).
+- [x] Road lines (`materials/road-surface.js`): painted lines no longer vanish 20 m ahead, on the routes with French or German markings.
+- [x] Power lines (`structures/utility-poles.js`): every line has poles, five styles by country; lines only by houses and fields (7,331 pole places → 4,710); wires
+      are thin ribbons that fade, not dots.
+- [x] Uyuni (`effects/salt-ridges.js`): the plates' raised edges are real geometry near the rider, up to 14 cm, low along the wheel track, gone under the water.
+- [ ] Not checked: frame rate on the owner's iPhone and Mac (Uyuni above all).
+- [ ] Next: phase 3 (regional road colour, road edge, grass, plants on cliffs, country road lines).
 
 ## v1.19.0 — Morocco row (branch `morocco-test`, on top of `australia-test`, 17 Dec)
 

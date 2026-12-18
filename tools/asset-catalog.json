@@ -4,7 +4,7 @@
  "counts": {
   "models": 1823,
   "textures": 44,
-  "kits": 272
+  "kits": 273
  },
  "models": [
   {
@@ -30804,6 +30804,25 @@
     "saltFlat"
    ],
    "desc": "[peru-bolivia, 15 Dec 2026] A salt flat ridden on (first used by the Salar de Uyuni; owner: \"Dry out, mirror back\"): one",
+   "mapOwned": false
+  },
+  {
+   "module": "effects/salt-ridges.js",
+   "folder": "effects",
+   "exports": [
+    "PLATE_M",
+    "RIDGE_REACH",
+    "saltTable",
+    "SALT_GLSL",
+    "saltNoise",
+    "trackD",
+    "saltH",
+    "plate",
+    "toGround",
+    "buildRidges",
+    "SaltRidges"
+   ],
+   "desc": "The salt flat's crust as geometry [route polish 2, 17 Dec 2026] (owner, on Uyuni: \"make a 3D model of the salt formations\").",
    "mapOwned": false
   },
   {
