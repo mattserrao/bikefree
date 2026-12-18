@@ -16,10 +16,10 @@ model that has lit parts also exports them as `<name>-glow` (js/world/toolbox/ci
                 pavilion), jp_takegaki (6 m of bamboo fence), jp_tsuiji (6 m of palace wall), jp_randen (a little tram), jp_jinrikisha, jp_chaya
                 (a tea terrace), jp_machi, jp_machib, jp_machic (town houses), jp_togetsu (6 m of the bridge's timber rail), jp_yakata (a river boat)
   Mount Fuji    jp_fujitorii (the great torii at the trailhead), jp_gogome (the Fifth Station's row of shops), jp_unjo (its guest house), jp_komitake (its
-                shrine), jp_ryokinjo (the toll gate, across the road), jp_sekkaku, jp_sekkakumon, jp_sekkakuiri (8 m of avalanche gallery, its ends), jp_osawa (the Fourth
-                Station's rest house), jp_toire (a car park's wash house), jp_yamagoya (a mountain hut), jp_tenbo (a lookout deck), jp_yogan, jp_kokeiwa
+                shrine), jp_ryokinjo (the toll gate, across the road), jp_sekkaku, jp_sekkakuiri (8 m of avalanche gallery, the way in), jp_osawa (the Fourth
+                Station's rest house), jp_toire (a car park's wash house), jp_yogan, jp_kokeiwa
                 (lava, bare and mossy), jp_zansetsu (old snow), jp_sabo (a check dam), jp_hokora (a wayside shrine), jp_hodagi (mushroom logs), jp_maruta
-                (a log stack and its truck), jp_kamoshika (serows), jp_gome (a station post)
+                (a log stack and its truck), jp_kamoshika (serows)
   Tokyo         jp_tokyoeki (the red-brick station front), jp_tokei (the clock corner), jp_otemon, jp_fujimi (the palace gate and keep turret),
                 jp_nijubashi (the stone bridge), jp_kokkai (the Diet), jp_tower (the red lattice tower on the skyline, lit
                 amber), jp_vision (a corner with a big screen), jp_gaito (a street lamp), jp_takushi (a cab), jp_chika (a subway entrance)
@@ -559,24 +559,6 @@ def komitake(lod):
     bx(M, -4.6, 4.6, 4.0, 4.4, 3.9, 4.3, SHU); kawara(M, -4.2, 4.2, -3.6, 4.2, 4.3, 3.3, 1.4, lod, '#6f8f84', .6, gcol=SHU_D, under=SHU, ridge=DO); bx(M, -.9, .9, 4.6, 5.2, .9, 1.6, KI); bar(M, (0, 4.5, 3.9), (0, 4.5, 1.7), .07, '#d9c48a', 5); [lantern(x, 4.6, 2.9, .26, '#ffd9a0', lod, M) for x in (-2.8, 2.8)]; return M
 
 
-def yamagoya(lod):
-    M = K.Mesh(f'yamagoya-{lod}'); bx(M, -6, 6, -3.2, 3.2, -1.5, 3.0, '#5a4436', skip=('b',)); R = random.Random(9); gable(M, -6, 6, -3.2, 3.2, 3, 1.5, .7, '#7f8a8e', '#5a4436', along='x'); bx(M, -1, 1, 3.2, 3.26, 0, 2.1, KI_L); [window(M, x, 3.2, 1, 1.2, 1, lod, None, KI_L) for x in (-4, 4)]
-    for k in range(26 if lod < 2 else 8): x = -6 + k * 12 / (25 if lod < 2 else 7); cyl(M, x, R.uniform(-3, 3) if k % 2 else 3.4, 3.1 if k % 2 == 1 and False else -.4, .5, R.uniform(.3, .6), R.choice(('#4c4240', '#5a4a44')), 5, .2)
-    return M
-
-
-def tenbo(lod):
-    M = K.Mesh(f'tenbo-{lod}'); bx(M, -6, 6, -2.5, 2.5, -.15, .12, KI_L); posts(M, (-6, -2, 2, 6), (-2.4, 2.4), -4, -.1, .16, KI, 5); [bar(M, (-6, -2.4, z), (6, -2.4, z), .05, KI, 4) for z in (.6, 1.1)]; posts(M, [-6 + k * 2 for k in range(7)], (-2.4,), .1, 1.15, .06, KI, 5)
-    bx(M, 3, 5.4, -1.6, -1.5, .9, 1.8, '#e9e6dc'); bx(M, 3.1, 5.3, -1.5, -1.48, 1, 1.7, '#7fb0cc'); M.face([(3.5, -1.47, 1.1), (4.9, -1.47, 1.1), (4.35, -1.47, 1.55), (4.05, -1.47, 1.55)][::-1], '#4f6f9a'); M.face([(4.35, -1.46, 1.55), (4.05, -1.46, 1.55), (3.88, -1.46, 1.42), (4.52, -1.46, 1.42)][::-1], WHITE); [bx(M, x - .9, x + .9, -.3, .1, .4, .5, KI) for x in (-4, -1)]; return M
-
-
-def gome(lod):
-    """A station post: a weathered timber with burnt-in characters (drawn as strokes), a stone foot."""
-    M = K.Mesh(f'gome-{lod}'); bx(M, -.55, .55, -.45, .45, -.4, .35, '#5a4a44'); bx(M, -.16, .16, -.16, .16, .2, 2.7, '#a88a64'); hip(M, -.16, .16, -.16, .16, 2.7, .18, .04, '#8a6f50')
-    for k, z in enumerate((2.2, 1.65, 1.1)): bx(M, -.11, .11, .16, .175, z, z + .05, SUMI); bx(M, -.11, .11, .16, .175, z + .32, z + .37, SUMI); bx(M, -.025, .025, .16, .175, z - .02, z + .4, SUMI); k and bx(M, -.1, -.05, .16, .175, z + .05, z + .32, SUMI)
-    return M
-
-
 # ---- the mountain's own pieces [route polish, deep pass, 18 Dec 2026]
 CREAM, CREAM_D, BENI, BENI_D, SUGIITA, SUGIITA_D, CONC, CONC_D, CONC_L = '#efe6d2', '#d8ccb4', '#8f4636', '#733628', '#7a5a42', '#5c4230', '#a9a69c', '#8d8a82', '#bdbab0'
 LAVA, MOSS, SNOW, SNOW_D = ('#4a4342', '#564b48', '#3f3938', '#5f5450'), ('#6f8a44', '#7f9a50', '#5f7a3c'), '#f3f6fa', '#d5d9de'
@@ -680,7 +662,7 @@ def sekkaku(lod):
     for s in (-1, 1): q = [(s * L, -5.9, zi), (s * L, 6.0, zo), (s * L, 6.0, zo + .6), (s * L, -5.9, zi + .75)]; M.face(q if s > 0 else q[::-1], CONC_L)
     for x in (-2.0, 2.0):
         bx(M, x - .32, x + .32, 5.15, 5.85, -3, zo, CONC_L, skip=('b',)); q = [(x - .28, -5.0, Z(-5) - .55), (x - .28, 5.2, Z(5.2) - .45)]
-        M.quad((x - .28, -5.0, Z(-5) - .55), (x + .28, -5.0, Z(-5) - .55), (x + .28, 5.2, Z(5.2) - .45), (x - .28, 5.2, Z(5.2) - .45), CONC_D)
+        M.quad((x - .28, 5.2, Z(5.2) - .45), (x + .28, 5.2, Z(5.2) - .45), (x + .28, -5.0, Z(-5) - .55), (x - .28, -5.0, Z(-5) - .55), CONC)
         for e, o in ((x - .28, 0), (x + .28, 1)): q = [(e, 5.2, Z(5.2) - .45), (e, -5.0, Z(-5) - .55), (e, -5.0, Z(-5)), (e, 5.2, Z(5.2))]; M.face(q[::-1] if o else q, CONC)
         M.quad((x - .3, -4.99, Z(-5) - 2.2), (x + .3, -4.99, Z(-5) - 2.2), (x + .3, -4.0, Z(-4) - .5), (x - .3, -4.0, Z(-4) - .5), CONC_D)
     bx(M, -L, L, 5.3, 5.7, -2, .55, CONC_L, skip=('b',))
@@ -822,7 +804,7 @@ def sabo(lod):
     for x0, x1, h in ((-12, -7.5, 5.4), (-7.5, -3, 4.6), (-3, 3, 3.3), (3, 7.5, 4.6), (7.5, 12, 5.4)):
         for r in range(int(h / .9) if lod < 2 else 1):
             n = int(h / .9) if lod < 2 else 1; z0, z1 = -1.5 if r == 0 else r * h / n, (r + 1) * h / n; d = lambda z: (h - z) * .22
-            M.quad((x1, d(z0), z0), (x0, d(z0), z0), (x0, d(z1), z1), (x1, d(z1), z1), (CONC, CONC_L, '#9c9a8c')[(r + int(x0)) % 3])
+            M.quad((x1, d(z0), z0), (x0, d(z0), z0), (x0, d(z1), z1), (x1, d(z1), z1), (CONC, '#a3a196')[r % 2])
         M.quad((x0, 0, h), (x0, -1.4, h), (x1, -1.4, h), (x1, 0, h), CONC_L); M.quad((x0, -1.4, h), (x0, -1.4, 0), (x1, -1.4, 0), (x1, -1.4, h), CONC_D)
     for x, h, s in ((-3, 3.3, 1), (3, 3.3, -1), (-7.5, 4.6, 1), (7.5, 4.6, -1)): z1 = 4.6 if h < 4 else 5.4; q = [(x, 0, h), (x, -1.4, h), (x, -1.4, z1), (x, 0, z1)]; M.face(q if s > 0 else q[::-1], CONC_D)
     bx(M, -4, 4, .6, 4.5, -1.2, .12, CONC_D); M.quad((-.9, .78, .2), (-1.4, .05, 3.3), (1.2, .05, 3.3), (.8, .78, .2), '#6f7f7c')
@@ -1035,7 +1017,7 @@ COMMON = [torii, toriiishi, toro, chochin, jihan, nobori, yatai, jizo, ishigaki,
 KITS = {
     'shima': COMMON + [shiro, yagura, shiromon, gyosen, todai, mikan, kura, kuren, fune, chari, teibo],
     'kyoto': COMMON + [romon, senbon, goju, otorii, nishimon, niomon, kinkaku, takegaki, tsuiji, randen, jinrikisha, chaya, machi, machib, machic, togetsu, yakata, ema],
-    'fuji': [f for f in COMMON if f not in (toriiishi, ishigaki, jizo, keitora)] + [fujitorii, gogome, unjo, komitake, ryokinjo, sekkaku, sekkakumon, sekkakuiri, osawa, toire, yamagoya, yogan, kokeiwa, zansetsu, sabo, hokora, hodagi, maruta, kamoshika, gome],
+    'fuji': [f for f in COMMON if f not in (torii, toriiishi, ishigaki, jizo, keitora, basu)] + [fujitorii, gogome, unjo, komitake, ryokinjo, sekkaku, sekkakuiri, osawa, toire, yogan, kokeiwa, zansetsu, sabo, hokora, hodagi, maruta, kamoshika],
     'tokyo': COMMON + [tokyoeki, tokei, otemon, fujimi, ishigakih, nijubashi, kokkai, tower, vision, gaito, takushi, chika],
 }
 
@@ -1051,6 +1033,7 @@ def main():
                 G = K.Mesh('g'); lods.append([f(l).obj()])
                 if l == 0: g = G
             assets[f'jp_{f.__name__}'] = tuple(lods)
+            if kit == 'fuji' and f in (kei, kuruma, jihan, toro, hokora, unjo): continue      # (by day their lamps are a speck: a draw call each, all along the route)
             if getattr(g, 'F', None) or getattr(g, 'faces', None) or getattr(g, 'f', None): assets[f'jp_{f.__name__}-glow'] = ([g.obj()],)
         G = None
         K.export_lods(f'models/nippon/{kit}.json', assets, scale=50, note=f'The Japan row ({kit}) — tools/blender/nippon/nippon.py')
