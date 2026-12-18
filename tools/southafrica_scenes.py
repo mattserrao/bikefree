@@ -254,7 +254,7 @@ def chapmans():
             wall = ''
             for k in range(int((b - a) / 12.2)):
                 m = a + 12.2 * k
-                if Q.random() > p or 10815 < m < 10865 or 770 < m < 820 or 24950 < m < 25250 or m > 26950 and sd == 'left' or any(abs(m - x) < 13 for x in (28690, 29130)): continue
+                if Q.random() > p or 10815 < m < 10865 or 770 < m < 820 or 10728 < m < 10760 or 26335 < m < 26368 or 24950 < m < 25250 or m > 26950 and sd == 'left' or any(abs(m - x) < 13 for x in (28690, 29130)): continue
                 wall = Q.choice([x for x in ('za_tuinmuur', 'za_tuinmuurb', 'za_tuinmuurc') if x != wall]); P.append(put(wall, round(m, 1), sd, 7.2, roadYM=-.05, lean=True, unlessBuilt=3))
     P += [put(V3[k % 3], m, sd, l, roadYM=.05, clearM=10) for k, (m, sd, l) in enumerate([(m, 'left', 14.5) for m in (15150, 15172, 15196, 15230, 15254)] + [(m, 'right', 15) for m in (12050, 12480, 13130, 13660, 21905, 22060, 22082, 22240, 22262, 22284, 22420, 22560, 22582, 22700, 24560, 24582, 24800, 24822, 24930, 25330, 25352, 25420, 25640, 25662, 25760, 25930, 25952, 26090, 26260, 26282, 26480, 26640, 26662)] + [(m, 'left', 14.5) for m in (25300, 25322, 25480, 25560, 25582, 25700)])]
     P += [put(('za_strooka', 'za_strookb', 'za_strookc', 'za_strookb', 'za_strooka')[k % 5], round(23190 + 15.4 * k), 'right', 16, clearM=9) for k in range(32) if k % 8 != 7 and k != 4] + [put('za_speelplek', 28541, 'left', 9.5, roadYM=-.05, lean=True, clearM=5), put('za_speelplek', 29330, 'left', 9.5, roadYM=-.05, lean=True, clearM=5), put('za_paviljoen', 28075, 'left', 31, rot=0, roadYM=-.3, clearM=24)]
