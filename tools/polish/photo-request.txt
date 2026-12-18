@@ -16,3 +16,4 @@ routes: santorini santorini:20,200,420,2480,3650,4600,6380,7400,7560,8480,8530,8
 routes: santorini santorini:20,420,3650,8530,9300,10400,15360,19540 quality=low
 routes: santorini santorini:420,8530,10400 quality=low
 routes: santorini santorini:3650,14400 quality=low
+routes: santorini santorini:20,2480,3650,6380,8530,8600,9300,9740,10400,11780,12140,14640,15360,18760,18900,19540
