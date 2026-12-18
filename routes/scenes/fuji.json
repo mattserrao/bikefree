@@ -31,7 +31,7 @@
   "mountainRoad": {"tunnels": [], "waterfalls": [], "guardwalls": [{"fromM": 6000, "toM": 26460, "style": "wbeam", "dropM": 3.5, "openAtBuildingsM": 14}], "culverts": {"fromM": 2000, "toM": 26480, "minDepthM": 3, "maxCount": 30}, "chevrons": {"fromM": 4000, "chevronDeg": 60}},
   "bridges": [],
   "signs": [],
-  "lookouts": [{"atM": 13212, "side": "right", "widthM": 13, "lengthM": 64, "style": "concrete"}, {"atM": 19965, "side": "inland", "widthM": 17, "lengthM": 92, "style": "concrete"}, {"atM": 24115, "side": "inland", "widthM": 13, "lengthM": 72, "style": "concrete"}],
+  "lookouts": [{"atM": 13212, "side": "right", "widthM": 13, "lengthM": 64, "style": "asphalt"}, {"atM": 19965, "side": "inland", "widthM": 17, "lengthM": 92, "style": "asphalt"}, {"atM": 24115, "side": "inland", "widthM": 13, "lengthM": 72, "style": "asphalt"}],
   "preview": {"positionM": 24600, "camera": "chase"},
   "terrainGridFile": "routes/scenes/fuji-terrain.grid.bin.gz",
   "osm": {"corridorM": 1000, "tileDeg": 0.02, "buildingRelations": true},

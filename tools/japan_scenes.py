@@ -276,7 +276,7 @@ def fuji():
     S['buildingKit'] = kit([{'fromM': 0, 'toM': 3400, 'preset': 'shima', 'roofs': {'tile': .6, 'seam': .4}, 'solar': .1}, {'fromM': 3400, 'preset': 'shima', 'roofs': {'seam': 1}, 'walls': {'render': .5, 'boards': .5}}], reachM=4200)
     S['andenes'] = {'fromM': 0, 'toM': 10, 'widthM': 1.5, 'frontM': 22, 'reachM': 500, 'streetsM': 30, 'zones': [], 'forecourts': []}
     S['paving'] = [{'fromM': 0, 'toM': 160, 'reachM': 17, 'color': '#b0aa9c', 'pattern': 'slab'}, {'fromM': GATE - 40, 'toM': GATE + 40, 'reachM': 15, 'color': '#8f8c88', 'pattern': 'plain'}, {'fromM': FIN - 260, 'toM': FIN - 40, 'reachM': 17, 'color': '#8a8682', 'pattern': 'plain'}, {'fromM': FIN - 40, 'toM': END, 'reachM': 74, 'color': '#8f8b86', 'pattern': 'plain'}]
-    pad = lambda m, side, w, n: {'atM': m, 'side': 'right' if side == 'right' else 'inland', 'widthM': w, 'lengthM': n, 'style': 'concrete'}
+    pad = lambda m, side, w, n: {'atM': m, 'side': 'right' if side == 'right' else 'inland', 'widthM': w, 'lengthM': n, 'style': 'asphalt'}
     S['lookouts'] = [pad(JUK, 'right', 13, 64), pad(G4, 'left', 17, 92), pad(OKU, 'left', 13, 72)]      # (three draw calls each, all along the route: only where there is a view)
     S['sites'] = [{'name': 'Gogōme', 'lat': 35.394276 + 3 / 111320, 'lon': 138.73261 + 52 / 90800, 'widthM': 106, 'lengthM': 126, 'angle': 0, 'levelM': 2299.9}]
     S['treeRows'] = [row(40, 190, 9.2), row(190, 440, 9.2, 'right'), row(440, 2400, 15.5, e=10)] + [row(a, b, l, sd, ('akamatsu0',), 10, gap=.12) for a, b in ((2700, GATE - 40), (GATE + 50, 4180)) for l, sd in ((9, 'right'), (19, 'left'))]

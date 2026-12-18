@@ -4,7 +4,7 @@
  "counts": {
   "models": 2124,
   "textures": 44,
-  "kits": 282
+  "kits": 283
  },
  "models": [
   {
@@ -33554,7 +33554,6 @@
    "kb": 265,
    "users": [
     "cny",
-    "fuji",
     "js/world/graph-bridges.js",
     "js/world/graph-world.js",
     "js/world/graph/tile-builder.js",
@@ -33599,7 +33598,6 @@
    "kb": 185,
    "users": [
     "cny",
-    "fuji",
     "js/world/graph-bridges.js",
     "js/world/graph-world.js",
     "js/world/graph/tile-builder.js",
@@ -34276,6 +34274,7 @@
     "js/world/graph-world.js",
     "js/world/toolbox/materials/graph-ground.js",
     "js/world/toolbox/materials/graph-road.js",
+    "js/world/toolbox/materials/paved-ground.js",
     "js/world/toolbox/materials/surface-detail.js",
     "js/world/toolbox/materials/surfaces.js",
     "js/world/toolbox/vegetation/impostor-material.js",
@@ -36471,6 +36470,15 @@
    "mapOwned": false
   },
   {
+   "module": "materials/paved-ground.js",
+   "folder": "materials",
+   "exports": [
+    "pavedGround"
+   ],
+   "desc": "[route polish, 18 Dec 2026] Worn paving (owner, pilot review: \"ground texture issues such as Ōsawa\"): car parks, sidewalks, forecourts and side",
+   "mapOwned": false
+  },
+  {
    "module": "materials/pbr-sets.js",
    "folder": "materials",
    "exports": [
@@ -36777,6 +36785,7 @@
    "module": "roadside/andenes.js",
    "folder": "roadside",
    "exports": [
+    "Quads",
     "Andenes"
    ],
    "desc": "Toolbox roadside: the street under a roadside town (KM 18, user, 12 Dec 2026: \"Building detail is poor\"; review: the",

@@ -4,6 +4,7 @@
 //
 // One mesh per 400 m of road, so what is behind the rider is not drawn; heights come from the landscape, a few centimetres up.
 import * as THREE from '../../../../vendor/three.js';
+import { pavedGround } from '../materials/paved-ground.js';
 import { randomSequence } from '../core/random.js';
 
 const CHUNK = 400, LIFT = .07, TILE_M = { slab: 4, brick: 3.2, sett: 3, plain: 6 };   // ([france] sett: small granite cubes in fans' place, coursed; plain: asphalt or rolled gravel)
@@ -83,6 +84,7 @@ export class Paving {
     const mat = (kind) => {
       if (!mats.has(kind)) {
         const map = pattern(kind), m = new THREE.MeshStandardMaterial({ map, vertexColors: true, roughness: .88, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
+        pavedGround(m, kind === 'plain' ? 1 : .6);
         this.owned.push(map, m); mats.set(kind, m);
       }
       return mats.get(kind);

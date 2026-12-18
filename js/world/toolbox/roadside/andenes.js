@@ -12,6 +12,7 @@
 //
 //   "andenes": { "fromM": 600, "toM": 16800, "widthM": 1.8, "frontM": 30, "reachM": 1400, "streetsM": 45,
 //                "zones": [[0, 3500]], "forecourts": [[3500, 6600]] }   (zones: where the walk is; forecourts: no walk, gravel fronts)
+import { pavedGround } from '../materials/paved-ground.js';
 import * as THREE from '../../../../vendor/three.js';
 import { roadFrame } from './details.js';
 import { randomSequence } from '../core/random.js';
@@ -22,7 +23,7 @@ const CONC = new THREE.Color('#b1aca2'), CONC2 = new THREE.Color('#a29d93'), KER
   GRAVEL = new THREE.Color('#968c7c'), GRAVEL2 = new THREE.Color('#a39a8a'),   // ([km18 feel] forecourts)
   STREET = new THREE.Color('#7f7b74');
 
-class Quads {
+export class Quads {
   constructor() { this.p = []; this.c = []; this.n = []; }
   quad(a, b, c, d, col) {
     const ux = b.x - a.x, uy = b.y - a.y, uz = b.z - a.z, vx = d.x - a.x, vy = d.y - a.y, vz = d.z - a.z;
@@ -176,6 +177,7 @@ export class Andenes {
     }
     const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95, metalness: 0, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
     if (lane) mat.userData.shadeLift = .85;   // (as the ground beside it: baked-light.js)
+    pavedGround(mat);
     this.material = mat; this.meshes = [];
     for (const [k, q] of chunks) {
       if (!q.p.length) continue;
