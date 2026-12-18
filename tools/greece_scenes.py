@@ -117,7 +117,7 @@ def santorini():
     P += [pinned('gr_kaiki', 36.38690, 25.42855, 60, yAbs=-.35), pinned('gr_kaiki', 36.38715, 25.42862, 85, yAbs=-.35), pinned('gr_kaiki', 36.38655, 25.42985, 20, yAbs=-.35), pinned('gr_kaiki', 36.38672, 25.43003, 35, yAbs=-.35)]
     # ---- the white quarters. Where the land climbs left of the road they climb with it and look down on the rider; where it falls to the caldera
     #      they hang over the edge, their back doors to the road and their blue domes against the sea
-    climb = [(9190, 15, 1, 6), (9330, 15, 0, -5), (9440, 14, 1, 0), (9800, 16, 0, 0), (10060, 15, 1, -4), (10180, 15, 0, 5), (10330, 14, 1, 0), (10440, 15, 0, -6), (10640, 15, 0, 0), (10760, 14, 1, 7), (10905, 15, 0, 0), (11150, 14, 1, -5), (11270, 15, 0, 4), (15050, 16, 1, 0), (15590, 16, 1, 5), (8688, 15, 1, 0), (8632, 20, 1, 0), (8568, 22, 0, 0), (9727, 35, 0, 0)]
+    climb = [(9190, 15, 1, 6), (9330, 15, 0, -5), (9440, 14, 1, 0), (9800, 16, 0, 0), (10060, 15, 1, -4), (10180, 15, 0, 5), (10330, 14, 1, 0), (10440, 15, 0, -6), (10640, 15, 0, 0), (10760, 14, 1, 7), (10905, 15, 0, 0), (11150, 14, 1, -5), (11270, 15, 0, 4), (15050, 16, 1, 0), (8688, 15, 1, 0), (8632, 20, 1, 0), (8568, 22, 0, 0), (9727, 35, 0, 0)]
     hang = [(7480, 26), (8575, 46), (11700, 25), (11830, 26), (18680, 25), (18800, 25), (18925, 26), (19050, 25), (19170, 26)]
     P += [put('gr_geitoniab' if b else 'gr_geitonia', m, 'left', l, clearM=27 if m == 8632 else 17 if b else 21, rot=r, scale=round(.94 + .13 * ((m // 10) % 5) / 4, 3)) for m, l, b, r in climb]
     P += [put('gr_geitonia', 9785, 'right', 42, clearM=21, rot=180)]   # (below the upper road, facing the climb to the hairpin)
@@ -132,7 +132,7 @@ def santorini():
     for q in CH[1]:
         if all(math.hypot((q['lat'] - a) * 110950, (q['lon'] - b) * 89600) > 32 for a, b in new + [(c['lat'], c['lon']) for c in kept]): kept.append(q)
     P += kept
-    P += [put('gr_ekklisia', m, sd, l, clearM=14, rot=r) for m, sd, l, r in ((FIR + 40, 'left', 24, 0), (IME - 20, 'right', 24, 0), (FIN - 180, 'left', 25, 0))] + [put('gr_ekklisiab', m, sd, l, clearM=8, unlessBuilt=6) for m, sd, l in ((2520, 'right', 13), (TOP + 60, 'left', 16), (5440, 'left', 12.5), (6700, 'left', 16), (12120, 'left', 17), (14560, 'left', 15), (16500, 'right', 14), (17800, 'left', 15))]
+    P += [put('gr_ekklisia', m, sd, l, clearM=14, rot=r) for m, sd, l, r in ((FIR + 40, 'left', 24, 0), (IME - 20, 'right', 24, 0), (FIN - 180, 'left', 25, 0))] + [put('gr_ekklisiab', m, sd, l, clearM=8, unlessBuilt=6) for m, sd, l in ((2520, 'right', 13), (TOP + 60, 'left', 16), (5440, 'left', 12.5), (6700, 'left', 16), (12120, 'left', 17), (14560, 'left', 15), (15410, 'right', 13), (16500, 'right', 14), (17800, 'left', 15))]
     P += [put('gr_kampana', m, sd, 13, clearM=5, unlessBuilt=4) for m, sd in ((FRO + 40, 'right'), (FIK + 30, 'left'))] + [put('gr_mylos', m, sd, l, clearM=9, unlessBuilt=u, rot=r) for m, sd, l, r, u in ((5800, 'right', 26, 0, 6), (7020, 'left', 24, 0, 6), (12900, 'right', 24, 10, 6), (FIK + 480, 'right', 24, 0, 6), (FIN - 140, 'right', 19, 0, 0))]
     # ---- the wine country on the rim and below Oia: basket vines in strips behind lava walls, two cave wineries
     P += [put('gr_kanava', 4660, 'right', 27, clearM=24), put('gr_kanava', 6420, 'right', 27, clearM=24, rot=-8)]
