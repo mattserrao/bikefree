@@ -15,3 +15,4 @@ routes: aoraki
 routes: aoraki quality=low
 routes: aoraki:450,1230,4950,5770,5840,12280,14100,15760,16200,20300,24510,25880,27640,27760,27930
 routes: aoraki
+routes: aoraki quality=low
