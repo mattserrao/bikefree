@@ -90,7 +90,7 @@ ROAD = ((-900, 47.6), (-855, 48.7), (-795, 50.3), (-735, 51.2), (-675, 51.75), (
 def deck(x): a, b = next((p, q) for p, q in zip(ROAD, ROAD[1:]) if p[0] <= x <= q[0]); return a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]) - .1
 def bridge(lod):
     """The Harbour Bridge, 990 m along x, its origin at sea level under the crown; the ridden lanes lie 9.6 m each side of the middle."""
-    M = Mk('bridge', lod); r = random.Random(32); C, D, S = '#7f8c92', '#67757c', '#cdb893'; A = 251.5; w = 15.2; n = 28 if lod < 2 else 14
+    M = Mk('bridge', lod); r = random.Random(32); C, D, S = '#59656b', '#465157', '#cdb893'; A = 251.5; w = 15.2; n = 28 if lod < 2 else 14
     lo = lambda x: 9 + 107 * (1 - (x / A) ** 2); hi = lambda x: 66 + 68 * (1 - (x / A) ** 2); X = [-A + 2 * A * k / n for k in range(n + 1)]
     # the deck: footway | lanes | the arch's foot | road | road | the arch's foot | the railway | cycleway  (east to west: -y is the Opera House's side)
     asph, conc, ball, walk, cyc, plate = ('#857a68', '#7f7463', '#8b806d', '#82776a'), ('#a09a90', '#989288', '#a7a196'), ('#83786a', '#7a6f62', '#8c8172'), ('#b8ad9c', '#ada28f', '#c1b7a6'), ('#7f8a7c', '#778274', '#88937f'), ('#7c7263', '#766c5e', '#837969')
@@ -112,20 +112,20 @@ def bridge(lod):
                 [M.face([(a + e, s * 15.1 - .9, deck(a + e) + .18), (a + e + .12, s * 15.1 - .9, deck(a + e) + .18), (a + e + .12, s * 15.1 + 1.8, deck(a + e) + .18), (a + e, s * 15.1 + 1.8, deck(a + e) + .18)], '#4f4c48') for e in (2, 6.5)]
     for s in (-1, 1):   # the two arches
         y = s * w
-        for a, b in zip(X, X[1:]): bar(M, (a, y, lo(a)), (b, y, lo(b)), 1.2, C, 4); bar(M, (a, y, hi(a)), (b, y, hi(b)), .95, C, 4)
+        for a, b in zip(X, X[1:]): bar(M, (a, y, lo(a)), (b, y, lo(b)), 1.9, C, 4); bar(M, (a, y, hi(a)), (b, y, hi(b)), 1.55, C, 4)
         for k, a in enumerate(X):
-            bar(M, (a, y, lo(a)), (a, y, hi(a)), .6, C, 4); k < n and bar(M, (a, y, hi(a) if a < -1 else lo(a)), (X[k + 1], y, lo(X[k + 1]) if a < -1 else hi(X[k + 1])), .5, C, 4)
+            bar(M, (a, y, lo(a)), (a, y, hi(a)), .95, C, 4); k < n and bar(M, (a, y, hi(a) if a < -1 else lo(a)), (X[k + 1], y, lo(X[k + 1]) if a < -1 else hi(X[k + 1])), .75, C, 4)
             z = deck(a)
             if lo(a) > z + 2:   # a hanger: two flanges and the lacing between them
                 if lod == 2: bar(M, (a, y, lo(a)), (a, y, z), .3, D, 4); continue
-                [bx(M, a + e - .07, a + e + .07, y - .34, y + .34, z, lo(a), C, skip=('b', 't')) for e in (-.42, .42)]; t = int((min(lo(a) - z, 17)) / 1.5)
-                for q in range(t): u = -1 if q % 2 else 1; poly(M, [(a - .42 * u, y, z + .6 + q * 1.5), (a - .42 * u, y, z + .82 + q * 1.5), (a + .42 * u, y, z + 2.3 + q * 1.5), (a + .42 * u, y, z + 2.08 + q * 1.5)], '#93a0a5')
-                bx(M, a - .7, a + .7, y - .5, y + .5, z, z + .75, D, skip=('b',))
+                [bx(M, a + e - .15, a + e + .15, y - .42, y + .42, z, lo(a), C, skip=('b', 't')) for e in (-.5, .5)]; t = int((min(lo(a) - z, 17)) / 1.5)
+                for q in range(t): u = -1 if q % 2 else 1; poly(M, [(a - .42 * u, y, z + .6 + q * 1.5), (a - .42 * u, y, z + .82 + q * 1.5), (a + .42 * u, y, z + 2.3 + q * 1.5), (a + .42 * u, y, z + 2.08 + q * 1.5)], '#6b777d')
+                bx(M, a - .8, a + .7, y - .5, y + .5, z, z + .75, D, skip=('b',))
         if lod < 2:   # where the arch comes down through the deck: plates over the opening
             for a in (-206, 206): bx(M, a - 9, a + 9, y - .9, y + .9, deck(a), deck(a) + 1.5, D, skip=('b',))
     for k, a in enumerate(X):
-        k % (2 if lod == 2 else 1) == 0 and bar(M, (a, -w, hi(a)), (a, w, hi(a)), .5, D, 4)
-        if lod < 2 and k < n: bar(M, (a, -w, hi(a)), (X[k + 1], w, hi(X[k + 1])), .3, D, 4); lo(a) > deck(a) + 9 and (bar(M, (a, -w, lo(a)), (X[k + 1], w, lo(X[k + 1])), .35, D, 4), bar(M, (a, w, lo(a)), (X[k + 1], -w, lo(X[k + 1])), .35, D, 4))
+        k % (2 if lod == 2 else 1) == 0 and bar(M, (a, -w, hi(a)), (a, w, hi(a)), .8, D, 4)
+        if lod < 2 and k < n: bar(M, (a, -w, hi(a)), (X[k + 1], w, hi(X[k + 1])), .5, D, 4); lo(a) > deck(a) + 9 and (bar(M, (a, -w, lo(a)), (X[k + 1], w, lo(X[k + 1])), .5, D, 4), bar(M, (a, w, lo(a)), (X[k + 1], -w, lo(X[k + 1])), .5, D, 4))
     gr = ('#cdc0a8', '#c3b59c', '#d4c8b2', '#bbad94')
     for sx in (-1, 1):   # the pylons: courses of granite, a doorway through, a stepped top
         for sy in (-1, 1):
@@ -244,7 +244,7 @@ def civic(lod):
 def parkwall(lod):
     """8 m of the gardens' railing: spears on a sandstone foot between two piers, a lamp on one."""
     M = Mk('parkwall', lod); wall(M, -4, 4, -.3, .3, -1.6, .95, CO, .5, lod); bx(M, -4, 4, -.38, .38, .95, 1.1, ST_L); n = (26, 9, 0)[lod]; [poly(M, [(x - .035, 0, 1.1), (x + .035, 0, 1.1), (x + .035, 0, 2.5), (x, 0, 2.75), (x - .035, 0, 2.5)], IRN) for x in [-3.4 + 6.8 * k / (n - 1) for k in range(n)]]; [bx(M, -3.6, 3.6, -.04, .04, z, z + .07, IRN) for z in (1.35, 2.35)]
-    wall(M, -4.5, -3.5, -.5, .5, -1.6, 2.7, CO, .7, lod); bx(M, -4.65, -3.35, -.65, .65, 2.7, 2.95, ST_L); hip(M, -4.5, -3.5, -.5, .5, 2.95, .4, 0, ST_D); bx(lit(M), -4.2, -3.8, -.2, .2, 3.3, 3.8, '#ffe6a8'); bx(M, -4.3, -3.7, -.3, .3, 3.8, 3.92, IRN); return M
+    wall(M, -4.5, -3.5, -.5, .5, -1.6, 2.7, CO, .7, lod); bx(M, -4.65, -3.35, -.65, .65, 2.7, 2.95, ST_L); hip(M, -4.5, -3.5, -.5, .5, 2.95, .4, 0, ST_D); bx(M, -4.2, -3.8, -.2, .2, 3.3, 3.8, '#ffe6a8'); bx(M, -4.3, -3.7, -.3, .3, 3.8, 3.92, IRN); return M
 def cathedral(lod):
     """The sandstone cathedral by the park: a long Gothic nave between buttresses, twin spired towers at its south front (+y), a crossing tower."""
     M = Mk('cathedral', lod); r = random.Random(21); R = '#6f767a'; W = lambda *a, h=2.6: wall(M, *a, CO, h, lod, r); W(-9, 9, -70, 24, -2, 17); gable(M, -9, 9, -70, 24, 17, 10, .4, R, ST, 'y')
