@@ -128,7 +128,7 @@ def rockbank(lod):
     for k, (cx, w, y, z, h) in enumerate(((-3, 8, 3.2, -1.9, 1.7), (3.5, 8.5, -1.2, .6, 2.1), (-2, 7, -6, 3.5, 1.8))):
         X, C = [], []
         for i in range(n + 1):
-            u = i / n; x = cx + (u - .5) * 2 * w; t = math.sin(math.pi * u) ** .45 if 0 < u < 1 else 0; H = h * t * (1 + .5 * f(x * .9, k * 5)); q = 1.1 * f(x * .6, k * 3 + 1); row = [(y + .2 + q, z - 1.6)]
+            u = i / n; x = cx + (u - .5) * 2 * w; t = math.sin(math.pi * u) ** .45 if 0 < u < 1 else 0; H = h * t * (1 + .5 * f(x * .9, k * 5)); q = 1.1 * f(x * .6, k * 3 + 1); row = [(y + .9 + q, z - 2.6), (y + .55 + q + .2 * f(x * 2, 8), z - 1.5), (y + .25 + q, z - 1.42), (y + .3 + q + .2 * f(x * 2, 9), z - .7), (y + .02 + q, z - .62)]
             for j in range(1, 5): row += [(y + q - .3 * j + .18 * f(x * 2, j), z + H * j / 4 - .02), (y + q - .3 * j - .22, z + H * j / 4 + .05)]
             row += [(y + q - 3.4, z + H + .5)]; X.append([(x, a, b) for a, b in row]); C.append([beds(b * 1.2, k * 3, -99) * (1 + .18 * f(x * 1.6, b * 2)) * (1.08 if m % 2 == 0 else .92) if m < len(row) - 1 else hexc('#7f8660') for m, (a, b) in enumerate(row)])
         S.grid(np.array(X)[::-1], np.array(C)[::-1])
