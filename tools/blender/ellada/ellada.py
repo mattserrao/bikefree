@@ -164,7 +164,7 @@ def ekklisia(lod):
     # [polish] its sides and back are seen too: tall blue-framed lights, a vestry with its own door
     [shutwin(M, q, q * 7, y, 1.9, .7, 1.9, 'x') for q in (-1, 1) for y in (-2.2, .8)]; [shutwin(M, q, q * 5, y, 2.1, .6, 1.8, 'x') for q in (-1, 1) for y in (-5.4, 3.9)]
     bx(M, -4.9, -1.9, -10, -7, -2.5, 3.1, ASP); bx(M, -5.05, -1.75, -10.15, -7, 3.1, 3.4, ASP_S); bx(M, -3.9, -2.9, -10.07, -10, .5, 2.5, BLE); shutwin(M, -1, -9.2, 0, 2.2, .55, 1.4, 'y'); [shutwin(M, -1, -7, u, 3.4, .6, 1.3, 'y') for u in (3.6,)]
-    pane(M, 0, 5.5, .5, 1.6, 3, False); [pane(M, x, 5.5, 1.6, .8, 1.7) for x in (-3.3, 3.3)]; belfry(M, 0, 5.2, 5.2, 8.2, (3, 2, 1), lod)
+    pane(M, 0, 5.5, .5, 1.6, 3, False); [pane(M, x, 5.5, 1.6, .8, 1.7) for x in (-3.3, 3.3)]; belfry(M, 0, 5.2, 5.2, 8.2, (3, 2, 1), lod) if lod < 2 else [bx(M, -2.7 + .87 * k, 2.7 - .87 * k, 4.95, 5.45, 8.2 + 1.82 * k, 10.02 + 1.82 * k, ASP) for k in range(3)]
     [bx(M, x0, x1, y0, y1, .5, 1.3, ASP) for x0, x1, y0, y1 in ((-8, -7.7, -9, 10), (7.7, 8, -9, 10), (-8, -1.6, 9.7, 10), (1.6, 8, 9.7, 10))]; [glow(x - .12, x + .12, 9.78, 9.92, 1.3, 1.6, FOS) for x in (-7.8, -4.6, 4.6, 7.8)]; return M
 
 
@@ -204,7 +204,7 @@ def plio(lod):
     M.face([(-L, 9.4, -3), (-L, -9.4, -3), (-L, -10, 7), (-L, 10, 7)], BLE_D)
     for k, (a, b) in enumerate(((-58, 34), (-56, 30), (-50, 24), (-30, 16))):
         z = 7 + 3 * k; y = 9.4 - .5 * k; bx(M, a, b, -y, y, z, z + 2.8, '#f4f4f0'); bx(M, a, b + 1, -y - .3, y + .3, z + 2.8, z + 3, '#dfe2e2')
-        for j in range(int((b - a) / (3.2, 4.8, 9)[lod])): x = a + 1.4 + j * (3.2, 4.8, 9)[lod]; [glow(x, x + 1.6, *sorted((s * y, s * (y + .06))), z + 1, z + 2, FOS) for s in (1, -1)]
+        for j in range(int((b - a) / (3.2, 4.8, 9)[lod])): x = a + 1.4 + j * (3.2, 4.8, 9)[lod]; [(glow if (j * 5 + k * 3) % 7 < 2 else lambda *q: bx(M, *q[:-1], '#2f4152') if lod < 2 else None)(x, x + 1.6, *sorted((s * y, s * (y + .06))), z + 1, z + 2, FOS) for s in (1, -1)]
     bx(M, -34, -22, -4, 4, 19, 26, BLE); bx(M, -34.2, -21.8, -4.1, 4.1, 23, 24.4, '#f0c23c'); bar(M, (6, 0, 19), (6, 0, 30), .3, '#f4f4f0', 5); return M
 
 
@@ -222,7 +222,7 @@ def gaidouri(lod):
 
 # ---------------------------------------------------------------- Santorini, the polish pass (18 Dec 2026): the white quarters built to be seen from the road
 LAVA, LAVA_D, LAVA_R, SUN, SEAGREEN = '#69615c', '#57514d', '#7a625b', '#f3ead6', '#5fc4c9'
-WASH = [ASP] * 7 + [SUN, '#f0cdb4', '#e9b79a', '#f2dfae', '#dfe9ee']   # (whitewash, and one house in four or five in the island's pinks and ochres)
+WASH = [ASP] * 7 + [SUN, '#f3dccb', '#eecdb8', '#f4e6c2', '#e4ecf0']   # (whitewash, and one house in four or five in the island's pinks and ochres)
 
 
 def arched(M, x, Y, z, w, h, lod, frame=BLE, fill='#2c3a48', lit=False):
@@ -319,9 +319,9 @@ def oia(lod):
 
 
 def limani(lod):
-    """Athinios: the quay's concrete apron (x -28..55 along the road, its edge toward the road at y 17), the ticket office and the cafe under the awnings, a
+    """Athinios: the quay's concrete apron (x -64..55 along the road, its edge toward the road at y 19, 11 at its near end), the ticket office and the cafe under the awnings, a
     coach, two lorries waiting for the boat, bollards, a lamp mast, nets and crates."""
-    M = K.Mesh(f'limani-{lod}'); R = random.Random(8); bx(M, -28, 55, -18, 19.2, -5, 0, '#b3a999', skip=('b',)); bx(M, -28, 55, -18, -17.2, 0, .5, '#8f867a')
+    M = K.Mesh(f'limani-{lod}'); R = random.Random(8); bx(M, -28, 55, -18, 19.2, -5, 0, '#a9a7a2', skip=('b',)); bx(M, -64, -28, -18, 11, -5, 0, '#a9a7a2', skip=('b',)); bx(M, -28, 55, -18, -17.2, 0, .5, '#8f867a')
     for k in range((9, 5, 0)[lod]): bx(M, -27 + 9 * k, -26.4 + 9 * k, -16.6, -16, 0, .7, '#3a3f44')
     for x0, x1, h, c, aw in ((-22, -8, 3.6, ASP, BLE), (-7, 8, 6.6, SUN, '#f4f1e6'), (9, 21, 3.6, ASP, BLE), (22, 34, 6.4, '#f0cdb4', BLE)):
         bx(M, x0, x1, -15, -7, -.5, h, c, skip=('b',)); bx(M, x0 - .15, x1 + .15, -15.15, -6.85, h, h + .4, ASP); m = int((x1 - x0) / 3.2); w = (x1 - x0) / m
@@ -360,10 +360,10 @@ def drywall(M, x0, x1, y, z, h, lod, R, col=(LAVA, LAVA_D, '#7b736c', LAVA_R), f
 
 def kouloura(M, x, y, z, s, lod, R):
     """A basket vine: the old wood wound in a ring, the leaves over it, open in the middle."""
-    c = R.choice(('#7f8c52', '#8b9660', '#748149', '#94a06a'))
+    c = R.choice(('#66763f', '#70804a', '#5c6c38', '#7a8852'))
     if lod == 2: P = [(x + math.cos(a) * .85 * s, y + math.sin(a) * .85 * s, z) for a in (0, 1.57, 3.14, 4.71)]; [M.face([u, v, (x, y, z + .6 * s)], c) for u, v in zip(P, P[1:] + P[:1])]; return
-    n = seg(lod, 7, 5); P = [(.56, 0), (.84, .22), (.6, .56), (.22, .34)][:(4, 3)[lod]]
-    if lod < 1: cyl(M, x, y, z - 1.1, z + .1, .42 * s, '#5f4c38', n, .7 * s)
+    n = seg(lod, 7, 5); P = [(.7, -.12), (.88, .16), (.62, .5), (.2, .26)][:(4, 3)[lod]]
+    if lod < 1: cyl(M, x, y, z - 1.1, z + .02, .42 * s, '#4a423a', n, .62 * s)
     for (r0, z0), (r1, z1) in zip(P, P[1:]): cyl(M, x, y, z + z0 * s, z + z1 * s, r0 * s, c, n, r1 * s)
 
 
