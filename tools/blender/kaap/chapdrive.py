@@ -75,7 +75,7 @@ def beds(z, sd=0, z0=1.6):
     if z < z0: return GRAN[int((z + 9) * 1.3 + sd) % 4]
     return BEDS[int((z - z0) * 1.7 + sd) % len(BEDS)]
 def krans(lod, H, sd, W=14.):
-    S = Soup(); R = random.Random(sd); f = noise(sd); n = (18, 9, 4)[lod]; zs = [-2.2, 0., 1.5]; z = 1.5
+    S = Soup(); R = random.Random(sd); f = noise(sd); n = (18, 8, 3)[lod]; zs = [-2.2, 0., 1.5]; z = 1.5
     while z < H: z += R.choice((.3, .45, .6, .9, 1.5)) * (1, 1.8, 3.4)[lod]; zs.append(min(z, H))
     X, C = [], []; off = [R.uniform(-.28, .34) for _ in zs]; cr = [R.uniform(-.42, .42) if k % 3 else R.uniform(-.9, -.4) for k in range(60)]
     for i in range(n + 1):
@@ -89,9 +89,9 @@ def krans(lod, H, sd, W=14.):
         row.append((x, row[-1][1] - 2.4, row[-1][2] + .35)); col.append(hexc('#7f8660') * (1 + .1 * f(x, 9))); row.append((x, row[-1][1] - 3, row[-1][2] - .6)); col.append(hexc('#78805a')); X.append(row); C.append(col)
     m = min(map(len, X)); X = np.array([r[:m - 2] + r[-2:] for r in X], float); C = np.array([r[:m - 2] + r[-2:] for r in C]); S.grid(X[::-1], C[::-1])
     if lod < 2:
-        for k in range((9, 4)[lod]):   # fynbos rooted on the ledges
+        for k in range((9, 3)[lod]):   # fynbos rooted on the ledges
             x = R.uniform(-.36, .36) * W; z = R.uniform(.35, .95) * H; y = .8 - z * .16 + .3; r = R.uniform(.35, .7); S.blob((x, y - .4, z - .15), (r * 1.7, r * .8, r * .6), R.choice(('#6f7758', '#7c8162', '#8a8868')), (7, 5)[lod], 3, k, .3)
-        for k in range((6, 3)[lod]): x = R.uniform(-.45, .45) * W; r = R.uniform(.25, .6); S.blob((x, 1.1 + R.uniform(0, .3), 0), (r * 1.3, r, r * .9), R.choice(GRAN + BEDS[:3]), 7, 4, k + 30, .25)
+        for k in range((6, 0)[lod]): x = R.uniform(-.45, .45) * W; r = R.uniform(.25, .6); S.blob((x, 1.1 + R.uniform(0, .3), 0), (r * 1.3, r, r * .9), R.choice(GRAN + BEDS[:3]), 7, 4, k + 30, .25)
     return S
 def rockkransa(l): return krans(l, 10.5, 3)
 def rockkransb(l): return krans(l, 12.6, 11)
@@ -261,7 +261,7 @@ def tuinmuur(lod, b=False):
         for k in range((24, 7, 3)[lod]):   # (it climbs over the wall in places and hangs down its face)
             x = min(.5, max(-5.4, R.choice((-4.6, -4.2, -1.2, -.6)) + R.gauss(0, .62))); r = R.uniform(.2, .4) * (1, 1.3, 1.8)[lod]; S.blob((x, .12 + R.uniform(-.15, .18), H - abs(R.gauss(0, .42)) + .2), (r * 1.3, r * .8, r), R.choice(('#a8587e', '#b97292', '#93476c', '#c796a6', '#6a7a54', '#5f7050', '#748460')), (6, 4, 4)[lod], (3, 2, 1)[lod], k, .35)
     tree(S, -3.6 if b else -2.2, -3.4, 5.4 if b else 4.4, 1.9, '#62714c' if b else '#73805a', lod, 2 + b); tree(S, 5.6, -5.5, 6.4, 2.1, '#566549', lod, 5)
-    for k in range((5, 0, 0)[lod]): S.blob((-5.2 + 2.6 * k, -1.6 - (k % 2) * .8, .5), (.9, .8, .9 + .3 * (k % 2)), R.choice(('#66764f', '#7c8660', '#a98f9a')), 7, 3, k + 9, .25)
+    for k in range((5, 0, 0)[lod]): S.blob((-5.2 + 2.6 * k, -1.6 - (k % 2) * .8, .5), (.9, .8, .9 + .3 * (k % 2)), R.choice(('#66764f', '#7c8660', '#8a9070')), 7, 3, k + 9, .25)
     return S, G
 
 
