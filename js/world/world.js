@@ -30,6 +30,7 @@ import { SURFACE, SURFACE_SUN, SURFACE_GLSL, loadSurfaceDetail, SURFACE_A, SURFA
 import { denseRoad, ribbonSections, apronFades } from './road-align.js';   // [road-align] [smooth-turns] [F133]
 import { ghostAt, undergroundAt } from './ghost.js';   // [road-align]
 import { BakedLighting } from './toolbox/atmosphere/baked-light.js';   // [baked-light]
+import { buildRoadOn } from './toolbox/roadside/road-on.js';   // [route polish 4]
 import { CourseArches } from './toolbox/roadside/course-arches.js';
 import { GhostRider } from './toolbox/life/ghost-rider.js';   // [1.3.2] your best, beside you
 import { runSlice, due } from './toolbox/core/jobs.js';   // [F30] areas built in frame slices on the ride
@@ -217,6 +218,8 @@ export class World {
     this.road = makeRoad(route, this.index, { widthAt, roadside });
     if (this.road.userData.deMarks) germanShoulder(this.shoulder.material, this.road.userData.deMarks, { widthM: ROAD_WIDTH + 4, repeatM: 3 });   // [osnabrueck]
     this.scene.add(this.road);
+    // [route polish 4] the road goes on past a one-way stage's end (toolbox/roadside/road-on.js), in the road's own materials
+    if (this.terrain.roadOn) { const mat = (o) => { let m = null; o.traverse((q) => { m ||= q.material; }); return m; }; this.roadOn = buildRoadOn(this.terrain.roadOn, { road: mat(this.road), shoulder: mat(this.shoulder), endS: route.turnS }); this.roadOn.visible = !this.wireframe; this.terrain.group.add(this.roadOn); }
     // the area drawn (one, unless this is a city of areas: then more are built and swapped in as the path goes)
     this.area = { id: this.areaSet?.id ?? null, route, index: this.index, terrain: this.terrain, road: this.road, shoulder: this.shoulder, ready: true };
     this.areas = new Map([[this.area.id, this.area]]);

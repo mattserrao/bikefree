@@ -180,6 +180,10 @@ def _(m):
     S2 = st(**{**S, 'quoins': None}); h, _f = body(m, 5.5, 8, S2, ['g'], ['w'], ['.'], x=5.75, y=-.5); shed(m, 5.5, 8, h, 1.2, S2, .35, TILE, 'pantile', 0, x=5.75, y=-.5, front=False); chimney(m, -5, 1, H + .9, H + 3, '#b0623f', .8); pots(m, (-7.6, -4.6, -.2), 4.95); m.l < 2 and [m.box(2.2 - i * .3, 2.5 - i * .3, 4.5, 5.6, -.5, .2 + i * .2, '#b5a78e', 'stone' if m.l == 0 else 0, 0, 'bu') for i in range(0)]
 
 
+@model('it', 'fr_it_casale', 12, 9, 2, tints=ITT, row=True, w=1.3)
+def _(m): S = st(**{**IT, 'fh': 2.95}); H, F = body(m, 12, 9, S, ['wdwD', 'wwww'], ['.w', 'w.'], ['wdw', 'www'], party=True); gable(m, 12, 9, H, .38, S, .5, 'x', TILE, endover=.12, rows='v'); chimney(m, 3.2, 1, H + .7, H + 2.4, '#c9a98a', .7, 'plaster'); pots(m, (-5, -3.2, .6), 4.9); m.l < 2 and [m.box(-4.6, -.6, 5.6, 5.72, 2.35, 2.45, '#6b4a33'), *[m.box(x - .05, x + .05, 4.5, 5.9, 2.45, 2.53, '#6b4a33') for x in (-4.4, -3.4, -2.4, -1.4, -.7)], *[m.bar((x, 5.65, 0), (x, 5.65, 2.4), .06, '#6b4a33', 5) for x in (-4.5, -.7)]]; m.l == 0 and [oct8(m, (-4.4 + i * .28, 5.1 + (i % 3) * .3, 2.62), .3, ('#4f7a3a', '#6b8f42', '#587f38')[i % 3]) for i in range(14)]
+
+
 @model('it', 'fr_it_villa', 19, 12, 2, tints=ITT, w=.9)
 def _(m):
     S = st(**{**IT, 'fh': 3.4, 'cornice': '#efe4cc', 'string': '#efe4cc', 'rail': 'iron'}); H, F = body(m, 19, 10, S, ['wwADAww', 'wwbbbww'], ['ww', 'ww'], ['wwdww', 'wwwww'], y=-.8); hip(m, 19, 10, H, .38, .6, TILE, y=-.8); body(m, 4.5, 4.5, st(**{**S, 'fh': 2.2, 'cornice': '#efe4cc', 'string': None}), ['.', '.', '.', 'ww'], ['.', '.', '.', 'ww'], ['.', '.', '.', 'ww'], y=-1.5); hip(m, 4.5, 4.5, 8.8, .4, .45, TILE, y=-1.5); steps(m, 0, 4.2, 3, 3.2); pots(m, (-2.2, 2.2, -8.8, 8.8), 4.7)
@@ -201,6 +205,10 @@ def _(m): H, F = body(m, 9, 9, FR, ['wdw', 'www'], ['.', 'w'], ['wd', 'ww'], par
 @model('fr', 'fr_fr_mas', 17, 9, 2, tints=['#ffffff', '#f2e6cc', '#e6d9c4'])
 def _(m):
     S = st(**{**FR, 'wall': '#cdb791', 'cell': 'stone', 'sur': '#e0cfa8', 'shut': '#8fa58c', 'base': None, 'quoins': '#e0cfa8'}); H, F = body(m, 11.5, 8.6, S, ['wdw', 'www'], ['w.', '.w'], ['wdw', 'www'], x=-2.75); gable(m, 11.5, 8.6, H, .42, S, .35, 'x', '#c2764f', x=-2.75); S2 = st(**{**S, 'quoins': None, 'fh': 3.2}); h, _f = body(m, 5.5, 7.6, S2, ['a'], ['w'], ['.'], x=5.75, y=-.5); gable(m, 5.5, 7.6, h, .42, S2, .35, 'x', '#c2764f', x=5.75, y=-.5); chimney(m, -8, 0, H + 1.2, H + 3.2, '#cdb791', .9, 'stone'); pots(m, (-6, -4.2, -1.3), 4.75)
+
+
+@model('fr', 'fr_fr_bastide', 12, 10, 2, tints=FRT, row=True, w=1.2)
+def _(m): S = st(**{**FR, 'fh': 3.1, 'quoins': '#e0cfa8', 'shutw': 'leaf', 'shut': '#8fa58c', 'door': '#6f8a78'}); H, F = body(m, 12, 10, S, ['wdww', 'wwww'], ['w.', '.w'], ['wdw', 'www'], party=True); m.l < 2 and m.box(-6, 6, 5, 5.25, H - .22, H, '#c98a64'); hip(m, 12, 10, H, .42, .4, '#c2764f'); chimney(m, -3, 0, H + 1.4, H + 3.2, '#c9a98a', .8, 'plaster'); steps(m, -1.4, 5, 2, 1.6); pots(m, (-2.6, 3.4), 5.4)
 
 
 @model('fr', 'fr_fr_boutique', 9, 10, 3, 'shop', FRT, True, 1.1)

@@ -64,7 +64,7 @@ export function planFrontRow(buildings, index, { sets = [], config = {}, without
       for (const m of models) {
         const sx = w / m.size[0], sz = Math.min(1.4, d / m.size[1]); if (sx < .72 || sx > 1.32 || sz < .62) continue;
         if ((row || splitRow) && !m.row) continue;
-        if (floors ? Math.abs(m.floors - floors) > (floors >= 4 ? 1.5 : 1) || m.floors < min - 1 : m.cls === 'town' && !(dense && h01(b.x, b.z) < .8)) continue;
+        if (floors ? Math.abs(m.floors - floors) > (floors >= 4 ? 1.5 : 1) || m.floors < min - 1 : m.cls === 'town' && !(splitRow && m.floors < 4) && !(dense && h01(b.x, b.z) < .8)) continue;
         if (m.cls === 'shop' && (near > 11 || !dense || h01(b.z, b.x + seg) > .45)) continue;
         if (!floors && (m.floors > 4 || m.floors > 3 && (!dense || h01(b.z * .7, b.x) > .3))) continue;   // (nothing known of it: no tower in a village)
         const twin = last.some((q) => q.name === m.name && Math.hypot(q.x - o.x, q.z - o.z) < 45) ? .35 : 0;

@@ -22,6 +22,7 @@ import { planSettlement, Settlement } from './toolbox/structures/settlement.js';
 import { streetDist, inStreet, boxPts } from './toolbox/roadside/route-place.js';
 import { Andenes } from './toolbox/roadside/andenes.js';   // [ascenso polish]
 import { RoadWalls } from './toolbox/roadside/road-walls.js';   // [km18 feel]
+import { planRoadOn, roadReallyEnds } from './toolbox/roadside/road-on.js';   // [route polish 4]
 import { planHeroFronts, placeAlongRoute } from './toolbox/roadside/route-place.js';   // [ascenso polish]
 import { RoadsideDetails, fitBridgeToRoad, roadFrame } from './toolbox/roadside/details.js';
 import { landscapeJobBuilder } from './toolbox/landscape/index.js';
@@ -194,8 +195,14 @@ export class StylizedTerrain {
     // [km18 realism, 13 Dec] roadStub: { lengthM } — the real road goes on past a one-way stage's end (KM 18's road on to Dagua):
     // a stretch of the same road straight on along the last heading, its corridor cleared of map buildings and planting
     this._stub = null;
-    const stub = this.config.roadStub, endS = this.route.turnS;
-    if (stub && endS) {
+    const stub = this.config.roadStub, endS = this.route.turnS, rid = (this.config.placesFile || this.config.terrainGridFile || '').split('/').pop();
+    // [route polish 4, 17 Dec] a country route's road goes on past its end by itself where the real one does (toolbox/roadside/road-on.js; world.js draws it with the road's own materials)
+    if (stub && endS && (stub.lengthM ?? 80) < 10 && countryKey(this.config) && !roadReallyEnds(rid)) this.roadOn = planRoadOn(this.landscape, this.route, routeIndex);
+    if (this.roadOn) {
+      const P = this.roadOn.filter((_, i) => i % 2 === 0), prev = this.landscape.canPlant, near = makeClearings(P.map((p) => ({ x: p.x, z: p.z, r: 7.5 })));
+      if (this.footprintPlan) this.footprintPlan.buildings = this.footprintPlan.buildings.filter((b) => !P.some((p) => Math.hypot(b.x - p.x, b.z - p.z) < 6 + b.r));
+      this.landscape.canPlant = (x, z) => !near.at(x, z) && (!prev || prev(x, z));
+    } else if (stub && endS) {
       const L = stub.lengthM ?? 80, f0 = roadFrame(this.route, routeIndex, endS - .5), f1 = roadFrame(this.route, routeIndex, endS - 12);
       const dx = f0.position.x - f1.position.x, dz = f0.position.z - f1.position.z, dl = Math.hypot(dx, dz) || 1;
       const g = (f0.position.y - f1.position.y) / dl;
