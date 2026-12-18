@@ -334,11 +334,11 @@ def noise(sd):
 
 def svarock(lod):
     """Bare gneiss in the heath, 13 m along x: low whale-backs split by joints in which turf and heather sit, the rock mottled grey, buff and pink, lichen on its crown. [finer, 18 Dec]"""
-    M = K.Mesh(f'svarock-{lod}'); R = random.Random(3); N = noise(12); nx, ny = ((24, 12), (14, 7), (8, 4))[min(lod, 2)]; B = ((-.6, .1, 5.2, 2.7, 1.55), (3.9, 1.1, 3.0, 2.0, 1.0), (-4.5, -1.2, 2.4, 1.6, .8))
+    M = K.Mesh(f'svarock-{lod}'); R = random.Random(3); N = noise(12); nx, ny = ((34, 17), (14, 7), (9, 5))[min(lod, 2)]; B = ((-.6, .1, 5.2, 2.7, 1.55), (3.9, 1.1, 3.0, 2.0, 1.0), (-4.5, -1.2, 2.4, 1.6, .8))
     def top(x, y):
-        z = max(h * (1 - min(1.6, math.hypot((x - a) / w, (y - b) / d)) ** 2.3) for a, b, w, d, h in B); z += .4 * (N(x * .7 + 9, y * .9 + 2) - .5) + .1 * (N(x * 2 + 1, y * 2.2) - .5); q = max(0, z) / .42; return (math.floor(q) + min(1, (q - math.floor(q)) * 2.2)) * .42 - .05 if z > .1 else z * 1.5
+        z = max(h * (1 - min(1.6, math.hypot((x - a) / w, (y - b) / d)) ** 2.3) for a, b, w, d, h in B); z += .4 * (N(x * .7 + 9, y * .9 + 2) - .5) + .1 * (N(x * 2 + 1, y * 2.2) - .5); q = max(0, z) / .42; return (.75 * q + .25 * (math.floor(q) + min(1, (q - math.floor(q)) * 2.2))) * .42 - .05 if z > .1 else z * 1.5
     joint = lambda x, y: min(abs(((x * .34 + y * .12 + .5 * N(x * .4, y * .4)) % 1) - .5), abs(((y * .42 - x * .1 + .6 * N(x * .3 + 7, y * .5)) % 1) - .5))
-    P = [[(x := -7.2 + 14.4 * i / nx + (R.uniform(-.2, .2) if 0 < i < nx else 0), y := -3.4 + 6.8 * j / ny + (R.uniform(-.18, .18) if 0 < j < ny else 0), max(-.9, top(x, y) - (.22 if joint(x, y) < .07 else 0))) for j in range(ny + 1)] for i in range(nx + 1)]
+    P = [[(x := -7.2 + 14.4 * i / nx + (R.uniform(-.08, .08) if 0 < i < nx else 0), y := -3.4 + 6.8 * j / ny + (R.uniform(-.07, .07) if 0 < j < ny else 0), max(-.9, top(x, y) - (.16 if joint(x, y) < .08 else 0))) for j in range(ny + 1)] for i in range(nx + 1)]
     for i in range(nx):
         for j in range(ny):
             q = [P[i][j], P[i + 1][j], P[i + 1][j + 1], P[i][j + 1]]
@@ -346,8 +346,8 @@ def svarock(lod):
                 a, b, c = [q[k] for k in t]
                 if max(a[2], b[2], c[2]) < -.3: continue
                 x, y, z = [(a[k] + b[k] + c[k]) / 3 for k in range(3)]; v = N(x * .8 + 3, y * .8 + 11); steep = max(a[2], b[2], c[2]) - min(a[2], b[2], c[2])
-                if (joint(x, y) < .085 and steep < .55) or z < .02: col = ('#767a48', '#6b7040', '#80804e', '#73703f')[R.randrange(4)]
-                else: col = shade(('#8f8d85', '#9c978b', '#837f79', '#a3978a', '#8a8c88')[int(N(x * .5 + 30, y * .6) * 4.99)], .84 + .26 * v - .16 * min(1, steep) + R.uniform(-.035, .035)); col = '#b0a46a' if R.random() < .03 and z > .7 else shade(col, .8) if N(x * 1.6, y * 1.4 + 40) > .78 else col
+                if (joint(x, y) < .1) or z < .02: col = ('#767a48', '#6b7040', '#80804e', '#73703f')[R.randrange(4)]
+                else: col = shade(('#94928a', '#9a968b', '#8d8b85', '#9b948a', '#919189')[int(N(x * .5 + 30, y * .6) * 4.99)], .88 + .2 * v - .08 * min(1, steep) + R.uniform(-.02, .02)); col = '#b0a46a' if R.random() < .03 and z > .7 else shade(col, .8) if N(x * 1.6, y * 1.4 + 40) > .78 else col
                 M.face([a, b, c], col)
     return M
 
