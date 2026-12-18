@@ -1085,8 +1085,10 @@ export class StylizedTerrain {
     const offRoad = this.config.vegetation?.offRoad && this.landscape.onRoadAt;
     const bareLow = this.config.vegetation?.bareBelowM;   // ([peru-bolivia] nothing at all grows on the salt)
     const bareM = this.config.vegetation?.bareAboveM, bareKeep = this.config.vegetation?.bareKeep ?? .1;   // ([france] the Ventoux's white top: next to nothing grows)
+    const maxSlope = this.config.vegetation?.maxSlope;   // [iconic] (rise over run, measured over 3 m: nothing with roots on a face steeper than this)
     const add = (name, x, y, z, width, height = width) => {
       if (bareLow != null && y < bareLow) return;
+      if (maxSlope && !/^(rock|outcrop)\d$/.test(name) && Math.hypot(this.heightAt(x + 1.5, z) - this.heightAt(x - 1.5, z), this.heightAt(x, z + 1.5) - this.heightAt(x, z - 1.5)) / 3 > maxSlope) return;
       if (offRoad && this.landscape.onRoadAt(x, z)) return;   // ([peru-bolivia] no tuft in the lane on a hairpin's eased inside)
       if (bareM != null && y > bareM && Math.abs(Math.sin(x * 12.9898 + z * 78.233) * 43758.5453) % 1 > Math.max(bareKeep, 1 - (y - bareM) / 120)) return;
       let swapped = false;

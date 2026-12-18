@@ -95,6 +95,22 @@ def maglie(lod):
     cyl(M, 3.4, 1.4, 0, 1.6, .05, IRON, 5); [bx(M, 3.4 + .22 * math.cos(a) - .12, 3.4 + .22 * math.cos(a) + .12, 1.4 + .22 * math.sin(a) - .02, 1.4 + .22 * math.sin(a) + .02, z, z + .3, c) for a, c in ((0, '#7fb0d0'), (2.1, '#d0c080'), (4.2, '#a0c890')) for z in (.7, 1.1)]; person(M, -.9, 2.8, 0, '#f0a0b8', n=seg(lod, 7, 6, 4)); person(M, 1.2, 2.6, 0, '#2f4f8a', n=seg(lod, 7, 6, 4)); return M
 
 
+def _neve(name, lod, H, sd):
+    """6.3 m of cut snow bank: a rough face in layers, a dirty foot where the spray froze, an overhung crumbling lip."""
+    M = K.Mesh(f'{name}-{lod}'); R = random.Random(sd); n = (16, 8, 3)[lod]; X = [-3.15 + 6.3 * k / n for k in range(n + 1)]; a0, a1 = R.uniform(0, 6), R.uniform(0, 6)
+    h = [H + (.14 * math.sin(x * math.tau / 6.3 + a0) + .08 * math.sin(x * 2 * math.tau / 6.3 + a1)) for x in X]; Z = (-.5, .28, .3 * H, .42 * H, .7 * H, .78 * H, None); C = ('#a9b2b4', '#e3eaef', '#c9d6e0', '#eaf0f5', '#d6e0e9', '#f3f7fa')
+    Y = lambda k, z: .05 * math.sin(X[k] * math.tau / 3.15 + z * 2.1) - .06 * z
+    for k in range(n):
+        for j, c in enumerate(C): za, zb0, zb1 = Z[j], (h[k] if Z[j + 1] is None else Z[j + 1]), (h[k + 1] if Z[j + 1] is None else Z[j + 1]); M.face([(X[k], Y(k, za), za), (X[k + 1], Y(k + 1, za), za), (X[k + 1], Y(k + 1, zb1), zb1), (X[k], Y(k, zb0), zb0)][::-1], c)
+        P = [(Y(q, h[q]), h[q]) for q in (k, k + 1)]
+        for (y0, d0), (y1, d1) in (((None, 0), (-.5, .16)), ((-.5, .16), (-1.8, .1)), ((-1.8, .1), (-5.2, -1.7))): M.face([(X[k], P[0][0] if y0 is None else y0, h[k] + d0), (X[k + 1], P[1][0] if y0 is None else y0, h[k + 1] + d0), (X[k + 1], y1, h[k + 1] + d1), (X[k], y1, h[k] + d1)][::-1], '#f6f9fc')
+    if lod == 0: [dome(M, R.uniform(-3, 3), .25 + R.random() * .3, -.1, [(r, 0), (r * .8, r * .5), (0, r * .9)], '#e6edf2', 5) for r in (.16, .1, .2)]
+    return M
+def neve(lod): return _neve('neve', lod, 2.7, 31)
+def neveb(lod): return _neve('neveb', lod, 2.2, 47)
+def nevec(lod): return _neve('nevec', lod, 1.5, 59)
+
+
 def stele(lod): M = K.Mesh(f'stele-{lod}'); bx(M, -1.6, 1.6, -1.1, 1.1, -.5, .35, STE); bx(M, -1.1, 1.1, -.7, .7, .35, .7, STE_L); bx(M, -.8, .8, -.35, .35, .7, 3.1, '#c9c4b8'); bx(M, -.95, .95, -.45, .45, 3.1, 3.35, STE_L); bx(M, -.55, .55, .35, .38, 1.2, 2.6, '#8a6a3a'); [dome(M, x, .95, .35, [(.16, 0), (.2, .1), (0, .26)], c, 5) for x, c in ((-.9, ROT), (-.4, WEI), (.4, ROT), (.9, WEI))]; return M
 
 
@@ -109,7 +125,7 @@ def turm(lod):
 
 
 KITS = {
-    'stelvio': (A.ALL + [A.maut, A.gasthof, A.snokant, A.fraese, A.marmot, A.geroell, A.wehrstein, A.madonna], [passhotel, passhotelb, passhotelc, tibet, franzen, forte, tornante, maglie, stele, turm], 'ic'),
+    'stelvio': (A.ALL + [A.maut, A.gasthof, A.fraese, A.marmot, A.geroell, A.wehrstein, A.madonna], [passhotel, passhotelb, passhotelc, tibet, franzen, forte, tornante, maglie, stele, turm, neve, neveb, nevec], 'ic'),
 }
 
 

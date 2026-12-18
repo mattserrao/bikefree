@@ -37,6 +37,40 @@ def facing(rid, lat, lon):
     """The bearing a placed model's front needs to look at the nearest point of the road."""
     P = line(rid); k = math.cos(math.radians(lat)); p = min(P, key=lambda q: ((q[1] - lon) * k) ** 2 + (q[0] - lat) ** 2)
     return math.degrees(math.atan2((p[1] - lon) * k, p[0] - lat)) % 360
+def flat(rid, m, lat, r=6, reach=140, step=20, sides_=('left', 'right'), off=(0, 4, 8)):
+    """(atM, side, lateralM) of the flattest ground within `reach` m along the road for a footprint of radius r, `lat` m out or a little farther."""
+    from citylib import dem
+    D = _DEM.setdefault(rid, dem.Sampler(14, nodata_fallback=True)); P = line(rid); best = None
+    for q in every(max(60, m - reach), min(len(P) * 10 - 60, m + reach) + 1, step):
+        i = q // 10; (a, b, e), (c, d, _) = P[i - 1], P[i + 1]; k = math.cos(math.radians(a)); dx, dy = (d - b) * k, c - a; L = math.hypot(dx, dy) or 1
+        for sd in sides_:
+            s = 1 if sd == 'right' else -1
+            for o in off:
+                x, y = P[i][1] * k * 111320 + dy / L * (lat + o) * s, P[i][0] * 111320 - dx / L * (lat + o) * s; h = [D((y + v) / 111320, (x + u) / 111320 / k) for u, v in ((0, 0), (r, r), (r, -r), (-r, r), (-r, -r))]
+                cost = max(h) - min(h) + .35 * abs(h[0] - P[i][2]) + o * .05 + abs(q - m) * .002
+                if best is None or cost < best[0]: best = (cost, q, sd, lat + o)
+    return best[1:]
+_DEM = {}
+def stand(rid, asset, m, lat, r=6, clear=8, **o):
+    """A house beside the road on the flattest ground near m."""
+    k = {a: o.pop(a) for a in ('reach', 'sides_', 'off') if a in o}; q, sd, l = flat(rid, m, lat, r, **k); return put(asset, q, sd, l, clearM=clear, unlessBuilt=7, **o)
+def beside(rid, m, sd, off):
+    """How far the ground `off` m to that side stands over the road at m."""
+    from citylib import dem
+    D = _DEM.setdefault(rid, dem.Sampler(14, nodata_fallback=True)); P = line(rid); i = min(len(P) - 2, max(1, int(m / 10))); (a, b, _), (c, d, _) = P[i - 1], P[i + 1]; k = math.cos(math.radians(a)); dx, dy = (d - b) * k, c - a; L = math.hypot(dx, dy) or 1; s = 1 if sd == 'right' else -1
+    return D(P[i][0] - dx / L * off * s / 111320, P[i][1] + dy / L * off * s / 111320 / k) - P[i][2]
+def snow(rid, spans, lat=4.5):
+    """Cut snow banks along the spans [(from, to)], on the hill's side: three heights, run out at both ends."""
+    out = []
+    for a, b in spans:
+        n = int((b - a) / 6); W = {sd: sum(beside(rid, q, sd, 14) for q in every(a, b, 20)) for sd in ('left', 'right')}; side = max(W, key=W.get)   # (one side a span: the hill's)
+        for k in range(n):
+            m = a + 6 * k
+            for sd in (side,):
+                if beside(rid, m, sd, 9) < -1.5: continue
+                end = min(k, n - 1 - k); kind = 'ic_nevec' if end < 2 else ('ic_neve', 'ic_neveb', 'ic_neve', 'ic_neveb', 'ic_nevec')[int(2.5 + 2.4 * math.sin(m / 37))]
+                out.append(put(kind, round(m, 1), sd, round(lat + .22 * math.sin(m / 23), 2), roadYM=-.9 if end == 0 else -.1, lean=True))
+    return out
 def house(rid, asset, lat, lon, clear, turn=0, **o): return pinned(asset, lat, lon, round(facing(rid, lat, lon) + turn, 1), clearM=clear, **o)
 
 
@@ -52,9 +86,9 @@ def stelvio():
     S['timeOfDay'] = 'morning'; S['lighting'] = {'baked': 'morning', 'sun': {'elev': 45, 'az': 118}, 'windowM': 5000, 'tune': {'exposure': 1.1, 'top': '#1c66c0', 'horizon': '#cfe3f2', 'sun': '#fff4de', 'hemiSky': '#e6f0fa', 'hemiGround': '#9aa088', 'hemiI': 1.3, 'sunI': 1.2}}
     S['effects'] = {'canopyShade': {}, 'grade': {'saturation': 1.15, 'contrast': .1, 'warm': .06, 'lift': .015, 'sun': 1.12, 'sky': 1.03}}
     S['palette'] = {**S['palette'], 'grass': '#7c984a', 'meadow': '#94a856', 'rock': '#8e8a84', 'cliff': '#85817b', 'cutRock': '#98938a', 'scree': '#a09b92', 'sand': '#aca698', 'water': '#3f8796', 'shallowWater': '#7cb2b4', 'snow': '#f7fafd', 'ice': '#bfdfee', 'shrub': '#6f8044', 'hay': '#aeb262', 'farmland': '#8aa450', 'village': '#989684', 'villageAmount': .45, 'farTint': '#9ab2cc', 'farTintAmount': .33, 'alpineScree': 1.15, 'turfNeutral': .6}
-    S['snowLineM'], S['treelineM'] = 2480, 2150
-    V = S['vegetation']; V['zones']['bands'] = [{'maxM': 1250, 'mix': {'aspruce': .34, 'ash': .24, 'scots': .2, 'fieldmaple': .12, 'alarch': .1}}, {'maxM': 1750, 'mix': {'aspruce': .55, 'alarch': .35, 'scots': .1}}, {'mix': {'alarch': .5, 'arolle': .28, 'aspruce': .22}}]; V['zones']['town'] = {'ash': .35, 'walnut': .3, 'fieldmaple': .35}; V['zones'].update(bareAboveM=2380, bare='astone')
-    V.update(cover=['shortgrass', 'haygrass', 'marguerite', 'gentian', 'shortgrass', 'campanula', 'grass'], coverScale=[.5, 1.0], vergeDensity=.85, forestDensity=.85)
+    S['snowLineM'], S['treelineM'] = 2400, 2150
+    V = S['vegetation']; V['zones']['bands'] = [{'maxM': 1250, 'mix': {'aspruce': .34, 'ash': .34, 'fieldmaple': .22, 'alarch': .1}}, {'maxM': 1750, 'mix': {'aspruce': .55, 'alarch': .35, 'scots': .1}}, {'mix': {'alarch': .5, 'arolle': .28, 'aspruce': .22}}]; V['zones']['town'] = {'ash': .35, 'walnut': .3, 'fieldmaple': .35}; V['zones'].update(bareAboveM=2380, bare='astone')
+    V.update(maxSlope=1.05, cover=['shortgrass', 'haygrass', 'marguerite', 'gentian', 'shortgrass', 'campanula', 'grass'], coverScale=[.5, 1.0], vergeDensity=.85, forestDensity=.85)
     V['windows'].update(at=[2300, 5300, 7700, 9900, 11500, 12400, 13850, WEI, 15800, 16500, 17600]); S['viewLanes'] = [{'fromM': WEI - 150, 'toM': WEI + 250, 'widthM': 60}, {'fromM': 17100, 'toM': END, 'widthM': 24}]
     S['suite'] = {**S['suite'], 'vergeCards': {'density': .3, 'outM': 11, 'tint': ['#8aa250', '#98ae5a', '#7c964a', '#a8ae62'], 'flowers': .08}}
     S['glaciers'] = [{'name': 'Ortler', 'lat': 46.5135, 'lon': 10.5400, 'radiusM': 1500, 'aspect': .62, 'angle': 60, 'dropM': 420}, {'name': 'Trafoier Ferner', 'lat': 46.5035, 'lon': 10.5060, 'radiusM': 1700, 'aspect': .6, 'angle': 85, 'dropM': 420}, {'name': 'Madatschferner', 'lat': 46.5070, 'lon': 10.4830, 'radiusM': 1600, 'aspect': .55, 'angle': 95, 'dropM': 380}]
@@ -63,9 +97,9 @@ def stelvio():
     S['weather'] = {'presets': ['clear', 'clouds', 'rain'], 'labels': {'clear': 'Early summer, snow at the top', 'clouds': 'Cloud on the Ortler', 'rain': 'Sleet on the bends'}}
     S['farLand'] = {'file': 'routes/scenes/stelvio-far.json', 'nearM': 8600, 'holeM': 5800, 'visibilityM': 120000}; S['water'] = {'lakeReachM': 5000}
     # (owner's road rule, 17 Dec: the middle line alone in the country, the region's edge lines in the villages)
-    w = lambda a, b, **o: {'fromM': a, 'toM': b, 'surface': 'worn', 'tone': 1.18, 'warm': .05, 'edges': False, **o}
-    S['road'] = {'markings': 'fr', 'surface': 'worn', 'zones': [w(0, 1300, surface='fresh', tone=1.12, pavedM=7, centre=1, edges=True), w(1300, GOM - 400, pavedM=6.6, centre=1, patches=.15), w(GOM - 400, GOM + 250, pavedM=6.4, centre=1, edges=True), w(GOM + 250, 9600, pavedM=6.4, centre=.95, patches=.2), w(9600, 11000, surface='fresh', tone=1.14, pavedM=6.2, centre=.9, edges=True), w(11000, FRA, pavedM=5.8, centre=.8, patches=.35), w(FRA, FIN - 200, pavedM=5.6, centre=.6, patches=.5, tone=1.24), w(FIN - 200, END, pavedM=6.2, centre=.8, patches=.2)]}
-    S['groundMesh'].update(easeM=[6.5, 24], fineRoad=True); S['switchbacks'] = True; S['hairpinWalls'] = {'courses': True, 'minDropM': .9, 'parapetM': .5, 'color': '#918c82'}
+    w = lambda a, b, **o: {'fromM': a, 'toM': b, 'surface': 'worn', 'tone': 1.75, 'warm': .55, 'edges': False, **o}
+    S['road'] = {'markings': 'fr', 'surface': 'worn', 'zones': [w(0, 1300, surface='fresh', tone=1.6, pavedM=7, centre=1, edges=True), w(1300, GOM - 400, pavedM=6.6, centre=1, patches=.15), w(GOM - 400, GOM + 250, pavedM=6.4, centre=1, edges=True), w(GOM + 250, 9600, pavedM=6.4, centre=.95, patches=.2), w(9600, 11000, surface='fresh', tone=1.6, pavedM=6.2, centre=.9, edges=True), w(11000, FRA, pavedM=5.8, centre=.8, patches=.35), w(FRA, FIN - 200, pavedM=5.6, centre=.6, patches=.5, tone=1.8), w(FIN - 200, END, pavedM=6.2, centre=.8, patches=.2)]}
+    S['placeGlow'] = .45; S['groundMesh'].update(easeM=[6.5, 24], fineRoad=True); S['switchbacks'] = True; S['hairpinWalls'] = {'courses': True, 'minDropM': .9, 'parapetM': .5, 'color': '#918c82'}
     S['verge']['markers']['climbs'] = [{'name': 'Stelvio', 'fromM': GOM, 'toM': FIN}]; S['verge'].update(poles=[{'fromM': 19500, 'toM': END - 250, 'spacingM': 40}], debris=[{'fromM': 18300, 'toM': 23600, 'density': .25}])
     bank = lambda m, r, n: {'lat': L[m // 10][0], 'lon': L[m // 10][1], 'radiusM': r, 'count': n}
     S['mountainRoad'].update(waterfalls=falls(rid, ((7200, 23000),), R, n=15, reach=(200, 1500), gap=420, wide=(6, 14)), guardwalls=[{'fromM': 1500, 'toM': GOM - 250, 'style': 'wbeam', 'dropM': 4, 'openAtBuildingsM': 14}, {'fromM': GOM + 300, 'toM': 9600, 'style': 'wbeam', 'dropM': 4, 'openAtBuildingsM': 14}, {'fromM': 11000, 'toM': FIN - 160, 'dropM': 2.6, 'openAtBuildingsM': 12, 'stones': ['#a39d92', '#8f8a80', '#b4aea2', '#989287']}], culverts={'fromM': 900, 'toM': 23800, 'minDepthM': 2, 'maxCount': 50}, chevrons={'fromM': 700, 'chevronDeg': 60, 'toM': 11000},
@@ -82,8 +116,8 @@ def stelvio():
     P = S['place']; up, dn = sides(rid)
     P += [house(rid, a, la, lo, c, unlessBuilt=0) for a, la, lo, c, _ in pins] + [house(rid, 'ic_forte', 46.5784, 10.54235, 13), house(rid, 'al_gasthof', 46.53713, 10.50060, 12), put('ic_tibet', 24330, up(24330), 24, clearM=11, unlessBuilt=0), put('ic_stele', FIN - 20, 'left', 12, clearM=4, unlessBuilt=0), put('ic_stele', 14690, dn(14690), 8, clearM=3, unlessBuilt=2)]
     P += [put('ic_tornante', m, dn(m), 5.6, clearM=2, unlessBuilt=0) for m in BENDS]
-    P += [put(a, m, sd, l, clearM=8, unlessBuilt=7) for a, m, sd, l in (('al_chalet', 1150, 'left', 20), ('al_stadel', 1900, 'right', 18), ('al_stadel', 2700, 'left', 18), ('al_chaletb', 3000, 'right', 22), ('al_stadel', 3600, 'right', 18), ('al_chalet', 5400, up(5400), 21), ('al_stadel', 5900, up(5900), 18), ('al_stadel', 7350, up(7350), 18), ('al_chalet', 9250, up(9250), 20), ('al_stadel', 9450, up(9450), 18), ('al_chaletb', 10950, up(10950), 20), ('al_stadel', 11300, up(11300), 18), ('al_stadel', 12400, up(12400), 18))]
-    P += walls(up, dn, ((20100, 20560, 'u'), (20900, 21160, 'u'), (21320, 21500, 'ud'), (21680, 21940, 'u'), (22100, 22350, 'ud'), (22520, 22740, 'u'), (22880, 22960, 'ud'), (23100, 23310, 'ud'), (23460, 23500, 'u'), (23760, 23850, 'ud'), (23980, 24150, 'ud'), (24270, 24400, 'u')), lat=4.4)
+    P += [stand(rid, a, m, l, r) for a, m, l, r in (('al_chalet', 1150, 20, 5), ('al_stadel', 1900, 18, 3), ('al_stadel', 2700, 18, 3), ('al_chaletb', 3000, 22, 6), ('al_stadel', 3600, 18, 3), ('al_chalet', 5400, 21, 5), ('al_stadel', 5900, 18, 3), ('al_stadel', 7350, 18, 3), ('al_chalet', 9250, 20, 5), ('al_stadel', 9450, 18, 3), ('al_chaletb', 10950, 20, 6), ('al_stadel', 11300, 18, 3), ('al_stadel', 12400, 18, 3), ('al_stadel', 17500, 18, 3))]
+    P += snow(rid, ((20100, 20560), (20900, 21160), (21680, 21940), (22100, 22350), (22520, 22740), (22860, 22980), (23090, 23330), (23430, 23510), (23740, 23860), (23960, 24160), (24250, 24400)))
     P += fences(R, [(1350, 1850, 'left'), (2000, 2600, 'right'), (3100, 3550, 'left'), (4900, 5300, up(5000)), (5500, 5850, up(5600)), (9300, 9600, up(9400)), (11100, 11280, up(11150))]) + [put('al_holz', m, up(m), 9, facing='along', rot=90, clearM=4, unlessBuilt=3) for m in (3850, 7700, 8900, 11500, 13850, 15100)]
     P += [put('al_geroell', m, up(m), 17 + k % 3 * 4, clearM=8, unlessBuilt=5) for k, m in enumerate((18600, 19500, 20300, 21050, 21850, 22600, 23200))] + [put('al_marmot', m, up(m), 8.5, clearM=2, unlessBuilt=2) for m in (16500, 18700, 19550, 20450, 21700)] + [put('al_steinmann', m, sd, 12, clearM=3, unlessBuilt=3) for m, sd in ((19600, dn(19600)), (22250, dn(22250)), (FIN - 260, dn(FIN - 260)))] + [put('al_madonna', m, sd, 6.4, clearM=2, unlessBuilt=2) for m, sd in ((610, 'right'), (4180, up(4180)), (11420, up(11420)), (WEI + 30, up(WEI + 30)))]
     P += [put('al_stand', m, sd, 12, clearM=6, unlessBuilt=3) for m, sd in ((90, 'left'), (GOM + 30, 'right'), (TRA + 40, 'left'), (FRA + 40, dn(FRA + 40)), (FIN - 210, 'left'))] + [put('ic_maglie', m, sd, 11, clearM=5, unlessBuilt=0) for m, sd in ((FIN - 130, 'left'), (FIN - 100, 'right'), (FIN - 76, 'left'), (FRA - 20, dn(FRA - 20)), (140, 'right'))] + [put('al_alphorn', FIN - 34, 'right', 11, clearM=4, unlessBuilt=0)]
