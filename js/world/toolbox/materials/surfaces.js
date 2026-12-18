@@ -223,7 +223,7 @@ export function makeGroundMaterial(palette, config = {}, farUniform = null, cano
           bfStone = bfForm * (.7 + bfWeather * .42 + bfStrata * .14) * (1. - bfSeams * .16);
         #endif
         diffuseColor.rgb = mix(diffuseColor.rgb, bfStone, bfCliff * .88);
-        ${meadow ? `
+        ${meadow || desert ? `
         // [route polish 3] (owner, 8 photos: "repeating grass texture") the turf tile laid twice, the second half again as large and turned,
         // each showing through the other in patches that never line up; then the meadow itself: tufts, drier and greener drifts
         // at 4, 20 and 90 m, worn earth between them
@@ -263,8 +263,8 @@ export function makeGroundMaterial(palette, config = {}, farUniform = null, cano
             diffuseColor.rgb *= mix(vec3(1.), vec3(1.14, 1.02, .8), dk * (.35 + .65 * sand));                  // (gold, not pink)
             float n1 = 1. - smoothstep(30., 75., bfDistance);
             if (n1 > 0.) {
-              float ph = dot(bp.xz, vec2(.62, .78)) * 9. + bfFbm(bp.xz * .35) * 9., w = abs(fract(ph / 6.2832) * 2. - 1.);
-              diffuseColor.rgb *= 1. + sand * n1 * (smoothstep(.1, .9, w) - .5) * .2 * (1. - smoothstep(.6, 2.2, fwidth(ph))) * smoothstep(.35, .6, m20 + .1);   // wind ripples, 0.7 m apart, in patches
+              float ph = dot(bp.xz, vec2(.62, .78)) * 9. + bfFbm(bp.xz * .09) * 26. + bfFbm(bp.xz * .35) * 7., w = abs(fract(ph / 6.2832) * 2. - 1.);
+              diffuseColor.rgb *= 1. + sand * n1 * (smoothstep(.1, .9, w) - .5) * .16 * (1. - smoothstep(.5, 1.4, fwidth(ph))) * smoothstep(.42, .66, m20 * .6 + m4 * .4);   // wind ripples, 0.7 m apart, in patches
               for (int k = 0; k < 2; k++) {                                                             // stones of two sizes, each lit on one side
                 float cs = k == 0 ? .42 : .15; vec2 c = bp.xz / cs, id = floor(c), q = fract(c) - .5 - (vec2(hw21(id + 3.), hw21(id + 7.)) - .5) * .5; float sz = .14 + .2 * hw21(id + 11.), d = length(q * vec2(1., 1.25));
                 float st = (1. - smoothstep(sz * .8, sz, d)) * step(hw21(id + 19.), (k == 0 ? .3 : .5) * (1. - sand * .93) * smoothstep(.3, .6, m4 + .12)) * (1. - smoothstep(.5, 1.2, fwidth(c.x) + fwidth(c.y)));
