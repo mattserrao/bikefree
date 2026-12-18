@@ -17,7 +17,7 @@ test('every country has its sets, every set its kit, every model its three level
   for (const [n, m] of Object.entries(FRONT_MODELS)) {
     const f = new URL(`../models/fronts/${m.set}.json`, import.meta.url); assert.ok(existsSync(f), m.set);
     const a = (kits[m.set] ||= JSON.parse(readFileSync(f)).assets);
-    for (const k of [n, `${n}-lod1`, `${n}-lod2`]) assert.ok(a[k], k);
+    for (const k of [n, `${n}-lod1`, `${n}-lod2`]) assert.ok(a[m.mirror ? k.replace(n, m.mirror) : k], k);
     assert.ok(m.tri[0] <= 13000 && m.tri[1] <= 2600 && m.tri[2] <= 400, `${n}: ${m.tri}`);
   }
 });
@@ -66,4 +66,26 @@ test('the road goes on past the end, except where the real one stops', async () 
   const p = planRoadOn(L, route, ix); assert.ok(p.length > 60); assert.ok(p.at(-1).x > 1200);
   for (let i = 1; i < p.length; i++) assert.ok(Math.abs(p[i].y - p[i - 1].y) < .5);
   assert.ok(Math.abs(L.heightAt(1100, 0) - (p.find((q) => q.x >= 1100).y - .14)) < .2, 'the land is level with it');
+});
+
+test('a city: towers stretched to the map’s storeys, a wide block in a row, a corner house at a street’s end, a narrow plot', () => {
+  const tower = planFrontRow([box(400, 18, 24, 22, { levels: 17, kind: 'commercial' })], index, { sets: ['au', 'sydney'] }).place;
+  assert.equal(tower.length, 1); assert.ok(Math.abs(FRONT_MODELS[tower[0].asset].h * tower[0].sy - 17 * 3.4) < 4, 'as high as the map says');
+  assert.ok(planFrontRow([box(400, 22, 70, 30, { levels: 12 })], index, { sets: ['au', 'sydney'] }).place.length >= 2, 'a wide one: several');
+  const row = Array.from({ length: 10 }, (_, i) => box(200 + i * 16, 13, 16, 15, { levels: 3 })), at = planFrontRow([...row, ...Array.from({ length: 24 }, (_, i) => box(150 + i * 10, 36, 8, 8))], index, { sets: ['au', 'sydney'] }).place;
+  const cut = at.filter((p) => FRONT_MODELS[p.asset].corner); assert.ok(cut.length >= 1 && cut.every((p) => p.x < 210 || p.x > 340), 'only the ends are corners');
+  for (const p of cut) assert.equal(FRONT_MODELS[p.asset].corner, (p.x < 210) === (-p.fz > 0) ? 'L' : 'R', 'cut on the open side');
+  const thin = planFrontRow(Array.from({ length: 6 }, (_, i) => box(200 + i * 4.5, 12, 4.5, 11)), index, { sets: ['jp'] }).place; assert.equal(thin.length, 6);
+});
+
+test('street furniture: every region has its own from the kit, on the walks, off the road and the houses, none in a race day’s crowd', async () => {
+  const { planFurniture, furnitureSet, crowded } = await import('../js/world/toolbox/roadside/street-furniture.js'), { STREET_MODELS } = await import('../js/world/toolbox/city/street-models.js');
+  const kit = JSON.parse(readFileSync(new URL('../models/fronts/street.json', import.meta.url))).assets;
+  for (const [n, m] of Object.entries(STREET_MODELS)) { assert.ok(kit[n] && kit[`${n}-lod1`], n); assert.ok(m[4] <= 700 && m[5] <= 260, `${n}: ${m}`); }
+  for (const c of Object.keys(REGIONS).filter((k) => k !== 'usa' && k !== 'default')) for (const [n] of furnitureSet(c)) assert.ok(STREET_MODELS[`sf_${n}`], `${c}: ${n}`);
+  const route = { total: 1000, dist: xs.map((x) => x), ele: xs.map(() => 5) }, walks = { built: [new Uint8Array(250).fill(1), new Uint8Array(250).fill(1)], BIN: 4, W: 2.4, fromM: 0, end: 998 };
+  const houses = Array.from({ length: 60 }, (_, i) => box(20 + i * 16, 14, 14, 12)), skip = crowded({ crowd: [{ fromM: 400, toM: 600, rows: 2, perM: .5 }] });
+  const list = planFurniture({ country: 'australia', andenes: walks, route, index, buildings: houses, skip, heightAt: () => 5 });
+  assert.ok(list.length > 40, `${list.length}`); assert.ok(new Set(list.map((p) => p.asset)).size >= 8);
+  for (const p of list) { const [, , front] = STREET_MODELS[p.asset]; assert.ok(Math.abs(p.z) - front > 3.7, 'off the road'); assert.ok(p.s < 395 || p.s > 605, 'not in the crowd'); if (p.z > 0) assert.ok(p.z < 8.2, 'before the houses'); }
 });

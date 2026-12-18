@@ -5,7 +5,8 @@
     python3 tools/blender/fronts/fronts.py --sheet         a picture of each set (out/fronts/<set>.png; Cycles, slow)
 
 The game (js/world/toolbox/roadside/front-row.js) puts one where a footprint near the road fits it, stretched by at most a fifth.
-cls: house (1–3 floors, in the country and villages), town (a street's house, 3–6 floors), shop. row: it can stand wall to wall with its neighbours.
+cls: house (1–3 floors, in the country and villages), town (a street's house, 3–9 floors), shop, tower (10 floors and up; its height is stretched to the
+map's). corner: the side ('R' right, 'L' left) whose corner is cut, for a street's end. row: it can stand wall to wall with its neighbours.
 """
 import json, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -608,13 +609,203 @@ def _(m): H, F = body(m, 14, 7.5, CO, ['tdwdt'], ['w.'], ['wdw'], y=-1.2); hip(m
 def _(m): S = st(**{**CO, 'sur': '#2f7a5a', 'sill': '#2f7a5a', 'door': '#2f7a5a', 'base': '#2f7a5a', 'railc': '#c8463a', 'frame': '#f6f2e8'}); H, F = body(m, 11, 10, S, ['dwD', 'B'], ['.', 'w'], ['wd', 'ww'], party=True); gable(m, 11, 10, H, .45, S, 1.2, 'x', '#b0623f', endover=.1)
 
 
+# ================================================================ City blocks [18 Dec 2026]: towers, wide blocks, narrow plots, corners
+def corner(st_, name, W, D, floors, cls, tints, w=1.):
+    """A corner house and its mirror image: the cut corner (and the side street) on the right ('R', +X) or the left."""
+    def deco(fn):
+        for h, f in (('R', fn), ('L', flip(fn))): SETS.setdefault(st_, {})[name + '_' + h.lower()] = f; META[name + '_' + h.lower()] = dict(set=st_, size=[W, D], floors=floors, cls=cls, tints=list(tints), row=True, w=w, corner=h)
+        return fn
+    return deco
+
+
+SYT = ['#ffffff', '#f2dfc2', '#e6ddd6', '#e8cdb4', '#d6dadb']
+SAND = st(wall='#d0b384', cell='sandstone', fx=1, fh=3.6, ground=4.8, win=(1.5, 2.1, .8), frame='#4a3f34', bars=(1, 2), sur='#dcc59c', surW=.2, sill='#dcc59c', cornice='#dcc59c', string='#dcc59c', shop='#2b3236', door='#3a2e26', base='#a08a66', rev=.35, curtain=.3, awn=('#1f3f5a', '#1f3f5a'))
+CONC = st(wall='#c9c4ba', cell='none', fx=1, fh=3.4, ground=4.8, frame='#33393d', shop='#2b3236', door='#2b3236', sur=None, sill=None, base=None, rev=.35, curtain=0, rail='glass', railc='#4a5358')
+
+
+@model('sydney', 'fr_sy_glass', 24, 22, 14, 'tower', ['#ffffff', '#e9e2d4', '#cfd8dc'], True, 1.2)
+def _(m): tower(m, 24, 22, 14, st(**{**CONC, 'wall': '#aeb9bd'}), (8, 7), 3.5, base=SAND, pier=.22, span=.75, glass='#4f7384', deep=.18)
+
+
+@model('sydney', 'fr_sy_grid', 22, 20, 19, 'tower', SYT, True, 1.2)
+def _(m): tower(m, 22, 20, 19, CONC, (7, 6), 3.4, base=CONC, pier=.7, span=1.1, glass='#4d6470', deep=.45)
+
+
+@model('sydney', 'fr_sy_fins', 26, 24, 26, 'tower', ['#ffffff', '#d8e2e6', '#e6d8c4'], True, 1.)
+def _(m): tower(m, 26, 24, 26, st(**{**CONC, 'wall': '#8fa0a6'}), (8, 7), 3.5, base=st(**{**CONC, 'wall': '#d6d0c4'}), pier=.3, span=.55, glass='#3f6274', deep=.5, crown=4)
+
+
+@model('sydney', 'fr_sy_flats', 24, 18, 10, 'tower', ['#ffffff', '#f0dcc0', '#d9e2e0', '#e6c9b6', '#cfd4d6'], True, 1.2)
+def _(m): tower(m, 24, 17, 10, st(**{**CONC, 'wall': '#e4ddd0'}), (6, 4), 3.1, base=st(**{**AU, 'cell': 'brick', 'wall': '#a5644a', 'ground': 4.2, 'shop': '#2b3236', 'lintel': None, 'awn': None}), pier=.6, span=.5, glass='#566a74', deep=.2, balc=1.5, setb=1.7)
+
+
+@model('sydney', 'fr_sy_deco', 20, 18, 9, 'town', ['#ffffff', '#f4ddd0', '#e9e2d4', '#e6c9b6'], True, 1.2)
+def _(m):
+    S = st(**{**SAND, 'wall': '#c98f68', 'cell': 'brick', 'fh': 3.5}); H, F = body(m, 20, 18, dict(S, cornice=None), ['sDs', 'wwwwwww'], ['.ww', 'wwww'], ['wdwww', 'wwwww'], party=True); G = st(**{**CONC, 'wall': '#c98f68', 'cell': 'brick', 'frame': '#3a3f43'})
+    for i, A in enumerate(faces(m, rect(19.6, 17.6))): h = gridwall(A, G, H, 7, (7, 6)[i % 2], 3.5, pier=1.15, span=1.2, glass='#5a6a70', deep=.4)
+    z = lid(m, rect(19.6, 17.6), H + h, par=1.1, S=G, cap='#e2cda6'); m.l < 2 and [m.box(x - .6, x + .6, 8.7, 9.4, H, z + 1.4, '#e2cda6', 'sandstone' if m.l == 0 else 0, 1) for x in (-5.6, 0, 5.6)]; m.box(-4, 4, -5, 3, z - 1, z + 2, '#b98a6a', 0, 1)
+
+
+@model('sydney', 'fr_sy_warehouse', 30, 20, 5, 'town', ['#ffffff', '#e9c9b8', '#d8b2a0', '#f5dcc8'], True, 1.2)
+def _(m):
+    S = st(**{**AU, 'fh': 3.7, 'ground': 4.2, 'win': (1.6, 2.2, .75), 'bars': (3, 3), 'rev': .35, 'cornice': '#d2bf98', 'string': '#d2bf98', 'shop': '#2f3b36', 'base': '#b9a37c', 'curtain': .1, 'rail': 'iron'}); H, F = body(m, 30, 20, S, ['sdsDs', *['wwwwwwww'] * 4], ['ww.ww', *['wwwww'] * 4], ['wgwgww', *['wwwwwww'] * 4], party=True); flat(m, 30, 20, H, S, .9, cap='#d2bf98')
+    m.l < 2 and [m.box(x - .35, x + .35, 10, 10.3, 0, H - .4, S['wall'], 'brick' if m.l == 0 else 0, 1) for x in (-15 + .4, -7.4, 0, 7.4, 14.6)]; [gable(m, 7.2, 18, H + .2, .35, S, .1, 'y', IRON, 0, 4, x=x, ridge=False) for x in (-9.5, 0, 9.5)]
+
+
+@model('sydney', 'fr_sy_row', 5.4, 13, 2, 'house', ['#ffffff', '#f0dcc0', '#d9e2e0', '#e6c9b6', '#d6d2c8', '#b9c7cc'], True, 1.4)
+def _(m):
+    S = st(**{**AU, 'wall': '#e9e0cc', 'cell': 'plaster', 'fh': 3.5, 'sur': '#fbf7ec', 'lintel': None, 'tall': (1.15, 2.5, .05), 'win': (1.2, 1.9, .65)}); H, F = body(m, 5.4, 11, S, ['dw', 'tt'], '', ['dw', 'ww'], y=-1, party=True)
+    m.box(-2.7, 2.7, 4.2, 4.55, H, H + 1.2, S['wall'], 'plaster', 1); m.box(-2.75, 2.75, 4.1, 4.75, H + 1.1, H + 1.3, WH); shed(m, 5.3, 10.8, H - .3, .9, S, 0, IRON, 0, 4, y=-1.1); chimney(m, 2.2, -1, H, H + 2.6, '#a5654a', .7)
+    for x in (-2.7, 2.7): m.box(x - .14, x + .14, 4.1, 6.4, -.8, H + 1.6, S['wall'], 'plaster', 1); m.l < 2 and m.ball((x, 5.1, H + 1.8), .22, WH)
+    veranda(m, -2.5, 2.5, 4.5, 1.8, H - .5, .4, 3, IRON, WH, '#cfc6b4', WH, ('lace', WH), fz=3.5); veranda(m, -2.5, 2.5, 4.5, 1.8, 3.1, .2, 2, '#cfc6b4', WH, '#b8b0a0', WH, None, fx=0, fz=.2)
+
+
+@model('sydney', 'fr_sy_narrow', 9, 15, 4, 'town', SYT + ['#e9b79a'], True, 1.3)
+def _(m):
+    S = st(**{**SAND, 'wall': '#b87252', 'cell': 'brick', 'ground': 4.3, 'fh': 3.5, 'tall': (1.2, 2.4, .1)}); H, F = body(m, 9, 15, S, ['sd', 'wtw', 'www', 'www'], '', ['dw', 'ww', 'ww', 'ww'], party=True); z = flat(m, 9, 15, H, S, 1.1, cap='#dcc59c'); m.l < 2 and (m.quad([(-2.6, 7.5, z), (2.6, 7.5, z), (0, 7.5, z + 1.3)], (0, 1, 0), '#dcc59c'), m.quad([(-2.6, 7.2, z), (2.6, 7.2, z), (0, 7.2, z + 1.3)], (0, -1, 0), '#dcc59c'))
+
+
+@model('sydney', 'fr_sy_slim', 13, 18, 9, 'town', SYT, True, 1.3)
+def _(m):
+    S = st(**{**SAND, 'wall': '#d6c8ae', 'fh': 3.5}); H, F = body(m, 13, 18, dict(S, cornice=None), ['sD', 'wwww'], '', ['dw', 'www'], party=True)
+    for i, A in enumerate(faces(m, rect(12.7, 17.7))): h = gridwall(A, st(**{**S, 'frame': '#3a3f43'}), H, 7, (4, 5)[i % 2], 3.5, pier=.9, span=1.1, glass='#566a72', deep=.35)
+    lid(m, rect(12.7, 17.7), H + h, par=1.1, S=S, cap='#dcc59c'); m.box(-3, 3, -5, 2, H + h - .5, H + h + 2.6, '#b9a98c', 0, 1)
+
+
+@corner('sydney', 'fr_sy_corner', 17, 15, 3, 'town', SYT, 1.3)
+def _(m):
+    S = st(**{**SAND, 'ground': 4.2, 'fh': 3.5, 'tall': (1.2, 2.5, .05), 'railc': '#2b2c2e', 'awn': ('#7a2a2e', '#7a2a2e')}); H, P, F = cbody(m, 17, 15, 3.4, S, ['sds', 'wwwww', 'wwwww'], ['D', 'b', 'w'], ['sw', 'wwww', 'wwww'], ['wdw', 'wwww', 'wwww']); z = lid(m, P, H, par=1.1, S=S, cap='#dcc59c'); A = F[1]; A.bx(.3, A.L - .3, z, z + 1.1, -.3, .05, S['wall'], 'sandstone', 1, True); m.box(-5, 0, -4, 1, H, H + 2.2, '#b9a37c')
+
+
+@corner('sydney', 'fr_sy_cornerblock', 22, 20, 8, 'town', SYT, 1.2)
+def _(m):
+    H, P, F = cbody(m, 22, 20, 4, dict(SAND, cornice=None), ['sDs', 'wwwwww'], ['D', 'W'], ['sws', 'wwwww'], ['wdww', 'wwwww'])
+    for A, nb in zip(F, (6, 2, 5, 6, 5)): h = gridwall(A, SAND, H, 6, nb, 3.6, pier=1.2, span=1.15, glass='#56666c', deep=.4)
+    z = lid(m, P, H + h, par=1.3, S=SAND, cap='#dcc59c'); m.l < 2 and [A.bx(-.2, A.L + .2, H + h - .2, H + h + .25, .3, .75, '#dcc59c') for A in F[:3]]; m.box(-6, 2, -6, 2, z - 1.2, z + 2, '#b9a37c')
+
+
+# Tokyo: office towers, a wide department store, a corner with its signs
+JC = st(wall='#cfccc4', cell='none', fx=1, fh=3.5, ground=4.6, frame='#3a3f43', shop='#2b3033', door='#2b3033', sur=None, sill=None, base=None, curtain=0, rail='glass', railc='#4a5358')
+JCT = ['#ffffff', '#e6ddd0', '#cfd8dc', '#d9c8bc', '#c4c8c6']
+
+
+@model('tokyo', 'fr_to_office', 22, 20, 12, 'tower', JCT, True, 1.3)
+def _(m): tower(m, 22, 20, 12, JC, (7, 6), 3.6, base=JC, pier=.35, span=1.0, glass='#4f6a78', deep=.22, setb=.5)
+
+
+@model('tokyo', 'fr_to_glass', 26, 22, 18, 'tower', ['#ffffff', '#d8e2e6', '#e2ddd0'], True, 1.)
+def _(m): tower(m, 26, 22, 18, st(**{**JC, 'wall': '#9aa6ab'}), (9, 7), 3.7, base=st(**{**JC, 'wall': '#b4aea2'}), pier=.16, span=.6, glass='#456a7c', deep=.16, setb=1, crown=3.4)
+
+
+@model('tokyo', 'fr_to_depato', 32, 22, 8, 'town', ['#ffffff', '#f2e6d2', '#e6d2c2', '#dfe2e2'], True, 1.1)
+def _(m):
+    S = st(**{**JC, 'wall': '#e2dacb', 'cell': 'sandstone', 'ground': 4.8}); z = tower(m, 32, 22, 8, S, (10, 6), 3.8, base=S, pier=.9, span=1.7, glass='#5f727a', deep=.4, setb=.3)
+    m.l < 2 and [(m.box(x - .55, x + .55, 10.9, 12.2, 9, 25, c), m.l == 0 and [m.box(x - .57, x + .57, 11.2, 11.9, 10 + i * 2, 11.4 + i * 2, '#f7f3e8') for i in range(7)]) for x, c in ((-15.2, '#b8322a'), (15.2, '#2f5fa8'))]; m.box(-9, 9, 10.9, 11.3, 27.2, 30.2, '#c23b30'); m.l < 2 and [m.box(-7.4 + i * 3, -5.4 + i * 3, 11.3, 11.36, 27.9, 29.5, '#f7f3e8') for i in range(5)]
+
+
+@corner('tokyo', 'fr_to_kado', 16, 15, 8, 'town', JCT, 1.2)
+def _(m):
+    S = st(**{**JC, 'wall': '#ded6c8', 'ground': 4.2, 'cell': 'plaster'}); P = cutrect(16, 15, 3.5); H, P, F = cbody(m, 16, 15, 3.5, S, ['sD'], ['D'], ['sw'], ['wdw'])
+    for A, nb in zip(F, (4, 1, 4, 4, 4)): h = gridwall(A, S, H, 7, nb, 3.4, pier=.6, span=1.15, glass='#54707c', deep=.3)
+    z = lid(m, P, H + h, par=1, S=S); tank(m, -3, -3, H + h, '#d8d8d2', 1.2, 2.2); A = F[1]; m.l < 2 and [(A.bx(.5, A.L - .5, z0, z0 + 2.4, .32, .7, c), m.l == 0 and A.q(.9, A.L - .9, z0 + .5, z0 + 1.9, .72, '#f7f3e8')) for z0, c in ((8, '#b8322a'), (15, '#2f5fa8'), (21, '#e2b83c'))]
+
+
+# Japan: the narrow house of the old streets
+@model('jp', 'fr_jp_nagaya', 4.6, 11, 2, 'house', JPT, True, 1.5)
+def _(m):
+    S = st(**{**JP, 'wall': '#ddd2ba', 'fh': 2.9, 'wide': (2.6, 1.5, .7)}); H, F = body(m, 4.55, 10, S, ['dw', 'W'], '', ['d', 'w'], y=-.5, H=5.2, party=True); gable(m, 4.55, 10, 5.2, .45, S, .6, 'x', KAW, 'pantile', y=-.5, endover=.04); skirt(m, 4.55, 10, 2.75, 1.0, y=-.5, sides='f'); Fr = Face(m, (-2.275, 4.5, 0), (1, 0, 0), (0, 1, 0), 4.55)
+    m.l == 0 and [Fr.q(.75 + i * .14, .8 + i * .14, 3.4, 5.0, .05, JW) for i in range(22)]; m.l == 0 and ([Fr.q(2.3 + i * .16, 2.36 + i * .16, .3, 2.4, .05, JW) for i in range(13)], ac(m, -1.6, -5.85, 3), m.bar((2.0, 5.0, 0), (2.0, 5.0, .4), .2, '#6b5a4a', 7), m.ball((2.0, 5.0, .65), .3, '#4f7a3a'))
+
+
+# Paris: the narrow house, the corner
+@model('paris', 'fr_pa_etroit', 6.5, 11, 5, 'town', ['#ffffff', '#f4ead6', '#e6dccb', '#f3ddc2'], True, 1.2)
+def _(m): S = st(**{**PA, 'cell': 'plaster', 'wall': '#eadfc9', 'shut': '#d8d2c4', 'fh': 2.95, 'ground': 3.7, 'shop': '#5b2a24', 'awn': ('#7a2430', '#7a2430'), 'archDoor': False}); H, F = body(m, 6.5, 11, S, ['s', 'ww', 'ww', 'ww', 'ww'], '', ['dw', 'ww', 'ww', 'ww', 'ww'], party=True); gable(m, 6.5, 11, H, .8, S, .2, 'x', '#8f999e', 0, 4, endover=.04, ridge=False); dormer(m, 0, 4.8, H + .3, 1.5, 1.3, st(**{**S, 'shut': None}), '#8f999e', 0, fx=4); chimney(m, 2.8, 0, H + 3, H + 6, '#c7b79d', .8, 'plaster')
+
+
+@corner('paris', 'fr_pa_coin', 18, 16, 6, 'town', PAT, 1.4)
+def _(m):
+    H, P, F = cbody(m, 18, 16, 3.6, PA, ['sDs', 'wwwww', 'B', 'wwwww', 'wwwww', 'B'], ['D', 'b', 't', 'b', 'b', 't'], ['sw', 'wwww', 'B', 'wwww', 'wwww', 'B'], ['wdw', *['wwww'] * 5]); z = capped(m, P, H, 2.6, .9, '#5d6870', 'slate', .1, .9, '#8f999e', 0)
+    if m.l < 2:
+        for A, n in zip(F[:3], (4, 1, 3)):
+            for i in range(n): u = A.L * (i + .5) / n; m.pane += 1; A.bx(u - .7, u + .7, H + .15, H + 2, -1.1, -.05, '#d9d2c2'); A.q(u - .45, u + .45, H + .4, H + 1.75, -.03, GLASS, 0, 8 + m.pane * 31 % 240, 255); A.bx(u - .8, u + .8, H + 2, H + 2.14, -1.2, .06, '#8f999e')
+    [m.box(x - .3, x + .3, -2, 1.5, H + 2, H + 4.9, '#c7b79d', 'plaster' if m.l == 0 else 0) for x in (-7.5, 3)]
+
+
+# Madrid: the wide block of the Gran Vía, the corner with its turret
+@model('madrid', 'fr_md_granvia', 27, 20, 8, 'town', MDT, True, 1.3)
+def _(m):
+    S = st(**{**MD, 'wall': '#e6d8be', 'cell': 'sandstone', 'ground': 5, 'shop': '#2b2420'}); H, F = body(m, 27, 20, dict(S, cornice=None), ['sDss', 'bwbbbwb'], ['.ww', 'wwww'], ['wwdww', 'wwwwww'], party=True)
+    for i, A in enumerate(faces(m, rect(26.7, 19.7))): h = gridwall(A, st(**{**S, 'frame': '#5a4a3a'}), H, 6, (8, 6)[i % 2], 3.4, pier=1.25, span=1.15, glass='#5a6a70', deep=.4, balc=0)
+    z = lid(m, rect(26.7, 19.7), H + h, par=1.2, S=S, cap='#f4ecda'); m.l < 2 and m.box(-13.9, 13.9, 9.6, 10.9, H + h - .3, H + h + .2, '#f4ecda'); Fr = Face(m, (-13.35, 9.85, 0), (1, 0, 0), (0, 1, 0), 26.7)
+    m.l < 2 and [balcony(Fr, dict(S, slab='#f4ecda'), a, b, H + f * 3.4 + 1.0, 1.2) for f in (0, 2, 5) for a, b in ((3.6, 9.8), (16.9, 23.1))]; m.box(-5, 5, -2, 6, z - 1.2, z + 3, S['wall'], 0, 1); m.l < 2 and capped(m, rect(10, 8, 0, 2), z + 3, 1.4, 2.5, TILE, 'pantile', .4, .6)
+
+
+@corner('madrid', 'fr_md_esquina', 19, 17, 6, 'town', MDT, 1.4)
+def _(m):
+    H, P, F = cbody(m, 19, 17, 4, MD, ['sDs', 'bbbbb', 'bwbwb', 'bwbwb', 'bwbwb', 'wwwww'], ['D', 'B', 'B', 'B', 'B', 't'], ['sw', 'bbbb', 'bwwb', 'bwwb', 'bwwb', 'wwww'], ['wdw', *['wwww'] * 5]); z = capped(m, P, H, 1.6, 4, TILE, 'pantile', .6, .5); c = (9.5 - 2.6, 8.5 - 2.6); n = 10 if m.l == 0 else 6
+    m.bar((*c, H - .5), (*c, H + 4.2), 2.2, '#f4ecda', n); R = 2.5; [m.quad([(c[0] + R * math.cos(2 * math.pi * i / n), c[1] + R * math.sin(2 * math.pi * i / n), H + 4.2), (c[0] + R * math.cos(2 * math.pi * (i + 1) / n), c[1] + R * math.sin(2 * math.pi * (i + 1) / n), H + 4.2), (*c, H + 7.4)], (math.cos(2 * math.pi * (i + .5) / n), math.sin(2 * math.pi * (i + .5) / n), .7), '#5d6870', 'slate') for i in range(n)]
+    if m.l < 2: A = F[1]; [A.q(u - .45, u + .45, H + 1, H + 3.2, .62, GLASS, 0, 40 + int(u * 20), 255) for u in (A.L / 2,)]
+
+
+# Athens: the corner block, a wider block; Greece: the narrow house
+@model('athens', 'fr_at_polykatoikia', 24, 16, 6, 'town', ['#ffffff', '#f4ecd8', '#eae2d6', '#f2e0c2', '#e2dcd2'], True, 1.3)
+def _(m):
+    S = st(**{**GR, 'shut': None, 'fh': 3.0, 'ground': 4.0, 'rail': 'solid', 'railc': '#f4efe2', 'shop': '#54606a', 'awn': ('#2f5f7a', '#f0ead8'), 'frame': '#8a6b4a', 'bars': (2, 1), 'sur': None}); H, F = body(m, 24, 16, S, ['sDss', *['B'] * 5], ['.w', *['www'] * 5], ['wdww', *['wwwwww'] * 5], party=True); flat(m, 24, 16, H, S, .5); m.box(-8, 8, -6, 4, H, H + 2.9, S['wall'], 'plaster' if m.l == 0 else 0, 1); m.box(-8.6, 8.6, -6.6, 5.6, H + 2.9, H + 3.1, '#e2ddd0'); [tank(m, x, -4, H, '#d8d8d2', .4, .9) for x in (-10, 10)]
+    if m.l < 2: [(m.quad([(x, 8.1, z + 2.8), (x + 4, 8.1, z + 2.8), (x + 4, 9.8, z + 1.7), (x, 9.8, z + 1.7)], (0, 1, 1), c), m.quad([(x, 8.08, z + 2.78), (x + 4, 8.08, z + 2.78), (x + 4, 9.78, z + 1.68), (x, 9.78, z + 1.68)], (0, -1, -1), shade(c, .7))) for x, z, c in ((-11, 4, '#d9b06a'), (3, 4, '#5f8a6a'), (-3, 7, '#d9b06a'), (6, 10, '#c98a4a'), (-10, 13, '#5f8a6a'), (1, 13, '#d9b06a'))]
+
+
+@corner('athens', 'fr_at_gonia', 17, 15, 5, 'town', ['#ffffff', '#f4ecd8', '#eae2d6', '#f2e0c2'], 1.3)
+def _(m):
+    S = st(**{**GR, 'shut': None, 'fh': 3.0, 'ground': 4.0, 'rail': 'solid', 'railc': '#f4efe2', 'shop': '#54606a', 'awn': ('#b8593a', '#f0ead8'), 'frame': '#8a6b4a', 'bars': (2, 1), 'sur': None}); H, P, F = cbody(m, 17, 15, 3, S, ['sd', *['B'] * 4], ['D', *['B'] * 4], ['sw', *['B'] * 4], ['wdw', *['wwww'] * 4]); lid(m, P, H, par=.5, S=S); m.box(-5, 2, -5, 1, H, H + 2.8, S['wall'], 'plaster' if m.l == 0 else 0, 1); tank(m, 4, -4, H, '#d8d8d2', .4, .9)
+
+
+@model('gr', 'fr_gr_steno', 5.4, 9, 2, tints=GRT, row=True, w=1.4)
+def _(m): H, F = body(m, 5.4, 9, GR, ['dw', 'b'], ['.', '.w'], ['wd', 'ww'], party=True); gable(m, 5.4, 9, H, .36, GR, .4, 'x', TILE, endover=.06); pots(m, (-2.3, .2), 4.9); m.l == 0 and ac(m, 1.9, 4.5, H - .9)
+
+
+# Italy: the narrow house, the palazzo, the corner
+@model('it', 'fr_it_stretta', 5, 9, 3, 'house', ITT, True, 1.5)
+def _(m): H, F = body(m, 5, 9, IT, ['d', 'ww', 'w'], '', ['d', 'w', 'w'], party=True); gable(m, 5, 9, H, .34, IT, .45, 'x', TILE, endover=.05); pipe(m, 2.35, 4.56, H); pots(m, (-1.6, 1.5), 4.9)
+
+
+@model('it', 'fr_it_palazzo', 25, 15, 4, 'town', ['#ffffff', '#f0dcc0', '#e6c4a0', '#f2d9b8'], True, 1.2)
+def _(m): S = st(**{**IT, 'wall': '#dcc09a', 'shut': None, 'cell': 'sandstone', 'fh': 4.0, 'ground': 4.6, 'win': (1.3, 2.1, .9), 'wide': (2.3, 3.2, .2), 'sur': '#e9d8b8', 'surW': .24, 'string': '#e9d8b8', 'cornice': '#e9d8b8', 'base': '#b59c78', 'curtain': .4}); H, F = body(m, 25, 15, S, ['AADAA', 'wwwwwww', 'wwwwwww', 'wwwwwww'], ['.w', *['ww'] * 3], ['wdww', *['wwwww'] * 3], party=True); hip(m, 25, 15, H, .33, .9, TILE); m.l < 2 and m.box(-1.6, 1.6, 7.5, 7.7, 4.6, 4.9, '#e9d8b8')
+
+
+@corner('it', 'fr_it_angolo', 12, 12, 3, 'town', ITT, 1.3)
+def _(m): S = st(**{**IT, 'shop': '#5b4030', 'awn': ('#8a5a36', '#8a5a36'), 'ground': 3.6}); H, P, F = cbody(m, 12, 12, 2.2, S, ['sd', 'www', 'www'], ['w', 't', 'w'], ['ww', 'www', 'www'], ['wd', 'ww', 'ww']); capped(m, P, H, 1.1, 2.8, TILE, 'pantile', .5, .5); chimney(m, -3, -2, H + 1, H + 2.6, '#c9a98a', .6, 'plaster')
+
+
+# France: the narrow house and the corner café; Morocco and the Andes: the narrow house
+@model('fr', 'fr_fr_etroite', 5.2, 9, 2, tints=FRT, row=True, w=1.4)
+def _(m): S = st(**{**FR}); H, F = body(m, 5.2, 9, S, ['dw', 'ww'], '', ['d', 'w'], party=True); gable(m, 5.2, 9, H, .5, S, .35, 'x', TILE, endover=.05); chimney(m, 2.1, 0, H + 1.4, H + 3.3)
+
+
+@corner('fr', 'fr_fr_cafe', 12, 11, 3, 'shop', FRT, 1.2)
+def _(m): S = st(**{**FR, 'shop': '#7a2a2e', 'awn': ('#8a2430', '#f2ead8'), 'ground': 3.5}); H, P, F = cbody(m, 12, 11, 2.4, S, ['s', 'www', 'www'], ['D', 't', 'w'], ['sw', 'www', 'www'], ['dw', 'ww', 'ww']); capped(m, P, H, 1.6, 2.6, TILE, 'pantile', .35, .5); chimney(m, -3.5, -2, H + 1.2, H + 3.4)
+
+
+@model('ma', 'fr_ma_zanqa', 5.4, 9, 2, tints=MAT, row=True, w=1.4)
+def _(m): H, F = body(m, 5.4, 9, MA, ['dw', 'ww'], '', ['d', 'w'], party=True); flat(m, 5.4, 9, H, MA, .7, '#b88462'); m.l < 2 and m.box(-2.7, 2.7, 4.5, 4.6, H - .15, H + .05, '#efe0c6'); dish(m, 1, -2, H)
+
+
+@corner('ma', 'fr_ma_rokn', 15, 13, 3, 'town', MAT, 1.2)
+def _(m): S = st(**{**MA, 'ground': 3.8, 'shop': '#3f6f7a', 'awn': ('#e8d9b0', '#b8593a'), 'string': '#efe0c6', 'cornice': '#efe0c6', 'rail': 'solid', 'railc': '#d89c78', 'curtain': .5}); H, P, F = cbody(m, 15, 13, 2.8, S, ['sds', 'bwwb', 'bwwb'], ['D', 't', 't'], ['sw', 'www', 'www'], ['wdw', 'www', 'www']); lid(m, P, H, '#b88462', .9, S); dish(m, -3, 0, H)
+
+
+@model('an', 'fr_an_angosta', 5.5, 8, 2, tints=ANT, row=True, w=1.4)
+def _(m): S = st(**{**AN}); H, F = body(m, 5.5, 8, S, ['dw', 'ww'], '', ['d', 'w'], party=True); flat(m, 5.5, 8, H, S, .3); m.l == 0 and [m.bar((x, y, H), (x, y, H + .9), .05, '#7a5a44', 4) for x in (-2.4, 2.4) for y in (-3.6, 3.6)]
+
+
 # ---------------------------------------------------------------- build
 def build(names):
     keep = {}
     js = os.path.join(ROOT, 'js/world/toolbox/city/front-models.js')
     if os.path.exists(js): t = open(js).read(); keep = json.loads(t[t.index('= {') + 2:t.rindex(';')])
     for s in names or SETS:
-        stats = export(f'models/fronts/{s}.json', SETS[s], 'tools/blender/fronts/fronts.py')
+        stats = export(f'models/fronts/{s}.json', {n: f for n, f in SETS[s].items() if META[n].get('corner') != 'L'}, 'tools/blender/fronts/fronts.py')
+        for n in SETS[s]:   # (a left corner is the right one mirrored: the game does that, the file has one)
+            if META[n].get('corner') == 'L': stats[n] = stats[n[:-2] + '_r']; META[n]['mirror'] = n[:-2] + '_r'
         for n in [k for k, v in keep.items() if v['set'] == s]: del keep[n]
         for n, (tri, h) in stats.items(): keep[n] = {**META[n], 'h': h, 'tri': tri}
     order = [n for s in SETS for n in SETS[s] if n in keep]

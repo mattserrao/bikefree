@@ -258,6 +258,7 @@ def body(m, W, D, S, front, side='', back='', left=None, x=0, y=0, H=None, foot=
     """Four walls; → the wall height. side/back/left: rows as the front's (missing floors are blank)."""
     n = len(front); H = H or (S['ground'] or S['fh']) + (n - 1) * S['fh']; pad = lambda r: ([*r] if not isinstance(r, str) else [r] * n) + ['.'] * n
     sd, bk, lf = pad(side or '.')[:n], pad(back or side or '.')[:n], pad(side if left is None else left or '.')[:n]
+    if party and not side: sd = ['.'] + [('.w.w.' if D > 11 else 'w.w' if D > 7 else 'w') if f % 2 or n < 5 else ('.w..' if D > 9 else 'w') for f in range(1, n)]; lf = sd if left is None else lf   # (a row's end house: a few windows on its open side)
     fs = [Face(m, (x - W / 2, y + D / 2, 0), (1, 0, 0), (0, 1, 0), W), Face(m, (x + W / 2, y + D / 2, 0), (0, -1, 0), (1, 0, 0), D), Face(m, (x + W / 2, y - D / 2, 0), (-1, 0, 0), (0, -1, 0), W), Face(m, (x - W / 2, y - D / 2, 0), (0, 1, 0), (-1, 0, 0), D)]
     S3 = dict(S, shut=None, awn=None, cornice=S['cornice'] if not party else None, flowers=False) if party else S
     facade(fs[0], S, front, 0, H, foot); facade(fs[1], S3, sd, 0, H, foot); facade(fs[2], dict(S, awn=None), bk, 0, H, foot); facade(fs[3], S3, lf, 0, H, foot)
@@ -392,6 +393,102 @@ def dish(m, x, y, z): m.l == 0 and (m.bar((x, y, z), (x, y, z + .7), .03, '#8d90
 def tank(m, x, y, z, col='#2e3236', r=.6, h=1.3): m.bar((x, y, z), (x, y, z + h), r, col, 9 if m.l == 0 else 6); m.quad([(x + r * math.cos(i * 2 * math.pi / 6), y + r * math.sin(i * 2 * math.pi / 6), z + h) for i in range(6)], (0, 0, 1), shade(col, 1.2))
 def pots(m, xs, y, z=0):
     if m.l == 0: [(m.bar((x, y, z), (x, y, z + .38), .2, '#b0603c', 7), m.ball((x, y, z + .58), .32, m.r.choice(('#4f7a3a', '#5f8a44', '#6b7f3c')), 6, 1.1)) for x in xs]
+
+
+# ---------------------------------------------------------------- city blocks: towers, corners [18 Dec 2026]
+def gridwall(F, S, z0, nf, nb, fh=3.4, pier=.5, span=.9, glass='#5b7383', wall=None, deep=.32, balc=0, top=.5, every=1):
+    """A wall of piers and floor bands in front of its glass: real depth at a few triangles a window (no openings cut). balc > 0: the floor bands
+    run out as balconies. → its height above z0."""
+    m, l, L = F.m, F.m.l, F.L; c, cell, fx = wall or S['wall'], S['cell'] if F.m.l == 0 else 0, S['fx']; H = nf * fh + top; bw = L / nb
+    if l == 2:
+        rows, cols = max(3, min(7, nf // 2)), max(2, min(3, nb // 2)); F.q(0, L, z0, z0 + H, 0, c, 0, fx); h, w = nf * fh / rows, L / cols; k = 1 - span / fh; kk = 1 - pier / bw
+        for i in range(rows):
+            for j in range(cols): m.pane += 1; F.q(w * (j + .5 - kk / 2), w * (j + .5 + kk / 2), z0 + h * (i + 1 - k) , z0 + h * (i + 1), .06, glass, 0, 8 + m.pane * 37 % 240, 255)
+        return H
+    o, ob = (deep, deep * .6) if l == 0 else (.1, .06)
+    for f in range(nf):
+        a, b = z0 + f * fh + span, z0 + (f + 1) * fh
+        for j in range(nb):
+            m.pane += 1; F.q(j * bw + pier / 2, (j + 1) * bw - pier / 2, a, b, 0, glass, 0, 8 + m.pane * 37 % 240, 255)
+            if l == 0 and bw > 2.2: n = int(bw / 1.5); [F.q(j * bw + bw * i / n - .03, j * bw + bw * i / n + .03, a, b, .03, S['frame']) for i in range(1, n)]
+        if balc and l == 0: F.bx(.15, L - .15, a - .42, a - .22, 0, balc, c, 0, fx); railing(F, S, .2, L - .2, a - .25, balc - .05, False)
+        elif balc: F.q(.15, L - .15, a - .42, a - .2, .12, c, 0, fx); F.q(.2, L - .2, a - .2, a + .75, .14, '#8fa6ac' if S['rail'] == 'glass' else S['railc'], 0, 0)
+        if l == 0:
+            F.q(0, L, a - span, a, ob, c, cell, fx); U, Z = F.u, Vector((0, 0, 1)); m.quad([F.P(0, a, 0), F.P(L, a, 0), F.P(L, a, ob), F.P(0, a, ob)], Z, shade(c, .9), 0, fx); m.quad([F.P(0, a - span, 0), F.P(L, a - span, 0), F.P(L, a - span, ob), F.P(0, a - span, ob)], -Z, shade(c, .6), 0, fx)
+        else: F.q(0, L, a - span, a, ob, c, cell, fx)
+    F.q(0, L, z0 + nf * fh, z0 + H, ob, c, cell, fx); m.quad([F.P(0, z0 + H, -.3), F.P(L, z0 + H, -.3), F.P(L, z0 + H, ob), F.P(0, z0 + H, ob)], (0, 0, 1), c, 0, fx)
+    for j in range(0, nb + 1, every):
+        u = j * bw; p, q = max(-o if j == 0 else -9, u - pier / 2), min(L + o if j == nb else 999, u + pier / 2)
+        if l == 0:
+            F.q(p, q, z0, z0 + H, o, c, cell, fx)
+            for uu, sg in ((p, -1), (q, 1)): m.quad([F.P(uu, z0, 0), F.P(uu, z0, o), F.P(uu, z0 + H, o), F.P(uu, z0 + H, 0)], F.u * sg, c, cell, fx)
+        else: F.q(p, q, z0, z0 + H, o, c, cell, fx)
+    return H
+
+
+def ring(pts):
+    """A convex plan (counter-clockwise from above, its front edge first along +x at +Y) → its walls as Faces-to-be: (start, along, out, length)."""
+    c = sum((Vector((*p, 0)) for p in pts), Vector()) / len(pts); out = []
+    for a, b in zip(pts, pts[1:] + pts[:1]):
+        a, b = Vector((*a, 0)), Vector((*b, 0)); u = (b - a).normalized(); n = Vector((u.y, -u.x, 0)); n = -n if n.dot(a - c) < 0 else n; out.append((a, u, n, (b - a).length))
+    return out
+
+
+def rect(W, D, x=0, y=0): return [(x - W / 2, y + D / 2), (x + W / 2, y + D / 2), (x + W / 2, y - D / 2), (x - W / 2, y - D / 2)]
+def cutrect(W, D, cut, x=0, y=0): return [(x - W / 2, y + D / 2), (x + W / 2 - cut, y + D / 2), (x + W / 2, y + D / 2 - cut), (x + W / 2, y - D / 2), (x - W / 2, y - D / 2)]
+def faces(m, pts): return [Face(m, (a.x, a.y, 0), u, n, L) for a, u, n, L in ring(pts)]
+def inset(pts, d):
+    """The plan drawn in by d (out when negative)."""
+    R = ring(pts); out = []
+    for i in range(len(R)):
+        (a, u, n, _), (b, v, k, _) = R[i - 1], R[i]; p, q = a - n * d, b - k * d; den = u.x * v.y - u.y * v.x; t = ((q.x - p.x) * v.y - (q.y - p.y) * v.x) / den; out.append((p.x + u.x * t, p.y + u.y * t))
+    return out
+
+
+def lid(m, pts, z, col='#a9a498', par=.8, S=DEF, cap=None, t=.25):
+    """A flat roof behind a parapet, over any convex plan."""
+    m.quad([(*p, z) for p in pts], (0, 0, 1), col)
+    if not par: return z
+    inn = inset(pts, t)
+    for i in range(len(pts)):
+        j = (i + 1) % len(pts); n = ring(pts)[i][2]
+        m.quad([(*pts[i], z), (*pts[j], z), (*pts[j], z + par), (*pts[i], z + par)], n, S['wall'], S['cell'] if m.l < 2 else 0, S['fx']); m.quad([(*pts[i], z + par), (*pts[j], z + par), (*inn[j], z + par), (*inn[i], z + par)], (0, 0, 1), cap or shade(S['wall'], .92)); m.l < 2 and m.quad([(*inn[i], z), (*inn[j], z), (*inn[j], z + par), (*inn[i], z + par)], -n, S['wall'], 0, S['fx'])
+    return z + par
+
+
+def capped(m, pts, z, rise, inn, col, cell='pantile', over=.45, top=.5, topcol=None, fx=0):
+    """A sloping roof over any convex plan: eaves out by `over`, up to the plan drawn in by `inn`, then low to the middle (a hip, or a mansard)."""
+    E, T = inset(pts, -over), inset(pts, inn); c = (sum(p[0] for p in T) / len(T), sum(p[1] for p in T) / len(T), z + rise + top); topcol = topcol or col
+    for i, (a, u, n, L) in enumerate(ring(pts)):
+        j = (i + 1) % len(pts); up = n * (rise / (inn + over)) + Vector((0, 0, 1)); m.quad([(*E[i], z), (*E[j], z), (*T[j], z + rise), (*T[i], z + rise)], up, col, cell, fx); m.quad([(*T[i], z + rise), (*T[j], z + rise), c], Vector((0, 0, 1)) + n * .1, topcol, cell if topcol == col else 0, fx)
+        if over and m.l < 2: m.quad([(*E[i], z - .15), (*E[j], z - .15), (*E[j], z), (*E[i], z)], n, shade(col, .6))
+        if m.l == 0: m.bar((*E[i], z + .02), (*T[i], z + rise + .02), .1, shade(col, .85), 5)
+    if over and m.l < 2: m.quad([(*p, z - .15) for p in E], (0, 0, -1), '#e6dfd0')
+    return z + rise + top
+
+
+def cbody(m, W, D, cut, S, front, corner, side, back='', y=0, foot=1.0, party=True):
+    """A corner house: the front, the cut corner, the side street's front, the back, and a blank wall to the neighbour. → height, plan, faces"""
+    P = cutrect(W, D, cut, 0, y); Fs = faces(m, P); n = len(front); H = (S['ground'] or S['fh']) + (n - 1) * S['fh']; pad = lambda r: ([*r] if not isinstance(r, str) else [r] * n) + ['.'] * n
+    for F, r, s in ((Fs[0], front, S), (Fs[1], corner, dict(S, awn=None)), (Fs[2], side, S), (Fs[3], pad(back or '.')[:n], dict(S, awn=None)), (Fs[4], ['.'] + ['.w.w' if D > 11 else 'w.w'] * (n - 1), dict(S, cornice=None, string=None, base=None, shut=None, flowers=False))): facade(F, s, [*r], 0, H, foot)
+    return H, P, Fs
+
+
+def tower(m, W, D, floors, S, bays=(6, 5), fh=3.4, base=None, baseH=None, setb=1.2, y=0, crown=2.6, plant='#8d9294', bside=None, **g):
+    """A city tower: a street base with shops (openings cut), a shaft of gridwalls set back from it, a crown and its plant room."""
+    B = base or S; r = B.get('baserows', 1); bh = baseH or (B['ground'] or B['fh']) + (r - 1) * B['fh']
+    nb = max(2, round(W / 9)); up = ['w' * max(3, round(W / 3.2))] * (r - 1); us = ['w' * max(3, round(D / 3.2))] * (r - 1)
+    H, _ = body(m, W, D, dict(B, baserows=None), ['s' * (nb // 2) + 'D' + 's' * (nb - nb // 2), *up], bside or ['s' + 'w' * max(1, round(D / 5) - 1) + 's', *us], y=y, H=bh); P = rect(W, D, 0, y); lid(m, P, bh, '#a39e92', .5, B)
+    Q = rect(W - 2 * setb, D - 2 * setb, 0, y); n = floors - r; h = 0
+    for i, F in enumerate(faces(m, Q)): h = gridwall(F, S, bh, n, bays[i % 2], fh, **{**g, 'balc': g.get('balc', 0) if i % 2 == 0 else 0})
+    z = lid(m, Q, bh + h - .02, '#9d988c', .5, S); x = min(W, D) * .28; crown and m.box(-x, x, y - x, y + x, z - .6, z + crown, plant); m.l == 0 and [m.box(-x + .4 + i * 1.6, -x + 1.5 + i * 1.6, y + x, y + x + .04, z + .3, z + crown - .5, shade(plant, .7)) for i in range(int(2 * x / 1.6))]
+    return z
+
+
+def flip(fn):
+    """The same model, mirrored left to right (a corner on the other hand)."""
+    def out(m): fn(m); m.f = [([Vector((-q.x, q.y, q.z)) for q in reversed(p)], Vector((-n.x, n.y, n.z)), *r) for p, n, *r in m.f]
+    return out
 
 
 # ---------------------------------------------------------------- export

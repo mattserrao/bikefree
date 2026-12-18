@@ -17,7 +17,7 @@ import { HASH_GLSL } from '../materials/glsl-noise.js';
 const ROAD_HALF = 3.5, FAR = Infinity;
 /** The sets a country's routes draw on (a route's own first). */
 const SETS = { france: ['fr'], italy: ['it'], spain: ['es'], greece: ['gr'], norway: ['no'], switzerland: ['al'], austria: ['al'], japan: ['jp'], australia: ['au'], newzealand: ['nz'], southafrica: ['za'], morocco: ['ma'], peru: ['an'], bolivia: ['an'], colombia: ['co', 'an'] };
-const ROUTE_SETS = { roubaix: ['nord'], paris: ['paris'], madrid: ['madrid'], santorini: ['cyc'], trecime: ['al'], queenstown: ['nz', 'au'], lavaux: ['al', 'fr'] };
+const ROUTE_SETS = { roubaix: ['nord'], paris: ['paris'], madrid: ['madrid'], santorini: ['cyc'], sydney: ['au', 'sydney'], tokyo: ['jp', 'tokyo'], athens: ['gr', 'athens'], trecime: ['al'], queenstown: ['nz', 'au'], lavaux: ['al', 'fr'] };
 /** …and what a route has none of: Lavaux's wine villages are stone and plaster, no chalets. */
 const ROUTE_WITHOUT = { lavaux: /chalet|bauernhaus|stadel|mas$/, sacalobra: /caserio|casona/ };
 export const frontWithout = (id = '') => ROUTE_WITHOUT[Object.keys(ROUTE_WITHOUT).find((k) => String(id).startsWith(k))] || null;
@@ -40,59 +40,94 @@ export function boxOf(pts) {
   return best && { ...best, fill: area(pts) / best.A };
 }
 
-export function planFrontRow(buildings, index, { sets = [], config = {}, without = null, reachM = 27, heightAt = () => 0 } = {}) {
+/** A ragged plan (an L, a court): the part of its box along the front that is mostly house. → its depth, or 0 */
+function frontDepth(pts, o, fx, fz, W, D) {
+  const rx = -fz, rz = fx;
+  for (const k of [.72, .5, .34]) {
+    let n = 0; for (let i = 0; i < 8; i++) for (let j = 0; j < 4; j++) { const u = ((i + .5) / 8 - .5) * W, v = D / 2 - (j + .5) / 4 * D * k; if (inside(o.x + rx * u + fx * v, o.z + rz * u + fz * v, pts)) n++; }
+    if (n >= 27) return D * k;
+  }
+  return 0;
+}
+
+const SKIP = ['church', 'chapel', 'ruin', 'industrial', 'public', 'greenhouse'], CITY = ['house', 'commercial', 'hotel', 'apartments'];
+
+export function planFrontRow(buildings, index, { sets = [], config = {}, without = null, reachM = 27, heightAt = () => 0, why = null } = {}) {
   const models = Object.entries(FRONT_MODELS).filter(([n, m]) => sets.includes(m.set) && !without?.test(n)).map(([name, m]) => ({ name, ...m }));
   if (!models.length || !buildings?.length) return { keep: buildings || [], place: [] };
-  const styles = (config.buildingKit?.styles || []).map(resolveStyle), opt = typeof config.frontRow === 'object' ? config.frontRow : {};
+  const styles = (config.buildingKit?.styles || []).map(resolveStyle), opt = typeof config.frontRow === 'object' ? config.frontRow : {}, tallest = Math.max(...models.map((m) => m.floors));
   const grid = new Map(), G = 25, cell = (x, z) => `${Math.floor(x / G)},${Math.floor(z / G)}`;
   for (const b of buildings) { const k = cell(b.x, b.z); (grid.get(k) || grid.set(k, []).get(k)).push(b); }
   const around = (x, z, n = 1) => { const out = [], i = Math.floor(x / G), j = Math.floor(z / G); for (let a = -n; a <= n; a++) for (let b = -n; b <= n; b++) out.push(...(grid.get(`${i + a},${j + b}`) || [])); return out; };
-  const keep = [], place = [], last = [];
+  const keep = [], place = [], last = [], leave = (b, reason) => { keep.push(b); why?.(b, reason); };
   for (const b of buildings) {
-    if (['church', 'chapel', 'ruin', 'industrial', 'public', 'greenhouse'].includes(b.kind) || b.name && b.kind !== 'house' && b.r > 16) { keep.push(b); continue; }
+    if (SKIP.includes(b.kind) || b.name && !CITY.includes(b.kind) && b.r > 16) { leave(b, 'kind'); continue; }
     let near = FAR; for (const [x, z] of b.pts) { const n = index.nearest(x, z, reachM); if (n && n.d < near) near = n.d; }
-    const mid = near < FAR ? index.nearest(b.x, b.z, 90) : null; if (!mid) { keep.push(b); continue; }
-    const o = boxOf(b.pts); if (!o || o.fill < .66 || Math.max(o.w, o.d) < 5.4 || Math.min(o.w, o.d) < 4.2 || b.levels > 9 || Math.max(o.w, o.d) > 90) { keep.push(b); continue; }
+    const mid = near < FAR ? index.nearest(b.x, b.z, 90) : null; if (!mid) { leave(b, 'far'); continue; }
+    const o = boxOf(b.pts); if (!o || Math.max(o.w, o.d) < 5.4 || Math.min(o.w, o.d) < 3.3 || Math.max(o.w, o.d) > 190) { leave(b, 'size'); continue; }
     // its front: the side that looks most toward the road
     const tx = index.xs[mid.i] - o.x, tz = index.zs[mid.i] - o.z, axes = [[o.ux, o.uz, o.d, o.w], [-o.ux, -o.uz, o.d, o.w], [-o.uz, o.ux, o.w, o.d], [o.uz, -o.ux, o.w, o.d]];
-    const [fx, fz, W, D] = axes.reduce((p, q) => (q[0] * tx + q[1] * tz > p[0] * tx + p[1] * tz ? q : p)), rx = -fz, rz = fx;   // r: along the front
-    const hood = around(b.x, b.z), touch = (s) => [.2, .5, .8].some((q) => { const x = o.x + rx * s * (W / 2 + .7) + fx * D * (q - .5), z = o.z + rz * s * (W / 2 + .7) + fz * D * (q - .5); return hood.some((n) => n !== b && inside(x, z, n.pts)); });
-    const row = touch(1) || touch(-1), dense = hood.length > 14 || row && hood.length > 7;
-    const style = styles.find((s) => b.s >= s.fromM && b.s < s.toM), min = style?.minFloors && near < style.minFloors.withinM && o.w * o.d > 45 ? style.minFloors.n : 0;
-    const floors = b.levels > 0 ? b.levels : b.height > 4 ? Math.round(b.height / 3.1) : min || (['apartments', 'hotel'].includes(b.kind) ? 3 : 0);
-    const fits = (w, d, seg, splitRow, loose = 0) => {
+    const [fx, fz, W, D0] = axes.reduce((p, q) => (q[0] * tx + q[1] * tz > p[0] * tx + p[1] * tz ? q : p)), rx = -fz, rz = fx;   // r: along the front
+    const D = o.fill >= .66 ? D0 : frontDepth(b.pts, o, fx, fz, W, D0); if (D < 3.3) { leave(b, 'ragged'); continue; }
+    const ox = o.x + fx * (D0 - D) / 2, oz = o.z + fz * (D0 - D) / 2;   // (the middle of what is used)
+    const hood = around(b.x, b.z, W > 40 ? 2 : 1), taken = (x, z) => hood.some((n) => n !== b && inside(x, z, n.pts)), side = (s, off) => [.2, .5, .8].some((q) => taken(ox + rx * s * (W / 2 + off) + fx * D * (q - .5), oz + rz * s * (W / 2 + off) + fz * D * (q - .5)));
+    const L = side(-1, .7), R = side(1, .7), row = L || R, dense = hood.length > 14 || row && hood.length > 7;
+    const style = styles.find((s) => b.s >= s.fromM && b.s < s.toM), said = b.levels > 0 ? b.levels : b.height > 4 ? Math.round(b.height / 3.1) : 0, min = !said && style?.minFloors && near < style.minFloors.withinM && o.w * o.d > 45 ? style.minFloors.n : 0;
+    // (nothing said in a street of towers: the street's least, and some above it)
+    const floors = (said > tallest && said <= tallest * 1.65 ? tallest : said) || (min >= 6 && W > 13 ? Math.min(style.maxFloors || 99, Math.round(min * (1 + .9 * h01(b.x * .31, b.z) ** 2))) : min) || (['apartments', 'hotel'].includes(b.kind) ? 3 : 0);
+    if (floors > tallest * 1.3) { leave(b, 'too tall'); continue; }
+    // an open end in a close street is a corner: a house with its corner cut, on that side
+    const open = (s) => dense && !(s < 0 ? L : R) && ![3, 6, 9].some((d) => side(s, d)), ends = { L: open(-1), R: open(1) };
+    const fits = (w, d, seg, splitRow, loose = 0, at = 'one') => {
       let best = null;
       for (const m of models) {
-        const sx = w / m.size[0], sz = Math.min(1.4, d / m.size[1]); if (sx < .72 - .12 * loose || sx > 1.32 + .16 * loose || sz < .62 - .12 * loose) continue;
+        const sx = w / m.size[0], sz = Math.max(.58, Math.min(1.4, d / m.size[1])), deep = m.size[1] * sz - d, tall = m.floors >= 8; if (sx < .72 - .12 * loose || sx > 1.32 + .16 * loose || deep > 6.5) continue;   // (a shallow plan: the house reaches back over what stands behind it, unseen from the road)
         if ((row || splitRow) && !m.row) continue;
-        if (floors ? Math.abs(m.floors - floors) > (floors >= 4 ? 1.5 : 1) + .5 * loose || m.floors < min - 1 : m.cls === 'town' && !(splitRow && m.floors < 4) && !(dense && h01(b.x, b.z) < .8)) continue;
+        if (m.corner && !(ends[m.corner] && (at === 'one' || at === m.corner))) continue;
+        let sy = 0;
+        if (tall) { if (!floors) continue; const k = (floors * 3.4 + 1.5) / m.h; if (k < .76 || k > 1.32 || m.floors < min * .8) continue; sy = k; }
+        else if (floors ? Math.abs(m.floors - floors) > (floors >= 4 ? 1.5 : 1) + .5 * loose || m.floors < min - 1 : m.cls === 'town' && !(splitRow && m.floors < 4) && !(dense && h01(b.x, b.z) < .8)) continue;
         if (m.cls === 'shop' && (near > 11 || !dense || h01(b.z, b.x + seg) > .45)) continue;
         if (!floors && (m.floors > 4 || m.floors > 3 && (!dense || h01(b.z * .7, b.x) > .3))) continue;   // (nothing known of it: no tower in a village)
-        const twin = last.some((q) => q.name === m.name && Math.hypot(q.x - o.x, q.z - o.z) < 45) ? .35 : 0;
-        const score = 1.2 * Math.abs(Math.log(sx)) + .6 * Math.abs(Math.log(sz)) + twin + h01(b.x + m.name.length * 7.3 + seg * 3.1, b.z + m.h) * .5 / m.w + (!row && !splitRow && m.row ? .12 : 0);
-        if (!best || score < best.score) best = { m, sx, sz, score };
+        const twin = last.reduce((v, q) => v + (q.name === m.name && Math.hypot(q.x - o.x, q.z - o.z) < 70 ? .35 : 0), 0);
+        const score = 1.2 * Math.abs(Math.log(sx)) + .6 * Math.abs(Math.log(sz)) + (sy ? .7 * Math.abs(Math.log(sy)) : 0) + .05 * Math.max(0, deep) + Math.min(1, twin) + h01(b.x + m.name.length * 7.3 + seg * 3.1, b.z + m.h) * .5 / m.w + (!row && !splitRow && m.row && !m.corner ? .12 : 0) - (m.corner ? .55 : 0);
+        if (!best || score < best.score) best = { m, sx, sz, sy, score };
       }
       return best;
     };
     const put = [];
     const one = fits(W, D, 0, false) || (W < 19 ? fits(W, D, 0, false, 1) : null);   // (next to none fits: a little more stretch)
     if (one) put.push({ ...one, off: 0 });
-    else if (W > 19 && o.fill > .78) {   // a long one: a row of houses
-      for (const n of [Math.round(W / 10), Math.round(W / 14), Math.round(W / 17)]) {
-        if (n < 2 || n > 9) continue; const seg = []; for (let i = 0; i < n; i++) { const f = fits(W / n, D, i + 1, true); if (f) { seg.push({ ...f, off: (i - (n - 1) / 2) * W / n }); last.push({ name: f.m.name, x: o.x, z: o.z }); } }
+    else if (W > 19) {   // a long one: a row of houses, or of towers
+      const widths = floors >= 8 ? [24, 20, 28] : floors >= 5 ? [20, 16, 12] : [10, 14, 17, 24];
+      for (const n of widths.map((w) => Math.round(W / w))) {
+        if (n < 2 || n > 9) continue; const seg = []; for (let i = 0; i < n; i++) { const f = fits(W / n, D, i + 1, true, 0, i === 0 ? 'L' : i === n - 1 ? 'R' : 'mid'); if (f) { seg.push({ ...f, off: (i - (n - 1) / 2) * W / n }); last.push({ name: f.m.name, x: o.x, z: o.z }); } }
         if (seg.length === n) { put.push(...seg); break; }
       }
     }
-    if (!put.length) { keep.push(b); continue; }
-    const out = put.map(({ m, sx, sz, off }) => {
-      const dd = m.size[1] * sz, fo = (D - dd) / 2, x = o.x + rx * off + fx * fo, z = o.z + rz * off + fz * fo, front = heightAt(x + fx * dd / 2, z + fz * dd / 2), y = Math.max(front, heightAt(x, z) - 3.2), t = m.tints;
-      return { asset: m.name, x, z, y, rot: Math.atan2(-fx, -fz), sx, sz, sy: Math.max(.93, Math.min(1.07, Math.sqrt(sx * sz))), tint: t.length ? t[Math.floor(h01(x * .7, z * 1.3) * t.length) % t.length] : '#ffffff', w: W / put.length, d: dd, fx, fz, s: b.s, r: b.r };
+    if (!put.length) { leave(b, 'no model'); continue; }
+    const lay = (back) => put.map(({ m, sx, sz, sy, off }) => {
+      const dd = m.size[1] * sz, fo = (D - dd) / 2 - back, x = ox + rx * off + fx * fo, z = oz + rz * off + fz * fo, front = heightAt(x + fx * dd / 2, z + fz * dd / 2), y = Math.max(front, heightAt(x, z) - 3.2), t = m.tints;
+      return { asset: m.name, x, z, y, rot: Math.atan2(-fx, -fz), sx, sz, sy: sy || Math.max(.93, Math.min(1.07, Math.sqrt(sx * sz))), tint: t.length ? t[Math.floor(h01(x * .7, z * 1.3) * t.length) % t.length] : '#ffffff', w: W / put.length, d: dd, fx, fz, s: b.s, r: b.r };
     });
-    // clear of the road: the front's corners stay off the carriageway and its edge
-    if (out.some((p) => [-.5, 0, .5].some((q) => index.nearest(p.x + fx * (p.d / 2 + .3) + rx * q * p.w, p.z + fz * (p.d / 2 + .3) + rz * q * p.w, ROAD_HALF + 1.3)))) { keep.push(b); continue; }
+    // clear of the road: its corners stay off the carriageway and its edge (stepped back up to 3 m where the map's plan stands too near)
+    const out = [0, 1, 2, 3].map(lay).find((ps) => !ps.some((p) => [-.5, 0, .5].some((q) => [.5, 0, -.5].some((e) => index.nearest(p.x + fx * (p.d * e + .6 * e) + rx * q * p.w, p.z + fz * (p.d * e + .6 * e) + rz * q * p.w, ROAD_HALF + 1.3)))));
+    if (!out) { leave(b, 'road'); continue; }
     for (const p of out) { place.push(p); last.push({ name: p.asset, x: p.x, z: p.z }); } if (last.length > 24) last.splice(0, last.length - 24);
   }
   return { keep, place, opt };
+}
+
+/** A left corner: the right one's geometry mirrored. */
+function mirrored(g) {
+  const out = new THREE.BufferGeometry(), N = g.attributes.position.count, idx = (i) => (i % 3 === 1 ? i + 1 : i % 3 === 2 ? i - 1 : i);   // (the winding turned round)
+  for (const [n, a] of Object.entries(g.attributes)) {
+    const k = a.itemSize, b = new a.array.constructor(N * k); for (let i = 0; i < N; i++) for (let j = 0; j < k; j++) b[i * k + j] = a.array[idx(i) * k + j];
+    if (n === 'position' || n === 'normal') for (let i = 0; i < N; i++) b[i * k] = -b[i * k];
+    out.setAttribute(n, new THREE.BufferAttribute(b, k, a.normalized));
+  }
+  for (const n of ['osTrim', 'fx']) { const a = g.userData[n]; if (a) { const b = new a.constructor(N); for (let i = 0; i < N; i++) b[i] = a[idx(i)]; out.userData[n] = b; } }
+  return out;
 }
 
 const FX_V = /* glsl */`
@@ -119,12 +154,12 @@ const FX_COLOR = /* glsl */`
 `;
 const FX_GLOW = /* glsl */`
   if (vFx > 7.5 && uFxNight > 0.) {
-    float q = hw21(vec2(vFx * 3.1, vFxR * 157.3)); bool shop = vFx < 11.5; float on = shop ? 1. : step(q, .58);
-    totalEmissiveRadiance += mix(vec3(.95, .6, .26), vec3(.95, .74, .42), fract(q * 7.)) * on * uFxNight * (shop ? .55 : .5 + .5 * q);
+    float q = hw21(vec2(vFx * 3.1, vFxR * 157.3)); bool shop = vFx < 11.5; float on = shop ? 1. : step(q, .46), b = fract(q * 23.7);
+    totalEmissiveRadiance += mix(vec3(.95, .6, .26), vec3(.95, .74, .42), fract(q * 7.)) * on * uFxNight * (shop ? .5 : .16 + .6 * b * b);
   }
 `;
 
-function frontMaterial(trim, night) {
+export function frontMaterial(trim, night) {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .86, metalness: 0 });
   if (trim) withTrimSheet(m, 'place');
   const prev = m.onBeforeCompile, key = trim ? m.customProgramCacheKey() : '';
@@ -153,16 +188,17 @@ export class FrontRow {
     this.group = new THREE.Group(); this.group.name = 'Front row (regional houses)'; parent.add(this.group);
     this.material = frontMaterial(trim, night); this.lodM = low ? [22, 110] : [60, 190]; this.reachM = low ? Math.min(reachM, 1200) : reachM; this.sets = []; this.t = 0; this.cam = new THREE.Vector3();
     const by = new Map(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), feet = [], c = new THREE.Color();
+    const made = new Map(), geo = (n, lod = '') => { const of = FRONT_MODELS[n]?.mirror; if (!of) return kits.get(n + lod); const k = n + lod; if (!made.has(k)) { const g = kits.get(of + lod); made.set(k, g && mirrored(g)); } return made.get(k); };
     for (const p of place) {
-      if (!kits.get(p.asset)) continue;
+      if (!geo(p.asset)) continue;
       const m = new THREE.Matrix4().compose(new THREE.Vector3(p.x, p.y, p.z), q.setFromAxisAngle(up, p.rot), new THREE.Vector3(p.sx, p.sy, p.sz));
       (by.get(p.asset) || by.set(p.asset, []).get(p.asset)).push({ m, x: p.x, z: p.z, c: new THREE.Color(p.tint) });
       let low_ = FAR; for (const a of [-.48, 0, .48]) for (const b of [-.48, 0, .48]) low_ = Math.min(low_, heightAt(p.x + p.fx * p.d * a - p.fz * p.w * b, p.z + p.fz * p.d * a + p.fx * p.w * b));
       const drop = p.y - low_; if (drop > .8) feet.push(new THREE.Matrix4().compose(new THREE.Vector3(p.x, p.y + .1 - (drop + .6) / 2, p.z), q, new THREE.Vector3(p.w * .97, drop + .6, p.d * .97)));
     }
     for (const [asset, items] of by) {
-      const meshes = [asset, `${asset}-lod1`, `${asset}-lod2`].map((n, k) => {
-        const g = kits.get(n); if (!g) return null;
+      const meshes = ['', '-lod1', '-lod2'].map((lod, k) => {
+        const g = geo(asset, lod); if (!g) return null;
         if (!g.attributes.aFx) {
           const N = g.attributes.position.count, P = g.attributes.position, t = g.userData.osTrim, f = g.userData.fx, a = new Float32Array(N * 2), b = new Float32Array(N);
           for (let i = 0; i < N; i++) { if (t) { a[i * 2] = (t[i] & 15) + (t[i] >> 4) * 17 / 256; a[i * 2 + 1] = P.getY(i); } if (f) b[i] = f[i]; }

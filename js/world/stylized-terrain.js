@@ -438,6 +438,18 @@ export class StylizedTerrain {
     if (this.config.verge && this.landscape.frameAt) this.verge = new Verge(this.group, this.landscape, this.route, this.config.verge);
     if (this.config.paving?.length && this.landscape.pavedAt) this.paving = new Paving(this.group, this.landscape, this.route, this.index, this.config.paving, { low: this.qualityKey === 'low' });   // [italy]
     if (this.config.hairpinWalls) this.hairpinWalls = new HairpinWalls(this.group, this.landscape, this.route, this.config.hairpinWalls);   // retaining walls on switchbacks (toolbox/structures)
+    // [route polish 4, 18 Dec] country routes: benches, bins, post boxes, café tables … on the towns' sidewalks (toolbox/roadside/street-furniture.js)
+    if (this.andenes?.sidewalkM && countryKey(this.config) && this.config.streetFurniture !== false && !this.city && !globalThis.BF_NO_FURNITURE) {
+      const id = (this.config.placesFile || '').split('/').pop(), country = countryKey(this.config); let m = null, kits = null; yield { wait: import('./toolbox/roadside/street-furniture.js').then((x) => { m = x; }) };
+      if (m.furnitureSet(country, id)) yield { wait: import('./toolbox/city/kit-loader.js').then(({ loadKits }) => loadKits(['models/fronts/street.json'])).then((k) => { kits = k; }, () => {}) };
+      if (kits?.names.length) {
+        const heightAt = (x, z) => this.heightAt(x, z), trees = this.config.treeRows?.length ? Object.values(planTreeRows(this.config.treeRows, this.route, this.index, heightAt, this.footprintPlan?.buildings)).flat() : [];
+        const clear = [...trees.map((t) => ({ x: t.x, z: t.z, r: .6 })), ...(this._routePlace || []).map((q) => ({ x: q.x, z: q.z, r: q.clearM ? 2 : .5 })), ...heroPlace.map((q) => ({ x: q.x, z: q.z, r: 4.5 * (q.scale || 1) })),
+          ...(this.config.boards || []).filter((b) => b.atM != null).map((b) => { const p = roadFrame(this.route, this.index, b.atM, (b.side === 'left' ? -1 : 1) * (b.lateralM || 5)).position; return { x: p.x, z: p.z, r: 1.6 }; })];
+        const list = m.planFurniture({ country, id, andenes: this.andenes, route: this.route, index: this.index, buildings: [...(this.footprintPlan?.buildings || []), ...frontPlace], clear, skip: m.crowded(this.config.raceDay), bridgeAt: (x, z, r) => this.landscape.bridgeAt?.(x, z, r), heightAt });
+        if (list.length) this.furniture = new m.StreetFurniture(this.group, kits, list, { low: this.qualityKey === 'low', night: this.config.buildingKit?.dusk || 0 });
+      }
+    }
     // [km18 finish, 14 Dec] (owner: the fans on the bridge were floating) perches on a placed model: { asset } — stood on that
     // model where it was actually placed (its x, z, turn and the ground under its origin), not on a frame worked out again
     for (const pc of this.config.raceDay?.perches || []) {
@@ -1796,6 +1808,7 @@ export class StylizedTerrain {
     this.aurora?.tick(dt, camera);
     if (this.petals) { const p = camera?.position || camera, hit = p && this.index.nearest(p.x, p.z, 60); this.petals.tick(dt, camera, hit ? this.route.dist[hit.i] : NaN); }   // [japan]
     this.footprints?.step?.();   // [ascenso polish] the building kit's near detail, a slice a frame
+    this.furniture?.tick(camera?.position ? camera : { position: camera });
     this.frontRow?.tick(camera?.position ? camera : { position: camera });   // [route polish 4]
     this.placed?.tick(camera?.position ? camera : { position: camera });   // [ascenso polish] the route kit's models: their LOD by distance (camera: a camera or its position)
     this.eventDay?.tick(dt, camera);
@@ -1841,7 +1854,7 @@ export class StylizedTerrain {
     this.lakeMeshes?.forEach((m) => m.geometry.dispose());
     this.lakeMaterial?.dispose(); this.mistMaterial?.dispose();
     this.segmentArches?.dispose(); this.segmentArches = null;
-    this.settlement?.dispose(); this.footprints?.dispose(); this.frontRow?.dispose(); this.cables?.dispose(); this.dams?.dispose(); this.boards?.dispose(); this.raceDay?.dispose(); this.eventDay?.dispose(); this.hairpinWalls?.dispose();
+    this.settlement?.dispose(); this.footprints?.dispose(); this.frontRow?.dispose(); this.furniture?.dispose(); this.cables?.dispose(); this.dams?.dispose(); this.boards?.dispose(); this.raceDay?.dispose(); this.eventDay?.dispose(); this.hairpinWalls?.dispose();
     if (this.clouds) { this.clouds.material.uniforms.map.value.dispose(); this.clouds.material.dispose(); this.clouds.geometry.dispose(); }
     this.peakUniforms?.map.value?.dispose(); this.peakMaterial?.dispose(); this.peakClouds?.geometry.dispose();
     if (this.shadowAsset) { this.shadowAsset.geometry.dispose(); this.shadowAsset.material.map.dispose(); this.shadowAsset.material.dispose(); }
