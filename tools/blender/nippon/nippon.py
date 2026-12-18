@@ -1033,7 +1033,7 @@ def main():
                 G = K.Mesh('g'); lods.append([f(l).obj()])
                 if l == 0: g = G
             assets[f'jp_{f.__name__}'] = tuple(lods)
-            if kit == 'fuji' and f in (kei, kuruma, jihan, toro, hokora, unjo): continue      # (by day their lamps are a speck: a draw call each, all along the route)
+            if kit == 'fuji' and f in (kei, kuruma, jihan, toro, hokora, unjo, komitake): continue      # (by day their lamps are a speck: a draw call each, all along the route)
             if getattr(g, 'F', None) or getattr(g, 'faces', None) or getattr(g, 'f', None): assets[f'jp_{f.__name__}-glow'] = ([g.obj()],)
         G = None
         K.export_lods(f'models/nippon/{kit}.json', assets, scale=50, note=f'The Japan row ({kit}) — tools/blender/nippon/nippon.py')
