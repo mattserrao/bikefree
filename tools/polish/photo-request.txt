@@ -9,3 +9,4 @@ Change this file on a branch to have every route photographed again on GitHub (.
 # 18 Dec: cities (blocks, corners, street furniture)
 # 18 Dec: main at v1.23.0 before the deep route polish (all routes)
 routes: fuji shimanami kyoto tokyo atlantic trollstigen lofoten dalsnibba aoraki crownrange milford queenstown santorini olympus meteora athens quality=low
+routes: atlantic:400,1700,4400,5650,7300,8620,9600,12000,13150,15950,17200,17800,18950,19250,19400,19560,19760,20500,21200,22350,22750,23000
