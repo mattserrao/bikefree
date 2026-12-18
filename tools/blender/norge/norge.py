@@ -942,11 +942,11 @@ def part(fn, *a, **k):
     keep, S = G, K.Mesh('part'); G = K.Mesh('lit') if keep is not None else None; fn(S, *a, **k); g = G; G = keep; return S, g
 
 
-def speil(x, y, w, L, z, sd, c=LYS, k=.62):
+def speil(x, y, w, L, z, sd, c=LYS, k=.5):
     """A light's reflection: a path of broken dashes on the water from y outward, wider gaps and dimmer the farther it runs."""
     if G is None: return
     R = random.Random(sd); v = y; i = 0
-    while v < y + L: t = (v - y) / L; d = R.uniform(.3, .6) * (1 + t); q = w * R.uniform(.55, 1.15) * (1 - .45 * t) / 2; o = R.uniform(-.22, .22) * w * (1 + t); G.face([(x + o - q, v, z), (x + o + q, v, z), (x + o + q * .7, v + d, z), (x + o - q * .7, v + d, z)], shade(c, k * (1 - .72 * t))); v += d + R.uniform(.1, .3) * (1 + 1.8 * t); i += 1
+    while v < y + L: t = (v - y) / L; d = R.uniform(.12, .24) * (1 + t); q = w * R.uniform(.5, 1.35) * (1 - .45 * t) / 2; o = R.uniform(-.16, .16) * w * (1 + t); G.face([(x + o - q, v, z), (x + o + q, v, z), (x + o + q * .7, v + d, z), (x + o - q * .7, v + d, z)], shade(c, k * (1 - .72 * t))); v += d + R.uniform(.1, .22) * (1 + 1.8 * t); i += 1
 
 
 def vindu(M, x, Y, z, w, h, lod, s=1, axis='x', lit=True, frame=HVT):
@@ -1030,9 +1030,9 @@ def rorbuvik(lod): return vik(lod, 'rorbuvik', (ROD_N, '#a5342a', '#b5402f', ROD
 def gulvik(lod): return vik(lod, 'gulvik', (GUL, '#d89f3a', '#e6b24c', '#d49a34', GUL, '#e0a83e', ROD_N), 6, False)
 
 
-def hjellgard(lod):
+def snowhjell(lod):
     """A drying ground in the cod season: two long A-frame racks, 24 m of poles in five tiers hung thick with split cod, a lamp on its pole, trodden snow and a sled of fish between them."""
-    M = K.Mesh(f'hjellgard-{lod}'); R = random.Random(8); n = (44, 20, 9)[lod]; P = '#a89d88'
+    M = K.Mesh(f'snowhjell-{lod}'); R = random.Random(8); n = (44, 20, 9)[lod]; P = '#a89d88'
     for Y in (-5.2, 5.2):
         for k in range(7 if lod < 2 else 4): x = -12 + 24 * k / (6 if lod < 2 else 3); [bar(M, (x, Y + s * 3.4, -.8), (x + .1, Y - s * .25, 7.1), .1, P, 4) for s in (-1, 1)]
         for q, z in ((2.65, 1.9), (1.95, 3.3), (1.35, 4.6), (.7, 5.8)):
@@ -1046,7 +1046,7 @@ def hjellgard(lod):
     return M
 
 
-def snoberg(lod, sd=5, e=((0, 0, 6.5, 3.4, 2.5), (4.8, 1.2, 3.4, 2.4, 1.5), (-5.2, -.8, 3, 2, 1.1)), sea=False, nm='snoberg'):
+def snowberg(lod, sd=5, e=((0, 0, 6.5, 3.4, 2.5), (4.8, 1.2, 3.4, 2.4, 1.5), (-5.2, -.8, 3, 2, 1.1)), sea=False, nm='snowberg'):
     """A back of dark gneiss breaking through the snow: wind-bared on its steep sides, snow lying on every ledge and shoulder (sea: tide-black below, ice along the waterline)."""
     M = K.Mesh(f'{nm}-{lod}'); N = noise(sd); R = random.Random(sd); x0, x1 = min(a - w for a, _, w, *_ in e) - .6, max(a + w for a, _, w, *_ in e) + .6; y0, y1 = min(b - d for _, b, _, d, _ in e) - .6, max(b + d for _, b, _, d, _ in e) + .6; st = (.62, 1.2, 2.2)[lod] * (1.5 if sea else 1); nx, ny = max(5, round((x1 - x0) / st)), max(4, round((y1 - y0) / st)); low = -2.2 if sea else -.9
     def top(x, y): z = max(h * (1 - min(1.7, math.hypot((x - a) / w, (y - b) / d)) ** 2.1) for a, b, w, d, h in e); z += (.5 + .12 * z) * (N(x * .55 + 9, y * .7 + 2) - .5) * 1.5 + .25 * (N(x * 1.7, y * 1.9) - .5); q = max(0, z) / .7; return max(low, (.55 * q + .45 * (math.floor(q) + min(1, (q - math.floor(q)) * 2.6))) * .7 if z > 0 else z * 1.6)
@@ -1063,25 +1063,23 @@ def snoberg(lod, sd=5, e=((0, 0, 6.5, 3.4, 2.5), (4.8, 1.2, 3.4, 2.4, 1.5), (-5.
                 else: col = shade(('#5c6169', '#686c72', '#53585f', '#6f706f')[int(N(x * .5 + 30, y * .6) * 3.99)], .85 + .35 * w)
                 M.face([a, b, c], col)
     return M
-def snobergb(lod): return snoberg(lod, 17, ((0, 0, 3.4, 2.2, 1.5), (2.6, -1, 2, 1.5, .9)), nm='snobergb')
-def holmsno(lod): return snoberg(lod, 23, ((0, 0, 15, 7, 4.6), (12, 3, 8, 5, 3), (-13, -3, 8, 4.6, 2.4)), True, 'holmsno')
+def snowbergb(lod): return snowberg(lod, 17, ((0, 0, 3.4, 2.2, 1.5), (2.6, -1, 2, 1.5, .9)), nm='snowbergb')
+def holmsno(lod): return snowberg(lod, 23, ((0, 0, 15, 7, 4.6), (12, 3, 8, 5, 3), (-13, -3, 8, 4.6, 2.4)), True, 'holmsno')
 
 
 def broyte(lod, sd=4, L=12.0):
-    """What the plough leaves: 12 m of bank along x, knee to waist high, steep and cut toward the road (+Y), lumpy on top, blocks broken off it."""
-    M = K.Mesh(f'broyte-{lod}'); R = random.Random(sd); n = (18, 8, 3)[lod]; pr = ((1.15, -.25), (.85, .42), (.35, .82), (-.35, .66), (-1.3, .16), (-2.0, -.3)) if lod < 2 else ((1.1, -.25), (.4, .8), (-1.9, -.3)); V = []
-    for k in range(n + 1): t = k / n; e = min(1, 3.2 * min(t, 1 - t) + .42); h = e * (.82 + .3 * math.sin(k * 2.3 + sd) * .5 + R.uniform(-.14, .14)); V.append([(-L / 2 + L * t, y * (.8 + .2 * e) + R.uniform(-.07, .07), z * h if z > 0 else z) for y, z in pr])
+    """What the plough leaves: 12 m of bank along x, knee to waist high, steep toward the road (+Y), softly lumped (its normals are smoothed: surfaces())."""
+    M = K.Mesh(f'broyte-{lod}'); N = noise(sd); n = (20, 9, 3)[lod]; pr = ((1.5, -.3), (1.02, .1), (.72, .5), (.2, .72), (-.45, .6), (-1.2, .2), (-2.1, -.3)) if lod < 2 else ((1.4, -.3), (.3, .7), (-2.0, -.3)); V = []
+    for k in range(n + 1): x = -L / 2 + L * k / n; e = min(1, 2.2 * min(k / n, 1 - k / n) + .35); h = e * (.62 + .75 * N(x * .55 + 20, 3)); V.append([(x, y * (.75 + .25 * e) + .5 * (N(x * .8, j * .9 + 5) - .5), z * h + (.22 * (N(x * 1.3 + 8, j * 1.1) - .5) if 0 < j < len(pr) - 1 else 0)) for j, (y, z) in enumerate(pr)])
     for a, b in zip(V, V[1:]):
-        for j in range(len(pr) - 1): c = shade((SNO, '#e6eef8', '#dfe9f4')[R.randrange(3)], (.86, .97, 1, 1, .98)[min(j, 4)] * R.uniform(.96, 1.02)); M.face([a[j], a[j + 1], b[j + 1]], c); M.face([a[j], b[j + 1], b[j]], c)
-    if lod < 1:
-        for _ in range(7): x, y, s = R.uniform(-5.5, 5.5), R.uniform(.9, 1.35), R.uniform(.12, .26); dome(M, x, y, -.2, [(s, 0), (s * 1.05, s * 1.2), (0, s * 2)], shade(SNO, R.uniform(.88, 1)), 5)
+        for j in range(len(pr) - 1): c = shade(SNO, .97 if j == 0 else 1); M.face([a[j], a[j + 1], b[j + 1]], c); M.face([a[j], b[j + 1], b[j]], c)
     return M
 def broyteb(lod): M = broyte(lod, 9); M.name = f'broyteb-{lod}'; return M
 
 
-def gard(lod):
+def snowgard(lod):
     """A coast farm under the mountain: a white house with every other window lit, the red barn at an angle, a store house, the yard ploughed and lamp-lit, banks of snow round it."""
-    M = K.Mesh(f'gard-{lod}'); l2 = min(2, lod + 1)
+    M = K.Mesh(f'snowgard-{lod}'); l2 = min(2, lod + 1)
     def h(S):
         X, Y, H = 6.5, 3.6, 5.0; bx(S, -X - .1, X + .1, -Y - .1, Y + .1, -2, .5, GNE_D); clad(S, -X, X, -Y, Y, .5, H, HVT, lod, .5); gable(S, -X, X, -Y, Y, H, 3.2, .45, SNO, HVT, 'x')
         for i, x in enumerate((-5, -2.7, 2.7, 5)): [vindu(S, x, Y, z, 1, 1.25, lod, lit=(i + (z > 2)) % 3 != 1, frame='#3f5a6a') for z in (1.3, 3.3)]; [vindu(S, x, -Y, z, 1, 1.25, l2, -1, lit=(i + (z > 2)) % 2 == 0, frame='#3f5a6a') for z in (1.3, 3.3)]
@@ -1101,12 +1099,12 @@ KITS = {'atlanter': [f for f in ALL if f not in (hus, husb, husc, naust, bilb)] 
                      sjohus, naustrad, robat, kolonne, kapitel, eldhus, svevesti, fiskebru, fiskebrub, haholmen],
         'troll': [f for f in ALL if f not in (hus, husb, husc, naust)] + [stabbur, skigard, troll, senter, plattform, varde, skilt, tog, laan, fjos, steingard, baller, mur, murb, murc, murlinje, bergvegg, ur, urb, bispen, kongen, trolltind, stigbru, tunet, hytterad, telt, tindesenter, stasjon],
         'geiranger': ALL + [stabbur, skigard, cruise, ferje, hotell, atte, bom, skywalk, hytte, varde, snokant, tind, skoyteb],
-        'lofoten': [f for f in ALL if f not in (sau, bobil, benk, hus, husb, husc, naust)] + [kyrkje, rorbu, rorbub, sjark, sjarkb, snomann, spark, lykt, baal, skoyte, rorbuvik, gulvik, hjellgard, snoberg, snobergb, holmsno, broyte, broyteb, gard]}
+        'lofoten': [f for f in ALL if f not in (sau, bobil, benk, hus, husb, husc, naust)] + [kyrkje, rorbu, rorbub, sjark, sjarkb, snomann, spark, lykt, baal, skoyte, rorbuvik, gulvik, snowhjell, snowberg, snowbergb, holmsno, broyte, broyteb, snowgard]}
 
 
 
 WOODEN = ('laan', 'laanb', 'fjos', 'hustadkyrkje', 'sjohus', 'naustrad', 'eldhus', 'haholmen', 'stasjon', 'tunet', 'hytterad')
-BARE = ('rorbuvik', 'gulvik', 'hjellgard', 'snoberg', 'snobergb', 'holmsno', 'broyte', 'broyteb', 'gard', 'rorbu', 'rorbub', 'sjark', 'sjarkb', 'snomann', 'mur', 'murlinje', 'murb', 'murc', 'bergvegg', 'bergveggb', 'ur', 'urb', 'bispen', 'kongen', 'trolltind', 'stigbru', 'senter', 'plattform', 'troll', 'telt', 'tindesenter', 'varde', 'skilt', 'tog', 'skigard', 'svarock', 'skjerrock', 'skjerrockb', 'kolonne', 'kapitel', 'brenning', 'robat', 'baller', 'traktor', 'skoyte', 'skoyteb', 'svevesti', 'fiskebru', 'fiskebrub', 'steingard', 'gravlund')   # rock, marble, paint, steel: no building texture
+BARE = ('rorbuvik', 'gulvik', 'snowhjell', 'snowberg', 'snowbergb', 'holmsno', 'broyte', 'broyteb', 'snowgard', 'rorbu', 'rorbub', 'sjark', 'sjarkb', 'snomann', 'mur', 'murlinje', 'murb', 'murc', 'bergvegg', 'bergveggb', 'ur', 'urb', 'bispen', 'kongen', 'trolltind', 'stigbru', 'senter', 'plattform', 'troll', 'telt', 'tindesenter', 'varde', 'skilt', 'tog', 'skigard', 'svarock', 'skjerrock', 'skjerrockb', 'kolonne', 'kapitel', 'brenning', 'robat', 'baller', 'traktor', 'skoyte', 'skoyteb', 'svevesti', 'fiskebru', 'fiskebrub', 'steingard', 'gravlund')   # rock, marble, paint, steel: no building texture
 
 # (the Atlantic Road's kinds in two levels, not three: every level of every kind is a draw call wherever on the route one is in view; from 180 m out
 #  the coarsest stands, and what is only ever seen close has one)
@@ -1133,6 +1131,15 @@ def surfaces(path):
             elif abs(up) < .2 and y < 1 and sat < .12 and .4 < hi < .7: c = 15
             if c: out[t * 3:t * 3 + 3] = bytes([c | 2 << 4]) * 3
         a['osTrim'] = base64.b64encode(bytes(out)).decode()
+    for nm, a in d['assets'].items():   # snow lies soft: banks smooth, rock only across its gentle edges (a face's normal averaged with its neighbours' within the angle)
+        lim = {'broyte': -1, 'broyteb': -1, 'snowberg': .72, 'snowbergb': .72, 'holmsno': .72}.get(nm.removeprefix('no_').split('-')[0])
+        if lim is None: continue
+        raw = base64.b64decode(a['position']); P = struct.unpack(f'<{len(raw) // 2}h', raw); V = [P[i:i + 3] for i in range(0, len(P), 3)]; F, at = [], {}
+        for t in range(0, len(V), 3):
+            p, q, r = V[t:t + 3]; u, v = [q[i] - p[i] for i in range(3)], [r[i] - p[i] for i in range(3)]; F.append((u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0])); [at.setdefault(V[t + i], []).append(t // 3) for i in range(3)]
+        U = [tuple(x / (math.sqrt(sum(y * y for y in n)) or 1) for x in n) for n in F]; out = bytearray()
+        for i, v in enumerate(V): n0 = U[i // 3]; w = [F[k] for k in at[v] if sum(x * y for x, y in zip(U[k], n0)) > lim]; n = [sum(x[j] for x in w) for j in range(3)]; l = math.sqrt(sum(x * x for x in n)) or 1; out += struct.pack('3b', *(round(127 * x / l) for x in n))
+        a['normal'] = base64.b64encode(bytes(out)).decode()
     json.dump(d, open(f, 'w'), separators=(',', ':'))
 
 
