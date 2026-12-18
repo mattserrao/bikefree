@@ -967,7 +967,7 @@ def wob(x, y, z, s):
 
 
 FINE = 1.
-def stone(M, H, rx, ry, seed, lod, x0=0, y0=0, z0=-12, flat=0., head=0., foot=1.25, lean=(0, 0), clefts=3, streaks=26, caves=5, green=1., fine=1., sq=2.4, bushes=9):
+def stone(M, H, rx, ry, seed, lod, x0=0, y0=0, z0=-12, flat=0., head=0., foot=1.25, lean=(0, 0), clefts=3, streaks=26, caves=5, green=1., fine=1., sq=2.4, bushes=9, knob=.009):
     """One of the Meteora rocks: river conglomerate worn smooth. Steep round sides that swell and draw in, a domed head (flat: how much of it is level, for a monastery), a few deep clefts,
     thin beds of pebbles running round it, black water streaks down from the top, rust under the overhangs, dark hollows, oak scrub on the crown and the ledges."""
     R = random.Random(seed); n, m = [max(8, int(q * fine * FINE)) for q in ((66, 28, 26)[lod], (25, 12, 12)[lod])]; s = R.uniform(0, 9); sc = 9 / max(rx, ry)
@@ -987,7 +987,7 @@ def stone(M, H, rx, ry, seed, lod, x0=0, y0=0, z0=-12, flat=0., head=0., foot=1.
     c0, cd, cl, cr, co, cs, ch, cg = map(hx, (PV, PV_D, PV_L, PV_R, PV_O, STREAK, HOLE, '#757b45'))
     def colour(a, t):
         x, y = math.cos(a), math.sin(a); v = wob(x * 2.2, y * 2.2, t * 6, s + 1); c = blend(c0, cl if v > 0 else cd, abs(v) * 1.1); c = blend(c, cr, .4 * max(0, wob(x * 1.3, y * 1.3, t * 3, s + 6) + .25))
-        c = blend(c, cl if math.sin(t * 52 + 3 * math.sin(a + s)) > 0 else cd, .34 + .16 * wob(x * 4, y * 4, t * 20, s)); c = blend(c, cl if R.random() < .5 else cd, R.uniform(0, .26))                                       # the pebble beds
+        c = blend(c, cl if math.sin(t * 52 + 3 * math.sin(a + s)) > 0 else cd, .34 + .16 * wob(x * 4, y * 4, t * 20, s)); c = blend(c, cl if R.random() < .5 else cd, R.uniform(0, .3 if knob < .015 else .5))                                       # the pebble beds
         c = blend(c, co, .55 * max(0, wob(x * 2.7, y * 2.7, t * 8, s + 8) - .28))
         k = 0
         for b, w, L, q in ST:
@@ -998,6 +998,8 @@ def stone(M, H, rx, ry, seed, lod, x0=0, y0=0, z0=-12, flat=0., head=0., foot=1.
         if t < .3: c = blend(c, cd, (1 - t / .3) * .25)
         top = max(0, (t - .965) / .035) if not flat else 0
         return blend(c, cg, green * max(top * .95, .75 * max(0, wob(x * 3, y * 3, t * 11, s + 11) - .42)))
+    R3 = random.Random(seed + 7); pt0 = pt                                                                                    # (pebble by pebble: every corner a little in or out, a shade lighter or darker)
+    def pt(a, t): x, y, z = pt0(a, t); q = 1 + (R3.uniform(-knob, knob) if t > .01 else 0); return (x0 + (x - x0) * q, y0 + (y - y0) * q, z)
     T = [j / m for j in range(m)] if flat else [(j / m) * .94 for j in range(m)] + [.972]; T += [] if not flat else [.985]; V, F, C = [], [], []
     for t in T:
         for i in range(n): a = i / n * math.tau; V.append(pt(a, t)); C.append(colour(a, t))
@@ -1030,7 +1032,7 @@ def rocke(lod):
     return M
 def whale(M, x, y, rx, ry, h, seed, lod, rot=0., fine=.55, **o):
     """A rounded back of the same rock breaking out of the ground, streaked and half buried."""
-    Q = Rocks('w'); fine *= (.95, 1, .6)[lod]; stone(Q, h, rx, ry, seed, lod, z0=-h * .8, foot=1.1, sq=2.9, fine=fine, streaks=20, caves=3, clefts=6, bushes=o.pop('bushes', 2), **o); c, s = math.cos(rot), math.sin(rot); f = lambda p: (x + p[0] * c - p[1] * s, y + p[0] * s + p[1] * c, p[2])
+    Q = Rocks('w'); fine *= (2.1, 1.9, .6)[lod]; o.setdefault('knob', .022); stone(Q, h, rx, ry, seed, lod, z0=-h * .8, foot=1.1, sq=2.9, fine=fine, streaks=20, caves=3, clefts=6, bushes=o.pop('bushes', 2), **o); c, s = math.cos(rot), math.sin(rot); f = lambda p: (x + p[0] * c - p[1] * s, y + p[0] * s + p[1] * c, p[2])
     M.rock += [([f(p) for p in V], F, C) for V, F, C in Q.rock]; [M.face([f(Q.v[i]) for i in q], k) for q, k in zip(Q.f, Q.c)]
 def rockf(lod):
     """Beside the road: two whalebacks and the boulders that fell from above, scrub between (20 m along it)."""
@@ -1091,11 +1093,11 @@ def brow(M, rx, ry, z, lod, h=.3, n=26):
     for i in range(n): a, b = i / n * math.tau, (i + 1) / n * math.tau; p = lambda t, r: ((lambda k: (math.cos(t) * rx * r * k, math.sin(t) * ry * r * k))((abs(math.cos(t)) ** 2.6 + abs(math.sin(t)) ** 2.6) ** (-1 / 2.6))); A, B, C, D = p(a, 1), p(b, 1), p(b, .97), p(a, .97); M.face([(*A, z - 5), (*B, z - 5), (*B, z + h), (*A, z + h)], PET_L); M.face([(*A, z + h), (*B, z + h), (*C, z + h), (*D, z + h)], MAR_S)
 def megalo(lod):
     """The Great Meteoron: the broadest rock, the great church among ranges of cells, galleries over the drop."""
-    M = on_rock('megalo', lod); z = 110; stone(M, z, 50, 34, 131, lod, flat=.86, streaks=48, caves=7, fine=1.15); brow(M, 42, 28, z, lod); katholikon(M, 4, -2, z, 1.5, lod); block(M, -38, -18, -16, -3, z, 12, lod, 3, gallery=True, seed=1); block(M, -34, -10, 12, 25, z, 10, lod, 2, '#ecd9b4', gallery=True, seed=2)
-    block(M, 18, 40, 8, 21, z, 11, lod, 3, '#f3ead4', gallery=True, seed=3); block(M, 12, 34, -25, -14, z, 9, lod, 2, seed=4); tower(M, 3, 24, z, 2.8, 13, lod); mflag(M, 40, 4, z + 3); cypress(M, ((-8, -14, 12), (-5, -17, 10), (12, 13, 11), (-12, 5, 12)), lod, z); return M
+    M = on_rock('megalo', lod); z = 110; stone(M, z, 50, 34, 131, lod, flat=.86, streaks=48, caves=7, fine=1.15); brow(M, 42, 28, z, lod); katholikon(M, 4, -2, z, 2.0, lod); block(M, -38, -18, -16, -3, z, 17.4, lod, 4, gallery=True, seed=1); block(M, -34, -10, 12, 25, z, 14.5, lod, 3, '#ecd9b4', gallery=True, seed=2)
+    block(M, 18, 40, 8, 21, z, 15.9, lod, 4, '#f3ead4', gallery=True, seed=3); block(M, 12, 34, -25, -14, z, 13.0, lod, 3, seed=4); tower(M, 3, 24, z, 2.8, 13, lod); mflag(M, 40, 4, z + 3); cypress(M, ((-8, -14, 12), (-5, -17, 10), (12, 13, 11), (-12, 5, 12)), lod, z); return M
 def varlaam(lod):
-    M = on_rock('varlaam', lod); z = 125; stone(M, z, 34, 25, 147, lod, flat=.86, streaks=40, caves=6); brow(M, 29, 21, z, lod); katholikon(M, 0, -4, z, 1.25, lod); block(M, -28, -11, -15, -2, z, 11, lod, 3, gallery=True, seed=5); block(M, -22, 5, 9, 19, z, 10, lod, 2, '#f3ead4', gallery=True, seed=6)
-    block(M, 12, 27, -3, 10, z, 13, lod, 3, '#ecd9b4', gallery=True, seed=7); tower(M, 14, 17, z, 2.6, 13, lod); mflag(M, -26, 6, z + 2); cypress(M, ((12, -14, 10), (-8, 5, 9)), lod, z); return M
+    M = on_rock('varlaam', lod); z = 125; stone(M, z, 34, 25, 147, lod, flat=.86, streaks=40, caves=6); brow(M, 29, 21, z, lod); katholikon(M, 0, -4, z, 1.7, lod); block(M, -28, -11, -15, -2, z, 15.9, lod, 4, gallery=True, seed=5); block(M, -22, 5, 9, 19, z, 14.5, lod, 3, '#f3ead4', gallery=True, seed=6)
+    block(M, 12, 27, -3, 10, z, 18.8, lod, 4, '#ecd9b4', gallery=True, seed=7); tower(M, 14, 17, z, 2.6, 13, lod); mflag(M, -26, 6, z + 2); cypress(M, ((12, -14, 10), (-8, 5, 9)), lod, z); return M
 def rousanou(lod):
     """Roussanou: it covers the whole top of its thin pillar, the walls running on from the rock; a footbridge to the next one and steps down."""
     M = on_rock('rousanou', lod); z = 58; stone(M, z, 15, 12, 153, lod, flat=.9, streaks=26, caves=3, fine=.9, foot=1.5); block(M, -13.4, 13.4, -10, 9, z, 15, lod, 4, '#f3ead4', gallery=True, seed=8); block(M, -6, 9, 8, 11.6, z - 3, 9.5, lod, 2, '#ecd9b4', gallery=True, seed=18)
@@ -1104,14 +1106,14 @@ def rousanou(lod):
     block(M, 29.5, 36.5, -5, 1.5, z - 3, 5, lod, 1, seed=19); return M
 def triada(lod):
     """Holy Trinity: a slim pillar standing alone, a hundred and forty metres of it."""
-    M = on_rock('triada', lod); z = 140; stone(M, z, 24, 19, 161, lod, flat=.86, head=.08, streaks=32, caves=5); brow(M, 20.5, 16, z, lod); katholikon(M, 3, -3, z, 1.0, lod, False); block(M, -19, -6, -10, 3, z, 10, lod, 2, gallery=True, seed=9); block(M, -10, 14, 8, 16, z, 8.5, lod, 2, '#f3ead4', gallery=True, seed=10)
+    M = on_rock('triada', lod); z = 140; stone(M, z, 24, 19, 161, lod, flat=.86, head=.08, streaks=32, caves=5); brow(M, 20.5, 16, z, lod); katholikon(M, 3, -3, z, 1.5, lod, False); block(M, -19, -6, -10, 3, z, 14.5, lod, 3, gallery=True, seed=9); block(M, -10, 14, 8, 16, z, 12.3, lod, 3, '#f3ead4', gallery=True, seed=10)
     cyl(M, 14, -7, z, z + 9, 2.6, PET_L, seg(lod, 12, 8, 6)); cyl(M, 14, -7, z + 9, z + 11.5, 3.1, KER, seg(lod, 12, 8, 6), .05); mflag(M, -15, 8, z + 1); cypress(M, ((-2, -13, 10), (18, 3, 10)), lod, z); return M
 def nikolaos(lod):
     """Saint Nicholas Anapafsas: the rock is so small that it grew upward, floor on floor."""
     M = on_rock('nikolaos', lod); z = 52; stone(M, z, 14, 12, 171, lod, flat=.88, streaks=24, caves=3, fine=.9, foot=1.5); block(M, -11.5, 11.5, -8.5, 7.5, z, 18, lod, 4, '#ecd9b4', gallery=True, seed=11); block(M, -6, 10, 7, 11.5, z - 5, 10.5, lod, 2, '#f3ead4', gallery=True, seed=12); block(M, -10.5, -3, -5, 5, z + 18, 4, lod, 1, '#f3ead4', seed=20)
     cyl(M, 3, 0, z + 20, z + 24, 2.2, PET_L, seg(lod, 10, 8, 6)); cyl(M, 3, 0, z + 24, z + 26, 2.7, KER, seg(lod, 10, 8, 6), .05); mflag(M, 9, 3, z + 19); return M
 def stefanos(lod):
-    M = on_rock('stefanos', lod); z = 120; stone(M, z, 44, 25, 183, lod, flat=.86, streaks=44, caves=6, fine=1.1); brow(M, 38, 21, z, lod); katholikon(M, 8, -3, z, 1.3, lod); block(M, -35, -13, -10, 4, z, 12, lod, 3, '#f3ead4', gallery=True, seed=13); block(M, -20, 14, 11, 20, z, 10, lod, 2, gallery=True, seed=14); block(M, 22, 37, -10, 7, z, 11, lod, 3, '#ecd9b4', gallery=True, seed=15); mflag(M, 33, 12, z); cypress(M, ((18, 14, 11), (-5, -16, 11)), lod, z); return M
+    M = on_rock('stefanos', lod); z = 120; stone(M, z, 44, 25, 183, lod, flat=.86, streaks=44, caves=6, fine=1.1); brow(M, 38, 21, z, lod); katholikon(M, 8, -3, z, 1.8, lod); block(M, -35, -13, -10, 4, z, 17.4, lod, 4, '#f3ead4', gallery=True, seed=13); block(M, -20, 14, 11, 20, z, 14.5, lod, 3, gallery=True, seed=14); block(M, 22, 37, -10, 7, z, 15.9, lod, 4, '#ecd9b4', gallery=True, seed=15); mflag(M, 33, 12, z); cypress(M, ((18, 14, 11), (-5, -16, 11)), lod, z); return M
 
 
 # ---- by the road: the towns' houses, the stalls, the orchards
@@ -1235,7 +1237,7 @@ def main():
         G = None
         K.export_lods(f'models/ellada/{kit}.json', assets, scale=50, note=f'The Greece row ({kit}) — tools/blender/ellada/ellada.py')
         if kit == 'meteora':   # (the rocks and small things: the near level to 600 m, then the far one — a draw call less each, a third of the file)
-            p = f'models/ellada/{kit}.json'; d = json.load(open(p)); [d['assets'].pop(f'gr_{f.__name__}-lod1') for f in fns if f not in (xenodochio, taverna, elies, naos)]; json.dump(d, open(p, 'w'), separators=(',', ':'))
+            p = f'models/ellada/{kit}.json'; d = json.load(open(p)); [d['assets'].pop(f'gr_{f.__name__}-lod1') for f in fns if f not in (xenodochio, taverna, elies, naos, rockf, rockg)]; json.dump(d, open(p, 'w'), separators=(',', ':'))
 
 
 if __name__ == '__main__': main()
