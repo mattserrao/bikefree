@@ -333,10 +333,10 @@ export class StylizedTerrain {
     const country = this.city || !this.footprintPlan || !this.config.buildingKit ? null : countryKey(this.config);
     if (country && !globalThis.BF_NO_FRONTS) {
       let m = null, kits = null; yield { wait: import('./toolbox/roadside/front-row.js').then((x) => { m = x; }) };
-      const sets = m.frontSets(country, (this.config.placesFile || '').split('/').pop(), this.config);
+      const id = (this.config.placesFile || '').split('/').pop(), sets = m.frontSets(country, id, this.config);
       if (sets.length) yield { wait: import('./toolbox/city/kit-loader.js').then(({ loadKits }) => loadKits(sets.map((n) => `models/fronts/${n}.json`))).then((k) => { kits = k; }, () => {}) };
       if (kits?.names.length) {
-        const fr = m.planFrontRow(this.footprintPlan.buildings, this.index, { sets, config: this.config, heightAt: (x, z) => this.heightAt(x, z) });
+        const fr = m.planFrontRow(this.footprintPlan.buildings, this.index, { sets, without: m.frontWithout(id), config: this.config, heightAt: (x, z) => this.heightAt(x, z) });
         this.footprintPlan = { ...this.footprintPlan, buildings: fr.keep }; frontPlace = fr.place;
         this.frontRow = new m.FrontRow(this.group, kits, frontPlace, { heightAt: (x, z) => this.heightAt(x, z), trim: !!this.surfaceSheet, night: this.config.buildingKit.dusk || 0, low: this.qualityKey === 'low', reachM: this.config.buildingKit.reachM });
       }

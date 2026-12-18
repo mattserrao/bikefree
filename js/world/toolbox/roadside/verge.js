@@ -129,7 +129,7 @@ export class Verge {
     const at = (p, side, off) => ({ x: p.x - p.fz * side * off, z: p.z + p.fx * side * off });
     const bridge = (s) => this.L.bridgeOfS?.(s, 6);
     const place = (list, s, side, off, scale = 1, yaw = null, lift = 0) => {
-      const p = F(s), w = at(p, side, off), y = this.L.heightAt(w.x, w.z) + lift;
+      const p = F(s), w = at(p, side, off), y = Math.max(this.L.heightAt(w.x, w.z), off < ROAD_HALF + 1.4 && p.y != null ? p.y - .12 : -Infinity) + lift;   // ([route polish 4] beside the road: never sunk under a raised sidewalk)
       if (this.L.onRoadAt?.(w.x, w.z)) return { p, w, y, skipped: true };   // the inside of a hairpin: another part of the road
       q.setFromAxisAngle(up, yaw ?? Math.atan2(p.fx, p.fz));
       list.push(m.compose(V(w.x, y, w.z), q, V(scale, scale, scale)).clone());

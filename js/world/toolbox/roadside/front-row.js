@@ -16,7 +16,10 @@ import { anchor } from '../core/shader-patch.js';
 const ROAD_HALF = 3.5, FAR = Infinity;
 /** The sets a country's routes draw on (a route's own first). */
 const SETS = { france: ['fr'], italy: ['it'], spain: ['es'], greece: ['gr'], norway: ['no'], switzerland: ['al'], austria: ['al'], japan: ['jp'], australia: ['au'], newzealand: ['nz'], southafrica: ['za'], morocco: ['ma'], peru: ['an'], bolivia: ['an'], colombia: ['co', 'an'] };
-const ROUTE_SETS = { roubaix: ['nord'], paris: ['paris'], madrid: ['madrid'], santorini: ['cyc'], trecime: ['al'], queenstown: ['nz', 'au'] };
+const ROUTE_SETS = { roubaix: ['nord'], paris: ['paris'], madrid: ['madrid'], santorini: ['cyc'], trecime: ['al'], queenstown: ['nz', 'au'], lavaux: ['al', 'fr'] };
+/** …and what a route has none of: Lavaux's wine villages are stone and plaster, no chalets. */
+const ROUTE_WITHOUT = { lavaux: /chalet|bauernhaus|stadel|mas$/, sacalobra: /caserio|casona/ };
+export const frontWithout = (id = '') => ROUTE_WITHOUT[Object.keys(ROUTE_WITHOUT).find((k) => String(id).startsWith(k))] || null;
 export const frontSets = (country, id = '', scene = {}) => scene.frontRow === false ? [] : scene.frontRow?.sets || ROUTE_SETS[Object.keys(ROUTE_SETS).find((k) => String(id).startsWith(k))] || SETS[country] || [];
 
 const h01 = (a, b) => { const s = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return s - Math.floor(s); };
@@ -36,8 +39,8 @@ export function boxOf(pts) {
   return best && { ...best, fill: area(pts) / best.A };
 }
 
-export function planFrontRow(buildings, index, { sets = [], config = {}, reachM = 27, heightAt = () => 0 } = {}) {
-  const models = Object.entries(FRONT_MODELS).filter(([, m]) => sets.includes(m.set)).map(([name, m]) => ({ name, ...m }));
+export function planFrontRow(buildings, index, { sets = [], config = {}, without = null, reachM = 27, heightAt = () => 0 } = {}) {
+  const models = Object.entries(FRONT_MODELS).filter(([n, m]) => sets.includes(m.set) && !without?.test(n)).map(([name, m]) => ({ name, ...m }));
   if (!models.length || !buildings?.length) return { keep: buildings || [], place: [] };
   const styles = (config.buildingKit?.styles || []).map(resolveStyle), opt = typeof config.frontRow === 'object' ? config.frontRow : {};
   const grid = new Map(), G = 25, cell = (x, z) => `${Math.floor(x / G)},${Math.floor(z / G)}`;

@@ -108,7 +108,7 @@ const SIZE = {   // area range (m²) and fewest neighbours (within 35 m) for eac
   shed: [0, 30, 0], mazot: [26, 55, 0], cottage: [34, 150, 0], village: [45, 320, 4], farmhouse: [105, 700, 0],
   chalet: [55, 380, 0], block: [260, 1e9, 0] };
 function archetypeOf(b, area, aspect, dens, style, r) {
-  if (MAP_KIND[b.kind]) return MAP_KIND[b.kind] === 'village' && area > 400 ? (style.bigShops || 'works') :   // ([spain] bigShops 'block': a city's department stores are no sheds)
+  if (MAP_KIND[b.kind]) return MAP_KIND[b.kind] === 'village' && area > 400 ? (style.bigShops || (b.kind === 'commercial' && b.height > 9 ? 'block' : 'works')) :   // ([spain] bigShops 'block': a city's department stores are no sheds)
     MAP_KIND[b.kind];
   if (b.levels >= 4 && !style.tallTownHouses) return 'block';   // ([10 Dec, variety] a style's tall town houses stay town houses: Long Valley's 4-storey rows had turned into American brick blocks)
   if (area < 26) return 'shed';
