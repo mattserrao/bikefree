@@ -274,7 +274,7 @@ def sydney():
     # [route polish] the bridge's footways, its flags over the crown; The Rocks, Walsh Bay, York Street and Macquarie Street with their own houses
     def on_bridge(x, y): t = math.radians(27.5); E_, N_ = x * math.sin(t) - y * math.cos(t), x * math.cos(t) + y * math.sin(t); return round(mid[0] + N_ / 111320, 7), round(mid[1] + E_ / 111320 / math.cos(math.radians(mid[0])), 7)
     P += [pinned('au_brfence', *on_bridge(x, s * 24.3), 297.5 if s < 0 else 117.5, yAbs=round(deck_y(x) + .2, 2), clearM=0) for x in every(-634, 345, 12) for s in (-1, 1)] + [pinned('au_flag', *on_bridge(0, s * 15.2), 297.5, yAbs=134.5, scale=1.7, clearM=0) for s in (-1, 1)]
-    beside = lambda m, d, off=-D: (lambda a, b: (a[0] - d * (b[1] - a[1]) * .8305 / math.hypot(b[0] - a[0], (b[1] - a[1]) * .8305) / 111320, a[1] + d * (b[0] - a[0]) / math.hypot(b[0] - a[0], (b[1] - a[1]) * .8305) / 111320 / .8305))(L[(m + off) // 10], L[(m + off) // 10 + 1])
+    beside = lambda m, d, off=-D: (lambda a, b: (a[0] - d * (b[1] - a[1]) * .8305 / math.hypot(b[0] - a[0], (b[1] - a[1]) * .8305) / 111320, a[1] + d * (b[0] - a[0]) / math.hypot(b[0] - a[0], (b[1] - a[1]) * .8305) / 111320 / .8305))(L[int(m + off) // 10], L[int(m + off) // 10 + 1])
     P += [pinned('au_arcade', *beside(D + 5085, 24.5), 262, clearM=26, boxM=[192, 40])]
     house = lambda name, spots, clear, **o: [put(name, D + m, sd, lat, clearM=clear, **o) for m, sd, lat in spots]
     P += house('au_civic', ((860, 'right', 27), (1035, 'right', 27), (1455, 'right', 30)), 30) + house('au_parkwall', [(m, 'left', 8.2) for m in every(236, 566, 9)], 2)
