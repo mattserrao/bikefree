@@ -2,6 +2,7 @@ import * as THREE from '../../vendor/three.js';
 import { randomSequence, smoothstep, vhash, vnoise } from './toolbox/core/random.js';
 import { makeTreeCards } from './toolbox/vegetation/tree-cards.js';
 import { loadSceneryAssets } from './toolbox/packs/blender-kits.js';
+import { countryKey } from './toolbox/region.js';   // [route polish 3]
 import { makeGroundMaterial, setGroundHandoff, makeSeaMaterial, makeLakeWaterMaterial, makeLakeMistMaterial, decorateSceneryMaterial } from './toolbox/materials/surfaces.js';
 import { scenePacks, PACK_META } from './toolbox/packs/index.js';
 import { normalizeScene, lifeKit } from './toolbox/scene-schema.js';
@@ -74,6 +75,7 @@ function coverZones(Z) {
 const pickGrass = (list, k) => { for (const [n, c] of list) if (k < c) return n; return list.at(-1)[0]; };
 
 // Ground cover streams in small tiles: full density within COVER_FULL_M of the camera, half out to COVER_RANGE_M.
+const CLIFF_OK = /^(rock|outcrop|stone|talus|.*fern|helecho|bregne|karaehe|piupiu|kiokio|musgo|mossmat|amoss)/;   // [route polish 3]
 const COVER_TILE_M = 96, COVER_FULL_M = 110, COVER_RANGE_M = 220;
 const fract = (v) => v - Math.floor(v);
 
@@ -1067,7 +1069,7 @@ export class StylizedTerrain {
    */
   *_scatterJob(cx, cz, detailed = false, coverOnly = false, thin = false) {
     const size = coverOnly ? COVER_TILE_M : 192, rand = randomSequence((cx * 73856093 ^ cz * 19349663) + this.config.seed + (coverOnly ? 7711 : 0));
-    const lists = {};
+    const lists = {}, country = countryKey(this.config);   // ([route polish 3] toolbox/region.js)
     const pavedAt = this.landscape.pavedAt;   // [italy]
     const onLookout = (x, z) => !!pavedAt?.(x, z) || onLookout0(x, z), onLookout0 = (x, z) => this.lookoutFootprints.some((l) => {
       const dx = x - l.position.x, dz = z - l.position.z;
@@ -1096,6 +1098,9 @@ export class StylizedTerrain {
       }
       if (!this.kit.assets[name] && name !== 'shadow') return;
       const turn = rand() * Math.PI * 2;
+      // [route polish 3, 17 Dec] nothing roots on a cliff (42 routes had grass and flowers standing out of sheer rock): past 50° only a fern or moss in a
+      // crack, and rocks (after the draw: every other plant stays where it was)
+      if (country && name !== 'shadow' && !CLIFF_OK.test(name)) { const ax = this.heightAt(x + 1, z) - this.heightAt(x - 1, z), az = this.heightAt(x, z + 1) - this.heightAt(x, z - 1); if (ax * ax + az * az > 5.2) return; }
       if (noRocks && /^(rock|outcrop)\d$/.test(name)) return;   // [osn-k] vegetation.rocks false (after the draw: the rest stay put)
       if (thin && fract(Math.sin(x * 12.9898 + z * 78.233) * 43758.5453) < .5) return;
       if (name === 'shadow' && te) { if (dropped) { dropped = false; return; } width *= TREE_RULES.grow; height *= TREE_RULES.grow; }
@@ -1295,6 +1300,8 @@ export class StylizedTerrain {
     let cards = null;
     const VC = this.config.suite?.kit === 'common' ? this.config.suite.vergeCards : null;
     if (coverOnly && !thin && VC && !this.landscape.city) {
+      // [route polish 3, 17 Dec] a country route's verge as full as Big Sur's (the owner's best photo; most had a third of its grass), deserts and snow apart
+      const thick = !country ? VC.density ?? .8 : VC.density < .15 ? VC.density * 1.4 : Math.min(.78, VC.density * 2.1 + .1), big = country ? 1.3 : 1;
       const M = new MeshBuilder(), g = VC.gridM ?? .8, outM = VC.outM ?? 9, tints = (VC.tint || ['#8e9a56', '#a3a65f', '#7d8d4a']).map((c) => new THREE.Color(c)), snow = this.config.snowLineM ?? 1e9;
       const tint = new THREE.Color();
       for (let gx = 0; gx < size / g; gx++) {
@@ -1305,7 +1312,7 @@ export class StylizedTerrain {
           if (!road) continue;
           road.d = segDist(this.index, road.i, x, z);   // to the road line, not the nearest (sparse) route point
           if (road.d < 4.6 || road.d > outM) continue;
-          if (r > (VC.density ?? .8) * (1 - (road.d - 4.6) / (outM - 4.6) * .6)) continue;
+          if (r > thick * (1 - (road.d - 4.6) / (outM - 4.6) * .6)) continue;
           const y = this.heightAt(x, z);
           if (y > snow || Math.abs(y - road.ele) > 2.5 || this.landscape.isWater?.(x, z, y) || this.landscape.creekAt(x, z) || onLookout(x, z) || this.landscape.bridgeAt(x, z, 8)) continue;
           if ((this.landscape.burnAt?.(x, z) || 0) > .6) continue;
@@ -1318,11 +1325,11 @@ export class StylizedTerrain {
           const cell = (r < fl * 2.5 && inDrift) || r < fl * .3 ? FL[Math.floor(patch / .45 * FL.length) % FL.length] : road.d > outM * .6 && k > .55 ? (k > .8 ? CARD.foxtail : CARD.tall) : CARD.turf;
           const SZ = [[.75, .38], [1.05, .95], [1.15, 1.3], [.95, 1.05], [1.7, 1.25], [.7, .6], [.85, .38], [.75, .62], [.85, .85], [.8, .3], [.85, .9], [.8, 1.25]][cell], sc = (.8 + k * .5) * (cell >= CARD.aster ? .75 + vhash(Math.floor(x / 24), Math.floor(z / 24)) * .6 : 1);
           if (cell >= CARD.aster) tint.setRGB(.95, .94, .93);   // (the weeds in their own colours)
-          grassCard(M, x, y - .02, z, cell, SZ[0] * sc, SZ[1] * sc, r * 40, [tint.r, tint.g, tint.b]);
+          grassCard(M, x, y - .02, z, cell, SZ[0] * sc * big, SZ[1] * sc * (cell === CARD.turf ? big : 1), r * 40, country ? tint.multiplyScalar(1 / Math.max(tint.r, tint.g, tint.b, .001)).clone().multiplyScalar(.86 + k * .24) : [tint.r, tint.g, tint.b]);   // ([route polish 3] MeshBuilder.color doesn't read an array: the scenes' tints had never shown, every blade was the picture's green)
         }
       }
       if (M.count) {
-        this._vergeMat ||= grassMaterial(this.renderer, this.uniforms.uTime, (this.renderer?.bfMSAA ?? this.renderer?.getContextAttributes?.()?.antialias) || this.qualityKey === 'high');
+        this._vergeMat ||= grassMaterial(this.renderer, this.uniforms.uTime, (this.renderer?.bfMSAA ?? this.renderer?.getContextAttributes?.()?.antialias) || this.qualityKey === 'high', country ? { root: .86, lift: 1.75 } : undefined);
         cards = new THREE.Mesh(M.geometry(), this._vergeMat); cards.name = `Verge cards ${cx},${cz}`; cards.frustumCulled = true; cards.receiveShadow = true;
         this.group.add(cards);
       }

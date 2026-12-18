@@ -43,6 +43,8 @@ export function soilOf(palette = {}) {
   const a = hexRGB(palette.sand || '#b3aa95'), g = hexRGB(palette.grass || '#8a9058'), green = g[1] > g[0] ? .22 : .5, m = a.map((v, i) => v + (g[i] - v) * green), l = m[0] * .3 + m[1] * .59 + m[2] * .11;
   return '#' + m.map((v) => Math.round((v + (l - v) * .3) * .94).toString(16).padStart(2, '0')).join('');
 }
+/** Is the whole course inside a big city? */
+export const cityCourse = (scene) => /sydney|tokyo|kyoto|madrid|paris|marrakech/i.test(`${scene?.title} ${scene?.region}`);
 /** The road's look for a scene: { key, tint, soil, lines }, or null. */
 export function roadRegion(scene) {
   const key = countryKey(scene); if (!key) return null;
@@ -54,15 +56,14 @@ export function roadRegion(scene) {
  * Where a route runs through a town: [[fromM, toM], …], from the mapped houses beside it (building centres { x, z, r }) and its own
  * town boards. Six houses or more within 45 m of 200 m of road; a break under 250 m is town still, a hamlet under 250 m is not.
  */
-export function townStretches(route, index, { buildings = [], boards = [], zones = [], reachM = 45 } = {}) {   // (zones: stretches known to be town already — the pavements': andenes.zones)
+export function townStretches(route, index, { buildings = [], boards = [], zones = [], city = false, reachM = 45 } = {}) {   // (zones: stretches known to be town already — the pavements': andenes.zones)
   const total = route.turnIdx ? route.dist[route.turnIdx] : route.dist[route.dist.length - 1], BIN = 50, n = Math.ceil(total / BIN) + 1, houses = new Uint16Array(n);
   for (const b of buildings) { const h = index.nearest?.(b.x, b.z, reachM + Math.min(b.r || 0, 25)); if (h) { const k = Math.floor(Math.min(total, route.dist[h.i] ?? 0) / BIN); houses[k]++; } }
   const on = new Uint8Array(n);
   for (let k = 0; k < n; k++) { let s = 0; for (let q = Math.max(0, k - 2); q <= Math.min(n - 1, k + 2); q++) s += houses[q]; on[k] = s >= 7 ? 1 : 0; }
   boards.forEach((b, i) => { if (b.kind !== 'town') return; const e = boards.slice(i + 1).find((x) => x.kind === 'townEnd' && x.title === b.title); if (e) for (let k = Math.floor(b.atM / BIN); k <= Math.min(n - 1, e.atM / BIN); k++) on[k] = 1; });
   for (const [a, b] of zones) for (let k = Math.floor(a / BIN); k <= Math.min(n - 1, b / BIN); k++) on[k] = 1;
-  let town = 0; for (const v of on) town += v;
-  if (town > n * .5) return [[0, total]];   // (a city's own course: its parks and quays too)
+  if (city) return [[0, total]];   // (a city's own course: its parks and quays too)
   const runs = []; for (let k = 0; k < n; k++) if (on[k]) { const l = runs.at(-1); if (l && k * BIN - l[1] < 250) l[1] = (k + 1) * BIN; else runs.push([k * BIN, (k + 1) * BIN]); }
   return runs.filter(([a, b]) => b - a >= 250).map(([a, b]) => [a, Math.min(b, total)]);
 }

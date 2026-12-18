@@ -24,7 +24,7 @@ import { PerfMonitor } from './perf.js';
 import { HAZE, AERIAL, AERIAL_COLOR, installHaze } from './toolbox/atmosphere/haze.js';
 import { vistaConfig } from './toolbox/atmosphere/vista.js';
 import { ShaderWarmer } from './toolbox/core/shader-warm.js';   // [osn-v5] scene.shaderWarm: programs for streamed-in scenery compile ahead, not at their first draw
-import { roadRegion, townStretches } from './toolbox/region.js';   // [route polish 3]
+import { roadRegion, townStretches, cityCourse } from './toolbox/region.js';   // [route polish 3]
 import { decorateRoad, frenchMarkings, germanMarkings, germanShoulder, roadsideMaterial } from './toolbox/materials/road-surface.js';
 import { SURFACE, SURFACE_SUN, SURFACE_GLSL, loadSurfaceDetail, SURFACE_A, SURFACE_A_ON } from './toolbox/materials/surface-detail.js';   // [suite]
 import { denseRoad, ribbonSections, apronFades } from './road-align.js';   // [road-align] [smooth-turns] [F133]
@@ -207,7 +207,7 @@ export class World {
     const widthAt = city ? streetWidthAt(this.terrain.landscape) : null;   // [F133]
     // [route polish 3] a country route: its road's colour and lines, the ground at its edge, and where it runs through a town or over a bridge
     const region = this.stylized ? roadRegion(route.scene) : null;
-    const roadside = region && { region, towns: townStretches(route, this.index, { buildings: this.terrain.footprintPlan?.buildings, boards: route.scene.boards || [], zones: route.scene.andenes?.zones || [] }), clean: (route.scene.bridges || []).filter((b) => b.toM > b.fromM).map((b) => [b.fromM, b.toM]) };
+    const roadside = region && { region, towns: townStretches(route, this.index, { buildings: this.terrain.footprintPlan?.buildings, boards: route.scene.boards || [], zones: route.scene.andenes?.zones || [], city: cityCourse(route.scene) }), clean: (route.scene.bridges || []).filter((b) => b.toM > b.fromM).map((b) => [b.fromM, b.toM]) };
     this.roadside = roadside;
     this.shoulder = makeRibbon(route, this.index, ROAD_WIDTH + (city ? 4 : region ? 3.2 : this.stylized ? 1.6 : 3.4), city ? .09 : 0.05, region ? null : makeGravelTexture(this.stylized, city), 3, { polygonOffsetFactor: city ? -1.8 : -1, polygonOffsetUnits: city ? -1.8 : -1 }, widthAt, roadside);
     this.shoulder.visible = !this.wireframe;   // no gravel verge on a wireframe placeholder

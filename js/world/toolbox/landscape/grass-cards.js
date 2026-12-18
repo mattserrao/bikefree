@@ -149,7 +149,7 @@ export function grassAtlas(renderer) {
  * The verges' material: vertex colour (a per-plant tint) × the atlas, alpha-cut (alpha to coverage where there's
  * MSAA: soft edges), both faces, lit as if facing up (so the cards don't go dark side-on), the cards' tops swaying.
  */
-export function grassMaterial(renderer, uTime, msaa = true) {
+export function grassMaterial(renderer, uTime, msaa = true, { root = .55, lift = 1 } = {}) {   // ([route polish 3] root: how dark a blade is at its foot; lift: × its colour)
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95, metalness: 0, side: THREE.DoubleSide, map: grassAtlas(renderer), alphaTest: msaa ? .35 : .5, alphaToCoverage: msaa });
   m.userData.bakeAtRoot = true;   // ([7 Dec] user: "grass and shrubs do not get shadows") the bake read at each plant's root (baked-light.js)
   m.onBeforeCompile = (shader) => {
@@ -171,16 +171,21 @@ export function grassMaterial(renderer, uTime, msaa = true) {
       // [vivid, 29 Nov] (the Zwift reference's verge): each blade dark at its root and bright at its tip, and the tips
       // glowing yellow-green with the sun behind them
       .replace(anchor('#include <opaque_fragment>'), `if (vCard > .5) {
-        outgoingLight *= mix(.55, 1.12, smoothstep(.0, .75, vTip));
+        outgoingLight *= ${lift.toFixed(2)} * mix(${root.toFixed(2)}, 1.12, smoothstep(.0, .75, vTip));
         #if NUM_DIR_LIGHTS > 0
           float gB = pow(max(dot(normalize(-vViewPosition), directionalLights[0].direction), 0.), 3.);
           outgoingLight += diffuseColor.rgb * directionalLights[0].color * RECIPROCAL_PI * (vTip * vTip) * (.12 + gB * .9);
         #endif
       }
       #include <opaque_fragment>`);
+    if (lift !== 1) shader.fragmentShader = shader.fragmentShader.replace(anchor('#include <color_fragment>'), `#include <color_fragment>
+      { // ([route polish 3] a dry tint — more red than green — makes straw of the picture's green blades)
+        float dryK = smoothstep(1.0, 1.3, vColor.r / max(vColor.g, .001)), tl = dot(diffuseColor.rgb / max(vColor.rgb, vec3(.001)), vec3(.3, .59, .11));
+        vec3 pic = diffuseColor.rgb / max(vColor.rgb, vec3(.001)) * max(vColor.r, vColor.g);
+        if (vCard > .5 && vColor.b < .72 * max(vColor.r, vColor.g)) diffuseColor.rgb = mix(pic, vColor.rgb * tl * (1.25 + .55 * dryK), mix(.35, .92, dryK)); }`);   // (not the flowers, whose tint is white)
     coverFade(shader, m);   // ([7 Dec] the fade toward the edge of reach, each frame: cover-fade.js)
   };
-  m.customProgramCacheKey = () => `grass-cards-5-${msaa}`;
+  m.customProgramCacheKey = () => `grass-cards-5-${msaa}${root === .55 && lift === 1 ? '' : `-${root}-${lift}`}`;
   return m;
 }
 

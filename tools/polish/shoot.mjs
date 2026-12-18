@@ -93,7 +93,7 @@ function lookChecks({ L, kinds, placed }) {
       near++;
       const r = along(x, z, 40), s = r?.s ?? along(at.x, at.z)?.s ?? 0, k = Math.hypot(a[e + 4], a[e + 5], a[e + 6]);
       if (r && r.d < 3) add('inRoad', sp, 3 - r.d, s, `${(3 - r.d).toFixed(1)} m inside the road's edge`);
-      if (kind !== 'rocks') {
+      if (kind !== 'rocks' && !/fern|helecho|bregne|karaehe|piupiu|kiokio|musgo|moss/.test(sp)) {   // (ferns and moss do grow in a cliff's cracks)
         const dx = H(x + 1, z) - H(x - 1, z), dz = H(x, z + 1) - H(x, z - 1), deg = Math.atan(Math.hypot(dx, dz) / 2) * 180 / Math.PI;
         if (deg > L.steepDeg) add('cliffPlant', sp, deg, s, `on a ${Math.round(deg)}° slope`);
       }

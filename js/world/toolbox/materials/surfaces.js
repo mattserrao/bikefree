@@ -260,11 +260,12 @@ export function makeGroundMaterial(palette, config = {}, farUniform = null, cano
             diffuseColor.rgb *= dry > 0. ? mix(vec3(1.), vec3(1.42, 1.14, .78), dry) : mix(vec3(1.), vec3(.58, .78, .56), -dry);
             // (a lawn's one clean green is what read as flat: greens lose some of their colour, in patches)
             float gl = dot(diffuseColor.rgb, vec3(.3, .59, .11)), green = smoothstep(1.08, 1.5, diffuseColor.g / max(diffuseColor.r, .001));
-            diffuseColor.rgb = mix(diffuseColor.rgb, gl * vec3(1.16, 1.02, .62), green * (.28 + .3 * m20) * bfMk);
+            diffuseColor.rgb = mix(diffuseColor.rgb, gl * vec3(1.1, .98, .6), green * (.3 + .35 * m20) * bfMk); diffuseColor.rgb *= 1. - green * (.2 + .25 * smoothstep(.09, .22, gl)) * bfMk;
             float nearM = 1. - smoothstep(25., 80., bfDistance);
             if (nearM > 0.) {
               float tuft = vn2(bp.xz * 1.9) * .5 + vn2(bp.xz * 4.7 + 13.) * .5;                      // clumps a hand to half a metre across
               diffuseColor.rgb *= 1. + (tuft - .5) * .95 * nearM;
+              float bl = 1. - smoothstep(9., 30., bfDistance); if (bl > 0.) diffuseColor.rgb *= 1. + ((vn2(bp.xz * 21.) * .6 + vn2(bp.xz * 47.) * .4) - .5) * .8 * bl;   // blades and their shade
               float bare = smoothstep(.54, .66, m4 * .55 + tuft * .3 + m20 * .15) * nearM;           // worn earth and thatch between them
               diffuseColor.rgb = mix(diffuseColor.rgb, mix(diffuseColor.rgb, bfSoil, .55) * (.72 + .5 * vn2(bp.xz * 17.)), bare * .85);
             }

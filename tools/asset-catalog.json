@@ -4,7 +4,7 @@
  "counts": {
   "models": 1639,
   "textures": 44,
-  "kits": 271
+  "kits": 272
  },
  "models": [
   {
@@ -29082,7 +29082,8 @@
     "DE_SURFACES",
     "germanMarkings",
     "germanShoulder",
-    "decorateRoad"
+    "decorateRoad",
+    "roadsideMaterial"
    ],
    "desc": "Road surface: the road changes with the place and its condition instead of one asphalt from end to end.",
    "mapOwned": false
@@ -29309,6 +29310,20 @@
     "makeSouthernPack"
    ],
    "desc": "Regional pack \"southern\" (first used by the Australia row: Twelve Apostles, Silverton, Falls Creek, Sydney; see ./meta.js).",
+   "mapOwned": false
+  },
+  {
+   "module": "region.js",
+   "folder": "region.js",
+   "exports": [
+    "REGIONS",
+    "countryKey",
+    "soilOf",
+    "cityCourse",
+    "roadRegion",
+    "townStretches"
+   ],
+   "desc": "What a road looks like by country [route polish 3, 17 Dec 2026] (owner: \"Regional color\"; \"overrule country specific edges when",
    "mapOwned": false
   },
   {
