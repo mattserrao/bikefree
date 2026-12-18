@@ -91,12 +91,35 @@ PADUA = {k: v for k, v in CALLE_W.items() if k != 'co_calle4'}
 SOLAR_W = {'co_solar0': 5.4, 'co_solar1': 5.0, 'co_solar2': 4.6, 'co_solar3': 6.2, 'co_solar4': 5.8}
 
 
+def crossing(rid, half=5.8):
+    """places.none circles on the centres of mapped buildings whose outline reaches into the ridden road (the map's blocks are drawn whole: a passage, a corner)."""
+    L = line(rid); k = 111320 * math.cos(math.radians(L[0][0])); P = [(p[1] * k, p[0] * 110950) for p in L]; G = {}; out = []
+    for i, (x, y) in enumerate(P): G.setdefault((int(x // 60), int(y // 60)), []).append(i)
+    for b in json.load(open(os.path.join(I.ROOT, 'tools', '.cache', f'osm-{rid}', 'features.json')))['buildings']:
+        r = [(q[1] * k, q[0] * 110950) for q in b['ring']]; hit = False
+        for (a, c), (d, e) in zip(r, r[1:]):
+            n = max(1, int(math.hypot(d - a, e - c) / 2))
+            for t in range(n + 1):
+                x, y = a + (d - a) * t / n, c + (e - c) * t / n
+                for gx in (-1, 0, 1):
+                    for gy in (-1, 0, 1):
+                        for i in G.get((int(x // 60) + gx, int(y // 60) + gy), ()):
+                            j = min(len(P) - 1, i + 1); vx, vy = P[j][0] - P[i][0], P[j][1] - P[i][1]; l = vx * vx + vy * vy or 1; q = max(0, min(1, ((x - P[i][0]) * vx + (y - P[i][1]) * vy) / l))
+                            if math.hypot(x - P[i][0] - vx * q, y - P[i][1] - vy * q) < half: hit = True; break
+                        if hit: break
+                    if hit: break
+                if hit: break
+            if hit: break
+        if hit: m = b['ring'][:-1]; out.append([round(sum(q[0] for q in m) / len(m), 6), round(sum(q[1] for q in m) / len(m), 6), 4])
+    return out
+
+
 # ====================================================================================== Chicamocha
 def chicamocha():
     END = (len(line('chicamocha')) - 1) * 10; FIN = END - 60; R = random.Random(171); PES, PAN, MIR, PIC, POR, TER, ARA = 650, 13300, 15480, 17430, 19950, 23450, 26000
     S = base('chicamocha', 'Chicamocha', 'Aratoca, Santander, Colombia',
              'Out of the canyon. From the bridge at Pescadero, where the heat sits on the river, the road climbs the bare red wall of the Chicamocha in long loops: candelabra cactus, goats, a fruit stall at a bend, the cable car’s cabins crossing the gulf. At the rim the canyon lies open two kilometres deep behind you and the condors are level with the road. Then the plateau, rolling, to the stone church of Aratoca as the sun goes down.', 17101, ['models/colombia/chicamocha.json', 'models/ascenso/kit.json'])
-    S['biome'] = 'desert'; S['treelineM'] = 4000; S['osm'].update(corridorM=1500); S['places'].update(buildingsM=420, liftsM=3500, trimM=5.4, none=keep_clear('chicamocha', ((ARA + 60, FIN - 150),), 15) + keep_clear('chicamocha', ((560, 880),), 15)); S['terrainBuild'].update(padM=9000, lakes=False, osmWater=True)
+    S['biome'] = 'desert'; S['treelineM'] = 4000; S['osm'].update(corridorM=1500); S['places'].update(buildingsM=420, liftsM=3500, trimM=5.4, none=keep_clear('chicamocha', ((ARA + 60, FIN - 150),), 17) + keep_clear('chicamocha', ((560, 880),), 15)); S['terrainBuild'].update(padM=9000, lakes=False, osmWater=True)
     S['cables'] = {'lifts': True, 'power': True, 'reachM': 9000, 'move': True}
     S['sound'] = {'note': 'cicadas and hot wind, goat bells, a lorry’s engine brake round the bend; swifts at the rim, the crowd and a band in Aratoca', 'base': {'woods': .2, 'open': .42}}
     S['timeOfDay'] = 'golden'; S['lighting'] = {'baked': 'golden', 'sun': {'elev': 23, 'az': 252}, 'windowM': 6000, 'tune': {'exposure': 1.13, 'top': '#3a78c0', 'horizon': '#f0d9b8', 'sun': '#ffd8a4', 'hemiSky': '#e8e4de', 'hemiGround': '#b88a68', 'hemiI': 1.3, 'sunI': 1.5}}
@@ -151,7 +174,7 @@ def letras():
     END = (len(line('letras')) - 1) * 10; FIN = END - 60; R = random.Random(172); MES, OAS, REM, DEL, ALB, LIB, BRA, VIR = 10640, 14440, 15910, 19180, 20090, 25600, 30580, 30450
     S = base('letras', 'Alto de Letras', 'Herveo, Tolima, Colombia',
              'The big one. The upper half of the longest climb in the country, from the coffee town of Padua to 3,660 metres. White farmhouses with red balconies and drying lofts, then cattle and mist on the pastures of Delgaditas; the cloud closes in, the trees grow beards of moss, and the road tips up and stays up. Near the top you come out of it into a hard, cold light: silver frailejones, tussock grass, and the snow of the Nevado del Ruiz standing over the last bends.', 17202, ['models/colombia/letras.json', 'models/ascenso/kit.json'])
-    S['osm'].update(corridorM=1200); S['places'].update(buildingsM=420, trimM=5.4, none=keep_clear('letras', ((0, 470), (DEL - 190, DEL + 170)), 15)); S['terrainBuild'].update(padM=9000, lakes=False, osmWater=False); S['treelineM'] = 3420; S['snowLineM'] = 4800
+    S['osm'].update(corridorM=1200); S['places'].update(buildingsM=420, trimM=5.4, none=keep_clear('letras', ((0, 470), (DEL - 190, DEL + 170)), 15) + keep_clear('letras', ((39000, END),), 13)); S['terrainBuild'].update(padM=9000, lakes=False, osmWater=False); S['treelineM'] = 3420; S['snowLineM'] = 4800
     S['sound'] = {'note': 'a rooster, the milk lorry changing down, water in the ditch; then the cloud: dripping moss and your own breath; wind and a crowd on the pass', 'base': {'woods': .4, 'open': .34}}
     S['timeOfDay'] = 'morning'; S['lighting'] = {'baked': 'morning', 'sun': {'elev': 38, 'az': 118}, 'windowM': 6000, 'tune': {'exposure': 1.12, 'top': '#2a6cc0', 'horizon': '#d6e4ec', 'sun': '#fff0d6', 'hemiSky': '#e6ecf0', 'hemiGround': '#8f9470', 'hemiI': 1.35, 'sunI': 1.4}}
     S['effects'] = {'canopyShade': {}, 'grade': {'saturation': 1.12, 'contrast': .08, 'warm': .12, 'lift': .012, 'sun': 1.1, 'sky': 1.0}}
@@ -192,7 +215,7 @@ def letras():
     P += run('co_cercaviva', [(9600, 10400, 'right'), (11500, 13400, dn(12500)), (14600, 15800, dn(15200)), (16200, 18800, dn(17500)), (20200, 22200, dn(21200)), (22900, 24000, dn(23400)), (35300, 36900, dn(36000)), (37500, 38900, dn(38200))], R, 6, 8.4)
     P += [put('co_camion', m, sd, 9, facing='along', clearM=5, unlessBuilt=2) for m, sd in ((DEL + 90, 'right'), (OAS - 30, 'right'), (FIN - 190, 'right'))] + [put('co_chiva', 330, 'right', 8.8, facing='along', clearM=5, unlessBuilt=2), put('co_chiva', DEL - 100, 'left', 8.8, facing='along', clearM=5, unlessBuilt=2), put('co_chiva', FIN - 230, 'left', 9.4, facing='along', clearM=5, unlessBuilt=2)]
     P += [pinned('co_condor', la, lo, b, y=y, scale=2.2, clearM=0) for la, lo, b, y in ((5.0530, -75.3200, 40, 60), (5.0640, -75.2960, 200, 80))] + [put('co_bandera', m, sd, 7.8, unlessBuilt=2) for m, sd in ((26, 'right'), (DEL, 'right'), (FIN - 26, 'right'), (FIN - 26, 'left'))] + mojones(1000, 39000)
-    P += parked(R, [(m, R.choice(('left', 'right'))) for m in (70, 110, 190, 250, 300, 390, 520, MES - 40, MES + 50, OAS + 14, REM - 20, DEL - 80, DEL - 30, DEL + 40, DEL + 70, ALB + 20, LIB - 20, BRA, BRA + 9, FIN - 300, FIN - 288, FIN - 276, FIN - 150)])
+    P += parked(R, [(m, R.choice(('left', 'right'))) for m in (70, 110, 190, 250, 300, 390, 520, MES - 40, MES + 50, OAS + 14, REM - 20, DEL - 80, DEL - 30, DEL + 70, ALB + 20, LIB - 20, BRA, BRA + 9, FIN - 300, FIN - 288, FIN - 276, FIN - 150)])
     S['life'].update(name='Alto de Letras', birds={'low': 'gallinazo', 'high': 'condor'}, ravens=4, eagles=2, smallBirds={'fromM': 300, 'toM': 24000, 'flocks': 4, 'perFlock': 5, 'hummers': 4, 'scale': 1.7})
     S['finishView'] = {**FINISH_VIEW, 'coastM': 24, 'bearingDeg': 178, 'side': 'left', 'pushM': 8, 'liftM': 10, 'pitchDeg': 3, 'arcM': 8, 'arcUpM': 4}
     S['preview'] = {'positionM': 36000, 'camera': 'chase'}; return S
@@ -272,7 +295,7 @@ def cartagena():
     S = base('cartagena', 'Cartagena', 'Cartagena de Indias, Bolívar, Colombia',
              'The last stage, into the sunset. Out from the clock tower through Getsemaní, round the foot of San Felipe, and along the villas and the bay front of Manga; over the Román bridge and through the lanes by Trinidad church; then the long flat blast down the beach at Bocagrande under the towers, round El Laguito, and home with the sea wall on one side and the Caribbean on the other. Through the wall at San Diego, balconies and bougainvillea close enough to touch, past the cathedral, and sprint for the square behind the clock.', 17404, ['models/colombia/cartagena.json', 'models/ascenso/kit.json'])
     S['roadAlign'] = {'turns': {'minRadiusM': 8, 'maxShiftM': 3, 'marginM': 20}}
-    S['treelineM'] = 4000; S['sea'] = True; S['oceanSide'] = 'left'; S['biome'] = 'coast'; OLD = ((490, 590), (5070, 5840), (DIE - 60, END)); S['osm'].update(corridorM=560, tileDeg=.006); S['places'].update(buildingsM=260, liftsM=0, powerM=0, trimM=6.4, footprints=['osm'], none=keep_clear('cartagena', OLD, 16) + [[10.42305, -75.54922, 34], [10.42255, -75.53905, 120], [10.42178, -75.55121, 34], [10.42366, -75.55072, 34], [10.42038, -75.54545, 22]])
+    S['treelineM'] = 4000; S['sea'] = True; S['oceanSide'] = 'left'; S['biome'] = 'coast'; OLD = ((490, 590), (5070, 5840), (DIE - 60, END)); S['osm'].update(corridorM=560, tileDeg=.006); S['places'].update(buildingsM=260, liftsM=0, powerM=0, trimM=6.4, footprints=['osm'], none=crossing('cartagena') + keep_clear('cartagena', OLD, 16) + [[10.42305, -75.54922, 34], [10.42255, -75.53905, 120], [10.42178, -75.55121, 34], [10.42366, -75.55072, 34], [10.42034, -75.54553, 22]])
     S['terrainBuild'].update(coastline='w', lakes=False, osmWater=True, minLakeHa=2, lagoonsAtSea=True, inland=True, lowLandM=2.4, padM=6000, caps=[{'box': [10.38, -75.60, 10.4335, -75.5315], 'm': 2.6}], spotHeights=N.road_spots('cartagena', ((0, END - 10),), step=30), spotReachM=40, seaSpots=N.road_spots('cartagena', ((0, END - 10),), step=20))
     S['sound'] = {'note': 'the sea on the breakwater, champeta from a doorway, pigeons off the square; the crowd at every gate', 'base': {'woods': .1, 'open': .3}}
     S['timeOfDay'] = 'golden'; S['lighting'] = {'baked': 'golden', 'sun': {'elev': 9, 'az': 258}, 'windowM': 5000, 'tune': {'top': '#4a72b8', 'horizon': '#ffc08c', 'sun': '#ffc890', 'hemiSky': '#e0dce4', 'hemiGround': '#b0907a', 'hemiI': 1.45, 'sunI': 1.4, 'exposure': 1.12}}
@@ -298,7 +321,7 @@ def cartagena():
     S['raceDay'] = race(FIN, END, [(0, 200, 1.0, 2, .92, 'La Torre del Reloj'), (300, 550, .5, 1, .88, 'La Media Luna'), (SFE - 90, SFE + 120, .5, 2, .88, 'San Felipe'), (TRI - 110, TRI + 90, .9, 1, .94, 'La Trinidad'), (DIE - 40, DIE + 260, .9, 1, .94, 'San Diego'), (DIE + 260, FIN - 260, .6, 1, .92, 'El Centro'), (FIN - 260, END, 1.5, 2, .98, 'La meta')], ['CARTAGENA ♥', 'LA HEROICA', 'SPRINT!', 'GETSEMANÍ', 'AJÁ, ¡DALE!'], 174, [CO, CO, CTG, YEL, CO], heli=True)
     S['raceDay'].update(kmToGo=[10, 5, 3, 2], barriers=[{'fromM': a, 'toM': b} for a, b in ((0, 220), (SFE - 100, SFE + 130), (FIN - 120, END))]); S['raceDay']['paint'] = [{'fromM': a, 'toM': b, 'perKm': 20, 'words': .85} for a, b in ((40, 530), (SFE - 80, SFE + 120), (TRI - 100, TRI + 80), (MUR + 200, TEN), (DIE, FIN - 30))]
     S['boards'] = [info(70, 'Gran Premio Heroica', 'Plaza de los Coches', f'{END / 1000:.1f} km'), info(SFE - 220, 'Castillo de San Felipe'), info(MAN - 60, 'Manga'), info(ROM + 120, 'Getsemaní'), info(PAL - 60, 'Bocagrande', 'Playas'), info(LAG - 120, 'El Laguito'), info(MUR + 60, 'Centro Histórico', 'Murallas'), info(TEN - 200, 'Las Bóvedas', 'San Diego')]
-    P = S['place']; P += [pinned('co_reloj', 10.42304, -75.54922, 126, clearM=0), pinned('co_castillo', 10.42255, -75.53905, 0, clearM=0), pinned('co_claver', 10.42190, -75.55108, 40, clearM=0), pinned('co_catedral', 10.42354, -75.55070, 120, clearM=0), pinned('co_trinidad', 10.42052, -75.54534, 25, clearM=0), pinned('co_bovedas', 10.43012, -75.54628, 225, clearM=14)]; walls(P, R)
+    P = S['place']; P += [pinned('co_reloj', 10.42304, -75.54922, 126, clearM=0), pinned('co_castillo', 10.42255, -75.53905, 0, clearM=0), pinned('co_claver', 10.42190, -75.55108, 40, clearM=0), pinned('co_catedral', 10.42354, -75.55070, 120, clearM=0), pinned('co_trinidad', 10.420466, -75.545422, 25, clearM=0), pinned('co_bovedas', 10.43012, -75.54628, 225, clearM=14)]; walls(P, R)
     P += rows('cartagena', [(500, 590, sd) for sd in ('left', 'right')] + [(5080, 5830, sd) for sd in ('left', 'right')] + [(DIE - 50, FIN - 40, sd) for sd in ('left', 'right')], list(COL_W), COL_W, 11, R, lat=5.7, gap=.12)
     # Bocagrande: the front's towers stand where the map has one, taller and drawn close to; the villas of Manga on its bay front
     P += [put(f'co_torre{k}', m, sd, l, clearM=17, unlessBuilt=10) for k, m, sd, l in ((0, 7220, 'left', 46), (2, 7480, 'left', 44), (1, 7880, 'left', 44), (3, 8080, 'left', 60), (4, 8420, 'left', 44), (0, 8640, 'left', 50), (2, 8900, 'left', 44), (1, 9140, 'left', 48), (4, 9660, 'right', 44), (3, 9930, 'left', 52), (2, 10310, 'right', 44), (1, 10660, 'left', 46), (0, 11110, 'left', 52), (4, 11500, 'left', 44), (2, 11950, 'left', 44))]
