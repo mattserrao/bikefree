@@ -10,6 +10,7 @@
 // Lengths from each country's marking rules where they could be read (17 Dec): Norway N302 (3 + 9, 1 + 3 in towns, 9 + 3 warning),
 // Japan (5 + 5: the ministry's 1974 table), Australia AS 1742.2 (3 + 9), New Zealand's TCD manual (3 + 7), France IISR (T1, T2, T3).
 // Italy, Spain, Switzerland, Austria, Greece, South Africa, Morocco, the US, Taiwan and the Isle of Man: from general knowledge, not read in the rules.
+import { ROAD_BALANCE } from './road-balance.js';
 const W = [.80, .79, .74], Y = [.78, .52, .10], O = [.80, .44, .09];
 export const REGIONS = {
   france:      { tint: [1.17, 1.04, .89], lines: { open: [3, 10], town: [1.5, 5], warn: [3, 1.33], solid: 1, col: W, barred: W, edge: null, w: [.12, .18] } },
@@ -53,7 +54,8 @@ export function roadRegion(scene) {
   const r = REGIONS[key], own = scene.road || {};
   // (a scene graded cool turns grey asphalt blue: warmed back by as much as its grade lacks)
   const cool = Math.max(0, Math.min(1, (.16 - (scene.effects?.grade?.warm ?? .16)) / .16));
-  return { key, tint: own.tint || [r.tint[0] * (1 + .08 * cool), r.tint[1], r.tint[2] * (1 - .13 * cool)], soil: own.soil || soilOf(scene.palette), lines: (REGIONS[own.lines] || r).lines };
+  const b = ROAD_BALANCE[scene.title || scene.region] || [1, 1, 1];   // ([route polish, 18 Dec] measured in the route's own light)
+  return { key, tint: own.tint || [r.tint[0] * (1 + .08 * cool) * b[0], r.tint[1] * b[1], r.tint[2] * (1 - .13 * cool) * b[2]], soil: own.soil || soilOf(scene.palette), lines: (REGIONS[own.lines] || r).lines };
 }
 
 /**
