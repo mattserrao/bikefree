@@ -101,6 +101,16 @@ def beside(rid, spots, side='right'):
     return out
 
 
+def offroad(rid, places, need=8):
+    """Only the placed models that stand `need` m clear of every stretch of the road: on stacked hairpins a thing beside one leg can stand in the next."""
+    P = line(rid); k = math.cos(math.radians(P[0][0])) * 111320; XY = [(lo * k, -la * 110950) for la, lo, *_ in P]; out = []
+    for q in places:
+        i = min(len(XY) - 2, max(1, int(q['atM'] // 10))); f = q['atM'] / 10 - i; (a, b), (x0, y0), (x1, y1) = XY[i - 1], XY[i], XY[min(len(XY) - 1, i + 1)]; dx, dy = x1 - a, y1 - b; L = math.hypot(dx, dy) or 1; sg = q['lateralM'] * (1 if q['side'] == 'right' else -1)
+        x, y = x0 + (x1 - x0) * f - dy / L * sg, y0 + (y1 - y0) * f + dx / L * sg
+        if min(math.hypot(x - u, y - v) for u, v in XY) >= min(need, q['lateralM'] - .6): out.append(q)
+    return out
+
+
 # [route polish, 18 Dec 2026] the side streams the road bridges, as mapped (OSM), downstream: name -> (bridge from, to, width, path)
 BECKS = {
     'Twin Stream': (4968, 5012, 7, [[-43.91683, 170.10888], [-43.91671, 170.11066], [-43.91698, 170.11146], [-43.91693, 170.11389], [-43.91733, 170.11549], [-43.91737, 170.11714], [-43.91768, 170.11887], [-43.91831, 170.12058], [-43.91835, 170.12117], [-43.91806, 170.12346]]),
@@ -237,10 +247,14 @@ def crownrange():
     S['timeOfDay'] = 'afternoon'; S['lighting'] = {'baked': 'afternoon', 'sun': {'elev': 24, 'az': 318}, 'windowM': 6000, 'tune': {'exposure': 1.08, 'top': '#3f7fc6', 'horizon': '#ecdcc0', 'sun': '#ffdca4', 'hemiSky': '#eef0f2', 'hemiGround': '#b39a70', 'hemiI': 1.25, 'sunI': 1.2}}
     S['effects'] = {'canopyShade': {}, 'grade': {'saturation': 1.14, 'contrast': .08, 'warm': .22, 'lift': .015, 'sun': 1.14, 'sky': 1.0}}
     S['palette'] = {**S['palette'], 'grass': '#b89a58', 'meadow': '#c2a260', 'rock': '#8f877a', 'cliff': '#8a8072', 'cutRock': '#9a8c76', 'scree': '#a89c88', 'sand': '#b5aa94', 'water': '#3f7f94', 'shallowWater': '#7fb0b4', 'snow': '#f4f6f8', 'forest': '#8a7a40', 'canopy': '#7c6e3a', 'shrub': '#8f8148', 'hay': '#cbb070', 'farmland': '#a6a458', 'village': '#a59a80', 'villageAmount': .55, 'farTint': '#b0b4c0', 'farTintAmount': .32, 'alpineScree': .35, 'turfNeutral': 1}
-    S['snowLineM'], S['treelineM'] = 1750, 900
+    S['snowLineM'], S['treelineM'] = 1750, 870
     S['vegetation'] = bush([{'maxM': 520, 'mix': {'maplegold': .3, 'wiro': .2, 'poplar': .24, 'maplered': .14, 'tikouka': .12}, 'wet': {'wiro': .85, 'tikouka': .15}}, {'mix': {'poplar': .3, 'tawhairiki': .45, 'maplegold': .25}}], {'maplegold': .36, 'maplered': .24, 'poplar': .22, 'wiro': .1, 'tikouka': .08}, {'maplegold': .4, 'wiro': .3, 'poplar': .3}, {'tawhairiki': 1}, ('karaehe', 'wi', 'karaehe', 'wikura', 'wi'), [['wi', .5], ['karaehe', .78], ['wikura', 1]], forestDensity=.5, vergeDensity=.95, coverBoost=2.0)
+    # [route polish, 18 Dec] April in Otago: no lupins in flower, no bright green shrubs; above the terrace snow tussock and nothing else (the road climbs out of the trees at km 12)
+    Z = S['vegetation']['zones']; Z['roles'] = {**ROLES, 'fireweed': 'wikura', 'creekShrub': 'toetoe', 'dryShrub': 'wi', 'moistShrub': ['wi', 'wikura'], 'krummholz': ['wi', 'wikura'], 'chute': ['wi', 'wikura'], 'openPlant': ['wi', 'wi']}
+    Z['swap'] = {**SWAP, 'shrub0': 'wikura', 'shrub1': 'wi', 'sage': 'wi', 'huckleberry': 'wi', 'paintbrush': 'wikura', 'lupine': 'wikura', 'alpineflowers': 'karaehe', 'glacierlily': 'wi'}; Z['under'] = ['wi', 'karaehe', 'wikura', 'patiti']
+    Z['flowers'] = {'valley': ['wikura', 'toetoe', 'karaehe'], 'subalpine': ['wikura', 'wi'], 'alpine': ['wi'], 'east': ['wikura'], 'creek': ['toetoe']}; Z['high'] = {'aboveM': 738, 'overM': 40, 'cover': ['wi', 'wi', 'wi', 'wikura', 'wi', 'karaehe']}
     S['vegetation']['windows'].update(at=[ZIG + 700, ZIG + 1500, ZIG + 2300, TER, 10500, 12500])
-    S['viewLanes'] = [{'fromM': ZIG, 'toM': TER + 300, 'widthM': 16}]
+    S['viewLanes'] = [{'fromM': ZIG, 'toM': TER + 300, 'widthM': 16}, {'fromM': 12250, 'toM': END, 'widthM': 120}]
     S['suite'] = suite(.24, 'gold poplars, willows and maples round Arrowtown; matagouri on the terrace, red tussock above', .32, ['#bca05c', '#c9ae6a', '#a88f50', '#b39a58'], .02)
     S['vista'] = {'rock': {'ribs': .7, 'ledges': .5, 'scree': .4, 'cuts': .5}, 'snow': {'gullies': .8, 'ledges': .4, 'blanket': .55}, 'meadow': {'mottle': 1.0}, 'forest': {'crowns': .7, 'boost': 1.3}, 'haze': {'strength': .24, 'rangeM': 20000, 'falloffM': 1500, 'blue': .4}, 'ridgeInk': {'strength': .28, 'thresh': .22, 'startM': 500}, 'clouds': {'count': 14, 'minM': 6000, 'maxM': 17000, 'spanM': 1200}}
     S['atmosphere'] = {'fogNearM': 7000, 'fogFarM': 90000, 'airDensity': .00008, 'airFalloff': .001, 'haze': .4}
@@ -250,23 +264,53 @@ def crownrange():
     S['road'] = {'markings': 'fr', 'surface': 'worn', 'zones': [w(0, 900, surface='fresh', tone=1.16, pavedM=6.4, centre=.6), w(900, ZIG, pavedM=6.6, centre=.9, patches=.15), w(ZIG, TER, pavedM=6.2, centre=.75, patches=.3), w(TER, END, pavedM=6.4, centre=.9, patches=.2)]}
     S['groundMesh'].update(easeM=[7, 28], fineRoad=True); S['switchbacks'] = True; S['hairpinWalls'] = {'minDropM': 1, 'parapetM': .5, 'color': '#978b78'}
     S['verge']['markers']['climbs'] = [{'name': 'Crown Range', 'fromM': ZIG, 'toM': FIN}]
-    S['mountainRoad'].update(guardwalls=[{'fromM': ZIG, 'toM': TER + 200, 'style': 'wbeam', 'dropM': 3, 'openAtBuildingsM': 14}, {'fromM': STEEP - 800, 'toM': FIN, 'style': 'wbeam', 'dropM': 5, 'openAtBuildingsM': 14}], culverts={'fromM': 900, 'toM': END, 'minDepthM': 2.5, 'maxCount': 22}, chevrons={'fromM': 900, 'chevronDeg': 55})
+    S['mountainRoad'].update(guardwalls=[{'fromM': a, 'toM': b, 'style': 'wbeam', 'dropM': d, 'openAtBuildingsM': 14} for a, b, d in ((ZIG, 7990, 3), (8042, TER + 200, 3), (STEEP - 800, 13200, 5), (13256, 14494, 5), (14560, FIN, 5))], culverts={'fromM': 900, 'toM': END, 'minDepthM': 2.5, 'maxCount': 22}, chevrons={'fromM': 900, 'chevronDeg': 55})
     S['poles'] = {'side': 'left', 'spacingM': 48, 'lateralM': 6.6, 'toM': ZIG - 300}
     S['buildingKit'] = kit([{'preset': 'otago'}], reachM=4500)
     S['andenes'] = {'fromM': 0, 'toM': 900, 'widthM': 1.6, 'frontM': 24, 'reachM': 600, 'streetsM': 34, 'maxGrade': .3, 'zones': [[0, 460]], 'forecourts': []}
     S['paving'] = [{'fromM': 0, 'toM': 150, 'reachM': 16, 'color': '#b3a68e', 'pattern': 'slab'}, {'fromM': FIN - 90, 'toM': END, 'reachM': 20, 'color': '#b0a48e', 'pattern': 'plain'}]
-    S['treeRows'] = [row(40, 620, 8.2, sp=('maplegold0', 'maplered0'), e=13), row(1000, 1900, 9.5, e=7), row(2300, 3000, 9.5, 'right', e=7), row(3500, 4200, 9.5, 'left', e=7), row(8800, 9300, 10, 'right', e=8), row(10050, 10400, 10, 'left', e=8)]
+    S['treeRows'] = [row(40, 620, 8.2, sp=('maplegold0', 'maplered0'), e=13), row(1000, 1480, 9.5, e=7), row(1760, 1960, 9.5, 'left', e=7), row(2520, 2740, 9.5, 'right', e=7), row(3500, 3620, 9.5, 'left', e=7), row(3800, 4200, 9.5, 'left', e=7), row(8800, 9100, 10, 'right', e=8), row(9150, 9300, 10, 'right', e=8), row(10050, 10400, 10, 'left', e=8),
+                     row(4560, 4700, 13, 'left', ('wiro0',), 9, latToM=70), row(4768, 4860, 13, 'both', ('wiro0',), 10, latToM=80), row(7880, 7990, 12, 'left', ('rimu0',), 5, latToM=60, scale=.8)]
+    # the Arrow River under the road at Arrow Junction, as mapped
+    S['bridges'] = [{'fromM': 4710, 'toM': 4752, 'name': 'Arrow River Bridge', 'style': 'haunch'}]; S['bridgeColors'] = {'structure': '#a9a294', 'rail': '#c9c8be'}
+    S['streams'] = [{'name': 'Arrow River', 'widthM': 13, 'minRoadM': 12, 'belowRoadM': 4, 'color': '#6f9c9c', 'path': [[-44.9731, 168.85313], [-44.97365, 168.85287], [-44.97427, 168.85278], [-44.97538, 168.85221], [-44.9755, 168.85218], [-44.97594, 168.85234], [-44.97639, 168.85201], [-44.97692, 168.85175], [-44.9775, 168.85152], [-44.97793, 168.85135], [-44.97821, 168.85116], [-44.97847, 168.85083], [-44.97875, 168.85072], [-44.97906, 168.85075], [-44.97928, 168.8511], [-44.97954, 168.85154], [-44.98007, 168.85214], [-44.98044, 168.85233], [-44.98121, 168.85256], [-44.98176, 168.85254]]}]
+    # schist standing out of the cut banks; the three lookouts where the map has them (the Zig Zag's, Eastburn's, the big one at 918 m)
+    S['cliffRocks'] = {'fromM': ZIG + 60, 'toM': 14300, 'everyM': 13, 'reachM': 24, 'minSlope': .62, 'density': .5, 'scale': [.7, 2.0], 'color': '#968c7c'}
+    S['lookouts'] = [{'atM': 8016, 'side': 'ocean', 'widthM': 10, 'lengthM': 46}, {'atM': 13228, 'side': 'ocean', 'widthM': 10, 'lengthM': 40}, {'atM': 14527, 'side': 'ocean', 'widthM': 15, 'lengthM': 62, 'style': 'asphalt'}]
     S['raceDay'] = race(FIN, END, [(0, 200, .7, 2, .82, 'Arrowtown'), (ZIG + 900, ZIG + 1080, .35, 2, .85, 'The Zig Zag'), (TER - 90, TER + 60, .5, 2, .88, 'The Zig Zag lookout'), (FIN - 1500, FIN - 800, .3, 2, .88, 'The last wall'), (FIN - 800, FIN - 300, .6, 2, .92, 'Crown Range'), (FIN - 300, FIN - 110, 1.0, 3, .95, 'Crown Range'), (FIN - 110, END, 1.4, 3, .97, 'Finish')], ['CROWN', 'ZIG ZAG', 'ARROWTOWN ♥', 'TUSSOCK'], 103, [FERN, NZ, FERN, NZ, GOLD, JADE], kom=[(TER, 'The Zig Zag')])
     S['boards'] = [info(50, 'Crown Range Climb', f'Summit {END / 1000:.1f} km'), town(230, 'Arrowtown'), info(JUN - 120, 'Arrow Junction'), info(ZIG - 60, 'Crown Range Road', '10.8 km · 6.2 %'), alt(TER - 40, 'The Zig Zag', 606), info(9300, 'Crown Terrace'), info(STEEP - 60, 'Summit', '2.7 km · 11 %'), alt(FIN - 130, 'Crown Range Summit', 1076)]
+    TORS = ((5560, 'right', 13, 90, 1), (6130, 'right', 13, 90, 1.1), (6470, 'left', 12, 80, .9), (6760, 'right', 13, 95, 1), (7700, 'right', 13, 90, 1), (11460, 'left', 15, 90, 1.1), (12560, 'left', 12, 90, 1.2), (12980, 'left', 13, 90, 1.3), (13330, 'left', 13, 85, 1.2), (13700, 'left', 13, 90, 1.1), (13990, 'left', 14, 95, 1.4), (14260, 'left', 13, 90, 1.1), (14860, 'left', 14, 90, 1.2), (15200, 'left', 14, 90, 1.1), (15560, 'left', 14, 90, 1.3))
     P = S['place']; side = I.uphill('crownrange', .6); up = lambda m: side(m) or 'left'; dn = lambda m: 'left' if up(m) == 'right' else 'right'
-    P += [put(a, m, sd, 15.5, clearM=8, unlessBuilt=6) for a, m, sd in (('nz_shop', 26, 'right'), ('nz_shopb', 40, 'right'), ('nz_shopc', 54, 'right'), ('nz_shopc', 30, 'left'), ('nz_shop', 46, 'left'), ('nz_shopb', 62, 'left'))]
-    P += [put(a, m, sd, 13, clearM=7, unlessBuilt=6) for a, m, sd in (('nz_cottage', 120, 'left'), ('nz_cottageb', 140, 'left'), ('nz_cottage', 160, 'right'), ('nz_cottageb', 260, 'right'), ('nz_cottage', 330, 'left'), ('nz_cottageb', 430, 'left'), ('nz_cottage', 1450, 'right'), ('nz_cottageb', 9100, 'left'))] + [put('nz_church', 200, 'right', 20, clearM=10, unlessBuilt=8)]
-    P += [put('nz_vines', m, sd, l, clearM=15, unlessBuilt=13, rot=r) for m, sd, l, r in ((2140, 'right', 26, 0), (2560, 'left', 26, 0), (3150, 'right', 26, 6), (3800, 'right', 28, 0), (4350, 'left', 26, 0))] + [put('nz_woolshed', m, sd, 32, clearM=19, unlessBuilt=14) for m, sd in ((8650, 'left'), (10900, 'right'))] + [put('nz_goldpan', m, sd, 10, clearM=4, unlessBuilt=3) for m, sd in ((4560, 'right'), (90, 'left'))]
-    P += fences(R, [(1950, 2500, 'right'), (3050, 3480, 'left'), (TER + 260, 9080, 'left'), (TER + 700, 8780, 'right'), (9320, 10000, 'right'), (10420, 11300, 'left'), (11500, 12100, 'right')])
-    P += [put('nz_hipi', m, sd, l, clearM=7, unlessBuilt=6) for m, sd, l in ((2000, 'left', 20), (8420, 'left', 18), (8900, 'left', 22), (9450, 'right', 18), (9800, 'right', 24), (10550, 'left', 18), (11150, 'left', 24), (11700, 'right', 19), (12500, 'left', 22))] + [put('nz_hay', m, sd, 17, clearM=6, unlessBuilt=5) for m, sd in ((8560, 'right'), (9650, 'left'), (10250, 'right'))]
-    P += [put('nz_summit', FIN + 8, 'left', 12, clearM=6)] + [put('nz_kawhe', m, sd, 11, clearM=6, unlessBuilt=3) for m, sd in ((TER + 20, 'right'), (FIN - 60, 'right'))] + [put('nz_haki', m, sd, 8, unlessBuilt=2) for m, sd in ((14, 'right'), (TER + 44, 'right'), (FIN - 24, 'right'), (FIN - 120, 'left'))] + [put('nz_picnic', m, sd, 8.6, unlessBuilt=2) for m, sd in ((TER - 20, 'right'), (TER - 8, 'right'), (FIN - 100, 'right'))]
-    P += [put('nz_lamp', m, sd, 5.9, unlessBuilt=1) for m, sd in ((34, 'left'), (70, 'right'), (106, 'left'), (142, 'right'))] + [put('nz_pouaka', m, sd, 6.6, unlessBuilt=2) for m, sd in ((1240, 'left'), (2420, 'right'), (8620, 'left'), (10860, 'right'))]
-    P += parked(R, [(m, R.choice(('left', 'right'))) for m in (84, 96, 300, 520, 1300, 3300, JUN - 60, TER + 80, TER + 94, 9200, 11350, FIN - 200, FIN - 186, FIN - 172, FIN - 158)])
+    grow = lambda asset, spans, lat, step, **o: [put(asset, round(m + R.uniform(-step * .4, step * .4), 1), sd, round(R.uniform(*lat), 1), facing='along', rot=90 + R.uniform(-22, 22), unlessBuilt=5, **o) for a, b, sd in spans for m in every(a, b, step)]
+    string = lambda asset, spans, lat, step, **o: [put(asset, m, sd, lat, facing='along', rot=90, lean=True, unlessBuilt=2, **o) for a, b, sd in spans for m in every(a, b, step)]
+    # Arrowtown: Buckingham Street's shops wall to wall, the old hotel among them; front gardens behind hedges and pickets (side streets left open)
+    P += [put(a, m, sd, 13.2 if a != 'nz_pub' else 13.4, roadYM=.02, clearM=13, unlessBuilt=0) for a, m, sd in (('nz_shop', 15, 'right'), ('nz_shopb', 25, 'right'), ('nz_shopc', 34.6, 'right'), ('nz_pub', 47, 'right'), ('nz_shop', 59.8, 'right'), ('nz_shopc', 69, 'right'), ('nz_shopb', 78.6, 'right'),
+         ('nz_shopc', 14, 'left'), ('nz_shop', 23.2, 'left'), ('nz_shopb', 33, 'left'), ('nz_shopc', 42.6, 'left'), ('nz_shop', 51.8, 'left'), ('nz_pub', 64.4, 'left'), ('nz_shopb', 77.4, 'left'))]
+    P += [put(a, m, sd, 13, clearM=10, unlessBuilt=0) for a, m, sd in (('nz_cottage', 112, 'left'), ('nz_cottageb', 133, 'left'), ('nz_cottage', 160, 'right'), ('nz_cottageb', 260, 'right'), ('nz_cottage', 350, 'left'), ('nz_cottageb', 430, 'left'))] + [put('nz_church', 200, 'right', 21, clearM=16, unlessBuilt=0), put('nz_cottageb', 9110, 'left', 15, clearM=8, unlessBuilt=6)]
+    SIDE = {'left': (320, 380, 790, 1190), 'right': (130, 265, 470, 720, 1030)}
+    P += [q for sd in ('left', 'right') for q in string('nz_hedge', [(236, 1420, sd)], 10.4, 17) if not any(abs(q['atM'] - x) < 15 for x in SIDE[sd]) and abs(q['atM'] - 350) > 14 and abs(q['atM'] - 430) > 14 and not 470 < q['atM'] < 620 and R.random() < .82]
+    # McDonnell Road runs between two golf courses: the greens where the map has them, schist walls at the gates; then the vines
+    P += [put('nz_golfgreen', m, sd, l, facing='along', rot=r, lean=True, clearM=24, unlessBuilt=0) for m, sd, l, r in ((1660, 'left', 20, 90), (2060, 'left', 26, 90), (2215, 'right', 24, 90), (2330, 'left', 19, 90), (2430, 'right', 25, -90), (2835, 'right', 19, 90), (2850, 'left', 27, -90))]
+    P += string('nz_schistwall', [(1530, 1590, 'left'), (1500, 1590, 'right'), (1980, 2160, 'right'), (2480, 2650, 'left'), (4790, 4880, 'right'), (5050, 5250, 'left'), (8200, 8300, 'left'), (9560, 9680, 'left')], 8.2, 12)
+    P += [q for l in (14, 22.5, 31) for q in string('nz_vineyard', [(3640, 3890, 'right'), (4210, 4330, 'left'), (4300, 4450, 'right')], l, 27)]
+    # the Zig Zag: briar in hip and schist on the banks, matagouri between
+    P += offroad('crownrange', grow('nz_briar', [(3230, 3460, 'right'), (4900, 5280, 'right'), (5360, 6230, 'right'), (5900, 6230, 'left'), (6270, 6490, 'left'), (6540, 6900, 'right'), (6600, 6880, 'left'), (6960, 7230, 'left'), (7000, 7230, 'right'), (7270, 7390, 'right'), (7420, 7540, 'left'), (7570, 7940, 'right'), (8300, 8400, 'right'), (9320, 9560, 'left')], (8.2, 14), 14))
+    P += [put('nz_tor', m, sd, l, facing='along', rot=r, lean=True, scale=k, clearM=6, unlessBuilt=0) for m, sd, l, r, k in TORS]
+    # the Crown Terrace: macrocarpa shelterbelts, the woolsheds, hay
+    P += string('nz_shelter', [(9380, 9520, 'left'), (10460, 10600, 'right')], 34, 36, clearM=5) + [put('nz_shelter', m, sd, l, lean=False, rot=90, clearM=5, unlessBuilt=3) for m, sd in ((9740, 'right'), (10180, 'right'), (9900, 'left'), (10760, 'left')) for l in (36, 71.5)]
+    P += [put('nz_woolshedb', 8650, 'left', 27, clearM=22, unlessBuilt=0), put('nz_woolshed', 10900, 'right', 32, clearM=19, unlessBuilt=14), put('nz_woolshedb', 10010, 'right', 27, clearM=20, unlessBuilt=0)]
+    P += fences(R, [(3050, 3340, 'left'), (TER + 260, 9080, 'left'), (TER + 700, 8780, 'right'), (9320, 10000, 'right'), (10420, 11300, 'left'), (11500, 12100, 'right'), (12350, 12900, 'right')])
+    P += [put('nz_hipi', m, sd, l, facing='along', lean=True, clearM=7, unlessBuilt=6) for m, sd, l in ((8760, 'left', 13), (9450, 'right', 18), (9800, 'right', 24), (9850, 'right', 14), (10330, 'right', 20))] + [put('nz_hay', m, sd, 17, clearM=6, unlessBuilt=5) for m, sd in ((8560, 'right'), (8574, 'right'), (9650, 'left'), (9664, 'left'), (10250, 'right'))]
+    # above the last farm: big snow tussock at the verge
+    P += offroad('crownrange', grow('nz_tuft', [(11700, 12200, 'left'), (12150, 12340, 'right'), (12200, 14470, 'left'), (12350, 13200, 'right'), (13260, 14480, 'right'), (14480, 15900, 'left'), (14570, 15880, 'right')], (7.6, 13.5), 9), 7)
+    # the lookouts and the saddle
+    P += [put('nz_saddle', 16012, 'right', 13.5, roadYM=0, clearM=14, unlessBuilt=0), put('nz_kawhe', 8030, 'right', 9.4, roadYM=.1, clearM=6, unlessBuilt=0), put('nz_kawhe', FIN - 88, 'right', 11, clearM=6, unlessBuilt=0)] + [put('nz_haki', m, sd, l, unlessBuilt=0) for m, sd, l in ((8, 'right', 7.6), (8038, 'right', 8.5), (16030, 'right', 9), (FIN - 120, 'left', 8))] + [put('nz_picnic', m, 'right', 10.8, roadYM=.1, unlessBuilt=0) for m in (8006, 8016, 13222, 13234)]
+    P += [put('nz_lamp', m, sd, 5.9, unlessBuilt=1) for m, sd in ((30, 'left'), (56, 'right'), (92, 'left'), (122, 'right'))] + [put('nz_pouaka', m, sd, 6.6, unlessBuilt=2) for m, sd in ((2480, 'right'), (8610, 'left'), (10860, 'right'), (9972, 'right'))]
+    P += parked(R, [(m, R.choice(('left', 'right'))) for m in (300, 560, 1300, 3000, JUN - 60, 9200, 11350, FIN - 200, FIN - 186, FIN - 172, FIN - 158)])
+    P += [put(k_, round(14496 + 3.8 + 2.6 * i, 1), 'right', 15.2, roadYM=.1, rot=r, unlessBuilt=0) for i, k_, r in ((2, 'nz_waka', 0), (3, 'nz_wakab', 180), (5, 'nz_ute', 0), (6, 'nz_waka', 0), (9, 'nz_wakab', 0), (14, 'nz_waka', 180), (15, 'nz_ute', 0), (18, 'nz_wakab', 0))] + [put('nz_camper', 14550, 'right', 8, facing='along', roadYM=.1, unlessBuilt=0), put('nz_camper', 8000, 'right', 6.4, facing='along', roadYM=.1, unlessBuilt=0), put('nz_waka', 8018, 'right', 6.2, facing='along', roadYM=.1, unlessBuilt=0), put('nz_ute', 13216, 'right', 7, facing='along', roadYM=.1, unlessBuilt=0)]
+    S['visitors'] = {'spots': [{'atM': m, 'side': 1, 'lateralM': l, 'radiusM': r_, 'count': n} for m, l, r_, n in ((8014, 9, 6, 6), (13228, 11, 5, 3), (14527, 10, 7, 5), (14515, 17, 4, 4))]}
+    flock = lambda a, b, sd, lat, n: {'kind': 'flock', 'path': [{'atM': m, 'side': sd, 'lateralM': lat + 6 * (i % 2)} for i, m in enumerate(every(a, b, 60))], 'animal': 'sheep', 'n': n, 'dog': 'collie', 'speed': .5, 'oval': [11, 6], 'drawM': 600, 'label': 'merinos on the move'}
+    S['life']['movers'] = [flock(9450, 9940, 1, 22, 30), flock(11560, 12060, 1, 20, 30)]
     S['life'].update(eagles=5, ravens=3)
     S['finishView'] = {**FINISH_VIEW, 'coastM': 24, 'brakeMps2': 4, 'bearingDeg': 232, 'side': 'left', 'pushM': 10, 'liftM': 14, 'pitchDeg': -3, 'arcM': 8, 'arcUpM': 5}
     S['preview'] = {'positionM': 14800, 'camera': 'chase'}; return S
