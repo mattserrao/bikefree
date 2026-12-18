@@ -504,7 +504,7 @@ def huella(lod):
     for o in (-.95, .95):
         for k in range(n):
             (a, b), (c, e) = P[k], P[k + 1]; L = math.hypot(c - a, e - b) or 1; u, v = -(e - b) / L, (c - a) / L
-            for w0, w1, z0, z1, col in ((-.36, -.22, .0, .07, '#f2efe8'), (-.22, .22, .035, .035, ('#a39a8a', '#b0a797')[k % 2]), (.22, .36, .07, .0, '#f2efe8')):
+            for w0, w1, z0, z1, col in ((-.36, -.22, .0, .05, '#f2efe8'), (-.22, .22, .035, .035, ('#cbc4b6', '#d6d0c4')[k % 2]), (.22, .36, .05, .0, '#f2efe8')):
                 M.quad((a + u * (o + w0), b + v * (o + w0), z0), (c + u * (o + w0), e + v * (o + w0), z0), (c + u * (o + w1), e + v * (o + w1), z1), (a + u * (o + w1), b + v * (o + w1), z1), col)
     return M
 
