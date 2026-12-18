@@ -527,15 +527,16 @@ def cutstack(lod):
 
 
 def tuft(lod):
-    """Snow tussock for a hillside, 3.4 m across: four or five great fountains, pale at the tips, the roots going down with the slope."""
-    M = K.Mesh(f'tuft-{lod}'); R = random.Random(37); G1 = ('#b5a47c', '#c4b48c', '#a3926a', '#d0c3a0', '#998a66')
-    for i in range(5):
-        a0 = i * 2.4; x, y, s = math.cos(a0) * (.2 + .32 * i), math.sin(a0) * (.15 + .2 * i), R.uniform(.85, 1.3); n = (46, 20, 0)[lod]; lod < 2 and dome(M, x, y, 0, [(.12 * s, -.7), (.26 * s, .05), (.2 * s, .42 * s), (0, .55 * s)], '#87795a', (6, 4, 3)[lod])
-        if lod == 2: dome(M, x, y, -.15, [(.85 * s, 0), (.5 * s, .7 * s)], G1[i], 5); dome(M, x, y, -.15, [(.5 * s, .7 * s), (0, 1.05 * s)], G1[(i + 3) % 5], 5); continue
-        for k in range(n):   # each leaf goes up, over and down to the ground: a mop, not a brush
-            a = k * 2.399 + i; t = (k + .5) / n; c, d = math.cos(a), math.sin(a); r, z, w = s * (.22 + .6 * t), s * (1.05 - .42 * t), (.019, .042)[lod] * (1.25 - .4 * t); col = G1[(k * 2 + i) % 5]; p = lambda q, h_, w_: ((x + c * q + d * w_, y + d * q - c * w_, h_), (x + c * q - d * w_, y + d * q + c * w_, h_))
-            A_, B_, C_ = p(.05 * s, .1 * s, w * .7), p(r * .55, z, w), p(r * 1.05, z * .62, w * .8); T_ = (x + c * r * 1.35, y + d * r * 1.35, -.05 - .45 * t * s)
-            for q in ([A_[0], A_[1], B_[1], B_[0]], [B_[0], B_[1], C_[1], C_[0]], [C_[0], C_[1], T_]): M.face(q, col); M.face(q[::-1], col)
+    """Snow tussock for a hillside, 3.4 m across: four dense fountains of gold leaf bending over at pale tips, knee to waist high, rooted below the ground for a slope."""
+    M = K.Mesh(f'tuft-{lod}'); R = random.Random(37); G1, TIP = ('#b3965a', '#bfa265', '#a3874e', '#c6ab70', '#977c48'), ('#d3bd88', '#dccaa0', '#cdb57c')
+    for i in range(4):
+        a0 = i * 2.4; x, y, s = math.cos(a0) * (.25 + .42 * i), math.sin(a0) * (.2 + .28 * i), R.uniform(.85, 1.25); n = (46, 22, 9)[lod]
+        for k in range(n):
+            a = k * 2.399 + i; t = (k + .5) / n; c, d = math.cos(a), math.sin(a); w = (.06, .1, .22)[lod] * s; e = 1.42 - 1.0 * t; L_ = s * (1.12 - .1 * t) * R.uniform(.85, 1.1); r0 = .17 * s * t; col = G1[(k * 2 + i) % 5]
+            P0 = [(x + c * r0 + d * w * u, y + d * r0 - c * w * u, -.4) for u in (1, -1)]; rm, zm = r0 + L_ * .62 * math.cos(e), L_ * .68 * math.sin(e); P1 = [(x + c * rm + d * w * .8 * u, y + d * rm - c * w * .8 * u, zm) for u in (1, -1)]
+            rt, zt = r0 + L_ * (math.cos(e) * 1.0 + .16), L_ * (math.sin(e) * .98 - .3 * t); T_ = (x + c * rt, y + d * rt, zt)
+            if lod == 2: q = [*P0, T_]; M.face(q, G1[(i + k) % 4]); M.face(q[::-1], G1[(i + k) % 4]); continue
+            for q, cl in (([P0[0], P0[1], P1[1], P1[0]], col), ([P1[0], P1[1], T_], TIP[k % 3])): M.face(q, cl); M.face(q[::-1], cl)
     return M
 
 
@@ -555,7 +556,7 @@ def schistwall(lod):
 
 def briar(lod):
     """Sweet briar on the Zig Zag in April, 4.4 m across, rooted deep enough for a steep bank: russet and yellow leaf on arching canes, red hips all over it, dry grass between."""
-    M = K.Mesh(f'briar-{lod}'); R = random.Random(29); L = ('#766543', '#857148', '#68623f', '#8a6c46', '#5f5d3d'); n = (4, 4, 3)[lod]
+    M = K.Mesh(f'briar-{lod}'); R = random.Random(29); L = ('#766543', '#857148', '#68623f', '#8a6c46', '#5f5d3d'); n = (4, 4, 3)[lod]   # (far off: three plain mounds)
     for i in range(n):
         x, y, s = -1.7 + 3.4 * (i + R.uniform(.2, .8)) / n, R.uniform(-.7, .7), R.uniform(1.0, 1.6); dome(M, x, y, -1.1, [(s * .5, 0), (s * .72, 1.1), (0, 1.7)], L[4], 6 - lod)
         if lod == 2: dome(M, x, y, -.1, [(s * .85, 0), (s * .8, s * .55), (0, s * 1.05)], L[i % 5], 5); continue
@@ -623,16 +624,23 @@ def golfgreen(lod):
 def vineyard(lod):
     """Pinot vines in April, 26 m along x: three leafy rows on posts and wires, gold going russet and wine red, bare earth and grass lanes."""
     M = K.Mesh(f'vineyard-{lod}'); R = random.Random(22); C = ('#d3a136', '#c4862c', '#b0602a', '#8f3a2c', '#a99a3c', '#dcb450')
-    C = ('#93804a', '#8a7243', '#84633f', '#78683f', '#9c8a52', '#7b4f3c')
+    C = ('#97854c', '#8c7544', '#a08e56', '#85683f', '#7a6c40', '#80533c')
     for r in range(3):
-        y = -2.7 + r * 2.7; n = (30, 16, 6)[lod]; [bx(M, x - .05, x + .05, y - .05, y + .05, -1.3, 1.85, '#9a8a70') for x in ((-13, -6.5, 0, 6.5, 13) if lod < 2 else (-13, 13))]
+        y = -2.7 + r * 2.7; n = (44, 18, 6)[lod]; [bx(M, x - .05, x + .05, y - .05, y + .05, -1.3, 1.85, '#9a8a70') for x in ((-13, -6.5, 0, 6.5, 13) if lod < 2 else (-13, 13))]
         if lod < 2: [bar(M, (-13, y, z), (13, y, z), .012, '#9aa09c', 3) for z in (.8, 1.75)]
-        for k in range(n):
-            x = -13 + 26 * (k + .5) / n + R.uniform(-.15, .15); c = C[min(5, int(abs(R.gauss(r, 1.4))))]
-            if lod == 2: w = 13 / n * 1.05; bx(M, x - w, x + w, y - .3, y + .3, .6, 1.7 + R.uniform(-.1, .15), c); continue
-            z = .55 + R.uniform(-.12, .12); w = (.62, .95)[lod] * R.uniform(.85, 1.15); h = 1.25 * R.uniform(.88, 1.15); v0 = len(M.v); dome(M, x, 0, z, [(w * .55, 0), (w, h * .35), (w * .85, h * .72), (0, h)], c, (7, 5)[lod])
-            for q in range(v0, len(M.v)): p = M.v[q]; M.v[q] = (p[0], y + p[1] * .55, p[2])   # (pressed flat along the wires)
-            lod == 0 and bar(M, (x, y, -1), (x + .05, y, .85), .035, TIM_D, 4)
+        if lod == 2:
+            for k in range(n): x = -13 + 26 * (k + .5) / n; w = 13 / n * 1.05; bx(M, x - w, x + w, y - .28, y + .28, .65, 1.65 + R.uniform(-.12, .18), C[(k + r) % 5])
+            continue
+        e = [[(-13 + 26 * k / n + R.uniform(-.18, .18) * (0 < k < n), s_ * o * R.uniform(.6, 1.35), z + R.uniform(-g, g)) for o, z, g in ((.1, .7, .16), (.36, 1.02, .1), (.3, 1.45, .1), (.08, 1.85, .2))] for s_ in (-1, 1) for k in range(n + 1)]   # one leafy strip a row: tattered below and above
+        for side in (0, 1):
+            E_ = e[side * (n + 1):(side + 1) * (n + 1)]
+            for k in range(n):
+                for j in range(3):
+                    q = [(p[0], p[1] + y, p[2]) for p in (E_[k][j], E_[k + 1][j], E_[k + 1][j + 1], E_[k][j + 1])]; u = C[min(5, int(abs(R.gauss(1.2 + r * .5, 1.3))))]; v_ = C[min(5, int(abs(R.gauss(1.2 + r * .5, 1.3))))]; T1, T2 = (q[0], q[1], q[2]), (q[0], q[2], q[3])
+                    if j == 2 and R.random() < .3: M.face(T1 if side == 0 else T1[::-1], u); continue   # (gaps in the top)
+                    M.face(T1 if side == 0 else T1[::-1], u); M.face(T2 if side == 0 else T2[::-1], v_ if R.random() < .45 else u)
+        if lod == 0:
+            for k in range(1, n, 2): x = -13 + 26 * k / n; bar(M, (x, y, -1), (x + .05, y, .9), .035, TIM_D, 4); a = R.uniform(0, 6); M.face([(x + .1, y - .1, 1.75), (x + .32, y + .05, 2.0), (x + .2, y + .1, 2.25)], C[k % 5]); M.face([(x + .2, y + .1, 2.25), (x + .32, y + .05, 2.0), (x + .1, y - .1, 1.75)], C[k % 5])
     return M
 
 
