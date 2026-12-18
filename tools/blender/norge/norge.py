@@ -946,7 +946,7 @@ def speil(x, y, w, L, z, sd, c=LYS, k=.5):
     """A light's reflection: a path of broken dashes on the water from y outward, wider gaps and dimmer the farther it runs."""
     if G is None: return
     R = random.Random(sd); v = y; i = 0
-    while v < y + L: t = (v - y) / L; d = R.uniform(.12, .24) * (1 + t); q = w * R.uniform(.5, 1.35) * (1 - .45 * t) / 2; o = R.uniform(-.16, .16) * w * (1 + t); G.face([(x + o - q, v, z), (x + o + q, v, z), (x + o + q * .7, v + d, z), (x + o - q * .7, v + d, z)], shade(c, k * (1 - .72 * t))); v += d + R.uniform(.1, .22) * (1 + 1.8 * t); i += 1
+    while v < y + L: t = (v - y) / L; d = R.uniform(.12, .24) * (1 + t); q = w * R.uniform(.5, 1.35) * (1 - .45 * t) / 2; o = R.uniform(-.16, .16) * w * (1 + t); G.face([(x + o - q, v, z), (x + o + q, v, z), (x + o + q * .7, v + d, z), (x + o - q * .7, v + d, z)], shade(c, k * (1 - .72 * t))); v += d + R.uniform(.2, .42) * (1 + 1.8 * t); i += 1
 
 
 def vindu(M, x, Y, z, w, h, lod, s=1, axis='x', lit=True, frame=HVT):
@@ -1105,7 +1105,7 @@ def snowis(lod):
                 M.face(q, SNO if j == nz or up > .62 else shade(('#5c6470', '#687080', '#525a66')[int(N(x * .6 + 30, z * .7) * 2.99)], .9 + .3 * N(x, z * 1.3)))
     for c, w, top in ((-5.6, 1.5, .7), (-2.1, 2.1, .95), (1.9, 1.3, .8), (5.0, 1.9, .75)):
         for k in range((9, 5, 2)[lod]):
-            x = c + w * (2 * (k + .5) / (9, 5, 2)[lod] - 1) + R.uniform(-.12, .12); e = 1 - .55 * abs((x - c) / w) ** 2; t = top * R.uniform(.82, 1); z1 = -1 + (H(x) + 1) * t; z0 = z1 - (z1 + .4) * e * R.uniform(.72, 1.05); r = w / (9, 5, 2)[lod] * R.uniform(1.0, 1.45); _, y, _ = at(x, t); col = ('#a9d3ee', '#c9e6f6', '#8fc4e4', '#dff1fa')[R.randrange(4)]; g = seg(lod, 6, 5, 4); m = z0 + (z1 - z0) * .55; _, y2, _ = at(x, max(0, (m + 1) / (H(x) + 1))); T = G if k % 3 == 1 and G is not None else M; col = '#4b7596' if T is G else col; cyl(T, x, max(y, y2) + .05, m, z1, r * .95, col, g, r * .6); cyl(T, x, max(y, y2) + .12, z0, m, r * (.25 if z0 > .4 else 1.35), shade(col, 1.04), g, r * .95)
+            x = c + w * (2 * (k + .5) / (9, 5, 2)[lod] - 1) + R.uniform(-.12, .12); e = 1 - .55 * abs((x - c) / w) ** 2; t = top * R.uniform(.82, 1); z1 = -1 + (H(x) + 1) * t; z0 = z1 - (z1 + .4) * e * R.uniform(.72, 1.05); r = w / (9, 5, 2)[lod] * R.uniform(1.0, 1.45); _, y, _ = at(x, t); col = ('#a9d3ee', '#c9e6f6', '#8fc4e4', '#dff1fa')[R.randrange(4)]; g = seg(lod, 6, 5, 4); m = z0 + (z1 - z0) * .55; _, y2, _ = at(x, max(0, (m + 1) / (H(x) + 1))); T = G if k % 3 == 1 and G is not None else M; col = '#3a5a76' if T is G else col; cyl(T, x, max(y, y2) + .05, m, z1, r * .95, col, g, r * .6); cyl(T, x, max(y, y2) + .12, z0, m, r * (.25 if z0 > .4 else 1.35), shade(col, 1.04), g, r * .95)
     return M
 
 
@@ -1139,7 +1139,7 @@ def snownaust(lod):
     lampe(M, 0, 4.3, -.2, lod, 4.4, .8, 4); kasser(M, 6.9, 2.4, .1, 3, 4); return M
 
 
-def stikk(lod): M = K.Mesh(f'stikk-{lod}'); cyl(M, 0, 0, -.3, 2.3, .035, '#c8382a', (5, 3, 3)[lod], .028); bx(M, -.045, .045, -.045, .045, 1.75, 1.95, '#f4f7fa'); return M
+def stikk(lod): M = K.Mesh(f'stikk-{lod}'); cyl(M, 0, 0, -.3, 2.3, .035, '#c8382a', (5, 3, 3)[lod], .028); lod < 1 and bx(M, -.045, .045, -.045, .045, 1.75, 1.95, '#f4f7fa'); return M
 
 
 def snowport(lod):
