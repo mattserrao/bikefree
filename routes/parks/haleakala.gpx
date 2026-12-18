@@ -1757,10 +1757,10 @@
     <trkpt lat="20.710198" lon="-156.252663"><ele>3041.8</ele></trkpt>
     <trkpt lat="20.710199" lon="-156.252759"><ele>3042.1</ele></trkpt>
     <trkpt lat="20.710200" lon="-156.252855"><ele>3042.1</ele></trkpt>
-    <trkpt lat="20.710201" lon="-156.252951"><ele>3042.1</ele></trkpt>
-    <trkpt lat="20.710201" lon="-156.253047"><ele>3042.1</ele></trkpt>
-    <trkpt lat="20.710172" lon="-156.253138"><ele>3042.1</ele></trkpt>
-    <trkpt lat="20.710093" lon="-156.253177"><ele>3042.1</ele></trkpt>
+    <trkpt lat="20.7102009" lon="-156.2529510"><ele>3042.1</ele></trkpt>
+    <trkpt lat="20.7101956" lon="-156.2530461"><ele>3042.1</ele></trkpt>
+    <trkpt lat="20.7101595" lon="-156.2531250"><ele>3042.1</ele></trkpt>
+    <trkpt lat="20.7100947" lon="-156.2531654"><ele>3042.1</ele></trkpt>
     <trkpt lat="20.710023" lon="-156.253154"><ele>3042.1</ele></trkpt>
   </trkseg></trk>
 </gpx>

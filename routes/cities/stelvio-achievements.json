@@ -7,36 +7,36 @@
    {
     "id": "b48",
     "name": "Tornante 48",
-    "lat": 46.566922,
-    "lon": 10.52241,
+    "lat": 46.566911,
+    "lon": 10.522391,
     "r": 70
    },
    {
     "id": "trafoi",
     "name": "Trafoi",
-    "lat": 46.55306,
-    "lon": 10.511244,
+    "lat": 46.553045,
+    "lon": 10.511232,
     "r": 70
    },
    {
     "id": "weisser",
     "name": "Weisser Knott",
-    "lat": 46.537286,
-    "lon": 10.500401,
+    "lat": 46.537232,
+    "lon": 10.500364,
     "r": 70
    },
    {
     "id": "franzen",
     "name": "Franzenshöhe",
-    "lat": 46.53301,
-    "lon": 10.48144,
+    "lat": 46.533003,
+    "lon": 10.481354,
     "r": 70
    },
    {
     "id": "b1",
     "name": "Tornante 1",
-    "lat": 46.531387,
-    "lon": 10.456192,
+    "lat": 46.53142,
+    "lon": 10.456263,
     "r": 70
    }
   ],
@@ -44,8 +44,8 @@
    {
     "id": "finish",
     "name": "Arrivo, Passo dello Stelvio",
-    "lat": 46.528919,
-    "lon": 10.453927,
+    "lat": 46.528939,
+    "lon": 10.453959,
     "r": 40
    }
   ]

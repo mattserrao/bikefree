@@ -911,6 +911,44 @@
 "why": "finish"
 }
 ],
+"haleakala": [
+{
+"atM": 60,
+"why": "start"
+},
+{
+"atM": 1420,
+"why": "a sight"
+},
+{
+"atM": 3520,
+"why": "longest without anything new"
+},
+{
+"atM": 4650,
+"why": "emptiest stretch"
+},
+{
+"atM": 7660,
+"why": "between"
+},
+{
+"atM": 10660,
+"why": "between"
+},
+{
+"atM": 13660,
+"why": "between"
+},
+{
+"atM": 16670,
+"why": "a sight"
+},
+{
+"atM": 17420,
+"why": "finish"
+}
+],
 "hetchhetchy": [
 {
 "atM": 60,
@@ -1823,6 +1861,82 @@
 "why": "finish"
 }
 ],
+"snaefell": [
+{
+"atM": 60,
+"why": "start"
+},
+{
+"atM": 1470,
+"why": "a sight"
+},
+{
+"atM": 5180,
+"why": "between"
+},
+{
+"atM": 8900,
+"why": "between"
+},
+{
+"atM": 12610,
+"why": "between"
+},
+{
+"atM": 14460,
+"why": "between"
+},
+{
+"atM": 16320,
+"why": "a sight"
+},
+{
+"atM": 19120,
+"why": "longest without anything new"
+},
+{
+"atM": 22320,
+"why": "finish"
+}
+],
+"stelvio": [
+{
+"atM": 60,
+"why": "start"
+},
+{
+"atM": 3270,
+"why": "between"
+},
+{
+"atM": 6480,
+"why": "between"
+},
+{
+"atM": 9690,
+"why": "between"
+},
+{
+"atM": 12900,
+"why": "longest without anything new"
+},
+{
+"atM": 14020,
+"why": "a sight"
+},
+{
+"atM": 19070,
+"why": "between"
+},
+{
+"atM": 21600,
+"why": "between"
+},
+{
+"atM": 24120,
+"why": "finish"
+}
+],
 "swartberg": [
 {
 "atM": 60,
@@ -2200,6 +2314,44 @@
 },
 {
 "atM": 21120,
+"why": "finish"
+}
+],
+"wuling": [
+{
+"atM": 60,
+"why": "start"
+},
+{
+"atM": 2040,
+"why": "between"
+},
+{
+"atM": 4020,
+"why": "a sight"
+},
+{
+"atM": 6600,
+"why": "between"
+},
+{
+"atM": 7880,
+"why": "between"
+},
+{
+"atM": 9170,
+"why": "a sight"
+},
+{
+"atM": 11500,
+"why": "longest without anything new"
+},
+{
+"atM": 12670,
+"why": "a sight"
+},
+{
+"atM": 14020,
 "why": "finish"
 }
 ]
