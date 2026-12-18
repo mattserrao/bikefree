@@ -31,6 +31,17 @@ Aim for about 45–60 minutes and **three photo rounds** (your "before" photos a
    at once. `python3 tools/polish/compare.py <before> <after> <id> [--light] --sheet s.jpg` gives the pairs and names what costs too much. Be hard: is it plainly better, at each place?
 4. **Improve, round 2; last corrections, round 3.** What got worse is undone. Then the checks, commit, push, report.
 
+## What batch 1 was sent back for (get it right the first time)
+- **The place's one great sight was missing or tiny**: dunes as a thin line, summits behind haze, hairpins and a lake nobody could see. Decide it first, and prove it in at least three photos along the ride, large in the picture.
+- Set pieces too far off: 8–25 m from the road's edge, filling a fifth of the picture at some moment. A dot on the horizon is nothing.
+- Rocks and hedges built from plain grey, green or red boxes: rounder, fewer, broken-up colour, some half buried. Walls that end in a raw edge or let the ground poke through.
+- Stretches of "green on green" or one brown: alternate ground, trees and openness in chapters you can name.
+- Murky light, haze over the view, near-black ground. Clear the air; check `effects.grade`, `lighting.tune`, `atmosphere`.
+- Long plain house walls without doors, shops or yards.
+Already solved for all routes, don't work round them: road colour in golden light (a measured table; don't set `road.tint` without need), flags, poles, people on lookout pads, temples with spires,
+worn surfaces of paving and lookouts. For sand and gravel country set `palette.desert: 1` (ripples and stones in place of grass).
+**Save effort:** one contact sheet of all photos (about 500 px each, 6 wide) is enough to judge a round; open single pictures only for doubts. Don't re-read long files; note what you learned in your scratch folder. Aim to finish in three rounds.
+
 ## What a thing costs (the pilot lost most time here)
 - Every different model in view is a draw call **per level of detail and per `-glow` part**; copies of one are nearly free. Merge small things that stand together into one model. Two levels are enough for small ones.
   Make the far level tiny: copies are drawn up to 4 km away. A new plant kind costs too, often more triangles than a model.
