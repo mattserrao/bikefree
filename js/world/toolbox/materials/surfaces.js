@@ -43,6 +43,7 @@ export function makeGroundMaterial(palette, config = {}, farUniform = null, cano
   // [osnabrueck] "litter": fall leaves on the lawns and verges (the scene's amount, 0–1): flecks near, their mean far
   const litter = +config.litter || 0;
   const meadow = !!countryKey(config) && sd;   // [route polish 3, 17 Dec] a country route's grass: no tile to see, dry and lush and bare by turns
+  if (meadow && palette.turfNeutral == null) palette = { ...palette, turfNeutral: .75 };   // (a turf picture's own green over a green ground was neon: Alpe d'Huez)
   // [osn-v2e] opts.fields { tex, box: (x0, z0, cell) }: the scene's fields drawn in their crops' rows (stylized-terrain.js
   // from the landscape's fieldRaster: scene `fields`); none: the shader is unchanged
   const fields = opts.fields || null;
@@ -260,7 +261,7 @@ export function makeGroundMaterial(palette, config = {}, farUniform = null, cano
             diffuseColor.rgb *= dry > 0. ? mix(vec3(1.), vec3(1.42, 1.14, .78), dry) : mix(vec3(1.), vec3(.58, .78, .56), -dry);
             // (a lawn's one clean green is what read as flat: greens lose some of their colour, in patches)
             float gl = dot(diffuseColor.rgb, vec3(.3, .59, .11)), green = smoothstep(1.08, 1.5, diffuseColor.g / max(diffuseColor.r, .001));
-            diffuseColor.rgb = mix(diffuseColor.rgb, gl * vec3(1.1, .98, .6), green * (.3 + .35 * m20) * bfMk); diffuseColor.rgb *= 1. - green * (.2 + .25 * smoothstep(.09, .22, gl)) * bfMk;
+            diffuseColor.rgb = mix(diffuseColor.rgb, gl * vec3(1.1, .98, .6), green * (.48 + .35 * m20) * bfMk); diffuseColor.rgb *= 1. - green * (.22 + .34 * smoothstep(.08, .2, gl)) * bfMk;
             float nearM = 1. - smoothstep(25., 80., bfDistance);
             if (nearM > 0.) {
               float tuft = vn2(bp.xz * 1.9) * .5 + vn2(bp.xz * 4.7 + 13.) * .5;                      // clumps a hand to half a metre across

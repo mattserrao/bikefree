@@ -47,3 +47,23 @@ test('the map’s storeys and a town’s own heights are kept; a route can leave
   const w = frontWithout('lavaux-places.bin.gz'); assert.ok(w.test('fr_al_chalet') && !w.test('fr_al_vigneron'));
   assert.ok(boxOf([[0, 0], [10, 0], [10, 5], [0, 5]]).fill > .99);
 });
+
+test('the regions’ animals: every kind named is in the kit, herds stand clear of the road, the houses and the water', async () => {
+  const { ANIMALS, animalGeometry } = await import('../js/world/toolbox/life/figures/animals.js');
+  const { planHerds, herdsFor } = await import('../js/world/toolbox/life/regional-herds.js');
+  for (const c of Object.keys(REGIONS).filter((k) => k !== 'usa' && k !== 'default')) for (const g of herdsFor(c)) for (const k of g.k) { assert.ok(ANIMALS[k], k); assert.ok(animalGeometry(k).index.count / 3 < 1800, k); }
+  const long = { xs: Array.from({ length: 1001 }, (_, i) => i * 10), zs: new Array(1001).fill(0) };
+  const ix = { nearest: (x, z, r) => (Math.abs(z) <= r ? { d: Math.abs(z), i: 0 } : null) }, L = { heightAt: () => 5, isWater: (x) => x > 4000 && x < 6000, frameAt: (s) => ({ x: s, y: 5, z: 0, fx: 1, fz: 0 }) };
+  const plan = planHerds(L, { total: 10000, dist: long.xs }, ix, { groups: herdsFor('peru'), buildings: [{ x: 1000, z: 20, r: 10 }] });
+  assert.ok(plan.length >= 5); for (const g of plan) for (const a of g.list) { assert.ok(Math.abs(a.z) > 8.5); assert.ok(!(a.x > 4000 && a.x < 6000)); assert.ok(Math.hypot(a.x - 1000, a.z - 20) > 20); }
+});
+
+test('the road goes on past the end, except where the real one stops', async () => {
+  const { roadReallyEnds, planRoadOn } = await import('../js/world/toolbox/roadside/road-on.js');
+  assert.ok(roadReallyEnds('angliru-places.bin.gz') && roadReallyEnds('athens-places.bin.gz') && !roadReallyEnds('crownrange-places.bin.gz'));
+  const n = 101, dist = Array.from({ length: n }, (_, i) => i * 10), route = { turnS: 1000, turnIdx: 100, total: 2000, dist, ele: new Array(n).fill(20), scene: {} }, L = { heightAt: (x) => 20 + Math.max(0, x - 1000) * .03 };
+  const ix = { xs: dist, zs: new Array(n).fill(0), nearest: (x, z, r) => (x > 1000 ? null : Math.abs(z) < r ? { d: Math.abs(z), i: Math.round(x / 10) } : null) };
+  const p = planRoadOn(L, route, ix); assert.ok(p.length > 60); assert.ok(p.at(-1).x > 1200);
+  for (let i = 1; i < p.length; i++) assert.ok(Math.abs(p[i].y - p[i - 1].y) < .5);
+  assert.ok(Math.abs(L.heightAt(1100, 0) - (p.find((q) => q.x >= 1100).y - .14)) < .2, 'the land is level with it');
+});

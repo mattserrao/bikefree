@@ -34,6 +34,7 @@
 import * as THREE from '../../../../vendor/three.js';
 import { HASH_GLSL } from './glsl-noise.js';   // [review 27 Nov] the shared sin-free hash and value noise
 import { anchor } from '../core/shader-patch.js';   // [review 27 Nov] T8: a missing shader anchor throws
+import { litMaterial } from './lit.js';
 
 // tone (×brightness), warm (toward brown), wear (polished wheel tracks), patches, cracks, edge (crumbling
 // edges and dust), fade (paint faded), speckle (chip-seal stones), runoff (snowmelt across the road), grime
@@ -514,7 +515,7 @@ ${region ? `          {
  * paving, then the region's soil, running out into the grass in tongues, wider here and gone there. u across the ribbon, v along it.
  */
 export function roadsideMaterial(region, { widthM, roadM, repeatM, offset = {}, vertexColors = false }) {
-  const mat = new THREE.MeshLambertMaterial({ color: '#ffffff', transparent: true, depthWrite: false, polygonOffset: true, vertexColors, ...offset });
+  const mat = litMaterial({ color: '#ffffff', transparent: true, depthWrite: false, polygonOffset: true, vertexColors, ...offset }, 'ground');
   mat.defines = { USE_UV: '' };
   const U = { rdSoil: { value: new THREE.Color(region.soil) }, rdTint: { value: new THREE.Vector3(...region.tint) }, rdDims: { value: new THREE.Vector4(widthM, roadM, repeatM, 0) } };
   mat.onBeforeCompile = (s) => {

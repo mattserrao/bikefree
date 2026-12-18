@@ -4,7 +4,7 @@
  "counts": {
   "models": 1726,
   "textures": 44,
-  "kits": 275
+  "kits": 276
  },
  "models": [
   {
@@ -29991,6 +29991,17 @@
     "RaceRiders"
    ],
    "desc": "A race's field in the 3D world ([features, 12 Dec 2026], owner: \"bots must be cheap (instanced/LOD figures; physics at",
+   "mapOwned": false
+  },
+  {
+   "module": "life/regional-herds.js",
+   "folder": "life",
+   "exports": [
+    "herdsFor",
+    "planHerds",
+    "RegionalHerds"
+   ],
+   "desc": "The regions' own animals along a country route. [route polish 5, 17 Dec 2026 — the owner: \"Animals that fit the region\"; 37 routes had nothing moving]",
    "mapOwned": false
   },
   {

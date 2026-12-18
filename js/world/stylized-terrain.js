@@ -434,7 +434,7 @@ export class StylizedTerrain {
       const q = pc.asset && (this._routePlace || []).find((r) => r.asset === pc.asset);
       if (q) pc.anchor = { x: q.x, z: q.z, y: q.yAbs ?? this.landscape.heightAt(q.x, q.z) + (q.y || 0), rot: (q.rot || 0) * Math.PI / 180 };
     }
-    if (this.config.raceDay && this.landscape.frameAt) this.raceDay = new RaceDay(this.group, this.landscape, this.route, this.index, this.uniforms, this.config.raceDay, this.qualityKey, this.renderer);   // race day (toolbox/life; the renderer bakes the crowd's impostors)
+    if (this.config.raceDay && this.landscape.frameAt) this.raceDay = new RaceDay(this.group, this.landscape, this.route, this.index, this.uniforms, countryKey(this.config) ? { ...this.config.raceDay, cloth: true } : this.config.raceDay, this.qualityKey, this.renderer);   // race day (toolbox/life; the renderer bakes the crowd's impostors)
     if (this.raceDay && this.andenes) this.raceDay.setSidewalk(this.andenes);   // [ascenso polish] the crowd on the walks (the walks are built first)
     if (this.config.visitors && this.landscape.frameAt) this.visitors = new Visitors(this.group, this.landscape, this.route, this.index, this.uniforms, this.config.visitors, this.qualityKey, this.config.lookouts || []);
     if (this.config.mountainRoad) {   // tunnels, masonry guardwalls, arches, waterfalls (toolbox/structures)

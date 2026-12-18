@@ -7,6 +7,8 @@
 //   const placed = placeKitAssets(kits, list, { toLocal: (lat, lon) => ({ x, z }), heightAt: (x, z) => y })
 //   group.add(placed.group); placed.tick(camera) each frame (cheap: re-sorts every 20th call); placed.dispose()
 import * as THREE from '../../../../vendor/three.js';
+import { anchor } from '../core/shader-patch.js';
+import { HASH_GLSL } from '../materials/glsl-noise.js';
 import { withTrimSheet, TRIM_CELL } from '../materials/trim-sheet.js';
 
 // [route polish 4, 17 Dec] What needs no foundation: what stands on feet, floats, flies, lies on the ground or spans it, and animals
@@ -37,6 +39,38 @@ export function autoTrim(g, asset = '') {
   return out;
 }
 
+/** [route polish 4] A crop standing in its field (24 m blocks of maize, quinoa, rape, wheat, ploughed earth: they were smooth slabs): stalks and leaves on
+ *  its sides under a ragged top, rows and clumps over it. */
+const CROP = /maiz|quinua|champ(colza|ble|labour)|barbecho/;
+function cropMaterial() {
+  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95, metalness: 0 });
+  m.onBeforeCompile = (sh) => {
+    sh.vertexShader = sh.vertexShader.replace(anchor('#include <common>'), '#include <common>\nvarying vec3 vCp; varying vec3 vCn; varying vec3 vCw;')
+      .replace(anchor('#include <worldpos_vertex>'), `#include <worldpos_vertex>
+        vCp = position; vCn = normal;
+        #ifdef USE_INSTANCING
+        vCw = (modelMatrix * instanceMatrix * vec4(transformed, 1.)).xyz;
+        #else
+        vCw = (modelMatrix * vec4(transformed, 1.)).xyz;
+        #endif`);
+    sh.fragmentShader = sh.fragmentShader.replace(anchor('#include <common>'), `#include <common>\nvarying vec3 vCp; varying vec3 vCn; varying vec3 vCw;\n${HASH_GLSL}`)
+      .replace(anchor('#include <color_fragment>'), `#include <color_fragment>
+        { vec3 n = normalize(vCn); float u = abs(n.x) > abs(n.z) ? vCp.z : vCp.x, dist = length(cameraPosition - vCw), k = 1. - smoothstep(60., 160., dist);
+          if (abs(n.y) < .62) {
+            float px = fwidth(u), a = 1. - smoothstep(.05, .2, px);
+            float top = vn2(vec2(u * 7., 3.)) * .55 + vn2(vec2(u * 2.1, 9.)) * .25;               // a ragged head of leaves and tassels
+            if (dist < 90. && vCp.y > 1.05 && vCp.y > 1.95 - top * .62) discard;
+            float lean = sin(vCp.y * 3. + floor(u * 5.) * 2.) * .03, st = vn2(vec2((u + lean) * 13., floor(vCp.y * 1.2) * .7)), leaf = vn2(vec2(u * 5. + vCp.y * 3.2, vCp.y * 4. - u * 2.));
+            diffuseColor.rgb *= mix(1., (.42 + .95 * st) * (.62 + .75 * leaf), k * a) * mix(1., .4 + .65 * smoothstep(-.1, 1.5, vCp.y), .9);
+            diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(.7, 1.02, .6), smoothstep(.4, .7, vn2(vec2(u * 3., vCp.y * 2. + 5.))) * .7 * k);
+          } else {
+            float c = vn2(vCw.xz * 1.3) * .5 + vn2(vCw.xz * 4.6) * .5, f = vn2(vCw.xz * 13.);
+            diffuseColor.rgb *= mix(1., (.55 + .8 * c) * (.72 + .5 * f), k); float gl = dot(diffuseColor.rgb, vec3(.3, .59, .11)); diffuseColor.rgb = mix(vec3(gl), diffuseColor.rgb, .78);
+          } }`);
+  };
+  m.customProgramCacheKey = () => 'placed-crop-1'; return m;
+}
+
 export function placeKitAssets(kits, list = [], { toLocal = null, heightAt = () => 0, material = null, lodM = PLACE_LOD_M, glow = 1, trim = false } = {}) {   // ([route polish 4] trim: draw the surfaces the models name — osTrim: brick, plaster, tiles, glass — from the trim sheet)   // ([km18 perf] lodM: a scene's own LOD distances)
   const group = new THREE.Group(); group.name = 'Placed models';
   // [japan, 16 Dec] a model's lit parts — `<asset>-glow` in its kit (tools/blender/nippon: paper lanterns, shop windows, signs) — drawn with it as their own
@@ -61,17 +95,19 @@ export function placeKitAssets(kits, list = [], { toLocal = null, heightAt = () 
   }
   if (missing.length) console.warn(`place: ${missing.length} model(s) not in the listed kits: ${[...new Set(missing)].slice(0, 5).join(', ')}`);
   const sets = [], glows = [], footings = [], founded = new Set();
+  let crop = null;
   for (const [asset, items] of byAsset) {
+    const mt = trim && CROP.test(asset) ? (crop ||= cropMaterial()) : mat;
     const lods = [kits.get(asset), kits.get(`${asset}-lod1`) || kits.get(`${asset}-lod`), kits.get(`${asset}-lod2`)];
     const meshes = lods.map((g, k) => {
       if (!g) return null;
-      const im = new THREE.InstancedMesh(trimmed(g, asset), mat, items.length); im.name = `Placed ${asset} LOD ${k}`; im.count = 0;
+      const im = new THREE.InstancedMesh(trimmed(g, asset), mt, items.length); im.name = `Placed ${asset} LOD ${k}`; im.count = 0;
       im.castShadow = k === 0; im.receiveShadow = true; group.add(im); return im;
     });
     sets.push({ asset, items, meshes });
     // [route polish 4] a building on a slope stands on a stone base, not on air (28 routes had a corner hanging)
     if (trim) { const g = lods[0]; g.boundingBox || g.computeBoundingBox(); const { min, max } = g.boundingBox, w = max.x - min.x, d = max.z - min.z;
-      if (max.y >= 2.6 && max.y < 60 && Math.max(w, d) >= 3.2 && Math.max(w, d) < 70 && !NO_FOOTING.test(asset) && !LIVING.test(asset)) for (const it of items) {
+      if (max.y >= 2.6 && max.y < 60 && Math.max(w, d) >= 3.2 && Math.max(w, d) < 70 && !NO_FOOTING.test(asset) && !LIVING.test(asset) && !CROP.test(asset)) for (const it of items) {
         if (!it.ground) continue;
         const v = new THREE.Vector3(), base = it.y + min.y; let low = Infinity;
         for (const [fx, fz] of [[.05, .05], [.95, .05], [.05, .95], [.95, .95], [.5, .05], [.5, .95], [.05, .5], [.95, .5]]) { v.set(min.x + w * fx, 0, min.z + d * fz).applyMatrix4(it.m); low = Math.min(low, heightAt(v.x, v.z)); }

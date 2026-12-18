@@ -282,7 +282,7 @@ function ratite(M, { body = '#26221f', wing = '#efeadf', neck = '#d8a592', leg =
 function deer(M, { coat = '#8c6a48', neck = null, belly = '#d9c8ae', rump = '#e8dcc6', antler = null, horns = null, spots = false, s = 1, thick = 1, mask = null } = {}) {
   M.shadow(0.36 * s, 0.75 * s); const q = (a) => a.map((v) => v * s);
   M.paint(coat).blob(q([0, 0.98, -0.02]), q([0.22 * thick, 0.25 * thick, 0.6]), 0, 6, 9); M.paint(belly).blob(q([0, 0.83, 0]), q([0.18 * thick, 0.12, 0.46]), 0, 3, 8); M.paint(coat).blob(q([0, 1.0, -0.42]), q([0.21 * thick, 0.23, 0.24]), 0, 4, 7); M.paint(rump).blob(q([0, 1.0, -0.63]), q([0.14, 0.15, 0.06]), 0, 3, 6);
-  if (spots) { M.paint('#f2e8d6'); for (let i = 0; i < 18; i++) { const a = i * 2.4, z = -0.5 + (i % 9) * 0.11, y = 1.02 + (i % 3) * 0.07, w = 0.215 * Math.sqrt(Math.max(0, 1 - ((y - 0.98) / 0.25) ** 2)); for (const k of [a > 0 ? 1 : 1, -1]) M.blob(q([k * w, y, z]), q([0.012, 0.022, 0.022]), 0, 2, 4); } }
+  if (spots) { M.paint('#f2e8d6'); for (let i = 0; i < 14; i++) { const a = i * 2.4, z = -0.5 + (i % 9) * 0.11, y = 1.02 + (i % 3) * 0.07, w = 0.215 * Math.sqrt(Math.max(0, 1 - ((y - 0.98) / 0.25) ** 2)); for (const k of [a > 0 ? 1 : 1, -1]) M.blob(q([k * w, y, z]), q([0.012, 0.022, 0.022]), 0, 2, 4); } }
   const H = [P.HEAD, 1.12 * s, 0.42 * s, 1.0], n = neck || coat;
   M.paint(n, ...H).blob(q([0, 1.22, 0.58]), q([0.1 * thick, 0.29, 0.14 * thick]), 0.55, 4, 8); M.paint(mask || coat, ...H).blob(q([0, 1.4, 0.8]), q([0.075, 0.085, 0.2]), 0.5, 4, 7); M.paint('#1f1a16', ...H).blob(q([0, 1.31, 0.96]), q([0.035, 0.035, 0.035]), 0, 2, 4);
   M.paint(coat, ...H); for (const k of [1, -1]) M.blob(q([k * 0.13, 1.5, 0.68]), q([0.08, 0.035, 0.03]), 0, 2, 5);
@@ -298,12 +298,8 @@ function penguin(M) {
   const H = [P.HEAD, 0.48, 0, 0.35]; M.paint('#1f2226', ...H).blob([0, 0.56, 0.01], [0.065, 0.075, 0.07], 0, 4, 7); M.paint('#f2efe6', ...H); for (const s of [1, -1]) M.blob([s * 0.05, 0.56, 0.02], [0.02, 0.05, 0.04], 0, 2, 5); M.paint('#2a2a2a', ...H).blob([0, 0.55, 0.1], [0.015, 0.015, 0.045], 0, 2, 4);
   for (const [s, part] of [[1, P.FL], [-1, P.FR]]) M.paint('#3a3432', part, 0.08, 0, 0.5).blob([s * 0.05, 0.02, 0.05], [0.035, 0.02, 0.06], 0, 2, 5);
 }
-/** A zebra: the horse's body in stripes of rings. */
-function zebra(M) {
-  horse(M, { coat: '#f0ebe0', mane: '#1e1a18', lean: 0.62 }); M.paint('#1e1a18');
-  for (let i = 0; i < 9; i++) { const z = -0.72 + i * 0.165, r = 0.325 * Math.sqrt(Math.max(0.1, 1 - ((z + 0.05) / 0.95) ** 2)); M.blob([0, 1.295, z], [r * 0.97, r * 1.06, 0.034], 0.12, 5, 10); }
-  for (let i = 0; i < 4; i++) M.paint('#1e1a18', P.HEAD, 1.55, 0.78, 1.15).blob([0, 1.55 + i * 0.11, 0.82 + i * 0.085], [0.126, 0.03, 0.17], 0.35, 3, 8);
-}
+/** A zebra: the horse's shape, its white coat striped in the shader (a part + 20). */
+function zebra(M) { const own = M.paint; M.paint = function (c, part = P.BODY, ...r) { return own.call(this, c, c === '#f0ebe0' ? part + 20 : part, ...r); }; horse(M, { coat: '#f0ebe0', mane: '#1e1a18', lean: 0.62 }); M.paint = own; }
 /** A zebu: the white humped cattle of the Cauca valley. */
 function zebu(M) { cow(M, { coat: '#ece7dc', patches: false, jersey: true, face: '#d5cdbd' }); M.paint('#d9d3c6').blob([0, 1.4, 0.45], [0.16, 0.21, 0.26], -0.2, 4, 8); }
 
@@ -431,7 +427,10 @@ export function animalMaterial(kind, uTime) {
         ${HASH_GLSL}`)
       .replace(anchor('#include <color_fragment>'), `#include <color_fragment>
         float ap = mod(vAnimPart, 10.);
-        if (vAnimPart > 9.5) {   // a Holstein's coat: black patches, the legs' lower half and the belly mostly white
+        if (vAnimPart > 19.5) {   // ([route polish 5] a zebra's: rings round the barrel and the legs, slanting back over the haunch)
+          float zs = ap < .5 ? vAnimP.z * 46. + (vAnimP.y - 1.2) * 14. * smoothstep(0., -.7, vAnimP.z) : vAnimP.y * 62.; zs += vn3(vAnimP * 5.) * 3.;
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.03, .027, .025), smoothstep(-.1, .35, sin(zs)));
+        } else if (vAnimPart > 9.5) {   // a Holstein's coat: black patches, the legs' lower half and the belly mostly white
           float nz = vn3(vAnimP * 2.6) * .7 + vn3(vAnimP * 6.) * .3;
           diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.07, .065, .065), smoothstep(.5, .54, nz));
         }
@@ -439,7 +438,7 @@ export function animalMaterial(kind, uTime) {
       .replace(anchor('#include <emissivemap_fragment>'), `#include <emissivemap_fragment>
         if (ap > 7.5 && ap < 8.5) { totalEmissiveRadiance = vec3(0.); }`);
   };
-  m.customProgramCacheKey = () => 'bf-animals-1';
+  m.customProgramCacheKey = () => 'bf-animals-2';
   const d = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
   d.onBeforeCompile = (shader) => inject(shader, uniforms, true);
   d.customProgramCacheKey = () => 'bf-animals-depth-1';

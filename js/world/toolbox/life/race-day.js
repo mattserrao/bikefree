@@ -278,7 +278,7 @@ export class RaceDay {
       this._own(this.atlas);
       this.pool = new CrowdPool(this.group, { atlas: this.atlas, uTime: uniforms.uTime, near: this.near, capacity: this.poolCap, farM: this.poolR + BUCKET_M, name: 'Crowd (cards)' });
     } else this.frontCap = 0;   // (no renderer to bake with: the crowd cards only)
-    this.nearCrowd = this.frontCap ? new Crowd(this.group, { uTime: uniforms.uTime, name: 'Crowd (front row)', capacity: this.frontCap, nearM: Infinity, shadows: config.shadows !== false }) : null;
+    this.nearCrowd = this.frontCap ? new Crowd(this.group, { uTime: uniforms.uTime, name: 'Crowd (front row)', capacity: this.frontCap, nearM: Infinity, shadows: config.shadows !== false, cloth: !!config.cloth && quality !== 'low' }) : null;
     // the front row's flags (the cards carry their own in the atlas)
     this.flags = config.flags?.length ? config.flags : FLAGS;   // ([osnabrueck] the scene's own flags, else the generic ones)
     this.flagMat = this._own(flagMaterial(uniforms.uTime, this._own(flagAtlas(this.flags)), this.flags.length));
@@ -431,7 +431,7 @@ export class RaceDay {
           // ([route polish 4] and the panels there cross each other: the owner's note on Tokyo's corner — kept to the panels that run along the road, clear of its bend)
           const dx = B.x - A.x, dz = B.z - A.z, len = Math.hypot(dx, dz); if (len < 1.5 || len > 3.3 || (dx * a.fx + dz * a.fz) / len < .93 || (dx * b.fx + dz * b.fz) / len < .93) continue;
           let cut = false; for (let q = -36; q <= 36 && !cut; q += 3) { const c = F(s + q); cut = Math.min(Math.hypot(c.x - A.x, c.z - A.z), Math.hypot(c.x - B.x, c.z - B.z)) < lat - .3; } if (cut) continue;
-          const R = runs[side] ||= [], row = R.length && s - R[R.length - 1].end < 3 ? R[R.length - 1] : (R.push({ list: [] }), R[R.length - 1]); row.end = s; row.list.push({ A, B, ya: this.L.heightAt(A.x, A.z), yb: this.L.heightAt(B.x, B.z), key: Math.floor(s / CARD_CHUNK_M) });
+          const R = runs[side] ||= [], row = R.length && s - R[R.length - 1].end < 3 ? R[R.length - 1] : (R.push({ list: [] }), R[R.length - 1]); row.end = s; row.list.push({ A, B, ya: Math.max(this.L.heightAt(A.x, A.z), a.y + .05), yb: Math.max(this.L.heightAt(B.x, B.z), b.y + .05), key: Math.floor(s / CARD_CHUNK_M) });
         }
       }
       for (const row of Object.values(runs).flat()) if (row.list.length > 3) for (const p of row.list) (by.get(p.key) || by.set(p.key, []).get(p.key)).push(p);   // ([route polish 4] no lone panel left standing in a corner)
