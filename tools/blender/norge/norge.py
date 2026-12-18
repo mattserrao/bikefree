@@ -551,7 +551,7 @@ def svaberg(M, L, H, D, lod, sd, turf=.5):
         for j in range(m): f = lambda p, t: (p[0], p[1] - D * t, p[2] + .55 * t * (1 - t) * 4 + .5 * t); a, b = P[i][nz], P[i + 1][nz]; q = [f(a, j / m), f(b, j / m), f(b, (j + 1) / m), f(a, (j + 1) / m)]; c = shade('#71834a', .95 + .12 * N(i * .6, j)); M.face(q[:3], c); M.face([q[0], q[2], q[3]], shade(c, .97))
     if lod < 1: [tuft(M, p[0], p[1] + .05, p[2], R.uniform(.5, 1), k, 4) for k, p in enumerate(R.choice(r)[:] if False else R.choice(R.choice(P)) if False else R.choice(P)[R.randrange(2, nz + 1)] for _ in range(16))]
     return M
-def bergvegg(lod): return svaberg(K.Mesh(f'bergvegg-{lod}'), 13, 5.2, 5, lod, 21)
+def bergvegg(lod): return svaberg(K.Mesh(f'bergvegg-{lod}'), 13, 5.2, 5, lod, 21, .12)
 def bergveggb(lod): return svaberg(K.Mesh(f'bergveggb-{lod}'), 10, 3.2, 5, lod, 22, .75)
 
 
@@ -636,7 +636,7 @@ def stigbru(lod):
         for e in (1, -1): bx(M, *sorted((e * (A + 2.2), e * (A + 3.6))), *sorted((y, y + s * .5)), BOT, -.5, '#b7b3a4')   # buttresses
         bx(M, -X, X, *sorted((y - s * .25, y + s * .34)), -.42, -.1, '#cfcbbc')
         for i in range((17, 11, 1)[lod]):   # the parapet: upright stones, higher and lower
-            k = (17, 11, 1)[lod]; a = -X + 2 * X * i / k; w = 2 * X / k; h = 1.02 if i % 2 or lod == 2 else .74; bx(M, a + .03, a + w - .03, y - .3, y + .3, -.1, h + R.uniform(-.04, .04), shade(LYSST[(i * 5) % 6], 1.02))
+            k = (17, 11, 1)[lod]; a = -X + 2 * X * i / k; w = 2 * X / k; h = 1.02 if i % 2 or lod == 2 else .74; bx(M, a + .03, a + w - .03, y - .3, y + .3, -.1, h + R.uniform(-.04, .04), shade(LYSST[(i * 5) % 6], .84))
     M.face([(-14, -7.9, -.03), (14, -7.9, -.03), (14, -4.6, -.03), (-14, -4.6, -.03)], '#6d685c')
     for j in range((5, 3, 1)[lod]):   # the walkers' bay, in uneven flags
         k = (5, 3, 1)[lod]; u, v = -7.9 + 3.3 * j / k, -7.9 + 3.3 * (j + 1) / k; x = -14
