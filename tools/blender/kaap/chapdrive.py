@@ -13,7 +13,7 @@ import base64, json, math, random, sys
 import numpy as np
 OUT = 'models/kaap/chapdrive.json'; PLASTER, TIMBER, PANTILE, SLATE, SLABS, RUBBLE = 3, 4, 5, 6, 11, 15
 hexc = lambda h: np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)], float) if isinstance(h, str) else np.asarray(h, float)
-BEDS = [hexc(c) for c in ('#a59a88', '#968a78', '#b8ae9c', '#857a6d', '#a1988a', '#a8937a', '#8f877b', '#c0b6a2', '#8d7d6d')]; GRAN = [hexc(c) for c in ('#a39c8f', '#b1a999', '#938c80', '#aaa08c')]
+BEDS = [hexc(c) for c in ('#9b9a93', '#85857f', '#b0ada0', '#74726c', '#979690', '#a58e74', '#7f7e79', '#b6b2a4', '#7b7670', '#8f8e88', '#a39f94')]; GRAN = [hexc(c) for c in ('#8f9396', '#9da1a1', '#7f8487', '#979a98')]
 WIT, WIT_D, GLASS, DARK, GREEN, GREEN_D, LIT = '#f3f0e8', '#d9d5ca', '#3d5560', '#33383b', '#66794a', '#4f6140', '#ffd9a0'
 
 
@@ -73,36 +73,36 @@ def noise(sd, n=7):
 def beds(z, sd=0, z0=1.6):
     """The colour of the rock z m above the road: granite at the foot, sandstone in beds over it."""
     if z < z0: return GRAN[int((z + 9) * 1.3 + sd) % 4]
-    return BEDS[int((z - z0) * .95 + sd) % len(BEDS)]
+    return BEDS[int((z - z0) * 1.7 + sd) % len(BEDS)]
 def krans(lod, H, sd, W=14.):
     S = Soup(); R = random.Random(sd); f = noise(sd); n = (18, 9, 4)[lod]; zs = [-2.2, 0., 1.5]; z = 1.5
-    while z < H: z += R.choice((.45, .6, .8, 1.5)) * (1.05, 1.7, 3.4)[lod]; zs.append(min(z, H))
+    while z < H: z += R.choice((.3, .45, .6, .9, 1.5)) * (1, 1.8, 3.4)[lod]; zs.append(min(z, H))
     X, C = [], []; off = [R.uniform(-.28, .34) for _ in zs]; cr = [R.uniform(-.42, .42) if k % 3 else R.uniform(-.9, -.4) for k in range(60)]
     for i in range(n + 1):
-        u = i / n; x = (u - .5) * W; e = max(0, abs(u - .5) * 2 - .7) / .3; top = H * (1 - .2 * e ** 2) * (1 + .13 * f(x * .9, 3)); row, col = [], []; block = cr[int(u * 9.99)]
+        u = i / n; x = (u - .5) * W; e = max(0, abs(u - .5) * 2 - .7) / .3; top = H * (1 + .2 * f(x * .5, 3)); dip = .35 * math.sin(x * .33 + sd) + .25 * math.sin(x * .9 + sd * 2); row, col = [], []; block = cr[int(u * 9.99)]
         for k, z in enumerate(zs):
-            zz = min(z, top); lean = .8 - max(0, zz) * .16 - 1.5 * e ** 2.2 + .5 * f(x, zz * .8) + (block if zz > 1.4 else block * .4)
+            zz = min(z + (dip if k > 2 else 0), top); lean = .8 - max(0, zz) * .16 - .9 * e ** 2.2 + .5 * f(x, zz * .8) + (block if zz > 1.4 else block * .4)
             o = off[k] if zz > 1.4 else .25
             if k and k < len(zs) - 1 and zz > 1.4: row.append((x, lean + o, zz)); row.append((x, lean + off[k + 1 if k + 1 < len(off) else k] - .12, zz + (.12 if z < top else 0)))
             else: row.append((x, lean + o, zz))
-            c = beds(zz - .3, sd) * (1 + .12 * f(x * 1.7, zz * 1.3 + 5)) * (1 - .12 * (block < -.35)); n2 = 2 if k and k < len(zs) - 1 and zz > 1.4 else 1; col += [c * (.8 if n2 == 2 else 1)] + [beds(zz + .5, sd) * 1.16] * (n2 - 1)
+            c = beds(z - .3, sd) * (1 + .14 * f(x * 1.7, zz * 1.3 + 5)) * (1 - .2 * (f(x * 2.3, zz * .12 + 7) > .22)) * (1 - .1 * (block < -.35)); n2 = 2 if k and k < len(zs) - 1 and zz > 1.4 else 1; col += [c * (.8 if n2 == 2 else 1)] + [beds(z + .5, sd) * 1.14] * (n2 - 1)
         row.append((x, row[-1][1] - 2.4, row[-1][2] + .35)); col.append(hexc('#7f8660') * (1 + .1 * f(x, 9))); row.append((x, row[-1][1] - 3, row[-1][2] - .6)); col.append(hexc('#78805a')); X.append(row); C.append(col)
     m = min(map(len, X)); X = np.array([r[:m - 2] + r[-2:] for r in X], float); C = np.array([r[:m - 2] + r[-2:] for r in C]); S.grid(X[::-1], C[::-1])
     if lod < 2:
         for k in range((9, 4)[lod]):   # fynbos rooted on the ledges
-            x = R.uniform(-.36, .36) * W; z = R.uniform(.35, .95) * H; y = .8 - z * .16 + .3; r = R.uniform(.3, .62); S.blob((x, y - .35, z), (r * 1.3, r, r * .8), R.choice((GREEN, '#7c8a5a', '#8a8f62')), (7, 5)[lod], 3, k, .3)
+            x = R.uniform(-.36, .36) * W; z = R.uniform(.35, .95) * H; y = .8 - z * .16 + .3; r = R.uniform(.35, .7); S.blob((x, y - .4, z - .15), (r * 1.7, r * .8, r * .6), R.choice(('#6f7758', '#7c8162', '#8a8868')), (7, 5)[lod], 3, k, .3)
         for k in range((6, 3)[lod]): x = R.uniform(-.45, .45) * W; r = R.uniform(.25, .6); S.blob((x, 1.1 + R.uniform(0, .3), 0), (r * 1.3, r, r * .9), R.choice(GRAN + BEDS[:3]), 7, 4, k + 30, .25)
     return S
-def rockkransa(l): return krans(l, 9.5, 3)
-def rockkransb(l): return krans(l, 13.5, 11)
-def rockkransc(l): return krans(l, 6.8, 23)
+def rockkransa(l): return krans(l, 10.5, 3)
+def rockkransb(l): return krans(l, 12.6, 11)
+def rockkransc(l): return krans(l, 9.2, 23)
 
 
 def hang(lod, sd, concrete):
     """8.2 m of half-tunnel (x along the road, +y the cliff): a raw rock wall; over the road a concrete slab with a deep outer beam, or the rock itself."""
-    S = Soup(); f = noise(sd); n = (8, 5, 2)[lod]; w = 4.12; ends = lambda u: math.sin(math.pi * u) ** .5 if 0 < u < 1 else 0
-    if concrete: prof = [(5.2, -1.2), (5.5, .8), (5.3, 1.9), (5.75, 2.0), (5.5, 3.2), (5.95, 3.35), (5.6, 4.6), (5.9, 5.7)]
-    else: prof = [(5.2, -1.2), (5.5, .9), (5.35, 2), (5.8, 2.1), (5.5, 3.4), (5.7, 3.5), (4.9, 4.7), (3.6, 5.5), (2.0, 6.1), (.2, 6.3), (-1.6, 6.5), (-3.2, 6.35), (-4.0, 6.9), (-3.5, 7.9), (-2.4, 8.2), (-2.0, 9.6), (-.6, 9.9), (.4, 11.6), (2.4, 12), (4, 14), (8, 15.6)]
+    S = Soup(); f = noise(sd); n = (8, 5, 2)[lod]; w = 4.5; ends = lambda u: .55 + .45 * math.sin(math.pi * max(0, min(1, u)))
+    if concrete: prof = [(5.3, -1.2), (5.5, .5), (5.4, 1.1), (5.75, 1.2), (5.6, 1.9), (5.9, 2.0), (5.65, 2.6), (5.8, 2.7), (5.5, 3.5), (5.95, 3.65), (5.75, 4.4), (6.0, 4.5), (5.8, 5.7)]
+    else: prof = [(5.3, -1.2), (5.5, .6), (5.4, 1.3), (5.75, 1.4), (5.6, 2.1), (5.9, 2.2), (5.6, 3.0), (5.75, 3.1), (5.3, 3.9), (5.4, 4.0), (4.6, 4.9), (3.6, 5.5), (2.0, 6.1), (.2, 6.3), (-1.6, 6.5), (-3.2, 6.35), (-4.0, 6.9), (-3.5, 7.9), (-2.4, 8.2), (-2.0, 9.6), (-.6, 9.9), (.4, 11.6), (2.4, 12), (4, 14), (8, 15.6)]
     if lod == 2: prof = prof[::2] + [prof[-1]]
     X = np.zeros((n + 1, len(prof), 3)); C = np.zeros_like(X)
     for i in range(n + 1):
@@ -123,7 +123,7 @@ def rockhangb(l): return hang(l, 28, False)
 
 
 def boulders(S, L, lod, sd, foot='#6f6a60'):
-    for k, (x, y, r, h) in enumerate(L): S.blob((x, y, h * .25), (r * 1.15, r * .9, h), GRAN[(k + sd) % 4] * (1 + .03 * (k % 3)), (13, 9, 6)[lod], (7, 5, 3)[lod], sd * 20 + k, .13, foot, '#c08a52' if k % 2 == 0 else '#857e72')
+    for k, (x, y, r, h) in enumerate(L): S.blob((x, y, h * .25), (r * 1.15, r * .9, h), GRAN[(k + sd) % 4] * (1 + .03 * (k % 3)), (13, 9, 6)[lod], (7, 5, 3)[lod], sd * 20 + k, .13, foot, '#b09a78' if k % 2 == 0 else '#74777a')
 def rockgraniet(lod): S = Soup(); boulders(S, [(0, 0, 2.6, 2.4), (3.4, .8, 1.5, 1.3), (-3.3, .5, 1.9, 1.5), (1.7, 1.9, .9, .7), (-1.4, 2.2, .7, .5)], lod, 1); return S
 def rockgranietb(lod): S = Soup(); boulders(S, [(0, -1, 4.2, 4.6), (4.8, 0, 2.6, 2.6), (-4.6, -.4, 3, 3.1), (2.4, 2.6, 1.3, 1), (-2.2, 2.9, 1.6, 1.2), (7.6, 1, 1.2, .9)], lod, 2); return S
 def rockstacksee(lod):
@@ -147,6 +147,34 @@ def peakrock(lod):
             C[i, j] = rock * steep + veg * (1 - steep) if t < .93 else GRAN[i % 4]
             if .02 < t < .12: C[i, j] = C[i, j] * .6 + hexc('#8a9068') * .4
     S.grid(X[::-1], C[::-1], False); return S
+
+
+def apostel(sd, W, H):
+    """A buttress of the Twelve Apostles: cliffs in steps with green ledges between, a blunt summit, gullies either side; +y its prow."""
+    S = Soup(); f = noise(sd, 9); n = 40; T = [0, .18, .3, .34, .38, .41, .46, .5, .54, .57, .62, .66, .7, .74, .8, .9, 1]; P = [(0, 1), (.34, .95), (.41, .72), (.5, .66), (.57, .4), (.66, .33), (.74, .12), (.86, .02), (1, -.4)]; X = np.zeros((n + 1, len(T), 3)); C = np.zeros_like(X)
+    for i in range(n + 1):
+        a = -math.tau * (i % n) / n; c, q = math.cos(a), math.sin(a); R_ = W * (1 + .22 * f(c * 2.6, q * 2.6) + .16 * math.cos(3 * a + sd))
+        for j, t in enumerate(T):
+            g = f(c * 8, q * 8 + t * 2); z = H * float(np.interp(t + .05 * g, *zip(*P))) + 10 * f(c * 4 * t, q * 4 * t + 3); r = R_ * t * (1 + .12 * g); X[i, j] = (c * r, q * r * (1.25 if q > 0 else 1.7), z); k = float(np.interp(t + .05 * g, (0, .3, .35, .42, .45, .49, .52, .58, .61, .65, .68, .75, .8, 1), (.2, .3, 1, 1, .3, .25, 1, 1, .2, .2, 1, 1, .1, 0)))
+            C[i, j] = beds(z * .06, sd, -99) * (1 + .25 * g) * k + hexc('#7c8568') * (1 + .12 * f(c * 5, t * 9)) * (1 - k)
+    S.grid(X[::-1], C[::-1], False); return S
+def apostelpeaka(l): return apostel(52, 265, 300)
+def apostelpeakb(l): return apostel(67, 235, 330)
+
+
+def speelplek(lod):
+    """The playground on the promenade: swings, a slide from a little tower, a climbing dome, children, 14 m along x."""
+    S = Soup(); R, B, Y = '#c8503e', '#3f7f9a', '#e0b24a'; S.box(-7, 7, -2.6, 2.6, -.8, .05, '#c9a98a', SLABS)
+    def rod(a, b, r, c):
+        d = np.array(b, float) - a; l = np.linalg.norm(d); d /= l; u = np.cross(d, (0, 0, 1) if abs(d[2]) < .9 else (1, 0, 0)); u /= np.linalg.norm(u); v = np.cross(d, u); A = [math.tau * k / 4 for k in range(5)]; o = lambda p, q: np.array(p, float) + (u * math.cos(q) + v * math.sin(q)) * r
+        [S.both([o(a, p), o(a, q), o(b, q), o(b, p)], c) for p, q in zip(A, A[1:])]
+    for x in (-6.2, -2.6): [rod((x, s * .9, 0), (x, 0, 2.5), .06, B) for s in (-1, 1)]
+    rod((-6.2, 0, 2.5), (-2.6, 0, 2.5), .06, B); [(rod((x + t, k, .6), (x + t, 0, 2.5), .02, '#55585a'), S.box(x - .25, x + .25, k - .1, k + .1, .55, .62, R)) for x, k in ((-5.3, .5), (-3.6, -.4)) for t in (-.22, .22)]
+    for x in (-.6, .6): [rod((x, y, 0), (x, y, 3), .07, Y) for y in (-.6, .6)]
+    S.box(-.7, .7, -.7, .7, 1.4, 1.5, B); [S.face(p, R, 0, (0, 0, 1)) for p in ([(-.9, -.9, 2.9), (.9, -.9, 2.9), (0, 0, 3.9)], [(.9, -.9, 2.9), (.9, .9, 2.9), (0, 0, 3.9)], [(.9, .9, 2.9), (-.9, .9, 2.9), (0, 0, 3.9)], [(-.9, .9, 2.9), (-.9, -.9, 2.9), (0, 0, 3.9)])]; S.both([(.7, -.35, 1.5), (.7, .35, 1.5), (3.0, .35, .25), (3.0, -.35, .25)], Y)
+    A = [math.tau * k / 8 for k in range(8)]; Z = lambda a, e: (5 + 1.7 * math.cos(a) * math.cos(e), 1.7 * math.sin(a) * math.cos(e), 1.8 * math.sin(e) + .05)
+    if lod < 2: [(rod(Z(a, e0), Z(a, e1), .035, R), rod(Z(a, e1), Z(a + math.tau / 8, e1), .035, R)) for a in A for e0, e1 in ((0, .6), (.6, 1.15))]
+    [person(S, x, y, z, c, 5, True) for x, y, z, c in ((1.6, 1.6, 0, '#e8e2d4'), (-1.6, 1.5, 0, R), (5, .3, .9, B), (-5.3, .5, .45, Y), (0, 0, 1.5, '#6f9a7a'), (3.6, -1.6, 0, '#d0708a'))]; return S
 
 
 def tolhekarch(lod):
@@ -205,7 +233,7 @@ def panes(S, G, x0, x1, y, z0, z1, k, sd=0, frame=DARK, s=1):
 def villa(lod, sd, W, C, T, slat):
     """A house on the Atlantic slope: garage and gate at the street, terraces of glass stepped back above it, a pool's edge, plants spilling over."""
     S, G = Soup(), (Soup() if lod == 0 else None); R = random.Random(sd); k = (5, 4, 2)[lod]; L = []
-    S.box(-W / 2, W / 2, -7, 5, -3, 3, C, PLASTER, '#b9b2a4'); S.box(-W / 2 - .2, W / 2 + .2, 4.9, 5.25, -3, 3.9, T, RUBBLE); gx = -W / 2 + 3.2; S.box(gx - 2.4, gx + 2.4, 5.25, 5.31, 0, 2.5, slat, TIMBER); S.box(W / 2 - 3, W / 2 - 1.9, 5.25, 5.31, 0, 2.4, slat, TIMBER); S.box(W / 2 - 3.6, W / 2 - 1.3, 5.2, 6.1, 2.6, 2.75, WIT)
+    S.box(-W / 2, W / 2, -7, 5, -3, 3, C, PLASTER, '#b9b2a4'); S.box(-W / 2 - .2, W / 2 + .2, 4.9, 5.25, -3, 3.9, T, RUBBLE); gx = -W / 2 + 3.2; S.box(gx - 2.6, gx + 2.6, 5.25, 5.3, 0, 2.7, WIT_D); gate(S, gx - 2.4, gx + 2.4, .03, 2.5, 5.33, slat, (12, 8, 1)[lod], lod < 2); gate(S, W / 2 - 3, W / 2 - 1.9, .03, 2.35, 5.3, slat, (4, 2, 1)[lod], False); S.box(W / 2 - 3.6, W / 2 - 1.3, 5.2, 6.1, 2.6, 2.75, WIT)
     S.box(gx - 2.7, gx + 2.7, 5.2, 9.8, -2, .02, '#aba495', SLABS); S.box(W / 2 - 3.1, W / 2 - 1.8, 5.2, 9.8, -2, .02, '#aba495', SLABS)   # the drive and the path to the road
     for f, (a, b, y) in enumerate(((-W / 2 + .6, W / 2 - 2.4, 2.4), (-W / 2 + 3.2, W / 2 - .4, .2))[:2]):
         z = 3 + 3.2 * f; S.box(a, b, -7, y, z, z + 3.1, (C, WIT)[f], PLASTER); S.box(a - .5, b + .5, -7, y + 2.1, z + 3.1, z + 3.35, WIT, PLASTER); q = a + (b - a) * (.3 if f else .0); panes(S, G, q + .4, b - .4, y + .06, z + .15, z + 2.75, k, sd + f)
@@ -213,21 +241,29 @@ def villa(lod, sd, W, C, T, slat):
     S.box(W / 2 - 6.4, W / 2 - .6, 3.1, 4.8, 3, 3.15, '#57aeb8') if sd % 2 else [brolly(S, -W / 2 + 3 + 3 * i, 3.9, 3, (WIT, '#e0b25a')[i % 2]) for i in range(2)]
     for i in range((9, 5, 2)[lod]): x = -W / 2 + .5 + W * i / (9, 5, 2)[lod]; S.blob((x, 4.95, 3.7), (.8, .45, .5), R.choice((GREEN, '#7a8a54', '#b8487c' if sd % 2 == 0 else GREEN_D, GREEN)), 6, 3, i, .3)
     return S, G
-def villaa(l): return villa(l, 1, 15, '#efebe2', '#a59c8c', '#8a6a4a')
-def villab(l): return villa(l, 2, 13, '#d9d4c8', '#8f887a', '#6f5a48')
-def villac(l): return villa(l, 3, 17, '#f4f1ea', '#b9ae9a', '#a0805c')
+def villaa(l): return villa(l, 1, 15, '#efebe2', '#a59c8c', '#7a6c5c')
+def villab(l): return villa(l, 2, 13, '#d9d4c8', '#8f887a', '#625a52')
+def villac(l): return villa(l, 3, 17, '#f4f1ea', '#b9ae9a', '#8c7d6a')
 
 
+def tree(S, x, y, h, r, c, lod, sd): S.cyl(x, y, -1, h * .6, .16, .11, '#6f5f50', (6, 4, 3)[lod], False); [S.blob((x + r * .5 * math.cos(k * 2.1 + sd), y + r * .4 * math.sin(k * 2.1 + sd), h * .72 + .35 * r * (k == 2)), (r * .8, r * .8, r * .62), hexc(c) * (1 + .07 * (k - 1)), (8, 6, 5)[lod], (4, 3, 2)[lod], k + sd, .22) for k in range(3 if lod < 2 else 1)]
+def gate(S, x0, x1, z0, z1, y, c, n, rail=True):
+    """Upright boards between posts, two rails across them."""
+    w = (x1 - x0) / n; [S.box(x0 + w * k + .02, x0 + w * (k + 1) - .02, y - .04, y + .04, z0, z1 + .1 * math.sin(math.pi * (k + .5) / n), hexc(c) * (1, .88, .95)[k % 3]) for k in range(n)]
+    if rail: [S.box(x0, x1, y + .04, y + .09, z, z + .13, hexc(c) * .72) for z in (z0 + .35, z1 - .45)]
 def tuinmuur(lod, b=False):
-    """12 m of garden wall at the road: a gate, a lamp, and what grows over it (bougainvillea, or a clipped hedge)."""
-    S, G = Soup(), (Soup() if lod == 0 else None); C, K = ('#b0a693', RUBBLE) if b else ('#ece7dc', PLASTER); H = 1.5 if b else 2.1; R = random.Random(8 + b); n = (13, 8, 4)[lod]
-    S.box(-6.05, 1.1, -.2, .2, -1.6, H, C, K); S.box(4.9, 6.05, -.2, .2, -1.6, H, C, K); S.box(-6.05, 1.1, -.27, .27, H, H + .12, WIT_D); S.box(4.9, 6.05, -.27, .27, H, H + .12, WIT_D)
-    for x in (1.1, 4.9): S.box(x - .3, x + .3, -.32, .32, -1.6, 2.7, C, K); S.box(x - .36, x + .36, -.38, .38, 2.7, 2.85, WIT_D); (G or S).box(x - .12, x + .12, -.12, .12, 2.85, 3.15, LIT)
-    for k in range(9 if lod < 2 else 1): x0, x1 = (1.4 + .355 * k, 1.4 + .355 * k + .32) if lod < 2 else (1.4, 4.6); S.box(x0, x1, -.06, .06, .05, 2.2 + .12 * math.sin(k / 8 * 3.14), '#4a5552' if b else '#7a5a3e', 0 if b else TIMBER)
-    for k in range(n):
-        x = -5.7 + 6.4 * (k + .5) / n
-        if b: S.box(x - 3.3 / n, x + 3.3 / n, -.75, .1, H - .3, 2.75 + R.uniform(-.05, .05), R.choice(('#5f7548', '#677d4d', '#586d43')))
-        else: r = R.uniform(.55, .95); S.blob((x, -.1 + R.uniform(-.2, .3), H + R.uniform(-.25, .35)), (r * 1.25, r * .75, r * .75), R.choice(('#c24a82', '#d0648f', '#b53d74', GREEN, '#d77fa0')), (8, 6, 5)[lod], (4, 3, 2)[lod], k, .32)
+    """12 m of garden front at the road: a gate and its drive, lamps, a wall with a creeper in many small tufts (or a low stone wall under a hedge), trees and shrubs behind."""
+    S, G = Soup(), (Soup() if lod == 0 else None); C, K = ('#a39d90', RUBBLE) if b else ('#e6e0d4', PLASTER); H = 1.0 if b else 1.75; R = random.Random(8 + b)
+    for x0, x1 in ((-6.05, 1.1), (4.9, 6.05)): S.box(x0, x1, -.2, .2, -1.6, H, C, K); S.box(x0, x1, -.27, .27, H, H + .1, WIT_D if not b else '#b5afa2')
+    for x in (1.1, 4.9): S.box(x - .28, x + .28, -.3, .3, -1.6, 2.2, C, K); S.box(x - .34, x + .34, -.36, .36, 2.2, 2.32, WIT_D); (G or S).box(x - .1, x + .1, -.1, .1, 2.32, 2.55, LIT)
+    gate(S, 1.4, 4.6, .08, 1.75, 0, '#56605c' if b else '#85705a', (11, 6, 1)[lod], lod < 2); S.box(1.3, 4.7, .1, 1.9, -1, .03, '#aba495', SLABS)
+    if b:
+        for k in range((9, 5, 2)[lod]): n = (9, 5, 2)[lod]; x = -5.9 + 6.8 * (k + .5) / n; S.blob((x, -.45, 1.15), (4.2 / n * 1.15, .55, .95 + R.uniform(-.08, .08)), R.choice(('#5f7050', '#6a7b59', '#566649')), (7, 6, 5)[lod], (4, 3, 2)[lod], k, .1)
+    else:
+        for k in range((24, 9, 3)[lod]):   # (it climbs over the wall in places and hangs down its face)
+            x = R.choice((-4.6, -4.2, -1.2, -.6)) + R.gauss(0, .62); r = R.uniform(.2, .4) * (1, 1.6, 2.4)[lod]; S.blob((x, .12 + R.uniform(-.15, .18), H - abs(R.gauss(0, .42)) + .2), (r * 1.3, r * .8, r), R.choice(('#a8587e', '#b97292', '#93476c', '#c796a6', '#6a7a54', '#5f7050', '#748460')), (6, 5, 4)[lod], (3, 2, 2)[lod], k, .35)
+    tree(S, -3.6 if b else -2.2, -3.4, 5.4 if b else 4.4, 1.9, '#62714c' if b else '#73805a', lod, 2 + b); tree(S, 5.6, -5.5, 6.4, 2.1, '#566549', lod, 5)
+    for k in range((5, 3, 0)[lod]): S.blob((-5.2 + 2.6 * k, -1.6 - (k % 2) * .8, .5), (.9, .8, .9 + .3 * (k % 2)), R.choice(('#66764f', '#7c8660', '#a98f9a')), 7, 3, k + 9, .25)
     return S, G
 
 
@@ -322,8 +358,9 @@ def havenpier(lod):
     return S
 
 
-ONE = {'peakrock', 'havenpier'}
-MODELS = [rockkransa, rockkransb, rockkransc, rockgala, rockgalb, rockhanga, rockhangb, rockgraniet, rockgranietb, rockstacksee, peakrock, tolhekarch, rockfort, rockluiperd, perdekamp, perdekampb, villaa, villab, villac, tuinmuur, strooka, strookb, strookc, hotela, hotelb, kramat, palmrock, paviljoen, havenpier]
+ONE = {'apostelpeaka', 'apostelpeakb', 'peakrock', 'havenpier'}
+TWO = {'rockstacksee', 'speelplek', 'tolhekarch', 'rockfort', 'rockluiperd', 'strooka', 'strookb', 'strookc', 'hotela', 'hotelb', 'kramat', 'paviljoen'}   # (one near level, one far)
+MODELS = [rockkransa, rockkransb, rockkransc, rockgala, rockgalb, rockhanga, rockhangb, rockgraniet, rockgranietb, rockstacksee, peakrock, apostelpeaka, apostelpeakb, speelplek, tolhekarch, rockfort, rockluiperd, perdekamp, perdekampb, villaa, villab, villac, tuinmuur, strooka, strookb, strookc, hotela, hotelb, kramat, palmrock, paviljoen, havenpier]
 def tuinmuurb(l): return tuinmuur(l, True)
 MODELS.append(tuinmuurb)
 
@@ -332,8 +369,8 @@ def main():
     out = {'format': 'bikefree-scenery-1', 'positionScale': 50, 'note': "Chapman's Peak — tools/blender/kaap/chapdrive.py", 'assets': {}}; A = out['assets']
     for f in MODELS:
         n = f'za_{f.__name__}'; row = []
-        for l in range(1 if f.__name__ in ONE else 3):
-            r = f(l); s, g = r if isinstance(r, tuple) else (r, None); A[n if l == 0 else f'{n}-lod{l}'] = s.pack(); row.append(len(s.P) // 3)
+        for l, want in enumerate((0,) if f.__name__ in ONE else (0, 2) if f.__name__ in TWO else (0, 1, 2)):
+            r = f(want); s, g = r if isinstance(r, tuple) else (r, None); A[n if l == 0 else f'{n}-lod{l}'] = s.pack(); row.append(len(s.P) // 3)
             if g is not None and g.P: A[f'{n}-glow'] = g.pack(); row.append(f'glow {len(g.P) // 3}')
         print(n, *row)
     json.dump(out, open(OUT, 'w'), separators=(',', ':'))
