@@ -81,7 +81,7 @@ def krans(lod, H, sd, W=14.):
     for i in range(n + 1):
         u = i / n; x = (u - .5) * W; e = max(0, abs(u - .5) * 2 - .62) / .38; top = H * (1 - .42 * e ** 2) * (1 + .13 * f(x * .9, 3)); row, col = [], []; block = cr[int(u * 9.99)]
         for k, z in enumerate(zs):
-            zz = min(z, top); lean = .9 - max(0, zz) * .27 - 3.6 * e ** 2.2 + .5 * f(x, zz * .8) + (block if zz > 1.4 else block * .4)
+            zz = min(z, top); lean = .8 - max(0, zz) * .16 - 3.6 * e ** 2.2 + .5 * f(x, zz * .8) + (block if zz > 1.4 else block * .4)
             o = off[k] if zz > 1.4 else .25
             if k and k < len(zs) - 1 and zz > 1.4: row.append((x, lean + o, zz)); row.append((x, lean + off[k + 1 if k + 1 < len(off) else k] - .12, zz + (.12 if z < top else 0)))
             else: row.append((x, lean + o, zz))
@@ -90,8 +90,8 @@ def krans(lod, H, sd, W=14.):
     m = min(map(len, X)); X = np.array([r[:m - 2] + r[-2:] for r in X], float); C = np.array([r[:m - 2] + r[-2:] for r in C]); S.grid(X[::-1], C[::-1])
     if lod < 2:
         for k in range((9, 4)[lod]):   # fynbos rooted on the ledges
-            x = R.uniform(-.36, .36) * W; z = R.uniform(.35, .95) * H; y = .9 - z * .27 + .35; r = R.uniform(.3, .62); S.blob((x, y - .35, z), (r * 1.3, r, r * .8), R.choice((GREEN, '#7c8a5a', '#8a8f62')), (7, 5)[lod], 3, k, .3)
-        for k in range((6, 3)[lod]): x = R.uniform(-.45, .45) * W; r = R.uniform(.25, .6); S.blob((x, 1.5 + R.uniform(0, .5), 0), (r * 1.3, r, r * .9), R.choice(GRAN + BEDS[:3]), 7, 4, k + 30, .25)
+            x = R.uniform(-.36, .36) * W; z = R.uniform(.35, .95) * H; y = .8 - z * .16 + .3; r = R.uniform(.3, .62); S.blob((x, y - .35, z), (r * 1.3, r, r * .8), R.choice((GREEN, '#7c8a5a', '#8a8f62')), (7, 5)[lod], 3, k, .3)
+        for k in range((6, 3)[lod]): x = R.uniform(-.45, .45) * W; r = R.uniform(.25, .6); S.blob((x, 1.1 + R.uniform(0, .3), 0), (r * 1.3, r, r * .9), R.choice(GRAN + BEDS[:3]), 7, 4, k + 30, .25)
     return S
 def rockkransa(l): return krans(l, 9.5, 3)
 def rockkransb(l): return krans(l, 13.5, 11)
