@@ -315,12 +315,12 @@ def boto(lod):
     return M
 
 
-PAVE = ('#b9b5ab', '#aeaaa0', '#c3beb2', '#b4afa3', '#a7a398')
+PAVE = ('#bfb29a', '#b5a88f', '#c8bca4', '#baad95', '#b0a38b')
 
 
-def walk(M, lod, y0=-2.2, y1=2.2, seed=1, x0=-6., x1=6.):
+def walk(M, lod, y0=-2.2, y1=2.3, seed=1, x0=-6.25, x1=6.25):
     """Twelve metres of raised pavement: a granite kerb to the road (+Y), slabs in broken tones, a line of yellow tactile tiles. Its top at 0."""
-    R = random.Random(seed); bx(M, x0, x1, y0, y1, -1.9, -.01, '#8f8b82', skip=('b', 't')); bx(M, x0, x1, y1 - .28, y1 + .02, -1.0, .02, '#d2ccbe', skip=('b',)); n, m = ((10, 3), (3, 1))[lod > 0]; w, d = (x1 - x0) / n, (y1 - .28 - y0) / m
+    R = random.Random(seed); bx(M, x0, x1, y0, y1, -1.9, -.01, '#8f8a80', skip=('b', 't')); bx(M, x0, x1, y1 - .28, y1 + .02, -1.0, .02, '#bdb5a6', skip=('b',)); n, m = ((10, 3), (3, 1))[lod > 0]; w, d = (x1 - x0) / n, (y1 - .28 - y0) / m
     for i in range(n):
         for j in range(m): a, b, c, e = x0 + i * w, x0 + (i + 1) * w, y0 + j * d, y0 + (j + 1) * d; M.face([(a, c, 0), (b, c, 0), (b, e, 0), (a, e, 0)], R.choice(PAVE))
     if lod == 0: M.face([(x0, .28, .008), (x1, .28, .008), (x1, .58, .008), (x0, .58, .008)], '#cfae4a')
@@ -328,9 +328,14 @@ def walk(M, lod, y0=-2.2, y1=2.2, seed=1, x0=-6., x1=6.):
 
 def icho(M, x, y, lod, h=7.6, seed=1):
     """A street ginkgo in its iron-framed pit: a pale trunk, the narrow crown in April's yellow-green."""
-    R = random.Random(seed); lod == 0 and bx(M, x - .7, x + .7, y - .7, y + .7, .005, .04, '#6b5a45', skip=('b',)); cyl(M, x, y, 0, h * .55, .15, '#8d8272', 6 if lod == 0 else 3, .08); n = 7 if lod == 0 else 5
-    for k, (z0, z1, r0, r1) in enumerate(((.3, .5, .55, 1.65), (.44, .72, 1.75, 1.15), (.62, .88, 1.45, .6), (.8, 1.03, .85, .05)) if lod == 0 else ((.3, .55, .6, 1.6), (.5, 1., 1.7, .05))):
-        dx, dy = R.uniform(-.22, .22), R.uniform(-.22, .22); cyl(M, x + dx, y + dy, h * z0, h * z1, r0, ('#8fa648', '#a3b854', '#b2c45e', '#c0cf6c')[k], n, r1)
+    R = random.Random(seed); lod == 0 and bx(M, x - .7, x + .7, y - .7, y + .7, .005, .04, '#6b5a45', skip=('b',)); cyl(M, x, y, 0, h * .62, .15, '#8d8272', 6 if lod == 0 else 3, .07); n = 9 if lod == 0 else 6; C = ('#68823a', '#748f40', '#809a48', '#8ca552', '#97ae5c')
+    B = ((0, 0, .46, 1.35, .13), (.62, .3, .5, .95, .11), (-.55, -.35, .56, 1.0, .12), (.15, -.5, .64, 1.05, .12), (-.3, .45, .7, .95, .12), (.3, .1, .78, .95, .12), (-.05, 0, .91, .62, .1)) if lod == 0 else ((0, 0, .5, 1.35, .15), (0, 0, .75, 1.1, .16))
+    for k, (dx, dy, z, rr, hh) in enumerate(B):      # rounded tufts, the crown narrow and a little ragged
+        c = C[min(4, 1 + k // 2 if k % 2 else k // 2 + 1)]; a0 = R.uniform(0, 1)
+        for (z0, r0), (z1, r1), q in (((-1, .35), (-.35, .95), 0), ((-.35, .95), (.35, .85), 0), ((.35, .85), (1, .2), 1)) if lod == 0 else (((-1, .4), (0, 1), 0), ((0, 1), (1, .1), 1)):
+            P0 = [(x + dx + math.cos((i + a0) / n * math.tau) * rr * r0, y + dy + math.sin((i + a0) / n * math.tau) * rr * r0, h * (z + hh * z0)) for i in range(n)]; P1 = [(x + dx + math.cos((i + a0) / n * math.tau) * rr * r1, y + dy + math.sin((i + a0) / n * math.tau) * rr * r1, h * (z + hh * z1)) for i in range(n)]
+            for i in range(n): j = (i + 1) % n; M.face([P0[i], P0[j], P1[j], P1[i]], c if not q else C[min(4, C.index(c) + 1)])
+            q and M.face(P1, C[4])
 
 
 def guard(M, x0, x1, y, lod):
@@ -347,28 +352,28 @@ def hedge(M, x0, x1, y0, y1, lod, h=.75, seed=1, flower=False):
 
 def hodo(lod):
     """A pavement: ginkgo, azalea hedge, guard pipe, two people out for the evening."""
-    M = K.Mesh(f'hodo-{lod}'); walk(M, lod); icho(M, -3.4, 1.15, lod, 7.8, 2); hedge(M, -2.4, 1.6, .8, 1.5, lod, .7, 3, True); guard(M, 2.3, 5.9, 1.7, lod)
+    M = K.Mesh(f'hodo-{lod}'); walk(M, lod); icho(M, -3.4, .7, lod, 7.8, 2); hedge(M, -2.4, 1.6, .55, 1.3, lod, .7, 3, True); guard(M, 2.3, 5.9, 1.45, lod)
     if lod == 0: person(M, 3.4, -.8, .0, '#4f6fa0', sit=False, n=5); person(M, 4.1, -.75, .0, '#e9a3b8', sit=False, n=5)
     return M
 
 
 def hodob(lod):
     """The next twelve metres: ginkgo, bicycles at a rack, two drinks machines against the wall, a letter box."""
-    M = K.Mesh(f'hodob-{lod}'); walk(M, lod, seed=5); icho(M, 3.2, 1.15, lod, 7.0, 7); hedge(M, 4.2, 5.9, .8, 1.5, lod, .7, 4, True); guard(M, -5.9, -2.6, 1.7, lod)
+    M = K.Mesh(f'hodob-{lod}'); walk(M, lod, seed=5); icho(M, 3.2, .7, lod, 7.0, 7); hedge(M, 4.2, 5.9, .55, 1.3, lod, .7, 4, True); guard(M, -5.9, -2.6, 1.45, lod)
     for x, c in ((-4.6, '#c8343a'), (-3.5, '#e9ecec')): bx(M, x - .5, x + .5, -2.1, -1.4, 0, 1.85, c, skip=('b',)); (glow if N.G is not None else lambda *a, **k: None)(x - .42, x + .42, -1.39, -1.37, .95, 1.74, '#dff2f6', skip=('s', 'e', 'w', 't', 'b'))
     if lod == 0:
         for k in range(5):
             x = -1.9 + k * .75; c = ('#3f6f9a', '#c8505a', '#dfe0dc', '#2f5f52', '#e2a82e')[k]
-            for y in (.75, 1.75): P = [(x, y + math.cos(t / 8 * math.tau) * .32, .34 + math.sin(t / 8 * math.tau) * .32) for t in range(8)]; [bar(M, a, b, .025, DARK, 3) for a, b in zip(P, P[1:] + P[:1])]
-            for a, b in (((x, .75, .34), (x, 1.1, .8)), ((x, 1.1, .8), (x, 1.6, .85)), ((x, 1.75, .34), (x, 1.6, .95)), ((x, 1.15, .3), (x, 1.6, .85)), ((x, .75, .34), (x, 1.15, .3)), ((x - .25, 1.6, .98), (x + .25, 1.6, .98))): bar(M, a, b, .03, c, 3)
-            bx(M, x - .08, x + .08, .95, 1.25, .84, .9, DARK)
+            for y in (.35, 1.35): P = [(x, y + math.cos(t / 8 * math.tau) * .32, .34 + math.sin(t / 8 * math.tau) * .32) for t in range(8)]; [bar(M, a, b, .025, DARK, 3) for a, b in zip(P, P[1:] + P[:1])]
+            for a, b in (((x, .35, .34), (x, .7, .8)), ((x, .7, .8), (x, 1.2, .85)), ((x, 1.35, .34), (x, 1.2, .95)), ((x, .75, .3), (x, 1.2, .85)), ((x, .35, .34), (x, .75, .3)), ((x - .25, 1.2, .98), (x + .25, 1.2, .98))): bar(M, a, b, .03, c, 3)
+            bx(M, x - .08, x + .08, .55, .85, .84, .9, DARK)
         cyl(M, 1.9, -1.6, 0, 1.25, .28, '#c03a30', 8); cyl(M, 1.9, -1.6, 1.25, 1.42, .34, '#c03a30', 8, .1); person(M, .3, -1.0, 0, '#e2b04a', sit=False, n=5)
     return M
 
 
 def hodoc(lod):
     """A quiet pavement beside a park: slabs, a long clipped hedge at the back, guard pipe."""
-    M = K.Mesh(f'hodoc-{lod}'); walk(M, lod, seed=8); hedge(M, -5.9, 5.9, -2.15, -1.35, lod, 1.0, 6); guard(M, -5.8, -2.0, 1.75, lod); hedge(M, -1.4, 5.8, 1.1, 1.7, lod, .6, 9, True); return M
+    M = K.Mesh(f'hodoc-{lod}'); walk(M, lod, seed=8); hedge(M, -5.9, 5.9, -2.15, -1.35, lod, 1.0, 6); guard(M, -5.8, -2.0, 1.45, lod); hedge(M, -1.4, 5.8, .8, 1.45, lod, .6, 9, True); return M
 
 
 def sakub(lod):
@@ -409,6 +414,8 @@ def main():
         N.G = None; assets[f'jp_{f.__name__}'] = tuple(lods)
         if getattr(g, 'F', None) or getattr(g, 'faces', None) or getattr(g, 'f', None): assets[f'jp_{f.__name__}-glow'] = ([g.obj()],)
     K.export_lods('models/nippon/machi.json', assets, scale=50, note='The Japan row (Tokyo\u2019s streets and moat side) \u2014 tools/blender/nippon/tokyo_machi.py')
+    import json      # the pavements stay in their own colours: the trim sheet's stone put rust on their kerbs
+    f = os.path.join(K.ROOT, 'models/nippon/machi.json'); d = json.load(open(f)); [a.pop('osTrim', None) for n, a in d['assets'].items() if n.split('-')[0] in ('jp_hodo', 'jp_hodob', 'jp_hodoc', 'jp_sakub', 'jp_saku', 'jp_hiroba')]; json.dump(d, open(f, 'w'), separators=(',', ':'))
 
 
 if __name__ == '__main__': main()

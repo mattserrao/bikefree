@@ -75,6 +75,17 @@ def dig(M, ds, c):
     return M
 
 
+def town(M, ds, c, north, west, mlat, mlon):
+    """The town's side of the moats: what the ride's outer side can be walked to from, the moats' gaps (gates, causeways) shut."""
+    import numpy as np
+    from scipy import ndimage
+    from japan_scenes import spot
+    wet = ndimage.distance_transform_edt(M == 0) * c < 45; shut = ~(ndimage.distance_transform_edt(wet) * c > 45) & ~(M > 0); P = [spot('tokyo', m, 0)[:2] for m in range(2960, 4560, 5)]
+    for a, b in P: y, x = int((north - a) * mlat / c), int((b - west) * mlon / c); shut[y - 3:y + 4, x - 3:x + 4] = False
+    lab, _ = ndimage.label(shut); keep = {lab[int((north - a) * mlat / c), int((b - west) * mlon / c)] for m, l in ((1550, -30), (1900, -30), (2150, -14), (2400, 30), (2800, 12), (5000, 30), (6200, 40), (6800, 30)) for a, b in (spot('tokyo', m, l)[:2],)}
+    return np.isin(lab, [k for k in keep if k])
+
+
 def open_grid():
     import numpy as np
     b = gzip.open(GRID).read(); n = struct.unpack('<I', b[4:8])[0]; G = json.loads(b[8:8 + n]); at = 8 + n + (4 - (8 + n) % 4) % 4
@@ -94,7 +105,7 @@ def main():
     M, ds, road, c, names = field(G['north'], G['west'], mlat, mlon, nx, ny, fm); M = dig(M, ds, c); k = int(fm / c)
     H = np.full((ny, nx), np.nan)
     for q, b in zip(F['h'], F['blocks']): j, i = b // F['bnx'] * B, b % F['bnx'] * B; h, w = min(B + 1, ny - j), min(B + 1, nx - i); H[j:j + h, i:i + w] = q[:h, :w]
-    dm, (iy, ix) = ndimage.distance_transform_edt(M == 0, return_indices=True); dm *= c; of = M[iy, ix]; nearer = (ds < ds[iy, ix] - 3) | (ds < 30); din = ndimage.distance_transform_edt(M > 0) * c
+    dm, (iy, ix) = ndimage.distance_transform_edt(M == 0, return_indices=True); dm *= c; of = M[iy, ix]; nearer = town(M, ds, c, G['north'], G['west'], mlat, mlon) | (ds < 30); din = ndimage.distance_transform_edt(M > 0) * c
     lv = np.array([0] + [MOATS[n][0] for n in names])[of]; wh = np.array([0] + [MOATS[n][1] for n in names])[of]
     s = (slice(None, None, k), slice(None, None, k)); m, dm, of, nearer, ds, road, lv, wh = (x[s] for x in (M, dm, of, nearer, ds, road, lv, wh)); ok = ~np.isnan(H) & (dm < 60)
     # palace side: under the wall's 8 m the bed goes on, then its top, then the ground as surveyed; a grass bank (no wall) climbs to it
