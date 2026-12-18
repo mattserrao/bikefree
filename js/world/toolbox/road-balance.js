@@ -26,7 +26,7 @@ export const ROAD_BALANCE = {
   "Silverton & Mundi Mundi": [1.01, 1.3, 1.31],
   "Snaefell Mountain": [1.01, 1.01, 0.94],
   "Stelvio": [1.08, 1.0, 0.85],
-  "Sydney Harbour": [1.8, 1.8, 1.15],
+  "Sydney Harbour": [1.45, 1.55, 1.4],
   "The Atlantic Road": [1.33, 1.36, 1.46],
   "Tizi n’Tichka": [1.01, 1.01, 0.93],
   "Tokyo": [1.35, 1.8, 1.73],
