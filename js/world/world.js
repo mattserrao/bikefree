@@ -25,11 +25,13 @@ import { PerfMonitor } from './perf.js';
 import { HAZE, AERIAL, AERIAL_COLOR, installHaze } from './toolbox/atmosphere/haze.js';
 import { vistaConfig } from './toolbox/atmosphere/vista.js';
 import { ShaderWarmer } from './toolbox/core/shader-warm.js';   // [osn-v5] scene.shaderWarm: programs for streamed-in scenery compile ahead, not at their first draw
-import { decorateRoad, frenchMarkings, germanMarkings, germanShoulder } from './toolbox/materials/road-surface.js';
+import { roadRegion, townStretches, cityCourse } from './toolbox/region.js';   // [route polish 3]
+import { decorateRoad, frenchMarkings, germanMarkings, germanShoulder, roadsideMaterial } from './toolbox/materials/road-surface.js';
 import { SURFACE, SURFACE_SUN, SURFACE_GLSL, loadSurfaceDetail, SURFACE_A, SURFACE_A_ON } from './toolbox/materials/surface-detail.js';   // [suite]
 import { denseRoad, ribbonSections, apronFades } from './road-align.js';   // [road-align] [smooth-turns] [F133]
 import { ghostAt, undergroundAt } from './ghost.js';   // [road-align]
 import { BakedLighting } from './toolbox/atmosphere/baked-light.js';   // [baked-light]
+import { buildRoadOn } from './toolbox/roadside/road-on.js';   // [route polish 4]
 import { CourseArches } from './toolbox/roadside/course-arches.js';
 import { GhostRider } from './toolbox/life/ghost-rider.js';   // [1.3.2] your best, beside you
 import { runSlice, due } from './toolbox/core/jobs.js';   // [F30] areas built in frame slices on the ride
@@ -207,14 +209,20 @@ export class World {
 
     const city = route.scene?.terrain === 'authored-city';
     const widthAt = city ? streetWidthAt(this.terrain.landscape) : null;   // [F133]
-    this.shoulder = makeRibbon(route, this.index, ROAD_WIDTH + (city ? 4 : this.stylized ? 1.6 : 3.4), city ? .09 : 0.05, makeGravelTexture(this.stylized, city), 3, { polygonOffsetFactor: city ? -1.8 : -1, polygonOffsetUnits: city ? -1.8 : -1 }, widthAt);
+    // [route polish 3] a country route: its road's colour and lines, the ground at its edge, and where it runs through a town or over a bridge
+    const region = this.stylized ? roadRegion(route.scene) : null;
+    const roadside = region && { region, towns: townStretches(route, this.index, { buildings: this.terrain.footprintPlan?.buildings, boards: route.scene.boards || [], zones: route.scene.andenes?.zones || [], city: cityCourse(route.scene) }), clean: (route.scene.bridges || []).filter((b) => b.toM > b.fromM).map((b) => [b.fromM, b.toM]) };
+    this.roadside = roadside;
+    this.shoulder = makeRibbon(route, this.index, ROAD_WIDTH + (city ? 4 : region ? 3.2 : this.stylized ? 1.6 : 3.4), city ? .09 : 0.05, region ? null : makeGravelTexture(this.stylized, city), 3, { polygonOffsetFactor: city ? -1.8 : -1, polygonOffsetUnits: city ? -1.8 : -1 }, widthAt, roadside);
     this.shoulder.visible = !this.wireframe;   // no gravel verge on a wireframe placeholder
     this.scene.add(this.shoulder);
     const junctions = city ? junctionPlan(this.terrain.landscape, this.index, route) : null;   // [junctions]
     if (junctions) cutRouteRibbon(this.shoulder, junctions, denseRoad(route, this.index)[0].dist);   // [junctions] no shoulder inside a junction (its stations: the drawn curve's)
-    this.road = makeRoad(route, this.index, { widthAt });
+    this.road = makeRoad(route, this.index, { widthAt, roadside });
     if (this.road.userData.deMarks) germanShoulder(this.shoulder.material, this.road.userData.deMarks, { widthM: ROAD_WIDTH + 4, repeatM: 3 });   // [osnabrueck]
     this.scene.add(this.road);
+    // [route polish 4] the road goes on past a one-way stage's end (toolbox/roadside/road-on.js), in the road's own materials
+    if (this.terrain.roadOn) { const mat = (o) => { let m = null; o.traverse((q) => { m ||= q.material; }); return m; }; this.roadOn = buildRoadOn(this.terrain.roadOn, { road: mat(this.road), shoulder: mat(this.shoulder), endS: route.turnS }); this.roadOn.visible = !this.wireframe; this.terrain.group.add(this.roadOn); }
     // the area drawn (one, unless this is a city of areas: then more are built and swapped in as the path goes)
     this.area = { id: this.areaSet?.id ?? null, route, index: this.index, terrain: this.terrain, road: this.road, shoulder: this.shoulder, ready: true };
     this.areas = new Map([[this.area.id, this.area]]);
@@ -1483,7 +1491,7 @@ function makeRoad(route, index, opts = {}) {
       ctx.fillStyle = `rgba(${g},${g + 3},${g + 5},.3)`;
       ctx.fillRect(Math.random() * c.width, Math.random() * c.height, .6, 1);
     }
-    if (route.scene?.road?.markings === 'fr' || route.scene?.road?.markings === 'de' || route.scene?.road?.markings === 'co') {   // ([ascenso polish] co: Colombia)
+    if (opts.roadside || route.scene?.road?.markings === 'fr' || route.scene?.road?.markings === 'de' || route.scene?.road?.markings === 'co') {   // ([ascenso polish] co: Colombia)
       // French roads: no paint in the texture; road-surface.js draws it in metres by the French rules
       // ([osnabrueck] German roads, "de": the paint and the surface by stretch, from the scene's road.stretches)
     } else if (route.scene?.road?.markings === 'eu') {
@@ -1507,10 +1515,10 @@ function makeRoad(route, index, opts = {}) {
   const mat = stylized ? new THREE.MeshStandardMaterial({ ...roadOptions, roughness: .94, metalness: .015 }) : new THREE.MeshLambertMaterial(roadOptions);
   // road surface by area and condition (js/world/toolbox/materials/road-surface.js): the scene's "road" block
   const de = stylized && route.scene.road?.markings === 'de';   // [osnabrueck] German markings and surfaces by stretch
-  const mk = route.scene.road?.markings;
-  const marks = stylized && (mk === 'fr' || mk === 'co') ? frenchMarkings(route.scene.road, route, index, { widthM: ROAD_WIDTH, boards: route.scene.boards || [], co: mk === 'co' })
+  const mk = route.scene.road?.markings, rs = opts.roadside, sceneRoad = route.scene?.road || (rs ? { surface: 'worn' } : null);
+  const marks = rs ? frenchMarkings(sceneRoad, route, index, { widthM: ROAD_WIDTH, boards: route.scene.boards || [], co: mk === 'co', ...rs }) : stylized && (mk === 'fr' || mk === 'co') ? frenchMarkings(route.scene.road, route, index, { widthM: ROAD_WIDTH, boards: route.scene.boards || [], co: mk === 'co' })
     : de ? germanMarkings(route.scene.road, route, { widthM: ROAD_WIDTH }) : null;
-  if (stylized && route.scene.road) decorateRoad(mat, route.scene.road, { widthM: ROAD_WIDTH, repeatM: 24, marks });
+  if (stylized && sceneRoad) decorateRoad(mat, sceneRoad, { widthM: ROAD_WIDTH, repeatM: 24, marks });
   if (stylized && route.scene?.suite?.kit === 'common') addSurfaceDetail(mat, 0, 3.2);   // [suite] the asphalt's aggregate, lit by the sun (the free-ride maps' road detail)
   if (stylized) {
     const data = new Uint8Array(128 * 128 * 4);
@@ -1616,7 +1624,7 @@ function fadeColors(alpha, n) {
 }
 
 // ---------- Shoulders ----------
-function makeRibbon(route, index, width, lift, tex, repeatM, offset, widthAt = null) {
+function makeRibbon(route, index, width, lift, tex, repeatM, offset, widthAt = null, roadside = null) {
   [route, index] = denseRoad(route, index);   // [road-align]
   const n = roadPoints(route);
   const pos = new Float32Array(n * 2 * 3), uv = new Float32Array(n * 2 * 2);
@@ -1645,7 +1653,14 @@ function makeRibbon(route, index, width, lift, tex, repeatM, offset, widthAt = n
   geo.setIndex(idx);
   geo.computeVertexNormals();
   if (fade) geo.setAttribute('color', new THREE.BufferAttribute(fadeColors(fade.alpha, n), 4));
-  const mat = new THREE.MeshLambertMaterial({ map: tex, transparent: true, depthWrite: false, polygonOffset: true, vertexColors: !!fade, ...offset });
+  if (roadside) {   // (none on a bridge's deck, nor in a tunnel)
+    const bare = [...roadside.clean, ...(route.scene.mountainRoad?.tunnels || []).map((t) => [t.fromM, t.toM])], c = new Float32Array(n * 8).fill(1);
+    for (let i = 0; i < n; i++) if (bare.some(([a, b]) => route.dist[i] >= a - 4 && route.dist[i] <= b + 4)) c[i * 8 + 3] = c[i * 8 + 7] = 0;
+      else if (roadside.towns.some(([a, b]) => route.dist[i] >= a && route.dist[i] <= b)) c[i * 8 + 3] = c[i * 8 + 7] = .5;   // (a town's: a narrow strip of grit)
+    geo.setAttribute('color', new THREE.BufferAttribute(c, 4));
+  }
+  const mat = roadside ? roadsideMaterial(roadside.region, { widthM: width, roadM: ROAD_WIDTH, repeatM, offset, vertexColors: true })
+    : new THREE.MeshLambertMaterial({ map: tex, transparent: true, depthWrite: false, polygonOffset: true, vertexColors: !!fade, ...offset });
   const mesh = new THREE.Mesh(geo, mat);
   mesh.renderOrder = 1;
   return chunkAlong(mesh);   // [cull] in ~3 km pieces, each culled (core/chunk-mesh.js)

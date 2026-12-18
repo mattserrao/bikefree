@@ -379,7 +379,15 @@ def chari(lod):
     bx(M, 4.2, 4.3, -.9, .9, .8, 2.2, '#e9e6dc'); bx(M, 4.18, 4.2, -.8, .8, .95, 2.05, '#9ac4d8'); bx(M, 4.17, 4.18, -.8, .5, 1.4, 1.46, '#2f6fc8'); [bar(M, (4.25, y, 0), (4.25, y, .85), .05, '#8a9498', 4) for y in (-.8, .8)]; return M
 
 
-def teibo(lod): M = K.Mesh(f'teibo-{lod}'); bx(M, -3, 3, -.35, .1, -2.5, .95, '#b5b2a8', skip=('b',)); bx(M, -3, 3, -.45, .15, .95, 1.1, '#c4c1b6'); bx(M, -3, 3, .1, .12, .28, .4, '#3f7fc0'); return M
+def teibo(lod):
+    """Six metres of sea wall: cast panels with open joints and tie holes between ribs, a worn coping, weep holes with their streaks, a kerb at the foot."""
+    M = K.Mesh(f'teibo-{lod}'); C, D, L = '#a9a598', '#8e8b80', '#bcb8aa'; bx(M, -3, 3, -.35, .04, -2.5, .95, D, skip=('b',)); bx(M, -3, 3, -.47, .2, .95, 1.13, L)
+    if lod == 2: return M
+    for k in range(3):
+        x = -3 + 2 * k; bx(M, x + .03, x + 1.97, .04, .1, -.6, .9, (C, '#b1ad9f', '#a29e92')[k]); bx(M, x - .07, x + .07, .04, .17, -.6, .95, D)
+        bx(M, x + .9, x + 1.04, .1, .105, -.6, .26, '#7c7a6e'); bx(M, x + .03, x + 1.97, .1, .103, -.6, .02, '#8b8a72')
+        if lod == 0: [bx(M, x + a - .035, x + a + .035, .1, .112, z - .035, z + .035, '#6f6d64') for a in (.4, 1.6) for z in (.28, .68)]; bx(M, x + .9, x + 1.04, .1, .16, .26, .36, '#5d5b54')
+    bx(M, -3, 3, .04, .42, -.8, .07, '#9d9a8e'); return M
 
 
 # ------------------------------------------------------------------ Kyoto

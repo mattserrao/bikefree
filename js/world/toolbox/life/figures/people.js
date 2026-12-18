@@ -12,6 +12,7 @@
 import * as THREE from '../../../../../vendor/three.js';
 import { FRAMES, BONES, CLIP_META, CLIP_DATA } from './clips.js';
 import { PERSON, BIKE, HOLD, FISH_HAND } from './rig.js';
+import { HASH_GLSL } from '../../materials/glsl-noise.js';
 import { anchor } from '../../core/shader-patch.js';   // [review 27 Nov] T8: a missing shader anchor throws
 import { inView } from '../../core/in-view.js';   // [cull] the shared on-screen test
 
@@ -458,7 +459,32 @@ const GLSL_COLOR = `
       vColor.rgb = (color * clamp(1. - mk.x - mk.y - mk.z - mk.w, 0., 1.) + iA * mk.x + iB * mk.y + iC * mk.z + hair * mk.w) * aAO;
     }`;
 
-function patch(shader, uniforms, depth) {
+// [route polish 5, 17 Dec 2026] (the owner, Trollstigen: "fans should be better modelled") cloth close up, on country routes' front row: folds, seams,
+// a belt, collars and cuffs, striped, banded and printed shirts, denim, hair in strands; colours a little less plastic. Drawn in the bind pose.
+const CLOTH_V = `
+  varying vec3 vFp; varying vec4 vFm; flat varying float vFr;`;
+const CLOTH_F = `
+  { float sn = fract(vFr * 7.31), x = vFp.x, y = vFp.y; bool front = vFp.z > 0.;
+    float fold = vn2(vec2(x * 26. + y * 9., y * 10. + vFr * 40.)) * .6 + vn2(vec2(x * 60., y * 23.)) * .4; vec3 c = diffuseColor.rgb;
+    float gl = dot(c, vec3(.3, .59, .11));
+    if (vFm.x > .5) {                       // the shirt
+      c = mix(vec3(gl), c, .84);
+      float hue = fract(vFr * 13.7); vec3 other = hue < .4 ? vec3(.86, .84, .78) : hue < .7 ? vec3(.05, .07, .13) : mix(vec3(.6, .08, .06), vec3(.75, .5, .08), step(.85, hue));
+      if (sn < .2) c = mix(c, other, step(.5, fract(y * 14.)) * .85);                                            // hoops
+      else if (sn < .32) c = mix(c, other, smoothstep(.015, .0, abs(y - 1.27) - .05) * .9);                       // a chest band
+      else if (sn < .44 && front) c = mix(c, other, step(abs(x), .07) * step(abs(y - 1.27), .055) * step(.42, vn2(vec2(x * 70., y * 46.) + vFr * 90.)));   // a print
+      else if (sn < .56) { vec2 q = abs(fract(vec2(x * 16., y * 13.)) - .5); c = mix(c, c * .55, step(.34, max(q.x, q.y)) * .55); }   // checks
+      else if (sn < .68 && front) c = mix(c, vec3(.8), smoothstep(.005, .002, abs(x)) * .8);                      // a zip
+      c *= .74 + .42 * fold; if (y > 1.43 && abs(x) < .12) c *= .72; if (y < 1.0 && abs(x) < .16) c *= .8;
+    } else if (vFm.y > .5) {                // trousers, skirts, caps
+      c = mix(vec3(gl), c, .88); if (y < 1.3) { c *= .78 + .36 * fold + .12 * (vn2(vec2(x, y) * 190.) - .5);
+        if (y > .955 && y < 1.) c = front && abs(x) < .018 ? vec3(.55, .48, .3) : c * .35;                         // the belt and its buckle
+        c *= 1. - .3 * smoothstep(.006, .002, abs(abs(x) - .135)) * step(y, .93); }
+    } else if (vFm.z > .5) { c *= .93 + .14 * vn2(vec2(x * 30., y * 30.)); if (y > 1.56 && front) c = mix(c, c * vec3(1.12, .82, .78), smoothstep(.035, .01, length(vec2(abs(x) - .045, y - 1.615))) * .5); }
+    else if (vFm.w > .5) c *= .62 + .75 * vn2(vec2(x * 95. + vFp.z * 60., y * 9.));
+    diffuseColor.rgb = c; }`;
+
+function patch(shader, uniforms, depth, cloth = false) {
   Object.assign(shader.uniforms, uniforms);
   shader.vertexShader = shader.vertexShader.replace(anchor('#include <common>'), `#include <common>\n${GLSL_COMMON}`);
   if (depth) {
@@ -468,6 +494,10 @@ function patch(shader, uniforms, depth) {
       .replace(anchor('#include <beginnormal_vertex>'), 'figSkin(position, normal);\nvec3 objectNormal = figN;')
       .replace(anchor('#include <begin_vertex>'), 'vec3 transformed = figHide > .5 ? vec3(0.) : figP;')
       .replace(anchor('#include <color_vertex>'), `#include <color_vertex>\n${GLSL_COLOR}`);
+    if (cloth) {
+      shader.vertexShader = shader.vertexShader.replace(anchor('#include <common>'), `#include <common>\n${CLOTH_V}`).replace('vColor.rgb = (color *', 'vFp = position; vFm = mk; vFr = fract(iAnim.y * 3.17 + iLook.y * 11.3 + iLook.x * 5.1); vColor.rgb = (color *');
+      shader.fragmentShader = shader.fragmentShader.replace(anchor('#include <common>'), `#include <common>\n${HASH_GLSL}\n${CLOTH_V}`).replace(anchor('#include <color_fragment>'), `#include <color_fragment>\n${CLOTH_F}`);
+    }
     // a soft rim of sky light on the edges turned from the camera: reads the shape (shoulders, head, limbs) against
     // the background at no geometry cost — a few instructions a fragment
     shader.fragmentShader = shader.fragmentShader.replace(anchor('#include <emissivemap_fragment>'), `#include <emissivemap_fragment>
@@ -480,13 +510,13 @@ function patch(shader, uniforms, depth) {
  * near { value: Vector4(x, y, z, nearRadius) } and mid { value: midRadius }, shared with the Crowd that draws the
  * near band; nearMode 1 shows only instances between the two radii, 2 only those past the middle one.
  */
-export function figureMaterial(uTime, { near = null, mid = null, nearMode = 0 } = {}) {
+export function figureMaterial(uTime, { near = null, mid = null, nearMode = 0, cloth = false } = {}) {
   const uniforms = { uTime, uClips: { value: clipTexture() }, uNear: near || { value: new THREE.Vector4(0, 0, 0, 0) }, uMid: mid || { value: 1e9 } };
   // (gap 12: cloth that catches the light at its edges — a soft sheen — instead of flat matte plastic)
   const m = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: .78, sheen: .55, sheenRoughness: .7, sheenColor: new THREE.Color(.85, .85, .85) });
   if (nearMode) m.defines = { FIG_NEAR: nearMode };
-  m.onBeforeCompile = (s) => patch(s, uniforms, false);
-  m.customProgramCacheKey = () => `bf-figures-3-${nearMode}`;
+  m.onBeforeCompile = (s) => patch(s, uniforms, false, cloth);
+  m.customProgramCacheKey = () => `bf-figures-3-${nearMode}${cloth ? '-cloth' : ''}`;
   const d = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
   if (nearMode) d.defines = { FIG_NEAR: nearMode };
   d.onBeforeCompile = (s) => patch(s, uniforms, true);
@@ -580,9 +610,9 @@ const DOG_LOOK = { h: 1, g: 1, bits: 0, hair: 0 };
  * clip push). opts: capacity, nearM (detail radius), nearCapacity, dogs, strollers, geometry ('person' | 'cyclist').
  */
 export class Crowd {
-  constructor(parent, { uTime, name = 'People', capacity = 64, nearM = 40, farM = Infinity, nearCapacity = null, dogs = 0, strollers = 0, kind = 'person', shadows = true } = {}) {
+  constructor(parent, { uTime, name = 'People', capacity = 64, nearM = 40, farM = Infinity, nearCapacity = null, dogs = 0, strollers = 0, kind = 'person', shadows = true, cloth = false } = {}) {
     this.name = name; this.nearM = nearM; this.farM = farM;
-    this.mat = figureMaterial(uTime);
+    this.mat = figureMaterial(uTime, { cloth });
     const geo = kind === 'cyclist' ? cyclistGeometry : personGeometry;
     this.geos = [geo('hi'), geo('lo')];
     const nc = nearCapacity ?? capacity;

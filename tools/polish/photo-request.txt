@@ -1,3 +1,9 @@
 Change this file on a branch to have every route photographed again on GitHub (.github/workflows/route-photos.yml).
 17 Dec 2026: the first set, before any polish (the third try: the first two had holes of black in the sky).
 17 Dec 2026: after phase 1 (road lines, power poles).
+17 Dec 2026, overnight: after phase 3 (road, edge, grass, lines).
+# phase 4: regional houses, surface sheet, whole windows, roads going on (17 Dec)
+# phase 5: animals, cloth, crops, calmer greens (17 Dec, overnight)
+# phase 5, again: calmer flowers, nothing in the road (17 Dec, overnight)
+# final set of the night (17 Dec)
+# 18 Dec: cities (blocks, corners, street furniture)

@@ -49,7 +49,7 @@ def facing(rid, lat, lon):
 def flat(rid, m, lat, r=6, reach=140, step=20, sides_=('left', 'right'), off=(0, 4, 8)):
     """(atM, side, lateralM) of the flattest ground within `reach` m along the road for a footprint of radius r, `lat` m out or a little farther."""
     from citylib import dem
-    D = _DEM.setdefault(rid, dem.Sampler(14, nodata_fallback=True)); P = line(rid); best = None
+    D = _DEM.setdefault(rid, dem.Sampler(14, nodata_fallback=True, kept=True)); P = line(rid); best = None
     for q in every(max(60, m - reach), min(len(P) * 10 - 60, m + reach) + 1, step):
         i = q // 10; (a, b, e), (c, d, _) = P[i - 1], P[i + 1]; k = math.cos(math.radians(a)); dx, dy = (d - b) * k, c - a; L = math.hypot(dx, dy) or 1
         for sd in sides_:
@@ -66,7 +66,7 @@ def stand(rid, asset, m, lat, r=6, clear=8, **o):
 def beside(rid, m, sd, off):
     """How far the ground `off` m to that side stands over the road at m."""
     from citylib import dem
-    D = _DEM.setdefault(rid, dem.Sampler(14, nodata_fallback=True)); P = line(rid); i = min(len(P) - 2, max(1, int(m / 10))); (a, b, _), (c, d, _) = P[i - 1], P[i + 1]; k = math.cos(math.radians(a)); dx, dy = (d - b) * k, c - a; L = math.hypot(dx, dy) or 1; s = 1 if sd == 'right' else -1
+    D = _DEM.setdefault(rid, dem.Sampler(14, nodata_fallback=True, kept=True)); P = line(rid); i = min(len(P) - 2, max(1, int(m / 10))); (a, b, _), (c, d, _) = P[i - 1], P[i + 1]; k = math.cos(math.radians(a)); dx, dy = (d - b) * k, c - a; L = math.hypot(dx, dy) or 1; s = 1 if sd == 'right' else -1
     return D(P[i][0] - dx / L * off * s / 111320, P[i][1] + dy / L * off * s / 111320 / k) - P[i][2]
 def hill(rid):
     """(the hill's side, the valley's side) of the road at m, off the ground itself."""

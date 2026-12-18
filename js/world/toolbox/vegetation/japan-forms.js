@@ -66,7 +66,10 @@ export function shidare(v, lod) {
     if (lod < 2) { b.as(BARK); limb(b, V(.2, H * .52, -.1), e, .09, .03, 4, '#4f443e'); } b.as(LEAF);
     const len = y * (.5 + rand() * .28), s = lod === 2 ? 1.7 : lod ? 1 : .62;
     b.add(blob(lod ? 0 : 1), M(e.x, e.y, e.z, s * 1.15, s * .7, s * 1.15), K[k % 4], .1, rand);
-    for (let j = 0, m = lod === 2 ? 1 : lod ? 2 : 4; j < m; j++) { const c = a + (j - 1) * .55, l = len * (.75 + rand() * .3); b.add(cone(s * .42, l, 4), new THREE.Matrix4().compose(V(e.x + Math.cos(c) * s * .75, e.y + .1, e.z + Math.sin(c) * s * .75), new THREE.Quaternion().setFromAxisAngle(V(1, 0, 0), Math.PI), V(1, 1, 1)), K[(k + j) % 4], .1, rand); }
+    for (let j = 0, m = lod === 2 ? 1 : lod ? 2 : 4; j < m; j++) { const c = a + (j - 1) * .55, l = len * (.75 + rand() * .3);
+      // ([route polish 4] near the rider a strand is a string of small clusters, narrower as it falls: one long cone was a spike)
+      if (!lod) { for (let q = 0; q < 5; q++) b.add(blob(0), M(e.x + Math.cos(c) * s * (.75 + q * .08) + (rand() - .5) * .12, e.y + .1 - l * (q + .5) / 5, e.z + Math.sin(c) * s * (.75 + q * .08) + (rand() - .5) * .12, .2 - q * .025, .3, .2 - q * .025), K[(k + j + q) % 4], .1, rand); continue; }
+      b.add(cone(s * .42, l, 4), new THREE.Matrix4().compose(V(e.x + Math.cos(c) * s * .75, e.y + .1, e.z + Math.sin(c) * s * .75), new THREE.Quaternion().setFromAxisAngle(V(1, 0, 0), Math.PI), V(1, 1, 1)), K[(k + j) % 4], .1, rand); }
   }
   return lift(b.build(), 1.35);
 }

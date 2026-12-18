@@ -764,6 +764,14 @@
       }
     ]
   },
+  "frontRow": {
+    "skip": [
+      [
+        125200,
+        999999
+      ]
+    ]
+  },
   "buildingKit": {
     "detailM": 120,
     "dressingM": 70,

@@ -8,6 +8,7 @@
 import { randomSequence } from '../../core/random.js';
 import { drain, due } from '../../core/jobs.js';   // [F30]
 import { resolveStyle, pick, WALLS, ROOFS, WINDOW_SETS, W, WINDOW_BAY, ROOF_COLORS, S } from './presets.js';
+import { countryKey } from '../../region.js';
 import { planHouse } from '../houses/house-plan.js';
 
 export const ROAD_HALF = 3.5;
@@ -107,7 +108,7 @@ const SIZE = {   // area range (m²) and fewest neighbours (within 35 m) for eac
   shed: [0, 30, 0], mazot: [26, 55, 0], cottage: [34, 150, 0], village: [45, 320, 4], farmhouse: [105, 700, 0],
   chalet: [55, 380, 0], block: [260, 1e9, 0] };
 function archetypeOf(b, area, aspect, dens, style, r) {
-  if (MAP_KIND[b.kind]) return MAP_KIND[b.kind] === 'village' && area > 400 ? (style.bigShops || 'works') :   // ([spain] bigShops 'block': a city's department stores are no sheds)
+  if (MAP_KIND[b.kind]) return MAP_KIND[b.kind] === 'village' && area > 400 ? (style.bigShops || (b.kind === 'commercial' && b.height > 9 ? 'block' : 'works')) :   // ([spain] bigShops 'block': a city's department stores are no sheds)
     MAP_KIND[b.kind];
   if (b.levels >= 4 && !style.tallTownHouses) return 'block';   // ([10 Dec, variety] a style's tall town houses stay town houses: Long Valley's 4-storey rows had turned into American brick blocks)
   if (area < 26) return 'shed';
@@ -142,6 +143,7 @@ export function planBuildings(...args) { return drain(planBuildingsJob(...args))
 /** planBuildings as a job ([F30]: js/world/toolbox/core/jobs.js). */
 export function* planBuildingsJob(plan, config, index, opts = {}, tierIndex = null) {
   const kit = { detailM: 120, dressingM: 70, ...opts };
+  const country = countryKey(config);   // [route polish 4]
   const styles = (kit.styles?.length ? kit.styles : [{}]).map(resolveStyle);
   // a style can be limited to some kinds of map building ("kinds": ["rowhouse"]): cities pick by kind, routes by stretch
   // ([5 Dec, Long Valley's alpine villages] a style may hold to places too — "near": [{ x, z, r }], local metres (the
@@ -222,7 +224,7 @@ export function* planBuildingsJob(plan, config, index, opts = {}, tierIndex = nu
     const full = dTier < kit.detailM;
     const R = {
       id: n, x: b.x, z: b.z, s: b.s, d, dTier, r: b.r, pts: b.pts, area, dens, toRoad, archetype, kind: b.kind, name: b.name, full, key: b.key, force: b.force,
-      rects: dec.cover >= .74 ? dec.rects : [], outline: dec.cover < .74, seed: rand(),
+      fit: !!country, rects: dec.cover >= .74 ? dec.rects : [], outline: dec.cover < .74, seed: rand(),
     };
     // rows: which walls of the main block stand against a neighbour (no windows there); the ridge runs along the street
     R.party = [false, false, false, false];
@@ -321,6 +323,8 @@ export function* planBuildingsJob(plan, config, index, opts = {}, tierIndex = nu
       R.barnEnd = rand() < .5 ? -1 : 1;   // which end of the main block is the barn
       R.barnSplit = split;
       R.barnWall = WALLS[pick(style.barn, rand())] ?? S.BOARDS;
+      // ([route polish 4] the house and barn in one is the Alps': by a Greek or Cape road its windowless half was a blank wall, 20 m long)
+      if (country && !(style.archetypes?.chalet > 0 || style.archetypes?.mazot > 0)) R.barnEnd = 0;
     }
     // roof
     const roofName = archetype === 'works' ? 'corrugated' : archetype === 'block' && style.roofs.flat && rand() < .5 ? 'flat' : pick(style.roofs, rand());
@@ -481,7 +485,12 @@ const sum = (o) => Object.values(o || {}).reduce((a, v) => a + v, 0);
 const pickArr = (arr, r) => arr[Math.floor(r * arr.length) % arr.length];
 
 /** Window bays along a wall: the count and exact bay width, so windows sit symmetrically. */
-export function bays(len, set, bayM = 0) {
+/** [route polish 4, 17 Dec 2026] R.fit (country routes; owner: "too many, plus added in areas they make no sense such as cut through the
+ *  ground on the bottom or partial window patterns on the edge"): the bay of a real street — a window, its shutters and the wall
+ *  between — and none where a whole one doesn't go (n 0). */
+const FIT_BAY = { [W.FRENCH]: [2.5, 3.5], [W.FARM]: [1.9, 3.6], [W.CHALET]: [2.9, 3.6], [W.RESORT]: [2.7, 4.1], [W.CHURCH]: [1.6, 4.2], [W.BARN]: [1.2, 4.6], [W.SASH]: [2.2, 3.5] };
+export function bays(len, set, bayM = 0, fit = false) {
+  if (fit) { const [min, std] = FIT_BAY[set] || FIT_BAY[W.FRENCH], bw = Math.max(bayM, std); let n = Math.floor(len / bw + .3); if (!n && len >= min + .4) n = 1; while (n > 1 && len / n < min) n--; return { n, w: len / Math.max(1, n) }; }
   const bw = bayM || (WINDOW_BAY[set] || WINDOW_BAY[W.FRENCH])[1];   // (a style's own bay: CNY's suburban houses, fewer windows)
   const n = Math.max(1, Math.floor(len / bw + .25));
   return { n, w: len / n };

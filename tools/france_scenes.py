@@ -72,7 +72,7 @@ FLAT = {}
 def field(asset, m, side, lat, cols, rows, step=24.4):
     """A block of 24 m crop tiles beside the road: `cols` along it, `rows` away from it; none where the ground tilts over a metre under one."""
     import math, re
-    if not FLAT: FLAT['P'] = [tuple(map(float, q)) for q in re.findall(r'lat="([\d.-]+)" lon="([\d.-]+)"', open(os.path.join(I.ROOT, 'routes', 'parks', 'roubaix.gpx')).read())]; from citylib import dem; FLAT['D'] = dem.Sampler(14, nodata_fallback=True)
+    if not FLAT: FLAT['P'] = [tuple(map(float, q)) for q in re.findall(r'lat="([\d.-]+)" lon="([\d.-]+)"', open(os.path.join(I.ROOT, 'routes', 'parks', 'roubaix.gpx')).read())]; from citylib import dem; FLAT['D'] = dem.Sampler(14, nodata_fallback=True, kept=True)
     P, D = FLAT['P'], FLAT['D']; out = []
     for c in range(cols):
         s = m + c * step; i = int(s / 10); (a, b), (e, g) = P[i - 2], P[i + 2]; k = math.cos(math.radians(a)); dx, dy = (g - b) * k, e - a; n = math.hypot(dx, dy); sg = 1 if side == 'right' else -1; rx, ry = dy / n * sg, -dx / n * sg

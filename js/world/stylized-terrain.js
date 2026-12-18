@@ -2,6 +2,7 @@ import * as THREE from '../../vendor/three.js';
 import { randomSequence, smoothstep, vhash, vnoise } from './toolbox/core/random.js';
 import { makeTreeCards } from './toolbox/vegetation/tree-cards.js';
 import { loadSceneryAssets } from './toolbox/packs/blender-kits.js';
+import { countryKey } from './toolbox/region.js';   // [route polish 3]
 import { makeGroundMaterial, setGroundHandoff, makeSeaMaterial, makeLakeWaterMaterial, makeLakeMistMaterial, decorateSceneryMaterial } from './toolbox/materials/surfaces.js';
 import { scenePacks, PACK_META } from './toolbox/packs/index.js';
 import { normalizeScene, lifeKit } from './toolbox/scene-schema.js';
@@ -21,6 +22,7 @@ import { planSettlement, Settlement } from './toolbox/structures/settlement.js';
 import { streetDist, inStreet, boxPts } from './toolbox/roadside/route-place.js';
 import { Andenes } from './toolbox/roadside/andenes.js';   // [ascenso polish]
 import { RoadWalls } from './toolbox/roadside/road-walls.js';   // [km18 feel]
+import { planRoadOn, roadReallyEnds } from './toolbox/roadside/road-on.js';   // [route polish 4]
 import { planHeroFronts, placeAlongRoute } from './toolbox/roadside/route-place.js';   // [ascenso polish]
 import { RoadsideDetails, fitBridgeToRoad, roadFrame } from './toolbox/roadside/details.js';
 import { landscapeJobBuilder } from './toolbox/landscape/index.js';
@@ -53,7 +55,7 @@ import { HairpinWalls } from './toolbox/structures/hairpin-walls.js';
 import { Boards } from './toolbox/roadside/boards.js';
 import { sceneIdOf } from '../segments.js';   // [11 Dec, segments on every map] the route's segments file
 import { PHONE_UA } from './graph/device.js';
-import { installTrimSheet, withTrimSheet } from './toolbox/materials/trim-sheet.js';
+import { installTrimSheet } from './toolbox/materials/trim-sheet.js';
 import { preloadRelief } from './toolbox/landmarks/osnabrueck/relief.js';   // [osn detail]
 
 // Tree cards stream in large tiles, at a fraction of the scatter's candidate density.
@@ -74,8 +76,19 @@ function coverZones(Z) {
 const pickGrass = (list, k) => { for (const [n, c] of list) if (k < c) return n; return list.at(-1)[0]; };
 
 // Ground cover streams in small tiles: full density within COVER_FULL_M of the camera, half out to COVER_RANGE_M.
+const CLIFF_OK = /^(rock|outcrop|stone|talus|.*fern|helecho|bregne|karaehe|piupiu|kiokio|musgo|mossmat|amoss)/;   // [route polish 3]
 const COVER_TILE_M = 96, COVER_FULL_M = 110, COVER_RANGE_M = 220;
 const fract = (v) => v - Math.floor(v);
+
+/** [route polish 5] A flower's rawest colours (not its greens) drawn a third of the way to their own grey, in place. */
+function softenFlowers(g) {
+  const c = g.attributes?.color; if (!c || g.userData.softened) return; g.userData.softened = true;
+  for (let i = 0; i < c.count; i++) {
+    const r = c.getX(i), q = c.getY(i), b = c.getZ(i), hi = Math.max(r, q, b), lo = Math.min(r, q, b); if (hi < .22 || (hi - lo) / hi < .82 || q >= hi - .02 && b < r) continue;   // (linear values: a strong, bright colour)
+    const l = .3 * r + .59 * q + .11 * b, k = .2; c.setXYZ(i, (r + (l - r) * k) * .93, (q + (l - q) * k) * .93, (b + (l - b) * k) * .93);
+  }
+  c.needsUpdate = true;
+}
 
 /** Run a build job (generator) to the end at once. */
 function runJob(job) { for (;;) { const r = job.next(); if (r.done) return r.value; } }
@@ -101,6 +114,9 @@ export class StylizedTerrain {
     this.index = routeIndex;
     this.quality = SCENERY_QUALITY[opts.quality] || SCENERY_QUALITY.balanced;
     this.qualityKey = SCENERY_QUALITY[opts.quality] ? opts.quality : 'balanced';
+    // [route polish 4, 17 Dec] a country route's houses and placed models with their surfaces (materials/trim-sheet.js: masonry, plaster, roofs, rooms behind
+    //  the glass, shopfronts), not on Light. (config is this scene's own copy)
+    this.surfaceSheet = this.config.surfaceSheet = !!countryKey(this.config) && this.qualityKey !== 'low';
     this.lookKey = opts.look || null;   // cartoon look test: the kit is built with smooth shading
     this.renderer = opts.renderer || null;   // (the tree engine photographs its impostors with it)
     // [F30] the build is a job (js/world/toolbox/core/jobs.js): run at once here, or — opts.deferred, an area the world
@@ -189,8 +205,14 @@ export class StylizedTerrain {
     // [km18 realism, 13 Dec] roadStub: { lengthM } — the real road goes on past a one-way stage's end (KM 18's road on to Dagua):
     // a stretch of the same road straight on along the last heading, its corridor cleared of map buildings and planting
     this._stub = null;
-    const stub = this.config.roadStub, endS = this.route.turnS;
-    if (stub && endS) {
+    const stub = this.config.roadStub, endS = this.route.turnS, rid = (this.config.placesFile || this.config.terrainGridFile || '').split('/').pop();
+    // [route polish 4, 17 Dec] a country route's road goes on past its end by itself where the real one does (toolbox/roadside/road-on.js; world.js draws it with the road's own materials)
+    if (stub && endS && (stub.lengthM ?? 80) < 10 && countryKey(this.config) && !roadReallyEnds(rid)) this.roadOn = planRoadOn(this.landscape, this.route, routeIndex);
+    if (this.roadOn) {
+      const P = this.roadOn.filter((_, i) => i % 2 === 0), prev = this.landscape.canPlant, near = makeClearings(P.map((p) => ({ x: p.x, z: p.z, r: 7.5 })));
+      if (this.footprintPlan) this.footprintPlan.buildings = this.footprintPlan.buildings.filter((b) => !P.some((p) => Math.hypot(b.x - p.x, b.z - p.z) < 6 + b.r));
+      this.landscape.canPlant = (x, z) => !near.at(x, z) && (!prev || prev(x, z));
+    } else if (stub && endS) {
       const L = stub.lengthM ?? 80, f0 = roadFrame(this.route, routeIndex, endS - .5), f1 = roadFrame(this.route, routeIndex, endS - 12);
       const dx = f0.position.x - f1.position.x, dz = f0.position.z - f1.position.z, dl = Math.hypot(dx, dz) || 1;
       const g = (f0.position.y - f1.position.y) / dl;
@@ -323,6 +345,19 @@ export class StylizedTerrain {
         heroPlace = hf.place;
       }
     }
+    // [route polish 4, 17 Dec] country routes: the regions' own houses in the place of the map's buildings nearest the road (toolbox/roadside/front-row.js)
+    let frontPlace = [];
+    const country = this.city || !this.footprintPlan || !this.config.buildingKit ? null : countryKey(this.config);
+    if (country && !globalThis.BF_NO_FRONTS) {
+      let m = null, kits = null; yield { wait: import('./toolbox/roadside/front-row.js').then((x) => { m = x; }) };
+      const id = (this.config.placesFile || '').split('/').pop(), sets = m.frontSets(country, id, this.config);
+      if (sets.length) yield { wait: import('./toolbox/city/kit-loader.js').then(({ loadKits }) => loadKits(sets.map((n) => `models/fronts/${n}.json`))).then((k) => { kits = k; }, () => {}) };
+      if (kits?.names.length) {
+        const fr = m.planFrontRow(this.footprintPlan.buildings, this.index, { sets, without: m.frontWithout(id), config: this.config, heightAt: (x, z) => this.heightAt(x, z) });
+        this.footprintPlan = { ...this.footprintPlan, buildings: fr.keep }; frontPlace = fr.place;
+        this.frontRow = new m.FrontRow(this.group, kits, frontPlace, { heightAt: (x, z) => this.heightAt(x, z), trim: !!this.surfaceSheet, night: this.config.buildingKit.dusk || 0, low: this.qualityKey === 'low', reachM: this.config.buildingKit.reachM });
+      }
+    }
     // [ascenso polish, 12 Dec] a far city below the climb (toolbox/landmarks/far-city.js): its blocks file loaded beside the
     // build, never holding it up (a stalled fetch held the whole kit job once: no buildings, no crowd)
     // ([13 Dec] farCity.lowBlocks: on Light, an even sample of that many blocks — Cali is the view of the climb, and 1,500
@@ -347,11 +382,12 @@ export class StylizedTerrain {
     if (this.footprints) this.footprints.qualityKey = this.qualityKey;   // [ascenso polish] (the kit's shop signs: not on Light)
     // [ascenso polish, 12 Dec] the street under a roadside town: sidewalks, aprons, retaining walls, side streets
     if (this.config.andenes && this.footprintPlan) {
-      const fronts = [...this.footprintPlan.buildings, ...heroPlace.map((h) => ({ x: h.x, z: h.z, s: h.s, r: 4.5 * h.scale }))];
+      const fronts = [...this.footprintPlan.buildings, ...heroPlace.map((h) => ({ x: h.x, z: h.z, s: h.s, r: 4.5 * h.scale })), ...frontPlace];
       this.andenes = new Andenes(this.group, this.route, this.index, this.landscape, fronts, this.config.andenes, this.config.places, this.proj);
     }
     // [km18 feel, 13 Dec] retaining walls along the road, with graffiti (La curva de San Ignacio)
     if (this.config.roadWalls?.length) this.roadWalls = new RoadWalls(this.group, this.route, this.index, this.landscape, this.config.roadWalls);
+    if (this.surfaceSheet) installTrimSheet(this.renderer, this.qualityKey);
     if (this.routeKits && (heroPlace.length || this._routePlace?.length)) {
       const { placeKitAssets } = yield* (function* () { let m = null; yield { wait: import('./toolbox/city/kit-place.js').then((x) => { m = x; }) }; return m; })();
       // [13 Dec] no placed model in the street either: its LOD 0 box, turned, kept off the carriageway (the owner's rule)
@@ -365,8 +401,9 @@ export class StylizedTerrain {
       const list = [...heroPlace, ...(this._routePlace || [])].filter((q) => q.overRoad || clearOfStreet(q));   // (overRoad: a footbridge, the finish barriers, a painted hump)
       this.placedOutOfStreet = heroPlace.length + (this._routePlace?.length || 0) - list.length;
       // ([km18 perf, 13 Dec] placeLodM: the scene's LOD distances for its placed models; default kit-place PLACE_LOD_M)
-      if (this.config.placeTrim && this.qualityKey !== 'low') installTrimSheet(this.renderer, this.qualityKey);   // [colombia 2] the kits' own surfaces (scene placeTrim)
-      this.placed = placeKitAssets(this.routeKits, list, { heightAt: (x, z) => this.landscape.heightAt(x, z), glow: this.config.placeGlow ?? 1, ...(this.config.placeTrim && this.qualityKey !== 'low' ? { trim: withTrimSheet } : {}), ...(this.config.placeLodM ? { lodM: this.config.placeLodM } : {}) });
+      const surfaces = !!this.surfaceSheet || !!this.config.placeTrim && this.qualityKey !== 'low';   // (the models' surfaces: every country route, and [colombia 2] a scene that asks with placeTrim)
+      if (surfaces && !this.surfaceSheet) installTrimSheet(this.renderer, this.qualityKey);
+      this.placed = placeKitAssets(this.routeKits, list, { heightAt: (x, z) => this.landscape.heightAt(x, z), glow: this.config.placeGlow ?? 1, trim: surfaces, ...(this.config.placeLodM ? { lodM: this.config.placeLodM } : {}) });
       this.placed.group.name = 'Placed models (route kit)';
       this.group.add(this.placed.group);
     }
@@ -383,11 +420,16 @@ export class StylizedTerrain {
     if (this.config.petals && this.qualityKey !== 'low') this.petals = new Petals(this.group, this.config.petals, this.qualityKey);
     // life kit (toolbox/life): wildlife or coast life, by "life.kit" or the landform
     const life = lifeKit(this.config, this.landscape);
-    if (life === 'wildlife') this.life = new Wildlife(this.group, this.landscape, this.route, this.index, this.uniforms, this.config.life);
+    if (life === 'wildlife') this.life = new Wildlife(this.group, this.landscape, this.route, this.index, this.uniforms, countryKey(this.config) && countryKey(this.config) !== 'usa' ? { ...this.config.life, soft: { cow: 'brownSwiss', sheep: 'sheep', goat: 'goatWhite' } } : this.config.life);
     // [13 Dec] tanagers and hummingbirds around the rider (toolbox/life/small-birds.js; not on Light)
     if (this.config.life?.smallBirds && this.qualityKey !== 'low') this.smallBirds = new SmallBirds(this.group, this.landscape, this.route, this.index, this.uniforms, this.config.life.smallBirds);
     else if (life === 'coast') this.life = new CoastLife(this.group, this.landscape, this.proj, this.route, this.index, this.uniforms, this.config.life);
     this.life?.setNight(this._night || 0);
+    // [route polish 5, 17 Dec] the regions' own animals beside the road (toolbox/life/regional-herds.js)
+    if (countryKey(this.config) && !this.city && !globalThis.BF_NO_HERDS) {
+      let m = null; yield { wait: import('./toolbox/life/regional-herds.js').then((x) => { m = x; }) };
+      this.herds = new m.RegionalHerds(this.group, this.landscape, this.route, this.index, this.uniforms.uTime, { country: countryKey(this.config), id: (this.config.placesFile || '').split('/').pop(), buildings: [...(this.footprintPlan?.buildings || []), ...frontPlace], low: this.qualityKey === 'low' });
+    }
     // [11 Dec, the maps port] moving moments (life.movers) and the soundscape (`sound`, and what the blocks hold): toolbox/life/map-life.js
     try { this.mapLife = sceneLife(this); this.mapLife?.setNight(this._night || 0); } catch (err) { console.warn(`scene life: ${err.message}`); }
     if (this.config.traffic) {
@@ -398,13 +440,25 @@ export class StylizedTerrain {
     if (this.config.verge && this.landscape.frameAt) this.verge = new Verge(this.group, this.landscape, this.route, this.config.verge);
     if (this.config.paving?.length && this.landscape.pavedAt) this.paving = new Paving(this.group, this.landscape, this.route, this.index, this.config.paving, { low: this.qualityKey === 'low' });   // [italy]
     if (this.config.hairpinWalls) this.hairpinWalls = new HairpinWalls(this.group, this.landscape, this.route, this.config.hairpinWalls);   // retaining walls on switchbacks (toolbox/structures)
+    // [route polish 4, 18 Dec] country routes: benches, bins, post boxes, café tables … on the towns' sidewalks (toolbox/roadside/street-furniture.js)
+    if (this.andenes?.sidewalkM && countryKey(this.config) && this.config.streetFurniture !== false && !this.city && !globalThis.BF_NO_FURNITURE) {
+      const id = (this.config.placesFile || '').split('/').pop(), country = countryKey(this.config); let m = null, kits = null; yield { wait: import('./toolbox/roadside/street-furniture.js').then((x) => { m = x; }) };
+      if (m.furnitureSet(country, id)) yield { wait: import('./toolbox/city/kit-loader.js').then(({ loadKits }) => loadKits(['models/fronts/street.json'])).then((k) => { kits = k; }, () => {}) };
+      if (kits?.names.length) {
+        const heightAt = (x, z) => this.heightAt(x, z), trees = this.config.treeRows?.length ? Object.values(planTreeRows(this.config.treeRows, this.route, this.index, heightAt, this.footprintPlan?.buildings)).flat() : [];
+        const clear = [...trees.map((t) => ({ x: t.x, z: t.z, r: .6 })), ...(this._routePlace || []).map((q) => ({ x: q.x, z: q.z, r: q.clearM ? 2 : .5 })), ...heroPlace.map((q) => ({ x: q.x, z: q.z, r: 4.5 * (q.scale || 1) })),
+          ...(this.config.boards || []).filter((b) => b.atM != null).map((b) => { const p = roadFrame(this.route, this.index, b.atM, (b.side === 'left' ? -1 : 1) * (b.lateralM || 5)).position; return { x: p.x, z: p.z, r: 1.6 }; })];
+        const list = m.planFurniture({ country, id, andenes: this.andenes, route: this.route, index: this.index, buildings: [...(this.footprintPlan?.buildings || []), ...frontPlace], clear, skip: m.crowded(this.config.raceDay), bridgeAt: (x, z, r) => this.landscape.bridgeAt?.(x, z, r), heightAt });
+        if (list.length) this.furniture = new m.StreetFurniture(this.group, kits, list, { low: this.qualityKey === 'low', night: this.config.buildingKit?.dusk || 0 });
+      }
+    }
     // [km18 finish, 14 Dec] (owner: the fans on the bridge were floating) perches on a placed model: { asset } — stood on that
     // model where it was actually placed (its x, z, turn and the ground under its origin), not on a frame worked out again
     for (const pc of this.config.raceDay?.perches || []) {
       const q = pc.asset && (this._routePlace || []).find((r) => r.asset === pc.asset);
       if (q) pc.anchor = { x: q.x, z: q.z, y: q.yAbs ?? this.landscape.heightAt(q.x, q.z) + (q.y || 0), rot: (q.rot || 0) * Math.PI / 180 };
     }
-    if (this.config.raceDay && this.landscape.frameAt) this.raceDay = new RaceDay(this.group, this.landscape, this.route, this.index, this.uniforms, this.config.raceDay, this.qualityKey, this.renderer);   // race day (toolbox/life; the renderer bakes the crowd's impostors)
+    if (this.config.raceDay && this.landscape.frameAt) this.raceDay = new RaceDay(this.group, this.landscape, this.route, this.index, this.uniforms, countryKey(this.config) ? { ...this.config.raceDay, cloth: true } : this.config.raceDay, this.qualityKey, this.renderer);   // race day (toolbox/life; the renderer bakes the crowd's impostors)
     if (this.raceDay && this.andenes) this.raceDay.setSidewalk(this.andenes);   // [ascenso polish] the crowd on the walks (the walks are built first)
     if (this.config.visitors && this.landscape.frameAt) this.visitors = new Visitors(this.group, this.landscape, this.route, this.index, this.uniforms, this.config.visitors, this.qualityKey, this.config.lookouts || []);
     if (this.config.mountainRoad) {   // tunnels, masonry guardwalls, arches, waterfalls (toolbox/structures)
@@ -514,6 +568,9 @@ export class StylizedTerrain {
     const soft = decorateSceneryMaterial(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .98, side: THREE.DoubleSide }), 'groundcover', this.uniforms);
     const first = !this.kitMaterials;
     (this.kitMaterials ||= []).push(near, far, soft);
+    // [route polish 5] flowers on a country route: the rawest reds, oranges and yellows a step calmer (12 routes: "a raw, strong colour")
+    if (countryKey(this.config)) for (const [name, g] of Object.entries(geos)) if (category[name] === 'groundcover') softenFlowers(g);
+    (this._softMats ||= new Set()).add(soft);
     for (const [name, geometry] of Object.entries(geos)) {
       const material = category[name] === 'groundcover' ? soft : /-(lod|far)$/.test(name) ? far : near;
       kit.assets[name] = { geometry, material };
@@ -1070,7 +1127,7 @@ export class StylizedTerrain {
    */
   *_scatterJob(cx, cz, detailed = false, coverOnly = false, thin = false) {
     const size = coverOnly ? COVER_TILE_M : 192, rand = randomSequence((cx * 73856093 ^ cz * 19349663) + this.config.seed + (coverOnly ? 7711 : 0));
-    const lists = {};
+    const lists = {}, country = countryKey(this.config);   // ([route polish 3] toolbox/region.js)
     const pavedAt = this.landscape.pavedAt;   // [italy]
     const onLookout = (x, z) => !!pavedAt?.(x, z) || onLookout0(x, z), onLookout0 = (x, z) => this.lookoutFootprints.some((l) => {
       const dx = x - l.position.x, dz = z - l.position.z;
@@ -1101,6 +1158,14 @@ export class StylizedTerrain {
       }
       if (!this.kit.assets[name] && name !== 'shadow') return;
       const turn = rand() * Math.PI * 2;
+      // [route polish 3, 17 Dec] nothing roots on a cliff (42 routes had grass and flowers standing out of sheer rock): past 50° only a fern or moss in a
+      // crack, and rocks (after the draw: every other plant stays where it was)
+      if (country && name !== 'shadow' && !CLIFF_OK.test(name)) { const ax = this.heightAt(x + 1, z) - this.heightAt(x - 1, z), az = this.heightAt(x, z + 1) - this.heightAt(x, z - 1); if (ax * ax + az * az > 5.2) return; }
+      // [route polish 5] nothing low roots in the road (9 routes), and by the road a flower or grass stays under a metre (10 routes had them at 1.2–2.2 m)
+      if (country && name !== 'shadow' && !swapped) {
+        const a = this.kit.assets[name], g = a.geometry; g.boundingBox || g.computeBoundingBox(); const tall = g.boundingBox.max.y * height;
+        if (tall < 3) { const r = this.index.nearest(x, z, 12); if (r && r.d < 3.7) return; if (r && this._softMats?.has(a.material) && tall > .95) { const k = .95 / tall; width *= Math.sqrt(k); height *= k; } }
+      }
       if (noRocks && /^(rock|outcrop)\d$/.test(name)) return;   // [osn-k] vegetation.rocks false (after the draw: the rest stay put)
       if (thin && fract(Math.sin(x * 12.9898 + z * 78.233) * 43758.5453) < .5) return;
       if (name === 'shadow' && te) { if (dropped) { dropped = false; return; } width *= TREE_RULES.grow; height *= TREE_RULES.grow; }
@@ -1306,6 +1371,8 @@ export class StylizedTerrain {
     let cards = null;
     const VC = this.config.suite?.kit === 'common' ? this.config.suite.vergeCards : null;
     if (coverOnly && !thin && VC && !this.landscape.city) {
+      // [route polish 3, 17 Dec] a country route's verge as full as Big Sur's (the owner's best photo; most had a third of its grass), deserts and snow apart
+      const thick = !country ? VC.density ?? .8 : VC.density < .15 ? VC.density * 1.4 : Math.min(.78, VC.density * 2.1 + .1), big = country ? 1.3 : 1;
       const M = new MeshBuilder(), g = VC.gridM ?? .8, outM = VC.outM ?? 9, tints = (VC.tint || ['#8e9a56', '#a3a65f', '#7d8d4a']).map((c) => new THREE.Color(c)), snow = this.config.snowLineM ?? 1e9;
       const tint = new THREE.Color();
       for (let gx = 0; gx < size / g; gx++) {
@@ -1316,7 +1383,7 @@ export class StylizedTerrain {
           if (!road) continue;
           road.d = segDist(this.index, road.i, x, z);   // to the road line, not the nearest (sparse) route point
           if (road.d < 4.6 || road.d > outM) continue;
-          if (r > (VC.density ?? .8) * (1 - (road.d - 4.6) / (outM - 4.6) * .6)) continue;
+          if (r > thick * (1 - (road.d - 4.6) / (outM - 4.6) * .6)) continue;
           const y = this.heightAt(x, z);
           if (y > snow || Math.abs(y - road.ele) > 2.5 || this.landscape.isWater?.(x, z, y) || this.landscape.creekAt(x, z) || onLookout(x, z) || this.landscape.bridgeAt(x, z, 8)) continue;
           if ((this.landscape.burnAt?.(x, z) || 0) > .6) continue;
@@ -1330,11 +1397,11 @@ export class StylizedTerrain {
           const cell = (r < fl * 2.5 && inDrift) || r < fl * .3 ? FL[Math.floor(patch / .45 * FL.length) % FL.length] : road.d > outM * .6 && k > .55 ? (k > .8 ? CARD.foxtail : CARD.tall) : CARD.turf;
           const SZ = [[.75, .38], [1.05, .95], [1.15, 1.3], [.95, 1.05], [1.7, 1.25], [.7, .6], [.85, .38], [.75, .62], [.85, .85], [.8, .3], [.85, .9], [.8, 1.25]][cell], sc = (.8 + k * .5) * (cell >= CARD.aster ? .75 + vhash(Math.floor(x / 24), Math.floor(z / 24)) * .6 : 1);
           if (cell >= CARD.aster) tint.setRGB(.95, .94, .93);   // (the weeds in their own colours)
-          grassCard(M, x, y - .02, z, cell, SZ[0] * sc, SZ[1] * sc, r * 40, [tint.r, tint.g, tint.b]);
+          grassCard(M, x, y - .02, z, cell, SZ[0] * sc * big, SZ[1] * sc * (cell === CARD.turf ? big : 1), r * 40, country ? tint.multiplyScalar(1 / Math.max(tint.r, tint.g, tint.b, .001)).clone().multiplyScalar(.86 + k * .24) : [tint.r, tint.g, tint.b]);   // ([route polish 3] MeshBuilder.color doesn't read an array: the scenes' tints had never shown, every blade was the picture's green)
         }
       }
       if (M.count) {
-        this._vergeMat ||= grassMaterial(this.renderer, this.uniforms.uTime, (this.renderer?.bfMSAA ?? this.renderer?.getContextAttributes?.()?.antialias) || this.qualityKey === 'high');
+        this._vergeMat ||= grassMaterial(this.renderer, this.uniforms.uTime, (this.renderer?.bfMSAA ?? this.renderer?.getContextAttributes?.()?.antialias) || this.qualityKey === 'high', country ? { root: .86, lift: 1.75 } : undefined);
         cards = new THREE.Mesh(M.geometry(), this._vergeMat); cards.name = `Verge cards ${cx},${cz}`; cards.frustumCulled = true; cards.receiveShadow = true;
         this.group.add(cards);
       }
@@ -1747,13 +1814,15 @@ export class StylizedTerrain {
     if (this._te && this.city?.engineTrees && !this._townPlanted) this._plantTownTrees();
     this.city?.tick(camera, dt, this.uniforms.uTime.value, rider);
     this.traffic?.tick(dt, rider);
-    this.life?.tick(dt, camera);
+    this.life?.tick(dt, camera); this.herds?.tick(camera);
     this.smallBirds?.tick(dt, camera);
     this.visitors?.tick(dt, camera);
     this.raceDay?.tick(dt, camera);
     this.aurora?.tick(dt, camera);
     if (this.petals) { const p = camera?.position || camera, hit = p && this.index.nearest(p.x, p.z, 60); this.petals.tick(dt, camera, hit ? this.route.dist[hit.i] : NaN); }   // [japan]
     this.footprints?.step?.();   // [ascenso polish] the building kit's near detail, a slice a frame
+    this.furniture?.tick(camera?.position ? camera : { position: camera });
+    this.frontRow?.tick(camera?.position ? camera : { position: camera });   // [route polish 4]
     this.placed?.tick(camera?.position ? camera : { position: camera });   // [ascenso polish] the route kit's models: their LOD by distance (camera: a camera or its position)
     this.eventDay?.tick(dt, camera);
     this.subway?.tick(dt, rider);
@@ -1793,12 +1862,12 @@ export class StylizedTerrain {
     this.farCity?.dispose(); this.andenes?.dispose?.(); this.roadWalls?.dispose(); this.smallBirds?.dispose(); this.straitBridges?.dispose(); this.petals?.dispose(); this.aurora?.dispose();   // [ascenso polish]
     this.city?.dispose(); this.subway?.dispose();
     this.landmarkGeometries.forEach((g) => g.dispose()); this.landmarkGeometries.clear();
-    this.surf?.geometry.dispose(); this.surf?.material.dispose(); this.landmarks?.dispose(); this.shoreTexture?.dispose(); this.bridges?.dispose(); this.traffic?.dispose(); this.life?.dispose(); this.mapLife?.dispose();
+    this.surf?.geometry.dispose(); this.surf?.material.dispose(); this.landmarks?.dispose(); this.shoreTexture?.dispose(); this.bridges?.dispose(); this.traffic?.dispose(); this.life?.dispose(); this.herds?.dispose(); this.mapLife?.dispose();
     this.ocean?.geometry.dispose(); this.ocean?.material.dispose();   // ([F30] ?.: a build released half way)
     this.lakeMeshes?.forEach((m) => m.geometry.dispose());
     this.lakeMaterial?.dispose(); this.mistMaterial?.dispose();
     this.segmentArches?.dispose(); this.segmentArches = null;
-    this.settlement?.dispose(); this.footprints?.dispose(); this.cables?.dispose(); this.dams?.dispose(); this.boards?.dispose(); this.raceDay?.dispose(); this.eventDay?.dispose(); this.hairpinWalls?.dispose();
+    this.settlement?.dispose(); this.footprints?.dispose(); this.frontRow?.dispose(); this.furniture?.dispose(); this.cables?.dispose(); this.dams?.dispose(); this.boards?.dispose(); this.raceDay?.dispose(); this.eventDay?.dispose(); this.hairpinWalls?.dispose();
     if (this.clouds) { this.clouds.material.uniforms.map.value.dispose(); this.clouds.material.dispose(); this.clouds.geometry.dispose(); }
     this.peakUniforms?.map.value?.dispose(); this.peakMaterial?.dispose(); this.peakClouds?.geometry.dispose();
     if (this.shadowAsset) { this.shadowAsset.geometry.dispose(); this.shadowAsset.material.map.dispose(); this.shadowAsset.material.dispose(); }

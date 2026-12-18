@@ -92,6 +92,10 @@ SOLAR_W = {'co_solar0': 5.4, 'co_solar1': 5.0, 'co_solar2': 4.6, 'co_solar3': 6.
 
 
 def crossing(rid, half=5.8):
+    from citylib import sources; return sources.crossing(rid, half, lambda: _crossing(rid, half))   # (kept in tools/sources: the scene can be rebuilt without the map extracts)
+
+
+def _crossing(rid, half):
     """places.none circles on the centres of mapped buildings whose outline reaches into the ridden road (the map's blocks are drawn whole: a passage, a corner)."""
     L = line(rid); k = 111320 * math.cos(math.radians(L[0][0])); P = [(p[1] * k, p[0] * 110950) for p in L]; G = {}; out = []
     for i, (x, y) in enumerate(P): G.setdefault((int(x // 60), int(y // 60)), []).append(i)

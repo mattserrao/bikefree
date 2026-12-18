@@ -69,7 +69,7 @@ def fences(R, spans, lat=7.2, gap=.03): return [put('no_skigard', round(m, 1), s
 
 def water(rid, spans, reach, clear, gap, n=99, step=40, lo=-99, hi=.15, q0=20, dem_=[]):
     """Spots on the sea beside the road: (lat, lon, bearing to the road, metres along, metres off), all the ground `clear` m round each between lo and hi."""
-    if not dem_: dem_.append(dem.Sampler(14, nodata_fallback=True))
+    if not dem_: dem_.append(dem.Sampler(14, nodata_fallback=True, kept=True))
     D, P = dem_[0], line(rid); k = math.cos(math.radians(P[0][0])) * 111320; out = []
     for a, b in spans:
         for m in every(a, b, step):
@@ -87,7 +87,7 @@ def water(rid, spans, reach, clear, gap, n=99, step=40, lo=-99, hi=.15, q0=20, d
 
 def low(rid, m, q=40):
     """The side that falls away at m: 1 right, -1 left."""
-    D = water.__defaults__[-1]; D or D.append(dem.Sampler(14, nodata_fallback=True)); P = line(rid); i = m // 10; (a, b, _), (c, d, _) = P[i - 2], P[i + 2]; k = math.cos(math.radians(a)) * 111320; dx, dy = (d - b) * k, (c - a) * 110950; L = math.hypot(dx, dy); f = lambda s: D[0](P[i][0] - dx / L * s * q / 110950, P[i][1] + dy / L * s * q / k); return 1 if f(1) < f(-1) else -1
+    D = water.__defaults__[-1]; D or D.append(dem.Sampler(14, nodata_fallback=True, kept=True)); P = line(rid); i = m // 10; (a, b, _), (c, d, _) = P[i - 2], P[i + 2]; k = math.cos(math.radians(a)) * 111320; dx, dy = (d - b) * k, (c - a) * 110950; L = math.hypot(dx, dy); f = lambda s: D[0](P[i][0] - dx / L * s * q / 110950, P[i][1] + dy / L * s * q / k); return 1 if f(1) < f(-1) else -1
 
 
 # ====================================================================================== the Atlantic Road
@@ -166,7 +166,7 @@ def trollstigen():
     S['poles'] = {'side': 'left', 'spacingM': 46, 'lateralM': 6.6, 'toM': 8800}
     S['buildingKit'] = kit([{'fromM': 0, 'toM': 1300, 'preset': 'andalsnes'}, {'fromM': 1300, 'preset': 'fjord'}], reachM=4000)
     S['andenes'] = {'fromM': 0, 'toM': 1300, 'widthM': 1.6, 'frontM': 24, 'reachM': 700, 'streetsM': 34, 'maxGrade': .3, 'zones': [[0, 680]], 'forecourts': []}
-    S['paving'] = [{'fromM': 0, 'toM': 120, 'reachM': 16, 'color': '#a9a79e', 'pattern': 'slab'}, {'fromM': FIN - 200, 'toM': END, 'reachM': 20, 'color': '#a3a198', 'pattern': 'plain'}]
+    S['paving'] = [{'fromM': 0, 'toM': 120, 'reachM': 16, 'color': '#a9a79e', 'pattern': 'slab'}, {'fromM': FIN - 200, 'toM': END, 'reachM': 8, 'color': '#8b877a', 'pattern': 'plain'}]
     S['raceDay'] = race(FIN, END, [(0, 180, .7, 2, .8, 'Åndalsnes'), (CAMP - 50, CAMP + 60, .4, 2, .82, 'Trollstigen camping'), (FOSS - 110, FOSS - 30, .8, 2, .93, 'Stigfossen'), (FOSS + 30, FOSS + 110, .8, 2, .93, 'Stigfossen'), (18120, 18260, .7, 2, .92, 'Bispesvingen'), (FIN - 460, FIN - 120, .9, 2, .94, 'Trollstigen'), (FIN - 120, END, 1.4, 3, .97, 'Finish')], ['TROLL!', 'TROLLSTIGEN', 'ELLEVE SVINGER', 'BISPEN', 'ÅNDALSNES'], 112, [NO, KNIT, NO, NO, SEA], kom=[(18700, 'Trollstigen')])
     S['boards'] = [info(50, 'Trollrittet', f'Trollstigen {END / 1000:.1f} km'), town(260, 'Åndalsnes'), info(4120, 'Trollstigen', '15 km · 12 %'), info(CAMP - 120, 'Isterdalen'), info(13900, 'Trollstigen', '11 hairpins · 12 %')] + [info(m - 26, n, f'Sving {i + 1}', side=('right', 'left')[i % 2]) for i, (m, n) in enumerate(HAIR)] + [info(FOSS - 130, 'Stigfossen', '320 m'), alt(FIN - 160, 'Trollstigen', 700)]
     P = S['place']; side = I.uphill('trollstigen', .6); up = lambda m: side(m) or 'left'; dn = lambda m: 'left' if up(m) == 'right' else 'right'

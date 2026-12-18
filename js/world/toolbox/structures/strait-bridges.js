@@ -2,12 +2,14 @@
 // Shimanami Kaidō: the Hakata–Ōshima Bridge and the three Kurushima Kaikyō bridges end to end over the Inland Sea.
 //
 //   "bridges": [{ fromM, toM, name, style: "strait", halfM, towers: [{ atM, topM }], anchors: [atM, …], sagM, hangerM,
-//                 colors: { steel, deck, cable, concrete } }]
+//                 paint: { steel, deck, cable, concrete } }]
 //
 // Distances along the route; topM: the tower's top over the sea. The main cable runs anchor → saddle → (sag) → saddle → anchor for each
 // pair of towers; anchors.length = towers.length / 2 + 1 (neighbours share one, as at Kurushima). The deck is a shallow box girder
 // wider than our road, with walkways and open rails. Instanced boxes, one set of draws a bridge (culled on its own).
 import * as THREE from '../../../../vendor/three.js';
+import { HASH_GLSL } from '../materials/glsl-noise.js';
+import { anchor } from '../core/shader-patch.js';
 import { decorateSceneryMaterial } from '../materials/surfaces.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -15,7 +17,7 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z);
 export class StraitBridges {
   constructor(parent, landscape, uniforms) {
     this.group = new THREE.Group(); this.group.name = 'Strait bridges'; parent.add(this.group);
-    this.L = landscape; this.unit = new THREE.BoxGeometry(1, 1, 1); this.materials = []; this.uniforms = uniforms; this.triangles = 0;
+    this.L = landscape; this.unit = new THREE.BoxGeometry(1, 1, 1); this.round = new THREE.CylinderGeometry(.5, .5, 1, 9, 1, true).rotateX(Math.PI / 2); this.materials = []; this.uniforms = uniforms; this.triangles = 0;
     for (const b of landscape.bridges) if (b.style === 'strait') this._bridge(b);
   }
 
@@ -28,7 +30,7 @@ export class StraitBridges {
   }
 
   _bridge(b) {
-    const P = (s) => this.L.frameAt(s), half = b.halfM || 8, G = half + 1.1, C = { steel: '#d5dcdc', deck: '#b9c2c4', cable: '#c9d0d0', concrete: '#bdb9ae', ...(b.colors || {}) };
+    const P = (s) => this.L.frameAt(s), half = b.halfM || 8, G = half + 1.1, C = { steel: '#b4c3c0', deck: '#8b979a', cable: '#e2e4dc', concrete: '#a9a496', ...(b.paint || {}) }   /* (paint: a scene's own; its older `colors` were one near-white for all) */;
     const at = (s, side, y) => { const p = P(s); return V(p.x - p.fz * side, y ?? p.y, p.z + p.fx * side); };
     const right = (s) => { const p = P(s); return V(-p.fz, 0, p.fx); };
     const steel = [], deck = [], cable = [], stone = [];
@@ -68,17 +70,27 @@ export class StraitBridges {
       const n = Math.max(6, Math.round((s1 - s0) / 22));
       for (const sd of [-1, 1]) {
         for (let k = 0; k < n; k++) { const a = s0 + (s1 - s0) * k / n, c = s0 + (s1 - s0) * (k + 1) / n; this._beam(cable, at(a, sd * G, y(a)), at(c, sd * G, y(c)), .72, .72, right(a)); }
-        for (let s = s0 + every; s < s1 - every * .6; s += every) { const p = P(s).y - .2, t = y(s); if (t - p > 1) this._beam(cable, at(s, sd * G, p), at(s, sd * G, t), .16, .16, right(s)); }
+        for (let s = s0 + every; s < s1 - every * .6; s += every) { const p = P(s).y - .2, t = y(s); if (t - p > .4) { const r2 = right(s); this._beam(steel, at(s - .45, sd * G, y(s - .45)), at(s + .45, sd * G, y(s + .45)), .92, .92, r2); this._beam(steel, at(s, sd * G, p), at(s, sd * G, p + .9), .5, .42, r2); } if (t - p > 1) this._beam(cable, at(s, sd * G, p), at(s, sd * G, t), .16, .16, right(s)); }
       }
     }
+    // [route polish 4, 17 Dec — the owner: "cables and supports need better colour and texture"] steel in painted plates: seams every 4 m along a member and
+    // at its edges, the run of the weather under them, each plate its own shade; round cables with a band at each hanger
+    const plates = (m, every) => { const prev = m.onBeforeCompile, key = m.customProgramCacheKey?.() || ''; m.onBeforeCompile = (sh, r) => { prev?.call(m, sh, r);
+      sh.vertexShader = sh.vertexShader.replace(anchor('#include <common>'), '#include <common>\nvarying vec3 vPl; flat varying vec3 vPs;').replace(anchor('#include <begin_vertex>'), '#include <begin_vertex>\n vPs = vec3(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz), length(instanceMatrix[2].xyz)); vPl = position * vPs;');
+      sh.fragmentShader = sh.fragmentShader.replace(anchor('#include <common>'), `#include <common>\n${HASH_GLSL}\nvarying vec3 vPl; flat varying vec3 vPs;`).replace(anchor('#include <color_fragment>'), `#include <color_fragment>
+        { float e = ${every.toFixed(1)}, z = vPl.z + vPs.z * .5, w = fwidth(z); float q = abs(fract(z / e + .5) - .5) * e; float k = 1. - smoothstep(.3, 1.2, w);
+          float seam = (1. - smoothstep(.02, .05 + w, q)) * k; float plate = hw21(vec2(floor(z / e + .5), vPs.z * 3.1));
+          vec2 ed = vec2(vPs.x * .5 - abs(vPl.x), vPs.y * .5 - abs(vPl.y)); float m2 = min(ed.x > .004 ? ed.x : 9., ed.y > .004 ? ed.y : 9.); float edge = vPs.x > .6 && vPs.y > .6 ? (1. - smoothstep(.1, .16 + w, m2)) * k : 0.;
+          float run = smoothstep(.0, 1.4, q) ; diffuseColor.rgb *= (1. - .34 * seam) * (1. - .12 * edge) * (.93 + .1 * plate) * (.9 + .1 * run); }`); };
+      m.customProgramCacheKey = () => `${key}|plates-${every}`; return m; };
     const mat = (color, kind) => { const m = decorateSceneryMaterial(new THREE.MeshStandardMaterial({ color, roughness: .82 }), kind, this.uniforms); this.materials.push(m); return m; };
     const g = new THREE.Group(); g.name = b.name || 'Strait bridge'; this.group.add(g);
     for (const [list, color, kind, name, cast] of [[steel, C.steel, 'concrete', 'towers and rails', true], [deck, C.deck, 'concrete', 'deck', true], [cable, C.cable, 'concrete', 'cables', false], [stone, C.concrete, 'concrete', 'anchorages', true]]) {
       if (!list.length) continue;
-      const mesh = new THREE.InstancedMesh(this.unit, mat(color, kind), list.length); list.forEach((m, i) => mesh.setMatrixAt(i, m));
+      const mesh = new THREE.InstancedMesh(list === cable ? this.round : this.unit, plates(mat(color, kind), list === cable ? 22 : list === deck ? 6 : list === stone ? 5 : 4), list.length); list.forEach((m, i) => mesh.setMatrixAt(i, m));
       mesh.name = `${g.name}: ${name}`; mesh.castShadow = cast; mesh.receiveShadow = true; mesh.computeBoundingSphere(); g.add(mesh); this.triangles += list.length * 12;
     }
   }
 
-  dispose() { this.group.removeFromParent(); this.group.traverse((o) => o.isInstancedMesh && o.dispose()); this.unit.dispose(); this.materials.forEach((m) => m.dispose()); }
+  dispose() { this.group.removeFromParent(); this.group.traverse((o) => o.isInstancedMesh && o.dispose()); this.unit.dispose(); this.round.dispose(); this.materials.forEach((m) => m.dispose()); }
 }

@@ -136,6 +136,21 @@ function outward(p, q, cx, cz) {
 /** Does a horizontal polygon (x, y, z points) face up when wound this way? */
 function ccwUp(P) { let s = 0; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length]; s += a[0] * b[2] - b[0] * a[2]; } return s < 0; }
 
+/**
+ * [route polish 4] aWin.z for a wall that knows its ground (R.fit): the ground floor's level and the ground at the wall's two ends, all over its foot
+ * `lo`, packed in one number (negative: packed; facade-material.js bkDecode): 5 cm, 25 cm and 25 cm steps. The shader then
+ * leaves out each window, door and shop the ground would cut. The middle counts too: a bump there lifts both ends.
+ */
+function groundOf(R, L, p, q, gv, lo) {
+  if (!R.fit) return gv - lo;
+  const n = outN(p, q), at = (t) => { const x = p[0] + (q[0] - p[0]) * t, z = p[1] + (q[1] - p[1]) * t; return Math.max(L.heightAt(x + n[0] * .4, z + n[1] * .4), L.heightAt(x + n[0] * 1.6, z + n[1] * 1.6)) - lo; };
+  let a = at(0), b = at(1); for (const t of [.25, .5, .75]) { const over = at(t) - (a + (b - a) * t); if (over > 0) { a += over; b += over; } }
+  const qz = (v) => Math.max(0, Math.min(127, Math.round(v * 4)));
+  return -(1 + Math.max(0, Math.min(511, Math.round((gv - lo) * 20))) + 512 * qz(a) + 65536 * qz(b));
+}
+const outN = (p, q) => { const l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1; return [-(q[1] - p[1]) / l, (q[0] - p[0]) / l]; };
+const DOOR_ONLY = 16384;   // (F: no window on this wall, a door at most)
+
 // -------------------------------------------------------------------------------------------------
 /**
  * Build one building into `w` (main) and `d` (near detail). `L` is the landscape (heightAt). Returns the
@@ -214,7 +229,7 @@ function tidyWall(L, p, q, len, gv, fh) {
 
 /** The walls of rect r (k = 0: the main block). */
 function body(ctx, r, k) {
-  const { R, w, lo, gv, top, C, codeColor, corner } = ctx;
+  const { R, w, L, lo, gv, top, C, codeColor, corner } = ctx;
   const K = [corner(r, -r.hu, -r.hv), corner(r, r.hu, -r.hv), corner(r, r.hu, r.hv), corner(r, -r.hu, r.hv)];
   const set = R.windows, fh = R.floorH;
   const gableEnds = !['flat', 'hip', 'mansard'].includes(R.form);
@@ -231,7 +246,7 @@ function body(ctx, r, k) {
       const barn = sg.barn || endIsBarn;
       const sl = Math.hypot(sg.q[0] - sg.p[0], sg.q[1] - sg.p[1]);
       const ws = barn ? W.BARN : set;
-      const bb = bays(sl, ws, ws === set ? R.bayM : 0);
+      const bb = bays(sl, ws, ws === set ? R.bayM : 0, R.fit), gz = groundOf(R, ctx.L, sg.p, sg.q, gv, lo);
       // the door: the middle bay of the front (village houses: any bay), barns: the middle
       const doorBay = doorBayOf(R, bb.n, barn, isFront, i);
       let flags = 0;
@@ -249,23 +264,25 @@ function body(ctx, r, k) {
       if (isFront && R.style.geoTrim && R.full && !barn) flags |= F.SOLID;   // [osn pass 2] every window exists: the geometry trims (frontTrim) meet them
       const party = k === 0 && R.party?.[i];   // against a neighbour: a blank wall
       if (party) flags &= ~(F.QUOINS | F.IVY);
+      if (R.fit && !bb.n) flags = (flags & ~(F.SOLID | F.SHOP)) | DOOR_ONLY;
       // [colombia 2, 17 Dec] style.tidyWindows (owner: windows cut by the ground or chopped at a building's edge): a wall too narrow for a whole window has none, and
       //  where the ground outside stands over the sills, that storey's are left out
-      const tidy = R.style.tidyWindows && !barn ? tidyWall(ctx.L, sg.p, sg.q, sl, gv, fh) : null;
+      const tidy = R.style.tidyWindows && !R.fit && !barn ? tidyWall(ctx.L, sg.p, sg.q, sl, gv, fh) : null;
       if (tidy?.noGround) flags |= F.NOGROUND;
-      const winOn = !party && !(R.archetype === 'works' && !isFront) && R.archetype !== 'ruin' && !tidy?.none;
+      const winOn = !party && !(R.fit && !bb.n && (!isFront || sl < 1.6)) && !(R.archetype === 'works' && !isFront) && R.archetype !== 'ruin' && !tidy?.none;
       const packed = ws + 16 * (R.parts.stair && isFront && !barn ? bb.n - 1 : doorBay) + 256 * flags;
-      const win = winOn ? [fh, bb.w, gv - lo, packed] : [0, 0, gv - lo, 0];
+      const win = winOn ? [fh, bb.w, gz, packed] : [0, 0, gv - lo, 0];
       w.set({ win, L: sl });
       // ([cdb polish 2, 12 Dec] review item 28) a party wall over a lower neighbour (recipe.js R.partyNb): windows from its eaves
       //  up — its roof hides those behind it — and the wall below blank as before
       const nb = party && R.partyNb?.[i] != null && R.partyNb[i] < R.floors && R.archetype !== 'ruin' ? gv + R.partyNb[i] * fh - .05 : null;
-      const winUp = nb !== null ? [fh, bb.w, gv - lo, ws + 16 * 15 + 256 * (flags | F.SPARSE)] : null;
+      const winUp = nb !== null ? [fh, bb.w, gz, ws + 16 * 15 + 256 * (flags | F.SPARSE)] : null;
       // zones up the wall: plinth, body, timber upper storeys
       const bodyCode = barn ? (R.barnWall === S.BOARDS ? S.RUBBLE : R.barnWall) : R.wall;
       const upperCode = barn ? (R.barnWall || S.BOARDS) : R.upper;
       const upperY = barn ? gv + fh : gv + (R.upperFrom || 1) * fh - .05;
-      const plinthY = R.plinth && !barn ? gv + R.plinth - .55 : lo;
+      const gLow = R.fit ? Math.min(L.heightAt(...sg.p), L.heightAt(...sg.q)) : gv;
+      const plinthY = R.plinth && !barn ? gv + R.plinth - .55 : R.fit && gv - gLow > .7 ? gv - .12 : lo;   // ([route polish 4] a stone base where the ground falls away)
       const zones = [];
       if (plinthY > lo + .05) zones.push([lo, Math.min(plinthY, top), R.archetype === 'mazot' || R.archetype === 'chalet' ? S.RUBBLE : S.RUBBLE]);
       const b0 = Math.max(lo, plinthY);
@@ -337,7 +354,7 @@ export function frontSegment(R) {
   const sg = segs.find((x) => !x.barn) || segs[0];
   const len = Math.hypot(sg.q[0] - sg.p[0], sg.q[1] - sg.p[1]);
   const t = [(sg.q[0] - sg.p[0]) / len, (sg.q[1] - sg.p[1]) / len];
-  return { p: sg.p, q: sg.q, len, t, n: [-t[1], t[0]], bays: bays(len, R.windows, R.bayM) };
+  return { p: sg.p, q: sg.q, len, t, n: [-t[1], t[0]], bays: bays(len, R.windows, R.bayM, R.fit) };
 }
 
 function gable(ctx, r, p, q, len, k, i) {
@@ -844,8 +861,8 @@ function parts(ctx) {
     const along = i % 2 === 0 ? r.hu : r.hv, out = (i % 2 === 0 ? r.hv : r.hu) + .04;
     const wS = 1.5, hS = 1.8, y0 = top - hS - .35;
     const c = R.seed * 9.1 % 1 > .5 ? .5 : -.5;   // between two windows
-    const bw = bays(2 * along, R.windows, R.bayM).w;
-    const a = Math.round(c) * bw * .5 + (Math.floor(bays(2 * along, R.windows, R.bayM).n / 2) % 2 ? bw * .5 : 0);
+    const bw = bays(2 * along, R.windows, R.bayM, R.fit).w;
+    const a = Math.round(c) * bw * .5 + (Math.floor(bays(2 * along, R.windows, R.bayM, R.fit).n / 2) % 2 ? bw * .5 : 0);
     const A = Math.max(-along + wS / 2 + .2, Math.min(along - wS / 2 - .2, a));
     const pa = i % 2 === 0 ? corner(r, A - wS / 2, s * out) : corner(r, s * out, A - wS / 2), pb = i % 2 === 0 ? corner(r, A + wS / 2, s * out) : corner(r, s * out, A + wS / 2);
     let p = pa, q = pb; if (!outward(p, q, r.cx, r.cz)) [p, q] = [q, p];
@@ -870,7 +887,7 @@ const h01 = (a, b) => { const x = Math.sin(a * 12.9898 + b * 78.233 + 4.1414) * 
 function frontTrim(ctx) {
   const { R, d, gv, top, C, stone, wall, lo } = ctx;
   if (['church', 'works', 'shed', 'ruin', 'chalet'].includes(R.archetype) || R.party?.[R.front]) return;
-  const f = frontSegment(R); if (!f || f.len < 2) return;
+  const f = frontSegment(R); if (!f || f.len < 2 || !f.bays.n) return;
   const g = WIN_GEO[R.windows]; if (!g) return;
   const [hx, hy, y0] = g, fh = R.floorH, n = f.bays.n, bw = f.bays.w;
   const fr = { cx: f.p[0], cz: f.p[1], ux: f.t[0], uz: f.t[1], vx: f.n[0], vz: f.n[1] };
@@ -1036,9 +1053,9 @@ function outlineBuilding(R, w, L, wall, roofC, st) {
     let p = pts[i], q = pts[(i + 1) % pts.length];
     if (!outward(p, q, cx, cz)) [p, q] = [q, p];
     const len = Math.hypot(q[0] - p[0], q[1] - p[1]);
-    const bb = bays(len, R.windows, R.bayM);
-    const tidy = R.style.tidyWindows ? tidyWall(L, p, q, len, gv, R.floorH) : null;
-    w.set({ code: R.wall, col: toU8(wall), win: len > 2 && !tidy?.none ? [R.floorH, bb.w, gv - lo, R.windows + 16 * 15 + 256 * ((R.shutters ? F.SHUTTERS : 0) | F.SPARSE | (tidy?.noGround ? F.NOGROUND : 0))] : [0, 0, 0, 0], L: len });
+    const bb = bays(len, R.windows, R.bayM, R.fit);
+    const tidy = R.style.tidyWindows && !R.fit ? tidyWall(L, p, q, len, gv, R.floorH) : null;   // (R.fit, the country routes, sees to its own windows)
+    w.set({ code: R.wall, col: toU8(wall), win: len > 2 && bb.n && !tidy?.none ? [R.floorH, bb.w, groundOf(R, L, p, q, gv, lo), R.windows + 16 * 15 + 256 * ((R.shutters ? F.SHUTTERS : 0) | (R.fit && ((p[0] + q[0]) / 2 - cx) * R.toRoad.x + ((p[1] + q[1]) / 2 - cz) * R.toRoad.z > 0 ? 0 : F.SPARSE) | (tidy?.noGround ? F.NOGROUND : 0))] : [0, 0, 0, 0], L: len });   // ([route polish 4] the walls toward the road keep all their windows)
     w.wall(p, q, lo, top, 0, lo);
   }
   // [osn-f] a style's pitched roof round the outline (north-german: perimeter blocks and ragged town houses)

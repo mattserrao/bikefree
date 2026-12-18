@@ -73,7 +73,7 @@ export class BuildingKit {
     const opts = { chunkM: 1000, reachM: 9000, detailReachM: 650, ...(config.buildingKit || {}) };
     this.reach = opts.reachM; this.detailReach = opts.detailReachM;
     this.L = landscape;
-    this.material = makeFacadeMaterial(uniforms, opts.dusk ? { night: { value: opts.dusk } } : {});   // ([japan] buildingKit.dusk 0–1: an evening scene's windows lit)
+    this.material = makeFacadeMaterial(uniforms, { ...(opts.dusk ? { night: { value: opts.dusk } } : {}), ...(config.surfaceSheet ? { trim: 'shared' } : {}) });   // ([japan] buildingKit.dusk 0–1: an evening scene's windows lit)
     this.plan = planBuildingKit(footprintPlan, config, index);
     const tPlan = performance.now() - t0;
     // main meshes now (they go into the baked shadows); the near detail per stretch later, as the rider nears it

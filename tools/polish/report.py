@@ -62,9 +62,12 @@ def fixes(rows):
                         worst=dict(route=r['id'], atM=c['atM'], what=c.get('what', ''), note=c.get('note', '')), note=note))
     for (chk, what), hits in by.items(): issue(f"{chk}:{what or '*'}", TITLE[chk] + (f' ({what})' if what else ''), hits)
     W1 = lambda r, at, note, n=1: (r, dict(atM=round(at), n=n, note=note, worst=n))
-    flat = [W1(r, 0, f"{r['textured'] * 100:.0f} % of its buildings’ faces are textured", round((1 - r['textured']) * 100)) for r in rows if r['textured'] is not None and r['textured'] < .97 and r['kits']]
+    # (route polish 4 and 5, 17 Dec: since then the game reads a surface off every placed building's faces — kit-place.js autoTrim — and puts the region's
+    #  animals beside the road — life/regional-herds.js; the scene files name neither, so these two only count for the maps without them)
+    auto = os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'js/world/toolbox/life/regional-herds.js')); TOWN = {'paris', 'madrid', 'tokyo', 'sydney'}
+    flat = [] if auto else [W1(r, 0, f"{r['textured'] * 100:.0f} % of its buildings’ faces are textured", round((1 - r['textured']) * 100)) for r in rows if r['textured'] is not None and r['textured'] < .97 and r['kits']]
     if flat: issue('flatModels', 'Hand-placed buildings drawn in flat colour', flat, 'Their data already names each surface (brick, plaster, timber, tiles); the drawing ignores it.')
-    still = [W1(r, 0, 'nothing moves along it') for r in rows if r['moving'] == 0]
+    still = [W1(r, 0, 'nothing moves along it') for r in rows if r['moving'] == 0 and (not auto or r['id'] in TOWN)]
     if still: issue('nothingMoves', 'No animals, boats or people moving', still)
     for k, at, title, lim in (('longest', 'emptyAt', 'Long stretches with nothing to see', 1500), ('stale', 'staleAt', 'Long stretches without anything new', 3000)):
         h = [W1(r, r[at][0][0], f"{r[k] / 1000:.1f} km from km {r[at][0][0] / 1000:.1f}", r[k]) for r in rows if r[k] >= lim and r[at]]

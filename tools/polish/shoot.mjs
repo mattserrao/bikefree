@@ -55,7 +55,7 @@ async function settleAndShoot({ pos, draw }) {
       await new Promise((f) => setTimeout(f, 0));
     }
   } finally { w._render = real; }
-  w.baked?.bakeNow(); w.effects?.prepare?.(); t.placed?.tick?.(w.camera, true);
+  w.baked?.bakeNow(); w.effects?.prepare?.(); t.placed?.tick?.(w.camera, true); t.frontRow?.tick?.(w.camera, true);
   if (!draw) return { ready };
   w.renderer.info.autoReset = false;
   for (let k = 0; k < 8; k++) { w.renderer.shadowMap.needsUpdate = true; w.renderer.info.reset(); w._render(); }
@@ -93,7 +93,7 @@ function lookChecks({ L, kinds, placed }) {
       near++;
       const r = along(x, z, 40), s = r?.s ?? along(at.x, at.z)?.s ?? 0, k = Math.hypot(a[e + 4], a[e + 5], a[e + 6]);
       if (r && r.d < 3) add('inRoad', sp, 3 - r.d, s, `${(3 - r.d).toFixed(1)} m inside the road's edge`);
-      if (kind !== 'rocks') {
+      if (kind !== 'rocks' && !/fern|helecho|bregne|karaehe|piupiu|kiokio|musgo|moss/.test(sp)) {   // (ferns and moss do grow in a cliff's cracks)
         const dx = H(x + 1, z) - H(x - 1, z), dz = H(x, z + 1) - H(x, z - 1), deg = Math.atan(Math.hypot(dx, dz) / 2) * 180 / Math.PI;
         if (deg > L.steepDeg) add('cliffPlant', sp, deg, s, `on a ${Math.round(deg)}° slope`);
       }
@@ -121,7 +121,7 @@ function lookChecks({ L, kinds, placed }) {
         const s = r.s;
         if (building && !wet(e[12], e[14])) {
           const air = Math.max(...[[min.x, min.z], [max.x, min.z], [min.x, max.z], [max.x, max.z]].map(([x, z]) => base - H(...P(x * .85, z * .85))));
-          if (air > L.floatM) add('floating', name, air, s, `${air.toFixed(1)} m of air under a corner, ${Math.round(r?.d ?? 0)} m from the road`);
+          if (air > L.floatM && !T.placed.founded?.has(`${name}|${Math.round(e[12])}|${Math.round(e[14])}`)) add('floating', name, air, s, `${air.toFixed(1)} m of air under a corner, ${Math.round(r?.d ?? 0)} m from the road`);
         }
         const under = H(e[12], e[14]) - e[13];
         if (!free.test(name) && tall * k > .8 && tall < 60 && !wet(e[12], e[14]) && under > L.sunkShare * tall * k) add('sunk', name, under, s, `${under.toFixed(1)} m of its ${(tall * k).toFixed(1)} m are in the ground`);

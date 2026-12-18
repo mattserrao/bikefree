@@ -344,6 +344,7 @@ Styles can be picked by map kind (`kinds`) instead of by stretch. **Added for ci
 | Command | What it does |
 | --- | --- |
 | `npm run new-route -- <id> --preset <biome>` | Starts a route (see above) |
+| `npm run scenes:check` | Runs every country row's scene script offline in a copy and compares what it writes with the game's scenes: a scene changed by hand shows up here before its script is run again and the change is lost. Put the change into the script; the map features and heights that the scripts read are kept in `tools/sources`. 6 s |
 | `npm run lint:scenes` | Checks every scene against the schema: unknown or misspelled fields (with "did you mean"), wrong types, unknown packs, fields on the wrong terrain, old names, and routes missing the standard look. Errors fail `npm test` |
 | `npm run gallery` | Renders `tools/toolbox-gallery.html` to `tools/snapshots/toolbox-gallery.png`. The page shows every model with triangles, size and a 1.8 m person for scale, plus surfaces, every palette and every scene field with the routes that use it. Open it live at `localhost:8000/tools/toolbox-gallery.html` after `npm start` |
 | `npm run presets` | Rebuilds `routes/presets/` from the source routes |

@@ -3563,6 +3563,18 @@ Alpine tour stays; the painted Côte des Brumes map stays large on top.
 - [ ] Owner's ride on each route; a real phone (Paris is the heaviest: many buildings).
 - Paris rides past the Louvre through the Place du Carrousel, not the tunnel under the Tuileries the real circuit takes.
 
+## v1.23.0 — Route polish, phases 3–5 (branch `polish-overnight-test`, 17–18 Dec)
+
+Country routes only; the free-ride maps and Osnabrück are unchanged. Plan and results: the Project's `route-polish-build-plan-2026-12-17.md`.
+
+- **Road and ground:** road colour, lines and edge by country (`toolbox/region.js`); the countryside has the middle line only; grass without a visible repeat; nothing rooted on cliffs.
+- **Buildings:** Blender houses by region nearest the road (`tools/blender/fronts`, `roadside/front-row.js`): houses, shops, towers, wide blocks, narrow plots, corner houses. Whole windows only, stone bases on slopes, surfaces on placed models.
+- **Streets:** furniture by region on the sidewalks (`tools/blender/fronts/street.py`, `roadside/street-furniture.js`).
+- **Life:** the region's animals; the road goes on past the finish where it does (`roadside/road-on.js`).
+- **Safe rebuilds:** `npm run scenes:check` (also in `npm run check`) rebuilds 57 scenes from their scripts offline and compares them. Change a scripted scene in its script. The maps and heights that the scripts read are in `tools/sources`.
+- Merged with Colombia's second set and World Classics: those eight routes get the same polish; Taiwan, the Isle of Man and Hawaii have their own road lines.
+- Not checked: a real iPhone or Mac.
+
 ## v1.22.0 — World Classics: Stelvio, Haleakalā, Wuling Pass, Snaefell Mountain (branch `iconic-test`, 17 Dec; merged 18 Dec)
 
 Owner: "Routes may be shorter. Pick the four highest quality routes and build these on a test branch." Answers: Stelvio whole, the others their best part; fewer routes,
