@@ -94,7 +94,7 @@ def bridge(lod):
     M = Mk('bridge', lod); r = random.Random(32); C, D, S = '#7f8c92', '#67757c', '#cdb893'; A = 251.5; w = 15.2; n = 28 if lod < 2 else 14
     lo = lambda x: 9 + 107 * (1 - (x / A) ** 2); hi = lambda x: 66 + 68 * (1 - (x / A) ** 2); X = [-A + 2 * A * k / n for k in range(n + 1)]
     # the deck: footway | lanes | the arch's foot | road | road | the arch's foot | the railway | cycleway  (east to west: -y is the Opera House's side)
-    asph, conc, ball, walk, cyc, plate = ('#75706a', '#6f6a65', '#7b766f', '#726d68'), ('#a09a90', '#989288', '#a7a196'), ('#83786a', '#7a6f62', '#8c8172'), ('#b8ad9c', '#ada28f', '#c1b7a6'), ('#7f8a7c', '#778274', '#88937f'), ('#68655f', '#625f5a', '#6f6b65')
+    asph, conc, ball, walk, cyc, plate = ('#857a68', '#7f7463', '#8b806d', '#82776a'), ('#a09a90', '#989288', '#a7a196'), ('#83786a', '#7a6f62', '#8c8172'), ('#b8ad9c', '#ada28f', '#c1b7a6'), ('#7f8a7c', '#778274', '#88937f'), ('#7c7263', '#766c5e', '#837969')
     BAND = ((-24.5, -21.9, walk, .26), (-21.9, -17, asph, 0), (-17, -13.5, plate, .16), (-13.5, 0, asph, 0), (0, 13.5, asph, 0), (13.5, 17, plate, .16), (17, 21.9, ball, .05), (21.9, 24.5, cyc, .26)); m = (110, 110, 22)[lod]
     for k in range(m):
         a, b = -640 + 990 * k / m, -640 + 990 * (k + 1) / m; za, zb = deck(a), deck(b)
@@ -106,10 +106,10 @@ def bridge(lod):
             k % 2 == 0 and [bx(M, a - .4, a + .4, -23.5, 23.5, za - 4.4, za - 3.2, D, skip=('t',))]
             for y, c in ((-.22, '#f0c860'), (.22, '#f0c860'), (5.7, '#f2efe6'), (-5.7, '#f2efe6')): M.face([(a, y - .08, za + .06), (b, y - .08, zb + .06), (b, y + .08, zb + .06), (a, y + .08, za + .06)], c)   # (a pale line each side, the yellow pair between the two ways)
             for y in (-2.95, 2.95, -19.4): M.face([(a, y - .08, za + .06), (a + 3.4, y - .08, deck(a + 3.4) + .06), (a + 3.4, y + .08, deck(a + 3.4) + .06), (a, y + .08, za + .06)], '#f2efe6')
-            for e in range(6): u = a + e * 1.5; z = deck(u) + .13; M.face([(u, 18.1, z), (u + .34, 18.1, z), (u + .34, 20.8, z), (u, 20.8, z)], ('#6a5848', '#5e4e40', '#74614f')[(e + k) % 3]); M.face([(u + .34, 18.1, z - .1), (u, 18.1, z - .1), (u, 18.1, z), (u + .34, 18.1, z)][::-1], '#4c4036')
+            for e in range(6): u = a + e * 1.5; z = deck(u) + .13; M.face([(u, 18.1, z), (u + .34, 18.1, z), (u + .34, 20.8, z), (u, 20.8, z)], ('#6a5848', '#5e4e40', '#74614f')[(e + k) % 3])
             for y in (18.72, 20.18): M.face([(a, y - .05, za + .25), (b, y - .05, zb + .25), (b, y + .05, zb + .25), (a, y + .05, za + .25)], '#c2bcb2'); M.face([(b, y - .05, zb + .12), (a, y - .05, za + .12), (a, y - .05, za + .25), (b, y - .05, zb + .25)][::-1], '#6b5a50')
             for s in (-1, 1):   # the road's steel parapet: posts, three rails, a riveted foot plate
-                y = s * 14.2; [bar(M, (a, y, za + z), (b, y, zb + z), q, '#93a0a4', 4) for z, q in ((.5, .04), (.82, .04), (1.14, .07))]; [bx(M, a + e - .06, a + e + .06, y - .09, y + .09, za + .1, za + 1.18, '#7a878c', skip=('b',)) for e in (0, 3, 6)]
+                y = s * 14.2; [bar(M, (a, y, za + z), (b, y, zb + z), q, '#93a0a4', 3) for z, q in ((.5, .04), (.82, .04), (1.14, .07))]; [(poly(M, [(a + e - .07, y, za + .1), (a + e + .07, y, za + .1), (a + e + .07, y, za + 1.18), (a + e - .07, y, za + 1.18)], '#7a878c'), poly(M, [(a + e, y - .1, za + .1), (a + e, y + .1, za + .1), (a + e, y + .1, za + 1.18), (a + e, y - .1, za + 1.18)], '#869398')) for e in (0, 3, 6)]
                 [M.face([(a + e, s * 15.1 - .9, deck(a + e) + .18), (a + e + .12, s * 15.1 - .9, deck(a + e) + .18), (a + e + .12, s * 15.1 + 1.8, deck(a + e) + .18), (a + e, s * 15.1 + 1.8, deck(a + e) + .18)], '#4f4c48') for e in (2, 6.5)]
     for s in (-1, 1):   # the two arches
         y = s * w

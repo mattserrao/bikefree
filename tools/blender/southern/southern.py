@@ -300,13 +300,14 @@ def tower(lod):
 
 def office(lod, H=118, w=17, d=15, C='#54707e', L='#8fa6b0', crown=True):
     """An office tower: glass between pale fins, windows lit here and there, a set-back crown."""
+    pane = lambda x0, x1, y0, y1, z0, z1, c, f: glow(x0, x1, y0, y1, z0, z1, c, skip=tuple(q for q in 'bsnwet' if q != f))   # (a window is its one outer face)
     M = K.Mesh(f'office-{lod}'); bx(M, -w, w, -d, d, -3, H, C); n = (9, 7, 4)[lod]; r = random.Random(int(H)); f = int(H / 4)
     for s in (-1, 1): [bx(M, x - .25, x + .25, *sorted((s * d, s * (d + .5))), 6, H + 2, L) for x in [-w + 2 * w * k / n for k in range(n + 1)]]; [bx(M, *sorted((s * w, s * (w + .5))), y - .25, y + .25, 6, H + 2, L) for y in [-d + 2 * d * k / n for k in range(n + 1)]]
     for q in range(2, f, (1, 2, 4)[lod]):
         for k in range(n):
             for s in (-1, 1):
-                if r.random() < .34: a = -w + 2 * w * k / n + .4; glow(a, a + 2 * w / n - .8, *sorted((s * d, s * (d + .08))), 4 * q, 4 * q + 2.8, r.choice((LYS, '#ffe8c0', '#d8e8f0')))
-                if r.random() < .34: a = -d + 2 * d * k / n + .4; glow(*sorted((s * w, s * (w + .08))), a, a + 2 * d / n - .8, 4 * q, 4 * q + 2.8, r.choice((LYS, '#ffe8c0')))
+                if r.random() < .34: a = -w + 2 * w * k / n + .4; pane(a, a + 2 * w / n - .8, *sorted((s * d, s * (d + .08))), 4 * q, 4 * q + 2.8, r.choice((LYS, '#ffe8c0', '#d8e8f0')), 'n' if s > 0 else 's')
+                if r.random() < .34: a = -d + 2 * d * k / n + .4; pane(*sorted((s * w, s * (w + .08))), a, a + 2 * d / n - .8, 4 * q, 4 * q + 2.8, r.choice((LYS, '#ffe8c0')), 'e' if s > 0 else 'w')
     bx(M, -w - 2, w + 2, -d - 2, d + 2, -3, 6, '#b8a88c'); glow(-w, w, d + 2, d + 2.06, 1, 4.6, LYS); crown and bx(M, -w * .6, w * .6, -d * .6, d * .6, H, H + 8, L); return M
 def officeb(lod): M = office(lod, 152, 15, 19, '#7a8890', '#c9c4b4'); M.name = f'officeb-{lod}'; return M
 def officec(lod): M = office(lod, 88, 19, 13, '#8a7a64', '#d8c49c', False); M.name = f'officec-{lod}'; return M
