@@ -295,7 +295,7 @@ def stone(lod):
         bx(M, -.5, .5, .28, .31, .8, 1.02, RED_T)
     return M
 def deck(lod): M = K.Mesh(f'deck-{lod}'); bx(M, -7, 7, -3, 3, -.1, .25, '#9a7a5a'); [bx(M, x - .15, x + .15, y - .15, y + .15, -4, -.1, '#6b4630') for x in (-6.5, 0, 6.5) for y in (-2.6, 2.6)]; [bar(M, (x, -2.9, .25), (x, -2.9, 1.35), .06, '#6b4630', 4) for x in range(-7, 8, 2)]; [bar(M, (-7, -2.9, z), (7, -2.9, z), .05, '#6b4630', 4) for z in (.8, 1.35)]; n = seg(lod, 8, 6, 4); [person(M, x, -2.2, .25, c, h=h_, n=n) for x, c, h_ in ((-5, '#d8432f', '#e0b392'), (-4.2, '#2f7a74', '#d8a884'), (-1.2, '#f0c23a', '#e0b392'), (1.6, '#f3efe4', '#d8a884'), (2.4, '#3f7fae', '#e0b392'), (5.2, '#8a5aa0', '#d8a884'))]; return M
-def block(lod): M = K.Mesh(f'block-{lod}'); [(bx(M, x - .55, x + .55, -.16, .16, -.5, .72, '#e8e5da'), [bx(M, x - .55 + .37 * k, x - .37 + .37 * k, *sorted((s * .16, s * .172)), .36, .62, '#26221f' if k % 2 else '#eab42a') for k in range(3) for s in (1, -1)]) for x in (-2, 0, 2)]; return M
+def block(lod): M = K.Mesh(f'block-{lod}'); [(bx(M, x - .55, x + .55, -.14, .14, -.5, .56, '#d4d1c6'), [bx(M, x - .55 + .37 * k, x - .37 + .37 * k, *sorted((s * .14, s * .152)), .24, .46, '#26221f' if k % 2 else '#eab42a') for k in range(3) for s in (1, -1)]) for x in (-2, 0, 2)]; return M
 
 
 def tea(lod):
@@ -335,10 +335,94 @@ def bannr(lod):
 def bencht(lod): M = K.Mesh(f'bencht-{lod}'); bx(M, -1.2, 1.2, -.25, .25, .4, .5, '#9a7a5a'); [bx(M, x - .1, x + .1, -.2, .2, -.3, .4, SLT) for x in (-.9, .9)]; return M
 
 
+# ================================================================ Snaefell
+WHT_, BLK, TRAM_R, SLAT, GRN_, STRAW = '#f4f2ea', '#26282a', '#9c2f2a', '#62686c', '#2f5f44', '#d8b862'
+def inn(lod):
+    """The white inn on the outside of the corner: two floors, black window frames, a slate roof with big end chimneys, benches on the bank, a balcony for the race."""
+    M = K.Mesh(f'inn-{lod}'); bx(M, -11, 11, -5, 5, -3, 6, WHT_); gable(M, -11, 11, -5, 5, 6, 3.4, .5, SLAT, WHT_, 'x'); bx(M, -11.05, 11.05, -5.05, 5.05, -3, .6, BLK); bx(M, 5, 11.6, 5, 9, -3, 6.2, WHT_); gable(M, 5, 11.6, 4, 9, 6.2, 2.6, .4, SLAT, WHT_, 'y'); bx(M, 4.95, 11.65, 4.95, 9.05, -3, .6, BLK)
+    for f, z in enumerate((1.1, 3.9)): [win(M, x, 5, z, 1.2, 1.5, (k + f) % 2 == 0, frame=BLK) for k, x in enumerate((-9.2, -6.4, -3.6, 2.4)) if not (f == 1 and k in (1, 2))]; [win(M, x, 9, z, 1.4, 1.5, k == f, frame=BLK) for k, x in enumerate((6.8, 9.8))]; [win(M, x, -5, z, 1.2, 1.5, False, -1, BLK) for x in (-8, -4, 0, 4, 8) if lod < 2]
+    bx(M, -8.4, -1.4, 5, 7.2, 3.3, 3.5, '#8a8d8f'); [bar(M, (x, 7.1, 3.5), (x, 7.1, 4.5), .04, BLK, 4) for x in (-8.3, -6.6, -4.9, -3.2, -1.5)]; bar(M, (-8.4, 7.1, 4.5), (-1.4, 7.1, 4.5), .05, BLK, 4); [bar(M, (x, 7, 0), (x, 7, 3.3), .09, BLK, 5) for x in (-8.2, -1.6)]
+    bx(M, -.5, .9, 5, 5.1, .0, 2.3, TRAM_R); bx(M, -10.6, -.8, 5.02, 5.08, 2.75, 3.15, BLK); [bx(M, -9.8 + .85 * k, -9.35 + .85 * k, 5.08, 5.11, 2.83, 3.06, '#e8c860') for k in range(10)]
+    for x in (-9.6, 9.6): bx(M, x - 1, x + 1, -.6, .6, 8, 11, WHT_); [cyl(M, x + u, 0, 11, 11.6, .17, '#b0583a', 6) for u in (-.5, 0, .5)]
+    for x in (-9, -6, -3): bx(M, x - .9, x + .9, 9.6, 10.1, .68, .76, HOLZ_L); [bx(M, x - .9, x + .9, y, y + .28, .4, .46, HOLZ_L) for y in (9, 10.4)]; [person(M, x + u, y, .05, c, n=seg(lod, 7, 6, 4)) for u, y, c in ((-.5, 9.1, TRAM_R), (.4, 10.6, '#2f5f8a'))]
+    return M
+def cottage(lod):
+    """A white Manx cottage, low under slate, a red door."""
+    M = K.Mesh(f'cottage-{lod}'); bx(M, -5.5, 5.5, -2.8, 2.8, -2, 2.9, WHT_); gable(M, -5.5, 5.5, -2.8, 2.8, 2.9, 2.3, .25, SLAT, WHT_, 'x'); bx(M, -.5, .5, 2.8, 2.88, 0, 2, TRAM_R); [win(M, x, 2.8, .9, 1, 1.1, x < 0, frame=GRN_) for x in (-3.5, 3.5, 1.8, -1.8)]; [win(M, x, -2.8, .9, 1, 1.1, False, -1, GRN_) for x in (-3, 3)]; [(bx(M, x - .5, x + .5, -.45, .45, 4.4, 6, WHT_), cyl(M, x, 0, 6, 6.5, .16, '#b0583a', 6)) for x in (-5, 5)]; return M
+
+
+def track(M, x0, x1, y, lod):
+    bx(M, x0, x1, y - 1.5, y + 1.5, -1.2, .02, '#8a857c'); [bx(M, x0, x1, y + s * .53 - .04, y + s * .53 + .04, .08, .2, '#8f8a84') for s in (-1, 1)]; bx(M, x0, x1, y - .06, y + .06, .08, .24, '#7a5a44'); m = int((x1 - x0) / (.8, 1.6, 4)[lod]); [bx(M, x0 + (x1 - x0) * (k + .5) / m - .12, x0 + (x1 - x0) * (k + .5) / m + .12, y - 1, y + 1, .0, .09, '#5f4c3c') for k in range(m)]
+def tram(lod):
+    """The electric tram up the mountain: a cream and crimson car with a clerestory and two trolley bows, on its own track under its wire."""
+    M = K.Mesh(f'tram-{lod}'); track(M, -20, 20, 0, lod); n = seg(lod, 10, 7, 5); CRM = '#efe2bc'; bx(M, -5.6, 5.6, -1.1, 1.1, .75, 1.75, TRAM_R); bx(M, -5.62, 5.62, -1.12, 1.12, 1.7, 1.8, '#d8b24a'); bx(M, -5.6, 5.6, -1.08, 1.08, 1.8, 2.85, GLASS); bx(M, -6, 6, -1.2, 1.2, 2.85, 3.05, CRM); bx(M, -4.8, 4.8, -.65, .65, 3.05, 3.4, CRM); bx(M, -4.9, 4.9, -.75, .75, 3.4, 3.46, '#8a8d8f')
+    for s in (-1, 1): [bx(M, x - .07, x + .07, *sorted((s * 1.08, s * 1.13)), 1.8, 2.85, CRM) for x in [-5.5 + 1.1 * k for k in range(11)]]
+    [bx(M, *sorted((s * 5.6, s * 5.64)), -.9, .9, 1.8, 2.75, GLASS) for s in (-1, 1)]; [bx(M, *sorted((s * 5.6, s * 5.63)), -1, 1, .8, 1.7, CRM) for s in (-1, 1)]
+    for x in (-3.8, -2.4, 2.4, 3.8): [bar(M, (x, y - .05, .5), (x, y + .05, .5), .34, BLK, n) for y in (-.55, .55)]
+    bx(M, -4.6, -1.6, -.7, .7, .45, .75, BLK); bx(M, 1.6, 4.6, -.7, .7, .45, .75, BLK); [(bar(M, (x, -.6, 3.45), (x + .4, -.6, 5.3), .03, '#3a3f44', 4), bar(M, (x, .6, 3.45), (x + .4, .6, 5.3), .03, '#3a3f44', 4), bar(M, (x + .4, -.9, 5.3), (x + .4, .9, 5.3), .03, '#3a3f44', 4)) for x in (-3, 3)]
+    bar(M, (-20, 0, 5.35), (20, 0, 5.35), .02, '#3a3f44', 3); [(bar(M, (x, 2.3, -1), (x, 2.3, 6), .1, GRN_, 6), bar(M, (x, 2.3, 5.6), (x, 0, 5.6), .05, GRN_, 4)) for x in (-18, 0, 18)]; return M
+def halt(lod):
+    """The mountain halt: a green and cream timber shelter on a low platform, a name board, waiting people."""
+    M = K.Mesh(f'halt-{lod}'); bx(M, -9, 9, -3, 3, -1.5, .3, '#a8a397'); bx(M, -5, 5, -2.4, .4, .3, 2.9, '#e9e0c4'); bx(M, -5.04, 5.04, -2.44, .44, .3, 1.2, GRN_); gable(M, -5, 5, -2.4, .4, 2.9, 1.2, .7, TRAM_R, '#e9e0c4', 'x'); [win(M, x, .4, 1.3, 1.3, 1.1, x == 0, frame=GRN_) for x in (-3.3, 0, 3.3)]; bx(M, 6, 8.6, -.06, .06, 1.6, 2.2, GRN_); bx(M, 6.2, 8.4, .06, .08, 1.82, 1.98, '#f4f2ea'); [bar(M, (x, 0, .3), (x, 0, 1.6), .05, GRN_, 4) for x in (6.2, 8.4)]; [person(M, x, 1.6, .3, c, n=seg(lod, 7, 6, 4)) for x, c in ((-6.4, TRAM_R), (-5.8, '#2f5f8a'), (-2, '#d8b24a'), (2.2, '#6a4f8a'), (5.4, '#4a7a5a'))]; return M
+
+
+def stands(lod):
+    """The long covered stand: green steel, raked seats full of people, a clock on the gable, flags along the roof."""
+    M = K.Mesh(f'stands-{lod}'); w = 22; R = random.Random(41); C = (TRAM_R, '#f4f2ea', '#2f5f8a', '#e8862c', '#4a7a5a', '#d8b24a', '#3a3f44', '#c86aa8'); n = (9, 9, 5)[lod]
+    for r in range(8): bx(M, -w, w, 4 - 1.1 * (r + 1), 4 - 1.1 * r, -2, .5 + .55 * r, '#b4b2aa'); m = (46, 26, 12)[lod]; [bx(M, x - .2 * 46 / m * .8, x + .2 * 46 / m * .8, 4 - 1.1 * r - .75, 4 - 1.1 * r - .35, .5 + .55 * r, 1.35 + .55 * r, R.choice(C)) for x in [-w + (k + .5) * 2 * w / m for k in range(m)] if R.random() < .86]; lod == 0 and [bx(M, x - .1, x + .1, 4 - 1.1 * r - .66, 4 - 1.1 * r - .44, 1.36 + .55 * r, 1.62 + .55 * r, '#d8a884') for x in [-w + (k + .5) * 2 * w / 46 for k in range(46)]]
+    bx(M, -w - .3, w + .3, -5.4, -4.9, -2, 9, GRN_); q = [(-w - .6, 5, 7.4), (w + .6, 5, 7.4), (w + .6, -5.6, 9.4), (-w - .6, -5.6, 9.4)]; M.face(q, '#3c6f54'); M.face([(a, b, c - .2) for a, b, c in q][::-1], '#dcd8cc'); bx(M, -w - .6, w + .6, 4.95, 5.05, 6.7, 7.5, '#f4f2ea'); [bx(M, -w + 4.4 * k + .6, -w + 4.4 * k + 3.8, 5.05, 5.08, 6.9, 7.3, GRN_) for k in range(10)]
+    [bar(M, (x, 3.6, 0), (x, 3.6, 7.5), .1, GRN_, 5) for x in range(-22, 23, 11)]; bx(M, -1.4, 1.4, 4.7, 5.2, 7.5, 10.2, '#f4f2ea'); disc(M, 0, 5.22, 8.9, 1, '#26282a', seg(lod, 16, 10, 6)); disc(M, 0, 5.24, 8.9, .88, '#f7f4ea', seg(lod, 16, 10, 6)); bar(M, (0, 5.27, 8.9), (0, 5.27, 9.6), .05, BLK, 3); bar(M, (0, 5.27, 8.9), (.45, 5.27, 8.7), .05, BLK, 3)
+    for k in range(9): x = -20 + 5 * k; bar(M, (x, 0, 8.4), (x, 0, 10.8), .04, '#c9cdcf', 4); q = [(x, 0, 10.7), (x + 1.5, .2, 10.6), (x + 1.5, .2, 9.8), (x, 0, 9.8)]; c = (TRAM_R, '#f4f2ea', '#2f5f8a')[k % 3]; M.face(q, c); M.face(q[::-1], c)
+    return M
+def bales(lod):
+    """Six metres of straw bales, two high, wrapped ends in red and white."""
+    M = K.Mesh(f'bales-{lod}'); [bx(M, x - .56, x + .56, -.3, .3, z - .1, z + .44, (STRAW, '#cba850', '#e2c674')[(k + j) % 3]) for j, z in enumerate((0, .5)) for k, x in enumerate([-2.6 + 1.15 * i + .3 * j for i in range(5)])]; lod < 2 and [bx(M, x - .015, x + .015, -.31, .31, -.1, .95, '#8a6a3a') for x in (-2.9, -2.3, -1.2, 0, 1.1, 2.2)]; return M
+def kerb(lod): M = K.Mesh(f'kerb-{lod}'); [M.quad((x, -.3, .02), (x + 1, -.3, .02), (x + 1, .3, .1), (x, .3, .1), ('#c8322a', '#f4f2ea')[k % 2]) or M.quad((x + 1, .3, -.3), (x, .3, -.3), (x, .3, .1), (x + 1, .3, .1), ('#962420', '#d4d2c8')[k % 2]) for k, x in enumerate(range(-3, 3))]; return M
+def dry(lod):
+    """Six metres of drystone slate wall, uprights along the top."""
+    M = K.Mesh(f'dry-{lod}'); R = random.Random(61); bx(M, -3.05, 3.05, -.28, .28, -.6, .95, '#787b7a')
+    if lod < 2: [rubble(M, -3, 3, s * .28, 0, .92, 30, ('#8b8f8e', '#686c6c', '#9a988c', '#7a8268'), 62 + s, s) for s in (1, -1)]
+    for k in range((20, 14, 6)[lod]): t = 6.1 / (20, 14, 6)[lod]; x = -3.05 + t * k; h = R.uniform(.16, .34); bx(M, x + .02, x + t - .02, -.22, .22, .95, .95 + h, R.choice(('#8b8f8e', '#6c7070', '#9a988c')))
+    return M
+def sheep(lod): M = NO.sau(lod); M.name = f'sheep-{lod}'; return M
+def loaghtan(lod): M = ES.herd('loaghtan', lod, 6, .8, ('#6a4a34', '#7a5640', '#5a3e2c'), 5, 73, '#3a2a20', False, 0); M.name = f'loaghtan-{lod}'; return M
+def phone(lod): M = K.Mesh(f'phone-{lod}'); C = '#c01f22'; bx(M, -.48, .48, -.48, .48, 0, 2.35, C); [bx(M, *q, .55, 2, GLASS) for q in ((-.36, .36, .48, .5), (-.36, .36, -.5, -.48), (.48, .5, -.36, .36), (-.5, -.48, -.36, .36))]; [bx(M, -.36, .36, .5, .515, .55 + .24 * k, .58 + .24 * k, C) for k in range(7)]; bx(M, -.52, .52, -.52, .52, 2.35, 2.5, C); dome(M, 0, 0, 2.5, [(.62, 0), (.4, .14), (0, .2)], C, 4); bx(M, 1.1, 1.14, 0, .04, 0, .1, C); cyl(M, 1.5, 0, 0, 1.4, .26, C, seg(lod, 10, 8, 5)); dome(M, 1.5, 0, 1.4, [(.3, 0), (.28, .08), (0, .18)], C, seg(lod, 10, 8, 5)); bx(M, 1.36, 1.64, .25, .28, 1.12, 1.17, BLK); return M
+def marshal(lod): M = K.Mesh(f'marshal-{lod}'); bx(M, -1.3, 1.3, -1, 1, -.5, 2.2, '#f4f2ea'); gable(M, -1.3, 1.3, -1, 1, 2.2, .6, .2, '#e8862c', '#f4f2ea', 'x'); bx(M, -.8, .5, 1, 1.03, 1, 1.9, '#34444e'); n = seg(lod, 8, 6, 4); [person(M, x, y, 0, '#f07a1e', hat=BLK, n=n) for x, y in ((2, .9), (2.8, 1.2), (-2, 1.1))]; bar(M, (2.8, 1.45, 1.2), (3.4, 1.7, 2.2), .025, '#c9cdcf', 4); q = [(3.4, 1.7, 2.2), (4, 1.8, 2), (3.9, 1.75, 1.5), (3.25, 1.64, 1.8)]; M.face(q, '#f0c81e'); M.face(q[::-1], '#f0c81e'); return M
+def tower(lod):
+    """The square granite tower on the headland over Ramsey, battlemented, a stair turret at its side."""
+    M = K.Mesh(f'tower-{lod}'); bx(M, -2.6, 2.6, -2.6, 2.6, -3, 12, '#8f8c84'); lod < 2 and [rubble(M, -2.5, 2.5, s * 2.6, 0, 11.6, 50, ('#9c9990', '#7e7b73', '#a8a498'), 81 + s, s) for s in (1, -1)]; bx(M, -2.9, 2.9, -2.9, 2.9, 12, 12.5, '#a8a498'); [bx(M, x - .45, x + .45, y - .25, y + .25, 12.5, 13.4, '#8f8c84') for x in (-2.4, -.8, .8, 2.4) for y in (-2.65, 2.65)]; [bx(M, x - .25, x + .25, y - .45, y + .45, 12.5, 13.4, '#8f8c84') for y in (-.8, .8) for x in (-2.65, 2.65)]; bx(M, 1.4, 3.1, 1.4, 3.1, -3, 15, '#9c9990'); bx(M, 1.2, 3.3, 1.2, 3.3, 15, 15.5, '#a8a498')
+    bx(M, -.6, .6, 2.6, 2.66, 0, 2.2, HOLZ_D); [bx(M, -.4, .4, 2.6, 2.64, z, z + 1.5, '#34444e') for z in (4, 7.6)]; return M
+def masts(lod):
+    """The top of Snaefell: the round café, two lattice masts, a trig point."""
+    M = K.Mesh(f'masts-{lod}'); bx(M, -8, 8, -5, 5, -6, 4, WHT_); hip(M, -8, 8, -5, 5, 4, 2, .4, SLAT); [win(M, x, 5, 1.4, 1.6, 1.4, True, frame=GRN_) for x in (-6, -3, 0, 3, 6)]
+    for x, h in ((-22, 34), (20, 27)): [bar(M, (x + a, b, -6), (x + a * .3, b * .3, h), .16, '#c9cdcf', 4) for a, b in ((-1.6, -1), (1.6, -1), (0, 1.8))]; [bar(M, (x + a * t, b * t, z), (x + c * t, d * t, z), .08, '#c8322a', 3) for z in range(2, h, (4, 6, 12)[lod]) for t in [1 - .7 * z / h] for (a, b), (c, d) in (((-1.6, -1), (1.6, -1)), ((1.6, -1), (0, 1.8)), ((0, 1.8), (-1.6, -1)))]; [cyl(M, x + 1, 0, z, z + 1.6, .9, '#f4f2ea', 8) for z in (h * .5, h * .7)]
+    return M
+def marquee(lod): M = K.Mesh(f'marquee-{lod}'); bx(M, -6, 6, -3.5, 3.5, 0, 2.5, '#f4f2ea'); bx(M, -5.6, 5.6, 3.5, 3.52, .1, 2.3, '#3a3a36'); gable(M, -6, 6, -3.5, 3.5, 2.5, 2.2, .3, '#fbfaf4', '#f4f2ea', 'x'); [bx(M, x - 1, x + 1, 3.7, 4.3, .75, .82, HOLZ_L) for x in (-4, 0, 4)]; [person(M, x, 3.4, 0, c, n=seg(lod, 7, 6, 4)) for x, c in ((-4.2, GRN_), (-.4, TRAM_R), (3.8, '#2f5f8a'))]; [person(M, x, 5, 0, c, n=seg(lod, 7, 6, 4)) for x, c in ((-3.5, '#e8862c'), (.5, '#6a4f8a'), (1.2, '#d8b24a'), (4.4, '#3a3f44'))]; return M
+def ices(lod):
+    """An ice-cream van, pink and cream, a cone on the roof, a queue."""
+    M = ES.furgo(lod); M.name = f'ices-{lod}'; recol(M, {'#e6e1d4': '#f6e6ea', '#8c3a30': '#e07a9a'}); bx(M, .95, .99, -1.6, .6, 1.2, 1.95, DARK); bx(M, .95, 1.4, -1.7, .7, 1.95, 2.02, '#e07a9a'); cyl(M, 0, -.6, 2.05, 2.9, .05, '#d8a04a', 7, .34); dome(M, 0, -.6, 2.9, [(.36, 0), (.36, .2), (.2, .45), (0, .55)], '#fbf4ec', 8); [person(M, 1.9 + .7 * k, -.6 + .1 * k, 0, c, n=seg(lod, 7, 6, 4)) for k, c in enumerate((TRAM_R, '#2f5f8a', '#4a7a5a', '#d8b24a'))]; return M
+def flagm(lod):
+    """The island's flag: three running legs on red, in the wind."""
+    M = K.Mesh(f'flagm-{lod}'); cyl(M, 0, 0, 0, 8, .06, '#f4f2ea', seg(lod, 8, 6, 4), .04); L, H, z0 = 3.2, 1.9, 5.9; w = lambda x: .24 * math.sin(x * 2.2) * x / L; n = 12
+    for i in range(n): a, b = L * i / n, L * (i + 1) / n; q = [(a + .05, w(a), z0), (b + .05, w(b), z0), (b + .05, w(b), z0 + H), (a + .05, w(a), z0 + H)]; M.face(q, '#cf142b'); M.face(q[::-1], '#cf142b')
+    for s in (-1, 1):
+        for k in range(3): t = math.tau * k / 3 + .5; c = (1.65, z0 + H / 2); p = [c, (c[0] + .42 * math.cos(t), c[1] + .42 * math.sin(t)), (c[0] + .42 * math.cos(t) + .42 * math.cos(t - 1.9), c[1] + .42 * math.sin(t) + .42 * math.sin(t - 1.9)), (c[0] + .42 * math.cos(t) + .42 * math.cos(t - 1.9) + .16 * math.cos(t - .5), c[1] + .42 * math.sin(t) + .42 * math.sin(t - 1.9) + .16 * math.sin(t - .5))]; [bar(M, (a + .05, w(a) + s * .03, b), (d + .05, w(d) + s * .03, e), .06, ('#f4f2ea', '#f4f2ea', '#f0c81e')[j], 3) for j, ((a, b), (d, e)) in enumerate(zip(p, p[1:]))]
+    return M
+def mile(lod): M = K.Mesh(f'mile-{lod}'); bx(M, -.28, .28, -.14, .14, -.3, .85, '#f4f2ea'); dome(M, 0, 0, .85, [(.3, 0), (.2, .12), (0, .16)], '#f4f2ea', 4); bx(M, -.2, .2, .14, .15, .4, .72, BLK); return M
+def gatem(lod): M = K.Mesh(f'gatem-{lod}'); [bx(M, x - .2, x + .2, -.2, .2, -.4, 1.7, '#8b8f8e') for x in (-2.3, 2.3)]; [bar(M, (-2.1, 0, z), (2.1, 0, z), .045, WHT_, 4) for z in (.3, .55, .8, 1.05, 1.3)]; bar(M, (-2.1, 0, .3), (2.1, 0, 1.3), .045, WHT_, 4); return M
+def carm(lod): M = ES.coche(lod, '#2f5f44'); M.name = f'carm-{lod}'; return M
+def carn(lod): M = ES.coche(lod, '#b8bfc4'); M.name = f'carn-{lod}'; return M
+def carr(lod): M = ES.coche(lod, '#a8322c'); M.name = f'carr-{lod}'; return M
+def camperm(lod): M = NZ.camper(lod); M.name = f'camperm-{lod}'; return M
+def crag(lod): M = K.Mesh(f'crag-{lod}'); NZ.cragm(M, 8, 4.4, 5.5, 103, lod, ('#7b7f80', '#666b6c', '#8d8f8a')); return M
+def benchm(lod): M = NZ.picnic(lod); M.name = f'benchm-{lod}'; return M
+
+
 KITS = {
     'stelvio': (A.ALL + [A.maut, A.gasthof, A.fraese, A.marmot, A.geroell, A.wehrstein, A.madonna], [passhotel, passhotelb, passhotelc, tibet, franzen, forte, tornante, maglie, stele, turm, neve, neveb, nevec], 'ic'),
     'haleakala': ([], [ulaula, visitor, kalahaku, obs, hq, gate, sign, silver, silverb, nene, watch, aid, suv, suvb, car, carb, bus, aacrag, aacragb, bench, feather], 'ha'),
     'wuling': ([], [portal, shrine, station, lodge, cafe, stone, deck, block, tea, truck, scooters, coach, kar, karb, taxi, shimen, shimenb, mast, memo, bannr, bencht], 'wu'),
+    'snaefell': ([], [inn, cottage, tram, halt, stands, bales, kerb, dry, sheep, loaghtan, phone, marshal, tower, masts, marquee, ices, flagm, mile, gatem, carm, carn, carr, camperm, crag, benchm], 'sn'),
 }
 
 

@@ -28,8 +28,8 @@ const BUILD = {
     cinder0: boulder(18121, .5, '#6a4438'), cinder1: boulder(18122, 1.1, '#5e3d33'), aa0: boulder(18123, .8, '#4a4340'), aa1: boulder(18124, 1.7, '#544b46'),
   }),
   formosa: () => ({
-    dujuan: bush(18201, 11, .95, 1.5, ['#4c6a3c', '#5a7a48', '#3f5a32'], 20, petal(['#f6dbe4', '#f2b8cc', '#fbf2f2', '#e98fb0'], .12)), yuanbai: mound(18202, 12, .9, .7, ['#4f6448', '#5c7254', '#43573c', '#6a8060']), xiaobo: bush(18203, 8, .7, 1, ['#5f7a40', '#6e8a4c', '#8a4a34'], 8, petal(['#f0cc3e'], .05)), gaoliang: mound(18204, 10, .7, .9, ['#56703e', '#64804a', '#496034']),
-    jianzhu: cane(18211, 30, .55, .75, ['#8fa04c', '#a3b05a', '#7c8e40', '#b8b468']), jianzhu1: cane(18212, 34, .7, 1.35, ['#84984a', '#98a856', '#70843c', '#b0ac62']), gaoshancao: grass(18213, .34, ['#93a052', '#a8ae62', '#7f8e44']), mangcao: straps(18214, 18, 1.15, ['#8fa05a', '#a8ac68', '#b8a870'], 5),
+    dujuan: bush(18201, 11, .95, 1.5, ['#4c6a3c', '#5a7a48', '#3f5a32'], 20, petal(['#f6dbe4', '#f2b8cc', '#fbf2f2', '#e98fb0'], .12)), yuanbai: mound(18202, 12, .9, .7, ['#4f6448', '#5c7254', '#43573c', '#6a8060']), xiaobo: bush(18203, 8, .7, 1, ['#5f7a40', '#6e8a4c', '#587038'], 8, petal(['#f0cc3e'], .05)), gaoliang: mound(18204, 10, .7, .9, ['#56703e', '#64804a', '#496034']),
+    jianzhu: cane(18211, 30, .55, .75, ['#8fa04c', '#a3b05a', '#7c8e40', '#b8b468']), jianzhu1: cane(18212, 34, .7, 1.15, ['#84984a', '#98a856', '#70843c', '#b0ac62']), gaoshancao: grass(18213, .34, ['#93a052', '#a8ae62', '#7f8e44']), mangcao: straps(18214, 18, .72, ['#8fa05a', '#a8ac68', '#b8a870'], 5),
     longdan: flower(18221, 10, .16, '#6f8a4a', ['#5a6ccc', '#7a88e0'], .05), jinmei: flower(18222, 12, .2, '#7f9450', ['#f0cc3a', '#f6da5e'], .045), baihe: flower(18223, 6, .55, '#6f8a4a', ['#f8f5ee', '#f4ece4'], .085),
     banyan0: boulder(18231, .8, '#6b6d70'), banyan1: boulder(18232, 1.7, '#7a7a78'), shale0: boulder(18233, .4, '#5c5e62'),
   }),
