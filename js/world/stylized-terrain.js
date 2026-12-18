@@ -80,6 +80,16 @@ const CLIFF_OK = /^(rock|outcrop|stone|talus|.*fern|helecho|bregne|karaehe|piupi
 const COVER_TILE_M = 96, COVER_FULL_M = 110, COVER_RANGE_M = 220;
 const fract = (v) => v - Math.floor(v);
 
+/** [route polish 5] A flower's rawest colours (not its greens) drawn a third of the way to their own grey, in place. */
+function softenFlowers(g) {
+  const c = g.attributes?.color; if (!c || g.userData.softened) return; g.userData.softened = true;
+  for (let i = 0; i < c.count; i++) {
+    const r = c.getX(i), q = c.getY(i), b = c.getZ(i), hi = Math.max(r, q, b), lo = Math.min(r, q, b); if (hi < .22 || (hi - lo) / hi < .82 || q >= hi - .02 && b < r) continue;   // (linear values: a strong, bright colour)
+    const l = .3 * r + .59 * q + .11 * b, k = .2; c.setXYZ(i, (r + (l - r) * k) * .93, (q + (l - q) * k) * .93, (b + (l - b) * k) * .93);
+  }
+  c.needsUpdate = true;
+}
+
 /** Run a build job (generator) to the end at once. */
 function runJob(job) { for (;;) { const r = job.next(); if (r.done) return r.value; } }
 
@@ -544,6 +554,9 @@ export class StylizedTerrain {
     const soft = decorateSceneryMaterial(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .98, side: THREE.DoubleSide }), 'groundcover', this.uniforms);
     const first = !this.kitMaterials;
     (this.kitMaterials ||= []).push(near, far, soft);
+    // [route polish 5] flowers on a country route: the rawest reds, oranges and yellows a step calmer (12 routes: "a raw, strong colour")
+    if (countryKey(this.config)) for (const [name, g] of Object.entries(geos)) if (category[name] === 'groundcover') softenFlowers(g);
+    (this._softMats ||= new Set()).add(soft);
     for (const [name, geometry] of Object.entries(geos)) {
       const material = category[name] === 'groundcover' ? soft : /-(lod|far)$/.test(name) ? far : near;
       kit.assets[name] = { geometry, material };
@@ -1130,6 +1143,11 @@ export class StylizedTerrain {
       // [route polish 3, 17 Dec] nothing roots on a cliff (42 routes had grass and flowers standing out of sheer rock): past 50° only a fern or moss in a
       // crack, and rocks (after the draw: every other plant stays where it was)
       if (country && name !== 'shadow' && !CLIFF_OK.test(name)) { const ax = this.heightAt(x + 1, z) - this.heightAt(x - 1, z), az = this.heightAt(x, z + 1) - this.heightAt(x, z - 1); if (ax * ax + az * az > 5.2) return; }
+      // [route polish 5] nothing low roots in the road (9 routes), and by the road a flower or grass stays under a metre (10 routes had them at 1.2–2.2 m)
+      if (country && name !== 'shadow' && !swapped) {
+        const a = this.kit.assets[name], g = a.geometry; g.boundingBox || g.computeBoundingBox(); const tall = g.boundingBox.max.y * height;
+        if (tall < 3) { const r = this.index.nearest(x, z, 12); if (r && r.d < 3.7) return; if (r && this._softMats?.has(a.material) && tall > .95) { const k = .95 / tall; width *= Math.sqrt(k); height *= k; } }
+      }
       if (noRocks && /^(rock|outcrop)\d$/.test(name)) return;   // [osn-k] vegetation.rocks false (after the draw: the rest stay put)
       if (thin && fract(Math.sin(x * 12.9898 + z * 78.233) * 43758.5453) < .5) return;
       if (name === 'shadow' && te) { if (dropped) { dropped = false; return; } width *= TREE_RULES.grow; height *= TREE_RULES.grow; }
