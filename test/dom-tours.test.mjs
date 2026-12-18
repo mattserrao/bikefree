@@ -18,7 +18,7 @@ test('the Races section opens on the tours: the prebuilt ones and the standings 
   assert.equal(doc.querySelector('[data-rtab="tours"]').getAttribute('aria-selected'), 'true');
   await page.until(() => $('rvTours').querySelectorAll('.tc-card[data-tour]').length >= 10, 4000, 'the tours');
   const names = [...$('rvTours').querySelectorAll('.tc-card[data-tour] .tc-body > b')].map((h) => h.textContent);
-  assert.deepEqual(names.slice(0, 16), ['Corsa delle Quattro Terre', 'Vuelta al Valle', 'Vuelta al Altiplano', 'Vuelta de los Cuatro Vientos', 'Kaze Tour', 'Tour of the Gods', 'Tour of the Long White Cloud', 'Tour of the Fjords', 'Tour of the High Passes', 'Cape Tour', 'Southern Cross Tour', 'Tour de l’Atlas', 'Tour des Légendes', 'Alpine tour', 'West Coast tour', 'Upstate NY tour'], '([globe] the countries\' tours first, then the home island\'s five)');
+  assert.deepEqual(names.slice(0, 17), ['Corsa delle Quattro Terre', 'Vuelta al Valle', 'Vuelta al Altiplano', 'Vuelta de los Cuatro Vientos', 'Kaze Tour', 'Tour of the Gods', 'Tour of the Long White Cloud', 'Tour of the Fjords', 'Tour of the High Passes', 'Cape Tour', 'Southern Cross Tour', 'Tour de l’Atlas', 'Tour of the World Classics', 'Tour des Légendes', 'Alpine tour', 'West Coast tour', 'Upstate NY tour'], '([globe] the countries\' tours first, then the home island\'s five)');
   // (the Alpine tour's stages: on its card's back)
   $('rvTours').querySelector('.tc-card[data-tour="alpine"]').click();
   const back = doc.querySelector('.tf[data-tour="alpine"] .tf-back');

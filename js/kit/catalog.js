@@ -336,7 +336,7 @@ export const KIT_ITEMS = [
   { id: 'helmet-vuurtoring', slot: 'helmet', name: 'Lighthouse', how: 'Climb Smitswinkel on the Cape Point road', unlock: [{ type: 'achievement', ids: ['capepoint-smits'] }], color: '#e04a36' },   // [south africa]
   { id: 'helmet-galah', slot: 'helmet', name: 'Galah', how: 'Climb Mundi Mundi out of Silverton', unlock: [{ type: 'achievement', ids: ['silverton-mundi'] }], color: '#e88a9a' },   // [australia]
   { id: 'helmet-saffron', slot: 'helmet', name: 'Saffron', how: 'Climb from Taddert to the Tizi n’Tichka', unlock: [{ type: 'achievement', ids: ['tichka-climb'] }], color: '#f0a81e' },   // [morocco]
-  { id: 'helmet-snow', slot: 'helmet', name: 'June snow', how: 'Climb the Stelvio from Gomagoi', unlock: [{ type: 'achievement', ids: ['stelvio-climb'] }], color: '#e6eef5' },   // [iconic]
+  { id: 'helmet-neve', slot: 'helmet', name: 'June snow', how: 'Climb the Stelvio from Gomagoi', unlock: [{ type: 'achievement', ids: ['stelvio-climb'] }], color: '#e6eef5' },   // [iconic]
   // ---------- glasses ([home, 14 Dec] the aero visor's lens: the eyes are behind it)
   { id: 'glasses-dark', slot: 'glasses', name: 'Dark lens', how: 'Your first visor', unlock: [{ type: 'default' }], color: null },
   { id: 'glasses-smoke', slot: 'glasses', name: 'Smoke', how: 'Free', unlock: [{ type: 'free' }], color: '#4a4d52' },

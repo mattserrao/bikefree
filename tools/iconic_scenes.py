@@ -87,7 +87,7 @@ def house(rid, asset, lat, lon, clear, turn=0, **o): return pinned(asset, lat, l
 
 
 # ====================================================================================== Stelvio
-BENDS = (8360, 8510, 10430, 10630, 11910, 12060, 12650, 12850, 13000, 13160, 13350, 13490, 13710, 14100, 14350, 15390, 15600, 16070, 16270, 16790, 17000, 17240, 17400, 17780, 17920, 18050, 18220, 18870, 19000, 19130, 19260, 19720, 19880, 20010, 20660, 20800, 21240, 21580, 22010, 22430, 22810, 23030, 23390, 23540, 23690, 23910, 24210, 24440)   # 48 … 1
+BENDS = (8424, 8510, 10509, 10615, 11886, 12105, 12728, 12818, 12915, 12969, 13151, 13273, 13361, 13425, 13665, 14164, 14414, 15455, 15561, 16035, 16342, 16752, 17036, 17307, 17462, 17844, 17950, 18115, 18287, 18832, 18973, 19104, 19232, 19779, 19955, 20722, 20841, 21197, 21532, 22019, 22388, 22880, 23098, 23346, 23504, 23784, 23873, 24166)   # 48 … 1: every place the road turns back on itself, read off its own line (44 and 22 stand where OSM has them)
 def stelvio():
     rid = 'stelvio'; L = line(rid); END = (len(L) - 1) * 10; FIN = END - 60; R = random.Random(161); BRU, GOM, TRA, WEI, FRA = 4540, 6620, 10410, 14650, 18110
     S = AL.base(rid, 'Stelvio', 'South Tyrol, Italy',
@@ -111,7 +111,7 @@ def stelvio():
     # (owner's road rule, 17 Dec: the middle line alone in the country, the region's edge lines in the villages)
     w = lambda a, b, **o: {'fromM': a, 'toM': b, 'surface': 'worn', 'tone': 1.75, 'warm': .55, 'edges': False, **o}
     S['road'] = {'markings': 'fr', 'surface': 'worn', 'zones': [w(0, 1300, surface='fresh', tone=1.6, pavedM=7, centre=1, edges=True), w(1300, GOM - 400, pavedM=6.6, centre=1, patches=.15), w(GOM - 400, GOM + 250, pavedM=6.4, centre=1, edges=True), w(GOM + 250, 9600, pavedM=6.4, centre=.95, patches=.2), w(9600, 11000, surface='fresh', tone=1.6, pavedM=6.2, centre=.9, edges=True), w(11000, FRA, pavedM=5.8, centre=.8, patches=.35), w(FRA, FIN - 200, pavedM=5.6, centre=.6, patches=.5, tone=1.8), w(FIN - 200, END, pavedM=6.2, centre=.8, patches=.2)]}
-    S['placeGlow'] = .45; S['groundMesh'].update(easeM=[7.5, 24], fineCells=48); S['roadAlign']['turns'].update(minRadiusM=10, maxSteps=800); S['switchbacks'] = True; S['hairpinWalls'] = {'courses': True, 'minDropM': .9, 'parapetM': .5, 'color': '#918c82'}
+    S['placeGlow'] = .45; S['groundMesh'].update(easeM=[7.5, 24], fineCells=48); S['roadAlign']['turns'].update(minRadiusM=8, maxSteps=3000, maxShiftM=6, marginM=40); S['switchbacks'] = True; S['hairpinWalls'] = {'courses': True, 'minDropM': .9, 'parapetM': .5, 'color': '#918c82'}
     S['verge']['markers']['climbs'] = [{'name': 'Stelvio', 'fromM': GOM, 'toM': FIN}]; S['verge'].update(poles=[{'fromM': 19500, 'toM': END - 250, 'spacingM': 40}], debris=[{'fromM': 18300, 'toM': 23600, 'density': .25}])
     bank = lambda m, r, n: {'lat': L[m // 10][0], 'lon': L[m // 10][1], 'radiusM': r, 'count': n}
     S['mountainRoad'].update(waterfalls=falls(rid, ((7200, 23000),), R, n=15, reach=(200, 1500), gap=420, wide=(6, 14)), guardwalls=[{'fromM': 1500, 'toM': GOM - 250, 'style': 'wbeam', 'dropM': 4, 'openAtBuildingsM': 14}, {'fromM': GOM + 300, 'toM': 9600, 'style': 'wbeam', 'dropM': 4, 'openAtBuildingsM': 14}, {'fromM': 11000, 'toM': FIN - 160, 'dropM': 2.6, 'openAtBuildingsM': 12, 'stones': ['#a39d92', '#8f8a80', '#b4aea2', '#989287']}], culverts={'fromM': 900, 'toM': 23800, 'minDepthM': 2, 'maxCount': 50}, chevrons={'fromM': 700, 'chevronDeg': 60, 'toM': 11000},

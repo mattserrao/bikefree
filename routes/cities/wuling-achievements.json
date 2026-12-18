@@ -116,18 +116,6 @@
    }
   },
   {
-   "id": "wuling-sprint",
-   "name": "Sprinter",
-   "description": "Complete the Guanyuan sprint",
-   "icon": "sprint",
-   "criteria": {
-    "type": "segments",
-    "ids": [
-     "wuling-sprint-guanyuan"
-    ]
-   }
-  },
-  {
    "id": "wuling-ride-14",
    "name": "Big day out",
    "description": "Ride 14 km in Wuling Pass in one ride",

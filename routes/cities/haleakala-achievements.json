@@ -116,18 +116,6 @@
    }
   },
   {
-   "id": "haleakala-sprint",
-   "name": "Sprinter",
-   "description": "Complete the Headquarters sprint",
-   "icon": "sprint",
-   "criteria": {
-    "type": "segments",
-    "ids": [
-     "haleakala-sprint-headquarters"
-    ]
-   }
-  },
-  {
    "id": "haleakala-ride-17",
    "name": "Big day out",
    "description": "Ride 17 km in Haleakalā in one ride",

@@ -974,10 +974,9 @@ export const MAPS = {
   stelvio: {
     kind: 'scene', name: 'Stelvio', banner: IT,
     climbs: [{ name: 'Passo dello Stelvio', sub: 'Gomagoi to the pass', fromM: 6615, toM: 24190, slackM: 300 }, { name: 'La muraglia', sub: 'Franzenshöhe to the pass: the last twenty-two hairpins', fromM: 17910, toM: 24190, slackM: 250 }],
-    sprints: [{ name: 'Ponte Stelvio', sub: 'Up the valley from Prato', a: 300, b: 4000, lengthM: 800, maxAvg: 5 }],
     achievements(ctx) {
       const A = [], { sets } = ctx, c = seg(ctx, 'Passo dello Stelvio'), w = seg(ctx, 'La muraglia');
-      sets.bends = [['b48', 'Tornante 48', 8354], ['trafoi', 'Trafoi', 10388], ['weisser', 'Weisser Knott', 14531], ['franzen', 'Franzenshöhe', 17911], ['b1', 'Tornante 1', 24080]].map(([i, n, m]) => ctx.atPoint(i, n, m, 70));
+      sets.bends = [['b48', 'Tornante 48', 8414], ['trafoi', 'Trafoi', 10388], ['weisser', 'Weisser Knott', 14531], ['franzen', 'Franzenshöhe', 17911], ['b1', 'Tornante 1', 23803]].map(([i, n, m]) => ctx.atPoint(i, n, m, 70));
       A.push({ id: 'bends', name: 'Count them', description: 'Ride every bend from number 48 to number 1', icon: 'landmark', criteria: visit('bends') });
       if (c) { A.push({ id: 'climb', name: 'Cima Classica', description: 'Climb from Gomagoi to the Passo dello Stelvio', icon: 'kom', criteria: c }); A.push({ id: 'climb-90', name: 'Grimpeur', description: 'Climb from Gomagoi to the Passo dello Stelvio in under 90 minutes', icon: 'kom', criteria: { ...c, maxS: 5400 } }); }
       if (w) A.push({ id: 'muraglia', name: 'The whole wall', description: 'Climb from Franzenshöhe to the pass', icon: 'kom', criteria: w });
@@ -987,7 +986,6 @@ export const MAPS = {
   haleakala: {
     kind: 'scene', name: 'Haleakalā', banner: US,
     climbs: [{ name: 'Haleakalā', sub: 'The park gate to the summit', fromM: 0, toM: 17500, slackM: 250 }, { name: 'Above Leleiwi', sub: 'The red miles to the crater rim', fromM: 11430, toM: 16600, slackM: 250 }],
-    sprints: [{ name: 'Headquarters', sub: 'Through the shrubland', a: 1600, b: 5000, lengthM: 800, maxAvg: 7 }],
     achievements(ctx) {
       const A = [], { sets } = ctx, c = seg(ctx, 'Haleakalā');
       sets.overlooks = [['halemauu', 'Halemauʻu', 7023], ['leleiwi', 'Leleiwi Overlook', 11430], ['kalahaku', 'Kalahaku Overlook', 13108], ['rim', 'The crater rim', 16583]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
@@ -999,7 +997,6 @@ export const MAPS = {
   wuling: {
     kind: 'scene', name: 'Wuling Pass', banner: NZL,
     climbs: [{ name: 'Wuling', sub: 'Dayuling to the pass', fromM: 4064, toM: 14126, slackM: 300 }, { name: 'The ramps of Hehuanshan', sub: 'Dayuling to Hongdoupo', fromM: 4300, toM: 7061, slackM: 250 }],
-    sprints: [{ name: 'Guanyuan', sub: 'Under the hemlocks', a: 300, b: 3000, lengthM: 600, maxAvg: 6 }],
     achievements(ctx) {
       const A = [], { sets } = ctx, c = seg(ctx, 'Wuling');
       sets.stops = [['dayuling', 'Dayuling', 4064], ['xiaofengkou', 'Xiaofengkou', 9191], ['kenan', 'Kenan Pass', 11436], ['hehuan', 'Hehuan Lodge', 12782]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));

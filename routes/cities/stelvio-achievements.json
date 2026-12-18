@@ -7,8 +7,8 @@
    {
     "id": "b48",
     "name": "Tornante 48",
-    "lat": 46.567389,
-    "lon": 10.522792,
+    "lat": 46.566922,
+    "lon": 10.52241,
     "r": 70
    },
    {
@@ -35,8 +35,8 @@
    {
     "id": "b1",
     "name": "Tornante 1",
-    "lat": 46.529771,
-    "lon": 10.454556,
+    "lat": 46.531387,
+    "lon": 10.456192,
     "r": 70
    }
   ],
@@ -132,18 +132,6 @@
     "type": "segments",
     "kind": "climb",
     "all": true
-   }
-  },
-  {
-   "id": "stelvio-sprint",
-   "name": "Sprinter",
-   "description": "Complete the Ponte Stelvio sprint",
-   "icon": "sprint",
-   "criteria": {
-    "type": "segments",
-    "ids": [
-     "stelvio-sprint-ponte-stelvio"
-    ]
    }
   },
   {
