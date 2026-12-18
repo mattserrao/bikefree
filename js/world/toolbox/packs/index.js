@@ -13,6 +13,7 @@ import { makeNorgePack } from './norge.js';   // [norway, 17 Dec]
 import { makeMaghrebPack } from './maghreb.js';   // [morocco, 17 Dec]
 import { makeSouthernPack } from './southern.js';   // [australia, 17 Dec]
 import { makeKaapPack } from './kaap.js';   // [south africa, 17 Dec]
+import { makePacificPack, makeFormosaPack, makeManxPack } from './iconic.js';   // [iconic, 17 Dec]
 import { PACK_META, packId } from './meta.js';
 
 const categories = (id) => Object.fromEntries(PACK_META[id].groundcover.map((n) => [n, 'groundcover']));
@@ -28,6 +29,9 @@ export const PACKS = {
   japan: { make: makeJapanPack, category: categories('japan'), decorateNear: decorateTreeMaterial },
   norge: { make: makeNorgePack, category: categories('norge'), decorateNear: decorateTreeMaterial },
   maghreb: { make: makeMaghrebPack, category: categories('maghreb'), decorateNear: decorateTreeMaterial },
+  pacific: { make: makePacificPack, category: categories('pacific'), decorateNear: decorateTreeMaterial },
+  formosa: { make: makeFormosaPack, category: categories('formosa'), decorateNear: decorateTreeMaterial },
+  manx: { make: makeManxPack, category: categories('manx'), decorateNear: decorateTreeMaterial },
   southern: { make: makeSouthernPack, category: categories('southern'), decorateNear: decorateTreeMaterial },
   kaap: { make: makeKaapPack, category: categories('kaap'), decorateNear: decorateTreeMaterial },
   aotearoa: { make: makeAotearoaPack, category: categories('aotearoa'), decorateNear: decorateTreeMaterial },

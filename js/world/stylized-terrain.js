@@ -1120,6 +1120,7 @@ export class StylizedTerrain {
     const vegetation = this.config.vegetation || {};
     const count = (coverOnly ? this.quality.coverCandidates * (size / 192) ** 2 * (vegetation.coverBoost || 1) : this.quality.candidates) * (vegetation.density || 1);
     const coverScale = vegetation.coverScale || [.75, 1.95];
+    const coverAt = (y) => vegetation.coverBands?.find((b) => b.maxM == null || y < b.maxM);   // ([iconic] coverBands [{ maxM, cover, keep }]: the cover and how thick it is, by height)
     for (let k = 0; k < count; k++) {
       if (k % 24 === 23) yield;
       const x = cx * size + rand() * size, z = cz * size + rand() * size;
@@ -1132,7 +1133,8 @@ export class StylizedTerrain {
       if (slope > 1.3) continue;
       const pick = rand();
       if (coverOnly) {
-        const name = vegetation.cover ? vegetation.cover[Math.floor(pick * vegetation.cover.length)] : pick < .12 ? 'poppy' : pick < .18 ? 'lupine' : pick < .33 ? 'succulent' : pick < .4 ? 'flowers' : 'grass';
+        const band = coverAt(y); if (band?.keep != null && rand() > band.keep) continue;
+        const name = band ? band.cover[Math.floor(pick * band.cover.length)] : vegetation.cover ? vegetation.cover[Math.floor(pick * vegetation.cover.length)] : pick < .12 ? 'poppy' : pick < .18 ? 'lupine' : pick < .33 ? 'succulent' : pick < .4 ? 'flowers' : 'grass';
         const k = rand();
         if (this.landscape.mountain) {
           // under the forest: ferns and huckleberry; in the meadows: beargrass, paintbrush, glacier lilies
@@ -1246,7 +1248,8 @@ export class StylizedTerrain {
           if (this.inlandAt(x, z) < 8 || this.landscape.bridgeAt(x, z, 14) || this.landscape.creekAt(x, z) || onLookout(x, z)) continue;
           const y = this.heightAt(x, z), pick = rand();
           if (this.landscape.isWater?.(x, z, y)) continue;
-          const name = vegetation.cover ? vegetation.cover[Math.floor(pick * vegetation.cover.length)] : pick < .2 ? 'poppy' : pick < .28 ? 'lupine' : pick < .42 ? 'succulent' : 'grass';
+          const band = coverAt(y); if (band?.keep != null && rand() > band.keep) continue;
+          const name = band ? band.cover[Math.floor(pick * band.cover.length)] : vegetation.cover ? vegetation.cover[Math.floor(pick * vegetation.cover.length)] : pick < .2 ? 'poppy' : pick < .28 ? 'lupine' : pick < .42 ? 'succulent' : 'grass';
           add(name, x, y - .09, z, vegetation.coverScale ? coverScale[0] + rand() * (coverScale[1] - coverScale[0]) * .9 : .8 + rand() * .9);
         }
       }

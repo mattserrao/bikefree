@@ -1,0 +1,63 @@
+// Toolbox effect: a sea of cloud below a mountain road. [iconic, 17 Dec 2026] (owner: Haleakalā "sunrise above the clouds", Wuling "late sun over a sea of cloud")
+//
+//   "cloudSea": { topM, reliefM, cover, windMps, lit, shade, rim, visibilityM, reachM }
+//
+// One mesh that stands still in the world: a disc of rings round the middle of the route, 160 m apart near it and wider and wider out to the
+// horizon, heaped into billows in the vertex shader (so it costs no texture and has no seam as the camera moves) and drifting on the wind. Peaks
+// higher than its top stand out of it as islands; where a slope dips under it the cloud thins first, from the ground's own height, so its shore is
+// soft. Lit by the scene's sun: warm on the crowns, blue in the hollows, a bright rim looking toward a low sun. One draw call.
+import * as THREE from '../../../../vendor/three.js';
+import { HASH_GLSL } from '../materials/glsl-noise.js';
+
+const VERT = /* glsl */`
+  uniform float uT, uTop, uRelief; uniform vec2 uWind; attribute float aRoom; varying vec3 vW, vN; varying float vH, vRoom;
+  ${HASH_GLSL}
+  float swell(vec2 p) { vec2 q = p + uWind * uT; float a = vn2(q * .00022) * .5 + vn2(q * .00061 + 7.) * .3, b = 1. - abs(vn2(q * .0016 + 3.) * 2. - 1.), c = 1. - abs(vn2(q * .0037 - uT * .004) * 2. - 1.); return a + b * .26 + c * .1; }
+  void main() {
+    vec3 w = (modelMatrix * vec4(position, 1.)).xyz; float e = 70.; float h = swell(w.xz), hx = swell(w.xz + vec2(e, 0.)), hz = swell(w.xz + vec2(0., e));
+    vH = h; vRoom = aRoom; w.y = uTop + (h - .66) * uRelief * 1.8; vN = normalize(vec3(-(hx - h) * uRelief * 1.8 / e, 1., -(hz - h) * uRelief * 1.8 / e)); vW = w; gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.);
+  }`;
+const FRAG = /* glsl */`
+  uniform vec3 uCam, uSun, uLit, uShade, uRim, uHaze; uniform float uT, uVis, uCover, uPower; uniform vec2 uWind; varying vec3 vW, vN; varying float vH, vRoom;
+  ${HASH_GLSL}
+  void main() {
+    vec3 v = vW - uCam; float d = length(v); v /= max(d, 1.); vec2 q = vW.xz + uWind * uT;
+    // the small heaps: only as fine as the distance can show
+    float f1 = exp(-d / 9000.), f2 = exp(-d / 2600.), e = 26.;
+    float a = vn2(q * .0105) , b = vn2(q * .029 + uT * .012);
+    vec2 g = vec2(vn2((q + vec2(e, 0.)) * .0105) - a, vn2((q + vec2(0., e)) * .0105) - a) * f1 * 3.2 + vec2(vn2((q + vec2(9., 0.)) * .029 + uT * .012) - b, vn2((q + vec2(0., 9.)) * .029 + uT * .012) - b) * f2 * 2.;
+    vec3 n = normalize(vN + vec3(-g.x, 0., -g.y));
+    float wrap = clamp(dot(n, normalize(uSun + vec3(0., .25, 0.))) * .8 + .2, 0., 1.), crown = smoothstep(.42, .92, vH + (a - .5) * .3 * f1 + (b - .5) * .12 * f2);
+    vec3 c = mix(uShade, uLit, clamp(wrap * (.25 + .95 * crown), 0., 1.)); 
+    float to = max(dot(v, uSun), 0.); c += uRim * (pow(to, 6.) * .5 + pow(to, 40.) * .8) * (.35 + .65 * crown) * (1. - uSun.y);
+    float air = 1. - exp(-d / uVis); c = mix(c, uHaze + uRim * pow(to, 5.) * .45, air);
+    float hole = uCover >= 1. ? 1. : smoothstep(1. - uCover - .1, 1. - uCover + .12, vn2(q * .00019 + 41.) * .7 + vH * .4);
+    float al = hole * smoothstep(-10., 130., vRoom + (b - .5) * 70. + (a - .5) * 60.) * smoothstep(12., 160., d);
+    if (al < .012) discard;
+    gl_FragColor = vec4(c * uPower, al);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+  }`;
+
+export class CloudSea {
+  /** cfg: the scene's "cloudSea"; at: { x, z } the disc's middle; heightAt(x, z): the ground, where it is known (else the cloud has all the room it wants). */
+  constructor(cfg, at, heightAt = null, quality = 'balanced') {
+    const R = cfg.reachM ?? 95000, near = cfg.nearM ?? 11000, low = quality === 'low', sec = low ? 120 : 220, step = low ? 280 : 165, top = cfg.topM, rings = [0];
+    for (let r = step; r <= near; r += step) rings.push(r); for (let r = near * 1.07; r < R; r *= low ? 1.13 : 1.07) rings.push(r); rings.push(R);
+    const pos = [], room = [], idx = [];
+    rings.forEach((r, i) => { for (let k = 0; k <= sec; k++) { const a = k / sec * Math.PI * 2, x = at.x + Math.cos(a) * r, z = at.z + Math.sin(a) * r; pos.push(x, top, z); let h = null; if (heightAt && r < near) { try { h = heightAt(x, z); } catch { h = null; } } room.push(Number.isFinite(h) ? Math.min(900, top - h) : 900); if (i && k) { const o = i * (sec + 1) + k; idx.push(o, o - 1, o - sec - 1, o - 1, o - sec - 2, o - sec - 1); } } });
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('aRoom', new THREE.Float32BufferAttribute(room, 1)); g.setIndex(idx);
+    const col = (c, d) => new THREE.Color(c || d), w = cfg.windMps ?? 5, b = (cfg.windDeg ?? 70) * Math.PI / 180;
+    this.uniforms = { uT: { value: 0 }, uTop: { value: top }, uRelief: { value: cfg.reliefM ?? 190 }, uWind: { value: new THREE.Vector2(Math.sin(b) * w, -Math.cos(b) * w) }, uCam: { value: new THREE.Vector3() }, uSun: { value: new THREE.Vector3(0, 1, 0) },
+      uLit: { value: col(cfg.lit, '#fff4e6') }, uShade: { value: col(cfg.shade, '#8f9fba') }, uRim: { value: col(cfg.rim, '#ffd2a0') }, uHaze: { value: new THREE.Color(.7, .75, .82) }, uVis: { value: cfg.visibilityM ?? 60000 }, uCover: { value: cfg.cover ?? 1 }, uPower: { value: cfg.power ?? 1 } };
+    const m = new THREE.ShaderMaterial({ uniforms: this.uniforms, vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthWrite: true, side: THREE.DoubleSide, fog: false });
+    this.mesh = new THREE.Mesh(g, m); this.mesh.name = 'Sea of cloud'; this.mesh.frustumCulled = false; this.mesh.renderOrder = 6; this.mesh.castShadow = this.mesh.receiveShadow = false; this.mesh.raycast = () => {}; this.mesh.userData.bake = false;
+  }
+
+  /** Each frame: the camera, the wind's clock, the sun and the haze from the scene. */
+  tick(dt, camera, { sunDir, fogColor } = {}) { const U = this.uniforms; U.uT.value += Math.min(.1, dt || 0); U.uCam.value.copy(camera.position); if (sunDir) U.uSun.value.copy(sunDir).normalize(); if (fogColor) U.uHaze.value.copy(fogColor); }
+
+  setNight(on) { this.uniforms.uPower.value = on ? .12 : 1; }
+
+  dispose() { this.mesh.removeFromParent(); this.mesh.geometry.dispose(); this.mesh.material.dispose(); }
+}

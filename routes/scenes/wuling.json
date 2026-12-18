@@ -1,0 +1,1 @@
+{"osm": {"corridorM": 1500, "tileDeg": 0.02, "buildingRelations": true}, "places": {"buildingsM": 400, "liftsM": 0, "powerM": 0, "landcoverCellM": 20, "footprints": ["osm"], "landcover": "worldcover", "streets": true}, "terrainBuild": {"lakes": true, "padM": 8000, "coarseM": 40, "fineM": 900, "fineCellM": 10, "minLakeHa": 3, "osmWater": true}}

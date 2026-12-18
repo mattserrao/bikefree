@@ -93,6 +93,21 @@ function drawBoard(ctx, x, y, b) {
     const t = b.title || '', L = (k === 'col' ? [b.alt ? `${b.alt.toLocaleString('en')} moh` : ''] : b.lines || []).filter(Boolean);
     ctx.font = `bold ${t.length > 20 ? 19 : t.length > 13 ? 24 : 31}px sans-serif`; ctx.fillText(t, W / 2, L.length ? (L.length > 1 ? 38 : 46) : H / 2, W - 28);
     ctx.font = '600 18px sans-serif'; L.slice(0, 2).forEach((l, i) => ctx.fillText(l, W / 2, (L.length > 1 ? 68 : 86) + i * 25, W - 26));
+  } else if (b.style === 'us') {
+    // [iconic, 17 Dec] a United States national park's signs: white on brown, feet for the height ("town": white on green)
+    const bg = k === 'town' ? '#1c6b42' : '#5a3a22', fg = '#f7f4ea'; ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H); ctx.strokeStyle = fg; ctx.lineWidth = 4; ctx.strokeRect(7, 7, W - 14, H - 14); ctx.textAlign = 'center'; ctx.fillStyle = fg;
+    const t = b.title || '', L = (k === 'col' ? [b.alt ? `Elevation ${Math.round(b.alt * 3.28084).toLocaleString('en')} ft` : '', ...(b.lines || [])] : b.lines || []).filter(Boolean).slice(0, 2);
+    ctx.font = `bold ${t.length > 20 ? 19 : t.length > 13 ? 24 : 31}px sans-serif`; ctx.fillText(t, W / 2, L.length ? (L.length > 1 ? 38 : 46) : H / 2, W - 28); ctx.font = '600 18px sans-serif'; L.forEach((l, i) => ctx.fillText(l, W / 2, (L.length > 1 ? 68 : 86) + i * 25, W - 26));
+  } else if (b.style === 'tw') {
+    // [iconic, 17 Dec] Taiwan's signs, Chinese over English ("中文|English"): white on green; white on brown for a sight or a pass
+    const bg = k === 'col' ? '#6b3f22' : '#0f6a48', fg = '#f7f6f1', [zh, en] = (b.title || '').includes('|') ? b.title.split('|') : ['', b.title || '']; ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H); ctx.strokeStyle = fg; ctx.lineWidth = 4; ctx.strokeRect(7, 7, W - 14, H - 14); ctx.textAlign = 'center'; ctx.fillStyle = fg;
+    const L = (k === 'col' ? [b.alt ? `${b.alt.toLocaleString('en')} m` : '', ...(b.lines || [])] : b.lines || []).filter(Boolean).slice(0, 1), n = (zh ? 1 : 0) + 1 + L.length, y0 = H / 2 - (n - 1) * 16;
+    if (zh) { ctx.font = `bold ${zh.length > 8 ? 24 : 32}px 'PingFang TC', 'Noto Sans TC', 'Noto Sans CJK TC', 'Microsoft JhengHei', sans-serif`; ctx.fillText(zh, W / 2, y0, W - 28); } ctx.font = `bold ${en.length > 18 ? 18 : en.length > 12 ? 21 : 25}px sans-serif`; ctx.fillText(en, W / 2, y0 + (zh ? 33 : 0), W - 28); ctx.font = '600 18px sans-serif'; L.forEach((l) => ctx.fillText(l, W / 2, y0 + (n - 1) * 32, W - 26));
+  } else if (b.style === 'im') {
+    // [iconic, 17 Dec] the Isle of Man's signs, like Britain's: black on white (a town, a corner), white on green (the road on), white on brown (a sight, a top); feet for the height
+    const bg = k === 'col' ? '#6b3f22' : k === 'town' ? '#f7f6f1' : '#0e5f45', fg = k === 'town' ? '#16181a' : '#f7f6f1'; ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H); ctx.strokeStyle = fg; ctx.lineWidth = 4; ctx.strokeRect(7, 7, W - 14, H - 14); ctx.textAlign = 'center'; ctx.fillStyle = fg;
+    const t = b.title || '', L = (k === 'col' ? [b.alt ? `${Math.round(b.alt * 3.28084).toLocaleString('en')} ft · ${b.alt} m` : '', ...(b.lines || [])] : b.lines || []).filter(Boolean).slice(0, 2);
+    ctx.font = `bold ${t.length > 20 ? 19 : t.length > 13 ? 24 : 31}px sans-serif`; ctx.fillText(t, W / 2, L.length ? (L.length > 1 ? 38 : 46) : H / 2, W - 28); ctx.font = '600 18px sans-serif'; L.forEach((l, i) => ctx.fillText(l, W / 2, (L.length > 1 ? 68 : 86) + i * 25, W - 26));
   } else if (b.style === 'ma') {
     // [morocco, 17 Dec] Morocco's signs, Arabic over French ("العربية|Français"): white on blue (directions), black on white in a red edge (a town), white on brown (a sight, a pass)
     const bg = k === 'col' ? '#6b4426' : k === 'town' ? '#f7f6f1' : '#1f55a0', fg = k === 'town' ? '#16181a' : '#f7f6f1', [ar, fr] = (b.title || '').includes('|') ? b.title.split('|') : ['', b.title || '']; ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
