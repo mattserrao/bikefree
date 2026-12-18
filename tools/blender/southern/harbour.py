@@ -8,7 +8,6 @@ origin at the foot's centre, the front faces +Y, lit parts in `<name>-glow`).
   au_tavern    a corner pub of The Rocks: sandstone, iron-lace balcony on three sides       au_terr      four terrace houses with iron-lace balconies
   au_pier      the shore end of a Walsh Bay finger wharf                                    au_arcade    the long Victorian market hall of York Street, copper domes
   au_civic     a sandstone public building with a portico (gallery, library)                au_parkwall  8 m of park railing on a sandstone foot
-  au_wheel     a lit ferris wheel and its fairground gate across the water
 """
 import math, random
 from france import K, bar, bx, cyl, gable, hip, dome, seg, DARK, IRON
@@ -246,19 +245,6 @@ def parkwall(lod):
     """8 m of the gardens' railing: spears on a sandstone foot between two piers, a lamp on one."""
     M = Mk('parkwall', lod); wall(M, -4, 4, -.3, .3, -1.6, .95, CO, .5, lod); bx(M, -4, 4, -.38, .38, .95, 1.1, ST_L); n = (26, 9, 0)[lod]; [poly(M, [(x - .035, 0, 1.1), (x + .035, 0, 1.1), (x + .035, 0, 2.5), (x, 0, 2.75), (x - .035, 0, 2.5)], IRN) for x in [-3.4 + 6.8 * k / (n - 1) for k in range(n)]]; [bx(M, -3.6, 3.6, -.04, .04, z, z + .07, IRN) for z in (1.35, 2.35)]
     wall(M, -4.5, -3.5, -.5, .5, -1.6, 2.7, CO, .7, lod); bx(M, -4.65, -3.35, -.65, .65, 2.7, 2.95, ST_L); hip(M, -4.5, -3.5, -.5, .5, 2.95, .4, 0, ST_D); bx(lit(M), -4.2, -3.8, -.2, .2, 3.3, 3.8, '#ffe6a8'); bx(M, -4.3, -3.7, -.3, .3, 3.8, 3.92, IRN); return M
-def wheel(lod):
-    """The fairground on the far shore: a big wheel in lights, twin towers with a rising sun between them, a striped top."""
-    M = Mk('wheel', lod); R, H = 19, 22; n = (20, 20, 10)[lod]; P = lambda r, k, y=0: (math.cos(math.tau * k / n) * r, y, H + math.sin(math.tau * k / n) * r)
-    for y in (-1, 1): [bar(M, P(R, k, y), P(R, k + 1, y), .14, CRM, 3) for k in range(n)]; [bar(M, (0, y, H), P(R, k, y), .06, CRM, 3) for k in range(0, n, 2)]; [bar(M, (s * 9, y * 3, 0), (0, y * 1.4, H), .35, '#c94f3e', 4) for s in (-1, 1)]
-    col = ('#ff9a7a', '#ffe08a', '#8fe0c8', '#ffb0c8', '#9ac4ff')
-    for k in range(n): a = P(R + 1.1, k); bx(M, a[0] - .9, a[0] + .9, -.9, .9, a[2] - 1.1, a[2] + .6, ('#d8604a', '#f2b92e', '#3f8a78', '#4a78b0')[k % 4])
-    if G is not None:
-        for k in range(n * 2): a = math.pi * k / n; [bx(G, math.cos(a) * q - .25, math.cos(a) * q + .25, -1.25, 1.25, H + math.sin(a) * q - .25, H + math.sin(a) * q + .25, col[(k + int(q)) % 5]) for q in (R, 12, 6)]
-    for s in (-1, 1): x = 34 + s * 8; wall(M, x - 2.6, x + 2.6, -2.6, 2.6, -2, 19, ('#f0dcae', '#e8cf98'), 2.4, lod); dome(M, x, 0, 19, [(2.9, 0), (2.4, 2), (1, 4), (.2, 8)], '#3f8a9a', 8); [bx(lit(M), x - 1.6, x + 1.6, -2.7, 2.7, z, z + .5, col[int(z) % 5]) for z in (4, 7, 10, 13, 16)]
-    bx(M, 28, 40, -1, 1, 9, 12, '#d8604a'); m = 11
-    for k in range(m): a, b = math.pi * k / m, math.pi * (k + 1) / m; poly(lit(M), [(34, 1.1, 12), (34 + math.cos(a) * 6.5, 1.1, 12 + math.sin(a) * 6.5), (34 + math.cos(b) * 6.5, 1.1, 12 + math.sin(b) * 6.5)], ('#ffd86a', '#ff8a5a')[k % 2])
-    for x, r in ((-34, 11), (58, 9)): cyl(M, x, 0, -2, 5, r, '#f0e2c0', 12); [(lambda a, b: M.face([(x + math.cos(a) * (r + 1), math.sin(a) * (r + 1), 5), (x + math.cos(b) * (r + 1), math.sin(b) * (r + 1), 5), (x, 0, 12)], ('#d8604a', '#f4ead0')[k % 2]))(math.tau * k / 12, math.tau * (k + 1) / 12) for k in range(12)]; [bx(lit(M), x + math.cos(a) * (r + 1) - .3, x + math.cos(a) * (r + 1) + .3, math.sin(a) * (r + 1) - .3, math.sin(a) * (r + 1) + .3, 4.5, 5.1, '#ffe08a') for a in [math.tau * k / 12 for k in range(12)]]
-    return M
 def cathedral(lod):
     """The sandstone cathedral by the park: a long Gothic nave between buttresses, twin spired towers at its south front (+y), a crossing tower."""
     M = Mk('cathedral', lod); r = random.Random(21); R = '#6f767a'; W = lambda *a, h=2.6: wall(M, *a, CO, h, lod, r); W(-9, 9, -70, 24, -2, 17); gable(M, -9, 9, -70, 24, 17, 10, .4, R, ST, 'y')
@@ -292,7 +278,7 @@ def townhall(lod):
 
 
 # (near and far only: every level is a draw call and a download; the bridge has one, since its ends are 600 m from its middle)
-LEVELS = {f'au_{k}': 2 for k in ('store', 'bond', 'tavern', 'terr', 'pier', 'arcade', 'civic', 'parkwall', 'wheel', 'cathedral', 'townhall', 'brfence', 'stall', 'ferry', 'tower', 'office', 'officeb', 'officec', 'rail', 'yacht', 'liner', 'bus', 'ibis', 'cockatoo', 'kar', 'karb', 'lamp')}; LEVELS.update(au_bridge=1, au_opera=1, au_flag=1, au_bench=1, au_wharf=1)
+LEVELS = {f'au_{k}': 2 for k in ('store', 'bond', 'tavern', 'terr', 'pier', 'arcade', 'civic', 'parkwall', 'cathedral', 'townhall', 'brfence', 'stall', 'ferry', 'tower', 'office', 'officeb', 'officec', 'rail', 'yacht', 'liner', 'bus', 'ibis', 'cockatoo', 'kar', 'karb', 'lamp')}; LEVELS.update(au_bridge=1, au_opera=1, au_flag=1, au_bench=1, au_wharf=1)
 
 
 def levels(path):
@@ -301,4 +287,4 @@ def levels(path):
     d = json.load(open(path)); a = d['assets']['au_bridge']; t = bytearray(base64.b64decode(a['osTrim'])); t = bytes(x if x & 15 == 2 else 0 for x in t); a['osTrim'] = base64.b64encode(t).decode(); [d['assets'].pop(f'{k}-lod{i}', None) for k, n in LEVELS.items() for i in ((1, 2) if n == 1 else (1,))]; json.dump(d, open(path, 'w'), separators=(',', ':'))
 
 
-ALL = [opera, bridge, brfence, store, bond, tavern, terr, pier, arcade, civic, parkwall, wheel, cathedral, townhall]
+ALL = [opera, bridge, brfence, store, bond, tavern, terr, pier, arcade, civic, parkwall, cathedral, townhall]
