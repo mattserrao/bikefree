@@ -341,6 +341,16 @@ export function makeRealCoastLandscape(config, proj, index, route) {
     return h;
   };
 
+  // ([route polish, 18 Dec] the top of a lookout's pad at a place, or null off them: the ground under it lies 60 cm lower, and people and
+  //  sheep stood in the asphalt to their knees)
+  const padTopAt = (x, z) => {
+    for (const p of pads) {
+      const u = (x - p.x) * p.fx + (z - p.z) * p.fz, v = (x - p.x) * -p.fz + (z - p.z) * p.fx;
+      if (Math.abs(u) < p.hl && Math.abs(v) < p.hw + .1) return frameAt(p.s + u).y + .1;
+    }
+    return null;
+  };
+
   // ---- Built sites (lodges, visitor centres, parking): level pads easing out over 14 m ----
   const sites = (config.sites || []).map((t) => {
     const p = proj.toLocal(t.lat, t.lon), a = (t.angle ?? 0) * Math.PI / 180;
@@ -643,7 +653,7 @@ export function makeRealCoastLandscape(config, proj, index, route) {
 
   return {
     kind: mountain ? 'real-mountain' : 'real-coast', real: true, mountain, hasOcean: !mountain || sea, coastSide: 1, gridLakes: lakes,
-    landcoverAt, pavedAt, sites, islands, glacierAt: glaciers.length ? glacierAt : null, burnAt: burns.length ? burnAt : null, sideOf, bridgeColors: config.bridgeColors,
+    landcoverAt, pavedAt, padTopAt, sites, islands, glacierAt: glaciers.length ? glacierAt : null, burnAt: burns.length ? burnAt : null, sideOf, bridgeColors: config.bridgeColors,
     // the weather's fog bank lies on the lowest big lake (Lake McDonald), in the valleys around it
     fogBase: mountain ? Math.min(...(lakes?.list || []).filter((l) => l.areaHa > 200).map((l) => l.level), Infinity) : 0,
     // legacy fields (the authored-coast code paths are skipped when `real` is set)
