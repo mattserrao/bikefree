@@ -461,8 +461,16 @@ def main():
         N.G = None; assets[f'jp_{f.__name__}'] = tuple(lods)
         if getattr(g, 'F', None) or getattr(g, 'faces', None) or getattr(g, 'f', None): assets[f'jp_{f.__name__}-glow'] = ([g.obj()],)
     K.export_lods('models/nippon/machi.json', assets, scale=50, note='The Japan row (Tokyo\u2019s streets and moat side) \u2014 tools/blender/nippon/tokyo_machi.py')
-    import json      # the pavements stay in their own colours: the trim sheet's stone put rust on their kerbs
-    f = os.path.join(K.ROOT, 'models/nippon/machi.json'); d = json.load(open(f)); [a.pop('osTrim', None) for n, a in d['assets'].items() if n.split('-')[0] in ('jp_hodo', 'jp_hodob', 'jp_hodoc', 'jp_hodoe', 'jp_sakub', 'jp_saku', 'jp_hiroba', 'jp_sakura', 'jp_sakurab')]; json.dump(d, open(f, 'w'), separators=(',', ':'))
+    plain()
+
+
+def plain():
+    """The pavements, railings and cherries stay in their own colours: an osTrim of zeros. (Without one the loader guesses surfaces, and the trim sheet's stone put rust on the kerbs.)"""
+    import json, base64
+    f = os.path.join(K.ROOT, 'models/nippon/machi.json'); d = json.load(open(f))
+    for n, a in d['assets'].items():
+        if n.split('-')[0] in ('jp_hodo', 'jp_hodob', 'jp_hodoc', 'jp_hodoe', 'jp_sakub', 'jp_saku', 'jp_hiroba', 'jp_sakura', 'jp_sakurab', 'jp_ishiga') and not n.endswith('-glow'): a['osTrim'] = base64.b64encode(bytes(a['triangles'] * 3)).decode()
+    json.dump(d, open(f, 'w'), separators=(',', ':'))
 
 
 if __name__ == '__main__': main()
