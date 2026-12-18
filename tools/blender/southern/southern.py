@@ -11,8 +11,7 @@ and placed by tools/australia_scenes.py ("kits", "place"). Origin: the foot's ce
   Silverton    au_hotel (an outback stone hotel), au_headframe (a mine's winding tower), au_spoil (the black line of lode), au_emu, au_windpump, au_turbine (a wind
                turbine), au_roadtrain, au_tank, au_ruin, au_church, au_camel, au_ironhouse, au_galah
   Falls Creek  au_lodge, au_lodgeb, au_powerhouse (Bogong's hydro station), au_penstock, au_snowpole, au_koala, au_logs, au_cabin, au_cockatoo, au_lift
-  Sydney       au_opera (the Opera House), au_bridge (the Harbour Bridge: arch, deck, pylons, approaches), au_ferry, au_wharf, au_cathedral, au_tower (the
-               needle over the city), au_townhall, au_office, au_officeb (towers), au_lamp, au_rail (6 m of quay rail), au_yacht, au_liner, au_bus, au_steps, au_ibis
+  Sydney       harbour.py (the Opera House, the bridge, The Rocks, the public buildings), au_ferry, au_wharf, au_tower (the needle over the city), au_office, au_officeb (towers), au_lamp, au_rail (6 m of quay rail), au_yacht, au_liner, au_bus, au_steps, au_ibis
 
     python3 tools/blender/southern/southern.py [kit]        (a Python with the Blender module: pip install bpy)
 """
@@ -24,6 +23,7 @@ import espana as ES
 import aotearoa as NZ
 import norge as NO
 import kaap as ZA
+import harbour as HB
 from kaap import poly, disc
 
 WHT, WHT_D, WOOD, WOOD_D, GREEN, GREEN_D, RED, GOLD, BLUE = '#f5f2e8', '#dcd7c8', '#8f7352', '#63503a', '#2f5f48', '#22493a', '#b23a2a', '#f2b92e', '#1f3f78'
@@ -271,56 +271,7 @@ def lift(lod): M = K.Mesh(f'lift-{lod}'); cyl(M, 0, 0, -.5, 10, .4, GREEN, seg(l
 
 
 # ---------------------------------------------------------------- Sydney
-def sail(M, c, yaw, H, W, L, back, lod, flip=1):
-    """One shell: two curved halves meeting at a ridge that leans out to its tip over the mouth; glass set back inside the mouth."""
-    a, b = math.cos(yaw), math.sin(yaw); Q = lambda u, v, z: (c[0] + a * u - b * v, c[1] + b * u + a * v, c[2] + z); n, m = ((14, 8), (8, 5), (4, 3))[lod]
-    ridge = lambda t: (-back + (L + back) * t, 0, H * math.sin(t * math.pi * .5) ** .82)
-    for s in (-1, 1):
-        g = lambda t, u: (lambda r: Q(r[0] * u, s * W * (1 - u) + s * W * .34 * math.sin(math.pi * u) * (.55 + .45 * t), r[2] * u + H * .05 * math.sin(math.pi * u)))(ridge(t))
-        for i in range(n):
-            for j in range(m):
-                q = [g(i / n, j / m), g((i + 1) / n, j / m), g((i + 1) / n, (j + 1) / m), g(i / n, (j + 1) / m)]; q = q if j else q[1:]; k = '#f4f0e4' if (i + j) % 2 else '#ece7d8'; M.face(q, k); M.face(q[::-1], '#e2dccb')
-    E = [(lambda r: (r[0] * u * .8, W * (1 - u) * .96 + W * .3 * math.sin(math.pi * u), r[2] * u * .9))(ridge(1)) for u in [j / m for j in range(m + 1)]]
-    for j in range(m): q = [Q(E[j][0], E[j][1], E[j][2]), Q(E[j + 1][0], E[j + 1][1], E[j + 1][2]), Q(E[j + 1][0], -E[j + 1][1], E[j + 1][2]), Q(E[j][0], -E[j][1], E[j][2])]; poly(G if G is not None else M, q, '#f0bc74')
-def opera(lod):
-    """The Opera House: a broad podium of pink granite, two processions of shells and the little pair on the south-west; its bows face +y."""
-    M = K.Mesh(f'opera-{lod}'); P = [(-58, -92), (58, -92), (60, 40), (46, 88), (12, 94), (-14, 94), (-48, 84), (-60, 36)]
-    for z0, z1, k, c in ((-6, 5, 1, '#b08c78'), (5, 12.5, .9, '#bd9a86')):
-        R = [(x * k, y * k) for x, y in P]; [M.face([(x0, y0, z0), (x1, y1, z0), (x1, y1, z1), (x0, y0, z1)], c) for (x0, y0), (x1, y1) in zip(R, R[1:] + R[:1])]; M.face([(x, y, z1) for x, y in R], '#c9a894')
-    n = (14, 8, 4)[lod]; [bx(M, -44, 44, -92 - 26 + 26 * k / n, -92 + 2, -6, -5 + 16 * (k + 1) / n - 1, '#c4a28e') for k in range(n)]
-    up = math.pi / 2
-    for x, tw, s in ((-21, .09, 1.0), (23, -.1, .86)):
-        d = up + tw
-        for y, H, W, L, bk, f in ((-18, 40, 17, 14, 17, 0), (12, 55, 21, 21, 23, 0), (42, 45, 17, 17, 19, 0), (64, 27, 12, 13, 13, 0), (-46, 30, 14, 12, 14, 1)): sail(M, (x + (y - 12) * -tw, y, 11.5), d + (math.pi if f else 0), H * s, W * s, L * s, bk * s, lod)
-    sail(M, (-44, -62, 11), up + .12, 13, 8, 8, 8, lod); sail(M, (-43, -74, 11), up + .12 + math.pi, 10, 6, 6, 6, lod); return M
-
-
-def bridge(lod):
-    """The Harbour Bridge, 990 m along x, its origin at sea level under the crown: the two-hinged steel arch, 503 m, its hangers, the deck, four granite-faced pylons and the approach spans."""
-    M = K.Mesh(f'bridge-{lod}'); C, D, S = '#6f7a80', '#5c666c', '#cdb893'; T_ = ((-900, 47.6), (-874, 47.8), (-694, 51.2), (-574, 52.2), (-334, 54.0), (-94, 55.9), (0, 56.2), (25, 56.2), (145, 54.9), (325, 52.9), (546, 50.0), (600, 49))
-    def deck(x):   # just under the ridden road's own height (GPX), so the two meet
-        a, b = next((p, q) for p, q in zip(T_, T_[1:]) if p[0] <= x <= q[0]); return a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0])
-    n = (28, 28, 14)[lod]; A = 251.5; lo = lambda x: 9 + 107 * (1 - (x / A) ** 2); hi = lambda x: 64 + 70 * (1 - (x / A) ** 2); X = [-A + 2 * A * k / n for k in range(n + 1)]; w = 15
-    m = (46, 24, 12)[lod]
-    for k in range(m):
-        a, b = -640 + 990 * k / m, -640 + 990 * (k + 1) / m; [poly(M, [(a, s * 24.5, deck(a)), (b, s * 24.5, deck(b)), (b, s * 24.5, deck(b) - 3.2), (a, s * 24.5, deck(a) - 3.2)], C) for s in (-1, 1)]; M.face([(a, -24.5, deck(a)), (b, -24.5, deck(b)), (b, 24.5, deck(b)), (a, 24.5, deck(a))], '#8d9296'); M.face([(a, -24.5, deck(a) - 3.2), (b, -24.5, deck(b) - 3.2), (b, 24.5, deck(b) - 3.2), (a, 24.5, deck(a) - 3.2)][::-1], D)
-        for s in (-1, 1): bar(M, (a, s * 24.3, deck(a) + 1.3), (b, s * 24.3, deck(b) + 1.3), .09, C, 4); lod < 2 and poly(M, [(a, s * 24.35, deck(a) + .1), (b, s * 24.35, deck(b) + .1), (b, s * 24.35, deck(b) + 1.1), (a, s * 24.35, deck(a) + 1.1)], '#818c92')
-    for s in (-1, 1):
-        y = s * w
-        for a, b in zip(X, X[1:]): bar(M, (a, y, lo(a)), (b, y, lo(b)), 1.15, C, 4); bar(M, (a, y, hi(a)), (b, y, hi(b)), .95, C, 4)
-        for k, a in enumerate(X):
-            bar(M, (a, y, lo(a)), (a, y, hi(a)), .6, C, 4); k < n and bar(M, (a, y, hi(a) if a < -1 else lo(a)), (X[k + 1], y, lo(X[k + 1]) if a < -1 else hi(X[k + 1])), .5, C, 4)
-            if lo(a) > deck(a) + 2: bar(M, (a, y, lo(a)), (a, y, deck(a)), .32, D, 4)
-            elif lo(a) < deck(a) - 5 and hi(a) > deck(a): pass
-    for k, a in enumerate(X): k % (2 if lod else 1) == 0 and bar(M, (a, -w, hi(a)), (a, w, hi(a)), .45, D, 4); lod < 2 and k < n and lo(a) > deck(a) + 8 and bar(M, (a, -w, lo(a)), (X[k + 1], w, lo(X[k + 1])), .35, D, 4)
-    for sx in (-1, 1):
-        for sy in (-1, 1): x, y = sx * 268, sy * 27; bx(M, x - 8, x + 8, y - 6, y + 6, -4, 62, S); bx(M, x - 6.8, x + 6.8, y - 4.8, y + 4.8, 62, 83, S); bx(M, x - 5.6, x + 5.6, y - 3.8, y + 3.8, 83, 88, '#bda67f'); [bx(M, x - 1.2, x + 1.2, *sorted((y + t * 4.8, y + t * 5)), 66, 80, '#8a7656') for t in (-1, 1)]; bx(M, x - 8.4, x + 8.4, y - 6.4, y + 6.4, 60.6, 62, '#bda67f')
-        bx(M, sx * 268 - 8, sx * 268 + 8, -21, 21, -4, 36, S)
-        for j in range(1, 7 if sx < 0 else 2): x = sx * (268 + 55 * j); [bx(M, x - 2.4, x + 2.4, y - 4, y + 4, -4, deck(x) - 3.2, S) for y in (-16, 16)]; [bar(M, (x, y, deck(x) - 3), (x - sx * 27, y, deck(x) - 10), .5, C, 4) for y in (-20, 20) if lod < 2]; [bar(M, (x - sx * 27, y, deck(x) - 10), (x - sx * 55, y, deck(x) - 3), .5, C, 4) for y in (-20, 20) if lod < 2]
-    if G is not None: [bx(G, x - .25, x + .25, s * 23.6 - .25, s * 23.6 + .25, deck(x) + 5.8, deck(x) + 6.2, '#fff0c0') for x in range(-620, 345, 40) for s in (-1, 1)]; [bx(G, x - .5, x + .5, s * w - .3, s * w + .3, hi(x) + 1, hi(x) + 1.6, '#ffd89a') for x in X[::2] for s in (-1, 1)]
-    return M
-
-
+# (the Opera House, the bridge, the cathedral, the Town Hall and The Rocks' houses: harbour.py)
 def ferry(lod):
     """A harbour ferry: green below, cream above, double-ended, two funnels, 70 m along x."""
     M = K.Mesh(f'ferry-{lod}'); L, W = 35, 6; n = (14, 9, 5)[lod]; w = lambda t: W * max(.08, 1 - abs(2 * t - 1) ** 3.4)
@@ -339,26 +290,12 @@ def wharf(lod):
     [bx(M, s * 5.6 - .1, s * 5.6 + .1, y - .1, y + .1, 1.4, 4.7, GREEN) for s in (-1, 1) for y in range(4, 60, 6)]; glow(-4.6, 4.6, 8, 50, 4.35, 4.45, LYS); bx(M, -2, 2, 14, 40, 1.4, 3.6, '#d8cfba'); [glow(*sorted((s * 2, s * 2.04)), 15, 39, 1.9, 3.1, LYS) for s in (-1, 1)]; return M
 
 
-def cathedral(lod):
-    """The sandstone cathedral by the park: a long Gothic nave, twin spired towers at its south front (+y), a crossing tower."""
-    M = K.Mesh(f'cathedral-{lod}'); C, D, R = '#cfa672', '#b38c5a', '#6f767a'; bx(M, -9, 9, -70, 24, -2, 17, C); gable(M, -9, 9, -70, 24, 17, 10, .4, R, C, 'y'); [(bx(M, *sorted((s * 9, s * 14)), -68, 20, -2, 9, C), poly(M, [(s * 9, -68, 13), (s * 9, 20, 13), (s * 14.3, 20, 9), (s * 14.3, -68, 9)], R)) for s in (-1, 1)]; bx(M, -22, 22, -38, -22, -2, 16, C); gable(M, -22, 22, -38, -22, 16, 9, .3, R, C, 'x'); bx(M, -6, 6, -36, -24, 16, 44, C); [bx(M, x - .7, x + .7, y - .7, y + .7, 44, 48, D) for x in (-5.4, 5.4) for y in (-35.4, -24.6)]
-    n = seg(lod, 8, 8, 6)
-    for s in (-1, 1): x = s * 12; bx(M, x - 5, x + 5, 22, 32, -2, 44, C); cyl(M, x, 27, 44, 75, 4.9, '#b9905e', n, .1); [bx(M, x + a - .6, x + a + .6, y - .6, y + .6, 44, 49, D) for a in (-4.4, 4.4) for y in (22.6, 31.4)]; [glow(x - 1, x + 1, 32, 32.06, z, z + 6, LYS) for z in (12, 26)]
-    bx(M, -7, 7, 24, 28, -2, 24, C); gable(M, -7, 7, 24, 28, 24, 8, .2, R, C, 'y'); cyl(M, 0, 28, 15, 15.1, 0, C, 4); p = [(math.cos(math.tau * k / 12) * 3.2, 28.08, 17 + math.sin(math.tau * k / 12) * 3.2) for k in range(12)]; poly(G if G is not None else M, p, '#ffc884'); bx(M, -2, 2, 28, 28.1, 0, 7, WOOD_D); [glow(*sorted((s * 14, s * 14.05)), y - 1, y + 1, 2, 7.6, LYS) for s in (-1, 1) for y in range(-64, 18, 8)]; return M
-
-
 def tower(lod):
     """The needle over the city: a thin shaft braced by cables, a golden turret, a spire, 300 m."""
     M = K.Mesh(f'tower-{lod}'); n = seg(lod, 16, 12, 8); bx(M, -22, 22, -22, 22, -2, 58, '#9fb0b6'); cyl(M, 0, 0, 58, 235, 3.4, '#d8d4c8', n); Q = (14, 10, 6)[lod]
     for k in range(Q): a = math.tau * k / Q; b = a + 1.5; bar(M, (math.cos(a) * 14, math.sin(a) * 14, 58), (math.cos(b) * 4, math.sin(b) * 4, 232), .22, '#b8bcb8', 3); bar(M, (math.cos(a) * 14, math.sin(a) * 14, 58), (math.cos(a - 1.5) * 4, math.sin(a - 1.5) * 4, 232), .22, '#b8bcb8', 3)
     for z0, z1, r0, r1, c in ((232, 238, 6, 13, '#c99a3a'), (238, 252, 13.5, 14.5, '#e0b04a'), (252, 258, 14.5, 9, '#c99a3a')): cyl(M, 0, 0, z0, z1, r0, c, n, r1)
     G is not None and [cyl(G, 0, 0, z, z + 1.6, 14.4, '#ffe0a0', n) for z in (240.5, 245.5)]; cyl(M, 0, 0, 258, 272, 3, WHT_D, n, 1.4); bar(M, (0, 0, 272), (0, 0, 305), .5, WHT_D, 5); return M
-
-
-def townhall(lod):
-    """The Town Hall: a layered sandstone pile with a clock tower and a columned porch."""
-    M = K.Mesh(f'townhall-{lod}'); C, D = '#d2ac78', '#b89260'; bx(M, -17, 17, -24, 8, -1, 15, C); bx(M, -17.5, 17.5, -24.5, 8.5, 15, 16.2, D); hip(M, -15, 15, -22, 6, 16.2, 5, .2, '#6f767a'); bx(M, -6, 6, 8, 13, -1, 12, C); gable(M, -6, 6, 8, 13, 12, 3, .3, D, C, 'y'); [cyl(M, x, 13.6, 0, 9, .5, C, seg(lod, 8, 6, 4)) for x in (-5, -2.5, 2.5, 5)]; [win(M, x, 8, z, 1.3, 3, (int(x) + int(z)) % 2 == 0) for x in (-14.5, -11.5, -8.5, 8.5, 11.5, 14.5) for z in (2, 8.6)]
-    bx(M, -4, 4, -2, 6, 16, 34, C); bx(M, -4.5, 4.5, -2.5, 6.5, 34, 35, D); bx(M, -3.1, 3.1, -1.1, 5.1, 35, 44, C); dome(M, 0, 2, 44, [(3.6, 0), (3.3, 2.5), (1.9, 5), (.7, 6.4), (.6, 8.5), (0, 12)], '#8a9a86', seg(lod, 12, 8, 6)); [poly(G if G is not None else M, [(math.cos(math.tau * k / 12) * 1.7, y, 30 + math.sin(math.tau * k / 12) * 1.7) for k in range(12)], '#fff0c8') for y in (6.06,)]; return M
 
 
 def office(lod, H=118, w=17, d=15, C='#54707e', L='#8fa6b0', crown=True):
@@ -389,7 +326,7 @@ ALL = [kar, karb, ute, van, flag, bench, fence, stall, roo, rocks, sign]
 KITS = {'apostles': ALL + [stack, stackb, stackc, arch, boardwalk, heli, cows, hay, pub, surfclub, jetty, surfers, cockatoo, lamp],
         'silverton': ALL + [hotel, headframe, spoil, emu, windpump, turbine, roadtrain, tank, ruin, church, camel, ironhouse, pub, galah, lamp],
         'falls': ALL + [lodge, lodgeb, powerhouse, snowpole, koala, logs, cabin, cockatoo, lift, cows, lamp],
-        'sydney': [kar, karb, flag, bench, stall, opera, bridge, ferry, wharf, cathedral, tower, townhall, office, officeb, officec, lamp, rail, yacht, liner, bus, ibis, cockatoo, pub]}
+        'sydney': HB.ALL + [kar, karb, flag, bench, stall, ferry, wharf, tower, office, officeb, officec, lamp, rail, yacht, liner, bus, ibis, cockatoo]}
 
 
 def main():
@@ -400,12 +337,13 @@ def main():
         for f in fns:
             lods = []
             for l in range(3):
-                G = NO.G = NZ.G = ZA.G = K.Mesh('g'); lods.append([f(l).obj()])
+                G = NO.G = NZ.G = ZA.G = HB.G = K.Mesh('g'); lods.append([f(l).obj()])
                 if l == 0: g = G
             assets[f'au_{f.__name__}'] = tuple(lods)
             if g.f: assets[f'au_{f.__name__}-glow'] = ([g.obj()],)
-        G = NO.G = NZ.G = ZA.G = None
+        G = NO.G = NZ.G = ZA.G = HB.G = None
         K.export_lods(f'models/southern/{kit}.json', assets, scale=50, note=f'The Australia row ({kit}) — tools/blender/southern/southern.py')
+        kit == 'sydney' and HB.levels(os.path.join(K.ROOT, 'models', 'southern', 'sydney.json'))
 
 
 if __name__ == '__main__': main()
