@@ -313,7 +313,7 @@ def officeb(lod): M = office(lod, 152, 15, 19, '#7a8890', '#c9c4b4'); M.name = f
 def officec(lod): M = office(lod, 88, 19, 13, '#8a7a64', '#d8c49c', False); M.name = f'officec-{lod}'; return M
 
 
-def lamp(lod): M = K.Mesh(f'lamp-{lod}'); n = seg(lod, 8, 6, 4); cyl(M, 0, 0, 0, .6, .17, '#2a3a34', n, .1); cyl(M, 0, 0, .6, 4.4, .07, '#2a3a34', n); G is not None and dome(G, 0, 0, 4.4, [(.14, 0), (.27, .2), (.2, .45), (0, .55)], '#fff0c8', n); G is None and dome(M, 0, 0, 4.4, [(.14, 0), (.27, .2), (.2, .45), (0, .55)], WHT, n); return M
+def lamp(lod): M = K.Mesh(f'lamp-{lod}'); n = seg(lod, 8, 6, 4); cyl(M, 0, 0, 0, .6, .17, '#2a3a34', n, .1); cyl(M, 0, 0, .6, 4.4, .07, '#2a3a34', n); G is not None and dome(G, 0, 0, 4.4, [(.14, 0), (.27, .2), (.2, .45), (0, .55)], '#fff0c8', 5 if lod == 0 else n); G is None and dome(M, 0, 0, 4.4, [(.14, 0), (.27, .2), (.2, .45), (0, .55)], WHT, n); return M
 def rail(lod): M = K.Mesh(f'rail-{lod}'); bx(M, -3.05, 3.05, -.35, .35, -2.5, .25, SND); [cyl(M, x, 0, .25, 1.15, .05, '#2a3a34', 5) for x in ((-2.6, -1.3, 0, 1.3, 2.6) if lod < 2 else (-2, 2))]; [bar(M, (-3.05, 0, z), (3.05, 0, z), .03, '#2a3a34', 4) for z in (.7, 1.15)]; return M
 def yacht(lod):
     M = K.Mesh(f'yacht-{lod}')

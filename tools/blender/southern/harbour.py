@@ -148,7 +148,7 @@ def bridge(lod):
     return M
 def brfence(lod):
     """12 m of the bridge's footway fence: slim pickets, low enough to look over."""
-    M = Mk('brfence', lod); c = '#6d7a80'; n = (26, 0)[lod > 0]; [poly(M, [(x, 0, .2), (x + .05, 0, .2), (x + .05, 0, 1.3), (x, 0, 1.3)], c) for x in [-6 + 12 * (k + .5) / n for k in range(n)]]
+    M = Mk('brfence', lod); c = '#6d7a80'; n = (16, 0)[lod > 0]; [poly(M, [(x, 0, .2), (x + .05, 0, .2), (x + .05, 0, 1.3), (x, 0, 1.3)], c) for x in [-6 + 12 * (k + .5) / n for k in range(n)]]
     for x in (-6, -2, 2, 6) if lod == 0 else (-6, 6): bx(M, x - .08, x + .08, -.08, .08, 0, 1.42, '#59666c', skip=('b',))
     [bx(M, -6, 6, -.06, .06, z, z + .1, '#7d8a90', skip=('w', 'e')) for z in ((.22, 1.32) if lod == 0 else (.7, 1.32))]; return M
 
