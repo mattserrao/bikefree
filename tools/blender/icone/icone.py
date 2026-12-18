@@ -375,8 +375,10 @@ def stands(lod):
     for k in range(9): x = -20 + 5 * k; bar(M, (x, 0, 8.4), (x, 0, 10.8), .04, '#c9cdcf', 4); q = [(x, 0, 10.7), (x + 1.5, .2, 10.6), (x + 1.5, .2, 9.8), (x, 0, 9.8)]; c = (TRAM_R, '#f4f2ea', '#2f5f8a')[k % 3]; M.face(q, c); M.face(q[::-1], c)
     return M
 def bales(lod):
-    """Six metres of straw bales, two high, wrapped ends in red and white."""
-    M = K.Mesh(f'bales-{lod}'); [bx(M, x - .56, x + .56, -.3, .3, z - .1, z + .44, (STRAW, '#cba850', '#e2c674')[(k + j) % 3]) for j, z in enumerate((0, .5)) for k, x in enumerate([-2.6 + 1.15 * i + .3 * j for i in range(5)])]; lod < 2 and [bx(M, x - .015, x + .015, -.31, .31, -.1, .95, '#8a6a3a') for x in (-2.9, -2.3, -1.2, 0, 1.1, 2.2)]; return M
+    """Six metres of straw bales in a row, one here and there on top, twine round each."""
+    M = K.Mesh(f'bales-{lod}'); C = ('#bfa262', '#b3965a', '#c9ae70'); X = [(-2.5 + 1.2 * i, 0, i) for i in range(5)] + [(-.7, .46, 1), (1.9, .46, 2)]
+    for x, z, i in X: bx(M, x - .56, x + .56, -.27, .27, z - .15, z + .44, C[i % 3]); lod < 2 and [bx(M, x + u - .014, x + u + .014, -.28, .28, z - .15, z + .45, '#6f5a34') for u in (-.28, .28)]
+    return M
 def kerb(lod): M = K.Mesh(f'kerb-{lod}'); [M.quad((x, -.3, .02), (x + 1, -.3, .02), (x + 1, .3, .1), (x, .3, .1), ('#c8322a', '#f4f2ea')[k % 2]) or M.quad((x + 1, .3, -.3), (x, .3, -.3), (x, .3, .1), (x + 1, .3, .1), ('#962420', '#d4d2c8')[k % 2]) for k, x in enumerate(range(-3, 3))]; return M
 def dry(lod):
     """Six metres of drystone slate wall, uprights along the top."""
@@ -426,6 +428,14 @@ KITS = {
 }
 
 
+# (on a mountainside a house's downhill corner stands metres over the ground: these reach this much farther down)
+DEEP = {**{k: 5 for k in 'passhotel passhotelb passhotelc franzen forte turm gasthof stadel chalet chaletb kapelle lodge station cafe portal shimen shimenb aacrag aacragb crag visitor kalahaku hq inn cottage tower halt stands'.split()}, 'tibet': 8, 'stand': 3, 'maglie': 3, 'shrine': 2, 'tea': 1, 'marquee': 2, 'marshal': 2, 'mast': 3, 'deck': 4}
+def deepen(M):
+    by = DEEP.get(M.name.split('-')[0])
+    if by and M.v: z = min(p[2] for p in M.v); M.v[:] = [(a, b, c - by) if c < z + .05 else (a, b, c) for a, b, c in M.v]
+    return M
+
+
 def main():
     for kit, (shared, own, pre) in KITS.items():
         if sys.argv[1:] and kit not in sys.argv[1:]: continue
@@ -433,7 +443,7 @@ def main():
         for f, p in [(f, 'al') for f in shared] + [(f, pre) for f in own]:
             lods = []
             for l in range(3):
-                A.G = NO.G = K.Mesh('g'); lods.append([f(l).obj()])
+                A.G = NO.G = K.Mesh('g'); lods.append([deepen(f(l)).obj()])
                 if l == 0: g = A.G
             assets[f'{p}_{f.__name__}'] = tuple(lods)
             if g.f: assets[f'{p}_{f.__name__}-glow'] = ([g.obj()],)

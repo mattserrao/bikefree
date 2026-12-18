@@ -102,7 +102,7 @@ def stelvio():
     # (owner's road rule, 17 Dec: the middle line alone in the country, the region's edge lines in the villages)
     w = lambda a, b, **o: {'fromM': a, 'toM': b, 'surface': 'worn', 'tone': 1.75, 'warm': .55, 'edges': False, **o}
     S['road'] = {'markings': 'fr', 'surface': 'worn', 'zones': [w(0, 1300, surface='fresh', tone=1.6, pavedM=7, centre=1, edges=True), w(1300, GOM - 400, pavedM=6.6, centre=1, patches=.15), w(GOM - 400, GOM + 250, pavedM=6.4, centre=1, edges=True), w(GOM + 250, 9600, pavedM=6.4, centre=.95, patches=.2), w(9600, 11000, surface='fresh', tone=1.6, pavedM=6.2, centre=.9, edges=True), w(11000, FRA, pavedM=5.8, centre=.8, patches=.35), w(FRA, FIN - 200, pavedM=5.6, centre=.6, patches=.5, tone=1.8), w(FIN - 200, END, pavedM=6.2, centre=.8, patches=.2)]}
-    S['placeGlow'] = .45; S['groundMesh'].update(easeM=[6.5, 24], fineRoad=True); S['switchbacks'] = True; S['hairpinWalls'] = {'courses': True, 'minDropM': .9, 'parapetM': .5, 'color': '#918c82'}
+    S['placeGlow'] = .45; S['groundMesh'].update(easeM=[7.5, 24], fineRoad=True); S['switchbacks'] = True; S['hairpinWalls'] = {'courses': True, 'minDropM': .9, 'parapetM': .5, 'color': '#918c82'}
     S['verge']['markers']['climbs'] = [{'name': 'Stelvio', 'fromM': GOM, 'toM': FIN}]; S['verge'].update(poles=[{'fromM': 19500, 'toM': END - 250, 'spacingM': 40}], debris=[{'fromM': 18300, 'toM': 23600, 'density': .25}])
     bank = lambda m, r, n: {'lat': L[m // 10][0], 'lon': L[m // 10][1], 'radiusM': r, 'count': n}
     S['mountainRoad'].update(waterfalls=falls(rid, ((7200, 23000),), R, n=15, reach=(200, 1500), gap=420, wide=(6, 14)), guardwalls=[{'fromM': 1500, 'toM': GOM - 250, 'style': 'wbeam', 'dropM': 4, 'openAtBuildingsM': 14}, {'fromM': GOM + 300, 'toM': 9600, 'style': 'wbeam', 'dropM': 4, 'openAtBuildingsM': 14}, {'fromM': 11000, 'toM': FIN - 160, 'dropM': 2.6, 'openAtBuildingsM': 12, 'stones': ['#a39d92', '#8f8a80', '#b4aea2', '#989287']}], culverts={'fromM': 900, 'toM': 23800, 'minDepthM': 2, 'maxCount': 50}, chevrons={'fromM': 700, 'chevronDeg': 60, 'toM': 11000},
@@ -159,7 +159,7 @@ def haleakala():
     S['timeOfDay'] = 'golden'; S['lighting'] = {'baked': 'golden', 'sun': {'elev': 11, 'az': 82}, 'windowM': 6000, 'tune': {'exposure': 1.24, 'top': '#3a74c0', 'horizon': '#ffcfa4', 'sun': '#ffcf9a', 'hemiSky': '#e6e8ee', 'hemiGround': '#b8927a', 'hemiI': 1.5, 'sunI': 1.6}}
     S['effects'] = {'canopyShade': {}, 'grade': {'saturation': 1.1, 'contrast': .09, 'warm': .08, 'lift': .02, 'sun': 1.1, 'sky': 1.04}}
     S['cloudSea'] = {'topM': 1760, 'reliefM': 430, 'cover': 1, 'windMps': 7, 'windDeg': 250, 'lit': '#ffe9cf', 'shade': '#6a78aa', 'rim': '#ff9c50', 'power': .62, 'visibilityM': 150000, 'reachM': 110000}
-    S['palette'] = {**S['palette'], 'grass': '#8c8250', 'meadow': '#95875a', 'rock': '#7a6050', 'cliff': '#6c5446', 'cutRock': '#76594b', 'scree': '#94684f', 'sand': '#a3745a', 'water': '#3f6f86', 'shallowWater': '#7fa4a8', 'forest': '#69733f', 'canopy': '#5f6a3a', 'shrub': '#7c7a4a', 'hay': '#a8985c', 'farmland': '#8a8a50', 'village': '#8a7060', 'villageAmount': .3, 'farTint': '#9a98b8', 'farTintAmount': .3, 'alpineScree': 1.5, 'snow': '#f6f3ee', 'turfNeutral': .95, 'cut': '#7a5648'}
+    S['palette'] = {**S['palette'], 'grass': '#8c8250', 'meadow': '#95875a', 'rock': '#7a6050', 'cliff': '#6c5446', 'cutRock': '#76594b', 'scree': '#94684f', 'sand': '#a3745a', 'water': '#3f6f86', 'shallowWater': '#7fa4a8', 'forest': '#69733f', 'canopy': '#5f6a3a', 'shrub': '#7c7a4a', 'hay': '#a8985c', 'farmland': '#8a8a50', 'village': '#8a7060', 'villageAmount': .3, 'farTint': '#9a98b8', 'farTintAmount': .3, 'alpineScree': 1.5, 'snow': '#f6f3ee', 'turfNeutral': .95}
     S['treelineM'] = 2090
     S['vegetation'] = bushes('pacific', [{'mix': {'scots': .6, 'blackpine': .4}}], {'scots': 1}, {'scots': 1}, ['pukiawe', 'pili', 'hairgrass', 'mamane', 'pukiawe', 'ohelo', 'pili', 'kupaoa'], [['pili', .6], ['hairgrass', 1]],
                              {'snag': ['mamane', 'pukiawe'], 'regrowth': ['mamane', 'pukiawe'], 'fireweed': 'kupaoa', 'log': ['aa0', 'aa0'], 'stump': 'aa0', 'moss': 'ohelo', 'branch': 'pili', 'stone': 'cinder0', 'creekShrub': 'mamane', 'dryShrub': 'pukiawe', 'moistShrub': ['mamane', 'ohelo'], 'krummholz': ['pukiawe', 'mamane'], 'chute': ['pukiawe', 'kupaoa'], 'talus': ['cinder0', 'aa1'], 'openPlant': ['mamane', 'pukiawe'], 'dryPlant': 'pukiawe'},
@@ -253,10 +253,10 @@ def wuling():
 MAN, FELL, GORSE = ['h', '#cf142b', '#f4f2ea', '#cf142b'], ['h', '#a8569a', '#f4f2ea', '#4a7a5a'], ['h', '#f2c81e', '#2f5f44', '#f2c81e']
 def turn(rid, m, w=40):
     """Which way the road bends at m: 'left' or 'right' (the inside of the corner)."""
-    P = line(rid); n = len(P) - 1; h = lambda i: math.atan2((P[min(n, i + 1)][1] - P[max(0, i - 1)][1]) * math.cos(math.radians(P[0][0])), P[min(n, i + 1)][0] - P[max(0, i - 1)][0]); d = (h(min(n - 1, (m + w) // 10)) - h(max(1, (m - w) // 10)) + math.pi) % math.tau - math.pi; return 'right' if d > 0 else 'left'
+    P = line(rid); n = len(P) - 1; k = math.cos(math.radians(P[0][0])); h = lambda i: math.atan2((P[i + 1][1] - P[i][1]) * k, P[i + 1][0] - P[i][0]); d = sum((h(i) - h(i - 1) + math.pi) % math.tau - math.pi for i in every(max(1, (m - w) // 10), min(n - 1, (m + w) // 10) + 1)); return 'right' if d > 0 else 'left'   # (summed along: a hairpin turns past half a circle)
 other = lambda sd: 'left' if sd == 'right' else 'right'
 def snaefell():
-    rid = 'snaefell'; L = line(rid); END = (len(L) - 1) * 10; FIN = END - 60; R = random.Random(191); HAIR, GOO, GUT, BOX, HUT, VER, BUN, TOP, WIN, KEP, KAT, CREG, BRA, HIL, CRO, SIG, BED, GOV = 1190, 2770, 4840, 8000, 9300, 10660, 11460, 12650, 13990, 16090, 16410, 17250, 18810, 19680, 20190, 20750, 21010, 21700
+    rid = 'snaefell'; L = line(rid); END = (len(L) - 1) * 10; FIN = END - 60; R = random.Random(191); HAIR, GOO, GUT, BOX, HUT, VER, BUN, TOP, WIN, KEP, KAT, CREG, BRA, HIL, CRO, SIG, BED, GOV = 1140, 2720, 4790, 7950, 9250, 10620, 11410, 12600, 13940, 16040, 16360, 17160, 18700, 19570, 20080, 20650, 20900, 21610
     S = island(rid, 'Snaefell Mountain', 'Isle of Man',
                'The most famous mountain road in racing, closed for the day and given to the bicycles. Out of Ramsey and straight up: the hairpin, the Gooseneck, and then the whole island falls open, gorse and heather and the Irish Sea on three sides. Over the top by the Bungalow, where the little electric tram crosses the road, and then down, very fast, past Windy Corner and Kate’s Cottage to the white inn at Creg-ny-Baa, with straw bales on every corner and half of Douglas on the bank. They say that from the top you can see six kingdoms.', 19104, 'manx', 'it')
     pins = [('sn_inn', 54.20735, -4.46591, 14), ('sn_tower', 54.31297, -4.37969, 8), ('sn_masts', 54.26330, -4.46170, 34), ('sn_stands', None, None, 0)]
@@ -264,14 +264,14 @@ def snaefell():
     S['terrainBuild'].update(coastline='e', coastlineAll=True, lakeOffRoadM=24, padM=9000, seaSpots=road_spots(rid, ((0, 900),), step=20))
     S['sound'] = {'note': 'a stiff breeze in the heather, skylarks, sheep; the hum of the tram; church bells in Ramsey, a loudspeaker and a very big crowd in Douglas', 'base': {'woods': .2, 'open': .5}}
     S['timeOfDay'] = 'midday'; S['lighting'] = {'baked': 'midday', 'sun': {'elev': 47, 'az': 205}, 'windowM': 6000, 'tune': {'exposure': 1.12, 'top': '#1f6cc4', 'horizon': '#d0e4f2', 'sun': '#fff6e4', 'hemiSky': '#e8f1fa', 'hemiGround': '#a4aa88', 'hemiI': 1.3, 'sunI': 1.2}}
-    S['effects'] = {'canopyShade': {}, 'grade': {'saturation': 1.15, 'contrast': .08, 'warm': .05, 'lift': .015, 'sun': 1.1, 'sky': 1.03}}
-    S['palette'] = {**S['palette'], 'grass': '#7f9c48', 'meadow': '#93a854', 'rock': '#82878a', 'cliff': '#767b7e', 'cutRock': '#85898a', 'scree': '#8c8f8e', 'sand': '#c9bc9c', 'water': '#1f6490', 'shallowWater': '#4f98ac', 'forest': '#5c7a3e', 'canopy': '#527038', 'shrub': '#8a7a52', 'hay': '#b2a862', 'farmland': '#86a84c', 'village': '#a09c8c', 'villageAmount': .4, 'farTint': '#9ab4cc', 'farTintAmount': .33, 'alpineScree': .15, 'snow': '#f6f3ee', 'turfNeutral': .5}
+    S['effects'] = {'canopyShade': {}, 'grade': {'saturation': 1.08, 'contrast': .08, 'warm': .07, 'lift': .015, 'sun': 1.1, 'sky': 1.03}}
+    S['palette'] = {**S['palette'], 'grass': '#8b9654', 'meadow': '#989c5c', 'rock': '#82878a', 'cliff': '#767b7e', 'cutRock': '#85898a', 'scree': '#8c8f8e', 'sand': '#c9bc9c', 'water': '#1f6490', 'shallowWater': '#4f98ac', 'forest': '#5c7a3e', 'canopy': '#527038', 'shrub': '#8a6c62', 'hay': '#b2a862', 'farmland': '#8aa054', 'village': '#a09c8c', 'villageAmount': .4, 'farTint': '#9ab4cc', 'farTintAmount': .33, 'alpineScree': .15, 'snow': '#f6f3ee', 'turfNeutral': .5}
     S['treelineM'] = 260
     S['vegetation'] = bushes('manx', [{'mix': {'beech': .4, 'ash': .6}}], {'ash': .55, 'beech': .45}, {'scots': .6, 'aspruce': .4}, ['faiyr', 'rennagh', 'noinyn', 'aittin', 'faiyr', 'jialg', 'meinn', 'moor'], [['faiyr', .55], ['moor', 1]],
                              {'snag': ['ash1', 'jialg'], 'regrowth': ['ash1', 'jialg'], 'fireweed': 'meinn', 'log': ['slate0', 'slate0'], 'stump': 'slate0', 'moss': 'faiyr', 'branch': 'rennagh', 'stone': 'slate0', 'creekShrub': 'jialg', 'dryShrub': 'aittin', 'moistShrub': ['jialg', 'rennagh'], 'krummholz': ['aittin', 'freoagh'], 'chute': ['rennagh', 'aittin'], 'talus': ['slate0', 'slate1'], 'openPlant': ['aittin', 'rennagh'], 'dryPlant': 'freoagh', 'giants': 'beech|ash'},
                              {'alpineflowers': 'thrift', 'sage': 'freoagh', 'shrub0': 'aittin', 'shrub1': 'freoagh', 'rock0': 'slate0', 'rock1': 'slate1', 'fern': 'rennagh', 'grass': 'faiyr', 'beargrass': 'moor', 'paintbrush': 'meinn', 'glacierlily': 'noinyn', 'huckleberry': 'freoaghglas', 'lupine': 'thrift'}, ['faiyr', 'rennagh', 'freoagh', 'moor'], {'ash': 1}, forestDensity=.5, vergeDensity=1.05, coverBoost=2.2, coverScale=[.6, 1.15], maxSlope=1.1)
     S['vegetation']['zones']['broadleaf'] = {'ash': .5, 'beech': .5}
-    S['vegetation']['coverBands'] = [{'maxM': 150, 'cover': ['faiyr', 'noinyn', 'faiyr', 'rennagh', 'faiyr', 'jialg', 'meinn', 'aittin']}, {'maxM': 300, 'cover': ['faiyr', 'aittin', 'rennagh', 'moor', 'freoagh', 'aittin', 'faiyr', 'noinyn', 'rennagh', 'thrift']}, {'cover': ['moor', 'freoagh', 'freoaghglas', 'moor', 'faiyr', 'freoagh', 'leaghyr', 'moor', 'aittin', 'thrift', 'quartz0']}]
+    S['vegetation']['coverBands'] = [{'maxM': 150, 'cover': ['faiyr', 'noinyn', 'faiyr', 'rennagh', 'faiyr', 'jialg', 'meinn', 'aittin']}, {'maxM': 300, 'cover': ['faiyr', 'aittin', 'rennagh', 'moor', 'freoagh', 'aittin', 'faiyr', 'noinyn', 'rennagh', 'thrift']}, {'cover': ['moor', 'freoagh', 'freoaghglas', 'moor', 'faiyr', 'freoagh', 'leaghyr', 'moor', 'aittin', 'thrift']}]
     S['vegetation']['windows'].update(at=[1300, 2100, 2500, GOO, 3800, 16500, 17800, 18800]); S['viewLanes'] = [{'fromM': 1100, 'toM': 3400, 'widthM': 40}, {'fromM': 16000, 'toM': 19800, 'widthM': 30}]
     S['suite'] = {**S['suite'], 'clouds': .55, 'vergeCards': {'density': .32, 'outM': 11, 'tint': ['#8aa450', '#a0ac5c', '#7c9446', '#b4ae68'], 'flowers': .05}}
     S['vista'] = {'rock': {'ribs': .5, 'ledges': .3, 'scree': .2, 'cuts': .5}, 'meadow': {'mottle': 1.3}, 'forest': {'crowns': .8, 'boost': 1.3}, 'haze': {'strength': .16, 'rangeM': 22000, 'falloffM': 900, 'blue': .6}, 'ridgeInk': {'strength': .26, 'thresh': .22, 'startM': 400}, 'clouds': {'count': 26, 'minM': 5000, 'maxM': 17000, 'spanM': 1300}}
@@ -286,7 +286,7 @@ def snaefell():
     S['poles'] = {'side': 'left', 'spacingM': 50, 'lateralM': 6.8, 'toM': 1000}; S['bridges'] = []; S['buildingKit'] = kit([{'preset': 'manx'}], reachM=4000)
     S['andenes'] = {'fromM': 0, 'toM': END, 'widthM': 1.8, 'frontM': 24, 'reachM': 600, 'streetsM': 34, 'maxGrade': .3, 'zones': [[0, 900], [20250, END]], 'forecourts': []}
     S['paving'] = [{'fromM': a, 'toM': b, 'reachM': r, 'color': '#a39e90', 'pattern': 'plain'} for a, b, r in ((0, 120, 14), (BUN - 70, BUN + 90, 14), (CREG - 10, CREG + 110, 15), (FIN - 260, END, 16))]
-    S['treeRows'] = [{'fromM': a, 'toM': b, 'lateralM': 9.5, 'everyM': 17, 'species': ['ash0', 'beech0'], 'gap': .2, **({} if sd == 'both' else {'sides': sd})} for a, b, sd in ((420, 1050, 'both'), (20300, 20700, 'left'), (21050, 21900, 'both'))]
+    S['treeRows'] = [{'fromM': a, 'toM': b, 'lateralM': 9.5, 'everyM': 17, 'species': ['ash0', 'beech0'], 'gap': .2, **({} if sd == 'both' else {'sides': sd})} for a, b, sd in ((420, 1050, 'both'), (20200, 20590, 'left'), (20950, 21800, 'both'))]
     info, town, alt = sign('im')
     C = ((HAIR, 34), (2500, 22), (GOO, 34), (8400, 20), (VER, 20), (BUN - 90, 22), (WIN, 34), (15600, 20), (KEP, 34), (KAT, 20), (CREG, 40), (BRA, 28), (HIL, 30), (CRO, 22), (SIG, 30), (BED, 24), (GOV, 26))
     S['raceDay'] = AL.race(FIN, END, [(0, 160, .9, 2, .84, 'Ramsey'), (HAIR - 70, HAIR + 70, 1.0, 2, .9, 'Ramsey Hairpin'), (GOO - 70, GOO + 70, .9, 2, .9, 'The Gooseneck'), (GUT - 30, GUT + 40, .3, 1, .88, 'Guthrie’s'), (BOX - 30, BOX + 40, .4, 2, .88, 'Mountain Box'), (BUN - 120, BUN + 120, 1.0, 2, .93, 'The Bungalow'), (TOP - 40, TOP + 40, .4, 2, .92, 'The top'), (WIN - 50, WIN + 50, .5, 2, .88, 'Windy Corner'), (KEP - 40, KEP + 40, .5, 2, .88, 'Keppel Gate'), (CREG - 130, CREG + 110, 1.2, 3, .95, 'Creg-ny-Baa'), (BRA - 40, BRA + 40, .4, 2, .88, 'Brandish'), (HIL - 60, HIL + 60, .7, 2, .9, 'Hillberry'), (SIG - 50, SIG + 50, .7, 2, .9, 'Signpost Corner'), (GOV - 60, GOV + 60, .8, 2, .92, 'Governor’s Bridge'), (FIN - 420, FIN - 120, 1.2, 3, .96, 'Glencrutchery Road'), (FIN - 120, END, 1.5, 3, .99, 'The Grandstand')],
@@ -294,11 +294,11 @@ def snaefell():
     S['raceDay']['fanShirts'] = ['#cf142b', '#f4f2ea', '#2f5f44', '#f2c81e', '#a8569a']
     S['boards'] = [info(60, 'The Mountain Road', 'Douglas 14 miles'), town(HAIR - 110, 'Ramsey Hairpin'), town(GOO - 110, 'The Gooseneck'), town(GUT - 90, 'Guthrie’s'), town(BOX - 90, 'Mountain Box'), town(HUT - 80, 'The Black Hut'), town(VER - 100, 'The Verandah'), alt(BUN - 140, 'The Bungalow', 414, side='right'), alt(TOP - 60, 'The top of the road', 424), town(WIN - 110, 'Windy Corner'), town(KEP - 100, 'Keppel Gate'), town(KAT - 60, 'Kate’s Cottage'), town(CREG - 180, 'Creg-ny-Baa'), town(BRA - 110, 'Brandish'), town(HIL - 110, 'Hillberry'), town(CRO - 80, 'Cronk-ny-Mona'), town(SIG - 100, 'Signpost Corner'), town(BED - 70, 'Bedstead'), town(GOV - 100, 'Governor’s Bridge'), info(FIN - 440, 'Grandstand', '¼ mile')]
     P = S['place']; up, dn = hill(rid); T = {m: turn(rid, m) for m, _ in C}
-    P += [house(rid, a, la, lo, c, unlessBuilt=0) for a, la, lo, c in pins[:3]] + [pinned('sn_tram', 54.25128, -4.46372, 196, clearM=16, unlessBuilt=0), house(rid, 'sn_halt', 54.25140, -4.46392, 8, unlessBuilt=0), put('sn_stands', FIN - 10, 'right', 21, clearM=24, unlessBuilt=0), put('sn_cottage', KAT + 10, 'left', 12, clearM=7, unlessBuilt=0)]
+    P += [house(rid, a, la, lo, c, unlessBuilt=0) for a, la, lo, c in pins[:3]] + [pinned('sn_tram', 54.25128, -4.46372, 196, clearM=16, unlessBuilt=0), house(rid, 'sn_halt', 54.25140, -4.46392, 8, unlessBuilt=0), put('sn_stands', FIN - 34, 'right', 21, clearM=24, unlessBuilt=0), put('sn_cottage', KAT + 10, 'left', 12, clearM=7, unlessBuilt=0)]
     for m, r in C:   # every corner dressed for the race: painted kerbs on the inside, straw on the outside
-        P += [put('sn_kerb', q, T[m], 3.85, facing='along', rot=90, roadYM=0, lean=True, unlessBuilt=0) for q in every(m - r // 2, m + r // 2 + 1, 6)] + [put('sn_bales', q, other(T[m]), 5.0, facing='along', rot=90, roadYM=0, lean=True, unlessBuilt=1) for q in every(m - r, m + r + 1, 6)]
+        P += [put('sn_kerb', q, T[m], 3.75, facing='along', rot=90, roadYM=.12, lean=True, unlessBuilt=0) for q in every(m - r // 2, m + r // 2 + 1, 6)] + [put('sn_bales', q, other(T[m]), 4.55, facing='along', rot=90, roadYM=0, lean=True, unlessBuilt=1) for q in every(m - r, m + r + 1, 6)]
         P += [put('sn_marshal', m - r - 14, other(T[m]), 8.6, clearM=3, unlessBuilt=2)]
-    for a, b in ((3000, 4700), (5000, 6600), (6900, 7900), (9500, 10500), (12800, 13800), (14400, 15900), (16600, 17100), (17450, 18650), (18950, 19550)):
+    for a, b in ((3000, 4700), (5000, 6600), (6900, 7900), (9500, 10500), (12800, 13800), (14400, 15900), (16600, 17100), (17400, 18540), (18850, 19450)):
         P += [put('sn_dry', round(m, 1), sd, l, facing='along', rot=90, lean=True, unlessBuilt=3) for sd, l in (('left', 9.2), ('right', 9.6)) for m in [a + 6.1 * k for k in range(int((b - a) / 6.1))] if R.random() > .05 and (sd == 'left' or int(m / 700) % 3)]
     P += [put(R.choice(('sn_sheep', 'sn_sheep', 'sn_loaghtan')), round(m), R.choice(('left', 'right')), round(R.uniform(16, 42), 1), rot=R.randrange(360), clearM=2, unlessBuilt=4) for m in every(3100, 19400, 330)] + [put('sn_crag', round(m), up(m), round(R.uniform(14, 26), 1), rot=R.randrange(360), clearM=5, unlessBuilt=5) for m in (2300, 3350, 5200, 6800, 8700, 10400, 10800, 13700, 15200)]
     P += [put('sn_marquee', m, sd, 17, clearM=8, unlessBuilt=4) for m, sd in ((130, 'right'), (BUN + 70, 'left'), (CREG + 70, 'left'), (HIL - 70, 'right'), (FIN - 200, 'left'), (FIN - 90, 'left'))] + [put('sn_ices', m, sd, 11.5, facing='along', clearM=5, unlessBuilt=2) for m, sd in ((90, 'left'), (GOO + 50, dn(GOO + 50)), (BUN + 40, 'left'), (CREG + 45, 'left'), (FIN - 150, 'left'))]
@@ -311,7 +311,26 @@ def snaefell():
 
 
 SCENES = {'stelvio': stelvio, 'haleakala': haleakala, 'wuling': wuling, 'snaefell': snaefell}
-def main(): I.SCENES = SCENES; I.main()
+def true_metres(rid, S):
+    """The road file's points were laid 10 m apart before its bends were smoothed, so a point's number × 10 runs ahead of the road (by 190 m at the top of the
+    Stelvio): every distance written above counts points; this turns them into metres ridden, which is what the app reads."""
+    P = line(rid); k = math.cos(math.radians(P[0][0])); t = [0.0]
+    for (a, b, _), (c, d, _) in zip(P, P[1:]): t.append(t[-1] + math.hypot(c - a, (d - b) * k) * 111195)
+    def fix(m):
+        i = max(0.0, min(len(t) - 1.0, m / 10)); j = min(len(t) - 2, int(i)); return round(t[j] + (t[j + 1] - t[j]) * (i - j), 1) if m <= (len(t) - 1) * 10 else round(t[-1] + m - (len(t) - 1) * 10, 1)
+    def walk(o):
+        if isinstance(o, dict):
+            for q, v in o.items():
+                if q in ('atM', 'fromM', 'toM', 'finishM', 'positionM') and isinstance(v, (int, float)): o[q] = fix(v)
+                else: walk(v)
+        elif isinstance(o, list): [walk(v) for v in o]
+    walk(S); S['vegetation']['windows']['at'] = [fix(m) for m in S['vegetation']['windows'].get('at', [])]
+    if S.get('andenes', {}).get('zones'): S['andenes']['zones'] = [[fix(a), fix(b)] for a, b in S['andenes']['zones']]
+    for b in S['boards']: b['lines'] = [x.replace(f'{(len(P) - 1) / 100:.1f} km', f'{t[-1] / 1000:.1f} km') for x in b.get('lines', [])] if 'lines' in b else None
+    for b in S['boards']:
+        if b.get('lines') is None: b.pop('lines', None)
+    return S
+def main(): I.SCENES = {k: (lambda k=k, f=f: true_metres(k, f())) for k, f in SCENES.items()}; I.main()
 
 
 if __name__ == '__main__': main()
