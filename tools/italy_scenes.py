@@ -31,7 +31,7 @@ WORDS = ['VAI!', 'FORZA!', 'DAI DAI DAI', 'ALÈ ALÈ', 'SU SU SU', 'GRINTA', 'ME
 
 def base(rid, title, region, desc, seed):
     S = copy.deepcopy(BASE)
-    for k in ('raceDay', 'boards', 'glaciers', 'dams', 'place', 'kits', 'buildingStyles', 'description', 'sound', 'qcAccept'):
+    for k in ('raceDay', 'frontRow', 'boards', 'glaciers', 'dams', 'place', 'kits', 'buildingStyles', 'description', 'sound', 'qcAccept'):
         S.pop(k, None)
     S.update(title=title, region=region, description=desc, seed=seed)
     S['roadAlign'] = {'turns': {'minRadiusM': 10, 'maxShiftM': 4, 'marginM': 25}}   # (real hairpins: a bigger radius can't be reached and its search stalls the load)

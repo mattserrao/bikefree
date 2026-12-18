@@ -61,7 +61,7 @@ export function planFrontRow(buildings, index, { sets = [], config = {}, without
   const around = (x, z, n = 1) => { const out = [], i = Math.floor(x / G), j = Math.floor(z / G); for (let a = -n; a <= n; a++) for (let b = -n; b <= n; b++) out.push(...(grid.get(`${i + a},${j + b}`) || [])); return out; };
   const keep = [], place = [], last = [], leave = (b, reason) => { keep.push(b); why?.(b, reason); };
   for (const b of buildings) {
-    if (SKIP.includes(b.kind) || b.name && !CITY.includes(b.kind) && b.r > 16) { leave(b, 'kind'); continue; }
+    if (opt.skip?.some(([f, t]) => b.s >= f && b.s <= t) || SKIP.includes(b.kind) || b.name && !CITY.includes(b.kind) && b.r > 16) { leave(b, 'kind'); continue; }
     let near = FAR; for (const [x, z] of b.pts) { const n = index.nearest(x, z, reachM); if (n && n.d < near) near = n.d; }
     const mid = near < FAR ? index.nearest(b.x, b.z, 90) : null; if (!mid) { leave(b, 'far'); continue; }
     const o = boxOf(b.pts); if (!o || Math.max(o.w, o.d) < 5.4 || Math.min(o.w, o.d) < 3.3 || Math.max(o.w, o.d) > 190) { leave(b, 'size'); continue; }

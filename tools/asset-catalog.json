@@ -10808,7 +10808,7 @@
    "kit": "models/fronts/sydney.json",
    "kind": "building",
    "lods": [
-    4397,
+    4377,
     1577,
     195
    ],
@@ -10821,7 +10821,7 @@
    "kit": "models/fronts/sydney.json",
    "kind": "other",
    "lods": [
-    3786,
+    3774,
     1406,
     186
    ],
@@ -10912,7 +10912,7 @@
    "kit": "models/fronts/sydney.json",
    "kind": "other",
    "lods": [
-    2438,
+    2432,
     878,
     126
    ],

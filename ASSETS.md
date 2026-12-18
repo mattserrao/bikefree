@@ -79,7 +79,7 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `nz_shopc-glow` | aotearoa/queens.json | 24 | queenstown |
 | `fr_wallace` | france/paris.json | 186 / 144 / 123 | paris |
 | `fr_au_shop` | fronts/au.json | 1244 / 354 / 90 | — |
-| `fr_sy_cornerblock_r` | fronts/sydney.json | 4397 / 1577 / 195 | — |
+| `fr_sy_cornerblock_r` | fronts/sydney.json | 4377 / 1577 / 195 | — |
 | `fr_sy_narrow` | fronts/sydney.json | 2648 / 752 / 114 | — |
 | `fr_sy_row` | fronts/sydney.json | 1670 / 544 / 120 | — |
 | `fr_sy_warehouse` | fronts/sydney.json | 9054 / 1260 / 312 | — |
@@ -940,12 +940,12 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `sf_tubs_olive` | fronts/street.json | 265 / 58 / 58 | js/world/stylized-terrain.js, js/world/toolbox/city/street-models.js, js/world/toolbox/roadside/street-furniture.js |
 | `sf_vending` | fronts/street.json | 396 / 36 / 36 | js/world/stylized-terrain.js, js/world/toolbox/city/street-models.js, js/world/toolbox/roadside/street-furniture.js |
 | `fr_sy_corner_r` | fronts/sydney.json | 3989 / 1159 / 145 | — |
-| `fr_sy_deco` | fronts/sydney.json | 3786 / 1406 / 186 | — |
+| `fr_sy_deco` | fronts/sydney.json | 3774 / 1406 / 186 | — |
 | `fr_sy_fins` | fronts/sydney.json | 5502 / 2236 / 294 | — |
 | `fr_sy_flats` | fronts/sydney.json | 3802 / 1124 / 194 | — |
 | `fr_sy_glass` | fronts/sydney.json | 5058 / 2514 / 264 | — |
 | `fr_sy_grid` | fronts/sydney.json | 3716 / 1556 / 284 | — |
-| `fr_sy_slim` | fronts/sydney.json | 2438 / 878 / 126 | — |
+| `fr_sy_slim` | fronts/sydney.json | 2432 / 878 / 126 | — |
 | `fr_to_depato` | fronts/tokyo.json | 4234 / 1156 / 208 | — |
 | `fr_to_glass` | fronts/tokyo.json | 4144 / 1746 / 288 | — |
 | `fr_to_kado_r` | fronts/tokyo.json | 1649 / 553 / 139 | — |

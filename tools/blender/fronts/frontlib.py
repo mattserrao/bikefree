@@ -166,7 +166,7 @@ def balcony(F, S, u0, u1, z, dep=.95):
 
 def shopfront(F, S, u0, u1, z, H):
     """A glazed front between pilasters under a fascia, its door to one side, goods in the window, an awning."""
-    m, l, c = F.m, F.m.l, S['shop']; t = z + min(H - .12, 3.05); g = t - .55; d = 1.0
+    m, l, c = F.m, F.m.l, S['shop']; t = z + min(H - .12, 3.6 if H >= 4.1 else 3.05); g = t - .55; d = 1.0
     if l == 2: F.q(u0, u1, z, g, .07, SHOP, 0, 9, 238); F.q(u0, u1, g, t, .08, c); return u0, u1, z, t, 0
     o = -.3 if l == 0 else .03
     if l == 0:
