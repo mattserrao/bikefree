@@ -286,21 +286,31 @@ def cyl_x(M, x, y, z, r, w, c, n):
 
 
 def hump(M, cx, cy, rx, ry, h, n, rings, sd, yaw=0, base=-1.2, turf=0, tide=None):
-    """One back of ice-smoothed gneiss: grey bands run through it, yellow and white lichen on top, heather in its cracks (turf: how much), weed-black below `tide`."""
-    R = random.Random(sd); J = [R.uniform(.86, 1.14) for _ in range(n)]; B = [R.uniform(-.1, .1) for _ in range(n * (rings + 1))]; c, s = math.cos(yaw), math.sin(yaw)
-    def P(i, k):
-        k %= n; a = math.tau * k / n; u = i / rings; r = (1 - u) ** .62 if i else 1; x, y = math.cos(a) * rx * J[k] * r, math.sin(a) * ry * J[k] * r; z = base if i == 0 else h * (1 - r ** 2.3) * (1 + B[i * n + k]) + (B[k] * .6 if i < rings else 0)
-        if i == 1: x, y, z = math.cos(a) * rx * J[k] * .97, math.sin(a) * ry * J[k] * .97, h * .12 + B[k] * h * .5
-        return cx + x * c - y * s, cy + x * s + y * c, z
-    top = (cx, cy, h)
+    """One back of ice-worn gneiss: a long slope up from its weather end, a broken step at the lee end, ledges along it. One grey that lightens upward, turf at its
+    foot and in its hollows (turf: how much), weed-black below `tide`. Triangles of uneven size, so that no net of squares shows."""
+    R = random.Random(sd); c, s = math.cos(yaw), math.sin(yaw); w = [R.uniform(0, 6.28) for _ in range(6)]; J = [1 + .13 * math.sin(2 * math.tau * k / n + w[0]) + .09 * math.sin(3 * math.tau * k / n + w[1]) + R.uniform(-.07, .07) for k in range(n)]
+    def height(u, v): r = min(1, math.hypot(u, v)); lee = max(0, u - .25) / .75; z = (1 - r ** 2.6) * (.72 + .28 * u) * (1 - .25 * lee); led = .13 * math.sin(v * 9 + u * 2 + w[2]) + .08 * math.sin(v * 17 - u * 3 + w[3]) + .07 * math.sin(u * 8 + w[4]); return h * max(0, z + led * (1 - r ** 4))
+    V = []
     for i in range(rings):
-        for k in range(n):
-            q = [P(i, k), P(i, k + 1), P(i + 1, k + 1), P(i + 1, k)] if i < rings - 1 else [P(i, k), P(i, k + 1), top]; y = sum(p[1] for p in q) / len(q); z = sum(p[2] for p in q) / len(q); t = R.random()
-            col = ('#8b8d8a', '#97988f', '#828583', '#9f9e95')[int(abs(y * 1.1 + z * 1.7 + sd)) % 4]
-            if tide is not None and z < tide: col = ('#2f3431', '#3b403a', '#343a30')[k % 3]
-            elif i >= 1 and t < turf * (1.6 if z < h * .6 else .5): col = ('#86856a', '#857774', '#7d8468', '#8a8768')[int(t * 997) % 4]
-            elif i >= 2 and t > .88: col = ('#aca37a', '#b4b4a8')[k % 2]
-            M.face(q, col)
+        r = (1 - i / rings) ** .8; m = n if i < 2 else max(5, round(n * (1 - .62 * i / rings))); row = []
+        for k in range(m):
+            a = math.tau * (k + (.5 if i % 2 else 0) + (R.uniform(-.26, .26) if i else 0)) / m; q = r * (1 + (R.uniform(-.07, .07) if i else 0)); g = J[int(a / math.tau * n) % n]; u, v = math.cos(a) * q, math.sin(a) * q; row.append((a, u * g, v * g, height(u, v) if i else base))
+        V.append(sorted(row))
+    V.append([(0, .06, 0, height(.06, 0))]); pt = lambda p: (cx + p[1] * rx * c - p[2] * ry * s, cy + p[1] * rx * s + p[2] * ry * c, p[3])
+    def tri(A, B, C, i):
+        q = [pt(A), pt(B), pt(C)]; u, v = [q[1][j] - q[0][j] for j in range(3)], [q[2][j] - q[0][j] for j in range(3)]; N = (u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]); L = math.sqrt(sum(x * x for x in N)) or 1; up = N[2] / L; z = sum(p[2] for p in q) / 3
+        if tide is not None and z < tide: col = '#363b37'
+        elif up > .8 and z < h * .5 and turf and R.random() < turf * 3: col = ('#6f7448', '#777a4e')[i % 2]
+        else: t = min(1, max(0, .5 * up + .5 * z / h)); col = shade('#a3a196', .74 + .3 * t + R.uniform(-.025, .025))
+        M.face(q, col)
+    for i in range(rings):
+        A, B = V[i], V[i + 1]; na, nb = len(A), len(B)
+        if nb == 1: [tri(A[k], A[(k + 1) % na], B[0], i) for k in range(na)]; continue
+        x, y = 0, min(range(nb), key=lambda j: abs((B[j][0] - A[0][0] + math.pi) % math.tau - math.pi)); X = Y = 0; y0 = y   # (two rings of different counts, zipped by angle)
+        at = lambda S, k, m: S[k % m][0] + math.tau * (k // m)
+        while X < na or Y < nb:
+            if Y >= nb or X < na and at(A, X + 1, na) <= at(B, y0 + Y + 1, nb) - (math.tau if B[y0][0] - A[0][0] > math.pi else 0): tri(A[X % na], A[(X + 1) % na], B[(y0 + Y) % nb], i); X += 1
+            else: tri(A[X % na], B[(y0 + Y + 1) % nb], B[(y0 + Y) % nb], i); Y += 1
 def svarock(lod): M = K.Mesh(f'svarock-{lod}'); n, r = ((15, 5), (10, 4), (7, 3))[lod]; hump(M, 0, 0, 5.6, 2.9, 1.7, n, r, 3, .1, turf=.16); hump(M, 4.2, 1.4, 3.1, 2.0, 1.05, max(6, n - 4), r - 1, 8, -.3, turf=.2); lod < 2 and hump(M, -4.6, -1.5, 2.4, 1.5, .8, 8, 3, 12, .5, turf=.1); return M
 def svarockb(lod): M = K.Mesh(f'svarockb-{lod}'); n, r = ((13, 5), (9, 4), (7, 3))[lod]; hump(M, 0, 0, 3.2, 2.3, 2.1, n, r, 21, .4, turf=.12); lod < 2 and [hump(M, *q, 7, 3, 31 + k, k, turf=.15) for k, q in enumerate(((3.3, .9, 1.5, 1.1, .8), (-3.1, 1.3, 1.7, 1.0, .65), (1.4, -2.6, 1.3, .9, .55)))]; return M
 
@@ -380,8 +390,8 @@ def eldhus(lod):
 
 
 def svevesti(lod, L=8.0):
-    """8 m of the floating path over Eldhusøya: a pale grating deck between lattice rails of rusted steel, on thin legs that find the rock."""
-    M = K.Mesh(f'svevesti-{lod}'); R_, R_L = '#8a5638', '#a36a46'; bx(M, -L / 2, L / 2, -.9, .9, -.1, 0, '#b4b6ae'); lod < 1 and [bx(M, -L / 2 + L * k / 16 - .03, -L / 2 + L * k / 16 + .03, -.88, .88, 0, .012, '#93968f', skip=('b',)) for k in range(17)]
+    """8 m of the floating path over Eldhusøya: a pale grating deck between lattice rails of weathered steel, on thin legs that find the rock."""
+    M = K.Mesh(f'svevesti-{lod}'); R_, R_L = '#8a8378', '#9d978b'; bx(M, -L / 2, L / 2, -.9, .9, -.1, 0, '#b4b6ae'); lod < 1 and [bx(M, -L / 2 + L * k / 16 - .03, -L / 2 + L * k / 16 + .03, -.88, .88, 0, .012, '#93968f', skip=('b',)) for k in range(17)]
     for s in (1, -1):
         y = s * 1.0; bx(M, -L / 2, L / 2, y - .05, y + .05, 1.08, 1.2, R_L); bx(M, -L / 2, L / 2, y - .06, y + .06, -.32, -.08, R_); n = (10, 5, 2)[lod]
         for k in range(n): a, b = -L / 2 + L * k / n, -L / 2 + L * (k + 1) / n; bar(M, (a, y, -.1), (b, y, 1.1), .028 if lod < 1 else .045, R_, 3); lod < 2 and bar(M, (b, y, -.1), (a, y, 1.1), .028 if lod < 1 else .045, R_L, 3)
@@ -609,6 +619,32 @@ KITS = {'atlanter': [f for f in ALL if f not in (hus, husb, husc, naust)] + [sta
         'lofoten': ALL + [kyrkje, rorbu, rorbub, rorburad, hjell, sjark, sjarkb, brygge, snomann, spark, lykt, baal, skoyte, holmeb]}
 
 
+
+WOODEN = ('laan', 'laanb', 'fjos', 'hustadkyrkje', 'sjohus', 'naustrad', 'eldhus', 'haholmen')
+BARE = ('svarock', 'svarockb', 'skjerrock', 'skjerrockb', 'kolonne', 'kapitel', 'brenning', 'robat', 'baller', 'traktor', 'skoyte', 'skoyteb', 'svevesti', 'fiskebru', 'fiskebrub', 'steingard', 'gravlund')   # rock, marble, paint, steel: no building texture
+
+
+def surfaces(path):
+    """The surfaces of the boarded houses [18 Dec 2026]: a kit that names none has them guessed (city/kit-place.js autoTrim), and white boards were drawn as
+    stained plaster. Here roofs are slate or tile, the stone feet rough stone, the boards plain paint. One byte a corner, `osTrim`: cell | stain << 4."""
+    import base64, json, struct
+    f = os.path.join(K.ROOT, path); d = json.load(open(f)); sc = d['positionScale']
+    for nm, a in d['assets'].items():
+        w = nm.removeprefix('no_').split('-')[0]
+        if nm.endswith('-glow') or w not in WOODEN + BARE: continue
+        if w in BARE: a['osTrim'] = base64.b64encode(bytes(len(base64.b64decode(a['color'])) // 3)).decode(); continue
+        p = base64.b64decode(a['position']); P = [v / sc for v in struct.unpack(f'<{len(p) // 2}h', p)]; C = base64.b64decode(a['color']); n = len(P) // 9; H = max(P[1::3]); out = bytearray(n * 3)
+        for t in range(n):
+            q = [P[t * 9 + 3 * i:t * 9 + 3 * i + 3] for i in range(3)]; u, v = [q[1][i] - q[0][i] for i in range(3)], [q[2][i] - q[0][i] for i in range(3)]; N = (u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]); A = math.sqrt(sum(x * x for x in N)) / 2
+            if A < .35: continue
+            up, (r, g, b) = N[1] / 2 / A, C[t * 9:t * 9 + 3]; hi, lo = max(r, g, b) / 255, min(r, g, b) / 255; sat = (hi - lo) / hi if hi else 0; y = sum(x[1] for x in q) / 3; c = 0
+            if .2 < up < .97 and y > H * .3: c = 5 if r > g > b * .95 and sat > .32 else 6 if sat < .3 and hi < .75 else 0
+            elif abs(up) < .2 and y < 1 and sat < .12 and .4 < hi < .7: c = 15
+            if c: out[t * 3:t * 3 + 3] = bytes([c | 2 << 4]) * 3
+        a['osTrim'] = base64.b64encode(bytes(out)).decode()
+    json.dump(d, open(f, 'w'), separators=(',', ':'))
+
+
 def main():
     global G
     for kit, fns in KITS.items():
@@ -623,6 +659,7 @@ def main():
             if g.f: assets[f'no_{f.__name__}-glow'] = ([g.obj()],)
         G = None
         K.export_lods(f'models/norge/{kit}.json', assets, scale=50, note=f'The Norway row ({kit}) — tools/blender/norge/norge.py')
+        if kit == 'atlanter': surfaces(f'models/norge/{kit}.json')
 
 
 if __name__ == '__main__': main()
