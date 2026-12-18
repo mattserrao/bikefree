@@ -8,6 +8,7 @@
 // pair of towers; anchors.length = towers.length / 2 + 1 (neighbours share one, as at Kurushima). The deck is a shallow box girder
 // wider than our road, with walkways and open rails. Instanced boxes, one set of draws a bridge (culled on its own).
 import * as THREE from '../../../../vendor/three.js';
+import { HASH_GLSL } from '../materials/glsl-noise.js';
 import { anchor } from '../core/shader-patch.js';
 import { decorateSceneryMaterial } from '../materials/surfaces.js';
 
@@ -76,9 +77,9 @@ export class StraitBridges {
     // at its edges, the run of the weather under them, each plate its own shade; round cables with a band at each hanger
     const plates = (m, every) => { const prev = m.onBeforeCompile, key = m.customProgramCacheKey?.() || ''; m.onBeforeCompile = (sh, r) => { prev?.call(m, sh, r);
       sh.vertexShader = sh.vertexShader.replace(anchor('#include <common>'), '#include <common>\nvarying vec3 vPl; flat varying vec3 vPs;').replace(anchor('#include <begin_vertex>'), '#include <begin_vertex>\n vPs = vec3(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz), length(instanceMatrix[2].xyz)); vPl = position * vPs;');
-      sh.fragmentShader = sh.fragmentShader.replace(anchor('#include <common>'), '#include <common>\nvarying vec3 vPl; flat varying vec3 vPs;').replace(anchor('#include <color_fragment>'), `#include <color_fragment>
+      sh.fragmentShader = sh.fragmentShader.replace(anchor('#include <common>'), `#include <common>\n${HASH_GLSL}\nvarying vec3 vPl; flat varying vec3 vPs;`).replace(anchor('#include <color_fragment>'), `#include <color_fragment>
         { float e = ${every.toFixed(1)}, z = vPl.z + vPs.z * .5, w = fwidth(z); float q = abs(fract(z / e + .5) - .5) * e; float k = 1. - smoothstep(.3, 1.2, w);
-          float seam = (1. - smoothstep(.02, .05 + w, q)) * k; float plate = fract(sin(floor(z / e + .5) * 41.7 + vPs.z * 3.1) * 4375.5);
+          float seam = (1. - smoothstep(.02, .05 + w, q)) * k; float plate = hw21(vec2(floor(z / e + .5), vPs.z * 3.1));
           vec2 ed = vec2(vPs.x * .5 - abs(vPl.x), vPs.y * .5 - abs(vPl.y)); float m2 = min(ed.x > .004 ? ed.x : 9., ed.y > .004 ? ed.y : 9.); float edge = vPs.x > .6 && vPs.y > .6 ? (1. - smoothstep(.1, .16 + w, m2)) * k : 0.;
           float run = smoothstep(.0, 1.4, q) ; diffuseColor.rgb *= (1. - .34 * seam) * (1. - .12 * edge) * (.93 + .1 * plate) * (.9 + .1 * run); }`); };
       m.customProgramCacheKey = () => `${key}|plates-${every}`; return m; };

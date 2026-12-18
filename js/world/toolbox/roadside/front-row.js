@@ -12,6 +12,7 @@ import { FRONT_MODELS } from '../city/front-models.js';
 import { resolveStyle } from '../structures/buildings/presets.js';
 import { withTrimSheet } from '../materials/trim-sheet.js';
 import { anchor } from '../core/shader-patch.js';
+import { HASH_GLSL } from '../materials/glsl-noise.js';
 
 const ROAD_HALF = 3.5, FAR = Infinity;
 /** The sets a country's routes draw on (a route's own first). */
@@ -98,6 +99,7 @@ const FX_V = /* glsl */`
   attribute float aFx; flat varying float vFx; flat varying float vFxR; varying vec3 vFxP; varying vec3 vFxN;
 `;
 const FX_F = /* glsl */`
+  ${HASH_GLSL}
   flat varying float vFx; flat varying float vFxR; varying vec3 vFxP; varying vec3 vFxN; uniform float uFxNight;
 `;
 // boards, upright boards, corrugated iron: lines a centimetre or two wide, gone when a pixel covers half a board
@@ -110,14 +112,14 @@ const FX_COLOR = /* glsl */`
     float p = iron ? .19 : .165, c = dot(vFxP, ax) / p, w = (abs(dot(fxDx, ax)) + abs(dot(fxDy, ax))) / p, k = 1. - smoothstep(.22, .6, w);
     if (iron) diffuseColor.rgb *= 1. + .16 * sin(c * 6.2832) * k;
     else {
-      float f = fract(c), line = 1. - smoothstep(.0, .13 + w, f) * 1.; float b = fract(sin(floor(c) * 127.1 + vFxR * 31.7) * 43758.5453);
+      float f = fract(c), line = 1. - smoothstep(.0, .13 + w, f) * 1.; float b = hw21(vec2(floor(c), vFxR * 91.7));
       diffuseColor.rgb *= 1. - (.34 * line + .1 * (b - .5)) * k;
     }
   }
 `;
 const FX_GLOW = /* glsl */`
   if (vFx > 7.5 && uFxNight > 0.) {
-    float q = fract(sin(vFx * 12.9898 + vFxR * 78.233) * 43758.5453); bool shop = vFx < 11.5; float on = shop ? 1. : step(q, .58);
+    float q = hw21(vec2(vFx * 3.1, vFxR * 157.3)); bool shop = vFx < 11.5; float on = shop ? 1. : step(q, .58);
     totalEmissiveRadiance += mix(vec3(.95, .6, .26), vec3(.95, .74, .42), fract(q * 7.)) * on * uFxNight * (shop ? .55 : .5 + .5 * q);
   }
 `;
