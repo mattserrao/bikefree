@@ -223,7 +223,7 @@ def meteora():
         for m in range(2440, 7761, 20):
             ok = m < 7760 and abs(LIE.rise(m, g * 13)) < 7.5 and abs(LIE.rise(m, g * 22)) < 14
             if ok and run is None: run = m
-            if not ok and run is not None: (scrub.append({**row(run, m, 9.5, sd, ('leccio0', 'leccio1'), 18, gap=.12, scale=.36), 'latToM': 34}) if m - run >= 40 else None); run = None
+            if not ok and run is not None: (scrub.append({**row(run, m, 9.5, sd, ('leccio0',), 18, gap=.12, scale=.36), 'latToM': 34}) if m - run >= 40 else None); run = None
     S['treeRows'] = [row(200, 640, 8, scale=.8), row(KAS - 260, KAS + 200, 7.8, 'left', scale=.8), row(12300, END - 700, 8.6, 'left', scale=.8), *scrub, {**row(W['oak'][0] + 60, W['oak'][1], 9.5, sp=('roverella0', 'roverella1', 'fieldmaple0'), e=12, scale=.8), 'latToM': 26}, *[{**row(a, b, 9, sd, ('fieldmaple0', 'fieldmaple1'), 6.5, scale=.42), 'rows': 5, 'rowM': 5.2} for a, b, sd in ((9440, 9640, 'right'), (9700, 9880, 'left'), (9960, 10160, 'right'), (10330, 10520, 'left'), (10640, 10820, 'right'), (10880, 11040, 'left'))], row(10180, 10330, 8.6, 'right', ('ash0', 'ash1'), 12, scale=.8), row(W['plain'][0], 11900, 8.8, 'left', ('cipresso0', 'cipresso1'), 9)]
     pad = lambda m, side, w, n: {'atM': m, 'side': side, 'widthM': w, 'lengthM': n, 'style': 'asphalt'}
     S['lookouts'] = [pad(3161, 'right', 9, 34), pad(4985, 'inland', 8, 30), pad(6680, 'right', 9, 48)]      # (the car parks the map has)
@@ -274,6 +274,7 @@ def meteora():
     # ---- the fields below the wood: olives (the plum orchards are planted as tree rows, above)
     P += [put('gr_elies', m, sd, l, clearM=13, unlessBuilt=11) for m, sd, l in ((11260, 'right', 22), (11420, 'left', 24), (11700, 'left', 24), (11860, 'right', 22))]
     P += parked(R, [(m, R.choice(('left', 'right'))) for m in (460, 520, 1050, KAS - 200, KAS + 190, VAR + 20, 12400)]) + [on(R.choice(CARS), m, sd, l, rot=R.choice((0, 180)), clearM=2) for m, sd, l in ((3150.4, 'right', 9.4), (3155.6, 'right', 9.4), (4976, 'left', 7.4), (6693.6, 'right', 9.4), (6698.8, 'right', 9.4))]
+    S['placeLodM'] = [150, 320]      # (the rocks have two levels: the far one from 320 m)
     if os.environ.get('POLISH_LOG'): print('\n'.join(log))
     S['life'].update(eagles=6, ravens=6)
     S['finishView'] = {**FINISH_VIEW, 'coastM': 30, 'bearingDeg': 12, 'side': 'left', 'pushM': 8, 'liftM': 14, 'pitchDeg': 9, 'arcM': 8, 'arcUpM': 5}
