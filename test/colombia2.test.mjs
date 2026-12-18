@@ -58,3 +58,7 @@ test('Cartagena: the walls clear of the road, the road above the sea', () => {
 test('the tidy windows are asked for by these styles only', () => {
   assert.deepEqual(Object.keys(STYLE_PRESETS).filter((k) => STYLE_PRESETS[k].tidyWindows).sort(), ['bocagrande', 'cafetero', 'heroica', 'manga', 'salento', 'santander']);
 });
+
+test('every finish line stands on the ridden road, some 30 to 80 m before its end', () => {
+  for (const id of IDS) { const end = PARK[id].stats.turnS, m = read(`routes/scenes/${id}.json`).raceDay.finishM; assert.ok(end - m > 30 && end - m < 80, `${id}: ${m} of ${end}`); }
+});

@@ -359,10 +359,10 @@ export const MAPS = {
   },
   letras: {
     kind: 'scene', name: 'Alto de Letras', banner: ES,
-    climbs: [{ name: 'Alto de Letras', sub: 'Delgaditas → the pass', fromM: 19190, toM: 39360, slackM: 300 }, { name: 'Padua – Delgaditas', sub: 'The coffee and the pastures', fromM: 0, toM: 19120, slackM: 300 }, { name: 'El páramo', sub: 'The last bends in the sun', fromM: 33000, toM: 39360, slackM: 300 }],
+    climbs: [{ name: 'Alto de Letras', sub: 'Delgaditas → the pass', fromM: 19160, toM: 39285, slackM: 300 }, { name: 'Padua – Delgaditas', sub: 'The coffee and the pastures', fromM: 0, toM: 19120, slackM: 300 }, { name: 'El páramo', sub: 'The last bends in the sun', fromM: 32950, toM: 39285, slackM: 300 }],
     achievements(ctx) {
       const A = [], { sets } = ctx, c = seg(ctx, 'Alto de Letras');
-      sets.nubes = [['padua', 'Padua', 120], ['mesones', 'Mesones', 10640], ['delgaditas', 'Delgaditas', 19160], ['cerrobravo', 'Cerro Bravo', 30580], ['letras', 'Letras', 39200]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
+      sets.nubes = [['padua', 'Padua', 120], ['mesones', 'Mesones', 10640], ['delgaditas', 'Delgaditas', 19160], ['cerrobravo', 'Cerro Bravo', 30580], ['letras', 'Letras', 39150]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
       A.push({ id: 'nubes', name: 'Through the clouds', description: 'Ride from Padua through Mesones, Delgaditas and the cloud to Letras', icon: 'landmark', criteria: visit('nubes') });
       if (c) { A.push({ id: 'climb', name: 'Escarabajo', description: 'Climb from Delgaditas to the Alto de Letras', icon: 'kom', criteria: c }); A.push({ id: 'climb-90', name: 'Thin air', description: 'Climb from Delgaditas to the Alto de Letras in under 90 minutes', icon: 'kom', criteria: { ...c, maxS: 5400 } }); }
       return [...A, ...andeanStage(ctx, 'Alto de Letras', 'Ride the Clásica de las Nubes to the line on the pass'), ...standardAchievements(ctx, { name: 'Alto de Letras', ride: 39, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of Letras' })];
@@ -370,7 +370,7 @@ export const MAPS = {
   },
   cocora: {
     kind: 'scene', name: 'Valle de Cocora', banner: ES,
-    climbs: [{ name: 'Valle de Cocora', sub: 'Río Quindío → Cocora', fromM: 2400, toM: 11100, slackM: 250 }],
+    climbs: [{ name: 'Valle de Cocora', sub: 'Río Quindío → Cocora', fromM: 2400, toM: 11040, slackM: 250 }],
     sprints: [{ name: 'Las palmas', sub: 'Under the wax palms', a: 7000, b: 10000, lengthM: 600, maxAvg: 6 }],
     achievements(ctx) {
       const A = [], { sets } = ctx, c = seg(ctx, 'Valle de Cocora');

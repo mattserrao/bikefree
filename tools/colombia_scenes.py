@@ -342,7 +342,28 @@ def cartagena():
 
 
 SCENES = {'chicamocha': chicamocha, 'letras': letras, 'cocora': cocora, 'cartagena': cartagena}
-def main(): I.SCENES = SCENES; I.main()
+def true_metres(rid, S):
+    """The road file's points were laid 10 m apart before its bends were smoothed, so a point's number × 10 runs ahead of the road (60 m at the top of Letras: its finish line
+    stood past the road's end). The distances above count points; here they become metres ridden, which is what the app reads. (As tools/iconic_scenes.py does.)"""
+    F = line(rid); k = math.cos(math.radians(F[0][0])); t = [0.0]
+    for a, b in zip(F, F[1:]): t.append(t[-1] + math.hypot(b[0] - a[0], (b[1] - a[1]) * k) * 111195)
+    def fix(m):
+        if m <= 0: return m
+        if m >= (len(t) - 1) * 10: return round(t[-1] + m - (len(t) - 1) * 10, 1)
+        i = int(m / 10); return round(t[i] + (t[i + 1] - t[i]) * (m / 10 - i), 1)
+    def walk(o):
+        if isinstance(o, dict):
+            for q, v in o.items():
+                if q in ('atM', 'fromM', 'toM', 'finishM', 'positionM') and isinstance(v, (int, float)): o[q] = fix(v)
+                else: walk(v)
+        elif isinstance(o, list): [walk(v) for v in o]
+    walk(S); W = S['vegetation']['windows']
+    if W.get('at'): W['at'] = [fix(m) for m in W['at']]
+    S['andenes']['zones'] = [[fix(a), fix(b)] for a, b in S['andenes']['zones']]
+    for b in S['boards']:
+        if b.get('lines'): b['lines'] = [x.replace(f'{(len(F) - 1) / 100:.1f} km', f'{t[-1] / 1000:.1f} km') for x in b['lines']]
+    return S
+def main(): I.SCENES = {k: (lambda k=k, f=f: true_metres(k, f())) for k, f in SCENES.items()}; I.main()
 
 
 if __name__ == '__main__': main()
