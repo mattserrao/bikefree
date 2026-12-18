@@ -42,12 +42,12 @@ every, sides = range, ZA.sides
 def base(rid, title, region, desc, seed, kits):
     S = A.base(rid, title, region, desc, seed, kits); S['packs'] = ['cordillera', 'andes']; S['suite']['trees'] = TREES; S['trimSheet'] = True; S['placeTrim'] = True
     S['roadAlign'] = {'turns': {'minRadiusM': 11, 'maxShiftM': 5, 'marginM': 25}}; S['water'] = {'lakeReachM': 1000}; S['placeLodM'] = [140, 420]
-    S['farLand'].update(nearM=8200, holeM=5400, visibilityM=95000); S['roadStub'] = {'lengthM': 4, 'markings': 'it'}; S['groundMesh'].update(fineRoad=True); S['verge']['rails'] = False
+    S['farLand'].update(nearM=8200, holeM=5400, visibilityM=95000); S['groundMesh'].update(fineRoad=True); S['verge']['rails'] = False
     S['vegetation']['zones']['crowns'] = CROWNS; return S
 
 
 def zones(S, pack, bands, town, woods, conifer, alpine, under, grasses, roles=None, swap=None, **veg):
-    V = S['vegetation']; V.update(veg); Z = V['zones']; Z.update(pack=pack, bands=bands, town=town, broadleaf=woods, conifer=conifer, alpine=alpine, under=under, grasses={k: grasses for k in ('east', 'alpine', 'subalpine', 'valley')}); Z['roles'].update(roles or {}); Z['swap'].update(swap or {}); Z.pop('stands', None); return V
+    V = S['vegetation']; V.update(veg); Z = V['zones']; Z.update(pack=pack, bands=bands, town=town, broadleaf=woods, conifer=conifer, alpine=alpine, under=under, grasses={k: grasses for k in ('east', 'alpine', 'subalpine', 'valley')}); Z['roles'].update(roles or {}); Z['swap'].update(swap or {}); Z['swap'].update(outcrop0=Z['swap']['rock0'], outcrop1=Z['swap']['rock1']); Z.pop('stands', None); Z.update(maxSlope=.95, sinkM=1.2); return V
 
 
 def suite(S, clouds, note, density, tint, flowers=.04): S['suite'].update(clouds=clouds, treesNote=note, vergeCards={'density': density, 'outM': 10, 'tint': list(tint), 'flowers': flowers})
