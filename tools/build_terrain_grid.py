@@ -146,6 +146,7 @@ def main():
         if bad.any(): m = np.kron(med, np.ones((5, 5)))[:H.shape[0], :H.shape[1]]; b = np.kron(bad, np.ones((5, 5), bool))[:H.shape[0], :H.shape[1]]; m = ndimage.gaussian_filter(m, 8); w = np.clip(ndimage.gaussian_filter(b.astype(float), 6), 0, 1); H = H * (1 - w) + m * w; print(f'  needles taken out: {b.sum()} cells')
     # [peru-bolivia] a flat the model ripples (a salt pan): all ground below `fromM` goes to `level`, easing back to the model by `toM`
     if cfg.get('flatten'): F = cfg['flatten']; q = np.clip((H - F['fromM']) / (F['toM'] - F['fromM']), 0, 1); H = F['level'] * (1 - q) + H * q
+    for k in cfg.get('caps', []): b = k['box']; m = (LA > b[0]) & (LO > b[1]) & (LA < b[2]) & (LO < b[3]); H = np.where(m, np.minimum(H, k['m'] + np.maximum(0, H - k['m']) * .02), H)   # [colombia 2] a flat city whose towers the elevation model took for hills: the ground in the box no higher than this
     if cfg.get('spotHeights'): H = dem.to_spots(H, LA, LO, cfg['spotHeights'], cfg.get('spotReachM', 420))
     if cfg.get('walledRiver'): H = dem.walled_river(H, LA, LO, cfg['walledRiver'])
     if cfg.get('rivers'):
@@ -286,11 +287,17 @@ def coast_sea(rid, cfg, H, LA, LO, north, west, south, east, mlat, mlon):
     for la, lo in cfg.get('seaPoints', []):   # [australia] a harbour named by a point on it (Sydney: the tiles hold it a metre or two above the sea)
         sea |= lab == lab[int((north - la) * mlat / fm), int((lo - west) * mlon / fm)]
     sea = ndimage.binary_dilation(sea, iterations=1)
+    if cfg.get('lagoonsAtSea'):   # [colombia 2] mapped water on a low coast stands at sea level (Cartagena's lagoons: the tiles held them at 4 m, over the road)
+        from japan_scenes import line as _line
+        road = [(p[0], p[1]) for p in _line(rid)]; m = osm_water(rid, cfg, H.shape, north, west, mlat, mlon, road)[0] > 0
+        for la, lo in road: j, i = int((north - la) * mlat / fm), int((lo - west) * mlon / fm); m[max(0, j - 1):j + 2, max(0, i - 1):i + 2] = False
+        sea |= m; print(f'  lagoons at sea level: {int(m.sum())} cells')
     offshore = ndimage.distance_transform_edt(sea) * fm
     inland = ndimage.distance_transform_edt(~sea) * fm
     noise = ndimage.gaussian_filter(np.random.default_rng(7).standard_normal(H.shape), 12) * 30
     floor = -(1.2 + np.minimum(offshore * .055 + np.maximum(noise, -1), -cfg['floorM'] - 1.2))
-    out = np.where(sea, np.minimum(floor, -.6), np.maximum(H, np.minimum(1.2 + inland * .03, 4)))
+    out = np.where(sea, np.minimum(floor, -.6), np.maximum(H, np.minimum(1.2 + inland * .03, cfg.get('lowLandM', 4))))
+    if os.environ.get('BF_SEA_PNG'): Image.fromarray((lab % 200 + 55).astype(np.uint8) * (~sea) + (sea * 20).astype(np.uint8)).save(os.environ['BF_SEA_PNG']); print('  box', north, west, fm)   # (a look at the mask)
     print(f'  coastline: {len(ways)} ways, sea {sea.mean() * 100:.0f}% of the box')
     return out
 

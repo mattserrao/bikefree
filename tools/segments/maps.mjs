@@ -344,6 +344,52 @@ export const MAPS = {
   // [colombia, 13 Dec] Pico de Águila (Cali → Pance → La Vorágine → the hamlet under the peak): the whole climb, the riders'
   // La Vorágine – Pico de Águila (from the Club de Departamento crossing, as their Strava segment), the wall up to El Banqueo,
   // and a sprint on the Pance road; places to reach and two timed climbs
+  // [colombia 2, 17 Dec] the Vuelta de los Cóndores (the kit hangs on -stage, -climb, -miradores, -murallas: js/kit/catalog.js)
+  chicamocha: {
+    kind: 'scene', name: 'Chicamocha', banner: ES,
+    climbs: [{ name: 'Subida del Chicamocha', sub: 'Pescadero → El Mirador', fromM: 800, toM: 13200, slackM: 300 }],
+    sprints: [{ name: 'La meseta', sub: 'Over the plateau', a: 16420, b: 25380, lengthM: 800, maxAvg: 2.5 }, { name: 'Aratoca', sub: 'Into the town', a: 25090, b: 27020, lengthM: 600, maxAvg: 6 }],
+    achievements(ctx) {
+      const A = [], { sets } = ctx, c = seg(ctx, 'Subida del Chicamocha');
+      sets.miradores = [['parque', 'El Mirador', 13240], ['panoramica', 'Panorámica', 15410], ['canon', 'Mirador del Cañón', 17340]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
+      A.push({ id: 'miradores', name: 'Two kilometres down', description: 'Ride past the three viewpoints over the Chicamocha', icon: 'landmark', criteria: visit('miradores') });
+      if (c) { A.push({ id: 'climb', name: 'Out of the oven', description: 'Climb the wall of the Chicamocha from Pescadero to the viewpoint', icon: 'kom', criteria: c }); A.push({ id: 'climb-60', name: 'Like a goat', description: 'Climb the wall of the Chicamocha in under an hour', icon: 'kom', criteria: { ...c, maxS: 3600 } }); }
+      return [...A, ...andeanStage(ctx, 'Aratoca', 'Ride the Clásica del Cañón to the line in Aratoca'), ...standardAchievements(ctx, { name: 'Chicamocha', ride: 27, total: [100, 500], firstKom: 'First climber’s prize', allKoms: 'King of the canyon', allSprints: 'Canyon sprinter' })];
+    },
+  },
+  letras: {
+    kind: 'scene', name: 'Alto de Letras', banner: ES,
+    climbs: [{ name: 'Alto de Letras', sub: 'Delgaditas → the pass', fromM: 19160, toM: 39285, slackM: 300 }, { name: 'Padua – Delgaditas', sub: 'The coffee and the pastures', fromM: 0, toM: 19120, slackM: 300 }, { name: 'El páramo', sub: 'The last bends in the sun', fromM: 32950, toM: 39285, slackM: 300 }],
+    achievements(ctx) {
+      const A = [], { sets } = ctx, c = seg(ctx, 'Alto de Letras');
+      sets.nubes = [['padua', 'Padua', 120], ['mesones', 'Mesones', 10640], ['delgaditas', 'Delgaditas', 19160], ['cerrobravo', 'Cerro Bravo', 30580], ['letras', 'Letras', 39150]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
+      A.push({ id: 'nubes', name: 'Through the clouds', description: 'Ride from Padua through Mesones, Delgaditas and the cloud to Letras', icon: 'landmark', criteria: visit('nubes') });
+      if (c) { A.push({ id: 'climb', name: 'Escarabajo', description: 'Climb from Delgaditas to the Alto de Letras', icon: 'kom', criteria: c }); A.push({ id: 'climb-90', name: 'Thin air', description: 'Climb from Delgaditas to the Alto de Letras in under 90 minutes', icon: 'kom', criteria: { ...c, maxS: 5400 } }); }
+      return [...A, ...andeanStage(ctx, 'Alto de Letras', 'Ride the Clásica de las Nubes to the line on the pass'), ...standardAchievements(ctx, { name: 'Alto de Letras', ride: 39, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of Letras' })];
+    },
+  },
+  cocora: {
+    kind: 'scene', name: 'Valle de Cocora', banner: ES,
+    climbs: [{ name: 'Valle de Cocora', sub: 'Río Quindío → Cocora', fromM: 2400, toM: 11040, slackM: 250 }],
+    sprints: [{ name: 'Las palmas', sub: 'Under the wax palms', a: 7000, b: 10000, lengthM: 600, maxAvg: 6 }],
+    achievements(ctx) {
+      const A = [], { sets } = ctx, c = seg(ctx, 'Valle de Cocora');
+      sets.valle = [['salento', 'Salento', 60], ['rio', 'Río Quindío', 2350], ['fonda', 'La fonda', 6980], ['cocora', 'Cocora', 10900]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
+      A.push({ id: 'valle', name: 'Sixty metres tall', description: 'Ride from Salento’s square over the river to the wax palms', icon: 'landmark', criteria: visit('valle') });
+      if (c) { A.push({ id: 'climb', name: 'Palm green', description: 'Climb from the Río Quindío to Cocora', icon: 'kom', criteria: c }); A.push({ id: 'climb-32', name: 'Before the jeeps', description: 'Climb from the Río Quindío to Cocora in under 32 minutes', icon: 'kom', criteria: { ...c, maxS: 1920 } }); }
+      return [...A, ...andeanStage(ctx, 'Cocora', 'Ride the Clásica de las Palmas to the line at the hamlet'), ...standardAchievements(ctx, { name: 'Valle de Cocora', ride: 11, total: [50, 250], firstKom: 'First climber’s prize', allKoms: 'King of the palms', allSprints: 'Palm sprinter' })];
+    },
+  },
+  cartagena: {
+    kind: 'scene', name: 'Cartagena', banner: ES,
+    sprints: [{ name: 'Manga', sub: 'Along the bay', a: 3000, b: 4900, lengthM: 600, maxAvg: 2 }, { name: 'Bocagrande', sub: 'Under the towers', a: 7090, b: 9090, lengthM: 1000, maxAvg: 2 }, { name: 'Las murallas', sub: 'The sea wall at sunset', a: 12990, b: 14790, lengthM: 800, maxAvg: 2 }],
+    achievements(ctx) {
+      const A = [], { sets } = ctx;
+      sets.murallas = [['reloj', 'Torre del Reloj', 20], ['felipe', 'Castillo de San Felipe', 1070], ['trinidad', 'La Trinidad', 5400], ['bovedas', 'Las Bóvedas', 14750], ['coches', 'Plaza de los Coches', 16630]].map(([i, n, m]) => ctx.atPoint(i, n, m, 120));
+      A.push({ id: 'murallas', name: 'La Heroica', description: 'Ride past the clock tower, San Felipe, La Trinidad and Las Bóvedas to the Plaza de los Coches', icon: 'landmark', criteria: visit('murallas') });
+      return [...A, ...andeanStage(ctx, 'Plaza de los Coches', 'Ride the Gran Premio Heroica to the line behind the clock tower'), ...standardAchievements(ctx, { name: 'Cartagena', ride: 17, total: [100, 500], allSprints: 'Sprinter of the walled city' })];
+    },
+  },
   picodeaguila: {
     kind: 'scene', name: 'Pico de Águila', banner: ES,
     climbs: [

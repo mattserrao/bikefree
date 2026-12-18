@@ -115,6 +115,27 @@ export const PACK_META = {
     },
     options: { decorate: 'near trees get the bark/foliage surface shader' },
   },
+  // [colombia 2, 17 Dec] the canyon, the wax palms, the páramo, the Caribbean
+  cordillera: {
+    aliases: ['chicamocha', 'quindio', 'paramo', 'caribe'],
+    name: 'Colombia: canyon, wax palms, páramo and Caribbean shore',
+    region: 'Santander, Quindío, Tolima and Cartagena, Colombia',
+    firstUsedBy: 'chicamocha',
+    description: 'Quindío wax palms, frailejones of the páramo, candelabra cactus, dry-forest acacia, coconut palms, tropical almonds; prickly pear, melon cactus, thorn scrub, St John’s wort, hydrangea, bougainvillea; tussock grass, dry canyon grass; red sandstone, limestone, lava boulders.',
+    variants: { palmacera: 3, frailejon: 3, cardon: 2, trupillo: 2, cocotero: 2, almendro: 2 },
+    flowerZones: {
+      valley: ['geranio', 'botonoro'], subalpine: ['botonoro', 'lupino'], alpine: ['botonoro', 'lupino'], east: ['botonoro'], creek: ['geranio', 'botonoro'],
+    },
+    groundcover: ['pajonal', 'secano', 'paja', 'cespedon', 'palito', 'cojin', 'geranio', 'botonoro', 'lupino'],
+    models: {
+      trees: lods(['palmacera0', 'palmacera1', 'palmacera2', 'frailejon0', 'frailejon1', 'frailejon2', 'cardon0', 'cardon1', 'trupillo0', 'trupillo1', 'cocotero0', 'cocotero1', 'almendro0', 'almendro1']),
+      shrubs: ['tuna0', 'tuna1', 'melon', 'zarza', 'palito', 'chite', 'cojin', 'mortino', 'hortensia', 'bugambil0', 'bugambil1'],
+      grasses: ['pajonal', 'secano', 'paja', 'cespedon'],
+      flowers: ['geranio', 'botonoro', 'lupino'],
+      rocks: ['arenisca0', 'arenisca1', 'caliza0', 'lava0', 'lava1'],
+    },
+    options: { decorate: 'near trees get the bark/foliage surface shader' },
+  },
   // [italy, 15 Dec] the Italy slice
   italia: {
     aliases: ['mediterraneo', 'toscana', 'liguria'],
