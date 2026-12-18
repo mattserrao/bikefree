@@ -68,7 +68,7 @@ const CENTRE = { none: 0, t1: 1, town: 2, t3: 3, solid: 4 };
 // (round bends you can't see through, as the French solid line), a single segmented yellow line where it is allowed
 // (4.5 m on, 7.5 m off; 3 m on, 5 m off between a town board and its end) — and continuous white edge lines,
 // 12 cm wide. The same texture as the French markings (co: true): R = 1 dash, 2 town dash, 4 double; G = edges.
-export function frenchMarkings(road, route, index, { widthM = 7, boards = [], co = false } = {}) {
+export function frenchMarkings(road, route, index, { widthM = 7, boards = [], co = false, region = null, towns: built = null, clean = [] } = {}) {
   const total = route.dist[route.dist.length - 1], n = Math.ceil(total / MARK_BIN) + 1;
   const H = Math.ceil(n / MARK_W), data = new Uint8Array(MARK_W * H * 4);
   const zones = road.zones || [];
@@ -76,6 +76,7 @@ export function frenchMarkings(road, route, index, { widthM = 7, boards = [], co
   // villages: between a town board and its end board
   const towns = [];
   boards.forEach((b, i) => { if (b.kind !== 'town') return; const e = boards.slice(i + 1).find((x) => x.kind === 'townEnd' && x.title === b.title); towns.push([b.atM, e ? e.atM : b.atM + 500]); });
+  if (built) towns.splice(0, towns.length, ...built);   // ([route polish 3] the mapped houses say where a town is: toolbox/region.js townStretches)
   const inTown = (s) => towns.some(([a, b]) => s >= a && s <= b);
   // bends you can't see through: the heading turns more than 40° within 25 m either side
   let j = 0;
@@ -104,12 +105,14 @@ export function frenchMarkings(road, route, index, { widthM = 7, boards = [], co
     if (c && warn[k] && !co) c = CENTRE.t3;
     if (c && (solid[k] || z.tunnel)) c = CENTRE.solid;
     if (c && pass && !pass[k]) c = CENTRE.solid;   // ([km18 feel] solid unless a long straight)
-    const edge = co ? (z.edges !== false && z.pavedM >= 6 ? 2 : 0) : z.edges !== false && z.pavedM >= 6.6 && !town ? (z.tunnel ? 2 : 1) : 0;
-    data.set([c * 50, edge * 100, 0, 255], k * 4);
+    if (c && region?.lines.always) c = CENTRE.solid;
+    // ([route polish 3] owner: edge lines in towns only, and there the country's own)
+    const edge = region ? (town && region.lines.edge && z.edges !== false && z.pavedM >= 6 ? (region.lines.edge.dash ? 1 : 2) : 0) : co ? (z.edges !== false && z.pavedM >= 6 ? 2 : 0) : z.edges !== false && z.pavedM >= 6.6 && !town ? (z.tunnel ? 2 : 1) : 0;
+    data.set([c * 50, edge * 100, clean.some(([a, b]) => s >= a && s <= b) ? 255 : town ? 190 : 0, 255], k * 4);   // (B: how clean the road's edge is kept — a bridge, a town, open country)
   }
   const tex = new THREE.DataTexture(data, MARK_W, H);
   tex.magFilter = tex.minFilter = THREE.NearestFilter; tex.generateMipmaps = false; tex.needsUpdate = true;
-  return { texture: tex, dims: new THREE.Vector3(MARK_W, H, MARK_BIN), co };
+  return { texture: tex, dims: new THREE.Vector3(MARK_W, H, MARK_BIN), co, region };
 }
 
 /** [osnabrueck] German surfaces by stretch (codes in the markings texture's G channel). */
@@ -177,10 +180,11 @@ export function germanShoulder(material, marks, { widthM = 11, repeatM = 3 } = {
 /** Add the surface to a road material (u across the road 0…1, v = metres / repeatM along it). */
 export function decorateRoad(material, road, { widthM = 7, repeatM = 24, marks = null } = {}) {
   if (!road) return material;
+  const region = marks?.region || null, f = (v) => Number(v).toFixed(3), vec = (c) => `vec3(${c.map(f).join(', ')})`, dash = (d) => `vec2(${d.map(f).join(', ')})`;
   const de = !!marks?.de, fr = !!marks && !de;   // [osnabrueck] de: German markings and surfaces by stretch
   // ([hetchhetchy] "edges": false — no edge lines on the stretch: neither the texture's nor the ones repainted inside a
   //  narrower paving)
-  const params = (z) => { const k = { ...LOOK, ...(SURFACES[z.surface] || SURFACES.worn) }; for (const key of KEYS) if (z[key] != null) k[key] = z[key]; k.pavedM ??= widthM; k.noEdges = z.edges === false ? 1 : 0; return k; };
+  const params = (z) => { const zs = z.surface || road.surface; const k = { ...LOOK, ...(SURFACES[z.surface] || SURFACES.worn) }; for (const key of KEYS) if (z[key] != null) k[key] = z[key]; k.pavedM ??= widthM; k.noEdges = z.edges === false ? 1 : 0; if (region && zs === 'fresh') k.tone *= 1.12; return k; };   // ([route polish 3] "mismatched road materials": new asphalt is a shade darker than old, no longer another road)
   const base = params({ surface: road.surface || 'worn', edges: road.edges, centre: road.centre });
   const zones = (road.zones || []).slice(0, MAX_ZONES).map((z) => ({ ...z, p: params(z) }));
   // (unused slots all zero: w = 0 ends the shader's loop. [F12] THREE.Vector4() is (0, 0, 0, 1): the empty slots
@@ -199,6 +203,7 @@ export function decorateRoad(material, road, { widthM = 7, repeatM = 24, marks =
     rsD: { value: pack((z) => new THREE.Vector4(z.p.gravel, z.p.brick || 0, z.p.cobble || 0, z.p.noEdges)) },
     rsDims: { value: new THREE.Vector2(widthM, repeatM) },
   };
+  if (region) { uniforms.rsTint = { value: new THREE.Vector3(...region.tint) }; uniforms.rsSoil = { value: new THREE.Color(region.soil) }; }
   if (marks) { uniforms.rsMarks = { value: marks.texture }; uniforms.rsMarksDims = { value: marks.dims }; }
   const prev = material.onBeforeCompile, prevKey = material.customProgramCacheKey();
   material.onBeforeCompile = (shader, renderer) => {
@@ -209,7 +214,7 @@ export function decorateRoad(material, road, { widthM = 7, repeatM = 24, marks =
         ${fr ? '#define RS_FR\n        uniform sampler2D rsMarks; uniform vec3 rsMarksDims;' : ''}${de ? '#define RS_DE\n        uniform sampler2D rsMarks; uniform vec3 rsMarksDims;' : ''}
         uniform vec4 rsBaseA; uniform vec4 rsBaseB; uniform vec4 rsBaseC; uniform vec4 rsBaseD;
         uniform vec4 rsSpan[${MAX_ZONES}]; uniform vec4 rsA[${MAX_ZONES}]; uniform vec4 rsB[${MAX_ZONES}]; uniform vec4 rsC[${MAX_ZONES}]; uniform vec4 rsD[${MAX_ZONES}];
-        uniform vec2 rsDims;
+        uniform vec2 rsDims;${region ? ' uniform vec3 rsTint, rsSoil;' : ''}
 ${HASH_GLSL}
         // a line of width w (m) at distance d (m), antialiased over a pixel of size px (m); thin lines fade out
         float rsLine(float d, float w, float px) { return (1. - smoothstep(w * .5, w * .5 + px, abs(d))) * smoothstep(px * .8, px * 2.5, w * 2.); }
@@ -259,13 +264,22 @@ ${HASH_GLSL}
           float paved = C.z * .5;                                              // paved half-width (m)
           float narrowed = smoothstep(.05, .2, W0 * .5 - paved);
           paint *= mix(1., keepCentre, centreLine) * (1. - edgeLine * max(narrowed, D.w));   // (D.w: the zone has no edge lines)
+          ${region ? 'float rsTown = 0.;' : ''}
           ${fr ? `          {
             // the French markings, in metres (frenchMarkings): white paint on a plain road texture
             float bin = floor(max(s, 0.) / rsMarksDims.z);
             vec4 mk = texture2D(rsMarks, vec2((mod(bin, rsMarksDims.x) + .5) / rsMarksDims.x, (floor(bin / rsMarksDims.x) + .5) / rsMarksDims.y));
             float ck = floor(mk.r * 255. / 50. + .5), ek = floor(mk.g * 255. / 100. + .5);
-            float pxs = max(rsPx2.y, 1e-4), pxx = rsPx2.x + 1e-4;
-${marks?.co ? `            // [ascenso polish] Colombia: yellow centre (double continuous where overtaking is barred, else segmented),
+            float pxs = max(rsPx2.y, 1e-4), pxx = rsPx2.x + 1e-4;${region ? ' rsTown = mk.b;' : ''}
+${region ? `            // [route polish 3] the country's own lines (toolbox/region.js)
+            vec2 ds = ck > 2.5 ? ${dash(region.lines.warn)} : ck > 1.5 ? ${dash(region.lines.town)} : ${dash(region.lines.open)};
+            float cOn = ck > 3.5 ? 1. : ck > .5 ? rsDash(s, ds.x + ds.y, ds.x, pxs) : 0.;
+            float cLine = ${region.lines.solid > 1 ? `ck > 3.5 ? max(rsPaint(xc - .11, ${f(region.lines.w[0])}, pxx), rsPaint(xc + .11, ${f(region.lines.w[0])}, pxx)) : ` : ''}rsPaint(xc, ${f(region.lines.w[0])}, pxx);
+            float centreP = cLine * cOn * keepCentre;
+            float eOn = ${region.lines.edge ? (region.lines.edge.dash ? `ek > .5 ? rsDash(s, ${f(region.lines.edge.dash[0] + region.lines.edge.dash[1])}, ${f(region.lines.edge.dash[0])}, pxs) : 0.` : 'ek > .5 ? 1. : 0.') : '0.'};
+            float edgeP = rsPaint(abs(xc) - (C.z * .5 - .32), ${f(region.lines.w[1])}, pxx) * eOn;
+            paintRaw = 0.; paint = max(centreP, edgeP);
+            paintCol = mix(${vec(region.lines.edge?.col || region.lines.col)}, ck > 3.5 ? ${vec(region.lines.barred)} : ${vec(region.lines.col)}, step(edgeP, centreP));` : marks?.co ? `            // [ascenso polish] Colombia: yellow centre (double continuous where overtaking is barred, else segmented),
             // continuous white edges, 12 cm
             float cOn = ck > 3.5 ? 1. : ck > 1.5 ? rsDash(s, 8., 3., pxs) : ck > .5 ? rsDash(s, 12., 4.5, pxs) : 0.;
             float cLine = ck > 3.5 ? max(rsPaint(xc - .1, .12, pxx), rsPaint(xc + .1, .12, pxx)) : rsPaint(xc, .12, pxx);
@@ -287,9 +301,10 @@ ${marks?.co ? `            // [ascenso polish] Colombia: yellow centre (double c
             paintRaw = 1.; paint = rsPaint(xc, .12, rsPx2.x + 1e-4) * on;   // (paintRaw 1: the surface is the texture's bare asphalt, whatever is painted in it)
             paintCol = vec3(.80, .79, .75);
           }` : ''}
+          ${region ? 'narrowed *= 1. - smoothstep(.6, .72, rsTown);   // (in a town and on a bridge the paving runs to the kerb: no gravel strip)' : ''}
           vec3 bare = texture2D(map, vec2(.3, vMapUv.y)).rgb;                   // the asphalt between the lines
           vec3 asphalt = vec3(dot(mix(col, bare, paintRaw), vec3(.2126, .7152, .0722))) * tone;      // the surface under the paint
-          asphalt = mix(asphalt, asphalt * vec3(1.08, 1.0, .88), warm);
+          asphalt = mix(asphalt, asphalt * vec3(1.08, 1.0, .88), warm);${region ? '\n          asphalt *= rsTint * (.96 + .08 * vn2(vec2(s / 90., 1.3)));   // the country\'s stone and bitumen, a little lighter and darker along the way' : ''}
           float W = rsDims.x, lane = W * .5;
           // polished wheel tracks, a darker oily strip down the middle of each lane
           float xl = mod(x, lane);
@@ -426,6 +441,15 @@ ${marks?.co ? `            // [ascenso polish] Colombia: yellow centre (double c
           float bite = vn2(vec2(s * .35, x < lane ? 1. : 7.)) * .55 * edgeK;
           asphalt = mix(asphalt, vec3(.2, .18, .15), (1. - smoothstep(.0, .35 + bite, e)) * .55 * edgeK);
           asphalt = mix(asphalt, asphalt * vec3(1.15, 1.1, 1.), (1. - smoothstep(.2, .9, e)) * .5 * edgeK);
+${region ? `          {
+            // [route polish 3] (owner: "Edge of the road doesn't transition well with the grass") the paving's own edge is broken: bites out of it,
+            // soil washed in over it, grit a little farther; hardly any of it in a town
+            float eK = 1. - rsTown, q = vn2(vec2(s * .9, xc > 0. ? 11. : 23.)) * .55 + vn2(vec2(s * 3.1, xc > 0. ? 5. : 17.)) * .3 + vn2(vec2(x, s) * 9.) * .15;
+            float eg = (narrowed > .5 ? paved - abs(xc) : e), lip = (q - .34) * .62 * eK;
+            vec3 dirt = rsSoil * (.5 + .34 * vn2(vec2(x, s) * 14.) + .22 * vn2(vec2(x, s) * 41.));
+            asphalt = mix(asphalt, dirt, (1. - smoothstep(lip, lip + .07 + px, eg)) * step(0., eg + .02));
+            asphalt = mix(asphalt, mix(asphalt, dirt, .6), (1. - smoothstep(.0, .5 + q * .9, eg)) * smoothstep(.42, .7, vn2(vec2(x * 2.2, s * .8)) * .6 + q * .5) * eK * .8);
+          }` : ''}
           // snowmelt: dark wet bands across the road below the snowfields, and wet stretches (zones)
           float rn = vn2(vec2(s / 47., 3.3));
           float run = smoothstep(.72, .76, rn + (vn2(vec2(x * .4, s * .2)) - .5) * .08) * runK;
@@ -444,7 +468,7 @@ ${marks?.co ? `            // [ascenso polish] Colombia: yellow centre (double c
           float pe = paved + (vn2(vec2(s * .6, xc > 0. ? 3. : 8.)) - .5) * .18;
           float shoulder = smoothstep(pe - px, pe + px, abs(xc)) * narrowed${de ? ' * 0.' : ''};
           float grit2 = mix(.5, vn2(vec2(x, s) * 18.) * .6 + vn2(vec2(x, s) * 43.) * .4, 1. - smoothstep(.008, .03, px));
-          vec3 gravelCol = vec3(.27, .24, .19) * (.82 + grit2 * .36 + vn2(vec2(x * 2., s * .3)) * .1);
+          vec3 gravelCol = ${region ? 'mix(vec3(.27, .24, .19), rsSoil * .72, .7)' : 'vec3(.27, .24, .19)'} * (.82 + grit2 * .36 + vn2(vec2(x * 2., s * .3)) * .1);
           asphalt = mix(asphalt, gravelCol, shoulder);
           if (gv < -1.01) {   // [peru-bolivia] an earth road: brown dirt, two beaten tracks, stones proud of it, weeds down the crown and at the edges; wear: how wet it is
             float near = 1. - smoothstep(.008, .035, px), wet = clamp(wearK, 0., 1.);
@@ -478,7 +502,40 @@ ${marks?.co ? `            // [ascenso polish] Colombia: yellow centre (double c
         }
         #endif`);
   };
-  material.customProgramCacheKey = () => `${prevKey}|road-surface-6${fr ? (marks?.co ? '-co2' : '-fr') : de ? '-de' : ''}`;
+  material.customProgramCacheKey = () => `${prevKey}|road-surface-7${region ? `-${region.key}` : fr ? (marks?.co ? '-co2' : '-fr') : de ? '-de' : ''}`;
   material.needsUpdate = true;
   return material;
+}
+
+
+/**
+ * [route polish 3, 17 Dec 2026] The ground beside a country route's road (owner: "Edge of the road doesn't transition well with the
+ * grass"; "Blending of edge of the main road texture with edge texture and variation would be best"), in place of one grey strip: grit against the
+ * paving, then the region's soil, running out into the grass in tongues, wider here and gone there. u across the ribbon, v along it.
+ */
+export function roadsideMaterial(region, { widthM, roadM, repeatM, offset = {}, vertexColors = false }) {
+  const mat = new THREE.MeshLambertMaterial({ color: '#ffffff', transparent: true, depthWrite: false, polygonOffset: true, vertexColors, ...offset });
+  mat.defines = { USE_UV: '' };
+  const U = { rdSoil: { value: new THREE.Color(region.soil) }, rdTint: { value: new THREE.Vector3(...region.tint) }, rdDims: { value: new THREE.Vector4(widthM, roadM, repeatM, 0) } };
+  mat.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, U);
+    s.fragmentShader = s.fragmentShader.replace(anchor('#include <common>'), `#include <common>\nuniform vec3 rdSoil, rdTint; uniform vec4 rdDims;\n${HASH_GLSL}`)
+      .replace(anchor('#include <color_fragment>'), `#include <color_fragment>
+        {
+          float x = (vUv.x - .5) * rdDims.x, s = vUv.y * rdDims.z, d = abs(x) - rdDims.y * .5, sd = x > 0. ? 3. : 41., px = max(fwidth(x), fwidth(s));
+          float room = (rdDims.x - rdDims.y) * .5, nearK = 1. - smoothstep(.02, .12, px);
+          // how far the soil reaches here: wide and narrow by turns, with a ragged rim
+          float reach = room * (.28 + .5 * vn2(vec2(s / 17., sd)) + .3 * vn2(vec2(s / 3.7, sd + 9.)) - .14) + (vn2(vec2(s * 1.6, sd + 2.)) - .5) * .5 + (vn2(vec2(x, s) * 6.) - .5) * .34;
+          float open1 = smoothstep(.5, 1., vColor.a); reach = mix(.16 + (vn2(vec2(s * .7, sd)) - .5) * .2, reach, open1);   // (vertex alpha: 1 open country, .5 a town, 0 none)
+          float a = (1. - smoothstep(reach - .3 * open1 - .05, reach + .12, d)) * smoothstep(.0, .45, vColor.a);
+          float grit = mix(.5, vn2(vec2(x, s) * 23.) * .6 + vn2(vec2(x, s) * 57.) * .4, nearK), lump = vn2(vec2(x * 1.7, s * .6));
+          vec3 stone = mix(vec3(.21, .2, .185) * rdTint, rdSoil * .5, .45) * (.62 + grit * .8), soil = rdSoil * (.36 + .2 * lump + .3 * grit);
+          diffuseColor.rgb *= mix(stone, soil, smoothstep(.12, .75, d + (lump - .5) * .7));
+          // tufts come up through it farther out
+          float weed = smoothstep(.56, .68, vn2(vec2(x * 1.9, s * 1.1) + 7.) * .6 + vn2(vec2(x, s) * 7.) * .25 + clamp(d / room, 0., 1.) * .3);
+          diffuseColor.a = a * (1. - weed * .85 * open1);
+        }`);
+  };
+  mat.customProgramCacheKey = () => 'bf-roadside-1';
+  return mat;
 }

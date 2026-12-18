@@ -5,6 +5,7 @@ import { patchShader, anchor } from '../core/shader-patch.js';   // [review 27 N
 import { vistaGroundGLSL, vistaCanopyGLSL } from '../atmosphere/vista.js';
 import { SURFACE, SURFACE_SUN, SURFACE_GLSL, SURFACE_A, SURFACE_A_ON } from './surface-detail.js';   // [suite]
 import { HASH_GLSL, TEX_NOISE_GLSL, NOISE_TEX, FBM_TEX_GLSL, fbmTexture } from './glsl-noise.js';
+import { countryKey } from '../region.js';   // [route polish 3]
 import { PBR_GLSL, GROUND_PBR, ROCK_PBR, PBR_HEX } from './pbr-sets.js';   // [fidelity2] turf and rock near the camera on the route maps
 import { REFLECT as PREV, REFLECT_GLSL as SSR_GLSL } from '../atmosphere/reflect-probe.js';   // [visual rework] the cube capture (High) replaces the screen-space reflections   // [hh water] the lakes mirror last frame's picture (no second render)   // [review 27 Nov] the shared sin-free hash and value noise
 
@@ -41,10 +42,11 @@ export function makeGroundMaterial(palette, config = {}, farUniform = null, cano
   const sd = config.suite?.kit === 'common';
   // [osnabrueck] "litter": fall leaves on the lawns and verges (the scene's amount, 0–1): flecks near, their mean far
   const litter = +config.litter || 0;
+  const meadow = !!countryKey(config) && sd;   // [route polish 3, 17 Dec] a country route's grass: no tile to see, dry and lush and bare by turns
   // [osn-v2e] opts.fields { tex, box: (x0, z0, cell) }: the scene's fields drawn in their crops' rows (stylized-terrain.js
   // from the landscape's fieldRaster: scene `fields`); none: the shader is unchanged
   const fields = opts.fields || null;
-  material.customProgramCacheKey = () => `bf-ground-pbr2-vista-${!!vk}-${!!vkCanopy}-${vkAttr}-${sd}-tn2${opts.noCut ? '-nocut' : ''}${litter ? '-litter' : ''}${fields ? '-fields' : ''}${palette.turfNeutral ? `-turf${palette.turfNeutral}` : ''}`;
+  material.customProgramCacheKey = () => `bf-ground-pbr2-vista-${!!vk}-${!!vkCanopy}-${vkAttr}-${sd}-tn2${opts.noCut ? '-nocut' : ''}${litter ? '-litter' : ''}${meadow ? '-meadow' : ''}${fields ? '-fields' : ''}${palette.turfNeutral ? `-turf${palette.turfNeutral}` : ''}`;
   // [subway] holes in the ground (a station's escalator shaft opening): up to 4 rectangles, each {a: (centre x, z,
   // along x, z), b: (half length, half width, on, 0)}, set by the kit that draws what is under them
   const holes = material.userData.holes = { a: { value: Array.from({ length: 4 }, () => new THREE.Vector4()) }, b: { value: Array.from({ length: 4 }, () => new THREE.Vector4()) } };
@@ -219,7 +221,16 @@ export function makeGroundMaterial(palette, config = {}, farUniform = null, cano
           bfStone = bfForm * (.7 + bfWeather * .42 + bfStrata * .14) * (1. - bfSeams * .16);
         #endif
         diffuseColor.rgb = mix(diffuseColor.rgb, bfStone, bfCliff * .88);
-        ${sd ? `if (bfDistance < 140.) diffuseColor.rgb *= mix(surfaceDetail(bfSteep > .5 ? bfFd : bp.xz, 2, 2.6, bfDistance, 1.), (bfCliff > .001 ? surfaceDetail(bfFd, 1, 3.4, bfDistance, .8) : 1.), bfCliff);   // ([perf] one sample each: the face's or the plan's; none past 140 m, where it has faded out)` : ''}
+        ${meadow ? `
+        // [route polish 3] (owner, 8 photos: "repeating grass texture") the turf tile laid twice, the second half again as large and turned,
+        // each showing through the other in patches that never line up; then the meadow itself: tufts, drier and greener drifts
+        // at 4, 20 and 90 m, worn earth between them
+        if (bfDistance < 140.) {
+          vec2 bfQ = bfSteep > .5 ? bfFd : bp.xz, bfQ2 = mat2(.8, -.6, .6, .8) * bfQ;
+          float bfTw = smoothstep(.38, .62, vn2(bfQ * .23) * .6 + vn2(bfQ * .71 + 9.) * .4);
+          float bfTurf = bfTw < .01 ? surfaceDetail(bfQ, 2, 2.6, bfDistance, 1.) : bfTw > .99 ? surfaceDetail(bfQ2, 2, 4.1, bfDistance, 1.) : mix(surfaceDetail(bfQ, 2, 2.6, bfDistance, 1.), surfaceDetail(bfQ2, 2, 4.1, bfDistance, 1.), bfTw);
+          diffuseColor.rgb *= mix(bfTurf, (bfCliff > .001 ? surfaceDetail(bfFd, 1, 3.4, bfDistance, .8) : 1.), bfCliff);
+        }` : sd ? `if (bfDistance < 140.) diffuseColor.rgb *= mix(surfaceDetail(bfSteep > .5 ? bfFd : bp.xz, 2, 2.6, bfDistance, 1.), (bfCliff > .001 ? surfaceDetail(bfFd, 1, 3.4, bfDistance, .8) : 1.), bfCliff);   // ([perf] one sample each: the face's or the plan's; none past 140 m, where it has faded out)` : ''}
         // [gap 11] the middle distance (user, 26 Nov — the open hills read as one flat colour): grass clumps and bare
         // patches at 9 m and 3 m, and run-off streaks down the slope, from where the near detail tile stops out to ~2 km
         {
@@ -241,6 +252,24 @@ export function makeGroundMaterial(palette, config = {}, farUniform = null, cano
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.8, .82, .78), bfSnow);
         #endif
         ${vk ? vk.color : ''}
+        ${meadow ? `{
+          float bfMk = (1. - bfCliff) * (1. - bfSnow) * (1. - smoothstep(500., 1500., bfDistance));
+          if (bfMk > .01) {
+            float m90 = bfFbm(bp.xz * .011 + 3.), m20 = bfFbm(bp.xz * .05 + 21.), m4 = bfFbm(bp.xz * .27 + 77.);
+            float dry = clamp((m90 - .5) * 2.4 + (m20 - .5) * 2. + (m4 - .5) * 1.2, -.9, .9) * bfMk;
+            diffuseColor.rgb *= dry > 0. ? mix(vec3(1.), vec3(1.42, 1.14, .78), dry) : mix(vec3(1.), vec3(.58, .78, .56), -dry);
+            // (a lawn's one clean green is what read as flat: greens lose some of their colour, in patches)
+            float gl = dot(diffuseColor.rgb, vec3(.3, .59, .11)), green = smoothstep(1.08, 1.5, diffuseColor.g / max(diffuseColor.r, .001));
+            diffuseColor.rgb = mix(diffuseColor.rgb, gl * vec3(1.16, 1.02, .62), green * (.28 + .3 * m20) * bfMk);
+            float nearM = 1. - smoothstep(25., 80., bfDistance);
+            if (nearM > 0.) {
+              float tuft = vn2(bp.xz * 1.9) * .5 + vn2(bp.xz * 4.7 + 13.) * .5;                      // clumps a hand to half a metre across
+              diffuseColor.rgb *= 1. + (tuft - .5) * .95 * nearM;
+              float bare = smoothstep(.54, .66, m4 * .55 + tuft * .3 + m20 * .15) * nearM;           // worn earth and thatch between them
+              diffuseColor.rgb = mix(diffuseColor.rgb, mix(diffuseColor.rgb, bfSoil, .55) * (.72 + .5 * vn2(bp.xz * 17.)), bare * .85);
+            }
+          }
+        }` : ''}
         // [hh rock] near cliffs (within ~300 m): the rock's own structure on the face — slabs, joints, sheet
         // edges and water stains — in colour here and in the light below, so a steep face built from a few long
         // triangles reads as rock, not as a smooth smeared wall
