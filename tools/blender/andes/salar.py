@@ -1,12 +1,12 @@
 """The Salar de Uyuni's second kit (models/andes/salar.json), beside andes.py's uyuni.json, which it leaves as it is. [route polish, 18 Dec 2026]
 
-  Colchani     an_casasal (a house of salt blocks, tin roof held down with stones), an_taller (a salt mill's yard: open shed, heap, sacks, drying trays),
+  Colchani     an_casasal (a house of salt blocks, tin roof held down with stones), an_casamural (its street wall painted), an_tienda (two shops), an_patio (a yard), an_taller (a salt mill's yard: open shed, heap, sacks, drying trays),
                an_mercado (a salt arcade of craft stalls), an_llamota (a llama of salt blocks, 5 m), an_tapial (14 m of adobe yard wall and its gate)
   the pampa    an_corral (a herder's stone pen, round hut and llamas), an_calvario (a wayside chapel and crosses), an_chatarra (a lorry's hulk)
   the shore    an_acopio (a loading yard: great heaps, loader, workers), an_palacio (a two-storey salt hotel with straw cones), an_letras (SALAR in salt)
   the salt     an_salineros (a raking crew), an_cantera (a pit where blocks are cut), an_fotos (tourists and a toy dinosaur), an_ojos (the salt's "eyes":
                springs that stay open), an_isla (an island of coral rock and giant cacti), an_cardones (three cacti on a rock), an_campamento (cyclists'
-               tents), an_jeeps (a tour's three 4x4s), an_tunupa (the volcano, small, placed far off and scaled up)
+               tents), an_jeeps (a tour's three 4x4s), an_picnic (lunch at a salt table), an_huella (wheel tracks bending away), an_tunupa (the volcano, small, placed far off and scaled up)
 
     python3 tools/blender/andes/salar.py      (a Python with the Blender module: pip install bpy)
 """
@@ -45,9 +45,9 @@ def mudwall(M, x0, x1, y0, y1, z0, z1, lod, R, col=ADOBE, n=None):
             M.quad((b, y1, Z[j]), (a, y1, Z[j]), (a, y1, Z[j + 1]), (b, y1, Z[j + 1]), c); M.quad((a, y0, Z[j]), (b, y0, Z[j]), (b, y0, Z[j + 1]), (a, y0, Z[j + 1]), c)
 
 
-def heap(M, x, y, r, h, lod, R, col='#f7f5ef', n=None):
+def heap(M, x, y, r, h, lod, R, col='#f7f5ef', n=None, deep=.05):
     """A heap of raked salt: not a clean cone, its foot ragged and its sides in two tones."""
-    n = n or seg(lod, 13, 9, 6); P = [(math.cos(k / n * math.tau), math.sin(k / n * math.tau), R.uniform(.88, 1.1)) for k in range(n)]; L = [(1, -.05), (.72, .34), (.34, .78), (0, 1)] if lod < 2 else [(1, -.05), (.4, .7), (0, 1)]
+    n = n or seg(lod, 13, 9, 6); P = [(math.cos(k / n * math.tau), math.sin(k / n * math.tau), R.uniform(.88, 1.1)) for k in range(n)]; L = [(1 + deep / h * .8, -deep / h), (.72, .34), (.34, .78), (0, 1)] if lod < 2 else [(1 + deep / h * .8, -deep / h), (.4, .7), (0, 1)]
     for (a, za), (b, zb) in zip(L, L[1:]):
         for k in range(n):
             (c, s, w), (c2, s2, w2) = P[k], P[(k + 1) % n]; t = tone(col, R.uniform(.93, 1.02)); A, B = (x + c * r * a * w, y + s * r * a * w, za * h), (x + c2 * r * a * w2, y + s2 * r * a * w2, za * h)
@@ -107,10 +107,10 @@ def stoned(M, x0, x1, y0, y1, z, rise, lod, R, col=ZINC, over=.35):
 # -------------------------------------------------------------------------------------------------- Colchani
 def casasal(lod):
     M = K.Mesh(f'casasal-{lod}'); R = random.Random(81); w, d, h = 4.6, 5.2, 2.7
-    blocks(M, -w, w, -d, 0, -.6, h, lod, R); stoned(M, -w, w, -d, 0, h, 1.0, lod, R)
+    blocks(M, -w, w, -d, 0, -3.2, h, lod, R); stoned(M, -w, w, -d, 0, h, 1.0, lod, R)
     bx(M, -.5, .5, 0, .06, 0, 2.05, BLUE); bx(M, -.62, .62, 0, .04, 2.05, 2.25, WOOD_D)
     for x in (-2.9, 2.9): window(M, x, 0, 1.05, 1.0, .95, lod, None, BLUE)
-    bx(M, w, w + 3.4, -.7, 0, -.6, 1.2, ADOBE, skip=('b',)); blocks(M, -4.2, -1.4, .7, 1.2, -.2, .45, lod, R, .7, .3); blocks(M, 1.6, 3.4, .6, 1.5, -.2, .9, lod, R, .6, .3)
+    bx(M, w, w + 3.4, -.7, 0, -3.2, 1.2, ADOBE, skip=('b',)); blocks(M, -4.2, -1.4, .7, 1.2, -.2, .45, lod, R, .7, .3); blocks(M, 1.6, 3.4, .6, 1.5, -.2, .9, lod, R, .6, .3)
     if lod < 2: person(M, -2.5, .95, 0, lod, '#b3325a', '#4a3550', hat='#5a4030', s=.8, z=.1); cyl(M, 3.9, 1.0, 0, .75, .3, TEAL, 8)
     return M
 
@@ -118,7 +118,8 @@ def casasal(lod):
 def taller(lod):
     """A salt mill's yard: an open shed of adobe and poles, the heap that came by lorry, trays drying over fires, sacks ready to go."""
     M = K.Mesh(f'taller-{lod}'); R = random.Random(82); x0, x1 = -8, 5
-    mudwall(M, x0, x1, -7, -6.6, -.8, 3.2, lod, R); bx(M, x0, x0 + .4, -7, 0, -.8, 3.0, ADOBE_D, skip=('b',)); mudwall(M, 1.2, x1, -.4, 0, -.8, 2.8, lod, R, '#e2d9c6'); bx(M, x1 - .4, x1, -7, 0, -.8, 3.0, ADOBE_D, skip=('b',)); bx(M, 1.2, 1.6, -6.6, 0, -.8, 2.8, ADOBE, skip=('b',))
+    mudwall(M, x0, x1, -7, -6.6, -3.2, 3.2, lod, R); bx(M, x0, x0 + .4, -7, 0, -3.2, 3.0, ADOBE_D, skip=('b',)); mudwall(M, 1.2, x1, -.4, 0, -3.2, 2.8, lod, R, '#e2d9c6'); bx(M, x1 - .4, x1, -7, 0, -3.2, 3.0, ADOBE_D, skip=('b',)); bx(M, 1.2, 1.6, -6.6, 0, -3.2, 2.8, ADOBE, skip=('b',))
+    bx(M, x0 + .1, 1.4, -6.9, -.1, -3.2, -.06, '#b99a78', skip=('b',))
     stoned(M, x0, x1, -7, 0, 3.0, .9, lod, R, '#a2a5a3', .5); [bar(M, (x, -.2, -.6), (x, -.2, 2.95), .11, WOOD, 5) for x in (-7.8, -4.8, -1.8)]
     bx(M, 2.4, 3.7, 0, .05, 0, 2.2, '#3f7a5a'); bx(M, 1.6, 4.6, 0, .08, 2.3, 2.75, '#f1ead8')
     if lod < 2: [bx(M, 1.85 + k * .5, 2.15 + k * .5, .08, .1, 2.42, 2.64, '#b3322c') for k in range(5)]
@@ -134,8 +135,8 @@ def taller(lod):
 def mercado(lod):
     """The craft market: a long arcade of salt blocks, every bay a stall under its own awning."""
     M = K.Mesh(f'mercado-{lod}'); R = random.Random(83); n = 6; W = 3.1; L = n * W / 2
-    blocks(M, -L, L, -4.2, -3.8, -.6, 3.0, lod, R, 1.8, .6); stoned(M, -L, L, -4.2, -.4, 3.0, .75, lod, R, '#a7795c', .3)
-    for k in range(n + 1): x = -L + k * W; blocks(M, x - .28, x + .28, -.7, -.15, -.6, 3.0, lod, R, .6, .6)
+    blocks(M, -L, L, -4.2, -3.8, -3.2, 3.0, lod, R, 1.8, .6); stoned(M, -L, L, -4.2, -.4, 3.0, .75, lod, R, '#a7795c', .3)
+    for k in range(n + 1): x = -L + k * W; blocks(M, x - .28, x + .28, -.7, -.15, -3.2, 3.0, lod, R, .6, .6)
     A = ['#c8285a', '#2f6fa8', '#e8a21f', '#2f8f6a', '#e2552a', '#7a3a8f']
     for k in range(n):
         x = -L + (k + .5) * W; a = W / 2 - .12; m = (4, 2, 1)[lod]
@@ -173,6 +174,57 @@ def tapial(lod):
     return M
 
 
+def mural(M, x0, x1, z0, z1, y, lod):
+    """A painted wall: sky, the volcano, the white salt, a llama in front; flat colours a little proud of the plaster."""
+    W, H = x1 - x0, z1 - z0; F = lambda P, c, e: M.face([(x1 - u * W, y + (e - .01) * 2, z0 + v * H) for u, v in P], c)
+    F([(0, 0), (1, 0), (1, 1), (0, 1)], '#5aa6c8', .02); F([(0, 0), (1, 0), (1, .34), (0, .34)], '#f4f1e8', .03); F([(.08, .34), (.62, .34), (.4, .82), (.3, .82)], '#b05a3c', .03); F([(.27, .68), (.43, .68), (.4, .82), (.3, .82)], '#f4f1e8', .04)
+    F([(.8 + .075 * math.cos(k * .785), .78 + .14 * math.sin(k * .785)) for k in range(8)], '#f2c12e', .03)
+    if lod < 2:
+        for k, c in enumerate(AGUAYO): F([(k / 6, 0), ((k + 1) / 6, 0), ((k + 1) / 6, .08), (k / 6, .08)], c, .04)
+        for P in ([(.6, .3), (.8, .3), (.8, .5), (.6, .5)], [(.6, .12), (.635, .12), (.635, .32), (.6, .32)], [(.765, .12), (.8, .12), (.8, .32), (.765, .32)], [(.765, .45), (.81, .45), (.81, .74), (.765, .74)], [(.765, .66), (.88, .66), (.88, .75), (.765, .75)]): F(P, '#6a4030', .05)
+        F([(.64, .36), (.74, .36), (.74, .52), (.64, .52)], '#c8285a', .06)
+
+
+def casamural(lod):
+    """A plastered house of two rooms, its street wall painted from end to end, the shop's door open."""
+    M = K.Mesh(f'casamural-{lod}'); R = random.Random(101); w, d, h = 5.4, 5, 3.0
+    mudwall(M, -w, w, -d, 0, -3.2, h, lod, R, '#d9c7a6'); stoned(M, -w, w, -d, 0, h, 1.0, lod, R, '#a9664a'); mural(M, -w + .3, 1.6, .5, 2.8, 0, lod)
+    bx(M, 2.3, 3.5, 0, .05, 0, 2.15, '#33261f'); bx(M, 3.5, 4.1, 0, .6, 0, 2.15, '#2f7a5a'); bx(M, 2.1, 3.7, 0, .07, 2.15, 2.4, '#2f7a5a'); quad2(M, (1.9, 1.5, 2.3), (4.9, 1.5, 2.3), (4.9, 0, 2.75), (1.9, 0, 2.75), '#e2552a'); [bar(M, (x, 1.45, -1), (x, 1.45, 2.3), .04, WOOD, 4) for x in (2.0, 4.8)]
+    bx(M, -w - .05, w + .05, 0, .05, -.1, .45, '#a8603f')
+    if lod < 2: [bx(M, 4.2 + (k % 2) * .05, 4.95, .3, 1.0, k * .32, k * .32 + .3, ['#c8322c', '#e8c23a', '#2f6fa8'][k]) for k in range(3)]; person(M, 1.5, 1.0, .3, lod, '#2f8f6a', '#4a3550', hat='#4a3426'); bx(M, -4.4, -2.2, .4, .85, .38, .46, WOOD); [bx(M, x, x + .12, .4, .85, -.3, .38, WOOD_D) for x in (-4.3, -2.45)]
+    return M
+
+
+def tienda(lod):
+    """Two shops under one roof: salt block below, a painted front, sacks and salt llamas set out on the step."""
+    M = K.Mesh(f'tienda-{lod}'); R = random.Random(102); w, d, h = 6.2, 5.5, 3.1
+    blocks(M, -w, w, -d, 0, -3.2, h, lod, R, 1.1, .5); bx(M, -w, w, -.3, .25, h, h + .95, '#2f8a9a'); bx(M, -w + .3, w - .3, .25, .28, h + .15, h + .8, '#f4eed8'); stoned(M, -w, w, -d, -.3, h, .7, lod, R)
+    bx(M, -w - .2, w + .2, 0, 1.6, -3.2, .16, SALT_D, skip=('b',)); C = ['#c8322c', '#2f6fa8']
+    for s in (-1, 1):
+        x = s * 2.9; bx(M, x - 1.0, x + 1.0, 0, .05, .16, 2.4, '#30241e'); [bx(M, x + t * 1.45 - .42, x + t * 1.45 + .42, 0, .12, .16, 2.4, C[s > 0]) for t in (-1, 1)]
+        m = (6, 3, 1)[lod]; [quad2(M, (x - 2.2 + 4.4 * j / m, 1.5, 2.45), (x - 2.2 + 4.4 * (j + 1) / m, 1.5, 2.45), (x - 2.2 + 4.4 * (j + 1) / m, 0, 2.95), (x - 2.2 + 4.4 * j / m, 0, 2.95), C[s > 0] if j % 2 == 0 else '#f4eed8') for j in range(m)]
+    if lod < 2:
+        for k in range(9): u = 4.9 - k * 1.1; bx(M, u - .3, u + .3, .28, .31, h + .28, h + .66, ['#c8322c', '#30343a'][k % 2])
+        for x in (-5.4, 0, 5.2): bar(M, (x, .7, .16), (x, .7, .75), .26, '#f4f1e6', 6); bar(M, (x + .5, 1.0, .16), (x + .5, 1.0, .65), .24, '#e6e2d2', 6)
+        camelid(M, -.7, 1.1, 1.2, .42, '#f4f1ea', 1); person(M, 1.4, 1.0, .2, lod, '#7a3a8f', '#4a3550', hat='#4a3426'); person(M, -3.4, 2.6, math.pi, lod, '#e8a21f', hat='#efe8d6')
+    return M
+
+
+def patio(lod):
+    """A yard open to the street: low salt wall, a clay oven, washing on the line, a heap, a cargo tricycle, two rooms behind."""
+    M = K.Mesh(f'patio-{lod}'); R = random.Random(103)
+    for a, b in ((-8, -2.2), (1.2, 8)): blocks(M, a, b, -.45, 0, -2.6, 1.0, lod, R, .8, .4)
+    bx(M, -8, 8, -10.9, -.12, -2.8, -.04, '#c9a27a', skip=('b',)); mudwall(M, -8, 0, -11, -6.8, -3.2, 2.7, lod, R); stoned(M, -8, 0, -11, -6.8, 2.7, .8, lod, R); bx(M, -5.2, -4.2, -6.8, -6.74, 0, 2.0, TEAL); window(M, -2.2, -6.8, 1.0, .9, .9, lod, None, TEAL)
+    blocks(M, 2, 8, -11, -7.2, -3.2, 2.4, lod, R); stoned(M, 2, 8, -11, -7.2, 2.4, .8, lod, R, '#a7795c'); bx(M, 4.4, 5.5, -7.2, -7.14, 0, 1.95, '#c8652c')
+    dome(M, 5.8, -3.4, 0, [(1.15, 0), (1.1, .5), (.75, 1.0), (0, 1.25)], '#a8603f', seg(lod, 10, 7, 5)); bx(M, 5.5, 6.1, -2.4, -2.28, .05, .6, '#241a16'); heap(M, -5.6, -3, 1.6, 1.3, lod, R)
+    for x in (-2.6, 3.4): bar(M, (x, -4.6, 0), (x, -4.6, 2.2), .05, WOOD, 4)
+    for k in range(6 if lod < 2 else 3): x = -2.4 + k * .95; quad2(M, (x, -4.6, 1.15 + (k % 3) * .12), (x + .75, -4.6, 1.1 + (k % 3) * .12), (x + .75, -4.6, 2.1), (x, -4.6, 2.1), (AGUAYO + ['#f4f1ea'])[k * 3 % 7])
+    if lod < 2:
+        person(M, 2.2, -3.2, -.4, lod, '#c8285a', '#4a3550', hat='#4a3426'); x, y = -1.2, -2.0; bx(M, x - .6, x + .6, y, y + 1.1, .55, .95, '#2f6fa8'); [bar(M, (x + t - .04, y + .5, .36), (x + t + .04, y + .5, .36), .36, '#2c2a28', 10) for t in (-.66, .66)]; bar(M, (x - .03, y - 1.3, .36), (x + .03, y - 1.3, .36), .36, '#2c2a28', 10); bar(M, (x, y, .6), (x, y - 1.2, .75), .04, '#c8322c', 4); bx(M, x - .12, x + .12, y - 1.1, y - .8, .95, 1.03, DARK)
+    return M
+
+
+
 # -------------------------------------------------------------------------------------------------- the pampa
 def ring(M, cx, cy, r, h, t, n, gap, lod, R, cols):
     for k in range(n):
@@ -188,7 +240,7 @@ def corral(lod):
     ring(M, 0, 0, 8, 1.15, .5, seg(lod, 30, 22, 12), (1.3, 1.75), lod, R, C); ring(M, -12.5, -1, 2.6, 2.1, .5, seg(lod, 16, 10, 7), (1.35, 1.8), lod, R, [ADOBE, ADOBE_D, '#c49a72'])
     n = seg(lod, 14, 9, 6); dome(M, -12.5, -1, 2.0, [(3.1, 0), (2.5, .7), (1.5, 1.5), (.4, 2.15), (0, 2.3)], THATCH, n); mudwall(M, -19.5, -15.4, -3, .4, -.7, 2.1, lod, R); stoned(M, -19.5, -15.4, -3, .4, 2.1, .7, lod, R)
     bx(M, -17.9, -17.1, .4, .46, 0, 1.75, BLUE); cols = ['#ece4d4', '#8a5a3a', '#d8c3a0', '#5c4030', '#f1ebdf', '#b98a5c', '#e6d6bb', '#ece4d4']
-    for k in range((7, 6, 4)[lod]):
+    for k in range((6, 5, 4)[lod]):
         x, y = (R.uniform(-5, 5), R.uniform(-5, 5)) if k < 5 else (R.uniform(-4, 6), R.uniform(9.5, 12)); camelid(M, x, y, R.uniform(0, 6.28), R.uniform(.85, 1.05), cols[k % 8], max(1, lod), k % 4 == 1, AGUAYO if k % 4 == 0 else None)
     if lod < 2: person(M, -8.8, 6.2, -.9, lod, '#b3325a', '#3a2a40', hat='#4a3426')
     return M
@@ -224,7 +276,7 @@ def chatarra(lod):
 # -------------------------------------------------------------------------------------------------- the shore
 def acopio(lod):
     """Where the lorries tip and load: two great heaps with the loader's bites, a low wall of sacks, workers."""
-    M = K.Mesh(f'acopio-{lod}'); R = random.Random(89); heap(M, -9, -6, 7.2, 5.2, lod, R, n=seg(lod, 18, 12, 7)); heap(M, 2.5, -8, 6.0, 4.2, lod, R, n=seg(lod, 16, 11, 7)); heap(M, 10.5, -5, 4.4, 2.9, lod, R); heap(M, -2.5, -1.2, 2.2, 1.1, lod, R)
+    M = K.Mesh(f'acopio-{lod}'); R = random.Random(89); heap(M, -9, -6, 7.2, 5.2, lod, R, n=seg(lod, 18, 12, 7), deep=2.4); heap(M, 2.5, -8, 6.0, 4.2, lod, R, n=seg(lod, 16, 11, 7), deep=2.4); heap(M, 10.5, -5, 4.4, 2.9, lod, R, deep=2.2); heap(M, -2.5, -1.2, 2.2, 1.1, lod, R)
     # the loader
     x, y = 8, 2.6; bx(M, x - 2.6, x + .6, y - 1, y + 1, .9, 1.9, '#e0a020'); bx(M, x - 1.2, x + .4, y - .8, y + .8, 1.9, 3.3, '#3a3f42'); bx(M, x - 1.3, x + .5, y - .9, y + .9, 3.3, 3.42, '#e0a020')
     for sx in (-1.9, .9):
@@ -316,23 +368,23 @@ def cantera(lod):
 
 def fotos(lod):
     """The picture everybody takes out here: friends lined up far off, a toy dinosaur close to the lens, the photographer flat on the salt."""
-    M = K.Mesh(f'fotos-{lod}'); jeep(M, -8.5, -4, .5, lod, '#b9bcb6'); jeep(M, -12.5, -6.5, .25, lod, '#7d2f2a', '#3f7a5a')
-    n = seg(lod, 8, 6, 4); G, g = '#4f9a3f', '#3f7f34'; x, y, s = 1.2, 3.2, 1.25                                       # the toy: an inflatable one, as tall as a man
-    dome(M, x, y, .5 * s, [(.2, 0), (.42, .25), (.45, .6), (.3, 1.0), (.18, 1.25), (0, 1.3)], G, n); dome(M, x + .12, y, 1.6 * s, [(.12, 0), (.26, .12), (.24, .34), (0, .45)], G, n); bar(M, (x + .2, y, 1.83 * s), (x + .68, y, 1.76 * s), .17, G, 5); [bar(M, (x, y + t, .7 * s), (x + .05, y + t * 1.2, 0), .13, g, 5) for t in (-.25, .25)]; bar(M, (x - .3, y, .75 * s), (x - 1.25, y, .12), .16, g, 5)
-    if lod < 2: bar(M, (x + .3, y - .2, 1.2 * s), (x + .62, y - .2, 1.15 * s), .05, g, 3); [cyl(M, x - .35 + k * .08, y, (.8 + k * .24) * s, (.98 + k * .24) * s, .09, '#e8c23a', 4, 0) for k in range(4)]
-    for k, (u, c, p) in enumerate(((-2.2, '#c8322c', 'up'), (-.9, '#e8a21f', 'out'), (.4, '#2f6fa8', 'up'), (1.8, '#7a3a8f', 'out'), (3.0, '#2f8f6a', 'up'))): person(M, u, -2.2 - (k % 2) * .5, 0, lod, c, pose=p, hat=['#2a2c2e', '#efe8d6', '#c8322c'][k % 3])
-    person(M, 1.6, 6.8, math.pi, lod, '#e2552a', pose='lie', hat='#2a3f5a'); person(M, 4.4, 4.6, 2.2, lod, '#d8d2c4', '#5a4a3a', hat='#8a6a48'); return M
+    M = K.Mesh(f'fotos-{lod}'); jeep(M, -9, -1.5, .9, lod, '#b9bcb6'); jeep(M, 9.5, -2.5, -.7, lod, '#7d2f2a', '#3f7a5a')
+    n = seg(lod, 8, 6, 4); G, g = '#4f9a3f', '#3f7f34'; x, y, s = 1.2, 1.0, 2.3                                       # the toy: an inflatable one, twice as tall as a man
+    dome(M, x, y, .5 * s, [(.2 * s, 0), (.42 * s, .25 * s), (.45 * s, .6 * s), (.3 * s, 1.0 * s), (.18 * s, 1.2 * s), (0, 1.3 * s)], G, n); dome(M, x + .12 * s, y, 1.6 * s, [(.12 * s, 0), (.26 * s, .12 * s), (.24 * s, .34 * s), (0, .45 * s)], G, n); bar(M, (x + .2 * s, y, 1.83 * s), (x + .68 * s, y, 1.76 * s), .17 * s, G, 5); [bar(M, (x, y + t * s, .7 * s), (x + .05, y + t * 1.2 * s, 0), .13 * s, g, 5) for t in (-.25, .25)]; bar(M, (x - .3 * s, y, .7 * s), (x - 1.15 * s, y, .2), .2 * s, g, 5)
+    if lod < 2: [bar(M, (x + .3 * s, y + t, 1.2 * s), (x + .62 * s, y + t, 1.12 * s), .05 * s, g, 3) for t in (-.4, .4)]; [cyl(M, x + (-.4 + k * .08) * s, y, (.8 + k * .24) * s, (1.0 + k * .24) * s, .1 * s, '#e8c23a', 4, 0) for k in range(4)]; [bar(M, (x + .3 * s, y + t * .5, 1.98 * s), (x + .34 * s, y + t * .62, 1.98 * s), .06 * s, WHITE, 5) for t in (-.4, .4)]
+    for k, (u, c, p) in enumerate(((-5.2, '#c8322c', 'up'), (-4.0, '#e8a21f', 'out'), (-2.6, '#2f6fa8', 'up'), (4.0, '#7a3a8f', 'out'), (5.3, '#2f8f6a', 'up'))): person(M, u, 1.2 - (k % 2) * .6, 0, lod, c, pose=p, hat=['#2a2c2e', '#efe8d6', '#c8322c'][k % 3])
+    person(M, 1.6, 4.6, math.pi, lod, '#e2552a', pose='lie', hat='#2a3f5a'); person(M, 3.6, 4.4, 2.2, lod, '#d8d2c4', '#5a4a3a', hat='#8a6a48'); return M
 
 
 def ojos(lod):
     """Ojos de agua: holes in the crust where the brine below comes up cold and bubbling, rimmed with rust and ochre."""
     M = K.Mesh(f'ojos-{lod}'); R = random.Random(94); n = seg(lod, 22, 14, 8)
-    for x, y, r in ((0, 0, 3.4), (5.6, -2.2, 2.0), (-5.2, 1.6, 1.5), (2.8, 3.6, .9), (8.6, 1.2, .8)):
+    for x, y, r in ((0, 0, 6.2), (9.6, -2.6, 3.2), (-8.6, 1.4, 2.4), (6.2, 3.4, 1.2), (13.4, .6, 1.1)):
         J = [R.uniform(.82, 1.16) for _ in range(n)]; P = lambda k, e, z: (x + math.cos(k / n * math.tau) * r * e * J[k % n], y + math.sin(k / n * math.tau) * r * .8 * e * J[k % n], z)
-        for (e0, z0, _), (e1, z1, c) in zip((L := [(1.35, -.04, 0), (1.16, .2, '#f4f1ea'), (1.0, .22, '#e2cfa8'), (.9, .05, '#b9683a'), (.74, .035, '#7a5a3a'), (.5, .03, '#2f6a70')]), L[1:]):
+        for (e0, z0, _), (e1, z1, c) in zip((L := [(1.16, -.04, 0), (1.07, .13, '#f4f1ea'), (1.0, .14, '#e9d6b0'), (.955, .05, '#c07a45'), (.9, .045, '#9fd8d4'), (.7, .045, '#62b4c4')]), L[1:]):
             for k in range(n): M.quad(P(k, e0, z0), P(k + 1, e0, z0), P(k + 1, e1, z1), P(k, e1, z1), tone(c, R.uniform(.93, 1.06)))
-        M.face([P(k, .5, .03) for k in range(n)], '#174a5c')
-        for k in range(int(r * 2) if lod == 0 else 0): a, d = R.uniform(0, 6.28), R.uniform(0, r * .4); cyl(M, x + math.cos(a) * d, y + math.sin(a) * d, .03, .07, .1, '#bfe0de', 6, .05)
+        M.face([P(k, .7, .045) for k in range(n)], '#2f86a8')
+        for k in range(int(r * 2) if lod == 0 else 0): a, d = R.uniform(0, 6.28), R.uniform(0, r * .4); cyl(M, x + math.cos(a) * d, y + math.sin(a) * d, .045, .1, .14, '#d8f0ee', 6, .05)
     return M
 
 
@@ -365,7 +417,7 @@ CORAL = ['#a98462', '#b8946e', '#95705a', '#c2a37c', '#8c6a50']
 def isla(lod):
     """An island in the salt: a hump of coral rock 150 m long, cactus all over it, a white beach line at its foot, a path and a herder's hut.
     Long side along X; the shore nearest the rider is +Y."""
-    M = K.Mesh(f'isla-{lod}'); R = random.Random(95); A, B, H = 74, 30, 21; nx, ny = ((60, 27), (24, 11), (13, 6))[lod]
+    M = K.Mesh(f'isla-{lod}'); R = random.Random(95); A, B, H = 74, 30, 21; nx, ny = ((66, 30), (24, 11), (13, 6))[lod]
     hump = lambda u, v: max(0, 1 - u * u - v * v)
     wob = lambda x, y: math.sin(x * .13 + 1.2) * math.cos(y * .19) * .5 + math.sin(x * .31 + y * .23) * .28 + math.sin(x * .07 - y * .11 + 2) * .5
     def hgt(x, y):
@@ -383,10 +435,11 @@ def isla(lod):
             if max(p[2] for p in q) <= -.55: continue
             for t in ((q[0], q[1], q[2]), (q[0], q[2], q[3])):
                 z = sum(p[2] for p in t) / 3; a, b = [t[1][k] - t[0][k] for k in range(3)], [t[2][k] - t[0][k] for k in range(3)]; N = (a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]); up = N[2] / (math.sqrt(sum(v * v for v in N)) or 1)
-                c = '#ddd2bc' if z < .7 else R.choice(CORAL[:3]) if up < .78 or (int(z / 1.5 + math.sin(t[0][0] * .2)) % 3 == 0) else R.choice(['#b39a68', '#a89060', '#bda672', '#a58a62']); M.face(list(t), tone(c, R.uniform(.9, 1.1)))
+                c = R.choice(['#d2bf9c', '#c4ab86', '#dccdb0', '#b89a76']) if z < .9 else R.choice(CORAL[:3]) if up < .78 or (int(z / 1.5 + math.sin(t[0][0] * .2)) % 3 == 0) else R.choice(['#b39a68', '#a89060', '#bda672', '#a58a62']); M.face(list(t), tone(c, R.uniform(.9, 1.1)))
     S = random.Random(96)
     for k in range((72, 22, 8)[lod]):                                               # rocks: big ones at the foot, on the rider's side above all
         a = S.uniform(0, math.tau); e = S.choice((.97, .9, .7, .5)); x, y = math.cos(a) * A * e, (abs(math.sin(a)) if S.random() < .7 else math.sin(a)) * B * e; rock(M, x, y, max(0, hgt(x, y)), S.uniform(.8, 2.6) * (1.15 if lod else 1), S, max(lod, 1 if k % 3 else 0), CORAL)
+    for k in range((30, 14, 0)[lod]): a = .25 + 2.64 * k / (30 if lod == 0 else 14); rock(M, math.cos(a) * A * 1.0 + S.uniform(-1.5, 1.5), math.sin(a) * B * S.uniform(.93, 1.02), -.2, S.uniform(1.1, 2.5), S, max(lod, 1 if k % 2 else 0), CORAL)      # (along the shore the rider passes)
     S = random.Random(97)
     for k in range((92, 60, 36)[lod]):
         a, e = S.uniform(0, math.tau), math.sqrt(S.random()) * .9; x, y = math.cos(a) * A * e, math.sin(a) * B * e * (1 if k % 3 else .9); z = hgt(x, y); z > .8 and cactus(M, x, y, z, S.uniform(3.5, 9.5), max(lod, 1 if (k % 6 or y < 4) else 0), S)
@@ -427,6 +480,33 @@ def jeeps(lod):
     return M
 
 
+def picnic(lod):
+    """Lunch on the salt: a long table and stools cut from blocks, a striped cloth, a sunshade, the guide's car behind."""
+    M = K.Mesh(f'picnic-{lod}'); R = random.Random(104); jeep(M, -1.4, -3.9, 1.5, lod, '#3f7f8f', '#c8652c')
+    for x in (-1.9, 1.9): blocks(M, x - .4, x + .4, -.45, .45, -.05, .78, lod, R, .4, .3)
+    blocks(M, -2.7, 2.7, -.65, .65, .78, .95, lod, R, 1.1, .2)
+    for k in range(6): bx(M, -2.5 + k * .84, -1.66 + k * .84, -.68, .68, .95, .975, AGUAYO[k])
+    for x in (-1.9, -.6, .7, 2.0): blocks(M, x - .27, x + .27, 1.05, 1.55, -.05, .45, lod, R, .5, .25); blocks(M, x - .27, x + .27, -1.55, -1.05, -.05, .45, lod, R, .5, .25)
+    n = (12, 8, 6)[lod]; bar(M, (0, 0, 0), (0, 0, 3.4), .05, WOOD, 4)
+    for k in range(n): a, b = k / n * math.tau, (k + 1) / n * math.tau; p, q, t = (math.cos(a) * 2.5, math.sin(a) * 2.5, 2.7), (math.cos(b) * 2.5, math.sin(b) * 2.5, 2.7), (0, 0, 3.5); c = '#e2552a' if k % 2 else '#f4eed8'; M.face([p, q, t], c); M.face([q, p, t], c)
+    if lod < 2:
+        for x, z in ((-1.6, .3), (-.3, .22), (.8, .34), (1.9, .2)): cyl(M, x, .1, .97, .97 + z, .1, ['#2f8f6a', '#c8322c', '#e8c23a'][int(z * 20) % 3], 6)
+        for x, y, a, c in ((-1.9, 1.3, math.pi, '#c8322c'), (.7, 1.3, math.pi, '#2f6fa8'), (2.0, -1.3, 0, '#e8a21f')): person(M, x, y, a, lod, c, pose='stand', hat='#efe8d6', s=.8, z=.06)
+        person(M, 3.7, .6, 1.2, lod, '#2f8f6a', pose='out', hat='#8a6a48')
+    return M
+
+
+def huella(lod):
+    """Wheel tracks leaving the line in a long bend: pressed, dirty salt between two little banks."""
+    M = K.Mesh(f'huella-{lod}'); n = 40; P = [(150 * (k / n) ** 1.15, -46 * (k / n) ** 2.0 - 2 * math.sin(k * .3)) for k in range(n + 1)]
+    for o in (-.95, .95):
+        for k in range(n):
+            (a, b), (c, e) = P[k], P[k + 1]; L = math.hypot(c - a, e - b) or 1; u, v = -(e - b) / L, (c - a) / L
+            for w0, w1, z0, z1, col in ((-.36, -.22, .0, .07, '#f2efe8'), (-.22, .22, .035, .035, ('#a39a8a', '#b0a797')[k % 2]), (.22, .36, .07, .0, '#f2efe8')):
+                M.quad((a + u * (o + w0), b + v * (o + w0), z0), (c + u * (o + w0), e + v * (o + w0), z0), (c + u * (o + w1), e + v * (o + w1), z1), (a + u * (o + w1), b + v * (o + w1), z1), col)
+    return M
+
+
 def tunupa(lod):
     """The volcano at the salt's north shore, 1:14, placed at scale 10: a worn red and ochre crown, snow in its gullies, long skirts down to the shore."""
     M = K.Mesh(f'tunupa-{lod}'); R = random.Random(99); n = (44, 44, 44)[lod]; m = 13; RR = 560; H = 96
@@ -444,8 +524,8 @@ def tunupa(lod):
     return M
 
 
-KIT = [casasal, taller, mercado, llamota, tapial, corral, calvario, chatarra, acopio, palacio, letras, salineros, cantera, fotos, ojos, isla, cardones, campamento, jeeps, tunupa]
-LEVELS = {'tunupa': (0,), 'isla': (0, 1, 2)}      # (two levels for the rest: near, and from 180 m)
+KIT = [casasal, casamural, tienda, patio, picnic, huella, taller, mercado, llamota, tapial, corral, calvario, chatarra, acopio, palacio, letras, salineros, cantera, fotos, ojos, isla, cardones, campamento, jeeps, tunupa]
+LEVELS = {'tunupa': (0,), 'huella': (0,), 'isla': (0, 1, 2)}      # (two levels for the rest: near, and from 180 m)
 
 
 def main():
