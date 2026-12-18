@@ -16,7 +16,7 @@ front faces +Y. A model with lit parts also exports them as `<name>-glow`.
   Meteora      gr_rocka (a broad dome), gr_rockb (a tower), gr_rockc (two towers), gr_rockd (the spindle), gr_rocke (a wall of four heads), gr_rockf, gr_rockg (rock at the
                roadside), gr_mandilas (the cave of the kerchiefs, hermits' ladders), gr_skalia (the steps and gate of a monastery), gr_megalo (the Great Meteoron on its rock),
                gr_varlaam, gr_rousanou, gr_triada, gr_nikolaos, gr_stefanos (monasteries on theirs), gr_dichty (the old net and winch), gr_magazia (souvenir shops), gr_xenodochio
-               (a hotel), gr_spititown (a town house), gr_plateia (clock tower and fountain), gr_pagkoi (souvenir stalls), gr_poulman (the coach), gr_damaskinies (a plum orchard)
+               (a hotel), gr_spititown (a town house), gr_plateia (clock tower and fountain), gr_pagkoi (souvenir stalls), gr_poulman (the coach)
   Olympus      gr_katafygio (the refuge at Stavros), gr_xoklisi (a stone chapel), gr_monidion (Saint Dionysios's monastery, half a ruin), gr_pigi (a spring),
                gr_xyla (stacked logs), gr_agriogida (wild goats), gr_pylon (the park gate), gr_koryfes (the crest: Mytikas and the Throne of Zeus), gr_prionia (the log house
                at the road's end), gr_archontiko, gr_archontikob (Litochoro's stone and timber houses), gr_asvesti, gr_asvestib (limestone banks),
@@ -1176,23 +1176,9 @@ def pagkoi(lod):
 def poulman(lod):
     """The tour coach."""
     M = NP.basu(lod, '#f1f1ec', '#3f86b8'); M.name = f'poulman-{lod}'; return M
-def damaskinies(lod):
-    """A plum orchard in October, 26 m by 20: rows of small round trees gone bronze and gold over tilled rows, crates of the last fruit, a ladder."""
-    M = K.Mesh(f'damaskinies-{lod}'); R = random.Random(19); C = ('#b98b34', '#a5652f', '#8e8a3c', '#c9a23e', '#7f5a36')
-    for i in range(5):
-        y = -8 + 4 * i; N = (10, 5, 1)[lod]
-        for k in range(N):
-            a, b = -13 + 26 * k / N, -13 + 26 * (k + 1) / N; j = lambda u: .12 * math.sin(u * 1.7 + i); q = [(a, y - 1.3 + j(a), -.15), (b, y - 1.3 + j(b), -.15), (b, y + j(b), .2), (a, y + j(a), .2)]; M.face(q, ('#8f7450', '#846a48', '#9a7f58')[(k + i) % 3]); M.face([(a, y + j(a), .2), (b, y + j(b), .2), (b, y + 1.3 + j(b), -.15), (a, y + 1.3 + j(a), -.15)], ('#7d6443', '#8a6f4b')[(k * 3 + i) % 2])
-        for k in range(6):
-            x, v, s = -10.8 + 4.3 * k + R.uniform(-.4, .4), y + R.uniform(-.3, .3), R.uniform(.85, 1.15); c = R.randrange(5); cyl(M, x, v, -.2, 1.3 * s, .13 * s, '#5f4c3c', (6, 4, 4)[lod], .1 * s)
-            for q, (dx, dy, dz, r) in enumerate(((0, 0, .3, 1.25), (.6, .3, 0, .85), (-.6, -.2, .1, .85))[:(3, 2, 1)[lod]]): dome(M, x + dx * s, v + dy * s, (1.0 + dz) * s, [(.5 * r * s, 0), (r * s, .55 * s), (.9 * r * s, 1.2 * s), (0, 1.75 * s)], C[(c + q) % 5], (7, 5, 4)[lod])
-    for x, y in ((-12, 9.4), (-11.2, 9.5), (6, 9.4)): bx(M, x - .3, x + .3, y - .22, y + .22, .05, .4, '#c9a878'); bx(M, x - .26, x + .26, y - .18, y + .18, .4, .46, '#5a3560')
-    lod < 2 and rung(M, (3.2, 2.2, 0), (2.4, .6, 2.8), .25, lod); return M
-
-
 ALL = [naos, proskynitari, taverna, simaia, pithoi, amaxi, amaxib, agrotiko, elies]
 KITS = {'thira': [f for f in ALL if f not in (naos, elies)] + [ekklisia, ekklisiab, kampana, mylos, geitonia, geitoniab, kaldera, oia, toichos, ampeli, pezoula, kanava, kantina, limani, gourounes, plio, kaiki, gaidouri, bougainvillea],
-        'meteora': ALL + [rocka, rockb, rockc, rockd, rocke, rockf, rockg, mandilas, skalia, megalo, varlaam, rousanou, triada, nikolaos, stefanos, dichty, xoklisi, magazia, xenodochio, spititown, plateia, pagkoi, poulman, damaskinies],
+        'meteora': ALL + [rocka, rockb, rockc, rockd, rocke, rockf, rockg, mandilas, skalia, megalo, varlaam, rousanou, triada, nikolaos, stefanos, dichty, xoklisi, magazia, xenodochio, spititown, plateia, pagkoi, poulman],
         'olympos': ALL + [katafygio, xoklisi, monidion, pigi, xyla, agriogida, pylon, prionia, archontiko, archontikob, asvesti, asvestib, lithoi, ypostego, rema, xerolithia, sparta, koryfes, mantri, kormoi, moularia],
         'athina': ALL + [periptero, ekklisiab, stadio, akropoli, tymvos, floga, afetiria, lykavittos, megaro, evzonos, taxi, leoforeio, metro, fanari, stili]}
 
@@ -1213,7 +1199,6 @@ def rough_rock(trim):
 def smooth_rock(trim):
     """[polish] Meteora's round rocks (three corners of a face with normals of their own) take the render's rain streaks and grain, no joints; the houses as ever."""
     def f(name, P, N, C, bvh=None):
-        if 'damaskinies' in name: return C, None, bvh
         C2, TR, b = trim(name, P, N, C, bvh)
         if TR is None: return C, None, bvh
         for i in range(0, len(P), 3):
