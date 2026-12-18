@@ -1032,7 +1032,7 @@ def main():
             for l in range(3):
                 G = K.Mesh('g'); lods.append([f(l).obj()])
                 if l == 0: g = G
-            assets[f'jp_{f.__name__}'] = tuple(lods)
+            assets[f'jp_{f.__name__}'] = tuple(lods[:1] if f in (zansetsu, sekkaku, sekkakuiri, toire) else lods)      # (so light that one level serves all distances: one draw call in place of three)
             if kit == 'fuji' and f in (kei, kuruma, jihan, toro, hokora, unjo, komitake): continue      # (by day their lamps are a speck: a draw call each, all along the route)
             if getattr(g, 'F', None) or getattr(g, 'faces', None) or getattr(g, 'f', None): assets[f'jp_{f.__name__}-glow'] = ([g.obj()],)
         G = None
