@@ -218,7 +218,6 @@ def chapmans():
     S['suite'] = wood(.5, 'umbrella pines and milkwoods under the mountain, palms at Camps Bay', .3, ['#949a52', '#a2a25a', '#848e48', '#b0a45c'], .08)
     S['vista'] = {'rock': {'ribs': 1.1, 'ledges': 1.2, 'scree': .5, 'cuts': .8}, 'meadow': {'mottle': 1.1}, 'forest': {'crowns': .5, 'boost': 1.1}, 'haze': {'strength': .14, 'rangeM': 26000, 'falloffM': 1000, 'blue': .5}, 'ridgeInk': {'strength': .28, 'thresh': .22, 'startM': 400}, 'clouds': {'count': 18, 'minM': 6000, 'maxM': 17000, 'spanM': 1000}}
     S['atmosphere'] = {'fogNearM': 9000, 'fogFarM': 110000, 'airDensity': .00004, 'airFalloff': .0014, 'haze': .1}
-    S['grade'] = {'dof': 0}      # its sights stand far off: sharp
     S['weather'] = {'presets': ['clear', 'clouds', 'rain'], 'labels': {'clear': 'Sunset', 'clouds': 'The tablecloth', 'rain': 'A north-wester'}}
     S['farLand'] = {'file': 'routes/scenes/chapmans-far.json', 'nearM': 8200, 'holeM': 5200, 'visibilityM': 85000}; S['water'] = {'lakeReachM': 3000}
     w = lambda a, b, **o: {'fromM': a, 'toM': b, 'surface': 'worn', 'tone': 1.16, 'warm': .1, **o}

@@ -1273,10 +1273,11 @@ export class World {
     this.effects?.beforeDraw?.();   // [peru-bolivia]
     const sc = this.route?.scene || {}, w = this.effects?.handle?.('water'), wet = (this.weather?.u?.bfWet?.value ?? 0) > .02;
     this._airBase ??= (this.rider?.group?.position?.y ?? 0) - 40;
+    if (this.route?.scene) this._sharp ??= !!countryKey(sc);   // [route polish, 18 Dec, the owner] a country route is sharp to the horizon: the softened distance blurred its mountains and landmarks
     const A = sc.atmosphere || {}, air = {};   // ([fidelity 2, item 7] the scene's own air: atmosphere.air / airDensity / airFalloff / airFarM)
     for (const k of ['air', 'airDensity', 'airFalloff', 'airFarM']) if (A[k] != null) air[k] = A[k];
     if (this._fin?.clear) air.air = (A.air ?? 1) * (1 - .6 * this._fin.clear);   // ([km18 open items] the valley's air clears as the view comes up)
-    drawFrame(this, { time: this.timeKey, sky: { air: 1, ...air, ...(sc.sky || {}), grade: sc.grade || sc.sky?.grade }, baseY: this._airBase,
+    drawFrame(this, { time: this.timeKey, sky: { air: 1, ...air, ...(sc.sky || {}), grade: this._sharp ? { dof: 0, ...(sc.grade || sc.sky?.grade) } : sc.grade || sc.sky?.grade }, baseY: this._airBase,
       overcast: this._weatherLight?.overcast || 0, water: !!w || wet || !!this.terrain?.lakeMaterial, skipReflect: this.rider?.group ? [this.rider.group] : [] });
   }
 

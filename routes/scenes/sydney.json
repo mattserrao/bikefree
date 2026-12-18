@@ -54,7 +54,6 @@
   "oceanSide": "left",
   "sound": {"note": "ferry horns, halyards, traffic a long way off, fruit bats in the figs; a band on the forecourt and the crowd", "base": {"woods": 0.12, "open": 0.24}},
   "viewLanes": [{"fromM": 1850, "toM": 3450, "widthM": 24}, {"fromM": 13350, "toM": 14180, "widthM": 40}],
-  "grade": {"dof": 0},
   "farLand": {"file": "routes/scenes/sydney-far.json", "nearM": 8200, "holeM": 5200, "visibilityM": 40000},
   "placeGlow": 1.0,
   "andenes": {"fromM": 0, "toM": 14180, "widthM": 2.4, "frontM": 30, "reachM": 700, "streetsM": 40, "maxGrade": 0.3, "zones": [[0, 1150], [4010, 6610], [9935, 14180]], "forecourts": []},

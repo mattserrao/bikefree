@@ -206,7 +206,6 @@ def meteora():
     S['suite']['trees'].update(platane1='frassinoF', roverella1='castagnoF', ash0='frassinoF', fieldmaple0='frassinoF')
     S['vista'] = {'rock': {'ribs': .95, 'ledges': .35, 'scree': .1, 'cuts': .7}, 'meadow': {'mottle': .9}, 'forest': {'crowns': .9, 'boost': 1.4}, 'haze': {'strength': .1, 'rangeM': 16000, 'falloffM': 600, 'blue': .55}, 'ridgeInk': {'strength': .3, 'thresh': .22, 'startM': 400}, 'clouds': {'count': 18, 'minM': 4500, 'maxM': 15000, 'spanM': 1000}}
     S['atmosphere'] = {'fogNearM': 2600, 'fogFarM': 42000, 'airDensity': .00012, 'airFalloff': .0016}
-    S['grade'] = {'dof': 0}      # its sights stand far off: sharp
     S['weather'] = {'presets': ['clear', 'clouds', 'rain'], 'labels': {'clear': 'Morning mist', 'clouds': 'In the cloud', 'rain': 'Autumn rain'}, 'bankBaseM': 250, 'bankTop': 110, 'bank': .8, 'bankIn': ['clear', 'clouds'], 'bankFadeM': 120, 'fogInM': 900, 'fogMinM': 900, 'bankSky': True, 'bankBurnM': 2200}
     w = lambda a, b, **o: {'fromM': a, 'toM': b, 'surface': 'worn', 'tone': 1.22, 'warm': .1, **o}
     S['road'] = {'markings': 'fr', 'surface': 'worn', 'zones': [w(0, 1300, surface='fresh', tone=1.16), w(1300, KAS + 500, pavedM=6.2, centre=.6), w(KAS + 500, DOWN, pavedM=6.4, centre=.8, patches=.25), w(DOWN, END, surface='fresh', tone=1.16)]}

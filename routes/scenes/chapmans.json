@@ -55,7 +55,6 @@
   "oceanSide": "left",
   "sound": {"note": "the Atlantic a long way down, then close; gulls, halyards at Hout Bay; music and a crowd on the promenade", "base": {"woods": 0.06, "open": 0.5}},
   "viewLanes": [{"fromM": 14660, "toM": 14860, "widthM": 20}, {"fromM": 1250, "toM": 2100, "widthM": 110}, {"fromM": 1600, "toM": 9200, "widthM": 30}, {"fromM": 15500, "toM": 30410, "widthM": 24}],
-  "grade": {"dof": 0},
   "farLand": {"file": "routes/scenes/chapmans-far.json", "nearM": 8200, "holeM": 5200, "visibilityM": 85000},
   "ledge": [{"fromM": 1950, "toM": 2850, "benchM": 7, "wall": 1.5, "wallM": 12, "drop": 1.6, "dropM": 26}, {"fromM": 2850, "toM": 3180, "benchM": 9.5, "wall": 1.5, "wallM": 12, "drop": 1.6, "dropM": 26}, {"fromM": 4350, "toM": 4470, "benchM": 14.5, "wall": 1.5, "wallM": 12, "drop": 1.5, "dropM": 24}, {"fromM": 3180, "toM": 5960, "benchM": 7, "wall": 1.5, "wallM": 12, "drop": 1.6, "dropM": 26}],
   "placeGlow": 0.95,
