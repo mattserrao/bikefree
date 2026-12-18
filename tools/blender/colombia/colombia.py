@@ -137,6 +137,7 @@ def tejar(lod):
         for k in range((26, 14, 6)[lod]): x = -6.6 + 13.2 * k / (26, 14, 6)[lod]; w = (.22, .4, .9)[lod]; z = r.choice((2.45, 4.3)); poly(M, [(x - w, y, z), (x + w, y, z), (x + w * .5, y + .1, z - 1.2), (x - w * .5, y - .1, z - 1.2)], r.choice(('#8f7a3a', '#a8883e', '#7a6a34', '#6f7a3a')))
     return M
 def cabras(lod): M = ES.herd('cabras', lod, 9, .8, ('#8a5a3a', '#2f2823', '#d8c8b0', '#b07a4c'), 5.5, 23, '#2a221c', True, .25); return M
+def cabra(lod): M = ES.herd('cabra', lod, 2, .95, ('#e6dccb', '#c08a5a', '#f0e8da', '#a87850'), 1.1, 24, '#2a221c', True, .25); return M   # (two, for a slope: each pair on its own ground)
 def condor(lod):
     """Two Andean condors on the wind: black, white collars, fingered wings."""
     M = K.Mesh(f'condor-{lod}')
@@ -394,7 +395,7 @@ def mesas(lod): M = K.Mesh(f'mesas-{lod}'); n = seg(lod, 10, 7, 5); [(cyl(M, x, 
 
 
 ALL = [renault, renaultb, camioneta, bandera, mojon, chiva, camion, vacas, fruta, parador, muropiedra]
-KITS = {'chicamocha': ALL + [tapia, tapiab, tapiac, tejar, cabras, condor, mirador, estacion, obleas, pena, iglesiapiedra, toro, fonda, cercaviva] + [solar(k) for k in range(5)],
+KITS = {'chicamocha': ALL + [tapia, tapiab, tapiac, tejar, cabras, cabra, condor, mirador, estacion, obleas, pena, iglesiapiedra, toro, fonda, cercaviva] + [solar(k) for k in range(5)],
         'letras': ALL + [finca, fincab, fincac, elda, cantinas, iglesiapadua, portadafinca, fonda, paradorb, letrero, antenas, establo, derrumbe, cercaviva, condor, obleas] + [calle(k) for k in (0, 1, 2, 3, 5)],
         'cocora': ALL + [calle(k) for k in range(6)] + [finca, fincab, fincac, elda, cantinas, iglesiasalento, willys, willysb, willysc, caballos, truchera, guadual, cercaviva, portadafinca, plaza, obleas, fonda],
         'cartagena': [taxi, bandera, fruta, obleas, renaultb, reloj, castillo, muralla, garita] + [colonial(k) for k in range(6)] + [claver, catedral, trinidad, bovedas] + [torre(k) for k in range(5)] + [manga(0), manga(1), frutera, coche, lancha, velero, muelle, farol, carpas, canon, macetas, mesas]}
