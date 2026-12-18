@@ -16,8 +16,12 @@ from scipy import ndimage
 from scipy.spatial import cKDTree
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.chdir(R); sys.path.insert(0, 'tools')
 from japan_scenes import line
-KY = 111320.; LAT0 = 31.2; KX = KY * math.cos(math.radians(LAT0)); CELL = 15
+KY = 111320.; LAT0 = 31.2; KX = KY * math.cos(math.radians(LAT0)); CELL = 15; VIEW = 19530
 N_, S_, W_, E_ = 31.312, 31.060, -4.300, -3.945
+
+# the stretches of open desert (metres; the ground that rules, the islands in it and how much of them): 7 ochre earth, 8 black stones, 0 a pale pan of gravel or dried mud, 4 sand
+CHAPTERS = ((0, 7300, 7, 0, .3), (7300, 8700, 7, 8, .3), (8700, 10100, 0, 7, .25), (10100, 11700, 8, 7, .25), (11700, 13000, 7, 0, .35), (13000, 14400, 0, 4, .6), (14400, 16500, 8, 7, .15), (16500, 17700, 0, 8, .15), (17700, 19200, 8, 7, .35), (19200, 20100, 7, 8, .25),
+            (20100, 20900, 0, 4, .5), (20900, 22300, 8, 4, .2), (22300, 23700, 0, 4, .4), (23700, 24900, 4, 7, .4), (24900, 25900, 8, 4, .4), (25900, 28000, 4, 0, .35), (28000, 1e9, 4, 7, .12))
 
 
 def bftg(p): b = gzip.open(p).read(); n = struct.unpack('<I', b[4:8])[0]; o = 8 + n + (4 - (8 + n) % 4) % 4; return json.loads(b[8:8 + n]), b[o:]
@@ -39,10 +43,10 @@ def main():
     i0, j0 = ((LO - keep['west']) * keep['mlon'] / keep['cellM']).astype(int), ((keep['north'] - LA) * keep['mlat'] / keep['cellM']).astype(int); ok = (i0 >= 0) & (j0 >= 0) & (i0 < keep['nx']) & (j0 < keep['ny']); old = np.where(ok, M0[np.clip(j0, 0, keep['ny'] - 1), np.clip(i0, 0, keep['nx'] - 1)], 0)
     d, q = cKDTree(np.stack([rx, rz], 1)).query(np.stack([X.ravel(), Z.ravel()], 1), workers=2); d, m = d.reshape(ny, nx), q.reshape(ny, nx) * 10.
     sh = (ny, nx); big, mid, fin = fbm(sh, 26, 1), fbm(sh, 9, 11), fbm(sh, 3.2, 21); wind = fbm(sh, 5, 31, sx=7, ang=-38); m2 = m + (big - .5) * 1600
-    g = np.full(sh, 7, np.uint8); stones = mid * .6 + fin * .4
-    g[stones > .60 - .145 * step(5500, 14500, m2) + .24 * step(21500, 28000, m2)] = 8                                        # black stones: pans, then nearly everything, then pans again
-    sand = wind * .75 + fin * .25; g[sand > .70 - .03 * step(9000, 20000, m2) - .30 * step(21000, 31000, m2)] = 4              # sand: streaks along the wind, then sheets
-    g[(fin > .66) & (big > .5) & (g == 7)] = 6                                                                                # thorn and dry grass where the ochre ground holds a little water
+    g = np.full(sh, 7, np.uint8); mw = m + (mid - .5) * 700 + (fin - .5) * 160; mix = fin * .6 + mid * .4; cut = lambda lo, hi: (mw >= lo) & (mw < hi)
+    for lo, hi, main, other, share in CHAPTERS:   # (other: a second kind of ground in islands over this share of it, roughly)
+        c = cut(lo, hi); g[c] = main; g[c & (mix > .74 - .42 * share)] = other
+    sand = wind * .75 + fin * .25; g[sand > .73 - .33 * step(22000, 30000, m2)] = 4              # over all of it sand: streaks along the wind, then sheets
     # the Tafilalet: earth, palms, plots; thinning out from km 4.5 to 6.5
     oasis = (m < 6600) & (d < 1500 + 1800 * big) & (big * .5 + mid * .5 > .25 + .55 * step(4300, 6600, m)); r = np.random.default_rng(5); plot = r.random((ny // 5 + 2, nx // 4 + 2))[np.mgrid[:ny, :nx][0] // 5, np.mgrid[:ny, :nx][1] // 4]
     g[oasis] = np.where(plot < .38, 5, np.where(plot < .6, 1, np.where(plot < .68, 4, 10)))[oasis]; g[(m < 1500) & (d < 160)] = 10
@@ -73,19 +77,35 @@ def main():
     stars = len(D); along = lambda mm: (np.interp(mm, np.arange(len(rx)) * 10, rx), np.interp(mm, np.arange(len(rx)) * 10, rz))
     def off(mm, o):   # o metres to the rider's left of the road at mm (past the end: on along the last kilometre's line)
         a = along(max(0, min(END, mm) - 1200)); b = along(min(END, mm)); l = math.hypot(b[0] - a[0], b[1] - a[1]); dx, dz = (b[0] - a[0]) / l, (b[1] - a[1]) / l; e = max(0, mm - END); return b[0] + dx * e + dz * o, b[1] + dz * e - dx * o, math.degrees(math.atan2(-dz, dx))
-    clear = lambda x, z, r: np.hypot(rx - x, rz - z).min() > r
-    front = lambda mm: np.interp(mm, [26500, 29000, 31000, 33000, 34500, 35800, 37500, 40000], [2500, 1750, 1150, 720, 560, 640, 700, 950])
-    for row, (add, s0, s1, st) in enumerate(((0, .7, 1.15, 480), (430, 1.2, 1.75, 720), (1000, 1.7, 2.4, 1000))):
-        for mm in range(26600 + row * 260, END + 3600, st):
-            x, z, yaw = off(mm, front(mm) + add + Rn.uniform(-90, 90)); sc = Rn.uniform(s0, s1); clear(x, z, 260 + 230 * sc) and put(Rn.choice(('ma_duneridge', 'ma_duneridgeb')), x, z, yaw + Rn.uniform(-26, 26), sc, 1.5)
-    for mm, o, sc in ((30900, 2600, 1.5), (32600, 2000, 1.5), (34000, 1500, 1.5), (35300, 1350, 1.8), (36950, 1500, 2.5), (38400, 1600, 1.8)): x, z, yaw = off(mm, o); put('ma_dunestar' if sc < 1.7 else 'ma_dunestarb', x, z, yaw + 40, sc, 2)   # the Great Dune and its neighbours, over Merzouga
-    for mm in range(28800, END - 300, 170):   # crescents coming down to the road, more and nearer towards the end
+    # every dune's own outline (the foot that stands out of the ground), slid away from the road until it is as near as it is meant to be, and off the map's houses
+    KIT = json.load(open('models/maghreb/sahara.json')); foot = {}
+    for a in ('ma_dunestar', 'ma_dunestarb', 'ma_duneridge', 'ma_duneridgeb', 'ma_dunebarkhan'): p = np.frombuffer(base64.b64decode(KIT['assets'][a]['position']), '<i2').reshape(-1, 3) / KIT['positionScale']; p = p[p[:, 1] > (-1.3 if 'barkhan' in a else .8)]; foot[a] = p[::max(1, len(p) // 500), ::2]
+    road = cKDTree(np.stack([rx, rz], 1)); HO = np.array([((b[1] - W_) * KX, (N_ - b[0]) * KY) for b in H['buildings']]); HT = cKDTree(HO)
+    def slide(asset, mm, gap, turn, sc, sd=1, o0=None, sink=1.5, low_=True):
+        o = o0 or gap
+        for _ in range(60):
+            x, z, yaw = off(mm, o * sd); t = math.radians(yaw + turn); F = foot[asset] * sc; q = np.stack([x + F[:, 0] * math.cos(t) + F[:, 1] * math.sin(t), z - F[:, 0] * math.sin(t) + F[:, 1] * math.cos(t)], 1); near = road.query(q)[0].min(); hit = sum(1 for v in HT.query_ball_point(q, 9) if v)
+            if near >= gap and hit < 3: break
+            o += max(6, (gap - near) * .7) if near < gap else 30
+        else: return
+        if low_: put(asset, x, z, yaw + turn, sc, sink)
+        else: D.append([asset, round(N_ - z / KY, 6), round(W_ + x / KX, 6), round((yaw + turn) % 360, 1), round(sc, 2), None])
+    gap = lambda mm: np.interp(mm, [22500, 24500, 26500, 28000, 29200, 31500, 32000, 33200, 33700, 34600, 35200, 36500, 40000], [2600, 1700, 800, 260, 70, 60, 120, 120, 55, 55, 110, 130, 300])
+    k = 0
+    for mm in range(22600, END + 3200, 400):   # the front: star dunes, and long crests that run at a slant to the road, so one flank is in the sun and one is not
+        a = ('ma_dunestar', 'ma_duneridge', 'ma_dunestarb', 'ma_duneridgeb')[k % 4]; k += 1; big_ = 'star' in a; slide(a, mm + Rn.uniform(-60, 60), gap(mm) * Rn.uniform(.85, 1.3), Rn.uniform(0, 360) if big_ else Rn.choice((1, -1)) * Rn.uniform(22, 50) + 180 * (Rn.random() < .5), Rn.uniform(.45, .75) if big_ else Rn.uniform(.6, .95))
+    for mm in range(23200, END + 3600, 620): slide(Rn.choice(('ma_dunestar', 'ma_dunestarb')), mm, gap(mm) + Rn.uniform(260, 420), Rn.uniform(0, 360), Rn.uniform(1.05, 1.5))
+    for mm in range(24200, END + 3800, 950): slide(Rn.choice(('ma_dunestar', 'ma_dunestarb')), mm, gap(mm) + Rn.uniform(700, 950), Rn.uniform(0, 360), Rn.uniform(1.7, 2.3))
+    x, z, yaw = off(END + 250, 1150); put('ma_dunestarb', x, z, yaw + 40, 2.6, 2)                                                   # the Great Dune, over the finish
+    for mm in range(27000, END - 200, 105):   # crescents by the road, more and bigger towards the end, some on the right
         for sd in (1, -1):
-            if Rn.random() > (.35 + .5 * step(29000, 33500, mm)) * (1 if sd > 0 else .42): continue
-            o = (46 + Rn.random() ** 1.6 * np.interp(mm, [28800, 33000], [420, 230])) * sd; x, z, yaw = off(mm + Rn.uniform(-60, 60), o); sc = Rn.uniform(.4, 1.15) * min(1, abs(o) / 70); clear(x, z, 12 + 36 * sc) and D.append(['ma_dunebarkhan', round(N_ - z / KY, 6), round(W_ + x / KX, 6), round(208 + Rn.uniform(-16, 16), 1), round(sc, 2), None])
+            if Rn.random() < (.3 + .4 * step(27000, 31000, mm)) * (1 if sd > 0 else .55): slide('ma_dunebarkhan', mm, 8 + Rn.random() ** 1.5 * 60, Rn.uniform(-25, 25) + (180 if Rn.random() < .4 else 0), Rn.uniform(.5, 1.3) + .5 * step(29000, 33000, mm), sd, low_=False)
+    for mm in range(16600, END - 500, 70):    # and small ones that have walked up to the verge
+        for sd in (1, -1):
+            if Rn.random() < .06 + .4 * step(20500, 29000, mm) and not VIEW - 70 < mm < VIEW + 70: slide('ma_dunebarkhan', mm, 5.2 + Rn.random() ** 2 * 14, Rn.uniform(-20, 20) + (180 if Rn.random() < .5 else 0), Rn.uniform(.16, .42), sd, low_=False)
     json.dump(D, open('tools/morocco_erg.json', 'w'), separators=(',', ':')); print(stars, 'star dunes,', len(D), 'dunes in all')
     for a, la, lo, rot, sc, y in D:   # sand under and round every one
-        x, z = (lo - W_) * KX, (N_ - la) * KY; rr = {'ma_dunestar': 520, 'ma_dunestarb': 520, 'ma_duneridge': 300, 'ma_duneridgeb': 280, 'ma_dunebarkhan': 62}[a] * sc; g[np.hypot(X - x, Z - z) < rr * (.8 + .5 * fin)] = 4
+        x, z = (lo - W_) * KX, (N_ - la) * KY; rr = {'ma_dunestar': 520, 'ma_dunestarb': 520, 'ma_duneridge': 300, 'ma_duneridgeb': 280, 'ma_dunebarkhan': 55}[a] * sc; g[np.hypot(X - x, Z - z) < rr * (.8 + .5 * fin)] = 4
     LC.update(north=N_, south=S_, west=W_, east=E_, cellM=CELL, nx=nx, ny=ny, mlat=KY, mlon=KX); rest = body[LC['h']['$bin'][1]:] if not H.get('landcoverMap') else body[LC['h']['$bin'][1]:]; assert len(rest.strip(b'\0')) == 0, 'more in the file than the land cover'
     LC['h'] = {'$bin': [0, nx * ny]}; H['landcoverMap'] = keep; js = json.dumps(H, separators=(',', ':'), ensure_ascii=False).encode(); pad = (4 - (8 + len(js)) % 4) % 4
     open(P, 'wb').write(gzip.compress(b'BFTG' + struct.pack('<I', len(js)) + js + b'\0' * pad + g.tobytes(), 9, mtime=0)); print(nx, ny, round(os.path.getsize(P) / 1e3), 'kB', {int(a): int(b) for a, b in zip(*np.unique(g[d < 120], return_counts=True))})

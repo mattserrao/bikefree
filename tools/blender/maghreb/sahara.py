@@ -2,9 +2,10 @@
 [route polish, 18 Dec 2026] (owner: the route was "poor" twice: flat brown ground, dunes like orange slabs, no town)
 
   Sand     ma_dunestar, ma_dunestarb (star dunes: three and four arms from one summit, 100 m high at scale 1), ma_duneridge, ma_duneridgeb (long winding crests, 36 m),
-           ma_dunebarkhan (a crescent, 7 m, with ripples: near the road), ma_dunedrift (a tongue of blown sand for the verge)
+           ma_dunebarkhan (a crescent, 7 m, with ripples: by the road, small ones on the verge)
   Stone    ma_pierres (a pavement of dark desert-varnished stones), ma_dalle (a low broken ledge), ma_gara (a table hill), ma_khettara (the spoil rings of an old water gallery)
-  Built    ma_souk (24 m of arcades with shops), ma_dar, ma_darh (a low and a tall earth house), ma_mur (12 m of worn earth wall), ma_haima (a white camp under the dunes)
+  Built    ma_souk (24 m of arcades with shops), ma_dar, ma_darh (a low and a tall earth house), ma_mur (12 m of worn earth wall), ma_haima (a white camp under the dunes), ma_ruine (what is left of a ksar),
+           ma_chateau (a desert water tower)
 
 The sand and stone are plain numpy meshes with smooth normals on each side of a sharp crest; the buildings use maghreb.py's helpers.
     python3 tools/blender/maghreb/sahara.py        (a Python with the Blender module, as maghreb.py)
@@ -14,7 +15,7 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 OUT = 'models/maghreb/sahara.json'
 hexc = lambda h: np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)], float)
-CREAM, GOLD, DEEP, LEE, LEE_D = map(hexc, ('#d39a66', '#c08350', '#a86a3e', '#94582f', '#7c4826'))
+CREAM, GOLD, DEEP, LEE, LEE_D = map(hexc, ('#dba878', '#cb9260', '#b87f52', '#b07848', '#9c683e'))
 
 
 class Soup:
@@ -63,7 +64,7 @@ def ridge(S, n, m, crest, height, wind, lee, turn=0., at=(0, 0), ripple=0, base=
         S.grid(X, C)
 
 
-def star(arms, H=100., n=20, m=10):
+def star(arms, H=100., n=20, m=10, seed=0):
     """A star dune: winding arms down from one summit, hollows between them. arms: (direction, length, bend, waves), by rising direction; each hollow is its own sheet, so every arm is a sharp line."""
     S = Soup(); A = len(arms); aw = lambda q, r: arms[q % A][0] + (math.tau if q >= A else 0) + arms[q % A][2] * math.sin(r / arms[q % A][1] * arms[q % A][3]); Lm = max(a[1] for a in arms)
     def crest(q, r): L = arms[q % A][1]; t = r / L; return H * (max(0, 1 - t) ** 1.15 * (1 + .3 * t * math.sin(t * 9 + q * 2)) - .12 * max(0, t - .85))
@@ -75,11 +76,11 @@ def star(arms, H=100., n=20, m=10):
                 f = .5 - .5 * math.cos(math.pi * j / m) if i else j / m; th = a + (b - a) * f; h = -9.
                 for w, ar in ((q, a), (q + 1, b)):
                     d = r * abs(math.sin(min(math.pi / 2, abs(th - ar)))); al = r * max(0, math.cos(min(math.pi / 2, abs(th - ar)))); c0 = crest(w, al if abs(th - ar) > 1e-6 else r); W = max(c0, 4) * (2.6 if w == q else 1.75); h = max(h, (c0 + 9) * max(0, 1 - d / W) ** (1.35 if w == q else 1.12) - 9)
-                h = H if i == 0 else h; X[i, j] = (r * math.cos(th), r * math.sin(th), h); k = max(0, h / H) ** .7; C[i, j] = (DEEP * (1 - k) + (GOLD * .5 + CREAM * .5) * k) * (1 + .03 * math.sin(r * .05 + th * 9)) * (1 if j < m * .55 else .93)
+                h = H if i == 0 else h; X[i, j] = (r * math.cos(th), r * math.sin(th), h); k = max(0, h / H) ** .7; C[i, j] = (DEEP * (1 - k) + (GOLD * .5 + CREAM * .5) * k) * (1 + .03 * math.sin(r * .05 + th * 9)) * (1 if j < m * .55 else .95) * (1 + .05 * math.sin(h * .55 + math.sin(th * 5 + r * .02) * 2)) * (.975 + .05 * (((i * 7919 + j * 104729 + q * 31) % 97) / 97))
         S.grid(X, C)
     return S
-def dunestar(l=0): return star([(.35, 420, .22, 4.2), (2.5, 330, -.25, 3.6), (4.45, 440, .22, 4.8)], 100)
-def dunestarb(l=0): return star([(0., 300, .25, 4.4), (1.75, 440, -.2, 5.), (3.3, 280, .22, 3.4), (4.9, 380, -.25, 4.2)], 100)
+def dunestar(l): return star([(.35, 420, .22, 4.2), (2.5, 330, -.25, 3.6), (4.45, 440, .22, 4.8)], 100, *((34, 18), (18, 10))[l])
+def dunestarb(l): return star([(0., 300, .25, 4.4), (1.75, 440, -.2, 5.), (3.3, 280, .22, 3.4), (4.9, 380, -.25, 4.2)], 100, *((34, 14), (18, 8))[l])
 def long_ridge(seed, L=560., H=36., n=44, m=6):
     S = Soup(); r = random.Random(seed); a, b, c = r.uniform(0, 6), r.uniform(0, 6), r.uniform(0, 6); env = lambda t: max(0, math.sin(math.pi * t)) ** .55
     cr = lambda t: (-L + 2 * L * t, 46 * math.sin(t * 11 + a) + 26 * math.sin(t * 21 + b)); hh = lambda t: H * env(t) * (.72 + .3 * math.sin(t * 13 + c) + .16 * math.sin(t * 29 + a)) + .01
@@ -91,28 +92,20 @@ def duneridgeb(l=0): return long_ridge(8, 470., 40.)
 def dunebarkhan(l):
     S = Soup(); n, m, r = ((26, 30, 1), (14, 8, 0), (8, 3, 0))[l]
     ridge(S, n, m, lambda t: (-34 + 68 * t, -26 * (2 * t - 1) ** 2 + 1.5 * math.sin(t * 9)), lambda t: 7 * max(0, math.sin(math.pi * t)) ** .7 * (1 + .1 * math.sin(t * 8)) + .01, 4.6, 1.7, ripple=r, base=-1.2); return S
-def dunedrift(l):
-    """Blown sand lying on the verge: 26 m along x, its thin edge to the road (+y)."""
-    S = Soup(); n, m = ((20, 16), (10, 5), (5, 2))[l]; X = np.zeros((n + 1, m + 1, 3)); C = np.zeros((n + 1, m + 1, 3))
-    for i in range(n + 1):
-        t = i / n; w = math.sin(math.pi * t) ** .6; y1 = 3.4 * w * (1 + .22 * math.sin(t * 17)); y0 = -7.5 * w * (1 + .18 * math.sin(t * 11 + 2))
-        for j in range(m + 1):
-            u = j / m; y = y0 + (y1 - y0) * u; z = .72 * w * math.sin(math.pi * min(1, u * 1.02)) ** 1.1 * (.75 + .35 * math.sin(t * 9 + 1)) - .16 * (1 if j in (0, m) or i in (0, n) else 0); X[i, j] = (-13 + 26 * t, y, z); C[i, j] = (GOLD * .2 + CREAM * .8) * 1.1 * (1 + (.07 if j % 2 else -.06) * (l == 0))
-    S.grid(X, C); return S
-
 
 # ---------------------------------------------------------------- stone
 VARNISH = [hexc(c) for c in ('#453c38', '#52473f', '#5f5247', '#75624f', '#947a60', '#39332f')]
 def stone(S, r, x, y, w, h, k, c, z0=0.):
-    a0 = r.uniform(0, 6); P = [(x + math.cos(a0 + math.tau * i / k) * w * r.uniform(.7, 1.15), y + math.sin(a0 + math.tau * i / k) * w * r.uniform(.6, 1)) for i in range(k)]; T = [(x + (px - x) * .62 + r.uniform(-.1, .1) * w, y + (py - y) * .62, z0 + h * r.uniform(.8, 1.1)) for px, py in P]
-    for i in range(k): j = (i + 1) % k; S.face([(*P[i], z0 - .12), (*P[j], z0 - .12), T[j], T[i]], c * r.uniform(.8, 1.1))
-    S.face(T, c * 1.5)
+    """A weathered stone: a many-sided foot, a smaller shoulder leaning one way, a low peak off its middle; no two faces alike."""
+    a0 = r.uniform(0, 6); lx, ly = r.uniform(-.22, .22) * w, r.uniform(-.22, .22) * w; F = [(math.cos(a0 + math.tau * (i + r.uniform(-.25, .25)) / k), math.sin(a0 + math.tau * (i + r.uniform(-.25, .25)) / k), r.uniform(.7, 1.2)) for i in range(k)]; P = [(x + u * w * q, y + v * w * q * .8, z0 - .12) for u, v, q in F]
+    T = [(x + lx + u * w * q * .7, y + ly + v * w * q * .55, z0 + h * r.uniform(.45, .95)) for u, v, q in F]; pk = (x + lx * 1.6, y + ly * 1.6, z0 + h * 1.08)
+    for i in range(k): j = (i + 1) % k; S.face([P[i], P[j], T[j], T[i]], c * r.uniform(.8, 1.1)); S.face([pk, T[i], T[j]], c * r.uniform(1.1, 1.35))
 def pierres(l):
     """24 by 11 m of the hammada's pavement: dark stones of all sizes, closer together in places."""
     S = Soup(); r = random.Random(5); cl = [(r.uniform(-10, 10), r.uniform(-4, 4)) for _ in range(7)]; Q = []
-    for k in range(130): cx, cy = r.choice(cl); Q.append((r.gauss(cx, 2.6), r.gauss(cy, 1.7), r.choice((.12, .16, .2, .27, .36, .5, .7, .95)), r.choice(VARNISH)))
-    Q.sort(key=lambda q: -q[2]); Q = Q[:(130, 46, 14)[l]]
-    for x, y, w, c in Q: stone(S, r, max(-12, min(12, x)), max(-5.5, min(5.5, y)), w, w * .62, (6, 5, 4)[l], c)
+    for k in range(150): cx, cy = r.choice(cl); Q.append((r.gauss(cx, 2.6), r.gauss(cy, 1.7), r.choice((.1, .13, .16, .2, .26, .34, .46, .64)), r.choice(VARNISH)))
+    Q.sort(key=lambda q: -q[2]); Q = Q[:(110, 32, 9)[l]]
+    for x, y, w, c in Q: stone(S, r, max(-12, min(12, x)), max(-5.5, min(5.5, y)), w, w * .6, (6, 5, 4)[l], c)
     return S
 def dalle(l):
     """A ledge of the stone desert breaking out of the gravel, 40 m along x, 2.6 m high, its broken face to +y: black on top, ochre beds below, blocks fallen from it."""
@@ -198,21 +191,36 @@ def built():
             for i in range(4): a, b = B[i], B[(i + 1) % 4]; i != 2 and poly(M, [R(*a, -.2), R(*b, -.2), R(*b, 2.1), R(*a, 2.1)], '#eee2ca'); poly(M, [R(a[0] * 1.12, a[1] * 1.12, 2.05), R(b[0] * 1.12, b[1] * 1.12, 2.05), R(0, 0, 3.9)], '#f6eedc' if i % 2 else '#e6d6b8')
             poly(M, [R(-w, w, 0), R(-1, w, 0), R(-1.3, w, 2.1), R(-w, w, 2.1)], '#eee2ca'); poly(M, [R(1, w, 0), R(w, w, 0), R(w, w, 2.1), R(1.3, w, 2.1)], '#eee2ca'); poly(M, [R(-1.4, w, .05), R(1.4, w, .05), R(1.2, w + 3.2, .05), R(-1.2, w + 3.2, .05)], (RED, BLUE, RED)[q]); bx(M, x - .9, x + .9, y - .5, y + .5, 0, .5, SAF)
         [(cyl(M, 2.1 * math.cos(a), 5 + 2.1 * math.sin(a), 0, .3, .38, (RED, SAF, TEAL, BLUE)[k % 4], 7)) for k, a in enumerate([math.tau * k / 7 for k in range(7)])]; H.glow(-.35, .35, 4.65, 5.35, .05, .4, '#ff8a3a'); [(bar(M, (x, 4.5, 0), (x, 4.5, 1.5), .04, WOOD_D, 4), H.glow(x - .13, x + .13, 4.37, 4.63, 1.5, 1.85, '#ffc878')) for x in (-5, 5)]; return M
+    def ruine(lod):
+        """A ksar given up to the wind: 46 m of broken walls round nothing, a gate with no door, two stumps of towers, heaps of fallen earth."""
+        M = K.Mesh(f'ruine-{lod}'); r = random.Random(21); n = (14, 9, 5)[lod]
+        def broken(x0, y0, x1, y1, h, t=.55):
+            L = math.hypot(x1 - x0, y1 - y0); ux, uy = (x1 - x0) / L, (y1 - y0) / L; hh = [max(.4, h * (.62 + .38 * math.sin(k * 1.7 + x0)) + r.uniform(-.8, .5)) for k in range(n + 1)]; P = lambda k, s, z, w: (x0 + ux * L * k / n - uy * s * w, y0 + uy * L * k / n + ux * s * w, z)
+            for k in range(n):
+                c = r.choice((E, E_D, E, E_L)); [poly(M, [P(k, s, -.6, t), P(k + 1, s, -.6, t), P(k + 1, s, hh[k + 1], t * .55), P(k, s, hh[k], t * .55)], c) for s in (1, -1)]; poly(M, [P(k, 1, hh[k], t * .55), P(k + 1, 1, hh[k + 1], t * .55), P(k + 1, -1, hh[k + 1], t * .55), P(k, -1, hh[k], t * .55)], E_L)
+        broken(-23, 8, -3.2, 8, 4.6); broken(3.2, 8, 23, 8, 3.8); broken(-23, 8, -23, -16, 3.6); broken(23, 8, 23, -10, 2.6); broken(-23, -16, 8, -17, 2.8); broken(-12, 8, -12, -8, 3.2); broken(9, 3, 9, -12, 2.4)
+        for x, y, w, h in ((-3.9, 8, 1.5, 7.6), (3.9, 8, 1.5, 6.2), (-23, 8, 2.1, 8.6), (23, 8, 2, 4.6)): A = [(x - w, y - w, -1), (x + w, y - w, -1), (x + w, y + w, -1), (x - w, y + w, -1)]; T = [(x + sx * w * .74, y + sy * w * .74, h + r.uniform(-1.7, .4)) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))]; [poly(M, [A[i], A[(i + 1) % 4], T[(i + 1) % 4], T[i]], (E, E_D)[i % 2]) for i in range(4)]; poly(M, T, E_L)
+        bx(M, -2.6, 2.6, 7.5, 8.5, 3.9, 5.3, E_D); [dome(M, r.uniform(-20, 20), r.uniform(-13, 11), -.3, [(r.uniform(1.6, 3), 0), (1, .7), (0, 1.1)], E_D, 7) for _ in range(9 if lod < 2 else 3)]; return M
+    def chateau(lod):
+        """A water tower of the south: a drum on eight legs, a painted band, a ladder, a trough with a tap below."""
+        M = K.Mesh(f'chateau-{lod}'); n = seg(lod, 16, 10, 7); [bar(M, (2.4 * math.cos(a), 2.4 * math.sin(a), -.5), (2.2 * math.cos(a), 2.2 * math.sin(a), 8), .24, E_L, 5) for a in [math.tau * k / 8 for k in range(8)]]; cyl(M, 0, 0, 4, 4.3, 2.4, E_D, n); dome(M, 0, 0, 7.8, [(2.2, 0), (3.3, 1), (3.3, 3.6), (2.9, 4), (.6, 4.9), (0, 5)], E_L, n); cyl(M, 0, 0, 10.2, 10.9, 3.36, '#2f6f9a', n); cyl(M, 0, 0, -.5, 8, .4, E_D, 6); [bar(M, (3.45, s * .25, 0), (3.45, s * .25, 11.6), .04, DARK, 4) for s in (-1, 1)]; lod < 2 and [bar(M, (3.45, -.25, .5 * k), (3.45, .25, .5 * k), .03, DARK, 3) for k in range(1, 23)]; bx(M, -2, 2, 3.4, 4.4, -.2, .6, E_D); bx(M, -1.85, 1.85, 3.55, 4.25, .6, .62, '#4a8a94'); return M
     KO = sys.modules[K.export_lods.__module__]; assets = {}
-    for f in (souk, dar, darh, mur, haima):
+    for f in (souk, dar, darh, mur, haima, ruine, chateau):
         lods = []
         for l in range(3):
             H.G = K.Mesh('g'); lods.append([f(l).obj()])
             if l == 0: g = H.G
-        assets[f'ma_{f.__name__}'] = tuple(lods); KO.TRIM_OVERRIDE[f'ma_{f.__name__}'] = 'none' if f in (haima, mur) else 'plaster'
+        assets[f'ma_{f.__name__}'] = tuple(lods); KO.TRIM_OVERRIDE[f'ma_{f.__name__}'] = 'none' if f in (haima, mur, ruine, chateau) else 'plaster'
         if g.f: assets[f'ma_{f.__name__}-glow'] = ([g.obj()],)
     H.G = None; K.export_lods('models/maghreb/_built.json', assets, scale=50); p = 'models/maghreb/_built.json'; d = json.load(open(p))['assets']; os.remove(p); return d
 
 
 def main():
     os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..')); A = {}
-    for f in (dunestar, dunestarb, duneridge, duneridgeb, gara): A[f'ma_{f.__name__}'] = f().pack()   # (one level: seen from kilometres off, cheap as they are)
-    for f in (dunebarkhan, dunedrift, pierres, dalle, khettara):
+    for f in (duneridge, duneridgeb, gara): A[f'ma_{f.__name__}'] = f().pack()   # (one level: seen from kilometres off, cheap as they are)
+    for f in (dunestar, dunestarb):
+        for l in (0, 1): A[f'ma_{f.__name__}' + ('-lod1' if l else '')] = f(l).pack()
+    for f in (dunebarkhan, pierres, dalle, khettara):
         for l in range(3): A[f'ma_{f.__name__}' + (f'-lod{l}' if l else '')] = f(l).pack()
     A.update(built()); json.dump({'format': 'bikefree-scenery-1', 'positionScale': 50, 'note': 'The Sahara of the road to Merzouga: tools/blender/maghreb/sahara.py', 'assets': A}, open(OUT, 'w'), separators=(',', ':'))
     print({k: v['triangles'] for k, v in A.items()}, round(os.path.getsize(OUT) / 1e6, 2), 'MB')
