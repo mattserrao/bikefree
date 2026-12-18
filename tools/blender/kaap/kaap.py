@@ -407,7 +407,7 @@ ALL = [kar, karb, bakkie, vlag, benk, heining, kraam, klip]
 KITS = {'capepoint': ALL + [vuurtoring, pikkewyn, volstruis, bobbejaan, bontebok, hek, walvis, skuit, wrak, trembaan, winkel, winkelb, reling, lamp],
         'franschhoek': ALL + [windpomp, plaashuis, opstal, kelder, wingerd, wingerdf, monument, vate, trem, trekker, kerk, poort, skuit, skaap, bobbejaan],
         'swartberg': ALL + [windpomp, plaashuis, klipmuur, karoohuis, koedoe, skaap, donkiekar, ruine, krans, volstruis, bobbejaan, kerk],
-        'chapmans': ALL + [galery, net, strandhuis, woonstel, woonstelb, stadion, rooiwit, treiler, treilerb, skip, palm, reling, lamp, branders, sambreel, skuit, bobbejaan, winkel]}
+        'chapmans': [f for f in ALL if f not in (klip, heining)] + [net, woonstel, woonstelb, stadion, rooiwit, treiler, treilerb, skip, reling, lamp, branders, sambreel, skuit, bobbejaan]   }
 
 
 def main():
