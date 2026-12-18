@@ -12,7 +12,7 @@ w=simplify(presimplify(w),0.0012);
 const w1=JSON.parse(fs.readFileSync('node_modules/world-atlas/countries-110m.json'));
 const F=feature(w,w.objects.countries).features.filter(f=>f.id!=='010').concat(feature(w1,w1.objects.countries).features.filter(f=>f.id==='010'));
 const R={us:['840'],france:['250'],italy:['380'],spain:['724'],japan:['392'],colombia:['170'],andes:['604','068'],
- nz:['554'],vietnam:['704'],morocco:['504'],patagonia:['152','032'],australia:['036'],norway:['578'],alps:['756','040'],britain:['826'],safrica:['710'],greece:['300']};
+ nz:['554'],vietnam:['704'],morocco:['504'],patagonia:['152','032'],australia:['036'],norway:['578'],alps:['756','040'],britain:['826'],safrica:['710'],greece:['300'],taiwan:['158'],mannin:['833']};
 const box={greece:[19,34,30,42.5],france:[-6,41,10,52],spain:[-10,35.5,5,44.5],norway:[4,57,32,72],nz:[165,-48,180,-34],britain:[-9,49,3,61.5],safrica:[15,-36,34,-21],patagonia:[-80,-57,-53,-17],australia:[110,-45,155,-10]};
 const of=Object.fromEntries(Object.entries(R).flatMap(([k,l])=>l.map(i=>[i,k])));
 const unwrap=r=>{const o=[r[0].slice()];for(let i=1;i<r.length;i++){let x=r[i][0],p=o[i-1][0];while(x-p>180)x-=360;while(x-p<-180)x+=360;o.push([x,r[i][1]])}
@@ -21,6 +21,7 @@ const polys={};const put=(k,p)=>(polys[k]??=[]).push(p);
 const area=r=>{let a=0;for(let i=0,j=r.length-1;i<r.length;j=i++)a+=(r[j][0]-r[i][0])*(r[j][1]+r[i][1]);return Math.abs(a/2)};
 for(const f of F){const k=of[f.id];const P=f.geometry.type==='Polygon'?[f.geometry.coordinates]:f.geometry.coordinates;
  for(const p of P){if(area(unwrap(p[0]))<(k?0.008:0.02))continue;const c=p[0].reduce((s,q)=>[s[0]+q[0]/p[0].length,s[1]+q[1]/p[0].length],[0,0]);const b=box[k];
+  if(k==='us'&&c[0]<-154&&c[0]>-161&&c[1]>18&&c[1]<23){put('hawaii',p);continue}   // ([iconic] Hawaii is a region of its own on the menu)
   put(k&&(!b||(c[0]>b[0]&&c[0]<b[2]&&c[1]>b[1]&&c[1]<b[3]))?k:'land',p);}}
 for(const k in polys)polys[k]=polys[k].map(p=>{const q=p.map(unwrap);for(const r of q.slice(1)){const d=Math.round((q[0][0][0]-r[0][0])/360)*360;r.forEach(a=>a[0]+=d)}return q});
 for(const p of polys.land)if(p[0].some(a=>a[1]<-84)){const x=p[0].map(a=>a[0]);console.log('ant',p[0].length,Math.min(...x),Math.max(...x),area(p[0]))}

@@ -93,6 +93,12 @@
    "dades",
    "tichka",
    "marrakech"
+  ],
+  "WC": [
+   "stelvio",
+   "haleakala",
+   "wuling",
+   "snaefell"
   ]
  },
  "countries": {
@@ -154,7 +160,11 @@
   "merzouga": "MA",
   "dades": "MA",
   "tichka": "MA",
-  "marrakech": "MA"
+  "marrakech": "MA",
+  "stelvio": "IT",
+  "haleakala": "US",
+  "wuling": "TW",
+  "snaefell": "IM"
  },
  "achievements": [
   {
@@ -486,6 +496,17 @@
    "criteria": {
     "type": "region",
     "region": "MA"
+   }
+  },
+  {
+   "id": "general-region-wc",
+   "xp": 250,
+   "name": "World classics",
+   "description": "Ride the Stelvio, Haleakalā, Wuling Pass and Snaefell Mountain",
+   "group": "Places",
+   "criteria": {
+    "type": "region",
+    "region": "WC"
    }
   },
   {

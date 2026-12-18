@@ -14,11 +14,11 @@ import { countryOf } from './place-map.js';
 import { PLACE_HEROES } from './place-hero.js';
 import { ROUTE_HEROES } from './route-heroes.js';
 
-const CC = { 'United States': 'US', France: 'FR', Germany: 'DE', Colombia: 'CO', Italy: 'IT', Spain: 'ES', Japan: 'JP', Greece: 'GR', 'New Zealand': 'NZ', Norway: 'NO', Switzerland: 'CH', Austria: 'AT', 'South Africa': 'ZA', Australia: 'AU', Morocco: 'MA', Canada: 'CA', Peru: 'PE', Bolivia: 'BO' };
+const CC = { 'United States': 'US', France: 'FR', Germany: 'DE', Colombia: 'CO', Italy: 'IT', Spain: 'ES', Japan: 'JP', Greece: 'GR', 'New Zealand': 'NZ', Norway: 'NO', Switzerland: 'CH', Austria: 'AT', 'South Africa': 'ZA', Australia: 'AU', Morocco: 'MA', Hawaii: 'US', Taiwan: 'TW', 'Isle of Man': 'IM', Canada: 'CA', Peru: 'PE', Bolivia: 'BO' };
 // ([france, 15 Dec] owner: France its own region, Osnabrück in "Other"; the rows' order on the Routes screen)
-const REGION_OF = { FR: 'france', IT: 'italy', CO: 'colombia', PE: 'andes', BO: 'andes', ES: 'spain', JP: 'japan', GR: 'greece', NZ: 'nz', NO: 'norway', CH: 'alps', AT: 'alps', ZA: 'safrica', AU: 'australia', MA: 'morocco', US: 'us' };
+const REGION_OF = { FR: 'france', IT: 'italy', CO: 'colombia', PE: 'andes', BO: 'andes', ES: 'spain', JP: 'japan', GR: 'greece', NZ: 'nz', NO: 'norway', CH: 'alps', AT: 'alps', ZA: 'safrica', AU: 'australia', MA: 'morocco', TW: 'taiwan', IM: 'mannin', US: 'us' };
 // ([globe, 16 Dec] the countries first; Côte des Brumes the home island, after them)
-export const REGION_NAMES = { france: 'France', italy: 'Italy', colombia: 'Colombia', andes: 'Peru and Bolivia', spain: 'Spain', japan: 'Japan', greece: 'Greece', nz: 'New Zealand', norway: 'Norway', alps: 'Switzerland and Austria', safrica: 'South Africa', australia: 'Australia', morocco: 'Morocco', us: 'United States', brumes: 'Côte des Brumes', other: 'Other', mine: 'Your routes' };
+export const REGION_NAMES = { france: 'France', italy: 'Italy', colombia: 'Colombia', andes: 'Peru and Bolivia', spain: 'Spain', japan: 'Japan', greece: 'Greece', nz: 'New Zealand', norway: 'Norway', alps: 'Switzerland and Austria', safrica: 'South Africa', australia: 'Australia', morocco: 'Morocco', hawaii: 'Hawaii', taiwan: 'Taiwan', mannin: 'Isle of Man', classics: 'World Classics', us: 'United States', brumes: 'Côte des Brumes', other: 'Other', mine: 'Your routes' };
 
 /** A route's picture: its own (a preset's), its scenic route's, else its map's; null when it has none. */
 export function routePic(it) {
@@ -64,7 +64,7 @@ function factNow(it) {
       const country = /\b(CA|California|Montana|Pennsylvania|New York|Utah|Camillus|Skaneateles|Pittsburgh|PGH|CNY|SKAN)\b/.test(`${it.park} ${it.name}`) ? 'United States' : countryOf(`${it.park || ''} ${it.name || ''}`);
       const cc = CC[country] || (country === 'Abroad' ? 'US' : country.slice(0, 2).toUpperCase());
       const [where, ...rest] = String(it.name || '').replace(' (built-in)', '').split(' · ');
-      const region = it.group === 'My routes' || it.custom ? 'mine' : it.baseId === 'builtin-graph-longvalley' ? 'brumes' : it.velodrome || it.endless ? 'other' : REGION_OF[cc] || 'other';
+      const region = it.group === 'My routes' || it.custom ? 'mine' : it.baseId === 'builtin-graph-longvalley' ? 'brumes' : it.velodrome || it.endless ? 'other' : country === 'Hawaii' ? 'hawaii' : REGION_OF[cc] || 'other';
       const tags = new Set(it.tags || []);
       const kind = tags.has('out-and-back') ? 'Out & back' : tags.has('loop') || tags.has('laps') ? 'Loop' : it.stats?.oneWay ? 'Point to point' : null;
       return { id: it.id, item: it, name: rest.length && it.graph ? rest.join(' · ') : it.name.replace(' (built-in)', ''),
@@ -84,7 +84,7 @@ export function filterBarHtml(s, { region = true, search = false, extra = '', so
     ${search ? `<input type="search" class="rb-q" data-f="q" placeholder="Find a route" value="${escapeHtml(s.q)}" aria-label="Find a route">` : ''}
     ${chips('len', [['any', 'Any length'], ['short', 'Short'], ['medium', 'Medium'], ['long', 'Long']], s.len)}
     ${chips('hills', [['any', 'Any terrain'], ['flat', 'Flat'], ['rolling', 'Rolling'], ['mountain', 'Mountain']], s.hills)}
-    ${region ? `<select class="rb-sel" data-f="region" aria-label="Region">${[['all', 'All regions'], ...Object.entries(REGION_NAMES)].map(([v, l]) => `<option value="${v}" ${v === s.region ? 'selected' : ''}>${l}</option>`).join('')}</select>` : ''}
+    ${region ? `<select class="rb-sel" data-f="region" aria-label="Region">${[['all', 'All regions'], ...Object.entries(REGION_NAMES).filter(([k]) => k !== 'classics')].map(([v, l]) => `<option value="${v}" ${v === s.region ? 'selected' : ''}>${l}</option>`).join('')}</select>` : ''}
     <select class="rb-sel" data-f="sort" aria-label="Sort">${[['default', sortDefault], ['az', 'A–Z'], ['length', 'Shortest first'], ['climb', 'Least climbing first']].map(([v, l]) => `<option value="${v}" ${v === s.sort ? 'selected' : ''}>${l}</option>`).join('')}</select>
     ${extra}</div>`;
 }

@@ -174,6 +174,17 @@ export const KIT_ITEMS = [
     a: '#c4674a', b: '#7a3424', p: '#f0c08a', pattern: 'fade' },
   { id: 'jersey-zellige', slot: 'jersey', name: 'Zellige', how: 'Ride all four routes in Morocco', unlock: [{ type: 'achievement', ids: ['general-region-ma'] }],
     a: '#f4eee0', b: '#1f4a8f', p: '#2456a8', q: '#eaa62c', pattern: 'zellige' },
+  // ---------- jerseys: the World Classics ([iconic, 17 Dec] one for each road, one for all four; the hairpin pattern is a road folded up a mountain)
+  { id: 'jersey-stelvio', slot: 'jersey', name: 'Forty-eight', how: 'Finish on the Passo dello Stelvio', unlock: [{ type: 'achievement', ids: ['stelvio-stage', 'stelvio-climb'] }],
+    a: '#f4f6f8', b: '#4f7fae', p: '#c8322a', q: '#3f6a44', pattern: 'hairpins' },
+  { id: 'jersey-haleakala', slot: 'jersey', name: 'House of the Sun', how: 'Finish at the summit of Haleakalā', unlock: [{ type: 'achievement', ids: ['haleakala-stage', 'haleakala-climb'] }],
+    a: '#f2b45a', b: '#5a2f4a', p: '#c8445a', pattern: 'fade' },
+  { id: 'jersey-wuling', slot: 'jersey', name: 'Sea of cloud', how: 'Finish at Wuling', unlock: [{ type: 'achievement', ids: ['wuling-stage', 'wuling-climb'] }],
+    a: '#f6f2ea', b: '#2f7a74', p: '#e88fb0', pattern: 'fade' },
+  { id: 'jersey-snaefell', slot: 'jersey', name: 'Over the mountain', how: 'Finish in Douglas', unlock: [{ type: 'achievement', ids: ['snaefell-stage'] }],
+    a: '#2f5f44', b: '#1c3a2a', p: '#f2c81e', pattern: 'sash' },
+  { id: 'jersey-classics', slot: 'jersey', name: 'World classics', how: 'Ride the Stelvio, Haleakalā, Wuling Pass and Snaefell Mountain', unlock: [{ type: 'achievement', ids: ['general-region-wc'] }],
+    a: '#1f2f4a', b: '#142036', p: '#e8862c', q: '#f4efe2', pattern: 'hairpins' },
   // ---------- jerseys: racing and segments
   { id: 'jersey-climber', slot: 'jersey', name: 'Climber', how: 'Set the top time on a timed climb, or complete every climb on a map', unlock: [{ type: 'segmentTop', kind: 'climb' }, { type: 'achievement', ids: ['*-all-koms'] }],
     a: '#f6f6f2', b: '#d11f2a', p: '#d11f2a', pattern: 'polka' },
@@ -207,6 +218,7 @@ export const KIT_ITEMS = [
   { id: 'jersey-tour-cape', slot: 'jersey', name: 'Champion of the Cape', how: 'Win the Cape Tour', unlock: [{ type: 'tour', kind: 'win', tour: 'tour-cape' }], a: '#1f5f80', b: '#123c54', p: '#e8899f', q: '#f6e6da', pattern: 'protea' },   // [south africa]
   { id: 'jersey-tour-southern', slot: 'jersey', name: 'Champion of the Southern Cross', how: 'Win the Southern Cross Tour', unlock: [{ type: 'tour', kind: 'win', tour: 'tour-southern-cross' }], a: '#f6c428', b: '#c8921a', p: '#fff0b8', q: '#1f5a3e', pattern: 'wattle' },   // [australia]
   { id: 'jersey-tour-atlas', slot: 'jersey', name: 'Champion of the Atlas', how: 'Win the Tour de l’Atlas', unlock: [{ type: 'tour', kind: 'win', tour: 'tour-atlas' }], a: '#1f7a52', b: '#12492f', p: '#f0c24a', q: '#f4eee0', pattern: 'zellige' },   // [morocco]
+  { id: 'jersey-tour-classics', slot: 'jersey', name: 'Champion of the World Classics', how: 'Win the Tour of the World Classics', unlock: [{ type: 'tour', kind: 'win', tour: 'tour-world-classics' }], a: '#f4efe2', b: '#1f2f4a', p: '#d4a72c', q: '#1f2f4a', pattern: 'hairpins' },   // [iconic]
   { id: 'jersey-tour-alpine', slot: 'jersey', name: 'Alpine tour champion', how: 'Win the Alpine tour', unlock: [{ type: 'tour', kind: 'win', tour: 'alpine' }], a: '#f3f3ee', b: '#1f4fa8', p: '#c8202a', pattern: 'hoops' },
   { id: 'jersey-tour-westcoast', slot: 'jersey', name: 'West Coast champion', how: 'Win the West Coast tour', unlock: [{ type: 'tour', kind: 'win', tour: 'west-coast' }], a: '#1f6f8b', b: '#123f50', p: '#f2b134', pattern: 'fade' },
   { id: 'jersey-tour-upstate', slot: 'jersey', name: 'Upstate NY champion', how: 'Win the Upstate NY tour', unlock: [{ type: 'tour', kind: 'win', tour: 'upstate-ny' }], a: '#6b2d8f', b: '#2a1238', p: '#e8c547', pattern: 'sash' },
@@ -246,6 +258,7 @@ export const KIT_ITEMS = [
   { id: 'shorts-cape', slot: 'shorts', name: 'Cape', how: 'Win the Cape Tour', unlock: [{ type: 'tour', kind: 'win', tour: 'tour-cape' }], color: '#123c54' },   // [south africa]
   { id: 'shorts-southern', slot: 'shorts', name: 'Southern Cross', how: 'Win the Southern Cross Tour', unlock: [{ type: 'tour', kind: 'win', tour: 'tour-southern-cross' }], color: '#1f5a3e' },   // [australia]
   { id: 'shorts-atlas', slot: 'shorts', name: 'Atlas', how: 'Win the Tour de l’Atlas', unlock: [{ type: 'tour', kind: 'win', tour: 'tour-atlas' }], color: '#12492f' },   // [morocco]
+  { id: 'shorts-classics', slot: 'shorts', name: 'World Classics', how: 'Win the Tour of the World Classics', unlock: [{ type: 'tour', kind: 'win', tour: 'tour-world-classics' }], color: '#1f2f4a' },   // [iconic]
   // ---------- frames (main colour, accents)
   { id: 'frame-bikefree', slot: 'frame', name: 'bikefree', how: 'Your first bike', unlock: [{ type: 'default' }], a: '#1f2a44', b: '#ff7a1a' },
   { id: 'frame-rosso', slot: 'frame', name: 'Rosso', how: 'Reach level 5', unlock: [{ type: 'level', level: 5 }], a: '#b3121f', b: '#f4f4f0' },
@@ -294,6 +307,9 @@ export const KIT_ITEMS = [
   // ([morocco] earth walls and a blue door; lanterns at dusk)
   { id: 'frame-kasbah', slot: 'frame', name: 'Kasbah', how: 'Ride past the kasbahs of the Dadès', unlock: [{ type: 'achievement', ids: ['dades-kasbahs'] }], a: '#b4694a', b: '#2456a8', design: 'fade' },
   { id: 'frame-fanous', slot: 'frame', name: 'Lantern', how: 'Finish the Tour de l’Atlas', unlock: [{ type: 'tour', kind: 'finish', tour: 'tour-atlas' }], a: '#eaa62c', b: '#1f7a6a', design: 'fade' },
+  // ([iconic] dawn over the crater; British racing green with a straw-yellow line)
+  { id: 'frame-dawn', slot: 'frame', name: 'First light', how: 'Ride past every overlook on Haleakalā', unlock: [{ type: 'achievement', ids: ['haleakala-overlooks'] }], a: '#5a2f5a', b: '#f29a4a', design: 'fade' },
+  { id: 'frame-racing-green', slot: 'frame', name: 'Racing green', how: 'Finish the Tour of the World Classics', unlock: [{ type: 'tour', kind: 'finish', tour: 'tour-world-classics' }], a: '#1c4a34', b: '#f2d24a', design: 'twotone' },
   // ---------- wheels (the rims)
   { id: 'wheels-black', slot: 'wheels', name: 'Black rims', how: 'Your first wheels', unlock: [{ type: 'default' }], color: '#16171a' },
   { id: 'wheels-carbon', slot: 'wheels', name: 'Carbon rims', how: 'Reach level 25', unlock: [{ type: 'level', level: 25 }], color: '#2a2a2c' },
@@ -320,6 +336,7 @@ export const KIT_ITEMS = [
   { id: 'helmet-vuurtoring', slot: 'helmet', name: 'Lighthouse', how: 'Climb Smitswinkel on the Cape Point road', unlock: [{ type: 'achievement', ids: ['capepoint-smits'] }], color: '#e04a36' },   // [south africa]
   { id: 'helmet-galah', slot: 'helmet', name: 'Galah', how: 'Climb Mundi Mundi out of Silverton', unlock: [{ type: 'achievement', ids: ['silverton-mundi'] }], color: '#e88a9a' },   // [australia]
   { id: 'helmet-saffron', slot: 'helmet', name: 'Saffron', how: 'Climb from Taddert to the Tizi n’Tichka', unlock: [{ type: 'achievement', ids: ['tichka-climb'] }], color: '#f0a81e' },   // [morocco]
+  { id: 'helmet-snow', slot: 'helmet', name: 'June snow', how: 'Climb the Stelvio from Gomagoi', unlock: [{ type: 'achievement', ids: ['stelvio-climb'] }], color: '#e6eef5' },   // [iconic]
   // ---------- glasses ([home, 14 Dec] the aero visor's lens: the eyes are behind it)
   { id: 'glasses-dark', slot: 'glasses', name: 'Dark lens', how: 'Your first visor', unlock: [{ type: 'default' }], color: null },
   { id: 'glasses-smoke', slot: 'glasses', name: 'Smoke', how: 'Free', unlock: [{ type: 'free' }], color: '#4a4d52' },
@@ -339,6 +356,7 @@ export const KIT_ITEMS = [
   { id: 'glasses-atlantic-sa', slot: 'glasses', name: 'West Coast glare', how: 'Climb Chapman’s Peak', unlock: [{ type: 'achievement', ids: ['chapmans-chappies'] }], color: '#f29a4a' },   // [south africa]
   { id: 'glasses-swell', slot: 'glasses', name: 'Storm light', how: 'Ride past the Twelve Apostles and Loch Ard Gorge', unlock: [{ type: 'achievement', ids: ['apostles-wrecks'] }], color: '#f2cf7a' },   // [australia]
   { id: 'glasses-chergui', slot: 'glasses', name: 'Desert wind', how: 'Cross the hamada to the dunes', unlock: [{ type: 'achievement', ids: ['merzouga-hamada'] }], color: '#d98a3a' },   // [morocco]
+  { id: 'glasses-sunrise', slot: 'glasses', name: 'Sunrise', how: 'Finish at the summit of Haleakalā', unlock: [{ type: 'achievement', ids: ['haleakala-stage'] }], color: '#e8663a' },   // [iconic]
   // ---------- socks (a band above the shoe)
   { id: 'socks-none', slot: 'socks', name: 'No socks', how: 'Your first kit', unlock: [{ type: 'default' }], color: null },
   { id: 'socks-white', slot: 'socks', name: 'White', how: 'Free', unlock: [{ type: 'free' }], color: '#f0efe9' },
@@ -360,6 +378,7 @@ export const KIT_ITEMS = [
   { id: 'socks-pinotage', slot: 'socks', name: 'Pinotage', how: 'Finish at Theewaterskloof', unlock: [{ type: 'achievement', ids: ['franschhoek-stage'] }], color: '#6f1f38' },   // [south africa]
   { id: 'socks-snowpole', slot: 'socks', name: 'Snow pole', how: 'Climb from Fainter Creek to Falls Creek', unlock: [{ type: 'achievement', ids: ['falls-climb'] }], color: '#f07a2a' },   // [australia]
   { id: 'socks-menthe', slot: 'socks', name: 'Mint tea', how: 'Ride through Taddert and Imouzzer', unlock: [{ type: 'achievement', ids: ['tichka-villages'] }], color: '#4f9a5a' },   // [morocco]
+  { id: 'socks-azalea', slot: 'socks', name: 'Rhododendron', how: 'Ride through Dayuling and Xiaofengkou to the Hehuan lodge', unlock: [{ type: 'achievement', ids: ['wuling-stops'] }], color: '#e07a9e' },   // [iconic]
   // ---------- [1.3.0] the bike's shape (models/bike: looks only, the same ride)
   { id: 'bike-road', slot: 'bike', name: 'Road', how: 'Your first bike', unlock: [{ type: 'default' }], shape: 'road' },
   { id: 'bike-aero', slot: 'bike', name: 'Aero', how: 'Reach level 14', unlock: [{ type: 'level', level: 14 }], shape: 'aero' },
@@ -389,6 +408,7 @@ export const KIT_ITEMS = [
   { id: 'tyres-bain', slot: 'tyres', name: 'Bain’s road', how: 'Ride past Teeberg and Ou Tol on the Swartberg Pass', unlock: [{ type: 'achievement', ids: ['swartberg-pass'] }], color: '#a8623f' },   // [south africa]
   { id: 'tyres-coathanger', slot: 'tyres', name: 'Bridge grey', how: 'Cross the Sydney Harbour Bridge both ways', unlock: [{ type: 'achievement', ids: ['sydney-coathanger'] }], color: '#7f8c94' },   // [australia]
   { id: 'tyres-pise', slot: 'tyres', name: 'Red earth walls', how: 'Pass the six gates of Marrakech', unlock: [{ type: 'achievement', ids: ['marrakech-gates'] }], color: '#b4583c' },   // [morocco]
+  { id: 'tyres-kerb', slot: 'tyres', name: 'Painted kerb', how: 'Ride every famous corner of the Mountain Road', unlock: [{ type: 'achievement', ids: ['snaefell-corners'] }], color: '#c8322a' },   // [iconic]
   // ---------- [1.3.0] bar tape
   { id: 'tape-black', slot: 'tape', name: 'Black', how: 'Your first tape', unlock: [{ type: 'default' }], color: null },
   { id: 'tape-white', slot: 'tape', name: 'White', how: 'Free', unlock: [{ type: 'free' }], color: '#efeee9' },
@@ -412,6 +432,7 @@ export const KIT_ITEMS = [
   { id: 'tape-protea', slot: 'tape', name: 'Protea', how: 'Ride all four routes in South Africa', unlock: [{ type: 'achievement', ids: ['general-region-za'] }], color: '#e8899f', b: '#234a39', pattern: 'twotone' },   // [south africa]
   { id: 'tape-wattle', slot: 'tape', name: 'Green and gold', how: 'Ride all four routes in Australia', unlock: [{ type: 'achievement', ids: ['general-region-au'] }], color: '#f6c428', b: '#1f5a3e', pattern: 'twotone' },   // [australia]
   { id: 'tape-zellige', slot: 'tape', name: 'Blue and saffron', how: 'Ride all four routes in Morocco', unlock: [{ type: 'achievement', ids: ['general-region-ma'] }], color: '#2456a8', b: '#eaa62c', pattern: 'twotone' },   // [morocco]
+  { id: 'tape-classics', slot: 'tape', name: 'Navy and orange', how: 'Ride the Stelvio, Haleakalā, Wuling Pass and Snaefell Mountain', unlock: [{ type: 'achievement', ids: ['general-region-wc'] }], color: '#1f2f4a', b: '#e8862c', pattern: 'twotone' },   // [iconic]
   // ---------- [1.3.0] gloves
   { id: 'gloves-kit', slot: 'gloves', name: 'Black', how: 'Your first gloves', unlock: [{ type: 'default' }], color: null },
   { id: 'gloves-white', slot: 'gloves', name: 'White', how: 'Free', unlock: [{ type: 'free' }], color: '#efeee9' },
@@ -428,6 +449,7 @@ export const KIT_ITEMS = [
   { id: 'gloves-pikkewyn', slot: 'gloves', name: 'Penguin', how: 'Ride past Boulders to the reserve at Cape Point', unlock: [{ type: 'achievement', ids: ['capepoint-reserve'] }], color: '#2a2d32' },   // [south africa]
   { id: 'gloves-cockatoo', slot: 'gloves', name: 'Cockatoo', how: 'Ride through Bogong and Howmans Gap', unlock: [{ type: 'achievement', ids: ['falls-valley'] }], color: '#f6f2e4' },   // [australia]
   { id: 'gloves-babouche', slot: 'gloves', name: 'Yellow slippers', how: 'Finish at Merzouga', unlock: [{ type: 'achievement', ids: ['merzouga-stage'] }], color: '#f2c84a' },   // [morocco]
+  { id: 'gloves-straw', slot: 'gloves', name: 'Straw bale', how: 'Finish in Douglas', unlock: [{ type: 'achievement', ids: ['snaefell-stage'] }], color: '#d0b060' },   // [iconic]
   // ---------- [1.3.1] emotes (not worn: unlocked to play — js/app/emotes-ui.js, keys 1–7; js/world/rider.js EMOTES)
   { id: 'emote-arms-up', slot: 'emote', name: 'Arms up', how: 'Your first salute', unlock: [{ type: 'default' }], emote: 'armsUp', icon: '🙌' },
   { id: 'emote-wave', slot: 'emote', name: 'Wave', how: 'Free', unlock: [{ type: 'free' }], emote: 'wave', icon: '👋' },
@@ -448,6 +470,7 @@ export const KIT_ITEMS = [
   { id: 'emote-penguin', slot: 'emote', name: 'Penguin', how: 'Finish the Cape Tour', unlock: [{ type: 'tour', kind: 'finish', tour: 'tour-cape' }], emote: 'penguin', icon: '🐧' },   // [south africa]
   { id: 'emote-roo', slot: 'emote', name: 'Kangaroo', how: 'Finish the Southern Cross Tour', unlock: [{ type: 'tour', kind: 'finish', tour: 'tour-southern-cross' }], emote: 'roo', icon: '🦘' },   // [australia]
   { id: 'emote-the', slot: 'emote', name: 'Mint tea', how: 'Finish the Tour de l’Atlas', unlock: [{ type: 'tour', kind: 'finish', tour: 'tour-atlas' }], emote: 'the', icon: '🫖' },   // [morocco]
+  { id: 'emote-view', slot: 'emote', name: 'The view', how: 'Finish the Tour of the World Classics', unlock: [{ type: 'tour', kind: 'finish', tour: 'tour-world-classics' }], emote: 'view', icon: '🔭' },   // [iconic]
   // ---------- skin tones ([rider body, 13 Dec] owner: "skin tone"; all free to choose)
   { id: 'skin-1', slot: 'skin', name: 'Light', how: 'Free', unlock: [{ type: 'free' }], color: '#f1cfb3' },
   { id: 'skin-2', slot: 'skin', name: 'Fair', how: 'Free', unlock: [{ type: 'free' }], color: '#e5b893' },

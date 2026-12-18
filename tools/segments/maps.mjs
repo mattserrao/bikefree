@@ -970,6 +970,56 @@ export const MAPS = {
       return [...A, ...japanStage(ctx, 'the Opera House', 'Ride the Harbour Lights Grand Prix to the line by the Opera House'), ...standardAchievements(ctx, { name: 'Sydney', ride: 14, total: [100, 500], firstKom: 'First climber’s prize', allSprints: 'Harbour sprinter' })];
     },
   },
+  // [iconic, 17 Dec] the World Classics (the kit hangs on -stage, -climb, -overlooks, -stops, -corners: js/kit/catalog.js)
+  stelvio: {
+    kind: 'scene', name: 'Stelvio', banner: IT,
+    climbs: [{ name: 'Passo dello Stelvio', sub: 'Gomagoi to the pass', fromM: 6615, toM: 24190, slackM: 300 }, { name: 'La muraglia', sub: 'Franzenshöhe to the pass: the last twenty-two hairpins', fromM: 17910, toM: 24190, slackM: 250 }],
+    sprints: [{ name: 'Ponte Stelvio', sub: 'Up the valley from Prato', a: 300, b: 4000, lengthM: 800, maxAvg: 5 }],
+    achievements(ctx) {
+      const A = [], { sets } = ctx, c = seg(ctx, 'Passo dello Stelvio'), w = seg(ctx, 'La muraglia');
+      sets.bends = [['b48', 'Tornante 48', 8354], ['trafoi', 'Trafoi', 10388], ['weisser', 'Weisser Knott', 14531], ['franzen', 'Franzenshöhe', 17911], ['b1', 'Tornante 1', 24080]].map(([i, n, m]) => ctx.atPoint(i, n, m, 70));
+      A.push({ id: 'bends', name: 'Count them', description: 'Ride every bend from number 48 to number 1', icon: 'landmark', criteria: visit('bends') });
+      if (c) { A.push({ id: 'climb', name: 'Cima Classica', description: 'Climb from Gomagoi to the Passo dello Stelvio', icon: 'kom', criteria: c }); A.push({ id: 'climb-90', name: 'Grimpeur', description: 'Climb from Gomagoi to the Passo dello Stelvio in under 90 minutes', icon: 'kom', criteria: { ...c, maxS: 5400 } }); }
+      if (w) A.push({ id: 'muraglia', name: 'The whole wall', description: 'Climb from Franzenshöhe to the pass', icon: 'kom', criteria: w });
+      return [...A, ...italianStage(ctx, 'Passo dello Stelvio', 'Ride the Cima Classica to the line on the pass'), ...standardAchievements(ctx, { name: 'Stelvio', ride: 24, total: [100, 500], firstKom: 'First climber’s prize', allKoms: 'King of the Stelvio' })];
+    },
+  },
+  haleakala: {
+    kind: 'scene', name: 'Haleakalā', banner: US,
+    climbs: [{ name: 'Haleakalā', sub: 'The park gate to the summit', fromM: 0, toM: 17500, slackM: 250 }, { name: 'Above Leleiwi', sub: 'The red miles to the crater rim', fromM: 11430, toM: 16600, slackM: 250 }],
+    sprints: [{ name: 'Headquarters', sub: 'Through the shrubland', a: 1600, b: 5000, lengthM: 800, maxAvg: 7 }],
+    achievements(ctx) {
+      const A = [], { sets } = ctx, c = seg(ctx, 'Haleakalā');
+      sets.overlooks = [['halemauu', 'Halemauʻu', 7023], ['leleiwi', 'Leleiwi Overlook', 11430], ['kalahaku', 'Kalahaku Overlook', 13108], ['rim', 'The crater rim', 16583]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
+      A.push({ id: 'overlooks', name: 'Four views', description: 'Ride past Halemauʻu, Leleiwi and Kalahaku to the crater rim', icon: 'landmark', criteria: visit('overlooks') });
+      if (c) { A.push({ id: 'climb', name: 'House of the Sun', description: 'Climb from the park gate to the summit', icon: 'kom', criteria: c }); A.push({ id: 'climb-75', name: 'Before the sun is up', description: 'Climb from the park gate to the summit in under 75 minutes', icon: 'kom', criteria: { ...c, maxS: 4500 } }); }
+      return [...A, ...japanStage(ctx, 'Puʻu ʻUlaʻula', 'Ride to the line at the summit of Haleakalā'), ...standardAchievements(ctx, { name: 'Haleakalā', ride: 17, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of the crater' })];
+    },
+  },
+  wuling: {
+    kind: 'scene', name: 'Wuling Pass', banner: NZL,
+    climbs: [{ name: 'Wuling', sub: 'Dayuling to the pass', fromM: 4064, toM: 14126, slackM: 300 }, { name: 'The ramps of Hehuanshan', sub: 'Dayuling to Hongdoupo', fromM: 4300, toM: 7061, slackM: 250 }],
+    sprints: [{ name: 'Guanyuan', sub: 'Under the hemlocks', a: 300, b: 3000, lengthM: 600, maxAvg: 6 }],
+    achievements(ctx) {
+      const A = [], { sets } = ctx, c = seg(ctx, 'Wuling');
+      sets.stops = [['dayuling', 'Dayuling', 4064], ['xiaofengkou', 'Xiaofengkou', 9191], ['kenan', 'Kenan Pass', 11436], ['hehuan', 'Hehuan Lodge', 12782]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
+      A.push({ id: 'stops', name: 'Over the ridge', description: 'Ride through Dayuling, Xiaofengkou and the Kenan Pass to the Hehuan lodge', icon: 'landmark', criteria: visit('stops') });
+      if (c) { A.push({ id: 'climb', name: 'Highest road in Taiwan', description: 'Climb from Dayuling to Wuling', icon: 'kom', criteria: c }); A.push({ id: 'climb-50', name: 'Thin air', description: 'Climb from Dayuling to Wuling in under 50 minutes', icon: 'kom', criteria: { ...c, maxS: 3000 } }); }
+      return [...A, ...japanStage(ctx, 'Wuling', 'Ride to the stone at Wuling, 3,275 m'), ...standardAchievements(ctx, { name: 'Wuling Pass', ride: 14, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of Hehuanshan' })];
+    },
+  },
+  snaefell: {
+    kind: 'scene', name: 'Snaefell Mountain', banner: US,
+    climbs: [{ name: 'The Mountain', sub: 'Ramsey to Guthrie’s', fromM: 300, toM: 5000, slackM: 300 }],
+    sprints: [{ name: 'The Mountain Mile', sub: 'Along the top', a: 6000, b: 9000, lengthM: 1000, maxAvg: 3 }, { name: 'Glencrutchery Road', sub: 'Past the grandstand', a: 21700, b: 22420, lengthM: 400, maxAvg: 3 }],
+    achievements(ctx) {
+      const A = [], { sets } = ctx, c = seg(ctx, 'The Mountain');
+      sets.corners = [['hairpin', 'Ramsey Hairpin', 1140], ['gooseneck', 'The Gooseneck', 2719], ['bungalow', 'The Bungalow', 11403], ['windy', 'Windy Corner', 13932], ['creg', 'Creg-ny-Baa', 17149], ['signpost', 'Signpost Corner', 20636], ['governors', 'Governor’s Bridge', 21594]].map(([i, n, m]) => ctx.atPoint(i, n, m, 70));
+      A.push({ id: 'corners', name: 'Seven corners', description: 'Ride Ramsey Hairpin, the Gooseneck, the Bungalow, Windy Corner, Creg-ny-Baa, Signpost Corner and Governor’s Bridge', icon: 'landmark', criteria: visit('corners') });
+      if (c) { A.push({ id: 'climb', name: 'Up the Mountain', description: 'Climb from Ramsey to Guthrie’s', icon: 'kom', criteria: c }); A.push({ id: 'climb-20', name: 'Through the mist', description: 'Climb from Ramsey to Guthrie’s in under 20 minutes', icon: 'kom', criteria: { ...c, maxS: 1200 } }); }
+      return [...A, ...japanStage(ctx, 'Douglas', 'Ride over the Mountain to the line at the Grandstand'), ...standardAchievements(ctx, { name: 'Snaefell Mountain', ride: 22, total: [100, 500], firstKom: 'First summit prize', allSprints: 'Fastest on the island' })];
+    },
+  },
   // [morocco, 17 Dec] the Morocco row (the kit hangs on -stage, -hamada, -kasbahs, -lacets, -climb, -villages, -gates: js/kit/catalog.js)
   merzouga: {
     kind: 'scene', name: 'Merzouga', banner: ATLAS,

@@ -8,7 +8,7 @@
 // (`image`); the Tours tab groups them by `region`.
 const LV = (preset, name, sub, laps) => ({ item: `builtin-graph-${preset}`, name, ...(sub ? { sub } : {}), ...(laps > 1 ? { laps } : {}) });   // ([1.0.2] laps: a short circuit ridden more than once)
 const LV_IMG = (preset) => `routes/places/longvalley/${preset}.webp`;
-export const REGIONS = ['Côte des Brumes', 'Italy', 'Colombia', 'Peru and Bolivia', 'Spain', 'Japan', 'Greece', 'New Zealand', 'Norway', 'Switzerland and Austria', 'South Africa', 'Australia', 'Morocco', 'France', 'United States'];
+export const REGIONS = ['Côte des Brumes', 'Italy', 'Colombia', 'Peru and Bolivia', 'Spain', 'Japan', 'Greece', 'New Zealand', 'Norway', 'Switzerland and Austria', 'South Africa', 'Australia', 'Morocco', 'World Classics', 'France', 'United States'];
 export const TOURS = [
   { id: 'tour-kerbrume', name: 'Tour de Kerbrume', where: 'Côte des Brumes · the cobbles', region: 'Côte des Brumes', image: LV_IMG('lv-kerbrume-classic'), field: { size: 25, mode: 'teams' },
     stages: [LV('lv-kerbrume-circuit', 'Circuit de Kerbrume', 'Three laps of the cobbled circuit', 3), LV('lv-kerbrume-sprint', 'Sprint de Kerbrume'), LV('lv-kerbrume-classic', 'Classique de Kerbrume', 'The cobbled classic')] },
@@ -75,6 +75,10 @@ export const TOURS = [
   { id: 'tour-atlas', name: 'Tour de l’Atlas', where: 'Morocco · the dunes of Erg Chebbi, the Dadès Gorge, the High Atlas and the walls of Marrakech', region: 'Morocco', image: 'routes/places/dades.webp', field: { size: 30, mode: 'teams' },
     stages: [{ item: 'builtin-park-merzouga', name: 'Merzouga', sub: 'Flat and windy over the gravel to the dunes' }, { item: 'builtin-park-dades', name: 'Dadès Gorge', sub: 'A thousand kasbahs, then the hairpins' },
       { item: 'builtin-park-tichka', name: 'Tizi n’Tichka', sub: 'The mountain stage: over the High Atlas at 2,205 m' }, { item: 'builtin-park-marrakech', name: 'Marrakech', sub: 'Two laps of the red walls at sunset' }] },
+  // [iconic, 17 Dec] (owner: "own places plus one tour") four of the world's great climbs, east about: the Irish Sea, the Alps, Taiwan, the Pacific
+  { id: 'tour-world-classics', name: 'Tour of the World Classics', where: 'The Isle of Man, the Stelvio, Taiwan and Maui · four roads every cyclist knows by name', region: 'World Classics', image: 'routes/places/stelvio.webp', field: { size: 30, mode: 'teams' },
+    stages: [{ item: 'builtin-park-snaefell', name: 'Snaefell Mountain', sub: 'Over the mountain from Ramsey, and a very fast run down to Douglas' }, { item: 'builtin-park-stelvio', name: 'Stelvio', sub: 'The queen stage: 1,840 m up, forty-eight hairpins' },
+      { item: 'builtin-park-wuling', name: 'Wuling Pass', sub: 'Short, steep and very high, out of the trees and over the clouds' }, { item: 'builtin-park-haleakala', name: 'Haleakalā', sub: 'The last climb, to the sunrise at 10,000 feet' }] },
   // [france, 15 Dec] (owner: "Alp is stage 3, and a flat, fast finish is stage 4"; "1. Ventoux 2. Include Montmartre 3. Yes. Keep it"
   // — the Alpine tour stays beside it) the cobbles, the white mountain, the 21 bends, Paris
   { id: 'tour-legendes', name: 'Tour des Légendes', where: 'France · cobbles, two mountains and Paris', region: 'France', image: 'routes/places/paris.webp', field: { size: 30, mode: 'teams' },

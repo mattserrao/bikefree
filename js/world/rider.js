@@ -68,6 +68,9 @@ export const EMOTES = {
   penguin: { dur: 3.4, sitUp: 1, arms: (() => { const go = (o) => (t) => { const k = Math.min(1, Math.max(0, t / .35)), f = k * k * (3 - 2 * k), w = Math.sin(t * 15 + o); return [-.04 * f + .1 * (1 - f), (-.26 + .075 * w) * f - .2 * (1 - f), .25 + (.13 + .05 * w) * f]; }; return { R: go(0), L: go(.5) }; })() },
   // ([australia, 17 Dec] the kangaroo: both paws held up at the chest, hopping)
   roo: { dur: 3.4, sitUp: 1, arms: (() => { const go = (o) => (t) => { const k = Math.min(1, Math.max(0, t / .35)), f = k * k * (3 - 2 * k), h = Math.abs(Math.sin(t * 6.2)), w = Math.sin(t * 12.4 + o); return [(.17 + .03 * w) * f + .1 * (1 - f), (-.08 + .11 * h) * f - .2 * (1 - f), .25 - .13 * f]; }; return { R: go(0), L: go(.6) }; })() },
+  // ([iconic, 17 Dec] the view: sits up, a hand to the brow against the sun, looks one way along the skyline and then the other, and points at it)
+  view: { dur: 3.6, sitUp: 1, arms: { R: (t) => { const k = Math.min(1, t / .45), f = k * k * (3 - 2 * k), s = Math.sin(Math.max(0, t - .5) * 2.2) * .03; return [-.14 + .17 * f + s, -.2 + .6 * f, .24 - .04 * f]; },
+    L: (t) => { const k = Math.min(1, Math.max(0, (t - 1.7) / .5)), f = k * k * (3 - 2 * k); return [-.02 + .34 * f, -.3 + .5 * f, .26 + .2 * f]; } } },
   // ([morocco, 17 Dec] mint tea: the pot lifted high over the glass, poured, lowered, and poured again)
   the: { dur: 3.9, sitUp: 1, arms: { R: (t) => { const k = Math.min(1, Math.max(0, t / .4)), f = k * k * (3 - 2 * k), u = Math.max(0, t - .4) % 1.8, h = u < .9 ? Math.sin(u / .9 * Math.PI / 2) : Math.max(0, 1 - (u - .9) / .55); return [.26 * f + .1 * (1 - f), (-.02 + .44 * h) * f - .2 * (1 - f), .25 - .17 * f]; },
     L: (t) => { const k = Math.min(1, Math.max(0, t / .4)), f = k * k * (3 - 2 * k); return [.26 * f + .1 * (1 - f), -.16 * f - .2 * (1 - f), .25 - .13 * f]; } } },
@@ -181,7 +184,7 @@ function logoTexture(name) {
     }, undefined, () => { delete LOGOS[name]; reject(new Error(`logo ${name} failed to load`)); });
   });
 }
-const PATTERNS = { plain: 0, bands3: 1, hoops: 2, polka: 3, sash: 4, panel: 5, rainbow: 6, fade: 7, aguayo: 8, azulejo: 9, seigaiha: 10, meandros: 11, fern: 12, knit: 13, edelweiss: 14, protea: 15, wattle: 16, zellige: 17 };
+const PATTERNS = { plain: 0, bands3: 1, hoops: 2, polka: 3, sash: 4, panel: 5, rainbow: 6, fade: 7, aguayo: 8, azulejo: 9, seigaiha: 10, meandros: 11, fern: 12, knit: 13, edelweiss: 14, protea: 15, wattle: 16, zellige: 17, hairpins: 18 };
 const FRAME_DESIGNS = { plain: 0, fade: 1, splatter: 2, pearl: 3, twotone: 4 };   // [1.3.0]
 const TAPE_PATTERNS = { plain: 0, twotone: 1, camo: 2 };
 
@@ -292,6 +295,11 @@ function riderMaterial(map, kit = null, share = null) {
           }
           if (id < 7.5) return mix(uJP, uJA, smoothstep(.2, .8, t));                          // fade
           // [peru-bolivia] an aguayo: woven bands of unequal width, thin lines between, a row of diamonds in the wide one
+          if (id > 17.5) {   // [iconic] hairpins: one road folded up the mountain, a line of the second colour running up beside it, the peaks' snow at the shoulders
+            vec2 q = vRest.xy; float h = .052, r = q.y / h, k = floor(r), f = fract(r), s = mod(k, 2.) < .5 ? 1. : -1., w = .105, x = q.x * s, y = (x / w * .5 + .5);
+            float road = abs(f - clamp(y, 0., 1.)), bend = smoothstep(w * 1.02, w * .9, abs(q.x));
+            if (road < .16 && bend > .5) return uJP; if (road > .24 && road < .31 && bend > .5) return uJQ; return uJA;
+          }
           if (id > 16.5) {   // [morocco] zellige: eight-pointed stars set corner to corner, crosses of green between them, a saffron heart in each (an invented tiling)
             vec2 q = vRest.xy; q.x = abs(q.x); vec2 u = (fract(q / .058 + .5) - .5) * 2.; vec2 w = abs(u), d = abs(vec2(u.x + u.y, u.x - u.y)) * .7071;
             float s = min(max(w.x, w.y), max(d.x, d.y)) / .7, g = .07;   // (the star: a square and the same square turned an eighth, joined)
