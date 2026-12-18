@@ -42,12 +42,13 @@ export function makeGroundMaterial(palette, config = {}, farUniform = null, cano
   const sd = config.suite?.kit === 'common';
   // [osnabrueck] "litter": fall leaves on the lawns and verges (the scene's amount, 0–1): flecks near, their mean far
   const litter = +config.litter || 0;
-  const meadow = !!countryKey(config) && sd;   // [route polish 3, 17 Dec] a country route's grass: no tile to see, dry and lush and bare by turns
+  const desert = !!palette.desert && sd;   // [route polish, Merzouga] palette.desert: sand with ripples, gravel with stones; the country routes' grass below turned every second patch of it olive and dark
+  const meadow = !!countryKey(config) && sd && !desert;   // [route polish 3, 17 Dec] a country route's grass: no tile to see, dry and lush and bare by turns
   if (meadow && palette.turfNeutral == null) palette = { ...palette, turfNeutral: .75 };   // (a turf picture's own green over a green ground was neon: Alpe d'Huez)
   // [osn-v2e] opts.fields { tex, box: (x0, z0, cell) }: the scene's fields drawn in their crops' rows (stylized-terrain.js
   // from the landscape's fieldRaster: scene `fields`); none: the shader is unchanged
   const fields = opts.fields || null;
-  material.customProgramCacheKey = () => `bf-ground-pbr2-vista-${!!vk}-${!!vkCanopy}-${vkAttr}-${sd}-tn2${opts.noCut ? '-nocut' : ''}${litter ? '-litter' : ''}${meadow ? '-meadow' : ''}${fields ? '-fields' : ''}${palette.turfNeutral ? `-turf${palette.turfNeutral}` : ''}`;
+  material.customProgramCacheKey = () => `bf-ground-pbr2-vista-${!!vk}-${!!vkCanopy}-${vkAttr}-${sd}-tn2${opts.noCut ? '-nocut' : ''}${litter ? '-litter' : ''}${meadow ? '-meadow' : ''}${desert ? '-desert' : ''}${fields ? '-fields' : ''}${palette.turfNeutral ? `-turf${palette.turfNeutral}` : ''}`;
   // [subway] holes in the ground (a station's escalator shaft opening): up to 4 rectangles, each {a: (centre x, z,
   // along x, z), b: (half length, half width, on, 0)}, set by the kit that draws what is under them
   const holes = material.userData.holes = { a: { value: Array.from({ length: 4 }, () => new THREE.Vector4()) }, b: { value: Array.from({ length: 4 }, () => new THREE.Vector4()) } };
@@ -253,6 +254,26 @@ export function makeGroundMaterial(palette, config = {}, farUniform = null, cano
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.8, .82, .78), bfSnow);
         #endif
         ${vk ? vk.color : ''}
+        ${desert ? `{
+          float dk = (1. - bfCliff) * (1. - smoothstep(500., 1500., bfDistance));
+          if (dk > .01) {
+            float m90 = bfFbm(bp.xz * .011 + 3.), m20 = bfFbm(bp.xz * .05 + 21.), m4 = bfFbm(bp.xz * .27 + 77.), lum = dot(diffuseColor.rgb, vec3(.3, .59, .11));
+            float sand = smoothstep(.27, .4, lum + (m4 - .5) * .12);                                     // the palest ground is sand, the rest gravel and stones
+            diffuseColor.rgb *= 1. + ((m90 - .5) * .5 + (m20 - .5) * .45 + (m4 - .5) * .25) * dk;
+            diffuseColor.rgb *= mix(vec3(1.), vec3(1.14, 1.02, .8), dk * (.35 + .65 * sand));                  // (gold, not pink)
+            float n1 = 1. - smoothstep(30., 75., bfDistance);
+            if (n1 > 0.) {
+              float ph = dot(bp.xz, vec2(.62, .78)) * 9. + bfFbm(bp.xz * .35) * 9., w = abs(fract(ph / 6.2832) * 2. - 1.);
+              diffuseColor.rgb *= 1. + sand * n1 * (smoothstep(.1, .9, w) - .5) * .2 * (1. - smoothstep(.6, 2.2, fwidth(ph))) * smoothstep(.35, .6, m20 + .1);   // wind ripples, 0.7 m apart, in patches
+              for (int k = 0; k < 2; k++) {                                                             // stones of two sizes, each lit on one side
+                float cs = k == 0 ? .42 : .15; vec2 c = bp.xz / cs, id = floor(c), q = fract(c) - .5 - (vec2(hw21(id + 3.), hw21(id + 7.)) - .5) * .5; float sz = .14 + .2 * hw21(id + 11.), d = length(q * vec2(1., 1.25));
+                float st = (1. - smoothstep(sz * .8, sz, d)) * step(hw21(id + 19.), (k == 0 ? .3 : .5) * (1. - sand * .93) * smoothstep(.3, .6, m4 + .12)) * (1. - smoothstep(.5, 1.2, fwidth(c.x) + fwidth(c.y)));
+                vec3 sc = mix(vec3(.07, .058, .05), vec3(.36, .26, .18), pow(hw21(id + 29.), 2.)) * (1. + 1.1 * clamp(dot(q, uSurfSun.xz) / sz, -.6, 1.));
+                diffuseColor.rgb = mix(diffuseColor.rgb, sc, st * n1 * .9);
+              }
+            }
+          }
+        }` : ''}
         ${meadow ? `{
           float bfMk = (1. - bfCliff) * (1. - bfSnow) * (1. - smoothstep(500., 1500., bfDistance));
           if (bfMk > .01) {
