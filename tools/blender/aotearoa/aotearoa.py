@@ -1070,7 +1070,7 @@ KITS = {'aoraki': ALL + [hut, lodge, lupins, tarn, kea, tussock, scrub, centre, 
 DAY = {'aoraki', 'crown', 'queens'}   # [route polish, 18 Dec] kits whose windows are not lit
 
 
-TWO = {'jetliner', 'shelterbelt', 'lupins', 'tuftg', 'woolshedb', 'pub', 'golfgreen', 'rockstack', 'raupo', 'shingle', 'steamer', 'wharf', 'hotelq', 'marinaboat', 'boathouse', 'winery', 'oldbridge', 'stpeters', 'lakehotel', 'strip', 'beachboats', 'yachts'}   # in Queenstown's kit: near and far, no middle level
+TWO = {'hedge', 'jetliner', 'shelterbelt', 'lupins', 'tuftg', 'woolshedb', 'pub', 'golfgreen', 'rockstack', 'raupo', 'shingle', 'steamer', 'wharf', 'hotelq', 'marinaboat', 'boathouse', 'winery', 'oldbridge', 'stpeters', 'lakehotel', 'strip', 'beachboats', 'yachts'}   # in Queenstown's kit: near and far, no middle level
 
 
 def main():
@@ -1086,7 +1086,7 @@ def main():
                 lods.append([M.obj()])
                 if l == 0: g = G
             if f is gondola: lods = [lods[0]]
-            if kit == 'queens' and f in (lupins, tuftg, shelterbelt): lods = [lods[1], lods[2], lods[2]]   # (whole banks of them here: the lighter one near too)
+            if kit == 'queens' and f in (lupins, tuftg, shelterbelt, hedge): lods = [lods[1], lods[2], lods[2]]   # (whole banks of them here: the lighter one near too)
             assets[f'nz_{f.__name__}'] = tuple(lods) if len(lods) < 3 or kit != 'queens' or f.__name__ not in TWO else (lods[0], lods[2])
             if g.f and kit not in DAY: assets[f'nz_{f.__name__}-glow'] = ([g.obj()],)
         G = None
