@@ -6,3 +6,4 @@ Change this file on a branch to have every route photographed again on GitHub (.
 # phase 5: animals, cloth, crops, calmer greens (17 Dec, overnight)
 # phase 5, again: calmer flowers, nothing in the road (17 Dec, overnight)
 # final set of the night (17 Dec)
+# 18 Dec: cities (blocks, corners, street furniture)
