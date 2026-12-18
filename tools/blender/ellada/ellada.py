@@ -7,9 +7,12 @@ front faces +Y. A model with lit parts also exports them as `<name>-glow`.
 
   Everywhere   gr_proskynitari (a roadside shrine), gr_taverna (blue chairs under a reed roof), gr_periptero (a kiosk), gr_simaia (the flag),
                gr_pithoi (clay jars), gr_amaxi, gr_amaxib, gr_agrotiko (parked: invented), gr_elies (an olive plot)
-  Santorini    gr_ekklisia (a blue-domed church), gr_ekklisiab (a small one), gr_kampana (its bell wall), gr_mylos (a windmill), gr_spitia,
-               gr_spitiab, gr_spitiac (stacks of white cave houses), gr_toichos (6 m of white wall), gr_ampeli (basket vines), gr_plio (the ferry),
-               gr_kaiki (a fishing boat), gr_gaidouri (donkeys), gr_katafrakti (a layered lava crag), gr_bougainvillea
+  Santorini    gr_ekklisia (a blue-domed church), gr_ekklisiab (a small one), gr_kampana (its bell wall), gr_mylos (a windmill), gr_geitonia,
+               gr_geitoniab (white quarters climbing a slope above the road), gr_kaldera (one hung down the caldera's side: its top street at the
+               origin, its back doors to the road), gr_oia (the village over the finish), gr_toichos (6 m of white wall), gr_ampeli (a strip of
+               basket vines behind a lava wall), gr_pezoula (an old field terrace), gr_kanava (a cave winery), gr_limani (Athinios's quay: ticket
+               office, cafe, coach, lorries), gr_gourounes (hired quad bikes), gr_plio (the ferry), gr_kaiki (a fishing boat), gr_gaidouri (donkeys),
+               gr_bougainvillea (a garden wall and gate)
   Meteora      gr_vrachos, gr_vrachosb, gr_vrachosc (bare rock pillars), gr_megalo (the Great Meteoron on its rock), gr_varlaam, gr_rousanou,
                gr_triada, gr_nikolaos, gr_stefanos (monasteries on theirs), gr_petra (boulders), gr_dichty (the old net and winch)
   Olympus      gr_katafygio (a mountain refuge), gr_xoklisi (a stone chapel), gr_monidion (Saint Dionysios's monastery), gr_pigi (a spring), gr_xyla
@@ -156,14 +159,17 @@ def vaultroof(M, x0, x1, y0, y1, z, lod, col=ASP, shade=ASP_S):
 
 def ekklisia(lod):
     """The big church: a long white nave, the blue dome on its drum, two apses, a three-tier bell wall, a terrace."""
-    M = K.Mesh(f'ekklisia-{lod}'); bx(M, -8, 8, -9, 10, -2.5, .5, ASP_S); bx(M, -5, 5, -7, 5.5, .5, 6, ASP); bx(M, -7, 7, -3.6, 2.2, .5, 5, ASP); bx(M, -5.2, 5.2, -7.2, 5.7, 5.9, 6.3, ASP_S)
+    M = K.Mesh(f'ekklisia-{lod}'); bx(M, -8, 8, -9, 10, -4.5, .5, ASP_S); bx(M, -5, 5, -7, 5.5, .5, 6, ASP); bx(M, -7, 7, -3.6, 2.2, .5, 5, ASP); bx(M, -5.2, 5.2, -7.2, 5.7, 5.9, 6.3, ASP_S)
     vaultroof(M, -3, 3, -7, 5.5, 6.3, lod); bdome(M, 0, -1, 7.6, 3.4, lod, drum=1.7); cyl(M, 0, -7, .5, 4.6, 2.2, ASP, seg(lod, 12, 8, 6)); dome(M, 0, -7, 4.6, [(2.2, 0), (1.6, .9), (0, 1.5)], ASP, seg(lod, 12, 8, 6))
+    # [polish] its sides and back are seen too: tall blue-framed lights, a vestry with its own door
+    [shutwin(M, q, q * 7, y, 1.9, .7, 1.9, 'x') for q in (-1, 1) for y in (-2.2, .8)]; [shutwin(M, q, q * 5, y, 2.1, .6, 1.8, 'x') for q in (-1, 1) for y in (-5.4, 3.9)]
+    bx(M, -4.9, -1.9, -10, -7, -2.5, 3.1, ASP); bx(M, -5.05, -1.75, -10.15, -7, 3.1, 3.4, ASP_S); bx(M, -3.9, -2.9, -10.07, -10, .5, 2.5, BLE); shutwin(M, -1, -9.2, 0, 2.2, .55, 1.4, 'y'); [shutwin(M, -1, -7, u, 3.4, .6, 1.3, 'y') for u in (3.6,)]
     pane(M, 0, 5.5, .5, 1.6, 3, False); [pane(M, x, 5.5, 1.6, .8, 1.7) for x in (-3.3, 3.3)]; belfry(M, 0, 5.2, 5.2, 8.2, (3, 2, 1), lod)
     [bx(M, x0, x1, y0, y1, .5, 1.3, ASP) for x0, x1, y0, y1 in ((-8, -7.7, -9, 10), (7.7, 8, -9, 10), (-8, -1.6, 9.7, 10), (1.6, 8, 9.7, 10))]; [glow(x - .12, x + .12, 9.78, 9.92, 1.3, 1.6, FOS) for x in (-7.8, -4.6, 4.6, 7.8)]; return M
 
 
 def ekklisiab(lod):
-    M = K.Mesh(f'ekklisiab-{lod}'); bx(M, -3, 3, -4, 4, -2, .3, ASP_S); bx(M, -2.2, 2.2, -3.4, 2.8, .3, 3.4, ASP); vaultroof(M, -2.2, 2.2, -3.4, 2.8, 3.4, lod, BLE, ASP); pane(M, 0, 2.8, .3, 1, 2.1, False); belfry(M, 0, 2.7, 1.7, 4.7, (1,), lod); pane(M, 1.5, 2.8, 1.4, .4, .7); return M
+    M = K.Mesh(f'ekklisiab-{lod}'); bx(M, -3, 3, -4, 4, -4, .3, ASP_S); bx(M, -2.2, 2.2, -3.4, 2.8, .3, 3.4, ASP); vaultroof(M, -2.2, 2.2, -3.4, 2.8, 3.4, lod, BLE, ASP); pane(M, 0, 2.8, .3, 1, 2.1, False); belfry(M, 0, 2.7, 1.7, 4.7, (1,), lod); pane(M, 1.5, 2.8, 1.4, .4, .7); return M
 
 
 def kampana(lod): M = K.Mesh(f'kampana-{lod}'); bx(M, -2.4, 2.4, -.5, .5, -1.5, 3.2, ASP); arch(M, 0, .5, 0, 1.6, 2.4, '#3a5f94', lod); belfry(M, 0, 0, 4, 3.2, (3, 2, 1), lod); return M
@@ -171,7 +177,7 @@ def kampana(lod): M = K.Mesh(f'kampana-{lod}'); bx(M, -2.4, 2.4, -.5, .5, -1.5, 
 
 def mylos(lod):
     """A windmill: the round white tower, the reed cap, twelve spars with their canvas."""
-    M = K.Mesh(f'mylos-{lod}'); n = seg(lod, 16, 10, 7); cyl(M, 0, 0, -1.5, 6.8, 3.1, ASP, n, 2.7); cyl(M, 0, 0, 6.8, 9.4, 3.15, '#a98e62', n, .25); pane(M, 0, 2.95, 0, 1.1, 2.1, False); pane(M, 0, 2.75, 4, .7, .8)
+    M = K.Mesh(f'mylos-{lod}'); n = seg(lod, 16, 10, 7); cyl(M, 0, 0, -4, 6.8, 3.3, ASP, n, 2.7); cyl(M, 0, 0, 6.8, 9.4, 3.15, '#a98e62', n, .25); pane(M, 0, 2.95, 0, 1.1, 2.1, False); pane(M, 0, 2.75, 4, .7, .8)
     c = (0, 4.3, 7.6); bar(M, (0, 0, 7.6), (0, 4.8, 7.6), .16, XY_D, 5); m = (12, 12, 6)[lod]; R = 5.2
     for k in range(m):
         a, b = k / m * math.tau, (k + 1) / m * math.tau; p = (math.cos(a) * R, c[1], c[2] + math.sin(a) * R); q = (math.cos(b) * R * .8, c[1], c[2] + math.sin(b) * R * .8); bar(M, c, p, .05, XY, 3)
@@ -180,48 +186,10 @@ def mylos(lod):
     return M
 
 
-PASTEL = [ASP, ASP, ASP, '#f3ead6', '#f5dfcc', '#f0d4c2', '#e6ecf0', '#f7efdc']
-
-
-def cave(M, x, y, z, w, d, h, R, lod, vault, col):
-    """One cave house: a box or barrel front, blue door and panes, its terrace wall."""
-    bx(M, x - w / 2, x + w / 2, y - d, y, z - 2.6, z + h, col)
-    if vault: vaultroof(M, x - w / 2, x + w / 2, y - d, y, z + h, lod, col, col)
-    else: bx(M, x - w / 2 - .08, x + w / 2 + .08, y - d, y + .08, z + h, z + h + .28, ASP_S)
-    f = R.choice((BLE, BLE, '#5b8f9a', '#7a4a36')); dx = R.choice((-1, 1)) * w * .22; pane(M, dx, y, z, .95, 2.05, False, frame=f) if 0 else None
-    pane(M, x + dx, y, z, .95, 2.05, False, frame=f); pane(M, x - dx, y, z + .85, .9, 1.05, R.random() < .6, frame=f)
-    if vault and lod < 2: pane(M, x, y, z + h + .25, .6, .55, R.random() < .5, frame=f)
-    bx(M, x - w / 2, x + w / 2, y + 2.5, y + 2.75, z - 2.6, z + .75, ASP); bx(M, x - w / 2, x + w / 2, y, y + 2.5, z - .3, z, ASP_D)
-
-
-def houses(name, lod, W, rows, seed, step=3.4, church=None, flower=True):
-    """White houses stepping down a slope: each row stands on the one in front (front faces +Y, the fall line)."""
-    M = K.Mesh(f'{name}-{lod}'); R = random.Random(seed)
-    for r in range(rows):
-        y, z, x = -r * 5.2, r * step, -W / 2 + R.uniform(0, 1.5)
-        while x < W / 2 - 3:
-            w = R.uniform(3.6, 6.2); v = R.random() < .5
-            if not (church is not None and r == church[0] and abs(x + w / 2 - church[1]) < 4.8): cave(M, x + w / 2, y + R.uniform(-.5, .5), z, w, 5.4, R.uniform(2.7, 3.3), R, lod, v, R.choice(PASTEL))
-            if flower and R.random() < .2: dome(M, x + w, y + 2, z, [(.5, 0), (.8, .6), (.5, 1.3), (0, 1.6)], R.choice(('#c83a78', '#d8467e', PRA)), seg(lod, 7, 5, 4))
-            if lod < 2 and R.random() < .25: umbr(M, x + w * .5, y + 1.4, z, lod)
-            x += w + R.uniform(0, .5)
-    if church: r, x = church; y, z = -r * 5.2, r * step; bx(M, x - 3.6, x + 3.6, y - 6, y + 1, z - 3, z + 3.4, ASP); bdome(M, x, y - 2.5, z + 3.4, 2.4, lod); pane(M, x, y + 1, z, 1.1, 2.2, False); belfry(M, x, y + .9, 2.2, z + 3.4, (2, 1), lod)
-    return M
-
-
 def umbr(M, x, y, z, lod): bar(M, (x, y, z), (x, y, z + 2.2), .04, '#e6e0d0', 4); cyl(M, x, y, z + 2, z + 2.5, 1.2, '#f2ecdc', seg(lod, 8, 6, 4), .05)
-def spitia(lod): return houses('spitia', lod, 30, 5, 11, church=(3, 4))
-def spitiab(lod): return houses('spitiab', lod, 24, 4, 23)
-def spitiac(lod): return houses('spitiac', lod, 18, 3, 37, church=(1, -3))
 def toichos(lod): M = K.Mesh(f'toichos-{lod}'); bx(M, -3, 3, -.22, .22, -1.4, .85, ASP, skip=('b',)); bx(M, -3, 3, -.28, .28, .85, .97, ASP_S); return M
 
 
-def ampeli(lod):
-    """Santorini's vines, each wound into a basket on the pumice, 20 m square."""
-    M = K.Mesh(f'ampeli-{lod}'); R = random.Random(5); n = seg(lod, 8, 6, 4); s = (2.4, 2.4, 4)[lod]; k = int(19 / s)
-    for i in range(k):
-        for j in range(k): x, y = -9 + i * s + R.uniform(-.3, .3), -9 + j * s + R.uniform(-.3, .3); dome(M, x, y, -.1, [(.7, 0), (.85, .3), (.6, .55), (.15, .42)], R.choice(('#7f9648', '#8aa052', '#728a40')), n)
-    return M
 
 
 def plio(lod):
@@ -242,27 +210,214 @@ def plio(lod):
 
 def kaiki(lod, hullc='#f4f1e6', trim=BLE):
     M = K.Mesh(f'kaiki-{lod}'); ES.hull(M, 0, 0, 0, 8, 2.6, 1.25, hullc, '#b98a52', n=seg(lod, 9, 7, 5)); bx(M, -.9, .9, -2.4, -.4, 1, 2.6, '#f4f1e6'); bx(M, -1.05, 1.05, -2.6, -.2, 2.6, 2.72, trim); bar(M, (0, .8, 1), (0, .8, 4.4), .06, XY, 4); bar(M, (0, .8, 4.3), (0, 3.6, 1.4), .02, XY, 3); bx(M, -.75, .75, -.4, -.34, 1.7, 2.3, '#2c3a48'); return M
-def kaikib(lod): M = kaiki(lod, '#3f86b8', '#d8702c'); M.name = f'kaikib-{lod}'; return M
 
 
 def gaidouri(lod):
     M = ES.herd('gaidouri', lod, 4, 1.15, ('#8f8478', '#7a6e62', '#a3978a', '#6a5a4c'), 2.6, 21, '#5a5048', False, 0); return M
 
 
-def katafrakti(lod):
-    """A caldera crag: bands of red, black and grey lava and a pumice cap."""
-    M = K.Mesh(f'katafrakti-{lod}'); R = random.Random(6); n = (22, 13, 8)[lod]; z = -6; r = 9
-    for k, (h, c) in enumerate(((4, '#4b423e'), (3, '#8a4434'), (3.5, '#5f544c'), (2.5, '#a05a3e'), (3, '#6f645a'), (2, '#8a4434'), (3, '#d8cbb2'))):
-        r1 = r * R.uniform(.82, .97); P = [[(math.cos(i / n * math.tau) * q * (1 + .2 * math.sin(i * 1.9 + k) * math.cos(i * .7)), math.sin(i / n * math.tau) * q * .7 * (1 + .2 * math.sin(i * 1.9 + k) * math.cos(i * .7)), zz) for i in range(n)] for q, zz in ((r, z), (r1, z + h))]
-        for i in range(n): j = (i + 1) % n; M.face([P[0][i], P[0][j], P[1][j], P[1][i]], c)
-        z += h; r = r1 * .98
-    M.face([(math.cos(i / n * math.tau) * r, math.sin(i / n * math.tau) * r * .7, z) for i in range(n)], '#cfc3a8'); return M
+
+
+
+
+# ---------------------------------------------------------------- Santorini, the polish pass (18 Dec 2026): the white quarters built to be seen from the road
+LAVA, LAVA_D, LAVA_R, SUN, SEAGREEN = '#5b4a44', '#453a37', '#8a4b3a', '#f3ead6', '#5fc4c9'
+WASH = [ASP] * 7 + [SUN, '#f0cdb4', '#e9b79a', '#f2dfae', '#dfe9ee']   # (whitewash, and one house in four or five in the island's pinks and ochres)
+
+
+def arched(M, x, Y, z, w, h, lod, frame=BLE, fill='#2c3a48', lit=False):
+    """An arched door or window on a +Y wall: its painted frame, then its pane."""
+    def poly(m, r, z0, z1, d, col):
+        n = (7, 4, 2)[lod]; P = [(x - r, Y + d, z0), (x + r, Y + d, z0)] + [(x + r * math.cos(math.pi * k / n), Y + d, z1 + r * math.sin(math.pi * k / n)) for k in range(n + 1)]; m.face(P[::-1], col)
+    r = w / 2
+    if lod < 2: poly(M, r + .13, z - .02, z + h - r, .05, frame)
+    if not lit: poly(M, r, z, z + h - r, .08, fill)
+    elif G is not None: poly(G, r, z, z + h - r, .08, FOS)
+
+
+def shutwin(M, s, at, u, z, w, h, axis='x', col=BLE):
+    """A small blue-shuttered window on a side (axis x: the wall faces ±X) or back wall (axis y: ±Y)."""
+    for a, b, d, c in ((u - w / 2 - .34, u + w / 2 + .34, .05, col), (u - w / 2, u + w / 2, .08, '#2c3a48')):
+        q = sorted((at, at + s * d)); bx(M, *((*q, a, b) if axis == 'x' else (a, b, *q)), z, z + h, c)
+
+
+def mound(M, x, y, z, s, lod, R, cols=('#d23f86', '#c12f74', '#dd5f9a', '#b52a6c')):
+    """A bougainvillea heaped on a wall: overlapping lumps of two or three pinks, a little green under them."""
+    n = seg(lod, 7, 5, 4)
+    for k in range((7, 3, 1)[lod]):
+        a = k * 2.4; r = (.2 + .13 * k) * s; dome(M, x + math.cos(a) * r, y + math.sin(a) * r * .45, z + (.1 * math.sin(k * 1.7) + .1) * s, [(.26 * s, 0), (.42 * s, .2 * s), (.3 * s, .46 * s), (0, .56 * s)], PRA_D if k == 3 else R.choice(cols), n)
+
+
+def spiti(M, x, y, z, w, d, h, R, lod, kind, col, foot, back=False):
+    """One house, its front wall on y, its body behind: 'v' a barrel vault (door, two windows, a lunette), 'c' a cube with a parapet, 'o' a cube under a low white cupola, '2' two storeys with a terrace."""
+    f = R.choice((BLE, BLE, BLE, '#4f8f9a', '#7a4a36', '#2c6a8a')); H = h * 1.75 if kind == '2' else h; x0, x1 = x - w / 2, x + w / 2
+    bx(M, x0, x1, y - d, y, z - foot, z + H, col, skip=('b',))
+    if kind == 'v': vaultroof(M, x0, x1, y - d, y, z + H, lod, col, col)
+    else:
+        if lod < 1: [bx(M, *q, z + H, z + H + .38, ASP) for q in ((x0, x1, y - .2, y), (x0, x1, y - d, y - d + .2), (x0, x0 + .2, y - d, y), (x1 - .2, x1, y - d, y))]
+        else: bx(M, x0 - .05, x1 + .05, y - d, y + .05, z + H, z + H + .3, ASP, skip=('b',))
+        if kind == 'o': dome(M, x, y - d / 2, z + H, [(min(w, d) * .4, 0), (min(w, d) * .38, .5), (min(w, d) * .24, 1.25), (0, 1.6)], ASP, seg(lod, 12, 8, 6))
+    g = w * .3; arched(M, x if kind == 'v' else x - g, y, z, 1.05, 2.15, lod, f, f if R.random() < .6 else '#2c3a48')
+    for u in ((-g, g) if kind == 'v' else (g * .75,)): arched(M, x + u, y, z + .8, .72, 1.2, lod, f, lit=R.random() < .5)
+    if kind == 'v': arched(M, x, y, z + H + .18, .7, .75, lod, f, lit=R.random() < .4)
+    if kind == '2':
+        for u in (-g, g): arched(M, x + u, y, z + h + .35, .8, 1.6, lod, f, lit=R.random() < .5)
+    if R.random() < .6 and lod < 1 and kind != 'v': bx(M, x1 - .8, x1 - .3, y - d + .5, y - d + 1, z + H, z + H + 1.1, ASP); bx(M, x1 - .9, x1 - .2, y - d + .4, y - d + 1.1, z + H + 1.1, z + H + 1.22, ASP_D)
+    if lod < 1: [shutwin(M, s, at, y - d / 2, z + 1, .7, .95, 'x', f) for s, at in ((-1, x0), (1, x1))]
+    if back:
+        shutwin(M, -1, y - d, x + g, z + 1, .75, 1, 'y', f); bx(M, x - g - .55, x - g + .55, y - d - .06, y - d, z, z + 2.15, f)
+        if kind == '2': [shutwin(M, -1, y - d, x + u, z + h + .7, .75, 1.1, 'y', f) for u in (-g, g)]
+
+
+def terrace(M, x0, x1, y, z, deep, foot, R, lod):
+    """A row's terrace: its floor, the white wall at its edge with a step down in it, now and then a pool, a parasol, pots, a bougainvillea."""
+    bx(M, x0, x1, y, y + deep, z - foot, z - .04, ASP, skip=('b',)); 
+    if lod < 2: M.face([(x0, y, z + .01), (x1, y, z + .01), (x1, y + deep - .26, z + .01), (x0, y + deep - .26, z + .01)], '#d9cfbd'); bx(M, x0, x1, y + deep - .26, y + deep, z - .04, z + .62, ASP, skip=('b',))
+    q = R.random(); c = (x0 + x1) / 2
+    if q < .2 and x1 - x0 > 4: bx(M, c - 1.6, c + 1.6, y + .7, y + deep - .5, z, z + .06, SEAGREEN, skip=('b',)); bx(M, c - 1.85, c + 1.85, y + .5, y + deep - .3, z, z + .03, ASP, skip=('b',))
+    elif q < .5:
+        if lod < 1: umbr(M, c + R.uniform(-1, 1), y + deep * .5, z, lod)
+    elif q < .68: mound(M, x0 + .8, y + .5, z + .5, 1.9, lod, R)
+    if R.random() < .6 and lod == 0: dome(M, x1 - .6, y + deep - .7, z, [(.18, 0), (.32, .35), (.22, .62)], KER, 6); dome(M, x1 - .6, y + deep - .7, z + .6, [(.3, 0), (.34, .25), (0, .55)], PRA, 5)
+
+
+def quarter(name, lod, W, rows, seed, step, deep, foot, up=1, church=None, solid=False, back=False, taper=0., tall=.16, terr=2.4):
+    """A white quarter on a slope: rows of houses, each on its terrace, a stepped lane through them. up=1: the rows climb away behind the first
+    (which stands at the origin); up=-1: the first stands on the rim at the origin and the rest go down the slope in front of it."""
+    M = K.Mesh(f'{name}-{lod}'); R = random.Random(seed); lane = R.uniform(-W * .12, W * .12)
+    for r in range(rows):
+        y, z = (-r * deep, r * step) if up > 0 else (r * deep, -r * step); half = W / 2 * (1 - taper * r / max(1, rows - 1)) if up > 0 else W / 2 * (1 - taper * (r / max(1, rows - 1) if r else .15))
+        ft = foot + (r * step if solid and up > 0 else 0); x = -half + R.uniform(0, 1.2); off = R.uniform(-.5, .5)
+        while x < half - 3.2:
+            w = R.uniform(3.9, 6.2); lx = lane + math.sin(r * 1.3) * 1.5
+            if x < lx + 1 and x + w > lx - 1: x = lx + 1; continue
+            c = x + w / 2; ch = next((q for q in church or () if q[0] == r and abs(c - q[1]) < 5.2), None)
+            if ch is None:
+                q = random.Random(R.random()); kd = '2' if q.random() < tall else q.choice('vvvcco'); yy = y + q.uniform(-.35, .35) + off; spiti(M, c, yy, z, w, deep - terr, q.uniform(2.7, 3.2), q, lod, kd, q.choice(WASH), ft, back and r == 0); terrace(M, x, x + w, yy, z, terr, ft, q, lod)   # (a house's own dice: the same house at every level of detail)
+            x += w + R.choice((0, 0, .25, .6))
+        if r < rows - 1 or up < 0:   # the lane's steps
+            n = (9, 4, 1)[lod]; lx = lane + math.sin(r * 1.3) * 1.5; s = 1 if up > 0 else -1
+            for k in range(n):
+                a = y + terr - s * deep * k / n; b = a - s * deep / n; zz = z + (step * (k + 1) / n if up > 0 else -step * k / n); bx(M, lx - .95, lx + .95, min(a, b), max(a, b), zz - ft - .8, zz, ('#e6dccb', ASP)[k % 2], skip=('b',))
+    for r, cx, rad, bell in church or ():
+        y, z = (-r * deep, r * step) if up > 0 else (r * deep, -r * step); s = rad / 2.4; ft = foot + (r * step if solid and up > 0 else 0)
+        bx(M, cx - 3.4 * s, cx + 3.4 * s, y - 6.4 * s, y + .4, z - ft, z + 3.5 * s, ASP, skip=('b',)); bx(M, cx - 3.55 * s, cx + 3.55 * s, y - 6.55 * s, y + .55, z + 3.3 * s, z + 3.6 * s, ASP_S); vaultroof(M, cx - 1.7 * s, cx + 1.7 * s, y - 6.4 * s, y + .4, z + 3.5 * s, lod)
+        bdome(M, cx, y - 3 * s, z + 3.9 * s, rad, lod, drum=1.1 * s); arched(M, cx, y + .4, z, 1.2, 2.5, lod, BLE, BLE); [arched(M, cx + u, y + .4, z + 1.1, .6, 1.3, lod, BLE, lit=True) for u in (-2.1 * s, 2.1 * s)]
+        if lod < 2: [shutwin(M, q, cx + q * 3.4 * s, y - 3 * s, z + 1.3, .6, 1.3, 'x') for q in (-1, 1)]
+        if bell: belfry(M, cx + bell * 2.6 * s, y + .3, 2.5, z + 3.5 * s, (2, 1), lod)
+        terrace(M, cx - 3.4 * s, cx + 3.4 * s, y + .4, z, terr, ft, random.Random(1), 2)
+    return M
+
+
+def geitonia(lod): return quarter('geitonia', lod, 36, 4, 12, 2.0, 7.4, 3.2, church=((2, 8, 2.2, -1),), taper=.35)
+def geitoniab(lod): return quarter('geitoniab', lod, 26, 3, 29, 1.9, 7.4, 3.2, taper=.3, tall=.3)
+def kaldera(lod): return quarter('kaldera', lod, 42, 4, 17, 2.0, 5.8, 4.6, up=-1, church=((0, -9, 2.7, 1), (1, 12, 1.9, 0)), back=True, taper=.45, tall=.3)
+def oia(lod):
+    """Oia as the rider meets it at the line: six terraces of white houses climbing the last ridge, three blue domes over them."""
+    return quarter('oia', lod, 52, 6, 41, 3.0, 5.6, 8, church=((1, 13, 2.2, 1), (3, -9, 3.1, -1), (4, 9, 2.4, 1)), solid=True, taper=.5, tall=.12)
+
+
+def limani(lod):
+    """Athinios: the quay's concrete apron (x -28..55 along the road, its edge toward the road at y 17), the ticket office and the cafe under the awnings, a
+    coach, two lorries waiting for the boat, bollards, a lamp mast, nets and crates."""
+    M = K.Mesh(f'limani-{lod}'); R = random.Random(8); bx(M, -28, 55, -18, 17, -5, 0, '#b3a999', skip=('b',)); bx(M, -28, 55, -18, -17.2, 0, .5, '#8f867a')
+    for k in range((9, 5, 0)[lod]): bx(M, -27 + 9 * k, -26.4 + 9 * k, -16.6, -16, 0, .7, '#3a3f44')
+    for x0, x1, h, c, aw in ((-22, -8, 3.6, ASP, BLE), (-7, 8, 6.6, SUN, '#f4f1e6'), (9, 21, 3.6, ASP, BLE), (22, 34, 6.4, '#f0cdb4', BLE)):
+        bx(M, x0, x1, -15, -7, -.5, h, c, skip=('b',)); bx(M, x0 - .15, x1 + .15, -15.15, -6.85, h, h + .4, ASP); m = int((x1 - x0) / 3.2); w = (x1 - x0) / m
+        for k in range(m):
+            cx = x0 + w * (k + .5); arched(M, cx, -7, .05, 1.7, 2.7, lod, BLE, lit=(k + int(x0)) % 3 != 0)
+            if h > 5: arched(M, cx, -7, 3.9, 1.0, 1.8, lod, BLE, lit=k % 2 == 0)
+        n = (10, 6, 3)[lod]
+        for k in range(n): a, b = x0 + (x1 - x0) * k / n, x0 + (x1 - x0) * (k + 1) / n; q = [(a, -6.9, 3.35), (b, -6.9, 3.35), (b, -3.8, 2.75), (a, -3.8, 2.75)]; M.face(q[::-1], aw if k % 2 else '#f4f1e6'); M.face(q, '#cfc6b4')
+        if lod < 2: [bar(M, (x, -3.85, 0), (x, -3.85, 2.75), .05, '#e2ddd0', 4) for x in (x0 + .2, x1 - .2)]
+    if lod < 2: [chairset(M, x, y, lod, BLE) for x in (-5, -1.5, 2, 5.5) for y in (-5.3, -2.6)]
+    # a coach and two lorries
+    def lorry(x, y, cab, box):
+        bx(M, x - 5, x + 2.4, y - 1.25, y + 1.25, .95, 3.7, box); bx(M, x + 2.7, x + 4.8, y - 1.2, y + 1.2, .6, 2.9, cab); bx(M, x + 4.8, x + 4.86, y - 1.05, y + 1.05, 1.7, 2.7, GLASS); bx(M, x - 5, x + 4.6, y - .9, y + .9, .55, .95, '#3a3f44')
+        for wx in (-4, -2.8, 3.6): [NP_tyre(M, x + wx, y + s * 1.1, lod) for s in (-1, 1)]
+    lorry(40, -2, '#d8d4c8', '#e9e4d8'); lorry(40, 3.4, '#b5483a', '#6f9ab8')
+    bx(M, 14, 25.5, .2, 2.75, .45, 3.3, '#eef0ee'); bx(M, 14, 25.5, .16, 2.79, .45, 1.2, BLE); [bx(M, 14.4, 25.2, *q, 1.75, 2.75, GLASS) for q in ((.14, .2), (2.75, 2.81))]; bx(M, 25.5, 25.56, .4, 2.55, 1.3, 2.9, GLASS); [NP_tyre(M, x, y, lod) for x in (16, 23.2) for y in (.35, 2.6)]
+    for x in (-25, 12, 50): cyl(M, x, 14.5, 0, 9, .13, '#8d9294', seg(lod, 7, 5, 4), .08); bar(M, (x, 14.5, 8.8), (x, 12.6, 9.2), .06, '#8d9294', 4); glow(x - .25, x + .25, 12.2, 12.9, 9.1, 9.2, '#ffe2ae')
+    for k in range((10, 6, 2)[lod]): x, y = -16 + R.uniform(-5, 5), 3 + R.uniform(-3, 3); bx(M, x - .45, x + .45, y - .3, y + .3, 0, R.choice((.35, .7)), R.choice(('#3f86b8', '#d8702c', '#e9e4d8', '#c9a24a')))
+    dome(M, -22, 5, 0, [(1.6, 0), (1.5, .35), (.8, .7), (0, .85)], '#d8a03c', seg(lod, 9, 7, 5)); dome(M, -19, 7.4, 0, [(1.2, 0), (1.1, .3), (0, .65)], '#4f8f7a', seg(lod, 9, 7, 5)); return M
+
+
+def NP_tyre(M, x, y, lod):
+    n = seg(lod, 10, 7, 5); P = [(x + math.cos(k / n * math.tau) * .48, .48 + math.sin(k / n * math.tau) * .48) for k in range(n)]
+    for (a, b), (c, d) in zip(P, P[1:] + P[:1]): M.face([(a, y - .16, b), (a, y + .16, b), (c, y + .16, d), (c, y - .16, d)], '#2a2d30')
+    M.face([(a, y - .16, b) for a, b in P], '#4a4e52'); M.face([(a, y + .16, b) for a, b in P][::-1], '#4a4e52')
+
+
+def drywall(M, x0, x1, y, z, h, lod, R, col=(LAVA, LAVA_D, '#6b5a52', LAVA_R), foot=1.6):
+    """A dry wall of black and red lava: uneven blocks in two or three courses."""
+    n = max(1, int((x1 - x0) / (.9, 1.8, 5)[lod])); m = (3, 2, 1)[lod]; e = (x1 - x0) / n
+    for j in range(m):
+        for i in range(n):
+            a = x0 + e * i + (e * .5 * (j % 2) if n > 1 else 0); b = min(x1, a + e * .97); q = R.uniform(-.07, .07)
+            if b - a > .1: bx(M, a, b, y - .3 + q, y + .3 + q, z - (foot if j == 0 else 0) + h * j / m, z + h * (j + 1) / m + (R.uniform(-.05, .09) if j == m - 1 else 0), col[min(3, int(R.random() ** 1.6 * 4))], skip=('b',) if j else ('b',))
+
+
+def kouloura(M, x, y, z, s, lod, R):
+    """A basket vine: the old wood wound in a ring, the leaves over it, open in the middle."""
+    n = seg(lod, 7, 5, 4); c = R.choice(('#86a04c', '#93ac58', '#76923f', '#9bb062')); P = [(.5, -.15), (.78, .12), (.74, .42), (.42, .56), (.2, .3)][:(5, 4, 4)[lod]]
+    if lod < 1: cyl(M, x, y, z - .5, z + .12, .62 * s, '#6b5236', n, .74 * s)
+    for (r0, z0), (r1, z1) in zip(P, P[1:]): cyl(M, x, y, z + z0 * s, z + z1 * s, r0 * s, c, n, r1 * s)
+
+
+def ampeli(lod):
+    """Santorini's vines, each wound into a basket on the pumice: a strip 14 m along the road and 7.5 m deep behind a low lava wall (strips stand one behind
+    the other up a slope)."""
+    M = K.Mesh(f'ampeli-{lod}'); R = random.Random(5); drywall(M, -7, 7, 3.6, 0, .55, min(2, lod + 1), R, foot=2.3)
+    for i in range(6):
+        for j in range(3): x, y = -5.9 + i * 2.35 + (j % 2) * .9 + R.uniform(-.2, .2), 1.9 - j * 2.4 + R.uniform(-.2, .2); kouloura(M, x, y, 0, R.uniform(.95, 1.25), lod, R)
+    return M
+
+
+def pezoula(lod):
+    """An old field terrace: 14 m of black and red lava dry wall, capers hanging from it, a gap where it has slipped."""
+    M = K.Mesh(f'pezoula-{lod}'); R = random.Random(13); drywall(M, -7, 2.6, 0, 0, 1.35, lod, R); drywall(M, 2.6, 4, .1, 0, .6, lod, R); drywall(M, 4, 7, 0, 0, 1.25, lod, R)
+    for x, z, s in ((-4.6, .8, 1), (-.6, 1, .8), (5.4, .7, 1.1)): mound(M, x, .35, z - .3, 1.5 * s, lod, R, ('#7f9a5c', '#8da668', '#6f8a4e'))
+    if lod < 2: [dome(M, x, .9 + q, -.15, [(.35, 0), (.4, .2), (.15, .45)], LAVA_R if q else LAVA, 5) for x, q in ((2.9, 0), (3.5, .5), (-6, .2))]
+    return M
+
+
+def kanava(lod):
+    """A cave winery: five barrel vaults of lava and whitewash side by side behind a yard, big doors, casks, a pergola, a trodden press floor."""
+    M = K.Mesh(f'kanava-{lod}'); R = random.Random(19); x = -15
+    for k, w in enumerate((5.6, 6.4, 7.4, 6.0, 5.2)):
+        h = (2.4, 2.6, 3.2, 2.6, 2.4)[k]; c = (ASP, '#f2dfae', ASP, '#e9b79a', ASP)[k]; bx(M, x, x + w, -9, 0, -2.5, h, c, skip=('b',)); vaultroof(M, x, x + w, -9, 0, h, lod, ASP, c); m = x + w / 2
+        arched(M, m, 0, 0, 2.1 if k == 2 else 1.4, 3.0 if k == 2 else 2.3, lod, '#7a4a36', '#5c3a28'); [arched(M, m + u, 0, 1, .6, 1.1, lod, '#7a4a36', lit=True) for u in (-w * .33, w * .33)]; arched(M, m, 0, h + .5, .8, .85, lod, '#7a4a36', lit=k == 2); x += w
+    drywall(M, -16, -5, 10, 0, .8, lod, R, foot=1); drywall(M, 4, 17, 10, 0, .8, lod, R, foot=1); bx(M, -15.4, 16, 0, 9.7, -2, -.02, '#cdbfa6', skip=('b',))
+    for a in (-13, -10.4, -7.8):   # the pergola
+        for b in (2.4, 6.4): bx(M, a - .12, a + .12, b - .12, b + .12, 0, 2.6, ASP)
+    n = (12, 7, 3)[lod]; [bx(M, -13.6, -7.2, 2 + 4.8 * k / n, 2.2 + 4.8 * k / n, 2.6, 2.7, XY) for k in range(n)]; [mound(M, x, y, 2.5, 2.2, lod, R, ('#86a04c', '#93ac58', '#76923f')) for x, y in ((-12.4, 3), (-9.4, 5.4))]
+    if lod < 2: [chairset(M, x, 4.4, lod, BLE) for x in (-12, -8.8)]
+    for x, y, z in ((10, 2, .62), (11.4, 2, .62), (12.8, 2, .62), (10.7, 2, 1.75), (12.1, 2, 1.75)): log(M, x, y - .85, y + .85, z, .62, '#8a5f3c', seg(lod, 10, 7, 5), '#a87a4c'); [cyl_y(M, x, y + q, z, .645, .09, '#4a4e52', seg(lod, 10, 7, 5)) for q in (-.55, .55)] if lod < 2 else None
+    mound(M, 3.4, .3, 2, 2.4, lod, R); return M
+
+
+def cyl_y(M, x, y, z, r, w, col, n):
+    P = [(x + math.cos(k / n * math.tau) * r, z + math.sin(k / n * math.tau) * r) for k in range(n)]
+    for (a, b), (c, d) in zip(P, P[1:] + P[:1]): M.face([(a, y - w / 2, b), (c, y - w / 2, d), (c, y + w / 2, d), (a, y + w / 2, b)][::-1], col)
+
+
+def gourounes(lod):
+    """Three hired quad bikes nosed in at a viewpoint: how most people see the island."""
+    M = K.Mesh(f'gourounes-{lod}')
+    for k, c in enumerate(('#c8382c', '#2f6fb5', '#e2a032')):
+        x, y = -2.1 + 2.1 * k, (.1, -.15, .05)[k]
+        for sx in (-.5, .5):
+            for wy in (-.62, .62): P = [(y + wy + math.cos(i / 7 * math.tau) * .3, .3 + math.sin(i / 7 * math.tau) * .3) for i in range(7)]; [M.face([(x + sx - .12, a, b), (x + sx - .12, e, f), (x + sx + .12, e, f), (x + sx + .12, a, b)], '#2a2d30') for (a, b), (e, f) in zip(P, P[1:] + P[:1])]; M.face([(x + sx + .12, a, b) for a, b in P], '#4a4e52'); M.face([(x + sx - .12, a, b) for a, b in P][::-1], '#4a4e52')
+        bx(M, x - .22, x + .22, y - .85, y + .85, .38, .68, '#3a3f44'); bx(M, x - .62, x + .62, y + .34, y + .95, .6, .72, c); bx(M, x - .62, x + .62, y - .95, y - .34, .6, .72, c); bx(M, x - .2, x + .2, y - .6, y + .2, .68, .86, '#26292c'); bx(M, x - .16, x + .16, y + .3, y + .8, .7, .95, c)
+        bar(M, (x, y + .4, .8), (x, y + .25, 1.12), .04, '#8d9294', 4); bar(M, (x - .4, y + .18, 1.14), (x + .4, y + .18, 1.14), .035, '#26292c', 4)
+    return M
 
 
 def bougainvillea(lod):
-    M = K.Mesh(f'bougainvillea-{lod}'); R = random.Random(3); n = seg(lod, 8, 6, 4); bx(M, -1.6, 1.6, -.3, .1, 0, 2.6, ASP)
-    for k in range((16, 9, 4)[lod]): x, z = R.uniform(-1.7, 1.7), R.uniform(1.2, 3); dome(M, x, .25, z, [(.25, 0), (.55, .25), (.4, .6), (0, .75)], R.choice(('#c8307a', '#d8468e', '#b52a6c', PRA_D)), n)
-    bar(M, (0, .2, 0), (.2, .2, 1.6), .08, XY_D, 4); return M
+    """A white garden wall and gate with a bougainvillea poured over it."""
+    M = K.Mesh(f'bougainvillea-{lod}'); R = random.Random(3); bx(M, -3.2, -.75, -.25, .15, -1, 2.0, ASP); bx(M, .75, 3.2, -.25, .15, -1, 2.0, ASP); bx(M, -1.05, 1.05, -.3, .2, 2.35, 2.75, ASP); [bx(M, *q, -.3, .2, -1, 2.35, ASP) for q in ((-1.05, -.7), (.7, 1.05))]; bx(M, -.7, .7, -.1, -.02, -.2, 2.35, BLE)
+    for x, z, s in ((-2.5, 1.7, 2.2), (-1.5, 2.2, 2.6), (-.2, 2.5, 2.0), (-2.2, .9, 1.5)): mound(M, x, .05, z - .3, s, lod, R)
+    bar(M, (-2.6, .35, -.3), (-2.1, .2, 1.8), .09, XY_D, 5); return M
 
 
 # ---------------------------------------------------------------- Meteora
@@ -515,16 +670,25 @@ def stili(lod):
 
 
 ALL = [naos, proskynitari, taverna, simaia, pithoi, amaxi, amaxib, agrotiko, elies]
-KITS = {'thira': ALL + [ekklisia, ekklisiab, kampana, mylos, spitia, spitiab, spitiac, toichos, ampeli, plio, kaiki, kaikib, gaidouri, katafrakti, bougainvillea],
+KITS = {'thira': [f for f in ALL if f not in (naos, elies)] + [ekklisia, ekklisiab, kampana, mylos, geitonia, geitoniab, kaldera, oia, toichos, ampeli, pezoula, kanava, limani, gourounes, plio, kaiki, gaidouri, bougainvillea],
         'meteora': ALL + [vrachos, vrachosb, vrachosc, megalo, varlaam, rousanou, triada, nikolaos, stefanos, petra, dichty, xoklisi],
         'olympos': ALL + [katafygio, xoklisi, monidion, pigi, xyla, agriogida, pylon, thronos, prionia, petra],
         'athina': ALL + [periptero, ekklisiab, stadio, akropoli, tymvos, floga, afetiria, lykavittos, megaro, evzonos, taxi, leoforeio, metro, fanari, stili]}
 
 
+def whitewashed(trim):
+    """[polish] Fresh limewash: the surface pass streaks plaster with soot and rain, which is right for a northern town and wrong for walls painted every spring."""
+    def f(name, P, N, C, bvh=None):
+        C2, TR, b = trim(name, P, N, C, bvh); return C2, TR and [(c, int(st * .16)) if c == 3 else (c, st) for c, st in TR], b
+    return f
+
+
 def main():
     global G
+    trim0 = K.trim_pass
     for kit, fns in KITS.items():
         if sys.argv[1:] and kit not in sys.argv[1:]: continue
+        K.trim_pass = whitewashed(trim0) if kit == 'thira' else trim0
         assets = {}
         for f in fns:
             lods = []
