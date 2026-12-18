@@ -7,6 +7,7 @@ import { makeClearings } from '../vegetation/forest.js';
 import { POLE_STYLES, poleGeometry, poleStyle, livedPoles, makeWires } from './utility-poles.js';
 
 const inside = (pts, x, z) => { let c = false; for (let i = 0, j = (pts?.length || 0) - 1; i < (pts?.length || 0); j = i++) { const [ax, az] = pts[i], [bx, bz] = pts[j]; if ((az > z) !== (bz > z) && x < (bx - ax) * (z - az) / (bz - az) + ax) c = !c; } return c; };
+const POLE_SHIFTS = [[0, -.5], [6, 0], [-6, 0], [12, 0], [-12, 0], [0, -.9], [6, -.9], [-6, -.9], [12, -.9], [-12, -.9]];   // (m along, m towards the road)
 const VILLAGE = ['house0', 'house1', 'house2', 'house3', 'house4', 'house5'];
 
 /** Pure planning (no three.js objects besides vectors) so QC/tests can check it. */
@@ -114,8 +115,15 @@ export function planSettlement(config, route, index, landscape, buildings = []) 
     const side = poleCfg.side === 'right' ? 1 : -1;
     for (let s = Math.max(10, poleCfg.fromM || 0); s < end; s += poleCfg.spacingM || 45) {
       if (s > (poleCfg.toM ?? Infinity)) break;   // ([france] toM: none past it — the velodrome)
-      const { position: p, forward } = roadFrame(route, index, s, side * (poleCfg.lateralM || 7.2));
-      if (landscape.bridgeAt(p.x, p.z, 10) || shoreAt(p.x, p.z) < 2 || buildings.some((b) => Math.abs(b.x - p.x) < b.r && Math.abs(b.z - p.z) < b.r && inside(b.pts, p.x, p.z))) { poles.push(null); continue; }
+      // a house on the spot: the next free one a little along, or nearer the road (never within 5 m of its middle)
+      const lat = poleCfg.lateralM || 7.2, taken = (q) => buildings.some((b) => Math.abs(b.x - q.x) < b.r && Math.abs(b.z - q.z) < b.r && inside(b.pts, q.x, q.z));
+      let at = roadFrame(route, index, s, side * lat), free = !taken(at.position);
+      for (const [ds, dl] of free ? [] : POLE_SHIFTS) {
+        if (s + ds < 0 || s + ds >= end || lat + dl < 5) continue;
+        const f = roadFrame(route, index, s + ds, side * (lat + dl)); if (!taken(f.position)) { at = f; free = true; break; }
+      }
+      const { position: p, forward } = at;
+      if (landscape.bridgeAt(p.x, p.z, 10) || shoreAt(p.x, p.z) < 2 || !free) { poles.push(null); continue; }
       poles.push({ x: p.x, y: landscape.heightAt(p.x, p.z) - .3, z: p.z, rot: Math.atan2(forward.x, forward.z) });
     }
     // [route polish 1] by houses and fields only: a line through wild country adds nothing (owner, 17 Dec)
