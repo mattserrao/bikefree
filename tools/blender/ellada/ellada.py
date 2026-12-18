@@ -11,7 +11,7 @@ front faces +Y. A model with lit parts also exports them as `<name>-glow`.
                gr_geitoniab (white quarters climbing a slope above the road), gr_kaldera (one hung down the caldera's side: its top street at the
                origin, its back doors to the road), gr_oia (the village over the finish), gr_toichos (6 m of white wall), gr_ampeli (a strip of
                basket vines behind a lava wall), gr_pezoula (an old field terrace), gr_kanava (a cave winery), gr_limani (Athinios's quay: ticket
-               office, cafe, coach, lorries), gr_gourounes (hired quad bikes), gr_plio (the ferry), gr_kaiki (a fishing boat), gr_gaidouri (donkeys),
+               office, cafe, coach, lorries), gr_gourounes (hired quad bikes), gr_kantina (a canteen van), gr_plio (the ferry), gr_kaiki (a fishing boat), gr_gaidouri (donkeys),
                gr_bougainvillea (a garden wall and gate)
   Meteora      gr_vrachos, gr_vrachosb, gr_vrachosc (bare rock pillars), gr_megalo (the Great Meteoron on its rock), gr_varlaam, gr_rousanou,
                gr_triada, gr_nikolaos, gr_stefanos (monasteries on theirs), gr_petra (boulders), gr_dichty (the old net and winch)
@@ -221,7 +221,7 @@ def gaidouri(lod):
 
 
 # ---------------------------------------------------------------- Santorini, the polish pass (18 Dec 2026): the white quarters built to be seen from the road
-LAVA, LAVA_D, LAVA_R, SUN, SEAGREEN = '#5b4a44', '#453a37', '#8a4b3a', '#f3ead6', '#5fc4c9'
+LAVA, LAVA_D, LAVA_R, SUN, SEAGREEN = '#69615c', '#57514d', '#7a625b', '#f3ead6', '#5fc4c9'
 WASH = [ASP] * 7 + [SUN, '#f0cdb4', '#e9b79a', '#f2dfae', '#dfe9ee']   # (whitewash, and one house in four or five in the island's pinks and ochres)
 
 
@@ -242,10 +242,11 @@ def shutwin(M, s, at, u, z, w, h, axis='x', col=BLE):
 
 
 def mound(M, x, y, z, s, lod, R, cols=('#d23f86', '#c12f74', '#dd5f9a', '#b52a6c')):
-    """A bougainvillea heaped on a wall: overlapping lumps of two or three pinks, a little green under them."""
-    n = seg(lod, 7, 5, 4)
-    for k in range((7, 3, 1)[lod]):
-        a = k * 2.4; r = (.2 + .13 * k) * s; dome(M, x + math.cos(a) * r, y + math.sin(a) * r * .45, z + (.1 * math.sin(k * 1.7) + .1) * s, [(.26 * s, 0), (.42 * s, .2 * s), (.3 * s, .46 * s), (0, .56 * s)], PRA_D if k == 3 else R.choice(cols), n)
+    """A bougainvillea heaped on a wall, s across: many small lumps of two or three pinks, a little green among them."""
+    n = seg(lod, 6, 5, 4); m = (int(9 + 5 * s), 4, 1)[lod]; q = (.2 + .07 * s, .2 * s, .42 * s)[lod]
+    for k in range(m):
+        a = k * 2.4; t = math.sqrt((k + .5) / m) if m > 1 else 0; u, v = math.cos(a) * t * s * .62, math.sin(a) * t * s * .3; e = q * (1.15 - .35 * t)
+        dome(M, x + u, y + .12 * math.sin(k * 1.9), z + v + .1 * s, [(e * .6, -.1 * e), (e, .45 * e), (e * .7, 1.0 * e), (0, 1.25 * e)][(0 if lod < 2 else 1):], PRA_D if k % 6 == 3 else R.choice(cols), n)
 
 
 def spiti(M, x, y, z, w, d, h, R, lod, kind, col, foot, back=False):
@@ -320,7 +321,7 @@ def oia(lod):
 def limani(lod):
     """Athinios: the quay's concrete apron (x -28..55 along the road, its edge toward the road at y 17), the ticket office and the cafe under the awnings, a
     coach, two lorries waiting for the boat, bollards, a lamp mast, nets and crates."""
-    M = K.Mesh(f'limani-{lod}'); R = random.Random(8); bx(M, -28, 55, -18, 17, -5, 0, '#b3a999', skip=('b',)); bx(M, -28, 55, -18, -17.2, 0, .5, '#8f867a')
+    M = K.Mesh(f'limani-{lod}'); R = random.Random(8); bx(M, -28, 55, -18, 19.2, -5, 0, '#b3a999', skip=('b',)); bx(M, -28, 55, -18, -17.2, 0, .5, '#8f867a')
     for k in range((9, 5, 0)[lod]): bx(M, -27 + 9 * k, -26.4 + 9 * k, -16.6, -16, 0, .7, '#3a3f44')
     for x0, x1, h, c, aw in ((-22, -8, 3.6, ASP, BLE), (-7, 8, 6.6, SUN, '#f4f1e6'), (9, 21, 3.6, ASP, BLE), (22, 34, 6.4, '#f0cdb4', BLE)):
         bx(M, x0, x1, -15, -7, -.5, h, c, skip=('b',)); bx(M, x0 - .15, x1 + .15, -15.15, -6.85, h, h + .4, ASP); m = int((x1 - x0) / 3.2); w = (x1 - x0) / m
@@ -348,7 +349,7 @@ def NP_tyre(M, x, y, lod):
     M.face([(a, y - .16, b) for a, b in P], '#4a4e52'); M.face([(a, y + .16, b) for a, b in P][::-1], '#4a4e52')
 
 
-def drywall(M, x0, x1, y, z, h, lod, R, col=(LAVA, LAVA_D, '#6b5a52', LAVA_R), foot=1.6):
+def drywall(M, x0, x1, y, z, h, lod, R, col=(LAVA, LAVA_D, '#7b736c', LAVA_R), foot=1.6):
     """A dry wall of black and red lava: uneven blocks in two or three courses."""
     n = max(1, int((x1 - x0) / (.9, 1.8, 5)[lod])); m = (3, 2, 1)[lod]; e = (x1 - x0) / n
     for j in range(m):
@@ -359,24 +360,36 @@ def drywall(M, x0, x1, y, z, h, lod, R, col=(LAVA, LAVA_D, '#6b5a52', LAVA_R), f
 
 def kouloura(M, x, y, z, s, lod, R):
     """A basket vine: the old wood wound in a ring, the leaves over it, open in the middle."""
-    n = seg(lod, 7, 5, 4); c = R.choice(('#86a04c', '#93ac58', '#76923f', '#9bb062')); P = [(.5, -.15), (.78, .12), (.74, .42), (.42, .56), (.2, .3)][:(5, 4, 4)[lod]]
-    if lod < 1: cyl(M, x, y, z - .5, z + .12, .62 * s, '#6b5236', n, .74 * s)
+    c = R.choice(('#7f8c52', '#8b9660', '#748149', '#94a06a'))
+    if lod == 2: P = [(x + math.cos(a) * .85 * s, y + math.sin(a) * .85 * s, z) for a in (0, 1.57, 3.14, 4.71)]; [M.face([u, v, (x, y, z + .6 * s)], c) for u, v in zip(P, P[1:] + P[:1])]; return
+    n = seg(lod, 7, 5); P = [(.56, 0), (.84, .22), (.6, .56), (.22, .34)][:(4, 3)[lod]]
+    if lod < 1: cyl(M, x, y, z - 1.1, z + .1, .42 * s, '#5f4c38', n, .7 * s)
     for (r0, z0), (r1, z1) in zip(P, P[1:]): cyl(M, x, y, z + z0 * s, z + z1 * s, r0 * s, c, n, r1 * s)
 
 
 def ampeli(lod):
-    """Santorini's vines, each wound into a basket on the pumice: a strip 14 m along the road and 7.5 m deep behind a low lava wall (strips stand one behind
-    the other up a slope)."""
-    M = K.Mesh(f'ampeli-{lod}'); R = random.Random(5); drywall(M, -7, 7, 3.6, 0, .55, min(2, lod + 1), R, foot=2.3)
+    """Santorini's vines, each wound into a basket on the pumice: a strip 14 m along the road and 7.5 m deep (strips stand one behind the other up a
+    slope), a few dark stones turned out of the ground between them."""
+    M = K.Mesh(f'ampeli-{lod}'); R = random.Random(5)
     for i in range(6):
-        for j in range(3): x, y = -5.9 + i * 2.35 + (j % 2) * .9 + R.uniform(-.2, .2), 1.9 - j * 2.4 + R.uniform(-.2, .2); kouloura(M, x, y, 0, R.uniform(.95, 1.25), lod, R)
+        for j in range(3): x, y = -5.9 + i * 2.35 + (j % 2) * .9 + R.uniform(-.25, .25), 2.4 - j * 2.4 + R.uniform(-.25, .25); kouloura(M, x, y, 0, R.uniform(.85, 1.2), lod, R)
+    if lod < 1: [dome(M, R.uniform(-6.5, 6.5), R.uniform(-3.4, 3.4), -.1, [(.28, 0), (.24, .2), (0, .32)], LAVA, 5) for _ in range(7)]
+    return M
+
+
+def kantina(lod):
+    """A canteen van at a viewpoint: the hatch up and lit, a striped awning, a menu board, three stools and a crate of oranges."""
+    M = K.Mesh(f'kantina-{lod}'); bx(M, -2.3, 2.3, -1.05, 1.05, .5, 2.75, '#f2efe6'); bx(M, -2.32, 2.32, -1.07, 1.07, .5, 1.15, '#4f8fb0'); bx(M, -3.5, -2.3, -1, 1, .5, 1.7, '#f2efe6'); bx(M, -3.3, -2.3, -.95, .95, 1.7, 2.4, GLASS); bx(M, -3.1, -2.3, -1, 1, 2.4, 2.5, '#f2efe6')
+    bx(M, -1.5, 1.9, 1.05, 1.1, 1.3, 2.4, '#3a3530'); glow(-1.45, 1.85, 1.1, 1.12, 1.45, 2.35, '#ffd48a'); bx(M, -1.6, 2, 1.05, 1.45, 1.2, 1.28, '#d9cfbd'); [NP_tyre(M, x, y, lod) for x in (-2.8, 1.3) for y in (-.92, .92)]
+    for k in range(6): a, b = -1.7 + k * .65, -1.7 + (k + 1) * .65; q = [(a, 1.05, 2.65), (b, 1.05, 2.65), (b, 2.5, 2.35), (a, 2.5, 2.35)]; M.face(q[::-1], (BLE, '#f4f1e6')[k % 2]); M.face(q, '#cfc6b4')
+    if lod < 2: [(cyl(M, x, 2.1, .62, .7, .2, '#d9b878', 6), cyl(M, x, 2.1, 0, .62, .04, IRON, 4)) for x in (-1, .1, 1.2)]; bx(M, 2.6, 3.3, 1.2, 1.28, 0, 1.2, '#2c3a34'); bx(M, 2.5, 3.1, .2, .7, 0, .35, XY); [dome(M, 2.65 + .15 * (k % 3), .32 + .13 * (k // 3), .33, [(.07, 0), (.08, .07), (0, .14)], '#e08a2c', 5) for k in range(9)]
     return M
 
 
 def pezoula(lod):
     """An old field terrace: 14 m of black and red lava dry wall, capers hanging from it, a gap where it has slipped."""
     M = K.Mesh(f'pezoula-{lod}'); R = random.Random(13); drywall(M, -7, 2.6, 0, 0, 1.35, lod, R); drywall(M, 2.6, 4, .1, 0, .6, lod, R); drywall(M, 4, 7, 0, 0, 1.25, lod, R)
-    for x, z, s in ((-4.6, .8, 1), (-.6, 1, .8), (5.4, .7, 1.1)): mound(M, x, .35, z - .3, 1.5 * s, lod, R, ('#7f9a5c', '#8da668', '#6f8a4e'))
+    for x, z, s in ((-4.6, .8, 1), (-.6, 1, .8), (5.4, .7, 1.1)): mound(M, x, .35, z - .3, 1.5 * s, lod, R, ('#7d8a5e', '#8a9668', '#707d52'))
     if lod < 2: [dome(M, x, .9 + q, -.15, [(.35, 0), (.4, .2), (.15, .45)], LAVA_R if q else LAVA, 5) for x, q in ((2.9, 0), (3.5, .5), (-6, .2))]
     return M
 
@@ -390,7 +403,7 @@ def kanava(lod):
     drywall(M, -16, -5, 10, 0, .8, lod, R, foot=1); drywall(M, 4, 17, 10, 0, .8, lod, R, foot=1); bx(M, -15.4, 16, 0, 9.7, -2, -.02, '#cdbfa6', skip=('b',))
     for a in (-13, -10.4, -7.8):   # the pergola
         for b in (2.4, 6.4): bx(M, a - .12, a + .12, b - .12, b + .12, 0, 2.6, ASP)
-    n = (12, 7, 3)[lod]; [bx(M, -13.6, -7.2, 2 + 4.8 * k / n, 2.2 + 4.8 * k / n, 2.6, 2.7, XY) for k in range(n)]; [mound(M, x, y, 2.5, 2.2, lod, R, ('#86a04c', '#93ac58', '#76923f')) for x, y in ((-12.4, 3), (-9.4, 5.4))]
+    n = (12, 7, 3)[lod]; [bx(M, -13.6, -7.2, 2 + 4.8 * k / n, 2.2 + 4.8 * k / n, 2.6, 2.7, XY) for k in range(n)]; [mound(M, x, y, 2.5, 2.2, lod, R, ('#7f8c52', '#8b9660', '#748149')) for x, y in ((-12.4, 3), (-9.4, 5.4))]
     if lod < 2: [chairset(M, x, 4.4, lod, BLE) for x in (-12, -8.8)]
     for x, y, z in ((10, 2, .62), (11.4, 2, .62), (12.8, 2, .62), (10.7, 2, 1.75), (12.1, 2, 1.75)): log(M, x, y - .85, y + .85, z, .62, '#8a5f3c', seg(lod, 10, 7, 5), '#a87a4c'); [cyl_y(M, x, y + q, z, .645, .09, '#4a4e52', seg(lod, 10, 7, 5)) for q in (-.55, .55)] if lod < 2 else None
     mound(M, 3.4, .3, 2, 2.4, lod, R); return M
@@ -670,7 +683,7 @@ def stili(lod):
 
 
 ALL = [naos, proskynitari, taverna, simaia, pithoi, amaxi, amaxib, agrotiko, elies]
-KITS = {'thira': [f for f in ALL if f not in (naos, elies)] + [ekklisia, ekklisiab, kampana, mylos, geitonia, geitoniab, kaldera, oia, toichos, ampeli, pezoula, kanava, limani, gourounes, plio, kaiki, gaidouri, bougainvillea],
+KITS = {'thira': [f for f in ALL if f not in (naos, elies)] + [ekklisia, ekklisiab, kampana, mylos, geitonia, geitoniab, kaldera, oia, toichos, ampeli, pezoula, kanava, kantina, limani, gourounes, plio, kaiki, gaidouri, bougainvillea],
         'meteora': ALL + [vrachos, vrachosb, vrachosc, megalo, varlaam, rousanou, triada, nikolaos, stefanos, petra, dichty, xoklisi],
         'olympos': ALL + [katafygio, xoklisi, monidion, pigi, xyla, agriogida, pylon, thronos, prionia, petra],
         'athina': ALL + [periptero, ekklisiab, stadio, akropoli, tymvos, floga, afetiria, lykavittos, megaro, evzonos, taxi, leoforeio, metro, fanari, stili]}
