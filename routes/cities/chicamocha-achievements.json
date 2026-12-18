@@ -7,22 +7,22 @@
    {
     "id": "parque",
     "name": "El Mirador",
-    "lat": 6.789599,
-    "lon": -73.003455,
+    "lat": 6.7896,
+    "lon": -73.003454,
     "r": 80
    },
    {
     "id": "panoramica",
     "name": "Panorámica",
-    "lat": 6.771225,
-    "lon": -73.001547,
+    "lat": 6.771248,
+    "lon": -73.001502,
     "r": 80
    },
    {
     "id": "canon",
     "name": "Mirador del Cañón",
-    "lat": 6.760871,
-    "lon": -73.003678,
+    "lat": 6.760909,
+    "lon": -73.003609,
     "r": 80
    }
   ],
@@ -30,8 +30,8 @@
    {
     "id": "finish",
     "name": "Meta, Aratoca",
-    "lat": 6.6947,
-    "lon": -73.018366,
+    "lat": 6.694587,
+    "lon": -73.018356,
     "r": 40
    }
   ]

@@ -347,11 +347,11 @@ export const MAPS = {
   // [colombia 2, 17 Dec] the Vuelta de los Cóndores (the kit hangs on -stage, -climb, -miradores, -murallas: js/kit/catalog.js)
   chicamocha: {
     kind: 'scene', name: 'Chicamocha', banner: ES,
-    climbs: [{ name: 'Subida del Chicamocha', sub: 'Pescadero → El Mirador', fromM: 800, toM: 13270, slackM: 300 }],
-    sprints: [{ name: 'La meseta', sub: 'Over the plateau', a: 16500, b: 25500, lengthM: 800, maxAvg: 2.5 }, { name: 'Aratoca', sub: 'Into the town', a: 25200, b: 27200, lengthM: 600, maxAvg: 6 }],
+    climbs: [{ name: 'Subida del Chicamocha', sub: 'Pescadero → El Mirador', fromM: 800, toM: 13200, slackM: 300 }],
+    sprints: [{ name: 'La meseta', sub: 'Over the plateau', a: 16420, b: 25380, lengthM: 800, maxAvg: 2.5 }, { name: 'Aratoca', sub: 'Into the town', a: 25090, b: 27020, lengthM: 600, maxAvg: 6 }],
     achievements(ctx) {
       const A = [], { sets } = ctx, c = seg(ctx, 'Subida del Chicamocha');
-      sets.miradores = [['parque', 'El Mirador', 13300], ['panoramica', 'Panorámica', 15480], ['canon', 'Mirador del Cañón', 17430]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
+      sets.miradores = [['parque', 'El Mirador', 13240], ['panoramica', 'Panorámica', 15410], ['canon', 'Mirador del Cañón', 17340]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
       A.push({ id: 'miradores', name: 'Two kilometres down', description: 'Ride past the three viewpoints over the Chicamocha', icon: 'landmark', criteria: visit('miradores') });
       if (c) { A.push({ id: 'climb', name: 'Out of the oven', description: 'Climb the wall of the Chicamocha from Pescadero to the viewpoint', icon: 'kom', criteria: c }); A.push({ id: 'climb-60', name: 'Like a goat', description: 'Climb the wall of the Chicamocha in under an hour', icon: 'kom', criteria: { ...c, maxS: 3600 } }); }
       return [...A, ...andeanStage(ctx, 'Aratoca', 'Ride the Clásica del Cañón to the line in Aratoca'), ...standardAchievements(ctx, { name: 'Chicamocha', ride: 27, total: [100, 500], firstKom: 'First climber’s prize', allKoms: 'King of the canyon', allSprints: 'Canyon sprinter' })];

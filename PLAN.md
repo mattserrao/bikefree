@@ -3571,7 +3571,7 @@ condors, fruit and snack stalls, and a second start partway up; Letras through t
 lifting; Cartagena at sunset, crowds in the old town; on the mountains crowds in towns and at finishes only; "Change V al Valley to 'Cali Classic'. These 4 new maps
 become a new four stage tour"; kit: wax palm and misty green, canyon red and cactus; branch and test link only.
 
-- [x] Routes (`tools/colombia_scenes.py`): Valle de Cocora 11.1 km / 534 m (Salento → Cocora, 2,406 m), Chicamocha 27.2 km / 1,293 m (Pescadero → the canyon rim →
+- [x] Routes (`tools/colombia_scenes.py`): Valle de Cocora 11.1 km / 534 m (Salento → Cocora, 2,406 m), Chicamocha 27.0 km / 1,291 m (Pescadero → the canyon rim →
       Aratoca), Alto de Letras 39.4 km / 1,919 m (Padua → the pass, 3,663 m), Cartagena 16.7 km, flat (the clock tower → Getsemaní → Manga → Bocagrande → the walls).
 - [x] Blender kits `models/colombia/*.json` (`tools/blender/colombia/colombia.py`): about 70 models; Cartagena's walls and San Felipe stand on OSM's outlines
       (`tools/cartagena_walls.json`); street houses shoulder to shoulder in Salento, Padua, Delgaditas, Pescadero, Aratoca and the old town.
