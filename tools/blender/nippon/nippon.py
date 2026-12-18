@@ -579,7 +579,7 @@ def rock(M, x, y, r, h, R, n, sides=LAVA, top=None, z=0.):
 def yogan(lod):
     """Old lava beside the road: broken black and brown blocks, a little moss."""
     M = K.Mesh(f'yogan-{lod}'); R = random.Random(14); n = seg(lod, 7, 6, 5)
-    for k in range(11 if lod < 2 else 4):
+    for k in range((11, 8, 3)[lod]):
         a = R.uniform(0, math.tau); d = R.uniform(0, 3.2); s = R.uniform(.45, 1.35) * (1.25 - d / 5); rock(M, math.cos(a) * d * 1.3, math.sin(a) * d * .8, s, s * R.uniform(.7, 1.15), R, n, top=MOSS[2:] if k % 4 == 1 else None)
     return M
 
@@ -803,7 +803,7 @@ def sabo(lod):
     M = K.Mesh(f'sabo-{lod}'); R = random.Random(17)
     for x0, x1, h in ((-12, -7.5, 5.4), (-7.5, -3, 4.6), (-3, 3, 3.3), (3, 7.5, 4.6), (7.5, 12, 5.4)):
         for r in range(int(h / .9) if lod < 2 else 1):
-            n = int(h / .9) if lod < 2 else 1; z0, z1 = -1.5 if r == 0 else r * h / n, (r + 1) * h / n; d = lambda z: (h - z) * .22
+            n = int(h / .9) if lod < 2 else 1; z0, z1 = -4 if r == 0 else r * h / n, (r + 1) * h / n; d = lambda z: (h - z) * .22
             M.quad((x1, d(z0), z0), (x0, d(z0), z0), (x0, d(z1), z1), (x1, d(z1), z1), (CONC, '#a3a196')[r % 2])
         M.quad((x0, 0, h), (x0, -1.4, h), (x1, -1.4, h), (x1, 0, h), CONC_L); M.quad((x0, -1.4, h), (x0, -1.4, 0), (x1, -1.4, 0), (x1, -1.4, h), CONC_D)
     for x, h, s in ((-3, 3.3, 1), (3, 3.3, -1), (-7.5, 4.6, 1), (7.5, 4.6, -1)): z1 = 4.6 if h < 4 else 5.4; q = [(x, 0, h), (x, -1.4, h), (x, -1.4, z1), (x, 0, z1)]; M.face(q if s > 0 else q[::-1], CONC_D)
