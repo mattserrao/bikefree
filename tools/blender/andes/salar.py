@@ -329,7 +329,7 @@ def ojos(lod):
     M = K.Mesh(f'ojos-{lod}'); R = random.Random(94); n = seg(lod, 22, 14, 8)
     for x, y, r in ((0, 0, 3.4), (5.6, -2.2, 2.0), (-5.2, 1.6, 1.5), (2.8, 3.6, .9), (8.6, 1.2, .8)):
         J = [R.uniform(.82, 1.16) for _ in range(n)]; P = lambda k, e, z: (x + math.cos(k / n * math.tau) * r * e * J[k % n], y + math.sin(k / n * math.tau) * r * .8 * e * J[k % n], z)
-        for (e0, z0, _), (e1, z1, c) in zip((L := [(1.35, -.04, 0), (1.16, .13, '#f4f1ea'), (1.0, .15, '#e2cfa8'), (.9, .05, '#b9683a'), (.74, .035, '#7a5a3a'), (.5, .03, '#2f6a70')]), L[1:]):
+        for (e0, z0, _), (e1, z1, c) in zip((L := [(1.35, -.04, 0), (1.16, .2, '#f4f1ea'), (1.0, .22, '#e2cfa8'), (.9, .05, '#b9683a'), (.74, .035, '#7a5a3a'), (.5, .03, '#2f6a70')]), L[1:]):
             for k in range(n): M.quad(P(k, e0, z0), P(k + 1, e0, z0), P(k + 1, e1, z1), P(k, e1, z1), tone(c, R.uniform(.93, 1.06)))
         M.face([P(k, .5, .03) for k in range(n)], '#174a5c')
         for k in range(int(r * 2) if lod == 0 else 0): a, d = R.uniform(0, 6.28), R.uniform(0, r * .4); cyl(M, x + math.cos(a) * d, y + math.sin(a) * d, .03, .07, .1, '#bfe0de', 6, .05)
@@ -338,7 +338,7 @@ def ojos(lod):
 
 def cactus(M, x, y, z, h, lod, R, arms=None):
     """Trichocereus: a ribbed column as tall as a house, gold with spines where the sun comes through, some with arms."""
-    n = (6, 4, 3)[lod]; C = ['#8f9a4a', '#a3a85a', '#7d8a42', '#98904c']; r = .2 + h * .025
+    n = (6, 4, 3)[lod]; C = ['#87864c', '#959057', '#767a45', '#8f844c']; r = .2 + h * .025
     def col(x, y, z0, h, r):
         c = R.choice(C); L = [(r * .85, 0), (r, h * .3), (r * .95, h * .85), (0, h)] if lod == 0 else [(r, 0), (r * .9, h * .88), (0, h)]
         for (a, p), (b, q) in zip(L, L[1:]):
@@ -348,7 +348,7 @@ def cactus(M, x, y, z, h, lod, R, arms=None):
                 else: M.face([A, B, (x, y, z0 + q)], '#d8c070' if k % 2 else t)
     col(x, y, z - .3, h + .3, r)
     for _ in range(0 if lod == 2 else (R.choice((0, 0, 1, 2, 3)) if arms is None else arms)):
-        a, e, t = R.uniform(0, 6.28), r + R.uniform(.35, .6), R.uniform(.35, .6); X, Y = x + math.cos(a) * e, y + math.sin(a) * e; bar(M, (x, y, z + h * t), (X, Y, z + h * t + .15), r * .6, '#8a8c48', 4); col(X, Y, z + h * t, h * R.uniform(.28, .5), r * .7)
+        a, e, t = R.uniform(0, 6.28), r + R.uniform(.35, .6), R.uniform(.35, .6); X, Y = x + math.cos(a) * e, y + math.sin(a) * e; bar(M, (x, y, z + h * t), (X, Y, z + h * t + .15), r * .6, '#82804a', 4); col(X, Y, z + h * t, h * R.uniform(.28, .5), r * .7)
 
 
 def rock(M, x, y, z, r, R, lod, cols):
@@ -365,7 +365,7 @@ CORAL = ['#a98462', '#b8946e', '#95705a', '#c2a37c', '#8c6a50']
 def isla(lod):
     """An island in the salt: a hump of coral rock 150 m long, cactus all over it, a white beach line at its foot, a path and a herder's hut.
     Long side along X; the shore nearest the rider is +Y."""
-    M = K.Mesh(f'isla-{lod}'); R = random.Random(95); A, B, H = 74, 30, 21; nx, ny = ((34, 15), (20, 9), (13, 6))[lod]
+    M = K.Mesh(f'isla-{lod}'); R = random.Random(95); A, B, H = 74, 30, 21; nx, ny = ((60, 27), (24, 11), (13, 6))[lod]
     hump = lambda u, v: max(0, 1 - u * u - v * v)
     wob = lambda x, y: math.sin(x * .13 + 1.2) * math.cos(y * .19) * .5 + math.sin(x * .31 + y * .23) * .28 + math.sin(x * .07 - y * .11 + 2) * .5
     def hgt(x, y):
@@ -383,9 +383,9 @@ def isla(lod):
             if max(p[2] for p in q) <= -.55: continue
             for t in ((q[0], q[1], q[2]), (q[0], q[2], q[3])):
                 z = sum(p[2] for p in t) / 3; a, b = [t[1][k] - t[0][k] for k in range(3)], [t[2][k] - t[0][k] for k in range(3)]; N = (a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]); up = N[2] / (math.sqrt(sum(v * v for v in N)) or 1)
-                c = '#ddd2bc' if z < .7 else R.choice(CORAL[:3]) if up < .78 else R.choice(['#b39a68', '#a89060', '#bda672', '#a58a62']); M.face(list(t), tone(c, R.uniform(.9, 1.1)))
+                c = '#ddd2bc' if z < .7 else R.choice(CORAL[:3]) if up < .78 or (int(z / 1.5 + math.sin(t[0][0] * .2)) % 3 == 0) else R.choice(['#b39a68', '#a89060', '#bda672', '#a58a62']); M.face(list(t), tone(c, R.uniform(.9, 1.1)))
     S = random.Random(96)
-    for k in range((56, 22, 8)[lod]):                                               # rocks: big ones at the foot, on the rider's side above all
+    for k in range((72, 22, 8)[lod]):                                               # rocks: big ones at the foot, on the rider's side above all
         a = S.uniform(0, math.tau); e = S.choice((.97, .9, .7, .5)); x, y = math.cos(a) * A * e, (abs(math.sin(a)) if S.random() < .7 else math.sin(a)) * B * e; rock(M, x, y, max(0, hgt(x, y)), S.uniform(.8, 2.6) * (1.15 if lod else 1), S, max(lod, 1 if k % 3 else 0), CORAL)
     S = random.Random(97)
     for k in range((92, 60, 36)[lod]):
