@@ -378,7 +378,7 @@ def queenstown():
     S['boards'] = [info(50, 'Lakes District Dash', f'Queenstown Bay {END / 1000:.1f} km'), town(210, 'Arrowtown'), info(3040, 'Lake Hayes'), info(6350, 'Ladies Mile', 'Queenstown 15 km'), info(SHO - 60, 'Shotover River'), town(13600, 'Frankton'), info(LAKE + 260, 'Lake Wakatipu', 'Queenstown 6 km'), info(17900, 'The Remarkables', '2,319 m', side='left'), town(20700, 'Queenstown'), info(FIN - 420, 'Queenstown Bay', '0.4 km')]
     # the Shotover, braided on grey shingle, in the ground's own trough; the lookout over the lake where the map has its car park
     S['streams'] = [{'name': 'Shotover River', 'widthM': 30, 'minRoadM': 12, 'belowRoadM': 4, 'color': '#5f8f9c', 'path': [[-44.9950, 168.7590], [-44.9962, 168.7584], [-44.9974, 168.7576], [-44.9986, 168.7574], [-44.9998, 168.7577], [-45.0012, 168.7582], [-45.0024, 168.7580], [-45.0036, 168.7572], [-45.0048, 168.7560], [-45.0060, 168.7555], [-45.0082, 168.7560], [-45.0110, 168.7580]]}]
-    S['lookouts'] = [{'atM': 17925, 'side': 'left', 'widthM': 10, 'lengthM': 44, 'style': 'asphalt'}]
+    S['lookouts'] = [{'atM': 17925, 'side': 'inland', 'widthM': 10, 'lengthM': 44, 'style': 'asphalt'}]   # ('inland': the rider's left)
     P = S['place']; LN = line('queenstown'); WAK, HAYES = 308.0, 329.0   # (the two lakes' levels in the ground grid)
     def brg(m): i = min(len(LN) - 3, max(2, m // 10)); (a, b, _), (c, d, _) = LN[i - 2], LN[i + 2]; return math.degrees(math.atan2((d - b) * math.cos(math.radians(a)), c - a)) % 360
     def off(asset, m, sd, lat, turn=0, **o): (la, lo), = beside('queenstown', [(m, lat)], sd); return pinned(asset, la, lo, round((brg(m) + (90 if sd == 'right' else -90) + turn) % 360, 1), **o)   # (turn 0: its front away from the road; 180: to the road)

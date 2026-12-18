@@ -31,7 +31,7 @@
   "mountainRoad": {"tunnels": [], "waterfalls": [], "guardwalls": [{"fromM": 2600, "toM": 6000, "style": "wbeam", "dropM": 3.5, "openAtBuildingsM": 14}, {"fromM": 15600, "toM": 20800, "style": "wbeam", "dropM": 3.5, "openAtBuildingsM": 14}], "culverts": {"fromM": 900, "toM": 20800, "minDepthM": 3, "maxCount": 12}, "chevrons": {"fromM": 900, "chevronDeg": 60}},
   "bridges": [{"fromM": 10940, "toM": 11270}],
   "signs": [],
-  "lookouts": [{"atM": 17925, "side": "left", "widthM": 10, "lengthM": 44, "style": "asphalt"}],
+  "lookouts": [{"atM": 17925, "side": "inland", "widthM": 10, "lengthM": 44, "style": "asphalt"}],
   "preview": {"positionM": 17800, "camera": "chase"},
   "terrainGridFile": "routes/scenes/queenstown-terrain.grid.bin.gz",
   "osm": {"corridorM": 900, "tileDeg": 0.02, "buildingRelations": true},
