@@ -598,7 +598,7 @@ def agriogida(lod): return ES.herd('agriogida', lod, 6, .85, ('#8a6a48', '#9a7a5
 
 # ---------------------------------------------------------------- Mount Olympus, the polish pass (18 Dec 2026)
 # (the rocks take no wall surface: rough_rock() below leaves their own colours be)
-LIM, LIM_D, LIM_L, LIM_W = '#c0b9aa', '#9b9485', '#d2ccbf', '#b1a48c'
+LIM, LIM_D, LIM_L, LIM_W = '#aba392', '#8b8373', '#bbb3a2', '#a09480'
 RUB, RUB_D, RUB_L, TIM, TIM_D, TIM_L, TEG, TEG_D, LASPI = '#a3957c', '#8a7d67', '#b9ab90', '#5a3f28', '#46301e', '#7d5a3a', '#b0603c', '#96502f', '#f1e8d4'
 
 
@@ -629,10 +629,10 @@ def asvesti(lod, W=19, H=4.6, seed=3, name='asvesti', lean=.72):
         x = -W / 2 + W * i / n; e = env(x); k = min(beds - 1, j // per); f = (j - k * per) / per; t = Z[k] + (Z[k + 1] - Z[k]) * f; bulge = math.sin(math.pi * min(1, f * .9 + .06)) ** .55
         y = -lean * H * t * e + (.62 * bulge + push[k] * .8 + .55 * nz(x, k * 1.3 + f * .5)) * min(1, e * 1.4) - .55 * sum(math.exp(-((x - q + .25 * k * dip) / .34) ** 2) for q in J) - (1 - e) * 1.2
         return (x + .22 * nz(x * 2 + 3, j), y, H * t * e + dip * x * t + (.18 * nz(x * 1.7, j) if j else -1.7))
-    G_ = [[pt(i, j) for j in range(m + 1)] for i in range(n + 1)]; C = (LIM, LIM, LIM_L, '#c8bfac', LIM_W)
+    G_ = [[pt(i, j) for j in range(m + 1)] for i in range(n + 1)]; C = (LIM, LIM, LIM_L, '#b1a894', LIM_W)
     for i in range(n):
         for j in range(m):
-            f = (j % per) / per; v = nz(i * W / n * 1.3, j * .9) + R.uniform(-.25, .25); c = ('#8d8472' if v < .1 else '#a08c6c') if f == 0 and j and v < .5 else '#7f8050' if f >= .74 and v > .28 else LIM_D if v < -.5 else C[int(abs(v) * 7) % 5]; a, b_, c_, d = G_[i + 1][j], G_[i][j], G_[i][j + 1], G_[i + 1][j + 1]
+            f = (j % per) / per; v = nz(i * W / n * 1.3, j * .9) + R.uniform(-.25, .25); c = ('#7c7362' if v < .1 else '#8f7c5e') if f == 0 and j and v < .5 else '#7f8050' if f >= .74 and v > .28 else LIM_D if v < -.5 else C[int(abs(v) * 7) % 5]; a, b_, c_, d = G_[i + 1][j], G_[i][j], G_[i][j + 1], G_[i + 1][j + 1]
             M.face([b_, a, d][::-1], c); M.face([b_, d, c_][::-1], c)
         a, b_ = G_[i][m], G_[i + 1][m]; q = [a, b_, (b_[0], b_[1] - 3.4, b_[2] - .3), (a[0], a[1] - 3.4, a[2] - .3)]; M.face(q[::-1], R.choice(('#7c8250', '#888a58', LIM_L)))
     T = [(G_[i][j][0], G_[i][j][1] - .1, G_[i][j][2], R.uniform(.35, .62)) for i, j in ((R.randrange(2, n - 1), per * R.randrange(1, beds + 1)) for _ in range(7))]; tufts(M, T[:(7, 4, 0)[lod]], R, max(1, lod))
@@ -654,7 +654,7 @@ def koryfes(lod):
     for i in range(len(X) - 1):
         low = rib[i] + rib[i + 1]
         for j in range(m):
-            a, b, c, d = G_[i][j], G_[i + 1][j], G_[i + 1][j + 1], G_[i][j + 1]; snow = (i % 4 == 1 and 0 < j < 6) or (i % 7 == 3 and j < 4 and H(X[i]) < 480); col = '#f3f6f8' if snow else R.choice(('#cfcac0', '#bfb9ae', '#dad6cd', '#aca69c') if j < 5 else ('#c9c4ba', '#b5b0a6', '#d8d4cb')); M.face([a, c, d], col); M.face([a, b, c], col if not snow or R.random() < .7 else '#cfcac0')
+            a, b, c, d = G_[i][j], G_[i + 1][j], G_[i + 1][j + 1], G_[i][j + 1]; snow = (i % 4 == 1 and 0 < j < 6) or (i % 7 == 3 and j < 4 and H(X[i]) < 480); col = '#f3f6f8' if snow else R.choice(('#a9a297', '#948d82', '#b9b2a6', '#857e74') if j < 5 else ('#a39c91', '#8f887d', '#b3aca0')); M.face([a, c, d], col); M.face([a, b, c], col if not snow or R.random() < .7 else '#b3aca0')
         a, b = G_[i][0], G_[i + 1][0]; M.face([b, a, (a[0], a[1] - 200, -200), (b[0], b[1] - 200, -200)], '#aca69c')
     M.v = [(x / 2, y / 2, z / 2) for x, y, z in M.v]; return M   # (half size, placed at 2: a kit's numbers reach 655 m)
 
@@ -773,8 +773,8 @@ def sparta(lod):
     """Spanish broom in flower on the stony slope, with a rockrose or two: a low thicket of green rods under yellow."""
     M = K.Mesh(f'sparta-{lod}'); R = random.Random(8)
     for x, y, q in ((0, 0, 1.15), (1.7, .5, .85), (-1.6, .7, .95), (.7, 1.5, .6), (-.6, -1.2, .8))[:(5, 4, 3)[lod]]:
-        dome(M, x, y, -.2, [(.5 * q, 0), (.95 * q, .7 * q), (.75 * q, 1.35 * q), (0, 1.6 * q)], R.choice(('#7f8f38', '#8f9838')), (7, 5, 4)[lod])
-        for k in range((15, 7, 3)[lod]): a = k * 2.4; r = .9 * q * math.sqrt((k + .5) / (15, 7, 3)[lod]); e = (.33, .45, .6)[lod] * q; dome(M, x + math.cos(a) * r, y + math.sin(a) * r, (1.42 - .5 * (r / q) ** 2) * q - .25, [(e, 0), (e * .7, e * .8), (0, e)], R.choice(('#e2bd2c', '#ebca3e', '#d4ac22', '#8f9a3a')), (5, 4, 3)[lod])
+        dome(M, x, y, -.2, [(.5 * q, 0), (.95 * q, .7 * q), (.75 * q, 1.35 * q), (0, 1.6 * q)], R.choice(('#5f7a34', '#6f8438')), (7, 5, 4)[lod])
+        for k in range((15, 7, 3)[lod]): a = k * 2.4; r = .9 * q * math.sqrt((k + .5) / (15, 7, 3)[lod]); e = (.28, .4, .55)[lod] * q; dome(M, x + math.cos(a) * r, y + math.sin(a) * r, (1.42 - .5 * (r / q) ** 2) * q - .25, [(e, 0), (e * .7, e * .8), (0, e)], R.choice(('#d8b634', '#c9aa36', '#8a9638', '#7a8a36', '#dcbf48')), (5, 4, 3)[lod])
     rock(M, 2.1, -1, -.2, .7, .6, .7, R, max(1, lod)); return M
 
 
