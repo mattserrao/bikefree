@@ -138,6 +138,8 @@ export class Andenes {
     }
     // the side streets and stair alleys off the road (their first streetsM metres)
     this.streets = 0;
+    const lane = o.lane ? new THREE.Color(o.lane) : null;   // ([route polish, 18 Dec] a side road out in the country is the local earth, not a grey slab;
+    const street = lane && !o.paved ? STREET.clone().lerp(lane, .5) : STREET;   //  in a village it is half that: dusty asphalt)
     for (const st of (places?.streets || [])) {
       if (!proj || st.pts.length < 2) continue;
       const pts = st.pts.map(([la, lo]) => proj.toLocal(la, lo));
@@ -166,7 +168,7 @@ export class Andenes {
             const y0 = Math.min(ya, yb), y1 = Math.max(ya, yb);
             q.quad(v(A, -nx, -nz, ya), v(A, nx, nz, ya), v(B, nx, nz, ya), v(B, -nx, -nz, ya), CONC);
             q.wall(v(B, -nx, -nz, y0), v(B, nx, nz, y0), v(B, nx, nz, y1), v(B, -nx, -nz, y1), KERB);
-          } else q.quad(v(A, -nx, -nz, ya), v(A, nx, nz, ya), v(B, nx, nz, yb), v(B, -nx, -nz, yb), st.kind === 'footway' ? CONC2 : STREET);
+          } else q.quad(v(A, -nx, -nz, ya), v(A, nx, nz, ya), v(B, nx, nz, yb), v(B, -nx, -nz, yb), st.kind === 'footway' ? CONC2 : lane && !(o.zones?.some(([a, z]) => sAt >= a - 30 && sAt <= z + 30)) ? lane : street);
           run += len / steps;
         }
       }

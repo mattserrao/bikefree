@@ -2,7 +2,7 @@ import * as THREE from '../../vendor/three.js';
 import { randomSequence, smoothstep, vhash, vnoise } from './toolbox/core/random.js';
 import { makeTreeCards } from './toolbox/vegetation/tree-cards.js';
 import { loadSceneryAssets } from './toolbox/packs/blender-kits.js';
-import { countryKey } from './toolbox/region.js';   // [route polish 3]
+import { cityCourse, countryKey, soilOf } from './toolbox/region.js';   // [route polish 3]
 import { makeGroundMaterial, setGroundHandoff, makeSeaMaterial, makeLakeWaterMaterial, makeLakeMistMaterial, decorateSceneryMaterial } from './toolbox/materials/surfaces.js';
 import { scenePacks, PACK_META } from './toolbox/packs/index.js';
 import { normalizeScene, lifeKit } from './toolbox/scene-schema.js';
@@ -383,7 +383,7 @@ export class StylizedTerrain {
     // [ascenso polish, 12 Dec] the street under a roadside town: sidewalks, aprons, retaining walls, side streets
     if (this.config.andenes && this.footprintPlan) {
       const fronts = [...this.footprintPlan.buildings, ...heroPlace.map((h) => ({ x: h.x, z: h.z, s: h.s, r: 4.5 * h.scale })), ...frontPlace];
-      this.andenes = new Andenes(this.group, this.route, this.index, this.landscape, fronts, this.config.andenes, this.config.places, this.proj);
+      this.andenes = new Andenes(this.group, this.route, this.index, this.landscape, fronts, countryKey(this.config) ? { ...this.config.andenes, lane: soilOf(this.config.palette), paved: cityCourse(this.config) } : this.config.andenes, this.config.places, this.proj);
     }
     // [km18 feel, 13 Dec] retaining walls along the road, with graffiti (La curva de San Ignacio)
     if (this.config.roadWalls?.length) this.roadWalls = new RoadWalls(this.group, this.route, this.index, this.landscape, this.config.roadWalls);

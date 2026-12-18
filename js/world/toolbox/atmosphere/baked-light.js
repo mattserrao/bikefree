@@ -71,6 +71,7 @@ const BAKE_DEFAULTS = {
   normalOffset: 1.4,    // surfaces look themselves up this many texels in front of them (no self-shadowing)
   ao: .62,              // ambient occlusion strength
   aoFadeM: 9,           // AO fades out over this height above the surface below
+  shade: [1, 1],        // how much of the sun's and of the sky light's shade is laid on ([route polish, 18 Dec] lighting.shade; country routes [.86, .55]: some light comes back off the leaves and the ground)
   cover: .45,           // extra sky-light loss under a deck or a crown
   dynamicSpanM: 42,     // half-size of the live shadow box for moving things
   maxTexels: 9e6,       // cap on the working grid (cellM grows to fit)
@@ -348,8 +349,8 @@ export class BakedLighting {
   /** Called with the light the world just applied (after time of day and weather). */
   setLight(t) {
     this.night = !!t.night;
-    this.target.sun = this.night ? 0 : 1;
-    this.target.ao = 1;
+    this.target.sun = this.night ? 0 : this.opts.shade[0];
+    this.target.ao = this.opts.shade[1];
     // the live map only carries moving things: by day, inside a small box
     const sm = this.world.renderer.shadowMap, q = this.world.terrain?.quality;
     if (this.night) sm.enabled = false;

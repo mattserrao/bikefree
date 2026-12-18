@@ -30,6 +30,7 @@ import { decorateRoad, frenchMarkings, germanMarkings, germanShoulder, roadsideM
 import { SURFACE, SURFACE_SUN, SURFACE_GLSL, loadSurfaceDetail, SURFACE_A, SURFACE_A_ON } from './toolbox/materials/surface-detail.js';   // [suite]
 import { denseRoad, ribbonSections, apronFades } from './road-align.js';   // [road-align] [smooth-turns] [F133]
 import { ghostAt, undergroundAt } from './ghost.js';   // [road-align]
+import { countryKey } from './toolbox/region.js';
 import { BakedLighting } from './toolbox/atmosphere/baked-light.js';   // [baked-light]
 import { buildRoadOn } from './toolbox/roadside/road-on.js';   // [route polish 4]
 import { CourseArches } from './toolbox/roadside/course-arches.js';
@@ -233,7 +234,7 @@ export class World {
     // ([osnabrueck] "lighting": { "tune": { elev, az, top, horizon, sun, … } }: the baked time's preset retuned for the
     //  scene — its sun where the bake puts it, its sky, haze and light colours)
     const tune = route.scene?.lighting?.tune, bakedKey = typeof route.scene?.lighting?.baked === 'string' ? route.scene.lighting.baked : 'golden';
-    if (this.stylized) this.baked = BakedLighting.create(this, route.scene.lighting, tune ? { ...TIME_PRESETS, [bakedKey]: { ...TIME_PRESETS[bakedKey], ...tune } } : TIME_PRESETS);
+    if (this.stylized) this.baked = BakedLighting.create(this, countryKey(route.scene) ? { shade: [.86, .55], ...route.scene.lighting } : route.scene.lighting, tune ? { ...TIME_PRESETS, [bakedKey]: { ...TIME_PRESETS[bakedKey], ...tune } } : TIME_PRESETS);
     // hero scenery: HDR render with soft bloom, a gentle grade and vignette (off on Light detail)
     // every stylized scene goes through it; only hero scenes (scene.post) get the bloom, grade and vignette
     // [visual rework] every stylized scene draws through the shared pipeline (pipeline.js drawFrame): the same post stack

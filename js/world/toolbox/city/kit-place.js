@@ -104,7 +104,9 @@ export function placeKitAssets(kits, list = [], { toLocal = null, heightAt = () 
       const im = new THREE.InstancedMesh(trimmed(g, asset), mt, items.length); im.name = `Placed ${asset} LOD ${k}`; im.count = 0;
       im.castShadow = k === 0; im.receiveShadow = true; group.add(im); return im;
     });
-    sets.push({ asset, items, meshes });
+    // [route polish, 18 Dec] how far off it is still drawn: a house 4 km, a great bridge or a mountain hut's rock more (it was any distance: a model 28 km ahead cost its draw call all the way)
+    const g0 = lods.find(Boolean); g0.boundingSphere || g0.computeBoundingSphere(); const reach = Math.max(4000, g0.boundingSphere.radius * 130);
+    sets.push({ asset, items, meshes, reach });
     // [route polish 4] a building on a slope stands on a stone base, not on air (28 routes had a corner hanging)
     if (trim) { const g = lods[0]; g.boundingBox || g.computeBoundingBox(); const { min, max } = g.boundingBox, w = max.x - min.x, d = max.z - min.z;
       if (max.y >= 2.6 && max.y < 60 && Math.max(w, d) >= 3.2 && Math.max(w, d) < 70 && !NO_FOOTING.test(asset) && !LIVING.test(asset) && !CROP.test(asset)) for (const it of items) {
@@ -134,6 +136,7 @@ export function placeKitAssets(kits, list = [], { toLocal = null, heightAt = () 
       const n = [0, 0, 0];
       for (const it of s.items) {
         const d = Math.hypot(it.x - cam.x, it.z - cam.z);
+        if (d > s.reach) continue;
         let k = d < lodM[0] ? 0 : d < lodM[1] ? 1 : 2;
         while (k > 0 && !s.meshes[k]) k--;
         const im = s.meshes[k] || s.meshes.find(Boolean);
