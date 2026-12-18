@@ -362,7 +362,7 @@ def kouloura(M, x, y, z, s, lod, R):
     """A basket vine: the old wood wound in a ring, the leaves over it, open in the middle."""
     c = R.choice(('#66763f', '#70804a', '#5c6c38', '#7a8852'))
     if lod == 2: P = [(x + math.cos(a) * .85 * s, y + math.sin(a) * .85 * s, z) for a in (0, 1.57, 3.14, 4.71)]; [M.face([u, v, (x, y, z + .6 * s)], c) for u, v in zip(P, P[1:] + P[:1])]; return
-    n = seg(lod, 7, 5); P = [(.7, -.12), (.88, .16), (.62, .5), (.2, .26)][:(4, 3)[lod]]
+    n = seg(lod, 6, 4); P = [(.7, -.12), (.88, .16), (.62, .5), (.2, .26)][:(4, 3)[lod]]
     if lod < 1: cyl(M, x, y, z - 1.1, z + .02, .42 * s, '#4a423a', n, .62 * s)
     for (r0, z0), (r1, z1) in zip(P, P[1:]): cyl(M, x, y, z + z0 * s, z + z1 * s, r0 * s, c, n, r1 * s)
 
