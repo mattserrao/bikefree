@@ -320,7 +320,7 @@ PAVE = ('#bfb29a', '#b5a88f', '#c8bca4', '#baad95', '#b0a38b')
 
 def walk(M, lod, y0=-2.2, y1=2.3, seed=1, x0=-6.25, x1=6.25):
     """Twelve metres of raised pavement: a granite kerb to the road (+Y), slabs in broken tones, a line of yellow tactile tiles. Its top at 0."""
-    R = random.Random(seed); bx(M, x0, x1, y0, y1, -1.9, -.01, '#8f8a80', skip=('b', 't')); bx(M, x0, x1, y1 - .28, y1 + .02, -1.0, .02, '#b4b4b1', skip=('b',)); n, m = ((10, 3), (3, 1))[lod > 0]; w, d = (x1 - x0) / n, (y1 - .28 - y0) / m
+    R = random.Random(seed); bx(M, x0, x1, y0, y1, -1.9, -.01, '#8f8a80', skip=('b', 't')); bx(M, x0, x1, y1 - .28, y1 + .02, -1.0, .02, '#a2a29f', skip=('b',)); n, m = ((10, 3), (3, 1))[lod > 0]; w, d = (x1 - x0) / n, (y1 - .28 - y0) / m
     for i in range(n):
         for j in range(m): a, b, c, e = x0 + i * w, x0 + (i + 1) * w, y0 + j * d, y0 + (j + 1) * d; M.face([(a, c, 0), (b, c, 0), (b, e, 0), (a, e, 0)], R.choice(PAVE))
     if lod == 0: M.face([(x0, .28, .008), (x1, .28, .008), (x1, .58, .008), (x0, .58, .008)], '#cfae4a')
@@ -356,9 +356,9 @@ def sakura(lod, name='sakura', seed=4, H=6.6, W=4.6):
     P = (('#e6cfe2', '#f1d4e0', '#f9e1e7', '#fdeff1'), ('#ead6e6', '#f4dbe6', '#fbe6eb', '#fff4f5'), ('#e2c8de', '#eecddb', '#f7dce3', '#fceaed'))
     if lod: B.append((0, 0, H * .84, W * .46, H * .15)); [tuft(M, x, y, z, a, b * 1.35, 6, P[k % 3], R, True) for k, (x, y, z, a, b) in enumerate(B)]; return M
     # many small round clouds over a dome that comes low at its rim, uneven
-    N2 = 25; B = []
+    N2 = 20; B = []
     for k in range(N2):
-        t = (k + .5) / N2; r = W * math.sqrt(t) * R.uniform(.82, 1.08); a = k * 2.39996 + R.uniform(-.3, .3); z = H * (.93 - .5 * (r / W) ** 2 + R.uniform(-.07, .06)); B.append((math.cos(a) * r, math.sin(a) * r, z, R.uniform(1.0, 1.6), R.uniform(.75, 1.1)))
+        t = (k + .5) / N2; r = W * math.sqrt(t) * R.uniform(.82, 1.08); a = k * 2.39996 + R.uniform(-.3, .3); z = H * (.93 - .5 * (r / W) ** 2 + R.uniform(-.07, .06)); B.append((math.cos(a) * r, math.sin(a) * r, z, R.uniform(1.15, 1.75), R.uniform(.8, 1.15)))
     for k, (x, y, z, a, b) in enumerate(B): tuft(M, x, y, z, a, b, 7, P[k % 3], R)
     return M
 
@@ -390,8 +390,8 @@ def hodob(lod):
     M = K.Mesh(f'hodob-{lod}'); walk(M, lod, seed=5); icho(M, 3.2, .7, lod, 7.0, 7); hedge(M, 4.2, 5.9, .55, 1.3, lod, .7, 4, True); guard(M, -5.9, -2.6, 1.45, lod)
     for x, c in ((-4.6, '#c8343a'), (-3.5, '#e9ecec')): bx(M, x - .5, x + .5, -2.1, -1.4, 0, 1.85, c, skip=('b',)); (glow if N.G is not None else lambda *a, **k: None)(x - .42, x + .42, -1.39, -1.37, .95, 1.74, '#dff2f6', skip=('s', 'e', 'w', 't', 'b'))
     if lod == 0:
-        for k in range(5):
-            x = -1.9 + k * .75; c = ('#3f6f9a', '#c8505a', '#dfe0dc', '#2f5f52', '#e2a82e')[k]
+        for k in range(4):
+            x = -1.7 + k * .85; c = ('#3f6f9a', '#c8505a', '#dfe0dc', '#2f5f52', '#e2a82e')[k]
             for y in (.35, 1.35): P = [(x, y + math.cos(t / 8 * math.tau) * .32, .34 + math.sin(t / 8 * math.tau) * .32) for t in range(8)]; [bar(M, a, b, .025, DARK, 3) for a, b in zip(P, P[1:] + P[:1])]
             for a, b in (((x, .35, .34), (x, .7, .8)), ((x, .7, .8), (x, 1.2, .85)), ((x, 1.35, .34), (x, 1.2, .95)), ((x, .75, .3), (x, 1.2, .85)), ((x, .35, .34), (x, .75, .3)), ((x - .25, 1.2, .98), (x + .25, 1.2, .98))): bar(M, a, b, .03, c, 3)
             bx(M, x - .08, x + .08, .55, .85, .84, .9, DARK)
@@ -415,11 +415,11 @@ def hodoe(lod):
 
 def ishiga(lod):
     """Eight metres of the palace's moat wall, its foot well under the water: fitted blocks leaning back, grass on the top. Face +Y, the top at 9.5."""
-    M = K.Mesh(f'ishiga-{lod}'); R = random.Random(9); H, Z = 9.5, -4.5; y = lambda z: (H - z) * .26; C = ('#9a968c', '#aaa69b', '#85817a', '#b5b0a3', '#918b80', '#a29c90'); rows = 9 if lod == 0 else 4
+    M = K.Mesh(f'ishiga-{lod}'); R = random.Random(9); H, Z = 9.5, -4.5; y = lambda z: (H - z) * .26; C = ('#9a968c', '#aaa69b', '#85817a', '#b5b0a3', '#918b80', '#a29c90'); rows = 9 if lod == 0 else 6
     for k in range(rows):
         z0, z1 = H * k / rows, H * (k + 1) / rows; x = -4.05
         while x < 4.04:
-            w = min(4.05 - x, R.uniform(.9, 2.0) if lod == 0 else 4.05); d = R.uniform(-.07, .07) if lod == 0 else 0; zz = Z if k == 0 else z0; M.quad((x + w, y(zz) + d, zz), (x, y(zz) + d, zz), (x, y(z1) + d, z1), (x + w, y(z1) + d, z1), R.choice(C)); x += w
+            w = min(4.05 - x, R.uniform(.9, 2.0) if lod == 0 else R.choice((2.2, 3.1, 4.1))); d = R.uniform(-.07, .07) if lod == 0 else 0; zz = Z if k == 0 else z0; M.quad((x + w, y(zz) + d, zz), (x, y(zz) + d, zz), (x, y(z1) + d, z1), (x + w, y(z1) + d, z1), R.choice(C)); x += w
     M.quad((-4.05, .1, H), (-4.05, -7, H), (4.05, -7, H), (4.05, .1, H), '#7f9350'); return M
 
 
