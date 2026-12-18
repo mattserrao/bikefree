@@ -90,13 +90,13 @@ def main():
         else: return
         if low_: put(asset, x, z, yaw + turn, sc, sink)
         else: D.append([asset, round(N_ - z / KY, 6), round(W_ + x / KX, 6), round((yaw + turn) % 360, 1), round(sc, 2), None])
-    gap = lambda mm: np.interp(mm, [22500, 24500, 26500, 28000, 29200, 31500, 32000, 33200, 33700, 34600, 35200, 36500, 40000], [2600, 1700, 800, 260, 70, 60, 120, 120, 55, 55, 110, 130, 300])
+    gap = lambda mm: np.interp(mm, [22500, 24500, 26500, 28000, 29200, 31500, 32000, 33200, 33700, 34600, 35200, 36500, 40000], [2600, 1600, 700, 200, 55, 45, 100, 100, 45, 45, 85, 90, 250])
     k = 0
-    for mm in range(22600, END + 3200, 400):   # the front: star dunes, and long crests that run at a slant to the road, so one flank is in the sun and one is not
-        a = ('ma_dunestar', 'ma_duneridge', 'ma_dunestarb', 'ma_duneridge')[k % 4]; k += 1; big_ = 'star' in a; slide(a, mm + Rn.uniform(-60, 60), gap(mm) * Rn.uniform(.85, 1.3), Rn.uniform(0, 360) if big_ else Rn.choice((1, -1)) * Rn.uniform(22, 50) + 180 * (Rn.random() < .5), Rn.uniform(.45, .75) if big_ else Rn.uniform(.6, .95))
+    for mm in range(22600, END + 3200, 290):   # the front: star dunes, and long crests that run at a slant to the road, so one flank is in the sun and one is not
+        a = ('ma_dunestar', 'ma_duneridge', 'ma_dunestarb', 'ma_duneridge')[k % 4]; k += 1; big_ = 'star' in a; slide(a, mm + Rn.uniform(-60, 60), gap(mm) * Rn.uniform(.85, 1.3), Rn.uniform(0, 360) if big_ else Rn.choice((1, -1)) * Rn.uniform(22, 50) + 180 * (Rn.random() < .5), Rn.uniform(.5, .9) if big_ else Rn.uniform(.65, 1.05))
     for mm in range(23200, END + 3600, 620): slide(Rn.choice(('ma_dunestar', 'ma_dunestarb')), mm, gap(mm) + Rn.uniform(260, 420), Rn.uniform(0, 360), Rn.uniform(1.05, 1.5))
     for mm in range(24200, END + 3800, 950): slide(Rn.choice(('ma_dunestar', 'ma_dunestarb')), mm, gap(mm) + Rn.uniform(700, 950), Rn.uniform(0, 360), Rn.uniform(1.7, 2.3))
-    x, z, yaw = off(END + 250, 1150); put('ma_dunestarb', x, z, yaw + 40, 2.6, 2)                                                   # the Great Dune, over the finish
+    x, z, yaw = off(END + 250, 950); put('ma_dunestarb', x, z, yaw + 40, 2.6, 2)                                                   # the Great Dune, over the finish
     for mm in range(27000, END - 200, 105):   # crescents by the road, more and bigger towards the end, some on the right
         for sd in (1, -1):
             if 31950 < mm < 33250 or mm > 35050: continue   # (the villages keep their streets)
