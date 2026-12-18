@@ -296,7 +296,7 @@ export class StylizedTerrain {
       return { tex, box: [fr.x0, fr.z0, fr.cell] };
     })();
     this.groundMaterial = makeGroundMaterial(this.config.palette, this.config, this.farUniform, this.canopyUniform, this.uniforms, this.vista, this._vkAttr(), { noCut, ...(fields ? { fields } : {}) });
-    if (countryKey(this.config)) this.groundMaterial.userData.shadeLift = 1.1;   // ([route polish, 18 Dec] baked-light.js)
+    if (countryKey(this.config)) this.groundMaterial.userData.shadeLift = .85;   // ([route polish, 18 Dec] baked-light.js)
     this._makeOcean();
     if (due()) yield;
     this._makeClouds();

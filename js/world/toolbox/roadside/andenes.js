@@ -128,7 +128,7 @@ export class Andenes {
       const { b, s, side } = f, sg = side ? 1 : -1, half = Math.max(1.6, Math.min(b.r * .8, 6)) * (f.court ? 1.25 : 1);
       const l0 = f.court ? ROAD_HALF + .35 : ROAD_HALF + W, l1 = Math.max(l0 + .5, Math.abs(f.lat) - Math.min(b.r, 8) * .55);
       if (l1 - l0 > o.frontM) continue;
-      const col = f.court ? (rand() < .6 ? GRAVEL : rand() < .5 ? EARTH : GRAVEL2) : rand() < .65 ? (rand() < .5 ? CONC : CONC2) : EARTH, q = Q(s), N = 3;
+      const col = f.court ? (rand() < .6 ? GRAVEL : GRAVEL2) : rand() < .65 ? (rand() < .5 ? CONC : CONC2) : EARTH, q = Q(s), N = 3;
       const P = (a, l) => { const v = at(s + a, sg * l); v.y = L.heightAt(v.x, v.z) + .05; return v; };
       for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
         const a0 = -half + 2 * half * i / N, a1 = -half + 2 * half * (i + 1) / N, m0 = l0 + (l1 - l0) * j / N, m1 = l0 + (l1 - l0) * (j + 1) / N;
@@ -139,7 +139,7 @@ export class Andenes {
     // the side streets and stair alleys off the road (their first streetsM metres)
     this.streets = 0;
     const lane = o.lane ? new THREE.Color(o.lane) : null;   // ([route polish, 18 Dec] a side road out in the country is the local earth, not a grey slab;
-    const street = lane && !o.paved ? STREET.clone().lerp(lane, .5) : STREET;   //  in a village it is half that: dusty asphalt)
+    const street = lane && !o.paved ? STREET.clone().lerp(lane, .8) : STREET;   //  in a village it is most of that: dusty asphalt)
     for (const st of (places?.streets || [])) {
       if (!proj || st.pts.length < 2) continue;
       const pts = st.pts.map(([la, lo]) => proj.toLocal(la, lo));
@@ -159,7 +159,7 @@ export class Andenes {
           const t0 = k / steps, t1 = (k + 1) / steps;
           const A = { x: a.x + (b2.x - a.x) * t0, z: a.z + (b2.z - a.z) * t0 }, B = { x: a.x + (b2.x - a.x) * t1, z: a.z + (b2.z - a.z) * t1 };
           // (not on the main road itself)
-          const ra = index.nearest(A.x, A.z, ROAD_HALF + 2.2); if (ra) { run += len / steps; continue; }
+          const ra = index.nearest(A.x, A.z, ROAD_HALF + (lane && !o.paved ? .9 : 2.2)); if (ra) { run += len / steps; continue; }
           const ya = L.heightAt(A.x, A.z) + .06, yb = L.heightAt(B.x, B.z) + .06;
           if (o.maxGrade && st.kind !== 'steps' && Math.abs(yb - ya) > o.maxGrade * len / steps) { run += len / steps; continue; }   // ([italy] not straight up a road cut's bank)
           const v = (p, dx, dz, y) => ({ x: p.x + dx, y, z: p.z + dz });
@@ -175,6 +175,7 @@ export class Andenes {
       this.streets++;
     }
     const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95, metalness: 0, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
+    if (lane) mat.userData.shadeLift = .85;   // (as the ground beside it: baked-light.js)
     this.material = mat; this.meshes = [];
     for (const [k, q] of chunks) {
       if (!q.p.length) continue;

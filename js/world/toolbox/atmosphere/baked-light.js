@@ -400,7 +400,8 @@ export class BakedLighting {
             #endif
             vec3 bfRW = (modelMatrix * bfR).xyz;
             vBfRoot = bfBakedLight(bfRW + vec3(0., .2, 0.), vec3(0., 1., 0.)); }`);
-      // ([route polish, 18 Dec] userData.shadeLift: this much more sky light in the shade, a little warmer — a country route's ground went nearly black under trees)
+      // ([route polish, 18 Dec] userData.shadeLift: this much more sky light where no sun falls, a little warmer — a country route's ground went nearly black
+      //  under trees and on slopes turned from the sun)
       const lift = +m.userData.shadeLift || 0;
       let fs = shader.fragmentShader.replace(anchor('#include <common>'), `#include <common>\n${vary ? '#define BF_SKY_VARY\nvarying float vBfSky;\n' : ''}${root ? 'varying vec2 vBfRoot;\n' : ''}${BAKE_PARS}${LEAN_PARS}${lean ? SKY_SH_GLSL : ''}`);
       // ([lean light] the environment's specular reflection as its irradiance ÷ π; the lookup table's reads as its fit)
@@ -427,7 +428,7 @@ export class BakedLighting {
         const start = 'vec3 geometryPosition = - vViewPosition;';
         fs = patchShader(patchShader(fs, start, decl, 'before'), sunLine, scaled, 'replace');
       }
-      shader.fragmentShader = fs.replace(anchor('#include <aomap_fragment>'), `${lift ? `reflectedLight.indirectDiffuse *= mix(vec3(1.), vec3(1.12, 1.02, .84) * ${(1 + lift).toFixed(2)}, 1. - bfBaked.x);` : ''} reflectedLight.indirectDiffuse *= bfBaked.y; reflectedLight.indirectSpecular *= bfBaked.y;
+      shader.fragmentShader = fs.replace(anchor('#include <aomap_fragment>'), `${lift ? `{ float bfDk = 1. - smoothstep(0., .1, dot(reflectedLight.directDiffuse, vec3(.3, .59, .11))); reflectedLight.indirectDiffuse *= mix(vec3(1.), vec3(1.14, 1.02, .8) * ${(1 + lift).toFixed(2)}, bfDk); }` : ''} reflectedLight.indirectDiffuse *= bfBaked.y; reflectedLight.indirectSpecular *= bfBaked.y;
           #include <aomap_fragment>`);
     };
     m.customProgramCacheKey = () => `${prevKey}|bf-baked-7${lean ? `-lean${m.envMap ? '' : '-sh'}` : ''}${m.userData.bakeAtRoot ? '-root' : ''}${m.userData.shadeLift ? `-lift${m.userData.shadeLift}` : ''}`;
