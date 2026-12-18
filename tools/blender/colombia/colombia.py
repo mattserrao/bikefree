@@ -381,7 +381,7 @@ def mesas(lod): M = K.Mesh(f'mesas-{lod}'); n = seg(lod, 10, 7, 5); [(cyl(M, x, 
 ALL = [renault, renaultb, camioneta, bandera, mojon, chiva, camion, vacas, fruta, parador, muropiedra]
 KITS = {'chicamocha': ALL + [tapia, tapiab, tapiac, tejar, cabras, condor, mirador, estacion, obleas, pena, iglesiapiedra, toro, fonda, cercaviva] + [solar(k) for k in range(5)],
         'letras': ALL + [finca, fincab, fincac, elda, cantinas, iglesiapadua, portadafinca, fonda, paradorb, letrero, antenas, establo, derrumbe, cercaviva, condor, obleas] + [calle(k) for k in (0, 1, 2, 3, 5)],
-        'cocora': ALL + [calle(k) for k in range(6)] + [finca, fincab, fincac, elda, cantinas, iglesiasalento, willys, willysb, willysc, caballos, truchera, guadual, cercaviva, portadafinca, plaza, obleas],
+        'cocora': ALL + [calle(k) for k in range(6)] + [finca, fincab, fincac, elda, cantinas, iglesiasalento, willys, willysb, willysc, caballos, truchera, guadual, cercaviva, portadafinca, plaza, obleas, fonda],
         'cartagena': [taxi, bandera, fruta, obleas, renaultb, reloj, castillo, muralla, garita] + [colonial(k) for k in range(6)] + [claver, catedral, trinidad, bovedas] + [torre(k) for k in range(5)] + [manga(0), manga(1), frutera, coche, lancha, velero, muelle, farol, carpas, canon, macetas, mesas]}
 
 
