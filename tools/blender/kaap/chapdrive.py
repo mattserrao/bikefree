@@ -1,7 +1,7 @@
 """Chapman's Peak's own kit (models/kaap/chapdrive.json): the cliff road, the Sentinel, and the sea fronts from Hout Bay to Sea Point. [route polish, 18 Dec 2026]
 
   Cliff      za_rockkransa, b (14 m of layered sandstone over grey granite, beside the road), za_rockgala, b (8.2 m of the concrete half-tunnel, its back wall raw rock),
-             za_rockhanga (8.2 m of road under an overhang of rock), za_rockgranietb (granite whalebacks by the road), za_rockstacksee (a granite cove with foam),
+             za_rockhanga (8.2 m of road under an overhang of rock), za_rockbank (ledges and fynbos on a steep bank), za_rockgranietb (granite whalebacks by the road), za_rockstacksee (a granite cove with foam),
              za_peakrock (the Sentinel: 331 m; one level, it is never near), za_tolhekarch (the toll gate over the road), za_rockfort (the East Fort's blockhouse), za_rockluiperd (the bronze leopard)
   Built      za_havenpier (the harbour's mole, sheds and masts), za_villaa, b, c (glass and white terraces), za_tuinmuur, b, c (12 m of garden wall with a gate), za_strook, b, c (the palm strip's
              restaurants), za_hotela (a seaside hotel with a veranda), za_hotelb (a long white hotel under the mountain), za_kramat (a white shrine with a green dome), za_palmrock (a tall full palm),
@@ -122,6 +122,20 @@ def rockhanga(l): return hang(l, 7, False)
 
 def boulders(S, L, lod, sd, foot='#6f6a60'):
     for k, (x, y, r, h) in enumerate(L): S.blob((x, y, h * .25), (r * 1.15, r * .9, h), GRAN[(k + sd) % 4] * (1 + .03 * (k % 3)), (13, 9, 6)[lod], (7, 5, 3)[lod], sd * 20 + k, .13, foot, '#b09a78' if k % 2 == 0 else '#74777a')
+def rockbank(lod):
+    """Sandstone showing through a steep bank: three low broken ledges, each behind and above the last (the slope runs up to -y), tall fynbos and proteas on and between them. 24 m along x."""
+    S = Soup(); R = random.Random(14); f = noise(61); n = (14, 7, 3)[lod]
+    for k, (cx, w, y, z, h) in enumerate(((-3, 8, 3.2, -1.9, 1.7), (3.5, 8.5, -1.2, .6, 2.1), (-2, 7, -6, 3.5, 1.8))):
+        X, C = [], []
+        for i in range(n + 1):
+            u = i / n; x = cx + (u - .5) * 2 * w; t = math.sin(math.pi * u) ** .45 if 0 < u < 1 else 0; H = h * t * (1 + .5 * f(x * .9, k * 5)); q = 1.1 * f(x * .6, k * 3 + 1); row = [(y + .2 + q, z - 1.6)]
+            for j in range(1, 5): row += [(y + q - .3 * j + .18 * f(x * 2, j), z + H * j / 4 - .02), (y + q - .3 * j - .22, z + H * j / 4 + .05)]
+            row += [(y + q - 3.4, z + H + .5)]; X.append([(x, a, b) for a, b in row]); C.append([beds(b * 1.2, k * 3, -99) * (1 + .18 * f(x * 1.6, b * 2)) * (1.08 if m % 2 == 0 else .92) if m < len(row) - 1 else hexc('#7f8660') for m, (a, b) in enumerate(row)])
+        S.grid(np.array(X)[::-1], np.array(C)[::-1])
+    for k in range((16, 8, 4)[lod]):
+        y = R.uniform(-9, 5); x = R.uniform(-11, 11); r = R.uniform(.6, 1.15) * (1, 1.1, 1.4)[lod]; z = -(y - 1) * .6; S.blob((x, y, z + r * .35), (r * 1.1, r, r * 1.05), R.choice(('#6c7a55', '#7d8a64', '#8a9474', '#5f6e4c')), (8, 6, 5)[lod], (4, 3, 2)[lod], k, .28)
+        if lod == 0 and k % 2: [S.blob((x + r * .7 * math.cos(a), y + r * .65 * math.sin(a), z + r * 1.15), .15, ('#d98fa2', '#e0b0a0', '#d8934a')[k % 3], 5, 3, 1, .1) for a in (.4, 1.7, 2.9, 4.6)]
+    return S
 def rockgranietb(lod): S = Soup(); boulders(S, [(0, -1, 4.2, 4.6), (4.8, 0, 2.6, 2.6), (-4.6, -.4, 3, 3.1), (2.4, 2.6, 1.3, 1), (-2.2, 2.9, 1.6, 1.2), (7.6, 1, 1.2, .9)], lod, 2); return S
 def rockstacksee(lod):
     """A granite cove: great rounded boulders in the sea, white water round their feet. 46 m along x; stands at sea level."""
@@ -361,7 +375,7 @@ def havenpier(lod):
 
 ONE = {'apostelpeaka', 'apostelpeakb', 'peakrock', 'havenpier'}
 TWO = {'rockstacksee', 'speelplek', 'tolhekarch', 'rockfort', 'rockluiperd', 'strooka', 'strookb', 'strookc', 'hotela', 'hotelb', 'kramat', 'paviljoen'}   # (one near level, one far)
-MODELS = [rockkransa, rockkransb, rockgala, rockgalb, rockhanga, rockgranietb, rockstacksee, peakrock, apostelpeaka, apostelpeakb, speelplek, tolhekarch, rockfort, rockluiperd, perdekamp, perdekampb, villaa, villab, villac, tuinmuur, strooka, strookb, strookc, hotela, hotelb, kramat, palmrock, paviljoen, havenpier]
+MODELS = [rockkransa, rockkransb, rockgala, rockgalb, rockhanga, rockbank, rockgranietb, rockstacksee, peakrock, apostelpeaka, apostelpeakb, speelplek, tolhekarch, rockfort, rockluiperd, perdekamp, perdekampb, villaa, villab, villac, tuinmuur, strooka, strookb, strookc, hotela, hotelb, kramat, palmrock, paviljoen, havenpier]
 def tuinmuurb(l): return tuinmuur(l, 1)
 def tuinmuurc(l): return tuinmuur(l, 2)
 MODELS += [tuinmuurb, tuinmuurc]
