@@ -18,8 +18,9 @@ model that has lit parts also exports them as `<name>-glow` (js/world/toolbox/ci
   Mount Fuji    jp_fujitorii (the great torii at the trailhead), jp_gogome (the Fifth Station's row of shops), jp_unjo (its guest house), jp_komitake (its
                 shrine), jp_ryokinjo (the toll gate, across the road), jp_sekkaku, jp_sekkakuiri (8 m of avalanche gallery, the way in), jp_osawa (the Fourth
                 Station's rest house), jp_toire (a car park's wash house), jp_yogan, jp_kokeiwa
-                (lava, bare and mossy), jp_zansetsu (old snow), jp_sabo (a check dam), jp_hokora (a wayside shrine), jp_hodagi (mushroom logs), jp_maruta
-                (a log stack and its truck), jp_kamoshika (serows)
+                (lava, bare and mossy), jp_zansetsu (old snow), jp_hokora (a wayside shrine), jp_fuketsu (a lava tube's
+                mouth), jp_sawa (a stone-lined torrent), jp_kokekabe (14 m of mossy wall), jp_tozan (a walkers' crossing), jp_dobajo (a forestry landing),
+                jp_tachigare (dead firs), jp_shajo (a car park's coach, machines and kerb), jp_kamoshika (serows)
   Tokyo         jp_tokyoeki (the red-brick station front), jp_tokei (the clock corner), jp_otemon, jp_fujimi (the palace gate and keep turret),
                 jp_nijubashi (the stone bridge), jp_kokkai (the Diet), jp_tower (the red lattice tower on the skyline, lit
                 amber), jp_vision (a corner with a big screen), jp_gaito (a street lamp), jp_takushi (a cab), jp_chika (a subway entrance)
@@ -798,21 +799,6 @@ def toire(lod):
     bx(M, -1.2, 1.2, 3.3, 3.7, .4, .48, KI_L); bx(M, -1, -.85, 3.35, 3.65, -.3, .4, KI_D); bx(M, .85, 1, 3.35, 3.65, -.3, .4, KI_D); return M
 
 
-def sabo(lod):
-    """A check dam across a dry lava gully: a notch for the spring melt, wings into the banks, boulders below, old snow behind."""
-    M = K.Mesh(f'sabo-{lod}'); R = random.Random(17)
-    for x0, x1, h in ((-12, -7.5, 5.4), (-7.5, -3, 4.6), (-3, 3, 3.3), (3, 7.5, 4.6), (7.5, 12, 5.4)):
-        for r in range(int(h / .9) if lod < 2 else 1):
-            n = int(h / .9) if lod < 2 else 1; z0, z1 = -4 if r == 0 else r * h / n, (r + 1) * h / n; d = lambda z: (h - z) * .22
-            M.quad((x1, d(z0), z0), (x0, d(z0), z0), (x0, d(z1), z1), (x1, d(z1), z1), (CONC, '#a3a196')[r % 2])
-        M.quad((x0, 0, h), (x0, -1.4, h), (x1, -1.4, h), (x1, 0, h), CONC_L); M.quad((x0, -1.4, h), (x0, -1.4, 0), (x1, -1.4, 0), (x1, -1.4, h), CONC_D)
-    for x, h, s in ((-3, 3.3, 1), (3, 3.3, -1), (-7.5, 4.6, 1), (7.5, 4.6, -1)): z1 = 4.6 if h < 4 else 5.4; q = [(x, 0, h), (x, -1.4, h), (x, -1.4, z1), (x, 0, z1)]; M.face(q if s > 0 else q[::-1], CONC_D)
-    bx(M, -4, 4, .6, 4.5, -1.2, .12, CONC_D); M.quad((-.9, .78, .2), (-1.4, .05, 3.3), (1.2, .05, 3.3), (.8, .78, .2), '#6f7f7c')
-    for k in range(12 if lod < 2 else 5): rock(M, R.uniform(-5.5, 5.5), R.uniform(3.2, 8.5), R.uniform(.4, 1.1), R.uniform(.4, 1.0), R, 6)
-    for k in range(5): rock(M, -5 + k * 2.4, -3.2 - k % 2, 1.9, 4.0 + (k % 3) * .3, R, 6, (SNOW_D, '#c9c4be'), (SNOW,))
-    return M
-
-
 def hokora(lod):
     """A wayside shrine up its steps: a small red gate, two lanterns, the stone figures in their bibs, a cedar hokora under moss."""
     M = K.Mesh(f'hokora-{lod}'); n = 7
@@ -830,32 +816,6 @@ def hokora(lod):
     return M
 
 
-def hodagi(lod):
-    """Mushroom logs: oak lengths leaned crosswise on a rail in the half shade, shiitake along them."""
-    M = K.Mesh(f'hodagi-{lod}'); R = random.Random(27); n = (12, 8, 5)[lod]
-    for yy in (-.9, 1.5):
-        for x in (-3.2, 3.2): bar(M, (x, yy - .4, 0), (x, yy + .25, 1.35), .05, KI, 4); bar(M, (x, yy + .4, 0), (x, yy - .25, 1.35), .05, KI, 4)
-        bar(M, (-3.4, yy, 1.08), (3.4, yy, 1.08), .05, KI, 4)
-        for k in range(n):
-            x = -3 + k * 6 / (n - 1); s = 1 if k % 2 else -1; a, b = (x, yy + s * .75, 0), (x + .06, yy - s * .18, 1.42); bar(M, a, b, .085, R.choice(('#6a5544', '#7a6450', '#5f5044')), 5 if lod == 0 else 4)
-            for j in range(3 if lod == 0 else 0): t = .25 + j * .25 + R.uniform(-.06, .06); p = [a[i] + (b[i] - a[i]) * t for i in range(3)]; cyl(M, p[0], p[1] + s * .1, p[2], p[2] + .07, .09, '#a8764a', 5, .03)
-    return M
-
-
-def maruta(lod):
-    """Larch logs stacked by the forest track, pale ends to the road, and the small white truck that fetches them."""
-    M = K.Mesh(f'maruta-{lod}'); R = random.Random(31); n = seg(lod, 7, 5, 4)
-    def log(x, z, r, y0, y1):
-        cyl_y = [(x + math.cos(k / n * math.tau) * r, z + math.sin(k / n * math.tau) * r) for k in range(n)]; c = R.choice(('#8a6248', '#7a5640', '#96705a'))
-        for (a, b), (e, f) in zip(cyl_y, cyl_y[1:] + cyl_y[:1]): M.quad((a, y0, b), (a, y1, b), (e, y1, f), (e, y0, f), c)
-        M.face([(a, y1, b) for a, b in cyl_y][::-1], R.choice(('#e0bd8c', '#d4ac78', '#e6c99c'))); lod == 0 and M.face([(x + (a - x) * .35, y1 + .01, z + (b - z) * .35) for a, b in cyl_y][::-1], '#b98a58')
-    for cx, rows in ((-4.2, 5), (1.2, 4)):
-        for r in range(rows): [log(cx - (rows - r) * .24 + k * .48 - .24, .24 + r * .42, R.uniform(.2, .25), -2.2, 1.9 + R.uniform(-.12, .12)) for k in range(rows - r + 1)]
-        for s in (-1, 1): bar(M, (cx + s * (rows * .24 + .35), 1.2, -.3), (cx + s * (rows * .24 + .25), 1.2, 1.3), .07, KI, 4)
-    global G; g, G = G, None; T = keitora(lod); G = g; [M.face([(y + 6.1, -x + .3, z) for x, y, z in (T.v[i] for i in f)], c) for f, c in zip(T.f, T.c)]
-    return M
-
-
 def kamoshika(lod):
     """A Japanese serow standing still on a lava block, looking down at the road, its young one below."""
     M = K.Mesh(f'kamoshika-{lod}'); R = random.Random(44); n = seg(lod, 8, 6, 5); rock(M, 0, 0, 1.9, 1.5, R, 8, top=MOSS[2:]); rock(M, 2.3, .5, 1.0, .7, R, 7); rock(M, -2.0, -.3, 1.2, .9, R, 7, top=MOSS)
@@ -870,6 +830,115 @@ def kamoshika(lod):
             bar(M, (x + q * .06 * s, y + .66 * s, z + 1.3 * s), (x + q * .07 * s, y + .58 * s, z + 1.47 * s), .02 * s, SUMI, 4); bar(M, (x + q * .1 * s, y + .64 * s, z + 1.26 * s), (x + q * .24 * s, y + .6 * s, z + 1.34 * s), .04 * s, d, 4)
             for yy in (-.42, .3): bar(M, (x + q * .14 * s, y + yy * s, z + .6 * s), (x + q * .13 * s, y + yy * s, z), .06 * s, '#3a322e', 5)
     serow(.1, -.1, 1.36, 1.0, '#6a5f58', '#b5a894'); serow(2.3, .5, .6, .62, '#7a6e64', '#c2b6a2'); return M
+
+
+def fuketsu(lod):
+    """The mouth of a lava tube: a hump of old lava under moss, the dark arch, a sacred rope with its paper streamers, steps going down, a rope fence and a board."""
+    M = K.Mesh(f'fuketsu-{lod}'); R = random.Random(52); n = (8, 6, 5)[lod]; D = '#121013'
+    P = [(math.cos(a) * 3.6, .2 + math.sin(a) * 4.0) for a in [k / 8 * math.pi for k in range(9)]]
+    M.face([(x, .3, z) for x, z in [(3.6, -.8)] + P + [(-3.6, -.8)]][::-1], D)
+    for k in range(9):                                                                  # the arch, block by block
+        a = k / 8 * math.pi; rock(M, math.cos(a) * 4.4, .5, 1.35, 1.6, R, n, top=MOSS if .6 < a < 2.5 else None, z=math.sin(a) * 4.2 - .5)
+    for x, y, r, h in ((-6.3, -.6, 3.0, 3.3), (6.2, -.8, 3.1, 3.7), (-3.6, -3.4, 3.5, 5.0), (3.5, -3.6, 3.6, 5.3), (0, -4.2, 3.9, 6.0), (-8.6, -.2, 1.9, 1.7), (8.7, .2, 2.0, 1.9), (-6.5, -4.6, 2.8, 3.2), (6.8, -4.8, 2.8, 3.4), (5.2, 2.2, 1.0, .9), (-5.4, 2.4, 1.2, 1.1)): rock(M, x, y, r, h, R, n, top=MOSS)
+    Q = [(-3.9 + k * 1.11, 2.0, 4.2 - .7 * math.sin(k / 7 * math.pi)) for k in range(8)]
+    for p, q in zip(Q, Q[1:]): bar(M, p, q, .17, '#dcc48a', 6 if lod == 0 else 4)
+    for k in range(1, 7):
+        x, y, z = Q[k]; q = [(x - .16, y + .1, z - .1), (x + .16, y + .1, z - .1), (x + .24, y + .1, z - .5), (x + .06, y + .1, z - .5), (x + .16, y + .1, z - .95), (x - .14, y + .1, z - .95)]; M.face(q, WHITE); M.face(q[::-1], WHITE)
+    for k in range(4): bx(M, -1.7, 1.7, 3.6 - k * .8, 4.4 - k * .8, -1.6, .12 - k * .2, (ISHI, ISHI_L)[k % 2])
+    for s in (-1, 1):
+        for k in range(4): bx(M, s * 2.3 - .08, s * 2.3 + .08, 2.5 + k * 1.1, 2.66 + k * 1.1, -.5, 1.05, KI)
+        for z in (.55, .95): bar(M, (s * 2.3, 2.5, z), (s * 2.3, 5.9, z), .045, '#d8c9a0', 4)
+    bx(M, 3.6, 6.2, 4.4, 4.52, .9, 2.4, KI_L); bx(M, 3.75, 6.05, 4.52, 4.55, 1.05, 2.25, '#f2ead6'); fujimark(M, 4.9, 4.57, 1.3, .55); [bx(M, x - .08, x + .08, 4.3, 4.45, -.5, 2.5, KI_D) for x in (3.8, 6.0)]
+    return M
+
+
+SAWA = .42
+def sawa(lod):
+    """A torrent's bed coming down the bank: stone-lined sides climbing the slope, boulders, a ribbon of melt water over its steps, a headwall and culvert at the road."""
+    M = K.Mesh(f'sawa-{lod}'); R = random.Random(61); n = (7, 6, 5)[lod]; Z = lambda y: (3 - y) * SAWA - 1.0
+    for k in range(7):                                                                  # the bed, step by step
+        a, b = 3 - k * 3, -k * 3; z = Z(a) + .2; bx(M, -2.7, 2.7, b, a, z - 3, z, ('#6a645f', '#5c5652')[k % 2]); bx(M, -.9 + .5 * math.sin(k * 2), .8 + .5 * math.sin(k * 2), b, a + .04, z - .6, z + .05, '#8fb4c0'); bx(M, -.7 + .5 * math.sin(k * 2), .6 + .5 * math.sin(k * 2), a + .04, a + .12, z - 1.1, z + .06, '#e4eef0')
+        for s in (-1, 1):
+            for j in range(2 if lod < 2 else 1): rock(M, s * R.uniform(3.1, 3.5), a - .8 - j * 1.5, R.uniform(1.0, 1.35), R.uniform(1.6, 2.4), R, n, (ISHI, ISHI_D, ISHI_L), MOSS if R.random() < .6 else None, z=z)
+        if k % 2 or lod == 0: rock(M, R.choice((-1.9, 1.8)), a - 1.2, R.uniform(.6, .95), R.uniform(.7, 1.1), R, n, z=z)
+    for s in (-1, 1): rock(M, s * 4.9, 1.2, 1.5, 1.5, R, n, top=MOSS); rock(M, s * 4.6, -6, 1.4, 1.6, R, n, top=MOSS, z=Z(-6))
+    bx(M, -4.2, 4.2, 3, 3.6, -3, .75, CONC); bx(M, -4.4, 4.4, 2.9, 3.7, .75, .95, CONC_L); bx(M, -1.2, 1.2, 3.6, 3.63, -1.2, .35, '#1b1a1c')
+    return M
+
+
+def kokekabe(lod):
+    """Fourteen metres of old retaining wall in lava stone, leaning into the bank, deep in moss, ferns hanging over its edge."""
+    M = K.Mesh(f'kokekabe-{lod}'); R = random.Random(71); rows, cols, H = 6, 13, 4.4; W = 14.1 / cols
+    for r in range(rows):
+        for c in range(cols + 1):
+            x0 = max(-7.05, -7.05 + (c - (r % 2) * .5) * W); x1 = min(7.05, -7.05 + (c + 1 - (r % 2) * .5) * W)
+            if x1 - x0 < .05: continue
+            z0, z1 = (-1.5 if r == 0 else r * H / rows), (r + 1) * H / rows; d = R.uniform(0, .16); Y = lambda z: -z * .3 + d; moss = R.random() < .04 + .02 * r * r
+            M.quad((x1 - .03, Y(z0), z0), (x0 + .03, Y(z0), z0), (x0 + .03, Y(z1), z1 - .03), (x1 - .03, Y(z1), z1 - .03), R.choice(('#667c44', '#6f864a', '#5c713e')) if moss else R.choice(('#746d68', '#7c7570', '#6b645f', '#827b75')))
+    M.quad((7.05, -.12, -1.5), (-7.05, -.12, -1.5), (-7.05, -H * .3 - .12, H), (7.05, -H * .3 - .12, H), '#3a3533')
+    M.quad((-7.05, -H * .3 + .25, H), (-7.05, -6.5, H + 1.7), (7.05, -6.5, H + 1.7), (7.05, -H * .3 + .25, H), MOSS[0]); M.quad((-7.05, -6.5, H + 1.7), (-7.05, -8, -1), (7.05, -8, -1), (7.05, -6.5, H + 1.7), MOSS[2])
+    for s in (-1, 1): q = [(s * 7.05, 0, -1.5), (s * 7.05, -H * .3, H), (s * 7.05, -6.5, H + 1.7), (s * 7.05, -8, -1.5)]; M.face(q[::-1] if s > 0 else q, '#6b645f'); [rock(M, s * (7.2 + k * .5), -.9 - k * 1.5, 1.35, 3.6 - k * 1.0, R, 6, ('#746d68', '#6b645f'), MOSS) for k in range(3)]
+    for k in range(15):                                                                 # ferns and moss over the edge
+        x = -6.6 + k * .94; y = -H * .3 + .2; L = R.uniform(.5, 1.5); q = [(x - .42, y, H + .1), (x + .42, y, H + .1), (x + .12, y + .32, H - L), (x - .1, y + .32, H - L)]; c = ('#567a3c', '#678a44', '#4b6c36')[k % 3]; M.face(q, c); M.face(q[::-1], c)
+    return M
+
+
+def tozan(lod):
+    """Where the old walkers' path crosses: log steps climbing the bank between rope rails, a tall marker stone, a signpost."""
+    M = K.Mesh(f'tozan-{lod}'); R = random.Random(81)
+    for k in range(13):
+        y = 3 - k * 1.1; z = k * 1.1 * .42; bx(M, -1.5, 1.5, y - 1.1, y, z - 2.2, z + .02, '#8a755a'); bar(M, (-1.65, y, z + .02), (1.65, y, z + .02), .15, ('#a88460', '#96724e')[k % 2], 5)
+    for s in (-1, 1):
+        for k in range(5): y = 2.6 - k * 3.2; z = (3 - y) * .42; bx(M, s * 1.9 - .09, s * 1.9 + .09, y - .09, y + .09, z - 1, z + 1.25, KI); k < 4 and bar(M, (s * 1.9, y, z + 1.1), (s * 1.9, y - 3.2, z + 1.1 + 1.344), .05, '#e0d2a8', 4)
+        for k in range(4): rock(M, s * (2.9 + (k % 2) * .5), 1.6 - k * 3.1, .95, 1.1, R, 6, top=MOSS, z=(1.4 + k * 3.1) * .42 - .3)
+    bx(M, -3.9, -2.5, 3.0, 4.2, -.8, .35, ISHI_D); bx(M, -3.6, -2.8, 3.25, 3.95, .35, 3.3, ISHI_L); hip(M, -3.6, -2.8, 3.25, 3.95, 3.3, .35, 0, ISHI)
+    for k in range(3): z = 2.45 - k * .78; bx(M, -3.42, -2.98, 3.95, 3.98, z, z + .1, SUMI); bx(M, -3.42, -2.98, 3.95, 3.98, z + .34, z + .42, SUMI); bx(M, -3.25, -3.15, 3.95, 3.98, z - .08, z + .52, SUMI)
+    bx(M, 2.9, 3.1, 3.4, 3.6, -.8, 3.2, KI)
+    for z, s, c in ((2.75, 1, '#e9dcc0'), (2.2, -1, '#e9dcc0')): q = [(3 - s * .25, 3.64, z), (3 + s * 1.5, 3.64, z), (3 + s * 1.85, 3.64, z + .2), (3 + s * 1.5, 3.64, z + .4), (3 - s * .25, 3.64, z + .4)]; q = q if s < 0 else q[::-1]; M.face(q, c); M.face(q[::-1], KI_L)
+    return M
+
+
+def dobajo(lod):
+    """A forestry landing at the roadside: three high stacks of larch, their pale ends to the road, a small yellow loader with its grab, the white truck, bark underfoot."""
+    M = K.Mesh(f'dobajo-{lod}'); R = random.Random(31); n = seg(lod, 7, 5, 4); bx(M, -12.5, 12.5, -5.5, 5.5, -1.6, .1, '#8f6f50')
+    def log(x, z, r, y0, y1):
+        P = [(x + math.cos(k / n * math.tau) * r, z + math.sin(k / n * math.tau) * r) for k in range(n)]; c = R.choice(('#8a6248', '#7a5640', '#96705a'))
+        for (a, b), (e, f) in zip(P, P[1:] + P[:1]):
+            if f + b > 2 * z - r or lod == 0: M.quad((a, y0, b), (a, y1, b), (e, y1, f), (e, y0, f), c)
+        M.face([(a, y1, b) for a, b in P][::-1], R.choice(('#e8c690', '#d9b07a', '#eed2a4')))
+    for cx, rows in ((-8.4, 6), (-2.6, 7), (9.0, 5)):
+        for r in range(rows): [log(cx - (rows - r) * .31 + k * .62, .38 + r * .54, R.uniform(.26, .32), -4.2, .6 + R.uniform(-.15, .15)) for k in range(rows - r + 1)]
+        for s in (-1, 1): bar(M, (cx + s * (rows * .31 + .6), -.6, -.3), (cx + s * (rows * .31 + .45), -.6, 2.2), .1, KI, 4)
+    y, d = '#e2a52e', '#3a3a3c'                                                          # the loader
+    for s in (-1, 1): bx(M, 3.9 + s * .95 - .28, 3.9 + s * .95 + .28, -2.6, .6, .1, .75, d)
+    bx(M, 2.8, 5.0, -2.5, .2, .75, 1.7, y); bx(M, 2.8, 3.9, -1.4, .1, 1.7, 3.0, y); bx(M, 2.77, 3.93, -1.2, .13, 1.95, 2.8, GLASS); bar(M, (4.5, -.3, 1.6), (4.5, 1.2, 4.6), .17, y, 5); bar(M, (4.5, 1.2, 4.6), (4.5, 3.3, 3.5), .14, y, 5); bar(M, (4.5, 3.3, 3.5), (4.5, 3.3, 2.5), .06, d, 4)
+    for s in (-1, 1): bar(M, (4.5, 3.3, 2.5), (4.5 + s * .5, 3.3, 2.0), .07, d, 4); bar(M, (4.5 + s * .5, 3.3, 2.0), (4.5 + s * .12, 3.3, 1.6), .07, d, 4)
+    global G; g, G = G, None; T = keitora(lod); G = g; [M.face([(yy * 1.15 - 8, -x * 1.15 + 3.6, z * 1.15 + .1) for x, yy, z in (T.v[i] for i in f)], c) for f, c in zip(T.f, T.c)]
+    return M
+
+
+def tachigare(lod):
+    """Dead firs left standing, silver white, broken at the top, stubs of branches; one fallen across the moss."""
+    M = K.Mesh(f'tachigare-{lod}'); R = random.Random(91); C = ('#cfc8bc', '#bdb5a8', '#ddd7cc'); n = (7, 5, 4)[lod]
+    for x, y, h, t in ((-3.4, -.6, 11.5, .5), (.4, -2.2, 14, -.4), (3.6, .2, 8.2, .9), (5.4, -2.6, 12, -.7)):
+        c = R.choice(C); bar(M, (x, y, -.8), (x + t * .5, y, h * .55), .27, c, n); bar(M, (x + t * .5, y, h * .55 - .1), (x + t, y, h), .15, c, n); cyl(M, x, y, -.5, .7, .5, c, n, .27)
+        for k in range((11, 6, 4)[lod]): f = R.uniform(.28, .95); a = R.uniform(0, math.tau); l = R.uniform(.7, 2.0) * (1.25 - f); p = (x + t * f, y, h * f); bar(M, p, (p[0] + math.cos(a) * l, y + math.sin(a) * l, p[2] - .1 + .25 * l), .055, c, 3)
+    bar(M, (-6, 1.8, .3), (2.6, 2.8, .55), .26, C[1], n); rock(M, -4.6, 2.2, .9, .8, R, 6, top=MOSS); rock(M, 1.2, 2.2, .8, .6, R, 6, top=MOSS); return M
+
+
+def shajo(lod):
+    """What a mountain car park gathers along its back kerb: the coach, two drinks machines under a little roof, a bench, bins, bollards, a board. x along the road."""
+    M = K.Mesh(f'shajo-{lod}'); bx(M, -12, 12, -2.2, -.2, -1.6, .2, '#b3ada2'); bx(M, -12, 12, -.2, 0, -1.6, .26, '#dcd8ce')
+    for k in range(9): x = -11.6 + k * 2.9; bx(M, x - .09, x + .09, -2.1, -1.92, .2, 1.1, KI_D)
+    for z in (.65, 1.0): bx(M, -11.7, 11.7, -2.06, -1.96, z, z + .12, KI)
+    global G; g, G = G, None; T = basu(lod, '#f1efe8', '#b8442e'); [M.face([(y - 5.6, -x + 1.75, z) for x, y, z in (T.v[i] for i in f)], c) for f, c in zip(T.f, T.c)]
+    T = jihan(max(1, lod)); G = g; [M.face([(x + 4.2, y - .9, z + .2) for x, y, z in (T.v[i] for i in f)], c) for f, c in zip(T.f, T.c)]
+    for x in (2.6, 6.1): bx(M, x - .07, x + .07, -1.6, -1.46, .2, 2.7, KI_D); bx(M, x - .07, x + .07, -.35, -.21, .2, 2.5, KI_D)
+    q = [(2.2, -1.9, 2.85), (6.5, -1.9, 2.85), (6.5, .1, 2.5), (2.2, .1, 2.5)]; M.face(q, '#4f7560'); M.face(q[::-1], KI_D)
+    bx(M, 7.5, 9.3, -1.2, -.75, .6, .7, KI_L); bx(M, 7.7, 7.85, -1.15, -.8, .2, .6, KI_D); bx(M, 8.95, 9.1, -1.15, -.8, .2, .6, KI_D)
+    for x, c in ((10.0, '#3f7a5a'), (10.6, '#3f6fa8')): bx(M, x - .25, x + .25, -1.2, -.7, .2, 1.05, c)
+    bx(M, .1, 1.9, -1.3, -1.2, 1.1, 2.3, '#f2ead6'); fujimark(M, 1.0, -1.18, 1.35, .5); bx(M, .95, 1.05, -1.4, -1.3, .2, 2.4, KI_D)
+    return M
 
 
 # ------------------------------------------------------------------ Tokyo
@@ -1017,7 +1086,7 @@ COMMON = [torii, toriiishi, toro, chochin, jihan, nobori, yatai, jizo, ishigaki,
 KITS = {
     'shima': COMMON + [shiro, yagura, shiromon, gyosen, todai, mikan, kura, kuren, fune, chari, teibo],
     'kyoto': COMMON + [romon, senbon, goju, otorii, nishimon, niomon, kinkaku, takegaki, tsuiji, randen, jinrikisha, chaya, machi, machib, machic, togetsu, yakata, ema],
-    'fuji': [f for f in COMMON if f not in (torii, toriiishi, ishigaki, jizo, keitora, basu)] + [fujitorii, gogome, unjo, komitake, ryokinjo, sekkaku, sekkakuiri, osawa, toire, yogan, kokeiwa, zansetsu, sabo, hokora, hodagi, maruta, kamoshika],
+    'fuji': [f for f in COMMON if f not in (torii, toriiishi, ishigaki, jizo, keitora, basu)] + [fujitorii, gogome, unjo, komitake, ryokinjo, sekkaku, sekkakuiri, osawa, toire, yogan, kokeiwa, zansetsu, hokora, kamoshika, fuketsu, sawa, kokekabe, tozan, dobajo, tachigare, shajo],
     'tokyo': COMMON + [tokyoeki, tokei, otemon, fujimi, ishigakih, nijubashi, kokkai, tower, vision, gaito, takushi, chika],
 }
 
@@ -1032,7 +1101,7 @@ def main():
             for l in range(3):
                 G = K.Mesh('g'); lods.append([f(l).obj()])
                 if l == 0: g = G
-            assets[f'jp_{f.__name__}'] = tuple(lods[:1] if f in (zansetsu, sekkaku, sekkakuiri, toire) else lods)      # (so light that one level serves all distances: one draw call in place of three)
+            assets[f'jp_{f.__name__}'] = tuple(lods[:1] if f in (zansetsu, sekkaku, sekkakuiri, toire, kokekabe, tozan) else (lods[0], lods[2]) if f in (fuketsu, sawa, dobajo, tachigare, shajo, osawa, unjo, hokora, kamoshika) else lods)      # (so light that one level serves all distances: one draw call in place of three)
             if kit == 'fuji' and f in (kei, kuruma, jihan, toro, hokora, unjo, komitake): continue      # (by day their lamps are a speck: a draw call each, all along the route)
             if getattr(g, 'F', None) or getattr(g, 'faces', None) or getattr(g, 'f', None): assets[f'jp_{f.__name__}-glow'] = ([g.obj()],)
         G = None

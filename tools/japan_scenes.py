@@ -92,6 +92,33 @@ def sight(rid, peak, spans, dist=(16, 30, 46, 64, 84), width=10, cone=36):
     return out
 
 
+class clearings:
+    """Ground kept free of trees beside a route (viewLanes points): glades, openings fanned out to a view, car parks. Each spot once."""
+    def __init__(self, rid): self.L, self.out, self.seen = line(rid), [], set()
+
+    def spot(self, m, lat, ahead, r, grid=0):
+        L = self.L; i = min(len(L) - 3, max(2, int(m // 10))); (a, b, _), (c, d, _) = L[i - 2], L[i + 2]; la, lo, _ = L[i]; k = math.cos(math.radians(la)) * 111320
+        dx, dy = (d - b) * k, (c - a) * 111320; n = math.hypot(dx, dy); dx, dy = dx / n, dy / n; e, f = dx * ahead + dy * lat + lo * k, dy * ahead - dx * lat + la * 111320
+        if grid:
+            g = (round(e / grid), round(f / grid))
+            if g in self.seen: return
+            self.seen.add(g)
+        self.out.append({'lat': round(f / 111320, 6), 'lon': round(e / k, 6), 'widthM': r})
+
+    def glade(self, m, side, lat, r): self.spot(m, side * lat, 0, r)
+
+    def fan(self, a, b, side, reach=130):
+        """From every 20 m of the road a..b: free out to `reach` m, over the bearings 10 to 60 degrees to that side of the way."""
+        for m in range(a, b + 1, 20):
+            for t in (12, 27, 42, 58):
+                for d in (18, 34, 52, 72, 94, reach - 12): w = math.radians(t); self.spot(m, side * d * math.sin(w), d * math.cos(w), 13, grid=14)
+
+    def lots(self, pads):
+        for p in pads:
+            sg = 1 if p['side'] == 'right' else -1
+            for m in range(int(p['atM'] - p['lengthM'] / 2), int(p['atM'] + p['lengthM'] / 2) + 1, 8): self.spot(m, sg * (3.5 + p['widthM'] / 2), m % 10, p['widthM'] / 2 + 3)
+
+
 def moat_walls(rid, names, asset, step, high, reach, over=1.2):
     """Castle stone along the far banks of the mapped moats: a wall length every `step` metres of the water's edge where the land behind is
     farther from the road than the water, `over` metres showing above the bank."""
@@ -261,6 +288,11 @@ def fuji():
                                  {'sakura': .6, 'akamatsu': .25, 'momiji': .15}, {'konara': .6, 'yamazakura': .4}, {'afir': .6, 'aspruce': .4}, cover=('shibakusa', 'kayakusa', 'shibakusa', 'sumire', 'sasa'), canopyM=15, forestDensity=.9, vergeDensity=.72)
     V['windows'].update(everyM=700, at=[K1, G1, 11800, JUK, 14600, 16200, 17200, 18300, G4, 21300, 22600, 23300, OKU, 24900, 25900], atLengthM=300)
     Zs = V['zones']; Zs['broadleafMaxM'] = 1620; Zs['alpine'] = {'alarch': .6, 'afir': .4}; Zs['crowns'] = {**CROWNS, 'alarch': [3, 4], 'afir': [2.8, 4], 'aspruce': [3, 4], 'bjork': [3, 4.5]}; Zs['roles'] = {**ROLES, 'moistShrub': ['tsutsuji', 'tsutsuji'], 'chute': ['tsutsuji', 'tsutsuji'], 'openPlant': ['shibakusa', 'shibakusa'], 'dryPlant': 'shibakusa', 'dryShrub': 'tsutsuji', 'creekShrub': 'tsutsuji', 'krummholz': ['pinmugo0', 'pinmugo1'], 'talus': ['iwa0', 'iwa1'], 'stone': 'iwa0'}; Zs['under'] = ['sasa', 'shibakusa', 'sasa', 'shibakusa']; Zs['grasses'] = {'east': [['shibakusa', .6], ['kayakusa', .75], ['sasa', 1]], 'valley': [['shibakusa', .6], ['kayakusa', .75], ['sasa', 1]], 'subalpine': [['shibakusa', .66], ['sasa', 1]], 'alpine': [['shibakusa', .7], ['sasa', 1]]}; Zs['swap'] = {**SWAP, 'shrub0': 'tsutsuji', 'sage': 'tsutsuji', 'beargrass': 'shibakusa', 'rock0': 'iwa0', 'rock1': 'iwa1'}
+    # [second deep round, 18 Dec] the climb's woods, one after the other, each from its first metre to its last: what stands within 60 m of the road
+    W = {'pine': (3900, 5950), 'glades': (5950, 8230), 'cypress': (8230, 10450), 'larch': (10450, 12980), 'mixed': (12980, 14080), 'birch': (14080, 16880), 'firs': (16880, 19560), 'lava': (19560, 22360), 'treeline': (22360, 24300)}
+    Zs['stands'] = [{'fromM': W[k][0], 'toM': W[k][1], 'reachM': 60, 'share': 1, 'mix': mix} for k, mix in (('pine', {'akamatsu': 1}), ('glades', {'konara': .5, 'yamazakura': .5}), ('cypress', {'sugi': 1}), ('larch', {'alarch': 1}), ('mixed', {'konara': .6, 'afir': .4}), ('birch', {'bjork': 1}), ('firs', {'aspruce': .8, 'afir': .2}), ('lava', {'alarch': .75, 'bjork': .25}), ('treeline', {'afir': .7, 'alarch': .3}))]
+    Zs['high'] = {'aboveM': 1708, 'overM': 12, 'cover': ['sasa', 'sasa', 'sasa', 'shibakusa']}                       # (bamboo grass from the birches up)
+    V['coverBands'] = [{'maxM': 1270, 'cover': ['shibakusa'], 'keep': .55}, {'maxM': 1400, 'cover': ['shibakusa'], 'keep': 1}, {'maxM': 1508, 'cover': ['shibakusa'], 'keep': .25}, {'maxM': 1645, 'cover': ['shibakusa'], 'keep': .7}, {'maxM': 1862, 'cover': ['sasa'], 'keep': 1}, {'maxM': 2004, 'cover': ['sasa'], 'keep': .3}, {'cover': ['sasa'], 'keep': .6}]
     alp = json.load(open(os.path.join(I.SC, 'alpedhuez.json')))['suite']['trees']
     S['suite'] = suite(.2, 'red pine and cherry at the foot, oak and larch, then silver fir and spruce with white birches, to the treeline', .24, ('#8fa25a', '#a0ac66', '#7f9450', '#b3b274'), .04); S['suite']['trees'] = {**{k: v for k, v in alp.items() if k.startswith(('aspruce', 'afir', 'alarch', 'pinmugo'))}, **TREES, 'bjork0': 'bjork', 'bjork1': 'bjork'}
     S['vista'] = {'rock': {'ribs': .55, 'ledges': .1, 'scree': .8, 'cuts': .4}, 'snow': {'gullies': .9, 'ledges': .3, 'blanket': 1}, 'meadow': {'mottle': .9}, 'forest': {'crowns': 1.0, 'boost': 1.5}, 'haze': {'strength': .1, 'rangeM': 30000, 'falloffM': 1500, 'blue': .5}, 'ridgeInk': {'strength': .26, 'thresh': .22, 'startM': 600}, 'clouds': {'count': 12, 'minM': 7000, 'maxM': 18000, 'spanM': 800}}
@@ -281,6 +313,16 @@ def fuji():
     S['sites'] = [{'name': 'Gogōme', 'lat': 35.394276 + 3 / 111320, 'lon': 138.73261 + 52 / 90800, 'widthM': 106, 'lengthM': 126, 'angle': 0, 'levelM': 2299.9}]
     S['treeRows'] = [row(40, 190, 9.2), row(190, 440, 9.2, 'right'), row(440, 2400, 15.5, e=10)] + [row(a, b, l, sd, ('akamatsu0',), 10, gap=.12) for a, b in ((2700, GATE - 40), (GATE + 50, 4180)) for l, sd in ((9, 'right'), (19, 'left'))]
     S['viewLanes'] = [{'fromM': 440, 'toM': 2420, 'widthM': 13}] + sight('fuji', (35.3606, 138.7274), ((210, 2420), (2660, 3240), (3340, 3900), (4250, 5050), (5560, 6010), (6180, 6860)))
+    S['treeRows'] += [row(W['cypress'][0], W['cypress'][1], 9.2, sp=('sugi0',), e=13, gap=.1)] + [{**row(W['larch'][0], W['larch'][1], 9.5, sp=('alarch0',), e=8.5, gap=.04), 'rows': 3, 'rowM': 7.5}]
+    F_ = clearings('fuji')
+    S['viewLanes'] += [{'fromM': W['larch'][0], 'toM': W['larch'][1], 'widthM': 29}]                                  # (the plantation's rows stand in the wild wood's place)
+    for m in range(W['glades'][0] + 60, W['glades'][1] - 40, 130): F_.glade(m, (-1, 1)[m // 130 % 2], 24, 21)        # the oak wood's sunlit glades, left and right in turn
+    for m in range(W['cypress'][0] + 150, W['cypress'][1], 310): F_.glade(m, (-1, 1)[m // 310 % 2], 30, 16)         # (thinned here and there: shafts of light in the dark)
+    for m in range(W['birch'][0] + 60, W['birch'][1], 170): F_.glade(m, (-1, 1)[m // 170 % 2], 34, 18)
+    for m in range(W['lava'][0] + 700, W['lava'][1], 190): F_.glade(m, (-1, 1)[m // 190 % 2], 22, 19)
+    # the openings: no tree between the road and the far view, over the cloud on the lakes or up at the snow
+    for a, b, sd in ((9620, 9760, 1), (12560, 12760, 1), (13130, 13330, 1), (14520, 14690, 1), (16880, 17110, 1), (19560, 19760, 1), (19880, 20340, -1), (21170, 21330, -1), (22640, 22760, 1), (22990, 23230, -1), (23860, 23960, -1)): F_.fan(a, b, sd)
+    F_.lots(S['lookouts']); S['viewLanes'] += F_.out
     S['petals'] = petals((0, 1560, .85), (1560, 2700, .4))
     S['raceDay'] = race(FIN, END, [(0, 170, .5, 2, .8, 'Fujiyoshida'), (FIN - 3000, FIN - 2600, .35, 2, .88, 'Okuniwa'), (FIN - 1900, GAL[0][0] - 20, .5, 2, .9, 'Okuniwa'), (FIN - 1000, GAL[1][0] - 16, .9, 2, .94, 'Gogōme'), (GAL[1][1] + 14, END, 1.3, 3, .98, 'Fuji Gogōme')],
                         ['富士山', 'FUJI ♥', '五合目', 'あと少し!', '日本一'], 83, [JP] * 5 + [HANA, HOSHI], kom=[(FIN - 70, '富士山五合目')])
@@ -300,18 +342,27 @@ def fuji():
         P += [put('jp_sekkaku', m + 4, 'right', 0, facing='along', rot=90, overRoad=True, lean=True, roadYM=0, clearM=15) for m in range(a, b, 8)] + [put('jp_sekkakuiri', a, 'right', 0, facing='along', rot=90, overRoad=True, roadYM=0, clearM=12)]
     # the car parks below the stations
     P += [put('jp_toire', K1 + 22, 'left', 13, clearM=10), on('jp_toire', JUK + 27, 'right', 12, clearM=12), on('jp_toire', OKU + 24, 'left', 12, clearM=8), on('jp_osawa', G4 + 30, 'left', 18.5, clearM=20)]
-    P += [on(R.choice(('jp_kei', 'jp_kuruma')), m, sd, l, rot=R.choice((0, 180)), clearM=2) for m, sd, l in ((JUK - 4, 'right', 10), (JUK + 4, 'right', 10), (JUK + 18, 'right', 10), (G4 - 44, 'left', 9), (G4 - 4, 'left', 17), (G4 + 2, 'left', 17), (OKU - 24, 'left', 10), (OKU - 16, 'left', 10), (OKU - 4, 'left', 10))]
+    P += [put('jp_shajo', m, sd, l, roadYM=.08, lean=True, clearM=3) for m, sd, l in ((JUK - 14, 'right', 14.6), (G4 - 30, 'left', 18.6), (OKU - 20, 'left', 14.6))]
+    P += [on(R.choice(('jp_kei', 'jp_kuruma')), m, sd, l, rot=R.choice((0, 180)), clearM=2) for m, sd, l in ((JUK + 2, 'right', 13.2), (JUK + 7.2, 'right', 13.2), (JUK + 17.6, 'right', 13.2), (G4 - 13, 'left', 17.2), (G4 - 7.8, 'left', 17.2), (G4 + 2.6, 'left', 17.2), (OKU - 3, 'left', 13.2), (OKU + 7.4, 'left', 13.2))]
     # the empty stretches, one thing to find in each: shrines, mushroom logs, log stacks, check dams in the gullies, serows on the lava
     P += [put('jp_hokora', m, sd, 11, clearM=7, unlessBuilt=6) for m, sd in ((G1 + 60, 'right'), (13705, 'left'))]
-    P += [put('jp_hodagi', m, sd, l, clearM=5, unlessBuilt=5, rot=r) for m, sd, l, r in ((4760, 'right', 11.5, 0), (4770, 'right', 16, 4), (7560, 'left', 12, 8), (10480, 'right', 11.5, 0), (12420, 'right', 12, -6))]
-    P += [put('jp_maruta', m, sd, 12.5, clearM=9, unlessBuilt=7) for m, sd in ((5330, 'right'), (8210, 'left'), (12210, 'right'), (15640, 'right'))]
-    P += [put('jp_sabo', m, up(m), l, clearM=13, unlessBuilt=7) for m, l in ((7120, 17), (9300, 17), (11340, 18), (17300, 18), (18920, 18), (22760, 18))]
+    P += [put('jp_fuketsu', 5520, 'right', 16, rot=38, clearM=14, unlessBuilt=8), put('jp_fuketsu', 7300, 'left', 16, rot=-38, clearM=14, unlessBuilt=8)]
+    P += [put('jp_dobajo', m, 'right', 15, rot=14, clearM=15, unlessBuilt=9) for m in (8265, 11385, 12270)]
+    P += [put('jp_sawa', m, 'left', 11, clearM=9, unlessBuilt=7) for m in (9950, 11690, 16430, 17590, 22250)]
+    P += [put('jp_tozan', m, sd, 8.8, clearM=7, unlessBuilt=6) for m, sd in ((12040, 'left'), (15320, 'right'), (23480, 'right'))]
+    P += [put('jp_kokekabe', m, sd, 6.6, clearM=9, lean=True, unlessBuilt=6) for a, n, sd in ((9440, 4, 'left'), (14730, 3, 'right'), (17690, 4, 'left'), (19090, 4, 'left')) for m in range(a, a + 14 * n, 14)]
     P += [put('jp_kamoshika', m, up(m), l, clearM=8, unlessBuilt=5, rot=r, y=.3) for m, l, r in ((10040, 11, 40), (16640, 10.5, -35), (21240, 11, 40), (23180, 10.5, -35))]
     inside = lambda m, pad=12: any(a - pad < m < b + pad for a, b in GAL) or any(abs(m - v['atM']) < v['lengthM'] / 2 + pad for v in S['lookouts'])
     taken = [(q['atM'], q['side']) for q in P if q.get('atM') and q.get('clearM', 0) >= 4]; room = lambda m, sd: not inside(m) and not any(abs(m - t) < 17 and sd == u for t, u in taken)
     for m in range(1620, 7400, 85):                                                        # the old lava flow the pines grow on
         sd = R.choice(('left', 'right'))
-        if R.random() < .62 and room(m, sd) and abs(m - GATE) > 60: P.append(put('jp_kokeiwa', m, sd, round(R.uniform(10, 15), 1), rot=R.choice((0, 180)) + R.randrange(-25, 26, 5), y=-.15, clearM=4, unlessBuilt=6, scale=round(R.uniform(.75, 1.25), 2)))
+        if R.random() < .4 and not W['pine'][0] < m < W['pine'][1] and room(m, sd) and abs(m - GATE) > 60: P.append(put('jp_kokeiwa', m, sd, round(R.uniform(10, 15), 1), rot=R.choice((0, 180)) + R.randrange(-25, 26, 5), y=-.15, clearM=4, unlessBuilt=6, scale=round(R.uniform(.75, 1.25), 2)))
+    for m in range(W['pine'][0] + 20, W['pine'][1], 27):                                   # …and where it lies open: humps of mossy lava close on both sides
+        for sd in ('left', 'right'):
+            if R.random() < .8 and room(m, sd): P.append(put('jp_kokeiwa', m + R.randrange(-5, 6), sd, round(R.uniform(11.5, 19), 1), rot=R.choice((0, 180)) + R.randrange(-30, 31, 5), y=-.25, clearM=3, unlessBuilt=7, scale=round(R.uniform(1.25, 2.1), 2)))
+    for m in range(W['firs'][0] + 40, W['treeline'][1], 105):                              # dead firs, silver among the dark ones
+        sd = R.choice(('left', 'right'))
+        if room(m, sd) and not any(a - 30 < m < b + 10 for a, b in ((19560, 20340), (22990, 23230))): P.append(put('jp_tachigare', m, sd, round(R.uniform(13, 18), 1), rot=R.randrange(-30, 31, 10), clearM=6, unlessBuilt=6, scale=round(R.uniform(.85, 1.15), 2)))
     for m in range(9600, FIN - 400, 90):
         if R.random() < .14 + .32 * (m - 9600) / 17000 and room(m, up(m)): P.append(put('jp_yogan', m, up(m), round(R.uniform(11, 17), 1), rot=R.randrange(0, 360, 20), y=-.1, clearM=4, unlessBuilt=6, scale=round(R.uniform(.6, 1.3), 2)))
     for m in range(17400, FIN - 60, 46):                                                   # what April has left of the snow, thicker as the road climbs
