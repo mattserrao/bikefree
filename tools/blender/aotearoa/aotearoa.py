@@ -1016,7 +1016,7 @@ KITS = {'aoraki': ALL + [hut, lodge, lupins, tarn, kea, tussock, scrub, centre, 
 DAY = {'aoraki', 'crown', 'queens'}   # [route polish, 18 Dec] kits whose windows are not lit
 
 
-TWO = {'lupins', 'woolshedb', 'pub', 'golfgreen', 'rockstack', 'raupo', 'shingle', 'steamer', 'wharf', 'hotelq', 'marinaboat', 'boathouse', 'winery', 'oldbridge', 'stpeters', 'lakehotel', 'strip', 'beachboats', 'yachts'}   # in Queenstown's kit: near and far, no middle level
+TWO = {'lupins', 'tuftg', 'woolshedb', 'pub', 'golfgreen', 'rockstack', 'raupo', 'shingle', 'steamer', 'wharf', 'hotelq', 'marinaboat', 'boathouse', 'winery', 'oldbridge', 'stpeters', 'lakehotel', 'strip', 'beachboats', 'yachts'}   # in Queenstown's kit: near and far, no middle level
 
 
 def main():
@@ -1031,7 +1031,7 @@ def main():
                 if day: G.c = [K.rgb(('#4d6675', '#5c7786', '#425a68')[int(abs(G.v[q[0]][0] * 3 + G.v[q[0]][2])) % 3]) for q in G.f]; M.merge(G)   # (a clear morning: glass with the sky in it, and a draw call less a model)
                 lods.append([M.obj()])
                 if l == 0: g = G
-            if kit == 'queens' and f is lupins: lods = [lods[1], lods[2], lods[2]]   # (solid banks of them here: the lighter drift near too)
+            if kit == 'queens' and f in (lupins, tuftg): lods = [lods[1], lods[2], lods[2]]   # (whole banks of them here: the lighter one near too)
             assets[f'nz_{f.__name__}'] = tuple(lods) if kit != 'queens' or f.__name__ not in TWO else (lods[0], lods[2])
             if g.f and kit not in DAY: assets[f'nz_{f.__name__}-glow'] = ([g.obj()],)
         G = None
