@@ -253,7 +253,8 @@ def sydney():
     S['suite'] = wood(.35, 'Moreton Bay figs and palms in the Domain, Norfolk Island pines, street gums', .14, ['#7c9052', '#8a9c5a', '#6c8046', '#929a5c'], .02)
     S['vista'] = {'rock': {'ribs': .2, 'ledges': .8, 'scree': 0, 'cuts': .3}, 'meadow': {'mottle': .5}, 'forest': {'crowns': .7, 'boost': 1.1}, 'haze': {'strength': .1, 'rangeM': 16000, 'falloffM': 500, 'blue': .4}, 'ridgeInk': {'strength': .15, 'thresh': .22, 'startM': 500}, 'clouds': {'count': 16, 'minM': 5000, 'maxM': 16000, 'spanM': 900}}
     S['atmosphere'] = {'fogNearM': 3200, 'fogFarM': 32000, 'airDensity': .0001, 'airFalloff': .0016, 'haze': 0, 'air': .04}
-    S['weather'] = {'presets': ['clear', 'clouds', 'rain'], 'labels': {'clear': 'The lights come on', 'clouds': 'Cloud, city glow', 'rain': 'A southerly buster'}}
+    S['grade'] = {'dof': 0}      # the harbour's landmarks stand 1-3 km off: sharp
+    S['weather'] = {'presets': ['clear', 'clouds', 'rain'], 'labels': {'clear': 'Golden evening', 'clouds': 'Cloud, city glow', 'rain': 'A southerly buster'}}
     S['farLand'] = {'file': 'routes/scenes/sydney-far.json', 'nearM': 8200, 'holeM': 5200, 'visibilityM': 40000}; S['water'] = {'style': 'lake', 'lakeReachM': 3000}
     z = lambda a, b, **o: {'fromM': a, 'toM': b, 'surface': 'fresh', 'tone': 1.22, 'warm': .02, **o}
     S['road'] = {'markings': 'fr', 'surface': 'fresh', 'zones': [z(0, END)]}; S['verge'] = {'markers': None, 'poles': [], 'posts': [], 'debris': [], 'reachM': 1300}
