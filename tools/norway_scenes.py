@@ -202,29 +202,60 @@ MURAR = (
             ('ur', 15768, 1, 12, 'right', 1), ('mur', 15791, 1, 8.1, 'right', 1), ('bergvegg', 15817, 2, 11.5, 'right', 1), ('bergvegg', 15843, 2, 11.5, 'right', 1),
             ('mur', 15869, 1, 8.1, 'right', 1), ('murb', 15880, 1, 0, 'right', 0.92), ('murb', 15887, 1, 0, 'right', 1.35), ('murc', 15898, 1, 0, 'right', 1.33),
             ('murc', 15909, 1, 0, 'right', 1.19), ('murc', 15918, 1, 0, 'right', 1.06), ('murc', 15927, 1, 0, 'right', 0.93), ('murc', 15934, 1, 0, 'right', 0.93),
-            ('murb', 15942, 1, 0, 'right', 1.35), ('mur', 16025, 1, 8.1, 'left', 1), ('mur', 16075, 6, 8.1, 'left', 1), ('bergvegg', 16126, 3, 11.5, 'left', 1),
-            ('bergvegg', 16163, 2, 11.5, 'left', 1), ('ur', 16189, 1, 12, 'left', 1), ('bergvegg', 16204, 2, 11.5, 'left', 1), ('mur', 16230, 5, 8.1, 'left', 1),
-            ('bergvegg', 16273, 1, 11.5, 'left', 1), ('mur', 16287, 1, 8.1, 'left', 1), ('murc', 16385, 1, 0, 'left', 1.35), ('murc', 16396, 1, 0, 'left', 1.35),
-            ('murc', 16407, 1, 0, 'left', 1.34), ('murc', 16418, 1, 0, 'left', 1.16), ('mur', 16491, 2, 8.1, 'right', 1), ('murb', 16510, 1, 0, 'right', 0.84),
-            ('murb', 16516, 1, 0, 'right', 1.05), ('murb', 16525, 1, 0, 'right', 1.05), ('murb', 16533, 1, 0, 'right', 1.27),
-            ('murc', 16555, 1, 0, 'right', 1.24), ('murc', 16565, 1, 0, 'right', 1.08), ('murc', 16573, 1, 0, 'right', 0.91), ('mur', 16629, 2, 8.1, 'left', 1),
-            ('mur', 16703, 5, 8.1, 'left', 1), ('bergvegg', 16745, 1, 11.5, 'left', 1), ('bergvegg', 16760, 3, 11.5, 'left', 1), ('mur', 16797, 7, 8.1, 'left', 1),
-            ('mur', 16856, 3, 8.1, 'left', 1), ('murb', 16882, 1, 0, 'left', 0.9), ('murc', 16890, 1, 0, 'left', 0.86), ('murc', 16897, 1, 0, 'left', 1.21),
-            ('murc', 16907, 1, 0, 'left', 1.07), ('murc', 16915, 1, 0, 'left', 0.92), ('murc', 16923, 1, 0, 'left', 0.92), ('murb', 16930, 1, 0, 'left', 1.35),
-            ('murb', 16941, 1, 0, 'left', 1.17), ('murb', 16951, 1, 0, 'left', 0.89), ('bergvegg', 16990, 1, 11.5, 'right', 1), ('mur', 17052, 5, 8.1, 'right', 1),
-            ('mur', 17095, 7, 8.1, 'right', 1), ('mur', 17153, 11, 8.1, 'right', 1), ('mur', 17245, 5, 8.1, 'right', 1), ('murb', 17287, 1, 0, 'right', 0.81),
-            ('murb', 17294, 1, 0, 'right', 0.81), ('murb', 17300, 1, 0, 'right', 0.94), ('murb', 17308, 1, 0, 'right', 1.15), ('murc', 17317, 1, 0, 'right', 0.82),
-            ('murc', 17324, 1, 0, 'right', 0.82), ('murc', 17330, 1, 0, 'right', 1.06), ('murc', 17339, 1, 0, 'right', 0.92), ('murb', 17346, 1, 0, 'right', 1.35),
-            ('murb', 17357, 1, 0, 'right', 1.16), ('murb', 17367, 1, 0, 'right', 0.87), ('murb', 17374, 1, 0, 'right', 0.87), ('ur', 17413, 1, 12, 'left', 1),
-            ('mur', 17444, 9, 8.1, 'left', 1), ('bergvegg', 17519, 3, 11.5, 'left', 1), ('bergvegg', 17556, 2, 11.5, 'left', 1), ('mur', 17582, 6, 8.1, 'left', 1),
-            ('bergvegg', 17633, 3, 11.5, 'left', 1), ('bergvegg', 17670, 3, 11.5, 'left', 1), ('mur', 17708, 11, 8.1, 'left', 1), ('bergvegg', 17799, 2, 11.5, 'left', 1),
-            ('bergvegg', 17825, 1, 11.5, 'left', 1), ('mur', 17839, 7, 8.1, 'left', 1), ('mur', 17898, 5, 8.1, 'left', 1), ('mur', 17941, 6, 8.1, 'left', 1),
-            ('bergvegg', 17991, 2, 11.5, 'left', 1), ('bergvegg', 18017, 2, 11.5, 'left', 1), ('ur', 18043, 1, 12, 'left', 1), ('mur', 18058, 3, 8.1, 'left', 1),
-            ('murb', 18085, 1, 0, 'left', 0.94), ('murc', 18092, 1, 0, 'left', 0.88), ('murb', 18099, 1, 0, 'left', 1.35), ('murb', 18110, 1, 0, 'left', 1.09),
-            ('mur', 18159, 2, 8.1, 'right', 1), ('bergvegg', 18193, 1, 11.5, 'right', 1), ('mur', 18208, 10, 8.1, 'right', 1), ('bergvegg', 18291, 3, 11.5, 'right', 1),
-            ('mur', 18328, 8, 8.1, 'right', 1), ('bergvegg', 18395, 1, 11.5, 'right', 1), ('mur', 18410, 10, 8.1, 'right', 1), ('mur', 18493, 10, 8.1, 'right', 1),
-            ('mur', 18576, 10, 8.1, 'right', 1), ('bergvegg', 18659, 1, 11.5, 'right', 1), ('mur', 18673, 9, 8.1, 'right', 1), ('bergvegg', 18748, 3, 11.5, 'right', 1),
-            ('bergvegg', 18785, 3, 11.5, 'right', 1), ('ur', 18823, 1, 12, 'right', 1), ('mur', 18838, 5, 8.1, 'right', 1),)
+            ('murb', 15942, 1, 0, 'right', 1.35), ('murb', 15953, 1, 0, 'right', 1.22), ('mur', 16083, 9, 8.1, 'left', 1), ('mur', 16158, 6, 8.1, 'left', 1),
+            ('bergvegg', 16208, 3, 11.5, 'left', 1), ('bergvegg', 16246, 2, 11.5, 'left', 1), ('ur', 16272, 1, 12, 'left', 1), ('bergvegg', 16287, 1, 11.5, 'left', 1),
+            ('murc', 16381, 1, 0, 'left', 1.35), ('murc', 16392, 1, 0, 'left', 1.35), ('murc', 16403, 1, 0, 'left', 1.35), ('murc', 16414, 1, 0, 'left', 1.34),
+            ('mur', 16497, 1, 8.1, 'right', 1), ('murb', 16507, 1, 0, 'right', 0.84), ('murb', 16514, 1, 0, 'right', 0.84), ('murb', 16521, 1, 0, 'right', 1.05),
+            ('murb', 16529, 1, 0, 'right', 1.27), ('murc', 16539, 1, 0, 'right', 1.35), ('murc', 16550, 1, 0, 'right', 1.24), ('murc', 16560, 1, 0, 'right', 1.08),
+            ('murc', 16569, 1, 0, 'right', 0.91), ('murb', 16577, 1, 0, 'right', 1.35), ('bergvegg', 16628, 1, 11.5, 'left', 1), ('mur', 16698, 6, 8.1, 'left', 1),
+            ('mur', 16749, 7, 8.1, 'left', 1), ('mur', 16807, 5, 8.1, 'left', 1), ('mur', 16850, 4, 8.1, 'left', 1), ('murb', 16884, 1, 0, 'left', 0.9), ('murc', 16892, 1, 0, 'left', 0.86),
+            ('murc', 16898, 1, 0, 'left', 1.21), ('murc', 16908, 1, 0, 'left', 1.07), ('murc', 16917, 1, 0, 'left', 0.92), ('murc', 16924, 1, 0, 'left', 0.92),
+            ('murb', 16932, 1, 0, 'left', 1.35), ('murb', 16943, 1, 0, 'left', 1.17), ('murb', 16952, 1, 0, 'left', 0.89), ('bergvegg', 16991, 1, 11.5, 'right', 1),
+            ('bergvegg', 17046, 3, 11.5, 'right', 1), ('mur', 17083, 7, 8.1, 'right', 1), ('mur', 17142, 5, 8.1, 'right', 1), ('bergvegg', 17185, 2, 11.5, 'right', 1),
+            ('mur', 17211, 5, 8.1, 'right', 1), ('mur', 17253, 4, 8.1, 'right', 1), ('murb', 17288, 1, 0, 'right', 0.81), ('murb', 17294, 1, 0, 'right', 0.81),
+            ('murb', 17301, 1, 0, 'right', 0.94), ('murb', 17308, 1, 0, 'right', 1.15), ('murc', 17318, 1, 0, 'right', 0.82), ('murc', 17324, 1, 0, 'right', 0.82),
+            ('murc', 17331, 1, 0, 'right', 1.06), ('murc', 17339, 1, 0, 'right', 0.92), ('murb', 17347, 1, 0, 'right', 1.35), ('murb', 17358, 1, 0, 'right', 1.16),
+            ('murb', 17367, 1, 0, 'right', 0.87), ('murb', 17374, 1, 0, 'right', 0.87), ('mur', 17405, 2, 8.1, 'left', 1), ('ur', 17450, 1, 12, 'left', 1), ('mur', 17465, 9, 8.1, 'left', 1),
+            ('bergvegg', 17539, 3, 11.5, 'left', 1), ('bergvegg', 17577, 2, 11.5, 'left', 1), ('mur', 17603, 6, 8.1, 'left', 1), ('bergvegg', 17654, 3, 11.5, 'left', 1),
+            ('bergvegg', 17691, 3, 11.5, 'left', 1), ('mur', 17729, 11, 8.1, 'left', 1), ('bergvegg', 17820, 2, 11.5, 'left', 1), ('bergvegg', 17846, 1, 11.5, 'left', 1),
+            ('mur', 17860, 7, 8.1, 'left', 1), ('mur', 17919, 5, 8.1, 'left', 1), ('mur', 17961, 6, 8.1, 'left', 1), ('bergvegg', 18012, 2, 11.5, 'left', 1),
+            ('bergvegg', 18038, 2, 11.5, 'left', 1), ('ur', 18064, 1, 12, 'left', 1), ('murb', 18079, 1, 0, 'left', 0.94), ('murc', 18087, 1, 0, 'left', 0.88),
+            ('murc', 18094, 1, 0, 'left', 0.88), ('murb', 18101, 1, 0, 'left', 1.35), ('murb', 18112, 1, 0, 'left', 1.09), ('mur', 18161, 2, 8.1, 'right', 1),
+            ('mur', 18195, 6, 8.1, 'right', 1), ('bergvegg', 18245, 1, 11.5, 'right', 1), ('mur', 18260, 10, 8.1, 'right', 1), ('bergvegg', 18343, 3, 11.5, 'right', 1),
+            ('mur', 18380, 8, 8.1, 'right', 1), ('bergvegg', 18447, 1, 11.5, 'right', 1), ('mur', 18462, 10, 8.1, 'right', 1), ('mur', 18545, 10, 8.1, 'right', 1),
+            ('mur', 18628, 10, 8.1, 'right', 1), ('bergvegg', 18711, 1, 11.5, 'right', 1), ('mur', 18725, 9, 8.1, 'right', 1), ('bergvegg', 18800, 3, 11.5, 'right', 1),
+            ('bergvegg', 18838, 3, 11.5, 'right', 1),)
+UNDER = (
+    (14932, 'right'), (14940, 'right'), (14948, 'right'), (14956, 'right'), (14964, 'right'), (15029, 'left'), (15037, 'left'), (15045, 'left'), (15053, 'left'), (15077, 'left'),
+    (15085, 'left'), (15094, 'left'), (15102, 'left'), (15110, 'left'), (15118, 'left'), (15126, 'left'), (15134, 'left'), (15142, 'left'), (15150, 'left'), (15158, 'left'), (15166, 'left'),
+    (15175, 'left'), (15183, 'left'), (15191, 'left'), (15199, 'left'), (15207, 'left'), (15239, 'left'), (15247, 'left'), (15385, 'right'), (15393, 'right'), (15401, 'right'),
+    (15409, 'right'), (15418, 'right'), (15426, 'right'), (15434, 'right'), (15442, 'right'), (15450, 'right'), (15458, 'right'), (15466, 'right'), (15474, 'right'), (15482, 'right'),
+    (15490, 'right'), (15499, 'right'), (15507, 'right'), (15523, 'right'), (15531, 'right'), (15539, 'right'), (15547, 'right'), (15555, 'right'), (15563, 'right'), (15571, 'right'),
+    (15580, 'right'), (15588, 'right'), (15596, 'right'), (15604, 'right'), (15612, 'right'), (15620, 'right'), (15628, 'right'), (15636, 'right'), (15644, 'right'), (15652, 'right'),
+    (15661, 'right'), (15669, 'right'), (15677, 'right'), (15685, 'right'), (15693, 'right'), (15701, 'right'), (15709, 'right'), (15717, 'right'), (15725, 'right'), (15733, 'right'),
+    (15758, 'right'), (15968, 'left'), (15976, 'left'), (15985, 'left'), (15993, 'left'), (16049, 'left'), (16163, 'right'), (16171, 'right'), (16179, 'right'), (16187, 'right'),
+    (16195, 'right'), (16203, 'right'), (16211, 'right'), (16219, 'right'), (16228, 'right'), (16236, 'right'), (16244, 'right'), (16252, 'right'), (16260, 'right'), (16268, 'right'),
+    (16276, 'right'), (16284, 'right'), (16292, 'right'), (16479, 'right'), (16624, 'left'), (16657, 'left'), (16665, 'left'), (16673, 'left'), (16681, 'left'), (16770, 'right'),
+    (16778, 'right'), (16786, 'right'), (16794, 'right'), (16803, 'right'), (16811, 'right'), (16819, 'right'), (16827, 'right'), (16835, 'right'), (16843, 'right'), (16851, 'right'),
+    (16859, 'right'), (16867, 'right'), (16875, 'right'), (16884, 'right'), (16892, 'right'), (16900, 'right'), (16956, 'right'), (16965, 'right'), (16973, 'right'), (17118, 'left'),
+    (17127, 'left'), (17135, 'left'), (17143, 'left'), (17151, 'left'), (17159, 'left'), (17167, 'left'), (17175, 'left'), (17183, 'left'), (17191, 'left'), (17199, 'left'), (17208, 'left'),
+    (17216, 'left'), (17224, 'left'), (17232, 'left'), (17240, 'left'), (17248, 'left'), (17256, 'left'), (17264, 'left'), (17272, 'left'), (17280, 'left'), (17289, 'left'), (17297, 'left'),
+    (17305, 'left'), (17313, 'left'), (17321, 'left'), (17329, 'left'), (17337, 'left'), (17345, 'left'), (17353, 'left'), (17361, 'left'), (17370, 'left'), (17386, 'left'), (17394, 'left'),
+    (17556, 'right'), (17564, 'right'), (17572, 'right'), (17580, 'right'), (17588, 'right'), (17596, 'right'), (17604, 'right'), (17613, 'right'), (17621, 'right'), (17629, 'right'),
+    (17637, 'right'), (17645, 'right'), (17653, 'right'), (17661, 'right'), (17669, 'right'), (17677, 'right'), (17685, 'right'), (17694, 'right'), (17702, 'right'), (17710, 'right'),
+    (17718, 'right'), (17726, 'right'), (17734, 'right'), (17742, 'right'), (17750, 'right'), (17758, 'right'), (17766, 'right'), (17775, 'right'), (17783, 'right'), (17791, 'right'),
+    (17799, 'right'), (17807, 'right'), (17815, 'right'), (17823, 'right'), (17831, 'right'), (17839, 'right'), (17847, 'right'), (17856, 'right'), (17864, 'right'), (17872, 'right'),
+    (17880, 'right'), (17888, 'right'), (17896, 'right'), (17904, 'right'), (17912, 'right'), (17920, 'right'), (17928, 'right'), (17937, 'right'), (17945, 'right'), (17953, 'right'),
+    (17961, 'right'), (17969, 'right'), (17977, 'right'), (17985, 'right'), (17993, 'right'), (18001, 'right'), (18009, 'right'), (18018, 'right'), (18026, 'right'), (18034, 'right'),
+    (18042, 'right'), (18050, 'right'), (18058, 'right'), (18066, 'right'), (18074, 'right'), (18082, 'right'), (18090, 'right'), (18099, 'right'), (18107, 'right'), (18115, 'right'),
+    (18123, 'right'), (18131, 'right'), (18139, 'right'), (18252, 'left'), (18261, 'left'), (18269, 'left'), (18277, 'left'), (18285, 'left'), (18293, 'left'), (18301, 'left'),
+    (18309, 'left'), (18317, 'left'), (18325, 'left'), (18333, 'left'), (18342, 'left'), (18350, 'left'), (18358, 'left'), (18366, 'left'), (18374, 'left'), (18382, 'left'), (18390, 'left'),
+    (18398, 'left'), (18406, 'left'), (18414, 'left'), (18423, 'left'), (18431, 'left'), (18439, 'left'), (18447, 'left'), (18455, 'left'), (18463, 'left'), (18471, 'left'), (18479, 'left'),
+    (18487, 'left'), (18495, 'left'), (18504, 'left'), (18512, 'left'), (18520, 'left'), (18528, 'left'), (18536, 'left'), (18544, 'left'), (18552, 'left'), (18560, 'left'), (18568, 'left'),
+    (18576, 'left'), (18585, 'left'), (18593, 'left'), (18601, 'left'), (18609, 'left'), (18617, 'left'), (18625, 'left'), (18633, 'left'), (18641, 'left'), (18649, 'left'), (18657, 'left'),
+    (18666, 'left'), (18674, 'left'), (18682, 'left'), (18690, 'left'), (18698, 'left'), (18706, 'left'), (18714, 'left'), (18722, 'left'), (18730, 'left'), (18738, 'left'), (18747, 'left'),
+    (18755, 'left'), (18763, 'left'), (18771, 'left'), (18779, 'left'), (18787, 'left'), (18795, 'left'), (18803, 'left'), (18811, 'left'), (18819, 'left'), (18828, 'left'), (18836, 'left'),
+)
 
 
 def trollstigen():
@@ -234,28 +265,28 @@ def trollstigen():
              'The trolls’ ladder. From the station at Åndalsnes, up the green valley of the Istra with Trolltindene standing over it, to a wall at the end that looks like the end of the world. Eleven hairpins have been hung on it, with a waterfall coming down through the middle of them and a stone bridge across the spray. Half past nine on a midsummer evening, the sun still on the peaks.', 11202, ['models/norge/troll.json'])
     S['osm'].update(corridorM=1500); S['places'].update(buildingsM=400, trimM=5.2, none=[[62.45396, 7.66453, 14]]); S['terrainBuild'].update(padM=8000)
     S['sound'] = {'note': 'the river, cuckoos in the birches, sheep bells; Stigfossen growing to a roar; a crowd at the top', 'base': {'woods': .45, 'open': .35}}
-    S['timeOfDay'] = 'golden'; S['lighting'] = {'baked': 'golden', 'sun': {'elev': 20, 'az': 312}, 'windowM': 5000, 'tune': {'exposure': 1.12, 'top': '#4f8ac6', 'horizon': '#f6dcb4', 'sun': '#ffdba6', 'hemiSky': '#e6eef4', 'hemiGround': '#8f9a78', 'hemiI': 1.4, 'sunI': 1.25}}
-    S['effects'] = {'canopyShade': {}, 'grade': {'saturation': 1.14, 'contrast': .08, 'warm': .07, 'lift': .02, 'sun': 1.1, 'sky': 1.0}}
-    S['palette'] = {**S['palette'], 'grass': '#7c9a48', 'meadow': '#8aa650', 'rock': '#6c7275', 'cliff': '#5f666a', 'cutRock': '#71777a', 'scree': '#82878a', 'sand': '#a5a296', 'water': '#3a7f8a', 'shallowWater': '#74b0b0', 'snow': '#f7f3f0', 'forest': '#4c7038', 'canopy': '#426632', 'shrub': '#6c8344', 'hay': '#a8b05c', 'farmland': '#86a24c', 'village': '#8f937c', 'villageAmount': .45, 'farTint': '#9fb2c4', 'farTintAmount': .34, 'alpineScree': 1.1, 'turfNeutral': .5}; S['palette'].pop('argillite', None)   # (its red and green bands are Glacier's rock, not Romsdal's gneiss)
-    S['snowLineM'], S['treelineM'] = 1250, 620
+    S['timeOfDay'] = 'golden'; S['lighting'] = {'baked': 'golden', 'sun': {'elev': 27, 'az': 305}, 'windowM': 5000, 'tune': {'exposure': 1.2, 'top': '#4690d6', 'horizon': '#f3e2c4', 'sun': '#ffe2b4', 'hemiSky': '#e8f0f8', 'hemiGround': '#a9b290', 'hemiI': 1.75, 'sunI': 1.45}}
+    S['effects'] = {'canopyShade': {}, 'grade': {'saturation': 1.14, 'contrast': .07, 'warm': .05, 'lift': .035, 'sun': 1.14, 'sky': 1.0}}
+    S['palette'] = {**S['palette'], 'grass': '#86a64e', 'meadow': '#94b257', 'rock': '#6c7275', 'cliff': '#5f666a', 'cutRock': '#71777a', 'scree': '#82878a', 'sand': '#a5a296', 'water': '#3a7f8a', 'shallowWater': '#74b0b0', 'snow': '#f7f3f0', 'forest': '#4c7038', 'canopy': '#426632', 'shrub': '#6c8344', 'hay': '#a8b05c', 'farmland': '#86a24c', 'village': '#8f937c', 'villageAmount': .45, 'farTint': '#9fb2c4', 'farTintAmount': .22, 'alpineScree': 1.1, 'turfNeutral': .5}; S['palette'].pop('argillite', None)   # (its red and green bands are Glacier's rock, not Romsdal's gneiss)
+    S['snowLineM'], S['treelineM'] = 1080, 620
     # the valley floor climbs so gently that its woods are told apart by height: alder by the Rauma, birch, pine on the moraine, rowan and birch by the camp, an alder swamp, birch with
     #  the mountain's blocks in it, then birch scrub [deep polish, 18 Dec 2026]
     S['vegetation'] = bush([{'maxM': 16, 'mix': {'older': .5, 'bjork': .4, 'rogn': .1}}, {'maxM': 24.5, 'mix': {'bjork': .92, 'rogn': .08}}, {'maxM': 28.5, 'mix': {'furu': .8, 'bjork': .2}}, {'maxM': 34, 'mix': {'bjork': .7, 'rogn': .3}}, {'maxM': 43, 'mix': {'older': .75, 'bjork': .25}}, {'maxM': 125, 'mix': {'bjork': .9, 'rogn': .1}}, {'maxM': 200, 'mix': {'bjork': .5, 'furu': .3, 'rogn': .2}}, {'mix': {'bjork': .85, 'rogn': .15}}], {'bjork': .6, 'rogn': .4}, {'bjork': .75, 'older': .25}, {'furu': 1}, ('bregne', 'gress', 'geitrams', 'gress', 'blabar', 'eng', 'gress'), [['gress', .6], ['eng', .74], ['bregne', 1]], forestDensity=.8, vergeDensity=.95, coverBoost=1.5)
     Z = S['vegetation']['zones']; Z['roles'] = {**Z['roles'], 'creekShrub': 'bregne', 'dryShrub': 'lyng', 'moistShrub': ['bregne', 'gress'], 'krummholz': ['lyng', 'bregne'], 'chute': ['bregne', 'lyng'], 'openPlant': ['gress', 'lyng']}; Z['swap'] = {**Z['swap'], 'shrub0': 'bregne', 'shrub1': 'lyng', 'paintbrush': 'blaklokke', 'lupine': 'blaklokke', 'beargrass': 'gress'}
     Z['grasses'] = {**Z['grasses'], 'alpine': [['gress', .65], ['lyng', .82], ['eng', .93], ['myrull', 1]], 'subalpine': [['gress', .62], ['lyng', .72], ['bregne', 1]]}
-    S['vegetation']['windows'].update(at=[5200, 6900, 7900, CAMP, 11250, 12200, 13200, 14600]); S['viewLanes'] = [{'fromM': a, 'toM': b, 'widthM': w_} for a, b, w_ in ((9380, 9800, 70), (11080, 11420, 60), (12780, 13120, 34), (13600, END, 18))]
+    S['vegetation']['windows'].update(at=[5200, 6900, 7900, CAMP, 11250, 12200, 13200, 14600]); S['viewLanes'] = [{'fromM': a, 'toM': b, 'widthM': w_} for a, b, w_ in ((9380, 9800, 70), (11080, 11420, 60), (9980, 10180, 40), (10380, 10560, 36), (11940, 12160, 32), (12340, 12560, 36), (12780, 13260, 44), (13800, 14920, 58), (14920, 15800, 34), (15800, END, 18))]
     S['suite'] = wood(.2, 'birch and alder along the Istra, pine on the moraines; willow and bare rock on the wall', .34, ['#86a24e', '#94b05a', '#769244', '#a0a858'], .07)
-    S['vista'] = {'rock': {'ribs': 1.3, 'ledges': .2, 'scree': .6, 'cuts': .7}, 'snow': {'gullies': 1.15, 'ledges': .7, 'blanket': .45}, 'meadow': {'mottle': 1.0}, 'forest': {'crowns': .9, 'boost': 1.4}, 'haze': {'strength': .22, 'rangeM': 15000, 'falloffM': 1500, 'blue': .4}, 'ridgeInk': {'strength': .3, 'thresh': .22, 'startM': 400}, 'clouds': {'count': 12, 'minM': 6000, 'maxM': 16000, 'spanM': 1100}}
-    S['atmosphere'] = {'fogNearM': 6000, 'fogFarM': 80000, 'airDensity': .00007, 'airFalloff': .001, 'haze': .16}
+    S['vista'] = {'rock': {'ribs': 1.3, 'ledges': .5, 'scree': .9, 'cuts': .8}, 'snow': {'gullies': 1.3, 'ledges': .9, 'blanket': .5}, 'meadow': {'mottle': 1.0}, 'forest': {'crowns': .9, 'boost': 1.4}, 'haze': {'strength': .12, 'rangeM': 18000, 'falloffM': 1500, 'blue': .4}, 'ridgeInk': {'strength': .3, 'thresh': .22, 'startM': 400}, 'clouds': {'count': 12, 'minM': 6000, 'maxM': 16000, 'spanM': 1100}}
+    S['atmosphere'] = {'fogNearM': 6000, 'fogFarM': 80000, 'airDensity': .00004, 'airFalloff': .001, 'haze': .08}
     S['weather'] = {'presets': ['clear', 'clouds', 'rain'], 'labels': {'clear': 'A midsummer evening', 'clouds': 'Cloud on Trolltindene', 'rain': 'Romsdal rain'}}
     S['farLand'] = {'file': 'routes/scenes/trollstigen-far.json', 'nearM': 7200, 'holeM': 4600, 'visibilityM': 90000}
     w = lambda a, b, **o: {'fromM': a, 'toM': b, 'surface': 'worn', 'tone': 1.14, 'warm': .04, **o}
     S['road'] = {'markings': 'fr', 'surface': 'worn', 'zones': [w(0, 4200, surface='fresh', tone=1.1, pavedM=6.8, centre=1), w(4200, 13800, pavedM=6.2, centre=.7, patches=.2), w(13800, END, pavedM=5.8, centre=0, patches=.4)]}
-    S['groundMesh'].update(easeM=[7, 26], fineRoad=True); S['switchbacks'] = True; S['hairpinWalls'] = {'minDropM': 1, 'parapetM': .7, 'color': '#7d807b', 'courses': True}
+    S['groundMesh'].update(easeM=[7, 26], fineRoad=True); S['switchbacks'] = True; S['hairpinWalls'] = {'minDropM': 1, 'parapetM': .7, 'color': '#a9a79b', 'courses': True}
     S['verge']['markers']['climbs'] = [{'name': 'Trollstigen', 'fromM': 9900, 'toM': FIN}]; S['verge']['debris'] = [{'fromM': 13900, 'toM': 18600, 'density': .4}]
-    S['bridges'] = [{'fromM': 1360, 'toM': 1520}, {'fromM': 4170, 'toM': 4230}, {'fromM': 16328, 'toM': 16362, 'style': 'quay'}]; S['bridgeColors'] = {'structure': '#8d8f8c', 'rail': '#9a9c98'}
-    S['mountainRoad'].update(tunnels=[{'name': 'Vangentunnelen', 'fromM': 700, 'toM': 740, 'valleySide': 1}], waterfalls=[{'name': 'Stigfossen', 'lat': 62.4577, 'lon': 7.6727, 'upM': 260, 'downM': 330, 'widthM': 24, 'wetM': 34, 'bold': 1, 'liftM': 2.5}] + falls('trollstigen', ((9000, 16000),), R, n=20, reach=(260, 1300), gap=300),
-        guardwalls=[{'fromM': 13900, 'toM': 18700, 'dropM': 2.5, 'stones': ['#7d807d', '#8b8e89', '#6f7370', '#979a92', '#85857a', '#757a7c'], 'mortar': '#565a56'}], culverts={'fromM': 4300, 'toM': 16300, 'minDepthM': 2, 'maxCount': 40}, chevrons={'fromM': 900, 'chevronDeg': 55}, snowbanks=[{'lat': 62.4545, 'lon': 7.6640, 'radiusM': 420, 'count': 34}])
+    S['bridges'] = [{'fromM': 1360, 'toM': 1520, 'style': 'haunch', 'piers': [1410, 1470], 'haunchM': 30}, {'fromM': 4170, 'toM': 4230, 'style': 'haunch', 'piers': [], 'haunchM': 30}, {'fromM': 16324, 'toM': 16364, 'style': 'quay'}]; S['bridgeColors'] = {'structure': '#7b7a74', 'rail': '#8b9294'}
+    S['mountainRoad'].update(tunnels=[{'name': 'Vangentunnelen', 'fromM': 700, 'toM': 740, 'valleySide': 1}], waterfalls=[{'name': 'Stigfossen', 'lat': 62.4577, 'lon': 7.6727, 'upM': 260, 'downM': 330, 'widthM': 34, 'wetM': 50, 'bold': 1, 'liftM': 3.5}] + falls('trollstigen', ((9000, 16000),), R, n=20, reach=(260, 1300), gap=300),
+        guardwalls=[{'fromM': 13900, 'toM': 18700, 'dropM': 2.5, 'stones': ['#7d807d', '#8b8e89', '#6f7370', '#979a92', '#85857a', '#757a7c'], 'mortar': '#565a56', 'gaps': [{'fromM': 16322, 'toM': 16364}]}], culverts={'fromM': 4300, 'toM': 16300, 'minDepthM': 2, 'maxCount': 40}, chevrons={'fromM': 900, 'chevronDeg': 55}, snowbanks=[{'lat': 62.4545, 'lon': 7.6640, 'radiusM': 420, 'count': 34}])
     S['poles'] = {'side': 'left', 'spacingM': 46, 'lateralM': 6.6, 'toM': 8800}
     S['buildingKit'] = kit([{'fromM': 0, 'toM': 1300, 'preset': 'andalsnes'}, {'fromM': 1300, 'preset': 'fjord'}], reachM=4000)
     S['andenes'] = {'fromM': 0, 'toM': 1300, 'widthM': 1.6, 'frontM': 24, 'reachM': 700, 'streetsM': 34, 'maxGrade': .3, 'zones': [[0, 680]], 'forecourts': []}
@@ -271,7 +302,7 @@ def trollstigen():
     P += [pinned('no_bispen', 62.4618, 7.6500, 60, yAbs=1322), pinned('no_kongen', 62.4726, 7.6396, 20, yAbs=1440)] + [pinned('no_trolltind', a, b, c, yAbs=y, scale=k) for a, b, c, y, k in ((62.4858, 7.7176, 30, 1655, 1.1), (62.4810, 7.7306, 70, 1600, 1), (62.4726, 7.6994, 10, 1520, .9), (62.4618, 7.7514, 60, 1690, 1.1), (62.4498, 7.7072, 100, 1490, .9))]
     # Åndalsnes: the station, the red train and the climbing centre stand on the fjord's side of the town, where they are; the troll by the road
     (a, b), (c, d), (e, f) = PK(24, 178), PK(30, 192), PK(120, 205); P += [pinned('no_stasjon', a, b, 345, clearM=16), pinned('no_tog', c, d, 345, clearM=8), pinned('no_tindesenter', e, f, 165, clearM=26)]
-    P += [put('no_troll', m, sd, l, rot=r, clearM=5, unlessBuilt=4, scale=k) for m, sd, l, r, k in ((206, 'right', 11, -25, .8), (CAMP - 54, 'right', 23, -30, 1.25), (13786, 'right', 11, -35, 1), (FIN - 176, 'left', 12, 20, 1.1))] + [put('no_skilt', m, 'right', 5.6, facing='along', rot=180, unlessBuilt=1) for m in (4330, 9560, 13960)]
+    P += [put('no_troll', m, sd, l, rot=r, clearM=5, unlessBuilt=4, scale=k) for m, sd, l, r, k in ((206, 'right', 11, -25, .8), (CAMP - 54, 'right', 23, -30, 1.25), (13786, 'right', 11, -35, 1), (FIN - 168, 'left', 17, 20, 1))] + [put('no_skilt', m, 'right', 5.6, facing='along', rot=180, unlessBuilt=1) for m in (4330, 9560, 13960)]
     # the farms of Isterdalen, at their own places: the long house, the barn and its ramp, the storehouse, bales and a tractor in the yard
     for k, (m, sd, l, gard, barn) in enumerate(((4534, 'right', 27, 'no_laan', 0), (5448, 'right', 26, 'no_laanb', 38), (5935, 'right', 24, 'no_laan', 44), (6574, 'right', 24, 'no_laanb', 40), (7700, 'left', 21, 'no_laan', 0), (9135, 'right', 24, 'no_laanb', 36))):
         t = 1 if sd == 'right' else -1; P += [put(gard, m, sd, l, rot=t * (14, 22, 8)[k % 3], clearM=11, unlessBuilt=8), put('no_postkasse', m - 16, sd, 6.6, unlessBuilt=2), put('no_flagg', m + 14, sd, l - 9, unlessBuilt=2), put('no_stabbur', m - 22, sd, l + 2, rot=t * 26, clearM=6, unlessBuilt=6)]
@@ -283,21 +314,24 @@ def trollstigen():
     # Soggesetra and Bøsetra: the summer farms' log huts on their clearings
     P += [put('no_stabbur', m, sd, l, rot=r, clearM=7, unlessBuilt=6) for m, sd, l, r in ((9640, 'left', 15, 12), (11215, 'right', 20, 20), (11262, 'right', 24, -14), (13225, 'right', 22, 30))]
     # Trollstigen camping: the turf-roofed inn, its row of log cabins, tents on the meadow
-    P += [put('no_tunet', CAMP + 24, 'right', 29, rot=8, clearM=20, unlessBuilt=0), put('no_hytterad', CAMP + 78, 'right', 22, rot=-4, clearM=17, unlessBuilt=0), put('no_telt', CAMP - 88, 'right', 18, rot=6, clearM=9), put('no_telt', CAMP - 112, 'right', 25, rot=200, clearM=9)] + [put('no_bobil', CAMP - 86 + 8 * k, 'right', 32 + (k % 2) * 2, rot=20 + 9 * k, clearM=4) for k in range(5)]
+    P += [put('no_tunet', CAMP + 24, 'right', 29, rot=8, clearM=44, unlessBuilt=0), put('no_hytterad', CAMP + 78, 'right', 22, rot=-4, clearM=17, unlessBuilt=0), put('no_telt', CAMP - 88, 'right', 18, rot=6, clearM=9), put('no_telt', CAMP - 112, 'right', 25, rot=200, clearM=9)] + [put('no_bobil', CAMP - 86 + 8 * k, 'right', 32 + (k % 2) * 2, rot=20 + 9 * k, clearM=4) for k in range(5)]
     # fallen blocks in the birch wood under the wall: green with moss low down, bare grey higher up
     for m in every(11560, 13840, 37):
         if any(abs(m - x) < 30 for x in (11700, 12548, 13225, 13786)) or 13560 < m < 13760 or R.random() < .25: continue
         P += [put('no_urb' if m < 13000 or R.random() < .4 else 'no_ur', m, up(m), round(9.8 + R.random() * 1.2, 1), roadYM=-.7, rot=round(R.uniform(-12, 12)), scale=round(R.uniform(.8, 1.15), 2), clearM=5, unlessBuilt=3)]
     # the bends: dry-stone walls where the road is built up, living rock where it is cut in, blocks at rest between (read off the ground as it is drawn: on the bank's own side)
-    for a, m, n, st, sd, k in MURAR: P += [put(f'no_{a}' + ('b' if a == 'bergvegg' and i % 2 else ''), round(m + (st / 2 if st else 4 * k) + i * st, 1), sd, {'mur': 8.0, 'murb': 7.2, 'murc': 7.2, 'bergvegg': 9.2, 'ur': 10.4}[a], roadYM=-.62, lean=a != 'ur', clearM=3, **({'scale': k} if k != 1 else {})) for i in every(n)]
+    for a, m, n, st, sd, k in MURAR: P += [put(f'no_{a}' + ('b' if a == 'bergvegg' and i % 2 else ''), round(m + (st / 2 if st else 4 * k) + i * st, 1), sd, {'mur': 8.0, 'murb': 5.7, 'murc': 5.7, 'bergvegg': 9.2, 'ur': 10.4}[a], roadYM=-.62, lean=a != 'ur', clearM=3, **({'scale': k} if k != 1 else {})) for i in every(n)]
+    P += [put('no_ur', m - 3, sd, 11.2, rot=R.randint(-15, 15), roadYM=-.7, scale=.72, clearM=3) for (a0, m0, n0, *_), (a, m, n, st, sd, k) in zip(MURAR, MURAR[1:]) if a == 'mur' and n > 3 and a0 != 'mur' and not any(abs(m - h) < 24 for h, _ in HAIR)]   # (where a wall begins: the blocks it was built from)
+    # … and below the road, on the drop's side: the pale terraces that carry each leg, seen zigzagging up the headwall from the valley
+    P += [put('no_mur', m, sd, 15.2, rot=180, roadYM=-4.3, lean=True, clearM=3) for m, sd in UNDER]
     # Stigfossen's bridge in natural stone; the platforms over the drop, the great one far out on the edge, where the bends below look up to it
-    P += [put('no_stigbru', FOSS, 'right', 1.3, facing='along', rot=90, roadYM=0, lean=True, overRoad=True), put('no_plattform', 18640, 'left', 17, rot=180, roadYM=-.5, clearM=6), put('no_plattform', 18935, 'left', 18, rot=170, roadYM=-.6, clearM=6)]
+    P += [put('no_stigbru', FOSS, 'right', 0, facing='along', rot=90, roadYM=0, lean=True, overRoad=True), put('no_plattform', 18640, 'left', 17, rot=180, roadYM=-.5, clearM=6), put('no_plattform', 18935, 'left', 18, rot=170, roadYM=-.6, clearM=6)]
     a, b = PK(18961, -171); P += [pinned('no_plattform', a, b, 22, y=5, scale=1.2, clearM=8)]
     P += [put('no_senter', 19212, 'left', 25, clearM=42, unlessBuilt=0, roadYM=-.35)] + [put('no_varde', m, sd, l, clearM=3, unlessBuilt=3) for m, sd, l in ((18820, 'left', 12), (19010, 'right', 12), (19120, 'left', 14), (FIN - 90, 'right', 15), (FIN + 30, 'right', 13))]
     P += [put('no_ur' if k % 3 else 'no_bergveggb', m, sd, 11 + 3 * (k % 2), rot=(k * 37) % 50 - 25, clearM=5, unlessBuilt=3) for k, (m, sd) in enumerate(((18870, 'right'), (18905, 'right'), (18960, 'right'), (19005, 'right'), (19045, 'right'), (19085, 'right'), (19098, 'left'), (FIN - 10, 'right'), (FIN + 45, 'right')))]
-    P += [put('no_vaffel', m, sd, 12, clearM=6, unlessBuilt=3) for m, sd in ((100, 'right'), (FIN - 64, 'right'))] + [put('no_flagg', m, sd, 8, unlessBuilt=2) for m, sd in ((22, 'right'), (CAMP + 44, 'right'), (CAMP - 4, 'right'), (FIN - 24, 'right'), (FIN - 110, 'left'))] + [put('no_benk', m, sd, 9, unlessBuilt=2) for m, sd in ((11650, 'right'), (14420, 'right'), (14432, 'right'), (FIN - 50, 'right'))]
-    P += parked(R, [(m, R.choice(('left', 'right'))) for m in (140, 152, 320, 480, 1800, 3400, 11620, 13700, 13712)]) + parked(R, [(m, 'right') for m in (CAMP - 52, CAMP - 41, CAMP - 34, CAMP - 18, 14368, 14376, 14392, 14404)], lat=9.5) + parked(R, [(m, 'right') for m in (FIN - 330, FIN - 316, FIN - 302, FIN - 270)], lat=7)
-    S['visitors'] = {'spots': [{'atM': a, 'side': sd, 'lateralM': l, 'radiusM': r, 'count': n} for a, sd, l, r, n in ((19205, -1, 20, 12, 9), (18640, -1, 20, 4, 5), (18935, -1, 21, 4, 5), (CAMP - 50, 1, 18, 7, 5), (CAMP + 24, 1, 16, 6, 4), (14410, 1, 12, 5, 3))], 'walking': .4, 'kids': .15, 'dogs': .1}
+    P += [put('no_vaffel', m, sd, 12, clearM=6, unlessBuilt=3) for m, sd in ((100, 'right'), (FIN - 64, 'right'))] + [put('no_flagg', m, sd, 8, unlessBuilt=2) for m, sd in ((22, 'right'), (CAMP + 44, 'right'), (CAMP - 4, 'right'), (FIN - 24, 'right'), (FIN - 110, 'left'))] + [put('no_benk', m, sd, 9, unlessBuilt=2) for m, sd in ((11650, 'right'), (FIN - 50, 'right'))]
+    P += parked(R, [(m, R.choice(('left', 'right'))) for m in (140, 152, 320, 480, 1800, 3400, 11620, 13700, 13712)]) + [{**c, 'roadYM': -.02} for c in parked(R, [(m, 'right') for m in (CAMP - 52, CAMP - 41, CAMP - 34, CAMP - 18, 14368, 14376, 14392, 14404)], lat=9.5)] + parked(R, [(m, 'right') for m in (FIN - 330, FIN - 316, FIN - 302, FIN - 270)], lat=7)
+    S['visitors'] = {'spots': [{'atM': a, 'side': sd, 'lateralM': l, 'radiusM': r, 'count': n} for a, sd, l, r, n in ((19205, -1, 20, 12, 9), (18640, -1, 20, 4, 5), (FOSS, 1, 6.3, 1.2, 4), (18935, -1, 21, 4, 5), (CAMP + 24, 1, 16, 6, 4))], 'walking': .4, 'kids': .15, 'dogs': .1}
     S['life'].update(eagles=3, ravens=4)
     S['finishView'] = {**FINISH_VIEW, 'coastM': 24, 'brakeMps2': 4, 'bearingDeg': 22, 'side': 'left', 'pushM': 10, 'liftM': 14, 'pitchDeg': 2, 'arcM': 8, 'arcUpM': 5}
     S['preview'] = {'positionM': 15900, 'camera': 'chase'}; return S

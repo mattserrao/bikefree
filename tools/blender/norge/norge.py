@@ -496,13 +496,13 @@ def murhelt(M, H, lod, sd, L=8.2, back=6.5, rise=1.1, lean=.16):
     R = random.Random(sd); Y = lambda z: -z * lean; f = (1, 1.7, 0)[lod]
     if lod == 2:
         n = max(2, round(H / 2.2))
-        for k in range(n): a, b = -1.2 + (H + 1.2) * k / n, -1.2 + (H + 1.2) * (k + 1) / n; [M.face([(x1, Y(a), a), (x0, Y(a), a), (x0, Y(b), b), (x1, Y(b), b)], STEIN[(k * 2 + j) % 6]) for j, (x0, x1) in enumerate(((-L / 2, 0), (0, L / 2)))]
+        for k in range(n): a, b = -1.2 + (H + 1.2) * k / n, -1.2 + (H + 1.2) * (k + 1) / n; [M.face([(x1, Y(a), a), (x0, Y(a), a), (x0, Y(b), b), (x1, Y(b), b)], shade(STEIN[(k * 2 + j) % 6], 1.42)) for j, (x0, x1) in enumerate(((-L / 2, 0), (0, L / 2)))]
     else:
         M.face([(L / 2, -.12 + Y(-1.2), -1.2), (-L / 2, -.12 + Y(-1.2), -1.2), (-L / 2, -.12 + Y(H), H - .1), (L / 2, -.12 + Y(H), H - .1)], '#4c4f4a'); z = -1.2
         while z < H - .12:
             h = min(H - z, R.uniform(.34, .58) * f * (1.25 if z < .6 else 1)); h = H - z if H - z - h < .22 else h; x = -L / 2
             while x < L / 2 - .02:
-                w = R.uniform(.5, 1.35) * f; w = L / 2 - x if L / 2 - x - w < .4 else w; o = R.uniform(0, .16); g = .035; j = lambda: R.uniform(-.035, .035); c = shade(STEIN[R.randrange(6)], R.uniform(.9, 1.08)); c = '#99997f' if R.random() < .05 else c
+                w = R.uniform(.5, 1.35) * f; w = L / 2 - x if L / 2 - x - w < .4 else w; o = R.uniform(0, .16); g = .035; j = lambda: R.uniform(-.035, .035); c = shade(STEIN[R.randrange(6)], R.uniform(1.02, 1.24)); c = '#a9a88c' if R.random() < .05 else c
                 A = [(x + g + j(), z + g + j()), (x + w - g + j(), z + g + j()), (x + w - g + j(), z + h - g + j()), (x + g + j(), z + h - g + j())]; q = [(a, Y(b) + o, b) for a, b in A]; M.face(q[::-1], c)
                 if lod < 1:
                     p = [(a, Y(b) - .12, b) for a, b in A]
@@ -511,7 +511,8 @@ def murhelt(M, H, lod, sd, L=8.2, back=6.5, rise=1.1, lean=.16):
                 x += w
             z += h
     for e in (1, -1):   # its ends, where a run stops
-        for k in range(1 if lod == 2 else 4): a, b = -1.2 + (H + 1.2) * k / (1 if lod == 2 else 4), -1.2 + (H + 1.2) * (k + 1) / (1 if lod == 2 else 4); q = [(e * L / 2, Y(a), a), (e * L / 2, -min(back, 3), a), (e * L / 2, -min(back, 3), b), (e * L / 2, Y(b), b)]; M.face(q if e < 0 else q[::-1], STEIN[(k * 2 + (e > 0)) % 6])
+        for k in range(1 if lod == 2 else 4): a, b = -1.2 + (H + 1.2) * k / (1 if lod == 2 else 4), -1.2 + (H + 1.2) * (k + 1) / (1 if lod == 2 else 4); d = Y(H) - min(back, .9); q = [(e * L / 2, Y(a), a), (e * L / 2, d, a), (e * L / 2, d, b), (e * L / 2, Y(b), b)]; M.face(q if e < 0 else q[::-1], STEIN[(k * 2 + (e > 0)) % 6])
+        if back > 3: q = [(e * L / 2, Y(H) - .9, H), (e * L / 2, Y(H) - .9, -1.2), (e * (L / 2 + (0, .5, 0)[lod] + (1.8 if lod < 1 else 0)), Y(H) - back * .6, -1.2), (e * L / 2, Y(H) + .1 - back, H + rise)]; M.face(q[:3] if e < 0 else q[:3][::-1], '#6a7c45'); M.face([q[0], q[2], q[3]] if e < 0 else [q[0], q[2], q[3]][::-1], '#71834a')
     # the coping stones and the turf behind
     n = (9, 5, 2)[lod]; xs = [-L / 2 + L * k / n for k in range(n + 1)]; zz = [R.uniform(-.06, .12) for _ in xs]; m = (3, 2, 1)[lod]; g = lambda i, j: (xs[i], Y(H) + .1 - back * j / m + (0 if j in (0, m) or i in (0, n) or back < 1 else R.uniform(-.4, .4)), H + zz[i] * (j == 0) + rise * j / m); P = [[g(i, j) for j in range(m + 1)] for i in range(n + 1)]
     for i in range(n):
@@ -525,24 +526,24 @@ def murc(lod): return murhelt(K.Mesh(f'murc-{lod}'), 12, lod, 9, rise=0, back=.7
 
 def svaberg(M, L, H, D, lod, sd, turf=.5):
     """A face of living rock, L m along x, toward +y: leaning ledges and blocks split along their joints, dark where water runs, lichen, turf and fern on every ledge."""
-    R = random.Random(sd); N = noise(sd); nx, nz = (int(L / .72), int(H / .62)) if lod < 1 else (int(L / 1.5), int(H / 1.3)) if lod < 2 else (4, 2); P = []
+    R = random.Random(sd); N = noise(sd); nx, nz = (int(L / .52), int(H / .42)) if lod < 1 else (int(L / 1.5), int(H / 1.3)) if lod < 2 else (4, 2); P = []
     top = [H * (.62 + .5 * N(3 + i * 4.2 / nx, 1.5)) * min(1, .35 + 2.6 * min(i, nx - i) / nx) for i in range(nx + 1)]
     for i in range(nx + 1):
         x = -L / 2 + L * i / nx; row = []
         for j in range(nz + 1):
             t = j / nz; z = -1.3 + (top[i] + 1.3) * t; q = z * .62 + x * .16; led = math.floor(q) + min(1, (q - math.floor(q)) * 3.5); jo = math.floor(x * .42 + z * .12 + 9) ; y = -led * .55 - D * .12 * t + .9 * (N(jo * 1.7, led * .9) - .5) + .8 * (N(x * .5 + 20, z * .4) - .5); e = min(i, nx - i) / nx; y -= max(0, .2 - e) * 7
-            row.append((x + (R.uniform(-.16, .16) if 0 < i < nx and lod < 2 else 0), y, z + (R.uniform(-.1, .1) if 0 < j < nz and lod < 2 else 0)))
+            row.append((x + (R.uniform(-.1, .1) if 0 < i < nx and lod < 2 else 0), y, z + (R.uniform(-.06, .06) if 0 < j < nz and lod < 2 else 0)))
         P.append(row)
-    def tri(a, b, c):
+    def tri(a, b, c, S=None):
         u, v = [b[k] - a[k] for k in range(3)], [c[k] - a[k] for k in range(3)]; w = (u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]); l = math.sqrt(sum(q * q for q in w)) or 1; up = w[2] / l; x, y, z = [(a[k] + b[k] + c[k]) / 3 for k in range(3)]; k = N(x * .9, z * .9 + 7)
-        if z > .2 and up > .66 - turf * .3 and (N(x * .45 + 50, z * .5) > .62 - turf * .35 or up > .86): col = shade('#71834a', .94 + .16 * k)
-        else: col = shade('#858781', .8 + .16 * k + .14 * up + .1 * (N(x * .3 + 60, z * .3) - .5)); col = shade(col, .78) if N(x * .9 + 31, z * .12) > .72 else shade('#97957f', .9 + .15 * k) if N(x * .8 + 70, z * .9) > .8 else col
+        if S is None: return up
+        if z > .2 and S > .6 - turf * .2 and N(x * .4 + 50, z * .45) > .6 - turf * .35: col = shade('#69754a', .92 + .14 * k)
+        else: col = shade('#858781', .84 + .14 * k + .05 * up + .12 * (N(x * .3 + 60, z * .3) - .5)); col = shade(col, .84) if N(x * .9 + 31, z * .12) > .72 else shade('#97957f', .9 + .15 * k) if N(x * .8 + 70, z * .9) > .8 else col
         M.face([a, b, c], col)
     for i in range(nx):
         for j in range(nz):
             a, b, c, d = P[i][j], P[i + 1][j], P[i + 1][j + 1], P[i][j + 1]
-            if (i + j) % 2: tri(b, a, d); tri(b, d, c)
-            else: tri(b, a, c); tri(a, d, c)
+            T_ = ((b, a, d), (b, d, c)) if (i + j) % 2 else ((b, a, c), (a, d, c)); S_ = sum(tri(*t) for t in T_) / 2; [tri(*t, S_) for t in T_]
     m = (3, 2, 1)[lod]
     for i in range(nx):   # the top, carried back into the hill under turf
         for j in range(m): f = lambda p, t: (p[0], p[1] - D * t, p[2] + .55 * t * (1 - t) * 4 + .5 * t); a, b = P[i][nz], P[i + 1][nz]; q = [f(a, j / m), f(b, j / m), f(b, (j + 1) / m), f(a, (j + 1) / m)]; c = shade('#71834a', .95 + .12 * N(i * .6, j)); M.face(q[:3], c); M.face([q[0], q[2], q[3]], shade(c, .97))
@@ -588,42 +589,54 @@ def tindtopp(M, rings, sd, lod, snow=.3):
         t = i / (len(Z) - 1); V.append([(sx + math.cos(w := math.tau * k / n) * a * (r := .84 + .24 * rib[k] + .22 * (N(k * .55, i * .55) - .5)), sy + math.sin(w) * b * r, z + (N(k * .5, i * 1.1 + 30) - .5) * (top - low) * .07 * (0 < i < len(Z) - 1)) for k in range(n)])
     for i in range(len(V) - 1):
         for k in range(n):
-            j = (k + 1) % n; g = (rib[k] + rib[j]) / 2; q = [V[i][k], V[i][j], V[i + 1][j], V[i + 1][k]]; hold = g < .34 and N(k * .5 + 2, i * .6 + 4) < snow + .35 or (i % 4 == 2 and N(k * .4, i + 11) < snow * .8); c = shade('#6b7073', .8 + .34 * g + .16 * (N(k * .7 + 3, i * .8) - .5) + R.uniform(-.03, .03)); c = '#e9eef1' if hold else c; M.face(q[:3], c); M.face([q[0], q[2], q[3]], c if not hold or R.random() < .55 else '#70757a')
+            j = (k + 1) % n; g = (rib[k] + rib[j]) / 2; q = [V[i][k], V[i][j], V[i + 1][j], V[i + 1][k]]; hold = g < .34 and N(k * .5 + 2, i * .6 + 4) < snow + .35 or (i % 4 == 2 and N(k * .4, i + 11) < snow * .8); c = shade('#757a7d', .8 + .34 * g + .16 * (N(k * .7 + 3, i * .8) - .5) + R.uniform(-.03, .03)); c = '#e9eef1' if hold else c; M.face(q[:3], c); M.face([q[0], q[2], q[3]], c if not hold or R.random() < .55 else '#70757a')
     M.face(V[-1], '#82847f'); return M
-def bispen(lod): return tindtopp(K.Mesh(f'bispen-{lod}'), [(-330, 340, 310, -10, 0), (-160, 238, 205, -6, 0), (-30, 158, 130, 10, 4), (50, 112, 84, 22, 4), (100, 72, 50, 26, 4), (134, 34, 24, 16, 2), (150, 8, 8, 4, 0)], 61, lod, .24)
-def kongen(lod): return tindtopp(K.Mesh(f'kongen-{lod}'), [(-480, 400, 340, 0, 0), (-200, 215, 185, 0, 0), (-60, 130, 108, -14, 4), (50, 72, 58, -26, 6), (130, 30, 24, -38, 6), (176, 7, 6, -42, 6)], 62, lod, .3)
+def bispen(lod): return tindtopp(K.Mesh(f'bispen-{lod}'), [(-330, 340, 310, -10, 0), (-160, 238, 205, -6, 0), (-30, 158, 130, 10, 4), (50, 112, 84, 22, 4), (100, 72, 50, 26, 4), (134, 34, 24, 16, 2), (150, 8, 8, 4, 0)], 61, lod, .4)
+def kongen(lod): return tindtopp(K.Mesh(f'kongen-{lod}'), [(-480, 400, 340, 0, 0), (-200, 215, 185, 0, 0), (-60, 130, 108, -14, 4), (50, 72, 58, -26, 6), (130, 30, 24, -38, 6), (176, 7, 6, -42, 6)], 62, lod, .45)
 def trolltind(lod):
     """A crest of Trolltindene, 380 m along x: five teeth over the Troll Wall, as they stand along the whole valley's east side."""
     M = K.Mesh(f'trolltind-{lod}'); R = random.Random(63); n = 10
     for k, (x, h, w) in enumerate(((-150, 66, 58), (-84, 118, 50), (-20, 84, 42), (44, 150, 62), (128, 78, 60))):
         s = R.uniform(-.25, .25) * w; N = noise(64 + k); Z = [(-330, 4.4), (-150, 2.5), (-40, 1.35), (h * .3, .72), (h * .62, .42), (h * .86, .17), (h, .03)]; V = [[(x + s * max(0, z / h) + math.cos(math.tau * i / n) * w * r * (1 + .5 * (N(i * .9, j * .7) - .5)), math.sin(math.tau * i / n) * w * .85 * r * (1 + .5 * (N(i * .9 + 9, j * .7) - .5)), z + (N(i * .8 + 3, j + 5) - .5) * h * .14 * (0 < j < 6)) for i in range(n)] for j, (z, r) in enumerate(Z)]
         for j in range(6):
-            for i in range(n): q = [V[j][i], V[j][(i + 1) % n], V[j + 1][(i + 1) % n], V[j + 1][i]]; c = '#e9eef1' if j < 4 and i % 3 == 1 and N(i * 1.7, j * .6 + 20) < .5 else shade('#6b7073', (1.14, .84, 1.0)[i % 3] + R.uniform(-.05, .05)); M.face(q[:3], c); M.face([q[0], q[2], q[3]], c if R.random() < .7 else '#70757a')
+            for i in range(n): q = [V[j][i], V[j][(i + 1) % n], V[j + 1][(i + 1) % n], V[j + 1][i]]; c = '#e9eef1' if j < 4 and i % 3 == 1 and N(i * 1.7, j * .6 + 20) < .72 else shade('#757a7d', (1.14, .84, 1.0)[i % 3] + R.uniform(-.05, .05)); M.face(q[:3], c); M.face([q[0], q[2], q[3]], c if R.random() < .7 else '#70757a')
     return M
 
 
+LYSST = ('#bdb9aa', '#b1ad9e', '#c7c3b4', '#a9a698', '#b8b2a0', '#c1bfb4')
+
+
 def stigbru(lod):
-    """The bridge at Stigfossen (1936): natural stone, one round arch over the falls, its ring of cut stones, spandrels of coursed gneiss, a crenellated parapet. The road runs
-    along x at z = 0; the two faces stand 5.9 m to either side."""
-    M = K.Mesh(f'stigbru-{lod}'); R = random.Random(71); X, A, ZC = 13, 6.4, -8.2; arch = lambda x: ZC + math.sqrt(max(0, A * A - x * x)) if abs(x) < A else -99; n = (26, 16, 8)[lod]; rows = (18, 10, 4)[lod]
-    for s in (1, -1):
-        y = s * 6.1; f = lambda q: M.face(q[::-1] if s > 0 else q, c)
-        for i in range(n):
-            x0, x1 = -X + 2 * X * i / n, -X + 2 * X * (i + 1) / n; bot = -16 if abs((x0 + x1) / 2) > A else None
-            for j in range(rows):
-                off = (X / n) * (j % 2); a, b = max(-X, x0 + off), min(X, x1 + off); z0, z1 = -16 + 16.6 * j / rows, -16 + 16.6 * (j + 1) / rows
-                if b - a < .05: continue
+    """The bridge at Stigfossen (1936), x along the road (+x uphill), z = 0 its surface, the drop toward -y: pale natural stone, one great round arch over the falls with its ring of cut
+    stones, buttressed piers, a string course and a parapet of set stones, and a paved bay outside the road where the walkers stand over the water."""
+    M = K.Mesh(f'stigbru-{lod}'); R = random.Random(71)
+    for X, A, ZC, y, s in ((17, 8, -9.7, -8.1, -1), (12.5, 6.6, -8.3, 5.5, 1)):
+        arch = lambda x: ZC + math.sqrt(max(0, A * A - x * x)) if abs(x) < A else -99; n = (30, 18, 8)[lod]; rows = (22, 12, 4)[lod]; BOT = -24
+        def f(q, c): M.face(q[::-1] if s > 0 else q, c)
+        for i in range(24):   # the backing, so that no joint shows daylight
+            a, b = -X + X * i / 12, -X + X * (i + 1) / 12; t = lambda x: max(BOT, arch(x)) if abs(x) < A - .05 else BOT; f([(a, y - s * .1, t(a)), (b, y - s * .1, t(b)), (b, y - s * .1, .2), (a, y - s * .1, .2)], '#6f6d64')
+        for j in range(rows):
+            z0, z1 = BOT + (-BOT) * j / rows, BOT + (-BOT) * (j + 1) / rows; x = -X - R.uniform(0, 1) * (lod < 2)
+            while x < X - .05:
+                w = R.uniform(.7, 1.6) * (1, 1.8, 4)[lod]; a, b = max(-X, x), min(X, x + w); x += w
+                if b - a < .1: continue
+                ins = lambda u: abs(u) < A and z0 < arch(u)
                 za, zb = max(z0, arch(a)), max(z0, arch(b))
-                if za >= z1 and zb >= z1: continue
-                o = s * (R.uniform(0, .14) if lod < 2 else 0); c = shade(STEIN[R.randrange(6)], R.uniform(.88, 1.08)); g = .03 if lod < 1 else 0; f([(a + g, y + o, min(za, z1) + g), (b - g, y + o, min(zb, z1) + g), (b - g, y + o, z1 - g), (a + g, y + o, z1 - g)])
-        c = '#45484a'; y -= s * .1
-        for i in range(12): a, b = -X + X * i / 6, -X + X * (i + 1) / 6; a, b = (max(a, -A) if abs(a) > A > abs(b) else a), b; t = lambda x: max(-16, arch(x) if abs(x) < A else -16); f([(a, y, t(a)), (b, y, t(b)), (b, y, .5), (a, y, .5)])
-        y += s * .1; m = (14, 10, 6)[lod]
-        for i in range(m):   # the ring
-            p, q = math.pi * i / m, math.pi * (i + 1) / m; c = shade('#a09f94', (1, .9)[i % 2]); Q = [(math.cos(t) * r, y + s * .2, ZC + math.sin(t) * r) for t, r in ((p + .02, A - .05), (p + .02, A + .85), (q - .02, A + .85), (q - .02, A - .05))]; f(Q[::-1])
-        for i in range((15, 9, 1)[lod]):   # the parapet's teeth
-            k = (15, 9, 1)[lod]; a = -X + 2 * X * i / k; w = 2 * X / k; h = .95 if i % 2 or lod == 2 else .62; bx(M, a + .02, a + w - .02, y - .26, y + .26, .3, h, shade(STEIN[(i * 5) % 6], 1.02))
-    for i in range((14, 8, 5)[lod]): m = (14, 8, 5)[lod]; p, q = math.pi * i / m, math.pi * (i + 1) / m; M.face([(math.cos(p) * A, -5.75, ZC + math.sin(p) * A), (math.cos(q) * A, -5.75, ZC + math.sin(q) * A), (math.cos(q) * A, 5.75, ZC + math.sin(q) * A), (math.cos(p) * A, 5.75, ZC + math.sin(p) * A)], shade('#5f6361', (1, .9)[i % 2]))
+                if abs(a) < A and abs(b) < A and min(za, zb) >= z1 or (abs((a + b) / 2) < A - .4 and z0 < ZC): continue
+                if z0 < ZC and (abs(a) < A or abs(b) < A): a, b = (max(a, A), b) if b > A else (a, min(b, -A))
+                if b - a < .1: continue
+                za, zb = (z0, z0) if z0 < ZC else (za, zb); o = s * (R.uniform(0, .13) if lod < 2 else 0); g = .03 if lod < 1 else 0; f([(a + g, y + o, min(za, z1) + g), (b - g, y + o, min(zb, z1) + g), (b - g, y + o, z1 - g), (a + g, y + o, z1 - g)], shade(LYSST[R.randrange(6)], R.uniform(.9, 1.06)))
+        m = (17, 11, 7)[lod]
+        for i in range(m):   # the ring of the arch
+            p, q = math.pi * i / m, math.pi * (i + 1) / m; f([(math.cos(t) * r, y + s * .24, ZC + math.sin(t) * r) for t, r in ((p + .012, A - .06), (p + .012, A + 1.05), (q - .012, A + 1.05), (q - .012, A - .06))][::-1], shade('#dcd8c9', (1, .9)[i % 2]))
+            M.face([(math.cos(p) * A, y, ZC + math.sin(p) * A), (math.cos(q) * A, y, ZC + math.sin(q) * A), (math.cos(q) * A, s * .5, ZC + math.sin(q) * A), (math.cos(p) * A, s * .5, ZC + math.sin(p) * A)][::s], shade('#8b887c', (1, .9)[i % 2]))
+        for e in (1, -1): q = [(e * A, y, BOT), (e * A, y, ZC), (e * A, s * .5, ZC), (e * A, s * .5, BOT)]; M.face(q if e * s > 0 else q[::-1], '#7f7c71')
+        for e in (1, -1): bx(M, *sorted((e * (A + 2.2), e * (A + 3.6))), *sorted((y, y + s * .5)), BOT, -.5, '#b7b3a4')   # buttresses
+        bx(M, -X, X, *sorted((y - s * .25, y + s * .34)), -.42, -.1, '#cfcbbc')
+        for i in range((17, 11, 1)[lod]):   # the parapet: upright stones, higher and lower
+            k = (17, 11, 1)[lod]; a = -X + 2 * X * i / k; w = 2 * X / k; h = 1.02 if i % 2 or lod == 2 else .74; bx(M, a + .03, a + w - .03, y - .3, y + .3, -.1, h + R.uniform(-.04, .04), shade(LYSST[(i * 5) % 6], 1.02))
+    for i in range((12, 7, 2)[lod]):   # the walkers' bay
+        k = (12, 7, 2)[lod]; a, b = -14 + 28 * i / k, -14 + 28 * (i + 1) / k; [M.face([(a, u, .0), (b, u, .0), (b, v, .0), (a, v, .0)], shade('#a8a496', (1, .92, 1.05, .96)[(i * 2 + j) % 4])) for j, (u, v) in enumerate(((-7.9, -6.4), (-6.4, -4.7)))]
     return M
 
 
