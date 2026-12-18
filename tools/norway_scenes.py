@@ -90,6 +90,25 @@ def low(rid, m, q=40):
     D = water.__defaults__[-1]; D or D.append(dem.Sampler(14, nodata_fallback=True, kept=True)); P = line(rid); i = m // 10; (a, b, _), (c, d, _) = P[i - 2], P[i + 2]; k = math.cos(math.radians(a)) * 111320; dx, dy = (d - b) * k, (c - a) * 110950; L = math.hypot(dx, dy); f = lambda s: D[0](P[i][0] - dx / L * s * q / 110950, P[i][1] + dy / L * s * q / k); return 1 if f(1) < f(-1) else -1
 
 
+def spot(P, k, m, q):
+    """(lat, lon) of a place m metres along and q off the road (+ right)."""
+    i = min(len(P) - 3, max(2, int(m // 10))); (a, b, _), (c, d, _) = P[i - 2], P[i + 2]; dx, dy = (d - b) * k, (c - a) * 110950; L = math.hypot(dx, dy); f = m - 10 * i
+    return P[i][0] + (dy * f - dx * q) / L / 110950, P[i][1] + (dx * f + dy * q) / L / k
+
+
+def ground(rid):
+    """(metres along, metres off: + right) → the map's height there."""
+    D = water.__defaults__[-1]; D or D.append(dem.Sampler(14, nodata_fallback=True, kept=True)); P = line(rid); k = math.cos(math.radians(P[0][0])) * 111320; return lambda m, q: D[0](*spot(P, k, m, q))
+
+
+def path(rid, way, G, piece=8.0, s=-1):
+    """The floating path: 8 m pieces end to end along `way` [(metres along, metres off) …] (s: -1 left, 1 right), all at one height over the highest ground under it."""
+    P = line(rid); k = math.cos(math.radians(P[0][0])) * 111320; X = [(lo * k, la * 110950) for la, lo in (spot(P, k, m, s * q) for m, q in way)]; y = max(G(m, s * q) for m, q in way) + .7; S = [X[0]]
+    for b in X[1:]:
+        while (d := math.dist(S[-1], b)) >= piece: S.append((S[-1][0] + (b[0] - S[-1][0]) * piece / d, S[-1][1] + (b[1] - S[-1][1]) * piece / d))
+    return [pinned('no_svevesti', round((a[1] + b[1]) / 2 / 110950, 6), round((a[0] + b[0]) / 2 / k, 6), round(math.degrees(math.atan2(b[0] - a[0], b[1] - a[1])) - 90, 1), yAbs=round(y, 2)) for a, b in zip(S, S[1:])]
+
+
 # ====================================================================================== the Atlantic Road
 def atlantic():
     END = (len(line('atlantic')) - 1) * 10; FIN = END - 60; R = random.Random(111); HUS, FAR, SKO, VEV, ISL, STO0, STO1, MEM = 2850, 7020, 11060, 16020, 16800, 19450, 19720, 19970
@@ -102,7 +121,9 @@ def atlantic():
     S['effects'] = {'canopyShade': {}, 'grade': {'saturation': 1.1, 'contrast': .1, 'warm': -.06, 'lift': .02, 'sun': 1.08, 'sky': .96}}
     S['palette'] = {**S['palette'], 'grass': '#8f9a62', 'meadow': '#9ba56c', 'rock': '#8a8b88', 'cliff': '#7c7a73', 'cutRock': '#8d8a80', 'scree': '#8f8c82', 'sand': '#b5ad98', 'water': '#24505f', 'shallowWater': '#4d8488', 'forest': '#4f6a3a', 'canopy': '#466034', 'shrub': '#75703f', 'hay': '#b0a45c', 'farmland': '#94a052', 'village': '#8f8f78', 'villageAmount': .4, 'farTint': '#8fa0ac', 'farTintAmount': .4, 'alpineScree': .5, 'turfNeutral': .5}
     S['snowLineM'], S['treelineM'] = 900, 400
-    S['vegetation'] = bush([{'maxM': 60, 'mix': {'bjork': .5, 'older': .2, 'furu': .2, 'rogn': .1}}, {'mix': {'furu': .6, 'bjork': .4}}], {'rogn': .4, 'bjork': .6}, {'bjork': .7, 'older': .3}, {'furu': 1}, ('lyng', 'strandrug', 'eng', 'lyng', 'strandrug', 'einer'), [['strandrug', .4], ['eng', .75], ['lyng', 1]], forestDensity=.35, vergeDensity=.6, coverBoost=1.2)
+    S['vegetation'] = bush([{'maxM': 60, 'mix': {'bjork': .5, 'older': .2, 'furu': .2, 'rogn': .1}}, {'mix': {'furu': .6, 'bjork': .4}}], {'rogn': .4, 'bjork': .6}, {'bjork': .7, 'older': .3}, {'furu': 1}, ('lyng', 'strandrug', 'eng', 'lyng', 'strandrug', 'stein0'), [['strandrug', .4], ['eng', .75], ['lyng', 1]], forestDensity=.35, vergeDensity=.6, coverBoost=1.2)
+    # (no junipers or willows as round bushes: the heath out here is knee high — heather, bilberry, shore grass, and stones)
+    Z = S['vegetation']['zones']; Z['roles'] = {**Z['roles'], 'creekShrub': 'strandrug', 'dryShrub': 'lyng', 'moistShrub': ['strandrug', 'blabar'], 'krummholz': ['lyng', 'stein0'], 'chute': ['lyng', 'bregne']}; Z['swap'] = {**Z['swap'], 'shrub0': 'lyng', 'shrub1': 'stein0'}
     S['vegetation']['windows'].update(at=[FAR, 9000, SKO, 13200, VEV, 17600, 20400]); S['viewLanes'] = [{'fromM': ISL - 400, 'toM': END, 'widthM': 420}]
     S['suite'] = wood(.62, 'bent birch and pine on the farms; heather, juniper and shore grass on the skerries', .3, ['#98a05a', '#a6a864', '#8a8c4c', '#7f7a48'], .04)
     S['vista'] = {'rock': {'ribs': .8, 'ledges': .5, 'scree': .3, 'cuts': .5}, 'snow': {'gullies': .8, 'ledges': .4, 'blanket': .3}, 'meadow': {'mottle': 1.0}, 'forest': {'crowns': .6, 'boost': 1}, 'haze': {'strength': .34, 'rangeM': 14000, 'falloffM': 1200, 'blue': .35}, 'ridgeInk': {'strength': .28, 'thresh': .22, 'startM': 500}, 'clouds': {'count': 30, 'minM': 4500, 'maxM': 15000, 'spanM': 1500}}
@@ -112,26 +133,52 @@ def atlantic():
     w = lambda a, b, **o: {'fromM': a, 'toM': b, 'surface': 'worn', 'tone': 1.06, 'warm': 0, **o}
     S['road'] = {'markings': 'fr', 'surface': 'worn', 'zones': [w(0, VEV, pavedM=6.4, centre=.9, patches=.2), w(VEV, END, surface='fresh', tone=1.02, pavedM=6.8, centre=1)]}
     S['groundMesh'].update(easeM=[8, 28], fineRoad=True); S['verge']['markers']['climbs'] = [{'name': 'Storseisundet', 'fromM': STO0 - 60, 'toM': 19590}]
-    S['bridges'] = [{'fromM': 16840, 'toM': 16990}, {'fromM': 18810, 'toM': 19035}, {'fromM': 19045, 'toM': 19145}, {'fromM': STO0, 'toM': STO1, 'style': 'haunch', 'piers': [19530, 19640], 'haunchM': 60}, {'fromM': 21300, 'toM': 21370}]; S['bridgeColors'] = {'structure': '#a9aaa4', 'rail': '#c4c9c9'}
+    low = lambda a, b, n: {'fromM': a, 'toM': b, 'style': 'haunch', 'piers': [round(a + (b - a) * (k + .5) / n) for k in range(n)], 'haunchM': 15}   # (the low bridges: thin steel rails like the great one's, so that the sea is seen through them)
+    S['bridges'] = [low(16840, 16990, 4), low(18810, 19035, 6), low(19045, 19145, 3), {'fromM': STO0, 'toM': STO1, 'style': 'haunch', 'piers': [19530, 19640], 'haunchM': 60}, low(21300, 21370, 2)]; S['bridgeColors'] = {'structure': '#a9aaa4', 'rail': '#c4c9c9'}
     S['mountainRoad'].update(guardwalls=[{'fromM': a, 'toM': b, 'style': 'wbeam', 'dropM': 1.6, 'openAtBuildingsM': 12} for a, b in ((16990, 18800), (19150, STO0 - 4), (STO1 + 4, 21290), (21380, 22300), (22850, END - 200))], culverts={'fromM': 600, 'toM': VEV - 300, 'minDepthM': 2.5, 'maxCount': 12}, chevrons={'fromM': 900, 'chevronDeg': 60})
-    S['poles'] = {'side': 'left', 'spacingM': 46, 'lateralM': 6.8, 'toM': VEV - 400}; S['water'] = {'lakeReachM': 4000}
-    S['buildingKit'] = kit([{'preset': 'fjord'}], reachM=4000)
+    S['poles'] = {'side': 'left', 'spacingM': 50, 'lateralM': 11.5, 'fromM': 2350, 'toM': VEV - 500}; S['water'] = {'lakeReachM': 4000}
+    S['buildingKit'] = kit([{'preset': 'fjord', 'maxFloors': 2, 'blockBalconies': 0, 'balconies': .05}], reachM=4000)   # (no blocks of flats out here)
     S['paving'] = [{'fromM': 0, 'toM': 70, 'reachM': 16, 'color': '#a5a297', 'pattern': 'plain'}, {'fromM': FIN - 60, 'toM': END, 'reachM': 16, 'color': '#a5a297', 'pattern': 'plain'}]
     S['raceDay'] = race(FIN, END, [(0, 120, .5, 2, .78, 'Hustadvika'), (VEV - 60, VEV + 60, .35, 2, .84, 'Vevang'), (19740, 19900, .9, 3, .95, 'Storseisundet'), (FIN - 420, FIN - 120, .9, 2, .92, 'Averøy'), (FIN - 120, END, 1.4, 3, .97, 'Finish')], ['HUSTADVIKA', 'VIND!', 'STORM', 'OVER BRUA'], 111, [NO, SEA, NO, KNIT, NO], kom=[(19586, 'Storseisundet')])
     S['boards'] = [info(50, 'Havrittet', f'Averøy {END / 1000:.1f} km'), info(HUS - 60, 'Hustad'), info(FAR - 160, 'Farstad', 'Farstadsanden'), info(SKO - 100, 'Skotten'), town(VEV - 120, 'Vevang'), info(16560, 'Atlanterhavsvegen', 'Atlantic Road · 8 km'), info(19300, 'Storseisundbrua', '260 m', side='left'), info(20600, 'Eldhusøya'), town(22250, 'Averøy')]
-    P = S['place']; seas = water('atlantic', ((ISL - 600, 23400),), (46, 520), 17, 80, step=40); big = [s for s in seas if abs(s[4]) > 110]; small = [s for s in seas if abs(s[4]) <= 110]
-    P += [pinned('no_holme', a, b, R.randrange(360), yAbs=-.1) for a, b, *_ in big[::3]] + [pinned('no_holmeb', a, b, R.randrange(360), yAbs=-.1) for a, b, *_ in (big[1::3] + small[1::3])]
-    P += [pinned('no_brenning', a, b, R.randrange(360), yAbs=-.1) for a, b, *_ in (small[::3] + big[2::6])]
+    # the coast itself [deep polish, 18 Dec 2026]: skerries whose backs lie with the land (south-west to north-east), seas breaking to windward
+    P = S['place']; seas = water('atlantic', ((ISL - 600, 23400),), (46, 520), 17, 80, step=40); big = [s for s in seas if abs(s[4]) > 110]; small = [s for s in seas if abs(s[4]) <= 110]; strike = lambda: round(135 + R.uniform(-22, 22))
+    P += [pinned('no_skjerrock', a, b, strike(), yAbs=-.1, scale=round(R.uniform(.8, 1.35), 2)) for a, b, *_ in big[::3]] + [pinned('no_skjerrockb', a, b, strike(), yAbs=-.1, scale=round(R.uniform(.8, 1.5), 2)) for a, b, *_ in (big[1::3] + small[1::3])]
+    P += [pinned('no_brenning', a, b, strike(), yAbs=-.1) for a, b, *_ in (small[::3] + big[2::6])]
     far = [s for s in water('atlantic', ((17200, 18600), (20100, 20900)), (420, 900), 32, 400, step=100)]
-    if far: P += [pinned('no_holme', far[0][0], far[0][1], 20, yAbs=0), pinned('no_fyr', far[0][0], far[0][1], far[0][2], yAbs=3.4)]
+    if far: P += [pinned('no_skjerrock', far[0][0], far[0][1], 135, yAbs=-.6, scale=1.5), pinned('no_fyr', far[0][0], far[0][1], far[0][2], yAbs=4.6)]
     P += [pinned(('no_skoyte', 'no_skoyteb')[i % 2], a, b, (c + 70) % 360, yAbs=.1) for i, (a, b, c, *_) in enumerate(far[1:6])]
-    P += [put('no_gangbru', m, sd, l, facing='along', rot=90, clearM=4, unlessBuilt=3) for m, sd, l in ((20560, 'left', 34), (20150, 'left', 30))]
-    P += [put(a, m, sd, l, clearM=8, unlessBuilt=7) for a, m, sd, l in (('no_hus', 260, 'left', 24), ('no_husb', 900, 'right', 22), ('no_hus', 1600, 'left', 24), ('no_husc', HUS + 120, 'right', 22), ('no_hus', 4400, 'left', 24), ('no_husb', 5600, 'right', 24), ('no_husc', FAR + 160, 'right', 22), ('no_hus', 8600, 'left', 24), ('no_husb', SKO + 180, 'right', 24), ('no_hus', 12800, 'left', 24), ('no_husc', 14400, 'right', 24), ('no_hus', 22700, 'right', 24))]
-    P += [put(a, m, sd, l, clearM=7, unlessBuilt=6) for a, m, sd, l in (('no_stabbur', 310, 'left', 20), ('no_stabbur', 4460, 'left', 20), ('no_stabbur', 8660, 'left', 20), ('no_naust', 6700, 'left', 26), ('no_naust', VEV - 200, 'left', 24), ('no_naust', 13500, 'left', 24))] + [put('no_kyrkje', HUS + 30, 'right', 30, clearM=16, unlessBuilt=8)]
-    P += fences(R, [(420, 800, 'left'), (1700, 2300, 'left'), (4560, 5000, 'left'), (8760, 9200, 'left'), (13000, 13350, 'right')]) + [put('no_sau', m, sd, 18, clearM=7, unlessBuilt=6) for m, sd in ((600, 'left'), (1950, 'left'), (4800, 'left'), (8950, 'left'), (13150, 'right'), (17700, 'right'))]
-    P += [put('no_fiskehjell' if 0 else 'no_postkasse', m, sd, 6.6, unlessBuilt=2) for m, sd in ((240, 'left'), (1580, 'left'), (4380, 'left'), (8580, 'left'), (12780, 'left'))]
-    P += [put('no_vaffel', m, sd, 12, clearM=6, unlessBuilt=3) for m, sd in ((90, 'right'), (19850, 'right'), (FIN - 110, 'left'))] + [put('no_flagg', m, sd, 8, unlessBuilt=2) for m, sd in ((22, 'right'), (270, 'left'), (1610, 'left'), (19800, 'left'), (19880, 'right'), (FIN - 26, 'right'), (FIN - 100, 'left'))] + [put('no_benk', m, sd, 9, unlessBuilt=2) for m, sd in ((20480, 'right'), (20494, 'right'), (FIN - 80, 'right'))]
-    P += parked(R, [(m, R.choice(('left', 'right'))) for m in (130, 142, 1000, HUS + 80, FAR + 60, FAR + 74, 9900, SKO + 90, VEV + 90, 20440, 20452, 20464, 20530, 22600, FIN - 200, FIN - 186)])
+    P += [pinned('no_haholmen', 63.0254, 7.3835, 190, yAbs=-.3)]
+    # bare gneiss beside the road over the islands, where the ground is dry and near level (nothing within 4.5 m of the road's middle)
+    G = ground('atlantic'); taken = [(q['fromM'] - 12, q['toM'] + 12) for q in S['bridges']] + [(19735, 19905), (22950, END)]
+    for m in every(16560, 22940, 13):
+        for s in (1, -1):
+            k = R.uniform(.6, 1.5) * (1.25 if R.random() < .2 else 1); l = 6.0 + 3.2 * k + R.random() ** 2 * 30; h = G(m, s * l)
+            if R.random() < .42 or any(a < m < b for a, b in taken) or (s < 0 and (17715 < m < 17885 or 20510 < m < 20650)) or h < 1 or max(abs(h - G(m + d, s * (l + e))) for d, e in ((9, 0), (-9, 0), (0, 5), (0, -2))) > 3.2: continue
+            P += [put(R.choice(('no_svarock', 'no_svarockb')), m, 'right' if s > 0 else 'left', round(l, 1), facing='along', rot=round(90 + R.uniform(-25, 25)), scale=round(k, 2), y=round(-.25 * k, 2), clearM=round(3.2 * k, 1), unlessBuilt=3)]
+    # Eldhusøya: the service house by the car park, the floating path out round the island, all at one height
+    P += [put('no_eldhus', 20610, 'left', 27, clearM=15, unlessBuilt=4)] + path('atlantic', [(20622, 40), (20632, 25), (20650, 17), (20680, 15), (20720, 17), (20750, 20), (20767, 30), (20780, 42), (20786, 54)], G)
+    # the anglers' walk at Myrbærholmen, outside the bridge's rail on both sides, at the road's height; the marble column over the rocks past Vevang
+    P += [put('no_fiskebrub' if (m // 10 + (sd == 'left')) % 3 == 0 else 'no_fiskebru', m, sd, 6.7, roadYM=-.1) for m in every(21305, 21370, 10) for sd in ('left', 'right')]
+    P += [put('no_kolonne' if i % 5 else 'no_kapitel', 17730 + 9 * i, 'left', round(11 + 9 * math.sin(i * .55) ** 2 + i * .7, 1), facing='along', rot=90 + round(38 * math.cos(i * 1.1)), clearM=3, y=-.12) for i in every(16)]
+    # the farms: a long house, its barn across the yard, a storehouse, bales in their white wrap
+    for k, (m, sd, gard, barn) in enumerate(((330, 'left', 'no_laan', 1), (1180, 'right', 'no_laanb', 1), (4020, 'right', 'no_laan', 1), (5180, 'left', 'no_laanb', 1), (8560, 'left', 'no_laan', 1), (9080, 'right', 'no_laanb', 1), (12020, 'left', 'no_laan', 1), (12900, 'right', 'no_laanb', 1), (14260, 'right', 'no_laan', 1), (22640, 'right', 'no_laanb', 0))):
+        t = 1 if sd == 'right' else -1   # (turned a little toward the rider who comes up the road)
+        P += [put(gard, m, sd, 22, rot=t * (12, 20, 8)[k % 3], clearM=10, unlessBuilt=8), put('no_flagg', m + 15, sd, 15, unlessBuilt=2), put('no_postkasse', m - 14, sd, 6.6, unlessBuilt=2)]
+        if barn: P += [put('no_fjos', m + 36, sd, 34, rot=t * (52, 64, 40)[k % 3], clearM=14, unlessBuilt=10), put('no_stabbur', m - 18, sd, 25, rot=t * 24, clearM=6, unlessBuilt=6), put('no_baller', m + 66, sd, 17 + 3 * (k % 3), facing='along', rot=75, clearM=6, unlessBuilt=5)]
+    P += [put('no_baller', m, sd, l, facing='along', rot=r, clearM=6, unlessBuilt=5) for m, sd, l, r in ((610, 'right', 18, 95), (2130, 'right', 24, 80), (3720, 'left', 20, 70), (6330, 'right', 16, 100), (7830, 'left', 22, 85), (9420, 'left', 19, 80), (10380, 'left', 17, 95), (11720, 'right', 20, 75), (13320, 'left', 22, 90), (14880, 'left', 18, 85))]
+    P += [put('no_traktor', m, sd, l, facing='along', rot=r, clearM=4, unlessBuilt=3) for m, sd, l, r in ((640, 'right', 14, 30), (5262, 'left', 13, 200), (9432, 'left', 13, 340), (13305, 'left', 14, 160))]
+    # the church at Hustad in its yard; boathouses and warehouses where the land meets the sea
+    P += [put('no_hustadkyrkje', HUS + 30, 'right', 30, clearM=18, unlessBuilt=9)] + [put('no_gravlund', m, 'right', 19, facing='along', rot=90, clearM=6, unlessBuilt=3) for m in (HUS + 10, HUS + 52)]
+    P += [put('no_naustrad', m, sd, l, rot=125 if sd == 'right' else -125, clearM=9, unlessBuilt=8) for m, sd, l in ((1520, 'left', 24), (15745, 'right', 22), (16760, 'left', 18), (20190, 'right', 22), (22430, 'left', 22))]
+    P += [put('no_sjohus', m, sd, l, rot=r, clearM=9, unlessBuilt=8, roadYM=y) for m, sd, l, r, y in ((15800, 'right', 33, 118, -1.6), (15824, 'right', 38, 128, -1.6), (22380, 'right', 34, 120, -1.2))]
+    P += [put('no_robat', m, sd, l, facing='along', rot=r, clearM=3, unlessBuilt=2) for m, sd, l, r in ((1500, 'left', 12, 40), (1545, 'left', 11, 160), (15720, 'right', 12, 70), (16735, 'left', 10, 20), (17000, 'right', 15, 80), (20170, 'right', 12, 60), (22060, 'left', 13, 120))]
+    walls = lambda a, b, sd, l=7.4: [put('no_steingard', round(a + 6.35 * k, 1), sd, l, facing='along', rot=90, unlessBuilt=3) for k in range(int((b - a) / 6.35)) if k % 19 not in (7, 8)]
+    for a, b, sd in ((HUS - 40, HUS + 110, 'right'), (420, 780, 'left'), (4460, 4900, 'left'), (5330, 5600, 'right'), (8760, 9040, 'left'), (9640, 9960, 'left'), (11880, 12260, 'left'), (14320, 14700, 'right'), (15300, 15560, 'left')): P += walls(a, b, sd)
+    P += fences(R, [(1040, 1330, 'left'), (2080, 2320, 'left'), (6420, 6640, 'right'), (10120, 10400, 'left'), (13000, 13350, 'right')]) + [put('no_sau', m, sd, 18, clearM=7, unlessBuilt=6) for m, sd in ((700, 'left'), (2200, 'left'), (4800, 'left'), (8950, 'left'), (11960, 'left'), (13150, 'right'), (14600, 'right'), (17420, 'right'), (20030, 'left'), (22050, 'right'))]
+    P += [put('no_vaffel', m, sd, 12, clearM=6, unlessBuilt=3) for m, sd in ((90, 'right'), (19850, 'right'), (20565, 'left'), (FIN - 110, 'left'))] + [put('no_flagg', m, sd, 8, unlessBuilt=2) for m, sd in ((22, 'right'), (19800, 'left'), (19880, 'right'), (20580, 'left'), (FIN - 26, 'right'), (FIN - 100, 'left'))] + [put('no_benk', m, sd, 9, unlessBuilt=2) for m, sd in ((1740, 'left'), (17690, 'left'), (20480, 'right'), (20494, 'right'), (20930, 'left'), (FIN - 80, 'right'))]
+    P += parked(R, [(m, R.choice(('left', 'right'))) for m in (130, 142, 1000, HUS + 80, FAR + 60, FAR + 74, 9900, SKO + 90, VEV + 90, 17700, 22600, FIN - 200, FIN - 186)]) + parked(R, [(m, 'left') for m in (20524, 20531, 20538, 20545)], lat=9)
+    S['visitors'] = {'spots': [{'atM': a, 'side': -1, 'lateralM': l, 'radiusM': r, 'count': n} for a, l, r, n in ((20590, 15, 9, 7), (17770, 13, 14, 5), (1740, 11, 5, 3), (20935, 12, 8, 4))], 'walking': .4, 'kids': .12, 'dogs': .12}
     S['life'].update(ravens=0, eagles=2, gulls=9)
     S['finishView'] = {**FINISH_VIEW, 'coastM': 24, 'bearingDeg': 285, 'side': 'left', 'pushM': 10, 'liftM': 12, 'pitchDeg': -1, 'arcM': 8, 'arcUpM': 5}
     S['preview'] = {'positionM': 19380, 'camera': 'chase'}; return S
