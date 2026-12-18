@@ -2542,6 +2542,121 @@
    ]
   },
   {
+   "id": "chicamocha",
+   "name": "Chicamocha",
+   "place": "Aratoca, Santander, Colombia",
+   "kits": [
+    "models/colombia/chicamocha.json",
+    "models/ascenso/kit.json"
+   ],
+   "score": {
+    "full": 100,
+    "fresh": 91,
+    "landmarks": 28,
+    "textured": 100,
+    "looks": 100,
+    "life": 0,
+    "moving": 0
+   },
+   "data": 60,
+   "km": 27.0,
+   "full": 0.8964879852125693,
+   "longest": 450.0,
+   "fresh": 0.634011090573013,
+   "stale": 1600.0,
+   "landmarks": 2.21986934533359,
+   "landmarkGap": 9550.0,
+   "buildings": 807,
+   "textured": 1.0,
+   "looks": 21,
+   "life": 0.0,
+   "moving": 0.0,
+   "emptyAt": [],
+   "staleAt": [
+    [
+     21650.0,
+     1600.0
+    ],
+    [
+     2600.0,
+     1300.0
+    ],
+    [
+     8550.0,
+     1000.0
+    ]
+   ],
+   "landmarkAt": [
+    9550.0,
+    13200.0,
+    15250.0,
+    19600.0,
+    23250.0,
+    26800.0
+   ]
+  },
+  {
+   "id": "letras",
+   "name": "Alto de Letras",
+   "place": "Herveo, Tolima, Colombia",
+   "kits": [
+    "models/colombia/letras.json",
+    "models/ascenso/kit.json"
+   ],
+   "score": {
+    "full": 100,
+    "fresh": 79,
+    "landmarks": 41,
+    "textured": 100,
+    "looks": 100,
+    "life": 0,
+    "moving": 0
+   },
+   "data": 60,
+   "km": 39.4,
+   "full": 0.8527918781725888,
+   "longest": 550.0,
+   "fresh": 0.5456852791878173,
+   "stale": 3600.0,
+   "landmarks": 3.3030951435730875,
+   "landmarkGap": 14150.0,
+   "buildings": 378,
+   "textured": 1.0,
+   "looks": 24,
+   "life": 0.0,
+   "moving": 0.0,
+   "emptyAt": [],
+   "staleAt": [
+    [
+     26650.0,
+     3600.0
+    ],
+    [
+     1700.0,
+     1700.0
+    ],
+    [
+     33050.0,
+     1550.0
+    ]
+   ],
+   "landmarkAt": [
+    0.0,
+    14250.0,
+    18950.0,
+    19900.0,
+    21850.0,
+    22800.0,
+    24100.0,
+    26550.0,
+    28200.0,
+    29450.0,
+    34800.0,
+    38650.0,
+    39000.0
+   ]
+  },
+  {
    "id": "uyuni",
    "name": "Salar de Uyuni",
    "place": "Colchani, Potosí, Bolivia",
@@ -2819,6 +2934,49 @@
     51400.0,
     123300.0,
     125300.0
+   ]
+  },
+  {
+   "id": "cocora",
+   "name": "Valle de Cocora",
+   "place": "Salento, Quindío, Colombia",
+   "kits": [
+    "models/colombia/cocora.json",
+    "models/ascenso/kit.json"
+   ],
+   "score": {
+    "full": 100,
+    "fresh": 100,
+    "landmarks": 34,
+    "textured": 100,
+    "looks": 100,
+    "life": 0,
+    "moving": 0
+   },
+   "data": 62,
+   "km": 11.1,
+   "full": 0.874439461883408,
+   "longest": 350.0,
+   "fresh": 0.7847533632286996,
+   "stale": 1350.0,
+   "landmarks": 2.6987153375048925,
+   "landmarkGap": 6550.0,
+   "buildings": 812,
+   "textured": 1.0,
+   "looks": 20,
+   "life": 0.0,
+   "moving": 0.0,
+   "emptyAt": [],
+   "staleAt": [
+    [
+     5450.0,
+     1350.0
+    ]
+   ],
+   "landmarkAt": [
+    0.0,
+    6850.0,
+    10750.0
    ]
   },
   {
@@ -3223,6 +3381,55 @@
     6600.0,
     8300.0,
     12050.0
+   ]
+  },
+  {
+   "id": "cartagena",
+   "name": "Cartagena",
+   "place": "Cartagena de Indias, Bolívar, Colombia",
+   "kits": [
+    "models/colombia/cartagena.json",
+    "models/ascenso/kit.json"
+   ],
+   "score": {
+    "full": 100,
+    "fresh": 100,
+    "landmarks": 67,
+    "textured": 100,
+    "looks": 100,
+    "life": 0,
+    "moving": 0
+   },
+   "data": 67,
+   "km": 16.7,
+   "full": 1.0,
+   "longest": 0,
+   "fresh": 0.826865671641791,
+   "stale": 950.0,
+   "landmarks": 5.389080725750205,
+   "landmarkGap": 5150.0,
+   "buildings": 2639,
+   "textured": 1.0,
+   "looks": 23,
+   "life": 0.0,
+   "moving": 0.0,
+   "emptyAt": [],
+   "staleAt": [
+    [
+     8600.0,
+     950.0
+    ]
+   ],
+   "landmarkAt": [
+    0.0,
+    5200.0,
+    6050.0,
+    6250.0,
+    7950.0,
+    9800.0,
+    14350.0,
+    15850.0,
+    16300.0
    ]
   },
   {

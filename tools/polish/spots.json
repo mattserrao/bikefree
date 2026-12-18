@@ -303,6 +303,44 @@
 "why": "finish"
 }
 ],
+"cartagena": [
+{
+"atM": 60,
+"why": "start"
+},
+{
+"atM": 2050,
+"why": "between"
+},
+{
+"atM": 4040,
+"why": "between"
+},
+{
+"atM": 6030,
+"why": "between"
+},
+{
+"atM": 8020,
+"why": "a sight"
+},
+{
+"atM": 9080,
+"why": "longest without anything new"
+},
+{
+"atM": 12800,
+"why": "between"
+},
+{
+"atM": 14660,
+"why": "between"
+},
+{
+"atM": 16520,
+"why": "finish"
+}
+],
 "chapmans": [
 {
 "atM": 60,
@@ -341,6 +379,44 @@
 "why": "finish"
 }
 ],
+"chicamocha": [
+{
+"atM": 60,
+"why": "start"
+},
+{
+"atM": 4840,
+"why": "between"
+},
+{
+"atM": 7230,
+"why": "between"
+},
+{
+"atM": 9620,
+"why": "a sight"
+},
+{
+"atM": 12470,
+"why": "between"
+},
+{
+"atM": 15320,
+"why": "a sight"
+},
+{
+"atM": 18880,
+"why": "between"
+},
+{
+"atM": 22450,
+"why": "longest without anything new"
+},
+{
+"atM": 26820,
+"why": "finish"
+}
+],
 "cipressapoggio": [
 {
 "atM": 60,
@@ -376,6 +452,44 @@
 },
 {
 "atM": 26620,
+"why": "finish"
+}
+],
+"cocora": [
+{
+"atM": 60,
+"why": "start"
+},
+{
+"atM": 1580,
+"why": "between"
+},
+{
+"atM": 3090,
+"why": "between"
+},
+{
+"atM": 4610,
+"why": "between"
+},
+{
+"atM": 6120,
+"why": "longest without anything new"
+},
+{
+"atM": 6920,
+"why": "a sight"
+},
+{
+"atM": 8920,
+"why": "between"
+},
+{
+"atM": 9920,
+"why": "between"
+},
+{
+"atM": 10920,
 "why": "finish"
 }
 ],
@@ -984,6 +1098,44 @@
 },
 {
 "atM": 28520,
+"why": "finish"
+}
+],
+"letras": [
+{
+"atM": 60,
+"why": "start"
+},
+{
+"atM": 6090,
+"why": "between"
+},
+{
+"atM": 12120,
+"why": "between"
+},
+{
+"atM": 18140,
+"why": "between"
+},
+{
+"atM": 21160,
+"why": "between"
+},
+{
+"atM": 24170,
+"why": "a sight"
+},
+{
+"atM": 28450,
+"why": "longest without anything new"
+},
+{
+"atM": 33840,
+"why": "between"
+},
+{
+"atM": 39220,
 "why": "finish"
 }
 ],
